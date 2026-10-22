@@ -102,7 +102,7 @@ export class CRefItem_48e4a4 extends CRefItem {
         if (eax === 0) {                                    // 0x45f3db..0x45f3dd: test eax, eax; jne 0x45f3ed
             if (ebx !== 0) {                                // 0x45f3df..0x45f3e1: test ebx, ebx; je 0x45f3f5
                 // 0x45f3e3..0x45f3e9: push 0x1; mov ecx, ebx; mov eax, [ebx]; call [eax] (deleting dtor)
-                eax = ebx.vt0(0x1);
+                eax = ebx.destroy(0x1);
             }
             return eax;                                     // 0x45f3eb: jmp 0x45f3f5; 0x45f3fb: ret
         }

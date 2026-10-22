@@ -524,7 +524,7 @@ export class CHotelHQ extends CStaticObject {
       if (!eax) {                           // 0x415d2e..0x415d30: test eax, eax; je 0x415dd8
         return eax;
       }
-      eax = eax.vt54();          // 0x415d36..0x415d3a: ecx = eax; call [vt+0x54]
+      eax = eax.isAlive();          // 0x415d36..0x415d3a: ecx = eax; call [vt+0x54]
       if (!eax) {                           // 0x415d3d..0x415d3f: test eax, eax; je 0x415dd8
         return eax;
       }
@@ -709,7 +709,7 @@ export class CHotelHQ extends CStaticObject {
       if (di === 0xc) {                                        // 0x4163c4..0x4163c8: cmp di, 0xc; je 0x41603c
         eax = this.field_0x14;                                  // 0x41603c: mov eax, [esi+0x14]
         if (eax !== 0) {                                       // 0x41603f..0x416041: test eax, eax; je 0x416033
-          eax = eax.vt90(this);                    // 0x416043..0x416048: push esi; ecx = eax; call [eax+0x90]
+          eax = eax.setHeadquarters(this);                    // 0x416043..0x416048: push esi; ecx = eax; call [eax+0x90]
         }
         return eax;                                            // 0x41604e: jmp 0x416033 (ret 0x8)
       }

@@ -304,7 +304,7 @@ export class CBlockBase extends CStaticObject {
                 const s2 = this.field_0x8.copyGameTimeTo(var_18).field_0x0;
                 // 0x4200d3..0x4200da: push 1; push [ebp-0x1c]; ecx = [esi] (world); call sub_43af10 (ret 0xc)
                 this.field_0x8.scheduleEvent(var_1c, 1, s2);
-                const eax_5 = ebx.vt8();   // 0x4200df..0x4200e3: ecx = ebx; call [vt+0x8]
+                const eax_5 = ebx.getObjectId();   // 0x4200df..0x4200e3: ecx = ebx; call [vt+0x8]
                 var_30.field_0xa = lo16s(eax_5);      // 0x4200e6..0x4200e9: ecx = [ebp-0x30]; mov word [ecx+0xa], ax
               }
             }

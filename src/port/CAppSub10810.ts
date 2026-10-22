@@ -114,7 +114,7 @@ export class CAppSub10810 {
         // 0x45f0b4: jmp 0x45f03d
       }
       if (item !== 0) {                      // 0x45f03d..0x45f03f: test esi, esi; je 0x45efe7
-        eax = item.vt0(0x1);    // 0x45f041..0x45f047: push 1; mov ecx, esi; call [vt+0] (deleting dtor)
+        eax = item.destroy(0x1);    // 0x45f041..0x45f047: push 1; mov ecx, esi; call [vt+0] (deleting dtor)
       }
       return eax;                           // 0x45f049 → 0x45efe7..0x45efed: ret 4
     }

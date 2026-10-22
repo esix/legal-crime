@@ -114,7 +114,7 @@ export class CGameOutput_Text extends CGameOutput {
         const ecx = ((var_4[0] & 0xff) + 1) | 0;
         ebx.setPayloadBytes(var_4, ecx);                        // 0x40559d..0x4055a1: push ecx; push edx; mov ecx, ebx; call sub_443150
         // 0x4055a6: push ebx; 0x4055a7..0x4055ac: mov ecx,[ebp-0xc]; mov edx,[ecx]; call [edx+0x28] (send)
-        eax = var_c.vt28(ebx);
+        eax = var_c.sendPacket(ebx);
         if (eax === 0) {                                    // 0x4055af..0x4055b1: test eax,eax; jne 0x4055bf
             if (ebx !== 0) {                                // 0x4055b3..0x4055b5: test ebx,ebx; je 0x4055bf
                 // 0x4055b7..0x4055bd: push 1; mov ecx, ebx; mov eax,[ebx]; call [eax] (deleting dtor)

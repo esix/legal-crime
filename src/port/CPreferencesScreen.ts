@@ -542,7 +542,7 @@ export class CPreferencesScreen {
       let esi: any = ecx.restore();                    // 0x433ac2: mov esi, eax
       if (esi === 0) {                                    // 0x433ac4..0x433ac6: test esi, esi; jne 0x433ade
         ecx = this.field_0x4;                              // 0x433ac8: mov ecx, [ebx+0x4]
-        esi = ecx.vt6c();                      // 0x433acb..0x433ad1: push ecx; mov ecx, [ecx]; call [ecx+0x6c]; mov esi, eax
+        esi = ecx.restore();                      // 0x433acb..0x433ad1: push ecx; mov ecx, [ecx]; call [ecx+0x6c]; mov esi, eax
         if (esi === 0) {                                  // 0x433ad3..0x433ad5: test esi, esi; jne 0x433ade
           this.loadSurfaces();                                // 0x433ad7..0x433ad9: mov ecx, ebx; call sub_433316
         }

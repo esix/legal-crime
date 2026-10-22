@@ -913,7 +913,7 @@ export class C43c7f0 {
               // 0x43ca87..0x43ca8c: push ebx; mov ecx, esi; edx = [esi]; call [edx+0x28] (comm send)
               if (esi.vt28(ebx) === 0) {     // 0x43ca8f..0x43ca91: test eax, eax; jne 0x43ca9f
                 if (ebx !== 0) {                          // 0x43ca93..0x43ca95: test ebx, ebx; je 0x43ca9f
-                  ebx.vt0(1);                // 0x43ca97..0x43ca9d: push 0x1; mov ecx, ebx; edx = [ebx]; call [edx] (deleting dtor)
+                  ebx.destroy(1);                // 0x43ca97..0x43ca9d: push 0x1; mov ecx, ebx; edx = [ebx]; call [edx] (deleting dtor)
                 }
               }
             }

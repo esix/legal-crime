@@ -173,7 +173,7 @@ export class CCommand_Id33 extends CCommandEx {
         //                     call sub_43a990 (ret 4)
         this.field_0x8.registerObject(ebx_2);
         // 0x445f2b..0x445f34: push 1; ecx = [[ebp-4]] (field_0x5c); call [vt+0x15c]
-        this.field_0x5c.vt15c(1);
+        this.field_0x5c.setMinimapFlash(1);
         sub_408a92(8, 1);                     // 0x445f3a..0x445f3e: push 1; push 8; call sub_408a92 (add esp, 8 @0x445f4b)
         this.field_0x28 = this.field_0x5c;      // 0x445f43..0x445f48: ecx = [[ebp-4]]; mov [esi+0x28], ecx
         // 0x445f4e..0x445f51: push edi; ecx = esi; call sub_4279e7 (ret 4)
@@ -186,7 +186,7 @@ export class CCommand_Id33 extends CCommandEx {
       if (di === 3) {                         // 0x445f66..0x445f6e: mov ecx, 3; cmp di, cx; je 0x445fd2
         sub_408ab3(8);                        // 0x445fd2..0x445fd9: push 8; call sub_408ab3; add esp, 4
         // 0x445fdc..0x445fe1: ecx = [esi+0x64]; call [vt+0x78]; 0x445fe4: push eax
-        const eax_4 = this.field_0x64.vt78();
+        const eax_4 = this.field_0x64.getOwner();
         // 0x445fe5..0x445fe8: ecx = [esi+8]; call sub_43c184; 0x445fed..0x445fef: mov ecx, eax; pop eax
         const ecx_2 = this.field_0x8.getLocalPlayer();
         if (eax_4 === ecx_2) {                // 0x445ff0..0x445ff2: cmp eax, ecx; jne 0x44601f
@@ -220,7 +220,7 @@ export class CCommand_Id33 extends CCommandEx {
       this.field_0x2c = this.field_0x8.findFreeUnrestrictedRoadCellNearObject(this.field_0x60);   // 0x445f8c: mov [esi+0x2c], eax
       this.field_0x68 = 3;                     // 0x445f8f: mov word [esi+0x68], 3
       // 0x445f95..0x445f9c: push 0; ecx = [esi+0x5c]; call [vt+0x15c]
-      this.field_0x5c.vt15c(0);
+      this.field_0x5c.setMinimapFlash(0);
       // 0x445fa2..0x445fa5: push edi; ecx = esi; call sub_4279e7 (ret 4)
       return super.onTimerEvent(eventCode);           // 0x445faa..0x445fb0: eax = sub_4279e7's result
     }
@@ -265,7 +265,7 @@ export class CCommand_Id33 extends CCommandEx {
       CCommand.prototype.allocArgLists.call(this, 0, 1, 1);               // 0x445cbe..0x445cc6: push 1; push 1; push 0; ecx = ebx (AllocBuffers n14=0, n18=1, n1c=1)
       this.field_0x2c = target;                   // 0x445ccb: mov [ebx+0x2c], esi
       this.field_0x68 = 1;                     // 0x445cce: mov word [ebx+0x68], 1
-      const ax = target.vt8();        // 0x445cd4..0x445cd8: ecx = esi; call [vt+0x8] (id, returns ax)
+      const ax = target.getObjectId();        // 0x445cd4..0x445cd8: ecx = esi; call [vt+0x8] (id, returns ax)
       this.field_0x18[0] = (ax << 16) >> 16;   // 0x445cdb..0x445cde: ecx = [ebx+0x18]; mov word [ecx], ax (int16 element)
       this.field_0x1c[0] = a3 | 0;           // 0x445ce1..0x445ce7: ecx = [ebp+0x10]; edx = [ebx+0x1c]; mov [edx], ecx
       return this;                             // 0x445ce9: mov eax, ebx

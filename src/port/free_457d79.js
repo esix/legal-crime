@@ -362,7 +362,7 @@ export function sub_45a710(arg1, s0, s1) {
         }
         var_10.insertItem(5, edi);                  // 0x45a873..0x45a879: push edi; push 5; ecx = [ebp-0x10]; call sub_41f3e0
         // 0x45a87e..0x45a884: push 1; ecx = edi; call [vt+0xa0] (edi NULL if operator new failed: literal, X9)
-        edi.vta0(1);
+        edi.setListed(1);
         // 0x45a88a: jmp 0x45a812
       }
       // ---- 0x45a812

@@ -91,11 +91,11 @@ export class CControl_Id02 extends CControl {
         this.field_0x8.schedulePlayerTimeoutCommand(esi);      // 0x404128..0x40412c: push esi; ecx = [ebx+8]; call sub_43b626 (ret 4)
       }
       if (this.field_0x12 === 0) {            // 0x404131..0x404135: cmp byte [ebx+0x12], 0; jne 0x404144
-        esi.vt78(this.field_0x13);   // 0x404137..0x40413f: lea ecx,[ebx+0x13]; push ecx; ecx = esi; call [vt+0x78]
+        esi.setName(this.field_0x13);   // 0x404137..0x40413f: lea ecx,[ebx+0x13]; push ecx; ecx = esi; call [vt+0x78]
         // 0x404142: jmp 0x404158
       } else {
         const eax_2 = this.field_0x8.pickUniqueRandomName(6, 0);   // 0x404144..0x40414b: push 0; push 6; ecx = [ebx+8]; call sub_43b000 (ret 8)
-        esi.vt78(eax_2);         // 0x404150..0x404155: push eax; ecx = esi; call [vt+0x78]
+        esi.setName(eax_2);         // 0x404150..0x404155: push eax; ecx = esi; call [vt+0x78]
       }
       let edi: any = sub_46a378(0x50);             // 0x404158..0x404162: push 0x50; call operator new; add esp, 4
       if (edi) {                              // 0x404164..0x404166: test edi, edi; je 0x404178

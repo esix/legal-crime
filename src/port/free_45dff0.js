@@ -185,7 +185,7 @@ export function sub_45e240(ecx) {
   eax = sub_45f460(ebx.field_0x13c, esi, edi);
   if (eax !== 0) {                                    // 0x45e2a9..0x45e2ab: test eax, eax; je 0x45e2c0
     if (esi !== 0) {                                  // 0x45e2ad..0x45e2af: test esi, esi; je 0x45e2b9
-      eax = esi.vt0(0x1);                // 0x45e2b1..0x45e2b7: push 0x1; ecx = esi; eax = [esi]; call [eax] (deleting dtor)
+      eax = esi.destroy(0x1);                // 0x45e2b1..0x45e2b7: push 0x1; ecx = esi; eax = [esi]; call [eax] (deleting dtor)
     }
     return eax;                                       // 0x45e2b9..0x45e2bf: ret
   }
@@ -507,7 +507,7 @@ export function sub_45e906(ecx, s0) {
       // 0x45e991..0x45e99c: push esi; ecx = [ebp-0x8]; call sub_4420a5; test eax, eax; jne 0x45e9aa
       if (sub_4420a5(var_8, esi) === 0) {
         if (esi !== 0) {                              // 0x45e99e..0x45e9a0: test esi, esi; je 0x45e9aa
-          esi.vt0(0x1);                  // 0x45e9a2..0x45e9a8: push 0x1; ecx = esi; edx = [esi]; call [edx] (deleting dtor)
+          esi.destroy(0x1);                  // 0x45e9a2..0x45e9a8: push 0x1; ecx = esi; edx = [esi]; call [edx] (deleting dtor)
         }
       }
     }

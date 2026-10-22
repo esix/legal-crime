@@ -65,7 +65,7 @@ export class C4629a6 {
             // 0x462ae9..0x462af8: push ebx; push 0x8; ecx = [ebp-0x8]; call sub_41f3e0; cmp ax, 0x1; je 0x462b12
             if (lo16u(var_8.insertItem(8, ebx)) !== 1) {
               if (ebx !== 0) {                            // 0x462afa..0x462afc: test ebx, ebx; je 0x462b06
-                ebx.vt0(1);                  // 0x462afe..0x462b04: push 1; ecx = ebx; call [[ebx]] (deleting dtor)
+                ebx.destroy(1);                  // 0x462afe..0x462b04: push 1; ecx = ebx; call [[ebx]] (deleting dtor)
               }
               return this;                              // 0x462b06: mov eax, [ebp-0x10]; ret 0x4
             }

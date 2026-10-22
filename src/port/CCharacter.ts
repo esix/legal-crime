@@ -441,7 +441,7 @@ export class CCharacter extends CMobileObject {
       CGameObject.prototype.onRemovedFromWorld.call(this);                      // 0x42a8c6..0x42a8c8: ecx = ebx; call sub_414f55
       let eax: any = this.field_0xa8;             // 0x42a8cd: mov eax, [ebx+0xa8]
       if (eax) {                            // 0x42a8d3..0x42a8d5: test eax, eax; je 0x42a8de
-        eax = eax.vt7c();        // 0x42a8d7..0x42a8db: ecx = eax; call [vt+0x7c]
+        eax = eax.cancelCommand();        // 0x42a8d7..0x42a8db: ecx = eax; call [vt+0x7c]
       }
       return eax;                           // 0x42a8de..0x42a8e0: ret
     }
@@ -743,7 +743,7 @@ export class CCharacter extends CMobileObject {
                     break L_ae60;
                   }
                   // 0x42adff..0x42ae08: ecx = ebx; call [vt+0x78]; test eax, eax; je 0x42ae60
-                  if (!ebx.vt78()) {
+                  if (!ebx.getOwner()) {
                     break L_ae60;
                   }
                 }
@@ -1031,11 +1031,11 @@ export class CCharacter extends CMobileObject {
             break L_b2ca;
           }
           // 0x42b286..0x42b293: ecx = esi; call [vt+0x0]; ecx = 5; cmp eax, ecx; jne 0x42b2ca
-          if (esi.vt0() !== 5) {
+          if (esi.getKind() !== 5) {
             break L_b2ca;
           }
           // 0x42b295..0x42b2a6: ecx = esi; call [vt+0x18c]; ecx = 5; cmp eax, ecx; jne 0x42b2ca
-          if (esi.vt18c() !== 5) {
+          if (esi.getUnitType() !== 5) {
             break L_b2ca;
           }
           // [ebp-0x58]: float local written by the callee (slot +0x100 = sub_4387f6) before it is read.
@@ -1828,11 +1828,11 @@ export class CCharacter extends CMobileObject {
       if (edi === 0) {                        // 0x42c1c6..0x42c1c8: test edi, edi; je 0x42c1ed
         return 0;                             // 0x42c1ed: xor eax, eax; ret 4
       }
-      if (edi.vt0() !== 5) {       // 0x42c1ca..0x42c1d3: ecx = edi; call [edx]; cmp eax, 5; jne 0x42c1ed
+      if (edi.getKind() !== 5) {       // 0x42c1ca..0x42c1d3: ecx = edi; call [edx]; cmp eax, 5; jne 0x42c1ed
         return 0;
       }
       // 0x42c1d5..0x42c1df: ecx = edi; call [vt+0x78]; cmp eax, [esi+0x14]; je 0x42c1ed
-      if (edi.vt78() === this.field_0x14) {
+      if (edi.getOwner() === this.field_0x14) {
         return 0;
       }
       return 1;                               // 0x42c1e1: mov eax, 1; ret 4
@@ -2036,7 +2036,7 @@ export class CCharacter extends CMobileObject {
       if (ax === 0x3) {                       // 0x42c517..0x42c51b: cmp ax, 3; jne 0x42c53d
         eax = this.field_0xa8;                 // 0x42c51d: mov eax, [ebx+0xa8]
         if (eax) {                            // 0x42c523..0x42c525: test eax, eax; je 0x42c52e
-          eax = eax.vt7c();        // 0x42c527..0x42c52b: ecx = eax; call [vt+0x7c] (nothing pushed)
+          eax = eax.cancelCommand();        // 0x42c527..0x42c52b: ecx = eax; call [vt+0x7c] (nothing pushed)
         }
         this.field_0xb4 = 0;                   // 0x42c52e: mov dword [ebx+0xb4], 0
         return eax;                           // 0x42c538: jmp 0x42c5ed (eax = 0 or the vt+0x7c result)
@@ -2044,7 +2044,7 @@ export class CCharacter extends CMobileObject {
       if (ax === 0xa) {                       // 0x42c53d..0x42c541: cmp ax, 0xa; je 0x42c5f5
         eax = this.field_0x14;                 // 0x42c5f5: mov eax, [ebx+0x14]
         if (!eax) return eax;                 // 0x42c5f8..0x42c5fa: test eax, eax; je 0x42c5ed (eax = 0)
-        eax = eax.vtbc(0x12);    // 0x42c5fc..0x42c602: push 0x12; ecx = eax; call [vt+0xbc]
+        eax = eax.spendFavoursFor(0x12);    // 0x42c5fc..0x42c602: push 0x12; ecx = eax; call [vt+0xbc]
         if (eax === 0) return eax;            // 0x42c608..0x42c60a: test eax, eax; je 0x42c5ed
         // 0x42c60c..0x42c616: lea eax,[ebp-0x108]; push eax; ecx = [ebx+8] (world); call sub_43c150 (ret 4)
         const eax_t = this.field_0x8.copyGameTimeTo(var_108);
@@ -4162,13 +4162,11 @@ export class CCharacter extends CMobileObject {
 
     vt18c(...args: any[]): any { return (this as any).getUnitType(...args); }   // call sites not yet resolved
 
-    vt19c(...args: any[]): any { return (this as any).isVisibleTo(...args); }   // call sites not yet resolved
 
     vt1a0(...args: any[]): any { return (this as any).arrest(...args); }   // call sites not yet resolved
 
     vt1b0(...args: any[]): any { return (this as any).getDefaultOrderMode(...args); }   // call sites not yet resolved
 
-    vt1b8(...args: any[]): any { return (this as any).getReloadTime(...args); }   // call sites not yet resolved
 
     vt1cc(...args: any[]): any { return (this as any).getCarriedMoney(...args); }   // call sites not yet resolved
 }

@@ -79,7 +79,7 @@ export class CCommand_Id42 extends CCommand {
       this.initCommand(world);                 // 0x429626..0x42962b: push [ebp+8]; ecx = this; CCommand ctor(world)
       setClass(this, CCommand_Id42);                // 0x429630: mov dword [ebx], 0x483f74
       CCommand.prototype.allocArgLists.call(this, 0, 1, 0);              // 0x429636..0x42963e: push 0; push 1; push 0; ecx = this (AllocBuffers n14=0, n18=1, n1c=0)
-      const ax = targetObj.vt8();      // 0x429643..0x429648: ecx = [ebp+0xc]; call [vt+8] (GetId16, returns ax)
+      const ax = targetObj.getObjectId();      // 0x429643..0x429648: ecx = [ebp+0xc]; call [vt+8] (GetId16, returns ax)
       this.field_0x18[0] = (ax << 16) >> 16;  // 0x42964b..0x42964e: mov word [[ebx+0x18]], ax (int16 element)
       return this;                            // 0x429651: mov eax, ebx
     }

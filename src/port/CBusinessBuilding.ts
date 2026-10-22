@@ -889,12 +889,12 @@ export class CBusinessBuilding extends CStaticObject {
             return;                         // _abi.json returns none (eax = &this->field_0xc4 at 0x42202f)
           }
           // 0x422013..0x42201a: edx = [ecx]; call [edx+0x50]; cmp al, 0x16; jne 0x42202f (low byte only)
-          if ((ecx_c4.vt50() & 0xff) !== 0x16) {
+          if ((ecx_c4.getFactoryId() & 0xff) !== 0x16) {
             return;                         // _abi.json returns none (eax = vt+0x50's result)
           }
           // 0x42201c..0x422023: eax = [ebp-0xc]; ecx = [eax] (re-read field_0xc4); edx = [ecx]; call [edx+0x7c]
           const ecx_c4b = this.field_0xc4;
-          ecx_c4b.vt7c();
+          ecx_c4b.cancelCommand();
           this.field_0xc4 = 0;               // 0x422026..0x422029: eax = [ebp-0xc]; mov dword [eax], 0
           return;                           // _abi.json returns none (eax = &this->field_0xc4 at 0x42202f)
         }
@@ -1927,22 +1927,22 @@ export class CBusinessBuilding extends CStaticObject {
                     esi.markSeen();                      // 0x423686..0x42368a: call [vt+0xd8]
                     esi.updateRelation();                      // 0x423690..0x423694: call [vt+0xe0]
                     if (ebx !== 0) {                            // 0x42369a..0x42369c: test ebx, ebx; je 0x4236b2
-                      ebx.vtd8();                    // 0x42369e..0x4236a2: call [vt+0xd8]
+                      ebx.markSeen();                    // 0x42369e..0x4236a2: call [vt+0xd8]
                       ebx.updateRelation();                    // 0x4236a8..0x4236ac: call [vt+0xe0]
                     }
                   }
                   // 0x4236b2..0x4236b4: test ebx, ebx; je 0x42370e
                   if (ebx !== 0) {
                     // 0x4236b6..0x4236bf: call [vt+0x0]; cmp eax, 0x5; jne 0x42370e
-                    if (ebx.vt0() === 5) {
+                    if (ebx.getKind() === 5) {
                       // 0x4236c1..0x4236ca: call [vt+0x54]; test eax, eax; je 0x42370e
-                      if (ebx.vt54() !== 0) {
+                      if (ebx.isAlive() !== 0) {
                         // 0x4236cc..0x4236da: push 0x0; call [vt+0x19c]; test eax, eax; je 0x42370e
-                        if (ebx.vt19c(0) !== 0) {
+                        if (ebx.isVisibleTo(0) !== 0) {
                           let take: any = false;
                           // 0x4236dc..0x4236e3: cmp dword [this+0x14], 0x0; je 0x423700
                           if (this.field_0x14 !== 0) {
-                            const eax_33 = ebx.vt78();   // 0x4236e5..0x4236e9: call [vt+0x78]
+                            const eax_33 = ebx.getOwner();   // 0x4236e5..0x4236e9: call [vt+0x78]
                             // 0x4236ec..0x4236fe: push eax; ecx = [this+0x14]; call [vt+0xe0]; cmp eax, 0x1; je 0x42370b
                             const owner = this.field_0x14;
                             if (owner.getRelation(eax_33) === 1) {
@@ -1950,7 +1950,7 @@ export class CBusinessBuilding extends CStaticObject {
                             }
                           }
                           // 0x423700..0x423709: call [ebx vt+0x78]; test eax, eax; jne 0x42370e
-                          if (!take && ebx.vt78() === 0) {
+                          if (!take && ebx.getOwner() === 0) {
                             take = true;
                           }
                           if (take) {
@@ -1986,12 +1986,12 @@ export class CBusinessBuilding extends CStaticObject {
         // 0x423763..0x423770: ecx = [ebp-0x34]; call [vt+0xdc]; test eax, eax; jne 0x423799
         if (var_34.isVisible() === 0) {
           // 0x423772..0x42377c: call [vt+0x0]; cmp eax, 0x5; jne 0x4237a5
-          eax = var_34.vt0();
+          eax = var_34.getKind();
           if (eax !== 5) {
             return eax;
           }
           // 0x42377e..0x423789: ecx = [ebp-0x34]; call [vt+0x12c] (no push); mov ebx, eax
-          const ebx_2 = var_34.vt12c();
+          const ebx_2 = var_34.getHostObject();
           // 0x42378b..0x423797: call [ebx vt+0xdc]; test eax, eax; je 0x4237a5
           eax = ebx_2.isVisible();
           if (eax === 0) {
@@ -2250,13 +2250,11 @@ export class CBusinessBuilding extends CStaticObject {
 
     vt190(...args: any[]): any { return (this as any).getIllegalKind(...args); }   // call sites not yet resolved
 
-    vt19c(...args: any[]): any { return (this as any).getBusinessTier(...args); }   // call sites not yet resolved
 
     vt1a0(...args: any[]): any { return (this as any).getDistrictIncomeFactor(...args); }   // call sites not yet resolved
 
     vt1b0(...args: any[]): any { return (this as any).rerollBusinessType(...args); }   // call sites not yet resolved
 
-    vt1b8(...args: any[]): any { return (this as any).unusedQuery1b8(...args); }   // call sites not yet resolved
 
     vt1cc(...args: any[]): any { return (this as any).isIllegal(...args); }   // call sites not yet resolved
 }

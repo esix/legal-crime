@@ -44,7 +44,7 @@ export class CCommandEx_48da88 extends CCommandEx {
       do {
         // 0x446165..0x446168: edi = [ebp-0x14] + 0x2c (pointer to the +0x2c field)
         // 0x44616b..0x446174: push ebx; lea ecx,[ebp-4]; push ecx; ecx = [edi]; call [vt+0x100]
-        const eax = this.field_0x2c.vt100(var_4, ebx);
+        const eax = this.field_0x2c.getDistanceTo(var_4, ebx);
         const st0 = fromDouble(eax.get());    // 0x44617a: fld dword [eax] (float32 value, exact; §12a)
         var_c = toFloat32(st0);               // 0x44617c: fst dword [ebp-0xc]
         // 0x44617f..0x446184: fcomp dword [ebp-0x8]; fnstsw ax; sahf
@@ -84,7 +84,7 @@ export class CCommandEx_48da88 extends CCommandEx {
         // 0x446205..0x44620e: push edi; edx = [ebp-8]; [ebp-4] = &this->+0x60; ecx = [edx] (world); call sub_43a990 (ret 4)
         this.field_0x8.registerObject(edi);
         // 0x446213..0x44621c: push 1; ecx = [[ebp-4]] (= [ebx+0x60]); call [vt+0x15c]
-        this.field_0x60.vt15c(1);
+        this.field_0x60.setMinimapFlash(1);
         // 0x446222..0x446226: push 1; push 8; call sub_408a92 (cdecl; add esp, 8 @0x446233)
         sub_408a92(0x8, 0x1);
         this.field_0x28 = this.field_0x60;      // 0x44622b..0x446230: ecx = [[ebp-4]]; mov [ebx+0x28], ecx
@@ -96,7 +96,7 @@ export class CCommandEx_48da88 extends CCommandEx {
       }
       if (this.field_0x70 === 0xb) {           // 0x44624e..0x446253: cmp word [ebx+0x70], 0xb; jne 0x4462a3
         // 0x446255..0x446261: push [ebx+0x5c]; lea ecx,[ebp-0xc]; push ecx; ecx = [ebx+0x60]; call [vt+0x100]
-        const eax_2 = this.field_0x60.vt100(var_c, this.field_0x5c);
+        const eax_2 = this.field_0x60.getDistanceTo(var_c, this.field_0x5c);
         const st1 = fromDouble(eax_2.get());  // 0x446267: fld dword [eax] (float32 value, exact; §12a)
         const st0 = fromInt32(1);             // 0x446269: fld1
         // 0x44626b..0x44626f: fcompp (compare ST0 = 1.0 with ST1 = value, pop both); fnstsw ax; sahf
@@ -138,7 +138,7 @@ export class CCommandEx_48da88 extends CCommandEx {
       this.resetPositionHistory();                        // 0x4462bf..0x4462c1: ecx = ebx; call sub_427910
       if (this.field_0x70 === 0xa) {           // 0x4462c6..0x4462cb: cmp word [ebx+0x70], 0xa; jne 0x44639b
         // 0x4462d1..0x4462dd: push [ebx+0x5c]; lea eax,[ebp-0x38]; push eax; ecx = [ebx+0x60]; call [vt+0x100]
-        const eax_1 = this.field_0x60.vt100(var_38, this.field_0x5c);
+        const eax_1 = this.field_0x60.getDistanceTo(var_38, this.field_0x5c);
         const st0 = fromDouble(eax_1.get());  // 0x4462e3: fld dword [eax] (float32 value, exact; §12a)
         // 0x4462e5..0x4462ed: fcomp dword [0x48d924] (read-only float32 5.0); fnstsw ax; sahf
         const sw = fcomSW(st0, fromDouble(ro_f32(0x48d924)));
@@ -173,14 +173,14 @@ export class CCommandEx_48da88 extends CCommandEx {
       if (this.field_0x70 === 0xb) {           // 0x44639b..0x4463a0: cmp word [ebx+0x70], 0xb; jne 0x4464c1
         sub_408ab3(0x8);                      // 0x4463a6..0x4463ad: push 8; call sub_408ab3; add esp, 4
         // 0x4463b0..0x4463bc: push [ebx+0x5c]; lea eax,[ebp-0x24]; push eax; ecx = [ebx+0x60]; call [vt+0x100]
-        const eax_8 = this.field_0x60.vt100(var_24, this.field_0x5c);
+        const eax_8 = this.field_0x60.getDistanceTo(var_24, this.field_0x5c);
         const st1 = fromDouble(eax_8.get());  // 0x4463c2: fld dword [eax] (float32 value, exact; §12a)
         const st0b = fromInt32(1);            // 0x4463c4: fld1
         // 0x4463c6..0x4463ca: fcompp (compare ST0 = 1.0 with ST1 = value, pop both); fnstsw ax; sahf
         const sw2 = fcomSW(st0b, st1);
         if ((sw2 & 0x100) === 0) {            // 0x4463cb: jb 0x446473 (CF = C0: 1.0 < value, or unordered)
           // 0x4463d1..0x4463d9: ecx = [ebx+0x5c]; call [vt+0x78] (owning player); push eax
-          const eax_9 = this.field_0x5c.vt78();
+          const eax_9 = this.field_0x5c.getOwner();
           // 0x4463da..0x4463e7: ecx = [ebx+8]; call sub_43c184 (local player); mov ecx, eax; pop eax; cmp eax, ecx; jne 0x446416
           const ecx_2 = this.field_0x8.getLocalPlayer();
           if (eax_9 === ecx_2) {
@@ -198,17 +198,17 @@ export class CCommandEx_48da88 extends CCommandEx {
           const edx_1 = this.field_0x5c;
           // 0x44641f..0x446423: ecx = edx; call [vt+0x12c] (GetHost; CCharacter sub_424120 takes no stack argument,
           // `ret` @0x424130); 0x446429: mov esi, eax
-          const esi_1 = edx_1.vt12c();
+          const esi_1 = edx_1.getHostObject();
           // 0x44642b..0x44642f: ecx = esi; call [vt+0x84] (detach mobile) — its argument is the slot pushed at
           // 0x44641b (edx = the +0x5c object), which survives the GetHost call (stack sharing, §7a)
-          esi_1.vt84(edx_1);
+          esi_1.removeOccupant(edx_1);
           // 0x446435..0x44643f: push [ebx+0x60]; ecx = [[ebp-0x10]]; call [vt+0x130] (SetHost)
-          this.field_0x5c.vt130(this.field_0x60);
+          this.field_0x5c.setHostObject(this.field_0x60);
           // 0x446445..0x44644c: ecx = [[ebp-0x10]]; call [vt+0xa0] (current command); test eax, eax; je 0x44646c
-          if (this.field_0x5c.vta0()) {
+          if (this.field_0x5c.getCurrentCommand()) {
             // 0x446456..0x446463: ecx = [[ebp-0x10]]; call [vt+0xa0]; mov esi, eax
-            const esi_2 = this.field_0x5c.vta0();
-            esi_2.vt7c();        // 0x446465..0x446469: ecx = esi; call [vt+0x7c]
+            const esi_2 = this.field_0x5c.getCurrentCommand();
+            esi_2.cancelCommand();        // 0x446465..0x446469: ecx = esi; call [vt+0x7c]
           }
           this.field_0x6c = 1;                 // 0x44646c: mov dword [ebx+0x6c], 1
         }
@@ -228,28 +228,28 @@ export class CCommandEx_48da88 extends CCommandEx {
       if (this.field_0x6c !== 0) {
         let edi: any = 1;                          // 0x4464cb: mov edi, 1
         // 0x4464d0..0x4464d8: ecx = [ebx+0x5c]; call [vt+0x78] (owning player); mov esi, eax
-        const esi = this.field_0x5c.vt78();
+        const esi = this.field_0x5c.getOwner();
         // 0x4464da..0x4464e2: test esi, esi; je 0x44653a; cmp dword [ebx+0x68], 0; jne 0x44653a
         if (esi && this.field_0x68 === 0) {
           // 0x4464e4..0x4464f2: push 0x29; ecx = esi; call [vt+0xb8]; test eax, eax; jne 0x4465fc
-          if (esi.vtb8(0x29)) {
-            esi.vtbc(0x29);      // 0x4465fc..0x446602: push 0x29; ecx = esi; call [vt+0xbc]
+          if (esi.hasFavoursFor(0x29)) {
+            esi.spendFavoursFor(0x29);      // 0x4465fc..0x446602: push 0x29; ecx = esi; call [vt+0xbc]
             // 0x446608..0x44660d: push 0x64; ecx = [ebx+8] (not read, _abi.json); call sub_43b187 (ret 4)
             // 0x446612..0x44661c: cmp ax, 0x46; jg 0x44653a (signed); jmp 0x446538
             if (!(((sub_43b187(0x64) << 16) >> 16) > 0x46)) {
               edi = 0;                        // 0x446538: xor edi, edi
             }
           // 0x4464f8..0x446506: push 0x27; ecx = esi; call [vt+0xb8]; test eax, eax; jne 0x446621
-          } else if (esi.vtb8(0x27)) {
-            esi.vtbc(0x27);      // 0x446621..0x446627: push 0x27; ecx = esi; call [vt+0xbc]
+          } else if (esi.hasFavoursFor(0x27)) {
+            esi.spendFavoursFor(0x27);      // 0x446621..0x446627: push 0x27; ecx = esi; call [vt+0xbc]
             // 0x44662d..0x446632: push 0x64; ecx = [ebx+8]; call sub_43b187
             // 0x446637..0x446641: cmp ax, 0x32; jg 0x44653a (signed); jmp 0x446538
             if (!(((sub_43b187(0x64) << 16) >> 16) > 0x32)) {
               edi = 0;                        // 0x446538: xor edi, edi
             }
           // 0x44650c..0x44651a: push 0x24; ecx = esi; call [vt+0xb8]; test eax, eax; je 0x44653a
-          } else if (esi.vtb8(0x24)) {
-            esi.vtbc(0x24);      // 0x44651c..0x446522: push 0x24; ecx = esi; call [vt+0xbc]
+          } else if (esi.hasFavoursFor(0x24)) {
+            esi.spendFavoursFor(0x24);      // 0x44651c..0x446522: push 0x24; ecx = esi; call [vt+0xbc]
             // 0x446528..0x44652d: push 0x64; ecx = [ebx+8]; call sub_43b187
             // 0x446532..0x446536: cmp ax, 0x1e; jg 0x44653a (signed)
             if (!(((sub_43b187(0x64) << 16) >> 16) > 0x1e)) {
@@ -263,28 +263,28 @@ export class CCommandEx_48da88 extends CCommandEx {
           this.field_0x5c.arrest();
         } else {
           // 0x44654f..0x446559: lea ecx,[ebx+0x60]; [ebp-8] = ecx; ecx = [ecx]; call [vt+0x12c] (GetHost)
-          const eax_14 = this.field_0x60.vt12c();
+          const eax_14 = this.field_0x60.getHostObject();
           // 0x44655f..0x44656a: push eax; lea ecx,[ebx+0x5c]; [ebp-4] = ecx; ecx = [ecx]; call [vt+0x130] (SetHost)
-          this.field_0x5c.vt130(eax_14);
+          this.field_0x5c.setHostObject(eax_14);
           // 0x446570..0x446573: ecx = [ebp-4]; push dword [ecx] (= [ebx+0x5c])
           const s_5c = this.field_0x5c;
           // 0x446575..0x44657c: ecx = [[ebp-8]] (= [ebx+0x60]); call [vt+0x12c] (GetHost; CCop2 sub_424120 takes no
           // stack argument, `ret` @0x424130); 0x446582: mov edi, eax
-          const edi_1 = this.field_0x60.vt12c();
+          const edi_1 = this.field_0x60.getHostObject();
           // 0x446584..0x446588: ecx = edi; call [vt+0x80] (attach mobile) — its argument is the slot pushed at
           // 0x446573, which survives the GetHost call (stack sharing, §7a)
-          edi_1.vt80(s_5c);
+          edi_1.addOccupant(s_5c);
           // 0x44658e..0x446595: ecx = [[ebp-8]]; call [vt+0x60] (position)
-          const eax_15 = this.field_0x60.vt60();
+          const eax_15 = this.field_0x60.getPosition();
           // 0x446598..0x4465a0: push eax; ecx = [[ebp-4]]; call [vt+0x134] (SetPos)
-          this.field_0x5c.vt134(eax_15);
+          this.field_0x5c.setCellPosition(eax_15);
           // 0x4465a6..0x4465b0: ecx = [ebx+8]; call sub_43c184 (local player); cmp eax, esi; jne 0x4465d6
           if (this.field_0x8.getLocalPlayer() === esi) {
             // 0x4465b2..0x4465bb: push 1; push 0x1c; ecx = 0x4a0cc0 (string table); call sub_467000 (ret 8)
             const eax_16 = G.data_4a0cc0.getString(0x1c, 1);
             // 0x4465c0: push eax (kept for sub_408a70, survives the next call: _abi.md §8 stack-sharing, proven)
             // 0x4465c1..0x4465c8: ecx = [[ebp-4]]; call [vt+0x60] (position)
-            const eax_17 = this.field_0x5c.vt60();
+            const eax_17 = this.field_0x5c.getPosition();
             // 0x4465cb..0x4465d3: push eax; push 0; call sub_408a70; add esp, 0xc (3 slots pushed)
             sub_408a70(0, eax_17, eax_16);
           }
@@ -324,9 +324,9 @@ export class CCommandEx_48da88 extends CCommandEx {
     initCommandEx48da88(world: any, obj: any, a3: any): any {
       this.initCommandEx(world);                   // 0x4460d3..0x4460d6: push esi; ecx = ebx; call sub_4278e0 (CCommandEx ctor, ret 4)
       setClass(this, CCommandEx_48da88);                 // 0x4460db: mov dword [ebx], 0x48da88
-      let eax: any = obj.vt60();        // 0x4460e1..0x4460e5: ecx = edi; call [vt+0x60] (position)
+      let eax: any = obj.getPosition();        // 0x4460e1..0x4460e5: ecx = edi; call [vt+0x60] (position)
       eax = world.getCellObjectId(eax);             // 0x4460e8..0x4460eb: push eax; ecx = esi; call sub_43ab00 (ret 4)
-      eax = world.vt4(eax);        // 0x4460f0..0x4460f5: push eax; ecx = esi; call [vt+0x4]
+      eax = world.getObjectById(eax);        // 0x4460f0..0x4460f5: push eax; ecx = esi; call [vt+0x4]
       // 0x4460f8..0x446101: push eax; ecx = [ebx+8] (world); call sub_43ba34 (ret 4); mov [ebx+0x2c], eax
       this.field_0x2c = this.field_0x8.findFreeUnrestrictedRoadCellNearObject(eax);
       this.field_0x70 = 0xa;                   // 0x446104: mov word [ebx+0x70], 0xa

@@ -191,7 +191,7 @@ export class CAppSub68 {
         // 0x43e2ed: jmp 0x43e1c4
       }
       if (item !== 0) {                      // 0x43e1c4..0x43e1c6: test edi, edi; je 0x43e14a
-        eax = item.vt0(0x1);    // 0x43e1cc..0x43e1d2: push 1; mov ecx, edi; call [vt+0] (deleting dtor)
+        eax = item.destroy(0x1);    // 0x43e1cc..0x43e1d2: push 1; mov ecx, edi; call [vt+0] (deleting dtor)
       }
       return eax;                           // 0x43e1d4 → 0x43e14a..0x43e150: ret 4
     }

@@ -167,7 +167,7 @@ export function sub_440c90(arg1) {
           // 0x440f85: jmp 0x440ee0
         }
         if (esi !== 0) {                              // 0x440ee0..0x440ee2: test esi, esi; je 0x440eec
-          esi.vt0(1);                    // 0x440ee4..0x440eea: push 1; mov ecx, esi; call [[esi]]
+          esi.destroy(1);                    // 0x440ee4..0x440eea: push 1; mov ecx, esi; call [[esi]]
         }
         pc = 0x440eec; break;
       }
@@ -279,7 +279,7 @@ export function sub_441040(arg1, arg2) {
     // 0x441173..0x441176: push [ebx]; call 0x472c44 (sendto(s, buf, len, 0, &from, 0x10))
     Ordinal_WSOCK32_20(ebx.field_0x0, buf, len, 0, var_12c, 0x10);
     if (esi !== 0) {                                  // 0x44117b..0x44117d: test esi, esi; je 0x441187
-      esi.vt0(1);                        // 0x44117f..0x441185: push 1; mov ecx, esi; call [[esi]]
+      esi.destroy(1);                        // 0x44117f..0x441185: push 1; mov ecx, esi; call [[esi]]
     }
     return 1;                                         // 0x441187: mov eax, 0x1; 0x441192: ret 4
   }

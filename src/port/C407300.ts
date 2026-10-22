@@ -288,10 +288,10 @@ export class C407300 {
     restoreSurfaces(): any {
       let ecx: any = this.field_0x0;                            // 0x4077c7: mov ecx, [ebx]
       // 0x4077c9..0x4077cc: push ecx; mov ecx, [ecx]; call [ecx+0x6c] (IDirectDrawSurface::IsLost)
-      let esi: any = ecx.vt6c();                    // 0x4077cf: mov esi, eax
+      let esi: any = ecx.restore();                    // 0x4077cf: mov esi, eax
       if (esi === 0) {                                    // 0x4077d1..0x4077d3: test esi, esi; jne 0x4077eb
         ecx = this.field_0x4;                              // 0x4077d5: mov ecx, [ebx+0x4]
-        esi = ecx.vt6c();                      // 0x4077d8..0x4077de: push ecx; call [[ecx]+0x6c]; mov esi, eax
+        esi = ecx.restore();                      // 0x4077d8..0x4077de: push ecx; call [[ecx]+0x6c]; mov esi, eax
         if (esi === 0) {                                  // 0x4077e0..0x4077e2: test esi, esi; jne 0x4077eb
           this.loadSurfaces();                                // 0x4077e4..0x4077e6: mov ecx, ebx; call sub_407420
         }

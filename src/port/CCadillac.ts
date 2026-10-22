@@ -36,7 +36,7 @@ export class CCadillac extends CCharacter {
     // the same owner (vt+0x78), is not unit type 5 (vt+0x18c), and a passenger slot is free; else 0.
     /** 1 if candidate has same owner, is not a car, and a seat is free. */
     canBoard(passenger: any): any {
-      const eax = passenger.vt78();      // 0x42ee3a..0x42ee3e: ecx = esi; call [vt+0x78]; 0x42ee41: push eax
+      const eax = passenger.getOwner();      // 0x42ee3a..0x42ee3e: ecx = esi; call [vt+0x78]; 0x42ee41: push eax
       const ecx = this.getOwner();      // 0x42ee42..0x42ee49: ecx = ebx; call [vt+0x78]; mov ecx, eax
       if (eax !== ecx) {                      // 0x42ee4b..0x42ee4e: pop eax; cmp eax, ecx; jne 0x42ee81
         return 0;                             // 0x42ee81: xor eax, eax; ret 4

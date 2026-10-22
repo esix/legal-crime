@@ -777,7 +777,7 @@ export class CCUDPGameServerComm {
           eax = this.field_0x184.insertItem(8, ebx);
           // 0x465ad7..0x465adf: cmp ax, 0x1; je 0x465ae9; test ebx, ebx; je 0x465ae9
           if ((eax & 0xffff) !== 1 && ebx !== 0) {
-            eax = ebx.vt0(1);                // 0x465ae1..0x465ae7: push 1; mov ecx, ebx; mov edx, [ebx]; call [edx]
+            eax = ebx.destroy(1);                // 0x465ae1..0x465ae7: push 1; mov ecx, ebx; mov edx, [ebx]; call [edx]
           }
         }
       }
@@ -1224,7 +1224,6 @@ export class CCUDPGameServerComm {
 
     vt48(...args: any[]): any { return (this as any).hasQueuedGamePackets(...args); }   // call sites not yet resolved
 
-    vt4c(...args: any[]): any { return (this as any).isServerConnected(...args); }   // call sites not yet resolved
 
     vt50(...args: any[]): any { return (this as any).recordPingSent(...args); }   // call sites not yet resolved
 

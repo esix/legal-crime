@@ -634,7 +634,7 @@ export function sub_425983(arg1, s0, s1) {
                 // 0x42608b..0x426095: push esi; mov ecx, edi; call [[edi]+0x28]; test eax, eax; jne 0x4260a3
                 if (edi.vt28(esi) === 0) {
                   if (esi !== 0) {                    // 0x426097..0x426099: test esi, esi; je 0x4260a3
-                    esi.vt0(1);          // 0x42609b..0x4260a1: push 0x1; mov ecx, esi; call [[esi]] (deleting dtor)
+                    esi.destroy(1);          // 0x42609b..0x4260a1: push 0x1; mov ecx, esi; call [[esi]] (deleting dtor)
                   }
                 }
               }
@@ -680,7 +680,7 @@ export function sub_425983(arg1, s0, s1) {
                 // 0x426017..0x426021: push esi; mov ecx, edi; call [[edi]+0x28]; test eax, eax; jne 0x42602f
                 if (edi.vt28(esi) === 0) {
                   if (esi !== 0) {                    // 0x426023..0x426025: test esi, esi; je 0x42602f
-                    esi.vt0(1);          // 0x426027..0x42602d: push 0x1; mov ecx, esi; call [[esi]] (deleting dtor)
+                    esi.destroy(1);          // 0x426027..0x42602d: push 0x1; mov ecx, esi; call [[esi]] (deleting dtor)
                   }
                 }
               }
@@ -704,7 +704,7 @@ export function sub_425983(arg1, s0, s1) {
           // 0x425e97..0x425ea1: push ebx; mov ecx, edi; call [[edi]+0x28]; test eax, eax; jne 0x425b1a
           if (edi.vt28(ebx_l) === 0) {
             if (ebx_l !== 0) {                        // 0x425ea7..0x425ea9: test ebx, ebx; je 0x425b1a
-              ebx_l.vt0(1);            // 0x425eaf..0x425eb5: push 0x1; mov ecx, ebx; call [[ebx]] (deleting dtor)
+              ebx_l.destroy(1);            // 0x425eaf..0x425eb5: push 0x1; mov ecx, ebx; call [[ebx]] (deleting dtor)
             }
           }
         }

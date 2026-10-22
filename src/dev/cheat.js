@@ -316,8 +316,8 @@ function buildPass(quiet) {
         if (!cmd || !TIMED.has(Object.getPrototypeOf(cmd))) continue;
         const now = world.getGameTimeValue();                                          // CWorld +0x166 game time
         if (rushed.has(cmd) && now < rushed.get(cmd)) continue;                 // already moved, not yet due
-        sched.vt18(cmd);                                         // drop its pending event(s)
-        const head = sched.vt8();                                  // first record of the due bucket
+        sched.removeEventsFor(cmd);                                         // drop its pending event(s)
+        const head = sched.getCurrentEvent();                                  // first record of the due bucket
         if (!head) { if (!quiet) err('instantBuild: the scheduler is empty'); return n; }
         const when = head.getEventTime(zeroInit({}, 'CPtr')).field_0x0 >>> 0;    // its time (record +0xc)
         if (Object.getPrototypeOf(cmd) !== CCommand_Id30.prototype) cmd.field_0x34.setValueAndCopyTo(zeroInit({}, 'CPtr'), when);   // end stamp

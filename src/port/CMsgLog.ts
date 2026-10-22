@@ -66,7 +66,7 @@ export class CMsgLog {
       // 0x43c5b4..0x43c5b9: push ebx; push 8; mov ecx, esi; call 0x41f3e0; 0x43c5be: cmp ax, 1; je 0x43c5db
       if (lo16u(this.field_0x0.insertItem(8, ebx)) !== 1) {
         if (ebx !== 0) {                // 0x43c5c4: test ebx, ebx; je 0x43c5d0
-          ebx.vt0(1);      // 0x43c5c8..0x43c5ce: push 1; mov ecx, ebx; call [[ebx]]
+          ebx.destroy(1);      // 0x43c5c8..0x43c5ce: push 1; mov ecx, ebx; call [[ebx]]
         }
         return 2;                       // 0x43c5d0: mov eax, 2
       }

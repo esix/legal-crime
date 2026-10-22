@@ -149,7 +149,7 @@ export function sub_4401e1(arg1, arg2) {
         eax = esi.resolveAddress(var_24, var_10.get());
         if (eax !== 0) { pc = 0x440254; break; }      // 0x44022c..0x44022e: test eax, eax; jne 0x440254
         if (esi !== 0) {                              // 0x440230..0x440232: test esi, esi; je 0x44023c
-          eax = esi.vt0(1);              // 0x440234..0x44023a: push 1; mov ecx, esi; call [[esi]]
+          eax = esi.destroy(1);              // 0x440234..0x44023a: push 1; mov ecx, esi; call [[esi]]
         }
         pc = 0x44023c; break;
       case 0x44023c:
@@ -189,7 +189,7 @@ export function sub_4401e1(arg1, arg2) {
         pc = 0x440284; break;
       case 0x440284:
         if (esi !== 0) {                              // 0x440284..0x440286: test esi, esi; je 0x440290
-          eax = esi.vt0(1);              // 0x440288..0x44028e: push 1; mov ecx, esi; call [[esi]]
+          eax = esi.destroy(1);              // 0x440288..0x44028e: push 1; mov ecx, esi; call [[esi]]
         }
         if (arg2 !== 0) {                             // 0x440290..0x440294: cmp dword [ebp+8], 0; je 0x44029f
           eax = arg2.vt0(1);            // 0x440296..0x44029d: push 1; ecx = [ebp+8]; call [[ecx]]
@@ -232,7 +232,7 @@ export function sub_4402e0(arg1, arg2) {
         eax = esi.resolveAddress(var_24, var_10.get());
         if (eax !== 0) { pc = 0x440357; break; }      // 0x44032f..0x440331: test eax, eax; jne 0x440357
         if (esi !== 0) {                              // 0x440333..0x440335: test esi, esi; je 0x44033f
-          eax = esi.vt0(1);              // 0x440337..0x44033d: push 1; mov ecx, esi; call [[esi]]
+          eax = esi.destroy(1);              // 0x440337..0x44033d: push 1; mov ecx, esi; call [[esi]]
         }
         pc = 0x44033f; break;
       case 0x44033f:
@@ -272,7 +272,7 @@ export function sub_4402e0(arg1, arg2) {
         pc = 0x440387; break;
       case 0x440387:
         if (esi !== 0) {                              // 0x440387..0x440389: test esi, esi; je 0x440393
-          eax = esi.vt0(1);              // 0x44038b..0x440391: push 1; mov ecx, esi; call [[esi]]
+          eax = esi.destroy(1);              // 0x44038b..0x440391: push 1; mov ecx, esi; call [[esi]]
         }
         if (arg2 !== 0) {                             // 0x440393..0x440397: cmp dword [ebp+8], 0; je 0x4403a2
           eax = arg2.vt0(1);            // 0x440399..0x4403a0: push 1; ecx = [ebp+8]; call [[ecx]]

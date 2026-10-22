@@ -387,7 +387,7 @@ export function sub_4366a5(arg1, s0) {
       if (sub_4420a5(var_18, esi) === 0) {
         if (esi !== 0) {                              // 0x436745..0x436747: test esi, esi; je 0x436751
           // 0x436749..0x43674f: push 0x1; ecx = esi; edx = [esi]; call [edx] (CBuffer256 vtable slot 0x0)
-          esi.vt0(1);
+          esi.destroy(1);
         }
       }
     }

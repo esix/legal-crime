@@ -220,7 +220,7 @@ export class CRefItem_48d8d0 extends CRefItem {
         if (r === 0) {                                    // 0x445138..0x44513a: test eax, eax; je 0x445220
           this.field_0x8 = 3;                              // 0x445220: mov dword [edi+0x8], 3
           if (ebx !== 0) {                                // 0x445227..0x445229: test ebx, ebx; je 0x445233
-            r = ebx.vt0(0x1);                // 0x44522b..0x445231: push 1; mov ecx, ebx; mov edx, [ebx]; call [edx]
+            r = ebx.destroy(0x1);                // 0x44522b..0x445231: push 1; mov ecx, ebx; mov edx, [ebx]; call [edx]
           }
           return r;                                       // 0x445239: ret
         }
@@ -228,7 +228,7 @@ export class CRefItem_48d8d0 extends CRefItem {
         if (r === 0) {                                    // 0x445147..0x445149: test eax, eax; je 0x445155
           // 0x445155
           if (ebx !== 0) {                                // 0x445155..0x445157: test ebx, ebx; je 0x445161
-            ebx.vt0(0x1);                    // 0x445159..0x44515f: push 1; mov ecx, ebx; mov edx, [ebx]; call [edx]
+            ebx.destroy(0x1);                    // 0x445159..0x44515f: push 1; mov ecx, ebx; mov edx, [ebx]; call [edx]
           }
           return sub_445950(this.field_0x14, 0x1);         // 0x445161..0x445166: push 1; mov ecx, [edi+0x14]; call sub_445950 -> ret
         }
@@ -242,7 +242,7 @@ export class CRefItem_48d8d0 extends CRefItem {
           const buf = ebx.getPayloadBuffer();                    // 0x4451ca..0x4451d1: mov ecx, ebx; call sub_405250; push eax
           r = sub_433d70(this.field_0xc, buf, len);        // 0x4451d2..0x4451d5: push [edi+0xc]; call sub_433d70
           if (ebx !== 0) {                                // 0x4451da..0x4451dc: test ebx, ebx; je 0x4451e6
-            r = ebx.vt0(0x1);                // 0x4451de..0x4451e4: push 1; mov ecx, ebx; mov edx, [ebx]; call [edx]
+            r = ebx.destroy(0x1);                // 0x4451de..0x4451e4: push 1; mov ecx, ebx; mov edx, [ebx]; call [edx]
           }
           return r;                                       // 0x4451e6..0x4451e9: add esp, 0xc; jmp 0x44516b -> ret
         }
@@ -254,7 +254,7 @@ export class CRefItem_48d8d0 extends CRefItem {
         }
         this.field_0x8 = 1;                                // 0x445206: mov dword [edi+0x8], 1
         if (ebx !== 0) {                                  // 0x44520d..0x44520f: test ebx, ebx; je 0x445219
-          r = ebx.vt0(0x1);                  // 0x445211..0x445217: push 1; mov ecx, ebx; mov edx, [ebx]; call [edx]
+          r = ebx.destroy(0x1);                  // 0x445211..0x445217: push 1; mov ecx, ebx; mov edx, [ebx]; call [edx]
         }
         return r;                                         // 0x44521f: ret
       }
@@ -349,7 +349,7 @@ export class CRefItem_48d8d0 extends CRefItem {
         const buf = ebx.getPayloadBuffer();
         let eax: any = sub_433d70(this.field_0xc, buf, len);    // 0x445382..0x445386: push eax; push [esi+0xc]; call sub_433d70
         if (ebx !== 0) {                                  // 0x44538b..0x44538d: test ebx, ebx; je 0x445397
-          eax = ebx.vt0(0x1);                // 0x44538f..0x445395: push 1; mov ecx, ebx; mov edx, [ebx]; call [edx]
+          eax = ebx.destroy(0x1);                // 0x44538f..0x445395: push 1; mov ecx, ebx; mov edx, [ebx]; call [edx]
         }
         return eax;                                       // 0x445397..0x44539a: add esp, 0xc; jmp 0x445420 -> ret
       }

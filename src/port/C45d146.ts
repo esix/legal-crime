@@ -103,7 +103,7 @@ export class C45d146 {
                 var_14[eax] = edx;                        // 0x45d2be..0x45d2bf: pop edx; mov [ebp + 4*eax - 0x14], edx
                 // 0x45d2c3: jmp 0x45d20b
               } else if (esi !== 0) {                     // 0x45d1ff..0x45d201: test esi, esi; je 0x45d20b
-                esi.vt0(1);                  // 0x45d203..0x45d209: push 0x1; ecx = esi; call [[esi]] (deleting dtor)
+                esi.destroy(1);                  // 0x45d203..0x45d209: push 0x1; ecx = esi; call [[esi]] (deleting dtor)
               }
             }
           }

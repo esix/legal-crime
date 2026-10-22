@@ -38,7 +38,7 @@ export class CCommand_Id41 extends CCommand {
         return 1;                                                             // 0x429510..0x42951b
       }
       ebx.spendMoney(var_20c);                                         // 0x42951e..0x429528: push [ebp-0x20c]; ecx = ebx; call [vt+0x6c]
-      edi.vt68(var_20c);                                         // 0x42952b..0x429535: push [ebp-0x20c]; ecx = edi; call [vt+0x68]
+      edi.addIncome(var_20c);                                         // 0x42952b..0x429535: push [ebp-0x20c]; ecx = edi; call [vt+0x68]
       if (this.field_0x8.getLocalPlayer() === ebx) {                               // 0x429538..0x429542: ecx = [esi+8]; call sub_43c184; cmp eax, ebx; je 0x4295c0
         const var_108 = ro_u32(0x483824);                                     // 0x4295c0..0x4295c6: [ebp-0x108] = dword [0x483824] (read-only global)
         // 0x4295cc..0x4295d7: push [ebp-0x20c]; call sub_408ad0; add esp, 4 (cdecl)

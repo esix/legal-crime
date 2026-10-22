@@ -23,7 +23,7 @@ export class CGameInput_Packet extends CGameInput {
         const var_4 = localRef(0);                          // [ebp-4]; 0x404f60..0x404f63: lea ecx,[ebp-4]; push ecx
         const esi = this.field_0x8;                          // 0x404f64: mov esi, [ebx+0x8]
         // 0x404f67..0x404f6b: mov ecx, esi; mov edx, [esi]; call [edx+0x1c] (receive packet into &var_4)
-        const eax = esi.vt1c(var_4);
+        const eax = esi.receiveGamePacket(var_4);
         if (eax === 0) {                                    // 0x404f6e..0x404f70: test eax,eax; je 0x404fb1
             return 0;                                       // 0x404fb1: xor eax, eax
         }

@@ -151,7 +151,7 @@ export function sub_418b30(arg1) {
     eax = var_c.vt28(ebx);               // 0x418d18..0x418d1e: push ebx; mov ecx, [ebp-0xc]; mov edx, [ecx]; call [edx+0x28]
     if (eax === 0) {                                    // 0x418d21..0x418d23: test eax, eax; jne 0x418d31
       if (ebx !== 0) {                                  // 0x418d25..0x418d27: test ebx, ebx; je 0x418d31
-        eax = ebx.vt0(1);                  // 0x418d29..0x418d2f: push 1; mov ecx, ebx; mov edx, [ebx]; call [edx] (deleting dtor)
+        eax = ebx.destroy(1);                  // 0x418d29..0x418d2f: push 1; mov ecx, ebx; mov edx, [ebx]; call [edx] (deleting dtor)
       }
     }
     // ---- 0x418d31 ----
@@ -210,7 +210,7 @@ export function sub_418b30(arg1) {
   if (ebx === 0) {                                      // 0x418cd7..0x418cd9: test ebx, ebx; je 0x418d44
     return eax;                                         // 0x418d44..0x418d4a
   }
-  eax = ebx.vt0(1);                        // 0x418cdb..0x418ce1: push 1; mov ecx, ebx; mov eax, [ebx]; call [eax] (deleting dtor)
+  eax = ebx.destroy(1);                        // 0x418cdb..0x418ce1: push 1; mov ecx, ebx; mov eax, [ebx]; call [eax] (deleting dtor)
   return eax;                                           // 0x418ce3: jmp 0x418d44
 }
 

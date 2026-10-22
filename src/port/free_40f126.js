@@ -144,15 +144,15 @@ export function sub_414fd0(s0, s1) {
     const esi = s1;                                          // 0x414fd9: mov esi, [ebp+0xc]
     esi.set(0);                                              // 0x414fdc..0x414fde: xor ecx,ecx; mov [esi], ecx
     // 0x414fe0..0x414fe4: mov ecx,ebx; mov edx,[ebx]; call [edx+0x8]
-    let eax = ebx.vt8();
+    let eax = ebx.beginRead();
     if ((eax & 0xffff) !== 0) {                              // 0x414fe7: test ax,ax; je 0x41503c
         // 0x414fec..0x414ff4: lea ecx,[ebp-0x4]; push ecx; mov ecx,ebx; mov edx,[ebx]; call [edx+0x18]
-        ebx.vt18(var_4);
+        ebx.readInt8(var_4);
         // 0x414ff7..0x414ffa: push [ebp-0x4]; call 0x42fe20 (cdecl; its slot is popped by add esp,0x4 @0x41501e)
         eax = sub_42fe20(var_4.get());
         esi.set(eax);                                        // 0x414fff: mov [esi], eax
         // 0x415001..0x415005: mov ecx,ebx; mov edx,[ebx]; call [edx]
-        eax = ebx.vt0();
+        eax = ebx.getWorld();
         // 0x415007..0x41500c: push eax; mov ecx,[esi]; mov edx,[ecx]; call [edx+0x20]
         let ecx = esi.get();
         ecx.vt20(eax);
@@ -160,7 +160,7 @@ export function sub_414fd0(s0, s1) {
         ecx = esi.get();
         ecx.vt48(ebx);
         // 0x415017..0x41501b: mov ecx,ebx; mov edx,[ebx]; call [edx+0x4]
-        ebx.vt4();
+        ebx.endRead();
         // 0x41501e: add esp, 0x4 (pops the sub_42fe20 argument)
         // 0x415021..0x415025: mov ecx,[esi]; mov edx,[ecx]; call [edx+0x5c]
         ecx = esi.get();
@@ -185,17 +185,17 @@ export function sub_415044(s0, s1) {
     let eax = esi.getFactoryId();
     if ((eax & 0xff) !== 0) {                                // 0x415056: test al,al; je 0x41507e
         // 0x41505a..0x41505e: mov ecx,ebx; mov edx,[ebx]; call [edx]
-        ebx.vt0();
+        ebx.beginWrite();
         // 0x415060..0x415064: mov ecx,esi; mov edx,[esi]; call [edx+0x50]
         eax = esi.getFactoryId();
         // 0x415067..0x41506c: push eax; mov ecx,ebx; mov edx,[ebx]; call [edx+0x8]
         // (slot +0x50 is al-only for most CCommand classes; the callee, e.g. CGameOutput_Text sub_405400, reads
         // only the low byte: movsx eax, byte [ebp+0x8] @0x405407)
-        ebx.vt8(eax);
+        ebx.writeInt8(eax);
         // 0x41506f..0x415074: push ebx; mov ecx,esi; mov edx,[esi]; call [edx+0x4c]
         esi.writeToStream(ebx);
         // 0x415077..0x41507b: mov ecx,ebx; mov edx,[ebx]; call [edx+0x14]
-        ebx.vt14();
+        ebx.endWrite();
     }
     return ebx;                                              // 0x41507e: mov eax, ebx; 0x415083: ret
 }

@@ -23,20 +23,20 @@ export class CCommand_Id38 extends CCommand_Id23 {
           // 0x42ed3c..0x42ed49: ecx = [[ebp-4]]; call [vt+0x12c]; ebx = eax
           let ebx: any = this.field_0x28.getHostObject();
           // 0x42ed4b..0x42ed54: ecx = ebx; call [vt+0]; cmp eax, 5; je 0x42edda
-          if (ebx.vt0() !== 5) {
+          if (ebx.getKind() !== 5) {
             // 0x42ed5a..0x42ed67: ecx = [[ebp-4]]; call [vt+0x12c]; ebx = eax
             ebx = this.field_0x28.getHostObject();
-            const esi = ebx.vt88();   // 0x42ed69..0x42ed73: ecx = ebx; call [vt+0x88]; esi = eax
+            const esi = ebx.getOccupantList();   // 0x42ed69..0x42ed73: ecx = ebx; call [vt+0x88]; esi = eax
             if (esi) {                        // 0x42ed75..0x42ed77: test esi, esi; je 0x42edda
               let edi: any = 0;                    // 0x42ed79: xor edi, edi
               // 0x42ed7b..0x42ed84: push edi (0); push 4; ecx = esi; call [vt+0]; ebx = eax
-              ebx = esi.vt0(4, edi);
+              ebx = esi.seek(4, edi);
               if (ebx) {                      // 0x42ed86..0x42ed88: test ebx, ebx; je 0x42edda
                 do {
                   // 0x42ed8a..0x42ed97: ecx = ebx; call [vt+0]; ecx = 5; cmp eax, ecx; jne 0x42edc5
-                  if (ebx.vt0() === 5) {
+                  if (ebx.getKind() === 5) {
                     // 0x42ed99..0x42edaa: ecx = ebx; call [vt+0x18c]; ecx = 5; cmp eax, ecx; jne 0x42edc5
-                    if (ebx.vt18c() === 5) {
+                    if (ebx.getUnitType() === 5) {
                       // 0x42edac..0x42edb6: ecx = [ebp-8]; push dword [ecx+0x28]; ecx = ebx; call [vt+0x1fc]
                       // Slot +0x1fc exists only in the CCadillac vtable 0x48563c (sub_42ee90, ret 4); +0x18c is
                       // sub_42fac0 = unit type (+0xb0). Only CCadillac reaches here: of the vtables with a slot +0x18c
@@ -53,7 +53,7 @@ export class CCommand_Id38 extends CCommand_Id23 {
                     }
                   }
                   // 0x42edc5..0x42edcf: push 0; push 5; ecx = esi; call [vt+0]; ebx = eax
-                  ebx = esi.vt0(5, 0);
+                  ebx = esi.seek(5, 0);
                   if (!ebx) {                 // 0x42edd1..0x42edd3: test ebx, ebx; je 0x42edda
                     break;
                   }

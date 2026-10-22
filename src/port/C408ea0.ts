@@ -351,10 +351,10 @@ export class C408ea0 {
     restoreSurfaces(): any {
       let ecx: any = this.field_0x0;                            // 0x4093fe: mov ecx, [ebx]
       // 0x409400..0x409403: push ecx; mov ecx, [ecx]; call [ecx+0x6c] (IDirectDrawSurface::IsLost)
-      let esi: any = ecx.vt6c();                    // 0x409406: mov esi, eax
+      let esi: any = ecx.restore();                    // 0x409406: mov esi, eax
       if (esi === 0) {                                    // 0x409408..0x40940a: test esi, esi; jne 0x409422
         ecx = this.field_0x4;                              // 0x40940c: mov ecx, [ebx+0x4]
-        esi = ecx.vt6c();                      // 0x40940f..0x409415: push ecx; call [[ecx]+0x6c]; mov esi, eax
+        esi = ecx.restore();                      // 0x40940f..0x409415: push ecx; call [[ecx]+0x6c]; mov esi, eax
         if (esi === 0) {                                  // 0x409417..0x409419: test esi, esi; jne 0x409422
           this.loadSurfaces();                                // 0x40941b..0x40941d: mov ecx, ebx; call sub_408f86
         }

@@ -63,7 +63,7 @@ export class CAppSub10834 {
         eax = this.field_0x0.insertItem(0x8, ebx);
         if ((eax & 0xffff) !== 0x1) {       // 0x46425f..0x464263: cmp ax, 1; je 0x464271
           if (ebx !== 0) {                  // 0x464265..0x464267: test ebx, ebx; je 0x464271
-            eax = ebx.vt0(0x1); // 0x464269..0x46426f: push 1; mov ecx, ebx; call [vt+0] (deleting dtor)
+            eax = ebx.destroy(0x1); // 0x464269..0x46426f: push 1; mov ecx, ebx; call [vt+0] (deleting dtor)
           }
         }
       }

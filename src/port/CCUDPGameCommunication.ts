@@ -241,7 +241,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
         // 0x4587a6..0x4587ab: push 1; mov ecx, [ebp-0xc]; call sub_442c91 (called even when NULL, as in the original)
         var_c.writePlayerIdMessage(1);
         // 0x4587b0..0x4587b8: push [ebp-0xc]; mov ecx, [ebp-0x10]; mov eax, [ecx]; call [eax+0x8]
-        var_10.vt8(var_c);
+        var_10.sendPacket(var_c);
         // 0x4587bb: jmp 0x458838
       } else {
         // ---- 0x4587bd
@@ -266,7 +266,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
         }
         var_4.buildJoinRequest();                                // 0x458825..0x458828: mov ecx, [ebp-0x4]; call sub_45a133 (even when NULL)
         // 0x45882d..0x458835: push [ebp-0x4]; mov ecx, [ebp-0x8]; mov eax, [ecx]; call [eax+0x8]
-        var_8.vt8(var_4);
+        var_8.sendPacket(var_4);
       }
       // ---- 0x458838
       eax = sub_433af0(this.field_0x4);                    // 0x458838..0x458840: push [ebx+0x4]; call sub_433af0; add esp, 4
@@ -1005,7 +1005,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
               // 0x459125..0x45912b: push [ebp+0x8]; push ebx; mov ecx, esi; call sub_459d30
               eax = this.sendUnsequencedReply(ebx, packet);
               if (ebx !== 0) {                            // 0x459130..0x459132: test ebx, ebx; je 0x45913c
-                eax = ebx.vt0(1);            // 0x459134..0x45913a: push 1; mov ecx, ebx; call [[ebx]]
+                eax = ebx.destroy(1);            // 0x459134..0x45913a: push 1; mov ecx, ebx; call [[ebx]]
               }
               if (packet !== 0) {                             // 0x45913c..0x459140: cmp dword [ebp+0x8], 0x0; je 0x45914b
                 eax = packet.vt0(1);              // 0x459142..0x459149: push 1; mov ecx, [ebp+0x8]; call [[ecx]]
@@ -1039,7 +1039,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
             // 0x458db4..0x458db7: mov ecx, [ebp-0x48]; call sub_45a180
             var_48.buildJoinAccepted(this.field_0x198);
             // 0x458dbc..0x458dc3: push [ebp-0x48]; mov ecx, edi; mov edx, [edi]; call [edx+0x8]
-            edi.vt8(var_48);
+            edi.sendPacket(var_48);
             // 0x458dc6..0x458dd0: push 0x134; call sub_46a378 (operator new); add esp, 4
             let var_44: any = sub_46a378(0x134);
             zeroInit(var_44, 'CPacketAck');               // decision X2: new memory is zero-filled (ctor sub_45a000)
@@ -1049,7 +1049,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
             // 0x458de4..0x458dec: mov ecx, [ebp-0x4]; push dword [ecx]; mov ecx, [ebp-0x44]; call sub_442c91
             var_44.writePlayerIdMessage(this.field_0x198);
             // 0x458df1..0x458df8: push [ebp-0x44]; mov ecx, edi; mov edx, [edi]; call [edx+0x8]
-            edi.vt8(var_44);
+            edi.sendPacket(var_44);
             this.field_0x198 = (this.field_0x198 + 1) | 0;  // 0x458dfb..0x458dfe: mov ecx, [ebp-0x4]; inc dword [ecx]
             // 0x458e00..0x458e0a: push 0x134; call sub_46a378 (operator new); add esp, 4
             let var_40: any = sub_46a378(0x134);
@@ -1064,7 +1064,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
             this.broadcastPacket(var_40);                      // 0x458e30..0x458e35: push [ebp-0x40]; mov ecx, esi; call sub_459340
             eax = packet.getSequence();                         // 0x458e3a..0x458e3d: mov ecx, [ebp+0x8]; call sub_45a8b5 (+0x10c)
             // 0x458e42..0x458e47: push eax; mov ecx, edi; mov edx, [edi]; call [edx+0x4c]
-            eax = edi.vt4c(eax);
+            eax = edi.setAckSequence(eax);
             break;                                        // 0x458e4a: jmp 0x4590ea
           }
           case 0x458e4f: {
@@ -1119,7 +1119,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
             eax = this.field_0x178.insertItem(8, ebx);
             if ((eax & 0xffff) === 1) break;              // 0x458f15..0x458f19: cmp ax, 0x1; je 0x4590ea
             if (ebx === 0) break;                         // 0x458f1f..0x458f21: test ebx, ebx; je 0x4590ea
-            eax = ebx.vt0(1);                // 0x458f27..0x458f2d: push 1; mov ecx, ebx; mov eax, [ebx]; call [eax]
+            eax = ebx.destroy(1);                // 0x458f27..0x458f2d: push 1; mov ecx, ebx; mov eax, [ebx]; call [eax]
             break;                                        // 0x458f2f: jmp 0x4590ea
           case 0x458f34: {
             // ---- message 14
@@ -1231,7 +1231,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
               break;                                      // 0x4590dc: jmp 0x4590ea
             }
             if (edi === 0) break;                         // 0x4590de..0x4590e0: test edi, edi; je 0x4590ea
-            eax = edi.vt0(1);                // 0x4590e2..0x4590e8: push 1; mov ecx, edi; mov eax, [edi]; call [eax]
+            eax = edi.destroy(1);                // 0x4590e2..0x4590e8: push 1; mov ecx, edi; mov eax, [edi]; call [eax]
             break;
           }
         }
@@ -1647,7 +1647,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
         } while (esi !== 0);                              // 0x4593bb..0x4593bf: test esi, esi; jne 0x459383; jmp 0x459368
       }
       if (packet !== 0) {                                    // 0x459368..0x45936a: test edi, edi; je 0x459374
-        eax = packet.vt0(1);                    // 0x45936c..0x459372: push 1; mov ecx, edi; mov eax, [edi]; call [eax]
+        eax = packet.destroy(1);                    // 0x45936c..0x459372: push 1; mov ecx, edi; mov eax, [edi]; call [eax]
       }
       return eax;                                         // 0x459374..0x45937a: ret 0x4
     }
@@ -1691,7 +1691,6 @@ export class CCUDPGameCommunication extends CGameCommunication {
       return 1;                                           // 0x459d1b: mov eax, 0x1; 0x459d26: ret 0x8
     }
 
-    vt4c(...args: any[]): any { return (this as any).findSlotByAddress(...args); }   // call sites not yet resolved
 
     vt50(...args: any[]): any { return (this as any).findSlotById(...args); }   // call sites not yet resolved
 

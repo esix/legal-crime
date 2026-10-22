@@ -270,7 +270,6 @@ export class CGameObject {
 
     vt48(...args: any[]): any { return (this as any).readFromStream(...args); }   // call sites not yet resolved
 
-    vt4c(...args: any[]): any { return (this as any).writeToStream(...args); }   // call sites not yet resolved
 
     vt50(...args: any[]): any { return (this as any).getFactoryId(...args); }   // call sites not yet resolved
 

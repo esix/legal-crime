@@ -41,7 +41,7 @@ export function sub_45f460(ecx, s0, s1) {
         return 0;                                       // 0x45f4a8: xor eax, eax
     }
     if (ebx !== 0) {                                    // 0x45f4b1..0x45f4b3: test ebx, ebx; je 0x45f4bd
-        ebx.vt0(1);                        // 0x45f4b5..0x45f4bb: push 0x1; mov ecx, ebx; call [[ebx]] (deleting dtor)
+        ebx.destroy(1);                        // 0x45f4b5..0x45f4bb: push 0x1; mov ecx, ebx; call [[ebx]] (deleting dtor)
     }
     return 2;                                           // 0x45f4bd: mov eax, 0x2
 }
@@ -144,7 +144,7 @@ export function sub_45f790(ecx, s0, s1, s2) {
     const r = ebx.insertItem(8, esi);                  // 0x45f7e1..0x45f7e6: push esi; push 0x8; mov ecx, ebx; call 0x41f3e0
     if ((r & 0xffff) !== 1) {                           // 0x45f7eb..0x45f7ef: cmp ax, 0x1; je 0x45f808
         if (esi !== 0) {                                // 0x45f7f1..0x45f7f3: test esi, esi; je 0x45f7fd
-            esi.vt0(1);                    // 0x45f7f5..0x45f7fb: push 0x1; mov ecx, esi; call [[esi]] (deleting dtor)
+            esi.destroy(1);                    // 0x45f7f5..0x45f7fb: push 0x1; mov ecx, esi; call [[esi]] (deleting dtor)
         }
         return 2;                                       // 0x45f7fd: mov eax, 0x2
     }
@@ -344,7 +344,7 @@ export function sub_45fb13(ecx, s0) {
     }
     // 0x45fba7:
     if (esi !== 0) {                                    // 0x45fba7..0x45fba9: test esi, esi; je 0x45fb45
-        eax = esi.vt0(1);                  // 0x45fbab..0x45fbb1: push 0x1; mov ecx, esi; call [[esi]] (deleting dtor)
+        eax = esi.destroy(1);                  // 0x45fbab..0x45fbb1: push 0x1; mov ecx, esi; call [[esi]] (deleting dtor)
     }
     return eax;                                         // 0x45fbb3 -> 0x45fb45..0x45fb4b: ret 0x4
 }

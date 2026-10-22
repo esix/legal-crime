@@ -8351,7 +8351,7 @@ export class CWorld {
                     }
                     var_18 = edi;                                        // 0x467f43: mov [ebp-0x18], edi
                     if (rd16s(frame, FR - 0x11c) === 0) {                // 0x467f46: cmp word [ebp-0x11c], 0; jne 0x467f5c
-                        edi.vt174(0);                       // 0x467f50..0x467f56: push 0; call [vtable+0x174]
+                        edi.setSalary(0);                       // 0x467f50..0x467f56: push 0; call [vtable+0x174]
                     }
                     // 0x467f5c..0x467f66: push dword [ebp-0x11a]; mov ecx, edi; call [vtable+0x1ec]
                     edi.setAiControlDisabled(rd32(frame, FR - 0x11a));
@@ -8372,7 +8372,7 @@ export class CWorld {
                             ebx = ebx.initCharacter(this, eax, 2, r467050);
                         }
                         if (rd16s(frame, FR - 0x11c) === 0) {            // 0x467fbd: cmp word [ebp-0x11c], 0; jne 0x467fd3
-                            ebx.vt174(0);                   // 0x467fc7..0x467fcd: push 0; call [vtable+0x174]
+                            ebx.setSalary(0);                   // 0x467fc7..0x467fcd: push 0; call [vtable+0x174]
                         }
                         ebx.setAiControlDisabled(1);                       // 0x467fd3..0x467fd9: push 1; call [vtable+0x1ec]
                         this.registerObject(ebx);                            // 0x467fdf..0x467fe2: push ebx; mov ecx, esi; call 0x43a990

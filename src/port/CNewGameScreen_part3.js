@@ -313,7 +313,7 @@ export function sub_426325(arg1) {
         }
       }
       if (esi !== 0) {                                // 0x4266e1..0x4266e3: test esi, esi; je 0x426824
-        eax = esi.vt0(1);                // 0x4266e9..0x4266ef: push 0x1; mov ecx, esi; call [[esi]] (deleting dtor)
+        eax = esi.destroy(1);                // 0x4266e9..0x4266ef: push 0x1; mov ecx, esi; call [[esi]] (deleting dtor)
       }
       // 0x4266f1: jmp 0x426824
     }
@@ -331,7 +331,7 @@ export function sub_426325(arg1) {
     eax = var_1c.vt28(esi);
     if (eax === 0) {                                  // 0x42672e..0x426730: test eax, eax; jne 0x42673e
       if (esi !== 0) {                                // 0x426732..0x426734: test esi, esi; je 0x42673e
-        eax = esi.vt0(1);                // 0x426736..0x42673c: push 0x1; mov ecx, esi; call [[esi]] (deleting dtor)
+        eax = esi.destroy(1);                // 0x426736..0x42673c: push 0x1; mov ecx, esi; call [[esi]] (deleting dtor)
       }
     }
     // 0x42673e..0x42674b: push 0x10c; call sub_46a378 (operator new); add esp, 0x4; mov esi, eax
@@ -368,7 +368,7 @@ export function sub_426325(arg1) {
     eax = var_1c.vt28(esi);
     if (eax === 0) {                                  // 0x426801..0x426803: test eax, eax; jne 0x426811
       if (esi !== 0) {                                // 0x426805..0x426807: test esi, esi; je 0x426811
-        eax = esi.vt0(1);                // 0x426809..0x42680f: push 0x1; mov ecx, esi; call [[esi]] (deleting dtor)
+        eax = esi.destroy(1);                // 0x426809..0x42680f: push 0x1; mov ecx, esi; call [[esi]] (deleting dtor)
       }
     }
     if (ebx.field_0x490 > 0xf) {                      // 0x426811..0x426818: cmp dword [ebx+0x490], 0xf; jg 0x42647b (signed)

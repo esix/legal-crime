@@ -485,7 +485,7 @@ export function sub_444aa0(arg1, s0) {
         if (ebx === 0) {                                // 0x444bc8..0x444bca: test ebx, ebx; je 0x444b29
           return eax;
         }
-        eax = ebx.vt0(0x1);                // 0x444bd0..0x444bd6: push 1; mov ecx, ebx; call [[ebx]] (deleting dtor)
+        eax = ebx.destroy(0x1);                // 0x444bd0..0x444bd6: push 1; mov ecx, ebx; call [[ebx]] (deleting dtor)
         return eax;                                     // 0x444bd8: jmp 0x444b29
       }
       // 0x444b32
@@ -702,7 +702,7 @@ export function sub_445558(arg1) {
     return eax;                                         // 0x4455e0..0x4455e5: ret
   }
   if (ebx !== 0) {                                      // 0x4455ce..0x4455d0: test ebx, ebx; je 0x4455da
-    eax = ebx.vt0(0x1);                    // 0x4455d2..0x4455d8: push 1; mov ecx, ebx; call [[ebx]] (deleting dtor)
+    eax = ebx.destroy(0x1);                    // 0x4455d2..0x4455d8: push 1; mov ecx, ebx; call [[ebx]] (deleting dtor)
   }
   return eax;                                           // 0x4455da..0x4455df: ret
 }

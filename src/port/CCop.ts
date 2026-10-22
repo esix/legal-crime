@@ -96,7 +96,7 @@ export class CCop extends CMobileObject {
                   // 0x423c18..0x423c1d: push esi; ecx = ebx; call [vt+0x15c]
                   this.raidBuilding(esi);
                   // 0x423c23..0x423c2d: push 0; push 3; push ebx; ecx = [ebx+0x40]; call [vt+0x170]
-                  this.field_0x40.vt170(this, 3, 0);
+                  this.field_0x40.issueCopOrders(this, 3, 0);
                   break L_423c0a;               // 0x423c33: jmp 0x423c0a
                 }
               }
@@ -105,7 +105,7 @@ export class CCop extends CMobileObject {
             if (esi.vt0() === 0xb) {
               this.field_0x44 = 0;               // 0x423c35: mov dword [ebx+0x44], 0
               // 0x423c3c..0x423c46: push 0; push 4; push ebx; ecx = [ebx+0x40]; call [vt+0x170]
-              this.field_0x40.vt170(this, 4, 0);
+              this.field_0x40.issueCopOrders(this, 4, 0);
               break L_423c0a;                   // 0x423c4c: jmp 0x423c0a
             }
             // 0x423bc1..0x423bcd: ecx = esi; call [vt+0x11c]; test eax, eax; je 0x423bf3
@@ -115,12 +115,12 @@ export class CCop extends CMobileObject {
             // 0x423bcf..0x423bd4: push esi; ecx = ebx; call [vt+0x160]
             this.arrestTarget(esi);
             // 0x423bda..0x423be4: push 0; push 6; push ebx; ecx = [ebx+0x40]; call [vt+0x170]
-            this.field_0x40.vt170(this, 6, 0);
+            this.field_0x40.issueCopOrders(this, 6, 0);
             this.field_0x44 = 0;                 // 0x423bea: mov dword [ebx+0x44], 0
             break L_423c0a;                     // 0x423bf1: jmp 0x423c0a
           }
           // 0x423bf3..0x423bfd: push 0; push 1; push ebx; ecx = [ebx+0x40]; call [vt+0x170]
-          this.field_0x40.vt170(this, 1, 0);
+          this.field_0x40.issueCopOrders(this, 1, 0);
           this.field_0x44 = 0;                   // 0x423c03: mov dword [ebx+0x44], 0
         }
       }
@@ -186,9 +186,9 @@ export class CCop extends CMobileObject {
                   !ebx.getKind() &&
                   ebx.getOwner() &&
                   ebx.getIllegalKind() &&
-                  ebx.vt1b8()) {
+                  ebx.unusedQuery1b8()) {
                 // 0x423df4..0x423e02: push ebx; push 2; push dword [ebp-0x24]; ecx = this->field_0x40; call [vt+0x170]
-                this.field_0x40.vt170(this, 2, ebx);
+                this.field_0x40.issueCopOrders(this, 2, ebx);
                 this.field_0x44 = 1;          // 0x423e08..0x423e0b: mov dword [eax+0x44], 1
                 return this;                  // 0x423e18: ret (eax = this, 0x423e08)
               }
@@ -196,9 +196,9 @@ export class CCop extends CMobileObject {
               const edi = ebx.getFirstOccupant();
               if (edi) {                        // 0x423d78..0x423d7a: test edi, edi; je 0x423dbb
                 // 0x423d7c..0x423d88: ecx = edi; call [vt+0x11c]; test eax, eax; je 0x423dbb
-                if (edi.vt11c()) {
+                if (edi.isUnderAttack()) {
                   // 0x423d8a..0x423d98: push edi; push 5; push dword [ebp-0x24]; ecx = this->field_0x40; call [vt+0x170]
-                  this.field_0x40.vt170(this, 5, edi);
+                  this.field_0x40.issueCopOrders(this, 5, edi);
                   this.field_0x44 = 2;        // 0x423d9e..0x423da1: mov dword [eax+0x44], 2
                   // 0x423da8..0x423dac: push 0; push 0x1b; call sub_408a92; add esp, 8
                   sub_408a92(0x1b, 0);

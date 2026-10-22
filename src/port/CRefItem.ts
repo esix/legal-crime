@@ -349,7 +349,7 @@ export class CRefItem {
         eax = sub_4420a5(edi, ebx);                         // 0x461153..0x461156: push ebx; mov ecx, edi; call 0x4420a5
         if (eax === 0) {                                    // 0x46115b..0x46115d: test eax, eax; jne 0x46116d
             if (ebx !== 0) {                                // 0x46115f..0x461161: test ebx, ebx; je 0x461178
-                eax = ebx.vt0(1);              // 0x461163..0x461169: push 0x1; mov ecx, ebx; call [[ebx]] (deleting dtor)
+                eax = ebx.destroy(1);              // 0x461163..0x461169: push 0x1; mov ecx, ebx; call [[ebx]] (deleting dtor)
             }
             return eax;                                     // 0x46116b -> 0x461178..0x46117e: ret
         }

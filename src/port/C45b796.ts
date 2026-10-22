@@ -102,7 +102,7 @@ export class C45b796 {
                 // 0x45b8c9 / 0x45b8f5 / 0x45b938 / 0x45b967: jmp 0x45b85a
               } else {
                 if (ebx !== 0) {                          // 0x45b84e..0x45b850: test ebx, ebx; je 0x45b85a
-                  ebx.vt0(1);                // 0x45b852..0x45b858: push 0x1; ecx = ebx; call [[ebx]] (deleting dtor)
+                  ebx.destroy(1);                // 0x45b852..0x45b858: push 0x1; ecx = ebx; call [[ebx]] (deleting dtor)
                 }
               }
             }

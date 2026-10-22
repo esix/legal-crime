@@ -97,7 +97,7 @@ export class CAppSub107d8 {
         return 0;                           // 0x461265: xor eax, eax
       }
       if (ebx !== 0) {                      // 0x46126f..0x461271: test ebx, ebx; je 0x46127b
-        ebx.vt0(0x1);          // 0x461273..0x461279: push 1; mov ecx, ebx; call [vt+0] (deleting dtor)
+        ebx.destroy(0x1);          // 0x461273..0x461279: push 1; mov ecx, ebx; call [vt+0] (deleting dtor)
       }
       return 2;                             // 0x46127b: mov eax, 2
     }

@@ -143,7 +143,7 @@ export class CCommand_Id30 extends CCommand {
       setClass(this, CCommand_Id30);                 // 0x4289c0: mov dword [ebx], 0x483c98
       CCommand.prototype.allocArgLists.call(this, 1, 0, 0);               // 0x4289c6..0x4289ce: push 0; push 0; push 1; ecx = ebx (AllocBuffers n14=1, n18=0, n1c=0)
       // 0x4289d3..0x4289d8: ecx = [ebp+0xc] (obj); call [vt+0x8] (id, returns ax)
-      const ax = obj.vt8();
+      const ax = obj.getObjectId();
       this.field_0x14[0] = (ax << 16) >> 16;   // 0x4289db..0x4289de: ecx = [ebx+0x14]; mov word [ecx], ax (int16 element)
       return this;                             // 0x4289e1: mov eax, ebx
     }
