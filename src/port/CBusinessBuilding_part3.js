@@ -66,18 +66,18 @@ export function sub_423500(arg1) {
   // 0x42350c..0x423512: ecx = [this+8]; call sub_43c184
   let eax = sub_43c184(arg1.field_0x8);
   if (eax === arg1.field_0x14) {         // 0x423517..0x42351d: cmp eax, dword [ecx+0x14]; jne 0x423539
-    eax = arg1.vt1a8();      // 0x42351f..0x423521: call [vt+0x1a8]
+    eax = arg1.getBusinessCategory();      // 0x42351f..0x423521: call [vt+0x1a8]
     if (eax !== 7) {                     // 0x423527..0x42352a: cmp eax, 0x7; je 0x423539
       // 0x42352c..0x423534: ecx = this; call sub_4393c6; jmp 0x4237a5 (eax = its result)
       return sub_4393c6(arg1);
     }
   }
-  eax = arg1.vt1a8();        // 0x423539..0x42353e: call [vt+0x1a8] (second call)
+  eax = arg1.getBusinessCategory();        // 0x423539..0x42353e: call [vt+0x1a8] (second call)
   if (eax !== 7) {                       // 0x423544..0x423547: cmp eax, 0x7; jne 0x4237a5
     return eax;                          // eax = vt+0x1a8 result at ret
   }
   let var_34 = 0;                        // 0x42354d: mov dword [ebp-0x34], 0x0
-  const eax_6 = arg1.vte8(); // 0x423554..0x423559: call [vt+0xe8]
+  const eax_6 = arg1.getVisionRadius(); // 0x423554..0x423559: call [vt+0xe8]
   const var_38 = lo16s(eax_6);           // 0x42355f: mov word [ebp-0x38], ax
   // 0x423563..0x42357f: push eax (full eax_6); push dword [this+0x28]; push 0x4a0fa4; push dword [this+8];
   // call sub_447870; add esp, 0x10 (cdecl, 4 slots). 0x4a0fa4 = uint8[31*31] scratch grid (_globals.md).
@@ -127,10 +127,10 @@ export function sub_423500(arg1) {
               // 0x423678..0x423684: ecx = [edi]; call sub_43c184; ecx = [ebp-0x24]; cmp eax, [ecx]; jne 0x4236b2
               if (sub_43c184(arg1.field_0x8) === arg1.field_0x14) {
                 esi.vtd8();                      // 0x423686..0x42368a: call [vt+0xd8]
-                esi.vte0();                      // 0x423690..0x423694: call [vt+0xe0]
+                esi.updateRelation();                      // 0x423690..0x423694: call [vt+0xe0]
                 if (ebx !== 0) {                            // 0x42369a..0x42369c: test ebx, ebx; je 0x4236b2
                   ebx.vtd8();                    // 0x42369e..0x4236a2: call [vt+0xd8]
-                  ebx.vte0();                    // 0x4236a8..0x4236ac: call [vt+0xe0]
+                  ebx.updateRelation();                    // 0x4236a8..0x4236ac: call [vt+0xe0]
                 }
               }
               // 0x4236b2..0x4236b4: test ebx, ebx; je 0x42370e
@@ -182,11 +182,11 @@ export function sub_423500(arg1) {
   if (var_34 === 0) {
     return eax;
   }
-  arg1.vt104(var_34);                       // 0x423746..0x42374e: push [ebp-0x34]; call [vt+0x104]
+  arg1.attack(var_34);                       // 0x423746..0x42374e: push [ebp-0x34]; call [vt+0x104]
   // 0x423754..0x423761: call [vt+0xdc]; test eax, eax; jne 0x423799
-  if (arg1.vtdc() === 0) {
+  if (arg1.isVisible() === 0) {
     // 0x423763..0x423770: ecx = [ebp-0x34]; call [vt+0xdc]; test eax, eax; jne 0x423799
-    if (var_34.vtdc() === 0) {
+    if (var_34.isVisible() === 0) {
       // 0x423772..0x42377c: call [vt+0x0]; cmp eax, 0x5; jne 0x4237a5
       eax = var_34.vt0();
       if (eax !== 5) {
@@ -195,7 +195,7 @@ export function sub_423500(arg1) {
       // 0x42377e..0x423789: ecx = [ebp-0x34]; call [vt+0x12c] (no push); mov ebx, eax
       const ebx_2 = var_34.vt12c();
       // 0x42378b..0x423797: call [ebx vt+0xdc]; test eax, eax; je 0x4237a5
-      eax = ebx_2.vtdc();
+      eax = ebx_2.isVisible();
       if (eax === 0) {
         return eax;
       }
@@ -264,7 +264,7 @@ export function sub_423861(arg1) {
 // vtable slot +0x108. fastcall (this), plain ret.
 export function sub_423880(arg1) {
   // 0x423887..0x423895: call [vt+0x1a8]; cmp eax, 0x7; je 0x42389d
-  if (arg1.vt1a8() !== 7) {
+  if (arg1.getBusinessCategory() !== 7) {
     return 0;                            // 0x423897: xor eax, eax
   }
   // 0x42389d: fld dword [0x47fd90] (float32 1.0, read-only); 0x4238a3: call sub_469eda (ST0 → uint16, chop)
@@ -275,7 +275,7 @@ export function sub_423880(arg1) {
 // vtable slot +0x10c. thiscall (this, s0 unread), ret 4 (0x4238d5).
 export function sub_4238b0(arg1, arg2) {
   // 0x4238b7..0x4238bc: call [vt+0x1a8]
-  const eax_1 = arg1.vt1a8();
+  const eax_1 = arg1.getBusinessCategory();
   let eax = 0;                           // 0x4238c5: mov eax, 0x0
   if (eax_1 === 7) {                     // 0x4238c2..0x4238ca: cmp eax, 0x7; jne 0x4238d2
     eax = ro_u16(0x47fd94);              // 0x4238cc: mov ax, word [0x47fd94] (upper half of eax is 0)
@@ -287,7 +287,7 @@ export function sub_4238b0(arg1, arg2) {
 // vtable slot +0x110. thiscall (this, s0 unread), ret 4 (0x4238fd).
 export function sub_4238d8(arg1, arg2) {
   // 0x4238df..0x4238e4: call [vt+0x1a8]
-  const eax_1 = arg1.vt1a8();
+  const eax_1 = arg1.getBusinessCategory();
   let eax = 0;                           // 0x4238ed: mov eax, 0x0
   if (eax_1 === 7) {                     // 0x4238ea..0x4238f2: cmp eax, 0x7; jne 0x4238fa
     eax = ro_u16(0x47fd96);              // 0x4238f4: mov ax, word [0x47fd96] (upper half of eax is 0)
@@ -299,7 +299,7 @@ export function sub_4238d8(arg1, arg2) {
 // vtable slot +0x114. thiscall (this, s0 unread), ret 4 (0x423925).
 export function sub_423900(arg1, arg2) {
   // 0x423907..0x42390c: call [vt+0x1a8]
-  const eax_1 = arg1.vt1a8();
+  const eax_1 = arg1.getBusinessCategory();
   let eax = -1;                          // 0x423915: mov eax, 0xffffffff
   if (eax_1 === 7) {                     // 0x423912..0x42391a: cmp eax, 0x7; jne 0x423922
     // 0x42391c: mov ax, word [0x47fd9c] — only ax is replaced; the upper half stays 0xffff
@@ -352,7 +352,7 @@ export function sub_4239c0(arg1) {
 // vtable slot +0xd4. fastcall (this), plain ret (0x4239f5). Forwards to this->vt[0x11c].
 export function sub_4239e0(arg1) {
   // 0x4239e7..0x4239ec: ecx = this; eax = [ecx]; call [eax+0x11c]; eax = its result at ret
-  return arg1.vt11c();
+  return arg1.isUnderAttack();
 }
 
 // Port of sub_423a00 — PseudoC-result/sub_423a00.c; ghidra fcn.00423a00.c (absent); disasm 0x423a00
@@ -371,7 +371,7 @@ export function sub_423a10(arg1) {
 // vtable slot +0x188. fastcall (this), plain ret (0x423a38). Forwards to this->vt[0x154](this->+0xb4).
 export function sub_423a20(arg1) {
   // 0x423a24..0x423a30: ebx = this; push dword [ebx+0xb4]; ecx = ebx; call [vt+0x154]; eax = its result
-  return arg1.vt154(arg1.field_0xb4);
+  return arg1.computeIncomeForType(arg1.field_0xb4);
 }
 
 // Port of sub_423a40 — PseudoC-result/sub_423a40.c; ghidra fcn.00423a40.c (absent); disasm 0x423a40

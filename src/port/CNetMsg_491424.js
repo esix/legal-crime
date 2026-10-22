@@ -28,7 +28,7 @@ export function sub_464106(ecx, s0) {
   // 0x464114..0x464116: test ebx, ebx; je 0x464123
   if (ebx !== 0) {
     // 0x464118..0x464121: mov ecx, ebx; mov eax, [ebx]; call [eax+0x54]; test eax, eax; jne 0x464127
-    if (ebx.vt54() !== 0) {
+    if (ebx.isAlive() !== 0) {
       eax = 0x1;                                    // 0x464127: mov eax, 1
     }
   }

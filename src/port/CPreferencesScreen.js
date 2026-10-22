@@ -148,12 +148,12 @@ export function sub_433250(arg1) {
   sub_4072c0(G.data_477994, 0);                       // 0x433264..0x43326c: push 0x0; ecx = [0x477994]; call sub_4072c0
   let ecx = ebx.field_0x0;                            // 0x433271: mov ecx, [ebx]
   if (ecx !== 0) {                                    // 0x433273..0x433275: test ecx, ecx; je 0x433283
-    ecx.vt8();                             // 0x433277..0x43327a: push ecx; mov ecx, [ecx]; call [ecx+0x8] (Release)
+    ecx.release();                             // 0x433277..0x43327a: push ecx; mov ecx, [ecx]; call [ecx+0x8] (Release)
     ebx.field_0x0 = 0;                                // 0x43327d: mov dword [ebx], 0x0
   }
   ecx = ebx.field_0x4;                                // 0x433283: mov ecx, [ebx+0x4]
   if (ecx !== 0) {                                    // 0x433286..0x433288: test ecx, ecx; je 0x433297
-    ecx.vt8();                             // 0x43328a..0x43328d: push ecx; mov ecx, [ecx]; call [ecx+0x8] (Release)
+    ecx.release();                             // 0x43328a..0x43328d: push ecx; mov ecx, [ecx]; call [ecx+0x8] (Release)
     ebx.field_0x4 = 0;                                // 0x433290: mov dword [ebx+0x4], 0x0
   }
   if (ebx.field_0x8 !== 0) {                          // 0x433297..0x43329b: cmp dword [ebx+0x8], 0x0; je 0x4332b9
@@ -289,7 +289,7 @@ export function sub_4334b7(arg1) {
   let ebx;
   for (;;) {
     // 0x43352d..0x43353c: push 0; push &rect; push dword [edi]; push 0; push 0; push esi; call [[esi]+0x1c] (BltFast)
-    ebx = esi.vt1c(0, 0, edi.field_0x0, var_28, 0);   // 0x43353f: mov ebx, eax
+    ebx = esi.bltFast(0, 0, edi.field_0x0, var_28, 0);   // 0x43353f: mov ebx, eax
     if (ebx === 0) break;                             // 0x433541..0x433543: test ebx, ebx; je 0x433560
     // 0x433545..0x43354b: cmp ebx, 0x887601c2 (DDERR_SURFACELOST); jne 0x4336f4
     if ((ebx | 0) === (0x887601c2 | 0)) {
@@ -327,7 +327,7 @@ export function sub_4334b7(arg1) {
     for (;;) {
       // 0x4335d0..0x4335e4: push 1; push &rect; push [[ebp-0xc]]; push [ebp-0x10]; push [ebp-0x14]; push esi;
       //                     call [[esi]+0x1c] (BltFast)
-      ebx = esi.vt1c(var_14, var_10, edi.field_0x4, var_28, 1);   // 0x4335e7: mov ebx, eax
+      ebx = esi.bltFast(var_14, var_10, edi.field_0x4, var_28, 1);   // 0x4335e7: mov ebx, eax
       if (ebx === 0) break;                           // 0x4335e9..0x4335eb: test ebx, ebx; je 0x433608
       // 0x4335ed..0x4335f3: cmp ebx, 0x887601c2 (DDERR_SURFACELOST); jne 0x433600
       if ((ebx | 0) === (0x887601c2 | 0)) {
@@ -340,15 +340,15 @@ export function sub_4334b7(arg1) {
   }
   // 0x433608
   const w_10 = edi.field_0x10;
-  w_10.vt0();                             // 0x433608..0x43360e: lea ecx, [edi+0x10]; call [[edi+0x10]] (CTextWidget slot 0)
+  w_10.draw();                             // 0x433608..0x43360e: lea ecx, [edi+0x10]; call [[edi+0x10]] (CTextWidget slot 0)
   const w_58 = edi.field_0x58;
-  w_58.vt0();                             // 0x433610..0x433616: lea ecx, [edi+0x58]; call [[edi+0x58]] (CTextWidget slot 0)
+  w_58.draw();                             // 0x433610..0x433616: lea ecx, [edi+0x58]; call [[edi+0x58]] (CTextWidget slot 0)
   const w_a0 = edi.field_0xa0;
-  w_a0.vt0();                             // 0x433618..0x433624: lea ecx, [edi+0xa0]; call [[edi+0xa0]] (CTextWidget2 slot 0)
+  w_a0.draw();                             // 0x433618..0x433624: lea ecx, [edi+0xa0]; call [[edi+0xa0]] (CTextWidget2 slot 0)
   const var_4 = edi.field_0x140;                      // 0x433626..0x43362e: lea ecx, [edi+0x140]; mov edx, [ecx]; mov [ebp-0x4], ecx
-  var_4.vt0();                           // 0x433631: call [edx] (CTextWidget2 slot 0)
+  var_4.draw();                           // 0x433631: call [edx] (CTextWidget2 slot 0)
   const w_1e0 = edi.field_0x1e0;
-  w_1e0.vt0();                           // 0x433633..0x43363f: lea ecx, [edi+0x1e0]; call [[edi+0x1e0]] (CTextWidget2 slot 0)
+  w_1e0.draw();                           // 0x433633..0x43363f: lea ecx, [edi+0x1e0]; call [[edi+0x1e0]] (CTextWidget2 slot 0)
   eax = sub_419060(var_4);                            // 0x433641..0x433644: ecx = [ebp-0x4]; call sub_419060
   if ((eax | 0) !== edi.field_0x280) {               // 0x433649..0x43364f: cmp eax, [edi+0x280]; je 0x433677 (32-bit)
     // 0x433651: call sub_419060 with ecx still = this+0x140 (sub_419060 @0x419060 does not modify ecx)
@@ -459,7 +459,7 @@ export function sub_433705(arg1, s0, s1) {
       const off = esi << 4;                           // 0x4338a2: shl ecx, 0x4
       // 0x433899..0x4338b9: push 0x11; push &rect; push [edi+0x4]; push [ecx+0x4889a8]; push [ecx+0x4889a4];
       //                     push [ebp-0x1c]; call [[ebp-0x1c]+0x1c] (BltFast; result unused)
-      var_1c.vt1c(ro_i32(0x4889a4 + off), ro_i32(0x4889a8 + off), edi.field_0x4, var_2c, 0x11);
+      var_1c.bltFast(ro_i32(0x4889a4 + off), ro_i32(0x4889a8 + off), edi.field_0x4, var_2c, 0x11);
       Sleep(0xfa);                                    // 0x4338bc..0x4338c1: push 0xfa; call [0x401f14] Sleep
       return 1;                                       // 0x4338c7: mov eax, 0x1
     }

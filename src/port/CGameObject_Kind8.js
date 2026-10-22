@@ -159,11 +159,11 @@ export function sub_437000(arg1, s0) {
       // 0x4371df..0x4371e8: push 0x0; push 0x4; push 0xf; mov ecx, [ebx+0x8]; call sub_43aef0 (ret 4: pops only the
       // 0xf). The dwords 4 and 0 stay on the stack and are the stack args of [edx] (_abi.md §8 0x4371f3).
       const esi = sub_43aef0(ebx.field_0x8, 0xf); // 0x4371ed: mov esi, eax
-      const edi = esi.vt0(4, 0);     // 0x4371ef..0x4371f5: mov ecx, esi; mov edx, [esi]; call [edx]; mov edi, eax
+      const edi = esi.seek(4, 0);     // 0x4371ef..0x4371f5: mov ecx, esi; mov edx, [esi]; call [edx]; mov edi, eax
       if (edi) {                          // 0x4371f7..0x4371f9: test edi, edi; je 0x43722b
-        esi.vtc();             // 0x4371fb..0x4371ff: mov ecx, esi; mov edx, [esi]; call [edx+0xc]; result unused
+        esi.removeCurrent();             // 0x4371fb..0x4371ff: mov ecx, esi; mov edx, [esi]; call [edx+0xc]; result unused
         // 0x437202..0x43720b: mov ecx, edi; mov edx, [edi]; call [edx+0x58]; test eax, eax; je 0x43722b
-        if (edi.vt58() !== 0) {
+        if (edi.canBeDeleted() !== 0) {
           sub_46af0c(edi);                // 0x43720d..0x437213: push edi; call sub_46af0c (operator delete); add esp, 0x4
         }
       }

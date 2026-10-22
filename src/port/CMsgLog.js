@@ -145,7 +145,7 @@ export function sub_43c6e0(arg1) {
       if (eax >= (edi | 0)) break;  // 0x43c70a: cmp eax, edi; jge 0x43c730 (signed 32-bit)
       sub_41f670(esi.field_0x0);    // 0x43c70e..0x43c710: mov ecx, esi; call 0x41f670
       if (ebx !== 0) {              // 0x43c715: test ebx, ebx; je 0x43c721
-        ebx.vt0(1);    // 0x43c719..0x43c71f: push 1; mov ecx, ebx; call [[ebx]]
+        ebx.destroy(1);    // 0x43c719..0x43c71f: push 1; mov ecx, ebx; call [[ebx]]
       }
       eax = sub_41f3c2(esi.field_0x0, 4); // 0x43c721..0x43c725: push 4; mov ecx, esi; call 0x41f3c2
       ebx = eax;                    // 0x43c72a: mov ebx, eax

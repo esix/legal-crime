@@ -162,7 +162,7 @@ export function sub_403640(arg1, arg2, arg3) {
   ebx.field_0x1c = ((ebx.field_0x1c + lo16s(arg3)) << 16) >> 16;
   // 0x40366b..0x403676: mov ax, word [ebx+0x1c]; cmp ax, word [ebx+0x1a]; jne 0x40368a
   if (ebx.field_0x1c === ebx.field_0x1a) {
-    ebx.vt6c();        // 0x403678..0x40367c: ecx = ebx; call [vt+0x6c]
+    ebx.buildCity();        // 0x403678..0x40367c: ecx = ebx; call [vt+0x6c]
     // 0x40367f..0x403685: push 0xf; push ebx; ecx = [ebx+0x8] (world); call sub_43ae61
     sub_43ae61(ebx.field_0x8, ebx, 0xf);
   }

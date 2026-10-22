@@ -285,7 +285,7 @@ export function sub_407830(s0, s1, s2, s3) {
     // returned DD_OK (0x4078a4 test eax,eax; je 0x4078af), which stores the new surface through it.
     const pdds = localRef(0);
     // 0x40788f..0x4078a1: push 0; push &pdds; push &ddsd; push s0; call [[s0]+0x18]
-    if (s0.vt18(ddsd, pdds, 0)) { // 0x4078a4..0x4078a6: test eax,eax; je 0x4078af
+    if (s0.createSurface(ddsd, pdds, 0)) { // 0x4078a4..0x4078a6: test eax,eax; je 0x4078af
         return 0;                            // 0x4078a8: xor eax, eax
     }
     // 0x4078af..0x4078bb: push 0 x4; push ebx; push [ebp-4]; call sub_407932
@@ -323,7 +323,7 @@ export function sub_407932(s0, s1, s2, s3, s4, s5) {
     if (s1 === 0 || !esi) {                  // 0x407947..0x40794f: cmp [ebp+0xc],0; je; test esi,esi; jne 0x40795d
         return 0x80004005 | 0;               // 0x407951: mov eax, 0x80004005
     }
-    esi.vt6c();                   // 0x40795d..0x407960: push esi; call [[esi]+0x6c] (Restore)
+    esi.restore();                   // 0x40795d..0x407960: push esi; call [[esi]+0x6c] (Restore)
     const hdcImage = CreateCompatibleDC(0);  // 0x407963..0x407965: push 0; call [0x401f38]; [ebp-0x90] = eax
     if (!hdcImage) {                         // 0x40796b..0x407973: test eax,eax; jne 0x407980
         OutputDebugStringA(0x4768a1);        // 0x407975..0x40797a: push 0x4768a1; call [0x401f10]
@@ -352,16 +352,16 @@ export function sub_407932(s0, s1, s2, s3, s4, s5) {
     const ddsd = zeroInit({}, 'W32_DDSURFACEDESC'); // §12d
     ddsd.field_0x0 = 0x6c;                   // 0x4079be: [ebp-0x70] = 0x6c (dwSize)
     ddsd.field_0x4 = 6;                      // 0x4079c5: [ebp-0x6c] = 6 (dwFlags)
-    esi.vt58(ddsd);             // 0x4079cc..0x4079d3: push &ddsd; push esi; call [[esi]+0x58] (GetSurfaceDesc)
+    esi.getSurfaceDesc(ddsd);             // 0x4079cc..0x4079d3: push &ddsd; push esi; call [[esi]+0x58] (GetSurfaceDesc)
     // [ebp-0x8c]: stack-uninitialised in the original, but read (0x407a07, 0x407a13) only when GetDC returned
     // DD_OK (0x4079e3 test eax,eax; 0x4079e8 jne 0x407a1f), which stores the HDC through it.
     const hdc = localRef(0);
-    const var_4 = esi.vt44(hdc); // 0x4079d6..0x4079e0: push &hdc; push esi; call [[esi]+0x44] (GetDC)
+    const var_4 = esi.getDC(hdc); // 0x4079d6..0x4079e0: push &hdc; push esi; call [[esi]+0x44] (GetDC)
     if (var_4 === 0) {                       // 0x4079e3..0x4079e8: test eax,eax; mov [ebp-4],eax; jne 0x407a1f
         // 0x4079ea..0x407a0d: push 0xcc0020 (SRCCOPY); push edi; push ebx; push [ebp+0x14]; push [ebp+0x10];
         // push [ebp-0x90]; push [ebp-0x68] (dwHeight); push [ebp-0x64] (dwWidth); push 0; push 0; push hdc
         StretchBlt(hdc.get(), 0, 0, ddsd.field_0xc, ddsd.field_0x8, hdcImage, s2, s3, ebx, edi, 0xcc0020);
-        esi.vt68(hdc.get());    // 0x407a13..0x407a1c: push [ebp-0x8c]; push esi; call [[esi]+0x68] (ReleaseDC)
+        esi.releaseDC(hdc.get());    // 0x407a13..0x407a1c: push [ebp-0x8c]; push esi; call [[esi]+0x68] (ReleaseDC)
     }
     DeleteDC(hdcImage);                      // 0x407a1f..0x407a25: push [ebp-0x90]; call [0x401f44]
     return var_4;                            // 0x407a2b: mov eax, [ebp-4]
@@ -491,10 +491,10 @@ export function sub_407c20(s0, s1) {
     const hdc = localRef(0);
     let rgbT = 0;                            // [ebp-0x74]; UNVERIFIED: stack garbage in original if the first GetDC fails
     if ((s1 | 0) !== edi) {                  // 0x407c31..0x407c36: mov ecx,[ebp+0xc]; cmp ecx,edi; je 0x407c6f
-        if (ebx.vt44(hdc) === 0) { // 0x407c38..0x407c44: push &hdc; push ebx; call [[ebx]+0x44] (GetDC); jne
+        if (ebx.getDC(hdc) === 0) { // 0x407c38..0x407c44: push &hdc; push ebx; call [[ebx]+0x44] (GetDC); jne
             rgbT = GetPixel(hdc.get(), 0, 0); // 0x407c46..0x407c53: push 0; push 0; push hdc; call [0x401f4c]; [ebp-0x74]=eax
             SetPixel(hdc.get(), 0, 0, s1);   // 0x407c56..0x407c60: push [ebp+0xc]; push 0; push 0; push hdc; call [0x401f48]
-            ebx.vt68(hdc.get()); // 0x407c66..0x407c6c: push hdc; push ebx; call [[ebx]+0x68] (ReleaseDC)
+            ebx.releaseDC(hdc.get()); // 0x407c66..0x407c6c: push hdc; push ebx; call [[ebx]+0x68] (ReleaseDC)
         }
     }
     // DDSURFACEDESC at [ebp-0x6c]: +0x24 lpSurface ([ebp-0x48]), +0x54 = ddpfPixelFormat (+0x48) .dwRGBBitCount (+0xc)
@@ -505,7 +505,7 @@ export function sub_407c20(s0, s1) {
     let esi;
     do {
         // 0x407c76..0x407c83: push 0; push 0; push &ddsd; push 0; push ebx; call [[ebx]+0x64] (Lock)
-        esi = ebx.vt64(0, ddsd, 0, 0);
+        esi = ebx.lock(0, ddsd, 0, 0);
     } while ((esi | 0) === (0x8876021c | 0)); // 0x407c86..0x407c8e: cmp esi, 0x8876021c (DDERR_WASSTILLDRAWING); je
     if (esi === 0) {                         // 0x407c90..0x407c92: test esi,esi; jne 0x407cb1
         // 0x407c94..0x407c97: mov ecx, [ebp-0x48]; mov edi, [ecx]
@@ -513,12 +513,12 @@ export function sub_407c20(s0, s1) {
         edi = rd32(ddsd.field_0x24, 0);
         const edx = ((1 << ddsd.field_0x48.field_0xc) - 1) | 0; // 0x407c99..0x407ca3: mov edx,1; mov ecx,[ebp-0x18]; shl edx,cl; dec edx
         edi = edi & edx;                     // 0x407ca4: and edi, edx
-        ebx.vt80(0);            // 0x407ca6..0x407cab: push 0; push ebx; call [[ebx]+0x80] (Unlock)
+        ebx.unlock(0);            // 0x407ca6..0x407cab: push 0; push ebx; call [[ebx]+0x80] (Unlock)
     }
     if ((s1 | 0) !== -1) {                   // 0x407cb1..0x407cb5: cmp [ebp+0xc],-1; je 0x407cde
-        if (ebx.vt44(hdc) === 0) { // 0x407cb7..0x407cc3: push &hdc; push ebx; call [[ebx]+0x44]; jne
+        if (ebx.getDC(hdc) === 0) { // 0x407cb7..0x407cc3: push &hdc; push ebx; call [[ebx]+0x44]; jne
             SetPixel(hdc.get(), 0, 0, rgbT); // 0x407cc5..0x407ccf: push [ebp-0x74]; push 0; push 0; push hdc; call [0x401f48]
-            ebx.vt68(hdc.get()); // 0x407cd5..0x407cdb: push hdc; push ebx; call [[ebx]+0x68] (ReleaseDC)
+            ebx.releaseDC(hdc.get()); // 0x407cd5..0x407cdb: push hdc; push ebx; call [[ebx]+0x68] (ReleaseDC)
         }
     }
     return edi;                              // 0x407cde: mov eax, edi
@@ -535,7 +535,7 @@ export function sub_407ce7(s0, s1) {
     ddck.field_0x0 = eax;                    // 0x407cfa: mov [ebp-0x8], eax
     ddck.field_0x4 = eax;                    // 0x407cfd: mov [ebp-0x4], eax
     // 0x407d03..0x407d0c: push &ddck; push 8 (DDCKEY_SRCBLT); push ebx; call [[ebx]+0x74] (SetColorKey)
-    return ebx.vt74(8, ddck);   // eax of the virtual call is returned
+    return ebx.setColorKey(8, ddck);   // eax of the virtual call is returned
 }
 
 
@@ -547,9 +547,9 @@ export function sub_407d14(s0, s1, s2) {
     // [ebp-0x4]: stack-uninitialised in the original, but read (0x407d31, 0x407d3c) only when GetDC returned
     // DD_OK (0x407d29 jne 0x407d45), which stores the HDC through it.
     const hdc = localRef(0);
-    if (ebx.vt44(hdc) === 0) {  // 0x407d1d..0x407d29: push &hdc; push ebx; call [[ebx]+0x44] (GetDC); jne
+    if (ebx.getDC(hdc) === 0) {  // 0x407d1d..0x407d29: push &hdc; push ebx; call [[ebx]+0x44] (GetDC); jne
         esi = GetPixel(hdc.get(), s1, s2);   // 0x407d2b..0x407d3a: push [ebp+0x10]; push [ebp+0xc]; push hdc; call [0x401f4c]
-        ebx.vt68(hdc.get());    // 0x407d3c..0x407d42: push hdc; push ebx; call [[ebx]+0x68] (ReleaseDC)
+        ebx.releaseDC(hdc.get());    // 0x407d3c..0x407d42: push hdc; push ebx; call [[ebx]+0x68] (ReleaseDC)
     }
     return esi;                              // 0x407d45: mov eax, esi
 }

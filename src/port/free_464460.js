@@ -605,15 +605,15 @@ export function sub_467050(s0, s1) {
   // The dwords 4 and 0 stay on the stack and are the stack args of the list call [edx] at 0x46706e
   // (§7a stack-sharing; the list method pops them, as sub_467050 never restores esp before its pops).
   const esi = sub_43aef0(s0, 2);                      // 0x467068: mov esi, eax
-  let ebx = esi.vt0(4, 0);               // 0x46706a..0x467070: ecx = esi; edx = [esi]; call [edx]; mov ebx, eax
+  let ebx = esi.seek(4, 0);               // 0x46706a..0x467070: ecx = esi; edx = [esi]; call [edx]; mov ebx, eax
   for (;;) {
     if (ebx === 0) {                                  // 0x467072..0x467074 / 0x46709f..0x4670a3: test ebx, ebx; jne 0x46707d
       return 0;                                       // 0x467076: xor eax, eax
     }
     // 0x46707d..0x46708a: ecx = ebx; edx = [ebx]; call [edx+0x98]; cmp ax, di; jne 0x467093
-    if (lo16u(ebx.vt98()) === di) {
+    if (lo16u(ebx.getEpisodeId()) === di) {
       return ebx;                                     // 0x46708c: mov eax, ebx
     }
-    ebx = esi.vt0(5, 0);                 // 0x467093..0x46709d: push 0; push 5; ecx = esi; call [[esi]]; mov ebx, eax
+    ebx = esi.seek(5, 0);                 // 0x467093..0x46709d: push 0; push 5; ecx = esi; call [[esi]]; mov ebx, eax
   }
 }

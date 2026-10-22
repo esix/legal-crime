@@ -297,6 +297,17 @@ function DSB_Restore(self) {
     return DS_OK;
 }
 
+// IDirectSoundBuffer / IDirectSound method order (DirectX SDK dsound.h).
+const DSBUFFER_SLOTS = [
+    'QueryInterface', 'AddRef', 'Release', 'GetCaps', 'GetCurrentPosition', 'GetFormat', 'GetVolume', 'GetPan',
+    'GetFrequency', 'GetStatus', 'Initialize', 'Lock', 'Play', 'SetCurrentPosition', 'SetFormat', 'SetVolume',
+    'SetPan', 'SetFrequency', 'Stop', 'Unlock', 'Restore',
+];
+const DSOUND_SLOTS = [
+    'QueryInterface', 'AddRef', 'Release', 'CreateSoundBuffer', 'GetCaps', 'DuplicateSoundBuffer',
+    'SetCooperativeLevel', 'Compact', 'GetSpeakerConfig', 'SetSpeakerConfig', 'Initialize',
+];
+
 const VT_DSBUFFER_SECONDARY = Object.freeze({
     0x0: slotStub('IDirectSoundBuffer', 'QueryInterface'),
     0x4: slotStub('IDirectSoundBuffer', 'AddRef'),
@@ -399,7 +410,7 @@ function DS_CreateSoundBuffer(self, lpcDSBufferDesc, lplpDirectSoundBuffer, pUnk
     const desc = lpcDSBufferDesc;
     const flags = desc.field_0x4 >>> 0;
     if (flags & DSBCAPS_PRIMARYBUFFER) {
-        lplpDirectSoundBuffer.set(comObject(VT_DSBUFFER_PRIMARY, { primary: true, fmt: null }));
+        lplpDirectSoundBuffer.set(comObject(VT_DSBUFFER_PRIMARY, DSBUFFER_SLOTS, { primary: true, fmt: null }));
         return DS_OK;
     }
     const lpwfx = desc.field_0x10;
@@ -412,7 +423,7 @@ function DS_CreateSoundBuffer(self, lpcDSBufferDesc, lplpDirectSoundBuffer, pUnk
     }
     const len = desc.field_0x8 >>> 0;               // dwBufferBytes (sub_4085f6 @0x408678 = wave data size)
     if (len < 4 || len > 0x0fffffff) return DSERR_INVALIDPARAM;   // dsound.h DSBSIZE_MIN 4 / DSBSIZE_MAX 0x0FFFFFFF
-    const buf = comObject(VT_DSBUFFER_SECONDARY, {
+    const buf = comObject(VT_DSBUFFER_SECONDARY, DSBUFFER_SLOTS, {
         primary: false,
         flags,                                      // 0xe2 STATIC|CTRLFREQUENCY|CTRLPAN|CTRLVOLUME (@0x40866e)
         fmt,
@@ -461,7 +472,7 @@ const VT_DIRECTSOUND = Object.freeze({
 // DirectSoundCreate(0, ref(app, 'field_0xe4'), 0) (CApp_part2.js). §10: create the IDirectSound host object,
 // ref.set(obj), return DS_OK. No WebAudio call happens here (the context is created by the first gesture).
 export function DirectSoundCreate(lpGuid, lplpDS, pUnkOuter) {
-    lplpDS.set(comObject(VT_DIRECTSOUND, { hwnd: 0, level: 0, released: false, buffers: [] }));
+    lplpDS.set(comObject(VT_DIRECTSOUND, DSOUND_SLOTS, { hwnd: 0, level: 0, released: false, buffers: [] }));
     return DS_OK;
 }
 

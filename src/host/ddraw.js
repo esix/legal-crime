@@ -76,7 +76,7 @@ function rectInside(l, t, r, b, w, h) {
 function makeSurface(w, h, caps, isPrimary) {
     const pitch = w * 2;                   // §4.2: pitch = w*2 (host choice; the game uses the lPitch from Lock)
     const mem = new Uint8Array(pitch * h); // §4.2: initial contents zero (UNVERIFIED: real video memory is undefined)
-    return comObject(VT_IDirectDrawSurface, {
+    return comObject(VT_IDirectDrawSurface, SURFACE_SLOTS, {
         w, h, pitch, mem,
         px: new Uint16Array(mem.buffer, mem.byteOffset, mem.length >> 1),
         ck: null,
@@ -374,9 +374,8 @@ function Palette_GetEntries(pal, flags, base, count, lpEntries) {
 }
 
 // IDirectDrawPalette slot order, DirectX SDK ddraw.h. Only 0x08 and 0x10 are called (§1 COM table).
-const VT_IDirectDrawPalette = buildVtable('IDirectDrawPalette', [
-    'QueryInterface', 'AddRef', 'Release', 'GetCaps', 'GetEntries', 'Initialize', 'SetEntries',
-], {
+const PALETTE_SLOTS = ['QueryInterface', 'AddRef', 'Release', 'GetCaps', 'GetEntries', 'Initialize', 'SetEntries'];
+const VT_IDirectDrawPalette = buildVtable('IDirectDrawPalette', PALETTE_SLOTS, {
     Release: Palette_Release,               // 0x08
     GetEntries: Palette_GetEntries,         // 0x10
 });
@@ -402,7 +401,7 @@ function DD_CreatePalette(dd, flags, lpEntries, lplpPal, pUnkOuter) {
         const s = arr[i0 + k];
         entries.push({ r: s.field_0x0 & 0xff, g: s.field_0x1 & 0xff, b: s.field_0x2 & 0xff, f: s.field_0x3 & 0xff });
     }
-    lplpPal.set(comObject(VT_IDirectDrawPalette, { entries }));
+    lplpPal.set(comObject(VT_IDirectDrawPalette, PALETTE_SLOTS, { entries }));
     return DD_OK;
 }
 
@@ -463,12 +462,13 @@ function DD_SetDisplayMode(dd, w, h, bpp) {
 }
 
 // IDirectDraw slot order, DirectX SDK ddraw.h. Called: 0x08, 0x14 (dead site), 0x18, 0x50, 0x54 (§1 COM table).
-const VT_IDirectDraw = buildVtable('IDirectDraw', [
+const DDRAW_SLOTS = [
     'QueryInterface', 'AddRef', 'Release', 'Compact', 'CreateClipper', 'CreatePalette', 'CreateSurface',
     'DuplicateSurface', 'EnumDisplayModes', 'EnumSurfaces', 'FlipToGDISurface', 'GetCaps', 'GetDisplayMode',
     'GetFourCCCodes', 'GetGDISurface', 'GetMonitorFrequency', 'GetScanLine', 'GetVerticalBlankStatus', 'Initialize',
     'RestoreDisplayMode', 'SetCooperativeLevel', 'SetDisplayMode', 'WaitForVerticalBlank',
-], {
+];
+const VT_IDirectDraw = buildVtable('IDirectDraw', DDRAW_SLOTS, {
     Release: DD_Release,                    // 0x08
     CreatePalette: DD_CreatePalette,        // 0x14
     CreateSurface: DD_CreateSurface,        // 0x18
@@ -483,7 +483,7 @@ const VT_IDirectDraw = buildVtable('IDirectDraw', [
 // DirectDrawCreate — IAT 0x401d2c; §10: DirectDrawCreate(lpGUID=0, lplpDD=ref(CApp,'field_0x0'), pUnkOuter=0)
 // @0x41a1c1 (thunk sub_472b60; port CApp_part2.js). Create the IDirectDraw host object; lplpDD.set(obj); return 0.
 export function DirectDrawCreate(lpGUID, lplpDD, pUnkOuter) {
-    const dd = comObject(VT_IDirectDraw, {
+    const dd = comObject(VT_IDirectDraw, DDRAW_SLOTS, {
         hwnd: 0,
         coopFlags: 0,
         modeW: 0,

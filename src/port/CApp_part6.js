@@ -345,10 +345,10 @@ export function sub_41e590(ecx, s0, s1, s2) {
             // 0x41e68d..0x41e6a3: mov ecx, 0x4a0e78; push ecx; push [0x4a0e74]; mov ecx, [ebx+0xd878]; mov edx, [ecx];
             // call [edx] (CWorld vtable 0x48d2f0 slot 0x0 = sub_43c2b1); mov esi, eax
             // `push 0x4a0e78` is the ADDRESS of the char[0x100] map-path buffer, so the buffer object is passed.
-            esi = ebx.field_0xd878.vt0(G.data_4a0e74, G.data_4a0e78);
+            esi = ebx.field_0xd878.loadEpisode(G.data_4a0e74, G.data_4a0e78);
         } else {
             // 0x41e6a7..0x41e6b9: push 0; push [0x4a0e74]; mov ecx, [ebx+0xd878]; mov edx, [ecx]; call [edx]; mov esi, eax
-            esi = ebx.field_0xd878.vt0(G.data_4a0e74, 0);
+            esi = ebx.field_0xd878.loadEpisode(G.data_4a0e74, 0);
         }
         if (esi === 0) {                                // 0x41e6bb..0x41e6bd: test esi, esi; je 0x41e6f3
             // 0x41e6f3..0x41e6fd: push 0xe0f; push 0x478d40 ("Episode initialization failed!"); call 0x437280
@@ -551,7 +551,7 @@ export function sub_41ea50(ecx) {
     for (;;) {
         // 0x41ea67..0x41ea70: push 0; push 0; mov ecx, [esi]; push ecx; mov ecx, [ecx]; call [ecx+0x2c]
         // (IDirectDrawSurface::Flip(NULL, 0))
-        ebx = esi.field_0x4.vt2c(0, 0);   // 0x41ea73: mov ebx, eax
+        ebx = esi.field_0x4.flip(0, 0);   // 0x41ea73: mov ebx, eax
         if (ebx === 0) {                                // 0x41ea75..0x41ea77: test ebx, ebx; je 0x41ea94
             return ebx;
         }

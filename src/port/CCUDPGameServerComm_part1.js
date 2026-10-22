@@ -176,7 +176,7 @@ export function sub_4652f1(arg1) {
 // Runs this->vt[0x18] (sub_465b81, the receive/send loop), then _endthread (sub_46cd58, noreturn).
 export function sub_4654a1(s0) {
   const ecx = s0;                                     // 0x4654a4: mov ecx, [ebp+0x8]
-  ecx.vt18();                              // 0x4654a7..0x4654a9: mov eax, [ecx]; call [eax+0x18]
+  ecx.runThreadLoop();                              // 0x4654a7..0x4654a9: mov eax, [ecx]; call [eax+0x18]
   sub_46cd58();                                       // 0x4654ac: call sub_46cd58 (_endthread, noreturn)
   return;                                             // 0x4654b1..0x4654b2: pop ebp; ret (not reached)
   // eax not set: original returns caller's stale eax (_abi.json returns "none", noreturn)
@@ -342,7 +342,7 @@ export function sub_465670(arg1, s0, s1) {
   }
   sub_45a133(var_4);                                  // 0x4656f7..0x4656fa: mov ecx, [ebp-0x4]; call sub_45a133
   // 0x4656ff..0x465706: push dword [ebp-0x4]; mov ecx, ebx; mov eax, [ebx]; call [eax+0x28]
-  ebx.vt28(var_4);
+  ebx.sendPacket(var_4);
   // 0x465709..0x465711: push dword [ebx+0x4]; call sub_433af0; add esp, 4
   eax = sub_433af0(ebx.field_0x4);
   if ((eax | 0) === -1) {                             // 0x465714..0x465717: cmp eax, -1; je 0x465787
@@ -631,7 +631,7 @@ export function sub_465b81(arg1) {
             sub_45a8e4(esi, 0, 0, ebx.field_0x138);
             sub_465d46(ebx, esi);                     // 0x465c3c..0x465c3f: push esi; mov ecx, ebx; call sub_465d46
             // 0x465c44..0x465c4a: push dword [edi]; mov ecx, ebx; mov edx, [ebx]; call [edx+0x50]
-            ebx.vt50(ebx.field_0x1b0);
+            ebx.recordPingSent(ebx.field_0x1b0);
           }
         }
       }

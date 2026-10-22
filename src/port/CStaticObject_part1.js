@@ -55,7 +55,7 @@ export function sub_4029a0(arg1) {
 export function sub_402b60(arg1) {
   // 0x402b67..0x402b77: push 0; push 4; ecx = this+0x2c; eax = [this+0x2c]; call [eax] (CObList vt+0, ret 8)
   const ecx = arg1.field_0x2c;
-  return ecx.vt0(4, 0);
+  return ecx.seek(4, 0);
 }
 
 // Port of sub_402b90 — PseudoC-result/sub_402b90.c; ghidra fcn.00402b90.c (absent); disasm 0x402b90
@@ -148,7 +148,7 @@ export function sub_430220(arg1) {
 // Port of sub_438bb1 — PseudoC-result/sub_438bb1.c; ghidra fcn.00438bb1.c (absent); disasm 0x438bb1
 // vtable slot +0xa8: thiscall (this, ctile, x, y), ret 0xc (0x438c1b).
 export function sub_438bb1(arg1, arg2, arg3, arg4) {
-  let eax = arg1.vtdc();     // 0x438bb8..0x438bbc: ecx = this; call [vt+0xdc]
+  let eax = arg1.isVisible();     // 0x438bb8..0x438bbc: ecx = this; call [vt+0xdc]
   if (eax === 0) {                       // 0x438bc2..0x438bc4: test eax, eax; je 0x438c18
     return eax;
   }
@@ -159,13 +159,13 @@ export function sub_438bb1(arg1, arg2, arg3, arg4) {
   // args 4,3,2 of sub_437780: every CStaticObject-family vt+0x68 is `ret` with no stack args
   // (sub_438623, sub_4025f0, sub_403370, sub_415258, sub_420990, sub_420a80, sub_422158, sub_429d30,
   // sub_432df0, sub_43c490; mobiles sub_438623/sub_42d8d0/sub_424030/sub_445bb4).
-  const ax = arg1.vt68();    // 0x438bdc..0x438be0: ecx = this; call [vt+0x68]
+  const ax = arg1.getSpriteId();    // 0x438bdc..0x438be0: ecx = this; call [vt+0x68]
   // 0x438be3..0x438be8: cwde; push eax; ecx = [ebp+8]; call sub_437780 (ret 0x10)
   eax = sub_437780(arg2, i16(ax), arg3, arg4, -1);
   if (esi === 0) {                       // 0x438bed..0x438bef: test esi, esi; je 0x438c18
     return eax;
   }
-  eax = esi.vtdc();           // 0x438bf1..0x438bf5: ecx = esi; call [vt+0xdc]
+  eax = esi.isVisible();           // 0x438bf1..0x438bf5: ecx = esi; call [vt+0xdc]
   if (eax === 0) {                       // 0x438bfb..0x438bfd: test eax, eax; je 0x438c18
     return eax;
   }
@@ -193,7 +193,7 @@ export function sub_438c20(arg1, arg2, arg3, arg4, arg5, arg6) {
   let eax, esi, obj, idx, list;
   // 0x438c2b..0x438c35: push 0; push 8; ecx = this+0x2c; call [[this+0x2c]] (CObList vt+0, ret 8)
   list = arg1.field_0x2c;
-  let ebx = list.vt0(8, 0);
+  let ebx = list.seek(8, 0);
   // 0x438c39..0x438c41: push -1; push [ebp+0x10]; push [ebp+0xc]; push [ebp+0x14]
   // 0x438c44..0x438c49: ecx = [this+0x40]; call [vt+0x174]
   // Stack sharing (§7a): the parent is always a CCityBlock (vtable 0x47cf28), whose vt+0x174 is sub_420790
@@ -213,11 +213,11 @@ export function sub_438c20(arg1, arg2, arg3, arg4, arg5, arg6) {
   // ret 8) or a CBusinessBuilding (sub_421c80 plain ret). A NULL parent (esi = 0 at 0x43aad3) faults in the
   // original at 0x438c47 (mov edx, [ecx] with ecx = 0). Here it throws a TypeError at the same point.
   const parent = arg1.field_0x40;
-  eax = parent.vt174(arg5);
+  eax = parent.getCellSpriteIndex(arg5);
   sub_437780(arg2, i16(eax), arg3, arg4, -1); // 0x438c4f..0x438c54: cwde; push eax; ecx = [ebp+8]; call sub_437780
-  eax = arg1.vt0();          // 0x438c59..0x438c5d: ecx = this; call [vt+0] (GetKind)
+  eax = arg1.getKind();          // 0x438c59..0x438c5d: ecx = this; call [vt+0] (GetKind)
   if (eax === 2) {                       // 0x438c5f..0x438c62: cmp eax, 2; jne 0x438f9d
-    eax = arg1.vtdc();       // 0x438c68..0x438c6c: call [vt+0xdc]
+    eax = arg1.isVisible();       // 0x438c68..0x438c6c: call [vt+0xdc]
     if (eax === 0) {                     // 0x438c72..0x438c74: test eax, eax; jne 0x438c8d
       // 0x438c76..0x438c83: push -1; push [ebp+0x10]; push [ebp+0xc]; push 0x49; ecx = [ebp+8]; call sub_437780
       sub_437780(arg2, 0x49, arg3, arg4, -1);
@@ -229,8 +229,8 @@ export function sub_438c20(arg1, arg2, arg3, arg4, arg5, arg6) {
       // 0x438ca1..0x438cac: push [ebp-0x3c]; ecx = [this+8]; call sub_43bfb0 (ret 4)
       if (sub_43bfb0(arg1.field_0x8, v3c)) {           // 0x438cb1..0x438cb3: test eax, eax; je 0x438cf0
         idx = sub_43ab00(arg1.field_0x8, v3c);         // 0x438cb5..0x438cbd: push [ebp-0x3c]; ecx = [this+8]; call sub_43ab00
-        obj = arg1.field_0x8.vt4(idx); // 0x438cc2..0x438cca: push eax; ecx = [this+8]; call [vt+4]
-        if (obj.vtdc() === 0) {             // 0x438ccd..0x438cd9: call [vt+0xdc]; test; jne 0x438cf0
+        obj = arg1.field_0x8.getObjectById(idx); // 0x438cc2..0x438cca: push eax; ecx = [this+8]; call [vt+4]
+        if (obj.isVisible() === 0) {             // 0x438ccd..0x438cd9: call [vt+0xdc]; test; jne 0x438cf0
           sub_437780(arg2, 0x9c8, arg3, arg4, -1);     // 0x438cdb..0x438ceb: push -1/[ebp+0x10]/[ebp+0xc]/0x9c8
         }
       }
@@ -238,8 +238,8 @@ export function sub_438c20(arg1, arg2, arg3, arg4, arg5, arg6) {
       v3c = pack16(lo16s(arg5), hi16s(arg5) - 1);      // 0x438cf0..0x438cfe
       if (sub_43bfb0(arg1.field_0x8, v3c)) {           // 0x438d02..0x438d14
         idx = sub_43ab00(arg1.field_0x8, v3c);         // 0x438d16..0x438d1e
-        obj = arg1.field_0x8.vt4(idx); // 0x438d23..0x438d2b
-        if (obj.vtdc() === 0) {             // 0x438d2e..0x438d3a
+        obj = arg1.field_0x8.getObjectById(idx); // 0x438d23..0x438d2b
+        if (obj.isVisible() === 0) {             // 0x438d2e..0x438d3a
           sub_437780(arg2, 0x9c9, arg3, arg4, -1);     // 0x438d3c..0x438d4c
         }
       }
@@ -247,8 +247,8 @@ export function sub_438c20(arg1, arg2, arg3, arg4, arg5, arg6) {
       v3c = pack16(lo16s(arg5) + 1, hi16s(arg5) - 1);  // 0x438d51..0x438d61
       if (sub_43bfb0(arg1.field_0x8, v3c)) {           // 0x438d65..0x438d77
         idx = sub_43ab00(arg1.field_0x8, v3c);         // 0x438d79..0x438d81
-        obj = arg1.field_0x8.vt4(idx); // 0x438d86..0x438d8e
-        if (obj.vtdc() === 0) {             // 0x438d91..0x438d9d
+        obj = arg1.field_0x8.getObjectById(idx); // 0x438d86..0x438d8e
+        if (obj.isVisible() === 0) {             // 0x438d91..0x438d9d
           sub_437780(arg2, 0x9ca, arg3, arg4, -1);     // 0x438d9f..0x438daf
         }
       }
@@ -256,8 +256,8 @@ export function sub_438c20(arg1, arg2, arg3, arg4, arg5, arg6) {
       v3c = pack16(lo16s(arg5) + 1, hi16s(arg5));      // 0x438db4..0x438dc2
       if (sub_43bfb0(arg1.field_0x8, v3c)) {           // 0x438dc6..0x438dd8
         idx = sub_43ab00(arg1.field_0x8, v3c);         // 0x438dda..0x438de2
-        obj = arg1.field_0x8.vt4(idx); // 0x438de7..0x438def
-        if (obj.vtdc() === 0) {             // 0x438df2..0x438dfe
+        obj = arg1.field_0x8.getObjectById(idx); // 0x438de7..0x438def
+        if (obj.isVisible() === 0) {             // 0x438df2..0x438dfe
           sub_437780(arg2, 0x9cb, arg3, arg4, -1);     // 0x438e00..0x438e10
         }
       }
@@ -265,8 +265,8 @@ export function sub_438c20(arg1, arg2, arg3, arg4, arg5, arg6) {
       v3c = pack16(lo16s(arg5) + 1, hi16s(arg5) + 1);  // 0x438e15..0x438e25
       if (sub_43bfb0(arg1.field_0x8, v3c)) {           // 0x438e29..0x438e3b
         idx = sub_43ab00(arg1.field_0x8, v3c);         // 0x438e3d..0x438e45
-        obj = arg1.field_0x8.vt4(idx); // 0x438e4a..0x438e52
-        if (obj.vtdc() === 0) {             // 0x438e55..0x438e61
+        obj = arg1.field_0x8.getObjectById(idx); // 0x438e4a..0x438e52
+        if (obj.isVisible() === 0) {             // 0x438e55..0x438e61
           sub_437780(arg2, 0x9cc, arg3, arg4, -1);     // 0x438e63..0x438e73
         }
       }
@@ -274,8 +274,8 @@ export function sub_438c20(arg1, arg2, arg3, arg4, arg5, arg6) {
       v3c = pack16(lo16s(arg5), hi16s(arg5) + 1);      // 0x438e78..0x438e86
       if (sub_43bfb0(arg1.field_0x8, v3c)) {           // 0x438e8a..0x438e9c
         idx = sub_43ab00(arg1.field_0x8, v3c);         // 0x438e9e..0x438ea6
-        obj = arg1.field_0x8.vt4(idx); // 0x438eab..0x438eb3
-        if (obj.vtdc() === 0) {             // 0x438eb6..0x438ec2
+        obj = arg1.field_0x8.getObjectById(idx); // 0x438eab..0x438eb3
+        if (obj.isVisible() === 0) {             // 0x438eb6..0x438ec2
           sub_437780(arg2, 0x9cd, arg3, arg4, -1);     // 0x438ec4..0x438ed4
         }
       }
@@ -283,8 +283,8 @@ export function sub_438c20(arg1, arg2, arg3, arg4, arg5, arg6) {
       v3c = pack16(lo16s(arg5) - 1, hi16s(arg5) + 1);  // 0x438ed9..0x438ee9
       if (sub_43bfb0(arg1.field_0x8, v3c)) {           // 0x438eed..0x438eff
         idx = sub_43ab00(arg1.field_0x8, v3c);         // 0x438f01..0x438f09
-        obj = arg1.field_0x8.vt4(idx); // 0x438f0e..0x438f16
-        if (obj.vtdc() === 0) {             // 0x438f19..0x438f25
+        obj = arg1.field_0x8.getObjectById(idx); // 0x438f0e..0x438f16
+        if (obj.isVisible() === 0) {             // 0x438f19..0x438f25
           sub_437780(arg2, 0x9ce, arg3, arg4, -1);     // 0x438f27..0x438f37
         }
       }
@@ -292,8 +292,8 @@ export function sub_438c20(arg1, arg2, arg3, arg4, arg5, arg6) {
       v3c = pack16(lo16s(arg5) - 1, hi16s(arg5));      // 0x438f3c..0x438f4a
       if (sub_43bfb0(arg1.field_0x8, v3c)) {           // 0x438f4e..0x438f60
         idx = sub_43ab00(arg1.field_0x8, v3c);         // 0x438f62..0x438f6a
-        obj = arg1.field_0x8.vt4(idx); // 0x438f6f..0x438f77
-        if (obj.vtdc() === 0) {             // 0x438f7a..0x438f86
+        obj = arg1.field_0x8.getObjectById(idx); // 0x438f6f..0x438f77
+        if (obj.isVisible() === 0) {             // 0x438f7a..0x438f86
           sub_437780(arg2, 0x9cf, arg3, arg4, -1);     // 0x438f88..0x438f98
         }
       }
@@ -306,16 +306,16 @@ export function sub_438c20(arg1, arg2, arg3, arg4, arg5, arg6) {
     esi = arg1.field_0x2c;               // 0x439288: lea esi, [edi+0x2c]
     do {
       // 0x43928b..0x439299: push 0; push &[ebp-0x34]; push &[ebp-0x38]; ecx = ebx; call [vt+0x154]
-      ebx.vt154(v38, v34, 0);
+      ebx.getDrawOffset(v38, v34, 0);
       // 0x43929f..0x4392ad: push 1; push &[ebp-0x2c]; push &[ebp-0x30]; ecx = ebx; call [vt+0x154]
-      ebx.vt154(v30, v2c, 1);
+      ebx.getDrawOffset(v30, v2c, 1);
       // 0x4392b3..0x4392c1: cmp [ebp-0x38], [ebp-0x30]; jne; cmp [ebp-0x34], [ebp-0x2c]; jne 0x4392d9
       if (v38.get() === v30.get() && v34.get() === v2c.get()) {
         // 0x4392c3..0x4392d3: push [ebp+0x18]; push [ebp+0x10]; push [ebp+0xc]; push [ebp+8]; call [vt+0x148]
-        ebx.vt148(arg2, arg3, arg4, arg6);
+        ebx.drawMobile(arg2, arg3, arg4, arg6);
       }
       // 0x4392d9..0x4392e1: push 0; push 6; ecx = esi; call [[esi]] (CObList vt+0)
-      eax = esi.vt0(6, 0);
+      eax = esi.seek(6, 0);
       ebx = eax;                         // 0x4392e3: mov ebx, eax
     } while (ebx !== 0);                 // 0x4392e5..0x4392e7: test ebx, ebx; jne 0x43928b
     // 0x4392e9: jmp 0x438fb5
@@ -327,19 +327,19 @@ export function sub_438c20(arg1, arg2, arg3, arg4, arg5, arg6) {
     // 0x438fd2..0x438fd4: push 0; push 8 — consumed by the CObList vt+0 call at 0x438ffa (stack sharing §7a:
     // sub_43ab00 ret 4, CWorld vt+4 sub_43ab22 ret 4, every vt+0x88 implementation is plain ret)
     idx = sub_43ab00(arg1.field_0x8, v3c);               // 0x438fd6..0x438fdc: push [ebp-0x3c]; ecx = [this+8]
-    obj = arg1.field_0x8.vt4(idx); // 0x438fe1..0x438fe7: push eax; ecx = [this+8]; call [vt+4]
-    esi = obj.vt88();                         // 0x438fea..0x438ff4: ecx = eax; call [vt+0x88]; esi = eax
-    eax = esi.vt0(8, 0);                    // 0x438ff6..0x438ffa: ecx = esi; call [[esi]] (args from 0x438fd2/0x438fd4)
+    obj = arg1.field_0x8.getObjectById(idx); // 0x438fe1..0x438fe7: push eax; ecx = [this+8]; call [vt+4]
+    esi = obj.getOccupantList();                         // 0x438fea..0x438ff4: ecx = eax; call [vt+0x88]; esi = eax
+    eax = esi.seek(8, 0);                    // 0x438ff6..0x438ffa: ecx = esi; call [[esi]] (args from 0x438fd2/0x438fd4)
     ebx = eax;                                           // 0x438ffc: mov ebx, eax
     if (ebx !== 0) {                                     // 0x438ffe..0x439000: test ebx, ebx; je 0x439060
       do {
-        ebx.vt154(v38, v34, 0);             // 0x439002..0x439010
-        ebx.vt154(v30, v2c, 1);             // 0x439016..0x439024
+        ebx.getDrawOffset(v38, v34, 0);             // 0x439002..0x439010
+        ebx.getDrawOffset(v30, v2c, 1);             // 0x439016..0x439024
         // 0x43902a..0x439038: cmp [ebp-0x38], [ebp-0x30]; jge; cmp [ebp-0x34], [ebp-0x2c]; jge 0x439050
         if (v38.get() < v30.get() && v34.get() < v2c.get()) {
-          ebx.vt148(arg2, arg3, arg4, arg6); // 0x43903a..0x43904a
+          ebx.drawMobile(arg2, arg3, arg4, arg6); // 0x43903a..0x43904a
         }
-        eax = esi.vt0(6, 0);                // 0x439050..0x439058: push 0; push 6; call [[esi]]
+        eax = esi.seek(6, 0);                // 0x439050..0x439058: push 0; push 6; call [[esi]]
         ebx = eax;                                       // 0x43905a
       } while (ebx !== 0);                               // 0x43905c..0x43905e: jne 0x439002
     }
@@ -350,19 +350,19 @@ export function sub_438c20(arg1, arg2, arg3, arg4, arg5, arg6) {
   if (hi16s(v3c) >= 0) {                 // 0x439072..0x439075: test ax, ax; js 0x439109
     // 0x43907b..0x43907d: push 0; push 8 — consumed by the CObList vt+0 call at 0x4390a3 (stack sharing)
     idx = sub_43ab00(arg1.field_0x8, v3c);               // 0x43907f..0x439085
-    obj = arg1.field_0x8.vt4(idx); // 0x43908a..0x439090
-    esi = obj.vt88();                         // 0x439093..0x43909d
-    eax = esi.vt0(8, 0);                    // 0x43909f..0x4390a3
+    obj = arg1.field_0x8.getObjectById(idx); // 0x43908a..0x439090
+    esi = obj.getOccupantList();                         // 0x439093..0x43909d
+    eax = esi.seek(8, 0);                    // 0x43909f..0x4390a3
     ebx = eax;                                           // 0x4390a5
     if (ebx !== 0) {                                     // 0x4390a7..0x4390a9: je 0x439109
       do {
-        ebx.vt154(v38, v34, 0);             // 0x4390ab..0x4390b9
-        ebx.vt154(v30, v2c, 1);             // 0x4390bf..0x4390cd
+        ebx.getDrawOffset(v38, v34, 0);             // 0x4390ab..0x4390b9
+        ebx.getDrawOffset(v30, v2c, 1);             // 0x4390bf..0x4390cd
         // 0x4390d3..0x4390e1: cmp [ebp-0x38], [ebp-0x30]; jle; cmp [ebp-0x34], [ebp-0x2c]; jge 0x4390f9
         if (v38.get() > v30.get() && v34.get() < v2c.get()) {
-          ebx.vt148(arg2, arg3, arg4, arg6); // 0x4390e3..0x4390f3
+          ebx.drawMobile(arg2, arg3, arg4, arg6); // 0x4390e3..0x4390f3
         }
-        eax = esi.vt0(6, 0);                // 0x4390f9..0x439101
+        eax = esi.seek(6, 0);                // 0x4390f9..0x439101
         ebx = eax;                                       // 0x439103
       } while (ebx !== 0);                               // 0x439105..0x439107: jne 0x4390ab
     }
@@ -375,19 +375,19 @@ export function sub_438c20(arg1, arg2, arg3, arg4, arg5, arg6) {
   if (i16(eax) > lo16s(v3c)) {           // 0x439128..0x43912c: cmp ax, word [ebp-0x3c]; jle 0x4391c4 (signed 16)
     // 0x439132..0x439134: push 0; push 8 — consumed by the CObList vt+0 call at 0x43915e (stack sharing)
     idx = sub_43ab00(arg1.field_0x8, v3c);               // 0x439136..0x43913e
-    obj = arg1.field_0x8.vt4(idx); // 0x439143..0x43914b
-    esi = obj.vt88();                         // 0x43914e..0x439158
-    eax = esi.vt0(8, 0);                    // 0x43915a..0x43915e
+    obj = arg1.field_0x8.getObjectById(idx); // 0x439143..0x43914b
+    esi = obj.getOccupantList();                         // 0x43914e..0x439158
+    eax = esi.seek(8, 0);                    // 0x43915a..0x43915e
     ebx = eax;                                           // 0x439160
     if (ebx !== 0) {                                     // 0x439162..0x439164: je 0x4391c4
       do {
-        ebx.vt154(v38, v34, 0);             // 0x439166..0x439174
-        ebx.vt154(v30, v2c, 1);             // 0x43917a..0x439188
+        ebx.getDrawOffset(v38, v34, 0);             // 0x439166..0x439174
+        ebx.getDrawOffset(v30, v2c, 1);             // 0x43917a..0x439188
         // 0x43918e..0x43919c: cmp [ebp-0x38], [ebp-0x30]; jle; cmp [ebp-0x34], [ebp-0x2c]; jle 0x4391b4
         if (v38.get() > v30.get() && v34.get() > v2c.get()) {
-          ebx.vt148(arg2, arg3, arg4, arg6); // 0x43919e..0x4391ae
+          ebx.drawMobile(arg2, arg3, arg4, arg6); // 0x43919e..0x4391ae
         }
-        eax = esi.vt0(6, 0);                // 0x4391b4..0x4391bc
+        eax = esi.seek(6, 0);                // 0x4391b4..0x4391bc
         ebx = eax;                                       // 0x4391be
       } while (ebx !== 0);                               // 0x4391c0..0x4391c2: jne 0x439166
     }
@@ -404,19 +404,19 @@ export function sub_438c20(arg1, arg2, arg3, arg4, arg5, arg6) {
   }
   // 0x4391ed..0x4391ef: push 0; push 8 — consumed by the CObList vt+0 call at 0x439219 (stack sharing)
   idx = sub_43ab00(arg1.field_0x8, v3c);                 // 0x4391f1..0x4391f9
-  obj = arg1.field_0x8.vt4(idx); // 0x4391fe..0x439206
-  esi = obj.vt88();                           // 0x439209..0x439213
-  eax = esi.vt0(8, 0);                      // 0x439215..0x439219
+  obj = arg1.field_0x8.getObjectById(idx); // 0x4391fe..0x439206
+  esi = obj.getOccupantList();                           // 0x439209..0x439213
+  eax = esi.seek(8, 0);                      // 0x439215..0x439219
   ebx = eax;                                             // 0x43921b
   if (ebx !== 0) {                                       // 0x43921d..0x43921f: je 0x43927f
     do {
-      ebx.vt154(v38, v34, 0);               // 0x439221..0x43922f
-      ebx.vt154(v30, v2c, 1);               // 0x439235..0x439243
+      ebx.getDrawOffset(v38, v34, 0);               // 0x439221..0x43922f
+      ebx.getDrawOffset(v30, v2c, 1);               // 0x439235..0x439243
       // 0x439249..0x439257: cmp [ebp-0x38], [ebp-0x30]; jge; cmp [ebp-0x34], [ebp-0x2c]; jle 0x43926f
       if (v38.get() < v30.get() && v34.get() > v2c.get()) {
-        ebx.vt148(arg2, arg3, arg4, arg6);  // 0x439259..0x439269
+        ebx.drawMobile(arg2, arg3, arg4, arg6);  // 0x439259..0x439269
       }
-      eax = esi.vt0(6, 0);                  // 0x43926f..0x439277
+      eax = esi.seek(6, 0);                  // 0x43926f..0x439277
       ebx = eax;                                         // 0x439279
     } while (ebx !== 0);                                 // 0x43927b..0x43927d: jne 0x439221
   }
@@ -427,18 +427,18 @@ export function sub_438c20(arg1, arg2, arg3, arg4, arg5, arg6) {
 // vtable slot +0x80: remove child from the +0x2c list, then add it with key 4. thiscall (this, child), ret 4 (0x439316).
 export function sub_4392f0(arg1, arg2) {
   const ecx = arg1.field_0x2c;           // 0x4392fa..0x4392ff: lea ecx,[ebx+0x2c]; [ebp-4] = ecx
-  ecx.vt8(arg2);            // 0x4392f7, 0x439302: push [ebp+8]; call [vt+8] (CObList remove, ret 4)
+  ecx.removeAll(arg2);            // 0x4392f7, 0x439302: push [ebp+8]; call [vt+8] (CObList remove, ret 4)
   // 0x439305..0x43930f: push [ebp+8]; push 4; ecx = [ebp-4]; call [vt+4] (CObList add, ret 8)
-  return ecx.vt4(4, arg2);
+  return ecx.insert(4, arg2);
 }
 
 // Port of sub_439320 — PseudoC-result/sub_439320.c; ghidra fcn.00439320.c (absent); disasm 0x439320
 // vtable slot +0x12c: remove child from the +0x2c list, then add it with key 8. thiscall (this, child), ret 4 (0x439346).
 export function sub_439320(arg1, arg2) {
   const ecx = arg1.field_0x2c;           // 0x43932a..0x43932f: lea ecx,[ebx+0x2c]; [ebp-4] = ecx
-  ecx.vt8(arg2);            // 0x439327, 0x439332: push [ebp+8]; call [vt+8]
+  ecx.removeAll(arg2);            // 0x439327, 0x439332: push [ebp+8]; call [vt+8]
   // 0x439335..0x43933f: push [ebp+8]; push 8; ecx = [ebp-4]; call [vt+4]
-  return ecx.vt4(8, arg2);
+  return ecx.insert(8, arg2);
 }
 
 // Port of sub_439350 — PseudoC-result/sub_439350.c; ghidra fcn.00439350.c (absent); disasm 0x439350
@@ -446,7 +446,7 @@ export function sub_439320(arg1, arg2) {
 export function sub_439350(arg1, arg2) {
   // 0x439357..0x439366: push [ebp+8]; ecx = this+0x2c; eax = [this+0x2c]; call [eax+8]
   const ecx = arg1.field_0x2c;
-  return ecx.vt8(arg2);
+  return ecx.removeAll(arg2);
 }
 
 // Port of sub_439370 — PseudoC-result/sub_439370.c; ghidra fcn.00439370.c (absent); disasm 0x439370

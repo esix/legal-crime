@@ -105,7 +105,7 @@ export function sub_403f00(arg1, arg2) {
     // 0x403f07..0x403f1c: push dword [this+0x88] (s1; argument-widening read, X1 — callee sub_403607 reads
     // movsx word [ebp+0xc] @0x40360d); push this+0x10 (s0, memmove source in sub_403607 -> FieldPtr, §12b);
     // call [vtable+0x74]
-    ecx.vt74(fieldPtr(var_4, 0x10), var_4.field_0x88);
+    ecx.appendBlockRecords(fieldPtr(var_4, 0x10), var_4.field_0x88);
     return 1;                                       // 0x403f1f: mov eax, 0x1
 }
 

@@ -41,7 +41,7 @@ export function sub_428bf3(arg1) {
 // [ebp-4] = &this->field_0x28 (0x428c1a/0x428c21); the actor pointer is re-read through it at every use.
 export function sub_428c11(arg1) {
   // 0x428c1a..0x428c24: ecx = this->field_0x28 (actor); call [vt+0x54]
-  if (!arg1.field_0x28.vt54()) {   // 0x428c27..0x428c29: test eax, eax; je 0x428cc9
+  if (!arg1.field_0x28.isAlive()) {   // 0x428c27..0x428c29: test eax, eax; je 0x428cc9
     return sub_4286f0(arg1);              // 0x428cc9..0x428ccb: ecx = ebx; call sub_4286f0 (eax = its result)
   }
   const eax_2 = arg1.field_0x2c;          // 0x428c2f: eax = [ebx+0x2c] (target)
@@ -52,7 +52,7 @@ export function sub_428c11(arg1) {
   // `fstp dword [eax]` with eax = [ebp+8] @0x438865..0x438868, returns that pointer).
   const var_10 = localRef(0);
   // 0x428c3a..0x428c46: push eax (target); lea eax,[ebp-0x10]; push eax; ecx = actor; call [vt+0x100]
-  const eax_4 = arg1.field_0x28.vt100(var_10, eax_2);
+  const eax_4 = arg1.field_0x28.getDistanceTo(var_10, eax_2);
   const st1 = fromDouble(eax_4.get());    // 0x428c4c: fld dword [eax] (float32 value, exact; §12a)
   const st0 = fromInt32(1);               // 0x428c4e: fld1
   // 0x428c50..0x428c54: fcompp (compare ST0 = 1.0 with ST1 = value, pop both); fnstsw ax; sahf
@@ -65,14 +65,14 @@ export function sub_428c11(arg1) {
   // The +0x60 push is an argument-widening read: CBusinessBuilding sub_422fb4 reads `word [ebp+0xc]`
   // (0x422fc5). CCharacter sub_42a8e1 is `ret 4` (0x42a9c8) and CCop sub_423e80 is plain `ret` (0x423e89):
   // for those the unconsumed slot(s) stay on the stack until `mov esp, ebp` (0x428cd1) and are never read.
-  if (arg1.field_0x2c.vt164(arg1.field_0x28, arg1.field_0x60)) {  // 0x428c6a..0x428c6c: test eax; jne 0x428cc9
+  if (arg1.field_0x2c.attemptCapture(arg1.field_0x28, arg1.field_0x60)) {  // 0x428c6a..0x428c6c: test eax; jne 0x428cc9
     return sub_4286f0(arg1);              // 0x428cc9..0x428ccb
   }
   arg1.field_0x60 = ((arg1.field_0x60 + 1) << 16) >> 16;   // 0x428c6e: inc word [ebx+0x60]
   // 0x428c72..0x428c7c: push dword [ebx+0x2c]; ecx = actor; call [vt+0x104]
-  arg1.field_0x28.vt104(arg1.field_0x2c);
+  arg1.field_0x28.attack(arg1.field_0x2c);
   // 0x428c82..0x428c89: ecx = actor; call [vt+0x54]
-  const eax_6 = arg1.field_0x28.vt54();
+  const eax_6 = arg1.field_0x28.isAlive();
   if (!eax_6) {                           // 0x428c8c..0x428c8e: test eax, eax; je 0x428cd0
     return eax_6;                         // 0x428cd0..0x428cd4: eax = 0
   }

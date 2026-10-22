@@ -343,7 +343,7 @@ export function sub_41adb0(ecx, s0, s1, s2, s3) {
             // UNVERIFIED: for char codes outside the CRT ctype table the original reads past 0x49f45d (ported literally).
             if (c && sub_41ef90(c) === 0 && (ro_u8(0x49f45d + edi) & 0x20) === 0) {
                 // 0x41bbec..0x41bbf8: push [ebp+0x14]; push edi; mov ecx, [esi+0xd874]; mov edx, [ecx]; call [edx+4]
-                esi.field_0xd874.vt4(edi, s3);
+                esi.field_0xd874.handleKey(edi, s3);
                 break dflt;                             // 0x41bbfb: jmp 0x41bba9
             }
             // 0x41b1c9
@@ -399,7 +399,7 @@ export function sub_41adb0(ecx, s0, s1, s2, s3) {
             if (c874 && sub_41ef90(c874) === 0 &&
                 ((ro_u8(0x49f45d + edi) & 0x20) !== 0 || (s3 & 0x1000000) !== 0)) {
                 // 0x41b262..0x41b26e: push [ebp+0x14]; push edi; mov ecx, [esi+0xd874]; mov edx, [ecx]; call [edx+4]
-                eax = esi.field_0xd874.vt4(edi, s3);
+                eax = esi.field_0xd874.handleKey(edi, s3);
                 if (eax !== 0) {                        // 0x41b271..0x41b273: test eax, eax; jne 0x41bba9
                     break dflt;
                 }
@@ -796,11 +796,11 @@ export function sub_41adb0(ecx, s0, s1, s2, s3) {
                             // call [edx] (CWorld vtable 0x48d2f0 slot 0x0 = sub_43c2b1); mov [ebp-0x12c], eax
                             // `push 0x4a0e78` is the ADDRESS of the char[0x100] map-path buffer (_globals.md 0x4a0e78),
                             // so the buffer object G.data_4a0e78 itself is passed (not a value read from it).
-                            var_12c = esi.field_0xd878.vt0(G.data_4a0e74, G.data_4a0e78);
+                            var_12c = esi.field_0xd878.loadEpisode(G.data_4a0e74, G.data_4a0e78);
                         } else {
                             // 0x41c0fa..0x41c10c: push 0; push [0x4a0e74]; mov ecx, [esi+0xd878]; mov edx, [ecx];
                             // call [edx]; mov [ebp-0x12c], eax
-                            var_12c = esi.field_0xd878.vt0(G.data_4a0e74, 0);
+                            var_12c = esi.field_0xd878.loadEpisode(G.data_4a0e74, 0);
                         }
                         if (var_12c === 0) {            // 0x41c112..0x41c119: cmp dword [ebp-0x12c], 0; je 0x41b09a
                             // 0x41b09a..0x41b0a4: push 0x8b0; push 0x478d40 ("Episode initialization failed!"); call 0x437280

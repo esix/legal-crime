@@ -33,10 +33,10 @@ export function sub_438410(arg1, s0, s1, s2) {
   const eax = i16(s1);            // 0x438413: movsx eax, word [ebp+0xc]
   if (eax === 1) {                // 0x438417..0x43841a: cmp eax, 1; je 0x438428
     // 0x438428..0x43842d: ecx = [ebp+0x10]; call [vt+0xe0]
-    return s2.vte0();
+    return s2.updateRelation();
   }
   if (eax === 2) {                // 0x43841c..0x43841f: cmp eax, 2; je 0x438428
-    return s2.vte0();   // 0x438428..0x43842d
+    return s2.updateRelation();   // 0x438428..0x43842d
   }
   if (eax === 3) {                // 0x438421..0x438424: cmp eax, 3; je 0x438433
     return eax;                   // 0x438433: eax = movsx(s1) is returned

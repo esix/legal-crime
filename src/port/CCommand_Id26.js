@@ -35,7 +35,7 @@ export function sub_4287f0(arg1, arg2, arg3) {
 // vtable slot +0x2c (Execute); thiscall (this, event), ret 4 (0x428874 / 0x4288bd). s0 is never read.
 // PseudoC renders it as fastcall with no stack argument; the asm `ret 0x4` gives one stack slot.
 export function sub_428851(arg1, arg2) {
-  const esi = arg1.vt78();    // 0x42885b..0x428863: ecx = [ebp-4]; call [vt+0x78] (GetPlayer); esi = eax
+  const esi = arg1.getIssuingPlayer();    // 0x42885b..0x428863: ecx = [ebp-4]; call [vt+0x78] (GetPlayer); esi = eax
   if (!esi) {                             // 0x428865..0x428867: test esi, esi; jne 0x428877
     return 1;                             // 0x428869: mov eax, 1
   }
@@ -48,10 +48,10 @@ export function sub_428851(arg1, arg2) {
     const st0 = div(fromInt32(arg1.field_0x1c[ecx]), fromDouble(ro_f32(0x48381c)));
     const s1 = toFloat32(st0);            // 0x42888d..0x428890: sub esp, 4; fstp dword [esp] (float32 stack slot)
     // 0x428894..0x428899: push ebx (dword, = bx zero-extended); ecx = esi; call [vt+0xb4] (player, index, value)
-    esi.vtb4(ebx, s1);
+    esi.setBribeShare(ebx, s1);
     ebx = (ebx + 1) & 0xffff;             // 0x42889f: inc bx
   } while (ebx < 5);                      // 0x4288a1..0x4288a5: cmp bx, 5; jb 0x42887f (unsigned)
-  arg1.vt88();                // 0x4288a7..0x4288ac: ecx = [ebp-4]; call [vt+0x88]
+  arg1.finishCommand();                // 0x4288a7..0x4288ac: ecx = [ebp-4]; call [vt+0x88]
   return 1;                               // 0x4288b2: mov eax, 1
 }
 

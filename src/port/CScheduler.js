@@ -57,7 +57,7 @@ export function sub_416b30(arg1) {
     // 0x416b46..0x416b4e: ecx += (*(this+4))[0][field_0xc]   (page 0)
     const ecx = arg1.field_0x4[0][arg1.field_0xc][idx];
     // 0x416b36/0x416b38: push 0; push 4  -> args (4, 0);  0x416b51..0x416b53: call [vt+0xc]
-    return ecx.vtc(4, 0);
+    return ecx.seekRecord(4, 0);
 }
 
 // Port of sub_416b60 — PseudoC-result/sub_416b60.c; ghidra fcn.00416b60.c (absent); reko 0x416b60
@@ -163,10 +163,10 @@ export function sub_416d62(arg1) {
     const idx = (Math.imul(arg1.field_0x10, 0x3c) + arg1.field_0x14) | 0;
     const esi_1 = arg1.field_0x4[0][arg1.field_0xc][idx];
     // 0x416d69/0x416d6b: push 0; push 4;  0x416d84..0x416d88: call [vt+8]
-    if (esi_1.vt8(4, 0)) {           // 0x416d8b..0x416d8d: test eax, eax; je 0x416d96
-        esi_1.vt18();                  // 0x416d8f..0x416d93: call [vt+0x18]
+    if (esi_1.seek(4, 0)) {           // 0x416d8b..0x416d8d: test eax, eax; je 0x416d96
+        esi_1.removeCurrent();                  // 0x416d8f..0x416d93: call [vt+0x18]
     }
-    return arg1.vt0();                  // 0x416d96..0x416d9a: call [vt+0]
+    return arg1.advanceToNextEvent();                  // 0x416d96..0x416d9a: call [vt+0]
 }
 
 // Port of sub_416da0 — PseudoC-result/sub_416da0.c; ghidra fcn.00416da0.c (absent); reko 0x416da0
@@ -183,7 +183,7 @@ export function sub_416da0(arg1, arg2) {
                     // 0x416def..0x416dfd: ecx = movsx(bx)*0x14 + (*(this+4))[i][j]  (re-read every iteration)
                     const ecx = arg1.field_0x4[i][j][k];
                     // 0x416dec: push dword [ebp+8];  0x416e00..0x416e02: call [vt+0x14]
-                    ecx.vt14(arg2);
+                    ecx.removeAll(arg2);
                     k = i16(k + 1);                 // 0x416e05: inc bx
                 } while (u16(k) < 0x5a0);           // 0x416e07..0x416e0c: cmp bx, 0x5a0; jb
             }
@@ -191,7 +191,7 @@ export function sub_416da0(arg1, arg2) {
         } while (u16(j) < 0x174);                   // 0x416e12..0x416e18: cmp word [ebp-0xe], 0x174; jb
         i = i16(i + 1);                             // 0x416e1a: inc word [ebp-0x10]
     } while (u16(i) < 5);                           // 0x416e1e..0x416e23: cmp word [ebp-0x10], 5; jb
-    return arg1.vt0();                  // 0x416e25..0x416e2a: call [vt+0]
+    return arg1.advanceToNextEvent();                  // 0x416e25..0x416e2a: call [vt+0]
 }
 
 // Port of sub_416e35 — PseudoC-result/sub_416e35.c; ghidra fcn.00416e35.c (absent); reko 0x416e35
@@ -224,13 +224,13 @@ export function sub_416e35(arg1, arg2, arg3, arg4) {
     const idx = (((arg4 >>> 0) % 0x3c) + Math.imul(eax.field_0x8, 0x3c)) | 0;
     const ecx = arg1.field_0x4[0][ecx_2][idx];      // 0x416ede..0x416ee7: + (*(this+4))[0][ecx_2]
     // 0x416ec1..0x416ec5: push esi (arg4); push [ebp+0xc] (arg3); push [ebp+8] (arg2);  0x416eea..0x416eec: call [vt+0x10]
-    return ecx.vt10(arg2, arg3, arg4);
+    return ecx.addEvent(arg2, arg3, arg4);
 }
 
 // Port of sub_416ef8 — PseudoC-result/sub_416ef8.c; ghidra fcn.00416ef8.c (absent); reko 0x416ef8
 // Slot +0x04: this->vt[0]().
 export function sub_416ef8(arg1) {
-    return arg1.vt0();                  // 0x416eff..0x416f04: call [vt+0]
+    return arg1.advanceToNextEvent();                  // 0x416eff..0x416f04: call [vt+0]
 }
 
 // Port of sub_417760 — PseudoC-result/sub_417760.c; ghidra fcn.00417760.c; reko 0x417760

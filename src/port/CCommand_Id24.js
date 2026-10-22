@@ -26,14 +26,14 @@ export function sub_428752(arg1, arg2, arg3, arg4) {
 export function sub_428793(arg1, arg2) {
   // 0x42879a..0x4287a4: push dword [[ebx+0x18]] (int16 element, widened push; callee reads word);
   //                     ecx = [ebx+8] (world); call [vt+4]
-  const esi = arg1.field_0x8.vt4(arg1.field_0x18[0]);   // 0x4287a7: esi = eax
+  const esi = arg1.field_0x8.getObjectById(arg1.field_0x18[0]);   // 0x4287a7: esi = eax
   if (!esi) {                             // 0x4287a9..0x4287ab: test esi, esi; jne 0x4287b8
     return 1;                             // 0x4287ad: mov eax, 1
   }
-  const eax_1 = arg1.vt78();  // 0x4287b8..0x4287bc: ecx = ebx; call [vt+0x78] (GetPlayer)
+  const eax_1 = arg1.getIssuingPlayer();  // 0x4287b8..0x4287bc: ecx = ebx; call [vt+0x78] (GetPlayer)
   // 0x4287bf..0x4287c9: push eax (player); push dword [[ebx+0x1c]]; ecx = esi; call [vt+0x98]
   esi.vt98(arg1.field_0x1c[0], eax_1);
-  arg1.vt88();                // 0x4287cf..0x4287d3: ecx = ebx; call [vt+0x88]
+  arg1.finishCommand();                // 0x4287cf..0x4287d3: ecx = ebx; call [vt+0x88]
   return 1;                               // 0x4287d9: mov eax, 1
 }
 

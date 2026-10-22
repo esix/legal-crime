@@ -36,17 +36,17 @@ export function sub_45b736(ecx) {
   // (ret 4); the leftover pushes 4, 0 (@0x45b746, @0x45b744) are the arguments of the next call (stack sharing,
   // _abi.md §8).
   const esi = sub_43aef0(edi.field_0xc, 0x2);
-  let ebx = esi.vt0(0x4, 0x0);           // 0x45b752..0x45b75a: mov esi, eax; mov ecx, esi; mov edx, [esi]; call [edx]; mov ebx, eax
+  let ebx = esi.seek(0x4, 0x0);           // 0x45b752..0x45b75a: mov esi, eax; mov ecx, esi; mov edx, [esi]; call [edx]; mov ebx, eax
   if (ebx !== 0 && edi.field_0x8 !== ebx) {           // 0x45b75c..0x45b765: test ebx, ebx; je 0x45b77e; cmp [edi+0x8], ebx; je 0x45b77e
     do {
-      ebx = esi.vt0(0x5, 0x0);           // 0x45b767..0x45b771: push 0; push 5; mov ecx, esi; mov edx, [esi]; call [edx]; mov ebx, eax
+      ebx = esi.seek(0x5, 0x0);           // 0x45b767..0x45b771: push 0; push 5; mov ecx, esi; mov edx, [esi]; call [edx]; mov ebx, eax
     } while (ebx !== 0 && edi.field_0x8 !== ebx);     // 0x45b773..0x45b77c: test ebx, ebx; je 0x45b77e; cmp [edi+0x8], ebx; jne 0x45b767
   }
   const ecx_1 = edi.field_0x8;                        // 0x45b77e: mov ecx, [edi+0x8]
   if (ecx_1 !== ebx) {                                // 0x45b781..0x45b783: cmp ecx, ebx; jne 0x45b78f
     return 0;                                         // 0x45b78f: xor eax, eax
   }
-  return ecx_1.vt74();                   // 0x45b785..0x45b787: mov eax, [ecx]; call [eax+0x74]
+  return ecx_1.getName();                   // 0x45b785..0x45b787: mov eax, [ecx]; call [eax+0x74]
 }
 
 // Port of sub_45c210 — PseudoC-result/sub_45c210.c; ghidra (absent); disasm 0x45c210

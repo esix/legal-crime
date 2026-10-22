@@ -63,25 +63,25 @@ export function sub_448250(ecx) {
   // 0x448281..0x448299: push ecx; push 0x48dd90 ("Maps\%s.map"); push edx; call sprintf; add esp, 0xc
   sub_46956c(var_4, 0x48dd90, var_8);
   // 0x44829c..0x4482a4: mov ecx, [ebp-0x4]; push ecx; mov ecx, ebx; mov edx, [ebx]; call [edx+0x70]
-  if (ebx.vt70(var_4) === 0) {           // 0x4482a7..0x4482a9: test eax, eax; je 0x448325
+  if (ebx.loadMapFile(var_4) === 0) {           // 0x4482a7..0x4482a9: test eax, eax; je 0x448325
     sub_46af0c(ebx);                                  // 0x448325..0x44832b: push ebx; call sub_46af0c (operator delete); add esp, 4
     return 0;                                         // 0x44832e: xor eax, eax
   }
   // 0x4482ab..0x4482af: mov ecx, ebx; mov edx, [ebx]; call [edx+0x84]
-  if (lo16s(ebx.vt84()) < 0x2) {           // 0x4482b5..0x4482b9: cmp ax, 2; jl 0x448325 (signed)
+  if (lo16s(ebx.getStartPointCount()) < 0x2) {           // 0x4482b5..0x4482b9: cmp ax, 2; jl 0x448325 (signed)
     sub_46af0c(ebx);                                  // 0x448325..0x44832b: push ebx; call sub_46af0c (operator delete); add esp, 4
     return 0;                                         // 0x44832e: xor eax, eax
   }
-  const a3 = lo16s(ebx.vt84());            // 0x4482bb..0x4482c6: call [edx+0x84]; cwde; push eax
-  const a2 = lo16s(ebx.vt7c());            // 0x4482c7..0x4482cf: call [edx+0x7c]; cwde; push eax
-  const a1 = lo16s(ebx.vt80());            // 0x4482d0..0x4482db: call [edx+0x80]; cwde; push eax
+  const a3 = lo16s(ebx.getStartPointCount());            // 0x4482bb..0x4482c6: call [edx+0x84]; cwde; push eax
+  const a2 = lo16s(ebx.getMapHeight());            // 0x4482c7..0x4482cf: call [edx+0x7c]; cwde; push eax
+  const a1 = lo16s(ebx.getMapWidth());            // 0x4482d0..0x4482db: call [edx+0x80]; cwde; push eax
   // 0x4482dc..0x4482df: mov ecx, [ebp-0x8]; push ecx
   // 0x4482e0..0x4482e9: push 0; push 0x24; mov ecx, 0x4a0cc0; call sub_467000 (string table, group 0x24, index 0)
   const fmt = sub_467000(G.data_4a0cc0, 0x24, 0x0);
   // 0x4482ee..0x4482f3: push eax; mov ecx, [ebp-0x4]; push ecx; call sprintf
   sub_46956c(var_4, fmt, var_8, a1, a2, a3);
   // 0x4482f8..0x448303: mov ecx, ebx; call [edx+0x84]; cwde; mov [esi+0x20c], eax
-  esi.field_0x20c = lo16s(ebx.vt84());
+  esi.field_0x20c = lo16s(ebx.getStartPointCount());
   sub_46af0c(ebx);                                    // 0x448309..0x44830f: push ebx; call sub_46af0c (operator delete); add esp, 0x1c
   return 0x1;                                         // 0x448312: mov eax, 1
 }

@@ -28,7 +28,7 @@ export function sub_462990(ecx) {
     const var_4 = ecx;                  // 0x462994: mov [ebp-0x4], ecx
     const ecx2 = var_4.field_0x8;       // 0x462997..0x46299a: mov eax, [ebp-0x4]; mov ecx, [eax+0x8]
     // 0x46299d..0x46299f: mov eax, [ecx]; call [eax+0x74] (no stack arguments pushed)
-    return ecx2.vt74();     // 0x4629a2..0x4629a5: ret (eax = callee result)
+    return ecx2.getName();     // 0x4629a2..0x4629a5: ret (eax = callee result)
 }
 
 // Port of sub_463520 — PseudoC-result/sub_463520.c; ghidra: no fcn.00463520.c; disasm 0x463520

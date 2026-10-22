@@ -24,22 +24,22 @@ export function sub_423eb0(arg1, arg2, arg3, arg4) {
 export function sub_423ee0(arg1, arg2) {
   if (((arg2 << 16) >> 16) === 1) {       // 0x423ee6..0x423eeb: cmp word [ebp+8], 1; jne 0x423f1a
     // 0x423eed..0x423ef2: ecx = [ebx+0x28] (actor); call [vt+0xa0] (get assigned command, no stack args)
-    if (arg1.field_0x28.vta0()) {   // 0x423ef8..0x423efa: test eax, eax; je 0x423f0e
+    if (arg1.field_0x28.getCurrentCommand()) {   // 0x423ef8..0x423efa: test eax, eax; je 0x423f0e
       // 0x423efc..0x423f01: ecx = [ebx+0x28]; call [vt+0xa0] (called again)
-      const eax_1 = arg1.field_0x28.vta0();
+      const eax_1 = arg1.field_0x28.getCurrentCommand();
       // 0x423f07..0x423f0b: ecx = eax; call [vt+0x7c] — no argument pushed; the object is a command
       // (Mobiles.md +0xa8 / CCop +0x3c), whose slot +0x7c (sub_428470 / sub_426f24 / ...) is plain `ret`.
       eax_1.vt7c();
     }
     // 0x423f0e..0x423f14: push ebx; ecx = [ebx+0x28]; call [vt+0x9c] (assign this command)
-    arg1.field_0x28.vt9c(arg1);
+    arg1.field_0x28.setCurrentCommand(arg1);
   }
   // 0x423f1a..0x423f1f: ecx = [ebx+0x2c] (dest); call [vt+0x54]
   if (arg1.field_0x2c.vt54()) {     // 0x423f22..0x423f24: test eax, eax; je 0x423f35
     // 0x423f26..0x423f2b: push dword [ebp+8]; ecx = ebx; call sub_4279e7 (ret 4); eax = its result
     return sub_4279e7(arg1, arg2);
   }
-  arg1.vt88();                // 0x423f35..0x423f39: ecx = ebx; call [vt+0x88]
+  arg1.finishCommand();                // 0x423f35..0x423f39: ecx = ebx; call [vt+0x88]
   return 1;                               // 0x423f3f: mov eax, 1
 }
 
@@ -49,7 +49,7 @@ export function sub_423f50(arg1) {
   // 0x423f56..0x423f5c: push 0xf; push ebx; ecx = [ebx+8] (world); call sub_43ae61 (ret 8)
   sub_43ae61(arg1.field_0x8, arg1, 0xf);
   // 0x423f61..0x423f68: push 0; ecx = [ebx+0x28] (actor); call [vt+0x9c]; eax = its result
-  return arg1.field_0x28.vt9c(0);
+  return arg1.field_0x28.setCurrentCommand(0);
 }
 
 // Port of sub_424270 — PseudoC-result/sub_424270.c; ghidra fcn.00424270.c (absent); disasm 0x424270

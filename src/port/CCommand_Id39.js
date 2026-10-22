@@ -25,21 +25,21 @@ export function sub_4292e0(arg1, arg2, arg3, arg4, arg5) {
   // 0x4292f2..0x4292f6: ecx = esi; call [vt+0x12c] (CCharacter/CCop sub_424120, plain `ret` 0x424130: no stack slot)
   // s1 is always a CCharacter: the only caller (0x42c494) is sub_42c1f6 = CCharacter vt+0xc0, passing its own
   // `this` (esi). Building classes' slot +0x12c (sub_439320) is `ret 4` and would shift the slots, but is not reached.
-  const eax_1 = esi.vt12c();
+  const eax_1 = esi.getHostObject();
   // 0x4292fc..0x429302: push eax; push [ebp+8]; ecx = this; call sub_4284b0 (ret 0x10)
   //                     -> (world, s1->vt[0x12c](), s1, mode 3)
   sub_4284b0(arg1, arg2, eax_1, esi, 3);
   setClass(arg1, CCommand_Id39);                // 0x429307: mov dword [ebx], 0x483e54
   sub_426b11(arg1);                       // 0x42930d..0x42930f: ecx = ebx; free the three heap buffers
   sub_426ea0(arg1, 1, 3, 1);              // 0x429314..0x42931c: push 1; push 3; push 1; ecx = ebx (n14=1, n18=3, n1c=1)
-  const ax_1 = esi.vt8();      // 0x429321..0x429325: ecx = esi; call [vt+8] (returns ax)
+  const ax_1 = esi.getObjectId();      // 0x429321..0x429325: ecx = esi; call [vt+8] (returns ax)
   arg1.field_0x14[0] = (ax_1 << 16) >> 16;   // 0x429328..0x42932b: mov word [[ebx+0x14]], ax
-  const ax_2 = edi.vt8();      // 0x42932e..0x429332: ecx = edi; call [vt+8]
+  const ax_2 = edi.getObjectId();      // 0x42932e..0x429332: ecx = edi; call [vt+8]
   // 0x429335..0x42933d: lea ecx,[ebx+0x18] (local alias, saved in [ebp-4]); mov word [[ebx+0x18]], ax
   arg1.field_0x18[0] = (ax_2 << 16) >> 16;
-  const ax_3 = arg4.vt8();    // 0x429340..0x429345: ecx = [ebp+0x10]; call [vt+8]
+  const ax_3 = arg4.getObjectId();    // 0x429340..0x429345: ecx = [ebp+0x10]; call [vt+8]
   arg1.field_0x18[1] = (ax_3 << 16) >> 16;   // 0x429348..0x42934d: mov word [[ebx+0x18]+2], ax
-  const ax_4 = edi.vt8();      // 0x429351..0x429355: ecx = edi; call [vt+8]
+  const ax_4 = edi.getObjectId();      // 0x429351..0x429355: ecx = edi; call [vt+8]
   arg1.field_0x18[2] = (ax_4 << 16) >> 16;   // 0x429358..0x42935d: mov word [[ebx+0x18]+4], ax
   arg1.field_0x1c[0] = 3;                 // 0x429361..0x429364: mov dword [[ebx+0x1c]], 3
   return arg1;                            // 0x42936a: mov eax, ebx
@@ -51,9 +51,9 @@ export function sub_429375(arg1, arg2) {
   if (((arg2 << 16) >> 16) === 0x1) {     // 0x42937b..0x429380: cmp word [ebp+8], 1; jne 0x4293b8
     // 0x429382..0x42938d: push dword [[ebx+0x18]+2] (int16 element [1], widened push; world vt+4 =
     //                     sub_43ab22 reads `word [ebp+8]`); ecx = [ebx+8] (world); call [vt+4]
-    arg1.field_0x60 = arg1.field_0x8.vt4(arg1.field_0x18[1]);   // 0x429390
+    arg1.field_0x60 = arg1.field_0x8.getObjectById(arg1.field_0x18[1]);   // 0x429390
     // 0x429393..0x42939e: push dword [[ebx+0x18]+4] (element [2], widened push); call world [vt+4]
-    const eax_2 = arg1.field_0x8.vt4(arg1.field_0x18[2]);
+    const eax_2 = arg1.field_0x8.getObjectById(arg1.field_0x18[2]);
     arg1.field_0x64 = eax_2;              // 0x4293a1: mov dword [ebx+0x64], eax
     if (arg1.field_0x60 === 0) {          // 0x4293a4..0x4293a8: cmp dword [ebx+0x60], 0; je 0x4293ae
       return 1;                           // 0x4293ae..0x4293b5: mov eax, 1; ret 4
@@ -71,7 +71,7 @@ export function sub_429375(arg1, arg2) {
 export function sub_4293c7(arg1) {
   sub_427910(arg1);                       // 0x4293d0..0x4293d2: ecx = ebx; call sub_427910 (reset history)
   // 0x4293d7..0x4293dc: ecx = [ebx+0x28] (actor); call [vt+0x54]
-  if (!arg1.field_0x28.vt54()) {   // 0x4293df..0x4293e1: test eax, eax; je 0x42943d
+  if (!arg1.field_0x28.isAlive()) {   // 0x4293df..0x4293e1: test eax, eax; je 0x42943d
     return sub_4286f0(arg1);              // 0x42943d..0x42943f: ecx = ebx; call sub_4286f0 (eax = its result)
   }
   if (arg1.field_0x2c === arg1.field_0x64) {   // 0x4293e3..0x4293e9: cmp eax=[ebx+0x2c], [ebx+0x64]; jne 0x4293f3

@@ -134,9 +134,9 @@ export function sub_460be4(arg1, arg2) {
     var_54.field_0x1f04 = 1;            // 0x460c3c..0x460c3f: mov eax, [ebp-0x14]; mov dword [eax], 1
     var_54.field_0x1a4[0] = sub_43c184(arg2); // 0x460c45..0x460c50: call sub_43c184; mov [ecx+0x1a4], eax
     const ebx = sub_43c184(arg2);       // 0x460c56..0x460c5e: call sub_43c184; mov ebx, eax
-    const name0 = ebx.vt74(); // 0x460c60..0x460c64: mov ecx, ebx; call [vt+0x74]
+    const name0 = ebx.getName(); // 0x460c60..0x460c64: mov ecx, ebx; call [vt+0x74]
     sub_469210(var_54.field_0x0[0], name0); // 0x460c67..0x460c70: push eax; push [ebp-0x54]; call strcpy; add esp, 8
-    var_50 = var_4c.vt0(0x4, 0x0); // 0x460c73..0x460c7c: push 0; push 4; mov ecx, [ebp-0x4c]; call [vt+0]
+    var_50 = var_4c.seek(0x4, 0x0); // 0x460c73..0x460c7c: push 0; push 4; mov ecx, [ebp-0x4c]; call [vt+0]
     // 0x460c7e..0x460c83: test eax, eax; mov [ebp-0x50], eax; je 0x460cce
     if (var_50 !== 0) {
       // 0x460c85..0x460c8e: ebx = &var_54.field_0x1a4[0]; esi = &var_54.field_0x1f04
@@ -144,13 +144,13 @@ export function sub_460be4(arg1, arg2) {
         // 0x460c91..0x460c96: mov ecx, [ebx]; cmp ecx, [ebp-0x50]; je 0x460cbc
         if (var_54.field_0x1a4[0] !== var_50) {
           var_54.field_0x1a4[var_54.field_0x1f04] = var_50; // 0x460c98..0x460c9d: mov [ebx + 4*edx], ecx
-          const name = var_50.vt74();          // 0x460ca0..0x460ca5: call [vt+0x74]
+          const name = var_50.getName();          // 0x460ca0..0x460ca5: call [vt+0x74]
           // 0x460ca8..0x460cb2: push eax; ecx = [esi]*0x15 + this; push ecx; call strcpy
           sub_469210(var_54.field_0x0[var_54.field_0x1f04], name);
           var_54.field_0x1f04 = (var_54.field_0x1f04 + 1) | 0; // 0x460cb7: inc dword [esi]
           // 0x460cb9: add esp, 8
         }
-        var_50 = var_4c.vt0(0x5, 0x0); // 0x460cbc..0x460cc5: push 0; push 5; mov ecx, [ebp-0x4c]; call [vt+0]
+        var_50 = var_4c.seek(0x5, 0x0); // 0x460cbc..0x460cc5: push 0; push 5; mov ecx, [ebp-0x4c]; call [vt+0]
       } while (var_50 !== 0);           // 0x460cc7..0x460ccc: test eax, eax; mov [ebp-0x50], eax; jne 0x460c91
     }
   }
@@ -214,11 +214,11 @@ export function sub_460be4(arg1, arg2) {
     let var_18 = 0;                     // index into field_0x1a4 (pointer [ebp-0x18], step 4)
     do {
       const r = (var_1c / 0x7c) | 0;    // row (var_1c = r*0x7c)
-      var_50 = var_4c.vt0(0x4, 0x0); // 0x460eb0..0x460eb9: push 0; push 4; mov ecx, [ebp-0x4c]; call [vt+0]
+      var_50 = var_4c.seek(0x4, 0x0); // 0x460eb0..0x460eb9: push 0; push 4; mov ecx, [ebp-0x4c]; call [vt+0]
       // 0x460ebb..0x460eca: test eax, eax; mov [ebp-0x50], eax; je 0x460ed0; cmp [var_18], eax; jne 0x460fd1
       if (var_50 !== 0 && var_54.field_0x1a4[var_18] !== var_50) {
         for (;;) {
-          var_50 = var_4c.vt0(0x5, 0x0); // 0x460fd1..0x460fda: push 0; push 5; mov ecx, [ebp-0x4c]; call [vt+0]
+          var_50 = var_4c.seek(0x5, 0x0); // 0x460fd1..0x460fda: push 0; push 5; mov ecx, [ebp-0x4c]; call [vt+0]
           if (var_50 === 0) break;      // 0x460fdc..0x460fe1: test eax, eax; mov [ebp-0x50], eax; je 0x460ed0
           if (var_54.field_0x1a4[var_18] === var_50) break; // 0x460fe7..0x460fef: cmp eax, [ebp-0x50]; jne 0x460fd1; jmp 0x460ed0
         }
@@ -228,27 +228,27 @@ export function sub_460be4(arg1, arg2) {
       const esi = sub_43aef0(arg2, 0x1); // 0x460ee5: mov esi, eax
       // 0x460ee7..0x460eeb: mov ecx, esi; call [vt+0] — stack-sharing (§7a): its args are the 4 and 0
       // pushed at 0x460ed9 / 0x460ed7 before the sub_43aef0 call
-      let ebx = esi.vt0(0x4, 0x0);
+      let ebx = esi.seek(0x4, 0x0);
       // 0x460eed..0x460ef1: mov ebx, eax; test ebx, ebx; jne 0x460ff6
       while (ebx !== 0) {
         // 0x460ff6..0x461000: mov ecx, ebx; call [vt+0x78]; cmp eax, [ebp-0x50]; jne 0x461014
-        if (ebx.vt78() === var_50) {
+        if (ebx.getOwner() === var_50) {
           // 0x461002..0x46100f: call [vt+0x18c]; cmp eax, 7; je 0x461014
-          if (ebx.vt18c() !== 0x7) {
+          if (ebx.getUnitType() !== 0x7) {
             var_48 = (var_48 + 1) | 0;  // 0x461011: inc dword [ebp-0x48]
           }
         }
-        ebx = esi.vt0(0x5, 0x0); // 0x461014..0x46101c: push 0; push 5; mov ecx, esi; call [vt+0]
+        ebx = esi.seek(0x5, 0x0); // 0x461014..0x46101c: push 0; push 5; mov ecx, esi; call [vt+0]
         // 0x46101e..0x461024: mov ebx, eax; test ebx, ebx; jne 0x460ff6; jmp 0x460ef7
       }
       // UNVERIFIED: if the player search above ended with var_50 = 0, the original calls through a NULL
       // object below (0x460f04 / 0x460f43); ported literally (the JS access throws).
       // 0x460ef7..0x460efd: mov eax, [ebp-0x34]; cmp dword [eax], 0; jne 0x460f3e
       if (var_54.field_0x1f10 === 0) {
-        let eax = var_50.vt60(); // 0x460eff..0x460f04: call [vt+0x60]
+        let eax = var_50.getCash(); // 0x460eff..0x460f04: call [vt+0x60]
         // 0x460f07..0x460f15: edx = var_1c + 4*field_0x1f08; mov [edx + this+0x1f4], eax
         var_54.field_0x1f4[r][var_54.field_0x1f08] = eax | 0;
-        eax = var_50.vt64(); // 0x460f18..0x460f1d: call [vt+0x64]
+        eax = var_50.getNetIncome(); // 0x460f18..0x460f1d: call [vt+0x64]
         // 0x460f20..0x460f2b: edx = var_1c + 4*field_0x1f08; mov [edx + this+0xba4], eax
         var_54.field_0xba4[r][var_54.field_0x1f08] = eax | 0;
         // 0x460f2e..0x460f39: mov eax, [ebp-0x48]; ecx = var_1c + 4*field_0x1f08; mov [ecx + this+0x1554], eax

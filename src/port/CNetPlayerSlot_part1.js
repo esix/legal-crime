@@ -231,7 +231,7 @@ export function sub_45ada7(ecx, s0) {
   }
   // 0x45adcc: push dword [ebp+0x8] (s1); 0x45adcf..0x45add1: mov ecx, ebx; call sub_45a8b5; 0x45add6: push eax (s0)
   // 0x45add7..0x45addb: mov ecx, esi; mov edx, [esi]; call [edx+0x90]
-  let eax = esi.vt90(sub_45a8b5(ebx), s0);
+  let eax = esi.isSeqAtOrBefore(sub_45a8b5(ebx), s0);
   if ((eax & 0xffff) === 0) {                       // 0x45ade1..0x45ade4: test ax, ax; je 0x45ae55
     return eax;                                     // 0x45ae5b: ret 0x4 (eax = vt90 result)
   }
@@ -256,7 +256,7 @@ export function sub_45ada7(ecx, s0) {
     }
     // 0x45ae3b: push dword [ebp+0x8]; 0x45ae3e..0x45ae40: mov ecx, ebx; call sub_45a8b5; 0x45ae45: push eax
     // 0x45ae46..0x45ae4a: mov ecx, esi; mov edx, [esi]; call [edx+0x90]
-    eax = esi.vt90(sub_45a8b5(ebx), s0);
+    eax = esi.isSeqAtOrBefore(sub_45a8b5(ebx), s0);
     if ((eax & 0xffff) === 0) {                     // 0x45ae50..0x45ae53: test ax, ax; jne 0x45adf2
       return eax;                                   // 0x45ae5b: ret 0x4
     }
@@ -278,10 +278,10 @@ export function sub_45ae60(ecx, s0) {
   // call sub_45a908
   sub_45a908(s0, var_28, var_24, var_20);
   // 0x45ae87: push dword [ebp-0x20]; 0x45ae8a..0x45ae8e: mov ecx, esi; mov eax, [esi]; call [eax+0x2c]
-  esi.vt2c(var_20.get());
+  esi.acknowledgeUpTo(var_20.get());
   // 0x45ae91: push dword [esi+0x5c] (s1); 0x45ae94: push dword [ebp-0x28] (s0)
   // 0x45ae97..0x45ae9b: mov ecx, esi; mov eax, [esi]; call [eax+0x90]
-  let eax = esi.vt90(var_28.get(), esi.field_0x5c);
+  let eax = esi.isSeqAtOrBefore(var_28.get(), esi.field_0x5c);
   L86: {
     if ((eax & 0xffff) !== 0) break L86;            // 0x45aea1..0x45aea4: test ax, ax; jne 0x45af86
     const var_8 = esi.field_0x28;                   // 0x45aeac..0x45aeaf: lea ecx, [esi+0x28]; mov [ebp-8], ecx
@@ -290,7 +290,7 @@ export function sub_45ae60(ecx, s0) {
       if (ebx === 0) break L03;                     // 0x45aeb9..0x45aebb: test ebx, ebx; je 0x45af03
       // 0x45aebd: push dword [ebp-0x28] (s1); 0x45aec0..0x45aec2: mov ecx, ebx; call sub_45a8b5; 0x45aec7: push eax
       // 0x45aec8..0x45aecc: mov ecx, esi; mov edx, [esi]; call [edx+0x94]
-      let ax = esi.vt94(sub_45a8b5(ebx), var_28.get());
+      let ax = esi.isSeqBefore(sub_45a8b5(ebx), var_28.get());
       if ((ax & 0xffff) === 0) break L03;           // 0x45aed2..0x45aed5: test ax, ax; je 0x45af03
       const edi = var_8;                            // 0x45aed7: mov edi, [ebp-8]
       for (;;) {
@@ -298,7 +298,7 @@ export function sub_45ae60(ecx, s0) {
         if (ebx === 0) break L03;                   // 0x45aee5..0x45aee7: test ebx, ebx; je 0x45af03
         // 0x45aee9: push dword [ebp-0x28]; 0x45aeec..0x45aeee: mov ecx, ebx; call sub_45a8b5; 0x45aef3: push eax
         // 0x45aef4..0x45aef8: mov ecx, esi; mov edx, [esi]; call [edx+0x94]
-        ax = esi.vt94(sub_45a8b5(ebx), var_28.get());
+        ax = esi.isSeqBefore(sub_45a8b5(ebx), var_28.get());
         if ((ax & 0xffff) === 0) break L03;         // 0x45aefe..0x45af01: test ax, ax; jne 0x45aeda
       }
     }
@@ -320,7 +320,7 @@ export function sub_45ae60(ecx, s0) {
       do {
         // 0x45afa7: push dword [edi] (s1); 0x45afa9..0x45afab: mov ecx, ebx; call sub_45a8b5; 0x45afb0: push eax
         // 0x45afb1..0x45afb5: mov ecx, esi; mov edx, [esi]; call [edx+0x98]
-        const ax = esi.vt98(sub_45a8b5(ebx), esi.field_0x5c);
+        const ax = esi.isNextSeq(sub_45a8b5(ebx), esi.field_0x5c);
         if ((ax & 0xffff) !== 0) {                  // 0x45afbb..0x45afbe: test ax, ax; je 0x45afcf
           // 0x45afc0..0x45afcb: inc dword [edi]; mov ecx, 0xffffffff; mov eax, [edi]; xor edx, edx; div ecx
           const t = (esi.field_0x5c + 1) >>> 0;
@@ -349,7 +349,7 @@ export function sub_45ae60(ecx, s0) {
       // 0x45b01c..0x45b01e: mov ecx, ebx; call sub_442e25
       sub_442e25(ebx_1, esi.field_0x89 & 0xff, var_1c.get());
       // 0x45b023..0x45b028: push ebx; mov ecx, esi; mov edx, [esi]; call [edx+0x8]
-      return esi.vt8(ebx_1);           // 0x45b02b: jmp 0x45af7d; 0x45af83: ret 0x4
+      return esi.sendPacket(ebx_1);           // 0x45b02b: jmp 0x45af7d; 0x45af83: ret 0x4
     }
     eax = sub_443fd0(s0);                           // 0x45af53..0x45af56: mov ecx, [ebp+0x8]; call sub_443fd0
     if (eax !== 0xc) {                              // 0x45af5b..0x45af5e: cmp eax, 0xc; jne 0x45af7d
@@ -363,7 +363,7 @@ export function sub_45ae60(ecx, s0) {
     // stack garbage at 0x45af70. The port keeps the zero.
     sub_443814(s0, var_10, var_14);
     // 0x45af70: push dword [ebp-0x14]; 0x45af73..0x45af77: mov ecx, esi; mov eax, [esi]; call [eax+0xa8]
-    return esi.vta8(var_14.get());     // 0x45af7d..0x45af83: ret 0x4
+    return esi.recordPingReply(var_14.get());     // 0x45af7d..0x45af83: ret 0x4
   }
   // 0x45af86..0x45af8a: cmp dword [ebp+0x8], 0x0; je 0x45af95
   if (s0 !== 0) {
@@ -384,7 +384,7 @@ export function sub_45b030(ecx) {
   }
   // 0x45b04b: push dword [ebx+0x5c] (s1); 0x45b04e..0x45b050: mov ecx, esi; call sub_45a8b5; 0x45b055: push eax (s0)
   // 0x45b056..0x45b05a: mov ecx, ebx; mov edx, [ebx]; call [edx+0x90]
-  const ax = ebx.vt90(sub_45a8b5(esi), ebx.field_0x5c);
+  const ax = ebx.isSeqAtOrBefore(sub_45a8b5(esi), ebx.field_0x5c);
   if ((ax & 0xffff) === 0) {                        // 0x45b060..0x45b063: test ax, ax; je 0x45b075
     return 0;                                       // 0x45b075: xor eax, eax; 0x45b07c: ret
   }

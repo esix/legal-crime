@@ -64,14 +64,14 @@ export function sub_416a20(arg1, arg2) {
     const ebx = arg1;                   // 0x416a26: mov ebx, ecx
     let edi = 0;                        // 0x416a28: xor edi, edi
     // 0x416a2a..0x416a31: push edi(0); push 4; mov ecx, ebx; call [vt+0]
-    let esi = ebx.vt0(4, edi);
+    let esi = ebx.seek(4, edi);
     if (esi) {                          // 0x416a35..0x416a37: test esi, esi; jne 0x416a42
         do {
             if (esi === arg2) {         // 0x416a42..0x416a45: cmp esi, [ebp+8]; jne 0x416a50
-                ebx.vtc();   // 0x416a47..0x416a4b: mov ecx, ebx; call [vt+0xc]
+                ebx.removeCurrent();   // 0x416a47..0x416a4b: mov ecx, ebx; call [vt+0xc]
                 edi = (edi + 1) & 0xffff;   // 0x416a4e: inc di (16-bit; upper half of edi stays 0)
             }
-            esi = ebx.vt0(5, 0);  // 0x416a50..0x416a5a: push 0; push 5; mov ecx, ebx; call [vt+0]; mov esi, eax
+            esi = ebx.seek(5, 0);  // 0x416a50..0x416a5a: push 0; push 5; mov ecx, ebx; call [vt+0]; mov esi, eax
         } while (esi);                  // 0x416a5c..0x416a5e: test esi, esi; jne 0x416a42
     }
     return edi;                         // 0x416a39: mov eax, edi; ret 4
@@ -88,7 +88,7 @@ export function sub_416a62(arg1) {
     // JS: undefined); the original's eax is then still the sub_41f3c2 result (= ebx, 0x416a7c), so when ebx == 0 the
     // original returns 0 where the port returns undefined (§7a "none" representation). Callers using this result must be marked.
     if (ebx) {                          // 0x416a86..0x416a88: test ebx, ebx; je 0x416a92
-        eax = ebx.vt0(1);  // 0x416a8a..0x416a90: push 1; mov ecx, ebx; call [vt+0] (deleting dtor)
+        eax = ebx.destroy(1);  // 0x416a8a..0x416a90: push 1; mov ecx, ebx; call [vt+0] (deleting dtor)
     }
     return eax;                         // 0x416a96: ret (eax from the last call)
 }

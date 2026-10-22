@@ -310,7 +310,7 @@ export function sub_45a600(ecx, s0, s1) {
         edi.field_0x8[(bx << 16) >> 16] = eax & 0xff;        // 0x45a67b..0x45a67e: movsx ecx, bx; mov byte [ecx+edi+8], al
         bx = (bx + 1) & 0xffff;                              // 0x45a682: inc bx
         // 0x45a684: push 0x10 (memcpy n, pushed before the virtual call, which takes no stack argument)
-        eax = esi.vt3c();                         // 0x45a686..0x45a68a: mov ecx, esi; mov edx, [esi]; call [edx+0x3c]
+        eax = esi.getAddress();                         // 0x45a686..0x45a68a: mov ecx, esi; mov edx, [esi]; call [edx+0x3c]
         // 0x45a68d: push eax (src); 0x45a68e..0x45a696: movsx ecx, bx; add ecx, edi; add ecx, 8; push ecx (dst)
         // src is the item's nested SOCKADDR_IN struct object (&item+0x78) and dst a byte view: the sub_469380
         // struct<->bytes rule serializes its 16 bytes little-endian (_conventions.md §12b).

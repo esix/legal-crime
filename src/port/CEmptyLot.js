@@ -47,7 +47,7 @@ export function sub_409460(arg1, arg2, arg3) {
   // (reads ecx only, plain `ret` 0x43c4a1). Neither reads nor pops the three pushed dwords, so they stay on
   // the stack and become sub_437780's stack args s1..s3 (§7a stack-sharing; sub_437780 is thiscall, ret 0x10).
   // §7a: JS params = _abi.json params; both vt+0x68 targets are (ecx) only, so only the object is passed.
-  const eax = arg1.vt68();
+  const eax = arg1.getSpriteId();
   // 0x409490..0x409494: cwde; push eax; ecx = esi; call sub_437780 (its eax is returned: 0x409499..0x40949e
   // only pop esi/ebx/ebp)
   return sub_437780(esi, i16(eax), 0x113, 0x1e8, -1); // pushes: 0x409491 (eax), 0x409483, 0x40947e, 0x40947c

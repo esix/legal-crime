@@ -31,9 +31,9 @@ export function sub_423aa0(arg1, arg2, arg3, arg4) {
   ebx.field_0x3c = 0;                       // 0x423ab9: mov dword [ebx+0x3c], 0
   ebx.field_0x40 = arg4;                    // 0x423ac0..0x423ac3: eax = [ebp+0x10]; mov [ebx+0x40], eax
   // 0x423ac6..0x423acb: ecx = [ebx+0x28] (host); call [vt+0x60] (GetPos)
-  ebx.field_0x2c = ebx.field_0x28.vt60() | 0;   // 0x423ace: mov [ebx+0x2c], eax
+  ebx.field_0x2c = ebx.field_0x28.getPosition() | 0;   // 0x423ace: mov [ebx+0x2c], eax
   // 0x423ad1..0x423ad7: push ebx; ecx = [ebx+0x28]; call [vt+0x80] (attach mobile)
-  ebx.field_0x28.vt80(ebx);
+  ebx.field_0x28.addOccupant(ebx);
   ebx.field_0x20 = 0xa;                     // 0x423add: mov word [ebx+0x20], 0xa
   ebx.field_0x44 = 0;                       // 0x423ae3: mov dword [ebx+0x44], 0
   return ebx;                               // 0x423aea: mov eax, ebx; ret 0xc
@@ -95,7 +95,7 @@ export function sub_423b40(arg1, arg2) {
         // `fstp dword [eax]` with eax = [ebp+8] @0x438865..0x438868, returns that pointer).
         const var_4 = localRef(0);          // UNVERIFIED: holds the caller's stale eax (`push eax` @0x423b43); never read before the callee writes it
         // 0x423b79..0x423b82: push esi; lea ecx,[ebp-4]; push ecx; ecx = ebx; call [vt+0x100]
-        const eax_3 = ebx.vt100(var_4, esi);
+        const eax_3 = ebx.getDistanceTo(var_4, esi);
         const st1 = fromDouble(eax_3.get()); // 0x423b88: fld dword [eax] (float32 value, exact; §12a)
         const st0 = fromInt32(1);           // 0x423b8a: fld1
         // 0x423b8c..0x423b90: fcompp (compare ST0 = 1.0 with ST1 = value, pop both); fnstsw ax; sahf
@@ -110,7 +110,7 @@ export function sub_423b40(arg1, arg2) {
             // 0x423ba8..0x423bb4: ecx = esi; call [vt+0x190]; test eax, eax; jne 0x423c18
             if (esi.vt190()) {
               // 0x423c18..0x423c1d: push esi; ecx = ebx; call [vt+0x15c]
-              ebx.vt15c(esi);
+              ebx.raidBuilding(esi);
               // 0x423c23..0x423c2d: push 0; push 3; push ebx; ecx = [ebx+0x40]; call [vt+0x170]
               ebx.field_0x40.vt170(ebx, 3, 0);
               break L_423c0a;               // 0x423c33: jmp 0x423c0a
@@ -129,7 +129,7 @@ export function sub_423b40(arg1, arg2) {
           break L_423bf3;
         }
         // 0x423bcf..0x423bd4: push esi; ecx = ebx; call [vt+0x160]
-        ebx.vt160(esi);
+        ebx.arrestTarget(esi);
         // 0x423bda..0x423be4: push 0; push 6; push ebx; ecx = [ebx+0x40]; call [vt+0x170]
         ebx.field_0x40.vt170(ebx, 6, 0);
         ebx.field_0x44 = 0;                 // 0x423bea: mov dword [ebx+0x44], 0
@@ -193,7 +193,7 @@ export function sub_423c70(arg1) {
           // 0x423d13..0x423d18: push dword [ebp-0x20]; ecx = [esi]; call sub_43ab00 (ret 4)
           const eax_2 = sub_43ab00(var_24.field_0x8, pack16(var_20, var_1e));
           // 0x423d1d..0x423d22: push eax; ecx = [esi]; call [vt+0x4]; 0x423d25: mov ebx, eax
-          const ebx = var_24.field_0x8.vt4(eax_2);
+          const ebx = var_24.field_0x8.getObjectById(eax_2);
           // 0x423d27..0x423d30: ecx = [ebp-0x1c]; push dword [ecx] (this->field_0x2c); ecx = ebx; call [vt+0x7c]
           // 0x423d33..0x423d35: test eax, eax; je 0x423d6c
           // 0x423d37..0x423d3f: ecx = ebx; call [vt+0x0]; test eax, eax; jne 0x423d6c
@@ -250,7 +250,7 @@ export function sub_423e20(arg1, arg2, arg3) {
   } while ((ebx >>> 0) < 9);                // 0x423e37..0x423e3a: cmp ebx, 9; jb 0x423e2e (unsigned)
   // 0x423e3c..0x423e43: push -1; push 0x1e8; push 0x113 (arguments of sub_437780 below)
   // 0x423e48..0x423e4d: ecx = [ebp-4]; call [vt+0x68] (CCop slot +0x68 = sub_424030, no stack params)
-  const eax_1 = var_4.vt68();
+  const eax_1 = var_4.getSpriteId();
   // 0x423e50..0x423e54: cwde; push eax; ecx = esi; call sub_437780 (ret 0x10; eax = its result)
   return sub_437780(esi, lo16s(eax_1), 0x113, 0x1e8, -1);
 }

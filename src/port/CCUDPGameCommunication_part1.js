@@ -163,7 +163,7 @@ export function sub_458364(arg1) {
 // noreturn).
 export function sub_4584a0(s0) {
   const ecx = s0;                                     // 0x4584a3: mov ecx, [ebp+0x8]
-  ecx.vt18();                              // 0x4584a6..0x4584a8: mov eax, [ecx]; call [eax+0x18]
+  ecx.runThreadLoop();                              // 0x4584a6..0x4584a8: mov eax, [ecx]; call [eax+0x18]
   sub_46cd58();                                       // 0x4584ab: call sub_46cd58 (_endthread, noreturn)
   // 0x4584b0..0x4584b1: pop ebp; ret (unreachable after _endthread)
   return;                                             // eax not set: original returns caller's stale eax
@@ -589,7 +589,7 @@ export function sub_458bf2(arg1, s0) {
   const var_c = edi;                                  // 0x458c25..0x458c28: lea ecx, [edi+0x4]; mov [ebp-0xc], ecx (&s0->sin_addr)
   const var_8 = var_4;                                // 0x458c2b..0x458c2e: mov ecx, [ebp-0x4]; mov [ebp-0x8], ecx
   do {
-    const esi = ebx.vt3c();                // 0x458c31..0x458c38: mov ecx, ebx; call [vt+0x3c]; mov esi, eax
+    const esi = ebx.getAddress();                // 0x458c31..0x458c38: mov ecx, ebx; call [vt+0x3c]; mov esi, eax
     // 0x458c3a..0x458c42: mov ecx, [ebp-0xc]; mov ecx, [ecx]; cmp ecx, [esi+0x4]; jne 0x458c59
     if ((var_c.field_0x4 >>> 0) === (esi.field_0x4 >>> 0)) {
       // 0x458c44..0x458c4c: mov cx, word [edi+0x2]; cmp cx, word [esi+0x2]; jne 0x458c59
@@ -651,7 +651,7 @@ export function sub_458ce0(arg1, s0) {
         // 0x458d08..0x458d0f: lea eax, [ebp-0x68]; push eax; mov ecx, [ebp+0x8]; call sub_45a932 (returns s0)
         eax = sub_45a932(s0, var_68);
         // 0x458d14..0x458d19: push eax; mov ecx, esi; mov eax, [esi]; call [eax+0x4c] (find slot by address)
-        eax = esi.vt4c(eax);
+        eax = esi.findSlotByAddress(eax);
         if (eax !== 0) break;                         // 0x458d1c..0x458d1e: test eax, eax; jne 0x4590ea
         const var_8 = esi.field_0x188;                // 0x458d24..0x458d2a: lea ecx, [esi+0x188]; mov [ebp-0x8], ecx
         eax = sub_414d80(var_8);                      // 0x458d2d: call sub_414d80 (item count)
@@ -795,14 +795,14 @@ export function sub_458ce0(arg1, s0) {
         sub_45a230(s0, var_28, var_27, var_26);
         // 0x458f48..0x458f52: push dword [ebp-0x28]; mov ecx, esi; call [vt+0x50]; mov edi, eax. The dword is
         // bytes [ebp-0x28..ebp-0x25]; sub_458c70 reads only the low byte (decision X1).
-        edi = esi.vt50(var_28.get());
+        edi = esi.findSlotById(var_28.get());
         // 0x458f54..0x458f61: push dword [esi+0x2a8]; mov ecx, esi; call [vt+0x50]; mov ebx, eax (byte read, X1)
-        ebx = esi.vt50(esi.field_0x2a8);
+        ebx = esi.findSlotById(esi.field_0x2a8);
         // 0x458f63..0x458f66: mov ecx, [ebp+0x8]; call sub_45a8a1 (al = byte +0x110 of s0)
         eax = sub_45a8a1(s0);
         // 0x458f6b..0x458f73: push eax; mov ecx, esi; call [vt+0x50]; mov [ebp-0x24], eax. sub_45a8a1 sets only al
         // (0x45a8ab); sub_458c70 reads only the low byte, so the byte is passed (decision X1).
-        const var_24 = esi.vt50(eax & 0xff);
+        const var_24 = esi.findSlotById(eax & 0xff);
         eax = sub_45a8a1(s0);                         // 0x458f76..0x458f79: mov ecx, [ebp+0x8]; call sub_45a8a1
         if ((eax & 0xff) === (esi.field_0x2a8 & 0xff)) break; // 0x458f7e..0x458f84: cmp al, byte [esi+0x2a8]; je 0x4590ea
         if (edi === 0) break;                         // 0x458f8a..0x458f8c: test edi, edi; je 0x4590ea
@@ -814,7 +814,7 @@ export function sub_458ce0(arg1, s0) {
           // 0x458fb5..0x458fbd: push dword [ebp-0x26]; push edi; mov ecx, esi; call [vt+0x48]. The dword is the word
           // [ebp-0x26] plus the low word of [ebp-0x24]; sub_459bb0 passes it on to readers of the low word only
           // (sub_45b660 `mov ax, word [ebp+8]`, sub_45a1d0 `movsx eax, word [ebp+0x10]`), so the word is passed (X1).
-          eax = esi.vt48(edi, var_26.get());
+          eax = esi.dropPlayer(edi, var_26.get());
           // 0x458fc0..0x458fca: push dword [esi+0x2a9]; mov ecx, edi; call [vt+0x68] (byte read, decision X1)
           eax = edi.vt68(esi.field_0x2a9); // eax reaches 0x4590ea when the 0x458fd6 test exits
         }
@@ -875,9 +875,9 @@ export function sub_458ce0(arg1, s0) {
         // call sub_45a320; mov edi, eax (new CPacketAck)
         edi = sub_45a320(s0, var_1c, var_1b);
         // 0x45907e..0x459088: push dword [ebp-0x1c]; mov ecx, esi; call [vt+0x50]; mov [ebp-0x18], eax (byte read, X1)
-        const var_18 = esi.vt50(var_1c.get());
+        const var_18 = esi.findSlotById(var_1c.get());
         // 0x45908b..0x459095: push dword [ebp-0x1b]; mov ecx, esi; call [vt+0x50]; mov ebx, eax (byte read, X1)
-        eax = esi.vt50(var_1b.get());
+        eax = esi.findSlotById(var_1b.get());
         ebx = eax;
         if (ebx === 0) break;                         // 0x459097..0x459099: test ebx, ebx; je 0x4590ea
         if (var_18 === 0) break;                      // 0x45909b..0x45909f: cmp dword [ebp-0x18], 0x0; je 0x4590ea
@@ -986,13 +986,13 @@ export function sub_459154(arg1, s0) {
       var_28.field_0x4 = esi.field_0x4;
       var_28.field_0x8.set(esi.field_0x8);
       // 0x4591d9..0x4591e5: lea eax, [ebp-0x28]; push eax; mov ecx, [ebp-0x2c]; call [vt+0x4c]; mov ebx, eax
-      eax = var_2c.vt4c(var_28);
+      eax = var_2c.findSlotByAddress(var_28);
       ebx = eax;
       if (ebx !== 0) {                                // 0x4591e7..0x4591e9: test ebx, ebx; je 0x459212
         eax = ebx.vt60();                  // 0x4591eb..0x4591ef: mov ecx, ebx; call [vt+0x60]
         if ((eax & 0xffff) !== 0) {                   // 0x4591f2..0x4591f5: test ax, ax; je 0x459212
           // 0x4591f7..0x4591ff: push 1; push ebx; mov ecx, [ebp-0x2c]; call [vt+0x48]
-          var_2c.vt48(ebx, 1);
+          var_2c.dropPlayer(ebx, 1);
           // 0x459202..0x45920f: push dword [eax+0x2a9]; mov ecx, ebx; call [vt+0x68] (byte read, decision X1)
           eax = ebx.vt68(var_2c.field_0x2a9);
         }

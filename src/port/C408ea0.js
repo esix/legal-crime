@@ -60,14 +60,14 @@ export function sub_408ef5(arg1) {
   const esi = eax;
   let ecx = ebx.field_0x0;                            // 0x408f09: mov ecx, [ebx]
   if (ecx !== 0) {                                    // 0x408f0b..0x408f0d: test ecx, ecx; je 0x408f1f
-    eax = ecx.vt8();                       // 0x408f0f..0x408f12: push ecx; call [[ecx]+0x8] (Release)
+    eax = ecx.release();                       // 0x408f0f..0x408f12: push ecx; call [[ecx]+0x8] (Release)
     if (eax === 0) {                                  // 0x408f15..0x408f17: test eax, eax; jne 0x408f1f
       ebx.field_0x0 = 0;                              // 0x408f19: mov dword [ebx], 0x0
     }
   }
   ecx = ebx.field_0x4;                                // 0x408f1f: mov ecx, [ebx+0x4]
   if (ecx !== 0) {                                    // 0x408f22..0x408f24: test ecx, ecx; je 0x408f33
-    eax = ecx.vt8();                       // 0x408f26..0x408f29: push ecx; call [[ecx]+0x8] (Release)
+    eax = ecx.release();                       // 0x408f26..0x408f29: push ecx; call [[ecx]+0x8] (Release)
     ebx.field_0x4 = 0;                                // 0x408f2c: mov dword [ebx+0x4], 0x0
   }
   if (ebx.field_0x8 !== 0) {                          // 0x408f33..0x408f37: cmp dword [ebx+0x8], 0x0; je 0x408f55
@@ -183,7 +183,7 @@ export function sub_4090d0(arg1) {
   for (;;) {
     // 0x409118..0x40912c: push 0; push &rect; push dword [esi]; push 0; push 0; push [ebp-0x20];
     //                     call [[ebp-0x20]+0x1c] (BltFast)
-    ebx = var_20.vt1c(0, 0, esi.field_0x0, var_30, 0);   // 0x40912f: mov ebx, eax
+    ebx = var_20.bltFast(0, 0, esi.field_0x0, var_30, 0);   // 0x40912f: mov ebx, eax
     if (ebx === 0) break;                             // 0x409131..0x409133: test ebx, ebx; je 0x409150
     // 0x409135..0x40913b: cmp ebx, 0x887601c2 (DDERR_SURFACELOST); jne 0x409293
     if ((ebx | 0) === (0x887601c2 | 0)) {
@@ -204,7 +204,7 @@ export function sub_4090d0(arg1) {
       // 0x40917a..0x40919c: push 0x1; push &rect; push dword [edi] (this+0x4); ecx = dword [[ebp-0x18]];
       //                     push dword [8*ecx + 0x47698c]; push dword [0x4769b4]; push [ebp-0x20];
       //                     call [[ebp-0x20]+0x1c] (BltFast)
-      ebx = var_20.vt1c(ro_i32(0x4769b4), ro_i32(0x47698c + Math.imul(esi.field_0xc, 8)),
+      ebx = var_20.bltFast(ro_i32(0x4769b4), ro_i32(0x47698c + Math.imul(esi.field_0xc, 8)),
         esi.field_0x4, var_30, 1);                    // 0x40919f: mov ebx, eax
       if (ebx === 0) break;                           // 0x4091a1..0x4091a3: test ebx, ebx; je 0x4091c0
       // 0x4091a5..0x4091ab: cmp ebx, 0x887601c2; jne 0x4091b8
@@ -258,12 +258,12 @@ export function sub_4090d0(arg1) {
   // 0x40926b
   const var_1c = localRef(0);                         // [ebp-0x1c] HDC; UNVERIFIED: stack-uninitialised in original
   // 0x40926b..0x409277: lea eax, [ebp-0x1c]; push eax; push [ebp-0x20]; call [[ebp-0x20]+0x44] (GetDC)
-  const eax = var_20.vt44(var_1c);
+  const eax = var_20.getDC(var_1c);
   if (eax !== 0) {                                    // 0x40927a..0x40927c: test eax, eax; jne 0x40928c
     return eax;                                       // 0x40928c: eax = GetDC result
   }
   // 0x40927e..0x409289: push [ebp-0x1c]; push [ebp-0x20]; call [[ebp-0x20]+0x68] (ReleaseDC)
-  return var_20.vt68(var_1c.get());   // 0x40928c: eax = ReleaseDC result
+  return var_20.releaseDC(var_1c.get());   // 0x40928c: eax = ReleaseDC result
 }
 
 // Port of sub_4092a4 — PseudoC-result/sub_4092a4.c; ghidra fcn.004092a4.c; disasm 0x4092a4
@@ -299,7 +299,7 @@ export function sub_4092a4(arg1, s0, s1) {
         var_10.field_0xc = (var_10.field_0x4 + 0x2a) | 0;  // 0x409318..0x40931e: edx = [ebp-0xc] + 0x2a; mov [ebp-0x4], edx
         // 0x409321..0x40933d: push 0x11; push &rect; push dword [this+0x4]; push dword [8*esi + 0x47698c];
         //                     push dword [0x4769b4]; push edi; call [[edi]+0x1c] (BltFast; result unused)
-        edi.vt1c(ro_i32(0x4769b4), ro_i32(0x47698c + Math.imul(esi, 8)), var_14.field_0x4, var_10, 0x11);
+        edi.bltFast(ro_i32(0x4769b4), ro_i32(0x47698c + Math.imul(esi, 8)), var_14.field_0x4, var_10, 0x11);
         sub_41d670(G.data_477994, 0, 0);              // 0x409340..0x40934a: push 0; push 0; ecx = [0x477994]; call sub_41d670
         Sleep(0xfa);                                  // 0x40934f..0x409354: push 0xfa; call [0x401f14] Sleep
         return (esi + 1) | 0;                         // 0x40935a: lea eax, [esi+0x1]

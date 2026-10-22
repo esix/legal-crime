@@ -101,7 +101,7 @@ export function sub_404067(arg1, arg2) {
     const ecx = G.data_4a0cbc;                      // 0x40407b: mov ecx, [0x4a0cbc] (CControl_Id01 stored by sub_403457)
     // 0x40406e..0x404083: push dword [this+0x88] (s1; argument-widening read, X1 — callee sub_403640 reads
     // movsx word [ebp+0xc] @0x403646); push this+0x10 (s0, the field_0x10 block, §12b); call [vtable+0x78]
-    ecx.vt78(fieldPtr(var_4, 0x10), var_4.field_0x88);
+    ecx.appendStartPoints(fieldPtr(var_4, 0x10), var_4.field_0x88);
     return 1;                                       // 0x404086: mov eax, 0x1
 }
 

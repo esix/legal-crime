@@ -175,7 +175,7 @@ export function sub_417202(arg1) {
     if (esi_1.vt8(4, 0)) {           // 0x41722d..0x41722f: test eax, eax; je 0x417238
         esi_1.vt18();                  // 0x417231..0x417235: call [vt+0x18]
     }
-    return arg1.vt0();                  // 0x417238..0x41723c: call [vt+0]
+    return arg1.advanceToNextEvent();                  // 0x417238..0x41723c: call [vt+0]
 }
 
 // Port of sub_417242 — PseudoC-result/sub_417242.c; ghidra fcn.00417242.c (absent); reko 0x417242
@@ -200,7 +200,7 @@ export function sub_417242(arg1, arg2) {
         } while (u16(j) < 0x174);                   // 0x4172b4..0x4172ba: cmp word [ebp-0xe], 0x174; jb
         i = i16(i + 1);                             // 0x4172bc: inc word [ebp-0x10]
     } while (u16(i) < 5);                           // 0x4172c0..0x4172c5: cmp word [ebp-0x10], 5; jb
-    return arg1.vt0();                  // 0x4172c7..0x4172cc: call [vt+0]
+    return arg1.advanceToNextEvent();                  // 0x4172c7..0x4172cc: call [vt+0]
 }
 
 // Port of sub_4172d7 — PseudoC-result/sub_4172d7.c; ghidra fcn.004172d7.c (absent); reko 0x4172d7
@@ -251,7 +251,7 @@ export function sub_4172d7(arg1, arg2, arg3, arg4) {
 // Port of sub_4173a6 — PseudoC-result/sub_4173a6.c; ghidra fcn.004173a6.c (absent); reko 0x4173a6
 // Slot +0x04: this->vt[0]().
 export function sub_4173a6(arg1) {
-    return arg1.vt0();                  // 0x4173ad..0x4173b2: call [vt+0]
+    return arg1.advanceToNextEvent();                  // 0x4173ad..0x4173b2: call [vt+0]
 }
 
 // Port of sub_4177e0 — PseudoC-result/sub_4177e0.c; ghidra fcn.004177e0.c; reko 0x4177e0

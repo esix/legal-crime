@@ -521,20 +521,20 @@ export function sub_43afa5(s0, s1, s2) {
     const esi = s0;                                     // 0x43afab: mov esi, dword [ebp+0x8]
     let edi = 0;                                        // 0x43afae: xor edi, edi
     // 0x43afb0..0x43afb7: push edi (0); push 4; mov ecx, esi; mov edx, [esi]; call [edx]
-    let ebx = esi.vt0(4, edi);
+    let ebx = esi.seek(4, edi);
     while (ebx) {                                       // 0x43afbb: test ebx, ebx; jne 0x43afc6 (0x43affc: jne 0x43afc6)
-        const eax = ebx.vt78();              // 0x43afc6..0x43afca: mov ecx, ebx; mov edx, [ebx]; call [edx+0x78]
+        const eax = ebx.getOwner();              // 0x43afc6..0x43afca: mov ecx, ebx; mov edx, [ebx]; call [edx+0x78]
         // 0x43afcd: cmp eax, [ebp+0x10]; jne 0x43afee — owner pointer compare (§4: pointer equality is ===;
         // s2 is the owner object passed to sub_43b000 by sub_42a150 @0x42a276 / sub_420c90 @0x420cd1, or 0)
         if (eax === s2) {
-            const name = ebx.vt1c();         // 0x43afd2..0x43afd6: mov ecx, ebx; mov edx, [ebx]; call [edx+0x1c]
+            const name = ebx.getDisplayName();         // 0x43afd2..0x43afd6: mov ecx, ebx; mov edx, [ebx]; call [edx+0x1c]
             // 0x43afd9..0x43afdd: push eax; push [ebp+0xc]; call 0x4691c0 (strcmp); add esp, 8
             if (sub_4691c0(s1, name) === 0) {           // 0x43afe5: test eax, eax; jne 0x43afee
                 edi = 1;                                // 0x43afe9: mov edi, 1
             }
         }
         // 0x43afee..0x43aff6: push 0; push 5; mov ecx, esi; mov edx, [esi]; call [edx]
-        ebx = esi.vt0(5, 0);               // 0x43aff8: mov ebx, eax
+        ebx = esi.seek(5, 0);               // 0x43aff8: mov ebx, eax
     }
     return edi;                                         // 0x43afbf: mov eax, edi
 }

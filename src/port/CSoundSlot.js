@@ -66,7 +66,7 @@ export function sub_4085b3(ecx) {
     sub_408a40(ebx);                         // 0x4085b9..0x4085bb: mov ecx,ebx; call sub_408a40
     let eax = ebx.field_0x104;               // 0x4085c0: mov eax, [ebx+0x104]
     if (eax) {                               // 0x4085c6..0x4085c8: test eax,eax; je 0x4085d0
-        eax.vt8();                // 0x4085ca..0x4085cd: push eax; call [vtbl+0x8] (IDirectSoundBuffer::Release)
+        eax.release();                // 0x4085ca..0x4085cd: push eax; call [vtbl+0x8] (IDirectSoundBuffer::Release)
     }
     eax = 0;                                 // 0x4085d0: xor eax, eax
     ebx.field_0x104 = eax;                   // 0x4085d2: mov [ebx+0x104], eax
@@ -108,7 +108,7 @@ export function sub_4085f6(ecx, s0, s1) {
     // 0x408684: add esp, 0xc
     const var_4 = ref(ebx, 'field_0x104');   // 0x408689 / 0x40869c: lea eax,[ebx+0x104]; mov [ebp-0x4], eax
     // 0x408687..0x40869f: push 0; push &[ebx+0x104]; push &desc; push ds; call [vtbl+0xc] (IDirectSound::CreateSoundBuffer)
-    eax = s1.vtc(desc, var_4, 0);
+    eax = s1.createSoundBuffer(desc, var_4, 0);
     if (eax !== 0) {                         // 0x4086a2..0x4086a4: test eax,eax; jne 0x408704
         GlobalFree(ebx.field_0x100);         // 0x408704..0x40870a: push [ebx+0x100]; call GlobalFree
         ebx.field_0x100 = 0;                 // 0x408710: mov dword [ebx+0x100], 0
@@ -119,7 +119,7 @@ export function sub_4085f6(ecx, s0, s1) {
     let buf = var_4.get();                   // 0x4086b9..0x4086bc: mov eax,[ebp-0x4]; mov ecx,[eax]
     // 0x4086a6..0x4086c1: push 0; push 0; push 0; push &[ebp-0x28]; push &[ebp-0x8]; push [ebp-0x28]; push 0;
     //                     push buf; call [vtbl+0x2c] (IDirectSoundBuffer::Lock)
-    eax = buf.vt2c(0, var_28.get(), var_8, var_28, 0, 0, 0);
+    eax = buf.lock(0, var_28.get(), var_8, var_28, 0, 0, 0);
     if (eax !== 0) {                         // 0x4086c4..0x4086c6: test eax,eax; jne 0x40872f
         GlobalFree(ebx.field_0x100);         // 0x40872f..0x408735: push [ebx+0x100]; call GlobalFree
         ebx.field_0x100 = 0;                 // 0x40873b: mov dword [ebx+0x100], 0
@@ -131,7 +131,7 @@ export function sub_4085f6(ecx, s0, s1) {
     // 0x4086df: add esp, 0xc
     buf = var_4.get();                       // 0x4086ec..0x4086ef: mov eax,[ebp-0x4]; mov eax,[eax]
     // 0x4086e2..0x4086f4: push 0; push 0; push [ebp-0x28]; push [ebp-0x8]; push buf; call [vtbl+0x4c] (IDirectSoundBuffer::Unlock)
-    eax = buf.vt4c(var_8.get(), var_28.get(), 0, 0);
+    eax = buf.unlock(var_8.get(), var_28.get(), 0, 0);
     if (eax !== 0) {                         // 0x4086f7..0x4086f9: test eax,eax; jne 0x40875a
         GlobalFree(ebx.field_0x100);         // 0x40875a..0x408760: push [ebx+0x100]; call GlobalFree
         ebx.field_0x100 = 0;                 // 0x408766: mov dword [ebx+0x100], 0
@@ -154,7 +154,7 @@ export function sub_408780(ecx, s0) {
         return 1;                            // 0x4087ec: mov eax, 1; ret 4
     }
     // 0x408792..0x408799: push &[ebp-0x4]; push eax; call [vtbl+0x24] (IDirectSoundBuffer::GetStatus)
-    esi = eax.vt24(var_4);      // 0x40879c: mov esi, eax
+    esi = eax.getStatus(var_4);      // 0x40879c: mov esi, eax
     if (esi === 0) {                         // 0x40879e..0x4087a0: test esi,esi; jne 0x4087f9
         if ((var_4.get() & 0x1) !== 0) {     // 0x4087a2..0x4087a6: test byte [ebp-0x4], 1; je 0x4087b8
             sub_408a40(ebx);                 // 0x4087a8..0x4087aa: mov ecx,ebx; call sub_408a40
@@ -167,7 +167,7 @@ export function sub_408780(ecx, s0) {
         } else {
             const ecx_5 = ebx.field_0x104;   // 0x4087da: mov ecx, [ebx+0x104]
             // 0x4087d4..0x4087e3: push 0; push 0; push 0; push ecx; call [vtbl+0x30] (IDirectSoundBuffer::Play)
-            esi = ecx_5.vt30(0, 0, 0); // 0x4087e6: mov esi, eax
+            esi = ecx_5.play(0, 0, 0); // 0x4087e6: mov esi, eax
         }
         if (esi === 0) {                     // 0x4087e8..0x4087ea: test esi,esi; jne 0x4087f9
             return 1;                        // 0x4087ec: mov eax, 1; ret 4
@@ -250,7 +250,7 @@ export function sub_408980(ecx, s0) {
     let eax = ebx.field_0x104;               // 0x408986: mov eax, [ebx+0x104]
     if (eax) {                               // 0x40898c..0x40898e: test eax,eax; je 0x408999
         // 0x408990..0x408996: push [ebp+8]; push eax; call [vtbl+0x34] (IDirectSoundBuffer::SetCurrentPosition)
-        eax = eax.vt34(s0);
+        eax = eax.setCurrentPosition(s0);
     }
     return eax;                              // 0x408999..0x40899b: ret 4
 }
@@ -290,7 +290,7 @@ export function sub_4089a0(ecx, s0) {
     }
     const ecx_1 = edi.field_0x104;           // 0x408a2d: mov ecx, [edi+0x104]
     // 0x408a2c..0x408a36: push esi; push ecx; call [vtbl+0x3c] (IDirectSoundBuffer::SetVolume)
-    ecx_1.vt3c(esi);
+    ecx_1.setVolume(esi);
     // UNVERIFIED: on this path the original's eax is SetVolume's HRESULT; _abi.json says returns "none".
     return; // eax not set: original returns caller's stale eax
 }
@@ -301,7 +301,7 @@ export function sub_408a40(ecx) {
     const ebx = ecx;                         // 0x408a44: mov ebx, ecx
     let eax = ebx.field_0x104;               // 0x408a46: mov eax, [ebx+0x104]
     if (eax) {                               // 0x408a4c..0x408a4e: test eax,eax; je 0x408a56
-        eax = eax.vt48();         // 0x408a50..0x408a53: push eax; call [vtbl+0x48] (IDirectSoundBuffer::Stop)
+        eax = eax.stop();         // 0x408a50..0x408a53: push eax; call [vtbl+0x48] (IDirectSoundBuffer::Stop)
     }
     return eax;                              // 0x408a56..0x408a58: ret
 }

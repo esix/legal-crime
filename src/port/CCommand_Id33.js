@@ -119,7 +119,7 @@ export function sub_445d72(arg1, arg2) {
   if (di === 1) {                         // 0x445d81..0x445d85: cmp di, 1; jne 0x445f5f
     // 0x445d8b..0x445d95: ecx = [esi+0x18]; push dword [ecx] (int16 element, argument-widening read);
     //                     ecx = [esi+8] (world); call [vt+0x4]
-    const eax_1 = esi.field_0x8.vt4(esi.field_0x18[0]);
+    const eax_1 = esi.field_0x8.getObjectById(esi.field_0x18[0]);
     esi.field_0x2c = eax_1;               // 0x445d98..0x445d9b: lea ecx, [esi+0x2c]; mov [ecx], eax ([ebp-0x10] = ecx)
     if (!eax_1) {                         // 0x445d9d..0x445da2: test eax, eax; je 0x445fb3
       return 1;                           // 0x445fb3: mov eax, 1
@@ -132,9 +132,9 @@ export function sub_445d72(arg1, arg2) {
       // 0x445dc3..0x445dca: ecx = [[ebp-0x10]] (field_0x2c); call [vt+0x16c]
       const var_28 = esi.field_0x2c.vt16c();   // 0x445dd0: mov [ebp-0x28], eax
       // 0x445dd3..0x445dda: ecx = [[ebp-0x10]]; call [vt+0x194]
-      const eax_2 = esi.field_0x2c.vt194();
+      const eax_2 = esi.field_0x2c.getBusinessType();
       const var_24 = sub_4212c2(eax_2);   // 0x445de0..0x445de9: push eax; call sub_4212c2; mov [ebp-0x24], eax; add esp, 4
-      const ebx = esi.vt78();  // 0x445dec..0x445df3: ecx = esi; call [vt+0x78] (GetPlayer); mov ebx, eax
+      const ebx = esi.getIssuingPlayer();  // 0x445dec..0x445df3: ecx = esi; call [vt+0x78] (GetPlayer); mov ebx, eax
       if (!ebx) {                         // 0x445df5..0x445df7: test ebx, ebx; je 0x445fb3
         return 1;                         // 0x445fb3
       }
@@ -190,7 +190,7 @@ export function sub_445d72(arg1, arg2) {
     esi.field_0x2c = sub_43ba34(esi.field_0x8, ecx_1);   // 0x445ed0: mov [esi+0x2c], eax
     esi.field_0x68 = 1;                   // 0x445ed3..0x445ed8: mov ecx, 1; mov word [esi+0x68], cx
     // 0x445edc..0x445ee0: ecx = esi; call [vt+0x90]
-    const eax_3 = esi.vt90();
+    const eax_3 = esi.findNearestPoliceStation();
     esi.field_0x60 = eax_3;               // 0x445ee6: mov [esi+0x60], eax
     // 0x445ee9..0x445eef: push eax; ecx = [[ebp-8]] (world); call sub_43ba34 (ret 4)
     const var_20 = sub_43ba34(esi.field_0x8, eax_3);   // 0x445ef4: mov [ebp-0x20], eax

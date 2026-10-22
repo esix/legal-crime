@@ -49,7 +49,7 @@ export function sub_402795(arg1, arg2, arg3) {
   // 0x40262c, 0x402635, 0x40263e), so the three pushed dwords stay on the stack and become
   // sub_437780's stack args 2..4 (sub_437780 ret 0x10 at 0x4378e3).
   // sub_4025f0's own ABI is (ecx) only, so it is called with arg1 alone (the pushes are not its params).
-  const eax = arg1.vt68();
+  const eax = arg1.getSpriteId();
   // 0x4027c5..0x4027c9: cwde; push eax; ecx = esi; call sub_437780 (its eax is returned)
   return sub_437780(esi, i16(eax), 0x113, 0x1e8, -1);
 }

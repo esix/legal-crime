@@ -77,7 +77,7 @@ export function sub_406133(arg1) {
     const var_48 = sub_41ab62(G.data_477994);           // 0x40616a: mov [ebp-0x48], eax
     // 0x40616d: push eax; 0x40616e: mov eax,[eax]; 0x406170: call [eax+0x44]
     // (stack-sharing, §7a: the &hdc pushed at 0x40615e is the second argument of this call)
-    let eax = var_48.vt44(hdcRef);
+    let eax = var_48.getDC(hdcRef);
     if (eax === 0) {                                    // 0x406173: test eax, eax; jne 0x406405
         const var_40 = SetTextColor(hdcRef.get(), 0x2101010);   // 0x40617b..0x406189: push 0x2101010; push hdc; call [0x401f64]
         const var_3c = SetTextAlign(hdcRef.get(), 0);           // 0x40618c..0x406197: push 0; push hdc; call [0x401f68]
@@ -180,7 +180,7 @@ export function sub_406133(arg1) {
         SetBkMode(hdcRef.get(), var_38);                // 0x4063df..0x4063e5: call [0x401f6c]
         SelectObject(hdcRef.get(), var_34);             // 0x4063eb..0x4063f1: call [0x401f70]
         // 0x4063f7..0x406402: push hdc; push [ebp-0x48]; call [[ebp-0x48]] + 0x68
-        var_48.vt68(hdcRef.get());
+        var_48.releaseDC(hdcRef.get());
     }
     eax = sub_408b87();                                 // 0x406405: call sub_408b87 (GetTickCount)
     // 0x40640a..0x406415: ecx = [esi+0x40] + 0x1f4; cmp eax, ecx; jle 0x40642a (signed)
@@ -207,7 +207,7 @@ export function sub_406470(arg1, arg2, arg3) {
     const var_18 = sub_41ab62(G.data_477994);           // 0x406493: mov [ebp-0x18], eax
     // 0x406496: push eax; 0x406497: mov eax,[eax]; 0x406499: call [eax+0x44]
     // (stack-sharing, §7a: the &hdc pushed at 0x406487 is the second argument of this call)
-    if (var_18.vt44(hdcRef) !== 0) {    // 0x40649c: test eax, eax; je 0x4064ab
+    if (var_18.getDC(hdcRef) !== 0) {    // 0x40649c: test eax, eax; je 0x4064ab
         return 0;                                       // 0x4064a0: xor eax, eax; ret 8
     }
     const var_10 = SetTextAlign(hdcRef.get(), 0);       // 0x4064ab..0x4064b6: push 0; push hdc; call [0x401f68]
@@ -266,7 +266,7 @@ export function sub_406470(arg1, arg2, arg3) {
         SetTextAlign(hdcRef.get(), var_10);             // 0x406594..0x40659a: call [0x401f68]
         SelectObject(hdcRef.get(), var_c);              // 0x4065a0..0x4065a6: call [0x401f70]
         // 0x4065ac..0x4065b7: push hdc; push [ebp-0x18]; call [[ebp-0x18]] + 0x68
-        var_18.vt68(hdcRef.get());
+        var_18.releaseDC(hdcRef.get());
         return 1;                                       // 0x4065ba: mov eax, 1; ret 8
     }
     // 0x4065c8..0x4065d2: push [esi+0x14]; call sub_469274 (strlen); mov edi, eax
@@ -405,7 +405,7 @@ export function sub_406470(arg1, arg2, arg3) {
     SetTextAlign(hdcRef.get(), var_10);                 // 0x40662f..0x406635: call [0x401f68]
     SelectObject(hdcRef.get(), var_c);                  // 0x40663b..0x406641: call [0x401f70]
     // 0x406647..0x406652: push hdc; push [ebp-0x18]; call [[ebp-0x18]] + 0x68
-    var_18.vt68(hdcRef.get());
+    var_18.releaseDC(hdcRef.get());
     return 0;                                           // 0x406655: xor eax, eax; ret 8
 }
 

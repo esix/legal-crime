@@ -26,9 +26,9 @@ export function sub_4459d0(arg1, arg2, arg3) {
   ebx.field_0x40 = 0;                       // 0x4459eb: mov [ebx+0x40], eax
   ebx.field_0x3c = 0;                       // 0x4459ee: mov [ebx+0x3c], eax
   // 0x4459f1..0x4459f6: ecx = [ebx+0x28] (host); call [vt+0x60] (GetPos)
-  ebx.field_0x2c = ebx.field_0x28.vt60() | 0;   // 0x4459f9: mov [ebx+0x2c], eax
+  ebx.field_0x2c = ebx.field_0x28.getPosition() | 0;   // 0x4459f9: mov [ebx+0x2c], eax
   // 0x4459fc..0x445a02: push ebx; ecx = [ebx+0x28]; call [vt+0x80] (attach mobile)
-  ebx.field_0x28.vt80(ebx);
+  ebx.field_0x28.addOccupant(ebx);
   return ebx;                               // 0x445a08: mov eax, ebx; 0x445a0c: ret 8
 }
 
@@ -103,7 +103,7 @@ export function sub_445a10(arg1, arg2, arg3, arg4) {
       return eax;                           // 0x445b1b: jmp 0x445b73
     case 0x445b1d: {
       // 0x445b1d..0x445b22: ecx = [esi+0x28] (host); call [vt+0x8c]
-      const ebx_1 = esi.field_0x28.vt8c();   // 0x445b28: mov ebx, eax
+      const ebx_1 = esi.field_0x28.getParentBlock();   // 0x445b28: mov ebx, eax
       // 0x445b2a..0x445b2e: ecx = ebx; call [vt+0x170]; 0x445b34..0x445b37: [ebp-0x18] = eax; [ebp-0x14] = edx
       // The slot +0x170 of a block (CBlockBase/CCityBlock sub_4209d0) returns an 8-byte rect in edx:eax (_abi.json
       // returns: edx:eax, §7a → [eax, edx]): eax = [+0x44] (x0 lo16, x1 hi16) @0x4209dd, edx = [+0x48] (y0 lo16,

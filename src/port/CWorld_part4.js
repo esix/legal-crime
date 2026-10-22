@@ -23,7 +23,7 @@ export function sub_43c1b2(ecx) {
     const esi = sub_43aef0(edi, 0xe);                   // 0x43c1d1: mov esi, eax (CObList this+0x1a+0xe*0x14)
     // 0x43c1d3..0x43c1d7: ecx = esi; call [vt+0x0] (CObList sub_4169b0, ret 8) — stack sharing (§7a,
     // _abi.md §8 proven): the `push 4` @0x43c1c6 and `push 0` @0x43c1c4 left by sub_43aef0 are its arguments.
-    let ebx = esi.vt0(4, 0);              // 0x43c1d9: mov ebx, eax
+    let ebx = esi.seek(4, 0);              // 0x43c1d9: mov ebx, eax
     if (ebx === 0) {                                    // 0x43c1db..0x43c1dd: test ebx, ebx; je 0x43c1fa
         return ebx;                                     // 0x43c1fa..0x43c200: eax = ebx = 0
     }
@@ -34,10 +34,10 @@ export function sub_43c1b2(ecx) {
         // objects (base 0x491370: 0x49137c 0x491394 0x4913ac 0x4913b8 0x4913c4 0x4913d0 0x4913dc 0x4913e8 0x491400
         // 0x49140c 0x491418 0x491424), whose slot +0x0 and slot +0x4 all pop exactly one slot (_abi.json stack_slots 1),
         // so the one pushed slot (edi) is the whole argument.
-        const eax = ebx.vt0(edi);
+        const eax = ebx.isEpisodeEndMet(edi);
         if (eax !== 0) break;                           // 0x43c1e6..0x43c1e8: test eax, eax; jne 0x43c201
         // 0x43c1ea..0x43c1f2: push 0; push 5; ecx = esi; call [vt+0x0] (CObList sub_4169b0, ret 8)
-        ebx = esi.vt0(5, 0);               // 0x43c1f4: mov ebx, eax
+        ebx = esi.seek(5, 0);               // 0x43c1f4: mov ebx, eax
         if (ebx === 0) {                                // 0x43c1f6..0x43c1f8: test ebx, ebx; jne 0x43c1df
             return ebx;                                 // 0x43c1fa..0x43c200: eax = ebx = 0
         }

@@ -84,14 +84,14 @@ export function sub_4174c0(arg1, arg2) {
     const ebx = arg1;                   // 0x4174c6: mov ebx, ecx
     let edi = 0;                        // 0x4174c8: xor edi, edi
     // 0x4174ca..0x4174d1: push edi(0); push 4; mov ecx, ebx; call [vt+8]
-    let esi = ebx.vt8(4, edi);
+    let esi = ebx.seek(4, edi);
     if (esi) {                          // 0x4174d6..0x4174d8: test esi, esi; jne 0x4174e3
         do {
             if (esi === arg2) {         // 0x4174e3..0x4174e6: cmp esi, [ebp+8]; jne 0x4174f1
-                ebx.vt18();  // 0x4174e8..0x4174ec: mov ecx, ebx; call [vt+0x18]
+                ebx.removeCurrent();  // 0x4174e8..0x4174ec: mov ecx, ebx; call [vt+0x18]
                 edi = (edi + 1) & 0xffff;   // 0x4174ef: inc di (16-bit; upper half of edi stays 0)
             }
-            esi = ebx.vt8(5, 0);  // 0x4174f1..0x4174fc: push 0; push 5; mov ecx, ebx; call [vt+8]; mov esi, eax
+            esi = ebx.seek(5, 0);  // 0x4174f1..0x4174fc: push 0; push 5; mov ecx, ebx; call [vt+8]; mov esi, eax
         } while (esi);                  // 0x4174fe..0x417500: test esi, esi; jne 0x4174e3
     }
     return edi;                         // 0x4174da: mov eax, edi; ret 4
@@ -102,7 +102,7 @@ export function sub_4174c0(arg1, arg2) {
 // Returns eax as left by the last call (sub_41f670, or the record's deleting dtor).
 export function sub_417504(arg1) {
     const esi = arg1;                   // 0x417509: mov esi, ecx
-    const ebx = esi.vtc(3, 0);  // 0x41750b..0x417516: push 0; push 3; mov ecx, esi; call [vt+0xc]; mov ebx, eax
+    const ebx = esi.seekRecord(3, 0);  // 0x41750b..0x417516: push 0; push 3; mov ecx, esi; call [vt+0xc]; mov ebx, eax
     // If the CList is empty, sub_41f670 takes 0x41f679..0x41f67e (cmp word [esi+0xc], 0; je 0x41f6f5) and returns at
     // 0x41f6f9 without writing eax (JS: undefined), so eax is still the vt[0xc] result (0x417516: mov ebx, eax;
     // 0x417518: lea ecx, [esi+4] leaves eax).

@@ -34,7 +34,7 @@ export function sub_42f6e0(arg1) {
   const ebx = arg1;                       // 0x42f6ec: ebx = ecx
   end: {
     // 0x42f6ee..0x42f6fd: eax = &[ebx+0x28]; ecx = [eax]; [ebp-0x10] = eax; call [vt+0x54]; test eax; je 0x42f849
-    if (!ebx.field_0x28.vt54()) {
+    if (!ebx.field_0x28.isAlive()) {
       break end;
     }
     const eax_1 = ebx.field_0x2c;         // 0x42f703: eax = [ebx+0x2c]
@@ -45,7 +45,7 @@ export function sub_42f6e0(arg1) {
     // eax = [ebp+8] @0x438865..0x438868, returns that pointer).
     const var_314 = localRef(0);
     // 0x42f70e..0x42f71d: push eax (target); lea eax,[ebp-0x314]; push eax; ecx = [[ebp-0x10]]; call [vt+0x100]
-    const eax_2 = ebx.field_0x28.vt100(var_314, eax_1);
+    const eax_2 = ebx.field_0x28.getDistanceTo(var_314, eax_1);
     const st1 = fromDouble(eax_2.get());  // 0x42f723: fld dword [eax] (float32 value, exact; §12a)
     const st0 = fromInt32(1);             // 0x42f725: fld1
     // 0x42f727..0x42f72b: fcompp (compare ST0 = 1.0 with ST1 = distance, pop both); fnstsw ax; sahf
@@ -56,40 +56,40 @@ export function sub_42f6e0(arg1) {
     }
     l857: {
       // 0x42f732..0x42f741: eax = &[ebx+0x2c]; [ebp-8] = eax; ecx = target; call [vt+0x78]; test eax; je 0x42f763
-      if (ebx.field_0x2c.vt78()) {
-        const eax_3 = ebx.field_0x2c.vt78();   // 0x42f743..0x42f74a: target->vt[0x78]()
+      if (ebx.field_0x2c.getOwner()) {
+        const eax_3 = ebx.field_0x2c.getOwner();   // 0x42f743..0x42f74a: target->vt[0x78]()
         // 0x42f74d: push eax (saved); 0x42f74e..0x42f755: ecx = actor; call [vt+0x78]; 0x42f758..0x42f75a: ecx = eax; pop eax
-        const ecx_3 = ebx.field_0x28.vt78();
+        const ecx_3 = ebx.field_0x28.getOwner();
         if (eax_3 !== ecx_3) {            // 0x42f75b..0x42f75d: cmp eax, ecx; jne 0x42f857
           break l857;
         }
       }
-      const eax_4 = ebx.field_0x2c.vt78();     // 0x42f763..0x42f76a: target->vt[0x78]()
+      const eax_4 = ebx.field_0x2c.getOwner();     // 0x42f763..0x42f76a: target->vt[0x78]()
       // 0x42f76d: push eax (saved); 0x42f76e..0x42f775: ecx = actor; call [vt+0x78]; 0x42f778..0x42f77a: ecx = eax; pop eax
-      const ecx_4 = ebx.field_0x28.vt78();
+      const ecx_4 = ebx.field_0x28.getOwner();
       if (eax_4 !== ecx_4) {              // 0x42f77b..0x42f77d: cmp eax, ecx; jne 0x42f849
         break end;
       }
       // 0x42f783..0x42f78f: ecx = target; call [vt+0]; cmp eax, 9; je 0x42f7b8
-      if (ebx.field_0x2c.vt0() !== 9) {
+      if (ebx.field_0x2c.getKind() !== 9) {
         // 0x42f791..0x42f79c: ecx = target; call [vt+0]; test eax, eax; jne 0x42f849
-        if (ebx.field_0x2c.vt0()) {
+        if (ebx.field_0x2c.getKind()) {
           break end;
         }
         // 0x42f7a2..0x42f7b2: ecx = target; call [vt+0x1a8]; cmp eax, 3; jne 0x42f849
-        if (ebx.field_0x2c.vt1a8() !== 3) {
+        if (ebx.field_0x2c.getBusinessCategory() !== 3) {
           break end;
         }
       }
       // 0x42f7b8..0x42f7c5: ecx = actor; call [vt+0x1cc]; esi = eax
-      const esi_1 = ebx.field_0x28.vt1cc();
+      const esi_1 = ebx.field_0x28.getCarriedMoney();
       // 0x42f7c7: push esi — left on the stack by actor->vt[0x78] (plain `ret`) and consumed as the
       // stack argument of player->vt[0x68] (sub_430790, ret 4) @0x42f7d8 (stack sharing, §7a).
       // 0x42f7c8..0x42f7d2: ecx = actor; call [vt+0x78]; edi = eax
-      const edi_1 = ebx.field_0x28.vt78();
+      const edi_1 = ebx.field_0x28.getOwner();
       edi_1.vt68(esi_1);     // 0x42f7d4..0x42f7d8: ecx = edi; call [vt+0x68]
-      ebx.field_0x28.vt1d4();   // 0x42f7db..0x42f7e2: ecx = actor; call [vt+0x1d4]
-      const eax_5 = ebx.field_0x28.vt78();     // 0x42f7e8..0x42f7ef: actor->vt[0x78]()
+      ebx.field_0x28.clearCarriedMoney();   // 0x42f7db..0x42f7e2: ecx = actor; call [vt+0x1d4]
+      const eax_5 = ebx.field_0x28.getOwner();     // 0x42f7e8..0x42f7ef: actor->vt[0x78]()
       // 0x42f7f2: push eax (saved); 0x42f7f3..0x42f7f6: ecx = [ebx+8] (world); call sub_43c184; ecx = eax; pop eax
       const ecx_5 = sub_43c184(ebx.field_0x8);
       if (eax_5 !== ecx_5) {              // 0x42f7fe..0x42f800: cmp eax, ecx; jne 0x42f849
@@ -109,7 +109,7 @@ export function sub_42f6e0(arg1) {
       sub_46956c(var_110, eax_7, eax_6, esi_1);
       // 0x42f82d..0x42f833: lea ecx,[ebp-0x110]; push ecx
       // 0x42f834..0x42f83b: ecx = [[ebp-8]] (target); call [vt+0x60]
-      const eax_8 = ebx.field_0x2c.vt60();
+      const eax_8 = ebx.field_0x2c.getPosition();
       // 0x42f83e..0x42f841: push eax; push 0; call sub_408a70 (reads its 3 own slots)
       sub_408a70(0, eax_8, var_110);
       // 0x42f846: add esp, 0x1c (esi, name, fmt, buf, buf, position, 0)
@@ -118,19 +118,19 @@ export function sub_42f6e0(arg1) {
     // 0x42f857: xor esi, esi
     let esi = 0;
     // 0x42f859..0x42f862: ecx = [ebx+0x2c]; call [vt+0]; test eax, eax; jne 0x42f873
-    if (!ebx.field_0x2c.vt0()) {
+    if (!ebx.field_0x2c.getKind()) {
       // 0x42f864..0x42f86f: ecx = [ebx+0x2c]; call [vt+0x184]; esi = eax (CBusinessBuilding sub_422224)
-      esi = ebx.field_0x2c.vt184();
-    } else if (ebx.field_0x2c.vt0() === 9) {   // 0x42f873..0x42f87d: call [vt+0]; cmp eax, 9; jne 0x42f8ae
+      esi = ebx.field_0x2c.collectIncome();
+    } else if (ebx.field_0x2c.getKind() === 9) {   // 0x42f873..0x42f87d: call [vt+0]; cmp eax, 9; jne 0x42f8ae
       // 0x42f87f..0x42f887: ecx = [ebx+0x2c]; call [vt+0x78]; edi = eax
-      let edi_2 = ebx.field_0x2c.vt78();
+      let edi_2 = ebx.field_0x2c.getOwner();
       esi = edi_2.vt60();    // 0x42f889..0x42f890: ecx = edi; call [vt+0x60]; esi = eax
       const ecx_6 = 0;                    // 0x42f892: xor ecx, ecx
       if (esi > ecx_6) {                  // 0x42f894..0x42f896: cmp esi, ecx; jg 0x42f89c (signed)
         // 0x42f89c: push esi — left on the stack by target->vt[0x78] (plain `ret`) and consumed by
         // player->vt[0x6c] (sub_430860, ret 4) @0x42f8ab (stack sharing, §7a).
         // 0x42f89d..0x42f8a5: ecx = [ebx+0x2c]; call [vt+0x78]; edi = eax
-        edi_2 = ebx.field_0x2c.vt78();
+        edi_2 = ebx.field_0x2c.getOwner();
         edi_2.vt6c(esi);   // 0x42f8a7..0x42f8ab: ecx = edi; call [vt+0x6c]
       } else {
         esi = ecx_6;                      // 0x42f898..0x42f89a: mov esi, ecx; jmp 0x42f8ae
@@ -140,12 +140,12 @@ export function sub_42f6e0(arg1) {
       break end;
     }
     // 0x42f8b2..0x42f8bd: push esi; lea ecx,[ebx+0x28]; [ebp-4] = ecx; ecx = actor; call [vt+0x1d0] (ret 4)
-    ebx.field_0x28.vt1d0(esi);
-    const eax_9 = ebx.field_0x28.vt78();       // 0x42f8c3..0x42f8ca: actor->vt[0x78]()
+    ebx.field_0x28.addCarriedMoney(esi);
+    const eax_9 = ebx.field_0x28.getOwner();       // 0x42f8c3..0x42f8ca: actor->vt[0x78]()
     // 0x42f8cd: push eax (saved); 0x42f8ce..0x42f8d1: ecx = [ebx+8] (world); call sub_43c184; ecx = eax; pop eax
     const ecx_9 = sub_43c184(ebx.field_0x8);
     if (eax_9 !== ecx_9) {                // 0x42f8d9..0x42f8db: cmp eax, ecx; je 0x42f95a
-      const eax_10 = ebx.field_0x2c.vt78();    // 0x42f8dd..0x42f8e2: target->vt[0x78]()
+      const eax_10 = ebx.field_0x2c.getOwner();    // 0x42f8dd..0x42f8e2: target->vt[0x78]()
       // 0x42f8e5: push eax (saved); 0x42f8e6..0x42f8e9: ecx = [ebx+8] (world); call sub_43c184; ecx = eax; pop eax
       const ecx_10 = sub_43c184(ebx.field_0x8);
       if (eax_10 !== ecx_10) {            // 0x42f8f1..0x42f8f3: cmp eax, ecx; jne 0x42f849
@@ -155,7 +155,7 @@ export function sub_42f6e0(arg1) {
       const eax_11 = sub_408ad0(esi);
       // 0x42f902: push eax (sprintf's 4th argument)
       // 0x42f903..0x42f90d: ecx = [[ebp-4]] (actor); call [vt+0x78]; edi = eax
-      const edi_3 = ebx.field_0x28.vt78();
+      const edi_3 = ebx.field_0x28.getOwner();
       const eax_12 = edi_3.vt74();   // 0x42f90f..0x42f913: ecx = edi; call [vt+0x74] (player name)
       // 0x42f916..0x42f920: push eax; push 0x15; push 0x1d; ecx = 0x4a0cc0; call sub_467000 (ret 8)
       const eax_13 = sub_467000(G.data_4a0cc0, 0x1d, 0x15);
@@ -165,7 +165,7 @@ export function sub_42f6e0(arg1) {
       sub_408a92(0x35, 0);                // 0x42f932..0x42f936: push 0; push 0x35; call sub_408a92 (caller cleanup)
       // 0x42f93b..0x42f941: lea ecx,[ebp-0x210]; push ecx
       // 0x42f942..0x42f947: ecx = [ebx+0x2c]; call [vt+0x60]
-      const eax_14 = ebx.field_0x2c.vt60();
+      const eax_14 = ebx.field_0x2c.getPosition();
       // 0x42f94a..0x42f94d: push eax; push 1; call sub_408a70 (reads its 3 own slots)
       sub_408a70(1, eax_14, var_210);
       // 0x42f952: add esp, 0x24 (money string, name, fmt, buf, 0x35, 0, buf, position, 1); 0x42f955: jmp 0x42f849
@@ -175,7 +175,7 @@ export function sub_42f6e0(arg1) {
     const eax_15 = sub_408ad0(esi);
     // 0x42f963: push eax (sprintf's 4th argument)
     // 0x42f964..0x42f96c: ecx = [ebx+0x2c] (target); call [vt+0x78]; edi = eax
-    const edi_4 = ebx.field_0x2c.vt78();
+    const edi_4 = ebx.field_0x2c.getOwner();
     const eax_16 = edi_4.vt74();   // 0x42f96e..0x42f972: ecx = edi; call [vt+0x74] (player name)
     // 0x42f975..0x42f97f: push eax; push 0x14; push 0x1d; ecx = 0x4a0cc0; call sub_467000 (ret 8)
     const eax_17 = sub_467000(G.data_4a0cc0, 0x1d, 0x14);
@@ -185,7 +185,7 @@ export function sub_42f6e0(arg1) {
     sub_408a92(0x35, 0);                  // 0x42f991..0x42f995: push 0; push 0x35; call sub_408a92 (caller cleanup)
     // 0x42f99a..0x42f9a0: lea ecx,[ebp-0x310]; push ecx
     // 0x42f9a1..0x42f9a6: ecx = [ebx+0x2c]; call [vt+0x60]
-    const eax_18 = ebx.field_0x2c.vt60();
+    const eax_18 = ebx.field_0x2c.getPosition();
     // 0x42f9a9..0x42f9ac: push eax; push 0; call sub_408a70 (reads its 3 own slots)
     sub_408a70(0, eax_18, var_310);
     // 0x42f9b1: add esp, 0x24; 0x42f9b4: jmp 0x42f849

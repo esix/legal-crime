@@ -29,10 +29,10 @@ export function sub_429470(arg1, arg2, arg3, arg4) {
 // vtable slot +0x2c (Execute); thiscall (this, event), ret 4 (0x42951b / 0x4295bd). s0 is never read.
 // PseudoC renders it as fastcall with no stack argument; the asm `ret 0x4` gives one stack slot.
 export function sub_4294b0(arg1, arg2) {
-  const ebx = arg1.vt78();                                    // 0x4294be..0x4294c5: GetPlayer (slot +0x78)
+  const ebx = arg1.getIssuingPlayer();                                    // 0x4294be..0x4294c5: GetPlayer (slot +0x78)
   // 0x4294c7..0x4294d4: push dword [[esi+0x18]] (int16 element, widened push; callee reads word);
   //                     ecx = [esi+8] (world); call [vt+4]
-  const edi = arg1.field_0x8.vt4(arg1.field_0x18[0]);
+  const edi = arg1.field_0x8.getObjectById(arg1.field_0x18[0]);
   const var_20c = arg1.field_0x1c[0] | 0;                                 // 0x4294d6..0x4294db: [ebp-0x20c] = dword [[esi+0x1c]]
   // 0x4294e1..0x42950e: if (!ebx || !edi || !ebx->vt[0x54]() || !edi->vt[0x54]() || !ebx->vt[0x70](amt)) return 1
   if (!ebx) {                                                             // 0x4294e1: test ebx, ebx; je 0x429510
@@ -87,7 +87,7 @@ export function sub_4294b0(arg1, arg2) {
       // 0x4295a5: add esp, 0x24
     }
   }
-  arg1.vt88();                                                // 0x4295a8..0x4295ac: ecx = esi; call [vt+0x88]
+  arg1.finishCommand();                                                // 0x4295a8..0x4295ac: ecx = esi; call [vt+0x88]
   return 1;                                                               // 0x4295b2: mov eax, 1
 }
 

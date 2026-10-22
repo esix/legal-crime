@@ -265,7 +265,7 @@ export function sub_45cab2(arg1) {
   for (;;) {
     // 0x45caff..0x45cb11: push 0; lea ecx, [ebp-0x48]; push ecx; push dword [this]; push 0; push 0; push edi;
     //                     call [[edi]+0x1c] (BltFast)
-    ebx = edi.vt1c(0, 0, var_4c.field_0x0, var_48, 0);   // 0x45cb14: mov ebx, eax
+    ebx = edi.bltFast(0, 0, var_4c.field_0x0, var_48, 0);   // 0x45cb14: mov ebx, eax
     if (ebx === 0) break;                             // 0x45cb16..0x45cb18: test ebx, ebx; je 0x45cb35
     // 0x45cb1a..0x45cb20: cmp ebx, 0x887601c2 (DDERR_SURFACELOST); jne 0x45ccfc
     if ((ebx | 0) === (0x887601c2 | 0)) {
@@ -302,7 +302,7 @@ export function sub_45cab2(arg1) {
       }
     }
     const w = var_4c.field_0x30[i];
-    w.vt0();                                 // 0x45cbc5..0x45cbc9: ecx = ebx; edx = [ebx]; call [edx] (CTextWidget slot 0)
+    w.draw();                                 // 0x45cbc5..0x45cbc9: ecx = ebx; edx = [ebx]; call [edx] (CTextWidget slot 0)
     // 0x45cbcb..0x45cbda: add ebx, 0x48; mov ecx, 0x4; add esi, ecx; edx = [ebp-0x8]; cmp edx, ebx; ja 0x45cb5d
     //                     (unsigned: loops while this+0x30+0x48*(i+1) < this+0x228, i.e. i+1 < 7). ecx stays 4.
     i = i + 1;
@@ -351,7 +351,7 @@ export function sub_45cab2(arg1) {
     var_48.field_0x8 = 0xc6;                          // 0x45cc0d: mov dword [ebp-0x40], 0xc6
     var_48.field_0xc = 0x2a;                          // 0x45cc14: mov dword [ebp-0x3c], 0x2a
     // 0x45cc1b..0x45cc2e: push 0x11; push &rect; push [eax+0x4]; push 0x217; push 0x66; push edi; call [[edi]+0x1c] (BltFast)
-    eax = edi.vt1c(0x66, 0x217, eax.field_0x4, var_48, 0x11);
+    eax = edi.bltFast(0x66, 0x217, eax.field_0x4, var_48, 0x11);
   }
   eax = var_4c;                                       // 0x45cc31: mov eax, [ebp-0x4c]
   const ecx = eax.field_0xc;                          // 0x45cc34: mov ecx, [eax+0xc]
@@ -361,18 +361,18 @@ export function sub_45cab2(arg1) {
     var_48.field_0x8 = 0xc6;                          // 0x45cc50: mov dword [ebp-0x40], 0xc6
     var_48.field_0xc = 0x54;                          // 0x45cc57: mov dword [ebp-0x3c], 0x54
     // 0x45cc5e..0x45cc74: push 0x11; push &rect; push [this+0x4]; push 0x217; push 0x66; push edi; call [[edi]+0x1c] (BltFast)
-    eax = edi.vt1c(0x66, 0x217, var_4c.field_0x4, var_48, 0x11);
+    eax = edi.bltFast(0x66, 0x217, var_4c.field_0x4, var_48, 0x11);
   } else if (ecx === 1) {                             // 0x45cc3b..0x45cc3e: cmp ecx, 0x1; je 0x45cc79 (else jmp 0x45ccae)
     var_48.field_0x0 = 0;                             // 0x45cc79: mov dword [ebp-0x48], 0x0
     var_48.field_0x4 = 0x54;                          // 0x45cc80: mov dword [ebp-0x44], 0x54
     var_48.field_0x8 = 0xc6;                          // 0x45cc87: mov dword [ebp-0x40], 0xc6
     var_48.field_0xc = 0x7e;                          // 0x45cc8e: mov dword [ebp-0x3c], 0x7e
     // 0x45cc95..0x45ccab: push 0x11; push &rect; push [eax+0x4]; push 0x217; push 0x1f6; push edi; call [[edi]+0x1c] (BltFast)
-    eax = edi.vt1c(0x1f6, 0x217, eax.field_0x4, var_48, 0x11);
+    eax = edi.bltFast(0x1f6, 0x217, eax.field_0x4, var_48, 0x11);
   }
   const var_20 = localRef(0);                         // [ebp-0x20] HDC out-param (written by GetDC before any read)
   // 0x45ccae..0x45ccb5: lea eax, [ebp-0x20]; push eax; push edi; call [[edi]+0x44] (GetDC)
-  eax = edi.vt44(var_20);
+  eax = edi.getDC(var_20);
   if (eax === 0) {                                    // 0x45ccb8..0x45ccba: test eax, eax; jne 0x45ccf5
     // Stack sharing (§7a): 0x45ccbc..0x45ccd1 push 2; push 0x67; push 0x30c; push 0x244; push 0x190; push 0; push 0xa.
     // sub_467000 (ret 8) pops only 0xa and 0; the remaining 0x190, 0x244, 0x30c, 0x67, 2 become slots s2..s6 of sub_41a648.
@@ -381,7 +381,7 @@ export function sub_45cab2(arg1) {
     sub_41a648(var_20.get(), str, 0x190, 0x244, 0x30c, 0x67, 2);
     // sub_41a648 returns none (eax stale); eax is overwritten by ReleaseDC below.
     // 0x45ccec..0x45ccf2: push [ebp-0x20]; push edi; call [[edi]+0x68] (ReleaseDC)
-    eax = edi.vt68(var_20.get());
+    eax = edi.releaseDC(var_20.get());
   }
   return eax;                                         // 0x45ccf5: eax as left by the last call on the path
 }

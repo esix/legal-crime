@@ -22,7 +22,7 @@ export function sub_432793(arg1) {
   const esi = ro_u32(0x488844);           // 0x4327a0: mov esi, dword [0x488844] (read-only, = 0xffffffff)
   const var_104 = new Int8Array(0x100);   // stack char buffer at [ebp-0x104..ebp-0x5]
   const var_4 = zeroInit({}, 'CPtr');     // [ebp-0x4] stack CPtr (decision X2 / X3)
-  const name = ebx.vt74();     // 0x4327a6..0x4327aa: ecx = ebx; call [vt+0x74] (name pointer)
+  const name = ebx.getName();     // 0x4327a6..0x4327aa: ecx = ebx; call [vt+0x74] (name pointer)
   // 0x4327ad..0x4327b7: push eax (name); push 0x1b; push 0x14; ecx = 0x4a0cc0; call sub_467000 (ret 8)
   const fmt = sub_467000(G.data_4a0cc0, 0x14, 0x1b);
   // 0x4327bc..0x4327c4: push eax (fmt); lea ecx, [ebp-0x104]; push ecx; call sub_46956c (sprintf, 3 slots)
@@ -44,7 +44,7 @@ export function sub_432800(arg1) {
   const esi = arg1;                       // 0x43280c: mov esi, ecx
   const var_108 = ro_u32(0x488848);       // 0x43280e..0x432814: ecx = dword [0x488848] (read-only, = 0xffffffff); [ebp-0x108] = ecx
   const var_104 = new Int8Array(0x100);   // stack char buffer at [ebp-0x104..ebp-0x5] ([ebp-4] = &world, 0x432873)
-  const name = esi.vt74();     // 0x43281a..0x43281e: ecx = esi; call [vt+0x74]
+  const name = esi.getName();     // 0x43281a..0x43281e: ecx = esi; call [vt+0x74]
   // 0x432821..0x43282b: push eax (name); push 0x1c; push 0x14; ecx = 0x4a0cc0; call sub_467000 (ret 8)
   const fmt = sub_467000(G.data_4a0cc0, 0x14, 0x1c);
   // 0x432830..0x432838: push eax (fmt); lea ecx, [ebp-0x104]; push ecx; call sub_46956c (sprintf, 3 slots)
@@ -87,7 +87,7 @@ export function sub_4328e7(arg1) {
   const esi = arg1;                       // 0x4328f3: mov esi, ecx
   const var_10c = ro_u32(0x48884c);       // 0x4328f5..0x4328fb: ecx = dword [0x48884c] (read-only, = 0xffffffff); [ebp-0x10c] = ecx
   const var_108 = new Int8Array(0x100);   // stack char buffer at [ebp-0x108..ebp-0x9]
-  const name = esi.vt74();     // 0x432901..0x432905: ecx = esi; call [vt+0x74]
+  const name = esi.getName();     // 0x432901..0x432905: ecx = esi; call [vt+0x74]
   // 0x432908..0x432912: push eax (name); push 0x1d; push 0x14; ecx = 0x4a0cc0; call sub_467000 (ret 8)
   const fmt = sub_467000(G.data_4a0cc0, 0x14, 0x1d);
   // 0x432917..0x43291f: push eax (fmt); lea ecx, [ebp-0x108]; push ecx; call sub_46956c (sprintf, 3 slots)

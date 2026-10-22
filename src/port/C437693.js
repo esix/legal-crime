@@ -119,7 +119,7 @@ export function sub_4376c3(arg1) {
         const esi = edi.field_0x0[ebx >> 2]; // 0x43773c..0x43773e: mov ecx, [edi]; mov esi, [ecx+ebx]
         if (esi !== 0) {              // 0x437741..0x437743: test esi, esi; je 0x43774b
           // 0x437745..0x437748: push esi; mov ecx, [esi]; call [ecx+0x8] (IDirectDrawSurface::Release)
-          eax = esi.vt8();
+          eax = esi.release();
         }
         ebx = (ebx + 4) | 0;          // 0x43774b: add ebx, 0x4
         // 0x43774e..0x437758: mov ecx, [ebp-0x4]; mov ecx, [ecx]; shl ecx, 0x2; cmp ecx, ebx; jg 0x43773c (signed)
@@ -223,7 +223,7 @@ export function sub_437780(arg1, s0, s1, s2, s3) {
   }
   // 0x4378c5..0x4378da: push 0x11 (DDBLTFAST_SRCCOLORKEY|DDBLTFAST_WAIT); push &rect; push [ebp-0x14];
   // push [ebp+0x10]; push edi; push [ebp-0x18]; call [[ebp-0x18]+0x1c] (IDirectDrawSurface::BltFast)
-  eax = var_18.vt1c(edi, arg_y, var_14, rect, 0x11);
+  eax = var_18.bltFast(edi, arg_y, var_14, rect, 0x11);
   return eax;                         // 0x4378dd..0x4378e3: ret 0x10
 }
 

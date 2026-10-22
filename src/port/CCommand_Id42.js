@@ -31,7 +31,7 @@ export function sub_429620(arg1, arg2, arg3) {
 export function sub_429658(arg1, arg2) {
   // 0x429666..0x429675: push dword [[ebx+0x18]] (int16 element, widened push; callee reads word);
   //                     [ebp-4] = &this->+0x08; ecx = world; call [vt+4]
-  const esi = arg1.field_0x8.vt4(arg1.field_0x18[0]);
+  const esi = arg1.field_0x8.getObjectById(arg1.field_0x18[0]);
   if (esi) {                                                    // 0x429678..0x42967c: test esi, esi; je 0x429760
     const edi = ro_u32(0x48382c);                               // 0x429682: mov edi, dword [0x48382c] (read-only global)
     sub_43b271(arg1.field_0x8, esi, 0x1000);                    // 0x429688..0x429693: push 0x1000; push esi; ecx = *[ebp-4]; call sub_43b271
@@ -62,7 +62,7 @@ export function sub_429658(arg1, arg2) {
     }
     sub_43b711(arg1.field_0x8, esi);                            // 0x429757..0x42975b: push esi; ecx = [ebx+8]; call sub_43b711
   }
-  arg1.vt88();                                      // 0x429760..0x429764: ecx = ebx; call [vt+0x88]
+  arg1.finishCommand();                                      // 0x429760..0x429764: ecx = ebx; call [vt+0x88]
   return 1;                                                     // 0x42976a: mov eax, 1
 }
 

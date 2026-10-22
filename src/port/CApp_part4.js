@@ -301,7 +301,7 @@ export function sub_41c843(ecx) {
     // 0x41c84c..0x41c852: lea ecx, [ebx+0xd878]; mov [ebp-4], ecx  (&this->field_0xd878)
     const edi = sub_43c184(ebx.field_0xd878);           // 0x41c855..0x41c85c: mov ecx, [ecx]; call 0x43c184; mov edi, eax
     const name = sub_414e20(ebx.field_0xd450);          // 0x41c85e..0x41c864: lea ecx, [ebx+0xd450]; call 0x414e20
-    edi.vt78(name);                        // 0x41c869..0x41c86e: push eax; mov ecx, edi; mov edx, [edi]; call [edx+0x78]
+    edi.setName(name);                        // 0x41c869..0x41c86e: push eax; mov ecx, edi; mov edx, [edi]; call [edx+0x78]
     sub_419c00(ebx, 1, 0, 0);                           // 0x41c871..0x41c879: push 0; push 0; push 1; mov ecx, ebx; call 0x419c00
     // 0x41c87e..0x41c889: push ebx; push 0x419310 (code pointer, cdecl callback); mov ecx, [ebp-4]; mov ecx, [ecx]; call 0x43af34
     sub_43af34(ebx.field_0xd878, 0x419310, ebx);

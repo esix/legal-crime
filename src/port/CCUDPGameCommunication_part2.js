@@ -109,7 +109,7 @@ export function sub_4593e5(ecx) {
   if (ebx !== 0) {                                    // 0x459431..0x459433: test ebx, ebx; jne 0x459525
     esi = var_8;                                      // 0x459525: mov esi, [ebp-0x8]
     do {
-      ebx.vt30();                          // 0x459528..0x45952c: mov ecx, ebx; call [vt+0x30] (sub_45b350)
+      ebx.clearTurnHistory();                          // 0x459528..0x45952c: mov ecx, ebx; call [vt+0x30] (sub_45b350)
       ebx = sub_41f3c2(esi, 5);                       // 0x45952f..0x459538: push 5; mov ecx, esi; call sub_41f3c2; mov ebx, eax
     } while (ebx !== 0);                              // 0x45953a..0x45953e: test ebx, ebx; jne 0x459528; jmp 0x459439
   }
@@ -212,7 +212,7 @@ export function sub_4595d0(ecx) {
             edi = var_6c.field_0x188;
             do {
               // 0x459b27..0x459b2d: push dword [esi]; mov ecx, ebx; call [vt+0xa4] (sub_45b2b0)
-              ebx.vta4(var_6c.field_0x2c4);
+              ebx.recordPingSent(var_6c.field_0x2c4);
               ebx = sub_41f3c2(edi, 5);               // 0x459b33..0x459b3c: push 5; mov ecx, edi; call sub_41f3c2; mov ebx, eax
             } while (ebx !== 0);                      // 0x459b3e..0x459b42: test ebx, ebx; jne 0x459b27; jmp 0x4596bc
           }
@@ -233,7 +233,7 @@ export function sub_4595d0(ecx) {
           var_60.field_0x4 = esi.field_0x4;
           var_60.field_0x8.set(esi.field_0x8);
           // 0x459701..0x45970a: lea eax, [ebp-0x60]; push eax; mov ecx, [ebp-0x6c]; call [vt+0x4c] (sub_458bf2)
-          ebx = var_6c.vt4c(var_60);  // 0x45970d: mov ebx, eax
+          ebx = var_6c.findSlotByAddress(var_60);  // 0x45970d: mov ebx, eax
           if (ebx === 0) {                            // 0x45970f..0x459711: test ebx, ebx; je 0x4599d5
             // 0x4599d5..0x4599df: mov ecx, [ebp-0x68]; call sub_45a110; test eax, eax; je 0x459727
             // 0x4599e5..0x4599f0: mov ecx, [ebp-0x68]; call sub_45a6b5; cmp eax, 0xa; jne 0x459727
@@ -378,7 +378,7 @@ export function sub_4595d0(ecx) {
               // The dword push of +0x2a9 also covers +0x2aa..+0x2ac; the callee reads the low byte (decision X1).
               ebx.vt68(var_6c.field_0x2a9);
               // 0x459a85..0x459a8d: push 0; push ebx; mov ecx, [ebp-0x6c]; call [vt+0x48] (sub_459bb0)
-              var_6c.vt48(ebx, 0);
+              var_6c.dropPlayer(ebx, 0);
               // 0x459a90: jmp 0x4599bd
               ebx = sub_41f3c2(edi, 5);               // 0x4599bd..0x4599c6: push 5; mov ecx, edi; call sub_41f3c2; mov ebx, eax
               continue;                               // 0x4599c8..0x4599ca: test ebx, ebx; jne 0x4598fc
@@ -411,7 +411,7 @@ export function sub_4595d0(ecx) {
       }
       // 0x459ad6..0x459ae8: call sub_408b87; ecx = [this+0x128] + 0x493e0; cmp eax, ecx; jle 0x459af2 (signed)
       if ((sub_408b87() | 0) > ((var_6c.field_0x128 + 0x493e0) | 0)) {
-        var_6c.vt60();                  // 0x459aea..0x459aef: mov ecx, [ebp-0x6c]; call [vt+0x60] (sub_459ec0)
+        var_6c.resetStats();                  // 0x459aea..0x459aef: mov ecx, [ebp-0x6c]; call [vt+0x60] (sub_459ec0)
       }
       sub_458b36(var_6c);                             // 0x459af2..0x459af5: mov ecx, [ebp-0x6c]; call sub_458b36 (unlock)
     }
@@ -483,7 +483,7 @@ export function sub_459c60(ecx, s0, s1) {
   // UNVERIFIED: original can overflow the 0x103-byte payload area of the stack buffer here when len > 0x103 (X8).
   sub_469380(var_10c.subarray(0x9), src, len);
   // 0x459cb8..0x459cbe: push 0x10 (tolen of sendto); mov ecx, edi; call [vt+0x3c] (sub_45b218, no stack slot); push eax
-  const to = edi.vt3c();
+  const to = edi.getAddress();
   // 0x459cc2: push 0 (flags); 0x459cc4..0x459cce: mov ecx, ebx; call sub_405230; add eax, 0x9; push eax
   const n = (sub_405230(ebx) + 0x9) | 0;
   // 0x459ccf..0x459cd9: lea ecx, [ebp-0x10c]; push ecx; push dword [esi+0x4]; call sub_472c44 (sendto)
@@ -683,9 +683,9 @@ export function sub_459fa0(ecx, s0) {
 export function sub_459fc8(ecx, s0) {
   const var_4 = ecx;                                  // 0x459fcd: mov [ebp-0x4], ecx
   // 0x459fd0..0x459fd8: push dword [ebp+0x8]; mov ecx, [ebp-0x4]; mov eax, [ecx]; call [eax+0x50] (sub_458c70)
-  const ebx = var_4.vt50(s0);          // 0x459fdb: mov ebx, eax
+  const ebx = var_4.findSlotById(s0);          // 0x459fdb: mov ebx, eax
   if (ebx === 0) {                                    // 0x459fdd..0x459fdf: test ebx, ebx; jne 0x459fea
     return 0;                                         // 0x459fe1: xor eax, eax; 0x459fe7: ret 0x4
   }
-  return ebx.vtac();                       // 0x459fea..0x459fee: mov ecx, ebx; call [eax+0xac]; 0x459ff8: ret 0x4
+  return ebx.getAverageRoundTrip();                       // 0x459fea..0x459fee: mov ecx, ebx; call [eax+0xac]; 0x459ff8: ret 0x4
 }

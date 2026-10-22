@@ -251,7 +251,7 @@ export function sub_40d3a4(arg1) {
                             // 0x40dc53..0x40dc5b: push [ebp-0xb8]; mov ecx,[edi]; call 0x43ab00
                             eax = sub_43ab00(arg1.field_0x8b4, var_b8);
                             // 0x40dc60..0x40dc65: push eax; mov ecx,[edi]; call [[ecx]+0x4]
-                            const obj = arg1.field_0x8b4.vt4(eax);   // 0x40dc68: mov ebx,eax
+                            const obj = arg1.field_0x8b4.getObjectById(eax);   // 0x40dc68: mov ebx,eax
                             // 0x40dc6a..0x40dc85: push [this+0x92c]; push [ebp-0xb8]; push [ebp-0x9c]; push esi;
                             //                     push [this+0x1c]; mov ecx,ebx; call [[ebx]+0xa4] (Draw; result unused)
                             obj.vta4(arg1.field_0x1c, esi, var_9c, var_b8, arg1.field_0x92c);
@@ -338,7 +338,7 @@ export function sub_40d3a4(arg1) {
                         if (sub_43bfb0(arg1.field_0x8b4, var_b8) !== 0) {   // 0x40dcee: test eax,eax; je 0x40dd2a
                             eax = sub_43ab00(arg1.field_0x8b4, var_b8);   // 0x40dcf2..0x40dcfa
                             // 0x40dcff..0x40dd04: push eax; mov ecx,[edi]; call [[ecx]+0x4]
-                            const obj = arg1.field_0x8b4.vt4(eax);   // 0x40dd07: mov ebx,eax
+                            const obj = arg1.field_0x8b4.getObjectById(eax);   // 0x40dd07: mov ebx,eax
                             // 0x40dd09..0x40dd24: push [this+0x92c]; push [ebp-0xb8]; push [ebp-0x9c]; push esi;
                             //                     push [this+0x1c]; mov ecx,ebx; call [[ebx]+0xa4] (Draw; result unused)
                             obj.vta4(arg1.field_0x1c, esi, var_9c, var_b8, arg1.field_0x92c);

@@ -87,8 +87,8 @@ export function sub_429c60(arg1, arg2) {
   // PseudoC's "arg2 @ edi" is not an input — edi saved at 0x43a998 before use)
   sub_43a990(arg1.field_0x8, esi);
   sub_43a990(arg1.field_0x8, edi);
-  arg1.vt170(esi, 4, 0);   // 0x429cd8..0x429ce1: push 0; push 4; push esi; ecx = this; call [vt+0x170]
-  arg1.vt170(edi, 4, 0);   // 0x429ce7..0x429cf0
+  arg1.issueCopOrders(esi, 4, 0);   // 0x429cd8..0x429ce1: push 0; push 4; push esi; ecx = this; call [vt+0x170]
+  arg1.issueCopOrders(edi, 4, 0);   // 0x429ce7..0x429cf0
   return 1;                              // 0x429cf6: mov eax, 1
 }
 
@@ -123,7 +123,7 @@ export function sub_429d53(arg1, arg2, arg3) {
   // 0x429d6f..0x429d80: push -1; push 0x1e8; push 0x113; ecx = this; call [vt+0x68].
   // vt+0x68 for CPoliceStation is sub_429d30, which pops nothing (plain ret), so these three
   // pushed dwords stay on the stack and become sub_437780's stack args 2..4 (sub_437780 ret 0x10).
-  const eax = arg1.vt68(0x113, 0x1e8, -1);
+  const eax = arg1.getSpriteId(0x113, 0x1e8, -1);
   // 0x429d83..0x429d87: cwde; push eax; ecx = arg2; call sub_437780
   return sub_437780(arg2, i16(eax), 0x113, 0x1e8, -1);
 }
@@ -138,14 +138,14 @@ export function sub_429d94(arg1, arg2) {
 // Port of sub_429da0 — PseudoC-result/sub_429da0.c; ghidra fcn.00429da0.c (absent); reko 0x429da0
 // vtable slot +0xa8; thiscall (this, arg2, arg3, arg4), ret 0xc (0x429dcf).
 export function sub_429da0(arg1, arg2, arg3, arg4) {
-  const result = arg1.vtdc();   // 0x429da6..0x429daa: ecx = this; call [vt+0xdc]
+  const result = arg1.isVisible();   // 0x429da6..0x429daa: ecx = this; call [vt+0xdc]
   if (!result) {                            // 0x429db0: test eax, eax; je 0x429dcd
     return result;
   }
   // 0x429db4..0x429dc0: push -1; push [ebp+0x10]; push [ebp+0xc]; ecx = this; call [vt+0x68].
   // vt+0x68 = sub_429d30 pops nothing; the three dwords become sub_437780's stack args 2..4
   // (this function has no `mov esp, ebp`: 3 + 1 pushes are balanced by sub_437780's ret 0x10).
-  const eax = arg1.vt68(arg3, arg4, -1);
+  const eax = arg1.getSpriteId(arg3, arg4, -1);
   // 0x429dc3..0x429dc8: cwde; push eax; ecx = [ebp+8]; call sub_437780
   return sub_437780(arg2, i16(eax), arg3, arg4, -1);
 }
@@ -156,7 +156,7 @@ export function sub_429dd2(arg1, arg2, arg3, arg4, arg5, arg6) {
   // 0x429dd9..0x429dec: push -1; push [ebp+0x10]; push [ebp+0xc]; push [ebp+0x14];
   // ecx = [this+0x40]; call [vt+0x174]. (PseudoC's trailing `arg1` argument is not pushed.)
   const p = arg1.field_0x40;
-  const eax = p.vt174(arg5, arg3, arg4, -1);
+  const eax = p.getCellSpriteIndex(arg5, arg3, arg4, -1);
   // 0x429df2..0x429df7: cwde; push eax; ecx = [ebp+8]; call sub_437780 (ret 0x10).
   // sub_437780's stack args 2..4 are the dwords that vt+0x174 leaves on the stack (stack sharing, §7a).
   // The parent +0x40 is always a CCityBlock: +0x40 is written only by the ctor (0, 0x40280a) and by slot +0x13c

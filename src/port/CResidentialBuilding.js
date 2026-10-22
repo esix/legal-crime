@@ -88,7 +88,7 @@ export function sub_402490(arg1, arg2) {
   // 0x402499..0x4024a0: lea eax, [ebp-0x10]; push eax; ecx = [ebx+8]; call sub_43c150 (current time -> var_10)
   sub_43c150(ebx.field_0x8, var_10);
   // 0x4024a5..0x4024a9: ecx = ebx; call [vt+0x170] (no pushes; for this class sub_4024f4, plain ret)
-  ebx.vt170();
+  ebx.spendAtCheapestBusiness();
   // 0x4024af..0x4024ba: lea eax, [ebp-8]; push eax; ecx = ebx; call sub_4023f6; push dword [eax]
   // (this dword stays on the stack as sub_402d20's 2nd cdecl arg)
   const s1 = sub_4023f6(ebx, var_8).field_0x0;
@@ -138,9 +138,9 @@ export function sub_4024f4(arg1) {
     do {
       // 0x402554..0x402561: push ebx; ecx = esi; call [vt+0x178]; test eax, eax; je 0x4025a2
       // 0x402563..0x402572: push dword [esi+0x28]; ecx = ebx; call [ebx.vt+0x170]; test eax, eax; je 0x4025a2
-      if (esi.vt178(ebx) && ebx.vt170(esi.field_0x28)) {
+      if (esi.canShopAt(ebx) && ebx.vt170(esi.field_0x28)) {
         // 0x402574..0x40257e: ecx = ebx; call [ebx.vt+0x180] (no pushes); mov [ebp-4], eax
-        var_4 = ebx.vt180();
+        var_4 = ebx.getFirstLinkedObject();
         // 0x402581..0x402583: cmp eax, edi; jl 0x402595 (signed)
         // 0x402585..0x402593: cmp eax, edi; jne 0x4025a2; ecx = [esi+8]; call sub_43ad83 (reads no ecx); test eax, eax; je
         if ((var_4 | 0) < (edi | 0) || ((var_4 | 0) === (edi | 0) && sub_43ad83())) {
@@ -163,7 +163,7 @@ export function sub_4024f4(arg1) {
   // sub_4025b8 pops 2 slots (ret 8 @0x4025cb); the 2nd is the edi pushed at 0x40252a, because [ebp-8] can only be
   // a CBusinessBuilding here (the only list-0 class whose +0x170/+0x180 are code, see above) and its +0x184
   // sub_422224 is a plain `ret` (0x422243). sub_4025b8 never reads either slot.
-  const eax_2 = esi.vt174(eax_1, edi);
+  const eax_2 = esi.getResidentSpending(eax_1, edi);
   // 0x402541..0x402547: push eax; ecx = [ebp-8]; call [vt+0x174]; its eax is returned
   return var_8.vt174(eax_2);
 }
@@ -203,7 +203,7 @@ export function sub_4025f0(arg1) {
 export function sub_402640(arg1) {
   const ebx = arg1;                           // 0x402644: mov ebx, ecx
   // 0x402646..0x40264e: push 0; push 0; ecx = ebx; call [vt+0x174] (for this class sub_4025b8, ret 8: balanced)
-  const eax = ebx.vt174(0, 0);
+  const eax = ebx.getResidentSpending(0, 0);
   // 0x402654..0x402663: push eax; push dword [ebx+0x44]; push 0x47576a; push 0x4a0bbc; call sub_46956c (sprintf)
   // 0x47576a = "Building\nInhabitants %u\nSpending %u" (crt-library.md Appendix A); add esp, 0x10
   sub_46956c(G.data_4a0bbc, 0x47576a, ebx.field_0x44, eax);
@@ -225,7 +225,7 @@ export function sub_402680(arg1, arg2, arg3) {
   // 0x40269c..0x4026ad: push -1; push 0x1e8; push 0x113; ecx = [ebp-4]; call [vt+0x68].
   // vt+0x68 = sub_4025f0 (plain ret, no stack slots; _vtables.json: only 0x475790 has sub_402680 at +0x10),
   // so these three dwords stay on the stack and become sub_437780's stack args 2..4 (sub_437780 ret 0x10).
-  const eax = var_4.vt68();
+  const eax = var_4.getSpriteId();
   // 0x4026b0..0x4026b4: cwde; push eax; ecx = esi; call sub_437780; its eax is returned
   return sub_437780(esi, i16(eax), 0x113, 0x1e8, -1);
 }

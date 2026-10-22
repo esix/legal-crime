@@ -22,11 +22,11 @@ export function sub_42ed10(arg1) {
   if (ecx) {                              // 0x42ed29: je 0x42edda
     if (ecx.vt54()) {          // 0x42ed2f..0x42ed36: call [vt+0x54]; test eax, eax; je 0x42edda
       // 0x42ed3c..0x42ed49: ecx = [[ebp-4]]; call [vt+0x12c]; ebx = eax
-      let ebx = var_8.field_0x28.vt12c();
+      let ebx = var_8.field_0x28.getHostObject();
       // 0x42ed4b..0x42ed54: ecx = ebx; call [vt+0]; cmp eax, 5; je 0x42edda
       if (ebx.vt0() !== 5) {
         // 0x42ed5a..0x42ed67: ecx = [[ebp-4]]; call [vt+0x12c]; ebx = eax
-        ebx = var_8.field_0x28.vt12c();
+        ebx = var_8.field_0x28.getHostObject();
         const esi = ebx.vt88();   // 0x42ed69..0x42ed73: ecx = ebx; call [vt+0x88]; esi = eax
         if (esi) {                        // 0x42ed75..0x42ed77: test esi, esi; je 0x42edda
           let edi = 0;                    // 0x42ed79: xor edi, edi
@@ -48,7 +48,7 @@ export function sub_42ed10(arg1) {
                   // which is never 5 at the nine non-CCadillac call sites (0x4041b1 / 0x4044ec: 0;
                   // 0x4041f1 / 0x40452c: 1; 0x41fcc7 / 0x420097: 7; 0x467fb6: 2; 0x427609 only when the type != 5 by
                   // 0x4275c8; 0x4675da only when the word != 5 by 0x46758a); CCadillac's ctor passes 5 (0x42edfa).
-                  if (ebx.vt1fc(var_8.field_0x28)) {   // 0x42edbc..0x42edbe: test eax, eax; je 0x42edc5
+                  if (ebx.boardPassenger(var_8.field_0x28)) {   // 0x42edbc..0x42edbe: test eax, eax; je 0x42edc5
                     edi = 1;              // 0x42edc0: mov edi, 1
                   }
                 }

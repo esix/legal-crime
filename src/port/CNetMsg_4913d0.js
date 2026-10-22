@@ -28,20 +28,20 @@ export function sub_463b04(arg1, s0) {
   // 0x463b0e..0x463b17: push 0; push 4; push 1; ecx = [ebp+0x8]; call sub_43aef0 (ret 4: pops only the 1).
   // The dwords 4 and 0 (pushed at 0x463b10/0x463b0e) stay on the stack as the args of [edx] (§7a stack-sharing).
   const esi = sub_43aef0(s0, 1);                      // 0x463b1c: mov esi, eax
-  let ebx = esi.vt0(4, 0);               // 0x463b1e..0x463b24: mov ecx, esi; mov edx, [esi]; call [edx]; mov ebx, eax
+  let ebx = esi.seek(4, 0);               // 0x463b1e..0x463b24: mov ecx, esi; mov edx, [esi]; call [edx]; mov ebx, eax
   if (ebx === 0) {                                    // 0x463b26..0x463b28: test ebx, ebx; jne 0x463b38
     return 1;                                         // 0x463b2a: mov eax, 0x1; ret 0x4
   }
   // 0x463b38..0x463b3b: mov edi, [ebp-0x4]; add edi, 0x8 (edi = &this->+0x8)
   do {
     // 0x463b3e..0x463b4a: ecx = ebx; call [[ebx]+0x18c]; cmp eax, [edi]; jne 0x463b62
-    if ((ebx.vt18c() | 0) === var_4.field_0x8) {
+    if ((ebx.getUnitType() | 0) === var_4.field_0x8) {
       // 0x463b4c..0x463b55: call [[ebx]+0x54]; test eax, eax; je 0x463b62
-      if (ebx.vt54() !== 0) {
+      if (ebx.isAlive() !== 0) {
         return 0;                                     // 0x463b57: xor eax, eax; ret 0x4
       }
     }
-    ebx = esi.vt0(5, 0);                 // 0x463b62..0x463b6c: push 0; push 5; ecx = esi; call [[esi]]; mov ebx, eax
+    ebx = esi.seek(5, 0);                 // 0x463b62..0x463b6c: push 0; push 5; ecx = esi; call [[esi]]; mov ebx, eax
   } while (ebx !== 0);                                // 0x463b6e..0x463b70: test ebx, ebx; jne 0x463b3e
   return 1;                                           // 0x463b72: jmp 0x463b2a (mov eax, 0x1)
 }

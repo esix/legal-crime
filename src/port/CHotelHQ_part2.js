@@ -49,23 +49,23 @@ export function sub_415ff0(ecx, s0, s1) {
     return eax;                                            // 0x41604e: jmp 0x416033 (ret 0x8)
   }
   if (di === 0x14) {                                       // 0x4163ce..0x4163d2: cmp di, 0x14; je 0x416050
-    eax = esi.field_0x14.vt104();    // 0x416050..0x416055: ecx = [esi+0x14]; call [edx+0x104]
+    eax = esi.field_0x14.isFbiRaidActive();    // 0x416050..0x416055: ecx = [esi+0x14]; call [edx+0x104]
     if (eax !== 0) return eax;                             // 0x41605b..0x41605d: test eax, eax; jne 0x416033
     eax = ebx.vtbc(0x11);                     // 0x41605f..0x416065: push 0x11; ecx = ebx; call [edx+0xbc]
     if (eax === 0) return eax;                             // 0x41606b..0x41606d: test eax, eax; je 0x416033
-    eax = esi.field_0x14.vt118();    // 0x41606f..0x416074: ecx = [esi+0x14]; call [eax+0x118]
+    eax = esi.field_0x14.startFbiRaid();    // 0x41606f..0x416074: ecx = [esi+0x14]; call [eax+0x118]
     return eax;                                            // 0x41607a: jmp 0x416033
   }
   if (di === 0x15) {                                       // 0x4163d8..0x4163dc: cmp di, 0x15; je 0x41607c
-    eax = esi.field_0x14.vt100();    // 0x41607c..0x416081: call [edx+0x100]
+    eax = esi.field_0x14.isInvestigationActive();    // 0x41607c..0x416081: call [edx+0x100]
     if (eax !== 0) return eax;                             // 0x416087..0x416089: test eax, eax; jne 0x416033
     eax = ebx.vtbc(0x16);                     // 0x41608b..0x416091: push 0x16; ecx = ebx; call [edx+0xbc]
     if (eax === 0) return eax;                             // 0x416097..0x416099: je 0x416033
-    eax = esi.field_0x14.vt10c();    // 0x41609b..0x4160a0: call [eax+0x10c]
+    eax = esi.field_0x14.startInvestigation();    // 0x41609b..0x4160a0: call [eax+0x10c]
     return eax;                                            // 0x4160a6: jmp 0x416033
   }
   if (di === 0x16) {                                       // 0x4163e2..0x4163e6: cmp di, 0x16; je 0x4160a8
-    eax = esi.field_0x14.vtfc();     // 0x4160a8..0x4160ad: call [edx+0xfc]
+    eax = esi.field_0x14.isRumourActive();     // 0x4160a8..0x4160ad: call [edx+0xfc]
     if (eax !== 0) return eax;                             // 0x4160b3..0x4160b5: jne 0x416033
     eax = ebx.vtbc(0x1a);                     // 0x4160bb..0x4160c1: push 0x1a; call [edx+0xbc]
     if (eax === 0) return eax;                             // 0x4160c7..0x4160c9: je 0x416033
@@ -75,13 +75,13 @@ export function sub_415ff0(ecx, s0, s1) {
   if (di === 0x17) {                                       // 0x4163ec..0x4163f0: cmp di, 0x17; je 0x4160df
     eax = ebx.vtbc(0x20);                     // 0x4160df..0x4160e5: push 0x20; call [edx+0xbc]
     if (eax === 0) return eax;                             // 0x4160eb..0x4160ed: je 0x416033
-    eax = esi.field_0x14.vt110();    // 0x4160f3..0x4160f8: call [eax+0x110]
+    eax = esi.field_0x14.exposeAsSnitch();    // 0x4160f3..0x4160f8: call [eax+0x110]
     return eax;                                            // 0x4160fe: jmp 0x416033
   }
   if (di === 0x18) {                                       // 0x4163f6..0x4163fa: cmp di, 0x18; je 0x416103
     eax = ebx.vtbc(0x22);                     // 0x416103..0x416109: push 0x22; call [edx+0xbc]
     if (eax === 0) return eax;                             // 0x41610f..0x416111: je 0x416033
-    eax = esi.field_0x14.vt114();    // 0x416117..0x41611c: call [eax+0x114]
+    eax = esi.field_0x14.announceDeath();    // 0x416117..0x41611c: call [eax+0x114]
     return eax;                                            // 0x416122: jmp 0x416033
   }
   if (di === 0x1a) {                                       // 0x416400..0x416404: cmp di, 0x1a; je 0x416127
@@ -225,12 +225,12 @@ export function sub_415ff0(ecx, s0, s1) {
       if (eax !== 7) {                                     // 0x41648b..0x41648e: cmp eax, 0x7; je 0x4164ae
         eax = ebx.vt78();                       // 0x416490..0x416494: call [edx+0x78]
         if (eax === esi.field_0x14) {                      // 0x416497..0x41649a: cmp eax, [esi+0x14]; jne 0x4164ae
-          eax = ebx.vt1dc();                    // 0x41649c..0x4164a0: call [edx+0x1dc]
+          eax = ebx.isExposed();                    // 0x41649c..0x4164a0: call [edx+0x1dc]
           if (eax === 0) {                                 // 0x4164a6..0x4164a8: test eax, eax; je 0x41661a
             // 0x41661a..0x41661e: push 0; push 0x15; call sub_408a92 (cdecl; its 2 slots are popped by the
             // add esp, 0x14 at 0x416650)
             sub_408a92(0x15, 0);
-            ebx.vt1e0(0x1e8480);              // 0x416623..0x41662c: push 0x1e8480; ecx = ebx; call [eax+0x1e0]
+            ebx.setExposedTime(0x1e8480);              // 0x416623..0x41662c: push 0x1e8480; ecx = ebx; call [eax+0x1e0]
             str = sub_467000(G.data_4a0cc0, 0x11, 0x31);   // 0x416632..0x41663b: push 0x31; push 0x11; ecx = 0x4a0cc0; call sub_467000
             // 0x416640: push eax (str). It survives the call [eax+0x60] (no stack args) and is the third arg of
             // sub_408a70 (§7a stack-sharing, _abi.md §8 sim row 0x41664b).

@@ -51,7 +51,7 @@ export function sub_426a90(arg1, arg2) {
   if (eax && sub_43c184(eax)) {           // 0x426aaa..0x426ab7: test eax; je; ecx = eax; call sub_43c184; test eax; je 0x426ad0
     const esi = sub_43c184(arg1.field_0x8); // 0x426ab9..0x426ac1: ecx = [ebx+8]; call sub_43c184; esi = eax
     // 0x426ac3..0x426ac7: ecx = esi; call [vt+0x8] (player id); 0x426aca: mov word [ebx+0x10], ax
-    arg1.field_0x10 = esi.vt8() & 0xffff;
+    arg1.field_0x10 = esi.getObjectId() & 0xffff;
   } else {
     arg1.field_0x10 = 0;                  // 0x426ad0: mov word [ebx+0x10], 0
   }
@@ -256,7 +256,7 @@ export function sub_426da4(arg1) {
   const var_18 = arg1;                    // 0x426dad: [ebp-0x18] = this
   // 0x426db0..0x426dbb: push dword [this+0x10] (argument-widening read; world vt+4 = sub_43ab22 reads
   // `word [ebp+8]`, ControlsCommands.md §3.1 overlaps); ecx = [this+8] (world); call [vt+0x4]
-  const eax_1 = var_18.field_0x8.vt4(var_18.field_0x10);
+  const eax_1 = var_18.field_0x8.getObjectById(var_18.field_0x10);
   const var_14 = eax_1;                   // 0x426dc0: [ebp-0x14] = eax (player)
   if (!eax_1) {                           // 0x426dbe / 0x426dc3: test eax, eax; je 0x426e7d
     return 0;                             // 0x426e7d: xor eax, eax
@@ -273,7 +273,7 @@ export function sub_426da4(arg1) {
         // 0x426dfb..0x426e03: movsx ecx, si; edx = [[ebp-0xc]]; push dword [edx+2*ecx]
         // (argument-widening read of the int16 element; sub_43ab22 reads only the low word)
         // 0x426e06..0x426e0d: ecx = [[ebp-0x10]] (world); call [vt+0x4]
-        const ebx = var_18.field_0x8.vt4(var_18.field_0x14[(si << 16) >> 16]);
+        const ebx = var_18.field_0x8.getObjectById(var_18.field_0x14[(si << 16) >> 16]);
         if (!ebx) {                       // 0x426e10..0x426e14: ebx = eax; test ebx, ebx; je 0x426e7d
           return 0;
         }
@@ -299,7 +299,7 @@ export function sub_426da4(arg1) {
   do {
     // 0x426e57..0x426e5f: movsx ecx, si; edx = [[ebp-4]]; push dword [edx+2*ecx] (argument-widening read)
     // 0x426e62..0x426e69: ecx = [[ebp-8]] (world); call [vt+0x4]
-    const ebx = var_18.field_0x8.vt4(var_18.field_0x18[(si << 16) >> 16]);
+    const ebx = var_18.field_0x8.getObjectById(var_18.field_0x18[(si << 16) >> 16]);
     if (!ebx) {                           // 0x426e6c..0x426e70: ebx = eax; test ebx, ebx; je 0x426e7d
       return 0;
     }
@@ -347,14 +347,14 @@ export function sub_426ea0(arg1, arg2, arg3, arg4) {
 export function sub_426f10(arg1) {
   // 0x426f16..0x426f1e: push dword [ebx+0x10] (argument-widening read; world vt+4 = sub_43ab22 reads
   // `word [ebp+8]`); ecx = [ebx+8] (world); call [vt+0x4]; eax = its result
-  return arg1.field_0x8.vt4(arg1.field_0x10);
+  return arg1.field_0x8.getObjectById(arg1.field_0x10);
 }
 
 // Port of sub_426f24 — PseudoC-result/sub_426f24.c; ghidra fcn.00426f24.c; disasm 0x426f24
 // vtable slot +0x7c; fastcall (ecx = this), plain `ret` (0x426f3f).
 export function sub_426f24(arg1) {
   sub_43ab50(arg1.field_0x8, arg1);       // 0x426f2a..0x426f2e: push ebx; ecx = [ebx+8] (world); call sub_43ab50 (ret 4)
-  return arg1.vt88();         // 0x426f33..0x426f37: ecx = ebx; call [vt+0x88]; eax = its result
+  return arg1.finishCommand();         // 0x426f33..0x426f37: ecx = ebx; call [vt+0x88]; eax = its result
 }
 
 // Port of sub_426f40 — PseudoC-result/sub_426f40.c; ghidra fcn.00426f40.c; disasm 0x426f40

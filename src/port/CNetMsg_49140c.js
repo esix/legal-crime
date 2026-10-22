@@ -30,15 +30,15 @@ export function sub_463f97(ecx, s0) {
   // (ret 4: pops only the 2 pushed at 0x463fa2). The dwords 4 and 0 (pushed at 0x463fa0/0x463f9f) stay on the
   // stack and are the stack args of the list call [edx] at 0x463fb2 (§7a stack-sharing).
   const esi = sub_43aef0(s0, 2);                    // 0x463fac: mov esi, eax
-  let ebx = esi.vt0(4, 0);             // 0x463fae..0x463fb2: mov ecx, esi; mov edx, [esi]; call [edx]; 0x463fb4: mov ebx, eax
+  let ebx = esi.seek(4, 0);             // 0x463fae..0x463fb2: mov ecx, esi; mov edx, [esi]; call [edx]; 0x463fb4: mov ebx, eax
   // 0x463fb6..0x463fb8: test ebx, ebx; jne 0x463ff0
   while (ebx !== 0) {
     // 0x463ff0..0x463ff9: mov ecx, ebx; mov edx, [ebx]; call [edx+0x54]; test eax, eax; je 0x463ffd
-    if (ebx.vt54() !== 0) {
+    if (ebx.isAlive() !== 0) {
       edi = ((edi + 1) << 16) >> 16;                // 0x463ffb: inc di
     }
     // 0x463ffd..0x464005: push 0; push 5; mov ecx, esi; mov edx, [esi]; call [edx]; 0x464007: mov ebx, eax
-    ebx = esi.vt0(5, 0);
+    ebx = esi.seek(5, 0);
     // 0x464009..0x46400d: test ebx, ebx; jne 0x463ff0; jmp 0x463fba
   }
   // 0x463fba..0x463fbd: test di, di; je 0x463fdb

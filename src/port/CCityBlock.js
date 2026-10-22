@@ -248,7 +248,7 @@ export function sub_420312(arg1, arg2, arg3, arg4) {
                     // 0x420499..0x4204a1: push dword [ebp-0x1c]; mov ecx, [ebp-0x10]; mov ecx, [ecx]; call sub_43a990
                     sub_43a990(var_10.field_0x8, var_1c);
                     // 0x4204a6..0x4204ae: push dword [ebp-0x30]; mov ecx, [ebp-0x1c]; mov edx, [ecx]; call [edx+0x13c]
-                    var_1c.vt13c(var_30);
+                    var_1c.setParentBlock(var_30);
                     ebx = i16(ebx + 1);         // 0x4204b4: inc bx
                     // 0x4204b6..0x4204bf: mov ecx, [ebp-0xc]; mov cx, word [ecx]; cmp cx, bx; jg 0x4203f6 (signed)
                 } while (ro_i16(var_c) > ebx);

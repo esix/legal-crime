@@ -26,14 +26,14 @@ export function sub_420c60(arg1) {
 export function sub_432e80(arg1, arg2) {
   const ebx = arg2;               // 0x432e88: mov ebx, [ebp+8]
   // 0x432e8b..0x432e98: ecx = ebx; call [vt+0x0]; mov ecx, 5; cmp eax, ecx; jne 0x432ead
-  if (ebx.vt0() === 5) {
+  if (ebx.getKind() === 5) {
     // 0x432e9a..0x432eab: ecx = ebx; call [vt+0x18c]; mov ecx, 5; cmp eax, ecx; je 0x432eb8
-    if (ebx.vt18c() === 5) {
+    if (ebx.getUnitType() === 5) {
       return 0;                   // 0x432eb8: xor eax, eax
     }
   }
   // 0x432ead..0x432eb6: ecx = ebx; call [vt+0x0]; cmp eax, 0xc; jne 0x432ec1
-  if (ebx.vt0() === 0xc) {
+  if (ebx.getKind() === 0xc) {
     return 0;                     // 0x432eb8: xor eax, eax
   }
   // 0x432ec1..0x432ec5: push ebx; ecx = [ebp-4] (this); call sub_432e13 (its eax is returned)

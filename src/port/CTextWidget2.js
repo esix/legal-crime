@@ -128,7 +128,7 @@ export function sub_406a95(arg1) {
   if (edx !== edi.field_0x40.field_0x8 && edi.field_0x98 !== 2) {
     // 0x406ad5..0x406ae5: push 0x10; lea edx,[edi+0x40]; push edx; push ecx; push [edi+0x34]; push [edi+0x30];
     //                     push esi; mov ecx,[esi]; call [ecx+0x1c]
-    eax = esi.vt1c(edi.field_0x30, edi.field_0x34, ecx, edi.field_0x40, 0x10);
+    eax = esi.bltFast(edi.field_0x30, edi.field_0x34, ecx, edi.field_0x40, 0x10);
     // 0x406ae8: jmp 0x406b13
   } else {
     ecx = edi.field_0x70.field_0x0;       // 0x406aea: mov ecx, [edi+0x70]
@@ -137,7 +137,7 @@ export function sub_406a95(arg1) {
     if (ecx !== edi.field_0x70.field_0x8 && edi.field_0x98 === 2) {
       // 0x406afb..0x406b10: push 0x10; lea ecx,[edi+0x70]; push ecx; push [edi+0x90]; push [edi+0x34];
       //                     push [edi+0x30]; push esi; mov ecx,[esi]; call [ecx+0x1c]
-      eax = esi.vt1c(edi.field_0x30, edi.field_0x34, edi.field_0x90, edi.field_0x70, 0x10);
+      eax = esi.bltFast(edi.field_0x30, edi.field_0x34, edi.field_0x90, edi.field_0x70, 0x10);
     }
   }
   // 0x406b13
@@ -154,7 +154,7 @@ export function sub_406a95(arg1) {
     eax = (eax + edi.field_0x28) | 0;     // 0x406b39: add eax, [edi+0x28]
     // 0x406b19..0x406b43: push 0x10; push &[edi+0x60]; push [edi+0x90]; push eax (y); push [edi+0x30] (x);
     //                     push esi; mov ecx,[esi]; call [ecx+0x1c]
-    eax = esi.vt1c(edi.field_0x30, eax, edi.field_0x90, edi.field_0x60, 0x10);
+    eax = esi.bltFast(edi.field_0x30, eax, edi.field_0x90, edi.field_0x60, 0x10);
     // 0x406b46: jmp 0x406b75
   } else {
     // 0x406b57..0x406b6b: same thumb position formula
@@ -168,7 +168,7 @@ export function sub_406a95(arg1) {
     eax = (eax + edi.field_0x28) | 0;     // 0x406b6b: add eax, [edi+0x28]
     // 0x406b48..0x406b72: push 0x10; push &[edi+0x60]; push [edi+0x90]; push [edi+0x34] (y); push eax (x);
     //                     push esi; mov ecx,[esi]; call [ecx+0x1c]
-    eax = esi.vt1c(eax, edi.field_0x34, edi.field_0x90, edi.field_0x60, 0x10);
+    eax = esi.bltFast(eax, edi.field_0x34, edi.field_0x90, edi.field_0x60, 0x10);
   }
   // 0x406b75
   ecx = edi.field_0x50.field_0x0;         // 0x406b75: mov ecx, [edi+0x50]
@@ -186,7 +186,7 @@ export function sub_406a95(arg1) {
     eax = (eax - edx) | 0;                // 0x406ba5: sub eax, edx
     // 0x406b88..0x406bab: push 0x10; push &[edi+0x50]; push [edi+0x90]; push y; push eax (x);
     //                     push esi; mov ecx,[esi]; call [ecx+0x1c]
-    eax = esi.vt1c(eax, y, edi.field_0x90, edi.field_0x50, 0x10);
+    eax = esi.bltFast(eax, y, edi.field_0x90, edi.field_0x50, 0x10);
     return eax;                           // 0x406bae: jmp 0x406bf4
   }
   // 0x406bb0
@@ -209,7 +209,7 @@ export function sub_406a95(arg1) {
   ecx = (ecx - edx) | 0;                  // 0x406beb: sub ecx, edx
   // 0x406bc7..0x406bf1: push 0x10; push &[edi+0x80]; push [edi+0x90]; push y_1; push ecx (x);
   //                     push esi; mov ecx,[esi]; call [ecx+0x1c]
-  eax = esi.vt1c(ecx, y_1, edi.field_0x90, edi.field_0x80, 0x10);
+  eax = esi.bltFast(ecx, y_1, edi.field_0x90, edi.field_0x80, 0x10);
   return eax;                             // 0x406bf4..0x406bf8
 }
 

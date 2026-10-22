@@ -57,11 +57,11 @@ export function sub_432aa0(arg1, arg2, arg3, arg4) {
 // PseudoC renders it as fastcall with no stack argument; the asm `ret 0x4` gives one stack slot.
 export function sub_432ae0(arg1, arg2) {
   const ebx = arg1;                       // 0x432ae6: ebx = ecx
-  const esi = ebx.vt78();      // 0x432ae8..0x432aef: ecx = ebx; call [vt+0x78] (GetPlayer); esi = eax
+  const esi = ebx.getIssuingPlayer();      // 0x432ae8..0x432aef: ecx = ebx; call [vt+0x78] (GetPlayer); esi = eax
   // 0x432af1..0x432afb: push dword [[ebx+0x18]] (argument-widening read of int16 element [0]: the 2-byte
   // buffer is read as a dword; world vt+4 = sub_43ab22 reads `word [ebp+8]`, decision X1);
   // ecx = [ebx+8] (world); call [vt+4]
-  const edi = ebx.field_0x8.vt4(ebx.field_0x18[0]);   // 0x432afe: edi = eax
+  const edi = ebx.field_0x8.getObjectById(ebx.field_0x18[0]);   // 0x432afe: edi = eax
   // 0x432b00..0x432b1c: test esi; je | test edi; je | esi->vt[0x54](); je | edi->vt[0x54](); jne 0x432b2a
   if (!esi || !edi || !esi.vt54() || !edi.vt54()) {
     return 1;                             // 0x432b1e..0x432b27: mov eax, 1; ret 4

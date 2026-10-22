@@ -455,7 +455,7 @@ export function sub_410ec3(arg1, s0, s1) {
         return eax;                                       // 0x411d10: jmp 0x411b54
       }
       // 0x4114e0..0x4114fc: push 0; push 4; ecx = this+0x8b8 (CObList); call [vt+0] (sub_4169b0 iterate: first)
-      edi = arg1.field_0x8b8.vt0(4, 0);
+      edi = arg1.field_0x8b8.seek(4, 0);
       eax = edi;                                          // 0x4114fe: mov edi, eax
       if (edi === 0) {                                    // 0x411500: test edi, edi; je 0x411b54
         return eax;
@@ -521,7 +521,7 @@ export function sub_410ec3(arg1, s0, s1) {
         return eax;                                       // 0x411da3: jmp 0x411b54
       }
       // 0x4115a9..0x4115c5: push 0; push 4; ecx = this+0x8b8 (CObList); call [vt+0] (sub_4169b0 iterate: first)
-      edi = arg1.field_0x8b8.vt0(4, 0);
+      edi = arg1.field_0x8b8.seek(4, 0);
       eax = edi;                                          // 0x4115c7: mov edi, eax
       if (edi === 0) {                                    // 0x4115c9: test edi, edi; je 0x411b54
         return eax;
@@ -551,7 +551,7 @@ export function sub_410ec3(arg1, s0, s1) {
     }
     case 0x411660: {                                    // 'E' / 'e': button +0x20[2]
       // 0x411660..0x41167c: push 0; push 4; ecx = this+0x8b8 (CObList); call [vt+0] (sub_4169b0 iterate: first)
-      edi = arg1.field_0x8b8.vt0(4, 0);
+      edi = arg1.field_0x8b8.seek(4, 0);
       eax = edi;                                          // 0x41167e: mov edi, eax
       if (edi === 0) {                                    // 0x411680: test edi, edi; je 0x411b54
         return eax;
@@ -581,7 +581,7 @@ export function sub_410ec3(arg1, s0, s1) {
     }
     case 0x411717: {                                    // 'O' / 'o': button +0x20[5]
       // 0x411717..0x411733: push 0; push 4; ecx = this+0x8b8 (CObList); call [vt+0] (sub_4169b0 iterate: first)
-      edi = arg1.field_0x8b8.vt0(4, 0);
+      edi = arg1.field_0x8b8.seek(4, 0);
       eax = edi;                                          // 0x411735: mov edi, eax
       if (edi === 0) {                                    // 0x411737: test edi, edi; je 0x411b54
         return eax;
@@ -611,7 +611,7 @@ export function sub_410ec3(arg1, s0, s1) {
     }
     case 0x4117ce: {                                    // 'D' / 'd': button +0x20[4], unit [vt+0xbc]
       // 0x4117ce..0x4117ea: push 0; push 4; ecx = this+0x8b8 (CObList); call [vt+0] (sub_4169b0 iterate: first)
-      edi = arg1.field_0x8b8.vt0(4, 0);
+      edi = arg1.field_0x8b8.seek(4, 0);
       eax = edi;                                          // 0x4117ec: mov edi, eax
       if (edi === 0) {                                    // 0x4117ee: test edi, edi; je 0x411b54
         return eax;
@@ -647,7 +647,7 @@ export function sub_410ec3(arg1, s0, s1) {
         return eax;
       }
       // 0x41189e..0x4118ba: push 0; push 4; ecx = this+0x8b8; call [vt+0] (sub_4169b0 iterate: first)
-      edi = arg1.field_0x8b8.vt0(4, 0);
+      edi = arg1.field_0x8b8.seek(4, 0);
       eax = edi;                                        // 0x4118bc: mov edi, eax
       if (edi === 0) {                                  // 0x4118be..0x4118c0: test edi, edi; je 0x411b54
         return eax;
@@ -684,7 +684,7 @@ export function sub_410ec3(arg1, s0, s1) {
       if (lo16u(eax) !== 0) {                           // 0x411963..0x411966: test ax, ax; je 0x411a70
         // Ctrl held: assign the selection to group var_a0.
         // 0x41196c..0x411988: push 0; push 4; ecx = this+0x8b8; call [vt+0] (sub_4169b0 iterate: first)
-        edi = arg1.field_0x8b8.vt0(4, 0);
+        edi = arg1.field_0x8b8.seek(4, 0);
         eax = edi;                                      // 0x41198a: mov edi, eax
         if (edi === 0) {                                // 0x41198c..0x41198e: test edi, edi; je 0x411b54
           return eax;

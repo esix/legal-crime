@@ -85,14 +85,14 @@ export function sub_416940(arg1, arg2) {
     const ebx = arg1;                   // 0x416946: mov ebx, ecx
     let edi = 0;                        // 0x416948: xor edi, edi
     // 0x41694a..0x416951: push edi(0); push 4; mov ecx, ebx; call [vt+8]
-    let esi = ebx.vt8(4, edi);
+    let esi = ebx.seek(4, edi);
     if (esi) {                          // 0x416956..0x416958: test esi, esi; jne 0x416963
         do {
             if (esi === arg2) {         // 0x416963..0x416966: cmp esi, [ebp+8]; jne 0x416971
-                ebx.vt18();  // 0x416968..0x41696c: mov ecx, ebx; call [vt+0x18]
+                ebx.removeCurrent();  // 0x416968..0x41696c: mov ecx, ebx; call [vt+0x18]
                 edi = (edi + 1) & 0xffff;   // 0x41696f: inc di (16-bit; upper half of edi stays 0)
             }
-            esi = ebx.vt8(5, 0);  // 0x416971..0x41697c: push 0; push 5; mov ecx, ebx; call [vt+8]; mov esi, eax
+            esi = ebx.seek(5, 0);  // 0x416971..0x41697c: push 0; push 5; mov ecx, ebx; call [vt+8]; mov esi, eax
         } while (esi);                  // 0x41697e..0x416980: test esi, esi; jne 0x416963
     }
     return edi;                         // 0x41695a: mov eax, edi; ret 4
@@ -103,12 +103,12 @@ export function sub_416940(arg1, arg2) {
 // Returns eax as left by the last call (sub_41f670, or the record's deleting dtor).
 export function sub_416984(arg1) {
     const esi = arg1;                   // 0x416989: mov esi, ecx
-    const ebx = esi.vtc(3, 0);  // 0x41698b..0x416996: push 0; push 3; mov ecx, esi; call [vt+0xc]; mov ebx, eax
+    const ebx = esi.seekRecord(3, 0);  // 0x41698b..0x416996: push 0; push 3; mov ecx, esi; call [vt+0xc]; mov ebx, eax
     // UNVERIFIED: if the CList is empty (word +0xc == 0) sub_41f670 never writes eax (JS: undefined); the original
     // then returns the stale eax = the vt[0xc] result still in eax (= ebx, 0x416996). Callers using this result must be marked.
     let eax = sub_41f670(esi.field_0x4);     // 0x416998..0x41699b: lea ecx, [esi+4]; call sub_41f670 (remove cursor)
     if (ebx) {                          // 0x4169a0..0x4169a2: test ebx, ebx; je 0x4169ac
-        eax = ebx.vt0(1);  // 0x4169a4..0x4169aa: push 1; mov ecx, ebx; call [vt+0] (deleting dtor)
+        eax = ebx.destroy(1);  // 0x4169a4..0x4169aa: push 1; mov ecx, ebx; call [vt+0] (deleting dtor)
     }
     return eax;                         // 0x4169af: ret (eax from the last call)
 }

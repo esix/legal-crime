@@ -213,7 +213,7 @@ export function sub_43a100(arg1, arg2) {
     // 0x43a296..0x43a2a2: push dword [eax]; push 1; push dword [ebx+0x172]; mov ecx, ebx; call sub_43af10 (ret 0xc)
     sub_43af10(arg1, arg1.field_0x172, 1, eax_2.field_0x0);
     // 0x43a2a7..0x43a2af: mov ecx, [ebx+0x15a]; mov edx, [ecx]; call [edx+4] (no stack args)
-    arg1.field_0x15a.vt4();
+    arg1.field_0x15a.seekFirstEvent();
     arg1.field_0x18a = 1;               // 0x43a2b2: mov word [ebx+0x18a], 1
     arg1.field_0x1a6 = 0;               // 0x43a2bb: mov byte [ebx+0x1a6], 0
     arg1.field_0x18c = 1;               // 0x43a2c2: mov word [ebx+0x18c], 1
@@ -319,7 +319,7 @@ export function sub_43a365(arg1, arg2, arg3) {
     // 0x43a4fb..0x43a507: push dword [eax]; push 1; push dword [ebx+0x172]; mov ecx, ebx; call sub_43af10 (ret 0xc)
     sub_43af10(arg1, arg1.field_0x172, 1, eax_2.field_0x0);
     // 0x43a50c..0x43a514: mov ecx, [ebx+0x15a]; mov edx, [ecx]; call [edx+4] (no stack args)
-    arg1.field_0x15a.vt4();
+    arg1.field_0x15a.seekFirstEvent();
     arg1.field_0x18a = 0;               // 0x43a517..0x43a519: xor ecx, ecx; mov word [ebx+0x18a], cx
     arg1.field_0x1a6 = 0;               // 0x43a520: mov byte [ebx+0x1a6], cl
     arg1.field_0x18c = 1;               // 0x43a526: mov word [ebx+0x18c], 1
@@ -420,7 +420,7 @@ export function sub_43a5a7(arg1, arg2, arg3, arg4) {
     // 0x43a739..0x43a745: push dword [eax]; push 1; push dword [ebx+0x172]; mov ecx, ebx; call sub_43af10 (ret 0xc)
     sub_43af10(arg1, arg1.field_0x172, 1, eax_2.field_0x0);
     // 0x43a74a..0x43a752: mov ecx, [ebx+0x15a]; mov edx, [ecx]; call [edx+4] (no stack args)
-    arg1.field_0x15a.vt4();
+    arg1.field_0x15a.seekFirstEvent();
     // 0x43a755: add esp, 4
     if (arg4 === 0) {                   // 0x43a758..0x43a75c: cmp dword [ebp+0x10], 0; jne 0x43a7b6
         arg1.field_0x186 = 0;           // 0x43a75e
@@ -533,9 +533,9 @@ export function sub_43a873(arg1, arg2, arg3) {
 // thiscall (this), ret (0x43a964).
 export function sub_43a946(arg1) {
     // 0x43a94c..0x43a954: mov ecx, [ebx+0x172]; mov eax, [ecx]; call [eax+0x24]
-    arg1.field_0x172.vt24();
+    arg1.field_0x172.onAddedToWorld();
     // 0x43a957..0x43a95f: mov ecx, [ebx+0x15a]; mov eax, [ecx]; call [eax+4]
-    return arg1.field_0x15a.vt4();  // eax = the slot's return value
+    return arg1.field_0x15a.seekFirstEvent();  // eax = the slot's return value
 }
 
 // Port of sub_43a965 — PseudoC-result/sub_43a965.c; ghidra fcn.0043a965.c; disasm 0x43a965
@@ -563,20 +563,20 @@ export function sub_43a990(arg1, arg2) {
     }
     // 0x43a9bc..0x43a9c4: push dword [ebx+0x16]; mov ecx, [ebp+8]; mov eax, [ecx]; call [eax+4].
     // The dword push also covers the +0x18 gap; per decision X1 it is ported as the 16-bit field.
-    arg2.vt4(arg1.field_0x16);
+    arg2.setObjectId(arg1.field_0x16);
     const eax = arg2;                   // 0x43a9c7: mov eax, [ebp+8]
     let ecx = arg1.field_0x16;          // 0x43a9ca: mov cx, word [ebx+0x16]
     arg1.field_0x16 = u16(arg1.field_0x16 + 1);     // 0x43a9ce: inc word [ebx+0x16]
     ecx = ecx & 0xffff;                 // 0x43a9d2: and ecx, 0xffff
     arg1.field_0x12[ecx] = eax;         // 0x43a9d8..0x43a9db: mov edx, [ebx+0x12]; mov [edx+4*ecx], eax
-    eax.vt24();              // 0x43a9de..0x43a9e2: mov ecx, eax; mov edx, [eax]; call [edx+0x24]
+    eax.onAddedToWorld();              // 0x43a9de..0x43a9e2: mov ecx, eax; mov edx, [eax]; call [edx+0x24]
     // 0x43a9e5..0x43a9f1: mov ecx, [ebp+8]; mov eax, [ecx]; call [eax+0xc]; cmp ax, 1; jne 0x43aaea
-    if (lo16u(arg2.vtc()) === 1) {
+    if (lo16u(arg2.getPlacementKind()) === 1) {
         let esi = 0;                    // 0x43a9f7: xor esi, esi
         // 0x43a9f9..0x43aa02: call [vt+0x64]; cwde; mov [ebp-0x28], eax
-        const var_28 = lo16s(arg2.vt64());
+        const var_28 = lo16s(arg2.getFootprintSize());
         // 0x43aa05..0x43aa0d: call [vt+0x60]; mov [ebp-0x20], eax (packed x | y<<16)
-        const var_20 = arg2.vt60();
+        const var_20 = arg2.getPosition();
         let var_24 = lo16s(var_20);     // 0x43aa10..0x43aa14: mov cx, word [ebp-0x20]; mov word [ebp-0x24], cx
         const var_1e = hi16s(var_20);   // word [ebp-0x1e] = high word of [ebp-0x20]
         const var_c = var_24;           // 0x43aa18..0x43aa1b: movsx edx, cx; mov [ebp-0xc], edx
@@ -599,11 +599,11 @@ export function sub_43a990(arg1, arg2) {
                         if (u16(ax) !== 0xea60) {   // 0x43aa71..0x43aa75: cmp ax, 0xea60; je 0x43aa9c
                             // 0x43aa77..0x43aa7f: push eax; mov ecx, ebx; mov edx, [ebx]; call [edx+4]
                             // (sub_43ab22 reads only the low word); mov edi, eax
-                            const edi = arg1.vt4(ax);
+                            const edi = arg1.getObjectById(ax);
                             // 0x43aa81..0x43aa8b: mov ecx, edi; mov edx, [edi]; call [edx+0x8c]; mov esi, eax
-                            esi = edi.vt8c();
+                            esi = edi.getParentBlock();
                             if (esi) {          // 0x43aa8d..0x43aa8f: test esi, esi; je 0x43aa9c
-                                esi.vt84(edi);     // 0x43aa91..0x43aa96: push edi; mov ecx, esi; call [edx+0x84]
+                                esi.removeOccupant(edi);     // 0x43aa91..0x43aa96: push edi; mov ecx, esi; call [edx+0x84]
                             }
                         }
                         // 0x43aa9c..0x43aaaa: mov ecx, [ebp-0x1c]; mov cx, word [ecx]; dec cx; push ecx;
@@ -619,9 +619,9 @@ export function sub_43a990(arg1, arg2) {
             } while (var_24 > var_14);
         }
         // 0x43aacd..0x43aad3: push esi; mov ecx, [ebp+8]; mov edx, [ecx]; call [edx+0x13c]
-        arg2.vt13c(esi);
+        arg2.setParentBlock(esi);
         if (esi) {                      // 0x43aad9..0x43aadb: test esi, esi; je 0x43aaea
-            esi.vt80(arg2);    // 0x43aadd..0x43aae4: push dword [ebp+8]; mov ecx, esi; call [edx+0x80]
+            esi.addOccupant(arg2);    // 0x43aadd..0x43aae4: push dword [ebp+8]; mov ecx, esi; call [edx+0x80]
         }
     }
     // 0x43aaea..0x43aaee: mov ax, word [ebx+0x16]; dec ax. ax-only return (_conventions.md §7a):

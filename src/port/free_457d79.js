@@ -386,7 +386,7 @@ export function sub_45a710(arg1, s0, s1) {
   if (ebx !== 0) {                                   // 0x45a77b..0x45a77d: test ebx, ebx; je 0x45a7bc
     do {
       // ---- 0x45a77f
-      eax = ebx.vt9c();                   // 0x45a77f..0x45a783: ecx = ebx; call [vt+0x9c]
+      eax = ebx.isListed();                   // 0x45a77f..0x45a783: ecx = ebx; call [vt+0x9c]
       if ((eax & 0xffff) === 0) {                    // 0x45a789..0x45a78c: test ax, ax; jne 0x45a7ac
         eax = sub_41f670(var_10);                    // 0x45a78e..0x45a791: ecx = [ebp-0x10]; call sub_41f670
         if (ebx !== 0) {                             // 0x45a796..0x45a798: test ebx, ebx; je 0x45a7a2

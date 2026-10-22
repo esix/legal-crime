@@ -44,8 +44,8 @@ export function sub_4289e8(arg1, arg2) {
   const esi = arg1;                       // 0x4289f1: mov esi, ecx
   // 0x4289f3..0x4289fd: ecx = [esi+0x14]; push dword [ecx] (int16 element, argument-widening read);
   //                     ecx = [esi+8] (world); call [vt+0x4]
-  const ebx = esi.field_0x8.vt4(esi.field_0x14[0]);   // 0x428a00: mov ebx, eax
-  const edi = esi.vt78();      // 0x428a02..0x428a09: ecx = esi; call [vt+0x78] (GetPlayer); mov edi, eax
+  const ebx = esi.field_0x8.getObjectById(esi.field_0x14[0]);   // 0x428a00: mov ebx, eax
+  const edi = esi.getIssuingPlayer();      // 0x428a02..0x428a09: ecx = esi; call [vt+0x78] (GetPlayer); mov edi, eax
   if (!ebx || !edi) {                     // 0x428a0b..0x428a11: test ebx, ebx; je 0x428a13; test edi, edi; jne 0x428a21
     return 1;                             // 0x428a13: mov eax, 1
   }
@@ -58,19 +58,19 @@ export function sub_4289e8(arg1, arg2) {
     ebx.vt9c(esi);
   }
   // 0x428a4d..0x428a51: ecx = ebx; call [vt+0xf4]; 0x428a57: push eax
-  const eax_1 = ebx.vtf4();
+  const eax_1 = ebx.getHitPoints();
   // 0x428a58..0x428a5c: ecx = ebx; call [vt+0xf8]; 0x428a62..0x428a64: mov ecx, eax; pop eax
-  const ecx_1 = ebx.vtf8();
+  const ecx_1 = ebx.getMaxHitPoints();
   if (eax_1 === ecx_1) {                  // 0x428a65..0x428a67: cmp eax, ecx; je 0x428b3f
-    esi.vt88();                // 0x428b3f..0x428b43: ecx = esi; call [vt+0x88]
+    esi.finishCommand();                // 0x428b3f..0x428b43: ecx = esi; call [vt+0x88]
     ebx.vt9c(0);             // 0x428b49..0x428b4f: push 0; ecx = ebx; call [vt+0x9c]
     return 1;                             // 0x428b55: mov eax, 1
   }
   const eax_2 = sub_416790();             // 0x428a6d: call sub_416790 (returns 0x3c); 0x428a72: push eax
   // 0x428a73..0x428a77: ecx = ebx; call [vt+0xf8]; 0x428a7d..0x428a7f: mov ecx, eax; push ecx
-  const ecx_2 = ebx.vtf8();
+  const ecx_2 = ebx.getMaxHitPoints();
   // 0x428a80..0x428a84: ecx = ebx; call [vt+0xf4]; 0x428a8a: pop ecx
-  const eax_3 = ebx.vtf4();
+  const eax_3 = ebx.getHitPoints();
   const ecx_3 = (ecx_2 - eax_3) | 0;      // 0x428a8b: sub ecx, eax
   // 0x428a8d..0x428a8e: pop eax (= sub_416790 result); mul ecx (unsigned; low 32 bits in eax)
   // 0x428a90..0x428a97: mov ecx, 5; xor edx, edx (high half discarded); div ecx (unsigned)
@@ -89,7 +89,7 @@ export function sub_4289e8(arg1, arg2) {
   // 0x428ad6..0x428ade: push 0; push 5; ecx = ebx; call [vt+0xec]
   ebx.vtec(5, 0);
   // 0x428ae4..0x428ae8: ecx = ebx; call [vt+0x160]
-  const eax_6 = ebx.vt160();
+  const eax_6 = ebx.getRepairCost();
   edi.vt6c(eax_6);           // 0x428aee..0x428af3: push eax; ecx = edi; call [vt+0x6c]
   // 0x428af6..0x428aff: lea ecx,[ebp-0xc]; push ecx; ecx = [[ebp-4]] (world); call sub_43c150 (ret 4)
   // 0x428b04..0x428b06: mov ecx, eax; call sub_403430; 0x428b0b: push eax

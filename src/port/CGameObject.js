@@ -41,7 +41,7 @@ export function sub_402850(arg1) {
 // Slot +0x1c: forwards to this->vt[+0x18](). fastcall (ecx = this).
 export function sub_4028a0(arg1) {
     // 0x4028a3: push eax; 0x4028a4: [ebp-4] = ecx; 0x4028a7: ecx = [ebp-4]; 0x4028aa: eax = [ecx]
-    return arg1.vt18();     // 0x4028ac: call dword ptr [eax+0x18]; eax passes through
+    return arg1.getTypeName();     // 0x4028ac: call dword ptr [eax+0x18]; eax passes through
     // 0x4028b2: ret
 }
 

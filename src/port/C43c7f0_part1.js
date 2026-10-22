@@ -72,17 +72,17 @@ export function sub_43c891(arg1) {
   sub_4072c0(G.data_477994, 0);                       // 0x43c8a5..0x43c8ad: push 0x0; ecx = [0x477994]; call sub_4072c0
   let ecx = ebx.field_0x0;                            // 0x43c8b2: mov ecx, [ebx]
   if (ecx !== 0) {                                    // 0x43c8b4..0x43c8b6: test ecx, ecx; je 0x43c8c4
-    ecx.vt8();                             // 0x43c8b8..0x43c8bb: push ecx; call [[ecx]+0x8] (Release)
+    ecx.release();                             // 0x43c8b8..0x43c8bb: push ecx; call [[ecx]+0x8] (Release)
     ebx.field_0x0 = 0;                                // 0x43c8be: mov dword [ebx], 0x0
   }
   ecx = ebx.field_0x4;                                // 0x43c8c4: mov ecx, [ebx+0x4]
   if (ecx !== 0) {                                    // 0x43c8c7..0x43c8c9: test ecx, ecx; je 0x43c8d8
-    ecx.vt8();                             // 0x43c8cb..0x43c8ce: push ecx; call [[ecx]+0x8] (Release)
+    ecx.release();                             // 0x43c8cb..0x43c8ce: push ecx; call [[ecx]+0x8] (Release)
     ebx.field_0x4 = 0;                                // 0x43c8d1: mov dword [ebx+0x4], 0x0
   }
   ecx = ebx.field_0x8;                                // 0x43c8d8: mov ecx, [ebx+0x8]
   if (ecx !== 0) {                                    // 0x43c8db..0x43c8dd: test ecx, ecx; je 0x43c8ec
-    ecx.vt8();                             // 0x43c8df..0x43c8e2: push ecx; call [[ecx]+0x8] (Release)
+    ecx.release();                             // 0x43c8df..0x43c8e2: push ecx; call [[ecx]+0x8] (Release)
     ebx.field_0x8 = 0;                                // 0x43c8e5: mov dword [ebx+0x8], 0x0
   }
   if (ebx.field_0xc !== 0) {                          // 0x43c8ec..0x43c8f0: cmp dword [ebx+0xc], 0x0; je 0x43c90e

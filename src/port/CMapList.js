@@ -45,7 +45,7 @@ export function sub_448350(arg1) {
     do {
       sub_41f670(esi.field_0x0);    // 0x448366..0x448368: mov ecx, esi; call 0x41f670
       if (ebx !== 0) {              // 0x44836d: test ebx, ebx; je 0x448379
-        ebx.vt0(1);    // 0x448371..0x448377: push 1; mov ecx, ebx; call [[ebx]]
+        ebx.destroy(1);    // 0x448371..0x448377: push 1; mov ecx, ebx; call [[ebx]]
       }
       ebx = sub_41f3c2(esi.field_0x0, 4); // 0x448379..0x44837d: push 4; mov ecx, esi; call 0x41f3c2
     } while (ebx !== 0);            // 0x448384: test ebx, ebx; jne 0x448366
@@ -130,7 +130,7 @@ export function sub_4483d4(arg1) {
           state = 0x44850b; continue;
         }
         if (ebx !== 0) {            // 0x448479: test ebx, ebx; je 0x448485
-          ebx.vt0(1);  // 0x44847d..0x448483: push 1; mov ecx, ebx; call [[ebx]]
+          ebx.destroy(1);  // 0x44847d..0x448483: push 1; mov ecx, ebx; call [[ebx]]
         }
         state = 0x448485; continue;
       case 0x448485:

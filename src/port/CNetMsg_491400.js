@@ -28,18 +28,18 @@ export function sub_463f00(ecx, s0) {
   // (ret 4: pops only the 1 pushed at 0x463f0e). The dwords 4 and 0 (pushed at 0x463f0c/0x463f0a) stay on the
   // stack and are the stack args of the list call [edx] at 0x463f1e (§7a stack-sharing).
   const esi = sub_43aef0(s0, 1);                    // 0x463f18: mov esi, eax
-  let ebx = esi.vt0(4, 0);             // 0x463f1a..0x463f1e: mov ecx, esi; mov edx, [esi]; call [edx]; 0x463f20: mov ebx, eax
+  let ebx = esi.seek(4, 0);             // 0x463f1a..0x463f1e: mov ecx, esi; mov edx, [esi]; call [edx]; 0x463f20: mov ebx, eax
   if (ebx === 0) {                                  // 0x463f22..0x463f24: test ebx, ebx; jne 0x463f34
     return 0x1;                                     // 0x463f26..0x463f31: mov eax, 1; ret 0x4
   }
   const edi = var_4;                                // 0x463f34..0x463f37: mov edi, [ebp-0x4]; add edi, 0x4 (&this->field_0x4)
   do {
     // 0x463f3a..0x463f43: mov ecx, ebx; mov edx, [ebx]; call [edx+0x78]; cmp eax, [edi]; jne 0x463f50
-    if (ebx.vt78() === edi.field_0x4) {
+    if (ebx.getOwner() === edi.field_0x4) {
       return 0;                                     // 0x463f45..0x463f4d: xor eax, eax; ret 0x4
     }
     // 0x463f50..0x463f58: push 0; push 5; mov ecx, esi; mov edx, [esi]; call [edx]; 0x463f5a: mov ebx, eax
-    ebx = esi.vt0(5, 0);
+    ebx = esi.seek(5, 0);
   } while (ebx !== 0);                              // 0x463f5c..0x463f5e: test ebx, ebx; jne 0x463f3a
   return 0x1;                                       // 0x463f60: jmp 0x463f26 -> mov eax, 1; ret 0x4
 }

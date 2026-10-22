@@ -39,12 +39,12 @@ export function sub_45d0e6(ecx) {
     // and 0x45d0f4 (0) are the arguments of the following virtual call.
     const esi = sub_43aef0(edi.field_0xc, 0x2);
     // 0x45d102..0x45d108: mov esi, eax; mov ecx, esi; mov edx, [esi]; call [edx] (args 4, 0 from 0x45d0f6/0x45d0f4)
-    let ebx = esi.vt0(0x4, 0x0);
+    let ebx = esi.seek(0x4, 0x0);
     // 0x45d10a..0x45d115: mov ebx, eax; test ebx, ebx; je 0x45d12e; mov ecx, [edi+0x8]; cmp ecx, ebx; je 0x45d12e
     if (ebx !== 0 && edi.field_0x8 !== ebx) {
         do {
             // 0x45d117..0x45d11f: push 0x0; push 0x5; mov ecx, esi; mov edx, [esi]; call [edx]
-            ebx = esi.vt0(0x5, 0x0);
+            ebx = esi.seek(0x5, 0x0);
             if (ebx === 0) {            // 0x45d121..0x45d125: mov ebx, eax; test ebx, ebx; je 0x45d12e
                 break;
             }
@@ -53,7 +53,7 @@ export function sub_45d0e6(ecx) {
     }
     const ecx2 = edi.field_0x8;         // 0x45d12e: mov ecx, [edi+0x8]
     if (ecx2 === ebx) {                 // 0x45d131..0x45d133: cmp ecx, ebx; jne 0x45d13f
-        return ecx2.vt74(); // 0x45d135..0x45d137: mov eax, [ecx]; call [eax+0x74]; 0x45d13e: ret
+        return ecx2.getName(); // 0x45d135..0x45d137: mov eax, [ecx]; call [eax+0x74]; 0x45d13e: ret
     }
     return 0;                           // 0x45d13f: xor eax, eax; 0x45d145: ret
 }

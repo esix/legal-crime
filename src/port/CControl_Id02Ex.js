@@ -104,10 +104,10 @@ export function sub_4043d0(arg1, arg2) {
   if ((eax_1 & 0xffff) !== 0) {           // 0x40444f..0x404452: test ax, ax; je 0x40445d
     sub_43b626(arg1.field_0x8, esi);      // 0x404454..0x404458: push esi; ecx = [ebx+8]; call sub_43b626 (ret 4)
   }
-  esi.vt78(arg1.field_0x13); // 0x40445d..0x404465: lea ecx,[ebx+0x13]; push ecx; ecx = esi; call [vt+0x78]
+  esi.setName(arg1.field_0x13); // 0x40445d..0x404465: lea ecx,[ebx+0x13]; push ecx; ecx = esi; call [vt+0x78]
   // 0x404468..0x40446f: push dword [ebx+0x7e] (int16 widened push reading 2 bytes past the 0x80-byte object;
   //                     slot +0x94 = sub_432c20 reads only `word [ebp+8]` @0x432c27); ecx = esi; call [vt+0x94]
-  esi.vt94(arg1.field_0x7e);
+  esi.setEpisodeId(arg1.field_0x7e);
   const cx = arg1.field_0x7c;             // 0x404475: mov cx, word [ebx+0x7c]
   if (cx > 0) {                           // 0x404479..0x40447c: test cx, cx; jle 0x404489 (signed)
     // 0x40447e..0x404483: push ecx (low word = field_0x7c, high word = high half of esi from 0x40446b);
@@ -119,7 +119,7 @@ export function sub_4043d0(arg1, arg2) {
     // cx > 0 implies field_0x12 == 1. CPlayer gets here only if world +0x18a != field_0x10 (always 1: push 1 @0x46730d /
     // 0x46734c) for an .epi PLAYER line with a positive second number; whether that occurs depends on +0x18a at
     // load time (0x43a771 / 0x43a77c / 0x43b5c9), i.e. on the network role.
-    esi.vt160(cx);
+    esi.applyDifficulty(cx);
   }
   if (arg1.field_0x78 !== 0) {            // 0x404489..0x40448d: cmp dword [ebx+0x78], 0; je 0x404543
     let edi = sub_46a378(0x50);           // 0x404493..0x40449d: push 0x50; call operator new; add esp, 4
@@ -150,7 +150,7 @@ export function sub_4043d0(arg1, arg2) {
     sub_43a990(arg1.field_0x8, var_10);   // 0x404534..0x40453c: push [ebp-0x10]; ecx = world; call sub_43a990
     // 0x404541: jmp 0x404572
   } else {
-    esi.vt9c(0);             // 0x404543..0x404549: push 0; ecx = esi; call [vt+0x9c]
+    esi.setBribePanelEnabled(0);             // 0x404543..0x404549: push 0; ecx = esi; call [vt+0x9c]
     let edi = sub_46a378(0x8);            // 0x40454f..0x404559: push 8; call operator new; add esp, 4
     if (edi) {                            // 0x40455b..0x40455d: test edi, edi; je 0x404569
       zeroInit(edi, 'CNetMsg_491400');    // decision X2 (ctor sub_463ee0, vtable 0x491400)

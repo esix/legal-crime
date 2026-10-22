@@ -58,7 +58,7 @@ function game(needAliveLocal = true) {
     const local = sub_43c184(world);
     if (!local) { err('no local player in this world (CWorld +0x162 is NULL)'); return null; }
     // Player slot +0x54 = sub_432b60 (alive flag +0x88, Players.md slot table).
-    if (needAliveLocal && !local.vt54()) { err('the local player has been eliminated'); return null; }
+    if (needAliveLocal && !local.isAlive()) { err('the local player has been eliminated'); return null; }
     return { app, world, local };
 }
 
@@ -67,7 +67,7 @@ function game(needAliveLocal = true) {
 function worldList(world, k) {
     const list = sub_43aef0(world, k);
     const out = [];
-    for (let o = list.vt0(4, 0); o; o = list.vt0(5, 0)) out.push(o);
+    for (let o = list.seek(4, 0); o; o = list.seek(5, 0)) out.push(o);
     return out;
 }
 
@@ -145,8 +145,8 @@ function troopAnchor(g) {
     const scr = g.app.field_0x4c;
     if (scr && scr.field_0x8b8) {
         const sel = scr.field_0x8b8;
-        for (let o = sel.vt0(4, 0); o; o = sel.vt0(5, 0)) {
-            if (o.vt78() === g.local) return { obj: o, what: 'selected object' };   // vt+0x78 = owner
+        for (let o = sel.seek(4, 0); o; o = sel.seek(5, 0)) {
+            if (o.getOwner() === g.local) return { obj: o, what: 'selected object' };   // vt+0x78 = owner
         }
     }
     const hq = g.local.vt8c();
@@ -189,19 +189,19 @@ function win() {
     const g = game(); if (!g) return false;
     const { app, world, local } = g;
     if (app.field_0xd884) return err('win: a game dialog is already open (CApp +0xd884); close it first');
-    const rivals = worldList(world, 2).filter((p) => p !== local && p.vt54());   // list 2 = players
+    const rivals = worldList(world, 2).filter((p) => p !== local && p.isAlive());   // list 2 = players
     for (const p of rivals) {
-        const hq = p.vt8c();                    // CPlayer slot +0x8c sub_431e63: find the player's HQ
-        if (hq && Object.getPrototypeOf(hq) === CHotelHQ.prototype && hq.vt54()) {
+        const hq = p.findHeadquarters();                    // CPlayer slot +0x8c sub_431e63: find the player's HQ
+        if (hq && Object.getPrototypeOf(hq) === CHotelHQ.prototype && hq.isAlive()) {
             // CHotelHQ slot +0xec = sub_438710 (HP += int16 delta, clamped); at 0 HP it calls slot +0xfc =
             // sub_415f20 (HQ destroyed: messages, then sub_43b677(world, owner) @0x415fae).
             let guard = 4;
-            while (hq.vt54() && guard--) {
-                const hp = hq.vtf4();              // slot +0xf4 sub_4387c0: current HP (uint16)
-                hq.vtec(-Math.min(hp, 0x7fff), 0);   // s0 is read as a word (0x438717)
+            while (hq.isAlive() && guard--) {
+                const hp = hq.getHitPoints();              // slot +0xf4 sub_4387c0: current HP (uint16)
+                hq.adjustHitPoints(-Math.min(hp, 0x7fff), 0);   // s0 is read as a word (0x438717)
             }
         }
-        if (p.vt54()) {
+        if (p.isAlive()) {
             // No CHotelHQ (or it did not eliminate the owner): the elimination the game applies on bankruptcy,
             // CPlayer slot +0x6c sub_430860 @0x4308d6: sub_43b677(world, player).
             sub_43b677(world, p);
@@ -237,7 +237,7 @@ function killEnemyUnits() {
         // Unit slot +0xec = sub_42bc00 (take damage -> sub_438710; at 0 HP slot +0xfc sub_42b8a3 = death, killer 0
         // handled there @0x42b8df / 0x42b96e).
         let guard = 4;
-        while (u.vt54() && guard--) u.vtec(-Math.min(u.vtf4(), 0x7fff), 0);
+        while (u.vt54() && guard--) u.vtec(-Math.min(u.getHitPoints(), 0x7fff), 0);
     }
     log('killed ' + victims.length + ' enemy unit(s)');
     return victims.length;
@@ -248,8 +248,8 @@ function heal() {
     const units = ownedUnits(g.world, (owner) => owner === g.local);
     let n = 0;
     for (const u of units) {
-        const max = u.vtf8();                       // slot +0xf8 sub_42ca90: max HP
-        if (u.vtf4() >= max) continue;
+        const max = u.getMaxHitPoints();                       // slot +0xf8 sub_42ca90: max HP
+        if (u.getHitPoints() >= max) continue;
         // Same call as the unit's own regeneration in sub_42a535 @0x42a690: sub_438710(unit, +delta, 0)
         // (adds and clamps to slot +0xf8).
         sub_438710(u, Math.min(max, 0x7fff), 0);
@@ -272,7 +272,7 @@ function revealPass(quiet) {
     const world = app && app.field_0xd878;
     if (!world || !sub_43c184(world)) { if (!quiet) err('revealMap: no mission is running'); return false; }
     const seen = new Set();   // multi-cell buildings: the vision loop would call them once per cell; once is enough
-    const touch = (o) => { if (!o || seen.has(o)) return; seen.add(o); o.vtd8(); o.vte0(); };
+    const touch = (o) => { if (!o || seen.has(o)) return; seen.add(o); o.vtd8(); o.updateRelation(); };
     const W = i16(world.field_0x6), H = i16(world.field_0x8);   // map bounds used by sub_43bfb0
     for (let y = 0; y < H; y++) {
         for (let x = 0; x < W; x++) {

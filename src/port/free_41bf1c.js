@@ -485,14 +485,14 @@ export function sub_427be3(s0, s1, s2) {
         // 0x427bf8: push [ebp+0xc] (s1, left for slot 0x15c); 0x427bfb..0x427c00: push [ebp+0x10]; call 0x43ab00
         const eax1 = sub_43ab00(ebx, s2);
         // 0x427c05..0x427c0a: push eax; mov ecx, ebx; mov eax,[ebx]; call [eax+0x4]
-        const blk = ebx.vt4(eax1);
+        const blk = ebx.getObjectById(eax1);
         // Split of the 2 pushed slots: ebx is a CWorld. It is used as `this` of the direct CWorld methods
         // sub_43bfb0 (0x427bef; reads the world dims +0x6/+0x8) and sub_43ab00 (0x427c00; reads the grid +0xe);
         // vtable 0x48d2f0 (CWorld, stored only by its ctors/dtor 0x43a12a/0x43a38f/0x43a5d0/0x43a7cb) is the only
         // vtable whose slot +0x4 is sub_43ab22 (ret 4 @0x43ab43 / 0x43ab4b); _vtables.json has no class derived from CWorld.
         // So slot +0x4 pops eax and slot 0x15c pops s1 (_abi.json indirect_call_pops_unproven: 2 settled this way).
         // 0x427c0d..0x427c11: mov ecx, eax; mov eax,[ecx]; call [eax+0x15c]
-        if (blk.vt15c(s1) !== 0) {         // 0x427c17: test eax,eax; je 0x427c23
+        if (blk.canBeEnteredBy(s1) !== 0) {         // 0x427c17: test eax,eax; je 0x427c23
             return 1;                                   // 0x427c1b: mov eax, 1
         }
     }

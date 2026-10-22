@@ -76,22 +76,22 @@ export function sub_432e13(arg1, arg2) {
   // pops nothing (plain `ret` at 0x402990), so the pushed 4, 0 stay on the stack and become the
   // stack args of the following call [esi.vt+0x0] (CObList sub_4169b0, ret 8).
   // sub_402980's own ABI is (ecx) only, so it is called with arg1 alone (the pushes are not its params).
-  const esi = arg1.vt88();
+  const esi = arg1.getOccupantList();
   // 0x432e2b..0x432e31: esi = eax; ecx = esi; call [vt+0x0] (no new pushes: args are the leftover 4, 0)
-  let ebx = esi.vt0(4, 0);
+  let ebx = esi.seek(4, 0);
   if (!ebx) {                     // 0x432e33..0x432e37: ebx = eax; test ebx, ebx; jne 0x432e46
     return 1;                     // 0x432e39: mov eax, 0x1
   }
   for (;;) {
     // 0x432e46..0x432e4f: ecx = ebx; call [vt+0x54]; test eax, eax; je 0x432e69
-    if (ebx.vt54()) {
+    if (ebx.isAlive()) {
       // 0x432e51..0x432e5d: ecx = ebx; call [vt+0x11c]; test eax, eax; je 0x432e69
-      if (ebx.vt11c()) {
+      if (ebx.isUnderAttack()) {
         return 0;                 // 0x432e5f: xor eax, eax
       }
     }
     // 0x432e69..0x432e71: push 0; push 5; ecx = esi; call [vt+0x0]
-    ebx = esi.vt0(5, 0);
+    ebx = esi.seek(5, 0);
     if (!ebx) {                   // 0x432e73..0x432e79: ebx = eax; test ebx, ebx; jne 0x432e46; jmp 0x432e39
       return 1;                   // 0x432e39: mov eax, 0x1
     }

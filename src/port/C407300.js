@@ -59,12 +59,12 @@ export function sub_407397(arg1) {
   const esi = eax;
   let ecx = ebx.field_0x0;                            // 0x4073ab: mov ecx, [ebx]
   if (ecx !== 0) {                                    // 0x4073ad..0x4073af: test ecx, ecx; je 0x4073bd
-    eax = ecx.vt8();                       // 0x4073b1..0x4073b4: push ecx; call [[ecx]+0x8] (Release)
+    eax = ecx.release();                       // 0x4073b1..0x4073b4: push ecx; call [[ecx]+0x8] (Release)
     ebx.field_0x0 = 0;                                // 0x4073b7: mov dword [ebx], 0x0
   }
   ecx = ebx.field_0x4;                                // 0x4073bd: mov ecx, [ebx+0x4]
   if (ecx !== 0) {                                    // 0x4073c0..0x4073c2: test ecx, ecx; je 0x4073d1
-    eax = ecx.vt8();                       // 0x4073c4..0x4073c7: push ecx; call [[ecx]+0x8] (Release)
+    eax = ecx.release();                       // 0x4073c4..0x4073c7: push ecx; call [[ecx]+0x8] (Release)
     ebx.field_0x4 = 0;                                // 0x4073ca: mov dword [ebx+0x4], 0x0
   }
   if (ebx.field_0x8 !== 0) {                          // 0x4073d1..0x4073d5: cmp dword [ebx+0x8], 0x0; je 0x4073f3
@@ -184,7 +184,7 @@ export function sub_407573(arg1) {
   for (;;) {
     // 0x4075bf..0x4075d6: push 0; push &rect; push dword [this]; push 0; push 0; push [ebp-0x4];
     //                     call [[ebp-0x4]+0x1c] (BltFast)
-    ebx = var_4.vt1c(0, 0, var_18.field_0x0, var_14, 0);   // 0x4075d9: mov ebx, eax
+    ebx = var_4.bltFast(0, 0, var_18.field_0x0, var_14, 0);   // 0x4075d9: mov ebx, eax
     if (ebx === 0) break;                             // 0x4075db..0x4075dd: test ebx, ebx; je 0x4075fa
     // 0x4075df..0x4075e5: cmp ebx, 0x887601c2 (DDERR_SURFACELOST); jne 0x4076a9
     if ((ebx | 0) === (0x887601c2 | 0)) {
@@ -202,7 +202,7 @@ export function sub_407573(arg1) {
     var_14.field_0xc = 0x2a;                          // 0x407612: mov dword [ebp-0x8], 0x2a
     // 0x407619..0x407634: push 0x11; push &rect; push dword [eax+0x4]; push 0x21c; push 0x12c; push [ebp-0x4];
     //                     call [[ebp-0x4]+0x1c] (BltFast; result unused)
-    var_4.vt1c(0x12c, 0x21c, var_18.field_0x4, var_14, 0x11);
+    var_4.bltFast(0x12c, 0x21c, var_18.field_0x4, var_14, 0x11);
   }
   // 0x407637
   var_14.field_0x0 = 0x64;                            // 0x407637..0x40763c: mov eax, 0x64; mov [ebp-0x14], eax
@@ -213,13 +213,13 @@ export function sub_407573(arg1) {
   //                     push [ebp-0x4]; esi = [ebp-0x4]; call [[esi]+0x1c] (BltFast; result unused)
   const ebx_1 = var_18;
   const esi = var_4;
-  esi.vt1c(0x64, 0x159, ebx_1.field_0x0, var_14, 0x10);
+  esi.bltFast(0x64, 0x159, ebx_1.field_0x0, var_14, 0x10);
   var_14.field_0x0 = 0x64;                            // 0x407671: mov dword [ebp-0x14], 0x64
   var_14.field_0x4 = 0x1f4;                           // 0x407678: mov dword [ebp-0x10], 0x1f4
   var_14.field_0x8 = 0x2bc;                           // 0x40767f: mov dword [ebp-0xc], 0x2bc
   var_14.field_0xc = 0x217;                           // 0x407686: mov dword [ebp-0x8], 0x217
   // 0x40768d..0x40769f: push 0x10; push &rect; push dword [ebx]; push 0x1f4; push 0x64; push esi; call [[esi]+0x1c]
-  return esi.vt1c(0x64, 0x1f4, ebx_1.field_0x0, var_14, 0x10);   // 0x4076a2: eax = BltFast result
+  return esi.bltFast(0x64, 0x1f4, ebx_1.field_0x0, var_14, 0x10);   // 0x4076a2: eax = BltFast result
 }
 
 // Port of sub_4076c0 — PseudoC-result/sub_4076c0.c; ghidra fcn.004076c0.c; disasm 0x4076c0
@@ -254,7 +254,7 @@ export function sub_4076c0(arg1, s0, s1) {
   var_10.field_0xc = 0x54;                            // 0x40771b: mov dword [ebp-0x4], 0x54
   // 0x407722..0x40773b: push 0x11; push &rect; push dword [this+0x4]; push 0x21c; push 0x12c; push ebx;
   //                     call [[ebx]+0x1c] (BltFast; result unused)
-  ebx.vt1c(0x12c, 0x21c, var_14.field_0x4, var_10, 0x11);
+  ebx.bltFast(0x12c, 0x21c, var_14.field_0x4, var_10, 0x11);
   Sleep(0xfa);                                        // 0x40773e..0x407743: push 0xfa; call [0x401f14] Sleep
   return 1;                                           // 0x407749: mov eax, 0x1
 }

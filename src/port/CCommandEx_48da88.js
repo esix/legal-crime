@@ -97,7 +97,7 @@ export function sub_4461a4(arg1, arg2) {
   const si = lo16s(arg2);
   if (si === 1) {                         // 0x4461b3..0x4461bb: ecx = 1; cmp si, cx; jne 0x446247
     // 0x4461c1..0x4461cb: ecx = ebx; call [vt+0x90]; mov [ebx+0x64], eax
-    const eax_1 = ebx.vt90();
+    const eax_1 = ebx.findNearestPoliceStation();
     ebx.field_0x64 = eax_1;
     // 0x4461ce..0x4461d7: push eax; lea ecx,[ebx+8]; [ebp-8] = ecx; ecx = [ecx] (world); call sub_43ba34 (ret 4)
     const var_10 = sub_43ba34(ebx.field_0x8, eax_1);   // 0x4461dc: mov [ebp-0x10], eax
@@ -142,7 +142,7 @@ export function sub_4461a4(arg1, arg2) {
       }
     }
     if (doStop) {
-      ebx.vt88();              // 0x44628b..0x44628f: ecx = ebx; call [vt+0x88]
+      ebx.finishCommand();              // 0x44628b..0x44628f: ecx = ebx; call [vt+0x88]
       return 1;                           // 0x446295: mov eax, 1
     }
   }
@@ -288,7 +288,7 @@ export function sub_4462b4(arg1) {
     // 0x44653a..0x44653d: test di, di; je 0x44654f
     if ((edi & 0xffff) !== 0) {
       // 0x44653f..0x446544: ecx = [ebx+0x5c]; call [vt+0x1a0]; jmp 0x4465d6
-      ebx.field_0x5c.vt1a0();
+      ebx.field_0x5c.arrest();
     } else {
       // 0x44654f..0x446559: lea ecx,[ebx+0x60]; [ebp-8] = ecx; ecx = [ecx]; call [vt+0x12c] (GetHost)
       const eax_14 = ebx.field_0x60.vt12c();

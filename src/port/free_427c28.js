@@ -96,7 +96,7 @@ export function sub_427c58(s0, s1, s2) {
     const ebx = s1;                                      // 0x427c5c: mov ebx, [ebp+0xc]
     // 0x427c5f: push [ebp+0x10] (s2; stays on the stack for sub_427c28, _abi.md §8 0x427c6a)
     // 0x427c62..0x427c66: mov ecx, ebx; mov eax,[ebx]; call [eax+0x60]
-    const eax_60 = ebx.vt60();
+    const eax_60 = ebx.getPosition();
     const eax_1 = sub_427c28(eax_60, s2);                // 0x427c69..0x427c6f: push eax; call 0x427c28; add esp, 8
     // 0x427c72..0x427c7c: push eax; push ebx; push [ebp+0x8]; call 0x427be3; add esp, 0xc
     return sub_427be3(s0, ebx, eax_1);                   // eax = sub_427be3 result
@@ -140,7 +140,7 @@ export function sub_427cc0(s0, s1, s2, s3) {
     // 0x427cd5..0x427cdb: push [ebp+0x10]; mov ecx, [ebp+0x8]; call 0x43ab00
     const eax_1 = sub_43ab00(s0, s2);
     // 0x427ce0..0x427ce6: push eax; mov ecx, [ebp+0x8]; mov eax, [ecx]; call [eax+0x4]
-    const var_1c = s0.vt4(eax_1);            // 0x427ce9: mov [ebp-0x1c], eax
+    const var_1c = s0.getObjectById(eax_1);            // 0x427ce9: mov [ebp-0x1c], eax
     // 0x427cec..0x427cf4: mov ax, word [ebp+0x10]; cmp ax, word [ebp+0x14]; jne 0x427d09
     // 0x427cf6..0x427cfe: mov ax, word [ebp+0x12]; cmp ax, word [ebp+0x16]; jne 0x427d09
     if (lo16s(s2) === lo16s(s3) && hi16s(s2) === hi16s(s3)) {
@@ -151,10 +151,10 @@ export function sub_427cc0(s0, s1, s2, s3) {
         return 0;                                        // 0x427d1e: xor eax, eax
     }
     // 0x427d24..0x427d29: mov ecx, [ebp-0x1c]; mov eax, [ecx]; call [eax+0x134]
-    const ax_134 = u16(var_1c.vt134());
+    const ax_134 = u16(var_1c.countLiveOccupants());
     if (ax_134 === 0) {                                  // 0x427d2f: test ax, ax; je 0x427dd8
         // 0x427dd8..0x427ddd: mov ecx, [ebp-0x1c]; mov eax, [ecx]; call [eax]
-        if (var_1c.vt0() === 2) {          // 0x427ddf: cmp eax, 2; jne 0x427ded
+        if (var_1c.getKind() === 2) {          // 0x427ddf: cmp eax, 2; jne 0x427ded
             return 5;                                    // 0x427de4: mov eax, 5
         }
         return 4;                                        // 0x427ded: mov eax, 4
@@ -163,14 +163,14 @@ export function sub_427cc0(s0, s1, s2, s3) {
         return 1;                                        // 0x427d42: mov eax, ecx
     }
     // 0x427d48..0x427d4d: mov ecx, [ebp-0x1c]; mov eax, [ecx]; call [eax+0x130]
-    const eax_130 = var_1c.vt130();
+    const eax_130 = var_1c.getFirstOccupant();
     // 0x427d53..0x427d57: mov ecx, eax; mov eax, [ecx]; call [eax+0xa0]
-    const var_18 = eax_130.vta0();        // 0x427d5f: mov [ebp-0x18], eax
+    const var_18 = eax_130.getCurrentCommand();        // 0x427d5f: mov [ebp-0x18], eax
     if (!var_18) {                                       // 0x427d5d: test eax, eax; jne 0x427d6d
         return 2;                                        // 0x427d64: mov eax, 2
     }
     // 0x427d6d..0x427d72: mov ecx, [ebp-0x18]; mov eax, [ecx]; call [eax+0x50]
-    if ((var_18.vt50() & 0xff) === 0x17) { // 0x427d75: cmp al, 0x17; jne 0x427dcf
+    if ((var_18.getFactoryId() & 0xff) === 0x17) { // 0x427d75: cmp al, 0x17; jne 0x427dcf
         // 0x427d79..0x427d7c: lea eax, [ebp-0x8]; push eax (stays on the stack for sub_429870, _abi.md §8 0x427d8b)
         // 0x427d7d..0x427d84: lea eax, [ebp-0xc]; push eax; mov ecx, [ebp+0x8]; call 0x43c150 (ret 4, pops &var_c)
         const eax_2 = sub_43c150(s0, var_c);
@@ -344,7 +344,7 @@ export function sub_427ef5(s0, s1, s2, s3, s4, s5) {
     }
     // ---- 0x42808b ----
     // 0x42808b..0x428090: mov ecx, [ebp+0xc]; mov eax, [ecx]; call [eax+0x60]
-    const var_10 = s1.vt60();                  // 0x428093: mov [ebp-0x10], eax
+    const var_10 = s1.getPosition();                  // 0x428093: mov [ebp-0x10], eax
     // 0x428096..0x42809a: push dword [ebp-0x20] (w[0] | w[1]<<16); push eax; call 0x427c28 (no cleanup here)
     const var_18 = sub_427c28(var_10, pack16(w[0], w[1])); // 0x42809f: mov [ebp-0x18], eax
     // 0x4280a2..0x4280a8: push dword [ebp-0x1e] (w[1] | w[2]<<16); push [ebp-0x10]; call 0x427c28
