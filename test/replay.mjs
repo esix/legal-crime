@@ -63,6 +63,8 @@ function compare(g, r) {
 }
 
 async function runChild(name, { shots, every }) {
+    console.log = console.info = console.error;     // stdout carries only the result JSON
+    console.table = () => {};
     const env = await import('./env.mjs');
     env.setRoot(ROOT);
     const sc = JSON.parse(readFileSync(join(HERE, 'scenarios', name + '.json'), 'utf8'));
@@ -107,8 +109,8 @@ function hashStr(s) {
     return (h >>> 0).toString(16);
 }
 
-// Scenario steps: { t, move:[x,y] } | { t, click:[x,y] } | { t, rclick:[x,y] } | { t, key:"KeyA", char?:"a",
-// shift?:true } | { t, shot:"label" }. Clicks are move, down, and up 50 ms later; keys are down and up 50 ms later.
+// Scenario steps: { t, move:[x,y] } | { t, click:[x,y] } | { t, rclick:[x,y] } | { t, drag:[x1,y1,x2,y2] } | { t, key:"KeyA", char?:"a",
+// shift?:true } | { t, cheat:"addMoney", args?:[...] } (developer console, src/dev/cheat.js) | { t, shot:"label" }. Clicks are move, down, and up 50 ms later; keys are down and up 50 ms later.
 function buildInputs(sc, env) {
     const inputs = [], shotAt = [];
     let x = 0, y = 0, shift = false;
@@ -124,10 +126,21 @@ function buildInputs(sc, env) {
                 mouse(t + 1, env.screen, 'mousedown', { button, buttons: button === 0 ? 1 : 2 });
                 mouse(t + 50, env.win, 'mouseup', { button, buttons: 0 });
             }
+        } else if (s.drag) {
+            const [x1, y1, x2, y2] = s.drag;
+            inputs.push({ t, fire: () => { x = x1; y = y1; env.win.dispatch('mousemove', { clientX: x, clientY: y, buttons: 0, shiftKey: shift, ctrlKey: false, altKey: false }); } });
+            mouse(t + 1, env.win, 'mousedown', { button: 0, buttons: 1 });
+            mouse(t + 1, env.screen, 'mousedown', { button: 0, buttons: 1 });
+            for (let k = 1; k <= 5; k++) {
+                inputs.push({ t: t + 1 + k * 40, fire: () => { x = Math.round(x1 + (x2 - x1) * k / 5); y = Math.round(y1 + (y2 - y1) * k / 5); env.win.dispatch('mousemove', { clientX: x, clientY: y, buttons: 1, shiftKey: shift, ctrlKey: false, altKey: false }); } });
+            }
+            mouse(t + 260, env.win, 'mouseup', { button: 0, buttons: 0 });
         } else if (s.key) {
             const ev = (up) => ({ code: s.key, key: s.char ?? s.key, shiftKey: !!s.shift, ctrlKey: false, altKey: false, repeat: false });
             inputs.push({ t, fire: () => env.win.dispatch('keydown', ev(false)) });
             inputs.push({ t: t + 50, fire: () => env.win.dispatch('keyup', ev(true)) });
+        } else if (s.cheat) {
+            inputs.push({ t, fire: () => { globalThis.window.cheat[s.cheat](...(s.args || [])); } });
         } else if (s.shot) {
             shotAt.push({ t, label: s.shot });
         } else throw new Error('scenario step: ' + JSON.stringify(s));
