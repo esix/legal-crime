@@ -626,19 +626,19 @@ export class CNewGameScreen {
         var_f0.bltFast(ro_i32(0x480c4c + off), ro_i32(0x480c50 + off), this.field_0x4, var_100, 0x11);
       }
       const var_20 = this.field_0xb0;                      // 0x425098..0x4250a0: lea ecx, [edi+0xb0]; mov [ebp-0x20], ecx
-      var_20.vt0();                         // 0x42509e..0x4250a3: mov eax, [ecx]; call [eax] (CTextWidget2 slot 0)
+      var_20.draw();                         // 0x42509e..0x4250a3: mov eax, [ecx]; call [eax] (CTextWidget2 slot 0)
       const w_10 = this.field_0x10;
-      w_10.vt0();                             // 0x4250a5..0x4250ab: lea ecx, [edi+0x10]; call [[edi+0x10]]
+      w_10.draw();                             // 0x4250a5..0x4250ab: lea ecx, [edi+0x10]; call [[edi+0x10]]
       const w_290 = this.field_0x290;
-      w_290.vt0();                           // 0x4250ad..0x4250b9: lea ecx, [edi+0x290]; call [[edi+0x290]] (CTextWidget slot 0)
+      w_290.draw();                           // 0x4250ad..0x4250b9: lea ecx, [edi+0x290]; call [[edi+0x290]] (CTextWidget slot 0)
       const w_4c0 = this.field_0x4c0;
-      w_4c0.vt0();                           // 0x4250bb..0x4250c7: lea ecx, [edi+0x4c0]; call [[edi+0x4c0]]
+      w_4c0.draw();                           // 0x4250bb..0x4250c7: lea ecx, [edi+0x4c0]; call [[edi+0x4c0]]
       const w_1f0 = this.field_0x1f0;
-      w_1f0.vt0();                           // 0x4250c9..0x4250d5: lea ecx, [edi+0x1f0]; call [[edi+0x1f0]]
+      w_1f0.draw();                           // 0x4250c9..0x4250d5: lea ecx, [edi+0x1f0]; call [[edi+0x1f0]]
       const w_150 = this.field_0x150;
-      w_150.vt0();                           // 0x4250d7..0x4250e3: lea ecx, [edi+0x150]; call [[edi+0x150]]
+      w_150.draw();                           // 0x4250d7..0x4250e3: lea ecx, [edi+0x150]; call [[edi+0x150]]
       const w_2d8 = this.field_0x2d8;
-      w_2d8.vt0();                           // 0x4250e5..0x4250f1: lea ecx, [edi+0x2d8]; call [[edi+0x2d8]]
+      w_2d8.draw();                           // 0x4250e5..0x4250f1: lea ecx, [edi+0x2d8]; call [[edi+0x2d8]]
       const var_ec = localRef(0);                         // [ebp-0xec] HDC out-param (written by GetDC before any read)
       // [ebp-0xe8] char buffer: 0x54 bytes up to the next local [ebp-0x94] (stack frame layout of sub_424c51).
       const var_e8 = new Int8Array(0x54);

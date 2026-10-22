@@ -754,11 +754,11 @@ export class CStartNetScreen {
         this.field_0xdc = (this.field_0xdc + 1) | 0;        // 0x434df0: inc dword [edi+0xdc]
       }
       const w_20 = this.field_0x20;
-      w_20.vt0();                             // 0x434df6..0x434dfc: lea ecx, [edi+0x20]; call [[edi+0x20]] (CTextWidget2 slot 0)
+      w_20.draw();                             // 0x434df6..0x434dfc: lea ecx, [edi+0x20]; call [[edi+0x20]] (CTextWidget2 slot 0)
       const w_234 = this.field_0x234;
-      w_234.vt0();                           // 0x434dfe..0x434e0a: lea ecx, [edi+0x234]; call [[edi+0x234]] (CTextWidget slot 0)
+      w_234.draw();                           // 0x434dfe..0x434e0a: lea ecx, [edi+0x234]; call [[edi+0x234]] (CTextWidget slot 0)
       const w_194 = this.field_0x194;
-      w_194.vt0();                           // 0x434e0c..0x434e18: lea ecx, [edi+0x194]; call [[edi+0x194]] (CTextWidget2 slot 0)
+      w_194.draw();                           // 0x434e0c..0x434e18: lea ecx, [edi+0x194]; call [[edi+0x194]] (CTextWidget2 slot 0)
 
       const var_184 = localRef(0);                        // [ebp-0x184] HDC out-param (written by GetDC before any read)
       // [ebp-0x180] char buffer: 0x100 bytes up to the next local [ebp-0x80] (stack frame layout of sub_434720).
@@ -1170,7 +1170,7 @@ export class CStartNetScreen {
         var_1ac.bltFast(ro_i32(0x488b88), ro_i32(0x488b94), this.field_0x4, var_1bc, 0x10);
         // 0x43527a..0x435285: lea ecx, [edi+0xe8]; eax = [ecx]; mov [ebp-0x8], ecx; call [eax] (CTextWidget2 slot 0)
         const var_8 = this.field_0xe8;
-        var_8.vt0();
+        var_8.draw();
         // 0x435287..0x4352a1: lea eax, [ebp-0x184]; push eax; push [ebp-0x1ac]; call [[ebp-0x1ac]+0x44] (GetDC);
         //                     test eax, eax; jne 0x435339
         if (var_1ac.getDC(var_184) === 0) {
@@ -1615,7 +1615,7 @@ export class CStartNetScreen {
       let esi: any = ecx.restore();                    // 0x436683: mov esi, eax
       if (esi === 0) {                                    // 0x436685..0x436687: test esi, esi; jne 0x43669f
         ecx = this.field_0x4;                              // 0x436689: mov ecx, [ebx+0x4]
-        esi = ecx.vt6c();                      // 0x43668c..0x436692: push ecx; call [[ecx]+0x6c]; mov esi, eax
+        esi = ecx.restore();                      // 0x43668c..0x436692: push ecx; call [[ecx]+0x6c]; mov esi, eax
         if (esi === 0) {                                  // 0x436694..0x436696: test esi, esi; jne 0x43669f
           this.loadScreenSurfaces();                                // 0x436698..0x43669a: mov ecx, ebx; call sub_434460
         }

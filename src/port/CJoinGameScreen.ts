@@ -296,9 +296,9 @@ export class CJoinGameScreen {
         this.field_0x288 = (1 - this.field_0x288) | 0;      // 0x417e77..0x417e82: mov eax, 1; sub eax, [edi+0x288]; mov [edi+0x288], eax
       }
       const w_b0 = this.field_0xb0;
-      w_b0.vt0();                             // 0x417e88..0x417e94: lea ecx, [edi+0xb0]; call [[edi+0xb0]] (CTextWidget slot 0)
+      w_b0.draw();                             // 0x417e88..0x417e94: lea ecx, [edi+0xb0]; call [[edi+0xb0]] (CTextWidget slot 0)
       const w_10 = this.field_0x10;
-      w_10.vt0();                             // 0x417e96..0x417e9c: lea ecx, [edi+0x10]; call [[edi+0x10]] (CTextWidget2 slot 0)
+      w_10.draw();                             // 0x417e96..0x417e9c: lea ecx, [edi+0x10]; call [[edi+0x10]] (CTextWidget2 slot 0)
       const var_9c = localRef(0);                         // [ebp-0x9c] HDC out-param (written by GetDC before any read)
       // [ebp-0x98] char buffer: 0x54 bytes up to the next local [ebp-0x44] (stack frame layout of sub_417c90).
       const var_98 = new Int8Array(0x54);
@@ -1033,7 +1033,7 @@ export class CJoinGameScreen {
       let esi: any = ecx.restore();                      // 0x418f16: mov esi, eax
       if (esi === 0) {                                      // 0x418f18..0x418f1a: test esi, esi; jne 0x418f32
         ecx = this.field_0x4;                                // 0x418f1c: mov ecx, [ebx+0x4]
-        esi = ecx.vt6c();                        // 0x418f1f..0x418f25: push ecx; mov ecx, [ecx]; call [ecx+0x6c]; mov esi, eax
+        esi = ecx.restore();                        // 0x418f1f..0x418f25: push ecx; mov ecx, [ecx]; call [ecx+0x6c]; mov esi, eax
         if (esi === 0) {                                    // 0x418f27..0x418f29: test esi, esi; jne 0x418f32
           this.loadScreenSurfaces();                                  // 0x418f2b..0x418f2d: mov ecx, ebx; call sub_417b13
         }
