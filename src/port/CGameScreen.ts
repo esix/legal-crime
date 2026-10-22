@@ -1552,7 +1552,7 @@ export class CGameScreen {
               pc = 0x40b4f0;
               continue;
             }
-            eax = esi.getActionState();                 // 0x40b3ff..0x40b403: call [vt+0x1c8]
+            eax = esi.getAccumulatedIncome();                 // 0x40b3ff..0x40b403: call [vt+0x1c8]
             eax = formatNumberWithSpaces(eax);                        // 0x40b409..0x40b40f: push eax; call sub_408ad0; add esp, 4
             fmt = G.data_4a0cc0.getString(0x5, 0x23);   // 0x40b412..0x40b41c
             sprintf(var_8c, fmt, eax);                 // 0x40b421..0x40b42e: push eax; push &buf; call sub_46956c; add esp, 0xc
@@ -1903,7 +1903,7 @@ export class CGameScreen {
         if (a28.isMobileObject() !== 0) {
           // 0x40c00f..0x40c02d: push 1; push &[ebp-0x9c]; push &[ebp-0x98]; ecx = [this+0xa28]; call [vt+0x154]
           const a28b = this.field_0xa28;
-          a28b.computeIncomeForType(var_98, var_9c, 1);
+          a28b.getDrawOffset(var_98, var_9c, 1);
           var_9c.set((var_9c.get() + -2) | 0);                        // 0x40c033: add dword [ebp-0x9c], -2; jmp 0x40bae1
         } else {
           var_9c.set((var_9c.get() + 1) | 0);                         // 0x40badb: inc dword [ebp-0x9c]
