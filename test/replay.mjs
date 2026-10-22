@@ -5,6 +5,7 @@
 //   node test/replay.mjs --record           (re)write the golden files
 //   node test/replay.mjs menu --shots out/  one scenario; also write PNGs for its "shot" steps to out/
 //   node test/replay.mjs menu --every 1000 --shots out/   PNG every 1000 virtual ms (exploring a scenario)
+//   node test/replay.mjs --dist             run the production bundle (dist/, after npm run build) instead of src/
 import { mkdirSync, readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -19,15 +20,16 @@ const flag = (name) => { const i = args.indexOf(name); if (i < 0) return false; 
 // Each scenario runs in its own process (module state is global). The child mode is --child <name>.
 const child = opt('--child');
 if (child !== null) {
-    await runChild(child, { shots: opt('--shots'), every: Number(opt('--every') || 0) });
+    await runChild(child, { shots: opt('--shots'), every: Number(opt('--every') || 0), dist: flag('--dist') });
 } else {
     const record = flag('--record');
     const shots = opt('--shots');
     const every = opt('--every');
+    const dist = flag('--dist');
     const names = args.length ? args : readdirSync(join(HERE, 'scenarios')).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)).sort();
     let failed = 0;
     for (const name of names) {
-        const extra = [...(shots !== null ? ['--shots', shots] : []), ...(every !== null ? ['--every', every] : [])];
+        const extra = [...(shots !== null ? ['--shots', shots] : []), ...(every !== null ? ['--every', every] : []), ...(dist ? ['--dist'] : [])];
         const r = spawnSync(process.execPath, [fileURLToPath(import.meta.url), '--child', name, ...extra], { encoding: 'utf8', maxBuffer: 1 << 28 });
         if (r.status !== 0) { console.log(`${name}: CRASH\n${r.stderr}`); failed++; continue; }
         const run = JSON.parse(r.stdout);
@@ -62,7 +64,7 @@ function compare(g, r) {
     return null;
 }
 
-async function runChild(name, { shots, every }) {
+async function runChild(name, { shots, every, dist }) {
     console.log = console.info = console.error;     // stdout carries only the result JSON
     console.table = () => {};
     const env = await import('./env.mjs');
@@ -77,7 +79,8 @@ async function runChild(name, { shots, every }) {
 
     const out = { name, frames: [], cursor: '', audio: [], error: null };
     try {
-        await import(pathToFileURL(join(ROOT, 'src', 'port_main.js')).href);
+        const entry = dist ? join(ROOT, 'dist', readFileSync(join(ROOT, 'dist', 'index.html'), 'utf8').match(/<script type="module"[^>]* src="\.?\/?([^"]+)"/)[1]) : join(ROOT, 'src', 'port_main.js');
+        await import(pathToFileURL(entry).href);
         for (const s of [...shotAt, { t: sc.duration, label: null }]) {
             await env.runUntil(s.t, inputs, watchCursor);
             watchCursor();

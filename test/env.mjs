@@ -82,6 +82,7 @@ globalThis.window = win;
 globalThis.document = {
     getElementById: (id) => (id === 'screen' ? screen : id === 'err' ? errEl : null),
     createElement: (tag) => {
+        if (tag === 'link') return { relList: { supports: () => true } };   // dist: Vite's modulepreload check
         if (tag !== 'canvas') throw new Error('env: createElement ' + tag);
         return createCanvas(1, 1);
     },
