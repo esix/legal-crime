@@ -2,8 +2,7 @@
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { sub_467000 } from "./CStringTable.js";
-import { CStaticObject, setClass } from "./classes.ts";
+import { CStaticObject, setClass, sub_467000 } from "./classes.ts";
 // </imports>
 
 // vtable 0x47d0bc

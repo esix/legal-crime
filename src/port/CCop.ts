@@ -15,9 +15,7 @@
 import { G } from "../runtime/globals.js";
 import { hi16s, lo16s, localRef, pack16 } from "../runtime/mem.js";
 import { fcomSW, fromDouble, fromInt32 } from "../runtime/x87.js";
-import { sub_437780 } from "./C437693.js";
-import { sub_467000 } from "./CStringTable.js";
-import { CGameObject, CMobileObject, setClass } from "./classes.ts";
+import { CGameObject, CMobileObject, setClass, sub_437780, sub_467000 } from "./classes.ts";
 import { sub_408a92 } from "./free_407e51.js";
 import { sub_437760 } from "./free_433b20.js";
 // </imports>

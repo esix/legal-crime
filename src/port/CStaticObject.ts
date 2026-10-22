@@ -24,9 +24,7 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { cbyte, fieldPtr, hi16s, i16, lo16s, localRef, pack16 } from "../runtime/mem.js";
-import { sub_437780, sub_437910 } from "./C437693.js";
-import { sub_41f2b0 } from "./CList.js";
-import { CMapObject, CObList, setClass } from "./classes.ts";
+import { CMapObject, CObList, setClass, sub_41f2b0, sub_437780, sub_437910 } from "./classes.ts";
 // </imports>
 
 // vtable 0x475920

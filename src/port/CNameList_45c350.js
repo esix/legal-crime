@@ -5,9 +5,7 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { zeroInit } from "../runtime/layouts.js";
-import { sub_41f2b0, sub_41f2c7, sub_41f3c2, sub_41f670 } from "./CList.js";
-import { sub_467000 } from "./CStringTable.js";
-import { sub_45c5c0 } from "./classes.ts";
+import { sub_41f2b0, sub_41f2c7, sub_41f3c2, sub_41f670, sub_45c5c0, sub_467000 } from "./classes.ts";
 import { sub_46a378 } from "./crt.js";
 import { sub_45c2f8, sub_45c443, sub_45c5e0 } from "./free_457d79.js";
 // </imports>

@@ -3,9 +3,7 @@
 // Elements are CRefItem_4777f0 event records, inserted directly as the CList item.
 // <imports>
 import { zeroInit } from "../runtime/layouts.js";
-import { sub_41f2b0, sub_41f2c7, sub_41f3c2, sub_41f3e0, sub_41f670 } from "./CList.js";
-import { sub_402cb0 } from "./CPtr.js";
-import { setClass } from "./classes.ts";
+import { setClass, sub_402cb0, sub_41f2b0, sub_41f2c7, sub_41f3c2, sub_41f3e0, sub_41f670 } from "./classes.ts";
 import { sub_46a378, sub_46af0c } from "./crt.js";
 // </imports>
 

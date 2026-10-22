@@ -5,8 +5,7 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
-import { sub_467000 } from "./CStringTable.js";
-import { CCommand, setClass } from "./classes.ts";
+import { CCommand, setClass, sub_467000 } from "./classes.ts";
 import { sub_46956c, sub_46af0c } from "./crt.js";
 import { sub_408a70 } from "./free_407e51.js";
 // </imports>

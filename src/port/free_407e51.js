@@ -18,13 +18,7 @@
 import { G } from "../runtime/globals.js";
 import { lo16s, rd16u, rd32, unported } from "../runtime/mem.js";
 import { GetTickCount } from "../runtime/win32.js";
-import { sub_408d80, sub_408dd0, sub_408e80 } from "./CApp_part1.js";
-import { sub_41ad91 } from "./CApp_part2.js";
-import { sub_41d3e0, sub_41d670 } from "./CApp_part5.js";
-import { sub_41eaa0 } from "./CApp_part6.js";
-import { sub_408df0, sub_408e20 } from "./CGameScreen_part1.js";
-import { sub_466db0 } from "./CStringTable.js";
-import { sub_408db0 } from "./classes.ts";
+import { sub_408d80, sub_408db0, sub_408dd0, sub_408df0, sub_408e20, sub_408e80, sub_41ad91, sub_41d3e0, sub_41d670, sub_41eaa0, sub_466db0 } from "./classes.ts";
 import { sub_469210, sub_469274, sub_46956c } from "./crt.js";
 // </imports>
 

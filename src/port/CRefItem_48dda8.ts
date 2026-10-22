@@ -5,8 +5,7 @@
 import { G } from "../runtime/globals.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { lo16s } from "../runtime/mem.js";
-import { sub_467000 } from "./CStringTable.js";
-import { CRefItem, setClass } from "./classes.ts";
+import { CRefItem, setClass, sub_467000 } from "./classes.ts";
 import { sub_469210, sub_46956c, sub_46a378, sub_46af0c } from "./crt.js";
 // </imports>
 

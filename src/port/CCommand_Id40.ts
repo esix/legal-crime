@@ -19,8 +19,7 @@
 import { G } from "../runtime/globals.js";
 import { localRef } from "../runtime/mem.js";
 import { fcomSW, fromDouble, fromInt32 } from "../runtime/x87.js";
-import { sub_467000 } from "./CStringTable.js";
-import { CCommandEx, CCommand_Id23, setClass } from "./classes.ts";
+import { CCommandEx, CCommand_Id23, setClass, sub_467000 } from "./classes.ts";
 import { sub_46956c, sub_46af0c } from "./crt.js";
 import { sub_408a70, sub_408a92, sub_408ad0 } from "./free_407e51.js";
 // </imports>

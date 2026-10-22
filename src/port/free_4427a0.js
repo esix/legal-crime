@@ -21,7 +21,7 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { lo16s, uge, ult } from "../runtime/mem.js";
-import { sub_442a90 } from "./Pool80_4c3c58.js";
+import { sub_442a90 } from "./classes.ts";
 import { sub_46b8e8, sub_46c9dc } from "./crt.js";
 import { sub_442210, sub_442275, sub_442380, sub_442520, sub_4426d0, sub_442750 } from "./free_440430.js";
 // </imports>

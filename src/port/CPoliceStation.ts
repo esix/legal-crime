@@ -10,10 +10,7 @@ import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { hi16s, i16, lo16s, pack16, ugt, ult } from "../runtime/mem.js";
-import { sub_437780 } from "./C437693.js";
-import { sub_402cb0, sub_403430 } from "./CPtr.js";
-import { sub_467000 } from "./CStringTable.js";
-import { CStaticObject, setClass, sub_43b187 } from "./classes.ts";
+import { CStaticObject, setClass, sub_402cb0, sub_403430, sub_437780, sub_43b187, sub_467000 } from "./classes.ts";
 import { sub_46a378 } from "./crt.js";
 import { sub_437760 } from "./free_433b20.js";
 // </imports>

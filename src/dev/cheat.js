@@ -23,9 +23,7 @@
 //   * Single-player testing only: the cheats act locally and bypass the command stream (CWorld +0x4ce), so a
 //     network game would desync. The module is DOM-free at top level (only `console` is used).
 // <imports>
-import { sub_420a90 } from '../port/CPtr.js';
-import { sub_467000 } from '../port/CStringTable.js';
-import { CCommand_Id21, CCommand_Id22, CCommand_Id30, CHotelHQ, CMapObject, CNetMsg_49137c, CNetMsg_491394, CNetMsg_4913ac, CNetMsg_4913b8, CNetMsg_4913c4, CNetMsg_4913d0, CNetMsg_4913dc, CNetMsg_4913e8, CNetMsg_491400, CNetMsg_49140c, CNetMsg_491418, CNetMsg_491424 } from '../port/classes.ts';
+import { CCommand_Id21, CCommand_Id22, CCommand_Id30, CHotelHQ, CMapObject, CNetMsg_49137c, CNetMsg_491394, CNetMsg_4913ac, CNetMsg_4913b8, CNetMsg_4913c4, CNetMsg_4913d0, CNetMsg_4913dc, CNetMsg_4913e8, CNetMsg_491400, CNetMsg_49140c, CNetMsg_491418, CNetMsg_491424, sub_420a90, sub_467000 } from '../port/classes.ts';
 import { sub_46a378 } from '../port/crt.js';
 import { sub_408a70, sub_408a92 } from '../port/free_407e51.js';
 import { sub_468006 } from '../port/free_4670a5.js';

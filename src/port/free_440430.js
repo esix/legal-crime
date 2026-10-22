@@ -21,8 +21,7 @@
 import { G } from "../runtime/globals.js";
 import { cadd, cbyte, csbyte, lo16s, localRef, ult } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_6 } from "../runtime/win32.js";
-import { sub_442a90 } from "./Pool80_4c3c58.js";
-import { sub_4427e7 } from "./Pool8C_4a1978.js";
+import { sub_4427e7, sub_442a90 } from "./classes.ts";
 import { sub_469274, sub_46956c, sub_46a404, sub_46ae64, sub_46af58, sub_46b05c, sub_46b174, sub_46b614, sub_46ca50, sub_46caf0, sub_46cbc4, sub_46cdc4, sub_46cdd8 } from "./crt.js";
 import { sub_4403f2 } from "./free_43d879.js";
 import { sub_442800, sub_442870, sub_442890, sub_4428b0, sub_4428d0, sub_442945, sub_4429e0, sub_442a30, sub_442ab2 } from "./free_4427a0.js";

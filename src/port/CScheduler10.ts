@@ -13,9 +13,7 @@
 // <imports>
 import { zeroInit } from "../runtime/layouts.js";
 import { i16, lo16s, localRef, u16, ugt } from "../runtime/mem.js";
-import { sub_414d80 } from "./CList.js";
-import { sub_402cb0 } from "./CPtr.js";
-import { CScheduler, setClass } from "./classes.ts";
+import { CScheduler, setClass, sub_402cb0, sub_414d80 } from "./classes.ts";
 import { sub_46af0c, sub_46b7c4, sub_46b8e8, sub_46bfbc } from "./crt.js";
 import { sub_437280 } from "./free_433b20.js";
 // </imports>

@@ -6,8 +6,7 @@
 import { zeroInit } from "../runtime/layouts.js";
 import { localRef } from "../runtime/mem.js";
 import { fcomSW, fromDouble, fromInt32 } from "../runtime/x87.js";
-import { sub_402cb0, sub_403430 } from "./CPtr.js";
-import { CCommandEx, CCommand_Id23, setClass } from "./classes.ts";
+import { CCommandEx, CCommand_Id23, setClass, sub_402cb0, sub_403430 } from "./classes.ts";
 import { sub_46af0c } from "./crt.js";
 import { sub_416790 } from "./free_40f126.js";
 // </imports>

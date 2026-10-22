@@ -3,8 +3,7 @@
 // <imports>
 import { zeroInit } from "../runtime/layouts.js";
 import { i16, urem32 } from "../runtime/mem.js";
-import { sub_402cb0, sub_403430 } from "./CPtr.js";
-import { CPlayer, setClass } from "./classes.ts";
+import { CPlayer, setClass, sub_402cb0, sub_403430 } from "./classes.ts";
 import { sub_46a378 } from "./crt.js";
 import { sub_402d20 } from "./free_402d20.js";
 import { sub_416790 } from "./free_40f126.js";

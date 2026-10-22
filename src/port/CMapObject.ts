@@ -30,9 +30,7 @@
 import { zeroInit } from "../runtime/layouts.js";
 import { fieldPtr, hi16s, i16, lo16s, localRef, pack16, setHi16, setLo16, u16, ugt } from "../runtime/mem.js";
 import { add, sqrt, toFloat32 } from "../runtime/x87.js";
-import { sub_437780 } from "./C437693.js";
-import { sub_403430 } from "./CPtr.js";
-import { CGameObject, setClass, sub_43b187 } from "./classes.ts";
+import { CGameObject, setClass, sub_403430, sub_437780, sub_43b187 } from "./classes.ts";
 import { sub_469fd4 } from "./crt.js";
 import { sub_408a92 } from "./free_407e51.js";
 import { sub_437760 } from "./free_433b20.js";

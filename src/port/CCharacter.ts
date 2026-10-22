@@ -122,10 +122,7 @@ import { ro_f32, ro_i16, ro_i32, ro_i8, ro_u16, ro_u32 } from "../runtime/image.
 import { zeroInit } from "../runtime/layouts.js";
 import { hi16s, idiv32, irem32, lo16s, lo16u, localRef, pack16, rd16s, setLo16, u16, uge, ugt, ule, ult, unported, wr32 } from "../runtime/mem.js";
 import { div, fcomSW, fromDouble, fromInt32, mul, sub, toFloat32 } from "../runtime/x87.js";
-import { sub_437780, sub_437910 } from "./C437693.js";
-import { sub_402cb0, sub_403430, sub_4208f0, sub_420a90 } from "./CPtr.js";
-import { sub_467000 } from "./CStringTable.js";
-import { CGameObject, CMobileObject, setClass, sub_43b187 } from "./classes.ts";
+import { CGameObject, CMobileObject, setClass, sub_402cb0, sub_403430, sub_4208f0, sub_420a90, sub_437780, sub_437910, sub_43b187, sub_467000 } from "./classes.ts";
 import { sub_469170, sub_46956c, sub_469eda, sub_46a378 } from "./crt.js";
 import { sub_402cd0 } from "./free_402000.js";
 import { sub_402d20 } from "./free_402d20.js";

@@ -7,8 +7,7 @@
 import { G } from "../runtime/globals.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { GetTextExtentPoint32A, SelectObject } from "../runtime/win32.js";
-import { sub_41ab73 } from "./CApp_part2.js";
-import { CRefItem, setClass } from "./classes.ts";
+import { CRefItem, setClass, sub_41ab73 } from "./classes.ts";
 import { sub_469210, sub_469274, sub_46af0c } from "./crt.js";
 // </imports>
 

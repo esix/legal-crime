@@ -13,8 +13,7 @@
 // <imports>
 import { zeroInit } from "../runtime/layouts.js";
 import { i16, lo16s, localRef, u16, ugt } from "../runtime/mem.js";
-import { sub_414d80 } from "./CList.js";
-import { setClass } from "./classes.ts";
+import { setClass, sub_414d80 } from "./classes.ts";
 import { sub_46af0c, sub_46afe8, sub_46b7c4, sub_46b8e8, sub_46bfbc } from "./crt.js";
 import { sub_437280 } from "./free_433b20.js";
 // </imports>

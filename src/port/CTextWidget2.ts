@@ -12,8 +12,7 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { idiv32, ugt } from "../runtime/mem.js";
-import { sub_41ab62 } from "./CApp_part2.js";
-import { CTextWidgetBase, setClass } from "./classes.ts";
+import { CTextWidgetBase, setClass, sub_41ab62 } from "./classes.ts";
 import { sub_408b87 } from "./free_407e51.js";
 // </imports>
 

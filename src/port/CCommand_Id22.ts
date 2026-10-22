@@ -8,8 +8,7 @@ import { ro_i16, ro_i32, ro_u32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { idiv32, lo16s } from "../runtime/mem.js";
 import { div, fromInt32, toFloat32 } from "../runtime/x87.js";
-import { sub_402cb0, sub_403430, sub_4208f0, sub_420a90 } from "./CPtr.js";
-import { CCommand, setClass } from "./classes.ts";
+import { CCommand, setClass, sub_402cb0, sub_403430, sub_4208f0, sub_420a90 } from "./classes.ts";
 import { sub_46a378, sub_46af0c } from "./crt.js";
 import { sub_408a92 } from "./free_407e51.js";
 // </imports>

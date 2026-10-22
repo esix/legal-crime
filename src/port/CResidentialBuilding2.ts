@@ -8,8 +8,7 @@
 // <imports>
 import { ro_i32 } from "../runtime/image.js";
 import { i16, ult } from "../runtime/mem.js";
-import { sub_437780 } from "./C437693.js";
-import { CMapObject, CResidentialBuilding, setClass } from "./classes.ts";
+import { CMapObject, CResidentialBuilding, setClass, sub_437780 } from "./classes.ts";
 import { sub_437760 } from "./free_433b20.js";
 // </imports>
 

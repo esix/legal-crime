@@ -9,9 +9,7 @@
 import { ro_u32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { hi16s, idiv32, irem32, lo16s, lo16u, localRef, rd16s, setHi16, setLo16, wr32 } from "../runtime/mem.js";
-import { sub_437780, sub_437910 } from "./C437693.js";
-import { sub_402cb0, sub_403430 } from "./CPtr.js";
-import { CMapObject, setClass, sub_43b187 } from "./classes.ts";
+import { CMapObject, setClass, sub_402cb0, sub_403430, sub_437780, sub_437910, sub_43b187 } from "./classes.ts";
 import { sub_402d20 } from "./free_402d20.js";
 import { sub_416790 } from "./free_40f126.js";
 // </imports>

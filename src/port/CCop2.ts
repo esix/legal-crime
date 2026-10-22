@@ -9,8 +9,7 @@
 import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
 import { fieldPtr, hi16s, idiv32, lo16s, ugt } from "../runtime/mem.js";
-import { sub_467000 } from "./CStringTable.js";
-import { CMobileObject, setClass } from "./classes.ts";
+import { CMobileObject, setClass, sub_467000 } from "./classes.ts";
 import { sub_408b92 } from "./free_407e51.js";
 // </imports>
 

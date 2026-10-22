@@ -5,8 +5,7 @@
 // <imports>
 import { zeroInit } from "../runtime/layouts.js";
 import { div, fromInt32, toFloat32 } from "../runtime/x87.js";
-import { sub_402cb0, sub_403430, sub_4208f0, sub_420a90 } from "./CPtr.js";
-import { CCommand, setClass } from "./classes.ts";
+import { CCommand, setClass, sub_402cb0, sub_403430, sub_4208f0, sub_420a90 } from "./classes.ts";
 import { sub_46af0c } from "./crt.js";
 import { sub_402d20 } from "./free_402d20.js";
 import { sub_416790 } from "./free_40f126.js";

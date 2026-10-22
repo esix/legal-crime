@@ -5,8 +5,7 @@
 // <imports>
 import { zeroInit } from "../runtime/layouts.js";
 import { lo16s } from "../runtime/mem.js";
-import { sub_429870 } from "./CPtr.js";
-import { CGameObject, setClass } from "./classes.ts";
+import { CGameObject, setClass, sub_429870 } from "./classes.ts";
 import { sub_46a378, sub_46af0c } from "./crt.js";
 import { sub_408b87, sub_408cd4 } from "./free_407e51.js";
 // </imports>

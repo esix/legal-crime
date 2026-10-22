@@ -20,7 +20,7 @@ import { G } from "../runtime/globals.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { localRef, unported } from "../runtime/mem.js";
 import { GetTextExtentPoint32A, SelectObject, SetBkMode, SetTextAlign, SetTextColor, TextOutA } from "../runtime/win32.js";
-import { sub_41ab73 } from "./CApp_part2.js";
+import { sub_41ab73 } from "./classes.ts";
 import { sub_469274, sub_46af0c } from "./crt.js";
 import { sub_42fe20 } from "./free_427c28.js";
 // </imports>

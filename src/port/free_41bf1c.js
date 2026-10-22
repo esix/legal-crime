@@ -29,9 +29,7 @@ import { ro_i32, ro_u16, ro_u32, ro_u8 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { cbyte, csbyte, hi16u, lo16s, rd32, setLo16, uge, ult, unported, wr32 } from "../runtime/mem.js";
 import { DispatchMessageA, GetMessageA, MessageBoxA, TranslateMessage } from "../runtime/win32.js";
-import { sub_419337 } from "./CApp_part1.js";
-import { sub_419f10 } from "./CApp_part2.js";
-import { sub_467000 } from "./CStringTable.js";
+import { sub_419337, sub_419f10, sub_467000 } from "./classes.ts";
 import { sub_469380, sub_46a378, sub_46c208 } from "./crt.js";
 import { sub_419251 } from "./free_4167a0.js";
 // </imports>

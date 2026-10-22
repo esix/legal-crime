@@ -16,8 +16,7 @@
 // <imports>
 import { zeroInit } from "../runtime/layouts.js";
 import { hi16u, lo16u, localRef, wr16, wr32 } from "../runtime/mem.js";
-import { sub_414d80, sub_41f3c2 } from "./CList.js";
-import { CPacket, setClass, sub_405230, sub_405250, sub_443150 } from "./classes.ts";
+import { CPacket, setClass, sub_405230, sub_405250, sub_414d80, sub_41f3c2, sub_443150 } from "./classes.ts";
 import { sub_469274, sub_469380, sub_46956c, sub_46a404, sub_46af0c, sub_46b37c } from "./crt.js";
 import { sub_408b87 } from "./free_407e51.js";
 // </imports>

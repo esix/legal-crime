@@ -1,8 +1,7 @@
 // CRefItem_47cf20 — vtable 0x47cf20, size 0x18, CBlockBase occupant record (docs/specs/structs/WorldScheduler.md §P).
 // Base CRefItem; field_0x10 = embedded CPtr (nested { field_0x0 }, decision X3).
 // <imports>
-import { sub_4208f0 } from "./CPtr.js";
-import { CRefItem, setClass } from "./classes.ts";
+import { CRefItem, setClass, sub_4208f0 } from "./classes.ts";
 import { sub_46af0c } from "./crt.js";
 // </imports>
 

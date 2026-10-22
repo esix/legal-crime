@@ -3,8 +3,7 @@
 // whose field_0x8 holds the user pointer. Only ever embedded (e.g. CWorld+0x1a ×16).
 // <imports>
 import { zeroInit } from "../runtime/layouts.js";
-import { sub_41f2b0, sub_41f2c7, sub_41f3c2, sub_41f3e0, sub_41f670 } from "./CList.js";
-import { setClass } from "./classes.ts";
+import { setClass, sub_41f2b0, sub_41f2c7, sub_41f3c2, sub_41f3e0, sub_41f670 } from "./classes.ts";
 import { sub_4691c0, sub_46a378, sub_46af0c } from "./crt.js";
 // </imports>
 

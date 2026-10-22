@@ -10,8 +10,7 @@
 import { ro_i16, ro_i32, ro_u16, ro_u32, ro_u8 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { hi16s, hi16u, i16, lo16s, pack16, setHi16, setLo16 } from "../runtime/mem.js";
-import { sub_402cb0, sub_420a90 } from "./CPtr.js";
-import { CBlockBase, setClass, sub_43b187 } from "./classes.ts";
+import { CBlockBase, setClass, sub_402cb0, sub_420a90, sub_43b187 } from "./classes.ts";
 import { sub_46a378 } from "./crt.js";
 // </imports>
 

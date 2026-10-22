@@ -5,8 +5,7 @@
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { lo16s } from "../runtime/mem.js";
-import { sub_414d80 } from "./CList.js";
-import { CNetMsgBase, setClass } from "./classes.ts";
+import { CNetMsgBase, setClass, sub_414d80 } from "./classes.ts";
 // </imports>
 
 // vtable 0x49140c

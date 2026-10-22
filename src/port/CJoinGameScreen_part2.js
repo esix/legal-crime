@@ -6,16 +6,10 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { zeroInit } from "../runtime/layouts.js";
-import { sub_414e20 } from "./CAppConfig_part1.js";
-import { sub_43e305 } from "./CAppSub68.js";
-import { sub_407820, sub_408e80, sub_414b40, sub_414e70, sub_419120, sub_419160 } from "./CApp_part1.js";
-import { sub_41ea00 } from "./CApp_part6.js";
 import { sub_419180 } from "./CCListCommunication_part1.js";
 import { sub_4420a5 } from "./CCListCommunication_part3.js";
-import { sub_447a41, sub_447bf4, sub_447c10, sub_4481a5 } from "./CInfoWindow.js";
 import { sub_417b13 } from "./CJoinGameScreen_part1.js";
-import { sub_467000 } from "./CStringTable.js";
-import { sub_4191e0, sub_43edc7, sub_442ce0, sub_443068 } from "./classes.ts";
+import { sub_407820, sub_408e80, sub_414b40, sub_414e20, sub_414e70, sub_419120, sub_419160, sub_4191e0, sub_41ea00, sub_43e305, sub_43edc7, sub_442ce0, sub_443068, sub_447a41, sub_447bf4, sub_447c10, sub_4481a5, sub_467000 } from "./classes.ts";
 import { sub_46a378, sub_46af0c } from "./crt.js";
 import { sub_408b87 } from "./free_407e51.js";
 import { sub_419140, sub_4191a0, sub_4191c0 } from "./free_4167a0.js";

@@ -26,11 +26,7 @@ import { G } from "../runtime/globals.js";
 import { ro_i32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { byteN, hi16s, irem32, lo16s, localRef, setByteN, setHi16, setLo16, unported } from "../runtime/mem.js";
-import { sub_414d10 } from "./C437693.js";
-import { sub_407800 } from "./CApp_part1.js";
-import { sub_41ab62 } from "./CApp_part2.js";
-import { sub_41ea50 } from "./CApp_part6.js";
-import { sub_414a30, sub_414a94 } from "./CGameScreen_part10.js";
+import { sub_407800, sub_414a30, sub_414a94, sub_414d10, sub_41ab62, sub_41ea50 } from "./classes.ts";
 import { sub_408b87 } from "./free_407e51.js";
 // </imports>
 

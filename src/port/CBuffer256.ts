@@ -69,11 +69,8 @@ import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
 import { hi16u, i16, lo16s, rd16u, rd32, ult, wr16, wr32 } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_14, Ordinal_WSOCK32_15, Ordinal_WSOCK32_8, Ordinal_WSOCK32_9 } from "../runtime/win32.js";
-import { sub_442170 } from "./CAppConfig_part1.js";
-import { sub_414b40 } from "./CApp_part1.js";
-import { sub_467000 } from "./CStringTable.js";
 import { sub_472c26, sub_472c2c, sub_472c6e, sub_472c98 } from "./_stubs.js";
-import { CRefItem, setClass } from "./classes.ts";
+import { CRefItem, setClass, sub_414b40, sub_442170, sub_467000 } from "./classes.ts";
 import { sub_469170, sub_4691c0, sub_469210, sub_469274, sub_469380, sub_46af0c, sub_46b37c } from "./crt.js";
 // </imports>
 

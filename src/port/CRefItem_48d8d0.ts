@@ -5,9 +5,7 @@
 import { zeroInit } from "../runtime/layouts.js";
 import { lo16s, localRef, pack16 } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_3 } from "../runtime/win32.js";
-import { sub_41f3c2, sub_41f3e0 } from "./CList.js";
-import { sub_4427e7 } from "./Pool8C_4a1978.js";
-import { CRefItem, setClass, sub_405230, sub_405250, sub_442c91, sub_4430b0, sub_443150, sub_443197, sub_443fd0 } from "./classes.ts";
+import { CRefItem, setClass, sub_405230, sub_405250, sub_41f3c2, sub_41f3e0, sub_4427e7, sub_442c91, sub_4430b0, sub_443150, sub_443197, sub_443fd0 } from "./classes.ts";
 import { sub_46a378, sub_46af0c } from "./crt.js";
 import { sub_433bf0, sub_433d30, sub_433d70 } from "./free_433b20.js";
 import { sub_442210, sub_4422a4, sub_4422e0, sub_442344, sub_4423c0, sub_442423, sub_442450, sub_442593, sub_4425f6, sub_442634, sub_442660, sub_4426d0, sub_442716 } from "./free_440430.js";

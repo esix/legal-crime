@@ -3,7 +3,7 @@
 // CList (nested object). Elements are CRefItem_47cf20 records (StaticBuildings.md, list elements note).
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
-import { sub_41f3c2, sub_41f3e0, sub_41f670 } from "./CList.js";
+import { sub_41f3c2, sub_41f3e0, sub_41f670 } from "./classes.ts";
 // </imports>
 
 // vtable 0x47ca98

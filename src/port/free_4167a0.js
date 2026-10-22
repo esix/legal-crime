@@ -26,12 +26,7 @@ import { G } from "../runtime/globals.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { cbyte, unported } from "../runtime/mem.js";
 import { DestroyWindow, GetTextExtentPoint32A, PostMessageA, SelectObject, SetBkMode, SetTextAlign, SetTextColor, TextOutA } from "../runtime/win32.js";
-import { sub_4194f5 } from "./CApp_part1.js";
-import { sub_41ab73 } from "./CApp_part2.js";
-import { sub_41adb0 } from "./CApp_part3.js";
-import { sub_41c843 } from "./CApp_part4.js";
-import { sub_41e080 } from "./CApp_part6.js";
-import { sub_414d80, sub_41f3c2 } from "./CList.js";
+import { sub_414d80, sub_4194f5, sub_41ab73, sub_41adb0, sub_41c843, sub_41e080, sub_41f3c2 } from "./classes.ts";
 import { sub_469274, sub_46af0c } from "./crt.js";
 // </imports>
 

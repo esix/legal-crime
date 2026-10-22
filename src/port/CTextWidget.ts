@@ -11,9 +11,7 @@ import { ro_u8 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { localRef } from "../runtime/mem.js";
 import { CreateSolidBrush, DeleteObject, FillRect, GetTextExtentPoint32A, SelectObject, SetBkMode, SetTextAlign, SetTextColor, TextOutA } from "../runtime/win32.js";
-import { sub_4072c0 } from "./CApp_part1.js";
-import { sub_41ab62, sub_41ab73 } from "./CApp_part2.js";
-import { CTextWidgetBase, setClass } from "./classes.ts";
+import { CTextWidgetBase, setClass, sub_4072c0, sub_41ab62, sub_41ab73 } from "./classes.ts";
 import { sub_469210, sub_469274, sub_46af0c, sub_46b37c } from "./crt.js";
 import { sub_408b87 } from "./free_407e51.js";
 // </imports>
