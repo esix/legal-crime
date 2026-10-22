@@ -104,27 +104,23 @@ export class CCommand_Id22 extends CCommand {
           let edi: any;
           if (this.recruitUnitType !== 5) {      // 0x4275c8..0x4275ce: cmp dword [[ebp-0x18]], 5; je 0x427614
             let esi: any = new CCharacter();       // 0x4275d0..0x4275dd: push 0xfc; call sub_46a378; add esp, 4; mov esi, eax
-            if (esi) {                        // 0x4275df..0x4275e1: test esi, esi; je 0x427610
-              const eax_6 = this.getIssuingPlayer();   // 0x4275e3..0x4275e8: ecx = this; call [vt+0x78]
-              // 0x4275eb: push eax (player); 0x4275ec..0x4275ef: push dword [[ebp-0x18]] (type, read before sub_43b955);
-              const type_1 = this.recruitUnitType;
-              // 0x4275f1..0x4275fc: push dword [this+0x28]; ecx = world; call sub_43b955 (ret 4: pops only the +0x28 push;
-              // _abi.md §8: the player and type pushes are stack args 3 and 2 of sub_42a150)
-              const eax_7 = this.world.findFreeRoadCellNearObject(this.recruitSite);
-              // 0x427601..0x427609: push eax; push dword [[ebp-0x1c]] (world); ecx = esi; call sub_42a150
-              esi = esi.initCharacter(this.world, eax_7, type_1, eax_6);   // 0x42760e: mov esi, eax
-            }
+            const eax_6 = this.getIssuingPlayer();   // 0x4275e3..0x4275e8: ecx = this; call [vt+0x78]
+            // 0x4275eb: push eax (player); 0x4275ec..0x4275ef: push dword [[ebp-0x18]] (type, read before sub_43b955);
+            const type_1 = this.recruitUnitType;
+            // 0x4275f1..0x4275fc: push dword [this+0x28]; ecx = world; call sub_43b955 (ret 4: pops only the +0x28 push;
+            // _abi.md §8: the player and type pushes are stack args 3 and 2 of sub_42a150)
+            const eax_7 = this.world.findFreeRoadCellNearObject(this.recruitSite);
+            // 0x427601..0x427609: push eax; push dword [[ebp-0x1c]] (world); ecx = esi; call sub_42a150
+            esi = esi.initCharacter(this.world, eax_7, type_1, eax_6);   // 0x42760e: mov esi, eax
             edi = esi;                        // 0x427610: mov edi, esi
           } else {
             let esi: any = new CCadillac();      // 0x427614..0x427621: push 0x10c; call sub_46a378; add esp, 4; mov esi, eax
-            if (esi) {                        // 0x427623..0x427625: test esi, esi; je 0x42764e
-              const eax_8 = this.getIssuingPlayer();   // 0x427627..0x42762c: ecx = this; call [vt+0x78]
-              // 0x42762f: push eax (player); 0x427630..0x427639: push dword [this+0x28]; ecx = world; call sub_43ba34
-              // (ret 4: pops only the +0x28 push; _abi.md §8: the player push is stack arg 3 of sub_42edf0)
-              const eax_9 = this.world.findFreeUnrestrictedRoadCellNearObject(this.recruitSite);
-              // 0x42763e..0x427647: push eax; push dword [this+8]; ecx = esi; call sub_42edf0
-              esi = esi.initCadillac(this.world, eax_9, eax_8);   // 0x42764c: mov esi, eax
-            }
+            const eax_8 = this.getIssuingPlayer();   // 0x427627..0x42762c: ecx = this; call [vt+0x78]
+            // 0x42762f: push eax (player); 0x427630..0x427639: push dword [this+0x28]; ecx = world; call sub_43ba34
+            // (ret 4: pops only the +0x28 push; _abi.md §8: the player push is stack arg 3 of sub_42edf0)
+            const eax_9 = this.world.findFreeUnrestrictedRoadCellNearObject(this.recruitSite);
+            // 0x42763e..0x427647: push eax; push dword [this+8]; ecx = esi; call sub_42edf0
+            esi = esi.initCadillac(this.world, eax_9, eax_8);   // 0x42764c: mov esi, eax
             edi = esi;                        // 0x42764e: mov edi, esi
           }
           this.world.registerObject(edi);  // 0x427650..0x427657: push edi; ecx = world; call sub_43a990

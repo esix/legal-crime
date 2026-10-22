@@ -215,9 +215,7 @@ export class CCUDPGameServerComm {
       // 0x4656d9..0x4656e3: push 0x134; call sub_46a378 (operator new); add esp, 4
       eax = new CPacketAck();
       var_4 = eax;                                        // 0x4656e8: mov [ebp-0x4], eax
-      if (eax !== 0) {                                    // 0x4656e6/0x4656eb: test eax, eax; je 0x4656f7
-        var_4 = eax.initPacketAck();                          // 0x4656ed..0x4656f4: mov ecx, eax; call sub_45a000; mov [ebp-0x4], eax
-      }
+      var_4 = eax.initPacketAck();                          // 0x4656ed..0x4656f4: mov ecx, eax; call sub_45a000; mov [ebp-0x4], eax
       var_4.buildJoinRequest();                                  // 0x4656f7..0x4656fa: mov ecx, [ebp-0x4]; call sub_45a133
       // 0x4656ff..0x465706: push dword [ebp-0x4]; mov ecx, ebx; mov eax, [ebx]; call [eax+0x28]
       this.sendPacket(var_4);
@@ -262,10 +260,7 @@ export class CCUDPGameServerComm {
         this.queuedGamePacketCount = (this.queuedGamePacketCount - 1) | 0;      // 0x465815: dec dword [ebx+0x13c]
       }
       // 0x46581b..0x465828: push 0x10c; call sub_46a378 (operator new); add esp, 4; mov edi, eax
-      let edi: any = new CPacket();
-      if (edi !== 0) {                                    // 0x46582a..0x46582c: test edi, edi; je 0x465837
-        edi = edi.initPacket();                            // 0x46582e..0x465835: mov ecx, edi; call sub_442b70; mov edi, eax
-      }
+      let edi: any = new CPacket().initPacket(); // 0x46582e..0x465835: mov ecx, edi; call sub_442b70; mov edi, eax
       outPacket.set(edi);                                        // 0x465837..0x46583a: mov ecx, [ebp+0x8]; mov [ecx], edi
       const len = esi.getPayloadLength();                        // 0x46583c..0x46583e: mov ecx, esi; call sub_405230; 0x465843: push eax
       const data = esi.getPayloadBuffer();                       // 0x465844: call sub_405250 (ecx = esi still); 0x465849: push eax
@@ -296,10 +291,7 @@ export class CCUDPGameServerComm {
         return 0;                                         // 0x465935: xor eax, eax; 0x46593d: ret 0x4
       }
       // 0x4658c1..0x4658ce: push 0x10c; call sub_46a378 (operator new); add esp, 4; mov edi, eax
-      let edi: any = new CPacket();
-      if (edi !== 0) {                                    // 0x4658d0..0x4658d2: test edi, edi; je 0x4658dd
-        edi = edi.initPacket();                            // 0x4658d4..0x4658db: mov ecx, edi; call sub_442b70; mov edi, eax
-      }
+      let edi: any = new CPacket().initPacket(); // 0x4658d4..0x4658db: mov ecx, edi; call sub_442b70; mov edi, eax
       outPacket.set(edi);                                        // 0x4658dd..0x4658e0: mov ecx, [ebp+0x8]; mov [ecx], edi
       const len = ebx.getPayloadLength();                        // 0x4658e2..0x4658e4: mov ecx, ebx; call sub_405230; 0x4658e9: push eax
       const data = ebx.getPayloadBuffer();                       // 0x4658ea: call sub_405250 (ecx = ebx still); 0x4658ef: push eax
@@ -340,10 +332,7 @@ export class CCUDPGameServerComm {
             // 0x465be5..0x465bf3: mov ecx, [ebx+0x1b0]; add ecx, 0x3e8; cmp eax, ecx; jle 0x465c4d (signed)
             if ((eax | 0) > ((this.lastPingTick + 0x3e8) | 0)) {
               // 0x465bf5..0x465c02: push 0x134; call sub_46a378 (operator new); add esp, 4; mov esi, eax
-              let esi: any = new CPacketAck();
-              if (esi !== 0) {                            // 0x465c04..0x465c06: test esi, esi; je 0x465c11
-                esi = esi.initPacketAck();                    // 0x465c08..0x465c0f: mov ecx, esi; call sub_45a000; mov esi, eax
-              }
+              let esi: any = new CPacketAck().initPacketAck(); // 0x465c08..0x465c0f: mov ecx, esi; call sub_45a000; mov esi, eax
               if (esi !== 0) {                            // 0x465c11..0x465c13: test esi, esi; je 0x465c4d
                 eax = readTickCount();                       // 0x465c15: call sub_408b87
                 this.lastPingTick = eax | 0;                // 0x465c1a: mov [edi], eax
@@ -462,10 +451,7 @@ export class CCUDPGameServerComm {
         return 0;                                         // 0x465ecc: xor eax, eax; 0x465ed4: ret 0x4
       }
       // 0x465e57..0x465e64: push 0x134; call sub_46a378 (operator new); add esp, 4; mov edi, eax
-      let edi: any = new CPacketAck();
-      if (edi !== 0) {                                    // 0x465e66..0x465e68: test edi, edi; je 0x465e73
-        edi = edi.initPacketAck();                            // 0x465e6a..0x465e71: mov ecx, edi; call sub_45a000; mov edi, eax
-      }
+      let edi: any = new CPacketAck().initPacketAck(); // 0x465e6a..0x465e71: mov ecx, edi; call sub_45a000; mov edi, eax
       edi.assignPayloadFrom(packet);                                // 0x465e73..0x465e78: push dword [ebp+0x8]; mov ecx, edi; call sub_45a9d0
       // 0x465e7d..0x465e92: push dword [esi+0x138]; push 0x0; lea ecx, [esi+0x134]; push dword [ecx]; mov [ebp-0x4], ecx;
       // mov ecx, edi; call sub_45a8e4
@@ -691,15 +677,8 @@ export class CCUDPGameServerComm {
         return 0;                                         // 0x4659b6: xor eax, eax; 0x4659be: ret 0x4
       }
       // 0x465988..0x465995: push 0x134; call sub_46a378 (operator new); add esp, 4; mov ebx, eax
-      let ebx: any = new CPacketAck();
-      if (ebx !== 0) {                                    // 0x465997..0x465999: test ebx, ebx; je 0x4659b0
-        // 0x46599b..0x4659a9: push [ebp-0xc]; push [ebp-0x10]; push [ebp-0x14]; push [ebp-0x18]; mov ecx, ebx;
-        // call sub_45a050 (ret 0x10). The 16-byte SOCKADDR_IN is passed by value as 4 dword slots: s0 = family word |
-        // port word << 16, s1 = address, s2/s3 = the 8 sin_zero bytes.
-        ebx = ebx.initPacketAckFromAddr(pack16(var_18.field_0x0, var_18.field_0x2), var_18.field_0x4 | 0,
-          rd32(var_18.field_0x8, 0), rd32(var_18.field_0x8, 4));
-        // 0x4659ae: mov ebx, eax
-      }
+      let ebx: any = new CPacketAck().initPacketAckFromAddr(pack16(var_18.field_0x0, var_18.field_0x2), var_18.field_0x4 | 0,
+        rd32(var_18.field_0x8, 0), rd32(var_18.field_0x8, 4));
       outPacket.set(ebx);                                       // 0x4659b0: mov [esi], ebx
       if (ebx === 0) {                                    // 0x4659b2..0x4659b4: test ebx, ebx; jne 0x4659c1
         return 0;                                         // 0x4659b6: xor eax, eax; 0x4659be: ret 0x4

@@ -292,10 +292,7 @@ export class CStartNetScreen {
       G.data_477994.getListCommunication();                          // 0x43438c..0x434392: ecx = [0x477994]; call sub_419160 (result unused)
       if (cbyte(edi, 0) !== 0) {                          // 0x434397..0x43439a: cmp byte [edi], 0x0; je 0x434408
         // 0x43439c..0x4343a9: push 0x11c; call sub_46a378 (operator new); add esp, 0x4; mov ebx, eax
-        let ebx: any = new CBuffer256(); // decision X2: new memory is zero-filled
-        if (ebx !== 0) {                                  // 0x4343ab..0x4343ad: test ebx, ebx; je 0x4343b8
-          ebx = ebx.initBuffer256();                          // 0x4343af..0x4343b6: ecx = ebx; call sub_43e618 (CBuffer256 ctor); mov ebx, eax
-        }
+        let ebx: any = new CBuffer256().initBuffer256(); // decision X2: new memory is zero-filled
         if (ebx !== 0) {                                  // 0x4343b8..0x4343ba: test ebx, ebx; je 0x434408
           const var_4 = this.nextMessageSequence();                  // 0x4343bc..0x4343c3: ecx = esi; call sub_434440; mov [ebp-0x4], eax
           // Stack sharing (_abi.md §8 row sub_434366 @0x4343e6): `push edi` @0x4343c6 and `push eax` @0x4343cf stay on
@@ -439,10 +436,8 @@ export class CStartNetScreen {
       // 0x43467e..0x43468b: push 0x11c; call sub_46a378 (operator new); add esp, 0x4; mov esi, eax
       let esi: any = new CBuffer256(); // decision X2: new memory is zero-filled
       eax = esi;
-      if (esi !== 0) {                                    // 0x43468d..0x43468f: test esi, esi; je 0x43469a
-        eax = esi.initBuffer256();                            // 0x434691..0x434693: ecx = esi; call sub_43e618 (CBuffer256 ctor)
-        esi = eax;                                        // 0x434698: mov esi, eax
-      }
+      eax = esi.initBuffer256();                            // 0x434691..0x434693: ecx = esi; call sub_43e618 (CBuffer256 ctor)
+      esi = eax;                                        // 0x434698: mov esi, eax
       if (esi !== 0) {                                    // 0x43469a..0x43469c: test esi, esi; je 0x4346eb
         const var_4 = this.nextMessageSequence();                    // 0x43469e..0x4346a5: ecx = ebx; call sub_434440; mov [ebp-0x4], eax
         // 0x4346a8: call sub_436c70 — ecx is still ebx: sub_434440 only spills ecx to its frame (0x434444) and never
@@ -1645,10 +1640,7 @@ export class CStartNetScreen {
       //                     cmp eax, 0x40; jge 0x436751 (signed)
       if ((packet.getMessageType() | 0) >= 0x3c && (packet.getMessageType() | 0) < 0x40) {
         // 0x4366ed..0x4366fa: push 0x11c; call sub_46a378 (operator new); add esp, 0x4; mov esi, eax
-        let esi: any = new CBuffer256();
-        if (esi !== 0) {                                  // 0x4366fc..0x4366fe: test esi, esi; je 0x436709
-          esi = esi.initBuffer256();                          // 0x436700..0x436707: ecx = esi; call sub_43e618; mov esi, eax
-        }
+        let esi: any = new CBuffer256().initBuffer256(); // 0x436700..0x436707: ecx = esi; call sub_43e618; mov esi, eax
         if (esi !== 0) {                                  // 0x436709..0x43670b: test esi, esi; je 0x436751
           packet.readMsg3cTo40PlayerId(var_20);                        // 0x43670d..0x436713: lea ecx, [ebp-0x20]; push ecx; ecx = ebx; call sub_43ff54
           copyPacketPeerAddress(packet, var_14);                        // 0x436718..0x43671e: lea ecx, [ebp-0x14]; push ecx; ecx = ebx; call sub_41f0b0
@@ -1754,10 +1746,8 @@ export class CStartNetScreen {
           // 0x436a57..0x436a64: push 0x11c; call sub_46a378 (operator new); add esp, 0x4; mov esi, eax
           let esi: any = new CBuffer256();
           eax = esi;
-          if (esi !== 0) {                                // 0x436a66..0x436a68: test esi, esi; je 0x436a73
-            eax = esi.initBuffer256();                        // 0x436a6a..0x436a6c: ecx = esi; call sub_43e618
-            esi = eax;                                    // 0x436a71: mov esi, eax
-          }
+          eax = esi.initBuffer256();                        // 0x436a6a..0x436a6c: ecx = esi; call sub_43e618
+          esi = eax;                                    // 0x436a71: mov esi, eax
           if (esi !== 0) {                                // 0x436a73..0x436a75: test esi, esi; je 0x43691c
             const var_8 = this.nextMessageSequence();                // 0x436a7b..0x436a82: ecx = ebx; call sub_434440; mov [ebp-0x8], eax
             const r_eeb0 = var_c.getLocationName();             // 0x436a85..0x436a88: ecx = [ebp-0xc]; call sub_41eeb0
@@ -1817,10 +1807,8 @@ export class CStartNetScreen {
       // 0x4369af..0x4369bc: push 0x11c; call sub_46a378 (operator new); add esp, 0x4; mov edi, eax
       let edi: any = new CBuffer256();
       eax = edi;
-      if (edi !== 0) {                                    // 0x4369be..0x4369c0: test edi, edi; je 0x4369cb
-        eax = edi.initBuffer256();                            // 0x4369c2..0x4369c4: ecx = edi; call sub_43e618
-        edi = eax;                                        // 0x4369c9: mov edi, eax
-      }
+      eax = edi.initBuffer256();                            // 0x4369c2..0x4369c4: ecx = edi; call sub_43e618
+      edi = eax;                                        // 0x4369c9: mov edi, eax
       // 0x4369cb: add esp, 0xc (pops the memcpy arguments)
       if (edi !== 0) {                                    // 0x4369ce..0x4369d0: test edi, edi; je 0x436a0f
         const var_8 = this.nextMessageSequence();                    // 0x4369d2..0x4369d9: ecx = ebx; call sub_434440; mov [ebp-0x8], eax
@@ -1873,13 +1861,10 @@ export class CStartNetScreen {
       // 0x436b7e..0x436b8b: push 0x6c4; call sub_46a378 (operator new); add esp, 0x4; mov esi, eax
       let esi: any = new CInfoWindow();
       eax = esi;
-      if (esi !== 0) {                                    // 0x436b8d..0x436b8f: test esi, esi; je 0x436bab
-        // 0x436b91: push 0x1; 0x436b93..0x436b9c: push 0xf; push 0xe; ecx = 0x4a0cc0; call sub_467000
-        const s_f = G.data_4a0cc0.getString(0xe, 0xf);
-        // 0x436ba1..0x436ba4: push eax; ecx = esi; call sub_447a41 (CInfoWindow ctor)
-        eax = esi.initInfoWindow(s_f, 1);
-        esi = eax;                                        // 0x436ba9: mov esi, eax
-      }
+      const s_f = G.data_4a0cc0.getString(0xe, 0xf);
+      // 0x436ba1..0x436ba4: push eax; ecx = esi; call sub_447a41 (CInfoWindow ctor)
+      eax = esi.initInfoWindow(s_f, 1);
+      esi = eax;                                        // 0x436ba9: mov esi, eax
       if (esi === 0) {                                    // 0x436bab..0x436bad: test esi, esi; je 0x436b70
         return eax;                                       // 0x436b75: ret (eax = 0)
       }

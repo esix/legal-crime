@@ -747,22 +747,14 @@ export class CBusinessBuilding extends CStaticObject {
         case 0: {
           // ---- 0x421d17 (fragment sub_421d17) ----
           // 0x421d17..0x421d1e: push 0x30; call sub_46a378 (operator new); add esp, 4
-          let ebx_o: any = new CCommand_Id30();   // decision X2 (ctor sub_4289a0 = CCommand_Id30)
-          if (ebx_o) {                      // 0x421d21..0x421d25: mov ebx, eax; test ebx, ebx; je 0x421d34
-            // 0x421d27..0x421d2d: push esi; push [esi+8]; ecx = ebx; call sub_4289a0 (ret 8); 0x421d32: mov ebx, eax
-            ebx_o = ebx_o.initCommandId30(this.world, this);
-          }
+          let ebx_o: any = new CCommand_Id30().initCommandId30(this.world, this);   // decision X2 (ctor sub_4289a0 = CCommand_Id30)
           // 0x421d34..0x421d38: push ebx; ecx = [esi+8]; call sub_43b297 (ret 4); 0x421d3d: jmp 0x421e34
           return this.world.issueCommand(ebx_o);
         }
         case 1: {
           // ---- 0x421d42 (fragment sub_421d42) ----
           // 0x421d42..0x421d49: push 0x6c; call sub_46a378 (operator new); add esp, 4
-          let ebx_o: any = new CCommand_Id33();   // decision X2 (ctor sub_445ca4 = CCommand_Id33)
-          if (ebx_o) {                      // 0x421d4c..0x421d50: mov ebx, eax; test ebx, ebx; je 0x421d61
-            // 0x421d52..0x421d5a: push 1; push esi; push [esi+8]; ecx = ebx; call sub_445ca4 (ret 0xc); 0x421d5f: mov ebx, eax
-            ebx_o = ebx_o.initCommandId33(this.world, this, 1);
-          }
+          let ebx_o: any = new CCommand_Id33().initCommandId33(this.world, this, 1);   // decision X2 (ctor sub_445ca4 = CCommand_Id33)
           // 0x421d61..0x421d65: push ebx; ecx = [esi+8]; call sub_43b297 (ret 4); 0x421d6a: jmp 0x421e34
           return this.world.issueCommand(ebx_o);
         }
@@ -785,26 +777,16 @@ export class CBusinessBuilding extends CStaticObject {
           // ---- 0x421d9b (fragment sub_421d9b) ----
           // 0x421d9b..0x421da2: push 0x28; call sub_46a378 (operator new); add esp, 4
           let ebx_o: any = new CCommand_Id24();   // decision X2 (ctor sub_428752 = CCommand_Id24)
-          if (ebx_o) {                      // 0x421da5..0x421da9: mov ebx, eax; test ebx, ebx; je 0x421dc4
-            // 0x421dab..0x421db1: push 1; ecx = esi; call [vt+0x8c] (sub_4029a0, pops nothing): the 1 stays on the
-            // stack as sub_428752's 3rd stack arg (_abi.md §8, 0x421dbd)
-            const eax_8c = this.getParentBlock();
-            // 0x421db7..0x421dbd: push eax; push [esi+8]; ecx = ebx; call sub_428752 (ret 0xc); 0x421dc2: mov ebx, eax
-            ebx_o = ebx_o.initCommandId24(this.world, eax_8c, 1);
-          }
+          const eax_8c = this.getParentBlock();
+          // 0x421db7..0x421dbd: push eax; push [esi+8]; ecx = ebx; call sub_428752 (ret 0xc); 0x421dc2: mov ebx, eax
+          ebx_o = ebx_o.initCommandId24(this.world, eax_8c, 1);
           // 0x421dc4..0x421dc8: push ebx; ecx = [esi+8]; call sub_43b297 (ret 4); 0x421dcd: jmp 0x421e34
           return this.world.issueCommand(ebx_o);
         }
         case 10: case 11: case 13: {
           // ---- 0x421dcf (fragment sub_421dcf) ----
           // 0x421dcf..0x421dd6: push 0x28; call sub_46a378 (operator new); add esp, 4
-          let ebx_o: any = new CCommand_Id24();   // decision X2 (ctor sub_428752 = CCommand_Id24)
-          if (ebx_o) {                      // 0x421dd9..0x421ddd: mov ebx, eax; test ebx, ebx; je 0x421ded
-            // 0x421ddf..0x421de6: push edi; push esi; push [esi+8]; ecx = ebx; call sub_428752 (ret 0xc)
-            // edi's upper 16 bits are the caller's stale edi; sub_428752 reads this slot only as a word
-            // (0x428783 movsx eax, word [ebp+0x10]), so the 16-bit di is passed.
-            ebx_o = ebx_o.initCommandId24(this.world, this, di);
-          }
+          let ebx_o: any = new CCommand_Id24().initCommandId24(this.world, this, di);   // decision X2 (ctor sub_428752 = CCommand_Id24)
           // 0x421ded..0x421df1: push ebx; ecx = [esi+8]; call sub_43b297 (ret 4); 0x421df6: jmp 0x421e34
           return this.world.issueCommand(ebx_o);
         }
@@ -814,12 +796,7 @@ export class CBusinessBuilding extends CStaticObject {
             return;                         // eax not set: original returns caller's stale eax
           }
           // 0x421dfe..0x421e05: push 0x38; call sub_46a378 (operator new); add esp, 4
-          let ebx_o: any = new CCommand_Id21();   // decision X2 (ctor sub_427000 = CCommand_Id21)
-          if (ebx_o) {                      // 0x421e08..0x421e0c: mov ebx, eax; test ebx, ebx; je 0x421e22
-            // 0x421e0e..0x421e1b: movsx ecx, di; add ecx, -0x1e; push ecx; push esi; push [esi+8]; ecx = ebx;
-            // call sub_427000 (ret 0xc); 0x421e20: mov ebx, eax
-            ebx_o = ebx_o.initCommandId21(this.world, this, (di + -0x1e) | 0);
-          }
+          let ebx_o: any = new CCommand_Id21().initCommandId21(this.world, this, (di + -0x1e) | 0);   // decision X2 (ctor sub_427000 = CCommand_Id21)
           // 0x421e22..0x421e26: push ebx; ecx = [esi+8]; call sub_43b297 (ret 4)
           const eax = this.world.issueCommand(ebx_o);
           G.data_4802a0 = 0;                // 0x421e2b: mov word [0x4802a0], 0
@@ -1608,11 +1585,7 @@ export class CBusinessBuilding extends CStaticObject {
         eax = this.getAttemptsBeforeAlarm(attacker.getUnitType());
         if (lo16s(eax) === bx) {                          // 0x423070..0x423073: cmp ax, bx; je 0x42320c
           // 0x42320c..0x423213: push 0x78; call sub_46a378 (operator new); add esp, 4
-          let var_118: any = new CCommandEx_48da88();
-          if (var_118 !== 0) {                            // 0x423216..0x42321e: test eax, eax; [ebp-0x118] = eax; je 0x423233
-            // 0x423220..0x423228: push 0; push edi; push [esi+0x8]; ecx = eax; call sub_4460c5 (ret 0xc)
-            var_118 = var_118.initCommandEx48da88(this.world, attacker, 0);   // 0x42322d: [ebp-0x118] = eax
-          }
+          let var_118: any = new CCommandEx_48da88().initCommandEx48da88(this.world, attacker, 0); // 0x42322d: [ebp-0x118] = eax
           // 0x423233..0x423242: lea ecx,[ebp-0x114]; push ecx; lea ecx,[esi+0x8]; [ebp-0x4] = ecx; ecx = [ecx];
           // call sub_43c150 (ret 4); 0x423247: push dword [eax]
           const var_114 = new CPtr();           // [ebp-0x114] stack CPtr (decision X2 / X3)

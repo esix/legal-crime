@@ -80,10 +80,7 @@ export class CRefItem_48e4a4 extends CRefItem {
         if ((eax | 0) <= ecx_1) {                           // 0x45f376..0x45f378: cmp eax, ecx; jle 0x45f3f5 (signed)
             return eax;                                     // 0x45f3f5..0x45f3fb: ret (eax = sub_408b87 result)
         }
-        let ebx: any = new CBuffer256();                        // 0x45f37a..0x45f387: push 0x11c; call operator new; add esp, 0x4; mov ebx, eax
-        if (ebx !== 0) {                                    // 0x45f389..0x45f38b: test ebx, ebx; je 0x45f396
-            ebx = ebx.initBuffer256();                          // 0x45f38d..0x45f394: mov ecx, ebx; call sub_43e618; mov ebx, eax
-        }
+        let ebx: any = new CBuffer256().initBuffer256();                        // 0x45f37a..0x45f387: push 0x11c; call operator new; add esp, 0x4; mov ebx, eax
         if (ebx === 0) {                                    // 0x45f396..0x45f398: test ebx, ebx; je 0x45f3f5
             return ebx;                                     // 0x45f3f5..0x45f3fb: ret (eax = ebx = 0)
         }

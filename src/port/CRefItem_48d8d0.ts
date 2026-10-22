@@ -204,10 +204,7 @@ export class CRefItem_48d8d0 extends CRefItem {
         if (esi < 1) {                                    // 0x4450fd..0x445100: cmp esi, 1; jl 0x44516b
           return eax;                                     // 0x445171: ret
         }
-        let ebx: any = new CPacket();                      // 0x445102..0x44510f: push 0x10c; call operator new; mov ebx, eax
-        if (ebx !== 0) {                                  // 0x445111..0x445113: test ebx, ebx; je 0x44511e
-          ebx = ebx.initPacket();                          // 0x445115..0x44511c: mov ecx, ebx; call sub_442b70; mov ebx, eax
-        }
+        let ebx: any = new CPacket().initPacket();                      // 0x445102..0x44510f: push 0x10c; call operator new; mov ebx, eax
         if (ebx === 0) {                                  // 0x44511e..0x445120: test ebx, ebx; je 0x445180
           this.errorCode = 1;                              // 0x445180: mov dword [edi+0x8], 1
           return ebx;                                     // 0x44518d: ret (eax = 0)
@@ -331,10 +328,7 @@ export class CRefItem_48d8d0 extends CRefItem {
           return r;                                       // 0x445426: ret (eax = 0)
         }
         this.state = 1;                               // 0x445343: mov dword [esi+0x18], 1
-        ebx = new CPacket();                          // 0x44534a..0x445357: push 0x10c; call operator new; mov ebx, eax
-        if (ebx !== 0) {                                  // 0x445359..0x44535b: test ebx, ebx; je 0x445366
-          ebx = ebx.initPacket();                          // 0x44535d..0x445364: mov ecx, ebx; call sub_442b70; mov ebx, eax
-        }
+        ebx = new CPacket().initPacket();                          // 0x44534a..0x445357: push 0x10c; call operator new; mov ebx, eax
         if (ebx === 0) {                                  // 0x445366..0x445368: test ebx, ebx; je 0x44545c
           this.errorCode = 1;                              // 0x44545c: mov dword [esi+0x8], 1
           return ebx;                                     // 0x445469: ret (eax = 0)

@@ -80,28 +80,19 @@ export class CBlockBase extends CStaticObject {
       if (eax !== 0) {                        // 0x41fc69..0x41fc6b: test eax, eax; jne 0x41fd66
         return eax;                           // 0x41fd66..0x41fd6c: eax = contains result
       }
-      edi = new CRefItem_47cf20();                 // 0x41fc71..0x41fc7b: push 0x18; call operator new; add esp, 4; mov edi, eax
-      if (edi) {                              // 0x41fc7d..0x41fc7f: test edi, edi; je 0x41fc8a
-        edi = edi.initRefItem47cf20();                // 0x41fc81..0x41fc88: ecx = edi; call sub_420ab0; mov edi, eax
-      }
+      edi = new CRefItem_47cf20().initRefItem47cf20();                 // 0x41fc71..0x41fc7b: push 0x18; call operator new; add esp, 4; mov edi, eax
       let var_1c: any = new CCharacter();          // 0x41fc8a..0x41fc99: push 0xfc; call operator new; add esp, 4; [ebp-0x1c] = eax
-      if (var_1c) {                           // 0x41fc97/0x41fc9c: test eax, eax; je 0x41fccf
-        const s3 = building.getOwner();     // 0x41fc9e..0x41fca5: call [vt+0x78]; push eax (sub_42a150 4th slot)
-        // 0x41fca6: push 7 (sub_42a150 3rd slot)
-        const eax_a = building.getOwner();  // 0x41fca8..0x41fcac: call [vt+0x78]
-        const eax_b = this.findHeadquartersOfOwner(eax_a); // 0x41fcaf..0x41fcb2: push eax; ecx = ebx; call sub_41fef0 (ret 4)
-        // 0x41fcb7..0x41fcbb: push eax; ecx = [ebx+8] (world); call sub_43b955 (ret 4)
-        const eax_c = this.world.findFreeRoadCellNearObject(eax_b);
-        // 0x41fcc0..0x41fcc7: push eax; push dword [ebx+8]; ecx = [ebp-0x1c]; call sub_42a150 (ret 0x10)
-        var_1c = var_1c.initCharacter(this.world, eax_c, 7, s3);   // 0x41fccc: [ebp-0x1c] = eax
-      }
+      const s3 = building.getOwner();     // 0x41fc9e..0x41fca5: call [vt+0x78]; push eax (sub_42a150 4th slot)
+      // 0x41fca6: push 7 (sub_42a150 3rd slot)
+      const eax_a = building.getOwner();  // 0x41fca8..0x41fcac: call [vt+0x78]
+      const eax_b = this.findHeadquartersOfOwner(eax_a); // 0x41fcaf..0x41fcb2: push eax; ecx = ebx; call sub_41fef0 (ret 4)
+      // 0x41fcb7..0x41fcbb: push eax; ecx = [ebx+8] (world); call sub_43b955 (ret 4)
+      const eax_c = this.world.findFreeRoadCellNearObject(eax_b);
+      // 0x41fcc0..0x41fcc7: push eax; push dword [ebx+8]; ecx = [ebp-0x1c]; call sub_42a150 (ret 0x10)
+      var_1c = var_1c.initCharacter(this.world, eax_c, 7, s3);   // 0x41fccc: [ebp-0x1c] = eax
       // 0x41fccf..0x41fcda: push [ebp-0x1c]; lea ecx,[ebx+8]; [ebp-4] = ecx; ecx = [ecx] (world); call sub_43a990
       this.world.registerObject(var_1c);
-      let var_18: any = new CCommand_483dc0();          // 0x41fcdf..0x41fceb: push 0x70; call operator new; add esp, 4; [ebp-0x18] = eax
-      if (var_18) {                           // 0x41fce9/0x41fcee: test eax, eax; je 0x41fd03
-        // 0x41fcf0..0x41fcfb: push [ebp-0x1c]; push ebx; push dword [[ebp-4]] (world); ecx = eax; call sub_428cf0 (ret 0xc)
-        var_18 = var_18.initCommand483dc0(this.world, this, var_1c);    // 0x41fd00: [ebp-0x18] = eax
-      }
+      let var_18: any = new CCommand_483dc0().initCommand483dc0(this.world, this, var_1c);          // 0x41fcdf..0x41fceb: push 0x70; call operator new; add esp, 4; [ebp-0x18] = eax
       // 0x41fd03..0x41fd0c: lea ecx,[ebp-0x14]; push ecx; ecx = world; call sub_43c150 (ret 4); 0x41fd11: push dword [eax]
       const s2 = this.world.copyGameTimeTo(var_14).value;
       // 0x41fd13..0x41fd1d: push 1; push [ebp-0x18]; ecx = world; call sub_43af10 (ret 0xc)
@@ -278,21 +269,13 @@ export class CBlockBase extends CStaticObject {
               // 0x42005e..0x420060: test eax, eax; je 0x4200ed
               if (isUnsignedLess(t0, t1)) {
                 ebx = new CCharacter();       // 0x420066..0x420073: push 0xfc; call operator new; add esp, 4; mov ebx, eax
-                if (ebx) {                    // 0x420075..0x420077: test ebx, ebx; je 0x42009e
-                  // 0x420079: push [ebp-0x2c] (sub_42a150 4th slot); 0x42007c: push 7 (3rd slot)
-                  // 0x42007e..0x420083: push [ebp-0x2c]; ecx = edi; call sub_41fef0 (ret 4)
-                  const eax_3 = this.findHeadquartersOfOwner(var_2c);
-                  // 0x420088..0x42008c: push eax; ecx = [edi+8] (world); call sub_43b955 (ret 4)
-                  const eax_4 = this.world.findFreeRoadCellNearObject(eax_3);
-                  // 0x420091..0x420097: push eax; push dword [edi+8]; ecx = ebx; call sub_42a150 (ret 0x10)
-                  ebx = ebx.initCharacter(this.world, eax_4, 7, var_2c);   // 0x42009c: mov ebx, eax
-                }
+                const eax_3 = this.findHeadquartersOfOwner(var_2c);
+                // 0x420088..0x42008c: push eax; ecx = [edi+8] (world); call sub_43b955 (ret 4)
+                const eax_4 = this.world.findFreeRoadCellNearObject(eax_3);
+                // 0x420091..0x420097: push eax; push dword [edi+8]; ecx = ebx; call sub_42a150 (ret 0x10)
+                ebx = ebx.initCharacter(this.world, eax_4, 7, var_2c);   // 0x42009c: mov ebx, eax
                 this.world.registerObject(ebx);   // 0x42009e..0x4200a1: push ebx; ecx = [esi] (world); call sub_43a990
-                let var_1c: any = new CCommand_483dc0();    // 0x4200a6..0x4200b2: push 0x70; call operator new; add esp, 4; [ebp-0x1c] = eax
-                if (var_1c) {                 // 0x4200b0/0x4200b5: test eax, eax; je 0x4200c6
-                  // 0x4200b7..0x4200be: push ebx; push edi; push dword [edi+8]; ecx = eax; call sub_428cf0 (ret 0xc)
-                  var_1c = var_1c.initCommand483dc0(this.world, this, ebx);   // 0x4200c3: [ebp-0x1c] = eax
-                }
+                let var_1c: any = new CCommand_483dc0().initCommand483dc0(this.world, this, ebx);    // 0x4200a6..0x4200b2: push 0x70; call operator new; add esp, 4; [ebp-0x1c] = eax
                 // 0x4200c6..0x4200cc: lea ecx,[ebp-0x18]; push ecx; ecx = [esi] (world); call sub_43c150 (ret 4)
                 // 0x4200d1: push dword [eax]
                 const s2 = this.world.copyGameTimeTo(var_18).field_0x0;

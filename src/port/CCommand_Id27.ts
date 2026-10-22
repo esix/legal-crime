@@ -25,14 +25,9 @@ export class CCommand_Id27 extends CCommand {
         if (esi.canAfford(0xf4240)) {  // 0x42893e..0x428940: test eax, eax; je 0x428981
           esi.spendMoney(0xf4240);     // 0x428942..0x42894b: push 0xf4240; ecx = esi; call [vt+0x6c] (CPlayer sub_430860, ret 4)
           let edi: any = new CHotelHQ();         // 0x42894e..0x428958: push 0x50; call sub_46a378 (operator new); add esp, 4; edi = eax
-          if (edi) {                          // 0x42895a..0x42895c: test edi, edi; je 0x428976 (X9: ported literally)
-            // 0x42895e: push esi (player; stays on the stack as sub_415090's 3rd slot)
-            // 0x42895f..0x428964: ecx = [ebp-8] (target); call [vt+0x60] (position; building slot +0x60 =
-            // sub_402910, plain `ret`, no stack slot)
-            const eax_5 = var_8.getPosition();
-            // 0x428967..0x42896f: push eax; ecx = [ebp-4]; push dword [ecx] (world); ecx = edi; call sub_415090 (ret 0xc)
-            edi = edi.initHotelHQ(this.world, eax_5, esi);   // 0x428974: edi = eax
-          }
+          const eax_5 = var_8.getPosition();
+          // 0x428967..0x42896f: push eax; ecx = [ebp-4]; push dword [ecx] (world); ecx = edi; call sub_415090 (ret 0xc)
+          edi = edi.initHotelHQ(this.world, eax_5, esi);   // 0x428974: edi = eax
           // 0x428976..0x42897c: push edi; ecx = [ebp-4]; ecx = [ecx] (world); call sub_43a990 (ret 4)
           this.world.registerObject(edi);
         }

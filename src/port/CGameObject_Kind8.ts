@@ -53,14 +53,11 @@ export class CGameObject_Kind8 extends CGameObject {
         if (this.hasLocalNotice === 0 && this.world.getLocalPlayer() !== 0) {
           // 0x437052..0x43705c: push 0x14; call sub_46a378 (operator new); add esp, 0x4; mov esi, eax
           let esi: any = new CControl_Id04();
-          if (esi) {                          // 0x43705e..0x437060: test esi, esi; je 0x437081
-            // 0x437062..0x43706c: mov ecx, [ebp-0xc]; mov ecx, [ecx]; call sub_414ba0; push eax (al-only; callee reads a byte)
-            const push_6c = this.world.getSyncPhase();
-            // 0x43706d..0x437077: mov ecx, [ebp-0xc]; mov ecx, [ecx]; call sub_404c00; push eax (ax-only; callee reads a word)
-            const push_77 = this.world.getLocalPlayerNumber();
-            // 0x437078..0x43707f: mov ecx, esi; call sub_404728 (ret 8); mov esi, eax
-            esi = esi.initControlId04(push_77, push_6c);
-          }
+          const push_6c = this.world.getSyncPhase();
+          // 0x43706d..0x437077: mov ecx, [ebp-0xc]; mov ecx, [ecx]; call sub_404c00; push eax (ax-only; callee reads a word)
+          const push_77 = this.world.getLocalPlayerNumber();
+          // 0x437078..0x43707f: mov ecx, esi; call sub_404728 (ret 8); mov esi, eax
+          esi = esi.initControlId04(push_77, push_6c);
           // 0x437081..0x437087: push esi; mov ecx, [ebp-0xc]; mov ecx, [ecx]; call sub_43b297 (ret 4)
           this.world.issueCommand(esi);
           this.hasLocalNotice = 1;                 // 0x43708c: mov dword ptr [ebx+0x18], 0x1
@@ -119,14 +116,11 @@ export class CGameObject_Kind8 extends CGameObject {
           if (this.hasLocalNotice === 0 && this.world.getLocalPlayer() !== 0) {
             // 0x43718b..0x437195: push 0x14; call sub_46a378 (operator new); add esp, 0x4; mov esi, eax
             let esi: any = new CControl_Id04();
-            if (esi) {                        // 0x437197..0x437199: test esi, esi; je 0x4371ba
-              // 0x43719b..0x4371a5: mov ecx, [ebp-0x8]; mov ecx, [ecx]; call sub_414ba0; push eax (al-only; callee reads a byte)
-              const push_a5 = this.world.getSyncPhase();
-              // 0x4371a6..0x4371b0: mov ecx, [ebp-0x8]; mov ecx, [ecx]; call sub_404c00; push eax (ax-only; callee reads a word)
-              const push_b0 = this.world.getLocalPlayerNumber();
-              // 0x4371b1..0x4371b8: mov ecx, esi; call sub_404728 (ret 8); mov esi, eax
-              esi = esi.initControlId04(push_b0, push_a5);
-            }
+            const push_a5 = this.world.getSyncPhase();
+            // 0x4371a6..0x4371b0: mov ecx, [ebp-0x8]; mov ecx, [ecx]; call sub_404c00; push eax (ax-only; callee reads a word)
+            const push_b0 = this.world.getLocalPlayerNumber();
+            // 0x4371b1..0x4371b8: mov ecx, esi; call sub_404728 (ret 8); mov esi, eax
+            esi = esi.initControlId04(push_b0, push_a5);
             // 0x4371ba..0x4371c0: push esi; mov ecx, [ebp-0x8]; mov ecx, [ecx]; call sub_43b297 (ret 4)
             this.world.issueCommand(esi);
             this.hasLocalNotice = 1;               // 0x4371c5..0x4371c8: mov ecx, [ebp-0x4]; mov dword ptr [ecx], 0x1

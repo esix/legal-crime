@@ -904,10 +904,7 @@ export class C43c7f0 {
         if (cbyte(var_4.getText(), 0) !== 0) {
           if (esi !== 0) {                                // 0x43ca40..0x43ca42: test esi, esi; je 0x43ca9f
             // 0x43ca44..0x43ca51: push 0x10c; call sub_46a378 (operator new); add esp, 0x4; mov ebx, eax
-            let ebx: any = new CPacket();
-            if (ebx !== 0) {                              // 0x43ca53..0x43ca55: test ebx, ebx; je 0x43ca60
-              ebx = ebx.initPacket();                      // 0x43ca57..0x43ca5e: mov ecx, ebx; call sub_442b70 (CPacket ctor); mov ebx, eax
-            }
+            let ebx: any = new CPacket().initPacket(); // 0x43ca57..0x43ca5e: mov ecx, ebx; call sub_442b70 (CPacket ctor); mov ebx, eax
             if (ebx !== 0) {                              // 0x43ca60..0x43ca62: test ebx, ebx; je 0x43ca9f
               const eax_5 = var_4.getText();            // 0x43ca64..0x43ca6c: ecx = [ebp-0x4]; call sub_414e00; push eax (s1)
               // 0x43ca6d..0x43ca7f: ecx = [0x477994]; call sub_414b40; mov ecx, eax; call sub_414e20; push eax (s0)

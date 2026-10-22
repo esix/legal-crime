@@ -178,10 +178,7 @@ export function unwrapRelayedPacket(packet, outRecoveryPeerId, outSlotId) {
   outSlotId.set(var_c.get() & 0xff);                        // 0x45a34c..0x45a352: mov cl, [ebp-0xc]; mov byte [[ebp+0xc]], cl
   const edi = strlen(var_8);                     // 0x45a354..0x45a35d: push [ebp-0x8]; call sub_469274; mov edi, eax
   // 0x45a35f..0x45a36c: push 0x134; call sub_46a378 (operator new); add esp, 4; mov ebx, eax
-  let ebx = new CPacketAck();
-  if (ebx !== 0) {                                   // 0x45a36e..0x45a370: test ebx, ebx; je 0x45a37b
-    ebx = ebx.initPacketAck();                           // 0x45a372..0x45a379: ecx = ebx; call sub_45a000; mov ebx, eax
-  }
+  let ebx = new CPacketAck().initPacketAck(); // 0x45a372..0x45a379: ecx = ebx; call sub_45a000; mov ebx, eax
   const di = (edi << 16) >> 16;                      // 0x45a37b: movsx ecx, di
   // 0x45a37e..0x45a383: add ecx, esi; mov [ebp-0x4], ecx; movsx ecx, byte [ecx+0xa]  (C this+0xa+di = field_0x8[2+di])
   const len = (esi.field_0x8[2 + di] << 24) >> 24;
@@ -355,18 +352,14 @@ export function syncPlayerSlotsFromTable(packet, comm, ownPlayerId) {
         // ---- 0x45a83c
         // 0x45a83c..0x45a849: push 0xe0; call sub_46a378 (operator new); add esp, 4; mov edi, eax
         let edi = new CNetPlayerSlot();
-        if (edi !== 0) {                             // 0x45a84b..0x45a84d: test edi, edi; je 0x45a873
-          // 0x45a852..0x45a859: movsx ebx, word [ebp-0xc]; add ebx, [ebp-0x14]; add ebx, 0x8 (C field_0x8 + off)
-          const off = (var_c << 16) >> 16;
-          // 0x45a84f..0x45a86c: push [ebp+0xc]; push [ebx+0xc]; push [ebx+0x8]; push [ebx+0x4]; push [ebx];
-          // push dword [ebp-0x4]; ecx = edi; call sub_45ab40 (ret 0x18). The 16 payload bytes are the by-value
-          // SOCKADDR_IN (4 dword slots s1..s4). The s0 dword is [ebp-0x4..-0x1] = id byte, search byte and two
-          // uninitialised bytes; sub_45ab40 reads only its low byte (0x45ab93 `mov cl, byte [ebp+8]`), so the id
-          // byte is passed (decision X1). s5 = s1 of this function (sub_45ab40 reads its byte @0x45ab9c).
-          edi = edi.initNetPlayerSlot(var_4, rd32(var_14.field_0x8, off), rd32(var_14.field_0x8, off + 4),
-            rd32(var_14.field_0x8, off + 8), rd32(var_14.field_0x8, off + 0xc), ownPlayerId);
-          // 0x45a871: mov edi, eax
-        }
+        const off = (var_c << 16) >> 16;
+        // 0x45a84f..0x45a86c: push [ebp+0xc]; push [ebx+0xc]; push [ebx+0x8]; push [ebx+0x4]; push [ebx];
+        // push dword [ebp-0x4]; ecx = edi; call sub_45ab40 (ret 0x18). The 16 payload bytes are the by-value
+        // SOCKADDR_IN (4 dword slots s1..s4). The s0 dword is [ebp-0x4..-0x1] = id byte, search byte and two
+        // uninitialised bytes; sub_45ab40 reads only its low byte (0x45ab93 `mov cl, byte [ebp+8]`), so the id
+        // byte is passed (decision X1). s5 = s1 of this function (sub_45ab40 reads its byte @0x45ab9c).
+        edi = edi.initNetPlayerSlot(var_4, rd32(var_14.field_0x8, off), rd32(var_14.field_0x8, off + 4),
+          rd32(var_14.field_0x8, off + 8), rd32(var_14.field_0x8, off + 0xc), ownPlayerId);
         var_10.insertItem(5, edi);                  // 0x45a873..0x45a879: push edi; push 5; ecx = [ebp-0x10]; call sub_41f3e0
         // 0x45a87e..0x45a884: push 1; ecx = edi; call [vt+0xa0] (edi NULL if operator new failed: literal, X9)
         edi.setListed(1);

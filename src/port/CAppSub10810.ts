@@ -171,10 +171,7 @@ export class CAppSub10810 {
         return; // 0x45f135..0x45f139: ret 4 — eax not set: original returns caller's stale eax
       }
       // 0x45f155..0x45f162: push 0xcc; call operator new; add esp, 4; mov ebx, eax
-      ebx = new CRefItem_48e48c(); // decision X2 (ctor sub_45ec80 = CRefItem_48e48c)
-      if (ebx !== 0) {                      // 0x45f164..0x45f166: test ebx, ebx; je 0x45f172
-        ebx = ebx.initRefItem48e48c(esi);         // 0x45f168..0x45f170: push esi; mov ecx, ebx; call sub_45ec80; mov ebx, eax
-      }
+      ebx = new CRefItem_48e48c().initRefItem48e48c(esi); // decision X2 (ctor sub_45ec80 = CRefItem_48e48c)
       if (ebx !== 0) {                      // 0x45f172..0x45f174: test ebx, ebx; jne 0x45f1aa
         this.insertSorted(ebx);               // 0x45f1aa..0x45f1ad: push ebx; mov ecx, edi; call sub_45efb3
         return; // 0x45f1b2 → 0x45f135..0x45f139: ret 4 — eax not set: original returns caller's stale eax

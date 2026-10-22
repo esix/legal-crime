@@ -1038,10 +1038,7 @@ export class CNewGameScreen {
                   // 0x426055..0x426057: push 0x0; call sub_426a10 — ecx is still ebx (sub_426990 @0x426990 never writes ecx)
                   setPlayerEntrySelected(ebx_l, 0);
                   // 0x42605c..0x426069: push 0x10c; call sub_46a378 (operator new); add esp, 0x4; mov esi, eax
-                  let esi: any = new CPacket();
-                  if (esi !== 0) {                        // 0x42606b..0x42606d: test esi, esi; je 0x426078
-                    esi = esi.initPacket();                // 0x42606f..0x426076: mov ecx, esi; call sub_442b70; mov esi, eax
-                  }
+                  let esi: any = new CPacket().initPacket(); // 0x42606f..0x426076: mov ecx, esi; call sub_442b70; mov esi, eax
                   if (esi !== 0) {                        // 0x426078..0x42607a: test esi, esi; je 0x4260a3
                     const eax_k = ebx_l.getPlayerId();      // 0x42607c..0x42607e: mov ecx, ebx; call sub_419080
                     esi.writeKickPlayerMessage(eax_k);               // 0x426083..0x426086: push eax; mov ecx, esi; call sub_442e77
@@ -1082,10 +1079,7 @@ export class CNewGameScreen {
                 // 0x425fd9..0x425fe6: mov ecx, ebx; call sub_419080; edx = [ebp-0x4c]; cmp ax, word [edx]; je 0x42602f
                 if (lo16u(ebx_l.getPlayerId()) !== lo16u(this.localPlayerId)) {
                   // 0x425fe8..0x425ff5: push 0x10c; call sub_46a378 (operator new); add esp, 0x4; mov esi, eax
-                  let esi: any = new CPacket();
-                  if (esi !== 0) {                        // 0x425ff7..0x425ff9: test esi, esi; je 0x426004
-                    esi = esi.initPacket();                // 0x425ffb..0x426002: mov ecx, esi; call sub_442b70; mov esi, eax
-                  }
+                  let esi: any = new CPacket().initPacket(); // 0x425ffb..0x426002: mov ecx, esi; call sub_442b70; mov esi, eax
                   if (esi !== 0) {                        // 0x426004..0x426006: test esi, esi; je 0x42602f
                     const eax_k = ebx_l.getPlayerId();      // 0x426008..0x42600a: mov ecx, ebx; call sub_419080
                     esi.writeKickPlayerMessage(eax_k);               // 0x42600f..0x426012: push eax; mov ecx, esi; call sub_442e77
@@ -1101,10 +1095,7 @@ export class CNewGameScreen {
               } while (ebx_l !== 0);                      // 0x42603b..0x42603f: test ebx, ebx; jne 0x425fd9; jmp 0x425e48
             }
             // 0x425e48..0x425e55: push 0x10c; call sub_46a378 (operator new); add esp, 0x4; mov ebx, eax
-            ebx_l = new CPacket();
-            if (ebx_l !== 0) {                            // 0x425e57..0x425e59: test ebx, ebx; je 0x425e64
-              ebx_l = ebx_l.initPacket();                  // 0x425e5b..0x425e62: mov ecx, ebx; call sub_442b70; mov ebx, eax
-            }
+            ebx_l = new CPacket().initPacket(); // 0x425e5b..0x425e62: mov ecx, ebx; call sub_442b70; mov ebx, eax
             if (ebx_l !== 0) {                            // 0x425e64..0x425e66: test ebx, ebx; je 0x425b1a
               // 0x425e6c..0x425e77: push 0x0 (s2 of sub_442d60); push 6; push 0xc; ecx = 0x4a0cc0; call sub_467000 (pops 2)
               const eax_s = G.data_4a0cc0.getString(0xc, 6);
@@ -1379,13 +1370,10 @@ export class CNewGameScreen {
         }
         // 0x4263a4..0x4263b1: push 0x6c4; call sub_46a378 (operator new); add esp, 0x4; mov ebx, eax (this is overwritten)
         let ebx_1: any = new CInfoWindow(); // decision X2: new memory is zero-filled
-        if (ebx_1 !== 0) {                                // 0x4263b3..0x4263b5: test ebx, ebx; je 0x4263d1
-          // 0x4263b7..0x4263c2: push 0x1; push 0x7; push 0xc; mov ecx, 0x4a0cc0; call sub_467000 (pops 0xc, 7)
-          const eax_1 = G.data_4a0cc0.getString(0xc, 7);
-          // 0x4263c7..0x4263ca: push eax; mov ecx, ebx; call sub_447a41 — s1 = the 1 pushed @0x4263b7 (stack-sharing,
-          // _abi.md §8 sub_426325 @0x4263ca)
-          ebx_1 = ebx_1.initInfoWindow(eax_1, 1);            // 0x4263cf: mov ebx, eax
-        }
+        const eax_1 = G.data_4a0cc0.getString(0xc, 7);
+        // 0x4263c7..0x4263ca: push eax; mov ecx, ebx; call sub_447a41 — s1 = the 1 pushed @0x4263b7 (stack-sharing,
+        // _abi.md §8 sub_426325 @0x4263ca)
+        ebx_1 = ebx_1.initInfoWindow(eax_1, 1);            // 0x4263cf: mov ebx, eax
         if (ebx_1 === 0) {                                // 0x4263d1..0x4263d3: test ebx, ebx; je 0x426400
           return 0;                                       // eax = 0 (operator new or sub_447a41 returned 0); ret
         }
@@ -1427,10 +1415,7 @@ export class CNewGameScreen {
       if ((this.isAnnounceDirty !== 0 && ((eax = readTickCount()) | 0) > ((this.lastAnnounceTick + 0x1388) | 0)) ||
           ((eax = readTickCount()) | 0) > ((this.lastAnnounceTick + 0x7530) | 0)) {
         // 0x42650c..0x426519: push 0x11c; call sub_46a378 (operator new); add esp, 0x4; mov edi, eax
-        let edi: any = new CBuffer256(); // decision X2: new memory is zero-filled
-        if (edi !== 0) {                                  // 0x42651b..0x42651d: test edi, edi; je 0x426528
-          edi = edi.initBuffer256();                          // 0x42651f..0x426526: mov ecx, edi; call sub_43e618 (ctor); mov edi, eax
-        }
+        let edi: any = new CBuffer256().initBuffer256(); // decision X2: new memory is zero-filled
         if (edi === 0) {                                  // 0x426528..0x42652a: test edi, edi; je 0x426400
           return 0;                                       // eax = edi = 0; ret
         }
@@ -1492,10 +1477,7 @@ export class CNewGameScreen {
       }
       this.lastStatusTick = readTickCount() | 0;                 // 0x42669b..0x4266a0: call sub_408b87; mov [ebx+0x4bc], eax
       // 0x4266a6..0x4266b3: push 0x10c; call sub_46a378 (operator new); add esp, 0x4; mov esi, eax
-      esi = new CPacket();       // decision X2: new memory is zero-filled
-      if (esi !== 0) {                                    // 0x4266b5..0x4266b7: test esi, esi; je 0x4266c2
-        esi = esi.initPacket();                            // 0x4266b9..0x4266c0: mov ecx, esi; call sub_442b70 (ctor); mov esi, eax
-      }
+      esi = new CPacket().initPacket();       // decision X2: new memory is zero-filled
       if (esi === 0) {                                    // 0x4266c2..0x4266c4: test esi, esi; je 0x426400
         return 0;                                         // eax = esi = 0; ret
       }
@@ -1533,10 +1515,7 @@ export class CNewGameScreen {
           }
         }
         // 0x42673e..0x42674b: push 0x10c; call sub_46a378 (operator new); add esp, 0x4; mov esi, eax
-        esi = new CPacket();     // decision X2: new memory is zero-filled
-        if (esi !== 0) {                                  // 0x42674d..0x42674f: test esi, esi; je 0x42675a
-          esi = esi.initPacket();                          // 0x426751..0x426758: mov ecx, esi; call sub_442b70 (ctor); mov esi, eax
-        }
+        esi = new CPacket().initPacket();     // decision X2: new memory is zero-filled
         if (esi === 0) {                                  // 0x42675a..0x42675c: test esi, esi; je 0x426400
           return 0;                                       // eax = esi = 0; ret
         }

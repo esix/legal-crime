@@ -436,10 +436,7 @@ export class C437693 {
             var_24.destructDib();           // 0x437fe1..0x437fe4: lea ecx, [ebp-0x24]; call 0x407d73
             return 0xd;                   // 0x437fec: mov eax, 0xd
           }
-          edi = new CTile();         // 0x437dd8..0x437de2: push 0x18; call 0x46a378 (operator new); mov edi, eax
-          if (edi !== 0) {                // 0x437de4..0x437de6: test edi, edi; je 0x437df1
-            edi = edi.initTile();        // 0x437de8..0x437def: mov ecx, edi; call 0x4372c0 (CTile ctor); mov edi, eax
-          }
+          edi = new CTile().initTile();         // 0x437dd8..0x437de2: push 0x18; call 0x46a378 (operator new); mov edi, eax
           ebx_this.tiles[esi >> 2] = edi; // 0x437df1..0x437df3: mov ecx, [ebx]; mov [ecx+esi], edi
           if (edi === 0) {                // 0x437df6..0x437df8: test edi, edi; je 0x437ffa
             fclose(var_534);          // 0x437ffa..0x438000: push [ebp-0x534]; call 0x46ae64 (fclose)

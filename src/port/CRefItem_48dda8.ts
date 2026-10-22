@@ -59,10 +59,7 @@ export class CRefItem_48dda8 extends CRefItem {
     // into +0x108 and stores the player count in +0x20c. Returns 1 on success, else 0.
     /** Loads Maps\<name>.map, formats size/player text and player count; 1 if valid 2+ player map. */
     loadMapInfo(): any {
-      let ebx: any = new CControl_Id01();                       // 0x44825a..0x448267: push 0x7878; call operator new; mov ebx, eax
-      if (ebx !== 0) {                                    // 0x448269..0x44826b: test ebx, ebx; je 0x448276
-        ebx = ebx.initControlId01Default();                            // 0x44826d..0x448274: mov ecx, ebx; call sub_403cf0; mov ebx, eax
-      }
+      let ebx: any = new CControl_Id01().initControlId01Default();                       // 0x44825a..0x448267: push 0x7878; call operator new; mov ebx, eax
       if (ebx === 0) {                                    // 0x448276..0x448278: test ebx, ebx; je 0x44831d
         return 0;                                         // 0x44831d: xor eax, eax
       }

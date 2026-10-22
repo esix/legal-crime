@@ -142,11 +142,9 @@ export class CList {
     insertItem(mode: any, item: any): any {
         let ebx: any = item;                     // 0x41f3eb: mov ebx, [ebp+0xc]
         let edi: any = new CListNode();         // 0x41f3ee..0x41f3f8: push 0x18; call operator new; mov edi, eax
-        if (edi !== 0) {                    // 0x41f3fa..0x41f3fc: test edi, edi; je 0x41f412
-            const key = ebx.getSortKey();   // 0x41f3fe..0x41f402: mov ecx, ebx; call [vt+4]
-            // 0x41f405..0x41f40b: push eax (key); push ebx (item); push 9; mov ecx, edi; call sub_41f1a0
-            edi = edi.initListNode(9, ebx, key); // 0x41f410: mov edi, eax
-        }
+        const key = ebx.getSortKey();   // 0x41f3fe..0x41f402: mov ecx, ebx; call [vt+4]
+        // 0x41f405..0x41f40b: push eax (key); push ebx (item); push 9; mov ecx, edi; call sub_41f1a0
+        edi = edi.initListNode(9, ebx, key); // 0x41f410: mov edi, eax
         if (edi === 0) {                    // 0x41f412..0x41f414: test edi, edi; jne 0x41f424
             return 0xa;                     // 0x41f416: mov eax, 0xa
         }

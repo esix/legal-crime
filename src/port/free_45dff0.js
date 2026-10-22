@@ -58,10 +58,7 @@ export function sendChatInputMessage(chatScreen) {
   G.data_477994.getListCommunication();                          // 0x45e016..0x45e01c: ecx = [0x477994]; call sub_419160 (result unused)
   if (cbyte(edi, 0) !== 0) {                          // 0x45e021..0x45e024: cmp byte [edi], 0x0; je 0x45e092
     // 0x45e026..0x45e033: push 0x11c; call sub_46a378 (operator new); add esp, 0x4; mov ebx, eax
-    let ebx = new CBuffer256();
-    if (ebx !== 0) {                                  // 0x45e035..0x45e037: test ebx, ebx; je 0x45e042
-      ebx = ebx.initBuffer256();                          // 0x45e039..0x45e040: ecx = ebx; call sub_43e618; mov ebx, eax
-    }
+    let ebx = new CBuffer256().initBuffer256(); // 0x45e039..0x45e040: ecx = ebx; call sub_43e618; mov ebx, eax
     if (ebx !== 0) {                                  // 0x45e042..0x45e044: test ebx, ebx; je 0x45e092
       const var_4 = nextChatSequenceNumber(esi);                  // 0x45e046..0x45e04d: ecx = esi; call sub_45e0b0; mov [ebp-0x4], eax
       // 0x45e050: push edi — sub_41eeb0 and sub_414e20 read no stack slot, so this push and the push of sub_41eeb0's
@@ -171,10 +168,8 @@ export function sendChatLeaveMessage(chatScreen) {
   // 0x45e253..0x45e260: push 0x11c; call sub_46a378 (operator new); add esp, 0x4; mov esi, eax
   let esi = new CBuffer256();
   let eax = esi;
-  if (esi !== 0) {                                    // 0x45e262..0x45e264: test esi, esi; je 0x45e26f
-    eax = esi.initBuffer256();                            // 0x45e266..0x45e268: ecx = esi; call sub_43e618
-    esi = eax;                                        // 0x45e26d: mov esi, eax
-  }
+  eax = esi.initBuffer256();                            // 0x45e266..0x45e268: ecx = esi; call sub_43e618
+  esi = eax;                                        // 0x45e26d: mov esi, eax
   if (esi === 0) {                                    // 0x45e26f..0x45e271: test esi, esi; je 0x45e31f
     return eax;                                       // 0x45e31f..0x45e325: ret (eax = 0)
   }
@@ -503,10 +498,7 @@ export function handleChatNetMessage(chatScreen, message) {
   //                     cmp eax, 0x40; jge 0x45e9aa (signed)
   if ((ebx.getMessageType() | 0) >= 0x3c && (ebx.getMessageType() | 0) < 0x40) {
     // 0x45e94e..0x45e95b: push 0x11c; call sub_46a378 (operator new); add esp, 0x4; mov esi, eax
-    let esi = new CBuffer256();
-    if (esi !== 0) {                                  // 0x45e95d..0x45e95f: test esi, esi; je 0x45e96a
-      esi = esi.initBuffer256();                          // 0x45e961..0x45e968: ecx = esi; call sub_43e618; mov esi, eax
-    }
+    let esi = new CBuffer256().initBuffer256(); // 0x45e961..0x45e968: ecx = esi; call sub_43e618; mov esi, eax
     if (esi !== 0) {                                  // 0x45e96a..0x45e96c: test esi, esi; je 0x45e9aa
       ebx.readMsg3cTo40PlayerId(var_10);                        // 0x45e96e..0x45e974: lea ecx, [ebp-0x10]; push ecx; ecx = ebx; call sub_43ff54
       esi.buildMsg40(var_10.get());                  // 0x45e979..0x45e97e: push [ebp-0x10]; ecx = esi; call sub_43eaa0 (returns none)
@@ -582,10 +574,8 @@ export function updateChatPresence(chatScreen) {
     // 0x45eae5..0x45eaf2: push 0x11c; call sub_46a378 (operator new); add esp, 0x4; mov esi, eax
     esi = new CBuffer256();
     eax = esi;
-    if (esi !== 0) {                                  // 0x45eaf4..0x45eaf6: test esi, esi; je 0x45eb01
-      eax = esi.initBuffer256();                          // 0x45eaf8..0x45eafa: ecx = esi; call sub_43e618
-      esi = eax;                                      // 0x45eaff: mov esi, eax
-    }
+    eax = esi.initBuffer256();                          // 0x45eaf8..0x45eafa: ecx = esi; call sub_43e618
+    esi = eax;                                      // 0x45eaff: mov esi, eax
     if (esi !== 0) {                                  // 0x45eb01..0x45eb03: test esi, esi; je 0x45eb40
       edi = nextChatSequenceNumber(ebx);                          // 0x45eb05..0x45eb0c: ecx = ebx; call sub_45e0b0; mov edi, eax
       const r_eeb0 = var_4.getLocationName();               // 0x45eb0e..0x45eb11: ecx = [ebp-0x4]; call sub_41eeb0
@@ -609,10 +599,8 @@ export function updateChatPresence(chatScreen) {
     // 0x45eb86..0x45eb93: push 0x11c; call sub_46a378 (operator new); add esp, 0x4; mov esi, eax
     esi = new CBuffer256();
     eax = esi;
-    if (esi !== 0) {                                  // 0x45eb95..0x45eb97: test esi, esi; je 0x45eba2
-      eax = esi.initBuffer256();                          // 0x45eb99..0x45eb9b: ecx = esi; call sub_43e618
-      esi = eax;                                      // 0x45eba0: mov esi, eax
-    }
+    eax = esi.initBuffer256();                          // 0x45eb99..0x45eb9b: ecx = esi; call sub_43e618
+    esi = eax;                                      // 0x45eba0: mov esi, eax
     if (esi !== 0) {                                  // 0x45eba2..0x45eba4: test esi, esi; je 0x45eb6a
       edi = nextChatSequenceNumber(ebx);                          // 0x45eba6..0x45ebad: ecx = ebx; call sub_45e0b0; mov edi, eax
       const r_eeb0 = var_4.getLocationName();               // 0x45ebaf..0x45ebb2: ecx = [ebp-0x4]; call sub_41eeb0

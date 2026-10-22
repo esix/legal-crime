@@ -52,24 +52,12 @@ export class CControl_Id01 extends CControl {
           const ecx = this.blockRecordCount - bx;
           const var_8 = bx;
           if (ecx > 0x14) {           // 0x40356c: cmp ecx, 0x14; jle 0x4035b1 (signed)
-            let edi: any = new CControl_Id31(); // 0x403574: push 0x8c; call operator new
-            if (edi) {                // 0x403583: test edi, edi; je 0x4035a0
-              // 0x403587..0x403599: push 0x14; push var_8*6 + this + 0x1e; ecx = edi; call sub_403da1
-              // pointer to element var_8 of the +0x1e record array (stride 6 @0x40358c..0x40358f) → ElemPtr (§12b)
-              edi = edi.initControlId31(elemPtr(this.blockRecords, var_8, 6), 0x14);
-            }
+            let edi: any = new CControl_Id31().initControlId31(elemPtr(this.blockRecords, var_8, 6), 0x14); // 0x403574: push 0x8c; call operator new
             // 0x4035a0..0x4035a6: push edi; ecx = [this+0x8] (world); call sub_43b297
             this.world.issueCommand(edi);
             bx = (((bx + 0x14) << 16) >> 16); // 0x4035ab: add bx, 0x14
           } else {
-            let edi: any = new CControl_Id31(); // 0x4035b1: push 0x8c; call operator new
-            if (edi) {                // 0x4035c0: test edi, edi; je 0x4035e2
-              // 0x4035c4..0x4035ca: mov cx, word [esi+0x16]; sub ecx, ebx; push ecx — callee
-              // sub_403da1 reads it as word [ebp+0xc] (0x403dba/0x403dd0), so only the low 16 bits pass (X1).
-              // 0x4035cb..0x4035db: push movsx(bx)*6 + this + 0x1e; ecx = edi; call sub_403da1
-              // pointer to element bx of the +0x1e record array → ElemPtr (§12b)
-              edi = edi.initControlId31(elemPtr(this.blockRecords, bx, 6), ((this.blockRecordCount - bx) << 16) >> 16);
-            }
+            let edi: any = new CControl_Id31().initControlId31(elemPtr(this.blockRecords, bx, 6), ((this.blockRecordCount - bx) << 16) >> 16); // 0x4035b1: push 0x8c; call operator new
             // 0x4035e2..0x4035e8: push edi; ecx = [this+0x8]; call sub_43b297
             this.world.issueCommand(edi);
             bx = this.blockRecordCount;      // 0x4035ed..0x4035f0: mov bx, word [this+0x16]
@@ -90,24 +78,12 @@ export class CControl_Id01 extends CControl {
         const ecx = this.startPointCount - bx;
         const var_4 = bx;
         if (ecx > 0x1e) {             // 0x4034ba: cmp ecx, 0x1e; jle 0x4034fe (signed)
-          let edi: any = new CControl_Id32(); // 0x4034c2: push 0x8c; call operator new
-          if (edi) {                  // 0x4034d1: test edi, edi; je 0x4034ed
-            // 0x4034d5..0x4034e6: push 0x1e; push this + 4*var_4 + 0x754e; ecx = edi; call sub_403f30
-            // pointer to element var_4 of the +0x754e start-point array (stride 4 @0x4034da) → ElemPtr (§12b)
-            edi = edi.initControlId32(elemPtr(this.startPoints, var_4, 4), 0x1e);
-          }
+          let edi: any = new CControl_Id32().initControlId32(elemPtr(this.startPoints, var_4, 4), 0x1e); // 0x4034c2: push 0x8c; call operator new
           // 0x4034ed..0x4034f3: push edi; ecx = [this+0x8] (world); call sub_43b297
           this.world.issueCommand(edi);
           bx = (((bx + 0x1e) << 16) >> 16); // 0x4034f8: add bx, 0x1e
         } else {
-          let edi: any = new CControl_Id32(); // 0x4034fe: push 0x8c; call operator new
-          if (edi) {                  // 0x40350d: test edi, edi; je 0x40352e
-            // 0x403511..0x403517: mov cx, word [esi+0x1a]; sub ecx, ebx; push ecx — callee
-            // sub_403f30 reads it as word [ebp+0xc] (movsx), so only the low 16 bits pass (X1).
-            // 0x403518..0x403527: push this + 4*movsx(bx) + 0x754e; ecx = edi; call sub_403f30
-            // pointer to element bx of the +0x754e start-point array → ElemPtr (§12b)
-            edi = edi.initControlId32(elemPtr(this.startPoints, bx, 4), ((this.startPointCount - bx) << 16) >> 16);
-          }
+          let edi: any = new CControl_Id32().initControlId32(elemPtr(this.startPoints, bx, 4), ((this.startPointCount - bx) << 16) >> 16); // 0x4034fe: push 0x8c; call operator new
           // 0x40352e..0x403534: push edi; ecx = [this+0x8]; call sub_43b297
           this.world.issueCommand(edi);
           bx = this.startPointCount;        // 0x403539..0x40353c: mov bx, word [this+0x1a]
@@ -181,12 +157,7 @@ export class CControl_Id01 extends CControl {
             const rec = this.blockRecords[si];
             const edi = pack16(rec.field_0x0, rec.field_0x2);
             let var_1c: any = new CCityBlock(); // 0x40376b..0x403770: push 0x68; call operator new
-            if (var_1c) {             // 0x403778: test eax, eax; je 0x403793
-              // 0x40377f..0x40378b: push dword [ecx+0x22]; push edi; push [ebx+0x8]; ecx = eax; call sub_420312
-              // dword [rec+4] = type | next.x<<16; sub_420312 reads only word [ebp+0x10]
-              // (0x420335, 0x42036b, 0x4203e6) — X1 narrow: the record's +4 word.
-              var_1c = initCityBlock(var_1c, this.world, edi, rec.field_0x4);
-            }
+            var_1c = initCityBlock(var_1c, this.world, edi, rec.field_0x4);
             // 0x403793..0x40379b: push var_1c; ecx = [this+0x8]; call sub_43a990
             this.world.registerObject(var_1c);
           } else {
@@ -194,10 +165,7 @@ export class CControl_Id01 extends CControl {
             const rec = this.blockRecords[si];
             const edi = pack16(rec.field_0x0, rec.field_0x2);
             let var_20: any = new CCityBlock(); // 0x403727..0x40372c: push 0x68; call operator new
-            if (var_20) {             // 0x403734: test eax, eax; je 0x40374f
-              // 0x40373b..0x403747: push dword [ecx+0x22]; push edi; push [ebx+0x8]; ecx = eax; call sub_420312
-              var_20 = initCityBlock(var_20, this.world, edi, rec.field_0x4);
-            }
+            var_20 = initCityBlock(var_20, this.world, edi, rec.field_0x4);
             // 0x40374f..0x403757: push var_20; ecx = [this+0x8]; call sub_43a990
             this.world.registerObject(var_20);
           }

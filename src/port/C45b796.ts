@@ -61,11 +61,7 @@ export class C45b796 {
           // 0x45b80e..0x45b817: ecx = esi; call [[esi]+0x54]; test eax, eax; je 0x45b85a
           if (esi.isAlive() !== 0) {
             // 0x45b819..0x45b823: push 0x18; call sub_46a378 (operator new); add esp, 4; mov ebx, eax
-            let ebx: any = new CRefItem_48e228();
-            if (ebx !== 0) {                              // 0x45b825..0x45b827: test ebx, ebx; je 0x45b839
-              // 0x45b829..0x45b837: push dword [this+0x8]; push esi; ecx = ebx; call sub_45b700; mov ebx, eax
-              ebx = ebx.initRefItem48e228(esi, this.world);
-            }
+            let ebx: any = new CRefItem_48e228().initRefItem48e228(esi, this.world);
             if (ebx !== 0) {                              // 0x45b839..0x45b83b: test ebx, ebx; je 0x45b85a
               // 0x45b83d..0x45b84c: push ebx; push 0x8; ecx = [ebp-0x4]; call sub_41f3e0; cmp ax, 0x1; je 0x45b877
               if (lo16u(var_4.insertItem(8, ebx)) === 1) {
@@ -363,25 +359,15 @@ export class C45b796 {
             if ((ebx.getIconX() | 0) < var_1c) {
               // 0x45be71..0x45be7b: push 0x28; call sub_46a378 (operator new); add esp, 4; mov esi, eax
               let esi: any = new CCommand_Id37();
-              if (esi !== 0) {                            // 0x45be7d..0x45be7f: test esi, esi; je 0x45be9a
-                // 0x45be81..0x45be98: push 0x1; ecx = ebx; call sub_45c2a0 (0 slots, caller cleanup: the 1 stays);
-                //                     push eax; ecx = this; push dword [ecx+0x8]; ecx = esi; call sub_432aa0; mov esi, eax
-                // Stack-sharing (§7a; _abi.md §8 row sub_45bd30 0x45be93): sub_432aa0 slots = ([this+0x8], eax, 1).
-                const eax_1 = ebx.getAllianceIconPlayer();
-                esi = esi.initCommandId37(this.world, eax_1, 1);
-              }
+              const eax_1 = ebx.getAllianceIconPlayer();
+              esi = esi.initCommandId37(this.world, eax_1, 1);
               edi = esi;                                  // 0x45be9a: mov edi, esi
               // 0x45be9c..0x45bea0: test esi, esi; je 0x45bedc; jmp 0x45bed1
             } else {
               // 0x45bea2..0x45beac: push 0x28; call sub_46a378 (operator new); add esp, 4; mov esi, eax
               let esi: any = new CCommand_Id37();
-              if (esi !== 0) {                            // 0x45beae..0x45beb0: test esi, esi; je 0x45becb
-                // 0x45beb2..0x45bec9: push 0x2; ecx = ebx; call sub_45c2a0 (0 slots, caller cleanup: the 2 stays);
-                //                     push eax; ecx = this; push dword [ecx+0x8]; ecx = esi; call sub_432aa0; mov esi, eax
-                // Stack-sharing (§7a; _abi.md §8 row sub_45bd30 0x45bec4): sub_432aa0 slots = ([this+0x8], eax, 2).
-                const eax_2 = ebx.getAllianceIconPlayer();
-                esi = esi.initCommandId37(this.world, eax_2, 2);
-              }
+              const eax_2 = ebx.getAllianceIconPlayer();
+              esi = esi.initCommandId37(this.world, eax_2, 2);
               edi = esi;                                  // 0x45becb: mov edi, esi
               // 0x45becd..0x45becf: test esi, esi; je 0x45bedc
             }

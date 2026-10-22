@@ -173,10 +173,8 @@ export class CCListCommunication {
             // 0x440201..0x44020b: push 0x1c; call sub_46a378 (operator new); add esp, 4; mov esi, eax
             esi = new CRefItem_48d6b0();
             eax = esi;
-            if (esi !== 0) {                              // 0x44020d..0x44020f: test esi, esi; je 0x44021a
-              eax = esi.initRefItem48d6b0();                      // 0x440211..0x440213: mov ecx, esi; call sub_43e580 (ctor)
-              esi = eax;                                  // 0x440218: mov esi, eax
-            }
+            eax = esi.initRefItem48d6b0();                      // 0x440211..0x440213: mov ecx, esi; call sub_43e580 (ctor)
+            esi = eax;                                  // 0x440218: mov esi, eax
             if (esi === 0) { pc = 0x44023c; break; }      // 0x44021a..0x44021c: test esi, esi; je 0x44023c
             // 0x44021e..0x440227: push [ebp-0x10]; lea eax, [ebp-0x24]; push eax; mov ecx, esi; call sub_43e5a1
             // (sub_43e5a1 reads edi on some path; _abi.json: not a parameter, uninitialised-path read)
@@ -255,10 +253,8 @@ export class CCListCommunication {
             // 0x440304..0x44030e: push 0x1c; call sub_46a378 (operator new); add esp, 4; mov esi, eax
             esi = new CRefItem_48d6b0();
             eax = esi;
-            if (esi !== 0) {                              // 0x440310..0x440312: test esi, esi; je 0x44031d
-              eax = esi.initRefItem48d6b0();                      // 0x440314..0x440316: mov ecx, esi; call sub_43e580 (ctor)
-              esi = eax;                                  // 0x44031b: mov esi, eax
-            }
+            eax = esi.initRefItem48d6b0();                      // 0x440314..0x440316: mov ecx, esi; call sub_43e580 (ctor)
+            esi = eax;                                  // 0x44031b: mov esi, eax
             if (esi === 0) { pc = 0x44033f; break; }      // 0x44031d..0x44031f: test esi, esi; je 0x44033f
             // 0x440321..0x44032a: push [ebp-0x10]; lea eax, [ebp-0x24]; push eax; mov ecx, esi; call sub_43e5a1
             // (sub_43e5a1 reads edi on some path; _abi.json: not a parameter, uninitialised-path read)
@@ -388,10 +384,7 @@ export class CCListCommunication {
           pc = 0x44088d;
         } else {
           // 0x4406ea..0x4406f7: push 0x11c; call sub_46a378 (operator new); add esp, 4; mov esi, eax
-          esi = new CBuffer256();
-          if (esi !== 0) {                                // 0x4406f9..0x4406fb: test esi, esi; je 0x440706
-            esi = esi.initBuffer256();                        // 0x4406fd..0x440704: mov ecx, esi; call sub_43e618 (ctor); mov esi, eax
-          }
+          esi = new CBuffer256().initBuffer256(); // 0x4406fd..0x440704: mov ecx, esi; call sub_43e618 (ctor); mov esi, eax
           var_5c.set(esi);                                // 0x440706: mov [ebp-0x5c], esi
           esi.buildMsg102();                                // 0x440709..0x44070b: mov ecx, esi; call sub_43ea68 (no NULL check)
           do {
@@ -419,10 +412,7 @@ export class CCListCommunication {
             // 0x440767..0x440775: eax = [ebp-0x64]; ecx = 4; cdq; idiv ecx; cmp edx, 2; jne 0x440b59
             if (((var_64 % 4) | 0) !== 2) { pc = 0x440b59; break; }
             // 0x44077b..0x440788: push 0x11c; call sub_46a378 (operator new); add esp, 4; mov esi, eax
-            esi = new CBuffer256();
-            if (esi !== 0) {                              // 0x44078a..0x44078c: test esi, esi; je 0x440797
-              esi = esi.initBuffer256();                      // 0x44078e..0x440795: mov ecx, esi; call sub_43e618 (ctor); mov esi, eax
-            }
+            esi = new CBuffer256().initBuffer256(); // 0x44078e..0x440795: mov ecx, esi; call sub_43e618 (ctor); mov esi, eax
             var_5c.set(esi);                              // 0x440797: mov [ebp-0x5c], esi
             if (esi === 0) { pc = 0x440b59; break; }      // 0x44079a..0x44079c: test esi, esi; je 0x440b59
             esi.buildMsg100(1);                           // 0x4407a2..0x4407a6: push 1; mov ecx, esi; call sub_43f460
@@ -438,10 +428,7 @@ export class CCListCommunication {
             var_68 = eax;
             if (eax === 0) { pc = 0x440b91; break; }      // 0x4407dc/0x4407e1: test eax, eax; je 0x440b91
             // 0x4407e7..0x4407f4: push 0x11c; call sub_46a378 (operator new); add esp, 4; mov esi, eax
-            esi = new CBuffer256();
-            if (esi !== 0) {                              // 0x4407f6..0x4407f8: test esi, esi; je 0x440803
-              esi = esi.initBuffer256();                      // 0x4407fa..0x440801: mov ecx, esi; call sub_43e618 (ctor); mov esi, eax
-            }
+            esi = new CBuffer256().initBuffer256(); // 0x4407fa..0x440801: mov ecx, esi; call sub_43e618 (ctor); mov esi, eax
             var_5c.set(esi);                              // 0x440803: mov [ebp-0x5c], esi
             if (esi === 0) { pc = 0x440b91; break; }      // 0x440806..0x440808: test esi, esi; je 0x440b91
             esi.buildMsg100(2);                           // 0x44080e..0x440812: push 2; mov ecx, esi; call sub_43f460
@@ -453,10 +440,7 @@ export class CCListCommunication {
             pc = 0x440b91; break;                         // 0x440839: jmp 0x440b91
           case 0x44083e:
             // 0x44083e..0x44084b: push 0x11c; call sub_46a378 (operator new); add esp, 4; mov esi, eax
-            esi = new CBuffer256();
-            if (esi !== 0) {                              // 0x44084d..0x44084f: test esi, esi; je 0x44085a
-              esi = esi.initBuffer256();                      // 0x440851..0x440858: mov ecx, esi; call sub_43e618 (ctor); mov esi, eax
-            }
+            esi = new CBuffer256().initBuffer256(); // 0x440851..0x440858: mov ecx, esi; call sub_43e618 (ctor); mov esi, eax
             var_5c.set(esi);                              // 0x44085a: mov [ebp-0x5c], esi
             esi.buildMsg101();                              // 0x44085d..0x44085f: mov ecx, esi; call sub_43f2f4 (no NULL check)
             do {
@@ -491,10 +475,7 @@ export class CCListCommunication {
           case 0x4408f5:
             var_60 = 0;                                   // 0x4408f5: mov dword [ebp-0x60], 0x0
             // 0x4408fc..0x440909: push 0x11c; call sub_46a378 (operator new); add esp, 4; mov esi, eax
-            esi = new CBuffer256();
-            if (esi !== 0) {                              // 0x44090b..0x44090d: test esi, esi; je 0x440918
-              esi = esi.initBuffer256();                      // 0x44090f..0x440916: mov ecx, esi; call sub_43e618 (ctor); mov esi, eax
-            }
+            esi = new CBuffer256().initBuffer256(); // 0x44090f..0x440916: mov ecx, esi; call sub_43e618 (ctor); mov esi, eax
             var_5c.set(esi);                              // 0x440918: mov [ebp-0x5c], esi
             if (esi === 0) { pc = 0x440764; break; }      // 0x44091b..0x44091d: test esi, esi; je 0x440764
             if (edi === 0) {                              // 0x440923..0x440925: test edi, edi; je 0x440933
@@ -587,9 +568,7 @@ export class CCListCommunication {
             // 0x440ad6..0x440ae5: push 0x11c; call sub_46a378 (operator new); add esp, 4; mov [ebp-0x30], eax
             eax = new CBuffer256();
             var_30 = eax;
-            if (eax !== 0) {                              // 0x440ae3/0x440ae8: test eax, eax; je 0x440af4
-              var_30 = eax.initBuffer256();                   // 0x440aea..0x440af1: mov ecx, eax; call sub_43e618 (ctor); mov [ebp-0x30], eax
-            }
+            var_30 = eax.initBuffer256();                   // 0x440aea..0x440af1: mov ecx, eax; call sub_43e618 (ctor); mov [ebp-0x30], eax
             var_5c.set(var_30);                           // 0x440af4..0x440af7: ecx = [ebp-0x30]; mov [ebp-0x5c], ecx
             if (var_30 === 0) { pc = 0x440c27; break; }   // 0x440afa..0x440afc: test ecx, ecx; je 0x440c27
             var_30.buildMsg100(1);                        // 0x440b02..0x440b04: push 1; call sub_43f460 (ecx = [ebp-0x30])
@@ -816,10 +795,7 @@ export class CCListCommunication {
             // 0x440e9d..0x440ea7: push 0x31dc; call 0x472c6e (htons); mov word [ebx+0x182], ax
             this.secondaryServerAddress.field_0x2 = Ordinal_WSOCK32_9(0x31dc) & 0xffff;
             // 0x440eae..0x440eb8: push 0x1c; call sub_46a378 (operator new); add esp, 4; mov esi, eax
-            esi = new CRefItem_48d6b0();
-            if (esi !== 0) {                              // 0x440eba..0x440ebc: test esi, esi; je 0x440ec7
-              esi = esi.initRefItem48d6b0();                      // 0x440ebe..0x440ec5: mov ecx, esi; call sub_43e580 (ctor); mov esi, eax
-            }
+            esi = new CRefItem_48d6b0().initRefItem48d6b0(); // 0x440ebe..0x440ec5: mov ecx, esi; call sub_43e580 (ctor); mov esi, eax
             if (esi === 0) { pc = 0x440eec; break; }      // 0x440ec7..0x440ec9: test esi, esi; je 0x440eec
             // 0x440ecb..0x440ed3: push 0x31dc; push edi; mov ecx, esi; call sub_43e5a1
             // (sub_43e5a1 reads edi on some path; _abi.json: not a parameter, uninitialised-path read)
@@ -949,10 +925,8 @@ export class CCListCommunication {
             // 0x44135d..0x44136a: push 0x11c; call sub_46a378 (operator new); add esp, 4; mov esi, eax
             esi = new CBuffer256();
             eax = esi;
-            if (esi !== 0) {                              // 0x44136c..0x44136e: test esi, esi; je 0x441379
-              eax = esi.initBuffer256();                      // 0x441370..0x441372: mov ecx, esi; call sub_43e618 (ctor)
-              esi = eax;                                  // 0x441377: mov esi, eax
-            }
+            eax = esi.initBuffer256();                      // 0x441370..0x441372: mov ecx, esi; call sub_43e618 (ctor)
+            esi = eax;                                  // 0x441377: mov esi, eax
             var_6c.set(esi);                              // 0x441379: mov [ebp-0x6c], esi
             if (esi === 0) { pc = 0x4413c1; break; }      // 0x44137c..0x44137e: test esi, esi; je 0x4413c1
             do {
@@ -1024,10 +998,7 @@ export class CCListCommunication {
           case 0x4414e8:
             var_48 = readTickCount() | 0;                    // 0x4414e8..0x4414ed: call sub_408b87; mov [ebp-0x48], eax
             // 0x4414f0..0x4414fd: push 0x11c; call sub_46a378 (operator new); add esp, 4; mov esi, eax
-            esi = new CBuffer256();
-            if (esi !== 0) {                              // 0x4414ff..0x441501: test esi, esi; je 0x44150c
-              esi = esi.initBuffer256();                      // 0x441503..0x44150a: mov ecx, esi; call sub_43e618 (ctor); mov esi, eax
-            }
+            esi = new CBuffer256().initBuffer256(); // 0x441503..0x44150a: mov ecx, esi; call sub_43e618 (ctor); mov esi, eax
             var_6c.set(esi);                              // 0x44150c: mov [ebp-0x6c], esi
             if (esi === 0) { pc = 0x441552; break; }      // 0x44150f..0x441511: test esi, esi; je 0x441552
             esi.buildMsg64();                              // 0x441513..0x441515: mov ecx, esi; call sub_43f420
@@ -1102,10 +1073,7 @@ export class CCListCommunication {
             eax = this.lockQueues();
             if (eax === 0) { pc = 0x441564; break; }
             // 0x441688..0x441695: push 0x11c; call sub_46a378 (operator new); add esp, 4; mov esi, eax
-            esi = new CBuffer256();
-            if (esi !== 0) {                              // 0x441697..0x441699: test esi, esi; je 0x4416a4
-              esi = esi.initBuffer256();                      // 0x44169b..0x4416a2: mov ecx, esi; call sub_43e618 (ctor); mov esi, eax
-            }
+            esi = new CBuffer256().initBuffer256(); // 0x44169b..0x4416a2: mov ecx, esi; call sub_43e618 (ctor); mov esi, eax
             var_6c.set(esi);                              // 0x4416a4: mov [ebp-0x6c], esi
             if (esi !== 0) {                              // 0x4416a7..0x4416a9: test esi, esi; je 0x4416d7
               esi.buildMsg101();                            // 0x4416ab..0x4416ad: mov ecx, esi; call sub_43f2f4
@@ -1150,10 +1118,7 @@ export class CCListCommunication {
             // 0x44178d..0x441794: mov eax, [ebp-0x10]; cmp word [eax], -0x1; jle 0x4417ee (signed 16-bit)
             if (i16(this.challengeWord) <= -1) { pc = 0x4417ee; break; }
             // 0x441796..0x4417a3: push 0x11c; call sub_46a378 (operator new); add esp, 4; mov esi, eax
-            esi = new CBuffer256();
-            if (esi !== 0) {                              // 0x4417a5..0x4417a7: test esi, esi; je 0x4417b2
-              esi = esi.initBuffer256();                      // 0x4417a9..0x4417b0: mov ecx, esi; call sub_43e618 (ctor); mov esi, eax
-            }
+            esi = new CBuffer256().initBuffer256(); // 0x4417a9..0x4417b0: mov ecx, esi; call sub_43e618 (ctor); mov esi, eax
             var_6c.set(esi);                              // 0x4417b2: mov [ebp-0x6c], esi
             if (esi === 0) { pc = 0x4417ee; break; }      // 0x4417b5..0x4417b7: test esi, esi; je 0x4417ee
             // 0x4417b9..0x4417c5: mov ecx, [ebp-0xc]; push dword [ecx] (+0x16c); mov ecx, [ebp-0x10];
@@ -1206,10 +1171,7 @@ export class CCListCommunication {
             pc = 0x44189d; break;
           case 0x44189d:
             // 0x44189d..0x4418aa: push 0x11c; call sub_46a378 (operator new); add esp, 4; mov edi, eax
-            edi = new CBuffer256();
-            if (edi !== 0) {                              // 0x4418ac..0x4418ae: test edi, edi; je 0x4418b9
-              edi = edi.initBuffer256();                      // 0x4418b0..0x4418b7: mov ecx, edi; call sub_43e618 (ctor); mov edi, eax
-            }
+            edi = new CBuffer256().initBuffer256(); // 0x4418b0..0x4418b7: mov ecx, edi; call sub_43e618 (ctor); mov edi, eax
             var_6c.set(edi);                              // 0x4418b9: mov [ebp-0x6c], edi
             if (edi !== 0) {                              // 0x4418bc..0x4418be: test edi, edi; je 0x4418e7
               var_58 = 0;                                 // 0x4418c0: mov dword [ebp-0x58], 0x0
@@ -1222,10 +1184,7 @@ export class CCListCommunication {
             // 0x4418e7..0x4418ee: cmp dword [ebp-0x60], 0x5dc; jae 0x4415bc (unsigned)
             if (!ult(var_60, 0x5dc)) { pc = 0x4415bc; break; }
             // 0x4418f4..0x441901: push 0x11c; call sub_46a378 (operator new); add esp, 4; mov edi, eax
-            edi = new CBuffer256();
-            if (edi !== 0) {                              // 0x441903..0x441905: test edi, edi; je 0x441910
-              edi = edi.initBuffer256();                      // 0x441907..0x44190e: mov ecx, edi; call sub_43e618 (ctor); mov edi, eax
-            }
+            edi = new CBuffer256().initBuffer256(); // 0x441907..0x44190e: mov ecx, edi; call sub_43e618 (ctor); mov edi, eax
             var_6c.set(edi);                              // 0x441910: mov [ebp-0x6c], edi
             if (edi === 0) { pc = 0x4415bc; break; }      // 0x441913..0x441915: test edi, edi; je 0x4415bc
             edi.buildMsg100(0);                           // 0x44191b..0x44191f: push 0; mov ecx, edi; call sub_43f460
@@ -1262,10 +1221,7 @@ export class CCListCommunication {
             pc = 0x4415bc; break;                         // 0x4419bc: jmp 0x4415bc
           case 0x4419c1:
             // 0x4419c1..0x4419ce: push 0x11c; call sub_46a378 (operator new); add esp, 4; mov edi, eax
-            edi = new CBuffer256();
-            if (edi !== 0) {                              // 0x4419d0..0x4419d2: test edi, edi; je 0x4419dd
-              edi = edi.initBuffer256();                      // 0x4419d4..0x4419db: mov ecx, edi; call sub_43e618 (ctor); mov edi, eax
-            }
+            edi = new CBuffer256().initBuffer256(); // 0x4419d4..0x4419db: mov ecx, edi; call sub_43e618 (ctor); mov edi, eax
             var_6c.set(edi);                              // 0x4419dd: mov [ebp-0x6c], edi
             if (edi === 0) { pc = 0x4415e5; break; }      // 0x4419e0..0x4419e2: test edi, edi; je 0x4415e5
             var_64 = 0;                                   // 0x4419e8: mov dword [ebp-0x64], 0x0
@@ -1588,10 +1544,8 @@ export class CCListCommunication {
         // 0x441e6a..0x441e77: push 0x11c; call sub_46a378 (operator new); add esp, 4; mov esi, eax
         esi = new CBuffer256();
         eax = esi;
-        if (esi !== 0) {                                  // 0x441e79..0x441e7b: test esi, esi; je 0x441e86
-          eax = esi.initBuffer256();                          // 0x441e7d..0x441e7f: mov ecx, esi; call sub_43e618 (ctor)
-          esi = eax;                                      // 0x441e84: mov esi, eax
-        }
+        eax = esi.initBuffer256();                          // 0x441e7d..0x441e7f: mov ecx, esi; call sub_43e618 (ctor)
+        esi = eax;                                      // 0x441e84: mov esi, eax
         var_24.set(esi);                                  // 0x441e86: mov [ebp-0x24], esi
         if (esi !== 0) {                                  // 0x441e89..0x441e8b: test esi, esi; je 0x441ea9
           esi.buildMsg79(0);                             // 0x441e8d..0x441e91: push 0; mov ecx, esi; call sub_43efd4
@@ -1651,10 +1605,8 @@ export class CCListCommunication {
           // 0x441f8a..0x441f97: push 0x11c; call sub_46a378 (operator new); add esp, 4; mov esi, eax
           esi = new CBuffer256();
           eax = esi;
-          if (esi !== 0) {                                // 0x441f99..0x441f9b: test esi, esi; je 0x441fa6
-            eax = esi.initBuffer256();                        // 0x441f9d..0x441f9f: mov ecx, esi; call sub_43e618 (ctor)
-            esi = eax;                                    // 0x441fa4: mov esi, eax
-          }
+          eax = esi.initBuffer256();                        // 0x441f9d..0x441f9f: mov ecx, esi; call sub_43e618 (ctor)
+          esi = eax;                                    // 0x441fa4: mov esi, eax
           var_24.set(esi);                                // 0x441fa6: mov [ebp-0x24], esi
           if (esi !== 0) {                                // 0x441fa9..0x441fab: test esi, esi; jne 0x441fe6
             // 0x441fe6..0x441ff2: mov ecx, [ebp-0x10]; push dword [ecx] (+0x168); mov ecx, [ebp-0xc]; push dword [ecx]
@@ -1765,10 +1717,7 @@ export class CCListCommunication {
         return 0;                                         // 0x4410c3: xor eax, eax; 0x4410cb: ret 4
       }
       // 0x4410a1..0x4410ae: push 0x11c; call sub_46a378 (operator new); add esp, 4; mov esi, eax
-      let esi: any = new CBuffer256();
-      if (esi !== 0) {                                    // 0x4410b0..0x4410b2: test esi, esi; je 0x4410bd
-        esi = esi.initBuffer256();                            // 0x4410b4..0x4410bb: mov ecx, esi; call sub_43e618 (ctor); mov esi, eax
-      }
+      let esi: any = new CBuffer256().initBuffer256(); // 0x4410b4..0x4410bb: mov ecx, esi; call sub_43e618 (ctor); mov esi, eax
       outBuffer.set(esi);                                       // 0x4410bd: mov [edi], esi
       if (esi === 0) {                                    // 0x4410bf..0x4410c1: test esi, esi; jne 0x4410ce
         return 0;                                         // 0x4410c3: xor eax, eax; 0x4410cb: ret 4
@@ -1785,10 +1734,7 @@ export class CCListCommunication {
         if ((outBuffer.get().getMessageType() | 0) === 0x7e) return 1;
         outBuffer.get().readMsg78to7fDword(var_10);                    // 0x441124..0x44112a: lea ecx, [ebp-0x10]; push ecx; mov ecx, [edi]; call sub_43fe40
         // 0x44112f..0x44113c: push 0x11c; call sub_46a378 (operator new); add esp, 4; mov esi, eax
-        esi = new CBuffer256();
-        if (esi !== 0) {                                  // 0x44113e..0x441140: test esi, esi; je 0x44114b
-          esi = esi.initBuffer256();                          // 0x441142..0x441149: mov ecx, esi; call sub_43e618 (ctor); mov esi, eax
-        }
+        esi = new CBuffer256().initBuffer256(); // 0x441142..0x441149: mov ecx, esi; call sub_43e618 (ctor); mov esi, eax
         if (esi === 0) return 1;                          // 0x44114b..0x44114d: test esi, esi; je 0x441187
         esi.buildMsg7e(var_10.get());                    // 0x44114f..0x441154: push [ebp-0x10]; mov ecx, esi; call sub_43e7a0
         // 0x441159..0x441162: push 0x10 (tolen); lea eax, [ebp-0x12c]; push eax (to); push 0 (flags) — sendto's

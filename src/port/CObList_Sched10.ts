@@ -73,11 +73,7 @@ export class CObList_Sched10 {
     // Returns the sub_41f3e0 result.
     /** Append a new scheduled event record (target, code, time) to this bucket */
     addEvent(target: any, code: any, time: any): any {
-        let ebx: any = new CRefItem_4777f0();  // 0x417488..0x417492: push 0x14; call operator new; add esp, 4; mov ebx, eax; decision X2 (ctor sub_417620 = CRefItem_4777f0)
-        if (ebx) {                          // 0x417494..0x417496: test ebx, ebx; je 0x4174aa
-            // 0x417498..0x4174a8: push dword [ebp+0x10]; push dword [ebp+0xc]; push dword [ebp+8]; mov ecx, ebx; call sub_417620; mov ebx, eax
-            ebx = ebx.initRefItem4777f0(target, code, time);
-        }
+        let ebx: any = new CRefItem_4777f0().initRefItem4777f0(target, code, time);  // 0x417488..0x417492: push 0x14; call operator new; add esp, 4; mov ebx, eax; decision X2 (ctor sub_417620 = CRefItem_4777f0)
         // 0x4174aa..0x4174b3: push ebx; push 8; ecx = [ebp-4] + 4; call sub_41f3e0
         return this.items.insertItem(8, ebx);
     }

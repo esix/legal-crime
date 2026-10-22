@@ -219,24 +219,15 @@ export class CCUDPGameCommunication extends CGameCommunication {
       if (hostName === 0) {                                     // 0x458726..0x45872a: cmp dword [ebp+0x8], 0x0; jne 0x4587bd
         this.localPlayerId = 1;                              // 0x458730..0x458732: mov al, 0x1; mov byte [ebx+0x2a8], al
         // 0x458738..0x458742: push 0xe0; call sub_46a378 (operator new); add esp, 4
-        let var_10: any = new CNetPlayerSlot();
-        if (var_10 !== 0) {                               // 0x458745..0x45874a: test eax, eax; mov [ebp-0x10], eax; je 0x458772
-          // 0x45874c..0x45876a: push 1; push [ebp-0x114]; push [ebp-0x118]; push [ebp-0x11c]; push [ebp-0x120];
-          // push 1; mov ecx, eax; call sub_45ab40 (ret 0x18). s1..s4 = the SOCKADDR_IN by value (4 dwords).
-          var_10 = var_10.initNetPlayerSlot(1, pack16(var_120.field_0x0, var_120.field_0x2), var_120.field_0x4 | 0,
-            rd32(var_120.field_0x8, 0), rd32(var_120.field_0x8, 4), 1);
-          // 0x45876f: mov [ebp-0x10], eax
-        }
+        let var_10: any = new CNetPlayerSlot().initNetPlayerSlot(1, pack16(var_120.field_0x0, var_120.field_0x2), var_120.field_0x4 | 0,
+          rd32(var_120.field_0x8, 0), rd32(var_120.field_0x8, 4), 1);
         if (var_10 === 0) {                               // 0x458772..0x458776: cmp dword [ebp-0x10], 0x0; je 0x4587eb
           return 4;                                       // 0x4587eb: mov eax, 0x4; 0x4587f4: ret 0x8
         }
         // 0x458778..0x458783: push [ebp-0x10]; push 8; lea ecx, [ebx+0x188]; call sub_41f3e0 (insert mode 8)
         this.playerSlots.insertItem(8, var_10);
         // 0x458788..0x458792: push 0x134; call sub_46a378 (operator new); add esp, 4
-        let var_c: any = new CPacketAck();
-        if (var_c !== 0) {                                // 0x458795..0x45879a: test eax, eax; mov [ebp-0xc], eax; je 0x4587a6
-          var_c = var_c.initPacketAck();                      // 0x45879c..0x4587a3: mov ecx, eax; call sub_45a000; mov [ebp-0xc], eax
-        }
+        let var_c: any = new CPacketAck().initPacketAck(); // 0x45879c..0x4587a3: mov ecx, eax; call sub_45a000; mov [ebp-0xc], eax
         // 0x4587a6..0x4587ab: push 1; mov ecx, [ebp-0xc]; call sub_442c91 (called even when NULL, as in the original)
         var_c.writePlayerIdMessage(1);
         // 0x4587b0..0x4587b8: push [ebp-0xc]; mov ecx, [ebp-0x10]; mov eax, [ecx]; call [eax+0x8]
@@ -245,22 +236,14 @@ export class CCUDPGameCommunication extends CGameCommunication {
       } else {
         // ---- 0x4587bd
         // 0x4587bd..0x4587c7: push 0xe0; call sub_46a378 (operator new); add esp, 4
-        let var_8: any = new CNetPlayerSlot();
-        if (var_8 !== 0) {                                // 0x4587ca..0x4587cf: test eax, eax; mov [ebp-0x8], eax; je 0x4587e5
-          // 0x4587d1..0x4587dd: push 0; push [ebp+0xc]; push [ebp+0x8]; push 1; mov ecx, eax; call sub_45aa34 (ret 0x10)
-          var_8 = var_8.initNetPlayerSlotFromHost(1, hostName, port, 0);
-          // 0x4587e2: mov [ebp-0x8], eax
-        }
+        let var_8: any = new CNetPlayerSlot().initNetPlayerSlotFromHost(1, hostName, port, 0);
         if (var_8 === 0) {                                // 0x4587e5..0x4587e9: cmp dword [ebp-0x8], 0x0; jne 0x4587f7
           return 4;                                       // 0x4587eb: mov eax, 0x4; 0x4587f4: ret 0x8
         }
         // 0x4587f7..0x458802: push [ebp-0x8]; push 8; lea ecx, [ebx+0x188]; call sub_41f3e0 (insert mode 8)
         this.playerSlots.insertItem(8, var_8);
         // 0x458807..0x458811: push 0x134; call sub_46a378 (operator new); add esp, 4
-        let var_4: any = new CPacketAck();
-        if (var_4 !== 0) {                                // 0x458814..0x458819: test eax, eax; mov [ebp-0x4], eax; je 0x458825
-          var_4 = var_4.initPacketAck();                      // 0x45881b..0x458822: mov ecx, eax; call sub_45a000; mov [ebp-0x4], eax
-        }
+        let var_4: any = new CPacketAck().initPacketAck(); // 0x45881b..0x458822: mov ecx, eax; call sub_45a000; mov [ebp-0x4], eax
         var_4.buildJoinRequest();                                // 0x458825..0x458828: mov ecx, [ebp-0x4]; call sub_45a133 (even when NULL)
         // 0x45882d..0x458835: push [ebp-0x4]; mov ecx, [ebp-0x8]; mov eax, [ecx]; call [eax+0x8]
         var_8.sendPacket(var_4);
@@ -298,10 +281,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
         return 0;                                         // 0x4589a0: xor eax, eax; 0x4589a8: ret 0x4
       }
       // 0x45892a..0x458934: push 0x10c; call sub_46a378 (operator new); add esp, 4; mov edi, eax
-      let edi: any = new CPacket();
-      if (edi !== 0) {                                    // 0x458939..0x45893b: test edi, edi; je 0x458946
-        edi = edi.initPacket();                            // 0x45893d..0x458944: mov ecx, edi; call sub_442b70; mov edi, eax
-      }
+      let edi: any = new CPacket().initPacket(); // 0x45893d..0x458944: mov ecx, edi; call sub_442b70; mov edi, eax
       outPacket.set(edi);                                        // 0x458946..0x458949: mov ecx, [ebp+0x8]; mov [ecx], edi
       const len = ebx.getPayloadLength();                        // 0x45894b..0x45894d: mov ecx, ebx; call sub_405230 (+0x108 length)
       const data = ebx.getPayloadBuffer();                       // 0x458952..0x458955: push eax; mov ecx, ebx; call sub_405250 (&+0x8)
@@ -330,10 +310,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
         return 0;                                         // 0x458a4e: xor eax, eax; 0x458a56: ret 0x4
       }
       // 0x4589da..0x4589e4: push 0x10c; call sub_46a378 (operator new); add esp, 4; mov edi, eax
-      let edi: any = new CPacket();
-      if (edi !== 0) {                                    // 0x4589e9..0x4589eb: test edi, edi; je 0x4589f6
-        edi = edi.initPacket();                            // 0x4589ed..0x4589f4: mov ecx, edi; call sub_442b70; mov edi, eax
-      }
+      let edi: any = new CPacket().initPacket(); // 0x4589ed..0x4589f4: mov ecx, edi; call sub_442b70; mov edi, eax
       outPacket.set(edi);                                        // 0x4589f6..0x4589f9: mov ecx, [ebp+0x8]; mov [ecx], edi
       const len = ebx.getPayloadLength();                        // 0x4589fb..0x4589fd: mov ecx, ebx; call sub_405230 (+0x108 length)
       // 0x458a02..0x458a03: push eax; call sub_405250. ecx is not reloaded: sub_405230 never writes ecx
@@ -465,10 +442,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
           // 0x459662..0x459678: call sub_408b87; edx = [this+0x2c4] + 0x3e8; cmp eax, edx; jle 0x4596dc (signed)
           if (this.isPingEnabled !== 0 && lo16s(this.playerSlots.getCount()) > 1 &&
               (readTickCount() | 0) > ((this.lastPingTick + 0x3e8) | 0)) {
-            var_64 = new CPacketAck();                   // 0x45967a..0x459689: push 0x134; call operator new; mov [ebp-0x64], eax
-            if (var_64 !== 0) {                           // 0x459687 / 0x45968c: test eax, eax; je 0x459698
-              var_64 = var_64.initPacketAck();                // 0x45968e..0x459695: mov ecx, eax; call sub_45a000; mov [ebp-0x64], eax
-            }
+            var_64 = new CPacketAck().initPacketAck();                   // 0x45967a..0x459689: push 0x134; call operator new; mov [ebp-0x64], eax
             if (var_64 !== 0) {                           // 0x459698..0x45969c: cmp dword [ebp-0x64], 0; je 0x4596dc
               this.lastPingTick = readTickCount() | 0;      // 0x45969e..0x4596a6: call sub_408b87; mov ecx, [ebp-0x14]; mov [ecx], eax
               ebx = this.playerSlots.navigate(4);    // 0x4596a8..0x4596b2: push 4; ecx = [ebp-0x10]; call sub_41f3c2; mov ebx, eax
@@ -600,10 +574,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
               const tick = readTickCount();
               const ecx_ = (ebx.getLastSendTime() + this.keepAliveInterval) | 0;
               if ((tick | 0) > ecx_) {
-                esi = new CPacketAck();                  // 0x45984b..0x459858: push 0x134; call operator new; mov esi, eax
-                if (esi !== 0) {                          // 0x45985a..0x45985c: test esi, esi; je 0x459867
-                  esi = esi.initPacketAck();                  // 0x45985e..0x459865: mov ecx, esi; call sub_45a000; mov esi, eax
-                }
+                esi = new CPacketAck().initPacketAck();                  // 0x45984b..0x459858: push 0x134; call operator new; mov esi, eax
                 var_68.set(esi);                          // 0x459867: mov [ebp-0x68], esi
                 eax = ebx.getAckSequence();              // 0x45986a..0x45986e: mov ecx, ebx; call [vt+0x48] (sub_45b4c0)
                 // 0x459871..0x45987c: push eax; mov ecx, [ebp-0x30]; push dword [ecx]; push 0; mov ecx, [ebp-0x68];
@@ -655,10 +626,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
                   (ebx.getDropTurn() | 0) !== i8(this.turnSequence)) {
                 ebx = edi.navigate(5);                 // 0x4599bd..0x4599c6: push 5; mov ecx, edi; call sub_41f3c2; mov ebx, eax
               } else {
-                esi = new CPacket();                  // 0x459959..0x459966: push 0x10c; call operator new; mov esi, eax
-                if (esi !== 0) {                          // 0x459968..0x45996a: test esi, esi; je 0x459975
-                  esi = esi.initPacket();                  // 0x45996c..0x459973: mov ecx, esi; call sub_442b70; mov esi, eax
-                }
+                esi = new CPacket().initPacket();                  // 0x459959..0x459966: push 0x10c; call operator new; mov esi, eax
                 const a80 = ebx.getDropReason();        // 0x459975..0x45997f: mov ecx, ebx; call [vt+0x80] (sub_45b640); push eax
                 // 0x459980..0x45998a: mov ecx, ebx; call [vt+0x44] (sub_45b250); movzx eax, al; push eax
                 const a44 = ebx.getPlayerId() & 0xff;
@@ -700,10 +668,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
       // 0x459be0..0x459be2: test edi, edi; je 0x459c2c
       // 0x459be4..0x459bee: mov ecx, edi; call [vt+0x58] (sub_45b520); test ax, ax; je 0x459c2c
       if (edi !== 0 && (edi.isInGame() & 0xffff) !== 0) {
-        edi = new CPacketAck();                          // 0x459bf0..0x459bfd: push 0x134; call operator new; mov edi, eax
-        if (edi !== 0) {                                  // 0x459bff..0x459c01: test edi, edi; je 0x459c0c
-          edi = edi.initPacketAck();                          // 0x459c03..0x459c0a: mov ecx, edi; call sub_45a000; mov edi, eax
-        }
+        edi = new CPacketAck().initPacketAck();                          // 0x459bf0..0x459bfd: push 0x134; call operator new; mov edi, eax
         // 0x459c0c..0x459c0f: push dword [ebp+0xc]; push dword [ebx+0x2a9] — left on the stack across the vt+0x44 call
         // (sub_45b250 takes no stack slot) and consumed by sub_45a1d0 as s1/s2 (§7a stack sharing). The dword push of
         // +0x2a9 also covers +0x2aa..+0x2ac; sub_45a1d0 reads its low byte (movsx byte [ebp+0xc] @0x45a1ec; decision X1).
@@ -748,10 +713,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
       if (this.lock() === 0) {
         return 0;                                         // 0x459e58: xor eax, eax; 0x459e5d: ret 0x4
       }
-      let ebx: any = new CPacketAck();                        // 0x459e18..0x459e25: push 0x134; call operator new; mov ebx, eax
-      if (ebx !== 0) {                                    // 0x459e27..0x459e29: test ebx, ebx; je 0x459e34
-        ebx = ebx.initPacketAck();                            // 0x459e2b..0x459e32: mov ecx, ebx; call sub_45a000; mov ebx, eax
-      }
+      let ebx: any = new CPacketAck().initPacketAck();                        // 0x459e18..0x459e25: push 0x134; call operator new; mov ebx, eax
       ebx.assignPayloadFrom(packet);                                // 0x459e34..0x459e39: push dword [ebp+0x8]; mov ecx, ebx; call sub_45a9d0
       this.broadcastPacket(ebx);                               // 0x459e3e..0x459e41: push ebx; mov ecx, esi; call sub_459340
       this.unlock();                                    // 0x459e46..0x459e48: mov ecx, esi; call sub_458b36 (unlock)
@@ -900,14 +862,8 @@ export class CCUDPGameCommunication extends CGameCommunication {
         return 0;                                         // 0x458acc: xor eax, eax; 0x458ad4: ret 0x4
       }
       // 0x458a9b..0x458aa5: push 0x134; call sub_46a378 (operator new); add esp, 4; mov edi, eax
-      let edi: any = new CPacketAck();
-      if (edi !== 0) {                                    // 0x458aaa..0x458aac: test edi, edi; je 0x458ac3
-        // 0x458aae..0x458abc: push [ebp-0xc]; push [ebp-0x10]; push [ebp-0x14]; push [ebp-0x18]; mov ecx, edi;
-        // call sub_45a050 (ret 0x10). s0..s3 = the sender SOCKADDR_IN by value (4 dwords).
-        edi = edi.initPacketAckFromAddr(pack16(var_18.field_0x0, var_18.field_0x2), var_18.field_0x4 | 0,
-          rd32(var_18.field_0x8, 0), rd32(var_18.field_0x8, 4));
-        // 0x458ac1: mov edi, eax
-      }
+      let edi: any = new CPacketAck().initPacketAckFromAddr(pack16(var_18.field_0x0, var_18.field_0x2), var_18.field_0x4 | 0,
+        rd32(var_18.field_0x8, 0), rd32(var_18.field_0x8, 4));
       outPacket.set(edi);                                        // 0x458ac3..0x458ac6: mov ecx, [ebp+0x8]; mov [ecx], edi
       if (edi === 0) {                                    // 0x458ac8..0x458aca: test edi, edi; jne 0x458ad7
         return 0;                                         // 0x458acc: xor eax, eax; 0x458ad4: ret 0x4
@@ -985,10 +941,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
             if (lo16s(eax) >= i16(this.maxPlayers)) {
               // ---- 0x459102: game full
               // 0x459102..0x45910c: push 0x134; call sub_46a378 (operator new); add esp, 4; mov ebx, eax
-              ebx = new CPacketAck();
-              if (ebx !== 0) {                            // 0x459111..0x459113: test ebx, ebx; je 0x45911e
-                ebx = ebx.initPacketAck();                    // 0x459115..0x45911c: mov ecx, ebx; call sub_45a000; mov ebx, eax
-              }
+              ebx = new CPacketAck().initPacketAck(); // 0x459115..0x45911c: mov ecx, ebx; call sub_45a000; mov ebx, eax
               ebx.buildGameFullReply();                            // 0x45911e..0x459120: mov ecx, ebx; call sub_45a3a4 (even when NULL)
               // 0x459125..0x45912b: push [ebp+0x8]; push ebx; mov ecx, esi; call sub_459d30
               eax = this.sendUnsequencedReply(ebx, packet);
@@ -1002,45 +955,31 @@ export class CCUDPGameCommunication extends CGameCommunication {
             }
             // 0x458d3f..0x458d49: push 0xe0; call sub_46a378 (operator new); add esp, 4; mov edi, eax
             edi = new CNetPlayerSlot();
-            if (edi !== 0) {                              // 0x458d4e..0x458d50: test edi, edi; je 0x458d80
-              // 0x458d52: push dword [esi+0x2a8] — s5 of sub_45ab40 below; the callee reads only its low byte
-              // (Network.md: `char b`), so the byte is passed (decision X1).
-              const s5 = this.localPlayerId;
-              const var_58 = zeroInit({}, 'SOCKADDR_IN'); // [ebp-0x58..ebp-0x49]: SOCKADDR_IN out-param (decision X4)
-              // 0x458d58..0x458d64: lea ecx, [ebp-0x58]; push ecx; mov ecx, [ebp+0x8]; call sub_45a932; mov ebx, eax
-              ebx = packet.copyAddressTo(var_58);
-              // 0x458d66..0x458d79: push [ebx+0xc]; push [ebx+0x8]; push [ebx+0x4]; push [ebx]; push [esi+0x198];
-              // mov ecx, edi; call sub_45ab40 (ret 0x18). s1..s4 = the SOCKADDR_IN by value (4 dwords).
-              edi = edi.initNetPlayerSlot(this.nextPlayerId, pack16(ebx.field_0x0, ebx.field_0x2), ebx.field_0x4 | 0,
-                rd32(ebx.field_0x8, 0), rd32(ebx.field_0x8, 4), s5);
-              // 0x458d7e: mov edi, eax
-            }
+            const s5 = this.localPlayerId;
+            const var_58 = zeroInit({}, 'SOCKADDR_IN'); // [ebp-0x58..ebp-0x49]: SOCKADDR_IN out-param (decision X4)
+            // 0x458d58..0x458d64: lea ecx, [ebp-0x58]; push ecx; mov ecx, [ebp+0x8]; call sub_45a932; mov ebx, eax
+            ebx = packet.copyAddressTo(var_58);
+            // 0x458d66..0x458d79: push [ebx+0xc]; push [ebx+0x8]; push [ebx+0x4]; push [ebx]; push [esi+0x198];
+            // mov ecx, edi; call sub_45ab40 (ret 0x18). s1..s4 = the SOCKADDR_IN by value (4 dwords).
+            edi = edi.initNetPlayerSlot(this.nextPlayerId, pack16(ebx.field_0x0, ebx.field_0x2), ebx.field_0x4 | 0,
+              rd32(ebx.field_0x8, 0), rd32(ebx.field_0x8, 4), s5);
             var_8.insertItem(8, edi);                    // 0x458d80..0x458d86: push edi; push 8; mov ecx, [ebp-0x8]; call sub_41f3e0
             // 0x458d8b..0x458d95: push 0x134; call sub_46a378 (operator new); add esp, 4
-            let var_48: any = new CPacketAck();
-            if (var_48 !== 0) {                           // 0x458d98..0x458d9d: test eax, eax; mov [ebp-0x48], eax; je 0x458da9
-              var_48 = var_48.initPacketAck();                // 0x458d9f..0x458da6: mov ecx, eax; call sub_45a000; mov [ebp-0x48], eax
-            }
+            let var_48: any = new CPacketAck().initPacketAck(); // 0x458d9f..0x458da6: mov ecx, eax; call sub_45a000; mov [ebp-0x48], eax
             // 0x458da9..0x458db1: lea ecx, [esi+0x198]; push dword [ecx]; mov [ebp-0x4], ecx (var_4 = &this->field_0x198)
             // 0x458db4..0x458db7: mov ecx, [ebp-0x48]; call sub_45a180
             var_48.buildJoinAccepted(this.nextPlayerId);
             // 0x458dbc..0x458dc3: push [ebp-0x48]; mov ecx, edi; mov edx, [edi]; call [edx+0x8]
             edi.sendPacket(var_48);
             // 0x458dc6..0x458dd0: push 0x134; call sub_46a378 (operator new); add esp, 4
-            let var_44: any = new CPacketAck();
-            if (var_44 !== 0) {                           // 0x458dd3..0x458dd8: test eax, eax; mov [ebp-0x44], eax; je 0x458de4
-              var_44 = var_44.initPacketAck();                // 0x458dda..0x458de1: mov ecx, eax; call sub_45a000; mov [ebp-0x44], eax
-            }
+            let var_44: any = new CPacketAck().initPacketAck(); // 0x458dda..0x458de1: mov ecx, eax; call sub_45a000; mov [ebp-0x44], eax
             // 0x458de4..0x458dec: mov ecx, [ebp-0x4]; push dword [ecx]; mov ecx, [ebp-0x44]; call sub_442c91
             var_44.writePlayerIdMessage(this.nextPlayerId);
             // 0x458df1..0x458df8: push [ebp-0x44]; mov ecx, edi; mov edx, [edi]; call [edx+0x8]
             edi.sendPacket(var_44);
             this.nextPlayerId = (this.nextPlayerId + 1) | 0;  // 0x458dfb..0x458dfe: mov ecx, [ebp-0x4]; inc dword [ecx]
             // 0x458e00..0x458e0a: push 0x134; call sub_46a378 (operator new); add esp, 4
-            let var_40: any = new CPacketAck();
-            if (var_40 !== 0) {                           // 0x458e0d..0x458e12: test eax, eax; mov [ebp-0x40], eax; je 0x458e1e
-              var_40 = var_40.initPacketAck();                // 0x458e14..0x458e1b: mov ecx, eax; call sub_45a000; mov [ebp-0x40], eax
-            }
+            let var_40: any = new CPacketAck().initPacketAck(); // 0x458e14..0x458e1b: mov ecx, eax; call sub_45a000; mov [ebp-0x40], eax
             // 0x458e1e..0x458e2b: mov ecx, [ebp-0x8]; push ecx; push dword [esi+0x19c]; mov ecx, [ebp-0x40];
             // call sub_45a600 (s0 = +0x19c, s1 = &this->field_0x188)
             // UNVERIFIED: +0x19c is never written in the original (uninitialised heap); it is 0 here (zeroInit, X2).
@@ -1064,18 +1003,14 @@ export class CCUDPGameCommunication extends CGameCommunication {
             eax.setSenderId(var_3c.get());
             // 0x458e75..0x458e7f: push 0xe0; call sub_46a378 (operator new); add esp, 4; mov edi, eax
             edi = new CNetPlayerSlot();
-            if (edi !== 0) {                              // 0x458e82..0x458e86: test edi, edi; je 0x458eaf
-              // 0x458e88: push dword [ebp-0x3c] — s5 of sub_45ab40 below (byte read, decision X1)
-              const s5 = var_3c.get();
-              const var_38 = zeroInit({}, 'SOCKADDR_IN'); // [ebp-0x38..ebp-0x29]: SOCKADDR_IN out-param (decision X4)
-              // 0x458e8b..0x458e96: lea ecx, [ebp-0x38]; push ecx; mov ecx, esi; call sub_4593c1; mov ebx, eax
-              ebx = this.copyLocalAddress(var_38);
-              // 0x458e98..0x458ea8: push [ebx+0xc]; push [ebx+0x8]; push [ebx+0x4]; push [ebx]; push dword [ebp-0x3c];
-              // mov ecx, edi; call sub_45ab40 (ret 0x18). s0 = the id byte (decision X1); s1..s4 = SOCKADDR_IN by value.
-              edi = edi.initNetPlayerSlot(var_3c.get(), pack16(ebx.field_0x0, ebx.field_0x2), ebx.field_0x4 | 0,
-                rd32(ebx.field_0x8, 0), rd32(ebx.field_0x8, 4), s5);
-              // 0x458ead: mov edi, eax
-            }
+            const s5 = var_3c.get();
+            const var_38 = zeroInit({}, 'SOCKADDR_IN'); // [ebp-0x38..ebp-0x29]: SOCKADDR_IN out-param (decision X4)
+            // 0x458e8b..0x458e96: lea ecx, [ebp-0x38]; push ecx; mov ecx, esi; call sub_4593c1; mov ebx, eax
+            ebx = this.copyLocalAddress(var_38);
+            // 0x458e98..0x458ea8: push [ebx+0xc]; push [ebx+0x8]; push [ebx+0x4]; push [ebx]; push dword [ebp-0x3c];
+            // mov ecx, edi; call sub_45ab40 (ret 0x18). s0 = the id byte (decision X1); s1..s4 = SOCKADDR_IN by value.
+            edi = edi.initNetPlayerSlot(var_3c.get(), pack16(ebx.field_0x0, ebx.field_0x2), ebx.field_0x4 | 0,
+              rd32(ebx.field_0x8, 0), rd32(ebx.field_0x8, 4), s5);
             eax = var_c.insertItem(8, edi);              // 0x458eaf..0x458eb5: push edi; push 8; mov ecx, [ebp-0xc]; call sub_41f3e0
             this.localPlayerId = i8(var_3c.get());           // 0x458eba..0x458ebd: mov cl, byte [ebp-0x3c]; mov byte [esi+0x2a8], cl
             break;                                        // 0x458ec3: jmp 0x4590ea
@@ -1091,10 +1026,8 @@ export class CCUDPGameCommunication extends CGameCommunication {
             // 0x458edc..0x458ee6: push 0x10c; call sub_46a378 (operator new); add esp, 4; mov ebx, eax
             ebx = new CPacket();
             eax = ebx;
-            if (ebx !== 0) {                              // 0x458eeb..0x458eed: test ebx, ebx; je 0x458ef8
-              ebx = ebx.initPacket();                      // 0x458eef..0x458ef6: mov ecx, ebx; call sub_442b70; mov ebx, eax
-              eax = ebx;
-            }
+            ebx = ebx.initPacket();                      // 0x458eef..0x458ef6: mov ecx, ebx; call sub_442b70; mov ebx, eax
+            eax = ebx;
             if (ebx === 0) break;                         // 0x458ef8..0x458efa: test ebx, ebx; je 0x4590ea
             ebx.writeControlMessage10();                              // 0x458f00..0x458f02: mov ecx, ebx; call sub_443020
             // 0x458f07..0x458f10: push ebx; push 8; lea ecx, [esi+0x178]; call sub_41f3e0
@@ -1162,10 +1095,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
               for (;;) {
                 // ---- 0x459013
                 // 0x459013..0x45901d: push 0x134; call sub_46a378 (operator new); add esp, 4; mov ebx, eax
-                ebx = new CPacketAck();
-                if (ebx !== 0) {                          // 0x459022..0x459024: test ebx, ebx; je 0x45902f
-                  ebx = ebx.initPacketAck();                  // 0x459026..0x45902d: mov ecx, ebx; call sub_45a000; mov ebx, eax
-                }
+                ebx = new CPacketAck().initPacketAck(); // 0x459026..0x45902d: mov ecx, ebx; call sub_45a000; mov ebx, eax
                 // 0x45902f..0x45903c: push [ebp-0x20]; push dword [ebp-0x28]; mov ecx, [ebp-0x14]; push dword [ecx];
                 // mov ecx, ebx; call sub_45a280. s0 = dword at +0x2a8, s1 = dword [ebp-0x28]; sub_45a280 reads only their
                 // low bytes (0x45a2a4 / 0x45a29e `mov cl, byte [ebp+8 / +0xc]`), so the bytes are passed (decision X1).
@@ -1265,19 +1195,13 @@ export class CCUDPGameCommunication extends CGameCommunication {
           for (;;) {
             // ---- 0x45927a
             // 0x45927a..0x459284: push 0x134; call sub_46a378 (operator new); add esp, 4; mov esi, eax
-            let esi: any = new CPacketAck();
-            if (esi !== 0) {                              // 0x459289..0x45928b: test esi, esi; je 0x459296
-              esi = esi.initPacketAck();                      // 0x45928d..0x459294: mov ecx, esi; call sub_45a000; mov esi, eax
-            }
+            let esi: any = new CPacketAck().initPacketAck(); // 0x45928d..0x459294: mov ecx, esi; call sub_45a000; mov esi, eax
             eax = ebx.getPlayerId();                  // 0x459296..0x45929a: mov ecx, ebx; call [vt+0x44]
             eax = eax & 0xff;                             // 0x45929d: movzx eax, al
             esi.buildHostPlayerQuitMessage(eax);                         // 0x4592a0..0x4592a3: push eax; mov ecx, esi; call sub_45a3f0
             ebx.sendPacket(esi);                    // 0x4592a8..0x4592ad: push esi; mov ecx, ebx; call [vt+0x8]
             // 0x4592b0..0x4592ba: push 0x134; call sub_46a378 (operator new); add esp, 4; mov edi, eax
-            let edi: any = new CPacketAck();
-            if (edi !== 0) {                              // 0x4592bf..0x4592c1: test edi, edi; je 0x4592cc
-              edi = edi.initPacketAck();                      // 0x4592c3..0x4592ca: mov ecx, edi; call sub_45a000; mov edi, eax
-            }
+            let edi: any = new CPacketAck().initPacketAck(); // 0x4592c3..0x4592ca: mov ecx, edi; call sub_45a000; mov edi, eax
             eax = ebx.getPlayerId();                  // 0x4592cc..0x4592d0: mov ecx, ebx; call [vt+0x44]
             eax = eax & 0xff;                             // 0x4592d3: movzx eax, al
             edi.buildHostType19Message(eax);                         // 0x4592d6..0x4592d9: push eax; mov ecx, edi; call sub_45a490
@@ -1426,10 +1350,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
       }
       // 0x459456..0x45945c: mov al, [ebp-0x14]; mov ecx, [ebp-0x18]; mov byte [ecx+0x2a9], al
       this.turnSequence = i8(var_14.get());
-      ebx = new CPacketAck();                            // 0x459462..0x45946f: push 0x134; call operator new; mov ebx, eax
-      if (ebx !== 0) {                                    // 0x459471..0x459473: test ebx, ebx; je 0x45947e
-        ebx = ebx.initPacketAck();                            // 0x459475..0x45947c: mov ecx, ebx; call sub_45a000; mov ebx, eax
-      }
+      ebx = new CPacketAck().initPacketAck();                            // 0x459462..0x45946f: push 0x134; call operator new; mov ebx, eax
       // 0x45947e..0x45948b: movsx eax, byte [ebp-0x14]; inc eax; mov ecx, 0x80; cdq; idiv ecx; push edx (signed remainder)
       const edx = ((i8(var_14.get()) + 1) % 0x80) | 0;
       // 0x45948c..0x45949a: xor eax, eax; mov al, byte [this+0x2a8]; push eax; mov ecx, ebx; call sub_45a4e0
@@ -1613,10 +1534,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
       if (esi !== 0) {                                    // 0x459364..0x459366: test esi, esi; jne 0x45937d
         const var_8 = var_4;                              // 0x45937d..0x459380: mov ecx, [ebp-0x4]; mov [ebp-0x8], ecx
         do {
-          let ebx: any = new CPacketAck();                    // 0x459383..0x459390: push 0x134; call operator new; mov ebx, eax
-          if (ebx !== 0) {                                // 0x459392..0x459394: test ebx, ebx; je 0x45939f
-            ebx = ebx.initPacketAck();                        // 0x459396..0x45939d: mov ecx, ebx; call sub_45a000; mov ebx, eax
-          }
+          let ebx: any = new CPacketAck().initPacketAck();                    // 0x459383..0x459390: push 0x134; call operator new; mov ebx, eax
           ebx.assignFromPacketAck(packet);                           // 0x45939f..0x4593a2: push edi; mov ecx, ebx; call sub_45a956
           esi.sendPacket(ebx);                      // 0x4593a7..0x4593ac: push ebx; mov ecx, esi; call [vt+0x8] (sub_45ac57)
           esi = var_8.navigate(5);                     // 0x4593af..0x4593b9: push 5; ecx = [ebp-0x8]; call sub_41f3c2; mov esi, eax

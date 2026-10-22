@@ -1292,11 +1292,7 @@ export class CWorld {
                         // reads only the low byte (0x4047fb: mov al, byte [ebp+0x8]).
                         const var_4 = i8(((i8(this.syncPhase) + 1) | 0) % 0x80);
                         // 0x43b430..0x43b43a: push 0x14; call operator new; add esp, 4; mov esi, eax
-                        let esi: any = new CControl_Id05();  // decision X2 (ctor sub_4047e2 = CControl_Id05)
-                        if (esi) {                  // 0x43b43c..0x43b43e: test esi, esi; je 0x43b44c
-                            // 0x43b440..0x43b44a: push [ebp-0x4]; mov ecx, esi; call sub_4047e2; mov esi, eax
-                            esi = esi.initControlId05(var_4);
-                        }
+                        let esi: any = new CControl_Id05().initControlId05(var_4);  // decision X2 (ctor sub_4047e2 = CControl_Id05)
                         this.issueCommand(esi);       // 0x43b44c..0x43b44f: push esi; mov ecx, ebx; call sub_43b297
                     }
                 }
@@ -1338,11 +1334,7 @@ export class CWorld {
                 // only the low byte (0x4047fb: mov al, byte [ebp+0x8]).
                 const var_4 = i8(((i8(this.syncPhase) + 1) | 0) % 0x80);
                 // 0x43b4d3..0x43b4dd: push 0x14; call operator new; add esp, 4; mov esi, eax
-                let esi: any = new CControl_Id05();  // decision X2 (ctor sub_4047e2 = CControl_Id05)
-                if (esi) {                  // 0x43b4df..0x43b4e1: test esi, esi; je 0x43b4ef
-                    // 0x43b4e3..0x43b4ed: push [ebp-0x4]; mov ecx, esi; call sub_4047e2; mov esi, eax
-                    esi = esi.initControlId05(var_4);
-                }
+                let esi: any = new CControl_Id05().initControlId05(var_4);  // decision X2 (ctor sub_4047e2 = CControl_Id05)
                 this.issueCommand(esi);       // 0x43b4ef..0x43b4f2: push esi; mov ecx, ebx; call sub_43b297
             }
         }
@@ -1703,12 +1695,7 @@ export class CWorld {
                         // 0x43bd23: sub word [ebp-0x2], di
                         var_4 = setHi16(var_4, hi16s(var_4) - di);
                         // 0x43bd27..0x43bd2e: push 0x44; call operator new; add esp, 4
-                        let esi: any = new CEmptyLot();
-                        if (esi) {          // 0x43bd31..0x43bd35: mov esi, eax; test esi, esi; je 0x43bd46
-                            // 0x43bd37..0x43bd44: push dword [ebp-0x4]; push dword [ebp-0xc]; mov ecx, esi;
-                            // call sub_420940 (ret 8); mov esi, eax
-                            esi = esi.initEmptyLot(this, var_4);
-                        }
+                        let esi: any = new CEmptyLot().initEmptyLot(this, var_4);
                         // 0x43bd46..0x43bd4a: push esi; mov ecx, [ebp-0xc]; call sub_43a990 (ret 4)
                         this.registerObject(esi);
                         di = i16(di + 1);   // 0x43bd4f: inc di
@@ -8068,11 +8055,7 @@ export class CWorld {
         // 0x46719f..0x4671b2: sprintf(buf, 0x49ec7e "Maps\\%s", &[ebp-0x388]) (3 slots left on the stack until 0x4671dc)
         sprintf(buf, 0x49ec7e, map388);
         // 0x4671b7..0x4671c1: push 0x7878; call 0x46a378 (operator new); add esp, 4
-        ebx = new CControl_Id01();
-        if (ebx) {                                                       // 0x4671c6: test ebx, ebx; je 0x4671dc
-            // 0x4671ca..0x4671d5: push 0; push dword [ebp-0x288]; push esi; mov ecx, ebx; call 0x403d46
-            ebx = ebx.initControlId01(this, rd32(frame, FR - 0x288), 0);
-        }
+        ebx = new CControl_Id01().initControlId01(this, rd32(frame, FR - 0x288), 0);
         // 0x4671dc: add esp, 0xc (sprintf's slots)
         // 0x4671df..0x4671f7: test ebx, ebx; je 0x467869; push buf; call [vtable+0x70]; test eax, eax; je 0x467869
         if (ebx === 0 || ebx.loadMapFile(buf) === 0) {
@@ -8111,21 +8094,12 @@ export class CWorld {
                 }
                 // 0x4672d3: cmp word [ebp-0x27e], 0; jne 0x46731c
                 if (rd16s(frame, FR - 0x27e) === 0) {
-                    edi = new CControl_Id02Ex();                              // 0x4672dd..0x4672e2: push 0x80; call operator new
-                    if (edi) {                                           // 0x4672ec: test edi, edi; je 0x467318
-                        // 0x4672f0..0x467311: push dword [ebp-0x280]; push dword [ebp-0x27e]; push movsx word [ebp-0x27c];
-                        // push &[ebp-0x278]; push 0; push 1; mov ecx, edi; call 0x404390
-                        edi = edi.initControlId02Ex(1, 0, frame.subarray(FR - 0x278), rd16s(frame, FR - 0x27c),
-                            rd32(frame, FR - 0x27e), rd32(frame, FR - 0x280));
-                    }
+                    edi = new CControl_Id02Ex().initControlId02Ex(1, 0, frame.subarray(FR - 0x278), rd16s(frame, FR - 0x27c),
+                        rd32(frame, FR - 0x27e), rd32(frame, FR - 0x280));                              // 0x4672dd..0x4672e2: push 0x80; call operator new
                     ebx = edi;                                           // 0x467318: mov ebx, edi
                 } else {
-                    edi = new CControl_Id02Ex();                              // 0x46731c..0x467321: push 0x80; call operator new
-                    if (edi) {                                           // 0x46732b: test edi, edi; je 0x467357
-                        // 0x46732f..0x467350: same pushes as above but push 1; push 1
-                        edi = edi.initControlId02Ex(1, 1, frame.subarray(FR - 0x278), rd16s(frame, FR - 0x27c),
-                            rd32(frame, FR - 0x27e), rd32(frame, FR - 0x280));
-                    }
+                    edi = new CControl_Id02Ex().initControlId02Ex(1, 1, frame.subarray(FR - 0x278), rd16s(frame, FR - 0x27c),
+                        rd32(frame, FR - 0x27e), rd32(frame, FR - 0x280));                              // 0x46731c..0x467321: push 0x80; call operator new
                     ebx = edi;                                           // 0x467357: mov ebx, edi
                 }
                 if (ebx === 0) {                                         // 0x467359: test ebx, ebx; je 0x4678d2
@@ -8152,12 +8126,9 @@ export class CWorld {
                     // 0x4678ea..0x467903: fscanf(fp, 0x49ed9a " %d %ld ", &[ebp-0x176], &[ebp-0x174]) (4 slots left until 0x46793f)
                     fscanf(var_48c, 0x49ed9a, stackDwordRef(frame, FR - 0x176), stackDwordRef(frame, FR - 0x174));
                     ebx = new CNetMsg_49137c();                               // 0x467908..0x46790a: push 0xc; call operator new
-                    if (ebx) {                                           // 0x467914: test ebx, ebx; je 0x467937
-                        // 0x467918..0x46792a: push dword [ebp-0x174]; push dword [ebp-0x176]; push esi; call 0x467050; add esp, 8
-                        eax = this.findPlayerByEpisodeId(rd32(frame, FR - 0x176));
-                        // 0x46792d..0x467930: push eax; mov ecx, ebx; call 0x4635e7 (ret 8: eax, dword [ebp-0x174])
-                        ebx = ebx.initNetMsg49137c(eax, rd32(frame, FR - 0x174));
-                    }
+                    eax = this.findPlayerByEpisodeId(rd32(frame, FR - 0x176));
+                    // 0x46792d..0x467930: push eax; mov ecx, ebx; call 0x4635e7 (ret 8: eax, dword [ebp-0x174])
+                    ebx = ebx.initNetMsg49137c(eax, rd32(frame, FR - 0x174));
                     this.addVictoryCondition(ebx);                                // 0x467937..0x46793a: push ebx; mov ecx, esi; call 0x43c198
                     // 0x46793f: add esp, 0x10; 0x467942: jmp 0x4674ca
                 } else if (ax === 0x2) {                                 // 0x46740e: cmp ax, 2; je 0x467947
@@ -8165,37 +8136,27 @@ export class CWorld {
                     fscanf(var_48c, 0x49ecb7, stackDwordRef(frame, FR - 0x170), stackDwordRef(frame, FR - 0x16e),
                         stackDwordRef(frame, FR - 0x16c));
                     ebx = new CNetMsg_4913c4();                              // 0x46796c..0x46796e: push 0x10; call operator new
-                    if (ebx) {                                           // 0x467978: test ebx, ebx; je 0x4679a3
-                        // 0x46797c..0x467996: push movsx word [ebp-0x16c]; push dword [ebp-0x16e]; push dword [ebp-0x170];
-                        // push esi; call 0x467050; add esp, 8
-                        eax = this.findPlayerByEpisodeId(rd32(frame, FR - 0x170));
-                        // 0x467999..0x46799c: push eax; mov ecx, ebx; call 0x463a13 (ret 0xc)
-                        ebx = ebx.initNetMsg4913c4(eax, rd32(frame, FR - 0x16e), rd16s(frame, FR - 0x16c));
-                    }
+                    eax = this.findPlayerByEpisodeId(rd32(frame, FR - 0x170));
+                    // 0x467999..0x46799c: push eax; mov ecx, ebx; call 0x463a13 (ret 0xc)
+                    ebx = ebx.initNetMsg4913c4(eax, rd32(frame, FR - 0x16e), rd16s(frame, FR - 0x16c));
                     this.addVictoryCondition(ebx);                                // 0x4679a3..0x4679a6
                     // 0x4679ab: add esp, 0x14; 0x4679ae: jmp 0x4674ca
                 } else if (ax === 0x3) {                                 // 0x467418: cmp ax, 3; je 0x4679b3
                     // 0x4679b3..0x4679cc: fscanf(fp, 0x49ece2 " %d %d ", &[ebp-0x168], &[ebp-0x166])
                     fscanf(var_48c, 0x49ece2, stackDwordRef(frame, FR - 0x168), stackDwordRef(frame, FR - 0x166));
                     ebx = new CNetMsg_4913d0();                               // 0x4679d1..0x4679d3: push 0xc; call operator new
-                    if (ebx) {                                           // 0x4679dd: test ebx, ebx; je 0x467a02
-                        // 0x4679e1..0x4679f5: push movsx word [ebp-0x166]; push dword [ebp-0x168]; push esi; call 0x467050
-                        eax = this.findPlayerByEpisodeId(rd32(frame, FR - 0x168));
-                        // 0x4679f8..0x4679fb: push eax; mov ecx, ebx; call 0x463ae0 (ret 8)
-                        ebx = ebx.initNetMsg4913d0(eax, rd16s(frame, FR - 0x166));
-                    }
+                    eax = this.findPlayerByEpisodeId(rd32(frame, FR - 0x168));
+                    // 0x4679f8..0x4679fb: push eax; mov ecx, ebx; call 0x463ae0 (ret 8)
+                    ebx = ebx.initNetMsg4913d0(eax, rd16s(frame, FR - 0x166));
                     this.addVictoryCondition(ebx);                                // 0x467a02..0x467a05
                     // 0x467a0a: add esp, 0x10; 0x467a0d: jmp 0x4674ca
                 } else if (ax === 0x4) {                                 // 0x467422: cmp ax, 4; je 0x467a12
                     // 0x467a12..0x467a2b: fscanf(fp, 0x49ece2 " %d %d ", &[ebp-0x164], &[ebp-0x162])
                     fscanf(var_48c, 0x49ece2, stackDwordRef(frame, FR - 0x164), stackDwordRef(frame, FR - 0x162));
                     ebx = new CNetMsg_491394();                               // 0x467a30..0x467a32: push 0xc; call operator new
-                    if (ebx) {                                           // 0x467a3c: test ebx, ebx; je 0x467a61
-                        // 0x467a40..0x467a54: push movsx word [ebp-0x162]; push dword [ebp-0x164]; push esi; call 0x467050
-                        eax = this.findPlayerByEpisodeId(rd32(frame, FR - 0x164));
-                        // 0x467a57..0x467a5a: push eax; mov ecx, ebx; call 0x463750 (ret 8)
-                        ebx = ebx.initNetMsg491394(eax, rd16s(frame, FR - 0x162));
-                    }
+                    eax = this.findPlayerByEpisodeId(rd32(frame, FR - 0x164));
+                    // 0x467a57..0x467a5a: push eax; mov ecx, ebx; call 0x463750 (ret 8)
+                    ebx = ebx.initNetMsg491394(eax, rd16s(frame, FR - 0x162));
                     this.addVictoryCondition(ebx);                                // 0x467a61..0x467a64
                     // 0x467a69: add esp, 0x10; 0x467a6c: jmp 0x4674ca
                 } else if (ax === 0x5) {                                 // 0x46742c: cmp ax, 5; je 0x467a71
@@ -8208,13 +8169,9 @@ export class CWorld {
                         return 0;                                        // 0x467e3b
                     }
                     ebx = new CNetMsg_4913b8();                              // 0x467aa2..0x467aa4: push 0x10; call operator new
-                    if (ebx) {                                           // 0x467aae: test ebx, ebx; je 0x467ad9
-                        // 0x467ab2..0x467acc: push movsx word [ebp-0x15a]; push dword [ebp-0x160] (float32 bits);
-                        // push dword [ebp-0x15c]; push esi; call 0x467050; add esp, 8
-                        eax = this.findPlayerByEpisodeId(rd32(frame, FR - 0x15c));
-                        // 0x467acf..0x467ad2: push eax; mov ecx, ebx; call 0x463980 (ret 0xc; callee fld dword [ebp+0xc])
-                        ebx = ebx.initNetMsg4913b8(eax, stackFloatRef(frame, FR - 0x160).get(), rd16s(frame, FR - 0x15a));
-                    }
+                    eax = this.findPlayerByEpisodeId(rd32(frame, FR - 0x15c));
+                    // 0x467acf..0x467ad2: push eax; mov ecx, ebx; call 0x463980 (ret 0xc; callee fld dword [ebp+0xc])
+                    ebx = ebx.initNetMsg4913b8(eax, stackFloatRef(frame, FR - 0x160).get(), rd16s(frame, FR - 0x15a));
                     this.addVictoryCondition(ebx);                                // 0x467ad9..0x467adc
                     // 0x467ae1: jmp 0x4674ca
                 } else if (ax === 0x6) {                                 // 0x467436: cmp ax, 6; je 0x467ae6
@@ -8226,12 +8183,9 @@ export class CWorld {
                         return 0;                                        // 0x467e61
                     }
                     ebx = new CNetMsg_4913ac();                               // 0x467b10..0x467b12: push 0xc; call operator new
-                    if (ebx) {                                           // 0x467b1c: test ebx, ebx; je 0x467b41
-                        // 0x467b20..0x467b34: push movsx word [ebp-0x156]; push dword [ebp-0x158]; push esi; call 0x467050
-                        eax = this.findPlayerByEpisodeId(rd32(frame, FR - 0x158));
-                        // 0x467b37..0x467b3a: push eax; mov ecx, ebx; call 0x4638a6 (ret 8)
-                        ebx = ebx.initNetMsg4913ac(eax, rd16s(frame, FR - 0x156));
-                    }
+                    eax = this.findPlayerByEpisodeId(rd32(frame, FR - 0x158));
+                    // 0x467b37..0x467b3a: push eax; mov ecx, ebx; call 0x4638a6 (ret 8)
+                    ebx = ebx.initNetMsg4913ac(eax, rd16s(frame, FR - 0x156));
                     this.addVictoryCondition(ebx);                                // 0x467b41..0x467b44
                     // 0x467b49: jmp 0x4674ca
                 } else if (ax === 0x7) {                                 // 0x467440: cmp ax, 7; je 0x467b4e
@@ -8247,16 +8201,14 @@ export class CWorld {
                     wr16(frame, FR - 0x148, rd16s(frame, FR - 0x152));   // 0x467b8d..0x467b94: word [ebp-0x148] = word [ebp-0x152]
                     wr16(frame, FR - 0x146, rd16s(frame, FR - 0x150));   // 0x467b9b..0x467ba2: word [ebp-0x146] = word [ebp-0x150]
                     ebx = new CNetMsg_4913dc();                              // 0x467ba9..0x467bab: push 0x14; call operator new
-                    if (ebx) {                                           // 0x467bb5: test ebx, ebx; je 0x467bed
-                        const s3 = rd16s(frame, FR - 0x14c);             // 0x467bb9..0x467bc0: push movsx word [ebp-0x14c]
-                        // 0x467bc1..0x467bca: fild word [ebp-0x14e]; sub esp, 4; fstp dword [esp]
-                        const s2 = toFloat32(fromInt32(rd16s(frame, FR - 0x14e)));
-                        const s1v = rd32(frame, FR - 0x148);             // 0x467bce: push dword [ebp-0x148]
-                        // 0x467bd4..0x467be0: push dword [ebp-0x154]; push esi; call 0x467050; add esp, 8
-                        eax = this.findPlayerByEpisodeId(rd32(frame, FR - 0x154));
-                        // 0x467be3..0x467be6: push eax; mov ecx, ebx; call 0x463b93 (ret 0x10)
-                        ebx = ebx.initNetMsg4913dc(eax, s1v, s2, s3);
-                    }
+                    const s3 = rd16s(frame, FR - 0x14c);             // 0x467bb9..0x467bc0: push movsx word [ebp-0x14c]
+                    // 0x467bc1..0x467bca: fild word [ebp-0x14e]; sub esp, 4; fstp dword [esp]
+                    const s2 = toFloat32(fromInt32(rd16s(frame, FR - 0x14e)));
+                    const s1v = rd32(frame, FR - 0x148);             // 0x467bce: push dword [ebp-0x148]
+                    // 0x467bd4..0x467be0: push dword [ebp-0x154]; push esi; call 0x467050; add esp, 8
+                    eax = this.findPlayerByEpisodeId(rd32(frame, FR - 0x154));
+                    // 0x467be3..0x467be6: push eax; mov ecx, ebx; call 0x463b93 (ret 0x10)
+                    ebx = ebx.initNetMsg4913dc(eax, s1v, s2, s3);
                     this.addVictoryCondition(ebx);                                // 0x467bed..0x467bf0
                     // 0x467bf5: jmp 0x4674ca
                 } else if (ax === 0x8) {                                 // 0x46744a: cmp ax, 8; je 0x467bfa
@@ -8275,14 +8227,10 @@ export class CWorld {
                     wr16(frame, FR - 0x130, rd16s(frame, FR - 0x13e));   // 0x467c63..0x467c6a
                     wr16(frame, FR - 0x12e, rd16s(frame, FR - 0x13c));   // 0x467c71..0x467c78
                     ebx = new CNetMsg_4913e8();                              // 0x467c7f..0x467c81: push 0x18; call operator new
-                    if (ebx) {                                           // 0x467c8b: test ebx, ebx; je 0x467cc2
-                        // 0x467c8f..0x467cb5: push dword [ebp-0x138]; push movsx word [ebp-0x13a]; push dword [ebp-0x130];
-                        // push dword [ebp-0x134]; push dword [ebp-0x144]; push esi; call 0x467050; add esp, 8
-                        eax = this.findPlayerByEpisodeId(rd32(frame, FR - 0x144));
-                        // 0x467cb8..0x467cbb: push eax; mov ecx, ebx; call 0x463ca0 (ret 0x14)
-                        ebx = ebx.initNetMsg4913e8(eax, rd32(frame, FR - 0x134), rd32(frame, FR - 0x130), rd16s(frame, FR - 0x13a),
-                            rd32(frame, FR - 0x138));
-                    }
+                    eax = this.findPlayerByEpisodeId(rd32(frame, FR - 0x144));
+                    // 0x467cb8..0x467cbb: push eax; mov ecx, ebx; call 0x463ca0 (ret 0x14)
+                    ebx = ebx.initNetMsg4913e8(eax, rd32(frame, FR - 0x134), rd32(frame, FR - 0x130), rd16s(frame, FR - 0x13a),
+                        rd32(frame, FR - 0x138));
                     this.addVictoryCondition(ebx);                                // 0x467cc2..0x467cc5
                     // 0x467cca: jmp 0x4674ca
                 } else if (ax === 0x9) {                                 // 0x467454: cmp ax, 9; jne 0x4674ca
@@ -8295,13 +8243,9 @@ export class CWorld {
                         return 0;                                        // 0x467cec
                     }
                     ebx = new CNetMsg_491418();                              // 0x46748b..0x46748d: push 0x10; call operator new
-                    if (ebx) {                                           // 0x467497: test ebx, ebx; je 0x4674c2
-                        // 0x46749b..0x4674b5: push dword [ebp-0x128]; push movsx word [ebp-0x12a]; push dword [ebp-0x12c];
-                        // push esi; call 0x467050; add esp, 8
-                        eax = this.findPlayerByEpisodeId(rd32(frame, FR - 0x12c));
-                        // 0x4674b8..0x4674bb: push eax; mov ecx, ebx; call 0x464025 (ret 0xc)
-                        ebx = ebx.initNetMsg491418(eax, rd16s(frame, FR - 0x12a), rd32(frame, FR - 0x128));
-                    }
+                    eax = this.findPlayerByEpisodeId(rd32(frame, FR - 0x12c));
+                    // 0x4674b8..0x4674bb: push eax; mov ecx, ebx; call 0x464025 (ret 0xc)
+                    ebx = ebx.initNetMsg491418(eax, rd16s(frame, FR - 0x12a), rd32(frame, FR - 0x128));
                     this.addVictoryCondition(ebx);                                // 0x4674c2..0x4674c5: push ebx; mov ecx, esi; call 0x43c198
                 }
                 // 0x4674ca..0x4674e1: fscanf(fp, 0x49ec97 " %s ", buf); add esp, 0xc
@@ -8328,16 +8272,13 @@ export class CWorld {
                 }
                 if (rd16s(frame, FR - 0x124) === 0x5) {                  // 0x46758a: cmp word [ebp-0x124], 5; je 0x467f02
                     edi = new CCadillac();                             // 0x467f02..0x467f07: push 0x10c; call operator new
-                    if (edi) {                                           // 0x467f11: test edi, edi; je 0x467f43
-                        // 0x467f15..0x467f21: push dword [ebp-0x122]; push esi; call 0x467050; add esp, 8
-                        eax = this.findPlayerByEpisodeId(rd32(frame, FR - 0x122));
-                        // 0x467f24..0x467f33: push eax; push dword [ebp-0x11e]; push dword [ebp-0x120]; mov ecx, esi; call 0x43bc06
-                        // (ret 8 pops only [ebp-0x120]/[ebp-0x11e]; the pushed sub_467050 result stays as a slot of the next call)
-                        const r467050 = eax;                             // push 0x467f24
-                        eax = this.findFreeRoadCellNearXY(rd32(frame, FR - 0x120), rd32(frame, FR - 0x11e));
-                        // 0x467f38..0x467f3c: push eax; push esi; mov ecx, edi; call 0x42edf0 (ret 0xc: esi, eax, slot @0x467f24)
-                        edi = edi.initCadillac(this, eax, r467050);
-                    }
+                    eax = this.findPlayerByEpisodeId(rd32(frame, FR - 0x122));
+                    // 0x467f24..0x467f33: push eax; push dword [ebp-0x11e]; push dword [ebp-0x120]; mov ecx, esi; call 0x43bc06
+                    // (ret 8 pops only [ebp-0x120]/[ebp-0x11e]; the pushed sub_467050 result stays as a slot of the next call)
+                    const r467050 = eax;                             // push 0x467f24
+                    eax = this.findFreeRoadCellNearXY(rd32(frame, FR - 0x120), rd32(frame, FR - 0x11e));
+                    // 0x467f38..0x467f3c: push eax; push esi; mov ecx, edi; call 0x42edf0 (ret 0xc: esi, eax, slot @0x467f24)
+                    edi = edi.initCadillac(this, eax, r467050);
                     var_18 = edi;                                        // 0x467f43: mov [ebp-0x18], edi
                     if (rd16s(frame, FR - 0x11c) === 0) {                // 0x467f46: cmp word [ebp-0x11c], 0; jne 0x467f5c
                         edi.setSalary(0);                       // 0x467f50..0x467f56: push 0; call [vtable+0x174]
@@ -8348,17 +8289,14 @@ export class CWorld {
                     let var_14: any = 0;                                      // 0x467f74: mov word [ebp-0x14], 0 (uint16 counter)
                     do {
                         ebx = new CCharacter();                          // 0x467f7a..0x467f7f: push 0xfc; call operator new
-                        if (ebx) {                                       // 0x467f89: test ebx, ebx; je 0x467fbd
-                            // 0x467f8d..0x467f99: push dword [ebp-0x122]; push esi; call 0x467050; add esp, 8
-                            eax = this.findPlayerByEpisodeId(rd32(frame, FR - 0x122));
-                            const r467050 = eax;                         // push 0x467f9c (stays for sub_42a150)
-                            // push 2 @0x467f9d (stays for sub_42a150)
-                            // 0x467f9f..0x467fad: push dword [ebp-0x11e]; push dword [ebp-0x120]; mov ecx, esi; call 0x43bc06 (ret 8)
-                            eax = this.findFreeRoadCellNearXY(rd32(frame, FR - 0x120), rd32(frame, FR - 0x11e));
-                            // 0x467fb2..0x467fb6: push eax; push esi; mov ecx, ebx; call 0x42a150
-                            // (ret 0x10: esi, eax, slot @0x467f9d = 2, slot @0x467f9c = sub_467050 result)
-                            ebx = ebx.initCharacter(this, eax, 2, r467050);
-                        }
+                        eax = this.findPlayerByEpisodeId(rd32(frame, FR - 0x122));
+                        const r467050 = eax;                         // push 0x467f9c (stays for sub_42a150)
+                        // push 2 @0x467f9d (stays for sub_42a150)
+                        // 0x467f9f..0x467fad: push dword [ebp-0x11e]; push dword [ebp-0x120]; mov ecx, esi; call 0x43bc06 (ret 8)
+                        eax = this.findFreeRoadCellNearXY(rd32(frame, FR - 0x120), rd32(frame, FR - 0x11e));
+                        // 0x467fb2..0x467fb6: push eax; push esi; mov ecx, ebx; call 0x42a150
+                        // (ret 0x10: esi, eax, slot @0x467f9d = 2, slot @0x467f9c = sub_467050 result)
+                        ebx = ebx.initCharacter(this, eax, 2, r467050);
                         if (rd16s(frame, FR - 0x11c) === 0) {            // 0x467fbd: cmp word [ebp-0x11c], 0; jne 0x467fd3
                             ebx.setSalary(0);                   // 0x467fc7..0x467fcd: push 0; call [vtable+0x174]
                         }
@@ -8370,17 +8308,14 @@ export class CWorld {
                     } while (!(var_14 >= 4));
                 } else {
                     ebx = new CCharacter();                              // 0x467598..0x46759d: push 0xfc; call operator new
-                    if (ebx) {                                           // 0x4675a7: test ebx, ebx; je 0x4675e1
-                        // 0x4675ab..0x4675b7: push dword [ebp-0x122]; push esi; call 0x467050; add esp, 8
-                        eax = this.findPlayerByEpisodeId(rd32(frame, FR - 0x122));
-                        const r467050 = eax;                             // push 0x4675ba (stays for sub_42a150)
-                        const s124 = rd16s(frame, FR - 0x124);           // 0x4675bb..0x4675c2: push movsx word [ebp-0x124] (stays)
-                        // 0x4675c3..0x4675d1: push dword [ebp-0x11e]; push dword [ebp-0x120]; mov ecx, esi; call 0x43bc06 (ret 8)
-                        eax = this.findFreeRoadCellNearXY(rd32(frame, FR - 0x120), rd32(frame, FR - 0x11e));
-                        // 0x4675d6..0x4675da: push eax; push esi; mov ecx, ebx; call 0x42a150
-                        // (ret 0x10: esi, eax, slot @0x4675c2 = movsx word [ebp-0x124], slot @0x4675ba = sub_467050 result)
-                        ebx = ebx.initCharacter(this, eax, s124, r467050);
-                    }
+                    eax = this.findPlayerByEpisodeId(rd32(frame, FR - 0x122));
+                    const r467050 = eax;                             // push 0x4675ba (stays for sub_42a150)
+                    const s124 = rd16s(frame, FR - 0x124);           // 0x4675bb..0x4675c2: push movsx word [ebp-0x124] (stays)
+                    // 0x4675c3..0x4675d1: push dword [ebp-0x11e]; push dword [ebp-0x120]; mov ecx, esi; call 0x43bc06 (ret 8)
+                    eax = this.findFreeRoadCellNearXY(rd32(frame, FR - 0x120), rd32(frame, FR - 0x11e));
+                    // 0x4675d6..0x4675da: push eax; push esi; mov ecx, ebx; call 0x42a150
+                    // (ret 0x10: esi, eax, slot @0x4675c2 = movsx word [ebp-0x124], slot @0x4675ba = sub_467050 result)
+                    ebx = ebx.initCharacter(this, eax, s124, r467050);
                     var_18 = ebx;                                        // 0x4675e1: mov [ebp-0x18], ebx
                     if (rd16s(frame, FR - 0x11c) === 0) {                // 0x4675e4: cmp word [ebp-0x11c], 0; jne 0x4675fa
                         ebx.setSalary(0);                       // 0x4675ee..0x4675f4: push 0; call [vtable+0x174]
@@ -8467,15 +8402,9 @@ export class CWorld {
 
         // 0x46779d..0x4677a3: push dword [ebp-0x48c]; call 0x46ae64 (fclose) (slot cleaned at 0x4677f1)
         fclose(var_48c);
-        ebx = new CNetMsg_49140c();                                           // 0x4677a8..0x4677aa: push 4; call operator new
-        if (ebx) {                                                       // 0x4677b4: test ebx, ebx; je 0x4677c1
-            ebx = ebx.initNetMsg49140c();                                       // 0x4677b8..0x4677ba: mov ecx, ebx; call 0x463f81
-        }
+        ebx = new CNetMsg_49140c().initNetMsg49140c();                                           // 0x4677a8..0x4677aa: push 4; call operator new
         this.addVictoryCondition(ebx);                                            // 0x4677c1..0x4677c4: push ebx; mov ecx, esi; call 0x43c198
-        edi = new CNetMsg_491424();                                           // 0x4677c9..0x4677cb: push 4; call operator new
-        if (edi) {                                                       // 0x4677d5: test edi, edi; je 0x4677e2
-            edi = edi.initNetMsg491424();                                       // 0x4677d9..0x4677db: mov ecx, edi; call 0x4640f0
-        }
+        edi = new CNetMsg_491424().initNetMsg491424();                                           // 0x4677c9..0x4677cb: push 4; call operator new
         this.addVictoryCondition(edi);                                            // 0x4677e2..0x4677e5: push edi; mov ecx, esi; call 0x43c198
         this.markEpisodeLoaded();                                                 // 0x4677ea..0x4677ec: mov ecx, esi; call 0x43b1d8
         return 1;                                                        // 0x4677f4: mov eax, 1
@@ -8531,16 +8460,10 @@ export class CWorld {
         } while (u16(cx) < 6);              // 0x43a205..0x43a209: cmp cx, 6; jb (unsigned)
         // 0x43a20b..0x43a213: call sub_408d10; test ax, ax; jne 0x43a236
         if (lo16u(queryCommError()) === 0) {
-            let esi: any = new CScheduler();     // 0x43a215..0x43a21f: push 0x28; call operator new; add esp, 4; decision X2 (ctor sub_416a97 = CScheduler)
-            if (esi) {                      // 0x43a221..0x43a223: test esi, esi; je 0x43a22e
-                esi = esi.initScheduler();      // 0x43a225..0x43a22c: mov ecx, esi; call sub_416a97; mov esi, eax
-            }
+            let esi: any = new CScheduler().initScheduler();     // 0x43a215..0x43a21f: push 0x28; call operator new; add esp, 4; decision X2 (ctor sub_416a97 = CScheduler)
             this.scheduler = esi;         // 0x43a22e
         } else {
-            let esi: any = new CScheduler10();     // 0x43a236..0x43a240: push 0x30; call operator new; add esp, 4; decision X2 (ctor sub_416f10 = CScheduler10)
-            if (esi) {                      // 0x43a242..0x43a244: test esi, esi; je 0x43a24f
-                esi = esi.initScheduler10();      // 0x43a246..0x43a24d: mov ecx, esi; call sub_416f10; mov esi, eax
-            }
+            let esi: any = new CScheduler10().initScheduler10();     // 0x43a236..0x43a240: push 0x30; call operator new; add esp, 4; decision X2 (ctor sub_416f10 = CScheduler10)
             this.scheduler = esi;         // 0x43a24f
         }
         // 0x43a255..0x43a25f: push 0x3a980; call operator new (its push is left on the stack until the
@@ -8548,10 +8471,7 @@ export class CWorld {
         // operator new(0x3a980) @0x43a255: raw buffer of 0xea60 object pointers (§12c), see the file header
         this.objectTable = new Array(0xea60).fill(0);
         this.localPlayer = 0;               // 0x43a262
-        let esi_2: any = new CGameObject_Kind8();       // 0x43a26c..0x43a276: push 0x20; call operator new; add esp, 4; decision X2 (ctor sub_436f80 = CGameObject_Kind8)
-        if (esi_2) {                        // 0x43a278..0x43a27a: test esi, esi; je 0x43a286
-            esi_2 = esi_2.initGameObjectKind8(this);    // 0x43a27c..0x43a284: push ebx; mov ecx, esi; call sub_436f80; mov esi, eax
-        }
+        let esi_2: any = new CGameObject_Kind8().initGameObjectKind8(this);       // 0x43a26c..0x43a276: push 0x20; call operator new; add esp, 4; decision X2 (ctor sub_436f80 = CGameObject_Kind8)
         this.timerObject = esi_2;           // 0x43a286
         // 0x43a28c..0x43a291: push 0; lea ecx, [ebp-0xc]; call sub_402cb0
         const eax_2 = var_c.setValue(0);
@@ -8565,22 +8485,11 @@ export class CWorld {
         this.phaseAckCount = 0;               // 0x43a2cb: mov word [ebx+0x18e], 0
         this.isLocalTurnDone = 0;               // 0x43a2d4..0x43a2d6: xor ecx, ecx; mov [ebx+0x192], ecx
         this.localSessionId = 0;               // 0x43a2dc
-        let edi: any = new CGameInput_Packet();        // 0x43a2e2..0x43a2ef: push 0x114; call operator new; add esp, 4; decision X2 (ctor sub_405176 = CGameInput_Packet)
-        if (edi) {                          // 0x43a2f1..0x43a2f3: test edi, edi; je 0x43a302
-            // 0x43a2f5..0x43a300: push dword [ebp+8]; push ebx; mov ecx, edi; call sub_405176; mov edi, eax
-            edi = edi.initGameInputPacket(this, arg2);
-        }
+        let edi: any = new CGameInput_Packet().initGameInputPacket(this, arg2);        // 0x43a2e2..0x43a2ef: push 0x114; call operator new; add esp, 4; decision X2 (ctor sub_405176 = CGameInput_Packet)
         this.commandInput = edi;             // 0x43a302
-        let var_8: any = new CGameOutput_Text();      // 0x43a308..0x43a317: push 0x110; call operator new; add esp, 4; [ebp-8] = eax; decision X2 (ctor sub_4053d4 = CGameOutput_Text)
-        if (var_8) {                        // 0x43a315 / 0x43a31a: test eax, eax; je 0x43a329
-            // 0x43a31c..0x43a326: push dword [ebp+8]; mov ecx, eax; call sub_4053d4; [ebp-8] = eax
-            var_8 = var_8.initGameOutputText(arg2);
-        }
+        let var_8: any = new CGameOutput_Text().initGameOutputText(arg2);      // 0x43a308..0x43a317: push 0x110; call operator new; add esp, 4; [ebp-8] = eax; decision X2 (ctor sub_4053d4 = CGameOutput_Text)
         this.commandOutput = var_8;           // 0x43a329..0x43a32c
-        let var_4: any = new CControl_Id50();       // 0x43a332..0x43a33e: push 0x10; call operator new; add esp, 4; [ebp-4] = eax; decision X2 (ctor sub_404a80 = CControl_Id50)
-        if (var_4) {                        // 0x43a33c / 0x43a341: test eax, eax; je 0x43a34d
-            var_4 = var_4.initControlId50();      // 0x43a343..0x43a34a: mov ecx, eax; call sub_404a80; [ebp-4] = eax
-        }
+        let var_4: any = new CControl_Id50().initControlId50();       // 0x43a332..0x43a33e: push 0x10; call operator new; add esp, 4; [ebp-4] = eax; decision X2 (ctor sub_404a80 = CControl_Id50)
         // 0x43a34d..0x43a352: push dword [ebp-4]; mov ecx, ebx; call sub_43b297 (ret 4)
         this.issueCommand(var_4);
         // 0x43a357: add esp, 4 (pops the 0x3a980 push of 0x43a255)
@@ -8638,16 +8547,10 @@ export class CWorld {
         } while (u16(cx) < 6);              // 0x43a46a..0x43a46e: cmp cx, 6; jb (unsigned)
         // 0x43a470..0x43a478: call sub_408d10; test ax, ax; jne 0x43a49b
         if (lo16u(queryCommError()) === 0) {
-            let esi: any = new CScheduler();     // 0x43a47a..0x43a484: push 0x28; call operator new; add esp, 4; decision X2 (ctor sub_416a97 = CScheduler)
-            if (esi) {                      // 0x43a486..0x43a488: test esi, esi; je 0x43a493
-                esi = esi.initScheduler();      // 0x43a48a..0x43a491: mov ecx, esi; call sub_416a97; mov esi, eax
-            }
+            let esi: any = new CScheduler().initScheduler();     // 0x43a47a..0x43a484: push 0x28; call operator new; add esp, 4; decision X2 (ctor sub_416a97 = CScheduler)
             this.scheduler = esi;         // 0x43a493
         } else {
-            let esi: any = new CScheduler10();     // 0x43a49b..0x43a4a5: push 0x30; call operator new; add esp, 4; decision X2 (ctor sub_416f10 = CScheduler10)
-            if (esi) {                      // 0x43a4a7..0x43a4a9: test esi, esi; je 0x43a4b4
-                esi = esi.initScheduler10();      // 0x43a4ab..0x43a4b2: mov ecx, esi; call sub_416f10; mov esi, eax
-            }
+            let esi: any = new CScheduler10().initScheduler10();     // 0x43a49b..0x43a4a5: push 0x30; call operator new; add esp, 4; decision X2 (ctor sub_416f10 = CScheduler10)
             this.scheduler = esi;         // 0x43a4b4
         }
         // 0x43a4ba..0x43a4c4: push 0x3a980; call operator new (its push is left on the stack and is
@@ -8655,10 +8558,7 @@ export class CWorld {
         // operator new(0x3a980) @0x43a4ba: raw buffer of 0xea60 object pointers (§12c), see the file header
         this.objectTable = new Array(0xea60).fill(0);
         this.localPlayer = 0;               // 0x43a4c7
-        let esi_2: any = new CGameObject_Kind8();       // 0x43a4d1..0x43a4db: push 0x20; call operator new; add esp, 4; decision X2 (ctor sub_436f80 = CGameObject_Kind8)
-        if (esi_2) {                        // 0x43a4dd..0x43a4df: test esi, esi; je 0x43a4eb
-            esi_2 = esi_2.initGameObjectKind8(this);    // 0x43a4e1..0x43a4e9: push ebx; mov ecx, esi; call sub_436f80; mov esi, eax
-        }
+        let esi_2: any = new CGameObject_Kind8().initGameObjectKind8(this);       // 0x43a4d1..0x43a4db: push 0x20; call operator new; add esp, 4; decision X2 (ctor sub_436f80 = CGameObject_Kind8)
         this.timerObject = esi_2;           // 0x43a4eb
         // 0x43a4f1..0x43a4f6: push 0; lea ecx, [ebp-0x8]; call sub_402cb0
         const eax_2 = var_8.setValue(0);
@@ -8672,17 +8572,9 @@ export class CWorld {
         this.phaseAckCount = 0;               // 0x43a52f: mov word [ebx+0x18e], cx
         this.isLocalTurnDone = 0;               // 0x43a536
         this.localSessionId = 0;               // 0x43a53c
-        let edi: any = new CGameInput_Packet();        // 0x43a542..0x43a54f: push 0x114; call operator new; add esp, 4; decision X2 (ctor sub_405176 = CGameInput_Packet)
-        if (edi) {                          // 0x43a551..0x43a553: test edi, edi; je 0x43a562
-            // 0x43a555..0x43a560: push dword [ebp+8]; push ebx; mov ecx, edi; call sub_405176; mov edi, eax
-            edi = edi.initGameInputPacket(this, arg2);
-        }
+        let edi: any = new CGameInput_Packet().initGameInputPacket(this, arg2);        // 0x43a542..0x43a54f: push 0x114; call operator new; add esp, 4; decision X2 (ctor sub_405176 = CGameInput_Packet)
         this.commandInput = edi;             // 0x43a562
-        let var_4: any = new CGameOutput_Text();      // 0x43a568..0x43a577: push 0x110; call operator new; add esp, 4; [ebp-4] = eax; decision X2 (ctor sub_4053d4 = CGameOutput_Text)
-        if (var_4) {                        // 0x43a575 / 0x43a57a: test eax, eax; je 0x43a589
-            // 0x43a57c..0x43a586: push dword [ebp+8]; mov ecx, eax; call sub_4053d4; [ebp-4] = eax
-            var_4 = var_4.initGameOutputText(arg2);
-        }
+        let var_4: any = new CGameOutput_Text().initGameOutputText(arg2);      // 0x43a568..0x43a577: push 0x110; call operator new; add esp, 4; [ebp-4] = eax; decision X2 (ctor sub_4053d4 = CGameOutput_Text)
         this.commandOutput = var_4;           // 0x43a589..0x43a58c
         // 0x43a592..0x43a594: push 1; call sub_46c310 (sleep(seconds), crt-library.md; reads only
         // [esp+4] = 1). 0x43a599: add esp, 8 pops this push and the 0x3a980 push of 0x43a4ba.
@@ -8740,16 +8632,10 @@ export class CWorld {
         } while (u16(cx) < 6);              // 0x43a6a8..0x43a6ac: cmp cx, 6; jb (unsigned)
         // 0x43a6ae..0x43a6b6: call sub_408d10; test ax, ax; jne 0x43a6d9
         if (lo16u(queryCommError()) === 0) {
-            let esi: any = new CScheduler();     // 0x43a6b8..0x43a6c2: push 0x28; call operator new; add esp, 4; decision X2 (ctor sub_416a97 = CScheduler)
-            if (esi) {                      // 0x43a6c4..0x43a6c6: test esi, esi; je 0x43a6d1
-                esi = esi.initScheduler();      // 0x43a6c8..0x43a6cf: mov ecx, esi; call sub_416a97; mov esi, eax
-            }
+            let esi: any = new CScheduler().initScheduler();     // 0x43a6b8..0x43a6c2: push 0x28; call operator new; add esp, 4; decision X2 (ctor sub_416a97 = CScheduler)
             this.scheduler = esi;         // 0x43a6d1
         } else {
-            let esi: any = new CScheduler10();     // 0x43a6d9..0x43a6e3: push 0x30; call operator new; add esp, 4; decision X2 (ctor sub_416f10 = CScheduler10)
-            if (esi) {                      // 0x43a6e5..0x43a6e7: test esi, esi; je 0x43a6f2
-                esi = esi.initScheduler10();      // 0x43a6e9..0x43a6f0: mov ecx, esi; call sub_416f10; mov esi, eax
-            }
+            let esi: any = new CScheduler10().initScheduler10();     // 0x43a6d9..0x43a6e3: push 0x30; call operator new; add esp, 4; decision X2 (ctor sub_416f10 = CScheduler10)
             this.scheduler = esi;         // 0x43a6f2
         }
         // 0x43a6f8..0x43a702: push 0x3a980; call operator new (its push is popped by the `add esp, 4`
@@ -8757,10 +8643,7 @@ export class CWorld {
         // operator new(0x3a980) @0x43a6f8: raw buffer of 0xea60 object pointers (§12c), see the file header
         this.objectTable = new Array(0xea60).fill(0);
         this.localPlayer = 0;               // 0x43a705
-        let esi_2: any = new CGameObject_Kind8();       // 0x43a70f..0x43a719: push 0x20; call operator new; add esp, 4; decision X2 (ctor sub_436f80 = CGameObject_Kind8)
-        if (esi_2) {                        // 0x43a71b..0x43a71d: test esi, esi; je 0x43a729
-            esi_2 = esi_2.initGameObjectKind8(this);    // 0x43a71f..0x43a727: push ebx; mov ecx, esi; call sub_436f80; mov esi, eax
-        }
+        let esi_2: any = new CGameObject_Kind8().initGameObjectKind8(this);       // 0x43a70f..0x43a719: push 0x20; call operator new; add esp, 4; decision X2 (ctor sub_436f80 = CGameObject_Kind8)
         this.timerObject = esi_2;           // 0x43a729
         // 0x43a72f..0x43a734: push 0; lea ecx, [ebp-0x4]; call sub_402cb0
         const eax_2 = var_4.setValue(0);
@@ -8835,30 +8718,16 @@ export class CWorld {
         if (this.isHost !== 0) {
             // 0x43b516..0x43b520: push 0x18; call operator new; add esp, 4; mov esi, eax
             let esi: any = new CControl_Id07();  // decision X2 (ctor sub_4049e0 = CControl_Id07)
-            if (esi) {                      // 0x43b522..0x43b524: test esi, esi; je 0x43b541
-                this.playerCount = i16(this.playerCount + 1);     // 0x43b526: inc word [ebx+0x18c]
-                // 0x43b52d..0x43b53a: mov cx, word [ebx+0x18c]; push ecx; push [ebp+8]; mov ecx, esi; call sub_4049e0
-                // (upper half of the ecx slot is stale; sub_4049e0 reads only the word: 0x4049ff mov ax, word [ebp+0xc])
-                esi = esi.initControlId07(sessionId, this.playerCount);   // 0x43b53f: mov esi, eax
-            }
+            this.playerCount = i16(this.playerCount + 1);     // 0x43b526: inc word [ebx+0x18c]
+            // 0x43b52d..0x43b53a: mov cx, word [ebx+0x18c]; push ecx; push [ebp+8]; mov ecx, esi; call sub_4049e0
+            // (upper half of the ecx slot is stale; sub_4049e0 reads only the word: 0x4049ff mov ax, word [ebp+0xc])
+            esi = esi.initControlId07(sessionId, this.playerCount);   // 0x43b53f: mov esi, eax
             this.issueCommand(esi);           // 0x43b541..0x43b544: push esi; mov ecx, ebx; call sub_43b297
             // 0x43b549..0x43b553: push 0x78; call operator new; add esp, 4; mov edi, eax
-            let edi: any = new CControl_Id02();  // decision X2 (ctor sub_404352 = CControl_Id02)
-            if (edi) {                      // 0x43b555..0x43b557: test edi, edi; je 0x43b56f
-                // 0x43b559..0x43b568: push 0x48d2ac ("Player", _globals.md); push 0; push dword [ebx+0x18c];
-                // mov ecx, edi; call sub_404352. The dword push spans +0x18e; per decision X1 it is ported as
-                // the 16-bit field (sub_404352 reads only the word: 0x40436b mov ax, word [ebp+8]).
-                edi = edi.initControlId02(this.playerCount, 0, 0x48d2ac);    // 0x43b56d: mov edi, eax
-            }
+            let edi: any = new CControl_Id02().initControlId02(this.playerCount, 0, 0x48d2ac);  // decision X2 (ctor sub_404352 = CControl_Id02)
             this.issueCommand(edi);           // 0x43b56f..0x43b572: push edi; mov ecx, ebx; call sub_43b297
             // 0x43b577..0x43b583: push 0x18; call operator new; add esp, 4; test eax, eax; mov [ebp-0x4], eax
-            let var_4: any = new CControl_Id19();    // decision X2 (ctor sub_43c340 = CControl_Id19)
-            if (var_4) {                    // 0x43b586: je 0x43b59b
-                // 0x43b588..0x43b593: push dword [ebx+0x18c]; push [ebp+8]; mov ecx, eax; call sub_43c340.
-                // The dword push spans +0x18e; per decision X1 it is ported as the 16-bit field (sub_43c340
-                // forwards it to sub_4049e0, which reads only the word).
-                var_4 = var_4.initControlId19(sessionId, this.playerCount);   // 0x43b598: mov [ebp-0x4], eax
-            }
+            let var_4: any = new CControl_Id19().initControlId19(sessionId, this.playerCount);    // decision X2 (ctor sub_43c340 = CControl_Id19)
             this.issueCommand(var_4);         // 0x43b59b..0x43b5a0: push [ebp-0x4]; mov ecx, ebx; call sub_43b297
         }
         return; // eax not set: original returns caller's stale eax (_abi.json returns "none")
@@ -8885,11 +8754,7 @@ export class CWorld {
     schedulePlayerTimeoutCommand(player: any): any {
         const var_4 = new CPtr(); // [ebp-0x4]: stack CPtr temporary (decision X2 / X3)
         // 0x43b630..0x43b63a: push 0x28; call operator new; add esp, 4; mov ebx, eax
-        let ebx: any = new CCommand_Id42();  // decision X2 (ctor sub_429620 = CCommand_Id42)
-        if (ebx) {                          // 0x43b63c..0x43b63e: test ebx, ebx; je 0x43b64f
-            // 0x43b640..0x43b64d: push [ebp+8]; push [ebp-0x8]; mov ecx, ebx; call sub_429620; mov ebx, eax
-            ebx = ebx.initCommandId42(this, player);
-        }
+        let ebx: any = new CCommand_Id42().initCommandId42(this, player);  // decision X2 (ctor sub_429620 = CCommand_Id42)
 
         // 0x43b64f..0x43b65a: call sub_416790; imul eax, eax, 0x384; push eax
         const eax_1 = Math.imul(getBaseTimeInterval(), 0x384);

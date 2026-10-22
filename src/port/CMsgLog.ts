@@ -58,10 +58,7 @@ export class CMsgLog {
       if (cbyte(text, 0) === 0) {       // 0x43c574..0x43c577: mov eax, [ebp+8]; cmp byte [eax], 0; je 0x43c613
         return 0;                       // 0x43c613: xor eax, eax
       }
-      let ebx: any = new CRefItem_48d48c();      // 0x43c580..0x43c585: push 0x114; call 0x46a378 (operator new)
-      if (ebx) {                        // 0x43c58f: test ebx, ebx; je 0x43c5a5
-        ebx = ebx.initRefItem48d48c(text, location, kind); // 0x43c593..0x43c59e: push [ebp+0x10]; push [ebp+0xc]; push [ebp+8]; mov ecx, ebx; call 0x43c4b0
-      }
+      let ebx: any = new CRefItem_48d48c().initRefItem48d48c(text, location, kind);      // 0x43c580..0x43c585: push 0x114; call 0x46a378 (operator new)
       if (!ebx) {                       // 0x43c5a5: test ebx, ebx; jne 0x43c5b4
         return 1;                       // 0x43c5a9: mov eax, 1
       }

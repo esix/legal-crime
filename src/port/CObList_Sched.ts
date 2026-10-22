@@ -74,11 +74,9 @@ export class CObList_Sched {
     addEvent(target: any, code: any, time: any): any {
         const var_4 = new CPtr(); // [ebp-0x4] stack CPtr temporary (decision X2 / X3)
         let ebx: any = new CRefItem_4777f0();  // 0x4168fa..0x416904: push 0x14; call operator new; add esp, 4; mov ebx, eax; decision X2 (ctor sub_417620 = CRefItem_4777f0)
-        if (ebx) {                          // 0x416906..0x416908: test ebx, ebx; je 0x416926
-            const eax = var_4.setValue(time);   // 0x41690a..0x416910: push dword [ebp+0x10]; lea ecx, [ebp-4]; call sub_402cb0
-            // 0x416915..0x416924: push dword [eax]; push dword [ebp+0xc]; push dword [ebp+8]; mov ecx, ebx; call sub_417620; mov ebx, eax
-            ebx = ebx.initRefItem4777f0(target, code, eax.value);
-        }
+        const eax = var_4.setValue(time);   // 0x41690a..0x416910: push dword [ebp+0x10]; lea ecx, [ebp-4]; call sub_402cb0
+        // 0x416915..0x416924: push dword [eax]; push dword [ebp+0xc]; push dword [ebp+8]; mov ecx, ebx; call sub_417620; mov ebx, eax
+        ebx = ebx.initRefItem4777f0(target, code, eax.value);
         // 0x416926..0x41692f: push ebx; push 8; ecx = [ebp-8] + 4; call sub_41f3e0
         return this.items.insertItem(8, ebx);
     }

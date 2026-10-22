@@ -530,11 +530,7 @@ export class CHotelHQ extends CStaticObject {
       eax = (commandId << 16) >> 16;             // 0x415d45: movsx eax, word [ebp+8]
       if (eax === 1) {                      // 0x415d49..0x415d4c: cmp eax, 1; je 0x415d87
         // 0x415d87..0x415d8e: push 0x30; call sub_46a378 (operator new); add esp, 4
-        let esi: any = new CCommand_Id30();   // decision X2 (ctor sub_4289a0 = CCommand_Id30)
-        if (esi) {                          // 0x415d93..0x415d95: test esi, esi; je 0x415da4
-          // 0x415d97..0x415d9d: push ebx; push [ebx+8]; ecx = esi; call sub_4289a0
-          esi = esi.initCommandId30(this.world, this);
-        }
+        let esi: any = new CCommand_Id30().initCommandId30(this.world, this);   // decision X2 (ctor sub_4289a0 = CCommand_Id30)
         // 0x415da4..0x415da8: push esi; ecx = [ebx+8]; call sub_43b297; 0x415dad: jmp 0x415dd8
         return this.world.issueCommand(esi);
       }
@@ -542,11 +538,7 @@ export class CHotelHQ extends CStaticObject {
       if (eax === 0xc || eax === 0x14 || eax === 0x15 || eax === 0x16 || eax === 0x17 || eax === 0x18 ||
           eax === 0x1a || eax === 0x1b || eax === 0x1c || eax === 0x19 || eax === 0x1d) {
         // 0x415daf..0x415db6: push 0x28; call sub_46a378 (operator new); add esp, 4
-        let esi: any = new CCommand_Id24();   // decision X2 (ctor sub_428752 = CCommand_Id24)
-        if (esi) {                          // 0x415dbb..0x415dbd: test esi, esi; je 0x415dcf
-          // 0x415dbf..0x415dc8: push dword [ebp+8]; push ebx; push [ebx+8]; ecx = esi; call sub_428752
-          esi = esi.initCommandId24(this.world, this, commandId);
-        }
+        let esi: any = new CCommand_Id24().initCommandId24(this.world, this, commandId);   // decision X2 (ctor sub_428752 = CCommand_Id24)
         // 0x415dcf..0x415dd3: push esi; ecx = [ebx+8]; call sub_43b297
         return this.world.issueCommand(esi);
       }

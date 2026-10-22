@@ -1463,11 +1463,7 @@ export class CPlayer extends CGameObject {
       }
       // (each fragment, e.g. 0x432439..0x432461:)
       // push 0x38; call sub_46a378 (operator new); add esp, 4; mov ebx, eax
-      let ebx_o: any = new CCommand_Id22();  // decision X2 (ctor sub_4274b5 = CCommand_Id22)
-      if (ebx_o) {                          // test ebx, ebx; je (skip ctor)
-        // push id; push edi; push [esi+8]; ecx = ebx; call sub_4274b5 (ret 0xc); mov ebx, eax
-        ebx_o = ebx_o.initCommandId22(this.world, edi, id);
-      }
+      let ebx_o: any = new CCommand_Id22().initCommandId22(this.world, edi, id);  // decision X2 (ctor sub_4274b5 = CCommand_Id22)
       // push ebx; ecx = [esi+8]; call sub_43b297 (ret 4); jmp 0x4325c0
       return this.world.issueCommand(ebx_o);
     }

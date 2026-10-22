@@ -124,10 +124,7 @@ export class CMapList {
               esi = 0xff;               // 0x448435: mov esi, ecx
             }
             var_10c[esi] = 0;           // 0x448437: mov byte [ebp+esi-0x10c], 0
-            ebx = new CRefItem_48dda8();    // 0x44843f..0x44844c: push 0x210; call 0x46a378 (operator new); mov ebx, eax
-            if (ebx) {                  // 0x44844e: test ebx, ebx; je 0x448462
-              ebx = ebx.initRefItem48dda8(var_10c); // 0x448452..0x448460: push &[ebp-0x10c]; mov ecx, ebx; call 0x448200; mov ebx, eax
-            }
+            ebx = new CRefItem_48dda8().initRefItem48dda8(var_10c);    // 0x44843f..0x44844c: push 0x210; call 0x46a378 (operator new); mov ebx, eax
             if (!ebx) {                 // 0x448462: test ebx, ebx; je 0x448564
               state = 0x448564; continue;
             }

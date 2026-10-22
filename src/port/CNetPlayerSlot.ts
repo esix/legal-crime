@@ -249,10 +249,7 @@ export class CNetPlayerSlot extends CRefItem {
           // UNVERIFIED: when sub_443752 fails to parse it returns 0 without writing [ebp-0x1c]; the original then pushes
           // stack garbage at 0x45b010. The port keeps the zero.
           parsePingMessage(packet, var_18, var_1c);
-          let ebx_1: any = new CPacketAck();                // 0x45aff4..0x45b001: push 0x134; call sub_46a378; add esp, 0x4; mov ebx, eax
-          if (ebx_1 !== 0) {                            // 0x45b003..0x45b005: test ebx, ebx; je 0x45b010
-            ebx_1 = ebx_1.initPacketAck();                  // 0x45b007..0x45b00e: mov ecx, ebx; call sub_45a000; mov ebx, eax
-          }
+          let ebx_1: any = new CPacketAck().initPacketAck();                // 0x45aff4..0x45b001: push 0x134; call sub_46a378; add esp, 0x4; mov ebx, eax
           // 0x45b010: push dword [ebp-0x1c] (s1); 0x45b013..0x45b01b: xor ecx, ecx; mov cl, byte [esi+0x89]; push ecx (s0)
           // 0x45b01c..0x45b01e: mov ecx, ebx; call sub_442e25
           ebx_1.buildPingReply(this.localPlayerId & 0xff, var_1c.get());
@@ -321,10 +318,7 @@ export class CNetPlayerSlot extends CRefItem {
     // (sub_45a000), fills it with sub_45a956(s0) and inserts it in list +0x48.
     /** Store a copy of the packet in the archived turn list (+0x48). */
     archiveTurnPacket(packet: any): any {
-      let ebx: any = new CPacketAck();                      // 0x45b0b8..0x45b0c5: push 0x134; call sub_46a378; add esp, 0x4; mov ebx, eax
-      if (ebx !== 0) {                                  // 0x45b0c7..0x45b0c9: test ebx, ebx; je 0x45b0d4
-        ebx = ebx.initPacketAck();                          // 0x45b0cb..0x45b0d2: mov ecx, ebx; call sub_45a000; mov ebx, eax
-      }
+      let ebx: any = new CPacketAck().initPacketAck();                      // 0x45b0b8..0x45b0c5: push 0x134; call sub_46a378; add esp, 0x4; mov ebx, eax
       ebx.assignFromPacketAck(packet);                              // 0x45b0d4..0x45b0d9: push dword [ebp+0x8]; mov ecx, ebx; call sub_45a956
       // 0x45b0de..0x45b0e7: push ebx; push 0x8; mov ecx, [ebp-4]; add ecx, 0x48; call sub_41f3e0
       return this.archivedTurnList.insertItem(8, ebx);      // 0x45b0f0: ret 0x4

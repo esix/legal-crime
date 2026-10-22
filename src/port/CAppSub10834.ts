@@ -52,16 +52,11 @@ export class CAppSub10834 {
       // 0x46421f..0x464229: push 0x24; call operator new; add esp, 4; mov ebx, eax
       let ebx: any = new CRefItem_491440(); // decision X2 (ctor sub_464160 = CRefItem_491440)
       eax = ebx;
-      if (ebx !== 0) {                      // 0x46422b..0x46422d: test ebx, ebx; je 0x464250
-        // 0x46422f..0x464236: mov ecx, esi; call sub_4643a0; push eax
-        // sub_4643a0 writes only ax (mov ax, word [ecx+0x118]); the pushed dword's upper half is stale, but the
-        // callee sub_464160 reads only the low word of this slot (0x464198: mov ax, word [ebp+0x10]), so it is unobservable.
-        const s2 = message.getSessionPort();
-        const s1 = message.getSessionHostName();         // 0x464237..0x46423e: mov ecx, esi; call sub_4643c0; push eax
-        const s0 = getGameRecordId(message);         // 0x46423f..0x464246: mov ecx, esi; call sub_4191a0; push eax
-        ebx = ebx.initRefItem491440(s0, s1, s2);  // 0x464247..0x46424e: mov ecx, ebx; call sub_464160; mov ebx, eax
-        eax = ebx;
-      }
+      const s2 = message.getSessionPort();
+      const s1 = message.getSessionHostName();         // 0x464237..0x46423e: mov ecx, esi; call sub_4643c0; push eax
+      const s0 = getGameRecordId(message);         // 0x46423f..0x464246: mov ecx, esi; call sub_4191a0; push eax
+      ebx = ebx.initRefItem491440(s0, s1, s2);  // 0x464247..0x46424e: mov ecx, ebx; call sub_464160; mov ebx, eax
+      eax = ebx;
       if (ebx !== 0) {                      // 0x464250..0x464252: test ebx, ebx; je 0x464271
         // 0x464254..0x46425a: push ebx; push 8; mov ecx, [ebp-4]; call sub_41f3e0
         eax = this.entries.insertItem(0x8, ebx);

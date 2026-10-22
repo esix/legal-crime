@@ -56,18 +56,11 @@ export class CPoliceStation extends CStaticObject {
         return super.onTimerEvent(eventCode);
       }
       let esi: any = new CCop();     // 0x429c78: operator new(0x48); decision X2: new memory is zero-filled (ctor sub_423aa0 = CCop)
-      if (esi) {                      // 0x429c84: test esi, esi
-        // 0x429c88..0x429c8d: push ebx (kept for sub_423aa0 arg4); push ebx; ecx = [ebx+8]; call sub_43b955
-        // sub_43b955 takes 1 stack arg (ret 4 at 0x43ba0e); PseudoC's "arg2 @ edi" is not an input
-        // (edi is saved at 0x43b95d before any use), so it is not passed.
-        const eax_2 = this.world.findFreeRoadCellNearObject(this);
-        esi = esi.initCop(this.world, eax_2, this);   // 0x429c92..0x429c98: push eax; push [ebx+8]; ecx = esi
-      }
+      const eax_2 = this.world.findFreeRoadCellNearObject(this);
+      esi = esi.initCop(this.world, eax_2, this);   // 0x429c92..0x429c98: push eax; push [ebx+8]; ecx = esi
       let edi: any = new CCop();     // 0x429c9f: operator new(0x48); decision X2
-      if (edi) {                      // 0x429cab: test edi, edi
-        const eax_5 = this.world.findFreeRoadCellNearObject(this);       // 0x429caf..0x429cb4 (as above)
-        edi = edi.initCop(this.world, eax_5, this);   // 0x429cb9..0x429cbf
-      }
+      const eax_5 = this.world.findFreeRoadCellNearObject(this);       // 0x429caf..0x429cb4 (as above)
+      edi = edi.initCop(this.world, eax_5, this);   // 0x429cb9..0x429cbf
       // 0x429cc6..0x429cd3: push esi / push edi; ecx = [ebx+8]; call sub_43a990 (1 stack arg each;
       // PseudoC's "arg2 @ edi" is not an input — edi saved at 0x43a998 before use)
       this.world.registerObject(esi);
@@ -235,11 +228,7 @@ export class CPoliceStation extends CStaticObject {
         // 0x429f3b..0x429f43: push eax; ecx = world; call [world.vt+4]
         const world = this.world;
         const esi = world.getObjectById(eax_3);
-        let ebx_3: any = new CCommandEx_480b1c();             // 0x429f48: operator new(0x5c); decision X2 (ctor sub_423eb0 = CCommandEx_480b1c)
-        if (ebx_3) {                              // 0x429f54: test ebx, ebx
-          // 0x429f58..0x429f63: push [ebp+8]; push esi; push [this+8]; ecx = ebx
-          ebx_3 = ebx_3.initCommandEx480b1c(this.world, esi, cop);
-        }
+        let ebx_3: any = new CCommandEx_480b1c().initCommandEx480b1c(this.world, esi, cop);             // 0x429f48: operator new(0x5c); decision X2 (ctor sub_423eb0 = CCommandEx_480b1c)
         const var_28 = new CPtr();      // [ebp-0x28] stack CPtr (decision X2 / X3)
         const var_24 = new CPtr();      // [ebp-0x24] stack CPtr (decision X2 / X3)
         // 0x429f6a..0x429f88: sub_43c150(world, &var_28) -> sub_403430(ecx = result) -> sub_402cb0(&var_24, v); push dword [eax]
@@ -256,11 +245,7 @@ export class CPoliceStation extends CStaticObject {
           ebx.cancelCommand();
         }
         this.isCancellingOrder = 0;                      // 0x42a08b: mov word [this+0x44], 0
-        let ebx_7: any = new CCommandEx_480b1c();             // 0x42a091: operator new(0x5c); decision X2
-        if (ebx_7) {                              // 0x42a09d: test ebx, ebx
-          // 0x42a0a1..0x42a0af: push [ebp+8]; push [ebp+0x10]; push [this+8]; ecx = ebx
-          ebx_7 = ebx_7.initCommandEx480b1c(this.world, target_, cop);
-        }
+        let ebx_7: any = new CCommandEx_480b1c().initCommandEx480b1c(this.world, target_, cop);             // 0x42a091: operator new(0x5c); decision X2
         const var_20 = new CPtr();      // [ebp-0x20] stack CPtr
         const var_1c = new CPtr();      // [ebp-0x1c] stack CPtr
         // 0x42a0b6..0x42a0d5
@@ -270,11 +255,7 @@ export class CPoliceStation extends CStaticObject {
       }
       // 0x429fa6..0x429fba: cmp dx,3; je / cmp dx,1; jne 0x429fc0; cmp word [this+0x44],0; je 0x42a0ea
       if ((dx === 3 || dx === 1) && i16(this.isCancellingOrder) === 0) {
-        let ebx_8: any = new CCommandEx_480b1c();             // 0x42a0ea: operator new(0x5c); decision X2
-        if (ebx_8) {                              // 0x42a0f6: test ebx, ebx
-          // 0x42a0fa..0x42a108: push [ebp+8]; push this; push [this+8]; ecx = ebx
-          ebx_8 = ebx_8.initCommandEx480b1c(this.world, this, cop);
-        }
+        let ebx_8: any = new CCommandEx_480b1c().initCommandEx480b1c(this.world, this, cop);             // 0x42a0ea: operator new(0x5c); decision X2
         const var_18 = new CPtr();      // [ebp-0x18] stack CPtr
         const var_14 = new CPtr();      // [ebp-0x14] stack CPtr
         // 0x42a10f..0x42a12e
@@ -291,11 +272,7 @@ export class CPoliceStation extends CStaticObject {
           ebx.cancelCommand();
         }
         this.isCancellingOrder = 0;                      // 0x429ff9: mov word [this+0x44], 0
-        let ebx_5: any = new CCommandEx_480b1c();             // 0x429fff: operator new(0x5c); decision X2
-        if (ebx_5) {                              // 0x42a00b: test ebx, ebx
-          // 0x42a00f..0x42a01d: push [ebp+8]; push [ebp+0x10]; push [this+8]; ecx = ebx
-          ebx_5 = ebx_5.initCommandEx480b1c(this.world, target_, cop);
-        }
+        let ebx_5: any = new CCommandEx_480b1c().initCommandEx480b1c(this.world, target_, cop);             // 0x429fff: operator new(0x5c); decision X2
         const var_10 = new CPtr();      // [ebp-0x10] stack CPtr
         const var_c = new CPtr();       // [ebp-0xc] stack CPtr
         // 0x42a024..0x42a043

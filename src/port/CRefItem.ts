@@ -333,10 +333,8 @@ export class CRefItem {
         }
         let ebx: any = new CBuffer256();                        // 0x4610fa..0x461107: push 0x11c; call operator new; mov ebx, eax
         eax = ebx;
-        if (ebx !== 0) {                                    // 0x461109..0x46110b: test ebx, ebx; je 0x461116
-            eax = ebx.initBuffer256();                          // 0x46110d..0x46110f: mov ecx, ebx; call 0x43e618
-            ebx = eax;                                      // 0x461114: mov ebx, eax
-        }
+        eax = ebx.initBuffer256();                          // 0x46110d..0x46110f: mov ecx, ebx; call 0x43e618
+        ebx = eax;                                      // 0x461114: mov ebx, eax
         if (ebx === 0) {                                    // 0x461116..0x461118: test ebx, ebx; je 0x461178
             return eax;                                     // 0x461178..0x46117e: ret
         }

@@ -82,47 +82,27 @@ export function initCityBlock(block: any, world: any, packedPos: any, blockType:
                     const cl = ro_u8((row + esi) >>> 0);
                     if (cl === 0x52) {          // 0x420415..0x420418: cmp cl, 0x52 ('R'); je 0x4204e5
                         // 0x4204e5..0x4204ef: push 0x44; call operator new; add esp, 4; mov edi, eax
-                        edi = new CRoad();  // decision X2 (ctor sub_420b70 = CRoad)
-                        if (edi) {              // 0x4204f1..0x4204f3: test edi, edi; je 0x420507
-                            // 0x4204f5..0x420500: push dword [ebp-0x20]; ecx = [ebp-0x30]; push dword [ecx+8]; mov ecx, edi; call sub_420b70
-                            edi = edi.initRoad(var_30.field_0x8, var_20);   // 0x420505: mov edi, eax
-                        }
+                        edi = new CRoad().initRoad(var_30.field_0x8, var_20);  // decision X2 (ctor sub_420b70 = CRoad)
                         var_1c = edi;           // 0x420507: mov [ebp-0x1c], edi; jmp 0x420499
                     } else if (cl === 0x53) {   // 0x42041e..0x420421: cmp cl, 0x53 ('S'); je 0x42050c
-                        edi = new CRoad_S();    // 0x42050c..0x420516: operator new(0x44); decision X2 (ctor sub_420b90 = CRoad_S)
-                        if (edi) {              // 0x420518..0x42051a: test edi, edi; je 0x42052e
-                            // 0x42051c..0x420527: push dword [ebp-0x20]; push dword [this+8]; mov ecx, edi; call sub_420b90
-                            edi = edi.initRoadS(var_30.field_0x8, var_20);   // 0x42052c: mov edi, eax
-                        }
+                        edi = new CRoad_S().initRoadS(var_30.field_0x8, var_20);    // 0x42050c..0x420516: operator new(0x44); decision X2 (ctor sub_420b90 = CRoad_S)
                         var_1c = edi;           // 0x42052e: mov [ebp-0x1c], edi; jmp 0x420499
                     } else if (cl === 0x46) {   // 0x420427..0x42042a: cmp cl, 0x46 ('F'); je 0x420536
-                        edi = new CEmptyLot();  // 0x420536..0x420540: operator new(0x44); decision X2 (ctor sub_420940 = CEmptyLot)
-                        if (edi) {              // 0x420542..0x420544: test edi, edi; je 0x420558
-                            // 0x420546..0x420551: push dword [ebp-0x20]; push dword [this+8]; mov ecx, edi; call sub_420940
-                            edi = edi.initEmptyLot(var_30.field_0x8, var_20);   // 0x420556: mov edi, eax
-                        }
+                        edi = new CEmptyLot().initEmptyLot(var_30.field_0x8, var_20);  // 0x420536..0x420540: operator new(0x44); decision X2 (ctor sub_420940 = CEmptyLot)
                         var_1c = edi;           // 0x420558: mov [ebp-0x1c], edi; jmp 0x420499
                     } else if (cl === 0x42) {   // 0x420430..0x420433: cmp cl, 0x42 ('B'); je 0x420560
                         // 0x420560..0x420567: push 4; mov ecx, [ebp-0x10]; mov ecx, [ecx] (world; not read); call sub_43b187
                         // 0x42056c..0x42056f: test ax, ax; je 0x4205b4
                         if ((randomBelow(4) & 0xffff) !== 0) {
                             edi = new CBusinessBuilding();  // 0x420571..0x42057e: operator new(0xd8); decision X2 (ctor sub_420c90 = CBusinessBuilding)
-                            if (edi) {          // 0x420580..0x420582: test edi, edi; je 0x4205ac
-                                // 0x420584..0x420589: push 1; mov ecx, [ebp-0x30]; call sub_4208d0 (0 slots; the pushed 1
-                                // stays on the stack and becomes s1 of sub_4202a0 — stack-sharing, §7a)
-                                const eax_2 = CCityBlock.prototype.getDistrictClass.call(var_30);
-                                // 0x42058e..0x420592: push eax; mov ecx, [ebp-0x30]; call sub_4202a0 (ret 8 pops eax and 1)
-                                const eax_3 = var_30.pickRandomBusinessType(eax_2, 1);   // s1 = push 1 @0x420584
-                                // 0x420597..0x4205a5: push eax; push 0; push dword [ebp-0x20]; push dword [this+8]; mov ecx, edi; call sub_420c90
-                                edi = edi.initBusinessBuilding(var_30.field_0x8, var_20, 0, eax_3); // 0x4205aa: mov edi, eax
-                            }
+                            const eax_2 = CCityBlock.prototype.getDistrictClass.call(var_30);
+                            // 0x42058e..0x420592: push eax; mov ecx, [ebp-0x30]; call sub_4202a0 (ret 8 pops eax and 1)
+                            const eax_3 = var_30.pickRandomBusinessType(eax_2, 1);   // s1 = push 1 @0x420584
+                            // 0x420597..0x4205a5: push eax; push 0; push dword [ebp-0x20]; push dword [this+8]; mov ecx, edi; call sub_420c90
+                            edi = edi.initBusinessBuilding(var_30.field_0x8, var_20, 0, eax_3); // 0x4205aa: mov edi, eax
                             var_1c = edi;       // 0x4205ac: mov [ebp-0x1c], edi; jmp 0x420499
                         } else {
-                            edi = new CResidentialBuilding2();  // 0x4205b4..0x4205be: operator new(0x48); decision X2 (ctor sub_402753 = CResidentialBuilding2)
-                            if (edi) {          // 0x4205c0..0x4205c2: test edi, edi; je 0x4205d8
-                                // 0x4205c4..0x4205d1: push 3; push dword [ebp-0x20]; push dword [this+8]; mov ecx, edi; call sub_402753
-                                edi = edi.initResidentialBuilding2(var_30.field_0x8, var_20, 3);    // 0x4205d6: mov edi, eax
-                            }
+                            edi = new CResidentialBuilding2().initResidentialBuilding2(var_30.field_0x8, var_20, 3);  // 0x4205b4..0x4205be: operator new(0x48); decision X2 (ctor sub_402753 = CResidentialBuilding2)
                             var_1c = edi;       // 0x4205d8: mov [ebp-0x1c], edi; jmp 0x420499
                         }
                     } else if (cl === 0x43) {   // 0x420439..0x42043c: cmp cl, 0x43 ('C'); je 0x4205e0
@@ -130,72 +110,43 @@ export function initCityBlock(block: any, world: any, packedPos: any, blockType:
                         // 0x4205ec..0x4205ef: test ax, ax; je 0x420634
                         if ((randomBelow(4) & 0xffff) !== 0) {
                             edi = new CBusinessBuilding();  // 0x4205f1..0x4205fe: operator new(0xd8); decision X2
-                            if (edi) {          // 0x420600..0x420602: test edi, edi; je 0x42062c
-                                // 0x420604..0x420609: push 2; mov ecx, [ebp-0x30]; call sub_4208d0 (pushed 2 → s1 of sub_4202a0, §7a)
-                                const eax_2 = CCityBlock.prototype.getDistrictClass.call(var_30);
-                                // 0x42060e..0x420612: push eax; mov ecx, [ebp-0x30]; call sub_4202a0
-                                const eax_3 = var_30.pickRandomBusinessType(eax_2, 2);   // s1 = push 2 @0x420604
-                                // 0x420617..0x420625: push eax; push 0; push dword [ebp-0x20]; push dword [this+8]; mov ecx, edi; call sub_420c90
-                                edi = edi.initBusinessBuilding(var_30.field_0x8, var_20, 0, eax_3); // 0x42062a: mov edi, eax
-                            }
+                            const eax_2 = CCityBlock.prototype.getDistrictClass.call(var_30);
+                            // 0x42060e..0x420612: push eax; mov ecx, [ebp-0x30]; call sub_4202a0
+                            const eax_3 = var_30.pickRandomBusinessType(eax_2, 2);   // s1 = push 2 @0x420604
+                            // 0x420617..0x420625: push eax; push 0; push dword [ebp-0x20]; push dword [this+8]; mov ecx, edi; call sub_420c90
+                            edi = edi.initBusinessBuilding(var_30.field_0x8, var_20, 0, eax_3); // 0x42062a: mov edi, eax
                             var_1c = edi;       // 0x42062c: mov [ebp-0x1c], edi; jmp 0x420499
                         } else {
-                            edi = new CResidentialBuilding2();  // 0x420634..0x42063e: operator new(0x48); decision X2
-                            if (edi) {          // 0x420640..0x420642: test edi, edi; je 0x420658
-                                // 0x420644..0x420651: push 3; push dword [ebp-0x20]; push dword [this+8]; mov ecx, edi; call sub_402753
-                                edi = edi.initResidentialBuilding2(var_30.field_0x8, var_20, 3);    // 0x420656: mov edi, eax
-                            }
+                            edi = new CResidentialBuilding2().initResidentialBuilding2(var_30.field_0x8, var_20, 3);  // 0x420634..0x42063e: operator new(0x48); decision X2
                             var_1c = edi;       // 0x420658: mov [ebp-0x1c], edi; jmp 0x420499
                         }
                     } else if (cl === 0x50) {   // 0x420442..0x420445: cmp cl, 0x50 ('P'); je 0x420660
-                        edi = new CPoliceStation();     // 0x420660..0x42066a: operator new(0x48); decision X2 (ctor sub_420910 = CPoliceStation)
-                        if (edi) {              // 0x42066c..0x42066e: test edi, edi; je 0x420682
-                            // 0x420670..0x42067b: push dword [ebp-0x20]; push dword [this+8]; mov ecx, edi; call sub_420910
-                            edi = edi.initPoliceStation(var_30.field_0x8, var_20);   // 0x420680: mov edi, eax
-                        }
+                        edi = new CPoliceStation().initPoliceStation(var_30.field_0x8, var_20);     // 0x420660..0x42066a: operator new(0x48); decision X2 (ctor sub_420910 = CPoliceStation)
                         var_1c = edi;           // 0x420682: mov [ebp-0x1c], edi; jmp 0x420499
                     } else if (cl === 0x4d) {   // 0x42044b..0x42044e: cmp cl, 0x4d ('M'); je 0x42068a
                         edi = new CBusinessBuilding();  // 0x42068a..0x420697: operator new(0xd8); decision X2
-                        if (edi) {              // 0x420699..0x42069b: test edi, edi; je 0x4206c5
-                            // 0x42069d..0x4206a2: push 3; mov ecx, [ebp-0x30]; call sub_4208d0 (pushed 3 → s1 of sub_4202a0, §7a)
-                            const eax_2 = CCityBlock.prototype.getDistrictClass.call(var_30);
-                            // 0x4206a7..0x4206ab: push eax; mov ecx, [ebp-0x30]; call sub_4202a0
-                            const eax_3 = var_30.pickRandomBusinessType(eax_2, 3);   // s1 = push 3 @0x42069d
-                            // 0x4206b0..0x4206be: push eax; push 0; push dword [ebp-0x20]; push dword [this+8]; mov ecx, edi; call sub_420c90
-                            edi = edi.initBusinessBuilding(var_30.field_0x8, var_20, 0, eax_3); // 0x4206c3: mov edi, eax
-                        }
+                        const eax_2 = CCityBlock.prototype.getDistrictClass.call(var_30);
+                        // 0x4206a7..0x4206ab: push eax; mov ecx, [ebp-0x30]; call sub_4202a0
+                        const eax_3 = var_30.pickRandomBusinessType(eax_2, 3);   // s1 = push 3 @0x42069d
+                        // 0x4206b0..0x4206be: push eax; push 0; push dword [ebp-0x20]; push dword [this+8]; mov ecx, edi; call sub_420c90
+                        edi = edi.initBusinessBuilding(var_30.field_0x8, var_20, 0, eax_3); // 0x4206c3: mov edi, eax
                         var_1c = edi;           // 0x4206c5: mov [ebp-0x1c], edi; jmp 0x420499
                     } else if (cl === 0x48) {   // 0x420454..0x420457: cmp cl, 0x48 ('H'); je 0x4206cd
                         edi = new CBusinessBuilding();  // 0x4206cd..0x4206da: operator new(0xd8); decision X2
-                        if (edi) {              // 0x4206dc..0x4206de: test edi, edi; je 0x420708
-                            // 0x4206e0..0x4206e5: push 3; mov ecx, [ebp-0x30]; call sub_4208d0 (pushed 3 → s1 of sub_4202a0, §7a)
-                            const eax_2 = CCityBlock.prototype.getDistrictClass.call(var_30);
-                            // 0x4206ea..0x4206ee: push eax; mov ecx, [ebp-0x30]; call sub_4202a0
-                            const eax_3 = var_30.pickRandomBusinessType(eax_2, 3);   // s1 = push 3 @0x4206e0
-                            // 0x4206f3..0x420701: push eax; push 0; push dword [ebp-0x20]; push dword [this+8]; mov ecx, edi; call sub_420c90
-                            edi = edi.initBusinessBuilding(var_30.field_0x8, var_20, 0, eax_3); // 0x420706: mov edi, eax
-                        }
+                        const eax_2 = CCityBlock.prototype.getDistrictClass.call(var_30);
+                        // 0x4206ea..0x4206ee: push eax; mov ecx, [ebp-0x30]; call sub_4202a0
+                        const eax_3 = var_30.pickRandomBusinessType(eax_2, 3);   // s1 = push 3 @0x4206e0
+                        // 0x4206f3..0x420701: push eax; push 0; push dword [ebp-0x20]; push dword [this+8]; mov ecx, edi; call sub_420c90
+                        edi = edi.initBusinessBuilding(var_30.field_0x8, var_20, 0, eax_3); // 0x420706: mov edi, eax
                         var_1c = edi;           // 0x420708: mov [ebp-0x1c], edi; jmp 0x420499
                     } else if (cl === 0x44) {   // 0x42045d..0x420460: cmp cl, 0x44 ('D'); je 0x420710
-                        edi = new CResidentialBuilding2();  // 0x420710..0x42071a: operator new(0x48); decision X2
-                        if (edi) {              // 0x42071c..0x42071e: test edi, edi; je 0x420734
-                            // 0x420720..0x42072d: push 3; push dword [ebp-0x20]; push dword [this+8]; mov ecx, edi; call sub_402753
-                            edi = edi.initResidentialBuilding2(var_30.field_0x8, var_20, 3);    // 0x420732: mov edi, eax
-                        }
+                        edi = new CResidentialBuilding2().initResidentialBuilding2(var_30.field_0x8, var_20, 3);  // 0x420710..0x42071a: operator new(0x48); decision X2
                         var_1c = edi;           // 0x420734: mov [ebp-0x1c], edi; jmp 0x420499
                     } else if (cl === 0x47) {   // 0x420466..0x420469: cmp cl, 0x47 ('G'); je 0x42073c
-                        edi = new CEmptyLot_G();    // 0x42073c..0x420746: operator new(0x44); decision X2 (ctor sub_420bb0 = CEmptyLot_G)
-                        if (edi) {              // 0x420748..0x42074a: test edi, edi; je 0x42075e
-                            // 0x42074c..0x420757: push dword [ebp-0x20]; push dword [this+8]; mov ecx, edi; call sub_420bb0
-                            edi = edi.initEmptyLotG(var_30.field_0x8, var_20);   // 0x42075c: mov edi, eax
-                        }
+                        edi = new CEmptyLot_G().initEmptyLotG(var_30.field_0x8, var_20);    // 0x42073c..0x420746: operator new(0x44); decision X2 (ctor sub_420bb0 = CEmptyLot_G)
                         var_1c = edi;           // 0x42075e: mov [ebp-0x1c], edi; jmp 0x420499
                     } else if (cl === 0x49) {   // 0x42046f..0x420472: cmp cl, 0x49 ('I'); jne 0x420499
-                        edi = new CEmptyLot_I();    // 0x420474..0x42047e: operator new(0x44); decision X2 (ctor sub_420bd0 = CEmptyLot_I)
-                        if (edi) {              // 0x420480..0x420482: test edi, edi; je 0x420496
-                            // 0x420484..0x42048f: push dword [ebp-0x20]; push dword [this+8]; mov ecx, edi; call sub_420bd0
-                            edi = edi.initEmptyLotI(var_30.field_0x8, var_20);   // 0x420494: mov edi, eax
-                        }
+                        edi = new CEmptyLot_I().initEmptyLotI(var_30.field_0x8, var_20);    // 0x420474..0x42047e: operator new(0x44); decision X2 (ctor sub_420bd0 = CEmptyLot_I)
                         var_1c = edi;           // 0x420496: mov [ebp-0x1c], edi
                     }
                     // (any other character: 0x420472 jne 0x420499 — var_1c keeps its previous value)

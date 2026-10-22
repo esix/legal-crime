@@ -59,10 +59,7 @@ export class C4629a6 {
         // 0x462ac0..0x462ac9: ecx = esi; call [[esi]+0x54]; test eax, eax; je 0x462b12
         if (esi !== var_c && esi.isAlive() !== 0) {
           // 0x462acb..0x462ad5: push 0x10; call sub_46a378 (operator new); add esp, 0x4; mov ebx, eax
-          let ebx: any = new CRefItem_491358();
-          if (ebx !== 0) {                                // 0x462ad7..0x462ad9: test ebx, ebx; je 0x462ae5
-            ebx = ebx.initRefItem491358(esi);                   // 0x462adb..0x462ae3: push esi; ecx = ebx; call sub_462960; mov ebx, eax
-          }
+          let ebx: any = new CRefItem_491358().initRefItem491358(esi); // 0x462adb..0x462ae3: push esi; ecx = ebx; call sub_462960; mov ebx, eax
           if (ebx !== 0) {                                // 0x462ae5..0x462ae7: test ebx, ebx; je 0x462b12
             // 0x462ae9..0x462af8: push ebx; push 0x8; ecx = [ebp-0x8]; call sub_41f3e0; cmp ax, 0x1; je 0x462b12
             if (lo16u(var_8.insertItem(8, ebx)) !== 1) {
@@ -353,14 +350,11 @@ export class C4629a6 {
             if (ebx.isRecipientChecked() !== 0) {                  // 0x463265..0x46326e: ecx = ebx; call sub_463550; test eax, eax; je 0x4632b7
               // 0x463270..0x46327a: push 0x28; call sub_46a378 (operator new); add esp, 0x4; mov esi, eax
               let esi: any = new CCommand_Id41();
-              if (esi !== 0) {                            // 0x46327c..0x46327e: test esi, esi; je 0x4632af
-                // 0x463280..0x463291: ecx = this+0xc; call sub_419060; imul ecx, eax, 0xc350; add ecx, 0xc350
-                const ecx_26 = (Math.imul(this.amountSlider.getValue(), 0xc350) + 0xc350) | 0;
-                // 0x463297..0x46329a: push ecx; ecx = ebx; call sub_463570
-                const eax_15 = ebx.getRecipientPlayer();
-                // 0x46329f..0x4632ad: push eax; push dword [this+0x8]; ecx = esi; call sub_429470; mov esi, eax
-                esi = esi.initCommandId41(this.world, eax_15, ecx_26);
-              }
+              const ecx_26 = (Math.imul(this.amountSlider.getValue(), 0xc350) + 0xc350) | 0;
+              // 0x463297..0x46329a: push ecx; ecx = ebx; call sub_463570
+              const eax_15 = ebx.getRecipientPlayer();
+              // 0x46329f..0x4632ad: push eax; push dword [this+0x8]; ecx = esi; call sub_429470; mov esi, eax
+              esi = esi.initCommandId41(this.world, eax_15, ecx_26);
               this.world.issueCommand(esi);          // 0x4632af..0x4632b2: push esi; ecx = [edi] (this->+0x8); call sub_43b297
             }
             ebx = var_18.navigate(5);                  // 0x4632b7..0x4632c1: push 0x5; ecx = [ebp-0x18]; call sub_41f3c2; mov ebx, eax

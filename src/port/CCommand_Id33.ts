@@ -161,11 +161,7 @@ export class CCommand_Id33 extends CCommandEx {
         // 0x445ee9..0x445eef: push eax; ecx = [[ebp-8]] (world); call sub_43ba34 (ret 4)
         const var_20 = this.world.findFreeUnrestrictedRoadCellNearObject(eax_3);   // 0x445ef4: mov [ebp-0x20], eax
         // 0x445ef7..0x445efe: push 0x44; call sub_46a378 (operator new); add esp, 4
-        let ebx_2: any = new CCop2();         // 0x445f01: mov ebx, eax
-        if (ebx_2) {                          // 0x445f03..0x445f05: test ebx, ebx; je 0x445f18
-          // 0x445f07..0x445f11: push [ebp-0x20]; ecx = [ebp-8]; push dword [ecx] (world); ecx = ebx; call sub_4459d0 (ret 8)
-          ebx_2 = ebx_2.initCop2(this.world, var_20);   // 0x445f16: mov ebx, eax
-        }
+        let ebx_2: any = new CCop2().initCop2(this.world, var_20);         // 0x445f01: mov ebx, eax
         this.policeCar = ebx_2;               // 0x445f18..0x445f1b: lea ecx, [esi+0x5c]; mov [ecx], ebx
         // 0x445f1d..0x445f26: push ebx; edx = [ebp-8]; [ebp-4] = ecx (&this->field_0x5c); ecx = [edx] (world);
         //                     call sub_43a990 (ret 4)

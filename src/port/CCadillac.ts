@@ -172,11 +172,7 @@ export class CCadillac extends CCharacter {
       switch (tgt) {
         case 0x42f10a: {                      // ---- 0x42f10a (fragment sub_42f10a), table entry 9 ----
           // 0x42f10a..0x42f111: push 0x28; call sub_46a378 (operator new); add esp, 4; 0x42f114: mov ebx, eax
-          let ebx_o: any = new CCommand_Id24();   // decision X2 (ctor sub_428752 = CCommand_Id24)
-          if (ebx_o) {                        // 0x42f116..0x42f118: test ebx, ebx; je 0x42f128
-            // 0x42f11a..0x42f121: push edi; push esi; push [esi+8]; ecx = ebx; call sub_428752 (ret 0xc)
-            ebx_o = ebx_o.initCommandId24(this.world, this, di);   // 0x42f126: mov ebx, eax
-          }
+          let ebx_o: any = new CCommand_Id24().initCommandId24(this.world, this, di);   // decision X2 (ctor sub_428752 = CCommand_Id24)
           // 0x42f128..0x42f12c: push ebx; ecx = [esi+8]; call sub_43b297 (ret 4)
           return this.world.issueCommand(ebx_o);   // 0x42f131..0x42f135: ret 4 (eax = its result)
         }
@@ -207,11 +203,7 @@ export class CCadillac extends CCharacter {
         return eax;                           // 0x42f1a6..0x42f1ac: ret 8
       }
       // ---- 0x42f179 ---- push 0x60; call sub_46a378 (operator new); add esp, 4; 0x42f183: mov esi, eax
-      let esi_o: any = new CCommand_Id23();   // decision X2 (ctor sub_4284b0 = CCommand_Id23)
-      if (esi_o) {                            // 0x42f185..0x42f187: test esi, esi; je 0x42f19b
-        // 0x42f189..0x42f194: push 0; push ebx; push edi; ecx = [ebp-4]; push [ecx]; ecx = esi; call sub_4284b0 (ret 0x10)
-        esi_o = esi_o.initCommandId23(this.world, edi, this, 0);   // 0x42f199: mov esi, eax
-      }
+      let esi_o: any = new CCommand_Id23().initCommandId23(this.world, edi, this, 0);   // decision X2 (ctor sub_4284b0 = CCommand_Id23)
       // 0x42f19b..0x42f1a1: push esi; ecx = [[ebp-4]] (world); call sub_43b297 (ret 4)
       return this.world.issueCommand(esi_o); // 0x42f1a6..0x42f1ac: ret 8 (eax = its result)
     }

@@ -86,10 +86,7 @@ export class CAppSub107d8 {
         this.sequenceNumber = 1;                 // 0x461216: mov dword [eax], 1
       }
       // 0x46121c..0x461226: push 0x14; call operator new; add esp, 4; mov ebx, eax
-      let ebx: any = new CRefItem_48e7f4(); // decision X2 (ctor sub_461030 = CRefItem_48e7f4)
-      if (ebx !== 0) {                      // 0x461228..0x46122a: test ebx, ebx; je 0x461238
-        ebx = ebx.initRefItem48e7f4(packet);        // 0x46122c..0x461236: push dword [ebp+8]; mov ecx, ebx; call sub_461030; mov ebx, eax
-      }
+      let ebx: any = new CRefItem_48e7f4().initRefItem48e7f4(packet); // decision X2 (ctor sub_461030 = CRefItem_48e7f4)
       if (ebx === 0) {                      // 0x461238..0x46123a: test ebx, ebx; jne 0x461249
         return 1;                           // 0x46123c: mov eax, 1
       }
@@ -186,10 +183,7 @@ export class CAppSub107d8 {
         // GetTickCount is unsigned; cmp/jle is a signed 32-bit compare, so the result is read as int32
         if ((readTickCount() | 0) > ((this.lastKeepaliveTick + 0x7530) | 0)) {
           // 0x46142f..0x46143c: push 0x11c; call operator new; add esp, 4; mov ebx, eax
-          ebx = new CBuffer256(); // decision X2 (ctor sub_43e618 = CBuffer256)
-          if (ebx !== 0) {                  // 0x46143e..0x461440: test ebx, ebx; je 0x46144b
-            ebx = ebx.initBuffer256();          // 0x461442..0x461449: mov ecx, ebx; call sub_43e618; mov ebx, eax
-          }
+          ebx = new CBuffer256().initBuffer256(); // decision X2 (ctor sub_43e618 = CBuffer256)
           if (ebx !== 0) {                  // 0x46144b..0x46144d: test ebx, ebx; je 0x46146c
             ebx.buildMsg79(0x1);           // 0x46144f..0x461453: push 1; mov ecx, ebx; call sub_43efd4
             eax = this.enqueuePacket(ebx);     // 0x461458..0x46145b: push ebx; mov ecx, esi; call sub_4611f3

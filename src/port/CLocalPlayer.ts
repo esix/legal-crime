@@ -63,11 +63,9 @@ export class CLocalPlayer extends CPlayer {
         return super.onTimerEvent(eventCode);
       }
       let esi: any = new CCommand_Id26();           // 0x4384a9..0x4384ab: push 0x28; call operator new
-      if (esi) {                            // 0x4384b5..0x4384b7: test esi, esi; je 0x4384ce
-        const eax_1 = this.world.getCategoryFactors();       // 0x4384b9..0x4384bc: ecx = [ebx+8]; call sub_438540
-        // 0x4384c1..0x4384c7: push eax; push [ebx+8]; ecx = esi; call sub_4287f0
-        esi = esi.initCommandId26(this.world, eax_1);
-      }
+      const eax_1 = this.world.getCategoryFactors();       // 0x4384b9..0x4384bc: ecx = [ebx+8]; call sub_438540
+      // 0x4384c1..0x4384c7: push eax; push [ebx+8]; ecx = esi; call sub_4287f0
+      esi = esi.initCommandId26(this.world, eax_1);
       // 0x4384ce..0x4384d7: push esi; lea ecx, [ebx+8]; [ebp-4] = ecx (&this->field_0x8, register-local
       // only, Players.md §1 "&+0x8"); ecx = [ecx]; call sub_43b297
       this.world.issueCommand(esi);

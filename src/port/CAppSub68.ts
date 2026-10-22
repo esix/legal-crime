@@ -265,10 +265,8 @@ export class CAppSub68 {
         // 0x43e3f7..0x43e404: push 0x11c; call operator new; add esp, 4; mov ebx, eax
         ebx = new CRefItem_48d620(); // decision X2 (ctor sub_43dee0 = CRefItem_48d620)
         eax = ebx;
-        if (ebx !== 0) {                    // 0x43e406..0x43e408: test ebx, ebx; je 0x43e414
-          ebx = ebx.initRefItem48d620(edi);       // 0x43e40a..0x43e412: push edi; mov ecx, ebx; call sub_43dee0; mov ebx, eax
-          eax = ebx;
-        }
+        ebx = ebx.initRefItem48d620(edi);       // 0x43e40a..0x43e412: push edi; mov ecx, ebx; call sub_43dee0; mov ebx, eax
+        eax = ebx;
         if (ebx !== 0) {                    // 0x43e414..0x43e416: test ebx, ebx; je 0x43e388
           return this.insertSorted(ebx);      // 0x43e41c..0x43e424: push ebx; mov ecx, esi; call sub_43e113; jmp 0x43e394
         }

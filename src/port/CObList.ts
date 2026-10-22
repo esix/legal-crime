@@ -32,10 +32,7 @@ export class CObList {
     // Returns the sub_41f3e0 result.
     /** Wrap pointer in a new list element and insert it with the given mode */
     insert(mode: any, item: any): any {
-        let ebx: any = new CRefItem_4777f8();  // 0x4169ec..0x4169f6: push 0xc; call operator new; add esp, 4; mov ebx, eax; decision X2 (ctor sub_417650 = CRefItem_4777f8)
-        if (ebx) {                          // 0x4169f8..0x4169fa: test ebx, ebx; je 0x416a08
-            ebx = ebx.initRefItem4777f8(item);    // 0x4169fc..0x416a06: push dword [ebp+0xc]; mov ecx, ebx; call sub_417650; mov ebx, eax
-        }
+        let ebx: any = new CRefItem_4777f8().initRefItem4777f8(item);  // 0x4169ec..0x4169f6: push 0xc; call operator new; add esp, 4; mov ebx, eax; decision X2 (ctor sub_417650 = CRefItem_4777f8)
         // 0x416a08..0x416a12: push ebx; push dword [ebp+8]; ecx = [ebp-4] + 4; call sub_41f3e0
         return this.items.insertItem(mode, ebx);
     }

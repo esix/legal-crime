@@ -194,10 +194,7 @@ export function winMain(hInstance, unused1, cmdLine, nCmdShow) {
             break;
     }
     // 0x41ec43..0x41ec50: push 0x10844; call operator new; add esp,4; mov ebx, eax
-    ebx = new CApp();
-    if (ebx !== 0) {                                    // 0x41ec52: test ebx,ebx; je 0x41ec5f
-        ebx = ebx.initApp();                          // 0x41ec56..0x41ec5d: mov ecx, ebx; call 0x419337; mov ebx, eax
-    }
+    ebx = new CApp().initApp(); // 0x41ec56..0x41ec5d: mov ecx, ebx; call 0x419337; mov ebx, eax
     G.data_477994 = ebx;                                // 0x41ec61: mov [0x477994], ebx
     if (ebx === 0) {                                    // 0x41ec5f: test ebx,ebx; 0x41ec67: jne 0x41ec72
         return 0;                                       // 0x41ec69: xor eax, eax; ret 0x10

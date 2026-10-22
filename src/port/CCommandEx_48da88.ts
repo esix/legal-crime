@@ -73,11 +73,7 @@ export class CCommandEx_48da88 extends CCommandEx {
         this.policeStation = eax_1;
         // 0x4461ce..0x4461d7: push eax; lea ecx,[ebx+8]; [ebp-8] = ecx; ecx = [ecx] (world); call sub_43ba34 (ret 4)
         const var_10 = this.world.findFreeUnrestrictedRoadCellNearObject(eax_1);   // 0x4461dc: mov [ebp-0x10], eax
-        let edi: any = new CCop2();           // 0x4461df..0x4461e6: push 0x44; call operator new; add esp, 4
-        if (edi) {                            // 0x4461e9..0x4461ed: mov edi, eax; test edi, edi; je 0x446200
-          // 0x4461ef..0x4461f9: push [ebp-0x10]; ecx = [ebp-8]; push [ecx] (world); ecx = edi; call sub_4459d0 (ret 8)
-          edi = edi.initCop2(this.world, var_10);    // 0x4461fe: mov edi, eax
-        }
+        let edi: any = new CCop2().initCop2(this.world, var_10);           // 0x4461df..0x4461e6: push 0x44; call operator new; add esp, 4
         this.policeCar = edi;                 // 0x446200..0x446203: lea ecx,[ebx+0x60]; mov [ecx], edi
         // 0x446205..0x44620e: push edi; edx = [ebp-8]; [ebp-4] = &this->+0x60; ecx = [edx] (world); call sub_43a990 (ret 4)
         this.world.registerObject(edi);

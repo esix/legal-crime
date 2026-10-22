@@ -474,21 +474,13 @@ export class CCharacter extends CMobileObject {
       if (target.isMobileObject()) {
         // 0x42a945..0x42a94c: push 0x60; call sub_46a378 (operator new); add esp, 4
         edi = new CCommand_Id23(); // decision X2 (ctor sub_4284b0 = CCommand_Id23, 0x483a60)
-        if (edi) {                          // 0x42a94f..0x42a953: mov edi, eax; test edi, edi; je 0x42a96f
-          // 0x42a955..0x42a95c: push 3; push ebx; ecx = esi; call [vt+0x12c] (pops nothing): 3 and ebx stay on the
-          // stack as sub_4284b0's 3rd/4th stack args (_abi.md §8 proven, 0x42a968)
-          const eax_12c = target.getHostObject();
-          // 0x42a962..0x42a968: push eax; push [ebx+8]; ecx = edi; call sub_4284b0 (ret 0x10); 0x42a96d: mov edi, eax
-          edi = edi.initCommandId23(this.world, eax_12c, this, 3);
-        }
+        const eax_12c = target.getHostObject();
+        // 0x42a962..0x42a968: push eax; push [ebx+8]; ecx = edi; call sub_4284b0 (ret 0x10); 0x42a96d: mov edi, eax
+        edi = edi.initCommandId23(this.world, eax_12c, this, 3);
         var_c = edi;                        // 0x42a96f: mov [ebp-0xc], edi; 0x42a972: jmp 0x42a997
       } else {
         // 0x42a974..0x42a97b: push 0x60; call sub_46a378 (operator new); add esp, 4
-        edi = new CCommand_Id23(); // decision X2
-        if (edi) {                          // 0x42a97e..0x42a982: mov edi, eax; test edi, edi; je 0x42a994
-          // 0x42a984..0x42a98d: push 3; push ebx; push esi; push [ebx+8]; ecx = edi; call sub_4284b0 (ret 0x10)
-          edi = edi.initCommandId23(this.world, target, this, 3); // 0x42a992: mov edi, eax
-        }
+        edi = new CCommand_Id23().initCommandId23(this.world, target, this, 3); // decision X2
         var_c = edi;                        // 0x42a994: mov [ebp-0xc], edi
       }
       // 0x42a997..0x42a9a5: lea eax,[ebp-8]; push eax; ecx = [ebx+8]; call sub_43c150; ecx = eax; call sub_403430
@@ -1784,11 +1776,7 @@ export class CCharacter extends CMobileObject {
         case 0x42c144: {                      // ---- 0x42c144 (fragment sub_42c144), table entries 11, 12 ----
           // The three case bodies are byte-identical apart from their addresses:
           // 0x42c0f2/0x42c11b/0x42c144: push 0x28; call sub_46a378 (operator new); add esp, 4; mov ebx, eax
-          let ebx_o: any = new CCommand_Id24();   // decision X2 (ctor sub_428752 = CCommand_Id24)
-          if (ebx_o) {                        // 0x42c0fe/0x42c127/0x42c150: test ebx, ebx; je 0x42c110/0x42c139/0x42c162
-            // 0x42c102..0x42c109 (0x42c12b.., 0x42c154..): push edi; push esi; push [esi+8]; ecx = ebx; call sub_428752
-            ebx_o = ebx_o.initCommandId24(this.world, this, di);   // ret 0xc; mov ebx, eax
-          }
+          let ebx_o: any = new CCommand_Id24().initCommandId24(this.world, this, di);   // decision X2 (ctor sub_428752 = CCommand_Id24)
           // 0x42c110..0x42c114 (0x42c139.., 0x42c162..): push ebx; ecx = [esi+8]; call sub_43b297 (ret 4)
           return this.world.issueCommand(ebx_o);   // 0x42c119/0x42c142: jmp 0x42c16b; ret 4 (eax = its result)
         }
@@ -1880,22 +1868,14 @@ export class CCharacter extends CMobileObject {
           }
           if (toC4ad) {
             // ---- 0x42c4ad ---- push 0x60; call sub_46a378 (operator new); add esp, 4; mov ebx, eax
-            let ebx_o: any = new CCommand_Id38();   // decision X2 (ctor sub_42fc30 = CCommand_Id38)
-            if (ebx_o) {                      // 0x42c4b9..0x42c4bb: test ebx, ebx; je 0x42c4cd
-              // 0x42c4bd..0x42c4c6: push 2; push esi; push edi; push [esi+8]; ecx = ebx; call sub_42fc30 (ret 0x10)
-              ebx_o = ebx_o.initCommandId38(this.world, edi, this, 2);   // 0x42c4cb: mov ebx, eax
-            }
+            let ebx_o: any = new CCommand_Id38().initCommandId38(this.world, edi, this, 2);   // decision X2 (ctor sub_42fc30 = CCommand_Id38)
             // 0x42c4cd..0x42c4d1: push ebx; ecx = [esi+8]; call sub_43b297 (ret 4); 0x42c4d6: jmp 0x42c4a4
             return this.world.issueCommand(ebx_o);
           }
           // ---- 0x42c291 ---- ecx = esi; call [vt+0x18c]; cmp eax, 0xb; je 0x42c4d8
           if (this.getUnitType() === 0xb) {
             // ---- 0x42c4d8 ---- push 0x60; call sub_46a378 (operator new); add esp, 4; mov ebx, eax
-            let ebx_o: any = new CCommand_Id40();   // decision X2 (ctor sub_42fc60 = CCommand_Id40)
-            if (ebx_o) {                      // 0x42c4e4..0x42c4e6: test ebx, ebx; je 0x42c4f8
-              // 0x42c4e8..0x42c4f1: push 0; push esi; push edi; push [esi+8]; ecx = ebx; call sub_42fc60 (ret 0x10)
-              ebx_o = ebx_o.initCommandId40(this.world, edi, this, 0);   // 0x42c4f6: mov ebx, eax
-            }
+            let ebx_o: any = new CCommand_Id40().initCommandId40(this.world, edi, this, 0);   // decision X2 (ctor sub_42fc60 = CCommand_Id40)
             // 0x42c4f8..0x42c4fc: push ebx; ecx = [esi+8]; call sub_43b297 (ret 4); 0x42c501: jmp 0x42c4a4
             return this.world.issueCommand(ebx_o);
           }
@@ -1908,11 +1888,7 @@ export class CCharacter extends CMobileObject {
               // 0x42c2c2..0x42c2cd: call [vt+0xa0] (on [esi+0x14]); test ax, ax; je 0x42c2fd
               if (lo16u(ecx_p.isBribePanelEnabled()) !== 0) {
                 // 0x42c2cf..0x42c2d9: push 0x64; call sub_46a378 (operator new); add esp, 4; mov ebx, eax
-                let ebx_o: any = new CCommand_Id34();   // decision X2 (ctor sub_428bc8 = CCommand_Id34)
-                if (ebx_o) {                  // 0x42c2db..0x42c2dd: test ebx, ebx; je 0x42c2ef
-                  // 0x42c2df..0x42c2e8: push esi; push [ebp-0x14]; push [esi+8]; ecx = ebx; call sub_428bc8 (ret 0xc)
-                  ebx_o = ebx_o.initCommandId34(this.world, var_14, this);   // 0x42c2ed: mov ebx, eax
-                }
+                let ebx_o: any = new CCommand_Id34().initCommandId34(this.world, var_14, this);   // decision X2 (ctor sub_428bc8 = CCommand_Id34)
                 // 0x42c2ef..0x42c2f3: push ebx; ecx = [esi+8]; call sub_43b297 (ret 4); 0x42c2f8: jmp 0x42c4a4
                 return this.world.issueCommand(ebx_o);
               }
@@ -1921,19 +1897,11 @@ export class CCharacter extends CMobileObject {
           // ---- 0x42c2fd ----
           if (this.unitType !== 3) {         // 0x42c2fd..0x42c304: cmp dword [esi+0xb0], 3; je 0x42c330
             // 0x42c306..0x42c312: push 0x60; call sub_46a378; add esp, 4; test eax, eax; mov [ebp-0x10], eax
-            let var_10: any = new CCommand_Id23();   // decision X2 (ctor sub_4284b0 = CCommand_Id23)
-            if (var_10) {                     // 0x42c315: je 0x42c328
-              // 0x42c317..0x42c320: push 2; push esi; push edi; push [esi+8]; ecx = eax; call sub_4284b0 (ret 0x10)
-              var_10 = var_10.initCommandId23(this.world, edi, this, 2);   // 0x42c325: mov [ebp-0x10], eax
-            }
+            let var_10: any = new CCommand_Id23().initCommandId23(this.world, edi, this, 2);   // decision X2 (ctor sub_4284b0 = CCommand_Id23)
             ebx = var_10;                     // 0x42c328: mov ebx, [ebp-0x10]; 0x42c32b: jmp 0x42c3b0
           } else {
             // 0x42c330..0x42c33c: push 0x60; call sub_46a378; add esp, 4; test eax, eax; mov [ebp-0xc], eax
-            let var_c: any = new CCommand_Id23();    // decision X2 (ctor sub_4284b0 = CCommand_Id23)
-            if (var_c) {                      // 0x42c33f: je 0x42c352
-              // 0x42c341..0x42c34a: push 0; push esi; push edi; push [esi+8]; ecx = eax; call sub_4284b0 (ret 0x10)
-              var_c = var_c.initCommandId23(this.world, edi, this, 0);     // 0x42c34f: mov [ebp-0xc], eax
-            }
+            let var_c: any = new CCommand_Id23().initCommandId23(this.world, edi, this, 0);    // decision X2 (ctor sub_4284b0 = CCommand_Id23)
             ebx = var_c;                      // 0x42c352: mov ebx, [ebp-0xc]; 0x42c355: jmp 0x42c3b0
           }
           // ---- 0x42c3b0 ---- push ebx; ecx = [esi+8]; call sub_43b297 (ret 4); 0x42c3b9: jmp 0x42c4a4
@@ -1943,19 +1911,11 @@ export class CCharacter extends CMobileObject {
           // 0x42c357..0x42c362: mov ecx, 3; cmp dword [esi+0xb0], ecx; je 0x42c38b
           if (this.unitType !== 3) {
             // 0x42c364..0x42c370: push 0x60; call sub_46a378; add esp, 4; test eax, eax; mov [ebp-8], eax
-            let var_8: any = new CCommand_Id23();    // decision X2 (ctor sub_4284b0 = CCommand_Id23)
-            if (var_8) {                      // 0x42c373: je 0x42c386
-              // 0x42c375..0x42c37e: push 3; push esi; push edi; push [esi+8]; ecx = eax; call sub_4284b0 (ret 0x10)
-              var_8 = var_8.initCommandId23(this.world, edi, this, 3);     // 0x42c383: mov [ebp-8], eax
-            }
+            let var_8: any = new CCommand_Id23().initCommandId23(this.world, edi, this, 3);    // decision X2 (ctor sub_4284b0 = CCommand_Id23)
             ebx = var_8;                      // 0x42c386: mov ebx, [ebp-8]; 0x42c389: jmp 0x42c3b0
           } else {
             // 0x42c38b..0x42c397: push 0x60; call sub_46a378; add esp, 4; test eax, eax; mov [ebp-4], eax
-            let var_4: any = new CCommand_Id23();    // decision X2 (ctor sub_4284b0 = CCommand_Id23)
-            if (var_4) {                      // 0x42c39a: je 0x42c3ad
-              // 0x42c39c..0x42c3a5: push 1; push esi; push edi; push [esi+8]; ecx = eax; call sub_4284b0 (ret 0x10)
-              var_4 = var_4.initCommandId23(this.world, edi, this, 1);     // 0x42c3aa: mov [ebp-4], eax
-            }
+            let var_4: any = new CCommand_Id23().initCommandId23(this.world, edi, this, 1);    // decision X2 (ctor sub_4284b0 = CCommand_Id23)
             ebx = var_4;                      // 0x42c3ad: mov ebx, [ebp-4]
           }
           // ---- 0x42c3b0 ---- push ebx; ecx = [esi+8]; call sub_43b297 (ret 4); 0x42c3b9: jmp 0x42c4a4
@@ -1963,54 +1923,34 @@ export class CCharacter extends CMobileObject {
         }
         case 0x42c3be: {                      // ---- 0x42c3be (fragment sub_42c3be, table entry 5) ----
           // 0x42c3be..0x42c3c8: push 0x60; call sub_46a378 (operator new); add esp, 4; mov ebx, eax
-          let ebx_o: any = new CCommand_Id23();   // decision X2 (ctor sub_4284b0 = CCommand_Id23)
-          if (ebx_o) {                        // 0x42c3ca..0x42c3cc: test ebx, ebx; je 0x42c3de
-            // 0x42c3ce..0x42c3d7: push 0; push esi; push edi; push [esi+8]; ecx = ebx; call sub_4284b0 (ret 0x10)
-            ebx_o = ebx_o.initCommandId23(this.world, edi, this, 0);   // 0x42c3dc: mov ebx, eax
-          }
+          let ebx_o: any = new CCommand_Id23().initCommandId23(this.world, edi, this, 0);   // decision X2 (ctor sub_4284b0 = CCommand_Id23)
           // 0x42c3de..0x42c3e2: push ebx; ecx = [esi+8]; call sub_43b297 (ret 4); 0x42c3e7: jmp 0x42c4a4
           return this.world.issueCommand(ebx_o);
         }
         case 0x42c3ec: {                      // ---- 0x42c3ec (fragment sub_42c3ec, table entry 6) ----
           // 0x42c3ec..0x42c3f6: push 0x60; call sub_46a378 (operator new); add esp, 4; mov ebx, eax
-          let ebx_o: any = new CCommand_Id23();   // decision X2 (ctor sub_4284b0 = CCommand_Id23)
-          if (ebx_o) {                        // 0x42c3f8..0x42c3fa: test ebx, ebx; je 0x42c40c
-            // 0x42c3fc..0x42c405: push 1; push esi; push edi; push [esi+8]; ecx = ebx; call sub_4284b0 (ret 0x10)
-            ebx_o = ebx_o.initCommandId23(this.world, edi, this, 1);   // 0x42c40a: mov ebx, eax
-          }
+          let ebx_o: any = new CCommand_Id23().initCommandId23(this.world, edi, this, 1);   // decision X2 (ctor sub_4284b0 = CCommand_Id23)
           // 0x42c40c..0x42c410: push ebx; ecx = [esi+8]; call sub_43b297 (ret 4); 0x42c415: jmp 0x42c4a4
           return this.world.issueCommand(ebx_o);
         }
         case 0x42c41a: {                      // ---- 0x42c41a (fragment sub_42c41a, table entry 4) ----
           // 0x42c41a..0x42c424: push 0x60; call sub_46a378 (operator new); add esp, 4; mov ebx, eax
-          let ebx_o: any = new CCommand_Id23();   // decision X2 (ctor sub_4284b0 = CCommand_Id23)
-          if (ebx_o) {                        // 0x42c426..0x42c428: test ebx, ebx; je 0x42c43a
-            // 0x42c42a..0x42c433: push 4; push esi; push edi; push [esi+8]; ecx = ebx; call sub_4284b0 (ret 0x10)
-            ebx_o = ebx_o.initCommandId23(this.world, edi, this, 4);   // 0x42c438: mov ebx, eax
-          }
+          let ebx_o: any = new CCommand_Id23().initCommandId23(this.world, edi, this, 4);   // decision X2 (ctor sub_4284b0 = CCommand_Id23)
           // 0x42c43a..0x42c43e: push ebx; ecx = [esi+8]; call sub_43b297 (ret 4); 0x42c443: jmp 0x42c4a4
           return this.world.issueCommand(ebx_o);
         }
         case 0x42c445: {                      // ---- 0x42c445 (table entry 2) ----
           // 0x42c445..0x42c44f: push 0x64; call sub_46a378 (operator new); add esp, 4; mov ebx, eax
-          let ebx_o: any = new CCommand_Id34();   // decision X2 (ctor sub_428bc8 = CCommand_Id34)
-          if (ebx_o) {                        // 0x42c451..0x42c453: test ebx, ebx; je 0x42c465
-            // 0x42c455..0x42c45e: push esi; push [ebp-0x14]; push [esi+8]; ecx = ebx; call sub_428bc8 (ret 0xc)
-            ebx_o = ebx_o.initCommandId34(this.world, var_14, this);   // 0x42c463: mov ebx, eax
-          }
+          let ebx_o: any = new CCommand_Id34().initCommandId34(this.world, var_14, this);   // decision X2 (ctor sub_428bc8 = CCommand_Id34)
           // 0x42c465..0x42c469: push ebx; ecx = [esi+8]; call sub_43b297 (ret 4); 0x42c46e: jmp 0x42c4a4
           return this.world.issueCommand(ebx_o);
         }
         case 0x42c470: {                      // ---- 0x42c470 (table entry 8) ----
           // 0x42c470..0x42c47a: push 0x68; call sub_46a378 (operator new); add esp, 4; mov ebx, eax
           let ebx_o: any = new CCommand_Id39();   // decision X2 (ctor sub_4292e0 = CCommand_Id39)
-          if (ebx_o) {                        // 0x42c47c..0x42c47e: test ebx, ebx; je 0x42c49b
-            // 0x42c480: push [ebp-0x14] (survives vt[0x12c], which pops nothing; _abi.md §8: sub_42c1f6 0x42c494)
-            // 0x42c483..0x42c487: ecx = esi; call [vt+0x12c]
-            const eax_h = this.getHostObject();
-            // 0x42c48d..0x42c494: push eax; push esi; push [esi+8]; ecx = ebx; call sub_4292e0 (ret 0x10)
-            ebx_o = ebx_o.initCommandId39(this.world, this, eax_h, var_14);   // 0x42c499: mov ebx, eax
-          }
+          const eax_h = this.getHostObject();
+          // 0x42c48d..0x42c494: push eax; push esi; push [esi+8]; ecx = ebx; call sub_4292e0 (ret 0x10)
+          ebx_o = ebx_o.initCommandId39(this.world, this, eax_h, var_14);   // 0x42c499: mov ebx, eax
           // 0x42c49b..0x42c49f: push ebx; ecx = [esi+8]; call sub_43b297 (ret 4)
           return this.world.issueCommand(ebx_o);   // 0x42c4a4..0x42c4aa: ret 8
         }
@@ -2075,11 +2015,7 @@ export class CCharacter extends CMobileObject {
         }
         // ---- 0x42c686 ----
         // 0x42c686..0x42c68d: push 0x78; call sub_46a378 (operator new); add esp, 4
-        esi = new CCommandEx_48da88();   // decision X2 (ctor sub_4460c5 = CCommandEx_48da88)
-        if (esi) {                            // 0x42c690..0x42c694: mov esi, eax; test esi, esi; je 0x42c6a5
-          // 0x42c696..0x42c69e: push 1; push ebx; push [ebx+8]; ecx = esi; call sub_4460c5 (ret 0xc); 0x42c6a3: mov esi, eax
-          esi = esi.initCommandEx48da88(this.world, this, 1);
-        }
+        esi = new CCommandEx_48da88().initCommandEx48da88(this.world, this, 1);   // decision X2 (ctor sub_4460c5 = CCommandEx_48da88)
         // 0x42c6a5..0x42c6af: lea ecx,[ebp-0x104]; push ecx; ecx = [ebx+8]; call sub_43c150 (ret 4); 0x42c6b4: push dword [eax]
         const t = this.world.copyGameTimeTo(var_104).field_0x0;
         // 0x42c6b6..0x42c6bc: push 1; push esi; ecx = [ebx+8]; call sub_43af10 (ret 0xc); 0x42c6c1: jmp 0x42c5ed

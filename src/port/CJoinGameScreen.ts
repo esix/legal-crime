@@ -567,10 +567,7 @@ export class CJoinGameScreen {
         var_14.bltFast(ro_i32(0x477890), ro_i32(0x477894), this.buttonSurface, var_24, 0x11);
         if (var_10 !== 0) {                               // 0x418656..0x41865a: cmp dword [ebp-0x10], 0x0; je 0x4186fc
           // 0x418660..0x41866d: push 0x10c; call sub_46a378 (operator new); add esp, 4; mov ebx, eax
-          let ebx: any = new CPacket();
-          if (ebx !== 0) {                                // 0x41866f..0x418671: test ebx, ebx; je 0x41867c
-            ebx = ebx.initPacket();                        // 0x418673..0x41867a: mov ecx, ebx; call sub_442b70; mov ebx, eax
-          }
+          let ebx: any = new CPacket().initPacket(); // 0x418673..0x41867a: mov ecx, ebx; call sub_442b70; mov ebx, eax
           if (ebx !== 0) {                                // 0x41867c..0x41867e: test ebx, ebx; je 0x4186fc
             const cx = lo16s(this.playerSlotId);             // 0x418680: mov cx, word [esi+0xf8] (signed 16-bit test below)
             if (cx > 0) {                                 // 0x418687..0x41868a: test cx, cx; jle 0x4186b8 (signed 16-bit)
@@ -707,13 +704,10 @@ export class CJoinGameScreen {
           // 0x4188d6..0x4188e3: push 0x6c4; call sub_46a378 (operator new); add esp, 4; mov ebx, eax
           ebx = new CInfoWindow();
           eax = ebx;
-          if (ebx !== 0) {                                // 0x4188e5..0x4188e7: test ebx, ebx; je 0x418903
-            // 0x4188e9..0x4188f4: push 0x1; push 0x8; push 0x8; ecx = 0x4a0cc0; call sub_467000 (pops 2)
-            const str = G.data_4a0cc0.getString(8, 8);
-            // 0x4188f9..0x418901: push eax; mov ecx, ebx; call sub_447a41 (s0 = str, s1 = 1 pushed @0x4188e9); mov ebx, eax
-            ebx = ebx.initInfoWindow(str, 1);
-            eax = ebx;
-          }
+          const str = G.data_4a0cc0.getString(8, 8);
+          // 0x4188f9..0x418901: push eax; mov ecx, ebx; call sub_447a41 (s0 = str, s1 = 1 pushed @0x4188e9); mov ebx, eax
+          ebx = ebx.initInfoWindow(str, 1);
+          eax = ebx;
           var_10 = ebx;                                   // 0x418903: mov [ebp-0x10], ebx
           if (ebx === 0) break;                           // 0x418906..0x418908: test ebx, ebx; je 0x418af8
           // 0x41890e..0x41891c: ecx = [0x477994]; call sub_407820; push eax; mov ecx, ebx; call sub_447c10
@@ -733,10 +727,8 @@ export class CJoinGameScreen {
             // 0x418971..0x41897e: push 0x10c; call sub_46a378 (operator new); add esp, 4; mov ebx, eax
             ebx = new CPacket();
             eax = ebx;
-            if (ebx !== 0) {                              // 0x418980..0x418982: test ebx, ebx; je 0x41898d
-              ebx = ebx.initPacket();                      // 0x418984..0x41898b: mov ecx, ebx; call sub_442b70; mov ebx, eax
-              eax = ebx;
-            }
+            ebx = ebx.initPacket();                      // 0x418984..0x41898b: mov ecx, ebx; call sub_442b70; mov ebx, eax
+            eax = ebx;
             if (ebx !== 0) {                              // 0x41898d..0x41898f: test ebx, ebx; je 0x418a0d
               const cx = lo16s(this.playerSlotId);           // 0x418991: mov cx, word [esi+0xf8] (signed 16-bit test below)
               if (cx > 0) {                               // 0x418998..0x41899b: test cx, cx; jle 0x4189c9 (signed 16-bit)
@@ -788,13 +780,10 @@ export class CJoinGameScreen {
           // 0x418a57..0x418a64: push 0x6c4; call sub_46a378 (operator new); add esp, 4; mov ebx, eax
           ebx = new CInfoWindow();
           eax = ebx;
-          if (ebx !== 0) {                                // 0x418a66..0x418a68: test ebx, ebx; je 0x418a84
-            // 0x418a6a..0x418a75: push 0x1; push 0xd; push 0x8; ecx = 0x4a0cc0; call sub_467000 (pops 2)
-            const str = G.data_4a0cc0.getString(8, 0xd);
-            // 0x418a7a..0x418a82: push eax; mov ecx, ebx; call sub_447a41 (s0 = str, s1 = 1 pushed @0x418a6a); mov ebx, eax
-            ebx = ebx.initInfoWindow(str, 1);
-            eax = ebx;
-          }
+          const str = G.data_4a0cc0.getString(8, 0xd);
+          // 0x418a7a..0x418a82: push eax; mov ecx, ebx; call sub_447a41 (s0 = str, s1 = 1 pushed @0x418a6a); mov ebx, eax
+          ebx = ebx.initInfoWindow(str, 1);
+          eax = ebx;
           var_10 = ebx;                                   // 0x418a84: mov [ebp-0x10], ebx
           if (ebx === 0) break;                           // 0x418a87..0x418a89: test ebx, ebx; je 0x418af8
           // 0x418a8b..0x418a99: ecx = [0x477994]; call sub_407820; push eax; mov ecx, ebx; call sub_447c10

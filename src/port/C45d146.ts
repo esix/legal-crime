@@ -58,11 +58,7 @@ export class C45d146 {
           // 0x45d1bf..0x45d1c8: ecx = ebx; call [vt+0x54]; test eax, eax; je 0x45d20b
           if (ebx !== var_18 && ebx.isAlive() !== 0) {
             // 0x45d1ca..0x45d1d4: push 0x18; call sub_46a378 (operator new); add esp, 0x4; mov esi, eax
-            let esi: any = new CRefItem_48e390();
-            if (esi !== 0) {                              // 0x45d1d6..0x45d1d8: test esi, esi; je 0x45d1ea
-              // 0x45d1da..0x45d1e8: push dword [this+0x8]; push ebx; ecx = esi; call sub_45d0b0; mov esi, eax
-              esi = esi.initRefItem48e390(ebx, this.world);
-            }
+            let esi: any = new CRefItem_48e390().initRefItem48e390(ebx, this.world);
             if (esi !== 0) {                              // 0x45d1ea..0x45d1ec: test esi, esi; je 0x45d20b
               // 0x45d1ee..0x45d1f9: push esi; push 0x8; ecx = [ebp-0x4]; call sub_41f3e0; cmp ax, 0x1; je 0x45d227
               if (lo16u(var_4.insertItem(8, esi)) === 1) {
