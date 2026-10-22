@@ -374,10 +374,10 @@ export class C4644a1 {
         return eax;                                       // 0x464e2e: eax = 0
       }
       eax = this;                                       // 0x464b82: mov eax, [ebp-0x28]
-      if (eax.field_0x0 === 0) {                          // 0x464b85..0x464b88: cmp dword [eax], 0x0; je 0x464e2e
+      if (eax.backgroundSurface === 0) {                          // 0x464b85..0x464b88: cmp dword [eax], 0x0; je 0x464e2e
         return eax;                                       // 0x464e2e: eax = this
       }
-      if (eax.field_0x4 === 0) {                          // 0x464b8e..0x464b92: cmp dword [eax+0x4], 0x0; je 0x464e2e
+      if (eax.buttonSurface === 0) {                          // 0x464b8e..0x464b92: cmp dword [eax+0x4], 0x0; je 0x464e2e
         return eax;                                       // 0x464e2e: eax = this
       }
       let ebx: any;
@@ -403,8 +403,8 @@ export class C4644a1 {
       // 0x464bee..0x464c0e: push 0x11; push &rect; push dword [ebx+0x4]; push dword [0x49145c]; push dword [0x491458];
       //                     push [ebp-0x14]; esi = [ebp-0x14]; edi = [esi]; call [edi+0x1c] (BltFast; result unused)
       const esi = var_14;
-      esi.bltFast(ro_i32(0x491458), ro_i32(0x49145c), ebx.field_0x4, var_24, 0x11);
-      eax = ebx.field_0xc;                                // 0x464c11: mov eax, [ebx+0xc]
+      esi.bltFast(ro_i32(0x491458), ro_i32(0x49145c), ebx.buttonSurface, var_24, 0x11);
+      eax = ebx.hoveredButton;                                // 0x464c11: mov eax, [ebx+0xc]
       if (eax === 0) {                                    // 0x464c14..0x464c16: test eax, eax; je 0x464c1f
         var_24.field_0x0 = 0;                             // 0x464c1f..0x464c21: xor eax, eax; mov [ebp-0x24], eax
         var_24.field_0x4 = 0;                             // 0x464c24: mov [ebp-0x20], eax
@@ -431,7 +431,7 @@ export class C4644a1 {
       var_24.field_0x8 = 0x303;                           // 0x464cab: mov dword [ebp-0x1c], 0x303
       var_24.field_0xc = 0x1a3;                           // 0x464cb2: mov dword [ebp-0x18], 0x1a3
       eax = this;                                       // 0x464cb9: mov eax, [ebp-0x28]
-      if ((eax.field_0x10 | 0) > 0) {                     // 0x464cbc..0x464cc1: xor ecx, ecx; cmp [eax+0x10], ecx; jle 0x464cfd (signed)
+      if ((eax.selectedScenario | 0) > 0) {                     // 0x464cbc..0x464cc1: xor ecx, ecx; cmp [eax+0x10], ecx; jle 0x464cfd (signed)
         // 0x464cc3..0x464cc5: esi = this+0x10 (re-read per pass as [esi])
         let ebx_1: any = 0;                                    // 0x464cc8: mov ebx, ecx (0)
         let ecx: any;
@@ -440,7 +440,7 @@ export class C4644a1 {
           //                     push [ebp-0x14]; call [[ebp-0x14]+0x1c] (BltFast; result unused)
           var_14.bltFast(0x2de, (0x195 - ebx_1) | 0, this.backgroundSurface, var_24, 0x10);
           ebx_1 = (ebx_1 + 7) | 0;                        // 0x464ced..0x464cf2: mov ecx, 0x7; add ebx, ecx
-          ecx = Math.imul(eax.field_0x10, 7);             // 0x464cf4..0x464cf6: ecx = [esi]; imul ecx, ecx, 0x7
+          ecx = Math.imul(eax.selectedScenario, 7);             // 0x464cf4..0x464cf6: ecx = [esi]; imul ecx, ecx, 0x7
         } while (ecx > ebx_1);                            // 0x464cf9..0x464cfb: cmp ecx, ebx; jg 0x464cca (signed)
       }
       // 0x464cfd

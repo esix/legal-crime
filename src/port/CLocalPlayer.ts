@@ -51,7 +51,7 @@ export class CLocalPlayer extends CPlayer {
       // 0x438467..0x43846b: push eax; lea ecx, [ebp-4]; call sub_402cb0
       const eax_4 = var_4.setValue(eax_3);
       // 0x438470..0x438478: push dword [eax]; push 0x65; push ebx; ecx = [ebx+8]; call sub_43af10
-      this.world.scheduleEvent(this, 0x65, eax_4.field_0x0);
+      this.world.scheduleEvent(this, 0x65, eax_4.value);
       return super.onAddedToWorld();              // 0x43847d..0x43847f: ecx = ebx; call sub_430980 (its eax is returned)
     }
 
@@ -81,15 +81,15 @@ export class CLocalPlayer extends CPlayer {
       const ecx = Math.imul(eax_2, 0x1e);   // 0x4384e1: imul ecx, eax, 0x1e
       // 0x4384e4..0x4384e8: push ecx; lea ecx, [ebp-0xc]; call sub_402cb0
       const eax_3 = var_c.setValue(ecx);
-      const s1 = eax_3.field_0x0;           // 0x4384ed: push dword [eax] (becomes sub_402d20's 2nd slot)
+      const s1 = eax_3.value;           // 0x4384ed: push dword [eax] (becomes sub_402d20's 2nd slot)
       // 0x4384ef..0x4384f8: lea ecx, [ebp-0x10]; push ecx; ecx = [[ebp-4]] (world); call sub_43c150
       const eax_4 = this.world.copyGameTimeTo(var_10);
       // 0x4384fd..0x438504: push dword [eax]; call sub_402d20 (cdecl); add esp, 8
-      const eax_5 = addGameTime(eax_4.field_0x0, s1);
+      const eax_5 = addGameTime(eax_4.value, s1);
       // 0x438507..0x43850b: push eax; lea ecx, [ebp-8]; call sub_402cb0
       const eax_6 = var_8.setValue(eax_5);
       // 0x438510..0x43851a: push dword [eax]; push 0x65; push ebx; ecx = [[ebp-4]] (world); call sub_43af10
-      this.world.scheduleEvent(this, 0x65, eax_6.field_0x0);
+      this.world.scheduleEvent(this, 0x65, eax_6.value);
       return 1;                             // 0x43851f: mov eax, 0x1
     }
 

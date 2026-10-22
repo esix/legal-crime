@@ -61,7 +61,7 @@ export class CCommand_Id34 extends CCommand_Id23 {
       // 0x428ca3..0x428cac: push eax; call sub_416790 (no inputs, returns 0x3c); mov ecx, eax; pop eax; add eax, ecx
       const eax_8 = (eax_7 + getBaseTimeInterval()) | 0;
       // 0x428cae..0x428cb7: push eax; lea ecx,[ebp-8]; call sub_402cb0 (ret 4); push dword [eax]
-      const var_1c = var_8.setValue(eax_8).field_0x0;
+      const var_1c = var_8.setValue(eax_8).value;
       // 0x428cb9..0x428cc2: push 0x3ea; push ebx; ecx = [ebx+8] (world); call sub_43af10 (ret 0xc)
       return this.world.scheduleEvent(this, 0x3ea, var_1c);  // 0x428cc7: jmp 0x428cd0 (eax = its result)
     }

@@ -78,22 +78,22 @@ export class CBusinessBuilding extends CStaticObject {
       super.onAddedToWorld();                     // 0x420d89..0x420d8b: ecx = ebx; call sub_438630
       // 0x420d90..0x420d9c: lea eax,[ebp-0x18]; push eax; lea eax,[ebx+8]; ecx = [eax]; [ebp-4] = eax
       // (&this->field_0x8, only dereferenced below); call sub_43c150 (ret 4); 0x420da1: push dword [eax]
-      const s2_1 = this.world.copyGameTimeTo(var_18).field_0x0;
+      const s2_1 = this.world.copyGameTimeTo(var_18).value;
       // 0x420da3..0x420dab: push 1; push ebx; ecx = *[ebp-4] (= [ebx+8]); call sub_43af10 (ret 0xc)
       this.world.scheduleEvent(this, 1, s2_1);
       const eax_1 = getMinutesPerWeek();           // 0x420db0: call sub_402cd0 (no inputs)
       // 0x420db5..0x420dbe: push eax; lea ecx,[ebp-0x10]; call sub_402cb0 (ret 4); push dword [eax]
       // (this dword stays on the stack as sub_402d20's 2nd cdecl arg, _abi.md §8)
-      const s1_2 = var_10.setValue(eax_1).field_0x0;
+      const s1_2 = var_10.setValue(eax_1).value;
       // 0x420dc0..0x420dce: lea eax,[ebp-0x14]; push eax; ecx = *[ebp-4]; call sub_43c150 (ret 4); push dword [eax]
-      const s0_2 = this.world.copyGameTimeTo(var_14).field_0x0;
+      const s0_2 = this.world.copyGameTimeTo(var_14).value;
       const eax_2 = addGameTime(s0_2, s1_2); // 0x420dd0..0x420dd5: call sub_402d20 (cdecl); add esp, 8
       // 0x420dd8..0x420de1: push eax; lea ecx,[ebp-0xc]; call sub_402cb0 (ret 4); push dword [eax]
-      const s2_2 = var_c.setValue(eax_2).field_0x0;
+      const s2_2 = var_c.setValue(eax_2).value;
       // 0x420de3..0x420deb: push 2; push ebx; ecx = *[ebp-4]; call sub_43af10 (ret 0xc)
       this.world.scheduleEvent(this, 2, s2_2);
       // 0x420df0..0x420dfe: lea eax,[ebp-8]; push eax; ecx = *[ebp-4]; call sub_43c150 (ret 4); push dword [eax]
-      const s2_3 = this.world.copyGameTimeTo(var_8).field_0x0;
+      const s2_3 = this.world.copyGameTimeTo(var_8).value;
       // 0x420e00..0x420e08: push 4; push ebx; ecx = *[ebp-4]; call sub_43af10 (ret 0xc)
       this.world.scheduleEvent(this, 4, s2_3);
       // 0x420e0d..0x420e15: push 0; push ebx; ecx = *[ebp-4]; call sub_43ae61 (ret 8)
@@ -180,12 +180,12 @@ export class CBusinessBuilding extends CStaticObject {
         const eax_1 = getBaseTimeInterval();         // 0x420f3b: call sub_416790 (no inputs)
         // 0x420f40..0x420f49: push eax; lea ecx,[ebp-0x34]; call sub_402cb0 (ret 4); push dword [eax]
         // (this dword stays on the stack as sub_402d20's 2nd cdecl arg, _abi.md §8)
-        const s1 = var_34.setValue(eax_1).field_0x0;
+        const s1 = var_34.setValue(eax_1).value;
         // 0x420f4b..0x420f57: lea eax,[ebp-0x38]; push eax; ecx = [esi+8]; call sub_43c150 (ret 4); push dword [eax]
-        const s0 = this.world.copyGameTimeTo(var_38).field_0x0;
+        const s0 = this.world.copyGameTimeTo(var_38).value;
         const eax_2 = addGameTime(s0, s1);   // 0x420f59..0x420f5e: call sub_402d20 (cdecl); add esp, 8
         // 0x420f61..0x420f6a: push eax; lea ecx,[ebp-0x30]; call sub_402cb0 (ret 4); push dword [eax]
-        const s2 = var_30.setValue(eax_2).field_0x0;
+        const s2 = var_30.setValue(eax_2).value;
         // 0x420f6c..0x420f72: push 4; push esi; ecx = [esi+8]; call sub_43af10 (ret 0xc); 0x420f77: jmp 0x421011
         this.world.scheduleEvent(this, 4, s2);
         return 1;                           // 0x421011: mov eax, 1
@@ -2021,7 +2021,7 @@ export class CBusinessBuilding extends CStaticObject {
       const eax_2 = var_8.setValue(eax_1);
       // 0x4237c7..0x4237d2: push dword [eax]; push dword [this+0xd0]; call sub_402d20 (cdecl; its 2 slots are
       // removed by the add esp, 0x8 at 0x4237f6)
-      const eax_3 = addGameTime(this.lastDamageTime.field_0x0, eax_2.field_0x0);
+      const eax_3 = addGameTime(this.lastDamageTime.value, eax_2.value);
       // 0x4237d7: push eax (kept on the stack; popped at 0x4237f0)
       // 0x4237d8..0x4237e2: lea ecx, [ebp-0x4]; push ecx; ecx = [this+8]; call sub_43c150 (ret 4)
       const eax_4 = this.world.copyGameTimeTo(var_4);
@@ -2040,7 +2040,7 @@ export class CBusinessBuilding extends CStaticObject {
       // 0x423816..0x42381d: lea eax, [ebp-0x8]; push eax; ecx = [this+8]; call sub_43c150
       const eax_1 = this.world.copyGameTimeTo(var_8);
       // 0x423822..0x42382e: push dword [eax]; lea eax, [ebp-0x4]; push eax; lea ecx, [this+0xd0]; call sub_420a90
-      return this.lastDamageTime.setValueAndCopyTo(var_4, eax_1.field_0x0);
+      return this.lastDamageTime.setValueAndCopyTo(var_4, eax_1.value);
     }
 
     // Port of sub_423840 — PseudoC-result/sub_423840.c; ghidra fcn.00423840.c (absent); disasm 0x423840
@@ -2225,13 +2225,13 @@ export class CBusinessBuilding extends CStaticObject {
       this.hitPoints = CBusinessBuilding.prototype.getMaxHitPoints.call(this) & 0xffff;
       this.currentCommand = 0;                  // 0x420d18: mov dword [ebx+0xc4], 0
       // 0x420d22..0x420d2c: push 0; lea ecx,[ebp-0x10]; call sub_402cb0 (ret 4); push dword [eax]
-      const s1_b8 = var_10.setValue(0).field_0x0;
+      const s1_b8 = var_10.setValue(0).value;
       // 0x420d2e..0x420d38: lea eax,[ebp-0xc]; push eax; lea ecx,[ebx+0xb8]; call sub_420a90 (ret 8)
       this.unusedTimeB8.setValueAndCopyTo(var_c, s1_b8);
       this.buildingAnimFrame = 0;                  // 0x420d3d: mov dword [ebx+0xc8], 0
       this.collectorActive = 1;                  // 0x420d47: mov dword [ebx+0xcc], 1
       // 0x420d51..0x420d5b: push -0xa; lea ecx,[ebp-8]; call sub_402cb0 (ret 4); push dword [eax]
-      const s1_d0 = var_8.setValue(-0xa).field_0x0;
+      const s1_d0 = var_8.setValue(-0xa).value;
       // 0x420d5d..0x420d67: lea eax,[ebp-4]; push eax; lea ecx,[ebx+0xd0]; call sub_420a90 (ret 8)
       this.lastDamageTime.setValueAndCopyTo(var_4, s1_d0);
       this.displayedBusinessType = businessIdx | 0;           // 0x420d6c..0x420d6f: mov eax, [ebp+0x14]; mov [ebx+0xd4], eax
@@ -2310,11 +2310,11 @@ function bizTimerEvent1_42101f(esi: any) {
     // 0x421119..0x42111f: mov ecx, eax; movsx ecx, cx; pop eax; add eax, ecx
     const eax_D = (eax_B + lo16s(eax_r)) | 0;
     // 0x421121..0x42112a: push eax; lea ecx,[ebp-0x1c]; call sub_402cb0 (ret 4); push dword [eax]
-    const s1_b = var_1c.setValue(eax_D).field_0x0;
+    const s1_b = var_1c.setValue(eax_D).value;
     // 0x42112c..0x421133: lea ecx,[ebp-0x18]; push ecx; lea ecx,[ebp-0x28]; call sub_420a90 (ret 8)
     var_28.setValueAndCopyTo(var_18, s1_b);
     // 0x421138..0x421141: push dword [ebp-0x28]; push 1; push esi; ecx = [esi+8]; call sub_43af10 (ret 0xc)
-    esi.field_0x8.scheduleEvent(esi, 1, var_28.field_0x0);
+    esi.field_0x8.scheduleEvent(esi, 1, var_28.value);
     return 1;                           // 0x421146: jmp 0x421011; mov eax, 1
   }
   // ---- 0x42114b ----

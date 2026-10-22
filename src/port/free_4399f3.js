@@ -70,7 +70,7 @@ export function waveReadFile(hmmio, bytesToRead, destBuffer, dataChunk, outBytes
         const var_4 = var_8;                            // 0x439a65..0x439a68: add ecx, [ebp+0x10]; mov [ebp-0x4], ecx (end = s2 + var_8)
         do {
             // 0x439a6b..0x439a71: mov ecx, [ebp-0x34] (pchNext); cmp ecx, [ebp-0x30] (pchEndRead); jne 0x439a95
-            if (bytePtrEq(var_50.field_0x1c, var_50.field_0x20)) {
+            if (bytePtrEq(var_50.bufferNext, var_50.bufferEndRead)) {
                 // 0x439a73..0x439a7a: push 0 (MMIO_READ); lea ecx, [ebp-0x50]; push ecx; push edi; call [0x401d88] (mmioAdvance)
                 esi = mmioAdvance(edi, var_50, 0);
                 if (esi !== 0) {                        // 0x439a82: test esi, esi; jne 0x439a19
@@ -78,15 +78,15 @@ export function waveReadFile(hmmio, bytesToRead, destBuffer, dataChunk, outBytes
                     return esi;                         // 0x439a22
                 }
                 // 0x439a86..0x439a8c: mov ecx, [ebp-0x34]; cmp ecx, [ebp-0x30]; jne 0x439a95
-                if (bytePtrEq(var_50.field_0x1c, var_50.field_0x20)) {
+                if (bytePtrEq(var_50.bufferNext, var_50.bufferEndRead)) {
                     esi = 0xe103;                       // 0x439a8e: mov esi, 0xe103; jmp 0x439a19
                     outBytesRead.set(0);                          // 0x439a19..0x439a1c
                     return esi;                         // 0x439a22
                 }
             }
             // 0x439a95..0x439a9a: mov ecx, [ebp-0x34]; mov cl, byte [ecx]; mov byte [ebx], cl
-            destBuffer[ebx] = cbyte(var_50.field_0x1c, 0);
-            var_50.field_0x1c = cadd(var_50.field_0x1c, 1);    // 0x439a9c: inc dword [ebp-0x34]
+            destBuffer[ebx] = cbyte(var_50.bufferNext, 0);
+            var_50.bufferNext = cadd(var_50.bufferNext, 1);    // 0x439a9c: inc dword [ebp-0x34]
             ebx = (ebx + 1) | 0;                        // 0x439a9f: inc ebx
         } while (ugt(var_4, ebx));                      // 0x439aa0..0x439aa5: mov ecx, [ebp-0x4]; cmp ecx, ebx; ja 0x439a6b
         // 0x439aa7: jmp 0x439a45

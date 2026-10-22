@@ -274,20 +274,20 @@ export class CWorld {
             // 0x427d89..0x427d8b: mov ecx, eax; call 0x429870 (ret 4, pops &var_8 pushed at 0x427d7c)
             const eax_3 = eax_2.roundUpToNextPeriod(var_8);
             // 0x427d90: push dword [eax] (stays on the stack for sub_420b10, _abi.md §8 0x427dc3)
-            const push_d90 = eax_3.field_0x0;
+            const push_d90 = eax_3.value;
             const eax_4 = getBaseTimeInterval();                      // 0x427d92: call 0x416790
             // 0x427d97..0x427d9b: push eax; lea ecx, [ebp-0x10]; call 0x402cb0 (ret 4)
             const eax_5 = var_10.setValue(eax_4);
             // 0x427da0: push dword [eax] (stays on the stack for sub_402d20, _abi.md §8 0x427db0)
-            const push_da0 = eax_5.field_0x0;
+            const push_da0 = eax_5.value;
             // 0x427da2..0x427da9: lea eax, [ebp-0x14]; push eax; mov ecx, [ebp-0x18]; call 0x4298b0 (ret 4)
             const eax_6 = var_18.getTimestamp(var_14);
             // 0x427dae..0x427db5: push dword [eax]; call 0x402d20; add esp, 8 (pops [eax] and push_da0)
-            const eax_7 = addGameTime(eax_6.field_0x0, push_da0);
+            const eax_7 = addGameTime(eax_6.value, push_da0);
             // 0x427db8..0x427dbc: push eax; lea ecx, [ebp-0x4]; call 0x402cb0 (ret 4)
             const eax_8 = var_4.setValue(eax_7);
             // 0x427dc1..0x427dc8: push dword [eax]; call 0x420b10; add esp, 8 (pops [eax] and push_d90)
-            if (isUnsignedLess(eax_8.field_0x0, push_d90) !== 0) { // 0x427dcb: test eax, eax; jne 0x427ded
+            if (isUnsignedLess(eax_8.value, push_d90) !== 0) { // 0x427dcb: test eax, eax; jne 0x427ded
                 return 4;                                    // 0x427ded: mov eax, 4
             }
         }
@@ -907,7 +907,7 @@ export class CWorld {
                     const eax_2 = esi.getEventTime(var_14);
                     // 0x43ad29..0x43ad32: push dword [eax]; lea ecx, [ebp-0x10]; push ecx;
                     // mov ecx, [ebp-0xc]; call sub_420a90 (field_0x166 = event time)
-                    this.gameTime.setValueAndCopyTo(var_10, eax_2.field_0x0);
+                    this.gameTime.setValueAndCopyTo(var_10, eax_2.value);
                     const eax_3 = esi.getEventCode();  // 0x43ad37..0x43ad3e: mov ecx, esi; call sub_417600; push eax
                     const ecx_3 = esi.getEventTarget();  // 0x43ad3f..0x43ad41: mov ecx, esi; call sub_43c320
                     // 0x43ad46..0x43ad4a: mov ecx, eax; mov edx, [ecx]; call [edx+0x2c] (timer handler(code))
@@ -1187,7 +1187,7 @@ export class CWorld {
         // [ebp-0x8], [ebp-0x4]: stack CPtr temporaries (decision X2 / X3)
         const var_8 = zeroInit({}, 'CPtr');
         const var_4 = zeroInit({}, 'CPtr');
-        if (esi.field_0x186 !== 0) {        // 0x43b2a4..0x43b2ab: cmp dword [esi+0x186], 0; je 0x43b2d2
+        if (esi.isRelayMode !== 0) {        // 0x43b2a4..0x43b2ab: cmp dword [esi+0x186], 0; je 0x43b2d2
             command.onBeforeIssue();          // 0x43b2ad..0x43b2b1: mov ecx, ebx; mov edx, [ebx]; call [edx+0x60]
             // 0x43b2b4..0x43b2bb: push ebx; push [esi+0x4ce]; call sub_415044 (cdecl; popped at 0x43b2cd)
             esi.field_0x4ce.writeCommand(command);
@@ -1895,8 +1895,8 @@ export class CWorld {
     /** Copies the current game time (+0x166) into the out CPtr and returns it. */
     copyGameTimeTo(outTime: any): any {
         // 0x43c157..0x43c15a: mov eax, [ebp-0x4]; mov eax, [eax+0x166]
-        const eax = this.gameTime.field_0x0;
-        outTime.field_0x0 = eax;               // 0x43c160..0x43c163: mov ecx, [ebp+8]; mov [ecx], eax
+        const eax = this.gameTime.value;
+        outTime.value = eax;               // 0x43c160..0x43c163: mov ecx, [ebp+8]; mov [ecx], eax
         return outTime;                        // 0x43c165: mov eax, ecx
     }
 
@@ -1904,7 +1904,7 @@ export class CWorld {
     // thiscall (this), ret (0x43c183). Returns the game time value (+0x166).
     /** Returns the current game time value in minutes (+0x166). */
     getGameTimeValue(): any {
-        return this.gameTime.field_0x0;  // 0x43c177..0x43c17a: mov eax, [ebp-0x4]; mov eax, [eax+0x166]
+        return this.gameTime.value;  // 0x43c177..0x43c17a: mov eax, [ebp-0x4]; mov eax, [eax+0x166]
     }
 
     // Port of sub_43c184 — PseudoC-result/sub_43c184.c; ghidra fcn.0043c184.c; disasm 0x43c184
@@ -8727,7 +8727,7 @@ export class CWorld {
         // 0x43a5fe..0x43a603: push 0; lea ecx, [ebp-0xc]; call sub_402cb0
         const eax_1 = var_c.setValue(0);
         // 0x43a608..0x43a614: push dword [eax]; lea ecx, [ebp-0x8]; push ecx; lea ecx, [ebx+0x166]; call sub_420a90
-        this.gameTime.setValueAndCopyTo(var_8, eax_1.field_0x0);
+        this.gameTime.setValueAndCopyTo(var_8, eax_1.value);
         this.syncIntervalMs = 0x3e8;           // 0x43a619: mov dword [ebx+0x16a], 0x3e8
         this.isHost = arg2 | 0;        // 0x43a623..0x43a626: mov ecx, [ebp+8]; mov [ebx+0x182], ecx
         this.gameOverFlag = 0;               // 0x43a62c..0x43a62e: xor ecx, ecx; mov [ebx+0x16e], ecx
@@ -8780,7 +8780,7 @@ export class CWorld {
         // 0x43a72f..0x43a734: push 0; lea ecx, [ebp-0x4]; call sub_402cb0
         const eax_2 = var_4.setValue(0);
         // 0x43a739..0x43a745: push dword [eax]; push 1; push dword [ebx+0x172]; mov ecx, ebx; call sub_43af10 (ret 0xc)
-        this.scheduleEvent(this.timerObject, 1, eax_2.field_0x0);
+        this.scheduleEvent(this.timerObject, 1, eax_2.value);
         // 0x43a74a..0x43a752: mov ecx, [ebx+0x15a]; mov edx, [ecx]; call [edx+4] (no stack args)
         this.scheduler.seekFirstEvent();
         // 0x43a755: add esp, 4

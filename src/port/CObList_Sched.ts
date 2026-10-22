@@ -74,7 +74,7 @@ export class CObList_Sched {
         if (ebx) {                          // 0x416906..0x416908: test ebx, ebx; je 0x416926
             const eax = var_4.setValue(time);   // 0x41690a..0x416910: push dword [ebp+0x10]; lea ecx, [ebp-4]; call sub_402cb0
             // 0x416915..0x416924: push dword [eax]; push dword [ebp+0xc]; push dword [ebp+8]; mov ecx, ebx; call sub_417620; mov ebx, eax
-            ebx = ebx.initRefItem4777f0(target, code, eax.field_0x0);
+            ebx = ebx.initRefItem4777f0(target, code, eax.value);
         }
         // 0x416926..0x41692f: push ebx; push 8; ecx = [ebp-8] + 4; call sub_41f3e0
         return this.items.insertItem(8, ebx);

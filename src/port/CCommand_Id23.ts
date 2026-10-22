@@ -172,8 +172,8 @@ export class CCommand_Id23 extends CCommandEx {
     // *out = this->field_0x54; returns out.
     /** Copies the command's timestamp CPtr (+0x54) into outTime and returns it. */
     getTimestamp(outTime: any): any {
-        const eax = this.moveStartTime.field_0x0;              // 0x4298b7..0x4298ba: mov eax, [eax+0x54] (CPtr dword)
-        outTime.field_0x0 = eax >>> 0;                            // 0x4298bd..0x4298c0: mov ecx, [ebp+0x8]; mov [ecx], eax (u32)
+        const eax = this.moveStartTime.value;              // 0x4298b7..0x4298ba: mov eax, [eax+0x54] (CPtr dword)
+        outTime.value = eax >>> 0;                            // 0x4298bd..0x4298c0: mov ecx, [ebp+0x8]; mov [ecx], eax (u32)
         return outTime;                                           // 0x4298c2: mov eax, ecx
     }
 

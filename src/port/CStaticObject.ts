@@ -611,7 +611,7 @@ export class CStaticObject extends CMapObject {
       this.initMapObject(world);                // 0x4027e7..0x4027ec: push [ebp+8]; ecx = this; call sub_438560 (CMapObject ctor)
       this.cellPos = packedPos | 0;            // 0x4027f1..0x4027f4: mov ecx,[ebp+0xc]; mov dword [ebx+0x28], ecx
       // 0x4027f7..0x4027ff: lea esi,[ebx+0x2c]; ecx = esi + 4; call sub_41f2b0 (CList init of the embedded CObList)
-      this.occupants.field_0x4.initList();
+      this.occupants.items.initList();
       setClass(this.occupants, CObList);    // 0x402804: mov dword [esi], 0x475910 (embedded CObList vtable)
       this.parentBlock = 0;                   // 0x40280a: mov dword [ebx+0x40], 0
       setClass(this, CStaticObject);               // 0x402811: mov dword [ebx], 0x475920

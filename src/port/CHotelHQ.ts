@@ -38,7 +38,7 @@ export class CHotelHQ extends CStaticObject {
       this.hitPoints = this.getMaxHitPoints() & 0xffff;
       // 0x4150f0..0x4150fc: lea eax,[ebp-8]; push eax; lea eax,[ebx+8]; ecx = [eax]; [ebp-4] = eax (&this->field_0x8,
       // only dereferenced below); call sub_43c150; 0x415101: push dword [eax]
-      const s2 = this.world.copyGameTimeTo(var_8).field_0x0;
+      const s2 = this.world.copyGameTimeTo(var_8).value;
       // 0x415103..0x41510b: push 1; push ebx; ecx = *[ebp-4] (= [ebx+8]); call sub_43af10
       this.world.scheduleEvent(this, 1, s2);
       this.currentCommand = 0;                  // 0x415110: mov dword [ebx+0x48], 0
@@ -73,13 +73,13 @@ export class CHotelHQ extends CStaticObject {
       const eax_1 = getBaseTimeInterval();           // 0x41517d: call sub_416790 (no inputs)
       // 0x415182..0x41518b: push eax; lea ecx,[ebp-8]; call sub_402cb0 (ret 4); push dword [eax]
       // (this dword stays on the stack as sub_402d20's 2nd cdecl arg, _abi.md §8)
-      const s1 = var_8.setValue(eax_1).field_0x0;
+      const s1 = var_8.setValue(eax_1).value;
       // 0x41518d..0x415199: lea eax,[ebp-0xc]; push eax; ecx = [ebx+8]; call sub_43c150 (ret 4); push dword [eax]
-      const s0 = this.world.copyGameTimeTo(var_c).field_0x0;
+      const s0 = this.world.copyGameTimeTo(var_c).value;
       // 0x41519b..0x4151a0: call sub_402d20 (cdecl); add esp, 8
       const eax_3 = addGameTime(s0, s1);
       // 0x4151a3..0x4151ac: push eax; lea ecx,[ebp-4]; call sub_402cb0 (ret 4); push dword [eax]
-      const s2 = var_4.setValue(eax_3).field_0x0;
+      const s2 = var_4.setValue(eax_3).value;
       // 0x4151ae..0x4151b4: push 1; push ebx; ecx = [ebx+8]; call sub_43af10
       this.world.scheduleEvent(this, 1, s2);
       return 1;                             // 0x4151b9: mov eax, 1

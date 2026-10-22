@@ -49,7 +49,7 @@ export class CCommandEx extends CCommand {
       // 0x427a04..0x427a0b: lea ecx,[ebp-0x14]; push ecx; ecx = [ebx+8] (world); call sub_43c150 (ret 4)
       const eax_1 = this.world.copyGameTimeTo(var_14);
       // 0x427a10..0x427a19: push dword [eax]; lea ecx,[ebp-0x10]; push ecx; lea ecx,[ebx+0x54]; call sub_420a90 (ret 8)
-      this.moveStartTime.setValueAndCopyTo(var_10, eax_1.field_0x0);
+      this.moveStartTime.setValueAndCopyTo(var_10, eax_1.value);
       // 0x427a1e..0x427a26: ecx = [ebx+0x28]; call [vt+0x60]; mov edi, eax
       const edi = this.actor.getPosition();
       let esi: any;
@@ -138,7 +138,7 @@ export class CCommandEx extends CCommand {
           // 0x427b64..0x427b68: push eax; lea ecx,[ebp-8]; call sub_402cb0 (ret 4)
           const eax_5 = var_8.setValue(eax_4);
           // 0x427b6d..0x427b78: push dword [eax]; push 0x3ea; push ebx; ecx = [ebx+8]; call sub_43af10 (ret 0xc)
-          this.world.scheduleEvent(this, 0x3ea, eax_5.field_0x0);
+          this.world.scheduleEvent(this, 0x3ea, eax_5.value);
         }
         return 1;                             // 0x427b7d: mov eax, 1
       }

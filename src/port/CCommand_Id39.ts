@@ -52,13 +52,13 @@ export class CCommand_Id39 extends CCommand_Id23 {
       const eax_1 = getBaseTimeInterval();             // 0x4293f9: call sub_416790 (no inputs, returns 0x3c)
       // 0x4293fe..0x429407: push eax; lea ecx,[ebp-8]; call sub_402cb0 (ret 4); push dword [eax]
       // (this dword stays on the stack as sub_402d20's 2nd cdecl arg)
-      const s1 = var_8.setValue(eax_1).field_0x0;
+      const s1 = var_8.setValue(eax_1).value;
       // 0x429409..0x429415: lea eax,[ebp-0xc]; push eax; ecx = [ebx+8] (world); call sub_43c150 (ret 4); push dword [eax]
-      const s0 = this.world.copyGameTimeTo(var_c).field_0x0;
+      const s0 = this.world.copyGameTimeTo(var_c).value;
       // 0x429417..0x42941c: call sub_402d20 (cdecl, returns s0 + s1); add esp, 8
       const eax_3 = addGameTime(s0, s1);
       // 0x42941f..0x429428: push eax; lea ecx,[ebp-4]; call sub_402cb0 (ret 4); push dword [eax]
-      const var_18 = var_4.setValue(eax_3).field_0x0;
+      const var_18 = var_4.setValue(eax_3).value;
       // 0x42942a..0x429433: push 0x3ea; push ebx; ecx = [ebx+8] (world); call sub_43af10 (ret 0xc)
       return this.world.scheduleEvent(this, 0x3ea, var_18);  // 0x429438..0x42943c: eax = its result
     }

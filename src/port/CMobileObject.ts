@@ -145,7 +145,7 @@ export class CMobileObject extends CMapObject {
       const ecx_1 = lo16s(eax_4);                     // 0x4395f9..0x4395fb: mov ecx, eax; movsx ecx, cx
       const eax_5 = (eax_2 + ecx_1) | 0;              // 0x4395fe..0x4395ff: pop eax (eax_2); add eax, ecx
       // 0x439601..0x439605: push eax; lea ecx,[ebp-8]; call 0x402cb0 (ret 4); 0x43960a: push dword [eax]
-      const s2 = var_8.setValue(eax_5).field_0x0;
+      const s2 = var_8.setValue(eax_5).value;
       // 0x43960c..0x439614: push 0x5; push ebx; mov eax,[ebp-4]; mov ecx,[eax] (world); call 0x43af10 (ret 0xc)
       return this.world.scheduleEvent(this, 5, s2);   // 0x439619..0x43961d: eax = its result; ret
     }

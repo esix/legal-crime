@@ -202,13 +202,13 @@ export class C45d146 {
       if (esi === 0) {                                    // 0x45d40e..0x45d410: test esi, esi; je 0x45d539
         return esi;                                       // 0x45d539: eax = sub_41ab62 result (0)
       }
-      if (edi.field_0x0 === 0) {                          // 0x45d416..0x45d418: cmp dword [edi], ecx(0); je 0x45d539
+      if (edi.surface === 0) {                          // 0x45d416..0x45d418: cmp dword [edi], ecx(0); je 0x45d539
         return esi;                                       // 0x45d539: eax still = sub_41ab62 result
       }
       let ebx: any;
       for (;;) {
         // 0x45d41e..0x45d42d: push 0; push &rect; push dword [edi]; push 0x64; push 0x64; push esi; call [[esi]+0x1c] (BltFast)
-        ebx = esi.bltFast(0x64, 0x64, edi.field_0x0, var_30, 0);   // 0x45d430: mov ebx, eax
+        ebx = esi.bltFast(0x64, 0x64, edi.surface, var_30, 0);   // 0x45d430: mov ebx, eax
         if (ebx === 0) break;                             // 0x45d432..0x45d434: test ebx, ebx; je 0x45d451
         // 0x45d436..0x45d43c: cmp ebx, 0x887601c2 (DDERR_SURFACELOST); jne 0x45d540
         if ((ebx | 0) === (0x887601c2 | 0)) {
@@ -219,7 +219,7 @@ export class C45d146 {
         if ((ebx | 0) !== (0x8876021c | 0)) break;
       }
       // 0x45d451
-      const ecx = edi.field_0x4;                          // 0x45d451: mov ecx, [edi+0x4]
+      const ecx = edi.hoveredButton;                          // 0x45d451: mov ecx, [edi+0x4]
       if (ecx === 0) {                                    // 0x45d454..0x45d456: test ecx, ecx; je 0x45d45f
         var_30.field_0x0 = 0;                             // 0x45d45f: mov dword [ebp-0x30], 0x0
         var_30.field_0x4 = 0x190;                         // 0x45d466: mov dword [ebp-0x2c], 0x190
@@ -238,7 +238,7 @@ export class C45d146 {
       }
       // 0x45d45d: jmp 0x45d4c9 (other values)
       // 0x45d4c9
-      const var_c = edi.field_0x10;                       // 0x45d4cb..0x45d4ce: lea ecx, [edi+0x10]; mov [ebp-0xc], ecx
+      const var_c = edi.playerItems;                       // 0x45d4cb..0x45d4ce: lea ecx, [edi+0x10]; mov [ebp-0xc], ecx
       ebx = var_c.navigate(4);                         // 0x45d4c9..0x45d4d6: push 0x4; call sub_41f3c2; mov ebx, eax
       if (ebx !== 0) {                                    // 0x45d4d8..0x45d4da: test ebx, ebx; jne 0x45d551
         const var_1c = var_c;                             // 0x45d551..0x45d554: mov ecx, [ebp-0xc]; mov [ebp-0x1c], ecx
@@ -262,14 +262,14 @@ export class C45d146 {
       var_30.field_0x4 = 0x190;                           // 0x45d4e3: mov dword [ebp-0x2c], 0x190
       var_30.field_0x8 = 0xe6;                            // 0x45d4ea: mov dword [ebp-0x28], 0xe6
       var_30.field_0xc = 0x1ae;                           // 0x45d4f1: mov dword [ebp-0x24], 0x1ae
-      const var_8 = edi.field_0x10;                       // 0x45d4fa..0x45d4fd: lea ecx, [edi+0x10]; mov [ebp-0x8], ecx
+      const var_8 = edi.playerItems;                       // 0x45d4fa..0x45d4fd: lea ecx, [edi+0x10]; mov [ebp-0x8], ecx
       ebx = var_8.navigate(4);                         // 0x45d4f8..0x45d505: push 0x4; call sub_41f3c2; mov ebx, eax
       if (ebx !== 0) {                                    // 0x45d507..0x45d509: test ebx, ebx; jne 0x45d577
         // 0x45d577..0x45d57a: lea ecx, [edi+0xc]; mov [ebp-0x18], ecx (re-read as [[ebp-0x18]] = edi.field_0xc each pass)
         const var_14 = var_8;                             // 0x45d57d..0x45d580: mov ecx, [ebp-0x8]; mov [ebp-0x14], ecx
         do {
           // 0x45d583..0x45d58a: ecx = [ebp-0x18]; ecx = [ecx]; cmp ecx, ebx; je 0x45d646
-          if (edi.field_0xc === ebx) {
+          if (edi.draggedItem === ebx) {
             // 0x45d646..0x45d64e: mov ecx, 0xe6; mov [ebp-0x30], ecx; mov dword [ebp-0x28], 0x104
             var_30.field_0x0 = 0xe6;
             var_30.field_0x8 = 0x104;
@@ -286,7 +286,7 @@ export class C45d146 {
             const y_2 = ebx.getIconY();                  // 0x45d598..0x45d59f: ecx = ebx; call sub_45dcf0; push eax
             const x_2 = ebx.getIconX();                  // 0x45d5a0..0x45d5a7: ecx = ebx; call sub_45dd10; push eax
             // 0x45d5a8..0x45d5ab: push esi; call [[esi]+0x1c] (BltFast; _abi.md §8 proven: sub_45d3e0 0x45d5ab)
-            esi.bltFast(x_2, y_2, edi.field_0x0, var_30, 0x11);
+            esi.bltFast(x_2, y_2, edi.surface, var_30, 0x11);
           }
           // 0x45d5ae..0x45d5b8: push 0x5; ecx = [ebp-0x14]; call sub_41f3c2; mov ebx, eax
           ebx = var_14.navigate(5);
@@ -300,7 +300,7 @@ export class C45d146 {
       if (eax !== 0) {                                    // 0x45d515..0x45d517: test eax, eax; jne 0x45d539
         return eax;                                       // 0x45d539: eax = GetDC result
       }
-      const var_4 = edi.field_0x10;                       // 0x45d51b..0x45d51e: lea ecx, [edi+0x10]; mov [ebp-0x4], ecx
+      const var_4 = edi.playerItems;                       // 0x45d51b..0x45d51e: lea ecx, [edi+0x10]; mov [ebp-0x4], ecx
       ebx = var_4.navigate(4);                         // 0x45d519..0x45d526: push 0x4; call sub_41f3c2; mov ebx, eax
       if (ebx !== 0) {                                    // 0x45d528..0x45d52a: test ebx, ebx; jne 0x45d5c3
         const var_10 = var_4;                             // 0x45d5c3..0x45d5c6: mov ecx, [ebp-0x4]; mov [ebp-0x10], ecx

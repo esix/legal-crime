@@ -193,7 +193,7 @@ export class CGameScreen {
       crtVecCtor(elemPtr(this.hudButtons, 6, 0x78), 0x78, 0xc, 0x402010, 0);
       // 0x4094e8..0x4094f4: ecx = this+0x8b8; [ebp-0xc] = ecx; ecx += 4; call sub_41f2b0 (CList init of +0x8bc)
       const var_c = this.selectionList;
-      var_c.field_0x4.initList();
+      var_c.items.initList();
       setClass(var_c, CObList);                           // 0x4094f9..0x4094fc: mov dword [ecx], 0x475910 (CObList vptr)
       this.messageLog.initMsgLog();                        // 0x409502..0x409508: lea ecx, [esi+0x914]; call sub_43c505
       // 0x40950d..0x40951f: push 0; push 0x414bc0 (CObList ctor); push 0xa; push 0x14; push this+0x948; call sub_46b8e8
@@ -458,7 +458,7 @@ export class CGameScreen {
       // 0x409b0d..0x409b16: ebx = this+0x8b8; mov dword [ebx], 0x475910 (CObList vptr)
       const ebx_3 = this.selectionList;
       setClass(ebx_3, CObList);
-      ebx_3.field_0x4.destroyList();                        // 0x409b1c..0x409b1f: lea ecx, [ebx+0x4]; call sub_41f2c7
+      ebx_3.items.destroyList();                        // 0x409b1c..0x409b1f: lea ecx, [ebx+0x4]; call sub_41f2c7
       destroySmallHudButtons(elemPtr(this.hudButtons, 6, 0x78));   // 0x409b24..0x409b2d: ecx = this+0x2f0 (§12g); call sub_414c00
       destroyLargeHudButtons(this.hudButtons);                      // 0x409b32..0x409b38: ecx = this+0x20; call sub_414c20
       return; // eax not set: original returns caller's stale eax (0x409b43; sub_414c20 returns "none")
@@ -1103,7 +1103,7 @@ export class CGameScreen {
         k = k + 1;                                        // 0x40a8a1: add ebx, 0x78
       } while (k < 12);                                   // 0x40a8a4..0x40a8a6: cmp esi, ebx; ja 0x40a898 (unsigned)
       // 0x40a8a8..0x40a8b3: lea ecx, [edi+0x8bc] (CList inside the +0x8b8 CObList); call sub_414d80
-      eax = this.selectionList.field_0x4.getCount();
+      eax = this.selectionList.items.getCount();
       if (lo16u(eax) === 0) {                             // 0x40a8b3..0x40a8b6: test ax, ax; je 0x40a965
         return eax;                                       // 0x40a965: eax = sub_414d80 result
       }
@@ -1155,7 +1155,7 @@ export class CGameScreen {
       // 0x40a9b8..0x40a9c3: ecx = this->+0x8b4; call sub_43c184; mov [ebp-0x20], eax (local player)
       const var_20 = this.world.getLocalPlayer();
       // 0x40a9c6..0x40a9cc: lea ecx, [edi+0x8bc] (CList inside the +0x8b8 CObList); call sub_414d80
-      let eax: any = this.selectionList.field_0x4.getCount();
+      let eax: any = this.selectionList.items.getCount();
       if (lo16u(eax) === 0) {                             // 0x40a9d1..0x40a9d4: test ax, ax; je 0x40b04a
         return eax;                                       // 0x40b04a: eax = sub_414d80 result
       }
@@ -1169,7 +1169,7 @@ export class CGameScreen {
       // 0x40aa04..0x40aa1f: push [0x476bc4]; push [0x476bc0]; push [0x476bbc]; push [0x476bb8];
       //                     ecx = this->+0x1c; call sub_414d10
       this.sprites.setClipRect(ro_i32(0x476bb8), ro_i32(0x476bbc), ro_i32(0x476bc0), ro_i32(0x476bc4));
-      eax = this.selectionList.field_0x4.getCount();        // 0x40aa24..0x40aa2a: lea ecx, [edi+0x8bc]; call sub_414d80
+      eax = this.selectionList.items.getCount();        // 0x40aa24..0x40aa2a: lea ecx, [edi+0x8bc]; call sub_414d80
       if (lo16s(eax) > 0x1) {                             // 0x40aa2f..0x40aa33: cmp ax, 0x1; jg 0x40b051 (signed word)
         // 0x40b051..0x40b065: push -1; push 0x1e8; push 0x113; push 0xdba; ecx = this->+0x1c; call sub_437780
         this.sprites.drawSprite(0xdba, 0x113, 0x1e8, -1);

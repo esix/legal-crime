@@ -789,7 +789,7 @@ export class CAIPlayer extends CPlayer {
       let ecx: any = getBaseTimeInterval();
       eax = (eax + ecx) | 0;
       // 0x4624b3..0x4624bc: push eax; lea ecx, [ebp-0x20]; call sub_402cb0 (ret 4); push dword [eax]
-      let s2: any = var_20.setValue(eax).field_0x0;
+      let s2: any = var_20.setValue(eax).value;
       // 0x4624be..0x4624c9: push 0x44d; push ebx; ecx = [[ebp-0x4]] (world); call sub_43af10 (ret 0xc)
       this.world.scheduleEvent(this, 0x44d, s2);
       // 0x4624ce..0x4624de: push &[ebp-0x1c]; ecx = world; call sub_43c150; mov ecx, eax; call sub_403430
@@ -798,7 +798,7 @@ export class CAIPlayer extends CPlayer {
       ecx = getBaseTimeInterval();
       eax = (eax + Math.imul(2, ecx)) | 0;
       // 0x4624ef..0x4624f8: push eax; lea ecx, [ebp-0x18]; call sub_402cb0; push dword [eax]
-      s2 = var_18.setValue(eax).field_0x0;
+      s2 = var_18.setValue(eax).value;
       // 0x4624fa..0x462505: push 0x44e; push ebx; ecx = world; call sub_43af10
       this.world.scheduleEvent(this, 0x44e, s2);
       // 0x46250a..0x46251a: push &[ebp-0x14]; ecx = world; call sub_43c150; mov ecx, eax; call sub_403430
@@ -808,7 +808,7 @@ export class CAIPlayer extends CPlayer {
       ecx = Math.imul(3, ecx);
       eax = (eax + ecx) | 0;
       // 0x46252d..0x462536: push eax; lea ecx, [ebp-0x10]; call sub_402cb0; push dword [eax]
-      s2 = var_10.setValue(eax).field_0x0;
+      s2 = var_10.setValue(eax).value;
       // 0x462538..0x462543: push 0x44f; push ebx; ecx = world; call sub_43af10
       this.world.scheduleEvent(this, 0x44f, s2);
       // 0x462548..0x462558: push &[ebp-0xc]; ecx = world; call sub_43c150; mov ecx, eax; call sub_403430
@@ -818,7 +818,7 @@ export class CAIPlayer extends CPlayer {
       ecx = Math.imul(3, ecx);
       eax = (eax + ecx) | 0;
       // 0x46256b..0x462574: push eax; lea ecx, [ebp-0x8]; call sub_402cb0; push dword [eax]
-      s2 = var_8.setValue(eax).field_0x0;
+      s2 = var_8.setValue(eax).value;
       // 0x462576..0x462581: push 0x450; push ebx; ecx = world; call sub_43af10; eax = its result at ret 0x46258a
       return this.world.scheduleEvent(this, 0x450, s2);
     }
@@ -855,7 +855,7 @@ export class CAIPlayer extends CPlayer {
           ecx = Math.imul(3, ecx);
           eax = (eax + ecx) | 0;
           // 0x4625df..0x4625e8: push eax; lea ecx, [ebp-0x14]; call sub_402cb0 (ret 4); push dword [eax]
-          const s2 = var_14.setValue(eax).field_0x0;
+          const s2 = var_14.setValue(eax).value;
           // 0x4625ea..0x4625f3: push 0x44d; push esi; ecx = [esi+8]; call sub_43af10 (ret 0xc)
           this.world.scheduleEvent(this, 0x44d, s2);
           break;                                          // fall into 0x4625f8
@@ -870,7 +870,7 @@ export class CAIPlayer extends CPlayer {
           ecx = Math.imul(3, ecx);
           eax = (eax + ecx) | 0;
           // 0x462630..0x462639: push eax; lea ecx, [ebp-0xc]; call sub_402cb0; push dword [eax]
-          const s2 = var_c.setValue(eax).field_0x0;
+          const s2 = var_c.setValue(eax).value;
           // 0x46263b..0x462644: push 0x44e; push esi; ecx = [esi+8]; call sub_43af10
           this.world.scheduleEvent(this, 0x44e, s2);
           break;                                          // 0x462649: jmp 0x4625f8
@@ -885,7 +885,7 @@ export class CAIPlayer extends CPlayer {
           ecx = Math.imul(3, ecx);
           eax = (eax + ecx) | 0;
           // 0x462676..0x46267f: push eax; lea ecx, [ebp-0x4]; call sub_402cb0; push dword [eax]
-          const s2 = var_4.setValue(eax).field_0x0;
+          const s2 = var_4.setValue(eax).value;
           // 0x462681..0x46268a: push 0x44f; push esi; ecx = [esi+8]; call sub_43af10
           this.world.scheduleEvent(this, 0x44f, s2);
           break;                                          // 0x46268f: jmp 0x4625f8

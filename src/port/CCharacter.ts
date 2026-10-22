@@ -167,7 +167,7 @@ export class CCharacter extends CMobileObject {
       // call sub_43c150 (ret 4); 0x42a498..0x42a49a: ecx = eax; call sub_403430
       const t_1 = this.world.copyGameTimeTo(var_14).getValue();
       // 0x42a49f..0x42a4a4: inc eax; push eax; lea ecx,[ebp-0x10]; call sub_402cb0 (ret 4); 0x42a4a9: push dword [eax]
-      const s2_1 = var_10.setValue((t_1 + 1) | 0).field_0x0;
+      const s2_1 = var_10.setValue((t_1 + 1) | 0).value;
       // 0x42a4ab..0x42a4b3: push 1; push ebx; ecx = [[ebp-4]] (world); call sub_43af10 (ret 0xc)
       this.world.scheduleEvent(this, 1, s2_1);
       // 0x42a4b8..0x42a4c1: lea eax,[ebp-0xc]; push eax; ecx = world; call sub_43c150; 0x42a4c6..0x42a4c8: call sub_403430
@@ -176,7 +176,7 @@ export class CCharacter extends CMobileObject {
       const ecx_1 = getMinutesPerWeek();
       const eax_2 = (t_2 + 4 * ecx_1) | 0;
       // 0x42a4d9..0x42a4dd: push eax; lea ecx,[ebp-8]; call sub_402cb0 (ret 4); 0x42a4e2: push dword [eax]
-      const s2_2 = var_8.setValue(eax_2).field_0x0;
+      const s2_2 = var_8.setValue(eax_2).value;
       // 0x42a4e4..0x42a4ec: push 2; push ebx; ecx = world; call sub_43af10 (ret 0xc)
       this.world.scheduleEvent(this, 2, s2_2);
       // 0x42a4f1..0x42a4f9: push 1; push ebx; ecx = world; call sub_43ae61 (ret 8)
@@ -313,7 +313,7 @@ export class CCharacter extends CMobileObject {
             // 0x42a7be..0x42a7ca: ecx = 7; xor edx, edx; div ecx (unsigned); ecx = eax; pop eax; add eax, ecx
             const eax_7ca = (t_78e + (((r_7b9 >>> 0) / 7) >>> 0)) | 0;
             // 0x42a7cc..0x42a7d0: push eax; lea ecx,[ebp-0x38]; call sub_402cb0 (ret 4); 0x42a7d5: push dword [eax]
-            const s2_78e = var_38.setValue(eax_7ca).field_0x0;
+            const s2_78e = var_38.setValue(eax_7ca).value;
             // 0x42a7d7..0x42a7dd: push 1; push esi; ecx = [esi+8]; call sub_43af10 (ret 0xc); 0x42a7e2: jmp 0x42a616
             this.world.scheduleEvent(this, 1, s2_78e);
           }
@@ -327,14 +327,14 @@ export class CCharacter extends CMobileObject {
           // 0x42a62c..0x42a633: lea eax,[ebp-0x28]; push eax; ecx = [esi+8]; call sub_43c150 (ret 4)
           // 0x42a638: push dword [eax] — survives sub_420b20/sub_402cb0/sub_402d20/sub_402cb0 and becomes sub_420b10's
           // 2nd cdecl slot (_abi.md §8 proven, 0x42a663)
-          const s1_b10 = this.world.copyGameTimeTo(var_28).field_0x0;
+          const s1_b10 = this.world.copyGameTimeTo(var_28).value;
           const eax_b20 = getMinutesPerDay();     // 0x42a63a: call sub_420b20 (pops nothing)
           // 0x42a63f..0x42a643: push eax; lea ecx,[ebp-0x2c]; call sub_402cb0 (ret 4); 0x42a648: push dword [eax]
-          const s1_d20 = var_2c.setValue(eax_b20).field_0x0;
+          const s1_d20 = var_2c.setValue(eax_b20).value;
           // 0x42a64a..0x42a655: push dword [esi+0xcc] (CPtr value); call sub_402d20; add esp, 8
-          const eax_d20 = addGameTime(this.lastHitTime.field_0x0, s1_d20);
+          const eax_d20 = addGameTime(this.lastHitTime.value, s1_d20);
           // 0x42a658..0x42a65c: push eax; lea ecx,[ebp-0x24]; call sub_402cb0 (ret 4); 0x42a661: push dword [eax]
-          const s0_b10 = var_24.setValue(eax_d20).field_0x0;
+          const s0_b10 = var_24.setValue(eax_d20).value;
           // 0x42a663..0x42a668: call sub_420b10; add esp, 8 (pops 0x42a661 and 0x42a638)
           const eax_b10 = isUnsignedLess(s0_b10, s1_b10);
           if (eax_b10 === 0) {              // 0x42a66b..0x42a66d: test eax, eax; je 0x42a781
@@ -381,7 +381,7 @@ export class CCharacter extends CMobileObject {
           const ecx_6de = getBaseTimeInterval();
           const eax_70f = (t_6de + ecx_6de) | 0;
           // 0x42a711..0x42a715: push eax; lea ecx,[ebp-0x14]; call sub_402cb0 (ret 4); 0x42a71a: push dword [eax]
-          const s2_6de = var_14.setValue(eax_70f).field_0x0;
+          const s2_6de = var_14.setValue(eax_70f).value;
           // 0x42a71c..0x42a722: push 6; push esi; ecx = [esi+8]; call sub_43af10 (ret 0xc); 0x42a727: jmp 0x42a781
           this.world.scheduleEvent(this, 6, s2_6de);
           break;
@@ -395,12 +395,12 @@ export class CCharacter extends CMobileObject {
           const eax_739 = getBaseTimeInterval();     // 0x42a739: call sub_416790
           // 0x42a73e..0x42a742: push eax; lea ecx,[ebp-0xc]; call sub_402cb0 (ret 4)
           // 0x42a747: push dword [eax] — survives sub_43c150 and becomes sub_402d20's 2nd slot (_abi.md §8 proven, 0x42a757)
-          const s1_729 = var_c.setValue(eax_739).field_0x0;
+          const s1_729 = var_c.setValue(eax_739).value;
           // 0x42a749..0x42a750: lea eax,[ebp-0x10]; push eax; ecx = [esi+8]; call sub_43c150 (ret 4); 0x42a755: push dword [eax]
-          const s0_729 = this.world.copyGameTimeTo(var_10).field_0x0;
+          const s0_729 = this.world.copyGameTimeTo(var_10).value;
           const eax_757 = addGameTime(s0_729, s1_729); // 0x42a757..0x42a75c: call sub_402d20; add esp, 8
           // 0x42a75f..0x42a763: push eax; lea ecx,[ebp-8]; call sub_402cb0 (ret 4); 0x42a768: push dword [eax]
-          const s2_729 = var_8.setValue(eax_757).field_0x0;
+          const s2_729 = var_8.setValue(eax_757).value;
           // 0x42a76a..0x42a770: push 5; push esi; ecx = [esi+8]; call sub_43af10 (ret 0xc); 0x42a775: jmp 0x42a781
           this.world.scheduleEvent(this, 5, s2_729);
           break;
@@ -495,7 +495,7 @@ export class CCharacter extends CMobileObject {
       // 0x42a997..0x42a9a5: lea eax,[ebp-8]; push eax; ecx = [ebx+8]; call sub_43c150; ecx = eax; call sub_403430
       const t_1 = this.world.copyGameTimeTo(var_8).getValue();
       // 0x42a9aa..0x42a9ae: push eax; lea ecx,[ebp-4]; call sub_402cb0 (ret 4); 0x42a9b3: push dword [eax]
-      const s2_1 = var_4.setValue(t_1).field_0x0;
+      const s2_1 = var_4.setValue(t_1).value;
       // 0x42a9b5..0x42a9bd: push 1; push [ebp-0xc]; ecx = [ebx+8]; call sub_43af10 (ret 0xc)
       return this.world.scheduleEvent(var_c, 1, s2_1); // 0x42a9c2..0x42a9c8: ret 4 (eax = sub_43af10 result)
     }
@@ -1077,14 +1077,14 @@ export class CCharacter extends CMobileObject {
         const var_10 = zeroInit({}, 'CPtr');  // [ebp-0x10] stack CPtr
         // 0x42b3d2..0x42b3d9: lea eax,[ebp-0x14]; push eax; ecx = [ebx+8]; call sub_43c150 (ret 4)
         // 0x42b3de: push dword [eax] — stays on the stack as sub_429b50's 2nd arg (_abi.md §8, 0x42b40c)
-        const s1_a = this.world.copyGameTimeTo(var_14).field_0x0;
+        const s1_a = this.world.copyGameTimeTo(var_14).value;
         const eax_1 = getBaseTimeInterval();           // 0x42b3e0: call sub_416790 (cdecl, no args)
         // 0x42b3e5..0x42b3ec: imul eax, eax, 0x1e; push eax; lea ecx,[ebp-0x18]; call sub_402cb0 (ret 4)
         // 0x42b3f1: push dword [eax]; 0x42b3f3: push dword [ebx+0xd0]
-        const s1_b = var_18.setValue(Math.imul(eax_1, 0x1e)).field_0x0;
-        const eax_2 = addGameTime(this.lastShotTime.field_0x0, s1_b);   // 0x42b3f9..0x42b3fe: call sub_402d20; add esp, 8
+        const s1_b = var_18.setValue(Math.imul(eax_1, 0x1e)).value;
+        const eax_2 = addGameTime(this.lastShotTime.value, s1_b);   // 0x42b3f9..0x42b3fe: call sub_402d20; add esp, 8
         // 0x42b401..0x42b405: push eax; lea ecx,[ebp-0x10]; call sub_402cb0 (ret 4); 0x42b40a: push dword [eax]
-        const s0_c = var_10.setValue(eax_2).field_0x0;
+        const s0_c = var_10.setValue(eax_2).value;
         const eax_3 = isUnsignedGreater(s0_c, s1_a); // 0x42b40c..0x42b411: call sub_429b50; add esp, 8
         if (eax_3 === 0) {                    // 0x42b414..0x42b416: test eax, eax; je 0x42b487
           return 0;                           // 0x42b487: xor eax, eax; ret 4
@@ -1152,10 +1152,10 @@ export class CCharacter extends CMobileObject {
     /** If idle in a cell shared with idle units, step to a free adjacent cell. */
     moveOffCrowdedCell(): any {
       let eax: any = this;                       // 0x42b50c: mov eax, [ebp-0x40]
-      if (eax.field_0xa8 !== 0) {             // 0x42b50f..0x42b516: cmp dword [eax+0xa8], 0; jne 0x42b6e4
+      if (eax.currentCommand !== 0) {             // 0x42b50f..0x42b516: cmp dword [eax+0xa8], 0; jne 0x42b6e4
         return eax;                           // 0x42b6e4..0x42b6ea: ret (eax = this)
       }
-      const ecx_h = eax.field_0x28;           // 0x42b51c: mov ecx, [eax+0x28]
+      const ecx_h = eax.hostObject;           // 0x42b51c: mov ecx, [eax+0x28]
       if (ecx_h === 0) {                      // 0x42b51f..0x42b521: test ecx, ecx; je 0x42b6e4
         return eax;                           // 0x42b6e4: ret (eax = this)
       }
@@ -1497,7 +1497,7 @@ export class CCharacter extends CMobileObject {
       // 0x42ba6e..0x42ba7c: lea eax,[ebp-0xc]; push eax; ecx = [esi+8]; call sub_43c150; ecx = eax; call sub_403430
       const eax_t = this.world.copyGameTimeTo(var_c).getValue();
       // 0x42ba81..0x42ba86: inc eax; push eax; lea ecx,[ebp-8]; call sub_402cb0 (ret 4); 0x42ba8b: push dword [eax]
-      const s2_t = var_8.setValue((eax_t + 1) | 0).field_0x0;
+      const s2_t = var_8.setValue((eax_t + 1) | 0).value;
       // 0x42ba8d..0x42ba93: push 6; push esi; ecx = [esi+8]; call sub_43af10 (ret 0xc)
       this.world.scheduleEvent(this, 6, s2_t);
       this.actionState = 0xc;                   // 0x42ba98: mov dword [esi+0xbc], 0xc
@@ -1568,7 +1568,7 @@ export class CCharacter extends CMobileObject {
       const var_8 = zeroInit({}, 'CPtr');     // [ebp-0x8] stack CPtr (decision X2 / X3)
       const var_4 = zeroInit({}, 'CPtr');     // [ebp-0x4] stack CPtr
       // 0x42bcd2..0x42bcd9: lea eax,[ebp-8]; push eax; ecx = [ebx+8]; call sub_43c150 (ret 4); 0x42bcde: push dword [eax]
-      const s1_t = this.world.copyGameTimeTo(var_8).field_0x0;
+      const s1_t = this.world.copyGameTimeTo(var_8).value;
       // 0x42bce0..0x42bcea: lea eax,[ebp-4]; push eax; lea ecx,[ebx+0xcc]; call sub_420a90 (ret 8)
       return this.lastHitTime.setValueAndCopyTo(var_4, s1_t);   // 0x42bcef..0x42bcf4: ret 8 (eax = its result)
     }
@@ -1626,8 +1626,8 @@ export class CCharacter extends CMobileObject {
         const var_1c = zeroInit({}, 'CPtr');  // [ebp-0x1c] stack CPtr
         // 0x42c036..0x42c045: ecx = ebx; call [vt+0x1b8]; cwde; push eax; lea ecx,[ebp-0x20]; call sub_402cb0 (ret 4)
         // 0x42c04a: push dword [eax]; 0x42c04c: push dword [ebx+0xd0]
-        const s1_r = var_20.setValue(lo16s(this.getReloadTime())).field_0x0;
-        const eax_e = addGameTime(this.lastShotTime.field_0x0, s1_r);   // 0x42c052..0x42c057: call sub_402d20; add esp, 8
+        const s1_r = var_20.setValue(lo16s(this.getReloadTime())).value;
+        const eax_e = addGameTime(this.lastShotTime.value, s1_r);   // 0x42c052..0x42c057: call sub_402d20; add esp, 8
         // 0x42c05a: push eax; 0x42c05b..0x42c069: lea ecx,[ebp-0x1c]; push ecx; ecx = [ebx+8]; call sub_43c150;
         // ecx = eax; call sub_403430; 0x42c06e: mov ecx, eax
         const ecx_n = this.world.copyGameTimeTo(var_1c).getValue();
@@ -1663,8 +1663,8 @@ export class CCharacter extends CMobileObject {
         const var_14 = zeroInit({}, 'CPtr');  // [ebp-0x14] stack CPtr
         // 0x42be60..0x42be6f: ecx = ebx; call [vt+0x1b8]; cwde; push eax; lea ecx,[ebp-0x18]; call sub_402cb0 (ret 4)
         // 0x42be74: push dword [eax]; 0x42be76: push dword [ebx+0xd0]
-        const s1_r = var_18.setValue(lo16s(this.getReloadTime())).field_0x0;
-        const eax_e = addGameTime(this.lastShotTime.field_0x0, s1_r);   // 0x42be7c..0x42be81: call sub_402d20; add esp, 8
+        const s1_r = var_18.setValue(lo16s(this.getReloadTime())).value;
+        const eax_e = addGameTime(this.lastShotTime.value, s1_r);   // 0x42be7c..0x42be81: call sub_402d20; add esp, 8
         // 0x42be84: push eax; 0x42be85..0x42be93: lea ecx,[ebp-0x14]; push ecx; ecx = [ebx+8]; call sub_43c150;
         // ecx = eax; call sub_403430; 0x42be98: mov ecx, eax
         const ecx_n = this.world.copyGameTimeTo(var_14).getValue();
@@ -1692,7 +1692,7 @@ export class CCharacter extends CMobileObject {
           const var_10 = zeroInit({}, 'CPtr');   // [ebp-0x10] stack CPtr
           const var_c = zeroInit({}, 'CPtr');    // [ebp-0xc] stack CPtr
           // 0x42bf0d..0x42bf14: lea ecx,[ebp-0x10]; push ecx; ecx = [ebx+8]; call sub_43c150 (ret 4); 0x42bf19: push dword [eax]
-          const s1_t = this.world.copyGameTimeTo(var_10).field_0x0;
+          const s1_t = this.world.copyGameTimeTo(var_10).value;
           // 0x42bf1b..0x42bf25: lea ecx,[ebp-0xc]; push ecx; lea ecx,[ebx+0xd0]; call sub_420a90 (ret 8)
           this.lastShotTime.setValueAndCopyTo(var_c, s1_t);
           this.attackTickCount = 0;                 // 0x42bf2a: mov word [ebx+0xc8], 0
@@ -2212,13 +2212,13 @@ export class CCharacter extends CMobileObject {
         // 0x42c8cb..0x42c8d8: ecx = ebx; call [vt+0x18c]; cmp eax, 9; jne 0x42c92d
         if (this.getUnitType() === 0x9) {
           // 0x42c8da..0x42c8e1: lea eax,[ebp-8]; push eax; ecx = [ebx+8]; call sub_43c150 (ret 4); 0x42c8e6: push dword [eax]
-          const now = this.world.copyGameTimeTo(var_8).field_0x0;
+          const now = this.world.copyGameTimeTo(var_8).value;
           // 0x42c8e8..0x42c8f4: call sub_416790; imul eax, eax, 0x1e; push eax; lea ecx,[ebp-0xc]; call sub_402cb0 (ret 4)
-          const c1 = var_c.setValue(Math.imul(getBaseTimeInterval(), 0x1e)).field_0x0;   // 0x42c8f9: push dword [eax]
+          const c1 = var_c.setValue(Math.imul(getBaseTimeInterval(), 0x1e)).value;   // 0x42c8f9: push dword [eax]
           // 0x42c8fb..0x42c906: push dword [ebx+0xd0]; call sub_402d20; add esp, 8
-          const eax_d = addGameTime(this.lastShotTime.field_0x0, c1);
+          const eax_d = addGameTime(this.lastShotTime.value, c1);
           // 0x42c909..0x42c90d: push eax; lea ecx,[ebp-4]; call sub_402cb0 (ret 4); 0x42c912: push dword [eax]
-          const v = var_4.setValue(eax_d).field_0x0;
+          const v = var_4.setValue(eax_d).value;
           // 0x42c914..0x42c91e: call sub_429b50 (v, now); add esp, 8; test eax, eax; je 0x42c92d
           if (isUnsignedGreater(v, now) !== 0) {
             return 0x14;                      // 0x42c920: mov eax, 0x14
@@ -2245,13 +2245,13 @@ export class CCharacter extends CMobileObject {
         // 0x42c99b..0x42c9a8: ecx = ebx; call [vt+0x18c]; cmp eax, 9; jne 0x42c9fd
         if (this.getUnitType() === 0x9) {
           // 0x42c9aa..0x42c9b1: lea eax,[ebp-8]; push eax; ecx = [ebx+8]; call sub_43c150 (ret 4); 0x42c9b6: push dword [eax]
-          const now = this.world.copyGameTimeTo(var_8).field_0x0;
+          const now = this.world.copyGameTimeTo(var_8).value;
           // 0x42c9b8..0x42c9c4: call sub_416790; imul eax, eax, 0x1e; push eax; lea ecx,[ebp-0xc]; call sub_402cb0 (ret 4)
-          const c1 = var_c.setValue(Math.imul(getBaseTimeInterval(), 0x1e)).field_0x0;   // 0x42c9c9: push dword [eax]
+          const c1 = var_c.setValue(Math.imul(getBaseTimeInterval(), 0x1e)).value;   // 0x42c9c9: push dword [eax]
           // 0x42c9cb..0x42c9d6: push dword [ebx+0xd0]; call sub_402d20; add esp, 8
-          const eax_d = addGameTime(this.lastShotTime.field_0x0, c1);
+          const eax_d = addGameTime(this.lastShotTime.value, c1);
           // 0x42c9d9..0x42c9dd: push eax; lea ecx,[ebp-4]; call sub_402cb0 (ret 4); 0x42c9e2: push dword [eax]
-          const v = var_4.setValue(eax_d).field_0x0;
+          const v = var_4.setValue(eax_d).value;
           // 0x42c9e4..0x42c9ee: call sub_429b50 (v, now); add esp, 8; test eax, eax; je 0x42c9fd
           if (isUnsignedGreater(v, now) !== 0) {
             return 0x1e;                      // 0x42c9f0: mov eax, 0x1e
@@ -3413,7 +3413,7 @@ export class CCharacter extends CMobileObject {
       // 0x42e477..0x42e480: call sub_416790; push eax; lea ecx,[ebp-8]; call sub_402cb0 (ret 4)
       const p_8 = var_8.setValue(getBaseTimeInterval());
       // 0x42e485..0x42e492: push dword [eax]; push dword [ebx+0xcc]; call sub_402d20; add esp, 8
-      const eax_d = addGameTime(this.lastHitTime.field_0x0, p_8.field_0x0);
+      const eax_d = addGameTime(this.lastHitTime.value, p_8.value);
       // 0x42e495: push eax (saved, popped at 0x42e4ab)
       // 0x42e496..0x42e49d: lea ecx,[ebp-4]; push ecx; ecx = [ebx+8]; call sub_43c150 (ret 4)
       const p_4 = this.world.copyGameTimeTo(var_4);
@@ -4131,11 +4131,11 @@ export class CCharacter extends CMobileObject {
       this.idleFidgetCount = 0;                   // 0x42a389: mov word [ebx+0xdc], 0
       this.lastVoiceTick = -1000;               // 0x42a392: mov dword [ebx+0xe0], 0xfffffc18
       // 0x42a39c..0x42a3a1: push -0xa; lea ecx,[ebp-0x10]; call sub_402cb0 (ret 4); 0x42a3a6: push dword [eax]
-      const s1_cc = var_10.setValue(-0xa).field_0x0;
+      const s1_cc = var_10.setValue(-0xa).value;
       // 0x42a3a8..0x42a3b2: lea eax,[ebp-0xc]; push eax; lea ecx,[ebx+0xcc]; call sub_420a90 (ret 8)
       this.lastHitTime.setValueAndCopyTo(var_c, s1_cc);
       // 0x42a3b7..0x42a3bc: push 0; lea ecx,[ebp-8]; call sub_402cb0 (ret 4); 0x42a3c1: push dword [eax]
-      const s1_d0 = var_8.setValue(0).field_0x0;
+      const s1_d0 = var_8.setValue(0).value;
       // 0x42a3c3..0x42a3cd: lea eax,[ebp-4]; push eax; lea ecx,[ebx+0xd0]; call sub_420a90 (ret 8)
       this.lastShotTime.setValueAndCopyTo(var_4, s1_d0);
       // 0x42a3d2..0x42a3dd: call sub_416790; imul eax, eax, 0x3c; neg eax; dec eax; mov [ebx+0xd4], eax

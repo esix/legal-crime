@@ -32,7 +32,7 @@ export class CGameObject_Kind8 extends CGameObject {
       this.lastSyncPhase = (this.world.getSyncPhase() << 24) >> 24;
       // 0x436fe9..0x436ff4: push dword [ebp-0xc]; push 0x2; push ebx; mov eax, [ebp-0x4]; mov ecx, [eax];
       // call sub_43af10 (ret 0xc)
-      return this.world.scheduleEvent(this, 2, var_c.field_0x0);
+      return this.world.scheduleEvent(this, 2, var_c.value);
     }
 
     // Port of sub_437000 — PseudoC-result/sub_437000.c; ghidra fcn.00437000.c (absent); disasm 0x437000
@@ -115,7 +115,7 @@ export class CGameObject_Kind8 extends CGameObject {
           this.syncStartTick = readTickCount() | 0;  // 0x43715d..0x437162: call sub_408b87; mov [ebx+0x10], eax
           // 0x437165..0x437170: push dword [ebp-0x14]; push 0x2; push ebx; mov eax, [ebp-0x8]; mov ecx, [eax];
           // call sub_43af10 (ret 0xc); result unused
-          this.world.scheduleEvent(this, 2, var_14.field_0x0);
+          this.world.scheduleEvent(this, 2, var_14.value);
           // 0x437175..0x43717b: mov eax, [ebp-0x4]; cmp dword ptr [eax], 0x0; jne 0x4371ce (this->field_0x18)
           // 0x43717d..0x437189: mov ecx, [ebp-0x8]; mov ecx, [ecx]; call sub_43c184; test eax, eax; je 0x4371ce
           if (this.hasLocalNotice === 0 && this.world.getLocalPlayer() !== 0) {

@@ -174,17 +174,17 @@ export class C408ea0 {
       if (var_20 === 0) {                                 // 0x4090ff..0x409101: test eax, eax; je 0x40928c
         return var_20;                                    // 0x40928c: eax = sub_41ab62 result (0)
       }
-      if (esi.field_0x0 === 0) {                          // 0x409107..0x409109: cmp dword [esi], ecx(0); je 0x40928c
+      if (esi.backgroundSurface === 0) {                          // 0x409107..0x409109: cmp dword [esi], ecx(0); je 0x40928c
         return var_20;                                    // 0x40928c: eax still = sub_41ab62 result
       }
-      if (esi.field_0x4 === 0) {                          // 0x40910f..0x409112: cmp dword [esi+0x4], ecx(0); je 0x40928c
+      if (esi.buttonSurface === 0) {                          // 0x40910f..0x409112: cmp dword [esi+0x4], ecx(0); je 0x40928c
         return var_20;                                    // 0x40928c: eax still = sub_41ab62 result
       }
       let ebx: any;
       for (;;) {
         // 0x409118..0x40912c: push 0; push &rect; push dword [esi]; push 0; push 0; push [ebp-0x20];
         //                     call [[ebp-0x20]+0x1c] (BltFast)
-        ebx = var_20.bltFast(0, 0, esi.field_0x0, var_30, 0);   // 0x40912f: mov ebx, eax
+        ebx = var_20.bltFast(0, 0, esi.backgroundSurface, var_30, 0);   // 0x40912f: mov ebx, eax
         if (ebx === 0) break;                             // 0x409131..0x409133: test ebx, ebx; je 0x409150
         // 0x409135..0x40913b: cmp ebx, 0x887601c2 (DDERR_SURFACELOST); jne 0x409293
         if ((ebx | 0) === (0x887601c2 | 0)) {
@@ -195,9 +195,9 @@ export class C408ea0 {
         if ((ebx | 0) !== (0x8876021c | 0)) break;
       }
       // 0x409150..0x409157: lea eax, [esi+0xc]; xor ecx, ecx; cmp dword [eax], ecx; js 0x4091c0
-      if ((esi.field_0xc | 0) >= 0) {
+      if ((esi.hoveredButton | 0) >= 0) {
         var_30.field_0x0 = 0;                             // 0x409159: mov [ebp-0x30], ecx(0)
-        var_30.field_0x4 = Math.imul(esi.field_0xc, 0x2a);  // 0x40915c..0x409161: ecx = [eax]; imul ecx, ecx, 0x2a; mov [ebp-0x2c], ecx
+        var_30.field_0x4 = Math.imul(esi.hoveredButton, 0x2a);  // 0x40915c..0x409161: ecx = [eax]; imul ecx, ecx, 0x2a; mov [ebp-0x2c], ecx
         var_30.field_0x8 = 0x11b;                         // 0x409164: mov dword [ebp-0x28], 0x11b
         var_30.field_0xc = (var_30.field_0x4 + 0x2a) | 0; // 0x40916b..0x409171: ecx = [ebp-0x2c] + 0x2a; mov [ebp-0x24], ecx
         // 0x409174: lea edi, [esi+0x4]; 0x409177: mov [ebp-0x18], eax (&this->field_0xc). Both are re-read per pass.
@@ -205,8 +205,8 @@ export class C408ea0 {
           // 0x40917a..0x40919c: push 0x1; push &rect; push dword [edi] (this+0x4); ecx = dword [[ebp-0x18]];
           //                     push dword [8*ecx + 0x47698c]; push dword [0x4769b4]; push [ebp-0x20];
           //                     call [[ebp-0x20]+0x1c] (BltFast)
-          ebx = var_20.bltFast(ro_i32(0x4769b4), ro_i32(0x47698c + Math.imul(esi.field_0xc, 8)),
-            esi.field_0x4, var_30, 1);                    // 0x40919f: mov ebx, eax
+          ebx = var_20.bltFast(ro_i32(0x4769b4), ro_i32(0x47698c + Math.imul(esi.hoveredButton, 8)),
+            esi.buttonSurface, var_30, 1);                    // 0x40919f: mov ebx, eax
           if (ebx === 0) break;                           // 0x4091a1..0x4091a3: test ebx, ebx; je 0x4091c0
           // 0x4091a5..0x4091ab: cmp ebx, 0x887601c2; jne 0x4091b8
           if ((ebx | 0) === (0x887601c2 | 0)) {
@@ -218,12 +218,12 @@ export class C408ea0 {
         }
       }
       // 0x4091c0..0x4091d0: call sub_408b87; ecx = [esi+0x10] + 0xc8; cmp eax, ecx; jle 0x40926b (signed)
-      if ((readTickCount() | 0) > ((esi.field_0x10 + 0xc8) | 0)) {
-        esi.field_0x10 = readTickCount() >>> 0;              // 0x4091d6..0x4091db: call sub_408b87; mov [esi+0x10], eax
+      if ((readTickCount() | 0) > ((esi.lastAnimTick + 0xc8) | 0)) {
+        esi.lastAnimTick = readTickCount() >>> 0;              // 0x4091d6..0x4091db: call sub_408b87; mov [esi+0x10], eax
         // 0x4091de..0x4091f7: [ebp-0x10] = this+0x28; [ebp-0xc] = this+0x14; [ebp-0x14] = this+0x28;
         //                     [ebp-0x4] = this+0x3c. These local bases stay valid after esi is overwritten below.
-        const var_10 = esi.field_0x28;                    // [ebp-0x10] (also [ebp-0x14], the scan base)
-        const var_c = esi.field_0x14;                     // [ebp-0xc]
+        const var_10 = esi.slotAnimIds;                    // [ebp-0x10] (also [ebp-0x14], the scan base)
+        const var_c = esi.slotAnimFrames;                     // [ebp-0xc]
         let var_8: any = 0;                                    // 0x4091ea: mov dword [ebp-0x8], 0x0 (byte offset; element index = var_8 >> 2)
         do {
           // 0x4091fa..0x409205: eax = [ebp-0x8]; ecx = [ebp-0x10]; xor edx, edx; cmp dword [eax+ecx], edx; jns 0x409243

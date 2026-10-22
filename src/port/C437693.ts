@@ -276,7 +276,7 @@ export class C437693 {
       }
       let eax: any = atol(var_530);      // 0x4379eb..0x4379f2: push &buf; call 0x46b340 (atol)
       // 0x4379f7..0x4379fa: lea ecx, [edi+0x4]; mov [ecx], eax; 0x437a02: mov [ebp-0x8], ecx
-      edi.field_0x4 = eax | 0;
+      edi.imageCount = eax | 0;
       if (eax < 1) {                      // 0x4379ff..0x437a05: cmp eax, 0x1; jl 0x437b4b (signed)
         fclose(var_534);              // 0x437b4b..0x437b51: push [ebp-0x534]; call 0x46ae64 (fclose)
         // 0x437b56..0x437b65: push [edi+0x4]; push 0x488da6 "Image count is wrong (%ld)!"; push &buf; call 0x46956c
@@ -288,7 +288,7 @@ export class C437693 {
       // 0x437a0b..0x437a11: mov eax, [ecx]; shl eax, 0x2; push eax; call 0x46a378 (operator new)
       // operator new(n) @0x437a11: raw buffer (§12c) of field_0x4 surface pointers; zero-filled (X2).
       // UNVERIFIED: an image count whose `count << 2` overflows is not modelled (new Array of the count is used).
-      const var_28 = new Array(edi.field_0x4).fill(0); // 0x437a1b: mov [ebp-0x28], eax
+      const var_28 = new Array(edi.imageCount).fill(0); // 0x437a1b: mov [ebp-0x28], eax
       if (!var_28) {                      // 0x437a19..0x437a1e: test eax, eax; je 0x437b91
         fclose(var_534);              // 0x437b91..0x437b97: push [ebp-0x534]; call 0x46ae64 (fclose)
         sprintf(var_530, 0x488dc2);    // 0x437b9c..0x437ba8: push 0x488dc2 "Can't allocate memory to images!"; push &buf; call 0x46956c
@@ -296,20 +296,20 @@ export class C437693 {
         var_24.destructDib();               // 0x437bbb..0x437bbe: lea ecx, [ebp-0x24]; call 0x407d73
         return 4;                         // 0x437bc6: mov eax, 0x4
       }
-      edi.field_0x0 = var_28;             // 0x437a24: mov [edi], eax
+      edi.imageSurfaces = var_28;             // 0x437a24: mov [edi], eax
       let ebx: any = 0;                        // 0x437a26: xor ebx, ebx
-      if (edi.field_0x4 > ebx) {          // 0x437a28..0x437a2d: mov ecx, [ebp-0x8]; cmp [ecx], ebx; jle 0x437a43 (signed)
+      if (edi.imageCount > ebx) {          // 0x437a28..0x437a2d: mov ecx, [ebp-0x8]; cmp [ecx], ebx; jle 0x437a43 (signed)
         let edx: any = 0;                      // 0x437a2f..0x437a31: mov esi, ecx; mov edx, eax (element pointer; kept as index)
         do {
           var_28[edx] = 0;                // 0x437a33: mov dword [edx], 0x0
           edx = edx + 1;                  // 0x437a39: add edx, 0x4
           ebx = (ebx + 1) | 0;            // 0x437a3c: inc ebx
           // 0x437a3d..0x437a41: mov ecx, [esi]; cmp ecx, ebx; jg 0x437a33 (signed)
-        } while (edi.field_0x4 > ebx);
+        } while (edi.imageCount > ebx);
       }
       let var_30: any = 1;                     // 0x437a43: mov dword [ebp-0x30], 0x1 (line number for lc.err)
       ebx = 0;                            // 0x437a4a: xor ebx, ebx
-      if (edi.field_0x4 > ebx) {          // 0x437a4c..0x437a4f: cmp [edi+0x4], ebx; jg 0x437bd4 (signed)
+      if (edi.imageCount > ebx) {          // 0x437a4c..0x437a4f: cmp [edi+0x4], ebx; jg 0x437bd4 (signed)
         // 0x437bd4..0x437bd7: lea ecx, [edi+0x4]; mov [ebp-0x18], ecx
         let var_14: any = 0;                   // 0x437bda..0x437bdd: mov ecx, [ebp-0x28]; mov [ebp-0x14], ecx (slot pointer; kept as index)
         do {
@@ -365,7 +365,7 @@ export class C437693 {
           var_14 = var_14 + 1;            // 0x437ca7: add dword [ebp-0x14], 0x4
           ebx = (ebx + 1) | 0;            // 0x437cab: inc ebx
           // 0x437cac..0x437cb3: mov ecx, [ebp-0x18]; mov ecx, [ecx]; cmp ecx, ebx; jg 0x437be0 (signed)
-        } while (edi.field_0x4 > ebx);
+        } while (edi.imageCount > ebx);
         // 0x437cb9: jmp 0x437a55
       }
       // 0x437a55..0x437a67: push [ebp-0x534]; push 0x3e8; push &buf; call 0x46b2c8 (fgets)
@@ -378,7 +378,7 @@ export class C437693 {
       }
       eax = atoi(var_530);          // 0x437a77..0x437a7e: push &buf; call 0x46c9dc (atoi)
       // 0x437a83..0x437a86: lea ecx, [edi+0xc]; mov [ecx], eax; 0x437a92: mov [ebp-0x4], ecx
-      edi.field_0xc = eax | 0;
+      edi.tileCount = eax | 0;
       if (eax < 2) {                      // 0x437a8b..0x437a95: mov edx, 0x2; cmp eax, edx; jl 0x437d02 (signed)
         fclose(var_534);              // 0x437d02..0x437d08: push [ebp-0x534]; call 0x46ae64 (fclose)
         // 0x437d0d..0x437d1c: push [edi+0xc]; push 0x488e00 "Tile count is wrong (%ld)!"; push &buf; call 0x46956c
@@ -390,8 +390,8 @@ export class C437693 {
       // 0x437a9b..0x437aa9: mov eax, [ecx]; shl eax, 0x2; push eax; call 0x46a378 (operator new); mov [edi+0x8], eax
       // operator new(n) @0x437aa1: raw buffer (§12c) of field_0xc CTile pointers; zero-filled (X2).
       // UNVERIFIED: a tile count whose `count << 2` overflows is not modelled (new Array of the count is used).
-      edi.field_0x8 = new Array(edi.field_0xc).fill(0);
-      if (!edi.field_0x8) {               // 0x437aac..0x437aae: test eax, eax; je 0x437d49
+      edi.tiles = new Array(edi.tileCount).fill(0);
+      if (!edi.tiles) {               // 0x437aac..0x437aae: test eax, eax; je 0x437d49
         fclose(var_534);              // 0x437d49..0x437d4f: push [ebp-0x534]; call 0x46ae64 (fclose)
         sprintf(var_530, 0x488e1b);    // 0x437d54..0x437d60: push 0x488e1b "Can't allocate memory tile!"; push &buf; call 0x46956c
         appendErrorLog(var_530, var_30);      // 0x437d65..0x437d6f: push [ebp-0x30]; push &buf; call 0x437280
@@ -399,18 +399,18 @@ export class C437693 {
         return 0xb;                       // 0x437d7f: mov eax, 0xb
       }
       let ecx: any = 0;                        // 0x437ab4..0x437ab7: mov eax, [ebp-0x4]; xor ecx, ecx
-      if (edi.field_0xc > ecx) {          // 0x437ab9..0x437abb: cmp [eax], ecx; jle 0x437ad9 (signed)
+      if (edi.tileCount > ecx) {          // 0x437ab9..0x437abb: cmp [eax], ecx; jle 0x437ad9 (signed)
         // 0x437abd..0x437ac0: lea esi, [edi+0x8]; mov edx, eax
         ebx = ecx;                        // 0x437ac2: mov ebx, ecx (byte offset into the tile array)
         do {
-          edi.field_0x8[ebx >> 2] = 0;    // 0x437ac4..0x437ac6: mov ecx, [esi]; mov dword [ecx+ebx], 0x0
+          edi.tiles[ebx >> 2] = 0;    // 0x437ac4..0x437ac6: mov ecx, [esi]; mov dword [ecx+ebx], 0x0
           ebx = (ebx + 4) | 0;            // 0x437acd: add ebx, 0x4
           // 0x437ad0..0x437ad7: mov ecx, [edx]; shl ecx, 0x2; cmp ecx, ebx; jg 0x437ac4 (signed)
-        } while ((edi.field_0xc << 2) > ebx);
+        } while ((edi.tileCount << 2) > ebx);
       }
       var_30 = (var_30 + 1) | 0;          // 0x437ad9: inc dword [ebp-0x30]
       eax = 0;                            // 0x437adc: xor eax, eax
-      if (edi.field_0xc > eax) {          // 0x437ade..0x437ae1: cmp [edi+0xc], eax; jg 0x437d8d (signed)
+      if (edi.tileCount > eax) {          // 0x437ade..0x437ae1: cmp [edi+0xc], eax; jg 0x437d8d (signed)
         const ebx_this = edi;             // 0x437d8d: lea ebx, [edi+0x8] (ebx -> this->field_0x8)
         // 0x437d90..0x437d93: lea ecx, [edi+0x14]; mov [ebp-0x10], ecx (-> this->field_0x14)
         // 0x437d96..0x437d99: lea ecx, [edi+0xc]; mov [ebp-0xc], ecx (-> this->field_0xc)
@@ -438,7 +438,7 @@ export class C437693 {
           if (edi !== 0) {                // 0x437de4..0x437de6: test edi, edi; je 0x437df1
             edi = edi.initTile();        // 0x437de8..0x437def: mov ecx, edi; call 0x4372c0 (CTile ctor); mov edi, eax
           }
-          ebx_this.field_0x8[esi >> 2] = edi; // 0x437df1..0x437df3: mov ecx, [ebx]; mov [ecx+esi], edi
+          ebx_this.tiles[esi >> 2] = edi; // 0x437df1..0x437df3: mov ecx, [ebx]; mov [ecx+esi], edi
           if (edi === 0) {                // 0x437df6..0x437df8: test edi, edi; je 0x437ffa
             fclose(var_534);          // 0x437ffa..0x438000: push [ebp-0x534]; call 0x46ae64 (fclose)
             sprintf(var_530, 0x488eb5); // 0x438005..0x438011: push 0x488eb5 "Memory allocation to tile failed!"; push &buf; call 0x46956c
@@ -457,15 +457,15 @@ export class C437693 {
             return 0xf;                   // 0x438077: mov eax, 0xf
           }
           // 0x437e17..0x437e1c: mov ecx, [ebx]; mov ecx, [ecx+esi]; call 0x437342 (frame count)
-          eax = ebx_this.field_0x8[esi >> 2].getFrameCount();
-          if (eax > ebx_this.field_0x14) { // 0x437e21..0x437e26: mov ecx, [ebp-0x10]; cmp eax, [ecx]; jle 0x437e37 (signed)
+          eax = ebx_this.tiles[esi >> 2].getFrameCount();
+          if (eax > ebx_this.maxFrameCount) { // 0x437e21..0x437e26: mov ecx, [ebp-0x10]; cmp eax, [ecx]; jle 0x437e37 (signed)
             // 0x437e28..0x437e35: mov edx, [ebx]; mov ecx, [edx+esi]; call 0x437342; mov ecx, [ebp-0x10]; mov [ecx], eax
-            ebx_this.field_0x14 = ebx_this.field_0x8[esi >> 2].getFrameCount();
+            ebx_this.maxFrameCount = ebx_this.tiles[esi >> 2].getFrameCount();
           }
           var_30 = (var_30 + 1) | 0;      // 0x437e37: inc dword [ebp-0x30]
           esi = (esi + 4) | 0;            // 0x437e3a: add esi, 0x4
           // 0x437e3d..0x437e47: mov ecx, [ebp-0xc]; mov ecx, [ecx]; shl ecx, 0x2; cmp ecx, esi; jg 0x437d9e (signed)
-        } while ((ebx_this.field_0xc << 2) > esi);
+        } while ((ebx_this.tileCount << 2) > esi);
         // 0x437e4d: jmp 0x437ae7
       }
       fclose(var_534);                // 0x437ae7..0x437aed: push [ebp-0x534]; call 0x46ae64 (fclose)

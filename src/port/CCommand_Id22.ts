@@ -49,7 +49,7 @@ export class CCommand_Id22 extends CCommand {
         const var_60 = zeroInit({}, 'CPtr');  // [ebp-0x60] stack CPtr
         // 0x42770a..0x427713: lea ecx, [ebp-0x64]; push ecx; ecx = world; call sub_43c150; 0x427718: push dword [eax]
         // 0x42771a..0x427724: lea eax, [ebp-0x60]; push eax; ecx = this + 0x30; call sub_420a90
-        this.startTime.setValueAndCopyTo(var_60, this.world.copyGameTimeTo(var_64).field_0x0);
+        this.startTime.setValueAndCopyTo(var_60, this.world.copyGameTimeTo(var_64).value);
         const var_5c = zeroInit({}, 'CPtr');  // [ebp-0x5c] stack CPtr
         // 0x427729..0x427739: lea eax, [ebp-0x5c]; push eax; ecx = world; call sub_43c150; ecx = eax; call sub_403430
         const eax_1 = this.world.copyGameTimeTo(var_5c).getValue();   // 0x42773e: push eax
@@ -66,14 +66,14 @@ export class CCommand_Id22 extends CCommand {
         const var_54 = zeroInit({}, 'CPtr');  // [ebp-0x54] stack CPtr
         // 0x427772..0x427776: push eax; lea ecx, [ebp-0x58]; call sub_402cb0; 0x42777b: push dword [eax]
         // 0x42777d..0x42778a: lea eax, [ebp-0x54]; push eax; ecx = this + 0x34; [ebp-4] = ecx; call sub_420a90
-        this.endTime.setValueAndCopyTo(var_54, var_58.setValue(eax_4).field_0x0);
+        this.endTime.setValueAndCopyTo(var_54, var_58.setValue(eax_4).value);
         // 0x42778f..0x427799: push dword [ebp-0x68] (this); ecx = [[ebp-0xc]]; call [vt+0x9c]
         this.recruitSite.setCurrentCommand(this);
         const eax_5 = this.endTime.getValue();   // 0x42779f..0x4277a2: ecx = [ebp-4] (&+0x34); call sub_403430
         const var_50 = zeroInit({}, 'CPtr');  // [ebp-0x50] stack CPtr
         // 0x4277a7..0x4277ab: push eax; lea ecx, [ebp-0x50]; call sub_402cb0; 0x4277b0: push dword [eax]
         // 0x4277b2..0x4277bf: push 0x3e8; push dword [ebp-0x68]; ecx = world; call sub_43af10
-        this.world.scheduleEvent(this, 0x3e8, var_50.setValue(eax_5).field_0x0);
+        this.world.scheduleEvent(this, 0x3e8, var_50.setValue(eax_5).value);
         return 1;                             // 0x4277c4: jmp 0x4276a7
       }
       if (ax !== 0x3e8) {                     // 0x42754c..0x427550: cmp ax, 0x3e8; jne 0x4276a7

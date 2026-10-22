@@ -225,10 +225,10 @@ export class CLicenceScreen {
         return eax;
       }
       eax = this;                                       // 0x45cae9: mov eax, [ebp-0x4c]
-      if (eax.field_0x0 === 0) {                          // 0x45caec..0x45caef: cmp dword [eax], 0x0; je 0x45ccf5
+      if (eax.backgroundSurface === 0) {                          // 0x45caec..0x45caef: cmp dword [eax], 0x0; je 0x45ccf5
         return eax;
       }
-      if (eax.field_0x4 === 0) {                          // 0x45caf5..0x45caf9: cmp dword [eax+0x4], 0x0; je 0x45ccf5
+      if (eax.buttonSurface === 0) {                          // 0x45caf5..0x45caf9: cmp dword [eax+0x4], 0x0; je 0x45ccf5
         return eax;
       }
       let ebx: any;
@@ -315,7 +315,7 @@ export class CLicenceScreen {
         this.isLicenceValid = 0;                            // 0x45cbf2..0x45cbf5: eax = [ebp-0x4c]; mov dword [eax+0x10], 0x0
       }
       eax = this;                                       // 0x45cbfc: mov eax, [ebp-0x4c]
-      if (eax.field_0x10 !== 0) {                         // 0x45cbff..0x45cc03: cmp dword [eax+0x10], 0x0; je 0x45cc31
+      if (eax.isLicenceValid !== 0) {                         // 0x45cbff..0x45cc03: cmp dword [eax+0x10], 0x0; je 0x45cc31
         var_48.field_0x0 = 0;                             // 0x45cc05..0x45cc07: xor ecx, ecx; mov [ebp-0x48], ecx
         var_48.field_0x4 = 0;                             // 0x45cc0a: mov [ebp-0x44], ecx
         var_48.field_0x8 = 0xc6;                          // 0x45cc0d: mov dword [ebp-0x40], 0xc6
@@ -324,7 +324,7 @@ export class CLicenceScreen {
         eax = edi.bltFast(0x66, 0x217, eax.field_0x4, var_48, 0x11);
       }
       eax = this;                                       // 0x45cc31: mov eax, [ebp-0x4c]
-      const ecx = eax.field_0xc;                          // 0x45cc34: mov ecx, [eax+0xc]
+      const ecx = eax.hoveredButton;                          // 0x45cc34: mov ecx, [eax+0xc]
       if (ecx === 0) {                                    // 0x45cc37..0x45cc39: test ecx, ecx; je 0x45cc42
         var_48.field_0x0 = 0;                             // 0x45cc42: mov dword [ebp-0x48], 0x0
         var_48.field_0x4 = 0x2a;                          // 0x45cc49: mov dword [ebp-0x44], 0x2a
