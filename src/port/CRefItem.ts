@@ -67,9 +67,9 @@ export class CRefItem {
     // Original: sub_4176c0 at 0x4176c0
     // CRefItem ctor. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = tag (callee reads only the low word).
     /** Constructor (CRefItem). */
-    initRefItem(arg2: any): any {
+    initRefItem(tagValue: any): any {
         setClass(this, CRefItem);            // 0x4176c3..0x4176c5: mov edx, ecx; mov dword [edx], 0x477800
-        this.tag = lo16s(arg2);       // 0x4176cb..0x4176cf: mov ax, word [ebp+8]; mov word [edx+4], ax
+        this.tag = lo16s(tagValue);       // 0x4176cb..0x4176cf: mov ax, word [ebp+8]; mov word [edx+4], ax
         this.refCount = 0;                 // 0x4176d3: mov word [edx+6], 0
         return this;                        // 0x4176d9: mov eax, edx
     }
@@ -119,17 +119,17 @@ export class CRefItem {
       // 0x43dffc: push dword [ebx+0x118] — int16 field; sub_43e670 reads this slot as a word (movsx word [ebp+0x10]
       // @0x43e6e4), so it is a narrow read.
       // 0x43e002..0x43e00c: lea ecx, [ebx+0x108]; push ecx; push dword [ebx+8]; mov [ebp-4], ecx
-      const var_4 = this.field_0x108;          // &this->field_0x108 (char[0x10], pointer to offset 0 = the array)
+      const hostName = this.field_0x108;          // &this->field_0x108 (char[0x10], pointer to offset 0 = the array)
       // 0x43e00f..0x43e011: mov ecx, esi; call sub_43e670 (ret 0xc)
-      const eax = packet.matchesGameHostKey(this.field_0x8, var_4, this.field_0x118);
-      if (eax === 0) {                        // 0x43e016..0x43e018: test eax, eax; je 0x43e074
+      const matched = packet.matchesGameHostKey(this.field_0x8, hostName, this.field_0x118);
+      if (matched === 0) {                        // 0x43e016..0x43e018: test eax, eax; je 0x43e074
         return 0;                             // 0x43e074..0x43e07b: xor eax, eax; ret 4
       }
       // 0x43e01a..0x43e056: push &+0x64, &+0x8c, &+0x4e, &+0x62, &+0x58, &+0x24, &+0x22, &+0xe, &+0x26, &+0x118,
       // [ebp-4] (= &+0x108), &+0xc, &+0x8; mov ecx, esi; call sub_43fc66 (ret 0x34). Result ignored.
       packet.readMsg7aGameRecord(ref(this, 'field_0x8'),                // 0x43e050: lea ecx, [ebx+8]       (s0, int32 out)
         ref(this, 'field_0xc'),                // 0x43e04c: lea ecx, [ebx+0xc]     (s1, int16 out)
-        var_4,                                // 0x43e048: mov ecx, [ebp-4]       (s2, char[0x10] at +0x108)
+        hostName,                                // 0x43e048: mov ecx, [ebp-4]       (s2, char[0x10] at +0x108)
         ref(this, 'field_0x118'),              // 0x43e041: lea ecx, [ebx+0x118]   (s3, int16 out)
         this.field_0x26,                       // 0x43e03d: lea ecx, [ebx+0x26]    (s4, char[0x28])
         this.field_0xe,                        // 0x43e039: lea ecx, [ebx+0xe]     (s5, char[0x14])
@@ -155,9 +155,9 @@ export class CRefItem {
       // 0x43e08c..0x43e092: lea eax, [ebx+0x108]; push eax (s1)
       // 0x43e093: push dword [ebx+0x8] (s0)
       // 0x43e096..0x43e099: mov ecx, [ebp+8]; call sub_43e670
-      const eax = packet.matchesGameHostKey(this.field_0x8, this.field_0x108, this.field_0x118);
+      const matched = packet.matchesGameHostKey(this.field_0x8, this.field_0x108, this.field_0x118);
       // 0x43e09e..0x43e0a3: cmp eax, 1; sbb eax, eax; inc eax -> (eax !== 0) ? 1 : 0
-      return eax !== 0 ? 1 : 0;
+      return matched !== 0 ? 1 : 0;
     }
 
     // Original: sub_45c2a0 at 0x45c2a0
@@ -181,48 +181,48 @@ export class CRefItem {
     isPacketFromHostAddress(packet: any): any {
         // UNVERIFIED: [ebp-0x1c], [ebp-0x18] and [ebp-0x14..-0x1] are uninitialised stack until sub_43fde0 writes them
         // (nothing is written when it fails); they start as 0 here.
-        const var_1c = localRef(0);         // [ebp-0x1c] int32 (out-param s0 of sub_43fde0, never read here)
-        const var_18 = localRef(0);         // [ebp-0x18] int16 port (out-param s2 of sub_43fde0)
-        const var_14 = new Int8Array(0x14); // [ebp-0x14..-0x1] host string buffer (frame layout)
-        const var_2c = zeroInit({}, 'SOCKADDR_IN'); // [ebp-0x2c..-0x1d] SOCKADDR_IN
-        let ebx: any = 0;                        // ebx: HOSTENT* (gethostbyname result); read only on the path that sets it
+        const keyRef = localRef(0);         // [ebp-0x1c] int32 (out-param s0 of sub_43fde0, never read here)
+        const portRef = localRef(0);         // [ebp-0x18] int16 port (out-param s2 of sub_43fde0)
+        const hostBuf = new Int8Array(0x14); // [ebp-0x14..-0x1] host string buffer (frame layout)
+        const addr = zeroInit({}, 'SOCKADDR_IN'); // [ebp-0x2c..-0x1d] SOCKADDR_IN
+        let hostEnt: any = 0;                        // ebx: HOSTENT* (gethostbyname result); read only on the path that sets it
         // 0x45edc0..0x45edcf: lea eax, [ebp-0x18]; push eax; lea eax, [ebp-0x14]; push eax; lea ecx, [ebp-0x1c]; push ecx;
         //                     mov ecx, [ebp+0x8]; call sub_43fde0
-        packet.readMsg7bHostKey(var_1c, var_14, var_18);
-        let al: any = csbyte(var_14, 0);         // 0x45edd4: mov al, byte [ebp-0x14]
-        if (al < 0x30 || al > 0x39) {       // 0x45edd7..0x45eddd: cmp al, 0x30; jl 0x45eddf; cmp al, 0x39; jle 0x45edee (signed)
+        packet.readMsg7bHostKey(keyRef, hostBuf, portRef);
+        let firstChar: any = csbyte(hostBuf, 0);         // 0x45edd4: mov al, byte [ebp-0x14]
+        if (firstChar < 0x30 || firstChar > 0x39) {       // 0x45edd7..0x45eddd: cmp al, 0x30; jl 0x45eddf; cmp al, 0x39; jle 0x45edee (signed)
             // 0x45eddf..0x45ede8: lea eax, [ebp-0x14]; push eax; call 0x472c68 (gethostbyname); mov ebx, eax
-            ebx = Ordinal_WSOCK32_52(var_14);
-            if (ebx === 0) {                // 0x45edea..0x45edec: test ebx, ebx; je 0x45ee3d
+            hostEnt = Ordinal_WSOCK32_52(hostBuf);
+            if (hostEnt === 0) {                // 0x45edea..0x45edec: test ebx, ebx; je 0x45ee3d
                 return 0;                   // 0x45ee3d: xor eax, eax; 0x45ee43: ret 0x4
             }
         }
-        var_2c.field_0x0 = 0x2;             // 0x45edee: mov word [ebp-0x2c], 0x2 (sin_family = AF_INET)
-        al = csbyte(var_14, 0);             // 0x45edf4: mov al, byte [ebp-0x14]
-        if (al < 0x30 || al > 0x39) {       // 0x45edf7..0x45edfd: cmp al, 0x30; jl 0x45ee46; cmp al, 0x39; jg 0x45ee46 (signed)
+        addr.field_0x0 = 0x2;             // 0x45edee: mov word [ebp-0x2c], 0x2 (sin_family = AF_INET)
+        firstChar = csbyte(hostBuf, 0);             // 0x45edf4: mov al, byte [ebp-0x14]
+        if (firstChar < 0x30 || firstChar > 0x39) {       // 0x45edf7..0x45edfd: cmp al, 0x30; jl 0x45ee46; cmp al, 0x39; jg 0x45ee46 (signed)
             // 0x45ee46..0x45ee59: movsx eax, word [ebx+0xa] (h_length); push eax; mov eax, [ebx+0xc]; push dword [eax]
             // (h_addr_list[0]); lea eax, [ebp-0x28]; push eax; call sub_469380 (memmove); add esp, 0xc
             // UNVERIFIED: no W32_HOSTENT layout exists; as in free_433b20.js the gethostbyname host shim's HOSTENT is
             // assumed to be a struct with field_0xa = h_length (int16) and field_0xc = h_addr_list (JS Array of byte buffers).
             // The h_length host bytes are deserialized into sin_addr (and on into sin_zero when h_length > 4) by the
             // sub_469380 struct<->bytes rule.
-            memmove(fieldPtr(var_2c, 0x4), ebx.field_0xc[0], i16(ebx.field_0xa));
+            memmove(fieldPtr(addr, 0x4), hostEnt.field_0xc[0], i16(hostEnt.field_0xa));
             // 0x45ee5c: jmp 0x45ee0b
         } else {
             // 0x45edff..0x45ee08: lea eax, [ebp-0x14]; push eax; call 0x472c50 (inet_addr); mov [ebp-0x28], eax
-            var_2c.field_0x4 = Ordinal_WSOCK32_10(var_14) >>> 0;
+            addr.field_0x4 = Ordinal_WSOCK32_10(hostBuf) >>> 0;
         }
 
         // 0x45ee0b..0x45ee13: push dword [ebp-0x18]; call 0x472c6e (htons; reads the low word); mov word [ebp-0x2a], ax
-        const eax = Ordinal_WSOCK32_9(var_18.get());
-        var_2c.field_0x2 = eax & 0xffff;
+        const netPort = Ordinal_WSOCK32_9(portRef.get());
+        addr.field_0x2 = netPort & 0xffff;
         // 0x45ee1a..0x45ee23: mov edx, [ecx+0xc0]; cmp edx, [ebp-0x28]; jne 0x45ee3d
-        if ((this.field_0xbc.field_0x4 >>> 0) !== (var_2c.field_0x4 >>> 0)) {
+        if ((this.field_0xbc.field_0x4 >>> 0) !== (addr.field_0x4 >>> 0)) {
             return 0;                       // 0x45ee3d: xor eax, eax; 0x45ee43: ret 0x4
         }
 
         // 0x45ee25..0x45ee2f: mov cx, word [ecx+0xbe]; cmp cx, ax; jne 0x45ee3d
-        if ((this.field_0xbc.field_0x2 & 0xffff) !== (eax & 0xffff)) {
+        if ((this.field_0xbc.field_0x2 & 0xffff) !== (netPort & 0xffff)) {
             return 0;                       // 0x45ee3d: xor eax, eax; 0x45ee43: ret 0x4
         }
         return 1;                           // 0x45ee31: mov eax, 0x1; 0x45ee3a: ret 0x4
@@ -237,52 +237,52 @@ export class CRefItem {
     refreshHostFromPacket(packet: any): any {
       // UNVERIFIED: [ebp-0x18] and [ebp-0x14..-0x1] are uninitialised stack slots until sub_43f8b0 writes them (it
       // writes nothing when it fails); they start as 0 here.
-      const var_18 = localRef(0);                         // [ebp-0x18] int16 port (out-param of sub_43f8b0 / sub_43f833)
-      const var_14 = new Int8Array(0x14);                 // [ebp-0x14..-0x1] host string buffer (frame layout)
-      const var_28 = zeroInit({}, 'SOCKADDR_IN');         // [ebp-0x28..-0x19] SOCKADDR_IN
-      let edi: any = 0;                                        // edi: HOSTENT* (gethostbyname result); read only on the path that sets it
+      const portRef = localRef(0);                         // [ebp-0x18] int16 port (out-param of sub_43f8b0 / sub_43f833)
+      const hostBuf = new Int8Array(0x14);                 // [ebp-0x14..-0x1] host string buffer (frame layout)
+      const addr = zeroInit({}, 'SOCKADDR_IN');         // [ebp-0x28..-0x19] SOCKADDR_IN
+      let hostEnt: any = 0;                                        // edi: HOSTENT* (gethostbyname result); read only on the path that sets it
       // 0x45ee6e..0x45ee78: lea ecx, [ebp-0x14]; push ecx; lea edx, [ebp-0x18]; push edx; ecx = esi; call sub_43f8b0
-      packet.readMsg7aHostPort(var_18, var_14);
-      let cl: any = csbyte(var_14, 0);                         // 0x45ee7d: mov cl, byte [ebp-0x14]
-      if (cl < 0x30 || cl > 0x39) {                       // 0x45ee80..0x45ee88: cmp cl, 0x30; jl; cmp cl, 0x39; jle 0x45ee9d (signed)
+      packet.readMsg7aHostPort(portRef, hostBuf);
+      let firstChar: any = csbyte(hostBuf, 0);                         // 0x45ee7d: mov cl, byte [ebp-0x14]
+      if (firstChar < 0x30 || firstChar > 0x39) {                       // 0x45ee80..0x45ee88: cmp cl, 0x30; jl; cmp cl, 0x39; jle 0x45ee9d (signed)
         // 0x45ee8a..0x45ee93: lea ecx, [ebp-0x14]; push ecx; call 0x472c68 (gethostbyname); mov edi, eax
-        edi = Ordinal_WSOCK32_52(var_14);
-        if (edi === 0) {                                  // 0x45ee95..0x45ee97: test edi, edi; je 0x45ef25
+        hostEnt = Ordinal_WSOCK32_52(hostBuf);
+        if (hostEnt === 0) {                                  // 0x45ee95..0x45ee97: test edi, edi; je 0x45ef25
           return 0;                                       // 0x45ef25: xor eax, eax; 0x45ef2d: ret 0x4
         }
       }
-      var_28.field_0x0 = 0x2;                             // 0x45ee9d: mov word [ebp-0x28], 0x2 (sin_family = AF_INET)
-      cl = csbyte(var_14, 0);                             // 0x45eea3: mov cl, byte [ebp-0x14]
-      if (cl < 0x30 || cl > 0x39) {                       // 0x45eea6..0x45eeb2: cmp cl, 0x30; jl 0x45ef30; cmp cl, 0x39; jg 0x45ef30 (signed)
+      addr.field_0x0 = 0x2;                             // 0x45ee9d: mov word [ebp-0x28], 0x2 (sin_family = AF_INET)
+      firstChar = csbyte(hostBuf, 0);                             // 0x45eea3: mov cl, byte [ebp-0x14]
+      if (firstChar < 0x30 || firstChar > 0x39) {                       // 0x45eea6..0x45eeb2: cmp cl, 0x30; jl 0x45ef30; cmp cl, 0x39; jg 0x45ef30 (signed)
         // 0x45ef30..0x45ef43: movsx ecx, word [edi+0xa] (h_length); push ecx; mov ecx, [edi+0xc]; push dword [ecx]
         // (h_addr_list[0]); lea ecx, [ebp-0x24]; push ecx; call sub_469380 (memmove); add esp, 0xc
         // UNVERIFIED: no W32_HOSTENT layout exists; as in free_433b20.js the gethostbyname host shim's HOSTENT is assumed
         // to be a struct with field_0xa = h_length (int16) and field_0xc = h_addr_list (JS Array of byte buffers).
         // The h_length host bytes are deserialized into sin_addr (and on into sin_zero when h_length > 4) by the
         // sub_469380 struct<->bytes rule.
-        memmove(fieldPtr(var_28, 0x4), edi.field_0xc[0], i16(edi.field_0xa));
+        memmove(fieldPtr(addr, 0x4), hostEnt.field_0xc[0], i16(hostEnt.field_0xa));
         // 0x45ef46: jmp 0x45eec0
       } else {
         // 0x45eeb4..0x45eebd: lea ecx, [ebp-0x14]; push ecx; call 0x472c50 (inet_addr); mov [ebp-0x24], eax
-        var_28.field_0x4 = Ordinal_WSOCK32_10(var_14) >>> 0;
+        addr.field_0x4 = Ordinal_WSOCK32_10(hostBuf) >>> 0;
       }
       // 0x45eec0..0x45eec8: push dword [ebp-0x18]; call 0x472c6e (htons; reads the low word); mov word [ebp-0x26], ax
-      const eax = Ordinal_WSOCK32_9(var_18.get());
-      var_28.field_0x2 = eax & 0xffff;
+      const netPort = Ordinal_WSOCK32_9(portRef.get());
+      addr.field_0x2 = netPort & 0xffff;
       // 0x45eecc..0x45eed5: mov ecx, [ebx+0xc0]; cmp ecx, [ebp-0x24]; jne 0x45ef25
-      if ((this.field_0xbc.field_0x4 >>> 0) !== (var_28.field_0x4 >>> 0)) {
+      if ((this.field_0xbc.field_0x4 >>> 0) !== (addr.field_0x4 >>> 0)) {
         return 0;                                         // 0x45ef25: xor eax, eax; 0x45ef2d: ret 0x4
       }
       // 0x45eed7..0x45eee1: mov cx, word [ebx+0xbe]; cmp cx, ax; jne 0x45ef25
-      if ((this.field_0xbc.field_0x2 & 0xffff) !== (eax & 0xffff)) {
+      if ((this.field_0xbc.field_0x2 & 0xffff) !== (netPort & 0xffff)) {
         return 0;                                         // 0x45ef25: xor eax, eax; 0x45ef2d: ret 0x4
       }
       // 0x45eee3..0x45eef1: lea ecx, [ebx+0x59]; push ecx; lea ecx, [ebp-0x18]; push ecx; lea ecx, [ebx+0x8]; push ecx;
       //                     ecx = esi; call sub_43f833
-      const r = packet.readMsg7aTexts(this.field_0x8, var_18, this.field_0x59);
+      const r = packet.readMsg7aTexts(this.field_0x8, portRef, this.field_0x59);
       this.field_0xb0 = r | 0;                             // 0x45eef6: mov [ebx+0xb0], eax
       if (r !== 0) {                                      // 0x45eefc..0x45eefe: test eax, eax; je 0x45ef0a
-        this.field_0xac = i16(var_18.get());               // 0x45ef00..0x45ef04: movsx ecx, word [ebp-0x18]; mov [ebx+0xac], ecx
+        this.field_0xac = i16(portRef.get());               // 0x45ef00..0x45ef04: movsx ecx, word [ebp-0x18]; mov [ebx+0xac], ecx
       }
       if (packet !== 0) {                                    // 0x45ef0a..0x45ef0c: test esi, esi; je 0x45ef16
         packet.destroy(0x1);                        // 0x45ef0e..0x45ef14: push 0x1; ecx = esi; edx = [esi]; call [edx] (deleting dtor)
@@ -301,14 +301,14 @@ export class CRefItem {
         // 0x78, length 0x32; 0x419b6c), sub_43f328 (type 0x7b, length 0x22; 0x419dc9, 0x41e1d6), sub_43ee63 (type 0x7d,
         // length strlen + 0xa5; 0x42665f) and sub_43efd4 (type 0x79, length 8; 0x441e91, 0x461453): all length >= 6 and
         // type 0x78..0x7f, which is what sub_43fe40 checks (0x43fe46..0x43fe65). The 0 is never observed.
-        const var_8 = localRef(0);
+        const pendingSeq = localRef(0);
         // [ebp-0x4]: only compared after the second sub_43fe40 returned nonzero (it is then written)
-        const var_4 = localRef(0);
+        const packetSeq = localRef(0);
         // 0x46108e..0x461098: lea eax, [ebp-0x8]; push eax; mov eax, [ebp-0xc]; mov ecx, [eax+0xc]; call sub_43fe40 (result unused)
-        this.field_0xc.readMsg78to7fDword(var_8);
+        this.field_0xc.readMsg78to7fDword(pendingSeq);
         // 0x46109d..0x4610a4: lea eax, [ebp-0x4]; push eax; mov ecx, [ebp+0x8]; call sub_43fe40
-        if (packet.readMsg78to7fDword(var_4) !== 0) {                  // 0x4610a9..0x4610ab: test eax, eax; je 0x4610c0
-            if (var_8.get() === var_4.get()) {              // 0x4610ad..0x4610b3: mov eax, [ebp-0x8]; cmp eax, [ebp-0x4]; jne 0x4610c0
+        if (packet.readMsg78to7fDword(packetSeq) !== 0) {                  // 0x4610a9..0x4610ab: test eax, eax; je 0x4610c0
+            if (pendingSeq.get() === packetSeq.get()) {              // 0x4610ad..0x4610b3: mov eax, [ebp-0x8]; cmp eax, [ebp-0x4]; jne 0x4610c0
                 return 0x1;                                 // 0x4610b5: mov eax, 0x1; 0x4610bd: ret 0x4
             }
         }
@@ -321,41 +321,41 @@ export class CRefItem {
     // submits it to the app's communication object (sub_419160). Plain ret.
     /** Resends a copy of the pending packet if over 2000 ms passed; bumps the send count. */
     resendPendingPacketIfDue(): any {
-        let eax: any = G.data_477994.getListCommunication();                // 0x4610d3..0x4610d9: mov ecx, [0x477994]; call 0x419160
-        const edi = eax;                                    // 0x4610de: mov edi, eax
-        if (edi === 0) {                                    // 0x4610e0..0x4610e2: test edi, edi; je 0x461178
-            return eax;                                     // 0x461178..0x46117e: ret
+        let rc: any = G.data_477994.getListCommunication();                // 0x4610d3..0x4610d9: mov ecx, [0x477994]; call 0x419160
+        const commList = rc;                                    // 0x4610de: mov edi, eax
+        if (commList === 0) {                                    // 0x4610e0..0x4610e2: test edi, edi; je 0x461178
+            return rc;                                     // 0x461178..0x46117e: ret
         }
-        eax = readTickCount();                                 // 0x4610e8: call 0x408b87 (GetTickCount)
+        rc = readTickCount();                                 // 0x4610e8: call 0x408b87 (GetTickCount)
         const lim = (this.field_0x8 + 0x7d0) | 0;            // 0x4610ed..0x4610f0: mov ecx, [esi+0x8]; add ecx, 0x7d0
-        if ((eax | 0) <= lim) {                             // 0x4610f6..0x4610f8: cmp eax, ecx; jle 0x461178 (signed)
-            return eax;                                     // 0x461178..0x46117e: ret
+        if ((rc | 0) <= lim) {                             // 0x4610f6..0x4610f8: cmp eax, ecx; jle 0x461178 (signed)
+            return rc;                                     // 0x461178..0x46117e: ret
         }
-        let ebx: any = new CBuffer256();                        // 0x4610fa..0x461107: push 0x11c; call operator new; mov ebx, eax
-        eax = ebx;
-        eax = ebx.initBuffer256();                          // 0x46110d..0x46110f: mov ecx, ebx; call 0x43e618
-        ebx = eax;                                      // 0x461114: mov ebx, eax
-        if (ebx === 0) {                                    // 0x461116..0x461118: test ebx, ebx; je 0x461178
-            return eax;                                     // 0x461178..0x46117e: ret
+        let outMsg: any = new CBuffer256();                        // 0x4610fa..0x461107: push 0x11c; call operator new; mov ebx, eax
+        rc = outMsg;
+        rc = outMsg.initBuffer256();                          // 0x46110d..0x46110f: mov ecx, ebx; call 0x43e618
+        outMsg = rc;                                      // 0x461114: mov ebx, eax
+        if (outMsg === 0) {                                    // 0x461116..0x461118: test ebx, ebx; je 0x461178
+            return rc;                                     // 0x461178..0x46117e: ret
         }
         // 0x46111a..0x46111d: lea ecx, [esi+0xc]; mov [ebp-0x4], ecx (var_4 = &esi->field_0xc, only dereferenced)
         const a = this.field_0xc.getPayloadLength();                // 0x461120..0x461122: mov ecx, [ecx]; call 0x4421d0; 0x461127: push eax
         const b = this.field_0xc.getPayloadBytes();                // 0x461128..0x46112d: mov ecx, [ebp-0x4]; mov ecx, [ecx]; call 0x4421f0; 0x461132: push eax
-        ebx.loadRawPayload(b, a);                              // 0x461133..0x461135: mov ecx, ebx; call 0x43f5a5
-        const var_14 = new Int8Array(0x10);                 // [ebp-0x14..ebp-0x5]: 16-byte stack buffer (memcpy'd by sub_41f0b0 from the packet's +0x10c)
-        copyPacketPeerAddress(this.field_0xc, var_14);                  // 0x46113a..0x461143: lea ecx, [ebp-0x14]; push ecx; mov edx, [ebp-0x4]; mov ecx, [edx]; call 0x41f0b0
-        ebx.setPeerAddress(var_14);                            // 0x461148..0x46114e: lea ecx, [ebp-0x14]; push ecx; mov ecx, ebx; call 0x4191e0
-        eax = edi.queueOutgoingMessage(ebx);                         // 0x461153..0x461156: push ebx; mov ecx, edi; call 0x4420a5
-        if (eax === 0) {                                    // 0x46115b..0x46115d: test eax, eax; jne 0x46116d
-            if (ebx !== 0) {                                // 0x46115f..0x461161: test ebx, ebx; je 0x461178
-                eax = ebx.destroy(1);              // 0x461163..0x461169: push 0x1; mov ecx, ebx; call [[ebx]] (deleting dtor)
+        outMsg.loadRawPayload(b, a);                              // 0x461133..0x461135: mov ecx, ebx; call 0x43f5a5
+        const peerAddr = new Int8Array(0x10);                 // [ebp-0x14..ebp-0x5]: 16-byte stack buffer (memcpy'd by sub_41f0b0 from the packet's +0x10c)
+        copyPacketPeerAddress(this.field_0xc, peerAddr);                  // 0x46113a..0x461143: lea ecx, [ebp-0x14]; push ecx; mov edx, [ebp-0x4]; mov ecx, [edx]; call 0x41f0b0
+        outMsg.setPeerAddress(peerAddr);                            // 0x461148..0x46114e: lea ecx, [ebp-0x14]; push ecx; mov ecx, ebx; call 0x4191e0
+        rc = commList.queueOutgoingMessage(outMsg);                         // 0x461153..0x461156: push ebx; mov ecx, edi; call 0x4420a5
+        if (rc === 0) {                                    // 0x46115b..0x46115d: test eax, eax; jne 0x46116d
+            if (outMsg !== 0) {                                // 0x46115f..0x461161: test ebx, ebx; je 0x461178
+                rc = outMsg.destroy(1);              // 0x461163..0x461169: push 0x1; mov ecx, ebx; call [[ebx]] (deleting dtor)
             }
-            return eax;                                     // 0x46116b -> 0x461178..0x46117e: ret
+            return rc;                                     // 0x46116b -> 0x461178..0x46117e: ret
         }
-        eax = readTickCount();                                 // 0x46116d: call 0x408b87 (GetTickCount)
-        this.field_0x8 = eax | 0;                            // 0x461172: mov [esi+0x8], eax
+        rc = readTickCount();                                 // 0x46116d: call 0x408b87 (GetTickCount)
+        this.field_0x8 = rc | 0;                            // 0x461172: mov [esi+0x8], eax
         this.field_0x10 = (this.field_0x10 + 1) | 0;          // 0x461175: inc dword [esi+0x10]
-        return eax;                                         // 0x461178..0x46117e: ret
+        return rc;                                         // 0x461178..0x46117e: ret
     }
 
     // Original: sub_4614f0 at 0x4614f0

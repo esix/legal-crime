@@ -14,10 +14,10 @@ export class CCommandEx_480b1c extends CCommandEx {
         // 0x423eed..0x423ef2: ecx = [ebx+0x28] (actor); call [vt+0xa0] (get assigned command, no stack args)
         if (this.actor.getCurrentCommand()) {   // 0x423ef8..0x423efa: test eax, eax; je 0x423f0e
           // 0x423efc..0x423f01: ecx = [ebx+0x28]; call [vt+0xa0] (called again)
-          const eax_1 = this.actor.getCurrentCommand();
+          const cmd = this.actor.getCurrentCommand();
           // 0x423f07..0x423f0b: ecx = eax; call [vt+0x7c] — no argument pushed; the object is a command
           // (Mobiles.md +0xa8 / CCop +0x3c), whose slot +0x7c (sub_428470 / sub_426f24 / ...) is plain `ret`.
-          eax_1.cancelCommand();
+          cmd.cancelCommand();
         }
         // 0x423f0e..0x423f14: push ebx; ecx = [ebx+0x28]; call [vt+0x9c] (assign this command)
         this.actor.setCurrentCommand(this);

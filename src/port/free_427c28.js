@@ -29,10 +29,10 @@ import { getBaseTimeInterval } from "./free_40f126.js";
 /** Returns the packed cell moved one square in direction 0..3 (x-1, y+1, x+1, y-1). */
 export function stepCellInDirection(packedCell, direction) {
     let v = packedCell;                                          // [ebp+0x8] (modified in place by the original)
-    const ebx = lo16s(direction);                               // 0x427c2c: movsx ebx, word [ebp+0xc]
-    if (!ugt(ebx, 0x3)) {                                // 0x427c30: cmp ebx, 3; ja 0x427c52 (unsigned)
+    const dir = lo16s(direction);                               // 0x427c2c: movsx ebx, word [ebp+0xc]
+    if (!ugt(dir, 0x3)) {                                // 0x427c30: cmp ebx, 3; ja 0x427c52 (unsigned)
         // 0x427c35: jmp dword [4*ebx + 0x4837e8]
-        switch (ro_u32(0x4837e8 + Math.imul(ebx, 4))) {
+        switch (ro_u32(0x4837e8 + Math.imul(dir, 4))) {
             case 0x427c3c:                               // 0x427c3c: dec word [ebp+0x8]
                 v = setLo16(v, lo16s(v) - 1);
                 break;                                   // 0x427c40: jmp 0x427c52
@@ -59,18 +59,18 @@ export function stepCellInDirection(packedCell, direction) {
 /** Returns 1 if stepping packedFrom in the given direction lands on packedTo, else 0. */
 export function isCellStepInDirection(packedFrom, packedTo, direction) {
     // 0x427c85: push eax (reserves [ebp-0x4]); 0x427c86..0x427c8c: push [ebp+0x10]; push [ebp+0x8]; call 0x427c28
-    const var_4 = stepCellInDirection(packedFrom, direction);                    // 0x427c91: mov [ebp-0x4], eax
-    let eax;
+    const stepped = stepCellInDirection(packedFrom, direction);                    // 0x427c91: mov [ebp-0x4], eax
+    let result;
     // 0x427c97..0x427c9f: mov ax, word [ebp-0x4]; cmp ax, word [ebp+0xc]; jne 0x427cab
     // 0x427ca1..0x427ca9: mov ax, word [ebp-0x2]; cmp ax, word [ebp+0xe]; je 0x427caf
-    if (lo16s(var_4) === lo16s(packedTo) && hi16s(var_4) === hi16s(packedTo)) {
-        eax = 1;                                         // 0x427caf: mov eax, 1
+    if (lo16s(stepped) === lo16s(packedTo) && hi16s(stepped) === hi16s(packedTo)) {
+        result = 1;                                         // 0x427caf: mov eax, 1
     } else {
-        eax = 0;                                         // 0x427cab: xor eax, eax
+        result = 0;                                         // 0x427cab: xor eax, eax
     }
     // 0x427cb4..0x427cb9: cmp eax, 1; sbb eax, eax; inc eax  (eax = (eax <u 1) ? 0 : 1)
-    eax = ((ult(eax, 1) ? -1 : 0) + 1) | 0;
-    return eax;
+    result = ((ult(result, 1) ? -1 : 0) + 1) | 0;
+    return result;
 }
 
 // Original: sub_428116 at 0x428116
@@ -102,13 +102,13 @@ export function pointToLineDistance(packedLineA, packedLineB, packedPoint) {
     // 0x42816c..0x428179: fild word [ebp+0x8]; fild dword (c, eax = movsx c kept); fsubp st(1), st → a - c
     const t2 = sub(fromInt32(a), fromInt32(c));
     // 0x42817b: fdivp st(1), st → (b - d) / (a - c); 0x42817d: fstp dword [ebp-0x28]
-    const var_28 = toFloat32(div(t1, t2));
+    const slope = toFloat32(div(t1, t2));
     // 0x428180..0x428183: fld dword [ebp-0x28]; fmul dword [ebp-0x28]
-    const t3 = mul(fromDouble(var_28), fromDouble(var_28));
+    const t3 = mul(fromDouble(slope), fromDouble(slope));
     // 0x428186..0x428190: movsx ecx, word [ebp+0x12]; fild dword (f); fmulp st(1), st
     const t4 = mul(t3, fromInt32(f));
     // 0x428192..0x42819c: movsx edx, word [ebp+0x10]; fild dword (e); fmul dword [ebp-0x28]
-    const t5 = mul(fromInt32(e), fromDouble(var_28));
+    const t5 = mul(fromInt32(e), fromDouble(slope));
     const t6 = add(t4, t5);                              // 0x42819f: faddp st(1), st
     // 0x4281a1..0x4281ae: fild word [ebp+0xe]; movsx ebx, word [ebp+0x8]; fild dword (a); fmulp st(1), st
     const t7 = mul(fromInt32(d), fromInt32(a));
@@ -119,25 +119,25 @@ export function pointToLineDistance(packedLineA, packedLineB, packedPoint) {
     // 0x4281c4..0x4281d0: fild word [ebp+0x8]; eax = [ebp-0xc] (c); fild dword; fsubp st(1), st → a - c
     const t9 = sub(fromInt32(a), fromInt32(c));
     const t10 = div(t8, t9);                             // 0x4281d2: fdivp st(1), st
-    const var_24 = toFloat32(t10);                       // 0x4281d4: fst dword [ebp-0x24] (st0 kept)
+    const intercept = toFloat32(t10);                       // 0x4281d4: fst dword [ebp-0x24] (st0 kept)
     const t11 = add(t6, t10);                            // 0x4281d7: faddp st(1), st
     // 0x4281d9..0x4281dc: fld dword [ebp-0x28]; fmul dword [ebp-0x28]
-    const t12 = mul(fromDouble(var_28), fromDouble(var_28));
+    const t12 = mul(fromDouble(slope), fromDouble(slope));
     const t13 = add(t12, fromInt32(1));                  // 0x4281df..0x4281e1: fld1; faddp st(1), st
     const t14 = div(t11, t13);                           // 0x4281e3: fdivp st(1), st
-    const var_1c = toFloat32(t14);                       // 0x4281e5: fst dword [ebp-0x1c] (st0 kept)
-    const t15 = sub(t14, fromDouble(var_24));            // 0x4281e8: fsub dword [ebp-0x24]
-    const t16 = div(t15, fromDouble(var_28));            // 0x4281eb: fdiv dword [ebp-0x28]
-    const var_20 = toFloat32(t16);                       // 0x4281ee: fstp dword [ebp-0x20]
+    const footY = toFloat32(t14);                       // 0x4281e5: fst dword [ebp-0x1c] (st0 kept)
+    const t15 = sub(t14, fromDouble(intercept));            // 0x4281e8: fsub dword [ebp-0x24]
+    const t16 = div(t15, fromDouble(slope));            // 0x4281eb: fdiv dword [ebp-0x28]
+    const footX = toFloat32(t16);                       // 0x4281ee: fstp dword [ebp-0x20]
     // 0x4281f1..0x4281f6: push 0x40000000; push 0 → second pow argument = 2.0 (double)
     // 0x4281f8..0x428201: eax = [ebp-0x8] (e); fild dword; fsub dword [ebp-0x20]
     // 0x428204..0x428207: sub esp, 8; fstp qword [esp]; 0x42820b: [ebp-0x4] = ecx (f)
-    const x1 = toDouble(sub(fromInt32(e), fromDouble(var_20)));
+    const x1 = toDouble(sub(fromInt32(e), fromDouble(footX)));
     const st0_1 = pow(x1, 2.0);                   // 0x42820e: call 0x469fd4 (pow, X87 result)
     // 0x428213..0x428218: push 0x40000000; push 0 → 2.0
     // 0x42821a..0x428223: eax = [ebp-0x4] (f); fild dword; fsub dword [ebp-0x1c]
     // 0x428226..0x428229: sub esp, 8; fstp qword [esp]
-    const x2 = toDouble(sub(fromInt32(f), fromDouble(var_1c)));
+    const x2 = toDouble(sub(fromInt32(f), fromDouble(footY)));
     // 0x42822d: fstp tbyte [ebp-0x18] (first pow result kept as the X87 value)
     const st0_2 = pow(x2, 2.0);                   // 0x428230: call 0x469fd4
     // 0x428235: fld tbyte [ebp-0x18] → st0 = var_18, st1 = st0_2; 0x428238: faddp st(1), st
@@ -160,9 +160,9 @@ export function getConst60Indirect() {
 // Original: sub_429b50 at 0x429b50
 // cdecl (s0, s1), plain ret. Returns 1 if s0 > s1 (unsigned), else 0.
 /** Returns 1 if a > b as unsigned 32-bit values, else 0. */
-export function isUnsignedGreater(s0, s1) {
+export function isUnsignedGreater(lhs, rhs) {
     // 0x429b53..0x429b5e: mov eax, [ebp+0x8]; cmp eax, [ebp+0xc]; mov eax, 1; ja 0x429b62
-    if (ugt(s0, s1)) {
+    if (ugt(lhs, rhs)) {
         return 1;
     }
     return 0;                                            // 0x429b60: xor eax, eax
@@ -180,8 +180,8 @@ export function getConst10080Indirect() {
 /** Factory: allocates and default-constructs a CResidentialBuilding (tag table entry 0). */
 export function createResidentialBuilding() {
     // 0x42fd54..0x42fd5b: push 0x48; call 0x46a378 (operator new); add esp, 4
-    let ebx = new CResidentialBuilding().initResidentialBuildingDefault();                          // 0x42fd5e: mov ebx, eax
-    return ebx;                                          // 0x42fd6d: mov eax, ebx
+    let building = new CResidentialBuilding().initResidentialBuildingDefault();                          // 0x42fd5e: mov ebx, eax
+    return building;                                          // 0x42fd6d: mov eax, ebx
 }
 
 // Original: sub_42fd72 at 0x42fd72
@@ -189,8 +189,8 @@ export function createResidentialBuilding() {
 /** Factory: allocates and default-constructs a CRoad (tag table entry 1). */
 export function createRoad() {
     // 0x42fd76..0x42fd7d: push 0x44; call 0x46a378 (operator new); add esp, 4
-    let ebx = new CRoad().initRoadDefault();                          // 0x42fd80: mov ebx, eax
-    return ebx;                                          // 0x42fd8f: mov eax, ebx
+    let road = new CRoad().initRoadDefault();                          // 0x42fd80: mov ebx, eax
+    return road;                                          // 0x42fd8f: mov eax, ebx
 }
 
 // Original: sub_42fd94 at 0x42fd94
@@ -198,8 +198,8 @@ export function createRoad() {
 /** Factory: allocates and default-constructs a CEmptyLot (tag table entry 2). */
 export function createEmptyLot() {
     // 0x42fd98..0x42fd9f: push 0x44; call 0x46a378 (operator new); add esp, 4
-    let ebx = new CEmptyLot().initEmptyLotDefault();                          // 0x42fda2: mov ebx, eax
-    return ebx;                                          // 0x42fdb1: mov eax, ebx
+    let lot = new CEmptyLot().initEmptyLotDefault();                          // 0x42fda2: mov ebx, eax
+    return lot;                                          // 0x42fdb1: mov eax, ebx
 }
 
 // Original: sub_42fdb6 at 0x42fdb6
@@ -208,31 +208,31 @@ export function createEmptyLot() {
 // (no arguments); returns its eax, or 0 if no tag matches.
 /** Looks the tag up in the factory table 0x485858 and returns the created object, or 0. */
 export function createCityObjectByTag(tag) {
-    let bx = 0;                                          // 0x42fdbe: xor ebx, ebx (only bx is used)
+    let index = 0;                                          // 0x42fdbe: xor ebx, ebx (only bx is used)
     // 0x42fdc0: cmp dword [0x485858], ebx; je 0x42fdf9
     if (G.data_485858[0].field_0x0 !== 0) {
         // 0x42fdc8..0x42fdd4: push esi; push dword [0x485858]; call 0x4691c0 (strcmp); add esp, 8
         if (strcmp(G.data_485858[0].field_0x0, tag) !== 0) { // 0x42fdd7: test eax, eax; je 0x42fdf9
             for (;;) {
-                bx = (bx + 1) & 0xffff;                  // 0x42fddb: inc bx
+                index = (index + 1) & 0xffff;                  // 0x42fddb: inc bx
                 // 0x42fddd..0x42fde0: movsx ecx, bx; mov ecx, [8*ecx + 0x485858]
-                const ecx = G.data_485858[lo16s(bx)].field_0x0;
-                if (ecx === 0) {                         // 0x42fde7: test ecx, ecx; je 0x42fdf9
+                const entryTag = G.data_485858[lo16s(index)].field_0x0;
+                if (entryTag === 0) {                         // 0x42fde7: test ecx, ecx; je 0x42fdf9
                     break;
                 }
                 // 0x42fdeb..0x42fdf2: push esi; push ecx; call 0x4691c0; add esp, 8
-                if (strcmp(ecx, tag) === 0) {        // 0x42fdf5: test eax, eax; jne 0x42fddb
+                if (strcmp(entryTag, tag) === 0) {        // 0x42fdf5: test eax, eax; jne 0x42fddb
                     break;
                 }
             }
         }
     }
     // 0x42fdf9..0x42fdfc: movsx eax, bx; cmp dword [8*eax + 0x485858], 0; jne 0x42fe0c
-    if (G.data_485858[lo16s(bx)].field_0x0 === 0) {
+    if (G.data_485858[lo16s(index)].field_0x0 === 0) {
         return 0;                                        // 0x42fe06: xor eax, eax
     }
     // 0x42fe0c..0x42fe0f: movsx eax, bx; call dword [8*eax + 0x48585c] (code pointer, no arguments)
-    return callAddr(G.data_485858[lo16s(bx)].field_0x4);
+    return callAddr(G.data_485858[lo16s(index)].field_0x4);
 }
 
 // Original: sub_42fe20 at 0x42fe20
@@ -243,125 +243,125 @@ export function createCityObjectByTag(tag) {
 // and the further unnamed ones up to 0x43019f) are ported inline below.
 /** OBJCREAT.CPP factory: allocates and constructs the control/command class for a type id. */
 export function createObjectByTypeId(typeId) {
-    let esi = 0;                                         // 0x42fe25: xor esi, esi
+    let obj = 0;                                         // 0x42fe25: xor esi, esi
     // 0x42fe27..0x42fe2c: xor ebx, ebx; mov bl, byte [ebp+0x8]; sub ebx, 1
-    const ebx = ((typeId & 0xff) - 1) | 0;
+    const caseIndex = ((typeId & 0xff) - 1) | 0;
     // 0x42fe2f..0x42fe32: cmp ebx, 0x31; ja 0x4301bc (unsigned); 0x42fe38: jmp dword [4*ebx + 0x485890]
-    const target = ugt(ebx, 0x31) ? 0x4301bc : ro_u32(0x485890 + Math.imul(ebx, 4));
+    const target = ugt(caseIndex, 0x31) ? 0x4301bc : ro_u32(0x485890 + Math.imul(caseIndex, 4));
     let p;
     switch (target) {
         case 0x42fe3f:                                   // ---- 0x42fe3f (fragment sub_42fe3f), id 1 ----
             // 0x42fe3f..0x42fe49: push 0x7878; call 0x46a378; add esp, 4; 0x42fe4c: mov ebx, eax
             p = new CControl_Id01().initControlId01Default(); // 0x42fe52..0x42fe59: mov ecx, ebx; call 0x403cf0; mov ebx, eax
-            esi = p;                                     // 0x42fe5b: mov esi, ebx; 0x42fe5d: jmp 0x4301d0
+            obj = p;                                     // 0x42fe5b: mov esi, ebx; 0x42fe5d: jmp 0x4301d0
             break;
         case 0x42fe62:                                   // ---- 0x42fe62 (fragment sub_42fe62), id 2 ----
             p = new CControl_Id02().initControlId02Default();                        // 0x42fe62..0x42fe6c: push 0x78; call 0x46a378; mov ebx, eax
-            esi = p;                                     // 0x42fe7b: mov esi, ebx; 0x42fe7d: jmp 0x4301d0
+            obj = p;                                     // 0x42fe7b: mov esi, ebx; 0x42fe7d: jmp 0x4301d0
             break;
         case 0x42fe82:                                   // ---- 0x42fe82 (fragment sub_42fe82), id 3 ----
             p = new CControl_Id03().initControlId03();                        // 0x42fe82..0x42fe8c: push 0x10; call 0x46a378; mov ebx, eax
-            esi = p;                                     // 0x42fe9b: mov esi, ebx; 0x42fe9d: jmp 0x4301d0
+            obj = p;                                     // 0x42fe9b: mov esi, ebx; 0x42fe9d: jmp 0x4301d0
             break;
         case 0x42fea2:                                   // ---- 0x42fea2 (fragment sub_42fea2), id 4 ----
             p = new CControl_Id04().initControlId04Default();                        // 0x42fea2..0x42feac: push 0x14; call 0x46a378; mov ebx, eax
-            esi = p;                                     // 0x42febb: mov esi, ebx; 0x42febd: jmp 0x4301d0
+            obj = p;                                     // 0x42febb: mov esi, ebx; 0x42febd: jmp 0x4301d0
             break;
         case 0x42fec2:                                   // ---- 0x42fec2 (fragment sub_42fec2), id 5 ----
             p = new CControl_Id05().initControlId05Default();                        // 0x42fec2..0x42fecc: push 0x14; call 0x46a378; mov ebx, eax
-            esi = p;                                     // 0x42fedb: mov esi, ebx; 0x42fedd: jmp 0x4301d0
+            obj = p;                                     // 0x42fedb: mov esi, ebx; 0x42fedd: jmp 0x4301d0
             break;
         case 0x42fee2:                                   // ---- 0x42fee2 (fragment sub_42fee2), id 6 ----
             p = new CControl_Id06().initControlId06Default();                        // 0x42fee2..0x42feec: push 0x18; call 0x46a378; mov ebx, eax
-            esi = p;                                     // 0x42fefb: mov esi, ebx; 0x42fefd: jmp 0x4301d0
+            obj = p;                                     // 0x42fefb: mov esi, ebx; 0x42fefd: jmp 0x4301d0
             break;
         case 0x42ff02:                                   // ---- 0x42ff02 (fragment sub_42ff02), id 7 ----
             p = new CControl_Id07().initControlId07Default();                        // 0x42ff02..0x42ff0c: push 0x18; call 0x46a378; mov ebx, eax
-            esi = p;                                     // 0x42ff1b: mov esi, ebx; 0x42ff1d: jmp 0x4301d0
+            obj = p;                                     // 0x42ff1b: mov esi, ebx; 0x42ff1d: jmp 0x4301d0
             break;
         case 0x42ff22:                                   // ---- 0x42ff22 (fragment sub_42ff22), id 19 ----
             p = new CControl_Id19().initControlId19Default();                        // 0x42ff22..0x42ff2c: push 0x18; call 0x46a378; mov ebx, eax
-            esi = p;                                     // 0x42ff3b: mov esi, ebx; 0x42ff3d: jmp 0x4301d0
+            obj = p;                                     // 0x42ff3b: mov esi, ebx; 0x42ff3d: jmp 0x4301d0
             break;
         case 0x42ff42:                                   // ---- 0x42ff42, id 20 ----
             p = new CCommand_Id20().initCommandId20Default();                        // 0x42ff42..0x42ff4c: push 0x28; call 0x46a378; mov ebx, eax
-            esi = p;                                     // 0x42ff5b: mov esi, ebx; 0x42ff5d: jmp 0x4301d0
+            obj = p;                                     // 0x42ff5b: mov esi, ebx; 0x42ff5d: jmp 0x4301d0
             break;
         case 0x42ff62:                                   // ---- 0x42ff62, id 21 ----
             p = new CCommand_Id21().initCommandId21Default();                        // 0x42ff62..0x42ff6c: push 0x38; call 0x46a378; mov ebx, eax
-            esi = p;                                     // 0x42ff7b: mov esi, ebx; 0x42ff7d: jmp 0x4301d0
+            obj = p;                                     // 0x42ff7b: mov esi, ebx; 0x42ff7d: jmp 0x4301d0
             break;
         case 0x42ff82:                                   // ---- 0x42ff82, id 22 ----
             p = new CCommand_Id22().initCommandId22Default();                        // 0x42ff82..0x42ff8c: push 0x38; call 0x46a378; mov ebx, eax
-            esi = p;                                     // 0x42ff9b: mov esi, ebx; 0x42ff9d: jmp 0x4301d0
+            obj = p;                                     // 0x42ff9b: mov esi, ebx; 0x42ff9d: jmp 0x4301d0
             break;
         case 0x42ffa2:                                   // ---- 0x42ffa2, id 23 ----
             p = new CCommand_Id23().initCommandId23Default();                        // 0x42ffa2..0x42ffac: push 0x60; call 0x46a378; mov ebx, eax
-            esi = p;                                     // 0x42ffbb: mov esi, ebx; 0x42ffbd: jmp 0x4301d0
+            obj = p;                                     // 0x42ffbb: mov esi, ebx; 0x42ffbd: jmp 0x4301d0
             break;
         case 0x42ffc2:                                   // ---- 0x42ffc2, id 24 ----
             p = new CCommand_Id24().initCommandId24Default();                        // 0x42ffc2..0x42ffcc: push 0x28; call 0x46a378; mov ebx, eax
-            esi = p;                                     // 0x42ffdb: mov esi, ebx; 0x42ffdd: jmp 0x4301d0
+            obj = p;                                     // 0x42ffdb: mov esi, ebx; 0x42ffdd: jmp 0x4301d0
             break;
         case 0x42ffe2:                                   // ---- 0x42ffe2, id 26 ----
             p = new CCommand_Id26().initCommandId26Default();                        // 0x42ffe2..0x42ffec: push 0x28; call 0x46a378; mov ebx, eax
-            esi = p;                                     // 0x42fffb: mov esi, ebx; 0x42fffd: jmp 0x4301d0
+            obj = p;                                     // 0x42fffb: mov esi, ebx; 0x42fffd: jmp 0x4301d0
             break;
         case 0x430002:                                   // ---- 0x430002, id 27 ----
             p = new CCommand_Id27().initCommandId27Default();                        // 0x430002..0x43000c: push 0x28; call 0x46a378; mov ebx, eax
-            esi = p;                                     // 0x43001b: mov esi, ebx; 0x43001d: jmp 0x4301d0
+            obj = p;                                     // 0x43001b: mov esi, ebx; 0x43001d: jmp 0x4301d0
             break;
         case 0x430022:                                   // ---- 0x430022, id 30 ----
             p = new CCommand_Id30().initCommandId30Default();                        // 0x430022..0x43002c: push 0x30; call 0x46a378; mov ebx, eax
-            esi = p;                                     // 0x43003b: mov esi, ebx; 0x43003d: jmp 0x4301d0
+            obj = p;                                     // 0x43003b: mov esi, ebx; 0x43003d: jmp 0x4301d0
             break;
         case 0x430042:                                   // ---- 0x430042, id 31 ----
             p = new CControl_Id31().initControlId31Default();                        // 0x430042..0x43004f: push 0x8c; call 0x46a378; mov ebx, eax
-            esi = p;                                     // 0x43005e: mov esi, ebx; 0x430060: jmp 0x4301d0
+            obj = p;                                     // 0x43005e: mov esi, ebx; 0x430060: jmp 0x4301d0
             break;
         case 0x430065:                                   // ---- 0x430065, id 32 ----
             p = new CControl_Id32().initControlId32Default();                        // 0x430065..0x430072: push 0x8c; call 0x46a378; mov ebx, eax
-            esi = p;                                     // 0x430081: mov esi, ebx; 0x430083: jmp 0x4301d0
+            obj = p;                                     // 0x430081: mov esi, ebx; 0x430083: jmp 0x4301d0
             break;
         case 0x430088:                                   // ---- 0x430088, id 33 ----
             p = new CCommand_Id33().initCommandId33Default();                        // 0x430088..0x430092: push 0x6c; call 0x46a378; mov ebx, eax
-            esi = p;                                     // 0x4300a1: mov esi, ebx; 0x4300a3: jmp 0x4301d0
+            obj = p;                                     // 0x4300a1: mov esi, ebx; 0x4300a3: jmp 0x4301d0
             break;
         case 0x4300a8:                                   // ---- 0x4300a8, id 34 ----
             p = new CCommand_Id34().initCommandId34Default();                        // 0x4300a8..0x4300b2: push 0x64; call 0x46a378; mov ebx, eax
-            esi = p;                                     // 0x4300c1: mov esi, ebx; 0x4300c3: jmp 0x4301d0
+            obj = p;                                     // 0x4300c1: mov esi, ebx; 0x4300c3: jmp 0x4301d0
             break;
         case 0x4300c8:                                   // ---- 0x4300c8, id 36 ----
             p = new CCommand_Id36().initCommandId36Default();                        // 0x4300c8..0x4300d2: push 0x28; call 0x46a378; mov ebx, eax
-            esi = p;                                     // 0x4300e1: mov esi, ebx; 0x4300e3: jmp 0x4301d0
+            obj = p;                                     // 0x4300e1: mov esi, ebx; 0x4300e3: jmp 0x4301d0
             break;
         case 0x4300e8:                                   // ---- 0x4300e8, id 37 ----
             p = new CCommand_Id37().initCommandId37Default();                        // 0x4300e8..0x4300f2: push 0x28; call 0x46a378; mov ebx, eax
-            esi = p;                                     // 0x430101: mov esi, ebx; 0x430103: jmp 0x4301d0
+            obj = p;                                     // 0x430101: mov esi, ebx; 0x430103: jmp 0x4301d0
             break;
         case 0x430108:                                   // ---- 0x430108, id 38 ----
             p = new CCommand_Id38().initCommandId38Default();                        // 0x430108..0x430112: push 0x60; call 0x46a378; mov ebx, eax
-            esi = p;                                     // 0x430121: mov esi, ebx; 0x430123: jmp 0x4301d0
+            obj = p;                                     // 0x430121: mov esi, ebx; 0x430123: jmp 0x4301d0
             break;
         case 0x430128:                                   // ---- 0x430128, id 39 ----
             p = new CCommand_Id39().initCommandId39Default();                        // 0x430128..0x430132: push 0x68; call 0x46a378; mov ebx, eax
-            esi = p;                                     // 0x430141: mov esi, ebx; 0x430143: jmp 0x4301d0
+            obj = p;                                     // 0x430141: mov esi, ebx; 0x430143: jmp 0x4301d0
             break;
         case 0x430148:                                   // ---- 0x430148, id 40 ----
             p = new CCommand_Id40().initCommandId40Default();                        // 0x430148..0x430152: push 0x60; call 0x46a378; mov ebx, eax
-            esi = p;                                     // 0x430161: mov esi, ebx; 0x430163: jmp 0x4301d0
+            obj = p;                                     // 0x430161: mov esi, ebx; 0x430163: jmp 0x4301d0
             break;
         case 0x430165:                                   // ---- 0x430165, id 41 ----
             p = new CCommand_Id41().initCommandId41Default();                        // 0x430165..0x43016f: push 0x28; call 0x46a378; mov ebx, eax
-            esi = p;                                     // 0x43017e: mov esi, ebx; 0x430180: jmp 0x4301d0
+            obj = p;                                     // 0x43017e: mov esi, ebx; 0x430180: jmp 0x4301d0
             break;
         case 0x430182:                                   // ---- 0x430182, id 42 ----
             p = new CCommand_Id42().initCommandId42Default();                        // 0x430182..0x43018c: push 0x28; call 0x46a378; mov ebx, eax
-            esi = p;                                     // 0x43019b: mov esi, ebx; 0x43019d: jmp 0x4301d0
+            obj = p;                                     // 0x43019b: mov esi, ebx; 0x43019d: jmp 0x4301d0
             break;
         case 0x43019f:                                   // ---- 0x43019f, id 50 ----
             p = new CControl_Id50().initControlId50();                        // 0x43019f..0x4301a9: push 0x10; call 0x46a378; mov ebx, eax
-            esi = p;                                     // 0x4301b8: mov esi, ebx; 0x4301ba: jmp 0x4301d0
+            obj = p;                                     // 0x4301b8: mov esi, ebx; 0x4301ba: jmp 0x4301d0
             break;
         case 0x4301bc:                                   // ---- 0x4301bc: default (ids 8..18, 25, 28, 29, 35, 43..49, other) ----
             // 0x4301bc..0x4301cb: push 0x103; push 0x48587a ("World\\OBJCREAT.CPP"); push 0x485878 ("0");
@@ -371,7 +371,7 @@ export function createObjectByTypeId(typeId) {
         default:
             throw new Error('sub_42fe20: unexpected jump target in table 0x485890');
     }
-    return esi;                                          // 0x4301d0: mov eax, esi
+    return obj;                                          // 0x4301d0: mov eax, esi
 }
 
 // Original: sub_42fe3f at 0x42fe3f

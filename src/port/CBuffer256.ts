@@ -108,8 +108,8 @@ export class CBuffer256 extends CRefItem {
     /** Copies a 16-byte peer address (SOCKADDR_IN) into +0x10c. */
     setPeerAddress(sockAddr: any): any {
       // 0x4191e7..0x4191f5: push 0x10; push [ebp+0x8]; eax = [ebp-0x4] + 0x10c; push eax; call sub_469380
-      const eax = memmove(this.peerAddress, sockAddr, 0x10);
-      return eax;                                         // 0x4191fa..0x419200: add esp, 0xc; ret 4 (eax = dst)
+      const result = memmove(this.peerAddress, sockAddr, 0x10);
+      return result;                                         // 0x4191fa..0x419200: add esp, 0xc; ret 4 (eax = dst)
     }
 
     // Original: sub_41f040 at 0x41f040
@@ -130,60 +130,60 @@ export class CBuffer256 extends CRefItem {
     // +0x16, type 0x7b: +0x18) compare equal to s1 and ntohs(type 0x7a: +0x26, 0x7b: +0x28) == s2; else 0.
     /** Returns 1 if a 0x7a/0x7b message carries the given game id, 16-byte host name and port. */
     matchesGameHostKey(gameId: any, hostName: any, port: any): any {
-      const var_10 = new Uint8Array(0x10);                // [ebp-0x10..ebp-0x1]: char[0x10] stack local (fully written before use)
-      let eax: any;
+      const nameBuf = new Uint8Array(0x10);                // [ebp-0x10..ebp-0x1]: char[0x10] stack local (fully written before use)
+      let value: any;
       if (this.payloadLength < 0x1e) {                       // 0x43e679..0x43e680: cmp dword [ebx+0x108], 0x1e; jl 0x43e756 (signed)
         return 0;                                         // 0x43e756..0x43e75c: xor eax, eax; ret 0xc
       }
-      eax = this.getMessageType();                              // 0x43e686..0x43e688: mov ecx, ebx; call sub_41f040
-      if (eax !== 0x7a) {                                 // 0x43e68d..0x43e690: cmp eax, 0x7a; je 0x43e6a2
-        eax = this.getMessageType();                            // 0x43e692..0x43e694: mov ecx, ebx; call sub_41f040
-        if (eax !== 0x7b) {                               // 0x43e699..0x43e69c: cmp eax, 0x7b; jne 0x43e756
+      value = this.getMessageType();                              // 0x43e686..0x43e688: mov ecx, ebx; call sub_41f040
+      if (value !== 0x7a) {                                 // 0x43e68d..0x43e690: cmp eax, 0x7a; je 0x43e6a2
+        value = this.getMessageType();                            // 0x43e692..0x43e694: mov ecx, ebx; call sub_41f040
+        if (value !== 0x7b) {                               // 0x43e699..0x43e69c: cmp eax, 0x7b; jne 0x43e756
           return 0;
         }
       }
-      eax = this.getMessageType();                              // 0x43e6a2..0x43e6a4: mov ecx, ebx; call sub_41f040
-      if (eax === 0x7a) {                                 // 0x43e6a9..0x43e6ac: cmp eax, 0x7a; jne 0x43e70a
+      value = this.getMessageType();                              // 0x43e6a2..0x43e6a4: mov ecx, ebx; call sub_41f040
+      if (value === 0x7a) {                                 // 0x43e6a9..0x43e6ac: cmp eax, 0x7a; jne 0x43e70a
         // 0x43e6ae..0x43e6b1: push dword [ebx+0x10]; call sub_472c26 (ntohl)
-        eax = Ordinal_WSOCK32_14(rd32(this.payload, 0x8));
-        if ((eax | 0) !== (gameId | 0)) {                     // 0x43e6b6..0x43e6b9: cmp eax, [ebp+0x8]; jne 0x43e756
+        value = Ordinal_WSOCK32_14(rd32(this.payload, 0x8));
+        if ((value | 0) !== (gameId | 0)) {                     // 0x43e6b6..0x43e6b9: cmp eax, [ebp+0x8]; jne 0x43e756
           return 0;
         }
 
         // 0x43e6bf..0x43e6c9: push 0x10; lea eax, [ebx+0x16]; push eax; lea eax, [ebp-0x10]; push eax; call sub_469380
-        memmove(var_10, this.payload.subarray(0xe), 0x10);
+        memmove(nameBuf, this.payload.subarray(0xe), 0x10);
         // 0x43e6d1..0x43e6d8: push [ebp+0xc]; lea eax, [ebp-0x10]; push eax; call sub_4691c0 (strcmp)
         // UNVERIFIED: the 16-byte local has no guaranteed NUL; the original strcmp then reads the stack above it
         // (saved registers); JS has no adjacent memory (cbyte throws there).
-        eax = strcmp(var_10, hostName);
-        if (eax !== 0) {                                  // 0x43e6e0..0x43e6e2: test eax, eax; jne 0x43e756
+        value = strcmp(nameBuf, hostName);
+        if (value !== 0) {                                  // 0x43e6e0..0x43e6e2: test eax, eax; jne 0x43e756
           return 0;
         }
         const t = lo16s(port);                              // 0x43e6e4..0x43e6e8: movsx eax, word [ebp+0x10]; push eax
         // 0x43e6e9..0x43e6ec: push dword [ebx+0x26]; call sub_472c98 (ntohs; low 16 bits = payload word +0x26, X1)
-        const ecx_1 = Ordinal_WSOCK32_15(rd16u(this.payload, 0x1e)) & 0xffff; // 0x43e6f1..0x43e6f3: mov ecx, eax; and ecx, 0xffff
-        if (t !== ecx_1) {                                // 0x43e6f9..0x43e6fc: pop eax; cmp eax, ecx; jne 0x43e756
+        const msgPort = Ordinal_WSOCK32_15(rd16u(this.payload, 0x1e)) & 0xffff; // 0x43e6f1..0x43e6f3: mov ecx, eax; and ecx, 0xffff
+        if (t !== msgPort) {                                // 0x43e6f9..0x43e6fc: pop eax; cmp eax, ecx; jne 0x43e756
           return 0;
         }
         return 1;                                         // 0x43e6fe..0x43e707: mov eax, 1; ret 0xc
       }
       // 0x43e70a..0x43e70d: push dword [ebx+0x10]; call sub_472c26 (ntohl)
-      eax = Ordinal_WSOCK32_14(rd32(this.payload, 0x8));
-      if ((eax | 0) !== (gameId | 0)) {                       // 0x43e712..0x43e715: cmp eax, [ebp+0x8]; jne 0x43e756
+      value = Ordinal_WSOCK32_14(rd32(this.payload, 0x8));
+      if ((value | 0) !== (gameId | 0)) {                       // 0x43e712..0x43e715: cmp eax, [ebp+0x8]; jne 0x43e756
         return 0;
       }
       // 0x43e717..0x43e721: push 0x10; lea eax, [ebx+0x18]; push eax; lea eax, [ebp-0x10]; push eax; call sub_469380
-      memmove(var_10, this.payload.subarray(0x10), 0x10);
+      memmove(nameBuf, this.payload.subarray(0x10), 0x10);
       // 0x43e729..0x43e730: push [ebp+0xc]; lea eax, [ebp-0x10]; push eax; call sub_4691c0 (strcmp)
       // UNVERIFIED: as above, strcmp can read past the 16-byte local in the original.
-      eax = strcmp(var_10, hostName);
-      if (eax !== 0) {                                    // 0x43e738..0x43e73a: test eax, eax; jne 0x43e756
+      value = strcmp(nameBuf, hostName);
+      if (value !== 0) {                                    // 0x43e738..0x43e73a: test eax, eax; jne 0x43e756
         return 0;
       }
       const t2 = lo16s(port);                               // 0x43e73c..0x43e740: movsx eax, word [ebp+0x10]; push eax
       // 0x43e741..0x43e744: push dword [ebx+0x28]; call sub_472c98 (ntohs; low 16 bits = payload word +0x28, X1)
-      const ecx_2 = Ordinal_WSOCK32_15(rd16u(this.payload, 0x20)) & 0xffff; // 0x43e749..0x43e74b: mov ecx, eax; and ecx, 0xffff
-      if (t2 === ecx_2) {                                 // 0x43e751..0x43e754: pop eax; cmp eax, ecx; je 0x43e6fe
+      const msgPort2 = Ordinal_WSOCK32_15(rd16u(this.payload, 0x20)) & 0xffff; // 0x43e749..0x43e74b: mov ecx, eax; and ecx, 0xffff
+      if (t2 === msgPort2) {                                 // 0x43e751..0x43e754: pop eax; cmp eax, ecx; je 0x43e6fe
         return 1;                                         // 0x43e6fe..0x43e707: mov eax, 1; ret 0xc
       }
       return 0;                                           // 0x43e756..0x43e75c: xor eax, eax; ret 0xc
@@ -197,13 +197,13 @@ export class CBuffer256 extends CRefItem {
       if (this.payloadLength < 0x5c) {                       // 0x43e766..0x43e76d: cmp dword [ebx+0x108], 0x5c; jl 0x43e788 (signed)
         return 0;                                         // 0x43e788..0x43e78c: xor eax, eax; ret 4
       }
-      let eax: any = this.getMessageType();                          // 0x43e76f..0x43e771: mov ecx, ebx; call sub_41f040
-      if (eax !== 0x8) {                                  // 0x43e776..0x43e779: cmp eax, 0x8; jne 0x43e788
+      let value: any = this.getMessageType();                          // 0x43e76f..0x43e771: mov ecx, ebx; call sub_41f040
+      if (value !== 0x8) {                                  // 0x43e776..0x43e779: cmp eax, 0x8; jne 0x43e788
         return 0;
       }
       // 0x43e77b..0x43e77e: push dword [ebx+0xa]; call sub_472c26 (ntohl)
-      eax = Ordinal_WSOCK32_14(rd32(this.payload, 0x2));
-      if ((eax | 0) === (id | 0)) {                       // 0x43e783..0x43e786: cmp eax, [ebp+0x8]; je 0x43e78f
+      value = Ordinal_WSOCK32_14(rd32(this.payload, 0x2));
+      if ((value | 0) === (id | 0)) {                       // 0x43e783..0x43e786: cmp eax, [ebp+0x8]; je 0x43e78f
         return 1;                                         // 0x43e78f..0x43e796: mov eax, 1; ret 4
       }
       return 0;                                           // 0x43e788..0x43e78c: xor eax, eax; ret 4
@@ -253,14 +253,14 @@ export class CBuffer256 extends CRefItem {
       // UNVERIFIED: decision X8 — the original can overflow the payload (into +0x108 and beyond) here.
       strcpy(this.payload.subarray(0xe), playerName);
       this.payload[0x21] = 0;                            // 0x43ea34..0x43ea36: xor eax, eax; mov byte [ebx+0x29], al
-      const var_4 = this.payload.subarray(0x22);         // 0x43ea3c..0x43ea40: lea ecx, [ebx+0x2a]; mov [ebp-0x4], ecx
+      const locationDst = this.payload.subarray(0x22);         // 0x43ea3c..0x43ea40: lea ecx, [ebx+0x2a]; mov [ebp-0x4], ecx
       // 0x43ea39..0x43ea43: push [ebp+0x14]; push ecx; call sub_469210 (strcpy)
       // UNVERIFIED: decision X8 — the original can overflow the payload here.
-      strcpy(var_4, locationName);
+      strcpy(locationDst, locationName);
       this.payload[0x2b] = 0;                            // 0x43ea48: mov byte [ebx+0x33], 0x0
-      const eax = (strlen(var_4) + 0x22) | 0;         // 0x43ea4c..0x43ea55: push [ebp-0x4]; call sub_469274 (strlen); add eax, 0x22
-      this.payloadLength = eax;                              // 0x43ea58: mov [ebx+0x108], eax
-      return eax;                                         // 0x43ea5e..0x43ea65: add esp, 0x20; ret 0x10
+      const msgLength = (strlen(locationDst) + 0x22) | 0;         // 0x43ea4c..0x43ea55: push [ebp-0x4]; call sub_469274 (strlen); add eax, 0x22
+      this.payloadLength = msgLength;                              // 0x43ea58: mov [ebx+0x108], eax
+      return msgLength;                                         // 0x43ea5e..0x43ea65: add esp, 0x20; ret 0x10
     }
 
     // Original: sub_43ea68 at 0x43ea68
@@ -305,14 +305,14 @@ export class CBuffer256 extends CRefItem {
       // UNVERIFIED: decision X8 — the original can overflow the payload here.
       strcpy(this.payload.subarray(0x22), locationName);
       this.payload[0x2b] = 0;                            // 0x43eb3f: mov byte [ebx+0x33], 0x0
-      const var_4 = this.payload.subarray(0x2c);         // 0x43eb46..0x43eb4a: lea eax, [ebx+0x34]; mov [ebp-0x4], eax
+      const textDst = this.payload.subarray(0x2c);         // 0x43eb46..0x43eb4a: lea eax, [ebx+0x34]; mov [ebp-0x4], eax
       // 0x43eb43..0x43eb4d: push [ebp+0x18]; push eax; call sub_469210 (strcpy)
       // UNVERIFIED: decision X8 — the original can overflow the payload here.
-      strcpy(var_4, text);
+      strcpy(textDst, text);
       this.payload[0x7b] = 0;                            // 0x43eb52: mov byte [ebx+0x83], 0x0
-      const eax = (strlen(var_4) + 0x2c) | 0;         // 0x43eb59..0x43eb62: push [ebp-0x4]; call sub_469274 (strlen); add eax, 0x2c
-      this.payloadLength = eax;                              // 0x43eb65: mov [ebx+0x108], eax
-      return eax;                                         // 0x43eb6b..0x43eb72: add esp, 0x28; ret 0x14
+      const msgLength = (strlen(textDst) + 0x2c) | 0;         // 0x43eb59..0x43eb62: push [ebp-0x4]; call sub_469274 (strlen); add eax, 0x2c
+      this.payloadLength = msgLength;                              // 0x43eb65: mov [ebx+0x108], eax
+      return msgLength;                                         // 0x43eb6b..0x43eb72: add esp, 0x28; ret 0x14
     }
 
     // Original: sub_43eb75 at 0x43eb75
@@ -394,14 +394,14 @@ export class CBuffer256 extends CRefItem {
       // UNVERIFIED: decision X8 — the original can overflow the payload here.
       strcpy(this.payload.subarray(0xa), playerName);
       this.payload[0x1d] = 0;                            // 0x43ed93..0x43ed95: xor eax, eax; mov byte [ebx+0x25], al
-      const var_4 = this.payload.subarray(0x1e);         // 0x43ed9b..0x43ed9f: lea ecx, [ebx+0x26]; mov [ebp-0x4], ecx
+      const locationDst = this.payload.subarray(0x1e);         // 0x43ed9b..0x43ed9f: lea ecx, [ebx+0x26]; mov [ebp-0x4], ecx
       // 0x43ed98..0x43eda2: push [ebp+0x10]; push ecx; call sub_469210 (strcpy)
       // UNVERIFIED: decision X8 — the original can overflow the payload here.
-      strcpy(var_4, locationName);
+      strcpy(locationDst, locationName);
       this.payload[0x27] = 0;                            // 0x43eda7: mov byte [ebx+0x2f], 0x0
-      const eax = (strlen(var_4) + 0x1e) | 0;         // 0x43edab..0x43edb4: push [ebp-0x4]; call sub_469274 (strlen); add eax, 0x1e
-      this.payloadLength = eax;                              // 0x43edb7: mov [ebx+0x108], eax
-      return eax;                                         // 0x43edbd..0x43edc4: add esp, 0x20; ret 0xc
+      const msgLength = (strlen(locationDst) + 0x1e) | 0;         // 0x43edab..0x43edb4: push [ebp-0x4]; call sub_469274 (strlen); add eax, 0x1e
+      this.payloadLength = msgLength;                              // 0x43edb7: mov [ebx+0x108], eax
+      return msgLength;                                         // 0x43edbd..0x43edc4: add esp, 0x20; ret 0xc
     }
 
     // Original: sub_43edc7 at 0x43edc7
@@ -448,10 +448,10 @@ export class CBuffer256 extends CRefItem {
       // 0x43eec2..0x43eecd: push dword [0x476972]; call htons; mov word [ebx+0x1c], ax (X1 narrow read, see header)
       wr16(this.payload, 0x14, sub_472c6e(hi16u(G.data_476970)));
       // 0x43eed1..0x43eeda: push 0; push 0xb; mov ecx, 0x4a0cc0; call sub_467000
-      const eax_str = G.data_4a0cc0.getString(0xb, 0x0);
+      const title = G.data_4a0cc0.getString(0xb, 0x0);
       // 0x43eedf..0x43eee4: push eax; lea ecx, [ebx+0x1e]; push ecx; call strcpy
       // UNVERIFIED: original can overflow field_0x8 here (unbounded strcpy, X8)
-      strcpy(this.payload.subarray(0x16), eax_str);
+      strcpy(this.payload.subarray(0x16), title);
       // 0x43eee9..0x43eef0: push [ebp+0x14]; lea ecx, [ebx+0x46]; push ecx; call strcpy
       // UNVERIFIED: original can overflow field_0x8 here (unbounded strcpy, X8)
       strcpy(this.payload.subarray(0x3e), playerName);
@@ -467,18 +467,18 @@ export class CBuffer256 extends CRefItem {
       strcpy(this.payload.subarray(0x62), ro_u32(0x47696c));
       this.payload[0x6b] = 0;                // 0x43ef3d: mov byte [ebx+0x73], 0
       // 0x43ef41: add esp, 0x2c
-      let eax: any = strlen(longText);              // 0x43ef44..0x43ef4a: push esi; call strlen; add esp, 4
-      const ecx = 0x36;                       // 0x43ef4d: mov ecx, 0x36
-      if ((eax >>> 0) > (ecx >>> 0)) {        // 0x43ef52..0x43ef54: cmp eax, ecx; jbe 0x43ef6d (unsigned)
-        strncpy(this.payload.subarray(0x6c), longText, ecx); // 0x43ef56..0x43ef5c: push ecx; push esi; lea ecx, [ebx+0x74]; push ecx; call strncpy
+      let len: any = strlen(longText);              // 0x43ef44..0x43ef4a: push esi; call strlen; add esp, 4
+      const maxLongLen = 0x36;                       // 0x43ef4d: mov ecx, 0x36
+      if ((len >>> 0) > (maxLongLen >>> 0)) {        // 0x43ef52..0x43ef54: cmp eax, ecx; jbe 0x43ef6d (unsigned)
+        strncpy(this.payload.subarray(0x6c), longText, maxLongLen); // 0x43ef56..0x43ef5c: push ecx; push esi; lea ecx, [ebx+0x74]; push ecx; call strncpy
         this.payload[0xa2] = 0;              // 0x43ef61: mov byte [ebx+0xaa], 0
         // 0x43ef68..0x43ef6b: add esp, 0xc; jmp 0x43ef7a
       } else {
         strcpy(this.payload.subarray(0x6c), longText); // 0x43ef6d..0x43ef72: push esi; lea ecx, [ebx+0x74]; push ecx; call strcpy
         // 0x43ef77: add esp, 8
       }
-      eax = strlen(shortText);                  // 0x43ef7a..0x43ef80: push edi; call strlen; add esp, 4
-      if ((eax >>> 0) > 0x26) {               // 0x43ef83..0x43ef86: cmp eax, 0x26; ja 0x43efb9 (unsigned)
+      len = strlen(shortText);                  // 0x43ef7a..0x43ef80: push edi; call strlen; add esp, 4
+      if ((len >>> 0) > 0x26) {               // 0x43ef83..0x43ef86: cmp eax, 0x26; ja 0x43efb9 (unsigned)
         strncpy(this.payload.subarray(0xa3), shortText, 0x26); // 0x43efb9..0x43efc3: push 0x26; push edi; lea ecx, [ebx+0xab]; push ecx; call strncpy
         this.payload[0xc9] = 0;              // 0x43efc8: mov byte [ebx+0xd1], 0
         // 0x43efcf..0x43efd2: add esp, 0xc; jmp 0x43ef98
@@ -487,9 +487,9 @@ export class CBuffer256 extends CRefItem {
         // 0x43ef95: add esp, 8
       }
       // 0x43ef98..0x43efa4: lea eax, [ebx+0xab]; push eax; call strlen; add eax, 0xa5
-      eax = (strlen(this.payload.subarray(0xa3)) + 0xa5) | 0;
-      this.payloadLength = eax;                  // 0x43efa9: mov dword [ebx+0x108], eax
-      return eax;                             // 0x43efaf..0x43efb6: add esp, 4; pop edi; pop esi; pop ebx; pop ebp; ret 0x28
+      len = (strlen(this.payload.subarray(0xa3)) + 0xa5) | 0;
+      this.payloadLength = len;                  // 0x43efa9: mov dword [ebx+0x108], eax
+      return len;                             // 0x43efaf..0x43efb6: add esp, 4; pop edi; pop esi; pop ebx; pop ebp; ret 0x28
     }
 
     // Original: sub_43efd4 at 0x43efd4
@@ -531,10 +531,10 @@ export class CBuffer256 extends CRefItem {
       strcpy(this.payload.subarray(0x16), extraText);
       wr16(this.payload, 0x26, sub_472c6e(extraWord)); // 0x43f09e..0x43f0a6: push [ebp+0x34]; call htons; mov word [ebx+0x2e], ax
       // 0x43f0aa..0x43f0b3: push 0; push 0xb; mov ecx, 0x4a0cc0; call sub_467000
-      const eax_str = G.data_4a0cc0.getString(0xb, 0x0);
+      const title = G.data_4a0cc0.getString(0xb, 0x0);
       // 0x43f0b8..0x43f0bd: push eax; lea ecx, [ebx+0x30]; push ecx; call strcpy
       // UNVERIFIED: original can overflow field_0x8 here (unbounded strcpy, X8)
-      strcpy(this.payload.subarray(0x28), eax_str);
+      strcpy(this.payload.subarray(0x28), title);
       // 0x43f0c2..0x43f0c9: push [ebp+0x14]; lea ecx, [ebx+0x58]; push ecx; call strcpy
       // UNVERIFIED: original can overflow field_0x8 here (unbounded strcpy, X8)
       strcpy(this.payload.subarray(0x50), playerName);
@@ -550,18 +550,18 @@ export class CBuffer256 extends CRefItem {
       strcpy(this.payload.subarray(0x74), ro_u32(0x47696c));
       this.payload[0x7d] = 0;                // 0x43f116: mov byte [ebx+0x85], 0
       // 0x43f11d: add esp, 0x34
-      let eax: any = strlen(longText);              // 0x43f120..0x43f126: push esi; call strlen; add esp, 4
-      const ecx = 0x36;                       // 0x43f129: mov ecx, 0x36
-      if ((eax >>> 0) > (ecx >>> 0)) {        // 0x43f12e..0x43f130: cmp eax, ecx; jbe 0x43f14c (unsigned)
-        strncpy(this.payload.subarray(0x7e), longText, ecx); // 0x43f132..0x43f13b: push ecx; push esi; lea ecx, [ebx+0x86]; push ecx; call strncpy
+      let len: any = strlen(longText);              // 0x43f120..0x43f126: push esi; call strlen; add esp, 4
+      const maxLongLen = 0x36;                       // 0x43f129: mov ecx, 0x36
+      if ((len >>> 0) > (maxLongLen >>> 0)) {        // 0x43f12e..0x43f130: cmp eax, ecx; jbe 0x43f14c (unsigned)
+        strncpy(this.payload.subarray(0x7e), longText, maxLongLen); // 0x43f132..0x43f13b: push ecx; push esi; lea ecx, [ebx+0x86]; push ecx; call strncpy
         this.payload[0xb4] = 0;              // 0x43f140: mov byte [ebx+0xbc], 0
         // 0x43f147..0x43f14a: add esp, 0xc; jmp 0x43f15c
       } else {
         strcpy(this.payload.subarray(0x7e), longText); // 0x43f14c..0x43f154: push esi; lea ecx, [ebx+0x86]; push ecx; call strcpy
         // 0x43f159: add esp, 8
       }
-      eax = strlen(shortText);                  // 0x43f15c..0x43f162: push edi; call strlen; add esp, 4
-      if ((eax >>> 0) > 0x26) {               // 0x43f165..0x43f168: cmp eax, 0x26; ja 0x43f19b (unsigned)
+      len = strlen(shortText);                  // 0x43f15c..0x43f162: push edi; call strlen; add esp, 4
+      if ((len >>> 0) > 0x26) {               // 0x43f165..0x43f168: cmp eax, 0x26; ja 0x43f19b (unsigned)
         strncpy(this.payload.subarray(0xb5), shortText, 0x26); // 0x43f19b..0x43f1a5: push 0x26; push edi; lea ecx, [ebx+0xbd]; push ecx; call strncpy
         this.payload[0xdb] = 0;              // 0x43f1aa: mov byte [ebx+0xe3], 0
         // 0x43f1b1..0x43f1b4: add esp, 0xc; jmp 0x43f17a
@@ -570,9 +570,9 @@ export class CBuffer256 extends CRefItem {
         // 0x43f177: add esp, 8
       }
       // 0x43f17a..0x43f186: lea eax, [ebx+0xbd]; push eax; call strlen; add eax, 0xb7
-      eax = (strlen(this.payload.subarray(0xb5)) + 0xb7) | 0;
-      this.payloadLength = eax;                  // 0x43f18b: mov dword [ebx+0x108], eax
-      return eax;                             // 0x43f191..0x43f198: add esp, 4; pop edi; pop esi; pop ebx; pop ebp; ret 0x30
+      len = (strlen(this.payload.subarray(0xb5)) + 0xb7) | 0;
+      this.payloadLength = len;                  // 0x43f18b: mov dword [ebx+0x108], eax
+      return len;                             // 0x43f191..0x43f198: add esp, 4; pop edi; pop esi; pop ebx; pop ebp; ret 0x30
     }
 
     // Original: sub_43f2f4 at 0x43f2f4
@@ -666,15 +666,15 @@ export class CBuffer256 extends CRefItem {
       // Stack sharing: 0x43f52c `push 0` is not consumed by sub_414b40 (0 stack slots, _abi.json); it stays on
       // the stack and is popped by the first sub_442170 call (ret 4) as its s0.
       // 0x43f52e..0x43f534: mov ecx, [0x477994]; call sub_414b40
-      const esi = G.data_477994.getConfig();  // 0x43f539: mov esi, eax
+      const config = G.data_477994.getConfig();  // 0x43f539: mov esi, eax
       // 0x43f53b..0x43f548: mov ecx, esi; call sub_442170 (s0 = the 0 pushed @0x43f52c); push eax; call htons; mov word [ebx+0xe], ax
-      wr16(this.payload, 0x6, sub_472c6e(esi.getUsageCounter(0x0)));
+      wr16(this.payload, 0x6, sub_472c6e(config.getUsageCounter(0x0)));
       // 0x43f54c..0x43f55b: push 1; mov ecx, esi; call sub_442170; push eax; call htons; mov word [ebx+0x10], ax
-      wr16(this.payload, 0x8, sub_472c6e(esi.getUsageCounter(0x1)));
+      wr16(this.payload, 0x8, sub_472c6e(config.getUsageCounter(0x1)));
       // 0x43f55f..0x43f56e: push 2; mov ecx, esi; call sub_442170; push eax; call htons; mov word [ebx+0x12], ax
-      wr16(this.payload, 0xa, sub_472c6e(esi.getUsageCounter(0x2)));
+      wr16(this.payload, 0xa, sub_472c6e(config.getUsageCounter(0x2)));
       // 0x43f572..0x43f581: push 3; mov ecx, esi; call sub_442170; push eax; call htons; mov word [ebx+0x14], ax
-      wr16(this.payload, 0xc, sub_472c6e(esi.getUsageCounter(0x3)));
+      wr16(this.payload, 0xc, sub_472c6e(config.getUsageCounter(0x3)));
       // 0x43f585..0x43f590: push dword [0x476970]; call htons; mov word [ebx+0x16], ax — the whole int32 slot is pushed
       // (_globals.md group 0x476970, width-4 read at 0x43f585); htons uses its low 16 bits.
       wr16(this.payload, 0xe, sub_472c6e(G.data_476970));
@@ -689,16 +689,16 @@ export class CBuffer256 extends CRefItem {
     // Returns the memcpy result (eax = dst).
     /** Clears the payload, copies up to 0x100 source bytes and stores the length. */
     loadRawPayload(srcBytes: any, length: any): any {
-      const var_4 = this.payload;            // 0x43f5b7..0x43f5bb: lea ecx, [ebx+8]; mov [ebp-4], ecx
-      memset(var_4, 0x0, 0x100);          // 0x43f5b0..0x43f5be: push 0x100; push 0; push ecx; call memset
-      let ecx: any = 0x100;                        // 0x43f5c3: mov ecx, 0x100
-      if (!((length | 0) > ecx)) {               // 0x43f5c8..0x43f5ca: cmp esi, ecx; jg 0x43f5ce (signed)
-        ecx = length;                            // 0x43f5cc: mov ecx, esi
+      const dst = this.payload;            // 0x43f5b7..0x43f5bb: lea ecx, [ebx+8]; mov [ebp-4], ecx
+      memset(dst, 0x0, 0x100);          // 0x43f5b0..0x43f5be: push 0x100; push 0; push ecx; call memset
+      let copyLen: any = 0x100;                        // 0x43f5c3: mov ecx, 0x100
+      if (!((length | 0) > copyLen)) {               // 0x43f5c8..0x43f5ca: cmp esi, ecx; jg 0x43f5ce (signed)
+        copyLen = length;                            // 0x43f5cc: mov ecx, esi
       }
       // 0x43f5ce..0x43f5d6: push ecx; push [ebp+8]; mov ecx, [ebp-4]; push ecx; call memmove
-      const eax = memmove(var_4, srcBytes, ecx);
+      const result = memmove(dst, srcBytes, copyLen);
       this.payloadLength = length | 0;              // 0x43f5db: mov dword [ebx+0x108], esi
-      return eax;                             // 0x43f5e1..0x43f5e9: add esp, 0x18; pop esi; pop ebx; mov esp, ebp; pop ebp; ret 8
+      return result;                             // 0x43f5e1..0x43f5e9: add esp, 0x18; pop esi; pop ebx; mov esp, ebp; pop ebp; ret 8
     }
 
     // Original: sub_43f5f0 at 0x43f5f0
@@ -1113,17 +1113,17 @@ export class CBuffer256 extends CRefItem {
       if (this.payloadLength < 0x4) {
         return 0;                                         // 0x43ff7b: xor eax, eax; ret 4
       }
-      let eax: any = this.getMessageType();                          // 0x43ff63..0x43ff65: mov ecx, ebx; call sub_41f040
-      if (eax < 0x3c) {                                   // 0x43ff6a..0x43ff6d: cmp eax, 0x3c; jl 0x43ff7b (signed)
+      let value: any = this.getMessageType();                          // 0x43ff63..0x43ff65: mov ecx, ebx; call sub_41f040
+      if (value < 0x3c) {                                   // 0x43ff6a..0x43ff6d: cmp eax, 0x3c; jl 0x43ff7b (signed)
         return 0;                                         // 0x43ff7b: xor eax, eax; ret 4
       }
-      eax = this.getMessageType();                              // 0x43ff6f..0x43ff71: mov ecx, ebx; call sub_41f040
-      if (eax > 0x40) {                                   // 0x43ff76..0x43ff79: cmp eax, 0x40; jle 0x43ff82 (signed)
+      value = this.getMessageType();                              // 0x43ff6f..0x43ff71: mov ecx, ebx; call sub_41f040
+      if (value > 0x40) {                                   // 0x43ff76..0x43ff79: cmp eax, 0x40; jle 0x43ff82 (signed)
         return 0;                                         // 0x43ff7b: xor eax, eax; ret 4
       }
       // 0x43ff82..0x43ff85: push dword [ebx+0xa]; call sub_472c26 (WSOCK32 #14 ntohl)
-      eax = Ordinal_WSOCK32_14(rd32(this.payload, 0x2));
-      outPlayerId.set(eax);                                        // 0x43ff8a..0x43ff8d: mov ecx, [ebp+8]; mov dword [ecx], eax
+      value = Ordinal_WSOCK32_14(rd32(this.payload, 0x2));
+      outPlayerId.set(value);                                        // 0x43ff8a..0x43ff8d: mov ecx, [ebp+8]; mov dword [ecx], eax
       return 1;                                           // 0x43ff8f: mov eax, 1; ret 4
     }
 
@@ -1137,16 +1137,16 @@ export class CBuffer256 extends CRefItem {
       if (this.payloadLength < 0xa) {
         return 0;                                         // 0x43ffbb: xor eax, eax; ret 8
       }
-      let eax: any = this.getMessageType();                          // 0x43ffaf..0x43ffb1: mov ecx, ebx; call sub_41f040
-      if (eax !== 0x29) {                                 // 0x43ffb6..0x43ffb9: cmp eax, 0x29; je 0x43ffc2
+      let value: any = this.getMessageType();                          // 0x43ffaf..0x43ffb1: mov ecx, ebx; call sub_41f040
+      if (value !== 0x29) {                                 // 0x43ffb6..0x43ffb9: cmp eax, 0x29; je 0x43ffc2
         return 0;                                         // 0x43ffbb: xor eax, eax; ret 8
       }
       // 0x43ffc2..0x43ffc5: push dword [ebx+0xa]; call sub_472c26 (WSOCK32 #14 ntohl)
-      eax = Ordinal_WSOCK32_14(rd32(this.payload, 0x2));
-      outValue0.set(eax);                                        // 0x43ffca..0x43ffcd: mov ecx, [ebp+8]; mov dword [ecx], eax
+      value = Ordinal_WSOCK32_14(rd32(this.payload, 0x2));
+      outValue0.set(value);                                        // 0x43ffca..0x43ffcd: mov ecx, [ebp+8]; mov dword [ecx], eax
       // 0x43ffcf..0x43ffd2: push dword [ebx+0xe]; call sub_472c26 (WSOCK32 #14 ntohl)
-      eax = Ordinal_WSOCK32_14(rd32(this.payload, 0x6));
-      outValue1.set(eax);                                        // 0x43ffd7..0x43ffda: mov ecx, [ebp+0xc]; mov dword [ecx], eax
+      value = Ordinal_WSOCK32_14(rd32(this.payload, 0x6));
+      outValue1.set(value);                                        // 0x43ffd7..0x43ffda: mov ecx, [ebp+0xc]; mov dword [ecx], eax
       return 1;                                           // 0x43ffdc: mov eax, 1; ret 8
     }
 
@@ -1156,8 +1156,8 @@ export class CBuffer256 extends CRefItem {
     /** Overwrites the payload dword at +0xa with htonl(value). */
     patchPayloadDwordAt0a(value: any): any {
       // 0x43ffed..0x43fff0: push dword [ebp+8]; call sub_472c2c (WSOCK32 #8 htonl)
-      const eax = Ordinal_WSOCK32_8(value);
-      wr32(this.payload, 0x2, eax);                    // 0x43fff5..0x43fff8: mov ecx, [ebp-4]; mov dword [ecx+0xa], eax
+      const netValue = Ordinal_WSOCK32_8(value);
+      wr32(this.payload, 0x2, netValue);                    // 0x43fff5..0x43fff8: mov ecx, [ebp-4]; mov dword [ecx+0xa], eax
       // _abi.json returns "none". (At the ret 0x43fffe eax still holds the htonl result from 0x43fff0.)
       return;                                             // eax not set: original returns caller's stale eax
     }

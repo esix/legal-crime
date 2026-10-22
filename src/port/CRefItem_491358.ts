@@ -38,13 +38,13 @@ export class CRefItem_491358 extends CRefItem {
     // Original: sub_462960 at 0x462960
     // Ctor. __thiscall (ecx = this), 1 stack slot (ret 0x4): s0 → +0x8; +0xc = 0. Returns this.
     /** Constructor (CRefItem_491358). */
-    initRefItem491358(s0: any): any {
+    initRefItem491358(playerObj: any): any {
         this.initRefItem(0x0);               // 0x462966..0x46296a: push 0x0; mov ecx, ebx; call sub_4176c0 (CRefItem tag 0)
         setClass(this, CRefItem_491358);             // 0x46296f: mov dword [ebx], 0x491358
         // 0x462975..0x462978: mov eax, [ebp+0x8]; mov [ebx+0x8], eax
         // The value is an object pointer (sub_4629a6 0x462adb pushes the player esi; sub_462990 0x46299d loads its
         // vtable), so it is stored as the reference itself (layout lists the dword as i32; see spec_gaps).
-        this.player = s0;
+        this.player = playerObj;
         this.checked = 0x0;                // 0x46297b: mov dword [ebx+0xc], 0x0
         return this;                         // 0x462982: mov eax, ebx; 0x462986: ret 0x4
     }

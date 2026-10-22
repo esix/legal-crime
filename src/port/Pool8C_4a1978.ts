@@ -35,30 +35,30 @@ export class Pool8C_4a1978 {
     // mode "wb+" into +0x64 and resets the list/counter fields. Returns -1 if fopen fails, else 0.
     /** Marks the entry in use, opens the next gam%05ld file and resets the player list and counters. */
     openGameSession(): any {
-      const var_100 = new Uint8Array(0x100);            // [ebp-0x100]: char[0x100] local (sub esp, 0x100 @0x442453)
-      let eax: any = 0x1;                                    // 0x44245c: mov eax, 1
-      this.useState = eax;                             // 0x442461: mov [ebx+0x88], eax
+      const fileName = new Uint8Array(0x100);            // [ebp-0x100]: char[0x100] local (sub esp, 0x100 @0x442453)
+      let value: any = 0x1;                                    // 0x44245c: mov eax, 1
+      this.useState = value;                             // 0x442461: mov [ebx+0x88], eax
       G.data_48d6f8 = (G.data_48d6f8 + 1) | 0;          // 0x442467: inc dword [0x48d6f8]
       // 0x44246d..0x442484: push [0x48d6f8]; push 0x48d700 ("gam%05ld"); push &[ebp-0x100]; call sprintf
-      sprintf(var_100, 0x48d700, G.data_48d6f8);
+      sprintf(fileName, 0x48d700, G.data_48d6f8);
       // 0x442487..0x44249b: push 0x48d6fc ("wb+"); push &[ebp-0x100]; call fopen; mov [ebx+0x64], eax
-      eax = fopen(var_100, 0x48d6fc);
-      this.logFile = eax;
-      if (!eax) {                                       // 0x44249e..0x4424a0: test eax, eax; jne 0x4424ac
+      value = fopen(fileName, 0x48d6fc);
+      this.logFile = value;
+      if (!value) {                                       // 0x44249e..0x4424a0: test eax, eax; jne 0x4424ac
         return -1;                                      // 0x4424a2: mov eax, 0xffffffff
       }
-      eax = 0;                                          // 0x4424ac: xor eax, eax
-      this.firstPlayer = eax;                             // 0x4424ae: mov [ebx+0x68], eax (NULL)
-      this.lastPlayer = eax;                             // 0x4424b1: mov [ebx+0x6c], eax (NULL)
+      value = 0;                                          // 0x4424ac: xor eax, eax
+      this.firstPlayer = value;                             // 0x4424ae: mov [ebx+0x68], eax (NULL)
+      this.lastPlayer = value;                             // 0x4424b1: mov [ebx+0x6c], eax (NULL)
       this.playerNodeCount = 0;                               // 0x4424b4: mov word [ebx+0x70], ax
       this.connectedPlayerCount = 0;                               // 0x4424b8: mov word [ebx+0x72], ax
       this.turnDoneCount = 0;                               // 0x4424bc: mov word [ebx+0x74], ax
       this.currentTurn = 0;                               // 0x4424c0: mov byte [ebx+0x76], al
-      this.logLength = eax;                             // 0x4424c3: mov [ebx+0x7c], eax
-      this.unknown80 = eax;                             // 0x4424c6: mov [ebx+0x80], eax
-      this.unknown84 = eax;                             // 0x4424cc: mov [ebx+0x84], eax
+      this.logLength = value;                             // 0x4424c3: mov [ebx+0x7c], eax
+      this.unknown80 = value;                             // 0x4424c6: mov [ebx+0x80], eax
+      this.unknown84 = value;                             // 0x4424cc: mov [ebx+0x84], eax
       this.lastPlayerId = 0x2;                             // 0x4424d2: mov word [ebx+0x78], 2
-      return eax;                                       // 0x4424d8..0x4424dc: eax = 0
+      return value;                                       // 0x4424d8..0x4424dc: eax = 0
     }
 
     // Original: sub_4425f6 at 0x4425f6
@@ -66,18 +66,18 @@ export class Pool8C_4a1978 {
     // value is 3, or 0.
     /** Returns the first player node whose state is 3 (disconnected), or 0. */
     findDisconnectedPlayer(): any {
-      let ebx: any = this.firstPlayer;                       // 0x4425fe..0x442601: mov ebx, [eax+0x68]
-      if (ebx) {                                        // 0x442604..0x442606: test ebx, ebx; je 0x44262d
-        if (ebx.getState() !== 0x3) {                  // 0x442608..0x442612: mov ecx, ebx; call sub_442a90; cmp eax, 3; je
+      let node: any = this.firstPlayer;                       // 0x4425fe..0x442601: mov ebx, [eax+0x68]
+      if (node) {                                        // 0x442604..0x442606: test ebx, ebx; je 0x44262d
+        if (node.getState() !== 0x3) {                  // 0x442608..0x442612: mov ecx, ebx; call sub_442a90; cmp eax, 3; je
           do {
-            ebx = getPlayerNodeNext(ebx);                      // 0x442614..0x44261b: mov ecx, ebx; call sub_442890; mov ebx, eax
-            if (!ebx) {                                 // 0x44261d..0x44261f: test ebx, ebx; je 0x44262d
+            node = getPlayerNodeNext(node);                      // 0x442614..0x44261b: mov ecx, ebx; call sub_442890; mov ebx, eax
+            if (!node) {                                 // 0x44261d..0x44261f: test ebx, ebx; je 0x44262d
               break;
             }
-          } while (ebx.getState() !== 0x3);            // 0x442621..0x44262b: call sub_442a90; cmp eax, 3; jne 0x442614
+          } while (node.getState() !== 0x3);            // 0x442621..0x44262b: call sub_442a90; cmp eax, 3; jne 0x442614
         }
       }
-      return ebx;                                       // 0x44262d: mov eax, ebx
+      return node;                                       // 0x44262d: mov eax, ebx
     }
 
     // Original: sub_442634 at 0x442634
@@ -96,9 +96,9 @@ export class Pool8C_4a1978 {
     /** Appends a player node to the list tail, links it to this session and bumps both counters. */
     appendPlayer(node: any): any {
       // 0x44266b..0x442675: lea ecx, [ebx+0x6c]; mov edx, [ecx]; test edx, edx; mov [ebp-4], ecx; je 0x44269b
-      const edx = this.lastPlayer;
-      if (edx) {
-        setPlayerNodeNext(edx, node);                           // 0x442677..0x44267a: push esi; mov ecx, edx; call sub_4428b0
+      const tail = this.lastPlayer;
+      if (tail) {
+        setPlayerNodeNext(tail, node);                           // 0x442677..0x44267a: push esi; mov ecx, edx; call sub_4428b0
         setPlayerNodePrev(node, this.lastPlayer);                // 0x44267f..0x442686: push [ebx+0x6c]; mov ecx, esi; call sub_4428d0
         setPlayerNodeNext(node, 0x0);                           // 0x44268b..0x44268f: push 0; mov ecx, esi; call sub_4428b0
         this.lastPlayer = node;                           // 0x442694..0x442697: mov [ecx], esi (ecx = &this->+0x6c)

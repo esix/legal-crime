@@ -50,17 +50,17 @@ export class CRefItem_48d48c extends CRefItem {
     // (low word → word +0x10c, high word → word +0x10e; _abi.json packed_slots [1]), s2 = int32 → +0x110.
     // Returns this.
     /** Constructor (CRefItem_48d48c). */
-    initRefItem48d48c(s0: any, s1: any, s2: any): any {
+    initRefItem48d48c(srcText: any, packedLoc: any, kind: any): any {
         this.initRefItem(1);                                       // 0x43c4b6..0x43c4ba: push 1; mov ecx, ebx; call sub_4176c0 (CRefItem ctor, tag 1)
         setClass(this, CRefItem_48d48c);                                   // 0x43c4bf: mov dword [ebx], 0x48d48c
         // 0x43c4c5..0x43c4cc: push [ebp+0x8]; lea eax, [ebx+0x8]; push eax; call sub_469210 (strcpy; cleaned @0x43c4fb)
         // UNVERIFIED: original can overflow field_0x8 (char[0x100]) here (unbounded strcpy)
-        strcpy(this.text, s0);
+        strcpy(this.text, srcText);
         // 0x43c4d1..0x43c4d5: mov ax, word [ebp+0xc]; mov word [ebx+0x10c], ax
-        this.location = setLo16(this.location, lo16s(s1));
+        this.location = setLo16(this.location, lo16s(packedLoc));
         // 0x43c4dc..0x43c4e0: mov ax, word [ebp+0xe]; mov word [ebx+0x10e], ax
-        this.location = setHi16(this.location, hi16s(s1));
-        this.messageKind = s2 | 0;                                 // 0x43c4e7..0x43c4ea: mov eax, [ebp+0x10]; mov [ebx+0x110], eax
+        this.location = setHi16(this.location, hi16s(packedLoc));
+        this.messageKind = kind | 0;                                 // 0x43c4e7..0x43c4ea: mov eax, [ebp+0x10]; mov [ebx+0x110], eax
         this.creationTick = readTickCount() | 0;                       // 0x43c4f0..0x43c4f5: call sub_408b87 (GetTickCount); mov [ebx+0x108], eax
         return this;                                               // 0x43c4fe: mov eax, ebx
     }

@@ -57,24 +57,24 @@ export class CControl_Id06 extends CControl {
     // Original: sub_4048c0 at 0x4048c0
     // ctor: thiscall (this, b), ret 4 (0x4048e9).
     /** Constructor (CControl_Id06). */
-    initControlId06Single(arg2: any): any {
+    initControlId06Single(session: any): any {
       this.initFactoryObject();                       // 0x4048c6..0x4048c8: ecx = ebx; call sub_404ba0 (CFactoryObject ctor)
       setClass(this, CControl);                // 0x4048cd: mov dword [ebx], 0x475ec4 (CControl)
       setClass(this, CControl_Id06);                // 0x4048d3: mov dword [ebx], 0x4762f0 (CControl_Id06)
       this.unused10 = 0;                    // 0x4048d9: mov word [ebx+0x10], 0x0
-      this.sessionId = arg2 | 0;             // 0x4048df..0x4048e2: mov eax, [ebp+0x8]; mov dword [ebx+0x14], eax
+      this.sessionId = session | 0;             // 0x4048df..0x4048e2: mov eax, [ebp+0x8]; mov dword [ebx+0x14], eax
       return this;                            // 0x4048e5: mov eax, ebx
     }
 
     // Original: sub_4048f0 at 0x4048f0
     // ctor: thiscall (this, a, b), ret 8 (0x40491b).
     /** Constructor (CControl_Id06). */
-    initControlId06(arg2: any, arg3: any): any {
+    initControlId06(unusedWord: any, session: any): any {
       this.initFactoryObject();                       // 0x4048f6..0x4048f8: ecx = ebx; call sub_404ba0 (CFactoryObject ctor)
       setClass(this, CControl);                // 0x4048fd: mov dword [ebx], 0x475ec4 (CControl)
       setClass(this, CControl_Id06);                // 0x404903: mov dword [ebx], 0x4762f0 (CControl_Id06)
-      this.unused10 = (arg2 << 16) >> 16;   // 0x404909..0x40490d: mov ax, word [ebp+0x8]; mov word [ebx+0x10], ax
-      this.sessionId = arg3 | 0;             // 0x404911..0x404914: mov eax, [ebp+0xc]; mov dword [ebx+0x14], eax
+      this.unused10 = (unusedWord << 16) >> 16;   // 0x404909..0x40490d: mov ax, word [ebp+0x8]; mov word [ebx+0x10], ax
+      this.sessionId = session | 0;             // 0x404911..0x404914: mov eax, [ebp+0xc]; mov dword [ebx+0x14], eax
       return this;                            // 0x404917: mov eax, ebx
     }
 }

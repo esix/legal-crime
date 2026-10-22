@@ -57,11 +57,11 @@ export class CControl_Id05 extends CControl {
     // Original: sub_4047e2 at 0x4047e2
     // ctor: thiscall (this, a), ret 4 (0x404805).
     /** Constructor (CControl_Id05). */
-    initControlId05(arg2: any): any {
+    initControlId05(turn: any): any {
       this.initFactoryObject();                       // 0x4047e8..0x4047ea: ecx = ebx; call sub_404ba0 (CFactoryObject ctor)
       setClass(this, CControl);                // 0x4047ef: mov dword [ebx], 0x475ec4 (CControl)
       setClass(this, CControl_Id05);                // 0x4047f5: mov dword [ebx], 0x476284 (CControl_Id05)
-      this.lockstepTurn = (arg2 << 24) >> 24;   // 0x4047fb..0x4047fe: mov al, byte [ebp+0x8]; mov byte [ebx+0x10], al
+      this.lockstepTurn = (turn << 24) >> 24;   // 0x4047fb..0x4047fe: mov al, byte [ebp+0x8]; mov byte [ebx+0x10], al
       return this;                            // 0x404801: mov eax, ebx
     }
 }

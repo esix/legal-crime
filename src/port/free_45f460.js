@@ -28,16 +28,16 @@ import { getWrappedLineCount } from "./free_433b20.js";
 // Returns 1 if the item could not be built, 0 if inserted, 2 if the insert failed (item deleted).
 /** Appends a packet awaiting acknowledgement to the pending-packet list. */
 export function addPendingPacket(pendingList, packet, sequenceId) {
-    let ebx = new CRefItem_48e4a4().initRefItem48e4a4(packet, sequenceId);                         // 0x45f468..0x45f472: push 0x14; call operator new; mov ebx, eax
-    if (ebx === 0) {                                    // 0x45f487..0x45f489: test ebx, ebx; jne 0x45f497
+    let item = new CRefItem_48e4a4().initRefItem48e4a4(packet, sequenceId);                         // 0x45f468..0x45f472: push 0x14; call operator new; mov ebx, eax
+    if (item === 0) {                                    // 0x45f487..0x45f489: test ebx, ebx; jne 0x45f497
         return 1;                                       // 0x45f48b: mov eax, 0x1
     }
-    const r = pendingList.insertItem(8, ebx);                // 0x45f497..0x45f49d: push ebx; push 0x8; mov ecx, [ebp-0x4]; call 0x41f3e0
+    const r = pendingList.insertItem(8, item);                // 0x45f497..0x45f49d: push ebx; push 0x8; mov ecx, [ebp-0x4]; call 0x41f3e0
     if ((r & 0xffff) === 1) {                           // 0x45f4a2..0x45f4a6: cmp ax, 0x1; jne 0x45f4b1
         return 0;                                       // 0x45f4a8: xor eax, eax
     }
-    if (ebx !== 0) {                                    // 0x45f4b1..0x45f4b3: test ebx, ebx; je 0x45f4bd
-        ebx.destroy(1);                        // 0x45f4b5..0x45f4bb: push 0x1; mov ecx, ebx; call [[ebx]] (deleting dtor)
+    if (item !== 0) {                                    // 0x45f4b1..0x45f4b3: test ebx, ebx; je 0x45f4bd
+        item.destroy(1);                        // 0x45f4b5..0x45f4bb: push 0x1; mov ecx, ebx; call [[ebx]] (deleting dtor)
     }
     return 2;                                           // 0x45f4bd: mov eax, 0x2
 }
@@ -47,47 +47,47 @@ export function addPendingPacket(pendingList, packet, sequenceId) {
 // Walks the list; on the first node for which sub_45f315(node, s0) != 0 the node is unlinked and deleted.
 /** Deletes the pending packet matched by an ack packet; the ack packet is always freed. */
 export function removeAckedPacket(pendingList, ackPacket) {
-    let eax = pendingList.navigate(4);                       // 0x45f4db..0x45f4df: push 0x4; mov ecx, edi; call 0x41f3c2
-    let ebx = eax;                                      // 0x45f4e4: mov ebx, eax
-    if (ebx !== 0) {                                    // 0x45f4e6..0x45f4e8: test ebx, ebx; jne 0x45f4fd
+    let result = pendingList.navigate(4);                       // 0x45f4db..0x45f4df: push 0x4; mov ecx, edi; call 0x41f3c2
+    let item = result;                                      // 0x45f4e4: mov ebx, eax
+    if (item !== 0) {                                    // 0x45f4e6..0x45f4e8: test ebx, ebx; jne 0x45f4fd
         for (;;) {
-            eax = ebx.matchesAckPacket(ackPacket);                 // 0x45f4fd..0x45f500: push esi; mov ecx, ebx; call 0x45f315
-            if (eax !== 0) {                            // 0x45f505..0x45f507: test eax, eax; jne 0x45f51a
+            result = item.matchesAckPacket(ackPacket);                 // 0x45f4fd..0x45f500: push esi; mov ecx, ebx; call 0x45f315
+            if (result !== 0) {                            // 0x45f505..0x45f507: test eax, eax; jne 0x45f51a
                 if (ackPacket !== 0) {                        // 0x45f51a..0x45f51c: test esi, esi; je 0x45f526
-                    eax = ackPacket.destroy(1);      // 0x45f51e..0x45f524: push 0x1; mov ecx, esi; call [[esi]] (deleting dtor)
+                    result = ackPacket.destroy(1);      // 0x45f51e..0x45f524: push 0x1; mov ecx, esi; call [[esi]] (deleting dtor)
                 }
-                eax = pendingList.removeCurrent();                  // 0x45f526..0x45f528: mov ecx, edi; call 0x41f670
-                if (ebx !== 0) {                        // 0x45f52d..0x45f52f: test ebx, ebx; je 0x45f539
-                    eax = ebx.destroy(1);      // 0x45f531..0x45f537: push 0x1; mov ecx, ebx; call [[ebx]] (deleting dtor)
+                result = pendingList.removeCurrent();                  // 0x45f526..0x45f528: mov ecx, edi; call 0x41f670
+                if (item !== 0) {                        // 0x45f52d..0x45f52f: test ebx, ebx; je 0x45f539
+                    result = item.destroy(1);      // 0x45f531..0x45f537: push 0x1; mov ecx, ebx; call [[ebx]] (deleting dtor)
                 }
-                return eax;                             // 0x45f539..0x45f53d: ret 0x4 (eax = last call result)
+                return result;                             // 0x45f539..0x45f53d: ret 0x4 (eax = last call result)
             }
-            eax = pendingList.navigate(5);                   // 0x45f509..0x45f50d: push 0x5; mov ecx, edi; call 0x41f3c2
-            ebx = eax;                                  // 0x45f512: mov ebx, eax
-            if (ebx === 0) break;                       // 0x45f514..0x45f518: test ebx, ebx; jne 0x45f4fd; jmp 0x45f4ea
+            result = pendingList.navigate(5);                   // 0x45f509..0x45f50d: push 0x5; mov ecx, edi; call 0x41f3c2
+            item = result;                                  // 0x45f512: mov ebx, eax
+            if (item === 0) break;                       // 0x45f514..0x45f518: test ebx, ebx; jne 0x45f4fd; jmp 0x45f4ea
         }
     }
     // 0x45f4ea: (eax == ebx == 0 here)
     if (ackPacket !== 0) {                                    // 0x45f4ea..0x45f4ec: test esi, esi; je 0x45f4f6
-        eax = ackPacket.destroy(1);                  // 0x45f4ee..0x45f4f4: push 0x1; mov ecx, esi; call [[esi]] (deleting dtor)
+        result = ackPacket.destroy(1);                  // 0x45f4ee..0x45f4f4: push 0x1; mov ecx, esi; call [[esi]] (deleting dtor)
     }
-    return eax;                                         // 0x45f4f6..0x45f4fa: ret 0x4
+    return result;                                         // 0x45f4f6..0x45f4fa: ret 0x4
 }
 
 // Original: sub_45f540 at 0x45f540
 // __fastcall (ecx = CList, +0x2bc list): calls sub_45f350 on every node. Plain ret.
 /** Resends every pending packet whose retry timeout has elapsed. */
 export function resendDuePackets(pendingList) {
-    let eax = pendingList.navigate(4);                       // 0x45f547..0x45f54b: push 0x4; mov ecx, esi; call 0x41f3c2
-    let ebx = eax;                                      // 0x45f550: mov ebx, eax
-    if (ebx !== 0) {                                    // 0x45f552..0x45f554: test ebx, ebx; je 0x45f56c
+    let result = pendingList.navigate(4);                       // 0x45f547..0x45f54b: push 0x4; mov ecx, esi; call 0x41f3c2
+    let item = result;                                      // 0x45f550: mov ebx, eax
+    if (item !== 0) {                                    // 0x45f552..0x45f554: test ebx, ebx; je 0x45f56c
         do {
-            ebx.resendIfDue();                            // 0x45f556..0x45f558: mov ecx, ebx; call 0x45f350
-            eax = pendingList.navigate(5);                   // 0x45f55d..0x45f561: push 0x5; mov ecx, esi; call 0x41f3c2
-            ebx = eax;                                  // 0x45f566: mov ebx, eax
-        } while (ebx !== 0);                            // 0x45f568..0x45f56a: test ebx, ebx; jne 0x45f556
+            item.resendIfDue();                            // 0x45f556..0x45f558: mov ecx, ebx; call 0x45f350
+            result = pendingList.navigate(5);                   // 0x45f55d..0x45f561: push 0x5; mov ecx, esi; call 0x41f3c2
+            item = result;                                  // 0x45f566: mov ebx, eax
+        } while (item !== 0);                            // 0x45f568..0x45f56a: test ebx, ebx; jne 0x45f556
     }
-    return eax;                                         // 0x45f56c..0x45f56f: ret (eax == 0)
+    return result;                                         // 0x45f56c..0x45f56f: ret (eax == 0)
 }
 
 // Original: sub_45f730 at 0x45f730
@@ -102,15 +102,15 @@ export function initChatLineList(chatList) {
 // __fastcall: destroy of the CList at +0x288 — unlink and delete every head node, then sub_41f2c7.
 /** Deletes every chat-line item and destroys the list. */
 export function destroyChatLineList(chatList) {
-    let ebx = chatList.navigate(4);                       // 0x45f74d..0x45f756: push 0x4; mov ecx, esi; call 0x41f3c2; mov ebx, eax
-    if (ebx !== 0) {                                    // 0x45f758..0x45f75a: test ebx, ebx; je 0x45f77e
+    let item = chatList.navigate(4);                       // 0x45f74d..0x45f756: push 0x4; mov ecx, esi; call 0x41f3c2; mov ebx, eax
+    if (item !== 0) {                                    // 0x45f758..0x45f75a: test ebx, ebx; je 0x45f77e
         do {
             chatList.removeCurrent();                            // 0x45f75c..0x45f75e: mov ecx, esi; call 0x41f670
-            if (ebx !== 0) {                            // 0x45f763..0x45f765: test ebx, ebx; je 0x45f76f
-                ebx.destroy(1);                // 0x45f767..0x45f76d: push 0x1; mov ecx, ebx; call [[ebx]] (deleting dtor)
+            if (item !== 0) {                            // 0x45f763..0x45f765: test ebx, ebx; je 0x45f76f
+                item.destroy(1);                // 0x45f767..0x45f76d: push 0x1; mov ecx, ebx; call [[ebx]] (deleting dtor)
             }
-            ebx = chatList.navigate(4);                   // 0x45f76f..0x45f778: push 0x4; mov ecx, esi; call 0x41f3c2; mov ebx, eax
-        } while (ebx !== 0);                            // 0x45f77a..0x45f77c: test ebx, ebx; jne 0x45f75c
+            item = chatList.navigate(4);                   // 0x45f76f..0x45f778: push 0x4; mov ecx, esi; call 0x41f3c2; mov ebx, eax
+        } while (item !== 0);                            // 0x45f77a..0x45f77c: test ebx, ebx; jne 0x45f75c
     }
     chatList.destroyList();                                    // 0x45f77e..0x45f780: mov ecx, esi; call 0x41f2c7
     return; // eax not set: original returns caller's stale eax (0x45f788: ret after sub_41f2c7, which returns none)
@@ -128,14 +128,14 @@ export function addChatLine(chatList, text, hdc, messageId) {
     if (cbyte(text, 0) === 0) {                           // 0x45f7a1..0x45f7a7: mov eax, [ebp+0x8]; cmp byte [eax], 0x0; je 0x45f854
         return 0;                                       // 0x45f854: xor eax, eax
     }
-    let esi = new CRefItem_48e4bc().initRefItem48e4bc(text, hdc, messageId);                        // 0x45f7ad..0x45f7ba: push 0x138; call operator new; mov esi, eax
-    if (esi === 0) {                                    // 0x45f7d2..0x45f7d4: test esi, esi; jne 0x45f7e1
+    let item = new CRefItem_48e4bc().initRefItem48e4bc(text, hdc, messageId);                        // 0x45f7ad..0x45f7ba: push 0x138; call operator new; mov esi, eax
+    if (item === 0) {                                    // 0x45f7d2..0x45f7d4: test esi, esi; jne 0x45f7e1
         return 1;                                       // 0x45f7d6: mov eax, 0x1
     }
-    const r = chatList.insertItem(8, esi);                  // 0x45f7e1..0x45f7e6: push esi; push 0x8; mov ecx, ebx; call 0x41f3e0
+    const r = chatList.insertItem(8, item);                  // 0x45f7e1..0x45f7e6: push esi; push 0x8; mov ecx, ebx; call 0x41f3e0
     if ((r & 0xffff) !== 1) {                           // 0x45f7eb..0x45f7ef: cmp ax, 0x1; je 0x45f808
-        if (esi !== 0) {                                // 0x45f7f1..0x45f7f3: test esi, esi; je 0x45f7fd
-            esi.destroy(1);                    // 0x45f7f5..0x45f7fb: push 0x1; mov ecx, esi; call [[esi]] (deleting dtor)
+        if (item !== 0) {                                // 0x45f7f1..0x45f7f3: test esi, esi; je 0x45f7fd
+            item.destroy(1);                    // 0x45f7f5..0x45f7fb: push 0x1; mov ecx, esi; call [[esi]] (deleting dtor)
         }
         return 2;                                       // 0x45f7fd: mov eax, 0x2
     }
@@ -143,10 +143,10 @@ export function addChatLine(chatList, text, hdc, messageId) {
         for (;;) {
             // 0x45f816..0x45f826: push 0x1; mov ecx, ebx; call 0x45f860; mov ecx, 0xa; cmp eax, ecx; jle 0x45f854 (signed)
             if (!(sumChatLineCounts(chatList, 1) > 0xa)) break;
-            esi = chatList.navigate(4);                   // 0x45f828..0x45f831: push 0x4; mov ecx, ebx; call 0x41f3c2; mov esi, eax
+            item = chatList.navigate(4);                   // 0x45f828..0x45f831: push 0x4; mov ecx, ebx; call 0x41f3c2; mov esi, eax
             chatList.removeCurrent();                            // 0x45f833..0x45f835: mov ecx, ebx; call 0x41f670
-            if (esi !== 0) {                            // 0x45f83a..0x45f83c: test esi, esi; je 0x45f846
-                esi.destroy(1);                // 0x45f83e..0x45f844: push 0x1; mov ecx, esi; call [[esi]] (deleting dtor)
+            if (item !== 0) {                            // 0x45f83a..0x45f83c: test esi, esi; je 0x45f846
+                item.destroy(1);                // 0x45f83e..0x45f844: push 0x1; mov ecx, esi; call [[esi]] (deleting dtor)
             }
             // 0x45f846..0x45f852: push 0x0; mov ecx, ebx; call 0x45f860; cmp eax, 0xa; jg 0x45f816 (signed)
             if (!(sumChatLineCounts(chatList, 0) > 0xa)) break;
@@ -160,19 +160,19 @@ export function addChatLine(chatList, text, hdc, messageId) {
 // (CRefItem_48e4bc line count, +0x130) over the nodes, skipping the head node when s0 != 0.
 /** Sums the wrapped line counts of all chat items, optionally skipping the head. */
 export function sumChatLineCounts(chatList, skipFirst) {
-    let edi = 0;                                        // 0x45f868: xor edi, edi
-    let ebx = iterateChatLines(chatList, 1);                       // 0x45f86a..0x45f873: push 0x1; mov ecx, esi; call 0x45f8f4; mov ebx, eax
-    if (skipFirst !== edi) {                                   // 0x45f875..0x45f878: cmp [ebp+0x8], edi; je 0x45f891
-        if (ebx === 0) {                                // 0x45f87a..0x45f87c: test ebx, ebx; jne 0x45f887
+    let total = 0;                                        // 0x45f868: xor edi, edi
+    let item = iterateChatLines(chatList, 1);                       // 0x45f86a..0x45f873: push 0x1; mov ecx, esi; call 0x45f8f4; mov ebx, eax
+    if (skipFirst !== total) {                                   // 0x45f875..0x45f878: cmp [ebp+0x8], edi; je 0x45f891
+        if (item === 0) {                                // 0x45f87a..0x45f87c: test ebx, ebx; jne 0x45f887
             return 0;                                   // 0x45f87e: xor eax, eax
         }
-        ebx = iterateChatLines(chatList, edi);                     // 0x45f887..0x45f88f: push edi (0); mov ecx, esi; call 0x45f8f4; mov ebx, eax
+        item = iterateChatLines(chatList, total);                     // 0x45f887..0x45f88f: push edi (0); mov ecx, esi; call 0x45f8f4; mov ebx, eax
     }
-    while (ebx !== 0) {                                 // 0x45f891..0x45f893 / 0x45f8b2..0x45f8b4: test ebx, ebx
-        edi = (edi + getWrappedLineCount(ebx)) | 0;              // 0x45f89e..0x45f8a5: mov ecx, ebx; call 0x436dd0; add edi, eax
-        ebx = iterateChatLines(chatList, 0);                       // 0x45f8a7..0x45f8b0: push 0x0; mov ecx, esi; call 0x45f8f4; mov ebx, eax
+    while (item !== 0) {                                 // 0x45f891..0x45f893 / 0x45f8b2..0x45f8b4: test ebx, ebx
+        total = (total + getWrappedLineCount(item)) | 0;              // 0x45f89e..0x45f8a5: mov ecx, ebx; call 0x436dd0; add edi, eax
+        item = iterateChatLines(chatList, 0);                       // 0x45f8a7..0x45f8b0: push 0x0; mov ecx, esi; call 0x45f8f4; mov ebx, eax
     }
-    return edi;                                         // 0x45f895: mov eax, edi
+    return total;                                         // 0x45f895: mov eax, edi
 }
 
 // Original: sub_45f8f4 at 0x45f8f4
@@ -184,13 +184,13 @@ export function iterateChatLines(chatList, first) {
     if ((chatList.getCount() & 0xffff) === 0) {
         return 0;                                       // 0x45f907: xor eax, eax
     }
-    let esi;
+    let item;
     if (first !== 0) {                                     // 0x45f90f..0x45f913: cmp dword [ebp+0x8], 0x0; je 0x45f922
-        esi = chatList.navigate(4);                       // 0x45f915..0x45f91e: push 0x4; mov ecx, ebx; call 0x41f3c2; mov esi, eax
+        item = chatList.navigate(4);                       // 0x45f915..0x45f91e: push 0x4; mov ecx, ebx; call 0x41f3c2; mov esi, eax
     } else {
-        esi = chatList.navigate(5);                       // 0x45f922..0x45f92b: push 0x5; mov ecx, ebx; call 0x41f3c2; mov esi, eax
+        item = chatList.navigate(5);                       // 0x45f922..0x45f92b: push 0x5; mov ecx, ebx; call 0x41f3c2; mov esi, eax
     }
-    return esi;                                         // 0x45f92d: mov eax, esi
+    return item;                                         // 0x45f92d: mov eax, esi
 }
 
 // Original: sub_45f935 at 0x45f935
@@ -198,12 +198,12 @@ export function iterateChatLines(chatList, first) {
 // sub_45f9b0(node) (+0x134) == s0, else 0.
 /** Returns 1 if a chat item with the given message id is already in the list. */
 export function hasChatMessageId(chatList, messageId) {
-    let ebx = iterateChatLines(chatList, 1);                       // 0x45f940..0x45f949: push 0x1; mov ecx, esi; call 0x45f8f4; mov ebx, eax
-    while (ebx !== 0) {                                 // 0x45f94b..0x45f94d / 0x45f97a..0x45f97c: test ebx, ebx
-        if (getChatLineMessageId(ebx) === messageId) {                  // 0x45f958..0x45f961: mov ecx, ebx; call 0x45f9b0; cmp eax, edi; jne 0x45f96f
+    let item = iterateChatLines(chatList, 1);                       // 0x45f940..0x45f949: push 0x1; mov ecx, esi; call 0x45f8f4; mov ebx, eax
+    while (item !== 0) {                                 // 0x45f94b..0x45f94d / 0x45f97a..0x45f97c: test ebx, ebx
+        if (getChatLineMessageId(item) === messageId) {                  // 0x45f958..0x45f961: mov ecx, ebx; call 0x45f9b0; cmp eax, edi; jne 0x45f96f
             return 1;                                   // 0x45f963: mov eax, 0x1
         }
-        ebx = iterateChatLines(chatList, 0);                       // 0x45f96f..0x45f978: push 0x0; mov ecx, esi; call 0x45f8f4; mov ebx, eax
+        item = iterateChatLines(chatList, 0);                       // 0x45f96f..0x45f978: push 0x0; mov ecx, esi; call 0x45f8f4; mov ebx, eax
     }
     return 0;                                           // 0x45f94f: xor eax, eax
 }
@@ -222,22 +222,22 @@ export function getChatLineMessageId(textItem) {
 // (+0x70 = 1, name +0x8, text +0x59), deletes s0 and returns 1. Otherwise returns 0 (s0 not deleted).
 /** Refreshes a lobby player from a matching player-info packet and frees the packet. */
 export function updatePlayerFromPacket(player, packet) {
-    const var_8 = localRef(0);                          // [ebp-0x8] dword (written by sub_43f643, never read here)
-    const var_4 = localRef(0);                          // [ebp-0x4] dword
-    const var_64 = new Int8Array(0x50);                 // [ebp-0x64..ebp-0x15]: 0x50-byte stack char buffer (sub esp, 0x64 frame)
-    const var_14 = new Int8Array(0xc);                  // [ebp-0x14..ebp-0x9]: 0xc-byte stack char buffer
+    const unusedOut = localRef(0);                          // [ebp-0x8] dword (written by sub_43f643, never read here)
+    const playerId = localRef(0);                          // [ebp-0x4] dword
+    const nameBuf = new Int8Array(0x50);                 // [ebp-0x64..ebp-0x15]: 0x50-byte stack char buffer (sub esp, 0x64 frame)
+    const infoBuf = new Int8Array(0xc);                  // [ebp-0x14..ebp-0x9]: 0xc-byte stack char buffer
     // 0x45fa4d..0x45fa5f: push &var_14; push &var_64; push &var_4; push &var_8; mov ecx, esi; call 0x43f643
-    const eax = packet.readMsg3ePlayerInfo(var_8, var_4, var_64, var_14);
-    if (eax === 0) {                                    // 0x45fa64..0x45fa66: test eax, eax; je 0x45faae
+    const ok = packet.readMsg3ePlayerInfo(unusedOut, playerId, nameBuf, infoBuf);
+    if (ok === 0) {                                    // 0x45fa64..0x45fa66: test eax, eax; je 0x45faae
         return 0;                                       // 0x45faae: xor eax, eax
     }
-    if (player.field_0x68 !== var_4.get()) {               // 0x45fa68..0x45fa6e: mov ecx, [ebx+0x68]; cmp ecx, [ebp-0x4]; jne 0x45faae
+    if (player.field_0x68 !== playerId.get()) {               // 0x45fa68..0x45fa6e: mov ecx, [ebx+0x68]; cmp ecx, [ebp-0x4]; jne 0x45faae
         return 0;                                       // 0x45faae: xor eax, eax
     }
     player.field_0x70 = 1;                                 // 0x45fa70..0x45fa75: mov ecx, 0x1; mov [ebx+0x70], ecx
     // UNVERIFIED: original can overflow field_0x8 (20 bytes, Network.md:1873) here — the source is a 0x50-byte buffer (X8).
-    strcpy(player.field_0x8, var_64);                  // 0x45fa78..0x45fa80: push &var_64; push &[ebx+0x8]; call 0x469210 (strcpy)
-    strcpy(player.field_0x59, var_14);                 // 0x45fa85..0x45fa8d: push &var_14; push &[ebx+0x59]; call 0x469210 (strcpy)
+    strcpy(player.field_0x8, nameBuf);                  // 0x45fa78..0x45fa80: push &var_64; push &[ebx+0x8]; call 0x469210 (strcpy)
+    strcpy(player.field_0x59, infoBuf);                 // 0x45fa85..0x45fa8d: push &var_14; push &[ebx+0x59]; call 0x469210 (strcpy)
     if (packet !== 0) {                                    // 0x45fa92..0x45fa94: test esi, esi; je 0x45fa9e
         packet.destroy(1);                        // 0x45fa96..0x45fa9c: push 0x1; mov ecx, esi; call [[esi]] (deleting dtor)
     }
@@ -257,15 +257,15 @@ export function initPlayerList(playerList) {
 // __fastcall: destroy of the CList at +0x2a8 — unlink and delete every head node, then sub_41f2c7.
 /** Deletes every lobby player item and destroys the list. */
 export function destroyPlayerList(playerList) {
-    let ebx = playerList.navigate(4);                       // 0x45fad7..0x45fae0: push 0x4; mov ecx, esi; call 0x41f3c2; mov ebx, eax
-    if (ebx !== 0) {                                    // 0x45fae2..0x45fae4: test ebx, ebx; je 0x45fb08
+    let item = playerList.navigate(4);                       // 0x45fad7..0x45fae0: push 0x4; mov ecx, esi; call 0x41f3c2; mov ebx, eax
+    if (item !== 0) {                                    // 0x45fae2..0x45fae4: test ebx, ebx; je 0x45fb08
         do {
             playerList.removeCurrent();                            // 0x45fae6..0x45fae8: mov ecx, esi; call 0x41f670
-            if (ebx !== 0) {                            // 0x45faed..0x45faef: test ebx, ebx; je 0x45faf9
-                ebx.destroy(1);                // 0x45faf1..0x45faf7: push 0x1; mov ecx, ebx; call [[ebx]] (deleting dtor)
+            if (item !== 0) {                            // 0x45faed..0x45faef: test ebx, ebx; je 0x45faf9
+                item.destroy(1);                // 0x45faf1..0x45faf7: push 0x1; mov ecx, ebx; call [[ebx]] (deleting dtor)
             }
-            ebx = playerList.navigate(4);                   // 0x45faf9..0x45fb02: push 0x4; mov ecx, esi; call 0x41f3c2; mov ebx, eax
-        } while (ebx !== 0);                            // 0x45fb04..0x45fb06: test ebx, ebx; jne 0x45fae6
+            item = playerList.navigate(4);                   // 0x45faf9..0x45fb02: push 0x4; mov ecx, esi; call 0x41f3c2; mov ebx, eax
+        } while (item !== 0);                            // 0x45fb04..0x45fb06: test ebx, ebx; jne 0x45fae6
     }
     playerList.destroyList();                                    // 0x45fb08..0x45fb0a: mov ecx, esi; call 0x41f2c7
     return; // eax not set: original returns caller's stale eax (0x45fb12: ret after sub_41f2c7, which returns none)
@@ -278,45 +278,45 @@ export function destroyPlayerList(playerList) {
 // deleted if the insert fails.
 /** Inserts a lobby player into the list in name order; deletes it if insertion fails. */
 export function insertPlayerSorted(playerList, player) {
-    let var_4 = 1;                                      // 0x45fb1f: mov dword [ebp-0x4], 0x1
-    let eax = playerList.navigate(4);                       // 0x45fb26..0x45fb2a: push 0x4; mov ecx, edi; call 0x41f3c2
-    let ebx = eax;                                      // 0x45fb2f: mov ebx, eax
+    let atHead = 1;                                      // 0x45fb1f: mov dword [ebp-0x4], 0x1
+    let result = playerList.navigate(4);                       // 0x45fb26..0x45fb2a: push 0x4; mov ecx, edi; call 0x41f3c2
+    let item = result;                                      // 0x45fb2f: mov ebx, eax
     let found = false;                                  // (control flow: reached 0x45fb80)
-    while (ebx !== 0) {                                 // 0x45fb31..0x45fb33 / 0x45fb7a..0x45fb7c: test ebx, ebx
+    while (item !== 0) {                                 // 0x45fb31..0x45fb33 / 0x45fb7a..0x45fb7c: test ebx, ebx
         // 0x45fb4e..0x45fb5e: mov ecx, esi; call 0x436db0; push eax; mov ecx, ebx; call 0x436db0; push eax; call 0x4691c0 (strcmp)
         const a = player.getName();
-        const b = ebx.getName();
-        eax = strcmp(b, a);
+        const b = item.getName();
+        result = strcmp(b, a);
         // 0x45fb63..0x45fb6a: add esp, 0x8; xor ecx, ecx; cmp eax, ecx; jg 0x45fb80 (signed)
-        if (eax > 0) {
+        if (result > 0) {
             found = true;
             break;
         }
-        var_4 = 0;                                      // 0x45fb6c: mov [ebp-0x4], ecx (0)
-        eax = playerList.navigate(5);                       // 0x45fb6f..0x45fb73: push 0x5; mov ecx, edi; call 0x41f3c2
-        ebx = eax;                                      // 0x45fb78: mov ebx, eax
+        atHead = 0;                                      // 0x45fb6c: mov [ebp-0x4], ecx (0)
+        result = playerList.navigate(5);                       // 0x45fb6f..0x45fb73: push 0x5; mov ecx, edi; call 0x41f3c2
+        item = result;                                      // 0x45fb78: mov ebx, eax
     }
     if (!found) {
-        eax = playerList.insertItem(8, player);                  // 0x45fb35..0x45fb3a: push esi; push 0x8; mov ecx, edi; call 0x41f3e0
-        if ((eax & 0xffff) === 1) {                     // 0x45fb3f..0x45fb43: cmp ax, 0x1; jne 0x45fba7
-            return eax;                                 // 0x45fb45..0x45fb4b: ret 0x4
+        result = playerList.insertItem(8, player);                  // 0x45fb35..0x45fb3a: push esi; push 0x8; mov ecx, edi; call 0x41f3e0
+        if ((result & 0xffff) === 1) {                     // 0x45fb3f..0x45fb43: cmp ax, 0x1; jne 0x45fba7
+            return result;                                 // 0x45fb45..0x45fb4b: ret 0x4
         }
-    } else if (var_4 !== 0) {                           // 0x45fb80..0x45fb83: cmp [ebp-0x4], ecx (0); je 0x45fb97
-        eax = playerList.insertItem(4, player);                  // 0x45fb85..0x45fb8a: push esi; push 0x4; mov ecx, edi; call 0x41f3e0
-        if ((eax & 0xffff) === 1) {                     // 0x45fb8f..0x45fb95: cmp ax, 0x1; je 0x45fb45; jmp 0x45fba7
-            return eax;                                 // 0x45fb45..0x45fb4b: ret 0x4
+    } else if (atHead !== 0) {                           // 0x45fb80..0x45fb83: cmp [ebp-0x4], ecx (0); je 0x45fb97
+        result = playerList.insertItem(4, player);                  // 0x45fb85..0x45fb8a: push esi; push 0x4; mov ecx, edi; call 0x41f3e0
+        if ((result & 0xffff) === 1) {                     // 0x45fb8f..0x45fb95: cmp ax, 0x1; je 0x45fb45; jmp 0x45fba7
+            return result;                                 // 0x45fb45..0x45fb4b: ret 0x4
         }
     } else {
-        eax = playerList.insertItem(6, player);                  // 0x45fb97..0x45fb9c: push esi; push 0x6; mov ecx, edi; call 0x41f3e0
-        if ((eax & 0xffff) === 1) {                     // 0x45fba1..0x45fba5: cmp ax, 0x1; je 0x45fb45
-            return eax;                                 // 0x45fb45..0x45fb4b: ret 0x4
+        result = playerList.insertItem(6, player);                  // 0x45fb97..0x45fb9c: push esi; push 0x6; mov ecx, edi; call 0x41f3e0
+        if ((result & 0xffff) === 1) {                     // 0x45fba1..0x45fba5: cmp ax, 0x1; je 0x45fb45
+            return result;                                 // 0x45fb45..0x45fb4b: ret 0x4
         }
     }
     // 0x45fba7:
     if (player !== 0) {                                    // 0x45fba7..0x45fba9: test esi, esi; je 0x45fb45
-        eax = player.destroy(1);                  // 0x45fbab..0x45fbb1: push 0x1; mov ecx, esi; call [[esi]] (deleting dtor)
+        result = player.destroy(1);                  // 0x45fbab..0x45fbb1: push 0x1; mov ecx, esi; call [[esi]] (deleting dtor)
     }
-    return eax;                                         // 0x45fbb3 -> 0x45fb45..0x45fb4b: ret 0x4
+    return result;                                         // 0x45fbb3 -> 0x45fb45..0x45fb4b: ret 0x4
 }
 
 // Original: sub_45fbb5 at 0x45fbb5
@@ -336,35 +336,35 @@ export function iteratePlayerList(playerList, first) {
 // inserts it in name order (sub_45fb13).
 /** Updates the matching lobby player from a packet, or creates and inserts a new one. */
 export function addOrUpdatePlayer(playerList, packet) {
-    let esi = packet;                                       // 0x45fbea: mov esi, [ebp+0x8]
-    let eax = playerList.navigate(4);                       // 0x45fbed..0x45fbf1: push 0x4; mov ecx, edi; call 0x41f3c2
-    let ebx = eax;                                      // 0x45fbf6: mov ebx, eax
-    while (ebx !== 0) {                                 // 0x45fbf8..0x45fbfa / 0x45fc5b..0x45fc5d: test ebx, ebx
-        eax = updatePlayerFromPacket(ebx, esi);                     // 0x45fc34..0x45fc37: push esi; mov ecx, ebx; call 0x45fa40
-        if (eax !== 0) {                                // 0x45fc3c..0x45fc3e: test eax, eax; jne 0x45fc57
-            esi = 0;                                    // 0x45fc57: xor esi, esi
-            ebx = 0;                                    // 0x45fc59: xor ebx, ebx
+    let msg = packet;                                       // 0x45fbea: mov esi, [ebp+0x8]
+    let result = playerList.navigate(4);                       // 0x45fbed..0x45fbf1: push 0x4; mov ecx, edi; call 0x41f3c2
+    let item = result;                                      // 0x45fbf6: mov ebx, eax
+    while (item !== 0) {                                 // 0x45fbf8..0x45fbfa / 0x45fc5b..0x45fc5d: test ebx, ebx
+        result = updatePlayerFromPacket(item, msg);                     // 0x45fc34..0x45fc37: push esi; mov ecx, ebx; call 0x45fa40
+        if (result !== 0) {                                // 0x45fc3c..0x45fc3e: test eax, eax; jne 0x45fc57
+            msg = 0;                                    // 0x45fc57: xor esi, esi
+            item = 0;                                    // 0x45fc59: xor ebx, ebx
         } else {
-            eax = playerList.navigate(5);                   // 0x45fc40..0x45fc44: push 0x5; mov ecx, edi; call 0x41f3c2
-            ebx = eax;                                  // 0x45fc49: mov ebx, eax
+            result = playerList.navigate(5);                   // 0x45fc40..0x45fc44: push 0x5; mov ecx, edi; call 0x41f3c2
+            item = result;                                  // 0x45fc49: mov ebx, eax
         }
     }
     // 0x45fbfc:
-    if (esi === 0) {                                    // 0x45fbfc..0x45fbfe: test esi, esi; je 0x45fc2d
-        return eax;                                     // 0x45fc2d..0x45fc31: ret 0x4
+    if (msg === 0) {                                    // 0x45fbfc..0x45fbfe: test esi, esi; je 0x45fc2d
+        return result;                                     // 0x45fc2d..0x45fc31: ret 0x4
     }
-    ebx = new CRefItem_48e4c4();                             // 0x45fc00..0x45fc0d: push 0x88; call operator new; mov ebx, eax
-    eax = ebx;
-    eax = ebx.initRefItem48e4c4(esi);                     // 0x45fc13..0x45fc16: push esi; mov ecx, ebx; call 0x45f9d0
-    ebx = eax;                                      // 0x45fc1b: mov ebx, eax
-    if (ebx !== 0) {                                    // 0x45fc1d..0x45fc1f: test ebx, ebx; jne 0x45fc4d
-        eax = insertPlayerSorted(playerList, ebx);                     // 0x45fc4d..0x45fc50: push ebx; mov ecx, edi; call 0x45fb13
-        return eax;                                     // 0x45fc55 -> 0x45fc2d: ret 0x4
+    item = new CRefItem_48e4c4();                             // 0x45fc00..0x45fc0d: push 0x88; call operator new; mov ebx, eax
+    result = item;
+    result = item.initRefItem48e4c4(msg);                     // 0x45fc13..0x45fc16: push esi; mov ecx, ebx; call 0x45f9d0
+    item = result;                                      // 0x45fc1b: mov ebx, eax
+    if (item !== 0) {                                    // 0x45fc1d..0x45fc1f: test ebx, ebx; jne 0x45fc4d
+        result = insertPlayerSorted(playerList, item);                     // 0x45fc4d..0x45fc50: push ebx; mov ecx, edi; call 0x45fb13
+        return result;                                     // 0x45fc55 -> 0x45fc2d: ret 0x4
     }
-    if (esi !== 0) {                                    // 0x45fc21..0x45fc23: test esi, esi; je 0x45fc2d
-        eax = esi.destroy(1);                  // 0x45fc25..0x45fc2b: push 0x1; mov ecx, esi; call [[esi]] (deleting dtor)
+    if (msg !== 0) {                                    // 0x45fc21..0x45fc23: test esi, esi; je 0x45fc2d
+        result = msg.destroy(1);                  // 0x45fc25..0x45fc2b: push 0x1; mov ecx, esi; call [[esi]] (deleting dtor)
     }
-    return eax;                                         // 0x45fc2d..0x45fc31: ret 0x4
+    return result;                                         // 0x45fc2d..0x45fc31: ret 0x4
 }
 
 // Original: sub_45fc61 at 0x45fc61
@@ -372,33 +372,33 @@ export function addOrUpdatePlayer(playerList, packet) {
 // clears the flag on all remaining nodes (sub_45fd30). Plain ret.
 /** Deletes lobby players not marked present, then clears the mark on the rest. */
 export function pruneAbsentPlayers(playerList) {
-    let eax = playerList.navigate(4);                       // 0x45fc68..0x45fc6c: push 0x4; mov ecx, esi; call 0x41f3c2
-    let ebx = eax;                                      // 0x45fc71: mov ebx, eax
-    while (ebx !== 0) {                                 // 0x45fc73..0x45fc75 / 0x45fcd6..0x45fcd8: test ebx, ebx
-        eax = ebx.isMarkedPresent();                          // 0x45fca0..0x45fca2: mov ecx, ebx; call 0x45fd10
-        if (eax === 0) {                                // 0x45fca7..0x45fca9: test eax, eax; jne 0x45fccb
+    let result = playerList.navigate(4);                       // 0x45fc68..0x45fc6c: push 0x4; mov ecx, esi; call 0x41f3c2
+    let item = result;                                      // 0x45fc71: mov ebx, eax
+    while (item !== 0) {                                 // 0x45fc73..0x45fc75 / 0x45fcd6..0x45fcd8: test ebx, ebx
+        result = item.isMarkedPresent();                          // 0x45fca0..0x45fca2: mov ecx, ebx; call 0x45fd10
+        if (result === 0) {                                // 0x45fca7..0x45fca9: test eax, eax; jne 0x45fccb
             playerList.removeCurrent();                            // 0x45fcab..0x45fcad: mov ecx, esi; call 0x41f670
-            if (ebx !== 0) {                            // 0x45fcb2..0x45fcb4: test ebx, ebx; je 0x45fcbe
-                ebx.destroy(1);                // 0x45fcb6..0x45fcbc: push 0x1; mov ecx, ebx; call [[ebx]] (deleting dtor)
+            if (item !== 0) {                            // 0x45fcb2..0x45fcb4: test ebx, ebx; je 0x45fcbe
+                item.destroy(1);                // 0x45fcb6..0x45fcbc: push 0x1; mov ecx, ebx; call [[ebx]] (deleting dtor)
             }
-            eax = playerList.navigate(4);                   // 0x45fcbe..0x45fcc2: push 0x4; mov ecx, esi; call 0x41f3c2
-            ebx = eax;                                  // 0x45fcc7: mov ebx, eax
+            result = playerList.navigate(4);                   // 0x45fcbe..0x45fcc2: push 0x4; mov ecx, esi; call 0x41f3c2
+            item = result;                                  // 0x45fcc7: mov ebx, eax
         } else {
-            eax = playerList.navigate(5);                   // 0x45fccb..0x45fccf: push 0x5; mov ecx, esi; call 0x41f3c2
-            ebx = eax;                                  // 0x45fcd4: mov ebx, eax
+            result = playerList.navigate(5);                   // 0x45fccb..0x45fccf: push 0x5; mov ecx, esi; call 0x41f3c2
+            item = result;                                  // 0x45fcd4: mov ebx, eax
         }
     }
     // 0x45fc77:
-    eax = playerList.navigate(4);                           // 0x45fc77..0x45fc7b: push 0x4; mov ecx, esi; call 0x41f3c2
-    ebx = eax;                                          // 0x45fc80: mov ebx, eax
-    if (ebx !== 0) {                                    // 0x45fc82..0x45fc84: test ebx, ebx; je 0x45fc9c
+    result = playerList.navigate(4);                           // 0x45fc77..0x45fc7b: push 0x4; mov ecx, esi; call 0x41f3c2
+    item = result;                                          // 0x45fc80: mov ebx, eax
+    if (item !== 0) {                                    // 0x45fc82..0x45fc84: test ebx, ebx; je 0x45fc9c
         do {
-            ebx.clearPresentMark();                            // 0x45fc86..0x45fc88: mov ecx, ebx; call 0x45fd30
-            eax = playerList.navigate(5);                   // 0x45fc8d..0x45fc91: push 0x5; mov ecx, esi; call 0x41f3c2
-            ebx = eax;                                  // 0x45fc96: mov ebx, eax
-        } while (ebx !== 0);                            // 0x45fc98..0x45fc9a: test ebx, ebx; jne 0x45fc86
+            item.clearPresentMark();                            // 0x45fc86..0x45fc88: mov ecx, ebx; call 0x45fd30
+            result = playerList.navigate(5);                   // 0x45fc8d..0x45fc91: push 0x5; mov ecx, esi; call 0x41f3c2
+            item = result;                                  // 0x45fc96: mov ebx, eax
+        } while (item !== 0);                            // 0x45fc98..0x45fc9a: test ebx, ebx; jne 0x45fc86
     }
-    return eax;                                         // 0x45fc9c..0x45fc9f: ret (eax == 0)
+    return result;                                         // 0x45fc9c..0x45fc9f: ret (eax == 0)
 }
 
 // Original: sub_4603a2 at 0x4603a2
@@ -407,12 +407,12 @@ export function pruneAbsentPlayers(playerList) {
 // file values 350, 468, 450, 493), calls sub_41d670(app, 0, 0) and returns 1; else returns 0.
 /** If the point is inside the game-rank window's close box, plays a click and returns 1. */
 export function handleGameRankClick(x, y) {
-    let eax = y & 0xffff;                              // 0x4603a5: movzx eax, word [ebp+0xc]
-    if (eax <= ro_i32(0x48e4e0)) return 0;              // 0x4603a9..0x4603af: cmp eax, [0x48e4e0]; jle 0x4603e5 (signed)
-    if (eax >= ro_i32(0x48e4e8)) return 0;              // 0x4603b1..0x4603b7: cmp eax, [0x48e4e8]; jge 0x4603e5 (signed)
-    eax = x & 0xffff;                                  // 0x4603b9: movzx eax, word [ebp+0x8]
-    if (eax <= ro_i32(0x48e4dc)) return 0;              // 0x4603bd..0x4603c3: cmp eax, [0x48e4dc]; jle 0x4603e5 (signed)
-    if (eax >= ro_i32(0x48e4e4)) return 0;              // 0x4603c5..0x4603cb: cmp eax, [0x48e4e4]; jge 0x4603e5 (signed)
+    let coord = y & 0xffff;                              // 0x4603a5: movzx eax, word [ebp+0xc]
+    if (coord <= ro_i32(0x48e4e0)) return 0;              // 0x4603a9..0x4603af: cmp eax, [0x48e4e0]; jle 0x4603e5 (signed)
+    if (coord >= ro_i32(0x48e4e8)) return 0;              // 0x4603b1..0x4603b7: cmp eax, [0x48e4e8]; jge 0x4603e5 (signed)
+    coord = x & 0xffff;                                  // 0x4603b9: movzx eax, word [ebp+0x8]
+    if (coord <= ro_i32(0x48e4dc)) return 0;              // 0x4603bd..0x4603c3: cmp eax, [0x48e4dc]; jle 0x4603e5 (signed)
+    if (coord >= ro_i32(0x48e4e4)) return 0;              // 0x4603c5..0x4603cb: cmp eax, [0x48e4e4]; jge 0x4603e5 (signed)
     G.data_477994.playSound(0, 0);                    // 0x4603cd..0x4603d7: push 0x0; push 0x0; mov ecx, [0x477994]; call 0x41d670
     return 1;                                           // 0x4603dc: mov eax, 0x1
 }
@@ -423,8 +423,8 @@ export function handleGameRankClick(x, y) {
 /** Advances the AI linear congruential generator and returns a 15-bit random value. */
 export function aiRand() {
     // 0x461663..0x46166d: imul eax, [0x491178], 0x41c64e6d; mov [0x491178], eax
-    const eax = Math.imul(G.data_491178, 0x41c64e6d);
-    G.data_491178 = eax;
+    const state = Math.imul(G.data_491178, 0x41c64e6d);
+    G.data_491178 = state;
     G.data_491178 = (G.data_491178 + 0x3039) | 0;       // 0x461672: add dword [0x491178], 0x3039
     // 0x46167c: mov ax, word [0x49117a] (high word of the state); 0x461682: and eax, 0x7fff
     // (the and clears eax's upper half, which held the imul result)

@@ -22,14 +22,14 @@ export class CRefItem_48e234 extends CRefItem {
     // Original: sub_45c2c0 at 0x45c2c0
     // Ctor. __thiscall (ecx = this), 1 stack slot (ret 0x4): s0 = CBuffer256* (deleted here).
     /** Constructor (CRefItem_48e234). */
-    initRefItem48e234(s0: any): any {
+    initRefItem48e234(packet: any): any {
         this.initRefItem(0);                 // 0x45c2ca..0x45c2ce: push 0; mov ecx, ebx; call sub_4176c0 (CRefItem tag 0)
         setClass(this, CRefItem_48e234);             // 0x45c2d3: mov dword [ebx], 0x48e234
         // 0x45c2d9..0x45c2df: lea ecx, [ebx+0x8]; push ecx; mov ecx, esi; call sub_43f5f0
         // (&this+0x8 = the char[0x100] array itself, _conventions.md §12b)
-        s0.readMsg0bText(this.nameText);
-        if (s0 !== 0) {                    // 0x45c2e4..0x45c2e6: test esi, esi; je 0x45c2f0
-            s0.destroy(0x1);      // 0x45c2e8..0x45c2ee: push 0x1; mov ecx, esi; mov edx, [esi]; call [edx] (deleting dtor)
+        packet.readMsg0bText(this.nameText);
+        if (packet !== 0) {                    // 0x45c2e4..0x45c2e6: test esi, esi; je 0x45c2f0
+            packet.destroy(0x1);      // 0x45c2e8..0x45c2ee: push 0x1; mov ecx, esi; mov edx, [esi]; call [edx] (deleting dtor)
         }
         return this;                         // 0x45c2f0: mov eax, ebx; 0x45c2f5: ret 0x4
     }

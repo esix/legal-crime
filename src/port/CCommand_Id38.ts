@@ -16,26 +16,26 @@ export class CCommand_Id38 extends CCommand_Id23 {
     // sub_402980 (&embedded CObList) for buildings; CObList slot +0 = sub_4169b0 (ecx, s0, s1), ret 8.
     finishCommand(): any {
       // 0x42ed1c..0x42ed26: eax = [ebp-8] + 0x28; ecx = [eax]; test ecx, ecx; [ebp-4] = eax
-      const ecx = this.actor;
-      if (ecx) {                              // 0x42ed29: je 0x42edda
-        if (ecx.isAlive()) {          // 0x42ed2f..0x42ed36: call [vt+0x54]; test eax, eax; je 0x42edda
+      const mover = this.actor;
+      if (mover) {                              // 0x42ed29: je 0x42edda
+        if (mover.isAlive()) {          // 0x42ed2f..0x42ed36: call [vt+0x54]; test eax, eax; je 0x42edda
           // 0x42ed3c..0x42ed49: ecx = [[ebp-4]]; call [vt+0x12c]; ebx = eax
-          let ebx: any = this.actor.getHostObject();
+          let obj: any = this.actor.getHostObject();
           // 0x42ed4b..0x42ed54: ecx = ebx; call [vt+0]; cmp eax, 5; je 0x42edda
-          if (ebx.getKind() !== 5) {
+          if (obj.getKind() !== 5) {
             // 0x42ed5a..0x42ed67: ecx = [[ebp-4]]; call [vt+0x12c]; ebx = eax
-            ebx = this.actor.getHostObject();
-            const esi = ebx.getOccupantList();   // 0x42ed69..0x42ed73: ecx = ebx; call [vt+0x88]; esi = eax
-            if (esi) {                        // 0x42ed75..0x42ed77: test esi, esi; je 0x42edda
-              let edi: any = 0;                    // 0x42ed79: xor edi, edi
+            obj = this.actor.getHostObject();
+            const occupants = obj.getOccupantList();   // 0x42ed69..0x42ed73: ecx = ebx; call [vt+0x88]; esi = eax
+            if (occupants) {                        // 0x42ed75..0x42ed77: test esi, esi; je 0x42edda
+              let boarded: any = 0;                    // 0x42ed79: xor edi, edi
               // 0x42ed7b..0x42ed84: push edi (0); push 4; ecx = esi; call [vt+0]; ebx = eax
-              ebx = esi.seek(4, edi);
-              if (ebx) {                      // 0x42ed86..0x42ed88: test ebx, ebx; je 0x42edda
+              obj = occupants.seek(4, boarded);
+              if (obj) {                      // 0x42ed86..0x42ed88: test ebx, ebx; je 0x42edda
                 do {
                   // 0x42ed8a..0x42ed97: ecx = ebx; call [vt+0]; ecx = 5; cmp eax, ecx; jne 0x42edc5
-                  if (ebx.getKind() === 5) {
+                  if (obj.getKind() === 5) {
                     // 0x42ed99..0x42edaa: ecx = ebx; call [vt+0x18c]; ecx = 5; cmp eax, ecx; jne 0x42edc5
-                    if (ebx.getUnitType() === 5) {
+                    if (obj.getUnitType() === 5) {
                       // 0x42edac..0x42edb6: ecx = [ebp-8]; push dword [ecx+0x28]; ecx = ebx; call [vt+0x1fc]
                       // Slot +0x1fc exists only in the CCadillac vtable 0x48563c (sub_42ee90, ret 4); +0x18c is
                       // sub_42fac0 = unit type (+0xb0). Only CCadillac reaches here: of the vtables with a slot +0x18c
@@ -46,17 +46,17 @@ export class CCommand_Id38 extends CCommand_Id23 {
                       // which is never 5 at the nine non-CCadillac call sites (0x4041b1 / 0x4044ec: 0;
                       // 0x4041f1 / 0x40452c: 1; 0x41fcc7 / 0x420097: 7; 0x467fb6: 2; 0x427609 only when the type != 5 by
                       // 0x4275c8; 0x4675da only when the word != 5 by 0x46758a); CCadillac's ctor passes 5 (0x42edfa).
-                      if (ebx.boardPassenger(this.actor)) {   // 0x42edbc..0x42edbe: test eax, eax; je 0x42edc5
-                        edi = 1;              // 0x42edc0: mov edi, 1
+                      if (obj.boardPassenger(this.actor)) {   // 0x42edbc..0x42edbe: test eax, eax; je 0x42edc5
+                        boarded = 1;              // 0x42edc0: mov edi, 1
                       }
                     }
                   }
                   // 0x42edc5..0x42edcf: push 0; push 5; ecx = esi; call [vt+0]; ebx = eax
-                  ebx = esi.seek(5, 0);
-                  if (!ebx) {                 // 0x42edd1..0x42edd3: test ebx, ebx; je 0x42edda
+                  obj = occupants.seek(5, 0);
+                  if (!obj) {                 // 0x42edd1..0x42edd3: test ebx, ebx; je 0x42edda
                     break;
                   }
-                } while (lo16u(edi) === 0);   // 0x42edd5..0x42edd8: test di, di; je 0x42ed8a
+                } while (lo16u(boarded) === 0);   // 0x42edd5..0x42edd8: test di, di; je 0x42ed8a
               }
             }
           }

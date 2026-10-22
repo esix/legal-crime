@@ -35,12 +35,12 @@ export class CCommand_Id36 extends CCommand {
     // vtable slot +0x2c (Execute); thiscall (this, event), ret 4 (0x4479f5). s0 is never read.
     onTimerEvent(eventCode: any): any {
       // 0x44796a..0x447970: eax = [ebp-4]; eax = [eax+0x1c]; ebx = [eax]
-      const ebx = this.params[0];
+      const soundIndex = this.params[0];
       // 0x447972..0x447975: cmp ebx, 7; ja 0x4479ec (unsigned)
-      if (!((ebx >>> 0) > 7)) {
+      if (!((soundIndex >>> 0) > 7)) {
         // 0x447977: jmp dword [4*ebx + 0x48db54]. Table (image 0x48db54, 8 dwords):
         // 0x44797e, 0x44798c, 0x44799a, 0x4479a8, 0x4479b6, 0x4479c4, 0x4479d2, 0x4479e0
-        switch (ro_u32(0x48db54 + 4 * ebx)) {
+        switch (ro_u32(0x48db54 + 4 * soundIndex)) {
           case 0x44797e:
             playGameSound(0xb, 0);               // 0x44797e..0x447987: push 0; push 0xb; call sub_408a92; add esp, 8
             break;                            // 0x44798a: jmp 0x4479ec
@@ -85,12 +85,12 @@ export class CCommand_Id36 extends CCommand {
     // Original: sub_447930 at 0x447930
     // ctor: thiscall (this, world, value), ret 8 (0x44795f).
     /** Constructor (CCommand_Id36). */
-    initCommandId36(world: any, arg3: any): any {
+    initCommandId36(world: any, soundIndex: any): any {
       this.initCommand(world);                  // 0x447936..0x44793b: push [ebp+8]; ecx = ebx; CCommand ctor(world)
       setClass(this, CCommand_Id36);                 // 0x447940: mov dword [ebx], 0x485a64
       CCommand.prototype.allocArgLists.call(this, 0, 0, 1);               // 0x447946..0x44794e: push 1; push 0; push 0; ecx = ebx (n14=0, n18=0, n1c=1)
       // 0x447953..0x447959: eax = [ebp+0xc]; ecx = [ebx+0x1c]; mov dword [ecx], eax
-      this.params[0] = arg3 | 0;
+      this.params[0] = soundIndex | 0;
       return this;                             // 0x44795b: mov eax, ebx
     }
 }

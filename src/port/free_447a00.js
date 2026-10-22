@@ -17,26 +17,26 @@ import { strcpy } from "./crt.js";
 // The source pointer esi = s1 stays fixed; ebx walks it as s1 + off, so `ebx - esi` (0x447a2a) is `off`.
 /** Copies src up to NUL or newline into dst, terminates it, returns the count. */
 export function copyLine(dst, src) {
-    let edi = 0;                                  // 0x447a09: xor edi, edi (count)
-    let cl = cbyte(src, 0);                        // 0x447a0b: mov cl, byte ptr [esi]
-    if (cl !== 0) {                               // 0x447a0d: test cl, cl; je 0x447a16
-        if (cl !== 0xa) {                         // 0x447a11: cmp cl, 0xa; jne 0x447a24
+    let len = 0;                                  // 0x447a09: xor edi, edi (count)
+    let ch = cbyte(src, 0);                        // 0x447a0b: mov cl, byte ptr [esi]
+    if (ch !== 0) {                               // 0x447a0d: test cl, cl; je 0x447a16
+        if (ch !== 0xa) {                         // 0x447a11: cmp cl, 0xa; jne 0x447a24
             let off = 0;                          // 0x447a24: mov ebx, esi
             for (;;) {
-                cl = cbyte(src, off);              // 0x447a26: mov cl, byte ptr [ebx]
-                const edx = off;                  // 0x447a28..0x447a2a: edx = ebx - esi
-                dst[edx] = cl;                     // 0x447a2c..0x447a2f: mov byte ptr [edx + eax], cl (eax = s0)
+                ch = cbyte(src, off);              // 0x447a26: mov cl, byte ptr [ebx]
+                const dstPos = off;                  // 0x447a28..0x447a2a: edx = ebx - esi
+                dst[dstPos] = ch;                     // 0x447a2c..0x447a2f: mov byte ptr [edx + eax], cl (eax = s0)
                 off = off + 1;                    // 0x447a32: inc ebx
-                edi = (edi + 1) | 0;              // 0x447a33: inc edi
-                cl = cbyte(src, off);              // 0x447a34: mov cl, byte ptr [ebx]
-                if (cl === 0) break;              // 0x447a36: test cl, cl; je 0x447a16
-                if (cl === 0xa) break;            // 0x447a3a: cmp cl, 0xa; jne 0x447a26 / 0x447a3f: jmp 0x447a16
+                len = (len + 1) | 0;              // 0x447a33: inc edi
+                ch = cbyte(src, off);              // 0x447a34: mov cl, byte ptr [ebx]
+                if (ch === 0) break;              // 0x447a36: test cl, cl; je 0x447a16
+                if (ch === 0xa) break;            // 0x447a3a: cmp cl, 0xa; jne 0x447a26 / 0x447a3f: jmp 0x447a16
             }
         }
     }
-    dst[edi] = 0;                                  // 0x447a16..0x447a19: mov byte ptr [eax + edi], 0x0 (eax = s0)
+    dst[len] = 0;                                  // 0x447a16..0x447a19: mov byte ptr [eax + edi], 0x0 (eax = s0)
     // UNVERIFIED: original can overflow dst here (no capacity check; X8)
-    return edi;                                   // 0x447a1d: mov eax, edi
+    return len;                                   // 0x447a1d: mov eax, edi
 }
 
 // Original: sub_4481d1 at 0x4481d1

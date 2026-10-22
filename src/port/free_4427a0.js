@@ -46,17 +46,17 @@ export function getSessionLogLength(session) {
 // byte +0x78 equals this byte +0x76.
 /** Recounts session players whose turn byte equals the session's current turn. */
 export function recountSessionTurnDone(session) {
-  let ebx = session.field_0x68;                        // 0x442806: mov ebx, [ecx+0x68]
+  let node = session.field_0x68;                        // 0x442806: mov ebx, [ecx+0x68]
   session.field_0x74 = 0x0;                            // 0x442809: mov word [ecx+0x74], 0
-  if (ebx) {                                        // 0x44280f..0x442811: test ebx, ebx; je 0x442834
+  if (node) {                                        // 0x44280f..0x442811: test ebx, ebx; je 0x442834
     // 0x442813..0x442816: lea esi, [ecx+0x76]; lea edi, [ecx+0x74] (pointers to this's fields, read below)
     do {
-      const al = getPlayerNodeTurn(ebx);                   // 0x442819..0x44281b: mov ecx, ebx; call sub_442aa1
-      if ((al & 0xff) === (session.field_0x76 & 0xff)) { // 0x442820..0x442822: cmp al, byte [esi]; jne 0x442827
+      const turn = getPlayerNodeTurn(node);                   // 0x442819..0x44281b: mov ecx, ebx; call sub_442aa1
+      if ((turn & 0xff) === (session.field_0x76 & 0xff)) { // 0x442820..0x442822: cmp al, byte [esi]; jne 0x442827
         session.field_0x74 = ((session.field_0x74 + 1) << 16) >> 16; // 0x442824: inc word [edi]
       }
-      ebx = getPlayerNodeNext(ebx);                        // 0x442827..0x44282e: mov ecx, ebx; call sub_442890; mov ebx, eax
-    } while (ebx);                                  // 0x442830..0x442832: test ebx, ebx; jne 0x442819
+      node = getPlayerNodeNext(node);                        // 0x442827..0x44282e: mov ecx, ebx; call sub_442890; mov ebx, eax
+    } while (node);                                  // 0x442830..0x442832: test ebx, ebx; jne 0x442819
   }
   return; // eax not set: original returns caller's stale eax (or sub_442890's 0 when the loop ran)
 }
@@ -105,16 +105,16 @@ export function setPlayerNodePrev(node, prev) {
 // or 0 if none.
 /** Returns the first free player node in the pool of 1000, or 0. */
 export function findFreePlayerNode() {
-  let bx = 0;                                       // 0x4428f5: xor ebx, ebx; 0x4428f7: jmp 0x442900
+  let i = 0;                                       // 0x4428f5: xor ebx, ebx; 0x4428f7: jmp 0x442900
   do {
     // 0x442900..0x44290c: movsx ecx, bx; shl ecx, 7; add ecx, 0x4c3c58; mov [ebp-4], ecx
-    const var_4 = G.data_4c3c58[(bx << 16) >> 16];
-    const eax = var_4.getState();                  // 0x44290f: call sub_442a90 (ecx = element)
-    if (eax === 0) {                                // 0x442914..0x442916: test eax, eax; jne 0x442920
-      return var_4;                                 // 0x442918: mov eax, [ebp-4]
+    const node = G.data_4c3c58[(i << 16) >> 16];
+    const state = node.getState();                  // 0x44290f: call sub_442a90 (ecx = element)
+    if (state === 0) {                                // 0x442914..0x442916: test eax, eax; jne 0x442920
+      return node;                                 // 0x442918: mov eax, [ebp-4]
     }
-    bx = (bx + 1) & 0xffff;                         // 0x442920: inc bx
-  } while (ult(bx, 0x3e8));                         // 0x442922..0x442927: cmp bx, 0x3e8; jb 0x442900 (unsigned)
+    i = (i + 1) & 0xffff;                         // 0x442920: inc bx
+  } while (ult(i, 0x3e8));                         // 0x442922..0x442927: cmp bx, 0x3e8; jb 0x442900 (unsigned)
   return 0;                                         // 0x442929: jmp 0x4428f9; 0x4428f9: xor eax, eax
 }
 
@@ -132,16 +132,16 @@ export function freePlayerNode(node) {
 /** Dispatches a player's message: start, turn-done ack, or append to the session log. */
 export function handlePlayerNodeMessage(node, message) {
   // 0x44296b..0x442974: push esi; call sub_442210; add esp, 4; cwde
-  const eax = (parseMessageCode(message) << 16) >> 16;
-  if (eax === 0x3) {                                // 0x442975..0x442978: cmp eax, 3; je 0x442981
+  const code = (parseMessageCode(message) << 16) >> 16;
+  if (code === 0x3) {                                // 0x442975..0x442978: cmp eax, 3; je 0x442981
     markGameSessionClosing(node.field_0x64);                     // 0x442981..0x442984: mov ecx, [ebx+0x64]; call sub_442520
     appendSessionRecord(node.field_0x64, message);                // 0x442989..0x44298d: push esi; mov ecx, [ebx+0x64]; call sub_4426d0
-  } else if (eax === 0x4) {                         // 0x44297a..0x44297d: cmp eax, 4; je 0x442994
+  } else if (code === 0x4) {                         // 0x44297a..0x44297d: cmp eax, 4; je 0x442994
     if ((node.field_0x74 | 0) === 0x2) {             // 0x442994..0x442998: cmp dword [ebx+0x74], 2; jne 0x4429d3
-      const al = parseMessageThirdByte(message);                   // 0x44299a..0x4429a0: push esi; call sub_442275; add esp, 4
+      const turn = parseMessageThirdByte(message);                   // 0x44299a..0x4429a0: push esi; call sub_442275; add esp, 4
       // 0x4429a3..0x4429ad: lea ecx, [ebx+0x78]; mov dl, byte [ecx]; cmp dl, al; mov [ebp-4], ecx; je 0x4429d3
-      if ((node.field_0x78 & 0xff) !== (al & 0xff)) {
-        node.field_0x78 = (al << 24) >> 24;          // 0x4429af: mov byte [ecx], al
+      if ((node.field_0x78 & 0xff) !== (turn & 0xff)) {
+        node.field_0x78 = (turn << 24) >> 24;          // 0x4429af: mov byte [ecx], al
         const al_1 = getSessionTurn(node.field_0x64);    // 0x4429b1..0x4429b4: mov ecx, [ebx+0x64]; call sub_442b50
         // 0x4429b9..0x4429be: mov ecx, [ebp-4]; cmp al, byte [ecx]; jne 0x4429d3
         if ((al_1 & 0xff) === (node.field_0x78 & 0xff)) {
@@ -175,25 +175,25 @@ export function getPlayerNodeSentOffset(node) {
 // Returns ax-only per _abi.json; eax per path is returned as the original leaves it (no caller reads it).
 /** Stores the sent offset; once a joining player catches up, logs its join and counts it. */
 export function updatePlayerSentOffset(node, offset) {
-  const var_104 = new Uint8Array(0x104);            // [ebp-0x104]: char[0x104] local (sub esp, 0x104 @0x442a33)
-  let eax = offset;                                     // 0x442a3c: mov eax, [ebp+8]
-  node.field_0x68 = eax;                             // 0x442a3f: mov [ebx+0x68], eax
+  const record = new Uint8Array(0x104);            // [ebp-0x104]: char[0x104] local (sub esp, 0x104 @0x442a33)
+  let result = offset;                                     // 0x442a3c: mov eax, [ebp+8]
+  node.field_0x68 = result;                             // 0x442a3f: mov [ebx+0x68], eax
   if ((node.field_0x74 | 0) !== 0x1) {               // 0x442a42..0x442a46: cmp dword [ebx+0x74], 1; jne 0x442a88
-    return eax;
+    return result;
   }
-  eax = getSessionLogLength(node.field_0x64);                 // 0x442a48..0x442a4b: mov ecx, [ebx+0x64]; call sub_4427d6
-  if (eax !== (node.field_0x68 | 0)) {               // 0x442a50..0x442a53: cmp eax, [ebx+0x68]; jne 0x442a88
-    return eax;
+  result = getSessionLogLength(node.field_0x64);                 // 0x442a48..0x442a4b: mov ecx, [ebx+0x64]; call sub_4427d6
+  if (result !== (node.field_0x68 | 0)) {               // 0x442a50..0x442a53: cmp eax, [ebx+0x68]; jne 0x442a88
+    return result;
   }
   node.field_0x74 = 0x2;                             // 0x442a55: mov dword [ebx+0x74], 2
   // 0x442a5c..0x442a69: push dword [ebx+0x7a]; push dword [ebx+0x7c]; push &[ebp-0x104]; call sub_442380.
   // The dword pushed from +0x7a is read by sub_442380 as a word (movsx word [ebp+0x10] @0x442388), so only the
   // int16 field +0x7a is passed.
-  formatPlayerCaughtUpRecord(var_104, node.field_0x7c, node.field_0x7a);
-  appendSessionRecord(node.field_0x64, var_104);              // 0x442a6e..0x442a78: push &[ebp-0x104]; mov ecx, [ebx+0x64]; call sub_4426d0
-  eax = registerSessionTurnDone(node.field_0x64);                 // 0x442a7d..0x442a80: mov ecx, [ebx+0x64]; call sub_4427a0
+  formatPlayerCaughtUpRecord(record, node.field_0x7c, node.field_0x7a);
+  appendSessionRecord(node.field_0x64, record);              // 0x442a6e..0x442a78: push &[ebp-0x104]; mov ecx, [ebx+0x64]; call sub_4426d0
+  result = registerSessionTurnDone(node.field_0x64);                 // 0x442a7d..0x442a80: mov ecx, [ebx+0x64]; call sub_4427a0
   // 0x442a85: add esp, 0xc (sub_442380's three slots)
-  return eax;
+  return result;
 }
 
 // Original: sub_442aa1 at 0x442aa1
@@ -226,9 +226,9 @@ export function getPlayerNodeId(node) {
 // thiscall on Pool80, ret 4: (int16)+0x7a = low word of s0. Returns ax-only (the stored word).
 /** Sets a player node's player id word. */
 export function setPlayerNodeId(node, playerId) {
-  const ax = lo16s(playerId);                             // 0x442ae7: mov ax, word [ebp+8]
-  node.field_0x7a = ax;                              // 0x442aeb..0x442aee: mov ecx, [ebp-4]; mov word [ecx+0x7a], ax
-  return ax;
+  const id = lo16s(playerId);                             // 0x442ae7: mov ax, word [ebp+8]
+  node.field_0x7a = id;                              // 0x442aeb..0x442aee: mov ecx, [ebp-4]; mov word [ecx+0x7a], ax
+  return id;
 }
 
 // Original: sub_442af8 at 0x442af8
@@ -269,28 +269,28 @@ export function getSessionTurn(session) {
 // number after the second one (atoi) equals the low word of s0; else 0.
 /** True if the packet's third token parses to the given player number. */
 export function isPacketForPlayer(packet, playerNumber) {
-  let ebx = 0x1;                                    // 0x442c39: mov ebx, 1
-  let edx = 0;                                      // 0x442c3e: xor edx, edx
+  let pos = 0x1;                                    // 0x442c39: mov ebx, 1
+  let spaces = 0;                                      // 0x442c3e: xor edx, edx
   if (packet.field_0x8[1] !== 0) {                     // 0x442c40..0x442c43: cmp byte [esi+9], dl; jne 0x442c7a
     let ecxIdx = 1;                                 // 0x442c7a: lea ecx, [esi+9] (= field_0x8 + 1)
     for (;;) {
       // UNVERIFIED: if field_0x8 holds no NUL after [1] before the second space, the original reads past the
       // 256-byte array (into +0x108 and beyond) here.
       if (packet.field_0x8[ecxIdx] === 0x20) {         // 0x442c7d..0x442c80: cmp byte [ecx], 0x20; jne 0x442c83
-        edx = (edx + 1) | 0;                        // 0x442c82: inc edx
+        spaces = (spaces + 1) | 0;                        // 0x442c82: inc edx
       }
       ecxIdx = ecxIdx + 1;                          // 0x442c83: inc ecx
-      ebx = (ebx + 1) | 0;                          // 0x442c84: inc ebx
-      if (uge(edx, 0x2)) break;                     // 0x442c85..0x442c88: cmp edx, 2; jae 0x442c45
+      pos = (pos + 1) | 0;                          // 0x442c84: inc ebx
+      if (uge(spaces, 0x2)) break;                     // 0x442c85..0x442c88: cmp edx, 2; jae 0x442c45
       if (packet.field_0x8[ecxIdx] === 0) break;       // 0x442c8a..0x442c8d: cmp byte [ecx], 0; jne 0x442c7d; jmp 0x442c45
     }
   }
   // 0x442c45..0x442c48: cmp edx, 2; jne 0x442c72
-  if (edx === 0x2) {
-    if (packet.field_0x8[ebx] !== 0) {                 // 0x442c4a..0x442c4f: cmp byte [esi+ebx+8], 0; je 0x442c72
+  if (spaces === 0x2) {
+    if (packet.field_0x8[pos] !== 0) {                 // 0x442c4a..0x442c4f: cmp byte [esi+ebx+8], 0; je 0x442c72
       // 0x442c51..0x442c5e: ecx = esi + ebx + 8; push ecx; call sub_46c9dc (atoi); add esp, 4
-      const eax = atoi(packet.field_0x8.subarray(ebx));
-      if ((eax & 0xffff) === (playerNumber & 0xffff)) {       // 0x442c61..0x442c65: cmp ax, word [ebp+8]; jne 0x442c72
+      const value = atoi(packet.field_0x8.subarray(pos));
+      if ((value & 0xffff) === (playerNumber & 0xffff)) {       // 0x442c61..0x442c65: cmp ax, word [ebp+8]; jne 0x442c72
         return 0x1;                                 // 0x442c67: mov eax, 1
       }
     }

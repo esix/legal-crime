@@ -130,13 +130,13 @@ export const sub_4301d0 = unported('sub_4301d0'); // fragment of sub_42fe20 (epi
 // 0x488990 ("ROAD") and 0x476ae0 ("FRPL") (_globals.md: ptr file fixups, mutable: false).
 /** Fills the BUIL/ROAD/FRPL tag pointers of the map object tag table. */
 export function initMapObjectTagTable() {
-    let eax = ro_i32(0x475764);                          // 0x4301d9: mov eax, dword [0x475764]
-    G.data_485858[0].field_0x0 = eax;                    // 0x4301de: mov dword [0x485858], eax
-    eax = ro_i32(0x488990);                              // 0x4301e3: mov eax, dword [0x488990]
-    G.data_485858[1].field_0x0 = eax;                    // 0x4301e8: mov dword [0x485860], eax (entry 1 +0x0)
-    eax = ro_i32(0x476ae0);                              // 0x4301ed: mov eax, dword [0x476ae0]
-    G.data_485858[2].field_0x0 = eax;                    // 0x4301f2: mov dword [0x485868], eax (entry 2 +0x0)
-    return eax;                                          // 0x4301f8: ret (eax = last loaded pointer)
+    let ptr = ro_i32(0x475764);                          // 0x4301d9: mov eax, dword [0x475764]
+    G.data_485858[0].field_0x0 = ptr;                    // 0x4301de: mov dword [0x485858], eax
+    ptr = ro_i32(0x488990);                              // 0x4301e3: mov eax, dword [0x488990]
+    G.data_485858[1].field_0x0 = ptr;                    // 0x4301e8: mov dword [0x485860], eax (entry 1 +0x0)
+    ptr = ro_i32(0x476ae0);                              // 0x4301ed: mov eax, dword [0x476ae0]
+    G.data_485858[2].field_0x0 = ptr;                    // 0x4301f2: mov dword [0x485868], eax (entry 2 +0x0)
+    return ptr;                                          // 0x4301f8: ret (eax = last loaded pointer)
 }
 
 // Original: sub_430be8 at 0x430be8
@@ -146,27 +146,27 @@ export function initMapObjectTagTable() {
 // taking each entry's value. Entry 0's key is never read.
 /** Returns the float of the last {key, value} step-table entry whose key is <= value. */
 export function lookupStepTable(tableAddr, value) {
-    const eax = value | 0;                                  // 0x430bf1: mov eax, dword [ebp+0xc] (int32, signed jg below)
-    let bx = 1;                                          // 0x430bf4: mov ebx, 0x1 (used as 16-bit bx)
+    const limit = value | 0;                                  // 0x430bf1: mov eax, dword [ebp+0xc] (int32, signed jg below)
+    let i = 1;                                          // 0x430bf4: mov ebx, 0x1 (used as 16-bit bx)
     // 0x430bf9..0x430bfc: fld dword [esi+0x4]; fstp dword [ebp-0x4]
-    let var_4 = toFloat32(fromDouble(ro_f32(tableAddr + 4)));
+    let result = toFloat32(fromDouble(ro_f32(tableAddr + 4)));
     if (ro_i32(tableAddr + 8) !== -1) {                         // 0x430bff: cmp dword [esi+0x8], -0x1; jne 0x430c0e
         for (;;) {
             // 0x430c0e..0x430c14: movsx ecx, bx; lea ecx, [esi + 8*ecx]; mov edx, dword [ecx]
-            const ecx = (tableAddr + Math.imul(bx, 8)) | 0;
-            const edx = ro_i32(ecx);
-            if (edx > eax) {                             // 0x430c16: cmp edx, eax; jg 0x430c05 (signed)
+            const entryAddr = (tableAddr + Math.imul(i, 8)) | 0;
+            const key = ro_i32(entryAddr);
+            if (key > limit) {                             // 0x430c16: cmp edx, eax; jg 0x430c05 (signed)
                 break;
             }
-            var_4 = toFloat32(fromDouble(ro_f32(ecx + 4))); // 0x430c1a..0x430c1d: fld dword [ecx+0x4]; fstp dword [ebp-0x4]
-            bx = i16(bx + 1);                            // 0x430c20: inc bx
+            result = toFloat32(fromDouble(ro_f32(entryAddr + 4))); // 0x430c1a..0x430c1d: fld dword [ecx+0x4]; fstp dword [ebp-0x4]
+            i = i16(i + 1);                            // 0x430c20: inc bx
             // 0x430c22..0x430c25: movsx ecx, bx; cmp dword [esi + 8*ecx], -0x1; jne 0x430c0e
-            if (ro_i32((tableAddr + Math.imul(bx, 8)) | 0) === -1) {
+            if (ro_i32((tableAddr + Math.imul(i, 8)) | 0) === -1) {
                 break;                                   // 0x430c2b: jmp 0x430c05
             }
         }
     }
-    return fromDouble(var_4);                            // 0x430c05: fld dword [ebp-0x4]; 0x430c0d: ret (st0)
+    return fromDouble(result);                            // 0x430c05: fld dword [ebp-0x4]; 0x430c0d: ret (st0)
 }
 
 // Original: sub_432dc0 at 0x432dc0
@@ -186,13 +186,13 @@ export function isGameTimeEqual(firstTime, secondTime) {
 // call's result is negative (js).
 /** Puts a socket into non-blocking mode; returns the socket or -1 on error. */
 export function setSocketNonBlocking(socket) {
-    const var_4 = localRef(1);                           // 0x433af4: mov dword [ebp-0x4], 0x1
+    const argp = localRef(1);                           // 0x433af4: mov dword [ebp-0x4], 0x1
     // 0x433afb..0x433b07: lea eax, [ebp-0x4]; push eax; push 0x8004667e; push dword [ebp+0x8]; call 0x472c56
-    let eax = Ordinal_WSOCK32_12(socket, 0x8004667e, var_4);
-    if ((eax | 0) < 0) {                                 // 0x433b0c: test eax, eax; 0x433b13: js 0x433b18
-        eax = -1;                                        // 0x433b0e: mov eax, 0xffffffff
-        return eax;                                      // 0x433b18: ret
+    let result = Ordinal_WSOCK32_12(socket, 0x8004667e, argp);
+    if ((result | 0) < 0) {                                 // 0x433b0c: test eax, eax; 0x433b13: js 0x433b18
+        result = -1;                                        // 0x433b0e: mov eax, 0xffffffff
+        return result;                                      // 0x433b18: ret
     }
-    eax = socket;                                            // 0x433b15: mov eax, dword [ebp+0x8]
-    return eax;                                          // 0x433b1b: ret
+    result = socket;                                            // 0x433b15: mov eax, dword [ebp+0x8]
+    return result;                                          // 0x433b1b: ret
 }

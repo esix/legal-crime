@@ -42,53 +42,53 @@ export class CControl_Id01 extends CControl {
     // chunks of <= 0x14 and the start points (+0x754e) into CControl_Id32 chunks of <= 0x1e, and hands
     // each chunk to the world (sub_43b297).
     onAfterIssue(): any {
-      let bx: any = 0;                     // 0x40348b: xor ebx, ebx (upper half of ebx stays 0; only bx changes)
+      let start: any = 0;                     // 0x40348b: xor ebx, ebx (upper half of ebx stays 0; only bx changes)
       // 0x40348d: cmp word [esi+0x16], bx; jg 0x403555 (signed 16)
-      if (this.blockRecordCount > bx) {
+      if (this.blockRecordCount > start) {
         // 0x403555..0x40355e: [ebp-0x18] = &this->+0x16; [ebp-0x14] = &this->+0x8
         do {
           // 0x403561..0x40356f: ecx = movsx [+0x16] - movsx bx; edx = movsx bx; [ebp-0x8] = edx
-          const ecx = this.blockRecordCount - bx;
-          const var_8 = bx;
-          if (ecx > 0x14) {           // 0x40356c: cmp ecx, 0x14; jle 0x4035b1 (signed)
-            let edi: any = new CControl_Id31().initControlId31(elemPtr(this.blockRecords, var_8, 6), 0x14); // 0x403574: push 0x8c; call operator new
+          const remaining = this.blockRecordCount - start;
+          const blockIdx = start;
+          if (remaining > 0x14) {           // 0x40356c: cmp ecx, 0x14; jle 0x4035b1 (signed)
+            let cmd: any = new CControl_Id31().initControlId31(elemPtr(this.blockRecords, blockIdx, 6), 0x14); // 0x403574: push 0x8c; call operator new
             // 0x4035a0..0x4035a6: push edi; ecx = [this+0x8] (world); call sub_43b297
-            this.world.issueCommand(edi);
-            bx = (((bx + 0x14) << 16) >> 16); // 0x4035ab: add bx, 0x14
+            this.world.issueCommand(cmd);
+            start = (((start + 0x14) << 16) >> 16); // 0x4035ab: add bx, 0x14
           } else {
-            let edi: any = new CControl_Id31().initControlId31(elemPtr(this.blockRecords, bx, 6), ((this.blockRecordCount - bx) << 16) >> 16); // 0x4035b1: push 0x8c; call operator new
+            let cmd: any = new CControl_Id31().initControlId31(elemPtr(this.blockRecords, start, 6), ((this.blockRecordCount - start) << 16) >> 16); // 0x4035b1: push 0x8c; call operator new
             // 0x4035e2..0x4035e8: push edi; ecx = [this+0x8]; call sub_43b297
-            this.world.issueCommand(edi);
-            bx = this.blockRecordCount;      // 0x4035ed..0x4035f0: mov bx, word [this+0x16]
+            this.world.issueCommand(cmd);
+            start = this.blockRecordCount;      // 0x4035ed..0x4035f0: mov bx, word [this+0x16]
           }
           // 0x4035f3..0x4035fc: mov cx, word [this+0x16]; cmp cx, bx; jg 0x403561 (signed 16)
-        } while (this.blockRecordCount > bx);
+        } while (this.blockRecordCount > start);
         // 0x403602: jmp 0x403497
       }
       // 0x403497: xor ebx, ebx
-      bx = 0;
+      start = 0;
       // 0x403499: cmp word [esi+0x1a], bx; jle 0x40354e (signed 16)
-      if (this.startPointCount <= bx) {
+      if (this.startPointCount <= start) {
         return;                       // 0x40354e..0x403554 — eax not set here: original returns stale eax
       }
       // 0x4034a3..0x4034ac: [ebp-0x10] = &this->+0x1a; [ebp-0xc] = &this->+0x8
       do {
         // 0x4034af..0x4034bd: ecx = movsx [+0x1a] - movsx bx; edx = movsx bx; [ebp-0x4] = edx
-        const ecx = this.startPointCount - bx;
-        const var_4 = bx;
-        if (ecx > 0x1e) {             // 0x4034ba: cmp ecx, 0x1e; jle 0x4034fe (signed)
-          let edi: any = new CControl_Id32().initControlId32(elemPtr(this.startPoints, var_4, 4), 0x1e); // 0x4034c2: push 0x8c; call operator new
+        const remaining = this.startPointCount - start;
+        const pointIdx = start;
+        if (remaining > 0x1e) {             // 0x4034ba: cmp ecx, 0x1e; jle 0x4034fe (signed)
+          let cmd: any = new CControl_Id32().initControlId32(elemPtr(this.startPoints, pointIdx, 4), 0x1e); // 0x4034c2: push 0x8c; call operator new
           // 0x4034ed..0x4034f3: push edi; ecx = [this+0x8] (world); call sub_43b297
-          this.world.issueCommand(edi);
-          bx = (((bx + 0x1e) << 16) >> 16); // 0x4034f8: add bx, 0x1e
+          this.world.issueCommand(cmd);
+          start = (((start + 0x1e) << 16) >> 16); // 0x4034f8: add bx, 0x1e
         } else {
-          let edi: any = new CControl_Id32().initControlId32(elemPtr(this.startPoints, bx, 4), ((this.startPointCount - bx) << 16) >> 16); // 0x4034fe: push 0x8c; call operator new
+          let cmd: any = new CControl_Id32().initControlId32(elemPtr(this.startPoints, start, 4), ((this.startPointCount - start) << 16) >> 16); // 0x4034fe: push 0x8c; call operator new
           // 0x40352e..0x403534: push edi; ecx = [this+0x8]; call sub_43b297
-          this.world.issueCommand(edi);
-          bx = this.startPointCount;        // 0x403539..0x40353c: mov bx, word [this+0x1a]
+          this.world.issueCommand(cmd);
+          start = this.startPointCount;        // 0x403539..0x40353c: mov bx, word [this+0x1a]
         }
         // 0x40353f..0x403548: mov cx, word [this+0x1a]; cmp cx, bx; jg 0x4034af (signed 16)
-      } while (this.startPointCount > bx);
+      } while (this.startPointCount > start);
       return;                         // 0x40354e..0x403554 — eax not set here: original returns stale eax (last call's result)
     }
 
@@ -145,32 +145,32 @@ export class CControl_Id01 extends CControl {
       // (sub_43bd80 reads the count as movsx word [ebp+0xc] — X1 narrow). &this->+0x754e = pointer to element 0 of
       // the embedded 4-byte record array: elemPtr.
       this.world.setStartPositions(elemPtr(this.startPoints, 0, 4), this.startPointCount);
-      let si: any = 0;                     // 0x4036c2: xor esi, esi
+      let i: any = 0;                     // 0x4036c2: xor esi, esi
       // 0x4036c4: cmp word [ebx+0x16], si; jg 0x403708 (signed 16)
-      if (this.blockRecordCount > si) {
+      if (this.blockRecordCount > i) {
         // 0x403708..0x403711: [ebp-0x18] = &this->+0x8; [ebp-0x14] = &this->+0x16
         do {
           // 0x403714: cmp si, 0x7f; jbe 0x40375e (unsigned 16)
-          if ((si & 0xffff) <= 0x7f) {
+          if ((i & 0xffff) <= 0x7f) {
             // 0x40375e..0x403768: ecx = movsx(si)*6 + this; edi = dword [ecx+0x1e] (x | y<<16)
-            const rec = this.blockRecords[si];
-            const edi = pack16(rec.field_0x0, rec.field_0x2);
-            let var_1c: any = new CCityBlock(); // 0x40376b..0x403770: push 0x68; call operator new
-            var_1c = initCityBlock(var_1c, this.world, edi, rec.field_0x4);
+            const rec = this.blockRecords[i];
+            const packedPos = pack16(rec.field_0x0, rec.field_0x2);
+            let block: any = new CCityBlock(); // 0x40376b..0x403770: push 0x68; call operator new
+            block = initCityBlock(block, this.world, packedPos, rec.field_0x4);
             // 0x403793..0x40379b: push var_1c; ecx = [this+0x8]; call sub_43a990
-            this.world.registerObject(var_1c);
+            this.world.registerObject(block);
           } else {
             // 0x40371a..0x403724: ecx = movsx(si)*6 + this; edi = dword [ecx+0x1e] (x | y<<16)
-            const rec = this.blockRecords[si];
-            const edi = pack16(rec.field_0x0, rec.field_0x2);
-            let var_20: any = new CCityBlock(); // 0x403727..0x40372c: push 0x68; call operator new
-            var_20 = initCityBlock(var_20, this.world, edi, rec.field_0x4);
+            const rec = this.blockRecords[i];
+            const packedPos = pack16(rec.field_0x0, rec.field_0x2);
+            let cityBlock: any = new CCityBlock(); // 0x403727..0x40372c: push 0x68; call operator new
+            cityBlock = initCityBlock(cityBlock, this.world, packedPos, rec.field_0x4);
             // 0x40374f..0x403757: push var_20; ecx = [this+0x8]; call sub_43a990
-            this.world.registerObject(var_20);
+            this.world.registerObject(cityBlock);
           }
-          si = ((si + 1) << 16) >> 16; // 0x4037a0: inc si
+          i = ((i + 1) << 16) >> 16; // 0x4037a0: inc si
           // 0x4037a2..0x4037ab: mov cx, word [this+0x16]; cmp cx, si; jg 0x403714 (signed 16)
-        } while (this.blockRecordCount > si);
+        } while (this.blockRecordCount > i);
         // 0x4037b1: jmp 0x4036ca
       }
       // 0x4036ca..0x4036d8: push dword [ebx+0x7870]; ecx = [ebx+0x8]; call sub_404b50
@@ -188,74 +188,74 @@ export class CControl_Id01 extends CControl {
     // Returns 1 on success, 0 on any failure (failure paths leave the file open and the grid unfreed, as the original).
     /** Parses the map text file (XDIM/YDIM, blocks, start points); returns 1 on success. */
     loadMapFile(fileName: any): any {
-      const var_64 = new Int8Array(0x18); // char [ebp-0x64] (24 bytes, up to [ebp-0x4c])
-      const var_4c = new Int8Array(0x16); // char [ebp-0x4c] (22 bytes, up to [ebp-0x36])
+      const keyword = new Int8Array(0x18); // char [ebp-0x64] (24 bytes, up to [ebp-0x4c])
+      const keyword2 = new Int8Array(0x16); // char [ebp-0x4c] (22 bytes, up to [ebp-0x36])
       // Stack bytes [ebp-0x36]..[ebp-0x2f]: words [ebp-0x36] (off 0), [ebp-0x34] (off 2), [ebp-0x32] (off 4),
       // and the low half of dword local [ebp-0x30] (off 6), which "%d" into [ebp-0x32] overwrites.
       // UNVERIFIED: initial stack contents are unknown (taken as 0); they matter only if a "%d" conversion fails.
       const frame = new Uint8Array(8);  // stack bytes [ebp-0x36]..[ebp-0x2f]; words read with rd16s
-      const ref_36 = stackDwordRef(frame, 0); // lea eax, [ebp-0x36]
-      const ref_34 = stackDwordRef(frame, 2); // lea eax, [ebp-0x34]
-      const ref_32 = stackDwordRef(frame, 4); // lea ecx, [ebp-0x32]
+      const xRef = stackDwordRef(frame, 0); // lea eax, [ebp-0x36]
+      const yRef = stackDwordRef(frame, 2); // lea eax, [ebp-0x34]
+      const typeRef = stackDwordRef(frame, 4); // lea ecx, [ebp-0x32]
 
       // 0x4037c2..0x4037ca: push 0x475df0 ("r"); push [ebp+8]; call sub_46af58 (fopen)
-      const var_68 = fopen(fileName, 0x475df0);
+      const file = fopen(fileName, 0x475df0);
       this.blockRecordCount = 0;          // 0x4037d2..0x4037d5: mov word [this+0x16], 0
-      if (!var_68) {                  // 0x4037de: test eax, eax; je 0x403c12
+      if (!file) {                  // 0x4037de: test eax, eax; je 0x403c12
         return 0;                     // 0x403c12: xor eax, eax
       }
-      fscanf(var_68, 0x475e05);   // 0x4037e6..0x4037ec: fscanf(fp, "%*[^\n]\n")
+      fscanf(file, 0x475e05);   // 0x4037e6..0x4037ec: fscanf(fp, "%*[^\n]\n")
       // 0x4037f1..0x403801: fscanf(fp, "%20s %d\n", [ebp-0x64], &[ebp-0x36])
-      fscanf(var_68, 0x475dfc, var_64, ref_36);
+      fscanf(file, 0x475dfc, keyword, xRef);
       // 0x403806..0x403816: fscanf(fp, "%20s %d\n", [ebp-0x4c], &[ebp-0x34])
-      fscanf(var_68, 0x475dfc, var_4c, ref_34);
+      fscanf(file, 0x475dfc, keyword2, yRef);
       // 0x40381e..0x403831: strcmp([ebp-0x64], "XDIM" @0x475df7); jne 0x403c12
-      if (strcmp(var_64, 0x475df7) !== 0) {
+      if (strcmp(keyword, 0x475df7) !== 0) {
         return 0;
       }
       // 0x403837..0x40384a: strcmp([ebp-0x4c], "YDIM" @0x475df2); jne 0x403c12
-      if (strcmp(var_4c, 0x475df2) !== 0) {
+      if (strcmp(keyword2, 0x475df2) !== 0) {
         return 0;
       }
-      const ax = rd16s(frame, 2);             // 0x403850: mov ax, word [ebp-0x34]
-      if (rd16s(frame, 0) !== ax) {           // 0x403854: cmp word [ebp-0x36], ax; jne 0x403c12
+      const yDim = rd16s(frame, 2);             // 0x403850: mov ax, word [ebp-0x34]
+      if (rd16s(frame, 0) !== yDim) {           // 0x403854: cmp word [ebp-0x36], ax; jne 0x403c12
         return 0;
       }
       // 0x40385e..0x403870: ecx = 0x20; cmp word [ebp-0x36], cx; jl; cmp ax, cx; jl (signed 16)
       if (rd16s(frame, 0) < 0x20) {
         return 0;
       }
-      if (ax < 0x20) {
+      if (yDim < 0x20) {
         return 0;
       }
       // 0x403876..0x403885: mov cl, -0x38 (cx = 0xc8); cmp word [ebp-0x36], cx; jg; cmp ax, cx; jg (signed 16)
       if (rd16s(frame, 0) > 0xc8) {
         return 0;
       }
-      if (ax > 0xc8) {
+      if (yDim > 0xc8) {
         return 0;
       }
       this.mapWidth = rd16s(frame, 0);    // 0x40388b..0x403895: mov word [this+0x12], word [ebp-0x36] (XDIM)
       this.mapHeight = rd16s(frame, 2);    // 0x403898..0x4038a2: mov word [this+0x10], word [ebp-0x34] (YDIM)
       // 0x4038a5..0x4038b7: fscanf(fp, "%20s\n", [ebp-0x64])
-      fscanf(var_68, 0x475e14, var_64);
+      fscanf(file, 0x475e14, keyword);
       // 0x4038bf..0x4038d2: strcmp([ebp-0x64], "BLOCKS" @0x475e0d); jne 0x403c12
-      if (strcmp(var_64, 0x475e0d) !== 0) {
+      if (strcmp(keyword, 0x475e0d) !== 0) {
         return 0;
       }
       // 0x4038d8..0x4038e7: eax = movsx [+0x10] * movsx [+0x12] (mul edi, low 32 bits); push eax; call sub_46a378
       // operator new(n) @0x4038e7: raw buffer. The original has no NULL check after it (0x4038ec: mov esi, eax).
-      const esi = new Uint8Array(Math.imul(this.mapHeight, this.mapWidth) >>> 0);
-      let ebx: any = 0;                    // 0x4038ee: xor ebx, ebx
+      const cells = new Uint8Array(Math.imul(this.mapHeight, this.mapWidth) >>> 0);
+      let i: any = 0;                    // 0x4038ee: xor ebx, ebx
       // 0x4038f3..0x403903: eax = movsx [+0x12] * movsx [+0x10] (imul); cmp eax, ebx; jle 0x403927 (signed)
-      if (Math.imul(this.mapWidth, this.mapHeight) > ebx) {
-        let edi: any = 0;                  // 0x40390e: mov edi, esi (index into the buffer)
+      if (Math.imul(this.mapWidth, this.mapHeight) > i) {
+        let pos: any = 0;                  // 0x40390e: mov edi, esi (index into the buffer)
         do {
-          esi[edi] = 0;               // 0x403910: mov byte [edi], 0
-          edi++;                      // 0x403913: inc edi
-          ebx++;                      // 0x403914: inc ebx
+          cells[pos] = 0;               // 0x403910: mov byte [edi], 0
+          pos++;                      // 0x403913: inc edi
+          i++;                      // 0x403914: inc ebx
           // 0x403915..0x403925: imul movsx [+0x12], movsx [+0x10]; cmp eax, ebx; jg 0x403910
-        } while (Math.imul(this.mapWidth, this.mapHeight) > ebx);
+        } while (Math.imul(this.mapWidth, this.mapHeight) > i);
       }
       wr16(frame, 0, 0);         // 0x403927: mov word [ebp-0x36], 0
       // 0x40392d..0x403948: [ebp-0x28] = &this->+0x10; [ebp-0x24] = &this->+0x12; ebx = &this->+0x16; edi = &this->+0x1e
@@ -267,11 +267,11 @@ export class CControl_Id01 extends CControl {
           break;
         }
         // 0x403956..0x403963: push fp; call sub_404b90 (feof); test eax, eax; je 0x403a57
-        if (feof(var_68) !== 0) {
+        if (feof(file) !== 0) {
           break;                      // falls through to 0x403969
         }
         // 0x403a57..0x403a6b: fscanf(fp, "%d %d %d\n", &[ebp-0x36], &[ebp-0x34], &[ebp-0x32])
-        fscanf(var_68, 0x475e26, ref_36, ref_34, ref_32);
+        fscanf(file, 0x475e26, xRef, yRef, typeRef);
         // 0x403a73: cmp word [ebp-0x36], -1; je 0x403969
         if (rd16s(frame, 0) === -1) {
           break;
@@ -280,8 +280,8 @@ export class CControl_Id01 extends CControl {
         if (lo16s(getBlockTypeCount()) <= rd16s(frame, 4)) {
           return 0;
         }
-        const cx = rd16s(frame, 0);           // 0x403a8d: mov cx, word [ebp-0x36]
-        if (cx < 0) {                 // 0x403a91..0x403a96: cmp cx, 0; js 0x403c12
+        const cellX = rd16s(frame, 0);           // 0x403a8d: mov cx, word [ebp-0x36]
+        if (cellX < 0) {                 // 0x403a91..0x403a96: cmp cx, 0; js 0x403c12
           return 0;
         }
         if (rd16s(frame, 2) < 0) {            // 0x403a9c..0x403aa0: cmp word [ebp-0x34], 0; js 0x403c12
@@ -289,9 +289,9 @@ export class CControl_Id01 extends CControl {
         }
         // 0x403aa6..0x403ab7: edx = movsx cx (saved by push/pop around the call); push dword [ebp-0x32];
         // call sub_4207e0 (reads word [ebp+8] @0x4207e3 — X1 narrow); cwde; edx += eax
-        let edx: any = cx + lo16s(getBlockTypeWidth(rd16s(frame, 4)));
+        let value: any = cellX + lo16s(getBlockTypeWidth(rd16s(frame, 4)));
         // 0x403ab9..0x403ac2: movsx ecx, word [this+0x12]; cmp edx, ecx; jg 0x403c12 (signed)
-        if (edx > this.mapWidth) {
+        if (value > this.mapWidth) {
           return 0;
         }
         // 0x403ac8..0x403ada: ecx = movsx word [ebp-0x34] (push/pop saved); push dword [ebp-0x32];
@@ -305,7 +305,7 @@ export class CControl_Id01 extends CControl {
         // push dword [this+0x12]; push esi; push dword [ebp-0x32]; call sub_420806 (cdecl, 6 slots, add esp,0x18).
         // sub_420806 reads s0/s2/s4/s5 as words (0x42083d, 0x42082f, 0x420836, 0x42082b) and never reads s3 — X1 narrow.
         // 0x403b07: test ax, ax; je 0x403c12
-        if (lo16u(stampBlockTypeGrid(rd16s(frame, 4), esi, this.mapWidth, this.mapHeight, rd16s(frame, 0), rd16s(frame, 2))) === 0) {
+        if (lo16u(stampBlockTypeGrid(rd16s(frame, 4), cells, this.mapWidth, this.mapHeight, rd16s(frame, 0), rd16s(frame, 2))) === 0) {
           return 0;
         }
         // 0x403b10..0x403b1f: idx = movsx word [this+0x16]; word [this + idx*6 + 0x1e] = word [ebp-0x36]
@@ -323,31 +323,31 @@ export class CControl_Id01 extends CControl {
       }
 
       // ---- 0x403969: every grid cell must be covered ----
-      ebx = 0;                        // 0x403969: xor ebx, ebx
+      i = 0;                        // 0x403969: xor ebx, ebx
       // 0x40396b..0x403972: cmp word [this+0x12], bx; jle 0x4039be (signed 16)
-      if (this.mapWidth > ebx) {
+      if (this.mapWidth > i) {
         // 0x403974..0x403980: [ebp-0x20] = &this->+0x10; [ebp-0x1c] = &this->+0x12
         do {
-          let edx: any = 0;                // 0x403983: xor edx, edx
+          let value: any = 0;                // 0x403983: xor edx, edx
           // 0x403985..0x40398b: cmp word [this+0x10], dx; jle 0x4039b3 (signed 16)
-          if (this.mapHeight > edx) {
+          if (this.mapHeight > value) {
             do {
               // 0x403999..0x4039a5: ecx = movsx [+0x12] * edx + esi; cmp byte [ecx+ebx], 0; je 0x403c12
-              if (esi[(Math.imul(this.mapWidth, edx) + ebx) | 0] === 0) {
+              if (cells[(Math.imul(this.mapWidth, value) + i) | 0] === 0) {
                 return 0;
               }
-              edx++;                  // 0x4039ab: inc edx
+              value++;                  // 0x4039ab: inc edx
               // 0x4039ac..0x4039b1: movsx ecx, word [this+0x10]; cmp ecx, edx; jg 0x403999
-            } while (this.mapHeight > edx);
+            } while (this.mapHeight > value);
           }
-          ebx++;                      // 0x4039b3: inc ebx
+          i++;                      // 0x4039b3: inc ebx
           // 0x4039b4..0x4039bc: movsx ecx, word [this+0x12]; cmp ecx, ebx; jg 0x403983
-        } while (this.mapWidth > ebx);
+        } while (this.mapWidth > i);
       }
       // 0x4039be..0x4039ca: fscanf(fp, "%20s\n", [ebp-0x64])
-      fscanf(var_68, 0x475e14, var_64);
+      fscanf(file, 0x475e14, keyword);
       // 0x4039d2..0x4039e5: strcmp([ebp-0x64], "STARTPOINTS" @0x475e1a); jne 0x403c12
-      if (strcmp(var_64, 0x475e1a) !== 0) {
+      if (strcmp(keyword, 0x475e1a) !== 0) {
         return 0;
       }
       wr16(frame, 0, 0);         // 0x4039eb: mov word [ebp-0x36], 0
@@ -360,16 +360,16 @@ export class CControl_Id01 extends CControl {
           break;
         }
         // 0x403a17..0x403a24: push fp; call sub_404b90 (feof); test eax, eax; je 0x403b5c
-        if (feof(var_68) !== 0) {
+        if (feof(file) !== 0) {
           break;                      // falls through to 0x403a2a
         }
         // 0x403b5c..0x403b6c: fscanf(fp, "%d %d\n", &[ebp-0x36], &[ebp-0x34])
-        fscanf(var_68, 0x475e30, ref_36, ref_34);
-        const cx = rd16s(frame, 0);           // 0x403b74: mov cx, word [ebp-0x36]
-        if (cx === -1) {              // 0x403b78: cmp cx, -1; je 0x403a2a
+        fscanf(file, 0x475e30, xRef, yRef);
+        const cellX = rd16s(frame, 0);           // 0x403b74: mov cx, word [ebp-0x36]
+        if (cellX === -1) {              // 0x403b78: cmp cx, -1; je 0x403a2a
           break;
         }
-        if (cx < 0) {                 // 0x403b82..0x403b87: cmp cx, 0; js 0x403c12
+        if (cellX < 0) {                 // 0x403b82..0x403b87: cmp cx, 0; js 0x403c12
           return 0;
         }
         const ax2 = rd16s(frame, 2);          // 0x403b8d: mov ax, word [ebp-0x34]
@@ -377,7 +377,7 @@ export class CControl_Id01 extends CControl {
           return 0;
         }
         // 0x403b96..0x403ba0: mov bx, word [this+0x12]; cmp bx, cx; jle 0x403c12 (signed 16)
-        if (this.mapWidth <= cx) {
+        if (this.mapWidth <= cellX) {
           return 0;
         }
         // 0x403ba2..0x403ba9: mov dx, word [this+0x10]; cmp dx, ax; jle 0x403c12 (signed 16)
@@ -385,24 +385,24 @@ export class CControl_Id01 extends CControl {
           return 0;
         }
         // 0x403bab..0x403bba: eax = movsx [ebp-0x34]; [ebp-0x8] = eax; eax = eax * movsx [this+0x12] (imul) + esi
-        const var_8 = rd16s(frame, 2);
+        const cellY = rd16s(frame, 2);
         // 0x403bbc..0x403bc6: edx = movsx cx; [ebp-0x4] = edx; cmp byte [eax+edx], 0x52 ('R'); je 0x403c12
-        if (esi[(Math.imul(var_8, this.mapWidth) + cx) | 0] === 0x52) {
+        if (cells[(Math.imul(cellY, this.mapWidth) + cellX) | 0] === 0x52) {
           return 0;
         }
         // 0x403bc8..0x403bd9: eax = [ebp-0x8] * movsx [this+0x12] + esi; dl = byte [eax + [ebp-0x4]]
-        const dl = esi[(Math.imul(var_8, this.mapWidth) + cx) | 0];
-        if (dl === 0x46) {            // 0x403bdc: cmp dl, 0x46 ('F'); je 0x403c12
+        const cellCode = cells[(Math.imul(cellY, this.mapWidth) + cellX) | 0];
+        if (cellCode === 0x46) {            // 0x403bdc: cmp dl, 0x46 ('F'); je 0x403c12
           return 0;
         }
-        if (dl === 0x53) {            // 0x403be1: cmp dl, 0x53 ('S'); je 0x403c12
+        if (cellCode === 0x53) {            // 0x403be1: cmp dl, 0x53 ('S'); je 0x403c12
           return 0;
         }
-        if (dl === 0x47) {            // 0x403be6: cmp dl, 0x47 ('G'); je 0x403c12
+        if (cellCode === 0x47) {            // 0x403be6: cmp dl, 0x47 ('G'); je 0x403c12
           return 0;
         }
         // 0x403beb..0x403bf1: edx = movsx word [this+0x1a]; word [this+0x754e + 4*edx] = cx
-        this.startPoints[this.startPointCount].field_0x0 = cx;
+        this.startPoints[this.startPointCount].field_0x0 = cellX;
         // 0x403bf5..0x403bfc: word [this+0x754e + 4*edx + 2] = word [ebp-0x34]
         this.startPoints[this.startPointCount].field_0x2 = rd16s(frame, 2);
         this.startPointCount = ((this.startPointCount + 1) << 16) >> 16; // 0x403c01: inc word [this+0x1a]
@@ -418,8 +418,8 @@ export class CControl_Id01 extends CControl {
       if (this.startPointCount < 1) {
         return 0;
       }
-      crtOperatorDelete(esi);                // 0x403a38..0x403a39: push esi; call operator delete
-      fclose(var_68);             // 0x403a3e..0x403a41: push fp; call fclose
+      crtOperatorDelete(cells);                // 0x403a38..0x403a39: push esi; call operator delete
+      fclose(file);             // 0x403a3e..0x403a41: push fp; call fclose
       return 1;                       // 0x403a49: mov eax, 0x1
     }
 
@@ -450,9 +450,9 @@ export class CControl_Id01 extends CControl {
       stream.readInt16(ref(this, 'field_0x1a')); // 0x403cb7..0x403cbf: push &this->+0x1a; call [vt+0x10]
       // [ebp-0x4]: dword stack slot reserved by `push eax` at 0x403c83 (initially the caller's eax).
       // UNVERIFIED: initial content unknown (taken as 0); only its low word is read back after the int16 read.
-      const var_4 = localRef(0);
-      stream.readInt16(var_4);   // 0x403cc2..0x403cca: lea ecx, [ebp-0x4]; push ecx; call [vt+0x10]
-      this.alliedVictoryMode = (var_4.get() << 16) >> 16; // 0x403ccd..0x403cd1: movsx ecx, word [ebp-0x4]; mov dword [esi+0x7870], ecx
+      const modeRef = localRef(0);
+      stream.readInt16(modeRef);   // 0x403cc2..0x403cca: lea ecx, [ebp-0x4]; push ecx; call [vt+0x10]
+      this.alliedVictoryMode = (modeRef.get() << 16) >> 16; // 0x403ccd..0x403cd1: movsx ecx, word [ebp-0x4]; mov dword [esi+0x7870], ecx
       stream.readInt32(ref(this, 'field_0x7874')); // 0x403cd7..0x403ce2: push &this->+0x7874; call [vt+0x14]
       // 0x403ce5..0x403cea: eax not set by this function (holds the last stream call's eax): original returns stale eax
       return;

@@ -59,12 +59,12 @@ export class CControl_Id07 extends CControl {
     // Original: sub_4049e0 at 0x4049e0
     // ctor: thiscall (this, a, b), ret 8 (0x404a0b).
     /** Constructor (CControl_Id07). */
-    initControlId07(arg2: any, arg3: any): any {
+    initControlId07(newSessionId: any, newPlayerNumber: any): any {
       this.initFactoryObject();                       // 0x4049e6..0x4049e8: ecx = ebx; call sub_404ba0 (CFactoryObject ctor)
       setClass(this, CControl);                // 0x4049ed: mov dword [ebx], 0x475ec4 (CControl)
       setClass(this, CControl_Id07);                // 0x4049f3: mov dword [ebx], 0x47635c (CControl_Id07)
-      this.sessionId = arg2 | 0;             // 0x4049f9..0x4049fc: mov eax, [ebp+0x8]; mov dword [ebx+0x10], eax
-      this.playerNumber = (arg3 << 16) >> 16;   // 0x4049ff..0x404a03: mov ax, word [ebp+0xc]; mov word [ebx+0x14], ax
+      this.sessionId = newSessionId | 0;             // 0x4049f9..0x4049fc: mov eax, [ebp+0x8]; mov dword [ebx+0x10], eax
+      this.playerNumber = (newPlayerNumber << 16) >> 16;   // 0x4049ff..0x404a03: mov ax, word [ebp+0xc]; mov word [ebx+0x14], ax
       return this;                            // 0x404a07: mov eax, ebx
     }
 }

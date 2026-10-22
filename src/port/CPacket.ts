@@ -62,9 +62,9 @@ export class CPacket extends CRefItem {
     // Append " %d" to a type-9 text packet. __thiscall (ecx = this), ret 4: s0 (callee reads the low word, movsx).
     /** Appends " %d" recipient id to a type-9 chat message if it fits; returns 1 on success. */
     appendChatRecipientId(recipientId: any): any {
-        const eax = this.getControlMessageType();                        // 0x442bc9..0x442bcb: mov ecx,esi; call sub_443fd0 (message type)
+        const msgType = this.getControlMessageType();                        // 0x442bc9..0x442bcb: mov ecx,esi; call sub_443fd0 (message type)
         // 0x442bd0..0x442bd7: mov ecx, 9; cmp eax, ecx; jne 0x442be6
-        if (eax !== 9) {
+        if (msgType !== 9) {
             return 0;                                       // 0x442be6: xor eax, eax; ret 4
         }
         const len = this.payloadLength;                        // 0x442bd9: mov eax, [esi+0x108]
@@ -82,10 +82,10 @@ export class CPacket extends CRefItem {
         }
 
         sprintf(this.payload.subarray(len), 0x48d71c, lo16s(recipientId)); // 0x442bff: call sprintf
-        const var_4 = this.payload.subarray(1);            // 0x442c04..0x442c08: lea eax,[esi+9]; push eax; mov [ebp-4], eax
-        this.payload[0] = strlen(var_4) & 0xff;        // 0x442c0b..0x442c10: call strlen; mov byte [esi+8], al
+        const body = this.payload.subarray(1);            // 0x442c04..0x442c08: lea eax,[esi+9]; push eax; mov [ebp-4], eax
+        this.payload[0] = strlen(body) & 0xff;        // 0x442c0b..0x442c10: call strlen; mov byte [esi+8], al
         // 0x442c13..0x442c1d: mov eax,[ebp-4]; push eax; call strlen; inc eax; mov [esi+0x108], eax
-        this.payloadLength = (strlen(var_4) + 1) | 0;
+        this.payloadLength = (strlen(body) + 1) | 0;
         // 0x442c23: add esp, 0x14
         return 1;                                           // 0x442c26: mov eax, 0x1; ret 4
     }
@@ -97,14 +97,14 @@ export class CPacket extends CRefItem {
         memset(this.payload, 0, 0x100);                // 0x442c98..0x442ca3: push 0x100; push 0; lea eax,[ebx+8]; push eax; call memset
         // 0x442ca8..0x442cac: movsx eax, word [ebp+8]; push eax
         // 0x442cad: push 0x2; 0x442caf: push 0x48d720 ("-1 %ld %d \n")
-        const var_4 = this.payload.subarray(1);            // 0x442cb4..0x442cb8: lea eax,[ebx+9]; push eax; mov [ebp-4], eax
-        sprintf(var_4, 0x48d720, 2, lo16s(playerId));        // 0x442cbb: call sprintf
-        const al = strlen(var_4) & 0xff;                // 0x442cc0..0x442cc4: mov eax,[ebp-4]; push eax; call strlen
-        this.payload[0] = al;                              // 0x442cc9: mov byte [ebx+8], al
-        const eax = (((al << 24) >> 24) + 1) | 0;           // 0x442ccc..0x442ccf: movsx eax, al; inc eax
-        this.payloadLength = eax;                              // 0x442cd0: mov [ebx+0x108], eax
+        const body = this.payload.subarray(1);            // 0x442cb4..0x442cb8: lea eax,[ebx+9]; push eax; mov [ebp-4], eax
+        sprintf(body, 0x48d720, 2, lo16s(playerId));        // 0x442cbb: call sprintf
+        const bodyLen = strlen(body) & 0xff;                // 0x442cc0..0x442cc4: mov eax,[ebp-4]; push eax; call strlen
+        this.payload[0] = bodyLen;                              // 0x442cc9: mov byte [ebx+8], al
+        const totalLen = (((bodyLen << 24) >> 24) + 1) | 0;           // 0x442ccc..0x442ccf: movsx eax, al; inc eax
+        this.payloadLength = totalLen;                              // 0x442cd0: mov [ebx+0x108], eax
         // 0x442cd6: add esp, 0x20
-        return eax;                                         // eax at ret 4
+        return totalLen;                                         // eax at ret 4
     }
 
     // Original: sub_442ce0 at 0x442ce0
@@ -122,15 +122,15 @@ export class CPacket extends CRefItem {
         // 0x442d1b..0x442d1f: movsx eax, word [ebp+0x18]; push eax (s4)
         // 0x442d20..0x442d24: movsx eax, word [ebp+0x8]; push eax (s0)
         // 0x442d25: push 0x4; 0x442d27: push 0x48d72c ("-1 %ld %d %d %lu %s %ld %lu %s %ld \n")
-        const var_4 = this.payload.subarray(1);            // 0x442d2c..0x442d30: lea eax,[ebx+9]; push eax; mov [ebp-4], eax
+        const body = this.payload.subarray(1);            // 0x442d2c..0x442d30: lea eax,[ebx+9]; push eax; mov [ebp-4], eax
         // UNVERIFIED: decision X8 — the original sprintf has no capacity check; long strings can overflow the payload.
-        sprintf(var_4, 0x48d72c, 4, lo16s(playerSlot), lo16s(shortValue), len1, playerName, reservedValue, len3, extraText, longValue); // 0x442d33: call sprintf
-        this.payload[0] = strlen(var_4) & 0xff;        // 0x442d38..0x442d41: push [ebp-4]; call strlen; mov byte [ebx+8], al
+        sprintf(body, 0x48d72c, 4, lo16s(playerSlot), lo16s(shortValue), len1, playerName, reservedValue, len3, extraText, longValue); // 0x442d33: call sprintf
+        this.payload[0] = strlen(body) & 0xff;        // 0x442d38..0x442d41: push [ebp-4]; call strlen; mov byte [ebx+8], al
         // 0x442d44..0x442d4e: mov eax,[ebp-4]; push eax; call strlen; inc eax
-        const eax = (strlen(var_4) + 1) | 0;
-        this.payloadLength = eax;                              // 0x442d4e: mov [ebx+0x108], eax
+        const totalLen = (strlen(body) + 1) | 0;
+        this.payloadLength = totalLen;                              // 0x442d4e: mov [ebx+0x108], eax
         // 0x442d54: add esp, 0x40
-        return eax;                                         // eax at ret 0x18
+        return totalLen;                                         // eax at ret 0x18
     }
 
     // Original: sub_442d60 at 0x442d60
@@ -145,15 +145,15 @@ export class CPacket extends CRefItem {
         // 0x442d8b: push dword [ebp+0x8] (s0)
         const len0 = strlen(senderName);                      // 0x442d8e..0x442d99: push [ebp+0x8]; call strlen; add esp,4; push eax
         // 0x442d9a: push 0x7; 0x442d9c: push 0x48d751 ("-1 %ld %lu %s %lu %s %d\n")
-        const var_4 = this.payload.subarray(1);            // 0x442da1..0x442da5: lea eax,[ebx+9]; push eax; mov [ebp-4], eax
+        const body = this.payload.subarray(1);            // 0x442da1..0x442da5: lea eax,[ebx+9]; push eax; mov [ebp-4], eax
         // UNVERIFIED: decision X8 — the original sprintf has no capacity check; long strings can overflow the payload.
-        sprintf(var_4, 0x48d751, 7, len0, senderName, len1, text, lo16s(value)); // 0x442da8: call sprintf
-        this.payload[0] = strlen(var_4) & 0xff;        // 0x442dad..0x442db6: push [ebp-4]; call strlen; mov byte [ebx+8], al
+        sprintf(body, 0x48d751, 7, len0, senderName, len1, text, lo16s(value)); // 0x442da8: call sprintf
+        this.payload[0] = strlen(body) & 0xff;        // 0x442dad..0x442db6: push [ebp-4]; call strlen; mov byte [ebx+8], al
         // 0x442db9..0x442dc2: mov eax,[ebp-4]; push eax; call strlen; inc eax
-        const eax = (strlen(var_4) + 1) | 0;
-        this.payloadLength = eax;                              // 0x442dc3: mov [ebx+0x108], eax
+        const totalLen = (strlen(body) + 1) | 0;
+        this.payloadLength = totalLen;                              // 0x442dc3: mov [ebx+0x108], eax
         // 0x442dc9: add esp, 0x34
-        return eax;                                         // eax at ret 0xc
+        return totalLen;                                         // eax at ret 0xc
     }
 
     // Original: sub_442e77 at 0x442e77
@@ -163,14 +163,14 @@ export class CPacket extends CRefItem {
         memset(this.payload, 0, 0x100);                // 0x442e7e..0x442e89: push 0x100; push 0; lea eax,[ebx+8]; push eax; call memset
         // 0x442e8e..0x442e92: movsx eax, word [ebp+8]; push eax
         // 0x442e93: push 0x6; 0x442e95: push 0x48d720 ("-1 %ld %d \n")
-        const var_4 = this.payload.subarray(1);            // 0x442e9a..0x442e9e: lea eax,[ebx+9]; push eax; mov [ebp-4], eax
-        sprintf(var_4, 0x48d720, 6, lo16s(playerId));        // 0x442ea1: call sprintf
-        const al = strlen(var_4) & 0xff;                // 0x442ea6..0x442eaa: mov eax,[ebp-4]; push eax; call strlen
-        this.payload[0] = al;                              // 0x442eaf: mov byte [ebx+8], al
-        const eax = (((al << 24) >> 24) + 1) | 0;           // 0x442eb2..0x442eb5: movsx eax, al; inc eax
-        this.payloadLength = eax;                              // 0x442eb6: mov [ebx+0x108], eax
+        const body = this.payload.subarray(1);            // 0x442e9a..0x442e9e: lea eax,[ebx+9]; push eax; mov [ebp-4], eax
+        sprintf(body, 0x48d720, 6, lo16s(playerId));        // 0x442ea1: call sprintf
+        const bodyLen = strlen(body) & 0xff;                // 0x442ea6..0x442eaa: mov eax,[ebp-4]; push eax; call strlen
+        this.payload[0] = bodyLen;                              // 0x442eaf: mov byte [ebx+8], al
+        const totalLen = (((bodyLen << 24) >> 24) + 1) | 0;           // 0x442eb2..0x442eb5: movsx eax, al; inc eax
+        this.payloadLength = totalLen;                              // 0x442eb6: mov [ebx+0x108], eax
         // 0x442ebc: add esp, 0x20
-        return eax;                                         // eax at ret 4
+        return totalLen;                                         // eax at ret 4
     }
 
     // Original: sub_442ec6 at 0x442ec6
@@ -184,15 +184,15 @@ export class CPacket extends CRefItem {
         // 0x442eec: push dword [ebp+0x8] (s0)
         const len0 = strlen(senderName);                      // 0x442eef..0x442efa: push [ebp+0x8]; call strlen; add esp,4; push eax
         // 0x442efb: push 0x5; 0x442efd: push 0x48d779 ("-1 %ld %lu %s %lu %s \n")
-        const var_4 = this.payload.subarray(1);            // 0x442f02..0x442f06: lea eax,[ebx+9]; push eax; mov [ebp-4], eax
+        const body = this.payload.subarray(1);            // 0x442f02..0x442f06: lea eax,[ebx+9]; push eax; mov [ebp-4], eax
         // UNVERIFIED: decision X8 — the original sprintf has no capacity check; long strings can overflow the payload.
-        sprintf(var_4, 0x48d779, 5, len0, senderName, len1, text); // 0x442f09: call sprintf
-        this.payload[0] = strlen(var_4) & 0xff;        // 0x442f0e..0x442f17: push [ebp-4]; call strlen; mov byte [ebx+8], al
+        sprintf(body, 0x48d779, 5, len0, senderName, len1, text); // 0x442f09: call sprintf
+        this.payload[0] = strlen(body) & 0xff;        // 0x442f0e..0x442f17: push [ebp-4]; call strlen; mov byte [ebx+8], al
         // 0x442f1a..0x442f23: mov eax,[ebp-4]; push eax; call strlen; inc eax
-        const eax = (strlen(var_4) + 1) | 0;
-        this.payloadLength = eax;                              // 0x442f24: mov [ebx+0x108], eax
+        const totalLen = (strlen(body) + 1) | 0;
+        this.payloadLength = totalLen;                              // 0x442f24: mov [ebx+0x108], eax
         // 0x442f2a: add esp, 0x30
-        return eax;                                         // eax at ret 8
+        return totalLen;                                         // eax at ret 8
     }
 
     // Original: sub_442f34 at 0x442f34
@@ -210,15 +210,15 @@ export class CPacket extends CRefItem {
         // 0x442f6f: push dword [ebp+0xc] (s1)
         // 0x442f72: push dword [ebp+0x8] (s0)
         // 0x442f75: push 0x3; 0x442f77: push 0x48d790 ("-1 %ld %ld %ld %lu %s %lu %s %ld %ld\n")
-        const var_4 = this.payload.subarray(1);            // 0x442f7c..0x442f80: lea eax,[ebx+9]; push eax; mov [ebp-4], eax
+        const body = this.payload.subarray(1);            // 0x442f7c..0x442f80: lea eax,[ebx+9]; push eax; mov [ebp-4], eax
         // UNVERIFIED: decision X8 — the original sprintf has no capacity check; long strings can overflow the payload.
-        sprintf(var_4, 0x48d790, 3, settingsMode, firstValue, len2, firstText, len3, secondText, cashAmount, lastValue); // 0x442f83: call sprintf
-        this.payload[0] = strlen(var_4) & 0xff;        // 0x442f88..0x442f91: push [ebp-4]; call strlen; mov byte [ebx+8], al
+        sprintf(body, 0x48d790, 3, settingsMode, firstValue, len2, firstText, len3, secondText, cashAmount, lastValue); // 0x442f83: call sprintf
+        this.payload[0] = strlen(body) & 0xff;        // 0x442f88..0x442f91: push [ebp-4]; call strlen; mov byte [ebx+8], al
         // 0x442f94..0x442f9d: mov eax,[ebp-4]; push eax; call strlen; inc eax
-        const eax = (strlen(var_4) + 1) | 0;
-        this.payloadLength = eax;                              // 0x442f9e: mov [ebx+0x108], eax
+        const totalLen = (strlen(body) + 1) | 0;
+        this.payloadLength = totalLen;                              // 0x442f9e: mov [ebx+0x108], eax
         // 0x442fa4: add esp, 0x40
-        return eax;                                         // eax at ret 0x18
+        return totalLen;                                         // eax at ret 0x18
     }
 
     // Original: sub_442fb0 at 0x442fb0
@@ -232,15 +232,15 @@ export class CPacket extends CRefItem {
         // 0x442fd6: push dword [ebp+0x8] (s0)
         const len0 = strlen(senderName);                      // 0x442fd9..0x442fe4: push [ebp+0x8]; call strlen; add esp,4; push eax
         // 0x442fe5: push 0x9; 0x442fe7: push 0x48d7b6 ("-1 %ld %lu %s %lu %s ")
-        const var_4 = this.payload.subarray(1);            // 0x442fec..0x442ff0: lea eax,[ebx+9]; push eax; mov [ebp-4], eax
+        const body = this.payload.subarray(1);            // 0x442fec..0x442ff0: lea eax,[ebx+9]; push eax; mov [ebp-4], eax
         // UNVERIFIED: decision X8 — the original sprintf has no capacity check; long strings can overflow the payload.
-        sprintf(var_4, 0x48d7b6, 9, len0, senderName, len1, text); // 0x442ff3: call sprintf
-        this.payload[0] = strlen(var_4) & 0xff;        // 0x442ff8..0x443001: push [ebp-4]; call strlen; mov byte [ebx+8], al
+        sprintf(body, 0x48d7b6, 9, len0, senderName, len1, text); // 0x442ff3: call sprintf
+        this.payload[0] = strlen(body) & 0xff;        // 0x442ff8..0x443001: push [ebp-4]; call strlen; mov byte [ebx+8], al
         // 0x443004..0x44300d: mov eax,[ebp-4]; push eax; call strlen; inc eax
-        const eax = (strlen(var_4) + 1) | 0;
-        this.payloadLength = eax;                              // 0x44300e: mov [ebx+0x108], eax
+        const totalLen = (strlen(body) + 1) | 0;
+        this.payloadLength = totalLen;                              // 0x44300e: mov [ebx+0x108], eax
         // 0x443014: add esp, 0x30
-        return eax;                                         // eax at ret 8
+        return totalLen;                                         // eax at ret 8
     }
 
     // Original: sub_443020 at 0x443020
@@ -249,14 +249,14 @@ export class CPacket extends CRefItem {
     writeControlMessage10(): any {
         memset(this.payload, 0, 0x100);                // 0x443027..0x443032: push 0x100; push 0; lea eax,[ebx+8]; push eax; call memset
         // 0x443037: push 0xa; 0x443039: push 0x48d7cc ("-1 %ld \n")
-        const var_4 = this.payload.subarray(1);            // 0x44303e..0x443042: lea eax,[ebx+9]; push eax; mov [ebp-4], eax
-        sprintf(var_4, 0x48d7cc, 0xa);                   // 0x443045: call sprintf
-        const al = strlen(var_4) & 0xff;                // 0x44304a..0x44304e: mov eax,[ebp-4]; push eax; call strlen
-        this.payload[0] = al;                              // 0x443053: mov byte [ebx+8], al
-        const eax = (((al << 24) >> 24) + 1) | 0;           // 0x443056..0x443059: movsx eax, al; inc eax
-        this.payloadLength = eax;                              // 0x44305a: mov [ebx+0x108], eax
+        const body = this.payload.subarray(1);            // 0x44303e..0x443042: lea eax,[ebx+9]; push eax; mov [ebp-4], eax
+        sprintf(body, 0x48d7cc, 0xa);                   // 0x443045: call sprintf
+        const bodyLen = strlen(body) & 0xff;                // 0x44304a..0x44304e: mov eax,[ebp-4]; push eax; call strlen
+        this.payload[0] = bodyLen;                              // 0x443053: mov byte [ebx+8], al
+        const totalLen = (((bodyLen << 24) >> 24) + 1) | 0;           // 0x443056..0x443059: movsx eax, al; inc eax
+        this.payloadLength = totalLen;                              // 0x44305a: mov [ebx+0x108], eax
         // 0x443060: add esp, 0x1c
-        return eax;                                         // eax at ret
+        return totalLen;                                         // eax at ret
     }
 
     // Original: sub_443068 at 0x443068
@@ -265,14 +265,14 @@ export class CPacket extends CRefItem {
     writeJoinRequestMessage(): any {
         memset(this.payload, 0, 0x100);                // 0x44306f..0x44307a: push 0x100; push 0; lea eax,[ebx+8]; push eax; call memset
         // 0x44307f: push 0x1; 0x443081: push 0x48d7cc ("-1 %ld \n")
-        const var_4 = this.payload.subarray(1);            // 0x443086..0x44308a: lea eax,[ebx+9]; push eax; mov [ebp-4], eax
-        sprintf(var_4, 0x48d7cc, 1);                     // 0x44308d: call sprintf
-        const al = strlen(var_4) & 0xff;                // 0x443092..0x443096: mov eax,[ebp-4]; push eax; call strlen
-        this.payload[0] = al;                              // 0x44309b: mov byte [ebx+8], al
-        const eax = (((al << 24) >> 24) + 1) | 0;           // 0x44309e..0x4430a1: movsx eax, al; inc eax
-        this.payloadLength = eax;                              // 0x4430a2: mov [ebx+0x108], eax
+        const body = this.payload.subarray(1);            // 0x443086..0x44308a: lea eax,[ebx+9]; push eax; mov [ebp-4], eax
+        sprintf(body, 0x48d7cc, 1);                     // 0x44308d: call sprintf
+        const bodyLen = strlen(body) & 0xff;                // 0x443092..0x443096: mov eax,[ebp-4]; push eax; call strlen
+        this.payload[0] = bodyLen;                              // 0x44309b: mov byte [ebx+8], al
+        const totalLen = (((bodyLen << 24) >> 24) + 1) | 0;           // 0x44309e..0x4430a1: movsx eax, al; inc eax
+        this.payloadLength = totalLen;                              // 0x4430a2: mov [ebx+0x108], eax
         // 0x4430a8: add esp, 0x1c
-        return eax;                                         // eax at ret
+        return totalLen;                                         // eax at ret
     }
 
     // Original: sub_4430b0 at 0x4430b0
@@ -281,14 +281,14 @@ export class CPacket extends CRefItem {
     writeQuitMessage(): any {
         memset(this.payload, 0, 0x100);                // 0x4430b7..0x4430c2: push 0x100; push 0; lea eax,[ebx+8]; push eax; call memset
         // 0x4430c7: push 0x0; 0x4430c9: push 0x48d7cc ("-1 %ld \n")
-        const var_4 = this.payload.subarray(1);            // 0x4430ce..0x4430d2: lea eax,[ebx+9]; push eax; mov [ebp-4], eax
-        sprintf(var_4, 0x48d7cc, 0);                     // 0x4430d5: call sprintf
-        const al = strlen(var_4) & 0xff;                // 0x4430da..0x4430de: mov eax,[ebp-4]; push eax; call strlen
-        this.payload[0] = al;                              // 0x4430e3: mov byte [ebx+8], al
-        const eax = (((al << 24) >> 24) + 1) | 0;           // 0x4430e6..0x4430e9: movsx eax, al; inc eax
-        this.payloadLength = eax;                              // 0x4430ea: mov [ebx+0x108], eax
+        const body = this.payload.subarray(1);            // 0x4430ce..0x4430d2: lea eax,[ebx+9]; push eax; mov [ebp-4], eax
+        sprintf(body, 0x48d7cc, 0);                     // 0x4430d5: call sprintf
+        const bodyLen = strlen(body) & 0xff;                // 0x4430da..0x4430de: mov eax,[ebp-4]; push eax; call strlen
+        this.payload[0] = bodyLen;                              // 0x4430e3: mov byte [ebx+8], al
+        const totalLen = (((bodyLen << 24) >> 24) + 1) | 0;           // 0x4430e6..0x4430e9: movsx eax, al; inc eax
+        this.payloadLength = totalLen;                              // 0x4430ea: mov [ebx+0x108], eax
         // 0x4430f0: add esp, 0x1c
-        return eax;                                         // eax at ret
+        return totalLen;                                         // eax at ret
     }
 
     // Original: sub_4430f8 at 0x4430f8
@@ -299,14 +299,14 @@ export class CPacket extends CRefItem {
         // 0x44310f..0x443113: movsx eax, word [ebp+0xc]; push eax (s1)
         // 0x443114..0x443118: movsx eax, word [ebp+0x8]; push eax (s0)
         // 0x443119: push 0x8; 0x44311b: push 0x48d7d5 ("-1 %ld %d %d\n")
-        const var_4 = this.payload.subarray(1);            // 0x443120..0x443124: lea eax,[ebx+9]; push eax; mov [ebp-4], eax
-        sprintf(var_4, 0x48d7d5, 8, lo16s(firstValue), lo16s(secondValue)); // 0x443127: call sprintf
-        const al = strlen(var_4) & 0xff;                // 0x44312c..0x443130: mov eax,[ebp-4]; push eax; call strlen
-        this.payload[0] = al;                              // 0x443135: mov byte [ebx+8], al
-        const eax = (((al << 24) >> 24) + 1) | 0;           // 0x443138..0x44313b: movsx eax, al; inc eax
-        this.payloadLength = eax;                              // 0x44313c: mov [ebx+0x108], eax
+        const body = this.payload.subarray(1);            // 0x443120..0x443124: lea eax,[ebx+9]; push eax; mov [ebp-4], eax
+        sprintf(body, 0x48d7d5, 8, lo16s(firstValue), lo16s(secondValue)); // 0x443127: call sprintf
+        const bodyLen = strlen(body) & 0xff;                // 0x44312c..0x443130: mov eax,[ebp-4]; push eax; call strlen
+        this.payload[0] = bodyLen;                              // 0x443135: mov byte [ebx+8], al
+        const totalLen = (((bodyLen << 24) >> 24) + 1) | 0;           // 0x443138..0x44313b: movsx eax, al; inc eax
+        this.payloadLength = totalLen;                              // 0x44313c: mov [ebx+0x108], eax
         // 0x443142: add esp, 0x24
-        return eax;                                         // eax at ret 8
+        return totalLen;                                         // eax at ret 8
     }
 
     // Original: sub_443150 at 0x443150
@@ -314,21 +314,21 @@ export class CPacket extends CRefItem {
     // Returns memcpy's result (eax = this+8).
     /** Clears the payload, copies up to 256 bytes into it and sets the length. */
     setPayloadBytes(sourceBytes: any, byteCount: any): any {
-        const esi = byteCount | 0;                               // 0x443158: mov esi, [ebp+0xc]
-        const var_4 = this.payload;                        // 0x443162..0x443166: lea ecx,[ebx+8]; push ecx; mov [ebp-4], ecx
-        memset(var_4, 0, 0x100);                        // 0x44315b..0x443169: push 0x100; push 0; ...; call memset
-        let ecx: any = 0x100;                                    // 0x44316e: mov ecx, 0x100
-        if (!(esi > ecx)) {                                 // 0x443173..0x443175: cmp esi, ecx; jg 0x443179 (signed)
-            ecx = esi;                                      // 0x443177: mov ecx, esi
+        const count = byteCount | 0;                               // 0x443158: mov esi, [ebp+0xc]
+        const dest = this.payload;                        // 0x443162..0x443166: lea ecx,[ebx+8]; push ecx; mov [ebp-4], ecx
+        memset(dest, 0, 0x100);                        // 0x44315b..0x443169: push 0x100; push 0; ...; call memset
+        let copyLen: any = 0x100;                                    // 0x44316e: mov ecx, 0x100
+        if (!(count > copyLen)) {                                 // 0x443173..0x443175: cmp esi, ecx; jg 0x443179 (signed)
+            copyLen = count;                                      // 0x443177: mov ecx, esi
         }
 
         // 0x443179..0x443180: push ecx; push dword [ebp+8]; mov ecx,[ebp-4]; push ecx
         // UNVERIFIED: a negative s1 passes the signed clamp and memmove gets a huge size_t (original overruns
         // the payload; the crt.js shim throws on the first out-of-bounds write).
-        const eax = memmove(var_4, sourceBytes, ecx);           // 0x443181: call memmove
-        this.payloadLength = esi;                              // 0x443186: mov [ebx+0x108], esi
+        const result = memmove(dest, sourceBytes, copyLen);           // 0x443181: call memmove
+        this.payloadLength = count;                              // 0x443186: mov [ebx+0x108], esi
         // 0x44318c: add esp, 0x18
-        return eax;                                         // eax = memmove result at ret 8
+        return result;                                         // eax = memmove result at ret 8
     }
 
     // Original: sub_443197 at 0x443197
@@ -352,8 +352,8 @@ export class CPacket extends CRefItem {
     /** Returns the control message type parsed (atoi) after the "-1 " prefix. */
     getControlMessageType(): any {
         // 0x443fd4..0x443fdd: mov [ebp-4],ecx; mov eax,[ebp-4]; add eax, 0xc; push eax
-        const eax = atol(this.payload.subarray(4)); // 0x443fde: call sub_46b340 (atoi)
+        const msgType = atol(this.payload.subarray(4)); // 0x443fde: call sub_46b340 (atoi)
         // 0x443fe3: add esp, 0x4
-        return eax;                                         // eax = atoi result
+        return msgType;                                         // eax = atoi result
     }
 }

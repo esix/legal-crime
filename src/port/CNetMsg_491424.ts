@@ -13,17 +13,17 @@ export class CNetMsg_491424 extends CNetMsgBase {
     // Returns 1 unless world+0x162 (sub_43c184) is non-NULL and its vt[+0x54]() != 0, in which case 0.
     isEpisodeEndMet(world: any): any {
       // 0x46410a..0x46410d: mov ecx, [ebp+0x8]; call sub_43c184; 0x464112: mov ebx, eax
-      const ebx = world.getLocalPlayer();
-      let eax: any = 0;                                      // 0x464123..0x464125: xor eax, eax; jmp 0x46412c (default path)
+      const localPlayer = world.getLocalPlayer();
+      let alive: any = 0;                                      // 0x464123..0x464125: xor eax, eax; jmp 0x46412c (default path)
       // 0x464114..0x464116: test ebx, ebx; je 0x464123
-      if (ebx !== 0) {
+      if (localPlayer !== 0) {
         // 0x464118..0x464121: mov ecx, ebx; mov eax, [ebx]; call [eax+0x54]; test eax, eax; jne 0x464127
-        if (ebx.isAlive() !== 0) {
-          eax = 0x1;                                    // 0x464127: mov eax, 1
+        if (localPlayer.isAlive() !== 0) {
+          alive = 0x1;                                    // 0x464127: mov eax, 1
         }
       }
       // 0x46412c..0x464131: cmp eax, 1; sbb eax, eax; and eax, 1  -> (eax == 0) ? 1 : 0
-      return (eax >>> 0) < 0x1 ? 0x1 : 0;               // 0x464138: ret 0x4
+      return (alive >>> 0) < 0x1 ? 0x1 : 0;               // 0x464138: ret 0x4
     }
 
     // Original: sub_464140 at 0x464140
@@ -31,9 +31,9 @@ export class CNetMsg_491424 extends CNetMsgBase {
     // Returns 1 if s0->vt[+0x54]() != 0, else 0.
     isVictoryFor(player: any): any {
       // 0x464143..0x464148: mov ecx, [ebp+0x8]; mov eax, [ecx]; call [eax+0x54]
-      const eax = player.isAlive();
+      const alive = player.isAlive();
       // 0x46414b..0x464150: cmp eax, 1; sbb eax, eax; inc eax  -> (eax == 0) ? 0 : 1
-      return (eax >>> 0) < 0x1 ? 0 : 0x1;               // 0x464152: ret 0x4
+      return (alive >>> 0) < 0x1 ? 0 : 0x1;               // 0x464152: ret 0x4
     }
 
     // Original: sub_4640f0 at 0x4640f0

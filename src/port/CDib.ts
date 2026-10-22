@@ -40,45 +40,45 @@ export class CDib {
     // s0 = file name (char*). Returns 1 on success, 0 on failure.
     /** Load an 8-bit uncompressed .bmp file; return 1 on success */
     loadBmp(fileName: any): any {
-        let ebx: any = 0;                             // 0x407edc: xor ebx, ebx
-        let var_58: any = 0;                          // 0x407ede: mov [ebp-0x58], ebx (blob)
+        let isCore: any = 0;                             // 0x407edc: xor ebx, ebx
+        let newBlob: any = 0;                          // 0x407ede: mov [ebp-0x58], ebx (blob)
         const bf = new Uint8Array(0xe);          // [ebp-0x54..-0x47] BITMAPFILEHEADER (+0 bfType, +2 bfSize, +0xa bfOffBits)
         const bi = new Uint8Array(0x28);         // [ebp-0x44..-0x1d] BITMAPINFOHEADER
         const bc = new Uint8Array(0xc);          // [ebp-0x1c..-0x11] BITMAPCOREHEADER
         const tri = new Uint8Array(4);           // [ebp-0x4..-0x1] RGBTRIPLE read buffer (dword slot)
-        let var_10: any = 0;                          // [ebp-0x10] colour count
-        let var_c: any = 0;                           // [ebp-0xc] bits size
-        let var_8: any = 0;                           // [ebp-0x8] blob size
-        let esi: any = 0;
+        let colorCount: any = 0;                          // [ebp-0x10] colour count
+        let bitsSize: any = 0;                           // [ebp-0xc] bits size
+        let blobSize: any = 0;                           // [ebp-0x8] blob size
+        let n: any = 0;
         let fail: any = false;                        // marks a jump to 0x408030 (structured form of the goto)
         // 0x407ee1..0x407eee: push 0x4768d4 ("rb", reko CRT_XIA_0000 line 906); push [ebp+8]; call sub_46af58 (fopen)
-        const edi = fopen(fileName, 0x4768d4);
-        if (edi === 0) {                         // 0x407ef1..0x407ef5: test edi,edi; je 0x40804a
+        const file = fopen(fileName, 0x4768d4);
+        if (file === 0) {                         // 0x407ef1..0x407ef5: test edi,edi; je 0x40804a
             return 0;                            // 0x40804a: xor eax, eax; ret 4
         }
         // 0x407efb..0x407f04: push edi; push 0xe; push 1; push &bf; call sub_46b614 (fread)
         // 0x407f0c..0x407f13: mov ecx,0xe; cmp eax,ecx; jne 0x408030
         // 0x407f19..0x407f1f: cmp word [ebp-0x54], 0x4d42 ('BM'); jne 0x408030
-        if (fread(bf, 1, 0xe, edi) !== 0xe || rd16u(bf, 0) !== 0x4d42) {
+        if (fread(bf, 1, 0xe, file) !== 0xe || rd16u(bf, 0) !== 0x4d42) {
             fail = true;
         }
         if (!fail) {
             // 0x407f25..0x407f2e: push edi; push 0x28; push 1; push &bi; call sub_46b614 (fread)
             // 0x407f36..0x407f3d: mov ecx,0x28; cmp eax,ecx; jne 0x408030
-            if (fread(bi, 1, 0x28, edi) !== 0x28) {
+            if (fread(bi, 1, 0x28, file) !== 0x28) {
                 fail = true;
             }
         }
         if (!fail) {
-            const edx = rd32(bi, 0);             // 0x407f43: mov edx, [ebp-0x44] (biSize)
-            if (edx !== 0x28) {                  // 0x407f46..0x407f48: cmp edx,ecx(0x28); je 0x407fbb
-                if (edx !== 0xc) {               // 0x407f4a..0x407f51: mov eax,0xc; cmp edx,eax; jne 0x408030
+            const headerSize = rd32(bi, 0);             // 0x407f43: mov edx, [ebp-0x44] (biSize)
+            if (headerSize !== 0x28) {                  // 0x407f46..0x407f48: cmp edx,ecx(0x28); je 0x407fbb
+                if (headerSize !== 0xc) {               // 0x407f4a..0x407f51: mov eax,0xc; cmp edx,eax; jne 0x408030
                     fail = true;
                 } else {
-                    ebx = 1;                     // 0x407f57: mov ebx, 1
-                    fseek(edi, 0xe, 0);     // 0x407f5c..0x407f61: push 0; push 0xe; push edi; call sub_46b05c (fseek)
+                    isCore = 1;                     // 0x407f57: mov ebx, 1
+                    fseek(file, 0xe, 0);     // 0x407f5c..0x407f61: push 0; push 0xe; push edi; call sub_46b05c (fseek)
                     // 0x407f69..0x407f71: push edi; push 0xc; push ebx; push &bc; call sub_46b614 (fread)
-                    if (fread(bc, ebx, 0xc, edi) !== 0xc) { // 0x407f79..0x407f7c: cmp eax,0xc; jne 0x408030
+                    if (fread(bc, isCore, 0xc, file) !== 0xc) { // 0x407f79..0x407f7c: cmp eax,0xc; jne 0x408030
                         fail = true;
                     } else {
                         wr32(bi, 0x0, 0x28);             // 0x407f82: mov dword [ebp-0x44], 0x28
@@ -98,34 +98,34 @@ export class CDib {
         }
         if (!fail) {
             // 0x407fbb: (biSize == 0x28 joins here)
-            var_10 = getDibHeaderColorCount(bi);             // 0x407fbb..0x407fc4: lea ecx,[ebp-0x44]; push ecx; call sub_407e65; mov [ebp-0x10], eax
+            colorCount = getDibHeaderColorCount(bi);             // 0x407fbb..0x407fc4: lea ecx,[ebp-0x44]; push ecx; call sub_407e65; mov [ebp-0x10], eax
             wr32(bi, 0x20, 0x100);               // 0x407fc7: mov dword [ebp-0x24], 0x100 (biClrUsed)
-            esi = var_10 << 2;                   // 0x407fce..0x407fd1: mov esi,[ebp-0x10]; shl esi, 2
+            n = colorCount << 2;                   // 0x407fce..0x407fd1: mov esi,[ebp-0x10]; shl esi, 2
             // 0x407fd7..0x407fdd: mov ecx,[ebp-0x52] (bfSize); sub ecx,[ebp-0x4a] (bfOffBits); mov [ebp-0xc], ecx
-            var_c = (rd32(bf, 0x2) - rd32(bf, 0xa)) | 0;
-            var_8 = (var_c + 0x428) | 0;         // 0x407fe0..0x407fe6: add ecx, 0x428; mov [ebp-0x8], ecx
-            var_58 = malloc(var_8);          // 0x407fe9..0x407ff4: push ecx; call sub_46b418 (malloc); mov [ebp-0x58], eax
-            if (var_58 === 0) {                  // 0x407ff2/0x407ff7: test eax,eax; je 0x408030
+            bitsSize = (rd32(bf, 0x2) - rd32(bf, 0xa)) | 0;
+            blobSize = (bitsSize + 0x428) | 0;         // 0x407fe0..0x407fe6: add ecx, 0x428; mov [ebp-0x8], ecx
+            newBlob = malloc(blobSize);          // 0x407fe9..0x407ff4: push ecx; call sub_46b418 (malloc); mov [ebp-0x58], eax
+            if (newBlob === 0) {                  // 0x407ff2/0x407ff7: test eax,eax; je 0x408030
                 fail = true;
             }
         }
         if (!fail) {
-            memset(var_58, 0, var_8);        // 0x407ff9..0x407fff: push [ebp-0x8]; push 0; push eax; call sub_46b37c (memset)
-            memmove(var_58, bi, 0x28);        // 0x408004..0x40800d: push 0x28; push &bi; push [ebp-0x58]; call sub_469380 (memmove)
-            if (ebx === 0) {                     // 0x408015..0x408017: test ebx,ebx; jne 0x408055
+            memset(newBlob, 0, blobSize);        // 0x407ff9..0x407fff: push [ebp-0x8]; push 0; push eax; call sub_46b37c (memset)
+            memmove(newBlob, bi, 0x28);        // 0x408004..0x40800d: push 0x28; push &bi; push [ebp-0x58]; call sub_469380 (memmove)
+            if (isCore === 0) {                     // 0x408015..0x408017: test ebx,ebx; jne 0x408055
                 // 0x408019..0x408024: push edi; push esi; push 1; push ([ebp-0x58]+0x28); call sub_46b614 (fread)
-                if (fread(var_58.subarray(0x28), 1, esi, edi) !== esi) { // 0x40802c..0x40802e: cmp eax,esi; je 0x40809a
+                if (fread(newBlob.subarray(0x28), 1, n, file) !== n) { // 0x40802c..0x40802e: cmp eax,esi; je 0x40809a
                     fail = true;
                 }
             } else {
                 // 0x408055..0x408058: mov ebx,[ebp-0x58]; add ebx, 0x28 (pointer kept as view + offset)
-                const pal = var_58.subarray(0x28);
+                const pal = newBlob.subarray(0x28);
                 let k: any = 0;
-                esi = 0;                         // 0x40805b: xor esi, esi
-                if (var_10 > esi) {              // 0x40805d..0x408060: cmp [ebp-0x10], esi; jle 0x40809a (signed)
+                n = 0;                         // 0x40805b: xor esi, esi
+                if (colorCount > n) {              // 0x40805d..0x408060: cmp [ebp-0x10], esi; jle 0x40809a (signed)
                     do {
                         // 0x408062..0x40806b: push edi; push 3; push 1; push &tri; call sub_46b614 (fread)
-                        if (fread(tri, 1, 3, edi) !== 3) { // 0x408073..0x40807a: mov ecx,3; cmp eax,ecx; jne 0x408030
+                        if (fread(tri, 1, 3, file) !== 3) { // 0x408073..0x40807a: mov ecx,3; cmp eax,ecx; jne 0x408030
                             fail = true;
                             break;
                         }
@@ -134,36 +134,36 @@ export class CDib {
                         pal[k + 2] = tri[2];     // 0x408087..0x40808a: mov cl,[ebp-0x2]; mov [ebx+0x2], cl
                         pal[k + 3] = 0;          // 0x40808d: mov byte [ebx+0x3], 0
                         k = k + 4;               // 0x408091: add ebx, 4
-                        esi = esi + 1;           // 0x408094: inc esi
-                    } while (esi < var_10);      // 0x408095..0x408098: cmp esi,[ebp-0x10]; jl 0x408062 (signed)
+                        n = n + 1;           // 0x408094: inc esi
+                    } while (n < colorCount);      // 0x408095..0x408098: cmp esi,[ebp-0x10]; jl 0x408062 (signed)
                 }
             }
         }
         if (!fail) {
             // 0x40809a: (both palette paths join here)
-            fseek(edi, rd32(bf, 0xa), 0);   // 0x40809a..0x4080a0: push 0; push [ebp-0x4a] (bfOffBits); push edi; call sub_46b05c (fseek)
+            fseek(file, rd32(bf, 0xa), 0);   // 0x40809a..0x4080a0: push 0; push [ebp-0x4a] (bfOffBits); push edi; call sub_46b05c (fseek)
             // 0x4080a8..0x4080b7: push edi; push [ebp-0xc]; push 1; push ([ebp-0x58]+0x428); call sub_46b614 (fread)
-            if (fread(var_58.subarray(0x428), 1, var_c, edi) !== var_c) { // 0x4080bf..0x4080c2: cmp eax,[ebp-0xc]; jne 0x408030
+            if (fread(newBlob.subarray(0x428), 1, bitsSize, file) !== bitsSize) { // 0x4080bf..0x4080c2: cmp eax,[ebp-0xc]; jne 0x408030
                 fail = true;
-            } else if (rd16u(var_58, 0xe) !== 0x8) { // 0x4080c8..0x4080d0: cmp word [eax+0xe], 8 (biBitCount); jne 0x408030
+            } else if (rd16u(newBlob, 0xe) !== 0x8) { // 0x4080c8..0x4080d0: cmp word [eax+0xe], 8 (biBitCount); jne 0x408030
                 fail = true;
-            } else if (rd32(var_58, 0x10) !== 0) {   // 0x4080d6..0x4080da: cmp dword [eax+0x10], 0 (biCompression); jne 0x408030
+            } else if (rd32(newBlob, 0x10) !== 0) {   // 0x4080d6..0x4080da: cmp dword [eax+0x10], 0 (biCompression); jne 0x408030
                 fail = true;
             }
         }
         if (fail) {
-            fclose(edi);                     // 0x408030..0x408031: push edi; call sub_46ae64 (fclose)
-            if (var_58 !== 0) {                  // 0x408039..0x40803d: cmp dword [ebp-0x58], 0; je 0x40804a
-                free(var_58);              // 0x40803f..0x408042: push [ebp-0x58]; call sub_46b5c0 (free)
+            fclose(file);                     // 0x408030..0x408031: push edi; call sub_46ae64 (fclose)
+            if (newBlob !== 0) {                  // 0x408039..0x40803d: cmp dword [ebp-0x58], 0; je 0x40804a
+                free(newBlob);              // 0x40803f..0x408042: push [ebp-0x58]; call sub_46b5c0 (free)
             }
             return 0;                            // 0x40804a: xor eax, eax; ret 4
         }
-        fclose(edi);                         // 0x4080e0..0x4080e1: push edi; call sub_46ae64 (fclose)
+        fclose(file);                         // 0x4080e0..0x4080e1: push edi; call sub_46ae64 (fclose)
         const old = this.dibBlob;            // 0x4080e9..0x4080ec: mov eax,[ebp-0x5c]; mov eax,[eax+0x4]
         if (old) {                               // 0x4080ef..0x4080f1: test eax,eax; je 0x4080fc
             free(old);                     // 0x4080f3..0x4080f4: push eax; call sub_46b5c0 (free)
         }
-        this.dibBlob = var_58;               // 0x4080fc..0x408102: mov eax,[ebp-0x58]; mov ecx,[ebp-0x5c]; mov [ecx+0x4], eax
+        this.dibBlob = newBlob;               // 0x4080fc..0x408102: mov eax,[ebp-0x58]; mov ecx,[ebp-0x5c]; mov [ecx+0x4], eax
         return 1;                                // 0x408105: mov eax, 1; ret 4
     }
 
@@ -173,19 +173,19 @@ export class CDib {
     /** Return the palette colour (COLORREF) of the pixel at x,y */
     getPixelColor(x: any, y: any): any {
         // 0x4081bb..0x4081c9: push [ebp+0xc]; push [ebp+8]; mov ecx,[ebp-8]; call sub_408180; mov ebx, eax
-        const ebx = this.getPixelIndex(x, y);
+        const pixel = this.getPixelIndex(x, y);
         const pal = this.getPalette();           // 0x4081cb..0x4081ce: mov ecx,[ebp-8]; call sub_408203 (palette ptr)
-        const ecx = ebx & 0xff;                  // 0x4081d3..0x4081d5: xor ecx,ecx; mov cl, bl
-        const var_4 = rd32(pal, ecx << 2);       // 0x4081d7..0x4081da: mov eax,[eax+4*ecx]; mov [ebp-0x4], eax
-        let eax: any = byteN(var_4, 0);               // 0x4081dd..0x4081df: xor eax,eax; mov al, byte [ebp-0x4]
-        eax = eax << 16;                         // 0x4081e2: shl eax, 0x10
-        let c: any = byteN(var_4, 1);                 // 0x4081e5..0x4081e7: xor ecx,ecx; mov cl, byte [ebp-0x3]
+        const index = pixel & 0xff;                  // 0x4081d3..0x4081d5: xor ecx,ecx; mov cl, bl
+        const rgbQuad = rd32(pal, index << 2);       // 0x4081d7..0x4081da: mov eax,[eax+4*ecx]; mov [ebp-0x4], eax
+        let color: any = byteN(rgbQuad, 0);               // 0x4081dd..0x4081df: xor eax,eax; mov al, byte [ebp-0x4]
+        color = color << 16;                         // 0x4081e2: shl eax, 0x10
+        let c: any = byteN(rgbQuad, 1);                 // 0x4081e5..0x4081e7: xor ecx,ecx; mov cl, byte [ebp-0x3]
         c = c & 0xffff;                          // 0x4081ea: and ecx, 0xffff
         c = c << 8;                              // 0x4081f0: shl ecx, 8
-        eax = eax | c;                           // 0x4081f3: or eax, ecx
-        c = byteN(var_4, 2);                     // 0x4081f5..0x4081f7: xor ecx,ecx; mov cl, byte [ebp-0x2]
-        eax = eax | c;                           // 0x4081fa: or eax, ecx
-        return eax;                              // 0x408200: ret 8
+        color = color | c;                           // 0x4081f3: or eax, ecx
+        c = byteN(rgbQuad, 2);                     // 0x4081f5..0x4081f7: xor ecx,ecx; mov cl, byte [ebp-0x2]
+        color = color | c;                           // 0x4081fa: or eax, ecx
+        return color;                              // 0x408200: ret 8
     }
 
     // Original: sub_408240 at 0x408240
@@ -201,53 +201,53 @@ export class CDib {
         n = (n & ~3) | 0;                        // 0x408265: and al, -0x4
         n = Math.imul(n, height);                    // 0x408267: imul eax, [ebp+0xc]
         n = (n + 0x428) | 0;                     // 0x40826b: add eax, 0x428
-        const eax: any = malloc(n);          // 0x408270..0x408271: push eax; call sub_46b418 (malloc)
-        this.dibBlob = eax;                  // 0x408279..0x40827c: mov ecx,[ebp-0x14]; mov [ecx+0x4], eax
-        if (eax === 0) {                         // 0x40827f..0x408281: test eax,eax; je 0x4082f4
+        const blob: any = malloc(n);          // 0x408270..0x408271: push eax; call sub_46b418 (malloc)
+        this.dibBlob = blob;                  // 0x408279..0x40827c: mov ecx,[ebp-0x14]; mov [ecx+0x4], eax
+        if (blob === 0) {                         // 0x40827f..0x408281: test eax,eax; je 0x4082f4
             return 0;                            // 0x4082f4: xor eax, eax; ret 8
         }
-        wr32(eax, 0x0, 0x28);                    // 0x408285: mov dword [edi], 0x28 (biSize)
-        wr32(eax, 0x4, width);                     // 0x40828b: mov [edi+0x4], esi (biWidth)
-        wr32(eax, 0x8, height);                      // 0x40828e..0x408291: mov edx,[ebp+0xc]; mov [edi+0x8], edx (biHeight)
-        wr16(eax, 0xc, 0x1);                     // 0x408294: mov word [edi+0xc], 1 (biPlanes)
-        wr16(eax, 0xe, 0x8);                     // 0x40829a: mov word [edi+0xe], 8 (biBitCount)
-        wr32(eax, 0x10, 0);                      // 0x4082a0..0x4082a2: xor edx,edx; mov [edi+0x10], edx
-        wr32(eax, 0x14, 0);                      // 0x4082a5: mov [edi+0x14], edx
-        wr32(eax, 0x18, 0);                      // 0x4082a8: mov [edi+0x18], edx
-        wr32(eax, 0x1c, 0);                      // 0x4082ab: mov [edi+0x1c], edx
-        wr32(eax, 0x20, 0);                      // 0x4082ae: mov [edi+0x20], edx
-        wr32(eax, 0x24, 0);                      // 0x4082b1: mov [edi+0x24], edx
+        wr32(blob, 0x0, 0x28);                    // 0x408285: mov dword [edi], 0x28 (biSize)
+        wr32(blob, 0x4, width);                     // 0x40828b: mov [edi+0x4], esi (biWidth)
+        wr32(blob, 0x8, height);                      // 0x40828e..0x408291: mov edx,[ebp+0xc]; mov [edi+0x8], edx (biHeight)
+        wr16(blob, 0xc, 0x1);                     // 0x408294: mov word [edi+0xc], 1 (biPlanes)
+        wr16(blob, 0xe, 0x8);                     // 0x40829a: mov word [edi+0xe], 8 (biBitCount)
+        wr32(blob, 0x10, 0);                      // 0x4082a0..0x4082a2: xor edx,edx; mov [edi+0x10], edx
+        wr32(blob, 0x14, 0);                      // 0x4082a5: mov [edi+0x14], edx
+        wr32(blob, 0x18, 0);                      // 0x4082a8: mov [edi+0x18], edx
+        wr32(blob, 0x1c, 0);                      // 0x4082ab: mov [edi+0x1c], edx
+        wr32(blob, 0x20, 0);                      // 0x4082ae: mov [edi+0x20], edx
+        wr32(blob, 0x24, 0);                      // 0x4082b1: mov [edi+0x24], edx
         const pal = this.getPalette();          // 0x4082b4..0x4082b9: call sub_408203 (ecx = this from 0x408279); mov ebx, eax
         let k: any = 0;                               // ebx offset into pal
-        let var_10: any = 0;                          // 0x4082bb: mov [ebp-0x10], edx (edx = 0)
+        let i: any = 0;                          // 0x4082bb: mov [ebp-0x10], edx (edx = 0)
         do {
-            const cl = var_10 & 0xff;            // 0x4082be: mov cl, byte [ebp-0x10]
-            pal[k + 2] = cl;                     // 0x4082c1: mov [ebx+0x2], cl
-            pal[k + 1] = cl;                     // 0x4082c4: mov [ebx+0x1], cl
-            pal[k] = cl;                         // 0x4082c7: mov [ebx], cl
+            const level = i & 0xff;            // 0x4082be: mov cl, byte [ebp-0x10]
+            pal[k + 2] = level;                     // 0x4082c1: mov [ebx+0x2], cl
+            pal[k + 1] = level;                     // 0x4082c4: mov [ebx+0x1], cl
+            pal[k] = level;                         // 0x4082c7: mov [ebx], cl
             pal[k + 3] = 0;                      // 0x4082c9: mov byte [ebx+0x3], 0
             k = k + 4;                           // 0x4082cd: add ebx, 4
-            var_10 = (var_10 + 1) | 0;           // 0x4082d0: inc dword [ebp-0x10]
-        } while (ult(var_10, 0x100));            // 0x4082d3..0x4082da: cmp [ebp-0x10], 0x100; jb 0x4082be
-        let var_c: any = 0;                           // 0x4082dc..0x4082de: xor eax,eax; mov [ebp-0xc], eax
-        if (height > var_c) {                        // 0x4082e1..0x4082e4: cmp [ebp+0xc], eax; jg 0x4082ff (signed)
-            let var_4: any = 0;                       // 0x4082ff: mov [ebp-0x4], eax (eax = 0)
+            i = (i + 1) | 0;           // 0x4082d0: inc dword [ebp-0x10]
+        } while (ult(i, 0x100));            // 0x4082d3..0x4082da: cmp [ebp-0x10], 0x100; jb 0x4082be
+        let rowY: any = 0;                           // 0x4082dc..0x4082de: xor eax,eax; mov [ebp-0xc], eax
+        if (height > rowY) {                        // 0x4082e1..0x4082e4: cmp [ebp+0xc], eax; jg 0x4082ff (signed)
+            let rampNum: any = 0;                       // 0x4082ff: mov [ebp-0x4], eax (eax = 0)
             do {
                 // 0x408302..0x40830f: push [ebp-0xc] (y); push 0 (x); mov ecx,[ebp-0x14]; call sub_408113; mov edi, eax
-                const row = this.getPixelPtr(0, var_c);
+                const row = this.getPixelPtr(0, rowY);
                 let p: any = 0;                       // edi offset into row
-                let ebx: any = 0;                     // 0x408311: xor ebx, ebx
-                if (width > ebx) {                 // 0x408313..0x408315: cmp esi,ebx; jle 0x40832e (signed)
-                    const var_8 = idiv32(var_4, height, 0x40831b) & 0xff; // 0x408317..0x40831e: mov eax,[ebp-4]; cdq; idiv dword [ebp+0xc]; mov [ebp-0x8], al
+                let colX: any = 0;                     // 0x408311: xor ebx, ebx
+                if (width > colX) {                 // 0x408313..0x408315: cmp esi,ebx; jle 0x40832e (signed)
+                    const fill = idiv32(rampNum, height, 0x40831b) & 0xff; // 0x408317..0x40831e: mov eax,[ebp-4]; cdq; idiv dword [ebp+0xc]; mov [ebp-0x8], al
                     do {
-                        row[p] = var_8;          // 0x408321..0x408327: mov cl,[ebp-0x8]; mov edx,edi; inc edi; mov [edx], cl
+                        row[p] = fill;          // 0x408321..0x408327: mov cl,[ebp-0x8]; mov edx,edi; inc edi; mov [edx], cl
                         p = p + 1;
-                        ebx = ebx + 1;           // 0x408329: inc ebx
-                    } while (ebx < width);         // 0x40832a..0x40832c: cmp ebx,esi; jl 0x408321 (signed)
+                        colX = colX + 1;           // 0x408329: inc ebx
+                    } while (colX < width);         // 0x40832a..0x40832c: cmp ebx,esi; jl 0x408321 (signed)
                 }
-                var_4 = (var_4 + 0x100) | 0;     // 0x40832e: add dword [ebp-0x4], 0x100
-                var_c = (var_c + 1) | 0;         // 0x408335: inc dword [ebp-0xc]
-            } while (var_c < height);                // 0x408338..0x40833e: mov eax,[ebp-0xc]; cmp eax,[ebp+0xc]; jl 0x408302 (signed)
+                rampNum = (rampNum + 0x100) | 0;     // 0x40832e: add dword [ebp-0x4], 0x100
+                rowY = (rowY + 1) | 0;         // 0x408335: inc dword [ebp-0xc]
+            } while (rowY < height);                // 0x408338..0x40833e: mov eax,[ebp-0xc]; cmp eax,[ebp+0xc]; jl 0x408302 (signed)
         }
         return 1;                                // 0x4082e6 (via jmp 0x408340): mov eax, 1; ret 8
     }
@@ -260,9 +260,9 @@ export class CDib {
         rect.field_0x4 = 0;                       // 0x408362..0x408364: xor eax,eax; mov [edx+0x4], eax (top)
         rect.field_0x0 = 0;                       // 0x408367: mov [edx], eax (left)
         rect.field_0xc = this.readBiHeight();       // 0x408369..0x408371: mov ecx,[ebp-4]; call sub_408510 (height); mov [edx+0xc], eax
-        const eax = this.readBiWidth();           // 0x408374: call sub_4084f0 (width; ecx unchanged)
-        rect.field_0x8 = eax;                     // 0x408379: mov [edx+0x8], eax
-        return eax;                              // 0x40837f: ret 4
+        const biWidth = this.readBiWidth();           // 0x408374: call sub_4084f0 (width; ecx unchanged)
+        rect.field_0x8 = biWidth;                     // 0x408379: mov [edx+0x8], eax
+        return biWidth;                              // 0x40837f: ret 4
     }
 
     // Original: sub_408382 at 0x408382
@@ -288,74 +288,74 @@ export class CDib {
     // compared with each source byte).
     /** Copy a pixel rectangle into another DIB, optionally skipping a transparent key */
     copyRectTo(dest: any, destX: any, destY: any, widthBytes: any, rows: any, srcX: any, srcY: any, colorKey: any): any {
-        let edi: any = rows;                            // 0x4083dc: mov edi, [ebp+0x18]
+        let rowsLeft: any = rows;                            // 0x4083dc: mov edi, [ebp+0x18]
         if (widthBytes === 0) {                          // 0x4083df..0x4083e3: cmp dword [ebp+0x14], 0; je 0x408488
             return; // eax not set: original returns caller's stale eax
         }
-        if (edi === 0) {                         // 0x4083e9..0x4083eb: test edi,edi; je 0x408488
+        if (rowsLeft === 0) {                         // 0x4083e9..0x4083eb: test edi,edi; je 0x408488
             return; // eax not set: original returns caller's stale eax
         }
         // 0x4083f1..0x408403: ecx = [ebp+0x20] + edi - 1; push ecx; push [ebp+0x1c]; mov ecx,[ebp-0x14]; call sub_408113; mov ebx, eax
-        const ebx = this.getPixelPtr(srcX, (((srcY + edi) | 0) - 1) | 0);
+        const srcRow = this.getPixelPtr(srcX, (((srcY + rowsLeft) | 0) - 1) | 0);
         let eb: any = 0;                              // ebx offset into the source view
         // 0x408405..0x408417: ecx = [ebp+0x10] + edi - 1; push ecx; push [ebp+0xc]; mov ecx,[ebp+8]; call sub_408113; mov esi, eax
-        const esi = dest.getPixelPtr(destX, (((destY + edi) | 0) - 1) | 0);
+        const dstRow = dest.getPixelPtr(destX, (((destY + rowsLeft) | 0) - 1) | 0);
         let es: any = 0;                              // esi offset into the destination view
-        const var_10 = this.getRowStride();       // 0x408419..0x408421: mov ecx,[ebp-0x14]; call sub_408164; mov [ebp-0x10], eax
-        const var_c = dest.getRowStride();            // 0x408424..0x40842c: mov ecx,[ebp+8]; call sub_408164; mov [ebp-0xc], eax
-        let ecx: any;
+        const srcStride = this.getRowStride();       // 0x408419..0x408421: mov ecx,[ebp-0x14]; call sub_408164; mov [ebp-0x10], eax
+        const dstStride = dest.getRowStride();            // 0x408424..0x40842c: mov ecx,[ebp+8]; call sub_408164; mov [ebp-0xc], eax
+        let remaining: any;
         if ((colorKey | 0) === -1) {                   // 0x40842f..0x408433: cmp dword [ebp+0x24], -1; jne 0x408458 (32-bit equality)
-            let eax: any = var_c;                     // eax still holds sub_408164's result here
-            ecx = edi;                           // 0x408435: mov ecx, edi
-            edi = (edi - 1) | 0;                 // 0x408437: dec edi
-            if (ecx === 0) {                     // 0x408438..0x40843a: test ecx,ecx; je 0x408488
-                return eax;
+            let res: any = dstStride;                     // eax still holds sub_408164's result here
+            remaining = rowsLeft;                           // 0x408435: mov ecx, edi
+            rowsLeft = (rowsLeft - 1) | 0;                 // 0x408437: dec edi
+            if (remaining === 0) {                     // 0x408438..0x40843a: test ecx,ecx; je 0x408488
+                return res;
             }
             for (;;) {
                 // 0x40843c..0x408441: push [ebp+0x14]; push ebx; push esi; call sub_469380 (memmove dst=esi, src=ebx)
-                eax = memmove(esi.subarray(es), ebx.subarray(eb), widthBytes);
-                eb = (eb + var_10) | 0;          // 0x408446: add ebx, [ebp-0x10]
-                es = (es + var_c) | 0;           // 0x408449: add esi, [ebp-0xc]
-                ecx = edi;                       // 0x40844f: mov ecx, edi
-                edi = (edi - 1) | 0;             // 0x408451: dec edi
-                if (ecx === 0) {                 // 0x408452..0x408454: test ecx,ecx; je 0x408488
+                res = memmove(dstRow.subarray(es), srcRow.subarray(eb), widthBytes);
+                eb = (eb + srcStride) | 0;          // 0x408446: add ebx, [ebp-0x10]
+                es = (es + dstStride) | 0;           // 0x408449: add esi, [ebp-0xc]
+                remaining = rowsLeft;                       // 0x40844f: mov ecx, edi
+                rowsLeft = (rowsLeft - 1) | 0;             // 0x408451: dec edi
+                if (remaining === 0) {                 // 0x408452..0x408454: test ecx,ecx; je 0x408488
                     // UNVERIFIED: eax = memmove's return (dst view); no caller of vtable +0x1c is known to use it
-                    return eax;
+                    return res;
                 }
             }                                    // 0x408456: jmp 0x40843c
         }
-        const var_8 = (var_10 - widthBytes) | 0;         // 0x408458..0x40845e: mov ecx,[ebp-0x10]; sub ecx,[ebp+0x14]; mov [ebp-0x8], ecx
-        const var_4 = (var_c - widthBytes) | 0;          // 0x408461..0x408467: mov ecx,[ebp-0xc]; sub ecx,[ebp+0x14]; mov [ebp-0x4], ecx
+        const srcSkip = (srcStride - widthBytes) | 0;         // 0x408458..0x40845e: mov ecx,[ebp-0x10]; sub ecx,[ebp+0x14]; mov [ebp-0x8], ecx
+        const dstSkip = (dstStride - widthBytes) | 0;          // 0x408461..0x408467: mov ecx,[ebp-0xc]; sub ecx,[ebp+0x14]; mov [ebp-0x4], ecx
         const key = colorKey & 0xff;                   // 0x408494: cmp dl, byte [ebp+0x24]
-        let eax: any = var_c;                         // eax still holds sub_408164's result here
-        ecx = edi;                               // 0x40846a: mov ecx, edi
-        edi = (edi - 1) | 0;                     // 0x40846c: dec edi
-        if (ecx === 0) {                         // 0x40846d..0x40846f: test ecx,ecx; je 0x408488
-            return eax;
+        let res: any = dstStride;                         // eax still holds sub_408164's result here
+        remaining = rowsLeft;                               // 0x40846a: mov ecx, edi
+        rowsLeft = (rowsLeft - 1) | 0;                     // 0x40846c: dec edi
+        if (remaining === 0) {                         // 0x40846d..0x40846f: test ecx,ecx; je 0x408488
+            return res;
         }
         do {
-            eax = widthBytes;                            // 0x408471: mov eax, [ebp+0x14]
-            ecx = eax;                           // 0x408474: mov ecx, eax
-            eax = (eax - 1) | 0;                 // 0x408476: dec eax
-            while (ecx !== 0) {                  // 0x408477..0x408479: test ecx,ecx; jne 0x408491
-                const dl = ebx[eb];              // 0x408491: mov dl, byte [ebx]
+            res = widthBytes;                            // 0x408471: mov eax, [ebp+0x14]
+            remaining = res;                           // 0x408474: mov ecx, eax
+            res = (res - 1) | 0;                 // 0x408476: dec eax
+            while (remaining !== 0) {                  // 0x408477..0x408479: test ecx,ecx; jne 0x408491
+                const pixel = srcRow[eb];              // 0x408491: mov dl, byte [ebx]
                 eb = eb + 1;                     // 0x408493: inc ebx
-                if (dl === key) {                // 0x408494..0x408497: cmp dl, byte [ebp+0x24]; je 0x4084a0
+                if (pixel === key) {                // 0x408494..0x408497: cmp dl, byte [ebp+0x24]; je 0x4084a0
                     es = es + 1;                 // 0x4084a0: inc esi
                 } else {
-                    esi[es] = dl;                // 0x408499..0x40849c: mov ecx,esi; inc esi; mov [ecx], dl
+                    dstRow[es] = pixel;                // 0x408499..0x40849c: mov ecx,esi; inc esi; mov [ecx], dl
                     es = es + 1;
                 }
-                ecx = eax;                       // 0x4084a1: mov ecx, eax
-                eax = (eax - 1) | 0;             // 0x4084a3: dec eax
+                remaining = res;                       // 0x4084a1: mov ecx, eax
+                res = (res - 1) | 0;             // 0x4084a3: dec eax
             }                                    // 0x4084a4..0x4084a8: test ecx,ecx; jne 0x408491; jmp 0x40847b
-            eb = (eb + var_8) | 0;               // 0x40847b: add ebx, [ebp-0x8]
-            es = (es + var_4) | 0;               // 0x40847e: add esi, [ebp-0x4]
-            ecx = edi;                           // 0x408481: mov ecx, edi
-            edi = (edi - 1) | 0;                 // 0x408483: dec edi
-        } while (ecx !== 0);                     // 0x408484..0x408486: test ecx,ecx; jne 0x408471
+            eb = (eb + srcSkip) | 0;               // 0x40847b: add ebx, [ebp-0x8]
+            es = (es + dstSkip) | 0;               // 0x40847e: add esi, [ebp-0x4]
+            remaining = rowsLeft;                           // 0x408481: mov ecx, edi
+            rowsLeft = (rowsLeft - 1) | 0;                 // 0x408483: dec edi
+        } while (remaining !== 0);                     // 0x408484..0x408486: test ecx,ecx; jne 0x408471
         // UNVERIFIED: eax = inner counter leftover (-1); no caller of vtable +0x1c is known to use it
-        return eax;                              // 0x408488..0x40848e: ret 0x20
+        return res;                              // 0x408488..0x40848e: ret 0x20
     }
 
     // Original: sub_4084b0 at 0x4084b0
@@ -377,12 +377,12 @@ export class CDib {
     /** Non-virtual dtor: restores the vtable and frees the DIB blob. */
     destructDib(): any {
         setClass(this, CDib);                  // 0x407d79: mov dword [ebx], 0x4768d8
-        let eax: any = this.dibBlob;                 // 0x407d7f: mov eax, [ebx+0x4]
-        if (eax) {                               // 0x407d82..0x407d84: test eax,eax; je 0x407d8f
+        let blob: any = this.dibBlob;                 // 0x407d7f: mov eax, [ebx+0x4]
+        if (blob) {                               // 0x407d82..0x407d84: test eax,eax; je 0x407d8f
             // 0x407d86..0x407d8c: push eax; call sub_46b5c0 (free); add esp,4
-            eax = free(eax);               // UNVERIFIED: eax after free is free's leftover eax (header ptr / lock path); no caller uses it
+            blob = free(blob);               // UNVERIFIED: eax after free is free's leftover eax (header ptr / lock path); no caller uses it
         }
-        return eax;                              // 0x407d8f..0x407d91: ret
+        return blob;                              // 0x407d8f..0x407d91: ret
     }
 
     // Original: sub_408113 at 0x408113
@@ -395,32 +395,32 @@ export class CDib {
         if (this.readBiWidth() <= x || !(this.readBiHeight() > y)) {
             return 0;                            // 0x408130: xor eax, eax; ret 8
         }
-        const var_4 = this.getRowStride();           // 0x408139..0x408140: mov ecx,ebx; call sub_408164 (stride); mov [ebp-0x4], eax
-        let eax: any = this.readBiHeight();               // 0x408143..0x408145: mov ecx,ebx; call sub_408510 (height)
-        eax = (eax - y) | 0;                    // 0x40814a: sub eax, [ebp+0xc]
-        eax = (eax - 1) | 0;                     // 0x40814d: dec eax
-        eax = Math.imul(eax, var_4);             // 0x40814e: imul eax, [ebp-0x4]
+        const rowStride = this.getRowStride();           // 0x408139..0x408140: mov ecx,ebx; call sub_408164 (stride); mov [ebp-0x4], eax
+        let byteOff: any = this.readBiHeight();               // 0x408143..0x408145: mov ecx,ebx; call sub_408510 (height)
+        byteOff = (byteOff - y) | 0;                    // 0x40814a: sub eax, [ebp+0xc]
+        byteOff = (byteOff - 1) | 0;                     // 0x40814d: dec eax
+        byteOff = Math.imul(byteOff, rowStride);             // 0x40814e: imul eax, [ebp-0x4]
         // 0x408152: add eax, [ebx+0x4]  (pointer base → view below)
-        eax = (eax + x) | 0;                    // 0x408155: add eax, [ebp+8]
-        eax = (eax + 0x428) | 0;                 // 0x408158: add eax, 0x428 (bits offset in blob)
+        byteOff = (byteOff + x) | 0;                    // 0x408155: add eax, [ebp+8]
+        byteOff = (byteOff + 0x428) | 0;                 // 0x408158: add eax, 0x428 (bits offset in blob)
         // UNVERIFIED: a negative x or y (never tested by the original) yields a pointer before the blob (negative
         // offset) or past its end (negative y); a typed-array view cannot represent either (subarray counts a
         // negative offset from the end and clamps an offset past the end to an empty view).
         // _conventions.md §12b: a pointer outside the buffer cannot be represented -> throw.
-        if (eax < 0 || eax > this.dibBlob.length) {
-            throw new Error('UNVERIFIED: sub_408113 pixel pointer outside the DIB blob (offset ' + eax + ')');
+        if (byteOff < 0 || byteOff > this.dibBlob.length) {
+            throw new Error('UNVERIFIED: sub_408113 pixel pointer outside the DIB blob (offset ' + byteOff + ')');
         }
-        return this.dibBlob.subarray(eax);
+        return this.dibBlob.subarray(byteOff);
     }
 
     // Original: sub_408164 at 0x408164
     // Row stride. __thiscall (ecx = this), plain `ret`. Returns (width + 3) with the low two bits cleared.
     /** Returns the row stride: width rounded up to a multiple of 4. */
     getRowStride(): any {
-        let eax: any = this.readBiWidth();              // 0x408168..0x40816e: [ebp-4]=ecx; mov ecx,[ebp-4]; call sub_4084f0 (width)
-        eax = (eax + 3) | 0;                     // 0x408173: add eax, 3
-        eax = (eax & ~3) | 0;                    // 0x408176: and al, -0x4 (only bits 0..1 change)
-        return eax;
+        let stride: any = this.readBiWidth();              // 0x408168..0x40816e: [ebp-4]=ecx; mov ecx,[ebp-4]; call sub_4084f0 (width)
+        stride = (stride + 3) | 0;                     // 0x408173: add eax, 3
+        stride = (stride & ~3) | 0;                    // 0x408176: and al, -0x4 (only bits 0..1 change)
+        return stride;
     }
 
     // Original: sub_408180 at 0x408180
@@ -428,14 +428,14 @@ export class CDib {
     /** Returns the palette index of pixel (x, y), or 0 if out of range. */
     getPixelIndex(x: any, y: any): any {
         // 0x408186..0x408192: [ebp-8]=ecx; push [ebp+0xc]; push [ebp+8]; mov ecx,[ebp-8]; call sub_408113
-        const var_4 = this.getPixelPtr(x, y);  // 0x408199: mov [ebp-0x4], eax
-        if (var_4 === 0) {                       // 0x408197/0x40819c: test eax,eax; jne 0x4081a6
+        const pixelPtr = this.getPixelPtr(x, y);  // 0x408199: mov [ebp-0x4], eax
+        if (pixelPtr === 0) {                       // 0x408197/0x40819c: test eax,eax; jne 0x4081a6
             return 0;                            // 0x40819e: xor eax, eax; ret 8
         }
         // 0x4081a6..0x4081a9: mov eax,[ebp-4]; mov al, byte [eax]
         // al-only result: bits 8..31 of eax are the pointer's upper bytes; the only caller (sub_4081b1 0x4081d5)
         // uses bl only.
-        return var_4[0];
+        return pixelPtr[0];
     }
 
     // Original: sub_408203 at 0x408203
@@ -495,18 +495,18 @@ export class CDib {
     // CDib copy-ctor. __thiscall, ret 4: arg1 = ecx (this), s0 = source CDib. Returns this.
     // No `call 0x407d92` exists in capone_text.dis (only reachable if referenced indirectly).
     /** Constructor (CDib). */
-    initDibCopy(s0: any): any {
+    initDibCopy(src: any): any {
         setClass(this, CDib);                  // 0x407d9d: mov dword [ebx], 0x4768d8
-        if (s0.field_0x4 === 0) {               // 0x407da3..0x407da7: cmp dword [esi+0x4], 0; jne 0x407db2
+        if (src.field_0x4 === 0) {               // 0x407da3..0x407da7: cmp dword [esi+0x4], 0; jne 0x407db2
             this.dibBlob = 0;                   // 0x407da9: mov dword [ebx+0x4], 0
         } else {
             // 0x407db2..0x407dba: lea ecx,[esi+0x4]; push [ecx]; [ebp-4]=ecx; call sub_46b768 (_msize)
             // 0x407dc2..0x407dc8: push eax; call sub_46b418 (malloc); mov [ebx+0x4], eax
-            this.dibBlob = malloc(msize(s0.field_0x4));
+            this.dibBlob = malloc(msize(src.field_0x4));
             // 0x407dcb..0x407dd0: ecx=[ebp-4]; push [ecx] (esi+0x4 re-read); call sub_46b768 (_msize)
-            const n = msize(s0.field_0x4);
+            const n = msize(src.field_0x4);
             // 0x407dd8..0x407de1: push eax; push [esi+0x4] (via [ebp-4]); push [ebx+0x4]; call sub_469380 (memmove)
-            memmove(this.dibBlob, s0.field_0x4, n);
+            memmove(this.dibBlob, src.field_0x4, n);
         }
         return this;                              // 0x407de9: mov eax, ebx
     }

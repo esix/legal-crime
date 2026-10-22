@@ -59,48 +59,48 @@ export class CRefItem_48dda8 extends CRefItem {
     // into +0x108 and stores the player count in +0x20c. Returns 1 on success, else 0.
     /** Loads Maps\<name>.map, formats size/player text and player count; 1 if valid 2+ player map. */
     loadMapInfo(): any {
-      let ebx: any = new CControl_Id01().initControlId01Default();                       // 0x44825a..0x448267: push 0x7878; call operator new; mov ebx, eax
-      if (ebx === 0) {                                    // 0x448276..0x448278: test ebx, ebx; je 0x44831d
+      let mapCtl: any = new CControl_Id01().initControlId01Default();                       // 0x44825a..0x448267: push 0x7878; call operator new; mov ebx, eax
+      if (mapCtl === 0) {                                    // 0x448276..0x448278: test ebx, ebx; je 0x44831d
         return 0;                                         // 0x44831d: xor eax, eax
       }
-      const var_8 = this.mapName;                        // 0x44827e / 0x44828e: lea ecx, [esi+0x8]; mov [ebp-0x8], ecx
-      const var_4 = this.displayText;                      // 0x448287 / 0x448291: lea edx, [esi+0x108]; mov [ebp-0x4], edx
+      const nameBuf = this.mapName;                        // 0x44827e / 0x44828e: lea ecx, [esi+0x8]; mov [ebp-0x8], ecx
+      const textBuf = this.displayText;                      // 0x448287 / 0x448291: lea edx, [esi+0x108]; mov [ebp-0x4], edx
       // 0x448281..0x448299: push ecx; push 0x48dd90 ("Maps\%s.map"); push edx; call sprintf; add esp, 0xc
-      sprintf(var_4, 0x48dd90, var_8);
+      sprintf(textBuf, 0x48dd90, nameBuf);
       // 0x44829c..0x4482a4: mov ecx, [ebp-0x4]; push ecx; mov ecx, ebx; mov edx, [ebx]; call [edx+0x70]
-      if (ebx.loadMapFile(var_4) === 0) {           // 0x4482a7..0x4482a9: test eax, eax; je 0x448325
-        crtOperatorDelete(ebx);                                  // 0x448325..0x44832b: push ebx; call sub_46af0c (operator delete); add esp, 4
+      if (mapCtl.loadMapFile(textBuf) === 0) {           // 0x4482a7..0x4482a9: test eax, eax; je 0x448325
+        crtOperatorDelete(mapCtl);                                  // 0x448325..0x44832b: push ebx; call sub_46af0c (operator delete); add esp, 4
         return 0;                                         // 0x44832e: xor eax, eax
       }
       // 0x4482ab..0x4482af: mov ecx, ebx; mov edx, [ebx]; call [edx+0x84]
-      if (lo16s(ebx.getStartPointCount()) < 0x2) {           // 0x4482b5..0x4482b9: cmp ax, 2; jl 0x448325 (signed)
-        crtOperatorDelete(ebx);                                  // 0x448325..0x44832b: push ebx; call sub_46af0c (operator delete); add esp, 4
+      if (lo16s(mapCtl.getStartPointCount()) < 0x2) {           // 0x4482b5..0x4482b9: cmp ax, 2; jl 0x448325 (signed)
+        crtOperatorDelete(mapCtl);                                  // 0x448325..0x44832b: push ebx; call sub_46af0c (operator delete); add esp, 4
         return 0;                                         // 0x44832e: xor eax, eax
       }
-      const a3 = lo16s(ebx.getStartPointCount());            // 0x4482bb..0x4482c6: call [edx+0x84]; cwde; push eax
-      const a2 = lo16s(ebx.getMapHeight());            // 0x4482c7..0x4482cf: call [edx+0x7c]; cwde; push eax
-      const a1 = lo16s(ebx.getMapWidth());            // 0x4482d0..0x4482db: call [edx+0x80]; cwde; push eax
+      const a3 = lo16s(mapCtl.getStartPointCount());            // 0x4482bb..0x4482c6: call [edx+0x84]; cwde; push eax
+      const a2 = lo16s(mapCtl.getMapHeight());            // 0x4482c7..0x4482cf: call [edx+0x7c]; cwde; push eax
+      const a1 = lo16s(mapCtl.getMapWidth());            // 0x4482d0..0x4482db: call [edx+0x80]; cwde; push eax
       // 0x4482dc..0x4482df: mov ecx, [ebp-0x8]; push ecx
       // 0x4482e0..0x4482e9: push 0; push 0x24; mov ecx, 0x4a0cc0; call sub_467000 (string table, group 0x24, index 0)
       const fmt = G.data_4a0cc0.getString(0x24, 0x0);
       // 0x4482ee..0x4482f3: push eax; mov ecx, [ebp-0x4]; push ecx; call sprintf
-      sprintf(var_4, fmt, var_8, a1, a2, a3);
+      sprintf(textBuf, fmt, nameBuf, a1, a2, a3);
       // 0x4482f8..0x448303: mov ecx, ebx; call [edx+0x84]; cwde; mov [esi+0x20c], eax
-      this.playerCount = lo16s(ebx.getStartPointCount());
-      crtOperatorDelete(ebx);                                    // 0x448309..0x44830f: push ebx; call sub_46af0c (operator delete); add esp, 0x1c
+      this.playerCount = lo16s(mapCtl.getStartPointCount());
+      crtOperatorDelete(mapCtl);                                    // 0x448309..0x44830f: push ebx; call sub_46af0c (operator delete); add esp, 0x1c
       return 0x1;                                         // 0x448312: mov eax, 1
     }
 
     // Original: sub_448200 at 0x448200
     // Ctor. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = name (char*). Copies it into +0x8 and +0x108.
     /** Constructor (CRefItem_48dda8). */
-    initRefItem48dda8(s0: any): any {
+    initRefItem48dda8(name: any): any {
       this.initRefItem(0x1);                               // 0x448206..0x44820a: push 1; mov ecx, ebx; call sub_4176c0
       setClass(this, CRefItem_48dda8);                             // 0x44820f: mov dword [ebx], 0x48dda8
       // UNVERIFIED: original can overflow field_0x8 here (unbounded strcpy, X8)
-      strcpy(this.mapName, s0);                      // 0x448215..0x44821c: push [ebp+0x8]; lea eax, [ebx+0x8]; push eax; call strcpy
+      strcpy(this.mapName, name);                      // 0x448215..0x44821c: push [ebp+0x8]; lea eax, [ebx+0x8]; push eax; call strcpy
       // UNVERIFIED: original can overflow field_0x108 here (unbounded strcpy, X8)
-      strcpy(this.displayText, s0);                    // 0x448221..0x44822b: push [ebp+0x8]; lea eax, [ebx+0x108]; push eax; call strcpy
+      strcpy(this.displayText, name);                    // 0x448221..0x44822b: push [ebp+0x8]; lea eax, [ebx+0x108]; push eax; call strcpy
       this.selected = 0x0;                              // 0x448230: mov dword [ebx+0x208], 0
       this.playerCount = 0x2;                              // 0x44823a: mov dword [ebx+0x20c], 2
       return this;                                         // 0x448244..0x448247: add esp, 0x10; mov eax, ebx

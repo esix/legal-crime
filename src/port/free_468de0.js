@@ -18,25 +18,25 @@ import { fclose, feof, fgetc, fopen } from "./crt.js";
 /** Returns the byte sum of a file modulo 0x601, or 0 if it cannot be opened. */
 export function computeFileChecksum(fileName) {
     // 0x468de6..0x468df6: push 0x49f2de ("r"); push [ebp+8]; call 0x46af58 (fopen); add esp,8; mov ebx,eax
-    const ebx = fopen(fileName, 0x49f2de);
-    if (!ebx) {                                         // 0x468df8: test ebx,ebx; jne 0x468e03
+    const file = fopen(fileName, 0x49f2de);
+    if (!file) {                                         // 0x468df8: test ebx,ebx; jne 0x468e03
         return 0;                                       // 0x468dfc: xor eax,eax
     }
-    let esi = 0;                                        // 0x468e03: xor esi,esi
+    let sum = 0;                                        // 0x468e03: xor esi,esi
     // 0x468e05..0x468e10: push ebx; call 0x404b90 (feof); add esp,4; test eax,eax; je 0x468e22
-    if (!feof(ebx)) {
+    if (!feof(file)) {
         do {
             // 0x468e22..0x468e2b: push ebx; call 0x46cf88 (fgetc); add esp,4; mov edi,eax
-            const edi = fgetc(ebx);
-            if ((edi | 0) !== -1) {                     // 0x468e2d: cmp edi,-1; je 0x468e41
-                esi = (esi + edi) >>> 0;                // 0x468e32: add esi,edi
-                esi = (esi % 0x601) >>> 0;              // 0x468e34..0x468e3f: mov ecx,0x601; mov eax,esi; xor edx,edx; div ecx; mov esi,edx
+            const ch = fgetc(file);
+            if ((ch | 0) !== -1) {                     // 0x468e2d: cmp edi,-1; je 0x468e41
+                sum = (sum + ch) >>> 0;                // 0x468e32: add esi,edi
+                sum = (sum % 0x601) >>> 0;              // 0x468e34..0x468e3f: mov ecx,0x601; mov eax,esi; xor edx,edx; div ecx; mov esi,edx
             }
             // 0x468e41..0x468e4e: push ebx; call 0x404b90 (feof); add esp,4; test eax,eax; je 0x468e22; jmp 0x468e12
-        } while (!feof(ebx));
+        } while (!feof(file));
     }
-    fclose(ebx);                                    // 0x468e12..0x468e18: push ebx; call 0x46ae64 (fclose); add esp,4
-    return esi;                                         // 0x468e1b: mov eax,esi
+    fclose(file);                                    // 0x468e12..0x468e18: push ebx; call 0x46ae64 (fclose); add esp,4
+    return sum;                                         // 0x468e1b: mov eax,esi
 }
 
 // Original: sub_468e50 at 0x468e50
@@ -45,20 +45,20 @@ export function computeFileChecksum(fileName) {
 /** Checks every listed data file against its expected checksum; returns 1 if all match. */
 export function verifyDataFileChecksums() {
     // 0x468e53: push eax (reserves [ebp-4])
-    let ebx = 0;                                        // 0x468e56: xor ebx,ebx (bx = i, int16)
+    let fileIdx = 0;                                        // 0x468e56: xor ebx,ebx (bx = i, int16)
     // 0x468e58: cmp word [0x49f2dc], bx; jg 0x468e6c (signed word compare)
-    if (ro_i16(0x49f2dc) > ebx) {
+    if (ro_i16(0x49f2dc) > fileIdx) {
         do {
-            const ecx = Math.imul((ebx << 16) >> 16, 4); // 0x468e6c..0x468e6f: movsx ecx,bx; shl ecx,2
+            const tableOff = Math.imul((fileIdx << 16) >> 16, 4); // 0x468e6c..0x468e6f: movsx ecx,bx; shl ecx,2
             // 0x468e72..0x468e82: push [ecx+0x49f2bc]; mov [ebp-4],ecx; call 0x468de0; mov esi,eax; add esp,4
-            const esi = computeFileChecksum(ro_u32(0x49f2bc + ecx));
+            const checksum = computeFileChecksum(ro_u32(0x49f2bc + tableOff));
             // 0x468e85..0x468e90: mov ecx,[ebp-4]; mov ecx,[ecx+0x49f2cc]; cmp ecx,esi; je 0x468e9a
-            if ((ro_u32(0x49f2cc + ecx) >>> 0) !== (esi >>> 0)) {
+            if ((ro_u32(0x49f2cc + tableOff) >>> 0) !== (checksum >>> 0)) {
                 return 0;                               // 0x468e92: xor eax,eax
             }
-            ebx = ((ebx + 1) << 16) >> 16;              // 0x468e9a: inc bx
+            fileIdx = ((fileIdx + 1) << 16) >> 16;              // 0x468e9a: inc bx
             // 0x468e9c: cmp bx, word [0x49f2dc]; jl 0x468e6c (signed word compare)
-        } while (ebx < ro_i16(0x49f2dc));
+        } while (fileIdx < ro_i16(0x49f2dc));
     }
     return 1;                                           // 0x468e61: mov eax,1
 }

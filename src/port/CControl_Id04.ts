@@ -61,12 +61,12 @@ export class CControl_Id04 extends CControl {
     // Original: sub_404728 at 0x404728
     // ctor: thiscall (this, a, b), ret 8 (0x404753).
     /** Constructor (CControl_Id04). */
-    initControlId04(arg2: any, arg3: any): any {
+    initControlId04(playerNum: any, phase: any): any {
       this.initFactoryObject();                       // 0x40472e..0x404730: ecx = ebx; call sub_404ba0 (CFactoryObject ctor)
       setClass(this, CControl);                // 0x404735: mov dword [ebx], 0x475ec4 (CControl)
       setClass(this, CControl_Id04);                // 0x40473b: mov dword [ebx], 0x476218 (CControl_Id04)
-      this.senderPlayerNumber = (arg2 << 16) >> 16;   // 0x404741..0x404745: mov ax, word [ebp+0x8]; mov word [ebx+0x10], ax
-      this.syncPhase = (arg3 << 24) >> 24;   // 0x404749..0x40474c: mov al, byte [ebp+0xc]; mov byte [ebx+0x12], al
+      this.senderPlayerNumber = (playerNum << 16) >> 16;   // 0x404741..0x404745: mov ax, word [ebp+0x8]; mov word [ebx+0x10], ax
+      this.syncPhase = (phase << 24) >> 24;   // 0x404749..0x40474c: mov al, byte [ebp+0xc]; mov byte [ebx+0x12], al
       return this;                            // 0x40474f: mov eax, ebx
     }
 }

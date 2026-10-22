@@ -34,21 +34,21 @@ export class CEmptyLot extends CStaticObject {
       // 0x409466: mov [ebp-4], ecx (this)
       // 0x40946c..0x40947a: xor ebx, ebx; loop: push ebx; ecx = esi; call sub_437760; inc ebx; cmp ebx, 6; jb 0x40946e
       // sub_437760 does not read ecx (0x437766 loads ecx from [0x477994]); its one stack arg (ret 4, 0x437779) = ebx.
-      let ebx: any = 0;                            // 0x40946c: xor ebx, ebx
+      let i: any = 0;                            // 0x40946c: xor ebx, ebx
       do {
-        clearGameHudButton(ebx);                      // 0x40946e..0x409471
-        ebx = (ebx + 1) | 0;                  // 0x409476: inc ebx
-      } while (ult(ebx, 6));                  // 0x409477..0x40947a: cmp ebx, 6; jb (bottom-tested)
+        clearGameHudButton(i);                      // 0x40946e..0x409471
+        i = (i + 1) | 0;                  // 0x409476: inc ebx
+      } while (ult(i, 6));                  // 0x409477..0x40947a: cmp ebx, 6; jb (bottom-tested)
       // 0x40947c..0x40948d: push -1; push 0x1e8; push 0x113; ecx = [ebp-4]; eax = [ecx]; call [eax+0x68].
       // vt+0x68 targets for the vtables holding this slot (_vtables.json slot 0x10 = sub_409460):
       // CEmptyLot/_G/_I -> sub_420a80 (no inputs, plain `ret` 0x420a89); CEmptyLot_48d30c -> sub_43c490
       // (reads ecx only, plain `ret` 0x43c4a1). Neither reads nor pops the three pushed dwords, so they stay on
       // the stack and become sub_437780's stack args s1..s3 (§7a stack-sharing; sub_437780 is thiscall, ret 0x10).
       // §7a: JS params = _abi.json params; both vt+0x68 targets are (ecx) only, so only the object is passed.
-      const eax = this.getSpriteId();
+      const spriteId = this.getSpriteId();
       // 0x409490..0x409494: cwde; push eax; ecx = esi; call sub_437780 (its eax is returned: 0x409499..0x40949e
       // only pop esi/ebx/ebp)
-      return surface.drawSprite(i16(eax), 0x113, 0x1e8, -1); // pushes: 0x409491 (eax), 0x409483, 0x40947e, 0x40947c
+      return surface.drawSprite(i16(spriteId), 0x113, 0x1e8, -1); // pushes: 0x409491 (eax), 0x409483, 0x40947e, 0x40947c
     }
 
     // Original: sub_420a70 at 0x420a70

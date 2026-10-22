@@ -46,16 +46,16 @@ export function buildMsg14Packet(packet, value, values5) {
   wr16(packet.field_0x8, 0x2, sub_472c6e(0x0));    // 0x43e878..0x43e87f: push 0; call htons; mov word [esi+0xa], ax
   // 0x43e883..0x43e88e: push dword [0x476972]; call htons; mov word [esi+0xc], ax (X1 narrow read, see header)
   wr16(packet.field_0x8, 0x4, sub_472c6e(hi16u(G.data_476970)));
-  let eax = sub_472c2c(value);             // 0x43e892..0x43e895: push dword [ebp+8]; call htonl
-  wr32(packet.field_0x8, 0x6, eax);          // 0x43e89a: mov dword [esi+0xe], eax
+  let netValue = sub_472c2c(value);             // 0x43e892..0x43e895: push dword [ebp+8]; call htonl
+  wr32(packet.field_0x8, 0x6, netValue);          // 0x43e89a: mov dword [esi+0xe], eax
   // 0x43e89d: xor ebx, ebx; 0x43e89f: add esp, 0xc (memset slots); 0x43e8a2: jmp 0x43e8b7
   // loop 0x43e8b7..0x43e8d5: inc bx; cmp bx, 5; jb (unsigned 16-bit)
-  for (let bx = 0; bx < 0x5; bx = (bx + 1) & 0xffff) {
-    const ecx = lo16s(bx) << 2;           // 0x43e8b7..0x43e8ba: movsx ecx, bx; shl ecx, 2
+  for (let i = 0; i < 0x5; i = (i + 1) & 0xffff) {
+    const offset = lo16s(i) << 2;           // 0x43e8b7..0x43e8ba: movsx ecx, bx; shl ecx, 2
     // 0x43e8bd: push dword [ecx+edi] — edi is a pointer to dwords; element ecx/4.
     // UNVERIFIED: no direct call site, so the representation of s1 (int32 array) cannot be checked against a caller.
-    eax = sub_472c2c(values5[ecx >> 2]);      // 0x43e8c0..0x43e8c3: mov [ebp-4], ecx; call htonl
-    wr32(packet.field_0x8, 0xa + ecx, eax);  // 0x43e8c8..0x43e8cb: mov ecx, [ebp-4]; mov dword [ecx+esi+0x12], eax
+    netValue = sub_472c2c(values5[offset >> 2]);      // 0x43e8c0..0x43e8c3: mov [ebp-4], ecx; call htonl
+    wr32(packet.field_0x8, 0xa + offset, netValue);  // 0x43e8c8..0x43e8cb: mov ecx, [ebp-4]; mov dword [ecx+esi+0x12], eax
   }
   // 0x43e8d7: jmp 0x43e8a4
   packet.field_0x108 = 0x1e;                 // 0x43e8a4: mov dword [esi+0x108], 0x1e
@@ -86,19 +86,19 @@ export function buildMsg02Packet(packet, value0, value1, playerName, word0, word
   strcpy(packet.field_0x8.subarray(0x3a), infoText); // 0x43e97e..0x43e985: push [ebp+0x28]; lea ecx, [ebx+0x42]; push ecx; call strcpy
   packet.field_0x8[0x61] = 0;                // 0x43e98a: mov byte [ebx+0x69], 0
   // 0x43e98e: add esp, 0x2c
-  let eax = strlen(longText);              // 0x43e991..0x43e997: push esi; call strlen; add esp, 4
-  const ecx = 0x64;                       // 0x43e99a: mov ecx, 0x64
-  if ((eax >>> 0) < (ecx >>> 0)) {        // 0x43e99f..0x43e9a1: cmp eax, ecx; jae 0x43e9c1 (unsigned)
+  let len = strlen(longText);              // 0x43e991..0x43e997: push esi; call strlen; add esp, 4
+  const maxLen = 0x64;                       // 0x43e99a: mov ecx, 0x64
+  if ((len >>> 0) < (maxLen >>> 0)) {        // 0x43e99f..0x43e9a1: cmp eax, ecx; jae 0x43e9c1 (unsigned)
     strcpy(packet.field_0x8.subarray(0x62), longText); // 0x43e9a3..0x43e9a8: push esi; lea edx, [ebx+0x6a]; push edx; call strcpy
-    eax = (strlen(longText) + 0x64) | 0;   // 0x43e9ad..0x43e9b3: push esi; call strlen; add eax, 0x64
-    packet.field_0x108 = eax;                // 0x43e9b6: mov dword [ebx+0x108], eax
-    return eax;                           // 0x43e9bc..0x43e9bf: add esp, 0xc; jmp 0x43e9e0 → ret 0x28
+    len = (strlen(longText) + 0x64) | 0;   // 0x43e9ad..0x43e9b3: push esi; call strlen; add eax, 0x64
+    packet.field_0x108 = len;                // 0x43e9b6: mov dword [ebx+0x108], eax
+    return len;                           // 0x43e9bc..0x43e9bf: add esp, 0xc; jmp 0x43e9e0 → ret 0x28
   }
   // 0x43e9c1..0x43e9c7: push ecx (0x64); push esi; lea ecx, [ebx+0x6a]; push ecx; call strncpy
-  eax = strncpy(packet.field_0x8.subarray(0x62), longText, ecx);
+  len = strncpy(packet.field_0x8.subarray(0x62), longText, maxLen);
   packet.field_0x8[0xc6] = 0;                // 0x43e9cc: mov byte [ebx+0xce], 0
   packet.field_0x108 = 0xc7;                 // 0x43e9d3: mov dword [ebx+0x108], 0xc7
-  return eax;                             // 0x43e9dd..0x43e9e3: add esp, 0xc; ret 0x28 (eax = strncpy result)
+  return len;                             // 0x43e9dd..0x43e9e3: add esp, 0xc; ret 0x28 (eax = strncpy result)
 }
 
 // Original: sub_43ecb0 at 0x43ecb0
@@ -138,18 +138,18 @@ export function buildMsg00Packet(packet, playerName, word0, locationName, word1,
   strcpy(packet.field_0x8.subarray(0x36), infoText); // 0x43f257..0x43f25e: push [ebp+0x18]; lea ecx, [ebx+0x3e]; push ecx; call strcpy
   packet.field_0x8[0x5d] = 0;                // 0x43f263: mov byte [ebx+0x65], 0
   // 0x43f267: add esp, 0x2c
-  let eax = strlen(longText);              // 0x43f26a..0x43f270: push esi; call strlen; add esp, 4
-  if ((eax >>> 0) < 0x64) {               // 0x43f273..0x43f276: cmp eax, 0x64; jae 0x43f296 (unsigned)
+  let len = strlen(longText);              // 0x43f26a..0x43f270: push esi; call strlen; add esp, 4
+  if ((len >>> 0) < 0x64) {               // 0x43f273..0x43f276: cmp eax, 0x64; jae 0x43f296 (unsigned)
     strcpy(packet.field_0x8.subarray(0x5e), longText); // 0x43f278..0x43f27d: push esi; lea ecx, [ebx+0x66]; push ecx; call strcpy
-    eax = (strlen(longText) + 0x60) | 0;   // 0x43f282..0x43f288: push esi; call strlen; add eax, 0x60
-    packet.field_0x108 = eax;                // 0x43f28b: mov dword [ebx+0x108], eax
-    return eax;                           // 0x43f291..0x43f294: add esp, 0xc; jmp 0x43f2b6 → ret 0x18
+    len = (strlen(longText) + 0x60) | 0;   // 0x43f282..0x43f288: push esi; call strlen; add eax, 0x60
+    packet.field_0x108 = len;                // 0x43f28b: mov dword [ebx+0x108], eax
+    return len;                           // 0x43f291..0x43f294: add esp, 0xc; jmp 0x43f2b6 → ret 0x18
   }
   // 0x43f296..0x43f29d: push 0x64; push esi; lea ecx, [ebx+0x66]; push ecx; call strncpy
-  eax = strncpy(packet.field_0x8.subarray(0x5e), longText, 0x64);
+  len = strncpy(packet.field_0x8.subarray(0x5e), longText, 0x64);
   packet.field_0x8[0xc2] = 0;                // 0x43f2a2: mov byte [ebx+0xca], 0
   packet.field_0x108 = 0xc3;                 // 0x43f2a9: mov dword [ebx+0x108], 0xc3
-  return eax;                             // 0x43f2b3..0x43f2b9: add esp, 0xc; ret 0x18 (eax = strncpy result)
+  return len;                             // 0x43f2b3..0x43f2b9: add esp, 0xc; ret 0x18 (eax = strncpy result)
 }
 
 // Original: sub_43f2c0 at 0x43f2c0
@@ -191,20 +191,20 @@ export function receiveThreadMain(owner) {
 // (0x440542) passes a 0x14-byte local buffer (byte typed array).
 /** Shifts a big-endian multi-byte number right by one bit in place. */
 export function shiftBytesRightOneBit(bytes, length) {
-  let dx = lo16s(length);                   // 0x4403f9: mov dx, word [ebp+0xc]
-  dx = ((dx - 1) << 16) >> 16;            // 0x4403fd: dec dx
+  let i = lo16s(length);                   // 0x4403f9: mov dx, word [ebp+0xc]
+  i = ((i - 1) << 16) >> 16;            // 0x4403fd: dec dx
   // 0x4403ff..0x440402: test dx, dx; js 0x440426 (signed 16-bit)
-  while (dx >= 0) {
-    const ecx = dx;                       // 0x440404..0x440409: xor eax, eax; movsx ecx, dx; add ecx, ebx
-    let eax = cbyte(bytes, ecx);            // 0x44040b: mov al, byte [ecx] (eax zero-extended)
-    eax = eax >> 1;                       // 0x44040d: sar eax (1)
-    bytes[ecx] = eax & 0xff;                // 0x44040f: mov byte [ecx], al
-    if (dx > 0) {                         // 0x440411..0x440414: test dx, dx; jle 0x44041f (signed)
-      if ((cbyte(bytes, ecx - 1) & 0x1) !== 0) { // 0x440416..0x44041a: test byte [ecx-1], 1; je 0x44041f
-        bytes[ecx] = (cbyte(bytes, ecx) | 0x80) & 0xff; // 0x44041c: or byte [ecx], 0x80
+  while (i >= 0) {
+    const idx = i;                       // 0x440404..0x440409: xor eax, eax; movsx ecx, dx; add ecx, ebx
+    let b = cbyte(bytes, idx);            // 0x44040b: mov al, byte [ecx] (eax zero-extended)
+    b = b >> 1;                       // 0x44040d: sar eax (1)
+    bytes[idx] = b & 0xff;                // 0x44040f: mov byte [ecx], al
+    if (i > 0) {                         // 0x440411..0x440414: test dx, dx; jle 0x44041f (signed)
+      if ((cbyte(bytes, idx - 1) & 0x1) !== 0) { // 0x440416..0x44041a: test byte [ecx-1], 1; je 0x44041f
+        bytes[idx] = (cbyte(bytes, idx) | 0x80) & 0xff; // 0x44041c: or byte [ecx], 0x80
       }
     }
-    dx = ((dx - 1) << 16) >> 16;          // 0x44041f: dec dx
+    i = ((i - 1) << 16) >> 16;          // 0x44041f: dec dx
     // 0x440421..0x440424: test dx, dx; jns 0x440404
   }
   return; // 0x440426..0x440428: pop ebx; pop ebp; ret — eax not set: original returns caller's stale eax

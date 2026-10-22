@@ -21,11 +21,11 @@ export class CRefItem_48e7f4 extends CRefItem {
     // Original: sub_461030 at 0x461030
     // Ctor. __thiscall (ecx = this), 1 stack slot (ret 0x4): s0 → +0xc. Returns this.
     /** Constructor (CRefItem_48e7f4). */
-    initRefItem48e7f4(s0: any): any {
+    initRefItem48e7f4(pkt: any): any {
         this.initRefItem(0x1);                               // 0x461036..0x46103a: push 0x1; mov ecx, ebx; call sub_4176c0 (CRefItem tag 1)
         setClass(this, CRefItem_48e7f4);                             // 0x46103f: mov dword [ebx], 0x48e7f4
         this.lastSendTick = 0xffffec78 | 0;                     // 0x461045: mov dword [ebx+0x8], 0xffffec78 (-5000)
-        this.packet = s0;                                 // 0x46104c..0x46104f: mov eax, [ebp+0x8]; mov [ebx+0xc], eax
+        this.packet = pkt;                                 // 0x46104c..0x46104f: mov eax, [ebp+0x8]; mov [ebx+0xc], eax
         this.sendCount = 0;                                 // 0x461052: mov dword [ebx+0x10], 0x0
         return this;                                         // 0x461059: mov eax, ebx; 0x46105d: ret 0x4
     }
@@ -36,9 +36,9 @@ export class CRefItem_48e7f4 extends CRefItem {
     /** Destructor (CRefItem_48e7f4); does not free the object. */
     destructRefItem48e7f4(): any {
         setClass(this, CRefItem_48e7f4);                             // 0x461066: mov dword [ebx], 0x48e7f4
-        const eax = this.packet;                          // 0x46106c: mov eax, [ebx+0xc]
-        if (eax !== 0) {                                    // 0x46106f..0x461071: test eax, eax; je 0x46107b
-            eax.destroy(0x1);                      // 0x461073..0x461079: push 0x1; mov ecx, eax; mov eax, [eax]; call [eax] (deleting dtor)
+        const pkt = this.packet;                          // 0x46106c: mov eax, [ebx+0xc]
+        if (pkt !== 0) {                                    // 0x46106f..0x461071: test eax, eax; je 0x46107b
+            pkt.destroy(0x1);                      // 0x461073..0x461079: push 0x1; mov ecx, eax; mov eax, [eax]; call [eax] (deleting dtor)
         }
         return this.destructRefItem();                             // 0x46107b..0x46107d: mov ecx, ebx; call sub_417710; 0x461084: ret
     }

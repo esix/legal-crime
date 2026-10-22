@@ -40,13 +40,13 @@ export class CAppConfig {
       this.viewInset = 0;                  // 0x40562d: mov dword [esi+0x18], 0
       this.serverAddressCount = 4;                 // 0x405634: mov dword [esi+0x33c], 4
       // 0x40563e..0x405641: ebx = esi+0x1c; edi = esi+0x33c (pointer loop over char[0x50]×10)
-      let ebx: any = 0x1c;                       // byte offset of the current element (element index = (ebx-0x1c)/0x50)
-      const edi = 0x33c;
+      let addrOff: any = 0x1c;                       // byte offset of the current element (element index = (ebx-0x1c)/0x50)
+      const addrEnd = 0x33c;
       do {
         // 0x40564a..0x40564f: push 0x50; push 0; push ebx; call sub_46b37c (memset)
-        memset(this.serverAddresses[(ebx - 0x1c) / 0x50], 0, 0x50);
-        ebx = (ebx + 0x50) | 0;             // 0x405654: add ebx, 0x50
-      } while (ugt(edi, ebx));              // 0x40565a..0x40565c: cmp edi, ebx; ja (unsigned pointer compare)
+        memset(this.serverAddresses[(addrOff - 0x1c) / 0x50], 0, 0x50);
+        addrOff = (addrOff + 0x50) | 0;             // 0x405654: add ebx, 0x50
+      } while (ugt(addrEnd, addrOff));              // 0x40565a..0x40565c: cmp edi, ebx; ja (unsigned pointer compare)
       strcpy(this.serverAddresses[0], 0x4765b6);   // 0x40565e..0x405667: strcpy(esi+0x1c, "194.100.92.99")
       strcpy(this.serverAddresses[1], 0x4765a7);   // 0x40566c..0x405675: strcpy(esi+0x6c, "207.226.185.80")
       strcpy(this.serverAddresses[2], 0x476598);   // 0x40567a..0x405686: strcpy(esi+0xbc, "194.100.92.102")
@@ -68,13 +68,13 @@ export class CAppConfig {
       // 0x40572a..0x40573c: ebx = esi+0x41a; [ebp-4] = edi = esi+0x41a; [ebp-8] = esi+0x422
       let ebx2: any = 0x41a;                     // byte offset of the current word in field_0x41a
       const edi2 = 0x41a;
-      const var_8 = 0x422;
+      const counterEnd = 0x422;
       do {
-        const edx = (ebx2 - edi2) | 0;      // 0x405742..0x405746: ecx = 0; edx = ebx - edi
-        this.usageCounters[edx >> 1] = 0;     // 0x405748: mov word [edx+esi+0x412], cx
+        const wordOff = (ebx2 - edi2) | 0;      // 0x405742..0x405746: ecx = 0; edx = ebx - edi
+        this.usageCounters[wordOff >> 1] = 0;     // 0x405748: mov word [edx+esi+0x412], cx
         this.usageFlags[(ebx2 - 0x41a) >> 1] = 0; // 0x405750: mov word [ebx], cx
         ebx2 = (ebx2 + 2) | 0;              // 0x405753: add ebx, 2
-      } while (ugt(var_8, ebx2));           // 0x405756..0x40575b: ecx = [ebp-8]; cmp ecx, ebx; ja (unsigned)
+      } while (ugt(counterEnd, ebx2));           // 0x405756..0x40575b: ecx = [ebp-8]; cmp ecx, ebx; ja (unsigned)
       return this;                          // 0x40575d: mov eax, esi
     }
 
@@ -84,55 +84,55 @@ export class CAppConfig {
     // to this+0x368. Returns 1 if the last >4-char token was "LOCAL", else 0.
     /** Splits a line on spaces, copies the token after "LOCAL" to the local address; 1 if LOCAL was last. */
     parseLocalAddressLine(line: any): any {
-      let var_58: any = 0;                       // 0x40577f..0x405781: [ebp-0x58] = 0
-      let ebx: any = 0;                          // 0x405784: mov ebx, ecx (= 0)
-      const var_54 = new Int8Array(0x50);   // local char buffer [ebp-0x54]..[ebp-0x5]
-      let var_4: any = 0;                        // [ebp-4]
-      let var_5c: any;                           // [ebp-0x5c]
-      const esi = strlen(line);          // 0x405786..0x40578f: strlen(edi); esi = eax
-      if (esi > 0) {                        // 0x405791..0x405795: cmp esi, 0; jg 0x4057a7 (signed)
-        var_4 = this.localAddress;         // 0x4057a7..0x4057b0: [ebp-4] = this+0x368
+      let sawLocal: any = 0;                       // 0x40577f..0x405781: [ebp-0x58] = 0
+      let pos: any = 0;                          // 0x405784: mov ebx, ecx (= 0)
+      const token = new Int8Array(0x50);   // local char buffer [ebp-0x54]..[ebp-0x5]
+      let dest: any = 0;                        // [ebp-4]
+      let tokenLen: any;                           // [ebp-0x5c]
+      const len = strlen(line);          // 0x405786..0x40578f: strlen(edi); esi = eax
+      if (len > 0) {                        // 0x405791..0x405795: cmp esi, 0; jg 0x4057a7 (signed)
+        dest = this.localAddress;         // 0x4057a7..0x4057b0: [ebp-4] = this+0x368
         do {
-          if (line[ebx] === 0x20) {          // 0x4057b3..0x4057b7: cmp byte [edi+ebx], 0x20; jne 0x4057c4
-            let edx: any = (ebx + 0) | 0;        // 0x4057b9..0x4057bb: edx = ebx + edi
+          if (line[pos] === 0x20) {          // 0x4057b3..0x4057b7: cmp byte [edi+ebx], 0x20; jne 0x4057c4
+            let j: any = (pos + 0) | 0;        // 0x4057b9..0x4057bb: edx = ebx + edi
             do {
-              edx = (edx + 1) | 0;          // 0x4057bd: inc edx
-              ebx = (ebx + 1) | 0;          // 0x4057be: inc ebx
-            } while (line[edx] === 0x20);    // 0x4057bf..0x4057c2: cmp byte [edx], 0x20; je 0x4057bd
+              j = (j + 1) | 0;          // 0x4057bd: inc edx
+              pos = (pos + 1) | 0;          // 0x4057be: inc ebx
+            } while (line[j] === 0x20);    // 0x4057bf..0x4057c2: cmp byte [edx], 0x20; je 0x4057bd
           }
-          var_5c = 0;                       // 0x4057c4: mov dword [ebp-0x5c], 0
+          tokenLen = 0;                       // 0x4057c4: mov dword [ebp-0x5c], 0
           // 0x4057cb..0x4057d3: cmp ebx, esi; jge 0x4057d5 (signed); cmp byte [edi+ebx], 0x20; jne 0x405825
-          if (ebx < esi && line[ebx] !== 0x20) {
-            let edx: any = 0;                    // 0x405825: edx = &[ebp-0x54] (index into var_54)
-            let ecx: any = (ebx + 0) | 0;        // 0x405828..0x40582a: ecx = ebx + edi
+          if (pos < len && line[pos] !== 0x20) {
+            let j: any = 0;                    // 0x405825: edx = &[ebp-0x54] (index into var_54)
+            let src: any = (pos + 0) | 0;        // 0x405828..0x40582a: ecx = ebx + edi
             for (;;) {
-              var_54[edx] = line[ecx];       // 0x40582c..0x40582e: al = [ecx]; mov [edx], al
-              edx = (edx + 1) | 0;          // 0x405830: inc edx
-              ecx = (ecx + 1) | 0;          // 0x405831: inc ecx
-              ebx = (ebx + 1) | 0;          // 0x405832: inc ebx
-              if (ebx >= esi) break;        // 0x405833..0x405835: cmp ebx, esi; jge 0x405843 (signed)
-              if (line[ecx] === 0x20) break; // 0x405837..0x40583a: cmp byte [ecx], 0x20; je 0x405843
-              if (!ult(edx, 0x4f)) break;   // 0x40583c..0x405841: cmp edx, &[ebp-0x5]; jb 0x40582c (unsigned)
+              token[j] = line[src];       // 0x40582c..0x40582e: al = [ecx]; mov [edx], al
+              j = (j + 1) | 0;          // 0x405830: inc edx
+              src = (src + 1) | 0;          // 0x405831: inc ecx
+              pos = (pos + 1) | 0;          // 0x405832: inc ebx
+              if (pos >= len) break;        // 0x405833..0x405835: cmp ebx, esi; jge 0x405843 (signed)
+              if (line[src] === 0x20) break; // 0x405837..0x40583a: cmp byte [ecx], 0x20; je 0x405843
+              if (!ult(j, 0x4f)) break;   // 0x40583c..0x405841: cmp edx, &[ebp-0x5]; jb 0x40582c (unsigned)
             }
-            var_5c = edx;                   // 0x405843..0x40584a: [ebp-0x5c] = edx - &[ebp-0x54]
+            tokenLen = j;                   // 0x405843..0x40584a: [ebp-0x5c] = edx - &[ebp-0x54]
           }
           // 0x4057d5..0x4057d8: ecx = [ebp-0x5c]; mov byte [ebp+ecx-0x54], 0
-          var_54[var_5c] = 0;
-          if (var_5c > 4) {                 // 0x4057dd..0x4057e0: cmp ecx, 4; jle 0x40581c (signed)
+          token[tokenLen] = 0;
+          if (tokenLen > 4) {                 // 0x4057dd..0x4057e0: cmp ecx, 4; jle 0x40581c (signed)
             // 0x4057e2..0x4057eb: push 0x4765c4 ("LOCAL"); push &[ebp-0x54]; call sub_4691c0 (strcmp)
-            if (strcmp(var_54, 0x4765c4) === 0) {   // 0x4057f3..0x4057f5: test eax, eax; jne 0x405800
-              var_58 = 1;                   // 0x4057f7: mov dword [ebp-0x58], 1
+            if (strcmp(token, 0x4765c4) === 0) {   // 0x4057f3..0x4057f5: test eax, eax; jne 0x405800
+              sawLocal = 1;                   // 0x4057f7: mov dword [ebp-0x58], 1
             } else {
-              if (var_58 !== 0) {           // 0x405800..0x405804: cmp dword [ebp-0x58], 0; je 0x405815
-                strcpy(var_4, var_54);  // 0x405806..0x40580d: strcpy([ebp-4], &[ebp-0x54])
+              if (sawLocal !== 0) {           // 0x405800..0x405804: cmp dword [ebp-0x58], 0; je 0x405815
+                strcpy(dest, token);  // 0x405806..0x40580d: strcpy([ebp-4], &[ebp-0x54])
               }
-              var_58 = 0;                   // 0x405815: mov dword [ebp-0x58], 0
+              sawLocal = 0;                   // 0x405815: mov dword [ebp-0x58], 0
             }
           }
-        } while (ebx < esi);                // 0x40581c..0x40581e: cmp ebx, esi; jl 0x4057b3 (signed)
+        } while (pos < len);                // 0x40581c..0x40581e: cmp ebx, esi; jl 0x4057b3 (signed)
       }
       // 0x405797..0x40579d: cmp dword [ebp-0x58], 1; sbb eax, eax; inc eax  → (var_58 <u 1) ? 0 : 1
-      return ult(var_58, 1) ? 0 : 1;
+      return ult(sawLocal, 1) ? 0 : 1;
     }
 
     // Original: sub_405850 at 0x405850
@@ -149,36 +149,36 @@ export class CAppConfig {
       // local char buf[0x100] at [ebp-0x100]. UNVERIFIED: initial stack contents unknown (taken as 0);
       // fgets always fills it before any read.
       const buf = new Int8Array(0x100);
-      let eax: any;
+      let value: any;
       // 0x405878..0x40587e: push 0x4765ca ("r"); push edi; call sub_46af58 (fopen)
-      const esi = fopen(path, 0x4765ca);
-      if (!esi) {                           // 0x405888..0x40588a: test esi, esi; je 0x405d47
+      const file = fopen(path, 0x4765ca);
+      if (!file) {                           // 0x405888..0x40588a: test esi, esi; je 0x405d47
         return this.saveConfigFile(path);        // 0x405d47..0x405d4a: push edi; ecx = ebx; call sub_405d95 (eax kept)
       }
 
       // ---- line 1: name (field_0x0) ----
       // 0x405890..0x40589d: push esi; push 0xff; push buf; call sub_46b2c8 (fgets)
-      if (!fgets(buf, 0xff, esi)) {    // 0x4058a5..0x4058a7: test eax, eax; je 0x405d7b
-        fclose(esi);                    // 0x405d7b..0x405d7c: fclose(esi)
+      if (!fgets(buf, 0xff, file)) {    // 0x4058a5..0x4058a7: test eax, eax; je 0x405d7b
+        fclose(file);                    // 0x405d7b..0x405d7c: fclose(esi)
         return this.saveConfigFile(path);        // 0x405d84..0x405d87
       }
       if (ugt(strlen(buf), 1)) {        // 0x4058ad..0x4058bf: strlen(buf); cmp eax, 1; jbe 0x4058e6 (unsigned)
-        eax = strlen(buf);              // 0x4058c1..0x4058c8: strlen(buf) (its push stays on the stack)
-        buf[eax - 1] = 0;                   // 0x4058cd: mov byte [ebp+eax-0x101], 0
+        value = strlen(buf);              // 0x4058c1..0x4058c8: strlen(buf) (its push stays on the stack)
+        buf[value - 1] = 0;                   // 0x4058cd: mov byte [ebp+eax-0x101], 0
         this.setPlayerName(buf);               // 0x4058d5..0x4058de: push buf; ecx = ebx; call sub_405fc7 (ret 4)
       }
 
       // ---- line 2: field_0x14 (1..4) ----
-      if (!fgets(buf, 0xff, esi)) {    // 0x4058e6..0x4058fd: fgets; je 0x405d7b
-        fclose(esi);                    // 0x405d7b
+      if (!fgets(buf, 0xff, file)) {    // 0x4058e6..0x4058fd: fgets; je 0x405d7b
+        fclose(file);                    // 0x405d7b
         return this.saveConfigFile(path);        // 0x405d87
       }
       if (ugt(strlen(buf), 1)) {        // 0x405903..0x405915: strlen(buf); cmp eax, 1; jbe 0x405953
-        eax = strlen(buf);              // 0x405917..0x40591e
-        buf[eax - 1] = 0;                   // 0x405923: mov byte [ebp+eax-0x101], 0
-        eax = atol(buf);              // 0x40592b..0x405932: push buf; call sub_46b340 (atol)
-        this.newGameOption = eax | 0;           // 0x405937: mov [ebx+0x14], eax
-        if (eax < 1) {                      // 0x40593d..0x405944: ecx = 1; cmp eax, ecx; jge 0x405949 (signed)
+        value = strlen(buf);              // 0x405917..0x40591e
+        buf[value - 1] = 0;                   // 0x405923: mov byte [ebp+eax-0x101], 0
+        value = atol(buf);              // 0x40592b..0x405932: push buf; call sub_46b340 (atol)
+        this.newGameOption = value | 0;           // 0x405937: mov [ebx+0x14], eax
+        if (value < 1) {                      // 0x40593d..0x405944: ecx = 1; cmp eax, ecx; jge 0x405949 (signed)
           this.newGameOption = 1;               // 0x405946: mov [ebx+0x14], ecx
         }
         if (this.newGameOption > 4) {           // 0x405949..0x40594e: cl = 4; cmp [ebx+0x14], ecx; jle 0x405953 (signed)
@@ -187,16 +187,16 @@ export class CAppConfig {
       }
 
       // ---- line 3: field_0x18 (0..0xc8) ----
-      if (!fgets(buf, 0xff, esi)) {    // 0x405953..0x40596a: fgets; je 0x405d7b
-        fclose(esi);                    // 0x405d7b
+      if (!fgets(buf, 0xff, file)) {    // 0x405953..0x40596a: fgets; je 0x405d7b
+        fclose(file);                    // 0x405d7b
         return this.saveConfigFile(path);        // 0x405d87
       }
       if (ugt(strlen(buf), 1)) {        // 0x405970..0x405982: strlen(buf); cmp eax, 1; jbe 0x4059bd
-        eax = strlen(buf);              // 0x405984..0x40598b
-        buf[eax - 1] = 0;                   // 0x405990: mov byte [ebp+eax-0x101], 0
-        eax = atol(buf);              // 0x405998..0x40599f: atol(buf)
-        this.viewInset = eax | 0;           // 0x4059a4: mov [ebx+0x18], eax
-        if (eax < 0) {                      // 0x4059aa..0x4059ae: ecx = 0; cmp eax, ecx; jns 0x4059b3
+        value = strlen(buf);              // 0x405984..0x40598b
+        buf[value - 1] = 0;                   // 0x405990: mov byte [ebp+eax-0x101], 0
+        value = atol(buf);              // 0x405998..0x40599f: atol(buf)
+        this.viewInset = value | 0;           // 0x4059a4: mov [ebx+0x18], eax
+        if (value < 0) {                      // 0x4059aa..0x4059ae: ecx = 0; cmp eax, ecx; jns 0x4059b3
           this.viewInset = 0;               // 0x4059b0: mov [ebx+0x18], ecx
         }
         if (this.viewInset > 0xc8) {        // 0x4059b3..0x4059b8: cl = -0x38 (ecx = 0xc8); cmp [ebx+0x18], ecx; jle (signed)
@@ -205,42 +205,42 @@ export class CAppConfig {
       }
 
       // ---- line 4: address list (" LOCAL <addr>") → sub_405770 ----
-      if (!fgets(buf, 0xff, esi)) {    // 0x4059bd..0x4059d4: fgets; je 0x405d7b
-        fclose(esi);                    // 0x405d7b
+      if (!fgets(buf, 0xff, file)) {    // 0x4059bd..0x4059d4: fgets; je 0x405d7b
+        fclose(file);                    // 0x405d7b
         return this.saveConfigFile(path);        // 0x405d87
       }
       if (ugt(strlen(buf), 0xa)) {      // 0x4059da..0x4059ec: strlen(buf); cmp eax, 0xa; jbe 0x405a1b (unsigned)
-        eax = strlen(buf);              // 0x4059ee..0x4059f5 (add esp, 4 @0x405a02 pops it)
-        buf[eax - 1] = 0;                   // 0x4059fa: mov byte [ebp+eax-0x101], 0
+        value = strlen(buf);              // 0x4059ee..0x4059f5 (add esp, 4 @0x405a02 pops it)
+        buf[value - 1] = 0;                   // 0x4059fa: mov byte [ebp+eax-0x101], 0
         // 0x405a05..0x405a0e: push buf; ecx = ebx; call sub_405770 (ret 4)
         if (this.parseLocalAddressLine(buf) !== 0) {   // 0x405a13..0x405a15: test eax, eax; jne 0x405d7b
-          fclose(esi);                  // 0x405d7b
+          fclose(file);                  // 0x405d7b
           return this.saveConfigFile(path);      // 0x405d87
         }
       }
 
       // ---- line 5: field_0x340 (server name) ----
-      if (!fgets(buf, 0xff, esi)) {    // 0x405a1b..0x405a32: fgets; je 0x405d7b
-        fclose(esi);                    // 0x405d7b
+      if (!fgets(buf, 0xff, file)) {    // 0x405a1b..0x405a32: fgets; je 0x405d7b
+        fclose(file);                    // 0x405d7b
         return this.saveConfigFile(path);        // 0x405d87
       }
       if (ugt(strlen(buf), 2)) {        // 0x405a38..0x405a4a: strlen(buf); cmp eax, 2; jbe 0x405a71 (unsigned)
-        eax = strlen(buf);              // 0x405a4c..0x405a53 (its push is popped by add esp, 4 @0x405a6e)
-        buf[eax - 1] = 0;                   // 0x405a58: mov byte [ebp+eax-0x101], 0
+        value = strlen(buf);              // 0x405a4c..0x405a53 (its push is popped by add esp, 4 @0x405a6e)
+        buf[value - 1] = 0;                   // 0x405a58: mov byte [ebp+eax-0x101], 0
         this.setLocationName(buf);               // 0x405a60..0x405a69: push buf; ecx = ebx; call sub_405f12 (ret 4)
       }
 
       // ---- line 6: field_0x34c (0..0xf) ----
-      if (!fgets(buf, 0xff, esi)) {    // 0x405a71..0x405a88: fgets; je 0x405d7b
-        fclose(esi);                    // 0x405d7b
+      if (!fgets(buf, 0xff, file)) {    // 0x405a71..0x405a88: fgets; je 0x405d7b
+        fclose(file);                    // 0x405d7b
         return this.saveConfigFile(path);        // 0x405d87
       }
       if (ugt(strlen(buf), 1)) {        // 0x405a8e..0x405aa0: strlen(buf); cmp eax, 1; jbe 0x405ae7
-        eax = strlen(buf);              // 0x405aa2..0x405aa9
-        buf[eax - 1] = 0;                   // 0x405aae: mov byte [ebp+eax-0x101], 0
-        eax = atol(buf);              // 0x405ab6..0x405abd: atol(buf)
-        this.soundVolume = eax | 0;          // 0x405ac2: mov [ebx+0x34c], eax
-        if (eax < 0) {                      // 0x405acb..0x405acf: cmp eax, 0; jns 0x405ad7
+        value = strlen(buf);              // 0x405aa2..0x405aa9
+        buf[value - 1] = 0;                   // 0x405aae: mov byte [ebp+eax-0x101], 0
+        value = atol(buf);              // 0x405ab6..0x405abd: atol(buf)
+        this.soundVolume = value | 0;          // 0x405ac2: mov [ebx+0x34c], eax
+        if (value < 0) {                      // 0x405acb..0x405acf: cmp eax, 0; jns 0x405ad7
           this.soundVolume = 0;              // 0x405ad1: mov [ebx+0x34c], ecx (= 0)
         }
         if (this.soundVolume > 0xf) {        // 0x405ad7..0x405adf: cl = 0xf; cmp [ebx+0x34c], ecx; jle (signed)
@@ -249,16 +249,16 @@ export class CAppConfig {
       }
 
       // ---- line 7: field_0x350 (0..0xf) ----
-      if (!fgets(buf, 0xff, esi)) {    // 0x405ae7..0x405afe: fgets; je 0x405d7b
-        fclose(esi);                    // 0x405d7b
+      if (!fgets(buf, 0xff, file)) {    // 0x405ae7..0x405afe: fgets; je 0x405d7b
+        fclose(file);                    // 0x405d7b
         return this.saveConfigFile(path);        // 0x405d87
       }
       if (ugt(strlen(buf), 1)) {        // 0x405b04..0x405b16: strlen(buf); cmp eax, 1; jbe 0x405b5d
-        eax = strlen(buf);              // 0x405b18..0x405b1f
-        buf[eax - 1] = 0;                   // 0x405b24: mov byte [ebp+eax-0x101], 0
-        eax = atol(buf);              // 0x405b2c..0x405b33: atol(buf)
-        this.musicVolume = eax | 0;          // 0x405b38: mov [ebx+0x350], eax
-        if (eax < 0) {                      // 0x405b41..0x405b45: cmp eax, 0; jns 0x405b4d
+        value = strlen(buf);              // 0x405b18..0x405b1f
+        buf[value - 1] = 0;                   // 0x405b24: mov byte [ebp+eax-0x101], 0
+        value = atol(buf);              // 0x405b2c..0x405b33: atol(buf)
+        this.musicVolume = value | 0;          // 0x405b38: mov [ebx+0x350], eax
+        if (value < 0) {                      // 0x405b41..0x405b45: cmp eax, 0; jns 0x405b4d
           this.musicVolume = 0;              // 0x405b47: mov [ebx+0x350], ecx (= 0)
         }
         if (this.musicVolume > 0xf) {        // 0x405b4d..0x405b55: cl = 0xf; cmp [ebx+0x350], ecx; jle (signed)
@@ -267,15 +267,15 @@ export class CAppConfig {
       }
 
       // ---- line 8: field_0x354[0..4] ----
-      if (!fgets(buf, 0xff, esi)) {    // 0x405b5d..0x405b74: fgets; je 0x405d7b
-        fclose(esi);                    // 0x405d7b
+      if (!fgets(buf, 0xff, file)) {    // 0x405b5d..0x405b74: fgets; je 0x405d7b
+        fclose(file);                    // 0x405d7b
         return this.saveConfigFile(path);        // 0x405d87
       }
       if (ugt(strlen(buf), 8)) {        // 0x405b7a..0x405b8c: strlen(buf); cmp eax, 8; jbe 0x405bd9 (unsigned)
         // 0x405b8e..0x405b95: push buf; call sub_469274 — this push (= &buf) is NOT popped before the sscanf
         // below, so it becomes sscanf's 8th argument, i.e. the pointer for the 6th "%ld" (CApp.md §4.1).
-        eax = strlen(buf);
-        buf[eax - 1] = 0;                   // 0x405b9a: mov byte [ebp+eax-0x101], 0
+        value = strlen(buf);
+        buf[value - 1] = 0;                   // 0x405b9a: mov byte [ebp+eax-0x101], 0
         // 0x405ba2..0x405bd1: push &+0x364; &+0x360; &+0x35c; &+0x358; &+0x354; push 0x4765cc
         // ("%ld %ld %ld %ld %ld %ld"); push buf; call sub_46a404 (sscanf); add esp, 0x20 (7 args + leftover slot)
         sscanf(buf, 0x4765cc,
@@ -285,14 +285,14 @@ export class CAppConfig {
       }
 
       // ---- line 9: field_0x3b8 (0..0x14) ----
-      if (!fgets(buf, 0xff, esi)) {    // 0x405bd9..0x405bf0: fgets; je 0x405d7b
-        fclose(esi);                    // 0x405d7b
+      if (!fgets(buf, 0xff, file)) {    // 0x405bd9..0x405bf0: fgets; je 0x405d7b
+        fclose(file);                    // 0x405d7b
         return this.saveConfigFile(path);        // 0x405d87
       }
       if (strlen(buf) !== 0) {          // 0x405bf6..0x405c07: strlen(buf); test eax, eax; je 0x405c3d
-        eax = atol(buf);              // 0x405c09..0x405c10: atol(buf) (no newline strip on this line)
-        this.currentEpisode = eax | 0;          // 0x405c15: mov [ebx+0x3b8], eax
-        if (eax < 0) {                      // 0x405c1e..0x405c22: cmp eax, 0; jns 0x405c2a
+        value = atol(buf);              // 0x405c09..0x405c10: atol(buf) (no newline strip on this line)
+        this.currentEpisode = value | 0;          // 0x405c15: mov [ebx+0x3b8], eax
+        if (value < 0) {                      // 0x405c1e..0x405c22: cmp eax, 0; jns 0x405c2a
           this.currentEpisode = 0;              // 0x405c24: mov [ebx+0x3b8], ecx (= 0)
         }
         if (this.currentEpisode >= 0x15) {      // 0x405c2a..0x405c31: cmp dword [ebx+0x3b8], 0x15; jl 0x405c3d (signed)
@@ -301,23 +301,23 @@ export class CAppConfig {
       }
 
       // ---- line 10: field_0x412[0..3] ----
-      if (!fgets(buf, 0xff, esi)) {    // 0x405c3d..0x405c54: fgets; je 0x405d58
+      if (!fgets(buf, 0xff, file)) {    // 0x405c3d..0x405c54: fgets; je 0x405d58
         this.usageCounters[3] = 0x64;          // 0x405d58: mov word [ebx+0x418], 0x64
-        fclose(esi);                    // 0x405d61..0x405d62: fclose(esi)
+        fclose(file);                    // 0x405d61..0x405d62: fclose(esi)
         return this.saveConfigFile(path);        // 0x405d6a..0x405d6d
       }
       if (strlen(buf) !== 0) {          // 0x405c5a..0x405c6b: strlen(buf); test eax, eax; je 0x405cb9
-        eax = strlen(buf);              // 0x405c6d..0x405c74 (popped by add esp, 4 @0x405c81)
-        buf[eax - 1] = 0;                   // 0x405c79: mov byte [ebp+eax-0x101], 0
+        value = strlen(buf);              // 0x405c6d..0x405c74 (popped by add esp, 4 @0x405c81)
+        buf[value - 1] = 0;                   // 0x405c79: mov byte [ebp+eax-0x101], 0
         // 0x405c84..0x405cac: push &+0x418; &+0x416; &+0x414; &+0x412; push 0x4765e4 ("%d %d %d %d");
         // push buf; call sub_46a404 (sscanf). Each %d stores 32 bits through an int16 slot (CApp.md §4.1):
         // the high half overwrites the next word; for +0x418 that is field_0x41a[0].
-        eax = sscanf(buf, 0x4765e4,
+        value = sscanf(buf, 0x4765e4,
           spill16Ref(this.usageCounters, 0, this.usageCounters, 1),
           spill16Ref(this.usageCounters, 1, this.usageCounters, 2),
           spill16Ref(this.usageCounters, 2, this.usageCounters, 3),
           spill16Ref(this.usageCounters, 3, this.usageFlags, 0));
-        if (eax !== 4) {                    // 0x405cb4..0x405cb7: cmp eax, 4; je 0x405cc2
+        if (value !== 4) {                    // 0x405cb4..0x405cb7: cmp eax, 4; je 0x405cc2
           this.usageCounters[3] = 0x64;        // 0x405cb9: mov word [ebx+0x418], 0x64
         }
       } else {
@@ -325,20 +325,20 @@ export class CAppConfig {
       }
 
       // ---- line 11: field_0x3bc ----
-      if (!fgets(buf, 0xff, esi)) {    // 0x405cc2..0x405cd9: fgets; je 0x405d7b
-        fclose(esi);                    // 0x405d7b
+      if (!fgets(buf, 0xff, file)) {    // 0x405cc2..0x405cd9: fgets; je 0x405d7b
+        fclose(file);                    // 0x405d7b
         return this.saveConfigFile(path);        // 0x405d87
       }
       if (strlen(buf) !== 0) {          // 0x405cdf..0x405cf0: strlen(buf); test eax, eax; je 0x405d33
-        eax = strlen(buf);              // 0x405cf2..0x405cf9 (popped by add esp, 4 @0x405d06)
-        buf[eax - 1] = 0;                   // 0x405cfe: mov byte [ebp+eax-0x101], 0
+        value = strlen(buf);              // 0x405cf2..0x405cf9 (popped by add esp, 4 @0x405d06)
+        buf[value - 1] = 0;                   // 0x405cfe: mov byte [ebp+eax-0x101], 0
         // 0x405d09..0x405d1c: push &+0x3bc; push 0x4765f0 ("%d"); push buf; call sub_46a404 (sscanf)
-        eax = sscanf(buf, 0x4765f0, ref(this, 'field_0x3bc'));
-        if (eax !== 1) {                    // 0x405d24..0x405d27: cmp eax, 1; je 0x405d33
+        value = sscanf(buf, 0x4765f0, ref(this, 'field_0x3bc'));
+        if (value !== 1) {                    // 0x405d24..0x405d27: cmp eax, 1; je 0x405d33
           this.highestEpisode = 0;              // 0x405d29: mov dword [ebx+0x3bc], 0
         }
       }
-      fclose(esi);                      // 0x405d33..0x405d34: push esi; call sub_46ae64 (fclose)
+      fclose(file);                      // 0x405d33..0x405d34: push esi; call sub_46ae64 (fclose)
       return 0;                             // 0x405d3c: xor eax, eax
     }
 
@@ -353,32 +353,32 @@ export class CAppConfig {
         return 1;                           // 0x405daa: mov eax, 1
       }
       // 0x405db5..0x405dbd: push 0x4765f3 ("w"); push [ebp+8]; call sub_46af58 (fopen)
-      const esi = fopen(path, 0x4765f3);
-      if (!esi) {                           // 0x405dc5..0x405dc9: test esi, esi; jne 0x405dd6
+      const file = fopen(path, 0x4765f3);
+      if (!file) {                           // 0x405dc5..0x405dc9: test esi, esi; jne 0x405dd6
         return 2;                           // 0x405dcb: mov eax, 2
       }
-      fprintf(esi, 0x4765fa, this.playerName);       // 0x405dd6..0x405ddd: fprintf(esi, "%s\n", this)
-      fprintf(esi, 0x4765f5, this.newGameOption);      // 0x405de2..0x405deb: fprintf(esi, "%ld\n", [ebx+0x14])
-      fprintf(esi, 0x4765f5, this.viewInset);      // 0x405df0..0x405df9: fprintf(esi, "%ld\n", [ebx+0x18])
+      fprintf(file, 0x4765fa, this.playerName);       // 0x405dd6..0x405ddd: fprintf(esi, "%s\n", this)
+      fprintf(file, 0x4765f5, this.newGameOption);      // 0x405de2..0x405deb: fprintf(esi, "%ld\n", [ebx+0x14])
+      fprintf(file, 0x4765f5, this.viewInset);      // 0x405df0..0x405df9: fprintf(esi, "%ld\n", [ebx+0x18])
       if (this.localAddress[0] !== 0) {       // 0x405e01..0x405e08: cmp byte [ebx+0x368], 0; je 0x405e21
-        fprintf(esi, 0x4765fe, this.localAddress);   // 0x405e0a..0x405e17: fprintf(esi, " LOCAL %s\n", this+0x368)
+        fprintf(file, 0x4765fe, this.localAddress);   // 0x405e0a..0x405e17: fprintf(esi, " LOCAL %s\n", this+0x368)
       } else {
-        fprintf(esi, 0x476609);          // 0x405e21..0x405e27: fprintf(esi, "\n")
+        fprintf(file, 0x476609);          // 0x405e21..0x405e27: fprintf(esi, "\n")
       }
-      fprintf(esi, 0x4765fa, this.locationName);     // 0x405e2f..0x405e3c: fprintf(esi, "%s\n", this+0x340)
-      fprintf(esi, 0x4765f5, this.soundVolume);     // 0x405e41..0x405e4d: fprintf(esi, "%ld\n", [ebx+0x34c])
-      fprintf(esi, 0x4765f5, this.musicVolume);     // 0x405e52..0x405e5e: fprintf(esi, "%ld\n", [ebx+0x350])
+      fprintf(file, 0x4765fa, this.locationName);     // 0x405e2f..0x405e3c: fprintf(esi, "%s\n", this+0x340)
+      fprintf(file, 0x4765f5, this.soundVolume);     // 0x405e41..0x405e4d: fprintf(esi, "%ld\n", [ebx+0x34c])
+      fprintf(file, 0x4765f5, this.musicVolume);     // 0x405e52..0x405e5e: fprintf(esi, "%ld\n", [ebx+0x350])
       // 0x405e63..0x405e87: push [+0x364],[+0x360],[+0x35c],[+0x358],[+0x354]; push 0x47661c
       // ("%ld %ld %ld %ld %ld\n"); push esi; call sub_46950c
-      fprintf(esi, 0x47661c, this.commSettings[0], this.commSettings[1], this.commSettings[2],
+      fprintf(file, 0x47661c, this.commSettings[0], this.commSettings[1], this.commSettings[2],
         this.commSettings[3], this.commSettings[4]);
-      fprintf(esi, 0x4765f5, this.currentEpisode);     // 0x405e8c..0x405e98: fprintf(esi, "%ld\n", [ebx+0x3b8])
+      fprintf(file, 0x4765f5, this.currentEpisode);     // 0x405e8c..0x405e98: fprintf(esi, "%ld\n", [ebx+0x3b8])
       // 0x405e9d..0x405ec3: movsx [+0x418],[+0x416],[+0x414],[+0x412] (sign-extended words);
       // push 0x47660f ("%d %d %d %d\n"); push esi; call sub_46950c
-      fprintf(esi, 0x47660f, i16(this.usageCounters[0]), i16(this.usageCounters[1]),
+      fprintf(file, 0x47660f, i16(this.usageCounters[0]), i16(this.usageCounters[1]),
         i16(this.usageCounters[2]), i16(this.usageCounters[3]));
-      fprintf(esi, 0x47660b, this.highestEpisode);     // 0x405ec8..0x405ed4: fprintf(esi, "%d\n", [ebx+0x3bc])
-      fclose(esi);                      // 0x405ed9..0x405eda: fclose(esi)
+      fprintf(file, 0x47660b, this.highestEpisode);     // 0x405ec8..0x405ed4: fprintf(esi, "%d\n", [ebx+0x3bc])
+      fclose(file);                      // 0x405ed9..0x405eda: fclose(esi)
       return 0;                             // 0x405ee2: xor eax, eax
     }
 
@@ -393,9 +393,9 @@ export class CAppConfig {
       // 0x405f25..0x405f31: push ebx; call sub_469274 (strlen); cmp eax, 9; ja 0x405f49 (unsigned)
       if (ugt(strlen(name), 9)) {
         // 0x405f49..0x405f53: push 9; push ebx; push esi+0x340; call sub_469170 (strncpy)
-        const eax = strncpy(this.locationName, name, 9);
+        const dest = strncpy(this.locationName, name, 9);
         this.locationName[9] = 0;             // 0x405f58: mov byte [esi+0x349], 0
-        return eax;                         // eax = strncpy result (dst)
+        return dest;                         // eax = strncpy result (dst)
       }
       // 0x405f33..0x405f3b: push ebx; push esi+0x340; call sub_469210 (strcpy)
       return strcpy(this.locationName, name);   // eax = strcpy result (dst)
@@ -413,9 +413,9 @@ export class CAppConfig {
       // 0x405fda..0x405fe6: push ebx; call sub_469274 (strlen); cmp eax, 0x13; ja 0x405ff8 (unsigned)
       if (ugt(strlen(name), 0x13)) {
         // 0x405ff8..0x405ffc: push 0x13; push ebx; push esi; call sub_469170 (strncpy)
-        const eax = strncpy(this.playerName, name, 0x13);
+        const dest = strncpy(this.playerName, name, 0x13);
         this.playerName[0x13] = 0;            // 0x406001: mov byte [esi+0x13], 0
-        return eax;                         // eax = strncpy result (dst)
+        return dest;                         // eax = strncpy result (dst)
       }
       // 0x405fe8..0x405fea: push ebx; push esi; call sub_469210 (strcpy)
       return strcpy(this.playerName, name);     // eax = strcpy result (dst)
@@ -556,18 +556,18 @@ export class CAppConfig {
     // __thiscall (ecx = this), 1 stack slot (ret 4): arg2 = index. Returns dword [this+0x354+4*i] (i > 5 → i = 0).
     /** Returns comm tuning value index (0..5, >5 -> 0) from the int array at +0x354. */
     getCommSetting(index: any): any {
-      let edx: any = index;                       // 0x41f017: mov edx, [ebp+8]
-      if (!(edx <= 5)) {                    // 0x41f01a..0x41f01d: cmp edx, 5; jle 0x41f021 (signed)
-        edx = 0;                            // 0x41f01f: xor edx, edx
+      let slot: any = index;                       // 0x41f017: mov edx, [ebp+8]
+      if (!(slot <= 5)) {                    // 0x41f01a..0x41f01d: cmp edx, 5; jle 0x41f021 (signed)
+        slot = 0;                            // 0x41f01f: xor edx, edx
       }
       // 0x41f021..0x41f024: eax = this; mov eax, dword [eax+4*edx+0x354]
-      if (edx === 5) {
+      if (slot === 5) {
         // CApp.md §4.1 overlap: i = 5 reads bytes +0x368..+0x36b (field_0x368[0..3]) as a little-endian dword.
         return rd32(this.localAddress, 0);
       }
       // UNVERIFIED: a negative index reads before field_0x354 (fields +0x350, +0x34c, ...); ported literally as
       // arr[idx]. All known callers (0x41ce0e..0x41cfdb) pass constants 0..4.
-      return this.commSettings[edx];
+      return this.commSettings[slot];
     }
 
     // Original: sub_4268d0 at 0x4268d0

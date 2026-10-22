@@ -59,23 +59,23 @@ export class CRoad extends CStaticObject {
       // pops nothing (plain `ret` at 0x402990), so the pushed 4, 0 stay on the stack and become the
       // stack args of the following call [esi.vt+0x0] (CObList sub_4169b0, ret 8).
       // sub_402980's own ABI is (ecx) only, so it is called with arg1 alone (the pushes are not its params).
-      const esi = this.getOccupantList();
+      const list = this.getOccupantList();
       // 0x432e2b..0x432e31: esi = eax; ecx = esi; call [vt+0x0] (no new pushes: args are the leftover 4, 0)
-      let ebx: any = esi.seek(4, 0);
-      if (!ebx) {                     // 0x432e33..0x432e37: ebx = eax; test ebx, ebx; jne 0x432e46
+      let occupant: any = list.seek(4, 0);
+      if (!occupant) {                     // 0x432e33..0x432e37: ebx = eax; test ebx, ebx; jne 0x432e46
         return 1;                     // 0x432e39: mov eax, 0x1
       }
       for (;;) {
         // 0x432e46..0x432e4f: ecx = ebx; call [vt+0x54]; test eax, eax; je 0x432e69
-        if (ebx.isAlive()) {
+        if (occupant.isAlive()) {
           // 0x432e51..0x432e5d: ecx = ebx; call [vt+0x11c]; test eax, eax; je 0x432e69
-          if (ebx.isUnderAttack()) {
+          if (occupant.isUnderAttack()) {
             return 0;                 // 0x432e5f: xor eax, eax
           }
         }
         // 0x432e69..0x432e71: push 0; push 5; ecx = esi; call [vt+0x0]
-        ebx = esi.seek(5, 0);
-        if (!ebx) {                   // 0x432e73..0x432e79: ebx = eax; test ebx, ebx; jne 0x432e46; jmp 0x432e39
+        occupant = list.seek(5, 0);
+        if (!occupant) {                   // 0x432e73..0x432e79: ebx = eax; test ebx, ebx; jne 0x432e46; jmp 0x432e39
           return 1;                   // 0x432e39: mov eax, 0x1
         }
       }
@@ -84,9 +84,9 @@ export class CRoad extends CStaticObject {
     // Original: sub_420b70 at 0x420b70
     // ctor: thiscall (this, s0, s1), ret 8 (0x420b8d).
     /** Constructor (CRoad). */
-    initRoad(arg2: any, arg3: any): any {
+    initRoad(world: any, packedPos: any): any {
       // 0x420b76..0x420b7e: push [ebp+0xc]; push [ebp+8]; ecx = this; call sub_4027e0 (CStaticObject ctor)
-      this.initStaticObject(arg2, arg3);
+      this.initStaticObject(world, packedPos);
       setClass(this, CRoad);        // 0x420b83: mov dword [ebx], 0x47d0bc
       return this;                    // 0x420b89: mov eax, ebx
     }

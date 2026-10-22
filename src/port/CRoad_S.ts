@@ -33,9 +33,9 @@ export class CRoad_S extends CRoad {
     // Original: sub_420b90 at 0x420b90
     // ctor: thiscall (this, s0, s1), ret 8 (0x420bad).
     /** Constructor (CRoad_S). */
-    initRoadS(arg2: any, arg3: any): any {
+    initRoadS(world: any, packedPos: any): any {
       // 0x420b96..0x420b9e: push [ebp+0xc]; push [ebp+8]; ecx = this; call sub_420b70 (CRoad ctor)
-      this.initRoad(arg2, arg3);
+      this.initRoad(world, packedPos);
       setClass(this, CRoad_S);        // 0x420ba3: mov dword [ebx], 0x47d230
       return this;                    // 0x420ba9: mov eax, ebx
     }

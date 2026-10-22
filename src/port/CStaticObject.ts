@@ -48,8 +48,8 @@ export class CStaticObject extends CMapObject {
     /** Returns the first object in the child/occupant list, or 0. */
     getFirstOccupant(): any {
       // 0x402b67..0x402b77: push 0; push 4; ecx = this+0x2c; eax = [this+0x2c]; call [eax] (CObList vt+0, ret 8)
-      const ecx = this.occupants;
-      return ecx.seek(4, 0);
+      const list = this.occupants;
+      return list.seek(4, 0);
     }
 
     // Original: sub_402b90 at 0x402b90
@@ -140,32 +140,32 @@ export class CStaticObject extends CMapObject {
     // Original: sub_438bb1 at 0x438bb1
     // vtable slot +0xa8: thiscall (this, ctile, x, y), ret 0xc (0x438c1b).
     drawSprite(tileDrawer: any, x: any, y: any): any {
-      let eax: any = this.isVisible();     // 0x438bb8..0x438bbc: ecx = this; call [vt+0xdc]
-      if (eax === 0) {                       // 0x438bc2..0x438bc4: test eax, eax; je 0x438c18
-        return eax;
+      let result: any = this.isVisible();     // 0x438bb8..0x438bbc: ecx = this; call [vt+0xdc]
+      if (result === 0) {                       // 0x438bc2..0x438bc4: test eax, eax; je 0x438c18
+        return result;
       }
       // 0x438bc6..0x438bd0: push 0; push 4; ecx = this+0x2c; call [[this+0x2c]] (CObList vt+0, ret 8)
       const list = this.occupants;
-      const esi = list.seek(4, 0);
+      const occupant = list.seek(4, 0);
       // 0x438bd4..0x438bd9: push -1; push [ebp+0x10]; push [ebp+0xc] — these stay on the stack as
       // args 4,3,2 of sub_437780: every CStaticObject-family vt+0x68 is `ret` with no stack args
       // (sub_438623, sub_4025f0, sub_403370, sub_415258, sub_420990, sub_420a80, sub_422158, sub_429d30,
       // sub_432df0, sub_43c490; mobiles sub_438623/sub_42d8d0/sub_424030/sub_445bb4).
-      const ax = this.getSpriteId();    // 0x438bdc..0x438be0: ecx = this; call [vt+0x68]
+      const spriteId = this.getSpriteId();    // 0x438bdc..0x438be0: ecx = this; call [vt+0x68]
       // 0x438be3..0x438be8: cwde; push eax; ecx = [ebp+8]; call sub_437780 (ret 0x10)
-      eax = tileDrawer.drawSprite(i16(ax), x, y, -1);
-      if (esi === 0) {                       // 0x438bed..0x438bef: test esi, esi; je 0x438c18
-        return eax;
+      result = tileDrawer.drawSprite(i16(spriteId), x, y, -1);
+      if (occupant === 0) {                       // 0x438bed..0x438bef: test esi, esi; je 0x438c18
+        return result;
       }
-      eax = esi.isVisible();           // 0x438bf1..0x438bf5: ecx = esi; call [vt+0xdc]
-      if (eax === 0) {                       // 0x438bfb..0x438bfd: test eax, eax; je 0x438c18
-        return eax;
+      result = occupant.isVisible();           // 0x438bf1..0x438bf5: ecx = esi; call [vt+0xdc]
+      if (result === 0) {                       // 0x438bfb..0x438bfd: test eax, eax; je 0x438c18
+        return result;
       }
       // 0x438bff..0x438c04: push -1; push [ebp+0x10]; push [ebp+0xc] (left for sub_437780, as above)
-      const ax2 = esi.getSpriteId();     // 0x438c07..0x438c0b: ecx = esi; call [vt+0x68]
+      const ax2 = occupant.getSpriteId();     // 0x438c07..0x438c0b: ecx = esi; call [vt+0x68]
       // 0x438c0e..0x438c13: cwde; push eax; ecx = [ebp+8]; call sub_437780
-      eax = tileDrawer.drawSprite(i16(ax2), x, y, -1);
-      return eax;                            // 0x438c18..0x438c1b
+      result = tileDrawer.drawSprite(i16(ax2), x, y, -1);
+      return result;                            // 0x438c18..0x438c1b
     }
 
     // Original: sub_438c20 at 0x438c20
@@ -182,10 +182,10 @@ export class CStaticObject extends CMapObject {
       const v30 = localRef(0);               // [ebp-0x30]
       const v2c = localRef(0);               // [ebp-0x2c]
       let v3c: any;                               // [ebp-0x3c] (dword = {lo16 [ebp-0x3c], hi16 [ebp-0x3a]})
-      let eax: any, esi: any, obj: any, idx: any, list: any;
+      let result: any, occList: any, obj: any, idx: any, list: any;
       // 0x438c2b..0x438c35: push 0; push 8; ecx = this+0x2c; call [[this+0x2c]] (CObList vt+0, ret 8)
       list = this.occupants;
-      let ebx: any = list.seek(8, 0);
+      let occupant: any = list.seek(8, 0);
       // 0x438c39..0x438c41: push -1; push [ebp+0x10]; push [ebp+0xc]; push [ebp+0x14]
       // 0x438c44..0x438c49: ecx = [this+0x40]; call [vt+0x174]
       // Stack sharing: the parent is always a CCityBlock (vtable 0x47cf28), whose vt+0x174 is sub_420790
@@ -205,12 +205,12 @@ export class CStaticObject extends CMapObject {
       // ret 8) or a CBusinessBuilding (sub_421c80 plain ret). A NULL parent (esi = 0 at 0x43aad3) faults in the
       // original at 0x438c47 (mov edx, [ecx] with ecx = 0). Here it throws a TypeError at the same point.
       const parent = this.parentBlock;
-      eax = parent.getCellSpriteIndex(blockSpriteArg);
-      tileDrawer.drawSprite(i16(eax), x, y, -1); // 0x438c4f..0x438c54: cwde; push eax; ecx = [ebp+8]; call sub_437780
-      eax = this.getKind();          // 0x438c59..0x438c5d: ecx = this; call [vt+0] (GetKind)
-      if (eax === 2) {                       // 0x438c5f..0x438c62: cmp eax, 2; jne 0x438f9d
-        eax = this.isVisible();       // 0x438c68..0x438c6c: call [vt+0xdc]
-        if (eax === 0) {                     // 0x438c72..0x438c74: test eax, eax; jne 0x438c8d
+      result = parent.getCellSpriteIndex(blockSpriteArg);
+      tileDrawer.drawSprite(i16(result), x, y, -1); // 0x438c4f..0x438c54: cwde; push eax; ecx = [ebp+8]; call sub_437780
+      result = this.getKind();          // 0x438c59..0x438c5d: ecx = this; call [vt+0] (GetKind)
+      if (result === 2) {                       // 0x438c5f..0x438c62: cmp eax, 2; jne 0x438f9d
+        result = this.isVisible();       // 0x438c68..0x438c6c: call [vt+0xdc]
+        if (result === 0) {                     // 0x438c72..0x438c74: test eax, eax; jne 0x438c8d
           // 0x438c76..0x438c83: push -1; push [ebp+0x10]; push [ebp+0xc]; push 0x49; ecx = [ebp+8]; call sub_437780
           tileDrawer.drawSprite(0x49, x, y, -1);
           // 0x438c88: jmp 0x438f9d
@@ -293,23 +293,23 @@ export class CStaticObject extends CMapObject {
       }
       // 0x438f9d..0x438fa9: [ebp-0x3c] = word [this+0x28]; [ebp-0x3a] = word [this+0x2a] (dead store, overwritten at 0x438fbb)
       v3c = pack16(lo16s(this.cellPos), hi16s(this.cellPos));
-      if (ebx !== 0) {                       // 0x438fad..0x438faf: test ebx, ebx; jne 0x439288
+      if (occupant !== 0) {                       // 0x438fad..0x438faf: test ebx, ebx; jne 0x439288
         // --- own key-8 children: draw those whose two vt+0x154 points coincide ---
-        esi = this.occupants;               // 0x439288: lea esi, [edi+0x2c]
+        occList = this.occupants;               // 0x439288: lea esi, [edi+0x2c]
         do {
           // 0x43928b..0x439299: push 0; push &[ebp-0x34]; push &[ebp-0x38]; ecx = ebx; call [vt+0x154]
-          ebx.getDrawOffset(v38, v34, 0);
+          occupant.getDrawOffset(v38, v34, 0);
           // 0x43929f..0x4392ad: push 1; push &[ebp-0x2c]; push &[ebp-0x30]; ecx = ebx; call [vt+0x154]
-          ebx.getDrawOffset(v30, v2c, 1);
+          occupant.getDrawOffset(v30, v2c, 1);
           // 0x4392b3..0x4392c1: cmp [ebp-0x38], [ebp-0x30]; jne; cmp [ebp-0x34], [ebp-0x2c]; jne 0x4392d9
           if (v38.get() === v30.get() && v34.get() === v2c.get()) {
             // 0x4392c3..0x4392d3: push [ebp+0x18]; push [ebp+0x10]; push [ebp+0xc]; push [ebp+8]; call [vt+0x148]
-            ebx.drawMobile(tileDrawer, x, y, animate);
+            occupant.drawMobile(tileDrawer, x, y, animate);
           }
           // 0x4392d9..0x4392e1: push 0; push 6; ecx = esi; call [[esi]] (CObList vt+0)
-          eax = esi.seek(6, 0);
-          ebx = eax;                         // 0x4392e3: mov ebx, eax
-        } while (ebx !== 0);                 // 0x4392e5..0x4392e7: test ebx, ebx; jne 0x43928b
+          result = occList.seek(6, 0);
+          occupant = result;                         // 0x4392e3: mov ebx, eax
+        } while (occupant !== 0);                 // 0x4392e5..0x4392e7: test ebx, ebx; jne 0x43928b
         // 0x4392e9: jmp 0x438fb5
       }
       // --- neighbour cell (x-1, y): children whose v38 < v30 and v34 < v2c ---
@@ -320,20 +320,20 @@ export class CStaticObject extends CMapObject {
         // sub_43ab00 ret 4, CWorld vt+4 sub_43ab22 ret 4, every vt+0x88 implementation is plain ret)
         idx = this.world.getCellObjectId(v3c);               // 0x438fd6..0x438fdc: push [ebp-0x3c]; ecx = [this+8]
         obj = this.world.getObjectById(idx); // 0x438fe1..0x438fe7: push eax; ecx = [this+8]; call [vt+4]
-        esi = obj.getOccupantList();                         // 0x438fea..0x438ff4: ecx = eax; call [vt+0x88]; esi = eax
-        eax = esi.seek(8, 0);                    // 0x438ff6..0x438ffa: ecx = esi; call [[esi]] (args from 0x438fd2/0x438fd4)
-        ebx = eax;                                           // 0x438ffc: mov ebx, eax
-        if (ebx !== 0) {                                     // 0x438ffe..0x439000: test ebx, ebx; je 0x439060
+        occList = obj.getOccupantList();                         // 0x438fea..0x438ff4: ecx = eax; call [vt+0x88]; esi = eax
+        result = occList.seek(8, 0);                    // 0x438ff6..0x438ffa: ecx = esi; call [[esi]] (args from 0x438fd2/0x438fd4)
+        occupant = result;                                           // 0x438ffc: mov ebx, eax
+        if (occupant !== 0) {                                     // 0x438ffe..0x439000: test ebx, ebx; je 0x439060
           do {
-            ebx.getDrawOffset(v38, v34, 0);             // 0x439002..0x439010
-            ebx.getDrawOffset(v30, v2c, 1);             // 0x439016..0x439024
+            occupant.getDrawOffset(v38, v34, 0);             // 0x439002..0x439010
+            occupant.getDrawOffset(v30, v2c, 1);             // 0x439016..0x439024
             // 0x43902a..0x439038: cmp [ebp-0x38], [ebp-0x30]; jge; cmp [ebp-0x34], [ebp-0x2c]; jge 0x439050
             if (v38.get() < v30.get() && v34.get() < v2c.get()) {
-              ebx.drawMobile(tileDrawer, x, y, animate); // 0x43903a..0x43904a
+              occupant.drawMobile(tileDrawer, x, y, animate); // 0x43903a..0x43904a
             }
-            eax = esi.seek(6, 0);                // 0x439050..0x439058: push 0; push 6; call [[esi]]
-            ebx = eax;                                       // 0x43905a
-          } while (ebx !== 0);                               // 0x43905c..0x43905e: jne 0x439002
+            result = occList.seek(6, 0);                // 0x439050..0x439058: push 0; push 6; call [[esi]]
+            occupant = result;                                       // 0x43905a
+          } while (occupant !== 0);                               // 0x43905c..0x43905e: jne 0x439002
         }
       }
       // --- neighbour cell (x, y-1): children whose v38 > v30 and v34 < v2c ---
@@ -343,103 +343,103 @@ export class CStaticObject extends CMapObject {
         // 0x43907b..0x43907d: push 0; push 8 — consumed by the CObList vt+0 call at 0x4390a3 (stack sharing)
         idx = this.world.getCellObjectId(v3c);               // 0x43907f..0x439085
         obj = this.world.getObjectById(idx); // 0x43908a..0x439090
-        esi = obj.getOccupantList();                         // 0x439093..0x43909d
-        eax = esi.seek(8, 0);                    // 0x43909f..0x4390a3
-        ebx = eax;                                           // 0x4390a5
-        if (ebx !== 0) {                                     // 0x4390a7..0x4390a9: je 0x439109
+        occList = obj.getOccupantList();                         // 0x439093..0x43909d
+        result = occList.seek(8, 0);                    // 0x43909f..0x4390a3
+        occupant = result;                                           // 0x4390a5
+        if (occupant !== 0) {                                     // 0x4390a7..0x4390a9: je 0x439109
           do {
-            ebx.getDrawOffset(v38, v34, 0);             // 0x4390ab..0x4390b9
-            ebx.getDrawOffset(v30, v2c, 1);             // 0x4390bf..0x4390cd
+            occupant.getDrawOffset(v38, v34, 0);             // 0x4390ab..0x4390b9
+            occupant.getDrawOffset(v30, v2c, 1);             // 0x4390bf..0x4390cd
             // 0x4390d3..0x4390e1: cmp [ebp-0x38], [ebp-0x30]; jle; cmp [ebp-0x34], [ebp-0x2c]; jge 0x4390f9
             if (v38.get() > v30.get() && v34.get() < v2c.get()) {
-              ebx.drawMobile(tileDrawer, x, y, animate); // 0x4390e3..0x4390f3
+              occupant.drawMobile(tileDrawer, x, y, animate); // 0x4390e3..0x4390f3
             }
-            eax = esi.seek(6, 0);                // 0x4390f9..0x439101
-            ebx = eax;                                       // 0x439103
-          } while (ebx !== 0);                               // 0x439105..0x439107: jne 0x4390ab
+            result = occList.seek(6, 0);                // 0x4390f9..0x439101
+            occupant = result;                                       // 0x439103
+          } while (occupant !== 0);                               // 0x439105..0x439107: jne 0x4390ab
         }
       }
       // --- neighbour cell (x+1, y): children whose v38 > v30 and v34 > v2c ---
       // 0x439109..0x439117: ax = word [this+0x28]; inc ax; [ebp-0x3c] = ax; [ebp-0x3a] = word [this+0x2a]
       v3c = pack16(lo16s(this.cellPos) + 1, hi16s(this.cellPos));
       // 0x43911b..0x439123: lea eax,[edi+8]; ecx = [eax]; [ebp-8] = eax; call sub_414cd0 (returns ax)
-      eax = this.world.getMapWidth();
-      if (i16(eax) > lo16s(v3c)) {           // 0x439128..0x43912c: cmp ax, word [ebp-0x3c]; jle 0x4391c4 (signed 16)
+      result = this.world.getMapWidth();
+      if (i16(result) > lo16s(v3c)) {           // 0x439128..0x43912c: cmp ax, word [ebp-0x3c]; jle 0x4391c4 (signed 16)
         // 0x439132..0x439134: push 0; push 8 — consumed by the CObList vt+0 call at 0x43915e (stack sharing)
         idx = this.world.getCellObjectId(v3c);               // 0x439136..0x43913e
         obj = this.world.getObjectById(idx); // 0x439143..0x43914b
-        esi = obj.getOccupantList();                         // 0x43914e..0x439158
-        eax = esi.seek(8, 0);                    // 0x43915a..0x43915e
-        ebx = eax;                                           // 0x439160
-        if (ebx !== 0) {                                     // 0x439162..0x439164: je 0x4391c4
+        occList = obj.getOccupantList();                         // 0x43914e..0x439158
+        result = occList.seek(8, 0);                    // 0x43915a..0x43915e
+        occupant = result;                                           // 0x439160
+        if (occupant !== 0) {                                     // 0x439162..0x439164: je 0x4391c4
           do {
-            ebx.getDrawOffset(v38, v34, 0);             // 0x439166..0x439174
-            ebx.getDrawOffset(v30, v2c, 1);             // 0x43917a..0x439188
+            occupant.getDrawOffset(v38, v34, 0);             // 0x439166..0x439174
+            occupant.getDrawOffset(v30, v2c, 1);             // 0x43917a..0x439188
             // 0x43918e..0x43919c: cmp [ebp-0x38], [ebp-0x30]; jle; cmp [ebp-0x34], [ebp-0x2c]; jle 0x4391b4
             if (v38.get() > v30.get() && v34.get() > v2c.get()) {
-              ebx.drawMobile(tileDrawer, x, y, animate); // 0x43919e..0x4391ae
+              occupant.drawMobile(tileDrawer, x, y, animate); // 0x43919e..0x4391ae
             }
-            eax = esi.seek(6, 0);                // 0x4391b4..0x4391bc
-            ebx = eax;                                       // 0x4391be
-          } while (ebx !== 0);                               // 0x4391c0..0x4391c2: jne 0x439166
+            result = occList.seek(6, 0);                // 0x4391b4..0x4391bc
+            occupant = result;                                       // 0x4391be
+          } while (occupant !== 0);                               // 0x4391c0..0x4391c2: jne 0x439166
         }
       }
       // --- neighbour cell (x, y+1): children whose v38 < v30 and v34 > v2c ---
       // 0x4391c4..0x4391d2: [ebp-0x3c] = word [this+0x28]; ax = word [this+0x2a]; inc ax; [ebp-0x3a] = ax
       v3c = pack16(lo16s(this.cellPos), hi16s(this.cellPos) + 1);
       // 0x4391d6..0x4391de: lea ecx,[edi+8]; [ebp-4] = ecx; ecx = [ecx]; call sub_414cf0 (returns ax)
-      eax = this.world.getMapHeight();
-      if (!(i16(eax) > hi16s(v3c))) {        // 0x4391e3..0x4391e7: cmp ax, word [ebp-0x3a]; jle 0x43927f (signed 16)
+      result = this.world.getMapHeight();
+      if (!(i16(result) > hi16s(v3c))) {        // 0x4391e3..0x4391e7: cmp ax, word [ebp-0x3a]; jle 0x43927f (signed 16)
         // UNVERIFIED: eax at exit is sub_414cf0's ax; its upper 16 bits are the upper half of the CWorld
         // pointer (sub_414cf0 0x414cf7 mov eax,[ebp-4]) and cannot be reproduced. Draw callers ignore it.
-        return eax;                          // 0x43927f..0x439285: ret 0x14
+        return result;                          // 0x43927f..0x439285: ret 0x14
       }
       // 0x4391ed..0x4391ef: push 0; push 8 — consumed by the CObList vt+0 call at 0x439219 (stack sharing)
       idx = this.world.getCellObjectId(v3c);                 // 0x4391f1..0x4391f9
       obj = this.world.getObjectById(idx); // 0x4391fe..0x439206
-      esi = obj.getOccupantList();                           // 0x439209..0x439213
-      eax = esi.seek(8, 0);                      // 0x439215..0x439219
-      ebx = eax;                                             // 0x43921b
-      if (ebx !== 0) {                                       // 0x43921d..0x43921f: je 0x43927f
+      occList = obj.getOccupantList();                           // 0x439209..0x439213
+      result = occList.seek(8, 0);                      // 0x439215..0x439219
+      occupant = result;                                             // 0x43921b
+      if (occupant !== 0) {                                       // 0x43921d..0x43921f: je 0x43927f
         do {
-          ebx.getDrawOffset(v38, v34, 0);               // 0x439221..0x43922f
-          ebx.getDrawOffset(v30, v2c, 1);               // 0x439235..0x439243
+          occupant.getDrawOffset(v38, v34, 0);               // 0x439221..0x43922f
+          occupant.getDrawOffset(v30, v2c, 1);               // 0x439235..0x439243
           // 0x439249..0x439257: cmp [ebp-0x38], [ebp-0x30]; jge; cmp [ebp-0x34], [ebp-0x2c]; jle 0x43926f
           if (v38.get() < v30.get() && v34.get() > v2c.get()) {
-            ebx.drawMobile(tileDrawer, x, y, animate);  // 0x439259..0x439269
+            occupant.drawMobile(tileDrawer, x, y, animate);  // 0x439259..0x439269
           }
-          eax = esi.seek(6, 0);                  // 0x43926f..0x439277
-          ebx = eax;                                         // 0x439279
-        } while (ebx !== 0);                                 // 0x43927b..0x43927d: jne 0x439221
+          result = occList.seek(6, 0);                  // 0x43926f..0x439277
+          occupant = result;                                         // 0x439279
+        } while (occupant !== 0);                                 // 0x43927b..0x43927d: jne 0x439221
       }
-      return eax;                            // 0x43927f..0x439285: eax = 0 here; ret 0x14
+      return result;                            // 0x43927f..0x439285: eax = 0 here; ret 0x14
     }
 
     // Original: sub_4392f0 at 0x4392f0
     // vtable slot +0x80: remove child from the +0x2c list, then add it with key 4. thiscall (this, child), ret 4 (0x439316).
     addOccupant(occupant: any): any {
-      const ecx = this.occupants;           // 0x4392fa..0x4392ff: lea ecx,[ebx+0x2c]; [ebp-4] = ecx
-      ecx.removeAll(occupant);            // 0x4392f7, 0x439302: push [ebp+8]; call [vt+8] (CObList remove, ret 4)
+      const list = this.occupants;           // 0x4392fa..0x4392ff: lea ecx,[ebx+0x2c]; [ebp-4] = ecx
+      list.removeAll(occupant);            // 0x4392f7, 0x439302: push [ebp+8]; call [vt+8] (CObList remove, ret 4)
       // 0x439305..0x43930f: push [ebp+8]; push 4; ecx = [ebp-4]; call [vt+4] (CObList add, ret 8)
-      return ecx.insert(4, occupant);
+      return list.insert(4, occupant);
     }
 
     // Original: sub_439320 at 0x439320
     // vtable slot +0x12c: remove child from the +0x2c list, then add it with key 8. thiscall (this, child), ret 4 (0x439346).
     /** Removes occupant from the child list and re-inserts it at the back (mode 8). */
     moveOccupantToBack(occupant: any): any {
-      const ecx = this.occupants;           // 0x43932a..0x43932f: lea ecx,[ebx+0x2c]; [ebp-4] = ecx
-      ecx.removeAll(occupant);            // 0x439327, 0x439332: push [ebp+8]; call [vt+8]
+      const list = this.occupants;           // 0x43932a..0x43932f: lea ecx,[ebx+0x2c]; [ebp-4] = ecx
+      list.removeAll(occupant);            // 0x439327, 0x439332: push [ebp+8]; call [vt+8]
       // 0x439335..0x43933f: push [ebp+8]; push 8; ecx = [ebp-4]; call [vt+4]
-      return ecx.insert(8, occupant);
+      return list.insert(8, occupant);
     }
 
     // Original: sub_439350 at 0x439350
     // vtable slot +0x84: remove child from the +0x2c list. thiscall (this, child), ret 4 (0x43936c).
     removeOccupant(occupant: any): any {
       // 0x439357..0x439366: push [ebp+8]; ecx = this+0x2c; eax = [this+0x2c]; call [eax+8]
-      const ecx = this.occupants;
-      return ecx.removeAll(occupant);
+      const list = this.occupants;
+      return list.removeAll(occupant);
     }
 
     // Original: sub_439370 at 0x439370
@@ -460,11 +460,11 @@ export class CStaticObject extends CMapObject {
       //                     ecx = [ebp+8]; call sub_437780
       tileDrawer.drawSprite(0xad2, x, y, this.selectionMarkerFrame);
       // 0x4393a8..0x4393b5: push 0xad2; ecx = [ebp+8]; call sub_437910 (ret 4); dec eax
-      const eax = (tileDrawer.getTileFrameCount(0xad2) - 1) | 0;
-      if (eax > this.selectionMarkerFrame) {           // 0x4393b6..0x4393bb: cmp eax, dword [ecx]; jle 0x4393bf (signed)
+      const lastFrame = (tileDrawer.getTileFrameCount(0xad2) - 1) | 0;
+      if (lastFrame > this.selectionMarkerFrame) {           // 0x4393b6..0x4393bb: cmp eax, dword [ecx]; jle 0x4393bf (signed)
         this.selectionMarkerFrame = (this.selectionMarkerFrame + 1) | 0; // 0x4393bd: inc dword [ecx]
       }
-      return eax;                            // 0x4393bf..0x4393c3: eax = frameCount - 1
+      return lastFrame;                            // 0x4393bf..0x4393c3: eax = frameCount - 1
     }
 
     // Original: sub_4393c6 at 0x4393c6
@@ -475,75 +475,75 @@ export class CStaticObject extends CMapObject {
     // var_2c / var_2a = words [ebp-0x2c] / [ebp-0x2a] (grid column / row). [ebp-0x18] / [ebp-0x20] = movsx var_30.
     scanSurroundings(): any {
       // 0x4393cf..0x4393d7: ecx = this; eax = [ecx]; call [eax+0xe8]
-      const eax_1 = this.getVisionRadius();
-      const var_30 = lo16s(eax_1);           // 0x4393dd: mov word [ebp-0x30], ax
+      const visionRadius = this.getVisionRadius();
+      const radius = lo16s(visionRadius);           // 0x4393dd: mov word [ebp-0x30], ax
       // 0x4393e1..0x4393fd: push eax (full eax_1); ecx = this+0x28; push dword [ecx]; push 0x4a14b4;
       // push dword [this+0x8]; [ebp-0x10] = this+0x28; call sub_447870; add esp, 0x10 (cdecl, 4 slots).
       // 0x4a14b4 = uint8[31*31] scratch grid (_globals.md, mutable .bss).
-      this.world.computeVisibilityArea(G.data_4a14b4, this.cellPos, eax_1);
+      this.world.computeVisibilityArea(G.data_4a14b4, this.cellPos, visionRadius);
       // 0x439400..0x439409: eax = [ebp-0x10] (= this+0x28); mov cx, word [eax]; [ebp-0xc] = ecx; movsx ecx, cx
-      const ecx_3 = lo16s(this.cellPos);
+      const cellX = lo16s(this.cellPos);
       // 0x439412..0x439418: ebx = [ebp-0xc] - dword [ebp-0x30]; mov word [ebp-0x34], bx (only the low 16 bits)
-      let var_34: any = i16(ecx_3 - var_30);
+      let scanX: any = i16(cellX - radius);
       // 0x439410: add ecx, edx; 0x43941c..0x439421: movsx ebx, bx; cmp ecx, ebx; jl 0x439543 (signed 32-bit)
-      if ((ecx_3 + var_30) < var_34) {
+      if ((cellX + radius) < scanX) {
         // eax at ret = [ebp-0x10] (loaded at 0x439400) = this+0x28 (interior pointer, §12b)
         return fieldPtr(this, 0x28);
       }
-      let eax_end: any;
+      let endX: any;
       do {
         // 0x439436..0x439440: eax = [ebp-0x1c] (= this+0x2a); mov ax, word [eax]; [ebp-4] = eax; cwde;
         // add eax, [ebp-0x18]
-        const eax_7 = hi16s(this.cellPos);
+        const cellY = hi16s(this.cellPos);
         // 0x439443..0x439449: ecx = [ebp-4] - dword [ebp-0x30]; mov word [ebp-0x32], cx (low 16 bits only)
-        let var_32: any = i16(eax_7 - var_30);
+        let scanY: any = i16(cellY - radius);
         // 0x43944d..0x439452: movsx ecx, cx; cmp eax, ecx; jl 0x43952a (signed 32-bit)
-        if ((eax_7 + var_30) >= var_32) {
+        if ((cellY + radius) >= scanY) {
           // 0x439458..0x439474: [ebp-0x28] = this+0x28; [ebp-0x24] = this+0x2a; edi = this+0x8;
           // [ebp-0x20] = movsx word [ebp-0x30] (pointers dereferenced locally only)
           do {
             // 0x439477..0x439483: mov ax, word [ebp-0x34]; sub eax, dword [this+0x28]; add eax, dword [ebp-0x30];
             // mov word [ebp-0x2c], ax (only ax kept: G2 i32-trunc16)
-            const var_2c = i16(var_34 - this.cellPos + var_30);
+            const gridX = i16(scanX - this.cellPos + radius);
             // 0x439487..0x439493: mov ax, word [ebp-0x32]; sub eax, dword [this+0x2a]; add eax, dword [ebp-0x30];
             // mov word [ebp-0x2a], ax. The dword at +0x2a straddles into +0x2c (G3); only ax is kept, so this is
             // hi16s(field_0x28) arithmetic truncated to 16 bits.
-            const var_2a = i16(var_32 - hi16s(this.cellPos) + var_30);
+            const gridY = i16(scanY - hi16s(this.cellPos) + radius);
             // 0x439497..0x4394a3: push dword [ebp-0x34] (packed: lo = var_34, hi = var_32); ecx = [edi]
             // (= [this+8]); call sub_43bfb0 (ret 4); test eax, eax; je 0x439511
-            if (this.world.isCellInMapBounds(pack16(var_34, var_32)) !== 0) {
+            if (this.world.isCellInMapBounds(pack16(scanX, scanY)) !== 0) {
               // 0x4394a5..0x4394c3: eax = 2*movsx(var_30) + 1; imul (movsx var_2a) (low 32 bits); add eax, 0x4a14b4;
               // ecx = movsx var_2c; cmp byte [eax+ecx], 0x0; je 0x439511
               // The original does no bounds check on this index; cbyte throws if it falls outside the 964-byte grid
               // (adjacent .bss cannot be represented).
-              const idx = (Math.imul((2 * var_30 + 1) | 0, var_2a) + var_2c) | 0;
+              const idx = (Math.imul((2 * radius + 1) | 0, gridY) + gridX) | 0;
               if (cbyte(G.data_4a14b4, idx) !== 0) {
                 // 0x4394c5..0x4394d4: push dword [ebp-0x34]; ecx = [edi]; call sub_43ab00 (ret 4); push eax;
                 // ecx = [edi]; edx = [ecx]; call [edx+0x4] (CWorld slot +0x4, ret 4)
                 const w = this.world;
-                const eax_20 = w.getCellObjectId(pack16(var_34, var_32));
+                const objectId = w.getCellObjectId(pack16(scanX, scanY));
                 const w2 = this.world;
-                const ebx = w2.getObjectById(eax_20);         // 0x4394d7: mov ebx, eax
-                ebx.markSeen();                          // 0x4394d9..0x4394dd: call [edx+0xd8]
-                ebx.updateRelation();                          // 0x4394e3..0x4394e7: call [edx+0xe0]
-                const esi = ebx.getFirstOccupant();             // 0x4394ed..0x4394f7: call [edx+0x130]; mov esi, eax
-                if (esi !== 0) {                                // 0x4394f9..0x4394fb: test esi, esi; je 0x439511
-                  esi.markSeen();                        // 0x4394fd..0x439501: call [edx+0xd8]
-                  esi.updateRelation();                        // 0x439507..0x43950b: call [edx+0xe0]
+                const cellObj = w2.getObjectById(objectId);         // 0x4394d7: mov ebx, eax
+                cellObj.markSeen();                          // 0x4394d9..0x4394dd: call [edx+0xd8]
+                cellObj.updateRelation();                          // 0x4394e3..0x4394e7: call [edx+0xe0]
+                const occupant = cellObj.getFirstOccupant();             // 0x4394ed..0x4394f7: call [edx+0x130]; mov esi, eax
+                if (occupant !== 0) {                                // 0x4394f9..0x4394fb: test esi, esi; je 0x439511
+                  occupant.markSeen();                        // 0x4394fd..0x439501: call [edx+0xd8]
+                  occupant.updateRelation();                        // 0x439507..0x43950b: call [edx+0xe0]
                 }
               }
             }
-            var_32 = i16(var_32 + 1);                           // 0x439511: inc word [ebp-0x32]
+            scanY = i16(scanY + 1);                           // 0x439511: inc word [ebp-0x32]
             // 0x439515..0x439524: eax = [ebp-0x24]; movsx eax, word [eax] (hi16 of +0x28); add eax, [ebp-0x20];
             // movsx ecx, var_32; cmp eax, ecx; jge 0x439477 (signed)
-          } while ((hi16s(this.cellPos) + var_30) >= var_32);
+          } while ((hi16s(this.cellPos) + radius) >= scanY);
         }
-        var_34 = i16(var_34 + 1);                               // 0x43952a: inc word [ebp-0x34]
+        scanX = i16(scanX + 1);                               // 0x43952a: inc word [ebp-0x34]
         // 0x43952e..0x43953d: eax = [ebp-0x14] (= this+0x28); movsx eax, word [eax]; add eax, [ebp-0x18];
         // movsx ecx, var_34; cmp eax, ecx; jge 0x439436 (signed)
-        eax_end = (lo16s(this.cellPos) + var_30) | 0;
-      } while (eax_end >= var_34);
-      return eax_end;                        // 0x439543..0x439549: eax = movsx(lo16 +0x28) + [ebp-0x18] at ret
+        endX = (lo16s(this.cellPos) + radius) | 0;
+      } while (endX >= scanX);
+      return endX;                        // 0x439543..0x439549: eax = movsx(lo16 +0x28) + [ebp-0x18] at ret
     }
 
     // Original: sub_439550 at 0x439550
@@ -551,25 +551,25 @@ export class CStaticObject extends CMapObject {
     // nonzero. fastcall (this), plain ret (0x43957c). The counter is edi, incremented with `inc di` (16-bit).
     /** Counts occupants in the child list whose isAlive slot (vt54) is true. */
     countLiveOccupants(): any {
-      let edi: any = 0;                           // 0x43955c: xor edi, edi
+      let count: any = 0;                           // 0x43955c: xor edi, edi
       // 0x43955e..0x43956c: push edi (0); push 0x4; ecx = this+0x2c; [ebp-4] = ecx; edx = [ecx]; call [edx]
       // (CObList vt+0x0, ret 8)
-      const ecx = this.occupants;
-      let ebx: any = ecx.seek(4, edi);
-      if (ebx === 0) {                       // 0x43956e..0x439572: mov ebx, eax; test ebx, ebx; jne 0x43957d
-        return edi;                          // 0x439574..0x43957c: mov eax, edi; ret
+      const list = this.occupants;
+      let occupant: any = list.seek(4, count);
+      if (occupant === 0) {                       // 0x43956e..0x439572: mov ebx, eax; test ebx, ebx; jne 0x43957d
+        return count;                          // 0x439574..0x43957c: mov eax, edi; ret
       }
-      const esi = this.occupants;           // 0x43957d: mov esi, dword [ebp-0x4] (= this+0x2c)
+      const occupantList = this.occupants;           // 0x43957d: mov esi, dword [ebp-0x4] (= this+0x2c)
       do {
         // 0x439580..0x439589: ecx = ebx; edx = [ebx]; call [edx+0x54]; test eax, eax; je 0x43958d
-        if (ebx.isAlive() !== 0) {
-          edi = (edi & 0xffff0000) | ((edi + 1) & 0xffff);  // 0x43958b: inc di (16-bit; upper half of edi stays 0)
+        if (occupant.isAlive() !== 0) {
+          count = (count & 0xffff0000) | ((count + 1) & 0xffff);  // 0x43958b: inc di (16-bit; upper half of edi stays 0)
         }
         // 0x43958d..0x439597: push 0x0; push 0x5; ecx = esi; edx = [esi]; call [edx] (CObList vt+0x0, ret 8);
         // mov ebx, eax
-        ebx = esi.seek(5, 0);
-      } while (ebx !== 0);                   // 0x439599..0x43959b: test ebx, ebx; jne 0x439580
-      return edi;                            // 0x43959d: jmp 0x439574 (mov eax, edi; ret)
+        occupant = occupantList.seek(5, 0);
+      } while (occupant !== 0);                   // 0x439599..0x43959b: test ebx, ebx; jne 0x439580
+      return count;                            // 0x43959d: jmp 0x439574 (mov eax, edi; ret)
     }
 
     // Original: sub_4395a0 at 0x4395a0
@@ -580,8 +580,8 @@ export class CStaticObject extends CMapObject {
     /** District class of the containing block (block table +8); statics forward to parent. */
     getDistrictClass(): any {
       // 0x4395a4..0x4395af: [ebp-4] = ecx; ecx = [this+0x40]; eax = [ecx]; call [eax+0x16c]
-      const ecx = this.parentBlock;
-      return ecx.getDistrictClass();         // eax = callee's result at ret (0x4395b5..0x4395b8)
+      const parent = this.parentBlock;
+      return parent.getDistrictClass();         // eax = callee's result at ret (0x4395b5..0x4395b8)
     }
 
     // Original: sub_402870 at 0x402870

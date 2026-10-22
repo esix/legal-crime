@@ -19,11 +19,11 @@ export class CObList_Sched {
     /** Move cursor by CList op; return the event's target object or 0 */
     seek(op: any, unused: any): any {
         // 0x41682e..0x416837: push dword [ebp+8]; ecx = this + 4; call sub_41f3c2
-        const eax = this.items.navigate(op);
-        if (!eax) {                         // 0x41683c / 0x416841: test eax, eax; jne 0x41684b
+        const record = this.items.navigate(op);
+        if (!record) {                         // 0x41683c / 0x416841: test eax, eax; jne 0x41684b
             return 0;                       // 0x416843: xor eax, eax; ret 8
         }
-        return eax.getWrappedObject();           // 0x41684b..0x41684e: mov ecx, [ebp-4]; call sub_4175c0; ret 8
+        return record.getWrappedObject();           // 0x41684b..0x41684e: mov ecx, [ebp-4]; call sub_4175c0; ret 8
     }
 
     // Original: sub_416860 at 0x416860
@@ -32,11 +32,11 @@ export class CObList_Sched {
     /** Move cursor by CList op; write event time (or 0) to out param */
     seekEventTime(outTime: any, op: any, unused: any): any {
         // 0x416869..0x416872: push dword [ebp+0xc]; ecx = this + 4; call sub_41f3c2
-        const eax = this.items.navigate(op);
-        if (!eax) {                         // 0x416877 / 0x41687c: test eax, eax; jne 0x41688e
+        const record = this.items.navigate(op);
+        if (!record) {                         // 0x416877 / 0x41687c: test eax, eax; jne 0x41688e
             return outTime.setValue(0);     // 0x41687e..0x416883: push 0; mov ecx, [ebp+8]; call sub_402cb0; ret 0xc
         }
-        return eax.getEventTime(outTime);     // 0x41688e..0x416894: push dword [ebp+8]; mov ecx, [ebp-4]; call sub_4175e0; ret 0xc
+        return record.getEventTime(outTime);     // 0x41688e..0x416894: push dword [ebp+8]; mov ecx, [ebp-4]; call sub_4175e0; ret 0xc
     }
 
     // Original: sub_4168a0 at 0x4168a0
@@ -45,14 +45,14 @@ export class CObList_Sched {
     /** Move cursor by CList op; return the event's code or 0 */
     seekEventCode(op: any, unused: any): any {
         // 0x4168a9..0x4168b2: push dword [ebp+8]; ecx = this + 4; call sub_41f3c2
-        const eax = this.items.navigate(op);
-        if (!eax) {                         // 0x4168b7 / 0x4168bc: test eax, eax; jne 0x4168c6
+        const record = this.items.navigate(op);
+        if (!record) {                         // 0x4168b7 / 0x4168bc: test eax, eax; jne 0x4168c6
             return 0;                       // 0x4168be: xor eax, eax; ret 8
         }
         // 0x4168c6..0x4168c9: mov ecx, [ebp-4]; call sub_417600; ret 8. sub_417600 sets only ax (upper half =
         // high half of the event pointer). UNVERIFIED: this slot returns eax, so its upper 16 bits are that pointer
         // half in the original (JS: the int16 value only); callers of this slot that use the upper bits must be marked there.
-        return eax.getEventCode();
+        return record.getEventCode();
     }
 
     // Original: sub_4168d4 at 0x4168d4
@@ -69,13 +69,13 @@ export class CObList_Sched {
     // sub_417620), s2 = time. Appends a new event record (insert mode 8). Returns the sub_41f3e0 result.
     /** Append a new scheduled event record (target, code, time) to this bucket */
     addEvent(target: any, code: any, time: any): any {
-        const var_4 = new CPtr(); // [ebp-0x4] stack CPtr temporary (decision X2 / X3)
-        let ebx: any = new CRefItem_4777f0();  // 0x4168fa..0x416904: push 0x14; call operator new; add esp, 4; mov ebx, eax (ctor sub_417620 = CRefItem_4777f0)
-        const eax = var_4.setValue(time);   // 0x41690a..0x416910: push dword [ebp+0x10]; lea ecx, [ebp-4]; call sub_402cb0
+        const timePtr = new CPtr(); // [ebp-0x4] stack CPtr temporary (decision X2 / X3)
+        let record: any = new CRefItem_4777f0();  // 0x4168fa..0x416904: push 0x14; call operator new; add esp, 4; mov ebx, eax (ctor sub_417620 = CRefItem_4777f0)
+        const timeVal = timePtr.setValue(time);   // 0x41690a..0x416910: push dword [ebp+0x10]; lea ecx, [ebp-4]; call sub_402cb0
         // 0x416915..0x416924: push dword [eax]; push dword [ebp+0xc]; push dword [ebp+8]; mov ecx, ebx; call sub_417620; mov ebx, eax
-        ebx = ebx.initRefItem4777f0(target, code, eax.value);
+        record = record.initRefItem4777f0(target, code, timeVal.value);
         // 0x416926..0x41692f: push ebx; push 8; ecx = [ebp-8] + 4; call sub_41f3e0
-        return this.items.insertItem(8, ebx);
+        return this.items.insertItem(8, record);
     }
 
     // Original: sub_416940 at 0x416940
@@ -84,19 +84,19 @@ export class CObList_Sched {
     // (16-bit counter di, edi zeroed at 0x416948, so the upper half of eax is 0).
     /** Remove every event whose target is item; return removed count */
     removeAll(item: any): any {
-        let edi: any = 0;                        // 0x416948: xor edi, edi
+        let count: any = 0;                        // 0x416948: xor edi, edi
         // 0x41694a..0x416951: push edi(0); push 4; mov ecx, ebx; call [vt+8]
-        let esi: any = this.seek(4, edi);
-        if (esi) {                          // 0x416956..0x416958: test esi, esi; jne 0x416963
+        let target: any = this.seek(4, count);
+        if (target) {                          // 0x416956..0x416958: test esi, esi; jne 0x416963
             do {
-                if (esi === item) {         // 0x416963..0x416966: cmp esi, [ebp+8]; jne 0x416971
+                if (target === item) {         // 0x416963..0x416966: cmp esi, [ebp+8]; jne 0x416971
                     this.removeCurrent();  // 0x416968..0x41696c: mov ecx, ebx; call [vt+0x18]
-                    edi = (edi + 1) & 0xffff;   // 0x41696f: inc di (16-bit; upper half of edi stays 0)
+                    count = (count + 1) & 0xffff;   // 0x41696f: inc di (16-bit; upper half of edi stays 0)
                 }
-                esi = this.seek(5, 0);  // 0x416971..0x41697c: push 0; push 5; mov ecx, ebx; call [vt+8]; mov esi, eax
-            } while (esi);                  // 0x41697e..0x416980: test esi, esi; jne 0x416963
+                target = this.seek(5, 0);  // 0x416971..0x41697c: push 0; push 5; mov ecx, ebx; call [vt+8]; mov esi, eax
+            } while (target);                  // 0x41697e..0x416980: test esi, esi; jne 0x416963
         }
-        return edi;                         // 0x41695a: mov eax, edi; ret 4
+        return count;                         // 0x41695a: mov eax, edi; ret 4
     }
 
     // Original: sub_416984 at 0x416984
@@ -104,14 +104,14 @@ export class CObList_Sched {
     // Returns eax as left by the last call (sub_41f670, or the record's deleting dtor).
     /** Unlink the cursor event and delete its record */
     removeCurrent(): any {
-        const ebx = this.seekRecord(3, 0);  // 0x41698b..0x416996: push 0; push 3; mov ecx, esi; call [vt+0xc]; mov ebx, eax
+        const record = this.seekRecord(3, 0);  // 0x41698b..0x416996: push 0; push 3; mov ecx, esi; call [vt+0xc]; mov ebx, eax
         // UNVERIFIED: if the CList is empty (word +0xc == 0) sub_41f670 never writes eax (JS: undefined); the original
         // then returns the stale eax = the vt[0xc] result still in eax (= ebx, 0x416996). Callers using this result must be marked.
-        let eax: any = this.items.removeCurrent();     // 0x416998..0x41699b: lea ecx, [esi+4]; call sub_41f670 (remove cursor)
-        if (ebx) {                          // 0x4169a0..0x4169a2: test ebx, ebx; je 0x4169ac
-            eax = ebx.destroy(1);  // 0x4169a4..0x4169aa: push 1; mov ecx, ebx; call [vt+0] (deleting dtor)
+        let res: any = this.items.removeCurrent();     // 0x416998..0x41699b: lea ecx, [esi+4]; call sub_41f670 (remove cursor)
+        if (record) {                          // 0x4169a0..0x4169a2: test ebx, ebx; je 0x4169ac
+            res = record.destroy(1);  // 0x4169a4..0x4169aa: push 1; mov ecx, ebx; call [vt+0] (deleting dtor)
         }
-        return eax;                         // 0x4169af: ret (eax from the last call)
+        return res;                         // 0x4169af: ret (eax from the last call)
     }
 
     // Original: sub_417790 at 0x417790

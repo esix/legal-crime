@@ -14,32 +14,32 @@ export class CNetMsg_49140c extends CNetMsgBase {
     // Counts (int16, di) the objects of world list 2 with vt+0x54 != 0. Returns 1 if the count is 0, or if it is
     // 1 and the list's CList count (sub_414d80) is > 1 (signed word); else 0.
     isEpisodeEndMet(world: any): any {
-      let edi: any = 0;                                      // 0x463f9d: xor edi, edi (only di is used afterwards)
+      let aliveCount: any = 0;                                      // 0x463f9d: xor edi, edi (only di is used afterwards)
       // 0x463f9f..0x463fa2: push edi (0); push 4; push 2; 0x463fa4: mov ecx, [ebp+0x8]; 0x463fa7: call sub_43aef0
       // (ret 4: pops only the 2 pushed at 0x463fa2). The dwords 4 and 0 (pushed at 0x463fa0/0x463f9f) stay on the
       // stack and are the stack args of the list call [edx] at 0x463fb2 (§7a stack-sharing).
-      const esi = world.getCategoryList(2);                    // 0x463fac: mov esi, eax
-      let ebx: any = esi.seek(4, 0);             // 0x463fae..0x463fb2: mov ecx, esi; mov edx, [esi]; call [edx]; 0x463fb4: mov ebx, eax
+      const objList = world.getCategoryList(2);                    // 0x463fac: mov esi, eax
+      let playerObj: any = objList.seek(4, 0);             // 0x463fae..0x463fb2: mov ecx, esi; mov edx, [esi]; call [edx]; 0x463fb4: mov ebx, eax
       // 0x463fb6..0x463fb8: test ebx, ebx; jne 0x463ff0
-      while (ebx !== 0) {
+      while (playerObj !== 0) {
         // 0x463ff0..0x463ff9: mov ecx, ebx; mov edx, [ebx]; call [edx+0x54]; test eax, eax; je 0x463ffd
-        if (ebx.isAlive() !== 0) {
-          edi = ((edi + 1) << 16) >> 16;                // 0x463ffb: inc di
+        if (playerObj.isAlive() !== 0) {
+          aliveCount = ((aliveCount + 1) << 16) >> 16;                // 0x463ffb: inc di
         }
         // 0x463ffd..0x464005: push 0; push 5; mov ecx, esi; mov edx, [esi]; call [edx]; 0x464007: mov ebx, eax
-        ebx = esi.seek(5, 0);
+        playerObj = objList.seek(5, 0);
         // 0x464009..0x46400d: test ebx, ebx; jne 0x463ff0; jmp 0x463fba
       }
       // 0x463fba..0x463fbd: test di, di; je 0x463fdb
-      if (lo16s(edi) !== 0) {
+      if (lo16s(aliveCount) !== 0) {
         // 0x463fbf..0x463fc7: mov ecx, 1; cmp di, cx; jne 0x463fe7
-        if (lo16s(edi) !== 0x1) {
+        if (lo16s(aliveCount) !== 0x1) {
           return 0;                                     // 0x463fe7..0x463fed: xor eax, eax; ret 0x4
         }
         // 0x463fc9..0x463fcc: lea ecx, [esi+0x4]; call sub_414d80 (the CObList's embedded CList)
-        const ax = esi.field_0x4.getCount();
+        const count = objList.field_0x4.getCount();
         // 0x463fd1..0x463fd9: mov ecx, 1; cmp ax, cx; jle 0x463fe7 (signed word)
-        if (lo16s(ax) <= 0x1) {
+        if (lo16s(count) <= 0x1) {
           return 0;                                     // 0x463fe7..0x463fed: xor eax, eax; ret 0x4
         }
       }
@@ -51,9 +51,9 @@ export class CNetMsg_49140c extends CNetMsgBase {
     // Returns 1 if s0->vt[+0x54]() != 0, else 0.
     isVictoryFor(player: any): any {
       // 0x464013..0x464018: mov ecx, [ebp+0x8]; mov eax, [ecx]; call [eax+0x54]
-      const eax = player.isAlive();
+      const alive = player.isAlive();
       // 0x46401b..0x464020: cmp eax, 1; sbb eax, eax; inc eax  -> (eax == 0) ? 0 : 1
-      return (eax >>> 0) < 0x1 ? 0 : 0x1;               // 0x464022: ret 0x4
+      return (alive >>> 0) < 0x1 ? 0 : 0x1;               // 0x464022: ret 0x4
     }
 
     // Original: sub_463f81 at 0x463f81

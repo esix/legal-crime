@@ -31,9 +31,9 @@ export class CScheduler {
         // 0x416b3a..0x416b43: ecx = (field_0x10*0x3c + field_0x14) * 0x14
         const idx = (Math.imul(this.currentHour, 0x3c) + this.currentMinute) | 0;
         // 0x416b46..0x416b4e: ecx += (*(this+4))[0][field_0xc]   (page 0)
-        const ecx = this.pages[0][this.currentDay][idx];
+        const list = this.pages[0][this.currentDay][idx];
         // 0x416b36/0x416b38: push 0; push 4  -> args (4, 0);  0x416b51..0x416b53: call [vt+0xc]
-        return ecx.seekRecord(4, 0);
+        return list.seekRecord(4, 0);
     }
 
     // Original: sub_416b60 at 0x416b60
@@ -42,23 +42,23 @@ export class CScheduler {
     /** Count queued events from the cursor to the end of the cursor hour */
     countPendingEventsInHour(): any {
         let result: any = 0;                                 // 0x416b6b: [ebp-0x14] = 0
-        const eax = this.currentMinute;                    // 0x416b72
-        if (ugt(eax, this.cursorMinute)) {                // 0x416b75..0x416b78: cmp eax, [edx+0x24]; jbe (unsigned)
-            this.cursorMinute = eax >>> 0;                // 0x416b7a
+        const minute = this.currentMinute;                    // 0x416b72
+        if (ugt(minute, this.cursorMinute)) {                // 0x416b75..0x416b78: cmp eax, [edx+0x24]; jbe (unsigned)
+            this.cursorMinute = minute >>> 0;                // 0x416b7a
         }
-        let bx: any = lo16s(this.cursorMinute);                // 0x416b7d: mov bx, word [edx+0x24] (WorldScheduler.md overlap +0x24)
-        if (bx < 0x3c) {                                // 0x416b81..0x416b85: cmp bx, 0x3c; jl (signed)
+        let minuteIdx: any = lo16s(this.cursorMinute);                // 0x416b7d: mov bx, word [edx+0x24] (WorldScheduler.md overlap +0x24)
+        if (minuteIdx < 0x3c) {                                // 0x416b81..0x416b85: cmp bx, 0x3c; jl (signed)
             do {
                 // 0x416ba3..0x416baf: ecx = (*(this+4))[field_0x18][field_0x1c]  (re-read every iteration)
-                const ecx_3 = this.pages[this.cursorPage][this.cursorDay];
-                if (ecx_3) {                            // 0x416bb2..0x416bb7: test ecx, ecx; je
+                const dayLists = this.pages[this.cursorPage][this.cursorDay];
+                if (dayLists) {                            // 0x416bb2..0x416bb7: test ecx, ecx; je
                     // 0x416bb9..0x416bce: ecx = (field_0x20*0x3c + movsx(bx))*0x14 + day + 4
-                    const idx = (Math.imul(this.cursorHour, 0x3c) + bx) | 0;
+                    const idx = (Math.imul(this.cursorHour, 0x3c) + minuteIdx) | 0;
                     // 0x416bd1: call sub_414d80 (CList count, word); 0x416bd6: cwde; 0x416bd7: add [ebp-0x14], eax
-                    result = (result + i16(ecx_3[idx].field_0x4.getCount())) | 0;
+                    result = (result + i16(dayLists[idx].field_0x4.getCount())) | 0;
                 }
-                bx = i16(bx + 1);                       // 0x416bda: inc bx
-            } while (bx < 0x3c);                        // 0x416bdc..0x416be0: cmp bx, 0x3c; jl
+                minuteIdx = i16(minuteIdx + 1);                       // 0x416bda: inc bx
+            } while (minuteIdx < 0x3c);                        // 0x416bdc..0x416be0: cmp bx, 0x3c; jl
         }
         return result;                                  // 0x416b87: eax = [ebp-0x14]
     }
@@ -89,11 +89,11 @@ export class CScheduler {
     advanceToNextEvent(): any {
         let result: any;
         // 0x416c25..0x416c2d: ecx = (*(this+4))[0][field_0xc]
-        const ecx_1 = this.pages[0][this.currentDay];
-        if (ecx_1) {                                    // 0x416c30..0x416c35: test ecx, ecx; je 0x416c59
+        const dayLists = this.pages[0][this.currentDay];
+        if (dayLists) {                                    // 0x416c30..0x416c35: test ecx, ecx; je 0x416c59
             // 0x416c37..0x416c48: ecx = (field_0x10*0x3c + field_0x14)*0x14 + day + 4
             const idx = (Math.imul(this.currentHour, 0x3c) + this.currentMinute) | 0;
-            result = ecx_1[idx].field_0x4.getCount(); // 0x416c4b
+            result = dayLists[idx].field_0x4.getCount(); // 0x416c4b
             // UNVERIFIED: sub_414d80 sets only ax; the upper 16 bits of the returned eax are the CList
             // pointer's high half in the original and are not modelled. No caller of slot +0 uses eax.
             if (lo16s(result) !== 0) {                  // 0x416c50..0x416c53: test ax, ax; jne 0x416d5b (return)
@@ -141,10 +141,10 @@ export class CScheduler {
     removeCurrentEvent(): any {
         // 0x416d6d..0x416d81: esi = (field_0x10*0x3c + field_0x14)*0x14 + (*(this+4))[0][field_0xc]
         const idx = (Math.imul(this.currentHour, 0x3c) + this.currentMinute) | 0;
-        const esi_1 = this.pages[0][this.currentDay][idx];
+        const list = this.pages[0][this.currentDay][idx];
         // 0x416d69/0x416d6b: push 0; push 4;  0x416d84..0x416d88: call [vt+8]
-        if (esi_1.seek(4, 0)) {           // 0x416d8b..0x416d8d: test eax, eax; je 0x416d96
-            esi_1.removeCurrent();                  // 0x416d8f..0x416d93: call [vt+0x18]
+        if (list.seek(4, 0)) {           // 0x416d8b..0x416d8d: test eax, eax; je 0x416d96
+            list.removeCurrent();                  // 0x416d8f..0x416d93: call [vt+0x18]
         }
         return this.advanceToNextEvent();                  // 0x416d96..0x416d9a: call [vt+0]
     }
@@ -162,9 +162,9 @@ export class CScheduler {
                     let k: any = 0;                          // 0x416de8: xor ebx, ebx (int16 bx)
                     do {
                         // 0x416def..0x416dfd: ecx = movsx(bx)*0x14 + (*(this+4))[i][j]  (re-read every iteration)
-                        const ecx = this.pages[i][j][k];
+                        const list = this.pages[i][j][k];
                         // 0x416dec: push dword [ebp+8];  0x416e00..0x416e02: call [vt+0x14]
-                        ecx.removeAll(target);
+                        list.removeAll(target);
                         k = i16(k + 1);                 // 0x416e05: inc bx
                     } while (u16(k) < 0x5a0);           // 0x416e07..0x416e0c: cmp bx, 0x5a0; jb
                 }
@@ -180,33 +180,33 @@ export class CScheduler {
     /** Queue an event (target, code) at the given minute time, creating day storage */
     scheduleEvent(target: any, code: any, time: any): any {
         // 0x416e40..0x416e48: var_10 = arg4 * 0x3c (imul, 32-bit)
-        const var_10 = localRef(Math.imul(time, 0x3c));
+        const secondsRef = localRef(Math.imul(time, 0x3c));
         // 0x416e4b..0x416e4f: push &var_10; call sub_46bfbc (CRT gmtime-style; returns struct tm* or 0)
-        const eax = gmtime(var_10);
-        if (!eax) {                                     // 0x416e59..0x416e5b: test edi, edi; jne 0x416e71
+        const tm = gmtime(secondsRef);
+        if (!tm) {                                     // 0x416e59..0x416e5b: test edi, edi; jne 0x416e71
             // 0x416e5d..0x416e6c: push 0x149; push 0x4777cf ("World\ITERATOR.CPP"); push 0x4777c5 ("r != NULL")
             crtAssert(0x4777c5, 0x4777cf, 0x149);      // noreturn assert
         }
         // 0x416e71..0x416e79: mov cx, word [edi+0x1c] (tm_yday read as word); [ebp-8] = cx; movsx
         // sub_46bfbc returns a CRT_tm record: +0x1c tm_yday, +0x8 tm_hour.
-        const ecx_2 = lo16s(eax.field_0x1c);
+        const yday = lo16s(tm.field_0x1c);
         // 0x416e7c..0x416e85: cmp dword [(*(this+4))[0] + 4*ecx_2], 0; jne 0x416ec1
-        if (!this.pages[0][ecx_2]) {
+        if (!this.pages[0][yday]) {
             // operator new(0x7080) @0x416e8c (= 0x5a0 * 0x14): new[] of 0x5a0 CObList_Sched built by the vector-ctor
             // iterator below (WorldScheduler.md §E.3a) -> JS Array of 0x5a0 zeroInit'ed elements.
-            const eax_1 = Array.from({ length: 0x5a0 }, () => new CObList_Sched());
-            if (eax_1) {                                // 0x416e94..0x416e99: test eax, eax; je 0x416eb2 (X9: ported literally)
+            const dayLists = Array.from({ length: 0x5a0 }, () => new CObList_Sched());
+            if (dayLists) {                                // 0x416e94..0x416e99: test eax, eax; je 0x416eb2 (X9: ported literally)
                 // 0x416e9b..0x416eaa: push 0; push 0x4177c0; push 0x5a0; push 0x14; push eax; call sub_46b8e8 (add esp,0x14)
-                crtVecCtor(eax_1, 0x14, 0x5a0, 0x4177c0, 0);
+                crtVecCtor(dayLists, 0x14, 0x5a0, 0x4177c0, 0);
             }
-            this.pages[0][ecx_2] = eax_1;           // 0x416eb2..0x416ebe (NULL is stored too)
+            this.pages[0][yday] = dayLists;           // 0x416eb2..0x416ebe (NULL is stored too)
         }
         // 0x416ec8..0x416ed1: edx = arg4 % 0x3c (div, unsigned)
         // 0x416ed3..0x416edb: ecx = (edx + tm.field_0x8 * 0x3c) * 0x14
-        const idx = (((time >>> 0) % 0x3c) + Math.imul(eax.field_0x8, 0x3c)) | 0;
-        const ecx = this.pages[0][ecx_2][idx];      // 0x416ede..0x416ee7: + (*(this+4))[0][ecx_2]
+        const idx = (((time >>> 0) % 0x3c) + Math.imul(tm.field_0x8, 0x3c)) | 0;
+        const list = this.pages[0][yday][idx];      // 0x416ede..0x416ee7: + (*(this+4))[0][ecx_2]
         // 0x416ec1..0x416ec5: push esi (arg4); push [ebp+0xc] (arg3); push [ebp+8] (arg2);  0x416eea..0x416eec: call [vt+0x10]
-        return ecx.addEvent(target, code, time);
+        return list.addEvent(target, code, time);
     }
 
     // Original: sub_416ef8 at 0x416ef8
@@ -235,8 +235,8 @@ export class CScheduler {
         let i: any = 0;                          // 0x416ad5: mov word [ebp-8], 0 (int16 counter)
         do {
             // operator new(0x5d0) @0x416ae8: raw buffer of 0x174 day-array pointers (no NULL check).
-            const eax = new Array(0x174).fill(0);
-            this.pages[i] = eax;        // 0x416aed..0x416af9: movsx ecx, word [ebp-8]; [ecx*4 + *(this+4)] = eax
+            const dayArray = new Array(0x174).fill(0);
+            this.pages[i] = dayArray;        // 0x416aed..0x416af9: movsx ecx, word [ebp-8]; [ecx*4 + *(this+4)] = eax
             let j: any = 0;                      // 0x416afc: xor ebx, ebx (int16 counter bx)
             do {
                 this.pages[i][j] = 0;   // 0x416b03..0x416b0b: [(*(this+4))[i] + 4*movsx(bx)] = 0

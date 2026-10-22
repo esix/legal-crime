@@ -13,22 +13,22 @@ export class CNetMsg_4913d0 extends CNetMsgBase {
     isEpisodeEndMet(world: any): any {
       // 0x463b0e..0x463b17: push 0; push 4; push 1; ecx = [ebp+0x8]; call sub_43aef0 (ret 4: pops only the 1).
       // The dwords 4 and 0 (pushed at 0x463b10/0x463b0e) stay on the stack as the args of [edx] (§7a stack-sharing).
-      const esi = world.getCategoryList(1);                      // 0x463b1c: mov esi, eax
-      let ebx: any = esi.seek(4, 0);               // 0x463b1e..0x463b24: mov ecx, esi; mov edx, [esi]; call [edx]; mov ebx, eax
-      if (ebx === 0) {                                    // 0x463b26..0x463b28: test ebx, ebx; jne 0x463b38
+      const objList = world.getCategoryList(1);                      // 0x463b1c: mov esi, eax
+      let unit: any = objList.seek(4, 0);               // 0x463b1e..0x463b24: mov ecx, esi; mov edx, [esi]; call [edx]; mov ebx, eax
+      if (unit === 0) {                                    // 0x463b26..0x463b28: test ebx, ebx; jne 0x463b38
         return 1;                                         // 0x463b2a: mov eax, 0x1; ret 0x4
       }
       // 0x463b38..0x463b3b: mov edi, [ebp-0x4]; add edi, 0x8 (edi = &this->+0x8)
       do {
         // 0x463b3e..0x463b4a: ecx = ebx; call [[ebx]+0x18c]; cmp eax, [edi]; jne 0x463b62
-        if ((ebx.getUnitType() | 0) === this.unitType) {
+        if ((unit.getUnitType() | 0) === this.unitType) {
           // 0x463b4c..0x463b55: call [[ebx]+0x54]; test eax, eax; je 0x463b62
-          if (ebx.isAlive() !== 0) {
+          if (unit.isAlive() !== 0) {
             return 0;                                     // 0x463b57: xor eax, eax; ret 0x4
           }
         }
-        ebx = esi.seek(5, 0);                 // 0x463b62..0x463b6c: push 0; push 5; ecx = esi; call [[esi]]; mov ebx, eax
-      } while (ebx !== 0);                                // 0x463b6e..0x463b70: test ebx, ebx; jne 0x463b3e
+        unit = objList.seek(5, 0);                 // 0x463b62..0x463b6c: push 0; push 5; ecx = esi; call [[esi]]; mov ebx, eax
+      } while (unit !== 0);                                // 0x463b6e..0x463b70: test ebx, ebx; jne 0x463b3e
       return 1;                                           // 0x463b72: jmp 0x463b2a (mov eax, 0x1)
     }
 
@@ -46,11 +46,11 @@ export class CNetMsg_4913d0 extends CNetMsgBase {
     // Ctor. __thiscall (ecx = this, kept in edx), 2 stack slots (ret 8 @0x463b01): s0 -> +0x4, s1 -> +0x8.
     // Returns this (0x463afe: mov eax, ecx — sub_4635b0 leaves ecx unchanged, disasm 0x4635b0..0x4635c3).
     /** Constructor (CNetMsg_4913d0). */
-    initNetMsg4913d0(s0: any, s1: any): any {
+    initNetMsg4913d0(ownerPlayer: any, unitTypeId: any): any {
       this.initNetMsgBase();                                    // 0x463ae5..0x463ae7: mov ecx, edx; call sub_4635b0 (CNetMsgBase ctor)
       setClass(this, CNetMsg_4913d0);                             // 0x463aec: mov dword [edx], 0x4913d0
-      this.player = s0;                                 // 0x463af2..0x463af5: mov eax, [ebp+0x8]; mov [edx+0x4], eax
-      this.unitType = s1 | 0;                             // 0x463af8..0x463afb: mov eax, [ebp+0xc]; mov [edx+0x8], eax
+      this.player = ownerPlayer;                                 // 0x463af2..0x463af5: mov eax, [ebp+0x8]; mov [edx+0x4], eax
+      this.unitType = unitTypeId | 0;                             // 0x463af8..0x463afb: mov eax, [ebp+0xc]; mov [edx+0x8], eax
       return this;                                        // 0x463afe: mov eax, ecx
     }
 }

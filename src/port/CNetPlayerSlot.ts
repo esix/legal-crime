@@ -52,11 +52,11 @@ export class CNetPlayerSlot extends CRefItem {
       // 0x45ac86..0x45ac96: mov ecx, [ebp-4]; inc dword [ecx]; mov ebx, 0xffffffff; mov eax, [ecx]; xor edx, edx; div ebx
       const t = (this.nextSendSeq + 1) >>> 0;
       this.nextSendSeq = (t % 0xffffffff) | 0;            // 0x45ac96: mov [ecx], edx (unsigned remainder)
-      let eax: any = packet.getControlMessageType();                        // 0x45ac98..0x45ac9a: mov ecx, edi; call sub_443fd0
-      if (eax !== 0xb) {                                // 0x45ac9f..0x45aca2: cmp eax, 0xb; je 0x45acb0
-        eax = packet.getControlMessageType();                          // 0x45aca4..0x45aca6: mov ecx, edi; call sub_443fd0
-        if (eax !== 0xc) {                              // 0x45acab..0x45acae: cmp eax, 0xc; jne 0x45acbd
-          return eax;                                   // 0x45acbd..0x45acc3: ret 0x4
+      let msgType: any = packet.getControlMessageType();                        // 0x45ac98..0x45ac9a: mov ecx, edi; call sub_443fd0
+      if (msgType !== 0xb) {                                // 0x45ac9f..0x45aca2: cmp eax, 0xb; je 0x45acb0
+        msgType = packet.getControlMessageType();                          // 0x45aca4..0x45aca6: mov ecx, edi; call sub_443fd0
+        if (msgType !== 0xc) {                              // 0x45acab..0x45acae: cmp eax, 0xc; jne 0x45acbd
+          return msgType;                                   // 0x45acbd..0x45acc3: ret 0x4
         }
       }
       // 0x45acb0..0x45acb8: push esi; push edi; mov ecx, [0x4e3a04]; call sub_459c60
@@ -77,52 +77,52 @@ export class CNetPlayerSlot extends CRefItem {
     // returns the last item reached if s0->vt5c() > number of items walked, else 0.
     /** Return an awaiting-ack packet whose retry timeout expired within the send window. */
     findPacketToResend(comm: any): any {
-      let edi: any = 0;                                      // 0x45acef: xor edi, edi
-      const var_4 = this.unackedList;                   // 0x45acf3..0x45acf9: mov ecx, [ebp-0xc]; add ecx, 0x18; mov [ebp-4], ecx
-      let esi: any = var_4.navigate(4);                   // 0x45acf1/0x45acfc..0x45ad01: push 0x4; call sub_41f3c2; mov esi, eax
+      let walked: any = 0;                                      // 0x45acef: xor edi, edi
+      const list = this.unackedList;                   // 0x45acf3..0x45acf9: mov ecx, [ebp-0xc]; add ecx, 0x18; mov [ebp-4], ecx
+      let packet: any = list.navigate(4);                   // 0x45acf1/0x45acfc..0x45ad01: push 0x4; call sub_41f3c2; mov esi, eax
       L8d: {
-        if (esi === 0) break L8d;                       // 0x45ad03..0x45ad05: test esi, esi; je 0x45ad8d
+        if (packet === 0) break L8d;                       // 0x45ad03..0x45ad05: test esi, esi; je 0x45ad8d
         {
           const tick = readTickCount();                    // 0x45ad0b: call sub_408b87
           // 0x45ad10: push eax (tick, spill)
-          const v = esi.getLastSendTick();                    // 0x45ad11..0x45ad13: mov ecx, esi; call sub_45a0f8 (+0x12c)
+          const v = packet.getLastSendTick();                    // 0x45ad11..0x45ad13: mov ecx, esi; call sub_45a0f8 (+0x12c)
           // 0x45ad18..0x45ad1a: mov edx, eax; push edx (spill)
           // 0x45ad1b: call sub_45b6e0 — ecx is still esi (sub_45a0f8 leaves ecx unchanged, disasm 0x45a0f8..0x45a10b)
-          const al = esi.getResendCount() & 0xff;            // 0x45ad20: movzx eax, al
+          const resends = packet.getResendCount() & 0xff;            // 0x45ad20: movzx eax, al
           // 0x45ad23..0x45ad28: push eax; mov ecx, ebx; mov edx, [ebx]; call [edx+0x58]
-          const r = comm.vt58(al);
-          const edx = (v + r) | 0;                      // 0x45ad2b..0x45ad2c: pop edx; add edx, eax
-          if ((tick | 0) > edx) break L8d;              // 0x45ad2e..0x45ad31: pop eax; cmp eax, edx; jg 0x45ad8d (signed; GetTickCount is u32)
+          const r = comm.vt58(resends);
+          const deadline = (v + r) | 0;                      // 0x45ad2b..0x45ad2c: pop edx; add edx, eax
+          if ((tick | 0) > deadline) break L8d;              // 0x45ad2e..0x45ad31: pop eax; cmp eax, edx; jg 0x45ad8d (signed; GetTickCount is u32)
         }
         {
-          const eax = comm.getSendWindow();            // 0x45ad33..0x45ad37: mov ecx, ebx; mov edx, [ebx]; call [edx+0x5c]
-          const ecx_1 = edi;                            // 0x45ad3a: mov ecx, edi
-          edi = (edi + 1) | 0;                          // 0x45ad3c: inc edi
-          if ((eax | 0) <= ecx_1) break L8d;            // 0x45ad3d..0x45ad3f: cmp eax, ecx; jle 0x45ad8d (signed)
+          const window = comm.getSendWindow();            // 0x45ad33..0x45ad37: mov ecx, ebx; mov edx, [ebx]; call [edx+0x5c]
+          const prevWalked = walked;                            // 0x45ad3a: mov ecx, edi
+          walked = (walked + 1) | 0;                          // 0x45ad3c: inc edi
+          if ((window | 0) <= prevWalked) break L8d;            // 0x45ad3d..0x45ad3f: cmp eax, ecx; jle 0x45ad8d (signed)
         }
         for (;;) {
-          esi = var_4.navigate(5);                   // 0x45ad47..0x45ad51: push 0x5; mov ecx, [ebp-8]; call sub_41f3c2; mov esi, eax
-          if (esi === 0) break L8d;                     // 0x45ad53..0x45ad55: test esi, esi; je 0x45ad8d
+          packet = list.navigate(5);                   // 0x45ad47..0x45ad51: push 0x5; mov ecx, [ebp-8]; call sub_41f3c2; mov esi, eax
+          if (packet === 0) break L8d;                     // 0x45ad53..0x45ad55: test esi, esi; je 0x45ad8d
           const tick = readTickCount();                    // 0x45ad57: call sub_408b87
           // 0x45ad5c: push eax (spill)
-          const v = esi.getLastSendTick();                    // 0x45ad5d..0x45ad5f: mov ecx, esi; call sub_45a0f8
+          const v = packet.getLastSendTick();                    // 0x45ad5d..0x45ad5f: mov ecx, esi; call sub_45a0f8
           // 0x45ad64..0x45ad66: mov edx, eax; push edx (spill); 0x45ad67: call sub_45b6e0 (ecx = esi)
-          const al = esi.getResendCount() & 0xff;            // 0x45ad6c: movzx eax, al
+          const resends = packet.getResendCount() & 0xff;            // 0x45ad6c: movzx eax, al
           // 0x45ad6f..0x45ad74: push eax; mov ecx, ebx; mov edx, [ebx]; call [edx+0x58]
-          const r = comm.vt58(al);
-          const edx = (v + r) | 0;                      // 0x45ad77..0x45ad78: pop edx; add edx, eax
-          if ((tick | 0) > edx) break L8d;              // 0x45ad7a..0x45ad7d: pop eax; cmp eax, edx; jg 0x45ad8d (signed; GetTickCount is u32)
-          const eax = comm.getSendWindow();            // 0x45ad7f..0x45ad83: mov ecx, ebx; mov edx, [ebx]; call [edx+0x5c]
-          const ecx_1 = edi;                            // 0x45ad86: mov ecx, edi
-          edi = (edi + 1) | 0;                          // 0x45ad88: inc edi
-          if (!((eax | 0) > ecx_1)) break L8d;          // 0x45ad89..0x45ad8b: cmp eax, ecx; jg 0x45ad47 (signed)
+          const r = comm.vt58(resends);
+          const deadline = (v + r) | 0;                      // 0x45ad77..0x45ad78: pop edx; add edx, eax
+          if ((tick | 0) > deadline) break L8d;              // 0x45ad7a..0x45ad7d: pop eax; cmp eax, edx; jg 0x45ad8d (signed; GetTickCount is u32)
+          const window = comm.getSendWindow();            // 0x45ad7f..0x45ad83: mov ecx, ebx; mov edx, [ebx]; call [edx+0x5c]
+          const prevWalked = walked;                            // 0x45ad86: mov ecx, edi
+          walked = (walked + 1) | 0;                          // 0x45ad88: inc edi
+          if (!((window | 0) > prevWalked)) break L8d;          // 0x45ad89..0x45ad8b: cmp eax, ecx; jg 0x45ad47 (signed)
         }
       }
-      const eax = comm.getSendWindow();                // 0x45ad8d..0x45ad91: mov ecx, ebx; mov edx, [ebx]; call [edx+0x5c]
-      if ((eax | 0) <= edi) {                           // 0x45ad94..0x45ad96: cmp eax, edi; jle 0x45ad9c (signed)
+      const window = comm.getSendWindow();                // 0x45ad8d..0x45ad91: mov ecx, ebx; mov edx, [ebx]; call [edx+0x5c]
+      if ((window | 0) <= walked) {                           // 0x45ad94..0x45ad96: cmp eax, edi; jle 0x45ad9c (signed)
         return 0;                                       // 0x45ad9c: xor eax, eax
       }
-      return esi;                                       // 0x45ad98: mov eax, esi; 0x45ada4: ret 0x4
+      return packet;                                       // 0x45ad98: mov eax, esi; 0x45ada4: ret 0x4
     }
 
     // Original: sub_45ada7 at 0x45ada7
@@ -131,39 +131,39 @@ export class CNetPlayerSlot extends CRefItem {
     // formatting the debug text "Msg %ld (player %d) acknowledged." (0x48dec0) into a stack buffer for each.
     /** Delete awaiting-ack packets with sequence <= ackSeq. */
     acknowledgeUpTo(ackSeq: any): any {
-      const var_4 = this.unackedList;                     // 0x45adb7..0x45adba: lea ecx, [esi+0x18]; mov [ebp-4], ecx
-      let ebx: any = var_4.navigate(4);                   // 0x45adb5/0x45adbd..0x45adc2: push 0x4; call sub_41f3c2; mov ebx, eax
-      if (ebx === 0) {                                  // 0x45adc4..0x45adc6: test ebx, ebx; je 0x45ae55
-        return ebx;                                     // 0x45ae55..0x45ae5b: eax = 0; ret 0x4
+      const unacked = this.unackedList;                     // 0x45adb7..0x45adba: lea ecx, [esi+0x18]; mov [ebp-4], ecx
+      let packet: any = unacked.navigate(4);                   // 0x45adb5/0x45adbd..0x45adc2: push 0x4; call sub_41f3c2; mov ebx, eax
+      if (packet === 0) {                                  // 0x45adc4..0x45adc6: test ebx, ebx; je 0x45ae55
+        return packet;                                     // 0x45ae55..0x45ae5b: eax = 0; ret 0x4
       }
       // 0x45adcc: push dword [ebp+0x8] (s1); 0x45adcf..0x45add1: mov ecx, ebx; call sub_45a8b5; 0x45add6: push eax (s0)
       // 0x45add7..0x45addb: mov ecx, esi; mov edx, [esi]; call [edx+0x90]
-      let eax: any = this.isSeqAtOrBefore(ebx.getSequence(), ackSeq);
-      if ((eax & 0xffff) === 0) {                       // 0x45ade1..0x45ade4: test ax, ax; je 0x45ae55
-        return eax;                                     // 0x45ae5b: ret 0x4 (eax = vt90 result)
+      let value: any = this.isSeqAtOrBefore(packet.getSequence(), ackSeq);
+      if ((value & 0xffff) === 0) {                       // 0x45ade1..0x45ade4: test ax, ax; je 0x45ae55
+        return value;                                     // 0x45ae5b: ret 0x4 (eax = vt90 result)
       }
-      const var_208 = new Uint8Array(0x208);            // [ebp-0x208] char[0x208] stack buffer (sprintf destination)
+      const msgBuffer = new Uint8Array(0x208);            // [ebp-0x208] char[0x208] stack buffer (sprintf destination)
       for (;;) {
         // 0x45adf2..0x45adf9: xor ecx, ecx; mov edx, [ebp-8]; mov cl, byte [edx]; movsx ecx, cx (byte zero-extended,
         // since ch = 0)
-        const ecx_1 = this.playerId & 0xff;
+        const playerByte = this.playerId & 0xff;
         // 0x45adfc: push ecx; 0x45adfd..0x45adff: mov ecx, ebx; call sub_45a8b5; 0x45ae04: push eax;
         // 0x45ae05: push 0x48dec0 ("Msg %ld (player %d) acknowledged."); 0x45ae0a..0x45ae10: lea edx, [ebp-0x208]; push edx
-        sprintf(var_208, 0x48dec0, ebx.getSequence(), ecx_1); // 0x45ae11: call sub_46956c (sprintf; 4 slots, popped @0x45ae29)
-        var_4.removeCurrent();                                // 0x45ae16..0x45ae18: mov ecx, edi; call sub_41f670 (remove head)
-        if (ebx !== 0) {                                // 0x45ae1d..0x45ae1f: test ebx, ebx; je 0x45ae29
-          ebx.destroy(1);                      // 0x45ae21..0x45ae27: push 0x1; mov ecx, ebx; mov edx, [ebx]; call [edx]
+        sprintf(msgBuffer, 0x48dec0, packet.getSequence(), playerByte); // 0x45ae11: call sub_46956c (sprintf; 4 slots, popped @0x45ae29)
+        unacked.removeCurrent();                                // 0x45ae16..0x45ae18: mov ecx, edi; call sub_41f670 (remove head)
+        if (packet !== 0) {                                // 0x45ae1d..0x45ae1f: test ebx, ebx; je 0x45ae29
+          packet.destroy(1);                      // 0x45ae21..0x45ae27: push 0x1; mov ecx, ebx; mov edx, [ebx]; call [edx]
         }
         // 0x45ae29: add esp, 0x10
-        ebx = var_4.navigate(4);                       // 0x45ae2c..0x45ae35: push 0x4; mov ecx, edi; call sub_41f3c2; mov ebx, eax
-        if (ebx === 0) {                                // 0x45ae37..0x45ae39: test ebx, ebx; je 0x45ae55
-          return ebx;                                   // 0x45ae5b: ret 0x4 (eax = 0)
+        packet = unacked.navigate(4);                       // 0x45ae2c..0x45ae35: push 0x4; mov ecx, edi; call sub_41f3c2; mov ebx, eax
+        if (packet === 0) {                                // 0x45ae37..0x45ae39: test ebx, ebx; je 0x45ae55
+          return packet;                                   // 0x45ae5b: ret 0x4 (eax = 0)
         }
         // 0x45ae3b: push dword [ebp+0x8]; 0x45ae3e..0x45ae40: mov ecx, ebx; call sub_45a8b5; 0x45ae45: push eax
         // 0x45ae46..0x45ae4a: mov ecx, esi; mov edx, [esi]; call [edx+0x90]
-        eax = this.isSeqAtOrBefore(ebx.getSequence(), ackSeq);
-        if ((eax & 0xffff) === 0) {                     // 0x45ae50..0x45ae53: test ax, ax; jne 0x45adf2
-          return eax;                                   // 0x45ae5b: ret 0x4
+        value = this.isSeqAtOrBefore(packet.getSequence(), ackSeq);
+        if ((value & 0xffff) === 0) {                     // 0x45ae50..0x45ae53: test ax, ax; jne 0x45adf2
+          return value;                                   // 0x45ae5b: ret 0x4
         }
       }
     }
@@ -176,99 +176,99 @@ export class CNetPlayerSlot extends CRefItem {
     /** Record receive, process ack, insert in order, answer pings. */
     receivePacket(packet: any): any {
       this.lastReceiveTick = readTickCount() | 0;                // 0x45ae6b..0x45ae70: call sub_408b87; mov [esi+0x60], eax
-      const var_28 = localRef(0);                       // [ebp-0x28] dword (sequence +0x10c)
-      const var_24 = localRef(0);                       // [ebp-0x24] byte (+0x110)
-      const var_20 = localRef(0);                       // [ebp-0x20] dword (ack +0x114)
+      const seqRef = localRef(0);                       // [ebp-0x28] dword (sequence +0x10c)
+      const senderRef = localRef(0);                       // [ebp-0x24] byte (+0x110)
+      const ackRef = localRef(0);                       // [ebp-0x20] dword (ack +0x114)
       // 0x45ae73..0x45ae7e: push &[ebp-0x20]; push &[ebp-0x24]; push &[ebp-0x28]; 0x45ae7f..0x45ae82: mov ecx, [ebp+8];
       // call sub_45a908
-      readPacketAckHeader(packet, var_28, var_24, var_20);
+      readPacketAckHeader(packet, seqRef, senderRef, ackRef);
       // 0x45ae87: push dword [ebp-0x20]; 0x45ae8a..0x45ae8e: mov ecx, esi; mov eax, [esi]; call [eax+0x2c]
-      this.acknowledgeUpTo(var_20.get());
+      this.acknowledgeUpTo(ackRef.get());
       // 0x45ae91: push dword [esi+0x5c] (s1); 0x45ae94: push dword [ebp-0x28] (s0)
       // 0x45ae97..0x45ae9b: mov ecx, esi; mov eax, [esi]; call [eax+0x90]
-      let eax: any = this.isSeqAtOrBefore(var_28.get(), this.lastInOrderSeq);
+      let result: any = this.isSeqAtOrBefore(seqRef.get(), this.lastInOrderSeq);
       L86: {
-        if ((eax & 0xffff) !== 0) break L86;            // 0x45aea1..0x45aea4: test ax, ax; jne 0x45af86
-        const var_8 = this.receivedList;                   // 0x45aeac..0x45aeaf: lea ecx, [esi+0x28]; mov [ebp-8], ecx
-        let ebx: any = var_8.navigate(4);                 // 0x45aeaa/0x45aeb2..0x45aeb7: push 0x4; call sub_41f3c2; mov ebx, eax
+        if ((result & 0xffff) !== 0) break L86;            // 0x45aea1..0x45aea4: test ax, ax; jne 0x45af86
+        const scanList = this.receivedList;                   // 0x45aeac..0x45aeaf: lea ecx, [esi+0x28]; mov [ebp-8], ecx
+        let item: any = scanList.navigate(4);                 // 0x45aeaa/0x45aeb2..0x45aeb7: push 0x4; call sub_41f3c2; mov ebx, eax
         L03: {
-          if (ebx === 0) break L03;                     // 0x45aeb9..0x45aebb: test ebx, ebx; je 0x45af03
+          if (item === 0) break L03;                     // 0x45aeb9..0x45aebb: test ebx, ebx; je 0x45af03
           // 0x45aebd: push dword [ebp-0x28] (s1); 0x45aec0..0x45aec2: mov ecx, ebx; call sub_45a8b5; 0x45aec7: push eax
           // 0x45aec8..0x45aecc: mov ecx, esi; mov edx, [esi]; call [edx+0x94]
-          let ax: any = this.isSeqBefore(ebx.getSequence(), var_28.get());
-          if ((ax & 0xffff) === 0) break L03;           // 0x45aed2..0x45aed5: test ax, ax; je 0x45af03
+          let seqCmp: any = this.isSeqBefore(item.getSequence(), seqRef.get());
+          if ((seqCmp & 0xffff) === 0) break L03;           // 0x45aed2..0x45aed5: test ax, ax; je 0x45af03
           for (;;) {
-            ebx = var_8.navigate(5);                   // 0x45aeda..0x45aee3: push 0x5; mov ecx, edi; call sub_41f3c2; mov ebx, eax
-            if (ebx === 0) break L03;                   // 0x45aee5..0x45aee7: test ebx, ebx; je 0x45af03
+            item = scanList.navigate(5);                   // 0x45aeda..0x45aee3: push 0x5; mov ecx, edi; call sub_41f3c2; mov ebx, eax
+            if (item === 0) break L03;                   // 0x45aee5..0x45aee7: test ebx, ebx; je 0x45af03
             // 0x45aee9: push dword [ebp-0x28]; 0x45aeec..0x45aeee: mov ecx, ebx; call sub_45a8b5; 0x45aef3: push eax
             // 0x45aef4..0x45aef8: mov ecx, esi; mov edx, [esi]; call [edx+0x94]
-            ax = this.isSeqBefore(ebx.getSequence(), var_28.get());
-            if ((ax & 0xffff) === 0) break L03;         // 0x45aefe..0x45af01: test ax, ax; jne 0x45aeda
+            seqCmp = this.isSeqBefore(item.getSequence(), seqRef.get());
+            if ((seqCmp & 0xffff) === 0) break L03;         // 0x45aefe..0x45af01: test ax, ax; jne 0x45aeda
           }
         }
-        if (ebx === 0) {                                // 0x45af03..0x45af05: test ebx, ebx; jne 0x45af16
+        if (item === 0) {                                // 0x45af03..0x45af05: test ebx, ebx; jne 0x45af16
           // 0x45af07..0x45af0f: push dword [ebp+0x8]; push 0x8; lea ecx, [esi+0x28]; call sub_41f3e0
           this.receivedList.insertItem(8, packet);
         } else {                                        // 0x45af14: jmp 0x45af2f (skips this branch)
-          eax = ebx.getSequence();                        // 0x45af16..0x45af18: mov ecx, ebx; call sub_45a8b5
-          if (eax === var_28.get()) break L86;          // 0x45af1d..0x45af20: cmp eax, [ebp-0x28]; je 0x45af86
+          result = item.getSequence();                        // 0x45af16..0x45af18: mov ecx, ebx; call sub_45a8b5
+          if (result === seqRef.get()) break L86;          // 0x45af1d..0x45af20: cmp eax, [ebp-0x28]; je 0x45af86
           // 0x45af22..0x45af2a: push dword [ebp+0x8]; push 0x6; lea ecx, [esi+0x28]; call sub_41f3e0
           this.receivedList.insertItem(6, packet);
         }
         // 0x45af2f..0x45af3c: push 0x4; lea ecx, [esi+0x28]; mov [ebp-4], ecx; call sub_41f3c2; mov ebx, eax
-        const var_4 = this.receivedList;
-        ebx = var_4.navigate(4);
-        if (ebx !== 0) {                                // 0x45af3e..0x45af40: test ebx, ebx; jne 0x45af9e
+        const runList = this.receivedList;
+        item = runList.navigate(4);
+        if (item !== 0) {                                // 0x45af3e..0x45af40: test ebx, ebx; jne 0x45af9e
           // 0x45af9e: lea edi, [esi+0x5c]; 0x45afa1..0x45afa4: mov ecx, [ebp-4]; mov [ebp-0xc], ecx
           do {
             // 0x45afa7: push dword [edi] (s1); 0x45afa9..0x45afab: mov ecx, ebx; call sub_45a8b5; 0x45afb0: push eax
             // 0x45afb1..0x45afb5: mov ecx, esi; mov edx, [esi]; call [edx+0x98]
-            const ax = this.isNextSeq(ebx.getSequence(), this.lastInOrderSeq);
-            if ((ax & 0xffff) !== 0) {                  // 0x45afbb..0x45afbe: test ax, ax; je 0x45afcf
+            const seqCmp = this.isNextSeq(item.getSequence(), this.lastInOrderSeq);
+            if ((seqCmp & 0xffff) !== 0) {                  // 0x45afbb..0x45afbe: test ax, ax; je 0x45afcf
               // 0x45afc0..0x45afcb: inc dword [edi]; mov ecx, 0xffffffff; mov eax, [edi]; xor edx, edx; div ecx
               const t = (this.lastInOrderSeq + 1) >>> 0;
               this.lastInOrderSeq = (t % 0xffffffff) | 0;    // 0x45afcd: mov [edi], edx (unsigned remainder)
             }
-            ebx = var_4.navigate(5);                 // 0x45afcf..0x45afd9: push 0x5; mov ecx, [ebp-0xc]; call sub_41f3c2; mov ebx, eax
-          } while (ebx !== 0);                          // 0x45afdb..0x45afdd: test ebx, ebx; jne 0x45afa7
+            item = runList.navigate(5);                 // 0x45afcf..0x45afd9: push 0x5; mov ecx, [ebp-0xc]; call sub_41f3c2; mov ebx, eax
+          } while (item !== 0);                          // 0x45afdb..0x45afdd: test ebx, ebx; jne 0x45afa7
           // 0x45afdf: jmp 0x45af42
         }
         // 0x45af42..0x45af45: mov ecx, [ebp+0x8]; call sub_443fd0
-        eax = packet.getControlMessageType();
-        if (eax === 0xb) {                              // 0x45af4a..0x45af4d: cmp eax, 0xb; je 0x45afe4
-          const var_18 = localRef(0);                   // [ebp-0x18] int16 out-param of sub_443752
-          const var_1c = localRef(0);                   // [ebp-0x1c] int32 out-param of sub_443752
+        result = packet.getControlMessageType();
+        if (result === 0xb) {                              // 0x45af4a..0x45af4d: cmp eax, 0xb; je 0x45afe4
+          const pingWordRef = localRef(0);                   // [ebp-0x18] int16 out-param of sub_443752
+          const pingStampRef = localRef(0);                   // [ebp-0x1c] int32 out-param of sub_443752
           // 0x45afe4..0x45afef: lea ecx, [ebp-0x1c]; push ecx; lea ecx, [ebp-0x18]; push ecx; mov ecx, [ebp+0x8];
           // call sub_443752
           // UNVERIFIED: when sub_443752 fails to parse it returns 0 without writing [ebp-0x1c]; the original then pushes
           // stack garbage at 0x45b010. The port keeps the zero.
-          parsePingMessage(packet, var_18, var_1c);
-          let ebx_1: any = new CPacketAck().initPacketAck();                // 0x45aff4..0x45b001: push 0x134; call sub_46a378; add esp, 0x4; mov ebx, eax
+          parsePingMessage(packet, pingWordRef, pingStampRef);
+          let reply: any = new CPacketAck().initPacketAck();                // 0x45aff4..0x45b001: push 0x134; call sub_46a378; add esp, 0x4; mov ebx, eax
           // 0x45b010: push dword [ebp-0x1c] (s1); 0x45b013..0x45b01b: xor ecx, ecx; mov cl, byte [esi+0x89]; push ecx (s0)
           // 0x45b01c..0x45b01e: mov ecx, ebx; call sub_442e25
-          ebx_1.buildPingReply(this.localPlayerId & 0xff, var_1c.get());
+          reply.buildPingReply(this.localPlayerId & 0xff, pingStampRef.get());
           // 0x45b023..0x45b028: push ebx; mov ecx, esi; mov edx, [esi]; call [edx+0x8]
-          return this.sendPacket(ebx_1);           // 0x45b02b: jmp 0x45af7d; 0x45af83: ret 0x4
+          return this.sendPacket(reply);           // 0x45b02b: jmp 0x45af7d; 0x45af83: ret 0x4
         }
-        eax = packet.getControlMessageType();                           // 0x45af53..0x45af56: mov ecx, [ebp+0x8]; call sub_443fd0
-        if (eax !== 0xc) {                              // 0x45af5b..0x45af5e: cmp eax, 0xc; jne 0x45af7d
-          return eax;                                   // 0x45af7d..0x45af83: ret 0x4
+        result = packet.getControlMessageType();                           // 0x45af53..0x45af56: mov ecx, [ebp+0x8]; call sub_443fd0
+        if (result !== 0xc) {                              // 0x45af5b..0x45af5e: cmp eax, 0xc; jne 0x45af7d
+          return result;                                   // 0x45af7d..0x45af83: ret 0x4
         }
-        const var_10 = localRef(0);                     // [ebp-0x10] int16 out-param of sub_443814
-        const var_14 = localRef(0);                     // [ebp-0x14] int32 out-param of sub_443814
+        const replyWordRef = localRef(0);                     // [ebp-0x10] int16 out-param of sub_443814
+        const replyStampRef = localRef(0);                     // [ebp-0x14] int32 out-param of sub_443814
         // 0x45af60..0x45af6b: lea eax, [ebp-0x14]; push eax; lea eax, [ebp-0x10]; push eax; mov ecx, [ebp+0x8];
         // call sub_443814
         // UNVERIFIED: when sub_443814 fails to parse it returns 0 without writing [ebp-0x14]; the original then pushes
         // stack garbage at 0x45af70. The port keeps the zero.
-        parsePingReplyMessage(packet, var_10, var_14);
+        parsePingReplyMessage(packet, replyWordRef, replyStampRef);
         // 0x45af70: push dword [ebp-0x14]; 0x45af73..0x45af77: mov ecx, esi; mov eax, [esi]; call [eax+0xa8]
-        return this.recordPingReply(var_14.get());     // 0x45af7d..0x45af83: ret 0x4
+        return this.recordPingReply(replyStampRef.get());     // 0x45af7d..0x45af83: ret 0x4
       }
       // 0x45af86..0x45af8a: cmp dword [ebp+0x8], 0x0; je 0x45af95
       if (packet !== 0) {
-        eax = packet.destroy(1);                    // 0x45af8c..0x45af93: push 0x1; mov ecx, [ebp+8]; mov eax, [ecx]; call [eax]
+        result = packet.destroy(1);                    // 0x45af8c..0x45af93: push 0x1; mov ecx, [ebp+8]; mov eax, [ecx]; call [eax]
       }
-      return eax;                                       // 0x45af95..0x45af9b: ret 0x4
+      return result;                                       // 0x45af95..0x45af9b: ret 0x4
     }
 
     // Original: sub_45b030 at 0x45b030
@@ -276,19 +276,19 @@ export class CNetPlayerSlot extends CRefItem {
     // (sub_45b170: id <= +0x5c unsigned) and returns it; else 0.
     /** Pop head of received list if in sequence, else 0. */
     popReceivedPacket(): any {
-      const var_4 = this.receivedList;                     // 0x45b03a..0x45b03d: lea ecx, [ebx+0x28]; mov [ebp-4], ecx
-      const esi = var_4.navigate(4);                 // 0x45b038/0x45b040..0x45b045: push 0x4; call sub_41f3c2; mov esi, eax
-      if (esi === 0) {                                  // 0x45b047..0x45b049: test esi, esi; je 0x45b075
+      const list = this.receivedList;                     // 0x45b03a..0x45b03d: lea ecx, [ebx+0x28]; mov [ebp-4], ecx
+      const packet = list.navigate(4);                 // 0x45b038/0x45b040..0x45b045: push 0x4; call sub_41f3c2; mov esi, eax
+      if (packet === 0) {                                  // 0x45b047..0x45b049: test esi, esi; je 0x45b075
         return 0;                                       // 0x45b075: xor eax, eax; 0x45b07c: ret
       }
       // 0x45b04b: push dword [ebx+0x5c] (s1); 0x45b04e..0x45b050: mov ecx, esi; call sub_45a8b5; 0x45b055: push eax (s0)
       // 0x45b056..0x45b05a: mov ecx, ebx; mov edx, [ebx]; call [edx+0x90]
-      const ax = this.isSeqAtOrBefore(esi.getSequence(), this.lastInOrderSeq);
-      if ((ax & 0xffff) === 0) {                        // 0x45b060..0x45b063: test ax, ax; je 0x45b075
+      const inSeq = this.isSeqAtOrBefore(packet.getSequence(), this.lastInOrderSeq);
+      if ((inSeq & 0xffff) === 0) {                        // 0x45b060..0x45b063: test ax, ax; je 0x45b075
         return 0;                                       // 0x45b075: xor eax, eax; 0x45b07c: ret
       }
-      var_4.removeCurrent();                                // 0x45b065..0x45b068: mov ecx, [ebp-4]; call sub_41f670
-      return esi;                                       // 0x45b06d: mov eax, esi; 0x45b074: ret
+      list.removeCurrent();                                // 0x45b065..0x45b068: mov ecx, [ebp-4]; call sub_41f670
+      return packet;                                       // 0x45b06d: mov eax, esi; 0x45b074: ret
     }
 
     // Original: sub_45b080 at 0x45b080
@@ -298,9 +298,9 @@ export class CNetPlayerSlot extends CRefItem {
     queueTurnPacket(packet: any): any {
       // 0x45b087..0x45b092: push dword [ebp+0x8]; push 0x8; mov ecx, [ebp-4]; add ecx, 0x38; call sub_41f3e0
       this.turnPacketList.insertItem(8, packet);
-      const eax = isTurnEndPacket(packet);                       // 0x45b097..0x45b09a: mov ecx, [ebp+0x8]; call sub_45a560
-      if (eax === 0) {                                  // 0x45b09f..0x45b0a1: test eax, eax; je 0x45b0aa
-        return eax;                                     // 0x45b0ad: ret 0x4 (eax = 0)
+      const turnEnd = isTurnEndPacket(packet);                       // 0x45b097..0x45b09a: mov ecx, [ebp+0x8]; call sub_45a560
+      if (turnEnd === 0) {                                  // 0x45b09f..0x45b0a1: test eax, eax; je 0x45b0aa
+        return turnEnd;                                     // 0x45b0ad: ret 0x4 (eax = 0)
       }
       // 0x45b0a3..0x45b0a6: mov eax, [ebp-4]; inc word [eax+0x68]
       this.turnEndCount = ((this.turnEndCount + 1) << 16) >> 16;
@@ -312,10 +312,10 @@ export class CNetPlayerSlot extends CRefItem {
     // (sub_45a000), fills it with sub_45a956(s0) and inserts it in list +0x48.
     /** Store a copy of the packet in the archived turn list (+0x48). */
     archiveTurnPacket(packet: any): any {
-      let ebx: any = new CPacketAck().initPacketAck();                      // 0x45b0b8..0x45b0c5: push 0x134; call sub_46a378; add esp, 0x4; mov ebx, eax
-      ebx.assignFromPacketAck(packet);                              // 0x45b0d4..0x45b0d9: push dword [ebp+0x8]; mov ecx, ebx; call sub_45a956
+      let copy: any = new CPacketAck().initPacketAck();                      // 0x45b0b8..0x45b0c5: push 0x134; call sub_46a378; add esp, 0x4; mov ebx, eax
+      copy.assignFromPacketAck(packet);                              // 0x45b0d4..0x45b0d9: push dword [ebp+0x8]; mov ecx, ebx; call sub_45a956
       // 0x45b0de..0x45b0e7: push ebx; push 0x8; mov ecx, [ebp-4]; add ecx, 0x48; call sub_41f3e0
-      return this.archivedTurnList.insertItem(8, ebx);      // 0x45b0f0: ret 0x4
+      return this.archivedTurnList.insertItem(8, copy);      // 0x45b0f0: ret 0x4
     }
 
     // Original: sub_45b0f3 at 0x45b0f3
@@ -323,16 +323,16 @@ export class CNetPlayerSlot extends CRefItem {
     // sub_45a560 is true) and returns it; 0 if the list is empty.
     /** Pop head of turn packet list, uncounting end-of-turn packets. */
     popTurnPacket(): any {
-      const esi = this.turnPacketList.navigate(4);        // 0x45b0fa..0x45b104: push 0x4; lea ecx, [ebx+0x38]; call sub_41f3c2; mov esi, eax
-      if (esi === 0) {                                  // 0x45b106..0x45b108: test esi, esi; jne 0x45b110
+      const packet = this.turnPacketList.navigate(4);        // 0x45b0fa..0x45b104: push 0x4; lea ecx, [ebx+0x38]; call sub_41f3c2; mov esi, eax
+      if (packet === 0) {                                  // 0x45b106..0x45b108: test esi, esi; jne 0x45b110
         return 0;                                       // 0x45b10a: xor eax, eax; 0x45b10f: ret
       }
-      const eax = isTurnEndPacket(esi);                      // 0x45b110..0x45b112: mov ecx, esi; call sub_45a560
-      if (eax !== 0) {                                  // 0x45b117..0x45b119: test eax, eax; je 0x45b11f
+      const turnEnd = isTurnEndPacket(packet);                      // 0x45b110..0x45b112: mov ecx, esi; call sub_45a560
+      if (turnEnd !== 0) {                                  // 0x45b117..0x45b119: test eax, eax; je 0x45b11f
         this.turnEndCount = ((this.turnEndCount - 1) << 16) >> 16; // 0x45b11b: dec word [ebx+0x68]
       }
       this.turnPacketList.removeCurrent();                       // 0x45b11f..0x45b122: lea ecx, [ebx+0x38]; call sub_41f670
-      return esi;                                       // 0x45b127: mov eax, esi; 0x45b12c: ret
+      return packet;                                       // 0x45b127: mov eax, esi; 0x45b12c: ret
     }
 
     // Original: sub_45b130 at 0x45b130
@@ -340,16 +340,16 @@ export class CNetPlayerSlot extends CRefItem {
     // +0x48 if the low word of s0 is nonzero, else op 5 (next); 0 if none.
     /** Iterate archived turn list: first if restart nonzero, else next. */
     nextArchivedPacket(restart: any): any {
-      let ebx: any;
+      let packet: any;
       if ((restart & 0xffff) !== 0) {                        // 0x45b138..0x45b13d: cmp word [ebp+0x8], 0x0; je 0x45b150
-        ebx = this.archivedTurnList.navigate(4);          // 0x45b13f..0x45b14c: push 0x4; mov ecx, [ebp-4]; add ecx, 0x48; call sub_41f3c2; mov ebx, eax
+        packet = this.archivedTurnList.navigate(4);          // 0x45b13f..0x45b14c: push 0x4; mov ecx, [ebp-4]; add ecx, 0x48; call sub_41f3c2; mov ebx, eax
       } else {                                          // 0x45b14e: jmp 0x45b15f (skips this branch)
-        ebx = this.archivedTurnList.navigate(5);          // 0x45b150..0x45b15d: push 0x5; mov ecx, [ebp-4]; add ecx, 0x48; call sub_41f3c2; mov ebx, eax
+        packet = this.archivedTurnList.navigate(5);          // 0x45b150..0x45b15d: push 0x5; mov ecx, [ebp-4]; add ecx, 0x48; call sub_41f3c2; mov ebx, eax
       }
-      if (ebx === 0) {                                  // 0x45b15f..0x45b161: test ebx, ebx; jne 0x45b167
+      if (packet === 0) {                                  // 0x45b15f..0x45b161: test ebx, ebx; jne 0x45b167
         return 0;                                       // 0x45b163: xor eax, eax
       }
-      return ebx;                                       // 0x45b167: mov eax, ebx; 0x45b16d: ret 0x4
+      return packet;                                       // 0x45b167: mov eax, ebx; 0x45b16d: ret 0x4
     }
 
     // Original: sub_45b170 at 0x45b170
@@ -380,8 +380,8 @@ export class CNetPlayerSlot extends CRefItem {
       if (!((seq | 0) !== 0) && (ref | 0) === -2) {
         return 1;                                       // 0x45b1b8..0x45b1be: mov eax, 0x1; ret 0x8
       }
-      const eax = (ref + 1) | 0;                         // 0x45b1af..0x45b1b2: mov eax, [ebp+0xc]; inc eax
-      if (eax === (seq | 0)) {                           // 0x45b1b3..0x45b1b6: cmp eax, [ebp+0x8]; jne 0x45b1c1
+      const refNext = (ref + 1) | 0;                         // 0x45b1af..0x45b1b2: mov eax, [ebp+0xc]; inc eax
+      if (refNext === (seq | 0)) {                           // 0x45b1b3..0x45b1b6: cmp eax, [ebp+0x8]; jne 0x45b1c1
         return 1;                                       // 0x45b1b8..0x45b1be: mov eax, 0x1; ret 0x8
       }
       return 0;                                         // 0x45b1c1..0x45b1c4: xor eax, eax; ret 0x8
@@ -391,9 +391,9 @@ export class CNetPlayerSlot extends CRefItem {
     // vt+0x18. __thiscall (ecx = this), plain ret. Stores sub_408b87() at +0x64 and returns it.
     /** Store current tick as last send time (+0x64). */
     touchSendTime(): any {
-      const eax = readTickCount();                         // 0x45b1ce: call sub_408b87
-      this.lastSendTick = eax | 0;                       // 0x45b1d3..0x45b1d6: mov ecx, [ebp-4]; mov [ecx+0x64], eax
-      return eax;                                       // 0x45b1dc: ret
+      const tick = readTickCount();                         // 0x45b1ce: call sub_408b87
+      this.lastSendTick = tick | 0;                       // 0x45b1d3..0x45b1d6: mov ecx, [ebp-4]; mov [ecx+0x64], eax
+      return tick;                                       // 0x45b1dc: ret
     }
 
     // Original: sub_45b1e0 at 0x45b1e0
@@ -401,14 +401,14 @@ export class CNetPlayerSlot extends CRefItem {
     // popped item, as in the original) and stores sub_408b87() at +0x64; returns it.
     /** Move head of outgoing queue to awaiting-ack list and stamp send time. */
     markHeadSent(): any {
-      const var_4 = this.outgoingQueue;                      // 0x45b1ea..0x45b1ed: lea ecx, [ebx+0x8]; mov [ebp-4], ecx
-      const esi = var_4.navigate(4);                 // 0x45b1e8/0x45b1f0..0x45b1f5: push 0x4; call sub_41f3c2; mov esi, eax
-      var_4.removeCurrent();                                // 0x45b1f7..0x45b1fa: mov ecx, [ebp-4]; call sub_41f670
+      const queue = this.outgoingQueue;                      // 0x45b1ea..0x45b1ed: lea ecx, [ebx+0x8]; mov [ebp-4], ecx
+      const packet = queue.navigate(4);                 // 0x45b1e8/0x45b1f0..0x45b1f5: push 0x4; call sub_41f3c2; mov esi, eax
+      queue.removeCurrent();                                // 0x45b1f7..0x45b1fa: mov ecx, [ebp-4]; call sub_41f670
       // 0x45b1ff..0x45b205: push esi; push 0x8; lea ecx, [ebx+0x18]; call sub_41f3e0
-      this.unackedList.insertItem(8, esi);
-      const eax = readTickCount();                         // 0x45b20a: call sub_408b87
-      this.lastSendTick = eax | 0;                         // 0x45b20f: mov [ebx+0x64], eax
-      return eax;                                       // 0x45b217: ret
+      this.unackedList.insertItem(8, packet);
+      const tick = readTickCount();                         // 0x45b20a: call sub_408b87
+      this.lastSendTick = tick | 0;                         // 0x45b20f: mov [ebx+0x64], eax
+      return tick;                                       // 0x45b217: ret
     }
 
     // Original: sub_45b218 at 0x45b218
@@ -423,9 +423,9 @@ export class CNetPlayerSlot extends CRefItem {
     // al-only return (al = byte s0; the upper 24 bits of eax are the caller's stale eax).
     /** Set own player id byte stamped into packets sent to this slot. */
     setSenderId(id: any): any {
-      const al = id & 0xff;                             // 0x45b237: mov al, byte [ebp+0x8]
-      this.localPlayerId = (al << 24) >> 24;              // 0x45b23a..0x45b23d: mov ecx, [ebp-0x4]; mov byte [ecx+0x89], al
-      return al;                                        // 0x45b246: ret 0x4 — al-only result
+      const idByte = id & 0xff;                             // 0x45b237: mov al, byte [ebp+0x8]
+      this.localPlayerId = (idByte << 24) >> 24;              // 0x45b23a..0x45b23d: mov ecx, [ebp-0x4]; mov byte [ecx+0x89], al
+      return idByte;                                        // 0x45b246: ret 0x4 — al-only result
     }
 
     // Original: sub_45b250 at 0x45b250
@@ -450,15 +450,15 @@ export class CNetPlayerSlot extends CRefItem {
     // Sums the 10 dwords of the array +0x8c (+0x8c..+0xb3) and returns sum / 10 (signed idiv).
     /** Average of the 10 round-trip time samples. */
     getAverageRoundTrip(): any {
-      let ebx: any = 0;                                      // 0x45b27d: xor ebx, ebx
+      let sum: any = 0;                                      // 0x45b27d: xor ebx, ebx
       let i: any = 0;                                        // 0x45b27f..0x45b282: mov ecx, [ebp-0x4]; add ecx, 0x8c (&field_0x8c[0])
       const end = 10;                                   // 0x45b288..0x45b28b: mov edx, [ebp-0x4]; add edx, 0xb4 (&field_0x8c[10])
       do {
-        ebx = (ebx + this.roundTripSamples[i]) | 0;          // 0x45b291: add ebx, dword [ecx]
+        sum = (sum + this.roundTripSamples[i]) | 0;          // 0x45b291: add ebx, dword [ecx]
         i = i + 1;                                      // 0x45b293: add ecx, 0x4
       } while (end > i);                                // 0x45b296..0x45b298: cmp edx, ecx; ja 0x45b291 (unsigned pointer compare)
       // 0x45b29a..0x45b2a2: mov eax, ebx; mov ecx, 0xa; cdq; idiv ecx (signed, truncates toward zero)
-      return (ebx / 0xa) | 0;
+      return (sum / 0xa) | 0;
     }
 
     // Original: sub_45b2b0 at 0x45b2b0
@@ -468,15 +468,15 @@ export class CNetPlayerSlot extends CRefItem {
     /** Store ping timestamp into the 10-entry ring and advance index. */
     recordPingSent(timestamp: any): any {
       // 0x45b2ba: lea ecx, [esi+0xdc]
-      const edx = this.pingRingIndex;                       // 0x45b2c0: mov edx, [ecx]
+      const idx = this.pingRingIndex;                       // 0x45b2c0: mov edx, [ecx]
       // No bounds check in the original (index taken from +0xdc as is).
-      this.pingSendTimes[edx] = timestamp | 0;                    // 0x45b2c2: mov [esi+4*edx+0xb4], eax
+      this.pingSendTimes[idx] = timestamp | 0;                    // 0x45b2c2: mov [esi+4*edx+0xb4], eax
       this.pingRingIndex = (this.pingRingIndex + 1) | 0;        // 0x45b2c9: inc dword [ecx]
-      const ebx = 0xa;                                  // 0x45b2cb: mov ebx, 0xa
-      const eax_2 = this.pingRingIndex;                     // 0x45b2d0: mov eax, [ecx]
+      const ringSize = 0xa;                                  // 0x45b2cb: mov ebx, 0xa
+      const next = this.pingRingIndex;                     // 0x45b2d0: mov eax, [ecx]
       // 0x45b2d2..0x45b2d3: cdq; idiv ebx (signed)
-      const quot = (eax_2 / ebx) | 0;
-      const rem = (eax_2 % ebx) | 0;
+      const quot = (next / ringSize) | 0;
+      const rem = (next % ringSize) | 0;
       this.pingRingIndex = rem;                             // 0x45b2d5: mov [ecx], edx
       return quot;                                      // 0x45b2da: ret 0x4 (eax = quotient)
     }
@@ -487,26 +487,26 @@ export class CNetPlayerSlot extends CRefItem {
     // the slot to -1000. Returns that difference; if nothing matches, eax = the last slot read (field_0xb4[9]).
     /** Match echoed ping timestamp, store round-trip time sample. */
     recordPingReply(timestamp: any): any {
-      const edx = timestamp | 0;                               // 0x45b2e9: mov edx, [ebp+0x8] (32-bit register; cmp eax, edx is a 32-bit equality)
-      let ebx: any = 0;                                      // 0x45b2ec..0x45b2f2: lea ebx, [esi+0xb4]; mov [ebp-0x4], ebx (index into field_0xb4)
+      const stamp = timestamp | 0;                               // 0x45b2e9: mov edx, [ebp+0x8] (32-bit register; cmp eax, edx is a 32-bit equality)
+      let i: any = 0;                                      // 0x45b2ec..0x45b2f2: lea ebx, [esi+0xb4]; mov [ebp-0x4], ebx (index into field_0xb4)
       const end = 10;                                   // 0x45b2f5..0x45b2f8: mov ecx, [ebp-0x4]; add ecx, 0x28 (&field_0xb4[10])
-      let eax: any;
+      let value: any;
       do {
-        eax = this.pingSendTimes[ebx];                      // 0x45b2fb: mov eax, [ebx]
-        if ((eax | 0) === edx) {                        // 0x45b2fd..0x45b2ff: cmp eax, edx; jne 0x45b33a
+        value = this.pingSendTimes[i];                      // 0x45b2fb: mov eax, [ebx]
+        if ((value | 0) === stamp) {                        // 0x45b2fd..0x45b2ff: cmp eax, edx; jne 0x45b33a
           const t = readTickCount();                       // 0x45b301: call sub_408b87; 0x45b306: push eax
           // 0x45b307..0x45b312: mov eax, ebx; sub eax, [ebp-0x4]; mov ecx, 0x4; cdq; idiv ecx (byte offset / 4)
-          const edi = ebx;                              // 0x45b314: mov edi, eax
+          const idx = i;                              // 0x45b314: mov edi, eax
           // 0x45b316: pop eax; 0x45b317: sub eax, [esi+4*edi+0xb4]
-          eax = (t - this.pingSendTimes[edi]) | 0;
+          value = (t - this.pingSendTimes[idx]) | 0;
           // 0x45b31e: lea ecx, [esi+4*edi]
-          this.roundTripSamples[edi] = eax;                    // 0x45b321: mov [ecx+0x8c], eax
-          this.pingSendTimes[edi] = -1000;                  // 0x45b327: mov dword [ecx+0xb4], 0xfffffc18
-          return eax;                                   // 0x45b331..0x45b337: ret 0x4
+          this.roundTripSamples[idx] = value;                    // 0x45b321: mov [ecx+0x8c], eax
+          this.pingSendTimes[idx] = -1000;                  // 0x45b327: mov dword [ecx+0xb4], 0xfffffc18
+          return value;                                   // 0x45b331..0x45b337: ret 0x4
         }
-        ebx = ebx + 1;                                  // 0x45b33a: add ebx, 0x4
-      } while (end > ebx);                              // 0x45b33d..0x45b33f: cmp ecx, ebx; ja 0x45b2fb (unsigned pointer compare)
-      return eax;                                       // 0x45b341..0x45b347: ret 0x4 (eax = last [ebx] loaded @0x45b2fb)
+        i = i + 1;                                  // 0x45b33a: add ebx, 0x4
+      } while (end > i);                              // 0x45b33d..0x45b33f: cmp ecx, ebx; ja 0x45b2fb (unsigned pointer compare)
+      return value;                                       // 0x45b341..0x45b347: ret 0x4 (eax = last [ebx] loaded @0x45b2fb)
     }
 
     // Original: sub_45b350 at 0x45b350
@@ -516,18 +516,18 @@ export class CNetPlayerSlot extends CRefItem {
     /** Delete every packet in the archived turn list (+0x48). */
     clearTurnHistory(): any {
       // 0x45b35d..0x45b363: mov ecx, [ebp-0x8]; add ecx, 0x48; mov [ebp-0x4], ecx
-      const var_4 = this.archivedTurnList;
-      let ebx: any = var_4.navigate(0x4);                 // 0x45b35b: push 0x4; 0x45b366: call sub_41f3c2; 0x45b36b: mov ebx, eax
-      if (ebx !== 0) {                                  // 0x45b36d..0x45b36f: test ebx, ebx; je 0x45b396
+      const archive = this.archivedTurnList;
+      let packet: any = archive.navigate(0x4);                 // 0x45b35b: push 0x4; 0x45b366: call sub_41f3c2; 0x45b36b: mov ebx, eax
+      if (packet !== 0) {                                  // 0x45b36d..0x45b36f: test ebx, ebx; je 0x45b396
         do {
-          var_4.removeCurrent();                              // 0x45b374..0x45b376: mov ecx, esi; call sub_41f670
-          if (ebx !== 0) {                              // 0x45b37b..0x45b37d: test ebx, ebx; je 0x45b387
-            ebx.destroy(0x1);                  // 0x45b37f..0x45b385: push 0x1; mov ecx, ebx; mov edx, [ebx]; call [edx]
+          archive.removeCurrent();                              // 0x45b374..0x45b376: mov ecx, esi; call sub_41f670
+          if (packet !== 0) {                              // 0x45b37b..0x45b37d: test ebx, ebx; je 0x45b387
+            packet.destroy(0x1);                  // 0x45b37f..0x45b385: push 0x1; mov ecx, ebx; mov edx, [ebx]; call [edx]
           }
-          ebx = var_4.navigate(0x4);                   // 0x45b387..0x45b390: push 0x4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
-        } while (ebx !== 0);                            // 0x45b392..0x45b394: test ebx, ebx; jne 0x45b374
+          packet = archive.navigate(0x4);                   // 0x45b387..0x45b390: push 0x4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
+        } while (packet !== 0);                            // 0x45b392..0x45b394: test ebx, ebx; jne 0x45b374
       }
-      return ebx;                                       // 0x45b396..0x45b39b: ret (eax = last sub_41f3c2 result = 0)
+      return packet;                                       // 0x45b396..0x45b39b: ret (eax = last sub_41f3c2 result = 0)
     }
 
     // Original: sub_45b440 at 0x45b440
@@ -583,9 +583,9 @@ export class CNetPlayerSlot extends CRefItem {
     // ax-only return (ax = word s0; the upper 16 bits of eax are the caller's stale eax).
     /** Set the in-game flag word (+0x6a). */
     setInGame(value: any): any {
-      const ax = lo16s(value);                             // 0x45b507: mov ax, word [ebp+0x8]
-      this.inGameFlag = ax;                            // 0x45b50b..0x45b50e: mov ecx, [ebp-0x4]; mov word [ecx+0x6a], ax
-      return ax;                                        // 0x45b515: ret 0x4 — ax-only result
+      const flag = lo16s(value);                             // 0x45b507: mov ax, word [ebp+0x8]
+      this.inGameFlag = flag;                            // 0x45b50b..0x45b50e: mov ecx, [ebp-0x4]; mov word [ecx+0x6a], ax
+      return flag;                                        // 0x45b515: ret 0x4 — ax-only result
     }
 
     // Original: sub_45b520 at 0x45b520
@@ -602,9 +602,9 @@ export class CNetPlayerSlot extends CRefItem {
     // ax-only return (ax = word s0; the upper 16 bits of eax are the caller's stale eax).
     /** Set the connected flag word (+0x6c); cleared on drop. */
     setConnected(value: any): any {
-      const ax = lo16s(value);                             // 0x45b547: mov ax, word [ebp+0x8]
-      this.connectedFlag = ax;                            // 0x45b54b..0x45b54e: mov ecx, [ebp-0x4]; mov word [ecx+0x6c], ax
-      return ax;                                        // 0x45b555: ret 0x4 — ax-only result
+      const flag = lo16s(value);                             // 0x45b547: mov ax, word [ebp+0x8]
+      this.connectedFlag = flag;                            // 0x45b54b..0x45b54e: mov ecx, [ebp-0x4]; mov word [ecx+0x6c], ax
+      return flag;                                        // 0x45b555: ret 0x4 — ax-only result
     }
 
     // Original: sub_45b560 at 0x45b560
@@ -629,9 +629,9 @@ export class CNetPlayerSlot extends CRefItem {
     // al-only return (al = byte s0; the upper 24 bits of eax are the caller's stale eax).
     /** Record turn sequence byte at which the player dropped (+0x70). */
     setDropTurn(turn: any): any {
-      const al = turn & 0xff;                             // 0x45b5a7: mov al, byte [ebp+0x8]
-      this.dropTurn = (al << 24) >> 24;              // 0x45b5aa..0x45b5ad: mov ecx, [ebp-0x4]; mov byte [ecx+0x70], al
-      return al;                                        // 0x45b5b3: ret 0x4 — al-only result
+      const turnByte = turn & 0xff;                             // 0x45b5a7: mov al, byte [ebp+0x8]
+      this.dropTurn = (turnByte << 24) >> 24;              // 0x45b5aa..0x45b5ad: mov ecx, [ebp-0x4]; mov byte [ecx+0x70], al
+      return turnByte;                                        // 0x45b5b3: ret 0x4 — al-only result
     }
 
     // Original: sub_45b5c0 at 0x45b5c0
@@ -657,9 +657,9 @@ export class CNetPlayerSlot extends CRefItem {
     // upper 24 bits of eax are the caller's stale eax (0x45b603 push eax does not change it).
     /** Set id of peer chosen to resupply this dropped player's turns (+0x71). */
     setRecoveryPeerId(id: any): any {
-      const al = (id << 24) >> 24;                      // 0x45b607: mov al, byte [ebp+8]
-      this.recoveryPeerId = al;                              // 0x45b60a..0x45b60d: mov ecx, [ebp-4]; mov byte [ecx+0x71], al
-      return al;                                        // 0x45b613: ret 4
+      const idByte = (id << 24) >> 24;                      // 0x45b607: mov al, byte [ebp+8]
+      this.recoveryPeerId = idByte;                              // 0x45b60a..0x45b60d: mov ecx, [ebp-4]; mov byte [ecx+0x71], al
+      return idByte;                                        // 0x45b613: ret 4
     }
 
     // Original: sub_45b620 at 0x45b620
@@ -686,9 +686,9 @@ export class CNetPlayerSlot extends CRefItem {
     // upper 16 bits of eax are the caller's stale eax.
     /** Store drop reason word (+0x72). */
     setDropReason(reason: any): any {
-      const ax = lo16s(reason);                             // 0x45b667: mov ax, word [ebp+8]
-      this.dropReason = ax;                              // 0x45b66b..0x45b66e: mov ecx, [ebp-4]; mov word [ecx+0x72], ax
-      return ax;                                        // 0x45b675: ret 4
+      const reasonWord = lo16s(reason);                             // 0x45b667: mov ax, word [ebp+8]
+      this.dropReason = reasonWord;                              // 0x45b66b..0x45b66e: mov ecx, [ebp-4]; mov word [ecx+0x72], ax
+      return reasonWord;                                        // 0x45b675: ret 4
     }
 
     // Original: sub_45b680 at 0x45b680
@@ -712,16 +712,16 @@ export class CNetPlayerSlot extends CRefItem {
     // upper 16 bits of eax are the caller's stale eax.
     /** Set player-table mark word (+0x74); unmarked slots get deleted. */
     setListed(value: any): any {
-      const ax = lo16s(value);                             // 0x45b6c7: mov ax, word [ebp+8]
-      this.listedMark = ax;                              // 0x45b6cb..0x45b6ce: mov ecx, [ebp-4]; mov word [ecx+0x74], ax
-      return ax;                                        // 0x45b6d5: ret 4
+      const flag = lo16s(value);                             // 0x45b6c7: mov ax, word [ebp+8]
+      this.listedMark = flag;                              // 0x45b6cb..0x45b6ce: mov ecx, [ebp-4]; mov word [ecx+0x74], ax
+      return flag;                                        // 0x45b6d5: ret 4
     }
 
     // Original: sub_45aa34 at 0x45aa34
     // Ctor. __thiscall (ecx = this), 4 stack slots (ret 0x10): s0 = id (byte), s1 = host string (char*, inet_addr),
     // s2 = port (dword push, htons reads the low word), s3 = byte stored at +0x89.
     /** Constructor (CNetPlayerSlot). */
-    initNetPlayerSlotFromHost(s0: any, s1: any, s2: any, s3: any): any {
+    initNetPlayerSlotFromHost(id: any, host: any, port: any, senderId: any): any {
       this.initRefItem(0);                               // 0x45aa3f..0x45aa43: push 0x0; mov ecx, esi; call sub_4176c0 (CRefItem ctor)
       this.outgoingQueue.initList();                        // 0x45aa48..0x45aa4b: lea ecx, [esi+0x8]; call sub_41f2b0 (CList ctor)
       this.unackedList.initList();                       // 0x45aa50..0x45aa53: lea ecx, [esi+0x18]; call sub_41f2b0
@@ -729,8 +729,8 @@ export class CNetPlayerSlot extends CRefItem {
       this.turnPacketList.initList();                       // 0x45aa60..0x45aa63: lea ecx, [esi+0x38]; call sub_41f2b0
       this.archivedTurnList.initList();                       // 0x45aa68..0x45aa6b: lea ecx, [esi+0x48]; call sub_41f2b0
       setClass(this, CNetPlayerSlot);                           // 0x45aa70: mov dword [esi], 0x48df50
-      this.playerId = (s0 << 24) >> 24;                // 0x45aa76..0x45aa79: mov cl, byte [ebp+0x8]; mov byte [esi+0x88], cl
-      this.localPlayerId = (s3 << 24) >> 24;                // 0x45aa7f..0x45aa82: mov cl, byte [ebp+0x14]; mov byte [esi+0x89], cl
+      this.playerId = (id << 24) >> 24;                // 0x45aa76..0x45aa79: mov cl, byte [ebp+0x8]; mov byte [esi+0x88], cl
+      this.localPlayerId = (senderId << 24) >> 24;                // 0x45aa7f..0x45aa82: mov cl, byte [ebp+0x14]; mov byte [esi+0x89], cl
       this.nextSendSeq = 1;                               // 0x45aa88: mov dword [esi+0x58], 0x1
       this.lastInOrderSeq = 0;                               // 0x45aa8f: mov dword [esi+0x5c], 0x0
       this.lastReceiveTick = readTickCount() | 0;                // 0x45aa96..0x45aa9b: call sub_408b87; mov [esi+0x60], eax
@@ -738,16 +738,16 @@ export class CNetPlayerSlot extends CRefItem {
       memset(this.peerAddress, 0, 0x10);              // 0x45aaa4..0x45aaac: push 0x10; push 0x0; lea ecx, [esi+0x78]; push ecx; call sub_46b37c (memset)
       this.peerAddress.field_0x0 = 2;                     // 0x45aab1: mov word [esi+0x78], 0x2 (sin_family = AF_INET)
       // 0x45aab7..0x45aaba: push dword [ebp+0x10]; call 0x472c6e (WSOCK32 #9 htons)
-      this.peerAddress.field_0x2 = Ordinal_WSOCK32_9(s2) & 0xffff; // 0x45aabf: mov word [esi+0x7a], ax (sin_port)
+      this.peerAddress.field_0x2 = Ordinal_WSOCK32_9(port) & 0xffff; // 0x45aabf: mov word [esi+0x7a], ax (sin_port)
       // 0x45aac3..0x45aac6: push dword [ebp+0xc]; call 0x472c50 (WSOCK32 #10 inet_addr)
-      this.peerAddress.field_0x4 = Ordinal_WSOCK32_10(s1) >>> 0; // 0x45aacb: mov dword [esi+0x7c], eax (sin_addr)
-      let ecx_1: any = 1;                                    // 0x45aace: mov ecx, 0x1
-      this.inGameFlag = ecx_1;                           // 0x45aad3: mov word [esi+0x6a], cx
-      this.connectedFlag = ecx_1;                           // 0x45aad7: mov word [esi+0x6c], cx
+      this.peerAddress.field_0x4 = Ordinal_WSOCK32_10(host) >>> 0; // 0x45aacb: mov dword [esi+0x7c], eax (sin_addr)
+      let flag: any = 1;                                    // 0x45aace: mov ecx, 0x1
+      this.inGameFlag = flag;                           // 0x45aad3: mov word [esi+0x6a], cx
+      this.connectedFlag = flag;                           // 0x45aad7: mov word [esi+0x6c], cx
       this.dropNoticeCount = 0;                               // 0x45aadb: mov word [esi+0x6e], 0x0
-      ecx_1 = (ecx_1 >> 8) & 0xff;                      // 0x45aae1: mov cl, ch (ch of 1 = 0)
-      this.dropTurn = (ecx_1 << 24) >> 24;             // 0x45aae3: mov byte [esi+0x70], cl
-      this.recoveryPeerId = (ecx_1 << 24) >> 24;             // 0x45aae6: mov byte [esi+0x71], cl
+      flag = (flag >> 8) & 0xff;                      // 0x45aae1: mov cl, ch (ch of 1 = 0)
+      this.dropTurn = (flag << 24) >> 24;             // 0x45aae3: mov byte [esi+0x70], cl
+      this.recoveryPeerId = (flag << 24) >> 24;             // 0x45aae6: mov byte [esi+0x71], cl
       // 0x45aae9..0x45aafb: ebx = edi = [ebp-4] = &+0xb4; [ebp-8] = &+0xdc; 0x45aafe: add esp, 0xc (memset);
       // 0x45ab01: jmp 0x45ab18 (loop body first). k = (ebx - edi) / 4.
       let k: any = 0;
@@ -764,7 +764,7 @@ export class CNetPlayerSlot extends CRefItem {
     // Ctor. __thiscall (ecx = this), 6 stack slots (ret 0x18): s0 = id (byte), s1..s4 = SOCKADDR_IN by value (4 dwords:
     // s1 = sin_family | sin_port << 16, s2 = sin_addr, s3/s4 = sin_zero[0..3]/[4..7]), s5 = byte stored at +0x89.
     /** Constructor (CNetPlayerSlot). */
-    initNetPlayerSlot(s0: any, s1: any, s2: any, s3: any, s4: any, s5: any): any {
+    initNetPlayerSlot(id: any, familyPort: any, addr: any, zero0: any, zero1: any, senderId: any): any {
       this.initRefItem(0);                            // 0x45ab4c..0x45ab51: push 0x0; mov ecx, [ebp-0x10]; call sub_4176c0 (CRefItem ctor)
       // 0x45ab56: add ecx, 0x8 (ecx after sub_4176c0 is still this: sub_4176c0 uses edx only, disasm 0x4176c0..0x4176dc)
       this.outgoingQueue.initList();                     // 0x45ab59: call sub_41f2b0 (CList ctor)
@@ -773,8 +773,8 @@ export class CNetPlayerSlot extends CRefItem {
       this.turnPacketList.initList();                    // 0x45ab74..0x45ab7a: mov ecx, [ebp-0x10]; add ecx, 0x38; call sub_41f2b0
       this.archivedTurnList.initList();                    // 0x45ab7f..0x45ab85: mov ecx, [ebp-0x10]; add ecx, 0x48; call sub_41f2b0
       setClass(this, CNetPlayerSlot);                           // 0x45ab8d: mov dword [eax], 0x48df50
-      this.playerId = (s0 << 24) >> 24;                // 0x45ab93..0x45ab96: mov cl, byte [ebp+0x8]; mov byte [eax+0x88], cl
-      this.localPlayerId = (s5 << 24) >> 24;                // 0x45ab9c..0x45ab9f: mov cl, byte [ebp+0x1c]; mov byte [eax+0x89], cl
+      this.playerId = (id << 24) >> 24;                // 0x45ab93..0x45ab96: mov cl, byte [ebp+0x8]; mov byte [eax+0x88], cl
+      this.localPlayerId = (senderId << 24) >> 24;                // 0x45ab9c..0x45ab9f: mov cl, byte [ebp+0x1c]; mov byte [eax+0x89], cl
       this.nextSendSeq = 1;                               // 0x45aba5: mov dword [eax+0x58], 0x1
       this.lastInOrderSeq = 0;                               // 0x45abac: mov dword [eax+0x5c], 0x0
       const tick = readTickCount();                        // 0x45abb3: call sub_408b87
@@ -782,19 +782,19 @@ export class CNetPlayerSlot extends CRefItem {
       this.turnEndCount = 0;                             // 0x45abbe: mov word [ecx+0x68], 0x0
       // 0x45abc4..0x45abcf: lea esi, [ebp+0xc]; mov edi, ecx; add edi, 0x78; 4 x movsd (16-byte copy into the nested
       // SOCKADDR_IN at +0x78)
-      const edi = this.peerAddress;
-      edi.field_0x0 = lo16u(s1);                        // 0x45abcc: movsd -> +0x78 sin_family (low word of slot 1)
-      edi.field_0x2 = hi16u(s1);                        // 0x45abcc: movsd -> +0x7a sin_port (high word of slot 1)
-      edi.field_0x4 = s2 >>> 0;                         // 0x45abcd: movsd -> +0x7c sin_addr
-      wr32(edi.field_0x8, 0, s3);                       // 0x45abce: movsd -> +0x80 sin_zero[0..3]
-      wr32(edi.field_0x8, 4, s4);                       // 0x45abcf: movsd -> +0x84 sin_zero[4..7]
-      let eax_1: any = 1;                                    // 0x45abd0: mov eax, 0x1
-      this.inGameFlag = eax_1;                         // 0x45abd5: mov word [ecx+0x6a], ax
-      this.connectedFlag = eax_1;                         // 0x45abd9: mov word [ecx+0x6c], ax
+      const sockAddr = this.peerAddress;
+      sockAddr.field_0x0 = lo16u(familyPort);                        // 0x45abcc: movsd -> +0x78 sin_family (low word of slot 1)
+      sockAddr.field_0x2 = hi16u(familyPort);                        // 0x45abcc: movsd -> +0x7a sin_port (high word of slot 1)
+      sockAddr.field_0x4 = addr >>> 0;                         // 0x45abcd: movsd -> +0x7c sin_addr
+      wr32(sockAddr.field_0x8, 0, zero0);                       // 0x45abce: movsd -> +0x80 sin_zero[0..3]
+      wr32(sockAddr.field_0x8, 4, zero1);                       // 0x45abcf: movsd -> +0x84 sin_zero[4..7]
+      let flag: any = 1;                                    // 0x45abd0: mov eax, 0x1
+      this.inGameFlag = flag;                         // 0x45abd5: mov word [ecx+0x6a], ax
+      this.connectedFlag = flag;                         // 0x45abd9: mov word [ecx+0x6c], ax
       this.dropNoticeCount = 0;                             // 0x45abdd: mov word [ecx+0x6e], 0x0
-      eax_1 = (eax_1 >> 8) & 0xff;                      // 0x45abe3: mov al, ah (ah of 1 = 0)
-      this.dropTurn = (eax_1 << 24) >> 24;           // 0x45abe5: mov byte [ecx+0x70], al
-      this.recoveryPeerId = (eax_1 << 24) >> 24;           // 0x45abe8: mov byte [ecx+0x71], al
+      flag = (flag >> 8) & 0xff;                      // 0x45abe3: mov al, ah (ah of 1 = 0)
+      this.dropTurn = (flag << 24) >> 24;           // 0x45abe5: mov byte [ecx+0x70], al
+      this.recoveryPeerId = (flag << 24) >> 24;           // 0x45abe8: mov byte [ecx+0x71], al
       // 0x45abeb..0x45ac02: ebx = [ebp-4] = [ebp-0xc] = &+0xb4; [ebp-8] = &+0xdc; 0x45ac05: jmp 0x45ac1c (body first).
       // k = (ebx - [ebp-0xc]) / 4.
       let k: any = 0;

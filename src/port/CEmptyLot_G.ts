@@ -15,9 +15,9 @@ export class CEmptyLot_G extends CEmptyLot {
     // Original: sub_420bb0 at 0x420bb0
     // ctor: thiscall (this, s0, s1), ret 8 (0x420bcd).
     /** Constructor (CEmptyLot_G). */
-    initEmptyLotG(arg2: any, arg3: any): any {
+    initEmptyLotG(world: any, packedPos: any): any {
       // 0x420bb4..0x420bbe: ebx = ecx; push [ebp+0xc]; push [ebp+8]; ecx = ebx; call sub_420940 (CEmptyLot ctor)
-      this.initEmptyLot(arg2, arg3);
+      this.initEmptyLot(world, packedPos);
       setClass(this, CEmptyLot_G);                // 0x420bc3: mov dword [ebx], 0x47d3a4
       return this;                            // 0x420bc9: mov eax, ebx
     }

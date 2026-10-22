@@ -46,15 +46,15 @@ export class CMapList {
     // ABI: ecx = this; plain `ret`. Removes and deletes every item, then clears the list.
     /** Removes and deletes every map item, then resets the list. */
     clearMaps(): any {
-      let ebx: any = this.maps.navigate(4); // 0x448357..0x44835b: push 4; mov ecx, esi; call 0x41f3c2
-      if (ebx !== 0) {                  // 0x448362: test ebx, ebx; je 0x448388
+      let mapItem: any = this.maps.navigate(4); // 0x448357..0x44835b: push 4; mov ecx, esi; call 0x41f3c2
+      if (mapItem !== 0) {                  // 0x448362: test ebx, ebx; je 0x448388
         do {
           this.maps.removeCurrent();    // 0x448366..0x448368: mov ecx, esi; call 0x41f670
-          if (ebx !== 0) {              // 0x44836d: test ebx, ebx; je 0x448379
-            ebx.destroy(1);    // 0x448371..0x448377: push 1; mov ecx, ebx; call [[ebx]]
+          if (mapItem !== 0) {              // 0x44836d: test ebx, ebx; je 0x448379
+            mapItem.destroy(1);    // 0x448371..0x448377: push 1; mov ecx, ebx; call [[ebx]]
           }
-          ebx = this.maps.navigate(4); // 0x448379..0x44837d: push 4; mov ecx, esi; call 0x41f3c2
-        } while (ebx !== 0);            // 0x448384: test ebx, ebx; jne 0x448366
+          mapItem = this.maps.navigate(4); // 0x448379..0x44837d: push 4; mov ecx, esi; call 0x41f3c2
+        } while (mapItem !== 0);            // 0x448384: test ebx, ebx; jne 0x448366
       }
       return this.maps.destroyList(); // 0x448388..0x44838a: mov ecx, esi; call 0x41f2c7 (eax = its result)
     }
@@ -67,13 +67,13 @@ export class CMapList {
       if (lo16u(this.maps.getCount()) === 0) {
         return 0;                       // 0x4483a6: xor eax, eax; 0x4483ab: ret 0x4
       }
-      let esi: any;
+      let mapItem: any;
       if (fromFirst !== 0) {                 // 0x4483ae: cmp dword [ebp+8], 0; je 0x4483c1
-        esi = this.maps.navigate(4); // 0x4483b4..0x4483bd: push 4; mov ecx, ebx; call 0x41f3c2; mov esi, eax
+        mapItem = this.maps.navigate(4); // 0x4483b4..0x4483bd: push 4; mov ecx, ebx; call 0x41f3c2; mov esi, eax
       } else {
-        esi = this.maps.navigate(5); // 0x4483c1..0x4483ca: push 5; mov ecx, ebx; call 0x41f3c2; mov esi, eax
+        mapItem = this.maps.navigate(5); // 0x4483c1..0x4483ca: push 5; mov ecx, ebx; call 0x41f3c2; mov esi, eax
       }
-      return esi;                       // 0x4483cc: mov eax, esi; 0x4483d1: ret 0x4
+      return mapItem;                       // 0x4483cc: mov eax, esi; 0x4483d1: ret 0x4
     }
 
     // Original: sub_4483d4 at 0x4483d4
@@ -85,65 +85,65 @@ export class CMapList {
     scanMapFiles(): any {
       // WIN32_FIND_DATAA at [ebp-0x250] (0x140 bytes, up to [ebp-0x110]) → W32_WIN32_FIND_DATAA,
       // filled by the FindFirstFileA/FindNextFileA shims. Only cFileName (+0x2c, char[260]) is read here.
-      const var_250 = zeroInit({}, 'W32_WIN32_FIND_DATAA');
-      const cFileName = var_250.field_0x2c; // [ebp-0x224] = [ebp-0x250] + 0x2c (lea ecx, [ebp-0x224] @0x448407)
-      const var_10c = new Int8Array(0x104); // char [ebp-0x10c..ebp-0x9] map name buffer (stack, uninitialised)
+      const findData = zeroInit({}, 'W32_WIN32_FIND_DATAA');
+      const cFileName = findData.field_0x2c; // [ebp-0x224] = [ebp-0x250] + 0x2c (lea ecx, [ebp-0x224] @0x448407)
+      const mapName = new Int8Array(0x104); // char [ebp-0x10c..ebp-0x9] map name buffer (stack, uninitialised)
       // 0x4483e2..0x4483ee: push &[ebp-0x250]; push 0x48dd9c; call [0x401ea8] FindFirstFileA
-      const var_254 = FindFirstFileA(0x48dd9c, var_250); // 0x4483f4: mov [ebp-0x254], eax
-      if (var_254 === -1) {             // 0x4483fa: cmp eax, -1; je 0x4484c8 (handle is a host object or -1; no | 0, §4)
+      const findHandle = FindFirstFileA(0x48dd9c, findData); // 0x4483f4: mov [ebp-0x254], eax
+      if (findHandle === -1) {             // 0x4483fa: cmp eax, -1; je 0x4484c8 (handle is a host object or -1; no | 0, §4)
         return 0;                       // 0x4484c8: xor eax, eax
       }
-      let esi: any = 0;
-      let ebx: any = 0;
-      let var_8: any = 0;                    // [ebp-0x8] strlen(cFileName)
-      let var_4: any = 0;                    // [ebp-0x4] "first comparison" flag
-      let var_110: any = 0;                  // [ebp-0x110] list cursor item
+      let nameLen: any = 0;
+      let newItem: any = 0;
+      let fileNameLen: any = 0;                    // [ebp-0x8] strlen(cFileName)
+      let atFirst: any = 0;                    // [ebp-0x4] "first comparison" flag
+      let cursorItem: any = 0;                  // [ebp-0x110] list cursor item
       let eax: any = 0;
-      let edx: any = 0;
+      let scanEnd: any = 0;
       let r: any = 0;
       let state: any = 0x448403;
       for (;;) {
         switch (state) {
           case 0x448403:
-            esi = 0;                    // 0x448403: xor esi, esi
-            ebx = 0;                    // 0x448405: xor ebx, ebx
+            nameLen = 0;                    // 0x448403: xor esi, esi
+            newItem = 0;                    // 0x448405: xor ebx, ebx
             // 0x448407..0x448413: lea ecx, [ebp-0x224]; push ecx; call 0x469274 (strlen)
             eax = strlen(cFileName);
-            var_8 = eax;                // 0x448416: mov [ebp-8], eax
+            fileNameLen = eax;                // 0x448416: mov [ebp-8], eax
             eax = (eax + -4) | 0;       // 0x448419: add eax, -4
-            if (eax > ebx) {            // 0x44841c: cmp eax, ebx; jg 0x4484ed (signed)
+            if (eax > newItem) {            // 0x44841c: cmp eax, ebx; jg 0x4484ed (signed)
               state = 0x4484ed; continue;
             }
             state = 0x448424; continue;
           case 0x448424:
-            if (esi === 0) {            // 0x448424: test esi, esi; je 0x448564
+            if (nameLen === 0) {            // 0x448424: test esi, esi; je 0x448564
               state = 0x448564; continue;
             }
             // 0x44842c: mov ecx, 0xff
-            if (esi > 0xff) {           // 0x448431: cmp esi, ecx; jle 0x448437 (signed)
-              esi = 0xff;               // 0x448435: mov esi, ecx
+            if (nameLen > 0xff) {           // 0x448431: cmp esi, ecx; jle 0x448437 (signed)
+              nameLen = 0xff;               // 0x448435: mov esi, ecx
             }
-            var_10c[esi] = 0;           // 0x448437: mov byte [ebp+esi-0x10c], 0
-            ebx = new CRefItem_48dda8().initRefItem48dda8(var_10c);    // 0x44843f..0x44844c: push 0x210; call 0x46a378 (operator new); mov ebx, eax
-            if (!ebx) {                 // 0x448462: test ebx, ebx; je 0x448564
+            mapName[nameLen] = 0;           // 0x448437: mov byte [ebp+esi-0x10c], 0
+            newItem = new CRefItem_48dda8().initRefItem48dda8(mapName);    // 0x44843f..0x44844c: push 0x210; call 0x46a378 (operator new); mov ebx, eax
+            if (!newItem) {                 // 0x448462: test ebx, ebx; je 0x448564
               state = 0x448564; continue;
             }
-            if (ebx.loadMapInfo() !== 0) { // 0x44846a..0x448471: mov ecx, ebx; call 0x448250; test eax, eax; jne 0x44850b
+            if (newItem.loadMapInfo() !== 0) { // 0x44846a..0x448471: mov ecx, ebx; call 0x448250; test eax, eax; jne 0x44850b
               state = 0x44850b; continue;
             }
-            if (ebx !== 0) {            // 0x448479: test ebx, ebx; je 0x448485
-              ebx.destroy(1);  // 0x44847d..0x448483: push 1; mov ecx, ebx; call [[ebx]]
+            if (newItem !== 0) {            // 0x448479: test ebx, ebx; je 0x448485
+              newItem.destroy(1);  // 0x44847d..0x448483: push 1; mov ecx, ebx; call [[ebx]]
             }
             state = 0x448485; continue;
           case 0x448485:
             // 0x448485..0x448492: push &[ebp-0x250]; push [ebp-0x254]; call [0x401eac] FindNextFileA
-            if (FindNextFileA(var_254, var_250) !== 0) { // 0x448498: test eax, eax; jne 0x448403
+            if (FindNextFileA(findHandle, findData) !== 0) { // 0x448498: test eax, eax; jne 0x448403
               state = 0x448403; continue;
             }
             if ((GetLastError() | 0) !== 0x12) { // 0x4484a0..0x4484a6: call [0x401ed8] GetLastError; cmp eax, 0x12 (ERROR_NO_MORE_FILES); jne 0x448564
               state = 0x448564; continue;
             }
-            FindClose(var_254);         // 0x4484af..0x4484b5: push [ebp-0x254]; call [0x401eb0] FindClose
+            FindClose(findHandle);         // 0x4484af..0x4484b5: push [ebp-0x254]; call [0x401eb0] FindClose
             // 0x4484bb..0x4484bd: mov ecx, edi; call 0x414d80; 0x4484c2: cmp ax, 1; jge 0x4484d1 (signed 16-bit)
             if (!(lo16s(this.maps.getCount()) >= 1)) {
               return 0;                 // 0x4484c8: xor eax, eax
@@ -154,77 +154,77 @@ export class CMapList {
             eax.setSelected(1);         // 0x4484da..0x4484dc: mov ecx, eax; call 0x426a30 (s0 = the 1 pushed @0x4484d1)
             return 1;                   // 0x4484e1: mov eax, 1
           case 0x4484ed:
-            edx = (var_8 + -4) | 0;     // 0x4484ed..0x4484f0: mov edx, [ebp-8]; add edx, -4
+            scanEnd = (fileNameLen + -4) | 0;     // 0x4484ed..0x4484f0: mov edx, [ebp-8]; add edx, -4
             eax = 0;                    // 0x4484f3: lea eax, [ebp-0x224] (index into cFileName)
             do {
               if (cFileName[eax] !== 0x5c) { // 0x4484f9: cmp byte [eax], 0x5c ('\\'); jne 0x448579
-                var_10c[esi] = cFileName[eax]; // 0x448579..0x44857b: mov cl, [eax]; mov [ebp+esi-0x10c], cl
-                esi = (esi + 1) | 0;    // 0x448582: inc esi; 0x448583: jmp 0x448500
+                mapName[nameLen] = cFileName[eax]; // 0x448579..0x44857b: mov cl, [eax]; mov [ebp+esi-0x10c], cl
+                nameLen = (nameLen + 1) | 0;    // 0x448582: inc esi; 0x448583: jmp 0x448500
               } else {
-                esi = 0;                // 0x4484fe: xor esi, esi
+                nameLen = 0;                // 0x4484fe: xor esi, esi
               }
               eax = (eax + 1) | 0;      // 0x448500: inc eax
-              ebx = (ebx + 1) | 0;      // 0x448501: inc ebx
-            } while (edx > ebx);        // 0x448502: cmp edx, ebx; jg 0x4484f9 (signed)
+              newItem = (newItem + 1) | 0;      // 0x448501: inc ebx
+            } while (scanEnd > newItem);        // 0x448502: cmp edx, ebx; jg 0x4484f9 (signed)
             state = 0x448424; continue; // 0x448506: jmp 0x448424
           case 0x44850b:
-            esi = 0;                    // 0x44850b: xor esi, esi
-            var_4 = 1;                  // 0x44850d: mov dword [ebp-4], 1
+            nameLen = 0;                    // 0x44850b: xor esi, esi
+            atFirst = 1;                  // 0x44850d: mov dword [ebp-4], 1
             eax = this.maps.navigate(4); // 0x448514..0x448518: push 4; mov ecx, edi; call 0x41f3c2
-            var_110 = eax;              // 0x44851f: mov [ebp-0x110], eax
+            cursorItem = eax;              // 0x44851f: mov [ebp-0x110], eax
             if (eax !== 0) {            // 0x44851d: test eax, eax; 0x448525: jne 0x448588
               state = 0x448588; continue;
             }
             state = 0x448527; continue;
           case 0x448527:
-            if (esi !== 0) {            // 0x448527: test esi, esi; jne 0x448485
+            if (nameLen !== 0) {            // 0x448527: test esi, esi; jne 0x448485
               state = 0x448485; continue;
             }
             // 0x44852f..0x448534: push ebx; push 8; mov ecx, edi; call 0x41f3e0 (append)
-            r = this.maps.insertItem(8, ebx);
+            r = this.maps.insertItem(8, newItem);
             if (lo16u(r) === 1) {       // 0x448539: cmp ax, 1; je 0x448485
               state = 0x448485; continue;
             }
             state = 0x448543; continue;
           case 0x448543:
-            if (ebx !== 0) {            // 0x448543: test ebx, ebx; je 0x44854f
-              ebx.destroy(1);  // 0x448547..0x44854d: push 1; mov ecx, ebx; call [[ebx]]
+            if (newItem !== 0) {            // 0x448543: test ebx, ebx; je 0x44854f
+              newItem.destroy(1);  // 0x448547..0x44854d: push 1; mov ecx, ebx; call [[ebx]]
             }
-            FindClose(var_254);         // 0x44854f..0x448555: push [ebp-0x254]; call [0x401eb0] FindClose
+            FindClose(findHandle);         // 0x44854f..0x448555: push [ebp-0x254]; call [0x401eb0] FindClose
             return 0;                   // 0x44855b: xor eax, eax
           case 0x448564:
-            FindClose(var_254);         // 0x448564..0x44856a: push [ebp-0x254]; call [0x401eb0] FindClose
+            FindClose(findHandle);         // 0x448564..0x44856a: push [ebp-0x254]; call [0x401eb0] FindClose
             return 0;                   // 0x448570: xor eax, eax
           case 0x448588: {
-            const eax_a = ebx.getDisplayText();     // 0x448588..0x44858a: mov ecx, ebx; call 0x426930 (new item's +0x108 name)
-            const eax_b = var_110.getDisplayText(); // 0x448590..0x448596: mov ecx, [ebp-0x110]; call 0x426930
+            const newName = newItem.getDisplayText();     // 0x448588..0x44858a: mov ecx, ebx; call 0x426930 (new item's +0x108 name)
+            const cursorName = cursorItem.getDisplayText(); // 0x448590..0x448596: mov ecx, [ebp-0x110]; call 0x426930
             // 0x44858f: push eax_a; 0x44859b: push eax_b; call 0x4691c0 (strcmp(eax_b, eax_a))
-            if (strcmp(eax_b, eax_a) > 0) { // 0x4485a4: test eax, eax; jle 0x4485da (signed)
-              esi = 1;                  // 0x4485a8: mov esi, 1
-              if (var_4 !== 0) {        // 0x4485ad: cmp dword [ebp-4], 0; je 0x4485c7
+            if (strcmp(cursorName, newName) > 0) { // 0x4485a4: test eax, eax; jle 0x4485da (signed)
+              nameLen = 1;                  // 0x4485a8: mov esi, 1
+              if (atFirst !== 0) {        // 0x4485ad: cmp dword [ebp-4], 0; je 0x4485c7
                 // 0x4485b3..0x4485b8: push ebx; push 4; mov ecx, edi; call 0x41f3e0
-                r = this.maps.insertItem(4, ebx);
-                if (lo16u(r) === lo16u(esi)) { // 0x4485bd: cmp ax, si; je 0x4485da
+                r = this.maps.insertItem(4, newItem);
+                if (lo16u(r) === lo16u(nameLen)) { // 0x4485bd: cmp ax, si; je 0x4485da
                   state = 0x4485da; continue;
                 }
                 state = 0x448543; continue; // 0x4485c2: jmp 0x448543
               }
               // 0x4485c7..0x4485cc: push ebx; push 6; mov ecx, edi; call 0x41f3e0
-              r = this.maps.insertItem(6, ebx);
-              if (lo16u(r) !== lo16u(esi)) { // 0x4485d1: cmp ax, si; jne 0x448543
+              r = this.maps.insertItem(6, newItem);
+              if (lo16u(r) !== lo16u(nameLen)) { // 0x4485d1: cmp ax, si; jne 0x448543
                 state = 0x448543; continue;
               }
             }
             state = 0x4485da; continue;
           }
           case 0x4485da:
-            var_4 = 0;                  // 0x4485da: mov dword [ebp-4], 0
+            atFirst = 0;                  // 0x4485da: mov dword [ebp-4], 0
             eax = this.maps.navigate(5); // 0x4485e1..0x4485e5: push 5; mov ecx, edi; call 0x41f3c2
-            var_110 = eax;              // 0x4485ec: mov [ebp-0x110], eax
+            cursorItem = eax;              // 0x4485ec: mov [ebp-0x110], eax
             if (eax === 0) {            // 0x4485ea: test eax, eax; 0x4485f2: je 0x448527
               state = 0x448527; continue;
             }
-            if (esi === 0) {            // 0x4485f8: test esi, esi; je 0x448588
+            if (nameLen === 0) {            // 0x4485f8: test esi, esi; je 0x448588
               state = 0x448588; continue;
             }
             state = 0x448527; continue; // 0x4485fc: jmp 0x448527

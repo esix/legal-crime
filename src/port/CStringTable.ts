@@ -111,15 +111,15 @@ export class CStringTable {
       // 0x46700f: lea ecx, [ebx+4*esi]
       // UNVERIFIED: a negative group passes the signed check above; the original then reads before the
       // struct ([ebx+4*esi+0x94]). Ported literally as an out-of-range array index.
-      const edx = this.groupCounts[group];  // 0x467012: mov edx, [ecx+0x94]
-      if (edx <= index) {                // 0x467018: cmp edx, [ebp+0xc]; jle 0x467037 (signed)
+      const count = this.groupCounts[group];  // 0x467012: mov edx, [ecx+0x94]
+      if (count <= index) {                // 0x467018: cmp edx, [ebp+0xc]; jle 0x467037 (signed)
         return 0x49ebd8;                // 0x467037: mov eax, 0x49ebd8
       }
-      let edx_1: any = Math.imul(index, 0xc); // 0x46701d..0x467020: mov edx, [ebp+0xc]; imul edx, edx, 0xc
-      const eax = this.language;      // 0x467023: mov eax, [ebx+0x128]
-      edx_1 = (edx_1 + (eax << 2)) | 0; // 0x467029: lea edx, [edx+4*eax]
-      const ecx = this.groupTables[group];   // 0x46702c: mov ecx, [ecx]
-      return ro_u32((edx_1 + ecx) >>> 0); // 0x46702e: mov eax, [edx+ecx] (read-only group table in the image)
+      let offset: any = Math.imul(index, 0xc); // 0x46701d..0x467020: mov edx, [ebp+0xc]; imul edx, edx, 0xc
+      const lang = this.language;      // 0x467023: mov eax, [ebx+0x128]
+      offset = (offset + (lang << 2)) | 0; // 0x467029: lea edx, [edx+4*eax]
+      const table = this.groupTables[group];   // 0x46702c: mov ecx, [ecx]
+      return ro_u32((offset + table) >>> 0); // 0x46702e: mov eax, [edx+ecx] (read-only group table in the image)
     }
 }
 

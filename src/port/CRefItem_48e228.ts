@@ -31,18 +31,18 @@ export class CRefItem_48e228 extends CRefItem {
       // 0x45b744..0x45b74d: push 0; push 4; push 2; mov ecx, [edi+0xc]; call sub_43aef0. sub_43aef0 pops one slot
       // (ret 4); the leftover pushes 4, 0 (@0x45b746, @0x45b744) are the arguments of the next call (stack sharing,
       // _abi.md §8).
-      const esi = this.world.getCategoryList(0x2);
-      let ebx: any = esi.seek(0x4, 0x0);           // 0x45b752..0x45b75a: mov esi, eax; mov ecx, esi; mov edx, [esi]; call [edx]; mov ebx, eax
-      if (ebx !== 0 && this.player !== ebx) {           // 0x45b75c..0x45b765: test ebx, ebx; je 0x45b77e; cmp [edi+0x8], ebx; je 0x45b77e
+      const list = this.world.getCategoryList(0x2);
+      let item: any = list.seek(0x4, 0x0);           // 0x45b752..0x45b75a: mov esi, eax; mov ecx, esi; mov edx, [esi]; call [edx]; mov ebx, eax
+      if (item !== 0 && this.player !== item) {           // 0x45b75c..0x45b765: test ebx, ebx; je 0x45b77e; cmp [edi+0x8], ebx; je 0x45b77e
         do {
-          ebx = esi.seek(0x5, 0x0);           // 0x45b767..0x45b771: push 0; push 5; mov ecx, esi; mov edx, [esi]; call [edx]; mov ebx, eax
-        } while (ebx !== 0 && this.player !== ebx);     // 0x45b773..0x45b77c: test ebx, ebx; je 0x45b77e; cmp [edi+0x8], ebx; jne 0x45b767
+          item = list.seek(0x5, 0x0);           // 0x45b767..0x45b771: push 0; push 5; mov ecx, esi; mov edx, [esi]; call [edx]; mov ebx, eax
+        } while (item !== 0 && this.player !== item);     // 0x45b773..0x45b77c: test ebx, ebx; je 0x45b77e; cmp [edi+0x8], ebx; jne 0x45b767
       }
-      const ecx_1 = this.player;                        // 0x45b77e: mov ecx, [edi+0x8]
-      if (ecx_1 !== ebx) {                                // 0x45b781..0x45b783: cmp ecx, ebx; jne 0x45b78f
+      const owner = this.player;                        // 0x45b77e: mov ecx, [edi+0x8]
+      if (owner !== item) {                                // 0x45b781..0x45b783: cmp ecx, ebx; jne 0x45b78f
         return 0;                                         // 0x45b78f: xor eax, eax
       }
-      return ecx_1.getName();                   // 0x45b785..0x45b787: mov eax, [ecx]; call [eax+0x74]
+      return owner.getName();                   // 0x45b785..0x45b787: mov eax, [ecx]; call [eax+0x74]
     }
 
     // Original: sub_45c240 at 0x45c240
@@ -71,13 +71,13 @@ export class CRefItem_48e228 extends CRefItem {
     // Original: sub_45b700 at 0x45b700
     // Ctor. __thiscall (ecx = this), 2 stack slots (ret 8): s0 -> +0x8, s1 -> +0xc.
     /** Constructor (CRefItem_48e228). */
-    initRefItem48e228(s0: any, s1: any): any {
+    initRefItem48e228(playerObj: any, worldObj: any): any {
       this.initRefItem(0x0);                               // 0x45b706..0x45b70a: push 0; mov ecx, ebx; call sub_4176c0
       setClass(this, CRefItem_48e228);                             // 0x45b70f: mov dword [ebx], 0x48e228
       // 0x45b715..0x45b71e: +0x8 = [ebp+0x8]; +0xc = [ebp+0xc]. Both are object pointers (sub_45b736 dereferences
       // them as `this` of sub_43aef0 and of a virtual call), kept as references.
-      this.player = s0;                                 // 0x45b715..0x45b718: mov eax, [ebp+0x8]; mov [ebx+0x8], eax
-      this.world = s1;                                 // 0x45b71b..0x45b71e: mov eax, [ebp+0xc]; mov [ebx+0xc], eax
+      this.player = playerObj;                                 // 0x45b715..0x45b718: mov eax, [ebp+0x8]; mov [ebx+0x8], eax
+      this.world = worldObj;                                 // 0x45b71b..0x45b71e: mov eax, [ebp+0xc]; mov [ebx+0xc], eax
       this.iconX = 0x190;                             // 0x45b721: mov dword [ebx+0x10], 0x190
       this.iconY = 0x12c;                             // 0x45b728: mov dword [ebx+0x14], 0x12c
       return this;                                         // 0x45b72f: mov eax, ebx

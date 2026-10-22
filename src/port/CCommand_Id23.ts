@@ -52,8 +52,8 @@ export class CCommand_Id23 extends CCommandEx {
               // 0x4285d1..0x4285d5: ecx = ebx; call [vt+0x8c]; 0x4285db..0x4285de: cmp eax, [esi+0x2c]; jne 0x4285f5
               if (ebx.getTargetObject() === this.destination) {
                 // 0x4285e0..0x4285e4: ecx = ebx; call [vt+0x94]
-                const eax_1 = ebx.getAttemptCount();
-                this.setAttemptCount(eax_1); // 0x4285ea..0x4285ef: push eax; ecx = esi; call [vt+0x98]
+                const attempts = ebx.getAttemptCount();
+                this.setAttemptCount(attempts); // 0x4285ea..0x4285ef: push eax; ecx = esi; call [vt+0x98]
               }
             }
           }
@@ -64,9 +64,9 @@ export class CCommand_Id23 extends CCommandEx {
         }
         // 0x428610..0x42861b: push esi; [ebp-4] = &esi->field_0x28; ecx = [esi+0x28]; call [vt+0x9c]
         this.actor.setCurrentCommand(this);
-        const ebx_2 = this.actionMode;         // 0x428621: mov ebx, [esi+0x5c]
-        if (!ugt(ebx_2, 4)) {                 // 0x428624..0x428627: cmp ebx, 4; ja 0x4286a5 (unsigned)
-          switch (ebx_2) {                    // 0x428629: jmp dword [4*ebx + 0x483808]
+        const mode = this.actionMode;         // 0x428621: mov ebx, [esi+0x5c]
+        if (!ugt(mode, 4)) {                 // 0x428624..0x428627: cmp ebx, 4; ja 0x4286a5 (unsigned)
+          switch (mode) {                    // 0x428629: jmp dword [4*ebx + 0x483808]
             case 1:                           // table[1] = 0x428630
               // 0x428630..0x428638: push dword [esi+0x2c]; ecx = [esi+0x28]; call [vt+0x1a4]
               this.actor.setOrderTarget(this.destination);
@@ -95,10 +95,10 @@ export class CCommand_Id23 extends CCommandEx {
           }
         }
       }
-      const eax_2 = this.destination;           // 0x4286a5: mov eax, [esi+0x2c]
-      if (eax_2) {                            // 0x4286a8..0x4286aa: test eax, eax; je 0x4286d5
+      const target = this.destination;           // 0x4286a5: mov eax, [esi+0x2c]
+      if (target) {                            // 0x4286a8..0x4286aa: test eax, eax; je 0x4286d5
         // 0x4286ac..0x4286b0: ecx = eax; call [vt+0x54]
-        if (eax_2.isAlive()) {      // 0x4286b3..0x4286b5: test eax, eax; je 0x4286d5
+        if (target.isAlive()) {      // 0x4286b3..0x4286b5: test eax, eax; je 0x4286d5
           // 0x4286b7..0x4286bc: ecx = [esi+0x28]; call [vt+0x54]
           if (this.actor.isAlive()) {   // 0x4286bf..0x4286c1: test eax, eax; je 0x4286d5
             // 0x4286c3..0x4286c8: push dword [ebp+8]; ecx = esi; call sub_4279e7 (ret 4)
@@ -124,18 +124,18 @@ export class CCommand_Id23 extends CCommandEx {
     onBeforeIssue(): any {
       // 0x428718..0x428722: ecx = [esi+0x14]; push dword [ecx] (int16 element, argument-widening read);
       //                     ecx = [esi+8] (world); call [vt+0x4]
-      const ebx = this.world.getObjectById(this.actorIds[0]);   // 0x428725: mov ebx, eax
-      if (!ebx) {                             // 0x428727..0x428729: test ebx, ebx; je 0x42874e
-        return ebx;                           // 0x42874e..0x428751: eax = world vt[+4] result (0)
+      const actor = this.world.getObjectById(this.actorIds[0]);   // 0x428725: mov ebx, eax
+      if (!actor) {                             // 0x428727..0x428729: test ebx, ebx; je 0x42874e
+        return actor;                           // 0x42874e..0x428751: eax = world vt[+4] result (0)
       }
-      const eax_1 = ebx.getOwner();    // 0x42872b..0x42872f: ecx = ebx; call [vt+0x78]; 0x428732: push eax
+      const owner = actor.getOwner();    // 0x42872b..0x42872f: ecx = ebx; call [vt+0x78]; 0x428732: push eax
       // 0x428733..0x428736: ecx = [esi+8]; call sub_43c184; 0x42873b..0x42873d: mov ecx, eax; pop eax
-      const ecx_1 = this.world.getLocalPlayer();
-      if (eax_1 !== ecx_1) {                  // 0x42873e..0x428740: cmp eax, ecx; jne 0x42874e
-        return eax_1;                         // 0x42874e..0x428751: eax = popped vt[+0x78] result
+      const localPlayer = this.world.getLocalPlayer();
+      if (owner !== localPlayer) {                  // 0x42873e..0x428740: cmp eax, ecx; jne 0x42874e
+        return owner;                         // 0x42874e..0x428751: eax = popped vt[+0x78] result
       }
       // 0x428742..0x428748: push 2; ecx = ebx; call [vt+0xd0]
-      return ebx.playEventSound(2);        // 0x42874e..0x428751: eax = its result
+      return actor.playEventSound(2);        // 0x42874e..0x428751: eax = its result
     }
 
     // Original: sub_4298e0 at 0x4298e0
@@ -171,8 +171,8 @@ export class CCommand_Id23 extends CCommandEx {
     // *out = this->field_0x54; returns out.
     /** Copies the command's timestamp CPtr (+0x54) into outTime and returns it. */
     getTimestamp(outTime: any): any {
-        const eax = this.moveStartTime.value;              // 0x4298b7..0x4298ba: mov eax, [eax+0x54] (CPtr dword)
-        outTime.value = eax >>> 0;                            // 0x4298bd..0x4298c0: mov ecx, [ebp+0x8]; mov [ecx], eax (u32)
+        const time = this.moveStartTime.value;              // 0x4298b7..0x4298ba: mov eax, [eax+0x54] (CPtr dword)
+        outTime.value = time >>> 0;                            // 0x4298bd..0x4298c0: mov ecx, [ebp+0x8]; mov [ecx], eax (u32)
         return outTime;                                           // 0x4298c2: mov eax, ecx
     }
 
@@ -184,11 +184,11 @@ export class CCommand_Id23 extends CCommandEx {
       setClass(this, CCommand_Id23);                 // 0x4284c0: mov dword [ebx], 0x483a60
       CCommand.prototype.allocArgLists.call(this, 1, 1, 1);               // 0x4284c6..0x4284ce: push 1; push 1; push 1; ecx = ebx (AllocBuffers n14=1, n18=1, n1c=1)
       // 0x4284d3..0x4284d8: ecx = [ebp+0x10] (actor); call [vt+0x8] (id, returns ax)
-      const ax_1 = actor.getObjectId();
-      this.actorIds[0] = (ax_1 << 16) >> 16; // 0x4284db..0x4284de: ecx = [ebx+0x14]; mov word [ecx], ax (int16 element)
+      const actorId = actor.getObjectId();
+      this.actorIds[0] = (actorId << 16) >> 16; // 0x4284db..0x4284de: ecx = [ebx+0x14]; mov word [ecx], ax (int16 element)
       // 0x4284e1..0x4284e6: ecx = [ebp+0xc] (target); call [vt+0x8]
-      const ax_2 = target.getObjectId();
-      this.targetIds[0] = (ax_2 << 16) >> 16; // 0x4284e9..0x4284ec: ecx = [ebx+0x18]; mov word [ecx], ax (int16 element)
+      const targetId = target.getObjectId();
+      this.targetIds[0] = (targetId << 16) >> 16; // 0x4284e9..0x4284ec: ecx = [ebx+0x18]; mov word [ecx], ax (int16 element)
       this.params[0] = mode | 0;           // 0x4284ef..0x4284f5: eax = [ebp+0x14]; ecx = [ebx+0x1c]; mov dword [ecx], eax
       return this;                             // 0x4284f7: mov eax, ebx
     }

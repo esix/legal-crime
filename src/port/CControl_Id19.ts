@@ -19,10 +19,10 @@ export class CControl_Id19 extends CControl_Id07 {
     // [ebp-4] = &this->+0x08; the world pointer is re-loaded from it before every call.
     onTimerEvent(eventCode: any): any {
       // 0x404a1e..0x404a26: eax = &this->+8; ecx = *eax; call sub_404c00 (returns ax only)
-      const ax = this.world.getLocalPlayerNumber();
-      if (lo16u(ax) === lo16u(this.playerNumber)) {                   // 0x404a2b..0x404a2f: cmp ax, word [ebx+0x14]; jne 0x404a4a (16-bit equality)
-        const eax = this.world.getLocalSessionId();                     // 0x404a31..0x404a36: ecx = *[ebp-4]; call sub_404c80
-        if ((eax | 0) === (this.sessionId | 0)) {                  // 0x404a3b..0x404a3e: cmp eax, dword [ebx+0x10]; jne 0x404a4a
+      const localPlayer = this.world.getLocalPlayerNumber();
+      if (lo16u(localPlayer) === lo16u(this.playerNumber)) {                   // 0x404a2b..0x404a2f: cmp ax, word [ebx+0x14]; jne 0x404a4a (16-bit equality)
+        const localSession = this.world.getLocalSessionId();                     // 0x404a31..0x404a36: ecx = *[ebp-4]; call sub_404c80
+        if ((localSession | 0) === (this.sessionId | 0)) {                  // 0x404a3b..0x404a3e: cmp eax, dword [ebx+0x10]; jne 0x404a4a
           this.world.markLocalPlayerJoined();                               // 0x404a40..0x404a45: ecx = *[ebp-4]; call sub_43b1a0
         }
       }
@@ -41,8 +41,8 @@ export class CControl_Id19 extends CControl_Id07 {
     // Original: sub_43c340 at 0x43c340
     // ctor: thiscall (this, a, b), ret 8 (0x43c35d). Both stack slots are forwarded unchanged.
     /** Constructor (CControl_Id19). */
-    initControlId19(arg2: any, arg3: any): any {
-      this.initControlId07(arg2, arg3);           // 0x43c346..0x43c34e: push [ebp+0xc]; push [ebp+8]; ecx = this; CControl_Id07 ctor(a, b)
+    initControlId19(newSessionId: any, newPlayerNumber: any): any {
+      this.initControlId07(newSessionId, newPlayerNumber);           // 0x43c346..0x43c34e: push [ebp+0xc]; push [ebp+8]; ecx = this; CControl_Id07 ctor(a, b)
       setClass(this, CControl_Id19);                // 0x43c353: mov dword [ebx], 0x485964
       return this;                            // 0x43c359: mov eax, ebx
     }

@@ -14,32 +14,32 @@ export class CGameOutput_Text extends CGameOutput {
     // vtable 0x476564 slot +0x8 (write byte). __thiscall (ecx = this), ret 4: s0 = char value (movsx byte @0x405407).
     // Returns the new cursor (eax = strlen + cursor, stored @0x40543d).
     writeInt8(value: any): any {
-        const eax = (value << 24) >> 24;                     // 0x405407..0x40540b: movsx eax, byte [ebp+8]; cwde (no change)
+        const num = (value << 24) >> 24;                     // 0x405407..0x40540b: movsx eax, byte [ebp+8]; cwde (no change)
         // 0x40540c: push eax; 0x40540d: push 0x476538 ("%d "); 0x405412..0x40541f: ecx = [ebx+0x10c] + ebx + 8; push ecx
         // 0x405420: mov [ebp-4], eax (= &this->field_0x10c)
-        sprintf(this.packetText.subarray(this.writeCursor), 0x476538, eax); // 0x405423: call sub_46956c (sprintf)
+        sprintf(this.packetText.subarray(this.writeCursor), 0x476538, num); // 0x405423: call sub_46956c (sprintf)
         // 0x405428..0x405432: eax = [ebp-4]; ecx = [eax] + ebx + 8; push ecx
-        const eax_2 = strlen(this.packetText.subarray(this.writeCursor)); // 0x405433: call sub_469274 (strlen)
-        const eax_3 = (eax_2 + this.writeCursor) | 0;        // 0x405438..0x40543b: mov ecx,[ebp-4]; add eax, [ecx]
-        this.writeCursor = eax_3;                            // 0x40543d: mov [ecx], eax
+        const written = strlen(this.packetText.subarray(this.writeCursor)); // 0x405433: call sub_469274 (strlen)
+        const newCursor = (written + this.writeCursor) | 0;        // 0x405438..0x40543b: mov ecx,[ebp-4]; add eax, [ecx]
+        this.writeCursor = newCursor;                            // 0x40543d: mov [ecx], eax
         // 0x40543f: add esp, 0x10
-        return eax_3;
+        return newCursor;
     }
 
     // Original: sub_405450 at 0x405450
     // vtable 0x476564 slot +0xc (write int16). __thiscall (ecx = this), ret 4: s0 = int16 value (movsx word @0x405457).
     // Returns the new cursor.
     writeInt16(value: any): any {
-        const eax = (value << 16) >> 16;                     // 0x405457: movsx eax, word [ebp+8]
+        const num = (value << 16) >> 16;                     // 0x405457: movsx eax, word [ebp+8]
         // 0x40545b: push eax; 0x40545c: push 0x476538 ("%d "); 0x405461..0x40546e: ecx = [ebx+0x10c] + ebx + 8; push ecx
         // 0x40546f: mov [ebp-4], eax (= &this->field_0x10c)
-        sprintf(this.packetText.subarray(this.writeCursor), 0x476538, eax); // 0x405472: call sub_46956c (sprintf)
+        sprintf(this.packetText.subarray(this.writeCursor), 0x476538, num); // 0x405472: call sub_46956c (sprintf)
         // 0x405477..0x405481: eax = [ebp-4]; ecx = [eax] + ebx + 8; push ecx
-        const eax_2 = strlen(this.packetText.subarray(this.writeCursor)); // 0x405482: call sub_469274 (strlen)
-        const eax_3 = (eax_2 + this.writeCursor) | 0;        // 0x405487..0x40548a: mov ecx,[ebp-4]; add eax, [ecx]
-        this.writeCursor = eax_3;                            // 0x40548c: mov [ecx], eax
+        const written = strlen(this.packetText.subarray(this.writeCursor)); // 0x405482: call sub_469274 (strlen)
+        const newCursor = (written + this.writeCursor) | 0;        // 0x405487..0x40548a: mov ecx,[ebp-4]; add eax, [ecx]
+        this.writeCursor = newCursor;                            // 0x40548c: mov [ecx], eax
         // 0x40548e: add esp, 0x10
-        return eax_3;
+        return newCursor;
     }
 
     // Original: sub_405498 at 0x405498
@@ -50,11 +50,11 @@ export class CGameOutput_Text extends CGameOutput {
         // 0x4054b5: mov [ebp-4], eax (= &this->field_0x10c)
         sprintf(this.packetText.subarray(this.writeCursor), 0x47653c, value | 0); // 0x4054b8: call sub_46956c (sprintf)
         // 0x4054bd..0x4054c7: eax = [ebp-4]; ecx = [eax] + ebx + 8; push ecx
-        const eax_2 = strlen(this.packetText.subarray(this.writeCursor)); // 0x4054c8: call sub_469274 (strlen)
-        const eax_3 = (eax_2 + this.writeCursor) | 0;        // 0x4054cd..0x4054d0: mov ecx,[ebp-4]; add eax, [ecx]
-        this.writeCursor = eax_3;                            // 0x4054d2: mov [ecx], eax
+        const written = strlen(this.packetText.subarray(this.writeCursor)); // 0x4054c8: call sub_469274 (strlen)
+        const newCursor = (written + this.writeCursor) | 0;        // 0x4054cd..0x4054d0: mov ecx,[ebp-4]; add eax, [ecx]
+        this.writeCursor = newCursor;                            // 0x4054d2: mov [ecx], eax
         // 0x4054d4: add esp, 0x10
-        return eax_3;
+        return newCursor;
     }
 
     // Original: sub_4054e0 at 0x4054e0
@@ -63,20 +63,20 @@ export class CGameOutput_Text extends CGameOutput {
     // Returns the new cursor.
     // UNVERIFIED: representation of s0 (a byte view or an image VA, as the sub_469274/sub_46956c shims accept).
     writeString(text: any): any {
-        const eax = strlen(text);                       // 0x4054e7..0x4054ea: push [ebp+8]; call sub_469274 (strlen)
+        const textLen = strlen(text);                       // 0x4054e7..0x4054ea: push [ebp+8]; call sub_469274 (strlen)
         // 0x4054ef..0x4054f7: lea ecx,[esi+0x10c]; mov edx,[ecx]; mov byte [edx+esi+8], al
         // UNVERIFIED: no bounds check in the original (cursor index into the 0x104-byte buffer).
-        this.packetText[this.writeCursor] = (eax << 24) >> 24;
+        this.packetText[this.writeCursor] = (textLen << 24) >> 24;
         this.writeCursor = (this.writeCursor + 1) | 0;        // 0x4054fb: inc dword [ecx]
         // 0x4054fd: mov eax,[ecx]; 0x4054ff: push [ebp+8]; 0x405502: push 0x476546 ("%s");
         // 0x405507..0x40550c: eax = cursor + esi + 8; push eax; 0x40550d: mov [ebp-4], ecx (= &this->field_0x10c)
         sprintf(this.packetText.subarray(this.writeCursor), 0x476546, text); // 0x405510: call sub_46956c (sprintf)
         // 0x405515..0x40551f: eax = [ebp-4]; ecx = [eax] + esi + 8; push ecx
-        const eax_2 = strlen(this.packetText.subarray(this.writeCursor)); // 0x405520: call sub_469274 (strlen)
-        const eax_3 = (eax_2 + this.writeCursor) | 0;        // 0x405525..0x405528: mov ecx,[ebp-4]; add eax, [ecx]
-        this.writeCursor = eax_3;                            // 0x40552a: mov [ecx], eax
+        const written = strlen(this.packetText.subarray(this.writeCursor)); // 0x405520: call sub_469274 (strlen)
+        const newCursor = (written + this.writeCursor) | 0;        // 0x405525..0x405528: mov ecx,[ebp-4]; add eax, [ecx]
+        this.writeCursor = newCursor;                            // 0x40552a: mov [ecx], eax
         // 0x40552c: add esp, 0x14
-        return eax_3;
+        return newCursor;
     }
 
     // Original: sub_405536 at 0x405536
@@ -85,42 +85,42 @@ export class CGameOutput_Text extends CGameOutput {
     // through field_0x4->vtable[0x28]; deletes the packet if the send returns 0.
     // Returns eax: 0 if the packet is 0; else the send result; else (send returned 0) the deleting dtor's eax.
     endWrite(): any {
-        const var_8 = this.packetText.subarray(1);            // 0x405541..0x405545: lea ecx,[esi+0x9]; push ecx; mov [ebp-8], ecx
-        const edi = strlen(var_8);                      // 0x405548..0x40554d: call sub_469274 (strlen); mov edi, eax
-        const var_c = this.comm;                        // 0x40554f..0x405552: mov ecx,[esi+0x4]; mov [ebp-0xc], ecx
+        const text = this.packetText.subarray(1);            // 0x405541..0x405545: lea ecx,[esi+0x9]; push ecx; mov [ebp-8], ecx
+        const textLen = strlen(text);                      // 0x405548..0x40554d: call sub_469274 (strlen); mov edi, eax
+        const gameComm = this.comm;                        // 0x40554f..0x405552: mov ecx,[esi+0x4]; mov [ebp-0xc], ecx
         // 0x405555..0x40555d: edx = esi + edi; mov byte [edx+0x9], 0xa; mov byte [edx+0xa], 0
         // UNVERIFIED: no bounds check in the original (edi + 2 may exceed the 0x104-byte buffer).
-        this.packetText[edi + 1] = 0xa;
-        this.packetText[edi + 2] = 0;
+        this.packetText[textLen + 1] = 0xa;
+        this.packetText[textLen + 2] = 0;
         // 0x405561..0x405564: mov edx,[ebp-8]; push edx
-        const eax_2 = strlen(var_8);                    // 0x405565: call sub_469274 (strlen)
+        const packetLen = strlen(text);                    // 0x405565: call sub_469274 (strlen)
         // 0x40556a..0x40556d: lea ecx,[esi+0x8]; mov byte [ecx], al
-        this.packetText[0] = (eax_2 << 24) >> 24;
-        const var_4 = this.packetText;                        // 0x405574: mov [ebp-4], ecx (= this+8)
-        let eax: any = crtOperatorNew(0x10c);                        // 0x40556f..0x405577: push 0x10c; call sub_46a378 (operator new)
+        this.packetText[0] = (packetLen << 24) >> 24;
+        const buf = this.packetText;                        // 0x405574: mov [ebp-4], ecx (= this+8)
+        let res: any = crtOperatorNew(0x10c);                        // 0x40556f..0x405577: push 0x10c; call sub_46a378 (operator new)
         // 0x40557c: add esp, 0x4
-        let ebx: any = eax;                                      // 0x40557f: mov ebx, eax
-        if (ebx !== 0) {                                    // 0x405581..0x405583: test ebx,ebx; je 0x40558e
-            zeroInit(ebx, 'CPacket');                       // new memory is zero-filled (ctor sub_442b70 = CPacket)
-            eax = ebx.initPacket();                          // 0x405585..0x405587: mov ecx, ebx; call sub_442b70
-            ebx = eax;                                      // 0x40558c: mov ebx, eax
+        let packet: any = res;                                      // 0x40557f: mov ebx, eax
+        if (packet !== 0) {                                    // 0x405581..0x405583: test ebx,ebx; je 0x40558e
+            zeroInit(packet, 'CPacket');                       // new memory is zero-filled (ctor sub_442b70 = CPacket)
+            res = packet.initPacket();                          // 0x405585..0x405587: mov ecx, ebx; call sub_442b70
+            packet = res;                                      // 0x40558c: mov ebx, eax
         }
         // 0x40558e: add esp, 0x8 (the two strlen pushes)
-        if (ebx === 0) {                                    // 0x405591..0x405593: test ebx,ebx; je 0x4055bf
-            return eax;                                     // eax = 0 (new result or sub_442b70 result)
+        if (packet === 0) {                                    // 0x405591..0x405593: test ebx,ebx; je 0x4055bf
+            return res;                                     // eax = 0 (new result or sub_442b70 result)
         }
         // 0x405595..0x40559c: xor ecx,ecx; mov edx,[ebp-4]; mov cl, byte [edx]; inc ecx (zero-extended length byte + 1)
-        const ecx = ((var_4[0] & 0xff) + 1) | 0;
-        ebx.setPayloadBytes(var_4, ecx);                        // 0x40559d..0x4055a1: push ecx; push edx; mov ecx, ebx; call sub_443150
+        const payloadLen = ((buf[0] & 0xff) + 1) | 0;
+        packet.setPayloadBytes(buf, payloadLen);                        // 0x40559d..0x4055a1: push ecx; push edx; mov ecx, ebx; call sub_443150
         // 0x4055a6: push ebx; 0x4055a7..0x4055ac: mov ecx,[ebp-0xc]; mov edx,[ecx]; call [edx+0x28] (send)
-        eax = var_c.sendPacket(ebx);
-        if (eax === 0) {                                    // 0x4055af..0x4055b1: test eax,eax; jne 0x4055bf
-            if (ebx !== 0) {                                // 0x4055b3..0x4055b5: test ebx,ebx; je 0x4055bf
+        res = gameComm.sendPacket(packet);
+        if (res === 0) {                                    // 0x4055af..0x4055b1: test eax,eax; jne 0x4055bf
+            if (packet !== 0) {                                // 0x4055b3..0x4055b5: test ebx,ebx; je 0x4055bf
                 // 0x4055b7..0x4055bd: push 1; mov ecx, ebx; mov eax,[ebx]; call [eax] (deleting dtor)
-                eax = ebx.destroy(1);
+                res = packet.destroy(1);
             }
         }
-        return eax;                                         // 0x4055bf..0x4055c5
+        return res;                                         // 0x4055bf..0x4055c5
     }
 
     // Original: sub_4055c6 at 0x4055c6
@@ -135,10 +135,10 @@ export class CGameOutput_Text extends CGameOutput {
     // ctor. __thiscall (ecx = this), ret 4: s0 = comm object (+0x4). Returns ecx after sub_405297, which leaves
     // ecx = this (sub_405297 only spills ecx and uses eax, 0x40529b..0x4052a1).
     /** Constructor (CGameOutput_Text). */
-    initGameOutputText(arg2: any): any {
+    initGameOutputText(gameComm: any): any {
         this.initGameOutput();                                    // 0x4053d9..0x4053db: mov ecx, edx; call sub_405297
         setClass(this, CGameOutput_Text);                             // 0x4053e0: mov dword [edx], 0x476564
-        this.comm = arg2;                               // 0x4053e6..0x4053e9: mov eax,[ebp+8]; mov [edx+0x4], eax
+        this.comm = gameComm;                               // 0x4053e6..0x4053e9: mov eax,[ebp+8]; mov [edx+0x4], eax
         this.writeCursor = 1;                                // 0x4053ec: mov dword [edx+0x10c], 0x1
         return this;                                        // 0x4053f6: mov eax, ecx (ecx = this, unchanged by sub_405297)
     }
@@ -150,16 +150,16 @@ export class CGameOutput_Text extends CGameOutput {
     /** Writes the command type byte and command body to the stream if its type is nonzero. */
     writeCommand(command: any): any {
         // 0x41504f..0x415053: mov ecx,esi; mov edx,[esi]; call [edx+0x50]
-        let eax: any = command.getFactoryId();
-        if ((eax & 0xff) !== 0) {                                // 0x415056: test al,al; je 0x41507e
+        let factoryId: any = command.getFactoryId();
+        if ((factoryId & 0xff) !== 0) {                                // 0x415056: test al,al; je 0x41507e
             // 0x41505a..0x41505e: mov ecx,ebx; mov edx,[ebx]; call [edx]
             this.beginWrite();
             // 0x415060..0x415064: mov ecx,esi; mov edx,[esi]; call [edx+0x50]
-            eax = command.getFactoryId();
+            factoryId = command.getFactoryId();
             // 0x415067..0x41506c: push eax; mov ecx,ebx; mov edx,[ebx]; call [edx+0x8]
             // (slot +0x50 is al-only for most CCommand classes; the callee, e.g. CGameOutput_Text sub_405400, reads
             // only the low byte: movsx eax, byte [ebp+0x8] @0x405407)
-            this.writeInt8(eax);
+            this.writeInt8(factoryId);
             // 0x41506f..0x415074: push ebx; mov ecx,esi; mov edx,[esi]; call [edx+0x4c]
             command.writeToStream(this);
             // 0x415077..0x41507b: mov ecx,ebx; mov edx,[ebx]; call [edx+0x14]

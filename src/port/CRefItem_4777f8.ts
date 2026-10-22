@@ -35,9 +35,9 @@ export class CRefItem_4777f8 extends CRefItem {
     // Original: sub_417650 at 0x417650
     // Ctor. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = wrapped pointer.
     /** Constructor (CRefItem_4777f8). */
-    initRefItem4777f8(arg2: any): any {
+    initRefItem4777f8(targetObj: any): any {
         this.initRefItem(0);                // 0x417656..0x41765a: push 0; mov ecx, ebx; call sub_4176c0
-        this.target = arg2;              // 0x41765f..0x417662: eax = [ebp+8]; mov [ebx+8], eax
+        this.target = targetObj;              // 0x41765f..0x417662: eax = [ebp+8]; mov [ebx+8], eax
         setClass(this, CRefItem_4777f8);            // 0x417665: mov dword [ebx], 0x4777f8
         return this;                        // 0x41766b: mov eax, ebx
     }

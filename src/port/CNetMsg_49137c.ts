@@ -14,12 +14,12 @@ export class CNetMsg_49137c extends CNetMsgBase {
       // 0x463619..0x46361d: push 0; push 4; push 2; 0x46361f: mov ecx, [ebp+0x8]; 0x463622: call sub_43aef0
       // (ret 4: pops only the 2). The dwords 4 and 0 (pushed at 0x46361b/0x463619) stay on the stack and are the
       // stack args of the list call [edx] at 0x46362d (§7a stack-sharing).
-      const esi = world.getCategoryList(2);                    // 0x463627: mov esi, eax
-      const ebx = esi.seek(4, 0);           // 0x463629..0x46362d: mov ecx, esi; mov edx, [esi]; call [edx]; 0x46362f: mov ebx, eax
+      const objList = world.getCategoryList(2);                    // 0x463627: mov esi, eax
+      const playerObj = objList.seek(4, 0);           // 0x463629..0x46362d: mov ecx, esi; mov edx, [esi]; call [edx]; 0x46362f: mov ebx, eax
       // 0x463631..0x463635: mov ecx, ebx; mov edx, [ebx]; call [edx+0x64] (no NULL test on ebx in the original)
-      const eax = ebx.getNetIncome();
+      const netIncome = playerObj.getNetIncome();
       // 0x463638..0x46363b: mov ecx, [ebp-0x4]; cmp eax, [ecx+0x8]; 0x46363e: mov eax, 0x1; 0x463643: jg 0x463647 (signed)
-      if ((eax | 0) > (this.netIncomeThreshold | 0)) {
+      if ((netIncome | 0) > (this.netIncomeThreshold | 0)) {
         return 0x1;                                     // 0x463647..0x46364c: ret 0x4 with eax = 1
       }
       return 0;                                         // 0x463645: xor eax, eax; 0x46364c: ret 0x4
@@ -34,11 +34,11 @@ export class CNetMsg_49137c extends CNetMsgBase {
     // Original: sub_4635e7 at 0x4635e7
     // Ctor. __thiscall (ecx = this), 2 stack slots (ret 8): s0 -> +0x4, s1 -> +0x8.
     /** Constructor (CNetMsg_49137c). */
-    initNetMsg49137c(s0: any, s1: any): any {
+    initNetMsg49137c(ownerPlayer: any, threshold: any): any {
       this.initNetMsgBase();                                  // 0x4635ec..0x4635ee: mov ecx, edx; call sub_4635b0 (preserves ecx, edx)
       setClass(this, CNetMsg_49137c);                           // 0x4635f3: mov dword [edx], 0x49137c
-      this.player = s0;                               // 0x4635f9..0x4635fc: mov eax, [ebp+0x8]; mov [edx+0x4], eax
-      this.netIncomeThreshold = s1 | 0;                           // 0x4635ff..0x463602: mov eax, [ebp+0xc]; mov [edx+0x8], eax
+      this.player = ownerPlayer;                               // 0x4635f9..0x4635fc: mov eax, [ebp+0x8]; mov [edx+0x4], eax
+      this.netIncomeThreshold = threshold | 0;                           // 0x4635ff..0x463602: mov eax, [ebp+0xc]; mov [edx+0x8], eax
       return this;                                       // 0x463605: mov eax, ecx (ecx = this, unchanged by sub_4635b0); ret 0x8
     }
 }

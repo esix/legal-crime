@@ -21,117 +21,117 @@ export class CCop2 extends CMobileObject {
       // 0x445a1e..0x445a26: mov ecx, 1; sub ecx, [esi+0x38]; mov [esi+0x38], ecx
       this.animFrame = (0x1 - this.animFrame) | 0;
       // 0x445a29..0x445a30: movsx ecx, word [esi+0x34]; imul eax, ecx, 0x14; push eax (saved)
-      let eax: any = Math.imul(this.stepCountdown, 0x14);
-      let ecx: any = getAppTicksPerSecond();                   // 0x445a31..0x445a36: call sub_408b92; mov ecx, eax
+      let result: any = Math.imul(this.stepCountdown, 0x14);
+      let tmp: any = getAppTicksPerSecond();                   // 0x445a31..0x445a36: call sub_408b92; mov ecx, eax
       // 0x445a38..0x445a3c: pop eax; cdq; idiv ecx; mov [ebp-0x20], eax (signed quotient)
       // The divisor is never 0: sub_408b92 returns 0xa (0x408bab) or sub_408d80(APP) = 0x3f3 / [APP+0xe89c] when that is
       // > 0, else 0xa (0x408d99..0x408da6). +0xe89c is written only at 0x419465 (0x7e), 0x41998d (0x64) and
       // 0x419948/0x419957, which 0x41997e overwrites with 0x3f3 / esi, esi clamped to 3..10 (0x41996b; <= 10 because
       // +0xe89c >= 0x65 @0x41994e), with no call in between. So +0xe89c is 0 or in 0x64..0x151 and the divisor is 3..10.
-      const var_20 = idiv32(eax, ecx, 0x445a3a);
+      const stepX = idiv32(result, tmp, 0x445a3a);
       // 0x445a3f..0x445a48: movsx eax, word [esi+0x34]; lea eax,[eax+4*eax]; add eax, eax; push eax (saved)
-      eax = Math.imul(this.stepCountdown, 0xa);
-      ecx = getAppTicksPerSecond();                       // 0x445a49..0x445a4e: call sub_408b92; mov ecx, eax
+      result = Math.imul(this.stepCountdown, 0xa);
+      tmp = getAppTicksPerSecond();                       // 0x445a49..0x445a4e: call sub_408b92; mov ecx, eax
       // 0x445a50..0x445a54: pop eax; cdq; idiv ecx; mov [ebp-0x1c], eax (signed quotient)
       // Divisor 3..10, never 0 (same sub_408b92 range as at 0x445a38).
-      const var_1c = idiv32(eax, ecx, 0x445a52);
-      eax = var_1c;                             // eax still holds the quotient (used at 0x445b07)
-      const ebx = this.facing;               // 0x445a57: mov ebx, [esi+0x40]
+      const stepY = idiv32(result, tmp, 0x445a52);
+      result = stepY;                             // eax still holds the quotient (used at 0x445b07)
+      const dir = this.facing;               // 0x445a57: mov ebx, [esi+0x40]
       // 0x445a5a..0x445a63: cmp ebx, 3; ja 0x445b1d (unsigned); jmp [4*ebx + 0x48d8ec]
       // (image: 0x445afa, 0x445aca, 0x445a99, 0x445a6a)
-      const tgt = ugt(ebx, 0x3) ? 0x445b1d : ro_u32(0x48d8ec + ebx * 4);
+      const tgt = ugt(dir, 0x3) ? 0x445b1d : ro_u32(0x48d8ec + dir * 4);
       switch (tgt) {
         case 0x445a6a:
-          outDx.set((var_20 + -0xc) | 0);         // 0x445a6a..0x445a70: mov eax, [ebp-0x20]; add eax, -0xc; mov [edi], eax
-          eax = var_1c;                         // 0x445a72: mov eax, [ebp-0x1c]
-          ecx = outDy;                           // 0x445a75: mov ecx, [ebp+0xc]
-          ecx.set(eax);                         // 0x445a78: mov [ecx], eax
-          if (flag !== 0) return eax;           // 0x445a7a..0x445a7e: cmp dword [ebp+0x10], 0; jne 0x445b73
-          if (var_20 <= 0xa) return eax;        // 0x445a84..0x445a88: cmp dword [ebp-0x20], 0xa; jle 0x445b73
+          outDx.set((stepX + -0xc) | 0);         // 0x445a6a..0x445a70: mov eax, [ebp-0x20]; add eax, -0xc; mov [edi], eax
+          result = stepY;                         // 0x445a72: mov eax, [ebp-0x1c]
+          tmp = outDy;                           // 0x445a75: mov ecx, [ebp+0xc]
+          tmp.set(result);                         // 0x445a78: mov [ecx], eax
+          if (flag !== 0) return result;           // 0x445a7a..0x445a7e: cmp dword [ebp+0x10], 0; jne 0x445b73
+          if (stepX <= 0xa) return result;        // 0x445a84..0x445a88: cmp dword [ebp-0x20], 0xa; jle 0x445b73
           outDx.set((outDx.get() + -0x14) | 0);     // 0x445a8e: add dword [edi], -0x14
-          ecx.set((ecx.get() + -0xa) | 0);      // 0x445a91: add dword [ecx], -0xa
-          return eax;                           // 0x445a94: jmp 0x445b73
+          tmp.set((tmp.get() + -0xa) | 0);      // 0x445a91: add dword [ecx], -0xa
+          return result;                           // 0x445a94: jmp 0x445b73
         case 0x445a99:
-          outDx.set((var_20 + 0xb) | 0);          // 0x445a99..0x445a9f: mov eax, [ebp-0x20]; add eax, 0xb; mov [edi], eax
-          eax = (-var_1c) | 0;                  // 0x445aa1..0x445aa4: mov eax, [ebp-0x1c]; neg eax
-          ecx = outDy;                           // 0x445aa6: mov ecx, [ebp+0xc]
-          ecx.set(eax);                         // 0x445aa9: mov [ecx], eax
-          if (flag !== 0) return eax;           // 0x445aab..0x445aaf: cmp dword [ebp+0x10], 0; jne 0x445b73
-          if (var_20 <= 0xa) return eax;        // 0x445ab5..0x445ab9: cmp dword [ebp-0x20], 0xa; jle 0x445b73
+          outDx.set((stepX + 0xb) | 0);          // 0x445a99..0x445a9f: mov eax, [ebp-0x20]; add eax, 0xb; mov [edi], eax
+          result = (-stepY) | 0;                  // 0x445aa1..0x445aa4: mov eax, [ebp-0x1c]; neg eax
+          tmp = outDy;                           // 0x445aa6: mov ecx, [ebp+0xc]
+          tmp.set(result);                         // 0x445aa9: mov [ecx], eax
+          if (flag !== 0) return result;           // 0x445aab..0x445aaf: cmp dword [ebp+0x10], 0; jne 0x445b73
+          if (stepX <= 0xa) return result;        // 0x445ab5..0x445ab9: cmp dword [ebp-0x20], 0xa; jle 0x445b73
           outDx.set((outDx.get() + -0x14) | 0);     // 0x445abf: add dword [edi], -0x14
-          ecx.set((ecx.get() + 0xa) | 0);       // 0x445ac2: add dword [ecx], 0xa
-          return eax;                           // 0x445ac5: jmp 0x445b73
+          tmp.set((tmp.get() + 0xa) | 0);       // 0x445ac2: add dword [ecx], 0xa
+          return result;                           // 0x445ac5: jmp 0x445b73
         case 0x445aca:
           // 0x445aca..0x445ad2: mov eax, [ebp-0x20]; add eax, 0xc; neg eax; mov [edi], eax
-          outDx.set((-((var_20 + 0xc) | 0)) | 0);
-          eax = (-var_1c) | 0;                  // 0x445ad4..0x445ad7: mov eax, [ebp-0x1c]; neg eax
-          ecx = outDy;                           // 0x445ad9: mov ecx, [ebp+0xc]
-          ecx.set(eax);                         // 0x445adc: mov [ecx], eax
-          if (flag !== 0) return eax;           // 0x445ade..0x445ae2: cmp dword [ebp+0x10], 0; jne 0x445b73
-          if (var_20 <= 0xa) return eax;        // 0x445ae8..0x445aec: cmp dword [ebp-0x20], 0xa; jle 0x445b73
+          outDx.set((-((stepX + 0xc) | 0)) | 0);
+          result = (-stepY) | 0;                  // 0x445ad4..0x445ad7: mov eax, [ebp-0x1c]; neg eax
+          tmp = outDy;                           // 0x445ad9: mov ecx, [ebp+0xc]
+          tmp.set(result);                         // 0x445adc: mov [ecx], eax
+          if (flag !== 0) return result;           // 0x445ade..0x445ae2: cmp dword [ebp+0x10], 0; jne 0x445b73
+          if (stepX <= 0xa) return result;        // 0x445ae8..0x445aec: cmp dword [ebp-0x20], 0xa; jle 0x445b73
           outDx.set((outDx.get() + 0x14) | 0);      // 0x445af2: add dword [edi], 0x14
-          ecx.set((ecx.get() + 0xa) | 0);       // 0x445af5: add dword [ecx], 0xa
-          return eax;                           // 0x445af8: jmp 0x445b73
+          tmp.set((tmp.get() + 0xa) | 0);       // 0x445af5: add dword [ecx], 0xa
+          return result;                           // 0x445af8: jmp 0x445b73
         case 0x445afa:
-          outDx.set((0xb - var_20) | 0);          // 0x445afa..0x445b02: mov ecx, 0xb; sub ecx, [ebp-0x20]; mov [edi], ecx
-          ecx = outDy;                           // 0x445b04: mov ecx, [ebp+0xc]
-          ecx.set(eax);                         // 0x445b07: mov [ecx], eax (eax = [ebp-0x1c] quotient)
-          if (flag !== 0) return eax;           // 0x445b09..0x445b0d: cmp dword [ebp+0x10], 0; jne 0x445b73
-          if (var_20 <= 0xa) return eax;        // 0x445b0f..0x445b13: cmp dword [ebp-0x20], 0xa; jle 0x445b73
+          outDx.set((0xb - stepX) | 0);          // 0x445afa..0x445b02: mov ecx, 0xb; sub ecx, [ebp-0x20]; mov [edi], ecx
+          tmp = outDy;                           // 0x445b04: mov ecx, [ebp+0xc]
+          tmp.set(result);                         // 0x445b07: mov [ecx], eax (eax = [ebp-0x1c] quotient)
+          if (flag !== 0) return result;           // 0x445b09..0x445b0d: cmp dword [ebp+0x10], 0; jne 0x445b73
+          if (stepX <= 0xa) return result;        // 0x445b0f..0x445b13: cmp dword [ebp-0x20], 0xa; jle 0x445b73
           outDx.set((outDx.get() + 0x14) | 0);      // 0x445b15: add dword [edi], 0x14
-          ecx.set((ecx.get() + -0xa) | 0);      // 0x445b18: add dword [ecx], -0xa
-          return eax;                           // 0x445b1b: jmp 0x445b73
+          tmp.set((tmp.get() + -0xa) | 0);      // 0x445b18: add dword [ecx], -0xa
+          return result;                           // 0x445b1b: jmp 0x445b73
         case 0x445b1d: {
           // 0x445b1d..0x445b22: ecx = [esi+0x28] (host); call [vt+0x8c]
-          const ebx_1 = this.hostObject.getParentBlock();   // 0x445b28: mov ebx, eax
+          const parentBlock = this.hostObject.getParentBlock();   // 0x445b28: mov ebx, eax
           // 0x445b2a..0x445b2e: ecx = ebx; call [vt+0x170]; 0x445b34..0x445b37: [ebp-0x18] = eax; [ebp-0x14] = edx
           // The slot +0x170 of a block (CBlockBase/CCityBlock sub_4209d0) returns an 8-byte rect in edx:eax (_abi.json
           // returns: edx:eax, §7a → [eax, edx]): eax = [+0x44] (x0 lo16, x1 hi16) @0x4209dd, edx = [+0x48] (y0 lo16,
           // y1 hi16) @0x4209da.
-          const [var_18, var_14] = ebx_1.getBlockRect();
+          const [rectX, rectY] = parentBlock.getBlockRect();
           // ebx_1 is always a CCityBlock (vtable 0x47cf28, slot +0x170 = sub_4209d0)
           // or 0: the host +0x28 (set by the ctor 0x423f93, SetHost sub_424140 @0x42414d and the move step sub_439690
           // @0x4396f3) is a map object, and in _vtables.json every map-object class's slot +0x8c is either sub_4029a0
           // (static objects: `mov eax, [this+0x40]` @0x4029aa) or sub_424080 (mobiles: forwards to their own host
           // @0x42408f). The parent +0x40 is a CCityBlock or 0 (proof at CCharacter_part4.js 0x42e2d8). A NULL parent
           // faults in the original at the vtable load (0x445b2c) and throws here.
-          let ecx_1: any = hi16s(var_18);            // 0x445b3a: movsx ecx, word [ebp-0x16]
-          let edx: any = lo16s(this.mobileCellPos);      // 0x445b3e: movsx edx, word [esi+0x2c]
-          const var_10 = ecx_1;                 // 0x445b42: mov [ebp-0x10], ecx
-          ecx_1 = (ecx_1 - edx) | 0;            // 0x445b45: sub ecx, edx
+          let dx: any = hi16s(rectX);            // 0x445b3a: movsx ecx, word [ebp-0x16]
+          let dy: any = lo16s(this.mobileCellPos);      // 0x445b3e: movsx edx, word [esi+0x2c]
+          const rightX = dx;                 // 0x445b42: mov [ebp-0x10], ecx
+          dx = (dx - dy) | 0;            // 0x445b45: sub ecx, edx
           // 0x445b47..0x445b4f: movsx edx, word [ebp-0x12]; movsx eax, word [esi+0x2e]; sub edx, eax
-          edx = (hi16s(var_14) - hi16s(this.mobileCellPos)) | 0;
+          dy = (hi16s(rectY) - hi16s(this.mobileCellPos)) | 0;
           let to_b64: any;
-          if (ecx_1 > edx) {                    // 0x445b51..0x445b53: cmp ecx, edx; jle 0x445b7c (signed)
-            ecx_1 = (ecx_1 + edx) | 0;          // 0x445b55: add ecx, edx
+          if (dx > dy) {                    // 0x445b51..0x445b53: cmp ecx, edx; jle 0x445b7c (signed)
+            dx = (dx + dy) | 0;          // 0x445b55: add ecx, edx
             // 0x445b57..0x445b5e: mov edx, [ebp-0x10]; movsx eax, word [ebp-0x18]; sub edx, eax
-            edx = (var_10 - lo16s(var_18)) | 0;
-            to_b64 = !(ecx_1 >= edx);           // 0x445b60..0x445b62: cmp ecx, edx; jge 0x445ba3 (signed)
+            dy = (rightX - lo16s(rectX)) | 0;
+            to_b64 = !(dx >= dy);           // 0x445b60..0x445b62: cmp ecx, edx; jge 0x445ba3 (signed)
           } else {
             // ---- 0x445b7c ----
-            ecx_1 = hi16s(var_18);              // 0x445b7c: movsx ecx, word [ebp-0x16]
-            edx = lo16s(this.mobileCellPos);        // 0x445b80: movsx edx, word [esi+0x2c]
-            const var_4 = ecx_1;                // 0x445b84: mov [ebp-4], ecx
-            ecx_1 = (ecx_1 - edx) | 0;          // 0x445b87: sub ecx, edx
+            dx = hi16s(rectX);              // 0x445b7c: movsx ecx, word [ebp-0x16]
+            dy = lo16s(this.mobileCellPos);        // 0x445b80: movsx edx, word [esi+0x2c]
+            const rightX2 = dx;                // 0x445b84: mov [ebp-4], ecx
+            dx = (dx - dy) | 0;          // 0x445b87: sub ecx, edx
             // 0x445b89..0x445b91: movsx edx, word [ebp-0x12]; movsx eax, word [esi+0x2e]; sub edx, eax
-            edx = (hi16s(var_14) - hi16s(this.mobileCellPos)) | 0;
-            ecx_1 = (ecx_1 + edx) | 0;          // 0x445b93: add ecx, edx
+            dy = (hi16s(rectY) - hi16s(this.mobileCellPos)) | 0;
+            dx = (dx + dy) | 0;          // 0x445b93: add ecx, edx
             // 0x445b95..0x445b9e: mov edx, [ebp-4]; movsx eax, word [ebp-0x18]; sub edx, eax; inc edx
-            edx = (((var_4 - lo16s(var_18)) | 0) + 1) | 0;
-            to_b64 = ecx_1 >= edx;              // 0x445b9f..0x445ba1: cmp ecx, edx; jge 0x445b64 (signed)
+            dy = (((rightX2 - lo16s(rectX)) | 0) + 1) | 0;
+            to_b64 = dx >= dy;              // 0x445b9f..0x445ba1: cmp ecx, edx; jge 0x445b64 (signed)
           }
           if (to_b64) {
             // ---- 0x445b64 ----
             outDx.set(-0xc);                      // 0x445b64: mov dword [edi], 0xfffffff4
-            eax = outDy;                         // 0x445b6a: mov eax, [ebp+0xc]
-            eax.set(0);                         // 0x445b6d: mov dword [eax], 0
-            return eax;                         // 0x445b73..0x445b79: ret 0xc (eax = s1 pointer)
+            result = outDy;                         // 0x445b6a: mov eax, [ebp+0xc]
+            result.set(0);                         // 0x445b6d: mov dword [eax], 0
+            return result;                         // 0x445b73..0x445b79: ret 0xc (eax = s1 pointer)
           }
           // ---- 0x445ba3 ----
           outDx.set(0xb);                         // 0x445ba3: mov dword [edi], 0xb
-          eax = outDy;                           // 0x445ba9: mov eax, [ebp+0xc]
-          eax.set(0);                           // 0x445bac: mov dword [eax], 0
-          return eax;                           // 0x445bb2: jmp 0x445b73 (eax = s1 pointer)
+          result = outDy;                           // 0x445ba9: mov eax, [ebp+0xc]
+          result.set(0);                           // 0x445bac: mov dword [eax], 0
+          return result;                           // 0x445bb2: jmp 0x445b73 (eax = s1 pointer)
         }
         default:
           throw new Error('sub_445a10: no block at 0x' + (tgt >>> 0).toString(16)); // dispatcher only
@@ -141,10 +141,10 @@ export class CCop2 extends CMobileObject {
     // Original: sub_445bb4 at 0x445bb4
     // vtable slot +0x68 (sprite base for the facing direction); thiscall (this), plain `ret`.
     getSpriteId(): any {
-      const ebx = this.facing;             // 0x445bbc..0x445bbf: mov eax, [ebp-4]; mov ebx, [eax+0x40]
+      const dir = this.facing;             // 0x445bbc..0x445bbf: mov eax, [ebp-4]; mov ebx, [eax+0x40]
       // 0x445bc2..0x445bc7: cmp ebx, 3; ja 0x445bec (unsigned); jmp [4*ebx + 0x48d8fc]
       // (image: 0x445be2, 0x445bec, 0x445bd8, 0x445bce)
-      const tgt = ugt(ebx, 0x3) ? 0x445bec : ro_u32(0x48d8fc + ebx * 4);
+      const tgt = ugt(dir, 0x3) ? 0x445bec : ro_u32(0x48d8fc + dir * 4);
       switch (tgt) {
         case 0x445bce:
           return 0xace;                         // 0x445bce: mov eax, 0xace
@@ -163,10 +163,10 @@ export class CCop2 extends CMobileObject {
     // vtable slot +0x140 (move one step in a direction); thiscall (this, s0 = direction (low word read signed),
     // s1), ret 8.
     stepInDirection(direction: any, unused: any): any {
-      const ebx = lo16s(direction);                  // 0x445bfd: movsx ebx, word [ebp+8]
+      const dir = lo16s(direction);                  // 0x445bfd: movsx ebx, word [ebp+8]
       // 0x445c01..0x445c06: cmp ebx, 3; ja 0x445c55 (unsigned); jmp [4*ebx + 0x48d90c]
       // (image: 0x445c0d, 0x445c1f, 0x445c31, 0x445c43)
-      const tgt = ugt(ebx, 0x3) ? 0x445c55 : ro_u32(0x48d90c + ebx * 4);
+      const tgt = ugt(dir, 0x3) ? 0x445c55 : ro_u32(0x48d90c + dir * 4);
       switch (tgt) {
         case 0x445c0d:
           this.facing = 0x3;                 // 0x445c0d: mov dword [esi+0x40], 3

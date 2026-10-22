@@ -79,9 +79,9 @@ export class CGameInput {
     // Original: sub_404ca0 at 0x404ca0
     // ctor. __thiscall: ecx = this (read @0x404ca3), one stack slot s0 = CWorld* (ret 4 @0x404cb4). Returns this.
     /** Constructor (CGameInput). */
-    initGameInput(s0: any): any {
+    initGameInput(gameWorld: any): any {
       setClass(this, CGameInput);                 // 0x404ca5: mov dword [edx], 0x4764a0
-      this.world = s0;                     // 0x404cab..0x404cae: mov eax, [ebp+0x8]; mov [edx+0x4], eax
+      this.world = gameWorld;                     // 0x404cab..0x404cae: mov eax, [ebp+0x8]; mov [edx+0x4], eax
       return this;                             // 0x404cb1: mov eax, edx
     }
 

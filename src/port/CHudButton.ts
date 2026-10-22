@@ -25,19 +25,19 @@ export class CHudButton {
     // thiscall (this), plain ret (0x402046), returns this.
     /** Ctor: zeroes id/command, sets 30x30 rect, sprite -1, empty text and hotkeys; returns this. */
     initHudButton(): any {
-      const eax = 0;                   // 0x402015: xor eax, eax
-      this.buttonId = eax;             // 0x402017: mov dword [edx], eax
-      this.commandCode = eax;             // 0x402019: mov word [edx+0x4], ax
-      this.x = eax;            // 0x40201d: mov dword [edx+0x68], eax
-      this.y = eax;            // 0x402020: mov dword [edx+0x6c], eax
-      const ecx = 0x1e;                // 0x402023: mov ecx, 0x1e
-      this.width = ecx;            // 0x402028: mov dword [edx+0x70], ecx
-      this.height = ecx;            // 0x40202b: mov dword [edx+0x74], ecx
+      const zero = 0;                   // 0x402015: xor eax, eax
+      this.buttonId = zero;             // 0x402017: mov dword [edx], eax
+      this.commandCode = zero;             // 0x402019: mov word [edx+0x4], ax
+      this.x = zero;            // 0x40201d: mov dword [edx+0x68], eax
+      this.y = zero;            // 0x402020: mov dword [edx+0x6c], eax
+      const size = 0x1e;                // 0x402023: mov ecx, 0x1e
+      this.width = size;            // 0x402028: mov dword [edx+0x70], ecx
+      this.height = size;            // 0x40202b: mov dword [edx+0x74], ecx
       this.spriteIndex = -1;              // 0x40202e: mov dword [edx+0x8], 0xffffffff
-      this.isPressed = eax;             // 0x402035: mov dword [edx+0xc], eax
-      this.tooltipText[0] = eax;         // 0x402038: mov byte [edx+0x10], al
-      this.hotkeyLower = eax;            // 0x40203b: mov word [edx+0x62], ax
-      this.hotkeyUpper = eax;            // 0x40203f: mov word [edx+0x64], ax
+      this.isPressed = zero;             // 0x402035: mov dword [edx+0xc], eax
+      this.tooltipText[0] = zero;         // 0x402038: mov byte [edx+0x10], al
+      this.hotkeyLower = zero;            // 0x40203b: mov word [edx+0x62], ax
+      this.hotkeyUpper = zero;            // 0x40203f: mov word [edx+0x64], ax
       return this;                      // 0x402043: mov eax, edx; ret
     }
 
@@ -47,31 +47,31 @@ export class CHudButton {
     clearCommand(): any {
       this.spriteIndex = -1;             // 0x402055: mov dword [edx+0x8], 0xffffffff
       this.tooltipText[0] = 0;          // 0x40205c: mov byte [edx+0x10], 0
-      const eax = 0;                   // 0x402060: xor eax, eax
-      this.hotkeyLower = eax;           // 0x402062: mov word [edx+0x62], ax
-      this.hotkeyUpper = eax;           // 0x402066: mov word [edx+0x64], ax
-      return eax;                      // 0x40206b: ret (eax = 0)
+      const zero = 0;                   // 0x402060: xor eax, eax
+      this.hotkeyLower = zero;           // 0x402062: mov word [edx+0x62], ax
+      this.hotkeyUpper = zero;           // 0x402066: mov word [edx+0x64], ax
+      return zero;                      // 0x40206b: ret (eax = 0)
     }
 
     // Original: sub_402070 at 0x402070
     // ABI: ecx = this, s0 = sprite drawer object (passed as ecx to sub_437780); ret 0x4.
     /** Draws the command sprite (next frame if pressed) bottom-centered in the button rect. */
     drawIcon(spriteDrawer: any): any {
-      let esi: any = this.spriteIndex;        // 0x402078: mov esi, [ebx+0x8]
-      const var_4 = esi;               // 0x40207b: mov [ebp-0x4], esi
-      if (var_4 < 0) {                 // 0x402081: test ecx, ecx; js 0x4020aa
+      let sprite: any = this.spriteIndex;        // 0x402078: mov esi, [ebx+0x8]
+      const baseSprite = sprite;               // 0x40207b: mov [ebp-0x4], esi
+      if (baseSprite < 0) {                 // 0x402081: test ecx, ecx; js 0x4020aa
         return;                        // eax not set: original returns caller's stale eax
       }
       if (this.isPressed !== 0) {      // 0x402085: cmp dword [ebx+0xc], 0; je 0x40208c
-        esi = (esi + 1) | 0;           // 0x40208b: inc esi
+        sprite = (sprite + 1) | 0;           // 0x40208b: inc esi
       }
       // 0x40208c: push -1
-      const ecx = (this.y + this.height) | 0;            // 0x40208e..0x402091: y + h
+      const bottomY = (this.y + this.height) | 0;            // 0x40208e..0x402091: y + h
       // 0x402095..0x40209b: mov eax,[ebx+0x70]; cdq; sub eax,edx; sar eax  (signed w/2, truncating)
-      let eax: any = (this.width - (this.width >> 31)) >> 1;
-      eax = (eax + this.x) | 0;                              // 0x40209d: add eax, [ebx+0x68]
+      let centerX: any = (this.width - (this.width >> 31)) >> 1;
+      centerX = (centerX + this.x) | 0;                              // 0x40209d: add eax, [ebx+0x68]
       // 0x4020a0: push eax; 0x4020a1: push esi; 0x4020a2: mov ecx, [ebp+0x8]
-      return spriteDrawer.drawSprite(esi, eax, ecx, -1);                     // 0x4020a5: call 0x437780 (ret 0x10)
+      return spriteDrawer.drawSprite(sprite, centerX, bottomY, -1);                     // 0x4020a5: call 0x437780 (ret 0x10)
     }
 
     // Original: sub_4020b2 at 0x4020b2
@@ -79,93 +79,93 @@ export class CHudButton {
     // Draws the word-wrapped tooltip text (+0x10) into the HUD with GDI.
     /** Word-wraps the tooltip text into up to two lines and draws it shadowed on the HUD via GDI. */
     drawTooltipText(): any {
-      let var_14: any = 0;                  // 0x4020be: mov dword [ebp-0x14], 0
-      let esi: any = 1;                     // 0x4020c5: mov esi, 1
+      let line2Len: any = 0;                  // 0x4020be: mov dword [ebp-0x14], 0
+      let firstPass: any = 1;                     // 0x4020c5: mov esi, 1
       const hdcRef = localRef(0);      // [ebp-0x28] HDC out-param; 0x4020ca: lea eax,[ebp-0x28]; push eax
       // 0x4020ce: mov ecx, [0x477994]; 0x4020d4: call 0x41ab62 (plain ret: the pushed &hdc stays on the stack)
-      const var_2c = G.data_477994.getBackBuffer();                       // 0x4020d9: mov [ebp-0x2c], eax
+      const backSurf = G.data_477994.getBackBuffer();                       // 0x4020d9: mov [ebp-0x2c], eax
       // 0x4020dc: push eax; 0x4020dd: mov eax,[eax]; 0x4020df: call [eax+0x44]
       // (stack-sharing, §7a: the &hdc pushed at 0x4020cd is the second argument of this call)
-      let eax: any = var_2c.getDC(hdcRef);
-      if (eax !== 0) {                 // 0x4020e2: test eax, eax; jne 0x402293
-        return eax;                    // 0x402293..0x402299
+      let res: any = backSurf.getDC(hdcRef);
+      if (res !== 0) {                 // 0x4020e2: test eax, eax; jne 0x402293
+        return res;                    // 0x402293..0x402299
       }
-      const var_24 = SetTextColor(hdcRef.get(), 0x2101010);           // 0x4020ea..0x4020f8
-      const var_20 = SetTextAlign(hdcRef.get(), 0);                   // 0x4020fb..0x402106
-      const var_1c = SetBkMode(hdcRef.get(), esi);                    // 0x402109..0x402113 (esi = 1)
+      const oldColor = SetTextColor(hdcRef.get(), 0x2101010);           // 0x4020ea..0x4020f8
+      const oldAlign = SetTextAlign(hdcRef.get(), 0);                   // 0x4020fb..0x402106
+      const oldBkMode = SetBkMode(hdcRef.get(), firstPass);                    // 0x402109..0x402113 (esi = 1)
       // 0x402116: push esi; mov ecx,[0x477994]; call 0x41ab73 (ret 0x4)
-      eax = G.data_477994.getFont(esi);
-      const var_18 = SelectObject(hdcRef.get(), eax);                 // 0x402122..0x40212c
+      res = G.data_477994.getFont(firstPass);
+      const oldFont = SelectObject(hdcRef.get(), res);                 // 0x402122..0x40212c
       // [ebp-0x10],[ebp-0xc]: Win32 SIZE local for GetTextExtentPoint32A (cx at +0x0, cy at +0x4)
       const psizl = zeroInit({}, 'W32_SIZE');
-      const var_8 = this.tooltipText;                                // 0x40212f..0x402136: this+0x10 -> [ebp-0x8]
-      let ebx: any = strlen(var_8);                                    // 0x402139..0x40213e: strlen(this+0x10)
-      let ecx: any = 0x122;                                                // 0x402140: mov ecx, 0x122
-      psizl.field_0x0 = ecx;                                          // 0x402145: mov [ebp-0x10], ecx
-      let edi: any;
+      const text = this.tooltipText;                                // 0x40212f..0x402136: this+0x10 -> [ebp-0x8]
+      let line1Len: any = strlen(text);                                    // 0x402139..0x40213e: strlen(this+0x10)
+      let textWidth: any = 0x122;                                                // 0x402140: mov ecx, 0x122
+      psizl.field_0x0 = textWidth;                                          // 0x402145: mov [ebp-0x10], ecx
+      let textPtr: any;
       // 0x40214b: cmp ecx,0xf8; jle 0x40215c; 0x402153: cmp ebx,0xf; jg 0x40229a
-      if (ecx > 0xf8 && ebx > 0xf) {
-        edi = var_8;                                                  // 0x40229a: mov edi, [ebp-0x8]
+      if (textWidth > 0xf8 && line1Len > 0xf) {
+        textPtr = text;                                                  // 0x40229a: mov edi, [ebp-0x8]
         do {
-          if (esi === 0) {                                            // 0x40229d: test esi,esi; jne 0x4022b1
-            let p: any = ebx;                                              // 0x4022a1..0x4022a3: ecx = edi + ebx
+          if (firstPass === 0) {                                            // 0x40229d: test esi,esi; jne 0x4022b1
+            let p: any = line1Len;                                              // 0x4022a1..0x4022a3: ecx = edi + ebx
             do {
               p = (p - 1) | 0;                                        // 0x4022a5: dec ecx
-              ebx = (ebx - 1) | 0;                                    // 0x4022a6: dec ebx
-              if (ebx <= 0xf) break;                                  // 0x4022a7: cmp ebx,0xf; jle 0x4022b1
-            } while (edi[p] !== 0x20);                                // 0x4022ac: cmp byte [ecx],0x20; jne 0x4022a5
+              line1Len = (line1Len - 1) | 0;                                    // 0x4022a6: dec ebx
+              if (line1Len <= 0xf) break;                                  // 0x4022a7: cmp ebx,0xf; jle 0x4022b1
+            } while (textPtr[p] !== 0x20);                                // 0x4022ac: cmp byte [ecx],0x20; jne 0x4022a5
           }
           // 0x4022b1..0x4022ba: GetTextExtentPoint32A(hdc, edi, ebx, &size)
-          GetTextExtentPoint32A(hdcRef.get(), edi, ebx, psizl);
-          esi = 0;                                                    // 0x4022c0: xor esi, esi
+          GetTextExtentPoint32A(hdcRef.get(), textPtr, line1Len, psizl);
+          firstPass = 0;                                                    // 0x4022c0: xor esi, esi
           if (psizl.field_0x0 <= 0xf8) break;                         // 0x4022c2: cmp [ebp-0x10],0xf8; jle 0x40215c
-        } while (ebx > 0xf);                                          // 0x4022cf: cmp ebx,0xf; jg 0x40229d; jmp 0x40215c
+        } while (line1Len > 0xf);                                          // 0x4022cf: cmp ebx,0xf; jg 0x40229d; jmp 0x40215c
       }
       // 0x40215c
-      const var_4 = this.tooltipText;                                // 0x40215c..0x402163: this+0x10 -> [ebp-0x4]
-      eax = strlen(var_4);                                        // 0x402166: strlen(this+0x10)
-      if (ugt(eax, ebx)) {                                            // 0x40216e: cmp eax,ebx; jbe 0x4021c9
+      const lineText = this.tooltipText;                                // 0x40215c..0x402163: this+0x10 -> [ebp-0x4]
+      res = strlen(lineText);                                        // 0x402166: strlen(this+0x10)
+      if (ugt(res, line1Len)) {                                            // 0x40216e: cmp eax,ebx; jbe 0x4021c9
         // 0x402172..0x40217b: strlen(this + ebx + 0x11) — second line starts after the break char
-        var_14 = strlen(this.tooltipText.subarray(ebx + 1));     // 0x402180: mov [ebp-0x14], eax
-        ecx = 0x122;                                                  // 0x402183: mov ecx, 0x122
-        psizl.field_0x0 = ecx;                                        // 0x402188: mov [ebp-0x10], ecx
-        esi = 1;                                                      // 0x40218b: mov esi, 1
+        line2Len = strlen(this.tooltipText.subarray(line1Len + 1));     // 0x402180: mov [ebp-0x14], eax
+        textWidth = 0x122;                                                  // 0x402183: mov ecx, 0x122
+        psizl.field_0x0 = textWidth;                                        // 0x402188: mov [ebp-0x10], ecx
+        firstPass = 1;                                                      // 0x40218b: mov esi, 1
         // 0x402193: cmp ecx,0xf8; jle 0x4021c9; 0x40219b: cmp ebx,0xf; jle 0x4021c9
-        if (ecx > 0xf8 && ebx > 0xf) {
-          edi = var_4;                                                // 0x4021a0: mov edi, [ebp-0x4]
+        if (textWidth > 0xf8 && line1Len > 0xf) {
+          textPtr = lineText;                                                // 0x4021a0: mov edi, [ebp-0x4]
           do {
-            if (esi === 0) {                                          // 0x4021a3: test esi,esi; jne 0x4021aa
-              var_14 = (var_14 - 1) | 0;                              // 0x4021a7: dec dword [ebp-0x14]
+            if (firstPass === 0) {                                          // 0x4021a3: test esi,esi; jne 0x4021aa
+              line2Len = (line2Len - 1) | 0;                              // 0x4021a7: dec dword [ebp-0x14]
             }
             // 0x4021aa..0x4021b3: GetTextExtentPoint32A(hdc, edi, ebx, &size) — original measures the
             // first line (edi = this+0x10, length ebx) here, not the second line; ported literally.
-            GetTextExtentPoint32A(hdcRef.get(), edi, ebx, psizl);
-            esi = 0;                                                  // 0x4021b9: xor esi, esi
+            GetTextExtentPoint32A(hdcRef.get(), textPtr, line1Len, psizl);
+            firstPass = 0;                                                  // 0x4021b9: xor esi, esi
             if (psizl.field_0x0 <= 0xf8) break;                       // 0x4021bb: cmp [ebp-0x10],0xf8; jle 0x4021c9
-          } while (ebx > 0xf);                                        // 0x4021c4: cmp ebx,0xf; jg 0x4021a3
+          } while (line1Len > 0xf);                                        // 0x4021c4: cmp ebx,0xf; jg 0x4021a3
         }
       }
       // 0x4021c9..0x4021de: TextOutA(hdc, 0xea, 0x22d, this+0x10, ebx) — shadow, line 1
-      TextOutA(hdcRef.get(), 0xea, 0x22d, this.tooltipText, ebx);
-      eax = var_14;                                                   // 0x4021e4: mov eax, [ebp-0x14]
-      if (eax > 0) {                                                  // 0x4021e7: test eax,eax; jle 0x402208
+      TextOutA(hdcRef.get(), 0xea, 0x22d, this.tooltipText, line1Len);
+      res = line2Len;                                                   // 0x4021e4: mov eax, [ebp-0x14]
+      if (res > 0) {                                                  // 0x4021e7: test eax,eax; jle 0x402208
         // 0x4021eb..0x402202: TextOutA(hdc, 0xea, 0x23c, this+ebx+0x11, var_14) — shadow, line 2
-        TextOutA(hdcRef.get(), 0xea, 0x23c, this.tooltipText.subarray(ebx + 1), eax);
+        TextOutA(hdcRef.get(), 0xea, 0x23c, this.tooltipText.subarray(line1Len + 1), res);
       }
       SetTextColor(hdcRef.get(), 0x200ffff);                          // 0x402208..0x402210
       // 0x402216..0x40222b: TextOutA(hdc, 0xe8, 0x22b, this+0x10, ebx) — line 1
-      TextOutA(hdcRef.get(), 0xe8, 0x22b, this.tooltipText, ebx);
-      eax = var_14;                                                   // 0x402231: mov eax, [ebp-0x14]
-      if (eax > 0) {                                                  // 0x402234: test eax,eax; jle 0x402255
+      TextOutA(hdcRef.get(), 0xe8, 0x22b, this.tooltipText, line1Len);
+      res = line2Len;                                                   // 0x402231: mov eax, [ebp-0x14]
+      if (res > 0) {                                                  // 0x402234: test eax,eax; jle 0x402255
         // 0x402238..0x40224f: TextOutA(hdc, 0xe8, 0x23a, this+ebx+0x11, var_14) — line 2
-        TextOutA(hdcRef.get(), 0xe8, 0x23a, this.tooltipText.subarray(ebx + 1), eax);
+        TextOutA(hdcRef.get(), 0xe8, 0x23a, this.tooltipText.subarray(line1Len + 1), res);
       }
-      SetTextColor(hdcRef.get(), var_24);                             // 0x402255..0x40225b
-      SetTextAlign(hdcRef.get(), var_20);                             // 0x402261..0x402267
-      SetBkMode(hdcRef.get(), var_1c);                                // 0x40226d..0x402273
-      SelectObject(hdcRef.get(), var_18);                             // 0x402279..0x40227f
+      SetTextColor(hdcRef.get(), oldColor);                             // 0x402255..0x40225b
+      SetTextAlign(hdcRef.get(), oldAlign);                             // 0x402261..0x402267
+      SetBkMode(hdcRef.get(), oldBkMode);                                // 0x40226d..0x402273
+      SelectObject(hdcRef.get(), oldFont);                             // 0x402279..0x40227f
       // 0x402285..0x402290: surface->vtable[0x68](surface, hdc)
-      return var_2c.releaseDC(hdcRef.get());
+      return backSurf.releaseDC(hdcRef.get());
     }
 
     // Original: sub_4022e0 at 0x4022e0
@@ -190,14 +190,14 @@ export class CHudButton {
           return 0;                                    // 0x402340: xor eax,eax; ret 0x10
         }
       }
-      let eax: any = this.x;                       // 0x402317: mov eax, [edx+0x68]
-      if (eax > x) return 0;                        // 0x40231a: cmp eax,[ebp+0xc]; jg 0x402340
-      eax = (eax + this.width) | 0;               // 0x40231f: add eax, [edx+0x70]
-      if (eax <= x) return 0;                       // 0x402322: cmp eax,[ebp+0xc]; jle 0x402340
-      eax = this.y;                           // 0x402327: mov eax, [edx+0x6c]
-      if (eax > y) return 0;                        // 0x40232a: cmp eax,[ebp+0x10]; jg 0x402340
-      eax = (eax + this.height) | 0;               // 0x40232f: add eax, [edx+0x74]
-      if (eax <= y) return 0;                       // 0x402332: cmp eax,[ebp+0x10]; jle 0x402340
+      let edge: any = this.x;                       // 0x402317: mov eax, [edx+0x68]
+      if (edge > x) return 0;                        // 0x40231a: cmp eax,[ebp+0xc]; jg 0x402340
+      edge = (edge + this.width) | 0;               // 0x40231f: add eax, [edx+0x70]
+      if (edge <= x) return 0;                       // 0x402322: cmp eax,[ebp+0xc]; jle 0x402340
+      edge = this.y;                           // 0x402327: mov eax, [edx+0x6c]
+      if (edge > y) return 0;                        // 0x40232a: cmp eax,[ebp+0x10]; jg 0x402340
+      edge = (edge + this.height) | 0;               // 0x40232f: add eax, [edx+0x74]
+      if (edge <= y) return 0;                       // 0x402332: cmp eax,[ebp+0x10]; jle 0x402340
       return 1;                                        // 0x402337: mov eax,1; ret 0x10
     }
 
@@ -214,12 +214,12 @@ export class CHudButton {
       } else {
         this.tooltipText[0] = 0;                        // 0x4023a2: mov byte [ebx+0x10], 0
       }
-      const var_4 = hotkey & 0xffff;                     // 0x4023a6: movzx eax, word [ebp+0x14]; 0x4023ab: [ebp-0x4]=eax
-      let eax: any = tolower(var_4);                     // 0x4023ae: call 0x469150 (tolower)
-      this.hotkeyLower = (eax << 16) >> 16;             // 0x4023b3: mov word [ebx+0x62], ax
-      eax = toupper(var_4);                         // 0x4023b7..0x4023bb: call 0x469138 (toupper)
-      this.hotkeyUpper = (eax << 16) >> 16;             // 0x4023c0: mov word [ebx+0x64], ax
-      return eax;                                      // 0x4023cb: ret 0x10 (eax = toupper result)
+      const key = hotkey & 0xffff;                     // 0x4023a6: movzx eax, word [ebp+0x14]; 0x4023ab: [ebp-0x4]=eax
+      let keyCase: any = tolower(key);                     // 0x4023ae: call 0x469150 (tolower)
+      this.hotkeyLower = (keyCase << 16) >> 16;             // 0x4023b3: mov word [ebx+0x62], ax
+      keyCase = toupper(key);                         // 0x4023b7..0x4023bb: call 0x469138 (toupper)
+      this.hotkeyUpper = (keyCase << 16) >> 16;             // 0x4023c0: mov word [ebx+0x64], ax
+      return keyCase;                                      // 0x4023cb: ret 0x10 (eax = toupper result)
     }
 
     // Original: sub_414c70 at 0x414c70
@@ -240,8 +240,8 @@ export class CHudButton {
     // ABI: ecx = this; plain `ret`.
     /** Returns 1 if a command sprite is assigned (sprite index >= 0), else 0. */
     hasCommand(): any {
-      const eax = this.spriteIndex;                      // 0x414d4a: mov eax, [eax+0x8]
-      const cf = eax >>> 31;                           // 0x414d4d: add eax,eax -> CF = bit 31
+      const sprite = this.spriteIndex;                      // 0x414d4a: mov eax, [eax+0x8]
+      const cf = sprite >>> 31;                           // 0x414d4d: add eax,eax -> CF = bit 31
       return ((0 - cf) + 1) | 0;                       // 0x414d4f: sbb eax,eax; 0x414d51: inc eax  (1 if +0x8 >= 0, else 0)
     }
 

@@ -35,75 +35,75 @@ export class CCommandEx extends CCommand {
     // Path-following step: asks sub_427ef5 for the move direction toward the destination, uses the detour helper
     // sub_428244 when blocked, then issues the move to the actor (vt+0x140 / +0x198) and reschedules itself.
     onTimerEvent(eventCode: any): any {
-      const var_14 = new CPtr();    // [ebp-0x14] stack CPtr (decision X2 / X3)
-      const var_10 = new CPtr();    // [ebp-0x10] stack CPtr
-      const var_c = new CPtr();     // [ebp-0xc] stack CPtr
-      const var_8 = new CPtr();     // [ebp-0x8] stack CPtr
+      const nowBuf = new CPtr();    // [ebp-0x14] stack CPtr (decision X2 / X3)
+      const startBuf = new CPtr();    // [ebp-0x10] stack CPtr
+      const nowBuf2 = new CPtr();     // [ebp-0xc] stack CPtr
+      const wakeBuf = new CPtr();     // [ebp-0x8] stack CPtr
       // 0x4279f2..0x4279f7: cmp word [ebp+8], 1; jne 0x427a04
       if (lo16s(eventCode) === 1) {
         // 0x4279f9..0x427a01: ecx = [ebx+0x28] (actor); call [vt+0x60] (position); mov [ebx+0x30], eax
         this.actorStartPos = this.actor.getPosition() | 0;
       }
       // 0x427a04..0x427a0b: lea ecx,[ebp-0x14]; push ecx; ecx = [ebx+8] (world); call sub_43c150 (ret 4)
-      const eax_1 = this.world.copyGameTimeTo(var_14);
+      const now = this.world.copyGameTimeTo(nowBuf);
       // 0x427a10..0x427a19: push dword [eax]; lea ecx,[ebp-0x10]; push ecx; lea ecx,[ebx+0x54]; call sub_420a90 (ret 8)
-      this.moveStartTime.setValueAndCopyTo(var_10, eax_1.value);
+      this.moveStartTime.setValueAndCopyTo(startBuf, now.value);
       // 0x427a1e..0x427a26: ecx = [ebx+0x28]; call [vt+0x60]; mov edi, eax
-      const edi = this.actor.getPosition();
-      let esi: any;
+      const curPos = this.actor.getPosition();
+      let tmp: any;
       if (this.isDetouring !== 0) {             // 0x427a28..0x427a2c: cmp dword [ebx+0x34], 0; je 0x427a33
-        esi = this.detourWaypoint;                 // 0x427a2e: mov esi, [ebx+0x38]
+        tmp = this.detourWaypoint;                 // 0x427a2e: mov esi, [ebx+0x38]
       } else {
         // 0x427a33..0x427a3b: ecx = [ebx+0x2c] (destination); call [vt+0x60]; mov esi, eax
-        esi = this.destination.getPosition();
+        tmp = this.destination.getPosition();
       }
       // 0x427a3d..0x427a40: lea ecx,[ebx+0x2c]; [ebp-4] = ecx (pointer to the +0x2c field, re-read below)
       // 0x427a43..0x427a47: ecx = [[ebp-4]]; call [vt+0x60]
-      let eax: any = this.destination.getPosition();
+      let step: any = this.destination.getPosition();
       // 0x427a4a..0x427a5b: push eax; push [ebx+0x30]; push esi; push edi; push [ebx+0x28]; push [ebx+8];
       // call sub_427ef5; add esp, 0x18
-      eax = this.world.chooseStepDirectionTowardGoal(this.actor, edi, esi, this.actorStartPos, eax);
-      let var_18: any = (eax << 16) >> 16;         // 0x427a5e: mov word [ebp-0x18], ax (int16 local)
+      step = this.world.chooseStepDirectionTowardGoal(this.actor, curPos, tmp, this.actorStartPos, step);
+      let dir: any = (step << 16) >> 16;         // 0x427a5e: mov word [ebp-0x18], ax (int16 local)
       L_427b8b: {
-        if (((eax << 16) >> 16) === 0x4) {    // 0x427a62..0x427a66: cmp ax, 4; jne 0x427aa7
+        if (((step << 16) >> 16) === 0x4) {    // 0x427a62..0x427a66: cmp ax, 4; jne 0x427aa7
           if (this.isDetouring === 0) {         // 0x427a68..0x427a6c: cmp dword [ebx+0x34], 0; je 0x427b8b
             break L_427b8b;
           }
           this.isDetouring = 0;                 // 0x427a72: mov dword [ebx+0x34], 0
           // 0x427a79..0x427a83: ecx = [[ebp-4]] (= [ebx+0x2c]); call [vt+0x60]; mov esi, eax
-          esi = this.destination.getPosition();
+          tmp = this.destination.getPosition();
           // 0x427a85..0x427a8c: ecx = [[ebp-4]]; call [vt+0x60]
-          eax = this.destination.getPosition();
+          step = this.destination.getPosition();
           // 0x427a8f..0x427a9b: push eax; push [ebx+0x30]; push esi; push edi; push [ebx+0x28]; push [ebx+8]; call sub_427ef5
-          eax = this.world.chooseStepDirectionTowardGoal(this.actor, edi, esi, this.actorStartPos, eax);
-          var_18 = (eax << 16) >> 16;         // 0x427aa0: mov word [ebp-0x18], ax; 0x427aa4: add esp, 0x18
+          step = this.world.chooseStepDirectionTowardGoal(this.actor, curPos, tmp, this.actorStartPos, step);
+          dir = (step << 16) >> 16;         // 0x427aa0: mov word [ebp-0x18], ax; 0x427aa4: add esp, 0x18
         }
         // 0x427aa7: cmp word [ebp-0x18], 5; jne 0x427b1f
-        if (var_18 === 0x5) {
+        if (dir === 0x5) {
           if (this.isDetouring !== 0) {         // 0x427aae..0x427ab2: cmp dword [ebx+0x34], 0; jne 0x427b8b
             break L_427b8b;
           }
           // 0x427ab8..0x427abb: push edi; ecx = ebx; call sub_4279b0 (ret 4)
-          const ax_1 = this.countPositionInHistory(edi);
-          if (((ax_1 << 16) >> 16) > 0x1) {   // 0x427ac0..0x427ac4: cmp ax, 1; jg 0x427b8b (signed)
+          const visits = this.countPositionInHistory(curPos);
+          if (((visits << 16) >> 16) > 0x1) {   // 0x427ac0..0x427ac4: cmp ax, 1; jg 0x427b8b (signed)
             break L_427b8b;
           }
           // 0x427aca..0x427ad7: push ebx; lea ecx,[ebx+0x38]; push ecx; push esi; push edi; push [ebx+0x28];
           // push [ebx+8]; call sub_428244 (cdecl); 0x427adc: add esp, 0x18
-          if (this.world.findDetourWaypoint(this.actor, edi, esi, ref(this, 'field_0x38'), this) === 0) {   // 0x427adf..0x427ae1: test eax, eax; je 0x427b8b
+          if (this.world.findDetourWaypoint(this.actor, curPos, tmp, ref(this, 'field_0x38'), this) === 0) {   // 0x427adf..0x427ae1: test eax, eax; je 0x427b8b
             break L_427b8b;
           }
           this.isDetouring = 1;                 // 0x427ae7: mov dword [ebx+0x34], 1
-          esi = this.detourWaypoint;               // 0x427aee: mov esi, [ebx+0x38]
-          this.pushPositionHistory(esi);               // 0x427af1..0x427af4: push esi; ecx = ebx; call sub_427940 (ret 4)
+          tmp = this.detourWaypoint;               // 0x427aee: mov esi, [ebx+0x38]
+          this.pushPositionHistory(tmp);               // 0x427af1..0x427af4: push esi; ecx = ebx; call sub_427940 (ret 4)
           // 0x427af9..0x427afa: push edi; call sub_427940 — ecx is not reloaded; sub_427940 never writes ecx
           // (it copies ecx to edx @0x427943), so ecx is still ebx.
-          this.pushPositionHistory(edi);
+          this.pushPositionHistory(curPos);
           // 0x427aff..0x427b04: ecx = [ebx+0x2c]; call [vt+0x60]
-          eax = this.destination.getPosition();
+          step = this.destination.getPosition();
           // 0x427b07..0x427b13: push eax; push [ebx+0x30]; push esi; push edi; push [ebx+0x28]; push [ebx+8]; call sub_427ef5
-          eax = this.world.chooseStepDirectionTowardGoal(this.actor, edi, esi, this.actorStartPos, eax);
-          var_18 = (eax << 16) >> 16;         // 0x427b18: mov word [ebp-0x18], ax; 0x427b1c: add esp, 0x18
+          step = this.world.chooseStepDirectionTowardGoal(this.actor, curPos, tmp, this.actorStartPos, step);
+          dir = (step << 16) >> 16;         // 0x427b18: mov word [ebp-0x18], ax; 0x427b1c: add esp, 0x18
         }
         // 0x427b1f..0x427b23: cmp dword [ebx+0x58], 0; jne 0x427baa
         // The `push dword [ebp-0x18]` below pushes the int16 local as a dword; its upper half ([ebp-0x16]) is
@@ -114,29 +114,29 @@ export class CCommandEx extends CCommand {
           // 0x427baa..0x427baf: ecx = [ebx+0x28]; call [vt+0x0] (GetKind); cmp eax, 5; jne 0x427bc5
           if (this.actor.getKind() === 0x5) {
             // 0x427bb6..0x427bc1: ecx = [ebx+0x28]; call [vt+0x198]; mov esi, eax
-            esi = this.actor.getStepDuration();
+            tmp = this.actor.getStepDuration();
           } else {
             // 0x427bc5..0x427bd5: push 0; push dword [ebp-0x18]; ecx = [ebx+0x28]; call [vt+0x140]; mov esi, eax
-            esi = this.actor.stepInDirection(var_18, 0);
+            tmp = this.actor.stepInDirection(dir, 0);
           }
           this.resumeStepPending = 0;                 // 0x427bd7: mov dword [ebx+0x58], 0; jmp 0x427b3b
         } else {
           // 0x427b29..0x427b39: push 0; push dword [ebp-0x18]; ecx = [ebx+0x28]; call [vt+0x140]; mov esi, eax
-          esi = this.actor.stepInDirection(var_18, 0);
+          tmp = this.actor.stepInDirection(dir, 0);
         }
         // 0x427b3b..0x427b3e: test si, si; jne 0x427b4c
-        if (((esi << 16) >> 16) === 0) {
+        if (((tmp << 16) >> 16) === 0) {
           this.finishCommand();              // 0x427b40..0x427b44: ecx = ebx; call [vt+0x88]; jmp 0x427b7d
         } else {
           // 0x427b4c..0x427b53: lea ecx,[ebp-0xc]; push ecx; ecx = [ebx+8]; call sub_43c150 (ret 4)
-          const eax_2 = this.world.copyGameTimeTo(var_c);
-          const eax_3 = eax_2.getValue();    // 0x427b58..0x427b5a: mov ecx, eax; call sub_403430
+          const now2 = this.world.copyGameTimeTo(nowBuf2);
+          const nowVal = now2.getValue();    // 0x427b58..0x427b5a: mov ecx, eax; call sub_403430
           // 0x427b5f..0x427b62: movsx ecx, si; add eax, ecx
-          const eax_4 = (eax_3 + ((esi << 16) >> 16)) | 0;
+          const wakeTime = (nowVal + ((tmp << 16) >> 16)) | 0;
           // 0x427b64..0x427b68: push eax; lea ecx,[ebp-8]; call sub_402cb0 (ret 4)
-          const eax_5 = var_8.setValue(eax_4);
+          const wake = wakeBuf.setValue(wakeTime);
           // 0x427b6d..0x427b78: push dword [eax]; push 0x3ea; push ebx; ecx = [ebx+8]; call sub_43af10 (ret 0xc)
-          this.world.scheduleEvent(this, 0x3ea, eax_5.value);
+          this.world.scheduleEvent(this, 0x3ea, wake.value);
         }
         return 1;                             // 0x427b7d: mov eax, 1
       }
@@ -166,13 +166,13 @@ export class CCommandEx extends CCommand {
     resetPositionHistory(): any {
       this.resumeStepPending = 0;                     // 0x427916..0x427918: xor ecx, ecx; mov [eax+0x58], ecx
       this.isDetouring = 0;                     // 0x42791b: mov [eax+0x34], ecx
-      let bx: any = 0;                             // 0x42791e: xor ebx, ebx
+      let i: any = 0;                             // 0x42791e: xor ebx, ebx
       do {
         // 0x427920: mov ecx, 0xffffffff (cx = 0xffff); 0x427925..0x427928: edx = eax + 4*movsx(bx)
-        this.positionHistory[(bx << 16) >> 16].field_0x0 = -1;   // 0x42792b: mov word [edx+0x3c], cx (int16 0xffff)
-        this.positionHistory[(bx << 16) >> 16].field_0x2 = -1;   // 0x42792f: mov word [edx+0x3e], cx
-        bx = (bx + 1) & 0xffff;               // 0x427933: inc bx
-      } while (bx < 0x6);                     // 0x427935..0x427939: cmp bx, 6; jb 0x427920 (unsigned)
+        this.positionHistory[(i << 16) >> 16].field_0x0 = -1;   // 0x42792b: mov word [edx+0x3c], cx (int16 0xffff)
+        this.positionHistory[(i << 16) >> 16].field_0x2 = -1;   // 0x42792f: mov word [edx+0x3e], cx
+        i = (i + 1) & 0xffff;               // 0x427933: inc bx
+      } while (i < 0x6);                     // 0x427935..0x427939: cmp bx, 6; jb 0x427920 (unsigned)
       return this;                             // eax = this at ret (0x427914, not changed afterwards)
     }
 
@@ -201,21 +201,21 @@ export class CCommandEx extends CCommand {
     // thiscall (this, packed point s0 = x | y<<16), ret 4 (0x4279e4). Counts history entries equal to the point.
     /** Counts how many position-history entries equal the given packed position. */
     countPositionInHistory(packedPos: any): any {
-      let esi: any = 0;                            // 0x4279b7: xor esi, esi
-      let dx: any = 0;                             // 0x4279b9: xor edx, edx
+      let count: any = 0;                            // 0x4279b7: xor esi, esi
+      let i: any = 0;                             // 0x4279b9: xor edx, edx
       do {
         // 0x4279bb..0x4279be: ecx = ebx + 4*movsx(dx)
-        const e = this.positionHistory[(dx << 16) >> 16];
+        const e = this.positionHistory[(i << 16) >> 16];
         // 0x4279c1..0x4279c9: ax = word [ecx+0x3c]; cmp ax, word [ebp+8]; jne 0x4279d7
         if (e.field_0x0 === lo16s(packedPos)) {
           // 0x4279cb..0x4279d3: cx = word [ecx+0x3e]; cmp cx, word [ebp+0xa]; jne 0x4279d7
           if (e.field_0x2 === hi16s(packedPos)) {
-            esi = (esi & 0xffff0000) | ((esi + 1) & 0xffff);   // 0x4279d5: inc si
+            count = (count & 0xffff0000) | ((count + 1) & 0xffff);   // 0x4279d5: inc si
           }
         }
-        dx = (dx + 1) & 0xffff;               // 0x4279d7: inc dx
-      } while (dx < 0x6);                     // 0x4279d9..0x4279dd: cmp dx, 6; jb 0x4279bb (unsigned)
-      return esi;                             // 0x4279df: mov eax, esi
+        i = (i + 1) & 0xffff;               // 0x4279d7: inc dx
+      } while (i < 0x6);                     // 0x4279d9..0x4279dd: cmp dx, 6; jb 0x4279bb (unsigned)
+      return count;                             // 0x4279df: mov eax, esi
     }
 
     // Original: sub_4278b5 at 0x4278b5

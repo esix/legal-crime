@@ -28,21 +28,21 @@ export class CResidentialBuilding extends CStaticObject {
     // vtable slot +0x24; fastcall (this), plain ret (0x402489).
     onAddedToWorld(): any {
       super.onAddedToWorld();                          // 0x402439..0x40243b: ecx = ebx; call sub_438630
-      const var_10 = new CPtr();      // [ebp-0x10] stack CPtr (decision X2 / X3)
-      const var_c = new CPtr();       // [ebp-0xc] stack CPtr
-      const var_8 = new CPtr();       // [ebp-8] stack CPtr
-      const var_4 = new CPtr();       // [ebp-4] stack CPtr
+      const now = new CPtr();      // [ebp-0x10] stack CPtr (decision X2 / X3)
+      const weekTime = new CPtr();       // [ebp-0xc] stack CPtr
+      const delay = new CPtr();       // [ebp-8] stack CPtr
+      const nextTime = new CPtr();       // [ebp-4] stack CPtr
       // 0x402440..0x402447: lea eax, [ebp-0x10]; push eax; ecx = [ebx+8]; call sub_43c150 (current time -> var_10)
-      this.world.copyGameTimeTo(var_10);
+      this.world.copyGameTimeTo(now);
       // 0x40244c..0x402457: lea eax, [ebp-8]; push eax; ecx = ebx; call sub_4023f6; push dword [eax]
       // (this dword stays on the stack as sub_402d20's 2nd cdecl arg)
-      const s1 = this.rollShoppingDelay(var_8).field_0x0;
+      const delayValue = this.rollShoppingDelay(delay).field_0x0;
       // 0x402459..0x402465: lea eax, [ebp-0xc]; push eax; lea ecx, [ebp-0x10]; call sub_402ce0 (ret 4); push dword [eax]
-      const s0 = var_10.roundDownToWeek(var_c).field_0x0;
+      const weekValue = now.roundDownToWeek(weekTime).field_0x0;
       // 0x402467..0x40246c: call sub_402d20 (cdecl, returns s0 + s1); add esp, 8
-      const eax_3 = addGameTime(s0, s1);
+      const eventTime = addGameTime(weekValue, delayValue);
       // 0x40246f..0x402478: push eax; lea ecx, [ebp-4]; call sub_402cb0; push dword [eax]
-      const v = var_4.setValue(eax_3).field_0x0;
+      const v = nextTime.setValue(eventTime).field_0x0;
       // 0x40247a..0x402480: push 1; push ebx; ecx = [ebx+8]; call sub_43af10 (ret 0xc); its eax is returned
       return this.world.scheduleEvent(this, 1, v);
     }
@@ -50,23 +50,23 @@ export class CResidentialBuilding extends CStaticObject {
     // Original: sub_402490 at 0x402490
     // vtable slot +0x2c; thiscall (this, arg2), ret 4 (0x4024f1); [ebp+8] is never read.
     onTimerEvent(eventCode: any): any {
-      const var_10 = new CPtr();      // [ebp-0x10] stack CPtr (decision X2 / X3)
-      const var_c = new CPtr();       // [ebp-0xc] stack CPtr
-      const var_8 = new CPtr();       // [ebp-8] stack CPtr
-      const var_4 = new CPtr();       // [ebp-4] stack CPtr
+      const now = new CPtr();      // [ebp-0x10] stack CPtr (decision X2 / X3)
+      const weekTime = new CPtr();       // [ebp-0xc] stack CPtr
+      const delay = new CPtr();       // [ebp-8] stack CPtr
+      const nextTime = new CPtr();       // [ebp-4] stack CPtr
       // 0x402499..0x4024a0: lea eax, [ebp-0x10]; push eax; ecx = [ebx+8]; call sub_43c150 (current time -> var_10)
-      this.world.copyGameTimeTo(var_10);
+      this.world.copyGameTimeTo(now);
       // 0x4024a5..0x4024a9: ecx = ebx; call [vt+0x170] (no pushes; for this class sub_4024f4, plain ret)
       this.spendAtCheapestBusiness();
       // 0x4024af..0x4024ba: lea eax, [ebp-8]; push eax; ecx = ebx; call sub_4023f6; push dword [eax]
       // (this dword stays on the stack as sub_402d20's 2nd cdecl arg)
-      const s1 = this.rollShoppingDelay(var_8).field_0x0;
+      const delayValue = this.rollShoppingDelay(delay).field_0x0;
       // 0x4024bc..0x4024c8: lea eax, [ebp-0xc]; push eax; lea ecx, [ebp-0x10]; call sub_402d30 (ret 4); push dword [eax]
-      const s0 = var_10.roundUpToNextWeek(var_c).field_0x0;
+      const weekValue = now.roundUpToNextWeek(weekTime).field_0x0;
       // 0x4024ca..0x4024cf: call sub_402d20 (cdecl, returns s0 + s1); add esp, 8
-      const eax_3 = addGameTime(s0, s1);
+      const eventTime = addGameTime(weekValue, delayValue);
       // 0x4024d2..0x4024db: push eax; lea ecx, [ebp-4]; call sub_402cb0; push dword [eax]
-      const v = var_4.setValue(eax_3).field_0x0;
+      const v = nextTime.setValue(eventTime).field_0x0;
       // 0x4024dd..0x4024e3: push 1; push ebx; ecx = [ebx+8]; call sub_43af10 (ret 0xc)
       this.world.scheduleEvent(this, 1, v);
       return 1;                                 // 0x4024e8: mov eax, 1
@@ -94,47 +94,47 @@ export class CResidentialBuilding extends CStaticObject {
       //    leaves esp one slot higher, so after a few qualifying items the loop's pushes overwrite var_10/var_c
       //    (0x4025a2 push 0 lands on [ebp-0x10], later on [ebp-0xc] = list ptr). Through the JS vtable call its
       //    s0 would receive ebx (the object). Not reproducible.
-      let edi: any = 0x2710;                         // 0x4024ff: mov edi, 0x2710
-      let var_10: any = 0;                           // 0x402504..0x402506: xor ecx, ecx; mov [ebp-0x10], ecx
-      let var_8: any = 0;                            // [ebp-8]: uninitialised in the original; only read when var_10 != 0
-      let var_4: any = 0;                            // [ebp-4]: uninitialised in the original
+      let bestPrice: any = 0x2710;                         // 0x4024ff: mov edi, 0x2710
+      let found: any = 0;                           // 0x402504..0x402506: xor ecx, ecx; mov [ebp-0x10], ecx
+      let bestBusiness: any = 0;                            // [ebp-8]: uninitialised in the original; only read when var_10 != 0
+      let price: any = 0;                            // [ebp-4]: uninitialised in the original
       // 0x402509..0x402510: push 0 (ecx); push 4; push 0 (ecx); ecx = [esi+8]; call sub_43aef0.
       // sub_43aef0 (ret 4) pops only the last push (index 0); the dwords 4 and 0 stay on the stack and
       // are the stack args of the following list call (CObList slot +0 sub_4169b0, ret 8).
-      const var_c = this.world.getCategoryList(0);   // 0x402515..0x402517: mov ecx, eax; mov [ebp-0xc], ecx
-      let ebx: any = var_c.seek(4, 0);     // 0x40251a..0x40251e: call [edx]; mov ebx, eax
-      if (ebx !== 0) {                              // 0x402520..0x402522: test ebx, ebx; jne 0x402554
+      const list = this.world.getCategoryList(0);   // 0x402515..0x402517: mov ecx, eax; mov [ebp-0xc], ecx
+      let business: any = list.seek(4, 0);     // 0x40251a..0x40251e: call [edx]; mov ebx, eax
+      if (business !== 0) {                              // 0x402520..0x402522: test ebx, ebx; jne 0x402554
         do {
           // 0x402554..0x402561: push ebx; ecx = esi; call [vt+0x178]; test eax, eax; je 0x4025a2
           // 0x402563..0x402572: push dword [esi+0x28]; ecx = ebx; call [ebx.vt+0x170]; test eax, eax; je 0x4025a2
-          if (this.canShopAt(ebx) && ebx.setBusinessName(this.cellPos)) {
+          if (this.canShopAt(business) && business.setBusinessName(this.cellPos)) {
             // 0x402574..0x40257e: ecx = ebx; call [ebx.vt+0x180] (no pushes); mov [ebp-4], eax
-            var_4 = ebx.getFirstLinkedObject();
+            price = business.getFirstLinkedObject();
             // 0x402581..0x402583: cmp eax, edi; jl 0x402595 (signed)
             // 0x402585..0x402593: cmp eax, edi; jne 0x4025a2; ecx = [esi+8]; call sub_43ad83 (reads no ecx); test eax, eax; je
-            if ((var_4 | 0) < (edi | 0) || ((var_4 | 0) === (edi | 0) && randomCoinFlip())) {
-              edi = var_4;                          // 0x402595: mov edi, [ebp-4]
-              var_8 = ebx;                          // 0x402598: mov [ebp-8], ebx
-              var_10 = 1;                           // 0x40259b: mov dword [ebp-0x10], 1
+            if ((price | 0) < (bestPrice | 0) || ((price | 0) === (bestPrice | 0) && randomCoinFlip())) {
+              bestPrice = price;                          // 0x402595: mov edi, [ebp-4]
+              bestBusiness = business;                          // 0x402598: mov [ebp-8], ebx
+              found = 1;                           // 0x40259b: mov dword [ebp-0x10], 1
             }
           }
           // 0x4025a2..0x4025ad: push 0; push 5; ecx = [ebp-0xc]; call [edx] (list next); mov ebx, eax
-          ebx = var_c.seek(5, 0);
-        } while (ebx !== 0);                        // 0x4025af..0x4025b1: test ebx, ebx; jne 0x402554
+          business = list.seek(5, 0);
+        } while (business !== 0);                        // 0x4025af..0x4025b1: test ebx, ebx; jne 0x402554
       }
       // 0x402524..0x402528: cmp dword [ebp-0x10], 0; je 0x40254d
-      if (var_10 === 0) {
-        return ebx;                                 // 0x40254d: eax = ebx = 0 (last list result)
+      if (found === 0) {
+        return business;                                 // 0x40254d: eax = ebx = 0 (last list result)
       }
       // 0x40252a..0x402530: push edi; ecx = [ebp-8]; call [vt+0x184]
-      const eax_1 = var_8.collectIncome(edi);
+      const income = bestBusiness.collectIncome(bestPrice);
       // 0x402536..0x40253b: push eax; ecx = esi; call [vt+0x174] (for this class sub_4025b8, ret 8).
       // sub_4025b8 pops 2 slots (ret 8 @0x4025cb); the 2nd is the edi pushed at 0x40252a, because [ebp-8] can only be
       // a CBusinessBuilding here (the only list-0 class whose +0x170/+0x180 are code, see above) and its +0x184
       // sub_422224 is a plain `ret` (0x422243). sub_4025b8 never reads either slot.
-      const eax_2 = this.getResidentSpending(eax_1, edi);
+      const spending = this.getResidentSpending(income, bestPrice);
       // 0x402541..0x402547: push eax; ecx = [ebp-8]; call [vt+0x174]; its eax is returned
-      return var_8.getBusinessPrice(eax_2);
+      return bestBusiness.getBusinessPrice(spending);
     }
 
     // Original: sub_4025b8 at 0x4025b8
@@ -155,14 +155,14 @@ export class CResidentialBuilding extends CStaticObject {
       }
       // 0x402600..0x402605: ecx = [eax+0x40]; call [vt+0x16c]
       const p = this.parentBlock;
-      const eax = p.getDistrictClass();
-      if (eax === 0) {                            // 0x40260b..0x40260d: test eax, eax; je 0x40261b
+      const districtClass = p.getDistrictClass();
+      if (districtClass === 0) {                            // 0x40260b..0x40260d: test eax, eax; je 0x40261b
         return 0xc1e;                             // 0x40261b: mov eax, 0xc1e
       }
-      if (eax === 1) {                            // 0x40260f..0x402612: cmp eax, 1; je 0x402624
+      if (districtClass === 1) {                            // 0x40260f..0x402612: cmp eax, 1; je 0x402624
         return 0xc1d;                             // 0x402624: mov eax, 0xc1d
       }
-      if (eax === 2) {                            // 0x402614..0x402617: cmp eax, 2; je 0x40262d
+      if (districtClass === 2) {                            // 0x402614..0x402617: cmp eax, 2; je 0x40262d
         return 0xc1b;                             // 0x40262d: mov eax, 0xc1b
       }
       return 0xc19;                               // 0x402619: jmp 0x402636; mov eax, 0xc19
@@ -172,10 +172,10 @@ export class CResidentialBuilding extends CStaticObject {
     // vtable slot +0x14 (description text); fastcall (this), plain ret. Returns the char[0x100] buffer 0x4a0bbc.
     getDescription(): any {
       // 0x402646..0x40264e: push 0; push 0; ecx = ebx; call [vt+0x174] (for this class sub_4025b8, ret 8: balanced)
-      const eax = this.getResidentSpending(0, 0);
+      const spending = this.getResidentSpending(0, 0);
       // 0x402654..0x402663: push eax; push dword [ebx+0x44]; push 0x47576a; push 0x4a0bbc; call sub_46956c (sprintf)
       // 0x47576a = "Building\nInhabitants %u\nSpending %u" (crt-library.md Appendix A); add esp, 0x10
-      sprintf(G.data_4a0bbc, 0x47576a, this.inhabitants, eax);
+      sprintf(G.data_4a0bbc, 0x47576a, this.inhabitants, spending);
       return G.data_4a0bbc;                       // 0x40266b: mov eax, 0x4a0bbc
     }
 
@@ -184,17 +184,17 @@ export class CResidentialBuilding extends CStaticObject {
     drawInfoPanel(surface: any, shiftHeld: any): any {
       // 0x40268c..0x40269a: xor ebx, ebx; loop push ebx; ecx = esi; call sub_437760; inc ebx; cmp ebx, 6; jb
       // sub_437760 does not read ecx (0x437766 loads ecx from [0x477994]); stack arg = ebx.
-      let ebx: any = 0;
+      let i: any = 0;
       do {
-        clearGameHudButton(ebx);
-        ebx = (ebx + 1) | 0;
-      } while (ult(ebx, 6));
+        clearGameHudButton(i);
+        i = (i + 1) | 0;
+      } while (ult(i, 6));
       // 0x40269c..0x4026ad: push -1; push 0x1e8; push 0x113; ecx = [ebp-4]; call [vt+0x68].
       // vt+0x68 = sub_4025f0 (plain ret, no stack slots; _vtables.json: only 0x475790 has sub_402680 at +0x10),
       // so these three dwords stay on the stack and become sub_437780's stack args 2..4 (sub_437780 ret 0x10).
-      const eax = this.getSpriteId();
+      const spriteId = this.getSpriteId();
       // 0x4026b0..0x4026b4: cwde; push eax; ecx = esi; call sub_437780; its eax is returned
-      return surface.drawSprite(i16(eax), 0x113, 0x1e8, -1);
+      return surface.drawSprite(i16(spriteId), 0x113, 0x1e8, -1);
     }
 
     // Original: sub_4026c1 at 0x4026c1
@@ -210,11 +210,11 @@ export class CResidentialBuilding extends CStaticObject {
     saveToBuffer(buffer: any): any {
       // 0x4026d8..0x4026de: push [ebp+8]; ecx = [ebp-4]; call sub_414f27 (reads no ecx; 1 stack arg, ret 4;
       // vtable-slot target, takes ecx first per §7a Q1)
-      const ebx = super.saveToBuffer(buffer);               // 0x4026e3: mov ebx, eax
+      const offset = super.saveToBuffer(buffer);               // 0x4026e3: mov ebx, eax
       // 0x4026e5..0x4026f5: push 4; push (this+0x44); push (buf + movsx(bx)); call sub_469380 (memmove); add esp, 0xc
       // buf + n is a subarray view and this+0x44 a FieldPtr.
-      memmove(buffer.subarray(i16(ebx)), fieldPtr(this, 0x44), 4);
-      return (ebx + 4) | 0;                       // 0x4026fd: lea eax, [ebx+4]
+      memmove(buffer.subarray(i16(offset)), fieldPtr(this, 0x44), 4);
+      return (offset + 4) | 0;                       // 0x4026fd: lea eax, [ebx+4]
     }
 
     // Original: sub_402707 at 0x402707
@@ -222,11 +222,11 @@ export class CResidentialBuilding extends CStaticObject {
     loadFromBuffer(buffer: any): any {
       // 0x40270f..0x402715: push [ebp+8]; ecx = [ebp-4]; call sub_414f33 (reads no ecx; 1 stack arg, ret 4;
       // vtable-slot target, takes ecx first per §7a Q1)
-      const ebx = super.loadFromBuffer(buffer);               // 0x40271a: mov ebx, eax
+      const offset = super.loadFromBuffer(buffer);               // 0x40271a: mov ebx, eax
       // 0x40271c..0x40272c: push 4; push (buf + movsx(bx)); push (this+0x44); call sub_469380 (memmove); add esp, 0xc
       // this+0x44 is a FieldPtr and buf + n a subarray view.
-      memmove(fieldPtr(this, 0x44), buffer.subarray(i16(ebx)), 4);
-      return (ebx + 4) | 0;                       // 0x402734: lea eax, [ebx+4]
+      memmove(fieldPtr(this, 0x44), buffer.subarray(i16(offset)), 4);
+      return (offset + 4) | 0;                       // 0x402734: lea eax, [ebx+4]
     }
 
     // Original: sub_402880 at 0x402880
@@ -281,16 +281,16 @@ export class CResidentialBuilding extends CStaticObject {
     // Non-slot method: thiscall (this, CPtr* out), ret 4 (0x40242c). Stores a random int16 in out, returns out.
     /** Stores a random delay below 0x2760 in outDelay and returns it. */
     rollShoppingDelay(outDelay: any): any {
-      const var_4 = new CPtr();       // [ebp-4] stack CPtr (decision X2 / X3)
+      const now = new CPtr();       // [ebp-4] stack CPtr (decision X2 / X3)
       // 0x4023ff..0x402409: lea eax, [ebp-4]; push eax; ecx = [this+8]; call sub_43c150 (result unused)
-      this.world.copyGameTimeTo(var_4);
+      this.world.copyGameTimeTo(now);
       // 0x40240e: call sub_402ca0 (reads no ecx; returns sub_402cd0() = 0x2760)
-      const eax_1 = getWeekLengthMinutes();
+      const weekLen = getWeekLengthMinutes();
       // 0x402413..0x40241a: push eax; ecx = [this+8]; call sub_43b187 (sub_43b187 reads no ecx, 1 stack arg, ret 4)
-      const eax_2 = randomBelow(eax_1);
+      const delay = randomBelow(weekLen);
       // 0x40241f: cwde
       // 0x402420..0x402424: push eax; ecx = [ebp+8]; call sub_402cb0 (CPtr set, returns this = out)
-      return outDelay.setValue(i16(eax_2));
+      return outDelay.setValue(i16(delay));
     }
 
     // Original: sub_4023d0 at 0x4023d0

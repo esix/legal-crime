@@ -56,9 +56,9 @@ export class CMmio {
     /** Alternative ctor: opens fileName with mmioOpenA and stores the HMMIO; returns it. */
     initMmioFromFile(fileName: any, openFlags: any): any {
         // 0x447097..0x44709f: push [ebp+0xc]; push 0; push [ebp+0x8]; call [0x401d80]
-        const eax = mmioOpenA(fileName, 0, openFlags);
-        this.hmmio = eax;                    // 0x4470a5..0x4470a8: mov ecx,[ebp-0x4]; mov [ecx], eax
-        return eax;                               // eax = HMMIO at ret (0x4470ad)
+        const handle = mmioOpenA(fileName, 0, openFlags);
+        this.hmmio = handle;                    // 0x4470a5..0x4470a8: mov ecx,[ebp-0x4]; mov [ecx], eax
+        return handle;                               // eax = HMMIO at ret (0x4470ad)
     }
 
     // Original: sub_4470b0 at 0x4470b0
@@ -67,17 +67,17 @@ export class CMmio {
     /** Opens via mmioOpenA(NULL, info, MMIO_READWRITE) and stores the HMMIO; returns it. */
     openFromMmioInfo(mmioInfo: any): any {
         // 0x4470b7..0x4470be: push 0x2; push [ebp+0x8]; push 0x0; call [0x401d80]
-        const eax = mmioOpenA(0, mmioInfo, 2);
-        this.hmmio = eax;                    // 0x4470c4..0x4470c7: mov ecx,[ebp-0x4]; mov [ecx], eax
-        return eax;                               // eax = HMMIO at ret (0x4470cc)
+        const handle = mmioOpenA(0, mmioInfo, 2);
+        this.hmmio = handle;                    // 0x4470c4..0x4470c7: mov ecx,[ebp-0x4]; mov [ecx], eax
+        return handle;                               // eax = HMMIO at ret (0x4470cc)
     }
 }
 
 // Original: sub_446f30 at 0x446f30
 // Ctor, __thiscall (ecx = this), 1 stack slot (ret 4 @0x446f48): s0 = MMIOINFO* (CMmioInfo). Returns this.
 /** Constructs an MMIO object and opens it from an MMIOINFO; returns it. */
-export function initMmioFromInfo(mmio: any, arg2: any) {
-    mmio.openFromMmioInfo(arg2);                  // 0x446f37..0x446f3d: push [ebp+0x8]; mov ecx,[ebp-0x4]; call sub_4470b0
+export function initMmioFromInfo(mmio: any, mmioInfo: any) {
+    mmio.openFromMmioInfo(mmioInfo);                  // 0x446f37..0x446f3d: push [ebp+0x8]; mov ecx,[ebp-0x4]; call sub_4470b0
     return mmio;                             // 0x446f42: mov eax, [ebp-0x4]
 }
 

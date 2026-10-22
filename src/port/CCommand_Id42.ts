@@ -17,36 +17,36 @@ export class CCommand_Id42 extends CCommand {
     onTimerEvent(eventCode: any): any {
       // 0x429666..0x429675: push dword [[ebx+0x18]] (int16 element, widened push; callee reads word);
       //                     [ebp-4] = &this->+0x08; ecx = world; call [vt+4]
-      const esi = this.world.getObjectById(this.targetIds[0]);
-      if (esi) {                                                    // 0x429678..0x42967c: test esi, esi; je 0x429760
-        const edi = ro_u32(0x48382c);                               // 0x429682: mov edi, dword [0x48382c] (read-only global)
-        this.world.invokeNotifyCallback(esi, 0x1000);                    // 0x429688..0x429693: push 0x1000; push esi; ecx = *[ebp-4]; call sub_43b271
-        if (this.world.getLocalPlayer() === esi) {                   // 0x429698..0x4296a4: ecx = *[ebp-4]; call sub_43c184; cmp eax, esi; jne 0x4296f0
-          postGameMessage(2, edi, G.data_4a0cc0.getString(0x19, 5));   // 0x4296a6..0x4296b8: push 5; push 0x19; ecx = 0x4a0cc0; call sub_467000; push eax; push edi; push 2; call sub_408a70
-          postGameMessage(2, edi, G.data_4a0cc0.getString(0x19, 6));   // 0x4296bd..0x4296cf: same with string 6
-          postGameMessage(2, edi, G.data_4a0cc0.getString(0x19, 7));   // 0x4296d4..0x4296e6: same with string 7
+      const loser = this.world.getObjectById(this.targetIds[0]);
+      if (loser) {                                                    // 0x429678..0x42967c: test esi, esi; je 0x429760
+        const msgPos = ro_u32(0x48382c);                               // 0x429682: mov edi, dword [0x48382c] (read-only global)
+        this.world.invokeNotifyCallback(loser, 0x1000);                    // 0x429688..0x429693: push 0x1000; push esi; ecx = *[ebp-4]; call sub_43b271
+        if (this.world.getLocalPlayer() === loser) {                   // 0x429698..0x4296a4: ecx = *[ebp-4]; call sub_43c184; cmp eax, esi; jne 0x4296f0
+          postGameMessage(2, msgPos, G.data_4a0cc0.getString(0x19, 5));   // 0x4296a6..0x4296b8: push 5; push 0x19; ecx = 0x4a0cc0; call sub_467000; push eax; push edi; push 2; call sub_408a70
+          postGameMessage(2, msgPos, G.data_4a0cc0.getString(0x19, 6));   // 0x4296bd..0x4296cf: same with string 6
+          postGameMessage(2, msgPos, G.data_4a0cc0.getString(0x19, 7));   // 0x4296d4..0x4296e6: same with string 7
           // 0x4296eb: add esp, 0x24; 0x4296ee: jmp 0x429757
         } else {
           // 0x4296f0..0x4296f4: ecx = esi; call [vt+0x74] (no stack slot consumed: add esp at 0x429754 = 12 dwords)
-          const name1 = esi.getName();
+          const name1 = loser.getName();
           // 0x4296f7..0x429701: push eax (name); push 8; push 0x19; ecx = 0x4a0cc0; call sub_467000 (ret 8)
           const fmt1 = G.data_4a0cc0.getString(0x19, 8);
           // 0x429706..0x42970e: push eax (fmt); lea ecx, [ebp-0x104]; push ecx; call sub_46956c (sprintf)
           // UNVERIFIED: original can overflow the 0x100-byte stack buffer [ebp-0x104] here (X8, unbounded sprintf).
-          const var_104 = new Int8Array(0x100);                     // stack char[0x100] at [ebp-0x104..ebp-0x5]
-          sprintf(var_104, fmt1, name1);
-          postGameMessage(5, edi, var_104);                              // 0x429713..0x42971d: push buf; push edi; push 5; call sub_408a70
+          const msgBuffer = new Int8Array(0x100);                     // stack char[0x100] at [ebp-0x104..ebp-0x5]
+          sprintf(msgBuffer, fmt1, name1);
+          postGameMessage(5, msgPos, msgBuffer);                              // 0x429713..0x42971d: push buf; push edi; push 5; call sub_408a70
           // 0x429722..0x429726: ecx = esi; call [vt+0x74]
-          const name2 = esi.getName();
+          const name2 = loser.getName();
           // 0x429729..0x429733: push eax (name); push 9; push 0x19; ecx = 0x4a0cc0; call sub_467000 (ret 8)
           const fmt2 = G.data_4a0cc0.getString(0x19, 9);
           // 0x429738..0x429740: push eax (fmt); lea ecx, [ebp-0x104]; push ecx; call sub_46956c (sprintf, same buffer)
           // UNVERIFIED: original can overflow the 0x100-byte stack buffer [ebp-0x104] here (X8, unbounded sprintf).
-          sprintf(var_104, fmt2, name2);
-          postGameMessage(5, edi, var_104);                              // 0x429745..0x42974f: push buf; push edi; push 5; call sub_408a70
+          sprintf(msgBuffer, fmt2, name2);
+          postGameMessage(5, msgPos, msgBuffer);                              // 0x429745..0x42974f: push buf; push edi; push 5; call sub_408a70
           // 0x429754: add esp, 0x30
         }
-        this.world.removePlayerAndCheckVictory(esi);                            // 0x429757..0x42975b: push esi; ecx = [ebx+8]; call sub_43b711
+        this.world.removePlayerAndCheckVictory(loser);                            // 0x429757..0x42975b: push esi; ecx = [ebx+8]; call sub_43b711
       }
       this.finishCommand();                                      // 0x429760..0x429764: ecx = ebx; call [vt+0x88]
       return 1;                                                     // 0x42976a: mov eax, 1
@@ -78,8 +78,8 @@ export class CCommand_Id42 extends CCommand {
       this.initCommand(world);                 // 0x429626..0x42962b: push [ebp+8]; ecx = this; CCommand ctor(world)
       setClass(this, CCommand_Id42);                // 0x429630: mov dword [ebx], 0x483f74
       CCommand.prototype.allocArgLists.call(this, 0, 1, 0);              // 0x429636..0x42963e: push 0; push 1; push 0; ecx = this (AllocBuffers n14=0, n18=1, n1c=0)
-      const ax = targetObj.getObjectId();      // 0x429643..0x429648: ecx = [ebp+0xc]; call [vt+8] (GetId16, returns ax)
-      this.targetIds[0] = (ax << 16) >> 16;  // 0x42964b..0x42964e: mov word [[ebx+0x18]], ax (int16 element)
+      const targetId = targetObj.getObjectId();      // 0x429643..0x429648: ecx = [ebp+0xc]; call [vt+8] (GetId16, returns ax)
+      this.targetIds[0] = (targetId << 16) >> 16;  // 0x42964b..0x42964e: mov word [[ebx+0x18]], ax (int16 element)
       return this;                            // 0x429651: mov eax, ebx
     }
 

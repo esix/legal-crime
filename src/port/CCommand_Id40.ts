@@ -33,16 +33,16 @@ export class CCommand_Id40 extends CCommand_Id23 {
         if (!this.actor.isAlive()) {
           break end;
         }
-        const eax_1 = this.destination;         // 0x42f703: eax = [ebx+0x2c]
-        if (!eax_1) {                         // 0x42f706..0x42f708: test eax, eax; je 0x42f849
+        const dest = this.destination;         // 0x42f703: eax = [ebx+0x2c]
+        if (!dest) {                         // 0x42f706..0x42f708: test eax, eax; je 0x42f849
           break end;
         }
         // [ebp-0x314]: uninitialised float local, written by the callee (sub_4387f6: `fstp dword [eax]` with
         // eax = [ebp+8] @0x438865..0x438868, returns that pointer).
-        const var_314 = localRef(0);
+        const distRef = localRef(0);
         // 0x42f70e..0x42f71d: push eax (target); lea eax,[ebp-0x314]; push eax; ecx = [[ebp-0x10]]; call [vt+0x100]
-        const eax_2 = this.actor.getDistanceTo(var_314, eax_1);
-        const st1 = fromDouble(eax_2.get());  // 0x42f723: fld dword [eax] (float32 value, exact; §12a)
+        const distPtr = this.actor.getDistanceTo(distRef, dest);
+        const st1 = fromDouble(distPtr.get());  // 0x42f723: fld dword [eax] (float32 value, exact; §12a)
         const st0 = fromInt32(1);             // 0x42f725: fld1
         // 0x42f727..0x42f72b: fcompp (compare ST0 = 1.0 with ST1 = distance, pop both); fnstsw ax; sahf
         const sw = fcomSW(st0, st1);
@@ -53,17 +53,17 @@ export class CCommand_Id40 extends CCommand_Id23 {
         l857: {
           // 0x42f732..0x42f741: eax = &[ebx+0x2c]; [ebp-8] = eax; ecx = target; call [vt+0x78]; test eax; je 0x42f763
           if (this.destination.getOwner()) {
-            const eax_3 = this.destination.getOwner();   // 0x42f743..0x42f74a: target->vt[0x78]()
+            const destOwner = this.destination.getOwner();   // 0x42f743..0x42f74a: target->vt[0x78]()
             // 0x42f74d: push eax (saved); 0x42f74e..0x42f755: ecx = actor; call [vt+0x78]; 0x42f758..0x42f75a: ecx = eax; pop eax
-            const ecx_3 = this.actor.getOwner();
-            if (eax_3 !== ecx_3) {            // 0x42f75b..0x42f75d: cmp eax, ecx; jne 0x42f857
+            const actorOwner = this.actor.getOwner();
+            if (destOwner !== actorOwner) {            // 0x42f75b..0x42f75d: cmp eax, ecx; jne 0x42f857
               break l857;
             }
           }
-          const eax_4 = this.destination.getOwner();     // 0x42f763..0x42f76a: target->vt[0x78]()
+          const destOwner2 = this.destination.getOwner();     // 0x42f763..0x42f76a: target->vt[0x78]()
           // 0x42f76d: push eax (saved); 0x42f76e..0x42f775: ecx = actor; call [vt+0x78]; 0x42f778..0x42f77a: ecx = eax; pop eax
-          const ecx_4 = this.actor.getOwner();
-          if (eax_4 !== ecx_4) {              // 0x42f77b..0x42f77d: cmp eax, ecx; jne 0x42f849
+          const actorOwner2 = this.actor.getOwner();
+          if (destOwner2 !== actorOwner2) {              // 0x42f77b..0x42f77d: cmp eax, ecx; jne 0x42f849
             break end;
           }
           // 0x42f783..0x42f78f: ecx = target; call [vt+0]; cmp eax, 9; je 0x42f7b8
@@ -78,112 +78,112 @@ export class CCommand_Id40 extends CCommand_Id23 {
             }
           }
           // 0x42f7b8..0x42f7c5: ecx = actor; call [vt+0x1cc]; esi = eax
-          const esi_1 = this.actor.getCarriedMoney();
+          const carried = this.actor.getCarriedMoney();
           // 0x42f7c7: push esi — left on the stack by actor->vt[0x78] (plain `ret`) and consumed as the
           // stack argument of player->vt[0x68] (sub_430790, ret 4) @0x42f7d8 (stack sharing, §7a).
           // 0x42f7c8..0x42f7d2: ecx = actor; call [vt+0x78]; edi = eax
-          const edi_1 = this.actor.getOwner();
-          edi_1.addIncome(esi_1);     // 0x42f7d4..0x42f7d8: ecx = edi; call [vt+0x68]
+          const owner = this.actor.getOwner();
+          owner.addIncome(carried);     // 0x42f7d4..0x42f7d8: ecx = edi; call [vt+0x68]
           this.actor.clearCarriedMoney();   // 0x42f7db..0x42f7e2: ecx = actor; call [vt+0x1d4]
-          const eax_5 = this.actor.getOwner();     // 0x42f7e8..0x42f7ef: actor->vt[0x78]()
+          const owner2 = this.actor.getOwner();     // 0x42f7e8..0x42f7ef: actor->vt[0x78]()
           // 0x42f7f2: push eax (saved); 0x42f7f3..0x42f7f6: ecx = [ebx+8] (world); call sub_43c184; ecx = eax; pop eax
-          const ecx_5 = this.world.getLocalPlayer();
-          if (eax_5 !== ecx_5) {              // 0x42f7fe..0x42f800: cmp eax, ecx; jne 0x42f849
+          const localPlayer = this.world.getLocalPlayer();
+          if (owner2 !== localPlayer) {              // 0x42f7fe..0x42f800: cmp eax, ecx; jne 0x42f849
             break end;
           }
-          if (esi_1 <= 0) {                     // 0x42f802..0x42f804: test esi, esi; jle 0x42f849 (signed)
+          if (carried <= 0) {                     // 0x42f802..0x42f804: test esi, esi; jle 0x42f849 (signed)
             break end;
           }
           // 0x42f806: push esi — actor->vt[0x18] (plain `ret`) does not consume it; it stays on the stack as
           // sprintf's 4th argument (stack sharing, §7a). Format = string group 0x1d entry 0x16 ("%s ... $%ld").
           // 0x42f807..0x42f80e: ecx = actor; call [vt+0x18] (name pointer)
-          const eax_6 = this.actor.getTypeName();
+          const typeName = this.actor.getTypeName();
           // 0x42f811..0x42f81b: push eax; push 0x16; push 0x1d; ecx = 0x4a0cc0; call sub_467000 (ret 8)
-          const eax_7 = G.data_4a0cc0.getString(0x1d, 0x16);
-          const var_110 = new Int8Array(0x100);   // stack char [ebp-0x110..ebp-0x11]; written by sprintf below
+          const fmtStr = G.data_4a0cc0.getString(0x1d, 0x16);
+          const msgBuffer = new Int8Array(0x100);   // stack char [ebp-0x110..ebp-0x11]; written by sprintf below
           // 0x42f820..0x42f828: push eax; lea ecx,[ebp-0x110]; push ecx; call sub_46956c (sprintf, caller cleanup)
-          sprintf(var_110, eax_7, eax_6, esi_1);
+          sprintf(msgBuffer, fmtStr, typeName, carried);
           // 0x42f82d..0x42f833: lea ecx,[ebp-0x110]; push ecx
           // 0x42f834..0x42f83b: ecx = [[ebp-8]] (target); call [vt+0x60]
-          const eax_8 = this.destination.getPosition();
+          const pos = this.destination.getPosition();
           // 0x42f83e..0x42f841: push eax; push 0; call sub_408a70 (reads its 3 own slots)
-          postGameMessage(0, eax_8, var_110);
+          postGameMessage(0, pos, msgBuffer);
           // 0x42f846: add esp, 0x1c (esi, name, fmt, buf, buf, position, 0)
           break end;
         }
         // 0x42f857: xor esi, esi
-        let esi: any = 0;
+        let amount: any = 0;
         // 0x42f859..0x42f862: ecx = [ebx+0x2c]; call [vt+0]; test eax, eax; jne 0x42f873
         if (!this.destination.getKind()) {
           // 0x42f864..0x42f86f: ecx = [ebx+0x2c]; call [vt+0x184]; esi = eax (CBusinessBuilding sub_422224)
-          esi = this.destination.collectIncome();
+          amount = this.destination.collectIncome();
         } else if (this.destination.getKind() === 9) {   // 0x42f873..0x42f87d: call [vt+0]; cmp eax, 9; jne 0x42f8ae
           // 0x42f87f..0x42f887: ecx = [ebx+0x2c]; call [vt+0x78]; edi = eax
-          let edi_2: any = this.destination.getOwner();
-          esi = edi_2.getCash();    // 0x42f889..0x42f890: ecx = edi; call [vt+0x60]; esi = eax
-          const ecx_6 = 0;                    // 0x42f892: xor ecx, ecx
-          if (esi > ecx_6) {                  // 0x42f894..0x42f896: cmp esi, ecx; jg 0x42f89c (signed)
+          let victim: any = this.destination.getOwner();
+          amount = victim.getCash();    // 0x42f889..0x42f890: ecx = edi; call [vt+0x60]; esi = eax
+          const zero = 0;                    // 0x42f892: xor ecx, ecx
+          if (amount > zero) {                  // 0x42f894..0x42f896: cmp esi, ecx; jg 0x42f89c (signed)
             // 0x42f89c: push esi — left on the stack by target->vt[0x78] (plain `ret`) and consumed by
             // player->vt[0x6c] (sub_430860, ret 4) @0x42f8ab (stack sharing, §7a).
             // 0x42f89d..0x42f8a5: ecx = [ebx+0x2c]; call [vt+0x78]; edi = eax
-            edi_2 = this.destination.getOwner();
-            edi_2.spendMoney(esi);   // 0x42f8a7..0x42f8ab: ecx = edi; call [vt+0x6c]
+            victim = this.destination.getOwner();
+            victim.spendMoney(amount);   // 0x42f8a7..0x42f8ab: ecx = edi; call [vt+0x6c]
           } else {
-            esi = ecx_6;                      // 0x42f898..0x42f89a: mov esi, ecx; jmp 0x42f8ae
+            amount = zero;                      // 0x42f898..0x42f89a: mov esi, ecx; jmp 0x42f8ae
           }
         }
-        if (!esi) {                           // 0x42f8ae..0x42f8b0: test esi, esi; je 0x42f849
+        if (!amount) {                           // 0x42f8ae..0x42f8b0: test esi, esi; je 0x42f849
           break end;
         }
         // 0x42f8b2..0x42f8bd: push esi; lea ecx,[ebx+0x28]; [ebp-4] = ecx; ecx = actor; call [vt+0x1d0] (ret 4)
-        this.actor.addCarriedMoney(esi);
-        const eax_9 = this.actor.getOwner();       // 0x42f8c3..0x42f8ca: actor->vt[0x78]()
+        this.actor.addCarriedMoney(amount);
+        const owner3 = this.actor.getOwner();       // 0x42f8c3..0x42f8ca: actor->vt[0x78]()
         // 0x42f8cd: push eax (saved); 0x42f8ce..0x42f8d1: ecx = [ebx+8] (world); call sub_43c184; ecx = eax; pop eax
-        const ecx_9 = this.world.getLocalPlayer();
-        if (eax_9 !== ecx_9) {                // 0x42f8d9..0x42f8db: cmp eax, ecx; je 0x42f95a
-          const eax_10 = this.destination.getOwner();    // 0x42f8dd..0x42f8e2: target->vt[0x78]()
+        const localPlayer2 = this.world.getLocalPlayer();
+        if (owner3 !== localPlayer2) {                // 0x42f8d9..0x42f8db: cmp eax, ecx; je 0x42f95a
+          const destOwner3 = this.destination.getOwner();    // 0x42f8dd..0x42f8e2: target->vt[0x78]()
           // 0x42f8e5: push eax (saved); 0x42f8e6..0x42f8e9: ecx = [ebx+8] (world); call sub_43c184; ecx = eax; pop eax
-          const ecx_10 = this.world.getLocalPlayer();
-          if (eax_10 !== ecx_10) {            // 0x42f8f1..0x42f8f3: cmp eax, ecx; jne 0x42f849
+          const localPlayer3 = this.world.getLocalPlayer();
+          if (destOwner3 !== localPlayer3) {            // 0x42f8f1..0x42f8f3: cmp eax, ecx; jne 0x42f849
             break end;
           }
           // 0x42f8f9..0x42f8ff: push esi; call sub_408ad0 (cdecl); add esp, 4
-          const eax_11 = formatNumberWithSpaces(esi);
+          const amountStr = formatNumberWithSpaces(amount);
           // 0x42f902: push eax (sprintf's 4th argument)
           // 0x42f903..0x42f90d: ecx = [[ebp-4]] (actor); call [vt+0x78]; edi = eax
-          const edi_3 = this.actor.getOwner();
-          const eax_12 = edi_3.getName();   // 0x42f90f..0x42f913: ecx = edi; call [vt+0x74] (player name)
+          const owner4 = this.actor.getOwner();
+          const ownerName = owner4.getName();   // 0x42f90f..0x42f913: ecx = edi; call [vt+0x74] (player name)
           // 0x42f916..0x42f920: push eax; push 0x15; push 0x1d; ecx = 0x4a0cc0; call sub_467000 (ret 8)
-          const eax_13 = G.data_4a0cc0.getString(0x1d, 0x15);
-          const var_210 = new Int8Array(0x100);   // stack char [ebp-0x210..ebp-0x111]; written by sprintf below
+          const fmtStr2 = G.data_4a0cc0.getString(0x1d, 0x15);
+          const msgBuffer2 = new Int8Array(0x100);   // stack char [ebp-0x210..ebp-0x111]; written by sprintf below
           // 0x42f925..0x42f92d: push eax; lea ecx,[ebp-0x210]; push ecx; call sub_46956c (sprintf, caller cleanup)
-          sprintf(var_210, eax_13, eax_12, eax_11);
+          sprintf(msgBuffer2, fmtStr2, ownerName, amountStr);
           playGameSound(0x35, 0);                // 0x42f932..0x42f936: push 0; push 0x35; call sub_408a92 (caller cleanup)
           // 0x42f93b..0x42f941: lea ecx,[ebp-0x210]; push ecx
           // 0x42f942..0x42f947: ecx = [ebx+0x2c]; call [vt+0x60]
-          const eax_14 = this.destination.getPosition();
+          const pos2 = this.destination.getPosition();
           // 0x42f94a..0x42f94d: push eax; push 1; call sub_408a70 (reads its 3 own slots)
-          postGameMessage(1, eax_14, var_210);
+          postGameMessage(1, pos2, msgBuffer2);
           // 0x42f952: add esp, 0x24 (money string, name, fmt, buf, 0x35, 0, buf, position, 1); 0x42f955: jmp 0x42f849
           break end;
         }
         // 0x42f95a..0x42f960: push esi; call sub_408ad0 (cdecl); add esp, 4
-        const eax_15 = formatNumberWithSpaces(esi);
+        const amountStr2 = formatNumberWithSpaces(amount);
         // 0x42f963: push eax (sprintf's 4th argument)
         // 0x42f964..0x42f96c: ecx = [ebx+0x2c] (target); call [vt+0x78]; edi = eax
-        const edi_4 = this.destination.getOwner();
-        const eax_16 = edi_4.getName();   // 0x42f96e..0x42f972: ecx = edi; call [vt+0x74] (player name)
+        const destOwner4 = this.destination.getOwner();
+        const ownerName2 = destOwner4.getName();   // 0x42f96e..0x42f972: ecx = edi; call [vt+0x74] (player name)
         // 0x42f975..0x42f97f: push eax; push 0x14; push 0x1d; ecx = 0x4a0cc0; call sub_467000 (ret 8)
-        const eax_17 = G.data_4a0cc0.getString(0x1d, 0x14);
-        const var_310 = new Int8Array(0x100);     // stack char [ebp-0x310..ebp-0x211]; written by sprintf below
+        const fmtStr3 = G.data_4a0cc0.getString(0x1d, 0x14);
+        const msgBuffer3 = new Int8Array(0x100);     // stack char [ebp-0x310..ebp-0x211]; written by sprintf below
         // 0x42f984..0x42f98c: push eax; lea ecx,[ebp-0x310]; push ecx; call sub_46956c (sprintf, caller cleanup)
-        sprintf(var_310, eax_17, eax_16, eax_15);
+        sprintf(msgBuffer3, fmtStr3, ownerName2, amountStr2);
         playGameSound(0x35, 0);                  // 0x42f991..0x42f995: push 0; push 0x35; call sub_408a92 (caller cleanup)
         // 0x42f99a..0x42f9a0: lea ecx,[ebp-0x310]; push ecx
         // 0x42f9a1..0x42f9a6: ecx = [ebx+0x2c]; call [vt+0x60]
-        const eax_18 = this.destination.getPosition();
+        const pos3 = this.destination.getPosition();
         // 0x42f9a9..0x42f9ac: push eax; push 0; call sub_408a70 (reads its 3 own slots)
-        postGameMessage(0, eax_18, var_310);
+        postGameMessage(0, pos3, msgBuffer3);
         // 0x42f9b1: add esp, 0x24; 0x42f9b4: jmp 0x42f849
       }
       return super.finishCommand();                 // 0x42f849..0x42f84b: ecx = ebx; call sub_4286f0 (eax = its result)

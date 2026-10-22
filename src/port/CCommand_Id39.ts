@@ -18,12 +18,12 @@ export class CCommand_Id39 extends CCommand_Id23 {
         //                     sub_43ab22 reads `word [ebp+8]`); ecx = [ebx+8] (world); call [vt+4]
         this.waypointA = this.world.getObjectById(this.targetIds[1]);   // 0x429390
         // 0x429393..0x42939e: push dword [[ebx+0x18]+4] (element [2], widened push); call world [vt+4]
-        const eax_2 = this.world.getObjectById(this.targetIds[2]);
-        this.waypointB = eax_2;              // 0x4293a1: mov dword [ebx+0x64], eax
+        const pointB = this.world.getObjectById(this.targetIds[2]);
+        this.waypointB = pointB;              // 0x4293a1: mov dword [ebx+0x64], eax
         if (this.waypointA === 0) {          // 0x4293a4..0x4293a8: cmp dword [ebx+0x60], 0; je 0x4293ae
           return 1;                           // 0x4293ae..0x4293b5: mov eax, 1; ret 4
         }
-        if (!eax_2) {                         // 0x4293aa..0x4293ac: test eax, eax; jne 0x4293b8
+        if (!pointB) {                         // 0x4293aa..0x4293ac: test eax, eax; jne 0x4293b8
           return 1;                           // 0x4293ae..0x4293b5
         }
       }
@@ -44,21 +44,21 @@ export class CCommand_Id39 extends CCommand_Id23 {
       } else {
         this.destination = this.waypointB;    // 0x4293f3..0x4293f6: [ebx+0x2c] = [ebx+0x64]
       }
-      const var_4 = new CPtr();     // [ebp-0x4] stack CPtr (decision X2 / X3)
-      const var_8 = new CPtr();     // [ebp-0x8] stack CPtr (decision X2 / X3)
-      const var_c = new CPtr();     // [ebp-0xc] stack CPtr (decision X2 / X3)
-      const eax_1 = getBaseTimeInterval();             // 0x4293f9: call sub_416790 (no inputs, returns 0x3c)
+      const wakePtr = new CPtr();     // [ebp-0x4] stack CPtr (decision X2 / X3)
+      const intervalPtr = new CPtr();     // [ebp-0x8] stack CPtr (decision X2 / X3)
+      const nowPtr = new CPtr();     // [ebp-0xc] stack CPtr (decision X2 / X3)
+      const interval = getBaseTimeInterval();             // 0x4293f9: call sub_416790 (no inputs, returns 0x3c)
       // 0x4293fe..0x429407: push eax; lea ecx,[ebp-8]; call sub_402cb0 (ret 4); push dword [eax]
       // (this dword stays on the stack as sub_402d20's 2nd cdecl arg)
-      const s1 = var_8.setValue(eax_1).value;
+      const intervalTime = intervalPtr.setValue(interval).value;
       // 0x429409..0x429415: lea eax,[ebp-0xc]; push eax; ecx = [ebx+8] (world); call sub_43c150 (ret 4); push dword [eax]
-      const s0 = this.world.copyGameTimeTo(var_c).value;
+      const nowTime = this.world.copyGameTimeTo(nowPtr).value;
       // 0x429417..0x42941c: call sub_402d20 (cdecl, returns s0 + s1); add esp, 8
-      const eax_3 = addGameTime(s0, s1);
+      const wakeTime = addGameTime(nowTime, intervalTime);
       // 0x42941f..0x429428: push eax; lea ecx,[ebp-4]; call sub_402cb0 (ret 4); push dword [eax]
-      const var_18 = var_4.setValue(eax_3).value;
+      const wakeAt = wakePtr.setValue(wakeTime).value;
       // 0x42942a..0x429433: push 0x3ea; push ebx; ecx = [ebx+8] (world); call sub_43af10 (ret 0xc)
-      return this.world.scheduleEvent(this, 0x3ea, var_18);  // 0x429438..0x42943c: eax = its result
+      return this.world.scheduleEvent(this, 0x3ea, wakeAt);  // 0x429438..0x42943c: eax = its result
     }
 
     // Original: sub_429450 at 0x429450
@@ -93,27 +93,27 @@ export class CCommand_Id39 extends CCommand_Id23 {
     // Original: sub_4292e0 at 0x4292e0
     // ctor: thiscall (this, world, s1, s2, s3), ret 0x10 (0x429372).
     /** Constructor (CCommand_Id39). */
-    initCommandId39(world: any, arg3: any, arg4: any, arg5: any): any {
+    initCommandId39(world: any, unit: any, firstPoint: any, secondPoint: any): any {
       // 0x4292ef..0x4292f1: push 3; push esi  (stay on the stack as sub_4284b0's 3rd/4th slots)
       // 0x4292f2..0x4292f6: ecx = esi; call [vt+0x12c] (CCharacter/CCop sub_424120, plain `ret` 0x424130: no stack slot)
       // s1 is always a CCharacter: the only caller (0x42c494) is sub_42c1f6 = CCharacter vt+0xc0, passing its own
       // `this` (esi). Building classes' slot +0x12c (sub_439320) is `ret 4` and would shift the slots, but is not reached.
-      const eax_1 = arg3.getHostObject();
+      const host = unit.getHostObject();
       // 0x4292fc..0x429302: push eax; push [ebp+8]; ecx = this; call sub_4284b0 (ret 0x10)
       //                     -> (world, s1->vt[0x12c](), s1, mode 3)
-      this.initCommandId23(world, eax_1, arg3, 3);
+      this.initCommandId23(world, host, unit, 3);
       setClass(this, CCommand_Id39);                // 0x429307: mov dword [ebx], 0x483e54
       CCommand.prototype.freeArgLists.call(this);                       // 0x42930d..0x42930f: ecx = ebx; free the three heap buffers
       CCommand.prototype.allocArgLists.call(this, 1, 3, 1);              // 0x429314..0x42931c: push 1; push 3; push 1; ecx = ebx (n14=1, n18=3, n1c=1)
-      const ax_1 = arg3.getObjectId();      // 0x429321..0x429325: ecx = esi; call [vt+8] (returns ax)
-      this.actorIds[0] = (ax_1 << 16) >> 16;   // 0x429328..0x42932b: mov word [[ebx+0x14]], ax
-      const ax_2 = arg5.getObjectId();      // 0x42932e..0x429332: ecx = edi; call [vt+8]
+      const unitId = unit.getObjectId();      // 0x429321..0x429325: ecx = esi; call [vt+8] (returns ax)
+      this.actorIds[0] = (unitId << 16) >> 16;   // 0x429328..0x42932b: mov word [[ebx+0x14]], ax
+      const secondId = secondPoint.getObjectId();      // 0x42932e..0x429332: ecx = edi; call [vt+8]
       // 0x429335..0x42933d: lea ecx,[ebx+0x18] (local alias, saved in [ebp-4]); mov word [[ebx+0x18]], ax
-      this.targetIds[0] = (ax_2 << 16) >> 16;
-      const ax_3 = arg4.getObjectId();    // 0x429340..0x429345: ecx = [ebp+0x10]; call [vt+8]
-      this.targetIds[1] = (ax_3 << 16) >> 16;   // 0x429348..0x42934d: mov word [[ebx+0x18]+2], ax
-      const ax_4 = arg5.getObjectId();      // 0x429351..0x429355: ecx = edi; call [vt+8]
-      this.targetIds[2] = (ax_4 << 16) >> 16;   // 0x429358..0x42935d: mov word [[ebx+0x18]+4], ax
+      this.targetIds[0] = (secondId << 16) >> 16;
+      const firstId = firstPoint.getObjectId();    // 0x429340..0x429345: ecx = [ebp+0x10]; call [vt+8]
+      this.targetIds[1] = (firstId << 16) >> 16;   // 0x429348..0x42934d: mov word [[ebx+0x18]+2], ax
+      const secondId2 = secondPoint.getObjectId();      // 0x429351..0x429355: ecx = edi; call [vt+8]
+      this.targetIds[2] = (secondId2 << 16) >> 16;   // 0x429358..0x42935d: mov word [[ebx+0x18]+4], ax
       this.params[0] = 3;                 // 0x429361..0x429364: mov dword [[ebx+0x1c]], 3
       return this;                            // 0x42936a: mov eax, ebx
     }

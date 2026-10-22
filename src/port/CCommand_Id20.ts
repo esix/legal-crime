@@ -12,17 +12,17 @@ export class CCommand_Id20 extends CCommand {
     // vtable slot +0x2c (Execute); thiscall (this, event), ret 4 (0x426ffb). s0 is never read.
     // PseudoC renders it as fastcall with no stack argument; the asm `ret 0x4` gives one stack slot.
     onTimerEvent(eventCode: any): any {
-      const esi = this.getIssuingPlayer();    // 0x426fa0..0x426fa7: ecx = ebx; call [vt+0x78] (GetPlayer); esi = eax
+      const player = this.getIssuingPlayer();    // 0x426fa0..0x426fa7: ecx = ebx; call [vt+0x78] (GetPlayer); esi = eax
       // 0x426fa9..0x426fb3: push dword [[ebx+0x18]] (int16 element, widened push; callee reads word);
       //                     ecx = [ebx+8] (world); call [vt+4]
-      const edi = this.world.getObjectById(this.targetIds[0]);   // 0x426fb6: edi = eax
+      const building = this.world.getObjectById(this.targetIds[0]);   // 0x426fb6: edi = eax
       // 0x426fb8..0x426fbc: ecx = edi; call [vt+0x174] (no stack args)
-      const eax_1 = edi.getBusinessPrice();
+      const price = building.getBusinessPrice();
       // 0x426fc2..0x426fc7: push eax; ecx = esi; call [vt+0x70]
-      if (esi.canAfford(eax_1)) {     // 0x426fca..0x426fcc: test eax, eax; je 0x426fe8
-        edi.setOwner(esi);           // 0x426fce..0x426fd3: push esi; ecx = edi; call [vt+0x74]
-        const eax_2 = edi.getBusinessPrice(); // 0x426fd6..0x426fda: ecx = edi; call [vt+0x174]
-        esi.spendMoney(eax_2);         // 0x426fe0..0x426fe5: push eax; ecx = esi; call [vt+0x6c]
+      if (player.canAfford(price)) {     // 0x426fca..0x426fcc: test eax, eax; je 0x426fe8
+        building.setOwner(player);           // 0x426fce..0x426fd3: push esi; ecx = edi; call [vt+0x74]
+        const price2 = building.getBusinessPrice(); // 0x426fd6..0x426fda: ecx = edi; call [vt+0x174]
+        player.spendMoney(price2);         // 0x426fe0..0x426fe5: push eax; ecx = esi; call [vt+0x6c]
       }
       this.finishCommand();                // 0x426fe8..0x426fec: ecx = ebx; call [vt+0x88]
       return 1;                               // 0x426ff2: mov eax, 1
@@ -55,8 +55,8 @@ export class CCommand_Id20 extends CCommand {
       this.initCommand(world);                 // 0x426f66..0x426f6b: push [ebp+8]; ecx = ebx; CCommand ctor(world)
       setClass(this, CCommand_Id20);                // 0x426f70: mov dword [ebx], 0x4838bc
       CCommand.prototype.allocArgLists.call(this, 0, 1, 0);              // 0x426f76..0x426f7e: push 0; push 1; push 0; ecx = ebx (AllocBuffers n14=0, n18=1, n1c=0)
-      const ax = target.getObjectId();      // 0x426f83..0x426f88: ecx = [ebp+0xc]; call [vt+8] (GetId16, returns ax)
-      this.targetIds[0] = (ax << 16) >> 16;  // 0x426f8b..0x426f8e: mov word [[ebx+0x18]], ax (int16 element)
+      const id = target.getObjectId();      // 0x426f83..0x426f88: ecx = [ebp+0xc]; call [vt+8] (GetId16, returns ax)
+      this.targetIds[0] = (id << 16) >> 16;  // 0x426f8b..0x426f8e: mov word [[ebx+0x18]], ax (int16 element)
       return this;                            // 0x426f91: mov eax, ebx
     }
 

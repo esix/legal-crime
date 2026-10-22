@@ -145,9 +145,9 @@ export class CApp {
     // thiscall (this), ret (0x408dae). Returns 0x3f3 / +0xe89c when +0xe89c > 0, else 0xa.
     /** Returns 1011 / frame-timer period (+0xe89c), or 10 when the period is not positive. */
     getTicksPerSecond(): any {
-        const var_4 = this.timerPeriodMs;    // 0x408d8c..0x408d94: mov eax, [eax+0xe89c]; mov [ebp-4], eax
-        if (var_4 > 0) {                    // 0x408d92: test eax, eax; 0x408d97: jle 0x408da6 (signed)
-            return idiv32(0x3f3, var_4, 0x408da2); // 0x408d99..0x408da2: mov eax, 0x3f3; mov ecx, [ebp-4]; cdq; idiv ecx
+        const periodMs = this.timerPeriodMs;    // 0x408d8c..0x408d94: mov eax, [eax+0xe89c]; mov [ebp-4], eax
+        if (periodMs > 0) {                    // 0x408d92: test eax, eax; 0x408d97: jle 0x408da6 (signed)
+            return idiv32(0x3f3, periodMs, 0x408da2); // 0x408d99..0x408da2: mov eax, 0x3f3; mov ecx, [ebp-4]; cdq; idiv ecx
         }
         return 0xa;                         // 0x408da6: mov eax, 0xa
     }
@@ -232,14 +232,14 @@ export class CApp {
     // _abi.json returns "ax-only".
     /** World callback: posts message 0x3e9 (code, value) to the main window unless code is 0x800. */
     forwardWorldNotify(value: any, code: any): any {
-        const ax = code & 0xffff;                                  // 0x419313: mov ax, word [ebp+0x10]
-        if (ax !== 0x800) {                                      // 0x419317: cmp ax, 0x800; je 0x419335
+        const code16 = code & 0xffff;                                  // 0x419313: mov ax, word [ebp+0x10]
+        if (code16 !== 0x800) {                                      // 0x419317: cmp ax, 0x800; je 0x419335
             // 0x41931d..0x41932f: push [ebp+0xc]; movsx ecx,ax; push ecx; push 0x3e9; push [0x477998]; call [0x401fb8]
-            const eax = PostMessageA(G.data_477998, 0x3e9, (ax << 16) >> 16, value);
+            const postResult = PostMessageA(G.data_477998, 0x3e9, (code16 << 16) >> 16, value);
             // UNVERIFIED: on this path ax holds the low word of PostMessageA's result (no caller uses it).
-            return eax & 0xffff;                                 // 0x419335..0x419336: pop ebp; ret
+            return postResult & 0xffff;                                 // 0x419335..0x419336: pop ebp; ret
         }
-        return ax;                                               // 0x419335..0x419336: pop ebp; ret (ax = s2 low word)
+        return code16;                                               // 0x419335..0x419336: pop ebp; ret (ax = s2 low word)
     }
 
     // Original: sub_419337 at 0x419337
@@ -260,34 +260,34 @@ export class CApp {
         this.directDraw = 0;                                  // 0x4193a4: mov dword [ebx], 0
         this.primarySurface = 0;                                  // 0x4193aa: mov dword [ebx+0x4], 0
         this.backBuffer = 0;                                  // 0x4193b1: mov dword [ebx+0x8], 0
-        const eax = 0;                                      // 0x4193b8: xor eax, eax
-        this.isActive = eax;                                // 0x4193ba
-        this.arrowCursor = eax;                               // 0x4193bd
-        this.gotoCursor = eax;                               // 0x4193c0
-        this.attackCursor = eax;                               // 0x4193c3
-        this.protectCursor = eax;                               // 0x4193c6
-        this.mainMenu = eax;                               // 0x4193c9
-        this.creditsScreen = eax;                               // 0x4193cc
-        this.preferencesScreen = eax;                               // 0x4193cf
-        this.newGameScreen = eax;                               // 0x4193d2
-        this.joinGameScreen = eax;                               // 0x4193d5
-        this.startNetScreen = eax;                               // 0x4193d8
-        this.gameEndScreen = eax;                               // 0x4193db
-        this.scenarioScreen = eax;                               // 0x4193de
-        this.isInGame = eax;                               // 0x4193e1
-        this.gameScreen = eax;                               // 0x4193e4
-        this.videoPlayer = eax;                               // 0x4193e7
-        this.font14 = eax;                               // 0x4193ea
-        this.font16 = eax;                               // 0x4193ed
-        this.font24Bold = eax;                               // 0x4193f0
-        this.font16Bold = eax;                               // 0x4193f3
-        this.font28Bold = eax;                               // 0x4193f6
-        this.listCommunication = eax;                               // 0x4193f9
-        this.world = eax;                             // 0x4193fc
-        this.cursorIndex = eax;                               // 0x419402
-        this.directSound = eax;                               // 0x419405
-        this.focusedWidget = eax;                             // 0x41940b
-        this.hasGameStarted = eax;                             // 0x419411
+        const zeroVal = 0;                                      // 0x4193b8: xor eax, eax
+        this.isActive = zeroVal;                                // 0x4193ba
+        this.arrowCursor = zeroVal;                               // 0x4193bd
+        this.gotoCursor = zeroVal;                               // 0x4193c0
+        this.attackCursor = zeroVal;                               // 0x4193c3
+        this.protectCursor = zeroVal;                               // 0x4193c6
+        this.mainMenu = zeroVal;                               // 0x4193c9
+        this.creditsScreen = zeroVal;                               // 0x4193cc
+        this.preferencesScreen = zeroVal;                               // 0x4193cf
+        this.newGameScreen = zeroVal;                               // 0x4193d2
+        this.joinGameScreen = zeroVal;                               // 0x4193d5
+        this.startNetScreen = zeroVal;                               // 0x4193d8
+        this.gameEndScreen = zeroVal;                               // 0x4193db
+        this.scenarioScreen = zeroVal;                               // 0x4193de
+        this.isInGame = zeroVal;                               // 0x4193e1
+        this.gameScreen = zeroVal;                               // 0x4193e4
+        this.videoPlayer = zeroVal;                               // 0x4193e7
+        this.font14 = zeroVal;                               // 0x4193ea
+        this.font16 = zeroVal;                               // 0x4193ed
+        this.font24Bold = zeroVal;                               // 0x4193f0
+        this.font16Bold = zeroVal;                               // 0x4193f3
+        this.font28Bold = zeroVal;                               // 0x4193f6
+        this.listCommunication = zeroVal;                               // 0x4193f9
+        this.world = zeroVal;                             // 0x4193fc
+        this.cursorIndex = zeroVal;                               // 0x419402
+        this.directSound = zeroVal;                               // 0x419405
+        this.focusedWidget = zeroVal;                             // 0x41940b
+        this.hasGameStarted = zeroVal;                             // 0x419411
         this.lastHousekeepingTick = readTickCount() | 0;                  // 0x419417..0x41941c: call 0x408b87 (GetTickCount); mov [ebx+0x7c], eax
         this.isJoinPending = 0;                                 // 0x41941f
         this.joinViaServer = 0;                                 // 0x419429
@@ -305,9 +305,9 @@ export class CApp {
         this.avgFrameMs = 0x32;                            // 0x4194a1: mov dword [ebx+0xe898], 0x32
         this.licenceScreen = 0;                               // 0x4194ab
         this.hasWon = 0;                               // 0x4194b5
-        const eax_2 = 0xa;                                  // 0x4194bf: mov eax, 0xa
-        this.soundVolume = eax_2;                          // 0x4194c4
-        this.musicVolume = eax_2;                          // 0x4194ca
+        const defaultVolume = 0xa;                                  // 0x4194bf: mov eax, 0xa
+        this.soundVolume = defaultVolume;                          // 0x4194c4
+        this.musicVolume = defaultVolume;                          // 0x4194ca
         this.lastAnnounceTick = -10000;                         // 0x4194d0: mov dword [ebx+0x10808], 0xffffd8f0
         this.hostPort = 0x2a08;                            // 0x4194da: mov word [ebx+0xd0], 0x2a08
         this.isCharTranslationOn = 0;                              // 0x4194e3: mov dword [ebx+0x1080c], 0
@@ -338,8 +338,8 @@ export class CApp {
         // +0xe0 (comm object, polymorphic): 0x419579..0x41958f
         if (this.gameComm) {                               // 0x419579..0x419581: test eax, eax; je 0x419599
             if (this.gameComm) {                           // 0x419583..0x419585: test eax, eax; je 0x41958f
-                const eax = this.gameComm;
-                eax.destroy(1);                    // 0x419587..0x41958d: push 1; mov ecx, eax; call [vt+0] (deleting dtor)
+                const obj = this.gameComm;
+                obj.destroy(1);                    // 0x419587..0x41958d: push 1; mov ecx, eax; call [vt+0] (deleting dtor)
             }
             this.gameComm = 0;                             // 0x41958f
         }
@@ -374,8 +374,8 @@ export class CApp {
         }
         // +0xe4 IDirectSound: Release (vt+8)
         if (this.directSound) {                               // 0x419630..0x419638
-            const eax = this.directSound;
-            eax.release();                           // 0x41963a..0x41963d: push eax; mov eax, [eax]; call [eax+0x8]
+            const obj = this.directSound;
+            obj.release();                           // 0x41963a..0x41963d: push eax; mov eax, [eax]; call [eax+0x8]
             this.directSound = 0;                             // 0x419640
         }
         if (this.directDraw !== 0) {                          // 0x41964a: cmp dword [ebx], 0; je 0x419851
@@ -469,13 +469,13 @@ export class CApp {
             }
             // +0x4 primary surface: Release (vt+8)
             if (this.primarySurface) {                            // 0x41982f..0x419834
-                const eax = this.primarySurface;
-                eax.release();                       // 0x419836..0x419839: push eax; mov eax, [eax]; call [eax+0x8]
+                const obj = this.primarySurface;
+                obj.release();                       // 0x419836..0x419839: push eax; mov eax, [eax]; call [eax+0x8]
                 this.primarySurface = 0;                          // 0x41983c
             }
             // +0x0 IDirectDraw: Release (vt+8), no NULL test (guarded by 0x41964a)
-            const eax = this.directDraw;                      // 0x419843: mov eax, [ebx]
-            eax.release();                           // 0x419845..0x419848: push eax; mov eax, [eax]; call [eax+0x8]
+            const obj = this.directDraw;                      // 0x419843: mov eax, [ebx]
+            obj.release();                           // 0x419845..0x419848: push eax; mov eax, [eax]; call [eax+0x8]
             this.directDraw = 0;                              // 0x41984b: mov dword [ebx], 0
         }
         // Embedded member dtors, reverse construction order: 0x419851..0x419896
@@ -498,54 +498,54 @@ export class CApp {
         if (this.syncPhaseSamples < 0xf) {                       // 0x4198ab: cmp dword [ebx+0xe8ac], 0xf; jl 0x4199e8 (signed)
             return;                                         // eax not set: original returns caller's stale eax
         }
-        const var_4 = this.frameSamples;                     // 0x4198b8..0x4198c1: mov eax, [ebx+0xe8b0]; mov [ebp-4], eax
-        if (var_4 > 0xa) {                                  // 0x4198be..0x4198c4: cmp eax, 0xa; jle 0x4198df (signed)
-            const esi = idiv32(this.frameTimeSum, var_4, 0x4198d0); // 0x4198c6..0x4198d2: mov eax, [ebx+0xe8a4]; mov ecx, [ebp-4]; cdq; idiv ecx
-            if (esi > 0x32) {                               // 0x4198d4: cmp esi, 0x32; jle 0x4198df (signed)
-                this.avgFrameMs = esi;                     // 0x4198d9: mov [ebx+0xe898], esi
+        const frameCount = this.frameSamples;                     // 0x4198b8..0x4198c1: mov eax, [ebx+0xe8b0]; mov [ebp-4], eax
+        if (frameCount > 0xa) {                                  // 0x4198be..0x4198c4: cmp eax, 0xa; jle 0x4198df (signed)
+            const avgMs = idiv32(this.frameTimeSum, frameCount, 0x4198d0); // 0x4198c6..0x4198d2: mov eax, [ebx+0xe8a4]; mov ecx, [ebp-4]; cdq; idiv ecx
+            if (avgMs > 0x32) {                               // 0x4198d4: cmp esi, 0x32; jle 0x4198df (signed)
+                this.avgFrameMs = avgMs;                     // 0x4198d9: mov [ebx+0xe898], esi
             }
         }
-        const var_8 = this.timerPeriodMs;                     // 0x4198df..0x4198e5: mov eax, [ebx+0xe89c]; mov [ebp-8], eax
-        let eax: any = this.schedulerTimeSum;                         // 0x4198e8: mov eax, [ebx+0xe8a0]
-        if (eax > 0xa) {                                    // 0x4198ee..0x4198f1: cmp eax, 0xa; jle 0x419984 (signed)
-            let esi: any = idiv32(eax, this.syncPhaseSamples, 0x4198f8); // 0x4198f7..0x4198fe: cdq; idiv dword [ebx+0xe8ac]; mov esi, eax
-            if (esi > 0xf) {                                // 0x419900..0x419903: cmp esi, 0xf; jle 0x41992c (signed)
+        const oldPeriod = this.timerPeriodMs;                     // 0x4198df..0x4198e5: mov eax, [ebx+0xe89c]; mov [ebp-8], eax
+        let value: any = this.schedulerTimeSum;                         // 0x4198e8: mov eax, [ebx+0xe8a0]
+        if (value > 0xa) {                                    // 0x4198ee..0x4198f1: cmp eax, 0xa; jle 0x419984 (signed)
+            let avgMs: any = idiv32(value, this.syncPhaseSamples, 0x4198f8); // 0x4198f7..0x4198fe: cdq; idiv dword [ebx+0xe8ac]; mov esi, eax
+            if (avgMs > 0xf) {                                // 0x419900..0x419903: cmp esi, 0xf; jle 0x41992c (signed)
                 // 0x419905..0x419910: mov eax, 0x3e8; lea ecx, [esi+0x32]; sub eax, ecx; cdq; idiv dword [ebx+0xe898]
-                let edi: any = idiv32((0x3e8 - ((esi + 0x32) | 0)) | 0, this.avgFrameMs, 0x419910);
-                if (edi < 1) {                              // 0x419918..0x41991f: mov ecx, 1; cmp edi, ecx; jge 0x419923
-                    edi = 1;                                // 0x419921: mov edi, ecx
+                let divisor: any = idiv32((0x3e8 - ((avgMs + 0x32) | 0)) | 0, this.avgFrameMs, 0x419910);
+                if (divisor < 1) {                              // 0x419918..0x41991f: mov ecx, 1; cmp edi, ecx; jge 0x419923
+                    divisor = 1;                                // 0x419921: mov edi, ecx
                 }
-                esi = idiv32(esi, edi, 0x419928);           // 0x419923..0x41992a: mov ecx, edi; mov eax, esi; cdq; idiv ecx; mov esi, eax
+                avgMs = idiv32(avgMs, divisor, 0x419928);           // 0x419923..0x41992a: mov ecx, edi; mov eax, esi; cdq; idiv ecx; mov esi, eax
             }
-            if (esi < 0xa) {                                // 0x41992c..0x419933: mov ecx, 0xa; cmp esi, ecx; jge 0x419937
-                esi = 0xa;                                  // 0x419935: mov esi, ecx
+            if (avgMs < 0xa) {                                // 0x41992c..0x419933: mov ecx, 0xa; cmp esi, ecx; jge 0x419937
+                avgMs = 0xa;                                  // 0x419935: mov esi, ecx
             }
-            this.schedulerStepMs = esi;                         // 0x419937: mov [ebx+0xe894], esi
-            const ecx = (((this.avgFrameMs + esi) | 0) + 0xa) | 0; // 0x41993d..0x419945: mov ecx, [ebx+0xe898]; add ecx, esi; add ecx, 0xa
-            this.timerPeriodMs = ecx;                         // 0x419948: mov [ebx+0xe89c], ecx
-            if (ecx < 0x65) {                               // 0x41994e..0x419955: mov edx, 0x65; cmp ecx, edx; jge 0x41995d
+            this.schedulerStepMs = avgMs;                         // 0x419937: mov [ebx+0xe894], esi
+            const period = (((this.avgFrameMs + avgMs) | 0) + 0xa) | 0; // 0x41993d..0x419945: mov ecx, [ebx+0xe898]; add ecx, esi; add ecx, 0xa
+            this.timerPeriodMs = period;                         // 0x419948: mov [ebx+0xe89c], ecx
+            if (period < 0x65) {                               // 0x41994e..0x419955: mov edx, 0x65; cmp ecx, edx; jge 0x41995d
                 this.timerPeriodMs = 0x65;                    // 0x419957: mov [ebx+0xe89c], edx
             }
-            let esi_2: any = idiv32(0x3f3, this.timerPeriodMs, 0x419963); // 0x41995d..0x419969: mov eax, 0x3f3; cdq; idiv dword [ebx+0xe89c]; mov esi, eax
-            if (esi_2 < 3) {                                // 0x41996b..0x419972: mov ecx, 3; cmp esi, ecx; jge 0x419976
-                esi_2 = 3;                                  // 0x419974: mov esi, ecx
+            let ticksPerSec: any = idiv32(0x3f3, this.timerPeriodMs, 0x419963); // 0x41995d..0x419969: mov eax, 0x3f3; cdq; idiv dword [ebx+0xe89c]; mov esi, eax
+            if (ticksPerSec < 3) {                                // 0x41996b..0x419972: mov ecx, 3; cmp esi, ecx; jge 0x419976
+                ticksPerSec = 3;                                  // 0x419974: mov esi, ecx
             }
-            this.timerPeriodMs = idiv32(0x3f3, esi_2, 0x41997c); // 0x419976..0x41997e: mov eax, 0x3f3; cdq; idiv esi; mov [ebx+0xe89c], eax
+            this.timerPeriodMs = idiv32(0x3f3, ticksPerSec, 0x41997c); // 0x419976..0x41997e: mov eax, 0x3f3; cdq; idiv esi; mov [ebx+0xe89c], eax
         }
         if (this.schedulerTimeSum === 0) {                       // 0x419984..0x41998b: cmp dword [ebx+0xe8a0], 0; jne 0x419997
             this.timerPeriodMs = 0x64;                        // 0x41998d: mov dword [ebx+0xe89c], 0x64
         }
-        eax = 0;                                            // 0x419997: xor eax, eax
-        this.schedulerTimeSum = eax;                             // 0x419999
-        this.frameTimeSum = eax;                             // 0x41999f
-        this.syncPhaseSamples = eax;                             // 0x4199a5
-        this.frameSamples = eax;                             // 0x4199ab
-        if (G.data_477998 === eax) {                        // 0x4199b1: cmp dword [0x477998], eax (HWND); je 0x4199e8
-            return eax;
+        value = 0;                                            // 0x419997: xor eax, eax
+        this.schedulerTimeSum = value;                             // 0x419999
+        this.frameTimeSum = value;                             // 0x41999f
+        this.syncPhaseSamples = value;                             // 0x4199a5
+        this.frameSamples = value;                             // 0x4199ab
+        if (G.data_477998 === value) {                        // 0x4199b1: cmp dword [0x477998], eax (HWND); je 0x4199e8
+            return value;
         }
-        eax = this.timerPeriodMs;                             // 0x4199b9: mov eax, [ebx+0xe89c]
-        if (eax === var_8) {                                // 0x4199bf: cmp eax, [ebp-8]; je 0x4199e8
-            return eax;
+        value = this.timerPeriodMs;                             // 0x4199b9: mov eax, [ebx+0xe89c]
+        if (value === oldPeriod) {                                // 0x4199bf: cmp eax, [ebp-8]; je 0x4199e8
+            return value;
         }
         KillTimer(G.data_477998, 1);                        // 0x4199c4..0x4199cc: push 1; push [0x477998]; call [0x401f8c] KillTimer
         // 0x4199d2..0x4199e2: push 0; push [ebx+0xe89c]; push 1; push [0x477998]; call [0x401fac] SetTimer
@@ -559,25 +559,25 @@ export class CApp {
     handleCreditsClick(hwnd: any, x: any, y: any): any {
         // 0x4199f8..0x419a06: push [ebp+0x10]; push [ebp+0xc]; lea eax, [ebx+0x28]; mov ecx, [eax]; call 0x4076c0 (ret 8)
         // No NULL test of +0x28 before the call.
-        let eax: any = this.creditsScreen.handleClick(x, y);
-        if (eax !== 1) {                                    // 0x419a0b..0x419a12: mov ecx, 1; cmp eax, ecx; jne 0x419a8a
-            return eax;                                     // 0x419a8a..0x419a8f: ret 0xc
+        let res: any = this.creditsScreen.handleClick(x, y);
+        if (res !== 1) {                                    // 0x419a0b..0x419a12: mov ecx, 1; cmp eax, ecx; jne 0x419a8a
+            return res;                                     // 0x419a8a..0x419a8f: ret 0xc
         }
         // 0x419a14..0x419a1b: push 0; push 0; push ecx (=1); mov ecx, ebx; call 0x419c00 (ret 0xc)
         this.clearScreen(1, 0, 0);
         // 0x419a20..0x419a40: delete +0x28 (C407300)
-        const edx = this.creditsScreen;                         // 0x419a20..0x419a23: mov ecx, [ebp-4]; mov edx, [ecx]
-        if (edx) {                                          // 0x419a25..0x419a27: test edx, edx; je 0x419a3d
-            edx.releaseSurfaces();                                // 0x419a29..0x419a2b: mov ecx, edx; call 0x407397
+        const credits = this.creditsScreen;                         // 0x419a20..0x419a23: mov ecx, [ebp-4]; mov edx, [ecx]
+        if (credits) {                                          // 0x419a25..0x419a27: test edx, edx; je 0x419a3d
+            credits.releaseSurfaces();                                // 0x419a29..0x419a2b: mov ecx, edx; call 0x407397
             crtOperatorDelete(this.creditsScreen);                     // 0x419a30..0x419a35: push dword [ecx]; call operator delete
         }
         this.creditsScreen = 0;                                 // 0x419a3d..0x419a40: mov dword [ecx], 0
-        let esi: any = new C408ea0().initMainMenu();                         // 0x419a46..0x419a50: push 0x40; call operator new; mov esi, eax
-        this.mainMenu = esi;                               // 0x419a5f: mov [ebx+0x24], esi
-        if (esi) {                                          // 0x419a62..0x419a64: test esi, esi; je 0x419a73
-            eax = esi.openScreen(this.directDraw);           // 0x419a66..0x419a6a: push dword [ebx]; mov ecx, esi; call 0x408f60 (ret 4)
-            if (eax !== 0) {                                // 0x419a6f..0x419a71: test eax, eax; jne 0x419a8a
-                return eax;                                 // 0x419a8a..0x419a8f: ret 0xc
+        let menu: any = new C408ea0().initMainMenu();                         // 0x419a46..0x419a50: push 0x40; call operator new; mov esi, eax
+        this.mainMenu = menu;                               // 0x419a5f: mov [ebx+0x24], esi
+        if (menu) {                                          // 0x419a62..0x419a64: test esi, esi; je 0x419a73
+            res = menu.openScreen(this.directDraw);           // 0x419a66..0x419a6a: push dword [ebx]; mov ecx, esi; call 0x408f60 (ret 4)
+            if (res !== 0) {                                // 0x419a6f..0x419a71: test eax, eax; jne 0x419a8a
+                return res;                                 // 0x419a8a..0x419a8f: ret 0xc
             }
         }
         // 0x419a73..0x419a7c: push 0; push 0; push 0x10 (WM_CLOSE); push [ebp+8]; call [0x401fb8] PostMessageA
@@ -593,51 +593,51 @@ export class CApp {
         // [ebp-0x70] DDBLTFX local (0x64 bytes): dwSize at +0x0, dwFillColor at +0x50 ([ebp-0x20]).
         // UNVERIFIED: the other DDBLTFX members are uninitialised stack in the original (never written here);
         // they are 0 in the port (§12d: keep the zero).
-        const var_70 = zeroInit({}, 'W32_DDBLTFX');
-        var_70.field_0x0 = 0x64;                            // 0x419c0e: mov dword [ebp-0x70], 0x64
-        var_70.field_0x50 = 0;                              // 0x419c15: mov dword [ebp-0x20], 0
+        const bltFx = zeroInit({}, 'W32_DDBLTFX');
+        bltFx.field_0x0 = 0x64;                            // 0x419c0e: mov dword [ebp-0x70], 0x64
+        bltFx.field_0x50 = 0;                              // 0x419c15: mov dword [ebp-0x20], 0
         // 0x419c1c..0x419c31: push &fx; push 0x1000400 (DDBLT_COLORFILL|DDBLT_WAIT); push 0; push 0; push 0;
         // mov ecx, [ebx+0x8]; push ecx; call [vt+0x14] (IDirectDrawSurface::Blt)
-        let ecx: any = this.backBuffer;
-        let eax: any = ecx.blt(0, 0, 0, 0x1000400, var_70);
+        let surface: any = this.backBuffer;
+        let res: any = surface.blt(0, 0, 0, 0x1000400, bltFx);
         if (present === 0) {                                   // 0x419c34..0x419c38: cmp dword [ebp+8], 0; je 0x419cf5
-            return eax;
+            return res;
         }
-        const var_c = localRef(0);                          // [ebp-0xc] HDC out-param
-        ecx = this.backBuffer;                                // 0x419c3e..0x419c45: lea ecx, [ebp-0xc]; push ecx; mov ecx, [ebx+0x8]; push ecx
-        eax = ecx.getDC(var_c);                 // 0x419c46..0x419c48: call [vt+0x44] (GetDC)
-        if (eax === 0) {                                    // 0x419c4b..0x419c4d: test eax, eax; jne 0x419cc5
+        const hdc = localRef(0);                          // [ebp-0xc] HDC out-param
+        surface = this.backBuffer;                                // 0x419c3e..0x419c45: lea ecx, [ebp-0xc]; push ecx; mov ecx, [ebx+0x8]; push ecx
+        res = surface.getDC(hdc);                 // 0x419c46..0x419c48: call [vt+0x44] (GetDC)
+        if (res === 0) {                                    // 0x419c4b..0x419c4d: test eax, eax; jne 0x419cc5
             if (message) {                                      // 0x419c4f..0x419c51: test esi, esi; je 0x419cb9
                 // 0x419c53..0x419c5b: push 2; mov ecx, [0x477994]; call 0x41ab73 (ret 4)
-                eax = G.data_477994.getFont(2);
-                const edi = SelectObject(var_c.get(), eax); // 0x419c60..0x419c6a: push eax; push [ebp-0xc]; call [0x401f70] SelectObject; mov edi, eax
+                res = G.data_477994.getFont(2);
+                const oldFont = SelectObject(hdc.get(), res); // 0x419c60..0x419c6a: push eax; push [ebp-0xc]; call [0x401f70] SelectObject; mov edi, eax
                 // [ebp-0x8],[ebp-0x4]: SIZE local for GetTextExtentPoint32A (cx at +0x0, cy at +0x4).
                 // Uninitialised stack in the original; GetTextExtentPoint32A writes it before the read at 0x419c92.
-                const var_8 = zeroInit({}, 'W32_SIZE');
+                const textSize = zeroInit({}, 'W32_SIZE');
                 // 0x419c6c..0x419c76: lea ecx, [ebp-8]; push ecx; push esi; call strlen; add esp, 4
-                eax = strlen(message);
+                res = strlen(message);
                 // 0x419c79..0x419c7e: push eax; push esi; push [ebp-0xc]; call [0x401f74] GetTextExtentPoint32A
                 // (the &size pushed at 0x419c6f is its 4th argument)
-                GetTextExtentPoint32A(var_c.get(), message, eax, var_8);
-                SelectObject(var_c.get(), edi);             // 0x419c84..0x419c88: push edi; push [ebp-0xc]; call [0x401f70] SelectObject
+                GetTextExtentPoint32A(hdc.get(), message, res, textSize);
+                SelectObject(hdc.get(), oldFont);             // 0x419c84..0x419c88: push edi; push [ebp-0xc]; call [0x401f70] SelectObject
                 // 0x419c8e..0x419caf: push 2; push 2; push cx+0xa; push 0x122; push 0x190 - cx/2; push esi; push [ebp-0xc]
-                const s4 = (var_8.field_0x0 + 0xa) | 0;     // 0x419c92..0x419c95: mov ecx, [ebp-8]; add ecx, 0xa
+                const boxW = (textSize.field_0x0 + 0xa) | 0;     // 0x419c92..0x419c95: mov ecx, [ebp-8]; add ecx, 0xa
                 // 0x419c9e..0x419cab: mov ecx, 0x190; mov eax, [ebp-8]; cdq; sub eax, edx; sar eax; sub ecx, eax
-                const half = (var_8.field_0x0 - (var_8.field_0x0 >> 31)) >> 1;
-                const s2 = (0x190 - half) | 0;
+                const half = (textSize.field_0x0 - (textSize.field_0x0 >> 31)) >> 1;
+                const textX = (0x190 - half) | 0;
                 // 0x419cb2..0x419cb4: mov ecx, ebx; call 0x41a648 (ret 0x1c; ecx not read by the callee)
-                drawShadowedTextAligned(var_c.get(), message, s2, 0x122, s4, 2, 2);
+                drawShadowedTextAligned(hdc.get(), message, textX, 0x122, boxW, 2, 2);
             }
             // 0x419cb9..0x419cc2: push [ebp-0xc]; mov eax, [ebx+0x8]; push eax; call [vt+0x68] (ReleaseDC)
-            const eax_r = this.backBuffer;
-            eax_r.releaseDC(var_c.get());
+            const dcSurface = this.backBuffer;
+            dcSurface.releaseDC(hdc.get());
         }
         this.flipPrimarySurface();                                    // 0x419cc5..0x419cc7: mov ecx, ebx; call 0x41ea50
         // 0x419ccc..0x419ce1: push &fx; push 0x1000400; push 0; push 0; push 0; push [ebx+0x8]; call [vt+0x14] (Blt)
-        const eax_b = this.backBuffer;
-        eax = eax_b.blt(0, 0, 0, 0x1000400, var_70);
+        const fillSurface = this.backBuffer;
+        res = fillSurface.blt(0, 0, 0, 0x1000400, bltFx);
         if (pause === 0) {                                   // 0x419ce4..0x419ce8: cmp dword [ebp+0x10], 0; je 0x419cf5
-            return eax;
+            return res;
         }
         return Sleep(0x3e8);                                // 0x419cea..0x419cef: push 0x3e8; call [0x401f14] Sleep
     }
@@ -647,32 +647,32 @@ export class CApp {
     // CBuffer256 allocation fails.
     /** Deletes game/net screens and the world (and the comm object unless keepComm). */
     teardownGameSession(keepComm: any): any {
-        let edi: any = -1;                                       // 0x419d0b: mov edi, 0xffffffff
-        let var_44: any = edi;                                   // 0x419d10: mov [ebp-0x44], edi
+        let gameKey: any = -1;                                       // 0x419d0b: mov edi, 0xffffffff
+        let peerId: any = gameKey;                                   // 0x419d10: mov [ebp-0x44], edi
         if (this.isHost !== 0) {                       // 0x419d13: cmp dword [ebx+0xd87c], 0; je 0x419e39
             this.clearScreen(1, 0, 0);                       // 0x419d20..0x419d28: push 0; push 0; push 1; mov ecx, ebx; call 0x419c00
             // 0x419d2d..0x419d3a: lea ecx, [ebx+0xe0]; mov edx, [ecx]; test edx, edx; je 0x419d63
             if (this.gameComm && keepComm === 0) {             // 0x419d3c: cmp dword [ebp+8], 0; jne 0x419d63
-                const edx = this.gameComm;
-                edx.stop();                      // 0x419d42..0x419d46: mov ecx, edx; mov edx, [ecx]; call [edx+0x24]
-                const edx_2 = this.gameComm;               // 0x419d49..0x419d4c: mov ecx, [ebp-0x40]; mov edx, [ecx]
-                if (edx_2) {                                // 0x419d4e: test edx, edx; je 0x419d5a
-                    edx_2.destroy(1);            // 0x419d52..0x419d58: push 1; mov ecx, edx; mov edx, [ecx]; call [edx]
+                const hostComm = this.gameComm;
+                hostComm.stop();                      // 0x419d42..0x419d46: mov ecx, edx; mov edx, [ecx]; call [edx+0x24]
+                const hostComm2 = this.gameComm;               // 0x419d49..0x419d4c: mov ecx, [ebp-0x40]; mov edx, [ecx]
+                if (hostComm2) {                                // 0x419d4e: test edx, edx; je 0x419d5a
+                    hostComm2.destroy(1);            // 0x419d52..0x419d58: push 1; mov ecx, edx; mov edx, [ecx]; call [edx]
                 }
                 this.gameComm = 0;                         // 0x419d5a..0x419d5d: mov dword [ecx], 0
             }
             if (this.newGameScreen) {                           // 0x419d63..0x419d68: mov ecx, [ebx+0x30]; test ecx, ecx; je 0x419d7c
-                edi = this.newGameScreen.getRegisteredGameKey();           // 0x419d6a..0x419d6f: call 0x41eef0; mov edi, eax
-                var_44 = this.newGameScreen.getRegisteredPeerId();        // 0x419d71..0x419d79: mov ecx, [ebx+0x30]; call 0x41ef10; mov [ebp-0x44], eax
+                gameKey = this.newGameScreen.getRegisteredGameKey();           // 0x419d6a..0x419d6f: call 0x41eef0; mov edi, eax
+                peerId = this.newGameScreen.getRegisteredPeerId();        // 0x419d71..0x419d79: mov ecx, [ebx+0x30]; call 0x41ef10; mov [ebp-0x44], eax
             }
             // 0x419d7c..0x419d93: mov ecx, -1; cmp edi, ecx; je; cmp [ebp-0x44], ecx; je; mov ecx, ebx; call 0x41ef30; test eax, eax; je 0x419dda
-            if (edi !== -1 && var_44 !== -1 && this.hasServerReply() !== 0) {
-                let esi: any = new CBuffer256().initBuffer256();                // 0x419d95..0x419da2: push 0x11c; call operator new; add esp, 4; mov esi, eax
-                if (!esi) {                                 // 0x419db1..0x419db3: test esi, esi; jne 0x419dc3
+            if (gameKey !== -1 && peerId !== -1 && this.hasServerReply() !== 0) {
+                let packet: any = new CBuffer256().initBuffer256();                // 0x419d95..0x419da2: push 0x11c; call operator new; add esp, 4; mov esi, eax
+                if (!packet) {                                 // 0x419db1..0x419db3: test esi, esi; jne 0x419dc3
                     return 1;                               // 0x419db5: mov eax, 1; ret 4
                 }
-                esi.buildMsg7b(var_44, edi);               // 0x419dc3..0x419dc9: push edi; push [ebp-0x44]; mov ecx, esi; call 0x43f328
-                this.packetQueue.enqueuePacket(esi);         // 0x419dce..0x419dd5: push esi; lea ecx, [ebx+0x107d8]; call 0x4611f3
+                packet.buildMsg7b(peerId, gameKey);               // 0x419dc3..0x419dc9: push edi; push [ebp-0x44]; mov ecx, esi; call 0x43f328
+                this.packetQueue.enqueuePacket(packet);         // 0x419dce..0x419dd5: push esi; lea ecx, [ebx+0x107d8]; call 0x4611f3
             }
             // +0x4c (CGameScreen): 0x419dda..0x419dff
             if (this.gameScreen) {                           // 0x419dda..0x419de4: lea eax, [ebx+0x4c]; mov ecx, [eax]; test; je 0x419e05
@@ -695,11 +695,11 @@ export class CApp {
             this.clearScreen(1, 0, 0);                       // 0x419e39..0x419e41: push 0; push 0; push 1; mov ecx, ebx; call 0x419c00
             // 0x419e46..0x419e53: lea eax, [ebx+0xe0]; mov ecx, [eax]; test ecx, ecx; je 0x419e78
             if (this.gameComm && keepComm === 0) {             // 0x419e55: cmp dword [ebp+8], 0; jne 0x419e78
-                const ecx = this.gameComm;
-                ecx.stop();                      // 0x419e5b..0x419e5d: mov edx, [ecx]; call [edx+0x24]
-                const ecx_2 = this.gameComm;               // 0x419e60..0x419e63: mov eax, [ebp-0x20]; mov ecx, [eax]
-                if (ecx_2) {                                // 0x419e65: test ecx, ecx; je 0x419e6f
-                    ecx_2.destroy(1);            // 0x419e69..0x419e6d: push 1; mov edx, [ecx]; call [edx]
+                const joinComm = this.gameComm;
+                joinComm.stop();                      // 0x419e5b..0x419e5d: mov edx, [ecx]; call [edx+0x24]
+                const joinComm2 = this.gameComm;               // 0x419e60..0x419e63: mov eax, [ebp-0x20]; mov ecx, [eax]
+                if (joinComm2) {                                // 0x419e65: test ecx, ecx; je 0x419e6f
+                    joinComm2.destroy(1);            // 0x419e69..0x419e6d: push 1; mov edx, [ecx]; call [edx]
                 }
                 this.gameComm = 0;                         // 0x419e6f..0x419e72: mov dword [eax], 0
             }
@@ -728,10 +728,10 @@ export class CApp {
             }
             this.world = 0;                           // 0x419ef3..0x419ef6: mov dword [eax], 0
         }
-        const eax = 0;                                      // 0x419efc: xor eax, eax
-        this.hasGameStarted = eax;                             // 0x419efe: mov [ebx+0xd880], eax
-        this.isInGame = eax;                               // 0x419f04: mov [ebx+0x48], eax
-        return eax;                                         // 0x419f0d: ret 4 (eax = 0)
+        const zero = 0;                                      // 0x419efc: xor eax, eax
+        this.hasGameStarted = zero;                             // 0x419efe: mov [ebx+0xd880], eax
+        this.isInGame = zero;                               // 0x419f04: mov [ebx+0x48], eax
+        return zero;                                         // 0x419f0d: ret 4 (eax = 0)
     }
 
     // Original: sub_419f10 at 0x419f10
@@ -761,25 +761,25 @@ export class CApp {
         }
         // WNDCLASSA at [ebp-0xa4]..[ebp-0x7d] (0x28 bytes; _layouts_extra.json W32_WNDCLASSA, winuser.h offsets, §12d).
         // Every field is written (0x419fda..0x41a043) before RegisterClassA.
-        const var_a4 = zeroInit({}, 'W32_WNDCLASSA');
-        var_a4.field_0x0 = 3;                               // 0x419fda: mov dword [ebp-0xa4], 3 (style)
-        var_a4.field_0x4 = 0x4192b0;                        // 0x419fe4..0x419fe9: mov ecx, 0x4192b0; mov [ebp-0xa0], ecx (lpfnWndProc, code VA)
-        const ecx = 0;                                      // 0x419fef: xor ecx, ecx
-        var_a4.field_0x8 = ecx;                             // 0x419ff1: mov [ebp-0x9c], ecx (cbClsExtra)
-        var_a4.field_0xc = ecx;                             // 0x419ff7: mov [ebp-0x98], ecx (cbWndExtra)
-        var_a4.field_0x10 = hInstance;                            // 0x41a000: mov [ebp-0x94], edx (hInstance)
-        var_a4.field_0x14 = LoadIconA(hInstance, 0x478a8f);       // 0x41a006..0x41a012: push 0x478a8f "LCICON"; push edx; call [0x401f90] (hIcon)
-        var_a4.field_0x18 = LoadCursorA(0, 0x478a86);       // 0x41a018..0x41a025: push 0x478a86 "ARRORCUR"; push 0; call [0x401f94] (hCursor)
-        var_a4.field_0x1c = GetStockObject(4);              // 0x41a02b..0x41a033: push 4; call [0x401f2c] (hbrBackground)
-        var_a4.field_0x20 = 0;                              // 0x41a039: mov dword [ebp-0x84], 0 (lpszMenuName)
-        var_a4.field_0x24 = 0x478a7a;                       // 0x41a043: mov dword [ebp-0x80], 0x478a7a "Legal Crime" (lpszClassName)
-        RegisterClassA(var_a4);                             // 0x41a04a..0x41a051: lea ecx, [ebp-0xa4]; push ecx; call [0x401f98]
+        const wndClass = zeroInit({}, 'W32_WNDCLASSA');
+        wndClass.field_0x0 = 3;                               // 0x419fda: mov dword [ebp-0xa4], 3 (style)
+        wndClass.field_0x4 = 0x4192b0;                        // 0x419fe4..0x419fe9: mov ecx, 0x4192b0; mov [ebp-0xa0], ecx (lpfnWndProc, code VA)
+        const zeroVal = 0;                                      // 0x419fef: xor ecx, ecx
+        wndClass.field_0x8 = zeroVal;                             // 0x419ff1: mov [ebp-0x9c], ecx (cbClsExtra)
+        wndClass.field_0xc = zeroVal;                             // 0x419ff7: mov [ebp-0x98], ecx (cbWndExtra)
+        wndClass.field_0x10 = hInstance;                            // 0x41a000: mov [ebp-0x94], edx (hInstance)
+        wndClass.field_0x14 = LoadIconA(hInstance, 0x478a8f);       // 0x41a006..0x41a012: push 0x478a8f "LCICON"; push edx; call [0x401f90] (hIcon)
+        wndClass.field_0x18 = LoadCursorA(0, 0x478a86);       // 0x41a018..0x41a025: push 0x478a86 "ARRORCUR"; push 0; call [0x401f94] (hCursor)
+        wndClass.field_0x1c = GetStockObject(4);              // 0x41a02b..0x41a033: push 4; call [0x401f2c] (hbrBackground)
+        wndClass.field_0x20 = 0;                              // 0x41a039: mov dword [ebp-0x84], 0 (lpszMenuName)
+        wndClass.field_0x24 = 0x478a7a;                       // 0x41a043: mov dword [ebp-0x80], 0x478a7a "Legal Crime" (lpszClassName)
+        RegisterClassA(wndClass);                             // 0x41a04a..0x41a051: lea ecx, [ebp-0xa4]; push ecx; call [0x401f98]
         // 0x41a057..0x41a087: push 0; push [ebp+8]; push 0; push 0; push 1; call GetSystemMetrics; push eax;
         // push 0; call GetSystemMetrics; push eax; push 0; push 0; push 0x80000000; push 0x476950; push 0x478a7a;
         // push 0; call [0x401fa0] CreateWindowExA. SM_CYSCREEN (1) is queried before SM_CXSCREEN (0).
-        const eax_cy = GetSystemMetrics(1);                 // 0x41a060..0x41a062
-        const eax_cx = GetSystemMetrics(0);                 // 0x41a069..0x41a06b
-        esi = CreateWindowExA(0, 0x478a7a, 0x476950, 0x80000000, 0, 0, eax_cx, eax_cy, 0, 0, hInstance, 0);
+        const screenH = GetSystemMetrics(1);                 // 0x41a060..0x41a062
+        const screenW = GetSystemMetrics(0);                 // 0x41a069..0x41a06b
+        esi = CreateWindowExA(0, 0x478a7a, 0x476950, 0x80000000, 0, 0, screenW, screenH, 0, 0, hInstance, 0);
         if (!esi) {                                         // 0x41a08d..0x41a091: mov esi, eax; test esi, esi; je 0x41a331
             appendErrorLog(0x478af6, 0x397);                    // 0x41a331..0x41a340: push 0x397; push 0x478af6 "Window creation failed!"; call; add esp, 8
             return 0;                                       // 0x41a343: xor eax, eax; ret 0x10
@@ -835,33 +835,33 @@ export class CApp {
         // DDSURFACEDESC at [ebp-0x7c] (0x6c bytes, §12d).
         // UNVERIFIED: the original writes only dwSize, dwFlags, dwBackBufferCount and ddsCaps; every other field is
         // stack garbage passed to CreateSurface (zero here).
-        const var_7c = zeroInit({}, 'W32_DDSURFACEDESC');
-        var_7c.field_0x0 = 0x6c;                            // 0x41a1fd: mov dword [ebp-0x7c], 0x6c (dwSize)
-        var_7c.field_0x4 = 0x21;                            // 0x41a204: mov dword [ebp-0x78], 0x21 (DDSD_CAPS|DDSD_BACKBUFFERCOUNT)
-        var_7c.field_0x68 = 0x218;                          // 0x41a20b: mov dword [ebp-0x14], 0x218 (ddsCaps: PRIMARYSURFACE|FLIP|COMPLEX)
-        var_7c.field_0x14 = 1;                              // 0x41a212: mov dword [ebp-0x68], 1 (dwBackBufferCount)
+        const surfDesc = zeroInit({}, 'W32_DDSURFACEDESC');
+        surfDesc.field_0x0 = 0x6c;                            // 0x41a1fd: mov dword [ebp-0x7c], 0x6c (dwSize)
+        surfDesc.field_0x4 = 0x21;                            // 0x41a204: mov dword [ebp-0x78], 0x21 (DDSD_CAPS|DDSD_BACKBUFFERCOUNT)
+        surfDesc.field_0x68 = 0x218;                          // 0x41a20b: mov dword [ebp-0x14], 0x218 (ddsCaps: PRIMARYSURFACE|FLIP|COMPLEX)
+        surfDesc.field_0x14 = 1;                              // 0x41a212: mov dword [ebp-0x68], 1 (dwBackBufferCount)
         // 0x41a219..0x41a228: push 0; lea ecx, [ebx+4]; push ecx; lea ecx, [ebp-0x7c]; push ecx; mov ecx, [ebx]; push ecx;
         // mov ecx, [ecx]; call [ecx+0x18] — IDirectDraw::CreateSurface(&ddsd, &this->field_0x4, NULL)
         const dd_3 = this.directDraw;
-        if (dd_3.createSurface(var_7c, ref(this, 'field_0x4'), 0) !== 0) { // 0x41a22b..0x41a22d: jne 0x41a465
+        if (dd_3.createSurface(surfDesc, ref(this, 'field_0x4'), 0) !== 0) { // 0x41a22b..0x41a22d: jne 0x41a465
             appendErrorLog(0x478b99, 0x45b);                    // 0x41a465..0x41a474: "Primary surface creation failed!"
             return shutdownAppWindow(esi);                         // 0x41a477..0x41a485 (eax kept)
         }
         // DDSCAPS at [ebp-0x10] (one DWORD dwCaps; _layouts_extra.json W32_DDSCAPS, ddraw.h, §12d).
-        const var_10 = zeroInit({}, 'W32_DDSCAPS');
-        var_10.field_0x0 = 4;                               // 0x41a233: mov dword [ebp-0x10], 4 (DDSCAPS_BACKBUFFER)
+        const bbCaps = zeroInit({}, 'W32_DDSCAPS');
+        bbCaps.field_0x0 = 4;                               // 0x41a233: mov dword [ebp-0x10], 4 (DDSCAPS_BACKBUFFER)
         // 0x41a23a..0x41a248: lea ecx, [ebx+8]; push ecx; lea ecx, [ebp-0x10]; push ecx; mov ecx, [ebx+4]; push ecx;
         // mov ecx, [ecx]; call [ecx+0x30] — IDirectDrawSurface::GetAttachedSurface(&caps, &this->field_0x8)
         const surf = this.primarySurface;
-        if (surf.getAttachedSurface(var_10, ref(this, 'field_0x8')) !== 0) { // 0x41a24b..0x41a24d: jne 0x41a488
+        if (surf.getAttachedSurface(bbCaps, ref(this, 'field_0x8')) !== 0) { // 0x41a24b..0x41a24d: jne 0x41a488
             appendErrorLog(0x478bba, 0x463);                    // 0x41a488..0x41a497: "Back surface creation failed!"
             return shutdownAppWindow(esi);                         // 0x41a49a..0x41a4a8 (eax kept)
         }
         this.clearScreen(1, 0, 0);                           // 0x41a253..0x41a25b: push 0; push 0; push 1; mov ecx, ebx; call 0x419c00
         // 0x41a260..0x41a275: push 0 (→ s2 of sub_419c00); push 0; push 9; mov ecx, 0x4a0cc0; call 0x467000 (ret 8);
         // push eax; push 1; mov ecx, ebx; call 0x419c00
-        const eax_str = G.data_4a0cc0.getString(9, 0);
-        this.clearScreen(1, eax_str, 0);
+        const loadingMsg = G.data_4a0cc0.getString(9, 0);
+        this.clearScreen(1, loadingMsg, 0);
         if (launchNetwork !== 0) {                                   // 0x41a27a: cmp dword [ebp+0x10], 0; je 0x41a2b1
             // 0x41a280..0x41a285: push [ebp+0x14]; mov ecx, ebx; call 0x41cd36
             if (this.startNetworkFromCommandLine(hostAddress) === 0) {              // 0x41a28a..0x41a28c: test eax, eax; jne 0x41a30b
@@ -869,10 +869,10 @@ export class CApp {
                 return shutdownAppWindow(esi);                     // 0x41a2a0..0x41a2ae (eax kept)
             }
         } else {
-            let var_c: any = new C4681e0().initVideoPlayer(0x478ab2);                    // 0x41a2b1..0x41a2bd: push 8; call operator new; add esp, 4; mov [ebp-0xc], eax
-            this.videoPlayer = var_c;                         // 0x41a2d1..0x41a2d4: mov ecx, [ebp-0xc]; mov [ebx+0x44], ecx
+            let videoWin: any = new C4681e0().initVideoPlayer(0x478ab2);                    // 0x41a2b1..0x41a2bd: push 8; call operator new; add esp, 4; mov [ebp-0xc], eax
+            this.videoPlayer = videoWin;                         // 0x41a2d1..0x41a2d4: mov ecx, [ebp-0xc]; mov [ebx+0x44], ecx
             // 0x41a2d7..0x41a2e6: test ecx, ecx; je 0x41a2e8; push [ebp+8]; push esi; call 0x468215; test eax, eax; jne 0x41a30b
-            if (!(var_c && var_c.openVideoWindow(esi, hInstance) !== 0)) {
+            if (!(videoWin && videoWin.openVideoWindow(esi, hInstance) !== 0)) {
                 appendErrorLog(0x478abe, 0x4a3);                // 0x41a2e8..0x41a2f7: "Out of memory while allocation memory to video display!"
                 return shutdownAppWindow(esi);                     // 0x41a2fa..0x41a308 (eax kept)
             }
@@ -889,10 +889,10 @@ export class CApp {
     // thiscall (this), plain ret. Releases the IDirectSound object (+0xe4) without a NULL test.
     /** Releases the IDirectSound object (+0xe4). */
     releaseDirectSound(): any {
-        const eax = this.directSound;                         // 0x41a4d6: mov eax, [ebx+0xe4]
-        const eax_2 = eax.release();                 // 0x41a4dc..0x41a4df: push eax; mov eax, [eax]; call [eax+0x8] (IUnknown::Release)
+        const sound = this.directSound;                         // 0x41a4d6: mov eax, [ebx+0xe4]
+        const refCount = sound.release();                 // 0x41a4dc..0x41a4df: push eax; mov eax, [eax]; call [eax+0x8] (IUnknown::Release)
         this.directSound = 0;                                 // 0x41a4e2: mov dword [ebx+0xe4], 0
-        return eax_2;                                       // 0x41a4ee: ret (eax = Release result)
+        return refCount;                                       // 0x41a4ee: ret (eax = Release result)
     }
 
     // Original: sub_41a4f0 at 0x41a4f0
@@ -905,10 +905,10 @@ export class CApp {
         G.data_4a0f78.field_0x0 = 1;                        // 0x41a506: mov word [0x4a0f78], 1 (wFormatTag = PCM)
         G.data_4a0f78.field_0x2 = 2;                        // 0x41a50f: mov word [0x4a0f7a], 2 (nChannels)
         G.data_4a0f78.field_0x4 = 0x5622;                   // 0x41a518: mov dword [0x4a0f7c], 0x5622 (nSamplesPerSec)
-        const eax = 4;                                      // 0x41a522: mov eax, 4
-        G.data_4a0f78.field_0xc = eax & 0xffff;             // 0x41a527: mov word [0x4a0f84], ax (nBlockAlign)
+        const blockAlign = 4;                                      // 0x41a522: mov eax, 4
+        G.data_4a0f78.field_0xc = blockAlign & 0xffff;             // 0x41a527: mov word [0x4a0f84], ax (nBlockAlign)
         // 0x41a52d..0x41a537: movzx ecx, ax; imul ecx, dword [0x4a0f7c]; mov [0x4a0f80], ecx (nAvgBytesPerSec)
-        G.data_4a0f78.field_0x8 = Math.imul(eax & 0xffff, G.data_4a0f78.field_0x4) >>> 0;
+        G.data_4a0f78.field_0x8 = Math.imul(blockAlign & 0xffff, G.data_4a0f78.field_0x4) >>> 0;
         G.data_4a0f78.field_0xe = 0x10;                     // 0x41a53d: mov word [0x4a0f86], 0x10 (wBitsPerSample)
         // 0x41a546..0x41a550: push 0x14; push 0; push 0x4a0f8c; call memset. The 0x14 bytes span the IDirectSoundBuffer*
         // global 0x4a0f8c (4 bytes) and DSBUFFERDESC 0x4a0f90 +0x0..+0xf (_globals.md 0x4a0f8c note). G holds them as two
@@ -920,13 +920,13 @@ export class CApp {
         G.data_4a0f90.field_0x0 = 0x14;                     // 0x41a555: mov dword [0x4a0f90], 0x14 (dwSize)
         G.data_4a0f90.field_0x4 = 1;                        // 0x41a55f: mov dword [0x4a0f94], 1 (DSBCAPS_PRIMARYBUFFER)
         G.data_4a0f90.field_0x8 = 0;                        // 0x41a569: mov dword [0x4a0f98], 0 (dwBufferBytes)
-        const eax_2 = 0;                                    // 0x41a573: xor eax, eax
-        G.data_4a0f90.field_0x10 = eax_2;                   // 0x41a575: mov [0x4a0fa0], eax (lpwfxFormat = NULL)
+        const zeroVal = 0;                                    // 0x41a573: xor eax, eax
+        G.data_4a0f90.field_0x10 = zeroVal;                   // 0x41a575: mov [0x4a0fa0], eax (lpwfxFormat = NULL)
         // 0x41a57a: add esp, 0x18 (both memsets)
         // 0x41a57d..0x41a589: push eax; lea ecx, [ebx+0xe4]; push ecx; push eax; call 0x472b66 (thunk → DirectSoundCreate)
-        let eax_3: any = DirectSoundCreate(eax_2, ref(this, 'field_0xe4'), eax_2);
-        if (eax_3 !== 0) {                                  // 0x41a58e..0x41a590: test eax, eax; jne 0x41a5fe
-            return eax_3;                                   // 0x41a5fe..0x41a602: ret (eax = DirectSoundCreate result)
+        let hr: any = DirectSoundCreate(zeroVal, ref(this, 'field_0xe4'), zeroVal);
+        if (hr !== 0) {                                  // 0x41a58e..0x41a590: test eax, eax; jne 0x41a5fe
+            return hr;                                   // 0x41a5fe..0x41a602: ret (eax = DirectSoundCreate result)
         }
         // 0x41a592..0x41a5a2: push 2; push [0x477998]; mov eax, [ebp-4]; mov ecx, [eax]; push ecx; mov ecx, [ecx];
         // call [ecx+0x18] — IDirectSound::SetCooperativeLevel(hwnd, DSSCL_PRIORITY = 2)
@@ -950,8 +950,8 @@ export class CApp {
         // 0x41a5ec..0x41a5fb: push 0; push [0x4a0f8c]; mov eax, [0x4a0f8c]; mov eax, [eax]; call [eax+0x3c]
         // IDirectSoundBuffer::SetVolume(0)
         const buf_2 = G.data_4a0f8c;
-        eax_3 = buf_2.setVolume(0);
-        return eax_3;                                       // 0x41a5fe..0x41a602: ret (eax = SetVolume result)
+        hr = buf_2.setVolume(0);
+        return hr;                                       // 0x41a5fe..0x41a602: ret (eax = SetVolume result)
     }
 
     // Port of sub_41a7d6 — no PseudoC-result/sub_41a7d6.c (jump-reached fragments merged); ghidra fcn.0041a7d6.c;
@@ -962,10 +962,10 @@ export class CApp {
     /** Forwards a click to the main menu and opens the chosen screen (licence, net, prefs...). */
     handleMainMenuClick(hwnd: any, x: any, y: any): any {
         // 0x41a7e0..0x41a7e9: push [ebp+0x10]; push [ebp+0xc]; mov ecx, [esi+0x24]; call 0x4092a4
-        let eax: any = this.mainMenu.handleClick(x, y);
-        let ebx: any = (eax - 1) | 0;                            // 0x41a7ee..0x41a7f0: mov ebx, eax; sub ebx, 1
+        let res: any = this.mainMenu.handleClick(x, y);
+        let ebx: any = (res - 1) | 0;                            // 0x41a7ee..0x41a7f0: mov ebx, eax; sub ebx, 1
         if (ugt(ebx, 4)) {                                  // 0x41a7f3..0x41a7f6: cmp ebx, 4; ja 0x41ab09 (unsigned)
-            return eax;                                     // 0x41ab09..0x41ab0e: ret 0xc
+            return res;                                     // 0x41ab09..0x41ab0e: ret 0xc
         }
         // 0x41a7fc: jmp [4*ebx + 0x478cfc]; table 0x478cfc = {0x41a96c, 0x41a803, 0x41a9db, 0x41aa47, 0x41aabb}
         switch (ebx) {
@@ -982,14 +982,14 @@ export class CApp {
                     crtOperatorDelete(this.mainMenu);             // 0x41a861..0x41a86b: push dword [ecx]; call operator delete; add esp, 4
                 }
                 this.mainMenu = 0;                         // 0x41a86e..0x41a871: mov dword [ecx], 0
-                const ecx = this.licenceScreen;               // 0x41a877: mov ecx, [esi+0xe8b4]
-                if (!ecx) {                                 // 0x41a87d..0x41a87f: test ecx, ecx; je 0x41ab11
+                const screen = this.licenceScreen;               // 0x41a877: mov ecx, [esi+0xe8b4]
+                if (!screen) {                                 // 0x41a87d..0x41a87f: test ecx, ecx; je 0x41ab11
                     // 0x41ab11..0x41ab28: push 0x576; push 0x478cc2; call 0x437280; add esp, 8; ret 0xc
                     return appendErrorLog(0x478cc2, 0x576);     // "Out of memory while allocation memory to licence input!" (eax kept)
                 }
-                eax = ecx.setupLicenceScreen(this.directDraw);       // 0x41a885..0x41a887: push dword [esi]; call 0x45c920
-                if (eax !== 0) {                            // 0x41a88c..0x41a88e: test eax, eax; jne 0x41ab09
-                    return eax;                             // 0x41ab09: ret 0xc
+                res = screen.setupLicenceScreen(this.directDraw);       // 0x41a885..0x41a887: push dword [esi]; call 0x45c920
+                if (res !== 0) {                            // 0x41a88c..0x41a88e: test eax, eax; jne 0x41ab09
+                    return res;                             // 0x41ab09: ret 0xc
                 }
                 // 0x41a894..0x41a8ab: push 0x57b; push 0x478c9d; call 0x437280; add esp, 8; ret 0xc
                 return appendErrorLog(0x478c9d, 0x57b);         // "Licence input initialization failed!" (eax kept)
@@ -1002,8 +1002,8 @@ export class CApp {
                 if (!ebx) {                                 // 0x41a8e1..0x41a8e3: test ebx, ebx; je 0x41aaaa
                     skipToPost = true;
                 } else {
-                    eax = ebx.start();                  // 0x41a8e9..0x41a8eb: mov ecx, ebx; call 0x440c90
-                    if (eax !== 0) {                        // 0x41a8f0..0x41a8f2: test eax, eax; jne 0x41aaaa
+                    res = ebx.start();                  // 0x41a8e9..0x41a8eb: mov ecx, ebx; call 0x440c90
+                    if (res !== 0) {                        // 0x41a8f0..0x41a8f2: test eax, eax; jne 0x41aaaa
                         skipToPost = true;
                     }
                 }
@@ -1018,11 +1018,11 @@ export class CApp {
                     crtOperatorDelete(this.mainMenu);             // 0x41a937..0x41a941: push dword [ecx]; call operator delete; add esp, 4
                 }
                 this.mainMenu = 0;                         // 0x41a944..0x41a947: mov dword [ecx], 0
-                const ecx = this.startNetScreen;                 // 0x41a94d: mov ecx, [esi+0x38]
-                if (ecx) {                                  // 0x41a950..0x41a952: test ecx, ecx; je 0x41aaaa
-                    eax = prepareStartNetScreen(ecx, this.directDraw);   // 0x41a958..0x41a95a: push dword [esi]; call 0x434340
-                    if (eax !== 0) {                        // 0x41a95f..0x41a961: test eax, eax; jne 0x41ab09
-                        return eax;                         // 0x41ab09: ret 0xc
+                const screen = this.startNetScreen;                 // 0x41a94d: mov ecx, [esi+0x38]
+                if (screen) {                                  // 0x41a950..0x41a952: test ecx, ecx; je 0x41aaaa
+                    res = prepareStartNetScreen(screen, this.directDraw);   // 0x41a958..0x41a95a: push dword [esi]; call 0x434340
+                    if (res !== 0) {                        // 0x41a95f..0x41a961: test eax, eax; jne 0x41ab09
+                        return res;                         // 0x41ab09: ret 0xc
                     }
                 }
                 // 0x41a967: jmp 0x41aaaa
@@ -1035,15 +1035,15 @@ export class CApp {
                 this.mainMenu.releaseSurfaces();                 // 0x41a978..0x41a97a: mov ecx, edx; call 0x408ef5
                 crtOperatorDelete(this.mainMenu);                 // 0x41a97f..0x41a989: push dword [ecx]; call operator delete; add esp, 4
             }
-            const ecx = 0;                                  // 0x41a98c: xor ecx, ecx
-            this.mainMenu = ecx;                           // 0x41a98e..0x41a991: mov edx, [ebp-0x20]; mov [edx], ecx
-            this.clearScreen(1, ecx, ecx);                   // 0x41a993..0x41a999: push ecx; push ecx; push 1; mov ecx, esi; call 0x419c00
+            const screen = 0;                                  // 0x41a98c: xor ecx, ecx
+            this.mainMenu = screen;                           // 0x41a98e..0x41a991: mov edx, [ebp-0x20]; mov [edx], ecx
+            this.clearScreen(1, screen, screen);                   // 0x41a993..0x41a999: push ecx; push ecx; push 1; mov ecx, esi; call 0x419c00
             ebx = new C4644a1().initScenarioScreen();                         // 0x41a99e..0x41a9ab: push 0xc8; call operator new; add esp, 4; mov ebx, eax
             this.scenarioScreen = ebx;                           // 0x41a9ba: mov [esi+0x40], ebx
             if (ebx) {                                      // 0x41a9bd..0x41a9bf: test ebx, ebx; je 0x41aaaa
-                eax = ebx.openScenarioScreen(this.directDraw);       // 0x41a9c5..0x41a9c9: push dword [esi]; mov ecx, ebx; call 0x4648c5
-                if (eax !== 0) {                            // 0x41a9ce..0x41a9d0: test eax, eax; jne 0x41ab09
-                    return eax;                             // 0x41ab09: ret 0xc
+                res = ebx.openScenarioScreen(this.directDraw);       // 0x41a9c5..0x41a9c9: push dword [esi]; mov ecx, ebx; call 0x4648c5
+                if (res !== 0) {                            // 0x41a9ce..0x41a9d0: test eax, eax; jne 0x41ab09
+                    return res;                             // 0x41ab09: ret 0xc
                 }
             }
             // 0x41a9d6: jmp 0x41aaaa
@@ -1060,9 +1060,9 @@ export class CApp {
             ebx = new CPreferencesScreen().initPreferencesScreen();                        // 0x41aa11..0x41aa1e: push 0x288; call operator new; add esp, 4; mov ebx, eax
             this.preferencesScreen = ebx;                           // 0x41aa2d: mov [esi+0x2c], ebx
             if (ebx) {                                      // 0x41aa30..0x41aa32: test ebx, ebx; je 0x41aaaa
-                eax = ebx.openScreen(this.directDraw);       // 0x41aa34..0x41aa38: push dword [esi]; mov ecx, ebx; call 0x4332f0
-                if (eax !== 0) {                            // 0x41aa3d..0x41aa3f: test eax, eax; jne 0x41ab09
-                    return eax;                             // 0x41ab09: ret 0xc
+                res = ebx.openScreen(this.directDraw);       // 0x41aa34..0x41aa38: push dword [esi]; mov ecx, ebx; call 0x4332f0
+                if (res !== 0) {                            // 0x41aa3d..0x41aa3f: test eax, eax; jne 0x41ab09
+                    return res;                             // 0x41ab09: ret 0xc
                 }
             }
             // 0x41aa45: jmp 0x41aaaa
@@ -1079,9 +1079,9 @@ export class CApp {
             ebx = new C407300().initCreditsScreen();                         // 0x41aa7d..0x41aa87: push 0x18; call operator new; add esp, 4; mov ebx, eax
             this.creditsScreen = ebx;                           // 0x41aa96: mov [esi+0x28], ebx
             if (ebx) {                                      // 0x41aa99..0x41aa9b: test ebx, ebx; je 0x41aaaa
-                eax = ebx.openScreen(this.directDraw);       // 0x41aa9d..0x41aaa1: push dword [esi]; mov ecx, ebx; call 0x4073f7
-                if (eax !== 0) {                            // 0x41aaa6..0x41aaa8: test eax, eax; jne 0x41ab09
-                    return eax;                             // 0x41ab09: ret 0xc
+                res = ebx.openScreen(this.directDraw);       // 0x41aa9d..0x41aaa1: push dword [esi]; mov ecx, ebx; call 0x4073f7
+                if (res !== 0) {                            // 0x41aaa6..0x41aaa8: test eax, eax; jne 0x41ab09
+                    return res;                             // 0x41ab09: ret 0xc
                 }
             }
             // falls through to 0x41aaaa
@@ -1099,13 +1099,13 @@ export class CApp {
             }
             CCDAudio.prototype.stop.call(G.data_4a0e54);                      // 0x41aaf0..0x41aaf5: mov ecx, 0x4a0e54; call 0x460a91
             // 0x41aafa..0x41ab03: push 0; push 0; push 0x10 (WM_CLOSE); push [ebp+8]; call [0x401fb8] PostMessageA
-            eax = PostMessageA(hwnd, 0x10, 0, 0);
-            return eax;                                     // 0x41ab09: ret 0xc
+            res = PostMessageA(hwnd, 0x10, 0, 0);
+            return res;                                     // 0x41ab09: ret 0xc
         }
         }
         // 0x41aaaa..0x41aab3: push 0; push 0; push 0x10 (WM_CLOSE); push [ebp+8]; call [0x401fb8] PostMessageA
-        eax = PostMessageA(hwnd, 0x10, 0, 0);
-        return eax;                                         // 0x41aab9: jmp 0x41ab09; ret 0xc
+        res = PostMessageA(hwnd, 0x10, 0, 0);
+        return res;                                         // 0x41aab9: jmp 0x41ab09; ret 0xc
     }
 
     // Original: sub_41ab30 at 0x41ab30
@@ -1114,11 +1114,11 @@ export class CApp {
     /** Forwards a click to the game screen; posts WM_CLOSE when it returns 1. */
     handleGameScreenClick(hwnd: any, x: any, y: any): any {
         // 0x41ab37..0x41ab43: push [ebp+0x10]; push [ebp+0xc]; mov eax, [ebp-4]; mov ecx, [eax+0x4c]; call 0x411f84
-        let eax: any = this.gameScreen.onLeftButtonDown(x, y);
-        if (eax === 1) {                                    // 0x41ab48..0x41ab4b: cmp eax, 1; jne 0x41ab5c
-            eax = PostMessageA(hwnd, 0x10, 0, 0);           // 0x41ab4d..0x41ab56: push 0; push 0; push 0x10; push [ebp+8]; call [0x401fb8]
+        let res: any = this.gameScreen.onLeftButtonDown(x, y);
+        if (res === 1) {                                    // 0x41ab48..0x41ab4b: cmp eax, 1; jne 0x41ab5c
+            res = PostMessageA(hwnd, 0x10, 0, 0);           // 0x41ab4d..0x41ab56: push 0; push 0; push 0x10; push [ebp+8]; call [0x401fb8]
         }
-        return eax;                                         // 0x41ab5c..0x41ab5f: ret 0xc
+        return res;                                         // 0x41ab5c..0x41ab5f: ret 0xc
     }
 
     // Original: sub_41ab62 at 0x41ab62
@@ -1154,9 +1154,9 @@ export class CApp {
     handleGameEndScreenClick(hwnd: any, x: any, y: any): any {
         let esi: any = 0;                                        // 0x41abba: xor esi, esi
         // 0x41abbc..0x41abc5: push [ebp+0x10]; push [ebp+0xc]; mov ecx, [ebx+0x3c]; call 0x43db50
-        let eax: any = this.gameEndScreen.handleClick(x, y);
-        if (eax !== 1) {                                    // 0x41abca..0x41abcf: cmp eax, 1; je 0x41abd4; jmp 0x41ad34
-            return eax;                                     // 0x41ad34..0x41ad39: ret 0xc
+        let res: any = this.gameEndScreen.handleClick(x, y);
+        if (res !== 1) {                                    // 0x41abca..0x41abcf: cmp eax, 1; je 0x41abd4; jmp 0x41ad34
+            return res;                                     // 0x41ad34..0x41ad39: ret 0xc
         }
         this.clearScreen(1, esi, esi);                       // 0x41abd4..0x41abda: push esi; push esi; push 1; mov ecx, ebx; call 0x419c00
         if (this.gameComm !== esi) {                       // 0x41abdf..0x41abe5: cmp [ebx+0xe0], esi; je 0x41ac7d
@@ -1164,21 +1164,21 @@ export class CApp {
             if (esi) {                                      // 0x41ac07..0x41ac09: test esi, esi; je 0x41ac4e
                 // 0x41ac0b..0x41ac22: push 0; lea ecx, [ebx+0xd88c]; push ecx; lea ecx, [ebx+0xd450]; call 0x414e20;
                 // push eax; mov ecx, esi; call 0x442d60
-                const eax_name = this.config.getPlayerName();
-                esi.writeNoticeMessage(eax_name, this.gameEndMessage, 0);
-                const ecx = this.gameComm;                 // 0x41ac28: mov ecx, [ebx+0xe0]
-                eax = ecx.sendPacket(esi);           // 0x41ac27..0x41ac30: push esi; mov edx, [ecx]; call [edx+0x28]
-                if (eax === 0 && esi) {                     // 0x41ac33..0x41ac39: test eax, eax; jne 0x41ac43; test esi, esi; je 0x41ac43
+                const playerName = this.config.getPlayerName();
+                esi.writeNoticeMessage(playerName, this.gameEndMessage, 0);
+                const obj = this.gameComm;                 // 0x41ac28: mov ecx, [ebx+0xe0]
+                res = obj.sendPacket(esi);           // 0x41ac27..0x41ac30: push esi; mov edx, [ecx]; call [edx+0x28]
+                if (res === 0 && esi) {                     // 0x41ac33..0x41ac39: test eax, eax; jne 0x41ac43; test esi, esi; je 0x41ac43
                     esi.destroy(1);                // 0x41ac3b..0x41ac41: push 1; mov ecx, esi; mov edx, [esi]; call [edx]
                 }
                 Sleep(0x1f4);                               // 0x41ac43..0x41ac48: push 0x1f4; call [0x401f14]
             }
             // 0x41ac4e..0x41ac5b: lea ecx, [ebx+0xe0]; mov [ebp-0xc], ecx; mov ecx, [ecx]; mov edx, [ecx]; call [edx+0x24]
-            const ecx_2 = this.gameComm;
-            ecx_2.stop();
-            const edx = this.gameComm;                     // 0x41ac5e..0x41ac61: mov ecx, [ebp-0xc]; mov edx, [ecx]
-            if (edx) {                                      // 0x41ac63..0x41ac65: test edx, edx; je 0x41ac6f
-                edx.destroy(1);                    // 0x41ac67..0x41ac6d: push 1; mov ecx, edx; mov edx, [ecx]; call [edx]
+            const comm = this.gameComm;
+            comm.stop();
+            const oldComm = this.gameComm;                     // 0x41ac5e..0x41ac61: mov ecx, [ebp-0xc]; mov edx, [ecx]
+            if (oldComm) {                                      // 0x41ac63..0x41ac65: test edx, edx; je 0x41ac6f
+                oldComm.destroy(1);                    // 0x41ac67..0x41ac6d: push 1; mov ecx, edx; mov edx, [ecx]; call [edx]
             }
             this.gameComm = 0;                             // 0x41ac6f..0x41ac72: mov dword [ecx], 0
             esi = 1;                                        // 0x41ac78: mov esi, 1
@@ -1193,15 +1193,15 @@ export class CApp {
             esi = new C4644a1().initScenarioScreen();                         // 0x41ad3c..0x41ad49: push 0xc8; call operator new; add esp, 4; mov esi, eax
             this.scenarioScreen = esi;                           // 0x41ad58: mov [ebx+0x40], esi
             this.clearScreen(1, 0, 0);                       // 0x41ad5b..0x41ad63: push 0; push 0; push 1; mov ecx, ebx; call 0x419c00
-            const ecx = this.scenarioScreen;                     // 0x41ad68: mov ecx, [ebx+0x40]
-            if (ecx) {                                      // 0x41ad6b..0x41ad6d: test ecx, ecx; je 0x41ad7a
-                eax = ecx.openScenarioScreen(this.directDraw);       // 0x41ad6f..0x41ad71: push dword [ebx]; call 0x4648c5
-                if (eax !== 0) {                            // 0x41ad76..0x41ad78: test eax, eax; jne 0x41ad34
-                    return eax;                             // 0x41ad34: ret 0xc
+            const obj = this.scenarioScreen;                     // 0x41ad68: mov ecx, [ebx+0x40]
+            if (obj) {                                      // 0x41ad6b..0x41ad6d: test ecx, ecx; je 0x41ad7a
+                res = obj.openScenarioScreen(this.directDraw);       // 0x41ad6f..0x41ad71: push dword [ebx]; call 0x4648c5
+                if (res !== 0) {                            // 0x41ad76..0x41ad78: test eax, eax; jne 0x41ad34
+                    return res;                             // 0x41ad34: ret 0xc
                 }
             }
-            eax = PostMessageA(hwnd, 0x10, 0, 0);           // 0x41ad7a..0x41ad83: push 0; push 0; push 0x10; push [ebp+8]; call [0x401fb8]
-            return eax;                                     // 0x41ad89..0x41ad8e: ret 0xc
+            res = PostMessageA(hwnd, 0x10, 0, 0);           // 0x41ad7a..0x41ad83: push 0; push 0; push 0x10; push [ebp+8]; call [0x401fb8]
+            return res;                                     // 0x41ad89..0x41ad8e: ret 0xc
         }
         let skipToPost: any = false;                             // paths that jump to 0x41ad25
         if (this.listCommunication === 0) {                         // 0x41acae..0x41acb2: cmp dword [ebx+0x64], 0; jne 0x41ace7
@@ -1210,8 +1210,8 @@ export class CApp {
             if (!esi) {                                     // 0x41acd8..0x41acda: test esi, esi; je 0x41ad25
                 skipToPost = true;
             } else {
-                eax = esi.start();                      // 0x41acdc..0x41acde: mov ecx, esi; call 0x440c90
-                if (eax !== 0) {                            // 0x41ace3..0x41ace5: test eax, eax; jne 0x41ad25
+                res = esi.start();                      // 0x41acdc..0x41acde: mov ecx, esi; call 0x440c90
+                if (res !== 0) {                            // 0x41ace3..0x41ace5: test eax, eax; jne 0x41ad25
                     skipToPost = true;
                 }
             }
@@ -1220,16 +1220,16 @@ export class CApp {
             esi = new CStartNetScreen().initStartNetScreen();                        // 0x41ace7..0x41acf4: push 0x2dc; call operator new; add esp, 4; mov esi, eax
             this.startNetScreen = esi;                           // 0x41ad03: mov [ebx+0x38], esi
             this.clearScreen(1, 0, 0);                       // 0x41ad06..0x41ad0e: push 0; push 0; push 1; mov ecx, ebx; call 0x419c00
-            const ecx = this.startNetScreen;                     // 0x41ad13: mov ecx, [ebx+0x38]
-            if (ecx) {                                      // 0x41ad16..0x41ad18: test ecx, ecx; je 0x41ad25
-                eax = prepareStartNetScreen(ecx, this.directDraw);       // 0x41ad1a..0x41ad1c: push dword [ebx]; call 0x434340
-                if (eax !== 0) {                            // 0x41ad21..0x41ad23: test eax, eax; jne 0x41ad34
-                    return eax;                             // 0x41ad34: ret 0xc
+            const obj = this.startNetScreen;                     // 0x41ad13: mov ecx, [ebx+0x38]
+            if (obj) {                                      // 0x41ad16..0x41ad18: test ecx, ecx; je 0x41ad25
+                res = prepareStartNetScreen(obj, this.directDraw);       // 0x41ad1a..0x41ad1c: push dword [ebx]; call 0x434340
+                if (res !== 0) {                            // 0x41ad21..0x41ad23: test eax, eax; jne 0x41ad34
+                    return res;                             // 0x41ad34: ret 0xc
                 }
             }
         }
-        eax = PostMessageA(hwnd, 0x10, 0, 0);               // 0x41ad25..0x41ad2e: push 0; push 0; push 0x10; push [ebp+8]; call [0x401fb8]
-        return eax;                                         // 0x41ad34..0x41ad39: ret 0xc
+        res = PostMessageA(hwnd, 0x10, 0, 0);               // 0x41ad25..0x41ad2e: push 0; push 0; push 0x10; push [ebp+8]; call [0x401fb8]
+        return res;                                         // 0x41ad34..0x41ad39: ret 0xc
     }
 
     // Original: sub_41ad91 at 0x41ad91
@@ -1244,12 +1244,12 @@ export class CApp {
     // thiscall (this = app, s0 = hWnd, s1 = msg, s2 = wParam, s3 = lParam), ret 0x10 (0x41aeab / 0x41bbbf).
     /** Main window procedure: timer ticks, input, screen dispatch and app messages. */
     windowProc(hwnd: any, msg: any, wParam: any, lParam: any): any {
-        let edi: any = wParam;                                       // 0x41adbe: mov edi, [ebp+0x10]
+        let keyCode: any = wParam;                                       // 0x41adbe: mov edi, [ebp+0x10]
         let ebx: any = 0;                                        // 0x41adc1: xor ebx, ebx
-        let var_130: any = 0;                                    // 0x41adc3: mov [ebp-0x130], ebx
-        let var_128: any = 0;                                    // [ebp-0x128]
-        let var_12c: any = 0;                                    // [ebp-0x12c]
-        let eax: any = 0;
+        let phaseChanged: any = 0;                                    // 0x41adc3: mov [ebp-0x130], ebx
+        let elapsed: any = 0;                                    // [ebp-0x128]
+        let clickResult: any = 0;                                    // [ebp-0x12c]
+        let rc: any = 0;
         // [ebp+0x16] dword: low 16 bits = hi16(lParam) (bytes 2..3 of s3). UNVERIFIED: its high 16 bits come from the
         // caller's stack above the 4 argument slots (_abi.json notes "reads stack beyond ret 16 area"); that value
         // cannot be reproduced, 0 is used. The callees read only the low word of that slot (e.g. sub_41ab30,
@@ -1328,8 +1328,8 @@ export class CApp {
         dflt: {
             // 0x41adc9..0x41ae69: mov eax, [ebp+0xc]; cmp/je chain on msg
             if (msg === 0x1c) {                              // WM_ACTIVATEAPP → 0x41ae6e
-                this.isActive = edi;                        // 0x41ae6e: mov [esi+0xc], edi
-                if (edi !== 0) {                            // 0x41ae71..0x41ae73: test edi, edi; jne 0x41bba9
+                this.isActive = keyCode;                        // 0x41ae6e: mov [esi+0xc], edi
+                if (keyCode !== 0) {                            // 0x41ae71..0x41ae73: test edi, edi; jne 0x41bba9
                     break dflt;
                 }
                 // 0x41ae79..0x41ae80: push ebx; mov ecx, [esi+4]; push ecx; mov ecx, [ecx]; call [ecx+0x7c]
@@ -1368,18 +1368,18 @@ export class CApp {
                     ebx = readTickCount();                     // 0x41aebb..0x41aec0: call 0x408b87; mov ebx, eax
                     // 0x41aec2..0x41aecd: push [esi+0xe894]; mov ecx, [ebp-4]; mov ecx, [ecx]; call 0x43abd0
                     this.world.runSchedulerTick(this.schedulerStepMs);
-                    var_128 = (readTickCount() - ebx) | 0;     // 0x41aed2..0x41aed9: call 0x408b87; sub eax, ebx; mov [ebp-0x128], eax
-                    const ecx_e8a8 = this.lastSyncPhase;      // 0x41aedf..0x41aee5: mov ecx, [esi+0xe8a8]; push ecx
+                    elapsed = (readTickCount() - ebx) | 0;     // 0x41aed2..0x41aed9: call 0x408b87; sub eax, ebx; mov [ebp-0x128], eax
+                    const lastPhase = this.lastSyncPhase;      // 0x41aedf..0x41aee5: mov ecx, [esi+0xe8a8]; push ecx
                     // 0x41aee6..0x41aef3: mov ecx, [[ebp-4]]; call 0x414ba0; movsx eax, al; pop ecx
-                    eax = i8(this.world.getSyncPhase());
-                    if (ecx_e8a8 !== eax) {                 // 0x41aef4..0x41aef6: cmp ecx, eax; je 0x41af1c
-                        var_130 = 1;                        // 0x41aef8..0x41aefd: mov ecx, 1; mov [ebp-0x130], ecx
+                    rc = i8(this.world.getSyncPhase());
+                    if (lastPhase !== rc) {                 // 0x41aef4..0x41aef6: cmp ecx, eax; je 0x41af1c
+                        phaseChanged = 1;                        // 0x41aef8..0x41aefd: mov ecx, 1; mov [ebp-0x130], ecx
                         this.syncPhaseSamples = (this.syncPhaseSamples + 1) | 0;   // 0x41af03: inc dword [esi+0xe8ac]
                         // 0x41af09..0x41af16: mov ecx, [[ebp-4]]; call 0x414ba0; movsx eax, al; mov [esi+0xe8a8], eax
                         this.lastSyncPhase = i8(this.world.getSyncPhase());
                     }
                     // 0x41af1c..0x41af22: mov ecx, [ebp-0x128]; add [esi+0xe8a0], ecx
-                    this.schedulerTimeSum = (this.schedulerTimeSum + var_128) | 0;
+                    this.schedulerTimeSum = (this.schedulerTimeSum + elapsed) | 0;
                 }
                 if (this.listCommunication !== 0) {                 // 0x41af28..0x41af2c: cmp dword [esi+0x64], 0; je 0x41af35
                     this.dispatchListCommPackets();                        // 0x41af2e..0x41af30: mov ecx, esi; call 0x41d8f0
@@ -1390,9 +1390,9 @@ export class CApp {
                 if (this.isJoinPending !== 0) {                 // 0x41af45..0x41af4c: cmp dword [esi+0xd4], 0; je 0x41af55
                     this.tryJoinByAddress();                        // 0x41af4e..0x41af50: mov ecx, esi; call 0x41c9c3
                 }
-                const ecx_38 = this.startNetScreen;              // 0x41af55: mov ecx, [esi+0x38]
-                if (ecx_38) {                               // 0x41af58..0x41af5a: test ecx, ecx; je 0x41af69
-                    ecx_38.resendPendingMessages();                     // 0x41af5c: call 0x434700
+                const netScreen = this.startNetScreen;              // 0x41af55: mov ecx, [esi+0x38]
+                if (netScreen) {                               // 0x41af58..0x41af5a: test ecx, ecx; je 0x41af69
+                    netScreen.resendPendingMessages();                     // 0x41af5c: call 0x434700
                     this.startNetScreen.updateGameConnection();             // 0x41af61..0x41af64: mov ecx, [esi+0x38]; call 0x4368a0
                 }
                 if (this.isActive === 0) {                  // 0x41af69..0x41af6d: cmp dword [esi+0xc], 0; je 0x41b18a
@@ -1428,10 +1428,10 @@ export class CApp {
                         } else {
                             this.teardownGameSession(0);             // 0x41b019..0x41b01d: push 0; mov ecx, esi; call 0x419d00
                         }
-                        let var_124: any = new C43c7f0().initGameEndScreen(ebx);     // 0x41b022..0x41b031: push 0x80; call 0x46a378; mov [ebp-0x124], eax
-                        this.gameEndScreen = var_124;           // 0x41b047..0x41b04d: mov ecx, [ebp-0x124]; mov [esi+0x3c], ecx
+                        let endScreen: any = new C43c7f0().initGameEndScreen(ebx);     // 0x41b022..0x41b031: push 0x80; call 0x46a378; mov [ebp-0x124], eax
+                        this.gameEndScreen = endScreen;           // 0x41b047..0x41b04d: mov ecx, [ebp-0x124]; mov [esi+0x3c], ecx
                         // 0x41b050..0x41b05d: test ecx, ecx; je 0x41b063; push [esi]; call 0x43c930; test eax, eax; jne 0x41b174
-                        if (var_124 && var_124.openScreen(this.directDraw) !== 0) {
+                        if (endScreen && endScreen.openScreen(this.directDraw) !== 0) {
                             loc_41b174();
                             break dflt;
                         }
@@ -1441,10 +1441,10 @@ export class CApp {
                     // 0x41b0c0
                     ebx = readTickCount();                     // 0x41b0c0..0x41b0c5: call 0x408b87; mov ebx, eax
                     // 0x41b0c7..0x41b0d0: push [ebp-0x130]; mov ecx, [esi+0x4c]; call 0x410110
-                    this.gameScreen.runFrame(var_130);
-                    var_128 = (readTickCount() - ebx) | 0;     // 0x41b0d5..0x41b0dc: call 0x408b87; sub eax, ebx; mov [ebp-0x128], eax
-                    if (var_128 > 0) {                      // 0x41b0e2..0x41b0e4: test eax, eax; jle 0x41b174 (signed)
-                        this.frameTimeSum = (this.frameTimeSum + var_128) | 0;  // 0x41b0ea: add [esi+0xe8a4], eax
+                    this.gameScreen.runFrame(phaseChanged);
+                    elapsed = (readTickCount() - ebx) | 0;     // 0x41b0d5..0x41b0dc: call 0x408b87; sub eax, ebx; mov [ebp-0x128], eax
+                    if (elapsed > 0) {                      // 0x41b0e2..0x41b0e4: test eax, eax; jle 0x41b174 (signed)
+                        this.frameTimeSum = (this.frameTimeSum + elapsed) | 0;  // 0x41b0ea: add [esi+0xe8a4], eax
                         this.frameSamples = (this.frameSamples + 1) | 0;        // 0x41b0f0: inc dword [esi+0xe8b0]
                     }
                     loc_41b174();                           // 0x41b0f6: jmp 0x41b174
@@ -1496,19 +1496,19 @@ export class CApp {
             }
             if (msg === 0x102 || msg === 0x103) {             // WM_CHAR / WM_DEADCHAR → 0x41b196
                 if (this.isCharTranslationOn !== ebx) {            // 0x41b196..0x41b19c: cmp [esi+0x1080c], ebx; je 0x41b1a9
-                    edi = translateCharCode(edi);                  // 0x41b19e..0x41b1a6: push edi; call 0x468370; mov edi, eax; add esp, 4
+                    keyCode = translateCharCode(keyCode);                  // 0x41b19e..0x41b1a6: push edi; call 0x468370; mov edi, eax; add esp, 4
                 }
                 const c = this.focusedWidget;                 // 0x41b1a9: mov ecx, [esi+0xd874]
                 // 0x41b1af..0x41b1c3: test ecx, ecx; je 0x41b1c9; call 0x41ef90; test eax, eax; jne 0x41b1c9;
                 // test byte [edi+0x49f45d], 0x20; je 0x41bbec
                 // UNVERIFIED: for char codes outside the CRT ctype table the original reads past 0x49f45d (ported literally).
-                if (c && c.getWidgetKind() === 0 && (ro_u8(0x49f45d + edi) & 0x20) === 0) {
+                if (c && c.getWidgetKind() === 0 && (ro_u8(0x49f45d + keyCode) & 0x20) === 0) {
                     // 0x41bbec..0x41bbf8: push [ebp+0x14]; push edi; mov ecx, [esi+0xd874]; mov edx, [ecx]; call [edx+4]
-                    this.focusedWidget.handleKey(edi, lParam);
+                    this.focusedWidget.handleKey(keyCode, lParam);
                     break dflt;                             // 0x41bbfb: jmp 0x41bba9
                 }
                 // 0x41b1c9
-                if (edi !== 0x9) {                          // 0x41b1c9..0x41b1cc: cmp edi, 9; jne 0x41bba9
+                if (keyCode !== 0x9) {                          // 0x41b1c9..0x41b1cc: cmp edi, 9; jne 0x41bba9
                     break dflt;
                 }
                 if (this.hasGameStarted === ebx) {             // 0x41b1d2..0x41b1d8: cmp [esi+0xd880], ebx; je 0x41bba9
@@ -1539,7 +1539,7 @@ export class CApp {
                     newMenu408ea0();                        // 0x41bc34..0x41bc7e ([ebp-0x120])
                     break dflt;
                 }
-                if (edi === 0xd) {                          // 0x41b212..0x41b215: cmp edi, 0xd (VK_RETURN); jne 0x41b23d
+                if (keyCode === 0xd) {                          // 0x41b212..0x41b215: cmp edi, 0xd (VK_RETURN); jne 0x41b23d
                     let c: any = this.gameScreen;                 // 0x41b217: mov ecx, [esi+0x4c]
                     if (c) {                                // 0x41b21a..0x41b21c
                         c.toggleChatEntry(ebx);                 // 0x41b21e..0x41b21f: push ebx; call 0x40f2b7
@@ -1558,15 +1558,15 @@ export class CApp {
                 // UNVERIFIED: for key codes outside the CRT ctype table the original reads past 0x49f45d (ported literally).
                 const c874 = this.focusedWidget;
                 if (c874 && c874.getWidgetKind() === 0 &&
-                    ((ro_u8(0x49f45d + edi) & 0x20) !== 0 || (lParam & 0x1000000) !== 0)) {
+                    ((ro_u8(0x49f45d + keyCode) & 0x20) !== 0 || (lParam & 0x1000000) !== 0)) {
                     // 0x41b262..0x41b26e: push [ebp+0x14]; push edi; mov ecx, [esi+0xd874]; mov edx, [ecx]; call [edx+4]
-                    eax = this.focusedWidget.handleKey(edi, lParam);
-                    if (eax !== 0) {                        // 0x41b271..0x41b273: test eax, eax; jne 0x41bba9
+                    rc = this.focusedWidget.handleKey(keyCode, lParam);
+                    if (rc !== 0) {                        // 0x41b271..0x41b273: test eax, eax; jne 0x41bba9
                         break dflt;
                     }
                 }
                 if ((lParam & 0x1000000) !== 0) {               // 0x41b279..0x41b280: test [ebp+0x14], 0x1000000 (extended key); je 0x41b374
-                    ebx = (edi - 0x21) | 0;                 // 0x41b286..0x41b288: mov ebx, edi; sub ebx, 0x21
+                    ebx = (keyCode - 0x21) | 0;                 // 0x41b286..0x41b288: mov ebx, edi; sub ebx, 0x21
                     if (ugt(ebx, 7)) {                      // 0x41b28b..0x41b28e: cmp ebx, 7; ja 0x41bba9
                         break dflt;
                     }
@@ -1605,7 +1605,7 @@ export class CApp {
                     // 0x41b2f7..0x41b306: push 0x11 (VK_CONTROL); call [0x401fd8] GetKeyState; cwde; shr eax, 0x10;
                     // test ax, ax; jne 0x41bc83
                     if (((i16(GetKeyState(0x11)) >>> 16) & 0xffff) !== 0) {
-                        ebx = (edi - 0x21) | 0;             // 0x41bc83..0x41bc85: mov ebx, edi; sub ebx, 0x21
+                        ebx = (keyCode - 0x21) | 0;             // 0x41bc83..0x41bc85: mov ebx, edi; sub ebx, 0x21
                         if (!ugt(ebx, 3)) {                 // 0x41bc88..0x41bc8b: cmp ebx, 3; ja 0x41bcaf
                             // 0x41bc8d: jmp [4*ebx + 0x478de4]; table = [0x41bc94, 0x41c1c4, 0x41c1d8, 0x41bca5]
                             switch (ebx) {
@@ -1637,7 +1637,7 @@ export class CApp {
                     // 0x41b30c..0x41b31b: push 0x10 (VK_SHIFT); call [0x401fd8] GetKeyState; cwde; shr eax, 0x10;
                     // test ax, ax; je 0x41b35e
                     if (((i16(GetKeyState(0x10)) >>> 16) & 0xffff) !== 0) {
-                        ebx = (edi - 0x21) | 0;             // 0x41b31d..0x41b31f: mov ebx, edi; sub ebx, 0x21
+                        ebx = (keyCode - 0x21) | 0;             // 0x41b31d..0x41b31f: mov ebx, edi; sub ebx, 0x21
                         if (!ugt(ebx, 3)) {                 // 0x41b322..0x41b325: cmp ebx, 3; ja 0x41b349
                             // 0x41b327: jmp [4*ebx + 0x478dd4]; table = [0x41b32e, 0x41bcf2, 0x41bd06, 0x41b33f]
                             switch (ebx) {
@@ -1669,12 +1669,12 @@ export class CApp {
                     // 0x41b35e
                     const c4c = this.gameScreen;             // 0x41b35e: mov ecx, [esi+0x4c]
                     if (c4c) {                              // 0x41b361..0x41b363: test; je 0x41bba9
-                        c4c.zoomViewByKey(edi);               // 0x41b369..0x41b36a: push edi; call 0x4138a6
+                        c4c.zoomViewByKey(keyCode);               // 0x41b369..0x41b36a: push edi; call 0x4138a6
                     }
                     break dflt;                             // 0x41b36f: jmp 0x41bba9
                 }
                 // 0x41b374: mov eax, edi; cmp/je chain on the virtual-key code
-                if (edi === 0x1b) {                         // VK_ESCAPE → 0x41b3ee
+                if (keyCode === 0x1b) {                         // VK_ESCAPE → 0x41b3ee
                     if (this.mainMenu !== ebx) {           // 0x41b3ee..0x41b3f1: cmp [esi+0x24], ebx; je 0x41b400
                         PostMessageA(hwnd, 0x10, ebx, ebx);   // 0x41b3f3..0x41b3fa: push ebx; push ebx; push 0x10; push [ebp+8]; call [0x401fb8]
                     }
@@ -1700,10 +1700,10 @@ export class CApp {
                     }
                     break dflt;                             // 0x41b444: jmp 0x41bba9
                 }
-                if (edi >= 0x70 && edi <= 0x77) {           // VK_F1..VK_F8 → 0x41b449 .. 0x41b658 (eight identical blocks)
+                if (keyCode >= 0x70 && keyCode <= 0x77) {           // VK_F1..VK_F8 → 0x41b449 .. 0x41b658 (eight identical blocks)
                     // k = 0..7 is the immediate each block pushes (0x41b476 push 0, 0x41b4d3 push 1, 0x41b51a push 2,
                     // 0x41b561 push 3, 0x41b5a8 push 4, 0x41b5ef push 5, 0x41b636 push 6, 0x41b67d push 7)
-                    const k = (edi - 0x70) | 0;
+                    const k = (keyCode - 0x70) | 0;
                     if (this.isInGame === ebx) {           // e.g. 0x41b449..0x41b44c: cmp [esi+0x48], ebx; je 0x41bba9
                         break dflt;
                     }
@@ -1722,15 +1722,15 @@ export class CApp {
                     this.world.issueCommand(ebx);
                     break dflt;                             // e.g. 0x41b493: jmp 0x41bba9
                 }
-                if (edi === 0x78 || edi === 0x7a || edi === 0x7b) {   // VK_F9 → 0x41b69f, VK_F11 → 0x41b6b6, VK_F12 → 0x41b6cd
+                if (keyCode === 0x78 || keyCode === 0x7a || keyCode === 0x7b) {   // VK_F9 → 0x41b69f, VK_F11 → 0x41b6b6, VK_F12 → 0x41b6cd
                     const c = this.gameScreen;               // 0x41b69f / 0x41b6b6 / 0x41b6cd: mov ecx, [esi+0x4c]
                     if (c) {                                // test ecx, ecx; je 0x41bba9
                         // 0x41b6aa push 9 / 0x41b6c1 push 0xb / 0x41b6d8 push 0xc; call 0x410ae5
-                        c.openPrivateChatEntry(edi === 0x78 ? 0x9 : (edi === 0x7a ? 0xb : 0xc));
+                        c.openPrivateChatEntry(keyCode === 0x78 ? 0x9 : (keyCode === 0x7a ? 0xb : 0xc));
                     }
                     break dflt;                             // jmp 0x41bba9
                 }
-                if (edi === 0x91) {                         // VK_SCROLL → 0x41b6e4
+                if (keyCode === 0x91) {                         // VK_SCROLL → 0x41b6e4
                     // 0x41b6e4: xor byte [esi+0x1080c], 1 (u8 overlap of the dword field, _layouts.json)
                     this.isCharTranslationOn = setByteN(this.isCharTranslationOn, 0, byteN(this.isCharTranslationOn, 0) ^ 1);
                     break dflt;                             // 0x41b6eb: jmp 0x41bba9
@@ -1738,7 +1738,7 @@ export class CApp {
                 // 0x41b6f0 (other keys)
                 const c = this.gameScreen;                   // 0x41b6f0: mov ecx, [esi+0x4c]
                 if (c) {                                    // 0x41b6f3..0x41b6f5: test; je 0x41bba9
-                    c.onKeyDown(edi, lParam);                 // 0x41b6fb..0x41b6ff: push [ebp+0x14]; push edi; call 0x410ec3
+                    c.onKeyDown(keyCode, lParam);                 // 0x41b6fb..0x41b6ff: push [ebp+0x14]; push edi; call 0x410ec3
                 }
                 break dflt;                                 // 0x41b704: jmp 0x41bba9
             }
@@ -1746,8 +1746,8 @@ export class CApp {
                 if (this.infoWindow !== ebx) {             // 0x41b709..0x41b70f: cmp [esi+0xd884], ebx; jne 0x41bd15
                     // 0x41bd15..0x41bd29: push [ebp+0x16]; push [ebp+0x14]; lea ecx, [esi+0xd884]; mov [ebp-0xa4], ecx;
                     // mov ecx, [ecx]; call 0x448010
-                    var_12c = this.infoWindow.handleClick(lParam, s3hi);
-                    if (var_12c === 0) {                    // 0x41bd2e..0x41bd36: test eax, eax; mov [ebp-0x12c], eax; je 0x41bba9
+                    clickResult = this.infoWindow.handleClick(lParam, s3hi);
+                    if (clickResult === 0) {                    // 0x41bd2e..0x41bd36: test eax, eax; mov [ebp-0x12c], eax; je 0x41bba9
                         break dflt;
                     }
                     const edx = this.infoWindow;           // 0x41bd3c..0x41bd42: mov ecx, [ebp-0xa4]; mov edx, [ecx]
@@ -1806,7 +1806,7 @@ export class CApp {
                             loc_41be41();
                             break dflt;
                         case 4: {                           // 0x41be58
-                            if (var_12c !== 1) {            // 0x41be58..0x41be5f: cmp dword [ebp-0x12c], 1; jne 0x41bba9
+                            if (clickResult !== 1) {            // 0x41be58..0x41be5f: cmp dword [ebp-0x12c], 1; jne 0x41bba9
                                 break dflt;
                             }
                             if (this.gameComm !== 0) {     // 0x41be65..0x41be6c: cmp dword [esi+0xe0], 0; je 0x41bed9
@@ -1821,9 +1821,9 @@ export class CApp {
                                     // 0x41beaa..0x41bead: push eax; mov ecx, ebx; call 0x442d60 (pushes 0x41be8e, 0x41be9e, 0x41beaa)
                                     ebx.writeNoticeMessage(r, str, 0);
                                     // 0x41beb2..0x41bebb: push ebx; mov ecx, [esi+0xe0]; mov edx, [ecx]; call [edx+0x28]
-                                    eax = this.gameComm.sendPacket(ebx);
+                                    rc = this.gameComm.sendPacket(ebx);
                                     // 0x41bebe..0x41bec4: test eax, eax; jne 0x41bece; test ebx, ebx; je 0x41bece
-                                    if (eax === 0 && ebx) {
+                                    if (rc === 0 && ebx) {
                                         ebx.destroy(1);    // 0x41bec6..0x41becc: push 1; mov ecx, ebx; mov edx, [ebx]; call [edx] (deleting dtor)
                                     }
                                     Sleep(0x3e8);           // 0x41bece..0x41bed3: push 0x3e8; call [0x401f14] Sleep
@@ -1844,11 +1844,11 @@ export class CApp {
                         case 5: {                           // 0x41bf1c
                             ebx = this.world.getStartingMoney();  // 0x41bf1c..0x41bf27: mov ecx, [esi+0xd878]; call 0x404c20; mov ebx, eax
                             this.teardownGameSession(1);             // 0x41bf29..0x41bf2d: push 1; mov ecx, esi; call 0x419d00
-                            let var_11c: any = new C43c7f0().initGameEndScreen(ebx); // 0x41bf32..0x41bf41: push 0x80; call 0x46a378; mov [ebp-0x11c], eax
-                            this.gameEndScreen = var_11c;       // 0x41bf57..0x41bf5d: mov ecx, [ebp-0x11c]; mov [esi+0x3c], ecx
+                            let newEndScreen: any = new C43c7f0().initGameEndScreen(ebx); // 0x41bf32..0x41bf41: push 0x80; call 0x46a378; mov [ebp-0x11c], eax
+                            this.gameEndScreen = newEndScreen;       // 0x41bf57..0x41bf5d: mov ecx, [ebp-0x11c]; mov [esi+0x3c], ecx
                             // 0x41bf60..0x41bf77: test ecx; je 0x41b063; push [esi]; call 0x43c930; test eax;
                             // jne 0x41bba9; jmp 0x41b063
-                            if (var_11c && var_11c.openScreen(this.directDraw) !== 0) {
+                            if (newEndScreen && newEndScreen.openScreen(this.directDraw) !== 0) {
                                 break dflt;
                             }
                             loc_41b063();
@@ -1870,9 +1870,9 @@ export class CApp {
                                 this.startNetScreen = 0;         // 0x41bfb7..0x41bfbf: xor ecx, ecx; mov edx, [ebp-0x94]; mov [edx], ecx
                                 // 0x41bfc1..0x41bfd4: lea edx, [esi+0x64]; mov eax, [edx]; test eax, eax; mov [ebp-0x8c], eax;
                                 // mov [ebp-0x88], edx; je 0x41c00c
-                                const var_8c = this.listCommunication;
-                                if (var_8c) {
-                                    var_8c.stop();     // 0x41bfd6..0x41bfd8: mov ecx, eax; call 0x441e32
+                                const listComm = this.listCommunication;
+                                if (listComm) {
+                                    listComm.stop();     // 0x41bfd6..0x41bfd8: mov ecx, eax; call 0x441e32
                                     edx = this.listCommunication;   // 0x41bfdd..0x41bfe3: mov ecx, [ebp-0x88]; mov edx, [ecx]
                                     if (edx) {              // 0x41bfe5..0x41bfe7: test edx, edx; je 0x41c000
                                         edx.destroyListCommunication();    // 0x41bfe9..0x41bfeb: mov ecx, edx; call 0x4400f6
@@ -1894,7 +1894,7 @@ export class CApp {
                         }
                         case 7: {                           // 0x41c046
                             // 0x41c046..0x41c051: mov ecx, 1; cmp [ebp-0x12c], ecx; jne 0x41bba9
-                            if (var_12c !== 1) {
+                            if (clickResult !== 1) {
                                 break dflt;
                             }
                             // 0x41c057..0x41c062: push 0; mov ecx, esi; call 0x419d00; test eax, eax; jne 0x41b063
@@ -1927,13 +1927,13 @@ export class CApp {
                                 // call [edx] (CWorld vtable 0x48d2f0 slot 0x0 = sub_43c2b1); mov [ebp-0x12c], eax
                                 // `push 0x4a0e78` is the ADDRESS of the char[0x100] map-path buffer (_globals.md 0x4a0e78),
                                 // so the buffer object G.data_4a0e78 itself is passed (not a value read from it).
-                                var_12c = this.world.loadEpisode(G.data_4a0e74, G.data_4a0e78);
+                                clickResult = this.world.loadEpisode(G.data_4a0e74, G.data_4a0e78);
                             } else {
                                 // 0x41c0fa..0x41c10c: push 0; push [0x4a0e74]; mov ecx, [esi+0xd878]; mov edx, [ecx];
                                 // call [edx]; mov [ebp-0x12c], eax
-                                var_12c = this.world.loadEpisode(G.data_4a0e74, 0);
+                                clickResult = this.world.loadEpisode(G.data_4a0e74, 0);
                             }
-                            if (var_12c === 0) {            // 0x41c112..0x41c119: cmp dword [ebp-0x12c], 0; je 0x41b09a
+                            if (clickResult === 0) {            // 0x41c112..0x41c119: cmp dword [ebp-0x12c], 0; je 0x41b09a
                                 // 0x41b09a..0x41b0a4: push 0x8b0; push 0x478d40 ("Episode initialization failed!"); call 0x437280
                                 appendErrorLog(0x478d40, 0x8b0);
                                 // 0x41b0a9..0x41b0b2: push 0; push 0; push 0x10; push [ebp+8]; call [0x401fb8] PostMessageA;
@@ -1988,10 +1988,10 @@ export class CApp {
                     this.initDirectSound();                        // 0x41b76e..0x41b770: mov ecx, esi; call 0x41a4f0
                     ebx = (ebx + 1) | 0;                    // 0x41b775: inc ebx (ebx = 1 from here on)
                     this.clearScreen(ebx, 0, 0);             // 0x41b776..0x41b77d: push 0; push 0; push ebx; mov ecx, esi; call 0x419c00
-                    let var_118: any = new C408ea0().initMainMenu();         // 0x41b782..0x41b78e: push 0x40; call 0x46a378; mov [ebp-0x118], eax
-                    this.mainMenu = var_118;               // 0x41b7a3..0x41b7a9: mov ecx, [ebp-0x118]; mov [esi+0x24], ecx
+                    let menuScreen: any = new C408ea0().initMainMenu();         // 0x41b782..0x41b78e: push 0x40; call 0x46a378; mov [ebp-0x118], eax
+                    this.mainMenu = menuScreen;               // 0x41b7a3..0x41b7a9: mov ecx, [ebp-0x118]; mov [esi+0x24], ecx
                     // 0x41b7ac..0x41b7b9: test ecx; je 0x41b7bb; push [esi]; call 0x408f60; test eax; jne 0x41b7ca
-                    if (!(var_118 && var_118.openScreen(this.directDraw) !== 0)) {
+                    if (!(menuScreen && menuScreen.openScreen(this.directDraw) !== 0)) {
                         PostMessageA(hwnd, 0x10, 0, 0);       // 0x41b7bb..0x41b7c4: push 0; push 0; push 0x10; push [ebp+8]; call [0x401fb8]
                     }
                     const r = this.config.getMusicVolume(); // 0x41b7ca..0x41b7d0: lea ecx, [esi+0xd450]; call 0x41ef50
@@ -2046,7 +2046,7 @@ export class CApp {
                     const c = this.gameScreen;               // 0x41b916: mov ecx, [esi+0x4c]
                     if (c) {                                // 0x41b919..0x41b91b: test; je 0x41bba9
                         // 0x41b921..0x41b928: push edi; push [ebp+0x16]; push [ebp+0x14]; call 0x413350
-                        c.onMouseButtonUp(lParam, s3hi, edi);
+                        c.onMouseButtonUp(lParam, s3hi, keyCode);
                     }
                     break dflt;                             // 0x41b92d: jmp 0x41bba9
                 }
@@ -2142,7 +2142,7 @@ export class CApp {
                 }
                 const c = this.gameScreen;                   // 0x41baa8: mov ecx, [esi+0x4c]
                 if (c) {                                    // 0x41baab..0x41baad: test; je 0x41bba9
-                    c.handleObjectNotification(edi, lParam);                 // 0x41bab3..0x41bab7: push [ebp+0x14]; push edi; call 0x4143e8
+                    c.handleObjectNotification(keyCode, lParam);                 // 0x41bab3..0x41bab7: push [ebp+0x14]; push edi; call 0x4143e8
                 }
                 break dflt;                                 // 0x41babc: jmp 0x41bba9
             }
@@ -2170,7 +2170,7 @@ export class CApp {
                 break dflt;
             }
             if (msg === 0x3b9) {                             // MM_MCINOTIFY → 0x41bb96
-                if (edi !== 0x1) {                          // 0x41bb96..0x41bb99: cmp edi, 1 (MCI_NOTIFY_SUCCESSFUL); jne 0x41bba9
+                if (keyCode !== 0x1) {                          // 0x41bb96..0x41bb99: cmp edi, 1 (MCI_NOTIFY_SUCCESSFUL); jne 0x41bba9
                     break dflt;
                 }
                 G.data_4a0e54.setMusicMode(1, 1);            // 0x41bb9b..0x41bba4: push 1; push 1; mov ecx, 0x4a0e54; call 0x460a10
@@ -2179,7 +2179,7 @@ export class CApp {
             // 0x41ae69: jmp 0x41bba9
         }
         // 0x41bba9..0x41bbb3: push [ebp+0x14]; push edi; push [ebp+0xc]; push [ebp+8]; call [0x401fb4] DefWindowProcA
-        return DefWindowProcA(hwnd, msg, edi, lParam);             // 0x41bbb9..0x41bbbf: ret 0x10
+        return DefWindowProcA(hwnd, msg, keyCode, lParam);             // 0x41bbb9..0x41bbbf: ret 0x10
     }
 
     // Original: sub_41c250 at 0x41c250
@@ -2189,12 +2189,12 @@ export class CApp {
     // or show a CInfoWindow error. Returns 0 (ok), 1, 3, 4, 5, 6 or 7.
     /** Hosts (comm object + new-game screen) or joins a received game; returns 0 or an error code. */
     startNetSession(isHost: any): any {
-        let eax: any = 0;                                        // 0x41c25b: xor eax, eax
-        this.joinViaServer = eax;                               // 0x41c25d: mov [ebx+0xd8], eax
+        let zero: any = 0;                                        // 0x41c25b: xor eax, eax
+        this.joinViaServer = zero;                               // 0x41c25d: mov [ebx+0xd8], eax
         this.isHost = isHost;                              // 0x41c263..0x41c266: mov ecx, [ebp+8]; mov [ebx+0xd87c], ecx
         if (isHost !== 0) {                                     // 0x41c26c..0x41c26e: test ecx, ecx; je 0x41c45c
-            this.isJoinPending = eax;                           // 0x41c274: mov [ebx+0xd4], eax
-            this.clearScreen(1, eax, eax);                   // 0x41c27a..0x41c280: push eax; push eax; push 1; mov ecx, ebx; call 0x419c00
+            this.isJoinPending = zero;                           // 0x41c274: mov [ebx+0xd4], eax
+            this.clearScreen(1, zero, zero);                   // 0x41c27a..0x41c280: push eax; push eax; push 1; mov ecx, ebx; call 0x419c00
             let esi: any;
             if (this.shouldUseServerComm() !== 0) {                    // 0x41c285..0x41c28e: mov ecx, ebx; call 0x41c916; test eax, eax; je 0x41c2b4
                 esi = new CCUDPGameServerComm().initCUDPGameServerComm();                    // 0x41c290..0x41c29d: push 0x208; call 0x46a378; add esp, 4; mov esi, eax
@@ -2215,10 +2215,10 @@ export class CApp {
             }
             Sleep(0x64);                                    // 0x41c2f3..0x41c2f5: push 0x64; call [0x401f14] Sleep
             if (this.shouldUseServerComm() !== 0) {                    // 0x41c2fb..0x41c304: mov ecx, ebx; call 0x41c916; test eax, eax; je 0x41c35a
-                const var_1c = this.config;            // 0x41c306..0x41c30c: lea ecx, [ebx+0xd450]; mov [ebp-0x1c], ecx
-                const port = i16(var_1c.getServerPort());       // 0x41c30f..0x41c314: call 0x41efb0; cwde
+                const cfg = this.config;            // 0x41c306..0x41c30c: lea ecx, [ebx+0xd450]; mov [ebp-0x1c], ecx
+                const port = i16(cfg.getServerPort());       // 0x41c30f..0x41c314: call 0x41efb0; cwde
                 // push eax (0x41c315)
-                const host = var_1c.getHostAddress();            // 0x41c316..0x41c319: mov ecx, [ebp-0x1c]; call 0x41efd0
+                const host = cfg.getHostAddress();            // 0x41c316..0x41c319: mov ecx, [ebp-0x1c]; call 0x41efd0
                 // push eax (0x41c31e)
                 const c = this.gameComm;                   // 0x41c31f..0x41c325: mov ecx, [ebx+0xe0]; mov eax, [ecx]
                 if (c.start(host, port) !== 0) {  // 0x41c327..0x41c32c: call [eax+0x14]; test eax, eax; je 0x41c3eb
@@ -2270,12 +2270,12 @@ export class CApp {
         }
 
         // 0x41c45c: s0 == 0 — join path
-        const var_8 = this.peerList;                       // 0x41c45e..0x41c461: lea ecx, [ebx+0x68]; mov [ebp-8], ecx
-        let esi: any = var_8.getFirstOrNextItem(1);                     // 0x41c45c..0x41c469: push 1; call 0x43e305; mov esi, eax
+        const peers = this.peerList;                       // 0x41c45e..0x41c461: lea ecx, [ebx+0x68]; mov [ebp-8], ecx
+        let esi: any = peers.getFirstOrNextItem(1);                     // 0x41c45c..0x41c469: push 1; call 0x43e305; mov esi, eax
         // 0x41c46b..0x41c478: test esi, esi; je 0x41c497; mov ecx, esi; call 0x419140; test eax, eax; jne 0x41c497
         if (esi && esi.isSessionChosen() === 0) {
             for (;;) {
-                esi = var_8.getFirstOrNextItem(0);                   // 0x41c47d..0x41c486: push 0; mov ecx, edi; call 0x43e305; mov esi, eax
+                esi = peers.getFirstOrNextItem(0);                   // 0x41c47d..0x41c486: push 0; mov ecx, edi; call 0x43e305; mov esi, eax
                 if (!esi) {                                 // 0x41c488..0x41c48a: test esi, esi; je 0x41c497
                     break;
                 }
@@ -2347,15 +2347,15 @@ export class CApp {
         if (u16(getGameRecordVersion(esi)) !== hi16u(G.data_476970)) {
             // 0x41c4c3..0x41c4d7: movsx ecx, word [0x476972]; inc ecx; push ecx; mov ecx, esi; call 0x41eff0; cwde; pop ecx;
             //                     cmp ecx, eax; jne 0x41c711
-            const ecx_1 = (hi16s(G.data_476970) + 1) | 0;
-            if (ecx_1 !== i16(getGameRecordVersion(esi))) {
+            const nextVersion = (hi16s(G.data_476970) + 1) | 0;
+            if (nextVersion !== i16(getGameRecordVersion(esi))) {
                 return loc_41c711();
             }
             // 0x41c4dd..0x41c4f1: mov ecx, esi; call 0x41eff0; cwde; cdq; xor eax, edx; and eax, 1; add edx, eax;
             //                     test edx, edx; jne 0x41c711 (signed remainder v % 2)
             const v = i16(getGameRecordVersion(esi));
-            const edx = v >> 31;
-            if (((edx + ((v ^ edx) & 1)) | 0) !== 0) {
+            const sign = v >> 31;
+            if (((sign + ((v ^ sign) & 1)) | 0) !== 0) {
                 return loc_41c711();
             }
             if (lo16u(G.data_476970) !== 0) {               // 0x41c4f7..0x41c4ff: cmp word [0x476970], 0; jne 0x41c711
@@ -2384,10 +2384,10 @@ export class CApp {
             crtOperatorDelete(this.startNetScreen);                     // 0x41c594..0x41c59e: mov ecx, [ebp-4]; push [ecx]; call 0x46af0c; add esp, 4
         }
         this.startNetScreen = 0;                                 // 0x41c5a1..0x41c5a4: mov ecx, [ebp-4]; mov dword [ecx], 0
-        let var_24: any = new CJoinGameScreen().initJoinGameScreen();                     // 0x41c5aa..0x41c5b9: push 0x29c; call 0x46a378; add esp, 4; test eax, eax; mov [ebp-0x24], eax
-        this.joinGameScreen = var_24;                            // 0x41c5c8..0x41c5cb: mov ecx, [ebp-0x24]; mov [ebx+0x34], ecx
+        let joinScreen: any = new CJoinGameScreen().initJoinGameScreen();                     // 0x41c5aa..0x41c5b9: push 0x29c; call 0x46a378; add esp, 4; test eax, eax; mov [ebp-0x24], eax
+        this.joinGameScreen = joinScreen;                            // 0x41c5c8..0x41c5cb: mov ecx, [ebp-0x24]; mov [ebx+0x34], ecx
         // 0x41c5ce..0x41c5df: test ecx, ecx; je 0x41c823; push [ebx]; call 0x417ac0; test eax, eax; je 0x41c823
-        if (!var_24 || var_24.prepareSurfaces(this.directDraw) === 0) {
+        if (!joinScreen || joinScreen.prepareSurfaces(this.directDraw) === 0) {
             // 0x41c823..0x41c82f: push 0; push 0; push 0x10 (WM_CLOSE); push [0x477998]; call [0x401fb8] PostMessageA
             PostMessageA(G.data_477998, 0x10, 0, 0);
             return 7;                                       // 0x41c835..0x41c840: mov eax, 7; ret 4
@@ -2405,35 +2405,35 @@ export class CApp {
     /** Sets the player name, installs the world callback and creates the CGameScreen. */
     createGameScreen(): any {
         // 0x41c84c..0x41c852: lea ecx, [ebx+0xd878]; mov [ebp-4], ecx  (&this->field_0xd878)
-        const edi = this.world.getLocalPlayer();           // 0x41c855..0x41c85c: mov ecx, [ecx]; call 0x43c184; mov edi, eax
+        const localPlayer = this.world.getLocalPlayer();           // 0x41c855..0x41c85c: mov ecx, [ecx]; call 0x43c184; mov edi, eax
         const name = this.config.getPlayerName();          // 0x41c85e..0x41c864: lea ecx, [ebx+0xd450]; call 0x414e20
-        edi.setName(name);                        // 0x41c869..0x41c86e: push eax; mov ecx, edi; mov edx, [edi]; call [edx+0x78]
+        localPlayer.setName(name);                        // 0x41c869..0x41c86e: push eax; mov ecx, edi; mov edx, [edi]; call [edx+0x78]
         this.clearScreen(1, 0, 0);                           // 0x41c871..0x41c879: push 0; push 0; push 1; mov ecx, ebx; call 0x419c00
         // 0x41c87e..0x41c889: push ebx; push 0x419310 (code pointer, cdecl callback); mov ecx, [ebp-4]; mov ecx, [ecx]; call 0x43af34
         this.world.setNotifyCallback(0x419310, this);
-        let esi: any = new CGameScreen().initGameScreen();                        // 0x41c88e..0x41c89b: push 0xaf4; call 0x46a378; add esp, 4; mov esi, eax
-        this.gameScreen = esi;                               // 0x41c8aa: mov [ebx+0x4c], esi
-        let eax: any = esi;
-        if (esi) {                                          // 0x41c8ad..0x41c8af: test esi, esi; je 0x41c8fd
-            eax = esi.startScreen(this.directDraw);           // 0x41c8b1..0x41c8b5: push [ebx]; mov ecx, esi; call 0x40a160
-            if (eax !== 0) {                                // 0x41c8ba..0x41c8bc: test eax, eax; je 0x41c8fd
+        let obj: any = new CGameScreen().initGameScreen();                        // 0x41c88e..0x41c89b: push 0xaf4; call 0x46a378; add esp, 4; mov esi, eax
+        this.gameScreen = obj;                               // 0x41c8aa: mov [ebx+0x4c], esi
+        let res: any = obj;
+        if (obj) {                                          // 0x41c8ad..0x41c8af: test esi, esi; je 0x41c8fd
+            res = obj.startScreen(this.directDraw);           // 0x41c8b1..0x41c8b5: push [ebx]; mov ecx, esi; call 0x40a160
+            if (res !== 0) {                                // 0x41c8ba..0x41c8bc: test eax, eax; je 0x41c8fd
                 if (this.isHost !== 0) {               // 0x41c8be..0x41c8c5: cmp dword [ebx+0xd87c], 0; je 0x41c8ef
-                    esi = crtOperatorNew(0x10);                 // 0x41c8c7..0x41c8d1: push 0x10; call 0x46a378; add esp, 4; mov esi, eax
-                    eax = esi;
-                    if (esi) {                              // 0x41c8d3..0x41c8d5: test esi, esi; je 0x41c8e0
-                        zeroInit(esi, 'CControl_Id03');     // new memory is zero-filled (ctor sub_404660)
-                        esi = esi.initControlId03();              // 0x41c8d7..0x41c8de: mov ecx, esi; call 0x404660; mov esi, eax
-                        eax = esi;
+                    obj = crtOperatorNew(0x10);                 // 0x41c8c7..0x41c8d1: push 0x10; call 0x46a378; add esp, 4; mov esi, eax
+                    res = obj;
+                    if (obj) {                              // 0x41c8d3..0x41c8d5: test esi, esi; je 0x41c8e0
+                        zeroInit(obj, 'CControl_Id03');     // new memory is zero-filled (ctor sub_404660)
+                        obj = obj.initControlId03();              // 0x41c8d7..0x41c8de: mov ecx, esi; call 0x404660; mov esi, eax
+                        res = obj;
                     }
-                    if (!esi) {                             // 0x41c8e0..0x41c8e2: test esi, esi; je 0x41c8fd
+                    if (!obj) {                             // 0x41c8e0..0x41c8e2: test esi, esi; je 0x41c8fd
                         // 0x41c8fd..0x41c909: push 0; push 0; push 0x10 (WM_CLOSE); push [0x477998]; call [0x401fb8] PostMessageA
                         return PostMessageA(G.data_477998, 0x10, 0, 0);  // 0x41c90f..0x41c915: ret (eax = PostMessageA result)
                     }
                     // 0x41c8e4..0x41c8ea: push esi; mov ecx, [ebp-4]; mov ecx, [ecx]; call 0x43b297
-                    eax = this.world.issueCommand(esi);
+                    res = this.world.issueCommand(obj);
                 }
                 this.isInGame = 1;                         // 0x41c8ef: mov dword [ebx+0x48], 1
-                return eax;                                 // 0x41c8f6..0x41c8fc: ret
+                return res;                                 // 0x41c8f6..0x41c8fc: ret
             }
         }
         // 0x41c8fd..0x41c909: push 0; push 0; push 0x10 (WM_CLOSE); push [0x477998]; call [0x401fb8] PostMessageA
@@ -2447,18 +2447,18 @@ export class CApp {
     /** Forwards a click to the join screen; on exit tears down and opens the start-net screen. */
     handleJoinScreenClick(hwnd: any, x: any, y: any): any {
         // 0x41c958..0x41c961: push [ebp+0x10]; push [ebp+0xc]; mov ecx, [ebx+0x34]; call 0x418500
-        let eax: any = this.joinGameScreen.handleMouseDown(x, y);
-        if (eax !== 1) {                                    // 0x41c966..0x41c969: cmp eax, 1; jne 0x41c9bd
-            return eax;                                     // 0x41c9bd..0x41c9c0: ret 0xc
+        let res: any = this.joinGameScreen.handleMouseDown(x, y);
+        if (res !== 1) {                                    // 0x41c966..0x41c969: cmp eax, 1; jne 0x41c9bd
+            return res;                                     // 0x41c9bd..0x41c9c0: ret 0xc
         }
-        eax = this.teardownGameSession(0);                           // 0x41c96b..0x41c96f: push 0; mov ecx, ebx; call 0x419d00
-        if (eax === 0) {                                    // 0x41c974..0x41c976: test eax, eax; jne 0x41c9a8
-            let esi: any = new CStartNetScreen().initStartNetScreen();                    // 0x41c978..0x41c985: push 0x2dc; call 0x46a378; add esp, 4; mov esi, eax
-            this.startNetScreen = esi;                           // 0x41c994: mov [ebx+0x38], esi
-            if (esi) {                                      // 0x41c997..0x41c999: test esi, esi; je 0x41c9a8
-                eax = prepareStartNetScreen(esi, this.directDraw);       // 0x41c99b..0x41c99f: push [ebx]; mov ecx, esi; call 0x434340
-                if (eax !== 0) {                            // 0x41c9a4..0x41c9a6: test eax, eax; jne 0x41c9bd
-                    return eax;                             // 0x41c9bd..0x41c9c0: ret 0xc
+        res = this.teardownGameSession(0);                           // 0x41c96b..0x41c96f: push 0; mov ecx, ebx; call 0x419d00
+        if (res === 0) {                                    // 0x41c974..0x41c976: test eax, eax; jne 0x41c9a8
+            let screen: any = new CStartNetScreen().initStartNetScreen();                    // 0x41c978..0x41c985: push 0x2dc; call 0x46a378; add esp, 4; mov esi, eax
+            this.startNetScreen = screen;                           // 0x41c994: mov [ebx+0x38], esi
+            if (screen) {                                      // 0x41c997..0x41c999: test esi, esi; je 0x41c9a8
+                res = prepareStartNetScreen(screen, this.directDraw);       // 0x41c99b..0x41c99f: push [ebx]; mov ecx, esi; call 0x434340
+                if (res !== 0) {                            // 0x41c9a4..0x41c9a6: test eax, eax; jne 0x41c9bd
+                    return res;                             // 0x41c9bd..0x41c9c0: ret 0xc
                 }
             }
         }
@@ -2473,16 +2473,16 @@ export class CApp {
     // (caller 0x41af50 ignores it).
     /** Creates a client comm object and connects to the host address; shows errors on failure. */
     tryJoinByAddress(): any {
-        const var_110 = new Int8Array(0x100);               // stack char [ebp-0x110..ebp-0x11] (uninitialised; written by strcpy/sprintf before any read)
-        let eax: any = this.hostAddress;                           // 0x41c9d1: lea eax, [ebx+0x80]
-        const var_10 = this.hostAddress;                      // 0x41c9da: mov [ebp-0x10], eax
+        const textBuf = new Int8Array(0x100);               // stack char [ebp-0x110..ebp-0x11] (uninitialised; written by strcpy/sprintf before any read)
+        let result: any = this.hostAddress;                           // 0x41c9d1: lea eax, [ebx+0x80]
+        const hostBuf = this.hostAddress;                      // 0x41c9da: mov [ebp-0x10], eax
         let esi: any = 0;
         let edi: any = 0;
         // Shared tail 0x41cbbd: pop; ret
         // Shared tail 0x41cc62: delete the InfoWindow (edi) if present, then 0x41cbbd.
         const loc_41cc62 = () => {
             if (!edi) {                                     // 0x41cc62..0x41cc64: test edi, edi; je 0x41cbbd
-                return eax;
+                return result;
             }
             edi.releaseSurface();                                // 0x41cc6a..0x41cc6c: mov ecx, edi; call 0x447bf4
             crtOperatorDelete(edi);                                // 0x41cc71..0x41cc77: push edi; call 0x46af0c; add esp, 4
@@ -2490,21 +2490,21 @@ export class CApp {
             // the only caller (0x41af50) does not read it.
             return;
         };
-        if (var_10[0] !== 0) {                              // 0x41c9d7..0x41c9dd: cmp byte [eax], 0; je 0x41cb5a
+        if (hostBuf[0] !== 0) {                              // 0x41c9d7..0x41c9dd: cmp byte [eax], 0; je 0x41cb5a
             edi = 0;                                        // 0x41c9e3: xor edi, edi
             // 0x41c9e5..0x41c9f0: push eax; call 0x469274 strlen; add esp, 4; test eax, eax; je 0x41c9fe
             if (strlen(this.hostAddress) !== 0) {
-                if (var_10[0] !== 0x2f) {                   // 0x41c9f2..0x41c9f8: mov ecx, [ebp-0x10]; cmp byte [ecx], 0x2f; jne 0x41cbc4
+                if (hostBuf[0] !== 0x2f) {                   // 0x41c9f2..0x41c9f8: mov ecx, [ebp-0x10]; cmp byte [ecx], 0x2f; jne 0x41cbc4
                     // 0x41cbc4..0x41cbc7: mov edi, [ebp-0x10]; mov esi, [ebp-0x10]  (esi as index into +0x80)
                     let i: any = 0;
                     for (;;) {
                         i = i + 1;                          // 0x41cbca: inc esi
                         // 0x41cbcb..0x41cbdd: push edi; call 0x469274; add esp, 4; add eax, ebx; add eax, 0x80;
                         //                     cmp eax, esi; jbe 0x41cbe4 (unsigned: &buf[len] <= &buf[i])
-                        if (ule(strlen(var_10), i)) {
+                        if (ule(strlen(hostBuf), i)) {
                             break;
                         }
-                        if (var_10[i] === 0x2f) {           // 0x41cbdf..0x41cbe2: cmp byte [esi], 0x2f; jne 0x41cbca
+                        if (hostBuf[i] === 0x2f) {           // 0x41cbdf..0x41cbe2: cmp byte [esi], 0x2f; jne 0x41cbca
                             break;
                         }
                     }
@@ -2514,12 +2514,12 @@ export class CApp {
             }
             // 0x41c9fe..0x41ca12: lea ecx, [ebx+0x80]; push ecx; mov [ebp-0xc], ecx; call 0x469274; add esp, 4;
             //                     cmp eax, edi; jbe 0x41ca3e (unsigned)
-            const var_c = this.hostAddress;
-            if (ugt(strlen(var_c), edi)) {
+            const host = this.hostAddress;
+            if (ugt(strlen(host), edi)) {
                 // 0x41ca14..0x41ca26: mov ecx, ebx; add ecx, edi; add ecx, 0x81; push ecx; lea ecx, [ebp-0x110]; push ecx; call 0x469210 strcpy
-                strcpy(var_110, this.hostAddress.subarray(edi + 1));
+                strcpy(textBuf, this.hostAddress.subarray(edi + 1));
                 // 0x41ca2b..0x41ca3b: lea ecx, [ebp-0x110]; push ecx; mov ecx, [ebp-0xc]; push ecx; call 0x469210 strcpy; add esp, 0x10
-                strcpy(var_c, var_110);
+                strcpy(host, textBuf);
             }
             if (this.shouldUseServerComm() !== 0) {                    // 0x41ca3e..0x41ca47: mov ecx, ebx; call 0x41c916; test eax, eax; je 0x41ca6d
                 esi = new CCUDPGameServerComm().initCUDPGameServerComm();                    // 0x41ca49..0x41ca56: push 0x208; call 0x46a378; add esp, 4; mov esi, eax
@@ -2563,57 +2563,57 @@ export class CApp {
                 this.isJoinPending = 0;                         // 0x41cc0c..0x41cc0e: xor ecx, ecx; mov [ebx+0xd4], ecx
                 this.joinViaServer = 0;                         // 0x41cc14: mov [ebx+0xd8], ecx
                 esi = crtOperatorNew(0x6c4);                    // 0x41cc1a..0x41cc27: push 0x6c4; call 0x46a378; add esp, 4; mov esi, eax
-                eax = esi;
+                result = esi;
                 if (esi) {                                  // 0x41cc29..0x41cc2b: test esi, esi; je 0x41cc47
                     zeroInit(esi, 'CInfoWindow');           // new memory is zero-filled (ctor sub_447a41)
                     // 0x41cc2d..0x41cc38: push 1; push 0x15; push 9; mov ecx, 0x4a0cc0; call 0x467000 (pops 2 slots)
                     const str = G.data_4a0cc0.getString(9, 0x15);
                     // 0x41cc3d..0x41cc45: push eax; mov ecx, esi; call 0x447a41 (2nd slot = the leftover push 1 @0x41cc2d); mov esi, eax
                     esi = esi.initInfoWindow(str, 1);
-                    eax = esi;
+                    result = esi;
                 }
                 edi = esi;                                  // 0x41cc47: mov edi, esi
                 if (edi) {                                  // 0x41cc49..0x41cc4b: test edi, edi; je 0x41cc5a
-                    eax = esi.openInfoWindow(this.directDraw);   // 0x41cc4d..0x41cc51: push [ebx]; mov ecx, esi; call 0x447c10
-                    if (eax !== 0) {                        // 0x41cc56..0x41cc58: test eax, eax; jne 0x41ccd8
+                    result = esi.openInfoWindow(this.directDraw);   // 0x41cc4d..0x41cc51: push [ebx]; mov ecx, esi; call 0x447c10
+                    if (result !== 0) {                        // 0x41cc56..0x41cc58: test eax, eax; jne 0x41ccd8
                         // 0x41ccd8..0x41ccf5: lea ecx, [ebx+0x80]; push ecx; push 0x16; push 9; mov ecx, 0x4a0cc0; call 0x467000;
                         //                     push eax; lea ecx, [ebp-0x110]; push ecx; call 0x46956c sprintf
                         //                     (3 cdecl slots, popped by `add esp, 0xc` @0x41cd2c)
-                        sprintf(var_110, G.data_4a0cc0.getString(9, 0x16), this.hostAddress);
-                        esi.setBodyLine(0, var_110);        // 0x41ccfa..0x41cd05: lea ecx, [ebp-0x110]; push ecx; push 0; mov ecx, esi; call 0x4481a5
+                        sprintf(textBuf, G.data_4a0cc0.getString(9, 0x16), this.hostAddress);
+                        esi.setBodyLine(0, textBuf);        // 0x41ccfa..0x41cd05: lea ecx, [ebp-0x110]; push ecx; push 0; mov ecx, esi; call 0x4481a5
                         esi.setBodyLine(2, G.data_4a0cc0.getString(9, 0x17));  // 0x41cd0a..0x41cd1d: push 0x17; push 9; call 0x467000; push eax; push 2; call 0x4481a5
                         return this.replaceInfoWindow(esi, 3);     // 0x41cd22..0x41cd35: push 3; push esi; mov ecx, ebx; call 0x41ea00; add esp, 0xc; ret
                     }
                 }
                 if (!esi) {                                 // 0x41cc5a..0x41cc5c: test esi, esi; je 0x41cbbd
-                    return eax;
+                    return result;
                 }
                 return loc_41cc62();                        // 0x41cc62
             }
-            eax = 0;                                        // 0x41cb4c: xor eax, eax
-            this.isJoinPending = eax;                           // 0x41cb4e: mov [ebx+0xd4], eax
-            this.joinViaServer = eax;                           // 0x41cb54: mov [ebx+0xd8], eax
+            result = 0;                                        // 0x41cb4c: xor eax, eax
+            this.isJoinPending = result;                           // 0x41cb4e: mov [ebx+0xd4], eax
+            this.joinViaServer = result;                           // 0x41cb54: mov [ebx+0xd8], eax
         }
         // 0x41cb5a: retry counter
         if (this.joinRetryCount <= 3) {                          // 0x41cb5a..0x41cb61: cmp dword [ebx+0xdc], 3; jle 0x41cbbd (signed)
-            return eax;                                     // 0x41cbbd..0x41cbc3: ret
+            return result;                                     // 0x41cbbd..0x41cbc3: ret
         }
         this.isJoinPending = 0;                                 // 0x41cb63..0x41cb65: xor ecx, ecx; mov [ebx+0xd4], ecx
         this.joinViaServer = 0;                                 // 0x41cb6b: mov [ebx+0xd8], ecx
         esi = crtOperatorNew(0x6c4);                            // 0x41cb71..0x41cb7e: push 0x6c4; call 0x46a378; add esp, 4; mov esi, eax
-        eax = esi;
+        result = esi;
         if (esi) {                                          // 0x41cb80..0x41cb82: test esi, esi; je 0x41cb9e
             zeroInit(esi, 'CInfoWindow');                   // new memory is zero-filled (ctor sub_447a41)
             // 0x41cb84..0x41cb8f: push 1; push 0x18; push 9; mov ecx, 0x4a0cc0; call 0x467000 (pops 2 slots)
             const str = G.data_4a0cc0.getString(9, 0x18);
             // 0x41cb94..0x41cb9c: push eax; mov ecx, esi; call 0x447a41 (2nd slot = the leftover push 1 @0x41cb84); mov esi, eax
             esi = esi.initInfoWindow(str, 1);
-            eax = esi;
+            result = esi;
         }
         edi = esi;                                          // 0x41cb9e: mov edi, esi
         if (edi) {                                          // 0x41cba0..0x41cba2: test edi, edi; je 0x41cbb5
-            eax = esi.openInfoWindow(this.directDraw);           // 0x41cba4..0x41cba8: push [ebx]; mov ecx, esi; call 0x447c10
-            if (eax !== 0) {                                // 0x41cbad..0x41cbaf: test eax, eax; jne 0x41cc7f
+            result = esi.openInfoWindow(this.directDraw);           // 0x41cba4..0x41cba8: push [ebx]; mov ecx, esi; call 0x447c10
+            if (result !== 0) {                                // 0x41cbad..0x41cbaf: test eax, eax; jne 0x41cc7f
                 esi.setBodyLine(0, G.data_4a0cc0.getString(9, 0x19));  // 0x41cc7f..0x41cc92: push 0x19; push 9; call 0x467000; push eax; push 0; mov ecx, esi; call 0x4481a5
                 esi.setBodyLine(2, G.data_4a0cc0.getString(9, 0x1a));  // 0x41cc97..0x41ccaa: push 0x1a; push 9; ...; push 2
                 esi.setBodyLine(3, G.data_4a0cc0.getString(9, 0x1b));  // 0x41ccaf..0x41ccc2: push 0x1b; push 9; ...; push 3
@@ -2623,7 +2623,7 @@ export class CApp {
         if (esi) {                                          // 0x41cbb5..0x41cbb7: test esi, esi; jne 0x41cc62
             return loc_41cc62();
         }
-        return eax;                                         // 0x41cbbd..0x41cbc3: ret
+        return result;                                         // 0x41cbbd..0x41cbc3: ret
     }
 
     // Original: sub_41cd36 at 0x41cd36
@@ -2633,7 +2633,7 @@ export class CApp {
     // at +0x34, copy s0 to +0x80, comm object at +0xe0 connected to (+0x80, 0x2a08). Returns 1 on success, else 0.
     /** Hosts (no address) or joins the given host at launch; returns 1 on success. */
     startNetworkFromCommandLine(hostAddress: any): any {
-        const var_128 = new Int8Array(0x104);               // stack char [ebp-0x128..ebp-0x25] (uninitialised; written by sprintf before any read)
+        const msgBuf = new Int8Array(0x104);               // stack char [ebp-0x128..ebp-0x25] (uninitialised; written by sprintf before any read)
         let esi: any;
         if (this.listCommunication === 0) {                         // 0x41cd43..0x41cd47: cmp dword [ebx+0x64], 0; jne 0x41cd84
             esi = new CCListCommunication().initListCommunication(0x31de);                        // 0x41cd49..0x41cd56: push 0x194; call 0x46a378; add esp, 4; mov esi, eax
@@ -2666,20 +2666,20 @@ export class CApp {
                 return 0;                                   // 0x41d105..0x41d10c: xor eax, eax; ret 4
             }
             Sleep(0x64);                                    // 0x41cdfb..0x41cdfd: push 0x64; call [0x401f14] Sleep
-            const var_1c = this.config;                // 0x41ce05..0x41ce0b: lea ecx, [ebx+0xd450]; mov [ebp-0x1c], ecx
-            let r: any = var_1c.getCommSetting(0);                  // 0x41ce03..0x41ce0e: push 0; call 0x41f010
+            const hostCfg = this.config;                // 0x41ce05..0x41ce0b: lea ecx, [ebx+0xd450]; mov [ebp-0x1c], ecx
+            let r: any = hostCfg.getCommSetting(0);                  // 0x41ce03..0x41ce0e: push 0; call 0x41f010
             let c: any = this.gameComm;                         // 0x41ce13..0x41ce1d: push eax; push 0; mov eax, [ebp-0x24]; mov ecx, [eax]; mov edx, [ecx]; call [edx+0x2c]
             c.setRetryTimeout(0, r);
-            r = var_1c.getCommSetting(1);                      // 0x41ce20..0x41ce25: push 1; mov ecx, [ebp-0x1c]; call 0x41f010
+            r = hostCfg.getCommSetting(1);                      // 0x41ce20..0x41ce25: push 1; mov ecx, [ebp-0x1c]; call 0x41f010
             c = this.gameComm;                             // 0x41ce2a..0x41ce34: push eax; push 1; ...; call [edx+0x2c]
             c.setRetryTimeout(1, r);
-            r = var_1c.getCommSetting(2);                      // 0x41ce37..0x41ce3c: push 2; mov ecx, [ebp-0x1c]; call 0x41f010
+            r = hostCfg.getCommSetting(2);                      // 0x41ce37..0x41ce3c: push 2; mov ecx, [ebp-0x1c]; call 0x41f010
             c = this.gameComm;                             // 0x41ce41..0x41ce4b: push eax; push 2; ...; call [edx+0x2c]
             c.setRetryTimeout(2, r);
-            r = var_1c.getCommSetting(3);                      // 0x41ce4e..0x41ce53: push 3; mov ecx, [ebp-0x1c]; call 0x41f010
+            r = hostCfg.getCommSetting(3);                      // 0x41ce4e..0x41ce53: push 3; mov ecx, [ebp-0x1c]; call 0x41f010
             c = this.gameComm;                             // 0x41ce58..0x41ce60: push eax; ...; call [edx+0x30]
             c.vt30(r);
-            r = var_1c.getCommSetting(4);                      // 0x41ce63..0x41ce68: push 4; mov ecx, [ebp-0x1c]; call 0x41f010
+            r = hostCfg.getCommSetting(4);                      // 0x41ce63..0x41ce68: push 4; mov ecx, [ebp-0x1c]; call 0x41f010
             c = this.gameComm;                             // 0x41ce6d..0x41ce75: push eax; ...; call [edx+0x38]
             c.vt38(r);
             c = this.gameComm;                             // 0x41ce78..0x41ce86: push 0x2a08; push 0; mov eax, [ebp-0x24]; mov ecx, [eax]; mov eax, [ecx]; call [eax+0x14]
@@ -2714,10 +2714,10 @@ export class CApp {
         if (esi.prepareSurfaces(this.directDraw) === 0) {         // 0x41cf0f..0x41cf1a: push [ebx]; mov ecx, esi; call 0x417ac0; test eax, eax; je 0x41d105
             return 0;                                       // 0x41d105..0x41d10c: xor eax, eax; ret 4
         }
-        const var_10 = this.hostAddress;                      // 0x41cf23..0x41cf2a: lea ecx, [ebx+0x80]; push ecx; mov [ebp-0x10], ecx
+        const hostBuf = this.hostAddress;                      // 0x41cf23..0x41cf2a: lea ecx, [ebx+0x80]; push ecx; mov [ebp-0x10], ecx
         // 0x41cf20..0x41cf2d: push [ebp+8]; ...; call 0x469210 strcpy (2 cdecl slots, popped by `add esp, 8` @0x41cf4e)
         // UNVERIFIED: original can overflow +0x80 (char[0x50]) here — strcpy has no capacity check (X8).
-        strcpy(var_10, hostAddress);
+        strcpy(hostBuf, hostAddress);
         esi = new CCUDPGameCommunication().initCUDPGameCommunication();                            // 0x41cf32..0x41cf3f: push 0x2c8; call 0x46a378; add esp, 4; mov esi, eax
         // 0x41cf4e..0x41cf5e: add esp, 8; lea ecx, [ebx+0xe0]; mov [ecx], esi; test esi, esi; mov [ebp-0xc], ecx; mov [ebp-8], esi
         this.gameComm = esi;
@@ -2727,25 +2727,25 @@ export class CApp {
         if (esi.openSocket() !== 0) {                   // 0x41cf67..0x41cf70: mov ecx, esi; mov eax, [ecx]; call [eax+0xc]; test eax, eax; jne 0x41d105
             return 0;                                       // 0x41d105..0x41d10c: xor eax, eax; ret 4
         }
-        const var_4 = this.config;                     // 0x41cf78..0x41cf7e: lea ecx, [ebx+0xd450]; mov [ebp-4], ecx
-        let r: any = var_4.getCommSetting(0);                       // 0x41cf76..0x41cf81: push 0; call 0x41f010
+        const joinCfg = this.config;                     // 0x41cf78..0x41cf7e: lea ecx, [ebx+0xd450]; mov [ebp-4], ecx
+        let r: any = joinCfg.getCommSetting(0);                       // 0x41cf76..0x41cf81: push 0; call 0x41f010
         let c: any = this.gameComm;                             // 0x41cf86..0x41cf90: push eax; push 0; mov eax, [ebp-0xc]; mov ecx, [eax]; mov edx, [ecx]; call [edx+0x2c]
         c.setRetryTimeout(0, r);
-        r = var_4.getCommSetting(1);                           // 0x41cf93..0x41cf98: push 1; mov ecx, [ebp-4]; call 0x41f010
+        r = joinCfg.getCommSetting(1);                           // 0x41cf93..0x41cf98: push 1; mov ecx, [ebp-4]; call 0x41f010
         c = this.gameComm;                                 // 0x41cf9d..0x41cfa7: push eax; push 1; ...; call [edx+0x2c]
         c.setRetryTimeout(1, r);
-        r = var_4.getCommSetting(2);                           // 0x41cfaa..0x41cfaf: push 2; mov ecx, [ebp-4]; call 0x41f010
+        r = joinCfg.getCommSetting(2);                           // 0x41cfaa..0x41cfaf: push 2; mov ecx, [ebp-4]; call 0x41f010
         c = this.gameComm;                                 // 0x41cfb4..0x41cfbe: push eax; push 2; ...; call [edx+0x2c]
         c.setRetryTimeout(2, r);
-        r = var_4.getCommSetting(3);                           // 0x41cfc1..0x41cfc6: push 3; mov ecx, [ebp-4]; call 0x41f010
+        r = joinCfg.getCommSetting(3);                           // 0x41cfc1..0x41cfc6: push 3; mov ecx, [ebp-4]; call 0x41f010
         c = this.gameComm;                                 // 0x41cfcb..0x41cfd3: push eax; ...; call [edx+0x30]
         c.vt30(r);
         // 0x41cfd6..0x41cfdb: push 2; mov ecx, [ebp-4]; call 0x41f010 — index 2 here (the host path above uses 4 @0x41ce63)
-        r = var_4.getCommSetting(2);
+        r = joinCfg.getCommSetting(2);
         c = this.gameComm;                                 // 0x41cfe0..0x41cfe8: push eax; ...; call [edx+0x38]
         c.vt38(r);
         c = this.gameComm;                                 // 0x41cfeb..0x41cffb: push 0x2a08; mov eax, [ebp-0x10]; push eax; mov eax, [ebp-0xc]; mov ecx, [eax]; mov eax, [ecx]; call [eax+0x14]
-        if (c.start(var_10, 0x2a08) === 0) {      // 0x41cffe..0x41d000: test eax, eax; jne 0x41d09b
+        if (c.start(hostBuf, 0x2a08) === 0) {      // 0x41cffe..0x41d000: test eax, eax; jne 0x41d09b
             this.joinRetryCount = 0;                             // 0x41d006: mov dword [ebx+0xdc], 0
             this.isJoinPending = 0;                             // 0x41d010: mov dword [ebx+0xd4], 0
             this.joinViaServer = 0;                             // 0x41d01a: mov dword [ebx+0xd8], 0
@@ -2764,8 +2764,8 @@ export class CApp {
             // 0x41d10f..0x41d12c: lea ecx, [ebx+0x80]; push ecx; push 0x23; push 9; mov ecx, 0x4a0cc0; call 0x467000;
             //                     push eax; lea ecx, [ebp-0x128]; push ecx; call 0x46956c sprintf
             //                     (3 cdecl slots, popped by `add esp, 0xc` @0x41d163)
-            sprintf(var_128, G.data_4a0cc0.getString(9, 0x23), this.hostAddress);
-            esi.setBodyLine(0, var_128);                    // 0x41d131..0x41d13c: lea ecx, [ebp-0x128]; push ecx; push 0; mov ecx, esi; call 0x4481a5
+            sprintf(msgBuf, G.data_4a0cc0.getString(9, 0x23), this.hostAddress);
+            esi.setBodyLine(0, msgBuf);                    // 0x41d131..0x41d13c: lea ecx, [ebp-0x128]; push ecx; push 0; mov ecx, esi; call 0x4481a5
             esi.setBodyLine(2, G.data_4a0cc0.getString(9, 0x24));  // 0x41d141..0x41d154: push 0x24; push 9; call 0x467000; push eax; push 2; call 0x4481a5
             this.replaceInfoWindow(esi, 3);                        // 0x41d159..0x41d15e: push 3; push esi; mov ecx, ebx; call 0x41ea00
             return 0;                                       // 0x41d166..0x41d16d: xor eax, eax; ret 4
@@ -2784,37 +2784,37 @@ export class CApp {
     /** Forwards a click to the licence screen; on accept opens the start-net screen. */
     handleLicenceScreenClick(hwnd: any, x: any, y: any): any {
         // 0x41d17a..0x41d186: push [ebp+0x10]; push [ebp+0xc]; mov ecx, [ebx+0xe8b4]; call 0x45cd91
-        let eax: any = this.licenceScreen.handleClick(x, y);
-        if (eax <= 0) {                                          // 0x41d18b..0x41d18d: test eax, eax; jle 0x41d24d (signed)
-            return eax;                                          // 0x41d24d..0x41d252: ret 0xc
+        let res: any = this.licenceScreen.handleClick(x, y);
+        if (res <= 0) {                                          // 0x41d18b..0x41d18d: test eax, eax; jle 0x41d24d (signed)
+            return res;                                          // 0x41d24d..0x41d252: ret 0xc
         }
         let toClose: any = false;                                     // target 0x41d236
         if (this.listCommunication === 0) {                              // 0x41d193..0x41d197: cmp dword [ebx+0x64], 0; jne 0x41d1cc
-            let esi: any = new CCListCommunication().initListCommunication(0x31de);                         // 0x41d199..0x41d1a6: push 0x194; call 0x46a378 (operator new)
-            this.listCommunication = esi;                                // 0x41d1ba: mov [ebx+0x64], esi
-            if (!esi) {                                          // 0x41d1bd..0x41d1bf: test esi, esi; je 0x41d236
+            let obj: any = new CCListCommunication().initListCommunication(0x31de);                         // 0x41d199..0x41d1a6: push 0x194; call 0x46a378 (operator new)
+            this.listCommunication = obj;                                // 0x41d1ba: mov [ebx+0x64], esi
+            if (!obj) {                                          // 0x41d1bd..0x41d1bf: test esi, esi; je 0x41d236
                 toClose = true;
-            } else if (esi.start() !== 0) {                  // 0x41d1c1..0x41d1ca: mov ecx, esi; call 0x440c90; test eax, eax; jne 0x41d236
+            } else if (obj.start() !== 0) {                  // 0x41d1c1..0x41d1ca: mov ecx, esi; call 0x440c90; test eax, eax; jne 0x41d236
                 toClose = true;
             }
         }
         if (!toClose) {
             // 0x41d1cc
-            let esi: any = new CStartNetScreen().initStartNetScreen();                         // 0x41d1cc..0x41d1d9: push 0x2dc; call 0x46a378 (operator new)
-            this.startNetScreen = esi;                                // 0x41d1e8: mov [ebx+0x38], esi
+            let obj: any = new CStartNetScreen().initStartNetScreen();                         // 0x41d1cc..0x41d1d9: push 0x2dc; call 0x46a378 (operator new)
+            this.startNetScreen = obj;                                // 0x41d1e8: mov [ebx+0x38], esi
             this.clearScreen(1, 0, 0);                            // 0x41d1eb..0x41d1f3: push 0; push 0; push 1; mov ecx, ebx; call 0x419c00
             // 0x41d1f8..0x41d202: lea ecx, [ebx+0xe8b4]; mov edx, [ecx]; test edx, edx; mov [ebp-4], ecx
-            const edx = this.licenceScreen;
-            if (edx) {                                           // 0x41d205: je 0x41d21b
-                edx.destroyLicenceScreen();                                 // 0x41d207..0x41d209: mov ecx, edx; call 0x45c8b1
+            const licence = this.licenceScreen;
+            if (licence) {                                           // 0x41d205: je 0x41d21b
+                licence.destroyLicenceScreen();                                 // 0x41d207..0x41d209: mov ecx, edx; call 0x45c8b1
                 crtOperatorDelete(this.licenceScreen);                    // 0x41d20e..0x41d218: mov ecx, [ebp-4]; push [ecx]; call 0x46af0c; add esp, 4
             }
             this.licenceScreen = 0;                                // 0x41d21b..0x41d21e: mov ecx, [ebp-4]; mov dword [ecx], 0
             const c = this.startNetScreen;                            // 0x41d224: mov ecx, [ebx+0x38]
             if (c) {                                             // 0x41d227..0x41d229: test ecx, ecx; je 0x41d236
-                eax = prepareStartNetScreen(c, this.directDraw);              // 0x41d22b..0x41d22d: push [ebx]; call 0x434340
-                if (eax !== 0) {                                 // 0x41d232..0x41d234: test eax, eax; jne 0x41d24d
-                    return eax;                                  // 0x41d24d..0x41d252: ret 0xc
+                res = prepareStartNetScreen(c, this.directDraw);              // 0x41d22b..0x41d22d: push [ebx]; call 0x434340
+                if (res !== 0) {                                 // 0x41d232..0x41d234: test eax, eax; jne 0x41d24d
+                    return res;                                  // 0x41d24d..0x41d252: ret 0xc
                 }
             }
         }
@@ -2828,48 +2828,48 @@ export class CApp {
     // from the name table 0x477a1c (slots whose name pointer is 0 are released instead).
     /** Loads all sound slots from a name table (mode 1 or other) or releases them (mode 2). */
     loadSoundSlots(mode: any): any {
-        const var_11c = new Uint8Array(0x100);                   // [ebp-0x11c..ebp-0x1d]: sprintf buffer (frame layout, §12c)
+        const msgBuf = new Uint8Array(0x100);                   // [ebp-0x11c..ebp-0x1d]: sprintf buffer (frame layout, §12c)
         if (this.directSound === 0) {                              // 0x41d263..0x41d26a: cmp dword [edx+0xe4], 0; je 0x41d383
             return;                                              // eax not set: original returns caller's stale eax
         }
-        const eax = i16(mode);                                     // 0x41d270: movsx eax, word [ebp+8]
-        if (eax === 1) {                                         // 0x41d274..0x41d277: cmp eax, 1; je 0x41d287
+        const kind = i16(mode);                                     // 0x41d270: movsx eax, word [ebp+8]
+        if (kind === 1) {                                         // 0x41d274..0x41d277: cmp eax, 1; je 0x41d287
             // 0x41d287..0x41d2a6: ebx = 0; [ebp-0x1c] = &edx[0xe8]; [ebp-0x18] = &edx[0xe4]; [ebp-0x14] = &edx[0xd450];
             // esi = 0 (byte offset into the slot array); edi = 0x478700 (name table)
-            let ebx: any = 0;
-            let edi: any = 0x478700;
+            let i: any = 0;
+            let namePtr: any = 0x478700;
             for (;;) {
-                const slot = this.soundSlots[ebx];                // 0x41d2ab..0x41d2b0: mov ecx, esi; add ecx, [ebp-0x1c]; mov [ebp-4], ecx
+                const slot = this.soundSlots[i];                // 0x41d2ab..0x41d2b0: mov ecx, esi; add ecx, [ebp-0x1c]; mov [ebp-4], ecx
                 slot.unloadSound();                                // 0x41d2b3: call 0x4085b3
-                const name = ro_u32(edi);                        // 0x41d2b8: mov ecx, [edi] (read-only pointer table, _globals.md 0x478700)
+                const name = ro_u32(namePtr);                        // 0x41d2b8: mov ecx, [edi] (read-only pointer table, _globals.md 0x478700)
                 if (name !== 0) {                                // 0x41d2ba..0x41d2bc: test ecx, ecx; je 0x41d30b
                     // 0x41d2be..0x41d2c7: mov edx, [ebp-0x18]; push [edx]; push ecx; mov ecx, [ebp-4]; call 0x4085f6
                     if (slot.loadSound(name, this.directSound) !== 0) { // 0x41d2cc..0x41d2ce: test eax, eax; je 0x41d2f8
                         // 0x41d2d0..0x41d2df: push ebx; push [edi]; push 0x478e6a ("%s (%ld) sound effect loading failed!");
                         // lea ecx, [ebp-0x11c]; push ecx; call 0x46956c (sprintf)
-                        sprintf(var_11c, 0x478e6a, ro_u32(edi), ebx);
-                        appendErrorLog(var_11c, 0xba6);              // 0x41d2e4..0x41d2f5: push 0xba6; lea ecx, [ebp-0x11c]; push ecx; call 0x437280; add esp, 0x18
+                        sprintf(msgBuf, 0x478e6a, ro_u32(namePtr), i);
+                        appendErrorLog(msgBuf, 0xba6);              // 0x41d2e4..0x41d2f5: push 0xba6; lea ecx, [ebp-0x11c]; push ecx; call 0x437280; add esp, 0x18
                     }
                     const vol = this.config.getSoundVolume();    // 0x41d2f8..0x41d2fb: mov ecx, [ebp-0x14]; call 0x41ef70
-                    this.soundSlots[ebx].setVolumeLevel(vol);        // 0x41d300..0x41d306: push eax; mov ecx, esi; add ecx, [ebp-0x1c]; call 0x4089a0
+                    this.soundSlots[i].setVolumeLevel(vol);        // 0x41d300..0x41d306: push eax; mov ecx, esi; add ecx, [ebp-0x1c]; call 0x4089a0
                 }
                 // 0x41d30b..0x41d314: add esi, 0x108; add edi, 4; inc ebx
-                edi = edi + 4;
-                ebx = ebx + 1;
-                if (uge(ebx, 0xcd)) {                            // 0x41d315..0x41d31b: cmp ebx, 0xcd; jae 0x41d383
+                namePtr = namePtr + 4;
+                i = i + 1;
+                if (uge(i, 0xcd)) {                            // 0x41d315..0x41d31b: cmp ebx, 0xcd; jae 0x41d383
                     break;
                 }
             }                                                    // 0x41d31d: jmp 0x41d2ab
             return;                                              // 0x41d383..0x41d389: ret 4 — eax not set by a final store: original returns stale eax
         }
-        if (eax === 2) {                                         // 0x41d279..0x41d27c: cmp eax, 2; je 0x41d31f
+        if (kind === 2) {                                         // 0x41d279..0x41d27c: cmp eax, 2; je 0x41d31f
             // 0x41d31f..0x41d325: ebx = &edx[0xe8]; esi = &edx[0xd450]
-            let ebx: any = 0;                                         // element index of the pointer ebx
+            let i: any = 0;                                         // element index of the pointer ebx
             for (;;) {
-                this.soundSlots[ebx].unloadSound();                 // 0x41d32b..0x41d32d: mov ecx, ebx; call 0x4085b3
-                ebx = ebx + 1;                                   // 0x41d332: add ebx, 0x108
+                this.soundSlots[i].unloadSound();                 // 0x41d32b..0x41d32d: mov ecx, ebx; call 0x4085b3
+                i = i + 1;                                   // 0x41d332: add ebx, 0x108
                 // 0x41d338..0x41d33a: cmp esi, ebx; jbe 0x41d383 (&edx[0xd450] <= &edx[0xe8 + ebx*0x108], unsigned)
-                if (ule(0xd450, 0xe8 + Math.imul(ebx, 0x108))) {
+                if (ule(0xd450, 0xe8 + Math.imul(i, 0x108))) {
                     break;
                 }
             }                                                    // 0x41d33c: jmp 0x41d32b
@@ -2878,25 +2878,25 @@ export class CApp {
         // 0x41d282: jmp 0x41d33e (every other mode)
         // 0x41d33e..0x41d35d: ebx = 0; [ebp-0x10] = &edx[0xe8]; [ebp-0xc] = &edx[0xe4]; [ebp-8] = &edx[0xd450];
         // esi = 0; edi = 0x477a1c (name table)
-        let ebx: any = 0;
-        let edi: any = 0x477a1c;
+        let i: any = 0;
+        let namePtr: any = 0x477a1c;
         for (;;) {
-            if (ro_u32(edi) !== 0) {                             // 0x41d362..0x41d365: cmp dword [edi], 0; jne 0x41d38c (read-only table, _globals.md 0x477a1c)
+            if (ro_u32(namePtr) !== 0) {                             // 0x41d362..0x41d365: cmp dword [edi], 0; jne 0x41d38c (read-only table, _globals.md 0x477a1c)
                 // 0x41d38c..0x41d398: mov ecx, [ebp-0xc]; push [ecx]; push [edi]; mov ecx, esi; add ecx, [ebp-0x10]; call 0x4085f6
-                if (this.soundSlots[ebx].loadSound(ro_u32(edi), this.directSound) !== 0) { // 0x41d39d..0x41d39f: test eax, eax; je 0x41d3c9
+                if (this.soundSlots[i].loadSound(ro_u32(namePtr), this.directSound) !== 0) { // 0x41d39d..0x41d39f: test eax, eax; je 0x41d3c9
                     // 0x41d3a1..0x41d3b0: push ebx; push [edi]; push 0x478e6a; lea ecx, [ebp-0x11c]; push ecx; call 0x46956c (sprintf)
-                    sprintf(var_11c, 0x478e6a, ro_u32(edi), ebx);
-                    appendErrorLog(var_11c, 0xbba);                  // 0x41d3b5..0x41d3c6: push 0xbba; lea ecx, [ebp-0x11c]; push ecx; call 0x437280; add esp, 0x18
+                    sprintf(msgBuf, 0x478e6a, ro_u32(namePtr), i);
+                    appendErrorLog(msgBuf, 0xbba);                  // 0x41d3b5..0x41d3c6: push 0xbba; lea ecx, [ebp-0x11c]; push ecx; call 0x437280; add esp, 0x18
                 }
                 const vol = this.config.getSoundVolume();        // 0x41d3c9..0x41d3cc: mov ecx, [ebp-8]; call 0x41ef70
-                this.soundSlots[ebx].setVolumeLevel(vol);            // 0x41d3d1..0x41d3d7: push eax; mov ecx, esi; add ecx, [ebp-0x10]; call 0x4089a0
+                this.soundSlots[i].setVolumeLevel(vol);            // 0x41d3d1..0x41d3d7: push eax; mov ecx, esi; add ecx, [ebp-0x10]; call 0x4089a0
             } else {                                             // 0x41d3dc: jmp 0x41d371 (the branch above rejoins after the release)
-                this.soundSlots[ebx].unloadSound();                 // 0x41d367..0x41d36c: mov ecx, esi; add ecx, [ebp-0x10]; call 0x4085b3
+                this.soundSlots[i].unloadSound();                 // 0x41d367..0x41d36c: mov ecx, esi; add ecx, [ebp-0x10]; call 0x4085b3
             }
             // 0x41d371..0x41d37a: add esi, 0x108; add edi, 4; inc ebx
-            edi = edi + 4;
-            ebx = ebx + 1;
-            if (!ult(ebx, 0xcd)) {                               // 0x41d37b..0x41d381: cmp ebx, 0xcd; jb 0x41d362
+            namePtr = namePtr + 4;
+            i = i + 1;
+            if (!ult(i, 0xcd)) {                               // 0x41d37b..0x41d381: cmp ebx, 0xcd; jb 0x41d362
                 break;
             }
         }
@@ -2908,12 +2908,12 @@ export class CApp {
     // Modes 2/3 open the info window at +0xd884 (if none is open) and fill up to 10 lines from s1.
     /** Opens an info window for kinds 2/3 and appends the message to the game screen log. */
     showGameMessage(kind: any, text: any, position: any): any {
-        let eax: any = kind;                                            // 0x41d3f5: mov eax, [ebp+8]
-        const var_10c = new Uint8Array(0x100);                   // [ebp-0x10c..ebp-0xd]: line buffer (frame layout, §12c)
+        let result: any = kind;                                            // 0x41d3f5: mov eax, [ebp+8]
+        const lineBuf = new Uint8Array(0x100);                   // [ebp-0x10c..ebp-0xd]: line buffer (frame layout, §12c)
         // 0x41d3f8..0x41d400: cmp eax, 2; je 0x41d406; cmp eax, 3; jne 0x41d528
         // 0x41d406..0x41d413: mov ecx, [ebp-0x110]; cmp dword [ecx+0xd884], 0; jne 0x41d528
-        if ((eax === 2 || eax === 3) && this.infoWindow === 0) {
-            if (eax === 3) {                                     // 0x41d419..0x41d41c: cmp eax, 3; jne 0x41d430
+        if ((result === 2 || result === 3) && this.infoWindow === 0) {
+            if (result === 3) {                                     // 0x41d419..0x41d41c: cmp eax, 3; jne 0x41d430
                 this.hasWon = 1;                        // 0x41d41e..0x41d424: mov dword [eax+0xe890], 1
             } else {
                 this.hasWon = 0;                        // 0x41d430..0x41d436: mov dword [eax+0xe890], 0
@@ -2938,28 +2938,28 @@ export class CApp {
                     this.infoWindow = 0;                    // 0x41d51f..0x41d522: mov eax, [ebp-4]; mov dword [eax], 0
                 } else {
                     ebx = 0;                                     // 0x41d4a2: xor ebx, ebx (byte offset into s1)
-                    let edi: any = 0;                                 // 0x41d4a4: xor edi, edi (di = line number, 16-bit)
+                    let lineNo: any = 0;                                 // 0x41d4a4: xor edi, edi (di = line number, 16-bit)
                     if (cbyte(text, 0) !== 0) {                   // 0x41d4a6..0x41d4a8: cmp byte [esi], bl; jne 0x41d54c
                         // 0x41d54c..0x41d558: ecx = &[ebp-0x110][0xd884]; mov [ebp-0xc], ecx
                         for (;;) {
-                            var_10c[0] = 0;                      // 0x41d55b: mov byte [ebp-0x10c], 0
+                            lineBuf[0] = 0;                      // 0x41d55b: mov byte [ebp-0x10c], 0
                             // 0x41d562..0x41d564: mov ecx, ebx; add ecx, esi (char* s1 + ebx)
                             // s1 is an image VA (e.g. a sub_467000 string) or a byte view (a caller's buffer): cadd.
                             const src = cadd(text, ebx);
                             // 0x41d566..0x41d56e: push ecx; lea ecx, [ebp-0x10c]; push ecx; call 0x419210
-                            const n = copyTextLineAlt(var_10c, src);
+                            const n = copyTextLineAlt(lineBuf, src);
                             ebx = (ebx + n) | 0;                 // 0x41d573: add ebx, eax (0x41d575: add esp, 8)
                             if (cbyte(text, ebx) === 0xa) {       // 0x41d578..0x41d57c: cmp byte [ebx+esi], 0xa; jne 0x41d57f
                                 ebx = (ebx + 1) | 0;             // 0x41d57e: inc ebx
                             }
                             // 0x41d57f..0x41d58b: lea ecx, [ebp-0x10c]; push ecx; call 0x469274 (strlen); add esp, 4
-                            if (strlen(var_10c) !== 0) {     // 0x41d58e..0x41d590: test eax, eax; je 0x41d5a7
+                            if (strlen(lineBuf) !== 0) {     // 0x41d58e..0x41d590: test eax, eax; je 0x41d5a7
                                 // 0x41d592..0x41d5a2: lea ecx, [ebp-0x10c]; push ecx; movsx ecx, di; push ecx;
                                 // mov ecx, [ebp-0xc]; mov ecx, [ecx]; call 0x4481a5
-                                this.infoWindow.setBodyLine(i16(edi), var_10c);
+                                this.infoWindow.setBodyLine(i16(lineNo), lineBuf);
                             }
-                            edi = (edi + 1) & 0xffff;            // 0x41d5a7: inc di
-                            if (uge(edi, 0xa)) {                 // 0x41d5a9..0x41d5ad: cmp di, 0xa; jae 0x41d4ae
+                            lineNo = (lineNo + 1) & 0xffff;            // 0x41d5a7: inc di
+                            if (uge(lineNo, 0xa)) {                 // 0x41d5a9..0x41d5ad: cmp di, 0xa; jae 0x41d4ae
                                 break;
                             }
                             if (cbyte(text, ebx) === 0) {         // 0x41d5b3..0x41d5b7: cmp byte [ebx+esi], 0; jne 0x41d55b
@@ -2980,12 +2980,12 @@ export class CApp {
             }
         }
         // 0x41d528
-        eax = this.gameScreen;                                // 0x41d528..0x41d52e: mov eax, [ebp-0x110]; mov eax, [eax+0x4c]
-        if (eax) {                                               // 0x41d531..0x41d533: test eax, eax; je 0x41d543
+        result = this.gameScreen;                                // 0x41d528..0x41d52e: mov eax, [ebp-0x110]; mov eax, [eax+0x4c]
+        if (result) {                                               // 0x41d531..0x41d533: test eax, eax; je 0x41d543
             // 0x41d535..0x41d53e: push [ebp+0x10]; push esi; push [ebp+8]; mov ecx, eax; call 0x40ffd0
-            eax = eax.addMessage(kind, text, position);
+            result = result.addMessage(kind, text, position);
         }
-        return eax;                                              // 0x41d543..0x41d549: ret 0xc
+        return result;                                              // 0x41d543..0x41d549: ret 0xc
     }
 
     // Original: sub_41d5c0 at 0x41d5c0
@@ -2993,32 +2993,32 @@ export class CApp {
     /** Forwards a click to the new-game screen; starts the net game or goes back. */
     handleNewGameScreenClick(hwnd: any, x: any, y: any): any {
         // 0x41d5c7..0x41d5d0: push [ebp+0x10]; push [ebp+0xc]; mov ecx, [ebx+0x30]; call 0x425983
-        let eax: any = this.newGameScreen.handleClick(x, y);
+        let res: any = this.newGameScreen.handleClick(x, y);
         // 0x41d5d5..0x41d5e4: cmp eax, 1; je 0x41d600; cmp eax, 2; je 0x41d5e6; cmp eax, 3; je 0x41d606; jmp 0x41d600
-        if (eax === 1) {
-            return eax;                                          // 0x41d600..0x41d603: ret 0xc
+        if (res === 1) {
+            return res;                                          // 0x41d600..0x41d603: ret 0xc
         }
-        if (eax === 2) {
-            eax = this.createNetworkGameWorld();                               // 0x41d5e6..0x41d5e8: mov ecx, ebx; call 0x41e140
-            if (eax !== 0) {                                     // 0x41d5ed..0x41d5ef: test eax, eax; je 0x41d600
+        if (res === 2) {
+            res = this.createNetworkGameWorld();                               // 0x41d5e6..0x41d5e8: mov ecx, ebx; call 0x41e140
+            if (res !== 0) {                                     // 0x41d5ed..0x41d5ef: test eax, eax; je 0x41d600
                 // 0x41d5f1..0x41d5fa: push 0; push 0; push 0x10 (WM_CLOSE); push [ebp+8]; call [0x401fb8] PostMessageA
-                eax = PostMessageA(hwnd, 0x10, 0, 0);
+                res = PostMessageA(hwnd, 0x10, 0, 0);
             }
-            return eax;                                          // 0x41d600..0x41d603: ret 0xc
+            return res;                                          // 0x41d600..0x41d603: ret 0xc
         }
-        if (eax !== 3) {
-            return eax;                                          // 0x41d600..0x41d603: ret 0xc
+        if (res !== 3) {
+            return res;                                          // 0x41d600..0x41d603: ret 0xc
         }
         // 0x41d606
         if (this.teardownGameSession(0) !== 0) {                          // 0x41d606..0x41d611: push 0; mov ecx, ebx; call 0x419d00; test eax, eax; je 0x41d622
             PostMessageA(hwnd, 0x10, 0, 0);                        // 0x41d613..0x41d61c: push 0; push 0; push 0x10; push [ebp+8]; call [0x401fb8]
         }
-        let esi: any = new CStartNetScreen().initStartNetScreen();                             // 0x41d622..0x41d62f: push 0x2dc; call 0x46a378 (operator new); mov esi, eax
-        this.startNetScreen = esi;                                    // 0x41d63e: mov [ebx+0x38], esi
-        if (esi) {                                               // 0x41d641..0x41d643: test esi, esi; je 0x41d652
-            eax = prepareStartNetScreen(esi, this.directDraw);                // 0x41d645..0x41d649: push [ebx]; mov ecx, esi; call 0x434340
-            if (eax !== 0) {                                     // 0x41d64e..0x41d650: test eax, eax; jne 0x41d600
-                return eax;                                      // 0x41d600..0x41d603: ret 0xc
+        let screen: any = new CStartNetScreen().initStartNetScreen();                             // 0x41d622..0x41d62f: push 0x2dc; call 0x46a378 (operator new); mov esi, eax
+        this.startNetScreen = screen;                                    // 0x41d63e: mov [ebx+0x38], esi
+        if (screen) {                                               // 0x41d641..0x41d643: test esi, esi; je 0x41d652
+            res = prepareStartNetScreen(screen, this.directDraw);                // 0x41d645..0x41d649: push [ebx]; mov ecx, esi; call 0x434340
+            if (res !== 0) {                                     // 0x41d64e..0x41d650: test eax, eax; jne 0x41d600
+                return res;                                      // 0x41d600..0x41d603: ret 0xc
             }
         }
         // 0x41d652..0x41d65e: push 0; push 0; push 0x10 (WM_CLOSE); push [0x477998]; call [0x401fb8] PostMessageA
@@ -3030,42 +3030,42 @@ export class CApp {
     // Plays slot s0 (index >= 0xcd → 0); if that fails, restores the slots one by one until one succeeds.
     /** Plays a sound slot; if that fails, restores slots until one succeeds. */
     playSound(slotIndex: any, loop: any): any {
-        let ebx: any = slotIndex;                                            // 0x41d67a: mov ebx, [ebp+8]
-        let eax: any = this;                                         // 0x41d67d: mov eax, [ebp-4]
+        let slotIdx: any = slotIndex;                                            // 0x41d67a: mov ebx, [ebp+8]
+        let res: any = this;                                         // 0x41d67d: mov eax, [ebp-4]
         if (this.directSound === 0) {                            // 0x41d680..0x41d687: cmp dword [eax+0xe4], 0; je 0x41d6f1
-            return eax;                                          // 0x41d6f1..0x41d6f7: ret 8 (eax = this)
+            return res;                                          // 0x41d6f1..0x41d6f7: ret 8 (eax = this)
         }
-        eax = this.config.getSoundVolume();                    // 0x41d689..0x41d691: mov ecx, eax; add ecx, 0xd450; call 0x41ef70
-        if (eax === 0) {                                         // 0x41d696..0x41d698: test eax, eax; je 0x41d6f1
-            return eax;
+        res = this.config.getSoundVolume();                    // 0x41d689..0x41d691: mov ecx, eax; add ecx, 0xd450; call 0x41ef70
+        if (res === 0) {                                         // 0x41d696..0x41d698: test eax, eax; je 0x41d6f1
+            return res;
         }
-        if (!(ebx < 0xcd)) {                                     // 0x41d69a..0x41d6a0: cmp ebx, 0xcd; jl 0x41d6a4 (signed)
-            ebx = 0;                                             // 0x41d6a2: xor ebx, ebx
+        if (!(slotIdx < 0xcd)) {                                     // 0x41d69a..0x41d6a0: cmp ebx, 0xcd; jl 0x41d6a4 (signed)
+            slotIdx = 0;                                             // 0x41d6a2: xor ebx, ebx
         }
         // 0x41d6a4..0x41d6b8: push [ebp+0xc]; imul ecx, ebx, 0x108; add ecx, [ebp-4]; add ecx, 0xe8; call 0x408780
         // ebx is never negative: every caller passes s0 >= 0. Of the 64 call sites, 63 push constants 0/9/0xa (0x46500e
         // pushes ecx = 0); the other is sub_408a92 (0x408aac), whose callers push constants 0..0xcc, edx = rem(x, 5) +
         // 0x60..0xc5 (0x42e7b7..0x42e89a), ecx = 0 (0x411a97), or [0x484554 + 4*type] (0x42befe; the 13 entries
         // 0x484554..0x484587 are 3..64).
-        eax = this.soundSlots[ebx].playSound(loop);
-        if (eax !== 0) {                                         // 0x41d6bd..0x41d6bf: test eax, eax; jne 0x41d6f1
-            return eax;
+        res = this.soundSlots[slotIdx].playSound(loop);
+        if (res !== 0) {                                         // 0x41d6bd..0x41d6bf: test eax, eax; jne 0x41d6f1
+            return res;
         }
         // 0x41d6c1..0x41d6d4: esi = &this[0xe4]; ebx = &this[0xe8]; edi = ebx + 0xd368 (= &this[0xd450])
-        ebx = 0;                                                 // element index of the pointer ebx
+        slotIdx = 0;                                                 // element index of the pointer ebx
         for (;;) {
             // 0x41d6da..0x41d6de: push [esi]; mov ecx, ebx; call 0x408810
-            eax = this.soundSlots[ebx].restoreSoundBuffer(this.directSound);
-            if (eax !== 0) {                                     // 0x41d6e3..0x41d6e5: test eax, eax; jne 0x41d6f1
+            res = this.soundSlots[slotIdx].restoreSoundBuffer(this.directSound);
+            if (res !== 0) {                                     // 0x41d6e3..0x41d6e5: test eax, eax; jne 0x41d6f1
                 break;
             }
-            ebx = ebx + 1;                                       // 0x41d6e7: add ebx, 0x108
+            slotIdx = slotIdx + 1;                                       // 0x41d6e7: add ebx, 0x108
             // 0x41d6ed..0x41d6ef: cmp edi, ebx; ja 0x41d6da (&this[0xd450] > &this[0xe8 + ebx*0x108], unsigned)
-            if (!ugt(0xe8 + 0xd368, 0xe8 + Math.imul(ebx, 0x108))) {
+            if (!ugt(0xe8 + 0xd368, 0xe8 + Math.imul(slotIdx, 0x108))) {
                 break;
             }
         }
-        return eax;                                              // 0x41d6f1..0x41d6f7: ret 8
+        return res;                                              // 0x41d6f1..0x41d6f7: ret 8
     }
 
     // Original: sub_41d700 at 0x41d700
@@ -3073,32 +3073,32 @@ export class CApp {
     // and dispatches them on sub_443fd0(packet) through the jump table 0x478e98.
     /** Drains received packets from the comm object and dispatches them by packet type. */
     processCommPackets(): any {
-        const var_15c = localRef(0);                             // [ebp-0x15c]: packet pointer (out-param of vt+0x20)
-        const var_154 = new Uint8Array(0x34);                    // [ebp-0x154..ebp-0x121]: string out-param of sub_443946 (frame layout)
-        const var_120 = new Uint8Array(0x68);                    // [ebp-0x120..ebp-0xb9]: string out-param of sub_443946 (frame layout)
-        const var_b8 = new Uint8Array(0x96);                     // [ebp-0xb8..ebp-0x23]: sprintf buffer (frame layout)
+        const packetRef = localRef(0);                             // [ebp-0x15c]: packet pointer (out-param of vt+0x20)
+        const chatSender = new Uint8Array(0x34);                    // [ebp-0x154..ebp-0x121]: string out-param of sub_443946 (frame layout)
+        const chatText = new Uint8Array(0x68);                    // [ebp-0x120..ebp-0xb9]: string out-param of sub_443946 (frame layout)
+        const chatLine = new Uint8Array(0x96);                     // [ebp-0xb8..ebp-0x23]: sprintf buffer (frame layout)
         // [ebp-0x22..ebp-0x1d]: the sscanf "%d %d" targets of sub_443230 — `lea ecx,[ebp-0x20]` and `lea ecx,[ebp-0x22]`
         // overlap (each %d stores a dword, the first one into -0x22..-0x1f). Kept as one raw 6-byte stack area
         // with dword refs at offsets 0 and 2, so the overlapping stores land exactly as in the original.
         // UNVERIFIED: the stack bytes are uninitialised in the original (stale if sscanf assigns fewer than 2); zero here.
-        const var_22 = new Uint8Array(6);
-        const ref_22 = { get: () => rd32(var_22, 0), set: (v: any) => { wr32(var_22, 0, v); } };
-        const ref_20 = { get: () => rd32(var_22, 2), set: (v: any) => { wr32(var_22, 2, v); } };
+        const pairBytes = new Uint8Array(6);
+        const firstRef = { get: () => rd32(pairBytes, 0), set: (v: any) => { wr32(pairBytes, 0, v); } };
+        const secondRef = { get: () => rd32(pairBytes, 2), set: (v: any) => { wr32(pairBytes, 2, v); } };
         // 0x41d70e..0x41d71d: lea eax, [ebp-0x15c]; push eax; mov ecx, [edi+0xe0]; mov eax, [ecx]; call [eax+0x20]
-        let eax: any = this.gameComm.receiveMessagePacket(var_15c);
-        if (eax === 0) {                                         // 0x41d720..0x41d722: test eax, eax; je 0x41d7b4
-            return eax;                                          // 0x41d7b4..0x41d7ba: ret
+        let result: any = this.gameComm.receiveMessagePacket(packetRef);
+        if (result === 0) {                                         // 0x41d720..0x41d722: test eax, eax; je 0x41d7b4
+            return result;                                          // 0x41d7b4..0x41d7ba: ret
         }
         // 0x41d728..0x41d75b: [ebp-0x1c] = &edi[0x48]; [ebp-0x18] = &edi[0xd878]; [ebp-0x14] = &edi[0x30];
         // esi = &edi[0x4c]; [ebp-0x10] = &edi[0x3c]; [ebp-0xc] = &edi[0xd87c]; [ebp-8] = &edi[0x34]; [ebp-4] = &edi[0xe0]
         for (;;) {
             // 0x41d75e
-            const ebx = var_15c.get().getControlMessageType();               // 0x41d75e..0x41d769: mov ecx, [ebp-0x15c]; call 0x443fd0; mov ebx, eax
+            const msgType = packetRef.get().getControlMessageType();               // 0x41d75e..0x41d769: mov ecx, [ebp-0x15c]; call 0x443fd0; mov ebx, eax
             let deletePacket: any = true;                             // true → 0x41d78a, false → 0x41d79f
             // 0x41d76b..0x41d774: cmp ebx, 9; ja 0x41d8d2; jmp [4*ebx + 0x478e98]
             // table 0x478e98 = [0x41d77b, 0x41d8d2, 0x41d8d2, 0x41d8d2, 0x41d8d2, 0x41d7bb, 0x41d8d2, 0x41d86c, 0x41d891,
             //                   0x41d852] (_globals.md 0x478e98); ebx > 9 (unsigned) → 0x41d8d2
-            switch (ebx) {
+            switch (msgType) {
                 case 0:                                          // 0x41d77b
                     if (this.isHost === 0) {                // 0x41d77b..0x41d781: mov ecx, [ebp-0xc]; cmp dword [ecx], 0; jne 0x41d78a
                         this.createNetworkGameWorld();                         // 0x41d783..0x41d785: mov ecx, edi; call 0x41e140
@@ -3108,29 +3108,29 @@ export class CApp {
                     // 0x41d7bb..0x41d7c4: cmp dword [esi], 0; jne 0x41d7c6; cmp dword [edi+0x3c], 0; je 0x41d78a
                     if (this.gameScreen !== 0 || this.gameEndScreen !== 0) {
                         // 0x41d7c6..0x41d7d2: mov ecx, 0xffffffff; mov word [ebp-0x158], cx; mov word [ebp-0x156], cx
-                        const var_158 = pack16(0xffff, 0xffff);  // the dword [ebp-0x158] pushed below = both words
+                        const msgPos = pack16(0xffff, 0xffff);  // the dword [ebp-0x158] pushed below = both words
                         // 0x41d7d9..0x41d7ed: lea ecx, [ebp-0x120]; push ecx; lea edx, [ebp-0x154]; push edx;
                         // mov ecx, [ebp-0x15c]; call 0x443946
-                        parseChatMessage(var_15c.get(), var_154, var_120);
+                        parseChatMessage(packetRef.get(), chatSender, chatText);
                         // 0x41d7f2..0x41d811: push &[ebp-0x120]; push &[ebp-0x154]; push 0x478e90 ("%s: %s");
                         // push &[ebp-0xb8]; call 0x46956c (sprintf); add esp, 0x10
-                        sprintf(var_b8, 0x478e90, var_154, var_120);
+                        sprintf(chatLine, 0x478e90, chatSender, chatText);
                         const c4c = this.gameScreen;              // 0x41d814: mov ecx, [esi]
                         if (c4c) {                               // 0x41d816..0x41d818: test ecx, ecx; je 0x41d82e
                             // 0x41d81a..0x41d829: push [ebp-0x158]; lea edx, [ebp-0xb8]; push edx; push 4; call 0x40ffd0
-                            c4c.addMessage(4, var_b8, var_158);
+                            c4c.addMessage(4, chatLine, msgPos);
                         }
                         const c3c = this.gameEndScreen;              // 0x41d82e..0x41d831: mov ecx, [ebp-0x10]; mov ecx, [ecx]
                         if (c3c) {                               // 0x41d833..0x41d835: test ecx, ecx; je 0x41d78a
                             // 0x41d83b..0x41d848: push [ebp-0x158]; lea edx, [ebp-0xb8]; push edx; call 0x43ccb0
-                            c3c.addChatMessage(var_b8, var_158);
+                            c3c.addChatMessage(chatLine, msgPos);
                         }
                     }
                     break;                                       // 0x41d84d: jmp 0x41d78a
                 case 9: {                                        // 0x41d852
                     const c4c = this.gameScreen;                  // 0x41d852: mov ecx, [esi]
                     if (c4c) {                                   // 0x41d854..0x41d856: test ecx, ecx; je 0x41d78a
-                        c4c.addChatPacketMessage(var_15c.get());          // 0x41d85c..0x41d862: push [ebp-0x15c]; call 0x410080
+                        c4c.addChatPacketMessage(packetRef.get());          // 0x41d85c..0x41d862: push [ebp-0x15c]; call 0x410080
                     }
                     break;                                       // 0x41d867: jmp 0x41d78a
                 }
@@ -3140,22 +3140,22 @@ export class CApp {
                     if (this.isInGame !== 0 && this.world !== 0) {
                         // 0x41d8aa..0x41d8b8: lea ecx, [ebp-0x20]; push ecx; lea ecx, [ebp-0x22]; push ecx;
                         // mov ecx, [ebp-0x15c]; call 0x443230
-                        parseValuePairMessage(var_15c.get(), ref_22, ref_20);
+                        parseValuePairMessage(packetRef.get(), firstRef, secondRef);
                         // 0x41d8bd..0x41d8c8: push [ebp-0x20]; push [ebp-0x22]; mov ecx, [ebp-0x18]; mov ecx, [ecx]; call 0x43c052
-                        this.world.dropPlayerById(rd32(var_22, 0), rd32(var_22, 2));
+                        this.world.dropPlayerById(rd32(pairBytes, 0), rd32(pairBytes, 2));
                     }
                     break;                                       // 0x41d8cd: jmp 0x41d78a
                 case 7:                                          // 0x41d86c: mov ecx, [ebp-0x14]; cmp dword [ecx], 0; jne 0x41d8da
                 default:                                         // 0x41d8d2: mov ecx, [ebp-0x14]; cmp dword [ecx], 0; je 0x41d874
                     if (this.newGameScreen !== 0) {
                         // 0x41d8da..0x41d8e5: push [ebp-0x15c]; mov ecx, [ebp-0x14]; mov ecx, [ecx]; call 0x426280
-                        this.newGameScreen.handleControlMessage(var_15c.get());
+                        this.newGameScreen.handleControlMessage(packetRef.get());
                         deletePacket = false;                    // 0x41d8ea: jmp 0x41d79f
                     } else {
                         // 0x41d874
                         const c34 = this.joinGameScreen;              // 0x41d874..0x41d877: mov ecx, [ebp-8]; mov ecx, [ecx]
                         if (c34) {                               // 0x41d879..0x41d87b: test ecx, ecx; je 0x41d78a
-                            c34.handleNetworkPacket(var_15c.get());      // 0x41d881..0x41d887: push [ebp-0x15c]; call 0x4187d7
+                            c34.handleNetworkPacket(packetRef.get());      // 0x41d881..0x41d887: push [ebp-0x15c]; call 0x4187d7
                             deletePacket = false;                // 0x41d88c: jmp 0x41d79f
                         }
                     }
@@ -3163,29 +3163,29 @@ export class CApp {
             }
             if (deletePacket) {
                 // 0x41d78a
-                if (var_15c.get() !== 0) {                       // 0x41d78a..0x41d791: cmp dword [ebp-0x15c], 0; je 0x41d79f
+                if (packetRef.get() !== 0) {                       // 0x41d78a..0x41d791: cmp dword [ebp-0x15c], 0; je 0x41d79f
                     // 0x41d793..0x41d79d: push 1; mov ecx, [ebp-0x15c]; mov edx, [ecx]; call [edx]
-                    const pkt = var_15c.get();
+                    const pkt = packetRef.get();
                     pkt.destroy(1);
                 }
             }
             // 0x41d79f..0x41d7ad: lea ecx, [ebp-0x15c]; push ecx; mov ecx, [ebp-4]; mov ecx, [ecx]; mov edx, [ecx]; call [edx+0x20]
-            eax = this.gameComm.receiveMessagePacket(var_15c);
-            if (eax === 0) {                                     // 0x41d7b0..0x41d7b2: test eax, eax; jne 0x41d75e
+            result = this.gameComm.receiveMessagePacket(packetRef);
+            if (result === 0) {                                     // 0x41d7b0..0x41d7b2: test eax, eax; jne 0x41d75e
                 break;
             }
         }
-        return eax;                                              // 0x41d7b4..0x41d7ba: ret
+        return result;                                              // 0x41d7b4..0x41d7ba: ret
     }
 
     // Original: sub_41e140 at 0x41e140
     // fastcall (ecx = app); returns 0 ok, 1/2/3/5/6 error codes. Plain ret.
     /** Creates the CWorld and players for a hosted or joined game; returns 0 or an error code. */
     createNetworkGameWorld(): any {
-        const var_134 = new Int8Array(0x100);               // stack char [ebp-0x134..ebp-0x35]; written by sprintf below
+        const mapPath = new Int8Array(0x100);               // stack char [ebp-0x134..ebp-0x35]; written by sprintf below
         let ebx: any = 0;
         let edi: any = 0;
-        let var_30: any = 0;                                     // [ebp-0x30]
+        let entryList: any = 0;                                     // [ebp-0x30]
         if (this.isHost === 0) {                       // 0x41e14e..0x41e155: cmp dword [esi+0xd87c], 0; je 0x41e3d1
             // 0x41e3d1..0x41e3dc: push 0; push 0x42; push 9; mov ecx, 0x4a0cc0; call 0x467000 — sub_467000 pops 2 slots
             // (9, 0x42); the push 0 @0x41e3d1 stays as s2 of sub_419c00 (pushes 0x41e3d1, 0x41e3e1, 0x41e3e2).
@@ -3201,15 +3201,15 @@ export class CApp {
             }
             // 0x41e42c..0x41e438: push esi; push 0x4192f5 (code pointer); mov ecx, [esi+0xd878]; call 0x43af34
             this.world.setNotifyCallback(0x4192f5, this);
-            var_30 = this.joinGameScreen.getPlayerSlotList();            // 0x41e43d..0x41e445: mov ecx, [esi+0x34]; call 0x41f160; mov [ebp-0x30], eax
+            entryList = this.joinGameScreen.getPlayerSlotList();            // 0x41e43d..0x41e445: mov ecx, [esi+0x34]; call 0x41f160; mov [ebp-0x30], eax
             // 0x41e448..0x41e451: lea ecx, [esi+0x10824]; mov [ebp-8], ecx; call 0x4449b0
             this.playerList.clearItems();
-            ebx = popFirstPlayerItem(var_30);                       // 0x41e456..0x41e45e: mov ecx, [ebp-0x30]; call 0x444cf0; mov ebx, eax
+            ebx = popFirstPlayerItem(entryList);                       // 0x41e456..0x41e45e: mov ecx, [ebp-0x30]; call 0x444cf0; mov ebx, eax
             if (ebx) {                                      // 0x41e460..0x41e462: test ebx, ebx; jne 0x41e56e
                 // 0x41e56e: mov edi, [ebp-8]
                 do {
                     this.playerList.appendItem(ebx);     // 0x41e571..0x41e574: push ebx; mov ecx, edi; call 0x444980
-                    ebx = popFirstPlayerItem(var_30);               // 0x41e579..0x41e581: mov ecx, [ebp-0x30]; call 0x444cf0; mov ebx, eax
+                    ebx = popFirstPlayerItem(entryList);               // 0x41e579..0x41e581: mov ecx, [ebp-0x30]; call 0x444cf0; mov ebx, eax
                 } while (ebx);                              // 0x41e583..0x41e585: test ebx, ebx; jne 0x41e571
             }                                               // 0x41e587: jmp 0x41e468
             // 0x41e468..0x41e472: lea eax, [esi+0x34]; mov ecx, [eax]; test ecx, ecx; mov [ebp-4], eax; je 0x41e486
@@ -3226,17 +3226,17 @@ export class CApp {
         const map = this.newGameScreen.getSelectedMapName(0);
         // 0x41e16a..0x41e177: push eax; push 0x478ec0 ("Maps\%s.map"); lea ecx, [ebp-0x134]; push ecx; call 0x46956c
         // (sprintf, caller cleanup: 3 slots popped by `add esp, 0xc` @0x41e188)
-        sprintf(var_134, 0x478ec0, map);
+        sprintf(mapPath, 0x478ec0, map);
         edi = this.newGameScreen.getRegisteredPeerId();                   // 0x41e17c..0x41e186: mov ecx, [[ebp-0x24]]; call 0x41ef10; mov edi, eax
-        const var_34 = this.newGameScreen.getRegisteredGameKey();          // 0x41e18b..0x41e195: mov ecx, [[ebp-0x24]]; call 0x41eef0; mov [ebp-0x34], eax
+        const gameKey = this.newGameScreen.getRegisteredGameKey();          // 0x41e18b..0x41e195: mov ecx, [[ebp-0x24]]; call 0x41eef0; mov [ebp-0x34], eax
         // 0x41e198..0x41e1ae: mov ecx, -1; cmp eax, ecx; je 0x41e1e7; cmp edi, ecx; je 0x41e1e7;
         // mov ecx, esi; call 0x41ef30; test eax, eax; je 0x41e1e7
-        if ((var_34 | 0) !== -1 && (edi | 0) !== -1 && this.hasServerReply() !== 0) {
+        if ((gameKey | 0) !== -1 && (edi | 0) !== -1 && this.hasServerReply() !== 0) {
             ebx = new CBuffer256().initBuffer256();                        // 0x41e1b0..0x41e1bd: push 0x11c; call 0x46a378; add esp, 4; mov ebx, eax
             if (!ebx) {                                     // 0x41e1cc..0x41e1ce: test ebx, ebx; je 0x41e207
                 return 1;                                   // 0x41e207: mov eax, 1
             }
-            ebx.buildMsg7b(edi, var_34);                   // 0x41e1d0..0x41e1d6: push [ebp-0x34]; push edi; mov ecx, ebx; call 0x43f328
+            ebx.buildMsg7b(edi, gameKey);                   // 0x41e1d0..0x41e1d6: push [ebp-0x34]; push edi; mov ecx, ebx; call 0x43f328
             this.packetQueue.enqueuePacket(ebx);             // 0x41e1db..0x41e1e2: push ebx; lea ecx, [esi+0x107d8]; call 0x4611f3
         }
         edi = new CBuffer256().initBuffer256();                            // 0x41e1e7..0x41e1f4: push 0x11c; call 0x46a378; add esp, 4; mov edi, eax
@@ -3289,7 +3289,7 @@ export class CApp {
         }
         // 0x41e33e..0x41e356: test edi, edi; je 0x41e4da; lea ecx, [ebp-0x134]; push ecx; mov ecx, edi; mov edx, [edi];
         // call [edx+0x70]; test eax, eax; je 0x41e4da
-        if (!edi || edi.loadMapFile(var_134) === 0) {
+        if (!edi || edi.loadMapFile(mapPath) === 0) {
             appendErrorLog(0x478ecc, 1);                        // 0x41e4da..0x41e4e6: push 1; push 0x478ecc ("World creation failed!"); call 0x437280; add esp, 8
             return 3;                                       // 0x41e4e9: mov eax, 3
         }
@@ -3297,10 +3297,10 @@ export class CApp {
         // 0x41e368..0x41e36a: push 1; call 0x46c310 (caller cleanup: `add esp, 4` @0x41e388, after the two register-only
         // calls below, which take no stack slots)
         crtSleep(1);
-        var_30 = this.newGameScreen.getPlayerEntryList();                // 0x41e36f..0x41e377: mov ecx, [esi+0x30]; call 0x41f0e0; mov [ebp-0x30], eax
+        entryList = this.newGameScreen.getPlayerEntryList();                // 0x41e36f..0x41e377: mov ecx, [esi+0x30]; call 0x41f0e0; mov [ebp-0x30], eax
         // 0x41e37a..0x41e383: lea ecx, [esi+0x10824]; mov [ebp-0x18], ecx; call 0x4449b0
         this.playerList.clearItems();
-        ebx = popFirstPlayerItem(var_30);                           // 0x41e38b..0x41e393: mov ecx, [ebp-0x30]; call 0x444cf0; mov ebx, eax
+        ebx = popFirstPlayerItem(entryList);                           // 0x41e38b..0x41e393: mov ecx, [ebp-0x30]; call 0x444cf0; mov ebx, eax
         if (ebx) {                                          // 0x41e395..0x41e397: test ebx, ebx; jne 0x41e4f5
             // 0x41e4f5..0x41e501: [ebp-0x2c] = &esi[0xd878]; [ebp-0x28] = [ebp-0x18] (= &esi[0x10824])
             do {
@@ -3312,7 +3312,7 @@ export class CApp {
                 edi = edi.initControlId02(r080, 0, r0a0);
                 this.world.issueCommand(edi);          // 0x41e52f..0x41e535: push edi; mov ecx, [[ebp-0x2c]]; call 0x43b297
                 this.playerList.appendItem(ebx);         // 0x41e53a..0x41e53e: push ebx; mov ecx, [ebp-0x28]; call 0x444980
-                ebx = popFirstPlayerItem(var_30);                   // 0x41e543..0x41e54b: mov ecx, [ebp-0x30]; call 0x444cf0; mov ebx, eax
+                ebx = popFirstPlayerItem(entryList);                   // 0x41e543..0x41e54b: mov ecx, [ebp-0x30]; call 0x444cf0; mov ebx, eax
             } while (ebx);                                  // 0x41e54d..0x41e54f: test ebx, ebx; jne 0x41e504
         }                                                   // 0x41e551: jmp 0x41e39d
         // 0x41e39d..0x41e3a7: lea eax, [esi+0x30]; mov ecx, [eax]; test ecx, ecx; mov [ebp-0x14], eax; je 0x41e3bb
@@ -3332,8 +3332,8 @@ export class CApp {
         let esi: any = 0;
         // 0x41e59e..0x41e5ac: push [ebp+0x10]; push [ebp+0xc]; lea ecx, [ebx+0x40]; mov [ebp-0x10], ecx; mov ecx, [ecx];
         // call 0x464e46
-        let eax: any = this.scenarioScreen.handleClick(x, y);
-        if (eax === 1) {                                    // 0x41e5b1..0x41e5b4: cmp eax, 1; je 0x41e5c4
+        let res: any = this.scenarioScreen.handleClick(x, y);
+        if (res === 1) {                                    // 0x41e5b1..0x41e5b4: cmp eax, 1; je 0x41e5c4
             // 0x41e5c4..0x41e5cc: lea ecx, [ebx+0x40]; mov [ebp-4], ecx; mov ecx, [ecx]; call 0x41f180
             G.data_4a0e74 = this.scenarioScreen.getSelectedScenario();     // 0x41e5d1: mov [0x4a0e74], eax
             // 0x41e5d6..0x41e5dd: push 0; mov ecx, [ebp-4]; mov ecx, [ecx]; call 0x464918
@@ -3341,9 +3341,9 @@ export class CApp {
             // 0x41e5e2..0x41e5ee: push eax; push 0x478ec0 ("Maps\%s.map"); mov ecx, 0x4a0e78; push ecx; call 0x46956c
             // (sprintf, caller cleanup: its 3 slots are popped by `add esp, 0xc` @0x41e655)
             sprintf(G.data_4a0e78, 0x478ec0, name);
-            const edx = this.scenarioScreen;                     // 0x41e5f3..0x41e5f6: mov ecx, [ebp-4]; mov edx, [ecx]
-            if (edx) {                                      // 0x41e5f8..0x41e5fa: test edx, edx; je 0x41e610
-                edx.destroyScenarioScreen();                            // 0x41e5fc..0x41e5fe: mov ecx, edx; call 0x464848
+            const screen = this.scenarioScreen;                     // 0x41e5f3..0x41e5f6: mov ecx, [ebp-4]; mov edx, [ecx]
+            if (screen) {                                      // 0x41e5f8..0x41e5fa: test edx, edx; je 0x41e610
+                screen.destroyScenarioScreen();                            // 0x41e5fc..0x41e5fe: mov ecx, edx; call 0x464848
                 crtOperatorDelete(this.scenarioScreen);                 // 0x41e603..0x41e60d: mov ecx, [ebp-4]; push [ecx]; call 0x46af0c; add esp, 4
             }
             this.scenarioScreen = 0;                             // 0x41e610..0x41e613: mov ecx, [ebp-4]; mov dword [ecx], 0
@@ -3359,8 +3359,8 @@ export class CApp {
                 appendErrorLog(0x478d24, 1);
                 // 0x41e6e1..0x41e6e8: push 0; push 0; push 0x10 (WM_CLOSE); push edi; call [0x401fb8] PostMessageA;
                 // 0x41e6ee: add esp, 8 (pops sub_437280's 2 args)
-                eax = PostMessageA(hwnd, 0x10, 0, 0);
-                return eax;                                 // 0x41e6f1: jmp 0x41e6cc; ret 0xc
+                res = PostMessageA(hwnd, 0x10, 0, 0);
+                return res;                                 // 0x41e6f1: jmp 0x41e6cc; ret 0xc
             }
             esi.setNotifyCallback(0x4192f5, this);                 // 0x41e662..0x41e66a: push ebx; push 0x4192f5 (code pointer); mov ecx, esi; call 0x43af34
             this.isHost = 1;                           // 0x41e66f: mov dword [ebx+0xd87c], 1
@@ -3378,33 +3378,33 @@ export class CApp {
                 // 0x41e6f3..0x41e6fd: push 0xe0f; push 0x478d40 ("Episode initialization failed!"); call 0x437280
                 appendErrorLog(0x478d40, 0xe0f);
                 // 0x41e702..0x41e709: push 0; push 0; push 0x10; push edi; call [0x401fb8] PostMessageA; 0x41e70f: add esp, 8
-                eax = PostMessageA(hwnd, 0x10, 0, 0);
-                return eax;                                 // 0x41e712: jmp 0x41e6cc; ret 0xc
+                res = PostMessageA(hwnd, 0x10, 0, 0);
+                return res;                                 // 0x41e712: jmp 0x41e6cc; ret 0xc
             }
-            eax = this.clearScreen(0, 0, 0);                 // 0x41e6bf..0x41e6c7: push 0; push 0; push 0; mov ecx, ebx; call 0x419c00
-            return eax;                                     // 0x41e6cc..0x41e6d2: ret 0xc
+            res = this.clearScreen(0, 0, 0);                 // 0x41e6bf..0x41e6c7: push 0; push 0; push 0; mov ecx, ebx; call 0x419c00
+            return res;                                     // 0x41e6cc..0x41e6d2: ret 0xc
         }
-        if (eax === 2) {                                    // 0x41e5b6..0x41e5b9: cmp eax, 2; je 0x41e714
+        if (res === 2) {                                    // 0x41e5b6..0x41e5b9: cmp eax, 2; je 0x41e714
             this.clearScreen(1, 0, 0);                     // 0x41e714..0x41e71c: push 0; push 0; push 1; mov ecx, ebx; call 0x419c00
-            const edx = this.scenarioScreen;                     // 0x41e721..0x41e724: mov ecx, [ebp-0x10]; mov edx, [ecx]
-            if (edx) {                                      // 0x41e726..0x41e728: test edx, edx; je 0x41e73e
-                edx.destroyScenarioScreen();                            // 0x41e72a..0x41e72c: mov ecx, edx; call 0x464848
+            const screen = this.scenarioScreen;                     // 0x41e721..0x41e724: mov ecx, [ebp-0x10]; mov edx, [ecx]
+            if (screen) {                                      // 0x41e726..0x41e728: test edx, edx; je 0x41e73e
+                screen.destroyScenarioScreen();                            // 0x41e72a..0x41e72c: mov ecx, edx; call 0x464848
                 crtOperatorDelete(this.scenarioScreen);                 // 0x41e731..0x41e73b: mov ecx, [ebp-0x10]; push [ecx]; call 0x46af0c; add esp, 4
             }
             this.scenarioScreen = 0;                             // 0x41e73e..0x41e741: mov ecx, [ebp-0x10]; mov dword [ecx], 0
             esi = new C408ea0().initMainMenu();                         // 0x41e747..0x41e751: push 0x40; call 0x46a378; add esp, 4; mov esi, eax
             this.mainMenu = esi;                           // 0x41e760: mov [ebx+0x24], esi
             if (esi) {                                      // 0x41e763..0x41e765: test esi, esi; je 0x41e778
-                eax = esi.openScreen(this.directDraw);       // 0x41e767..0x41e76b: push [ebx]; mov ecx, esi; call 0x408f60
-                if (eax !== 0) {                            // 0x41e770..0x41e772: test eax, eax; jne 0x41e6cc
-                    return eax;                             // 0x41e6cc..0x41e6d2: ret 0xc
+                res = esi.openScreen(this.directDraw);       // 0x41e767..0x41e76b: push [ebx]; mov ecx, esi; call 0x408f60
+                if (res !== 0) {                            // 0x41e770..0x41e772: test eax, eax; jne 0x41e6cc
+                    return res;                             // 0x41e6cc..0x41e6d2: ret 0xc
                 }
             }
             // 0x41e778..0x41e77f: push 0; push 0; push 0x10 (WM_CLOSE); push edi; call [0x401fb8] PostMessageA
-            eax = PostMessageA(hwnd, 0x10, 0, 0);
-            return eax;                                     // 0x41e785..0x41e78b: ret 0xc
+            res = PostMessageA(hwnd, 0x10, 0, 0);
+            return res;                                     // 0x41e785..0x41e78b: ret 0xc
         }
-        return eax;                                         // 0x41e5bf: jmp 0x41e6cc; ret 0xc (eax = sub_464e46 result)
+        return res;                                         // 0x41e5bf: jmp 0x41e6cc; ret 0xc (eax = sub_464e46 result)
     }
 
     // Original: sub_41e790 at 0x41e790
@@ -3413,9 +3413,9 @@ export class CApp {
     handlePreferencesScreenClick(hwnd: any, x: any, y: any): any {
         // 0x41e79a..0x41e7a8: push [ebp+0x10]; push [ebp+0xc]; lea eax, [ebx+0x2c]; mov ecx, [eax]; mov [ebp-8], eax;
         // call 0x433705
-        let eax: any = this.preferencesScreen.handleMouseDown(x, y);
-        if (eax !== 1) {                                    // 0x41e7ad..0x41e7b4: mov ecx, 1; cmp eax, ecx; jne 0x41e874
-            return eax;                                     // 0x41e874..0x41e879: ret 0xc
+        let res: any = this.preferencesScreen.handleMouseDown(x, y);
+        if (res !== 1) {                                    // 0x41e7ad..0x41e7b4: mov ecx, 1; cmp eax, ecx; jne 0x41e874
+            return res;                                     // 0x41e874..0x41e879: ret 0xc
         }
         // 0x41e7ba..0x41e7c0: lea ecx, [ebx+0xd450]; call 0x41ef50 (sub_41ef50 never writes ecx, so ecx is still
         // &this->+0xd450 afterwards; CApp.md §0 (d))
@@ -3429,22 +3429,22 @@ export class CApp {
         this.soundVolume = cfg.getSoundVolume();
         this.playSound(0, 0);                              // 0x41e7fc..0x41e802: push 0; push 0; mov ecx, ebx; call 0x41d670
         this.clearScreen(1, 0, 0);                           // 0x41e807..0x41e80f: push 0; push 0; push 1; mov ecx, ebx; call 0x419c00
-        const edx = this.preferencesScreen;                         // 0x41e814..0x41e817: mov ecx, [ebp-8]; mov edx, [ecx]
-        if (edx) {                                          // 0x41e819..0x41e81b: test edx, edx; je 0x41e831
-            edx.destroyPreferencesScreen();                                // 0x41e81d..0x41e81f: mov ecx, edx; call 0x433250
+        const prefs = this.preferencesScreen;                         // 0x41e814..0x41e817: mov ecx, [ebp-8]; mov edx, [ecx]
+        if (prefs) {                                          // 0x41e819..0x41e81b: test edx, edx; je 0x41e831
+            prefs.destroyPreferencesScreen();                                // 0x41e81d..0x41e81f: mov ecx, edx; call 0x433250
             crtOperatorDelete(this.preferencesScreen);                     // 0x41e824..0x41e82e: mov ecx, [ebp-8]; push [ecx]; call 0x46af0c; add esp, 4
         }
         this.preferencesScreen = 0;                                 // 0x41e831..0x41e834: mov ecx, [ebp-8]; mov dword [ecx], 0
-        let esi: any = new C408ea0().initMainMenu();                         // 0x41e83a..0x41e844: push 0x40; call 0x46a378; add esp, 4; mov esi, eax
-        this.mainMenu = esi;                               // 0x41e853: mov [ebx+0x24], esi
+        let menu: any = new C408ea0().initMainMenu();                         // 0x41e83a..0x41e844: push 0x40; call 0x46a378; add esp, 4; mov esi, eax
+        this.mainMenu = menu;                               // 0x41e853: mov [ebx+0x24], esi
         // 0x41e856..0x41e865: test esi, esi; je 0x41e87c; push [ebx]; mov ecx, esi; call 0x408f60; test eax, eax; je 0x41e87c
-        if (esi && esi.openScreen(this.directDraw) !== 0) {
-            eax = this.clearScreen(0, 0, 0);                 // 0x41e867..0x41e86f: push 0; push 0; push 0; mov ecx, ebx; call 0x419c00
-            return eax;                                     // 0x41e874..0x41e879: ret 0xc
+        if (menu && menu.openScreen(this.directDraw) !== 0) {
+            res = this.clearScreen(0, 0, 0);                 // 0x41e867..0x41e86f: push 0; push 0; push 0; mov ecx, ebx; call 0x419c00
+            return res;                                     // 0x41e874..0x41e879: ret 0xc
         }
         // 0x41e87c..0x41e885: push 0; push 0; push 0x10 (WM_CLOSE); push [ebp+8]; call [0x401fb8] PostMessageA
-        eax = PostMessageA(hwnd, 0x10, 0, 0);
-        return eax;                                         // 0x41e88b..0x41e890: ret 0xc
+        res = PostMessageA(hwnd, 0x10, 0, 0);
+        return res;                                         // 0x41e88b..0x41e890: ret 0xc
     }
 
     // Original: sub_41e893 at 0x41e893
@@ -3452,45 +3452,45 @@ export class CApp {
     /** Polls the start-net screen: joins, hosts or returns to the main menu. */
     pollStartNetScreen(): any {
         // 0x41e89b..0x41e8a3: lea eax, [ebx+0x38]; mov ecx, [eax]; mov [ebp-4], eax; call 0x434720
-        let eax: any = this.startNetScreen.updateAndDraw();
-        if (eax === 1) {                                    // 0x41e8a8..0x41e8ab: cmp eax, 1; je 0x41e8b9
-            eax = this.startNetSession(0);                       // 0x41e8b9..0x41e8bd: push 0; mov ecx, ebx; call 0x41c250
-            if (eax === 0) {                                // 0x41e8c2..0x41e8c4: test eax, eax; jne 0x41e8d9
-                return eax;                                 // 0x41e8c6..0x41e8cb: ret
+        let res: any = this.startNetScreen.updateAndDraw();
+        if (res === 1) {                                    // 0x41e8a8..0x41e8ab: cmp eax, 1; je 0x41e8b9
+            res = this.startNetSession(0);                       // 0x41e8b9..0x41e8bd: push 0; mov ecx, ebx; call 0x41c250
+            if (res === 0) {                                // 0x41e8c2..0x41e8c4: test eax, eax; jne 0x41e8d9
+                return res;                                 // 0x41e8c6..0x41e8cb: ret
             }
             // 0x41e8d9..0x41e8e5: push 0; push 0; push 0x10 (WM_CLOSE); push [0x477998]; call [0x401fb8] PostMessageA
-            eax = PostMessageA(G.data_477998, 0x10, 0, 0);
-            return eax;                                     // 0x41e8eb: jmp 0x41e8c6; ret
+            res = PostMessageA(G.data_477998, 0x10, 0, 0);
+            return res;                                     // 0x41e8eb: jmp 0x41e8c6; ret
         }
-        if (eax === 2) {                                    // 0x41e8ad..0x41e8b0: cmp eax, 2; je 0x41e8cc
-            eax = this.startNetSession(1);                       // 0x41e8cc..0x41e8d0: push 1; mov ecx, ebx; call 0x41c250
-            if (eax === 0) {                                // 0x41e8d5..0x41e8d7: test eax, eax; je 0x41e8c6
-                return eax;                                 // 0x41e8c6..0x41e8cb: ret
+        if (res === 2) {                                    // 0x41e8ad..0x41e8b0: cmp eax, 2; je 0x41e8cc
+            res = this.startNetSession(1);                       // 0x41e8cc..0x41e8d0: push 1; mov ecx, ebx; call 0x41c250
+            if (res === 0) {                                // 0x41e8d5..0x41e8d7: test eax, eax; je 0x41e8c6
+                return res;                                 // 0x41e8c6..0x41e8cb: ret
             }
-            eax = PostMessageA(G.data_477998, 0x10, 0, 0);  // 0x41e8d9..0x41e8e5 (as above)
-            return eax;                                     // 0x41e8eb: jmp 0x41e8c6; ret
+            res = PostMessageA(G.data_477998, 0x10, 0, 0);  // 0x41e8d9..0x41e8e5 (as above)
+            return res;                                     // 0x41e8eb: jmp 0x41e8c6; ret
         }
-        if (eax === 3) {                                    // 0x41e8b2..0x41e8b5: cmp eax, 3; je 0x41e8ed
+        if (res === 3) {                                    // 0x41e8b2..0x41e8b5: cmp eax, 3; je 0x41e8ed
             this.clearScreen(1, 0, 0);                     // 0x41e8ed..0x41e8f5: push 0; push 0; push 1; mov ecx, ebx; call 0x419c00
-            const edx = this.startNetScreen;                     // 0x41e8fa..0x41e8fd: mov ecx, [ebp-4]; mov edx, [ecx]
-            if (edx) {                                      // 0x41e8ff..0x41e901: test edx, edx; je 0x41e917
-                edx.destroyStartNetScreen();                            // 0x41e903..0x41e905: mov ecx, edx; call 0x434260
+            const screen = this.startNetScreen;                     // 0x41e8fa..0x41e8fd: mov ecx, [ebp-4]; mov edx, [ecx]
+            if (screen) {                                      // 0x41e8ff..0x41e901: test edx, edx; je 0x41e917
+                screen.destroyStartNetScreen();                            // 0x41e903..0x41e905: mov ecx, edx; call 0x434260
                 crtOperatorDelete(this.startNetScreen);                 // 0x41e90a..0x41e914: mov ecx, [ebp-4]; push [ecx]; call 0x46af0c; add esp, 4
             }
             this.startNetScreen = 0;                             // 0x41e917..0x41e91a: mov ecx, [ebp-4]; mov dword [ecx], 0
-            let esi: any = new C408ea0().initMainMenu();                     // 0x41e920..0x41e92a: push 0x40; call 0x46a378; add esp, 4; mov esi, eax
-            this.mainMenu = esi;                           // 0x41e939: mov [ebx+0x24], esi
-            if (esi) {                                      // 0x41e93c..0x41e93e: test esi, esi; je 0x41e951
-                eax = esi.openScreen(this.directDraw);       // 0x41e940..0x41e944: push [ebx]; mov ecx, esi; call 0x408f60
-                if (eax !== 0) {                            // 0x41e949..0x41e94b: test eax, eax; jne 0x41e8c6
-                    return eax;                             // 0x41e8c6..0x41e8cb: ret
+            let menu: any = new C408ea0().initMainMenu();                     // 0x41e920..0x41e92a: push 0x40; call 0x46a378; add esp, 4; mov esi, eax
+            this.mainMenu = menu;                           // 0x41e939: mov [ebx+0x24], esi
+            if (menu) {                                      // 0x41e93c..0x41e93e: test esi, esi; je 0x41e951
+                res = menu.openScreen(this.directDraw);       // 0x41e940..0x41e944: push [ebx]; mov ecx, esi; call 0x408f60
+                if (res !== 0) {                            // 0x41e949..0x41e94b: test eax, eax; jne 0x41e8c6
+                    return res;                             // 0x41e8c6..0x41e8cb: ret
                 }
             }
             // 0x41e951..0x41e95d: push 0; push 0; push 0x10 (WM_CLOSE); push [0x477998]; call [0x401fb8] PostMessageA
-            eax = PostMessageA(G.data_477998, 0x10, 0, 0);
-            return eax;                                     // 0x41e963..0x41e968: ret
+            res = PostMessageA(G.data_477998, 0x10, 0, 0);
+            return res;                                     // 0x41e963..0x41e968: ret
         }
-        return eax;                                         // 0x41e8b7: jmp 0x41e8c6; ret (eax = sub_434720 result)
+        return res;                                         // 0x41e8b7: jmp 0x41e8c6; ret (eax = sub_434720 result)
     }
 
     // Original: sub_41e970 at 0x41e970
@@ -3555,23 +3555,23 @@ export class CApp {
         if (this.videoPlayer !== 0) {                         // 0x41ea5c..0x41ea60: cmp dword [eax+0x44], 0; jne 0x41ea94
             return this;                                     // 0x41ea94..0x41ea99: ret (eax = this)
         }
-        let ebx: any;
+        let hr: any;
         for (;;) {
             // 0x41ea67..0x41ea70: push 0; push 0; mov ecx, [esi]; push ecx; mov ecx, [ecx]; call [ecx+0x2c]
             // (IDirectDrawSurface::Flip(NULL, 0))
-            ebx = this.primarySurface.flip(0, 0);   // 0x41ea73: mov ebx, eax
-            if (ebx === 0) {                                // 0x41ea75..0x41ea77: test ebx, ebx; je 0x41ea94
-                return ebx;
+            hr = this.primarySurface.flip(0, 0);   // 0x41ea73: mov ebx, eax
+            if (hr === 0) {                                // 0x41ea75..0x41ea77: test ebx, ebx; je 0x41ea94
+                return hr;
             }
-            if ((ebx >>> 0) === 0x887601c2) {               // 0x41ea79..0x41ea7f: cmp ebx, 0x887601c2 (DDERR_SURFACELOST); jne 0x41ea8c
-                ebx = restoreAppSurfaces();                         // 0x41ea81..0x41ea86: call 0x419290; mov ebx, eax
-                if (ebx !== 0) {                            // 0x41ea88..0x41ea8a: test ebx, ebx; jne 0x41ea94
-                    return ebx;
+            if ((hr >>> 0) === 0x887601c2) {               // 0x41ea79..0x41ea7f: cmp ebx, 0x887601c2 (DDERR_SURFACELOST); jne 0x41ea8c
+                hr = restoreAppSurfaces();                         // 0x41ea81..0x41ea86: call 0x419290; mov ebx, eax
+                if (hr !== 0) {                            // 0x41ea88..0x41ea8a: test ebx, ebx; jne 0x41ea94
+                    return hr;
                 }
             }
             // 0x41ea8c..0x41ea92: cmp ebx, 0x8876021c (DDERR_WASSTILLDRAWING); je 0x41ea67
-            if ((ebx >>> 0) !== 0x8876021c) {
-                return ebx;                                 // 0x41ea94..0x41ea99: ret (eax = ebx)
+            if ((hr >>> 0) !== 0x8876021c) {
+                return hr;                                 // 0x41ea94..0x41ea99: ret (eax = ebx)
             }
         }
     }
@@ -3580,15 +3580,15 @@ export class CApp {
     // thiscall (ecx = app, s0 = sound slot index), ret 4.
     /** Stops a sound slot and rewinds it to position 0. */
     stopSound(slotIndex: any): any {
-        let ebx: any = slotIndex;                                       // 0x41eaa8: mov ebx, [ebp+8]
+        let idx: any = slotIndex;                                       // 0x41eaa8: mov ebx, [ebp+8]
         if (this.directSound !== 0) {                         // 0x41eaab..0x41eab2: cmp dword [esi+0xe4], 0; je 0x41eae0
-            if (!((ebx | 0) < 0xcd)) {                      // 0x41eab4..0x41eaba: cmp ebx, 0xcd; jl 0x41eabe (signed)
-                ebx = 0;                                    // 0x41eabc: xor ebx, ebx
+            if (!((idx | 0) < 0xcd)) {                      // 0x41eab4..0x41eaba: cmp ebx, 0xcd; jl 0x41eabe (signed)
+                idx = 0;                                    // 0x41eabc: xor ebx, ebx
             }
             // 0x41eabe..0x41eace: mov ecx, ebx; imul ecx, ecx, 0x108; add ecx, esi; add ecx, 0xe8; mov [ebp-4], ecx
             // UNVERIFIED: a negative s0 passes the signed bound check and indexes before the start of the +0xe8 array
             // (original reads/writes this+0xe8+s0*0x108); ported literally.
-            const slot = this.soundSlots[ebx];
+            const slot = this.soundSlots[idx];
             slot.stopSound();                               // 0x41ead1: call 0x408a40
             slot.setPlayPosition(0);                            // 0x41ead6..0x41eadb: push 0; mov ecx, [ebp-4]; call 0x408980
         }
@@ -3635,7 +3635,7 @@ export class CApp {
     // thiscall (this), plain ret (0x419bf9). Per-tick update of the menu screens and the comm keep-alive / 5-second work.
     /** Per-tick update of menu screens, server announce/keep-alive and the 5-second housekeeping. */
     tickMenusAndNetwork(): any {
-        const edi = readTickCount() | 0;                       // 0x419a9d..0x419aa2: call 0x408b87 (GetTickCount); mov edi, eax
+        const now = readTickCount() | 0;                       // 0x419a9d..0x419aa2: call 0x408b87 (GetTickCount); mov edi, eax
         if (this.newGameScreen) {                               // 0x419aa4..0x419aa9: mov ecx, [ebx+0x30]; test; je 0x419ab0
             this.newGameScreen.updateNetworkAnnouncements();                     // 0x419aab: call 0x426325
         }
@@ -3648,26 +3648,26 @@ export class CApp {
             // 0x419acb..0x419ad4: lea ecx, [ebx+0x107d8]; mov [ebp-8], ecx; call 0x41ee70
             // 0x419ad9..0x419adb: test eax, eax; jne 0x419b85
             if (this.packetQueue.isConnected() === 0) {
-                const eax_2 = readTickCount() | 0;             // 0x419ae1: call 0x408b87 (GetTickCount)
-                const ecx_2 = (this.lastAnnounceTick + 0x7d0) | 0; // 0x419ae6..0x419aec: mov ecx, [ebx+0x10808]; add ecx, 0x7d0
-                if (eax_2 > ecx_2) {                        // 0x419af2..0x419af4: cmp eax, ecx; jle 0x419b85 (signed)
-                    const eax_3 = this.listCommunication.findFirstActivePeerAddress(); // 0x419afa..0x419aff: mov ecx, [ebp-0xc]; mov ecx, [ecx]; call 0x440c40
-                    if (eax_3) {                            // 0x419b04..0x419b06: test eax, eax; je 0x419b85
+                const tick = readTickCount() | 0;             // 0x419ae1: call 0x408b87 (GetTickCount)
+                const nextAnnounce = (this.lastAnnounceTick + 0x7d0) | 0; // 0x419ae6..0x419aec: mov ecx, [ebx+0x10808]; add ecx, 0x7d0
+                if (tick > nextAnnounce) {                        // 0x419af2..0x419af4: cmp eax, ecx; jle 0x419b85 (signed)
+                    const peerAddr = this.listCommunication.findFirstActivePeerAddress(); // 0x419afa..0x419aff: mov ecx, [ebp-0xc]; mov ecx, [ecx]; call 0x440c40
+                    if (peerAddr) {                            // 0x419b04..0x419b06: test eax, eax; je 0x419b85
                         // 0x419b08..0x419b14: push 0x10; push eax; mov ecx, [ebp-8]; call 0x41ee90; push eax; call memmove
                         // (cdecl; the 3 slots are popped at 0x419b35)
-                        memmove(this.packetQueue.getServerAddress(), eax_3, 0x10);
-                        let esi: any = new CBuffer256().initBuffer256();        // 0x419b19..0x419b26: push 0x11c; call operator new; add esp, 4; mov esi, eax
-                        if (esi) {                          // 0x419b38..0x419b3a: test esi, esi; je 0x419b85
+                        memmove(this.packetQueue.getServerAddress(), peerAddr, 0x10);
+                        let packet: any = new CBuffer256().initBuffer256();        // 0x419b19..0x419b26: push 0x11c; call operator new; add esp, 4; mov esi, eax
+                        if (packet) {                          // 0x419b38..0x419b3a: test esi, esi; je 0x419b85
                             // 0x419b3c..0x419b45: lea ecx, [ebx+0xd450]; mov [ebp-4], ecx; call 0x41eeb0 → push eax (s3)
-                            const eax_7 = this.config.getLocationName();
+                            const locationName = this.config.getLocationName();
                             // 0x419b4b..0x419b4e: mov ecx, [ebp-4]; call 0x414e20 → push eax (s2)
-                            const eax_8 = this.config.getPlayerName();
+                            const playerName = this.config.getPlayerName();
                             // 0x419b54..0x419b59: mov ecx, [ebp-0xc]; mov ecx, [ecx]; call 0x419180 → push eax (s1)
-                            const eax_9 = this.listCommunication.getClientId();
+                            const clientId = this.listCommunication.getClientId();
                             // 0x419b5f..0x419b64: mov ecx, [ebp-0xc]; mov ecx, [ecx]; call 0x41eed0 → push eax (s0)
-                            const eax_10 = this.listCommunication.getLicenceId();
-                            esi.buildMsg78(eax_10, eax_9, eax_8, eax_7); // 0x419b6a..0x419b6c: mov ecx, esi; call 0x43f386 (ret 0x10)
-                            this.packetQueue.enqueuePacket(esi); // 0x419b71..0x419b75: push esi; mov ecx, [ebp-8]; call 0x4611f3 (ret 4)
+                            const licenceId = this.listCommunication.getLicenceId();
+                            packet.buildMsg78(licenceId, clientId, playerName, locationName); // 0x419b6a..0x419b6c: mov ecx, esi; call 0x43f386 (ret 0x10)
+                            this.packetQueue.enqueuePacket(packet); // 0x419b71..0x419b75: push esi; mov ecx, [ebp-8]; call 0x4611f3 (ret 4)
                             this.lastAnnounceTick = readTickCount() | 0; // 0x419b7a..0x419b7f: call 0x408b87; mov [ebx+0x10808], eax
                         }
                     }
@@ -3677,7 +3677,7 @@ export class CApp {
         }
 
         // 0x419b90..0x419b9b: mov ecx, [ebx+0x7c]; add ecx, 0x1388; cmp ecx, edi; jge 0x419be5 (signed)
-        if (((this.lastHousekeepingTick + 0x1388) | 0) < edi) {
+        if (((this.lastHousekeepingTick + 0x1388) | 0) < now) {
             this.messageHistory.expireOldEntries();                  // 0x419b9d..0x419ba3: lea ecx, [ebx+0x10834]; call 0x464307
             if (this.startNetScreen) {                           // 0x419ba8..0x419bad: mov ecx, [ebx+0x38]; test; je 0x419bb4
                 this.startNetScreen.checkServerReachable();                 // 0x419baf: call 0x436ae2
@@ -3686,17 +3686,17 @@ export class CApp {
             if (this.joinGameScreen !== 0 && this.isJoinPending !== 0) {
                 this.joinRetryCount = (this.joinRetryCount + 1) | 0;  // 0x419bc3: inc dword [ebx+0xdc]
             }
-            this.lastHousekeepingTick = edi;                           // 0x419bc9: mov [ebx+0x7c], edi
+            this.lastHousekeepingTick = now;                           // 0x419bc9: mov [ebx+0x7c], edi
             if (G.data_478a34 > 4) {                        // 0x419bcc..0x419bd3: cmp dword [0x478a34], 4; jle 0x419bdf (signed)
                 G.data_478a34 = 0;                          // 0x419bd5: mov dword [0x478a34], 0
             }
             G.data_478a34 = (G.data_478a34 + 1) | 0;        // 0x419bdf: inc dword [0x478a34]
         }
-        const eax = this.startNetScreen;                         // 0x419be5: mov eax, [ebx+0x38]
-        if (eax) {                                          // 0x419be8..0x419bea: test eax, eax; je 0x419bf3
-            return eax.resendPendingMessages();                         // 0x419bec..0x419bee: mov ecx, eax; call 0x434700 (eax kept)
+        const netScreen = this.startNetScreen;                         // 0x419be5: mov eax, [ebx+0x38]
+        if (netScreen) {                                          // 0x419be8..0x419bea: test eax, eax; je 0x419bf3
+            return netScreen.resendPendingMessages();                         // 0x419bec..0x419bee: mov ecx, eax; call 0x434700 (eax kept)
         }
-        return eax;                                         // eax = 0 (+0x38 NULL)
+        return netScreen;                                         // eax = 0 (+0x38 NULL)
     }
 
     // Original: sub_41c916 at 0x41c916
@@ -3722,24 +3722,24 @@ export class CApp {
     // "get next") and dispatches them on the packet type sub_41f040(packet); finally calls sub_419a92(this).
     /** Drains list-comm packets, dispatching each by type to screens, lists and info windows. */
     dispatchListCommPackets(): any {
-        const var_88 = localRef(0);                              // [ebp-0x88]: packet pointer (out-param of sub_440fe0)
-        let var_84: any = 0;                                          // [ebp-0x84]: info window under construction
-        const var_80 = new Uint8Array(0x52);                     // [ebp-0x80..ebp-0x2f]: sprintf buffer (frame layout, §12c)
-        const var_2e = localRef(0);                              // [ebp-0x2e]: int16 out-param of sub_43fd95
-        const var_2c = localRef(0);                              // [ebp-0x2c]: int16 out-param of sub_43fbd4
-        const var_28 = localRef(0);                              // [ebp-0x28]: int32 out-param of sub_43fbd4
+        const pktRef = localRef(0);                              // [ebp-0x88]: packet pointer (out-param of sub_440fe0)
+        let infoWin: any = 0;                                          // [ebp-0x84]: info window under construction
+        const textBuf = new Uint8Array(0x52);                     // [ebp-0x80..ebp-0x2f]: sprintf buffer (frame layout, §12c)
+        const subTypeOut = localRef(0);                              // [ebp-0x2e]: int16 out-param of sub_43fd95
+        const kindOut = localRef(0);                              // [ebp-0x2c]: int16 out-param of sub_43fbd4
+        const countOut = localRef(0);                              // [ebp-0x28]: int32 out-param of sub_43fbd4
         // 0x41d8fe..0x41d908: lea eax, [ebp-0x88]; push eax; mov ecx, [ebx+0x64]; call 0x440fe0
-        let more: any = this.listCommunication.popIncomingMessage(var_88) !== 0;     // 0x41d90d..0x41d90f: test eax, eax; jne 0x41d91f
+        let more: any = this.listCommunication.popIncomingMessage(pktRef) !== 0;     // 0x41d90d..0x41d90f: test eax, eax; jne 0x41d91f
         // 0x41d91f..0x41d967: [ebp-0x24] = &ebx[0x30]; [ebp-0x20] = &ebx[0x38]; [ebp-0x1c] = &ebx[0x107d8];
         // [ebp-0x18] = &ebx[0x10810]; [ebp-0x14] = &ebx[0x68]; edi = &ebx[0xd884]; [ebp-0x10] = &ebx[0xd4];
         // [ebp-0xc] = &ebx[0xd0]; [ebp-8] = &ebx[0x80]; [ebp-4] = &ebx[0x64]
 
         // 0x41dee7: delete the info window [ebp-0x84] if it exists; jmp 0x41dd67
         const loc_41dee7 = () => {
-            if (var_84 !== 0) {                                  // 0x41dee7..0x41deee: cmp dword [ebp-0x84], 0; je 0x41dd67
-                if (var_84 !== 0) {                              // 0x41def4..0x41defb: cmp dword [ebp-0x84], 0; je 0x41dd67
-                    var_84.releaseSurface();                          // 0x41df01..0x41df07: mov ecx, [ebp-0x84]; call 0x447bf4
-                    crtOperatorDelete(var_84);                          // 0x41df0c..0x41df17: push [ebp-0x84]; call 0x46af0c; add esp, 4
+            if (infoWin !== 0) {                                  // 0x41dee7..0x41deee: cmp dword [ebp-0x84], 0; je 0x41dd67
+                if (infoWin !== 0) {                              // 0x41def4..0x41defb: cmp dword [ebp-0x84], 0; je 0x41dd67
+                    infoWin.releaseSurface();                          // 0x41df01..0x41df07: mov ecx, [ebp-0x84]; call 0x447bf4
+                    crtOperatorDelete(infoWin);                          // 0x41df0c..0x41df17: push [ebp-0x84]; call 0x46af0c; add esp, 4
                 }
             }
         };
@@ -3760,154 +3760,154 @@ export class CApp {
         // push eax; mov ecx, esi; call 0x447a41. Stack sharing: the `push 1` left by sub_467000 (ret 8) is the
         // second argument of sub_447a41.
         const newInfoWindow = (strId: any) => {
-            let esi: any = new CInfoWindow();                         // push 0x6c4; call 0x46a378 (operator new); mov esi, eax
+            let win: any = new CInfoWindow();                         // push 0x6c4; call 0x46a378 (operator new); mov esi, eax
             const str = G.data_4a0cc0.getString(9, strId);
-            esi = esi.initInfoWindow(str, 1);                   // mov esi, eax
-            return esi;
+            win = win.initInfoWindow(str, 1);                   // mov esi, eax
+            return win;
         };
 
         while (more) {
             // 0x41d96a
             let deletePacket: any = false;                            // true → 0x41dd52, false → 0x41dd67
-            const eax = var_88.get().getMessageType();                // 0x41d96a..0x41d970: mov ecx, [ebp-0x88]; call 0x41f040
+            const msgType = pktRef.get().getMessageType();                // 0x41d96a..0x41d970: mov ecx, [ebp-0x88]; call 0x41f040
             // 0x41d975..0x41d9e5: compare chain on the packet type
-            if (eax === 0x6) {                                   // 0x41d975..0x41d978: cmp eax, 6; je 0x41d9ea
+            if (msgType === 0x6) {                                   // 0x41d975..0x41d978: cmp eax, 6; je 0x41d9ea
                 // 0x41d9ea..0x41d9f6: push [ebp-0xc] (&ebx[0xd0]); push [ebp-8] (&ebx[0x80]); mov ecx, [ebp-0x88]; call 0x43fab0
-                var_88.get().readMsg06TextAndPort(this.hostAddress, ref(this, 'field_0xd0'));
-                if (var_88.get() !== 0) {                        // 0x41d9fb..0x41da02: cmp dword [ebp-0x88], 0; je 0x41dd67
+                pktRef.get().readMsg06TextAndPort(this.hostAddress, ref(this, 'field_0xd0'));
+                if (pktRef.get() !== 0) {                        // 0x41d9fb..0x41da02: cmp dword [ebp-0x88], 0; je 0x41dd67
                     // 0x41da08..0x41da12: push 1; mov ecx, [ebp-0x88]; mov edx, [ecx]; call [edx]
-                    const pkt = var_88.get();
+                    const pkt = pktRef.get();
                     pkt.destroy(1);
                 }
-            } else if (eax === 0xa) {                            // 0x41d97a..0x41d97d: cmp eax, 0xa; je 0x41da19
+            } else if (msgType === 0xa) {                            // 0x41d97a..0x41d97d: cmp eax, 0xa; je 0x41da19
                 // 0x41da19
                 if (this.isJoinPending !== 0) {                      // 0x41da19..0x41da1f: mov ecx, [ebp-0x10]; cmp dword [ecx], 0; je 0x41dd67
-                    const esi = newInfoWindow(0x27);             // 0x41da25..0x41da50 (string 9/0x27)
-                    var_84 = esi;                                // 0x41da52..0x41da54: test esi, esi; mov [ebp-0x84], esi
+                    const win = newInfoWindow(0x27);             // 0x41da25..0x41da50 (string 9/0x27)
+                    infoWin = win;                                // 0x41da52..0x41da54: test esi, esi; mov [ebp-0x84], esi
                     // 0x41da5a: je 0x41dee7; 0x41da60..0x41da6b: push [ebx]; mov ecx, esi; call 0x447c10; test eax, eax; je 0x41dee7
-                    if (esi && esi.openInfoWindow(this.directDraw) !== 0) {
+                    if (win && win.openInfoWindow(this.directDraw) !== 0) {
                         // 0x41da71..0x41da84: push 0x28; push 9; mov ecx, 0x4a0cc0; call 0x467000; push eax; push 0; mov ecx, esi; call 0x4481a5
-                        esi.setBodyLine(0, G.data_4a0cc0.getString(9, 0x28));
+                        win.setBodyLine(0, G.data_4a0cc0.getString(9, 0x28));
                         // 0x41da89..0x41da9c: push 0x29; push 9; …; push eax; push 2; mov ecx, esi; call 0x4481a5
-                        esi.setBodyLine(2, G.data_4a0cc0.getString(9, 0x29));
-                        this.replaceInfoWindow(esi, 3);                 // 0x41daa1..0x41daa6: push 3; push esi; mov ecx, ebx; call 0x41ea00
+                        win.setBodyLine(2, G.data_4a0cc0.getString(9, 0x29));
+                        this.replaceInfoWindow(win, 3);                 // 0x41daa1..0x41daa6: push 3; push esi; mov ecx, ebx; call 0x41ea00
                     } else {
                         loc_41dee7();
                     }
                 }
-            } else if (eax === 0x9) {                            // 0x41d983..0x41d986: cmp eax, 9; je 0x41dd49
+            } else if (msgType === 0x9) {                            // 0x41d983..0x41d986: cmp eax, 9; je 0x41dd49
                 // 0x41dd49..0x41dd4c: cmp dword [edi], 0; je 0x41dab0 (else 0x41dd52)
                 if (this.infoWindow === 0) {
                     // 0x41dab0
-                    const esi = newInfoWindow(0x2a);             // 0x41dab0..0x41dadb (string 9/0x2a)
+                    const win = newInfoWindow(0x2a);             // 0x41dab0..0x41dadb (string 9/0x2a)
                     // 0x41dadd..0x41daec: test esi, esi; je 0x41daf2; push [ebx]; mov ecx, esi; call 0x447c10; test eax, eax; jne 0x41dfe1
-                    if (esi && esi.openInfoWindow(this.directDraw) !== 0) {
+                    if (win && win.openInfoWindow(this.directDraw) !== 0) {
                         // 0x41dfe1..0x41dff4: push 0x2b; push 9; …; push eax; push 0; mov ecx, esi; call 0x4481a5
-                        esi.setBodyLine(0, G.data_4a0cc0.getString(9, 0x2b));
+                        win.setBodyLine(0, G.data_4a0cc0.getString(9, 0x2b));
                         // 0x41dff9..0x41e012: push [0x47696c]; push 0x2c; push 9; mov ecx, 0x4a0cc0; call 0x467000 (ret 8);
                         // push eax; lea ecx, [ebp-0x80]; push ecx; call 0x46956c (sprintf: buf, fmt, [0x47696c]) — the three
                         // slots are freed by `add esp, 0xc` @0x41e076. 0x47696c is a read-only pointer (→ 0x47695d,
                         // _globals.md 0x47696c).
                         const fmt = G.data_4a0cc0.getString(9, 0x2c);
-                        sprintf(var_80, fmt, ro_u32(0x47696c));
-                        esi.setBodyLine(1, var_80);              // 0x41e017..0x41e01f: lea ecx, [ebp-0x80]; push ecx; push 1; mov ecx, esi; call 0x4481a5
-                        esi.setBodyLine(3, G.data_4a0cc0.getString(9, 0x2d)); // 0x41e024..0x41e037
-                        esi.setBodyLine(4, G.data_4a0cc0.getString(9, 0x2e)); // 0x41e03c..0x41e04f
-                        esi.setBodyLine(5, G.data_4a0cc0.getString(9, 0x2f)); // 0x41e054..0x41e067
-                        this.replaceInfoWindow(esi, 4);                 // 0x41e06c..0x41e071: push 4; push esi; mov ecx, ebx; call 0x41ea00
+                        sprintf(textBuf, fmt, ro_u32(0x47696c));
+                        win.setBodyLine(1, textBuf);              // 0x41e017..0x41e01f: lea ecx, [ebp-0x80]; push ecx; push 1; mov ecx, esi; call 0x4481a5
+                        win.setBodyLine(3, G.data_4a0cc0.getString(9, 0x2d)); // 0x41e024..0x41e037
+                        win.setBodyLine(4, G.data_4a0cc0.getString(9, 0x2e)); // 0x41e03c..0x41e04f
+                        win.setBodyLine(5, G.data_4a0cc0.getString(9, 0x2f)); // 0x41e054..0x41e067
+                        this.replaceInfoWindow(win, 4);                 // 0x41e06c..0x41e071: push 4; push esi; mov ecx, ebx; call 0x41ea00
                         // 0x41e076..0x41e079: add esp, 0xc; jmp 0x41dd52
                     } else {
                         // 0x41daf2..0x41dafc: test esi, esi; je 0x41dd52; test esi, esi; je 0x41dd52
-                        if (esi) {
-                            if (esi) {
-                                esi.releaseSurface();                 // 0x41db02..0x41db04: mov ecx, esi; call 0x447bf4
-                                crtOperatorDelete(esi);                 // 0x41db09..0x41db0f: push esi; call 0x46af0c; add esp, 4
+                        if (win) {
+                            if (win) {
+                                win.releaseSurface();                 // 0x41db02..0x41db04: mov ecx, esi; call 0x447bf4
+                                crtOperatorDelete(win);                 // 0x41db09..0x41db0f: push esi; call 0x46af0c; add esp, 4
                             }
                         }
                         // 0x41db12: jmp 0x41dd52
                     }
                 }
                 deletePacket = true;                             // 0x41dd52
-            } else if (eax === 0x104) {                          // 0x41d98c..0x41d991: cmp eax, 0x104; je 0x41db17
+            } else if (msgType === 0x104) {                          // 0x41d98c..0x41d991: cmp eax, 0x104; je 0x41db17
                 deleteInfoWindow();                              // 0x41db17..0x41db3a
-                const esi = newInfoWindow(0x30);                 // 0x41db40..0x41db6b (string 9/0x30)
-                var_84 = esi;                                    // 0x41db6d..0x41db6f: test esi, esi; mov [ebp-0x84], esi
+                const win = newInfoWindow(0x30);                 // 0x41db40..0x41db6b (string 9/0x30)
+                infoWin = win;                                    // 0x41db6d..0x41db6f: test esi, esi; mov [ebp-0x84], esi
                 // 0x41db75: je 0x41dee7; 0x41db7b..0x41db86: push [ebx]; mov ecx, esi; call 0x447c10; test eax, eax; je 0x41dee7
-                if (esi && esi.openInfoWindow(this.directDraw) !== 0) {
-                    esi.setBodyLine(0, G.data_4a0cc0.getString(9, 0x31)); // 0x41db8c..0x41db9f
-                    esi.setBodyLine(1, G.data_4a0cc0.getString(9, 0x32)); // 0x41dba4..0x41dbb7
-                    esi.setBodyLine(4, G.data_4a0cc0.getString(9, 0x33)); // 0x41dbbc..0x41dbcf
-                    this.replaceInfoWindow(esi, 4);                     // 0x41dbd4..0x41dbd9: push 4; push esi; mov ecx, ebx; call 0x41ea00
+                if (win && win.openInfoWindow(this.directDraw) !== 0) {
+                    win.setBodyLine(0, G.data_4a0cc0.getString(9, 0x31)); // 0x41db8c..0x41db9f
+                    win.setBodyLine(1, G.data_4a0cc0.getString(9, 0x32)); // 0x41dba4..0x41dbb7
+                    win.setBodyLine(4, G.data_4a0cc0.getString(9, 0x33)); // 0x41dbbc..0x41dbcf
+                    this.replaceInfoWindow(win, 4);                     // 0x41dbd4..0x41dbd9: push 4; push esi; mov ecx, ebx; call 0x41ea00
                 } else {
                     loc_41dee7();
                 }
-            } else if (eax === 0x102) {                          // 0x41d997..0x41d99c: cmp eax, 0x102; je 0x41dd85
+            } else if (msgType === 0x102) {                          // 0x41d997..0x41d99c: cmp eax, 0x102; je 0x41dd85
                 deleteInfoWindow();                              // 0x41dd85..0x41dda8
-                const esi = newInfoWindow(0x34);                 // 0x41ddae..0x41ddd9 (string 9/0x34)
-                var_84 = esi;                                    // 0x41dddb..0x41dddd: test esi, esi; mov [ebp-0x84], esi
+                const win = newInfoWindow(0x34);                 // 0x41ddae..0x41ddd9 (string 9/0x34)
+                infoWin = win;                                    // 0x41dddb..0x41dddd: test esi, esi; mov [ebp-0x84], esi
                 // 0x41dde3: je 0x41dee7; 0x41dde9..0x41ddf4: push [ebx]; mov ecx, esi; call 0x447c10; test eax, eax; jne 0x41dbe3
-                if (esi && esi.openInfoWindow(this.directDraw) !== 0) {
+                if (win && win.openInfoWindow(this.directDraw) !== 0) {
                     // 0x41dbe3
-                    esi.setBodyLine(0, G.data_4a0cc0.getString(9, 0x35)); // 0x41dbe3..0x41dbf6
-                    esi.setBodyLine(3, G.data_4a0cc0.getString(9, 0x36)); // 0x41dbfb..0x41dc0e
-                    esi.setBodyLine(4, G.data_4a0cc0.getString(9, 0x37)); // 0x41dc13..0x41dc26
-                    this.replaceInfoWindow(esi, 4);                     // 0x41dc2b..0x41dc30: push 4; push esi; mov ecx, ebx; call 0x41ea00
+                    win.setBodyLine(0, G.data_4a0cc0.getString(9, 0x35)); // 0x41dbe3..0x41dbf6
+                    win.setBodyLine(3, G.data_4a0cc0.getString(9, 0x36)); // 0x41dbfb..0x41dc0e
+                    win.setBodyLine(4, G.data_4a0cc0.getString(9, 0x37)); // 0x41dc13..0x41dc26
+                    this.replaceInfoWindow(win, 4);                     // 0x41dc2b..0x41dc30: push 4; push esi; mov ecx, ebx; call 0x41ea00
                 } else {
                     loc_41dee7();                                // 0x41ddfa: jmp 0x41dee7
                 }
-            } else if (eax === 0x103) {                          // 0x41d9a2..0x41d9a7: cmp eax, 0x103; je 0x41ddff
+            } else if (msgType === 0x103) {                          // 0x41d9a2..0x41d9a7: cmp eax, 0x103; je 0x41ddff
                 deleteInfoWindow();                              // 0x41ddff..0x41de22
-                const esi = newInfoWindow(0x38);                 // 0x41de28..0x41de53 (string 9/0x38)
-                var_84 = esi;                                    // 0x41de55..0x41de57: test esi, esi; mov [ebp-0x84], esi
+                const win = newInfoWindow(0x38);                 // 0x41de28..0x41de53 (string 9/0x38)
+                infoWin = win;                                    // 0x41de55..0x41de57: test esi, esi; mov [ebp-0x84], esi
                 // 0x41de5d: je 0x41dee7; 0x41de63..0x41de6e: push [ebx]; mov ecx, esi; call 0x447c10; test eax, eax; jne 0x41dc3a
-                if (esi && esi.openInfoWindow(this.directDraw) !== 0) {
+                if (win && win.openInfoWindow(this.directDraw) !== 0) {
                     // 0x41dc3a
-                    esi.setBodyLine(0, G.data_4a0cc0.getString(9, 0x39)); // 0x41dc3a..0x41dc4d
-                    esi.setBodyLine(1, G.data_4a0cc0.getString(9, 0x3a)); // 0x41dc52..0x41dc65
-                    esi.setBodyLine(4, G.data_4a0cc0.getString(9, 0x3b)); // 0x41dc6a..0x41dc7d
-                    this.replaceInfoWindow(esi, 7);                     // 0x41dc82..0x41dc87: push 7; push esi; mov ecx, ebx; call 0x41ea00
+                    win.setBodyLine(0, G.data_4a0cc0.getString(9, 0x39)); // 0x41dc3a..0x41dc4d
+                    win.setBodyLine(1, G.data_4a0cc0.getString(9, 0x3a)); // 0x41dc52..0x41dc65
+                    win.setBodyLine(4, G.data_4a0cc0.getString(9, 0x3b)); // 0x41dc6a..0x41dc7d
+                    this.replaceInfoWindow(win, 7);                     // 0x41dc82..0x41dc87: push 7; push esi; mov ecx, ebx; call 0x41ea00
                 } else {
                     loc_41dee7();                                // 0x41de74: jmp 0x41dee7
                 }
-            } else if (eax === 0x101) {                          // 0x41d9ad..0x41d9b2: cmp eax, 0x101; je 0x41de76
+            } else if (msgType === 0x101) {                          // 0x41d9ad..0x41d9b2: cmp eax, 0x101; je 0x41de76
                 deleteInfoWindow();                              // 0x41de76..0x41de99
-                const esi = newInfoWindow(0x3c);                 // 0x41de9f..0x41deca (string 9/0x3c)
-                var_84 = esi;                                    // 0x41decc..0x41dece: test esi, esi; mov [ebp-0x84], esi
+                const win = newInfoWindow(0x3c);                 // 0x41de9f..0x41deca (string 9/0x3c)
+                infoWin = win;                                    // 0x41decc..0x41dece: test esi, esi; mov [ebp-0x84], esi
                 // 0x41ded4: je 0x41dee7; 0x41ded6..0x41dee1: push [ebx]; mov ecx, esi; call 0x447c10; test eax, eax; jne 0x41dc91
-                if (esi && esi.openInfoWindow(this.directDraw) !== 0) {
+                if (win && win.openInfoWindow(this.directDraw) !== 0) {
                     // 0x41dc91
-                    esi.setBodyLine(0, G.data_4a0cc0.getString(9, 0x3d)); // 0x41dc91..0x41dca4
-                    esi.setBodyLine(1, G.data_4a0cc0.getString(9, 0x3e)); // 0x41dca9..0x41dcbc
-                    esi.setBodyLine(2, G.data_4a0cc0.getString(9, 0x3f)); // 0x41dcc1..0x41dcd4
-                    esi.setBodyLine(4, G.data_4a0cc0.getString(9, 0x40)); // 0x41dcd9..0x41dcec
-                    this.replaceInfoWindow(esi, 7);                     // 0x41dcf1..0x41dcf6: push 7; push esi; mov ecx, ebx; call 0x41ea00
+                    win.setBodyLine(0, G.data_4a0cc0.getString(9, 0x3d)); // 0x41dc91..0x41dca4
+                    win.setBodyLine(1, G.data_4a0cc0.getString(9, 0x3e)); // 0x41dca9..0x41dcbc
+                    win.setBodyLine(2, G.data_4a0cc0.getString(9, 0x3f)); // 0x41dcc1..0x41dcd4
+                    win.setBodyLine(4, G.data_4a0cc0.getString(9, 0x40)); // 0x41dcd9..0x41dcec
+                    this.replaceInfoWindow(win, 7);                     // 0x41dcf1..0x41dcf6: push 7; push esi; mov ecx, ebx; call 0x41ea00
                 } else {
                     loc_41dee7();                                // falls into 0x41dee7
                 }
-            } else if (eax === 0x7a || eax === 0x7b) {           // 0x41d9b8..0x41d9c4: cmp eax, 0x7a / 0x7b; je 0x41df1f
+            } else if (msgType === 0x7a || msgType === 0x7b) {           // 0x41d9b8..0x41d9c4: cmp eax, 0x7a / 0x7b; je 0x41df1f
                 // 0x41df1f..0x41df29: lea ecx, [ebp-0x2e]; push ecx; mov ecx, [ebp-0x88]; call 0x43fd95
-                if (var_88.get().readMsg7aOr7bSubWord(var_2e) === 0) {    // 0x41df2e..0x41df30: test eax, eax; je 0x41dd52
+                if (pktRef.get().readMsg7aOr7bSubWord(subTypeOut) === 0) {    // 0x41df2e..0x41df30: test eax, eax; je 0x41dd52
                     deletePacket = true;
                 } else {
-                    const w = i16(var_2e.get());                 // 0x41df36: movsx ecx, word [ebp-0x2e]
+                    const w = i16(subTypeOut.get());                 // 0x41df36: movsx ecx, word [ebp-0x2e]
                     if (w === 0) {                               // 0x41df3a..0x41df3c: test ecx, ecx; je 0x41df48
                         // 0x41df48..0x41df51: push [ebp-0x88]; mov ecx, [ebp-0x14]; call 0x43e332
-                        this.peerList.handleGameListPacket(var_88.get());
+                        this.peerList.handleGameListPacket(pktRef.get());
                     } else if (w === 1) {                        // 0x41df3e..0x41df41: cmp ecx, 1; je 0x41df5b
                         // 0x41df5b..0x41df64: push [ebp-0x88]; mov ecx, [ebp-0x18]; call 0x45f0f8
-                        this.sessionList.processGameListPacket(var_88.get());
+                        this.sessionList.processGameListPacket(pktRef.get());
                     } else {
                         deletePacket = true;                     // 0x41df43: jmp 0x41dd52
                     }
                 }
-            } else if (eax === 0x79) {                           // 0x41d9ca..0x41d9cd: cmp eax, 0x79; je 0x41df6e
+            } else if (msgType === 0x79) {                           // 0x41d9ca..0x41d9cd: cmp eax, 0x79; je 0x41df6e
                 // 0x41df6e..0x41df7c: lea ecx, [ebp-0x28]; push ecx; lea ecx, [ebp-0x2c]; push ecx; mov ecx, [ebp-0x88]; call 0x43fbd4
-                if (var_88.get().readMsg79(var_2c, var_28) !== 0) { // 0x41df81..0x41df83: test eax, eax; je 0x41dd67
-                    if (i16(var_2c.get()) === 1) {               // 0x41df89..0x41df8e: cmp word [ebp-0x2c], 1; je 0x41dcfd
+                if (pktRef.get().readMsg79(kindOut, countOut) !== 0) { // 0x41df81..0x41df83: test eax, eax; je 0x41dd67
+                    if (i16(kindOut.get()) === 1) {               // 0x41df89..0x41df8e: cmp word [ebp-0x2c], 1; je 0x41dcfd
                         // 0x41dcfd
                         const c38 = this.startNetScreen;              // 0x41dcfd..0x41dd00: mov ecx, [ebp-0x20]; mov ecx, [ecx]
                         if (c38) {                               // 0x41dd02..0x41dd04: test ecx, ecx; je 0x41dd0e
-                            c38.setOnlinePlayerCount(var_28.get());       // 0x41dd06..0x41dd09: push [ebp-0x28]; call 0x41f070
+                            c38.setOnlinePlayerCount(countOut.get());       // 0x41dd06..0x41dd09: push [ebp-0x28]; call 0x41f070
                         }
                         // 0x41dd0e..0x41dd18: mov ecx, [ebp-0x1c]; call 0x41ee70; test eax, eax; jne 0x41df94
                         if (this.packetQueue.isConnected() === 0) {
@@ -3916,31 +3916,31 @@ export class CApp {
                             this.packetQueue.markConnected();
                             // 0x41dd23..0x41dd32: mov ecx, [ebp-0x1c]; call 0x41ee90; push eax; mov ecx, [ebp-0x88]; call 0x41f0b0
                             const blk = this.packetQueue.getServerAddress();
-                            copyPacketPeerAddress(var_88.get(), blk);
+                            copyPacketPeerAddress(pktRef.get(), blk);
                         }
                         // 0x41dd37: jmp 0x41df94
                     }
                     // 0x41df94..0x41df9d: push [ebp-0x88]; mov ecx, [ebp-0x1c]; call 0x461288
-                    this.packetQueue.handleServerReply(var_88.get());
+                    this.packetQueue.handleServerReply(pktRef.get());
                 }
-            } else if (eax === 0x7c) {                           // 0x41d9d3..0x41d9d6: cmp eax, 0x7c; je 0x41dd3c
+            } else if (msgType === 0x7c) {                           // 0x41d9d3..0x41d9d6: cmp eax, 0x7c; je 0x41dd3c
                 // 0x41dd3c..0x41dd42: mov ecx, [ebp-0x24]; cmp dword [ecx], 0; je 0x41dd67; 0x41dd44: jmp 0x41dfaf
                 if (this.newGameScreen !== 0) {
                     // 0x41dfaf..0x41dfba: push [ebp-0x88]; mov ecx, [ebp-0x24]; mov ecx, [ecx]; call 0x4262e0
-                    handleNewGameScreenMessage(this.newGameScreen, var_88.get());
+                    handleNewGameScreenMessage(this.newGameScreen, pktRef.get());
                 }
-            } else if (eax === 0x7e) {                           // 0x41d9dc..0x41d9df: cmp eax, 0x7e; je 0x41df94
+            } else if (msgType === 0x7e) {                           // 0x41d9dc..0x41d9df: cmp eax, 0x7e; je 0x41df94
                 // 0x41df94..0x41df9d: push [ebp-0x88]; mov ecx, [ebp-0x1c]; call 0x461288
-                this.packetQueue.handleServerReply(var_88.get());
+                this.packetQueue.handleServerReply(pktRef.get());
             } else {                                             // 0x41d9e5: jmp 0x41dfa7
                 // 0x41dfa7..0x41dfad: mov ecx, [ebp-0x24]; cmp dword [ecx], 0; je 0x41dfc4
                 if (this.newGameScreen !== 0) {
                     // 0x41dfaf..0x41dfba: push [ebp-0x88]; mov ecx, [ebp-0x24]; mov ecx, [ecx]; call 0x4262e0
-                    handleNewGameScreenMessage(this.newGameScreen, var_88.get());
+                    handleNewGameScreenMessage(this.newGameScreen, pktRef.get());
                 } else {
                     const c38 = this.startNetScreen;                  // 0x41dfc4..0x41dfc7: mov ecx, [ebp-0x20]; mov ecx, [ecx]
                     if (c38) {                                   // 0x41dfc9..0x41dfcb: test ecx, ecx; je 0x41dd52
-                        c38.handleNetworkPacket(var_88.get());           // 0x41dfd1..0x41dfd7: push [ebp-0x88]; call 0x4366a5
+                        c38.handleNetworkPacket(pktRef.get());           // 0x41dfd1..0x41dfd7: push [ebp-0x88]; call 0x4366a5
                     } else {
                         deletePacket = true;
                     }
@@ -3948,14 +3948,14 @@ export class CApp {
             }
             if (deletePacket) {
                 // 0x41dd52
-                if (var_88.get() !== 0) {                        // 0x41dd52..0x41dd59: cmp dword [ebp-0x88], 0; je 0x41dd67
+                if (pktRef.get() !== 0) {                        // 0x41dd52..0x41dd59: cmp dword [ebp-0x88], 0; je 0x41dd67
                     // 0x41dd5b..0x41dd65: push 1; mov ecx, [ebp-0x88]; mov edx, [ecx]; call [edx]
-                    const pkt = var_88.get();
+                    const pkt = pktRef.get();
                     pkt.destroy(1);
                 }
             }
             // 0x41dd67..0x41dd73: lea ecx, [ebp-0x88]; push ecx; mov ecx, [ebp-4]; mov ecx, [ecx]; call 0x440fe0
-            more = this.listCommunication.popIncomingMessage(var_88) !== 0;     // 0x41dd78..0x41dd80: test eax, eax; jne 0x41d96a; jmp 0x41d911
+            more = this.listCommunication.popIncomingMessage(pktRef) !== 0;     // 0x41dd78..0x41dd80: test eax, eax; jne 0x41d96a; jmp 0x41d911
         }
 
         // 0x41d911..0x41d913: mov ecx, ebx; call 0x419a92
@@ -3967,11 +3967,11 @@ export class CApp {
     /** Restores the primary surface and asks the active screens and info window to restore theirs. */
     restoreSurfaces(): any {
         // 0x41e087..0x41e08d: mov ecx, [ebx+4]; push ecx; mov ecx, [ecx]; call [ecx+0x6c] (IDirectDrawSurface::Restore)
-        const esi = this.primarySurface.restore();   // 0x41e090: mov esi, eax
+        const hr = this.primarySurface.restore();   // 0x41e090: mov esi, eax
         // 0x41e092..0x41e09a: push 0; mov ecx, [ebx+4]; push ecx; mov ecx, [ecx]; call [ecx+0x7c] (SetPalette(NULL))
         this.primarySurface.setPalette(0);
-        if (esi !== 0) {                                    // 0x41e09d..0x41e09f: test esi, esi; jne 0x41e137
-            return esi;                                     // 0x41e137: mov eax, esi
+        if (hr !== 0) {                                    // 0x41e09d..0x41e09f: test esi, esi; jne 0x41e137
+            return hr;                                     // 0x41e137: mov eax, esi
         }
         if (this.isInGame !== 0) {                         // 0x41e0a5..0x41e0a9: cmp dword [ebx+0x48], 0; je 0x41e0b9
             const c4c = this.gameScreen;                     // 0x41e0ab: mov ecx, [ebx+0x4c]
@@ -4020,7 +4020,7 @@ export class CApp {
         if (cd884) {                                        // 0x41e12e..0x41e130: test ecx, ecx; je 0x41e137
             cd884.restoreSurface();                              // 0x41e132: call 0x448183
         }
-        return esi;                                         // 0x41e137: mov eax, esi; ret
+        return hr;                                         // 0x41e137: mov eax, esi; ret
     }
 
     // Original: sub_41ef30 at 0x41ef30

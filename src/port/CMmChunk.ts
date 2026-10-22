@@ -17,14 +17,14 @@ export class CMmChunk {
     /** Constructor that sets fccType to a FOURCC built from four characters. */
     initWithFccType(char0: any, char1: any, char2: any, char3: any): any {
         initMmChunk(this);                          // 0x446f56..0x446f58: mov ecx, ebx; call sub_447080
-        let eax: any = (char1 & 0xff) << 8;             // 0x446f5d..0x446f62: xor eax,eax; mov al, byte [ebp+0xc]; shl eax, 8
-        let ecx: any = (char3 & 0xff) << 24;            // 0x446f65..0x446f6a: xor ecx,ecx; mov cl, byte [ebp+0x14]; shl ecx, 0x18
-        const edx = (char2 & 0xff) << 16;          // 0x446f6d..0x446f72: xor edx,edx; mov dl, byte [ebp+0x10]; shl edx, 0x10
-        ecx = ecx | edx;                          // 0x446f75: or ecx, edx
-        eax = eax | ecx;                          // 0x446f77: or eax, ecx
-        ecx = char0 & 0xff;                        // 0x446f79..0x446f7b: xor ecx,ecx; mov cl, byte [ebp+0x8]
-        eax = eax | ecx;                          // 0x446f7e: or eax, ecx
-        this.fccType = eax >>> 0;                // 0x446f80: mov dword [ebx+0x8], eax (u32 fccType)
+        let fourcc: any = (char1 & 0xff) << 8;             // 0x446f5d..0x446f62: xor eax,eax; mov al, byte [ebp+0xc]; shl eax, 8
+        let tmp: any = (char3 & 0xff) << 24;            // 0x446f65..0x446f6a: xor ecx,ecx; mov cl, byte [ebp+0x14]; shl ecx, 0x18
+        const byte2 = (char2 & 0xff) << 16;          // 0x446f6d..0x446f72: xor edx,edx; mov dl, byte [ebp+0x10]; shl edx, 0x10
+        tmp = tmp | byte2;                          // 0x446f75: or ecx, edx
+        fourcc = fourcc | tmp;                          // 0x446f77: or eax, ecx
+        tmp = char0 & 0xff;                        // 0x446f79..0x446f7b: xor ecx,ecx; mov cl, byte [ebp+0x8]
+        fourcc = fourcc | tmp;                          // 0x446f7e: or eax, ecx
+        this.fccType = fourcc >>> 0;                // 0x446f80: mov dword [ebx+0x8], eax (u32 fccType)
         return this;                               // 0x446f83: mov eax, ebx
     }
 
@@ -34,14 +34,14 @@ export class CMmChunk {
     /** Constructor that sets ckid to a FOURCC built from four characters. */
     initWithCkid(char0: any, char1: any, char2: any, char3: any): any {
         initMmChunk(this);                          // 0x446fb6..0x446fb8: mov ecx, ebx; call sub_447080
-        let eax: any = (char1 & 0xff) << 8;             // 0x446fbd..0x446fc2: xor eax,eax; mov al, byte [ebp+0xc]; shl eax, 8
-        let ecx: any = (char3 & 0xff) << 24;            // 0x446fc5..0x446fca: xor ecx,ecx; mov cl, byte [ebp+0x14]; shl ecx, 0x18
-        const edx = (char2 & 0xff) << 16;          // 0x446fcd..0x446fd2: xor edx,edx; mov dl, byte [ebp+0x10]; shl edx, 0x10
-        ecx = ecx | edx;                          // 0x446fd5: or ecx, edx
-        eax = eax | ecx;                          // 0x446fd7: or eax, ecx
-        ecx = char0 & 0xff;                        // 0x446fd9..0x446fdb: xor ecx,ecx; mov cl, byte [ebp+0x8]
-        eax = eax | ecx;                          // 0x446fde: or eax, ecx
-        this.ckid = eax >>> 0;                // 0x446fe0: mov dword [ebx], eax (u32 ckid)
+        let fourcc: any = (char1 & 0xff) << 8;             // 0x446fbd..0x446fc2: xor eax,eax; mov al, byte [ebp+0xc]; shl eax, 8
+        let tmp: any = (char3 & 0xff) << 24;            // 0x446fc5..0x446fca: xor ecx,ecx; mov cl, byte [ebp+0x14]; shl ecx, 0x18
+        const byte2 = (char2 & 0xff) << 16;          // 0x446fcd..0x446fd2: xor edx,edx; mov dl, byte [ebp+0x10]; shl edx, 0x10
+        tmp = tmp | byte2;                          // 0x446fd5: or ecx, edx
+        fourcc = fourcc | tmp;                          // 0x446fd7: or eax, ecx
+        tmp = char0 & 0xff;                        // 0x446fd9..0x446fdb: xor ecx,ecx; mov cl, byte [ebp+0x8]
+        fourcc = fourcc | tmp;                          // 0x446fde: or eax, ecx
+        this.ckid = fourcc >>> 0;                // 0x446fe0: mov dword [ebx], eax (u32 ckid)
         return this;                               // 0x446fe2: mov eax, ebx
     }
 }

@@ -19,16 +19,16 @@ export class CCommand_Id34 extends CCommand_Id23 {
       if (!this.actor.isAlive()) {   // 0x428c27..0x428c29: test eax, eax; je 0x428cc9
         return super.finishCommand();              // 0x428cc9..0x428ccb: ecx = ebx; call sub_4286f0 (eax = its result)
       }
-      const eax_2 = this.destination;          // 0x428c2f: eax = [ebx+0x2c] (target)
-      if (!eax_2) {                           // 0x428c32..0x428c34: test eax, eax; je 0x428cc9
+      const target = this.destination;          // 0x428c2f: eax = [ebx+0x2c] (target)
+      if (!target) {                           // 0x428c32..0x428c34: test eax, eax; je 0x428cc9
         return super.finishCommand();              // 0x428cc9..0x428ccb
       }
       // [ebp-0x10]: uninitialised float local, written by the callee (CCharacter slot +0x100 = sub_4387f6:
       // `fstp dword [eax]` with eax = [ebp+8] @0x438865..0x438868, returns that pointer).
-      const var_10 = localRef(0);
+      const distBuf = localRef(0);
       // 0x428c3a..0x428c46: push eax (target); lea eax,[ebp-0x10]; push eax; ecx = actor; call [vt+0x100]
-      const eax_4 = this.actor.getDistanceTo(var_10, eax_2);
-      const st1 = fromDouble(eax_4.get());    // 0x428c4c: fld dword [eax] (float32 value, exact; §12a)
+      const distPtr = this.actor.getDistanceTo(distBuf, target);
+      const st1 = fromDouble(distPtr.get());    // 0x428c4c: fld dword [eax] (float32 value, exact; §12a)
       const st0 = fromInt32(1);               // 0x428c4e: fld1
       // 0x428c50..0x428c54: fcompp (compare ST0 = 1.0 with ST1 = value, pop both); fnstsw ax; sahf
       const sw = fcomSW(st0, st1);
@@ -47,21 +47,21 @@ export class CCommand_Id34 extends CCommand_Id23 {
       // 0x428c72..0x428c7c: push dword [ebx+0x2c]; ecx = actor; call [vt+0x104]
       this.actor.attack(this.destination);
       // 0x428c82..0x428c89: ecx = actor; call [vt+0x54]
-      const eax_6 = this.actor.isAlive();
-      if (!eax_6) {                           // 0x428c8c..0x428c8e: test eax, eax; je 0x428cd0
-        return eax_6;                         // 0x428cd0..0x428cd4: eax = 0
+      const alive = this.actor.isAlive();
+      if (!alive) {                           // 0x428c8c..0x428c8e: test eax, eax; je 0x428cd0
+        return alive;                         // 0x428cd0..0x428cd4: eax = 0
       }
-      const var_c = new CPtr();     // [ebp-0xc] stack CPtr (decision X2 / X3)
-      const var_8 = new CPtr();     // [ebp-0x8] stack CPtr (decision X2 / X3)
+      const nowPtr = new CPtr();     // [ebp-0xc] stack CPtr (decision X2 / X3)
+      const wakePtr = new CPtr();     // [ebp-0x8] stack CPtr (decision X2 / X3)
       // 0x428c90..0x428c9e: lea eax,[ebp-0xc]; push eax; ecx = [ebx+8] (world); call sub_43c150 (ret 4);
       //                     ecx = eax; call sub_403430 (returns *ptr)
-      const eax_7 = this.world.copyGameTimeTo(var_c).getValue();
+      const now = this.world.copyGameTimeTo(nowPtr).getValue();
       // 0x428ca3..0x428cac: push eax; call sub_416790 (no inputs, returns 0x3c); mov ecx, eax; pop eax; add eax, ecx
-      const eax_8 = (eax_7 + getBaseTimeInterval()) | 0;
+      const wakeTime = (now + getBaseTimeInterval()) | 0;
       // 0x428cae..0x428cb7: push eax; lea ecx,[ebp-8]; call sub_402cb0 (ret 4); push dword [eax]
-      const var_1c = var_8.setValue(eax_8).value;
+      const wake = wakePtr.setValue(wakeTime).value;
       // 0x428cb9..0x428cc2: push 0x3ea; push ebx; ecx = [ebx+8] (world); call sub_43af10 (ret 0xc)
-      return this.world.scheduleEvent(this, 0x3ea, var_1c);  // 0x428cc7: jmp 0x428cd0 (eax = its result)
+      return this.world.scheduleEvent(this, 0x3ea, wake);  // 0x428cc7: jmp 0x428cd0 (eax = its result)
     }
 
     // Original: sub_428cd5 at 0x428cd5

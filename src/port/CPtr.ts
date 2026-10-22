@@ -53,16 +53,16 @@ export class CPtr {
     // *out = sub_4298d0() * ((uint32)*this / sub_4298d0() + 1)   (sub_4298d0 -> sub_416790 returns 0x3c)
     /** Writes to outPtr the next multiple of 60 strictly above this value; returns outPtr. */
     roundUpToNextPeriod(outPtr: any): any {
-        const eax_1 = getConst60Indirect();         // 0x429877: call sub_4298d0 (does not read ecx); 0x42987c: push eax
-        const eax_2 = this.value;       // 0x42987d..0x429880: eax = [this]; 0x429882: push eax
-        const ecx_1 = getConst60Indirect();         // 0x429883..0x429888: call sub_4298d0; mov ecx, eax
+        const periodA = getConst60Indirect();         // 0x429877: call sub_4298d0 (does not read ecx); 0x42987c: push eax
+        const curValue = this.value;       // 0x42987d..0x429880: eax = [this]; 0x429882: push eax
+        const periodB = getConst60Indirect();         // 0x429883..0x429888: call sub_4298d0; mov ecx, eax
         // 0x42988a..0x42988d: pop eax (= *this); xor edx, edx; div ecx  (unsigned 32-bit division)
-        const q = udiv32(eax_2, ecx_1, 0x42988d);
-        const ecx_2 = (q + 1) | 0;          // 0x42988f..0x429891: mov ecx, eax; inc ecx
+        const q = udiv32(curValue, periodB, 0x42988d);
+        const count = (q + 1) | 0;          // 0x42988f..0x429891: mov ecx, eax; inc ecx
         // 0x429892..0x429893: pop eax (= first sub_4298d0 result); mul ecx (low 32 bits kept in eax)
-        const eax_3 = Math.imul(eax_1, ecx_2) >>> 0;
+        const rounded = Math.imul(periodA, count) >>> 0;
         // 0x429895..0x429899: push eax; mov ecx, [ebp+8]; call sub_402cb0
-        return outPtr.setValue(eax_3);     // 0x42989e: eax = sub_402cb0 result (= out)
+        return outPtr.setValue(rounded);     // 0x42989e: eax = sub_402cb0 result (= out)
     }
 
     // Original: sub_402ce0 at 0x402ce0

@@ -32,17 +32,17 @@ export class CRefItem_48d8c4 extends CRefItem {
     // Original: sub_444860 at 0x444860
     // Ctor. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = CPacket (esi), parsed by sub_443271 and then deleted.
     /** Constructor (CRefItem_48d8c4). */
-    initRefItem48d8c4(s0: any): any {
+    initRefItem48d8c4(packet: any): any {
       this.initRefItem(0);                               // 0x44486a..0x44486e: push 0; mov ecx, ebx; call sub_4176c0
       setClass(this, CRefItem_48d8c4);                           // 0x444873: mov dword [ebx], 0x48d8c4
       wr32(this.infoText, 0x34, 1);                    // 0x444879: mov dword [ebx+0x58], 0x1 (inside the +0x24 block, see header)
       wr32(this.infoText, 0x38, 0);                    // 0x444880: mov dword [ebx+0x5c], 0x0 (inside the +0x24 block, see header)
       // 0x444887..0x44489e: push &+0x60, &+0x24, &+0x20, &+0xc, &+0xa, &+0x8 (last pushed = s0)
       // 0x44489f..0x4448a1: mov ecx, esi; call sub_443271
-      parsePlayerInfoMessage(s0, ref(this, 'field_0x8'), ref(this, 'field_0xa'), this.playerName, ref(this, 'field_0x20'),
+      parsePlayerInfoMessage(packet, ref(this, 'field_0x8'), ref(this, 'field_0xa'), this.playerName, ref(this, 'field_0x20'),
         this.infoText, ref(this, 'field_0x60'));
-      if (s0 !== 0) {                                  // 0x4448a6..0x4448a8: test esi, esi; je 0x4448b2
-        s0.destroy(1);                        // 0x4448aa..0x4448b0: push 1; mov ecx, esi; mov edx, [esi]; call [edx]
+      if (packet !== 0) {                                  // 0x4448a6..0x4448a8: test esi, esi; je 0x4448b2
+        packet.destroy(1);                        // 0x4448aa..0x4448b0: push 1; mov ecx, esi; mov edx, [esi]; call [edx]
       }
       return this;                                       // 0x4448b2: mov eax, ebx; 0x4448b7: ret 0x4
     }
@@ -73,8 +73,8 @@ export class CRefItem_48d8c4 extends CRefItem {
     updateFromPacket(packet: any): any {
       // 0x4448ca: push dword [ebx+0x8] (dword push of the int16 field; sub_442c32 reads the low word, decision X1;
       // _layouts.json 0x8:i32-arg16). 0x4448cd..0x4448cf: mov ecx, esi; call sub_442c32
-      const eax = isPacketForPlayer(packet, this.playerId);
-      if (eax === 0) {                                  // 0x4448d4..0x4448d6: test eax, eax; je 0x444916
+      const matches = isPacketForPlayer(packet, this.playerId);
+      if (matches === 0) {                                  // 0x4448d4..0x4448d6: test eax, eax; je 0x444916
         return 0;                                       // 0x444916: xor eax, eax; 0x44491b: ret 0x4
       }
       const ecx1 = 0x1;                                 // 0x4448d8: mov ecx, 0x1

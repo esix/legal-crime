@@ -31,11 +31,11 @@ export class CGameObject {
     /** Stores the int16 world object-table index (+0x04). */
     setObjectId(objectId: any): any {
         // 0x402833: push eax (scratch slot); 0x402834: [ebp-4] = ecx
-        const ax = lo16s(objectId);             // 0x402837: mov ax, word ptr [ebp+0x8] (low word of s0)
-        this.objectId = ax;                // 0x40283b..0x40283e: mov word ptr [ecx+0x4], ax
+        const id = lo16s(objectId);             // 0x402837: mov ax, word ptr [ebp+0x8] (low word of s0)
+        this.objectId = id;                // 0x40283b..0x40283e: mov word ptr [ecx+0x4], ax
         // 0x402845: ret 4. Only ax is written; upper 16 bits of eax are the caller's stale eax.
         // UNVERIFIED: returns the 16-bit value only (ax-only); a caller using eax's upper bits would see stale data.
-        return ax;
+        return id;
     }
 
     // Original: sub_402850 at 0x402850
@@ -153,17 +153,17 @@ export class CGameObject {
     // sub_43ae84 ABI: ecx + 2 stack slots (ret 8 @0x43aeed; reads [ebp+8], [ebp+0xc]).
     /** Called on removal; unregisters from world lists 0..14 and releases references. */
     onRemovedFromWorld(): any {
-        let bx: any = 0;                         // 0x414f5d: xor ebx, ebx (16-bit counter bx)
+        let i: any = 0;                         // 0x414f5d: xor ebx, ebx (16-bit counter bx)
         // 0x414f5f: lea edi, [esi+0x8]  (edi = &this->field_0x8)
-        let eax: any;
+        let res: any;
         do {
-            const ecx = i16(bx);            // 0x414f62: movsx ecx, bx
+            const category = i16(i);            // 0x414f62: movsx ecx, bx
             // 0x414f65: push ecx (s1); 0x414f66: push esi (s0); 0x414f67: mov ecx, dword ptr [edi]
-            eax = this.world.removeFromCategoryList(this, ecx); // 0x414f69: call 0x43ae84
-            bx = (bx + 1) & 0xffff;         // 0x414f6e: inc bx
-        } while (ult(bx, 0xf));             // 0x414f70..0x414f74: cmp bx, 0xf; jb 0x414f62 (unsigned)
+            res = this.world.removeFromCategoryList(this, category); // 0x414f69: call 0x43ae84
+            i = (i + 1) & 0xffff;         // 0x414f6e: inc bx
+        } while (ult(i, 0xf));             // 0x414f70..0x414f74: cmp bx, 0xf; jb 0x414f62 (unsigned)
         // 0x414f76..0x414f7a: pop edi/esi/ebx; ret. eax = last sub_43ae84 result.
-        return eax;
+        return res;
     }
 
     // Original: sub_414f80 at 0x414f80
@@ -228,8 +228,8 @@ export class CGameObject {
     // Original: sub_414ef0 at 0x414ef0
     // CGameObject ctor(world) (thiscall, ret 4). params: ecx=arg1, s0=arg2.
     /** Constructor (CGameObject). */
-    initGameObject(arg2: any): any {
-        this.world = arg2;                // 0x414ef8: mov dword ptr [edx+0x8], eax
+    initGameObject(gameWorld: any): any {
+        this.world = gameWorld;                // 0x414ef8: mov dword ptr [edx+0x8], eax
         setClass(this, CGameObject);             // 0x414efb: mov dword ptr [edx], 0x475f9c
         this.auxFlag = 0;                  // 0x414f01: mov dword ptr [edx+0xc], 0x0
         this.objectId = 0;                  // 0x414f08: mov word ptr [edx+0x4], 0x0

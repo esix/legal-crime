@@ -26,8 +26,8 @@ export class CRefItem_4777f0 extends CRefItem_4777f8 {
     // __thiscall (ecx = this), 1 stack slot (ret 4): s0 = out CPtr. *out = this->+0xc; returns out.
     /** Copies the event's scheduled time (+0xc) into outTime and returns it. */
     getEventTime(outTime: any): any {
-        const eax = this.scheduledTime.value;  // 0x4175e7..0x4175ea: mov eax, [eax+0xc]
-        outTime.value = eax;               // 0x4175ed..0x4175f0: ecx = [ebp+8]; mov [ecx], eax
+        const time = this.scheduledTime.value;  // 0x4175e7..0x4175ea: mov eax, [eax+0xc]
+        outTime.value = time;               // 0x4175ed..0x4175f0: ecx = [ebp+8]; mov [ecx], eax
         return outTime;                        // 0x4175f2: mov eax, ecx
     }
 
@@ -42,10 +42,10 @@ export class CRefItem_4777f0 extends CRefItem_4777f8 {
     // Original: sub_417620 at 0x417620
     // Ctor. __thiscall (ecx = this), 3 stack slots (ret 0xc): s0 = target, s1 = code (low word read), s2 = time.
     /** Constructor (CRefItem_4777f0). */
-    initRefItem4777f0(arg2: any, arg3: any, arg4: any): any {
-        this.initRefItem4777f8(arg2);             // 0x417626..0x41762b: push [ebp+8]; mov ecx, ebx; call sub_417650
-        this.scheduledTime.value = arg4 >>> 0;  // 0x417630..0x417633: eax = [ebp+0x10]; mov [ebx+0xc], eax (CPtr u32)
-        this.eventCode = lo16s(arg3);      // 0x417636..0x41763a: mov ax, word [ebp+0xc]; mov word [ebx+0x10], ax
+    initRefItem4777f0(targetObj: any, code: any, time: any): any {
+        this.initRefItem4777f8(targetObj);             // 0x417626..0x41762b: push [ebp+8]; mov ecx, ebx; call sub_417650
+        this.scheduledTime.value = time >>> 0;  // 0x417630..0x417633: eax = [ebp+0x10]; mov [ebx+0xc], eax (CPtr u32)
+        this.eventCode = lo16s(code);      // 0x417636..0x41763a: mov ax, word [ebp+0xc]; mov word [ebx+0x10], ax
         setClass(this, CRefItem_4777f0);            // 0x41763e: mov dword [ebx], 0x4777f0
         return this;                        // 0x417644: mov eax, ebx
     }

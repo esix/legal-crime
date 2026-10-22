@@ -56,74 +56,74 @@ export const sub_41c1e7 = unported('sub_41c1e7'); // fragment of sub_41adb0 (jum
 // Returns 0 = ok, 1 = option not found, 2/3 = no value after it, 4 = unterminated quote.
 /** Finds an option in the command line and copies its word or quoted value; returns 0-4. */
 export function parseCommandLineOption(cmdLine, optionName, outValue, maxLength) {
-    const ebx = strstr(cmdLine, optionName);                     // 0x41eaf1..0x41eaff: strstr(s0, s1) → ebx
-    if (ebx === 0) {                                    // 0x41eb01: test ebx,ebx; jne 0x41eb0f
+    const match = strstr(cmdLine, optionName);                     // 0x41eaf1..0x41eaff: strstr(s0, s1) → ebx
+    if (match === 0) {                                    // 0x41eb01: test ebx,ebx; jne 0x41eb0f
         return 1;                                       // 0x41eb05: mov eax, 1
     }
     if (outValue === 0) {                                     // 0x41eb0f: cmp dword [ebp+0x10], 0; jne 0x41eb1c
         return 0;                                       // 0x41eb15: xor eax, eax
     }
     let p = 0;                                          // ebx = ebx + p (byte index into the strstr result)
-    let cl = cbyte(ebx, p);                             // 0x41eb1c: mov cl, [ebx]
-    if (cl !== 0 && cl !== 0x20) {                      // 0x41eb1e..0x41eb25: test cl,cl; je / cmp cl,0x20; je
+    let ch = cbyte(match, p);                             // 0x41eb1c: mov cl, [ebx]
+    if (ch !== 0 && ch !== 0x20) {                      // 0x41eb1e..0x41eb25: test cl,cl; je / cmp cl,0x20; je
         do {
             p++;                                        // 0x41eb27: inc ebx
-            cl = cbyte(ebx, p);                         // 0x41eb28: mov cl, [ebx]
-            if (cl === 0) break;                        // 0x41eb2a: test cl,cl; je 0x41eb33
-        } while (cl !== 0x20);                          // 0x41eb2e: cmp cl,0x20; jne 0x41eb27
+            ch = cbyte(match, p);                         // 0x41eb28: mov cl, [ebx]
+            if (ch === 0) break;                        // 0x41eb2a: test cl,cl; je 0x41eb33
+        } while (ch !== 0x20);                          // 0x41eb2e: cmp cl,0x20; jne 0x41eb27
     }
-    if (cbyte(ebx, p) === 0) {                          // 0x41eb33: cmp byte [ebx], 0; jne 0x41eb42
+    if (cbyte(match, p) === 0) {                          // 0x41eb33: cmp byte [ebx], 0; jne 0x41eb42
         return 2;                                       // 0x41eb38: mov eax, 2
     }
-    if (cbyte(ebx, p) === 0x20) {                       // 0x41eb42: cmp byte [ebx], 0x20; jne 0x41eb4d
+    if (cbyte(match, p) === 0x20) {                       // 0x41eb42: cmp byte [ebx], 0x20; jne 0x41eb4d
         do {
             p++;                                        // 0x41eb47: inc ebx
-        } while (cbyte(ebx, p) === 0x20);               // 0x41eb48: cmp byte [ebx], 0x20; je 0x41eb47
+        } while (cbyte(match, p) === 0x20);               // 0x41eb48: cmp byte [ebx], 0x20; je 0x41eb47
     }
-    if (cbyte(ebx, p) === 0) {                          // 0x41eb4d: cmp byte [ebx], 0; jne 0x41eb5c
+    if (cbyte(match, p) === 0) {                          // 0x41eb4d: cmp byte [ebx], 0; jne 0x41eb5c
         return 3;                                       // 0x41eb52: mov eax, 3
     }
-    let edx = 0;                                        // 0x41eb5c: xor edx, edx
-    cl = 0x22;                                          // 0x41eb5e: mov cl, 0x22 ('"')
-    if (cbyte(ebx, p) === cl) {                         // 0x41eb60: cmp [ebx], cl; jne 0x41eb82
+    let len = 0;                                        // 0x41eb5c: xor edx, edx
+    ch = 0x22;                                          // 0x41eb5e: mov cl, 0x22 ('"')
+    if (cbyte(match, p) === ch) {                         // 0x41eb60: cmp [ebx], cl; jne 0x41eb82
         p++;                                            // 0x41eb64: inc ebx
-        if (maxLength > edx) {                                // 0x41eb65: cmp esi, edx; jle 0x41eb73 (signed)
-            const al = cbyte(ebx, p);                   // 0x41eb69: mov al, [ebx]
-            if (al !== 0 && al !== cl) {                // 0x41eb6b..0x41eb71: test al,al; je / cmp al,cl; jne 0x41eb9f
+        if (maxLength > len) {                                // 0x41eb65: cmp esi, edx; jle 0x41eb73 (signed)
+            const first = cbyte(match, p);                   // 0x41eb69: mov al, [ebx]
+            if (first !== 0 && first !== ch) {                // 0x41eb6b..0x41eb71: test al,al; je / cmp al,cl; jne 0x41eb9f
                 // 0x41eb9f: mov edi, [ebp+0x10] — edi == s2 + edx throughout the loop
                 do {
-                    outValue[edx] = cbyte(ebx, p);            // 0x41eba2..0x41eba4: mov cl, [ebx]; mov [edi], cl
+                    outValue[len] = cbyte(match, p);            // 0x41eba2..0x41eba4: mov cl, [ebx]; mov [edi], cl
                     p++;                                // 0x41eba6: inc ebx
-                    edx++;                              // 0x41eba7..0x41eba8: inc edi; inc edx
-                    if (edx >= maxLength) break;              // 0x41eba9: cmp edx, esi; jge 0x41eb73 (signed)
-                    cl = cbyte(ebx, p);                 // 0x41ebad: mov cl, [ebx]
-                    if (cl === 0) break;                // 0x41ebaf: test cl,cl; je 0x41eb73
-                } while (cl !== 0x22);                  // 0x41ebb3: cmp cl, 0x22; jne 0x41eba2 (else jmp 0x41eb73)
+                    len++;                              // 0x41eba7..0x41eba8: inc edi; inc edx
+                    if (len >= maxLength) break;              // 0x41eba9: cmp edx, esi; jge 0x41eb73 (signed)
+                    ch = cbyte(match, p);                 // 0x41ebad: mov cl, [ebx]
+                    if (ch === 0) break;                // 0x41ebaf: test cl,cl; je 0x41eb73
+                } while (ch !== 0x22);                  // 0x41ebb3: cmp cl, 0x22; jne 0x41eba2 (else jmp 0x41eb73)
             }
         }
         // 0x41eb73:
-        if (cbyte(ebx, p) !== 0x22) {                   // 0x41eb73: cmp byte [ebx], 0x22; je 0x41eb91
+        if (cbyte(match, p) !== 0x22) {                   // 0x41eb73: cmp byte [ebx], 0x22; je 0x41eb91
             return 4;                                   // 0x41eb78: mov eax, 4
         }
     } else {
         // 0x41eb82:
-        if (maxLength > edx) {                                // 0x41eb82: cmp esi, edx; jle 0x41eb91 (signed)
-            cl = cbyte(ebx, p);                         // 0x41eb86: mov cl, [ebx]
-            if (cl !== 0 && cl !== 0x20) {              // 0x41eb88..0x41eb8f: test cl,cl; je / cmp cl,0x20; jne 0x41ebba
+        if (maxLength > len) {                                // 0x41eb82: cmp esi, edx; jle 0x41eb91 (signed)
+            ch = cbyte(match, p);                         // 0x41eb86: mov cl, [ebx]
+            if (ch !== 0 && ch !== 0x20) {              // 0x41eb88..0x41eb8f: test cl,cl; je / cmp cl,0x20; jne 0x41ebba
                 // 0x41ebba: mov edi, [ebp+0x10] — edi == s2 + edx throughout the loop
                 do {
-                    outValue[edx] = cbyte(ebx, p);            // 0x41ebbd..0x41ebbf: mov cl, [ebx]; mov [edi], cl
+                    outValue[len] = cbyte(match, p);            // 0x41ebbd..0x41ebbf: mov cl, [ebx]; mov [edi], cl
                     p++;                                // 0x41ebc1: inc ebx
-                    edx++;                              // 0x41ebc2..0x41ebc3: inc edi; inc edx
-                    if (edx >= maxLength) break;              // 0x41ebc4: cmp edx, esi; jge 0x41eb91 (signed)
-                    cl = cbyte(ebx, p);                 // 0x41ebc8: mov cl, [ebx]
-                    if (cl === 0) break;                // 0x41ebca: test cl,cl; je 0x41eb91
-                } while (cl !== 0x20);                  // 0x41ebce: cmp cl, 0x20; jne 0x41ebbd (else jmp 0x41eb91)
+                    len++;                              // 0x41ebc2..0x41ebc3: inc edi; inc edx
+                    if (len >= maxLength) break;              // 0x41ebc4: cmp edx, esi; jge 0x41eb91 (signed)
+                    ch = cbyte(match, p);                 // 0x41ebc8: mov cl, [ebx]
+                    if (ch === 0) break;                // 0x41ebca: test cl,cl; je 0x41eb91
+                } while (ch !== 0x20);                  // 0x41ebce: cmp cl, 0x20; jne 0x41ebbd (else jmp 0x41eb91)
             }
         }
     }
     // 0x41eb91:
-    outValue[edx] = 0;                                        // 0x41eb91..0x41eb94: mov eax,[ebp+0x10]; mov byte [eax+edx], 0
+    outValue[len] = 0;                                        // 0x41eb91..0x41eb94: mov eax,[ebp+0x10]; mov byte [eax+edx], 0
     return 0;                                           // 0x41eb98: xor eax, eax
 }
 
@@ -132,28 +132,28 @@ export function parseCommandLineOption(cmdLine, optionName, outValue, maxLength)
 // Includes the jump-table case bodies sub_41ed90 (0x41ed90) and sub_41edba (0x41edba).
 /** WinMain: parses -host/-client/-name, creates the app and runs the message loop. */
 export function winMain(hInstance, unused1, cmdLine, nCmdShow) {
-    let ebx;
-    const var_11c = zeroInit({}, 'W32_MSG');            // [ebp-0x11c]: MSG (wParam at [ebp-0x114])
-    const var_fc = new Uint8Array(0xfc);                // [ebp-0xfc]: char buffer (0xfc bytes up to ebp)
-    let eax = 0;                                        // 0x41ebdf: xor eax, eax
-    let var_100 = eax;                                  // 0x41ebe1: mov [ebp-0x100], eax
+    let result;
+    const msg = zeroInit({}, 'W32_MSG');            // [ebp-0x11c]: MSG (wParam at [ebp-0x114])
+    const hostBuf = new Uint8Array(0xfc);                // [ebp-0xfc]: char buffer (0xfc bytes up to ebp)
+    let zero = 0;                                        // 0x41ebdf: xor eax, eax
+    let hostArg = zero;                                  // 0x41ebe1: mov [ebp-0x100], eax
     G.data_4e49d0 = hInstance;                                 // 0x41ebe7..0x41ebea: mov [0x4e49d0], hInstance
     // 0x41ebf0..0x41ebfa: push 0; push 0; push 0x478ef4 "-host"; push [ebp+0x10]; call 0x41eae8
-    if (parseCommandLineOption(cmdLine, 0x478ef4, eax, eax) !== 0) {     // 0x41ec02: test eax,eax; jne 0x41ed12
+    if (parseCommandLineOption(cmdLine, 0x478ef4, zero, zero) !== 0) {     // 0x41ec02: test eax,eax; jne 0x41ed12
         // 0x41ed12..0x41ed23: push 0x14; lea eax,[ebp-0xfc]; push eax; push 0x478f00 "-client"; push [ebp+0x10]
-        ebx = parseCommandLineOption(cmdLine, 0x478f00, var_fc, 0x14);
+        result = parseCommandLineOption(cmdLine, 0x478f00, hostBuf, 0x14);
         // 0x41ed2d: cmp ebx, 4; ja 0x41ec14 (unsigned) ; 0x41ed36: jmp [4*ebx+0x478f1c]
         // table 0x478f1c (image) = [0x41ed3d, 0x41ec14, 0x41ed90, 0x41ed90, 0x41ed90]
-        switch (ebx) {
+        switch (result) {
             case 0: {                                   // 0x41ed3d
-                const al = csbyte(var_fc, 0);           // 0x41ed3d: mov al, [ebp-0xfc]
-                if (al < 0x30 || al > 0x39) {           // 0x41ed43..0x41ed49: cmp al,0x30; jl / cmp al,0x39; jg 0x41ed66 (signed)
+                const firstChar = csbyte(hostBuf, 0);           // 0x41ed3d: mov al, [ebp-0xfc]
+                if (firstChar < 0x30 || firstChar > 0x39) {           // 0x41ed43..0x41ed49: cmp al,0x30; jl / cmp al,0x39; jg 0x41ed66 (signed)
                     // 0x41ed66..0x41ed7e: push 0; push 0x476950; push 0x44; push 9; mov ecx,0x4a0cc0; call 0x467000;
                     // push eax; push 0; call [0x401fcc] MessageBoxA
                     MessageBoxA(0, G.data_4a0cc0.getString(9, 0x44), 0x476950, 0);
                     return 1;                           // 0x41ed84: mov eax, 1; ret 0x10
                 }
-                var_100 = var_fc;                       // 0x41ed4b..0x41ed51: lea eax,[ebp-0xfc]; mov [ebp-0x100], eax
+                hostArg = hostBuf;                       // 0x41ed4b..0x41ed51: lea eax,[ebp-0xfc]; mov [ebp-0x100], eax
                 G.data_4779b0 = 1;                      // 0x41ed57: mov dword [0x4779b0], 1
                 break;                                  // 0x41ed61: jmp 0x41ec14
             }
@@ -173,10 +173,10 @@ export function winMain(hInstance, unused1, cmdLine, nCmdShow) {
         G.data_4779b0 = 1;                              // 0x41ec0a: mov dword [0x4779b0], 1
     }
     // 0x41ec14..0x41ec23: push 0x13; push 0x4e4dcc; push 0x478efa "-name"; push [ebp+0x10]; call 0x41eae8
-    ebx = parseCommandLineOption(cmdLine, 0x478efa, G.data_4e4dcc, 0x13);
+    result = parseCommandLineOption(cmdLine, 0x478efa, G.data_4e4dcc, 0x13);
     // 0x41ec2d: cmp ebx, 4; ja 0x41ec43 (unsigned) ; 0x41ec32: jmp [4*ebx+0x478f08]
     // table 0x478f08 (image) = [0x41ec39, 0x41ec43, 0x41edba, 0x41edba, 0x41edba]
-    switch (ebx) {
+    switch (result) {
         case 0:                                         // 0x41ec39
             G.data_4779b4 = 1;                          // 0x41ec39: mov dword [0x4779b4], 1
             break;                                      // falls into 0x41ec43
@@ -193,29 +193,29 @@ export function winMain(hInstance, unused1, cmdLine, nCmdShow) {
             break;
     }
     // 0x41ec43..0x41ec50: push 0x10844; call operator new; add esp,4; mov ebx, eax
-    ebx = new CApp().initApp(); // 0x41ec56..0x41ec5d: mov ecx, ebx; call 0x419337; mov ebx, eax
-    G.data_477994 = ebx;                                // 0x41ec61: mov [0x477994], ebx
-    if (ebx === 0) {                                    // 0x41ec5f: test ebx,ebx; 0x41ec67: jne 0x41ec72
+    result = new CApp().initApp(); // 0x41ec56..0x41ec5d: mov ecx, ebx; call 0x419337; mov ebx, eax
+    G.data_477994 = result;                                // 0x41ec61: mov [0x477994], ebx
+    if (result === 0) {                                    // 0x41ec5f: test ebx,ebx; 0x41ec67: jne 0x41ec72
         return 0;                                       // 0x41ec69: xor eax, eax; ret 0x10
     }
     // 0x41ec72..0x41ec86: push [ebp-0x100]; push [0x4779b0]; push [ebp+0x14]; push [ebp+0x8]; mov ecx,ebx; call 0x419f10
-    if (ebx.initWindowAndDisplay(hInstance, nCmdShow, G.data_4779b0, var_100) === 0) {   // 0x41ec8b: test eax,eax; jne 0x41ecb6
+    if (result.initWindowAndDisplay(hInstance, nCmdShow, G.data_4779b0, hostArg) === 0) {   // 0x41ec8b: test eax,eax; jne 0x41ecb6
         // 0x41ec8f..0x41eca7: push 0; push 0x476950; push 0x47; push 9; mov ecx,0x4a0cc0; call 0x467000;
         // push eax; push 0; call [0x401fcc] MessageBoxA
         MessageBoxA(0, G.data_4a0cc0.getString(9, 0x47), 0x476950, 0);
         return 0;                                       // 0x41ecad: xor eax, eax; ret 0x10
     }
     // 0x41ecb6..0x41ecc3: push 0; push 0; push 0; lea eax,[ebp-0x11c]; push eax; call [0x401fc8] GetMessageA
-    if (GetMessageA(var_11c, 0, 0, 0) !== 0) {          // 0x41ecc9: test eax,eax; jne 0x41ecdf
+    if (GetMessageA(msg, 0, 0, 0) !== 0) {          // 0x41ecc9: test eax,eax; jne 0x41ecdf
         do {
-            TranslateMessage(var_11c);                  // 0x41ecdf..0x41ece6: lea eax,[ebp-0x11c]; push eax; call [0x401fc0]
-            DispatchMessageA(var_11c);                  // 0x41ecec..0x41ecf3: lea eax,[ebp-0x11c]; push eax; call [0x401fc4]
+            TranslateMessage(msg);                  // 0x41ecdf..0x41ece6: lea eax,[ebp-0x11c]; push eax; call [0x401fc0]
+            DispatchMessageA(msg);                  // 0x41ecec..0x41ecf3: lea eax,[ebp-0x11c]; push eax; call [0x401fc4]
             // 0x41ecf9..0x41ed06: GetMessageA(&msg, 0, 0, 0); 0x41ed0c: test eax,eax; jne 0x41ecdf
-        } while (GetMessageA(var_11c, 0, 0, 0) !== 0);
+        } while (GetMessageA(msg, 0, 0, 0) !== 0);
     }
     // 0x41eccd (reached also by jmp 0x41eccd @0x41ed10)
     destroyGlobalApp();                                       // 0x41eccd: call 0x419251
-    return var_11c.field_0x8;                           // 0x41ecd2: mov eax, [ebp-0x114] (MSG.wParam); ret 0x10
+    return msg.field_0x8;                           // 0x41ecd2: mov eax, [ebp-0x114] (MSG.wParam); ret 0x10
 }
 
 // Original: sub_41ed90 at 0x41ed90
@@ -261,8 +261,8 @@ export function copyPacketPeerAddress(packet, outAddress) {
 /** Advances a private LCG and returns a 15-bit pseudo-random value. */
 export function nextLcgRandom15() {
     // 0x420769..0x420773: imul eax, [0x47ca94], 0x41c64e6d; mov [0x47ca94], eax
-    const eax = Math.imul(G.data_47ca94, 0x41c64e6d);
-    G.data_47ca94 = eax;
+    const state = Math.imul(G.data_47ca94, 0x41c64e6d);
+    G.data_47ca94 = state;
     G.data_47ca94 = (G.data_47ca94 + 0x3039) | 0;       // 0x420778: add dword [0x47ca94], 0x3039
     // 0x420782: mov ax, word [0x47ca96] (high word of the state); 0x420788: and eax, 0x7fff
     // (the and clears eax's upper half, which held the imul result)
@@ -284,9 +284,9 @@ export function getBlockTypeCount() {
 // (block type table data_47C830, +0); upper 16 bits of eax = upper half of (type << 4).
 /** Returns the cell width of a city block type from the block type table. */
 export function getBlockTypeWidth(blockType) {
-    let eax = lo16s(blockType);                                // 0x4207e3: movsx eax, word [ebp+0x8]
-    eax = eax << 4;                                     // 0x4207e7: shl eax, 4
-    return setLo16(eax, ro_u16(eax + 0x47c830));        // 0x4207ea: mov ax, word [eax+0x47c830]
+    let offset = lo16s(blockType);                                // 0x4207e3: movsx eax, word [ebp+0x8]
+    offset = offset << 4;                                     // 0x4207e7: shl eax, 4
+    return setLo16(offset, ro_u16(offset + 0x47c830));        // 0x4207ea: mov ax, word [eax+0x47c830]
 }
 
 // Original: sub_4207f3 at 0x4207f3
@@ -294,9 +294,9 @@ export function getBlockTypeWidth(blockType) {
 // (block type table data_47C830, +2); upper 16 bits of eax = upper half of (type << 4).
 /** Returns the cell height of a city block type from the block type table. */
 export function getBlockTypeHeight(blockType) {
-    let eax = lo16s(blockType);                                // 0x4207f6: movsx eax, word [ebp+0x8]
-    eax = eax << 4;                                     // 0x4207fa: shl eax, 4
-    return setLo16(eax, ro_u16(eax + 0x47c832));        // 0x4207fd: mov ax, word [eax+0x47c832]
+    let offset = lo16s(blockType);                                // 0x4207f6: movsx eax, word [ebp+0x8]
+    offset = offset << 4;                                     // 0x4207fa: shl eax, 4
+    return setLo16(offset, ro_u16(offset + 0x47c832));        // 0x4207fd: mov ax, word [eax+0x47c832]
 }
 
 // Original: sub_420806 at 0x420806
@@ -306,35 +306,35 @@ export function getBlockTypeHeight(blockType) {
 // returns 0 as soon as a destination byte is already non-zero, 1 when done.
 /** Copies a block type's cell-code grid into a map grid; fails if a cell is occupied. */
 export function stampBlockTypeGrid(blockType, grid, rowStride, unused1, column, row) {
-    let var_10 = 0;                                     // 0x42080f..0x420811: xor eax,eax; mov word [ebp-0x10], ax
+    let colIdx = 0;                                     // 0x42080f..0x420811: xor eax,eax; mov word [ebp-0x10], ax
     // 0x420815..0x420825: push [ebp+0x8]; call 0x4207e0; xor ecx,ecx; cmp ax,cx; jle 0x4208c4 (signed 16-bit)
     if (lo16s(getBlockTypeWidth(blockType)) > 0) {
-        const edi = lo16s(row);                          // 0x42082b: movsx edi, word [ebp+0x1c]
-        const var_c = lo16s(rowStride);                        // 0x42082f..0x420833: movsx eax, word [ebp+0x10]; mov [ebp-0xc], eax
-        const var_8 = lo16s(column);                        // 0x420836..0x42083a: movsx eax, word [ebp+0x18]; mov [ebp-0x8], eax
-        const var_4 = ((lo16s(blockType) << 4) + 0x47c83c) | 0;   // 0x42083d..0x420849: movsx eax,[ebp+8]; shl 4; add 0x47c83c
+        const baseRow = lo16s(row);                          // 0x42082b: movsx edi, word [ebp+0x1c]
+        const stride = lo16s(rowStride);                        // 0x42082f..0x420833: movsx eax, word [ebp+0x10]; mov [ebp-0xc], eax
+        const baseCol = lo16s(column);                        // 0x420836..0x42083a: movsx eax, word [ebp+0x18]; mov [ebp-0x8], eax
+        const rowsAddr = ((lo16s(blockType) << 4) + 0x47c83c) | 0;   // 0x42083d..0x420849: movsx eax,[ebp+8]; shl 4; add 0x47c83c
         do {
-            let bx = 0;                                 // 0x42084c: xor ebx, ebx
+            let rowIdx = 0;                                 // 0x42084c: xor ebx, ebx
             // 0x42084e..0x42085c: push [ebp+0x8]; call 0x4207f3; cmp ax, bx; jle 0x4208af (signed 16-bit)
-            if (lo16s(getBlockTypeHeight(blockType)) > bx) {
-                const esi = var_10;                     // 0x42085e: movsx esi, word [ebp-0x10]
+            if (lo16s(getBlockTypeHeight(blockType)) > rowIdx) {
+                const col = colIdx;                     // 0x42085e: movsx esi, word [ebp-0x10]
                 do {
                     // 0x420862..0x42086e: ecx = (movsx bx + edi) * [ebp-0xc] + [ebp+0xc] + [ebp-0x8]
-                    let off = (Math.imul((bx + edi) | 0, var_c) + var_8) | 0;
-                    if (cbyte(grid, (off + esi) | 0) !== 0) {   // 0x420871: cmp byte [ecx+esi], 0; je 0x420880
+                    let off = (Math.imul((rowIdx + baseRow) | 0, stride) + baseCol) | 0;
+                    if (cbyte(grid, (off + col) | 0) !== 0) {   // 0x420871: cmp byte [ecx+esi], 0; je 0x420880
                         return 0;                       // 0x420877: xor eax, eax
                     }
                     // 0x420880..0x42088b: edx = *(char**)(*(char***)var_4 + 4*bx); dl = edx[esi]
-                    const dl = ro_u8((ro_u32((ro_u32(var_4) + (bx << 2)) | 0) + esi) | 0);
-                    off = (Math.imul((bx + edi) | 0, var_c) + var_8) | 0;   // 0x42088e..0x420897: same address recomputed
-                    grid[(off + esi) | 0] = dl;           // 0x42089a: mov byte [ecx+esi], dl
-                    bx = lo16s(bx + 1);                 // 0x42089d: inc bx
+                    const code = ro_u8((ro_u32((ro_u32(rowsAddr) + (rowIdx << 2)) | 0) + col) | 0);
+                    off = (Math.imul((rowIdx + baseRow) | 0, stride) + baseCol) | 0;   // 0x42088e..0x420897: same address recomputed
+                    grid[(off + col) | 0] = code;           // 0x42089a: mov byte [ecx+esi], dl
+                    rowIdx = lo16s(rowIdx + 1);                 // 0x42089d: inc bx
                     // 0x42089f..0x4208ad: push [ebp+0x8]; call 0x4207f3; cmp ax, bx; jg 0x420862 (signed 16-bit)
-                } while (lo16s(getBlockTypeHeight(blockType)) > bx);
+                } while (lo16s(getBlockTypeHeight(blockType)) > rowIdx);
             }
-            var_10 = lo16s(var_10 + 1);                 // 0x4208af: inc word [ebp-0x10]
+            colIdx = lo16s(colIdx + 1);                 // 0x4208af: inc word [ebp-0x10]
             // 0x4208b3..0x4208c2: push [ebp+0x8]; call 0x4207e0; cmp ax, word [ebp-0x10]; jg 0x42084c (signed)
-        } while (lo16s(getBlockTypeWidth(blockType)) > var_10);
+        } while (lo16s(getBlockTypeWidth(blockType)) > colIdx);
     }
     return 1;                                           // 0x4208c4: mov eax, 1
 }
@@ -359,34 +359,34 @@ export function getMinutesPerDay() {
 // entry's +0x24 category (0x47dde4) and +0x04 value (0x47ddc4, compared unsigned).
 /** Returns a 0/1/2 value tier for a business from its category and price. */
 export function getBusinessValueTier(businessIndex) {
-    const eax = Math.imul(businessIndex, 0x30);                   // 0x4212ca..0x4212cc: mov eax, ebx; imul eax, eax, 0x30
-    let ecx = ro_i32((eax + 0x47dde4) | 0);             // 0x4212cf: mov ecx, [eax+0x47dde4]
-    const var_4 = ecx;                                  // 0x4212d5: mov [ebp-0x4], ecx
-    ecx = (ecx === 0) ? 1 : 0;                          // 0x4212d8..0x4212dc: neg ecx; sbb ecx,ecx; inc ecx
-    const val = ro_u32((eax + 0x47ddc4) | 0);           // [eax+0x47ddc4] (compared unsigned: jb / jae)
-    if (ecx !== 0) {                                    // 0x4212dd: je 0x4212eb
+    const offset = Math.imul(businessIndex, 0x30);                   // 0x4212ca..0x4212cc: mov eax, ebx; imul eax, eax, 0x30
+    let tmp = ro_i32((offset + 0x47dde4) | 0);             // 0x4212cf: mov ecx, [eax+0x47dde4]
+    const category = tmp;                                  // 0x4212d5: mov [ebp-0x4], ecx
+    tmp = (tmp === 0) ? 1 : 0;                          // 0x4212d8..0x4212dc: neg ecx; sbb ecx,ecx; inc ecx
+    const val = ro_u32((offset + 0x47ddc4) | 0);           // [eax+0x47ddc4] (compared unsigned: jb / jae)
+    if (tmp !== 0) {                                    // 0x4212dd: je 0x4212eb
         if (ult(val, 0x186a0)) return 0;                // 0x4212df..0x4212e9: cmp [eax+0x47ddc4], 100000; jb 0x42133e
     }
-    if (ecx !== 0) {                                    // 0x4212eb: test ecx,ecx; je 0x4212fb
+    if (tmp !== 0) {                                    // 0x4212eb: test ecx,ecx; je 0x4212fb
         if (ult(val, 0x30d40)) return 1;                // 0x4212ef..0x4212f9: cmp [eax+0x47ddc4], 200000; jb 0x421355
     }
-    if (var_4 === 0) return 2;                          // 0x4212fb: cmp [ebp-0x4], 0; je 0x42135f
-    ecx = var_4;                                        // 0x421301: mov ecx, [ebp-0x4]
-    let edx = 1;                                        // 0x421304: mov edx, 1
-    if (ecx === edx) {                                  // 0x421309: cmp ecx, edx; jne 0x421319
+    if (category === 0) return 2;                          // 0x4212fb: cmp [ebp-0x4], 0; je 0x42135f
+    tmp = category;                                        // 0x421301: mov ecx, [ebp-0x4]
+    let expected = 1;                                        // 0x421304: mov edx, 1
+    if (tmp === expected) {                                  // 0x421309: cmp ecx, edx; jne 0x421319
         if (ult(val, 0xb71b0)) return 0;                // 0x42130d..0x421317: cmp [eax+0x47ddc4], 750000; jb 0x42133e
     }
-    if (ecx === edx) {                                  // 0x421319: cmp ecx, edx; jne 0x421329
+    if (tmp === expected) {                                  // 0x421319: cmp ecx, edx; jne 0x421329
         if (ult(val, 0xf4240)) return 1;                // 0x42131d..0x421327: cmp [eax+0x47ddc4], 1000000; jb 0x421355
     }
-    if (ecx === edx) return 2;                          // 0x421329: cmp ecx, edx; je 0x42135f
-    edx++;                                              // 0x42132d: inc edx (2)
-    if (ecx === edx) {                                  // 0x42132e: cmp ecx, edx; jne 0x421345
+    if (tmp === expected) return 2;                          // 0x421329: cmp ecx, edx; je 0x42135f
+    expected++;                                              // 0x42132d: inc edx (2)
+    if (tmp === expected) {                                  // 0x42132e: cmp ecx, edx; jne 0x421345
         // 0x421332..0x42133c: cmp [eax+0x47ddc4], 1500000; jae 0x421345
         if (ult(val, 0x16e360)) return 0;               // 0x42133e: xor eax, eax
     }
     // 0x421345:
-    if (ecx !== edx) return 2;                          // 0x421345: cmp ecx, edx; jne 0x42135f
+    if (tmp !== expected) return 2;                          // 0x421345: cmp ecx, edx; jne 0x42135f
     if (uge(val, 0x1e8480)) return 2;                   // 0x421349..0x421353: cmp [eax+0x47ddc4], 2000000; jae 0x42135f
     return 1;                                           // 0x421355: mov eax, 1
 }

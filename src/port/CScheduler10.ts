@@ -25,21 +25,21 @@ export class CScheduler10 extends CScheduler {
         // 0x416fd2..0x416fdd: ecx = (field_0x10*6 + field_0x2c) * 0x14   (lea eax,[eax+2*eax]; add eax,eax)
         const idx = (Math.imul(this.currentHour, 6) + this.currentSlot) | 0;
         // 0x416fe0..0x416fe8: ecx += (*(this+0x28))[0][field_0xc]
-        const ecx = this.slotPages[0][this.currentDay][idx];
+        const list = this.slotPages[0][this.currentDay][idx];
         // 0x416fce/0x416fd0: push 0; push 4;  0x416feb..0x416fed: call [vt+0xc]
-        return ecx.seekRecord(4, 0);
+        return list.seekRecord(4, 0);
     }
 
     // Original: sub_416ff3 at 0x416ff3
     // Slot +0x0c: pending-event count from the cursor to slot 5 of the cursor hour.
     countPendingEventsInHour(): any {
         let result: any = 0;                                 // 0x416ffe: [ebp-0x14] = 0
-        const eax = this.currentSlot;                    // 0x417005
-        if (ugt(eax, this.cursorMinute)) {                // 0x417008..0x41700b: cmp eax, [edx+0x24]; jbe (unsigned)
-            this.cursorMinute = eax >>> 0;                // 0x41700d
+        const slot = this.currentSlot;                    // 0x417005
+        if (ugt(slot, this.cursorMinute)) {                // 0x417008..0x41700b: cmp eax, [edx+0x24]; jbe (unsigned)
+            this.cursorMinute = slot >>> 0;                // 0x41700d
         }
-        let bx: any = lo16s(this.cursorMinute);                // 0x417010: mov bx, word [edx+0x24] (WorldScheduler.md overlap +0x24)
-        if (bx < 6) {                                   // 0x417014..0x417018: cmp bx, 6; jl (signed)
+        let slotIdx: any = lo16s(this.cursorMinute);                // 0x417010: mov bx, word [edx+0x24] (WorldScheduler.md overlap +0x24)
+        if (slotIdx < 6) {                                   // 0x417014..0x417018: cmp bx, 6; jl (signed)
             do {
                 // 0x417036..0x417042: ecx = (*(this+4))[field_0x18][field_0x1c]
                 // UNVERIFIED: WorldScheduler.md Open question #2 — this reads the BASE page array field_0x4,
@@ -48,15 +48,15 @@ export class CScheduler10 extends CScheduler {
                 // sub_416a97 (0x416b03..0x416b0b), so every entry tests 0 and the count is 0; in the original the
                 // Symantec heap may hand the same blocks back to the five operator new(0x5d0) calls at 0x416f80
                 // (field_0x28 pages), in which case this would read live day arrays. Depends on the CRT heap allocator.
-                const ecx_3 = this.pages[this.cursorPage][this.cursorDay];
-                if (ecx_3) {                            // 0x417045..0x41704a: test ecx, ecx; je 0x41706f
+                const dayLists = this.pages[this.cursorPage][this.cursorDay];
+                if (dayLists) {                            // 0x417045..0x41704a: test ecx, ecx; je 0x41706f
                     // 0x41704c..0x417063: ecx = (field_0x20*6 + movsx(bx))*0x14 + day + 4
-                    const idx = (Math.imul(this.cursorHour, 6) + bx) | 0;
+                    const idx = (Math.imul(this.cursorHour, 6) + slotIdx) | 0;
                     // 0x417066: call sub_414d80; 0x41706b: cwde; 0x41706c: add [ebp-0x14], eax
-                    result = (result + i16(ecx_3[idx].field_0x4.getCount())) | 0;
+                    result = (result + i16(dayLists[idx].field_0x4.getCount())) | 0;
                 }
-                bx = i16(bx + 1);                       // 0x41706f: inc bx
-            } while (bx < 6);                           // 0x417071..0x417075: cmp bx, 6; jl
+                slotIdx = i16(slotIdx + 1);                       // 0x41706f: inc bx
+            } while (slotIdx < 6);                           // 0x417071..0x417075: cmp bx, 6; jl
         }
         return result;                                  // 0x41701a: eax = [ebp-0x14]
     }
@@ -85,11 +85,11 @@ export class CScheduler10 extends CScheduler {
     advanceToNextEvent(): any {
         let result: any;
         // 0x4170c1..0x4170c9: ecx = (*(this+0x28))[0][field_0xc]
-        const ecx_1 = this.slotPages[0][this.currentDay];
-        if (ecx_1) {                                    // 0x4170cc..0x4170d1: test ecx, ecx; je 0x4170f7
+        const dayLists = this.slotPages[0][this.currentDay];
+        if (dayLists) {                                    // 0x4170cc..0x4170d1: test ecx, ecx; je 0x4170f7
             // 0x4170d3..0x4170e6: ecx = (field_0x10*6 + field_0x2c)*0x14 + day + 4
             const idx = (Math.imul(this.currentHour, 6) + this.currentSlot) | 0;
-            result = ecx_1[idx].field_0x4.getCount(); // 0x4170e9
+            result = dayLists[idx].field_0x4.getCount(); // 0x4170e9
             // UNVERIFIED: sub_414d80 sets only ax; the upper 16 bits of the returned eax are the CList
             // pointer's high half in the original and are not modelled. No caller of slot +0 uses eax.
             if (lo16s(result) !== 0) {                  // 0x4170ee..0x4170f1: test ax, ax; jne 0x4171fb (return)
@@ -136,10 +136,10 @@ export class CScheduler10 extends CScheduler {
     removeCurrentEvent(): any {
         // 0x41720d..0x417223: esi = (field_0x10*6 + field_0x2c)*0x14 + (*(this+0x28))[0][field_0xc]
         const idx = (Math.imul(this.currentHour, 6) + this.currentSlot) | 0;
-        const esi_1 = this.slotPages[0][this.currentDay][idx];
+        const list = this.slotPages[0][this.currentDay][idx];
         // 0x417209/0x41720b: push 0; push 4;  0x417226..0x41722a: call [vt+8]
-        if (esi_1.seek(4, 0)) {           // 0x41722d..0x41722f: test eax, eax; je 0x417238
-            esi_1.removeCurrent();                  // 0x417231..0x417235: call [vt+0x18]
+        if (list.seek(4, 0)) {           // 0x41722d..0x41722f: test eax, eax; je 0x417238
+            list.removeCurrent();                  // 0x417231..0x417235: call [vt+0x18]
         }
         return this.advanceToNextEvent();                  // 0x417238..0x41723c: call [vt+0]
     }
@@ -156,9 +156,9 @@ export class CScheduler10 extends CScheduler {
                     let k: any = 0;                          // 0x41728a: xor ebx, ebx
                     do {
                         // 0x417291..0x41729f: ecx = movsx(bx)*0x14 + (*(this+0x28))[i][j]  (re-read every iteration)
-                        const ecx = this.slotPages[i][j][k];
+                        const list = this.slotPages[i][j][k];
                         // 0x41728e: push dword [ebp+8];  0x4172a2..0x4172a4: call [vt+0x14]
-                        ecx.removeAll(target);
+                        list.removeAll(target);
                         k = i16(k + 1);                 // 0x4172a7: inc bx
                     } while (u16(k) < 0x90);            // 0x4172a9..0x4172ae: cmp bx, 0x90; jb
                 }
@@ -173,45 +173,45 @@ export class CScheduler10 extends CScheduler {
     // Slot +0x1c (thiscall, ret 0xc): schedule (target arg2, int16 code arg3, uint32 minute time arg4),
     // stored time rounded down to a multiple of 10.
     scheduleEvent(target: any, code: any, time: any): any {
-        let ebx: any = time;                                 // 0x4172e2: ebx = [ebp+0x10]
+        let minutes: any = time;                                 // 0x4172e2: ebx = [ebp+0x10]
         // 0x4172e5..0x4172ea: var_10 = ebx * 0x3c (imul, 32-bit)
-        const var_10 = localRef(Math.imul(ebx, 0x3c));
+        const seconds = localRef(Math.imul(minutes, 0x3c));
         // 0x4172ed..0x4172f1: push &var_10; call sub_46bfbc (CRT gmtime-style; returns struct tm* or 0)
         // Note: unlike sub_416e35 there is no NULL check here (0x4172f6..0x4172f9 dereferences directly).
-        const var_18 = gmtime(var_10);
+        const tm = gmtime(seconds);
         // 0x4172f9: mov si, word [eax+0x1c] (tm_yday read as word)
         // struct tm = CRT_tm: +0x1c tm_yday, +0x8 tm_hour, as written by the sub_46bfbc shim
         // (crt.js; crt-library.md §3.6).
-        const si = lo16s(var_18.field_0x1c);
+        const dayOfYear = lo16s(tm.field_0x1c);
         // 0x417300..0x417312: cmp dword [movsx(si)*4 + (*(this+0x28))[0]], 0; jne 0x41734d
-        if (!this.slotPages[0][si]) {
+        if (!this.slotPages[0][dayOfYear]) {
             // 0x417314..0x417319: operator new(0xb40) = 0x90 * 0x14 @0x417319, then built by the vector ctor
             // iterator sub_46b8e8: a JS Array of 0x90 CObList_Sched10 elements (§7b; WorldScheduler.md §E.3b).
             // new memory is zero-filled, so each element is zeroInit'ed.
-            const eax_1 = [];
+            const page = [];
             for (let n: any = 0; n < 0x90; n++) {
-                eax_1[n] = new CObList_Sched10();
+                page[n] = new CObList_Sched10();
             }
-            if (eax_1) {                                // 0x417321..0x417326: test eax, eax; je 0x41733f (X9: kept literally)
+            if (page) {                                // 0x417321..0x417326: test eax, eax; je 0x41733f (X9: kept literally)
                 // 0x417328..0x417337: push 0; push 0x417840; push 0x90; push 0x14; push eax; call sub_46b8e8 (add esp,0x14)
-                crtVecCtor(eax_1, 0x14, 0x90, 0x417840, 0);
+                crtVecCtor(page, 0x14, 0x90, 0x417840, 0);
             }
-            this.slotPages[0][si] = eax_1;             // 0x41733f..0x41734a (NULL is stored too)
+            this.slotPages[0][dayOfYear] = page;             // 0x41733f..0x41734a (NULL is stored too)
         }
         // 0x41734d..0x417356: edx = ebx % 0x3c (div, unsigned)
         // 0x417358..0x41735e: eax = edx / 10 (mov cl,0xa -> ecx = 0xa; div, unsigned)
-        const var_14 = (((ebx >>> 0) % 0x3c) / 10) >>> 0;
+        const tenMinSlot = (((minutes >>> 0) % 0x3c) / 10) >>> 0;
         // 0x417363..0x417369: edx = ebx % 10 (div, unsigned); sub ebx, edx
-        ebx = (ebx - ((ebx >>> 0) % 10)) | 0;
+        minutes = (minutes - ((minutes >>> 0) % 10)) | 0;
         // 0x41736b..0x41736f: push ebx; lea ecx, [ebp-8]; call sub_402cb0 (CPtr set, returns this)
-        const var_8 = new CPtr();             // stack-local struct
-        const eax_2 = var_8.setValue(ebx);
+        const timePtr = new CPtr();             // stack-local struct
+        const timeRef = timePtr.setValue(minutes);
         // 0x41737c..0x41738a: ecx = (tm.field_0x8*6 + var_14) * 0x14
-        const idx = (Math.imul(var_18.field_0x8, 6) + var_14) | 0;
-        const ecx = this.slotPages[0][si][idx];        // 0x41738d..0x417395: + (*(this+0x28))[0][movsx si]
+        const idx = (Math.imul(tm.field_0x8, 6) + tenMinSlot) | 0;
+        const slotList = this.slotPages[0][dayOfYear][idx];        // 0x41738d..0x417395: + (*(this+0x28))[0][movsx si]
         // 0x417374..0x417379: push dword [eax] (CPtr value); push [ebp+0xc] (arg3); push [ebp+8] (arg2)
         // 0x417398..0x41739a: call [vt+0x10]
-        return ecx.addEvent(target, code, eax_2.field_0x0);
+        return slotList.addEvent(target, code, timeRef.field_0x0);
     }
 
     // Original: sub_4173a6 at 0x4173a6
@@ -241,8 +241,8 @@ export class CScheduler10 extends CScheduler {
         i = 0;                              // 0x416f6d: mov word [ebp-8], 0
         do {
             // 0x416f7b..0x416f80: operator new(0x5d0) @0x416f80: raw buffer of 0x174 pointers, see the file header
-            const eax = new Array(0x174).fill(0);
-            this.slotPages[i] = eax;       // 0x416f85..0x416f91
+            const dayArray = new Array(0x174).fill(0);
+            this.slotPages[i] = dayArray;       // 0x416f85..0x416f91
             let j: any = 0;                      // 0x416f94: xor ebx, ebx
             do {
                 this.slotPages[i][j] = 0;  // 0x416f9b..0x416fa3
