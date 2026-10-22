@@ -34,6 +34,7 @@ import { MessageBoxA, TranslateMessage, DispatchMessageA } from './user32.js';
 import { hostGetMessage, hostPeekMessage, hostNextTimerDelay, WM_TIMER } from './msgqueue.js';
 import { installInput } from './input.js';
 import { preloadAssets } from './files.js';
+import { preloadPictures } from './pictures.ts';
 
 // Data sections of Capone.EXE (Capone.data, 194560 bytes, image.js) next to the other assets (assets/, §9);
 // page-relative like the files module's preload URLs ('assets/<path>', files.js preloadAssets).
@@ -244,6 +245,7 @@ export async function boot(canvas) {
     initRegistry();
     // Step 2: virtual file store (§9) — every listed asset is preloaded before the static ctors (§3.5, Q-FS-1).
     await preloadAssets();
+    await preloadPictures();
     // hInstance = host module object (non-zero; resource module for LoadCursorA / LoadIconA, §2.1 step 5).
     H.hInstance = { kind: 'module', name: 'Capone.EXE' };
     installInput(canvas);

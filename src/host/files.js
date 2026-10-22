@@ -3,15 +3,15 @@
 //
 // The store is crt.js CRT_FILES (key = path relative to the game directory with '\' separators and the on-disk
 // case of js-port/assets, value = Uint8Array). The CRT shims (fopen & co.) and the Win32 shims below
-// (CreateFileA/ReadFile/FindFirstFileA, and mmioOpenA in the audio module) use this same table (§9).
+// (FindFirstFileA, and mmioOpenA in the audio module) use this same table (§9).
 // Lookup is case-insensitive with '/' == '\' (the rule of crt.js crtFileKey).
 //
 // Owns the H key (src/host/state.js) `files` (= CRT_FILES). Sets the thread last-error value only where §10 says
-// the shim does (CreateFileA miss = 2, FindNextFileA end = 18), through core's setLastError (kernel32.js);
+// the shim does (FindNextFileA end = 18), through core's setLastError (kernel32.js);
 // GetLastError (kernel32.js) returns it.
 //
-// Imports implemented here (§10): CreateFileA, ReadFile, CloseHandle (file handles; any other handle kind throws,
-// see closeFileHandle), FindFirstFileA, FindNextFileA, FindClose.
+// Imports implemented here (§10): CloseHandle (throws: only network handles reach it), FindFirstFileA,
+// FindNextFileA, FindClose. Game pictures are not in this store: see pictures.ts.
 // Not implemented (stay throwing stubs, §10/§11): GetFileSize, _lopen, _lread, _lclose (dead, X6 / unreferenced
 // sub_407a35, sub_4467a0); SetFilePointer, WriteFile, DeleteFileA, GetFileType (CRT-internal: crt.js implements
 // their effect directly, "Keep a throwing stub").
@@ -173,75 +173,12 @@ export async function preloadAssets(onProgress) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// Win32 file handles (CreateFileA / ReadFile / CloseHandle)
+// CloseHandle
 // ---------------------------------------------------------------------------------------------------------------
 
-class HostFileHandle {                                 // §10 CreateFileA: "a file-handle object {key, pos, access}"
-    constructor(key, access) { this.key = key; this.pos = 0; this.access = access; this.open = true; }
-}
-
-// CreateFileA — IAT 0x401eb4. Live site: sub_468ed0 @0x468ef1 (bitmap loader):
-//   CreateFileA(name, GENERIC_READ 0x80000000, FILE_SHARE_READ 1, 0, OPEN_EXISTING 3, 0x8000080, 0); result
-//   compared with -1. Dead site: CMidiStream sub_4467a0 (X6).
-// §10: resolve name in the virtual file store; missing -> last-error 2, return -1 (INVALID_HANDLE_VALUE).
-export function CreateFileA(lpFileName, dwDesiredAccess, dwShareMode, lpSecurityAttributes,
-                            dwCreationDisposition, dwFlagsAndAttributes, hTemplateFile) {
-    if ((dwCreationDisposition | 0) !== 3) {
-        // Only OPEN_EXISTING is used by a live call site (sub_468ed0 @0x468ef1); the other dispositions would
-        // create/truncate files, which no live Win32 caller does (the CRT uses its own fd layer, crt.js).
-        throw new Error('CreateFileA: creation disposition ' + dwCreationDisposition + ' is not used by live code');
-    }
-    if ((dwDesiredAccess >>> 0) & 0x40000000) {
-        // GENERIC_WRITE: WriteFile is CRT-internal (§11, throwing stub), so no live code writes through Win32.
-        throw new Error('CreateFileA: GENERIC_WRITE is not used by live code');
-    }
-    const key = hostFileKey(hostCString(lpFileName));
-    if (key === '') {
-        setLastError(2);                               // ERROR_FILE_NOT_FOUND (§10)
-        return -1;                                     // INVALID_HANDLE_VALUE
-    }
-    // UNVERIFIED: the last-error value after a successful open is left unchanged (§10 lists only the miss case).
-    // Sharing checks against open CRT fds are not modelled: the only live caller opens PICS\*.bmp read-only with
-    // FILE_SHARE_READ while no CRT stream has them open for writing.
-    return new HostFileHandle(key, 1);                 // access bit 1 = GENERIC_READ (same bits as crt.js handles)
-}
-
-// ReadFile — IAT 0x401ebc. Live sites: sub_468ed0 @0x468f1a (0xe), @0x468f4e (0x28), @0x468fd5 (rowBytes*height):
-//   ReadFile(h, buf, n, &numberOfBytesRead (localRef), 0); the game compares numberOfBytesRead with n.
-// §10: copy min(n, size-pos) bytes into the destination, advance pos, write the count through the out-ref,
-// return 1.
-export function ReadFile(hFile, lpBuffer, nNumberOfBytesToRead, lpNumberOfBytesRead, lpOverlapped) {
-    if (!(hFile instanceof HostFileHandle) || !hFile.open) throw new Error('ReadFile: not an open file handle');
-    if (lpOverlapped !== 0) throw new Error('ReadFile: overlapped I/O is not used by live code');
-    if (!ArrayBuffer.isView(lpBuffer)) throw new Error('ReadFile: destination is not a byte buffer');
-    const dst = (lpBuffer instanceof Uint8Array) ? lpBuffer
-        : new Uint8Array(lpBuffer.buffer, lpBuffer.byteOffset, lpBuffer.byteLength);
-    const data = CRT_FILES[hFile.key];
-    const n = nNumberOfBytesToRead >>> 0;
-    const avail = data.length - hFile.pos;
-    const k = (avail <= 0) ? 0 : ((n < avail) ? n : avail);
-    // UNVERIFIED: a read larger than the destination buffer overruns adjacent memory in the original.
-    if (k > dst.length) throw new Error('ReadFile: read past the end of the destination buffer');
-    dst.set(data.subarray(hFile.pos, hFile.pos + k), 0);
-    hFile.pos += k;
-    if (lpNumberOfBytesRead !== 0) lpNumberOfBytesRead.set(k);
-    return 1;
-}
-
-// Close a CreateFileA handle. Returns 1 if h was an open file handle, 0 if it is not a file handle.
-// (Read-only Win32 handles have nothing to flush; CRT writes persist through crt.js, see persistFile.)
-export function closeFileHandle(h) {
-    if (!(h instanceof HostFileHandle) || !h.open) return 0;
-    h.open = false;
-    return 1;
-}
-
-// CloseHandle — IAT 0x401ecc. Live sites: sub_468ed0 @0x468fdc, @0x469097, @0x4690b9, @0x4690db (bitmap file;
-// result ignored). Network site: CCListCommunication sub_4400f6 @0x440174 (mutex/thread handles).
-// §10: release file host objects, return 1; network handles: deferred (throw).
+// CloseHandle — IAT 0x401ecc. Only the network classes call it (mutex/thread handles, e.g. CCListCommunication
+// sub_4400f6 @0x440174), and networking is not implemented.
 export function CloseHandle(hObject) {
-    if (closeFileHandle(hObject)) return 1;
-    // deferred: network (decision 2026-10-12) — mutex/thread handles come only from the network classes.
     throw new Error('CloseHandle: not a file handle (network handles are deferred)');
 }
 

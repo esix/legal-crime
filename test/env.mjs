@@ -3,13 +3,14 @@
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
-import { createCanvas, ImageData } from '@napi-rs/canvas';
+import { createCanvas, ImageData, loadImage } from '@napi-rs/canvas';
 
 export const SCREEN_W = 800;
 export const SCREEN_H = 600;
 
 // ---- virtual time and macrotasks ----
 const realSetImmediate = setImmediate;
+const realSetTimeout = setTimeout;
 const tasks = [];               // ready macrotasks (MessageChannel messages), FIFO
 let timers = [];                // { id, due, seq, fn }
 let timerSeq = 0;
@@ -86,6 +87,12 @@ globalThis.document = {
     },
 };
 globalThis.ImageData = ImageData;
+globalThis.OffscreenCanvas = class { constructor(w, h) { return createCanvas(w, h); } };
+globalThis.createImageBitmap = (blob) => track((async () => {
+    const img = await loadImage(Buffer.from(await blob.arrayBuffer()));
+    img.close = () => {};
+    return img;
+})());
 
 // WebAudio stand-in: records what would be heard. Each started source logs
 // ['start', t, buffer hash, offset s, loop, gain chain]; stops log ['stop', t, buffer hash].
@@ -143,13 +150,19 @@ function makeFetch(root) {
         try { bytes = readFileSync(resolve(root, decodeURIComponent(String(url)))); }
         catch { return { ok: false, status: 404 }; }
         const buf = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
-        return { ok: true, status: 200, arrayBuffer: async () => buf };
+        return { ok: true, status: 200, arrayBuffer: async () => buf, blob: async () => new Blob([buf]) };
     };
 }
 
 // ---- event loop driver ----
 let asyncError = null;
 process.on('unhandledRejection', (e) => { asyncError = e; });
+// Real asynchronous work (image decoding) in flight: virtual time must not advance until it settles.
+let pending = 0;
+function track(promise) {
+    pending++;
+    return promise.finally(() => { pending--; });
+}
 const flushMicrotasks = () => new Promise((r) => realSetImmediate(r));
 
 let afterTaskHook = () => {};
@@ -166,6 +179,7 @@ export async function runUntil(until, inputs, afterTask = () => {}) {
         await flushMicrotasks();
         if (asyncError) { const e = asyncError; asyncError = null; throw e; }
         if (tasks.length) { runTask(tasks.shift()); continue; }
+        if (pending) { await new Promise((r) => realSetTimeout(r, 1)); continue; }
         const nextTimer = timers.reduce((m, t) => (m === null || t.due < m.due || (t.due === m.due && t.seq < m.seq) ? t : m), null);
         const nextInput = inputs.length ? inputs[0] : null;
         let t = until;

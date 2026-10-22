@@ -251,7 +251,7 @@ import { sub_45dff0, sub_45e0b0, sub_45e0d0, sub_45e240, sub_45e326, sub_45e340,
 import { sub_45f460, sub_45f4d0, sub_45f540, sub_45f730, sub_45f746, sub_45f790, sub_45f860, sub_45f8b8, sub_45f8f4, sub_45f935, sub_45f9b0, sub_45fa40, sub_45fab8, sub_45fad0, sub_45fb13, sub_45fbb5, sub_45fbe2, sub_45fc61, sub_4603a2, sub_4610c8, sub_4614f0, sub_461660, sub_4643a0, sub_4643c0, sub_464440 } from "./free_45f460.js";
 import { sub_464460, sub_465130, sub_465160, sub_465174, sub_465186, sub_4651b0, sub_466288, sub_466450, sub_466491, sub_466620, sub_466640, sub_466666, sub_4666d0, sub_466a74, sub_466c21, sub_466d42, sub_466d64, sub_467050 } from "./free_464460.js";
 import { sub_4670a5, sub_468006, sub_468120, sub_468210, sub_468370 } from "./free_4670a5.js";
-import { sub_468de0, sub_468e50, sub_468eb0, sub_468ed0 } from "./free_468de0.js";
+import { sub_468de0, sub_468e50 } from "./free_468de0.js";
 // </imports>
 
 function vtObj(va) { const o = {}; Object.defineProperty(o, 'va', { value: va }); return o; }
@@ -6467,8 +6467,6 @@ export function initRegistry() {
         [0x468dc0, sub_468dc0],
         [0x468de0, sub_468de0],
         [0x468e50, sub_468e50],
-        [0x468eb0, sub_468eb0],
-        [0x468ed0, sub_468ed0],
         [0x469138, sub_469138],
         [0x469150, sub_469150],
         [0x469170, sub_469170],

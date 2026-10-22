@@ -10,6 +10,8 @@
 // honoured), clipped to the surface (§5.3 "output clipped to the surface").
 import { cbyte, rd32, rd16u } from '../runtime/mem.js';
 import { pixelFromColorref, colorrefFromPixel, pixelFromBGR } from './color16.js';
+import { findPicture } from './pictures.ts';
+import { cstrToJs } from './text.js';
 import {
     isGdi, isGdiObject, makeFont, makeBrush, makePen, createMemoryDC,
     STOCK_WHITE_BRUSH, STOCK_BLACK_BRUSH, STOCK_BLACK_PEN, STOCK_SYSTEM_FONT,
@@ -211,29 +213,22 @@ export function GetObjectA(h, c, pv) {
     return 0x18;
 }
 
-// CreateDIBSection — IAT 0x401f1c; §10: sub_468ed0 0x46901e: CreateDIBSection(hdc=0, BITMAPINFO (Uint8Array(0x28)
-// copy of the file's 24-bpp BITMAPINFOHEADER, biCompression 0), DIB_RGB_COLORS 0, localRef ppvBits, 0, 0); the game
-// memcpy's rowBytes*height bytes into *ppvBits. Return an HBITMAP host object {w: biWidth, h: |biHeight|,
-// bottomUp: biHeight>0, bpp: 24, stride: (w*3+3)&~3, bits: Uint8Array(stride*h)}; ppvBits.set(bits).
-export function CreateDIBSection(hdc, pbmi, usage, ppvBits, hSection, offset) {
-    const biWidth = rd32(pbmi, 0x4);
-    const biHeight = rd32(pbmi, 0x8);
-    const biBitCount = rd16u(pbmi, 0xe);
-    const biCompression = rd32(pbmi, 0x10);
-    if (biBitCount !== 24 || biCompression !== 0 || usage !== DIB_RGB_COLORS || hSection !== 0) {
-        throw new Error('CreateDIBSection: only 24-bpp BI_RGB DIBs are used by the game (host-layer.md §5.4)');
-    }
-    const w = biWidth;
-    const h = biHeight < 0 ? -biHeight : biHeight;
-    if (w <= 0 || h <= 0) {
-        // UNVERIFIED: Windows fails CreateDIBSection for a zero/negative width or zero height (the game then calls
-        // GetLastError, whose value is owned by the core module and is not set here). Not reached with the assets.
-        return 0;
-    }
+// The game's bitmap loader: HBITMAP (a top-down 24-bpp DIB section) holding the picture `name` ("Pics\X.bmp",
+// shipped as assets/PICS/X.png), or -1 when there is no such picture.
+export function loadPictureBitmap(name) {
+    const pic = findPicture(cstrToJs(name));
+    if (!pic) return -1;
+    const w = pic.width, h = pic.height, rgba = pic.rgba;
     const stride = (w * 3 + 3) & ~3;
     const bits = new Uint8Array(stride * h);
-    ppvBits.set(bits);
-    return { gdi: 'bitmap', w, h, bottomUp: biHeight > 0, bpp: 24, stride, bits };
+    for (let y = 0; y < h; y++) {
+        for (let x = 0, s = y * w * 4, d = y * stride; x < w; x++, s += 4, d += 3) {
+            bits[d] = rgba[s + 2];      // DIB bytes are B, G, R
+            bits[d + 1] = rgba[s + 1];
+            bits[d + 2] = rgba[s];
+        }
+    }
+    return { gdi: 'bitmap', w, h, bottomUp: false, bpp: 24, stride, bits };
 }
 
 // CreatePalette — IAT 0x401f50; §10: only inside the X9-dead `if (palette field)` branch of the 10 screen loaders
