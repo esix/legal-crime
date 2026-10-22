@@ -66,8 +66,8 @@ export class C4644a1 {
         // UNVERIFIED: stack-uninitialised in the original; every use below first writes byte 0 and lets the callee fill it.
         const buf = new Uint8Array(0x1000);
         // kept here as the record index ebx / 0x4c.
-        let fileNamePtr: any = 0x491638;                            // image char*[21] file names
-        let recOff: any = 0;                                      // byte offset of the record, stride 0x4c
+        let fileNamePtr = 0x491638;                            // image char*[21] file names
+        let recOff = 0;                                      // byte offset of the record, stride 0x4c
         do {
           const rec = G.data_4e3a2c[(recOff / 0x4c) | 0];    // record at 0x4e3a2c + ebx; [ebp-0x18] = &rec.field_0x48
           buf[0] = 0;
@@ -80,7 +80,7 @@ export class C4644a1 {
             rec.field_0x0 = 0x4916ab;
           }
           // byte offset into rec.buttonSurface (+0x4)
-          let slotOff: any = 0;
+          let slotOff = 0;
           do {
             const storyLine = new Uint8Array(0x100);          // operator new(0x100) @0x464534: raw buffer
             rec.field_0x4[slotOff >> 2] = storyLine;
@@ -89,8 +89,8 @@ export class C4644a1 {
           } while (ult(slotOff, 0x38));
           buf[0] = 0;
           readEpisodeSection(0x4916ac, ro_u32(fileNamePtr), buf, 0x1000);
-          let textPos: any = 0;                                    // offset into buf
-          let line: any = 0;                                  // index into rec.buttonSurface (+0x4)
+          let textPos = 0;                                    // offset into buf
+          let line = 0;                                  // index into rec.buttonSurface (+0x4)
           const lineCount = 14;                              // [ebp-0x10] as an index (0x38 / 4)
           do {
             textPos = (textPos + copyTextLine(rec.field_0x4[line], buf.subarray(textPos))) | 0;
@@ -174,7 +174,7 @@ export class C4644a1 {
     destroyScenarioScreen(): any {
       const primarySurf = G.data_477994.getPrimarySurface();
       G.data_477994.setFocusedWidget(0);
-      let surf: any = this.backgroundSurface;
+      let surf = this.backgroundSurface;
       if (surf !== 0) {
         surf.release();
         this.backgroundSurface = 0;
@@ -204,7 +204,7 @@ export class C4644a1 {
     /** Fills the map list, attaches the button surface to the scroll bar, loads bitmaps; returns 1/0. */
     openScenarioScreen(unused1: any): any {
       G.data_477994.getPrimarySurface();
-      let res: any = this.mapList.scanMapFiles();
+      let res = this.mapList.scanMapFiles();
       if (res === 0) {
         // "Scenarion map list loading failed!"
         appendErrorLog(0x4916c4, 0x1e0);
@@ -223,7 +223,7 @@ export class C4644a1 {
     /** Returns the selected map's display text or name, or "Panic" if nothing is selected. */
     getSelectedMapText(wantDisplayText: any): any {
       const maps = this.mapList;
-      let item: any = maps.iterateMaps(1);
+      let item = maps.iterateMaps(1);
       if (item !== 0) {
         if (item.isSelected() === 0) {
           for (;;) {
@@ -279,7 +279,7 @@ export class C4644a1 {
       }
       // add esp, 0x10.
       // The caller pushes 4 slots (sub_407830 reads only the first two); all pushed values are passed.
-      let surf: any = ddLoadBitmap(directDraw, 0x4916ed, 0, 0);
+      let surf = ddLoadBitmap(directDraw, 0x4916ed, 0, 0);
       this.backgroundSurface = surf;
       if (surf !== 0) {
         surf = ddLoadBitmap(directDraw, 0x4916ff, 0, 0);
@@ -339,7 +339,7 @@ export class C4644a1 {
       if (eax.buttonSurface === 0) {
         return eax;
       }
-      let ebx: any;
+      let ebx;
       for (;;) {
         ebx = backBuffer.bltFast(0, 0, this.backgroundSurface, blitRect, 0);
         if (ebx === 0) break;
@@ -379,7 +379,7 @@ export class C4644a1 {
       eax = this;
       if ((eax.selectedScenario | 0) > 0) {
         // re-read per pass as [esi]
-        let stepY: any = 0;
+        let stepY = 0;
         let stepEnd: any;
         do {
           // BltFast; result unused
@@ -395,8 +395,8 @@ export class C4644a1 {
       if (eax === 0) {
         drawShadowedTextAligned(hdc.get(), G.data_4e3a2c[this.selectedScenario].field_0x0, 0x19a, 0x46, 0x2bc, 0x68, 2);
         // re-read per pass as [esi]
-        let lineOff: any = 0;                                    // byte offset into the record's +0x4 array
-        let textY: any = 0x6d;
+        let lineOff = 0;                                    // byte offset into the record's +0x4 array
+        let textY = 0x6d;
         do {
           const storyLine = G.data_4e3a2c[this.selectedScenario].field_0x4[lineOff >> 2];
           if (storyLine !== 0) {
@@ -438,7 +438,7 @@ export class C4644a1 {
       const mx = lo16u(x);
       const my = lo16u(y);                               // edx is not touched by sub_407800
       const primarySurf = G.data_477994.getPrimarySurface();
-      let eax: any = mx;
+      let eax = mx;
       // x in [ [0x491478], [0x491480] ] and y in [ [0x49147c], [0x491484] ] (jl/jg, signed)
       if (!(eax < ro_i32(0x491478)) && !(eax > ro_i32(0x491480))) {
         eax = my;
@@ -465,7 +465,7 @@ export class C4644a1 {
         }
       }
       const px = eax;
-      let entryPtr: any = 0x491464;                                 // +0xc of button entry 0
+      let entryPtr = 0x491464;                                 // +0xc of button entry 0
       for (;;) {
         // [ebx-0xc] <= x, x <= [ebx-0x4], y >= [ebx-0x8], y <= [ebx] (jg/jl/jg, signed)
         if (!(ro_i32(entryPtr - 0xc) > px) && !(mx > ro_i32(entryPtr - 0x4)) && !(my < ro_i32(entryPtr - 0x8)) &&
@@ -512,11 +512,11 @@ export class C4644a1 {
     /** Forwards mouse move to scroll bar, finds hovered button (-1 none), plays hover sound; returns it. */
     updateHoveredButton(x: any, y: any): any {
       const my = lo16u(y);
-      let hovered: any = -1;
+      let hovered = -1;
       const mx = lo16u(x);
       this.scrollBar.dragThumb(mx, my, 0);
-      let i: any = 0;
-      let entryPtr: any = 0x491464;                                 // +0xc of button entry 0
+      let i = 0;
+      let entryPtr = 0x491464;                                 // +0xc of button entry 0
       do {
         // [ebx-0xc] <= x ([ebp-0x8]), movzx x <= [ebx-0x4], y >= [ebx-0x8], y <= [ebx] (signed)
         if (!(ro_i32(entryPtr - 0xc) > mx) && !(lo16u(x) > ro_i32(entryPtr - 0x4)) && !(my < ro_i32(entryPtr - 0x8)) &&
@@ -542,11 +542,11 @@ export class C4644a1 {
     // the bitmaps (sub_464996, result unused) when both restores succeeded. Returns the first non-zero Restore result, or 0.
     /** Detaches the palette, restores both surfaces and reloads the bitmaps on success. */
     restoreScenarioSurfaces(): any {
-      let esi: any = G.data_477994.getPrimarySurface();
+      let esi = G.data_477994.getPrimarySurface();
       if (esi !== 0) {
         esi.setPalette(0);
       }
-      let surf: any = this.backgroundSurface;
+      let surf = this.backgroundSurface;
       esi = surf.restore();
       if (esi === 0) {
         surf = this.buttonSurface;

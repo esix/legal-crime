@@ -32,7 +32,7 @@ export class CRefItem_48e390 extends CRefItem {
         // and 0x45d0f4 (0) are the arguments of the following virtual call.
         const list = this.world.getCategoryList(0x2);
         // args 4, 0 from 0x45d0f6/0x45d0f4
-        let item: any = list.seek(0x4, 0x0);
+        let item = list.seek(0x4, 0x0);
         if (item !== 0 && this.player !== item) {
             do {
                 item = list.seek(0x5, 0x0);

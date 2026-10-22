@@ -41,17 +41,17 @@ export class CControl_Id01 extends CControl {
     // chunks of <= 0x14 and the start points (+0x754e) into CControl_Id32 chunks of <= 0x1e, and hands
     // each chunk to the world (sub_43b297).
     onAfterIssue(): any {
-      let start: any = 0;                     // upper half of ebx stays 0; only bx changes
+      let start = 0;                     // upper half of ebx stays 0; only bx changes
       if (this.blockRecordCount > start) {
         do {
           const remaining = this.blockRecordCount - start;
           const blockIdx = start;
           if (remaining > 0x14) {
-            let cmd: any = new CControl_Id31().initControlId31(elemPtr(this.blockRecords, blockIdx, 6), 0x14);
+            let cmd = new CControl_Id31().initControlId31(elemPtr(this.blockRecords, blockIdx, 6), 0x14);
             this.world.issueCommand(cmd);
             start = (((start + 0x14) << 16) >> 16);
           } else {
-            let cmd: any = new CControl_Id31().initControlId31(elemPtr(this.blockRecords, start, 6), ((this.blockRecordCount - start) << 16) >> 16);
+            let cmd = new CControl_Id31().initControlId31(elemPtr(this.blockRecords, start, 6), ((this.blockRecordCount - start) << 16) >> 16);
             this.world.issueCommand(cmd);
             start = this.blockRecordCount;
           }
@@ -65,11 +65,11 @@ export class CControl_Id01 extends CControl {
         const remaining = this.startPointCount - start;
         const pointIdx = start;
         if (remaining > 0x1e) {
-          let cmd: any = new CControl_Id32().initControlId32(elemPtr(this.startPoints, pointIdx, 4), 0x1e);
+          let cmd = new CControl_Id32().initControlId32(elemPtr(this.startPoints, pointIdx, 4), 0x1e);
           this.world.issueCommand(cmd);
           start = (((start + 0x1e) << 16) >> 16);
         } else {
-          let cmd: any = new CControl_Id32().initControlId32(elemPtr(this.startPoints, start, 4), ((this.startPointCount - start) << 16) >> 16);
+          let cmd = new CControl_Id32().initControlId32(elemPtr(this.startPoints, start, 4), ((this.startPointCount - start) << 16) >> 16);
           this.world.issueCommand(cmd);
           start = this.startPointCount;
         }
@@ -119,19 +119,19 @@ export class CControl_Id01 extends CControl {
       // (sub_43bd80 reads the count as movsx word [ebp+0xc] — X1 narrow). &this->+0x754e = pointer to element 0 of
       // the embedded 4-byte record array: elemPtr.
       this.world.setStartPositions(elemPtr(this.startPoints, 0, 4), this.startPointCount);
-      let i: any = 0;
+      let i = 0;
       if (this.blockRecordCount > i) {
         do {
           if ((i & 0xffff) <= 0x7f) {
             const rec = this.blockRecords[i];
             const packedPos = pack16(rec.field_0x0, rec.field_0x2);
-            let block: any = new CCityBlock();
+            let block = new CCityBlock();
             block = initCityBlock(block, this.world, packedPos, rec.field_0x4);
             this.world.registerObject(block);
           } else {
             const rec = this.blockRecords[i];
             const packedPos = pack16(rec.field_0x0, rec.field_0x2);
-            let cityBlock: any = new CCityBlock();
+            let cityBlock = new CCityBlock();
             cityBlock = initCityBlock(cityBlock, this.world, packedPos, rec.field_0x4);
             this.world.registerObject(cityBlock);
           }
@@ -206,9 +206,9 @@ export class CControl_Id01 extends CControl {
       // mul edi, low 32 bits
       // operator new(n) @0x4038e7: raw buffer. The original has no NULL check after it (0x4038ec: mov esi, eax).
       const cells = new Uint8Array(Math.imul(this.mapHeight, this.mapWidth) >>> 0);
-      let i: any = 0;
+      let i = 0;
       if (Math.imul(this.mapWidth, this.mapHeight) > i) {
-        let pos: any = 0;                  // index into the buffer
+        let pos = 0;                  // index into the buffer
         do {
           cells[pos] = 0;
           pos++;
@@ -243,7 +243,7 @@ export class CControl_Id01 extends CControl {
         }
         // saved by push/pop around the call
         // call sub_4207e0 (reads word [ebp+8] @0x4207e3 — X1 narrow); cwde; edx += eax
-        let value: any = cellX + lo16s(getBlockTypeWidth(rd16s(frame, 4)));
+        let value = cellX + lo16s(getBlockTypeWidth(rd16s(frame, 4)));
         if (value > this.mapWidth) {
           return 0;
         }
@@ -272,7 +272,7 @@ export class CControl_Id01 extends CControl {
       i = 0;
       if (this.mapWidth > i) {
         do {
-          let value: any = 0;
+          let value = 0;
           if (this.mapHeight > value) {
             do {
               if (cells[(Math.imul(this.mapWidth, value) + i) | 0] === 0) {

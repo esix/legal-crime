@@ -14,11 +14,11 @@ export class CNetMsg_491418 extends CNetMsgBase {
     // Counts (int16, di) the objects of world list 1 with vt+0x18c == this+0x8 and vt+0x54 != 0.
     // Returns 1 if word +0xc > count (signed), else 0.
     isEpisodeEndMet(world: any): any {
-      let aliveCount: any = 0;                                      // only di is used afterwards
+      let aliveCount = 0;                                      // only di is used afterwards
       // (ret 4: pops only the 1 pushed at 0x464062). The dwords 4 and 0 (pushed at 0x464060/0x46405f) stay on the
       // stack and are the stack args of the list call [edx] at 0x464072 (§7a stack-sharing).
       const objList = world.getCategoryList(1);
-      let unit: any = objList.seek(4, 0);
+      let unit = objList.seek(4, 0);
       if (unit !== 0) {
         do {
           if (unit.getUnitType() === this.unitType) {

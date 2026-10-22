@@ -221,7 +221,7 @@ export class CMobileObject extends CMapObject {
         this.stepCountdown = ((this.stepCountdown - 1) << 16) >> 16;
       }
       const spriteId = lo16s(this.getSpriteId());
-      let result: any = this.getAnimationKind();
+      let result = this.getAnimationKind();
       if (lo16s(result) >= 0 || force !== 0) {
         const nextFrame = (this.animFrame + 1) | 0;
         const frameCount = tileSet.getTileFrameCount(spriteId);

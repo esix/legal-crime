@@ -33,7 +33,7 @@ export class CGameObject_Kind8 extends CGameObject {
     // signed word (0x437012: movsx eax, word ptr [ebp+0x8]); ret 4 (@0x437234 / 0x437247).
     // Code 2: per-tick update; code 1: sub_43b354 then return sub_43b340. Other codes return 0.
     onTimerEvent(eventCode: any): any {
-      let res: any = 0;
+      let res = 0;
       const code = lo16s(eventCode);
       if (code === 2) {
         if (this.world.isGameOver() === 0) {
@@ -41,7 +41,7 @@ export class CGameObject_Kind8 extends CGameObject {
           return 0;
         }
         if (this.hasLocalNotice === 0 && this.world.getLocalPlayer() !== 0) {
-          let esi: any = new CControl_Id04();
+          let esi = new CControl_Id04();
           const push_6c = this.world.getSyncPhase();
           // ax-only; callee reads a word
           const push_77 = this.world.getLocalPlayerNumber();
@@ -83,7 +83,7 @@ export class CGameObject_Kind8 extends CGameObject {
           this.world.scheduleEvent(this, 2, periodTime.value);
           // this->hasLocalNotice (+0x18)
           if (this.hasLocalNotice === 0 && this.world.getLocalPlayer() !== 0) {
-            let esi: any = new CControl_Id04();
+            let esi = new CControl_Id04();
             const push_a5 = this.world.getSyncPhase();
             // ax-only; callee reads a word
             const push_b0 = this.world.getLocalPlayerNumber();

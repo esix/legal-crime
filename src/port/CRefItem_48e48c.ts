@@ -58,7 +58,7 @@ export class CRefItem_48e48c extends CRefItem {
         if (packet !== 0) {
             packet.destroy(0x1);
         }
-        let firstChar: any = csbyte(hostBuf, 0);
+        let firstChar = csbyte(hostBuf, 0);
         if (firstChar < 0x30 || firstChar > 0x39) {
             hostEnt = Ordinal_WSOCK32_52(hostBuf);
             if (hostEnt === 0) {

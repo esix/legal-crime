@@ -18,12 +18,12 @@ export class CCommand_Id38 extends CCommand_Id23 {
       const mover = this.actor;
       if (mover) {
         if (mover.isAlive()) {
-          let obj: any = this.actor.getHostObject();
+          let obj = this.actor.getHostObject();
           if (obj.getKind() !== 5) {
             obj = this.actor.getHostObject();
             const occupants = obj.getOccupantList();
             if (occupants) {
-              let boarded: any = 0;
+              let boarded = 0;
               obj = occupants.seek(4, boarded);
               if (obj) {
                 do {

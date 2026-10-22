@@ -82,19 +82,19 @@ export class CControl_Id02Ex extends CControl_Id02 {
         player.applyDifficulty(difficulty);
       }
       if (this.spawnsStartingHq !== 0) {
-        let obj: any = new CHotelHQ().initHotelHQ(this.world, startPosRef.get(), player);
+        let obj = new CHotelHQ().initHotelHQ(this.world, startPosRef.get(), player);
         this.world.registerObject(obj);
-        let firstUnit: any = new CCharacter();
+        let firstUnit = new CCharacter();
         const firstCell = this.world.findFreeRoadCellNearObject(obj);
         firstUnit = firstUnit.initCharacter(this.world, firstCell, 0, player);
         this.world.registerObject(firstUnit);
-        let secondUnit: any = new CCharacter();
+        let secondUnit = new CCharacter();
         const secondCell = this.world.findFreeRoadCellNearObject(obj);
         secondUnit = secondUnit.initCharacter(this.world, secondCell, 1, player);
         this.world.registerObject(secondUnit);
       } else {
         player.setBribePanelEnabled(0);
-        let obj: any = new CNetMsg_491400().initNetMsg491400(player);
+        let obj = new CNetMsg_491400().initNetMsg491400(player);
         this.world.addVictoryCondition(obj);
       }
       return 1;

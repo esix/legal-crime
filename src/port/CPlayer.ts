@@ -54,14 +54,14 @@ export class CPlayer extends CGameObject {
     // vtable slot +0x68 (add income): thiscall (this, s0 = amount), ret 4 (0x430859). Returns the adjusted amount.
     /** Add income to cash after diverting bribe shares into per-body bribe totals and favour points. */
     addIncome(amount: any): any {
-      let arg: any = amount | 0;                                   // [ebp+0x8]
+      let arg = amount | 0;                                   // [ebp+0x8]
       const net = this.netIncome;
       if (net > 0) {
         const bribePool = crtFtol(mul(div(fromInt32(net), fromInt32(this.grossIncome)), fromInt32(arg)));
-        let remaining: any = bribePool;
-        let category: any = 1;                                      // the loop starts at category 1
+        let remaining = bribePool;
+        let category = 1;                                      // the loop starts at category 1
         const poolF32 = toFloat32(fromInt32(bribePool));
-        let leftover: any;
+        let leftover;
         do {
           const i = i16(category);
           // ecx <<= 2
@@ -87,7 +87,7 @@ export class CPlayer extends CGameObject {
     spendMoney(amount: any): any {
       const oldCash = this.cash;
       const msgPos = ro_i32(0x4887a4);
-      let doSub: any;
+      let doSub;
       if (this.canAfford(amount) !== 0) {
         doSub = 1;
       } else if (this.isAlive() === 0) {
@@ -118,7 +118,7 @@ export class CPlayer extends CGameObject {
     /** True if the player owns any unit that is not a Cadillac (type 7). */
     hasGangsters(): any {
       const list = this.world.getCategoryList(1);
-      let unit: any = list.seek(4, 0);
+      let unit = list.seek(4, 0);
       if (unit === 0) {
         return 0;
       }
@@ -137,7 +137,7 @@ export class CPlayer extends CGameObject {
     // vtable slot +0x70 (can-afford): thiscall (this, s0 = amount), ret 4. (cash - amount) >= -200000.
     /** True if cash minus amount stays at or above -200000. */
     canAfford(amount: any): any {
-      let balance: any = (this.cash - amount) | 0;
+      let balance = (this.cash - amount) | 0;
       if (balance >= 0) {
         return 1;
       }
@@ -189,7 +189,7 @@ export class CPlayer extends CGameObject {
     onTimerEvent(eventCode: any): any {
       const code = lo16u(eventCode);
       if (code === 0x66) {
-        let debt: any = this.cash;
+        let debt = this.cash;
         if (debt < 0) {
           debt = (-debt) | 0;
           const payment = crtFtol(div(fromInt32(debt), fromDouble(ro_f32(0x4887a8))));
@@ -268,8 +268,8 @@ export class CPlayer extends CGameObject {
     // eax at return = cwde of the last sub_43c113 result (0x430e1c); nothing writes eax after it.
     /** Recompute income, salaries, net cash flow, per-category income, market share and multipliers. */
     recomputeEconomy(): any {
-      let net: any = 0;
-      let idx: any = 0;
+      let net = 0;
+      let idx = 0;
       do {
         this.categoryIncome[i16(idx)] = 0;
         this.categoryBuildingCount[i16(idx)] = 0;
@@ -277,8 +277,8 @@ export class CPlayer extends CGameObject {
       } while (idx < 0x5);
       this.salaryExpenses = 0;
       this.grossIncome = 0;
-      let list: any = this.world.getCategoryList(1);
-      let item: any = list.seek(4, 0);
+      let list = this.world.getCategoryList(1);
+      let item = list.seek(4, 0);
       if (item !== 0) {
         // register/stack-local &salaryExpenses (+0x1c)
         do {
@@ -368,7 +368,7 @@ export class CPlayer extends CGameObject {
       this.categoryIncomeMultiplier[4] = toFloat32(fromInt32(1));
       idx = 1;
       // register-local &world (+0x8)
-      let level: any = 0;
+      let level = 0;
       do {
         if (this.isRumourActive() !== 0) {
           this.categoryIncomeMultiplier[i16(idx)] = toFloat32(mul(fromDouble(ro_f32(0x4887ac)), fromDouble(this.categoryIncomeMultiplier[i16(idx)])));
@@ -390,8 +390,8 @@ export class CPlayer extends CGameObject {
     // s0 / s1 are scalar out-params (mem.js ref/localRef, written with .set). Returns eax = [ecx+0x48817c] (0x431064).
     /** Piecewise-linear lookups: heat from gross income and relief from police bribes total. */
     getHeatFactors(incomeHeatOut: any, policeReliefOut: any): any {
-      let tier: any = 0;
-      let ecx: any = this.grossIncome;
+      let tier = 0;
+      let ecx = this.grossIncome;
       if (ecx > ro_i32(0x488154)) {
         // register-local compare base
         do {
@@ -400,9 +400,9 @@ export class CPlayer extends CGameObject {
         } while (ecx < this.grossIncome);
       }
       ecx = tier << 3;
-      let tierBase: any = ro_i32(0x48814c + ecx);
-      let diff: any = (this.grossIncome - tierBase) | 0;
-      let st0: any = mul(fromDouble(ro_f32(0x488158 + ecx)), fromInt32(diff));
+      let tierBase = ro_i32(0x48814c + ecx);
+      let diff = (this.grossIncome - tierBase) | 0;
+      let st0 = mul(fromDouble(ro_f32(0x488158 + ecx)), fromInt32(diff));
       diff = (ro_i32(0x488154 + ecx) - tierBase) | 0;
       st0 = div(st0, fromInt32(diff));
       st0 = add(st0, fromDouble(ro_f32(0x488150 + ecx)));
@@ -438,7 +438,7 @@ export class CPlayer extends CGameObject {
       // UNVERIFIED: no range check in the original (literal index, §7b). Rows 0..0x35 of 0x488268 (0x488268..0x4884ef)
       // all hold category 1..4, inside the 5-element arrays; only an s0 > 0x35 (the bytes from 0x4884f0 on are other
       // data) would index past bribeTotals (+0xa4) / favourPoints (+0xb8).
-      let result: any;
+      let result;
       if (minTotal > this.bribeTotals[category]) {
         result = 0;
       } else {
@@ -481,7 +481,7 @@ export class CPlayer extends CGameObject {
     // (no instruction after 0x431156 writes eax).
     /** Store the relation value toward another player in the 16-entry table. */
     setRelation(otherPlayer: any, relation: any): any {
-      let idx: any = 0;
+      let idx = 0;
       if (otherPlayer === 0) {
         return; // eax not set: original returns caller's stale eax (0x431184: ret 8)
       }
@@ -513,7 +513,7 @@ export class CPlayer extends CGameObject {
     // Returns 3 for NULL, 0 for self, the stored value if present, 1 if absent.
     /** Return relation toward another player: 3 for none, 0 for self, stored or 1. */
     getRelation(otherPlayer: any): any {
-      let idx: any = 0;
+      let idx = 0;
       if (otherPlayer === 0) {
         return 0x3;
       }
@@ -548,7 +548,7 @@ export class CPlayer extends CGameObject {
     canOpenBusiness(businessType: any): any {
       const rowOffset = Math.imul(businessType, 0x30);
       const rowAddr = (rowOffset + 0x4862dc) | 0;     // VA of the table dword (read-only image table, _globals.md 0x4862dc)
-      let allowed: any;
+      let allowed;
       L: {
         if (ro_i32(rowAddr) === 0) {
           if (getBusinessValueTier(businessType) === 0) { allowed = 1; break L; }
@@ -633,13 +633,13 @@ export class CPlayer extends CGameObject {
       const shareOut = localRef(0);          // [ebp-0x134] float out-param of vt+0xa4
       // int16 loop counter
       // register-local; world is reloaded from world (+0x8) below
-      let slot: any = 7;
+      let slot = 7;
       do {
         const slotIdx = slot;
         const byteOff = slotIdx << 2;
         const codeAddr = 0x4887b4 + byteOff;     // VA of the event-code entry (read-only int32[8] 0x4887b4)
         if (this.hasFavoursFor(ro_i32(codeAddr)) !== 0) {
-          let fire: any;
+          let fire;
           const never = neverTime.setValue(-1).field_0x0;
           // = &this->skillEffectTimes (+0x1b0)[i]
           const lastTime = this.skillEffectTimes[slotIdx];
@@ -648,7 +648,7 @@ export class CPlayer extends CGameObject {
           } else {
             // (this dword stays on the stack as sub_420b10's 2nd cdecl arg, cleaned at 0x43160d)
             const now = this.world.copyGameTimeTo(nowTime).field_0x0;
-            let t: any = getMinutesPerDay();
+            let t = getMinutesPerDay();
             const days = ro_i16(0x4887d4 + 2 * slotIdx);
             t = Math.imul(t, days) >>> 0;  // mul: low dword of the unsigned product
             const delay = delayTime.setValue(t).field_0x0;
@@ -674,7 +674,7 @@ export class CPlayer extends CGameObject {
                 if (lo16u(players.field_0x4.getCount()) === 1) {
                   return;                   // eax not set: original returns caller's stale eax
                 }
-                let count: any = 0;
+                let count = 0;
                 let edi: any = 0;
                 // CRT clock(), crt-library.md: GetTickCount - startup tick
                 const rnd = ((clock() | 0) % 0x14 + 0x14) | 0;
@@ -692,7 +692,7 @@ export class CPlayer extends CGameObject {
                   } while (count < skipCount);
                 }
                 const buildings = this.world.getCategoryList(0);
-                let item: any = buildings.seek(4, 0);
+                let item = buildings.seek(4, 0);
                 if (item === 0) {
                   return;                   // eax not set: original returns caller's stale eax
                 }
@@ -725,7 +725,7 @@ export class CPlayer extends CGameObject {
               case 0x431744: {
                 // ---- 0x431744 (code 8) ----
                 const edi = this.world.getCategoryList(2);
-                let item: any = edi.seek(4, 0);
+                let item = edi.seek(4, 0);
                 playGameSound(0x15, 0);
                 if (item === 0) {
                   return;                   // eax not set: original returns caller's stale eax
@@ -750,7 +750,7 @@ export class CPlayer extends CGameObject {
               case 0x4317ec: {
                 // ---- 0x4317ec (code 9) ----
                 const edi = this.world.getCategoryList(2);
-                let item: any = edi.seek(4, 0);
+                let item = edi.seek(4, 0);
                 playGameSound(0x15, 0);
                 if (item === 0) {
                   return;                   // eax not set: original returns caller's stale eax
@@ -775,7 +775,7 @@ export class CPlayer extends CGameObject {
               case 0x431894: {
                 // ---- 0x431894 (code 10) ----
                 const playerList = this.world.getCategoryList(2);
-                let rival: any = playerList.seek(4, 0);
+                let rival = playerList.seek(4, 0);
                 playGameSound(0x15, 0);
                 if (rival === 0) {
                   return;                   // eax not set: original returns caller's stale eax
@@ -784,10 +784,10 @@ export class CPlayer extends CGameObject {
                 for (;;) {
                   const player = rival;
                   if (player !== this && player.isAlive() !== 0) {
-                    let gangSize: any = 0;
+                    let gangSize = 0;
                     // (ret 4; 4 and 0 stay for [edx])
                     const edi = this.world.getCategoryList(1);
-                    let item: any = edi.seek(4, 0);
+                    let item = edi.seek(4, 0);
                     if (item !== 0) {
                       do {
                         if (item.isAlive() !== 0 && item.getUnitType() !== 7 &&
@@ -815,7 +815,7 @@ export class CPlayer extends CGameObject {
               case 0x431989: {
                 // ---- 0x431989 (code 11) ----
                 const edi = this.world.getCategoryList(2);
-                let item: any = edi.seek(4, 0);
+                let item = edi.seek(4, 0);
                 playGameSound(0x15, 0);        // cleaned at 0x4319be
                 // CRT clock(), crt-library.md: GetTickCount - startup tick
                 const category = ((clock() | 0) % 4 + 1) | 0;
@@ -850,7 +850,7 @@ export class CPlayer extends CGameObject {
                 if (lo16u(players.field_0x4.getCount()) === 1) {
                   return;                   // eax not set: original returns caller's stale eax
                 }
-                let count13: any = 0;
+                let count13 = 0;
                 let edi: any = 0;
                 // CRT clock(), crt-library.md: GetTickCount - startup tick
                 const rnd = ((clock() | 0) % 0x14 + 0x14) | 0;
@@ -868,7 +868,7 @@ export class CPlayer extends CGameObject {
                   } while (count13 < skip13);
                 }
                 const units = this.world.getCategoryList(1);
-                let item: any = units.seek(4, 0);
+                let item = units.seek(4, 0);
                 if (item === 0) {
                   return;                   // eax not set: original returns caller's stale eax
                 }
@@ -908,7 +908,7 @@ export class CPlayer extends CGameObject {
                 // ---- 0x431b80 (code 15) ----
                 // (ret 4; 4 and 0 stay for [edx])
                 const edi = this.world.getCategoryList(0);
-                let item: any = edi.seek(4, 0);
+                let item = edi.seek(4, 0);
                 while (item !== 0) {
                   if (item.getKind() === 9 && item.getRelation() !== 1 &&
                       this.getRelation(item.getOwner()) === 1) {
@@ -943,9 +943,9 @@ export class CPlayer extends CGameObject {
     // GetKind 0 and vt+0x1a8 == 4 (16-bit `inc di`).
     /** Return 1 plus number of owned buildings of business kind 4 (HQ-capable). */
     countBases(): any {
-      let count: any = 1;
+      let count = 1;
       const list = this.world.getCategoryList(0);
-      let entry: any = list.seek(4, 0);
+      let entry = list.seek(4, 0);
       while (entry !== 0) {
         if (entry.getKind() === 0 && entry.getBusinessCategory() === 4 && entry.getOwner() === this) {
           count = setLo16(count, count + 1);      // 16-bit; upper half of edi kept
@@ -962,7 +962,7 @@ export class CPlayer extends CGameObject {
       // a 32-bit push of the u16 field; the callee CWorld vt+0x4 (sub_43ab22)
       // reads only the low word (Players.md Q1; _layouts.json overlap "i32-arg16": narrow read)
       const world = this.world;
-      let hq: any = world.getObjectById(this.cachedHqId);
+      let hq = world.getObjectById(this.cachedHqId);
       if (hq !== 0 && hq.isAlive() !== 0 && hq.getOwner() === this) {
         if (hq.getCurrentCommand() === 0) {
           return hq;
@@ -974,7 +974,7 @@ export class CPlayer extends CGameObject {
       }
       const esi = this.world.getCategoryList(0);
       hq = esi.seek(4, 0);
-      let found: any = false;
+      let found = false;
       while (hq !== 0) {
         if (hq.getOwner() === this && hq.getKind() === 9) {
           if (hq.getCurrentCommand() === 0) { found = true; break; }
@@ -1020,7 +1020,7 @@ export class CPlayer extends CGameObject {
       // UNVERIFIED: original can overflow the 0x98-byte buffer [ebp-0x9c] here (X8, unbounded sprintf).
       const msgBuffer = new Int8Array(0x98);
       const progressRef = localRef(0);            // [ebp-0x4] float out-param of vt+0xf0
-      let button: any = 6;
+      let button = 6;
       do {
         clearGameHudButton(button);
         button = (button + 1) | 0;
@@ -1036,8 +1036,8 @@ export class CPlayer extends CGameObject {
       if ((sw & 0x400) !== 0) {             // jp: PF (C2) set -> unordered
         return;                             // eax not set: original returns caller's stale eax
       }
-      let priceText: any = formatNumberWithSpaces(ro_i32(0x48850c));
-      let fmt: any = G.data_4a0cc0.getString(0x14, 0x11);
+      let priceText = formatNumberWithSpaces(ro_i32(0x48850c));
+      let fmt = G.data_4a0cc0.getString(0x14, 0x11);
       // sprintf; cleaned at 0x43206c
       sprintf(msgBuffer, fmt, priceText);
       setGameHudButton(0, 6, 0x3a, msgBuffer, 0x62);
@@ -1127,7 +1127,7 @@ export class CPlayer extends CGameObject {
     // sub_43251a, sub_432544, sub_43256e, sub_432598 (Players.md §5) are its case bodies, ported inline here.
     /** Post a recruit command on the HQ for the unit type of recruit-menu slot 0..8. */
     orderRecruit(slot: any): any {
-      let res: any = this.isAlive();
+      let res = this.isAlive();
       if (res === 0) {
         return res;
       }
@@ -1143,7 +1143,7 @@ export class CPlayer extends CGameObject {
       // read-only jump table, contents in the file header
       // Every case: operator new(0x38); if non-NULL, CCommand_Id22 ctor sub_4274b5(p, world, edi, id);
       // then CWorld sub_43b297(world, p); jmp 0x4325c0 (eax = sub_43b297's result).
-      let id: any;
+      let id;
       switch (ro_u32(0x48881c + 4 * slotIdx)) {
         case 0x432439: id = 0x0; break;     // ---- 0x432439 (fragment sub_432439): 0x432449: push 0
         case 0x432466: id = 0x1; break;     // ---- 0x432466 (fragment sub_432466): 0x432476: push 1
@@ -1156,7 +1156,7 @@ export class CPlayer extends CGameObject {
         case 0x432598: id = 0xb; break;     // ---- 0x432598 (fragment sub_432598): 0x4325a8: push 0xb
       }
       // (each fragment, e.g. 0x432439..0x432461:)
-      let cmd: any = new CCommand_Id22().initCommandId22(this.world, hq, id);  // decision X2 (ctor sub_4274b5 = CCommand_Id22)
+      let cmd = new CCommand_Id22().initCommandId22(this.world, hq, id);  // decision X2 (ctor sub_4274b5 = CCommand_Id22)
       return this.world.issueCommand(cmd);
     }
 
@@ -1193,7 +1193,7 @@ export class CPlayer extends CGameObject {
       const timePtr = new CPtr();   // [ebp-0x4] stack CPtr (decision X2 / X3)
       const gameTime = this.world.copyGameTimeTo(timePtr);
       const now = gameTime.getValue();
-      let raidEnd: any = Math.imul(getBaseTimeInterval(), 0x1e);
+      let raidEnd = Math.imul(getBaseTimeInterval(), 0x1e);
       raidEnd = (raidEnd + this.fbiRaidStartTime) | 0;
       return ((now | 0) < raidEnd) ? 1 : 0;
     }
@@ -1205,11 +1205,11 @@ export class CPlayer extends CGameObject {
     getFbiRaidProgress(out: any): any {
       const timePtr = new CPtr();   // [ebp-0x4] stack CPtr (decision X2 / X3)
       const gameTime = this.world.copyGameTimeTo(timePtr);
-      let elapsed: any = gameTime.getValue();
+      let elapsed = gameTime.getValue();
       elapsed = (elapsed - this.fbiRaidStartTime) | 0;
       // (double)(uint32)eax in EDX:EAX; fld qword EDX:EAX
-      let st0: any = crtLoadDouble(crtUint32ToDouble(elapsed));
-      let ratio: any = toDouble(st0);
+      let st0 = crtLoadDouble(crtUint32ToDouble(elapsed));
+      let ratio = toDouble(st0);
       const sw1 = fcomSW(st0, fromInt32(0));
       if (!((sw1 & 0x100) === 0) && !((sw1 & 0x400) !== 0)) {
         out.set(toDouble(fromInt32(0)));
@@ -1283,7 +1283,7 @@ export class CPlayer extends CGameObject {
       postGameMessage(0, msgParam, msgBuffer);
       // The dwords 4 and 0 stay on the stack and are the stack args of the list call [edx] (§7a stack-sharing).
       const list = this.world.getCategoryList(1);
-      let entry: any = list.seek(4, 0);
+      let entry = list.seek(4, 0);
       if (entry !== 0) {
         do {
           if (entry.isAlive() !== 0 && entry.getUnitType() !== 7 && entry.getOwner() === this) {
@@ -1313,8 +1313,8 @@ export class CPlayer extends CGameObject {
       const fmt = G.data_4a0cc0.getString(0x14, 0x1d);
       sprintf(msgBuffer, fmt, name);
       postGameMessage(0, msgParam, msgBuffer);
-      let list: any = this.world.getCategoryList(1);
-      let entry: any = list.seek(4, 0);
+      let list = this.world.getCategoryList(1);
+      let entry = list.seek(4, 0);
       if (entry !== 0) {
         do {
           if (entry.isAlive() !== 0 && entry.getUnitType() !== 7 && entry.getOwner() === this) {
@@ -1360,9 +1360,9 @@ export class CPlayer extends CGameObject {
     // vtable slot +0x11c; fastcall (ecx = this), plain ret (0x432a9d). +0xa4[i] = ftol(+0xa4[i] * 0.75), i = 0..4, i != 3.
     /** Reduce cumulative bribe totals by 25% for every body except the senate. */
     cutBribeTotals(): any {
-      let category: any = 0;
+      let category = 0;
       const totals = this.bribeTotals;           // register-local array base
-      let result: any;
+      let result;
       do {
         if (lo16s(category) !== 3) {
           const idx = lo16s(category);
@@ -1568,7 +1568,7 @@ export class CPlayer extends CGameObject {
       this.auxFlag = 1;
       this.alive = 1;
       this.playerIndex = lo16s(index);
-      let i: any = 0;
+      let i = 0;
       do {
         this.bribeShares[i16(i)] = toFloat32(fromInt32(0));
         this.bribeTotals[i16(i)] = 0;

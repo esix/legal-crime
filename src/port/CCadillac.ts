@@ -41,7 +41,7 @@ export class CCadillac extends CCharacter {
         return 0;
       }
       // for (dx = 0; dx < 4 (jb); dx++) if (dword [ebx + 4*dx + 0xfc] == 0) return 1
-      for (let slot: any = 0; slot < 0x4; slot = (slot + 1) & 0xffff) {
+      for (let slot = 0; slot < 0x4; slot = (slot + 1) & 0xffff) {
         if (this.passengers[slot] === 0) {
           return 1;
         }
@@ -57,7 +57,7 @@ export class CCadillac extends CCharacter {
         return 0;
       }
       // for (bx = 0; bx < 4 (jb); bx++)
-      for (let slot: any = 0; slot < 0x4; slot = (slot + 1) & 0xffff) {
+      for (let slot = 0; slot < 0x4; slot = (slot + 1) & 0xffff) {
         if (this.passengers[slot] === 0) {
           // call [vt+0x12c] (GetHost, pops nothing: the pushed edi stays on
           // the stack as the argument of the following vt+0x84 call)
@@ -145,7 +145,7 @@ export class CCadillac extends CCharacter {
       const tgt = ro_u32(0x4852d8 + 4 * cmd);
       switch (tgt) {
         case 0x42f10a: {                      // ---- 0x42f10a (fragment sub_42f10a), table entry 9 ----
-          let command: any = new CCommand_Id24().initCommandId24(this.world, this, cmd);   // decision X2 (ctor sub_428752 = CCommand_Id24)
+          let command = new CCommand_Id24().initCommandId24(this.world, this, cmd);   // decision X2 (ctor sub_428752 = CCommand_Id24)
           return this.world.issueCommand(command);
         }
         case 0x42f131:                        // table entries 0-8
@@ -171,7 +171,7 @@ export class CCadillac extends CCharacter {
       if (lo16s(commandId) !== 0) {
         return result;
       }
-      let command: any = new CCommand_Id23().initCommandId23(this.world, target, this, 0);   // decision X2 (ctor sub_4284b0 = CCommand_Id23)
+      let command = new CCommand_Id23().initCommandId23(this.world, target, this, 0);   // decision X2 (ctor sub_4284b0 = CCommand_Id23)
       return this.world.issueCommand(command);
     }
 
@@ -179,8 +179,8 @@ export class CCadillac extends CCharacter {
     // vtable slot +0x204 (passenger count); fastcall (this), plain ret. Returns the number of non-null passengers.
     /** Returns the number of occupied passenger seats (0..4). */
     getPassengerCount(): any {
-      let count: any = 0;
-      let slot: any = 0;
+      let count = 0;
+      let slot = 0;
       do {
         if (this.passengers[slot] !== 0) {
           count = (count & 0xffff0000) | ((count + 1) & 0xffff);
@@ -237,7 +237,7 @@ export class CCadillac extends CCharacter {
     // Returns vt[0x200]'s eax.
     onDestroyed(killer: any): any {
       const host = this.getHostObject();
-      let toC9: any = false;
+      let toC9 = false;
       if (host.isVisible() !== 0) {
         toC9 = true;
       // esi is not NULL-checked here
@@ -259,7 +259,7 @@ export class CCadillac extends CCharacter {
       this.world.scheduleEvent(this, 0x6, due);
       this.actionState = 0xc;
       this.animFrame = 0;
-      let to3f: any = true;
+      let to3f = true;
       if (killer) {
         if (killer.getKind() === 0x5) {
           if (killer.getUnitType() === 0x3) {
@@ -298,7 +298,7 @@ export class CCadillac extends CCharacter {
       // word only (mov si, word [ebp+8] @0x438717). -(int16)s0 is passed.
       const delta = (-lo16s(amount)) | 0;
       // for (bx = 0; bx < 4 (jb); bx++)
-      for (let slot: any = 0; slot < 0x4; slot = (slot + 1) & 0xffff) {
+      for (let slot = 0; slot < 0x4; slot = (slot + 1) & 0xffff) {
         const occupant = this.passengers[slot];
         if (occupant) {
           const target = this.passengers[slot];
@@ -315,7 +315,7 @@ export class CCadillac extends CCharacter {
     /** Drops every live passenger at the car's host cell and clears seats. */
     unloadPassengers(): any {
       // for (di = 0; di < 4 (jb); di++)
-      for (let slot: any = 0; slot < 0x4; slot = (slot + 1) & 0xffff) {
+      for (let slot = 0; slot < 0x4; slot = (slot + 1) & 0xffff) {
         const passenger = this.passengers[slot];
         if (!passenger) continue;
         if (passenger.isAlive() === 0) continue;
@@ -375,7 +375,7 @@ export class CCadillac extends CCharacter {
     // vtable slot +0x11c; fastcall (this), plain ret. Returns 1 if any live passenger's vt+0x11c is non-zero,
     // otherwise the CCharacter implementation sub_42e454(this).
     isUnderAttack(): any {
-      for (let slot: any = 0; slot < 0x4; slot = (slot + 1) & 0xffff) {
+      for (let slot = 0; slot < 0x4; slot = (slot + 1) & 0xffff) {
         const passenger = this.passengers[slot];
         if (!passenger) continue;
         if (passenger.isAlive() === 0) continue;
@@ -459,10 +459,10 @@ export class CCadillac extends CCharacter {
       // its own host @0x42408f) for mobiles; +0x40 is written only by the ctor (0, @0x40280a) and slot +0x13c
       // sub_402b90 @0x402b9d, whose live callers pass a CCityBlock (0x4204ae, 0x43aad3). Full proof: CCharacter_part4.js
       // sub_42d8d0 at 0x42e2f2. A NULL block faults at the vtable load above in the original and throws here.
-      let toCe: any;
+      let toCe;
       const rightX = hi16s(rectXs);
-      let lhs: any = rightX - lo16s(this.mobileCellPos);
-      let rhs: any = hi16s(rectYs) - hi16s(this.mobileCellPos);
+      let lhs = rightX - lo16s(this.mobileCellPos);
+      let rhs = hi16s(rectYs) - hi16s(this.mobileCellPos);
       if (lhs > rhs) {
         lhs = (lhs + rhs) | 0;
         rhs = rightX - lo16s(rectXs);
@@ -498,7 +498,7 @@ export class CCadillac extends CCharacter {
       this.initCharacter(world, host, 0x5, player);
       setClass(this, CCadillac);
       // for (bx = 0; bx < 4 (jb, unsigned 16-bit); bx++) dword [esi + 4*bx + 0xfc] = 0
-      for (let slot: any = 0; slot < 0x4; slot = (slot + 1) & 0xffff) {
+      for (let slot = 0; slot < 0x4; slot = (slot + 1) & 0xffff) {
         this.passengers[slot] = 0;
       }
       return this;

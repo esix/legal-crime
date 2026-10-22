@@ -83,7 +83,7 @@ export class CPtr {
         const t0 = getWeekLengthMinutes();
         const v = this.value;
         const d = getWeekLengthMinutes();
-        let q: any = udiv32(v, d, 0x402d4d);
+        let q = udiv32(v, d, 0x402d4d);
         q = (q + 1) | 0;
         const prod = Math.imul(t0, q) >>> 0;
         return outPtr.setValue(prod);

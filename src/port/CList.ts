@@ -44,7 +44,7 @@ export class CList {
     // CList destroy: walk from head, unlink and delete each node. __fastcall (ecx = this), plain ret.
     /** Unlinks and deletes every node starting from the head. */
     destroyList(): any {
-        let node: any = this.head;
+        let node = this.head;
         if (node !== 0) {
             do {
                 const next = node.getNext();
@@ -136,7 +136,7 @@ export class CList {
     // Returns 0xa if the node allocation fails, else 1.
     /** Wraps item in a new node and links it (4 front, 5 after, 6 before cursor, 7 sorted, 8 back). */
     insertItem(mode: any, item: any): any {
-        let cur: any = item;
+        let cur = item;
         let node: any = new CListNode();
         const key = cur.getSortKey();
         node = node.initListNode(9, cur, key);
@@ -196,7 +196,7 @@ export class CList {
                         // UNVERIFIED: the keys (vt[4] results, 0 for every CRefItem vtable here) are passed to strcmp
                         // as char*; strcmp(0, 0) reads address 0 in the original. Ported literally.
                         if (strcmp(k0, k1) < 0) {
-                            let r: any;
+                            let r;
                             do {
                                 cur = cur.getNext();
                                 if (cur === 0) {
@@ -317,7 +317,7 @@ export class CList {
     // Appends item s0 (sub_41f3e0 mode 8); if that does not return 1, deletes the item (vt+0(1)).
     /** Appends item at the tail (mode 8); deletes the item if insertion fails. */
     appendOrDeleteItem(item: any): any {
-      let res: any = this.insertItem(8, item);
+      let res = this.insertItem(8, item);
       if ((res & 0xffff) !== 1) {
         if (item !== 0) {
           res = item.destroy(1);
@@ -340,8 +340,8 @@ export class CList {
     // __fastcall (ecx = CList, +0x288 list): unlink and delete every head node. Plain ret.
     /** Repeatedly unlinks the head node and deletes its item until the list is empty. */
     deleteAllItems(): any {
-        let res: any = this.navigate(4);
-        let first: any = res;
+        let res = this.navigate(4);
+        let first = res;
         if (first !== 0) {
             do {
                 this.removeCurrent();

@@ -84,7 +84,7 @@ export class C43c7f0 {
     destroyGameEndScreen(): any {
       const primarySurf = G.data_477994.getPrimarySurface();
       G.data_477994.setFocusedWidget(0);
-      let surf: any = this.backgroundSurface;
+      let surf = this.backgroundSurface;
       if (surf !== 0) {
         surf.release();
         this.backgroundSurface = 0;
@@ -248,10 +248,10 @@ export class C43c7f0 {
     /** Drains network messages and draws background, button, animation, chat log and history graphs. */
     drawScreen(): any {
       const backBuffer = G.data_477994.getBackBuffer();
-      let logY: any = 5;                                     // message log y
-      let graphMin: any = 0;
-      let graphMax: any = 0xa;
-      let playerListY: any = 0;                                     // player list y
+      let logY = 5;                                     // message log y
+      let graphMin = 0;
+      let graphMax = 0xa;
+      let playerListY = 0;                                     // player list y
       // comm object, APP+0xe0
       const commObj = G.data_477994.getCommObject();
       // CAppStats, APP+0xe8b8
@@ -287,7 +287,7 @@ export class C43c7f0 {
       if (this.buttonSurface === 0) {
         return this;
       }
-      let value: any;
+      let value;
       for (;;) {
         value = backBuffer.bltFast(0, 0, this.backgroundSurface, srcRect, 0);
         if (value === 0) break;
@@ -402,7 +402,7 @@ export class C43c7f0 {
       if (hr !== 0) {
         return hr;
       }
-      let cur: any = msgLog.iterateMessages(msgKindRef, 1);
+      let cur = msgLog.iterateMessages(msgKindRef, 1);
       if (cur !== 0) {
         do {
           value = (msgKindRef.get() - 2) | 0;
@@ -506,8 +506,8 @@ export class C43c7f0 {
       drawShadowedTextAligned(hdcRef.get(), numBuf, 0xee, 0x1c2, 0x50, 0xc8, 2);
       sprintf(numBuf, 0x48d585, graphMax);
       drawShadowedTextAligned(hdcRef.get(), numBuf, 0xee, 0xb4, 0x50, 0xc8, 2);
-      let pen: any = CreatePen(0, 0, 0x2848c7b);
-      let oldPen: any = SelectObject(hdcRef.get(), pen);
+      let pen = CreatePen(0, 0, 0x2848c7b);
+      let oldPen = SelectObject(hdcRef.get(), pen);
       MoveToEx(hdcRef.get(), 0xf1, 0xb9, 0);
       LineTo(hdcRef.get(), 0xf1, 0x1d1);
       const st_max = fromInt32(graphMax);
@@ -519,7 +519,7 @@ export class C43c7f0 {
       // follows the fst at 0x43d43f; the read at 0x43d93a follows the store selected by this+0x78 (0x43d905 / 0x43d929 /
       // 0x43d937), and this+0x78 is always 0, 1 or 2 (written only at 0x43c87b = 0 and 0x43dc41..0x43dc94 = 0/1/2;
       // UIObjectsSmall.md C43c7f0 +0x78); the reads at 0x43db04 / 0x43db1b follow the fst at 0x43da5e / 0x43daaa / 0x43daeb.
-      let lineY: any = 0;
+      let lineY = 0;
       // pops both sprintf calls
       if (graphMin < 0 && graphMax > 0) {
         // slots s6..s4 of sub_41a648, §7a
@@ -561,8 +561,8 @@ export class C43c7f0 {
         // inc ecx → 0 if comm object NULL, else 1
         const hasComm = (commObj === 0) ? 0 : 1;          // CF = (ptr <u 1) = (ptr == NULL)
         // legend row y
-        let legendY: any = (Math.imul(cur, 0xf) + 0xbb) | 0;
-        let penStyle: any;
+        let legendY = (Math.imul(cur, 0xf) + 0xbb) | 0;
+        let penStyle;
         do {
           if (cur < 0xb) {
             penStyle = 0;
@@ -608,7 +608,7 @@ export class C43c7f0 {
           if (this.graphMode === 2) {
             lineY = unitRefY;
           }
-          let sw: any = fcomSW(fromDouble(lineY), fromDouble(ro_f64(0x48d5b4)));
+          let sw = fcomSW(fromDouble(lineY), fromDouble(ro_f64(0x48d5b4)));
           if ((sw & 0x100) !== 0 && (sw & 0x400) === 0) {
             lineY = ro_f64(0x48d5b4);
           }
@@ -620,14 +620,14 @@ export class C43c7f0 {
           MoveToEx(hdcRef.get(), 0xf2, startY, 0);
           value = 0;
           if ((stats.getCounter(1) | 0) > value) {
-            let sampleX: any = 0xfa;
+            let sampleX = 0xfa;
             do {
               // switch 0 / 1 / 2 (else 0x43db33)
               const plotMode = this.graphMode;
               if (plotMode === 0 || plotMode === 1 || plotMode === 2) {
                 //   fstp tbyte [ebp-0x14]; call sub_43de10 / sub_43de40 / sub_43de70 (s0 = row edi, s1 = column ebx)
                 const baseY = fromDouble(ro_f64(0x48d59c));  // [ebp-0x14] tbyte: kept as the X87 object
-                let sampleVal: any;                               // [ebp-0xc4]: mov [ebp-0xc4], eax
+                let sampleVal;                               // [ebp-0xc4]: mov [ebp-0xc4], eax
                 if (plotMode === 0) {
                   sampleVal = stats.getIncomeSample(cur, value);
                 } else if (plotMode === 1) {
@@ -741,8 +741,8 @@ export class C43c7f0 {
     // The `push eax` @0x43dcc3 only reserves the local [ebp-0x4]; eax is not a param.
     /** Sets the hovered-button state from the point, playing a sound when entering the button. */
     handleMouseMove(x: any, y: any): any {
-      let hovered: any = -1;
-      let coord: any = lo16u(x);
+      let hovered = -1;
+      let coord = lo16u(x);
       if (coord >= ro_i32(0x48d4a4)) {
         if (coord <= ro_i32(0x48d4ac)) {
           coord = lo16u(y);
@@ -774,7 +774,7 @@ export class C43c7f0 {
         // text buffer read through cbyte, §12b
         if (cbyte(input.getText(), 0) !== 0) {
           if (commObj !== 0) {
-            let packet: any = new CPacket().initPacket(); // CPacket ctor
+            let packet = new CPacket().initPacket(); // CPacket ctor
             if (packet !== 0) {
               const chatText = input.getText();
               const playerName = G.data_477994.getConfig().getPlayerName();
@@ -807,8 +807,8 @@ export class C43c7f0 {
     // Returns the first non-zero Restore result, or 0.
     /** Restores the three lost DirectDraw surfaces and reloads them when all succeed. */
     restoreSurfaces(): any {
-      let surf: any = this.backgroundSurface;
-      let hr: any = surf.restore();
+      let surf = this.backgroundSurface;
+      let hr = surf.restore();
       if (hr === 0) {
         surf = this.buttonSurface;
         hr = surf.restore();

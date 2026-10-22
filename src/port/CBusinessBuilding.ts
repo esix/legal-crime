@@ -81,7 +81,7 @@ export class CBusinessBuilding extends CStaticObject {
       this.world.scheduleEvent(this, 2, due);
       const now3 = this.world.copyGameTimeTo(nowTmp3).value;
       this.world.scheduleEvent(this, 4, now3);
-      let result: any = this.world.addToCategoryList(this, 0);
+      let result = this.world.addToCategoryList(this, 0);
       if (this.owner === 0) {
         return result;
       }
@@ -143,7 +143,7 @@ export class CBusinessBuilding extends CStaticObject {
         const blk = this.parentBlock;
         this.collectorActive = blk.getCollectorStatusFor(this) | 0;
         this.scanSurroundings();
-        let skip: any = false;
+        let skip = false;
         if (this.owner !== 0) {
           if (this.getIllegalKind() !== 0) {
             skip = true;
@@ -197,7 +197,7 @@ export class CBusinessBuilding extends CStaticObject {
     setOwner(owner: any): any {
       const oldOwner = this.owner;
       if (oldOwner !== owner) {
-        let changed: any = 0;
+        let changed = 0;
         if (oldOwner !== 0) {
           const localPlayer = this.world.getLocalPlayer();
           const own = this.owner;
@@ -243,7 +243,7 @@ export class CBusinessBuilding extends CStaticObject {
       const msgBuffer = new Int8Array(0x100); // stack char[0x100] at [ebp-0x11c..ebp-0x1d]
       // loop push ebx
       // sub_437760 takes only its stack arg (_abi.json params [s0]); ecx = panel is not read.
-      for (let i: any = 0; ult(i, 6); i = (i + 1) | 0) {
+      for (let i = 0; ult(i, 6); i = (i + 1) | 0) {
         clearGameHudButton(i);
       }
       // only dereferenced: every `*[ebp-0x14]` below reads edi.world (+0x8))
@@ -256,8 +256,8 @@ export class CBusinessBuilding extends CStaticObject {
             if (lo16s(G.data_4802a0) === 0) {
               break tail;
             }
-            let row: any = 0;                 // [ebp-0x1c] word counter (stored as u16)
-            let bizType: any = 0;                    // only si is incremented, so esi's upper 16 bits stay 0
+            let row = 0;                 // [ebp-0x1c] word counter (stored as u16)
+            let bizType = 0;                    // only si is incremented, so esi's upper 16 bits stay 0
             // alias of &this->owner (+0x14), only dereferenced
             do {
               const typeOffset = lo16s(bizType) * 0x30;
@@ -429,7 +429,7 @@ export class CBusinessBuilding extends CStaticObject {
                 break L42160e;
               }
             }
-            let favourPrice: any;
+            let favourPrice;
             const eax_c = getBusinessValueTier(this.businessType);
             if (eax_c === 0) {
               if (this.getDistrictClass() === 0) {
@@ -490,7 +490,7 @@ export class CBusinessBuilding extends CStaticObject {
               break L42176e;
             }
           }
-          let favourPrice2: any;
+          let favourPrice2;
           const tier = getBusinessValueTier(this.businessType);
           if (tier === 0) {
             // ro float32 36.0, _globals.md
@@ -580,7 +580,7 @@ export class CBusinessBuilding extends CStaticObject {
       // only di is written; edi's upper 16 bits keep the caller's edi
       const cmd = lo16s(commandId);
       const tableIdx = cmd - 1;
-      let caseIdx: any = -1;                     // -1: default (0x421df8)
+      let caseIdx = -1;                     // -1: default (0x421df8)
       if (ule(tableIdx, 0xd)) {
         caseIdx = tableIdx;
       }
@@ -589,12 +589,12 @@ export class CBusinessBuilding extends CStaticObject {
       switch (caseIdx) {
         case 0: {
           // ---- 0x421d17 (fragment sub_421d17) ----
-          let command: any = new CCommand_Id30().initCommandId30(this.world, this);   // decision X2 (ctor sub_4289a0 = CCommand_Id30)
+          let command = new CCommand_Id30().initCommandId30(this.world, this);   // decision X2 (ctor sub_4289a0 = CCommand_Id30)
           return this.world.issueCommand(command);
         }
         case 1: {
           // ---- 0x421d42 (fragment sub_421d42) ----
-          let command: any = new CCommand_Id33().initCommandId33(this.world, this, 1);   // decision X2 (ctor sub_445ca4 = CCommand_Id33)
+          let command = new CCommand_Id33().initCommandId33(this.world, this, 1);   // decision X2 (ctor sub_445ca4 = CCommand_Id33)
           return this.world.issueCommand(command);
         }
         case 2: case 3: case 4: case 5: case 6: {
@@ -609,14 +609,14 @@ export class CBusinessBuilding extends CStaticObject {
         }
         case 8: {
           // ---- 0x421d9b (fragment sub_421d9b) ----
-          let command: any = new CCommand_Id24();   // decision X2 (ctor sub_428752 = CCommand_Id24)
+          let command = new CCommand_Id24();   // decision X2 (ctor sub_428752 = CCommand_Id24)
           const block = this.getParentBlock();
           command = command.initCommandId24(this.world, block, 1);
           return this.world.issueCommand(command);
         }
         case 10: case 11: case 13: {
           // ---- 0x421dcf (fragment sub_421dcf) ----
-          let command: any = new CCommand_Id24().initCommandId24(this.world, this, cmd);   // decision X2 (ctor sub_428752 = CCommand_Id24)
+          let command = new CCommand_Id24().initCommandId24(this.world, this, cmd);   // decision X2 (ctor sub_428752 = CCommand_Id24)
           return this.world.issueCommand(command);
         }
         default: {
@@ -624,7 +624,7 @@ export class CBusinessBuilding extends CStaticObject {
           if (cmd < 0x1e) {
             return;                         // eax not set: original returns caller's stale eax
           }
-          let command: any = new CCommand_Id21().initCommandId21(this.world, this, cmd + -0x1e);   // decision X2 (ctor sub_427000 = CCommand_Id21)
+          let command = new CCommand_Id21().initCommandId21(this.world, this, cmd + -0x1e);   // decision X2 (ctor sub_427000 = CCommand_Id21)
           const result = this.world.issueCommand(command);
           G.data_4802a0 = 0;
           return result;
@@ -756,9 +756,9 @@ export class CBusinessBuilding extends CStaticObject {
     // vtable slot +0x17c. thiscall (this, s0 = new business index), ret 4 (0x422149). Returns table[s0].+0x04.
     /** Converts to a new business type, adjusts HP and notifies; returns its price. */
     setBusinessType(businessType: any): any {
-      let wasFull: any = 0;
-      let lhs: any = this.getMaxHitPoints();
-      let rhs: any = u16(this.hitPoints);
+      let wasFull = 0;
+      let lhs = this.getMaxHitPoints();
+      let rhs = u16(this.hitPoints);
       if (lhs === rhs) {
         wasFull = 1;
       }
@@ -842,7 +842,7 @@ export class CBusinessBuilding extends CStaticObject {
     // Original: sub_422244 at 0x422244
     // vtable slot +0xa8. thiscall (this, s0 = tile drawer, s1 = x, s2 = y), ret 0xc (0x422273).
     drawSprite(tileDrawer: any, x: any, y: any): any {
-      let value: any = this.isVisible();
+      let value = this.isVisible();
       if (value !== 0) {
         // Stack-sharing (_abi.md §8, proven): the three pushes survive vt+0x68 (it pops none) and become
         // sub_437780's s1..s3.
@@ -859,7 +859,7 @@ export class CBusinessBuilding extends CStaticObject {
       // Stack-sharing (_abi.md §8, proven): vt+0x174 consumes only the push at 0x42228c ([ebp+0x14]); the pushes at
       // 0x422284/0x422286/0x422289 become sub_437780's s1..s3.
       const blk0 = this.parentBlock;
-      let baseResult: any = blk0.getCellSpriteIndex(blockSpriteArg);
+      let baseResult = blk0.getCellSpriteIndex(blockSpriteArg);
       baseResult = tileDrawer.drawSprite(lo16s(baseResult), x, y, -1);
 
       if (this.localRelation === 3) {
@@ -1047,15 +1047,15 @@ export class CBusinessBuilding extends CStaticObject {
       if (baseIncome < 0) {
         return baseIncome;
       }
-      let st0: any = div(fromInt32(i16(this.incomePercent)), fromDouble(ro_f32(0x4802a4)));
+      let st0 = div(fromInt32(i16(this.incomePercent)), fromDouble(ro_f32(0x4802a4)));
       const typeOffset = Math.imul(businessType, 0x30);                 // 0x422b26..0x422b28 + 0x422b37: ecx = esi*0x30; [ebp-0x4] = ecx
       st0 = mul(st0, fromInt32(ro_i32(0x47ddc8 + typeOffset)));
-      let acc: any = st0;                                   // fstp tbyte [ebp-0x14]
+      let acc = st0;                                   // fstp tbyte [ebp-0x14]
       const conditionFactor = localRef(0);                         // [ebp-0x20] float out-param
-      let p: any = this.getConditionIncomeFactor(conditionFactor);
+      let p = this.getConditionIncomeFactor(conditionFactor);
       // fld tbyte [ebp-0x14]
       st0 = mul(fromDouble(p.get()), acc);
-      let income: any = crtFtol(st0);
+      let income = crtFtol(st0);
       if (ro_i32(0x47ddd0 + typeOffset) === 0) {
         acc = fromInt32(income);                       // 0x422b62 + 0x422b6b: fild dword [ebp-0x24]; fstp tbyte [ebp-0x14]
         const districtFactor = localRef(0);                       // [ebp-0x1c] float out-param
@@ -1086,14 +1086,14 @@ export class CBusinessBuilding extends CStaticObject {
       if (baseIncome < 0) {
         return baseIncome;
       }
-      let st0: any = div(fromInt32(i16(this.incomePercent)), fromDouble(ro_f32(0x4802a4)));
+      let st0 = div(fromInt32(i16(this.incomePercent)), fromDouble(ro_f32(0x4802a4)));
       st0 = mul(st0, fromInt32(ro_i32(0x47ddc8 + Math.imul(this.businessType, 0x30))));
-      let acc: any = st0;                                    // fstp tbyte [ebp-0xc]
+      let acc = st0;                                    // fstp tbyte [ebp-0xc]
       const conditionFactor = localRef(0);                         // [ebp-0x14] float out-param
-      let p: any = this.getConditionIncomeFactor(conditionFactor);
+      let p = this.getConditionIncomeFactor(conditionFactor);
       // fld tbyte [ebp-0xc]
       st0 = mul(fromDouble(p.get()), acc);
-      let income: any = crtFtol(st0);
+      let income = crtFtol(st0);
       if (ro_i32(0x47ddd0 + Math.imul(this.businessType, 0x30)) === 0) {
         acc = fromInt32(income);                        // 0x422c35 + 0x422c3e: fild dword [ebp-0x18]; fstp tbyte [ebp-0xc]
         const districtFactor = localRef(0);                       // [ebp-0x10] float out-param
@@ -1208,15 +1208,15 @@ export class CBusinessBuilding extends CStaticObject {
     // (s0 is a ref, _conventions.md §4).
     /** Writes the HP-ratio income multiplier into outFactor and returns it. */
     getConditionIncomeFactor(outFactor: any): any {
-      let maxHp: any = this.getMaxHitPoints();
-      let hp: any = u16(this.hitPoints);
+      let maxHp = this.getMaxHitPoints();
+      let hp = u16(this.hitPoints);
       if (maxHp === hp) {
         outFactor.set(toFloat32(fromInt32(1)));
         return outFactor;
       }
       maxHp = this.getMaxHitPoints();
-      let intSlot: any = maxHp | 0;
-      let st0: any = mul(fromInt32(intSlot), fromDouble(ro_f64(0x480364)));
+      let intSlot = maxHp | 0;
+      let st0 = mul(fromInt32(intSlot), fromDouble(ro_f64(0x480364)));
       hp = u16(this.hitPoints);
       intSlot = hp;
       // ficomp dword [ebp-0x18]
@@ -1227,7 +1227,7 @@ export class CBusinessBuilding extends CStaticObject {
         return outFactor;
       }
       intSlot = hp;
-      let acc: any = fromInt32(intSlot);                     // 0x422eba + 0x422ebf: fild dword [ebp-0x18]; fstp tbyte [ebp-0x10]
+      let acc = fromInt32(intSlot);                     // 0x422eba + 0x422ebf: fild dword [ebp-0x18]; fstp tbyte [ebp-0x10]
       maxHp = this.getMaxHitPoints();
       intSlot = maxHp | 0;
       st0 = mul(fromInt32(intSlot), fromDouble(ro_f64(0x480364)));
@@ -1253,7 +1253,7 @@ export class CBusinessBuilding extends CStaticObject {
       // type 0..160; it is 0 only for an out-of-range type (entry 161).
       const q = udiv32(propertyValue, maxHp, 0x422f33);
       const d = crtUint32ToDouble(q);
-      let st0: any = crtLoadDouble(d);                            // fld qword edx:eax
+      let st0 = crtLoadDouble(d);                            // fld qword edx:eax
       st0 = mul(st0, fromDouble(ro_f32(0x480374)));
       return crtFtol(st0);
     }
@@ -1265,7 +1265,7 @@ export class CBusinessBuilding extends CStaticObject {
     getAttemptsBeforeAlarm(unitType: any): any {
       const blk = this.parentBlock;
       const ebx0 = blk.getDistrictClass();
-      let attempts: any;
+      let attempts;
       if (ebx0 === 0) {
         attempts = 0xa;
       } else if (ebx0 === 1) {
@@ -1284,7 +1284,7 @@ export class CBusinessBuilding extends CStaticObject {
           default: break;                                        // cases 0, 5, 6, 7: 0x422fa0
         }
       }
-      let result: any = 0;
+      let result = 0;
       if (lo16s(attempts) >= 0) {
         result = attempts;
       }
@@ -1295,20 +1295,20 @@ export class CBusinessBuilding extends CStaticObject {
     // vtable slot +0x164. thiscall (this, s0 = attacking object, s1 = int16 in the low word), ret 8.
     // Returns 1 (not captured / captured by the attacker) or 0.
     attemptCapture(attacker: any, attemptCount: any): any {
-      let attempts: any = lo16s(attemptCount);
+      let attempts = lo16s(attemptCount);
       if (attacker.getKind() !== 5) {
         return 1;
       }
       if (attacker.getOwner() === this.owner) {
         return 1;
       }
-      let value: any = this.computeCaptureChance(attacker);
-      let flag: any = (attempts > 0) ? 1 : 0;
+      let value = this.computeCaptureChance(attacker);
+      let flag = (attempts > 0) ? 1 : 0;
       value = (value - (flag * 0x2d)) | 0;
       flag = (this.owner !== 0) ? 1 : 0;
       value = (value - (flag * (-0xf))) | 0;
-      let chance: any = lo16s(value);
-      let hpValue: any = this.getHitPoints();
+      let chance = lo16s(value);
+      let hpValue = this.getHitPoints();
       const hpFloat = fromInt32(hpValue);                  // 0x423029 + 0x423031: fild dword [ebp-0x128]; fstp tbyte [ebp-0x10]
       hpValue = this.getMaxHitPoints();
       // fld tbyte [ebp-0x10]
@@ -1319,7 +1319,7 @@ export class CBusinessBuilding extends CStaticObject {
       if (this.owner === 0) {
         value = this.getAttemptsBeforeAlarm(attacker.getUnitType());
         if (lo16s(value) === attempts) {
-          let alarmCmd: any = new CCommandEx_48da88().initCommandEx48da88(this.world, attacker, 0);
+          let alarmCmd = new CCommandEx_48da88().initCommandEx48da88(this.world, attacker, 0);
           const timeBuf = new CPtr();           // [ebp-0x114] stack CPtr (decision X2 / X3)
           const tick = this.world.copyGameTimeTo(timeBuf).field_0x0;
           this.world.scheduleEvent(alarmCmd, 1, tick);
@@ -1348,7 +1348,7 @@ export class CBusinessBuilding extends CStaticObject {
         }
       }
 
-      let goSuccess: any;                                      // true → 0x4230d7, false → 0x423178
+      let goSuccess;                                      // true → 0x4230d7, false → 0x423178
       if (this.getIllegalKind() === 0 &&
           // not read per _abi.json
           lo16s(randomBelow(0x64)) <= chance) {
@@ -1433,19 +1433,19 @@ export class CBusinessBuilding extends CStaticObject {
     /** Capture percentage from income bracket, adjusted by nearby friendly/enemy units. */
     computeCaptureChance(attacker: any): any {
       const income = this.computeIncome();
-      let tier: any = 0;
+      let tier = 0;
       if (ro_i32(0x47fcb4) < income) {
-        let value: any;
+        let value;
         do {
           tier = lo16s(tier + 1);
           value = ro_i32(0x47fcb4 + 8 * tier);
         } while (value < income);
       }
       const tierOffset = tier << 3;
-      let value: any = ro_i16(0x47fcb0 + tierOffset);
+      let value = ro_i16(0x47fcb0 + tierOffset);
       const ebxAddr = 0x47fcb8 + tierOffset;
       value = (value - ro_i16(ebxAddr)) | 0;
-      let tmp: any = ro_i32(0x47fcb4 + tierOffset);
+      let tmp = ro_i32(0x47fcb4 + tierOffset);
       const upperThreshold = tmp;
       tmp = (tmp - income) | 0;
       value = Math.imul(value, tmp);                          // edx:eax; edx is discarded by the cdq below
@@ -1454,16 +1454,16 @@ export class CBusinessBuilding extends CStaticObject {
       // and the thresholds 0, 25000, 100000, 1000000, 0x7fffffff (0x47fcac + 8k) strictly increase.
       value = idiv32(value, tmp, 0x4233a4);
       value = (value + ro_i32(ebxAddr)) | 0;                  // dword read at 0x47fcb8 + off
-      let chance: any = lo16s(value);
+      let chance = lo16s(value);
       const attackerOwner = attacker.getOwner();
       value = lo16s(this.cellPos) + 4;
-      let cellX: any = lo16s(lo16s(this.cellPos) + -4);
+      let cellX = lo16s(lo16s(this.cellPos) + -4);
       if (value >= cellX) {
         do {
           value = hi16s(this.cellPos) + 4;
-          let cellY: any = lo16s(hi16s(this.cellPos) + -4);
+          let cellY = lo16s(hi16s(this.cellPos) + -4);
           if (value >= cellY) {
-            let yLimit: any;
+            let yLimit;
             do {
               // packed: lo = [ebp-0x20], hi = [ebp-0x1e]
               if (this.world.isCellInMapBounds(pack16(cellX, cellY)) !== 0) {
@@ -1508,7 +1508,7 @@ export class CBusinessBuilding extends CStaticObject {
       if (this.localRelation === 5) {
         return 0;
       }
-      let height: any = 0x1c;
+      let height = 0x1c;
       if (this.localRelation !== 3) {
         height = (height & 0xffffff00) | 0x2c;     // upper bytes of 0x1c are 0 → 0x2c
       }
@@ -1542,12 +1542,12 @@ export class CBusinessBuilding extends CStaticObject {
       // [ebp-0xc] at 0x423588 is never used: only bx of [ebp-0xc]-[ebp-0x38] is kept, 0x42359a.)
       const cellX = lo16s(this.cellPos);
       // only the low 16 bits
-      let x: any = i16(cellX - radius);
+      let x = i16(cellX - radius);
       if ((cellX + radius) >= x) {
         do {
           const cellY = hi16s(this.cellPos);
           // low 16 bits only
-          let y: any = i16(cellY - radius);
+          let y = i16(cellY - radius);
           if ((cellY + radius) >= y) {
             // pointers dereferenced locally only
             do {
@@ -1582,7 +1582,7 @@ export class CBusinessBuilding extends CStaticObject {
                     if (occupant.getKind() === 5) {
                       if (occupant.isAlive() !== 0) {
                         if (occupant.isVisibleTo(0) !== 0) {
-                          let take: any = false;
+                          let take = false;
                           if (this.owner !== 0) {
                             const occupantOwner = occupant.getOwner();
                             const owner = this.owner;
@@ -1698,7 +1698,7 @@ export class CBusinessBuilding extends CStaticObject {
     // vtable slot +0x10c. thiscall (this, s0 unread), ret 4 (0x4238d5).
     getMinDamage(target: any): any {
       const category = this.getBusinessCategory();
-      let result: any = 0;
+      let result = 0;
       if (category === 7) {
         result = ro_u16(0x47fd94);              // upper half of eax is 0
       }
@@ -1709,7 +1709,7 @@ export class CBusinessBuilding extends CStaticObject {
     // vtable slot +0x110. thiscall (this, s0 unread), ret 4 (0x4238fd).
     getMaxDamage(target: any): any {
       const category = this.getBusinessCategory();
-      let result: any = 0;
+      let result = 0;
       if (category === 7) {
         result = ro_u16(0x47fd96);              // upper half of eax is 0
       }
@@ -1720,7 +1720,7 @@ export class CBusinessBuilding extends CStaticObject {
     // vtable slot +0x114. thiscall (this, s0 unread), ret 4 (0x423925).
     getHitChance(distance: any): any {
       const category = this.getBusinessCategory();
-      let result: any = -1;
+      let result = -1;
       if (category === 7) {
         // only ax is replaced; the upper half stays 0xffff
         result = 0xffff0000 | ro_u16(0x47fd9c);

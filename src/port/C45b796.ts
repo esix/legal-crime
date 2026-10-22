@@ -40,7 +40,7 @@ export class C45b796 {
       // loop: mov dword [ebx], 0
       // → zeroes the four int32 counters [ebp-0x14] (idx 0), [ebp-0x10] (idx 1), [ebp-0xc] (idx 2), [ebp-0x8] (idx 3)
       const zoneCounters = new Int32Array(4);
-      let i: any = 0;
+      let i = 0;
       do {
         zoneCounters[i] = 0;
         i = i + 1;
@@ -48,7 +48,7 @@ export class C45b796 {
       // The dwords 4 and 0 stay on the stack and are the stack args of the list call [edx] (§7a stack-sharing,
       // _abi.md §8 row sub_45b796 0x45b7f9).
       const playerList = this.world.getCategoryList(2);
-      let player: any = playerList.seek(4, 0);
+      let player = playerList.seek(4, 0);
       if (player === 0) {
         return this;
       }
@@ -56,7 +56,7 @@ export class C45b796 {
       do {
         if (player !== localPlayer) {
           if (player.isAlive() !== 0) {
-            let item: any = new CRefItem_48e228().initRefItem48e228(player, this.world);
+            let item = new CRefItem_48e228().initRefItem48e228(player, this.world);
             if (item !== 0) {
               if (lo16u(items.insertItem(8, item)) === 1) {
                 if (player.getRelation(localPlayer) === 1) {
@@ -95,7 +95,7 @@ export class C45b796 {
     /** Deletes all player icon items, releases the surface and destroys the item list. */
     destroyAllyWin(): any {
       const items = this.playerItems;
-      let item: any = items.navigate(4);
+      let item = items.navigate(4);
       if (item !== 0) {
         do {
           items.removeCurrent();
@@ -171,7 +171,7 @@ export class C45b796 {
       if (obj.surface === 0) {
         return backBuffer;                                       // eax still = sub_41ab62 result (esi)
       }
-      let value: any;
+      let value;
       for (;;) {
         value = backBuffer.bltFast(0xc8, 0x96, obj.surface, srcRect, 0);
         if (value === 0) break;
@@ -280,7 +280,7 @@ export class C45b796 {
         if (clickX > 0xfa && clickX < 0x15e) {
           G.data_477994.playSound(0, 0);
           const okList = this.playerItems;
-          let item: any = okList.navigate(4);
+          let item = okList.navigate(4);
           if (item === 0) {
             return 1;
           }
@@ -288,12 +288,12 @@ export class C45b796 {
           do {
             let cmd: any;
             if ((item.getIconX() | 0) < splitX) {
-              let newCmd: any = new CCommand_Id37();
+              let newCmd = new CCommand_Id37();
               const iconPlayer = item.getAllianceIconPlayer();
               newCmd = newCmd.initCommandId37(this.world, iconPlayer, 1);
               cmd = newCmd;
             } else {
-              let newCmd: any = new CCommand_Id37();
+              let newCmd = new CCommand_Id37();
               const iconPlayer2 = item.getAllianceIconPlayer();
               newCmd = newCmd.initCommandId37(this.world, iconPlayer2, 2);
               cmd = newCmd;
@@ -311,7 +311,7 @@ export class C45b796 {
         }
       }
       const hitList = this.playerItems;
-      let item: any = hitList.navigate(4);
+      let item = hitList.navigate(4);
       if (item === 0) {
         return 0;
       }
@@ -339,8 +339,8 @@ export class C45b796 {
     // Clamp compares are `movzx ecx, reg16; cmp ecx, dword [G]` (signed jge/jle); clamp loads are `mov reg16, word [G]`.
     /** Drops the dragged icon clamped into its alliance zone and clears the drag. */
     handleMouseUp(x: any, y: any): any {
-      let dropX: any = lo16u(x);
-      let dropY: any = lo16u(y);
+      let dropX = lo16u(x);
+      let dropY = lo16u(y);
       const t_8 = (ro_i32(0x48e1f4) + 0x1e - ro_i32(0x48e21c)) | 0;
       const splitY = (((t_8 / 2) | 0) + ro_i32(0x48e1f4) + 0x1e) | 0;
       const t_4 = (ro_i32(0x48e1f0) + 0x1e - ro_i32(0x48e218)) | 0;
@@ -408,8 +408,8 @@ export class C45b796 {
     // and plays sound 9 when it changed to a button.
     /** Moves the dragged icon within the window, or updates the hovered button with a sound. */
     handleMouseMove(x: any, y: any): any {
-      let moveX: any = lo16u(x);
-      let moveY: any = lo16u(y);
+      let moveX = lo16u(x);
+      let moveY = lo16u(y);
       const oldHover = this.hoveredButton;
       const t = (ro_i32(0x48e1f4) + 0x1e - ro_i32(0x48e21c)) | 0;
       const splitY = (((t / 2) | 0) + ro_i32(0x48e1f4) + 0x1e) | 0;
@@ -449,7 +449,7 @@ export class C45b796 {
           this.hoveredButton = 1;
         }
       }
-      let retVal: any = this.hoveredButton;
+      let retVal = this.hoveredButton;
       if ((retVal | 0) > -1 && retVal !== oldHover) {
         retVal = G.data_477994.playSound(9, 0);
       }

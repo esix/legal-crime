@@ -41,14 +41,14 @@ export class C4629a6 {
       // The dwords 4 and 0 stay on the stack and are the stack args of the list call [edx] (§7a stack-sharing,
       // pushed at 0x462a90/0x462a92).
       const playerList = this.world.getCategoryList(2);
-      let player: any = playerList.seek(4, 0);
+      let player = playerList.seek(4, 0);
       if (player === 0) {
         return this;
       }
       const items = this.recipientItems;
       do {
         if (player !== localPlayer && player.isAlive() !== 0) {
-          let item: any = new CRefItem_491358().initRefItem491358(player);
+          let item = new CRefItem_491358().initRefItem491358(player);
           if (item !== 0) {
             if (lo16u(items.insertItem(8, item)) !== 1) {
               if (item !== 0) {
@@ -133,7 +133,7 @@ export class C4629a6 {
       if (this.surface === 0) {
         return backBuffer;                                       // still in eax
       }
-      let item: any;
+      let item;
       for (;;) {
         item = backBuffer.bltFast(0xc8, 0x96, this.surface, srcRect, 0);
         if (item === 0) break;
@@ -171,11 +171,11 @@ export class C4629a6 {
       checkRect.field_0x4 = 0x12c;
       checkRect.field_0x8 = 0x138;
       checkRect.field_0xc = 0x13e;
-      let count: any = 0;
+      let count = 0;
       const boxList = this.recipientItems;
       item = boxList.navigate(4);
       if (item !== 0) {
-        let boxY: any = 0xbd;
+        let boxY = 0xbd;
         do {
           // BltFast; result unused
           backBuffer.bltFast(0xda, (boxY + -0x3) | 0, this.surface, srcRect, 0x11);
@@ -191,7 +191,7 @@ export class C4629a6 {
       }
       if (count < 0xc && item !== 0) {
         const boxList2 = this.recipientItems;
-        let boxY2: any = (Math.imul(count, 0x1e) + 0xbd) | 0;
+        let boxY2 = (Math.imul(count, 0x1e) + 0xbd) | 0;
         do {
           // BltFast; result unused
           backBuffer.bltFast(0x152, (boxY2 + -0xb7) | 0, this.surface, srcRect, 0x11);
@@ -207,7 +207,7 @@ export class C4629a6 {
       }
       if (count < 0x12 && item !== 0) {
         const boxList3 = this.recipientItems;
-        let boxY3: any = (Math.imul(count, 0x1e) + 0xbd) | 0;
+        let boxY3 = (Math.imul(count, 0x1e) + 0xbd) | 0;
         do {
           // BltFast; result unused
           backBuffer.bltFast(0x1ca, (boxY3 + -0x16b) | 0, this.surface, srcRect, 0x11);
@@ -230,7 +230,7 @@ export class C4629a6 {
       const nameList = this.recipientItems;
       item = nameList.navigate(4);
       if (item !== 0) {
-        let nameY: any = 0xc1;
+        let nameY = 0xc1;
         do {
           const playerName = item.getPlayerName();
           if (playerName !== 0) {
@@ -245,7 +245,7 @@ export class C4629a6 {
       }
       if (count < 0xc && item !== 0) {
         const nameList2 = this.recipientItems;
-        let nameY2: any = (Math.imul(count, 0x1e) + 0xd) | 0;
+        let nameY2 = (Math.imul(count, 0x1e) + 0xd) | 0;
         do {
           const playerName = item.getPlayerName();
           if (playerName !== 0) {
@@ -259,7 +259,7 @@ export class C4629a6 {
       }
       if (count < 0x12 && item !== 0) {
         const nameList3 = this.recipientItems;
-        let nameY3: any = (Math.imul(count, 0x1e) + -0xa7) | 0;
+        let nameY3 = (Math.imul(count, 0x1e) + -0xa7) | 0;
         do {
           const playerName = item.getPlayerName();
           if (playerName !== 0) {
@@ -282,7 +282,7 @@ export class C4629a6 {
     // 2 (Cancel button), else 0 (toggles a recipient check box when one was hit).
     /** OK sends transfers to checked recipients (1), Cancel returns 2, else toggles a check box (0). */
     handleMouseDown(x_: any, y: any): any {
-      let my: any = lo16u(y);
+      let my = lo16u(y);
       if (this.amountSlider.handleMouseDown(lo16u(x_), my) !== 0) {
         return 0;
       }
@@ -290,12 +290,12 @@ export class C4629a6 {
       // x > 0xfa && x < 0x15e && bx > 0x1a2 && bx < 0x1bb → 0x4631ba
       if (x > 0xfa && x < 0x15e && my > 0x1a2 && my < 0x1bb) {
         const okList = this.recipientItems;
-        let recipItem: any = okList.navigate(4);
+        let recipItem = okList.navigate(4);
         if (recipItem !== 0) {
           // address of the world pointer field, dereferenced at 0x4632b0
           do {
             if (recipItem.isRecipientChecked() !== 0) {
-              let esi: any = new CCommand_Id41();
+              let esi = new CCommand_Id41();
               const amount = (Math.imul(this.amountSlider.getValue(), 0xc350) + 0xc350) | 0;
               const recipient = recipItem.getRecipientPlayer();
               esi = esi.initCommandId41(this.world, recipient, amount);
@@ -312,12 +312,12 @@ export class C4629a6 {
         G.data_477994.playSound(0, 0);
         return 2;
       }
-      let recipItem: any;                                            // the item pointer (ebx); 0x4633ec..0x46340c common tail uses it
-      let found: any = false;                                  // control-flow flag: a column hit reached the 0x4633ec / 0x463193 tail
+      let recipItem;                                            // the item pointer (ebx); 0x4633ec..0x46340c common tail uses it
+      let found = false;                                  // control-flow flag: a column hit reached the 0x4633ec / 0x463193 tail
       if (x > 0xdc && x < 0xf6) {
-        let esi: any = 0;
+        let esi = 0;
         const col1List = this.recipientItems;
-        let edi: any = 0xd5;
+        let edi = 0xd5;
         do {
           if ((edi - 0x18) < my && my < edi && lo16s(col1List.getCount()) > esi) {
             edi = 0;
@@ -346,12 +346,12 @@ export class C4629a6 {
       }
       if (x > 0x154 && x < 0x164) {
         const col2List = this.recipientItems;
-        let row2: any = 6;
-        let esi: any = 0xd5;
+        let row2 = 6;
+        let esi = 0xd5;
         do {
           if ((esi - 0x18) < my && my < esi && lo16s(col2List.getCount()) > row2) {
             esi = (row2 + -0x6) | 0;
-            let edi: any = 0;
+            let edi = 0;
             const col2Scan = this.recipientItems;
             recipItem = col2Scan.navigate(4);
             // while (ebx && esi + 6 > edi) { ebx = sub_41f3c2(var_30, 5); edi++ } (0x463235..0x463242)
@@ -375,12 +375,12 @@ export class C4629a6 {
           return 0;
         }
         const col3List = this.recipientItems;
-        let row3: any = 0xc;
-        let esi: any = 0xd5;
+        let row3 = 0xc;
+        let esi = 0xd5;
         for (;;) {
           if ((esi - 0x18) < my && my < esi && lo16s(col3List.getCount()) > row3) {
             esi = (row3 + -0xc) | 0;
-            let edi: any = 0;
+            let edi = 0;
             const col3Scan = this.recipientItems;
             recipItem = col3Scan.navigate(4);
             // while (ebx && esi + 0xc > edi) { ebx = sub_41f3c2(var_24, 5); edi++ } (0x463247..0x463254)
@@ -435,7 +435,7 @@ export class C4629a6 {
       if (mx > 0x1c2 && mx < 0x226 && my > 0x1a2 && my < 0x1bb) {
         this.hoveredButton = 2;
       }
-      let res: any = this.hoveredButton;
+      let res = this.hoveredButton;
       if (res > 0 && res !== prevHovered) {
         res = G.data_477994.playSound(9, 0);
       }

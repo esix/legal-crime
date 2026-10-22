@@ -126,7 +126,7 @@ export class CGameOutput_Text extends CGameOutput {
     // if the command's slot +0x50 (type byte) is nonzero. Returns s0 (eax = ebx @0x41507e).
     /** Writes the command type byte and command body to the stream if its type is nonzero. */
     writeCommand(command: any): any {
-        let factoryId: any = command.getFactoryId();
+        let factoryId = command.getFactoryId();
         if ((factoryId & 0xff) !== 0) {
             this.beginWrite();
             factoryId = command.getFactoryId();

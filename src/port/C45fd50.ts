@@ -39,8 +39,8 @@ export class C45fd50 {
       // Pair i = (min mm[2i], max mm[2i+1]). Int32Array stores truncate to int32 like the dword stores.
       const mm = new Int32Array(10);
       // loop body first
-      let mmIdx: any = 1;                                        // index into mm of [edx]
-      let tmp: any = 0;                                        // index into this.rankBarLengths (+0x8) of [ecx]
+      let mmIdx = 1;                                        // index into mm of [edx]
+      let tmp = 0;                                        // index into this.rankBarLengths (+0x8) of [ecx]
       do {
         this.rankBarLengths[tmp] = 0x78;
         mm[mmIdx - 1] = 0x7fffffff;
@@ -50,7 +50,7 @@ export class C45fd50 {
       } while (mmIdx < 11);
       // The dwords 4 and 0 stay on the stack and are the stack args of the list call [eax] (§7a stack-sharing).
       const playerList = world.getCategoryList(2);
-      let player: any = playerList.seek(4, 0);
+      let player = playerList.seek(4, 0);
       if (player !== 0) {
         do {
           if (player.isAlive() !== 0) {
@@ -66,9 +66,9 @@ export class C45fd50 {
             if ((player.getCash() | 0) < mm[0]) {
               mm[0] = player.getCash();
             }
-            let n: any = 0;
-            let objList: any = world.getCategoryList(1);
-            let obj: any = objList.seek(4, 0);
+            let n = 0;
+            let objList = world.getCategoryList(1);
+            let obj = objList.seek(4, 0);
             if (obj !== 0) {
               do {
                 if (obj.getOwner() === player && (obj.getUnitType() | 0) !== 7) {
@@ -85,7 +85,7 @@ export class C45fd50 {
               mm[4] = n;
             }
             n = 0;
-            let tally: any = 0;
+            let tally = 0;
             objList = world.getCategoryList(0);
             obj = objList.seek(4, 0);
             if (obj !== 0) {
@@ -118,13 +118,13 @@ export class C45fd50 {
         } while (player !== 0);
       }
       const localPlayer = world.getLocalPlayer();
-      let n: any = 0;
+      let n = 0;
       //   → rankBarLengths (+0x8)[4], rankBarLengths (+0x8)[3], rankBarLengths (+0x8)[2] (stores below index rankBarLengths (+0x8) directly)
       const barMax = (ro_i32(0x48e4f8) - ro_i32(0x48e4f0)) | 0;
       const barMaxD = toDouble(fromInt32(barMax));
       // rankBarLengths (+0x8)[0]
-      let barIdx: any = 0;                                      // byte offset into rankBarLengths (+0x8); kept as element index
-      let pairIdx: any = 0;                                      // index into mm
+      let barIdx = 0;                                      // byte offset into rankBarLengths (+0x8); kept as element index
+      let pairIdx = 0;                                      // index into mm
       do {
         const range = (mm[pairIdx + 1] - mm[pairIdx]) | 0;
         if (range > 0 && ule(n, 4)) {
@@ -147,9 +147,9 @@ export class C45fd50 {
               break;
             }
             case 2: {
-              let tally: any = 0;
+              let tally = 0;
               const objList = world.getCategoryList(1);
-              let obj: any = objList.seek(4, 0);
+              let obj = objList.seek(4, 0);
               if (obj !== 0) {
                 do {
                   if (obj.getOwner() === localPlayer && (obj.getUnitType() | 0) !== 7) {
@@ -164,9 +164,9 @@ export class C45fd50 {
               break;
             }
             case 3: {
-              let tally: any = 0;
+              let tally = 0;
               const objList = world.getCategoryList(0);
-              let obj: any = objList.seek(4, 0);
+              let obj = objList.seek(4, 0);
               if (obj !== 0) {
                 do {
                   if (obj.getOwner() === localPlayer && obj.getKind() === 0 && obj.isIllegal() === 0) {
@@ -180,9 +180,9 @@ export class C45fd50 {
               break;
             }
             case 4: {
-              let tally: any = 0;
+              let tally = 0;
               const objList = world.getCategoryList(0);
-              let obj: any = objList.seek(4, 0);
+              let obj = objList.seek(4, 0);
               if (obj !== 0) {
                 do {
                   if (obj.getOwner() === localPlayer && obj.getKind() === 0 && obj.isIllegal() !== 0) {
@@ -215,7 +215,7 @@ export class C45fd50 {
     // Cleanup. __thiscall: ecx = this (@0x4601c9), plain `ret` (0x4601df). Releases the surface.
     /** Releases the GameRank.bmp surface. */
     releaseSurface(): any {
-      let retVal: any = this.surface;
+      let retVal = this.surface;
       if (retVal !== 0) {
         retVal = retVal.release();
         this.surface = 0;
@@ -277,7 +277,7 @@ export class C45fd50 {
       if (this.surface === 0) {
         return backBuffer;                                       // eax still = sub_41ab62 result (ebx)
       }
-      let hr: any;
+      let hr;
       for (;;) {
         hr = backBuffer.bltFast(0x64, 0x64, this.surface, srcRect, 0);
         if (hr === 0) break;
@@ -287,7 +287,7 @@ export class C45fd50 {
         }
         if ((hr | 0) !== (0x8876021c | 0)) break;
       }
-      let retVal: any;
+      let retVal;
       if (this.hoveredButton === 0) {
         srcRect.field_0x0 = 0;
         srcRect.field_0x4 = 0x190;
@@ -299,8 +299,8 @@ export class C45fd50 {
       srcRect.field_0x4 = 0x190;
       srcRect.field_0x8 = 0x96;
       srcRect.field_0xc = 0x1cc;
-      let barEntry: any = 0x48e4ec;                               // bar table, stride 0x10
-      let barIdx: any = 0;                                      // index into rankBarLengths (+0x8)
+      let barEntry = 0x48e4ec;                               // bar table, stride 0x10
+      let barIdx = 0;                                      // index into rankBarLengths (+0x8)
       do {
         retVal = backBuffer.bltFast(ro_i32(barEntry), (ro_i32(barEntry + 0x4) + this.rankBarLengths[barIdx]) | 0, this.surface, srcRect, 0x11);
         barEntry = barEntry + 0x10;
@@ -315,7 +315,7 @@ export class C45fd50 {
     handleMouseMove(x: any, y: any): any {
       const oldHover = this.hoveredButton;
       this.hoveredButton = -1;
-      let coord: any = lo16u(y);
+      let coord = lo16u(y);
       if (coord > ro_i32(0x48e4e0) && coord < ro_i32(0x48e4e8)) {
         coord = lo16u(x);
         if (coord > ro_i32(0x48e4dc) && coord < ro_i32(0x48e4e4)) {

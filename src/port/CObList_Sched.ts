@@ -66,7 +66,7 @@ export class CObList_Sched {
     /** Append a new scheduled event record (target, code, time) to this bucket */
     addEvent(target: any, code: any, time: any): any {
         const timePtr = new CPtr(); // [ebp-0x4] stack CPtr temporary (decision X2 / X3)
-        let record: any = new CRefItem_4777f0();  // ctor sub_417620 = CRefItem_4777f0
+        let record = new CRefItem_4777f0();  // ctor sub_417620 = CRefItem_4777f0
         const timeVal = timePtr.setValue(time);
         record = record.initRefItem4777f0(target, code, timeVal.value);
         return this.items.insertItem(8, record);
@@ -78,8 +78,8 @@ export class CObList_Sched {
     // (16-bit counter di, edi zeroed at 0x416948, so the upper half of eax is 0).
     /** Remove every event whose target is item; return removed count */
     removeAll(item: any): any {
-        let count: any = 0;
-        let target: any = this.seek(4, count);
+        let count = 0;
+        let target = this.seek(4, count);
         if (target) {
             do {
                 if (target === item) {
@@ -100,7 +100,7 @@ export class CObList_Sched {
         const record = this.seekRecord(3, 0);
         // UNVERIFIED: if the CList is empty (word +0xc == 0) sub_41f670 never writes eax (JS: undefined); the original
         // then returns the stale eax = the vt[0xc] result still in eax (= ebx, 0x416996). Callers using this result must be marked.
-        let res: any = this.items.removeCurrent();
+        let res = this.items.removeCurrent();
         if (record) {
             res = record.destroy(1);
         }

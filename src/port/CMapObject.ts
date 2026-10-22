@@ -301,7 +301,7 @@ export class CMapObject extends CGameObject {
     // +0x18 = 0 when GetKind() == 5 and the owner (+0x14) is the local player (sub_43c184(world)), else 5.
     // eax at return is the last value computed (GetKind() result, or the sub_43c184 result).
     onAddedToWorld(): any {
-      let result: any = this.getKind();
+      let result = this.getKind();
       if (result === 5) {
         result = this.world.getLocalPlayer();
         if (result === this.owner) {
@@ -318,7 +318,7 @@ export class CMapObject extends CGameObject {
     // (selection flag) is non-zero, sub_43b271(world, 0, 0x800). fastcall, plain ret.
     onRemovedFromWorld(): any {
       super.onRemovedFromWorld();
-      let result: any = this.isSelected();
+      let result = this.isSelected();
       if (result) {
         result = this.world.invokeNotifyCallback(0, 0x800);
       }
@@ -337,7 +337,7 @@ export class CMapObject extends CGameObject {
         return fieldPtr(this, 0x14);
       }
       this.owner = owner;
-      let result: any = this.world.getLocalPlayer();
+      let result = this.world.getLocalPlayer();
       if (result === this.owner) {
         result = this.updateRelation();
       }
@@ -473,23 +473,23 @@ export class CMapObject extends CGameObject {
     // (sub_402ae0/sub_402af0/sub_402b00, sub_4238b0/sub_4238d8/sub_423900, sub_423e90).
     /** Performs an attack volley against the target and its area. */
     attack(target: any): any {
-      let shotsLeft: any = lo16s(this.getShotsPerAttack());
+      let shotsLeft = lo16s(this.getShotsPerAttack());
       if (shotsLeft < 1) {
         shotsLeft = 1;
       }
-      let shotCounter: any = shotsLeft;
+      let shotCounter = shotsLeft;
       shotsLeft = i16(shotsLeft - 1);
       while (shotCounter !== 0) {
         const radiusMin = i16(-((this.getAttackRadius() + 0xffff) | 0));
-        let offsetX: any = radiusMin;
+        let offsetX = radiusMin;
         const radiusMax = i16(this.getAttackRadius() + 0xffff);
         if (radiusMax >= radiusMin) {
           for (;;) {
-            let offsetY: any = radiusMin;
+            let offsetY = radiusMin;
             if (radiusMin <= radiusMax) {
               // every use below re-reads [this+8] through it)
               do {
-                let cellPos: any = target.getPosition();
+                let cellPos = target.getPosition();
                 // x += outer offset
                 cellPos = setLo16(cellPos, lo16s(cellPos) + offsetX);
                 // y += inner offset
@@ -497,7 +497,7 @@ export class CMapObject extends CGameObject {
                 if (this.world.isCellInMapBounds(cellPos)) {
                   const cellObjectId = this.world.getCellObjectId(cellPos);
                   // CWorld object lookup
-                  let victim: any = this.world.getObjectById(cellObjectId);
+                  let victim = this.world.getObjectById(cellObjectId);
                   // No stack slot is pushed for vt[+0x130]: the cell object is always one whose +0x130 is sub_402b60
                   // ([ecx], plain ret). The cell grid [world+0xe] is written only by sub_43a965, called at 0x43a91b
                   // (sub_43a873 init, 0xea60 = empty) and 0x43aaaa (sub_43a990, only after `cmp ax, 1` @0x43a9ed on the
@@ -512,9 +512,9 @@ export class CMapObject extends CGameObject {
                   const r_1 = this.getScatterChance();
                   if (lo16s(t_1) < lo16s(r_1)) {
                     const aimPos = cellPos;
-                    let found: any = 0;
-                    let scatterX: any = 0;                   // [ebp-0x18] (word x of the candidate cell)
-                    let scatterY: any = 0;                   // [ebp-0x16] (word y of the candidate cell)
+                    let found = 0;
+                    let scatterX = 0;                   // [ebp-0x18] (word x of the candidate cell)
+                    let scatterY = 0;                   // [ebp-0x16] (word y of the candidate cell)
                     do {
                       scatterX = i16(randomBelow(3) + aimPos + 0xffff);
                       // low 16 bits = hi16 of [ebp-0x1c]
@@ -595,7 +595,7 @@ export class CMapObject extends CGameObject {
     // Stack sharing (§7a; _abi.md §8 proven, sub_438b00 @0x438b28): the pushes @0x438b10 (-1), @0x438b12 (0x1e8) and
     // @0x438b17 (0x113) survive the vtable +0x68 call (ecx-only, pops 0 slots) and become s1..s3 of sub_437780.
     drawInfoPanel(surface: any, shiftHeld: any): any {
-      let buttonIndex: any = 0;
+      let buttonIndex = 0;
       // loop body first: do-while
       do {
         // unread by callee
@@ -623,7 +623,7 @@ export class CMapObject extends CGameObject {
     // or the world's current player (+0x162) is this object's owner (+0x14); else 0.
     /** True if seen within the last 0x3d ticks or owned by the local player. */
     isVisible(): any {
-      let value: any = this.world.getGameTimeValue();
+      let value = this.world.getGameTimeValue();
       const visibleUntil = (this.lastSeenTime + 0x3d) | 0;
       if ((value | 0) < visibleUntil) {
         return 1;

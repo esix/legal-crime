@@ -38,12 +38,12 @@ export class CScheduler {
     // +0x24 minute) to minute 59 of that hour.
     /** Count queued events from the cursor to the end of the cursor hour */
     countPendingEventsInHour(): any {
-        let result: any = 0;
+        let result = 0;
         const minute = this.currentMinute;
         if (ugt(minute, this.cursorMinute)) {
             this.cursorMinute = minute >>> 0;
         }
-        let minuteIdx: any = lo16s(this.cursorMinute);                // WorldScheduler.md overlap +0x24
+        let minuteIdx = lo16s(this.cursorMinute);                // WorldScheduler.md overlap +0x24
         if (minuteIdx < 0x3c) {
             do {
                 // re-read every iteration
@@ -64,7 +64,7 @@ export class CScheduler {
     /** Step the counting cursor one hour forward, wrapping day/page; reset minute */
     advanceCursorHour(): any {
         this.cursorHour = (this.cursorHour + 1) >>> 0;
-        let result: any = this.cursorHour;
+        let result = this.cursorHour;
         if (ugt(result, 0x17)) {
             result = 0;
             this.cursorHour = 0;
@@ -83,7 +83,7 @@ export class CScheduler {
     // Slot +0x00: advance (minute +0x14, hour +0x10, day +0xc) to the next non-empty bucket of page 0.
     /** Advance day/hour/minute to the next non-empty bucket, freeing finished days */
     advanceToNextEvent(): any {
-        let result: any;
+        let result;
         const dayLists = this.pages[0][this.currentDay];
         if (dayLists) {
             const idx = (Math.imul(this.currentHour, 0x3c) + this.currentMinute) | 0;
@@ -142,12 +142,12 @@ export class CScheduler {
     // Slot +0x18 (thiscall, ret 4): remove every event of arg2 from every bucket of every page, then this->vt[0]().
     /** Remove all events of target from every bucket, then advance to next event */
     removeEventsFor(target: any): any {
-        let i: any = 0;
+        let i = 0;
         do {
-            let j: any = 0;
+            let j = 0;
             do {
                 if (this.pages[i][j]) {
-                    let k: any = 0;
+                    let k = 0;
                     do {
                         // re-read every iteration
                         const list = this.pages[i][j][k];
@@ -213,12 +213,12 @@ export class CScheduler {
         // operator new(0x14) @0x416ac8: raw buffer of 5 page pointers; 0x416acd..0x416ad3: mov [this+4], eax.
         // No NULL check in the original. Zero-filled (X2); every entry is written by the loop below before any read.
         this.pages = new Array(5).fill(0);
-        let i: any = 0;
+        let i = 0;
         do {
             // operator new(0x5d0) @0x416ae8: raw buffer of 0x174 day-array pointers (no NULL check).
             const dayArray = new Array(0x174).fill(0);
             this.pages[i] = dayArray;
-            let j: any = 0;                      // int16 counter bx
+            let j = 0;                      // int16 counter bx
             do {
                 this.pages[i][j] = 0;   // [(*(this+4))[i] + 4*movsx(bx)] = 0
                 j = i16(j + 1);

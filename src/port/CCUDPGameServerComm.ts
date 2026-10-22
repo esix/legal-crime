@@ -88,7 +88,7 @@ export class CCUDPGameServerComm {
         Ordinal_WSOCK32_116();
         return 3;
       }
-      let fail: any = false;
+      let fail = false;
       rc = Ordinal_WSOCK32_57(hostNameBuf, 0xff);
       if ((rc | 0) === -1) {
         fail = true;
@@ -104,8 +104,8 @@ export class CCUDPGameServerComm {
         // byte buffer: deserialized by the sub_469380 struct<->bytes rule.
         memmove(fieldPtr(this.localAddress, 0x4), hostEnt.field_0xc[0], i16(hostEnt.field_0xa));
         memmove(hostAddr, hostEnt.field_0xc[0], 4);
-        let bound: any = 0;
-        let portNum: any = 0x2a08;
+        let bound = 0;
+        let portNum = 0x2a08;
         // cleanup of the two memcpy calls
         do {
           this.localAddress.field_0x2 = Ordinal_WSOCK32_9(portNum) & 0xffff;
@@ -209,7 +209,7 @@ export class CCUDPGameServerComm {
     // Returns 1 if an item was taken, else 0.
     /** Pop next queued game ("5 ") packet as a new CPacket; returns 1 if taken. */
     receiveGamePacket(outPacket: any): any {
-      let result: any = this.lock();
+      let result = this.lock();
       if (result === 0) {
         return 0;
       }
@@ -222,7 +222,7 @@ export class CCUDPGameServerComm {
       if ((result & 0xffff) !== 0 && this.queuedGamePacketCount !== 0) {
         this.queuedGamePacketCount = (this.queuedGamePacketCount - 1) | 0;
       }
-      let packet: any = new CPacket().initPacket();
+      let packet = new CPacket().initPacket();
       outPacket.set(packet);
       const len = inPacket.getPayloadLength();
       const data = inPacket.getPayloadBuffer();
@@ -240,7 +240,7 @@ export class CCUDPGameServerComm {
     // Same as sub_4657d0 for queue +0x184, without the "5 " counter. Returns 1 if an item was taken, else 0.
     /** Pop next queued control/message packet as a new CPacket; returns 1 if taken. */
     receiveMessagePacket(outPacket: any): any {
-      let locked: any = this.lock();
+      let locked = this.lock();
       if (locked === 0) {
         return 0;
       }
@@ -250,7 +250,7 @@ export class CCUDPGameServerComm {
         this.unlock();
         return 0;
       }
-      let packet: any = new CPacket().initPacket();
+      let packet = new CPacket().initPacket();
       outPacket.set(packet);
       const len = inPacket.getPayloadLength();
       const data = inPacket.getPayloadBuffer();
@@ -273,7 +273,7 @@ export class CCUDPGameServerComm {
     /** Network thread loop: keep-alives, receive, dispatch, send and resend packets. */
     runThreadLoop(): any {
       const packetRef = localRef(0);                         // [ebp-0x14]: packet pointer (out-param of sub_465940, then plain local)
-      let result: any = 1;
+      let result = 1;
       this.isThreadRunning = result;
       if (result === 0) {
         return;
@@ -285,7 +285,7 @@ export class CCUDPGameServerComm {
           if (this.isPingEnabled !== 0) {
             result = readTickCount();
             if ((result | 0) > ((this.lastPingTick + 0x3e8) | 0)) {
-              let ping: any = new CPacketAck().initPacketAck();
+              let ping = new CPacketAck().initPacketAck();
               if (ping !== 0) {
                 result = readTickCount();
                 this.lastPingTick = result | 0;
@@ -386,7 +386,7 @@ export class CCUDPGameServerComm {
       if (locked === 0) {
         return 0;
       }
-      let ackPacket: any = new CPacketAck().initPacketAck();
+      let ackPacket = new CPacketAck().initPacketAck();
       ackPacket.assignPayloadFrom(packet);
       ackPacket.setHeader(this.nextSendSequence, 0, this.receiveSequence);
       this.nextSendSequence = (this.nextSendSequence + 1) | 0;
@@ -456,7 +456,7 @@ export class CCUDPGameServerComm {
     // returns word +0x1a6 zero-extended (esi = 2 before `mov si, word`), else 2.
     /** Returns max-player word +0x1a6 read under the mutex, 2 if lock fails. */
     getMaxPlayers(): any {
-      let result: any = 2;
+      let result = 2;
       const locked = this.lock();
       if (locked !== 0) {
         result = (result & 0xffff0000) | (this.maxPlayers & 0xffff);
@@ -470,7 +470,7 @@ export class CCUDPGameServerComm {
     // Under the mutex stores word +0x1a6. eax at return = sub_465a30's 0, or sub_465a13's result.
     /** Store max-player word +0x1a6 under the mutex. */
     setMaxPlayers(count: any): any {
-      let result: any = this.lock();
+      let result = this.lock();
       if (result !== 0) {
         this.maxPlayers = (count << 16) >> 16;
         result = this.unlock();
@@ -492,7 +492,7 @@ export class CCUDPGameServerComm {
     // else 0 (also 0 when the mutex wait fails).
     /** Returns 1 under the mutex when queued "5 " game packet count is nonzero. */
     hasQueuedGamePackets(): any {
-      let result: any = 0;
+      let result = 0;
       const locked = this.lock();
       if (locked !== 0) {
         if (this.queuedGamePacketCount !== result) {
@@ -508,8 +508,8 @@ export class CCUDPGameServerComm {
     // +0x1b4..+0x1db divided by 10 (signed idiv).
     /** Average of the 10 round-trip time samples. */
     getAverageRoundTrip(): any {
-      let sum: any = 0;
-      let i: any = 0;
+      let sum = 0;
+      let i = 0;
       const count = 10;                                     // = &roundTripSamples (+0x1b4)[10]
       do {
         sum = (sum + this.roundTripSamples[i]) | 0;
@@ -524,7 +524,7 @@ export class CCUDPGameServerComm {
     // idiv quotient.
     /** Store ping timestamp into the 10-entry ring and advance index. */
     recordPingSent(timestamp: any): any {
-      let result: any = timestamp;
+      let result = timestamp;
       const slot = this.pingRingIndex;
       this.pingSentTicks[slot] = result;
       this.pingRingIndex = (this.pingRingIndex + 1) | 0;
@@ -539,9 +539,9 @@ export class CCUDPGameServerComm {
     // the +0x1dc slot to -1000. eax at return = the stored difference, or the last +0x1dc value read when no slot matches.
     /** Match echoed ping timestamp, store round-trip time sample. */
     recordPingReply(timestamp: any): any {
-      let i: any = 0;                                        // index into +0x1dc
+      let i = 0;                                        // index into +0x1dc
       const count = 10;                                     // = &pingSentTicks (+0x1dc)[10] = this+0x204
-      let value: any;
+      let value;
       do {
         value = this.pingSentTicks[i];
         if ((value | 0) === (timestamp | 0)) {
@@ -592,12 +592,12 @@ export class CCUDPGameServerComm {
       const fromLen = localRef(0x10);
       const fromAddr = zeroInit({}, 'SOCKADDR_IN');         // [ebp-0x18..ebp-0x9]: sender SOCKADDR_IN
       const recvBuf = new Uint8Array(0x10a);              // [ebp-0x124..ebp-0x1b]: receive buffer
-      let playerId: any = 0;                                      // [ebp-0x4]: header byte (low byte of a dword slot)
+      let playerId = 0;                                      // [ebp-0x4]: header byte (low byte of a dword slot)
       const bytesRead = Ordinal_WSOCK32_17(this.socket, recvBuf, 0x10a, 0, fromAddr, fromLen) | 0;
       if (bytesRead <= 0) {
         return 0;
       }
-      let value: any = new CPacketAck().initPacketAckFromAddr(pack16(fromAddr.field_0x0, fromAddr.field_0x2), fromAddr.field_0x4 | 0,
+      let value = new CPacketAck().initPacketAckFromAddr(pack16(fromAddr.field_0x0, fromAddr.field_0x2), fromAddr.field_0x4 | 0,
         rd32(fromAddr.field_0x8, 0), rd32(fromAddr.field_0x8, 4));
       outPacket.set(value);
       if (value === 0) {
@@ -628,7 +628,7 @@ export class CCUDPGameServerComm {
     // returns WAIT_OBJECT_0 (0), else 0.
     /** Waits up to 2500 ms for the comm mutex (+0xc); returns 1 if acquired, else 0. */
     lock(): any {
-      let result: any = this.mutex;
+      let result = this.mutex;
       if (result !== 0) {
         result = WaitForSingleObject(result, 0x9c4);
         if (result === 0) {
@@ -645,7 +645,7 @@ export class CCUDPGameServerComm {
     // deleted (vt[0](1)). Returns the last eax (tracked below; the only caller, sub_465b81 @0x465d0a, ignores it).
     /** Applies a control packet: type 0xb sets own id, 0xd queues a reply message; deletes it. */
     applyControlPacket(packet: any): any {
-      let result: any = packet.parseControlType();
+      let result = packet.parseControlType();
       if (result === 0xb) {
         const idRef = localRef(0);                        // [ebp-0x4]: byte out-param (always written by sub_45a6e0)
         result = parsePacketPlayerId(packet, idRef);
@@ -653,7 +653,7 @@ export class CCUDPGameServerComm {
         this.localPlayerId = ((result & 0xff) << 24) >> 24;
       } else if (result === 0xd) {
         result = new CPacket();
-        let newPacket: any = result;
+        let newPacket = result;
         if (newPacket !== 0) {
           result = newPacket.initPacket();
           newPacket = result;
@@ -677,7 +677,7 @@ export class CCUDPGameServerComm {
     // +0x184 (sub_41f3e0 mode 8); deletes it if the insert fails. Returns the last eax (the only caller ignores it).
     /** Appends a message packet to the message inbox (+0x184); deletes it if insert fails. */
     enqueueMessagePacket(packet: any): any {
-      let result: any = this.messagePacketInbox.insertItem(8, packet);
+      let result = this.messagePacketInbox.insertItem(8, packet);
       if ((result & 0xffff) !== 1 && packet !== 0) {
         result = packet.destroy(1);
       }
@@ -709,7 +709,7 @@ export class CCUDPGameServerComm {
     /** Serializes header+payload and sendto()s it to the server; marks sent, returns 1 on success. */
     transmitToServer(packet: any): any {
       const sendBuf = new Uint8Array(0x10c);              // [ebp-0x10c..ebp-0x1]: send buffer
-      let value: any = packet.getSequence();
+      let value = packet.getSequence();
       value = Ordinal_WSOCK32_8(value);
       wr32(sendBuf, 0, value);
       value = packet.getPlayerId();
@@ -739,7 +739,7 @@ export class CCUDPGameServerComm {
     // +0x138 is advanced over consecutive items. A duplicate / old packet is deleted (vtable +0x0, flag 1).
     /** Handles ping replies, trims acked sends, inserts new packets in sequence order and advances seq. */
     acceptIncomingPacket(packet: any): any {
-      let result: any = packet.isTextControlMessage();
+      let result = packet.isTextControlMessage();
       if (result !== 0) {
         result = packet.getControlMessageType();
         if (result === 0xc) {
@@ -756,8 +756,8 @@ export class CCUDPGameServerComm {
       this.releaseAckedPackets(ackRef.get());
       result = isSequenceAtOrBefore(seqRef.get(), this.receiveSequence);
       if ((result & 0xffff) === 0) {
-        let queued: any;
-        let list: any = this.receiveQueue;
+        let queued;
+        let list = this.receiveQueue;
         const queue = list;
         queued = list.navigate(4);
         result = queued;
@@ -773,7 +773,7 @@ export class CCUDPGameServerComm {
             }
           }
         }
-        let goto_46615a: any = false;
+        let goto_46615a = false;
         if (queued === 0) {
           result = this.receiveQueue.insertItem(8, packet);
         } else {
@@ -841,7 +841,7 @@ export class CCUDPGameServerComm {
     moveSentToAwaitingAck(): any {
       const sendQ = this.sendQueue;
       const packet = sendQ.navigate(4);
-      let result: any = packet;
+      let result = packet;
       if (packet !== 0) {
         packet.stampSendTimes();
         sendQ.removeCurrent();
@@ -856,7 +856,7 @@ export class CCUDPGameServerComm {
     /** Returns the first awaiting-ack packet older than 1500 ms (re-timestamped), else 0. */
     findPacketToResend(): any {
       const ackList = this.awaitingAckList;
-      let packet: any = ackList.navigate(4);
+      let packet = ackList.navigate(4);
       if (packet === 0) {
         return 0;
       }
@@ -880,8 +880,8 @@ export class CCUDPGameServerComm {
     /** Removes awaiting-ack packets whose sequence is <= the acknowledged sequence. */
     releaseAckedPackets(ackSequence: any): any {
       const list = this.awaitingAckList;
-      let packet: any = list.navigate(4);
-      let result: any = packet;
+      let packet = list.navigate(4);
+      let result = packet;
       if (packet !== 0) {
         result = isSequenceAtOrBefore(packet.getSequence(), ackSequence);
         if ((result & 0xffff) !== 0) {
@@ -924,7 +924,7 @@ export class CCUDPGameServerComm {
       this.maxPlayers = 2;
       this.isPingEnabled = 1;
       this.lastPingTick = -1000;
-      let i: any = 0;
+      let i = 0;
       do {
         const idx = (i << 16) >> 16;
         this.roundTripSamples[idx] = 0x3e8;
@@ -947,7 +947,7 @@ export class CCUDPGameServerComm {
       CCUDPGameServerComm.prototype.stop.call(this);
       // ---- queue +0x154
       const recvQueue = this.receiveQueue;
-      let item: any = recvQueue.navigate(4);
+      let item = recvQueue.navigate(4);
       if (item !== 0) {
         do {
           recvQueue.removeCurrent();

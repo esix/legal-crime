@@ -53,7 +53,7 @@ export class CSoundSlot {
     /** Stops and releases the DirectSound buffer and frees the WAVEFORMATEX block. */
     releaseSound(): any {
         this.stopSound();
-        let result: any = this.soundBuffer;
+        let result = this.soundBuffer;
         if (result) {
             result.release();
         }
@@ -72,7 +72,7 @@ export class CSoundSlot {
     /** Duplicate of releaseSound: stops/releases the buffer and frees the format block. */
     unloadSound(): any {
         this.stopSound();
-        let result: any = this.soundBuffer;
+        let result = this.soundBuffer;
         if (result) {
             result.release();
         }
@@ -99,7 +99,7 @@ export class CSoundSlot {
         const waveData = localRef(0);              // [ebp-0x2c] wave data HGLOBAL (out, s4 of sub_439fa0)
         const unusedArg = localRef(0);              // [ebp-0x20] s2 of sub_439fa0: forwarded @0x43a0db to sub_439cc0, which only takes its slot address (lea [ebp+0x18] @0x439d6d); the pointee is never accessed
         const dataSize = localRef(0);              // [ebp-0x24] data size (out, s1 of sub_439fa0)
-        let result: any = this.loadWaveFile(dataSize, unusedArg, ref(this, 'field_0x100'), waveData);
+        let result = this.loadWaveFile(dataSize, unusedArg, ref(this, 'field_0x100'), waveData);
         if (result !== 0) {
             return 2;
         }
@@ -119,7 +119,7 @@ export class CSoundSlot {
             return 3;
         }
         const lockedPtr = localRef(0);               // [ebp-0x8] locked audio pointer 1 (out of Lock)
-        let buf: any = bufferSlot.get();
+        let buf = bufferSlot.get();
         result = buf.lock(0, bufBytes.get(), lockedPtr, bufBytes, 0, 0, 0);
         if (result !== 0) {
             GlobalFree(this.waveFormat);
@@ -148,7 +148,7 @@ export class CSoundSlot {
         // (0x4087a2) after GetStatus returned 0, i.e. after GetStatus wrote it, so the initial value never matters.
         const status = localRef(0);               // [ebp-0x4] DWORD status (out of GetStatus)
         const buffer = this.soundBuffer;
-        let hr: any;
+        let hr;
         if (buffer === 0) {
             return 1;
         }
@@ -179,7 +179,7 @@ export class CSoundSlot {
     // SetCurrentPosition(pos). ecx = this, s0 = position; `ret 4`. eax = 0 (no buffer) or the HRESULT.
     /** Sets the buffer's current play position; returns the HRESULT or 0 when no buffer. */
     setPlayPosition(position: any): any {
-        let result: any = this.soundBuffer;
+        let result = this.soundBuffer;
         if (result) {
             result = result.setCurrentPosition(position);
         }
@@ -191,7 +191,7 @@ export class CSoundSlot {
     // reko Capone_CRT_XIA_0000.asm l.910..924: 0x4089c5, 0x4089cc, ..., 0x408a27); any other level (unsigned > 0xe) → 0.
     /** Maps volume level 0..14 to a DirectSound attenuation and applies it to the buffer. */
     setVolumeLevel(level: any): any {
-        let volume: any = 0;
+        let volume = 0;
         if (this.soundBuffer === volume) {
             return; // eax not set: original returns caller's stale eax
         }
@@ -227,7 +227,7 @@ export class CSoundSlot {
     // Stop. ecx = this, plain `ret`. eax = 0 (no buffer) or the HRESULT.
     /** Stops the sound buffer if present; returns the HRESULT or 0. */
     stopSound(): any {
-        let result: any = this.soundBuffer;
+        let result = this.soundBuffer;
         if (result) {
             result = result.stop();
         }
@@ -257,10 +257,10 @@ export class CSoundSlot {
         const pcmFormat = new Uint8Array(0x10);                // [ebp-0x14] PCMWAVEFORMAT (0x10 bytes, filled by mmioRead)
         const extraSize = new Uint8Array(2);                    // [ebp-0x4] word cbExtraAlloc (filled by mmioRead @0x43998d)
         outWaveFormat.set(0);
-        let hmmio: any = mmioOpenA(this, 0, 0x10000);
-        let result: any;
+        let hmmio = mmioOpenA(this, 0, 0x10000);
+        let result;
         // `fail` selects the 0x43985a error tail; otherwise control reaches 0x43987c directly.
-        let fail: any = true;
+        let fail = true;
         if (hmmio === 0) {
             result = 0xe100;
         } else {
@@ -276,7 +276,7 @@ export class CSoundSlot {
                             result = 0xe101;
                         } else {
                             let value: any = mmioRead(hmmio, pcmFormat, 0x10);
-                            let haveExtra: any = false;
+                            let haveExtra = false;
                             if (value !== 0x10) {
                                 result = 0xe102;
                             } else if (rd16u(pcmFormat, 0) !== 0x1) {
@@ -302,7 +302,7 @@ export class CSoundSlot {
                                 } else {
                                     memmove(value, pcmFormat, 0x10);
                                     wr16(outWaveFormat.get(), 0x10, rd16u(extraSize, 0));
-                                    let ok: any = true;
+                                    let ok = true;
                                     if (rd16u(extraSize, 0) !== 0) {
                                         value = mmioRead(hmmio, outWaveFormat.get().subarray(0x12), rd16u(extraSize, 0));
                                         if (value !== rd16u(extraSize, 0)) {
@@ -349,13 +349,13 @@ export class CSoundSlot {
         const riffChunk = zeroInit({}, 'MMCKINFO');            // [ebp-0x30] ckInRiff (0x14 bytes, -0x30..-0x1d)
         const dataChunk = zeroInit({}, 'MMCKINFO');            // [ebp-0x1c] ckIn (0x14 bytes, -0x1c..-0x9)
         const bytesRead = localRef(0);                          // [ebp-0x4] cbActualRead (out of sub_4399f3)
-        let result: any;                                          // [ebp-0x8] result
+        let result;                                          // [ebp-0x8] result
         outWaveData.set(0);
         outWaveFormat.set(0);
         outDataSize.set(0);
-        let failed: any = true;
+        let failed = true;
         err: {
-            let value: any = this.openWaveFile(hmmio, outWaveFormat, riffChunk);
+            let value = this.openWaveFile(hmmio, outWaveFormat, riffChunk);
             result = value;
             if (value !== 0) break err;                       // 0x439fce test eax, eax; 0x439fd3: je 0x43a016 (else 0x439fd5)
             value = waveStartDataRead(hmmio, dataChunk, riffChunk);
@@ -405,7 +405,7 @@ export class CSoundSlot {
         if (this.soundBuffer === 0) {
             return 0;
         }
-        let result: any = this.waveFormat;
+        let result = this.waveFormat;
         if (result) {
             GlobalFree(result);
             this.waveFormat = 0;
@@ -419,7 +419,7 @@ export class CSoundSlot {
         }
         const bufBytes = localRef(dataSize.get());
         const bufferSlot = ref(this, 'field_0x104');
-        let buf: any = bufferSlot.get();
+        let buf = bufferSlot.get();
         result = buf.restore();
         if (result !== 0) {
             GlobalFree(this.waveFormat);

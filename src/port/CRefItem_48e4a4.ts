@@ -72,12 +72,12 @@ export class CRefItem_48e4a4 extends CRefItem {
         // Held as bytes because both copies are byte copies of the CBuffer256 Int8Array(16) field.
         const peerAddr = new Int8Array(0x10);
         const commList = G.data_477994.getListCommunication();
-        let rc: any = readTickCount();
+        let rc = readTickCount();
         const dueTick = (this.lastSendTick + 0x1388) | 0;
         if ((rc | 0) <= dueTick) {
             return rc;
         }
-        let outMsg: any = new CBuffer256().initBuffer256();
+        let outMsg = new CBuffer256().initBuffer256();
         if (outMsg === 0) {
             return outMsg;
         }

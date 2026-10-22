@@ -13,10 +13,10 @@ export class CNetMsg_4913c4 extends CNetMsgBase {
     // Counts (16-bit) the objects of world list 0 with vt+0x0 == 0, vt+0x78 == this->+0x4 and vt+0x190 == this->+0xc;
     // returns 1 if (int16) this->+0x8 <= count (signed), else 0.
     isEpisodeEndMet(world: any): any {
-      let count: any = 0;
+      let count = 0;
       // The dwords 4 and 0 (pushed at 0x463a51/0x463a4f) stay on the stack as the args of [edx] (§7a stack-sharing).
       const objList = world.getCategoryList(0);
-      let obj: any = objList.seek(4, 0);
+      let obj = objList.seek(4, 0);
       if (obj !== 0) {
         do {
           if (obj.getKind() === 0) {

@@ -13,7 +13,7 @@ export class CNetMsg_491394 extends CNetMsgBase {
     isEpisodeEndMet(world: any): any {
       // The dwords 4 and 0 (pushed at 0x463780/0x46377e) stay on the stack as the args of [edx] (§7a stack-sharing).
       const objList = world.getCategoryList(1);
-      let unit: any = objList.seek(4, 0);
+      let unit = objList.seek(4, 0);
       if (unit === 0) {
         return 0;
       }

@@ -39,7 +39,7 @@ export class CNameList_45c350 {
     // ABI: ecx = this; plain `ret`. Destroys every item, then the list.
     /** Destructor: deletes every item in the list, then destroys the list. */
     destroyNameList(): any {
-      let nameItem: any = this.names.navigate(4);
+      let nameItem = this.names.navigate(4);
       if (nameItem !== 0) {
         do {
           this.names.removeCurrent();
@@ -56,8 +56,8 @@ export class CNameList_45c350 {
     // ABI: ecx = this; plain `ret`. Returns the name of entry #(+0x10), or a round-robin default name.
     /** Returns the selected entry name, or a round-robin default name if none. */
     getCurrentName(): any {
-      let index: any = 0;
-      let nameItem: any = this.names.navigate(4);
+      let index = 0;
+      let nameItem = this.names.navigate(4);
       if (nameItem !== 0 && this.selectedIndex > index) {
         for (;;) {
           index = (index + 1) | 0;
@@ -79,10 +79,10 @@ export class CNameList_45c350 {
     // ABI: ecx = this, s0 = item (vtable object; deleted via slot 0 if not inserted); ret 0x4.
     /** Appends a new ref item for the item unless a duplicate exists, else deletes it. */
     addItemIfAbsent(item: any): any {
-      let record: any = item;
-      let value: any = this.names.navigate(4);
-      let nameItem: any = value;
-      let state: any = nameItem !== 0 ? 0x45c536 : 0x45c4fe;
+      let record = item;
+      let value = this.names.navigate(4);
+      let nameItem = value;
+      let state = nameItem !== 0 ? 0x45c536 : 0x45c4fe;
       for (;;) {
         if (state === 0x45c536) {
           value = nameItemMatchesRecord(nameItem, record);

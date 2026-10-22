@@ -502,11 +502,11 @@ export class CApp {
             }
         }
         const oldPeriod = this.timerPeriodMs;
-        let value: any = this.schedulerTimeSum;
+        let value = this.schedulerTimeSum;
         if (value > 0xa) {
-            let avgMs: any = idiv32(value, this.syncPhaseSamples, 0x4198f8);
+            let avgMs = idiv32(value, this.syncPhaseSamples, 0x4198f8);
             if (avgMs > 0xf) {
-                let divisor: any = idiv32((0x3e8 - ((avgMs + 0x32) | 0)) | 0, this.avgFrameMs, 0x419910);
+                let divisor = idiv32((0x3e8 - ((avgMs + 0x32) | 0)) | 0, this.avgFrameMs, 0x419910);
                 if (divisor < 1) {
                     divisor = 1;
                 }
@@ -521,7 +521,7 @@ export class CApp {
             if (period < 0x65) {
                 this.timerPeriodMs = 0x65;
             }
-            let ticksPerSec: any = idiv32(0x3f3, this.timerPeriodMs, 0x419963);
+            let ticksPerSec = idiv32(0x3f3, this.timerPeriodMs, 0x419963);
             if (ticksPerSec < 3) {
                 ticksPerSec = 3;
             }
@@ -552,7 +552,7 @@ export class CApp {
     /** Forwards a click to the credits screen; on exit returns to the main menu. */
     handleCreditsClick(hwnd: any, x: any, y: any): any {
         // No NULL test of +0x28 before the call.
-        let res: any = this.creditsScreen.handleClick(x, y);
+        let res = this.creditsScreen.handleClick(x, y);
         if (res !== 1) {
             return res;
         }
@@ -564,7 +564,7 @@ export class CApp {
             crtOperatorDelete(this.creditsScreen);
         }
         this.creditsScreen = 0;
-        let menu: any = new C408ea0().initMainMenu();
+        let menu = new C408ea0().initMainMenu();
         this.mainMenu = menu;
         if (menu) {
             res = menu.openScreen(this.directDraw);
@@ -587,8 +587,8 @@ export class CApp {
         const bltFx = zeroInit({}, 'W32_DDBLTFX');
         bltFx.field_0x0 = 0x64;
         bltFx.field_0x50 = 0;
-        let surface: any = this.backBuffer;
-        let res: any = surface.blt(0, 0, 0, 0x1000400, bltFx);
+        let surface = this.backBuffer;
+        let res = surface.blt(0, 0, 0, 0x1000400, bltFx);
         if (present === 0) {
             return res;
         }
@@ -628,8 +628,8 @@ export class CApp {
     // CBuffer256 allocation fails.
     /** Deletes game/net screens and the world (and the comm object unless keepComm). */
     teardownGameSession(keepComm: any): any {
-        let gameKey: any = -1;
-        let peerId: any = gameKey;
+        let gameKey = -1;
+        let peerId = gameKey;
         if (this.isHost !== 0) {
             this.clearScreen(1, 0, 0);
             if (this.gameComm && keepComm === 0) {
@@ -646,7 +646,7 @@ export class CApp {
                 peerId = this.newGameScreen.getRegisteredPeerId();
             }
             if (gameKey !== -1 && peerId !== -1 && this.hasServerReply() !== 0) {
-                let packet: any = new CBuffer256().initBuffer256();
+                let packet = new CBuffer256().initBuffer256();
                 if (!packet) {
                     return 1;
                 }
@@ -723,7 +723,7 @@ export class CApp {
         this.attackCursor = LoadCursorA(hInstance, 0x478a42);       // "AttackCu"
         this.protectCursor = LoadCursorA(hInstance, 0x478a38);       // "ProtectCu"
         // read-only ptr → 0x47799c "Capone.config"
-        let esi: any = this.config.loadConfigFile(ro_u32(0x4779ac));
+        let esi = this.config.loadConfigFile(ro_u32(0x4779ac));
         if (G.data_4779b4 !== 0) {
             this.config.setPlayerName(G.data_4e4dcc);
         }
@@ -837,7 +837,7 @@ export class CApp {
                 return shutdownAppWindow(esi);                     // 0x41a2a0..0x41a2ae (eax kept)
             }
         } else {
-            let videoWin: any = new C4681e0().initVideoPlayer(0x478ab2);
+            let videoWin = new C4681e0().initVideoPlayer(0x478ab2);
             this.videoPlayer = videoWin;
             if (!(videoWin && videoWin.openVideoWindow(esi, hInstance) !== 0)) {
                 appendErrorLog(0x478abe, 0x4a3);                // "Out of memory while allocation memory to video display!"
@@ -888,7 +888,7 @@ export class CApp {
         const zeroVal = 0;
         G.data_4a0f90.field_0x10 = zeroVal;
         // thunk → DirectSoundCreate
-        let hr: any = DirectSoundCreate(zeroVal, ref(this, 'field_0xe4'), zeroVal);
+        let hr = DirectSoundCreate(zeroVal, ref(this, 'field_0xe4'), zeroVal);
         if (hr !== 0) {
             return hr;
         }
@@ -951,7 +951,7 @@ export class CApp {
                 return appendErrorLog(0x478c9d, 0x57b);         // "Licence input initialization failed!" (eax kept)
             }
             fclose(ebx);
-            let skipToPost: any = false;                         // paths that jump to 0x41aaaa
+            let skipToPost = false;                         // paths that jump to 0x41aaaa
             if (this.listCommunication === 0) {
                 ebx = new CCListCommunication().initListCommunication(0x31de);
                 this.listCommunication = ebx;
@@ -1064,7 +1064,7 @@ export class CApp {
     // posts WM_CLOSE to s0.
     /** Forwards a click to the game screen; posts WM_CLOSE when it returns 1. */
     handleGameScreenClick(hwnd: any, x: any, y: any): any {
-        let res: any = this.gameScreen.onLeftButtonDown(x, y);
+        let res = this.gameScreen.onLeftButtonDown(x, y);
         if (res === 1) {
             res = PostMessageA(hwnd, 0x10, 0, 0);
         }
@@ -1149,7 +1149,7 @@ export class CApp {
             res = PostMessageA(hwnd, 0x10, 0, 0);
             return res;
         }
-        let skipToPost: any = false;                             // paths that jump to 0x41ad25
+        let skipToPost = false;                             // paths that jump to 0x41ad25
         if (this.listCommunication === 0) {
             esi = new CCListCommunication().initListCommunication(0x31de);
             this.listCommunication = esi;
@@ -1189,12 +1189,12 @@ export class CApp {
     // thiscall (this = app, s0 = hWnd, s1 = msg, s2 = wParam, s3 = lParam), ret 0x10 (0x41aeab / 0x41bbbf).
     /** Main window procedure: timer ticks, input, screen dispatch and app messages. */
     windowProc(hwnd: any, msg: any, wParam: any, lParam: any): any {
-        let keyCode: any = wParam;
+        let keyCode = wParam;
         let ebx: any = 0;
-        let phaseChanged: any = 0;
-        let elapsed: any = 0;                                    // [ebp-0x128]
-        let clickResult: any = 0;                                    // [ebp-0x12c]
-        let rc: any = 0;
+        let phaseChanged = 0;
+        let elapsed = 0;                                    // [ebp-0x128]
+        let clickResult = 0;                                    // [ebp-0x12c]
+        let rc = 0;
         // [ebp+0x16] dword: low 16 bits = hi16(lParam) (bytes 2..3 of s3). UNVERIFIED: its high 16 bits come from the
         // caller's stack above the 4 argument slots (_abi.json notes "reads stack beyond ret 16 area"); that value
         // cannot be reproduced, 0 is used. The callees read only the low word of that slot (e.g. sub_41ab30,
@@ -1228,7 +1228,7 @@ export class CApp {
         };
         // apply +0x107d0 to every CSoundSlot of the array at +0xe8 (stride 0x108), until &this+0xd450
         const loc_41bcaf = () => {
-            let i: any = 0;
+            let i = 0;
             for (;;) {
                 this.soundSlots[i].setVolumeLevel(this.soundVolume);
                 i = i + 1;
@@ -1241,7 +1241,7 @@ export class CApp {
         // 0x41bbfd..0x41bc7e (WM_KEYDOWN while +0x44 is set) and 0x41bb54..0x41bb6e (msg 0x4c8): new C408ea0 at +0x24
         // then 0x41bb74; on failure 0x41bc71 (PostMessageA WM_CLOSE) first.
         const newMenu408ea0 = () => {
-            let p: any = new C408ea0().initMainMenu();
+            let p = new C408ea0().initMainMenu();
             this.mainMenu = p;
             // test ecx, ecx; je 0x41bc71; push [esi]; call 0x408f60; test eax, eax; je/jne
             if (p && p.openScreen(this.directDraw) !== 0) {
@@ -1253,7 +1253,7 @@ export class CApp {
         };
         // 0x41be0a..0x41be53 (and 0x41c20c..0x41c244): new CStartNetScreen at +0x38; failure → 0x41be41
         const newScreen433db0 = () => {
-            let p: any = new CStartNetScreen().initStartNetScreen();
+            let p = new CStartNetScreen().initStartNetScreen();
             ebx = p;
             this.startNetScreen = p;
             if (p && prepareStartNetScreen(p, this.directDraw) !== 0) {
@@ -1352,7 +1352,7 @@ export class CApp {
                         } else {
                             this.teardownGameSession(0);
                         }
-                        let endScreen: any = new C43c7f0().initGameEndScreen(ebx);
+                        let endScreen = new C43c7f0().initGameEndScreen(ebx);
                         this.gameEndScreen = endScreen;
                         if (endScreen && endScreen.openScreen(this.directDraw) !== 0) {
                             loc_41b174();
@@ -1372,7 +1372,7 @@ export class CApp {
                     break dflt;
                 }
                 // no game running; tick the menu screens
-                let c: any = this.scenarioScreen;
+                let c = this.scenarioScreen;
                 if (c) {
                     c.drawScenarioScreen();
                 }
@@ -1453,7 +1453,7 @@ export class CApp {
                     break dflt;
                 }
                 if (keyCode === 0xd) {
-                    let c: any = this.gameScreen;
+                    let c = this.gameScreen;
                     if (c) {
                         c.toggleChatEntry(ebx);
                     }
@@ -1579,7 +1579,7 @@ export class CApp {
                     if (this.mainMenu !== ebx) {
                         PostMessageA(hwnd, 0x10, ebx, ebx);
                     }
-                    let c: any = this.gameScreen;
+                    let c = this.gameScreen;
                     if (c) {
                         c.toggleChatEntry(1);
                     }
@@ -1731,7 +1731,7 @@ export class CApp {
                         case 5: {
                             ebx = this.world.getStartingMoney();
                             this.teardownGameSession(1);
-                            let newEndScreen: any = new C43c7f0().initGameEndScreen(ebx);
+                            let newEndScreen = new C43c7f0().initGameEndScreen(ebx);
                             this.gameEndScreen = newEndScreen;
                             if (newEndScreen && newEndScreen.openScreen(this.directDraw) !== 0) {
                                 break dflt;
@@ -1744,7 +1744,7 @@ export class CApp {
                                 loc_41b063();
                                 break dflt;
                             }
-                            let edx: any = this.startNetScreen;
+                            let edx = this.startNetScreen;
                             if (edx) {
                                 if (edx) {
                                     edx.destroyStartNetScreen();
@@ -1853,7 +1853,7 @@ export class CApp {
                     this.initDirectSound();
                     ebx = (ebx + 1) | 0;
                     this.clearScreen(ebx, 0, 0);
-                    let menuScreen: any = new C408ea0().initMainMenu();
+                    let menuScreen = new C408ea0().initMainMenu();
                     this.mainMenu = menuScreen;
                     if (!(menuScreen && menuScreen.openScreen(this.directDraw) !== 0)) {
                         PostMessageA(hwnd, 0x10, 0, 0);
@@ -1912,7 +1912,7 @@ export class CApp {
                     }
                     break dflt;
                 }
-                let c: any = this.scenarioScreen;
+                let c = this.scenarioScreen;
                 if (c) {
                     c.handleMouseRelease(lParam, s3hi);
                 }
@@ -1959,7 +1959,7 @@ export class CApp {
                     }
                     break dflt;
                 }
-                let c: any = this.scenarioScreen;
+                let c = this.scenarioScreen;
                 if (c) {
                     c.updateHoveredButton(lParam, s3hi);
                 }
@@ -2047,13 +2047,13 @@ export class CApp {
     // or show a CInfoWindow error. Returns 0 (ok), 1, 3, 4, 5, 6 or 7.
     /** Hosts (comm object + new-game screen) or joins a received game; returns 0 or an error code. */
     startNetSession(isHost: any): any {
-        let zero: any = 0;
+        let zero = 0;
         this.joinViaServer = zero;
         this.isHost = isHost;
         if (isHost !== 0) {
             this.isJoinPending = zero;
             this.clearScreen(1, zero, zero);
-            let esi: any;
+            let esi;
             if (this.shouldUseServerComm() !== 0) {
                 esi = new CCUDPGameServerComm().initCUDPGameServerComm();
                 this.gameComm = esi;
@@ -2083,7 +2083,7 @@ export class CApp {
                     return 5;
                 }
             } else {
-                let c: any = this.gameComm;
+                let c = this.gameComm;
                 c.setRetryTimeout(0, 0x12c);
                 c = this.gameComm;
                 c.setRetryTimeout(1, 0x3e8);
@@ -2120,7 +2120,7 @@ export class CApp {
 
         // s0 == 0; join path
         const peers = this.peerList;
-        let esi: any = peers.getFirstOrNextItem(1);
+        let esi = peers.getFirstOrNextItem(1);
         if (esi && esi.isSessionChosen() === 0) {
             for (;;) {
                 esi = peers.getFirstOrNextItem(0);
@@ -2150,7 +2150,7 @@ export class CApp {
         };
         if (this.messageHistory.isDuplicateMessage(esi) !== 0) {
             // CInfoWindow with strings (9, 9..0xd)
-            let w: any = new CInfoWindow();
+            let w = new CInfoWindow();
             const str = G.data_4a0cc0.getString(9, 9);
             // 2nd slot = the leftover push 1 @0x41c65f
             w = w.initInfoWindow(str, 1);
@@ -2169,7 +2169,7 @@ export class CApp {
         }
         // Shared block 0x41c711 (version mismatch): CInfoWindow with strings (9, 0xe..0x14)
         const loc_41c711 = () => {
-            let w: any = new CInfoWindow();
+            let w = new CInfoWindow();
             const str = G.data_4a0cc0.getString(9, 0xe);
             // 2nd slot = the leftover push 1 @0x41c724
             w = w.initInfoWindow(str, 1);
@@ -2222,7 +2222,7 @@ export class CApp {
             crtOperatorDelete(this.startNetScreen);
         }
         this.startNetScreen = 0;
-        let joinScreen: any = new CJoinGameScreen().initJoinGameScreen();
+        let joinScreen = new CJoinGameScreen().initJoinGameScreen();
         this.joinGameScreen = joinScreen;
         if (!joinScreen || joinScreen.prepareSurfaces(this.directDraw) === 0) {
             PostMessageA(G.data_477998, 0x10, 0, 0);
@@ -2246,9 +2246,9 @@ export class CApp {
         this.clearScreen(1, 0, 0);
         // code pointer, cdecl callback
         this.world.setNotifyCallback(0x419310, this);
-        let obj: any = new CGameScreen().initGameScreen();
+        let obj = new CGameScreen().initGameScreen();
         this.gameScreen = obj;
-        let res: any = obj;
+        let res = obj;
         if (obj) {
             res = obj.startScreen(this.directDraw);
             if (res !== 0) {
@@ -2278,13 +2278,13 @@ export class CApp {
     // WM_CLOSE to s0. Returns eax as left by the last call.
     /** Forwards a click to the join screen; on exit tears down and opens the start-net screen. */
     handleJoinScreenClick(hwnd: any, x: any, y: any): any {
-        let res: any = this.joinGameScreen.handleMouseDown(x, y);
+        let res = this.joinGameScreen.handleMouseDown(x, y);
         if (res !== 1) {
             return res;
         }
         res = this.teardownGameSession(0);
         if (res === 0) {
-            let screen: any = new CStartNetScreen().initStartNetScreen();
+            let screen = new CStartNetScreen().initStartNetScreen();
             this.startNetScreen = screen;
             if (screen) {
                 res = prepareStartNetScreen(screen, this.directDraw);
@@ -2325,7 +2325,7 @@ export class CApp {
             if (strlen(this.hostAddress) !== 0) {
                 if (hostBuf[0] !== 0x2f) {
                     // esi as index into +0x80
-                    let i: any = 0;
+                    let i = 0;
                     for (;;) {
                         i = i + 1;
                         // unsigned: &buf[len] <= &buf[i]
@@ -2359,7 +2359,7 @@ export class CApp {
                 const c = this.gameComm;
                 esi = c.start(this.hostAddress, i16(this.hostPort));
             } else {
-                let c: any = this.gameComm;
+                let c = this.gameComm;
                 c.setRetryTimeout(0, 0x12c);
                 c = this.gameComm;
                 c.setRetryTimeout(1, 0x3e8);
@@ -2444,7 +2444,7 @@ export class CApp {
     /** Hosts (no address) or joins the given host at launch; returns 1 on success. */
     startNetworkFromCommandLine(hostAddress: any): any {
         const msgBuf = new Int8Array(0x104);               // stack char [ebp-0x128..ebp-0x25] (uninitialised; written by sprintf before any read)
-        let esi: any;
+        let esi;
         if (this.listCommunication === 0) {
             esi = new CCListCommunication().initListCommunication(0x31de);
             this.listCommunication = esi;
@@ -2475,8 +2475,8 @@ export class CApp {
             }
             Sleep(0x64);
             const hostCfg = this.config;
-            let r: any = hostCfg.getCommSetting(0);
-            let c: any = this.gameComm;
+            let r = hostCfg.getCommSetting(0);
+            let c = this.gameComm;
             c.setRetryTimeout(0, r);
             r = hostCfg.getCommSetting(1);
             c = this.gameComm;
@@ -2532,8 +2532,8 @@ export class CApp {
             return 0;
         }
         const joinCfg = this.config;
-        let r: any = joinCfg.getCommSetting(0);
-        let c: any = this.gameComm;
+        let r = joinCfg.getCommSetting(0);
+        let c = this.gameComm;
         c.setRetryTimeout(0, r);
         r = joinCfg.getCommSetting(1);
         c = this.gameComm;
@@ -2584,13 +2584,13 @@ export class CApp {
     // thiscall (this = app, s0 = hWnd, s1/s2 = message words passed on to the licence screen), ret 0xc.
     /** Forwards a click to the licence screen; on accept opens the start-net screen. */
     handleLicenceScreenClick(hwnd: any, x: any, y: any): any {
-        let res: any = this.licenceScreen.handleClick(x, y);
+        let res = this.licenceScreen.handleClick(x, y);
         if (res <= 0) {
             return res;
         }
-        let toClose: any = false;                                     // target 0x41d236
+        let toClose = false;                                     // target 0x41d236
         if (this.listCommunication === 0) {
-            let obj: any = new CCListCommunication().initListCommunication(0x31de);
+            let obj = new CCListCommunication().initListCommunication(0x31de);
             this.listCommunication = obj;
             if (!obj) {
                 toClose = true;
@@ -2599,7 +2599,7 @@ export class CApp {
             }
         }
         if (!toClose) {
-            let obj: any = new CStartNetScreen().initStartNetScreen();
+            let obj = new CStartNetScreen().initStartNetScreen();
             this.startNetScreen = obj;
             this.clearScreen(1, 0, 0);
             const licence = this.licenceScreen;
@@ -2632,8 +2632,8 @@ export class CApp {
         const kind = i16(mode);
         if (kind === 1) {
             // byte offset into the slot array
-            let i: any = 0;
-            let namePtr: any = 0x478700;
+            let i = 0;
+            let namePtr = 0x478700;
             for (;;) {
                 const slot = this.soundSlots[i];
                 slot.unloadSound();
@@ -2656,7 +2656,7 @@ export class CApp {
             return;                                              // eax not set by a final store: original returns stale eax
         }
         if (kind === 2) {
-            let i: any = 0;                                         // element index of the pointer ebx
+            let i = 0;                                         // element index of the pointer ebx
             for (;;) {
                 this.soundSlots[i].unloadSound();
                 i = i + 1;
@@ -2668,8 +2668,8 @@ export class CApp {
             return;                                              // eax not set by a final store: original returns stale eax
         }
         // every other mode
-        let i: any = 0;
-        let namePtr: any = 0x477a1c;
+        let i = 0;
+        let namePtr = 0x477a1c;
         for (;;) {
             if (ro_u32(namePtr) !== 0) {                             // read-only table, _globals.md 0x477a1c
                 if (this.soundSlots[i].loadSound(ro_u32(namePtr), this.directSound) !== 0) {
@@ -2695,7 +2695,7 @@ export class CApp {
     // Modes 2/3 open the info window at +0xd884 (if none is open) and fill up to 10 lines from s1.
     /** Opens an info window for kinds 2/3 and appends the message to the game screen log. */
     showGameMessage(kind: any, text: any, position: any): any {
-        let result: any = kind;
+        let result = kind;
         const lineBuf = new Uint8Array(0x100);                   // [ebp-0x10c..ebp-0xd]: line buffer (frame layout, §12c)
         if ((result === 2 || result === 3) && this.infoWindow === 0) {
             if (result === 3) {
@@ -2721,7 +2721,7 @@ export class CApp {
                     this.infoWindow = 0;
                 } else {
                     ebx = 0;                                     // byte offset into s1
-                    let lineNo: any = 0;
+                    let lineNo = 0;
                     if (cbyte(text, 0) !== 0) {
                         for (;;) {
                             lineBuf[0] = 0;
@@ -2764,7 +2764,7 @@ export class CApp {
     // thiscall (this = app, s0 = hWnd, s1/s2 = message words passed on to the new-game screen +0x30), ret 0xc.
     /** Forwards a click to the new-game screen; starts the net game or goes back. */
     handleNewGameScreenClick(hwnd: any, x: any, y: any): any {
-        let res: any = this.newGameScreen.handleClick(x, y);
+        let res = this.newGameScreen.handleClick(x, y);
         if (res === 1) {
             return res;
         }
@@ -2781,7 +2781,7 @@ export class CApp {
         if (this.teardownGameSession(0) !== 0) {
             PostMessageA(hwnd, 0x10, 0, 0);
         }
-        let screen: any = new CStartNetScreen().initStartNetScreen();
+        let screen = new CStartNetScreen().initStartNetScreen();
         this.startNetScreen = screen;
         if (screen) {
             res = prepareStartNetScreen(screen, this.directDraw);
@@ -2797,7 +2797,7 @@ export class CApp {
     // Plays slot s0 (index >= 0xcd → 0); if that fails, restores the slots one by one until one succeeds.
     /** Plays a sound slot; if that fails, restores slots until one succeeds. */
     playSound(slotIndex: any, loop: any): any {
-        let slotIdx: any = slotIndex;
+        let slotIdx = slotIndex;
         let res: any = this;
         if (this.directSound === 0) {
             return res;
@@ -2848,13 +2848,13 @@ export class CApp {
         const pairBytes = new Uint8Array(6);
         const firstRef = { get: () => rd32(pairBytes, 0), set: (v: any) => { wr32(pairBytes, 0, v); } };
         const secondRef = { get: () => rd32(pairBytes, 2), set: (v: any) => { wr32(pairBytes, 2, v); } };
-        let result: any = this.gameComm.receiveMessagePacket(packetRef);
+        let result = this.gameComm.receiveMessagePacket(packetRef);
         if (result === 0) {
             return result;
         }
         for (;;) {
             const msgType = packetRef.get().getControlMessageType();
-            let deletePacket: any = true;                             // true → 0x41d78a, false → 0x41d79f
+            let deletePacket = true;                             // true → 0x41d78a, false → 0x41d79f
             // table 0x478e98 = [0x41d77b, 0x41d8d2, 0x41d8d2, 0x41d8d2, 0x41d8d2, 0x41d7bb, 0x41d8d2, 0x41d86c, 0x41d891,
             //                   0x41d852] (_globals.md 0x478e98); ebx > 9 (unsigned) → 0x41d8d2
             switch (msgType) {
@@ -2926,7 +2926,7 @@ export class CApp {
         const mapPath = new Int8Array(0x100);               // stack char [ebp-0x134..ebp-0x35]; written by sprintf below
         let ebx: any = 0;
         let edi: any = 0;
-        let entryList: any = 0;                                     // [ebp-0x30]
+        let entryList = 0;                                     // [ebp-0x30]
         if (this.isHost === 0) {
             // sub_467000 pops 2 slots
             // (9, 0x42); the push 0 @0x41e3d1 stays as s2 of sub_419c00 (pushes 0x41e3d1, 0x41e3e1, 0x41e3e2).
@@ -3122,7 +3122,7 @@ export class CApp {
     // thiscall (ecx = app, s0 = hWnd, s1/s2 = forwarded to sub_433705), ret 0xc. Called from sub_41adb0 @0x41b880.
     /** Forwards a click to preferences; on exit applies volumes and returns to the main menu. */
     handlePreferencesScreenClick(hwnd: any, x: any, y: any): any {
-        let res: any = this.preferencesScreen.handleMouseDown(x, y);
+        let res = this.preferencesScreen.handleMouseDown(x, y);
         if (res !== 1) {
             return res;
         }
@@ -3144,7 +3144,7 @@ export class CApp {
             crtOperatorDelete(this.preferencesScreen);
         }
         this.preferencesScreen = 0;
-        let menu: any = new C408ea0().initMainMenu();
+        let menu = new C408ea0().initMainMenu();
         this.mainMenu = menu;
         if (menu && menu.openScreen(this.directDraw) !== 0) {
             res = this.clearScreen(0, 0, 0);
@@ -3158,7 +3158,7 @@ export class CApp {
     // fastcall (ecx = app); called from sub_41adb0 @0x41b163. Plain ret.
     /** Polls the start-net screen: joins, hosts or returns to the main menu. */
     pollStartNetScreen(): any {
-        let res: any = this.startNetScreen.updateAndDraw();
+        let res = this.startNetScreen.updateAndDraw();
         if (res === 1) {
             res = this.startNetSession(0);
             if (res === 0) {
@@ -3183,7 +3183,7 @@ export class CApp {
                 crtOperatorDelete(this.startNetScreen);
             }
             this.startNetScreen = 0;
-            let menu: any = new C408ea0().initMainMenu();
+            let menu = new C408ea0().initMainMenu();
             this.mainMenu = menu;
             if (menu) {
                 res = menu.openScreen(this.directDraw);
@@ -3222,7 +3222,7 @@ export class CApp {
     // (stride 0x108) by a pointer loop ending at this+0xd450 (CApp.md §5 +0xe8).
     /** Applies a volume level to every sound slot. */
     setSoundVolume(level: any): any {
-        let i: any = 0;
+        let i = 0;
         do {
             this.soundSlots[i].setVolumeLevel(level);
             i = i + 1;
@@ -3256,7 +3256,7 @@ export class CApp {
         if (this.videoPlayer !== 0) {
             return this;
         }
-        let hr: any;
+        let hr;
         for (;;) {
             // (IDirectDrawSurface::Flip(NULL, 0))
             hr = this.primarySurface.flip(0, 0);
@@ -3279,7 +3279,7 @@ export class CApp {
     // thiscall (ecx = app, s0 = sound slot index), ret 4.
     /** Stops a sound slot and rewinds it to position 0. */
     stopSound(slotIndex: any): any {
-        let idx: any = slotIndex;
+        let idx = slotIndex;
         if (this.directSound !== 0) {
             if (!((idx | 0) < 0xcd)) {
                 idx = 0;
@@ -3350,7 +3350,7 @@ export class CApp {
                     if (peerAddr) {
                         // (cdecl; the 3 slots are popped at 0x419b35)
                         memmove(this.packetQueue.getServerAddress(), peerAddr, 0x10);
-                        let packet: any = new CBuffer256().initBuffer256();
+                        let packet = new CBuffer256().initBuffer256();
                         if (packet) {
                             // call 0x41eeb0 → push eax (s3)
                             const locationName = this.config.getLocationName();
@@ -3420,7 +3420,7 @@ export class CApp {
         const subTypeOut = localRef(0);                              // [ebp-0x2e]: int16 out-param of sub_43fd95
         const kindOut = localRef(0);                              // [ebp-0x2c]: int16 out-param of sub_43fbd4
         const countOut = localRef(0);                              // [ebp-0x28]: int32 out-param of sub_43fbd4
-        let more: any = this.listCommunication.popIncomingMessage(pktRef) !== 0;
+        let more = this.listCommunication.popIncomingMessage(pktRef) !== 0;
 
         // delete the info window [ebp-0x84] if it exists
         const loc_41dee7 = () => {
@@ -3448,14 +3448,14 @@ export class CApp {
         // push eax; mov ecx, esi; call 0x447a41. Stack sharing: the `push 1` left by sub_467000 (ret 8) is the
         // second argument of sub_447a41.
         const newInfoWindow = (strId: any) => {
-            let win: any = new CInfoWindow();
+            let win = new CInfoWindow();
             const str = G.data_4a0cc0.getString(9, strId);
             win = win.initInfoWindow(str, 1);
             return win;
         };
 
         while (more) {
-            let deletePacket: any = false;                            // true → 0x41dd52, false → 0x41dd67
+            let deletePacket = false;                            // true → 0x41dd52, false → 0x41dd67
             const msgType = pktRef.get().getMessageType();
             // compare chain on the packet type
             if (msgType === 0x6) {

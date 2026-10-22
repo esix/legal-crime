@@ -40,7 +40,7 @@ export class C408ea0 {
       this.hoveredButton = -1;
       this.unknown3c = 0;
       // jmp 0x408eda (loop first). edx is kept as a byte offset from this+0x28.
-      let slotOff: any = 0;
+      let slotOff = 0;
       do {
         // byte offset k; mov dword [eax+ebx+0x14], 0x0 → slotAnimFrames (+0x14)[k/4]
         this.slotAnimFrames[slotOff >> 2] = 0;
@@ -56,9 +56,9 @@ export class C408ea0 {
     // only when its Release returns 0) and the palette (detaching it from the primary surface first).
     /** Releases the main menu and button surfaces and the palette. */
     releaseSurfaces(): any {
-      let res: any = G.data_477994.getPrimarySurface();
+      let res = G.data_477994.getPrimarySurface();
       const primarySurf = res;
-      let surf: any = this.backgroundSurface;
+      let surf = this.backgroundSurface;
       if (surf !== 0) {
         res = surf.release();
         if (res === 0) {
@@ -130,7 +130,7 @@ export class C408ea0 {
       // "Pics\MainMenu.bmp", _globals.md
       //                     call sub_407830; add esp, 0x10.
       // The caller pushes 4 slots (sub_407830 reads only the first two); all pushed values are passed.
-      let surf: any = ddLoadBitmap(directDraw, 0x476a8c, 0, 0);
+      let surf = ddLoadBitmap(directDraw, 0x476a8c, 0, 0);
       this.backgroundSurface = surf;
       if (surf !== 0) {
         // "Pics\MainMeBu.bmp", _globals.md
@@ -176,7 +176,7 @@ export class C408ea0 {
       if (esi.buttonSurface === 0) {
         return backBuffer;                                    // eax still = sub_41ab62 result
       }
-      let hr: any;
+      let hr;
       for (;;) {
         hr = backBuffer.bltFast(0, 0, esi.backgroundSurface, blitRect, 0);
         if (hr === 0) break;
@@ -208,13 +208,13 @@ export class C408ea0 {
         esi.lastAnimTick = readTickCount() >>> 0;
         const animIds = esi.slotAnimIds;                    // [ebp-0x10] (also [ebp-0x14], the scan base)
         const animFrames = esi.slotAnimFrames;                     // [ebp-0xc]
-        let slotOff: any = 0;                                    // byte offset; element index = var_8 >> 2
+        let slotOff = 0;                                    // byte offset; element index = var_8 >> 2
         do {
           if ((animIds[slotOff >> 2] | 0) < 0) {
             animFrames[slotOff >> 2] = 0;
             esi = ((readTickCount() | 0) % 0x1a) | 0;           // `| 0` folds a JS -0 remainder to 0 (edx is an int32)
-            let inUse: any = 0;
-            let j: any = 0;                                // index into slotAnimIds (+0x28)
+            let inUse = 0;
+            let j = 0;                                // index into slotAnimIds (+0x28)
             do {
               if (animIds[j] === esi) {
                 inUse = 1;
@@ -250,14 +250,14 @@ export class C408ea0 {
     handleClick(x: any, y: any): any {
       const my = lo16u(y);                               // edx is preserved by sub_407800
       const primarySurf = G.data_477994.getPrimarySurface();
-      let eax: any = lo16u(x);
+      let eax = lo16u(x);
       if (eax <= ro_i32(0x4769b4)) {
         return 0;
       }
       if (eax >= ro_i32(0x4769b8)) {
         return 0;
       }
-      let entryPtr: any = 0x476990;                                 // +4 dword of button entry 0
+      let entryPtr = 0x476990;                                 // +4 dword of button entry 0
       do {
         eax = ro_i32(entryPtr - 0x4);
         if (eax < my) {
@@ -290,11 +290,11 @@ export class C408ea0 {
     /** Sets the hovered menu button from the point, playing a sound when it changes. */
     handleMouseMove(x: any, y: any): any {
       const my = lo16u(y);
-      let hovered: any = -1;
+      let hovered = -1;
       const mx = lo16u(x);
       if (mx > ro_i32(0x4769b4) && mx < ro_i32(0x4769b8)) {
-        let i: any = 0;
-        let entryPtr: any = 0x476990;                               // +4 dword of button entry 0
+        let i = 0;
+        let entryPtr = 0x476990;                               // +4 dword of button entry 0
         do {
           if (ro_i32(entryPtr - 0x4) < my && my < ro_i32(entryPtr)) {
             hovered = i;
@@ -314,8 +314,8 @@ export class C408ea0 {
     // Restore surfaces. __thiscall: ecx = this (@0x4093fc), plain `ret` (0x409427). No NULL checks on the surfaces.
     /** Restores both DirectDraw surfaces and reloads the bitmaps when both succeed. */
     restoreSurfaces(): any {
-      let surf: any = this.backgroundSurface;
-      let hr: any = surf.restore();
+      let surf = this.backgroundSurface;
+      let hr = surf.restore();
       if (hr === 0) {
         surf = this.buttonSurface;
         hr = surf.restore();

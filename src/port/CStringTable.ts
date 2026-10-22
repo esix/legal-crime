@@ -111,7 +111,7 @@ export class CStringTable {
       if (count <= index) {
         return 0x49ebd8;
       }
-      let offset: any = Math.imul(index, 0xc);
+      let offset = Math.imul(index, 0xc);
       const lang = this.language;
       offset = (offset + (lang << 2)) | 0;
       const table = this.groupTables[group];

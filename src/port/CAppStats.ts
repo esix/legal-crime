@@ -75,13 +75,13 @@ export class CAppStats {
     // Reset. __fastcall (ecx = this), plain ret. eax at return = the GetTickCount value (0x460b76).
     /** Clears all sample tables, players and names, resets counters and the sample timer. */
     resetStats(): any {
-      let nameIdx: any = 0;                          // row index of the char[0x15] name table
-      let playerIdx: any = 0;
-      let rowOff: any = 0;                          // row byte offset, step 0x7c
+      let nameIdx = 0;                          // row index of the char[0x15] name table
+      let playerIdx = 0;
+      let rowOff = 0;                          // row byte offset, step 0x7c
       for (;;) {
         // inner loop, edx = 0..0x78 step 4 (unsigned jb 0x7c), ecx = 0
         const r = (rowOff / 0x7c) | 0;         // row of the int32[20][31] tables (ebx = r*0x7c)
-        let colOff: any = 0;
+        let colOff = 0;
         do {
           this.cashHistory[r][colOff >>> 2] = 0;
           this.unitCountHistory[r][colOff >>> 2] = 0;
@@ -117,7 +117,7 @@ export class CAppStats {
         return; // eax not set by this function on this path (eax = sub_43c184 result 0)
       }
       const playerList = world.getCategoryList(0x2);
-      let playerObj: any;
+      let playerObj;
       if (this.playerCount === 0) {
         const phase = world.getSyncPhase();
         if (((phase << 24) >> 24) < 0x2) {
@@ -148,13 +148,13 @@ export class CAppStats {
       this.lastSampleTick = readTickCount() | 0;
       if (this.sampleColumn > 0x1e) {
         if (this.playerCount > 0) {
-          let ebx: any = 0;                      // row byte offset, step 0x7c
+          let ebx = 0;                      // row byte offset, step 0x7c
           do {
             const r = (ebx / 0x7c) | 0;     // row (ebx = r*0x7c)
-            let esi: any = 0;                    // source column byte offset, step 8
-            let dstOff: any = 0;                    // destination column byte offset, step 4
+            let esi = 0;                    // source column byte offset, step 8
+            let dstOff = 0;                    // destination column byte offset, step 4
             do {
-              let value: any = (this.cashHistory[r][esi >>> 2] + this.cashHistory[r][(esi >>> 2) + 1]) | 0;
+              let value = (this.cashHistory[r][esi >>> 2] + this.cashHistory[r][(esi >>> 2) + 1]) | 0;
               value = ((value - (value >> 31)) | 0) >> 1;
               this.cashHistory[r][dstOff >>> 2] = value;
               value = (this.unitCountHistory[r][esi >>> 2] + this.unitCountHistory[r][(esi >>> 2) + 1]) | 0;
@@ -169,7 +169,7 @@ export class CAppStats {
             this.cashHistory[r][15] = this.cashHistory[r][30];
             this.unitCountHistory[r][15] = this.unitCountHistory[r][30];
             this.incomeHistory[r][15] = this.incomeHistory[r][30];
-            let edx: any = 0x40;
+            let edx = 0x40;
             do {
               this.cashHistory[r][edx >>> 2] = 0;
               this.unitCountHistory[r][edx >>> 2] = 0;
@@ -184,8 +184,8 @@ export class CAppStats {
         this.sampleColumn = 0xf;
       }
       if (this.playerCount > 0) {
-        let rowOff: any = 0;                     // row byte offset, step 0x7c
-        let playerIdx: any = 0;                     // index into players (+0x1a4) (pointer [ebp-0x18], step 4)
+        let rowOff = 0;                     // row byte offset, step 0x7c
+        let playerIdx = 0;                     // index into players (+0x1a4) (pointer [ebp-0x18], step 4)
         do {
           const r = (rowOff / 0x7c) | 0;    // row (var_1c = r*0x7c)
           playerObj = playerList.seek(0x4, 0x0);
@@ -196,11 +196,11 @@ export class CAppStats {
               if (this.players[playerIdx] === playerObj) break;
             }
           }
-          let unitCount: any = 0;
+          let unitCount = 0;
           const esi = world.getCategoryList(0x1);
           // stack-sharing: its args are the 4 and 0
           // pushed at 0x460ed9 / 0x460ed7 before the sub_43aef0 call
-          let ebx: any = esi.seek(0x4, 0x0);
+          let ebx = esi.seek(0x4, 0x0);
           while (ebx !== 0) {
             if (ebx.getOwner() === playerObj) {
               if (ebx.getUnitType() !== 0x7) {
@@ -212,15 +212,15 @@ export class CAppStats {
           // UNVERIFIED: if the player search above ended with var_50 = 0, the original calls through a NULL
           // object below (0x460f04 / 0x460f43); ported literally (the JS access throws).
           if (this.columnSamples === 0) {
-            let value: any = playerObj.getCash();
+            let value = playerObj.getCash();
             this.cashHistory[r][this.sampleColumn] = value | 0;
             value = playerObj.getNetIncome();
             this.incomeHistory[r][this.sampleColumn] = value | 0;
             this.unitCountHistory[r][this.sampleColumn] = unitCount;
           } else {
-            let value: any = playerObj.getCash();
-            let edx: any = this.columnSamples;
-            let col: any = this.sampleColumn;
+            let value = playerObj.getCash();
+            let edx = this.columnSamples;
+            let col = this.sampleColumn;
             value = (value + Math.imul(edx, this.cashHistory[r][col])) | 0;
             this.cashHistory[r][col] = idiv32(value, (edx + 1) | 0, 0x460f66);
             value = playerObj.getNetIncome();

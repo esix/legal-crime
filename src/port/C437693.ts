@@ -38,7 +38,7 @@ export class C437693 {
     // ABI: ecx = this; plain `ret`; returns eax (the idiv quotient left in eax). Advances the global frame.
     /** Advances the global animation frame modulo the max frame count; returns the wrap quotient. */
     advanceGlobalFrame(): any {
-      let eax: any = this.globalFrame;
+      let eax = this.globalFrame;
       eax = (eax + 1) | 0;
       // idiv dword [ecx+0x14] -> eax = quotient, edx = signed remainder
       // (maxFrameCount (+0x14): the ctor sets 1 and sub_437950 only raises it.)
@@ -93,11 +93,11 @@ export class C437693 {
     // the freed pointers stay in the object.
     /** Destroys all tiles and releases all image surfaces, freeing both pointer arrays. */
     destroyTileSet(): any {
-      let res: any = this.tiles;
+      let res = this.tiles;
       if (res !== 0) {
         const tiles = res;                // element pointer into the tile array loaded @0x4376ce
-        let ebx: any = 0;                      // ebx kept as an element index into `tiles`
-        let esi: any = 0;
+        let ebx = 0;                      // ebx kept as an element index into `tiles`
+        let esi = 0;
         if (this.tileCount > esi) {
           // local pointer to the tile count
           do {
@@ -118,7 +118,7 @@ export class C437693 {
         res = 0;
         if (this.imageCount > res) {
           // local pointer to the image count
-          let ebx: any = res;                  // byte offset into the image array
+          let ebx = res;                  // byte offset into the image array
           do {
             const esi = this.imageSurfaces[ebx >> 2];
             if (esi !== 0) {
@@ -139,14 +139,14 @@ export class C437693 {
     // (0x4377d7, 0x4377e1 ... 0x437868) still receives the tile (ebx).
     /** Blits a tile frame (-1 = global frame) centred at x, bottom at y, clipped to the clip rect. */
     drawSprite(tileIndex: any, centerX: any, bottomY: any, frame: any): any {
-      let destX: any = centerX | 0;
-      let arg_y: any = bottomY | 0;                 // [ebp+0x10] (written below)
-      let arg_frame: any = frame | 0;             // [ebp+0x14] (written below)
+      let destX = centerX | 0;
+      let arg_y = bottomY | 0;                 // [ebp+0x10] (written below)
+      let arg_frame = frame | 0;             // [ebp+0x14] (written below)
       // [ebp-0x10] left, [ebp-0xc] top, [ebp-0x8] right, [ebp-0x4] bottom: a RECT (its address is pushed @0x4378c7)
       const rect = zeroInit({}, 'W32_RECT'); // §12d; every field is written before the BltFast reads it
       const backBuffer = G.data_477994.getBackBuffer();
       const tileObj = this.tiles[tileIndex];
-      let eax: any = tileObj.getImageIndex();
+      let eax = tileObj.getImageIndex();
       const srcSurface = this.imageSurfaces[eax];
       if (arg_frame === -1) {
         rect.field_0x0 = tileObj.getFrameX(this.globalFrame);
@@ -173,7 +173,7 @@ export class C437693 {
       destX = (destX - eax) | 0;
       eax = tileObj.getHeight();              // height; ecx still = ebx
       arg_y = (arg_y - eax) | 0;
-      let edx: any = this.clipRight;
+      let edx = this.clipRight;
       if (edx < destX) {
         return eax;
       }
@@ -191,7 +191,7 @@ export class C437693 {
       if (eax < this.clipTop) {
         return eax;
       }
-      let ecx: any = this.clipLeft;
+      let ecx = this.clipLeft;
       if (ecx > destX) {
         eax = (ecx - destX) | 0;
         destX = (destX + eax) | 0;
@@ -227,7 +227,7 @@ export class C437693 {
     // Frame count of a tile. ABI: ecx = this; s0 = tile index; ret 0x4; returns sub_437342's eax.
     /** Returns a tile's frame count, logging and using tile 0 if the index is out of range. */
     getTileFrameCount(tileIndex: any): any {
-      let index: any = tileIndex | 0;
+      let index = tileIndex | 0;
       const count = this.tileCount;
       if (!(count > index)) {
         appendErrorLog(0x488d56, index);        // push 0x488d56 "Too big icon number"
@@ -263,7 +263,7 @@ export class C437693 {
         dib.destructDib();
         return 2;
       }
-      let eax: any = atol(lineBuf);
+      let eax = atol(lineBuf);
       edi.imageCount = eax | 0;
       if (eax < 1) {
         fclose(fp);
@@ -284,19 +284,19 @@ export class C437693 {
         return 4;
       }
       edi.imageSurfaces = imageArr;
-      let ebx: any = 0;
+      let ebx = 0;
       if (edi.imageCount > ebx) {
-        let j: any = 0;                      // element pointer; kept as index
+        let j = 0;                      // element pointer; kept as index
         do {
           imageArr[j] = 0;
           j = j + 1;
           ebx = (ebx + 1) | 0;
         } while (edi.imageCount > ebx);
       }
-      let lineNo: any = 1;                     // line number for lc.err
+      let lineNo = 1;                     // line number for lc.err
       ebx = 0;
       if (edi.imageCount > ebx) {
-        let slotIdx: any = 0;                   // slot pointer; kept as index
+        let slotIdx = 0;                   // slot pointer; kept as index
         do {
           if (!fgets(lineBuf, 0x3e8, fp)) {
             fclose(fp);
@@ -377,7 +377,7 @@ export class C437693 {
         dib.destructDib();
         return 0xb;
       }
-      let ecx: any = 0;
+      let ecx = 0;
       if (edi.tileCount > ecx) {
         ebx = ecx;                        // byte offset into the tile array
         do {
@@ -391,7 +391,7 @@ export class C437693 {
         const tileSet = edi;             // ebx -> this->tiles (+0x8)
         // -> this->maxFrameCount (+0x14)
         // edi is reused for the new tile below; the CTileSet is reached only through these three pointers.
-        let esi: any = eax;                    // byte offset into the tile array
+        let esi = eax;                    // byte offset into the tile array
         do {
           if (!fgets(lineBuf, 0x3e8, fp)) {
             fclose(fp);
@@ -466,12 +466,12 @@ export class C437693 {
         dib.destructDib();
         return 2;
       }
-      let lineNo: any = 1;                     // line number for lc.err
+      let lineNo = 1;                     // line number for lc.err
       const images = ebx.field_0x0;
-      let i: any = 0;
+      let i = 0;
       if (ebx.field_0x4 > i) {
         // ebx is reused for the surface below; the CTileSet is reached only through edi (+0x28) and [ebp-0x8] (+0x4).
-        let imageIdx: any = 0;                    // pointer into the image array eax; kept as index
+        let imageIdx = 0;                    // pointer into the image array eax; kept as index
         do {
           if (!fgets(lineBuf, 0x3e8, fp)) {
             fclose(fp);

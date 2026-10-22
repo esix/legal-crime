@@ -66,7 +66,7 @@ export class CObList_Sched10 {
     // Returns the sub_41f3e0 result.
     /** Append a new scheduled event record (target, code, time) to this bucket */
     addEvent(target: any, code: any, time: any): any {
-        let refItem: any = new CRefItem_4777f0().initRefItem4777f0(target, code, time);  // ctor sub_417620 = CRefItem_4777f0
+        let refItem = new CRefItem_4777f0().initRefItem4777f0(target, code, time);  // ctor sub_417620 = CRefItem_4777f0
         return this.items.insertItem(8, refItem);
     }
 
@@ -76,8 +76,8 @@ export class CObList_Sched10 {
     // (16-bit counter di, edi zeroed at 0x4174c8, so the upper half of eax is 0).
     /** Remove every event whose target is item; return removed count */
     removeAll(item: any): any {
-        let removedCount: any = 0;
-        let entry: any = this.seek(4, removedCount);
+        let removedCount = 0;
+        let entry = this.seek(4, removedCount);
         if (entry) {
             do {
                 if (entry === item) {
@@ -100,7 +100,7 @@ export class CObList_Sched10 {
         // 0x41f6f9 without writing eax (JS: undefined), so eax is still the vt[0xc] result (0x417516: mov ebx, eax;
         // lea ecx, [esi+4] leaves eax).
         const listEmpty = this.items.field_0xc === 0;
-        let result: any = this.items.removeCurrent();
+        let result = this.items.removeCurrent();
         if (listEmpty) result = current;
         if (current) {
             result = current.destroy(1);

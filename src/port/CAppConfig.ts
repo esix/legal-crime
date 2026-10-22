@@ -39,7 +39,7 @@ export class CAppConfig {
       this.viewInset = 0;
       this.serverAddressCount = 4;
       // pointer loop over char[0x50]×10
-      let addrOff: any = 0x1c;                       // byte offset of the current element (element index = (ebx-0x1c)/0x50)
+      let addrOff = 0x1c;                       // byte offset of the current element (element index = (ebx-0x1c)/0x50)
       const addrEnd = 0x33c;
       do {
         memset(this.serverAddresses[(addrOff - 0x1c) / 0x50], 0, 0x50);
@@ -62,7 +62,7 @@ export class CAppConfig {
       this.highestEpisode = 0;
       memset(this.hostAddress, 0, 0x50);   // memset(esi+0x3c0, 0, 0x50)
       this.serverPort = 0x31d9;
-      let ebx2: any = 0x41a;                     // byte offset of the current word in usageFlags (+0x41a)
+      let ebx2 = 0x41a;                     // byte offset of the current word in usageFlags (+0x41a)
       const edi2 = 0x41a;
       const counterEnd = 0x422;
       do {
@@ -80,17 +80,17 @@ export class CAppConfig {
     // to this+0x368. Returns 1 if the last >4-char token was "LOCAL", else 0.
     /** Splits a line on spaces, copies the token after "LOCAL" to the local address; 1 if LOCAL was last. */
     parseLocalAddressLine(line: any): any {
-      let sawLocal: any = 0;
-      let pos: any = 0;
+      let sawLocal = 0;
+      let pos = 0;
       const token = new Int8Array(0x50);   // local char buffer [ebp-0x54]..[ebp-0x5]
-      let dest: any = 0;                        // [ebp-4]
-      let tokenLen: any;                           // [ebp-0x5c]
+      let dest = 0;                        // [ebp-4]
+      let tokenLen;                           // [ebp-0x5c]
       const len = strlen(line);          // strlen(edi)
       if (len > 0) {
         dest = this.localAddress;
         do {
           if (line[pos] === 0x20) {
-            let j: any = pos + 0;
+            let j = pos + 0;
             do {
               j = (j + 1) | 0;
               pos = (pos + 1) | 0;
@@ -98,8 +98,8 @@ export class CAppConfig {
           }
           tokenLen = 0;
           if (pos < len && line[pos] !== 0x20) {
-            let j: any = 0;                    // index into var_54
-            let src: any = pos + 0;
+            let j = 0;                    // index into var_54
+            let src = pos + 0;
             for (;;) {
               token[j] = line[src];
               j = (j + 1) | 0;
@@ -141,7 +141,7 @@ export class CAppConfig {
       // local char buf[0x100] at [ebp-0x100]. UNVERIFIED: initial stack contents unknown (taken as 0);
       // fgets always fills it before any read.
       const buf = new Int8Array(0x100);
-      let value: any;
+      let value;
       const file = fopen(path, 0x4765ca);
       if (!file) {
         return this.saveConfigFile(path);
@@ -528,7 +528,7 @@ export class CAppConfig {
     // __thiscall (ecx = this), 1 stack slot (ret 4): arg2 = index. Returns dword [this+0x354+4*i] (i > 5 → i = 0).
     /** Returns comm tuning value index (0..5, >5 -> 0) from the int array at +0x354. */
     getCommSetting(index: any): any {
-      let slot: any = index;
+      let slot = index;
       if (!(slot <= 5)) {
         slot = 0;
       }

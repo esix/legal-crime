@@ -19,7 +19,7 @@ export class CNetMsg_4913dc extends CNetMsgBase {
     isEpisodeEndMet(world: any): any {
       // The dwords 4 and 0 (pushed at 0x463bd0/0x463bce) stay on the stack as the args of [edx] (§7a stack-sharing).
       const objList = world.getCategoryList(1);
-      let unit: any = objList.seek(4, 0);
+      let unit = objList.seek(4, 0);
       // call sub_43ab00 (ret 4; packed x|y<<16 slot passed
       // whole; returns eax per _abi.json)
       const targetId = world.getCellObjectId(this.targetPosition);

@@ -36,7 +36,7 @@ export class CTile {
     // the pointers stay dangling, as in the original).
     /** Frees the per-frame X and Y offset arrays. */
     destroyTile(): any {
-      let ptr: any = this.frameX;
+      let ptr = this.frameX;
       if (ptr !== 0) {
         ptr = crtOperatorDelete(ptr);
       }
@@ -105,11 +105,11 @@ export class CTile {
     /** Parses "image w h frames x0 y0 ..." text into the tile; returns 0 or error 1..8. */
     parseTileLine(line: any): any {
       const token = new Int8Array(0x100); // char [ebp-0x108..ebp-0x9] token buffer (stack, uninitialised)
-      let value: any = strlen(line);
+      let value = strlen(line);
       if (value < 0xc) {
         return 1;
       }
-      let cursor: any = readNextToken(line, token);
+      let cursor = readNextToken(line, token);
       if (cursor === 0) {
         return 2;
       }
@@ -146,7 +146,7 @@ export class CTile {
       if (!(this.frameCount > 0)) {
         return 0;
       }
-      let byteOff: any = 0;                      // mov ebx, ecx (ecx = 0): byte offset into the arrays
+      let byteOff = 0;                      // mov ebx, ecx (ecx = 0): byte offset into the arrays
       do {
         this.frameX[byteOff >> 2] = 0;
         this.frameY[byteOff >> 2] = 0;

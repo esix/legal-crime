@@ -27,7 +27,7 @@ export class CAppSub10810 {
     // Dtor. __fastcall (ecx = this), plain ret. Pops every item (deleting dtor on each), then CList destroy.
     /** Destructor: deletes every record, then destroys the list. */
     destroySortedList(): any {
-      let record: any = this.records.navigate(0x4);
+      let record = this.records.navigate(0x4);
       if (record !== 0) {
         do {
           this.records.removeCurrent();
@@ -46,17 +46,17 @@ export class CAppSub10810 {
     // Returns the eax of the last call made (sub_41f3e0 result or the item's deleting-dtor result).
     /** Inserts a record at its sorted position per the sort mode; deletes it if the insert fails. */
     insertSorted(item: any): any {
-      let atHead: any = 1;
-      let result: any;
-      let target: any;                           // insert site reached: 0x45efd7 (mode 8), 0x45f02d (mode 6), 0x45f0a0 (mode 4)
-      let cur: any = this.records.navigate(0x4);
+      let atHead = 1;
+      let result;
+      let target;                           // insert site reached: 0x45efd7 (mode 8), 0x45f02d (mode 6), 0x45f0a0 (mode 4)
+      let cur = this.records.navigate(0x4);
       if (cur === 0) {
         target = 0x45efd7;
       } else {
         // var_4 = &edi.sortMode (+0x10)
         for (;;) {
           const sortKind = this.sortMode;
-          let greater: any = false;              // true → 0x45f027 / 0x45f09a (item sorts before ebx); false → 0x45f04b
+          let greater = false;              // true → 0x45f027 / 0x45f09a (item sorts before ebx); false → 0x45f04b
           if (sortKind === 0) {
             const itemKey = item.getEntryName();
             const curKey = cur.getEntryName();
@@ -115,8 +115,8 @@ export class CAppSub10810 {
     // Packet type 0x7a: update matching items or insert a new CRefItem_48e48c; other types: remove matching items.
     /** Type 0x7a packet updates or adds a matching record; other types remove matching records. */
     processGameListPacket(packet: any): any {
-      let pkt: any = packet;
-      let record: any;
+      let pkt = packet;
+      let record;
       const msgType = pkt.getMessageType();
       if (msgType !== 0x7a) {
         record = this.records.navigate(0x4);
@@ -171,7 +171,7 @@ export class CAppSub10810 {
       tmpList.initList();
       if ((this.sortMode | 0) !== (mode | 0)) {
         this.sortMode = mode | 0;
-        let record: any = this.records.navigate(0x4);
+        let record = this.records.navigate(0x4);
         if (record !== 0) {
           do {
             this.records.removeCurrent();

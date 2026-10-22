@@ -46,7 +46,7 @@ export class CMapList {
     // ABI: ecx = this; plain `ret`. Removes and deletes every item, then clears the list.
     /** Removes and deletes every map item, then resets the list. */
     clearMaps(): any {
-      let mapItem: any = this.maps.navigate(4);
+      let mapItem = this.maps.navigate(4);
       if (mapItem !== 0) {
         do {
           this.maps.removeCurrent();
@@ -66,7 +66,7 @@ export class CMapList {
       if (lo16u(this.maps.getCount()) === 0) {
         return 0;
       }
-      let mapItem: any;
+      let mapItem;
       if (fromFirst !== 0) {
         mapItem = this.maps.navigate(4);
       } else {
@@ -91,15 +91,15 @@ export class CMapList {
       if (findHandle === -1) {             // handle is a host object or -1; no | 0, §4
         return 0;
       }
-      let nameLen: any = 0;
+      let nameLen = 0;
       let newItem: any = 0;
-      let fileNameLen: any = 0;                    // [ebp-0x8] strlen(cFileName)
-      let atFirst: any = 0;                    // [ebp-0x4] "first comparison" flag
+      let fileNameLen = 0;                    // [ebp-0x8] strlen(cFileName)
+      let atFirst = 0;                    // [ebp-0x4] "first comparison" flag
       let cursorItem: any = 0;                  // [ebp-0x110] list cursor item
       let eax: any = 0;
-      let scanEnd: any = 0;
-      let r: any = 0;
-      let state: any = 0x448403;
+      let scanEnd = 0;
+      let r = 0;
+      let state = 0x448403;
       for (;;) {
         switch (state) {
           case 0x448403:

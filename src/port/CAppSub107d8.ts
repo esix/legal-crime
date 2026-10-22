@@ -33,7 +33,7 @@ export class CAppSub107d8 {
     // Dtor. __fastcall (ecx = this), plain ret. Drains the list (delete each item), then CList destroy.
     /** Destructor: deletes every pending packet, then destroys the list. */
     destroyPacketQueue(): any {
-      let entry: any = this.pendingPackets.navigate(0x4);
+      let entry = this.pendingPackets.navigate(0x4);
       if (entry !== 0) {
         do {
           this.pendingPackets.removeCurrent();
@@ -80,7 +80,7 @@ export class CAppSub107d8 {
       if (this.sequenceNumber < 0) {
         this.sequenceNumber = 1;
       }
-      let entry: any = new CRefItem_48e7f4().initRefItem48e7f4(packet); // decision X2 (ctor sub_461030 = CRefItem_48e7f4)
+      let entry = new CRefItem_48e7f4().initRefItem48e7f4(packet); // decision X2 (ctor sub_461030 = CRefItem_48e7f4)
       if (entry === 0) {
         return 1;
       }
@@ -104,9 +104,9 @@ export class CAppSub107d8 {
       // [ebp-4] is uninitialised in the original; its address goes to sub_43fbd4 (@0x4612f0) as an out-param and the
       // slot is never read in this function (the only [ebp-0x4] reference is that lea), so the 0 here is never observed.
       const valueRef = localRef(0);
-      let result: any = packet.getMessageType();
+      let result = packet.getMessageType();
       if (result === 0x7e) {
-        let entry: any = this.pendingPackets.navigate(0x4);
+        let entry = this.pendingPackets.navigate(0x4);
         result = entry;
         while (entry !== 0) {
           result = entry.matchesPendingPacketSequence(packet);
@@ -147,8 +147,8 @@ export class CAppSub107d8 {
     // sub_41f3c2 result, tested zero before returning).
     /** Periodic tick: sends keepalives, resends queued packets and drops all after too many retries. */
     updateQueue(): any {
-      let rc: any = G.data_477994.getListCommunication();
-      let entry: any;
+      let rc = G.data_477994.getListCommunication();
+      let entry;
       if (rc === 0) {
         entry = this.pendingPackets.navigate(0x4);
         rc = entry;

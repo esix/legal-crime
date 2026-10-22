@@ -21,7 +21,7 @@ export function initCityBlock(block: any, world: any, packedPos: any, blockType:
     const tmpPtrA = new CPtr();    // [ebp-0x28] stack CPtr temporary (decision X2 / X3)
     const tmpPtrB = new CPtr();    // [ebp-0x24] stack CPtr temporary (decision X2 / X3)
     block.initBlockBase(world, packedPos);
-    let eax: any = block;
+    let eax = block;
     setClass(eax, CCityBlock);
     eax.field_0x64 = i16(blockType);
     const zeroRef = tmpPtrA.setValue(0);
@@ -29,12 +29,12 @@ export function initCityBlock(block: any, world: any, packedPos: any, blockType:
     // low word = pos.x (upper half of eax is sub_420a90's result,
     // only the low 16 bits of the following sums are stored)
     const posX = lo16s(packedPos);
-    let blk: any = block;
+    let blk = block;
     blk.field_0x44 = setLo16(blk.field_0x44, posX);   // group A lo16
     const posY = hi16s(packedPos);
     blk.field_0x48 = setLo16(blk.field_0x48, posY);   // group B lo16
-    let rowIdx: any = i16(blockType) << 4;
-    let colIdx: any = rowIdx + 0x47c830;
+    let rowIdx = i16(blockType) << 4;
+    let colIdx = rowIdx + 0x47c830;
     // low 16 = w + x - 1
     let newObj: any = ro_u16(colIdx) + posX + 0xffff;
     blk.field_0x44 = setHi16(blk.field_0x44, newObj);  // group A hi16
@@ -45,7 +45,7 @@ export function initCityBlock(block: any, world: any, packedPos: any, blockType:
     eax = 0;
     blk.field_0x66 = 0;
     blk.field_0x14 = 0;
-    let col: any = 0;                     // int16 column counter
+    let col = 0;                     // int16 column counter
     // var_1c ([ebp-0x1c]) is never initialised by the original, but it is never read uninitialised: every cell of
     // all 38 grids of the 0x47c830 table (block types 0..37; w at +0, h at +2, row pointers at +0xc; image bytes) is one of
     // R/S/F/B/C/P/M/H/D/G/I, so each pass stores var_1c before 0x420499 reads it. 0 is only a placeholder.
@@ -146,9 +146,9 @@ export class CCityBlock extends CBlockBase {
     getCellSpriteIndex(packedCell: any): any {
         // UNVERIFIED: the upper half of eax is the caller's stale eax; the port uses 0. Only the low 16 bits
         // of the result are fully defined (StaticBuildings.md note on sub_420790).
-        let index: any = packedCell & 0xffff;
+        let index = packedCell & 0xffff;
         index = (index - this.cellRangeX) | 0;   // whole dword, group A
-        let typeOfs: any = i16(this.blockType) << 4;
+        let typeOfs = i16(this.blockType) << 4;
         // UNVERIFIED: the upper half of ebx is the caller's ebx (pushed at 0x420793); the port uses 0.
         const height = ro_u16((typeOfs + 0x47c832) | 0);
         index = Math.imul(index, height);          // one-operand; low 32 bits in eax, edx clobbered
@@ -183,8 +183,8 @@ export class CCityBlock extends CBlockBase {
     /** Draws random business-pool entries until one matches the district/size keys and is free. */
     pickRandomBusinessType(districtKey: any, sizeKey: any): any {
         // this; only used for &this->world (+0x8) below
-        let found: any = 0;
-        let result: any;                            // edi: written at 0x420303 before the only return path reads it
+        let found = 0;
+        let result;                            // edi: written at 0x420303 before the only return path reads it
         // always taken (ZF=1 from the xor), so the 0x4202b0 return is reached
         // only from the loop exit at 0x420310 (the abi edi read on the fall-through path is dead).
         // mov [ebp-4], ecx (&this->world (+0x8); only used to load the
@@ -193,7 +193,7 @@ export class CCityBlock extends CBlockBase {
             // world; not read by sub_43b187
             const pick = randomBelow(0xa1);
             const poolOfs = ((pick << 16) >> 16) * 0x30;
-            let key: any = ro_i32(0x4796d8 + poolOfs);
+            let key = ro_i32(0x4796d8 + poolOfs);
             if (key === 3 || key === (districtKey | 0)) {
                 key = ro_i32(0x4796c0 + poolOfs);
                 if (key === 0 || key === (sizeKey | 0)) {

@@ -32,7 +32,7 @@ export class CResidentialBuilding2 extends CResidentialBuilding {
     drawInfoPanel(surface: any, shiftHeld: any): any {
       // loop push ebx
       // sub_437760 does not read ecx (0x437766 loads ecx from [0x477994]); its stack arg = i.
-      for (let i: any = 0; ult(i, 6); i = (i + 1) | 0) {
+      for (let i = 0; ult(i, 6); i = (i + 1) | 0) {
         clearGameHudButton(i);
       }
       // vt+0x68 for CResidentialBuilding2 is sub_4025f0, which pops nothing (plain `ret` at 0x402623,

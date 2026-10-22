@@ -40,7 +40,7 @@ export class CRefItem_48d6b0 extends CRefItem {
       // edi is loaded only by the gethostbyname path (0x43e5be); it is read only at 0x43e600, which is reached only when
       // the same byte [ebx] is again not a digit, i.e. after that path ran (_abi.json: edi not a parameter).
       let hostEnt: any = 0;
-      let ch0: any = csbyte(host, 0);
+      let ch0 = csbyte(host, 0);
       if (ch0 < 0x30 || ch0 > 0x39) {
         hostEnt = Ordinal_WSOCK32_52(host);
         if (hostEnt === 0) {

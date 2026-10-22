@@ -13,7 +13,7 @@ export class CNetMsg_491424 extends CNetMsgBase {
     // Returns 1 unless world+0x162 (sub_43c184) is non-NULL and its vt[+0x54]() != 0, in which case 0.
     isEpisodeEndMet(world: any): any {
       const localPlayer = world.getLocalPlayer();
-      let alive: any = 0;
+      let alive = 0;
       if (localPlayer !== 0) {
         if (localPlayer.isAlive() !== 0) {
           alive = 0x1;

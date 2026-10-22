@@ -276,7 +276,7 @@ export class CWorld {
     findSidestepDirection(mover: any, packedCell: any, packedGoal: any, direction: any): any {
         // mov bx, word [ebp+0x18]. Only bx is loaded; the upper half of ebx is the caller's stale ebx.
         const dir = lo16s(direction);
-        let turn: any = randomBelow(0x2);
+        let turn = randomBelow(0x2);
         turn = (turn + turn) | 0;
         turn = (turn + 1) | 0;
         // s3; stays on the stack for sub_427cc0, _abi.md §8 0x427e3b
@@ -316,7 +316,7 @@ export class CWorld {
     // (upper eax bits = stale register contents, see the comments at those returns).
     /** Picks next step direction 0..3 toward goal (4 at goal/blocked, 5 no move), tie-broken by route line. */
     chooseStepDirectionTowardGoal(mover: any, packedCell: any, packedGoal: any, packedLineStart: any, packedLineEnd: any): any {
-        let dirCount: any = 0;                                          // only si is used
+        let dirCount = 0;                                          // only si is used
         const w = new Int16Array(4);                         // [ebp-0x20], [ebp-0x1e], [ebp-0x1c], [ebp-0x1a]
         if (lo16s(packedCell) === lo16s(packedGoal) && hi16s(packedCell) === hi16s(packedGoal)) {
             return 4;
@@ -337,7 +337,7 @@ export class CWorld {
         }
         w[2] = 0;
         w[3] = 0;
-        let j: any = 0;
+        let j = 0;
         if (lo16s(dirCount) > 0) {
             do {
                 // s3; stays on the stack for sub_427cc0, _abi.md §8 0x427fb7
@@ -427,8 +427,8 @@ export class CWorld {
       // read-only data, init 0
       wr32(fr, 0x8, ro_u32(0x483800));
       wr32(fr, 0xc, ro_u32(0x483804));
-      let radius: any = 0;
-      let i: any = 0;
+      let radius = 0;
+      let i = 0;
       do {
         const slotOff = ((i << 16) >> 16) << 2;
         wr16(fr, 0x10 + slotOff, lo16s(startPos));
@@ -451,13 +451,13 @@ export class CWorld {
       if (!(((this.getMapWidth() << 16) >> 16) > 0)) {
         return 0;
       }
-      let sideDir: any = 0;                         // [ebp-0x1a] int16 direction temp
-      let candA: any = 0;                         // [ebp-0x18] int32 candidate (always written before it is read)
-      let candB: any = 0;                         // [ebp-0x14] int32 candidate (always written before it is read)
-      let curDir: any = 0;                         // [ebp-0x10] int32 = movsx(di)
-      let dirCopy: any = 0;                          // [ebp-0x4] int32 = movsx(di)
+      let sideDir = 0;                         // [ebp-0x1a] int16 direction temp
+      let candA = 0;                         // [ebp-0x18] int32 candidate (always written before it is read)
+      let candB = 0;                         // [ebp-0x14] int32 candidate (always written before it is read)
+      let curDir = 0;                         // [ebp-0x10] int32 = movsx(di)
+      let dirCopy = 0;                          // [ebp-0x4] int32 = movsx(di)
       do {
-        let dir: any = 0;                           // upper half of edi stays 0
+        let dir = 0;                           // upper half of edi stays 0
         do {
           L_42841d: {
             const dirIdx = (dir << 16) >> 16;
@@ -467,7 +467,7 @@ export class CWorld {
               break L_42841d;
             }
             // eax+1; signed remainder in edx
-            let neighDir: any = ((dirIdx + 1) % 4) | 0;
+            let neighDir = ((dirIdx + 1) % 4) | 0;
             if (rd16s(fr, 2 * neighDir) === 0) {
               neighDir = ((curDir + 3) % 4) | 0;
               if (rd16s(fr, 2 * neighDir) === 0) {
@@ -543,7 +543,7 @@ export class CWorld {
     /** Destructor: frees all objects, object table, map grid, scheduler and category lists */
     destroy(): any {
         setClass(this, CWorld);
-        let i: any = 0;
+        let i = 0;
         if (u16(this.objectCount) !== 0) {
             do {
                 // raw operator delete, no virtual dtor; WorldScheduler.md §B.3
@@ -589,7 +589,7 @@ export class CWorld {
         // operator new(H*4) @0x43a8ad: raw buffer of H row pointers, see the file header.
         // UNVERIFIED: a negative H (operator new of a huge unsigned size) is not modelled; new Array throws.
         this.cellGridRows = new Array(h).fill(0);
-        let rowIdx: any = 0;
+        let rowIdx = 0;
         if (h > rowIdx) {
             const rowBytes = i16(width) + i16(width);
             do {
@@ -599,11 +599,11 @@ export class CWorld {
                 rowIdx = i16(rowIdx + 1);
             } while (rowIdx < h);
         }
-        let result: any = 0;
-        let cellX: any = 0;                     // x, low word of the packed dword
+        let result = 0;
+        let cellX = 0;                     // x, low word of the packed dword
         if (i16(this.mapWidth) > 0) {
             do {
-                let cellY: any = 0;             // y, high word
+                let cellY = 0;             // y, high word
                 if (i16(this.mapHeight) > 0) {
                     do {
                         result = this.setCellObjectId(pack16(cellX, cellY), 0xea60);
@@ -650,7 +650,7 @@ export class CWorld {
         }
         // The dword push also covers the +0x18 gap; per decision X1 it is ported as the 16-bit field.
         object.setObjectId(this.objectCount);
-        let newId: any = this.objectCount;
+        let newId = this.objectCount;
         this.objectCount = u16(this.objectCount + 1);
         newId = newId & 0xffff;
         this.objectTable[newId] = object;
@@ -660,7 +660,7 @@ export class CWorld {
             const footSize = lo16s(object.getFootprintSize());
             // packed x | y<<16
             const pos = object.getPosition();
-            let cellX: any = lo16s(pos);
+            let cellX = lo16s(pos);
             const originY = hi16s(pos);
             const originX = cellX;
             const minX = originX - footSize;
@@ -668,7 +668,7 @@ export class CWorld {
                 // jl +2
                 const hasRows = ((originY - footSize) < originY) ? 1 : 0;
                 do {
-                    let cellY: any = originY;
+                    let cellY = originY;
                     if (hasRows !== 0) {
                         // var_1c = &+0x16
                         const minY = originY - footSize;
@@ -749,7 +749,7 @@ export class CWorld {
     // (eventsPerTickBudget (+0x506)) is exhausted.
     /** Dispatches due scheduler events until the tick time or per-tick event budget runs out */
     runSchedulerTick(timeBudget: any): any {
-        let keepGoing: any = 1;
+        let keepGoing = 1;
         const lastPhase = this.lastAppliedSyncPhase;
         if ((lastPhase & 0xff) !== (this.syncPhase & 0xff)) {
             if ((lastPhase & 0xff) !== 0xff) {
@@ -766,10 +766,10 @@ export class CWorld {
         // [ebp-0x14], [ebp-0x10]: stack CPtr temporaries (decision X2 / X3)
         const timeTmp = new CPtr();
         const timeCopy = new CPtr();
-        let processed: any = 0;
+        let processed = 0;
         do {
             const deadline = (readTickCount() + timeBudget) | 0;
-            let handled: any = 1;
+            let handled = 1;
             G.data_48d284 = readTickCount() | 0;
             if ((readTickCount() | 0) < deadline) {
                 for (;;) {
@@ -841,7 +841,7 @@ export class CWorld {
     /** Finds and removes the object from per-category object list listIndex */
     removeFromCategoryList(object: any, listIndex: any): any {
         const list = this.categoryLists[listIndex];
-        let cur: any = list.seek(4, 0);
+        let cur = list.seek(4, 0);
         if (cur !== object && cur !== 0) {
             do {
                 cur = list.seek(5, 0);  // same CObList
@@ -884,8 +884,8 @@ export class CWorld {
     // (the 5th pick is returned untested). Returns the string VA (0 for a kind outside 1..6).
     /** Picks a random name of kind 1..6 not already used by owner's objects (max 5 tries) */
     pickUniqueRandomName(nameKind: any, owner: any): any {
-        let name: any = 0;
-        let tries: any = 5;
+        let name = 0;
+        let tries = 5;
         const kindIdx = lo16s(nameKind) - 1;
         if (!ugt(kindIdx, 5)) {
             // jmp dword [4*ebx + 0x48d294] (jump table, 6 entries, _globals.md: 43b027 43b064
@@ -975,7 +975,7 @@ export class CWorld {
     // callback(0, 0x400).
     /** Sets ready flag C; notifies callback(0,0x400) when all three ready flags are set */
     markMapLoaded(): any {
-        let result: any = 1;
+        let result = 1;
         this.isMapLoaded = result;
         if (this.isEpisodeLoaded !== 0 && this.isLocalPlayerJoined !== 0 && result !== 0) {
             result = this.invokeNotifyCallback(0, 0x400);
@@ -997,7 +997,7 @@ export class CWorld {
     // thiscall (this, s0, s1), ret 8 (0x43b294). Calls the notification callback fn(ctx, s0, s1) if set.
     /** Calls the notification callback fn(context, param, code) if one is set */
     invokeNotifyCallback(param: any, eventCode: any): any {
-        let result: any = this.notifyCallback;
+        let result = this.notifyCallback;
         if (result !== 0) {
             // (cdecl code pointer, values stored: 0x4192f5 / 0x419310, WorldScheduler.md §A +0x17a)
             result = callAddr(result, this.notifyContext, param, eventCode);
@@ -1064,12 +1064,12 @@ export class CWorld {
         if (this.isRelayMode === 0) {
             return 0;
         }
-        let gotCommand: any = 0;
+        let gotCommand = 0;
         const cmdRef = localRef(gotCommand);        // CCommand* out-param
         this.commandInput.readCommand(cmdRef);
         if (cmdRef.get() !== gotCommand) {
             gotCommand = 1;
-            let cmd: any = cmdRef.get();
+            let cmd = cmdRef.get();
             if (cmd.executesImmediately() !== 0) {
                 cmd = cmdRef.get();
                 if (cmd.onTimerEvent(gotCommand) !== 0) {
@@ -1096,7 +1096,7 @@ export class CWorld {
                         // [ebp-0x4] upper 3 bytes = the caller's stale eax (push eax at 0x43b3e4); sub_4047e2
                         // reads only the low byte (0x4047fb: mov al, byte [ebp+0x8]).
                         const nextPhase = i8((i8(this.syncPhase) + 1) % 0x80);
-                        let cmd: any = new CControl_Id05().initControlId05(nextPhase);  // decision X2 (ctor sub_4047e2 = CControl_Id05)
+                        let cmd = new CControl_Id05().initControlId05(nextPhase);  // decision X2 (ctor sub_4047e2 = CControl_Id05)
                         this.issueCommand(cmd);
                     }
                 }
@@ -1109,7 +1109,7 @@ export class CWorld {
     // thiscall (this, s0 = phase (read as byte)), ret 4 (0x43b48d). al-only return.
     /** If turnIndex differs from the current sync turn (+0x1a6), adopts it and resets ack count/ready flag. */
     beginLockstepTurn(turnIndex: any): any {
-        let phase: any = this.syncPhase;
+        let phase = this.syncPhase;
         if ((phase & 0xff) !== (turnIndex & 0xff)) {
             phase = i8(turnIndex);
             this.syncPhase = phase;
@@ -1131,7 +1131,7 @@ export class CWorld {
                 // [ebp-0x4] upper 3 bytes = the caller's stale eax (push eax at 0x43b493); sub_4047e2 reads
                 // only the low byte (0x4047fb: mov al, byte [ebp+0x8]).
                 const nextPhase = i8((i8(this.syncPhase) + 1) % 0x80);
-                let control: any = new CControl_Id05().initControlId05(nextPhase);  // decision X2 (ctor sub_4047e2 = CControl_Id05)
+                let control = new CControl_Id05().initControlId05(nextPhase);  // decision X2 (ctor sub_4047e2 = CControl_Id05)
                 this.issueCommand(control);
             }
         }
@@ -1173,10 +1173,10 @@ export class CWorld {
         if (this.isRelayMode === 0) {
             return this;                  // loaded at 0x43b730
         }
-        let n: any = 0;                         // 16-bit counter in si
+        let n = 0;                         // 16-bit counter in si
         // The dwords 4 and 0 stay on the stack and are the stack args of the list call [edx] (§7a stack-sharing).
         const players = this.getCategoryList(2);
-        let cand: any = players.seek(4, 0);
+        let cand = players.seek(4, 0);
         if (cand !== 0) {
             do {
                 if (cand.isAlive() !== 0) {
@@ -1188,7 +1188,7 @@ export class CWorld {
         if (u16(n) < 2) {
             if (this.localPlayer.isAlive() !== 0) {
                 const playerNum = this.localPlayer.getPlayerNumber();
-                let print: any = 1;
+                let print = 1;
                 if (lo16u(isNetPlayerStatusNegative(playerNum)) !== 0) {
                     const gameTime = this.copyGameTimeTo(timeTmp).getValue();
                     const endTime = Math.imul(getBaseTimeInterval(), 0x384);
@@ -1208,9 +1208,9 @@ export class CWorld {
             return this;
         }
         n = 0;
-        let alliedFound: any = 0;
-        let hasMore: any = 1;
-        let index: any = 0;                      // word [ebp-0x4]
+        let alliedFound = 0;
+        let hasMore = 1;
+        let index = 0;                      // word [ebp-0x4]
         for (;;) {
             index = 0;
             cand = players.seek(4, 0);
@@ -1233,7 +1233,7 @@ export class CWorld {
                 }
             }
             if (cand !== 0) {
-                let other: any = players.seek(4, 0);
+                let other = players.seek(4, 0);
                 while (other !== 0) {
                     if (other.isAlive() !== 0) {
                         if ((other.getRelation(cand) | 0) === 1) {
@@ -1273,18 +1273,18 @@ export class CWorld {
     /** Spiral search from the object's cell for an unoccupied road cell; returns that road object. */
     findFreeRoadCellNearObject(object: any): any {
         const origin = object.getPosition();
-        let radius: any = 1;
-        let negRadius: any = -1;
+        let radius = 1;
+        let negRadius = -1;
         for (;;) {
             if (!(negRadius > radius)) {
                 // low word: var_10 + y
                 const maxY = i16(radius + hi16s(origin));
-                let cellX: any = i16(negRadius + lo16s(origin));
+                let cellX = i16(negRadius + lo16s(origin));
                 const minY = i16(negRadius + hi16s(origin));
                 const maxX = i16(radius + lo16s(origin));
                 do {
                     if (!(negRadius > radius)) {
-                        let cellY: any = minY;
+                        let cellY = minY;
                         do {
                             const cell = pack16(cellX, cellY);
                             if (this.isCellInMapBounds(cell) !== 0) {
@@ -1317,17 +1317,17 @@ export class CWorld {
     /** Spiral search from the object's cell for an unoccupied, unrestricted road cell; returns it. */
     findFreeUnrestrictedRoadCellNearObject(object: any): any {
         const origin = object.getPosition();
-        let radius: any = 1;
-        let negRadius: any = -1;
+        let radius = 1;
+        let negRadius = -1;
         for (;;) {
             if (!(negRadius > radius)) {
                 const maxY = i16(radius + hi16s(origin));
-                let cellX: any = i16(negRadius + lo16s(origin));
+                let cellX = i16(negRadius + lo16s(origin));
                 const minY = i16(negRadius + hi16s(origin));
                 const maxX = i16(radius + lo16s(origin));
                 do {
                     if (!(negRadius > radius)) {
-                        let cellY: any = minY;
+                        let cellY = minY;
                         do {
                             const cell = pack16(cellX, cellY);
                             if (this.isCellInMapBounds(cell) !== 0) {
@@ -1361,17 +1361,17 @@ export class CWorld {
     // outward from (x, y) with the sub_43b955 condition (vt+0x158 == 1, vt+0x130 == 0).
     /** Spiral search outward from (x, y) for an unoccupied road cell; returns that road object. */
     findFreeRoadCellNearXY(x: any, y: any): any {
-        let radius: any = 1;
-        let negRadius: any = -1;
+        let radius = 1;
+        let negRadius = -1;
         for (;;) {
             if (!(negRadius > radius)) {
                 const maxY = i16(radius + lo16s(y));
-                let cellX: any = i16(negRadius + lo16s(x));
+                let cellX = i16(negRadius + lo16s(x));
                 const minY = i16(negRadius + lo16s(y));
                 const maxX = i16(radius + lo16s(x));
                 do {
                     if (!(negRadius > radius)) {
-                        let cellY: any = minY;
+                        let cellY = minY;
                         do {
                             const cell = pack16(cellX, cellY);
                             if (this.isCellInMapBounds(cell) !== 0) {
@@ -1402,16 +1402,16 @@ export class CWorld {
     // anchored at vt+0x60, extending to lower x/y) with new CEmptyLot objects, then removes the object.
     /** Fills the building's square footprint with new CEmptyLot objects, then removes the building. */
     replaceBuildingWithEmptyLots(building: any): any {
-        let offX: any = 0;
+        let offX = 0;
         if (lo16s(building.getFootprintSize()) > 0) {
             do {
-                let offY: any = 0;
+                let offY = 0;
                 if (lo16s(building.getFootprintSize()) > offY) {
                     do {
-                        let lotPos: any = building.getPosition();
+                        let lotPos = building.getPosition();
                         lotPos = setLo16(lotPos, lo16s(lotPos) - offX);
                         lotPos = setHi16(lotPos, hi16s(lotPos) - offY);
-                        let lot: any = new CEmptyLot().initEmptyLot(this, lotPos);
+                        let lot = new CEmptyLot().initEmptyLot(this, lotPos);
                         this.registerObject(lot);
                         offY = i16(offY + 1);
                     } while (lo16s(building.getFootprintSize()) > offY);
@@ -1448,8 +1448,8 @@ export class CWorld {
     // writes the packed position to *out, or returns 0 if every position is taken.
     /** Picks an unowned start position (random or first); writes it to out, returns 1, or 0 if none. */
     pickFreeStartPosition(outPackedPos: any): any {
-        let freeCount: any = 0;
-        let idx: any = 0;
+        let freeCount = 0;
+        let idx = 0;
         if (i16(this.startPositionCount) > 0) {
             // register caching only
             do {
@@ -1464,7 +1464,7 @@ export class CWorld {
             return 0;
         }
         if (i16(this.isRandomStart) !== 0) {
-            let cellObj: any;
+            let cellObj;
             do {
                 // (the dword push also covers +0x4ca; sub_43b187 reads only the low word — decision X1)
                 idx = randomBelow(this.startPositionCount);
@@ -1499,11 +1499,11 @@ export class CWorld {
         const msgBuffer = new Int8Array(0x100);   // [ebp-0x104] stack char buffer (0x43bee3: sub esp, 0x104)
         this.gameOverFlag = 1;
         // _globals.json 0x48d2cc: read-only, init 0
-        let hqPos: any = ro_i32(0x48d2cc);
+        let hqPos = ro_i32(0x48d2cc);
         if (this.getLocalPlayer() !== 0) {
             // The dwords 4 and 0 stay on the stack and are the stack args of the list call [edx] (§7a stack-sharing).
             const list = this.getCategoryList(0);
-            let object: any = list.seek(4, 0);
+            let object = list.seek(4, 0);
             while (object !== 0) {
                 if ((object.getKind() | 0) === 9) {
                     const owner = object.getOwner();
@@ -1530,7 +1530,7 @@ export class CWorld {
     // thiscall (this, s0 = packed x | y<<16), ret 4 (0x43bfee). InBounds: 0 <= x < W and 0 <= y < H.
     /** Returns 1 if packed (x, y) satisfies 0 <= x < width and 0 <= y < height, else 0. */
     isCellInMapBounds(packedCell: any): any {
-        let ax: any = lo16s(packedCell);
+        let ax = lo16s(packedCell);
         if (ax < 0) {
             return 0;
         }
@@ -1600,7 +1600,7 @@ export class CWorld {
         const list = this.getCategoryList(0xe);                   // CObList this+0x1a+0xe*0x14
         // CObList sub_4169b0, ret 8; stack sharing (§7a,
         // _abi.md §8 proven): the `push 4` @0x43c1c6 and `push 0` @0x43c1c4 left by sub_43aef0 are its arguments.
-        let cond: any = list.seek(4, 0);
+        let cond = list.seek(4, 0);
         if (cond === 0) {
             return cond;
         }
@@ -1669,7 +1669,7 @@ export class CWorld {
     /** Returns 1 if buffer cell (dx,dy) is set, in bounds, see-through and within radius, else 0. */
     isVisibilityCellLit(visBuffer: any, packedCenter: any, dx: any, dy: any, radius: any): any {
       const rad = lo16s(radius);
-      let idx: any = lo16s(dy);
+      let idx = lo16s(dy);
       idx = (idx + rad) | 0;
       const rowStride = 2 * rad + 1;
       idx = Math.imul(idx, rowStride);
@@ -1717,8 +1717,8 @@ export class CWorld {
       const rowStride = lo16s(2 * rad + 1);
       const dx = lo16s(dx_);                                // word [ebp+0x14]
       const dy = lo16s(dy_);                                // word [ebp+0x18]
-      let r: any = 0;
-      let sw: any = 0;
+      let r = 0;
+      let sw = 0;
       clear: {
         if (dx === 0) {
           if (dy > 0) {
@@ -1837,7 +1837,7 @@ export class CWorld {
         r = this.isVisibilityCellLit(visBuffer, packedCenter, xInc2, dy_, rad);
         if (lo16s(r) !== 0) return r;
       }
-      let idx: any = Math.imul(dy + rad, rowStride);
+      let idx = Math.imul(dy + rad, rowStride);
       idx = (idx + dx) | 0;
       visBuffer[(idx + rad) | 0] = 0;
       // UNVERIFIED: the original returns the pointer edi + eax (0x447654: jmp 0x4472e4); no caller reads it, the byte
@@ -1853,8 +1853,8 @@ export class CWorld {
     computeVisibilityByRings(visBuffer: any, packedCenter: any, radius: any): any {
       const r = lo16s(radius);
       const side = lo16s(2 * r + 1);
-      let ring: any = 0;
-      let result: any = side * side;
+      let ring = 0;
+      let result = side * side;
       if (result > ring) {
         const cellCount = result;
         do {
@@ -1866,9 +1866,9 @@ export class CWorld {
       if (r < ring) {
         return result;
       }
-      let minOff: any = lo16s(0xfffe);
+      let minOff = lo16s(0xfffe);
       do {
-        let dy: any = minOff;
+        let dy = minOff;
         if (dy <= ring) {
           do {
             this.occludeVisibilityCell(visBuffer, packedCenter, minOff, dy, r);
@@ -1876,7 +1876,7 @@ export class CWorld {
             dy = lo16s(dy + 1);                      // add esp, 0x30 @0x4476fc
           } while (dy <= ring);
         }
-        let dx: any = minOff;
+        let dx = minOff;
         if (dx <= ring) {
           do {
             this.occludeVisibilityCell(visBuffer, packedCenter, dx, minOff, r);
@@ -1930,12 +1930,12 @@ export class CWorld {
     /** Unrolled 17x17 visibility shape probe (radius 8) of see-through cells around the centre. */
     computeVisibilityShapeRadius8(grid: any, packedCenter: any): any {
         // enter 0x74, 0
-        let seen: any = 0, ax: any = 0, yM3: any = 0, cx: any = 0, dx: any = 0;
-        let cellX: any = 0, cellY: any = 0;                   // [ebp-0x74] lo / [ebp-0x72] hi (packed coordinate slot)
-        let xM7: any = 0, yM2: any = 0, yM1: any = 0, yP1: any = 0, yP2: any = 0, yP3: any = 0, xM6: any = 0, yM5: any = 0,
-            yM4: any = 0, yP4: any = 0, yP5: any = 0, xM5: any = 0, yM6: any = 0, yP6: any = 0, xM4: any = 0, xM3: any = 0,
-            yM7: any = 0, yP7: any = 0, xM2: any = 0, xM1: any = 0, xP1: any = 0, xP2: any = 0, xP3: any = 0, xP4: any = 0,
-            xP5: any = 0, xP6: any = 0, xP7: any = 0;   // dword stack locals [ebp-N] (low word only)
+        let seen = 0, ax = 0, yM3 = 0, cx = 0, dx = 0;
+        let cellX = 0, cellY = 0;                   // [ebp-0x74] lo / [ebp-0x72] hi (packed coordinate slot)
+        let xM7 = 0, yM2 = 0, yM1 = 0, yP1 = 0, yP2 = 0, yP3 = 0, xM6 = 0, yM5 = 0,
+            yM4 = 0, yP4 = 0, yP5 = 0, xM5 = 0, yM6 = 0, yP6 = 0, xM4 = 0, xM3 = 0,
+            yM7 = 0, yP7 = 0, xM2 = 0, xM1 = 0, xP1 = 0, xP2 = 0, xP3 = 0, xP4 = 0,
+            xP5 = 0, xP6 = 0, xP7 = 0;   // dword stack locals [ebp-N] (low word only)
         seen = 0;
         grid[0x0] = seen;
         grid[0x11] = seen;
@@ -3432,10 +3432,10 @@ export class CWorld {
     // cdecl (caller cleanup, 3 slots; _abi.json params [s0, s1, s2]); returns eax (see file header for the model).
     /** Unrolled 19x19 visibility shape probe (radius 9) of see-through cells around the centre. */
     computeVisibilityShapeRadius9(grid: any, packedCenter: any): any {
-      let eax: any = 0, yM4: any = 0, ecx: any = 0, edx: any = 0;   // register low halves (see header); every read follows a write
+      let eax: any = 0, yM4 = 0, ecx = 0, edx = 0;   // register low halves (see header); every read follows a write
       let obj: any = 0;                              // eax after `call [vtbl+0x4]` (object whose vtbl+0x168 is called)
-      let cellX: any = 0, cellY: any = 0;               // [ebp-0x84] word x / [ebp-0x82] word y of the packed point
-      let xM8: any = 0, yM3: any = 0, yM2: any = 0, yM1: any = 0, yP1: any = 0, yP2: any = 0, yP3: any = 0, yP4: any = 0, xM7: any = 0, yM5: any = 0, yP5: any = 0, xM6: any = 0, yM6: any = 0, yP6: any = 0, xM5: any = 0, yM7: any = 0, yP7: any = 0, xM4: any = 0, yM8: any = 0, yP8: any = 0, xM3: any = 0, xM2: any = 0, xM1: any = 0, xP1: any = 0, xP2: any = 0, xP3: any = 0, xP4: any = 0, xP5: any = 0, xP6: any = 0, xP7: any = 0, xP8: any = 0;   // dword locals [ebp-0x80..-0x4] (low 16 bits used)
+      let cellX = 0, cellY = 0;               // [ebp-0x84] word x / [ebp-0x82] word y of the packed point
+      let xM8 = 0, yM3 = 0, yM2 = 0, yM1 = 0, yP1 = 0, yP2 = 0, yP3 = 0, yP4 = 0, xM7 = 0, yM5 = 0, yP5 = 0, xM6 = 0, yM6 = 0, yP6 = 0, xM5 = 0, yM7 = 0, yP7 = 0, xM4 = 0, yM8 = 0, yP8 = 0, xM3 = 0, xM2 = 0, xM1 = 0, xP1 = 0, xP2 = 0, xP3 = 0, xP4 = 0, xP5 = 0, xP6 = 0, xP7 = 0, xP8 = 0;   // dword locals [ebp-0x80..-0x4] (low 16 bits used)
       // enter 0x84,0 / push ebx / push esi / push edi
       eax = 0;
       grid[0x0] = eax & 0xff;
@@ -6565,9 +6565,9 @@ export class CWorld {
     /** Unrolled 7x7 visibility shape probe (radius 3) of see-through cells around the centre. */
     computeVisibilityShapeRadius3(grid: any, packedCenter: any): any {
         // enter 0x24, 0
-        let seen: any = 0, ax: any = 0, yM2: any = 0, dx: any = 0;
-        let cellX: any = 0, cellY: any = 0;                   // [ebp-0x24] lo / [ebp-0x22] hi (packed coordinate slot)
-        let xM2: any = 0, yM1: any = 0, yP1: any = 0, yP2: any = 0, xM1: any = 0, xP1: any = 0, xP2: any = 0; // dword locals [ebp-N] (low word only)
+        let seen = 0, ax = 0, yM2 = 0, dx = 0;
+        let cellX = 0, cellY = 0;                   // [ebp-0x24] lo / [ebp-0x22] hi (packed coordinate slot)
+        let xM2 = 0, yM1 = 0, yP1 = 0, yP2 = 0, xM1 = 0, xP1 = 0, xP2 = 0; // dword locals [ebp-N] (low word only)
         seen = 0;
         grid[0x0] = seen;
         grid[0x7] = seen;
@@ -6788,9 +6788,9 @@ export class CWorld {
     computeVisibilityShapeRadius4(grid: any, packedCenter: any): any {
       const x = lo16s(packedCenter); // word [ebp+0x10]
       const y = hi16s(packedCenter); // word [ebp+0x12]
-      let cell: any = 0; // dword [ebp-0x34]; both words are written before its first use
-      let result: any;
-      let obj: any;
+      let cell = 0; // dword [ebp-0x34]; both words are written before its first use
+      let result;
+      let obj;
       result = 0;
       grid[0x0] = result;
       grid[0x9] = result;
@@ -7335,7 +7335,7 @@ export class CWorld {
       // The dwords 4 and 0 stay on the stack and are the stack args of the list call [edx] at 0x46706e
       // (§7a stack-sharing; the list method pops them, as sub_467050 never restores esp before its pops).
       const players = this.getCategoryList(2);
-      let player: any = players.seek(4, 0);
+      let player = players.seek(4, 0);
       for (;;) {
         if (player === 0) {
           return 0;
@@ -7605,7 +7605,7 @@ export class CWorld {
                     }
                     obj2.setAiControlDisabled(rd32(frame, FR - 0x11a));
                     this.registerObject(obj2);
-                    let passengerIdx: any = 0;
+                    let passengerIdx = 0;
                     do {
                         obj = new CCharacter();
                         res = this.findPlayerByEpisodeId(rd32(frame, FR - 0x122));
@@ -7748,23 +7748,23 @@ export class CWorld {
         this.eventsPerTickBudget = 1;
         this.isRandomStart = 1;
         this.episodeIndex = 0;
-        let i: any = 0;
+        let i = 0;
         do {
             this.categoryFactorTable[i] = toFloat32(fromInt32(0));
             i = i16(i + 1);
         } while (u16(i) < 5);
         // 100.0f, reko line 6681
         this.categoryFactorTable[0] = toFloat32(fromDouble(ro_f32(0x48d258)));
-        let j: any = 0;
+        let j = 0;
         do {
             this.categoryLevels[j] = 0;
             j = i16(j + 1);
         } while (u16(j) < 6);
         if (lo16u(queryCommError()) === 0) {
-            let sched: any = new CScheduler().initScheduler();     // ctor sub_416a97 = CScheduler
+            let sched = new CScheduler().initScheduler();     // ctor sub_416a97 = CScheduler
             this.scheduler = sched;
         } else {
-            let sched: any = new CScheduler10().initScheduler10();     // ctor sub_416f10 = CScheduler10
+            let sched = new CScheduler10().initScheduler10();     // ctor sub_416f10 = CScheduler10
             this.scheduler = sched;
         }
         // call operator new (its push is left on the stack until the
@@ -7772,7 +7772,7 @@ export class CWorld {
         // operator new(0x3a980) @0x43a255: raw buffer of 0xea60 object pointers, see the file header
         this.objectTable = new Array(0xea60).fill(0);
         this.localPlayer = 0;
-        let timer: any = new CGameObject_Kind8().initGameObjectKind8(this);       // ctor sub_436f80 = CGameObject_Kind8
+        let timer = new CGameObject_Kind8().initGameObjectKind8(this);       // ctor sub_436f80 = CGameObject_Kind8
         this.timerObject = timer;
         const startRef = startTime.setValue(0);
         this.scheduleEvent(this.timerObject, 1, startRef.field_0x0);
@@ -7784,11 +7784,11 @@ export class CWorld {
         this.phaseAckCount = 0;
         this.isLocalTurnDone = 0;
         this.localSessionId = 0;
-        let input: any = new CGameInput_Packet().initGameInputPacket(this, comm);        // ctor sub_405176 = CGameInput_Packet
+        let input = new CGameInput_Packet().initGameInputPacket(this, comm);        // ctor sub_405176 = CGameInput_Packet
         this.commandInput = input;
-        let output: any = new CGameOutput_Text().initGameOutputText(comm);      // ctor sub_4053d4 = CGameOutput_Text
+        let output = new CGameOutput_Text().initGameOutputText(comm);      // ctor sub_4053d4 = CGameOutput_Text
         this.commandOutput = output;
-        let control: any = new CControl_Id50().initControlId50();       // ctor sub_404a80 = CControl_Id50
+        let control = new CControl_Id50().initControlId50();       // ctor sub_404a80 = CControl_Id50
         this.issueCommand(control);
         // pops the 0x3a980 push of 0x43a255
         return this;
@@ -7827,23 +7827,23 @@ export class CWorld {
         this.eventsPerTickBudget = 1;
         this.isRandomStart = 1;
         this.episodeIndex = 0;
-        let i: any = 0;
+        let i = 0;
         do {
             this.categoryFactorTable[i] = toFloat32(fromInt32(0));
             i = i16(i + 1);
         } while (u16(i) < 5);
         // 100.0f, reko line 6681
         this.categoryFactorTable[0] = toFloat32(fromDouble(ro_f32(0x48d258)));
-        let j: any = 0;
+        let j = 0;
         do {
             this.categoryLevels[j] = 0;
             j = i16(j + 1);
         } while (u16(j) < 6);
         if (lo16u(queryCommError()) === 0) {
-            let sched: any = new CScheduler().initScheduler();     // ctor sub_416a97 = CScheduler
+            let sched = new CScheduler().initScheduler();     // ctor sub_416a97 = CScheduler
             this.scheduler = sched;
         } else {
-            let sched: any = new CScheduler10().initScheduler10();     // ctor sub_416f10 = CScheduler10
+            let sched = new CScheduler10().initScheduler10();     // ctor sub_416f10 = CScheduler10
             this.scheduler = sched;
         }
         // call operator new (its push is left on the stack and is
@@ -7851,7 +7851,7 @@ export class CWorld {
         // operator new(0x3a980) @0x43a4ba: raw buffer of 0xea60 object pointers, see the file header
         this.objectTable = new Array(0xea60).fill(0);
         this.localPlayer = 0;
-        let timer: any = new CGameObject_Kind8().initGameObjectKind8(this);       // ctor sub_436f80 = CGameObject_Kind8
+        let timer = new CGameObject_Kind8().initGameObjectKind8(this);       // ctor sub_436f80 = CGameObject_Kind8
         this.timerObject = timer;
         const startRef = startTime.setValue(0);
         this.scheduleEvent(this.timerObject, 1, startRef.field_0x0);
@@ -7863,9 +7863,9 @@ export class CWorld {
         this.phaseAckCount = 0;
         this.isLocalTurnDone = 0;
         this.localSessionId = 0;
-        let input: any = new CGameInput_Packet().initGameInputPacket(this, comm);        // ctor sub_405176 = CGameInput_Packet
+        let input = new CGameInput_Packet().initGameInputPacket(this, comm);        // ctor sub_405176 = CGameInput_Packet
         this.commandInput = input;
-        let output: any = new CGameOutput_Text().initGameOutputText(comm);      // ctor sub_4053d4 = CGameOutput_Text
+        let output = new CGameOutput_Text().initGameOutputText(comm);      // ctor sub_4053d4 = CGameOutput_Text
         this.commandOutput = output;
         // call sub_46c310 (sleep(seconds), crt-library.md; reads only
         crtSleep(1);
@@ -7904,23 +7904,23 @@ export class CWorld {
         this.eventsPerTickBudget = 1;
         this.isRandomStart = 1;
         this.episodeIndex = 0;
-        let i: any = 0;
+        let i = 0;
         do {
             this.categoryFactorTable[i] = toFloat32(fromInt32(0));
             i = i16(i + 1);
         } while (u16(i) < 5);
         // 100.0f, reko line 6681
         this.categoryFactorTable[0] = toFloat32(fromDouble(ro_f32(0x48d258)));
-        let j: any = 0;
+        let j = 0;
         do {
             this.categoryLevels[j] = 0;
             j = i16(j + 1);
         } while (u16(j) < 6);
         if (lo16u(queryCommError()) === 0) {
-            let sched: any = new CScheduler().initScheduler();     // ctor sub_416a97 = CScheduler
+            let sched = new CScheduler().initScheduler();     // ctor sub_416a97 = CScheduler
             this.scheduler = sched;
         } else {
-            let sched: any = new CScheduler10().initScheduler10();     // ctor sub_416f10 = CScheduler10
+            let sched = new CScheduler10().initScheduler10();     // ctor sub_416f10 = CScheduler10
             this.scheduler = sched;
         }
         // call operator new (its push is popped by the `add esp, 4`
@@ -7928,7 +7928,7 @@ export class CWorld {
         // operator new(0x3a980) @0x43a6f8: raw buffer of 0xea60 object pointers, see the file header
         this.objectTable = new Array(0xea60).fill(0);
         this.localPlayer = 0;
-        let timer: any = new CGameObject_Kind8().initGameObjectKind8(this);       // ctor sub_436f80 = CGameObject_Kind8
+        let timer = new CGameObject_Kind8().initGameObjectKind8(this);       // ctor sub_436f80 = CGameObject_Kind8
         this.timerObject = timer;
         const startRef = startTime.setValue(0);
         this.scheduleEvent(this.timerObject, 1, startRef.value);
@@ -7980,7 +7980,7 @@ export class CWorld {
     // callback(0, 0x400).
     /** Sets ready flag B; notifies callback(0, 0x400) when all three ready flags are set. */
     markLocalPlayerJoined(): any {
-        let result: any = 1;
+        let result = 1;
         this.isLocalPlayerJoined = result;
         if (this.isEpisodeLoaded !== 0 && result !== 0 && this.isMapLoaded !== 0) {
             result = this.invokeNotifyCallback(0, 0x400);
@@ -7994,14 +7994,14 @@ export class CWorld {
     /** Host only: issues player-creation commands with the next player number for a session. */
     addNetworkPlayer(sessionId: any): any {
         if (this.isHost !== 0) {
-            let cmd07: any = new CControl_Id07();  // decision X2 (ctor sub_4049e0 = CControl_Id07)
+            let cmd07 = new CControl_Id07();  // decision X2 (ctor sub_4049e0 = CControl_Id07)
             this.playerCount = i16(this.playerCount + 1);
             // (upper half of the ecx slot is stale; sub_4049e0 reads only the word: 0x4049ff mov ax, word [ebp+0xc])
             cmd07 = cmd07.initControlId07(sessionId, this.playerCount);
             this.issueCommand(cmd07);
-            let cmd02: any = new CControl_Id02().initControlId02(this.playerCount, 0, 0x48d2ac);  // decision X2 (ctor sub_404352 = CControl_Id02)
+            let cmd02 = new CControl_Id02().initControlId02(this.playerCount, 0, 0x48d2ac);  // decision X2 (ctor sub_404352 = CControl_Id02)
             this.issueCommand(cmd02);
-            let cmd19: any = new CControl_Id19().initControlId19(sessionId, this.playerCount);    // decision X2 (ctor sub_43c340 = CControl_Id19)
+            let cmd19 = new CControl_Id19().initControlId19(sessionId, this.playerCount);    // decision X2 (ctor sub_43c340 = CControl_Id19)
             this.issueCommand(cmd19);
         }
         return; // eax not set: original returns caller's stale eax (_abi.json returns "none")
@@ -8025,7 +8025,7 @@ export class CWorld {
     /** Schedules a CCommand_Id42 for the player 0x3c*0x384 time units from time 0. */
     schedulePlayerTimeoutCommand(player: any): any {
         const delay = new CPtr(); // [ebp-0x4]: stack CPtr temporary (decision X2 / X3)
-        let command: any = new CCommand_Id42().initCommandId42(this, player);  // decision X2 (ctor sub_429620 = CCommand_Id42)
+        let command = new CCommand_Id42().initCommandId42(this, player);  // decision X2 (ctor sub_429620 = CCommand_Id42)
 
         const ticks = Math.imul(getBaseTimeInterval(), 0x384);
         const delayRef = delay.setValue(ticks);
@@ -8040,7 +8040,7 @@ export class CWorld {
         const wantedId = lo16u(playerId);
         // The dwords 4 and 0 stay on the stack and are the stack args of the list call [edx] (§7a stack-sharing).
         const players = this.getCategoryList(2);
-        let player: any = players.seek(4, 0);
+        let player = players.seek(4, 0);
         while (player !== 0) {
             if (lo16u(player.getPlayerNumber()) === wantedId) {
                 return player;
@@ -8140,17 +8140,17 @@ export function eliminateLocalPlayer(world: any) {
 /** Spiral search from an object for an unoccupied grid object the mobile may enter. */
 export function findEnterableFreeCellNearObject(world: any, object: any, mobile: any) {
     const center = object.getPosition();
-    let radius: any = 1;
-    let negRadius: any = -1;
+    let radius = 1;
+    let negRadius = -1;
     for (;;) {
         if (!(negRadius > radius)) {
             const maxY = i16(radius + hi16s(center));
-            let cellX: any = i16(negRadius + lo16s(center));
+            let cellX = i16(negRadius + lo16s(center));
             const minY = i16(negRadius + hi16s(center));
             const maxX = i16(radius + lo16s(center));
             do {
                 if (!(negRadius > radius)) {
-                    let cellY: any = minY;
+                    let cellY = minY;
                     do {
                         const cell = pack16(cellX, cellY);
                         if (world.isCellInMapBounds(cell) !== 0) {

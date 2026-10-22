@@ -14,7 +14,7 @@ export class CNetMsg_491400 extends CNetMsgBase {
       // (ret 4: pops only the 1 pushed at 0x463f0e). The dwords 4 and 0 (pushed at 0x463f0c/0x463f0a) stay on the
       // stack and are the stack args of the list call [edx] at 0x463f1e (§7a stack-sharing).
       const objList = world.getCategoryList(1);
-      let unit: any = objList.seek(4, 0);
+      let unit = objList.seek(4, 0);
       if (unit === 0) {
         return 0x1;
       }

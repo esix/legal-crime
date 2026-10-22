@@ -40,17 +40,17 @@ export class CDib {
     // s0 = file name (char*). Returns 1 on success, 0 on failure.
     /** Load an 8-bit uncompressed .bmp file; return 1 on success */
     loadBmp(fileName: any): any {
-        let isCore: any = 0;
+        let isCore = 0;
         let newBlob: any = 0;
         const bf = new Uint8Array(0xe);          // [ebp-0x54..-0x47] BITMAPFILEHEADER (+0 bfType, +2 bfSize, +0xa bfOffBits)
         const bi = new Uint8Array(0x28);         // [ebp-0x44..-0x1d] BITMAPINFOHEADER
         const bc = new Uint8Array(0xc);          // [ebp-0x1c..-0x11] BITMAPCOREHEADER
         const tri = new Uint8Array(4);           // [ebp-0x4..-0x1] RGBTRIPLE read buffer (dword slot)
-        let colorCount: any = 0;                          // [ebp-0x10] colour count
+        let colorCount = 0;                          // [ebp-0x10] colour count
         let bitsSize: any = 0;                           // [ebp-0xc] bits size
         let blobSize: any = 0;                           // [ebp-0x8] blob size
         let n: any = 0;
-        let fail: any = false;                        // marks a jump to 0x408030 (structured form of the goto)
+        let fail = false;                        // marks a jump to 0x408030 (structured form of the goto)
         // "rb", reko CRT_XIA_0000 line 906
         const file = fopen(fileName, 0x4768d4);
         if (file === 0) {
@@ -112,7 +112,7 @@ export class CDib {
             } else {
                 // pointer kept as view + offset
                 const pal = newBlob.subarray(0x28);
-                let k: any = 0;
+                let k = 0;
                 n = 0;
                 if (colorCount > n) {
                     do {
@@ -166,9 +166,9 @@ export class CDib {
         const pal = this.getPalette();
         const index = pixel & 0xff;
         const rgbQuad = rd32(pal, index << 2);
-        let color: any = byteN(rgbQuad, 0);
+        let color = byteN(rgbQuad, 0);
         color = color << 16;
-        let c: any = byteN(rgbQuad, 1);
+        let c = byteN(rgbQuad, 1);
         c = c & 0xffff;
         c = c << 8;
         color = color | c;
@@ -186,7 +186,7 @@ export class CDib {
         if (old) {
             free(old);
         }
-        let n: any = (width + 3) | 0;
+        let n = (width + 3) | 0;
         n = n & ~3;
         n = Math.imul(n, height);
         n = (n + 0x428) | 0;
@@ -207,8 +207,8 @@ export class CDib {
         wr32(blob, 0x20, 0);
         wr32(blob, 0x24, 0);
         const pal = this.getPalette();
-        let k: any = 0;                               // ebx offset into pal
-        let i: any = 0;
+        let k = 0;                               // ebx offset into pal
+        let i = 0;
         do {
             const level = i & 0xff;
             pal[k + 2] = level;
@@ -218,13 +218,13 @@ export class CDib {
             k = k + 4;
             i = (i + 1) | 0;
         } while (ult(i, 0x100));
-        let rowY: any = 0;
+        let rowY = 0;
         if (height > rowY) {
-            let rampNum: any = 0;
+            let rampNum = 0;
             do {
                 const row = this.getPixelPtr(0, rowY);
-                let p: any = 0;                       // edi offset into row
-                let colX: any = 0;
+                let p = 0;                       // edi offset into row
+                let colX = 0;
                 if (width > colX) {
                     const fill = idiv32(rampNum, height, 0x40831b) & 0xff;
                     do {
@@ -276,7 +276,7 @@ export class CDib {
     // compared with each source byte).
     /** Copy a pixel rectangle into another DIB, optionally skipping a transparent key */
     copyRectTo(dest: any, destX: any, destY: any, widthBytes: any, rows: any, srcX: any, srcY: any, colorKey: any): any {
-        let rowsLeft: any = rows;
+        let rowsLeft = rows;
         if (widthBytes === 0) {
             return; // eax not set: original returns caller's stale eax
         }
@@ -284,14 +284,14 @@ export class CDib {
             return; // eax not set: original returns caller's stale eax
         }
         const srcRow = this.getPixelPtr(srcX, (((srcY + rowsLeft) | 0) - 1) | 0);
-        let eb: any = 0;                              // ebx offset into the source view
+        let eb = 0;                              // ebx offset into the source view
         const dstRow = dest.getPixelPtr(destX, (((destY + rowsLeft) | 0) - 1) | 0);
-        let es: any = 0;                              // esi offset into the destination view
+        let es = 0;                              // esi offset into the destination view
         const srcStride = this.getRowStride();
         const dstStride = dest.getRowStride();
-        let remaining: any;
+        let remaining;
         if ((colorKey | 0) === -1) {
-            let res: any = dstStride;                     // eax still holds sub_408164's result here
+            let res = dstStride;                     // eax still holds sub_408164's result here
             remaining = rowsLeft;
             rowsLeft = (rowsLeft - 1) | 0;
             if (remaining === 0) {
@@ -313,7 +313,7 @@ export class CDib {
         const srcSkip = (srcStride - widthBytes) | 0;
         const dstSkip = (dstStride - widthBytes) | 0;
         const key = colorKey & 0xff;
-        let res: any = dstStride;                         // eax still holds sub_408164's result here
+        let res = dstStride;                         // eax still holds sub_408164's result here
         remaining = rowsLeft;
         rowsLeft = (rowsLeft - 1) | 0;
         if (remaining === 0) {
@@ -363,7 +363,7 @@ export class CDib {
     /** Non-virtual dtor: restores the vtable and frees the DIB blob. */
     destructDib(): any {
         setClass(this, CDib);
-        let blob: any = this.dibBlob;
+        let blob = this.dibBlob;
         if (blob) {
             blob = free(blob);               // UNVERIFIED: eax after free is free's leftover eax (header ptr / lock path); no caller uses it
         }
@@ -380,7 +380,7 @@ export class CDib {
             return 0;
         }
         const rowStride = this.getRowStride();
-        let byteOff: any = this.readBiHeight();
+        let byteOff = this.readBiHeight();
         byteOff = (byteOff - y) | 0;
         byteOff = (byteOff - 1) | 0;
         byteOff = Math.imul(byteOff, rowStride);
@@ -401,7 +401,7 @@ export class CDib {
     // Row stride. __thiscall (ecx = this), plain `ret`. Returns (width + 3) with the low two bits cleared.
     /** Returns the row stride: width rounded up to a multiple of 4. */
     getRowStride(): any {
-        let stride: any = this.readBiWidth();
+        let stride = this.readBiWidth();
         stride = (stride + 3) | 0;
         stride = stride & ~3;                    // only bits 0..1 change
         return stride;

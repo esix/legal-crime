@@ -47,7 +47,7 @@ export class CNetPlayerSlot extends CRefItem {
       this.outgoingQueue.insertItem(8, packet);
       const t = (this.nextSendSeq + 1) >>> 0;
       this.nextSendSeq = (t % 0xffffffff) | 0;
-      let msgType: any = packet.getControlMessageType();
+      let msgType = packet.getControlMessageType();
       if (msgType !== 0xb) {
         msgType = packet.getControlMessageType();
         if (msgType !== 0xc) {
@@ -70,9 +70,9 @@ export class CNetPlayerSlot extends CRefItem {
     // returns the last item reached if s0->vt5c() > number of items walked, else 0.
     /** Return an awaiting-ack packet whose retry timeout expired within the send window. */
     findPacketToResend(comm: any): any {
-      let walked: any = 0;
+      let walked = 0;
       const list = this.unackedList;
-      let packet: any = list.navigate(4);
+      let packet = list.navigate(4);
       L8d: {
         if (packet === 0) break L8d;
         {
@@ -119,11 +119,11 @@ export class CNetPlayerSlot extends CRefItem {
     /** Delete awaiting-ack packets with sequence <= ackSeq. */
     acknowledgeUpTo(ackSeq: any): any {
       const unacked = this.unackedList;
-      let packet: any = unacked.navigate(4);
+      let packet = unacked.navigate(4);
       if (packet === 0) {
         return packet;
       }
-      let value: any = this.isSeqAtOrBefore(packet.getSequence(), ackSeq);
+      let value = this.isSeqAtOrBefore(packet.getSequence(), ackSeq);
       if ((value & 0xffff) === 0) {
         return value;
       }
@@ -162,14 +162,14 @@ export class CNetPlayerSlot extends CRefItem {
       const ackRef = localRef(0);                       // [ebp-0x20] dword (ack +0x114)
       readPacketAckHeader(packet, seqRef, senderRef, ackRef);
       this.acknowledgeUpTo(ackRef.get());
-      let result: any = this.isSeqAtOrBefore(seqRef.get(), this.lastInOrderSeq);
+      let result = this.isSeqAtOrBefore(seqRef.get(), this.lastInOrderSeq);
       L86: {
         if ((result & 0xffff) !== 0) break L86;
         const scanList = this.receivedList;
-        let item: any = scanList.navigate(4);
+        let item = scanList.navigate(4);
         L03: {
           if (item === 0) break L03;
-          let seqCmp: any = this.isSeqBefore(item.getSequence(), seqRef.get());
+          let seqCmp = this.isSeqBefore(item.getSequence(), seqRef.get());
           if ((seqCmp & 0xffff) === 0) break L03;
           for (;;) {
             item = scanList.navigate(5);
@@ -204,7 +204,7 @@ export class CNetPlayerSlot extends CRefItem {
           // UNVERIFIED: when sub_443752 fails to parse it returns 0 without writing [ebp-0x1c]; the original then pushes
           // stack garbage at 0x45b010. The port keeps the zero.
           parsePingMessage(packet, pingWordRef, pingStampRef);
-          let reply: any = new CPacketAck().initPacketAck();
+          let reply = new CPacketAck().initPacketAck();
           reply.buildPingReply(this.localPlayerId & 0xff, pingStampRef.get());
           return this.sendPacket(reply);
         }
@@ -262,7 +262,7 @@ export class CNetPlayerSlot extends CRefItem {
     // (sub_45a000), fills it with sub_45a956(s0) and inserts it in list +0x48.
     /** Store a copy of the packet in the archived turn list (+0x48). */
     archiveTurnPacket(packet: any): any {
-      let copy: any = new CPacketAck().initPacketAck();
+      let copy = new CPacketAck().initPacketAck();
       copy.assignFromPacketAck(packet);
       return this.archivedTurnList.insertItem(8, copy);
     }
@@ -289,7 +289,7 @@ export class CNetPlayerSlot extends CRefItem {
     // +0x48 if the low word of s0 is nonzero, else op 5 (next); 0 if none.
     /** Iterate archived turn list: first if restart nonzero, else next. */
     nextArchivedPacket(restart: any): any {
-      let packet: any;
+      let packet;
       if ((restart & 0xffff) !== 0) {
         packet = this.archivedTurnList.navigate(4);
       } else {                                          // skips this branch
@@ -395,8 +395,8 @@ export class CNetPlayerSlot extends CRefItem {
     // Sums the 10 dwords of the array +0x8c (+0x8c..+0xb3) and returns sum / 10 (signed idiv).
     /** Average of the 10 round-trip time samples. */
     getAverageRoundTrip(): any {
-      let sum: any = 0;
-      let i: any = 0;                                        // &roundTripSamples (+0x8c)[0]
+      let sum = 0;
+      let i = 0;                                        // &roundTripSamples (+0x8c)[0]
       const end = 10;                                   // &roundTripSamples (+0x8c)[10]
       do {
         sum = (sum + this.roundTripSamples[i]) | 0;
@@ -431,9 +431,9 @@ export class CNetPlayerSlot extends CRefItem {
     /** Match echoed ping timestamp, store round-trip time sample. */
     recordPingReply(timestamp: any): any {
       const stamp = timestamp | 0;                               // 32-bit register; cmp eax, edx is a 32-bit equality
-      let i: any = 0;                                      // index into pingSendTimes (+0xb4)
+      let i = 0;                                      // index into pingSendTimes (+0xb4)
       const end = 10;                                   // &pingSendTimes (+0xb4)[10]
-      let value: any;
+      let value;
       do {
         value = this.pingSendTimes[i];
         if ((value | 0) === stamp) {
@@ -456,7 +456,7 @@ export class CNetPlayerSlot extends CRefItem {
     /** Delete every packet in the archived turn list (+0x48). */
     clearTurnHistory(): any {
       const archive = this.archivedTurnList;
-      let packet: any = archive.navigate(0x4);
+      let packet = archive.navigate(0x4);
       if (packet !== 0) {
         do {
           archive.removeCurrent();
@@ -674,7 +674,7 @@ export class CNetPlayerSlot extends CRefItem {
       this.peerAddress.field_0x0 = 2;
       this.peerAddress.field_0x2 = Ordinal_WSOCK32_9(port) & 0xffff;
       this.peerAddress.field_0x4 = Ordinal_WSOCK32_10(host) >>> 0;
-      let flag: any = 1;
+      let flag = 1;
       this.inGameFlag = flag;
       this.connectedFlag = flag;
       this.dropNoticeCount = 0;
@@ -682,7 +682,7 @@ export class CNetPlayerSlot extends CRefItem {
       this.dropTurn = (flag << 24) >> 24;
       this.recoveryPeerId = (flag << 24) >> 24;
       // jmp 0x45ab18 (loop body first). k = (ebx - edi) / 4.
-      let k: any = 0;
+      let k = 0;
       do {
         this.roundTripSamples[k] = 0x3e8;
         this.pingSendTimes[k] = -1000;
@@ -720,7 +720,7 @@ export class CNetPlayerSlot extends CRefItem {
       sockAddr.field_0x4 = addr >>> 0;                         // movsd -> +0x7c sin_addr
       wr32(sockAddr.field_0x8, 0, zero0);                       // movsd -> +0x80 sin_zero[0..3]
       wr32(sockAddr.field_0x8, 4, zero1);                       // movsd -> +0x84 sin_zero[4..7]
-      let flag: any = 1;
+      let flag = 1;
       this.inGameFlag = flag;
       this.connectedFlag = flag;
       this.dropNoticeCount = 0;
@@ -728,7 +728,7 @@ export class CNetPlayerSlot extends CRefItem {
       this.dropTurn = (flag << 24) >> 24;
       this.recoveryPeerId = (flag << 24) >> 24;
       // k = (ebx - [ebp-0xc]) / 4.
-      let k: any = 0;
+      let k = 0;
       do {
         this.roundTripSamples[k] = 0x3e8;
         this.pingSendTimes[k] = -1000;

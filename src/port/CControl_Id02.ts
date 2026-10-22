@@ -77,13 +77,13 @@ export class CControl_Id02 extends CControl {
         const randomName = this.world.pickUniqueRandomName(6, 0);
         player.setName(randomName);
       }
-      let obj: any = new CHotelHQ().initHotelHQ(this.world, startPosRef.get(), player);
+      let obj = new CHotelHQ().initHotelHQ(this.world, startPosRef.get(), player);
       this.world.registerObject(obj);
-      let firstUnit: any = new CCharacter();
+      let firstUnit = new CCharacter();
       const firstCell = this.world.findFreeRoadCellNearObject(obj);
       firstUnit = firstUnit.initCharacter(this.world, firstCell, 0, player);
       this.world.registerObject(firstUnit);
-      let secondUnit: any = new CCharacter();
+      let secondUnit = new CCharacter();
       const secondCell = this.world.findFreeRoadCellNearObject(obj);
       secondUnit = secondUnit.initCharacter(this.world, secondCell, 1, player);
       this.world.registerObject(secondUnit);

@@ -235,7 +235,7 @@ export class CNewGameScreen {
     destroyNewGameScreen(): any {
       const primary = G.data_477994.getPrimarySurface();
       G.data_477994.setFocusedWidget(0);
-      let surface: any = this.backgroundSurface;
+      let surface = this.backgroundSurface;
       if (surface !== 0) {
         surface.release();
         this.backgroundSurface = 0;
@@ -288,8 +288,8 @@ export class CNewGameScreen {
     // (+0x290, +0x4c0) is focused. Returns the last sub_419020 result, or sub_406960's result when +0x4c0 is cleared.
     /** Clears the text of whichever of the two text inputs currently has focus. */
     clearFocusedTextInput(): any {
-      let focused: any = G.data_477994.getFocusedWidget();
-      let input: any = this.playerInfoTextInput;
+      let focused = G.data_477994.getFocusedWidget();
+      let input = this.playerInfoTextInput;
       if (focused === input) {
         input.setText(0x480d9c);
       }
@@ -308,7 +308,7 @@ export class CNewGameScreen {
     /** Returns the selected map's display text or file name, or "Panic" if none is selected. */
     getSelectedMapName(wantDisplayText: any): any {
       const maps = this.mapList;
-      let entry: any = maps.iterateMaps(1);
+      let entry = maps.iterateMaps(1);
       if (entry !== 0) {
         if (entry.isSelected() === 0) {
           do {
@@ -386,7 +386,7 @@ export class CNewGameScreen {
       }
       // "Pics\NewGame.bmp", _globals.md 0x480dc1
       // 4 slots pushed, passed literally per _abi.json s0..s3
-      let surface: any = ddLoadBitmap(dd, 0x480dc1, 0, 0);
+      let surface = ddLoadBitmap(dd, 0x480dc1, 0, 0);
       this.backgroundSurface = surface;
       if (surface !== 0) {
         // "Pics\NewGameB.bmp", _globals.md 0x480dd2
@@ -427,7 +427,7 @@ export class CNewGameScreen {
       const config = G.data_477994.getConfig();
       const comm = G.data_477994.getCommObject();
       const entries = this.playerEntries;
-      let flag_4b0: any = false;
+      let flag_4b0 = false;
       if (lo16u(entries.areAllItemsReady()) !== 0) {
         if ((this.registeredPeerId | 0) !== -1 || G.data_4779b0 !== 0) {
           // X5: var_4c = &this+0x480 (CObjList444920); sub_419040 is CList-typed → backgroundSurface (+0x0)
@@ -446,7 +446,7 @@ export class CNewGameScreen {
         this.canStartGame = 0;
       }
       const entries2 = this.playerEntries;
-      let item: any = entries2.getFirstOrNextItem(1);
+      let item = entries2.getFirstOrNextItem(1);
       this.hasSelectedPlayer = 0;
       if (item !== 0) {
         if (isPlayerEntrySelected(item) === 0) {
@@ -461,7 +461,7 @@ export class CNewGameScreen {
       }
 
       // X5: +0x480 is a CObjList444920; sub_419040 is CList-typed → backgroundSurface (+0x0)
-      let count: any = (getListCountSigned(this.playerEntries.field_0x0) + -0x8) | 0;
+      let count = (getListCountSigned(this.playerEntries.field_0x0) + -0x8) | 0;
       if (count > 0) {
         const playerBar = this.playerListScrollBar;
         playerBar.setMaxValue(count);
@@ -613,7 +613,7 @@ export class CNewGameScreen {
         // 3 slots, popped @0x4252b9
         sprintf(textBuf, 0x480e03, moneyText);
         drawShadowedTextAligned(hdcRef.get(), textBuf, 0x125, 0x19c, 0x64, 2, 2);
-        let rowY: any = ro_i32(0x480cc0);
+        let rowY = ro_i32(0x480cc0);
         const brush = CreateSolidBrush(0x2000000);
         const rowEntries = this.playerEntries;
         item = rowEntries.getFirstOrNextItem(1);
@@ -635,7 +635,7 @@ export class CNewGameScreen {
               sprintf(textBuf, G.data_4a0cc0.getString(0xc, 5));
               drawShadowedTextAligned(hdcRef.get(), textBuf, (ro_i32(0x480c84) + 0x3) | 0, ro_i32(0x480c80), 0x5e, 2, 2);
             } else {
-              let textColor: any;
+              let textColor;
               if (isPlayerSlotStatusNegative(item) !== 0) {
                 textColor = 1;
               } else {
@@ -662,7 +662,7 @@ export class CNewGameScreen {
                 sprintf(textBuf, G.data_4a0cc0.getString(0xc, 3));
               }
               drawShadowedTextAligned(hdcRef.get(), textBuf, ro_i32(0x480c7c), rowY, (ro_i32(0x480c84) - ro_i32(0x480c7c)) | 0, 1, textColor);
-              let ping: any = 0;
+              let ping = 0;
               if (comm === 0) {
                 sprintf(textBuf, G.data_4a0cc0.getString(0xc, 4));
               } else {
@@ -794,7 +794,7 @@ export class CNewGameScreen {
     /** Handles a click at (x, y); returns the pressed button index + 1 or 0. */
     handleClick(x: any, y: any): any {
       const clickY = lo16u(y);                               // only movzx'ed below
-      let edi: any = G.data_477994.getCommObject();
+      let edi = G.data_477994.getCommObject();
       const primary = G.data_477994.getPrimarySurface();
       const xPos = lo16u(x);
       if (this.newGameOptionSpinner.handleMouseDown(xPos, clickY) !== 0) {
@@ -835,7 +835,7 @@ export class CNewGameScreen {
         return 0;
       }
       // Button RECT table 0x480c4c (3 entries × 16 bytes: left, top, right, bottom); ebx points at each entry's bottom.
-      let rectPtr: any = 0x480c58;
+      let rectPtr = 0x480c58;
       for (;;) {
         hit: {
           if (ro_i32(rectPtr - 0xc) > xPos) break hit;
@@ -858,13 +858,13 @@ export class CNewGameScreen {
           const srcRect = zeroInit({}, 'W32_RECT');        // stack-local SDK struct
           if ((index) <= 0) {
             const entryList = this.playerEntries;
-            let item: any = entryList.getFirstOrNextItem(1);
+            let item = entryList.getFirstOrNextItem(1);
             if (item !== 0) {
               do {
                 if (isPlayerEntrySelected(item) !== 0) {
                   // ecx is still ebx (sub_426990 @0x426990 never writes ecx)
                   setPlayerEntrySelected(item, 0);
-                  let esi: any = new CPacket().initPacket();
+                  let esi = new CPacket().initPacket();
                   if (esi !== 0) {
                     const peerId = item.getPlayerId();
                     esi.writeKickPlayerMessage(peerId);
@@ -893,11 +893,11 @@ export class CNewGameScreen {
           G.data_477994.setFocusedWidget(0);
           if (index === 2) {
             const entries2 = this.playerEntries;
-            let item: any = entries2.getFirstOrNextItem(1);
+            let item = entries2.getFirstOrNextItem(1);
             if (item !== 0) {
               do {
                 if (lo16u(item.getPlayerId()) !== lo16u(this.localPlayerId)) {
-                  let esi: any = new CPacket().initPacket();
+                  let esi = new CPacket().initPacket();
                   if (esi !== 0) {
                     const peerId = item.getPlayerId();
                     esi.writeKickPlayerMessage(peerId);
@@ -947,8 +947,8 @@ export class CNewGameScreen {
         if ((maps.getMapCount() | 0) <= index) {
           return 0;
         }
-        let esi: any = 0;
-        let item: any = maps.iterateMaps(1);
+        let esi = 0;
+        let item = maps.iterateMaps(1);
         if (item === 0) {
           return 0;
         }
@@ -983,8 +983,8 @@ export class CNewGameScreen {
         if (((getListCountSigned(entries3.field_0x0) - 1) | 0) <= index) {
           return 0;
         }
-        let esi: any = 0;
-        let item: any = entries3.getFirstOrNextItem(1);
+        let esi = 0;
+        let item = entries3.getFirstOrNextItem(1);
         if (item === 0) {
           return 0;
         }
@@ -1049,11 +1049,11 @@ export class CNewGameScreen {
     handleMouseMove(x: any, y: any): any {
       const px = lo16u(x);
       const py = lo16u(y);
-      let hit: any = -1;
-      let i: any = 0;
+      let hit = -1;
+      let i = 0;
       // var_14 = &this->canStartGame (+0x4b0); 0x42617c..0x426184: var_10 = &this->hasSelectedPlayer (+0x4b4)
       // (both only dereferenced for reads below, so the fields are read directly).
-      let rectPtr: any = 0x480c58;
+      let rectPtr = 0x480c58;
       do {
         if (!(ro_i32(rectPtr - 0xc) > px) && !(px > ro_i32(rectPtr - 0x4)) &&
             !(py < ro_i32(rectPtr - 0x8)) && !(py > ro_i32(rectPtr))) {
@@ -1092,7 +1092,7 @@ export class CNewGameScreen {
     // list +0x480 (not deleted). Other types → the message is deleted. Returns the last eax.
     /** Handles a control packet: type 2 sets +0x47c, types 7/4 join the player list. */
     handleControlMessage(message: any): any {
-      let result: any = message.getControlMessageType();
+      let result = message.getControlMessageType();
       if (result === 2) {
         result = parsePlayerIdMessage(message, ref(this, 'field_0x47c'));
         // falls through to 0x4262b3
@@ -1114,12 +1114,12 @@ export class CNewGameScreen {
     // (sub_419120) whose sub_4191a0 value equals +0x494 into +0x37c.
     /** Periodically re-announces the game, sends status/join packets and refreshes the title. */
     updateNetworkAnnouncements(): any {
-      let result: any;
+      let result;
       const comm = G.data_477994.getCommObject();
       const config = G.data_477994.getConfig();
       const packetQueue = G.data_477994.getPacketQueue();
       const listComm = G.data_477994.getListCommunication();
-      let esi: any = G.data_477994.getConfig();
+      let esi = G.data_477994.getConfig();
       result = G.data_477994.hasServerReply();
       if (result === 0 && G.data_4779b0 === 0) {
         result = G.data_477994.hasInfoWindow();
@@ -1165,7 +1165,7 @@ export class CNewGameScreen {
       }
       if ((this.isAnnounceDirty !== 0 && ((result = readTickCount()) | 0) > ((this.lastAnnounceTick + 0x1388) | 0)) ||
           ((result = readTickCount()) | 0) > ((this.lastAnnounceTick + 0x7530) | 0)) {
-        let announce: any = new CBuffer256().initBuffer256(); // new memory is zero-filled
+        let announce = new CBuffer256().initBuffer256(); // new memory is zero-filled
         if (announce === 0) {
           return 0;
         }
@@ -1321,8 +1321,8 @@ export class CNewGameScreen {
     // Returns the last Restore result. No NULL checks on the surfaces.
     /** Restores both lost DirectDraw surfaces and reloads the screen bitmaps. */
     restoreSurfaces(): any {
-      let surface: any = this.backgroundSurface;
-      let hr: any = surface.restore();
+      let surface = this.backgroundSurface;
+      let hr = surface.restore();
       if (hr === 0) {
         surface = this.buttonSurface;
         hr = surface.restore();
@@ -1341,7 +1341,7 @@ export class CNewGameScreen {
 // Returns the last eax.
 /** Reads message 0x7c into the new-game screen's fields, then deletes the message. */
 export function handleNewGameScreenMessage(screen: any, message: any) {
-  let result: any = message.getMessageType();
+  let result = message.getMessageType();
   if (result === 0x7c) {                                 // else jmp 0x426312
     result = message.readMsg7c(ref(screen, 'field_0x494'), ref(screen, 'field_0x498'));
   }

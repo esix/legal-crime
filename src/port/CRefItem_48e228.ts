@@ -32,7 +32,7 @@ export class CRefItem_48e228 extends CRefItem {
       // (ret 4); the leftover pushes 4, 0 (@0x45b746, @0x45b744) are the arguments of the next call (stack sharing,
       // _abi.md §8).
       const list = this.world.getCategoryList(0x2);
-      let item: any = list.seek(0x4, 0x0);
+      let item = list.seek(0x4, 0x0);
       if (item !== 0 && this.player !== item) {
         do {
           item = list.seek(0x5, 0x0);

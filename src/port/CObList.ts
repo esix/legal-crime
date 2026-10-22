@@ -30,7 +30,7 @@ export class CObList {
     // Returns the sub_41f3e0 result.
     /** Wrap pointer in a new list element and insert it with the given mode */
     insert(mode: any, item: any): any {
-        let refItem: any = new CRefItem_4777f8().initRefItem4777f8(item);  // ctor sub_417650 = CRefItem_4777f8
+        let refItem = new CRefItem_4777f8().initRefItem4777f8(item);  // ctor sub_417650 = CRefItem_4777f8
         return this.items.insertItem(mode, refItem);
     }
 
@@ -40,8 +40,8 @@ export class CObList {
     // edi zeroed at 0x416a28, so the upper half of eax is 0).
     /** Remove every element equal to item; return removed count */
     removeAll(item: any): any {
-        let removedCount: any = 0;
-        let entry: any = this.seek(4, removedCount);
+        let removedCount = 0;
+        let entry = this.seek(4, removedCount);
         if (entry) {
             do {
                 if (entry === item) {
@@ -61,7 +61,7 @@ export class CObList {
     removeCurrent(): any {
         const list = this.items;
         const current = list.navigate(3);
-        let result: any = list.removeCurrent();
+        let result = list.removeCurrent();
         // UNVERIFIED: if the CList is empty (word +0xc == 0) sub_41f670 never writes eax (0x41f679..0x41f67e -> 0x41f6f5;
         // JS: undefined); the original's eax is then still the sub_41f3c2 result (= ebx, 0x416a7c), so when ebx == 0 the
         // original returns 0 where the port returns undefined (§7a "none" representation). Callers using this result must be marked.
@@ -89,8 +89,8 @@ export class CObList {
     // and slot +0x1c name equal to s1 (strcmp), else 0.
     /** Returns 1 if any element has the given owner and display name, else 0. */
     containsNamedObjectOfOwner(name_: any, owner: any): any {
-        let found: any = 0;
-        let entry: any = this.seek(4, found);
+        let found = 0;
+        let entry = this.seek(4, found);
         while (entry) {
             const entryOwner = entry.getOwner();
             // owner pointer compare (§4: pointer equality is ===;
@@ -121,8 +121,8 @@ export class CObList {
     // equals s1 (strcmp), else 0.
     /** Returns 1 if any list element's type name equals typeName, else 0. */
     containsTypeName(typeName: any): any {
-        let found: any = 0;
-        let entry: any = this.seek(4, found);
+        let found = 0;
+        let entry = this.seek(4, found);
         while (entry) {
             const entryTypeName = entry.getTypeName();
             if (strcmp(typeName, entryTypeName) === 0) {

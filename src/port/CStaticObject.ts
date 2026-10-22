@@ -140,7 +140,7 @@ export class CStaticObject extends CMapObject {
     // Original: sub_438bb1 at 0x438bb1
     // vtable slot +0xa8: thiscall (this, ctile, x, y), ret 0xc (0x438c1b).
     drawSprite(tileDrawer: any, x: any, y: any): any {
-      let result: any = this.isVisible();
+      let result = this.isVisible();
       if (result === 0) {
         return result;
       }
@@ -179,11 +179,11 @@ export class CStaticObject extends CMapObject {
       const v34 = localRef(0);               // [ebp-0x34]
       const v30 = localRef(0);               // [ebp-0x30]
       const v2c = localRef(0);               // [ebp-0x2c]
-      let v3c: any;                               // [ebp-0x3c] (dword = {lo16 [ebp-0x3c], hi16 [ebp-0x3a]})
-      let result: any, occList: any, obj: any, idx: any, list: any;
+      let v3c;                               // [ebp-0x3c] (dword = {lo16 [ebp-0x3c], hi16 [ebp-0x3a]})
+      let result, occList, obj, idx, list;
       // CObList vt+0, ret 8
       list = this.occupants;
-      let occupant: any = list.seek(8, 0);
+      let occupant = list.seek(8, 0);
       // Stack sharing: the parent is always a CCityBlock (vtable 0x47cf28), whose vt+0x174 is sub_420790
       // (ret 4 @0x4207c7). It pops 1 slot ([ebp+0x14]) and leaves (-1, [ebp+0x10], [ebp+0xc]) as args 4,3,2 of
       // sub_437780. Proof that +0x40 of an object whose Draw (vt+0xa4) is sub_438c20 holds only a CCityBlock or 0:
@@ -452,16 +452,16 @@ export class CStaticObject extends CMapObject {
       this.world.computeVisibilityArea(G.data_4a14b4, this.cellPos, visionRadius);
       const cellX = lo16s(this.cellPos);
       // only the low 16 bits
-      let scanX: any = i16(cellX - radius);
+      let scanX = i16(cellX - radius);
       if ((cellX + radius) < scanX) {
         // eax at ret = [ebp-0x10] (loaded at 0x439400) = this+0x28 (interior pointer, §12b)
         return fieldPtr(this, 0x28);
       }
-      let endX: any;
+      let endX;
       do {
         const cellY = hi16s(this.cellPos);
         // low 16 bits only
-        let scanY: any = i16(cellY - radius);
+        let scanY = i16(cellY - radius);
         if ((cellY + radius) >= scanY) {
           // pointers dereferenced locally only
           do {
@@ -509,10 +509,10 @@ export class CStaticObject extends CMapObject {
     // nonzero. fastcall (this), plain ret (0x43957c). The counter is edi, incremented with `inc di` (16-bit).
     /** Counts occupants in the child list whose isAlive slot (vt54) is true. */
     countLiveOccupants(): any {
-      let count: any = 0;
+      let count = 0;
       // (CObList vt+0x0, ret 8)
       const list = this.occupants;
-      let occupant: any = list.seek(4, count);
+      let occupant = list.seek(4, count);
       if (occupant === 0) {
         return count;
       }

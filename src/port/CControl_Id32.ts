@@ -18,8 +18,8 @@ export class CControl_Id32 extends CControl {
     // Stream slot +0x10 = read int16 into an int16* (ControlsCommands.md "Stream interfaces"; ret 4).
     // Returns eax of the last stream call (eax is not set after it).
     readFromStream(stream: any): any {
-        let lastResult: any = stream.readInt16(ref(this, 'field_0x88'));
-        let idx: any = 0;
+        let lastResult = stream.readInt16(ref(this, 'field_0x88'));
+        let idx = 0;
         if (i16(this.startPointCount) > idx) {
             do {
                 // UNVERIFIED: original reads past the end of startPoints (+0x10) here when startPointCount (+0x88) > 30 (stream-supplied
@@ -40,8 +40,8 @@ export class CControl_Id32 extends CControl {
     // so each is ported as the int16 field it starts at.
     // Returns eax of the last stream call (eax is not set after it).
     writeToStream(stream: any): any {
-        let lastResult: any = stream.writeInt16(this.startPointCount);
-        let idx: any = 0;
+        let lastResult = stream.writeInt16(this.startPointCount);
+        let idx = 0;
         if (i16(this.startPointCount) > idx) {
             do {
                 // lea ecx, [edi+4*ecx]  -> element i of startPoints (+0x10)

@@ -67,7 +67,7 @@ export class CRefItem_48d8d0 extends CRefItem {
       // [ebp-0x18]. The garbage is never observed.
       const sessionIdRef = localRef(0);
       const startOffsetRef = localRef(0);
-      let playerId: any = 0;                                     // [ebp-0x18] word
+      let playerId = 0;                                     // [ebp-0x18] word
       let rc: any = recvWholeMessage(this.socket, msgBuf, 0x100);
       let esi: any = lo16s(rc);
       if (esi === -1) {
@@ -186,14 +186,14 @@ export class CRefItem_48d8d0 extends CRefItem {
         if (recvLen < 1) {
           return rc;
         }
-        let ebx: any = new CPacket().initPacket();
+        let ebx = new CPacket().initPacket();
         if (ebx === 0) {
           this.errorCode = 1;
           return ebx;
         }
 
         ebx.setPayloadBytes(recvBuf, recvLen);
-        let r: any = ebx.isTextControlMessage();
+        let r = ebx.isTextControlMessage();
         if (r === 0) {
           this.errorCode = 3;
           if (ebx !== 0) {
@@ -237,8 +237,8 @@ export class CRefItem_48d8d0 extends CRefItem {
       if (curState !== 0x2) {
         return curState;
       }
-      let rc: any = recvWholeMessage(this.socket, recvBuf, 0x100);
-      let recvLen: any = lo16s(rc);
+      let rc = recvWholeMessage(this.socket, recvBuf, 0x100);
+      let recvLen = lo16s(rc);
       if (recvLen !== -1) {
         for (;;) {
           if (recvLen <= 0) {
@@ -279,7 +279,7 @@ export class CRefItem_48d8d0 extends CRefItem {
         // call sub_41f3c2; mov ebx, eax. sub_445930 takes no stack slot: the `push 4` @0x445316 is the argument
         // of sub_41f3c2 (stack sharing, _abi.md §8).
         const edi = getServerBroadcastList(this.server);
-        let ebx: any = edi.navigate(0x4);
+        let ebx = edi.navigate(0x4);
         if (ebx !== 0) {
           do {
             const len = ebx.getPayloadLength();
@@ -305,7 +305,7 @@ export class CRefItem_48d8d0 extends CRefItem {
         const len = ebx.getPayloadLength();
         // call sub_405250 with ecx still = ebx (sub_405230 @0x405234 only stores ecx to [ebp-4]).
         const buf = ebx.getPayloadBuffer();
-        let result: any = sendSocketBytes(this.socket, buf, len);
+        let result = sendSocketBytes(this.socket, buf, len);
         if (ebx !== 0) {
           result = ebx.destroy(0x1);
         }

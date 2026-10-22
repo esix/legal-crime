@@ -117,7 +117,7 @@ export class CPreferencesScreen {
     destroyPreferencesScreen(): any {
       const primary = G.data_477994.getPrimarySurface();
       G.data_477994.setFocusedWidget(0);
-      let surface: any = this.backgroundSurface;
+      let surface = this.backgroundSurface;
       if (surface !== 0) {
         surface.release();
         this.backgroundSurface = 0;
@@ -193,7 +193,7 @@ export class CPreferencesScreen {
       }
       // "Pics\Preferen.bmp", _globals.md B.4
       // 4 slots pushed, passed literally per _abi.json s0..s3
-      let bmpSurface: any = ddLoadBitmap(dd, 0x4889c4, 0, 0);
+      let bmpSurface = ddLoadBitmap(dd, 0x4889c4, 0, 0);
       this.backgroundSurface = bmpSurface;
       if (bmpSurface === 0) {
         // "Couldn't load surface Pics\Preferen.bmp", _globals.md B.4
@@ -237,7 +237,7 @@ export class CPreferencesScreen {
       const backBuffer = G.data_477994.getBackBuffer();
       this.viewInsetSlider.autoRepeatPressedButton();
       this.soundVolumeSlider.autoRepeatPressedButton();
-      let result: any = this.musicVolumeSlider.autoRepeatPressedButton();
+      let result = this.musicVolumeSlider.autoRepeatPressedButton();
       // [ebp-0x28] RECT: +0x0 left [ebp-0x28], +0x4 top [ebp-0x24], +0x8 right [ebp-0x20], +0xc bottom [ebp-0x1c]
       const srcRect = zeroInit({}, 'W32_RECT');            // stack-local SDK struct
       srcRect.field_0x0 = 0;
@@ -254,7 +254,7 @@ export class CPreferencesScreen {
         return result;
       }
       G.data_477994.clearScreen(0, 0, 0);
-      let hr: any;
+      let hr;
       for (;;) {
         hr = backBuffer.bltFast(0, 0, this.backgroundSurface, srcRect, 0);
         if (hr === 0) break;
@@ -270,8 +270,8 @@ export class CPreferencesScreen {
         // For hoveredButton (+0xc) >= 2 the original would reach 0x4335ca with [ebp-0x14]/[ebp-0x10] unwritten, but that cannot
         // happen: +0xc is written only by the ctor (-1, 0x432f24) and sub_4339e7 (edi = -1/0/1, 0x433a2d)
         // (UIObjectsBig.md CPreferencesScreen +0xc writers). 0 is only a placeholder.
-        let dstX: any = 0;
-        let dstY: any = 0;
+        let dstX = 0;
+        let dstY = 0;
         if (hovered === 0) {
           srcRect.field_0x0 = 0;
           srcRect.field_0x4 = 0;
@@ -373,7 +373,7 @@ export class CPreferencesScreen {
         return 0;
       }
       // edx points at RECT[i].bottom of the RECT[2] table 0x4889a4 (stride 0x10)
-      let rectPtr: any = 0x4889b0;
+      let rectPtr = 0x4889b0;
       do {
         // cmp [edx-0xc] (left), eax; jg next; jg next
         //                     movzx ecx, bx; cmp ecx, [edx-0x8] (top); jl next; cmp ecx, [edx] (bottom); jg next (all signed)
@@ -436,9 +436,9 @@ export class CPreferencesScreen {
     handleMouseMove(x: any, y: any): any {
       const px = lo16u(x);
       const py = lo16u(y);
-      let hovered: any = -1;
-      let i: any = 0;
-      let rectPtr: any = 0x4889b0;                                 // RECT[0].bottom of table 0x4889a4
+      let hovered = -1;
+      let i = 0;
+      let rectPtr = 0x4889b0;                                 // RECT[0].bottom of table 0x4889a4
       do {
         // jg next
         //                     (right); jg next; movzx eax, bx; cmp eax, [edx-0x8] (top); jl next; cmp eax, [edx] (bottom);
@@ -465,8 +465,8 @@ export class CPreferencesScreen {
     // Returns the last Restore result (esi).
     /** Restores both DirectDraw surfaces and reloads the bitmaps when both succeed. */
     restoreSurfaces(): any {
-      let surface: any = this.backgroundSurface;
-      let hr: any = surface.restore();
+      let surface = this.backgroundSurface;
+      let hr = surface.restore();
       if (hr === 0) {
         surface = this.buttonSurface;
         hr = surface.restore();

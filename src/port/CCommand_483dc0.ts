@@ -22,7 +22,7 @@ export class CCommand_483dc0 extends CCommand_Id23 {
     // [ebp-0x14] / [ebp-0x10] / [ebp-4] / [ebp-8] = &this->actor (+0x28) / &this->destination (+0x2c) (re-read at each use).
     finishCommand(): any {
       this.resetPositionHistory();
-      let pc: any;
+      let pc;
       if (!this.actor.isAlive()) {
         pc = 0x428fcc;
       } else if (this.destination === 0) {
@@ -273,11 +273,11 @@ export class CCommand_483dc0 extends CCommand_Id23 {
     /** Returns the owner's HQ or category-3 business nearest the actor (under 10000), or 0. */
     findNearestCashDepot(): any {
       // read-only float32 10000.0, _globals.md B.1
-      let bestDist: any = toFloat32(fromDouble(ro_f32(0x483820)));
-      let best: any = 0;
+      let bestDist = toFloat32(fromDouble(ro_f32(0x483820)));
+      let best = 0;
       // (ret 4: pops only the last 0; _abi.md §8: the 4 and 0 stay as the stack args of the list call [edx] @0x429250)
       const list = this.world.getCategoryList(0);
-      let obj: any = list.seek(4, 0);
+      let obj = list.seek(4, 0);
       if (!obj) {
         return best;
       }
@@ -286,7 +286,7 @@ export class CCommand_483dc0 extends CCommand_Id23 {
         const objOwner = obj.getOwner();
         const actorOwner = this.actor.getOwner();
         if (objOwner === actorOwner) {
-          let match: any = false;
+          let match = false;
           if (obj.getKind() === 0x9) {
             match = true;
           } else if (obj.getKind() === 0) {

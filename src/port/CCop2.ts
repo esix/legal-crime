@@ -20,7 +20,7 @@ export class CCop2 extends CMobileObject {
     getDrawOffset(outDx: any, outDy: any, flag: any): any {
       this.animFrame = (0x1 - this.animFrame) | 0;
       let result: any = Math.imul(this.stepCountdown, 0x14);
-      let tmp: any = getAppTicksPerSecond();
+      let tmp = getAppTicksPerSecond();
       // The divisor is never 0: sub_408b92 returns 0xa (0x408bab) or sub_408d80(APP) = 0x3f3 / [APP+0xe89c] when that is
       // > 0, else 0xa (0x408d99..0x408da6). +0xe89c is written only at 0x419465 (0x7e), 0x41998d (0x64) and
       // 0x419948/0x419957, which 0x41997e overwrites with 0x3f3 / esi, esi clamped to 3..10 (0x41996b; <= 10 because
@@ -86,12 +86,12 @@ export class CCop2 extends CMobileObject {
           // (static objects: `mov eax, [this+0x40]` @0x4029aa) or sub_424080 (mobiles: forwards to their own host
           // @0x42408f). The parent +0x40 is a CCityBlock or 0 (proof at CCharacter_part4.js 0x42e2d8). A NULL parent
           // faults in the original at the vtable load (0x445b2c) and throws here.
-          let dx: any = hi16s(rectX);
-          let dy: any = lo16s(this.mobileCellPos);
+          let dx = hi16s(rectX);
+          let dy = lo16s(this.mobileCellPos);
           const rightX = dx;
           dx = (dx - dy) | 0;
           dy = hi16s(rectY) - hi16s(this.mobileCellPos);
-          let to_b64: any;
+          let to_b64;
           if (dx > dy) {
             dx = (dx + dy) | 0;
             dy = (rightX - lo16s(rectX)) | 0;

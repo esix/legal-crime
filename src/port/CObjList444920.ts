@@ -30,7 +30,7 @@ export class CObjList444920 {
     // Dtor. __fastcall (ecx = this), plain ret. Pops every item (deleting dtor on each), then CList destroy.
     /** Destructor: pops and deletes every item, then destroys the CList. */
     destroyObjList(): any {
-      let item: any = this.items.navigate(0x4);
+      let item = this.items.navigate(0x4);
       if (item !== 0) {
         do {
           this.items.removeCurrent();
@@ -49,8 +49,8 @@ export class CObjList444920 {
     // eax at return = the last sub_41f3c2 result (0).
     /** Pops and deletes every item, keeping the list itself alive. */
     clearItems(): any {
-      let item: any = this.items.navigate(0x4);
-      let result: any = item;
+      let item = this.items.navigate(0x4);
+      let result = item;
       if (item !== 0) {
         do {
           this.items.removeCurrent();
@@ -70,7 +70,7 @@ export class CObjList444920 {
     /** Returns the first item whose 16-bit id equals id, or 0. */
     findItemById(id: any): any {
       const key = id & 0xffff;
-      let item: any = this.getFirstOrNextItem(0x1);
+      let item = this.getFirstOrNextItem(0x1);
       while (item !== 0) {
         if ((item.getPlayerId() & 0xffff) === key) {
           return item;
@@ -95,7 +95,7 @@ export class CObjList444920 {
     // Returns the eax of the last call made.
     /** Appends the item to the list; deletes it if the insert fails. */
     appendItem(item: any): any {
-      let result: any = this.items.insertItem(0x8, item);
+      let result = this.items.insertItem(0x8, item);
       if ((result & 0xffff) !== 0x1) {
         if (item !== 0) {
           result = item.destroy(0x1);
@@ -111,7 +111,7 @@ export class CObjList444920 {
     // Returns the eax of the last call made.
     /** Unlinks the first list item and deletes it, if the list is non-empty. */
     deleteFirstItem(): any {
-      let result: any = this.items.navigate(0x4);
+      let result = this.items.navigate(0x4);
       const item = result;
       if (item !== 0) {
         result = this.items.removeCurrent();
@@ -133,7 +133,7 @@ export class CObjList444920 {
     // Returns the eax of the last call made on the exit path taken.
     /** Routes a packet to matching player items, removing on type 7 or appending a new item. */
     applyPlayerPacket(packet: any): any {
-      let msg: any = packet;
+      let msg = packet;
       // Stack locals passed to sub_443550: [ebp-0x70] char buffer up to [ebp-0x54] (0x1c bytes),
       // [ebp-0x54] char buffer up to [ebp-0x2] (0x52 bytes), [ebp-0x2] int16 out-param.
       const nameBuf = new Uint8Array(0x1c);                  // raw stack buffer
@@ -144,7 +144,7 @@ export class CObjList444920 {
       // see stack garbage. It is kept as 0 here, so every type-7 packet takes the jl at 0x444ada to 0x444b64
       // and is deleted.
       const idRef = localRef(0);
-      let res: any;
+      let res;
       let item: any;
       b64: {
         res = msg.getControlMessageType();
@@ -238,13 +238,13 @@ export class CObjList444920 {
     // otherwise 1 if every item's sub_4190e0 low word is nonzero, else 0.
     /** Returns 1 if the list is non-empty and every item's ready flag is set, else 0. */
     areAllItemsReady(): any {
-      let allReady: any = 1;
-      let result: any = this.items.getCount();
+      let allReady = 1;
+      let result = this.items.getCount();
       if (i16(result) < allReady) {
         return 0;
       }
       result = this.items.navigate(0x4);
-      let item: any = result;
+      let item = result;
       while (item !== 0) {
         result = item.getReadyFlag();
         if ((result & 0xffff) === 0) {

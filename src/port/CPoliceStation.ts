@@ -52,10 +52,10 @@ export class CPoliceStation extends CStaticObject {
         // PseudoC drops this call
         return super.onTimerEvent(eventCode);
       }
-      let cop1: any = new CCop();     // operator new(0x48): new memory is zero-filled (ctor sub_423aa0 = CCop)
+      let cop1 = new CCop();     // operator new(0x48): new memory is zero-filled (ctor sub_423aa0 = CCop)
       const cell1 = this.world.findFreeRoadCellNearObject(this);
       cop1 = cop1.initCop(this.world, cell1, this);
-      let cop2: any = new CCop();     // operator new(0x48)
+      let cop2 = new CCop();     // operator new(0x48)
       const cell2 = this.world.findFreeRoadCellNearObject(this);       // 0x429caf..0x429cb4 (as above)
       cop2 = cop2.initCop(this.world, cell2, this);
       // push esi / push edi; call sub_43a990 (1 stack arg each;
@@ -92,7 +92,7 @@ export class CPoliceStation extends CStaticObject {
     drawInfoPanel(surface: any, shiftHeld: any): any {
       // loop push ebx
       // sub_437760 does not read ecx (0x437766 loads ecx from [0x477994]); stack arg = i.
-      for (let i: any = 0; ult(i, 6); i = (i + 1) | 0) {
+      for (let i = 0; ult(i, 6); i = (i + 1) | 0) {
         clearGameHudButton(i);
       }
       // vt+0x68 for CPoliceStation is sub_429d30, which pops nothing (plain ret), so these three
@@ -153,9 +153,9 @@ export class CPoliceStation extends CStaticObject {
         // dword at 0x429f16 / 0x429f28. Every jump-table case writes both before the push, and the `ja 0x429f16` skip
         // at 0x429e56 is never taken: ebx = movsx of sub_43b187(4) = rand() % 4, rand (0x46afd3: and eax, 0x7fff) is
         // non-negative, so ebx is 0..3. The original's uninitialised stack words are therefore never observed.
-        let destX: any = 0;   // [ebp-0x2c]
-        let destY: any = 0;   // [ebp-0x2a]
-        let i: any;
+        let destX = 0;   // [ebp-0x2c]
+        let destY = 0;   // [ebp-0x2a]
+        let i;
         do {
           // sub_43b187 does not read ecx
           const ebx = i16(randomBelow(4));
@@ -205,7 +205,7 @@ export class CPoliceStation extends CStaticObject {
         const destId = this.world.getCellObjectId(pack16(destX, destY));   // one packed slot
         const world = this.world;
         const destObj = world.getObjectById(destId);
-        let cmd1: any = new CCommandEx_480b1c().initCommandEx480b1c(this.world, destObj, cop);             // operator new(0x5c) (ctor sub_423eb0 = CCommandEx_480b1c)
+        let cmd1 = new CCommandEx_480b1c().initCommandEx480b1c(this.world, destObj, cop);             // operator new(0x5c) (ctor sub_423eb0 = CCommandEx_480b1c)
         const nowPtr1 = new CPtr();      // [ebp-0x28] stack CPtr (decision X2 / X3)
         const timePtr1 = new CPtr();      // [ebp-0x24] stack CPtr (decision X2 / X3)
         // sub_43c150(world, &var_28) -> sub_403430(ecx = result) -> sub_402cb0(&var_24, v)
@@ -221,7 +221,7 @@ export class CPoliceStation extends CStaticObject {
           ebx.cancelCommand();
         }
         this.isCancellingOrder = 0;
-        let cmd2: any = new CCommandEx_480b1c().initCommandEx480b1c(this.world, target_, cop);             // operator new(0x5c)
+        let cmd2 = new CCommandEx_480b1c().initCommandEx480b1c(this.world, target_, cop);             // operator new(0x5c)
         const nowPtr2 = new CPtr();      // [ebp-0x20] stack CPtr
         const timePtr2 = new CPtr();      // [ebp-0x1c] stack CPtr
         const when2 = timePtr2.setValue(this.world.copyGameTimeTo(nowPtr2).getValue()).field_0x0;
@@ -230,7 +230,7 @@ export class CPoliceStation extends CStaticObject {
       }
       // je / cmp dx,1
       if ((code === 3 || code === 1) && i16(this.isCancellingOrder) === 0) {
-        let cmd3: any = new CCommandEx_480b1c().initCommandEx480b1c(this.world, this, cop);             // operator new(0x5c)
+        let cmd3 = new CCommandEx_480b1c().initCommandEx480b1c(this.world, this, cop);             // operator new(0x5c)
         const nowPtr3 = new CPtr();      // [ebp-0x18] stack CPtr
         const timePtr3 = new CPtr();      // [ebp-0x14] stack CPtr
         const when3 = timePtr3.setValue(this.world.copyGameTimeTo(nowPtr3).getValue()).field_0x0;
@@ -245,7 +245,7 @@ export class CPoliceStation extends CStaticObject {
           ebx.cancelCommand();
         }
         this.isCancellingOrder = 0;
-        let cmd4: any = new CCommandEx_480b1c().initCommandEx480b1c(this.world, target_, cop);             // operator new(0x5c)
+        let cmd4 = new CCommandEx_480b1c().initCommandEx480b1c(this.world, target_, cop);             // operator new(0x5c)
         const nowPtr4 = new CPtr();      // [ebp-0x10] stack CPtr
         const timePtr4 = new CPtr();       // [ebp-0xc] stack CPtr
         const when4 = timePtr4.setValue(this.world.copyGameTimeTo(nowPtr4).getValue()).field_0x0;

@@ -52,7 +52,7 @@ export class CLicenceScreen {
       this.hoveredButton = -1;
       this.isLicenceValid = 0;
       //                     loop: mov dword [esi], 0x0; add esi, 0x4; cmp edi, esi; ja loop (unsigned: esi < this+0x30)
-      let i: any = 0;
+      let i = 0;
       do {
         this.licenceNumbers[i] = 0;
         i = i + 1;
@@ -165,7 +165,7 @@ export class CLicenceScreen {
       }
       // "Pics\Licence.bmp", _globals.md line 1996
       // 4 slots pushed, passed literally per _abi.json s0..s3
-      let surf: any = ddLoadBitmap(directDraw, 0x48e24e, 0, 0);
+      let surf = ddLoadBitmap(directDraw, 0x48e24e, 0, 0);
       this.backgroundSurface = surf;
       if (surf === 0) {
         // "Couldn't load surface Pics\Licence.bmp", _globals.md line 1998
@@ -221,7 +221,7 @@ export class CLicenceScreen {
       if (res.buttonSurface === 0) {
         return res;
       }
-      let hr: any;
+      let hr;
       for (;;) {
         hr = backBuffer.bltFast(0, 0, this.backgroundSurface, srcRect, 0);
         if (hr === 0) break;
@@ -235,7 +235,7 @@ export class CLicenceScreen {
       //                     Element i: ebx = this+0x30+0x48*i → numberInputs (+0x30)[i]; esi = this+0x14+4*i → licenceNumbers (+0x14)[i].
       // [ebp-0x34]..[ebp-0x21]: char buffer, 0x14 bytes (next local is [ebp-0x20])
       const numText = new Int8Array(0x14);
-      let i: any = 0;
+      let i = 0;
       do {
         // = ebx, the same widget
         const input = this.numberInputs[i];
@@ -257,12 +257,12 @@ export class CLicenceScreen {
       } while (i < 7);
       res = this;
       const first = this.licenceNumbers[0];
-      let valid: any = false;
+      let valid = false;
       if (first > 0x3e7 && !(first < 0x9c4)) {
-        let checksum: any = 0;
-        let k: any = 1;
+        let checksum = 0;
+        let k = 1;
         // = 4, left by the loop above
-        let off: any = 4;
+        let off = 4;
         do {
           const sgn = k >> 31;
           const odd = sgn + ((k ^ sgn) & 1);
@@ -329,7 +329,7 @@ export class CLicenceScreen {
     /** Releases both surfaces and the palette, then destroys the seven input widgets. */
     destroyLicenceScreen(): any {
       const primary = G.data_477994.getPrimarySurface();
-      let surf: any = this.backgroundSurface;
+      let surf = this.backgroundSurface;
       if (surf !== 0) {
         surf.release();
         this.backgroundSurface = 0;
@@ -360,10 +360,10 @@ export class CLicenceScreen {
     /** Focuses a clicked field, or handles OK (writes LCData.bin, returns 1) and Cancel (returns 2). */
     handleClick(x: any, y: any): any {
       const primary = G.data_477994.getPrimarySurface();
-      let edi: any = lo16u(y);
+      let edi = lo16u(y);
       const mx = lo16u(x);
       //                     Element i: ebx = this+0x30+0x48*i → numberInputs (+0x30)[i].
-      let i: any = 0;
+      let i = 0;
       do {
         if (this.numberInputs[i].containsPoint(mx, edi) !== 0) {
           edi = i;
@@ -381,7 +381,7 @@ export class CLicenceScreen {
         //                     (unsigned: loops while this+0x30+0x48*(i+1) < this+0x228, i.e. i+1 < 7)
         i = i + 1;
       } while (i < 7);
-      let coord: any = lo16u(y);
+      let coord = lo16u(y);
       if (coord <= 0x217) {
         return 0;
       }
@@ -443,7 +443,7 @@ export class CLicenceScreen {
     /** Tracks the hovered button in +0xc and plays a sound when it changes. */
     handleMouseMove(x: any, y: any): any {
       const mx = lo16u(x);
-      let hover: any = -1;
+      let hover = -1;
       const my = lo16u(y);
       if (my > 0x217 && my < 0x241) {
         if (this.isLicenceValid !== 0 && mx > 0x66 && mx < 0x12c) {
@@ -467,8 +467,8 @@ export class CLicenceScreen {
     // Returns the last Restore result (esi).
     /** Restores both lost DirectDraw surfaces and reloads their bitmaps on success. */
     restoreSurfaces(): any {
-      let surf: any = this.backgroundSurface;
-      let hr: any = surf.restore();
+      let surf = this.backgroundSurface;
+      let hr = surf.restore();
       if (hr === 0) {
         surf = this.buttonSurface;
         hr = surf.restore();

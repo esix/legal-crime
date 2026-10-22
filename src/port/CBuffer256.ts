@@ -130,7 +130,7 @@ export class CBuffer256 extends CRefItem {
     /** Returns 1 if a 0x7a/0x7b message carries the given game id, 16-byte host name and port. */
     matchesGameHostKey(gameId: any, hostName: any, port: any): any {
       const nameBuf = new Uint8Array(0x10);                // [ebp-0x10..ebp-0x1]: char[0x10] stack local (fully written before use)
-      let value: any;
+      let value;
       if (this.payloadLength < 0x1e) {
         return 0;
       }
@@ -190,7 +190,7 @@ export class CBuffer256 extends CRefItem {
       if (this.payloadLength < 0x5c) {
         return 0;
       }
-      let value: any = this.getMessageType();
+      let value = this.getMessageType();
       if (value !== 0x8) {
         return 0;
       }
@@ -444,7 +444,7 @@ export class CBuffer256 extends CRefItem {
       wr16(this.payload, 0x60, sub_472c6e(word2));
       strcpy(this.payload.subarray(0x62), ro_u32(0x47696c));
       this.payload[0x6b] = 0;
-      let len: any = strlen(longText);
+      let len = strlen(longText);
       const maxLongLen = 0x36;
       if ((len >>> 0) > (maxLongLen)) {
         strncpy(this.payload.subarray(0x6c), longText, maxLongLen);
@@ -514,7 +514,7 @@ export class CBuffer256 extends CRefItem {
       wr16(this.payload, 0x72, sub_472c6e(word2));
       strcpy(this.payload.subarray(0x74), ro_u32(0x47696c));
       this.payload[0x7d] = 0;
-      let len: any = strlen(longText);
+      let len = strlen(longText);
       const maxLongLen = 0x36;
       if ((len >>> 0) > (maxLongLen)) {
         strncpy(this.payload.subarray(0x7e), longText, maxLongLen);
@@ -638,7 +638,7 @@ export class CBuffer256 extends CRefItem {
     loadRawPayload(srcBytes: any, length: any): any {
       const dst = this.payload;
       memset(dst, 0x0, 0x100);
-      let copyLen: any = 0x100;
+      let copyLen = 0x100;
       if (!((length | 0) > copyLen)) {
         copyLen = length;
       }
@@ -1017,7 +1017,7 @@ export class CBuffer256 extends CRefItem {
       if (this.payloadLength < 0x4) {
         return 0;
       }
-      let value: any = this.getMessageType();
+      let value = this.getMessageType();
       if (value < 0x3c) {
         return 0;
       }
@@ -1039,7 +1039,7 @@ export class CBuffer256 extends CRefItem {
       if (this.payloadLength < 0xa) {
         return 0;
       }
-      let value: any = this.getMessageType();
+      let value = this.getMessageType();
       if (value !== 0x29) {
         return 0;
       }

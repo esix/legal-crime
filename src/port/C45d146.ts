@@ -40,7 +40,7 @@ export class C45d146 {
       // Local int32 array at [ebp-0x14..ebp-0x5]: var_14[k] = dword [ebp-0x14 + 4*k], k = 0..3.
       // Int32Array stores truncate to int32 like the dword stores.
       const zoneCounters = new Int32Array(4);
-      let k: any = 0;
+      let k = 0;
       do {
         zoneCounters[k] = 0;
         k = k + 1;
@@ -48,25 +48,25 @@ export class C45d146 {
       // The dwords 4 and 0 stay on the stack and are the stack args of the list call [edx] (§7a stack-sharing,
       // _abi.md §8 proven: sub_45d146 0x45d1a9).
       const playerList = this.world.getCategoryList(2);
-      let otherPlayer: any = playerList.seek(4, 0);
+      let otherPlayer = playerList.seek(4, 0);
       if (otherPlayer !== 0) {
         const items = this.playerItems;
         do {
           if (otherPlayer !== localPlayer && otherPlayer.isAlive() !== 0) {
-            let item: any = new CRefItem_48e390().initRefItem48e390(otherPlayer, this.world);
+            let item = new CRefItem_48e390().initRefItem48e390(otherPlayer, this.world);
             if (item !== 0) {
               if (lo16u(items.insertItem(8, item)) === 1) {
-                let group: any = lo16s(otherPlayer.getMessageGroup());
+                let group = lo16s(otherPlayer.getMessageGroup());
                 // The slot +0xe4 value is always 0..3: ebx comes from world list 2, filled only by sub_43ae61(.., 2) at
                 // 0x430994 in sub_430980 (CPlayer slot +0x24, also called from the derived players at 0x43847f / 0x46248b,
                 // `this` = the player), and players' slot +0xe4 is sub_432d80 = word +0x1d0, written only by the
                 // ctor (0x43070e, 0) and the slot +0xe8 setter sub_432da0. The vt+0xe8 calls on players pass 2/3/0/1
                 // (0x45d7ce/0x45d7e5/0x45d81f/0x45d836 in sub_45d686); the other vt+0xe8 sites (0x423559, 0x42ab51..0x42abc9,
                 // 0x42b794, 0x4393d7) call it on `this` inside map-object methods.
-                let t: any = zoneCounters[group];
+                let t = zoneCounters[group];
                 // sar eax → signed t / 2 (truncating)
                 // idiv ecx → edx = signed remainder
-                let pos: any = Math.imul(((t - (t >> 31)) >> 1) % 6, 0x32);
+                let pos = Math.imul(((t - (t >> 31)) >> 1) % 6, 0x32);
                 // register save; popped @0x45d255
                 group = lo16s(otherPlayer.getMessageGroup());
                 const var_y = (pos + ro_i32(0x48e320 + (group << 4))) | 0;
@@ -101,7 +101,7 @@ export class C45d146 {
     /** Deletes all player icon items, releases the surface and destroys the item list. */
     destroyMessSend(): any {
       const items = this.playerItems;
-      let item: any = items.navigate(4);
+      let item = items.navigate(4);
       if (item !== 0) {
         do {
           items.removeCurrent();
@@ -178,7 +178,7 @@ export class C45d146 {
       if (obj.surface === 0) {
         return backBuffer;                                       // eax still = sub_41ab62 result
       }
-      let value: any;
+      let value;
       for (;;) {
         value = backBuffer.bltFast(0x64, 0x64, obj.surface, srcRect, 0);
         if (value === 0) break;
@@ -275,8 +275,8 @@ export class C45d146 {
     handleMouseDown(x: any, y: any): any {
       const clickX = lo16u(x);
       const clickY = lo16u(y);
-      let coord: any = clickY;
-      let box1: any = false;
+      let coord = clickY;
+      let box1 = false;
       if (coord > ro_i32(0x48e300) && coord < ro_i32(0x48e308)) {
         coord = clickX;
         if (coord > ro_i32(0x48e2fc) && coord < ro_i32(0x48e304)) {
@@ -289,10 +289,10 @@ export class C45d146 {
       if (box1) {
         G.data_477994.playSound(0, 0);
         const okList = this.playerItems;
-        let item: any = okList.navigate(4);
+        let item = okList.navigate(4);
         if (item !== 0) {
           do {
-            let recipient: any;
+            let recipient;
             if ((item.getIconX() | 0) < ro_i32(0x48e324)) {
               // pops nothing; the 0 stays for slot +0xe8
               recipient = item.getDraggedRecipientPlayer();
@@ -321,7 +321,7 @@ export class C45d146 {
         return 1;
       }
       const hitList = this.playerItems;
-      let item: any = hitList.navigate(4);
+      let item = hitList.navigate(4);
       if (item !== 0) {
         do {
           if ((item.getIconX() | 0) < clickX
@@ -343,8 +343,8 @@ export class C45d146 {
     // in, moves the item there (sub_45dcd0) and clears +0xc.
     /** Drops the dragged icon clamped into the zone under x and clears the drag. */
     handleMouseUp(x: any, y: any): any {
-      let dropX: any = lo16u(x);
-      let dropY: any = lo16u(y);
+      let dropX = lo16u(x);
+      let dropY = lo16u(y);
       if (this.draggedItem === 0) {
         return;
         // eax not set: original returns caller's stale eax (_abi.json sub_45d840 returns "none")
@@ -421,8 +421,8 @@ export class C45d146 {
     // (sub_45dcd0). Otherwise updates the hovered button +0x4 and plays sound 9 when it changes to a button.
     /** Moves the dragged icon within its zone, or updates the hovered button with a sound. */
     handleMouseMove(x: any, y: any): any {
-      let moveX: any = lo16u(x);
-      let moveY: any = lo16u(y);
+      let moveX = lo16u(x);
+      let moveY = lo16u(y);
       const oldHover = this.hoveredButton;
       this.hoveredButton = -1;
       if (this.draggedItem !== 0) {
@@ -488,9 +488,9 @@ export class C45d146 {
         }
         return this.draggedItem.setIconPosition(moveX, moveY);
       }
-      let coordY: any = moveY;
+      let coordY = moveY;
       if (coordY > ro_i32(0x48e300) && coordY < ro_i32(0x48e308)) {
-        let coordX: any = moveX;
+        let coordX = moveX;
         if (coordX > ro_i32(0x48e2fc) && coordX < ro_i32(0x48e304)) {
           this.hoveredButton = 0;
         }

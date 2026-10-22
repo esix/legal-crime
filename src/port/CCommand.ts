@@ -46,7 +46,7 @@ export class CCommand extends CFactoryObject {
     // The pointers are not cleared after the free (ControlsCommands.md Q9: they stay dangling).
     /** Frees the actor-id, target-id and param heap buffers (pointers left dangling). */
     freeArgLists(): any {
-      let ptr: any = this.actorIds;
+      let ptr = this.actorIds;
       if (ptr) {
         ptr = crtOperatorDelete(ptr);
       }
@@ -69,13 +69,13 @@ export class CCommand extends CFactoryObject {
     // Stream slots (ControlsCommands.md "Stream interfaces"): +0x0c int16 writer, +0x10 int32 writer.
     // eax at return is the result of the last stream call.
     writeToStream(stream: any): any {
-      let result: any;
+      let result;
       result = stream.writeInt32(this.issuingPlayerId & 0xffff);
       if (this.actorIds !== 0) {
         const count = this.actorCount;
         // stream +0x0c reads only the low word: `movsx word` 0x405457
         result = stream.writeInt16(count);
-        let i: any = 0;
+        let i = 0;
         if (count > i) {
           // buffer pointer re-read every iteration
           for (;;) {
@@ -95,7 +95,7 @@ export class CCommand extends CFactoryObject {
       } else {
         const count = this.targetCount;
         result = stream.writeInt16(count);
-        let i: any = 0;
+        let i = 0;
         if (count > i) {
           for (;;) {
             const id = this.targetIds[i] & 0xffff;
@@ -113,7 +113,7 @@ export class CCommand extends CFactoryObject {
       }
       const count = this.paramCount;
       result = stream.writeInt16(count);
-      let i: any = 0;
+      let i = 0;
       if (count > i) {
         for (;;) {
           result = stream.writeInt32(this.params[i] | 0);
@@ -130,8 +130,8 @@ export class CCommand extends CFactoryObject {
     // vtable slot +0x48 (Read); thiscall (this, CGameInput* stream), `ret 4` (0x426da1).
     // Stream slots (ControlsCommands.md "Stream interfaces"): +0x10 int16* out, +0x14 int32* out.
     readFromStream(stream: any): any {
-      let rv: any;
-      let idx: any;
+      let rv;
+      let idx;
       const playerIdRef = localRef(0);              // [ebp-0xc] int32 local (stack garbage until written by the callee)
       const countRef = localRef(0);             // [ebp-0x10] int16 local (count)
       const actorIdRef = localRef(0);              // [ebp-0x8] int32 local
@@ -215,7 +215,7 @@ export class CCommand extends CFactoryObject {
         return 0;
       }
       if (this.actorIds !== 0) {
-        let i: any = 0;
+        let i = 0;
         const count = this.actorCount;
         if (count > i) {
           // both re-read per iteration
@@ -238,7 +238,7 @@ export class CCommand extends CFactoryObject {
       if (this.targetIds === 0) {
         return 1;
       }
-      let i: any = 0;
+      let i = 0;
       const count = this.targetCount;
       if (count <= i) {
         return 1;

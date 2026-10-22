@@ -42,14 +42,14 @@ export class CCommand_Id33 extends CCommandEx {
     // with the smallest +0x64->vt[+0x100] distance (strictly below 10000.0f), or 0.
     /** Returns the police station (world list 0xd) nearest the actor, within 10000. */
     findNearestPoliceStation(): any {
-      let best: any = 0;
-      let bestDist: any = toFloat32(fromDouble(ro_f32(0x48d920)));
+      let best = 0;
+      let bestDist = toFloat32(fromDouble(ro_f32(0x48d920)));
       // [ebp-4]: float local written by the callee before it is read (slot +0x100 = sub_4387f6 / sub_432608:
       // returns the out pointer it stored through).
       const distBuf = localRef(0);
       // the 4 and 0 stay on the stack for the iterator call below, _abi.md §8: sub_445cf1 0x445d21)
       const list = this.world.getCategoryList(0xd);
-      let station: any = list.seek(4, 0);
+      let station = list.seek(4, 0);
       if (station === 0) {
         return best;
       }
@@ -142,7 +142,7 @@ export class CCommand_Id33 extends CCommandEx {
         const station = this.findNearestPoliceStation();
         this.policeStation = station;
         const spawnCell = this.world.findFreeUnrestrictedRoadCellNearObject(station);
-        let car: any = new CCop2().initCop2(this.world, spawnCell);
+        let car = new CCop2().initCop2(this.world, spawnCell);
         this.policeCar = car;
         this.world.registerObject(car);
         this.policeCar.setMinimapFlash(1);

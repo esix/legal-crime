@@ -137,7 +137,7 @@ export class CHotelHQ extends CStaticObject {
       const repairBuf = new Int8Array(0x100); // stack char[0x100] at [ebp-0x100..ebp-0x1]
       // loop push esi
       // sub_437760 takes only its stack arg (_abi.json params [s0]); ecx = edi is not read.
-      for (let i: any = 0; ult(i, 6); i = (i + 1) | 0) {
+      for (let i = 0; ult(i, 6); i = (i + 1) | 0) {
         clearGameHudButton(i);
       }
       if (this.currentCommand === 0 && this.world.getLocalPlayer() === this.owner) {
@@ -311,7 +311,7 @@ export class CHotelHQ extends CStaticObject {
           }
         }
         if (this.owner.findHeadquarters() !== this) {
-          let showMsg: any = false;
+          let showMsg = false;
           if (!this.getCurrentCommand()) {
             showMsg = true;
           } else {
@@ -426,7 +426,7 @@ export class CHotelHQ extends CStaticObject {
     // Original: sub_415d24 at 0x415d24
     // vtable slot +0xbc (command request); thiscall (this, s0 = command id, read as word), ret 4 (0x415ddb).
     issueCommand(commandId: any): any {
-      let value: any = this.owner;
+      let value = this.owner;
       if (!value) {
         return value;
       }
@@ -436,13 +436,13 @@ export class CHotelHQ extends CStaticObject {
       }
       value = (commandId << 16) >> 16;
       if (value === 1) {
-        let command: any = new CCommand_Id30().initCommandId30(this.world, this);   // decision X2 (ctor sub_4289a0 = CCommand_Id30)
+        let command = new CCommand_Id30().initCommandId30(this.world, this);   // decision X2 (ctor sub_4289a0 = CCommand_Id30)
         return this.world.issueCommand(command);
       }
       // cmp eax, 0xc/0x14/0x15/0x16/0x17/0x18/0x1a/0x1b/0x1c/0x19/0x1d
       if (value === 0xc || value === 0x14 || value === 0x15 || value === 0x16 || value === 0x17 || value === 0x18 ||
           value === 0x1a || value === 0x1b || value === 0x1c || value === 0x19 || value === 0x1d) {
-        let command: any = new CCommand_Id24().initCommandId24(this.world, this, commandId);   // decision X2 (ctor sub_428752 = CCommand_Id24)
+        let command = new CCommand_Id24().initCommandId24(this.world, this, commandId);   // decision X2 (ctor sub_428752 = CCommand_Id24)
         return this.world.issueCommand(command);
       }
       return value;
@@ -501,7 +501,7 @@ export class CHotelHQ extends CStaticObject {
       const st0 = fromDouble(distPtr.get());  // float32 value, exact; §12a
       // ro float64 2.1, _globals.md B.1
       const sw = fcomSW(st0, fromDouble(ro_f64(0x477614)));
-      let isFar: any = 1;
+      let isFar = 1;
       if ((sw & 0x400) !== 0) {             // PF = C2: unordered
         isFar = 0;
       } else if ((sw & 0x100) === 0) {      // CF = C0: value < 2.1
@@ -539,7 +539,7 @@ export class CHotelHQ extends CStaticObject {
     // Original: sub_415fd0 at 0x415fd0
     // vtable slot +0xb8; fastcall (this), plain ret.
     getPickHeight(): any {
-      let height: any = 0;
+      let height = 0;
       if (this.localRelation !== 5) {
         height = 0x37;                         // upper bits already 0
       }
@@ -553,16 +553,16 @@ export class CHotelHQ extends CStaticObject {
     // mirrors the register so each return yields what the original's eax holds at that ret.
     handleNotification(eventCode: any, sender: any): any {
       const code = eventCode & 0xffff;
-      let obj: any = sender;
+      let obj = sender;
       // UNVERIFIED: eax on entry is the caller's stale eax. It is returned only on the default path (0x41642c)
       // when di is not 0xd or [esi+0x48] is 0; there `eax` is still unassigned, i.e. a plain `return;`.
       // Never consumed: sub_415ff0 is reached only as slot +0x98 of 0x477644; the only vt+0x98 site pushing two slots
       // (0x4287c9) ignores eax, and the sites that test it (0x45afbb after one push, 0x467087 after none) cannot hold
       // a CHotelHQ (ret 8).
-      let retVal: any;
-      let objList: any;
-      let str: any;
-      let var_data: any;
+      let retVal;
+      let objList;
+      let str;
+      let var_data;
       if (code === 0xd) {
         const command = this.currentCommand;
         if (command !== 0) {

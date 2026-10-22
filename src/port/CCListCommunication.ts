@@ -99,7 +99,7 @@ export class CCListCommunication {
     /** Destructor: drains queues, closes socket and mutex, destroys the four lists. */
     destroyListCommunication(): any {
       const outQueue = this.outgoingQueue;
-      let item: any = outQueue.navigate(4);
+      let item = outQueue.navigate(4);
       if (item !== 0) {
         do {
           outQueue.removeCurrent();
@@ -147,10 +147,10 @@ export class CCListCommunication {
     addServerAddressFromMessage(message: any): any {
       const hostBuf = new Int8Array(0x14);                 // [ebp-0x24..ebp-0x11]: char buffer (host string, 0x10 + NUL)
       const portRef = localRef(0);                         // [ebp-0x10]: int32 port (out-param)
-      let result: any = message.readMsg2b(hostBuf, portRef);
-      let addrItem: any;
-      let item: any;
-      let pc: any = 0x4401fd;
+      let result = message.readMsg2b(hostBuf, portRef);
+      let addrItem;
+      let item;
+      let pc = 0x4401fd;
       for (;;) {
         switch (pc) {
           case 0x4401fd:
@@ -177,7 +177,7 @@ export class CCListCommunication {
             result = list.navigate(4);
             item = result;
             if (item !== 0) {
-              let found: any = false;
+              let found = false;
               do {
                 if ((item.field_0xc | 0) === (addrItem.field_0xc | 0) && (item.field_0xa & 0xffff) === (addrItem.field_0xa & 0xffff)) {
                   found = true;
@@ -215,10 +215,10 @@ export class CCListCommunication {
       const nameBuf = new Int8Array(0x50);                 // [ebp-0x74..ebp-0x25]: char buffer (0x31 chars + NUL)
       const hostBuf = new Int8Array(0x14);                 // [ebp-0x24..ebp-0x11]: char buffer (host string, 0x10 + NUL)
       const portRef = localRef(0);                         // [ebp-0x10]: int32 port (out-param)
-      let result: any = message.readMsg2a(nameBuf, hostBuf, portRef);
-      let addrItem: any;
-      let item: any;
-      let pc: any = 0x440300;
+      let result = message.readMsg2a(nameBuf, hostBuf, portRef);
+      let addrItem;
+      let item;
+      let pc = 0x440300;
       for (;;) {
         switch (pc) {
           case 0x440300:
@@ -245,7 +245,7 @@ export class CCListCommunication {
             result = list.navigate(4);
             item = result;
             if (item !== 0) {
-              let found: any = false;
+              let found = false;
               do {
                 if ((item.field_0xc | 0) === (addrItem.field_0xc | 0) && (item.field_0xa & 0xffff) === (addrItem.field_0xa & 0xffff)) {
                   found = true;
@@ -286,18 +286,18 @@ export class CCListCommunication {
     /** Reads LCData.bin and runs the licence handshake state machine against server addresses. */
     runLicenceHandshake(): any {
       const statusRef = localRef(0);
-      let stage: any = 0;
+      let stage = 0;
       const challengeRef = localRef(0);
-      let response: any = 0;
+      let response = 0;
       const licenceWords = new Int32Array(6);                   // [ebp-0x58..ebp-0x41]: six dwords written by fscanf
       const msgRef = localRef(0);                         // [ebp-0x5c]: current CBuffer256 (out-param of sub_441040)
-      let addrItem: any = 0;                                     // [ebp-0x68]: current +0x150 list item
-      let retryCount: any = 0;                                     // [ebp-0x64]
-      let waitCount: any = 0;                                     // [ebp-0x60]
-      let checksum: any = 0;                                     // [ebp-0x40]
+      let addrItem = 0;                                     // [ebp-0x68]: current +0x150 list item
+      let retryCount = 0;                                     // [ebp-0x64]
+      let waitCount = 0;                                     // [ebp-0x60]
+      let checksum = 0;                                     // [ebp-0x40]
       let newMsg: any = 0;                                     // [ebp-0x30]
       let addrList: any = 0, inQueue1: any = 0, inQueue2: any = 0, inQueue3: any = 0, inQueue4: any = 0; // [ebp-0xc], [ebp-0x8], [ebp-0x14], [ebp-0x20], [ebp-0x24]: list pointers
-      let esi: any;
+      let esi;
       let result: any;
       let r: any;
       esi = fopen(0x48d649, 0x48d654);
@@ -319,14 +319,14 @@ export class CCListCommunication {
       fscanf(esi, 0x48d656, ref(this, 'field_0x16c'), ref(licenceWords, 0), ref(licenceWords, 1), ref(licenceWords, 2),
                  ref(licenceWords, 3), ref(licenceWords, 4), ref(licenceWords, 5));
       fclose(esi);
-      let pc: any;
+      let pc;
       if ((this.licenceId | 0) < 0x9c4) {
         pc = 0x44088d;
       } else {
         checksum = stage;
         // loop: if ((al & 1) == 1) var_40 += [esi]
         //                     else var_40 += [esi] * 10 (lea ecx, [ecx+4*ecx]; add ecx, ecx); esi += 4; eax++; cmp eax, 5; jb
-        let i: any = stage;                                      // eax indexes the dword at esi
+        let i = stage;                                      // eax indexes the dword at esi
         do {
           if ((i & 0x1) === 1) {
             checksum = (checksum + licenceWords[i]) | 0;
@@ -575,7 +575,7 @@ export class CCListCommunication {
     /** Returns the socket address of the first flagged peer in list +0x140, else 0. */
     findFirstActivePeerAddress(): any {
       const list = this.peerList;
-      let item: any = list.navigate(4);
+      let item = list.navigate(4);
       if (item === 0) {
         return 0;
       }
@@ -623,7 +623,7 @@ export class CCListCommunication {
       }
       localAddr.field_0x0 = 2;
       result = Ordinal_WSOCK32_57(hostNameBuf, 0xff);
-      let fail3: any = false;
+      let fail3 = false;
       if ((result | 0) === -1) {
         fail3 = true;
       } else {
@@ -648,7 +648,7 @@ export class CCListCommunication {
         esi = (esi & 0xffff0000) | ((esi + 1) & 0xffff);
         if ((edi & 0xffff) !== 0) break;
       } while ((esi & 0xffff) < 0x29ff);
-      let pc: any;
+      let pc;
       if ((edi & 0xffff) === 0) {
         pc = 0x440fa8;
       } else {
@@ -657,7 +657,7 @@ export class CCListCommunication {
       for (;;) {
         switch (pc) {
           case 0x440d80: {
-            let firstChar: any = this.serverHostName[0];
+            let firstChar = this.serverHostName[0];
             if (firstChar < 0x30 || firstChar > 0x39) {
               result = Ordinal_WSOCK32_52(this.serverHostName);
               hostEnt = result;
@@ -676,7 +676,7 @@ export class CCListCommunication {
             this.serverAddress.field_0x2 = Ordinal_WSOCK32_9(this.serverPort) & 0xffff;
             edi = G.data_477994.getConfig().getLocalAddress();
             if (cbyte(edi, 0) === 0) { pc = 0x440eec; break; }
-            let ch: any = csbyte(edi, 0);
+            let ch = csbyte(edi, 0);
             if (ch < 0x30 || ch > 0x39) {
               result = Ordinal_WSOCK32_52(edi);
               hostEnt = result;
@@ -740,7 +740,7 @@ export class CCListCommunication {
     // (*s0 is written only when the mutex was acquired).
     /** Pops the first incoming queued message under the mutex; returns 1 if one was taken. */
     popIncomingMessage(outMessage: any): any {
-      let result: any = this.lockQueues();
+      let result = this.lockQueues();
       if (result === 0) {
         return 0;
       }
@@ -788,27 +788,27 @@ export class CCListCommunication {
     // Returns the stale eax at 0x441564 (tracked below; the only caller sub_4403e0 does not read it).
     /** Receive-thread body: server discovery, licence check, then send/receive loop. */
     runReceiveThread(): any {
-      let discoveryDone: any = 0;
-      let pollCount: any = 0;
-      let phase1Ticks: any = 0;
-      let expectedAddrs: any = 0;
-      let resendCounter: any = 0x33;
-      let hostRetry: any = 0;
-      let lastKeepAlive: any = 0xfffe2b40 | 0;
+      let discoveryDone = 0;
+      let pollCount = 0;
+      let phase1Ticks = 0;
+      let expectedAddrs = 0;
+      let resendCounter = 0x33;
+      let hostRetry = 0;
+      let lastKeepAlive = 0xfffe2b40 | 0;
       const msgRef = localRef(0);                         // [ebp-0x6c]: current CBuffer256 (out-param of sub_441040)
       // [ebp-0x50] / [ebp-0x4c]: int32 out-params of sub_43ffa0 (read only when it returned nonzero).
       const peerCountRef = localRef(0);
       const serverCountRef = localRef(0);
-      let result: any;
-      let esi: any;
+      let result;
+      let esi;
       let edi: any;
-      let r: any;
+      let r;
       const tick = readTickCount();
-      let cnt: any = G.data_477994.getConfig().getServerAddressCount();
-      let hostIdx: any = irem32(tick, cnt, 0x441329);
+      let cnt = G.data_477994.getConfig().getServerAddressCount();
+      let hostIdx = irem32(tick, cnt, 0x441329);
       this.isRunning = 1;
       // always taken: eax = 1
-      let pc: any = 0x44156b;
+      let pc = 0x44156b;
       for (;;) {
         switch (pc) {
           // ---------------------------------------------------------------- phase 2 entry
@@ -1113,8 +1113,8 @@ export class CCListCommunication {
       let list: any = 0;                                      // [ebp-0x4]: &this->peerList (+0x140)
       let cursor: any = 0;                                      // [ebp-0x8]: copy of [ebp-0x4]
       let peer: any = 0;
-      let result: any = message.getMessageType();
-      let pc: any;
+      let result = message.getMessageType();
+      let pc;
       // cmp eax, 1 / 2 / 3 / 0x3c / 0x3d / 0x3e / 0x3f / 0x40
       if (result === 0x1 || result === 0x2 || result === 0x3 || result === 0x3c || result === 0x3d || result === 0x3e ||
           result === 0x3f || result === 0x40) {
@@ -1212,8 +1212,8 @@ export class CCListCommunication {
     /** Sends a message to the secondary server address +0x180 (or last sender) by type. */
     sendToSecondaryServer(message: any, unused1: any): any {
       const addr = zeroInit({}, 'SOCKADDR_IN');         // [ebp-0x10..ebp-0x1]: SOCKADDR_IN local
-      let result: any = message.getMessageType();
-      let pc: any;
+      let result = message.getMessageType();
+      let pc;
       if (result === 0x3) {
         pc = 0x441c7c;
       // cmp eax, 0x3c / 0x3d / 0x3e / 0x3f / 0x40
@@ -1293,8 +1293,8 @@ export class CCListCommunication {
     /** Sends a message to the server address +0x108 or the message's stored address by type. */
     sendToServer(message: any): any {
       const addr = zeroInit({}, 'SOCKADDR_IN');         // [ebp-0x10..ebp-0x1]: SOCKADDR_IN local
-      let result: any;
-      let pc: any;
+      let result;
+      let pc;
       result = message.getMessageType();
       if ((result | 0) < 0x14) {
         pc = 0x441d99;
@@ -1347,10 +1347,10 @@ export class CCListCommunication {
     // sub_441040 up to 5 times (Sleep 100) for a type 0x19 reply. Returns the last eax (tracked; the 3 callers ignore it).
     /** Stops the receive thread and sends logout messages awaiting a type 0x19 reply. */
     stop(): any {
-      let attempt: any = 0;
-      let done: any = 0;
+      let attempt = 0;
+      let done = 0;
       const msgRef = localRef(0);                         // [ebp-0x24]: current CBuffer256 (out-param of sub_441040 @0x442029)
-      let waiting: any = 0;                                      // [ebp-0x4]
+      let waiting = 0;                                      // [ebp-0x4]
       let esi: any = 0;
       let result: any = G.data_477994.getPacketQueue();
       const packetQueue = result;
@@ -1474,7 +1474,7 @@ export class CCListCommunication {
     // the insert returned 1 (16-bit compare), else 0; 0 without inserting if the lock could not be taken.
     /** Inserts a message into the outgoing queue +0x11c under the mutex; returns 1 on success. */
     queueOutgoingMessage(message: any): any {
-      let result: any = this.lockQueues();
+      let result = this.lockQueues();
       if (result === 0) {
         return 0;
       }
@@ -1505,12 +1505,12 @@ export class CCListCommunication {
       // original then pushes stack garbage at 0x44114f, the port pushes 0.
       const seqRef = localRef(0);
       let ebx: any = this;
-      let result: any = Ordinal_WSOCK32_17(ebx.field_0x0, recvBuf, 0xff, 0, fromAddr, fromLen);
+      let result = Ordinal_WSOCK32_17(ebx.field_0x0, recvBuf, 0xff, 0, fromAddr, fromLen);
       const recvLen = result | 0;
       if (recvLen <= 0) {
         return 0;
       }
-      let esi: any = new CBuffer256().initBuffer256();
+      let esi = new CBuffer256().initBuffer256();
       outBuffer.set(esi);
       if (esi === 0) {
         return 0;

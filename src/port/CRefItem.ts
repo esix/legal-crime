@@ -178,7 +178,7 @@ export class CRefItem {
         const addr = zeroInit({}, 'SOCKADDR_IN'); // [ebp-0x2c..-0x1d] SOCKADDR_IN
         let hostEnt: any = 0;                        // ebx: HOSTENT* (gethostbyname result); read only on the path that sets it
         packet.readMsg7bHostKey(keyRef, hostBuf, portRef);
-        let firstChar: any = csbyte(hostBuf, 0);
+        let firstChar = csbyte(hostBuf, 0);
         if (firstChar < 0x30 || firstChar > 0x39) {
             hostEnt = Ordinal_WSOCK32_52(hostBuf);
             if (hostEnt === 0) {
@@ -225,7 +225,7 @@ export class CRefItem {
       const addr = zeroInit({}, 'SOCKADDR_IN');         // [ebp-0x28..-0x19] SOCKADDR_IN
       let hostEnt: any = 0;                                        // edi: HOSTENT* (gethostbyname result); read only on the path that sets it
       packet.readMsg7aHostPort(portRef, hostBuf);
-      let firstChar: any = csbyte(hostBuf, 0);
+      let firstChar = csbyte(hostBuf, 0);
       if (firstChar < 0x30 || firstChar > 0x39) {
         hostEnt = Ordinal_WSOCK32_52(hostBuf);
         if (hostEnt === 0) {
@@ -293,7 +293,7 @@ export class CRefItem {
     // submits it to the app's communication object (sub_419160). Plain ret.
     /** Resends a copy of the pending packet if over 2000 ms passed; bumps the send count. */
     resendPendingPacketIfDue(): any {
-        let rc: any = G.data_477994.getListCommunication();
+        let rc = G.data_477994.getListCommunication();
         const commList = rc;
         if (commList === 0) {
             return rc;

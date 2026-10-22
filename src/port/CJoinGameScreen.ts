@@ -100,7 +100,7 @@ export class CJoinGameScreen {
     destroyJoinGameScreen(): any {
       const primary = G.data_477994.getPrimarySurface();
       G.data_477994.setFocusedWidget(0);
-      let surf: any = this.backgroundSurface;
+      let surf = this.backgroundSurface;
       if (surf !== 0) {
         surf.release();
         this.backgroundSurface = 0;
@@ -176,7 +176,7 @@ export class CJoinGameScreen {
       }
       // "Pics\JoinGame.bmp", _globals.md B.4
       // 4 slots pushed, passed literally per _abi.json s0..s3
-      let surf: any = ddLoadBitmap(directDraw, 0x4778f3, 0, 0);
+      let surf = ddLoadBitmap(directDraw, 0x4778f3, 0, 0);
       this.backgroundSurface = surf;
       if (surf === 0) {
         // "Couldn't load Pics\JoinGame.bmp", _globals.md B.4
@@ -217,8 +217,8 @@ export class CJoinGameScreen {
       const backBuffer = G.data_477994.getBackBuffer();
       const comm = G.data_477994.getCommObject();
       // X5: +0xfc is a CObjList444920 and sub_419040 is CList-typed (ecx straight to sub_414d80) → pass its backgroundSurface (+0x0)
-      let res: any = (getListCountSigned(this.playerList.field_0x0) + -0x8) | 0;
-      let count: any = res;
+      let res = (getListCountSigned(this.playerList.field_0x0) + -0x8) | 0;
+      let count = res;
       if (res > 0) {
         const scrollBar = this.playerListScrollBar;
         scrollBar.setMaxValue(res);
@@ -246,7 +246,7 @@ export class CJoinGameScreen {
       if (this.buttonSurface === 0) {
         return 0;
       }
-      let entry: any;
+      let entry;
       for (;;) {
         entry = backBuffer.bltFast(0, 0, this.backgroundSurface, srcRect, 0);
         if (entry === 0) break;
@@ -307,7 +307,7 @@ export class CJoinGameScreen {
         drawShadowedTextAligned(hdcRef.get(), this.gameDescription, 0x148, 0x1de, 0x1bd, 2, 2);
         const playerName = G.data_477994.getConfig().getPlayerName();
         drawShadowedTextAligned(hdcRef.get(), playerName, 0x4f, 0x73, 0xdc, 2, 2);
-        let rowY: any = ro_i32(0x4778e4);
+        let rowY = ro_i32(0x4778e4);
         count = 0;
         const skipList = this.playerList;
         entry = skipList.getFirstOrNextItem(1);
@@ -326,7 +326,7 @@ export class CJoinGameScreen {
               sprintf(textBuf, G.data_4a0cc0.getString(8, 5));
               drawShadowedTextAligned(hdcRef.get(), textBuf, 0x12b, 0x73, 0x5f, 2, 2);
             } else {
-              let nameColor: any;
+              let nameColor;
               if (isPlayerSlotStatusNegative(entry) !== 0) {
                 nameColor = 1;
               } else {
@@ -347,7 +347,7 @@ export class CJoinGameScreen {
                 sprintf(textBuf, G.data_4a0cc0.getString(8, 3));
               }
               drawShadowedTextAligned(hdcRef.get(), textBuf, 0x4f, rowY, 0xdc, 1, nameColor);
-              let ping: any = 0;
+              let ping = 0;
               if (comm === 0) {
                 sprintf(textBuf, G.data_4a0cc0.getString(8, 4));
               } else {
@@ -466,7 +466,7 @@ export class CJoinGameScreen {
         // BltFast; result unused
         primary.bltFast(ro_i32(0x477890), ro_i32(0x477894), this.buttonSurface, srcRect, 0x11);
         if (comm !== 0) {
-          let packet: any = new CPacket().initPacket();
+          let packet = new CPacket().initPacket();
           if (packet !== 0) {
             const slotId = lo16s(this.playerSlotId);             // signed 16-bit test below
             if (slotId > 0) {
@@ -517,7 +517,7 @@ export class CJoinGameScreen {
     /** Mouse move: tracks the hovered leave button (hover sound) and drags the scroll bar. */
     handleMouseMove(x: any, y: any): any {
       const mx = lo16u(x);
-      let hover: any = -1;
+      let hover = -1;
       if (mx >= ro_i32(0x477890) && mx <= ro_i32(0x477898) && lo16u(y) >= ro_i32(0x477894) &&
           lo16u(y) <= ro_i32(0x47789c)) {
         hover = 0;
@@ -542,8 +542,8 @@ export class CJoinGameScreen {
       const peers = G.data_477994.getPeerList();
       let res: any = packet.getControlMessageType();
       let obj: any = (res - 0x2) | 0;
-      let infoWin: any = 0;                                     // [ebp-0x10]; written before every read (0x418903 / 0x418a84)
-      let target: any = 0x418af8;
+      let infoWin = 0;                                     // [ebp-0x10]; written before every read (0x418903 / 0x418a84)
+      let target = 0x418af8;
       if (!ugt(obj, 0x8)) {
         target = ro_u32(0x477960 + obj * 4);              // jump table 0x477960 (_globals.md B.2)
       }
@@ -672,10 +672,10 @@ export class CJoinGameScreen {
     // Returns eax (the last value left in eax on each path; _abi.json returns "eax", the one caller 0x419ab7 ignores it).
     /** Polls joining: resends connect/join requests on timers, shows timeout info windows. */
     updateJoinHandshake(): any {
-      let self: any = this;
-      let res: any;
-      let obj: any;
-      let ptr: any;
+      let self = this;
+      let res;
+      let obj;
+      let ptr;
       const comm = G.data_477994.getCommObject();
       const config = G.data_477994.getConfig();
       const listComm = G.data_477994.getListCommunication();
@@ -715,7 +715,7 @@ export class CJoinGameScreen {
           return res;
         }
         res = readTickCount();
-        let deadline: any = (self.field_0x280 + 0x1388) | 0;
+        let deadline = (self.field_0x280 + 0x1388) | 0;
         if ((res | 0) <= deadline) {
           return res;
         }
@@ -769,7 +769,7 @@ export class CJoinGameScreen {
         return res;
       }
       res = readTickCount();
-      let deadline: any = (self.field_0x280 + 0x3e8) | 0;
+      let deadline = (self.field_0x280 + 0x3e8) | 0;
       if ((res | 0) <= deadline) {
         return res;
       }
@@ -856,9 +856,9 @@ export class CJoinGameScreen {
     // Restore surfaces. __thiscall: ecx = this (@0x418f0c mov ebx, ecx), plain `ret` (0x418f37). No NULL checks on the surfaces.
     /** Restores both lost DirectDraw surfaces and reloads their bitmaps when both succeed. */
     restoreSurfaces(): any {
-      let surf: any = this.backgroundSurface;
+      let surf = this.backgroundSurface;
       // IDirectDrawSurface::Restore, slot 27
-      let hr: any = surf.restore();
+      let hr = surf.restore();
       if (hr === 0) {
         surf = this.buttonSurface;
         hr = surf.restore();

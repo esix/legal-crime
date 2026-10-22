@@ -19,8 +19,8 @@ export class CCommandEx_48da88 extends CCommandEx {
     // returns the one with the smallest +0x2c->vt[+0x100] distance below 10000.0 (0 if none).
     /** Returns the police station (world list 0xd) nearest the target, within 10000. */
     findNearestPoliceStation(): any {
-      let nearest: any = 0;
-      let bestDist: any = toFloat32(fromDouble(ro_f32(0x48d920)));
+      let nearest = 0;
+      let bestDist = toFloat32(fromDouble(ro_f32(0x48d920)));
       // [ebp-0x4]: float local written by the callee (slot +0x100 = sub_4387f6: `fstp dword [eax]` with
       // Its stack garbage is never observed: +0x2c is the cell object returned by sub_43ba34 (0x4460f8..0x446101 /
       // 0x446360 / 0x446489, a world object looked up through sub_43ab00 + world vt+0x4) or the ctor's object +0x5c
@@ -28,11 +28,11 @@ export class CCommandEx_48da88 extends CCommandEx {
       // vtable in _vtables.json has sub_4387f6 at +0x100, which stores [s0] unconditionally (0x438865..0x438868)
       // before 0x44617a reads it.
       const distRef = localRef(0);
-      let dist: any = 0;                          // [ebp-0xc] float32 local
+      let dist = 0;                          // [ebp-0xc] float32 local
       const stations = this.world.getCategoryList(0xd);
       // its 2 args are the slots pushed at 0x44613e (4) and
       // 0x44613d (0) that survive sub_43aef0 (_abi.md §8 stack-sharing, proven)
-      let station: any = stations.seek(4, 0);
+      let station = stations.seek(4, 0);
       if (station === 0) {
         return nearest;
       }
@@ -64,7 +64,7 @@ export class CCommandEx_48da88 extends CCommandEx {
         const station = this.findNearestPoliceStation();
         this.policeStation = station;
         const spawnCell = this.world.findFreeUnrestrictedRoadCellNearObject(station);
-        let car: any = new CCop2().initCop2(this.world, spawnCell);
+        let car = new CCop2().initCop2(this.world, spawnCell);
         this.policeCar = car;
         this.world.registerObject(car);
         this.policeCar.setMinimapFlash(1);
@@ -82,7 +82,7 @@ export class CCommandEx_48da88 extends CCommandEx {
         const st0 = fromInt32(1);
         // compare ST0 = 1.0 with ST1 = value, pop both
         const sw = fcomSW(st0, st1);
-        let doStop: any = false;
+        let doStop = false;
         if ((sw & 0x100) === 0) {             // CF = C0 clear: value <= 1.0
           doStop = true;
         } else {
@@ -146,8 +146,8 @@ export class CCommandEx_48da88 extends CCommandEx {
           const suspectOwner = this.suspect.getOwner();
           const localPlayer = this.world.getLocalPlayer();
           if (suspectOwner === localPlayer) {
-            let tick: any = readTickCount();
-            let sign: any = tick >> 31;
+            let tick = readTickCount();
+            let sign = tick >> 31;
             tick = (tick ^ sign) & 0x1;
             sign = (sign + tick) | 0;
             if (sign !== 0) {
@@ -178,7 +178,7 @@ export class CCommandEx_48da88 extends CCommandEx {
         return this.world.scheduleEvent(this, 0x3ea, wake3.field_0x0);
       }
       if (this.hasSuspectAboard !== 0) {
-        let doArrest: any = 1;
+        let doArrest = 1;
         const owner = this.suspect.getOwner();
         if (owner && this.bypassFavours === 0) {
           if (owner.hasFavoursFor(0x29)) {
@@ -253,7 +253,7 @@ export class CCommandEx_48da88 extends CCommandEx {
     initCommandEx48da88(world: any, obj: any, a3: any): any {
       this.initCommandEx(world);                   // CCommandEx ctor, ret 4
       setClass(this, CCommandEx_48da88);
-      let cell: any = obj.getPosition();
+      let cell = obj.getPosition();
       cell = world.getCellObjectId(cell);
       cell = world.getObjectById(cell);
       this.destination = this.world.findFreeUnrestrictedRoadCellNearObject(cell);

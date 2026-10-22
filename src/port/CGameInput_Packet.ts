@@ -101,7 +101,7 @@ export class CGameInput_Packet extends CGameInput {
     // (byte view). Skips spaces (cursor < 0xff, signed), copies packetData (+0xc)[cur] bytes from packetData (+0xc)[cur+1..] to dst,
     // NUL-terminates dst. Returns the sign-extended length byte (eax from movsx @0x405160).
     readString(dest: any): any {
-        let pos: any = this.readCursor;
+        let pos = this.readCursor;
         if (this.packetData[pos] === 0x20 && pos < 0xff) {
             do {
                 this.readCursor = (this.readCursor + 1) | 0;
@@ -162,14 +162,14 @@ export class CGameInput_Packet extends CGameInput {
         // only that byte (0x42fe29: mov bl, byte [ebp+0x8], its only access to the slot). 0 here.
         const typeIdRef = localRef(0);
         commandOut.set(0);
-        let res: any = this.beginRead();
+        let res = this.beginRead();
         if ((res & 0xffff) !== 0) {
             this.readInt8(typeIdRef);
             // cdecl; its slot is popped by add esp,0x4 @0x41501e
             res = createObjectByTypeId(typeIdRef.get());
             commandOut.set(res);
             res = this.getWorld();
-            let command: any = commandOut.get();
+            let command = commandOut.get();
             command.setWorld(res);
             command = commandOut.get();
             command.readFromStream(this);

@@ -17,8 +17,8 @@ export class CMmChunk {
     /** Constructor that sets fccType to a FOURCC built from four characters. */
     initWithFccType(char0: any, char1: any, char2: any, char3: any): any {
         initMmChunk(this);
-        let fourcc: any = (char1 & 0xff) << 8;
-        let tmp: any = (char3 & 0xff) << 24;
+        let fourcc = (char1 & 0xff) << 8;
+        let tmp = (char3 & 0xff) << 24;
         const byte2 = (char2 & 0xff) << 16;
         tmp = tmp | byte2;
         fourcc = fourcc | tmp;
@@ -34,8 +34,8 @@ export class CMmChunk {
     /** Constructor that sets ckid to a FOURCC built from four characters. */
     initWithCkid(char0: any, char1: any, char2: any, char3: any): any {
         initMmChunk(this);
-        let fourcc: any = (char1 & 0xff) << 8;
-        let tmp: any = (char3 & 0xff) << 24;
+        let fourcc = (char1 & 0xff) << 8;
+        let tmp = (char3 & 0xff) << 24;
         const byte2 = (char2 & 0xff) << 16;
         tmp = tmp | byte2;
         fourcc = fourcc | tmp;

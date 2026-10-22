@@ -32,7 +32,7 @@ export class CCDAudio {
         return 0;
       }
       const playParms = new Uint8Array(0xc); // MCI_PLAY_PARMS at [ebp-0xc] (stack local, no W32 layout; raw bytes)
-      let value: any = 0;
+      let value = 0;
       wr32(playParms, 0x4, value);
       wr32(playParms, 0x8, value);
       value = byteN(this.currentTrack, 0);
@@ -93,7 +93,7 @@ export class CCDAudio {
       // MCI_NOTIFY (0x1), MCI_OPEN_ELEMENT (0x200) or MCI_OPEN_ALIAS (0x400) that would make MCI read them. Kept as 0.
       const openParms = new Uint8Array(0x14); // MCI_OPEN_PARMS at [ebp-0x34] (stack local, no W32 layout; raw bytes)
       wr32(openParms, 0x8, 0x48e774);    // lpstrDeviceType = "cdaudio"
-      let result: any = mciSendCommandA(0, 0x803, 0x2000, openParms);
+      let result = mciSendCommandA(0, 0x803, 0x2000, openParms);
       if (result !== 0) {
         return 0;
       }
@@ -151,7 +151,7 @@ export class CCDAudio {
     // or the result of vtable[0] (Play).
     /** Stores the music mode; if restart, stops and plays a newly picked track when music is on. */
     setMusicMode(mode: any, restart: any): any {
-      let result: any = mode;
+      let result = mode;
       this.musicMode = result | 0;
       if (restart !== 0) {
         this.stop();

@@ -65,18 +65,18 @@ export class CCommand_Id22 extends CCommand {
       if (code !== 0x3e8) {
         return 1;
       }
-      let ebx: any = this.getIssuingPlayer();
+      let ebx = this.getIssuingPlayer();
       // [ebp-0x18] = &this->recruitUnitType (+0x2c) (0x427560..0x427575); the type is re-read through it below.
       if (ebx.canAfford(ro_i32(0x480e38 + Math.imul(this.recruitUnitType, 0x34)))) {
         // rep movsd (12-dword table copied to
         // the stack; 0x483790 is read-only: [0x36, 0, 6, 4, 1, 5, 0x36, 0x36, 2, 3, 0x36, 0x13])
         const favourTable = new Int32Array(12);
-        for (let i: any = 0; i < 12; i++) {
+        for (let i = 0; i < 12; i++) {
           favourTable[i] = ro_i32(0x483790 + i * 4);
         }
         // UNVERIFIED: no bounds check in the original; a type >= 12 reads past the stack copy.
         const favourId = favourTable[this.recruitUnitType];
-        let ok: any = true;
+        let ok = true;
         if (favourId !== 0x36) {
           if (!ebx.spendFavoursFor(favourId)) {
             ok = false;
@@ -84,9 +84,9 @@ export class CCommand_Id22 extends CCommand {
         }
         if (ok) {
           ebx.spendMoney(ro_i32(0x480e38 + Math.imul(this.recruitUnitType, 0x34)));
-          let unit: any;
+          let unit;
           if (this.recruitUnitType !== 5) {
-            let newUnit: any = new CCharacter();
+            let newUnit = new CCharacter();
             const owner = this.getIssuingPlayer();
             // type, read before sub_43b955
             const type_1 = this.recruitUnitType;
@@ -96,7 +96,7 @@ export class CCommand_Id22 extends CCommand {
             newUnit = newUnit.initCharacter(this.world, cell, type_1, owner);
             unit = newUnit;
           } else {
-            let newUnit: any = new CCadillac();
+            let newUnit = new CCadillac();
             const owner2 = this.getIssuingPlayer();
             // (ret 4: pops only the +0x28 push; _abi.md §8: the player push is stack arg 3 of sub_42edf0)
             const cell2 = this.world.findFreeUnrestrictedRoadCellNearObject(this.recruitSite);

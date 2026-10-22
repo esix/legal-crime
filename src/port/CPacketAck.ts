@@ -114,7 +114,7 @@ export class CPacketAck extends CPacket {
     // Refreshes +0x12c with the tick; sets +0x130 only while it is <= 0 (signed jg @0x45a0e8). Returns the last tick read.
     /** Records the current tick as last-send time and as first-send time if not yet set. */
     stampSendTimes(): any {
-        let tick: any = readTickCount() | 0;
+        let tick = readTickCount() | 0;
         this.lastSendTick = tick;
         if (!((this.firstSendTick | 0) > 0)) {
             tick = readTickCount() | 0;
@@ -197,7 +197,7 @@ export class CPacketAck extends CPacket {
         // "-2 %ld %u %u\n"
         sprintf(body, 0x48de67, 0xf, senderId & 0xff, targetId & 0xff);
         const headerLen = strlen(body);
-        let value: any = innerPacket.getPayloadLength();
+        let value = innerPacket.getPayloadLength();
         const headerOff = (headerLen << 16) >> 16;                           // offset from this
         this.payload[headerOff + 2] = value & 0xff;                     // this+8 index edx+2
         value = innerPacket.getPayloadLength();
@@ -209,7 +209,7 @@ export class CPacketAck extends CPacket {
         value = innerPacket.getPayloadLength();
         const bodyLen = strlen(body);
         // = the sub_405230 result pushed at 0x45a2f1
-        let lenByte: any = (value + bodyLen) & 0xff;
+        let lenByte = (value + bodyLen) & 0xff;
         lenByte = (lenByte + 2) & 0xff;
         this.payload[0] = lenByte;
         value = ((lenByte << 24) >> 24) + 1;
@@ -285,7 +285,7 @@ export class CPacketAck extends CPacket {
         sprintf(body, 0x48de31, 0xc);
         let value: any = strlen(body);
         // only bx / bl of ebx are used from here on, so ebx is tracked as its low 16 bits
-        let offset: any = (value + 2) & 0xffff;
+        let offset = (value + 2) & 0xffff;
         value = slotList.getCount();
         wr16(this.payload, (offset << 16) >> 16, value & 0xffff);
         offset = (offset + 2) & 0xffff;
@@ -381,7 +381,7 @@ export class CPacketAck extends CPacket {
         // stays on the stack as the 2nd argument of sub_443150
         const data = source.getPayloadBuffer();
         this.setPayloadBytes(data, len);
-        let value: any = source.getPayloadLength();
+        let value = source.getPayloadLength();
         this.payloadLength = value | 0;
         value = source.getSequence();
         this.sequence = value | 0;

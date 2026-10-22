@@ -37,7 +37,7 @@ export class CAppSub68 {
     // Dtor. __fastcall (ecx = this), plain ret. Pops every item (deleting dtor on each), then CList destroy.
     /** Destructor: deletes every record, then destroys the list. */
     destroySortedList(): any {
-      let record: any = this.gameRecords.navigate(0x4);
+      let record = this.gameRecords.navigate(0x4);
       if (record !== 0) {
         do {
           this.gameRecords.removeCurrent();
@@ -71,24 +71,24 @@ export class CAppSub68 {
     // Returns the eax of the last call made (sub_41f3e0 result or the item's deleting-dtor result).
     /** Inserts a game record at its position for the current sort mode; deletes it if insert fails. */
     insertSorted(item: any): any {
-      let atHead: any = 1;
-      let result: any;
-      let target: any;                           // insert site reached: 0x43e139 (mode 8), 0x43e1b3 (mode 6), 0x43e2d8 (mode 4)
-      let cur: any = this.gameRecords.navigate(0x4);
+      let atHead = 1;
+      let result;
+      let target;                           // insert site reached: 0x43e139 (mode 8), 0x43e1b3 (mode 6), 0x43e2d8 (mode 4)
+      let cur = this.gameRecords.navigate(0x4);
       if (cur === 0) {
         target = 0x43e139;
       } else {
         // var_4 = &var_c.sortMode (+0x10)
         for (;;) {
           const sortKind = this.sortMode;
-          let greater: any = false;              // true → 0x43e1a9 / 0x43e2ce (item sorts before esi); false → 0x43e1d9
+          let greater = false;              // true → 0x43e1a9 / 0x43e2ce (item sorts before esi); false → 0x43e1d9
           if (!ugt(sortKind, 0x5)) {
             // jmp dword [4*ebx + 0x48d608]. Table (image 0x48d608, 6 dwords):
             switch (ro_u32(0x48d608 + Math.imul(sortKind, 4))) {
               case 0x43e16d: {
                 const itemKey = item.getHostLocation();
                 const curKey = cur.getHostLocation();
-                let order: any = strcmp(curKey, itemKey);
+                let order = strcmp(curKey, itemKey);
                 if (order === 0) {
                   const t1 = item.getHostPlayerName();
                   const t0 = cur.getHostPlayerName();
@@ -107,7 +107,7 @@ export class CAppSub68 {
               case 0x43e21a: {
                 const itemKey = item.getHostPlayerName();
                 const curKey = cur.getHostPlayerName();
-                let order: any = strcmp(curKey, itemKey);
+                let order = strcmp(curKey, itemKey);
                 if (order === 0) {
                   const t1 = item.getHostLocation();
                   const t0 = cur.getHostLocation();
@@ -200,9 +200,9 @@ export class CAppSub68 {
     // matching items; the packet is deleted unless it was consumed. Returns the eax of the last call made.
     /** Handles 0x7a (add/update game record, with sound) and 0x7b (remove record) packets. */
     handleGameListPacket(packet: any): any {
-      let pkt: any = packet;
-      let record: any;
-      let result: any = pkt.getMessageType();
+      let pkt = packet;
+      let record;
+      let result = pkt.getMessageType();
       if (result === 0x7a) {
         record = this.gameRecords.navigate(0x4);
         result = record;
@@ -272,7 +272,7 @@ export class CAppSub68 {
       tmpList.initList();
       if ((this.sortMode | 0) !== (mode | 0)) {
         this.sortMode = mode | 0;
-        let record: any = this.gameRecords.navigate(0x4);
+        let record = this.gameRecords.navigate(0x4);
         if (record !== 0) {
           do {
             this.gameRecords.removeCurrent();

@@ -53,7 +53,7 @@ export class CLocalPlayer extends CPlayer {
         // eax is not reloaded afterwards, so sub_430a58's result is returned (PseudoC's `return 1` is wrong).
         return super.onTimerEvent(eventCode);
       }
-      let command: any = new CCommand_Id26();
+      let command = new CCommand_Id26();
       const categoryFactors = this.world.getCategoryFactors();
       command = command.initCommandId26(this.world, categoryFactors);
       // only, Players.md §1 "&+0x8"); ecx = [ecx]; call sub_43b297

@@ -36,7 +36,7 @@ export class CCommand_Id23 extends CCommandEx {
           }
         }
         if (this.actor.getCurrentCommand()) {
-          let ebx: any = this.actor.getCurrentCommand();
+          let ebx = this.actor.getCurrentCommand();
           if ((ebx.getFactoryId() & 0xff) === 0x22) {
             if ((this.getFactoryId() & 0xff) === 0x22) {
               if (ebx.getTargetObject() === this.destination) {

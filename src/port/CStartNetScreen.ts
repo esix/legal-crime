@@ -127,7 +127,7 @@ export class CStartNetScreen {
       this.serverStatus = 0;
       this.leaveState = -1;
       this.chosenButton = -1;
-      let peer: any = peerList.getFirstOrNextItem(1);
+      let peer = peerList.getFirstOrNextItem(1);
       if (peer !== 0 && this.hasChosenSession === 0) {
         // another alias of &this->hasChosenSession (+0x10)
         for (;;) {
@@ -216,7 +216,7 @@ export class CStartNetScreen {
     destroyStartNetScreen(): any {
       const primary = G.data_477994.getPrimarySurface();
       G.data_477994.setFocusedWidget(0);
-      let surface: any = this.backgroundSurface;
+      let surface = this.backgroundSurface;
       if (surface !== 0) {
         surface.release();
         this.backgroundSurface = 0;
@@ -262,7 +262,7 @@ export class CStartNetScreen {
       const config = G.data_477994.getConfig();
       G.data_477994.getListCommunication();
       if (cbyte(text, 0) !== 0) {
-        let msg: any = new CBuffer256().initBuffer256(); // new memory is zero-filled
+        let msg = new CBuffer256().initBuffer256(); // new memory is zero-filled
         if (msg !== 0) {
           const seq = this.nextMessageSequence();
           // Stack sharing (_abi.md §8 row sub_434366 @0x4343e6): `push edi` @0x4343c6 and `push eax` @0x4343cf stay on
@@ -334,7 +334,7 @@ export class CStartNetScreen {
       }
       // "Pics\StartNet.bmp", _globals.md B.4
       // 4 slots pushed, passed literally per _abi.json s0..s3
-      let surface: any = ddLoadBitmap(directDraw, 0x488c29, 0, 0);
+      let surface = ddLoadBitmap(directDraw, 0x488c29, 0, 0);
       this.backgroundSurface = surface;
       if (surface !== 0) {
         // "Pics\StartNBu.bmp", _globals.md B.4
@@ -436,8 +436,8 @@ export class CStartNetScreen {
       const backBuffer = G.data_477994.getBackBuffer();
       const peerList = G.data_477994.getPeerList();
       const packetQueue = G.data_477994.getPacketQueue();
-      let n: any;                                        // [ebp-0x1a0] int32 scratch
-      let eax: any;
+      let n;                                        // [ebp-0x1a0] int32 scratch
+      let eax;
 
       // ---- scroll bar #1 (+0x20) range from sub_436cb0(var_7c) ----
       if ((peerList.getItemCount() | 0) > 8) {
@@ -513,7 +513,7 @@ export class CStartNetScreen {
 
       // ---- +0x10 = any entry of the var_7c list satisfies sub_419140 ----
       this.hasChosenSession = 0;
-      let item: any = peerList.getFirstOrNextItem(1);
+      let item = peerList.getFirstOrNextItem(1);
       if (item !== 0 && this.hasChosenSession === 0) {
         for (;;) {
           if (item.isSessionChosen() !== 0) {
@@ -542,8 +542,8 @@ export class CStartNetScreen {
       // written only by the ctor (-1, 0x433e9a) and sub_436560 (0x4365cb: -1 or the loop index 0..2, 0x436659), so when
       // 0x434a93 (+0xc >= 0 or 1) passes, +0xc is 0, 1 or 2 and 0x434aaf / 0x434ac5 / 0x434adb set both. The initial 0
       // is never read.
-      let srcRow: any = 0;
-      let dstRow: any = 0;
+      let srcRow = 0;
+      let dstRow = 0;
       if (this.hasChosenSession !== 0 && this.hoveredButton !== 0) {
         srcRow = 0xa;
         dstRow = 0;
@@ -581,7 +581,7 @@ export class CStartNetScreen {
           dstRow = 2;
         }
         // rect = dwords [ecx+0x488a48 .. ecx+0x488a54]
-        let rowOff: any = srcRow << 4;
+        let rowOff = srcRow << 4;
         rect.field_0x0 = ro_i32(0x488a48 + rowOff);
         rect.field_0x4 = ro_i32(0x488a4c + rowOff);
         rect.field_0x8 = ro_i32(0x488a50 + rowOff);
@@ -685,7 +685,7 @@ export class CStartNetScreen {
       const hdc = localRef(0);                        // [ebp-0x184] HDC out-param (written by GetDC before any read)
       // [ebp-0x180] char buffer: 0x100 bytes up to the next local [ebp-0x80] (stack frame layout of sub_434720).
       const textBuf = new Int8Array(0x100);
-      let esi: any;
+      let esi;
 
       if (backBuffer.getDC(hdc) === 0) {
         // ---- status line of the +0xe4 list entry that matches sub_436d10 ----
@@ -723,7 +723,7 @@ export class CStartNetScreen {
             if (item === 0) break;
           }
         }
-        let textY: any = ro_i32(0x488bac);
+        let textY = ro_i32(0x488bac);
         if (item !== 0 && ((ro_i32(0x488bb4) + -0xe) | 0) > textY) {
           for (;;) {
             const playerInfo = getPlayerInfoText(item);
@@ -741,7 +741,7 @@ export class CStartNetScreen {
         const lineTotal = sumChatLineCounts(this.chatLines, 0);
         n = 0;
         textY = ro_i32(0x488bbc);
-        let lineGroup: any;                                      // [ebp-0x188] current line group
+        let lineGroup;                                      // [ebp-0x188] current line group
         if ((lineTotal | 0) > 0xa) {
           lineGroup = iterateChatLines(this.chatLines, 1);
           eax = getWrappedLineCount(lineGroup);
@@ -761,7 +761,7 @@ export class CStartNetScreen {
           lineGroup = iterateChatLines(this.chatLines, 1);
         }
         while (n < (lineTotal | 0)) {
-          let lineIdx: any = 0;
+          let lineIdx = 0;
           if ((getWrappedLineCount(lineGroup) | 0) > 0) {
             do {
               esi = getWrappedLineText(lineGroup, lineIdx);
@@ -771,12 +771,12 @@ export class CStartNetScreen {
               } else {
                 drawShadowedTextAligned(hdc.get(), esi, ro_i32(0x488bb8), textY, (ro_i32(0x488bc0) - ro_i32(0x488bb8)) | 0, 1,
                   0);
-                let prefixLen: any = 0;
+                let prefixLen = 0;
                 if (strlen(esi) !== 0 && cbyte(esi, 0) !== 0x3a) {
                   // copy the prefix up to the first ':' (ebx = esi + k)
                   // UNVERIFIED: original can overflow the 0x100-byte stack buffer [ebp-0x180] here (
                   // the copy is bounded only by strlen(esi)).
-                  let k: any = 0;
+                  let k = 0;
                   for (;;) {
                     textBuf[k] = cbyte(esi, k);
                     k = (k + 1) | 0;
@@ -820,7 +820,7 @@ export class CStartNetScreen {
               FillRect(hdc.get(), rect, brush);
             }
             // [ebp-0x19c] text colour/style for this row
-            let textStyle: any;
+            let textStyle;
             if (u16(getGameRecordVersion(item)) === hi16u(G.data_476970)) {
               textStyle = 0;
             } else {
@@ -860,7 +860,7 @@ export class CStartNetScreen {
                 sprintf(textBuf, 0x488c7b, G.data_488c10[5]);
               }
             } else {
-              let isEven: any = false;
+              let isEven = false;
               const nextVersion2 = hi16s(G.data_476970) + 1;
               if (nextVersion2 === i16(getGameRecordVersion(item))) {
                 const v = i16(getGameRecordVersion(item));
@@ -1010,7 +1010,7 @@ export class CStartNetScreen {
         backBuffer.bltFast(0x64, 0xfa, this.buttonsSurface, rect, 0x10);
         if (backBuffer.getDC(hdc) === 0) {
           eax = i16(this.serverStatus);
-          let idx: any;
+          let idx;
           if (eax === 1) {
             idx = 9;
           } else if (eax === 2) {
@@ -1078,7 +1078,7 @@ export class CStartNetScreen {
       if (this.isServerListOpen !== 0) {
         const clickX = lo16u(x);
         if (clickX >= ro_i32(0x488b98) && clickX <= ro_i32(0x488ba0) && mouseY >= ro_i32(0x488b9c) && mouseY <= ro_i32(0x488ba4)) {
-          let index: any = this.serverScrollBar.getValue();
+          let index = this.serverScrollBar.getValue();
           const eax = ((mouseY - ro_i32(0x488b9c)) | 0) / 0xf | 0;
           index = (index + eax) | 0;
           // local alias of &this->serverList (+0xe4)
@@ -1086,8 +1086,8 @@ export class CStartNetScreen {
           if ((this.serverList.field_0x0.getCountSigned() | 0) <= index) {
             return 0;
           }
-          let i: any = 0;
-          let entry: any = this.serverList.iterateEntries(1);
+          let i = 0;
+          let entry = this.serverList.iterateEntries(1);
           if (entry === 0) {
             return 0;
           }
@@ -1130,14 +1130,14 @@ export class CStartNetScreen {
       }
       this.isServerListOpen = 0;
       if (eax >= ro_i32(0x488a78) && eax <= ro_i32(0x488a80) && mouseY >= ro_i32(0x488a7c) && mouseY <= ro_i32(0x488a84)) {
-        let index: any = this.peerScrollBar.getValue();
+        let index = this.peerScrollBar.getValue();
         const q = ((mouseY - ro_i32(0x488a7c)) | 0) / 0xf | 0;
         index = (index + q) | 0;
         if ((peerList.getItemCount() | 0) <= index) {
           return 0;
         }
-        let entry: any = peerList.getFirstOrNextItem(1);
-        let i: any = 0;
+        let entry = peerList.getFirstOrNextItem(1);
+        let i = 0;
         this.hasChosenSession = i;
         if (entry !== 0) {
           // local alias of &this->hasChosenSession (+0x10)
@@ -1162,19 +1162,19 @@ export class CStartNetScreen {
       if (this.peerScrollBar.handleMouseDown(eax, mouseY) !== 0) {
         return 0;
       }
-      let index: any = 1;
+      let index = 1;
       if (this.hasChosenSession !== 0) {
         index = 0;
       }
-      let i: any = index;
+      let i = index;
       if (index < 3) {
         const mouseX = lo16u(x);
         // row pointer: {x, y, x2, y2} ends at edx
-        let rowPtr: any = (index << 4) + 0x488a54;
+        let rowPtr = (index << 4) + 0x488a54;
         do {
           if (!(ro_i32(rowPtr - 0xc) > mouseX) && !(lo16u(x) > ro_i32(rowPtr - 0x4)) && !(mouseY < ro_i32(rowPtr - 0x8)) &&
               !(mouseY > ro_i32(rowPtr))) {
-            let spriteRow: any = 9;
+            let spriteRow = 9;
             if (i === 0) {
               spriteRow = 5;
             } else if (i === 1) {
@@ -1256,18 +1256,18 @@ export class CStartNetScreen {
     handleMouseMove(x: any, y: any): any {
       const mouseX = lo16u(x);
       const mouseY = lo16u(y);
-      let hovered: any = -1;
-      let firstButton: any = 1;
+      let hovered = -1;
+      let firstButton = 1;
       if ((this.chosenButton | 0) >= 0) {
         return;                                           // returns: none; eax not set for the caller
       }
       if (this.hasChosenSession !== 0) {
         firstButton = 0;
       }
-      let i: any = firstButton;
+      let i = firstButton;
       if (firstButton < 3) {
         // local alias of &this->hasServerReply (+0x14)
-        let rowPtr: any = (firstButton << 4) + 0x488a54;
+        let rowPtr = (firstButton << 4) + 0x488a54;
         do {
           if (!(ro_i32(rowPtr - 0xc) > mouseX) && !(mouseX > ro_i32(rowPtr - 0x4)) && !(mouseY < ro_i32(rowPtr - 0x8)) &&
               !(mouseY > ro_i32(rowPtr))) {
@@ -1295,8 +1295,8 @@ export class CStartNetScreen {
     // both surfaces; when both return 0 the loader sub_434460 reloads them. Returns the last Restore result (esi).
     /** Restores both lost DirectDraw surfaces and reloads their bitmaps when both succeed. */
     restoreSurfaces(): any {
-      let surface: any = this.backgroundSurface;
-      let hr: any = surface.restore();
+      let surface = this.backgroundSurface;
+      let hr = surface.restore();
       if (hr === 0) {
         surface = this.buttonsSurface;
         hr = surface.restore();
@@ -1323,7 +1323,7 @@ export class CStartNetScreen {
       const playerId = localRef(0);                         // [ebp-0x20] int32 (out-param)
       const peerAddr = zeroInit({}, 'SOCKADDR_IN');         // [ebp-0x14..-0x5] 16-byte sockaddr_in
       if ((packet.getMessageType() | 0) >= 0x3c && (packet.getMessageType() | 0) < 0x40) {
-        let reply: any = new CBuffer256().initBuffer256();
+        let reply = new CBuffer256().initBuffer256();
         if (reply !== 0) {
           packet.readMsg3cTo40PlayerId(playerId);
           copyPacketPeerAddress(packet, peerAddr);
@@ -1337,7 +1337,7 @@ export class CStartNetScreen {
           }
         }
       }
-      let result: any = packet.getMessageType();
+      let result = packet.getMessageType();
       // compare chain on eax (0x100, 0xb, 0x7a, 0x7b, 0x3e, 0x3f, 0x40; default → 0x43679e)
       if (result === 0x100) {
         if (this.hasServerReply === 0) {
@@ -1393,7 +1393,7 @@ export class CStartNetScreen {
       if ((this.leaveState | 0) >= 0) {
         return pruneAbsentPlayers(this.lobbyPlayers);
       }
-      let result: any;
+      let result;
       // sign of the 16-bit value
       if (i16(this.joinedSlot) >= 0) {
         result = readTickCount();
@@ -1430,7 +1430,7 @@ export class CStartNetScreen {
         this.pruneCounter = (this.pruneCounter + 1) | 0;
         return result;
       }
-      let esi: any = this.serverList.iterateEntries(1);
+      let esi = this.serverList.iterateEntries(1);
       if (esi !== 0 && isServerEntrySelected(esi) === 0) {
         for (;;) {
           esi = this.serverList.iterateEntries(0);
@@ -1487,7 +1487,7 @@ export class CStartNetScreen {
         this.hasServerReply = 0;
       }
       this.silentTickCount = (this.silentTickCount + 1) | 0;
-      let result: any = this.silentTickCount;
+      let result = this.silentTickCount;
       if (!((result | 0) > 5 && this.hasServerReply === 0 && this.isUnreachableWindowShown === 0)) {
         result = G.data_477994.hasInfoWindow();
         if (result !== 0 && this.hasServerReply !== 0 && this.isUnreachableWindowShown === 1) {

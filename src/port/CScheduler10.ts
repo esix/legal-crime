@@ -31,12 +31,12 @@ export class CScheduler10 extends CScheduler {
     // Original: sub_416ff3 at 0x416ff3
     // Slot +0x0c: pending-event count from the cursor to slot 5 of the cursor hour.
     countPendingEventsInHour(): any {
-        let result: any = 0;
+        let result = 0;
         const slot = this.currentSlot;
         if (ugt(slot, this.cursorMinute)) {
             this.cursorMinute = slot >>> 0;
         }
-        let slotIdx: any = lo16s(this.cursorMinute);                // WorldScheduler.md overlap +0x24
+        let slotIdx = lo16s(this.cursorMinute);                // WorldScheduler.md overlap +0x24
         if (slotIdx < 6) {
             do {
                 // UNVERIFIED: WorldScheduler.md Open question #2 — this reads the BASE page array pages (+0x4),
@@ -60,7 +60,7 @@ export class CScheduler10 extends CScheduler {
     // Slot +0x10: advance cursor hour (+0x20) / day (+0x1c) / page (+0x18); minute (+0x24) = 0.
     advanceCursorHour(): any {
         this.cursorHour = (this.cursorHour + 1) >>> 0;
-        let result: any = this.cursorHour;
+        let result = this.cursorHour;
         if (ugt(result, 0x17)) {
             result = 0;
             this.cursorHour = 0;
@@ -78,7 +78,7 @@ export class CScheduler10 extends CScheduler {
     // Original: sub_4170b2 at 0x4170b2
     // Slot +0x00: advance (slot +0x2c 0..5, hour +0x10, day +0xc) to the next non-empty bucket of page 0.
     advanceToNextEvent(): any {
-        let result: any;
+        let result;
         const dayLists = this.slotPages[0][this.currentDay];
         if (dayLists) {
             const idx = (Math.imul(this.currentHour, 6) + this.currentSlot) | 0;
@@ -135,12 +135,12 @@ export class CScheduler10 extends CScheduler {
     // Original: sub_417242 at 0x417242
     // Slot +0x18 (thiscall, ret 4): remove every event of arg2 from every bucket of every page, then this->vt[0]().
     removeEventsFor(target: any): any {
-        let i: any = 0;
+        let i = 0;
         do {
-            let j: any = 0;
+            let j = 0;
             do {
                 if (this.slotPages[i][j]) {
-                    let k: any = 0;
+                    let k = 0;
                     do {
                         // re-read every iteration
                         const list = this.slotPages[i][j][k];
@@ -159,7 +159,7 @@ export class CScheduler10 extends CScheduler {
     // Slot +0x1c (thiscall, ret 0xc): schedule (target arg2, int16 code arg3, uint32 minute time arg4),
     // stored time rounded down to a multiple of 10.
     scheduleEvent(target: any, code: any, time: any): any {
-        let minutes: any = time;
+        let minutes = time;
         // var_10 = ebx * 0x3c (imul, 32-bit)
         const seconds = localRef(Math.imul(minutes, 0x3c));
         // CRT gmtime-style; returns struct tm* or 0
@@ -174,7 +174,7 @@ export class CScheduler10 extends CScheduler {
             // iterator sub_46b8e8: a JS Array of 0x90 CObList_Sched10 elements (§7b; WorldScheduler.md §E.3b).
             // new memory is zero-filled, so each element is zeroInit'ed.
             const page = [];
-            for (let n: any = 0; n < 0x90; n++) {
+            for (let n = 0; n < 0x90; n++) {
                 page[n] = new CObList_Sched10();
             }
             if (page) {                                // X9: kept literally
@@ -206,7 +206,7 @@ export class CScheduler10 extends CScheduler {
     initScheduler10(): any {
         this.initScheduler();                   // base ctor (CScheduler)
         setClass(this, CScheduler10);
-        let i: any = 0;
+        let i = 0;
         do {
             // UNVERIFIED: WorldScheduler.md Open question #2 — pages (+0x4) is left pointing at the freed pages
             // (the pointer stays as it is); sub_416ff3 still reads them.
@@ -222,7 +222,7 @@ export class CScheduler10 extends CScheduler {
             // operator new(0x5d0) @0x416f80: raw buffer of 0x174 pointers, see the file header
             const dayArray = new Array(0x174).fill(0);
             this.slotPages[i] = dayArray;
-            let j: any = 0;
+            let j = 0;
             do {
                 this.slotPages[i][j] = 0;
                 j = i16(j + 1);

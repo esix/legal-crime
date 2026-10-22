@@ -33,8 +33,8 @@ export class CRefItem_48e4bc extends CRefItem {
         this.initRefItem(0x1);                               // CRefItem tag 1
         setClass(this, CRefItem_48e4bc);
         const textLen = strlen(srcText);                      // add esp, 4 @0x45f5e8
-        let lineEnd: any = -1;
-        let maxWidth: any = 0x209;
+        let lineEnd = -1;
+        let maxWidth = 0x209;
         this.messageId = msgId | 0;
         // [ebp-0x18..ebp-0x11]: SIZE written by GetTextExtentPoint32A (cx at [ebp-0x18])
         const extent = zeroInit({}, 'W32_SIZE');
@@ -42,7 +42,7 @@ export class CRefItem_48e4bc extends CRefItem {
         // lea ebx,[esi+0x108]; lea edi,[esi+0x130]; ... ja), 0x45f666 / 0x45f66b / 0x45f6e0 index it by
         // the line count +0x130 (always < 10 here: 0x45f629, 0x45f6bb), and sub_436df0 indexes it too.
         // _layouts.json: +0x108 int32[10] (zeroInit creates the Int32Array).
-        let off: any = 0x108;
+        let off = 0x108;
         const endOff = 0x130;
         do {
             this.lineOffsets[(off - 0x108) >> 2] = 0;
@@ -59,10 +59,10 @@ export class CRefItem_48e4bc extends CRefItem {
             for (;;) {
                 const lineStart = (lineEnd + 1) | 0;
                 this.lineOffsets[this.lineCount] = lineStart;
-                let lineLen: any = strlen(this.text.subarray(this.lineOffsets[this.lineCount]));
+                let lineLen = strlen(this.text.subarray(this.lineOffsets[this.lineCount]));
                 const initWidth = 0x258;
                 extent.field_0x0 = initWidth;
-                let firstPass: any = 0x1;
+                let firstPass = 0x1;
                 if (!(initWidth <= maxWidth) && (lineLen | 0) > 0x1) {
                     for (;;) {
                         if (firstPass === 0) {

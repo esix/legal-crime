@@ -144,8 +144,8 @@ export class CGameObject {
     // sub_43ae84 ABI: ecx + 2 stack slots (ret 8 @0x43aeed; reads [ebp+8], [ebp+0xc]).
     /** Called on removal; unregisters from world lists 0..14 and releases references. */
     onRemovedFromWorld(): any {
-        let i: any = 0;                         // 16-bit counter bx
-        let res: any;
+        let i = 0;                         // 16-bit counter bx
+        let res;
         do {
             const category = i16(i);
             res = this.world.removeFromCategoryList(this, category);

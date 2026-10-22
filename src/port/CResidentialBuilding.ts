@@ -88,13 +88,13 @@ export class CResidentialBuilding extends CStaticObject {
       //    (0x4025a2 push 0 lands on [ebp-0x10], later on [ebp-0xc] = list ptr). Through the JS vtable call its
       //    s0 would receive ebx (the object). Not reproducible.
       let bestPrice: any = 0x2710;
-      let found: any = 0;
+      let found = 0;
       let bestBusiness: any = 0;                            // [ebp-8]: uninitialised in the original; only read when var_10 != 0
-      let price: any = 0;                            // [ebp-4]: uninitialised in the original
+      let price = 0;                            // [ebp-4]: uninitialised in the original
       // sub_43aef0 (ret 4) pops only the last push (index 0); the dwords 4 and 0 stay on the stack and
       // are the stack args of the following list call (CObList slot +0 sub_4169b0, ret 8).
       const list = this.world.getCategoryList(0);
-      let business: any = list.seek(4, 0);
+      let business = list.seek(4, 0);
       if (business !== 0) {
         do {
           if (this.canShopAt(business) && business.setBusinessName(this.cellPos)) {
@@ -165,7 +165,7 @@ export class CResidentialBuilding extends CStaticObject {
     drawInfoPanel(surface: any, shiftHeld: any): any {
       // loop push ebx
       // sub_437760 does not read ecx (0x437766 loads ecx from [0x477994]); stack arg = ebx.
-      let i: any = 0;
+      let i = 0;
       do {
         clearGameHudButton(i);
         i = (i + 1) | 0;

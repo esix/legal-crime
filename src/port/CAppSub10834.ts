@@ -28,7 +28,7 @@ export class CAppSub10834 {
     // Dtor. __fastcall (ecx = this), plain ret. Pops every item (deleting dtor on each), then CList destroy.
     /** Destructor: deletes every history entry, then destroys the list. */
     destroyMessageHistory(): any {
-      let entry: any = this.entries.navigate(0x4);
+      let entry = this.entries.navigate(0x4);
       if (entry !== 0) {
         do {
           this.entries.removeCurrent();
@@ -47,7 +47,7 @@ export class CAppSub10834 {
     // Returns the eax of the last call made (0 when the record could not be built).
     /** Appends a history entry built from the message's id, sequence and text. */
     recordMessage(message: any): any {
-      let result: any;
+      let result;
       let entry: any = new CRefItem_491440(); // decision X2 (ctor sub_464160 = CRefItem_491440)
       result = entry;
       const port = message.getSessionPort();
@@ -71,7 +71,7 @@ export class CAppSub10834 {
     // Returns 1 if an item matches (sub_4643e0 == sub_4191a0, 16-bit sub_464400 == sub_4643a0, equal strings), else 0.
     /** Returns 1 if a history entry matches the message's id, sequence and text, else 0. */
     isDuplicateMessage(message: any): any {
-      let entry: any = this.entries.navigate(0x4);
+      let entry = this.entries.navigate(0x4);
       while (entry !== 0) {
         const entryId = entry.getHistorySessionId();
         const msgId = getGameRecordId(message);
@@ -97,8 +97,8 @@ export class CAppSub10834 {
     // (signed compare). Every return has eax = the last sub_41f3c2 result (0).
     /** Deletes history entries older than 600000 ms. */
     expireOldEntries(): any {
-      let entry: any = this.entries.navigate(0x4);
-      let result: any = entry;
+      let entry = this.entries.navigate(0x4);
+      let result = entry;
       while (entry !== 0) {
         const t = readTickCount();
         const expiry = (entry.getHistoryTimestamp() + 0x927c0) | 0;

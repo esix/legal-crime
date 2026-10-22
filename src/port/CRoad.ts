@@ -60,7 +60,7 @@ export class CRoad extends CStaticObject {
       // sub_402980's own ABI is (ecx) only, so it is called with arg1 alone (the pushes are not its params).
       const list = this.getOccupantList();
       // no new pushes: args are the leftover 4, 0
-      let occupant: any = list.seek(4, 0);
+      let occupant = list.seek(4, 0);
       if (!occupant) {
         return 1;
       }

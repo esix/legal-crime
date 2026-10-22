@@ -43,7 +43,7 @@ export class CObList_Block {
     /** Return 1 if any element's 16-bit object id equals objectId, else 0 */
     containsObjectId(objectId: any): any {
         const key = objectId & 0xffff;
-        let item: any = this.seek(4, 0);
+        let item = this.seek(4, 0);
         if (item === 0) {
             return 0;
         }

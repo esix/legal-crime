@@ -32,7 +32,7 @@ export class CMsgLog {
     // ABI: ecx = this; plain `ret`. Removes and deletes every item, then clears the list.
     /** Removes and deletes every message, then resets the list. */
     clearMessages(): any {
-      let msgItem: any = this.messages.navigate(4);
+      let msgItem = this.messages.navigate(4);
       if (msgItem !== 0) {
         do {
           this.messages.removeCurrent();
@@ -58,7 +58,7 @@ export class CMsgLog {
       if (cbyte(text, 0) === 0) {
         return 0;
       }
-      let msgItem: any = new CRefItem_48d48c().initRefItem48d48c(text, location, kind);
+      let msgItem = new CRefItem_48d48c().initRefItem48d48c(text, location, kind);
       if (!msgItem) {
         return 1;
       }
@@ -88,7 +88,7 @@ export class CMsgLog {
       if (lo16u(this.messages.getCount()) === 0) {
         return 0;
       }
-      let msgItem: any;
+      let msgItem;
       if (fromFirst !== 0) {
         // ecx is still esi (sub_414d80 keeps ecx)
         msgItem = this.messages.navigate(4);
@@ -108,8 +108,8 @@ export class CMsgLog {
     /** Drops leading messages older than 15 seconds. */
     expireOldMessages(): any {
       const now = readTickCount();
-      let value: any = this.messages.navigate(4);
-      let msgItem: any = value;
+      let value = this.messages.navigate(4);
+      let msgItem = value;
       if (msgItem !== 0) {
         do {
           value = (msgItem.getCreationTick() + 0x3a98) | 0;
@@ -130,11 +130,11 @@ export class CMsgLog {
     /** Returns the map cell stored with the index-th message, or -1 if none. */
     getMessageCell(index: any): any {
       // mov word [ebp-2], ax -> dword [ebp-4] = -1
-      let location: any = -1;
+      let location = -1;
       if (lo16s(this.messages.getCount()) > index) {
-        let i: any = 0;
+        let i = 0;
         // ecx is still edi (sub_414d80 keeps ecx)
-        let msgItem: any = this.messages.navigate(4);
+        let msgItem = this.messages.navigate(4);
         if (index > i && msgItem !== 0) {
           do {
             msgItem = this.messages.navigate(5);

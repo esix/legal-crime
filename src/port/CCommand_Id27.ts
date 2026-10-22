@@ -22,7 +22,7 @@ export class CCommand_Id27 extends CCommand {
         // CPlayer sub_430951, ret 4
         if (player.canAfford(0xf4240)) {
           player.spendMoney(0xf4240);     // CPlayer sub_430860, ret 4
-          let hq: any = new CHotelHQ();
+          let hq = new CHotelHQ();
           const pos = building.getPosition();
           hq = hq.initHotelHQ(this.world, pos, player);
           this.world.registerObject(hq);

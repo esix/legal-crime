@@ -94,12 +94,12 @@ export class CCommand_Id40 extends CCommand_Id23 {
           // esi, name, fmt, buf, buf, position, 0
           break end;
         }
-        let amount: any = 0;
+        let amount = 0;
         if (!this.destination.getKind()) {
           // CBusinessBuilding sub_422224
           amount = this.destination.collectIncome();
         } else if (this.destination.getKind() === 9) {
-          let victim: any = this.destination.getOwner();
+          let victim = this.destination.getOwner();
           amount = victim.getCash();
           const zero = 0;
           if (amount > zero) {

@@ -38,9 +38,9 @@ export class CTextWidget2 extends CTextWidgetBase {
     // (APP+8, sub_41ab62) through the COM method vt+0x1c (BltFast(this, x, y, src, rect*, 0x10)).
     // Returns eax: the sub_41ab62 result on the early exits, otherwise the last BltFast result.
     draw(): any {
-      let result: any = G.data_477994.getBackBuffer();
+      let result = G.data_477994.getBackBuffer();
       const backBuffer = result;
-      let ecx: any = (this.maxValue - this.minValue) | 0;
+      let ecx = (this.maxValue - this.minValue) | 0;
       if (ecx === 0) {
         return result;
       }
@@ -48,7 +48,7 @@ export class CTextWidget2 extends CTextWidgetBase {
       if (!ecx) {
         return result;
       }
-      let edx: any = this.decButtonSrcRect.field_0x0;
+      let edx = this.decButtonSrcRect.field_0x0;
       if (edx !== this.decButtonSrcRect.field_0x8 && this.pressedPart !== 2) {
         result = backBuffer.bltFast(this.barLeft, this.barTop, ecx, this.decButtonSrcRect, 0x10);
       } else {
@@ -57,7 +57,7 @@ export class CTextWidget2 extends CTextWidgetBase {
           result = backBuffer.bltFast(this.barLeft, this.barTop, this.sourceSurface, this.decButtonPressedSrcRect, 0x10);
         }
       }
-      let span: any;
+      let span;
       if (this.isVertical !== 0) {
         result = this.currentValue;
         ecx = this.minValue;
@@ -129,7 +129,7 @@ export class CTextWidget2 extends CTextWidgetBase {
     /** Every 250 ms increments value by 1 or step, clamped to the maximum. */
     repeatStepUp(): any {
       const now = readTickCount();
-      let value: any = this.lastRepeatTick;
+      let value = this.lastRepeatTick;
       value = (value + 0xfa) | 0;
       if (value >= (now | 0)) {
         return now;
@@ -156,7 +156,7 @@ export class CTextWidget2 extends CTextWidgetBase {
     // Returns eax: 0 when +0x98 == 0, the old +0x98 when it is > 1, otherwise +0x1c as read @0x406cf9.
     /** Drags the grabbed thumb to the mouse position, clamps value; clears pressed state on release. */
     dragThumb(mouseX: any, mouseY: any, released: any): any {
-      let value: any = this.pressedPart;
+      let value = this.pressedPart;
       if (value === 0) {
         return value;
       }
@@ -170,7 +170,7 @@ export class CTextWidget2 extends CTextWidgetBase {
       if (released !== 0) {
         this.pressedPart = 0;
       }
-      let offset: any, base: any, halfStep: any, step: any;
+      let offset, base, halfStep, step;
       if (this.isVertical !== 0) {
         offset = (mouseY - this.trackOrigin) | 0;
         base = this.stepMode;
@@ -256,7 +256,7 @@ export class CTextWidget2 extends CTextWidgetBase {
       this.barTop = top;
       this.barRight = right;
       this.barBottom = bottom;
-      let value: any, trackLen: any;
+      let value, trackLen;
       if (this.isVertical !== 0) {
         value = (this.decButtonSrcRect.field_0xc - this.decButtonSrcRect.field_0x4) | 0;
         value = (value + this.barTop) | 0;
@@ -293,7 +293,7 @@ export class CTextWidget2 extends CTextWidgetBase {
       this.thumbSrcRect.field_0x4 = top;
       this.thumbSrcRect.field_0x8 = right;
       this.thumbSrcRect.field_0xc = bottom;
-      let value: any, trackLen: any;
+      let value, trackLen;
       if (this.isVertical !== 0) {
         value = (this.decButtonSrcRect.field_0xc - this.decButtonSrcRect.field_0x4) | 0;
         value = (value + this.barTop) | 0;
@@ -327,11 +327,11 @@ export class CTextWidget2 extends CTextWidgetBase {
     // `ret 0x14` (0x406ec7). Returns eax: the last rect-60 extent computed.
     /** Sets button-1 normal/pressed source rects and recomputes track origin and length. */
     setDecButtonSrcRects(left: any, top: any, right: any, bottom: any, pressedShiftX: any): any {
-      let value: any = left;
+      let value = left;
       this.decButtonSrcRect.field_0x0 = value;
-      let span: any = top;
+      let span = top;
       this.decButtonSrcRect.field_0x4 = span;
-      let rightX: any = right;
+      let rightX = right;
       this.decButtonSrcRect.field_0x8 = rightX;
       this.decButtonSrcRect.field_0xc = bottom;
       value = (value + pressedShiftX) | 0;
@@ -373,11 +373,11 @@ export class CTextWidget2 extends CTextWidgetBase {
     // `ret 0x14` (0x406f71). Returns eax: the last rect-60 extent computed.
     /** Sets button-2 normal/pressed source rects and recomputes track origin and length. */
     setIncButtonSrcRects(left: any, top: any, right: any, bottom: any, pressedShiftX: any): any {
-      let value: any = left;
+      let value = left;
       this.incButtonSrcRect.field_0x0 = value;
-      let span: any = top;
+      let span = top;
       this.incButtonSrcRect.field_0x4 = span;
-      let rightX: any = right;
+      let rightX = right;
       this.incButtonSrcRect.field_0x8 = rightX;
       this.incButtonSrcRect.field_0xc = bottom;
       value = (value + pressedShiftX) | 0;
@@ -429,15 +429,15 @@ export class CTextWidget2 extends CTextWidgetBase {
     // otherwise +0x98 (1 = thumb grabbed, 0 = track click that paged the value).
     /** Mouse press: steps via buttons, grabs thumb or pages on track; returns pressed part. */
     handleMouseDown(mouseX: any, mouseY: any): any {
-      let ecx: any = this.minValue;
+      let ecx = this.minValue;
       if (ecx === this.maxValue || this.barLeft >= mouseX || this.barRight <= mouseX ||
           this.barTop >= mouseY || !(this.barBottom > mouseY)) {
         return 0;
       }
       this.lastRepeatTick = readTickCount() >>> 0;
       ecx = (this.decButtonSrcRect.field_0x8 - this.decButtonSrcRect.field_0x0) | 0;
-      let span: any = (this.decButtonSrcRect.field_0xc - this.decButtonSrcRect.field_0x4) | 0;
-      let edx: any = this.barLeft;
+      let span = (this.decButtonSrcRect.field_0xc - this.decButtonSrcRect.field_0x4) | 0;
+      let edx = this.barLeft;
       if (edx < mouseX && ((edx + ecx) | 0) > mouseX && this.barTop < mouseY && ((this.barTop + span) | 0) > mouseY) {
         // button 1 (up/left)
         if (this.stepMode === 1) {
@@ -473,11 +473,11 @@ export class CTextWidget2 extends CTextWidgetBase {
         }
       }
       this.pressedPart = 0;
-      let value: any;
+      let value;
       // Shared tails of the original, selected by `target` (jump address):
       //   0x4070e9 thumb grabbed, 0x407092 page up-value, 0x407209 page down-value,
       //   0x4071ae clamp-low then 0x4071b4 clamp-high (drag-to-click formula paths).
-      let target: any;
+      let target;
       if (this.isVertical !== 0) {
         value = this.stepMode;
         if (value === 1) {
@@ -589,7 +589,7 @@ export class CTextWidget2 extends CTextWidgetBase {
     // Returns eax: the callee's result when +0x98 is 2 or 3, otherwise +0x98.
     /** While a button is held (part 2 or 3), runs its auto-repeat step. */
     autoRepeatPressedButton(): any {
-      let result: any = this.pressedPart;
+      let result = this.pressedPart;
       if (result === 2) {
         result = this.repeatStepDown();
       } else if (result === 3) {
@@ -604,7 +604,7 @@ export class CTextWidget2 extends CTextWidgetBase {
     /** Every 250 ms decrements value by 1 or step, clamped to the minimum. */
     repeatStepDown(): any {
       const now = readTickCount();
-      let value: any = this.lastRepeatTick;
+      let value = this.lastRepeatTick;
       value = (value + 0xfa) | 0;
       if (value >= (now | 0)) {
         return now;
@@ -684,7 +684,7 @@ export class CTextWidget2 extends CTextWidgetBase {
       this.trackLength = 1;
       this.trackOrigin = zero;
       // Pointers below are byte offsets relative to esi.
-      let offset: any = 0x3c;
+      let offset = 0x3c;
       const startOffset = offset;
       const endOffset = 0x9c;
       // loop body runs first

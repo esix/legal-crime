@@ -58,7 +58,7 @@ export class CAIPlayer extends CPlayer {
       if (building.getDistrictClass() === 2) {
         return 0;
       }
-      let cmd: any = new CCommand_Id34().initCommandId34(this.world, building, unit);   // decision X2 (ctor sub_428bc8 = CCommand_Id34)
+      let cmd = new CCommand_Id34().initCommandId34(this.world, building, unit);   // decision X2 (ctor sub_428bc8 = CCommand_Id34)
       const issuerId = this.getObjectId();
       cmd.setIssuingPlayerId(issuerId);
       this.world.issueCommand(cmd);
@@ -74,11 +74,11 @@ export class CAIPlayer extends CPlayer {
       const pos = unit.getPosition();
       const posX = lo16s(pos);               // word [ebp-0x20] (low half; only 16-bit sums are used)
       const posY = hi16s(pos);               // word [ebp-0x1e] (high half; `add ecx, dword [ebp-0x1e]` low 16 bits)
-      let ringMax: any = 1;
-      let ringCount: any = 0;
-      let ringMin: any = -1;
-      let res: any = pos;                         // eax at the first ring = vt+0x60 result
-      let coord: any;
+      let ringMax = 1;
+      let ringCount = 0;
+      let ringMin = -1;
+      let res = pos;                         // eax at the first ring = vt+0x60 result
+      let coord;
       for (;;) {
         if (ringMin <= ringMax) {
           // ---- 0x4617e2: rows y = posY + var_10 and y = posY + var_18, x from posX + var_10 to posX + var_18
@@ -132,13 +132,13 @@ export class CAIPlayer extends CPlayer {
     // (sub_461781, business search) or a CCommand_Id23 mode 2 on its own HQ when the HQ distance >= 10.0f.
     /** Order a unit to attack targets, hunt businesses, or return to the HQ. */
     assignUnitOrder(unit: any): any {
-      let cmd: any;
-      let res: any = unit.isAiControlDisabled();
+      let cmd;
+      let res = unit.isAiControlDisabled();
       if (lo16u(res) !== 0) {
         return res;
       }
       res = unit.getUnitType();
-      let toBusinessSearch: any = false;
+      let toBusinessSearch = false;
       if (res === 0) {
         toBusinessSearch = true;
       } else {
@@ -221,7 +221,7 @@ export class CAIPlayer extends CPlayer {
     /** Return first owned active non-Cadillac unit with no current command. */
     findIdleUnit(): any {
       const objList = this.world.getCategoryList(1);
-      let unit: any = objList.seek(4, 0);
+      let unit = objList.seek(4, 0);
       if (unit === 0) {
         return 0;
       }
@@ -244,7 +244,7 @@ export class CAIPlayer extends CPlayer {
       if (hq === 0) {
         return hq;
       }
-      let cmd: any = new CCommand_Id22().initCommandId22(this.world, hq, 0);   // decision X2 (ctor sub_4274b5 = CCommand_Id22)
+      let cmd = new CCommand_Id22().initCommandId22(this.world, hq, 0);   // decision X2 (ctor sub_4274b5 = CCommand_Id22)
       const issuerId = this.getObjectId();
       cmd.setIssuingPlayerId(issuerId);
       return this.world.issueCommand(cmd);
@@ -279,7 +279,7 @@ export class CAIPlayer extends CPlayer {
         return hq;
       }
       const unitType = this.chooseRecruitType();
-      let cmd: any = new CCommand_Id22().initCommandId22(this.world, hq, unitType);   // decision X2 (ctor sub_4274b5 = CCommand_Id22)
+      let cmd = new CCommand_Id22().initCommandId22(this.world, hq, unitType);   // decision X2 (ctor sub_4274b5 = CCommand_Id22)
       const issuerId = this.getObjectId();
       cmd.setIssuingPlayerId(issuerId);
       return this.world.issueCommand(cmd);
@@ -292,7 +292,7 @@ export class CAIPlayer extends CPlayer {
     /** Give orders to every idle owned unit via assignUnitOrder. */
     orderIdleUnits(): any {
       const objList = this.world.getCategoryList(1);
-      let unit: any = objList.seek(4, 0);
+      let unit = objList.seek(4, 0);
       if (unit !== 0) {
         do {
           if (unit.isAlive() !== 0 && unit.getUnitType() !== 7 &&
@@ -314,13 +314,13 @@ export class CAIPlayer extends CPlayer {
     /** Pick the most expensive affordable business type fitting building and AI personality. */
     chooseBusinessType(building: any): any {
       const curType = building.getBusinessType();
-      let bestCost: any = 0;
-      let bestType: any = 0;
-      let bizType: any = 0;
+      let bestCost = 0;
+      let bestType = 0;
+      let bizType = 0;
       do {
         const entryOff = i16(bizType) * 0x30;
         const districtPtr = entryOff + 0x48ef5c;
-        let match: any = true;
+        let match = true;
         if (ro_i32(districtPtr) !== 3) {
           if (building.getDistrictClass() !== ro_i32(districtPtr)) {
             match = false;
@@ -349,18 +349,18 @@ export class CAIPlayer extends CPlayer {
     // which vt+0x144 (sub_461d40) returns nonzero, and posts a CCommand_Id21 (sub_427000) on it with that index.
     /** Open the best affordable business in the empty owned building nearest the HQ. */
     openBusinessNearHq(): any {
-      let bestBuilding: any = 0;
-      let bestDist: any = toFloat32(fromDouble(ro_f32(0x491184)));
-      let bestType: any = 0;
+      let bestBuilding = 0;
+      let bestDist = toFloat32(fromDouble(ro_f32(0x491184)));
+      let bestType = 0;
       const hq = this.findHeadquarters();
       if (hq === 0) {
         return hq;
       }
       const objList = this.world.getCategoryList(0);
-      let building: any = objList.seek(4, 0);
+      let building = objList.seek(4, 0);
       // [ebp-4]: float local written by the HQ's slot +0x100 (stores through s0 and returns s0)
       const distOut = localRef(0);
-      let dist: any = 0;                            // [ebp-8] float32 (written at 0x461ee7 before any read)
+      let dist = 0;                            // [ebp-8] float32 (written at 0x461ee7 before any read)
       while (building !== 0) {
         if (building.getOwner() === this && building.getKind() === 0 && building.getIllegalKind() === 0 &&
             building.getCurrentCommand() === 0) {
@@ -384,7 +384,7 @@ export class CAIPlayer extends CPlayer {
       if (bestBuilding === 0) {
         return building;
       }
-      let p: any = new CCommand_Id21().initCommandId21(this.world, bestBuilding, bestType);   // decision X2 (ctor sub_427000 = CCommand_Id21)
+      let p = new CCommand_Id21().initCommandId21(this.world, bestBuilding, bestType);   // decision X2 (ctor sub_427000 = CCommand_Id21)
       const issuerId = this.getObjectId();
       p.setIssuingPlayerId(issuerId);
       return this.world.issueCommand(p);
@@ -395,7 +395,7 @@ export class CAIPlayer extends CPlayer {
     // with an HQ whose vt+0xa0 is 0, +0x1d4 → vt+0x12c, else +0x1d8 → vt+0x128; then +0x1dc → vt+0x13c.
     /** Carry out plan flags: recruit best/thug if HQ idle, then open a business. */
     executePlan(): any {
-      let res: any = this.findHeadquarters();
+      let res = this.findHeadquarters();
       const hq = res;
       if (hq !== 0) {
         res = hq.getCurrentCommand();
@@ -419,9 +419,9 @@ export class CAIPlayer extends CPlayer {
     // int16 table 0x491188[vt+0x18c]; *s2 += vt+0x170; *s1 counts those with vt+0x18c == 0.
     /** Sum unit strength weights for a player's units; output thug count and salaries. */
     measureArmyStrength(player: any, thugCountOut: any, salaryTotalOut: any): any {
-      let strength: any = 0;
+      let strength = 0;
       const objList = this.world.getCategoryList(1);
-      let unit: any = objList.seek(4, 0);
+      let unit = objList.seek(4, 0);
       thugCountOut.set(0);
       salaryTotalOut.set(0);
       while (unit !== 0) {
@@ -447,12 +447,12 @@ export class CAIPlayer extends CPlayer {
     /** Return a rival non-Cadillac unit within 30 cells of the HQ, or null. */
     findIntruderNearHq(): any {
       const objList = this.world.getCategoryList(1);
-      let unit: any = objList.seek(4, 0);
+      let unit = objList.seek(4, 0);
       const hq = this.findHeadquarters();
       if (hq === 0) {
         return 0;
       }
-      let intruder: any = 0;
+      let intruder = 0;
       // [ebp-4]: float local written by the HQ's slot +0x100 (stores through s0 and returns s0)
       const distOut = localRef(0);
       while (unit !== 0) {
@@ -490,10 +490,10 @@ export class CAIPlayer extends CPlayer {
       const salaryTotal = localRef(0);
       // sub_461f88, ret 0xc
       const strength = this.measureArmyStrength(this, thugCount, salaryTotal);
-      let incomeGap: any = 0x540be400;
+      let incomeGap = 0x540be400;
       // The dwords 4 and 0 stay on the stack and are the stack args of the list call [edx] (§7a stack-sharing).
       const objList = this.world.getCategoryList(2);
-      let esi: any = objList.seek(4, 0);
+      let esi = objList.seek(4, 0);
       if (esi !== 0) {
         // pointer to isOutgunned (+0x1e0), register-local
         const halfStrength = ((strength | 0) / 2) | 0;
@@ -520,7 +520,7 @@ export class CAIPlayer extends CPlayer {
       }
       this.intruderTarget = this.findIntruderNearHq();
       esi = this.getCash();
-      let res: any = this.chooseRecruitType();
+      let res = this.chooseRecruitType();
       if (res !== 0) {
         // (cmp [ebx+0x1e0],0; je 0x462189; cmp [ebx+0x218],0; jne 0x462192)
         if ((this.isOutgunned !== 0 && this.aiParams[2] !== 0) || this.aiParams[10] !== 0) {
@@ -572,7 +572,7 @@ export class CAIPlayer extends CPlayer {
       } else if (this.rivalTarget !== 0) {
         this.isAttackingRival = 1;
       }
-      let took: any = false;
+      let took = false;
       if (this.aiParams[10] !== 0) {
         res = (strength - i16(thugCount.get())) | 0;
         if (res >= 0xc) {
@@ -603,7 +603,7 @@ export class CAIPlayer extends CPlayer {
       shares[2] = toFloat32(fromInt32(this.aiParams[7]));
       shares[3] = toFloat32(fromInt32(this.aiParams[8]));
       shares[4] = toFloat32(fromInt32(this.aiParams[9]));
-      let cmd: any = new CCommand_Id26().initCommandId26(this.world, shares);   // decision X2 (ctor sub_4287f0 = CCommand_Id26)
+      let cmd = new CCommand_Id26().initCommandId26(this.world, shares);   // decision X2 (ctor sub_4287f0 = CCommand_Id26)
       const issuerId = this.getObjectId();
       cmd.setIssuingPlayerId(issuerId);
       return this.world.issueCommand(cmd);
@@ -631,10 +631,10 @@ export class CAIPlayer extends CPlayer {
       const timeD = new CPtr();                 // [ebp-0xc]
       const dueD = new CPtr();                 // [ebp-0x8]
       super.onAddedToWorld();                                    // CPlayer slot 0x24
-      let time: any = this.world.copyGameTimeTo(timeA).getValue();
-      let interval: any = getBaseTimeInterval();
+      let time = this.world.copyGameTimeTo(timeA).getValue();
+      let interval = getBaseTimeInterval();
       time = (time + interval) | 0;
-      let dueTime: any = dueA.setValue(time).value;
+      let dueTime = dueA.setValue(time).value;
       this.world.scheduleEvent(this, 0x44d, dueTime);
       time = this.world.copyGameTimeTo(timeB).getValue();
       interval = getBaseTimeInterval();
@@ -674,8 +674,8 @@ export class CAIPlayer extends CPlayer {
       switch (eventIdx) {
         case 0: {
           this.orderIdleUnits();
-          let time: any = this.world.copyGameTimeTo(timeA).getValue();
-          let interval: any = getBaseTimeInterval();
+          let time = this.world.copyGameTimeTo(timeA).getValue();
+          let interval = getBaseTimeInterval();
           interval = Math.imul(3, interval);
           time = (time + interval) | 0;
           const dueTime = dueA.setValue(time).value;
@@ -684,8 +684,8 @@ export class CAIPlayer extends CPlayer {
         }
         case 1: {
           this.executePlan();
-          let time: any = this.world.copyGameTimeTo(timeB).getValue();
-          let interval: any = getBaseTimeInterval();
+          let time = this.world.copyGameTimeTo(timeB).getValue();
+          let interval = getBaseTimeInterval();
           interval = Math.imul(3, interval);
           time = (time + interval) | 0;
           const dueTime = dueB.setValue(time).value;
@@ -694,8 +694,8 @@ export class CAIPlayer extends CPlayer {
         }
         case 2: {
           this.updatePlan();
-          let time: any = this.world.copyGameTimeTo(timeC).getValue();
-          let interval: any = getBaseTimeInterval();
+          let time = this.world.copyGameTimeTo(timeC).getValue();
+          let interval = getBaseTimeInterval();
           interval = Math.imul(3, interval);
           time = (time + interval) | 0;
           const dueTime = dueC.setValue(time).value;
@@ -803,7 +803,7 @@ export class CAIPlayer extends CPlayer {
       CPlayer.prototype.setBribeShare.call(this, 2, 0);
       CPlayer.prototype.setBribeShare.call(this, 3, 0);
       CPlayer.prototype.setBribeShare.call(this, 4, Math.fround(0.2));     // float32 bits 0x3e4ccccd = 0.2f
-      let i: any = 0;
+      let i = 0;
       do {
         this.aiParams[i16(i)] = 0;
         i = (i + 1) & 0xffff;

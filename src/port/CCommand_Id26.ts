@@ -18,7 +18,7 @@ export class CCommand_Id26 extends CCommand {
       if (!player) {
         return 1;
       }
-      let i: any = 0;                            // upper 16 bits stay 0; bx = loop index
+      let i = 0;                            // upper 16 bits stay 0; bx = loop index
       // re-read through [edi] each iteration
       do {
         const idx = (i << 16) >> 16;
@@ -60,7 +60,7 @@ export class CCommand_Id26 extends CCommand {
       this.initCommand(world);                 // CCommand ctor(world)
       setClass(this, CCommand_Id26);
       CCommand.prototype.allocArgLists.call(this, 0, 0, 5);              // AllocBuffers n14=0, n18=0, n1c=5
-      let i: any = 0;
+      let i = 0;
       // re-read through [esi] each iteration
       do {
         const idx = (i << 16) >> 16;        // index; shl 2 @0x428827 = float stride

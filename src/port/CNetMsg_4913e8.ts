@@ -16,11 +16,11 @@ export class CNetMsg_4913e8 extends CNetMsgBase {
     // [lo16(+0x8)..lo16(+0xc)] x [hi16(+0x8)..hi16(+0xc)] (signed words). Returns 1 once the count reaches
     // word +0x14, else 0.
     isEpisodeEndMet(world: any): any {
-      let count: any = 0;
+      let count = 0;
       // (ret 4: pops only the 0 pushed at 0x463ced). The dwords 4 and 0 (pushed at 0x463ceb/0x463ce9) stay on the
       // stack and are the stack args of the list call [edx] at 0x463cfd (§7a stack-sharing).
       const objList = world.getCategoryList(0);
-      let obj: any = objList.seek(4, 0);
+      let obj = objList.seek(4, 0);
       if (obj === 0) {
         return 0;
       }
@@ -28,7 +28,7 @@ export class CNetMsg_4913e8 extends CNetMsgBase {
         const pos = obj.getPosition();
         if (obj.getKind() === 0) {
           if (obj.getOwner() === this.player) {
-            let pass: any = 0;
+            let pass = 0;
             if (obj.getIllegalKind() === this.illegalKind) {
               pass = 1;
             } else {

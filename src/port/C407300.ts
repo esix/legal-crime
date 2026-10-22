@@ -50,9 +50,9 @@ export class C407300 {
     // (detaching it from the primary surface first). Returns the last eax (see return comment).
     /** Releases the credits and button surfaces and the palette. */
     releaseSurfaces(): any {
-      let res: any = G.data_477994.getPrimarySurface();
+      let res = G.data_477994.getPrimarySurface();
       const primarySurf = res;
-      let surf: any = this.backgroundSurface;
+      let surf = this.backgroundSurface;
       if (surf !== 0) {
         res = surf.release();
         this.backgroundSurface = 0;
@@ -124,7 +124,7 @@ export class C407300 {
       //                     call sub_407830; add esp, 0x10.
       // The caller pushes 4 slots (sub_407830 reads only [ebp+0x8] and [ebp+0xc]); all pushed values are passed
       // literally (_abi.json sub_407830 params s0..s3, §7a).
-      let surf: any = ddLoadBitmap(directDraw, 0x476844, 0, 0);
+      let surf = ddLoadBitmap(directDraw, 0x476844, 0, 0);
       this.backgroundSurface = surf;
       if (surf !== 0) {
         // "Pics\CreditBu.bmp", _globals.md
@@ -168,7 +168,7 @@ export class C407300 {
       if (this.buttonSurface === 0) {
         return this;
       }
-      let hr: any;
+      let hr;
       for (;;) {
         hr = backBuffer.bltFast(0, 0, this.backgroundSurface, blitRect, 0);
         if (hr === 0) break;
@@ -207,7 +207,7 @@ export class C407300 {
     /** If the point is on the button, plays a sound, shows it pressed and returns 1; else 0. */
     handleClick(x: any, y: any): any {
       const primarySurf = G.data_477994.getPrimarySurface();
-      let coord: any = lo16u(y);
+      let coord = lo16u(y);
       if (coord <= 0x21c) {
         return 0;
       }
@@ -240,8 +240,8 @@ export class C407300 {
     // Sets +0xc to 0 inside the button box, else -1; plays sound 9 when it changes to the button. Returns this.
     /** Sets the hovered-button state from the point, playing a sound when entering the button. */
     handleMouseMove(x: any, y: any): any {
-      let hovered: any = -1;
-      let coord: any = lo16u(y);
+      let hovered = -1;
+      let coord = lo16u(y);
       if (coord > 0x21c && coord < 0x246) {
         coord = lo16u(x);
         if (coord > 0x12c && coord < 0x1f4) {
@@ -259,8 +259,8 @@ export class C407300 {
     // Restore surfaces. __thiscall: ecx = this (@0x4077c5), plain `ret` (0x4077f0). No NULL checks on the surfaces.
     /** Restores both DirectDraw surfaces and reloads the bitmaps when both succeed. */
     restoreSurfaces(): any {
-      let surf: any = this.backgroundSurface;
-      let hr: any = surf.restore();
+      let surf = this.backgroundSurface;
+      let hr = surf.restore();
       if (hr === 0) {
         surf = this.buttonSurface;
         hr = surf.restore();

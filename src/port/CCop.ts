@@ -135,12 +135,12 @@ export class CCop extends CMobileObject {
         return this;
       }
       const x_1 = lo16s(this.mobileCellPos);
-      let cellX: any = lo16s(x_1 - 0xc);
+      let cellX = lo16s(x_1 - 0xc);
       if ((x_1 + 0xc) < cellX) {
         return this;
       }
-      let cellY: any = 0;                           // [ebp-0x1e], written at 0x423cda before its first use
-      let xEnd: any;
+      let cellY = 0;                           // [ebp-0x1e], written at 0x423cda before its first use
+      let xEnd;
       do {
         const y_1 = hi16s(this.mobileCellPos);
         cellY = lo16s(y_1 - 0xc);
@@ -183,7 +183,7 @@ export class CCop extends CMobileObject {
     // Original: sub_423e20 at 0x423e20
     // Vtable slot +0x10 of 0x480858; `ret 8` (0x423e5e). _abi.json: params [ecx, s0, s1] (s1 never read).
     drawInfoPanel(surface: any, shiftHeld: any): any {
-      let i: any = 0;
+      let i = 0;
       do {
         // not read by sub_437760, _abi.json
         clearGameHudButton(i);

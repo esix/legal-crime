@@ -37,7 +37,7 @@ export class CInfoWindow {
       // UNVERIFIED: original can overflow title (+0x8) (char[0x100]) here (unbounded strcpy; X8)
       strcpy(this.title, title);
       //   do { byte [ebx] = 0; ebx += 0x51; } while (esi > ebx)  (unsigned ja) → lines 0..9, byte 0 of each
-      let lineIdx: any = 0;                                        // line index k: ebx = edi + 0x108 + k*0x51
+      let lineIdx = 0;                                        // line index k: ebx = edi + 0x108 + k*0x51
       do {
         this.bodyLines[lineIdx][0] = 0;
         lineIdx = lineIdx + 1;
@@ -67,11 +67,11 @@ export class CInfoWindow {
         // [ebp-0x1014]: char[0x1000] stack buffer (only byte 0 is written before sub_468006 fills it).
         // UNVERIFIED: the bytes past what sub_468006 writes are stack garbage in the original; zero here.
         const sectionBuf = new Int8Array(0x1000);
-        let rowOff: any = 0;                                   // row pointer; here: row byte offset
-        let rowBase: any = 0;                                      // row byte offset r*0x48
-        let keyPtr: any = 0x48dcf4;                             // key char* table, read-only
+        let rowOff = 0;                                   // row pointer; here: row byte offset
+        let rowBase = 0;                                      // row byte offset r*0x48
+        let keyPtr = 0x48dcf4;                             // key char* table, read-only
         do {
-          let pos: any = 0;
+          let pos = 0;
           do {
             const lineBuf = new Uint8Array(0x100);          // operator new(0x100) @0x447b0a: raw buffer
             G.data_4e341c[(rowBase + pos) / 0x48 | 0][((rowBase + pos) % 0x48) >> 2] = lineBuf;
@@ -82,7 +82,7 @@ export class CInfoWindow {
           //                     call sub_468006; add esp, 0x10 @0x447b5b
           readEpisodeSection(0x48dd4e, ro_u32(keyPtr), sectionBuf, 0x1000);
           pos = 0;
-          let cellOff: any = rowOff;
+          let cellOff = rowOff;
           const rowEnd = rowOff + 0x48;
           do {
             // add esp, 8 @0x447b72
@@ -116,7 +116,7 @@ export class CInfoWindow {
     // Cleanup. __thiscall: ecx = this (ebx @0x447bf8), plain `ret`. Releases the surface at +0x0 and zeroes it.
     /** Releases the window's bitmap surface and clears it. */
     releaseSurface(): any {
-      let res: any = this.surface;
+      let res = this.surface;
       if (res !== 0) {
         res = res.release();
         this.surface = 0;
@@ -130,7 +130,7 @@ export class CInfoWindow {
     /** Loads the window bitmap; returns 1 on success, 0 on failure. */
     openInfoWindow(unused1: any): any {
       G.data_477994.getPrimarySurface();
-      let loaded: any = this.loadWindowBitmap();
+      let loaded = this.loadWindowBitmap();
       // inc eax  → CF = (eax == 0)
       loaded = (loaded === 0) ? 0 : 1;
       return loaded;
@@ -179,7 +179,7 @@ export class CInfoWindow {
       if (this.surface === 0) {
         return backBuffer;
       }
-      let hr: any;
+      let hr;
       for (;;) {
         hr = backBuffer.bltFast(0xc8, 0x96, this.surface, srcRect, 0);
         if (hr === 0) break;
@@ -246,8 +246,8 @@ export class CInfoWindow {
       }
       if (this.tipIndex === -1) {
         // line k at ebx = k*0x51
-        let lineIdx: any = 0;                                    // line index k; C offset k*0x51
-        let lineY: any = 0xb4;
+        let lineIdx = 0;                                    // line index k; C offset k*0x51
+        let lineY = 0xb4;
         for (;;) {
           if (this.bodyLines[lineIdx][0] !== 0) {
             drawShadowedTextAligned(hdcRef.get(), this.bodyLines[lineIdx], 0xd2, lineY, 0x17c, 3, 0);
@@ -257,8 +257,8 @@ export class CInfoWindow {
           if (uge(lineIdx * 0x51, 0x32a)) break;
         }
       } else {
-        let colOff: any = 0;                                    // column byte offset j*4
-        let tipY: any = 0xb4;
+        let colOff = 0;                                    // column byte offset j*4
+        let tipY = 0xb4;
         do {
           // UNVERIFIED: a tip index outside 0..20 reads outside the TIPTEXT table in the original (no range check).
           const tipLine = G.data_4e341c[this.tipIndex][colOff >> 2];

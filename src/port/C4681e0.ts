@@ -67,7 +67,7 @@ export class C4681e0 {
       // UNVERIFIED: original can overflow szFile here (X8: unbounded sprintf of registry path + file name)
       sprintf(filePath, 0x49ef8b, videoDir, this.fileName);
       // thunk → MCIWndCreateA
-      let eax: any = MCIWndCreateA(parentHwnd, hInstance, 0x10a, filePath);
+      let eax = MCIWndCreateA(parentHwnd, hInstance, 0x10a, filePath);
       this.hwnd = eax;
       // sprintf 4 slots + MCIWndCreateA 4 slots, both cdecl
       // [ebp-0x220] RECT: +0x0 left [ebp-0x220], +0x4 top [ebp-0x21c], +0x8 right [ebp-0x218], +0xc bottom [ebp-0x214]
@@ -80,7 +80,7 @@ export class C4681e0 {
       //                     mov word [ebp-0x8], ax  — only the low 16 bits of the difference are kept
       const width = lo16s((blitRect.field_0x8 - blitRect.field_0x0) | 0);    // word [ebp-0x8] (nWidth)
       // sar eax → signed /2 truncating toward zero
-      let ecx: any = (width / 2) | 0;
+      let ecx = (width / 2) | 0;
       eax = (0x190 - ecx) | 0;
       const winX = lo16s(eax);
       ecx = 0x12c;

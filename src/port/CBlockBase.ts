@@ -53,7 +53,7 @@ export class CBlockBase extends CStaticObject {
       const timeBuf = new CPtr();    // [ebp-0x14] stack CPtr (decision X2 / X3)
       const zeroBuf = new CPtr();    // [ebp-0x10] stack CPtr
       const copyBuf = new CPtr();     // [ebp-0xc] stack CPtr
-      let rc: any = building.getOwner();
+      let rc = building.getOwner();
       if (rc === 0) {
         return rc;
       }
@@ -62,7 +62,7 @@ export class CBlockBase extends CStaticObject {
       if (rc === 0) {
         return rc;
       }
-      let edi: any = building.getOwner();
+      let edi = building.getOwner();
       rc = edi.getObjectId();
       const ownerId = lo16s(rc);
       const records = this.collectorRecords;
@@ -72,7 +72,7 @@ export class CBlockBase extends CStaticObject {
         return rc;
       }
       edi = new CRefItem_47cf20().initRefItem47cf20();
-      let collector: any = new CCharacter();
+      let collector = new CCharacter();
       const owner = building.getOwner();     // sub_42a150 4th slot
       // sub_42a150 3rd slot
       const hqOwner = building.getOwner();
@@ -80,7 +80,7 @@ export class CBlockBase extends CStaticObject {
       const spawnCell = this.world.findFreeRoadCellNearObject(hq);
       collector = collector.initCharacter(this.world, spawnCell, 7, owner);
       this.world.registerObject(collector);
-      let command: any = new CCommand_483dc0().initCommand483dc0(this.world, this, collector);
+      let command = new CCommand_483dc0().initCommand483dc0(this.world, this, collector);
       const gameTime = this.world.copyGameTimeTo(timeBuf).value;
       this.world.scheduleEvent(command, 1, gameTime);
       // (X9: if operator new(0x18) returned NULL the original writes through NULL here)
@@ -99,7 +99,7 @@ export class CBlockBase extends CStaticObject {
     // vtable slot +0x17c. __thiscall (ecx = this), 1 stack slot (ret 4 @0x41fd9b): s0 = object.
     /** Removes the player's collector record from the block's list. */
     removeCollectorEntry(player: any): any {
-      let result: any = player.getObjectId();
+      let result = player.getObjectId();
       const records = this.collectorRecords;
       result = records.containsObjectId(result);
       if (result !== 0) {
@@ -116,11 +116,11 @@ export class CBlockBase extends CStaticObject {
       const resultBuf = new CPtr();     // [ebp-0x8] stack CPtr
       const records = this.collectorRecords;
       // CObList_Block iterate, op 4 = first
-      let record: any = records.seek(4, 0);
+      let record = records.seek(4, 0);
       if (record === 0) {
         return record;
       }
-      let collectorId: any;
+      let collectorId;
       for (;;) {
         collectorId = collector.getObjectId();
         if ((collectorId & 0xffff) === (record.field_0xa & 0xffff)) {
@@ -143,11 +143,11 @@ export class CBlockBase extends CStaticObject {
     onCollectorStarted(collector: any): any {
       const records = this.collectorRecords;
       // CObList_Block iterate, op 4 = first
-      let record: any = records.seek(4, 0);
+      let record = records.seek(4, 0);
       if (record === 0) {
         return record;
       }
-      let collectorId: any;
+      let collectorId;
       for (;;) {
         collectorId = collector.getObjectId();
         if ((collectorId & 0xffff) === (record.field_0xa & 0xffff)) {
@@ -173,7 +173,7 @@ export class CBlockBase extends CStaticObject {
       }
       const records = this.collectorRecords;
       // CObList_Block iterate, op 4 = first
-      let record: any = records.seek(4, 0);
+      let record = records.seek(4, 0);
       if (record === 0) {
         return 1;
       }
@@ -202,17 +202,17 @@ export class CBlockBase extends CStaticObject {
       const nextWakeBuf = new CPtr();     // [ebp-0xc] stack CPtr
       const records = this.collectorRecords;
       // CObList_Block iterate, op 4 = first
-      let record: any = records.seek(4, 0);
+      let record = records.seek(4, 0);
       if (record !== 0) {
         do {
           // X1: dword push of the 16-bit item field (i32-arg16 in _layouts.json); passed as the narrow field.
           const owner = this.world.getObjectById(record.field_0x8);
           // X1: dword push of the 16-bit item field (i32-arg16 in _layouts.json); passed as the narrow field.
-          let collector: any = this.world.getObjectById(record.field_0xa);
+          let collector = this.world.getObjectById(record.field_0xa);
           if (owner === 0 || !owner.isAlive()) {
             records.removeCurrent();         // remove cursor item
           } else {
-            let skip: any = false;
+            let skip = false;
             if (collector !== 0) {
               if (collector.isAlive()) {
                 skip = true;
@@ -235,7 +235,7 @@ export class CBlockBase extends CStaticObject {
                 const spawnCell = this.world.findFreeRoadCellNearObject(hq);
                 collector = collector.initCharacter(this.world, spawnCell, 7, owner);
                 this.world.registerObject(collector);
-                let command: any = new CCommand_483dc0().initCommand483dc0(this.world, this, collector);
+                let command = new CCommand_483dc0().initCommand483dc0(this.world, this, collector);
                 const now = this.world.copyGameTimeTo(schedNowBuf).field_0x0;
                 this.world.scheduleEvent(command, 1, now);
                 const collectorId = collector.getObjectId();
@@ -289,7 +289,7 @@ export class CBlockBase extends CStaticObject {
         const durPtr1 = new CPtr();  // [ebp-0x2c] stack CPtr
         const endPtr1 = new CPtr();  // [ebp-0x28] stack CPtr
         const outPtr1 = new CPtr();  // [ebp-0x24] stack CPtr
-        let minutes: any = getMinutesPerWeek();
+        let minutes = getMinutesPerWeek();
         minutes = (minutes + minutes) | 0;
         // sub_402d20 2nd slot
         const duration = durPtr1.setValue(minutes).field_0x0;
@@ -385,7 +385,7 @@ export class CBlockBase extends CStaticObject {
     // (grid-cell occupant: vt+0xc == 1 classes only; blocks return 0 via sub_420970), 0x402f56/0x40300e (dead, X6).
     /** Returns the block's cell rectangle {x0,x1,y0,y1} as two packed dwords. */
     getBlockRect(): any {
-      let eax: any = this;
+      let eax = this;
       const rangeY = eax.cellRangeY;
       eax = eax.cellRangeX;
       return [eax, rangeY];
@@ -414,7 +414,7 @@ export class CBlockBase extends CStaticObject {
       // last push 0). Stack sharing: the push 4 (0x41feff) and push 0 (0x41fefd) stay on the stack and become
       // the two slots of the [vt+0x0] call at 0x41ff14.
       const list = this.world.getCategoryList(0);
-      let obj: any = list.seek(4, 0);   // iterate, op 4 = first
+      let obj = list.seek(4, 0);   // iterate, op 4 = first
       if (obj === 0) {
         return 0;
       }

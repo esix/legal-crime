@@ -202,8 +202,8 @@ export class CGameScreen {
       this.tooltipButtonIndex = -1;
       // table of {int32 x, int32 y}, 8 bytes
       // pops the three sub_46b8e8 calls' 15 slots
-      let i: any = 0;
-      let posTable: any = 0x476b18;
+      let i = 0;
+      let posTable = 0x476b18;
       do {
         this.hudButtons[i].setIdAndRect(i, ro_i32(posTable), ro_i32(posTable + 4), 0x2b, 0x2b);
         posTable = posTable + 8;
@@ -241,7 +241,7 @@ export class CGameScreen {
       this.colorTable[8] = 0xfb;
       this.colorTable[9] = 0xfd;
       this.isMinimapTerrainReady = 0;
-      let value: any = G.data_477994.getConfig().getViewInset();
+      let value = G.data_477994.getConfig().getViewInset();
       this.mapViewLeft = value | 0;
       this.mapViewTop = ((value | 0) / 2) | 0;
       this.mapViewWidth = (0x320 - ((this.mapViewLeft + this.mapViewLeft) | 0)) | 0;
@@ -299,11 +299,11 @@ export class CGameScreen {
       const primarySurface = G.data_477994.getPrimarySurface();
       this.selectOnly(0);
       // jmp 0x409b44. ebx walks the elements
-      let k: any = 0;                                          // element index of ebx in +0x948
+      let k = 0;                                          // element index of ebx in +0x948
       do {
         const group = this.unitGroups[k];
         // CObList vt+0x0
-        let item: any = group.seek(4, 0);
+        let item = group.seek(4, 0);
         if (item !== 0) {
           do {
             group.removeCurrent();                         // CObList vt+0xc
@@ -314,13 +314,13 @@ export class CGameScreen {
       } while (k < 10);                                   // cmp [ebp-0x54] (this+0xa10), ebx
       G.data_477994.setCursor(0);
       G.data_477994.loadSoundSlots(0);
-      let soundId: any = 0;
+      let soundId = 0;
       do {
         G.data_477994.stopSound(soundId);
         soundId = soundId + 1;
       } while (ult(soundId, 0xcd));
       G.data_477994.setFocusedWidget(0);
-      let obj: any = this.infoWindow;
+      let obj = this.infoWindow;
       if (obj !== 0) {
         if (obj !== 0) {
           obj.releaseSurface();                                // CInfoWindow cleanup
@@ -431,7 +431,7 @@ export class CGameScreen {
     toggleObjectSelection(object: any): any {
       // CObList vt+0x0
       const selection = this.selectionList;
-      let obj: any = selection.seek(4, 0);
+      let obj = selection.seek(4, 0);
       if (obj !== 0 && object !== obj) {
         do {
           obj = selection.seek(5, 0);
@@ -455,7 +455,7 @@ export class CGameScreen {
     // sprite set's animation counter (sub_414ca0).
     /** Every 250 ms sets the redraw flag and advances the sprite set's animation counter. */
     tickSpriteAnimation(): any {
-      let retVal: any = readTickCount();
+      let retVal = readTickCount();
       const now = retVal;
       if (((this.lastAnimTick + 0xfa) | 0) < (now | 0)) {
         this.isAnimFrameDue = 1;
@@ -475,15 +475,15 @@ export class CGameScreen {
     // [ebp+4*s0-0x20]; that cannot be represented here (callers pass the +0x8a8 slot index).
     /** Rescales the five budget sliders to total 100% around the changed one; optionally stores them. */
     rebalanceSliders(changedIndex: any, pushToWorld: any): any {
-      let retVal: any = 0;                                        // eax tracked for the return value only
-      let sw: any;
-      let st: any;
-      let total: any = toFloat32(fromInt32(0));
+      let retVal = 0;                                        // eax tracked for the return value only
+      let sw;
+      let st;
+      let total = toFloat32(fromInt32(0));
       const percents = [0, 0, 0, 0, 0];                     // float[5] at [ebp-0x24]; every entry is written by the first loop
-      let remaining: any = 0;                                     // [ebp-0x10]
-      let shareBefore: any = 0;                                      // [ebp-0xc]
-      let shareAfter: any = 0;                                      // [ebp-0x8]
-      let i: any = 0;
+      let remaining = 0;                                     // [ebp-0x10]
+      let shareBefore = 0;                                      // [ebp-0xc]
+      let shareAfter = 0;                                      // [ebp-0x8]
+      let i = 0;
       do {
         retVal = this.sliderValues[i] | 0;
         if (retVal < ro_i32(0x476d0c)) {
@@ -569,7 +569,7 @@ export class CGameScreen {
       }
       total = toFloat32(fromInt32(0));
       // loop while ebx < &[ebp-0x10] (unsigned jb) → entries 0..4
-      for (let k: any = 0; k < 5; k++) {
+      for (let k = 0; k < 5; k++) {
         total = toFloat32(add(fromDouble(percents[k]), fromDouble(total)));
       }
       retVal = 4;
@@ -668,7 +668,7 @@ export class CGameScreen {
         screenX.set(0);
       }
       // map W, ax
-      let limit: any = i16(this.world.getMapWidth());
+      let limit = i16(this.world.getMapWidth());
       // map H, ax
       limit = (limit + i16(this.world.getMapHeight())) | 0;
       limit = Math.imul(limit, ro_i32(0x476b10));
@@ -734,7 +734,7 @@ export class CGameScreen {
       surfDesc.field_0x68 = 0x40;
       surfDesc.field_0x8 = 0xc8;
       surfDesc.field_0xc = 0xc8;
-      let retVal: any = directDraw.createSurface(surfDesc, ref(this, 'field_0x8'), 0);
+      let retVal = directDraw.createSurface(surfDesc, ref(this, 'field_0x8'), 0);
       if (retVal !== 0) {
         return 0;
       }
@@ -743,10 +743,10 @@ export class CGameScreen {
         return 0;
       }
       // pops 1 slot: the 4 @0x40a1bb
-      let list: any = this.world.getCategoryList(4);
+      let list = this.world.getCategoryList(4);
       // call [[edi]] (CObList vt+0x0). Stack-sharing (_abi.md §8, sim): its two
       // arguments are the leftover pushes 0x40a1b9 (4) and 0x40a1b7 (0).
-      let first: any = list.seek(4, 0);
+      let first = list.seek(4, 0);
       if (first === 0) {
         // pops the 3 @0x40a1da
         list = this.world.getCategoryList(3);
@@ -774,7 +774,7 @@ export class CGameScreen {
       const backBuffer = G.data_477994.getBackBuffer();
       const localPlayer = this.world.getLocalPlayer();
       const netIncome = localPlayer.getNetIncome();
-      let tmp: any = localPlayer.getCash();
+      let tmp = localPlayer.getCash();
       // [ebp-0x38] RECT: +0x0 left [ebp-0x38], +0x4 top [ebp-0x34], +0x8 right [ebp-0x30], +0xc bottom [ebp-0x2c]
       const barRect = zeroInit({}, 'W32_RECT');            // stack-local SDK struct
       barRect.field_0x4 = 0x2b;
@@ -782,7 +782,7 @@ export class CGameScreen {
       barRect.field_0x0 = 0x10;
       barRect.field_0xc = 0x3f;
       this.sprites.setClipRect(ro_i32(0x476bc8), ro_i32(0x476bcc), ro_i32(0x476bd0), ro_i32(0x476bd4));
-      let barWidth: any = this.sliderValues[0];
+      let barWidth = this.sliderValues[0];
       if (barWidth > 0) {
         barRect.field_0x8 = (barRect.field_0x0 + barWidth) | 0;
         if (barRect.field_0x8 > 0x94) {
@@ -830,7 +830,7 @@ export class CGameScreen {
       // [ebp-0x90] HDC: stack-uninitialised in the original, but read only after GetDC returned DD_OK (0x40a47c test eax,eax;
       // jne 0x40a657 returns), which stores the HDC through it.
       const hdcRef = localRef(0);
-      let res: any = backBuffer.getDC(hdcRef);
+      let res = backBuffer.getDC(hdcRef);
       if (res !== 0) {
         return res;
       }
@@ -849,21 +849,21 @@ export class CGameScreen {
       }
       drawShadowedText(hdcRef.get(), textBuf, 0x258, 0x18a, 0x69, 2, 2);
       const brush = CreateSolidBrush(0x200ff00);
-      let i: any = 1;
+      let i = 1;
       tmp = 0x476c14;                                     // +0xc dword of slider table entry 1
-      let scalePtr: any = 0x476d70;
+      let scalePtr = 0x476d70;
       const favourOut = localRef(0);                         // [ebp-0x10] float out-param of vt+0xc0
       const favourOut2 = localRef(0);                          // [ebp-0xc] float out-param of vt+0xc0
-      let excess: any = 0;                                     // [ebp-0x18] double
-      let maxWidth: any;                                         // [ebp-0x24] int32 bar width
+      let excess = 0;                                     // [ebp-0x18] double
+      let maxWidth;                                         // [ebp-0x24] int32 bar width
       do {
         barRect.field_0x0 = (ro_i32(tmp - 0xc) + 1) | 0;
         barRect.field_0x4 = (ro_i32(tmp) + -0x3) | 0;
         maxWidth = ((ro_i32(tmp - 0x4) - ro_i32(tmp - 0xc)) + -0x16) | 0;
         // returns the out-param pointer
-        let r: any = localPlayer.getFavourPoints(favourOut, i);
+        let r = localPlayer.getFavourPoints(favourOut, i);
         // DE F9: st1 = st1 / st0
-        let st0: any = mul(div(sqrt(fromDouble(r.get())), fromDouble(ro_f64(scalePtr))), fromInt32(maxWidth));
+        let st0 = mul(div(sqrt(fromDouble(r.get())), fromDouble(ro_f64(scalePtr))), fromInt32(maxWidth));
         barWidth = crtFtol(st0);                            // ST0 → int32, chop
         if (barWidth > maxWidth) {
           r = localPlayer.getFavourPoints(favourOut2, i);
@@ -902,9 +902,9 @@ export class CGameScreen {
     /** Draws player report, blood meter, small buttons, and with a selection the frame and large buttons. */
     drawCommandPanel(): any {
       const backBuffer = G.data_477994.getBackBuffer();
-      let shiftHeld: any = 0;
-      let tmp: any = this.world.getLocalPlayer();
-      let res: any = GetKeyState(0x10);
+      let shiftHeld = 0;
+      let tmp = this.world.getLocalPlayer();
+      let res = GetKeyState(0x10);
       res = lo16s(res) >>> 16;
       if (lo16u(res) !== 0) {
         shiftHeld = 1;
@@ -960,7 +960,7 @@ export class CGameScreen {
           } else {
             //   loop: push dword [esi]; ecx = ebx; call sub_402070; add ebx, 0x78; cmp [ebp-0x8], ebx; jbe 0x40a84c
             //   (12 elements from +0x2f0 = hudButtons (+0x20)[6..17]; this->+0x1c is re-read every pass)
-            let k: any = 0;
+            let k = 0;
             do {
               this.hudButtons[6 + k].drawIcon(this.sprites);
               k = k + 1;
@@ -979,7 +979,7 @@ export class CGameScreen {
         }
       }
       //   loop: push 0; ecx = ebx; call sub_414d60; add ebx, 0x78; cmp esi, ebx; ja 0x40a898 (12 elements from +0x2f0 = hudButtons (+0x20)[6..17])
-      let k: any = 0;
+      let k = 0;
       do {
         res = this.hudButtons[6 + k].setPressed(0);
         k = k + 1;
@@ -1068,13 +1068,13 @@ export class CGameScreen {
       const progressOut = localRef(0);                          // [ebp-0x4] float out-param of vt+0x80
       let bgBrush: any = 0;                                     // [ebp-0x28] HBRUSH
       let barBrush: any = 0;                                     // [ebp-0x24] HBRUSH
-      let progress: any = 0;                                      // [ebp-0x8] float32
+      let progress = 0;                                      // [ebp-0x8] float32
       let ecx: any = 0;
-      let fmt: any = 0;
+      let fmt = 0;
       let r: any = 0;
       let d: any = 0;
       // (image: 0x40b07f, 0x40b0ab, 0x40b0d7, 0x40aa98, 0x40b07f)
-      let pc: any = ugt(ebx, 0x4) ? 0x40aa98 : ro_u32(0x476db0 + Math.imul(ebx, 4));
+      let pc = ugt(ebx, 0x4) ? 0x40aa98 : ro_u32(0x476db0 + Math.imul(ebx, 4));
       for (;;) {
         switch (pc) {
           case 0x40aa98:
@@ -1567,22 +1567,22 @@ export class CGameScreen {
     /** Draws visible map blocks, selected objects, marker animation, group numbers and rubber band. */
     drawMapView(): any {
       const backBuf = G.data_477994.getBackBuffer();
-      let edx: any = this.mapViewTop;
+      let edx = this.mapViewTop;
       const clipTop = edx;
       const clipBottom = (edx + this.mapViewHeight) | 0;
       edx = this.mapViewLeft;
       const clipLeft = edx;
       const clipRight = (edx + this.mapViewWidth) | 0;
       this.sprites.setClipRect(clipLeft, clipTop, clipRight, clipBottom);
-      let stepX: any = 0;
+      let stepX = 0;
       edx = this.scrollY;
       const viewTopY = edx;
       edx = (edx + this.mapViewHeight) | 0;
-      let eax: any = (ro_i32(0x476b14) - irem32(edx, ro_i32(0x476b14), 0x40b996)) | 0;
+      let eax = (ro_i32(0x476b14) - irem32(edx, ro_i32(0x476b14), 0x40b996)) | 0;
       edx = (edx + eax) | 0;
       edx = (edx + ro_i32(0x476b04)) | 0;
       const endY = edx;
-      let esi: any = this.scrollX;
+      let esi = this.scrollX;
       const viewLeftX = esi;
       esi = (esi + this.mapViewWidth) | 0;
       eax = ro_i32(0x476b00);
@@ -1595,7 +1595,7 @@ export class CGameScreen {
       edx = (edx - eax) | 0;
       edx = (edx - ro_i32(0x476b08)) | 0;
       const endX = edx;
-      let edi: any = viewTopY;
+      let edi = viewTopY;
       edi = (edi - irem32(edi, ro_i32(0x476b14), 0x40b9fc)) | 0;
       edi = (edi - ro_i32(0x476b0c)) | 0;
       const posY = localRef(edi);
@@ -1607,7 +1607,7 @@ export class CGameScreen {
       if (posY.get() <= endY) {
         // read through below
         do {
-          let cell: any = rowCell.get();
+          let cell = rowCell.get();
           if (stepX === 0) {
             rowCell.set(setLo16(rowCell.get(), lo16u(rowCell.get()) + 1));
           } else {
@@ -1616,7 +1616,7 @@ export class CGameScreen {
           // the dword only ever holds 0/1, so the low-byte xor is the dword xor
           stepX = setByteN(stepX, 0, byteN(stepX, 0) ^ 1);
           this.cellToScreen(cell, posX, posY);
-          let drawY: any = (((posY.get() - this.scrollY) | 0) + this.mapViewTop) | 0;
+          let drawY = (((posY.get() - this.scrollY) | 0) + this.mapViewTop) | 0;
           edi = (((posX.get() - this.scrollX) | 0) + this.mapViewLeft) | 0;
           if (posX.get() >= endX) {
             do {
@@ -1640,7 +1640,7 @@ export class CGameScreen {
       }
       // CObList get: 4 = first
       const selList = this.selectionList;
-      let obj: any = selList.seek(4, 0);
+      let obj = selList.seek(4, 0);
       if (obj !== 0) {
         do {
           // no stack args
@@ -1850,7 +1850,7 @@ export class CGameScreen {
       let eax: any = backBuf.getDC(dc);
       if (eax === 0) {
         const msgLog = this.messageLog;
-        let msgText: any = this.messageLog.iterateMessages(msgCursor, 1);
+        let msgText = this.messageLog.iterateMessages(msgCursor, 1);
         if (msgText !== 0) {
           do {
             const ebx = (msgCursor.get() - 2) | 0;
@@ -1884,7 +1884,7 @@ export class CGameScreen {
             // Tail selector: -1 = go to 0x40c7e5 directly; otherwise the last argument of the shared tail
             // `sub_40f126(hdc, buf, [ebp-0xc4], [ebp-0xc0], 0x96, 3, k)`: k = 0x64 @0x40d2ca, 0x65 @0x40cf0f,
             // 0x66 @0x40d002, 0x67 @0x40d29c (each then jumps to 0x40c7e5).
-            let tail: any = -1;
+            let tail = -1;
             L_tail: {
               if (edi.getKind() === 0 || edi.getKind() === 9) {
                 eax = edi.getPosition();
@@ -2158,9 +2158,9 @@ export class CGameScreen {
           }
           if (this.tooltipButtonIndex !== -1) break L_c7e5;
           edi = this.world.getLocalPlayer();
-          let category: any = 5;
+          let category = 5;
           // read through below
-          let rectPtr: any = 0x476c04;
+          let rectPtr = 0x476c04;
           // [ebp-0x58..-0x38]: float out-params of sub_414de0 / player vt+0xc0
           const factorOut0 = localRef(0), factorOut1 = localRef(0), favourOut1 = localRef(0), factorOut2 = localRef(0);
           const favourOut2 = localRef(0), factorOut3 = localRef(0), favourOut3 = localRef(0), factorOut4 = localRef(0);
@@ -2176,10 +2176,10 @@ export class CGameScreen {
               // jump table 0x476e78 = [0x40c3d0, 0x40c433, 0x40c512, 0x40c5f1, 0x40c6d0]
               if (!ugt(ebx, 4)) {
                 // Per case: [world float out, player float out, string ids (first line, > 1.5, <= 1.5)]
-                let sw: any;
-                let st0: any;
-                let lo: any, hi: any;
-                let favour: any;
+                let sw;
+                let st0;
+                let lo, hi;
+                let favour;
                 switch (ebx) {
                   case 0: {
                     const p = this.world.getCategoryFactor(factorOut0, 0);
@@ -2326,7 +2326,7 @@ export class CGameScreen {
       // [ebp-0x7c]: DDSURFACEDESC (0x6c bytes); +0x24 lpSurface = [ebp-0x58]. Members other than
       // dwSize/dwFlags are stack garbage until Lock fills them (UNVERIFIED: 0 here).
       const surfDesc = zeroInit({}, 'W32_DDSURFACEDESC');
-      let mapSpan: any;
+      let mapSpan;
       if (this.isMinimapTerrainReady === 0) {
         surfDesc.field_0x0 = 0x6c;
         surfDesc.field_0x4 = 0;
@@ -2384,25 +2384,25 @@ export class CGameScreen {
       const mapSpan = ((w + h) / 2) | 0;               // [ebp-0x50]
       const originX = (((rect.field_0x8 - mapSpan) | 0) / 2) | 0;  // (rc.right - [ebp-0x50]) / 2
       const originY = (((rect.field_0xc - mapSpan) | 0) / 2) | 0; // (rc.bottom - [ebp-0x50]) / 2
-      let row: any = 0;
+      let row = 0;
       if (!(mapSpan > 0)) {
         return originY;                                      // last value in eax
       }
       const colBase = (originX + originX) | 0;                       // [ebp-0x20]
       const halfSpan = (mapSpan / 2) | 0;                      // [ebp-0x50] / 2 (cdq; sub; sar)
-      let row2: any = ((row & 0xffff) * 2) & 0xffff;         // word [ebp-0xc]
-      let stepLimit: any = 0;
+      let row2 = ((row & 0xffff) * 2) & 0xffff;         // word [ebp-0xc]
+      let stepLimit = 0;
       do {
-        let pixelOffset: any = (Math.imul((row + originY) | 0, surfaceDesc.field_0x10) + colBase) | 0;
+        let pixelOffset = (Math.imul((row + originY) | 0, surfaceDesc.field_0x10) + colBase) | 0;
         if (((lo16s(this.world.getMapHeight()) / 2) | 0) > row) {
           pixelOffset = (pixelOffset + (((halfSpan - row) | 0) * 2)) | 0; // add [ebp-0x60], ([ebp-0x10] - [ebp-0x5c]) * 2
-          let cellX: any = 0;
-          let cellY: any = row2;
-          let step: any = -1;
+          let cellX = 0;
+          let cellY = row2;
+          let step = -1;
           if (!(stepLimit < -1)) {
             do {
-              let obj: any;
-              let kind: any;
+              let obj;
+              let kind;
               if (this.world.isCellInMapBounds(pack16(cellX, cellY)) !== 0) {
                 // CWorld object lookup
                 obj = this.world.getObjectById(this.world.getCellObjectId(pack16(cellX, cellY)));
@@ -2453,14 +2453,14 @@ export class CGameScreen {
           const halfHMinus1 = (((lo16s(this.world.getMapHeight()) / 2) | 0) - 1) | 0;
           pixelOffset = (pixelOffset + (((row - halfHMinus1) | 0) * 2)) | 0;
           // only the low 16 bits are kept
-          let cellX: any = (row2 - ((this.world.getMapHeight() + 0xffff) | 0)) & 0xffff;
-          let cellY: any = (this.world.getMapWidth() + 0xffff) & 0xffff;
-          let step: any = 0;
+          let cellX = (row2 - ((this.world.getMapHeight() + 0xffff) | 0)) & 0xffff;
+          let cellY = (this.world.getMapWidth() + 0xffff) & 0xffff;
+          let step = 0;
           const rowLen = (((mapSpan - row) | 0) * 2) | 0;
           if (rowLen > 0) {
             do {
-              let obj: any;
-              let kind: any;
+              let obj;
+              let kind;
               if (this.world.isCellInMapBounds(pack16(cellX, cellY)) !== 0) {
                 obj = this.world.getObjectById(this.world.getCellObjectId(pack16(cellX, cellY)));
                 kind = obj.getKind();
@@ -2523,19 +2523,19 @@ export class CGameScreen {
       const mapSpan = w + h;                           // [ebp-0x44]
       let ebx: any = (((rect.field_0x8 - mapSpan) | 0) / 2) | 0;    // (rc.right - [ebp-0x44]) / 2
       const originY = (((rect.field_0xc - mapSpan) | 0) / 2) | 0; // (rc.bottom - [ebp-0x44]) / 2
-      let row: any = 0;
+      let row = 0;
       if (!(mapSpan > 0)) {
         return 0;                                           // xor eax, eax at 0x40e3cb
       }
       const colBase = (ebx + ebx) | 0;                       // [ebp-0x18]
       const halfSpan = (mapSpan / 2) | 0;                       // [ebp-0x44] / 2 (cdq; sub; sar)
       do {
-        let pixelOffset: any = (Math.imul((row + originY) | 0, surfaceDesc.field_0x10) + colBase) | 0;
+        let pixelOffset = (Math.imul((row + originY) | 0, surfaceDesc.field_0x10) + colBase) | 0;
         if (lo16s(this.world.getMapHeight()) > row) {
           pixelOffset = (pixelOffset + (((halfSpan - row) | 0) * 2)) | 0;
-          let cellX: any = 0;
-          let cellY: any = row & 0xffff;
-          let step: any = 0;
+          let cellX = 0;
+          let cellY = row & 0xffff;
+          let step = 0;
           do {
             // CWorld object lookup
             ebx = this.world.getObjectById(this.world.getCellObjectId(pack16(cellX, cellY)));
@@ -2567,9 +2567,9 @@ export class CGameScreen {
           const hMinus2 = lo16s(this.world.getMapHeight()) + -2;
           pixelOffset = (pixelOffset + (((row - hMinus2) | 0) * 2)) | 0;
           // only the low 16 bits are kept
-          let cellX: any = (row - ((this.world.getMapHeight() + 0xffff) | 0)) & 0xffff;
-          let cellY: any = (this.world.getMapWidth() + 0xffff) & 0xffff;
-          let step: any = 0;
+          let cellX = (row - ((this.world.getMapHeight() + 0xffff) | 0)) & 0xffff;
+          let cellY = (this.world.getMapWidth() + 0xffff) & 0xffff;
+          let step = 0;
           const rowLen = (mapSpan - ((row + 1) | 0)) | 0;
           if (rowLen > step) {
             do {
@@ -2616,17 +2616,17 @@ export class CGameScreen {
       const mapSpan = ((w + h) / 2) | 0;               // [ebp-0x74]
       const originX = (((((rect.field_0x8 - rect.field_0x0) | 0) - mapSpan) | 0) / 2) | 0;
       const originY = (((((rect.field_0xc - rect.field_0x4) | 0) - mapSpan) | 0) / 2) | 0;
-      let objList: any = this.world.getCategoryList(0);
+      let objList = this.world.getCategoryList(0);
       // consumes the slots pushed at 0x40e6c6/0x40e6c8
       // (stack-sharing, _abi.md §8 "unproven" entry 0x40e704); mov esi, eax
-      let building: any = objList.seek(4, 0);
+      let building = objList.seek(4, 0);
       if (building !== 0) {
         const colBase = (originX + originX) | 0;
         const halfSpan = (mapSpan / 2) | 0;                    // [ebp-0x74] / 2 (cdq; sub; sar)
         do {
           const pos = building.getPosition();
-          let pixelOffset: any = (hi16s(pos) / 2) | 0;
-          let xTerm: any = (lo16s(pos) / 2) | 0;
+          let pixelOffset = (hi16s(pos) / 2) | 0;
+          let xTerm = (lo16s(pos) / 2) | 0;
           const halfY = pixelOffset;
           pixelOffset = (((pixelOffset + xTerm) | 0) + originY) | 0;
           pixelOffset = (Math.imul(pixelOffset, surfaceDesc.field_0x10) + colBase) | 0; // imul edi, lPitch
@@ -2635,8 +2635,8 @@ export class CGameScreen {
           xTerm = (((xTerm + skew) | 0) * 2) | 0;
           pixelOffset = (pixelOffset + xTerm) | 0;
           const ebx = building.getRelation();
-          let color: any;
-          let store: any = 1;
+          let color;
+          let store = 1;
           if ((ebx >>> 0) > 4) {
             store = 0;
           } else {
@@ -2681,14 +2681,14 @@ export class CGameScreen {
       objList = this.world.getCategoryList(1);
       // consumes the slots pushed at 0x40e6e9/0x40e6eb
       // (stack-sharing, _abi.md §8 "unproven" entry 0x40e704); mov ebx, eax
-      let ebx: any = objList.seek(4, 0);
+      let ebx = objList.seek(4, 0);
       if (ebx !== 0) {
         const unitColBase = (originX + originX) | 0;
         const unitHalfSpan = (mapSpan / 2) | 0;                    // [ebp-0x74] / 2 (cdq; sub; sar)
         do {
           const pos = ebx.getPosition();
-          let pixelOffset: any = (hi16s(pos) / 2) | 0;
-          let xTerm: any = (lo16s(pos) / 2) | 0;
+          let pixelOffset = (hi16s(pos) / 2) | 0;
+          let xTerm = (lo16s(pos) / 2) | 0;
           const unitHalfY = pixelOffset;
           pixelOffset = (((pixelOffset + xTerm) | 0) + originY) | 0;
           pixelOffset = (Math.imul(pixelOffset, surfaceDesc.field_0x10) + unitColBase) | 0; // imul edi, lPitch
@@ -2696,10 +2696,10 @@ export class CGameScreen {
           const skew = (unitHalfSpan - unitHalfY) | 0;
           xTerm = (((xTerm + skew) | 0) * 2) | 0;
           pixelOffset = (pixelOffset + xTerm) | 0;
-          let color: any;
-          let store: any = 1;
+          let color;
+          let store = 1;
           // Labels of the colour selection: 'a28' = 0x40ea28, 'a20' = 0x40ea20, 'bbf' = 0x40ebbf.
-          let lbl: any;
+          let lbl;
           if (ebx.isVisible() !== 0) {
             const owner = ebx.getOwner();
             if (owner === this.world.getLocalPlayer()) {
@@ -2771,9 +2771,9 @@ export class CGameScreen {
       if (rect.field_0x4 < 0) {
         rect.field_0x4 = 0;
       }
-      let pixelOffset: any = (Math.imul(rect.field_0x4, surfaceDesc.field_0x10) + ((rect.field_0x0 * 2) | 0)) | 0;
-      let rightEdge: any = (rect.field_0x8 + 2) | 0;
-      let i: any = rect.field_0x0;
+      let pixelOffset = (Math.imul(rect.field_0x4, surfaceDesc.field_0x10) + ((rect.field_0x0 * 2) | 0)) | 0;
+      let rightEdge = (rect.field_0x8 + 2) | 0;
+      let i = rect.field_0x0;
       if (rightEdge > i) {
         do {
           wr16(surfaceDesc.field_0x24, pixelOffset, G.data_4e4dca);
@@ -2819,8 +2819,8 @@ export class CGameScreen {
         const originX = (((rect.field_0x8 - rect.field_0x0 - mapSpan) | 0) / 2) | 0;
         const originY = (((rect.field_0xc - rect.field_0x4 - mapSpan) | 0) / 2) | 0;
         // The dwords 4 and 0 stay on the stack and are the stack args of the list call [eax] (§7a stack-sharing).
-        let objList: any = this.world.getCategoryList(0);
-        let building: any = objList.seek(4, 0);
+        let objList = this.world.getCategoryList(0);
+        let building = objList.seek(4, 0);
         if (building !== 0) {
             // loop invariants
             const colBase = (originX + originX) | 0;
@@ -2836,7 +2836,7 @@ export class CGameScreen {
                     + (((halfSpan - cellY + cellX) | 0) * 2)) | 0;  // byte offset into lpSurface
                 const ebx = building.getRelation();
                 if (!((ebx >>> 0) > 4)) {
-                    let color: any;
+                    let color;
                     // table (image bytes 0x476f68..0x476f7b):
                     //   0 -> 0x40f05f, 1 -> 0x40ee0c, 2 -> 0x40ee2f, 3 -> 0x40ee52, 4 -> 0x40f05f
                     switch (ebx) {
@@ -2879,7 +2879,7 @@ export class CGameScreen {
             } while (building !== 0);
         }
         objList = this.world.getCategoryList(1);
-        let ebx: any = objList.seek(4, 0);
+        let ebx = objList.seek(4, 0);
         if (ebx !== 0) {
             // loop invariants
             const unitColBase = (originX + originX) | 0;
@@ -2892,8 +2892,8 @@ export class CGameScreen {
                 const cellY = hi16s(pos);
                 const pixelOffset = (Math.imul((unitCellX + originY + cellY) | 0, surfaceDesc.field_0x10) + unitColBase
                     + (((unitHalfSpan - cellY + unitCellX) | 0) * 2)) | 0;  // byte offset into lpSurface
-                let color: any;
-                let store: any = 0;                                  // 1 = reach the store at 0x40efb8
+                let color;
+                let store = 0;                                  // 1 = reach the store at 0x40efb8
                 if (ebx.isVisible() !== 0) {
                     const e78 = ebx.getOwner();
                     if (e78 === this.world.getLocalPlayer()) {
@@ -2954,8 +2954,8 @@ export class CGameScreen {
         if (rect.field_0x4 < 0) {
             rect.field_0x4 = 0;
         }
-        let pixelOffset: any = (Math.imul(rect.field_0x4, surfaceDesc.field_0x10) + 2 * rect.field_0x0) | 0;
-        let edi2: any = rect.field_0x0;
+        let pixelOffset = (Math.imul(rect.field_0x4, surfaceDesc.field_0x10) + 2 * rect.field_0x0) | 0;
+        let edi2 = rect.field_0x0;
         if (((rect.field_0x8 + 2) | 0) > edi2) {
             do {
                 wr16(surfaceDesc.field_0x24, pixelOffset, G.data_4e4dca);
@@ -2990,7 +2990,7 @@ export class CGameScreen {
     // thiscall (this), plain ret (0x40f2b6). Releases the SyncWin surface (+0x10) and clears +0xa3c.
     /** Releases the SyncWin surface +0x10 and clears +0xa3c. */
     releaseSyncWindow(): any {
-        let surface: any = this.syncSurface;
+        let surface = this.syncSurface;
         if (surface !== 0) {
             surface = surface.release();
             this.syncSurface = 0;
@@ -3007,9 +3007,9 @@ export class CGameScreen {
     // sub_43ab00 / sub_43bfb0 / sub_414a30. It is a localRef holding the packed int32.
     /** Returns the map object under the screen point (contents too when skipContents is 0), or 0. */
     findObjectAtScreen(screenX: any, screenY: any, skipContents: any): any {
-        let cellObj: any = 0;
-        let candidate: any = 0;
-        let step: any = 0;
+        let cellObj = 0;
+        let candidate = 0;
+        let step = 0;
         // [ebp-0x18] is uninitialised in the original, but nothing reads it before sub_414a94 overwrites both words
         // unconditionally (0x414acd: mov word [esi+0x2], ax; 0x414b07: mov word [esi], ax), so the 0 here is never observed.
         const cell = localRef(0);
@@ -3028,7 +3028,7 @@ export class CGameScreen {
         if (lo16s(this.world.getMapHeight()) <= hi16s(cell.get())) {
             return cellObj;
         }
-        let obj: any = this.world.getObjectById(this.world.getCellObjectId(cell.get()));
+        let obj = this.world.getObjectById(this.world.getCellObjectId(cell.get()));
         if ((obj.getKind() | 0) === 9 && (obj.getRelation() | 0) !== 5) {
             candidate = obj;
         }
@@ -3059,14 +3059,14 @@ export class CGameScreen {
         const cellScreenY = localRef(0);
         this.cellToScreen(cell.get(), cellScreenX, cellScreenY);
         const yOffset = (cellScreenY.get() - worldY) | 0;
-        let stepX: any;
+        let stepX;
         if (worldX >= cellScreenX.get()) {
             stepX = 1;
         } else {
             stepX = 0;
         }
         // var_4 = &this->+0x8b4
-        let edi2: any;                                               // edi in the loop (0x40f949)
+        let edi2;                                               // edi in the loop (0x40f949)
         do {
             // inc word [ebp-0x18] / 0x40f898: inc word [ebp-0x16]
             if (stepX !== 0) {
@@ -3146,7 +3146,7 @@ export class CGameScreen {
             this.colorTable[8] = 0x2fc0;
             this.colorTable[9] = 0x2000;
         }
-        let loadedSurf: any = ddLoadBitmap(ddraw, 0x476f9a, 0, 0);
+        let loadedSurf = ddLoadBitmap(ddraw, 0x476f9a, 0, 0);
         this.backSurface = loadedSurf;
         if (loadedSurf === 0) {
             appendErrorLog(0x477002, 0);                            // push 0x477002 "Couldn't load surface Pics\GameBack.bmp"
@@ -3189,7 +3189,7 @@ export class CGameScreen {
             return 0;
         }
         ddSetColorKey(loadedSurf, -1);
-        let surf: any = this.minimapSurface;
+        let surf = this.minimapSurface;
         surf.restore();
         // DDCOLORKEY at [ebp-0x90]: +0x0 low, +0x4 high
         const colorKey = zeroInit({}, 'W32_DDCOLORKEY');         // §12d
@@ -3207,7 +3207,7 @@ export class CGameScreen {
         surf.blt(0, 0, 0, 0x1000400, bltFx);
         // deferred cleanup of the sub_407ce7 args pushed at 0x40fb71/0x40fb73
         if (this.sprites === 0) {
-            let tileSet: any = new C437693().initTileSet();
+            let tileSet = new C437693().initTileSet();
             this.sprites = tileSet;
             if (tileSet === 0) {
                 dib3.destructDib();
@@ -3283,12 +3283,12 @@ export class CGameScreen {
     // kind 4 plays sound 0x42. Appends the message to the +0x914 log list (sub_43c563) and returns its result.
     /** Appends a message to the log, defaulting position to the HQ and playing a sound for kind 4. */
     addMessage(kind: any, text: any, position: any): any {
-      let zero: any = 0;
+      let zero = 0;
       if (lo16s(position) < 0 || hi16s(position) < 0) {
         const list = this.world.getCategoryList(4);
         // call [[esi]] (CObList vt+0x0). Stack-sharing (_abi.md §8, proven): its two
         // arguments are the leftover pushes 0x40ffe8 (4) and 0x40ffe7 (0).
-        let object: any = list.seek(4, zero);
+        let object = list.seek(4, zero);
         if (object !== 0 && object.getKind() !== 9) {
           do {
             object = list.seek(5, 0);
@@ -3337,7 +3337,7 @@ export class CGameScreen {
       blitRect.field_0x4 = 0;
       blitRect.field_0x8 = 0x320;
       blitRect.field_0xc = 0xdc;
-      let ebx: any;
+      let ebx;
       for (;;) {
         ebx = backBuffer.bltFast(0, 0x17c, this.backSurface, blitRect, 0);
         if (ebx === 0) break;
@@ -3354,7 +3354,7 @@ export class CGameScreen {
       ebx = selection.seek(4, 0);
       if (ebx !== 0) {
         for (;;) {
-          let removeIt: any = false;
+          let removeIt = false;
           if (ebx.isMobileObject() !== 0) {
             // The call site pushes no args. Every vtable whose slot +0x12c is the ret-4 sub_439320 (CStaticObject family,
             // _vtables.json) has slot +0x94 = sub_4029d0, which returns 0 (0x4029d3: xor eax, eax), so this call is never
@@ -3376,7 +3376,7 @@ export class CGameScreen {
       }
       // CObList[10] base
       const groups = this.unitGroups;
-      let groupOfs: any = 0;
+      let groupOfs = 0;
       do {
         // CObList vt+0x0
         const group = groups[groupOfs / 0x14];
@@ -3451,7 +3451,7 @@ export class CGameScreen {
       if (this.edgeScrollDirX >= 0 || this.edgeScrollDirY >= 0) {
         this.lastEdgeScrollTick = readTickCount() | 0;
       }
-      let ecx: any = this.edgeScrollDirX;
+      let ecx = this.edgeScrollDirX;
       if (ecx === 0) {
         this.scrollX = (this.scrollX - this.edgeScrollSpeed) | 0;
         if (this.scrollX < 0) {
@@ -3459,8 +3459,8 @@ export class CGameScreen {
         }
       } else if (ecx === 1) {
         this.scrollX = (this.scrollX + this.edgeScrollSpeed) | 0;
-        let t0: any = lo16s(this.world.getMapWidth());
-        let t1: any = lo16s(this.world.getMapHeight());
+        let t0 = lo16s(this.world.getMapWidth());
+        let t1 = lo16s(this.world.getMapHeight());
         retVal = (Math.imul(t0 + t1, ro_i32(0x476b10)) - this.mapViewWidth) | 0;
         if (!(retVal >= this.scrollX)) {
           t0 = lo16s(this.world.getMapWidth());
@@ -3477,8 +3477,8 @@ export class CGameScreen {
         }
       } else if (ecx === 1) {
         this.scrollY = (this.scrollY + this.edgeScrollSpeed) | 0;
-        let t0: any = lo16s(this.world.getMapWidth());
-        let t1: any = lo16s(this.world.getMapHeight());
+        let t0 = lo16s(this.world.getMapWidth());
+        let t1 = lo16s(this.world.getMapHeight());
         retVal = (Math.imul(t0 + t1, ro_i32(0x476b14)) - this.mapViewHeight) | 0;
         if (!(retVal >= this.scrollY)) {
           t0 = lo16s(this.world.getMapWidth());
@@ -3524,7 +3524,7 @@ export class CGameScreen {
           blitRect.field_0xc = 0xf4;
           // BltFast; result unused
           backBuffer.bltFast(0xc8, 0x64, this.syncSurface, blitRect, 0x10);
-          let edi: any = (readTickCount() - this.syncWaitStartTick) | 0;
+          let edi = (readTickCount() - this.syncWaitStartTick) | 0;
           ebx = (((edi / 0xea60) | 0) + 1) | 0;
           retVal = idiv32(Math.imul(edi, 0x64), Math.imul(ebx, 0xea60), 0x410737);
           edi = retVal;
@@ -3539,7 +3539,7 @@ export class CGameScreen {
           blitRect.field_0x8 = (ecx + 0x3c) | 0;
           blitRect.field_0x4 = 0;
           retVal = (Math.imul(edi, 0xd2) / 0x64) | 0;
-          let barTop: any = retVal;
+          let barTop = retVal;
           blitRect.field_0xc = retVal;
           // BltFast; result unused
           barTop = (0xd2 - retVal) | 0;
@@ -3573,7 +3573,7 @@ export class CGameScreen {
           const p = plr.getFbiRaidProgress(progressOut);
           const st0 = mul(fromDouble(p.get()), fromDouble(ro_f64(0x4770cc)));
           retVal = crtFtol(st0);                          // ST0 -> int32, chop
-          let barTop: any = retVal;
+          let barTop = retVal;
           ecx = Math.imul(this.bloodAnimFrame, 0x3c);
           blitRect.field_0x0 = ecx;
           blitRect.field_0x8 = (ecx + 0x3c) | 0;
@@ -3615,7 +3615,7 @@ export class CGameScreen {
     /** Left-click handler for HUD, minimap and map; returns 1 if the info window failed, else 0. */
     onLeftButtonDown(mouseX: any, mouseY: any): any {
       const localPlayer = this.world.getLocalPlayer();
-      let shouldDisarm: any = 1;
+      let shouldDisarm = 1;
       const menuHover = this.hoveredMenuButton;
 
       // Shared tail 0x412421: esi = CInfoWindow (or 0); delete it and return 1.
@@ -3720,7 +3720,7 @@ export class CGameScreen {
           }
           this.allyWindow = 0;
         }
-        let ebx: any = new C45b796().initAllyWin(this.world);
+        let ebx = new C45b796().initAllyWin(this.world);
         this.allyWindow = ebx;
         if (!ebx) {
           return 0;
@@ -3746,7 +3746,7 @@ export class CGameScreen {
           }
           this.rankWindow = 0;
         }
-        let ebx: any = new C45fd50().initGameRank(this.world);
+        let ebx = new C45fd50().initGameRank(this.world);
         this.rankWindow = ebx;
         if (!ebx) {
           return 0;
@@ -3772,7 +3772,7 @@ export class CGameScreen {
           }
           this.messageSendWindow = 0;
         }
-        let ebx: any = new C45d146().initMessSend(this.world);
+        let ebx = new C45d146().initMessSend(this.world);
         this.messageSendWindow = ebx;
         if (!ebx) {
           return 0;
@@ -3798,7 +3798,7 @@ export class CGameScreen {
           }
           this.moneyWindow = 0;
         }
-        let ebx: any = new C4629a6().initMoneyWin(this.world);
+        let ebx = new C4629a6().initMoneyWin(this.world);
         this.moneyWindow = ebx;
         if (!ebx) {
           return 0;
@@ -3825,7 +3825,7 @@ export class CGameScreen {
         // (sub_414da0 0x414da0..0x414db3 does not touch edx: edx stays -1)
         if (this.world.isCommandRelayEnabled() === 0) {
           this.hoveredMenuButton = noButton;
-          let ebx: any = new CInfoWindow();
+          let ebx = new CInfoWindow();
           const eax = G.data_4a0cc0.getString(5, 0x52);
           // its s1 is the 0x2 pushed at 0x4130d4
           ebx = ebx.initInfoWindow(eax, 2);
@@ -3846,7 +3846,7 @@ export class CGameScreen {
       // box 0x476ca8 {5, 108, 96, 122}
       if (menuHover > noButton && x >= ro_i32(0x476ca8) && x <= ro_i32(0x476cb0) && y >= ro_i32(0x476cac) && y <= ro_i32(0x476cb4)) {
         this.hoveredMenuButton = noButton;
-        let ebx: any = new CInfoWindow();
+        let ebx = new CInfoWindow();
         const eax = G.data_4a0cc0.getString(5, 0x52);
         // its s1 is the 0x2 pushed at 0x412b41
         ebx = ebx.initInfoWindow(eax, 2);
@@ -3886,7 +3886,7 @@ export class CGameScreen {
               }
               this.recruitButtonSlot = -1;
               this.recruitIconSprite = -1;
-              let ebx: any = new CCommand_Id24();
+              let ebx = new CCommand_Id24();
               const hq = localPlayer.findHeadquarters();
               // its s2 is the 0xd pushed
               // at 0x412964 (_abi.md §8 stack-sharing list)
@@ -3896,11 +3896,11 @@ export class CGameScreen {
               return 0;
             }
           }
-          let slot: any = 0;
+          let slot = 0;
           // button k = hudButtons (+0x20)[6 + k], §12g
           // inc ecx -> 1 if the player pointer is non-NULL
           const hasPlayer = (localPlayer !== 0) ? 1 : 0;
-          let k: any = 0;
+          let k = 0;
           do {
             const slotBtn = this.hudButtons[6 + k];
             if (slotBtn.containsPoint(this.sprites, x, y, 0) !== 0) {
@@ -3926,7 +3926,7 @@ export class CGameScreen {
         }
         // box 0x476bc8 {507, 390, 707, 589} -> 0x412529 (sliders)
         if (x >= ro_i32(0x476bc8) && x <= ro_i32(0x476bd0) && y >= ro_i32(0x476bcc) && y <= ro_i32(0x476bd4)) {
-          let ebx: any = 0x476c04;                                             // slider table 0x476bf8 + 0xc
+          let ebx = 0x476c04;                                             // slider table 0x476bf8 + 0xc
           for (;;) {
             // [ebx-0xc] > x | x > [ebx-0x4] | y < [ebx-0x8] | y > [ebx] -> 0x41259a (signed)
             if (!(ro_i32(ebx - 0xc) > x) && !(x > ro_i32(ebx - 0x4)) && !(y < ro_i32(ebx - 0x8)) && !(y > ro_i32(ebx))) {
@@ -3948,12 +3948,12 @@ export class CGameScreen {
         // box 0x476bb8 {230, 390, 486, 553} -> 0x4125ab (big command buttons +0x20)
         if (x >= ro_i32(0x476bb8) && x <= ro_i32(0x476bc0) && y >= ro_i32(0x476bbc) && y <= ro_i32(0x476bc4)) {
           const esi = this.selectionList;
-          let btnOffset: any = 0;                                                // byte offset k*0x78
-          let k: any = 0;
+          let btnOffset = 0;                                                // byte offset k*0x78
+          let k = 0;
           do {
             const cmdBtn = this.hudButtons[k];                             // [ebp-0x70]
             if (cmdBtn.containsPoint(this.sprites, x, y, 0) !== 0) {
-              let ebx: any = this.selectionList.seek(4, 0);
+              let ebx = this.selectionList.seek(4, 0);
               if (!ebx) {
                 return 0;
               }
@@ -4033,18 +4033,18 @@ export class CGameScreen {
         const minimapTop = ro_i32(0x476bac);
         const minimapRight = ro_i32(0x476bb0);
         const minimapBottom = ro_i32(0x476bb4);
-        let clickCell: any = 0;                                                  // [ebp-0x150]: both words are written below before any read
+        let clickCell = 0;                                                  // [ebp-0x150]: both words are written below before any read
         if (!(lo16s(this.world.getMapWidth()) > 0x64)) {
           // ---- 0x412cc9: map width <= 100 ----
           const p_eax = (minimapRight - minimapLeft) | 0;
           // sub_414cd0/cf0 preserve edx
-          let ebx: any = lo16s(this.world.getMapWidth());
+          let ebx = lo16s(this.world.getMapWidth());
           ebx = (ebx + lo16s(this.world.getMapHeight())) | 0;
-          let margin: any = (((p_eax - ebx) | 0) / 2) | 0;                    // [ebp-0x154]
-          let esi: any = y;
+          let margin = (((p_eax - ebx) | 0) / 2) | 0;                    // [ebp-0x154]
+          let esi = y;
           const t_eax = (((((((minimapBottom - minimapTop) | 0) - ebx) | 0) / 2) | 0) + minimapTop) | 0;
           esi = (esi - t_eax) | 0;
-          let localX: any = (x - ((margin + minimapLeft) | 0)) | 0;
+          let localX = (x - ((margin + minimapLeft) | 0)) | 0;
           if (localX >= ebx) {
             return 0;
           }
@@ -4052,7 +4052,7 @@ export class CGameScreen {
             return 0;
           }
           if (lo16s(this.world.getMapHeight()) > esi) {
-            let ecx: any = (lo16s(this.world.getMapHeight()) - esi) | 0;
+            let ecx = (lo16s(this.world.getMapHeight()) - esi) | 0;
             ecx = (((localX - ecx) | 0) / 2) | 0;
             const ax = (esi - ecx) | 0;
             clickCell = setHi16(clickCell, ax);
@@ -4100,7 +4100,7 @@ export class CGameScreen {
           }
           G.data_477994.setCursor(0);
           const selList = this.selectionList;
-          let unit: any = selList.seek(4, 0);
+          let unit = selList.seek(4, 0);
           while (unit) {
             // push dword [+0x8e0] (i32-arg16 per _layouts.json overlap: the
             // low word is the int16 field); ecx = ebx; call [vt+0xc0]
@@ -4113,10 +4113,10 @@ export class CGameScreen {
         const p_eax = (minimapRight - minimapLeft) | 0;
         const ebx = lo16s(this.world.getMapWidth());
         const margin = (((p_eax - ebx) | 0) / 2) | 0;                    // [ebp-0x154]
-        let esi: any = y;
+        let esi = y;
         const t_eax = (((((((minimapBottom - minimapTop) | 0) - ebx) | 0) / 2) | 0) + minimapTop) | 0;
         esi = (esi - t_eax) | 0;
-        let localX: any = (x - ((margin + minimapLeft) | 0)) | 0;
+        let localX = (x - ((margin + minimapLeft) | 0)) | 0;
         if (localX >= ebx) {
           return 0;
         }
@@ -4126,7 +4126,7 @@ export class CGameScreen {
         localX = (localX + localX) | 0;
         esi = (esi + esi) | 0;
         if (lo16s(this.world.getMapHeight()) > esi) {
-          let ecx: any = (lo16s(this.world.getMapHeight()) - esi) | 0;
+          let ecx = (lo16s(this.world.getMapHeight()) - esi) | 0;
           ecx = (((localX - ecx) | 0) / 2) | 0;
           const ax = (esi - ecx) | 0;
           clickCell = setHi16(clickCell, ax);
@@ -4174,7 +4174,7 @@ export class CGameScreen {
         }
         G.data_477994.setCursor(0);
         const selList = this.selectionList;
-        let unit: any = selList.seek(4, 0);
+        let unit = selList.seek(4, 0);
         if (!unit) {
           return tail_412ee7(clickCell);
         }
@@ -4234,7 +4234,7 @@ export class CGameScreen {
       G.data_477994.setCursor(0);
       const clickCell = ebx.getPosition();
       const selList = this.selectionList;
-      let unit: any = selList.seek(4, 0);
+      let unit = selList.seek(4, 0);
       if (!unit) {
         return tail_412ee7(clickCell);
       }
@@ -4254,7 +4254,7 @@ export class CGameScreen {
     /** Mouse-up: forwards to a sub-window or finishes a rubber-band selection or click; returns 0. */
     onMouseButtonUp(mouseX: any, mouseY: any, keyFlags: any): any {
       const mx = lo16u(mouseX);
-      let selectedAny: any = 0;
+      let selectedAny = 0;
       const edx0 = this.allyWindow;
       if (edx0 !== 0) {
         // reads both as words
@@ -4282,7 +4282,7 @@ export class CGameScreen {
         return 0;
       }
       if (this.activeSlider > -1) {
-        let ebx: any = (mx - ro_i32(0x476bf8)) | 0;
+        let ebx = (mx - ro_i32(0x476bf8)) | 0;
         if (ebx < 0) {
           ebx = 0;
         }
@@ -4294,14 +4294,14 @@ export class CGameScreen {
         this.rebalanceSliders(this.activeSlider, 1);
         this.activeSlider = -1;
       }
-      let edx: any = this.mapViewLeft;
+      let edx = this.mapViewLeft;
       // inside the view rectangle?
-      let inView: any = false;
+      let inView = false;
       if (!(mx < edx)) {
         edx = (edx + this.mapViewWidth) | 0;
         if (!(edx <= mx)) {
           const y = lo16u(mouseY);
-          let eax: any = this.mapViewTop;
+          let eax = this.mapViewTop;
           if (!(y < eax)) {
             eax = (eax + this.mapViewHeight) | 0;
             if (eax > y) {
@@ -4318,9 +4318,9 @@ export class CGameScreen {
       }
       const state = this.rubberBandState;
       if (state === 1) {
-        let ebx: any = this.findObjectAtScreen(mx, lo16u(mouseY), 0);
+        let ebx = this.findObjectAtScreen(mx, lo16u(mouseY), 0);
         if (ebx !== 0) {
-          let edi: any = 0;
+          let edi = 0;
           // CObList vt+0x0
           const firstSel = this.selectionList.seek(4, 0);
           if (firstSel === 0) {
@@ -4406,7 +4406,7 @@ export class CGameScreen {
       // The dwords 4 and 0 stay on the stack and are the stack args of the list call [edx] (§7a stack-sharing,
       // _abi.md §8 proven: sub_413350 0x41356a, pushes 0x413553/0x413555).
       const edi = this.world.getCategoryList(3);
-      let ebx: any = edi.seek(4, 0);
+      let ebx = edi.seek(4, 0);
       if (ebx !== 0) {
         // var_10 = &this->+0x8d0 (0x413576..0x41357c); [var_10] is re-read at each use below
         const screenY = localRef(0);                       // [ebp-0x1c]: written by sub_414a30 before it is read
@@ -4502,10 +4502,10 @@ export class CGameScreen {
       if (this.isSyncWindowShown !== 0 || this.isBannerShown !== 0) {
         return; // eax not set: original returns caller's stale eax (0x413dc9..0x413dcf; no eax write since entry)
       }
-      let eax: any;
+      let eax;
       this.tooltipButtonIndex = -1;
       const cursorY = lo16u(mouseY);
-      let ebx: any = 0;
+      let ebx = 0;
       do {
         eax = this.hudButtons[ebx].containsPoint(this.sprites, mx, cursorY, 0);
         if (eax !== 0) {
@@ -4535,9 +4535,9 @@ export class CGameScreen {
         this.sliderValues[this.activeSlider] = ebx;
         eax = this.rebalanceSliders(this.activeSlider, 1);
       }
-      let edx: any = this.mapViewLeft;
+      let edx = this.mapViewLeft;
       // inside the view rectangle?
-      let inView: any = false;
+      let inView = false;
       if (!(mx < edx)) {
         edx = (edx + this.mapViewWidth) | 0;
         if (!(edx <= mx)) {
@@ -4617,8 +4617,8 @@ export class CGameScreen {
     // The only caller (sub_41adb0 0x41b9bb) ignores eax; the port returns the eax value the original leaves.
     /** Right-click: orders the selected units to the clicked map object or minimap cell. */
     onRightButtonDown(mouseX: any, mouseY: any): any {
-      let shiftHeld: any = 0;
-      let retVal: any = GetKeyState(0x10);
+      let shiftHeld = 0;
+      let retVal = GetKeyState(0x10);
       retVal = lo16s(retVal) >>> 16;
       if (lo16u(retVal) !== 0) {
         shiftHeld = 1;
@@ -4641,10 +4641,10 @@ export class CGameScreen {
         const rectRight = ro_i32(0x476bb0);
         const rectBottom = ro_i32(0x476bb4);
         const big = lo16s(this.world.getMapWidth()) > 0x64;
-        let cellX: any;                                         // word [ebp-0x40]: target cell x
-        let cellY: any;                                         // word [ebp-0x3e]: target cell y
-        let esi: any;
-        let mapSpan: any;
+        let cellX;                                         // word [ebp-0x40]: target cell x
+        let cellY;                                         // word [ebp-0x3e]: target cell y
+        let esi;
+        let mapSpan;
         if (!big) {
           mapSpan = lo16s(this.world.getMapWidth());
           mapSpan = (mapSpan + lo16s(this.world.getMapHeight())) | 0;
@@ -4657,7 +4657,7 @@ export class CGameScreen {
           if (relX >= mapSpan) return retVal;
           if (esi >= mapSpan) return retVal;
           if (lo16s(this.world.getMapHeight()) > esi) {
-            let c: any = (lo16s(this.world.getMapHeight()) - esi) | 0;
+            let c = (lo16s(this.world.getMapHeight()) - esi) | 0;
             c = (((relX - c) | 0) / 2) | 0;
             retVal = (esi - c) | 0;
             cellY = lo16s(retVal);
@@ -4682,13 +4682,13 @@ export class CGameScreen {
           // add eax, var_34
           retVal = ((((((rectBottom - rectTop) | 0) - mapSpan) | 0) / 2 | 0) + rectTop) | 0;
           esi = (esi - retVal) | 0;
-          let relX: any = (lo16u(mouseX) - ((marginX + rectLeft) | 0)) | 0;
+          let relX = (lo16u(mouseX) - ((marginX + rectLeft) | 0)) | 0;
           if (relX >= mapSpan) return retVal;
           if (esi >= mapSpan) return retVal;
           relX = (relX + relX) | 0;
           esi = (esi + esi) | 0;
           if (lo16s(this.world.getMapHeight()) > esi) {
-            let c: any = (lo16s(this.world.getMapHeight()) - esi) | 0;
+            let c = (lo16s(this.world.getMapHeight()) - esi) | 0;
             c = (((relX - c) | 0) / 2) | 0;
             retVal = (esi - c) | 0;
             cellY = lo16s(retVal);
@@ -4741,12 +4741,12 @@ export class CGameScreen {
         return 0;
       }
       // inside the view rectangle? (cmp jl / jle, signed)
-      let ecx: any = this.mapViewLeft;
+      let ecx = this.mapViewLeft;
       if (retVal < ecx) return retVal;
       ecx = (ecx + this.mapViewWidth) | 0;
       if (ecx <= retVal) return retVal;
       ecx = lo16u(mouseY);
-      let edx: any = this.mapViewTop;
+      let edx = this.mapViewTop;
       if (ecx < edx) return retVal;
       edx = (edx + this.mapViewHeight) | 0;
       if (edx <= ecx) return retVal;
@@ -4756,7 +4756,7 @@ export class CGameScreen {
         return 0;
       }
       // CObList vt+0x0
-      let esi: any = this.selectionList.seek(4, 0);
+      let esi = this.selectionList.seek(4, 0);
       if (esi !== 0) {
         if (esi.isMobileObject() !== 0) {
           this.markedObject = clickedObj;
@@ -4778,16 +4778,16 @@ export class CGameScreen {
     // __thiscall (ecx = this, s0 = flags dword (tested as al and as byte +1), s1 = game object), ret 8 (0x4144a9/0x4144df).
     /** On object-change message: drops it from selection/groups by flags and may notify the network. */
     handleObjectNotification(flags: any, object: any): any {
-      let retVal: any = flags;
+      let retVal = flags;
       if ((retVal & 0x48) !== 0) {
         this.deselectObject(object);
         retVal = flags;
         if ((retVal & 0x8) !== 0) {
-          let groupOffset: any = 0;                                  // byte offset into +0x948
+          let groupOffset = 0;                                  // byte offset into +0x948
           do {
             // same element, index var_c/0x14
             const group = this.unitGroups[(groupOffset / 0x14) | 0];
-            let obj: any = group.seek(4, 0);     // CObList vt+0x0
+            let obj = group.seek(4, 0);     // CObList vt+0x0
             retVal = obj;
             if (obj !== 0) {
               do {
@@ -4823,7 +4823,7 @@ export class CGameScreen {
     /** Removes the object from the selection list if present, resetting state when it becomes empty. */
     deselectObject(object: any): any {
       const selList = this.selectionList;
-      let item: any = selList.seek(4, 0);           // CObList vt+0x0
+      let item = selList.seek(4, 0);           // CObList vt+0x0
       if (item !== 0 && object !== item) {
         do {
           item = selList.seek(5, 0);
@@ -4868,8 +4868,8 @@ export class CGameScreen {
     /** Empties the selection list (deselecting each object), then selects the object alone if non-null. */
     selectOnly(object: any): any {
       const selection = this.selectionList;
-      let retVal: any = selection.seek(4, 0);           // CObList vt+0x0
-      let obj: any = retVal;
+      let retVal = selection.seek(4, 0);           // CObList vt+0x0
+      let obj = retVal;
       if (obj !== 0) {
         do {
           obj.setSelected(0);
@@ -4896,7 +4896,7 @@ export class CGameScreen {
         return; // eax not set: original returns caller's stale eax (0x41484d..0x414852)
       }
       if (mode !== 0) {
-        let wnd: any = new CInfoWindow();
+        let wnd = new CInfoWindow();
         const t = G.data_477994.getConfig();
         const episode = t.getCurrentEpisode();
         // read-only int32 table, _globals.json 0x476cb8; stored to CInfoWindow+0x6c0
@@ -4908,7 +4908,7 @@ export class CGameScreen {
         wnd = wnd.initTipWindow(str, 1, s_a0);
         this.infoWindow = wnd;
       } else {
-        let wnd: any = new CInfoWindow();
+        let wnd = new CInfoWindow();
         const str = G.data_4a0cc0.getString(5, 0x55);
         // stack-sharing: its s1 = 1 (push @0x4147dc)
         // is the slot left over from the sub_467000 call.
@@ -4937,10 +4937,10 @@ export class CGameScreen {
     // (0x414a91). Cell -> screen projection. s1/s2 are mem.js refs.
     /** Projects a packed map cell to screen coordinates written into outX/outY. */
     cellToScreen(cell: any, outX: any, outY: any): any {
-      let coord: any = lo16s(this.world.getHalfMapWidth());
+      let coord = lo16s(this.world.getHalfMapWidth());
       coord = Math.imul(coord, ro_i32(0x476b08));             // ro int32, init 40
       const cellX = lo16s(cell);
-      let term: any = Math.imul(cellX, ro_i32(0x476b10));
+      let term = Math.imul(cellX, ro_i32(0x476b10));
       coord = (coord + term) | 0;
       const cellY = hi16s(cell);
       term = Math.imul(cellY, ro_i32(0x476b10));
@@ -4958,10 +4958,10 @@ export class CGameScreen {
     // projection. s2 is a mem.js ref to a dword whose word +0 is x and word +2 is y.
     /** Projects a screen point to a packed map cell written into outCell. */
     screenToCell(screenX: any, screenY: any, outCell: any): any {
-      let acc: any = lo16s(this.world.getHalfMapWidth());
+      let acc = lo16s(this.world.getHalfMapWidth());
       acc = Math.imul(acc, ro_i32(0x476b0c));             // ro int32, init 20
       const push1 = acc;
-      let diff: any = screenY;
+      let diff = screenY;
       acc = screenX;
       // signed s0 / 2, truncating toward zero
       acc = ((acc - (acc >> 31)) | 0) >> 1;
@@ -5010,7 +5010,7 @@ export class CGameScreen {
             if (cancel !== 0) {
                 return fieldPtr(this, 0x93c);
             }
-            let ebx: any = new CTextWidget().initTextWidget();
+            let ebx = new CTextWidget().initTextWidget();
             this.textEntryWidget = ebx;
             if (ebx === 0) {
                 return fieldPtr(this, 0x93c);
@@ -5029,7 +5029,7 @@ export class CGameScreen {
         let packet: any = 0;                                            // edi: set on every path below before it is read
         if (cancel === 0 && cbyte(text, 0) !== 0) {
             if (!(i16(this.textEntryMode) > 0)) {
-                let ebx: any = new CPacket().initPacket();
+                let ebx = new CPacket().initPacket();
                 packet = ebx;
                 if (ebx !== 0) {
                     ebx.writeChatMessage(G.data_477994.getConfig().getPlayerName(), text);
@@ -5043,7 +5043,7 @@ export class CGameScreen {
             } else {
                 // sprintf; cdecl, cleaned by add esp, 0x10 at 0x40f456
                 sprintf(msgBuffer, 0x476f90, i16(this.textEntryMode), text);
-                let chatPacket: any = new CPacket().initPacket();
+                let chatPacket = new CPacket().initPacket();
                 packet = chatPacket;
                 if (chatPacket !== 0) {
                     chatPacket.writeTargetedChatMessage(G.data_477994.getConfig().getPlayerName(), msgBuffer);
@@ -5076,9 +5076,9 @@ export class CGameScreen {
                                 esi2 = 1;
                             }
                             if (esi2 !== 0 && packet.appendChatRecipientId(ebx.getPlayerNumber()) === 0) {
-                                let cont: any = 0;                   // 1 = go on at 0x40f6a0
+                                let cont = 0;                   // 1 = go on at 0x40f6a0
                                 if (comm.sendPacket(packet) !== 0) {
-                                    let esi3: any = new CPacket().initPacket();
+                                    let esi3 = new CPacket().initPacket();
                                     packet = esi3;
                                     if (packet === 0) {
                                         // same cleanup as 0x40f4c1
@@ -5144,7 +5144,7 @@ export class CGameScreen {
       const chatText = new Int8Array(0x6c);
       const msgBuffer = new Int8Array(0x98);
       const localPlayer = this.world.getLocalPlayer();
-      let res: any = localPlayer.getPlayerNumber();
+      let res = localPlayer.getPlayerNumber();
       // call sub_443dc2. Stack-sharing (_abi.md §8, proven): its s1/s2 are the
       // pushes 0x41009a (&[ebp-0xa4]) and 0x410093 (&[ebp-0x70]) made before sub_43c184 / vt+0x88.
       // UNVERIFIED: sub_443dc2 copies unbounded substrings into the two buffers (can overflow them).
@@ -5169,7 +5169,7 @@ export class CGameScreen {
     // player of kind 1 / 2 / 3 (world list 2), and store the key in +0xa18.
     /** In network games opens the chat widget addressed to a player chosen by key 9/0xb/0xc. */
     openPrivateChatEntry(keyCode: any): any {
-      let retVal: any = G.data_477994.getCommObject();
+      let retVal = G.data_477994.getCommObject();
       if (retVal === 0) {
         return retVal;
       }
@@ -5186,10 +5186,10 @@ export class CGameScreen {
         const players = this.world.getCategoryList(2);
         // call [[esi]] (CObList vt+0x0). Stack-sharing (_abi.md §8, proven): its two
         // arguments are the leftover pushes 0x410b40 (4) and 0x410b3e (0).
-        let obj: any = players.seek(4, 0);
+        let obj = players.seek(4, 0);
         retVal = obj;
         if (obj !== 0) {
-          let found: any = false;
+          let found = false;
           retVal = obj.getMessageGroup();
           if ((retVal & 0xffff) === 1) {
             retVal = obj.isAlive();
@@ -5248,10 +5248,10 @@ export class CGameScreen {
         const players = this.world.getCategoryList(2);
         // call [[esi]] (CObList vt+0x0). Stack-sharing (_abi.md §8, proven): its two
         // arguments are the leftover pushes 0x410c72 (4) and 0x410c70 (0).
-        let obj: any = players.seek(4, 0);
+        let obj = players.seek(4, 0);
         retVal = obj;
         if (obj !== 0) {
-          let found: any = false;
+          let found = false;
           retVal = obj.getMessageGroup();
           if ((retVal & 0xffff) === 2) {
             retVal = obj.isAlive();
@@ -5310,10 +5310,10 @@ export class CGameScreen {
         const players = this.world.getCategoryList(2);
         // call [[esi]] (CObList vt+0x0). Stack-sharing (_abi.md §8, proven): its two
         // arguments are the leftover pushes 0x410da4 (4) and 0x410da2 (0).
-        let obj: any = players.seek(4, 0);
+        let obj = players.seek(4, 0);
         retVal = obj;
         if (obj !== 0) {
-          let found: any = false;
+          let found = false;
           retVal = obj.getMessageGroup();
           if ((retVal & 0xffff) === 3) {
             retVal = obj.isAlive();
@@ -5373,10 +5373,10 @@ export class CGameScreen {
     /** Keyboard command handler for the game screen (hotkeys, groups, scrolling, chat). */
     onKeyDown(keyCode: any, unused1: any): any {
       // s1 ([ebp+0xc]) is never read.
-      let eax: any;
-      let ecx: any;
-      let obj: any;
-      let ebx: any;
+      let eax;
+      let ecx;
+      let obj;
+      let ebx;
       const localPlayer = this.world.getLocalPlayer();
       eax = this;
       if (this.infoWindow !== 0) {
@@ -5492,7 +5492,7 @@ export class CGameScreen {
             if (msgSlot.get() !== 0) {
               return eax;
             }
-            let newWin: any = new C45d146().initMessSend(this.world);
+            let newWin = new C45d146().initMessSend(this.world);
             msgSlot.set(newWin);
             eax = msgSlot;
             if (newWin === 0) {
@@ -5665,7 +5665,7 @@ export class CGameScreen {
             if (rankSlot.get() !== 0) {
               return eax;
             }
-            let newWin: any = new C45fd50().initGameRank(this.world);
+            let newWin = new C45fd50().initGameRank(this.world);
             rankSlot.set(newWin);
             eax = rankSlot;
             if (newWin === 0) {
@@ -5718,7 +5718,7 @@ export class CGameScreen {
             if (moneySlot.get() !== 0) {
               return eax;
             }
-            let newWin: any = new C4629a6().initMoneyWin(this.world);
+            let newWin = new C4629a6().initMoneyWin(this.world);
             moneySlot.set(newWin);
             eax = moneySlot;
             if (newWin === 0) {
@@ -5775,7 +5775,7 @@ export class CGameScreen {
             if (allySlot.get() !== 0) {
               return eax;
             }
-            let newWin: any = new C45b796().initAllyWin(this.world);
+            let newWin = new C45b796().initAllyWin(this.world);
             allySlot.set(newWin);
             eax = allySlot;
             if (newWin === 0) {
@@ -5980,8 +5980,8 @@ export class CGameScreen {
                     const selList = this.selectionList;
                     for (;;) {
                       targetGroup.insert(8, obj);
-                      let gi: any = 0;
-                      let groupOffset: any = 0;                       // byte offset var_9c*0x14
+                      let gi = 0;
+                      let groupOffset = 0;                       // byte offset var_9c*0x14
                       do {
                         if (gi !== groupIdx) {
                           // (both = element var_84/0x14 of +0x948)
@@ -6116,9 +6116,9 @@ export class CGameScreen {
           // cdq; sub; sar
           const halfPage = (this.mapViewWidth / 2) | 0;
           this.scrollX = (this.scrollX + halfPage) | 0;
-          let w: any = lo16s(this.world.getMapWidth());
-          let h: any = lo16s(this.world.getMapHeight());
-          let lim: any = (Math.imul(w + h, ro_i32(0x476b10)) - this.mapViewWidth) | 0;
+          let w = lo16s(this.world.getMapWidth());
+          let h = lo16s(this.world.getMapHeight());
+          let lim = (Math.imul(w + h, ro_i32(0x476b10)) - this.mapViewWidth) | 0;
           if (lim < this.scrollX) {
             w = lo16s(this.world.getMapWidth());
             h = lo16s(this.world.getMapHeight());
@@ -6130,9 +6130,9 @@ export class CGameScreen {
         case 2: {
           const halfPage = (this.mapViewHeight / 2) | 0;
           this.scrollY = (this.scrollY + halfPage) | 0;
-          let w: any = lo16s(this.world.getMapWidth());
-          let h: any = lo16s(this.world.getMapHeight());
-          let lim: any = (Math.imul(w + h, ro_i32(0x476b14)) - this.mapViewHeight) | 0;
+          let w = lo16s(this.world.getMapWidth());
+          let h = lo16s(this.world.getMapHeight());
+          let lim = (Math.imul(w + h, ro_i32(0x476b14)) - this.mapViewHeight) | 0;
           if (lim < this.scrollY) {
             w = lo16s(this.world.getMapWidth());
             h = lo16s(this.world.getMapHeight());
@@ -6227,7 +6227,7 @@ export class CGameScreen {
     /** Releases surfaces and sprite set, reloads screen resources and notifies the open dialogs. */
     reloadScreenResources(): any {
       this.isMinimapTerrainReady = 0;
-      let res: any = this.bloodSurface;
+      let res = this.bloodSurface;
       if (res !== 0) {
         res.release();
         this.bloodSurface = 0;
@@ -6289,9 +6289,9 @@ export class CGameScreen {
     // after the current selection (wrapping around once), and centres on it (sub_409fe7).
     /** Selects the next eligible object after the current selection (wrapping) and centres on it. */
     selectNextObject(): any {
-      let passedCurrent: any = 0;
-      let wrapped: any = 0;
-      let found: any = 0;
+      let passedCurrent = 0;
+      let wrapped = 0;
+      let found = 0;
       if (this.isSyncWindowShown !== 0) {
         return this;
       }
@@ -6299,9 +6299,9 @@ export class CGameScreen {
         return this;
       }
       // CObList vt+0x0
-      let current: any = this.selectionList.seek(4, 0);
+      let current = this.selectionList.seek(4, 0);
       if (current !== 0) {
-        let keep: any = false;
+        let keep = false;
         if (current.isMobileObject() !== 0) {
           const t = current.getOwner();
           const w = this.world.getLocalPlayer();
@@ -6322,7 +6322,7 @@ export class CGameScreen {
       const list = this.world.getCategoryList(3);
       // stack-sharing: its args 4 (push @0x4148f4)
       // and 0 (push @0x4148f2) are the slots left over from the sub_43aef0 call.
-      let candidate: any = list.seek(4, 0);
+      let candidate = list.seek(4, 0);
       if (candidate !== 0 && passedCurrent === 0) {
         for (;;) {
           if (current !== 0 && candidate === current) {

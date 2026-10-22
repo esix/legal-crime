@@ -268,7 +268,7 @@ export class CPacket extends CRefItem {
         const count = byteCount | 0;
         const dest = this.payload;
         memset(dest, 0, 0x100);
-        let copyLen: any = 0x100;
+        let copyLen = 0x100;
         if (!(count > copyLen)) {
             copyLen = count;
         }

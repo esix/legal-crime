@@ -129,7 +129,7 @@ export class CCharacter extends CMobileObject {
     /** Returns default order mode: 3 for unit type 3, else 1. */
     getDefaultOrderMode(): any {
       const matchType = 3;
-      let mode: any = 1;
+      let mode = 1;
       if (this.unitType === matchType) {
         mode = matchType;
       }
@@ -164,7 +164,7 @@ export class CCharacter extends CMobileObject {
       if (this.owner.isPlayer()) {
         this.auxFlag = 1;
       }
-      let res: any = this.world.getLocalPlayer();
+      let res = this.world.getLocalPlayer();
       if (res === this.owner) {
         res = this.world.addToCategoryList(this, 3);
         this.auxFlag = 1;
@@ -193,7 +193,7 @@ export class CCharacter extends CMobileObject {
       const scanDelayPtr = new CPtr();   // [ebp-0xc]
       const scanNextPtr = new CPtr();   // [ebp-0x8]
       const eventIdx = lo16s(eventCode) - 1;
-      let caseIdx: any = -1;                     // -1: default (0x42a777)
+      let caseIdx = -1;                     // -1: default (0x42a777)
       if (ule(eventIdx, 5)) {
         caseIdx = eventIdx;
       }
@@ -213,7 +213,7 @@ export class CCharacter extends CMobileObject {
               const localPlayer = this.world.getLocalPlayer();
               if (localPlayer === this.owner) {
                 const typeId = this.unitType;
-                let typeIdx: any = -1;           // -1: 0x42a5bf (ja target)
+                let typeIdx = -1;           // -1: 0x42a5bf (ja target)
                 if (ule(typeId, 0xb)) {
                   typeIdx = typeId;
                 }
@@ -369,7 +369,7 @@ export class CCharacter extends CMobileObject {
     // vtable slot +0x28; thiscall (this), plain ret.
     onRemovedFromWorld(): any {
       CGameObject.prototype.onRemovedFromWorld.call(this);
-      let res: any = this.currentCommand;
+      let res = this.currentCommand;
       if (res) {
         res = res.cancelCommand();
       }
@@ -382,8 +382,8 @@ export class CCharacter extends CMobileObject {
     issueAttackOrder(target: any): any {
       const nowPtr = new CPtr();   // [ebp-0x8] stack CPtr (decision X2 / X3)
       const timePtr = new CPtr();   // [ebp-0x4] stack CPtr
-      let obj: any = this.getHostObject();
-      let res: any = obj.getKind();
+      let obj = this.getHostObject();
+      let res = obj.getKind();
       if (res === 5) {
         return res;
       }
@@ -396,7 +396,7 @@ export class CCharacter extends CMobileObject {
       if (lo16u(res) === 0) {
         return res;
       }
-      let command: any = 0;                        // [ebp-0xc]
+      let command = 0;                        // [ebp-0xc]
       if (target.isMobileObject()) {
         obj = new CCommand_Id23(); // decision X2 (ctor sub_4284b0 = CCommand_Id23, 0x483a60)
         const targetHost = target.getHostObject();
@@ -456,10 +456,10 @@ export class CCharacter extends CMobileObject {
     // Original: sub_42aa86 at 0x42aa86..0x42b3bd
     // vtable slot +0x5c (per-tick vision / target scan); thiscall (this), plain ret. Returns eax of the exit path.
     scanSurroundings(): any {
-      let nearestEnemy: any = 0;                       // best target, non-0x11c
-      let nearestFighter: any = 0;                       // best target, 0x11c != 0
-      let nearestCellObj: any = 0;                       // nearest cell object
-      let unit: any = this.getHostObject();
+      let nearestEnemy = 0;                       // best target, non-0x11c
+      let nearestFighter = 0;                       // best target, 0x11c != 0
+      let nearestCellObj = 0;                       // nearest cell object
+      let unit = this.getHostObject();
       if (unit.getKind() === 5) {
         unit = this.getHostObject();
         this.mobileCellPos = unit.getPosition() | 0; // G1 full dword
@@ -479,7 +479,7 @@ export class CCharacter extends CMobileObject {
       }
       // vision rebuild when position or radius changed
       // x, G1 low half
-      let rebuild: any = this.visionCenterX !== lo16s(this.mobileCellPos);
+      let rebuild = this.visionCenterX !== lo16s(this.mobileCellPos);
       if (!rebuild) {
         // y, G1 high half
         rebuild = this.visionCenterY !== hi16s(this.mobileCellPos);
@@ -496,21 +496,21 @@ export class CCharacter extends CMobileObject {
         this.visionCenterY = hi16s(this.mobileCellPos);
         this.visionMaskRadius = lo16s(this.getVisionRadius());
       }
-      let enemyDist: any = ro_f32(0x4845e8);
-      let fighterDist: any = ro_f32(0x4845e8);
-      let cellObjDist: any = ro_f32(0x4845e8);
+      let enemyDist = ro_f32(0x4845e8);
+      let fighterDist = ro_f32(0x4845e8);
+      let cellObjDist = ro_f32(0x4845e8);
       // [ebp-0x74] is later read as a dword (0x42ac18, 0x42ac6b) whose upper word is stack garbage; every such use
       // keeps only the low 16 bits of the result, so only the word is modelled.
       const radius = lo16s(this.getVisionRadius());
       const x_0 = lo16s(this.mobileCellPos);
       const maxX = x_0 + radius;
-      let cellX: any = ((x_0 - radius) << 16) >> 16;
+      let cellX = ((x_0 - radius) << 16) >> 16;
       if (!(maxX < cellX)) {
         do {
           // outer loop (column x)
           const y_1 = hi16s(this.mobileCellPos);
           const maxY = y_1 + radius;
-          let cellY: any = ((y_1 - radius) << 16) >> 16;
+          let cellY = ((y_1 - radius) << 16) >> 16;
           if (!(maxY < cellY)) {
             const maskStride = 2 * radius + 1;
             do {
@@ -538,7 +538,7 @@ export class CCharacter extends CMobileObject {
                 const objId = this.world.getCellObjectId(pack16(cellX, cellY));
                 // object by id, ret 4
                 const obj = this.world.getObjectById(objId);
-                let reveal: any = this.world.getLocalPlayer() === this.owner;
+                let reveal = this.world.getLocalPlayer() === this.owner;
                 if (!reveal) {
                   reveal = !!this.isInformant();
                 }
@@ -565,7 +565,7 @@ export class CCharacter extends CMobileObject {
                 // mobile standing in the cell object
                 unit = obj.getFirstOccupant();
                 if (unit) {
-                  let reveal2: any = this.world.getLocalPlayer() === this.owner;
+                  let reveal2 = this.world.getLocalPlayer() === this.owner;
                   if (!reveal2) {
                     reveal2 = !!this.isInformant();
                   }
@@ -650,7 +650,7 @@ export class CCharacter extends CMobileObject {
         }
         // four calls of [currentCommand (+0xa8)]->vt[0x50]() compared (al) with 0x17, 0x22, 0x27, 0x28
         // none matches -> jne 0x42b181
-        let match: any = (command.getFactoryId() & 0xff) === 0x17;
+        let match = (command.getFactoryId() & 0xff) === 0x17;
         if (!match) {
           match = (this.currentCommand.getFactoryId() & 0xff) === 0x22;
         }
@@ -792,7 +792,7 @@ export class CCharacter extends CMobileObject {
           break L_b2ca;
         }
         const mode = this.orderMode;
-        let attack: any = mode === 2;
+        let attack = mode === 2;
         if (!attack) {
           attack = mode === 4;
         }
@@ -879,11 +879,11 @@ export class CCharacter extends CMobileObject {
     // returns 0 if any other object o (o != this) has o->vt[0xa0]() == 0 and o->vt[0x54]() != 0, else 1.
     /** Returns 1 unless another live idle unit (no current command) stands in the cell. */
     isCellFreeOfIdleUnits(cell: any): any {
-      let isFree: any = 1;
+      let isFree = 1;
       // not consumed by vt[0x88] (pops nothing); they are the arguments of the
       // iterator call at 0x42b4b4 (_abi.md §8 sim: sub_42b490 0x42b4b4)
       const list = cell.getOccupantList();
-      let unit: any = list.seek(4, 0);
+      let unit = list.seek(4, 0);
       if (unit === 0) {
         return isFree;
       }
@@ -934,7 +934,7 @@ export class CCharacter extends CMobileObject {
       wr32(dirTable, 12, ro_u32(0x484610));
       let i: any = 0;
       let dir: any = 0;                            // ebx: remainder (direction index), set in the loop
-      let found: any = false;                      // true: jump to 0x42b6c4
+      let found = false;                      // true: jump to 0x42b6c4
       do {
         const cellX = lo16s(this.mobileCellPos);
         res = i + startDir;
@@ -1004,7 +1004,7 @@ export class CCharacter extends CMobileObject {
       // arguments of the iterator call at 0x42b70d (vt[0x88] pops nothing;
       // _abi.md §8 sim: sub_42b6f0 0x42b70d)
       const list = cell.getOccupantList();
-      let unit: any = list.seek(4, 0);
+      let unit = list.seek(4, 0);
       if (unit === 0) {
         return 0;
       }
@@ -1103,7 +1103,7 @@ export class CCharacter extends CMobileObject {
       }
       if (killer !== 0) {
         const hostB = this.getHostObject();
-        let visible: any = false;                  // true: reach 0x42b92e
+        let visible = false;                  // true: reach 0x42b92e
         if (hostB.isVisible() !== 0) {
           visible = true;
         } else if (killer.isVisible() !== 0) {
@@ -1117,7 +1117,7 @@ export class CCharacter extends CMobileObject {
         if (visible) {
           if (this.world.getLocalPlayer() === this.owner) {
             const typeId = this.unitType;
-            let tgt: any = 0x42b94d;
+            let tgt = 0x42b94d;
             if (ule(typeId, 0xc)) {
               tgt = ro_u32(0x484614 + 4 * typeId);
             }
@@ -1146,7 +1146,7 @@ export class CCharacter extends CMobileObject {
           payee.addIncome(money);
           const killerOwner = killer.getOwner();
           const localPlayer = this.world.getLocalPlayer();
-          let toBb5e: any = false;
+          let toBb5e = false;
           if (killerOwner === localPlayer) {
             if (this.owner !== 0) {
               toBb5e = true;
@@ -1193,7 +1193,7 @@ export class CCharacter extends CMobileObject {
       this.actionState = 0xc;
       this.animFrame = 0;
       const host = this.hostObject;
-      let res: any = host.getKind();
+      let res = host.getKind();
       if (res !== 5) {
         const hostC = this.hostObject;
         res = hostC.moveOccupantToBack(this);
@@ -1268,8 +1268,8 @@ export class CCharacter extends CMobileObject {
     // _abi.json: the ebp "read" at 0x42bf98 is the high word of the local [ebp-4] plus saved-ebp bytes (dword read of
     // [ebp-2]); only its low 16 bits (= hi16 of [ebp-4]) reach the result, so it is not a parameter.
     attack(target: any): any {
-      let result: any;
-      let host: any = this.getHostObject();
+      let result;
+      let host = this.getHostObject();
       if (host.getKind() === 5) {
         result = this.canFireFromCar();
         if (lo16u(result) === 0) {
@@ -1297,7 +1297,7 @@ export class CCharacter extends CMobileObject {
         this.animFrame = 0;
       }
       this.attackTickCount = ((this.attackTickCount + 1) << 16) >> 16;
-      let incCa: any = true;                       // false: 0x42c073 ja 0x42bde2 (skip 0x42bddb)
+      let incCa = true;                       // false: 0x42c073 ja 0x42bde2 (skip 0x42bddb)
       if (this.getUnitType() === 8) {
         const reloadTmp = new CPtr();  // [ebp-0x20] stack CPtr (decision X2 / X3)
         const nowTmp = new CPtr();  // [ebp-0x1c] stack CPtr
@@ -1335,7 +1335,7 @@ export class CCharacter extends CMobileObject {
         if (!ugt(readyTime, now)) {
           super.attack(target);
           host = this.getHostObject();
-          let visible: any = false;                // true: reach 0x42bef6
+          let visible = false;                // true: reach 0x42bef6
           if (host.isVisible() !== 0) {
             visible = true;
           } else if (target.isVisible() !== 0) {
@@ -1373,7 +1373,7 @@ export class CCharacter extends CMobileObject {
       // only the low
       // 16 bits are stored, i.e. hi16 of [ebp-4] (X1 narrow read)
       const deltaY = ((myY - hi16s(targetPos2)) << 16) >> 16;
-      let tgt: any;
+      let tgt;
       if (deltaX === 0) {
         tgt = (deltaY < 0) ? 7 : 5;
       } else if (deltaY === 0) {
@@ -1431,7 +1431,7 @@ export class CCharacter extends CMobileObject {
         case 0x42c11b:                        // ---- 0x42c11b (fragment sub_42c11b), table entry 10 ----
         case 0x42c144: {                      // ---- 0x42c144 (fragment sub_42c144), table entries 11, 12 ----
           // The three case bodies are byte-identical apart from their addresses:
-          let command: any = new CCommand_Id24().initCommandId24(this.world, this, cmd);   // decision X2 (ctor sub_428752 = CCommand_Id24)
+          let command = new CCommand_Id24().initCommandId24(this.world, this, cmd);   // decision X2 (ctor sub_428752 = CCommand_Id24)
           // 0x42c110..0x42c114 (0x42c139.., 0x42c162..): push ebx; ecx = [esi+8]; call sub_43b297 (ret 4)
           return this.world.issueCommand(command);
         }
@@ -1452,7 +1452,7 @@ export class CCharacter extends CMobileObject {
       const objId = this.world.getCellObjectId(pos);
       const w = this.world;
       const cellObj = w.getObjectById(objId);
-      let check: any = false;                      // true: reach 0x42c1ae
+      let check = false;                      // true: reach 0x42c1ae
       if (cellObj.getStructureKind() === 4) {
         check = true;
       } else if (cellObj.getStructureKind() === 3) {
@@ -1484,8 +1484,8 @@ export class CCharacter extends CMobileObject {
       const objId = this.world.getCellObjectId(cellPos);
       const w = this.world;
       const cellObj = w.getObjectById(objId);
-      let tmp: any = cellObj.getFirstOccupant();
-      let targetObj: any;
+      let tmp = cellObj.getFirstOccupant();
+      let targetObj;
       if (tmp === 0) {
         targetObj = cellObj;
       } else {
@@ -1502,7 +1502,7 @@ export class CCharacter extends CMobileObject {
       const tgt = ro_u32(0x48467c + 4 * tmp);
       switch (tgt) {
         case 0x42c258: {                      // ---- 0x42c258 (table entry 0) ----
-          let toC4ad: any = false;
+          let toC4ad = false;
           if (targetObj.getKind() === 5) {
             if (targetObj.getUnitType() === 5) {
               if (this.getUnitType() !== 5) {
@@ -1511,11 +1511,11 @@ export class CCharacter extends CMobileObject {
             }
           }
           if (toC4ad) {
-            let command: any = new CCommand_Id38().initCommandId38(this.world, targetObj, this, 2);   // decision X2 (ctor sub_42fc30 = CCommand_Id38)
+            let command = new CCommand_Id38().initCommandId38(this.world, targetObj, this, 2);   // decision X2 (ctor sub_42fc30 = CCommand_Id38)
             return this.world.issueCommand(command);
           }
           if (this.getUnitType() === 0xb) {
-            let command: any = new CCommand_Id40().initCommandId40(this.world, targetObj, this, 0);   // decision X2 (ctor sub_42fc60 = CCommand_Id40)
+            let command = new CCommand_Id40().initCommandId40(this.world, targetObj, this, 0);   // decision X2 (ctor sub_42fc60 = CCommand_Id40)
             return this.world.issueCommand(command);
           }
           if (cellObj.getKind() === 0) {
@@ -1523,48 +1523,48 @@ export class CCharacter extends CMobileObject {
             const myOwner = this.owner;
             if (cellOwner !== myOwner && myOwner !== 0) {
               if (lo16u(myOwner.isBribePanelEnabled()) !== 0) {
-                let command: any = new CCommand_Id34().initCommandId34(this.world, cellObj, this);   // decision X2 (ctor sub_428bc8 = CCommand_Id34)
+                let command = new CCommand_Id34().initCommandId34(this.world, cellObj, this);   // decision X2 (ctor sub_428bc8 = CCommand_Id34)
                 return this.world.issueCommand(command);
               }
             }
           }
           if (this.unitType !== 3) {
-            let cmd1: any = new CCommand_Id23().initCommandId23(this.world, targetObj, this, 2);   // decision X2 (ctor sub_4284b0 = CCommand_Id23)
+            let cmd1 = new CCommand_Id23().initCommandId23(this.world, targetObj, this, 2);   // decision X2 (ctor sub_4284b0 = CCommand_Id23)
             tmp = cmd1;
           } else {
-            let cmd2: any = new CCommand_Id23().initCommandId23(this.world, targetObj, this, 0);    // decision X2 (ctor sub_4284b0 = CCommand_Id23)
+            let cmd2 = new CCommand_Id23().initCommandId23(this.world, targetObj, this, 0);    // decision X2 (ctor sub_4284b0 = CCommand_Id23)
             tmp = cmd2;
           }
           return this.world.issueCommand(tmp);
         }
         case 0x42c357: {                      // ---- 0x42c357 (table entry 1) ----
           if (this.unitType !== 3) {
-            let cmd3: any = new CCommand_Id23().initCommandId23(this.world, targetObj, this, 3);    // decision X2 (ctor sub_4284b0 = CCommand_Id23)
+            let cmd3 = new CCommand_Id23().initCommandId23(this.world, targetObj, this, 3);    // decision X2 (ctor sub_4284b0 = CCommand_Id23)
             tmp = cmd3;
           } else {
-            let cmd4: any = new CCommand_Id23().initCommandId23(this.world, targetObj, this, 1);    // decision X2 (ctor sub_4284b0 = CCommand_Id23)
+            let cmd4 = new CCommand_Id23().initCommandId23(this.world, targetObj, this, 1);    // decision X2 (ctor sub_4284b0 = CCommand_Id23)
             tmp = cmd4;
           }
           return this.world.issueCommand(tmp);
         }
         case 0x42c3be: {                      // ---- 0x42c3be (fragment sub_42c3be, table entry 5) ----
-          let command: any = new CCommand_Id23().initCommandId23(this.world, targetObj, this, 0);   // decision X2 (ctor sub_4284b0 = CCommand_Id23)
+          let command = new CCommand_Id23().initCommandId23(this.world, targetObj, this, 0);   // decision X2 (ctor sub_4284b0 = CCommand_Id23)
           return this.world.issueCommand(command);
         }
         case 0x42c3ec: {                      // ---- 0x42c3ec (fragment sub_42c3ec, table entry 6) ----
-          let command: any = new CCommand_Id23().initCommandId23(this.world, targetObj, this, 1);   // decision X2 (ctor sub_4284b0 = CCommand_Id23)
+          let command = new CCommand_Id23().initCommandId23(this.world, targetObj, this, 1);   // decision X2 (ctor sub_4284b0 = CCommand_Id23)
           return this.world.issueCommand(command);
         }
         case 0x42c41a: {                      // ---- 0x42c41a (fragment sub_42c41a, table entry 4) ----
-          let command: any = new CCommand_Id23().initCommandId23(this.world, targetObj, this, 4);   // decision X2 (ctor sub_4284b0 = CCommand_Id23)
+          let command = new CCommand_Id23().initCommandId23(this.world, targetObj, this, 4);   // decision X2 (ctor sub_4284b0 = CCommand_Id23)
           return this.world.issueCommand(command);
         }
         case 0x42c445: {                      // ---- 0x42c445 (table entry 2) ----
-          let command: any = new CCommand_Id34().initCommandId34(this.world, cellObj, this);   // decision X2 (ctor sub_428bc8 = CCommand_Id34)
+          let command = new CCommand_Id34().initCommandId34(this.world, cellObj, this);   // decision X2 (ctor sub_428bc8 = CCommand_Id34)
           return this.world.issueCommand(command);
         }
         case 0x42c470: {                      // ---- 0x42c470 (table entry 8) ----
-          let command: any = new CCommand_Id39();   // decision X2 (ctor sub_4292e0 = CCommand_Id39)
+          let command = new CCommand_Id39();   // decision X2 (ctor sub_4292e0 = CCommand_Id39)
           const host = this.getHostObject();
           command = command.initCommandId39(this.world, this, host, cellObj);
           return this.world.issueCommand(command);
@@ -1585,8 +1585,8 @@ export class CCharacter extends CMobileObject {
       const schedPtr = new CPtr();   // [ebp-0x104] stack CPtr (decision X2 / X3)
       const nowPtr = new CPtr();   // [ebp-0x108] stack CPtr (decision X2 / X3)
       const code = eventCode & 0xffff;               // only ax written
-      let obj: any = sender;
-      let res: any;
+      let obj = sender;
+      let res;
       if (code === 0x3) {
         res = this.currentCommand;
         if (res) {
@@ -1610,8 +1610,8 @@ export class CCharacter extends CMobileObject {
           // UNVERIFIED: only ax (= 0xb) was written; eax's upper 16 bits are the caller's stale eax.
           return code;
         }
-        let ok: any = 0;                           // 1 = reached 0x42c686
-        let typeId: any = this.unitType;
+        let ok = 0;                           // 1 = reached 0x42c686
+        let typeId = this.unitType;
         if (typeId === 0 || typeId === 0x1) {
           res = obj.spendFavoursFor(0x2c);
           if (res !== 0) ok = 1;
@@ -1642,7 +1642,7 @@ export class CCharacter extends CMobileObject {
       res = obj.canAfford(0x30d40);
       if (res === 0) return res;
       if (this.owner === obj) return res;
-      let show: any = 0;                           // 1 = reached 0x42c59d
+      let show = 0;                           // 1 = reached 0x42c59d
       res = this.world.getLocalPlayer();
       if (res === obj) {
         show = 1;
@@ -1692,7 +1692,7 @@ export class CCharacter extends CMobileObject {
         const pos = target.getPosition();
         return this.issueCommandAtCell(0, pos);
       }
-      let order: any = 1;                          // 1 = 0x42c7d0, 0 = 0x42c84e
+      let order = 1;                          // 1 = 0x42c7d0, 0 = 0x42c84e
       if (target.getKind() !== 0) {
         // fallthrough to 0x42c7d0
       } else if (target.getOwner() === this.owner) {
@@ -1850,7 +1850,7 @@ export class CCharacter extends CMobileObject {
         return 0;
       }
       if (cmd === 0xb) {
-        let value: any = this.unitType;
+        let value = this.unitType;
         if (value === 0 || value === 0x1) {
           const p0 = this.world.getLocalPlayer();
           if (p0.hasFavoursFor(0x2c) !== 0) return 1;
@@ -1901,7 +1901,7 @@ export class CCharacter extends CMobileObject {
         return 0;
       }
       if (cmd === 0xb) {
-        let value: any = this.unitType;
+        let value = this.unitType;
         if (value === 0 || value === 0x1) {
           const p0 = this.world.getLocalPlayer();
           if (p0.hasFavoursFor(0x2c) !== 0) return 1;
@@ -1933,7 +1933,7 @@ export class CCharacter extends CMobileObject {
     // Jump tables 0x4846a8, 0x4846dc, 0x48470c, 0x484740 are dispatched on the target read from the image (§ header).
     playEventSound(eventId: any): any {
       const evt = lo16s(eventId);
-      let typeIdx: any;
+      let typeIdx;
       if (evt === 0x1) {
         if (this.world.getLocalPlayer() === this.owner && this.unitType !== 0x7 && this.isAlive() !== 0) {
           typeIdx = (this.unitType - 1) | 0;
@@ -2182,16 +2182,16 @@ export class CCharacter extends CMobileObject {
     // [ebp-0x60] var_60 / [ebp-0x5c] var_5c = the edx:eax result of obj->vt[0x170]() (words [ebp-0x60], [ebp-0x5e],
     // [ebp-0x5a] are read).
     getSpriteId(): any {
-      let res: any = 0;
-      let sprite: any = 0;
-      let altSet: any = 0;
-      let isAlly: any = 0;
-      let rectLo: any = 0;                         // [ebp-0x60] (dword; written before every read)
-      let rectHi: any = 0;                         // [ebp-0x5c] (dword; written before every read)
-      let idx: any;
-      let ecx: any;
-      let edx: any;
-      let L: any;
+      let res = 0;
+      let sprite = 0;
+      let altSet = 0;
+      let isAlly = 0;
+      let rectLo = 0;                         // [ebp-0x60] (dword; written before every read)
+      let rectHi = 0;                         // [ebp-0x5c] (dword; written before every read)
+      let idx;
+      let ecx;
+      let edx;
+      let L;
       idx = (this.actionState - 1) | 0;
       L = ugt(idx, 7) ? 0x42e249 : ro_u32(0x484794 + idx * 4);
       for (;;) {
@@ -2740,7 +2740,7 @@ export class CCharacter extends CMobileObject {
     // Original: sub_42e385 at 0x42e385
     // vtable slot +0xe8 (vision radius); thiscall (this in edx after 0x42e38b), plain `ret`.
     getVisionRadius(): any {
-      let res: any = this.actionState;
+      let res = this.actionState;
       // cmp eax, 1/3/4 → je 0x42e3a7
       if (res === 0x1 || res === 0x3 || res === 0x4 || res === 0x2) {
         res = Math.imul(this.unitType, 0x34);
@@ -2752,7 +2752,7 @@ export class CCharacter extends CMobileObject {
         // only ax written
         return (res & 0xffff0000) | ro_u16(0x48405a + res);
       }
-      let st: any = fromDouble(ro_f32(0x4849e0));
+      let st = fromDouble(ro_f32(0x4849e0));
       const st_bc = fromInt32(this.actionState);
       st = sub(st, st_bc);                    // DE E9: st1 = st1 - st0
       st = div(st, fromDouble(ro_f32(0x4849e4)));
@@ -2772,7 +2772,7 @@ export class CCharacter extends CMobileObject {
     // _abi.json caller_use: ax (both direct callers in sub_42a150 cwde the result).
     /** Returns the larger of the two per-type vision radii (0x48405a/0x48405c). */
     getMaxVisionRadius(): any {
-      let tableOff: any = Math.imul(this.unitType, 0x34);
+      let tableOff = Math.imul(this.unitType, 0x34);
       const maxRadius = ro_i16(0x48405c + tableOff);
       if (maxRadius > ro_i16(0x48405a + tableOff)) {
         // UNVERIFIED: the upper 16 bits of ecx are the upper half of `this` (0x42e423 mov edx, ecx left ecx = this);
@@ -2832,8 +2832,8 @@ export class CCharacter extends CMobileObject {
     // vtable slot +0x154 (draw offset for the walk direction); thiscall (this, s0 = int* dx, s1 = int* dy, s2 = flag),
     // ret 0xc. s0/s1 are refs (mem.js ref/localRef) written through .set.
     getDrawOffset(outDx: any, outDy: any, flag: any): any {
-      let value: any = Math.imul(this.stepCountdown, 0x14);
-      let tmp: any = getAppTicksPerSecond();
+      let value = Math.imul(this.stepCountdown, 0x14);
+      let tmp = getAppTicksPerSecond();
       const offX = idiv32(value, tmp, 0x42e537);
       value = Math.imul(this.stepCountdown, 0xa);
       tmp = getAppTicksPerSecond();
@@ -2898,7 +2898,7 @@ export class CCharacter extends CMobileObject {
     // vtable slot +0x158 (movement/animation class of the state); thiscall (this), plain `ret`.
     getAnimationKind(): any {
       const state = this.actionState;
-      let tgt: any = ugt(state, 0x8) ? 0x42e633 : ro_u32(0x4849f8 + state * 4);
+      let tgt = ugt(state, 0x8) ? 0x42e633 : ro_u32(0x4849f8 + state * 4);
       if (tgt === 0x42e633) {
         const stateVal = this.actionState;
         if (stateVal >= 0xc && stateVal < 0x1b) {
@@ -2931,9 +2931,9 @@ export class CCharacter extends CMobileObject {
       }
       const spriteId = lo16s(this.getSpriteId());
       const animKind = lo16s(this.getAnimationKind());
-      let L: any = ugt(animKind, 0x3) ? 0x42e7bf : ro_u32(0x484a1c + animKind * 4);
-      let value: any;
-      let tmp: any;
+      let L = ugt(animKind, 0x3) ? 0x42e7bf : ro_u32(0x484a1c + animKind * 4);
+      let value;
+      let tmp;
       for (;;) {
         switch (L) {
           case 0x42e6a1:
@@ -3051,8 +3051,8 @@ export class CCharacter extends CMobileObject {
     // ecx = s0; call sub_437780 (ret 0x10). Stack-sharing (_abi.md §8, proven, 0x42e981..0x42eb60): the three pushes are
     // sub_437780's s1..s3.
     drawMobile(tileSet: any, x_: any, y_: any, animate: any): any {
-      let baseY: any = y_;
-      let result: any = this.getAnimationKind();
+      let baseY = y_;
+      let result = this.getAnimationKind();
       if ((result & 0xffff) === 0x3) {
         baseY = (baseY + -0x4) | 0;
       } else {
@@ -3066,14 +3066,14 @@ export class CCharacter extends CMobileObject {
         return result;
       }
       result = lo16s(this.getAnimationKind());
-      let L: any;
+      let L;
       if (result === 0x1) {
         const unitKind = this.unitType;
         L = ugt(unitKind, 0x9) ? 0x42eaea : ro_u32(0x48527c + unitKind * 4);
       } else {
         L = 0x42eaa6;
       }
-      let frame: any;
+      let frame;
       for (;;) {
         switch (L) {
           case 0x42e947:
@@ -3193,9 +3193,9 @@ export class CCharacter extends CMobileObject {
       const delayPtr = new CPtr();     // [ebp-0x8]
       const laterPtr = new CPtr();     // [ebp-0x4]
       const p_c = this.world.copyGameTimeTo(nowPtr);
-      let res: any = p_c.getValue();
+      let res = p_c.getValue();
       // saved, popped at 0x42ec33
-      let value: any = (Math.imul(getBaseTimeInterval(), 0x3c) + this.disguiseStartTime) | 0;
+      let value = (Math.imul(getBaseTimeInterval(), 0x3c) + this.disguiseStartTime) | 0;
       if (res >= value) {
         res = 0;
       } else {

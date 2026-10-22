@@ -33,7 +33,7 @@ export class Pool8C_4a1978 {
     /** Marks the entry in use, opens the next gam%05ld file and resets the player list and counters. */
     openGameSession(): any {
       const fileName = new Uint8Array(0x100);            // [ebp-0x100]: char[0x100] local (sub esp, 0x100 @0x442453)
-      let value: any = 0x1;
+      let value = 0x1;
       this.useState = value;
       G.data_48d6f8 = (G.data_48d6f8 + 1) | 0;
       sprintf(fileName, 0x48d700, G.data_48d6f8);
@@ -61,7 +61,7 @@ export class Pool8C_4a1978 {
     // value is 3, or 0.
     /** Returns the first player node whose state is 3 (disconnected), or 0. */
     findDisconnectedPlayer(): any {
-      let node: any = this.firstPlayer;
+      let node = this.firstPlayer;
       if (node) {
         if (node.getState() !== 0x3) {
           do {

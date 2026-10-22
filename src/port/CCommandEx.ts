@@ -45,16 +45,16 @@ export class CCommandEx extends CCommand {
       const now = this.world.copyGameTimeTo(nowBuf);
       this.moveStartTime.setValueAndCopyTo(startBuf, now.value);
       const curPos = this.actor.getPosition();
-      let tmp: any;
+      let tmp;
       if (this.isDetouring !== 0) {
         tmp = this.detourWaypoint;
       } else {
         tmp = this.destination.getPosition();
       }
       // pointer to the +0x2c field, re-read below
-      let step: any = this.destination.getPosition();
+      let step = this.destination.getPosition();
       step = this.world.chooseStepDirectionTowardGoal(this.actor, curPos, tmp, this.actorStartPos, step);
-      let dir: any = (step << 16) >> 16;
+      let dir = (step << 16) >> 16;
       L_427b8b: {
         if (((step << 16) >> 16) === 0x4) {
           if (this.isDetouring === 0) {
@@ -136,7 +136,7 @@ export class CCommandEx extends CCommand {
     resetPositionHistory(): any {
       this.resumeStepPending = 0;
       this.isDetouring = 0;
-      let i: any = 0;
+      let i = 0;
       do {
         this.positionHistory[(i << 16) >> 16].field_0x0 = -1;
         this.positionHistory[(i << 16) >> 16].field_0x2 = -1;
@@ -170,8 +170,8 @@ export class CCommandEx extends CCommand {
     // thiscall (this, packed point s0 = x | y<<16), ret 4 (0x4279e4). Counts history entries equal to the point.
     /** Counts how many position-history entries equal the given packed position. */
     countPositionInHistory(packedPos: any): any {
-      let count: any = 0;
-      let i: any = 0;
+      let count = 0;
+      let i = 0;
       do {
         const e = this.positionHistory[(i << 16) >> 16];
         if (e.field_0x0 === lo16s(packedPos)) {

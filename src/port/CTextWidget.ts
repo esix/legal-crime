@@ -33,7 +33,7 @@ export class CTextWidget extends CTextWidgetBase {
         // plain ret: the pushed &hdc stays on the stack
         const backBuffer = G.data_477994.getBackBuffer();
         // (stack-sharing, §7a: the &hdc pushed at 0x40615e is the second argument of this call)
-        let result: any = backBuffer.getDC(hdcRef);
+        let result = backBuffer.getDC(hdcRef);
         if (result === 0) {
             const oldColor = SetTextColor(hdcRef.get(), 0x2101010);
             const oldAlign = SetTextAlign(hdcRef.get(), 0);
@@ -46,7 +46,7 @@ export class CTextWidget extends CTextWidgetBase {
             const rect = zeroInit({}, 'W32_RECT');          // stack-local SDK struct
             // GetTextExtentPoint32A(hdc, "A" @0x476644, 1, &size)
             GetTextExtentPoint32A(hdcRef.get(), 0x476644, 1, size);
-            let offsetY: any = (this.height - size.field_0x4) | 0;
+            let offsetY = (this.height - size.field_0x4) | 0;
             offsetY = (offsetY - (offsetY >> 31)) >> 1;
             const ecx0 = 0;
             if (offsetY < ecx0) {
@@ -65,7 +65,7 @@ export class CTextWidget extends CTextWidgetBase {
                     }
                     const brush = CreateSolidBrush(0x2808080);
                     rect.field_0x0 = (this.x + size.field_0x0) | 0;   // left = x + cx
-                    let ecx: any = (this.y + offsetY) | 0;
+                    let ecx = (this.y + offsetY) | 0;
                     rect.field_0x4 = ecx;                                     // top = y + var_18
                     ecx = (ecx + size.field_0x4) | 0;                         // add ecx, cy
                     rect.field_0xc = ecx;                                     // bottom
@@ -84,7 +84,7 @@ export class CTextWidget extends CTextWidgetBase {
                 }
                 // var_14 = buf + [esi+0x34]
                 const visibleText = this.textBuffer.subarray(this.scrollOffset);
-                let charCount: any = strlen(visibleText);
+                let charCount = strlen(visibleText);
                 // GetTextExtentPoint32A(hdc, [[ebp-0x4]] + [[ebp-0x8]], edi, &size)
                 GetTextExtentPoint32A(hdcRef.get(), this.textBuffer.subarray(this.scrollOffset), charCount, size);
                 if (this.width < size.field_0x0 && charCount > 1) {
@@ -112,7 +112,7 @@ export class CTextWidget extends CTextWidgetBase {
                     GetTextExtentPoint32A(hdcRef.get(), 0x476644, 1, size);
                     const brush = CreateSolidBrush(0x2808080);
                     rect.field_0x0 = this.x;        // left = x
-                    let ecx: any = (this.y + offsetY) | 0;
+                    let ecx = (this.y + offsetY) | 0;
                     rect.field_0x4 = ecx;                   // top
                     ecx = (ecx + size.field_0x4) | 0;       // add ecx, cy
                     rect.field_0xc = ecx;                   // bottom
@@ -159,7 +159,7 @@ export class CTextWidget extends CTextWidgetBase {
         const prevFont = SelectObject(hdcRef.get(), eax0);
         // [ebp-0x8] / [ebp-0x4]: SIZE (cx, cy)
         const size = zeroInit({}, 'W32_SIZE');              // stack-local SDK struct
-        let pos: any;
+        let pos;
         if ((keyFlags & 0x1000000) !== 0) {
             const key = keyCode & 0xffff;
             if (key === 0x25) {
@@ -207,13 +207,13 @@ export class CTextWidget extends CTextWidgetBase {
             backBuffer.releaseDC(hdcRef.get());
             return 1;
         }
-        let textLen: any = strlen(this.textBuffer);
+        let textLen = strlen(this.textBuffer);
         const ecxk = keyCode & 0xffff;
         // CRT ctype table, read-only
         // UNVERIFIED: for key words >= 0x100 the original reads past the 0x49f45d ctype table here (ported literally).
         // From key 0x103 on it reads live mutable data (G.data_49f560 ...), which ro_u8 sees only as its image bytes.
         if ((ro_u8(0x49f45d + ecxk) & 0x57) !== 0 || (keyCode & 0xffff) >= 0x20) {
-            let ecx: any = 1;
+            let ecx = 1;
             if (this.isScrollWhenFull === ecx && this.caretPos > 0 && this.capacity === textLen) {
                 pos = ecx;
                 if (textLen > ecx) {
@@ -356,7 +356,7 @@ export class CTextWidget extends CTextWidgetBase {
         } else {
             this.fontIndex = font;
         }
-        let buf: any = this.textBuffer;
+        let buf = this.textBuffer;
         if (buf !== 0) {
             crtOperatorDelete(buf);
         }
@@ -378,7 +378,7 @@ export class CTextWidget extends CTextWidgetBase {
     // Hit test. __thiscall (ecx = this), ret 8: s0 = x, s1 = y. Signed compares. Returns 1 if inside, else 0.
     /** Returns 1 if (x, y) lies within the widget rect, else 0. */
     containsPoint(x: any, y: any): any {
-        let inside: any;
+        let inside;
         if (this.x > (x | 0)
             || ((this.x + this.width) | 0) < (x | 0)
             || this.y > (y | 0)

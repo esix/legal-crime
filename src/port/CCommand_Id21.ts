@@ -57,7 +57,7 @@ export class CCommand_Id21 extends CCommand {
           }
           return 1;
         }
-        let take: any = false;                     // true = jump to 0x427311
+        let take = false;                     // true = jump to 0x427311
         if (ro_i32(0x481810 + Math.imul(this.newBusinessType, 0x30)) === 0 && getBusinessValueTier(this.newBusinessType) === 0) {
           take = true;
         }

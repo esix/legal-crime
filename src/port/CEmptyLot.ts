@@ -33,7 +33,7 @@ export class CEmptyLot extends CStaticObject {
     drawInfoPanel(surface: any, shiftHeld: any): any {
       // loop: push ebx
       // sub_437760 does not read ecx (0x437766 loads ecx from [0x477994]); its one stack arg (ret 4, 0x437779) = ebx.
-      let i: any = 0;
+      let i = 0;
       do {
         clearGameHudButton(i);
         i = (i + 1) | 0;

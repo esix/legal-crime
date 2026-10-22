@@ -57,7 +57,7 @@ export class CHudButton {
     // ABI: ecx = this, s0 = sprite drawer object (passed as ecx to sub_437780); ret 0x4.
     /** Draws the command sprite (next frame if pressed) bottom-centered in the button rect. */
     drawIcon(spriteDrawer: any): any {
-      let sprite: any = this.spriteIndex;
+      let sprite = this.spriteIndex;
       const baseSprite = sprite;
       if (baseSprite < 0) {
         return;                        // eax not set: original returns caller's stale eax
@@ -67,7 +67,7 @@ export class CHudButton {
       }
       const bottomY = (this.y + this.height) | 0;            // y + h
       // signed w/2, truncating
-      let centerX: any = (this.width - (this.width >> 31)) >> 1;
+      let centerX = (this.width - (this.width >> 31)) >> 1;
       centerX = (centerX + this.x) | 0;
       return spriteDrawer.drawSprite(sprite, centerX, bottomY, -1);
     }
@@ -77,13 +77,13 @@ export class CHudButton {
     // Draws the word-wrapped tooltip text (+0x10) into the HUD with GDI.
     /** Word-wraps the tooltip text into up to two lines and draws it shadowed on the HUD via GDI. */
     drawTooltipText(): any {
-      let line2Len: any = 0;
-      let firstPass: any = 1;
+      let line2Len = 0;
+      let firstPass = 1;
       const hdcRef = localRef(0);      // [ebp-0x28] HDC out-param; 0x4020ca: lea eax,[ebp-0x28]; push eax
       // plain ret: the pushed &hdc stays on the stack
       const backSurf = G.data_477994.getBackBuffer();
       // (stack-sharing, §7a: the &hdc pushed at 0x4020cd is the second argument of this call)
-      let res: any = backSurf.getDC(hdcRef);
+      let res = backSurf.getDC(hdcRef);
       if (res !== 0) {
         return res;
       }
@@ -95,15 +95,15 @@ export class CHudButton {
       // [ebp-0x10],[ebp-0xc]: Win32 SIZE local for GetTextExtentPoint32A (cx at +0x0, cy at +0x4)
       const psizl = zeroInit({}, 'W32_SIZE');
       const text = this.tooltipText;                                // this+0x10 -> [ebp-0x8]
-      let line1Len: any = strlen(text);                                    // strlen(this+0x10)
-      let textWidth: any = 0x122;
+      let line1Len = strlen(text);                                    // strlen(this+0x10)
+      let textWidth = 0x122;
       psizl.field_0x0 = textWidth;
-      let textPtr: any;
+      let textPtr;
       if (textWidth > 0xf8 && line1Len > 0xf) {
         textPtr = text;
         do {
           if (firstPass === 0) {
-            let p: any = line1Len;
+            let p = line1Len;
             do {
               p = (p - 1) | 0;
               line1Len = (line1Len - 1) | 0;
@@ -183,7 +183,7 @@ export class CHudButton {
           return 0;
         }
       }
-      let edge: any = this.x;
+      let edge = this.x;
       if (edge > x) return 0;
       edge = (edge + this.width) | 0;
       if (edge <= x) return 0;
@@ -208,7 +208,7 @@ export class CHudButton {
         this.tooltipText[0] = 0;
       }
       const key = hotkey & 0xffff;
-      let keyCase: any = tolower(key);
+      let keyCase = tolower(key);
       this.hotkeyLower = (keyCase << 16) >> 16;
       keyCase = toupper(key);
       this.hotkeyUpper = (keyCase << 16) >> 16;
