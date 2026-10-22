@@ -5,7 +5,7 @@ import { G } from "../runtime/globals.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { csbyte, fieldPtr, i16, lo16s, localRef, ref } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_10, Ordinal_WSOCK32_52, Ordinal_WSOCK32_9 } from "../runtime/win32.js";
-import { setClass, sub_4420a5 } from "./classes.ts";
+import { setClass } from "./classes.ts";
 import { sub_469380, sub_46a378, sub_46af0c } from "./crt.js";
 import { sub_408b87 } from "./free_407e51.js";
 import { sub_41f0b0 } from "./free_41bf1c.js";
@@ -345,7 +345,7 @@ export class CRefItem {
         const var_14 = new Int8Array(0x10);                 // [ebp-0x14..ebp-0x5]: 16-byte stack buffer (memcpy'd by sub_41f0b0 from the packet's +0x10c)
         sub_41f0b0(this.field_0xc, var_14);                  // 0x46113a..0x461143: lea ecx, [ebp-0x14]; push ecx; mov edx, [ebp-0x4]; mov ecx, [edx]; call 0x41f0b0
         ebx.setPeerAddress(var_14);                            // 0x461148..0x46114e: lea ecx, [ebp-0x14]; push ecx; mov ecx, ebx; call 0x4191e0
-        eax = sub_4420a5(edi, ebx);                         // 0x461153..0x461156: push ebx; mov ecx, edi; call 0x4420a5
+        eax = edi.queueOutgoingMessage(ebx);                         // 0x461153..0x461156: push ebx; mov ecx, edi; call 0x4420a5
         if (eax === 0) {                                    // 0x46115b..0x46115d: test eax, eax; jne 0x46116d
             if (ebx !== 0) {                                // 0x46115f..0x461161: test ebx, ebx; je 0x461178
                 eax = ebx.destroy(1);              // 0x461163..0x461169: push 0x1; mov ecx, ebx; call [[ebx]] (deleting dtor)
@@ -430,6 +430,59 @@ export class CRefItem {
     getHistoryTimestamp(): any {
         // 0x464444..0x46444a: mov [ebp-0x4], ecx; mov eax, [ebp-0x4]; mov eax, [eax+0x20]
         return this.field_0x20;
+    }
+
+    // Port of sub_419140 — PseudoC-result/sub_419140.c; ghidra fcn.00419140.c; disasm 0x419140
+    // __thiscall, plain ret. Getter of dword +0xf0.
+    /** Returns the game-session record's chosen flag (+0xf0). */
+    isSessionChosen(): any {
+        // 0x419144..0x41914a: mov [ebp-4], ecx; mov eax, [ebp-4]; mov eax, dword [eax+0xf0]
+        return this.field_0xf0;
+    }
+
+    // Port of sub_426a70 — PseudoC-result/sub_426a70.c; ghidra fcn.00426a70.c; disasm 0x426a70
+    // Shared accessor. __thiscall (ecx = this), no stack slots (plain ret). Returns &this->field_0x64 (char[0x28]).
+    /** Returns the game-session record's comment string buffer (+0x64). */
+    getSessionComment(): any {
+      return this.field_0x64;                            // 0x426a7a: add eax, 0x64 (pointer to the embedded char[0x28])
+    }
+
+    // Port of sub_436e40 — PseudoC-result/sub_436e40.c; ghidra fcn.00436e40.c; disasm 0x436e40
+    // Shared accessor. __thiscall (ecx = this), no stack slots (plain ret). Returns &this->field_0xe (char[0x14]).
+    /** Returns the game-session record's host player name buffer (+0xe). */
+    getHostPlayerName(): any {
+      return this.field_0xe;                             // 0x436e4a: add eax, 0xe (pointer to the embedded char[0x14])
+    }
+
+    // Port of sub_436e60 — PseudoC-result/sub_436e60.c; ghidra fcn.00436e60.c; disasm 0x436e60
+    // Shared accessor. __thiscall (ecx = this), no stack slots (plain ret). Returns &this->field_0x58 (char[0xa]).
+    /** Returns the game-session record's host location string buffer (+0x58). */
+    getHostLocation(): any {
+      return this.field_0x58;                            // 0x436e6a: add eax, 0x58 (pointer to the embedded char[0xa])
+    }
+
+    // Port of sub_436e80 — PseudoC-result/sub_436e80.c; ghidra fcn.00436e80.c; disasm 0x436e80
+    // Shared accessor. __thiscall (ecx = this), no stack slots (plain ret). Returns &this->field_0x8c (char[0x36]).
+    /** Returns the game-session record's description string buffer (+0x8c). */
+    getSessionDescription(): any {
+      return this.field_0x8c;                            // 0x436e8a: add eax, 0x8c (pointer to the embedded char[0x36])
+    }
+
+    // Port of sub_436ee0 — PseudoC-result/sub_436ee0.c; ghidra fcn.00436ee0.c; disasm 0x436ee0
+    // Shared accessor. __thiscall (ecx = this), no stack slots (plain ret). Returns the int16 at +0x62 in ax.
+    /** Returns the game-session record's int16 game option index (+0x62). */
+    getSessionGameOption(): any {
+      // 0x436eea: mov ax, word [eax+0x62]. Only ax is loaded; the upper 16 bits of eax are the high half of the object
+      // pointer. UNVERIFIED: not modelled; every caller (0x435900.., 0x43e2a2, 0x43e2b1) uses ax only (_abi.json
+      // caller_use "ax").
+      return this.field_0x62;
+    }
+
+    // Port of sub_436f00 — PseudoC-result/sub_436f00.c; ghidra fcn.00436f00.c; disasm 0x436f00
+    // Shared accessor. __thiscall (ecx = this), no stack slots (plain ret). Returns &this->field_0x4e (char[0xa]).
+    /** Returns the game-session record's short text (+0x4e) shown on version mismatch. */
+    getSessionVersionText(): any {
+      return this.field_0x4e;                            // 0x436f0a: add eax, 0x4e (pointer to the embedded char[0xa])
     }
 
     vt0(...args: any[]): any { return (this as any).destroy(...args); }   // call sites not yet resolved

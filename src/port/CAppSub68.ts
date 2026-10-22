@@ -13,7 +13,6 @@ import { ro_u32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { lo16s, ugt } from "../runtime/mem.js";
 import { Beep } from "../runtime/win32.js";
-import { sub_426a70, sub_436e40, sub_436e60, sub_436e80, sub_436ee0, sub_436f00 } from "./classes.ts";
 import { sub_4691c0, sub_46a378 } from "./crt.js";
 import { sub_408a92 } from "./free_407e51.js";
 // </imports>
@@ -87,14 +86,14 @@ export class CAppSub68 {
               case 0x43e16d: {
                 // 0x43e16d..0x43e182: mov ecx, edi; call sub_436e60; push eax; mov ecx, esi; call sub_436e60; push eax;
                 //                     call sub_4691c0 (strcmp); add esp, 8
-                const s1 = sub_436e60(item);
-                const s0 = sub_436e60(esi);
+                const s1 = item.getHostLocation();
+                const s0 = esi.getHostLocation();
                 let ebx_1: any = sub_4691c0(s0, s1); // 0x43e185: mov ebx, eax
                 if (ebx_1 === 0) {          // 0x43e187..0x43e189: test ebx, ebx; jne 0x43e1a5
                   // 0x43e18b..0x43e1a2: mov ecx, edi; call sub_436e40; push eax; mov ecx, esi; call sub_436e40; push eax;
                   //                     call sub_4691c0; mov ebx, eax; add esp, 8
-                  const t1 = sub_436e40(item);
-                  const t0 = sub_436e40(esi);
+                  const t1 = item.getHostPlayerName();
+                  const t0 = esi.getHostPlayerName();
                   ebx_1 = sub_4691c0(t0, t1);
                 }
                 greater = ebx_1 > 0;        // 0x43e1a5..0x43e1a7: test ebx, ebx; jle 0x43e1d9 (signed)
@@ -103,8 +102,8 @@ export class CAppSub68 {
               case 0x43e1f9: {
                 // 0x43e1f9..0x43e20e: mov ecx, edi; call sub_436f00; push eax; mov ecx, esi; call sub_436f00; push eax;
                 //                     call sub_4691c0; add esp, 8
-                const s1 = sub_436f00(item);
-                const s0 = sub_436f00(esi);
+                const s1 = item.getSessionVersionText();
+                const s0 = esi.getSessionVersionText();
                 eax = sub_4691c0(s0, s1);
                 greater = eax > 0;          // 0x43e211..0x43e215: test eax, eax; jle 0x43e1d9 (signed); jmp 0x43e2ce
                 break;
@@ -112,14 +111,14 @@ export class CAppSub68 {
               case 0x43e21a: {
                 // 0x43e21a..0x43e232: mov ecx, edi; call sub_436e40; push eax; mov ecx, esi; call sub_436e40; push eax;
                 //                     call sub_4691c0; add esp, 8; mov ebx, eax
-                const s1 = sub_436e40(item);
-                const s0 = sub_436e40(esi);
+                const s1 = item.getHostPlayerName();
+                const s0 = esi.getHostPlayerName();
                 let ebx_1: any = sub_4691c0(s0, s1);
                 if (ebx_1 === 0) {          // 0x43e234..0x43e236: test ebx, ebx; jne 0x43e252
                   // 0x43e238..0x43e24f: mov ecx, edi; call sub_436e60; push eax; mov ecx, esi; call sub_436e60; push eax;
                   //                     call sub_4691c0; mov ebx, eax; add esp, 8
-                  const t1 = sub_436e60(item);
-                  const t0 = sub_436e60(esi);
+                  const t1 = item.getHostLocation();
+                  const t0 = esi.getHostLocation();
                   ebx_1 = sub_4691c0(t0, t1);
                 }
                 greater = ebx_1 > 0;        // 0x43e252..0x43e25a: test ebx, ebx; jle 0x43e1d9 (signed); jmp 0x43e2ce
@@ -128,8 +127,8 @@ export class CAppSub68 {
               case 0x43e25c: {
                 // 0x43e25c..0x43e271: mov ecx, edi; call sub_436e80; push eax; mov ecx, esi; call sub_436e80; push eax;
                 //                     call sub_4691c0; add esp, 8
-                const s1 = sub_436e80(item);
-                const s0 = sub_436e80(esi);
+                const s1 = item.getSessionDescription();
+                const s0 = esi.getSessionDescription();
                 eax = sub_4691c0(s0, s1);
                 greater = eax > 0;          // 0x43e274..0x43e27c: test eax, eax; jle 0x43e1d9 (signed); jmp 0x43e2ce
                 break;
@@ -137,17 +136,17 @@ export class CAppSub68 {
               case 0x43e27e: {
                 // 0x43e27e..0x43e293: mov ecx, edi; call sub_426a70; push eax; mov ecx, esi; call sub_426a70; push eax;
                 //                     call sub_4691c0; add esp, 8
-                const s1 = sub_426a70(item);
-                const s0 = sub_426a70(esi);
+                const s1 = item.getSessionComment();
+                const s0 = esi.getSessionComment();
                 eax = sub_4691c0(s0, s1);
                 greater = eax > 0;          // 0x43e296..0x43e29e: test eax, eax; jle 0x43e1d9 (signed); jmp 0x43e2ce
                 break;
               }
               case 0x43e2a0: {
                 // 0x43e2a0..0x43e2a8: mov ecx, edi; call sub_436ee0; cwde; push dword [4*eax + 0x488c10]
-                const s1 = G.data_488c10[lo16s(sub_436ee0(item))];
+                const s1 = G.data_488c10[lo16s(item.getSessionGameOption())];
                 // 0x43e2af..0x43e2b7: mov ecx, esi; call sub_436ee0; cwde; push dword [4*eax + 0x488c10]
-                const s0 = G.data_488c10[lo16s(sub_436ee0(esi))];
+                const s0 = G.data_488c10[lo16s(esi.getSessionGameOption())];
                 eax = sub_4691c0(s0, s1);   // 0x43e2be..0x43e2c3: call sub_4691c0; add esp, 8
                 greater = eax > 0;          // 0x43e2c6..0x43e2c8: test eax, eax; jle 0x43e1d9 (signed); fall into 0x43e2ce
                 break;

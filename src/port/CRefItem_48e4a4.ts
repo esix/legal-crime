@@ -6,7 +6,7 @@
 import { G } from "../runtime/globals.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { localRef } from "../runtime/mem.js";
-import { CRefItem, setClass, sub_4420a5 } from "./classes.ts";
+import { CRefItem, setClass } from "./classes.ts";
 import { sub_46a378, sub_46af0c } from "./crt.js";
 import { sub_408b87 } from "./free_407e51.js";
 import { sub_41f0b0 } from "./free_41bf1c.js";
@@ -97,7 +97,7 @@ export class CRefItem_48e4a4 extends CRefItem {
         // 0x45f3ba..0x45f3c3: lea ecx, [ebp-0x14]; push ecx; mov edx, [ebp-0x4]; mov ecx, [edx]; call sub_41f0b0
         sub_41f0b0(this.field_0xc, var_14);
         ebx.setPeerAddress(var_14);                            // 0x45f3c8..0x45f3ce: lea ecx, [ebp-0x14]; push ecx; mov ecx, ebx; call sub_4191e0
-        eax = sub_4420a5(edi, ebx);                         // 0x45f3d3..0x45f3d6: push ebx; mov ecx, edi; call sub_4420a5
+        eax = edi.queueOutgoingMessage(ebx);                         // 0x45f3d3..0x45f3d6: push ebx; mov ecx, edi; call sub_4420a5
         if (eax === 0) {                                    // 0x45f3db..0x45f3dd: test eax, eax; jne 0x45f3ed
             if (ebx !== 0) {                                // 0x45f3df..0x45f3e1: test ebx, ebx; je 0x45f3f5
                 // 0x45f3e3..0x45f3e9: push 0x1; mov ecx, ebx; mov eax, [ebx]; call [eax] (deleting dtor)

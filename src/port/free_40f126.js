@@ -18,10 +18,9 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { zeroInit } from "../runtime/layouts.js";
-import { localRef, unported } from "../runtime/mem.js";
+import { unported } from "../runtime/mem.js";
 import { GetTextExtentPoint32A, SelectObject, SetBkMode, SetTextAlign, SetTextColor, TextOutA } from "../runtime/win32.js";
-import { sub_469274, sub_46af0c } from "./crt.js";
-import { sub_42fe20 } from "./free_427c28.js";
+import { sub_469274 } from "./crt.js";
 // </imports>
 
 // Port of sub_40f126 — PseudoC-result/sub_40f126.c; ghidra fcn.0040f126.c; disasm 0x40f126
@@ -127,78 +126,6 @@ export const sub_411594 = unported('sub_411594'); // fragment of sub_410ec3 (jum
 // Not a function: _abi.json "fragment_of": ["sub_410ec3"]; entries 0..9 ('0'..'9') of the jump table at 0x4770d4
 // (dispatch 0x410f59). Its code belongs to sub_410ec3. Kept as a throwing stub.
 export const sub_41194a = unported('sub_41194a'); // fragment of sub_410ec3 (jump-table case), not an entry point
-
-// Port of sub_414fd0 — PseudoC-result/sub_414fd0.c; ghidra fcn.00414fd0.c; disasm 0x414fd0
-// cdecl (caller cleanup, 2 slots): s0 = input stream (CGameInput*: CWorld+0x4d2 at the only call site 0x43b376),
-// s1 = ref to a CCommand* out-param ([ebp-0xc] of sub_43b354). Reads a command type byte from the stream, creates
-// the command with sub_42fe20, loads it from the stream, and deletes it again if its slot +0x5c returns 0.
-// Returns s0 (eax = ebx @0x41503c).
-export function sub_414fd0(s0, s1) {
-    // [ebp-0x4]: frame slot created by `push eax` @0x414fd3 (initial value = caller's stale eax).
-    // Its initial value (the stale eax) is never observed: s0 is always a CGameInput_Packet (CWorld +0x4d2 is
-    // written only at 0x43a302 / 0x43a562 with the result of its ctor sub_405176; no class derives from 0x476514),
-    // whose slot +0x18 sub_405012 always stores the low byte (0x405040: mov byte [ecx], al), and sub_42fe20 reads
-    // only that byte (0x42fe29: mov bl, byte [ebp+0x8], its only access to the slot). 0 here.
-    const var_4 = localRef(0);
-    const ebx = s0;                                          // 0x414fd6: mov ebx, [ebp+0x8]
-    const esi = s1;                                          // 0x414fd9: mov esi, [ebp+0xc]
-    esi.set(0);                                              // 0x414fdc..0x414fde: xor ecx,ecx; mov [esi], ecx
-    // 0x414fe0..0x414fe4: mov ecx,ebx; mov edx,[ebx]; call [edx+0x8]
-    let eax = ebx.beginRead();
-    if ((eax & 0xffff) !== 0) {                              // 0x414fe7: test ax,ax; je 0x41503c
-        // 0x414fec..0x414ff4: lea ecx,[ebp-0x4]; push ecx; mov ecx,ebx; mov edx,[ebx]; call [edx+0x18]
-        ebx.readInt8(var_4);
-        // 0x414ff7..0x414ffa: push [ebp-0x4]; call 0x42fe20 (cdecl; its slot is popped by add esp,0x4 @0x41501e)
-        eax = sub_42fe20(var_4.get());
-        esi.set(eax);                                        // 0x414fff: mov [esi], eax
-        // 0x415001..0x415005: mov ecx,ebx; mov edx,[ebx]; call [edx]
-        eax = ebx.getWorld();
-        // 0x415007..0x41500c: push eax; mov ecx,[esi]; mov edx,[ecx]; call [edx+0x20]
-        let ecx = esi.get();
-        ecx.vt20(eax);
-        // 0x41500f..0x415014: push ebx; mov ecx,[esi]; mov edx,[ecx]; call [edx+0x48]
-        ecx = esi.get();
-        ecx.vt48(ebx);
-        // 0x415017..0x41501b: mov ecx,ebx; mov edx,[ebx]; call [edx+0x4]
-        ebx.endRead();
-        // 0x41501e: add esp, 0x4 (pops the sub_42fe20 argument)
-        // 0x415021..0x415025: mov ecx,[esi]; mov edx,[ecx]; call [edx+0x5c]
-        ecx = esi.get();
-        eax = ecx.vt5c();
-        if (eax === 0) {                                     // 0x415028: test eax,eax; jne 0x41503c
-            sub_46af0c(esi.get());                           // 0x41502c..0x41502e: push [esi]; call 0x46af0c (operator delete)
-            esi.set(0);                                      // 0x415033: mov dword [esi], 0x0
-            // 0x415039: add esp, 0x4
-        }
-    }
-    return ebx;                                              // 0x41503c: mov eax, ebx; 0x415043: ret
-}
-
-// Port of sub_415044 — PseudoC-result/sub_415044.c; ghidra fcn.00415044.c; disasm 0x415044
-// cdecl (caller cleanup, 2 slots): s0 = output stream (CGameOutput*: CWorld+0x4ce at the only call site 0x43b2bb),
-// s1 = command object (CCommand*, the arg of sub_43b297). Writes the command type and the command to the stream
-// if the command's slot +0x50 (type byte) is nonzero. Returns s0 (eax = ebx @0x41507e).
-export function sub_415044(s0, s1) {
-    const ebx = s0;                                          // 0x415049: mov ebx, [ebp+0x8]
-    const esi = s1;                                          // 0x41504c: mov esi, [ebp+0xc]
-    // 0x41504f..0x415053: mov ecx,esi; mov edx,[esi]; call [edx+0x50]
-    let eax = esi.getFactoryId();
-    if ((eax & 0xff) !== 0) {                                // 0x415056: test al,al; je 0x41507e
-        // 0x41505a..0x41505e: mov ecx,ebx; mov edx,[ebx]; call [edx]
-        ebx.beginWrite();
-        // 0x415060..0x415064: mov ecx,esi; mov edx,[esi]; call [edx+0x50]
-        eax = esi.getFactoryId();
-        // 0x415067..0x41506c: push eax; mov ecx,ebx; mov edx,[ebx]; call [edx+0x8]
-        // (slot +0x50 is al-only for most CCommand classes; the callee, e.g. CGameOutput_Text sub_405400, reads
-        // only the low byte: movsx eax, byte [ebp+0x8] @0x405407)
-        ebx.writeInt8(eax);
-        // 0x41506f..0x415074: push ebx; mov ecx,esi; mov edx,[esi]; call [edx+0x4c]
-        esi.writeToStream(ebx);
-        // 0x415077..0x41507b: mov ecx,ebx; mov edx,[ebx]; call [edx+0x14]
-        ebx.endWrite();
-    }
-    return ebx;                                              // 0x41507e: mov eax, ebx; 0x415083: ret
-}
 
 // Port of sub_416790 — PseudoC-result/sub_416790.c; ghidra fcn.00416790.c; disasm 0x416790
 // No register or stack inputs (_abi.json params []). Returns the constant 0x3c.

@@ -1691,7 +1691,6 @@ export class CCUDPGameCommunication extends CGameCommunication {
       return 1;                                           // 0x459d1b: mov eax, 0x1; 0x459d26: ret 0x8
     }
 
-
     vt50(...args: any[]): any { return (this as any).findSlotById(...args); }   // call sites not yet resolved
 
     vt54(...args: any[]): any { return (this as any).getSlotList(...args); }   // call sites not yet resolved

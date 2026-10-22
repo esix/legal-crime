@@ -858,7 +858,6 @@ export class CNetPlayerSlot extends CRefItem {
 
     vt48(...args: any[]): any { return (this as any).getAckSequence(...args); }   // call sites not yet resolved
 
-
     vt50(...args: any[]): any { return (this as any).isTurnReady(...args); }   // call sites not yet resolved
 
     vt54(...args: any[]): any { return (this as any).setInGame(...args); }   // call sites not yet resolved

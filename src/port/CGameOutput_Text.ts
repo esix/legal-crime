@@ -143,4 +143,29 @@ export class CGameOutput_Text extends CGameOutput {
         this.field_0x10c = 1;                                // 0x4053ec: mov dword [edx+0x10c], 0x1
         return this;                                        // 0x4053f6: mov eax, ecx (ecx = this, unchanged by sub_405297)
     }
+
+    // Port of sub_415044 — PseudoC-result/sub_415044.c; ghidra fcn.00415044.c; disasm 0x415044
+    // cdecl (caller cleanup, 2 slots): s0 = output stream (CGameOutput*: CWorld+0x4ce at the only call site 0x43b2bb),
+    // s1 = command object (CCommand*, the arg of sub_43b297). Writes the command type and the command to the stream
+    // if the command's slot +0x50 (type byte) is nonzero. Returns s0 (eax = ebx @0x41507e).
+    /** Writes the command type byte and command body to the stream if its type is nonzero. */
+    writeCommand(command: any): any {
+        // 0x41504f..0x415053: mov ecx,esi; mov edx,[esi]; call [edx+0x50]
+        let eax: any = command.getFactoryId();
+        if ((eax & 0xff) !== 0) {                                // 0x415056: test al,al; je 0x41507e
+            // 0x41505a..0x41505e: mov ecx,ebx; mov edx,[ebx]; call [edx]
+            this.beginWrite();
+            // 0x415060..0x415064: mov ecx,esi; mov edx,[esi]; call [edx+0x50]
+            eax = command.getFactoryId();
+            // 0x415067..0x41506c: push eax; mov ecx,ebx; mov edx,[ebx]; call [edx+0x8]
+            // (slot +0x50 is al-only for most CCommand classes; the callee, e.g. CGameOutput_Text sub_405400, reads
+            // only the low byte: movsx eax, byte [ebp+0x8] @0x405407)
+            this.writeInt8(eax);
+            // 0x41506f..0x415074: push ebx; mov ecx,esi; mov edx,[esi]; call [edx+0x4c]
+            command.writeToStream(this);
+            // 0x415077..0x41507b: mov ecx,ebx; mov edx,[ebx]; call [edx+0x14]
+            this.endWrite();
+        }
+        return this;                                              // 0x41507e: mov eax, ebx; 0x415083: ret
+    }
 }

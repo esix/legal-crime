@@ -86,13 +86,6 @@ export function sub_4190c0(ecx) {
     return ecx.field_0x24;
 }
 
-// Port of sub_419140 — PseudoC-result/sub_419140.c; ghidra fcn.00419140.c; disasm 0x419140
-// __thiscall, plain ret. Getter of dword +0xf0.
-export function sub_419140(ecx) {
-    // 0x419144..0x41914a: mov [ebp-4], ecx; mov eax, [ebp-4]; mov eax, dword [eax+0xf0]
-    return ecx.field_0xf0;
-}
-
 // Port of sub_4191a0 — PseudoC-result/sub_4191a0.c; ghidra fcn.004191a0.c; disasm 0x4191a0
 // __thiscall, plain ret. Getter of dword +0x8.
 export function sub_4191a0(ecx) {

@@ -2029,7 +2029,6 @@ export class CPlayer extends CGameObject {
 
     vtc0(...args: any[]): any { return (this as any).getFavourPoints(...args); }   // call sites not yet resolved
 
-
     vtd4(...args: any[]): any { return (this as any).runTimedSkillEffects(...args); }   // call sites not yet resolved
 
     vtd8(...args: any[]): any { return (this as any).hasGangsters(...args); }   // call sites not yet resolved

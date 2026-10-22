@@ -4162,11 +4162,9 @@ export class CCharacter extends CMobileObject {
 
     vt18c(...args: any[]): any { return (this as any).getUnitType(...args); }   // call sites not yet resolved
 
-
     vt1a0(...args: any[]): any { return (this as any).arrest(...args); }   // call sites not yet resolved
 
     vt1b0(...args: any[]): any { return (this as any).getDefaultOrderMode(...args); }   // call sites not yet resolved
-
 
     vt1cc(...args: any[]): any { return (this as any).getCarriedMoney(...args); }   // call sites not yet resolved
 }

@@ -7,8 +7,9 @@
 // <imports>
 import { localRef } from "../runtime/mem.js";
 import { CGameInput, setClass } from "./classes.ts";
-import { sub_469380, sub_46956c, sub_46a404 } from "./crt.js";
+import { sub_469380, sub_46956c, sub_46a404, sub_46af0c } from "./crt.js";
 import { sub_404fd8 } from "./free_402000.js";
+import { sub_42fe20 } from "./free_427c28.js";
 import { sub_437280 } from "./free_433b20.js";
 // </imports>
 
@@ -169,6 +170,51 @@ export class CGameInput_Packet extends CGameInput {
         setClass(this, CGameInput_Packet);                             // 0x405186: mov dword [ebx], 0x476514
         this.field_0x8 = arg3;                               // 0x40518c..0x40518f: mov eax,[ebp+0xc]; mov [ebx+0x8], eax
         return this;                                        // 0x405192: mov eax, ecx (ecx = this, unchanged by sub_404ca0)
+    }
+
+    // Port of sub_414fd0 — PseudoC-result/sub_414fd0.c; ghidra fcn.00414fd0.c; disasm 0x414fd0
+    // cdecl (caller cleanup, 2 slots): s0 = input stream (CGameInput*: CWorld+0x4d2 at the only call site 0x43b376),
+    // s1 = ref to a CCommand* out-param ([ebp-0xc] of sub_43b354). Reads a command type byte from the stream, creates
+    // the command with sub_42fe20, loads it from the stream, and deletes it again if its slot +0x5c returns 0.
+    // Returns s0 (eax = ebx @0x41503c).
+    /** Reads a command from the packet stream, creating and loading it; deletes it if rejected. */
+    readCommand(commandOut: any): any {
+        // [ebp-0x4]: frame slot created by `push eax` @0x414fd3 (initial value = caller's stale eax).
+        // Its initial value (the stale eax) is never observed: s0 is always a CGameInput_Packet (CWorld +0x4d2 is
+        // written only at 0x43a302 / 0x43a562 with the result of its ctor sub_405176; no class derives from 0x476514),
+        // whose slot +0x18 sub_405012 always stores the low byte (0x405040: mov byte [ecx], al), and sub_42fe20 reads
+        // only that byte (0x42fe29: mov bl, byte [ebp+0x8], its only access to the slot). 0 here.
+        const var_4 = localRef(0);
+        commandOut.set(0);                                              // 0x414fdc..0x414fde: xor ecx,ecx; mov [esi], ecx
+        // 0x414fe0..0x414fe4: mov ecx,ebx; mov edx,[ebx]; call [edx+0x8]
+        let eax: any = this.beginRead();
+        if ((eax & 0xffff) !== 0) {                              // 0x414fe7: test ax,ax; je 0x41503c
+            // 0x414fec..0x414ff4: lea ecx,[ebp-0x4]; push ecx; mov ecx,ebx; mov edx,[ebx]; call [edx+0x18]
+            this.readInt8(var_4);
+            // 0x414ff7..0x414ffa: push [ebp-0x4]; call 0x42fe20 (cdecl; its slot is popped by add esp,0x4 @0x41501e)
+            eax = sub_42fe20(var_4.get());
+            commandOut.set(eax);                                        // 0x414fff: mov [esi], eax
+            // 0x415001..0x415005: mov ecx,ebx; mov edx,[ebx]; call [edx]
+            eax = this.getWorld();
+            // 0x415007..0x41500c: push eax; mov ecx,[esi]; mov edx,[ecx]; call [edx+0x20]
+            let ecx: any = commandOut.get();
+            ecx.vt20(eax);
+            // 0x41500f..0x415014: push ebx; mov ecx,[esi]; mov edx,[ecx]; call [edx+0x48]
+            ecx = commandOut.get();
+            ecx.vt48(this);
+            // 0x415017..0x41501b: mov ecx,ebx; mov edx,[ebx]; call [edx+0x4]
+            this.endRead();
+            // 0x41501e: add esp, 0x4 (pops the sub_42fe20 argument)
+            // 0x415021..0x415025: mov ecx,[esi]; mov edx,[ecx]; call [edx+0x5c]
+            ecx = commandOut.get();
+            eax = ecx.vt5c();
+            if (eax === 0) {                                     // 0x415028: test eax,eax; jne 0x41503c
+                sub_46af0c(commandOut.get());                           // 0x41502c..0x41502e: push [esi]; call 0x46af0c (operator delete)
+                commandOut.set(0);                                      // 0x415033: mov dword [esi], 0x0
+                // 0x415039: add esp, 0x4
+            }
+        }
+        return this;                                              // 0x41503c: mov eax, ebx; 0x415043: ret
     }
 }
 

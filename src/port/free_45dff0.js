@@ -38,7 +38,6 @@ import { ro_i32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { cbyte, fieldPtr, i16, localRef } from "../runtime/mem.js";
 import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
-import { sub_4420a5 } from "./classes.ts";
 import { sub_46956c, sub_46a378, sub_46af0c } from "./crt.js";
 import { sub_407830, sub_407ce7 } from "./free_402000.js";
 import { sub_408b87 } from "./free_407e51.js";
@@ -505,7 +504,7 @@ export function sub_45e906(ecx, s0) {
       esi.buildMsg40(var_10.get());                  // 0x45e979..0x45e97e: push [ebp-0x10]; ecx = esi; call sub_43eaa0 (returns none)
       esi.setPeerAddress(edi.field_0x118);               // 0x45e983..0x45e98c: lea ecx, [edi+0x118]; push ecx; ecx = esi; call sub_4191e0
       // 0x45e991..0x45e99c: push esi; ecx = [ebp-0x8]; call sub_4420a5; test eax, eax; jne 0x45e9aa
-      if (sub_4420a5(var_8, esi) === 0) {
+      if (var_8.queueOutgoingMessage(esi) === 0) {
         if (esi !== 0) {                              // 0x45e99e..0x45e9a0: test esi, esi; je 0x45e9aa
           esi.destroy(0x1);                  // 0x45e9a2..0x45e9a8: push 0x1; ecx = esi; edx = [esi]; call [edx] (deleting dtor)
         }

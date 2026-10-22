@@ -42,7 +42,7 @@ import { setClass } from "./classes.ts";
 import { sub_404b90, sub_4691c0, sub_469380, sub_46956c, sub_469fd4, sub_46a378, sub_46a3a4, sub_46ae64, sub_46af0c, sub_46af58, sub_46afb4, sub_46b7c4, sub_46b8e8, sub_46c310, sub_46ca33, sub_46ca50 } from "./crt.js";
 import { sub_402d20 } from "./free_402d20.js";
 import { sub_408a70, sub_408b87, sub_408b92, sub_408ca0, sub_408d10 } from "./free_407e51.js";
-import { sub_414fd0, sub_415044, sub_416790 } from "./free_40f126.js";
+import { sub_416790 } from "./free_40f126.js";
 import { sub_420b10 } from "./free_41bf1c.js";
 import { sub_427c28, sub_428116 } from "./free_427c28.js";
 import { sub_437280 } from "./free_433b20.js";
@@ -1190,7 +1190,7 @@ export class CWorld {
         if (esi.field_0x186 !== 0) {        // 0x43b2a4..0x43b2ab: cmp dword [esi+0x186], 0; je 0x43b2d2
             command.onBeforeIssue();          // 0x43b2ad..0x43b2b1: mov ecx, ebx; mov edx, [ebx]; call [edx+0x60]
             // 0x43b2b4..0x43b2bb: push ebx; push [esi+0x4ce]; call sub_415044 (cdecl; popped at 0x43b2cd)
-            sub_415044(esi.field_0x4ce, command);
+            esi.field_0x4ce.writeCommand(command);
             command.onAfterIssue();          // 0x43b2c0..0x43b2c4: mov ecx, ebx; mov edx, [ebx]; call [edx+0x68]
             // 0x43b2c7..0x43b2cd: push ebx; call sub_46af0c (operator delete); add esp, 0xc
             // eax = operator delete's eax (crt.js: the original leaves p - 4; no caller reads it)
@@ -1246,7 +1246,7 @@ export class CWorld {
         let esi: any = 0;                        // 0x43b367: xor esi, esi
         const var_c = localRef(esi);        // 0x43b369: mov [ebp-0xc], esi (CCommand* out-param)
         // 0x43b36c..0x43b37b: lea ecx, [ebp-0xc]; push ecx; push [ebx+0x4d2]; call sub_414fd0; add esp, 8
-        sub_414fd0(this.field_0x4d2, var_c);
+        this.field_0x4d2.readCommand(var_c);
         if (var_c.get() !== esi) {          // 0x43b37e..0x43b381: cmp [ebp-0xc], esi; je 0x43b3d1
             esi = 1;                        // 0x43b383: mov esi, 1
             let ecx: any = var_c.get();          // 0x43b388: mov ecx, [ebp-0xc]

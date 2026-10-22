@@ -10,51 +10,6 @@ import { CRefItem, setClass } from "./classes.ts";
 import { sub_469380, sub_46af0c } from "./crt.js";
 // </imports>
 
-// Port of sub_426a70 — PseudoC-result/sub_426a70.c; ghidra fcn.00426a70.c; disasm 0x426a70
-// Shared accessor. __thiscall (ecx = this), no stack slots (plain ret). Returns &this->field_0x64 (char[0x28]).
-export function sub_426a70(ecx: any) {
-  const eax = ecx;                                  // 0x426a74..0x426a77: mov [ebp-4], ecx; mov eax, [ebp-4]
-  return eax.field_0x64;                            // 0x426a7a: add eax, 0x64 (pointer to the embedded char[0x28])
-}
-
-// Port of sub_436e40 — PseudoC-result/sub_436e40.c; ghidra fcn.00436e40.c; disasm 0x436e40
-// Shared accessor. __thiscall (ecx = this), no stack slots (plain ret). Returns &this->field_0xe (char[0x14]).
-export function sub_436e40(ecx: any) {
-  const eax = ecx;                                  // 0x436e44..0x436e47: mov [ebp-4], ecx; mov eax, [ebp-4]
-  return eax.field_0xe;                             // 0x436e4a: add eax, 0xe (pointer to the embedded char[0x14])
-}
-
-// Port of sub_436e60 — PseudoC-result/sub_436e60.c; ghidra fcn.00436e60.c; disasm 0x436e60
-// Shared accessor. __thiscall (ecx = this), no stack slots (plain ret). Returns &this->field_0x58 (char[0xa]).
-export function sub_436e60(ecx: any) {
-  const eax = ecx;                                  // 0x436e64..0x436e67: mov [ebp-4], ecx; mov eax, [ebp-4]
-  return eax.field_0x58;                            // 0x436e6a: add eax, 0x58 (pointer to the embedded char[0xa])
-}
-
-// Port of sub_436e80 — PseudoC-result/sub_436e80.c; ghidra fcn.00436e80.c; disasm 0x436e80
-// Shared accessor. __thiscall (ecx = this), no stack slots (plain ret). Returns &this->field_0x8c (char[0x36]).
-export function sub_436e80(ecx: any) {
-  const eax = ecx;                                  // 0x436e84..0x436e87: mov [ebp-4], ecx; mov eax, [ebp-4]
-  return eax.field_0x8c;                            // 0x436e8a: add eax, 0x8c (pointer to the embedded char[0x36])
-}
-
-// Port of sub_436ee0 — PseudoC-result/sub_436ee0.c; ghidra fcn.00436ee0.c; disasm 0x436ee0
-// Shared accessor. __thiscall (ecx = this), no stack slots (plain ret). Returns the int16 at +0x62 in ax.
-export function sub_436ee0(ecx: any) {
-  const eax = ecx;                                  // 0x436ee4..0x436ee7: mov [ebp-4], ecx; mov eax, [ebp-4]
-  // 0x436eea: mov ax, word [eax+0x62]. Only ax is loaded; the upper 16 bits of eax are the high half of the object
-  // pointer. UNVERIFIED: not modelled; every caller (0x435900.., 0x43e2a2, 0x43e2b1) uses ax only (_abi.json
-  // caller_use "ax").
-  return eax.field_0x62;
-}
-
-// Port of sub_436f00 — PseudoC-result/sub_436f00.c; ghidra fcn.00436f00.c; disasm 0x436f00
-// Shared accessor. __thiscall (ecx = this), no stack slots (plain ret). Returns &this->field_0x4e (char[0xa]).
-export function sub_436f00(ecx: any) {
-  const eax = ecx;                                  // 0x436f04..0x436f07: mov [ebp-4], ecx; mov eax, [ebp-4]
-  return eax.field_0x4e;                            // 0x436f0a: add eax, 0x4e (pointer to the embedded char[0xa])
-}
-
 // vtable 0x48d620
 export class CRefItem_48d620 extends CRefItem {
     // Port of sub_43e510 — PseudoC-result/sub_43e510.c; ghidra (absent); disasm 0x43e510

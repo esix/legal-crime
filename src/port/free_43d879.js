@@ -26,7 +26,6 @@ import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
 import { cbyte, hi16u, lo16s, unported, wr16, wr32 } from "../runtime/mem.js";
 import { sub_472c2c, sub_472c6e } from "./_stubs.js";
-import { sub_4412e3 } from "./classes.ts";
 import { sub_469170, sub_469210, sub_469274, sub_46b37c, sub_46cd58 } from "./crt.js";
 // </imports>
 
@@ -184,7 +183,7 @@ export function sub_43f4a2(arg1, arg2, arg3) {
 // sub_4412e3 with ecx = s0, then ends the thread (_endthread sub_46cd58, noreturn).
 export function sub_4403e0(arg1) {
   // 0x4403e3..0x4403e6: mov ecx, [ebp+8]; call sub_4412e3 (eax discarded)
-  sub_4412e3(arg1);
+  arg1.runReceiveThread();
   sub_46cd58();                           // 0x4403eb: call sub_46cd58 (_endthread, noreturn)
   return; // 0x4403f0..0x4403f1: pop ebp; ret — unreachable; eax not set: original returns caller's stale eax
 }

@@ -1224,7 +1224,6 @@ export class CCUDPGameServerComm {
 
     vt48(...args: any[]): any { return (this as any).hasQueuedGamePackets(...args); }   // call sites not yet resolved
 
-
     vt50(...args: any[]): any { return (this as any).recordPingSent(...args); }   // call sites not yet resolved
 
     vt54(...args: any[]): any { return (this as any).recordPingReply(...args); }   // call sites not yet resolved

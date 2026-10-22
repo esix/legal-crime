@@ -2250,11 +2250,9 @@ export class CBusinessBuilding extends CStaticObject {
 
     vt190(...args: any[]): any { return (this as any).getIllegalKind(...args); }   // call sites not yet resolved
 
-
     vt1a0(...args: any[]): any { return (this as any).getDistrictIncomeFactor(...args); }   // call sites not yet resolved
 
     vt1b0(...args: any[]): any { return (this as any).rerollBusinessType(...args); }   // call sites not yet resolved
-
 
     vt1cc(...args: any[]): any { return (this as any).isIllegal(...args); }   // call sites not yet resolved
 }

@@ -8,20 +8,20 @@ import { sub_46b37c } from "./crt.js";
 // CMmioInfo has no vtable; its member functions are methods of this class. zeroInit(obj, 'CMmioInfo') gives an object its prototype.
 export class CMmioInfo {
     [key: string]: any;   // fields are not declared yet
-}
 
-// Port of sub_446ef0 — PseudoC-result/sub_446ef0.c; ghidra fcn.00446ef0.c; disasm 0x446ef0
-// Ctor, __thiscall (ecx = this), 3 stack slots (ret 0xc @0x446f21): s0 = pBuf (pchBuffer, +0x18),
-// s1 = cbBuf (cchBuffer, +0x14), s2 = adwInfo[0] (+0x30). Returns this.
-export function sub_446ef0(arg1: any, arg2: any, arg3: any, arg4: any) {
-    const ebx = arg1;                         // 0x446ef4: mov ebx, ecx
-    sub_447060(ebx);                          // 0x446ef6..0x446ef8: mov ecx, ebx; call sub_447060 (memset 0x48)
-    ebx.field_0x8 = 0;                        // 0x446efd: mov dword [ebx+0x8], 0x0
-    ebx.field_0x4 = 0x204d454d;               // 0x446f04: mov dword [ebx+0x4], 0x204d454d (fccIOProc 'MEM ')
-    ebx.field_0x18 = arg2;                    // 0x446f0b..0x446f0e: mov eax,[ebp+0x8]; mov [ebx+0x18], eax (ptr)
-    ebx.field_0x14 = arg3 | 0;                // 0x446f11..0x446f14: mov eax,[ebp+0xc]; mov [ebx+0x14], eax (i32)
-    ebx.field_0x30 = arg4 >>> 0;              // 0x446f17..0x446f1a: mov eax,[ebp+0x10]; mov [ebx+0x30], eax (u32)
-    return ebx;                               // 0x446f1d: mov eax, ebx
+    // Port of sub_446ef0 — PseudoC-result/sub_446ef0.c; ghidra fcn.00446ef0.c; disasm 0x446ef0
+    // Ctor, __thiscall (ecx = this), 3 stack slots (ret 0xc @0x446f21): s0 = pBuf (pchBuffer, +0x18),
+    // s1 = cbBuf (cchBuffer, +0x14), s2 = adwInfo[0] (+0x30). Returns this.
+    /** Constructor: zeroes the struct and sets up a MEM-IOProc buffer, size and user info. */
+    initMemoryBuffer(buffer: any, bufferSize: any, userInfo: any): any {
+        sub_447060(this);                          // 0x446ef6..0x446ef8: mov ecx, ebx; call sub_447060 (memset 0x48)
+        this.field_0x8 = 0;                        // 0x446efd: mov dword [ebx+0x8], 0x0
+        this.field_0x4 = 0x204d454d;               // 0x446f04: mov dword [ebx+0x4], 0x204d454d (fccIOProc 'MEM ')
+        this.field_0x18 = buffer;                    // 0x446f0b..0x446f0e: mov eax,[ebp+0x8]; mov [ebx+0x18], eax (ptr)
+        this.field_0x14 = bufferSize | 0;                // 0x446f11..0x446f14: mov eax,[ebp+0xc]; mov [ebx+0x14], eax (i32)
+        this.field_0x30 = userInfo >>> 0;              // 0x446f17..0x446f1a: mov eax,[ebp+0x10]; mov [ebx+0x30], eax (u32)
+        return this;                               // 0x446f1d: mov eax, ebx
+    }
 }
 
 // Port of sub_447060 — PseudoC-result/sub_447060.c; ghidra fcn.00447060.c; disasm 0x447060
