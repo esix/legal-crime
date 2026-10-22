@@ -397,14 +397,6 @@ export function sub_426990(ecx) {
     return rd32(var_4.field_0x24, 0x38);                // 0x426997..0x42699a: mov eax,[ebp-0x4]; mov eax,[eax+0x5c]
 }
 
-// Port of sub_4269d0 — PseudoC-result/sub_4269d0.c; ghidra fcn.004269d0.c; disasm 0x4269d0
-// __thiscall (ecx = map-list item CRefItem_48dda8, callers 0x424e54 / 0x425f7e), plain ret.
-// Returns the dword at +0x20c (player count of the map).
-export function sub_4269d0(ecx) {
-    const var_4 = ecx;                                  // 0x4269d4: mov [ebp-0x4], ecx
-    return var_4.field_0x20c;                           // 0x4269d7..0x4269da: mov eax,[ebp-0x4]; mov eax,[eax+0x20c]
-}
-
 // Port of sub_426a10 — PseudoC-result/sub_426a10.c; ghidra fcn.00426a10.c; disasm 0x426a10
 // __thiscall (ecx = list item, same objects as sub_426990), 1 stack slot (ret 4): s0 = new value of +0x5c.
 // eax = s0 at return (0x426a17).

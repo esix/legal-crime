@@ -73,15 +73,14 @@ import { zeroInit } from "../runtime/layouts.js";
 import { cadd, cbyte, fieldPtr, hi16s, hi16u, i16, lo16u, localRef, ref, u16, ugt, ule, ult } from "../runtime/mem.js";
 import { CreatePalette, CreateSolidBrush, DeleteObject, FillRect, GetNearestPaletteIndex, GetTextExtentPoint32A, SelectObject, Sleep } from "../runtime/win32.js";
 import { sub_472c6e } from "./_stubs.js";
-import { sub_436d30, sub_436d50, sub_436d70 } from "./classes.ts";
 import { sub_469210, sub_469274, sub_469380, sub_46956c, sub_46a378, sub_46af0c, sub_46b37c } from "./crt.js";
 import { sub_407830, sub_407ce7, sub_407d14 } from "./free_402000.js";
 import { sub_408b87 } from "./free_407e51.js";
 import { sub_419290, sub_41a648 } from "./free_4167a0.js";
 import { sub_41eff0, sub_41f0b0 } from "./free_41bf1c.js";
-import { sub_436c70, sub_436c90, sub_436cd0, sub_436cf0, sub_436d10, sub_436d90, sub_436dd0, sub_436df0, sub_436f20, sub_436f40, sub_437280 } from "./free_433b20.js";
-import { sub_45f0b6, sub_45f0e3, sub_45f400, sub_45f416 } from "./free_45dff0.js";
-import { sub_45f460, sub_45f4d0, sub_45f540, sub_45f730, sub_45f746, sub_45f790, sub_45f860, sub_45f8b8, sub_45f8f4, sub_45f935, sub_45fab8, sub_45fad0, sub_45fbb5, sub_45fbe2, sub_45fc61 } from "./free_45f460.js";
+import { sub_436c90, sub_436cf0, sub_436d10, sub_436d90, sub_436dd0, sub_436df0, sub_436f20, sub_436f40, sub_437280 } from "./free_433b20.js";
+import { sub_45f400, sub_45f416 } from "./free_45dff0.js";
+import { sub_45f460, sub_45f4d0, sub_45f540, sub_45f730, sub_45f746, sub_45f790, sub_45f860, sub_45f8f4, sub_45f935, sub_45fab8, sub_45fad0, sub_45fbb5, sub_45fbe2, sub_45fc61 } from "./free_45f460.js";
 // </imports>
 
 // CStartNetScreen has no vtable; its member functions are methods of this class. zeroInit(obj, 'CStartNetScreen') gives an object its prototype.
@@ -423,7 +422,7 @@ export class CStartNetScreen {
         if ((eax | 0) <= 0) {                             // 0x434632..0x434634: test eax, eax; jle 0x434678 (signed)
           return eax;                                     // 0x43467d: ret
         }
-        sub_45f8b8(this.field_0x288);                      // 0x434636..0x43463c: lea ecx, [ebx+0x288]; call sub_45f8b8
+        this.field_0x288.deleteAllItems();                      // 0x434636..0x43463c: lea ecx, [ebx+0x288]; call sub_45f8b8
         this.field_0x27c = -1;                             // 0x434641: mov word [ebx+0x27c], 0xffff (int16 −1)
         // 0x43464a..0x434655: push 0x10; push 0x0; lea eax, [ebx+0x298]; push eax; call sub_46b37c (memset; popped @0x434675)
         sub_46b37c(this.field_0x298, 0, 0x10);
@@ -444,7 +443,7 @@ export class CStartNetScreen {
         const var_4 = this.nextMessageSequence();                    // 0x43469e..0x4346a5: ecx = ebx; call sub_434440; mov [ebp-0x4], eax
         // 0x4346a8: call sub_436c70 — ecx is still ebx: sub_434440 only spills ecx to its frame (0x434444) and never
         // writes it, so the ecx this call receives is the ecx set @0x43469e.
-        const eax_c70 = sub_436c70(this);
+        const eax_c70 = this.getJoinedSlot();
         // 0x4346ad..0x4346b3: push eax; push [ebp-0x4]; ecx = esi; call sub_43ee10 (returns none; eax not used)
         esi.buildMsg3d(var_4, eax_c70);
         esi.setPeerAddress(this.field_0x298);                 // 0x4346b8..0x4346c1: lea ecx, [ebx+0x298]; push ecx; ecx = esi; call sub_4191e0
@@ -502,8 +501,8 @@ export class CStartNetScreen {
       // ---- scroll bar #2 (+0xe8) range from sub_436cd0(+0xe4) ----
       // 0x4347c4..0x4347d2: ecx = [edi+0xe4]; call sub_436cd0; cmp eax, 0xd; jle 0x434817 (signed)
       // X5: +0xe4 points to CAppSub10810 (CList at +0, held as field_0x0); sub_436cd0 is CList-typed → field_0x0
-      if ((sub_436cd0(this.field_0xe4.field_0x0) | 0) > 0xd) {
-        eax = (sub_436cd0(this.field_0xe4.field_0x0) + -0xd) | 0; // 0x4347d4..0x4347df: ecx = [edi+0xe4]; call sub_436cd0; add eax, -0xd
+      if ((this.field_0xe4.field_0x0.getCountSigned() | 0) > 0xd) {
+        eax = (this.field_0xe4.field_0x0.getCountSigned() + -0xd) | 0; // 0x4347d4..0x4347df: ecx = [edi+0xe4]; call sub_436cd0; add eax, -0xd
         var_1a0 = eax;                                    // 0x4347e2: mov [ebp-0x1a0], eax
         const var_48 = this.field_0xe8;                    // 0x4347e9..0x4347ef: lea ecx, [edi+0xe8]; mov [ebp-0x48], ecx
         var_48.setMaxValue(eax);                          // 0x4347e8..0x4347f2: push eax; call sub_418f40
@@ -769,7 +768,7 @@ export class CStartNetScreen {
       //                     test eax, eax; jne 0x435218
       if (var_1ac.getDC(var_184) === 0) {
         // ---- status line of the +0xe4 list entry that matches sub_436d10 ----
-        ebx = sub_45f0b6(this.field_0xe4, 1);              // 0x434e3a..0x434e47: push 0x1; ecx = [edi+0xe4]; call sub_45f0b6; mov ebx, eax
+        ebx = this.field_0xe4.iterateEntries(1);              // 0x434e3a..0x434e47: push 0x1; ecx = [edi+0xe4]; call sub_45f0b6; mov ebx, eax
         if (ebx !== 0) {                                  // 0x434e49..0x434e4b: test ebx, ebx; jne 0x435639
           // 0x435639: lea esi, [edi+0xe4] (alias of &this->field_0xe4; `mov ecx,[esi]` re-reads the field)
           do {
@@ -778,13 +777,13 @@ export class CStartNetScreen {
               // 0x435c87..0x435c92: mov ecx, 0x3; cmp [0x488c64], ecx; jge 0x435d39 (signed)
               if (G.data_488c64 < 3) {
                 // 0x435c98..0x435cac: ecx = ebx; call sub_436d30; push eax; push 0x488c7b ("%s"); push &buf; call sub_46956c
-                sub_46956c(var_180, 0x488c7b, sub_436d30(ebx));
+                sub_46956c(var_180, 0x488c7b, ebx.getEntryName());
                 // 0x435cb1..0x435ce8: push 0x5; push 0x3; push [0x488ba0] - ([0x488b98] + 0x28); push [0x488b8c] + 1;
                 //                     push [0x488b98]; push &buf; push [ebp-0x184]; ecx = [0x477994]; call sub_41a648
                 sub_41a648(var_184.get(), var_180, ro_i32(0x488b98), (ro_i32(0x488b8c) + 1) | 0,
                   (ro_i32(0x488ba0) - ((ro_i32(0x488b98) + 0x28) | 0)) | 0, 3, 5);
                 // 0x435ced..0x435d01: ecx = ebx; call sub_436d50; push eax; push 0x488c85 ("%ld"); push &buf; call sub_46956c
-                sub_46956c(var_180, 0x488c85, sub_436d50(ebx));
+                sub_46956c(var_180, 0x488c85, ebx.getEntryNumber());
                 // 0x435d06..0x435d31: push 0x5; push 0x67; push 0x28; push [0x488b8c] + 1; push [0x488ba0] - 0x14;
                 //                     push &buf; push [ebp-0x184]; ecx = [0x477994]; call sub_41a648
                 sub_41a648(var_184.get(), var_180, (ro_i32(0x488ba0) + -0x14) | 0, (ro_i32(0x488b8c) + 1) | 0, 0x28, 0x67,
@@ -792,13 +791,13 @@ export class CStartNetScreen {
                 // 0x435d36: add esp, 0x18 (pops both sprintf calls)
               }
               // 0x435d39..0x435d4d: ecx = ebx; call sub_436d70; push eax; push 0x488c7b ("%s"); push &buf; call sub_46956c
-              sub_46956c(var_180, 0x488c7b, sub_436d70(ebx));
+              sub_46956c(var_180, 0x488c7b, ebx.getEntryComment());
               // 0x435d52..0x435d80: push 0x0; push 0x3; push 0x190; push [0x488b8c] + 1; push [0x488b90] + 0x8;
               //                     push &buf; push [ebp-0x184]; ecx = [0x477994]; call sub_41a648
               sub_41a648(var_184.get(), var_180, (ro_i32(0x488b90) + 0x8) | 0, (ro_i32(0x488b8c) + 1) | 0, 0x190, 3, 0);
               ebx = 0;                                    // 0x435d85: xor ebx, ebx (0x435d87: add esp, 0xc)
             } else {
-              ebx = sub_45f0b6(this.field_0xe4, 0);        // 0x43564e..0x435657: push 0x0; ecx = [esi]; call sub_45f0b6; mov ebx, eax
+              ebx = this.field_0xe4.iterateEntries(0);        // 0x43564e..0x435657: push 0x0; ecx = [esi]; call sub_45f0b6; mov ebx, eax
             }
           } while (ebx !== 0);                            // 0x435d8a..0x435d92: test ebx, ebx; jne 0x43563f; jmp 0x434e51
         }
@@ -1104,7 +1103,7 @@ export class CStartNetScreen {
         // 0x43507f — highlight the +0xe4 entry whose +0xbc block matches var_70's +0x20 block (dword +0x4)
         if (var_70 !== 0) {                               // 0x43507f..0x435083: cmp dword [ebp-0x70], 0x0; je 0x4350db
           esi = var_70.getServerAddress();                       // 0x435085..0x43508d: ecx = [ebp-0x70]; call sub_41ee90; mov esi, eax
-          ebx = sub_45f0b6(this.field_0xe4, 1);            // 0x43508f..0x43509c: push 0x1; ecx = [edi+0xe4]; call sub_45f0b6; mov ebx, eax
+          ebx = this.field_0xe4.iterateEntries(1);            // 0x43508f..0x43509c: push 0x1; ecx = [edi+0xe4]; call sub_45f0b6; mov ebx, eax
           if (ebx !== 0) {                                // 0x43509e..0x4350a0: test ebx, ebx; je 0x4350db
             // 0x4350a2..0x4350ae: [ebp-0x64] = esi + 0x4 (&esi->field_0x4, re-read each pass); [ebp-0x60] = &this->field_0xe4
             const var_64 = esi;
@@ -1114,11 +1113,11 @@ export class CStartNetScreen {
               if (var_64.field_0x4 === esi_b.field_0x4) {
                 // 0x435a64..0x435a88: push 0x0; push 0x3; push 0x2bc; push 0x202; push 0x1e; ecx = ebx; call sub_436d70;
                 //                     push eax; push [ebp-0x184]; ecx = [0x477994]; call sub_41a648
-                sub_41a648(var_184.get(), sub_436d70(ebx), 0x1e, 0x202, 0x2bc, 3, 0);
+                sub_41a648(var_184.get(), ebx.getEntryComment(), 0x1e, 0x202, 0x2bc, 3, 0);
                 ebx = 0;                                  // 0x435a8d: xor ebx, ebx
               } else {
                 // 0x4350c8..0x4350d6: push 0x0; ecx = [ebp-0x60]; mov ecx, [ecx]; call sub_45f0b6; mov ebx, eax; jmp 0x435a8f
-                ebx = sub_45f0b6(this.field_0xe4, 0);
+                ebx = this.field_0xe4.iterateEntries(0);
               }
             } while (ebx !== 0);                          // 0x435a8f..0x435a97: test ebx, ebx; je 0x4350db; jmp 0x4350b1
           }
@@ -1175,7 +1174,7 @@ export class CStartNetScreen {
         //                     test eax, eax; jne 0x435339
         if (var_1ac.getDC(var_184) === 0) {
           esi = ro_i32(0x488b9c);                         // 0x4352a7: mov esi, [0x488b9c]
-          ebx = sub_45f0b6(this.field_0xe4, 1);            // 0x4352ad..0x4352ba: push 0x1; ecx = [edi+0xe4]; call sub_45f0b6; mov ebx, eax
+          ebx = this.field_0xe4.iterateEntries(1);            // 0x4352ad..0x4352ba: push 0x1; ecx = [edi+0xe4]; call sub_45f0b6; mov ebx, eax
           var_1a0 = 0;                                    // 0x4352bc..0x4352be: xor ecx, ecx; mov [ebp-0x1a0], ecx
           // 0x4352c4..0x4352d4: ecx = [ebp-0x8]; call sub_419060; xor ecx, ecx; cmp eax, ecx; jle 0x43530d (signed);
           //                     test ebx, ebx; je 0x43530d
@@ -1183,7 +1182,7 @@ export class CStartNetScreen {
             // 0x4352d6..0x4352e2: [ebp-0x5c] = &this->field_0xe4; [ebp-0x58] = [ebp-0x8]
             do {
               // 0x4352e5..0x4352f1: push 0x0; ecx = [ebp-0x5c]; mov ecx, [ecx]; call sub_45f0b6; mov ebx, eax
-              ebx = sub_45f0b6(this.field_0xe4, 0);
+              ebx = this.field_0xe4.iterateEntries(0);
               var_1a0 = (var_1a0 + 1) | 0;                // 0x4352f3: inc dword [ebp-0x1a0]
               // 0x4352f9..0x43530b: ecx = [ebp-0x58]; call sub_419060; cmp eax, [ebp-0x1a0]; jle 0x43530d (signed);
               //                     test ebx, ebx; jne 0x4352e5
@@ -1194,19 +1193,19 @@ export class CStartNetScreen {
             // 0x435a9c..0x435aa2: lea ecx, [edi+0xe4]; mov [ebp-0x54], ecx
             for (;;) {
               // 0x435aa5..0x435ab9: ecx = ebx; call sub_436d30; push eax; push 0x488c7b ("%s"); push &buf; call sub_46956c
-              sub_46956c(var_180, 0x488c7b, sub_436d30(ebx));
+              sub_46956c(var_180, 0x488c7b, ebx.getEntryName());
               // 0x435abe..0x435aee: push 0x0; push 0x1; push [0x488ba0] - ([0x488b98] + 0x28); push esi;
               //                     push [0x488b98]; push &buf; push [ebp-0x184]; ecx = [0x477994]; call sub_41a648
               sub_41a648(var_184.get(), var_180, ro_i32(0x488b98), esi,
                 (ro_i32(0x488ba0) - ((ro_i32(0x488b98) + 0x28) | 0)) | 0, 1, 0);
               // 0x435af3..0x435b07: ecx = ebx; call sub_436d50; push eax; push 0x488c85 ("%ld"); push &buf; call sub_46956c
-              sub_46956c(var_180, 0x488c85, sub_436d50(ebx));
+              sub_46956c(var_180, 0x488c85, ebx.getEntryNumber());
               // 0x435b0c..0x435b30: push 0x0; push 0x65; push 0x28; push esi; push [0x488ba0] + -0x14; push &buf;
               //                     push [ebp-0x184]; ecx = [0x477994]; call sub_41a648
               sub_41a648(var_184.get(), var_180, (ro_i32(0x488ba0) + -0x14) | 0, esi, 0x28, 0x65, 0);
               esi = (esi + 0xf) | 0;                      // 0x435b35: add esi, 0xf (0x435b38: add esp, 0x18)
               // 0x435b3b..0x435b47: push 0x0; ecx = [ebp-0x54]; mov ecx, [ecx]; call sub_45f0b6; mov ebx, eax
-              ebx = sub_45f0b6(this.field_0xe4, 0);
+              ebx = this.field_0xe4.iterateEntries(0);
               if (ebx === 0) break;                       // 0x435b49..0x435b4b: test ebx, ebx; je 0x435322
               // 0x435b51..0x435b62: ecx = [0x488ba4] + -0xe; cmp ecx, esi; jg 0x435aa5 (signed); jmp 0x435322
               if (!(((ro_i32(0x488ba4) + -0xe) | 0) > esi)) break;
@@ -1330,11 +1329,11 @@ export class CStartNetScreen {
           // 0x436029..0x436032: lea ecx, [this+0xe4]; mov [ebp-0x30], ecx (local alias of &this->field_0xe4)
           // 0x436035..0x43603e: mov ecx, [ecx]; call sub_436cd0; cmp eax, edi; jle 0x435ffb (signed)
           // X5: [this+0xe4] = CAppSub10810 (CList at +0, held as field_0x0); sub_436cd0 is CList-typed → field_0x0
-          if ((sub_436cd0(this.field_0xe4.field_0x0) | 0) <= edi) {
+          if ((this.field_0xe4.field_0x0.getCountSigned() | 0) <= edi) {
             return 0;                                     // 0x435ffb
           }
           let ebx: any = 0;                                    // 0x436040: xor ebx, ebx
-          let esi: any = sub_45f0b6(this.field_0xe4, 1);     // 0x436042..0x43604e: push 0x1; ecx = [[ebp-0x30]]; call sub_45f0b6; mov esi, eax
+          let esi: any = this.field_0xe4.iterateEntries(1);     // 0x436042..0x43604e: push 0x1; ecx = [[ebp-0x30]]; call sub_45f0b6; mov esi, eax
           if (esi === 0) {                                // 0x436050..0x436052: test esi, esi; je 0x435ffb
             return 0;
           }
@@ -1359,7 +1358,7 @@ export class CStartNetScreen {
             }
             // 0x43608f
             ebx = (ebx + 1) | 0;                          // 0x43608f: inc ebx
-            esi = sub_45f0b6(this.field_0xe4, 0);       // 0x436090..0x43609c: push 0x0; ecx = [[ebp-0x40]]; call sub_45f0b6; mov esi, eax
+            esi = this.field_0xe4.iterateEntries(0);       // 0x436090..0x43609c: push 0x0; ecx = [[ebp-0x40]]; call sub_45f0b6; mov esi, eax
             if (esi === 0) {                              // 0x43609e..0x4360a0: test esi, esi; je 0x435ffb
               return 0;
             }
@@ -1785,12 +1784,12 @@ export class CStartNetScreen {
         return eax;                                       // 0x43692f: ret
       }
       // 0x436936
-      let esi: any = sub_45f0b6(this.field_0xe4, 1);            // 0x436936..0x436943: push 0x1; ecx = [ebx+0xe4]; call sub_45f0b6; mov esi, eax
+      let esi: any = this.field_0xe4.iterateEntries(1);            // 0x436936..0x436943: push 0x1; ecx = [ebx+0xe4]; call sub_45f0b6; mov esi, eax
       // 0x436945..0x436952: test esi, esi; je 0x436974; ecx = esi; call sub_436d10; test eax, eax; jne 0x436974
       if (esi !== 0 && sub_436d10(esi) === 0) {
         // 0x436954: lea edi, [ebx+0xe4] (local alias)
         for (;;) {
-          esi = sub_45f0b6(this.field_0xe4, 0);            // 0x43695a..0x436963: push 0x0; ecx = [edi]; call sub_45f0b6; mov esi, eax
+          esi = this.field_0xe4.iterateEntries(0);            // 0x43695a..0x436963: push 0x0; ecx = [edi]; call sub_45f0b6; mov esi, eax
           if (esi === 0) break;                           // 0x436965..0x436967: test esi, esi; je 0x436974
           if (sub_436d10(esi) !== 0) break;               // 0x436969..0x436972: ecx = esi; call sub_436d10; test eax, eax; je 0x43695a
         }
@@ -1798,7 +1797,7 @@ export class CStartNetScreen {
       // 0x436974..0x436976: test esi, esi; je 0x436a2a
       if (esi === 0) {
         // 0x436a2a..0x436a35: ecx = [ebx+0xe4]; call sub_45f0e3; mov esi, eax
-        esi = sub_45f0e3(this.field_0xe4);
+        esi = this.field_0xe4.getLastEntry();
         eax = esi;
         if (esi !== 0) {                                  // 0x436a37..0x436a39: test esi, esi; je 0x43692f
           eax = sub_436f40(esi, 1);                       // 0x436a3f..0x436a43: push 0x1; ecx = esi; call sub_436f40
@@ -1910,6 +1909,15 @@ export class CStartNetScreen {
       eax = G.data_477994.replaceInfoWindow(esi, 1);
       // 0x436c27: add esp, 0x8 (pops the sprintf arguments)
       return eax;                                         // 0x436c2a: jmp 0x436b70 (ret)
+    }
+
+    // Port of sub_436c70 — PseudoC-result/sub_436c70.c; ghidra fcn.00436c70.c; disasm 0x436c70
+    // ecx = CStartNetScreen (only caller 0x4346a8 in sub_4345f1; ecx = ebx survives sub_434440). Returns the
+    // sign-extended int16 at +0x27c.
+    /** Returns the int16 joined-game slot at +0x27c (-1 when not in a game). */
+    getJoinedSlot(): any {
+        // 0x436c74..0x436c7a: mov [ebp-0x4], ecx; mov eax, [ebp-0x4]; movsx eax, word [eax+0x27c]
+        return i16(this.field_0x27c);                        // 0x436c84: ret
     }
 }
 

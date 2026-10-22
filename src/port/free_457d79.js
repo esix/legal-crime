@@ -439,32 +439,6 @@ export function sub_45c2f8(arg1, s0) {
   return 0;                                          // 0x45c342..0x45c347: xor eax, eax; ret 0x4
 }
 
-// Port of sub_45c443 — PseudoC-result/sub_45c443.c; ghidra fcn.0045c443.c; disasm 0x45c443
-// __thiscall, 1 stack slot (ret 4). ecx is handed unchanged to the CList routine sub_41f3e0, so it is the CList at
-// CNameList_45c350 +0 (decision X5: `field_0x0`); the only caller sub_45c4e4 @0x45c552 passes `edi.field_0x0`.
-// Appends item s0 (sub_41f3e0 mode 8); if that does not return 1, deletes the item (vt+0(1)).
-export function sub_45c443(arg1, s0) {
-  const var_4 = arg1;                                // 0x45c448: mov [ebp-0x4], ecx
-  const ebx = s0;                                    // 0x45c44b: mov ebx, [ebp+0x8]
-  let eax = var_4.insertItem(8, ebx);               // 0x45c44e..0x45c454: push ebx; push 8; ecx = [ebp-4]; call sub_41f3e0
-  if ((eax & 0xffff) !== 1) {                        // 0x45c459..0x45c45d: cmp ax, 0x1; je 0x45c46b
-    if (ebx !== 0) {                                 // 0x45c45f..0x45c461: test ebx, ebx; je 0x45c46b
-      eax = ebx.vt0(1);                 // 0x45c463..0x45c469: push 1; ecx = ebx; call [vt+0x0]
-    }
-  }
-  return eax;                                        // 0x45c46b..0x45c46f: ret 0x4 (eax = last callee result)
-}
-
-// Port of sub_45c5e0 — PseudoC-result/sub_45c5e0.c; ghidra fcn.0045c5e0.c; disasm 0x45c5e0
-// __fastcall, plain `ret`. ecx goes straight to the CList count getter sub_414d80, so it is the CList at
-// CNameList_45c350 +0 (decision X5; the only caller sub_45c563 @0x45c574 passes `ebx.field_0x0`).
-// Returns the sign-extended word count.
-export function sub_45c5e0(arg1) {
-  const var_4 = arg1;                                // 0x45c5e4: mov [ebp-0x4], ecx
-  const eax = var_4.getCount();                     // 0x45c5e7..0x45c5ea: ecx = [ebp-4]; call sub_414d80
-  return (eax << 16) >> 16;                          // 0x45c5ef: cwde; 0x45c5f3: ret
-}
-
 // Port of sub_45d060 — PseudoC-result/sub_45d060.c; ghidra fcn.0045d060.c; disasm 0x45d060
 // __fastcall, plain `ret`: the `eh vector destructor` helper for CLicenceScreen +0x30 (CTextWidget[7], stride 0x48;
 // UIObjectsSmall.md, UIObjectsBig.md CLicenceScreen). ecx is that array (§7b: a JS Array of 7 CTextWidget objects).

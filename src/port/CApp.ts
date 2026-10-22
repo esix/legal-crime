@@ -100,7 +100,7 @@ import { ro_u32, ro_u8 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { byteN, cadd, cbyte, hi16s, hi16u, i16, i8, idiv32, lo16u, localRef, pack16, rd32, ref, setByteN, u16, uge, ugt, ule, ult, wr32 } from "../runtime/mem.js";
 import { CreateFontA, CreateWindowExA, DefWindowProcA, DeleteObject, DirectDrawCreate, DirectSoundCreate, GetKeyState, GetStockObject, GetSystemMetrics, GetTextExtentPoint32A, KillTimer, LoadCursorA, LoadIconA, PostMessageA, PostQuitMessage, RegisterClassA, SelectObject, SetCursor, SetTimer, ShowWindow, Sleep, UpdateWindow } from "../runtime/win32.js";
-import { CCDAudio, sub_417ac0, sub_41ee10, sub_4262e0, sub_434340 } from "./classes.ts";
+import { CCDAudio, sub_41ee10, sub_4262e0, sub_434340 } from "./classes.ts";
 import { sub_469210, sub_469274, sub_469380, sub_46956c, sub_46a378, sub_46ae64, sub_46af0c, sub_46af58, sub_46b37c, sub_46b8e8, sub_46c310 } from "./crt.js";
 import { sub_405766 } from "./free_402000.js";
 import { sub_408b87, sub_408be2 } from "./free_407e51.js";
@@ -2516,7 +2516,7 @@ export class CApp {
         }
         this.field_0x34 = var_24;                            // 0x41c5c8..0x41c5cb: mov ecx, [ebp-0x24]; mov [ebx+0x34], ecx
         // 0x41c5ce..0x41c5df: test ecx, ecx; je 0x41c823; push [ebx]; call 0x417ac0; test eax, eax; je 0x41c823
-        if (!var_24 || sub_417ac0(var_24, this.field_0x0) === 0) {
+        if (!var_24 || var_24.prepareSurfaces(this.field_0x0) === 0) {
             // 0x41c823..0x41c82f: push 0; push 0; push 0x10 (WM_CLOSE); push [0x477998]; call [0x401fb8] PostMessageA
             PostMessageA(G.data_477998, 0x10, 0, 0);
             return 7;                                       // 0x41c835..0x41c840: mov eax, 7; ret 4
@@ -2872,7 +2872,7 @@ export class CApp {
         if (!esi) {                                         // 0x41cf07..0x41cf09: test esi, esi; je 0x41d105
             return 0;                                       // 0x41d105..0x41d10c: xor eax, eax; ret 4
         }
-        if (sub_417ac0(esi, this.field_0x0) === 0) {         // 0x41cf0f..0x41cf1a: push [ebx]; mov ecx, esi; call 0x417ac0; test eax, eax; je 0x41d105
+        if (esi.prepareSurfaces(this.field_0x0) === 0) {         // 0x41cf0f..0x41cf1a: push [ebx]; mov ecx, esi; call 0x417ac0; test eax, eax; je 0x41d105
             return 0;                                       // 0x41d105..0x41d10c: xor eax, eax; ret 4
         }
         const var_10 = this.field_0x80;                      // 0x41cf23..0x41cf2a: lea ecx, [ebx+0x80]; push ecx; mov [ebp-0x10], ecx

@@ -4,7 +4,6 @@
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { zeroInit } from "../runtime/layouts.js";
-import { sub_436d30, sub_436d50, sub_436d70 } from "./classes.ts";
 import { sub_4691c0, sub_46a378 } from "./crt.js";
 // </imports>
 
@@ -59,22 +58,22 @@ export class CAppSub10810 {
           if (ecx === 0) {                  // 0x45effb..0x45effd: test ecx, ecx; je 0x45f00b
             // 0x45f00b..0x45f01b: mov ecx, esi; call sub_436d30; push eax; mov ecx, ebx; call sub_436d30; push eax;
             //                     call sub_4691c0 (strcmp); add esp, 8
-            const s1 = sub_436d30(item);
-            const s0 = sub_436d30(ebx);
+            const s1 = item.getEntryName();
+            const s0 = ebx.getEntryName();
             eax = sub_4691c0(s0, s1);
             greater = eax > 0;              // 0x45f023..0x45f025: test eax, eax; jle 0x45f04b (signed)
           } else if (ecx === 0x1) {         // 0x45efff..0x45f002: cmp ecx, 1; je 0x45f066
             // 0x45f066..0x45f076: mov ecx, esi; call sub_436d70; push eax; mov ecx, ebx; call sub_436d70; push eax;
             //                     call sub_4691c0 (strcmp); add esp, 8
-            const s1 = sub_436d70(item);
-            const s0 = sub_436d70(ebx);
+            const s1 = item.getEntryComment();
+            const s0 = ebx.getEntryComment();
             eax = sub_4691c0(s0, s1);
             greater = eax > 0;              // 0x45f07e..0x45f080: test eax, eax; jle 0x45f04b (signed); jmp 0x45f09a
           } else if (ecx === 0x5) {         // 0x45f004..0x45f007: cmp ecx, 5; je 0x45f084
             // 0x45f084..0x45f095: mov ecx, esi; call sub_436d50; push eax; mov ecx, ebx; call sub_436d50;
             //                     mov ecx, eax; pop eax
-            const a = sub_436d50(item);
-            const c = sub_436d50(ebx);
+            const a = item.getEntryNumber();
+            const c = ebx.getEntryNumber();
             eax = a;
             greater = (a | 0) > (c | 0);    // 0x45f096..0x45f098: cmp eax, ecx; jle 0x45f04b (signed)
           }
@@ -217,6 +216,25 @@ export class CAppSub10810 {
       }
       var_10.destroyList();                   // 0x45f27a..0x45f27d: lea ecx, [ebp-0x10]; call sub_41f2c7
       return; // 0x45f287: ret 4 — eax not set: original returns caller's stale eax
+    }
+
+    // Port of sub_45f0b6 — PseudoC-result/sub_45f0b6.c; ghidra fcn.0045f0b6.c; disasm 0x45f0b6
+    // List iterator of CAppSub10810: s0 != 0 → first item (CList mode 4), else next item (mode 5).
+    // __thiscall (ecx = CAppSub10810, CList at field_0x0 per X5), ret 0x4. Returns sub_41f3c2's eax.
+    /** Returns the first list entry when restart is nonzero, otherwise the next entry. */
+    iterateEntries(restart: any): any {
+      // 0x45f0ba..0x45f0c1: mov [ebp-0x4], ecx; cmp dword [ebp+0x8], 0x0; je 0x45f0d3
+      if (restart !== 0) {
+        return this.field_0x0.navigate(0x4);            // 0x45f0c3..0x45f0c8: push 0x4; mov ecx, [ebp-0x4]; call sub_41f3c2
+      }
+      return this.field_0x0.navigate(0x5);              // 0x45f0d3..0x45f0d8: push 0x5; mov ecx, [ebp-0x4]; call sub_41f3c2
+    }
+
+    // Port of sub_45f0e3 — PseudoC-result/sub_45f0e3.c; ghidra fcn.0045f0e3.c; disasm 0x45f0e3
+    // __thiscall (ecx = CAppSub10810, CList at field_0x0 per X5), plain `ret`. Returns sub_41f3c2(list, 8).
+    /** Moves the list cursor to the last entry and returns it. */
+    getLastEntry(): any {
+      return this.field_0x0.navigate(0x8);              // 0x45f0e7..0x45f0ef: mov [ebp-0x4], ecx; push 0x8; mov ecx, [ebp-0x4]; call sub_41f3c2
     }
 }
 

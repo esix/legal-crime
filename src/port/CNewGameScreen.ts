@@ -69,10 +69,10 @@ import { sub_469210, sub_469274, sub_46956c, sub_46a378, sub_46af0c } from "./cr
 import { sub_407830, sub_407ce7 } from "./free_402000.js";
 import { sub_408ad0, sub_408b87, sub_408e60 } from "./free_407e51.js";
 import { sub_419040, sub_4190a0, sub_4190c0, sub_4191a0, sub_419290, sub_41a648 } from "./free_4167a0.js";
-import { sub_426990, sub_4269d0, sub_426a10 } from "./free_41bf1c.js";
+import { sub_426990, sub_426a10 } from "./free_41bf1c.js";
 import { sub_437280 } from "./free_433b20.js";
 import { sub_4431c0 } from "./free_4431c0.js";
-import { sub_4449f0, sub_444aa0, sub_444c20, sub_444c75 } from "./free_443ae4.js";
+import { sub_444c75 } from "./free_443ae4.js";
 // </imports>
 
 // CNewGameScreen has no vtable; its member functions are methods of this class. zeroInit(obj, 'CNewGameScreen') gives an object its prototype.
@@ -463,7 +463,7 @@ export class CNewGameScreen {
       const var_4c = this.field_0x480;                     // 0x424c92..0x424c98: lea ecx, [edi+0x480]; mov [ebp-0x4c], ecx
       let flag_4b0: any = false;
       // 0x424c9b..0x424ca3: call sub_444c20; test ax, ax; je 0x424cf4
-      if (lo16u(sub_444c20(var_4c)) !== 0) {
+      if (lo16u(var_4c.areAllItemsReady()) !== 0) {
         // 0x424ca5..0x424cb5: cmp dword [edi+0x494], -0x1; jne 0x424cb7; cmp dword [0x4779b0], 0x0; je 0x424cf4
         if ((this.field_0x494 | 0) !== -1 || G.data_4779b0 !== 0) {
           // 0x424cb7..0x424cbf: ecx = [ebp-0x4c]; call sub_419040; mov [ebp-0x94], eax
@@ -544,7 +544,7 @@ export class CNewGameScreen {
         }
       }
       if (ebx !== 0) {                                    // 0x424e4e..0x424e50: test ebx, ebx; je 0x424e8b
-        const eax_d = sub_4269d0(ebx);                    // 0x424e52..0x424e54: mov ecx, ebx; call sub_4269d0
+        const eax_d = ebx.getMapPlayerCount();                    // 0x424e52..0x424e54: mov ecx, ebx; call sub_4269d0
         const var_2c = this.field_0x10;                    // 0x424e5a..0x424e5d: lea ecx, [edi+0x10]; mov [ebp-0x2c], ecx
         var_2c.setMaxValue(eax_d);                        // 0x424e59..0x424e60: push eax; call sub_418f40
         const eax_v = var_2c.getValue();                 // 0x424e65..0x424e68: ecx = [ebp-0x2c]; call sub_419060
@@ -923,7 +923,7 @@ export class CNewGameScreen {
           // (var_84 is not NULL-checked here in the original)
           const eax_k = ebx.getPlayerId();
           if (var_84.vt8(eax_k) === 0) {  // 0x4254a5..0x4254a7: test eax, eax; je 0x42590d
-            sub_4449f0(esi_e);                            // 0x42590d..0x42590f: mov ecx, esi; call sub_4449f0
+            esi_e.deleteFirstItem();                            // 0x42590d..0x42590f: mov ecx, esi; call sub_4449f0
             ebx = esi_e.getFirstOrNextItem(1);                   // 0x425914..0x42591d: push 0x1; mov ecx, esi; call sub_444a70; mov ebx, eax
             if (ebx === 0) {                              // 0x42591f..0x425921: test ebx, ebx; je 0x424f0f
               return ebx;                                 // 0x424f0f: eax = ebx = 0
@@ -1165,7 +1165,7 @@ export class CNewGameScreen {
               G.data_477994.playSound(0, 0);            // 0x425f5b..0x425f65: push 0; push 0; ecx = [0x477994]; call sub_41d670
               this.field_0x4ac = 1;                     // 0x425f6a..0x425f72: mov ecx, 0x1; edx = [ebp-0x3c]; mov [edx], ecx
               ebx_l.setSelected(1);                       // 0x425f74..0x425f77: push ecx(1); mov ecx, ebx; call sub_426a30
-              const eax_d = sub_4269d0(ebx_l);            // 0x425f7c..0x425f7e: mov ecx, ebx; call sub_4269d0
+              const eax_d = ebx_l.getMapPlayerCount();            // 0x425f7c..0x425f7e: mov ecx, ebx; call sub_4269d0
               edi.setMaxValue(eax_d);                     // 0x425f83..0x425f86: push eax; mov ecx, edi; call sub_418f40
               const eax_m = edi.getMaxValue();              // 0x425f8b..0x425f8d: mov ecx, edi; call sub_4269f0
               // 0x425f92..0x425f93: push eax; call sub_418f60 — ecx is still edi (sub_4269f0 @0x4269f0 never writes ecx)
@@ -1346,7 +1346,7 @@ export class CNewGameScreen {
         // falls through to 0x4262b3
       } else if (eax === 7 || eax === 4) {                // 0x426297..0x42629f: cmp eax, 0x7; je 0x4262c6; cmp eax, 0x4; je 0x4262c6
         // 0x4262c6..0x4262d0: push ebx; ecx = [ebp-0x4]; add ecx, 0x480; call sub_444aa0
-        return sub_444aa0(this.field_0x480, message);        // 0x4262d5..0x4262d9: pop ebx; ret 0x4
+        return this.field_0x480.applyPlayerPacket(message);        // 0x4262d5..0x4262d9: pop ebx; ret 0x4
       }
       // 0x4262a1: jmp 0x4262b3
       if (message !== 0) {                                    // 0x4262b3..0x4262b5: test ebx, ebx; je 0x4262bf

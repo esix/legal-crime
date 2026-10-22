@@ -110,4 +110,12 @@ export class CRefItem_48dda8 extends CRefItem {
       this.field_0x20c = 0x2;                              // 0x44823a: mov dword [ebx+0x20c], 2
       return this;                                         // 0x448244..0x448247: add esp, 0x10; mov eax, ebx
     }
+
+    // Port of sub_4269d0 — PseudoC-result/sub_4269d0.c; ghidra fcn.004269d0.c; disasm 0x4269d0
+    // __thiscall (ecx = map-list item CRefItem_48dda8, callers 0x424e54 / 0x425f7e), plain ret.
+    // Returns the dword at +0x20c (player count of the map).
+    /** Returns the map's player count stored at +0x20c. */
+    getMapPlayerCount(): any {
+        return this.field_0x20c;                           // 0x4269d7..0x4269da: mov eax,[ebp-0x4]; mov eax,[eax+0x20c]
+    }
 }

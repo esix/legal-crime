@@ -4,7 +4,7 @@
 // <imports>
 import { registerFns } from "../runtime/fnreg.js";
 import { sub_402346, sub_402d80, sub_402ef3, sub_402f61, sub_403067, sub_4030f0, sub_403130, sub_403290, sub_403340, sub_403350, sub_403360, sub_403370, sub_403380, sub_4033a0, sub_4033d0, sub_4033f0, sub_403410, sub_404d01, sub_404da7, sub_404df5, sub_404e23, sub_404e53, sub_404e81, sub_404eb0, sub_404ed0, sub_404ef3, sub_404f40, sub_406030, sub_4167c6, sub_417530, sub_417560, sub_4175a0, sub_41f952, sub_42a416, sub_43adc3, sub_43c360, sub_43c460, sub_43c490, sub_443ff0, sub_444065, sub_444196, sub_4441a8, sub_444240, sub_444258, sub_4443c7, sub_444426, sub_444485, sub_444514, sub_444530, sub_444563, sub_444660, sub_4446a5, sub_4446f0, sub_444790, sub_446720, sub_446747, sub_446780, sub_4467a0, sub_446887, sub_4468c0, sub_446968, sub_446984, sub_4469a0, sub_446a17, sub_446a96, sub_446ad0, sub_446b70, sub_446e31, sub_446e54, sub_446ea0, sub_446ed0, sub_460480, sub_4604b0, sub_460510, sub_460650, sub_460691, sub_460780, sub_4607c5, sub_460af0, sub_463660, sub_463684, sub_463740, sub_4637f0, sub_463814, sub_463887, sub_463dd7, sub_463e07, sub_463ec0, sub_468390, sub_4683b0, sub_4683d0, sub_468548, sub_468670, sub_468716, sub_468804, sub_4688a0, sub_4688e0, sub_468d90, sub_4692d4, sub_469524, sub_469554, sub_469584, sub_4695b8, sub_469d7c, sub_469e08, sub_469e18, sub_469e48, sub_469e4c, sub_469e70, sub_469e8e, sub_469eae, sub_469ec6, sub_469f17, sub_469f1e, sub_469f23, sub_469f2c, sub_469f54, sub_469f58, sub_46a398, sub_46a3c4, sub_46a3e4, sub_46a428, sub_46ac04, sub_46b00c, sub_46b348, sub_46b3d4, sub_46b600, sub_46b778, sub_46b800, sub_46b88b, sub_46b8dc, sub_46b943, sub_46b98d, sub_46b998, sub_46ba05, sub_46ba4f, sub_46ba70, sub_46bab0, sub_46babc, sub_46baec, sub_46bb10, sub_46bd60, sub_46c18e, sub_46c19a, sub_46c330, sub_46c354, sub_46c368, sub_46c435, sub_46c535, sub_46c5c9, sub_46c61b, sub_46c631, sub_46c741, sub_46c778, sub_46c7a3, sub_46c81a, sub_46c82a, sub_46c86e, sub_46c97f, sub_46c9d0, sub_46ca30, sub_46cb48, sub_46cba2, sub_46cbfc, sub_46cd2c, sub_46cd4d, sub_46cdaf, sub_46cf00, sub_46cf28, sub_46cf3e, sub_46cfaa, sub_46d000, sub_46d07c, sub_46d100, sub_46d134, sub_46d464, sub_46d4c8, sub_46d4e8, sub_46d750, sub_46d77e, sub_46d7b6, sub_46d7ee, sub_46d7fe, sub_46d807, sub_46d812, sub_46d826, sub_46d830, sub_46d84c, sub_46d884, sub_46d8a4, sub_46d8f0, sub_46d944, sub_46d97c, sub_46d9bc, sub_46da14, sub_46da2c, sub_46da60, sub_46da98, sub_46da9c, sub_46daa2, sub_46daca, sub_46daf7, sub_46db9c, sub_46dc0a, sub_46dd7a, sub_46dd7e, sub_46de14, sub_46de74, sub_46de9c, sub_46df34, sub_46df64, sub_46e0b0, sub_46e178, sub_46e1a0, sub_46e1a4, sub_46e1bc, sub_46e3a4, sub_46e3f8, sub_46e414, sub_46e434, sub_46e460, sub_46e4bc, sub_46e51c, sub_46e598, sub_46e614, sub_46e63c, sub_46e670, sub_46e67c, sub_46e69c, sub_46e6bc, sub_46e888, sub_46e8d0, sub_46e8fc, sub_46e9f4, sub_46ea60, sub_46eac4, sub_46eac8, sub_46eae0, sub_46eaec, sub_46ecc0, sub_46eeec, sub_46ef28, sub_46efd0, sub_46f1bc, sub_46f1c4, sub_46f1d4, sub_46f1e4, sub_46f1ec, sub_46f210, sub_46f218, sub_46f275, sub_46f280, sub_46f310, sub_46f345, sub_46f34c, sub_46f39c, sub_46f440, sub_46f49c, sub_46f4c0, sub_46f5d4, sub_46f654, sub_46f684, sub_46f6f4, sub_46f83c, sub_46f85d, sub_46f864, sub_46f95c, sub_46f994, sub_46f9f0, sub_46fb24, sub_46fb6c, sub_46fbb0, sub_46fcc3, sub_46fe5a, sub_46fec0, sub_46ff52, sub_470115, sub_4701ae, sub_4702f1, sub_470308, sub_470360, sub_4703ac, sub_470427, sub_470457, sub_470464, sub_470560, sub_47056c, sub_470660, sub_470694, sub_4707cc, sub_4707f6, sub_470804, sub_470814, sub_470849, sub_4709c0, sub_470a7c, sub_470ae0, sub_470afc, sub_470b14, sub_470b60, sub_470bf8, sub_470c15, sub_470c28, sub_470c44, sub_470ce0, sub_470d1c, sub_470d6c, sub_470dac, sub_470f90, sub_4710d8, sub_471594, sub_4715c5, sub_4715f6, sub_471644, sub_471692, sub_4716c6, sub_4716fa, sub_471748, sub_471796, sub_4717ca, sub_4717fe, sub_471870, sub_471a96, sub_471abc, sub_471ae2, sub_471af4, sub_471bb8, sub_471dde, sub_471e04, sub_471e2a, sub_471e3c, sub_471f10, sub_472120, sub_4721e4, sub_472210, sub_47226c, sub_472288, sub_4722a8, sub_4722bc, sub_4722d0, sub_472350, sub_4723e0, sub_4723f8, sub_472410, sub_472420, sub_4724ac, sub_472638, sub_472af0, sub_472b50, sub_472b60, sub_472b66, sub_472c14, sub_472c1a, sub_472c20, sub_472c26, sub_472c2c, sub_472c32, sub_472c38, sub_472c3e, sub_472c44, sub_472c4a, sub_472c50, sub_472c56, sub_472c5c, sub_472c62, sub_472c68, sub_472c6e, sub_472c74, sub_472c7a, sub_472c80, sub_472c86, sub_472c8c, sub_472c92, sub_472c98, sub_472c9e, sub_472cb0, sub_472cda, sub_472ce6, sub_472cec, sub_472cf2, sub_472d2e, sub_472d34, sub_472d3a, sub_472d40, sub_472d94, sub_472ddc, sub_472de8 } from "./_stubs.js";
-import { C407300, C408ea0, C437693, C43c7f0, C45b796, C45d146, C45fd50, C4629a6, C4644a1, C4681e0, CAIPlayer, CApp, CAppConfig, CAppStats, CAppSub107d8, CAppSub10810, CAppSub10834, CAppSub68, CBlockBase, CBuffer256, CBusinessBuilding, CCDAudio, CCListCommunication, CCUDPGameCommunication, CCUDPGameServerComm, CCadillac, CCharacter, CCityBlock, CCommand, CCommandEx, CCommandEx_480b1c, CCommandEx_48da88, CCommand_483dc0, CCommand_Id20, CCommand_Id21, CCommand_Id22, CCommand_Id23, CCommand_Id24, CCommand_Id26, CCommand_Id27, CCommand_Id30, CCommand_Id33, CCommand_Id34, CCommand_Id36, CCommand_Id37, CCommand_Id38, CCommand_Id39, CCommand_Id40, CCommand_Id41, CCommand_Id42, CControl, CControl_Id01, CControl_Id02, CControl_Id02Ex, CControl_Id03, CControl_Id04, CControl_Id05, CControl_Id06, CControl_Id07, CControl_Id19, CControl_Id31, CControl_Id32, CControl_Id50, CCop, CCop2, CDib, CEmptyLot, CEmptyLot_G, CEmptyLot_I, CFactoryObject, CGameCommunication, CGameInput, CGameInput_Packet, CGameObject, CGameObject_Kind8, CGameOutput, CGameOutput_Text, CGameScreen, CHotelHQ, CHudButton, CInfoWindow, CJoinGameScreen, CLicenceScreen, CList, CListNode, CLocalPlayer, CMapList, CMapObject, CMmChunk, CMmio, CMmioInfo, CMobileObject, CMsgLog, CNameList_45c350, CNetMsgBase, CNetMsg_49137c, CNetMsg_491394, CNetMsg_4913ac, CNetMsg_4913b8, CNetMsg_4913c4, CNetMsg_4913d0, CNetMsg_4913dc, CNetMsg_4913e8, CNetMsg_491400, CNetMsg_49140c, CNetMsg_491418, CNetMsg_491424, CNetPlayerSlot, CNewGameScreen, CObList, CObList_Block, CObList_Sched, CObList_Sched10, CObjList444920, CPacket, CPacketAck, CPlayer, CPoliceStation, CPreferencesScreen, CPtr, CRefItem, CRefItem_4777f0, CRefItem_4777f8, CRefItem_47cf20, CRefItem_48d48c, CRefItem_48d620, CRefItem_48d6b0, CRefItem_48d8c4, CRefItem_48d8d0, CRefItem_48dda8, CRefItem_48e228, CRefItem_48e234, CRefItem_48e390, CRefItem_48e48c, CRefItem_48e4a4, CRefItem_48e4bc, CRefItem_48e4c4, CRefItem_48e7f4, CRefItem_491358, CRefItem_491440, CResidentialBuilding, CResidentialBuilding2, CRoad, CRoad_S, CScheduler, CScheduler10, CSoundSlot, CStartNetScreen, CStaticObject, CStringTable, CTextWidget, CTextWidget2, CTextWidgetBase, CTile, CWorld, Pool80_4c3c58, Pool8C_4a1978, sub_414be0, sub_414c00, sub_414c20, sub_417760, sub_4177e0, sub_417ac0, sub_41ee10, sub_420312, sub_4262e0, sub_434340, sub_436d30, sub_436d50, sub_436d70, sub_43ad83, sub_43b187, sub_43b5d8, sub_43bb25, sub_43c300, sub_441040, sub_446f30, sub_447060, sub_447080, sub_4584a0, sub_4654a1 } from "./classes.ts";
+import { C407300, C408ea0, C437693, C43c7f0, C45b796, C45d146, C45fd50, C4629a6, C4644a1, C4681e0, CAIPlayer, CApp, CAppConfig, CAppStats, CAppSub107d8, CAppSub10810, CAppSub10834, CAppSub68, CBlockBase, CBuffer256, CBusinessBuilding, CCDAudio, CCListCommunication, CCUDPGameCommunication, CCUDPGameServerComm, CCadillac, CCharacter, CCityBlock, CCommand, CCommandEx, CCommandEx_480b1c, CCommandEx_48da88, CCommand_483dc0, CCommand_Id20, CCommand_Id21, CCommand_Id22, CCommand_Id23, CCommand_Id24, CCommand_Id26, CCommand_Id27, CCommand_Id30, CCommand_Id33, CCommand_Id34, CCommand_Id36, CCommand_Id37, CCommand_Id38, CCommand_Id39, CCommand_Id40, CCommand_Id41, CCommand_Id42, CControl, CControl_Id01, CControl_Id02, CControl_Id02Ex, CControl_Id03, CControl_Id04, CControl_Id05, CControl_Id06, CControl_Id07, CControl_Id19, CControl_Id31, CControl_Id32, CControl_Id50, CCop, CCop2, CDib, CEmptyLot, CEmptyLot_G, CEmptyLot_I, CFactoryObject, CGameCommunication, CGameInput, CGameInput_Packet, CGameObject, CGameObject_Kind8, CGameOutput, CGameOutput_Text, CGameScreen, CHotelHQ, CHudButton, CInfoWindow, CJoinGameScreen, CLicenceScreen, CList, CListNode, CLocalPlayer, CMapList, CMapObject, CMmChunk, CMmio, CMmioInfo, CMobileObject, CMsgLog, CNameList_45c350, CNetMsgBase, CNetMsg_49137c, CNetMsg_491394, CNetMsg_4913ac, CNetMsg_4913b8, CNetMsg_4913c4, CNetMsg_4913d0, CNetMsg_4913dc, CNetMsg_4913e8, CNetMsg_491400, CNetMsg_49140c, CNetMsg_491418, CNetMsg_491424, CNetPlayerSlot, CNewGameScreen, CObList, CObList_Block, CObList_Sched, CObList_Sched10, CObjList444920, CPacket, CPacketAck, CPlayer, CPoliceStation, CPreferencesScreen, CPtr, CRefItem, CRefItem_4777f0, CRefItem_4777f8, CRefItem_47cf20, CRefItem_48d48c, CRefItem_48d620, CRefItem_48d6b0, CRefItem_48d8c4, CRefItem_48d8d0, CRefItem_48dda8, CRefItem_48e228, CRefItem_48e234, CRefItem_48e390, CRefItem_48e48c, CRefItem_48e4a4, CRefItem_48e4bc, CRefItem_48e4c4, CRefItem_48e7f4, CRefItem_491358, CRefItem_491440, CResidentialBuilding, CResidentialBuilding2, CRoad, CRoad_S, CScheduler, CScheduler10, CSoundSlot, CStartNetScreen, CStaticObject, CStringTable, CTextWidget, CTextWidget2, CTextWidgetBase, CTile, CWorld, Pool80_4c3c58, Pool8C_4a1978, sub_414be0, sub_414c00, sub_414c20, sub_417760, sub_4177e0, sub_41ee10, sub_420312, sub_4262e0, sub_434340, sub_43ad83, sub_43b187, sub_43b5d8, sub_43bb25, sub_43c300, sub_446f30, sub_447060, sub_447080, sub_4584a0, sub_4654a1 } from "./classes.ts";
 import { sub_404b90, sub_469138, sub_469150, sub_469170, sub_4691c0, sub_469210, sub_469274, sub_469380, sub_46950c, sub_46956c, sub_469ecf, sub_469eda, sub_469efb, sub_469fd4, sub_46a378, sub_46a388, sub_46a3a4, sub_46a404, sub_46ae64, sub_46af0c, sub_46af58, sub_46afb4, sub_46afdc, sub_46afe8, sub_46b05c, sub_46b174, sub_46b1ec, sub_46b24c, sub_46b2c8, sub_46b340, sub_46b37c, sub_46b418, sub_46b5c0, sub_46b614, sub_46b768, sub_46b7c4, sub_46b8e8, sub_46ba5c, sub_46bf80, sub_46bfbc, sub_46c1c0, sub_46c208, sub_46c310, sub_46c675, sub_46c68a, sub_46c9dc, sub_46ca33, sub_46ca50, sub_46caf0, sub_46cbc4, sub_46cc10, sub_46cd58, sub_46cdc4, sub_46cdd8, sub_46cf88, sub_46dd95 } from "./crt.js";
 import { sub_402047, sub_402ca0, sub_402cd0, sub_403165, sub_404920, sub_404fd8, sub_4051a0, sub_4052b5, sub_4052e0, sub_405305, sub_405328, sub_405360, sub_405381, sub_405766, sub_407830, sub_4078d2, sub_407932, sub_407a35, sub_407c20, sub_407ce7, sub_407d14, sub_407df3 } from "./free_402000.js";
 import { sub_402d20, sub_408a60 } from "./free_402d20.js";
@@ -12,25 +12,25 @@ import { sub_407e51, sub_407e65, sub_408226, sub_408a70, sub_408a92, sub_408ab3,
 import { sub_40d3a4 } from "./free_40cb00.js";
 import { sub_40f126, sub_416790 } from "./free_40f126.js";
 import { sub_4167a0, sub_419040, sub_4190a0, sub_4190c0, sub_4191a0, sub_4191c0, sub_419210, sub_419251, sub_419290, sub_4192b0, sub_4192e0, sub_41a648 } from "./free_4167a0.js";
-import { sub_41eae8, sub_41ebd5, sub_41ede4, sub_41eff0, sub_41f0b0, sub_420766, sub_4207d0, sub_4207e0, sub_4207f3, sub_420806, sub_420b10, sub_420b20, sub_4212c2, sub_426990, sub_4269d0, sub_426a10 } from "./free_41bf1c.js";
+import { sub_41eae8, sub_41ebd5, sub_41ede4, sub_41eff0, sub_41f0b0, sub_420766, sub_4207d0, sub_4207e0, sub_4207f3, sub_420806, sub_420b10, sub_420b20, sub_4212c2, sub_426990, sub_426a10 } from "./free_41bf1c.js";
 import { sub_41edf3 } from "./free_41edf3.js";
 import { sub_427c28, sub_427c82, sub_428116, sub_4298d0, sub_429b50, sub_42fc20, sub_42fd50, sub_42fd72, sub_42fd94, sub_42fdb6, sub_42fe20 } from "./free_427c28.js";
 import { sub_4301d6, sub_430be8, sub_432dc0, sub_433af0 } from "./free_42ff42.js";
-import { sub_433b20, sub_433bf0, sub_433c70, sub_433d30, sub_433d70, sub_436c70, sub_436c90, sub_436cd0, sub_436cf0, sub_436d10, sub_436d90, sub_436dd0, sub_436df0, sub_436f20, sub_436f40, sub_437280, sub_437390, sub_437760, sub_4378e6, sub_4383b0, sub_4399b0 } from "./free_433b20.js";
+import { sub_433b20, sub_433bf0, sub_433c70, sub_433d30, sub_433d70, sub_436c90, sub_436cf0, sub_436d10, sub_436d90, sub_436dd0, sub_436df0, sub_436f20, sub_436f40, sub_437280, sub_437390, sub_437760, sub_4378e6, sub_4383b0, sub_4399b0 } from "./free_433b20.js";
 import { sub_4399f3, sub_439ab0, sub_439af0, sub_439c08, sub_439c46, sub_439cc0, sub_439dc2, sub_439ec3, sub_43a077, sub_43ad95, sub_43ade0, sub_43ade5, sub_43ae58 } from "./free_4399f3.js";
 import { sub_43e851, sub_43e8e0, sub_43ecb0, sub_43f1b6, sub_43f2c0, sub_43f4a2, sub_4403e0, sub_4403f2 } from "./free_43d879.js";
 import { sub_440430, sub_440462, sub_440fc6, sub_4420f2, sub_442210, sub_442250, sub_442275, sub_4422a4, sub_4422e0, sub_442310, sub_442344, sub_442380, sub_4423c0, sub_442423, sub_4424e0, sub_442520, sub_442538, sub_442593, sub_4426d0, sub_442716, sub_442750 } from "./free_440430.js";
 import { sub_4427a0, sub_4427d6, sub_442800, sub_442840, sub_442870, sub_442890, sub_4428b0, sub_4428d0, sub_4428f0, sub_442945, sub_442960, sub_442a07, sub_442a18, sub_442a30, sub_442aa1, sub_442ab2, sub_442ac8, sub_442ae0, sub_442af8, sub_442b10, sub_442b26, sub_442b50, sub_442c32 } from "./free_4427a0.js";
 import { sub_4431c0, sub_443230, sub_443271, sub_443550, sub_443752, sub_443814, sub_4438d6, sub_443946 } from "./free_4431c0.js";
-import { sub_443ae4, sub_443dc2, sub_4449f0, sub_444aa0, sub_444c20, sub_444c75, sub_444cf0, sub_445470, sub_4454a1, sub_445542, sub_445558, sub_4455f2 } from "./free_443ae4.js";
+import { sub_443ae4, sub_443dc2, sub_444c75, sub_444cf0, sub_445470, sub_4454a1, sub_445542, sub_445558, sub_4455f2 } from "./free_443ae4.js";
 import { sub_445613, sub_445820, sub_4458d0, sub_445930, sub_445950, sub_445970, sub_445990, sub_4459b0, sub_446d40, sub_447743 } from "./free_445613.js";
 import { sub_447a00, sub_4481d1 } from "./free_447a00.js";
 import { sub_44c237 } from "./free_44c237.js";
 import { sub_453bf1 } from "./free_453bf1.js";
 import { sub_456d98 } from "./free_4565be.js";
-import { sub_457d79, sub_45a230, sub_45a320, sub_45a440, sub_45a530, sub_45a560, sub_45a593, sub_45a6e0, sub_45a710, sub_45a908, sub_45aa08, sub_45c2f8, sub_45c443, sub_45c5e0, sub_45d060, sub_45d080, sub_45dd50, sub_45df10, sub_45dfb1 } from "./free_457d79.js";
-import { sub_45dff0, sub_45e0b0, sub_45e0d0, sub_45e240, sub_45e326, sub_45e340, sub_45e733, sub_45e870, sub_45e894, sub_45e906, sub_45eab1, sub_45ec08, sub_45ec60, sub_45f0b6, sub_45f0e3, sub_45f1e3, sub_45f400, sub_45f416 } from "./free_45dff0.js";
-import { sub_45f460, sub_45f4d0, sub_45f540, sub_45f730, sub_45f746, sub_45f790, sub_45f860, sub_45f8b8, sub_45f8f4, sub_45f935, sub_45f9b0, sub_45fa40, sub_45fab8, sub_45fad0, sub_45fb13, sub_45fbb5, sub_45fbe2, sub_45fc61, sub_4603a2, sub_461660 } from "./free_45f460.js";
+import { sub_457d79, sub_45a230, sub_45a320, sub_45a440, sub_45a530, sub_45a560, sub_45a593, sub_45a6e0, sub_45a710, sub_45a908, sub_45aa08, sub_45c2f8, sub_45d060, sub_45d080, sub_45dd50, sub_45df10, sub_45dfb1 } from "./free_457d79.js";
+import { sub_45dff0, sub_45e0b0, sub_45e0d0, sub_45e240, sub_45e326, sub_45e340, sub_45e733, sub_45e870, sub_45e894, sub_45e906, sub_45eab1, sub_45ec08, sub_45ec60, sub_45f1e3, sub_45f400, sub_45f416 } from "./free_45dff0.js";
+import { sub_45f460, sub_45f4d0, sub_45f540, sub_45f730, sub_45f746, sub_45f790, sub_45f860, sub_45f8f4, sub_45f935, sub_45f9b0, sub_45fa40, sub_45fab8, sub_45fad0, sub_45fb13, sub_45fbb5, sub_45fbe2, sub_45fc61, sub_4603a2, sub_461660 } from "./free_45f460.js";
 import { sub_464460, sub_465130, sub_465160, sub_465174, sub_465186, sub_4651b0, sub_466288, sub_466450, sub_466491, sub_466620, sub_466640, sub_466666, sub_4666d0, sub_466a74, sub_466c21, sub_466d42, sub_466d64 } from "./free_464460.js";
 import { sub_468006, sub_468120, sub_468210, sub_468370 } from "./free_4670a5.js";
 import { sub_468de0, sub_468e50 } from "./free_468de0.js";
@@ -598,7 +598,7 @@ export function initRegistry() {
         [0x417840, method(CObList_Sched10, 'initObListSched10')],
         [0x417860, method(CJoinGameScreen, 'initJoinGameScreen')],
         [0x417a32, method(CJoinGameScreen, 'destroyJoinGameScreen')],
-        [0x417ac0, sub_417ac0],
+        [0x417ac0, method(CJoinGameScreen, 'prepareSurfaces')],
         [0x417ae6, method(CJoinGameScreen, 'clearFocusedChatInput')],
         [0x417b13, method(CJoinGameScreen, 'loadScreenSurfaces')],
         [0x417c90, method(CJoinGameScreen, 'drawFrame')],
@@ -930,7 +930,7 @@ export function initRegistry() {
         [0x426970, method(CTextWidget2, 'getMinValue')],
         [0x426990, sub_426990],
         [0x4269b0, method(CMapList, 'getMapCount')],
-        [0x4269d0, sub_4269d0],
+        [0x4269d0, method(CRefItem_48dda8, 'getMapPlayerCount')],
         [0x4269f0, method(CTextWidget2, 'getMaxValue')],
         [0x426a10, sub_426a10],
         [0x426a30, method(CRefItem_48dda8, 'setSelected')],
@@ -1287,15 +1287,15 @@ export function initRegistry() {
         [0x436ae2, method(CStartNetScreen, 'checkServerReachable')],
         [0x436c30, method(CApp, 'getSessionList')],
         [0x436c50, method(CAppConfig, 'getLocalAddress')],
-        [0x436c70, sub_436c70],
+        [0x436c70, method(CStartNetScreen, 'getJoinedSlot')],
         [0x436c90, sub_436c90],
         [0x436cb0, method(CAppSub68, 'getItemCount')],
-        [0x436cd0, sub_436cd0],
+        [0x436cd0, method(CList, 'getCountSigned')],
         [0x436cf0, sub_436cf0],
         [0x436d10, sub_436d10],
-        [0x436d30, sub_436d30],
-        [0x436d50, sub_436d50],
-        [0x436d70, sub_436d70],
+        [0x436d30, method(CRefItem_48e48c, 'getEntryName')],
+        [0x436d50, method(CRefItem_48e48c, 'getEntryNumber')],
+        [0x436d70, method(CRefItem_48e48c, 'getEntryComment')],
         [0x436d90, sub_436d90],
         [0x436db0, method(CRefItem_48e4c4, 'getName')],
         [0x436dd0, sub_436dd0],
@@ -1584,7 +1584,7 @@ export function initRegistry() {
         [0x440c90, method(CCListCommunication, 'start')],
         [0x440fc6, sub_440fc6],
         [0x440fe0, method(CCListCommunication, 'popIncomingMessage')],
-        [0x441040, sub_441040],
+        [0x441040, method(CCListCommunication, 'receiveDatagram')],
         [0x441290, method(CCListCommunication, 'unlockQueues')],
         [0x4412b0, method(CCListCommunication, 'lockQueues')],
         [0x4412e3, method(CCListCommunication, 'runReceiveThread')],
@@ -1711,11 +1711,11 @@ export function initRegistry() {
         [0x444936, method(CObjList444920, 'destroyObjList')],
         [0x444980, method(CObjList444920, 'appendItem')],
         [0x4449b0, method(CObjList444920, 'clearItems')],
-        [0x4449f0, sub_4449f0],
+        [0x4449f0, method(CObjList444920, 'deleteFirstItem')],
         [0x444a21, method(CObjList444920, 'findItemById')],
         [0x444a70, method(CObjList444920, 'getFirstOrNextItem')],
-        [0x444aa0, sub_444aa0],
-        [0x444c20, sub_444c20],
+        [0x444aa0, method(CObjList444920, 'applyPlayerPacket')],
+        [0x444c20, method(CObjList444920, 'areAllItemsReady')],
         [0x444c75, sub_444c75],
         [0x444cf0, sub_444cf0],
         [0x444d20, method(CRefItem_48d8c4, 'destroy')],
@@ -1963,13 +1963,13 @@ export function initRegistry() {
         [0x45c2f8, sub_45c2f8],
         [0x45c350, method(CNameList_45c350, 'initNameList')],
         [0x45c400, method(CNameList_45c350, 'destroyNameList')],
-        [0x45c443, sub_45c443],
+        [0x45c443, method(CList, 'appendOrDeleteItem')],
         [0x45c472, method(CNameList_45c350, 'getCurrentName')],
         [0x45c4e4, method(CNameList_45c350, 'addItemIfAbsent')],
         [0x45c563, method(CNameList_45c350, 'advanceSelection')],
         [0x45c590, method(CRefItem_48e234, 'destroy')],
         [0x45c5c0, method(CRefItem_48e234, 'getName')],
-        [0x45c5e0, sub_45c5e0],
+        [0x45c5e0, method(CList, 'countItems')],
         [0x45c600, method(CLicenceScreen, 'initLicenceScreen')],
         [0x45c8b1, method(CLicenceScreen, 'destroyLicenceScreen')],
         [0x45c920, method(CLicenceScreen, 'setupLicenceScreen')],
@@ -2018,8 +2018,8 @@ export function initRegistry() {
         [0x45ef50, method(CAppSub10810, 'initSortedList')],
         [0x45ef70, method(CAppSub10810, 'destroySortedList')],
         [0x45efb3, method(CAppSub10810, 'insertSorted')],
-        [0x45f0b6, sub_45f0b6],
-        [0x45f0e3, sub_45f0e3],
+        [0x45f0b6, method(CAppSub10810, 'iterateEntries')],
+        [0x45f0e3, method(CAppSub10810, 'getLastEntry')],
         [0x45f0f8, method(CAppSub10810, 'processGameListPacket')],
         [0x45f1e3, sub_45f1e3],
         [0x45f1e8, method(CAppSub10810, 'setSortMode')],
@@ -2039,7 +2039,7 @@ export function initRegistry() {
         [0x45f746, sub_45f746],
         [0x45f790, sub_45f790],
         [0x45f860, sub_45f860],
-        [0x45f8b8, sub_45f8b8],
+        [0x45f8b8, method(CList, 'deleteAllItems')],
         [0x45f8f4, sub_45f8f4],
         [0x45f935, sub_45f935],
         [0x45f980, method(CRefItem_48e4bc, 'destroy')],

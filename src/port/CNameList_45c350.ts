@@ -6,7 +6,7 @@
 import { G } from "../runtime/globals.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { sub_46a378 } from "./crt.js";
-import { sub_45c2f8, sub_45c443, sub_45c5e0 } from "./free_457d79.js";
+import { sub_45c2f8 } from "./free_457d79.js";
 // </imports>
 
 // CNameList_45c350 has no vtable; its member functions are methods of this class. zeroInit(obj, 'CNameList_45c350') gives an object its prototype.
@@ -110,7 +110,7 @@ export class CNameList_45c350 {
         if (ebx !== 0) {                                 // 0x45c51f: test ebx,ebx; jne 0x45c54f
           // 0x45c54f..0x45c552: push ebx; ecx = edi; call 0x45c443; jmp 0x45c52f
           // sub_45c443 hands its ecx to the CList routine sub_41f3e0, so ecx is the CList at this+0.
-          eax = sub_45c443(this.field_0x0, ebx);
+          eax = this.field_0x0.appendOrDeleteItem(ebx);
           return eax;                                    // 0x45c52f..0x45c533
         }
         if (esi !== 0) {                                 // 0x45c523: test esi,esi; je 0x45c52f
@@ -127,7 +127,7 @@ export class CNameList_45c350 {
       // 0x45c56a: lea eax,[ebx+0x10]; 0x45c56d: inc dword [eax]
       this.field_0x10 = (this.field_0x10 + 1) | 0;
       // 0x45c56f..0x45c574: ecx = ebx; call 0x45c5e0 (count via sub_414d80 -> CList +0xc)
-      const eax = sub_45c5e0(this.field_0x0);
+      const eax = this.field_0x0.countItems();
       if (eax < this.field_0x10) {                        // 0x45c57c: cmp eax,[ecx]; jge 0x45c586
         this.field_0x10 = 0;                              // 0x45c580: mov dword [ecx], 0
       }

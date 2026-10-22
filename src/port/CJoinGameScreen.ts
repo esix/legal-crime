@@ -36,7 +36,7 @@ import { sub_408ad0, sub_408b87, sub_408e60 } from "./free_407e51.js";
 import { sub_419040, sub_4190a0, sub_4190c0, sub_4191a0, sub_4191c0, sub_419290, sub_41a648 } from "./free_4167a0.js";
 import { sub_437280 } from "./free_433b20.js";
 import { sub_4431c0, sub_4438d6 } from "./free_4431c0.js";
-import { sub_443ae4, sub_4449f0, sub_444aa0, sub_444c75 } from "./free_443ae4.js";
+import { sub_443ae4, sub_444c75 } from "./free_443ae4.js";
 // </imports>
 
 // CJoinGameScreen has no vtable; its member functions are methods of this class. zeroInit(obj, 'CJoinGameScreen') gives an object its prototype.
@@ -500,7 +500,7 @@ export class CJoinGameScreen {
           // 0x41822b..0x418238: mov ecx, ebx; call sub_419080; push eax; ecx = [ebp-0x38]; call [[ecx]+0x8]
           const eax_k = ebx.getPlayerId();
           if (var_38.vt8(eax_k) === 0) {  // 0x41823b..0x41823d: test eax, eax; je 0x418487
-            sub_4449f0(esi_l);                            // 0x418487..0x418489: mov ecx, esi; call sub_4449f0
+            esi_l.deleteFirstItem();                            // 0x418487..0x418489: mov ecx, esi; call sub_4449f0
             ebx = esi_l.getFirstOrNextItem(1);                   // 0x41848e..0x418497: push 0x1; mov ecx, esi; call sub_444a70; mov ebx, eax
             if (ebx === 0) {                              // 0x418499..0x41849b: test ebx, ebx; je 0x417d4a
               return 0;                                   // 0x417d4a: eax = ebx = 0
@@ -674,7 +674,7 @@ export class CJoinGameScreen {
         }
         case 0x41883c: {                                  // types 4 and 7
           // 0x41883c..0x418845: push [ebp+0x8]; lea ecx, [esi+0xfc]; call sub_444aa0
-          return sub_444aa0(this.field_0xfc, packet);          // 0x41884a..0x418850: ret 4 (the message is kept by the list)
+          return this.field_0xfc.applyPlayerPacket(packet);          // 0x41884a..0x418850: ret 4 (the message is kept by the list)
         }
         case 0x418853: {                                  // type 3
           // [ebp-0x8] out-int; UNVERIFIED: stack-uninitialised in the original if sub_443ae4 does not write it
@@ -1048,17 +1048,17 @@ export class CJoinGameScreen {
     getPlayerSlotList(): any {
       return this.field_0xfc;                              // 0x41f167..0x41f16a: mov eax, [ebp-0x4]; add eax, 0xfc
     }
-}
 
-// Port of sub_417ac0 — PseudoC-result/sub_417ac0.c; ghidra fcn.00417ac0.c; disasm 0x417ac0
-// __thiscall: ecx = this (spilled @0x417ac4), one stack slot s0 (ret 4 @0x417ae3), never read.
-// The `push eax` @0x417ac3 only reserves the local [ebp-0x4]; eax is not a param.
-export function sub_417ac0(arg1: any, s0: any) {
-  const var_4 = arg1;                                 // 0x417ac4: mov [ebp-0x4], ecx
-  G.data_477994.getPrimarySurface();                          // 0x417ac7..0x417acd: ecx = [0x477994]; call sub_407800 (result unused)
-  const eax = var_4.loadScreenSurfaces();                      // 0x417ad2..0x417ad5: ecx = [ebp-0x4]; call sub_417b13
-  // 0x417ada..0x417adf: cmp eax, 0x1; sbb eax, eax; inc eax → 0 if eax == 0, else 1
-  return ult(eax, 1) ? 0 : 1;
+    // Port of sub_417ac0 — PseudoC-result/sub_417ac0.c; ghidra fcn.00417ac0.c; disasm 0x417ac0
+    // __thiscall: ecx = this (spilled @0x417ac4), one stack slot s0 (ret 4 @0x417ae3), never read.
+    // The `push eax` @0x417ac3 only reserves the local [ebp-0x4]; eax is not a param.
+    /** Touches the primary surface and loads screen surfaces; returns 1 on success, else 0. */
+    prepareSurfaces(unused1: any): any {
+      G.data_477994.getPrimarySurface();                          // 0x417ac7..0x417acd: ecx = [0x477994]; call sub_407800 (result unused)
+      const eax = this.loadScreenSurfaces();                      // 0x417ad2..0x417ad5: ecx = [ebp-0x4]; call sub_417b13
+      // 0x417ada..0x417adf: cmp eax, 0x1; sbb eax, eax; inc eax → 0 if eax == 0, else 1
+      return ult(eax, 1) ? 0 : 1;
+    }
 }
 
 // Helper (not an original function): the shared tail at 0x418b10 of sub_4187d7, reached from 0x418923 and 0x418aa0

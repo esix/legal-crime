@@ -860,7 +860,6 @@ export class CMapObject extends CGameObject {
 
     vtbc(...args: any[]): any { return (this as any).issueCommand(...args); }   // call sites not yet resolved
 
-
     vtd4(...args: any[]): any { return (this as any).shouldFlashOnMinimap(...args); }   // call sites not yet resolved
 
     vtd8(...args: any[]): any { return (this as any).markSeen(...args); }   // call sites not yet resolved

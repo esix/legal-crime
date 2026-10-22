@@ -3,6 +3,13 @@
 // obj(sub_424360)+0x480.
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
+import { G } from "../runtime/globals.js";
+import { zeroInit } from "../runtime/layouts.js";
+import { i16, localRef } from "../runtime/mem.js";
+import { Beep } from "../runtime/win32.js";
+import { sub_46a378 } from "./crt.js";
+import { sub_408a92 } from "./free_407e51.js";
+import { sub_443550 } from "./free_4431c0.js";
 // </imports>
 
 // CObjList444920 has no vtable; its member functions are methods of this class. zeroInit(obj, 'CObjList444920') gives an object its prototype.
@@ -97,6 +104,167 @@ export class CObjList444920 {
         }
       }
       return eax;                           // 0x4449a8..0x4449ac: ret 4
+    }
+
+    // Port of sub_4449f0 — PseudoC-result/sub_4449f0.c; ghidra fcn.004449f0.c; disasm 0x4449f0
+    // X5 choice: wrapper-typed (uses ecx.field_0x0 for the CList). Every caller passes a CObjList444920 (CJoinGameScreen
+    // +0xfc / CNewGameScreen +0x480): 0x418489, 0x42590f.
+    // __fastcall (ecx = CObjList444920), plain ret. Pops the first item (CList mode 4 + sub_41f670) and deletes it.
+    // Returns the eax of the last call made.
+    /** Unlinks the first list item and deletes it, if the list is non-empty. */
+    deleteFirstItem(): any {
+      let eax: any = this.field_0x0.navigate(0x4);           // 0x4449f8..0x4449fd: push 4; mov ecx, [ebp-4]; call sub_41f3c2
+      const ebx = eax;                                      // 0x444a02: mov ebx, eax
+      if (ebx !== 0) {                                      // 0x444a04..0x444a06: test ebx, ebx; je 0x444a1c
+        eax = this.field_0x0.removeCurrent();                  // 0x444a08..0x444a0b: mov ecx, [ebp-4]; call sub_41f670
+        if (ebx !== 0) {                                    // 0x444a10..0x444a12: test ebx, ebx; je 0x444a1c
+          eax = ebx.vt0(0x1);                  // 0x444a14..0x444a1a: push 1; mov ecx, ebx; call [[ebx]] (deleting dtor)
+        }
+      }
+      return eax;                                           // 0x444a1c..0x444a20: ret
+    }
+
+    // Port of sub_444aa0 — PseudoC-result/sub_444aa0.c; ghidra fcn.00444aa0.c; disasm 0x444aa0
+    // X5 choice: wrapper-typed (uses ecx.field_0x0 for the CList). Every caller passes a CObjList444920 (CJoinGameScreen
+    // +0xfc / CNewGameScreen +0x480): 0x418845 (+0xfc), 0x4262d0 (+0x480).
+    // __thiscall (ecx = CObjList444920), 1 stack slot (ret 4): s0 = CPacket (ownership passes to this function).
+    // For a type-7 packet, parses it with sub_443550 and requires id >= 1; then walks the list: a type-7 packet
+    // whose id matches an item removes and deletes that item; other packets are offered to each item
+    // (sub_4448c0) and consumed when one accepts. If nothing consumed it, a new CRefItem_48d8c4 is built from the
+    // packet and appended (with a sound/beep when the list was non-empty). The packet is deleted when not kept.
+    // Returns the eax of the last call made on the exit path taken.
+    /** Routes a packet to matching player items, removing on type 7 or appending a new item. */
+    applyPlayerPacket(packet: any): any {
+      let esi: any = packet;                                         // 0x444aab: mov esi, [ebp+0x8]
+      // Stack locals passed to sub_443550: [ebp-0x70] char buffer up to [ebp-0x54] (0x1c bytes),
+      // [ebp-0x54] char buffer up to [ebp-0x2] (0x52 bytes), [ebp-0x2] int16 out-param.
+      const var_70 = new Uint8Array(0x1c);                  // raw stack buffer (§12b)
+      const var_54 = new Uint8Array(0x52);                  // raw stack buffer (§12b)
+      // UNVERIFIED: [ebp-0x2] is never written in the original. sub_443550 overwrites its own third argument slot
+      // with 0 (@0x44367b) and stores its trailing atoi result through that NULL pointer (@0x4436ab), so the
+      // address pushed at 0x444aba is never used. Both reads of the word (cmp @0x444ad5 and cmp ax @0x444b49)
+      // see stack garbage. It is kept as 0 here, so every type-7 packet takes the jl at 0x444ada to 0x444b64
+      // and is deleted.
+      const var_2 = localRef(0);
+      let eax: any;
+      let ebx: any;
+      b64: {
+        eax = esi.getControlMessageType();                              // 0x444aae..0x444ab0: mov ecx, esi; call sub_443fd0
+        if (eax === 0x7) {                                  // 0x444ab5..0x444ab8: cmp eax, 7; jne 0x444ae0
+          // 0x444aba..0x444ac8: push &[ebp-0x2]; push &[ebp-0x54]; push &[ebp-0x70]; mov ecx, esi; call sub_443550
+          eax = sub_443550(esi, var_70, var_54, var_2);
+          if (eax === 0) {                                  // 0x444acd..0x444acf: test eax, eax; je 0x444b64
+            break b64;
+          }
+          if (i16(var_2.get()) < 0x1) {                     // 0x444ad5..0x444ada: cmp word [ebp-0x2], 1; jl 0x444b64
+            break b64;
+          }
+        }
+        eax = this.field_0x0.navigate(0x4);               // 0x444ae0..0x444ae4: push 4; mov ecx, edi; call sub_41f3c2
+        ebx = eax;                                          // 0x444ae9: mov ebx, eax
+        for (;;) {
+          if (ebx === 0) {                                  // 0x444aeb..0x444aed: test ebx, ebx; jne 0x444b32
+            // 0x444aef
+            if (esi === 0) {                                // 0x444aef..0x444af1: test esi, esi; je 0x444b29
+              return eax;                                   // 0x444b29..0x444b2f: ret 4
+            }
+            eax = esi.getControlMessageType();                          // 0x444af3..0x444af5: mov ecx, esi; call sub_443fd0
+            if (eax === 0x7) {                              // 0x444afa..0x444afd: cmp eax, 7; je 0x444b64
+              break b64;
+            }
+            // 0x444aff..0x444b06: push 0x64; call sub_46a378 (operator new); add esp, 4
+            eax = sub_46a378(0x64);
+            zeroInit(eax, 'CRefItem_48d8c4');               // decision X2: new memory is zero-filled
+            ebx = eax;                                      // 0x444b09: mov ebx, eax
+            if (ebx !== 0) {                                // 0x444b0b..0x444b0d: test ebx, ebx; je 0x444b19
+              eax = ebx.initRefItem48d8c4(esi);                   // 0x444b0f..0x444b12: push esi; mov ecx, ebx; call sub_444860
+              ebx = eax;                                    // 0x444b17: mov ebx, eax
+            }
+            if (ebx === 0) {                                // 0x444b19..0x444b1b: test ebx, ebx; jne 0x444b79
+              if (esi !== 0) {                              // 0x444b1d..0x444b1f: test esi, esi; je 0x444b29
+                eax = esi.vt0(0x1);            // 0x444b21..0x444b27: push 1; mov ecx, esi; call [[esi]] (deleting dtor)
+              }
+              return eax;                                   // 0x444b29..0x444b2f: ret 4
+            }
+            // 0x444b79
+            eax = this.field_0x0.getCount();                // 0x444b79..0x444b7b: mov ecx, edi; call sub_414d80
+            if (i16(eax) > 0) {                             // 0x444b80..0x444b85: xor ecx, ecx; cmp ax, cx; jle 0x444bb4
+              eax = G.data_477994.isAppActive();              // 0x444b87..0x444b8d: mov ecx, [0x477994]; call sub_43e560
+              if (eax !== 0) {                              // 0x444b92..0x444b94: test eax, eax; je 0x444ba4
+                sub_408a92(0x17, 0x0);                      // 0x444b96..0x444b9f: push 0; push 0x17; call sub_408a92; add esp, 8
+                // eax not set by sub_408a92 (returns "none"): eax stays sub_43e560's result here.
+              } else {
+                eax = Beep(0x5dc, 0xfa);                    // 0x444ba4..0x444bae: push 0xfa; push 0x5dc; call [0x401edc] (Beep)
+              }
+            }
+            // 0x444bb4..0x444bb9: push ebx; push 8; mov ecx, edi; call sub_41f3e0
+            eax = this.field_0x0.insertItem(0x8, ebx);
+            if ((eax & 0xffff) === 0x1) {                   // 0x444bbe..0x444bc2: cmp ax, 1; je 0x444b29
+              return eax;
+            }
+            if (ebx === 0) {                                // 0x444bc8..0x444bca: test ebx, ebx; je 0x444b29
+              return eax;
+            }
+            eax = ebx.destroy(0x1);                // 0x444bd0..0x444bd6: push 1; mov ecx, ebx; call [[ebx]] (deleting dtor)
+            return eax;                                     // 0x444bd8: jmp 0x444b29
+          }
+          // 0x444b32
+          eax = esi.getControlMessageType();                            // 0x444b32..0x444b34: mov ecx, esi; call sub_443fd0
+          if (eax !== 0x7) {                                // 0x444b39..0x444b3c: cmp eax, 7; jne 0x444c05
+            eax = ebx.updateFromPacket(esi);                     // 0x444c05..0x444c08: push esi; mov ecx, ebx; call sub_4448c0
+            if (eax !== 0) {                                // 0x444c0d..0x444c0f: test eax, eax; je 0x444b53
+              esi = 0;                                      // 0x444c15: xor esi, esi
+              ebx = 0;                                      // 0x444c17: xor ebx, ebx
+              continue;                                     // 0x444c19: jmp 0x444b5e (test ebx, ebx → 0x444aef)
+            }
+          } else {
+            eax = ebx.getPlayerId();                          // 0x444b42..0x444b44: mov ecx, ebx; call sub_419080
+            if ((eax & 0xffff) === (var_2.get() & 0xffff)) { // 0x444b49..0x444b4d: cmp ax, word [ebp-0x2]; je 0x444bdd
+              eax = this.field_0x0.removeCurrent();              // 0x444bdd..0x444bdf: mov ecx, edi; call sub_41f670
+              if (ebx !== 0) {                              // 0x444be4..0x444be6: test ebx, ebx; je 0x444bf0
+                eax = ebx.vt0(0x1);            // 0x444be8..0x444bee: push 1; mov ecx, ebx; call [[ebx]] (deleting dtor)
+              }
+              if (esi !== 0) {                              // 0x444bf0..0x444bf2: test esi, esi; je 0x444bfc
+                eax = esi.vt0(0x1);            // 0x444bf4..0x444bfa: push 1; mov ecx, esi; call [[esi]] (deleting dtor)
+              }
+              return eax;                                   // 0x444bfc..0x444c02: ret 4
+            }
+          }
+          // 0x444b53
+          eax = this.field_0x0.navigate(0x5);             // 0x444b53..0x444b57: push 5; mov ecx, edi; call sub_41f3c2
+          ebx = eax;                                        // 0x444b5c: mov ebx, eax
+        }                                                   // 0x444b5e..0x444b62: test ebx, ebx; jne 0x444b32; jmp 0x444aef
+      }
+      // 0x444b64
+      if (esi !== 0) {                                      // 0x444b64..0x444b66: test esi, esi; je 0x444b70
+        eax = esi.vt0(0x1);                    // 0x444b68..0x444b6e: push 1; mov ecx, esi; call [[esi]] (deleting dtor)
+      }
+      return eax;                                           // 0x444b70..0x444b76: ret 4
+    }
+
+    // Port of sub_444c20 — PseudoC-result/sub_444c20.c; ghidra fcn.00444c20.c; disasm 0x444c20
+    // X5 choice: wrapper-typed (uses ecx.field_0x0 for the CList). Every caller passes a CObjList444920 (CJoinGameScreen
+    // +0xfc / CNewGameScreen +0x480): 0x424c9b (+0x480).
+    // __fastcall (ecx = CObjList444920), plain ret. Returns 0 if the list count (low word, signed) is < 1;
+    // otherwise 1 if every item's sub_4190e0 low word is nonzero, else 0.
+    /** Returns 1 if the list is non-empty and every item's ready flag is set, else 0. */
+    areAllItemsReady(): any {
+      let edi: any = 1;                                          // 0x444c28: mov edi, 0x1
+      let eax: any = this.field_0x0.getCount();                  // 0x444c2d..0x444c2f: mov ecx, esi; call sub_414d80
+      if (i16(eax) < i16(edi)) {                            // 0x444c34..0x444c37: cmp ax, di; jge 0x444c40 (signed)
+        return 0;                                           // 0x444c39..0x444c3f: xor eax, eax; ret
+      }
+      eax = this.field_0x0.navigate(0x4);                 // 0x444c40..0x444c44: push 4; mov ecx, esi; call sub_41f3c2
+      let ebx: any = eax;                                        // 0x444c49: mov ebx, eax
+      while (ebx !== 0) {                                   // 0x444c4b..0x444c4d: test ebx, ebx; jne 0x444c56
+        eax = ebx.getReadyFlag();                              // 0x444c56..0x444c58: mov ecx, ebx; call sub_4190e0
+        if ((eax & 0xffff) === 0) {                         // 0x444c5d..0x444c60: test ax, ax; jne 0x444c64
+          edi = 0;                                          // 0x444c62: xor edi, edi
+        }
+        eax = this.field_0x0.navigate(0x5);               // 0x444c64..0x444c68: push 5; mov ecx, esi; call sub_41f3c2
+        ebx = eax;                                          // 0x444c6d: mov ebx, eax
+      }                                                     // 0x444c6f..0x444c73: test ebx, ebx; jne 0x444c56; jmp 0x444c4f
+      return edi;                                           // 0x444c4f..0x444c55: mov eax, edi; ret
     }
 }
 

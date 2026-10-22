@@ -660,23 +660,6 @@ export function sub_45ec60(ecx) {
   return i16(ecx.field_0xf8);                         // 0x45ec64..0x45ec6a: mov [ebp-0x4], ecx; mov eax, [ebp-0x4]; movsx eax, word [eax+0xf8]
 }
 
-// Port of sub_45f0b6 — PseudoC-result/sub_45f0b6.c; ghidra fcn.0045f0b6.c; disasm 0x45f0b6
-// List iterator of CAppSub10810: s0 != 0 → first item (CList mode 4), else next item (mode 5).
-// __thiscall (ecx = CAppSub10810, CList at field_0x0 per X5), ret 0x4. Returns sub_41f3c2's eax.
-export function sub_45f0b6(ecx, s0) {
-  // 0x45f0ba..0x45f0c1: mov [ebp-0x4], ecx; cmp dword [ebp+0x8], 0x0; je 0x45f0d3
-  if (s0 !== 0) {
-    return ecx.field_0x0.navigate(0x4);            // 0x45f0c3..0x45f0c8: push 0x4; mov ecx, [ebp-0x4]; call sub_41f3c2
-  }
-  return ecx.field_0x0.navigate(0x5);              // 0x45f0d3..0x45f0d8: push 0x5; mov ecx, [ebp-0x4]; call sub_41f3c2
-}
-
-// Port of sub_45f0e3 — PseudoC-result/sub_45f0e3.c; ghidra fcn.0045f0e3.c; disasm 0x45f0e3
-// __thiscall (ecx = CAppSub10810, CList at field_0x0 per X5), plain `ret`. Returns sub_41f3c2(list, 8).
-export function sub_45f0e3(ecx) {
-  return ecx.field_0x0.navigate(0x8);              // 0x45f0e7..0x45f0ef: mov [ebp-0x4], ecx; push 0x8; mov ecx, [ebp-0x4]; call sub_41f3c2
-}
-
 // Port of sub_45f1e3 — PseudoC-result/sub_45f1e3.c; ghidra fcn.0045f1e3.c; disasm 0x45f1e3
 // Empty function (push ebp; mov ebp, esp; pop ebp; ret).
 export function sub_45f1e3() {

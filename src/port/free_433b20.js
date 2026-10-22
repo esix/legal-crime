@@ -222,29 +222,12 @@ export function sub_433d70(s0, s1, s2) {
 // Small accessors (0x436c70..0x436f76). __thiscall / fastcall with ecx = object.
 // ===================================================================================
 
-// Port of sub_436c70 — PseudoC-result/sub_436c70.c; ghidra fcn.00436c70.c; disasm 0x436c70
-// ecx = CStartNetScreen (only caller 0x4346a8 in sub_4345f1; ecx = ebx survives sub_434440). Returns the
-// sign-extended int16 at +0x27c.
-export function sub_436c70(ecx) {
-    // 0x436c74..0x436c7a: mov [ebp-0x4], ecx; mov eax, [ebp-0x4]; movsx eax, word [eax+0x27c]
-    return i16(ecx.field_0x27c);                        // 0x436c84: ret
-}
-
 // Port of sub_436c90 — PseudoC-result/sub_436c90.c; ghidra fcn.00436c90.c; disasm 0x436c90
 // ecx = CList (callers pass &CStartNetScreen+0x2bc @0x434627 and &obj+0x13c @0x45e2d5/0x45e310).
 // Returns the CList count (sub_414d80, ax) sign-extended.
 export function sub_436c90(ecx) {
     // 0x436c94..0x436c9a: mov [ebp-0x4], ecx; mov ecx, [ebp-0x4]; call 0x414d80
     return i16(ecx.getCount());                        // 0x436c9f: cwde; 0x436ca3: ret
-}
-
-// Port of sub_436cd0 — PseudoC-result/sub_436cd0.c; ghidra fcn.00436cd0.c; disasm 0x436cd0
-// Same body as sub_436c90 (ecx = CList; callers 0x4347ca/0x4347da/0x436037 pass [CStartNetScreen+0xe4] = &CApp+0x10810).
-// X5 choice: CList-typed (ecx goes unchanged to sub_414d80). The pointee is a CAppSub10810 whose CList sits at +0 and
-// is held as field_0x0, so every JS caller passes `field_0xe4.field_0x0`.
-export function sub_436cd0(ecx) {
-    // 0x436cd4..0x436cda: mov [ebp-0x4], ecx; mov ecx, [ebp-0x4]; call 0x414d80
-    return i16(ecx.getCount());                        // 0x436cdf: cwde; 0x436ce3: ret
 }
 
 // Port of sub_436cf0 — PseudoC-result/sub_436cf0.c; ghidra fcn.00436cf0.c; disasm 0x436cf0

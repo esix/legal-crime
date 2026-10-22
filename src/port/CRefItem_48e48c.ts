@@ -14,27 +14,6 @@ import { CRefItem, setClass } from "./classes.ts";
 import { sub_469210, sub_469380, sub_46af0c } from "./crt.js";
 // </imports>
 
-// Port of sub_436d30 — PseudoC-result/sub_436d30.c; ghidra fcn.00436d30.c; disasm 0x436d30
-// Getter. __thiscall (ecx = this), plain `ret`. Returns &this+0x8 (the char[0x26] array itself, §12b).
-export function sub_436d30(ecx: any) {
-    const var_4 = ecx;                  // 0x436d34: mov [ebp-0x4], ecx
-    return var_4.field_0x8;             // 0x436d37..0x436d3a: mov eax, [ebp-0x4]; add eax, 0x8
-}
-
-// Port of sub_436d50 — PseudoC-result/sub_436d50.c; ghidra fcn.00436d50.c; disasm 0x436d50
-// Getter. __thiscall (ecx = this), plain `ret`. Returns the int32 at +0xac.
-export function sub_436d50(ecx: any) {
-    const var_4 = ecx;                  // 0x436d54: mov [ebp-0x4], ecx
-    return var_4.field_0xac;            // 0x436d57..0x436d5a: mov eax, [ebp-0x4]; mov eax, [eax+0xac]
-}
-
-// Port of sub_436d70 — PseudoC-result/sub_436d70.c; ghidra fcn.00436d70.c; disasm 0x436d70
-// Getter. __thiscall (ecx = this), plain `ret`. Returns &this+0x59 (the char[0x50] array itself, §12b).
-export function sub_436d70(ecx: any) {
-    const var_4 = ecx;                  // 0x436d74: mov [ebp-0x4], ecx
-    return var_4.field_0x59;            // 0x436d77..0x436d7a: mov eax, [ebp-0x4]; add eax, 0x59
-}
-
 // vtable 0x48e48c
 export class CRefItem_48e48c extends CRefItem {
     // Port of sub_45f290 — PseudoC-result/sub_45f290.c; ghidra fcn.0045f290.c; disasm 0x45f290
@@ -114,5 +93,26 @@ export class CRefItem_48e48c extends CRefItem {
         this.field_0xbc.field_0x2 = Ordinal_WSOCK32_9(var_24.get()) & 0xffff;
         this.field_0xb4 = 0;                 // 0x45ed86: mov dword [esi+0xb4], 0x0
         return this;                         // 0x45ed90: mov eax, esi; 0x45ed98: ret 0x4
+    }
+
+    // Port of sub_436d30 — PseudoC-result/sub_436d30.c; ghidra fcn.00436d30.c; disasm 0x436d30
+    // Getter. __thiscall (ecx = this), plain `ret`. Returns &this+0x8 (the char[0x26] array itself, §12b).
+    /** Returns the entry's name text buffer at +0x8 (default "No name given"). */
+    getEntryName(): any {
+        return this.field_0x8;             // 0x436d37..0x436d3a: mov eax, [ebp-0x4]; add eax, 0x8
+    }
+
+    // Port of sub_436d50 — PseudoC-result/sub_436d50.c; ghidra fcn.00436d50.c; disasm 0x436d50
+    // Getter. __thiscall (ecx = this), plain `ret`. Returns the int32 at +0xac.
+    /** Returns the int16 value from the type-0x7a record stored at +0xac (shown as %ld). */
+    getEntryNumber(): any {
+        return this.field_0xac;            // 0x436d57..0x436d5a: mov eax, [ebp-0x4]; mov eax, [eax+0xac]
+    }
+
+    // Port of sub_436d70 — PseudoC-result/sub_436d70.c; ghidra fcn.00436d70.c; disasm 0x436d70
+    // Getter. __thiscall (ecx = this), plain `ret`. Returns &this+0x59 (the char[0x50] array itself, §12b).
+    /** Returns the entry's comment text buffer at +0x59 (default "Have fun!"). */
+    getEntryComment(): any {
+        return this.field_0x59;            // 0x436d77..0x436d7a: mov eax, [ebp-0x4]; add eax, 0x59
     }
 }

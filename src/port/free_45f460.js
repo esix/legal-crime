@@ -184,25 +184,6 @@ export function sub_45f860(ecx, s0) {
     return edi;                                         // 0x45f895: mov eax, edi
 }
 
-// Port of sub_45f8b8 — PseudoC-result/sub_45f8b8.c; ghidra fcn.0045f8b8.c; disasm 0x45f8b8
-// __fastcall (ecx = CList, +0x288 list): unlink and delete every head node. Plain ret.
-export function sub_45f8b8(ecx) {
-    const esi = ecx;                                    // 0x45f8bd: mov esi, ecx
-    let eax = esi.navigate(4);                       // 0x45f8bf..0x45f8c3: push 0x4; mov ecx, esi; call 0x41f3c2
-    let ebx = eax;                                      // 0x45f8c8: mov ebx, eax
-    if (ebx !== 0) {                                    // 0x45f8ca..0x45f8cc: test ebx, ebx; je 0x45f8f0
-        do {
-            esi.removeCurrent();                            // 0x45f8ce..0x45f8d0: mov ecx, esi; call 0x41f670
-            if (ebx !== 0) {                            // 0x45f8d5..0x45f8d7: test ebx, ebx; je 0x45f8e1
-                ebx.vt0(1);                // 0x45f8d9..0x45f8df: push 0x1; mov ecx, ebx; call [[ebx]] (deleting dtor)
-            }
-            eax = esi.navigate(4);                   // 0x45f8e1..0x45f8e5: push 0x4; mov ecx, esi; call 0x41f3c2
-            ebx = eax;                                  // 0x45f8ea: mov ebx, eax
-        } while (ebx !== 0);                            // 0x45f8ec..0x45f8ee: test ebx, ebx; jne 0x45f8ce
-    }
-    return eax;                                         // 0x45f8f0..0x45f8f3: ret (eax == 0)
-}
-
 // Port of sub_45f8f4 — PseudoC-result/sub_45f8f4.c; ghidra fcn.0045f8f4.c; disasm 0x45f8f4
 // __thiscall, ret 4: ecx = CList, s0 = first flag. Returns 0 if the list is empty, else the head
 // node item (op 4) when s0 != 0, or the next node item (op 5) when s0 == 0.
