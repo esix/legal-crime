@@ -32,7 +32,7 @@ export class CMobileObject extends CMapObject {
     // vtable slot +0x8c. Forwards to the host's slot +0x8c and returns its eax.
     getParentBlock(): any {
       const ecx = this.field_0x28;                    // 0x424087..0x42408a: mov eax, [ebp-4]; mov ecx, [eax+0x28]
-      return ecx.vt8c();                   // 0x42408d..0x42408f: mov eax, [ecx]; call [eax+0x8c]; 0x424098: ret
+      return ecx.getParentBlock();                   // 0x42408d..0x42408f: mov eax, [ecx]; call [eax+0x8c]; 0x424098: ret
     }
 
     // Port of sub_4240b0 — PseudoC-result/sub_4240b0.c; ghidra fcn.004240b0.c; disasm 0x4240b0

@@ -28,16 +28,16 @@ export class CCommand_Id41 extends CCommand {
       if (!edi) {                                                             // 0x4294e5: test edi, edi; je 0x429510
         return 1;
       }
-      if (!ebx.vt54()) {                                           // 0x4294e9..0x4294f2: call [vt+0x54]; test eax; je
+      if (!ebx.isAlive()) {                                           // 0x4294e9..0x4294f2: call [vt+0x54]; test eax; je
         return 1;
       }
-      if (!edi.vt54()) {                                           // 0x4294f4..0x4294fd: call [vt+0x54]; test eax; je
+      if (!edi.isAlive()) {                                           // 0x4294f4..0x4294fd: call [vt+0x54]; test eax; je
         return 1;
       }
-      if (!ebx.vt70(var_20c)) {                                  // 0x4294ff..0x42950e: push [ebp-0x20c]; call [vt+0x70]; test eax; jne 0x42951e
+      if (!ebx.canAfford(var_20c)) {                                  // 0x4294ff..0x42950e: push [ebp-0x20c]; call [vt+0x70]; test eax; jne 0x42951e
         return 1;                                                             // 0x429510..0x42951b
       }
-      ebx.vt6c(var_20c);                                         // 0x42951e..0x429528: push [ebp-0x20c]; ecx = ebx; call [vt+0x6c]
+      ebx.spendMoney(var_20c);                                         // 0x42951e..0x429528: push [ebp-0x20c]; ecx = ebx; call [vt+0x6c]
       edi.vt68(var_20c);                                         // 0x42952b..0x429535: push [ebp-0x20c]; ecx = edi; call [vt+0x68]
       if (this.field_0x8.getLocalPlayer() === ebx) {                               // 0x429538..0x429542: ecx = [esi+8]; call sub_43c184; cmp eax, ebx; je 0x4295c0
         const var_108 = ro_u32(0x483824);                                     // 0x4295c0..0x4295c6: [ebp-0x108] = dword [0x483824] (read-only global)
@@ -45,7 +45,7 @@ export class CCommand_Id41 extends CCommand {
         const s_408ad0 = sub_408ad0(var_20c);
         // 0x4295da: push eax (sub_408ad0 result stays on the stack as sprintf arg 4)
         // 0x4295db..0x4295df: ecx = edi; call [vt+0x74] (CPlayer sub_432ba0: plain `ret`, consumes no stack slot)
-        const s_name = edi.vt74();
+        const s_name = edi.getName();
         // 0x4295e2..0x4295ec: push eax (name); push 3; push 0x19; ecx = 0x4a0cc0; call sub_467000 (ret 8)
         const fmt = G.data_4a0cc0.getString(0x19, 3);
         // 0x4295f1..0x4295f9: push eax (fmt); lea ecx, [ebp-0x208]; push ecx; call sub_46956c (sprintf)
@@ -62,7 +62,7 @@ export class CCommand_Id41 extends CCommand {
           const s_408ad0 = sub_408ad0(var_20c);
           // 0x429567: push eax (sub_408ad0 result stays on the stack as sprintf arg 4)
           // 0x429568..0x42956c: ecx = ebx; call [vt+0x74] (CPlayer sub_432ba0: plain `ret`, consumes no stack slot)
-          const s_name = ebx.vt74();
+          const s_name = ebx.getName();
           // 0x42956f..0x429579: push eax (name); push 4; push 0x19; ecx = 0x4a0cc0; call sub_467000 (ret 8)
           const fmt = G.data_4a0cc0.getString(0x19, 4);
           // 0x42957e..0x429586: push eax (fmt); lea ecx, [ebp-0x104]; push ecx; call sub_46956c (sprintf)

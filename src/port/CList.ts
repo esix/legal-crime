@@ -202,7 +202,7 @@ export class CList {
                     ebx = this.field_0x0;                    // 0x41f55e: mov ebx, [esi]
                     if (ebx !== 0) {                        // 0x41f560..0x41f562: test ebx, ebx; je 0x41f5aa
                         const k1 = edi.vt4();    // 0x41f564..0x41f568: mov ecx, edi; call [vt+4]; 0x41f56b: push eax
-                        const k0 = ebx.vt4();    // 0x41f56c..0x41f570: mov ecx, ebx; call [vt+4]; 0x41f573: push eax
+                        const k0 = ebx.getSortKey();    // 0x41f56c..0x41f570: mov ecx, ebx; call [vt+4]; 0x41f573: push eax
                         // 0x41f574..0x41f579: call sub_4691c0 (strcmp); add esp, 8
                         // UNVERIFIED: the keys (vt[4] results, 0 for every CRefItem vtable here) are passed to strcmp
                         // as char*; strcmp(0, 0) reads address 0 in the original. Ported literally.
@@ -214,7 +214,7 @@ export class CList {
                                     break;
                                 }
                                 const c = this.field_0x8;
-                                const k3 = c.vt4();        // 0x41f58d..0x41f592: mov ecx, [esi+8]; call [vt+4]; 0x41f595: push eax
+                                const k3 = c.getSortKey();        // 0x41f58d..0x41f592: mov ecx, [esi+8]; call [vt+4]; 0x41f595: push eax
                                 const k2 = ebx.vt4();    // 0x41f596..0x41f59a: mov ecx, ebx; call [vt+4]; 0x41f59d: push eax
                                 r = sub_4691c0(k2, k3);             // 0x41f59e..0x41f5a3: call sub_4691c0; add esp, 8
                             } while (r < 0);                        // 0x41f5a6..0x41f5a8: test eax, eax; js 0x41f580

@@ -218,10 +218,10 @@ export class C4644a1 {
       }
       if (this.field_0x8 !== 0) {                          // 0x46488f..0x464893: cmp dword [ebx+0x8], 0x0; je 0x4648b1
         if (esi !== 0) {                                  // 0x464895..0x464897: test esi, esi; je 0x4648a1
-          esi.vt7c(0);                       // 0x464899..0x46489e: push 0x0; push esi; call [[esi]+0x7c] (SetPalette)
+          esi.setPalette(0);                       // 0x464899..0x46489e: push 0x0; push esi; call [[esi]+0x7c] (SetPalette)
         }
         const eax = this.field_0x8;                        // 0x4648a1: mov eax, [ebx+0x8]
-        eax.vt8();                             // 0x4648a4..0x4648a7: push eax; call [[eax]+0x8] (Release)
+        eax.release();                             // 0x4648a4..0x4648a7: push eax; call [[eax]+0x8] (Release)
         this.field_0x8 = 0;                                // 0x4648aa: mov dword [ebx+0x8], 0x0
       }
       this.field_0x28.destructSlider();                         // 0x4648b1..0x4648b4: lea ecx, [ebx+0x28]; call sub_406a34 (CTextWidget2 dtor)
@@ -291,7 +291,7 @@ export class C4644a1 {
       const var_4 = G.data_477994.getDirectDraw();            // 0x4649be..0x4649c9: ecx = [0x477994]; call sub_407820; mov [ebp-0x4], eax
       const eax = this.field_0x8;                          // 0x4649cc: mov eax, [ebx+0x8]
       if (eax !== 0) {                                    // 0x4649cf..0x4649d1: test eax, eax; je 0x464a59
-        var_c.vt7c(eax);                   // 0x4649d7..0x4649e0: push eax; push [ebp-0xc]; call [[ecx]+0x7c] (SetPalette)
+        var_c.setPalette(eax);                   // 0x4649d7..0x4649e0: push eax; push [ebp-0xc]; call [[ecx]+0x7c] (SetPalette)
         // 0x4649e3..0x4649f0: push 0x408; call sub_46a378 (operator new); add esp, 4; mov esi, eax
         // Heap LOGPALETTE (§12d): W32_LOGPALETTE (palVersion +0x0, palNumEntries +0x2, PALETTEENTRY[256] +0x4).
         // The 4 bytes 0x404..0x407 of the 0x408-byte block have no SDK field and are never accessed here.
@@ -306,7 +306,7 @@ export class C4644a1 {
         const ecx_9 = this.field_0x8;                      // 0x464a26: mov ecx, [ebx+0x8]
         // 0x464a19..0x464a2c: lea ecx, [esi+0x4]; push ecx; push 0x100; push 0; push 0; push pal; call [[pal]+0x10] (GetEntries)
         // lpEntries = &esi->palPalEntry[0] (§12b: element 0 of the PALETTEENTRY array at +0x4).
-        ecx_9.vt10(0, 0, 0x100, elemPtr(esi.field_0x4, 0, 4));
+        ecx_9.getEntries(0, 0, 0x100, elemPtr(esi.field_0x4, 0, 4));
         const var_8 = CreatePalette(esi);                 // 0x464a2f..0x464a36: push esi; call [0x401f50] CreatePalette; mov [ebp-0x8], eax
         sub_46af0c(esi);                                  // 0x464a39..0x464a3a: push esi; call sub_46af0c (operator delete)
         GetNearestPaletteIndex(var_8, 0x24a374f);         // 0x464a3f..0x464a47: push 0x24a374f; push [ebp-0x8]; call [0x401f54] (result unused)
@@ -639,13 +639,13 @@ export function sub_4650e0(arg1: any) {
   // 0x4650e7..0x4650f2: ecx = [0x477994]; call sub_407800; mov esi, eax (primary surface)
   let esi: any = G.data_477994.getPrimarySurface();
   if (esi !== 0) {                                    // 0x4650f4..0x4650f6: test esi, esi; je 0x465100
-    esi.vt7c(0);                         // 0x4650f8..0x4650fd: push 0x0; push esi; call [[esi]+0x7c] (SetPalette)
+    esi.setPalette(0);                         // 0x4650f8..0x4650fd: push 0x0; push esi; call [[esi]+0x7c] (SetPalette)
   }
   let ecx: any = ebx.field_0x0;                            // 0x465100: mov ecx, [ebx]
-  esi = ecx.vt6c();                        // 0x465102..0x465108: push ecx; call [[ecx]+0x6c] (Restore); mov esi, eax
+  esi = ecx.restore();                        // 0x465102..0x465108: push ecx; call [[ecx]+0x6c] (Restore); mov esi, eax
   if (esi === 0) {                                    // 0x46510a..0x46510c: test esi, esi; jne 0x465124
     ecx = ebx.field_0x4;                              // 0x46510e: mov ecx, [ebx+0x4]
-    esi = ecx.vt6c();                      // 0x465111..0x465117: push ecx; call [[ecx]+0x6c] (Restore); mov esi, eax
+    esi = ecx.restore();                      // 0x465111..0x465117: push ecx; call [[ecx]+0x6c] (Restore); mov esi, eax
     if (esi === 0) {                                  // 0x465119..0x46511b: test esi, esi; jne 0x465124
       ebx.loadScenarioSurfaces();                                // 0x46511d..0x46511f: ecx = ebx; call sub_464996 (result unused)
     }

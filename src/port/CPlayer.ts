@@ -139,19 +139,19 @@ export class CPlayer extends CGameObject {
     hasGangsters(): any {
       // 0x4308f8..0x430901: push 0; push 4; push 1; ecx = [edi+8]; call sub_43aef0 (ret 4; 4 and 0 stay for [edx])
       const esi = this.field_0x8.getCategoryList(1);
-      let ebx: any = esi.vt0(4, 0);               // 0x430906..0x43090e: mov esi, eax; call [edx]; mov ebx, eax
+      let ebx: any = esi.seek(4, 0);               // 0x430906..0x43090e: mov esi, eax; call [edx]; mov ebx, eax
       if (ebx === 0) {                                    // 0x430910..0x430912: test ebx, ebx; jne 0x43091b
         return 0;                                         // 0x430914: xor eax, eax
       }
       do {
         // 0x43091b..0x430924: ecx = ebx; call [vt+0x78]; cmp eax, edi; jne 0x43093f
-        if (ebx.vt78() === this) {
+        if (ebx.getOwner() === this) {
           // 0x430926..0x430933: call [vt+0x18c]; cmp eax, 7; je 0x43093f
           if (ebx.vt18c() !== 0x7) {
             return 1;                                     // 0x430935: mov eax, 1
           }
         }
-        ebx = esi.vt0(5, 0);                 // 0x43093f..0x430949: push 0; push 5; ecx = esi; call [edx]; mov ebx, eax
+        ebx = esi.seek(5, 0);                 // 0x43093f..0x430949: push 0; push 5; ecx = esi; call [edx]; mov ebx, eax
       } while (ebx !== 0);                                // 0x43094b..0x43094d: test ebx, ebx; jne 0x43091b
       return 0;                                           // 0x43094f: jmp 0x430914 (xor eax, eax)
     }
@@ -817,9 +817,9 @@ export class CPlayer extends CGameObject {
                   do {
                     // ---- 0x431c07 ----
                     if (edi === 0) {        // 0x431c07..0x431c09: test edi, edi; jne 0x431c19
-                      edi = ebx_l.vt0(4, 0);   // 0x431c0b..0x431c15: push 0; push 4; ecx = ebx; call [edx]; mov edi, eax
+                      edi = ebx_l.seek(4, 0);   // 0x431c0b..0x431c15: push 0; push 4; ecx = ebx; call [edx]; mov edi, eax
                     } else {
-                      edi = ebx_l.vt0(5, 0);   // 0x431c19..0x431c23: push 0; push 5; ecx = ebx; call [edx]; mov edi, eax
+                      edi = ebx_l.seek(5, 0);   // 0x431c19..0x431c23: push 0; push 5; ecx = ebx; call [edx]; mov edi, eax
                     }
                     // 0x431c25..0x431c2d: test edi, edi; je; cmp edi, esi; je; inc word [ebp-0x65a]
                     if (edi !== 0 && edi !== this) {
@@ -833,7 +833,7 @@ export class CPlayer extends CGameObject {
                 // 0x43169c..0x4316b4: push 0; push 4; push 0; ecx = [esi+8]; call sub_43aef0 (ret 4; 4 and 0 stay for [edx]);
                 // mov ecx, eax; [ebp-0x658] = ecx; call [edx]
                 const var_658 = this.field_0x8.getCategoryList(0);
-                let ebx: any = var_658.vt0(4, 0);
+                let ebx: any = var_658.seek(4, 0);
                 if (ebx === 0) {            // 0x4316b6..0x4316ba: mov ebx, eax; test ebx, ebx; je 0x431c00
                   return;                   // eax not set: original returns caller's stale eax
                 }
@@ -842,25 +842,25 @@ export class CPlayer extends CGameObject {
                   // 0x4316c0..0x4316c8: ecx = ebx; call [vt+0x0]; test eax, eax; jne 0x431727
                   // 0x4316ca..0x4316d6: call [vt+0x190]; test eax, eax; je 0x431727
                   // 0x4316d8..0x4316e1: call [vt+0x78]; cmp eax, edi; jne 0x431727
-                  if (ebx.vt0() === 0 && ebx.vt190() !== 0 && ebx.vt78() === edi) {
+                  if (ebx.getKind() === 0 && ebx.getIllegalKind() !== 0 && ebx.getOwner() === edi) {
                     // 0x4316e3..0x4316f3: call [vt+0x78]; ecx = eax; call [vt+0x54]; test eax, eax; je 0x431727
-                    const o = ebx.vt78();
+                    const o = ebx.getOwner();
                     // 0x4316f5..0x431706: ecx = ebx; call [vt+0xe4]; mov ecx, 1; cmp eax, ecx; je 0x431727
-                    if (o.vt54() !== 0 && ebx.vte4() !== 1) {
+                    if (o.vt54() !== 0 && ebx.getRelation() !== 1) {
                       // 0x431708..0x431721: call [vt+0x78]; push eax; ecx = esi; call [vt+0xe0]; cmp eax, 1; je 0x431c49
-                      if (this.getRelation(ebx.vt78()) === 1) {
+                      if (this.getRelation(ebx.getOwner()) === 1) {
                         // ---- 0x431c49 ----
                         // 0x431c49..0x431c4d: push 0; push 0x15; call sub_408a92 (cleaned at 0x431c9e)
                         sub_408a92(0x15, 0);
                         ebx.updateRelation();  // 0x431c52..0x431c56: ecx = ebx; call [vt+0xe0]
-                        const esi_o = ebx.vt78();    // 0x431c5c..0x431c63: call [vt+0x78]; mov esi, eax
+                        const esi_o = ebx.getOwner();    // 0x431c5c..0x431c63: call [vt+0x78]; mov esi, eax
                         const name = esi_o.vt74(); // 0x431c65..0x431c6c: call [vt+0x74]; push eax
                         // 0x431c6d..0x431c76: push 9; push 0x14; ecx = 0x4a0cc0; call sub_467000 (ret 8)
                         const fmt = G.data_4a0cc0.getString(0x14, 9);
                         // 0x431c7b..0x431c83: push eax; lea ecx, [ebp-0x654]; push ecx; call sub_46956c (sprintf)
                         sub_46956c(var_654, fmt, name);
                         // 0x431c88..0x431c93: lea ecx, [ebp-0x654]; push ecx; ecx = ebx; call [vt+0x60] (pops 0)
-                        const pos = ebx.vt60();
+                        const pos = ebx.getPosition();
                         // 0x431c96..0x431c9e: push eax; push 0; call sub_408a70; add esp, 0x20 (8 slots: its 3 pushes,
                         // sprintf's 3 leftover slots buf/fmt/name and sub_408a92's 0x15/0 — stack-sharing, §7a)
                         sub_408a70(0, pos, var_654, var_654, fmt, name, 0x15, 0);
@@ -869,7 +869,7 @@ export class CPlayer extends CGameObject {
                     }
                   }
                   // 0x431727..0x431733: push 0; push 5; ecx = [ebp-0x658]; call [edx]
-                  ebx = var_658.vt0(5, 0);
+                  ebx = var_658.seek(5, 0);
                   if (ebx === 0) {          // 0x431735..0x431739: mov ebx, eax; test ebx, ebx; je 0x431c00
                     return;                 // eax not set: original returns caller's stale eax
                   }
@@ -880,7 +880,7 @@ export class CPlayer extends CGameObject {
                 // ---- 0x431744 (code 8) ----
                 // 0x431744..0x43174d: push 0; push 4; push 2; ecx = [esi+8]; call sub_43aef0 (ret 4; 4 and 0 stay for [edx])
                 const edi = this.field_0x8.getCategoryList(2);   // 0x431752: mov edi, eax
-                let ebx: any = edi.vt0(4, 0);       // 0x431754..0x43175a: ecx = edi; call [edx]; mov ebx, eax
+                let ebx: any = edi.seek(4, 0);       // 0x431754..0x43175a: ecx = edi; call [edx]; mov ebx, eax
                 sub_408a92(0x15, 0);        // 0x43175c..0x431765: push 0; push 0x15; call sub_408a92; add esp, 8
                 if (ebx === 0) {            // 0x431768..0x43176a: test ebx, ebx; je 0x431c00
                   return;                   // eax not set: original returns caller's stale eax
@@ -888,13 +888,13 @@ export class CPlayer extends CGameObject {
                 for (;;) {
                   // ---- 0x431770 ----
                   // 0x431770..0x43177d: cmp ebx, esi; je 0x4317d6; ecx = ebx; call [vt+0x54]; test eax, eax; je 0x4317d6
-                  if (ebx !== this && ebx.vt54() !== 0) {
+                  if (ebx !== this && ebx.isAlive() !== 0) {
                     // 0x43177f..0x431785: mov ecx, [0x4887e4] (read-only dword 0xffffffff); mov [ebp-0x454], ecx
                     const var_454 = ro_i32(0x4887e4);
                     // 0x43178b..0x431798: ecx = ebx; call [vt+0x60]; push eax; call sub_408ad0; add esp, 4
                     const eax_s = sub_408ad0(ebx.vt60());
                     // 0x43179b: push eax; 0x43179c..0x4317a3: ecx = ebx; call [vt+0x74]; push eax
-                    const name = ebx.vt74();
+                    const name = ebx.getName();
                     // 0x4317a4..0x4317ad: push 0xa; push 0x14; ecx = 0x4a0cc0; call sub_467000 (ret 8)
                     const fmt = G.data_4a0cc0.getString(0x14, 0xa);
                     // 0x4317b2..0x4317ba: push eax; lea ecx, [ebp-0x554]; push ecx; call sub_46956c (sprintf)
@@ -904,7 +904,7 @@ export class CPlayer extends CGameObject {
                     sub_408a70(0, var_454, var_554, var_554, fmt, name, eax_s);
                   }
                   // 0x4317d6..0x4317de: push 0; push 5; ecx = edi; call [edx]
-                  ebx = edi.vt0(5, 0);
+                  ebx = edi.seek(5, 0);
                   if (ebx === 0) {          // 0x4317e0..0x4317e4: mov ebx, eax; test ebx, ebx; je 0x431c00
                     return;                 // eax not set: original returns caller's stale eax
                   }
@@ -915,7 +915,7 @@ export class CPlayer extends CGameObject {
                 // ---- 0x4317ec (code 9) ----
                 // 0x4317ec..0x4317f5: push 0; push 4; push 2; ecx = [esi+8]; call sub_43aef0 (ret 4; 4 and 0 stay for [edx])
                 const edi = this.field_0x8.getCategoryList(2);   // 0x4317fa: mov edi, eax
-                let ebx: any = edi.vt0(4, 0);       // 0x4317fc..0x431802: ecx = edi; call [edx]; mov ebx, eax
+                let ebx: any = edi.seek(4, 0);       // 0x4317fc..0x431802: ecx = edi; call [edx]; mov ebx, eax
                 sub_408a92(0x15, 0);        // 0x431804..0x43180d: push 0; push 0x15; call sub_408a92; add esp, 8
                 if (ebx === 0) {            // 0x431810..0x431812: test ebx, ebx; je 0x431c00
                   return;                   // eax not set: original returns caller's stale eax
@@ -923,13 +923,13 @@ export class CPlayer extends CGameObject {
                 for (;;) {
                   // ---- 0x431818 ----
                   // 0x431818..0x431825: cmp ebx, esi; je 0x43187e; call [vt+0x54]; test eax, eax; je 0x43187e
-                  if (ebx !== this && ebx.vt54() !== 0) {
+                  if (ebx !== this && ebx.isAlive() !== 0) {
                     // 0x431827..0x43182d: mov ecx, [0x4887e8] (read-only dword 0xffffffff); mov [ebp-0x350], ecx
                     const var_350 = ro_i32(0x4887e8);
                     // 0x431833..0x431840: ecx = ebx; call [vt+0x64]; push eax; call sub_408ad0; add esp, 4
                     const eax_s = sub_408ad0(ebx.vt64());
                     // 0x431843: push eax; 0x431844..0x43184b: ecx = ebx; call [vt+0x74]; push eax
-                    const name = ebx.vt74();
+                    const name = ebx.getName();
                     // 0x43184c..0x431855: push 0xb; push 0x14; ecx = 0x4a0cc0; call sub_467000 (ret 8)
                     const fmt = G.data_4a0cc0.getString(0x14, 0xb);
                     // 0x43185a..0x431862: push eax; lea ecx, [ebp-0x450]; push ecx; call sub_46956c (sprintf)
@@ -939,7 +939,7 @@ export class CPlayer extends CGameObject {
                     sub_408a70(0, var_350, var_450, var_450, fmt, name, eax_s);
                   }
                   // 0x43187e..0x431886: push 0; push 5; ecx = edi; call [edx]
-                  ebx = edi.vt0(5, 0);
+                  ebx = edi.seek(5, 0);
                   if (ebx === 0) {          // 0x431888..0x43188c: mov ebx, eax; test ebx, ebx; je 0x431c00
                     return;                 // eax not set: original returns caller's stale eax
                   }
@@ -950,7 +950,7 @@ export class CPlayer extends CGameObject {
                 // ---- 0x431894 (code 10) ----
                 // 0x431894..0x43189d: push 0; push 4; push 2; ecx = [esi+8]; call sub_43aef0 (ret 4; 4 and 0 stay for [eax])
                 const var_34c = this.field_0x8.getCategoryList(2);         // 0x4318a2..0x4318a4: mov ecx, eax; [ebp-0x34c] = ecx
-                let var_348: any = var_34c.vt0(4, 0);     // 0x4318aa..0x4318ae: call [eax]; [ebp-0x348] = eax
+                let var_348: any = var_34c.seek(4, 0);     // 0x4318aa..0x4318ae: call [eax]; [ebp-0x348] = eax
                 sub_408a92(0x15, 0);        // 0x4318b4..0x4318bd: push 0; push 0x15; call sub_408a92; add esp, 8
                 if (var_348 === 0) {        // 0x4318c0..0x4318c7: cmp dword [ebp-0x348], 0; je 0x431c00
                   return;                   // eax not set: original returns caller's stale eax
@@ -960,23 +960,23 @@ export class CPlayer extends CGameObject {
                   // ---- 0x4318d3 ----
                   const eax_p = var_348;    // 0x4318d3: mov eax, [ebp-0x348]
                   // 0x4318d9..0x4318ea: cmp eax, esi; je 0x431968; ecx = eax; call [vt+0x54]; test eax, eax; je 0x431968
-                  if (eax_p !== this && eax_p.vt54() !== 0) {
+                  if (eax_p !== this && eax_p.isAlive() !== 0) {
                     let var_344: any = 0;        // 0x4318ec: mov word [ebp-0x344], 0
                     // 0x4318f5..0x431900: push 0; push 4; push 1; ecx = *[ebp-0x1c] (world); call sub_43aef0
                     // (ret 4; 4 and 0 stay for [edx])
                     const edi = this.field_0x8.getCategoryList(1);         // 0x431905: mov edi, eax
-                    let ebx: any = edi.vt0(4, 0);             // 0x431907..0x43190d: ecx = edi; call [edx]; mov ebx, eax
+                    let ebx: any = edi.seek(4, 0);             // 0x431907..0x43190d: ecx = edi; call [edx]; mov ebx, eax
                     if (ebx !== 0) {        // 0x43190f..0x431911: test ebx, ebx; jne 0x431ca8
                       do {
                         // ---- 0x431ca8 ----
                         // 0x431ca8..0x431cb1: ecx = ebx; call [vt+0x54]; test eax, eax; je 0x431cd8
                         // 0x431cb3..0x431cc0: call [vt+0x18c]; cmp eax, 7; je 0x431cd8
                         // 0x431cc2..0x431ccf: call [vt+0x78]; cmp eax, [ebp-0x348]; jne 0x431cd8
-                        if (ebx.vt54() !== 0 && ebx.vt18c() !== 7 &&
-                            ebx.vt78() === var_348) {
+                        if (ebx.isAlive() !== 0 && ebx.vt18c() !== 7 &&
+                            ebx.getOwner() === var_348) {
                           var_344 = i16(var_344 + 1);                 // 0x431cd1: inc word [ebp-0x344]
                         }
-                        ebx = edi.vt0(5, 0);             // 0x431cd8..0x431ce2: push 0; push 5; ecx = edi; call [edx]
+                        ebx = edi.seek(5, 0);             // 0x431cd8..0x431ce2: push 0; push 5; ecx = edi; call [edx]
                       } while (ebx !== 0);  // 0x431ce4..0x431ce6: test ebx, ebx; jne 0x431ca8
                       // 0x431ce8: jmp 0x431917
                     }
@@ -985,7 +985,7 @@ export class CPlayer extends CGameObject {
                     const var_240 = ro_i32(0x4887ec);
                     const ecx_n = var_344;  // 0x431922..0x431929: movsx ecx, word [ebp-0x344]; push ecx
                     // 0x43192a..0x431935: ecx = [ebp-0x348]; call [vt+0x74]; push eax
-                    const name = var_348.vt74();
+                    const name = var_348.getName();
                     // 0x431936..0x43193f: push 0xc; push 0x14; ecx = 0x4a0cc0; call sub_467000 (ret 8)
                     const fmt = G.data_4a0cc0.getString(0x14, 0xc);
                     // 0x431944..0x43194c: push eax; lea eax, [ebp-0x340]; push eax; call sub_46956c (sprintf)
@@ -995,7 +995,7 @@ export class CPlayer extends CGameObject {
                     sub_408a70(0, var_240, var_340, var_340, fmt, name, ecx_n);
                   }
                   // 0x431968..0x431974: push 0; push 5; ecx = [ebp-0x34c]; call [eax]
-                  var_348 = var_34c.vt0(5, 0);
+                  var_348 = var_34c.seek(5, 0);
                   if (var_348 === 0) {      // 0x431976..0x43197e: test eax, eax; [ebp-0x348] = eax; je 0x431c00
                     return;                 // eax not set: original returns caller's stale eax
                   }
@@ -1006,7 +1006,7 @@ export class CPlayer extends CGameObject {
                 // ---- 0x431989 (code 11) ----
                 // 0x431989..0x431992: push 0; push 4; push 2; ecx = [esi+8]; call sub_43aef0 (ret 4; 4 and 0 stay for [edx])
                 const edi = this.field_0x8.getCategoryList(2);   // 0x431997: mov edi, eax
-                let ebx: any = edi.vt0(4, 0);       // 0x431999..0x43199f: ecx = edi; call [edx]; mov ebx, eax
+                let ebx: any = edi.seek(4, 0);       // 0x431999..0x43199f: ecx = edi; call [edx]; mov ebx, eax
                 sub_408a92(0x15, 0);        // 0x4319a1..0x4319a5: push 0; push 0x15; call sub_408a92 (cleaned at 0x4319be)
                 // 0x4319aa..0x4319b8: call sub_46a388 (CRT clock(), crt-library.md: GetTickCount - startup tick); mov ecx, 4; cdq; idiv ecx; inc edx; mov [ebp-0x23c], edx
                 const var_23c = ((sub_46a388() | 0) % 4 + 1) | 0;
@@ -1019,15 +1019,15 @@ export class CPlayer extends CGameObject {
                 for (;;) {
                   // ---- 0x4319da ----
                   // 0x4319da..0x4319e7: cmp ebx, esi; je 0x431a5a; call [vt+0x54]; test eax, eax; je 0x431a5a
-                  if (ebx !== this && ebx.vt54() !== 0) {
+                  if (ebx !== this && ebx.isAlive() !== 0) {
                     // 0x4319e9..0x4319ef: mov ecx, [0x4887f0] (read-only dword 0xffffffff); mov [ebp-0x138], ecx
                     const var_138 = ro_i32(0x4887f0);
                     // 0x4319f5..0x431a06: push [ebp-0x23c]; lea edx, [ebp-0x134]; push edx; ecx = ebx; call [vt+0xa4]
-                    const p = ebx.vta4(var_134, var_23c);
+                    const p = ebx.getMarketShare(var_134, var_23c);
                     // 0x431a0c..0x431a17: fld dword [eax]; fmul dword [0x48879c] (ro float32 100.0); sub esp, 8;
                     // fstp qword [esp] (a double in two stack slots)
                     const dbl = toDouble(mul(fromDouble(p.get()), fromDouble(ro_f32(0x48879c))));
-                    const name = ebx.vt74();       // 0x431a1b..0x431a22: ecx = ebx; call [vt+0x74]; push eax
+                    const name = ebx.getName();       // 0x431a1b..0x431a22: ecx = ebx; call [vt+0x74]; push eax
                     const str = G.data_4a139c[var_20];        // 0x431a23..0x431a26: ecx = [ebp-0x20]; push dword [ecx]
                     // 0x431a28..0x431a31: push 0xd; push 0x14; ecx = 0x4a0cc0; call sub_467000 (ret 8)
                     const fmt = G.data_4a0cc0.getString(0x14, 0xd);
@@ -1038,7 +1038,7 @@ export class CPlayer extends CGameObject {
                     sub_408a70(0, var_138, var_238, var_238, fmt, str, name, dbl);
                   }
                   // 0x431a5a..0x431a62: push 0; push 5; ecx = edi; call [edx]
-                  ebx = edi.vt0(5, 0);
+                  ebx = edi.seek(5, 0);
                   if (ebx === 0) {          // 0x431a64..0x431a68: mov ebx, eax; test ebx, ebx; je 0x431c00
                     return;                 // eax not set: original returns caller's stale eax
                   }
@@ -1063,9 +1063,9 @@ export class CPlayer extends CGameObject {
                   do {
                     // ---- 0x431ced ----
                     if (edi === 0) {        // 0x431ced..0x431cef: test edi, edi; jne 0x431cff
-                      edi = ebx_l.vt0(4, 0);   // 0x431cf1..0x431cfb: push 0; push 4; ecx = ebx; call [edx]; mov edi, eax
+                      edi = ebx_l.seek(4, 0);   // 0x431cf1..0x431cfb: push 0; push 4; ecx = ebx; call [edx]; mov edi, eax
                     } else {
-                      edi = ebx_l.vt0(5, 0);   // 0x431cff..0x431d09: push 0; push 5; ecx = ebx; call [edx]; mov edi, eax
+                      edi = ebx_l.seek(5, 0);   // 0x431cff..0x431d09: push 0; push 5; ecx = ebx; call [edx]; mov edi, eax
                     }
                     // 0x431d0b..0x431d13: test edi, edi; je; cmp edi, esi; je; inc word [ebp-0x12e]
                     if (edi !== 0 && edi !== this) {
@@ -1079,7 +1079,7 @@ export class CPlayer extends CGameObject {
                 // 0x431abd..0x431ad5: push 0; push 4; push 1; ecx = [esi+8]; call sub_43aef0 (ret 4; 4 and 0 stay for [edx]);
                 // mov ecx, eax; [ebp-0x12c] = ecx; call [edx]
                 const var_12c = this.field_0x8.getCategoryList(1);
-                let ebx: any = var_12c.vt0(4, 0);
+                let ebx: any = var_12c.seek(4, 0);
                 if (ebx === 0) {            // 0x431ad7..0x431adb: mov ebx, eax; test ebx, ebx; je 0x431c00
                   return;                   // eax not set: original returns caller's stale eax
                 }
@@ -1090,14 +1090,14 @@ export class CPlayer extends CGameObject {
                   // 0x431afb..0x431b04: call [vt+0x54]; test eax, eax; je 0x431b63
                   // 0x431b06..0x431b12: call [vt+0x12c]; test eax, eax; je 0x431b63
                   // 0x431b14..0x431b1d: call [vt+0x78]; cmp eax, edi; jne 0x431b63
-                  if (ebx.vt0() === 5 && ebx.vt18c() !== 7 && ebx.vt54() !== 0 &&
-                      ebx.vt12c() !== 0 && ebx.vt78() === edi) {
+                  if (ebx.getKind() === 5 && ebx.getUnitType() !== 7 && ebx.isAlive() !== 0 &&
+                      ebx.getHostObject() !== 0 && ebx.getOwner() === edi) {
                     // 0x431b1f..0x431b2f: call [vt+0x78]; ecx = eax; call [vt+0x54]; test eax, eax; je 0x431b63
-                    const o = ebx.vt78();
+                    const o = ebx.getOwner();
                     // 0x431b31..0x431b42: ecx = ebx; call [vt+0xe4]; mov ecx, 1; cmp eax, ecx; je 0x431b63
-                    if (o.vt54() !== 0 && ebx.vte4() !== 1) {
+                    if (o.vt54() !== 0 && ebx.getRelation() !== 1) {
                       // 0x431b44..0x431b5d: call [vt+0x78]; push eax; ecx = esi; call [vt+0xe0]; cmp eax, 1; je 0x431d2f
-                      if (this.getRelation(ebx.vt78()) === 1) {
+                      if (this.getRelation(ebx.getOwner()) === 1) {
                         // ---- 0x431d2f ----
                         // 0x431d2f..0x431d33: push 0; push 0x15; call sub_408a92 (cleaned at 0x431dae)
                         sub_408a92(0x15, 0);
@@ -1110,14 +1110,14 @@ export class CPlayer extends CGameObject {
                         const eax_t = sub_402d20(s0_t, s1_t);   // 0x431d59..0x431d5e: call sub_402d20 (cdecl); add esp, 8
                         // 0x431d61..0x431d66: push eax; ecx = ebx; call [vt+0x1e0] (target sub_42ecc2, ret 4)
                         ebx.setExposedTime(eax_t);
-                        const edi_o = ebx.vt78();    // 0x431d6c..0x431d73: call [vt+0x78]; mov edi, eax
+                        const edi_o = ebx.getOwner();    // 0x431d6c..0x431d73: call [vt+0x78]; mov edi, eax
                         const name = edi_o.vt74(); // 0x431d75..0x431d7c: call [vt+0x74]; push eax
                         // 0x431d7d..0x431d86: push 0xe; push 0x14; ecx = 0x4a0cc0; call sub_467000 (ret 8)
                         const fmt = G.data_4a0cc0.getString(0x14, 0xe);
                         // 0x431d8b..0x431d93: push eax; lea ecx, [ebp-0x128]; push ecx; call sub_46956c (sprintf)
                         sub_46956c(var_128, fmt, name);
                         // 0x431d98..0x431da3: lea ecx, [ebp-0x128]; push ecx; ecx = ebx; call [vt+0x60] (pops 0)
-                        const pos = ebx.vt60();
+                        const pos = ebx.getPosition();
                         // 0x431da6..0x431dae: push eax; push 0; call sub_408a70; add esp, 0x20 (8 slots: its 3 pushes,
                         // sprintf's 3 leftover slots and sub_408a92's 0x15/0 — stack-sharing, §7a)
                         sub_408a70(0, pos, var_128, var_128, fmt, name, 0x15, 0);
@@ -1126,7 +1126,7 @@ export class CPlayer extends CGameObject {
                     }
                   }
                   // 0x431b63..0x431b6f: push 0; push 5; ecx = [ebp-0x12c]; call [edx]
-                  ebx = var_12c.vt0(5, 0);
+                  ebx = var_12c.seek(5, 0);
                   if (ebx === 0) {          // 0x431b71..0x431b75: mov ebx, eax; test ebx, ebx; je 0x431c00
                     return;                 // eax not set: original returns caller's stale eax
                   }
@@ -1138,29 +1138,29 @@ export class CPlayer extends CGameObject {
                 // 0x431b80..0x431b8b: push 0; push 4; push 0; ecx = *[ebp-0x18] (world); call sub_43aef0
                 // (ret 4; 4 and 0 stay for [edx])
                 const edi = this.field_0x8.getCategoryList(0);   // 0x431b90: mov edi, eax
-                let ebx: any = edi.vt0(4, 0);       // 0x431b92..0x431b98: ecx = edi; call [edx]; mov ebx, eax
+                let ebx: any = edi.seek(4, 0);       // 0x431b92..0x431b98: ecx = edi; call [edx]; mov ebx, eax
                 // 0x431b9a..0x431b9c: test ebx, ebx; je 0x431beb
                 while (ebx !== 0) {
                   // ---- 0x431b9e ----
                   // 0x431b9e..0x431ba7: ecx = ebx; call [vt+0x0]; cmp eax, 9; jne 0x431bdb
                   // 0x431ba9..0x431bba: call [vt+0xe4]; mov ecx, 1; cmp eax, ecx; je 0x431bdb
                   // 0x431bbc..0x431bd5: call [vt+0x78]; push eax; ecx = esi; call [vt+0xe0]; cmp eax, 1; je 0x431db8
-                  if (ebx.vt0() === 9 && ebx.vte4() !== 1 &&
-                      this.getRelation(ebx.vt78()) === 1) {
+                  if (ebx.getKind() === 9 && ebx.getRelation() !== 1 &&
+                      this.getRelation(ebx.getOwner()) === 1) {
                     // ---- 0x431db8 ----
                     // 0x431db8..0x431dbc: push 0; push 0x15; call sub_408a92 (cleaned at 0x431de9)
                     sub_408a92(0x15, 0);
                     ebx.updateRelation();  // 0x431dc1..0x431dc5: ecx = ebx; call [vt+0xe0]
                     // 0x431dcb..0x431dd4: push 0x10; push 0x14; ecx = 0x4a0cc0; call sub_467000 (ret 8); 0x431dd9: push eax
                     const fmt = G.data_4a0cc0.getString(0x14, 0x10);
-                    const pos = ebx.vt60();      // 0x431dda..0x431dde: ecx = ebx; call [vt+0x60]
+                    const pos = ebx.getPosition();      // 0x431dda..0x431dde: ecx = ebx; call [vt+0x60]
                     // 0x431de1..0x431de9: push eax; push 0; call sub_408a70; add esp, 0x14 (5 slots: its 3 pushes and
                     // sub_408a92's 0x15/0 — stack-sharing, §7a)
                     sub_408a70(0, pos, fmt, 0x15, 0);
                     return;                 // 0x431dec..0x431df2; eax not set: original returns caller's stale eax
                   }
                   // 0x431bdb..0x431be3: push 0; push 5; ecx = edi; call [edx]
-                  ebx = edi.vt0(5, 0);
+                  ebx = edi.seek(5, 0);
                   // 0x431be5..0x431be9: mov ebx, eax; test ebx, ebx; jne 0x431b9e
                 }
                 break;                      // falls through to 0x431beb (next loop iteration)
@@ -1194,7 +1194,7 @@ export class CPlayer extends CGameObject {
         // 0x431e2a..0x431e32: ecx = ebx; call [vt+0x0]; test eax, eax; jne 0x431e51
         // 0x431e34..0x431e41: call [vt+0x1a8]; cmp eax, 4; jne 0x431e51
         // 0x431e43..0x431e4d: call [vt+0x78]; cmp eax, [ebp-0x4]; jne 0x431e51
-        if (ebx.getKind() === 0 && ebx.getBusinessCategory() === 4 && ebx.vt78() === this) {
+        if (ebx.getKind() === 0 && ebx.getBusinessCategory() === 4 && ebx.getOwner() === this) {
           edi = setLo16(edi, edi + 1);      // 0x431e4f: inc di (16-bit; upper half of edi kept)
         }
         ebx = esi.seek(5, 0);   // 0x431e51..0x431e5b: push 0; push 5; ecx = esi; call [edx]; mov ebx, eax
@@ -1240,7 +1240,7 @@ export class CPlayer extends CGameObject {
           // 0x431f0a..0x431f16: call [vt+0xa0]; test eax, eax; je 0x431f9f
           if (ebx.getCurrentCommand() === 0) { found = true; break; }
           // 0x431f1c..0x431f2f: call [vt+0xa0]; ecx = eax; call [vt+0x50]; cmp al, 0x16; je 0x431f9f
-          const o = ebx.vta0();
+          const o = ebx.getCurrentCommand();
           if ((o.vt50() & 0xff) === 0x16) { found = true; break; }
         }
         ebx = esi.seek(5, 0);   // 0x431f31..0x431f3b: push 0; push 5; ecx = esi; call [edx]; mov ebx, eax
@@ -1255,11 +1255,11 @@ export class CPlayer extends CGameObject {
           // 0x431f43..0x431f4c: ecx = ebx; call [vt+0x78]; cmp eax, edi; jne 0x431f8a
           // 0x431f4e..0x431f56: call [vt+0x0]; test eax, eax; jne 0x431f8a
           // 0x431f58..0x431f65: call [vt+0x1a8]; cmp eax, 4; jne 0x431f8a
-          if (ebx.getOwner() === this && ebx.vt0() === 0 && ebx.getBusinessCategory() === 4) {
+          if (ebx.getOwner() === this && ebx.getKind() === 0 && ebx.getBusinessCategory() === 4) {
             // 0x431f67..0x431f73: call [vt+0xa0]; test eax, eax; je 0x431f9f
-            if (ebx.vta0() === 0) { found = true; break; }
+            if (ebx.getCurrentCommand() === 0) { found = true; break; }
             // 0x431f75..0x431f88: call [vt+0xa0]; ecx = eax; call [vt+0x50]; cmp al, 0x16; je 0x431f9f
-            const o = ebx.vta0();
+            const o = ebx.getCurrentCommand();
             if ((o.vt50() & 0xff) === 0x16) { found = true; break; }
           }
           ebx = esi.seek(5, 0); // 0x431f8a..0x431f94: push 0; push 5; ecx = esi; call [edx]; mov ebx, eax
@@ -1412,10 +1412,10 @@ export class CPlayer extends CGameObject {
         const ebx = edi.getCurrentCommand();  // 0x4323a4..0x4323ae: ecx = edi; call [vt+0xa0]; mov ebx, eax
         if (ebx !== 0) {                    // 0x4323b0..0x4323b2: test ebx, ebx; je 0x4323bf
           // 0x4323b4..0x4323bd: ecx = ebx; call [vt+0x50]; cmp al, 0x16; je 0x4323d2
-          if ((ebx.vt50() & 0xff) === 0x16) {
+          if ((ebx.getFactoryId() & 0xff) === 0x16) {
             // ---- 0x4323d2 ----
             // 0x4323d2..0x4323da: lea ecx, [ebp-0x4]; push ecx; ecx = ebx; call [vt+0x80]
-            const p = ebx.vt80(var_4);
+            const p = ebx.getProgress(var_4);
             out.set(toFloat32(fromDouble(p.get())));  // 0x4323e0..0x4323e2: fld dword [eax]; fstp dword [esi]
             return out;                     // 0x4323e4: mov eax, esi
           }
@@ -1624,14 +1624,14 @@ export class CPlayer extends CGameObject {
       // 0x432854..0x43285d: push 0; push 4; push 1; ecx = [esi+8]; call sub_43aef0 (ret 4: pops only the 1).
       // The dwords 4 and 0 stay on the stack and are the stack args of the list call [edx] (§7a stack-sharing).
       const edi = this.field_0x8.getCategoryList(1);   // 0x432862: mov edi, eax
-      let ebx: any = edi.vt0(4, 0);       // 0x432864..0x43286a: ecx = edi; call [edx]; mov ebx, eax
+      let ebx: any = edi.seek(4, 0);       // 0x432864..0x43286a: ecx = edi; call [edx]; mov ebx, eax
       if (ebx !== 0) {                            // 0x43286c..0x43286e: test ebx, ebx; je 0x4328e0
         // 0x432870..0x432873: lea ecx, [esi+8]; mov [ebp-4], ecx (register-local &this->world)
         do {
           // 0x432876..0x43287f: ecx = ebx; call [vt+0x54]; test eax, eax; je 0x4328d0
           // 0x432881..0x43288e: call [vt+0x18c]; cmp eax, 7; je 0x4328d0
           // 0x432890..0x432899: call [vt+0x78]; cmp eax, esi; jne 0x4328d0
-          if (ebx.vt54() !== 0 && ebx.vt18c() !== 7 && ebx.vt78() === this) {
+          if (ebx.isAlive() !== 0 && ebx.vt18c() !== 7 && ebx.getOwner() === this) {
             // 0x43289b..0x4328a2: push 0x64; ecx = [[ebp-4]] (world, not read by the callee per _abi.json); call sub_43b187
             // 0x4328a7..0x4328ab: cmp ax, 0x1e; jge 0x4328d0 (signed 16-bit)
             if (lo16s(sub_43b187(0x64)) < 0x1e) {
@@ -1639,10 +1639,10 @@ export class CPlayer extends CGameObject {
               if (this.field_0x8.getLocalPlayer() === this) {
                 sub_408a92(0x2c, 0);          // 0x4328bb..0x4328c4: push 0; push 0x2c; call sub_408a92; add esp, 8
               }
-              ebx.vt74(0);       // 0x4328c7..0x4328cd: push 0; ecx = ebx; call [vt+0x74]
+              ebx.setOwner(0);       // 0x4328c7..0x4328cd: push 0; ecx = ebx; call [vt+0x74]
             }
           }
-          ebx = edi.vt0(5, 0);   // 0x4328d0..0x4328da: push 0; push 5; ecx = edi; call [edx]; mov ebx, eax
+          ebx = edi.seek(5, 0);   // 0x4328d0..0x4328da: push 0; push 5; ecx = edi; call [edx]; mov ebx, eax
         } while (ebx !== 0);                  // 0x4328dc..0x4328de: test ebx, ebx; jne 0x432876
       }
       return ebx;                             // 0x4328e0..0x4328e6: eax = last list result (0)
@@ -1666,14 +1666,14 @@ export class CPlayer extends CGameObject {
       // 0x432938: add esp, 0x18
       // 0x43293b..0x432944: push 0; push 4; push 1; ecx = [esi+8]; call sub_43aef0 (ret 4; 4 and 0 stay for [edx])
       let edi: any = this.field_0x8.getCategoryList(1);     // 0x432949: mov edi, eax
-      let ebx: any = edi.vt0(4, 0);       // 0x43294b..0x432951: ecx = edi; call [edx]; mov ebx, eax
+      let ebx: any = edi.seek(4, 0);       // 0x43294b..0x432951: ecx = edi; call [edx]; mov ebx, eax
       if (ebx !== 0) {                            // 0x432953..0x432955: test ebx, ebx; jne 0x4329c0
         // 0x4329c0..0x4329c3: lea ecx, [esi+8]; mov [ebp-8], ecx (register-local &this->world)
         do {
           // 0x4329c6..0x4329cf: ecx = ebx; call [vt+0x54]; test eax, eax; je 0x432a20
           // 0x4329d1..0x4329de: call [vt+0x18c]; cmp eax, 7; je 0x432a20
           // 0x4329e0..0x4329e9: call [vt+0x78]; cmp eax, esi; jne 0x432a20
-          if (ebx.vt54() !== 0 && ebx.vt18c() !== 7 && ebx.vt78() === this) {
+          if (ebx.isAlive() !== 0 && ebx.vt18c() !== 7 && ebx.getOwner() === this) {
             // 0x4329eb..0x4329f2: push 0x64; ecx = [[ebp-8]] (world, not read by the callee per _abi.json); call sub_43b187
             // 0x4329f7..0x4329fb: cmp ax, 0x32; jge 0x432a20 (signed 16-bit)
             if (lo16s(sub_43b187(0x64)) < 0x32) {
@@ -1681,29 +1681,29 @@ export class CPlayer extends CGameObject {
               if (this.field_0x8.getLocalPlayer() === this) {
                 sub_408a92(0x2d, 0);          // 0x432a0b..0x432a14: push 0; push 0x2d; call sub_408a92; add esp, 8
               }
-              ebx.vt74(0);       // 0x432a17..0x432a1d: push 0; ecx = ebx; call [vt+0x74]
+              ebx.setOwner(0);       // 0x432a17..0x432a1d: push 0; ecx = ebx; call [vt+0x74]
             }
           }
-          ebx = edi.vt0(5, 0);   // 0x432a20..0x432a2a: push 0; push 5; ecx = edi; call [edx]; mov ebx, eax
+          ebx = edi.seek(5, 0);   // 0x432a20..0x432a2a: push 0; push 5; ecx = edi; call [edx]; mov ebx, eax
         } while (ebx !== 0);                  // 0x432a2c..0x432a2e: test ebx, ebx; jne 0x4329c6
         // 0x432a30: jmp 0x432957
       }
       // 0x432957..0x432960: push 0; push 4; push 0; ecx = [esi+8]; call sub_43aef0 (ret 4; 4 and 0 stay for [edx])
       edi = this.field_0x8.getCategoryList(0);         // 0x432965: mov edi, eax
-      ebx = edi.vt0(4, 0);           // 0x432967..0x43296d: ecx = edi; call [edx]; mov ebx, eax
+      ebx = edi.seek(4, 0);           // 0x432967..0x43296d: ecx = edi; call [edx]; mov ebx, eax
       if (ebx !== 0) {                            // 0x43296f..0x432971: test ebx, ebx; je 0x4329b9
         // 0x432973..0x432976: lea ecx, [esi+8]; mov [ebp-4], ecx (register-local &this->world)
         do {
           // 0x432979..0x432981: ecx = ebx; call [vt+0x0]; test eax, eax; jne 0x4329a9
           // 0x432983..0x43298c: call [vt+0x78]; cmp eax, esi; jne 0x4329a9
-          if (ebx.vt0() === 0 && ebx.vt78() === this) {
+          if (ebx.getKind() === 0 && ebx.vt78() === this) {
             // 0x43298e..0x432995: push 0x64; ecx = [[ebp-4]] (world, not read by the callee per _abi.json); call sub_43b187
             // 0x43299a..0x43299e: cmp ax, 0x19; jge 0x4329a9 (signed 16-bit)
             if (lo16s(sub_43b187(0x64)) < 0x19) {
               ebx.vt74(0);       // 0x4329a0..0x4329a6: push 0; ecx = ebx; call [vt+0x74]
             }
           }
-          ebx = edi.vt0(5, 0);   // 0x4329a9..0x4329b3: push 0; push 5; ecx = edi; call [edx]; mov ebx, eax
+          ebx = edi.seek(5, 0);   // 0x4329a9..0x4329b3: push 0; push 5; ecx = edi; call [edx]; mov ebx, eax
         } while (ebx !== 0);                  // 0x4329b5..0x4329b7: test ebx, ebx; jne 0x432979
       }
       return ebx;                             // 0x4329b9..0x4329bf: eax = last list result (0)
@@ -2019,7 +2019,6 @@ export class CPlayer extends CGameObject {
 
     vt98(...args: any[]): any { return (this as any).getEpisodeId(...args); }   // call sites not yet resolved
 
-    vt9c(...args: any[]): any { return (this as any).setBribePanelEnabled(...args); }   // call sites not yet resolved
 
     vta0(...args: any[]): any { return (this as any).isBribePanelEnabled(...args); }   // call sites not yet resolved
 
@@ -2033,15 +2032,12 @@ export class CPlayer extends CGameObject {
 
     vtc8(...args: any[]): any { return (this as any).setBribeTotal(...args); }   // call sites not yet resolved
 
-    vtcc(...args: any[]): any { return (this as any).canOpenBusiness(...args); }   // call sites not yet resolved
 
-    vtd0(...args: any[]): any { return (this as any).getBusinessPolicePoints(...args); }   // call sites not yet resolved
 
     vtd4(...args: any[]): any { return (this as any).runTimedSkillEffects(...args); }   // call sites not yet resolved
 
     vtd8(...args: any[]): any { return (this as any).hasGangsters(...args); }   // call sites not yet resolved
 
-    vtdc(...args: any[]): any { return (this as any).setRelation(...args); }   // call sites not yet resolved
 
     vte0(...args: any[]): any { return (this as any).getRelation(...args); }   // call sites not yet resolved
 
@@ -2051,13 +2047,10 @@ export class CPlayer extends CGameObject {
 
     vtec(...args: any[]): any { return (this as any).fillRecruitMenu(...args); }   // call sites not yet resolved
 
-    vtf4(...args: any[]): any { return (this as any).orderRecruit(...args); }   // call sites not yet resolved
 
-    vtf8(...args: any[]): any { return (this as any).getFbiRaidProgress(...args); }   // call sites not yet resolved
 
     vt100(...args: any[]): any { return (this as any).isInvestigationActive(...args); }   // call sites not yet resolved
 
-    vt108(...args: any[]): any { return (this as any).startBlackmailRumour(...args); }   // call sites not yet resolved
 
     vt11c(...args: any[]): any { return (this as any).cutBribeTotals(...args); }   // call sites not yet resolved
 }

@@ -453,7 +453,7 @@ export function sub_4378e6(s0, s1, s2, s3) {
     // 0x4378ea..0x4378f5: push 0x11; push dword [ebp+0x14]; push dword [ebp+0x10]; push dword [ebp+0xc]; push dword [ebp+8]
     const ebx = G.data_477994.getBackBuffer();              // 0x4378f8..0x437903: mov ecx, [0x477994]; call 0x41ab62; mov ebx, eax
     // 0x437905..0x437908: push ebx; mov eax, [ebx]; call dword [eax+0x1c] (BltFast)
-    return ebx.vt1c(s0, s1, s2, s3, 0x11); // 0x43790d: ret 0x10
+    return ebx.bltFast(s0, s1, s2, s3, 0x11); // 0x43790d: ret 0x10
 }
 
 // Port of sub_4383b0 — PseudoC-result/sub_4383b0.c; ghidra fcn.004383b0.c; disasm 0x4383b0

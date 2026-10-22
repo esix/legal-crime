@@ -32,7 +32,7 @@ export class CAppSub10834 {
         do {
           this.field_0x0.removeCurrent();        // 0x4641e6..0x4641e8: mov ecx, esi; call sub_41f670
           if (ebx !== 0) {                  // 0x4641ed..0x4641ef: test ebx, ebx; je 0x4641f9
-            ebx.vt0(0x1);      // 0x4641f1..0x4641f7: push 1; mov ecx, ebx; call [vt+0] (deleting dtor)
+            ebx.destroy(0x1);      // 0x4641f1..0x4641f7: push 1; mov ecx, ebx; call [vt+0] (deleting dtor)
           }
           ebx = this.field_0x0.navigate(0x4); // 0x4641f9..0x464202: push 4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
         } while (ebx !== 0);                // 0x464204..0x464206: test ebx, ebx; jne 0x4641e6
@@ -125,7 +125,7 @@ export function sub_464307(arg1: any) {
     if ((t | 0) > ecx) {
       esi.field_0x0.removeCurrent();        // 0x464321..0x464323: mov ecx, esi; call sub_41f670
       if (ebx !== 0) {                  // 0x464328..0x46432a: test ebx, ebx; je 0x464334
-        ebx.vt0(0x1);      // 0x46432c..0x464332: push 1; mov ecx, ebx; call [vt+0] (deleting dtor)
+        ebx.destroy(0x1);      // 0x46432c..0x464332: push 1; mov ecx, ebx; call [vt+0] (deleting dtor)
       }
       ebx = esi.field_0x0.navigate(0x4); // 0x464334..0x46433d: push 4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
       eax = ebx;

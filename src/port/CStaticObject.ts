@@ -150,7 +150,7 @@ export class CStaticObject extends CMapObject {
       }
       // 0x438bc6..0x438bd0: push 0; push 4; ecx = this+0x2c; call [[this+0x2c]] (CObList vt+0, ret 8)
       const list = this.field_0x2c;
-      const esi = list.vt0(4, 0);
+      const esi = list.seek(4, 0);
       // 0x438bd4..0x438bd9: push -1; push [ebp+0x10]; push [ebp+0xc] — these stay on the stack as
       // args 4,3,2 of sub_437780: every CStaticObject-family vt+0x68 is `ret` with no stack args
       // (sub_438623, sub_4025f0, sub_403370, sub_415258, sub_420990, sub_420a80, sub_422158, sub_429d30,
@@ -166,7 +166,7 @@ export class CStaticObject extends CMapObject {
         return eax;
       }
       // 0x438bff..0x438c04: push -1; push [ebp+0x10]; push [ebp+0xc] (left for sub_437780, as above)
-      const ax2 = esi.vt68();     // 0x438c07..0x438c0b: ecx = esi; call [vt+0x68]
+      const ax2 = esi.getSpriteId();     // 0x438c07..0x438c0b: ecx = esi; call [vt+0x68]
       // 0x438c0e..0x438c13: cwde; push eax; ecx = [ebp+8]; call sub_437780
       eax = tileDrawer.drawSprite(i16(ax2), x, y, -1);
       return eax;                            // 0x438c18..0x438c1b

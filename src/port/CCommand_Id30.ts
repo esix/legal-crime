@@ -37,7 +37,7 @@ export class CCommand_Id30 extends CCommand {
         // 0x428a36..0x428a3d: lea ecx,[ebp-0x20]; push ecx; lea ecx,[esi+0x28]; call sub_420a90 (ret 8)
         this.field_0x28.setValueAndCopyTo(var_20, s1_1);
         // 0x428a42..0x428a47: push esi; ecx = ebx; call [vt+0x9c]
-        ebx.vt9c(this);
+        ebx.setCurrentCommand(this);
       }
       // 0x428a4d..0x428a51: ecx = ebx; call [vt+0xf4]; 0x428a57: push eax
       const eax_1 = ebx.getHitPoints();
@@ -45,7 +45,7 @@ export class CCommand_Id30 extends CCommand {
       const ecx_1 = ebx.getMaxHitPoints();
       if (eax_1 === ecx_1) {                  // 0x428a65..0x428a67: cmp eax, ecx; je 0x428b3f
         this.finishCommand();                // 0x428b3f..0x428b43: ecx = esi; call [vt+0x88]
-        ebx.vt9c(0);             // 0x428b49..0x428b4f: push 0; ecx = ebx; call [vt+0x9c]
+        ebx.setCurrentCommand(0);             // 0x428b49..0x428b4f: push 0; ecx = ebx; call [vt+0x9c]
         return 1;                             // 0x428b55: mov eax, 1
       }
       const eax_2 = sub_416790();             // 0x428a6d: call sub_416790 (returns 0x3c); 0x428a72: push eax
@@ -69,10 +69,10 @@ export class CCommand_Id30 extends CCommand {
       // 0x428aca..0x428ad1: lea ecx,[ebp-0x10]; push ecx; lea ecx,[esi+0x2c]; call sub_420a90 (ret 8)
       this.field_0x2c.setValueAndCopyTo(var_10, s1_3);
       // 0x428ad6..0x428ade: push 0; push 5; ecx = ebx; call [vt+0xec]
-      ebx.vtec(5, 0);
+      ebx.adjustHitPoints(5, 0);
       // 0x428ae4..0x428ae8: ecx = ebx; call [vt+0x160]
       const eax_6 = ebx.getRepairCost();
-      edi.vt6c(eax_6);           // 0x428aee..0x428af3: push eax; ecx = edi; call [vt+0x6c]
+      edi.spendMoney(eax_6);           // 0x428aee..0x428af3: push eax; ecx = edi; call [vt+0x6c]
       // 0x428af6..0x428aff: lea ecx,[ebp-0xc]; push ecx; ecx = [[ebp-4]] (world); call sub_43c150 (ret 4)
       // 0x428b04..0x428b06: mov ecx, eax; call sub_403430; 0x428b0b: push eax
       const eax_7 = this.field_0x8.copyGameTimeTo(var_c).getValue();

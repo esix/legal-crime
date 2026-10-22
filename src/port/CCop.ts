@@ -182,10 +182,10 @@ export class CCop extends CMobileObject {
               // 0x423d41..0x423d4a: ecx = ebx; call [vt+0x78]; test eax, eax; je 0x423d6c
               // 0x423d4c..0x423d58: ecx = ebx; call [vt+0x190]; test eax, eax; je 0x423d6c
               // 0x423d5a..0x423d66: ecx = ebx; call [vt+0x1b8]; test eax, eax; jne 0x423df4
-              if (ebx.vt7c(this.field_0x2c) &&
-                  !ebx.vt0() &&
-                  ebx.vt78() &&
-                  ebx.vt190() &&
+              if (ebx.isDistantFromCell(this.field_0x2c) &&
+                  !ebx.getKind() &&
+                  ebx.getOwner() &&
+                  ebx.getIllegalKind() &&
                   ebx.vt1b8()) {
                 // 0x423df4..0x423e02: push ebx; push 2; push dword [ebp-0x24]; ecx = this->field_0x40; call [vt+0x170]
                 this.field_0x40.vt170(this, 2, ebx);
@@ -193,7 +193,7 @@ export class CCop extends CMobileObject {
                 return this;                  // 0x423e18: ret (eax = this, 0x423e08)
               }
               // 0x423d6c..0x423d70: ecx = ebx; call [vt+0x130]; 0x423d76: mov edi, eax
-              const edi = ebx.vt130();
+              const edi = ebx.getFirstOccupant();
               if (edi) {                        // 0x423d78..0x423d7a: test edi, edi; je 0x423dbb
                 // 0x423d7c..0x423d88: ecx = edi; call [vt+0x11c]; test eax, eax; je 0x423dbb
                 if (edi.vt11c()) {

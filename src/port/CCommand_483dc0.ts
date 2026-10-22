@@ -133,7 +133,7 @@ export class CCommand_483dc0 extends CCommand_Id23 {
             // 0x428f42..0x428f4c: lea eax, [ebx+0x28]; [ebp-4] = eax; ecx = actor; call [vt+0x78]
             const eax_9 = this.field_0x28.getOwner();
             // 0x428f4f..0x428f55: push eax; ecx = [ebx+0x60] (area); call [vt+0x17c]
-            this.field_0x60.vt17c(eax_9);
+            this.field_0x60.removeCollectorEntry(eax_9);
             super.finishCommand();                  // 0x428f5b..0x428f5d: ecx = ebx; call sub_4286f0
             this.field_0x28.markForRemoval();   // 0x428f62..0x428f69: ecx = [[ebp-4]]; call [vt+0x1e8]
             // 0x428f6f..0x428f79: push 0xf; push dword [[ebp-4]]; ecx = [ebx+8]; call sub_43ae61

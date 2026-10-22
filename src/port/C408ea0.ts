@@ -72,10 +72,10 @@ export class C408ea0 {
       }
       if (this.field_0x8 !== 0) {                          // 0x408f33..0x408f37: cmp dword [ebx+0x8], 0x0; je 0x408f55
         if (esi !== 0) {                                  // 0x408f39..0x408f3b: test esi, esi; je 0x408f45
-          esi.vt7c(0);                       // 0x408f3d..0x408f42: push 0; push esi; call [[esi]+0x7c] (SetPalette)
+          esi.setPalette(0);                       // 0x408f3d..0x408f42: push 0; push esi; call [[esi]+0x7c] (SetPalette)
         }
         eax = this.field_0x8;                              // 0x408f45: mov eax, [ebx+0x8]
-        eax = eax.vt8();                       // 0x408f48..0x408f4b: push eax; call [[eax]+0x8] (Release)
+        eax = eax.release();                       // 0x408f48..0x408f4b: push eax; call [[eax]+0x8] (Release)
         this.field_0x8 = 0;                                // 0x408f4e: mov dword [ebx+0x8], 0x0
       }
       return eax;                                         // 0x408f55..0x408f58: eax = last Release result, or sub_407800 result
@@ -107,7 +107,7 @@ export class C408ea0 {
       const var_4 = G.data_477994.getDirectDraw();            // 0x408fae..0x408fb9: ecx = [0x477994]; call sub_407820; mov [ebp-0x4], eax
       const eax = this.field_0x8;                          // 0x408fbc: mov eax, [ebx+0x8]
       if (eax !== 0) {                                    // 0x408fbf..0x408fc1: test eax, eax; je 0x409049
-        var_c.vt7c(eax);                   // 0x408fc7..0x408fd0: push eax; push [ebp-0xc]; call [[ecx]+0x7c] (SetPalette)
+        var_c.setPalette(eax);                   // 0x408fc7..0x408fd0: push eax; push [ebp-0xc]; call [[ecx]+0x7c] (SetPalette)
         // 0x408fd3..0x408fe0: push 0x408; call sub_46a378 (operator new); add esp, 4; mov esi, eax
         // Heap LOGPALETTE (§12d): W32_LOGPALETTE (palVersion +0x0, palNumEntries +0x2, PALETTEENTRY[256] +0x4).
         // The 4 bytes 0x404..0x407 of the 0x408-byte block have no SDK field and are never accessed here.
@@ -122,7 +122,7 @@ export class C408ea0 {
         const ecx_9 = this.field_0x8;                      // 0x409016: mov ecx, [ebx+0x8]
         // 0x409009..0x40901c: lea ecx, [esi+0x4]; push ecx; push 0x100; push 0; push 0; push pal; call [[pal]+0x10] (GetEntries)
         // lpEntries = &esi->palPalEntry[0] (§12b: element 0 of the PALETTEENTRY array at +0x4).
-        ecx_9.vt10(0, 0, 0x100, elemPtr(esi.field_0x4, 0, 4));
+        ecx_9.getEntries(0, 0, 0x100, elemPtr(esi.field_0x4, 0, 4));
         const var_8 = CreatePalette(esi);                 // 0x40901f..0x409026: push esi; call [0x401f50] CreatePalette; mov [ebp-0x8], eax
         sub_46af0c(esi);                                  // 0x409029..0x40902a: push esi; call sub_46af0c (operator delete)
         GetNearestPaletteIndex(var_8, 0x24a374f);         // 0x40902f..0x409037: push 0x24a374f; push [ebp-0x8]; call [0x401f54] (result unused)

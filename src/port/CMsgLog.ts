@@ -35,7 +35,7 @@ export class CMsgLog {
         do {
           this.field_0x0.removeCurrent();    // 0x43c536..0x43c538: mov ecx, esi; call 0x41f670
           if (ebx !== 0) {              // 0x43c53d: test ebx, ebx; je 0x43c549
-            ebx.vt0(1);    // 0x43c541..0x43c547: push 1; mov ecx, ebx; call [[ebx]]
+            ebx.destroy(1);    // 0x43c541..0x43c547: push 1; mov ecx, ebx; call [[ebx]]
           }
           ebx = this.field_0x0.navigate(4); // 0x43c549..0x43c54d: push 4; mov ecx, esi; call 0x41f3c2
         } while (ebx !== 0);            // 0x43c554: test ebx, ebx; jne 0x43c536
@@ -77,7 +77,7 @@ export class CMsgLog {
           ebx = this.field_0x0.navigate(4); // 0x43c5e8..0x43c5ec: push 4; mov ecx, esi; call 0x41f3c2
           this.field_0x0.removeCurrent();    // 0x43c5f3..0x43c5f5: mov ecx, esi; call 0x41f670
           if (ebx !== 0) {              // 0x43c5fa: test ebx, ebx; je 0x43c606
-            ebx.vt0(1);    // 0x43c5fe..0x43c604: push 1; mov ecx, ebx; call [[ebx]]
+            ebx.destroy(1);    // 0x43c5fe..0x43c604: push 1; mov ecx, ebx; call [[ebx]]
           }
           // 0x43c606..0x43c608: mov ecx, esi; call 0x414d80; 0x43c60d: cmp ax, 0x14; jg 0x43c5e8 (signed 16-bit)
         } while (lo16s(this.field_0x0.getCount()) > 0x14);

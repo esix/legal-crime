@@ -131,9 +131,9 @@ export class CBlockBase extends CStaticObject {
     removeCollectorEntry(player: any): any {
       let eax: any = player.vt8();       // 0x41fd77..0x41fd7c: ecx = [ebp+8]; call [vt+0x8]
       const var_4 = this.field_0x4c;           // 0x41fd80..0x41fd85: lea ecx,[ebx+0x4c]; [ebp-4] = ecx
-      eax = var_4.vtc(eax);    // 0x41fd7f: push eax; 0x41fd88: call [vt+0xc] (contains, ret 4)
+      eax = var_4.containsObjectId(eax);    // 0x41fd7f: push eax; 0x41fd88: call [vt+0xc] (contains, ret 4)
       if (eax !== 0) {                        // 0x41fd8b..0x41fd8d: test eax, eax; je 0x41fd97
-        eax = var_4.vt8();       // 0x41fd8f..0x41fd94: ecx = [ebp-4]; call [vt+0x8] (remove cursor item)
+        eax = var_4.removeCurrent();       // 0x41fd8f..0x41fd94: ecx = [ebp-4]; call [vt+0x8] (remove cursor item)
       }
       return eax;                             // 0x41fd97..0x41fd9b: ret 4
     }
@@ -255,7 +255,7 @@ export class CBlockBase extends CStaticObject {
           // 0x41fff2..0x41fff6: cmp dword [ebp-0x2c], 0; je 0x420108
           // 0x41fffc..0x420006: ecx = [ebp-0x2c]; call [vt+0x54]; test eax, eax; je 0x420108
           if (var_2c === 0 || !var_2c.isAlive()) {
-            var_8.vt8();         // 0x420108..0x42010d: ecx = [ebp-8]; call [vt+0x8] (remove cursor item)
+            var_8.removeCurrent();         // 0x420108..0x42010d: ecx = [ebp-8]; call [vt+0x8] (remove cursor item)
             // 0x420110: jmp 0x4200ed
           } else {
             let skip: any = false;
@@ -543,7 +543,6 @@ export class CBlockBase extends CStaticObject {
 
     vt17c(...args: any[]): any { return (this as any).removeCollectorEntry(...args); }   // call sites not yet resolved
 
-    vt180(...args: any[]): any { return (this as any).onCollectorLost(...args); }   // call sites not yet resolved
 
     vt184(...args: any[]): any { return (this as any).onCollectorStarted(...args); }   // call sites not yet resolved
 

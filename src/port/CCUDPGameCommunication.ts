@@ -704,7 +704,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
       slot.vt84(reason);                          // 0x459bc4..0x459bcb: push dword [ebp+0xc]; mov ecx, esi; call [vt+0x84] (sub_45b660)
       // 0x459bd1..0x459bdb: push dword [ebx+0x2a8]; mov ecx, ebx; call [vt+0x50] (sub_458c70). The dword push of +0x2a8
       // is a char argument (decision X1).
-      let edi: any = ebx.vt50(ebx.field_0x2a8);   // 0x459bde: mov edi, eax
+      let edi: any = ebx.findSlotById(ebx.field_0x2a8);   // 0x459bde: mov edi, eax
       // 0x459be0..0x459be2: test edi, edi; je 0x459c2c
       // 0x459be4..0x459bee: mov ecx, edi; call [vt+0x58] (sub_45b520); test ax, ax; je 0x459c2c
       if (edi !== 0 && (edi.vt58() & 0xffff) !== 0) {

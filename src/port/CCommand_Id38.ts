@@ -19,7 +19,7 @@ export class CCommand_Id38 extends CCommand_Id23 {
       // 0x42ed1c..0x42ed26: eax = [ebp-8] + 0x28; ecx = [eax]; test ecx, ecx; [ebp-4] = eax
       const ecx = this.field_0x28;
       if (ecx) {                              // 0x42ed29: je 0x42edda
-        if (ecx.vt54()) {          // 0x42ed2f..0x42ed36: call [vt+0x54]; test eax, eax; je 0x42edda
+        if (ecx.isAlive()) {          // 0x42ed2f..0x42ed36: call [vt+0x54]; test eax, eax; je 0x42edda
           // 0x42ed3c..0x42ed49: ecx = [[ebp-4]]; call [vt+0x12c]; ebx = eax
           let ebx: any = this.field_0x28.getHostObject();
           // 0x42ed4b..0x42ed54: ecx = ebx; call [vt+0]; cmp eax, 5; je 0x42edda

@@ -78,7 +78,7 @@ export function sub_40d3a4(arg1) {
     var_98.field_0xc = 0x258;                              // 0x40d469: bottom = 0x258
     // 0x40d473..0x40d487: push 0x10; push &rect; push [ebp-0xbc]; push edx; push edi; push ebx;
     //                     call [[ebx]+0x1c] (IDirectDrawSurface::BltFast; DDBLTFAST_WAIT = 0x10; result unused)
-    ebx.vt1c(edi, edx, var_bc, var_98, 0x10);
+    ebx.bltFast(edi, edx, var_bc, var_98, 0x10);
     var_98.field_0x0 = arg1.field_0x900;                   // 0x40d490..0x40d496
     var_98.field_0x4 = arg1.field_0x904;                   // 0x40d49c..0x40d4a2
     var_98.field_0x8 = (arg1.field_0x900 + arg1.field_0x908) | 0;   // 0x40d4a8..0x40d4b4
@@ -163,7 +163,7 @@ export function sub_40d3a4(arg1) {
     }
     // 0x40d75f..0x40d778: push 0x10; push &rect; push [ebp-0xbc]; push esi; push [ebp-0x84]; push ebx;
     //                     call [[ebx]+0x1c] (IDirectDrawSurface::BltFast; result unused)
-    ebx.vt1c(var_84, esi, var_bc, var_98, 0x10);
+    ebx.bltFast(var_84, esi, var_bc, var_98, 0x10);
 
     // Locals shared by both redraw passes
     let var_a8;                                            // [ebp-0xa8] toggle (dword compared, low byte xor'ed)

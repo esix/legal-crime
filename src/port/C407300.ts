@@ -68,10 +68,10 @@ export class C407300 {
       }
       if (this.field_0x8 !== 0) {                          // 0x4073d1..0x4073d5: cmp dword [ebx+0x8], 0x0; je 0x4073f3
         if (esi !== 0) {                                  // 0x4073d7..0x4073d9: test esi, esi; je 0x4073e3
-          esi.vt7c(0);                       // 0x4073db..0x4073e0: push 0; push esi; call [[esi]+0x7c] (SetPalette)
+          esi.setPalette(0);                       // 0x4073db..0x4073e0: push 0; push esi; call [[esi]+0x7c] (SetPalette)
         }
         eax = this.field_0x8;                              // 0x4073e3: mov eax, [ebx+0x8]
-        eax = eax.vt8();                       // 0x4073e6..0x4073e9: push eax; call [[eax]+0x8] (Release)
+        eax = eax.release();                       // 0x4073e6..0x4073e9: push eax; call [[eax]+0x8] (Release)
         this.field_0x8 = 0;                                // 0x4073ec: mov dword [ebx+0x8], 0x0
       }
       return eax;                                         // 0x4073f3..0x4073f6: eax = last Release result, or sub_407800 result
@@ -103,7 +103,7 @@ export class C407300 {
       const var_4 = G.data_477994.getDirectDraw();            // 0x407448..0x407453: ecx = [0x477994]; call sub_407820; mov [ebp-0x4], eax
       const eax = this.field_0x8;                          // 0x407456: mov eax, [ebx+0x8]
       if (eax !== 0) {                                    // 0x407459..0x40745b: test eax, eax; je 0x4074e3
-        var_c.vt7c(eax);                   // 0x407461..0x40746a: push eax; push [ebp-0xc]; call [[ecx]+0x7c] (SetPalette)
+        var_c.setPalette(eax);                   // 0x407461..0x40746a: push eax; push [ebp-0xc]; call [[ecx]+0x7c] (SetPalette)
         // 0x40746d..0x40747a: push 0x408; call sub_46a378 (operator new); add esp, 4; mov esi, eax.
         // The block is a LOGPALETTE (§12d, _layouts_extra.json W32_LOGPALETTE, 256 entries = 0x404 bytes). The 4 bytes
         // past palPalEntry[255] have no SDK field and are not represented. The heap contents are uninitialised in the
@@ -119,7 +119,7 @@ export class C407300 {
         const ecx_9 = this.field_0x8;                      // 0x4074b0: mov ecx, [ebx+0x8]
         // 0x4074a3..0x4074b6: lea ecx, [esi+0x4]; push ecx; push 0x100; push 0; push 0; push pal; call [[pal]+0x10] (GetEntries)
         // &esi->palPalEntry is an interior pointer into the struct (§12b fieldPtr).
-        ecx_9.vt10(0, 0, 0x100, fieldPtr(esi, 0x4));
+        ecx_9.getEntries(0, 0, 0x100, fieldPtr(esi, 0x4));
         const var_8 = CreatePalette(esi);                 // 0x4074b9..0x4074c0: push esi; call [0x401f50] CreatePalette; mov [ebp-0x8], eax
         sub_46af0c(esi);                                  // 0x4074c3..0x4074c4: push esi; call sub_46af0c (operator delete)
         GetNearestPaletteIndex(var_8, 0x24a374f);         // 0x4074c9..0x4074d1: push 0x24a374f; push [ebp-0x8]; call [0x401f54] (result unused)

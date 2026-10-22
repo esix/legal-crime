@@ -27,7 +27,7 @@ export class CObjList444920 {
         do {
           this.field_0x0.removeCurrent();        // 0x44494c..0x44494e: mov ecx, esi; call sub_41f670
           if (ebx !== 0) {                  // 0x444953..0x444955: test ebx, ebx; je 0x44495f
-            ebx.vt0(0x1);      // 0x444957..0x44495d: push 1; mov ecx, ebx; call [vt+0] (deleting dtor)
+            ebx.destroy(0x1);      // 0x444957..0x44495d: push 1; mov ecx, ebx; call [vt+0] (deleting dtor)
           }
           ebx = this.field_0x0.navigate(0x4); // 0x44495f..0x444968: push 4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
         } while (ebx !== 0);                // 0x44496a..0x44496c: test ebx, ebx; jne 0x44494c
@@ -47,7 +47,7 @@ export class CObjList444920 {
         do {
           this.field_0x0.removeCurrent();        // 0x4449c6..0x4449c8: mov ecx, esi; call sub_41f670
           if (ebx !== 0) {                  // 0x4449cd..0x4449cf: test ebx, ebx; je 0x4449d9
-            ebx.vt0(0x1);      // 0x4449d1..0x4449d7: push 1; mov ecx, ebx; call [vt+0] (deleting dtor)
+            ebx.destroy(0x1);      // 0x4449d1..0x4449d7: push 1; mov ecx, ebx; call [vt+0] (deleting dtor)
           }
           ebx = this.field_0x0.navigate(0x4); // 0x4449d9..0x4449e2: push 4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
           eax = ebx;

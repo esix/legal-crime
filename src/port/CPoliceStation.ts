@@ -236,7 +236,7 @@ export class CPoliceStation extends CStaticObject {
         const eax_3 = this.field_0x8.getCellObjectId(pack16(var_2c, var_2a));   // one packed slot (§7a)
         // 0x429f3b..0x429f43: push eax; ecx = world; call [world.vt+4]
         const world = this.field_0x8;
-        const esi = world.vt4(eax_3);
+        const esi = world.getObjectById(eax_3);
         let ebx_3: any = zeroInit(sub_46a378(0x5c), 'CCommandEx_480b1c');             // 0x429f48: operator new(0x5c); decision X2 (ctor sub_423eb0 = CCommandEx_480b1c)
         if (ebx_3) {                              // 0x429f54: test ebx, ebx
           // 0x429f58..0x429f63: push [ebp+8]; push esi; push [this+8]; ecx = ebx

@@ -234,7 +234,7 @@ export function sub_418f07(arg1) {
   const ebx = arg1;                                     // 0x418f0c: mov ebx, ecx
   let ecx = ebx.field_0x0;                              // 0x418f0e: mov ecx, [ebx]
   // 0x418f10..0x418f13: push ecx; mov ecx, [ecx]; call [ecx+0x6c] (IDirectDrawSurface::Restore, slot 27)
-  let esi = ecx.vt6c();                      // 0x418f16: mov esi, eax
+  let esi = ecx.restore();                      // 0x418f16: mov esi, eax
   if (esi === 0) {                                      // 0x418f18..0x418f1a: test esi, esi; jne 0x418f32
     ecx = ebx.field_0x4;                                // 0x418f1c: mov ecx, [ebx+0x4]
     esi = ecx.vt6c();                        // 0x418f1f..0x418f25: push ecx; mov ecx, [ecx]; call [ecx+0x6c]; mov esi, eax

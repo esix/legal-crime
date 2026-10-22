@@ -910,7 +910,7 @@ export class CApp {
     /** Releases the IDirectSound object (+0xe4). */
     releaseDirectSound(): any {
         const eax = this.field_0xe4;                         // 0x41a4d6: mov eax, [ebx+0xe4]
-        const eax_2 = eax.vt8();                 // 0x41a4dc..0x41a4df: push eax; mov eax, [eax]; call [eax+0x8] (IUnknown::Release)
+        const eax_2 = eax.release();                 // 0x41a4dc..0x41a4df: push eax; mov eax, [eax]; call [eax+0x8] (IUnknown::Release)
         this.field_0xe4 = 0;                                 // 0x41a4e2: mov dword [ebx+0xe4], 0
         return eax_2;                                       // 0x41a4ee: ret (eax = Release result)
     }
@@ -1401,7 +1401,7 @@ export class CApp {
                     break dflt;
                 }
                 // 0x41ae79..0x41ae80: push ebx; mov ecx, [esi+4]; push ecx; mov ecx, [ecx]; call [ecx+0x7c]
-                this.field_0x4.vt7c(ebx);  // IDirectDrawSurface::SetPalette(0)
+                this.field_0x4.setPalette(ebx);  // IDirectDrawSurface::SetPalette(0)
                 break dflt;                                 // 0x41ae83: jmp 0x41bba9
             }
             if (msg === 0x1) {                               // WM_CREATE → 0x41bba9
@@ -4216,9 +4216,9 @@ export function sub_41d8f0(ecx: any) {
 export function sub_41e080(ecx: any) {
     const ebx = ecx;                                    // 0x41e085: mov ebx, ecx
     // 0x41e087..0x41e08d: mov ecx, [ebx+4]; push ecx; mov ecx, [ecx]; call [ecx+0x6c] (IDirectDrawSurface::Restore)
-    const esi = ebx.field_0x4.vt6c();   // 0x41e090: mov esi, eax
+    const esi = ebx.field_0x4.restore();   // 0x41e090: mov esi, eax
     // 0x41e092..0x41e09a: push 0; mov ecx, [ebx+4]; push ecx; mov ecx, [ecx]; call [ecx+0x7c] (SetPalette(NULL))
-    ebx.field_0x4.vt7c(0);
+    ebx.field_0x4.setPalette(0);
     if (esi !== 0) {                                    // 0x41e09d..0x41e09f: test esi, esi; jne 0x41e137
         return esi;                                     // 0x41e137: mov eax, esi
     }

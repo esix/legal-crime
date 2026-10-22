@@ -213,7 +213,7 @@ export class C45fd50 {
                   // 0x4600df..0x4600e9: call [vt+0x78]; cmp eax, [ebp-0x5c]; jne 0x460104
                   // 0x4600eb..0x4600f3: call [vt+0x0]; test eax, eax; jne 0x460104
                   // 0x4600f5..0x460101: call [vt+0x1cc]; test eax, eax; jne 0x460104
-                  if (ebx.getOwner() === var_5c && ebx.vt0() === 0 && ebx.vt1cc() === 0) {
+                  if (ebx.getOwner() === var_5c && ebx.getKind() === 0 && ebx.vt1cc() === 0) {
                     edi = (edi + 1) | 0;                  // 0x460103: inc edi
                   }
                   ebx = esi.seek(5, 0);       // 0x460104..0x46010e: push 0; push 5; ecx = esi; call [edx]; mov ebx, eax
@@ -230,16 +230,16 @@ export class C45fd50 {
               let edi: any = 0;                                // 0x45fefa: mov edi, eax (eax = 0 from 0x45fe04)
               // 0x45fefc..0x45ff03: push eax (0); push 4; push eax (0); ecx = s0; call sub_43aef0 (ret 4)
               const esi = world.getCategoryList(0);              // 0x45ff08: mov esi, eax
-              let ebx: any = esi.vt0(4, 0);       // 0x45ff0a..0x45ff10: call [edx]; mov ebx, eax
+              let ebx: any = esi.seek(4, 0);       // 0x45ff0a..0x45ff10: call [edx]; mov ebx, eax
               if (ebx !== 0) {                            // 0x45ff12..0x45ff14: test ebx, ebx; jne 0x460119
                 do {
                   // 0x460119..0x460123: call [vt+0x78]; cmp eax, [ebp-0x5c]; jne 0x46013e
                   // 0x460125..0x46012d: call [vt+0x0]; test eax, eax; jne 0x46013e
                   // 0x46012f..0x46013b: call [vt+0x1cc]; test eax, eax; je 0x46013e
-                  if (ebx.vt78() === var_5c && ebx.vt0() === 0 && ebx.vt1cc() !== 0) {
+                  if (ebx.getOwner() === var_5c && ebx.getKind() === 0 && ebx.vt1cc() !== 0) {
                     edi = (edi + 1) | 0;                  // 0x46013d: inc edi
                   }
-                  ebx = esi.vt0(5, 0);       // 0x46013e..0x460148: push 0; push 5; ecx = esi; call [edx]; mov ebx, eax
+                  ebx = esi.seek(5, 0);       // 0x46013e..0x460148: push 0; push 5; ecx = esi; call [edx]; mov ebx, eax
                 } while (ebx !== 0);                      // 0x46014a..0x46014c: test ebx, ebx; jne 0x460119
                 // 0x46014e: jmp 0x45ff1a
               }
@@ -410,7 +410,7 @@ export function sub_460450(arg1: any) {
   const ebx = arg1;                                   // 0x460455: mov ebx, ecx
   const ecx = ebx.field_0x0;                          // 0x460457: mov ecx, [ebx]
   // 0x460459..0x46045c: push ecx; mov ecx, [ecx]; call [ecx+0x6c] (IDirectDrawSurface::Restore; IsLost is +0x60) — no NULL check
-  const esi = ecx.vt6c();                  // 0x46045f: mov esi, eax
+  const esi = ecx.restore();                  // 0x46045f: mov esi, eax
   if (esi === 0) {                                    // 0x460461..0x460463: test esi, esi; jne 0x46046c
     ebx.loadSurface();                                  // 0x460465..0x460467: mov ecx, ebx; call sub_460206
   }

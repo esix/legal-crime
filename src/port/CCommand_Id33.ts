@@ -53,7 +53,7 @@ export class CCommand_Id33 extends CCommandEx {
       // 0x445d0b..0x445d16: push ecx (0); push 4; push 0xd; ecx = [[ebp-0x14]+8] (world); call sub_43aef0 (ret 4;
       // the 4 and 0 stay on the stack for the iterator call below, _abi.md §8: sub_445cf1 0x445d21)
       const esi = this.field_0x8.getCategoryList(0xd);   // 0x445d1b: mov esi, eax
-      let ebx: any = esi.vt0(4, 0);   // 0x445d1d..0x445d23: ecx = esi; call [edx]; mov ebx, eax
+      let ebx: any = esi.seek(4, 0);   // 0x445d1d..0x445d23: ecx = esi; call [edx]; mov ebx, eax
       if (ebx === 0) {                        // 0x445d25..0x445d27: test ebx, ebx; jne 0x445d33
         return var_10;                        // 0x445d29: mov eax, [ebp-0x10]
       }
@@ -70,7 +70,7 @@ export class CCommand_Id33 extends CCommandEx {
           var_8 = toFloat32(fromDouble(var_c)); // 0x445d57..0x445d5a: fld dword [ebp-0xc]; fstp dword [ebp-8]
           var_10 = ebx;                       // 0x445d5d: mov [ebp-0x10], ebx
         }
-        ebx = esi.vt0(5, 0);     // 0x445d60..0x445d6a: push 0; push 5; ecx = esi; call [edx]; mov ebx, eax
+        ebx = esi.seek(5, 0);     // 0x445d60..0x445d6a: push 0; push 5; ecx = esi; call [edx]; mov ebx, eax
       } while (ebx !== 0);                    // 0x445d6c..0x445d6e: test ebx, ebx; jne 0x445d39
       return var_10;                          // 0x445d70: jmp 0x445d29; 0x445d29: mov eax, [ebp-0x10]
     }
@@ -92,7 +92,7 @@ export class CCommand_Id33 extends CCommandEx {
           return 1;                           // 0x445fb3: mov eax, 1
         }
         // 0x445da8..0x445dac: ecx = eax; call [vt+0x54]
-        if (!eax_1.vt54()) {     // 0x445daf..0x445db1: test eax, eax; je 0x445fb3
+        if (!eax_1.isAlive()) {     // 0x445daf..0x445db1: test eax, eax; je 0x445fb3
           return 1;                           // 0x445fb3
         }
         if (this.field_0x1c[0] !== 0) {        // 0x445db7..0x445dbd: ecx = [esi+0x1c]; cmp dword [ecx], 0; je 0x445ea8
@@ -110,7 +110,7 @@ export class CCommand_Id33 extends CCommandEx {
           if (var_c !== 0) {                  // 0x445e08: je 0x445e24 (ZF from neg ecx)
             if (var_24 === 0) {               // 0x445e0a..0x445e0e: cmp dword [ebp-0x24], 0; jne 0x445e24
               // 0x445e10..0x445e16: push 0x26; ecx = ebx; call [vt+0xbc]
-              if (!ebx.vtbc(0x26)) {   // 0x445e1c..0x445e1e: test eax, eax; je 0x445fb3
+              if (!ebx.spendFavoursFor(0x26)) {   // 0x445e1c..0x445e1e: test eax, eax; je 0x445fb3
                 return 1;                     // 0x445fb3
               }
             }
@@ -118,7 +118,7 @@ export class CCommand_Id33 extends CCommandEx {
           if (var_c !== 0) {                  // 0x445e24..0x445e28: cmp dword [ebp-0xc], 0; je 0x445e44
             if (var_24 === 1) {               // 0x445e2a..0x445e2e: cmp dword [ebp-0x24], 1; jne 0x445e44
               // 0x445e30..0x445e36: push 0x2b; ecx = ebx; call [vt+0xbc]
-              if (!ebx.vtbc(0x2b)) {   // 0x445e3c..0x445e3e: test eax, eax; je 0x445fb3
+              if (!ebx.spendFavoursFor(0x2b)) {   // 0x445e3c..0x445e3e: test eax, eax; je 0x445fb3
                 return 1;                     // 0x445fb3
               }
             }
@@ -126,7 +126,7 @@ export class CCommand_Id33 extends CCommandEx {
           if (var_c !== 0) {                  // 0x445e44..0x445e48: cmp dword [ebp-0xc], 0; je 0x445e64
             if (var_24 === 2) {               // 0x445e4a..0x445e4e: cmp dword [ebp-0x24], 2; jne 0x445e64
               // 0x445e50..0x445e56: push 0x2f; ecx = ebx; call [vt+0xbc]
-              if (!ebx.vtbc(0x2f)) {   // 0x445e5c..0x445e5e: test eax, eax; je 0x445fb3
+              if (!ebx.spendFavoursFor(0x2f)) {   // 0x445e5c..0x445e5e: test eax, eax; je 0x445fb3
                 return 1;                     // 0x445fb3
               }
             }
@@ -134,7 +134,7 @@ export class CCommand_Id33 extends CCommandEx {
           if (var_28 === 1) {                 // 0x445e64..0x445e6c: mov ecx, 1; cmp [ebp-0x28], ecx; jne 0x445e88
             if (var_24 === 0) {               // 0x445e6e..0x445e72: cmp dword [ebp-0x24], 0; jne 0x445e88
               // 0x445e74..0x445e7a: push 0x32; ecx = ebx; call [vt+0xbc]
-              if (!ebx.vtbc(0x32)) {   // 0x445e80..0x445e82: test eax, eax; je 0x445fb3
+              if (!ebx.spendFavoursFor(0x32)) {   // 0x445e80..0x445e82: test eax, eax; je 0x445fb3
                 return 1;                     // 0x445fb3
               }
             }
@@ -142,7 +142,7 @@ export class CCommand_Id33 extends CCommandEx {
           if (var_28 === 1) {                 // 0x445e88..0x445e8c: cmp dword [ebp-0x28], 1; jne 0x445ea8
             if (var_24 === 1) {               // 0x445e8e..0x445e92: cmp dword [ebp-0x24], 1; jne 0x445ea8
               // 0x445e94..0x445e9a: push 0x35; ecx = ebx; call [vt+0xbc]
-              if (!ebx.vtbc(0x35)) {   // 0x445ea0..0x445ea2: test eax, eax; je 0x445fb3
+              if (!ebx.spendFavoursFor(0x35)) {   // 0x445ea0..0x445ea2: test eax, eax; je 0x445fb3
                 return 1;                     // 0x445fb3
               }
             }

@@ -104,10 +104,10 @@ export class C43c7f0 {
       }
       if (this.field_0xc !== 0) {                          // 0x43c8ec..0x43c8f0: cmp dword [ebx+0xc], 0x0; je 0x43c90e
         if (esi !== 0) {                                  // 0x43c8f2..0x43c8f4: test esi, esi; je 0x43c8fe
-          esi.vt7c(0);                       // 0x43c8f6..0x43c8fb: push 0; push esi; call [[esi]+0x7c] (SetPalette)
+          esi.setPalette(0);                       // 0x43c8f6..0x43c8fb: push 0; push esi; call [[esi]+0x7c] (SetPalette)
         }
         const eax = this.field_0xc;                        // 0x43c8fe: mov eax, [ebx+0xc]
-        eax.vt8();                             // 0x43c901..0x43c904: push eax; call [[eax]+0x8] (Release)
+        eax.release();                             // 0x43c901..0x43c904: push eax; call [[eax]+0x8] (Release)
         this.field_0xc = 0;                                // 0x43c907: mov dword [ebx+0xc], 0x0
       }
       sub_408be2(1, 1);                                   // 0x43c90e..0x43c912: push 0x1; push 0x1; call sub_408be2 (popped @0x43c927)
@@ -178,7 +178,7 @@ export class C43c7f0 {
       const esi = G.data_477994.getDirectDraw();              // 0x43cae6..0x43caf1: ecx = [0x477994]; call sub_407820; mov esi, eax
       const ecx = this.field_0xc;                          // 0x43caf3: mov ecx, [ebx+0xc]
       if (ecx !== 0) {                                    // 0x43caf6..0x43caf8: test ecx, ecx; je 0x43cb89
-        var_8.vt7c(ecx);                   // 0x43cafe..0x43cb07: push ecx; push [ebp-0x8]; call [[ecx]+0x7c] (SetPalette)
+        var_8.setPalette(ecx);                   // 0x43cafe..0x43cb07: push ecx; push [ebp-0x8]; call [[ecx]+0x7c] (SetPalette)
         // 0x43cb0a..0x43cb17: push 0x408; call sub_46a378 (operator new); add esp, 4; mov edi, eax
         // Heap LOGPALETTE (§12d): W32_LOGPALETTE (palVersion +0x0, palNumEntries +0x2, PALETTEENTRY[256] +0x4).
         // The 4 bytes 0x404..0x407 of the 0x408-byte block have no SDK field and are never accessed here.
@@ -194,7 +194,7 @@ export class C43c7f0 {
         const ecx_12 = this.field_0xc;                     // 0x43cb56: mov ecx, [ebx+0xc]
         // 0x43cb49..0x43cb5c: lea ecx, [edi+0x4]; push ecx; push 0x100; push 0; push 0; push pal; call [[pal]+0x10] (GetEntries)
         // lpEntries = &edi->palPalEntry[0] (§12b: element 0 of the PALETTEENTRY array at +0x4).
-        ecx_12.vt10(0, 0, 0x100, elemPtr(edi.field_0x4, 0, 4));
+        ecx_12.getEntries(0, 0, 0x100, elemPtr(edi.field_0x4, 0, 4));
         const var_4 = CreatePalette(edi);                 // 0x43cb5f..0x43cb66: push edi; call [0x401f50] CreatePalette; mov [ebp-0x4], eax
         sub_46af0c(edi);                                  // 0x43cb69..0x43cb6a: push edi; call sub_46af0c (operator delete)
         GetNearestPaletteIndex(var_4, 0x24a374f);         // 0x43cb6f..0x43cb77: push 0x24a374f; push [ebp-0x4]; call [0x401f54] (result unused)
@@ -946,13 +946,13 @@ const DDERR_WASSTILLDRAWING = 0x8876021c | 0;        // sub_43ccd0 0x43d52f: cmp
 export function sub_43dd22(arg1: any) {
   const ebx = arg1;                                   // 0x43dd27: mov ebx, ecx
   let ecx: any = ebx.field_0x0;                            // 0x43dd29: mov ecx, [ebx]
-  let esi: any = ecx.vt6c();                    // 0x43dd2b..0x43dd31: push ecx; call [[ecx]+0x6c] (Restore); mov esi, eax
+  let esi: any = ecx.restore();                    // 0x43dd2b..0x43dd31: push ecx; call [[ecx]+0x6c] (Restore); mov esi, eax
   if (esi === 0) {                                    // 0x43dd33..0x43dd35: test esi, esi; jne 0x43dd5c
     ecx = ebx.field_0x4;                              // 0x43dd37: mov ecx, [ebx+0x4]
-    esi = ecx.vt6c();                      // 0x43dd3a..0x43dd40: push ecx; call [[ecx]+0x6c] (Restore); mov esi, eax
+    esi = ecx.restore();                      // 0x43dd3a..0x43dd40: push ecx; call [[ecx]+0x6c] (Restore); mov esi, eax
     if (esi === 0) {                                  // 0x43dd42..0x43dd44: test esi, esi; jne 0x43dd5c
       ecx = ebx.field_0x8;                            // 0x43dd46: mov ecx, [ebx+0x8]
-      esi = ecx.vt6c();                    // 0x43dd49..0x43dd4f: push ecx; call [[ecx]+0x6c] (Restore); mov esi, eax
+      esi = ecx.restore();                    // 0x43dd49..0x43dd4f: push ecx; call [[ecx]+0x6c] (Restore); mov esi, eax
       if (esi === 0) {                                // 0x43dd51..0x43dd53: test esi, esi; jne 0x43dd5c
         ebx.loadSurfaces();                              // 0x43dd55..0x43dd57: mov ecx, ebx; call sub_43cab5 (result unused)
       }

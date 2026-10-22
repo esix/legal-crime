@@ -41,7 +41,7 @@ export class CAppSub68 {
         do {
           this.field_0x0.removeCurrent();        // 0x43e0e6..0x43e0e8: mov ecx, esi; call sub_41f670
           if (ebx !== 0) {                  // 0x43e0ed..0x43e0ef: test ebx, ebx; je 0x43e0f9
-            ebx.vt0(0x1);      // 0x43e0f1..0x43e0f7: push 1; mov ecx, ebx; call [vt+0] (deleting dtor)
+            ebx.destroy(0x1);      // 0x43e0f1..0x43e0f7: push 1; mov ecx, ebx; call [vt+0] (deleting dtor)
           }
           ebx = this.field_0x0.navigate(0x4); // 0x43e0f9..0x43e102: push 4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
         } while (ebx !== 0);                // 0x43e104..0x43e106: test ebx, ebx; jne 0x43e0e6
@@ -317,7 +317,7 @@ export function sub_43e465(arg1: any, arg2: any) {
         const ax = var_10.insertItem(0x8, ebx);
         if ((ax & 0xffff) !== 0x1) {    // 0x43e4a6..0x43e4aa: cmp ax, 1; je 0x43e4b8
           if (ebx !== 0) {              // 0x43e4ac..0x43e4ae: test ebx, ebx; je 0x43e4b8
-            ebx.vt0(0x1);  // 0x43e4b0..0x43e4b6: push 1; mov ecx, ebx; call [vt+0] (deleting dtor)
+            ebx.destroy(0x1);  // 0x43e4b0..0x43e4b6: push 1; mov ecx, ebx; call [vt+0] (deleting dtor)
           }
         }
         ebx = esi.field_0x0.navigate(0x4); // 0x43e4b8..0x43e4c1: push 4; mov ecx, esi; call sub_41f3c2; mov ebx, eax

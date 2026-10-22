@@ -412,11 +412,11 @@ export function sub_426894(arg1) {
   const ebx = arg1;                                   // 0x426899: mov ebx, ecx
   let ecx = ebx.field_0x0;                            // 0x42689b: mov ecx, [ebx]
   // 0x42689d..0x4268a0: push ecx; mov ecx, [ecx]; call [ecx+0x6c] (IDirectDrawSurface::Restore)
-  let esi = ecx.vt6c();                    // 0x4268a3: mov esi, eax
+  let esi = ecx.restore();                    // 0x4268a3: mov esi, eax
   if (esi === 0) {                                    // 0x4268a5..0x4268a7: test esi, esi; jne 0x4268bf
     ecx = ebx.field_0x4;                              // 0x4268a9: mov ecx, [ebx+0x4]
     // 0x4268ac..0x4268af: push ecx; mov ecx, [ecx]; call [ecx+0x6c] (IDirectDrawSurface::Restore)
-    esi = ecx.vt6c();                      // 0x4268b2: mov esi, eax
+    esi = ecx.restore();                      // 0x4268b2: mov esi, eax
     if (esi === 0) {                                  // 0x4268b4..0x4268b6: test esi, esi; jne 0x4268bf
       sub_424ab6(ebx);                                // 0x4268b8..0x4268ba: mov ecx, ebx; call sub_424ab6
     }

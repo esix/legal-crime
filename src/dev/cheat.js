@@ -271,7 +271,7 @@ function revealPass(quiet) {
         for (let x = 0; x < W; x++) {
             const pos = pack16(x, y);
             if (!world.isCellInMapBounds(pos)) continue;                              // 0x42ac9f..0x42acaf
-            const obj = world.vt4(world.getCellObjectId(pos));       // 0x42acb5..0x42acd0
+            const obj = world.getObjectById(world.getCellObjectId(pos));       // 0x42acb5..0x42acd0
             if (!obj) continue;
             touch(obj);                                                         // 0x42acf1..0x42acff
             touch(obj.vt130());                                      // 0x42ad4f..0x42ad88

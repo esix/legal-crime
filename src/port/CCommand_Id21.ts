@@ -30,7 +30,7 @@ export class CCommand_Id21 extends CCommand {
         if (var_58 === 0) {                   // 0x427087/0x42708e: cmp dword [ebp-0x58], 0; je 0x4273df
           return 1;                           // 0x4273df: mov eax, 1
         }
-        if (!var_58.vt54()) {   // 0x427094..0x42709e: ecx = [ebp-0x58]; call [vt+0x54]; test eax, eax; je 0x4273df
+        if (!var_58.isAlive()) {   // 0x427094..0x42709e: ecx = [ebp-0x58]; call [vt+0x54]; test eax, eax; je 0x4273df
           return 1;
         }
         if (!this.field_0x28) {                // 0x4270a4..0x4270ab: ecx = [[ebp-0x34]]; test ecx, ecx; je 0x4273df
@@ -57,9 +57,9 @@ export class CCommand_Id21 extends CCommand {
         // 0x427118..0x42711f: lea eax, [ebp-0x44]; push eax; lea ecx, [edi+0x34]; call sub_420a90
         this.field_0x34.setValueAndCopyTo(var_44, var_48.setValue(eax_2).field_0x0);
         // 0x427124..0x427130: push dword [[ebp-0x2c]] (index); ecx = [[ebp-0x34]] (target); call [vt+0x180]
-        const eax_3 = this.field_0x28.vt180(this.field_0x2c);
+        const eax_3 = this.field_0x28.getPriceOfType(this.field_0x2c);
         // 0x427136..0x42713c: push eax; ecx = [ebp-0x58] (player); call [vt+0x70]
-        if (!var_58.vt70(eax_3)) {   // 0x42713f..0x427141: test eax, eax; je 0x42741e
+        if (!var_58.canAfford(eax_3)) {   // 0x42713f..0x427141: test eax, eax; je 0x42741e
           // 0x42741e..0x427429: ecx = world; call sub_43c184; cmp eax, [ebp-0x58]; jne 0x4273df
           if (this.field_0x8.getLocalPlayer() === var_58) {
             // 0x42742b..0x427434: push 1; push 0x19; ecx = 0x4a0cc0; call sub_467000 (string table)
@@ -78,49 +78,49 @@ export class CCommand_Id21 extends CCommand {
         }
         // 0x427169..0x427197: [..+0x481810] == 0 && sub_4212c2(idx) == 1 && player->vt[0xbc](0x23) != 0 → 0x427311
         if (!take && ro_i32(0x481810 + Math.imul(this.field_0x2c, 0x30)) === 0 && sub_4212c2(this.field_0x2c) === 1) {
-          if (var_58.vtbc(0x23)) {   // 0x427188..0x427197: push 0x23; ecx = [ebp-0x58]; call [vt+0xbc]; test; jne
+          if (var_58.spendFavoursFor(0x23)) {   // 0x427188..0x427197: push 0x23; ecx = [ebp-0x58]; call [vt+0xbc]; test; jne
             take = true;
           }
         }
         // 0x42719d..0x4271cb: [..+0x481810] == 0 && sub_4212c2(idx) == 2 && player->vt[0xbc](0x28) != 0 → 0x427311
         if (!take && ro_i32(0x481810 + Math.imul(this.field_0x2c, 0x30)) === 0 && sub_4212c2(this.field_0x2c) === 2) {
-          if (var_58.vtbc(0x28)) {   // 0x4271bc..0x4271cb
+          if (var_58.spendFavoursFor(0x28)) {   // 0x4271bc..0x4271cb
             take = true;
           }
         }
         // 0x4271d1..0x427202: [..+0x481810] == 1 (ebx = 1) && sub_4212c2(idx) == 0 && player->vt[0xbc](0x25) != 0
         if (!take && ro_i32(0x481810 + Math.imul(this.field_0x2c, 0x30)) === 1 && sub_4212c2(this.field_0x2c) === 0) {
-          if (var_58.vtbc(0x25)) {   // 0x4271f3..0x427202
+          if (var_58.spendFavoursFor(0x25)) {   // 0x4271f3..0x427202
             take = true;
           }
         }
         // 0x427208..0x427234: [..+0x481810] == 1 && sub_4212c2(idx) == 1 && player->vt[0xbc](0x2a) != 0
         if (!take && ro_i32(0x481810 + Math.imul(this.field_0x2c, 0x30)) === 1 && sub_4212c2(this.field_0x2c) === 1) {
-          if (var_58.vtbc(0x2a)) {   // 0x427225..0x427234
+          if (var_58.spendFavoursFor(0x2a)) {   // 0x427225..0x427234
             take = true;
           }
         }
         // 0x42723a..0x427267: [..+0x481810] == 1 && sub_4212c2(idx) == 2 && player->vt[0xbc](0x30) != 0
         if (!take && ro_i32(0x481810 + Math.imul(this.field_0x2c, 0x30)) === 1 && sub_4212c2(this.field_0x2c) === 2) {
-          if (var_58.vtbc(0x30)) {   // 0x427258..0x427267
+          if (var_58.spendFavoursFor(0x30)) {   // 0x427258..0x427267
             take = true;
           }
         }
         // 0x42726d..0x42729e: [..+0x481810] == 2 (esi = 2) && sub_4212c2(idx) == 0 && player->vt[0xbc](0x2e) != 0
         if (!take && ro_i32(0x481810 + Math.imul(this.field_0x2c, 0x30)) === 2 && sub_4212c2(this.field_0x2c) === 0) {
-          if (var_58.vtbc(0x2e)) {   // 0x42728f..0x42729e
+          if (var_58.spendFavoursFor(0x2e)) {   // 0x42728f..0x42729e
             take = true;
           }
         }
         // 0x4272a0..0x4272cc: [..+0x481810] == 2 && sub_4212c2(idx) == 1 && player->vt[0xbc](0x33) != 0
         if (!take && ro_i32(0x481810 + Math.imul(this.field_0x2c, 0x30)) === 2 && sub_4212c2(this.field_0x2c) === 1) {
-          if (var_58.vtbc(0x33)) {   // 0x4272bd..0x4272cc
+          if (var_58.spendFavoursFor(0x33)) {   // 0x4272bd..0x4272cc
             take = true;
           }
         }
         // 0x4272ce..0x4272fa: [..+0x481810] == 2 && sub_4212c2(idx) == 2 && player->vt[0xbc](0x1f) != 0
         if (!take && ro_i32(0x481810 + Math.imul(this.field_0x2c, 0x30)) === 2 && sub_4212c2(this.field_0x2c) === 2) {
-          if (var_58.vtbc(0x1f)) {   // 0x4272eb..0x4272fa
+          if (var_58.spendFavoursFor(0x1f)) {   // 0x4272eb..0x4272fa
             take = true;
           }
         }
@@ -139,8 +139,8 @@ export class CCommand_Id21 extends CCommand {
           }
         }
         // 0x427311: 0x427311..0x42731d: push dword [[ebp-0x2c]]; ecx = [[ebp-0x34]]; call [vt+0x180]
-        const eax_4 = this.field_0x28.vt180(this.field_0x2c);
-        var_58.vt6c(eax_4);   // 0x427323..0x427329: push eax; ecx = [ebp-0x58]; call [vt+0x6c]
+        const eax_4 = this.field_0x28.getPriceOfType(this.field_0x2c);
+        var_58.spendMoney(eax_4);   // 0x427323..0x427329: push eax; ecx = [ebp-0x58]; call [vt+0x6c]
         this.field_0x28.setCurrentCommand(this);   // 0x42732c..0x427334: push edi; ecx = [[ebp-0x34]]; call [vt+0x9c]
         const var_40 = zeroInit({}, 'CPtr');  // [ebp-0x40] stack CPtr
         const var_3c = zeroInit({}, 'CPtr');  // [ebp-0x3c] stack CPtr
@@ -167,7 +167,7 @@ export class CCommand_Id21 extends CCommand {
         // _abi.md §8: the 0x1f push is the argument of the following call); 0x4273a6: mov ebx, eax
         const ebx = this.getIssuingPlayer();
         // 0x4273a8..0x4273ac: ecx = ebx; call [vt+0xbc]
-        if (!ebx.vtbc(0x1f)) {   // 0x4273b2..0x4273b4: test eax, eax; je 0x4273df
+        if (!ebx.spendFavoursFor(0x1f)) {   // 0x4273b2..0x4273b4: test eax, eax; je 0x4273df
           return 1;
         }
       }

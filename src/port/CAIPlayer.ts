@@ -185,7 +185,7 @@ export class CAIPlayer extends CPlayer {
           if (this.getRelation(eax_lp) !== 2) {
             // ---- 0x461a44..0x461a47: lea ecx, [ebx+8]; [ebp-4] = ecx (register/stack-local &this->world)
             edi = this.field_0x8.getLocalPlayer();    // 0x461a4a..0x461a51: ecx = [ecx]; call sub_43c184; mov edi, eax
-            const var_14 = edi.vt8c();   // 0x461a53..0x461a5f: ecx = edi; call [vt+0x8c]; [ebp-0x14] = eax
+            const var_14 = edi.findHeadquarters();   // 0x461a53..0x461a5f: ecx = edi; call [vt+0x8c]; [ebp-0x14] = eax
             if (var_14 === 0) {                 // 0x461a5d / 0x461a62: test eax, eax; je 0x4619f9
               return var_14;                    // eax = 0
             }
@@ -273,7 +273,7 @@ export class CAIPlayer extends CPlayer {
     findIdleUnit(): any {
       // 0x461b0d..0x461b16: push 0; push 4; push 1; ecx = [edi+8]; call sub_43aef0 (ret 4; 4 and 0 stay for [edx])
       const esi = this.field_0x8.getCategoryList(1); // 0x461b1b: mov esi, eax
-      let ebx: any = esi.vt0(4, 0);     // 0x461b1d..0x461b23: ecx = esi; call [edx]; mov ebx, eax
+      let ebx: any = esi.seek(4, 0);     // 0x461b1d..0x461b23: ecx = esi; call [edx]; mov ebx, eax
       if (ebx === 0) {                          // 0x461b25..0x461b27: test ebx, ebx; jne 0x461b30
         return 0;                               // 0x461b29: xor eax, eax; ret
       }
@@ -282,11 +282,11 @@ export class CAIPlayer extends CPlayer {
         // 0x461b3b..0x461b48: call [vt+0x18c]; cmp eax, 7; je 0x461b6a
         // 0x461b4a..0x461b53: call [vt+0x78]; cmp eax, edi; jne 0x461b6a
         // 0x461b55..0x461b61: call [vt+0xa0]; test eax, eax; jne 0x461b6a
-        if (ebx.vt54() !== 0 && ebx.vt18c() !== 7 && ebx.vt78() === this &&
-            ebx.vta0() === 0) {
+        if (ebx.isAlive() !== 0 && ebx.vt18c() !== 7 && ebx.getOwner() === this &&
+            ebx.getCurrentCommand() === 0) {
           return ebx;                           // 0x461b63: mov eax, ebx; ret
         }
-        ebx = esi.vt0(5, 0);       // 0x461b6a..0x461b74: push 0; push 5; ecx = esi; call [edx]; mov ebx, eax
+        ebx = esi.seek(5, 0);       // 0x461b6a..0x461b74: push 0; push 5; ecx = esi; call [edx]; mov ebx, eax
       } while (ebx !== 0);                      // 0x461b76..0x461b78: test ebx, ebx; jne 0x461b30
       return 0;                                 // 0x461b7a: jmp 0x461b29 (xor eax, eax)
     }
@@ -400,7 +400,7 @@ export class CAIPlayer extends CPlayer {
         // 0x461d83..0x461d89: cmp dword [ebx], 3; je 0x461d9a
         if (ro_i32(ebx) !== 3) {
           // 0x461d8b..0x461d98: ecx = [ebp+8]; call [vt+0x16c]; cmp eax, [ebx]; jne 0x461dfc
-          if (building.vt16c() !== ro_i32(ebx)) {
+          if (building.getDistrictClass() !== ro_i32(ebx)) {
             match = false;
           }
         }
@@ -444,7 +444,7 @@ export class CAIPlayer extends CPlayer {
       }
       // 0x461e3d..0x461e46: push 0; push 4; push 0; ecx = [esi+8]; call sub_43aef0 (ret 4; 4 and 0 stay for [edx])
       const edi = this.field_0x8.getCategoryList(0); // 0x461e4b: mov edi, eax
-      let ebx: any = edi.vt0(4, 0);     // 0x461e4d..0x461e53: ecx = edi; call [edx]; mov ebx, eax
+      let ebx: any = edi.seek(4, 0);     // 0x461e4d..0x461e53: ecx = edi; call [edx]; mov ebx, eax
       // [ebp-4]: float local written by the HQ's slot +0x100 (stores through s0 and returns s0)
       const var_4 = localRef(0);
       let var_8: any = 0;                            // [ebp-8] float32 (written at 0x461ee7 before any read)
@@ -453,10 +453,10 @@ export class CAIPlayer extends CPlayer {
         // 0x461eae..0x461eb6: call [vt+0]; test eax, eax; jne 0x461f0f
         // 0x461eb8..0x461ec4: call [vt+0x190]; test eax, eax; jne 0x461f0f
         // 0x461ec6..0x461ed2: call [vt+0xa0]; test eax, eax; jne 0x461f0f
-        if (ebx.vt78() === this && ebx.vt0() === 0 && ebx.vt190() === 0 &&
-            ebx.vta0() === 0) {
+        if (ebx.getOwner() === this && ebx.getKind() === 0 && ebx.getIllegalKind() === 0 &&
+            ebx.getCurrentCommand() === 0) {
           // 0x461ed4..0x461edf: push [ebp-0xc]; lea ecx, [ebp-4]; push ecx; ecx = ebx; call [vt+0x100]
-          const eax_p = ebx.vt100(var_4, var_c);
+          const eax_p = ebx.getDistanceTo(var_4, var_c);
           const st0 = fromDouble(eax_p.get());  // 0x461ee5: fld dword [eax] (float32, exact)
           var_8 = toFloat32(st0);               // 0x461ee7: fst dword [ebp-8]
           // 0x461eea..0x461eef: fcomp dword [ebp-0x14]; fnstsw ax; sahf
@@ -472,7 +472,7 @@ export class CAIPlayer extends CPlayer {
             }
           }
         }
-        ebx = edi.vt0(5, 0);       // 0x461f0f..0x461f19: push 0; push 5; ecx = edi; call [edx]; mov ebx, eax
+        ebx = edi.seek(5, 0);       // 0x461f0f..0x461f19: push 0; push 5; ecx = edi; call [edx]; mov ebx, eax
       }
       // ---- 0x461e59..0x461e5d: cmp dword [ebp-0x18], 0; je 0x461e9c
       if (var_18 === 0) {

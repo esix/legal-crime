@@ -894,7 +894,6 @@ export class CNetPlayerSlot extends CRefItem {
 
     vt98(...args: any[]): any { return (this as any).isNextSeq(...args); }   // call sites not yet resolved
 
-    vt9c(...args: any[]): any { return (this as any).isListed(...args); }   // call sites not yet resolved
 
     vta0(...args: any[]): any { return (this as any).setListed(...args); }   // call sites not yet resolved
 

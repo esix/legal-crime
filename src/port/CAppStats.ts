@@ -255,14 +255,14 @@ export class CAppStats {
             this.field_0x1554[r][this.field_0x1f08] = var_48;
             // 0x460f3c: jmp 0x460faf
           } else {
-            let eax: any = var_50.vt60(); // 0x460f3e..0x460f43: call [vt+0x60]
+            let eax: any = var_50.getCash(); // 0x460f3e..0x460f43: call [vt+0x60]
             let edx: any = this.field_0x1f10;  // 0x460f46..0x460f49: mov ecx, [ebp-0x34]; mov edx, [ecx]
             let col: any = this.field_0x1f08;  // 0x460f4b..0x460f56: esi = var_1c + 4*[field_0x1f08] + this+0x1f4
             // 0x460f59..0x460f5f: mov [ebp-0xc], edx; imul edx, [esi]; add eax, edx
             eax = (eax + Math.imul(edx, this.field_0x1f4[r][col])) | 0;
             // 0x460f61..0x460f68: ecx = [ebp-0xc] + 1; cdq; idiv ecx; mov [esi], eax
             this.field_0x1f4[r][col] = idiv32(eax, (edx + 1) | 0, 0x460f66);
-            eax = var_50.vt64(); // 0x460f6a..0x460f6f: call [vt+0x64]
+            eax = var_50.getNetIncome(); // 0x460f6a..0x460f6f: call [vt+0x64]
             edx = this.field_0x1f10;      // 0x460f72..0x460f75: mov ecx, [ebp-0x34]; mov edx, [ecx]
             col = this.field_0x1f08;      // 0x460f77..0x460f7c: esi = var_1c + 4*[ebx] + this+0xba4
             // 0x460f7f..0x460f85: mov [ebp-8], edx; imul edx, [esi]; add eax, edx

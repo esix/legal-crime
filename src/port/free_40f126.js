@@ -182,18 +182,18 @@ export function sub_415044(s0, s1) {
     const ebx = s0;                                          // 0x415049: mov ebx, [ebp+0x8]
     const esi = s1;                                          // 0x41504c: mov esi, [ebp+0xc]
     // 0x41504f..0x415053: mov ecx,esi; mov edx,[esi]; call [edx+0x50]
-    let eax = esi.vt50();
+    let eax = esi.getFactoryId();
     if ((eax & 0xff) !== 0) {                                // 0x415056: test al,al; je 0x41507e
         // 0x41505a..0x41505e: mov ecx,ebx; mov edx,[ebx]; call [edx]
         ebx.vt0();
         // 0x415060..0x415064: mov ecx,esi; mov edx,[esi]; call [edx+0x50]
-        eax = esi.vt50();
+        eax = esi.getFactoryId();
         // 0x415067..0x41506c: push eax; mov ecx,ebx; mov edx,[ebx]; call [edx+0x8]
         // (slot +0x50 is al-only for most CCommand classes; the callee, e.g. CGameOutput_Text sub_405400, reads
         // only the low byte: movsx eax, byte [ebp+0x8] @0x405407)
         ebx.vt8(eax);
         // 0x41506f..0x415074: push ebx; mov ecx,esi; mov edx,[esi]; call [edx+0x4c]
-        esi.vt4c(ebx);
+        esi.writeToStream(ebx);
         // 0x415077..0x41507b: mov ecx,ebx; mov edx,[ebx]; call [edx+0x14]
         ebx.vt14();
     }

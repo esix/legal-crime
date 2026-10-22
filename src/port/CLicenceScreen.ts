@@ -148,7 +148,7 @@ export class CLicenceScreen {
       const var_8 = G.data_477994.getDirectDraw();            // 0x45c96e..0x45c979: ecx = [0x477994]; call sub_407820; mov [ebp-0x8], eax
       const eax = this.field_0x8;                          // 0x45c97c: mov eax, [ebx+0x8]
       if (eax !== 0) {                                    // 0x45c97f..0x45c981: test eax, eax; je 0x45ca09
-        var_c.vt7c(eax);                   // 0x45c987..0x45c990: push eax; push [ebp-0xc]; call [[ecx]+0x7c] (SetPalette)
+        var_c.setPalette(eax);                   // 0x45c987..0x45c990: push eax; push [ebp-0xc]; call [[ecx]+0x7c] (SetPalette)
         // 0x45c993..0x45c9a0: push 0x408; call sub_46a378 (operator new); add esp, 4; mov esi, eax.
         // The block is a LOGPALETTE (§12d, _layouts_extra.json W32_LOGPALETTE, 256 entries = 0x404 bytes; UIObjectsBig.md
         // "The 0x408-byte allocations", site 0x45c998). The 4 bytes past palPalEntry[255] have no SDK field and are not
@@ -164,7 +164,7 @@ export class CLicenceScreen {
         const ecx_9 = this.field_0x8;                      // 0x45c9d6: mov ecx, [ebx+0x8]
         // 0x45c9c9..0x45c9dc: lea ecx, [esi+0x4]; push ecx; push 0x100; push 0; push 0; push pal; call [[pal]+0x10] (GetEntries)
         // &esi->palPalEntry is an interior pointer into the struct (§12b fieldPtr).
-        ecx_9.vt10(0, 0, 0x100, fieldPtr(esi, 0x4));
+        ecx_9.getEntries(0, 0, 0x100, fieldPtr(esi, 0x4));
         const var_4 = CreatePalette(esi);                 // 0x45c9df..0x45c9e6: push esi; call [0x401f50] CreatePalette; mov [ebp-0x4], eax
         sub_46af0c(esi);                                  // 0x45c9e9..0x45c9ea: push esi; call sub_46af0c (operator delete)
         GetNearestPaletteIndex(var_4, 0x24a374f);         // 0x45c9ef..0x45c9f7: push 0x24a374f; push [ebp-0x4]; call [0x401f54] (result unused)
@@ -365,20 +365,20 @@ export function sub_45c8b1(arg1: any) {
   const esi = G.data_477994.getPrimarySurface();              // 0x45c8b8..0x45c8c3: ecx = [0x477994]; call sub_407800; mov esi, eax
   let ecx: any = ebx.field_0x0;                            // 0x45c8c5: mov ecx, [ebx]
   if (ecx !== 0) {                                    // 0x45c8c7..0x45c8c9: test ecx, ecx; je 0x45c8d7
-    ecx.vt8();                             // 0x45c8cb..0x45c8ce: push ecx; mov ecx, [ecx]; call [ecx+0x8] (Release)
+    ecx.release();                             // 0x45c8cb..0x45c8ce: push ecx; mov ecx, [ecx]; call [ecx+0x8] (Release)
     ebx.field_0x0 = 0;                                // 0x45c8d1: mov dword [ebx], 0x0
   }
   ecx = ebx.field_0x4;                                // 0x45c8d7: mov ecx, [ebx+0x4]
   if (ecx !== 0) {                                    // 0x45c8da..0x45c8dc: test ecx, ecx; je 0x45c8eb
-    ecx.vt8();                             // 0x45c8de..0x45c8e1: push ecx; mov ecx, [ecx]; call [ecx+0x8] (Release)
+    ecx.release();                             // 0x45c8de..0x45c8e1: push ecx; mov ecx, [ecx]; call [ecx+0x8] (Release)
     ebx.field_0x4 = 0;                                // 0x45c8e4: mov dword [ebx+0x4], 0x0
   }
   if (ebx.field_0x8 !== 0) {                          // 0x45c8eb..0x45c8ef: cmp dword [ebx+0x8], 0x0; je 0x45c90d
     if (esi !== 0) {                                  // 0x45c8f1..0x45c8f3: test esi, esi; je 0x45c8fd
-      esi.vt7c(0);                       // 0x45c8f5..0x45c8fa: push 0x0; push esi; call [[esi]+0x7c] (SetPalette)
+      esi.setPalette(0);                       // 0x45c8f5..0x45c8fa: push 0x0; push esi; call [[esi]+0x7c] (SetPalette)
     }
     const eax = ebx.field_0x8;                        // 0x45c8fd: mov eax, [ebx+0x8]
-    eax.vt8();                             // 0x45c900..0x45c903: push eax; mov eax, [eax]; call [eax+0x8] (Release)
+    eax.release();                             // 0x45c900..0x45c903: push eax; mov eax, [eax]; call [eax+0x8] (Release)
     ebx.field_0x8 = 0;                                // 0x45c906: mov dword [ebx+0x8], 0x0
   }
   sub_45d060(ebx.field_0x30);                         // 0x45c90d..0x45c910: lea ecx, [ebx+0x30]; call sub_45d060 (array dtor)
@@ -443,7 +443,7 @@ export function sub_45cd91(arg1: any, s0: any, s1: any) {
       var_24.field_0xc = 0xa8;                        // 0x45cf2e: mov dword [ebp-0x18], 0xa8
       // 0x45cf35..0x45cf4d: push 0x11; push &rect; push [esi+0x4]; push 0x217; push 0x66; push [ebp-0x14];
       //                     call [[ebp-0x14]+0x1c] (BltFast; result unused)
-      var_14.vt1c(0x66, 0x217, esi.field_0x4, var_24, 0x11);
+      var_14.bltFast(0x66, 0x217, esi.field_0x4, var_24, 0x11);
       // 0x45cf50..0x45cf62: push 0x48e2cd ("w"); push 0x48e2c2 ("LCData.bin"); call sub_46af58 (fopen); add esp, 0x8;
       //                     mov ebx, eax
       const ebx = sub_46af58(0x48e2c2, 0x48e2cd);
@@ -478,7 +478,7 @@ export function sub_45cd91(arg1: any, s0: any, s1: any) {
   var_24.field_0xc = 0xd2;                            // 0x45ce3b: mov dword [ebp-0x18], 0xd2
   // 0x45ce42..0x45ce5d: push 0x11; push &rect; push [esi+0x4]; push 0x217; push 0x1f6; push [ebp-0x14];
   //                     call [[ebp-0x14]+0x1c] (BltFast; result unused)
-  var_14.vt1c(0x1f6, 0x217, esi.field_0x4, var_24, 0x11);
+  var_14.bltFast(0x1f6, 0x217, esi.field_0x4, var_24, 0x11);
   Sleep(0xfa);                                        // 0x45ce60..0x45ce65: push 0xfa; call [0x401f14] Sleep
   return 2;                                           // 0x45ce6b: mov eax, 0x2
 }
@@ -522,10 +522,10 @@ export function sub_45d020(arg1: any) {
   const ebx = arg1;                                   // 0x45d025: mov ebx, ecx
   let ecx: any = ebx.field_0x0;                            // 0x45d027: mov ecx, [ebx]
   // 0x45d029..0x45d02c: push ecx; mov ecx, [ecx]; call [ecx+0x6c] (IDirectDrawSurface::Restore)
-  let esi: any = ecx.vt6c();                    // 0x45d02f: mov esi, eax
+  let esi: any = ecx.restore();                    // 0x45d02f: mov esi, eax
   if (esi === 0) {                                    // 0x45d031..0x45d033: test esi, esi; jne 0x45d04b
     ecx = ebx.field_0x4;                              // 0x45d035: mov ecx, [ebx+0x4]
-    esi = ecx.vt6c();                      // 0x45d038..0x45d03e: push ecx; mov ecx, [ecx]; call [ecx+0x6c]; mov esi, eax
+    esi = ecx.restore();                      // 0x45d038..0x45d03e: push ecx; mov ecx, [ecx]; call [ecx+0x6c]; mov esi, eax
     if (esi === 0) {                                  // 0x45d040..0x45d042: test esi, esi; jne 0x45d04b
       ebx.loadSurfaces();                                // 0x45d044..0x45d046: mov ecx, ebx; call sub_45c946
     }

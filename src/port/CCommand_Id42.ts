@@ -29,7 +29,7 @@ export class CCommand_Id42 extends CCommand {
           // 0x4296eb: add esp, 0x24; 0x4296ee: jmp 0x429757
         } else {
           // 0x4296f0..0x4296f4: ecx = esi; call [vt+0x74] (no stack slot consumed: add esp at 0x429754 = 12 dwords)
-          const name1 = esi.vt74();
+          const name1 = esi.getName();
           // 0x4296f7..0x429701: push eax (name); push 8; push 0x19; ecx = 0x4a0cc0; call sub_467000 (ret 8)
           const fmt1 = G.data_4a0cc0.getString(0x19, 8);
           // 0x429706..0x42970e: push eax (fmt); lea ecx, [ebp-0x104]; push ecx; call sub_46956c (sprintf)
@@ -38,7 +38,7 @@ export class CCommand_Id42 extends CCommand {
           sub_46956c(var_104, fmt1, name1);
           sub_408a70(5, edi, var_104);                              // 0x429713..0x42971d: push buf; push edi; push 5; call sub_408a70
           // 0x429722..0x429726: ecx = esi; call [vt+0x74]
-          const name2 = esi.vt74();
+          const name2 = esi.getName();
           // 0x429729..0x429733: push eax (name); push 9; push 0x19; ecx = 0x4a0cc0; call sub_467000 (ret 8)
           const fmt2 = G.data_4a0cc0.getString(0x19, 9);
           // 0x429738..0x429740: push eax (fmt); lea ecx, [ebp-0x104]; push ecx; call sub_46956c (sprintf, same buffer)

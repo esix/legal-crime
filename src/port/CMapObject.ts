@@ -852,7 +852,6 @@ export class CMapObject extends CGameObject {
 
     vt98(...args: any[]): any { return (this as any).handleNotification(...args); }   // call sites not yet resolved
 
-    vt9c(...args: any[]): any { return (this as any).setCurrentCommand(...args); }   // call sites not yet resolved
 
     vta0(...args: any[]): any { return (this as any).getCurrentCommand(...args); }   // call sites not yet resolved
 
@@ -866,15 +865,12 @@ export class CMapObject extends CGameObject {
 
     vtc8(...args: any[]): any { return (this as any).issueOrderOnTarget(...args); }   // call sites not yet resolved
 
-    vtcc(...args: any[]): any { return (this as any).handlesHotkeys(...args); }   // call sites not yet resolved
 
-    vtd0(...args: any[]): any { return (this as any).playEventSound(...args); }   // call sites not yet resolved
 
     vtd4(...args: any[]): any { return (this as any).shouldFlashOnMinimap(...args); }   // call sites not yet resolved
 
     vtd8(...args: any[]): any { return (this as any).markSeen(...args); }   // call sites not yet resolved
 
-    vtdc(...args: any[]): any { return (this as any).isVisible(...args); }   // call sites not yet resolved
 
     vte0(...args: any[]): any { return (this as any).updateRelation(...args); }   // call sites not yet resolved
 
@@ -884,13 +880,10 @@ export class CMapObject extends CGameObject {
 
     vtec(...args: any[]): any { return (this as any).adjustHitPoints(...args); }   // call sites not yet resolved
 
-    vtf4(...args: any[]): any { return (this as any).getHitPoints(...args); }   // call sites not yet resolved
 
-    vtf8(...args: any[]): any { return (this as any).getMaxHitPoints(...args); }   // call sites not yet resolved
 
     vt100(...args: any[]): any { return (this as any).getDistanceTo(...args); }   // call sites not yet resolved
 
-    vt108(...args: any[]): any { return (this as any).getShotsPerAttack(...args); }   // call sites not yet resolved
 
     vt11c(...args: any[]): any { return (this as any).isUnderAttack(...args); }   // call sites not yet resolved
 }

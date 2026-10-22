@@ -415,7 +415,7 @@ export function sub_448183(ecx: any) {
   const ebx = ecx;                                    // 0x448188: mov ebx, ecx
   const ecx_1 = ebx.field_0x0;                        // 0x44818a: mov ecx, [ebx]
   // 0x44818c..0x44818f: push ecx; mov ecx, [ecx]; call [ecx+0x6c] (IDirectDrawSurface::IsLost)
-  const esi = ecx_1.vt6c();              // 0x448192: mov esi, eax
+  const esi = ecx_1.restore();              // 0x448192: mov esi, eax
   if (esi === 0) {                                    // 0x448194..0x448196: test esi, esi; jne 0x44819f
     ebx.loadWindowBitmap();                                  // 0x448198..0x44819a: mov ecx, ebx; call sub_447c36 (result unused)
   }

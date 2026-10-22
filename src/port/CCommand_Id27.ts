@@ -23,8 +23,8 @@ export class CCommand_Id27 extends CCommand {
         // lea ecx,[ebx+8]; [ebp-4] = ecx (&this->field_0x8, only dereferenced below); ecx = [ecx]; call [vt+4]
         const var_8 = this.field_0x8.getObjectById(this.field_0x18[0]);   // 0x42892f: [ebp-8] = eax
         // 0x428932..0x42893b: push 0xf4240 (1000000); ecx = esi; call [vt+0x70] (CPlayer sub_430951, ret 4)
-        if (esi.vt70(0xf4240)) {  // 0x42893e..0x428940: test eax, eax; je 0x428981
-          esi.vt6c(0xf4240);     // 0x428942..0x42894b: push 0xf4240; ecx = esi; call [vt+0x6c] (CPlayer sub_430860, ret 4)
+        if (esi.canAfford(0xf4240)) {  // 0x42893e..0x428940: test eax, eax; je 0x428981
+          esi.spendMoney(0xf4240);     // 0x428942..0x42894b: push 0xf4240; ecx = esi; call [vt+0x6c] (CPlayer sub_430860, ret 4)
           let edi: any = sub_46a378(0x50);         // 0x42894e..0x428958: push 0x50; call sub_46a378 (operator new); add esp, 4; edi = eax
           zeroInit(edi, 'CHotelHQ');          // decision X2: new memory is zero-filled (ctor sub_415090 = CHotelHQ)
           if (edi) {                          // 0x42895a..0x42895c: test edi, edi; je 0x428976 (X9: ported literally)

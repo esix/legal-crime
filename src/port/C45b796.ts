@@ -248,7 +248,7 @@ export class C45b796 {
           if (ebx.getPlayerNameIfPresent() === 0) {
             var_1c.removeCurrent();                           // 0x45bcc2..0x45bcc5: ecx = [ebp-0x1c]; call sub_41f670
             if (ebx !== 0) {                              // 0x45bcca..0x45bccc: test ebx, ebx; je 0x45bcd6
-              ebx.vt0(1);                    // 0x45bcce..0x45bcd4: push 0x1; ecx = ebx; call [[ebx]] (deleting dtor)
+              ebx.destroy(1);                    // 0x45bcce..0x45bcd4: push 0x1; ecx = ebx; call [[ebx]] (deleting dtor)
             }
             ebx = var_1c.navigate(4);                  // 0x45bcd6..0x45bce0: push 0x4; ecx = [ebp-0x1c]; call sub_41f3c2; mov ebx, eax
           } else {
@@ -603,7 +603,7 @@ export function sub_45c1e3(arg1: any) {
   const ebx = arg1;                                   // 0x45c1e8: mov ebx, ecx
   const ecx = ebx.field_0x0;                          // 0x45c1ea: mov ecx, [ebx]
   // 0x45c1ec..0x45c1ef: push ecx; mov ecx, [ecx]; call [ecx+0x6c] (IDirectDrawSurface::Restore)
-  const esi = ecx.vt6c();                  // 0x45c1f2: mov esi, eax
+  const esi = ecx.restore();                  // 0x45c1f2: mov esi, eax
   if (esi === 0) {                                    // 0x45c1f4..0x45c1f6: test esi, esi; jne 0x45c1ff
     ebx.loadSurface();                                  // 0x45c1f8..0x45c1fa: ecx = ebx; call sub_45ba00
   }

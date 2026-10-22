@@ -95,7 +95,7 @@ export class CCommand_Id22 extends CCommand {
         let ok: any = true;
         if (ecx_3 !== 0x36) {                 // 0x42759b..0x42759e: cmp ecx, 0x36; je 0x4275b3
           // 0x4275a0..0x4275a5: push ecx; ecx = ebx; call [vt+0xbc]
-          if (!ebx.vtbc(ecx_3)) {   // 0x4275ab..0x4275ad: test eax, eax; je 0x42768c
+          if (!ebx.spendFavoursFor(ecx_3)) {   // 0x4275ab..0x4275ad: test eax, eax; je 0x42768c
             ok = false;
           }
         }

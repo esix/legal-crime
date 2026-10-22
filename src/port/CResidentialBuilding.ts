@@ -104,7 +104,7 @@ export class CResidentialBuilding extends CStaticObject {
       // sub_43aef0 (ret 4) pops only the last push (index 0); the dwords 4 and 0 stay on the stack and
       // are the stack args of the following list call (CObList slot +0 sub_4169b0, ret 8).
       const var_c = this.field_0x8.getCategoryList(0);   // 0x402515..0x402517: mov ecx, eax; mov [ebp-0xc], ecx
-      let ebx: any = var_c.vt0(4, 0);     // 0x40251a..0x40251e: call [edx]; mov ebx, eax
+      let ebx: any = var_c.seek(4, 0);     // 0x40251a..0x40251e: call [edx]; mov ebx, eax
       if (ebx !== 0) {                              // 0x402520..0x402522: test ebx, ebx; jne 0x402554
         do {
           // 0x402554..0x402561: push ebx; ecx = esi; call [vt+0x178]; test eax, eax; je 0x4025a2
@@ -121,7 +121,7 @@ export class CResidentialBuilding extends CStaticObject {
             }
           }
           // 0x4025a2..0x4025ad: push 0; push 5; ecx = [ebp-0xc]; call [edx] (list next); mov ebx, eax
-          ebx = var_c.vt0(5, 0);
+          ebx = var_c.seek(5, 0);
         } while (ebx !== 0);                        // 0x4025af..0x4025b1: test ebx, ebx; jne 0x402554
       }
       // 0x402524..0x402528: cmp dword [ebp-0x10], 0; je 0x40254d
@@ -157,7 +157,7 @@ export class CResidentialBuilding extends CStaticObject {
       }
       // 0x402600..0x402605: ecx = [eax+0x40]; call [vt+0x16c]
       const p = this.field_0x40;
-      const eax = p.vt16c();
+      const eax = p.getDistrictClass();
       if (eax === 0) {                            // 0x40260b..0x40260d: test eax, eax; je 0x40261b
         return 0xc1e;                             // 0x40261b: mov eax, 0xc1e
       }

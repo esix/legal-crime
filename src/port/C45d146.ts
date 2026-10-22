@@ -251,7 +251,7 @@ export class C45d146 {
           } else {
             var_1c.removeCurrent();                           // 0x45d619..0x45d61c: ecx = [ebp-0x1c]; call sub_41f670
             if (ebx !== 0) {                              // 0x45d621..0x45d623: test ebx, ebx; je 0x45d62d
-              ebx.vt0(1);                    // 0x45d625..0x45d62b: push 0x1; ecx = ebx; call [[ebx]] (deleting dtor)
+              ebx.destroy(1);                    // 0x45d625..0x45d62b: push 0x1; ecx = ebx; call [[ebx]] (deleting dtor)
             }
             ebx = var_1c.navigate(4);                  // 0x45d62d..0x45d637: push 0x4; ecx = [ebp-0x1c]; call sub_41f3c2; mov ebx, eax
           }
@@ -623,7 +623,7 @@ export function sub_45dc74(arg1: any) {
   const ebx = arg1;                                   // 0x45dc79: mov ebx, ecx
   const ecx = ebx.field_0x0;                          // 0x45dc7b: mov ecx, [ebx]
   // 0x45dc7d..0x45dc80: push ecx; mov ecx, [ecx]; call [ecx+0x6c] (IDirectDrawSurface::Restore) — no NULL check
-  const esi = ecx.vt6c();                  // 0x45dc83: mov esi, eax
+  const esi = ecx.restore();                  // 0x45dc83: mov esi, eax
   if (esi === 0) {                                    // 0x45dc85..0x45dc87: test esi, esi; jne 0x45dc90
     ebx.loadSurface();                                  // 0x45dc89..0x45dc8b: mov ecx, ebx; call sub_45d356
   }

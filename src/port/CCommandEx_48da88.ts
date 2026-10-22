@@ -37,7 +37,7 @@ export class CCommandEx_48da88 extends CCommandEx {
       const esi = this.field_0x8.getCategoryList(0xd);   // 0x44614d: mov esi, eax
       // 0x44614f..0x446153: ecx = esi; call [vt+0x0] — its 2 args are the slots pushed at 0x44613e (4) and
       // 0x44613d (0) that survive sub_43aef0 (_abi.md §8 stack-sharing, proven)
-      let ebx: any = esi.vt0(4, 0);   // 0x446155: mov ebx, eax
+      let ebx: any = esi.seek(4, 0);   // 0x446155: mov ebx, eax
       if (ebx === 0) {                        // 0x446157..0x446159: test ebx, ebx; jne 0x446165
         return var_10;                        // 0x44615b: eax = [ebp-0x10]
       }
@@ -55,7 +55,7 @@ export class CCommandEx_48da88 extends CCommandEx {
           var_10 = ebx;                       // 0x44618f: mov [ebp-0x10], ebx
         }
         // 0x446192..0x44619a: push 0; push 5; ecx = esi; call [vt+0x0] (next)
-        ebx = esi.vt0(5, 0);     // 0x44619c: mov ebx, eax
+        ebx = esi.seek(5, 0);     // 0x44619c: mov ebx, eax
       } while (ebx !== 0);                    // 0x44619e..0x4461a0: test ebx, ebx; jne 0x44616b
       return var_10;                          // 0x4461a2: jmp 0x44615b (eax = [ebp-0x10])
     }

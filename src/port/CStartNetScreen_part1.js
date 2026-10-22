@@ -194,20 +194,20 @@ export function sub_434260(arg1) {
   G.data_477994.setFocusedWidget(0);                       // 0x434274..0x43427c: push 0x0; ecx = [0x477994]; call sub_4072c0
   let ecx = ebx.field_0x0;                            // 0x434281: mov ecx, [ebx]
   if (ecx !== 0) {                                    // 0x434283..0x434285: test ecx, ecx; je 0x434293
-    ecx.vt8();                             // 0x434287..0x43428a: push ecx; call [[ecx]+0x8] (Release)
+    ecx.release();                             // 0x434287..0x43428a: push ecx; call [[ecx]+0x8] (Release)
     ebx.field_0x0 = 0;                                // 0x43428d: mov dword [ebx], 0x0
   }
   ecx = ebx.field_0x4;                                // 0x434293: mov ecx, [ebx+0x4]
   if (ecx !== 0) {                                    // 0x434296..0x434298: test ecx, ecx; je 0x4342a7
-    ecx.vt8();                             // 0x43429a..0x43429d: push ecx; call [[ecx]+0x8] (Release)
+    ecx.release();                             // 0x43429a..0x43429d: push ecx; call [[ecx]+0x8] (Release)
     ebx.field_0x4 = 0;                                // 0x4342a0: mov dword [ebx+0x4], 0x0
   }
   if (ebx.field_0x8 !== 0) {                          // 0x4342a7..0x4342ab: cmp dword [ebx+0x8], 0x0; je 0x4342c9
     if (esi !== 0) {                                  // 0x4342ad..0x4342af: test esi, esi; je 0x4342b9
-      esi.vt7c(0);                       // 0x4342b1..0x4342b6: push 0; push esi; call [[esi]+0x7c] (SetPalette)
+      esi.setPalette(0);                       // 0x4342b1..0x4342b6: push 0; push esi; call [[esi]+0x7c] (SetPalette)
     }
     const eax = ebx.field_0x8;                        // 0x4342b9: mov eax, [ebx+0x8]
-    eax.vt8();                             // 0x4342bc..0x4342bf: push eax; call [[eax]+0x8] (Release)
+    eax.release();                             // 0x4342bc..0x4342bf: push eax; call [[eax]+0x8] (Release)
     ebx.field_0x8 = 0;                                // 0x4342c2: mov dword [ebx+0x8], 0x0
   }
   sub_45f416(ebx.field_0x2bc);                        // 0x4342c9..0x4342cf: lea ecx, [ebx+0x2bc]; call sub_45f416 (list destroy)
@@ -306,7 +306,7 @@ export function sub_434460(arg1) {
   const var_10 = G.data_477994.getDirectDraw();           // 0x434488..0x434493: ecx = [0x477994]; call sub_407820; mov [ebp-0x10], eax
   const eax = ebx.field_0x8;                          // 0x434496: mov eax, [ebx+0x8]
   if (eax !== 0) {                                    // 0x434499..0x43449b: test eax, eax; je 0x434523
-    var_18.vt7c(eax);                 // 0x4344a1..0x4344aa: push eax; push [ebp-0x18]; call [[ecx]+0x7c] (SetPalette)
+    var_18.setPalette(eax);                 // 0x4344a1..0x4344aa: push eax; push [ebp-0x18]; call [[ecx]+0x7c] (SetPalette)
     // 0x4344ad..0x4344ba: push 0x408; call sub_46a378 (operator new); add esp, 4; mov esi, eax.
     // The block is a LOGPALETTE (§12d, _layouts_extra.json W32_LOGPALETTE, 256 entries = 0x404 bytes; UIObjectsBig.md
     // "The 0x408-byte allocations", site 0x4344b2). The 4 bytes past palPalEntry[255] have no SDK field and are not
@@ -322,7 +322,7 @@ export function sub_434460(arg1) {
     const ecx_9 = ebx.field_0x8;                      // 0x4344f0: mov ecx, [ebx+0x8]
     // 0x4344e3..0x4344f6: lea ecx, [esi+0x4]; push ecx; push 0x100; push 0; push 0; push pal; call [[pal]+0x10] (GetEntries)
     // &esi->palPalEntry is an interior pointer into the struct (§12b fieldPtr).
-    ecx_9.vt10(0, 0, 0x100, fieldPtr(esi, 0x4));
+    ecx_9.getEntries(0, 0, 0x100, fieldPtr(esi, 0x4));
     const var_14 = CreatePalette(esi);                // 0x4344f9..0x434500: push esi; call [0x401f50] CreatePalette; mov [ebp-0x14], eax
     sub_46af0c(esi);                                  // 0x434503..0x434504: push esi; call sub_46af0c (operator delete)
     GetNearestPaletteIndex(var_14, 0x24a374f);        // 0x434509..0x434511: push 0x24a374f; push [ebp-0x14]; call [0x401f54] (result unused)
@@ -415,7 +415,7 @@ export function sub_4345f1(arg1) {
     if (eax !== 0) {                                  // 0x4346d5..0x4346d7: test eax, eax; je 0x4346eb
       if (esi !== 0) {                                // 0x4346d9..0x4346db: test esi, esi; je 0x4346e5
         // 0x4346dd..0x4346e3: push 0x1; ecx = esi; eax = [esi]; call [eax] (CBuffer256 vtable slot 0x0)
-        eax = esi.vt0(1);
+        eax = esi.destroy(1);
       }
       return eax;                                     // 0x4346ea: ret
     }

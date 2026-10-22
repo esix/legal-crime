@@ -227,7 +227,7 @@ export class CCommand extends CFactoryObject {
       if (!eax_1) {                           // 0x426dbe / 0x426dc3: test eax, eax; je 0x426e7d
         return 0;                             // 0x426e7d: xor eax, eax
       }
-      if (!eax_1.vt54()) {       // 0x426dc9..0x426dd2: ecx = eax; call [vt+0x54]; test eax; je 0x426e7d
+      if (!eax_1.isAlive()) {       // 0x426dc9..0x426dd2: ecx = eax; call [vt+0x54]; test eax; je 0x426e7d
         return 0;
       }
       if (this.field_0x14 !== 0) {          // 0x426dd8..0x426ddf: cmp dword [eax+0x14], 0; je 0x426e34
@@ -243,10 +243,10 @@ export class CCommand extends CFactoryObject {
             if (!ebx) {                       // 0x426e10..0x426e14: ebx = eax; test ebx, ebx; je 0x426e7d
               return 0;
             }
-            if (!ebx.vt54()) {     // 0x426e16..0x426e1f: ecx = ebx; call [vt+0x54]; test eax; je 0x426e7d
+            if (!ebx.isAlive()) {     // 0x426e16..0x426e1f: ecx = ebx; call [vt+0x54]; test eax; je 0x426e7d
               return 0;
             }
-            if (ebx.vt78() !== var_14) {   // 0x426e21..0x426e2b: call [vt+0x78]; cmp eax, [ebp-0x14]; jne 0x426e7d
+            if (ebx.getOwner() !== var_14) {   // 0x426e21..0x426e2b: call [vt+0x78]; cmp eax, [ebp-0x14]; jne 0x426e7d
               return 0;
             }
             si = ((si + 1) << 16) >> 16;      // 0x426e2d: inc si
@@ -269,7 +269,7 @@ export class CCommand extends CFactoryObject {
         if (!ebx) {                           // 0x426e6c..0x426e70: ebx = eax; test ebx, ebx; je 0x426e7d
           return 0;
         }
-        if (!ebx.vt54()) {         // 0x426e72..0x426e7b: ecx = ebx; call [vt+0x54]; test eax; jne 0x426e86
+        if (!ebx.isAlive()) {         // 0x426e72..0x426e7b: ecx = ebx; call [vt+0x54]; test eax; jne 0x426e86
           return 0;                           // 0x426e7d: xor eax, eax
         }
         si = ((si + 1) << 16) >> 16;          // 0x426e86: inc si

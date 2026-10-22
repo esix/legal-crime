@@ -295,8 +295,8 @@ export class CCadillac extends CCharacter {
       } else if (killer.isVisible() !== 0) {
         toC9 = true;
       // 0x42f2a6..0x42f2af: ecx = esi; call [vt+0]; cmp eax, 5; jne 0x42f2d5
-      } else if (killer.vt0() === 0x5) {
-        const eax_h = killer.vt12c(); // 0x42f2b1..0x42f2b5: ecx = esi; call [vt+0x12c]
+      } else if (killer.getKind() === 0x5) {
+        const eax_h = killer.getHostObject(); // 0x42f2b1..0x42f2b5: ecx = esi; call [vt+0x12c]
         // 0x42f2bb..0x42f2c7: ecx = eax; call [vt+0xdc]; test eax, eax; je 0x42f2d5
         if (eax_h.isVisible() !== 0) {
           toC9 = true;
@@ -320,9 +320,9 @@ export class CCadillac extends CCharacter {
       let to3f: any = true;
       if (killer) {                              // 0x42f310..0x42f312: test esi, esi; je 0x42f33f
         // 0x42f314..0x42f31d: ecx = esi; call [vt+0]; cmp eax, 5; jne 0x42f33f
-        if (killer.vt0() === 0x5) {
+        if (killer.getKind() === 0x5) {
           // 0x42f31f..0x42f32c: ecx = esi; call [vt+0x18c]; cmp eax, 3; jne 0x42f33f
-          if (killer.vt18c() === 0x3) {
+          if (killer.getUnitType() === 0x3) {
             to3f = false;
           }
         }
@@ -397,9 +397,9 @@ export class CCadillac extends CCharacter {
         // nothing, and becomes the argument of vt+0x80: _abi.md §8 0x42f42f)
         const s0_80 = this.field_0xfc[di];
         const eax_2 = this.getHostObject(); // 0x42f421..0x42f425: ecx = esi; call [vt+0x12c]
-        eax_2.vt80(s0_80);     // 0x42f42b..0x42f42f: ecx = eax; call [vt+0x80]
+        eax_2.addOccupant(s0_80);     // 0x42f42b..0x42f42f: ecx = eax; call [vt+0x80]
         const eax_3 = this.getHostObject(); // 0x42f435..0x42f439: ecx = esi; call [vt+0x12c]
-        const eax_4 = eax_3.vt60();   // 0x42f43f..0x42f443: ecx = eax; call [vt+0x60]; 0x42f446: push eax
+        const eax_4 = eax_3.getPosition();   // 0x42f43f..0x42f443: ecx = eax; call [vt+0x60]; 0x42f446: push eax
         // 0x42f447..0x42f453: ecx = [[ebp-4]]; edx = [[ebp-0xc]] -> vtable; call [vt+0x134]
         const p2 = this.field_0xfc[di];
         p2.vt134(eax_4);

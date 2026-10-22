@@ -544,22 +544,22 @@ export function sub_438085(arg1: any, s0: any) {
         return 8;                     // 0x43839c: mov eax, 0x8
       }
       ebx = eax[var_4];               // 0x43821c..0x43821f: mov ecx, [ebp-0x4]; mov ebx, [ecx] (array pointer loaded @0x438120)
-      ebx.vt6c();          // 0x438221..0x438224: push ebx; mov ecx, [ebx]; call [ecx+0x6c] (IDirectDrawSurface::Restore)
+      ebx.restore();          // 0x438221..0x438224: push ebx; mov ecx, [ebx]; call [ecx+0x6c] (IDirectDrawSurface::Restore)
       // DDCOLORKEY at [ebp-0x10]: +0x0 dwColorSpaceLowValue, +0x4 dwColorSpaceHighValue
       const var_10 = zeroInit({}, 'W32_DDCOLORKEY'); // §12d
       var_10.field_0x0 = this_.field_0x28 & 0xff; // 0x438227..0x43822b: xor ecx, ecx; mov cl, byte [edi]; mov [ebp-0x10], ecx
       var_10.field_0x4 = this_.field_0x28 & 0xff; // 0x43822e..0x438232: xor ecx, ecx; mov cl, byte [edi]; mov [ebp-0xc], ecx
       // 0x438235..0x43823e: push &ck; push 0x8 (DDCKEY_SRCBLT); push ebx; call [[ebx]+0x74] (SetColorKey)
-      ebx.vt74(8, var_10);
+      ebx.setColorKey(8, var_10);
       const var_14 = localRef(0);     // [ebp-0x14] HDC out-param; UNVERIFIED: stack-uninitialised in the original (0 here)
       // 0x438241..0x438248: push &hdc; push ebx; call [[ebx]+0x44] (IDirectDrawSurface::GetDC)
-      if (ebx.vt44(var_14) === 0) { // 0x43824b..0x43824d: test eax, eax; jne 0x438279
+      if (ebx.getDC(var_14) === 0) { // 0x43824b..0x43824d: test eax, eax; jne 0x438279
         const h = CDib.prototype.getHeight.call(var_1c); // 0x43824f..0x438252: lea ecx, [ebp-0x1c]; call 0x4084d0; 0x438257: push eax
         const w = CDib.prototype.getWidth.call(var_1c); // 0x438258..0x43825b: lea ecx, [ebp-0x1c]; call 0x4084b0; 0x438260: push eax
         // 0x438261..0x43826b: push 0; push 0; push [ebp-0x14]; lea ecx, [ebp-0x1c]; call 0x408382 (draw DIB into hdc)
         CDib.prototype.stretchToDc.call(var_1c, var_14.get(), 0, 0, w, h);
         // 0x438270..0x438276: push [ebp-0x14]; push ebx; call [[ebx]+0x68] (IDirectDrawSurface::ReleaseDC)
-        ebx.vt68(var_14.get());
+        ebx.releaseDC(var_14.get());
       }
       var_20 = (var_20 + 1) | 0;      // 0x438279: inc dword [ebp-0x20]
       var_4 = var_4 + 1;              // 0x43827c: add dword [ebp-0x4], 0x4

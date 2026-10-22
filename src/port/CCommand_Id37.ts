@@ -39,12 +39,12 @@ export class CCommand_Id37 extends CCommand {
       // ecx = [ebx+8] (world); call [vt+4]
       const edi = this.field_0x8.getObjectById(this.field_0x18[0]);   // 0x432afe: edi = eax
       // 0x432b00..0x432b1c: test esi; je | test edi; je | esi->vt[0x54](); je | edi->vt[0x54](); jne 0x432b2a
-      if (!esi || !edi || !esi.vt54() || !edi.vt54()) {
+      if (!esi || !edi || !esi.isAlive() || !edi.isAlive()) {
         return 1;                             // 0x432b1e..0x432b27: mov eax, 1; ret 4
       }
       // 0x432b2a..0x432b34: ecx = [ebx+0x1c]; push dword [ecx]; push edi; ecx = esi; call [vt+0xdc]
       // (CPlayer sub_431142, ret 8)
-      esi.vtdc(edi, this.field_0x1c[0]);
+      esi.setRelation(edi, this.field_0x1c[0]);
       return 1;                               // 0x432b3a..0x432b43: mov eax, 1; ret 4
     }
 

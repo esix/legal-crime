@@ -295,7 +295,7 @@ export function sub_45a710(arg1, s0, s1) {
   // 0x45a71f..0x45a725: push 4; ecx = esi; call [vt+0x54] (sub_458cc8 for CCUDPGameCommunication: no stack args,
   // returns &this+0x188). The `push 4` is left on the stack and is the s0 of the following sub_41f3c2 call
   // (_abi.md §8: stack-sharing 0x45a71f → 0x45a72d).
-  let eax = esi.vt54();
+  let eax = esi.getSlotList();
   const var_10 = eax;                                // 0x45a728..0x45a72a: mov ecx, eax; mov [ebp-0x10], ecx
   eax = var_10.navigate(4);                       // 0x45a72d: call sub_41f3c2 (s0 = 4 pushed @0x45a71f)
   let ebx = eax;                                     // 0x45a732: mov ebx, eax
@@ -327,7 +327,7 @@ export function sub_45a710(arg1, s0, s1) {
       // 0x45a7f8..0x45a7fd: push ecx; ecx = esi; call [vt+0x50] (sub_458c70: find slot by id). The pushed dword is
       // ecx = (sign-extended offset with cl in its low byte); the callee reads only that byte (0x458ca8
       // `cmp al, byte [ebp+8]`), so the byte is passed (decision X1).
-      eax = esi.vt50(cl);
+      eax = esi.findSlotById(cl);
       ebx = eax;                                     // 0x45a800: mov ebx, eax
       if (ebx !== 0) {                               // 0x45a802..0x45a804: test ebx, ebx; je 0x45a831
         ebx.vta0(1);                    // 0x45a806..0x45a80c: push 1; ecx = ebx; call [vt+0xa0]
@@ -340,7 +340,7 @@ export function sub_45a710(arg1, s0, s1) {
             // 0x45a88c..0x45a893: push dword [ebp-0x3]; ecx = esi; call [vt+0x50]. The dword's upper three bytes
             // are [ebp-0x2], [ebp-0x1] and the low byte of the saved ebp (_abi.json unverified ebp read 0x45a893);
             // the callee reads only the low byte (0x458ca8), so the byte is passed (decision X1).
-            eax = esi.vt50(var_3);
+            eax = esi.findSlotById(var_3);
             ebx = eax;                               // 0x45a896: mov ebx, eax
             var_3 = (var_3 - 1) & 0xff;              // 0x45a898: dec byte [ebp-0x3]
           } while (ebx === 0);                       // 0x45a89b..0x45a89f: test ebx, ebx; je 0x45a88c; jmp 0x45a83c
@@ -572,20 +572,20 @@ export function sub_45df10(arg1) {
   G.data_477994.setFocusedWidget(0);                      // 0x45df24..0x45df2c: push 0; ecx = [0x477994]; call sub_4072c0
   let ecx = ebx.field_0x0;                           // 0x45df31: mov ecx, [ebx]
   if (ecx !== 0) {                                   // 0x45df33..0x45df35: test ecx, ecx; je 0x45df43
-    ecx.vt8();                            // 0x45df37..0x45df3a: push ecx; call [[ecx]+0x8] (Release)
+    ecx.release();                            // 0x45df37..0x45df3a: push ecx; call [[ecx]+0x8] (Release)
     ebx.field_0x0 = 0;                               // 0x45df3d: mov dword [ebx], 0x0
   }
   ecx = ebx.field_0x4;                               // 0x45df43: mov ecx, [ebx+0x4]
   if (ecx !== 0) {                                   // 0x45df46..0x45df48: test ecx, ecx; je 0x45df57
-    ecx.vt8();                            // 0x45df4a..0x45df4d: push ecx; call [[ecx]+0x8] (Release)
+    ecx.release();                            // 0x45df4a..0x45df4d: push ecx; call [[ecx]+0x8] (Release)
     ebx.field_0x4 = 0;                               // 0x45df50: mov dword [ebx+0x4], 0x0
   }
   if (ebx.field_0x8 !== 0) {                         // 0x45df57..0x45df5b: cmp dword [ebx+0x8], 0x0; je 0x45df79
     if (esi !== 0) {                                 // 0x45df5d..0x45df5f: test esi, esi; je 0x45df69
-      esi.vt7c(0);                      // 0x45df61..0x45df66: push 0; push esi; call [[esi]+0x7c] (SetPalette)
+      esi.setPalette(0);                      // 0x45df61..0x45df66: push 0; push esi; call [[esi]+0x7c] (SetPalette)
     }
     const eax = ebx.field_0x8;                       // 0x45df69: mov eax, [ebx+0x8]
-    eax.vt8();                            // 0x45df6c..0x45df6f: push eax; call [[eax]+0x8] (Release)
+    eax.release();                            // 0x45df6c..0x45df6f: push eax; call [[eax]+0x8] (Release)
     ebx.field_0x8 = 0;                               // 0x45df72: mov dword [ebx+0x8], 0x0
   }
   sub_45f416(ebx.field_0x13c);                       // 0x45df79..0x45df7f: lea ecx, [ebx+0x13c]; call sub_45f416

@@ -18,12 +18,12 @@ export class CCommand_Id20 extends CCommand {
       //                     ecx = [ebx+8] (world); call [vt+4]
       const edi = this.field_0x8.getObjectById(this.field_0x18[0]);   // 0x426fb6: edi = eax
       // 0x426fb8..0x426fbc: ecx = edi; call [vt+0x174] (no stack args)
-      const eax_1 = edi.vt174();
+      const eax_1 = edi.getBusinessPrice();
       // 0x426fc2..0x426fc7: push eax; ecx = esi; call [vt+0x70]
-      if (esi.vt70(eax_1)) {     // 0x426fca..0x426fcc: test eax, eax; je 0x426fe8
-        edi.vt74(esi);           // 0x426fce..0x426fd3: push esi; ecx = edi; call [vt+0x74]
-        const eax_2 = edi.vt174(); // 0x426fd6..0x426fda: ecx = edi; call [vt+0x174]
-        esi.vt6c(eax_2);         // 0x426fe0..0x426fe5: push eax; ecx = esi; call [vt+0x6c]
+      if (esi.canAfford(eax_1)) {     // 0x426fca..0x426fcc: test eax, eax; je 0x426fe8
+        edi.setOwner(esi);           // 0x426fce..0x426fd3: push esi; ecx = edi; call [vt+0x74]
+        const eax_2 = edi.getBusinessPrice(); // 0x426fd6..0x426fda: ecx = edi; call [vt+0x174]
+        esi.spendMoney(eax_2);         // 0x426fe0..0x426fe5: push eax; ecx = esi; call [vt+0x6c]
       }
       this.finishCommand();                // 0x426fe8..0x426fec: ecx = ebx; call [vt+0x88]
       return 1;                               // 0x426ff2: mov eax, 1

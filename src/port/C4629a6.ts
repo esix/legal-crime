@@ -539,7 +539,7 @@ export class C4629a6 {
 export function sub_4634f3(arg1: any) {
   const ebx = arg1;                                   // 0x4634f8: mov ebx, ecx
   const ecx = ebx.field_0x0;                          // 0x4634fa: mov ecx, [ebx]
-  const esi = ecx.vt6c();                  // 0x4634fc..0x463502: push ecx; mov ecx, [ecx]; call [ecx+0x6c] (Restore); mov esi, eax
+  const esi = ecx.restore();                  // 0x4634fc..0x463502: push ecx; mov ecx, [ecx]; call [ecx+0x6c] (Restore); mov esi, eax
   if (esi === 0) {                                    // 0x463504..0x463506: test esi, esi; jne 0x46350f
     ebx.loadSurface();                                  // 0x463508..0x46350a: ecx = ebx; call sub_462b86
   }

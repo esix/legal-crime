@@ -84,7 +84,7 @@ export class CCommand_Id40 extends CCommand_Id23 {
           // stack argument of player->vt[0x68] (sub_430790, ret 4) @0x42f7d8 (stack sharing, §7a).
           // 0x42f7c8..0x42f7d2: ecx = actor; call [vt+0x78]; edi = eax
           const edi_1 = this.field_0x28.getOwner();
-          edi_1.vt68(esi_1);     // 0x42f7d4..0x42f7d8: ecx = edi; call [vt+0x68]
+          edi_1.addIncome(esi_1);     // 0x42f7d4..0x42f7d8: ecx = edi; call [vt+0x68]
           this.field_0x28.clearCarriedMoney();   // 0x42f7db..0x42f7e2: ecx = actor; call [vt+0x1d4]
           const eax_5 = this.field_0x28.getOwner();     // 0x42f7e8..0x42f7ef: actor->vt[0x78]()
           // 0x42f7f2: push eax (saved); 0x42f7f3..0x42f7f6: ecx = [ebx+8] (world); call sub_43c184; ecx = eax; pop eax
@@ -98,7 +98,7 @@ export class CCommand_Id40 extends CCommand_Id23 {
           // 0x42f806: push esi — actor->vt[0x18] (plain `ret`) does not consume it; it stays on the stack as
           // sprintf's 4th argument (stack sharing, §7a). Format = string group 0x1d entry 0x16 ("%s ... $%ld").
           // 0x42f807..0x42f80e: ecx = actor; call [vt+0x18] (name pointer)
-          const eax_6 = this.field_0x28.vt18();
+          const eax_6 = this.field_0x28.getTypeName();
           // 0x42f811..0x42f81b: push eax; push 0x16; push 0x1d; ecx = 0x4a0cc0; call sub_467000 (ret 8)
           const eax_7 = G.data_4a0cc0.getString(0x1d, 0x16);
           const var_110 = new Int8Array(0x100);   // stack char [ebp-0x110..ebp-0x11]; written by sprintf below
@@ -121,14 +121,14 @@ export class CCommand_Id40 extends CCommand_Id23 {
         } else if (this.field_0x2c.getKind() === 9) {   // 0x42f873..0x42f87d: call [vt+0]; cmp eax, 9; jne 0x42f8ae
           // 0x42f87f..0x42f887: ecx = [ebx+0x2c]; call [vt+0x78]; edi = eax
           let edi_2: any = this.field_0x2c.getOwner();
-          esi = edi_2.vt60();    // 0x42f889..0x42f890: ecx = edi; call [vt+0x60]; esi = eax
+          esi = edi_2.getCash();    // 0x42f889..0x42f890: ecx = edi; call [vt+0x60]; esi = eax
           const ecx_6 = 0;                    // 0x42f892: xor ecx, ecx
           if (esi > ecx_6) {                  // 0x42f894..0x42f896: cmp esi, ecx; jg 0x42f89c (signed)
             // 0x42f89c: push esi — left on the stack by target->vt[0x78] (plain `ret`) and consumed by
             // player->vt[0x6c] (sub_430860, ret 4) @0x42f8ab (stack sharing, §7a).
             // 0x42f89d..0x42f8a5: ecx = [ebx+0x2c]; call [vt+0x78]; edi = eax
             edi_2 = this.field_0x2c.getOwner();
-            edi_2.vt6c(esi);   // 0x42f8a7..0x42f8ab: ecx = edi; call [vt+0x6c]
+            edi_2.spendMoney(esi);   // 0x42f8a7..0x42f8ab: ecx = edi; call [vt+0x6c]
           } else {
             esi = ecx_6;                      // 0x42f898..0x42f89a: mov esi, ecx; jmp 0x42f8ae
           }
@@ -153,7 +153,7 @@ export class CCommand_Id40 extends CCommand_Id23 {
           // 0x42f902: push eax (sprintf's 4th argument)
           // 0x42f903..0x42f90d: ecx = [[ebp-4]] (actor); call [vt+0x78]; edi = eax
           const edi_3 = this.field_0x28.getOwner();
-          const eax_12 = edi_3.vt74();   // 0x42f90f..0x42f913: ecx = edi; call [vt+0x74] (player name)
+          const eax_12 = edi_3.getName();   // 0x42f90f..0x42f913: ecx = edi; call [vt+0x74] (player name)
           // 0x42f916..0x42f920: push eax; push 0x15; push 0x1d; ecx = 0x4a0cc0; call sub_467000 (ret 8)
           const eax_13 = G.data_4a0cc0.getString(0x1d, 0x15);
           const var_210 = new Int8Array(0x100);   // stack char [ebp-0x210..ebp-0x111]; written by sprintf below
@@ -173,7 +173,7 @@ export class CCommand_Id40 extends CCommand_Id23 {
         // 0x42f963: push eax (sprintf's 4th argument)
         // 0x42f964..0x42f96c: ecx = [ebx+0x2c] (target); call [vt+0x78]; edi = eax
         const edi_4 = this.field_0x2c.getOwner();
-        const eax_16 = edi_4.vt74();   // 0x42f96e..0x42f972: ecx = edi; call [vt+0x74] (player name)
+        const eax_16 = edi_4.getName();   // 0x42f96e..0x42f972: ecx = edi; call [vt+0x74] (player name)
         // 0x42f975..0x42f97f: push eax; push 0x14; push 0x1d; ecx = 0x4a0cc0; call sub_467000 (ret 8)
         const eax_17 = G.data_4a0cc0.getString(0x1d, 0x14);
         const var_310 = new Int8Array(0x100);     // stack char [ebp-0x310..ebp-0x211]; written by sprintf below

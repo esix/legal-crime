@@ -51,10 +51,10 @@ export class CCommand_Id23 extends CCommandEx {
             // 0x4285c4..0x4285c8: ecx = esi; call [vt+0x50]; 0x4285cb..0x4285cf: mov cl, 0x22; cmp al, cl; jne 0x4285f5
             if ((this.getFactoryId() & 0xff) === 0x22) {
               // 0x4285d1..0x4285d5: ecx = ebx; call [vt+0x8c]; 0x4285db..0x4285de: cmp eax, [esi+0x2c]; jne 0x4285f5
-              if (ebx.vt8c() === this.field_0x2c) {
+              if (ebx.getTargetObject() === this.field_0x2c) {
                 // 0x4285e0..0x4285e4: ecx = ebx; call [vt+0x94]
-                const eax_1 = ebx.vt94();
-                this.vt98(eax_1); // 0x4285ea..0x4285ef: push eax; ecx = esi; call [vt+0x98]
+                const eax_1 = ebx.getAttemptCount();
+                this.setAttemptCount(eax_1); // 0x4285ea..0x4285ef: push eax; ecx = esi; call [vt+0x98]
               }
             }
           }

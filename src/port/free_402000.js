@@ -454,7 +454,7 @@ export function sub_407a35(s0, s1) {
         }
     }
     // 0x407b06..0x407b20: push 0; push &ddpal; push ape; push 4 (DDPCAPS_8BIT); push s0; call [[s0]+0x14] (CreatePalette)
-    s0.vt14(4, ape, ddpal, 0);
+    s0.createPalette(4, ape, ddpal, 0);
     return ddpal.get();                      // 0x407b23: mov eax, [ebp-0x440]
 }
 
