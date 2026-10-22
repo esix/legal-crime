@@ -22,11 +22,26 @@ export class Pool80_4c3c58 {
         // 0x442944: ret — eax = this
         return this;
     }
+
+    // Port of sub_4429e0 — PseudoC-result/sub_4429e0.c; ghidra fcn.004429e0.c; disasm 0x4429e0
+    // thiscall on Pool80, ret 4: if state +0x74 is 0, attach to Pool8C s0 and set state 1.
+    /** If free, binds the entry to a Pool8C transfer object and sets state 1. */
+    attachToTransfer(transfer: any): any {
+      if ((this.field_0x74 | 0) === 0x0) {               // 0x4429e5..0x4429e9: cmp dword [edx+0x74], 0; jne 0x442a03
+        this.field_0x64 = transfer;                            // 0x4429eb..0x4429ee: mov eax, [ebp+8]; mov [edx+0x64], eax
+        this.field_0x78 = -0x1;                          // 0x4429f1: mov byte [edx+0x78], -1
+        this.field_0x68 = 0x0;                           // 0x4429f5: mov dword [edx+0x68], 0
+        this.field_0x74 = 0x1;                           // 0x4429fc: mov dword [edx+0x74], 1
+      }
+      return; // eax not set: original returns caller's stale eax (s0 when the branch ran)
+    }
+
+    // Port of sub_442a90 — PseudoC-result/sub_442a90.c; ghidra fcn.00442a90.c; disasm 0x442a90
+    // Returns the dword at +0x74 (sub_4428f0 0x44290f loops i < 0x3e8 and picks the first element returning 0).
+    /** Returns the entry state dword at +0x74 (0 = free). */
+    getState(): any {
+        // 0x442a97: mov eax, [ebp-4] ; 0x442a9a: mov eax, dword ptr [eax+0x74]
+        return this.field_0x74 | 0;
+    }
 }
 
-// Port of sub_442a90 — PseudoC-result/sub_442a90.c; ghidra fcn.00442a90.c; disasm 0x442a90
-// Returns the dword at +0x74 (sub_4428f0 0x44290f loops i < 0x3e8 and picks the first element returning 0).
-export function sub_442a90(ecx: any) {
-    // 0x442a97: mov eax, [ebp-4] ; 0x442a9a: mov eax, dword ptr [eax+0x74]
-    return ecx.field_0x74 | 0;
-}

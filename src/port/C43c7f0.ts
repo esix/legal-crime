@@ -34,7 +34,6 @@ import { zeroInit } from "../runtime/layouts.js";
 import { cbyte, elemPtr, lo16u, localRef, ugt } from "../runtime/mem.js";
 import { CreatePalette, CreatePen, DeleteObject, GetNearestPaletteIndex, LineTo, MoveToEx, SelectObject, Sleep } from "../runtime/win32.js";
 import { div, fcomSW, fromDouble, fromInt32, mul, neg, sub, toDouble } from "../runtime/x87.js";
-import { sub_43dec0, sub_442ec6 } from "./classes.ts";
 import { sub_46956c, sub_469efb, sub_46a378, sub_46af0c } from "./crt.js";
 import { sub_407830, sub_407ce7 } from "./free_402000.js";
 import { sub_408a92, sub_408b87, sub_408be2 } from "./free_407e51.js";
@@ -771,7 +770,7 @@ export class C43c7f0 {
           SelectObject(var_a4.get(), var_9c);             // 0x43d995..0x43d9a1: push [ebp-0x9c]; push hdc; call [0x401f70]
           DeleteObject(var_a0);                           // 0x43d9a7..0x43d9ad: push [ebp-0xa0]; call [0x401f5c]
           if (var_1c !== 0) {                             // 0x43d9b3..0x43d9b7: cmp dword [ebp-0x1c], 0x0; je 0x43d9fa
-            const eax_17 = sub_43dec0(esi, edi);          // 0x43d9b9..0x43d9bc: push edi; ecx = esi; call sub_43dec0
+            const eax_17 = esi.getPlayer(edi);          // 0x43d9b9..0x43d9bc: push edi; ecx = esi; call sub_43dec0
             // 0x43d9c1..0x43d9c7: push eax; ecx = [ebp-0x4c]; call [[ecx]+0x8]
             if ((var_4c.vt8(eax_17) | 0) > 0) {  // 0x43d9ca..0x43d9cc: test eax, eax; jle 0x43d9fa
               // 0x43d9ce..0x43d9d7: push 0x2; push 0x3; push 0x5a; push [ebp-0x78]; push 0x2bc (slots s6..s2, §7a)
@@ -885,78 +884,79 @@ export class C43c7f0 {
       this.field_0x10 = ebx;                             // 0x43dd15..0x43dd18: mov eax, [ebp-0x4]; mov [eax+0x10], ebx
       return this;                                       // 0x43dd1f: ret 0x8 (eax = this)
     }
-}
 
-// Port of sub_43ca14 — PseudoC-result/sub_43ca14.c; ghidra fcn.0043ca14.c; disasm 0x43ca14
-// __thiscall: ecx = this (@0x43ca1b), one stack slot s0 (ret 4 @0x43cab2). The `push eax` @0x43ca17 only reserves
-// the local [ebp-0x4]. When s0 == 0, the text box holds non-empty text and a comm object exists, builds a CPacket
-// (new(0x10c) + sub_442b70, filled by sub_442ec6 with the player name and the text) and sends it through comm
-// vt+0x28; if the send returns 0 the packet is deleted (vt+0x0 with 1). Always clears the text box to "".
-// Returns sub_406960's eax.
-export function sub_43ca14(arg1: any, s0: any) {
-  const edi = arg1;                                   // 0x43ca1b: mov edi, ecx
-  const esi = G.data_477994.getCommObject();              // 0x43ca1d..0x43ca28: ecx = [0x477994]; call sub_408e80; mov esi, eax
-  if (s0 === 0) {                                     // 0x43ca2a..0x43ca2e: cmp dword [ebp+0x8], 0x0; jne 0x43ca9f
-    const var_4 = edi.field_0x20;                     // 0x43ca30..0x43ca33: lea ecx, [edi+0x20]; mov [ebp-0x4], ecx
-    // 0x43ca36..0x43ca3e: call sub_414e00; cmp byte [eax], 0x0; je 0x43ca9f (text buffer read through cbyte, §12b)
-    if (cbyte(var_4.getText(), 0) !== 0) {
-      if (esi !== 0) {                                // 0x43ca40..0x43ca42: test esi, esi; je 0x43ca9f
-        // 0x43ca44..0x43ca51: push 0x10c; call sub_46a378 (operator new); add esp, 0x4; mov ebx, eax
-        let ebx: any = sub_46a378(0x10c);
-        if (ebx !== 0) {                              // 0x43ca53..0x43ca55: test ebx, ebx; je 0x43ca60
-          zeroInit(ebx, 'CPacket');                   // decision X2: new memory is zero-filled (CPacket size 0x10c, Network.md)
-          ebx = ebx.initPacket();                      // 0x43ca57..0x43ca5e: mov ecx, ebx; call sub_442b70 (CPacket ctor); mov ebx, eax
-        }
-        if (ebx !== 0) {                              // 0x43ca60..0x43ca62: test ebx, ebx; je 0x43ca9f
-          const eax_5 = var_4.getText();            // 0x43ca64..0x43ca6c: ecx = [ebp-0x4]; call sub_414e00; push eax (s1)
-          // 0x43ca6d..0x43ca7f: ecx = [0x477994]; call sub_414b40; mov ecx, eax; call sub_414e20; push eax (s0)
-          const eax_7 = G.data_477994.getConfig().getPlayerName();
-          sub_442ec6(ebx, eax_7, eax_5);              // 0x43ca80..0x43ca82: mov ecx, ebx; call sub_442ec6 (ret 8)
-          // 0x43ca87..0x43ca8c: push ebx; mov ecx, esi; edx = [esi]; call [edx+0x28] (comm send)
-          if (esi.vt28(ebx) === 0) {     // 0x43ca8f..0x43ca91: test eax, eax; jne 0x43ca9f
-            if (ebx !== 0) {                          // 0x43ca93..0x43ca95: test ebx, ebx; je 0x43ca9f
-              ebx.vt0(1);                // 0x43ca97..0x43ca9d: push 0x1; mov ecx, ebx; edx = [ebx]; call [edx] (deleting dtor)
+    // Port of sub_43ca14 — PseudoC-result/sub_43ca14.c; ghidra fcn.0043ca14.c; disasm 0x43ca14
+    // __thiscall: ecx = this (@0x43ca1b), one stack slot s0 (ret 4 @0x43cab2). The `push eax` @0x43ca17 only reserves
+    // the local [ebp-0x4]. When s0 == 0, the text box holds non-empty text and a comm object exists, builds a CPacket
+    // (new(0x10c) + sub_442b70, filled by sub_442ec6 with the player name and the text) and sends it through comm
+    // vt+0x28; if the send returns 0 the packet is deleted (vt+0x0 with 1). Always clears the text box to "".
+    // Returns sub_406960's eax.
+    /** Unless cancelled, sends the non-empty chat box text as a packet; always clears the box. */
+    submitChatText(cancel: any): any {
+      const esi = G.data_477994.getCommObject();              // 0x43ca1d..0x43ca28: ecx = [0x477994]; call sub_408e80; mov esi, eax
+      if (cancel === 0) {                                     // 0x43ca2a..0x43ca2e: cmp dword [ebp+0x8], 0x0; jne 0x43ca9f
+        const var_4 = this.field_0x20;                     // 0x43ca30..0x43ca33: lea ecx, [edi+0x20]; mov [ebp-0x4], ecx
+        // 0x43ca36..0x43ca3e: call sub_414e00; cmp byte [eax], 0x0; je 0x43ca9f (text buffer read through cbyte, §12b)
+        if (cbyte(var_4.getText(), 0) !== 0) {
+          if (esi !== 0) {                                // 0x43ca40..0x43ca42: test esi, esi; je 0x43ca9f
+            // 0x43ca44..0x43ca51: push 0x10c; call sub_46a378 (operator new); add esp, 0x4; mov ebx, eax
+            let ebx: any = sub_46a378(0x10c);
+            if (ebx !== 0) {                              // 0x43ca53..0x43ca55: test ebx, ebx; je 0x43ca60
+              zeroInit(ebx, 'CPacket');                   // decision X2: new memory is zero-filled (CPacket size 0x10c, Network.md)
+              ebx = ebx.initPacket();                      // 0x43ca57..0x43ca5e: mov ecx, ebx; call sub_442b70 (CPacket ctor); mov ebx, eax
+            }
+            if (ebx !== 0) {                              // 0x43ca60..0x43ca62: test ebx, ebx; je 0x43ca9f
+              const eax_5 = var_4.getText();            // 0x43ca64..0x43ca6c: ecx = [ebp-0x4]; call sub_414e00; push eax (s1)
+              // 0x43ca6d..0x43ca7f: ecx = [0x477994]; call sub_414b40; mov ecx, eax; call sub_414e20; push eax (s0)
+              const eax_7 = G.data_477994.getConfig().getPlayerName();
+              ebx.writeChatMessage(eax_7, eax_5);              // 0x43ca80..0x43ca82: mov ecx, ebx; call sub_442ec6 (ret 8)
+              // 0x43ca87..0x43ca8c: push ebx; mov ecx, esi; edx = [esi]; call [edx+0x28] (comm send)
+              if (esi.vt28(ebx) === 0) {     // 0x43ca8f..0x43ca91: test eax, eax; jne 0x43ca9f
+                if (ebx !== 0) {                          // 0x43ca93..0x43ca95: test ebx, ebx; je 0x43ca9f
+                  ebx.vt0(1);                // 0x43ca97..0x43ca9d: push 0x1; mov ecx, ebx; edx = [ebx]; call [edx] (deleting dtor)
+                }
+              }
             }
           }
         }
       }
+      // 0x43ca9f..0x43caa7: push 0x48d504 (empty string, _globals.md l.1423); lea ecx, [edi+0x20]; call sub_406960
+      return this.field_0x20.setText(0x48d504);
     }
-  }
-  // 0x43ca9f..0x43caa7: push 0x48d504 (empty string, _globals.md l.1423); lea ecx, [edi+0x20]; call sub_406960
-  return edi.field_0x20.setText(0x48d504);
-}
 
-// Port of sub_43ccb0 — PseudoC-result/sub_43ccb0.c; ghidra fcn.0043ccb0.c; disasm 0x43ccb0
-// Add a message to the log. __thiscall: ecx = this (spilled @0x43ccb4), two stack slots (ret 8 @0x43cccd).
-// The `push eax` @0x43ccb3 only reserves the local [ebp-0x4]. Forwards to CMsgLog sub_43c563 with s2 = 4.
-// Returns sub_43c563's eax.
-export function sub_43ccb0(arg1: any, s0: any, s1: any) {
-  const var_4 = arg1;                                 // 0x43ccb4: mov [ebp-0x4], ecx
-  // 0x43ccb7..0x43ccc5: push 0x4; push [ebp+0xc]; push [ebp+0x8]; ecx = [ebp-0x4] + 0x68; call sub_43c563 (ret 0xc)
-  return var_4.field_0x68.addMessage(s0, s1, 4);
+    // Port of sub_43ccb0 — PseudoC-result/sub_43ccb0.c; ghidra fcn.0043ccb0.c; disasm 0x43ccb0
+    // Add a message to the log. __thiscall: ecx = this (spilled @0x43ccb4), two stack slots (ret 8 @0x43cccd).
+    // The `push eax` @0x43ccb3 only reserves the local [ebp-0x4]. Forwards to CMsgLog sub_43c563 with s2 = 4.
+    // Returns sub_43c563's eax.
+    /** Appends a kind-4 (chat) message to the screen's message log. */
+    addChatMessage(text: any, location: any): any {
+      // 0x43ccb7..0x43ccc5: push 0x4; push [ebp+0xc]; push [ebp+0x8]; ecx = [ebp-0x4] + 0x68; call sub_43c563 (ret 0xc)
+      return this.field_0x68.addMessage(text, location, 4);
+    }
+
+    // Port of sub_43dd22 — PseudoC-result/sub_43dd22.c; ghidra fcn.0043dd22.c; disasm 0x43dd22
+    // Restore. __thiscall: ecx = this (ebx @0x43dd27), plain `ret` (0x43dd61). Calls IDirectDrawSurface::Restore
+    // (vtable +0x6c) on the three surfaces in order; if all return DD_OK (0), reloads the surfaces via sub_43cab5.
+    // Returns the first non-zero Restore result, or 0.
+    /** Restores the three lost DirectDraw surfaces and reloads them when all succeed. */
+    restoreSurfaces(): any {
+      let ecx: any = this.field_0x0;                            // 0x43dd29: mov ecx, [ebx]
+      let esi: any = ecx.restore();                    // 0x43dd2b..0x43dd31: push ecx; call [[ecx]+0x6c] (Restore); mov esi, eax
+      if (esi === 0) {                                    // 0x43dd33..0x43dd35: test esi, esi; jne 0x43dd5c
+        ecx = this.field_0x4;                              // 0x43dd37: mov ecx, [ebx+0x4]
+        esi = ecx.restore();                      // 0x43dd3a..0x43dd40: push ecx; call [[ecx]+0x6c] (Restore); mov esi, eax
+        if (esi === 0) {                                  // 0x43dd42..0x43dd44: test esi, esi; jne 0x43dd5c
+          ecx = this.field_0x8;                            // 0x43dd46: mov ecx, [ebx+0x8]
+          esi = ecx.restore();                    // 0x43dd49..0x43dd4f: push ecx; call [[ecx]+0x6c] (Restore); mov esi, eax
+          if (esi === 0) {                                // 0x43dd51..0x43dd53: test esi, esi; jne 0x43dd5c
+            this.loadSurfaces();                              // 0x43dd55..0x43dd57: mov ecx, ebx; call sub_43cab5 (result unused)
+          }
+        }
+      }
+      return esi;                                         // 0x43dd5c: mov eax, esi
+    }
 }
 
 const DDERR_SURFACELOST = 0x887601c2 | 0;            // sub_43ccd0 0x43cdd6: cmp ebx, 0x887601c2
 const DDERR_WASSTILLDRAWING = 0x8876021c | 0;        // sub_43ccd0 0x43d52f: cmp ebx, 0x8876021c
 
-// Port of sub_43dd22 — PseudoC-result/sub_43dd22.c; ghidra fcn.0043dd22.c; disasm 0x43dd22
-// Restore. __thiscall: ecx = this (ebx @0x43dd27), plain `ret` (0x43dd61). Calls IDirectDrawSurface::Restore
-// (vtable +0x6c) on the three surfaces in order; if all return DD_OK (0), reloads the surfaces via sub_43cab5.
-// Returns the first non-zero Restore result, or 0.
-export function sub_43dd22(arg1: any) {
-  const ebx = arg1;                                   // 0x43dd27: mov ebx, ecx
-  let ecx: any = ebx.field_0x0;                            // 0x43dd29: mov ecx, [ebx]
-  let esi: any = ecx.restore();                    // 0x43dd2b..0x43dd31: push ecx; call [[ecx]+0x6c] (Restore); mov esi, eax
-  if (esi === 0) {                                    // 0x43dd33..0x43dd35: test esi, esi; jne 0x43dd5c
-    ecx = ebx.field_0x4;                              // 0x43dd37: mov ecx, [ebx+0x4]
-    esi = ecx.restore();                      // 0x43dd3a..0x43dd40: push ecx; call [[ecx]+0x6c] (Restore); mov esi, eax
-    if (esi === 0) {                                  // 0x43dd42..0x43dd44: test esi, esi; jne 0x43dd5c
-      ecx = ebx.field_0x8;                            // 0x43dd46: mov ecx, [ebx+0x8]
-      esi = ecx.restore();                    // 0x43dd49..0x43dd4f: push ecx; call [[ecx]+0x6c] (Restore); mov esi, eax
-      if (esi === 0) {                                // 0x43dd51..0x43dd53: test esi, esi; jne 0x43dd5c
-        ebx.loadSurfaces();                              // 0x43dd55..0x43dd57: mov ecx, ebx; call sub_43cab5 (result unused)
-      }
-    }
-  }
-  return esi;                                         // 0x43dd5c: mov eax, esi
-}

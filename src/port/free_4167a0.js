@@ -26,7 +26,6 @@ import { G } from "../runtime/globals.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { cbyte, unported } from "../runtime/mem.js";
 import { DestroyWindow, GetTextExtentPoint32A, SelectObject, SetBkMode, SetTextAlign, SetTextColor, TextOutA } from "../runtime/win32.js";
-import { sub_41e080 } from "./classes.ts";
 import { sub_469274, sub_46af0c } from "./crt.js";
 // </imports>
 
@@ -151,7 +150,7 @@ export function sub_419251() {
 // cdecl, no params. Returns sub_41e080(G.data_477994), or 0 when there is no game object.
 export function sub_419290() {
     if (G.data_477994 !== 0) {                               // 0x419293: cmp dword [0x477994],0; je 0x4192a9
-        return sub_41e080(G.data_477994);                    // 0x41929c..0x4192a8: mov ecx,[0x477994]; call 0x41e080; ret
+        return G.data_477994.restoreSurfaces();                    // 0x41929c..0x4192a8: mov ecx,[0x477994]; call 0x41e080; ret
     }
     return 0;                                                // 0x4192a9: xor eax, eax
 }

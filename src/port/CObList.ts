@@ -122,6 +122,27 @@ export class CObList {
         return this;                        // 0x414bd4: mov eax, ebx
     }
 
+    // Port of sub_43af56 — PseudoC-result/sub_43af56.c; ghidra fcn.0043af56.c; disasm 0x43af56
+    // cdecl (plain ret): s0 = CObList* (CWorld+0x1a+k*0x14, from sub_43aef0 @0x43b16a), s1 = name (char*).
+    // Iterates the list (slot 0 with mode 4 = first, 5 = next) and returns 1 if any element's slot +0x18 name
+    // equals s1 (strcmp), else 0.
+    /** Returns 1 if any list element's type name equals typeName, else 0. */
+    containsTypeName(typeName: any): any {
+        let edi: any = 0;                                        // 0x43af5f: xor edi, edi
+        // 0x43af61..0x43af68: push edi (0); push 4; mov ecx, esi; mov edx, [esi]; call [edx]
+        let ebx: any = this.seek(4, edi);
+        while (ebx) {                                       // 0x43af6c: test ebx, ebx; jne 0x43af77 (0x43afa1: jne 0x43af77)
+            const eax = ebx.getTypeName();              // 0x43af77..0x43af7b: mov ecx, ebx; mov edx, [ebx]; call [edx+0x18]
+            // 0x43af7e..0x43af82: push eax; push [ebp+0xc]; call 0x4691c0 (strcmp); add esp, 8
+            if (sub_4691c0(typeName, eax) === 0) {                // 0x43af8a: test eax, eax; jne 0x43af93
+                edi = 1;                                    // 0x43af8e: mov edi, 1
+            }
+            // 0x43af93..0x43af9b: push 0; push 5; mov ecx, esi; mov edx, [esi]; call [edx]
+            ebx = this.seek(5, 0);               // 0x43af9d: mov ebx, eax
+        }
+        return edi;                                         // 0x43af70: mov eax, edi
+    }
+
     vt0(...args: any[]): any { return (this as any).seek(...args); }   // call sites not yet resolved
 
     vt4(...args: any[]): any { return (this as any).insert(...args); }   // call sites not yet resolved

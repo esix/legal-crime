@@ -852,7 +852,6 @@ export class CMapObject extends CGameObject {
 
     vt98(...args: any[]): any { return (this as any).handleNotification(...args); }   // call sites not yet resolved
 
-
     vta0(...args: any[]): any { return (this as any).getCurrentCommand(...args); }   // call sites not yet resolved
 
     vta4(...args: any[]): any { return (this as any).draw(...args); }   // call sites not yet resolved
@@ -865,12 +864,9 @@ export class CMapObject extends CGameObject {
 
     vtc8(...args: any[]): any { return (this as any).issueOrderOnTarget(...args); }   // call sites not yet resolved
 
-
-
     vtd4(...args: any[]): any { return (this as any).shouldFlashOnMinimap(...args); }   // call sites not yet resolved
 
     vtd8(...args: any[]): any { return (this as any).markSeen(...args); }   // call sites not yet resolved
-
 
     vte0(...args: any[]): any { return (this as any).updateRelation(...args); }   // call sites not yet resolved
 
@@ -880,10 +876,7 @@ export class CMapObject extends CGameObject {
 
     vtec(...args: any[]): any { return (this as any).adjustHitPoints(...args); }   // call sites not yet resolved
 
-
-
     vt100(...args: any[]): any { return (this as any).getDistanceTo(...args); }   // call sites not yet resolved
-
 
     vt11c(...args: any[]): any { return (this as any).isUnderAttack(...args); }   // call sites not yet resolved
 }

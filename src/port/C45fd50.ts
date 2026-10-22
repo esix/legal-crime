@@ -402,17 +402,18 @@ export class C45fd50 {
       }
       return eax;                                         // 0x46044a..0x46044c: eax = [edx+0x4]
     }
+
+    // Port of sub_460450 — PseudoC-result/sub_460450.c; ghidra fcn.00460450.c; disasm 0x460450
+    // Restore surfaces. __thiscall: ecx = this (@0x460455), plain `ret` (0x460471).
+    /** Restores the screen surface and reloads its bitmap on success. */
+    restoreSurface(): any {
+      const ecx = this.field_0x0;                          // 0x460457: mov ecx, [ebx]
+      // 0x460459..0x46045c: push ecx; mov ecx, [ecx]; call [ecx+0x6c] (IDirectDrawSurface::Restore; IsLost is +0x60) — no NULL check
+      const esi = ecx.restore();                  // 0x46045f: mov esi, eax
+      if (esi === 0) {                                    // 0x460461..0x460463: test esi, esi; jne 0x46046c
+        this.loadSurface();                                  // 0x460465..0x460467: mov ecx, ebx; call sub_460206
+      }
+      return esi;                                         // 0x46046c: mov eax, esi
+    }
 }
 
-// Port of sub_460450 — PseudoC-result/sub_460450.c; ghidra fcn.00460450.c; disasm 0x460450
-// Restore surfaces. __thiscall: ecx = this (@0x460455), plain `ret` (0x460471).
-export function sub_460450(arg1: any) {
-  const ebx = arg1;                                   // 0x460455: mov ebx, ecx
-  const ecx = ebx.field_0x0;                          // 0x460457: mov ecx, [ebx]
-  // 0x460459..0x46045c: push ecx; mov ecx, [ecx]; call [ecx+0x6c] (IDirectDrawSurface::Restore; IsLost is +0x60) — no NULL check
-  const esi = ecx.restore();                  // 0x46045f: mov esi, eax
-  if (esi === 0) {                                    // 0x460461..0x460463: test esi, esi; jne 0x46046c
-    ebx.loadSurface();                                  // 0x460465..0x460467: mov ecx, ebx; call sub_460206
-  }
-  return esi;                                         // 0x46046c: mov eax, esi
-}

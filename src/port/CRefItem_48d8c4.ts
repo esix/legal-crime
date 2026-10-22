@@ -16,49 +16,6 @@ import { sub_442c32 } from "./free_4427a0.js";
 import { sub_443271 } from "./free_4431c0.js";
 // </imports>
 
-// Port of sub_419080 — PseudoC-result/sub_419080.c; ghidra fcn.00419080.c; disasm 0x419080
-// Shared accessor. __thiscall (ecx = this), no stack slots (plain ret). Returns the int16 at +0x8 in ax.
-export function sub_419080(ecx: any) {
-  const eax = ecx;                                  // 0x419084..0x419087: mov [ebp-4], ecx; mov eax, [ebp-4]
-  // 0x41908a: mov ax, word [eax+0x8]. Only ax is loaded; the upper 16 bits of eax are the high half of the object
-  // pointer. UNVERIFIED: not modelled (_abi.json says returns eax; the call sites seen compare ax or push eax to
-  // callees that read a word).
-  return eax.field_0x8;
-}
-
-// Port of sub_4190e0 — PseudoC-result/sub_4190e0.c; ghidra fcn.004190e0.c; disasm 0x4190e0
-// Shared accessor. __thiscall (ecx = this), no stack slots (plain ret). Returns the int16 at +0xa in ax.
-export function sub_4190e0(ecx: any) {
-  const eax = ecx;                                  // 0x4190e4..0x4190e7: mov [ebp-4], ecx; mov eax, [ebp-4]
-  // 0x4190ea: mov ax, word [eax+0xa]. Only ax is loaded; the upper 16 bits of eax are the high half of the object
-  // pointer. UNVERIFIED: not modelled; every caller uses ax only (_abi.json caller_use "ax").
-  return eax.field_0xa;
-}
-
-// Port of sub_4448c0 — PseudoC-result/sub_4448c0.c; ghidra fcn.004448c0.c; disasm 0x4448c0
-// __thiscall (ecx = this), 1 stack slot (ret 4): s0 = CPacket (esi). If the packet's number field matches the word
-// at +0x8 (sub_442c32), sets +0x58 = 1, re-parses the packet into the fields, deletes it and returns 1; else 0.
-export function sub_4448c0(ecx: any, s0: any) {
-  const ebx = ecx;                                  // 0x4448c5: mov ebx, ecx
-  const esi = s0;                                   // 0x4448c7: mov esi, [ebp+8]
-  // 0x4448ca: push dword [ebx+0x8] (dword push of the int16 field; sub_442c32 reads the low word, decision X1;
-  // _layouts.json 0x8:i32-arg16). 0x4448cd..0x4448cf: mov ecx, esi; call sub_442c32
-  const eax = sub_442c32(esi, ebx.field_0x8);
-  if (eax === 0) {                                  // 0x4448d4..0x4448d6: test eax, eax; je 0x444916
-    return 0;                                       // 0x444916: xor eax, eax; 0x44491b: ret 0x4
-  }
-  const ecx1 = 0x1;                                 // 0x4448d8: mov ecx, 0x1
-  wr32(ebx.field_0x24, 0x34, ecx1);                 // 0x4448dd: mov dword [ebx+0x58], ecx (inside the +0x24 block, see header)
-  // 0x4448e0..0x4448f7: push &+0x60, &+0x24, &+0x20, &+0xc, &+0xa, &+0x8 (last pushed = s0)
-  // 0x4448f8..0x4448fa: mov ecx, esi; call sub_443271
-  sub_443271(esi, ref(ebx, 'field_0x8'), ref(ebx, 'field_0xa'), ebx.field_0xc, ref(ebx, 'field_0x20'),
-    ebx.field_0x24, ref(ebx, 'field_0x60'));
-  if (esi !== 0) {                                  // 0x4448ff..0x444901: test esi, esi; je 0x44490b
-    esi.vt0(1);                        // 0x444903..0x444909: push 1; mov ecx, esi; mov edx, [esi]; call [edx]
-  }
-  return 1;                                         // 0x44490b: mov eax, 0x1; 0x444913: ret 0x4
-}
-
 // vtable 0x48d8c4
 export class CRefItem_48d8c4 extends CRefItem {
     // Port of sub_444d20 — PseudoC-result/sub_444d20.c; ghidra (absent); disasm 0x444d20
@@ -89,19 +46,62 @@ export class CRefItem_48d8c4 extends CRefItem {
       }
       return this;                                       // 0x4448b2: mov eax, ebx; 0x4448b7: ret 0x4
     }
+
+    // Port of sub_419080 — PseudoC-result/sub_419080.c; ghidra fcn.00419080.c; disasm 0x419080
+    // Shared accessor. __thiscall (ecx = this), no stack slots (plain ret). Returns the int16 at +0x8 in ax.
+    /** Returns the player id word at +0x8. */
+    getPlayerId(): any {
+      // 0x41908a: mov ax, word [eax+0x8]. Only ax is loaded; the upper 16 bits of eax are the high half of the object
+      // pointer. UNVERIFIED: not modelled (_abi.json says returns eax; the call sites seen compare ax or push eax to
+      // callees that read a word).
+      return this.field_0x8;
+    }
+
+    // Port of sub_4190e0 — PseudoC-result/sub_4190e0.c; ghidra fcn.004190e0.c; disasm 0x4190e0
+    // Shared accessor. __thiscall (ecx = this), no stack slots (plain ret). Returns the int16 at +0xa in ax.
+    /** Returns the ready flag word at +0xa. */
+    getReadyFlag(): any {
+      // 0x4190ea: mov ax, word [eax+0xa]. Only ax is loaded; the upper 16 bits of eax are the high half of the object
+      // pointer. UNVERIFIED: not modelled; every caller uses ax only (_abi.json caller_use "ax").
+      return this.field_0xa;
+    }
+
+    // Port of sub_4448c0 — PseudoC-result/sub_4448c0.c; ghidra fcn.004448c0.c; disasm 0x4448c0
+    // __thiscall (ecx = this), 1 stack slot (ret 4): s0 = CPacket (esi). If the packet's number field matches the word
+    // at +0x8 (sub_442c32), sets +0x58 = 1, re-parses the packet into the fields, deletes it and returns 1; else 0.
+    /** If the packet is for this player, marks it present, re-parses its fields and deletes the packet. */
+    updateFromPacket(packet: any): any {
+      // 0x4448ca: push dword [ebx+0x8] (dword push of the int16 field; sub_442c32 reads the low word, decision X1;
+      // _layouts.json 0x8:i32-arg16). 0x4448cd..0x4448cf: mov ecx, esi; call sub_442c32
+      const eax = sub_442c32(packet, this.field_0x8);
+      if (eax === 0) {                                  // 0x4448d4..0x4448d6: test eax, eax; je 0x444916
+        return 0;                                       // 0x444916: xor eax, eax; 0x44491b: ret 0x4
+      }
+      const ecx1 = 0x1;                                 // 0x4448d8: mov ecx, 0x1
+      wr32(this.field_0x24, 0x34, ecx1);                 // 0x4448dd: mov dword [ebx+0x58], ecx (inside the +0x24 block, see header)
+      // 0x4448e0..0x4448f7: push &+0x60, &+0x24, &+0x20, &+0xc, &+0xa, &+0x8 (last pushed = s0)
+      // 0x4448f8..0x4448fa: mov ecx, esi; call sub_443271
+      sub_443271(packet, ref(this, 'field_0x8'), ref(this, 'field_0xa'), this.field_0xc, ref(this, 'field_0x20'),
+        this.field_0x24, ref(this, 'field_0x60'));
+      if (packet !== 0) {                                  // 0x4448ff..0x444901: test esi, esi; je 0x44490b
+        packet.vt0(1);                        // 0x444903..0x444909: push 1; mov ecx, esi; mov edx, [esi]; call [edx]
+      }
+      return 1;                                         // 0x44490b: mov eax, 0x1; 0x444913: ret 0x4
+    }
+
+    // Port of sub_444d50 — PseudoC-result/sub_444d50.c; ghidra fcn.00444d50.c; disasm 0x444d50
+    // __thiscall (ecx = this), no stack slots (plain ret). Returns the dword at +0x58.
+    /** Returns the presence flag at +0x58 (set when refreshed by a packet). */
+    isPresent(): any {
+      return rd32(this.field_0x24, 0x34);                // 0x444d5a: mov eax, dword [eax+0x58] (inside the +0x24 block, see header)
+    }
+
+    // Port of sub_444d70 — PseudoC-result/sub_444d70.c; ghidra fcn.00444d70.c; disasm 0x444d70
+    // __thiscall (ecx = this), no stack slots (plain ret). Clears the dword at +0x58.
+    /** Clears the presence flag at +0x58. */
+    clearPresent(): any {
+      wr32(this.field_0x24, 0x34, 0);                    // 0x444d7a: mov dword [eax+0x58], 0x0 (inside the +0x24 block, see header)
+      return this;                                       // eax = this (0x444d77) at 0x444d84: ret
+    }
 }
 
-// Port of sub_444d50 — PseudoC-result/sub_444d50.c; ghidra fcn.00444d50.c; disasm 0x444d50
-// __thiscall (ecx = this), no stack slots (plain ret). Returns the dword at +0x58.
-export function sub_444d50(ecx: any) {
-  const eax = ecx;                                  // 0x444d54..0x444d57: mov [ebp-4], ecx; mov eax, [ebp-4]
-  return rd32(eax.field_0x24, 0x34);                // 0x444d5a: mov eax, dword [eax+0x58] (inside the +0x24 block, see header)
-}
-
-// Port of sub_444d70 — PseudoC-result/sub_444d70.c; ghidra fcn.00444d70.c; disasm 0x444d70
-// __thiscall (ecx = this), no stack slots (plain ret). Clears the dword at +0x58.
-export function sub_444d70(ecx: any) {
-  const eax = ecx;                                  // 0x444d74..0x444d77: mov [ebp-4], ecx; mov eax, [ebp-4]
-  wr32(eax.field_0x24, 0x34, 0);                    // 0x444d7a: mov dword [eax+0x58], 0x0 (inside the +0x24 block, see header)
-  return eax;                                       // eax = this (0x444d77) at 0x444d84: ret
-}

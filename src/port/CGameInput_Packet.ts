@@ -6,7 +6,7 @@
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { localRef } from "../runtime/mem.js";
-import { CGameInput, setClass, sub_405230, sub_405250 } from "./classes.ts";
+import { CGameInput, setClass } from "./classes.ts";
 import { sub_469380, sub_46956c, sub_46a404 } from "./crt.js";
 import { sub_404fd8 } from "./free_402000.js";
 import { sub_437280 } from "./free_433b20.js";
@@ -27,12 +27,12 @@ export class CGameInput_Packet extends CGameInput {
         if (eax === 0) {                                    // 0x404f6e..0x404f70: test eax,eax; je 0x404fb1
             return 0;                                       // 0x404fb1: xor eax, eax
         }
-        const len = sub_405230(var_4.get());                // 0x404f72..0x404f75: mov ecx,[ebp-4]; call sub_405230 (pkt+0x108)
+        const len = var_4.get().getPayloadLength();                // 0x404f72..0x404f75: mov ecx,[ebp-4]; call sub_405230 (pkt+0x108)
         // 0x404f7a: push eax (n)
-        const src = sub_405250(var_4.get());                // 0x404f7b..0x404f7e: mov ecx,[ebp-4]; call sub_405250 (pkt+0x8)
+        const src = var_4.get().getPayloadBuffer();                // 0x404f7b..0x404f7e: mov ecx,[ebp-4]; call sub_405250 (pkt+0x8)
         // 0x404f83: push eax (src); 0x404f84..0x404f87: lea ecx,[ebx+0xc]; push ecx (dst)
         sub_469380(this.field_0xc, src, len);                // 0x404f88: call sub_469380 (memmove; args popped @0x404fa6)
-        const esi_2 = sub_405230(var_4.get()) | 0;          // 0x404f8d..0x404f95: mov ecx,[ebp-4]; call sub_405230; mov esi, eax
+        const esi_2 = var_4.get().getPayloadLength() | 0;          // 0x404f8d..0x404f95: mov ecx,[ebp-4]; call sub_405230; mov esi, eax
         if (var_4.get() !== 0) {                            // 0x404f97..0x404f9b: cmp dword [ebp-4], 0; je 0x404fa6
             const ecx = var_4.get();                        // 0x404f9f: mov ecx, [ebp-4]
             ecx.vt0(1);                        // 0x404f9d..0x404fa4: push 1; mov edx,[ecx]; call [edx] (deleting dtor)

@@ -292,11 +292,12 @@ export class CAppStats {
       }
       return; // eax not set: original returns caller's stale eax (0x460d5e..0x460d64: ret 4)
     }
-}
 
-// Port of sub_43dec0 — PseudoC-result/sub_43dec0.c; ghidra fcn.0043dec0.c; disasm 0x43dec0
-// __thiscall (ecx = this), 1 stack slot (ret 4). Returns the player pointer +0x1a4[i].
-export function sub_43dec0(arg1: any, arg2: any) {
-  return arg1.field_0x1a4[arg2];        // 0x43decd: mov eax, [ecx + 4*eax + 0x1a4]
+    // Port of sub_43dec0 — PseudoC-result/sub_43dec0.c; ghidra fcn.0043dec0.c; disasm 0x43dec0
+    // __thiscall (ecx = this), 1 stack slot (ret 4). Returns the player pointer +0x1a4[i].
+    /** Returns the player pointer at slot index of the +0x1a4 array. */
+    getPlayer(index: any): any {
+      return this.field_0x1a4[index];        // 0x43decd: mov eax, [ecx + 4*eax + 0x1a4]
+    }
 }
 

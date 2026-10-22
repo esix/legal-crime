@@ -46,7 +46,6 @@ import { sub_414fd0, sub_415044, sub_416790 } from "./free_40f126.js";
 import { sub_420b10 } from "./free_41bf1c.js";
 import { sub_427c28, sub_428116 } from "./free_427c28.js";
 import { sub_437280 } from "./free_433b20.js";
-import { sub_43af56 } from "./free_4399f3.js";
 import { cellTest_448640 } from "./free_448640.js";
 import { sub_44c237 } from "./free_44c237.js";
 import { sub_453bf1 } from "./free_453bf1.js";
@@ -54,28 +53,6 @@ import { cellTest_4565be, sub_456d98 } from "./free_4565be.js";
 import { sub_457d79 } from "./free_457d79.js";
 import { FR, stackDwordRef, stackFloatRef, sub_468006 } from "./free_4670a5.js";
 // </imports>
-
-// Port of sub_404c80 — PseudoC-result/sub_404c80.c; ghidra fcn.00404c80.c; disasm 0x404c80
-// thiscall (this), ret (0x404c93). Returns dword +0x196.
-export function sub_404c80(arg1: any) {
-    return arg1.field_0x196;            // 0x404c8a: mov eax, [eax+0x196]
-}
-
-// Port of sub_414cb0 — PseudoC-result/sub_414cb0.c; ghidra fcn.00414cb0.c; disasm 0x414cb0
-// thiscall (this, s0 = index (read as word), s1 = float32), ret 8 (0x414ccb).
-export function sub_414cb0(arg1: any, arg2: any, arg3: any) {
-    const st0 = fromDouble(arg3);       // 0x414cb7: fld dword [ebp+0xc] (s1 holds a float32 value; exact, §12a)
-    // 0x414cba: movsx eax, word [ebp+8]; 0x414cc1: fstp dword [ecx + 4*eax + 0x4d6]
-    arg1.field_0x4d6[i16(arg2)] = toFloat32(st0);
-    // eax = movsx index (0x414cba); no caller uses it
-    return i16(arg2);
-}
-
-// Port of sub_41f140 — PseudoC-result/sub_41f140.c; ghidra fcn.0041f140.c; disasm 0x41f140
-// thiscall (this), ret (0x41f153). Returns dword +0x4ee.
-export function sub_41f140(arg1: any) {
-    return arg1.field_0x4ee;            // 0x41f14a: mov eax, [eax+0x4ee]
-}
 
 // vtable 0x48d2f0
 export class CWorld {
@@ -1136,7 +1113,7 @@ export class CWorld {
                         if (di === 0) break;        // 0x43b162: je 0x43b17c
                         // 0x43b164..0x43b175: push esi; push 2; mov ecx, [ebp-0x4]; call sub_43aef0 (pops the 2);
                         // push eax; call sub_43af56; add esp, 8
-                        const eax = sub_43af56(this.getCategoryList(2), esi);
+                        const eax = this.getCategoryList(2).containsTypeName(esi);
                         if (eax === 0) break;       // 0x43b178..0x43b17a: test eax, eax; jne 0x43b14c (falls to 0x43b17c)
                     }
                     break;
@@ -8824,6 +8801,198 @@ export class CWorld {
         return this;                        // 0x43a7b6: mov eax, ebx
     }
 
+    // Port of sub_404c80 — PseudoC-result/sub_404c80.c; ghidra fcn.00404c80.c; disasm 0x404c80
+    // thiscall (this), ret (0x404c93). Returns dword +0x196.
+    /** Returns the local session id stored at +0x196. */
+    getLocalSessionId(): any {
+        return this.field_0x196;            // 0x404c8a: mov eax, [eax+0x196]
+    }
+
+    // Port of sub_414cb0 — PseudoC-result/sub_414cb0.c; ghidra fcn.00414cb0.c; disasm 0x414cb0
+    // thiscall (this, s0 = index (read as word), s1 = float32), ret 8 (0x414ccb).
+    /** Stores a float32 factor into the per-category factor array at +0x4d6. */
+    setCategoryFactor(category: any, factor: any): any {
+        const st0 = fromDouble(factor);       // 0x414cb7: fld dword [ebp+0xc] (s1 holds a float32 value; exact, §12a)
+        // 0x414cba: movsx eax, word [ebp+8]; 0x414cc1: fstp dword [ecx + 4*eax + 0x4d6]
+        this.field_0x4d6[i16(category)] = toFloat32(st0);
+        // eax = movsx index (0x414cba); no caller uses it
+        return i16(category);
+    }
+
+    // Port of sub_41f140 — PseudoC-result/sub_41f140.c; ghidra fcn.0041f140.c; disasm 0x41f140
+    // thiscall (this), ret (0x41f153). Returns dword +0x4ee.
+    /** Returns the init error value at +0x4ee checked right after construction. */
+    getInitError(): any {
+        return this.field_0x4ee;            // 0x41f14a: mov eax, [eax+0x4ee]
+    }
+
+    // Port of sub_43b1a0 — PseudoC-result/sub_43b1a0.c; ghidra fcn.0043b1a0.c; disasm 0x43b1a0
+    // thiscall (this), ret (0x43b1d7). Sets ready flag B (+0x19e); when A, B and C are all set, notifies
+    // callback(0, 0x400).
+    /** Sets ready flag B; notifies callback(0, 0x400) when all three ready flags are set. */
+    markLocalPlayerJoined(): any {
+        let eax: any = 1;                        // 0x43b1a6: mov eax, 1
+        this.field_0x19e = eax;              // 0x43b1ab: mov [ebx+0x19e], eax
+        // 0x43b1b1..0x43b1c5: cmp dword [ebx+0x19a], 0; je; test eax, eax; je; cmp dword [ebx+0x1a2], 0; je 0x43b1d5
+        if (this.field_0x19a !== 0 && eax !== 0 && this.field_0x1a2 !== 0) {
+            // 0x43b1c7..0x43b1d0: push 0x400; push 0; mov ecx, ebx; call sub_43b271
+            eax = this.invokeNotifyCallback(0, 0x400);
+        }
+        return eax;                         // eax = 1 (0x43b1a6) or sub_43b271's return
+    }
+
+    // Port of sub_43b500 — PseudoC-result/sub_43b500.c; ghidra fcn.0043b500.c; disasm 0x43b500
+    // thiscall (this, s0), ret 4 (0x43b5ab). Adds a player: issues CControl_Id07, CControl_Id02 ("Player")
+    // and CControl_Id19 commands with the incremented player counter (+0x18c).
+    /** Host only: issues player-creation commands with the next player number for a session. */
+    addNetworkPlayer(sessionId: any): any {
+        // 0x43b509..0x43b510: cmp dword [ebx+0x182], 0; je 0x43b5a5
+        if (this.field_0x182 !== 0) {
+            // 0x43b516..0x43b520: push 0x18; call operator new; add esp, 4; mov esi, eax
+            let esi: any = zeroInit(sub_46a378(0x18), 'CControl_Id07');  // decision X2 (ctor sub_4049e0 = CControl_Id07)
+            if (esi) {                      // 0x43b522..0x43b524: test esi, esi; je 0x43b541
+                this.field_0x18c = i16(this.field_0x18c + 1);     // 0x43b526: inc word [ebx+0x18c]
+                // 0x43b52d..0x43b53a: mov cx, word [ebx+0x18c]; push ecx; push [ebp+8]; mov ecx, esi; call sub_4049e0
+                // (upper half of the ecx slot is stale; sub_4049e0 reads only the word: 0x4049ff mov ax, word [ebp+0xc])
+                esi = esi.initControlId07(sessionId, this.field_0x18c);   // 0x43b53f: mov esi, eax
+            }
+            this.issueCommand(esi);           // 0x43b541..0x43b544: push esi; mov ecx, ebx; call sub_43b297
+            // 0x43b549..0x43b553: push 0x78; call operator new; add esp, 4; mov edi, eax
+            let edi: any = zeroInit(sub_46a378(0x78), 'CControl_Id02');  // decision X2 (ctor sub_404352 = CControl_Id02)
+            if (edi) {                      // 0x43b555..0x43b557: test edi, edi; je 0x43b56f
+                // 0x43b559..0x43b568: push 0x48d2ac ("Player", _globals.md); push 0; push dword [ebx+0x18c];
+                // mov ecx, edi; call sub_404352. The dword push spans +0x18e; per decision X1 it is ported as
+                // the 16-bit field (sub_404352 reads only the word: 0x40436b mov ax, word [ebp+8]).
+                edi = edi.initControlId02(this.field_0x18c, 0, 0x48d2ac);    // 0x43b56d: mov edi, eax
+            }
+            this.issueCommand(edi);           // 0x43b56f..0x43b572: push edi; mov ecx, ebx; call sub_43b297
+            // 0x43b577..0x43b583: push 0x18; call operator new; add esp, 4; test eax, eax; mov [ebp-0x4], eax
+            let var_4: any = zeroInit(sub_46a378(0x18), 'CControl_Id19');    // decision X2 (ctor sub_43c340 = CControl_Id19)
+            if (var_4) {                    // 0x43b586: je 0x43b59b
+                // 0x43b588..0x43b593: push dword [ebx+0x18c]; push [ebp+8]; mov ecx, eax; call sub_43c340.
+                // The dword push spans +0x18e; per decision X1 it is ported as the 16-bit field (sub_43c340
+                // forwards it to sub_4049e0, which reads only the word).
+                var_4 = var_4.initControlId19(sessionId, this.field_0x18c);   // 0x43b598: mov [ebp-0x4], eax
+            }
+            this.issueCommand(var_4);         // 0x43b59b..0x43b5a0: push [ebp-0x4]; mov ecx, ebx; call sub_43b297
+        }
+        return; // eax not set: original returns caller's stale eax (_abi.json returns "none")
+    }
+
+    // Port of sub_43b5b0 — PseudoC-result/sub_43b5b0.c; ghidra fcn.0043b5b0.c; disasm 0x43b5b0
+    // thiscall (this, s0, s1 (read as word)), ret 8 (0x43b5d5).
+    /** Client only: stores the player number when the session id matches the local one. */
+    assignLocalPlayerNumber(sessionId: any, playerNumber: any): any {
+        // 0x43b5b5..0x43b5bc: cmp dword [edx+0x182], 0; jne 0x43b5d4
+        if (this.field_0x182 === 0) {
+            // 0x43b5be..0x43b5c7: mov eax, [edx+0x196]; cmp eax, [ebp+8]; jne 0x43b5d4
+            if ((this.field_0x196 | 0) === (sessionId | 0)) {
+                this.field_0x18a = lo16s(playerNumber);  // 0x43b5c9..0x43b5cd: mov ax, word [ebp+0xc]; mov word [edx+0x18a], ax
+            }
+        }
+        return; // eax not set: original returns caller's stale eax (_abi.json returns "none")
+    }
+
+    // Port of sub_43b626 — PseudoC-result/sub_43b626.c; ghidra fcn.0043b626.c; disasm 0x43b626
+    // thiscall (this, s0 = target object), ret 4 (0x43b674). Schedules a CCommand_Id42 for this object
+    // sub_416790() * 0x384 minutes from time 0 (code 1).
+    /** Schedules a CCommand_Id42 for the player 0x3c*0x384 time units from time 0. */
+    schedulePlayerTimeoutCommand(player: any): any {
+        const var_4 = zeroInit({}, 'CPtr'); // [ebp-0x4]: stack CPtr temporary (decision X2 / X3)
+        // 0x43b630..0x43b63a: push 0x28; call operator new; add esp, 4; mov ebx, eax
+        let ebx: any = zeroInit(sub_46a378(0x28), 'CCommand_Id42');  // decision X2 (ctor sub_429620 = CCommand_Id42)
+        if (ebx) {                          // 0x43b63c..0x43b63e: test ebx, ebx; je 0x43b64f
+            // 0x43b640..0x43b64d: push [ebp+8]; push [ebp-0x8]; mov ecx, ebx; call sub_429620; mov ebx, eax
+            ebx = ebx.initCommandId42(this, player);
+        }
+
+        // 0x43b64f..0x43b65a: call sub_416790; imul eax, eax, 0x384; push eax
+        const eax_1 = Math.imul(sub_416790(), 0x384);
+        const eax_2 = var_4.setValue(eax_1); // 0x43b65b..0x43b65e: lea ecx, [ebp-0x4]; call sub_402cb0
+        // 0x43b663..0x43b66b: push dword [eax]; push 1; push ebx; mov ecx, [ebp-0x8]; call sub_43af10
+        return this.scheduleEvent(ebx, 1, eax_2.field_0x0);
+    }
+
+    // Port of sub_43bff1 — PseudoC-result/sub_43bff1.c; ghidra fcn.0043bff1.c; disasm 0x43bff1
+    // thiscall (this, s0 = id (read as word)), ret 4 (0x43c023 / 0x43c03d). Returns the first object of
+    // list 2 whose vt+0x88 equals the id (16-bit compare), or 0.
+    /** Returns the first list-2 object whose vt+0x88 id matches (16-bit), or 0. */
+    findPlayerById(playerId: any): any {
+        const di = lo16u(playerId);             // 0x43bffb: mov di, word [ebp+8]
+        // 0x43bfff..0x43c008: push 0; push 4; push 2; mov ecx, [ebp-0x4]; call sub_43aef0 (ret 4: pops only the 2).
+        // The dwords 4 and 0 stay on the stack and are the stack args of the list call [edx] (§7a stack-sharing).
+        const esi = this.getCategoryList(2);   // 0x43c00d: mov esi, eax
+        let ebx: any = esi.seek(4, 0);   // 0x43c00f..0x43c015: mov ecx, esi; call [edx]; mov ebx, eax
+        // 0x43c017..0x43c019: test ebx, ebx; jne 0x43c026
+        while (ebx !== 0) {
+            // 0x43c026..0x43c033: mov ecx, ebx; call [edx+0x88]; cmp ax, di; jne 0x43c040
+            if (lo16u(ebx.vt88()) === di) {
+                return ebx;                 // 0x43c035: mov eax, ebx
+            }
+            // 0x43c040..0x43c04a: push 0; push 5; mov ecx, esi; call [edx]; mov ebx, eax
+            ebx = esi.seek(5, 0);
+            // 0x43c04c..0x43c050: test ebx, ebx; jne 0x43c026; jmp 0x43c01b
+        }
+        return 0;                           // 0x43c01b: xor eax, eax
+    }
+
+    // Port of sub_43c052 — PseudoC-result/sub_43c052.c; ghidra fcn.0043c052.c; disasm 0x43c052
+    // thiscall (this, s0 = id, s1 = flag (read as word)), ret 8 (0x43c110). Finds the list-2 object with
+    // that id; if it is alive, prints message 0x13/6 (flag != 0) or 0x13/7 and removes it (sub_43b711).
+    /** Prints a left/dropped message for a live player with that id and removes it. */
+    dropPlayerById(playerId: any, reasonFlag: any): any {
+        const var_200 = new Int8Array(0x100);   // [ebp-0x200] stack char[0x100]
+        const var_100 = new Int8Array(0x100);   // [ebp-0x100] stack char[0x100] (0x43c055: sub esp, 0x204)
+        // 0x43c063..0x43c071: push dword [ebp+8]; mov ecx, [ebp-0x204]; call sub_43bff1 (ret 4); mov ebx, eax
+        const ebx = this.findPlayerById(playerId);
+        const esi = ro_i32(0x48d2d0);       // 0x43c073: mov esi, [0x48d2d0] (_globals.json 0x48d2d0: read-only, init -1)
+        if (ebx === 0) {                    // 0x43c079..0x43c07b: test ebx, ebx; je 0x43c10b
+            return ebx;                     // eax = ebx = 0 (0x43c071)
+        }
+
+        // 0x43c081..0x43c08a: mov ecx, ebx; mov edx, [ebx]; call [edx+0x54]; test eax, eax; je 0x43c10b
+        const eax_54 = ebx.isAlive();
+        if (eax_54 === 0) {
+            return eax_54;                  // eax = 0 (the vt+0x54 result)
+        }
+
+        // 0x43c08c..0x43c091: cmp word [ebp+0xc], 0; je 0x43c0ca
+        if (lo16u(reasonFlag) !== 0) {
+            // 0x43c093..0x43c09a: mov ecx, ebx; call [edx+0x74]; push eax
+            const eax_name = ebx.getName();
+            // 0x43c09b..0x43c0a4: push 6; push 0x13; mov ecx, 0x4a0cc0; call sub_467000 (string 0x13/6)
+            const eax_fmt = G.data_4a0cc0.getString(0x13, 6);
+            // 0x43c0a9..0x43c0b1: push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c (sprintf).
+            // Stack-sharing (_abi.md §8): the name pushed at 0x43c09a is sprintf's 3rd slot.
+            sub_46956c(var_200, eax_fmt, eax_name);
+            // 0x43c0b6..0x43c0c5: lea ecx, [ebp-0x200]; push ecx; push esi; push 1; call sub_408a70; add esp, 0x18
+            sub_408a70(1, esi, var_200);
+        } else {
+            // 0x43c0ca..0x43c0d1: mov ecx, ebx; call [edx+0x74]; push eax
+            const eax_name = ebx.getName();
+            // 0x43c0d2..0x43c0db: push 7; push 0x13; mov ecx, 0x4a0cc0; call sub_467000 (string 0x13/7)
+            const eax_fmt = G.data_4a0cc0.getString(0x13, 7);
+            // 0x43c0e0..0x43c0e8: push eax; lea ecx, [ebp-0x100]; push ecx; call sub_46956c (sprintf).
+            // Stack-sharing (_abi.md §8): the name pushed at 0x43c0d1 is sprintf's 3rd slot.
+            sub_46956c(var_100, eax_fmt, eax_name);
+            // 0x43c0ed..0x43c0fc: lea ecx, [ebp-0x100]; push ecx; push esi; push 1; call sub_408a70; add esp, 0x18
+            sub_408a70(1, esi, var_100);
+        }
+
+        // 0x43c0ff..0x43c106: push ebx; mov ecx, [ebp-0x204]; call sub_43b711 (ret 4); eax not written afterwards
+        return this.removePlayerAndCheckVictory(ebx);
+    }
+
+    // Port of sub_43c130 — PseudoC-result/sub_43c130.c; ghidra fcn.0043c130.c; disasm 0x43c130
+    // thiscall (this, s0 = index (full dword), s1 = value (read as word)), ret 8 (0x43c14c). ax-only return.
+    /** Stores a 16-bit level into the per-category level array at +0x4f2. */
+    setCategoryLevel(category: any, level: any): any {
+        const ax = lo16s(level);             // 0x43c137: mov ax, word [ebp+0xc]
+        this.field_0x4f2[category] = ax;         // 0x43c13e..0x43c141: mov edx, [ebp-0x4]; mov word [edx+2*ecx+0x4f2], ax
+        // ax-only return (_conventions.md §7a): upper eax bits are the caller's stale eax
+        return lo16u(ax);
+    }
+
     vt0(...args: any[]): any { return (this as any).loadEpisode(...args); }   // call sites not yet resolved
 
     vt4(...args: any[]): any { return (this as any).getObjectById(...args); }   // call sites not yet resolved
@@ -8846,73 +9015,6 @@ export function sub_43b187(arg1: any) {
     return irem32(eax, ecx, 0x43b194);
 }
 
-// Port of sub_43b1a0 — PseudoC-result/sub_43b1a0.c; ghidra fcn.0043b1a0.c; disasm 0x43b1a0
-// thiscall (this), ret (0x43b1d7). Sets ready flag B (+0x19e); when A, B and C are all set, notifies
-// callback(0, 0x400).
-export function sub_43b1a0(arg1: any) {
-    const ebx = arg1;                   // 0x43b1a4: mov ebx, ecx
-    let eax: any = 1;                        // 0x43b1a6: mov eax, 1
-    ebx.field_0x19e = eax;              // 0x43b1ab: mov [ebx+0x19e], eax
-    // 0x43b1b1..0x43b1c5: cmp dword [ebx+0x19a], 0; je; test eax, eax; je; cmp dword [ebx+0x1a2], 0; je 0x43b1d5
-    if (ebx.field_0x19a !== 0 && eax !== 0 && ebx.field_0x1a2 !== 0) {
-        // 0x43b1c7..0x43b1d0: push 0x400; push 0; mov ecx, ebx; call sub_43b271
-        eax = ebx.invokeNotifyCallback(0, 0x400);
-    }
-    return eax;                         // eax = 1 (0x43b1a6) or sub_43b271's return
-}
-
-// Port of sub_43b500 — PseudoC-result/sub_43b500.c; ghidra fcn.0043b500.c; disasm 0x43b500
-// thiscall (this, s0), ret 4 (0x43b5ab). Adds a player: issues CControl_Id07, CControl_Id02 ("Player")
-// and CControl_Id19 commands with the incremented player counter (+0x18c).
-export function sub_43b500(arg1: any, arg2: any) {
-    const ebx = arg1;                   // 0x43b507: mov ebx, ecx
-    // 0x43b509..0x43b510: cmp dword [ebx+0x182], 0; je 0x43b5a5
-    if (ebx.field_0x182 !== 0) {
-        // 0x43b516..0x43b520: push 0x18; call operator new; add esp, 4; mov esi, eax
-        let esi: any = zeroInit(sub_46a378(0x18), 'CControl_Id07');  // decision X2 (ctor sub_4049e0 = CControl_Id07)
-        if (esi) {                      // 0x43b522..0x43b524: test esi, esi; je 0x43b541
-            ebx.field_0x18c = i16(ebx.field_0x18c + 1);     // 0x43b526: inc word [ebx+0x18c]
-            // 0x43b52d..0x43b53a: mov cx, word [ebx+0x18c]; push ecx; push [ebp+8]; mov ecx, esi; call sub_4049e0
-            // (upper half of the ecx slot is stale; sub_4049e0 reads only the word: 0x4049ff mov ax, word [ebp+0xc])
-            esi = esi.initControlId07(arg2, ebx.field_0x18c);   // 0x43b53f: mov esi, eax
-        }
-        ebx.issueCommand(esi);           // 0x43b541..0x43b544: push esi; mov ecx, ebx; call sub_43b297
-        // 0x43b549..0x43b553: push 0x78; call operator new; add esp, 4; mov edi, eax
-        let edi: any = zeroInit(sub_46a378(0x78), 'CControl_Id02');  // decision X2 (ctor sub_404352 = CControl_Id02)
-        if (edi) {                      // 0x43b555..0x43b557: test edi, edi; je 0x43b56f
-            // 0x43b559..0x43b568: push 0x48d2ac ("Player", _globals.md); push 0; push dword [ebx+0x18c];
-            // mov ecx, edi; call sub_404352. The dword push spans +0x18e; per decision X1 it is ported as
-            // the 16-bit field (sub_404352 reads only the word: 0x40436b mov ax, word [ebp+8]).
-            edi = edi.initControlId02(ebx.field_0x18c, 0, 0x48d2ac);    // 0x43b56d: mov edi, eax
-        }
-        ebx.issueCommand(edi);           // 0x43b56f..0x43b572: push edi; mov ecx, ebx; call sub_43b297
-        // 0x43b577..0x43b583: push 0x18; call operator new; add esp, 4; test eax, eax; mov [ebp-0x4], eax
-        let var_4: any = zeroInit(sub_46a378(0x18), 'CControl_Id19');    // decision X2 (ctor sub_43c340 = CControl_Id19)
-        if (var_4) {                    // 0x43b586: je 0x43b59b
-            // 0x43b588..0x43b593: push dword [ebx+0x18c]; push [ebp+8]; mov ecx, eax; call sub_43c340.
-            // The dword push spans +0x18e; per decision X1 it is ported as the 16-bit field (sub_43c340
-            // forwards it to sub_4049e0, which reads only the word).
-            var_4 = var_4.initControlId19(arg2, ebx.field_0x18c);   // 0x43b598: mov [ebp-0x4], eax
-        }
-        ebx.issueCommand(var_4);         // 0x43b59b..0x43b5a0: push [ebp-0x4]; mov ecx, ebx; call sub_43b297
-    }
-    return; // eax not set: original returns caller's stale eax (_abi.json returns "none")
-}
-
-// Port of sub_43b5b0 — PseudoC-result/sub_43b5b0.c; ghidra fcn.0043b5b0.c; disasm 0x43b5b0
-// thiscall (this, s0, s1 (read as word)), ret 8 (0x43b5d5).
-export function sub_43b5b0(arg1: any, arg2: any, arg3: any) {
-    const edx = arg1;                   // 0x43b5b3: mov edx, ecx
-    // 0x43b5b5..0x43b5bc: cmp dword [edx+0x182], 0; jne 0x43b5d4
-    if (edx.field_0x182 === 0) {
-        // 0x43b5be..0x43b5c7: mov eax, [edx+0x196]; cmp eax, [ebp+8]; jne 0x43b5d4
-        if ((edx.field_0x196 | 0) === (arg2 | 0)) {
-            edx.field_0x18a = lo16s(arg3);  // 0x43b5c9..0x43b5cd: mov ax, word [ebp+0xc]; mov word [edx+0x18a], ax
-        }
-    }
-    return; // eax not set: original returns caller's stale eax (_abi.json returns "none")
-}
-
 // Port of sub_43b5d8 — PseudoC-result/sub_43b5d8.c; ghidra fcn.0043b5d8.c; disasm 0x43b5d8
 // thiscall (this), ret (0x43b625). No direct call site (_abi.json Q10: ecx taken as the param).
 export function sub_43b5d8(arg1: any) {
@@ -8931,26 +9033,6 @@ export function sub_43b5d8(arg1: any) {
     const eax_3 = ebx.getLocalPlayer();      // 0x43b610..0x43b612: mov ecx, ebx; call sub_43c184
     // 0x43b617..0x43b61a: push eax; mov ecx, ebx; call sub_43b711 (ret 4)
     return ebx.removePlayerAndCheckVictory(eax_3);      // eax = sub_43b711's return (0x43b61f..0x43b625 leave it)
-}
-
-// Port of sub_43b626 — PseudoC-result/sub_43b626.c; ghidra fcn.0043b626.c; disasm 0x43b626
-// thiscall (this, s0 = target object), ret 4 (0x43b674). Schedules a CCommand_Id42 for this object
-// sub_416790() * 0x384 minutes from time 0 (code 1).
-export function sub_43b626(arg1: any, arg2: any) {
-    const var_8 = arg1;                 // 0x43b62d: mov [ebp-0x8], ecx
-    const var_4 = zeroInit({}, 'CPtr'); // [ebp-0x4]: stack CPtr temporary (decision X2 / X3)
-    // 0x43b630..0x43b63a: push 0x28; call operator new; add esp, 4; mov ebx, eax
-    let ebx: any = zeroInit(sub_46a378(0x28), 'CCommand_Id42');  // decision X2 (ctor sub_429620 = CCommand_Id42)
-    if (ebx) {                          // 0x43b63c..0x43b63e: test ebx, ebx; je 0x43b64f
-        // 0x43b640..0x43b64d: push [ebp+8]; push [ebp-0x8]; mov ecx, ebx; call sub_429620; mov ebx, eax
-        ebx = ebx.initCommandId42(var_8, arg2);
-    }
-
-    // 0x43b64f..0x43b65a: call sub_416790; imul eax, eax, 0x384; push eax
-    const eax_1 = Math.imul(sub_416790(), 0x384);
-    const eax_2 = var_4.setValue(eax_1); // 0x43b65b..0x43b65e: lea ecx, [ebp-0x4]; call sub_402cb0
-    // 0x43b663..0x43b66b: push dword [eax]; push 1; push ebx; mov ecx, [ebp-0x8]; call sub_43af10
-    return var_8.scheduleEvent(ebx, 1, eax_2.field_0x0);
 }
 
 // Port of sub_43bb25 — PseudoC-result/sub_43bb25.c; ghidra fcn.0043bb25.c; disasm 0x43bb25
@@ -9003,86 +9085,6 @@ export function sub_43bb25(arg1: any, arg2: any, arg3: any) {
         var_8 = i16(var_8 - 1);         // 0x43bbf9: dec word [ebp-0x8]
         var_10 = i16(var_10 + 1);       // 0x43bbfd: inc word [ebp-0x10]; 0x43bc01: jmp 0x43bb47
     }
-}
-
-// Port of sub_43bff1 — PseudoC-result/sub_43bff1.c; ghidra fcn.0043bff1.c; disasm 0x43bff1
-// thiscall (this, s0 = id (read as word)), ret 4 (0x43c023 / 0x43c03d). Returns the first object of
-// list 2 whose vt+0x88 equals the id (16-bit compare), or 0.
-export function sub_43bff1(arg1: any, arg2: any) {
-    const var_4 = arg1;                 // 0x43bff8: mov [ebp-0x4], ecx
-    const di = lo16u(arg2);             // 0x43bffb: mov di, word [ebp+8]
-    // 0x43bfff..0x43c008: push 0; push 4; push 2; mov ecx, [ebp-0x4]; call sub_43aef0 (ret 4: pops only the 2).
-    // The dwords 4 and 0 stay on the stack and are the stack args of the list call [edx] (§7a stack-sharing).
-    const esi = var_4.getCategoryList(2);   // 0x43c00d: mov esi, eax
-    let ebx: any = esi.seek(4, 0);   // 0x43c00f..0x43c015: mov ecx, esi; call [edx]; mov ebx, eax
-    // 0x43c017..0x43c019: test ebx, ebx; jne 0x43c026
-    while (ebx !== 0) {
-        // 0x43c026..0x43c033: mov ecx, ebx; call [edx+0x88]; cmp ax, di; jne 0x43c040
-        if (lo16u(ebx.vt88()) === di) {
-            return ebx;                 // 0x43c035: mov eax, ebx
-        }
-        // 0x43c040..0x43c04a: push 0; push 5; mov ecx, esi; call [edx]; mov ebx, eax
-        ebx = esi.seek(5, 0);
-        // 0x43c04c..0x43c050: test ebx, ebx; jne 0x43c026; jmp 0x43c01b
-    }
-    return 0;                           // 0x43c01b: xor eax, eax
-}
-
-// Port of sub_43c052 — PseudoC-result/sub_43c052.c; ghidra fcn.0043c052.c; disasm 0x43c052
-// thiscall (this, s0 = id, s1 = flag (read as word)), ret 8 (0x43c110). Finds the list-2 object with
-// that id; if it is alive, prints message 0x13/6 (flag != 0) or 0x13/7 and removes it (sub_43b711).
-export function sub_43c052(arg1: any, arg2: any, arg3: any) {
-    const var_200 = new Int8Array(0x100);   // [ebp-0x200] stack char[0x100]
-    const var_100 = new Int8Array(0x100);   // [ebp-0x100] stack char[0x100] (0x43c055: sub esp, 0x204)
-    const var_204 = arg1;               // 0x43c05d: mov [ebp-0x204], ecx
-    // 0x43c063..0x43c071: push dword [ebp+8]; mov ecx, [ebp-0x204]; call sub_43bff1 (ret 4); mov ebx, eax
-    const ebx = sub_43bff1(var_204, arg2);
-    const esi = ro_i32(0x48d2d0);       // 0x43c073: mov esi, [0x48d2d0] (_globals.json 0x48d2d0: read-only, init -1)
-    if (ebx === 0) {                    // 0x43c079..0x43c07b: test ebx, ebx; je 0x43c10b
-        return ebx;                     // eax = ebx = 0 (0x43c071)
-    }
-
-    // 0x43c081..0x43c08a: mov ecx, ebx; mov edx, [ebx]; call [edx+0x54]; test eax, eax; je 0x43c10b
-    const eax_54 = ebx.isAlive();
-    if (eax_54 === 0) {
-        return eax_54;                  // eax = 0 (the vt+0x54 result)
-    }
-
-    // 0x43c08c..0x43c091: cmp word [ebp+0xc], 0; je 0x43c0ca
-    if (lo16u(arg3) !== 0) {
-        // 0x43c093..0x43c09a: mov ecx, ebx; call [edx+0x74]; push eax
-        const eax_name = ebx.getName();
-        // 0x43c09b..0x43c0a4: push 6; push 0x13; mov ecx, 0x4a0cc0; call sub_467000 (string 0x13/6)
-        const eax_fmt = G.data_4a0cc0.getString(0x13, 6);
-        // 0x43c0a9..0x43c0b1: push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c (sprintf).
-        // Stack-sharing (_abi.md §8): the name pushed at 0x43c09a is sprintf's 3rd slot.
-        sub_46956c(var_200, eax_fmt, eax_name);
-        // 0x43c0b6..0x43c0c5: lea ecx, [ebp-0x200]; push ecx; push esi; push 1; call sub_408a70; add esp, 0x18
-        sub_408a70(1, esi, var_200);
-    } else {
-        // 0x43c0ca..0x43c0d1: mov ecx, ebx; call [edx+0x74]; push eax
-        const eax_name = ebx.getName();
-        // 0x43c0d2..0x43c0db: push 7; push 0x13; mov ecx, 0x4a0cc0; call sub_467000 (string 0x13/7)
-        const eax_fmt = G.data_4a0cc0.getString(0x13, 7);
-        // 0x43c0e0..0x43c0e8: push eax; lea ecx, [ebp-0x100]; push ecx; call sub_46956c (sprintf).
-        // Stack-sharing (_abi.md §8): the name pushed at 0x43c0d1 is sprintf's 3rd slot.
-        sub_46956c(var_100, eax_fmt, eax_name);
-        // 0x43c0ed..0x43c0fc: lea ecx, [ebp-0x100]; push ecx; push esi; push 1; call sub_408a70; add esp, 0x18
-        sub_408a70(1, esi, var_100);
-    }
-
-    // 0x43c0ff..0x43c106: push ebx; mov ecx, [ebp-0x204]; call sub_43b711 (ret 4); eax not written afterwards
-    return var_204.removePlayerAndCheckVictory(ebx);
-}
-
-// Port of sub_43c130 — PseudoC-result/sub_43c130.c; ghidra fcn.0043c130.c; disasm 0x43c130
-// thiscall (this, s0 = index (full dword), s1 = value (read as word)), ret 8 (0x43c14c). ax-only return.
-export function sub_43c130(arg1: any, arg2: any, arg3: any) {
-    const ax = lo16s(arg3);             // 0x43c137: mov ax, word [ebp+0xc]
-    const ecx = arg2;                   // 0x43c13b: mov ecx, [ebp+8]
-    arg1.field_0x4f2[ecx] = ax;         // 0x43c13e..0x43c141: mov edx, [ebp-0x4]; mov word [edx+2*ecx+0x4f2], ax
-    // ax-only return (_conventions.md §7a): upper eax bits are the caller's stale eax
-    return lo16u(ax);
 }
 
 // Port of sub_43c300 — PseudoC-result/sub_43c300.c; ghidra fcn.0043c300.c; disasm 0x43c300

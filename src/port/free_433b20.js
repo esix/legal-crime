@@ -296,24 +296,6 @@ export function sub_436df0(ecx, s0) {
     return edx.field_0x8;                               // 0x436e11: lea eax, [edx+8]; 0x436e15: ret 4
 }
 
-// Port of sub_436ea0 — PseudoC-result/sub_436ea0.c; ghidra fcn.00436ea0.c; disasm 0x436ea0
-// Returns the word at +0x24 (CRefItem_48d620 field_0x24; only caller 0x43589f, followed by cwde).
-export function sub_436ea0(ecx) {
-    // 0x436ea4..0x436eaa: mov [ebp-0x4], ecx; mov eax, [ebp-0x4]; mov ax, word [eax+0x24]
-    // Only ax is written: the upper 16 bits of eax are the high half of the `this` pointer.
-    // UNVERIFIED: upper 16 bits of eax not representable; the only caller (0x4358a4: cwde) uses ax alone.
-    return ecx.field_0x24;                              // 0x436eb1: ret
-}
-
-// Port of sub_436ec0 — PseudoC-result/sub_436ec0.c; ghidra fcn.00436ec0.c; disasm 0x436ec0
-// Returns the word at +0x22 (CRefItem_48d620 field_0x22; only caller 0x4358a8, followed by cwde).
-export function sub_436ec0(ecx) {
-    // 0x436ec4..0x436eca: mov [ebp-0x4], ecx; mov eax, [ebp-0x4]; mov ax, word [eax+0x22]
-    // Only ax is written: the upper 16 bits of eax are the high half of the `this` pointer.
-    // UNVERIFIED: upper 16 bits of eax not representable; the only caller (0x4358ad: cwde) uses ax alone.
-    return ecx.field_0x22;                              // 0x436ed1: ret
-}
-
 // Port of sub_436f20 — PseudoC-result/sub_436f20.c; ghidra fcn.00436f20.c; disasm 0x436f20
 // Returns this+0xbc: the embedded SOCKADDR_IN of CRefItem_48e48c (caller 0x436980 copies 0x10 bytes from it;
 // 0x4350bf compares its +4 sin_addr). A pointer to an embedded struct is the nested object (§4).
@@ -328,14 +310,6 @@ export function sub_436f40(ecx, s0) {
     // 0x436f44..0x436f4d: mov [ebp-0x4], ecx; mov eax, [ebp+8]; mov ecx, [ebp-0x4]; mov [ecx+0xb4], eax
     ecx.field_0xb4 = s0 | 0;
     return s0;                                          // eax = s0 (loaded @0x436f47); 0x436f56: ret 4
-}
-
-// Port of sub_436f60 — PseudoC-result/sub_436f60.c; ghidra fcn.00436f60.c; disasm 0x436f60
-// __thiscall, ret 4: stores s0 to the dword at +0xf0 (CRefItem_48d620 field_0xf0).
-export function sub_436f60(ecx, s0) {
-    // 0x436f64..0x436f6d: mov [ebp-0x4], ecx; mov eax, [ebp+8]; mov ecx, [ebp-0x4]; mov [ecx+0xf0], eax
-    ecx.field_0xf0 = s0 | 0;
-    return s0;                                          // eax = s0 (loaded @0x436f67); 0x436f76: ret 4
 }
 
 // ===================================================================================

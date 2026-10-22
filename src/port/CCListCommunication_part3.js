@@ -15,7 +15,6 @@ import { zeroInit } from "../runtime/layouts.js";
 import { fieldPtr, localRef, uge, ult } from "../runtime/mem.js";
 import { GetLastError, Ordinal_WSOCK32_15, Ordinal_WSOCK32_20, Ordinal_WSOCK32_9, Sleep, WaitForSingleObject } from "../runtime/win32.js";
 import { sub_441040, sub_441290, sub_4412b0 } from "./CCListCommunication_part2.js";
-import { sub_4191e0, sub_41ee70, sub_41f040, sub_426a50, sub_43ebb0, sub_43efd4, sub_4421d0, sub_4421f0, sub_4611f3, sub_461288, sub_461350 } from "./classes.ts";
 import { sub_469380, sub_46a378 } from "./crt.js";
 import { sub_41f0b0 } from "./free_41bf1c.js";
 import { sub_437280 } from "./free_433b20.js";
@@ -35,7 +34,7 @@ export function sub_441ab6(ecx, s0, s1) {
   let var_4 = 0;                                      // [ebp-0x4]: &this->field_0x140
   let var_8 = 0;                                      // [ebp-0x8]: copy of [ebp-0x4]
   let esi = 0;
-  let eax = sub_41f040(ebx);                          // 0x441ac4..0x441ac6: mov ecx, ebx; call sub_41f040
+  let eax = ebx.getMessageType();                          // 0x441ac4..0x441ac6: mov ecx, ebx; call sub_41f040
   let pc;
   // 0x441acb..0x441aec: cmp eax, 1 / 2 / 3 / 0x3c / 0x3d / 0x3e / 0x3f / 0x40; je 0x441b20
   if (eax === 0x1 || eax === 0x2 || eax === 0x3 || eax === 0x3c || eax === 0x3d || eax === 0x3e ||
@@ -66,14 +65,14 @@ export function sub_441ab6(ecx, s0, s1) {
         return 1;                                     // 0x441b38: mov eax, 0x1; 0x441b43: ret 0x8
       case 0x441b46: {
         // 0x441b46..0x441b4f: push 0x10; lea ecx, [edi+0x170]; push ecx; push 0 (tolen, to, flags of sendto)
-        const len = sub_4421d0(ebx);                  // 0x441b51..0x441b53: mov ecx, ebx; call sub_4421d0; 0x441b58: push eax
+        const len = ebx.getPayloadLength();                  // 0x441b51..0x441b53: mov ecx, ebx; call sub_4421d0; 0x441b58: push eax
         // 0x441b59: call sub_4421f0 (ecx still = ebx: sub_4421d0 does not change ecx). The length pushed at 0x441b58 is
         // a leftover slot consumed by sendto (sub_4421f0 has no stack params, §7a stack sharing).
-        const buf = sub_4421f0(ebx);                  // 0x441b5e: push eax
+        const buf = ebx.getPayloadBytes();                  // 0x441b5e: push eax
         // 0x441b5f..0x441b61: push dword [edi]; call sub_472c44 (sendto(s, buf, len, 0, &this->field_0x170, 0x10))
         eax = Ordinal_WSOCK32_20(edi.field_0x0, buf, len, 0, edi.field_0x170, 0x10);
         // 0x441b66..0x441b6e: push eax; mov ecx, ebx; call sub_4421d0; mov ecx, eax
-        const ecx2 = sub_4421d0(ebx);
+        const ecx2 = ebx.getPayloadLength();
         // 0x441b70..0x441b73: pop eax; cmp eax, ecx; je 0x441b38
         if ((eax | 0) === (ecx2 | 0)) { pc = 0x441b38; break; }
         pc = 0x441c10;                                // 0x441b75: jmp 0x441c10
@@ -90,11 +89,11 @@ export function sub_441ab6(ecx, s0, s1) {
       }
       case 0x441b92: {
         // 0x441b92..0x441b98: push 0x10; lea ecx, [ebp-0x18]; push ecx; push 0 (tolen, to, flags of sendto)
-        const len = sub_4421d0(ebx);                  // 0x441b9a..0x441b9c: mov ecx, ebx; call sub_4421d0; 0x441ba1: push eax
-        const buf = sub_4421f0(ebx);                  // 0x441ba2: call sub_4421f0 (ecx = ebx); 0x441ba7: push eax
+        const len = ebx.getPayloadLength();                  // 0x441b9a..0x441b9c: mov ecx, ebx; call sub_4421d0; 0x441ba1: push eax
+        const buf = ebx.getPayloadBytes();                  // 0x441ba2: call sub_4421f0 (ecx = ebx); 0x441ba7: push eax
         // 0x441ba8..0x441baa: push dword [edi]; call sub_472c44 (sendto(s, buf, len, 0, &local sockaddr, 0x10))
         eax = Ordinal_WSOCK32_20(edi.field_0x0, buf, len, 0, var_18, 0x10);
-        const ecx2 = sub_4421d0(ebx);                 // 0x441baf..0x441bb7: push eax; mov ecx, ebx; call sub_4421d0; mov ecx, eax
+        const ecx2 = ebx.getPayloadLength();                 // 0x441baf..0x441bb7: push eax; mov ecx, ebx; call sub_4421d0; mov ecx, eax
         // 0x441bb9..0x441bbc: pop eax; cmp eax, ecx; je 0x441b38
         if ((eax | 0) === (ecx2 | 0)) { pc = 0x441b38; break; }
         pc = 0x441c10;                                // 0x441bc2: jmp 0x441c10
@@ -110,11 +109,11 @@ export function sub_441ab6(ecx, s0, s1) {
         break;
       case 0x441be4: {
         // 0x441be4..0x441bea: push 0x10; lea ecx, [esi+0x8]; push ecx; push 0 (tolen, to = peer item's address, flags)
-        const len = sub_4421d0(ebx);                  // 0x441bec..0x441bee: mov ecx, ebx; call sub_4421d0; 0x441bf3: push eax
-        const buf = sub_4421f0(ebx);                  // 0x441bf4: call sub_4421f0 (ecx = ebx); 0x441bf9: push eax
+        const len = ebx.getPayloadLength();                  // 0x441bec..0x441bee: mov ecx, ebx; call sub_4421d0; 0x441bf3: push eax
+        const buf = ebx.getPayloadBytes();                  // 0x441bf4: call sub_4421f0 (ecx = ebx); 0x441bf9: push eax
         // 0x441bfa..0x441bfc: push dword [edi]; call sub_472c44 (sendto(s, buf, len, 0, item + 8, 0x10))
         eax = Ordinal_WSOCK32_20(edi.field_0x0, buf, len, 0, fieldPtr(esi, 0x8), 0x10);
-        const ecx2 = sub_4421d0(ebx);                 // 0x441c01..0x441c09: push eax; mov ecx, ebx; call sub_4421d0; mov ecx, eax
+        const ecx2 = ebx.getPayloadLength();                 // 0x441c01..0x441c09: push eax; mov ecx, ebx; call sub_4421d0; mov ecx, eax
         // 0x441c0b..0x441c0e: pop eax; cmp eax, ecx; je 0x441c1b
         if ((eax | 0) === (ecx2 | 0)) { pc = 0x441c1b; break; }
         pc = 0x441c10;
@@ -141,7 +140,7 @@ export function sub_441c40(ecx, s0, s1) {
   const esi = ecx;                                    // 0x441c48: mov esi, ecx
   const ebx = s0;                                     // 0x441c4a: mov ebx, [ebp+0x8]
   const var_10 = zeroInit({}, 'SOCKADDR_IN');         // [ebp-0x10..ebp-0x1]: SOCKADDR_IN local (decision X4)
-  let eax = sub_41f040(ebx);                          // 0x441c4d..0x441c4f: mov ecx, ebx; call sub_41f040
+  let eax = ebx.getMessageType();                          // 0x441c4d..0x441c4f: mov ecx, ebx; call sub_41f040
   let pc;
   if (eax === 0x3) {                                  // 0x441c54..0x441c57: cmp eax, 3; je 0x441c7c
     pc = 0x441c7c;
@@ -172,13 +171,13 @@ export function sub_441c40(ecx, s0, s1) {
         var_10.field_0x2 = Ordinal_WSOCK32_9(0x31df) & 0xffff;
         // 0x441cbd: add esp, 0xc (memmove's three arguments; htons is stdcall)
         // 0x441cc0..0x441cc6: push 0x10; lea ecx, [ebp-0x10]; push ecx; push 0 (tolen, to, flags of sendto)
-        const len = sub_4421d0(ebx);                  // 0x441cc8..0x441cca: mov ecx, ebx; call sub_4421d0; 0x441ccf: push eax
+        const len = ebx.getPayloadLength();                  // 0x441cc8..0x441cca: mov ecx, ebx; call sub_4421d0; 0x441ccf: push eax
         // 0x441cd0: call sub_4421f0 (ecx still = ebx). The length pushed at 0x441ccf is a leftover slot consumed by
         // sendto (§7a stack sharing).
-        const buf = sub_4421f0(ebx);                  // 0x441cd5: push eax
+        const buf = ebx.getPayloadBytes();                  // 0x441cd5: push eax
         // 0x441cd6..0x441cd8: push dword [esi]; call sub_472c44 (sendto(s, buf, len, 0, &local, 0x10))
         eax = Ordinal_WSOCK32_20(esi.field_0x0, buf, len, 0, var_10, 0x10);
-        const ecx2 = sub_4421d0(ebx);                 // 0x441cdd..0x441ce5: push eax; mov ecx, ebx; call sub_4421d0; mov ecx, eax
+        const ecx2 = ebx.getPayloadLength();                 // 0x441cdd..0x441ce5: push eax; mov ecx, ebx; call sub_4421d0; mov ecx, eax
         // 0x441ce7..0x441cea: pop eax; cmp eax, ecx; je 0x441c90
         if ((eax | 0) === (ecx2 | 0)) { pc = 0x441c90; break; }
         pc = 0x441d6a;                                // 0x441cec: jmp 0x441d6a
@@ -186,11 +185,11 @@ export function sub_441c40(ecx, s0, s1) {
       }
       case 0x441cee: {
         // 0x441cee..0x441cf7: push 0x10; lea ecx, [esi+0x170]; push ecx; push 0 (tolen, to, flags of sendto)
-        const len = sub_4421d0(ebx);                  // 0x441cf9..0x441cfb: mov ecx, ebx; call sub_4421d0; 0x441d00: push eax
-        const buf = sub_4421f0(ebx);                  // 0x441d01: call sub_4421f0 (ecx = ebx); 0x441d06: push eax
+        const len = ebx.getPayloadLength();                  // 0x441cf9..0x441cfb: mov ecx, ebx; call sub_4421d0; 0x441d00: push eax
+        const buf = ebx.getPayloadBytes();                  // 0x441d01: call sub_4421f0 (ecx = ebx); 0x441d06: push eax
         // 0x441d07..0x441d09: push dword [esi]; call sub_472c44 (sendto(s, buf, len, 0, &this->field_0x170, 0x10))
         eax = Ordinal_WSOCK32_20(esi.field_0x0, buf, len, 0, esi.field_0x170, 0x10);
-        const ecx2 = sub_4421d0(ebx);                 // 0x441d0e..0x441d16: push eax; mov ecx, ebx; call sub_4421d0; mov ecx, eax
+        const ecx2 = ebx.getPayloadLength();                 // 0x441d0e..0x441d16: push eax; mov ecx, ebx; call sub_4421d0; mov ecx, eax
         // 0x441d18..0x441d1b: pop eax; cmp eax, ecx; je 0x441c90
         if ((eax | 0) === (ecx2 | 0)) { pc = 0x441c90; break; }
         pc = 0x441d6a;                                // 0x441d21: jmp 0x441d6a
@@ -204,11 +203,11 @@ export function sub_441c40(ecx, s0, s1) {
         break;
       case 0x441d37: {
         // 0x441d37..0x441d40: push 0x10; lea ecx, [esi+0x180]; push ecx; push 0 (tolen, to, flags of sendto)
-        const len = sub_4421d0(ebx);                  // 0x441d42..0x441d44: mov ecx, ebx; call sub_4421d0; 0x441d49: push eax
-        const buf = sub_4421f0(ebx);                  // 0x441d4a: call sub_4421f0 (ecx = ebx); 0x441d4f: push eax
+        const len = ebx.getPayloadLength();                  // 0x441d42..0x441d44: mov ecx, ebx; call sub_4421d0; 0x441d49: push eax
+        const buf = ebx.getPayloadBytes();                  // 0x441d4a: call sub_4421f0 (ecx = ebx); 0x441d4f: push eax
         // 0x441d50..0x441d52: push dword [esi]; call sub_472c44 (sendto(s, buf, len, 0, &this->field_0x180, 0x10))
         eax = Ordinal_WSOCK32_20(esi.field_0x0, buf, len, 0, esi.field_0x180, 0x10);
-        const ecx2 = sub_4421d0(ebx);                 // 0x441d57..0x441d5f: push eax; mov ecx, ebx; call sub_4421d0; mov ecx, eax
+        const ecx2 = ebx.getPayloadLength();                 // 0x441d57..0x441d5f: push eax; mov ecx, ebx; call sub_4421d0; mov ecx, eax
         // 0x441d61..0x441d64: pop eax; cmp eax, ecx; je 0x441c90
         if ((eax | 0) === (ecx2 | 0)) { pc = 0x441c90; break; }
         pc = 0x441d6a;
@@ -230,19 +229,19 @@ export function sub_441d74(ecx, s0) {
   const var_10 = zeroInit({}, 'SOCKADDR_IN');         // [ebp-0x10..ebp-0x1]: SOCKADDR_IN local (decision X4)
   let eax;
   let pc;
-  eax = sub_41f040(ebx);                              // 0x441d81..0x441d83: mov ecx, ebx; call sub_41f040
+  eax = ebx.getMessageType();                              // 0x441d81..0x441d83: mov ecx, ebx; call sub_41f040
   if ((eax | 0) < 0x14) {                             // 0x441d88..0x441d8b: cmp eax, 0x14; jl 0x441d99
     pc = 0x441d99;
   } else {
-    eax = sub_41f040(ebx);                            // 0x441d8d..0x441d8f: mov ecx, ebx; call sub_41f040
+    eax = ebx.getMessageType();                            // 0x441d8d..0x441d8f: mov ecx, ebx; call sub_41f040
     pc = ((eax | 0) <= 0x19) ? 0x441db5 : 0x441d99;   // 0x441d94..0x441d97: cmp eax, 0x19; jle 0x441db5
   }
   if (pc === 0x441d99) {
-    eax = sub_41f040(ebx);                            // 0x441d99..0x441d9b: mov ecx, ebx; call sub_41f040
+    eax = ebx.getMessageType();                            // 0x441d99..0x441d9b: mov ecx, ebx; call sub_41f040
     if ((eax | 0) < 0x80) {                           // 0x441da0..0x441da5: cmp eax, 0x80; jl 0x441df9
       pc = 0x441df9;
     } else {
-      eax = sub_41f040(ebx);                          // 0x441da7..0x441da9: mov ecx, ebx; call sub_41f040
+      eax = ebx.getMessageType();                          // 0x441da7..0x441da9: mov ecx, ebx; call sub_41f040
       pc = ((eax | 0) > 0x86) ? 0x441df9 : 0x441db5;  // 0x441dae..0x441db3: cmp eax, 0x86; jg 0x441df9
     }
   }
@@ -250,13 +249,13 @@ export function sub_441d74(ecx, s0) {
     // 0x441db5..0x441dbb: lea ecx, [ebp-0x10]; push ecx; mov ecx, ebx; call sub_41f0b0 (copy msg +0x10c → local)
     sub_41f0b0(ebx, var_10);
     // 0x441dc0..0x441dc6: push 0x10; lea ecx, [ebp-0x10]; push ecx; push 0 (tolen, to, flags of sendto)
-    const len = sub_4421d0(ebx);                      // 0x441dc8..0x441dca: mov ecx, ebx; call sub_4421d0; 0x441dcf: push eax
+    const len = ebx.getPayloadLength();                      // 0x441dc8..0x441dca: mov ecx, ebx; call sub_4421d0; 0x441dcf: push eax
     // 0x441dd0: call sub_4421f0 (ecx still = ebx). The length pushed at 0x441dcf is a leftover slot consumed by
     // sendto (§7a stack sharing).
-    const buf = sub_4421f0(ebx);                      // 0x441dd5: push eax
+    const buf = ebx.getPayloadBytes();                      // 0x441dd5: push eax
     // 0x441dd6..0x441dd8: push dword [esi]; call sub_472c44 (sendto(s, buf, len, 0, &local, 0x10))
     eax = Ordinal_WSOCK32_20(esi.field_0x0, buf, len, 0, var_10, 0x10);
-    const ecx2 = sub_4421d0(ebx);                     // 0x441ddd..0x441de5: push eax; mov ecx, ebx; call sub_4421d0; mov ecx, eax
+    const ecx2 = ebx.getPayloadLength();                     // 0x441ddd..0x441de5: push eax; mov ecx, ebx; call sub_4421d0; mov ecx, eax
     // 0x441de7..0x441dea: pop eax; cmp eax, ecx; jne 0x441e28
     if ((eax | 0) !== (ecx2 | 0)) {
       return 0;                                       // 0x441e28: xor eax, eax; 0x441e2f: ret 0x4
@@ -264,11 +263,11 @@ export function sub_441d74(ecx, s0) {
     return 1;                                         // 0x441dec: mov eax, 0x1; 0x441df6: ret 0x4
   }
   // 0x441df9..0x441e02: push 0x10; lea ecx, [esi+0x108]; push ecx; push 0 (tolen, to, flags of sendto)
-  const len = sub_4421d0(ebx);                        // 0x441e04..0x441e06: mov ecx, ebx; call sub_4421d0; 0x441e0b: push eax
-  const buf = sub_4421f0(ebx);                        // 0x441e0c: call sub_4421f0 (ecx = ebx); 0x441e11: push eax
+  const len = ebx.getPayloadLength();                        // 0x441e04..0x441e06: mov ecx, ebx; call sub_4421d0; 0x441e0b: push eax
+  const buf = ebx.getPayloadBytes();                        // 0x441e0c: call sub_4421f0 (ecx = ebx); 0x441e11: push eax
   // 0x441e12..0x441e14: push dword [esi]; call sub_472c44 (sendto(s, buf, len, 0, &this->field_0x108, 0x10))
   eax = Ordinal_WSOCK32_20(esi.field_0x0, buf, len, 0, esi.field_0x108, 0x10);
-  const ecx2 = sub_4421d0(ebx);                       // 0x441e19..0x441e21: push eax; mov ecx, ebx; call sub_4421d0; mov ecx, eax
+  const ecx2 = ebx.getPayloadLength();                       // 0x441e19..0x441e21: push eax; mov ecx, ebx; call sub_4421d0; mov ecx, eax
   // 0x441e23..0x441e26: pop eax; cmp eax, ecx; je 0x441dec
   if ((eax | 0) === (ecx2 | 0)) {
     return 1;                                         // 0x441dec: mov eax, 0x1; 0x441df6: ret 0x4
@@ -290,12 +289,12 @@ export function sub_441e32(ecx) {
   let var_4 = 0;                                      // [ebp-0x4]
   let esi = 0;
   // 0x441e44..0x441e4a: mov ecx, [0x477994]; call sub_426a50
-  let eax = sub_426a50(G.data_477994);
+  let eax = G.data_477994.getPacketQueue();
   const var_1c = eax;                                 // 0x441e4f: mov [ebp-0x1c], eax
   if (edi.field_0x13c === 0) {                        // 0x441e52..0x441e59: cmp dword [edi+0x13c], 0; je 0x441fcd
     return eax;                                       // 0x441fcd..0x441fd3: ret
   }
-  eax = sub_41ee70(eax);                              // 0x441e5f..0x441e61: mov ecx, eax; call sub_41ee70
+  eax = eax.isConnected();                              // 0x441e5f..0x441e61: mov ecx, eax; call sub_41ee70
   if (eax !== 0) {                                    // 0x441e66..0x441e68: test eax, eax; je 0x441ea9
     // 0x441e6a..0x441e77: push 0x11c; call sub_46a378 (operator new); add esp, 4; mov esi, eax
     esi = sub_46a378(0x11c);
@@ -307,10 +306,10 @@ export function sub_441e32(ecx) {
     }
     var_24.set(esi);                                  // 0x441e86: mov [ebp-0x24], esi
     if (esi !== 0) {                                  // 0x441e89..0x441e8b: test esi, esi; je 0x441ea9
-      sub_43efd4(esi, 0);                             // 0x441e8d..0x441e91: push 0; mov ecx, esi; call sub_43efd4
+      esi.buildMsg79(0);                             // 0x441e8d..0x441e91: push 0; mov ecx, esi; call sub_43efd4
       // sub_43efd4 returns "none" (_abi.json): eax is not tracked across it; it is overwritten below.
-      eax = sub_4611f3(var_1c, var_24.get());         // 0x441e96..0x441e9c: push [ebp-0x24]; mov ecx, [ebp-0x1c]; call sub_4611f3
-      eax = sub_461350(var_1c);                       // 0x441ea1..0x441ea4: mov ecx, [ebp-0x1c]; call sub_461350
+      eax = var_1c.enqueuePacket(var_24.get());         // 0x441e96..0x441e9c: push [ebp-0x24]; mov ecx, [ebp-0x1c]; call sub_4611f3
+      eax = var_1c.updateQueue();                       // 0x441ea1..0x441ea4: mov ecx, [ebp-0x1c]; call sub_461350
     }
   }
   edi.field_0x13c = 0;                                // 0x441ea9: mov dword [edi+0x13c], 0x0
@@ -341,7 +340,7 @@ export function sub_441e32(ecx) {
         eax = sub_441c40(edi, var_24.get(), 0);       // 0x441f37..0x441f3e: push 0; push [ebp-0x24]; mov ecx, edi; call sub_441c40
         // 0x441f43..0x441f47: test eax, eax; je 0x441f86; jmp 0x441f6f
       } else {
-        eax = sub_41f040(var_24.get());               // 0x441f49..0x441f4c: mov ecx, [ebp-0x24]; call sub_41f040
+        eax = var_24.get().getMessageType();               // 0x441f49..0x441f4c: mov ecx, [ebp-0x24]; call sub_41f040
         // 0x441f51..0x441f5d: test eax, eax; je 0x441fd4; cmp eax, 2; je 0x441fd4; cmp eax, 3; je 0x441fd4
         if (eax === 0 || eax === 0x2 || eax === 0x3) {
           eax = sub_441ab6(edi, var_24.get(), 1);     // 0x441fd4..0x441fdb: push 1; push [ebp-0x24]; mov ecx, edi; call sub_441ab6
@@ -373,9 +372,9 @@ export function sub_441e32(ecx) {
       if (esi !== 0) {                                // 0x441fa9..0x441fab: test esi, esi; jne 0x441fe6
         // 0x441fe6..0x441ff2: mov ecx, [ebp-0x10]; push dword [ecx] (+0x168); mov ecx, [ebp-0xc]; push dword [ecx]
         // (+0x16c); mov ecx, esi; call sub_43ebb0 → s0 = +0x16c, s1 = +0x168
-        sub_43ebb0(esi, edi.field_0x16c, edi.field_0x168);
+        esi.buildMsg18(edi.field_0x16c, edi.field_0x168);
         // sub_43ebb0 returns "none" (_abi.json): eax is not tracked across it; it is overwritten below.
-        eax = sub_4191e0(var_24.get(), var_8);        // 0x441ff7..0x441ffd: push [ebp-0x8]; mov ecx, [ebp-0x24]; call sub_4191e0
+        eax = var_24.get().setPeerAddress(var_8);        // 0x441ff7..0x441ffd: push [ebp-0x8]; mov ecx, [ebp-0x24]; call sub_4191e0
         eax = sub_441d74(edi, var_24.get());          // 0x442002..0x442007: push [ebp-0x24]; mov ecx, edi; call sub_441d74
         if (var_24.get() !== 0) {                     // 0x44200c..0x442010: cmp dword [ebp-0x24], 0; je 0x441fb2
           // 0x442012..0x442019: push 1; mov ecx, [ebp-0x24]; mov edx, [ecx]; call [edx] (vt[0](1), delete)
@@ -387,7 +386,7 @@ export function sub_441e32(ecx) {
       }
     }
     // 0x441fb2
-    eax = sub_461350(var_1c);                         // 0x441fb2..0x441fb5: mov ecx, [ebp-0x1c]; call sub_461350
+    eax = var_1c.updateQueue();                         // 0x441fb2..0x441fb5: mov ecx, [ebp-0x1c]; call sub_461350
     esi = 0;                                          // 0x441fba: xor esi, esi
     if (ebx === 0) {                                  // 0x441fbc..0x441fbe: test ebx, ebx; je 0x44201d
       for (;;) {
@@ -397,7 +396,7 @@ export function sub_441e32(ecx) {
           // 0x442029..0x44202f: lea edx, [ebp-0x24]; push edx; mov ecx, edi; call sub_441040
           eax = sub_441040(edi, var_24);
           if (eax !== 0) {                            // 0x442034..0x442036: test eax, eax; jne 0x442055
-            eax = sub_41f040(var_24.get());           // 0x442055..0x442058: mov ecx, [ebp-0x24]; call sub_41f040
+            eax = var_24.get().getMessageType();           // 0x442055..0x442058: mov ecx, [ebp-0x24]; call sub_41f040
             if (eax === 0x19) {                       // 0x44205d..0x442060: cmp eax, 0x19; je 0x442080
               ebx = 1;                                // 0x442080: mov ebx, 0x1
               if (var_24.get() !== 0) {               // 0x442085..0x442089: cmp dword [ebp-0x24], 0; je 0x44201d
@@ -406,9 +405,9 @@ export function sub_441e32(ecx) {
               }
               continue;                               // 0x442093: jmp 0x44201d
             }
-            eax = sub_41f040(var_24.get());           // 0x442062..0x442065: mov ecx, [ebp-0x24]; call sub_41f040
+            eax = var_24.get().getMessageType();           // 0x442062..0x442065: mov ecx, [ebp-0x24]; call sub_41f040
             if (eax === 0x79) {                       // 0x44206a..0x44206d: cmp eax, 0x79; je 0x442095
-              eax = sub_461288(var_1c, var_24.get()); // 0x442095..0x44209b: push [ebp-0x24]; mov ecx, [ebp-0x1c]; call sub_461288
+              eax = var_1c.handleServerReply(var_24.get()); // 0x442095..0x44209b: push [ebp-0x24]; mov ecx, [ebp-0x1c]; call sub_461288
               continue;                               // 0x4420a0: jmp 0x44201d
             }
             if (var_24.get() !== 0) {                 // 0x44206f..0x442073: cmp dword [ebp-0x24], 0; je 0x44201d

@@ -29,7 +29,6 @@ import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { cbyte, hi16u, lo16u, localRef, ule, ult, unported } from "../runtime/mem.js";
-import { sub_405230, sub_405250 } from "./classes.ts";
 import { sub_469210, sub_46af0c, sub_46ca33 } from "./crt.js";
 import { sub_407830 } from "./free_402000.js";
 import { sub_408b87 } from "./free_407e51.js";
@@ -114,8 +113,8 @@ export function sub_465186(s0, s1) {
 // cdecl (s0 = string object). Returns 1 when its length (sub_405230) is >= 3 and its buffer (sub_405250) has
 // '5' (0x35) at [1] and ' ' (0x20) at [2], else 0.
 export function sub_4651b0(s0) {
-  const ebx = sub_405250(s0);                         // 0x4651b4..0x4651bc: ecx = [ebp+8]; call sub_405250; mov ebx, eax
-  const eax = sub_405230(s0);                         // 0x4651be..0x4651c1: ecx = [ebp+8]; call sub_405230
+  const ebx = s0.getPayloadBuffer();                         // 0x4651b4..0x4651bc: ecx = [ebp+8]; call sub_405250; mov ebx, eax
+  const eax = s0.getPayloadLength();                         // 0x4651be..0x4651c1: ecx = [ebp+8]; call sub_405230
   // 0x4651c6..0x4651d5: cmp eax, 3; jl 0x4651df (signed); cmp byte [ebx+1], 0x35; jne; cmp byte [ebx+2], 0x20; jne
   if ((eax | 0) >= 3 && cbyte(ebx, 1) === 0x35 && cbyte(ebx, 2) === 0x20) {
     return 1;                                         // 0x4651d7: mov eax, 1

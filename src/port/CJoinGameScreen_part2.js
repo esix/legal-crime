@@ -9,7 +9,6 @@ import { zeroInit } from "../runtime/layouts.js";
 import { sub_419180 } from "./CCListCommunication_part1.js";
 import { sub_4420a5 } from "./CCListCommunication_part3.js";
 import { sub_417b13 } from "./CJoinGameScreen_part1.js";
-import { sub_419120, sub_419160, sub_4191e0, sub_43e305, sub_43edc7, sub_442ce0, sub_443068 } from "./classes.ts";
 import { sub_46a378, sub_46af0c } from "./crt.js";
 import { sub_408b87 } from "./free_407e51.js";
 import { sub_419140, sub_4191a0, sub_4191c0 } from "./free_4167a0.js";
@@ -26,8 +25,8 @@ export function sub_418b30(arg1) {
   let edi;
   const var_c = G.data_477994.getCommObject();              // 0x418b3b..0x418b46: ecx = [0x477994]; call sub_408e80; mov [ebp-0xc], eax
   const var_8 = G.data_477994.getConfig();              // 0x418b49..0x418b54: ecx = [0x477994]; call sub_414b40; mov [ebp-0x8], eax
-  const var_4 = sub_419160(G.data_477994);              // 0x418b57..0x418b62: ecx = [0x477994]; call sub_419160; mov [ebp-0x4], eax
-  eax = sub_419120(G.data_477994);                      // 0x418b65..0x418b6b: ecx = [0x477994]; call sub_419120
+  const var_4 = G.data_477994.getListCommunication();              // 0x418b57..0x418b62: ecx = [0x477994]; call sub_419160; mov [ebp-0x4], eax
+  eax = G.data_477994.getPeerList();                      // 0x418b65..0x418b6b: ecx = [0x477994]; call sub_419120
   edi = eax;                                            // 0x418b70: mov edi, eax
   if (var_c === 0) {                                    // 0x418b72..0x418b76: cmp dword [ebp-0xc], 0; jne 0x418c52
     if (esi.field_0x284 > 0x5) {                        // 0x418b7c..0x418b83: cmp dword [esi+0x284], 5; jg 0x418d4b (signed)
@@ -75,13 +74,13 @@ export function sub_418b30(arg1) {
     if (var_4 === 0) {                                  // 0x418bad..0x418bb1: cmp dword [ebp-0x4], 0; je 0x418d44
       return eax;                                       // 0x418d44..0x418d4a
     }
-    eax = sub_43e305(edi, 1);                           // 0x418bb7..0x418bbb: push 1; mov ecx, edi; call sub_43e305
+    eax = edi.getFirstOrNextItem(1);                           // 0x418bb7..0x418bbb: push 1; mov ecx, edi; call sub_43e305
     ebx = eax;                                          // 0x418bc0: mov ebx, eax
     if (ebx !== 0) {                                    // 0x418bc2..0x418bc4: test ebx, ebx; je 0x418beb
       eax = sub_419140(ebx);                            // 0x418bc6..0x418bc8: mov ecx, ebx; call sub_419140
       if (eax === 0) {                                  // 0x418bcd..0x418bcf: test eax, eax; jne 0x418beb
         for (;;) {
-          eax = sub_43e305(edi, 0);                     // 0x418bd1..0x418bd5: push 0; mov ecx, edi; call sub_43e305
+          eax = edi.getFirstOrNextItem(0);                     // 0x418bd1..0x418bd5: push 0; mov ecx, edi; call sub_43e305
           ebx = eax;                                    // 0x418bda: mov ebx, eax
           if (ebx === 0) {                              // 0x418bdc..0x418bde: test ebx, ebx; je 0x418beb
             break;
@@ -109,10 +108,10 @@ export function sub_418b30(arg1) {
     }
     const eax_4 = sub_419180(var_4);                    // 0x418c17..0x418c1a: mov ecx, [ebp-0x4]; call sub_419180 (pushed @0x418c1f)
     eax = sub_4191a0(ebx);                              // 0x418c20..0x418c22: mov ecx, ebx; call sub_4191a0 (pushed @0x418c27)
-    sub_43edc7(edi, eax, eax_4);                        // 0x418c28..0x418c2a: mov ecx, edi; call sub_43edc7
+    edi.buildMsg01(eax, eax_4);                        // 0x418c28..0x418c2a: mov ecx, edi; call sub_43edc7
     // eax not set by sub_43edc7 (_abi.json returns "none"): eax still holds the sub_4191a0 result
     eax = sub_4191c0(ebx);                              // 0x418c2f..0x418c31: mov ecx, ebx; call sub_4191c0
-    eax = sub_4191e0(edi, eax);                         // 0x418c36..0x418c39: push eax; mov ecx, edi; call sub_4191e0
+    eax = edi.setPeerAddress(eax);                         // 0x418c36..0x418c39: push eax; mov ecx, edi; call sub_4191e0
     eax = sub_4420a5(var_4, edi);                       // 0x418c3e..0x418c42: push edi; mov ecx, [ebp-0x4]; call sub_4420a5
     esi.field_0x284 = (esi.field_0x284 + 1) | 0;        // 0x418c47: inc dword [esi+0x284]
     return eax;                                         // 0x418c4d: jmp 0x418d44
@@ -148,7 +147,7 @@ export function sub_418b30(arg1) {
     // 0x418d00: push 0 (s2)
     const eax_11 = var_8.getPlayerName();                   // 0x418d02..0x418d05: mov ecx, [ebp-0x8]; call sub_414e20 (pushed @0x418d0a, s1)
     // 0x418d0b: push dword [esi+0xf8] (s0) — callee reads movsx word [ebp+8] @0x442d20 (X1: narrow read)
-    eax = sub_442ce0(ebx, esi.field_0xf8, eax_11, 0, eax_10, var_27c, eax_9); // 0x418d11..0x418d13: mov ecx, ebx; call sub_442ce0
+    eax = ebx.writePlayerInfoMessage(esi.field_0xf8, eax_11, 0, eax_10, var_27c, eax_9); // 0x418d11..0x418d13: mov ecx, ebx; call sub_442ce0
     eax = var_c.vt28(ebx);               // 0x418d18..0x418d1e: push ebx; mov ecx, [ebp-0xc]; mov edx, [ecx]; call [edx+0x28]
     if (eax === 0) {                                    // 0x418d21..0x418d23: test eax, eax; jne 0x418d31
       if (ebx !== 0) {                                  // 0x418d25..0x418d27: test ebx, ebx; je 0x418d31
@@ -200,7 +199,7 @@ export function sub_418b30(arg1) {
   esi.field_0x284 = (esi.field_0x284 + 1) | 0;          // 0x418cc4: inc dword [esi+0x284]
   if (esi.field_0x298 === 0) {                          // 0x418cca..0x418cd1: cmp dword [esi+0x298], 0; je 0x418eab
     // ---- 0x418eab ----
-    eax = sub_443068(ebx);                              // 0x418eab..0x418ead: mov ecx, ebx; call sub_443068
+    eax = ebx.writeJoinRequestMessage();                              // 0x418eab..0x418ead: mov ecx, ebx; call sub_443068
     eax = var_c.vt28(ebx);               // 0x418eb2..0x418eb8: push ebx; mov ecx, [ebp-0xc]; mov edx, [ecx]; call [edx+0x28]
     if (eax !== 0) {                                    // 0x418ebb..0x418ebd: test eax, eax; je 0x418cd7
       esi.field_0x298 = 1;                              // 0x418ec3: mov dword [esi+0x298], 1

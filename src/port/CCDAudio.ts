@@ -16,12 +16,6 @@ import { setClass } from "./classes.ts";
 import { sub_46a388 } from "./crt.js";
 // </imports>
 
-// Port of sub_408db0 — PseudoC-result/sub_408db0.c; ghidra fcn.00408db0.c; disasm 0x408db0
-// thiscall getter: returns this->+0x4 (music mode). Plain ret (0x408dc0).
-export function sub_408db0(arg1: any) {
-  return arg1.field_0x4;          // 0x408db4..0x408dba: mov eax, [ecx+0x4]
-}
-
 // vtable 0x48e7c8
 export class CCDAudio {
     [key: string]: any;   // fields are not declared yet
@@ -223,6 +217,13 @@ export class CCDAudio {
       this.field_0x18 = 2;             // 0x460858: mov dword [eax+0x18], 0x2
       this.field_0x1c = 0xe;           // 0x46085f: mov dword [eax+0x1c], 0xe
       return this;
+    }
+
+    // Port of sub_408db0 — PseudoC-result/sub_408db0.c; ghidra fcn.00408db0.c; disasm 0x408db0
+    // thiscall getter: returns this->+0x4 (music mode). Plain ret (0x408dc0).
+    /** Returns the current music mode (+0x4). */
+    getMusicMode(): any {
+      return this.field_0x4;          // 0x408db4..0x408dba: mov eax, [ecx+0x4]
     }
 
     vt0(...args: any[]): any { return (this as any).play(...args); }   // call sites not yet resolved

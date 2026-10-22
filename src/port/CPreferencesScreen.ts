@@ -24,7 +24,6 @@ import { ro_i32, ro_u32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { fieldPtr, lo16u, localRef, ult } from "../runtime/mem.js";
 import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
-import { sub_405ef0, sub_405f64, sub_405f86 } from "./classes.ts";
 import { sub_46a378, sub_46af0c } from "./crt.js";
 import { sub_407830, sub_407ce7 } from "./free_402000.js";
 import { sub_419290, sub_41a648 } from "./free_4167a0.js";
@@ -433,11 +432,11 @@ export class CPreferencesScreen {
             ebx_3.setPlayerName(this.field_0x10.getText());
             // 0x433818..0x43382f: mov ecx, 0xc8; push ecx; lea ecx, [edi+0xa0]; call sub_419060; pop ecx; sub ecx, eax;
             //                     push ecx; ecx = ebx; call sub_405f64
-            sub_405f64(ebx_3, (0xc8 - this.field_0xa0.getValue()) | 0);
+            ebx_3.setViewInset((0xc8 - this.field_0xa0.getValue()) | 0);
             // 0x433834..0x433842: lea ecx, [edi+0x140]; call sub_419060; push eax; ecx = ebx; call sub_405ef0
-            sub_405ef0(ebx_3, this.field_0x140.getValue());
+            ebx_3.setSoundVolume(this.field_0x140.getValue());
             // 0x433847..0x433855: lea ecx, [edi+0x1e0]; call sub_419060; push eax; ecx = ebx; call sub_405f86
-            sub_405f86(ebx_3, this.field_0x1e0.getValue());
+            ebx_3.setMusicVolume(this.field_0x1e0.getValue());
             // 0x43385a..0x433865: lea ecx, [edi+0x58]; call sub_414e00; push eax; ecx = ebx; call sub_405f12
             ebx_3.setLocationName(this.field_0x58.getText());
             // 0x43386a..0x433872: push dword [0x4779ac] (read-only ptr → 0x47799c "Capone.config"); ecx = ebx; call sub_405d95
@@ -531,23 +530,24 @@ export class CPreferencesScreen {
       // 0x433a66..0x433a79: push 0x0; push [ebp-0x4]; push [ebp-0x8]; ecx = [ebp-0x14] + 0x1e0; call sub_406c00
       return this.field_0x1e0.dragThumb(var_8, var_4, 0);
     }
+
+    // Port of sub_433ab3 — PseudoC-result/sub_433ab3.c; ghidra fcn.00433ab3.c; disasm 0x433ab3
+    // Restore. __thiscall: ecx = this (@0x433ab8), plain `ret` (0x433ae3). Calls Restore (IDirectDrawSurface slot 0x6c)
+    // on both surfaces; when both succeed (return 0) it reloads the bitmaps via sub_433316 (result discarded).
+    // Returns the last Restore result (esi).
+    /** Restores both DirectDraw surfaces and reloads the bitmaps when both succeed. */
+    restoreSurfaces(): any {
+      let ecx: any = this.field_0x0;                            // 0x433aba: mov ecx, [ebx]
+      // 0x433abc..0x433abf: push ecx; mov ecx, [ecx]; call [ecx+0x6c] (IDirectDrawSurface::Restore)
+      let esi: any = ecx.restore();                    // 0x433ac2: mov esi, eax
+      if (esi === 0) {                                    // 0x433ac4..0x433ac6: test esi, esi; jne 0x433ade
+        ecx = this.field_0x4;                              // 0x433ac8: mov ecx, [ebx+0x4]
+        esi = ecx.vt6c();                      // 0x433acb..0x433ad1: push ecx; mov ecx, [ecx]; call [ecx+0x6c]; mov esi, eax
+        if (esi === 0) {                                  // 0x433ad3..0x433ad5: test esi, esi; jne 0x433ade
+          this.loadSurfaces();                                // 0x433ad7..0x433ad9: mov ecx, ebx; call sub_433316
+        }
+      }
+      return esi;                                         // 0x433ade: mov eax, esi
+    }
 }
 
-// Port of sub_433ab3 — PseudoC-result/sub_433ab3.c; ghidra fcn.00433ab3.c; disasm 0x433ab3
-// Restore. __thiscall: ecx = this (@0x433ab8), plain `ret` (0x433ae3). Calls Restore (IDirectDrawSurface slot 0x6c)
-// on both surfaces; when both succeed (return 0) it reloads the bitmaps via sub_433316 (result discarded).
-// Returns the last Restore result (esi).
-export function sub_433ab3(arg1: any) {
-  const ebx = arg1;                                   // 0x433ab8: mov ebx, ecx
-  let ecx: any = ebx.field_0x0;                            // 0x433aba: mov ecx, [ebx]
-  // 0x433abc..0x433abf: push ecx; mov ecx, [ecx]; call [ecx+0x6c] (IDirectDrawSurface::Restore)
-  let esi: any = ecx.restore();                    // 0x433ac2: mov esi, eax
-  if (esi === 0) {                                    // 0x433ac4..0x433ac6: test esi, esi; jne 0x433ade
-    ecx = ebx.field_0x4;                              // 0x433ac8: mov ecx, [ebx+0x4]
-    esi = ecx.vt6c();                      // 0x433acb..0x433ad1: push ecx; mov ecx, [ecx]; call [ecx+0x6c]; mov esi, eax
-    if (esi === 0) {                                  // 0x433ad3..0x433ad5: test esi, esi; jne 0x433ade
-      ebx.loadSurfaces();                                // 0x433ad7..0x433ad9: mov ecx, ebx; call sub_433316
-    }
-  }
-  return esi;                                         // 0x433ade: mov eax, esi
-}

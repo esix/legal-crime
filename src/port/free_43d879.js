@@ -24,10 +24,9 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
-import { cbyte, hi16u, lo16s, ref, unported, wr16, wr32 } from "../runtime/mem.js";
+import { cbyte, hi16u, lo16s, unported, wr16, wr32 } from "../runtime/mem.js";
 import { sub_4412e3 } from "./CCListCommunication_part2.js";
 import { sub_472c2c, sub_472c6e } from "./_stubs.js";
-import { sub_43e670, sub_43fc66 } from "./classes.ts";
 import { sub_469170, sub_469210, sub_469274, sub_46b37c, sub_46cd58 } from "./crt.js";
 // </imports>
 
@@ -38,44 +37,6 @@ import { sub_469170, sub_469210, sub_469274, sub_46b37c, sub_46cd58 } from "./cr
 // 0x43d801, 0x43d819, 0x43d879, 0x43d831, 0x43d849, 0x43d861, 0x43d879]). It is ported inline by the owner of
 // sub_43ccd0 (C43c7f0); no call to 0x43d879 exists.
 export const sub_43d879 = unported('sub_43d879'); // fragment of sub_43ccd0 (jump-table cases 6/10), not an entry point
-
-// Port of sub_43dff1 — PseudoC-result/sub_43dff1.c; ghidra fcn.0043dff1.c; disasm 0x43dff1
-// __thiscall (ecx = CRefItem_48d620 this), 1 stack slot (ret 4): s0 = received packet (CBuffer256).
-// If the packet matches this item (sub_43e670), re-parse it into this item's fields (sub_43fc66), delete the
-// packet and return 1; otherwise return 0.
-export function sub_43dff1(arg1, arg2) {
-  const ebx = arg1;                       // 0x43dff7: mov ebx, ecx
-  const esi = arg2;                       // 0x43dff9: mov esi, [ebp+8]
-  // 0x43dffc: push dword [ebx+0x118] — int16 field; sub_43e670 reads this slot as a word (movsx word [ebp+0x10]
-  // @0x43e6e4), so it is a narrow read (decision X1).
-  // 0x43e002..0x43e00c: lea ecx, [ebx+0x108]; push ecx; push dword [ebx+8]; mov [ebp-4], ecx
-  const var_4 = ebx.field_0x108;          // &this->field_0x108 (char[0x10], pointer to offset 0 = the array)
-  // 0x43e00f..0x43e011: mov ecx, esi; call sub_43e670 (ret 0xc)
-  const eax = sub_43e670(esi, ebx.field_0x8, var_4, ebx.field_0x118);
-  if (eax === 0) {                        // 0x43e016..0x43e018: test eax, eax; je 0x43e074
-    return 0;                             // 0x43e074..0x43e07b: xor eax, eax; ret 4
-  }
-  // 0x43e01a..0x43e056: push &+0x64, &+0x8c, &+0x4e, &+0x62, &+0x58, &+0x24, &+0x22, &+0xe, &+0x26, &+0x118,
-  // [ebp-4] (= &+0x108), &+0xc, &+0x8; mov ecx, esi; call sub_43fc66 (ret 0x34). Result ignored.
-  sub_43fc66(esi,
-    ref(ebx, 'field_0x8'),                // 0x43e050: lea ecx, [ebx+8]       (s0, int32 out)
-    ref(ebx, 'field_0xc'),                // 0x43e04c: lea ecx, [ebx+0xc]     (s1, int16 out)
-    var_4,                                // 0x43e048: mov ecx, [ebp-4]       (s2, char[0x10] at +0x108)
-    ref(ebx, 'field_0x118'),              // 0x43e041: lea ecx, [ebx+0x118]   (s3, int16 out)
-    ebx.field_0x26,                       // 0x43e03d: lea ecx, [ebx+0x26]    (s4, char[0x28])
-    ebx.field_0xe,                        // 0x43e039: lea ecx, [ebx+0xe]     (s5, char[0x14])
-    ref(ebx, 'field_0x22'),               // 0x43e035: lea ecx, [ebx+0x22]    (s6, int16 out)
-    ref(ebx, 'field_0x24'),               // 0x43e031: lea ecx, [ebx+0x24]    (s7, int16 out)
-    ebx.field_0x58,                       // 0x43e02d: lea ecx, [ebx+0x58]    (s8, char[0xa])
-    ref(ebx, 'field_0x62'),               // 0x43e029: lea ecx, [ebx+0x62]    (s9, int16 out)
-    ebx.field_0x4e,                       // 0x43e025: lea ecx, [ebx+0x4e]    (s10, char[0xa])
-    ebx.field_0x8c,                       // 0x43e01e: lea ecx, [ebx+0x8c]    (s11, char[0x36])
-    ebx.field_0x64);                      // 0x43e01a: lea ecx, [ebx+0x64]    (s12, char[0x28])
-  if (esi !== 0) {                        // 0x43e05b..0x43e05d: test esi, esi; je 0x43e067
-    esi.vt0(0x1);            // 0x43e05f..0x43e065: push 1; mov ecx, esi; call [vt+0] (deleting dtor)
-  }
-  return 0x1;                             // 0x43e067..0x43e071: mov eax, 1; ret 4
-}
 
 // Port of sub_43e851 — PseudoC-result/sub_43e851.c; ghidra fcn.0043e851.c (absent); disasm 0x43e851
 // __thiscall (ecx = this, Q10), 2 stack slots (ret 8): s0 = dword (htonl'd to +0xe), s1 = pointer to 5 dwords

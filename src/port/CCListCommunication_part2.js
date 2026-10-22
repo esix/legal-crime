@@ -16,7 +16,6 @@ import { cbyte, csbyte, fieldPtr, hi16s, i16, irem32, localRef, rd16u, ref, ult 
 import { Ordinal_WSOCK32_10, Ordinal_WSOCK32_115, Ordinal_WSOCK32_116, Ordinal_WSOCK32_15, Ordinal_WSOCK32_17, Ordinal_WSOCK32_2, Ordinal_WSOCK32_20, Ordinal_WSOCK32_23, Ordinal_WSOCK32_3, Ordinal_WSOCK32_52, Ordinal_WSOCK32_57, Ordinal_WSOCK32_9, ReleaseMutex, Sleep, WaitForSingleObject } from "../runtime/win32.js";
 import { sub_4401e1, sub_4402e0, sub_4405f8 } from "./CCListCommunication_part1.js";
 import { sub_441ab6, sub_441c40, sub_441d74 } from "./CCListCommunication_part3.js";
-import { sub_4191e0, sub_41f040, sub_436c50, sub_43e5a1, sub_43e7a0, sub_43ed00, sub_43f2f4, sub_43f420, sub_43f460, sub_43f4f0, sub_43f5a5, sub_43fa70, sub_43fe40, sub_43fed0, sub_43ffa0, sub_442190, sub_4421b0, sub_4421d0, sub_4421f0 } from "./classes.ts";
 import { sub_469210, sub_469380, sub_46a378, sub_46cc10 } from "./crt.js";
 import { sub_408b87 } from "./free_407e51.js";
 import { sub_433af0 } from "./free_42ff42.js";
@@ -122,7 +121,7 @@ export function sub_440c90(arg1) {
         // 0x440dec..0x440df7: push dword [ebx+0x104]; call 0x472c6e (htons); mov word [ebx+0x10a], ax
         ebx.field_0x108.field_0x2 = Ordinal_WSOCK32_9(ebx.field_0x104) & 0xffff;
         // 0x440dfe..0x440e10: ecx = [0x477994]; call sub_414b40; mov ecx, eax; call sub_436c50; mov edi, eax
-        edi = sub_436c50(G.data_477994.getConfig());
+        edi = G.data_477994.getConfig().getLocalAddress();
         if (cbyte(edi, 0) === 0) { pc = 0x440eec; break; } // 0x440e12..0x440e15: cmp byte [edi], 0x0; je 0x440eec
         let cl = csbyte(edi, 0);                      // 0x440e1b: mov cl, byte [edi]
         if (cl < 0x30 || cl > 0x39) {                 // 0x440e1d..0x440e25: cmp cl, 0x30; jl; cmp cl, 0x39; jle 0x440e55
@@ -160,7 +159,7 @@ export function sub_440c90(arg1) {
         if (esi === 0) { pc = 0x440eec; break; }      // 0x440ec7..0x440ec9: test esi, esi; je 0x440eec
         // 0x440ecb..0x440ed3: push 0x31dc; push edi; mov ecx, esi; call sub_43e5a1
         // (sub_43e5a1 reads edi on some path; _abi.json: not a parameter, uninitialised-path read)
-        eax = sub_43e5a1(esi, edi, 0x31dc);
+        eax = esi.resolveAddress(edi, 0x31dc);
         if (eax !== 0) {                              // 0x440ed8..0x440eda: test eax, eax; jne 0x440f6d
           // 0x440f6d..0x440f76: push esi; push 4; lea ecx, [ebx+0x140]; call sub_41f3e0 (insert mode 4)
           eax = ebx.field_0x140.insertItem(4, esi);
@@ -255,16 +254,16 @@ export function sub_441040(arg1, arg2) {
     return 0;                                         // 0x4410c3: xor eax, eax; 0x4410cb: ret 4
   }
   // 0x4410ce..0x4410dd: push [ebp-0x118]; lea eax, [ebp-0x114]; push eax; mov ecx, esi; call sub_43f5a5
-  sub_43f5a5(esi, var_114, var_118);
-  sub_4191e0(edi.get(), var_12c);                     // 0x4410e2..0x4410eb: lea eax, [ebp-0x12c]; push eax; mov ecx, [edi]; call sub_4191e0
-  if (sub_41f040(edi.get()) !== 0x65) {               // 0x4410f0..0x4410fa: mov ecx, [edi]; call sub_41f040; cmp eax, 0x65; je 0x441195
+  esi.loadRawPayload(var_114, var_118);
+  edi.get().setPeerAddress(var_12c);                     // 0x4410e2..0x4410eb: lea eax, [ebp-0x12c]; push eax; mov ecx, [edi]; call sub_4191e0
+  if (edi.get().getMessageType() !== 0x65) {               // 0x4410f0..0x4410fa: mov ecx, [edi]; call sub_41f040; cmp eax, 0x65; je 0x441195
     // 0x441100..0x44110a: mov ecx, [edi]; call sub_41f040; cmp eax, 0x78; jl 0x441187 (signed)
-    if ((sub_41f040(edi.get()) | 0) < 0x78) return 1;
+    if ((edi.get().getMessageType() | 0) < 0x78) return 1;
     // 0x44110c..0x441116: mov ecx, [edi]; call sub_41f040; cmp eax, 0x7f; jg 0x441187 (signed)
-    if ((sub_41f040(edi.get()) | 0) > 0x7f) return 1;
+    if ((edi.get().getMessageType() | 0) > 0x7f) return 1;
     // 0x441118..0x441122: mov ecx, [edi]; call sub_41f040; cmp eax, 0x7e; je 0x441187
-    if ((sub_41f040(edi.get()) | 0) === 0x7e) return 1;
-    sub_43fe40(edi.get(), var_10);                    // 0x441124..0x44112a: lea ecx, [ebp-0x10]; push ecx; mov ecx, [edi]; call sub_43fe40
+    if ((edi.get().getMessageType() | 0) === 0x7e) return 1;
+    edi.get().readMsg78to7fDword(var_10);                    // 0x441124..0x44112a: lea ecx, [ebp-0x10]; push ecx; mov ecx, [edi]; call sub_43fe40
     // 0x44112f..0x44113c: push 0x11c; call sub_46a378 (operator new); add esp, 4; mov esi, eax
     esi = sub_46a378(0x11c);
     zeroInit(esi, 'CBuffer256');                      // decision X2: new memory is zero-filled
@@ -272,11 +271,11 @@ export function sub_441040(arg1, arg2) {
       esi = esi.initBuffer256();                          // 0x441142..0x441149: mov ecx, esi; call sub_43e618 (ctor); mov esi, eax
     }
     if (esi === 0) return 1;                          // 0x44114b..0x44114d: test esi, esi; je 0x441187
-    sub_43e7a0(esi, var_10.get());                    // 0x44114f..0x441154: push [ebp-0x10]; mov ecx, esi; call sub_43e7a0
+    esi.buildMsg7e(var_10.get());                    // 0x44114f..0x441154: push [ebp-0x10]; mov ecx, esi; call sub_43e7a0
     // 0x441159..0x441162: push 0x10 (tolen); lea eax, [ebp-0x12c]; push eax (to); push 0 (flags) — sendto's
     // trailing arguments, pushed before the two getter calls (sub_4421d0 / sub_4421f0 take no stack slots).
-    const len = sub_4421d0(esi);                      // 0x441164..0x441166: mov ecx, esi; call sub_4421d0; push eax (len)
-    const buf = sub_4421f0(esi);                      // 0x44116b..0x44116e: mov ecx, esi; call sub_4421f0; push eax (buf)
+    const len = esi.getPayloadLength();                      // 0x441164..0x441166: mov ecx, esi; call sub_4421d0; push eax (len)
+    const buf = esi.getPayloadBytes();                      // 0x44116b..0x44116e: mov ecx, esi; call sub_4421f0; push eax (buf)
     // 0x441173..0x441176: push [ebx]; call 0x472c44 (sendto(s, buf, len, 0, &from, 0x10))
     Ordinal_WSOCK32_20(ebx.field_0x0, buf, len, 0, var_12c, 0x10);
     if (esi !== 0) {                                  // 0x44117b..0x44117d: test esi, esi; je 0x441187
@@ -300,7 +299,7 @@ export function sub_441040(arg1, arg2) {
     // 0x4411db: jmp 0x4411b4
   }
   // 0x4411dd..0x4411e7: lea ecx, [ebp-0x12]; push ecx; lea ecx, [ebp-0x14]; push ecx; mov ecx, [edi]; call sub_43fed0
-  sub_43fed0(edi.get(), var_14, var_12);
+  edi.get().readMsg65Words(var_14, var_12);
   // 0x4411ec..0x4411f7: mov cx, word [ebp-0x12]; cmp cx, word [0x476972]; jg 0x441283 (signed 16-bit)
   // 0x4411fd..0x441202: cmp word [ebp-0x14], 0x1; jne 0x441283
   if (i16(var_12.get()) > hi16s(G.data_476970) || i16(var_14.get()) !== 1) {
@@ -380,7 +379,7 @@ export function sub_4412e3(arg1) {
   // 0x44130d..0x441312: call sub_408b87 (GetTickCount); push eax
   const tick = sub_408b87();
   // 0x441313..0x441325: ecx = [0x477994]; call sub_414b40; mov ecx, eax; call sub_442190; mov ecx, eax
-  let cnt = sub_442190(G.data_477994.getConfig());
+  let cnt = G.data_477994.getConfig().getServerAddressCount();
   // 0x441327..0x44132b: pop eax; cdq; idiv ecx; mov [ebp-0x44], edx (signed remainder)
   let var_44 = irem32(tick, cnt, 0x441329);
   ebx.field_0x13c = 1;                                // 0x44132e..0x441333: mov eax, 0x1; mov [ebx+0x13c], eax
@@ -406,7 +405,7 @@ export function sub_4412e3(arg1) {
         do {
           eax = sub_4412b0(ebx);                      // 0x441380..0x441382: mov ecx, ebx; call sub_4412b0 (lock)
         } while (eax === 0);                          // 0x441387..0x441389: test eax, eax; je 0x441380
-        sub_43f460(var_6c.get(), 3);                  // 0x44138b..0x441390: push 3; mov ecx, [ebp-0x6c]; call sub_43f460
+        var_6c.get().buildMsg100(3);                  // 0x44138b..0x441390: push 3; mov ecx, [ebp-0x6c]; call sub_43f460
         // 0x441395..0x4413a0: push [ebp-0x6c]; push 8; lea ecx, [ebx+0x12c]; call sub_41f3e0 (insert mode 8)
         eax = ebx.field_0x12c.insertItem(8, var_6c.get());
         // 0x4413a5..0x4413af: cmp ax, 1; je 0x4413ba; cmp dword [ebp-0x6c], 0; je 0x4413ba
@@ -441,7 +440,7 @@ export function sub_4412e3(arg1) {
       case 0x441467:
         // 0x441467..0x441475: mov ecx, [ebp-0x6c]; call sub_41f040; push eax; push 0x48d67e ("Send Failed");
         //                     call sub_437280 (the add esp, 8 follows at 0x441497)
-        sub_437280(0x48d67e, sub_41f040(var_6c.get()));
+        sub_437280(0x48d67e, var_6c.get().getMessageType());
         ebx.field_0x11c.removeCurrent();                  // 0x44147a..0x44147c: mov ecx, esi; call sub_41f670
         if (var_6c.get() !== 0) {                     // 0x441481..0x441485: cmp dword [ebp-0x6c], 0x0; je 0x441490
           var_6c.get().vt0(1);  // 0x441487..0x44148e: push 1; mov ecx, [ebp-0x6c]; call [[ecx]]
@@ -479,7 +478,7 @@ export function sub_4412e3(arg1) {
         }
         var_6c.set(esi);                              // 0x44150c: mov [ebp-0x6c], esi
         if (esi === 0) { pc = 0x441552; break; }      // 0x44150f..0x441511: test esi, esi; je 0x441552
-        sub_43f420(esi);                              // 0x441513..0x441515: mov ecx, esi; call sub_43f420
+        esi.buildMsg64();                              // 0x441513..0x441515: mov ecx, esi; call sub_43f420
         // 0x44151a..0x441527: mov ecx, [ebp-0x14]; push dword [ecx] (+0x182, X1: low 16 bits = sin_port);
         //                     call 0x472c98 (ntohs); test ax, ax; je 0x441537
         if ((Ordinal_WSOCK32_15(ebx.field_0x180.field_0x2) & 0xffff) !== 0) {
@@ -558,7 +557,7 @@ export function sub_4412e3(arg1) {
         }
         var_6c.set(esi);                              // 0x4416a4: mov [ebp-0x6c], esi
         if (esi !== 0) {                              // 0x4416a7..0x4416a9: test esi, esi; je 0x4416d7
-          sub_43f2f4(esi);                            // 0x4416ab..0x4416ad: mov ecx, esi; call sub_43f2f4
+          esi.buildMsg101();                            // 0x4416ab..0x4416ad: mov ecx, esi; call sub_43f2f4
           // 0x4416b2..0x4416bd: push [ebp-0x6c]; push 8; lea ecx, [ebx+0x12c]; call sub_41f3e0 (insert mode 8)
           eax = ebx.field_0x12c.insertItem(8, var_6c.get());
           // 0x4416c2..0x4416cc: cmp ax, 1; je 0x4416d7; cmp dword [ebp-0x6c], 0x0; je 0x4416d7
@@ -574,9 +573,9 @@ export function sub_4412e3(arg1) {
         pc = 0x441701; break;
       case 0x441701:
         // 0x441701..0x44170c: mov ecx, [ebp-0x6c]; call sub_41f040; cmp eax, 0x16; je 0x441a27
-        if (sub_41f040(var_6c.get()) === 0x16) { pc = 0x441a27; break; }
+        if (var_6c.get().getMessageType() === 0x16) { pc = 0x441a27; break; }
         // 0x441712..0x44171d: mov ecx, [ebp-0x6c]; call sub_41f040; cmp eax, 0x15; jne 0x44173c
-        if (sub_41f040(var_6c.get()) !== 0x15) { pc = 0x44173c; break; }
+        if (var_6c.get().getMessageType() !== 0x15) { pc = 0x44173c; break; }
         ebx.field_0x190 = -1;                         // 0x44171f: mov word [esi], 0xffff (+0x190, int16 -1)
         if (var_6c.get() !== 0) {                     // 0x441724..0x441728: cmp dword [ebp-0x6c], 0x0; je 0x441a63
           var_6c.get().vt0(1);  // 0x44172e..0x441735: push 1; mov ecx, [ebp-0x6c]; call [[edx]]
@@ -610,8 +609,8 @@ export function sub_4412e3(arg1) {
         // 0x4417b9..0x4417c5: mov ecx, [ebp-0xc]; push dword [ecx] (+0x16c); mov ecx, [ebp-0x10];
         //                     push dword [ecx] (+0x190, X1: dword push of the int16 field, callee uses 16 bits);
         //                     mov ecx, esi; call sub_43ed00
-        sub_43ed00(esi, ebx.field_0x190, ebx.field_0x16c);
-        sub_4191e0(var_6c.get(), ebx.field_0x170);    // 0x4417ca..0x4417d0: push [ebp-0x8] (&+0x170); mov ecx, [ebp-0x6c]; call sub_4191e0
+        esi.buildMsg17(ebx.field_0x190, ebx.field_0x16c);
+        var_6c.get().setPeerAddress(ebx.field_0x170);    // 0x4417ca..0x4417d0: push [ebp-0x8] (&+0x170); mov ecx, [ebp-0x6c]; call sub_4191e0
         sub_441d74(ebx, var_6c.get());                // 0x4417d5..0x4417da: push [ebp-0x6c]; mov ecx, ebx; call sub_441d74
         if (var_6c.get() !== 0) {                     // 0x4417df..0x4417e3: cmp dword [ebp-0x6c], 0x0; je 0x4417ee
           var_6c.get().vt0(1);  // 0x4417e5..0x4417ec: push 1; mov ecx, [ebp-0x6c]; call [[edx]]
@@ -632,14 +631,14 @@ export function sub_4412e3(arg1) {
         {
           const t = (var_44 + 1) | 0;                 // 0x441820..0x441824: mov eax, [ebp-0x44]; inc eax; push eax
           // 0x441825..0x441837: ecx = [0x477994]; call sub_414b40; mov ecx, eax; call sub_442190; mov ecx, eax
-          cnt = sub_442190(G.data_477994.getConfig());
+          cnt = G.data_477994.getConfig().getServerAddressCount();
           // 0x441839..0x44183d: pop eax; cdq; idiv ecx; mov [ebp-0x44], edx (signed remainder)
           var_44 = irem32(t, cnt, 0x44183b);
         }
         // 0x441840..0x441857: push edi; ecx = [0x477994]; call sub_414b40; mov ecx, eax; call sub_4421b0; push eax;
         //                     push [ebp-0x40] (&+0x4); call sub_469210 (strcpy); add esp, 8
         // UNVERIFIED: original can overflow field_0x4 (char[0x100]) here (decision X8).
-        sub_469210(ebx.field_0x4, sub_4421b0(G.data_477994.getConfig(), edi));
+        sub_469210(ebx.field_0x4, G.data_477994.getConfig().getServerAddress(edi));
         // 0x44185f..0x44186b: mov ecx, [ebp-0x40]; cmp byte [ecx], 0x30; jl 0x44186d; cmp byte [ebx+4], 0x39; jle 0x441890
         if (ebx.field_0x4[0] < 0x30 || ebx.field_0x4[0] > 0x39) {
           // 0x44186d..0x441873: push ecx (&+0x4); call 0x472c68 (gethostbyname); mov edi, eax
@@ -665,7 +664,7 @@ export function sub_4412e3(arg1) {
         var_6c.set(edi);                              // 0x4418b9: mov [ebp-0x6c], edi
         if (edi !== 0) {                              // 0x4418bc..0x4418be: test edi, edi; je 0x4418e7
           var_58 = 0;                                 // 0x4418c0: mov dword [ebp-0x58], 0x0
-          sub_43f4f0(edi);                            // 0x4418c7..0x4418c9: mov ecx, edi; call sub_43f4f0
+          edi.buildMsg28();                            // 0x4418c7..0x4418c9: mov ecx, edi; call sub_43f4f0
           sub_441d74(ebx, var_6c.get());              // 0x4418ce..0x4418d3: push [ebp-0x6c]; mov ecx, ebx; call sub_441d74
           if (var_6c.get() !== 0) {                   // 0x4418d8..0x4418dc: cmp dword [ebp-0x6c], 0x0; je 0x4418e7
             var_6c.get().vt0(1); // 0x4418de..0x4418e5: push 1; mov ecx, [ebp-0x6c]; call [[edx]]
@@ -681,17 +680,17 @@ export function sub_4412e3(arg1) {
         }
         var_6c.set(edi);                              // 0x441910: mov [ebp-0x6c], edi
         if (edi === 0) { pc = 0x4415bc; break; }      // 0x441913..0x441915: test edi, edi; je 0x4415bc
-        sub_43f460(edi, 0);                           // 0x44191b..0x44191f: push 0; mov ecx, edi; call sub_43f460
+        edi.buildMsg100(0);                           // 0x44191b..0x44191f: push 0; mov ecx, edi; call sub_43f460
         // 0x441924..0x44192c: push [ebp-0x6c]; push 8; mov ecx, [ebp-0x38] (&+0x12c); call sub_41f3e0 (insert mode 8)
         eax = ebx.field_0x12c.insertItem(8, var_6c.get());
         if ((eax & 0xffff) === 1) { pc = 0x4415bc; break; } // 0x441931..0x441935: cmp ax, 1; je 0x4415bc
         pc = 0x4419a9; break;                         // 0x44193b: jmp 0x4419a9
       case 0x44193d: {
         // 0x44193d..0x441954: mov ecx, [ebp-0x6c]; call sub_41f040; cmp eax, 0x29/0x2a/0x2b
-        const t = sub_41f040(var_6c.get());
+        const t = var_6c.get().getMessageType();
         if (t === 0x29) {                             // 0x441945..0x441948: cmp eax, 0x29; je 0x441956
           // 0x441956..0x441961: lea ecx, [ebp-0x4c]; push ecx; lea ecx, [ebp-0x50]; push ecx; mov ecx, [ebp-0x6c]; call sub_43ffa0
-          r = sub_43ffa0(var_6c.get(), var_50, var_4c);
+          r = var_6c.get().readMsg29(var_50, var_4c);
           if (r === 0) { pc = 0x4419a9; break; }      // 0x441966..0x441968: test eax, eax; je 0x4419a9
           var_5c = (var_50.get() + var_4c.get()) | 0; // 0x44196a..0x441970: ecx = [ebp-0x50]; add ecx, [ebp-0x4c]; mov [ebp-0x5c], ecx
           pc = 0x4419a9; break;                       // 0x441973: jmp 0x4419a9
@@ -723,7 +722,7 @@ export function sub_4412e3(arg1) {
         var_6c.set(edi);                              // 0x4419dd: mov [ebp-0x6c], edi
         if (edi === 0) { pc = 0x4415e5; break; }      // 0x4419e0..0x4419e2: test edi, edi; je 0x4415e5
         var_64 = 0;                                   // 0x4419e8: mov dword [ebp-0x64], 0x0
-        sub_43f460(edi, 0);                           // 0x4419ef..0x4419f3: push 0; mov ecx, edi; call sub_43f460
+        edi.buildMsg100(0);                           // 0x4419ef..0x4419f3: push 0; mov ecx, edi; call sub_43f460
         // 0x4419f8..0x441a00: push [ebp-0x6c]; push 8; mov ecx, [ebp-0x38] (&+0x12c); call sub_41f3e0 (insert mode 8)
         eax = ebx.field_0x12c.insertItem(8, var_6c.get());
         if ((eax & 0xffff) === 1) { pc = 0x4415e5; break; } // 0x441a05..0x441a09: cmp ax, 1; je 0x4415e5
@@ -733,11 +732,11 @@ export function sub_4412e3(arg1) {
       // ---------------------------------------------------------------- phase 2: message 0x16
       case 0x441a27:
         // 0x441a27..0x441a2b: push esi (&+0x190); mov ecx, [ebp-0x6c]; call sub_43fa70 (writes a word through it)
-        sub_43fa70(var_6c.get(), ref(ebx, 'field_0x190'));
+        var_6c.get().readMsg16Word(ref(ebx, 'field_0x190'));
         // 0x441a30..0x441a3a: mov ecx, [ebp-0x28]; push dword [ecx] (+0x16c); push dword [esi] (+0x190, X1: dword
         //                     push of the int16 field, callee uses 16 bits); mov ecx, [ebp-0x6c]; call sub_43ed00
-        sub_43ed00(var_6c.get(), ebx.field_0x190, ebx.field_0x16c);
-        sub_4191e0(var_6c.get(), ebx.field_0x170);    // 0x441a3f..0x441a45: push [ebp-0x24] (&+0x170); mov ecx, [ebp-0x6c]; call sub_4191e0
+        var_6c.get().buildMsg17(ebx.field_0x190, ebx.field_0x16c);
+        var_6c.get().setPeerAddress(ebx.field_0x170);    // 0x441a3f..0x441a45: push [ebp-0x24] (&+0x170); mov ecx, [ebp-0x6c]; call sub_4191e0
         sub_441d74(ebx, var_6c.get());                // 0x441a4a..0x441a4f: push [ebp-0x6c]; mov ecx, ebx; call sub_441d74
         if (var_6c.get() !== 0) {                     // 0x441a54..0x441a58: cmp dword [ebp-0x6c], 0x0; je 0x441a63
           var_6c.get().vt0(1);  // 0x441a5a..0x441a61: push 1; mov ecx, [ebp-0x6c]; call [[edx]]

@@ -2019,7 +2019,6 @@ export class CPlayer extends CGameObject {
 
     vt98(...args: any[]): any { return (this as any).getEpisodeId(...args); }   // call sites not yet resolved
 
-
     vta0(...args: any[]): any { return (this as any).isBribePanelEnabled(...args); }   // call sites not yet resolved
 
     vta4(...args: any[]): any { return (this as any).getMarketShare(...args); }   // call sites not yet resolved
@@ -2032,12 +2031,9 @@ export class CPlayer extends CGameObject {
 
     vtc8(...args: any[]): any { return (this as any).setBribeTotal(...args); }   // call sites not yet resolved
 
-
-
     vtd4(...args: any[]): any { return (this as any).runTimedSkillEffects(...args); }   // call sites not yet resolved
 
     vtd8(...args: any[]): any { return (this as any).hasGangsters(...args); }   // call sites not yet resolved
-
 
     vte0(...args: any[]): any { return (this as any).getRelation(...args); }   // call sites not yet resolved
 
@@ -2047,10 +2043,7 @@ export class CPlayer extends CGameObject {
 
     vtec(...args: any[]): any { return (this as any).fillRecruitMenu(...args); }   // call sites not yet resolved
 
-
-
     vt100(...args: any[]): any { return (this as any).isInvestigationActive(...args); }   // call sites not yet resolved
-
 
     vt11c(...args: any[]): any { return (this as any).cutBribeTotals(...args); }   // call sites not yet resolved
 }

@@ -19,7 +19,7 @@ import { ro_f32, ro_f64, ro_i32, ro_u32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { localRef, u16, ult } from "../runtime/mem.js";
 import { fcomSW, fromDouble } from "../runtime/x87.js";
-import { CStaticObject, setClass, sub_43b187, sub_43c130 } from "./classes.ts";
+import { CStaticObject, setClass, sub_43b187 } from "./classes.ts";
 import { sub_46956c, sub_469efb, sub_46a378 } from "./crt.js";
 import { sub_402d20 } from "./free_402d20.js";
 import { sub_408a70, sub_408a92 } from "./free_407e51.js";
@@ -756,7 +756,7 @@ export class CHotelHQ extends CStaticObject {
           eax = ebx.vtbc(0x1b);                   // 0x41613b..0x416141: push 0x1b; call [edx+0xbc]
           if (eax !== 0) {                                     // 0x416147..0x416149: test eax, eax; jne 0x4164c4
             var_data = ro_i32(0x47761c);                       // 0x4164c4..0x4164c9: mov eax, [0x47761c]; [ebp-0x38] = eax
-            sub_43c130(this.field_0x8, 1, 1);                   // 0x4164cc..0x4164d3: push 1; push 1; ecx = [esi+0x8]; call sub_43c130
+            this.field_0x8.setCategoryLevel(1, 1);                   // 0x4164cc..0x4164d3: push 1; push 1; ecx = [esi+0x8]; call sub_43c130
             str = G.data_4a0cc0.getString(0x11, 0x27);       // 0x4164d8..0x4164e1: push 0x27; push 0x11; ecx = 0x4a0cc0; call sub_467000
             sub_408a70(0, var_data, str);                      // 0x4164e6..0x4164ec: push eax; push [ebp-0x38]; push 0; call sub_408a70
             return;                                            // 0x4164f1..0x4164fa: ret 0x8 — eax not set: sub_408a70 returns none (stale eax)
@@ -767,7 +767,7 @@ export class CHotelHQ extends CStaticObject {
           eax = ebx.vtbc(0x1e);                   // 0x416161..0x416167: push 0x1e; call [edx+0xbc]
           if (eax !== 0) {                                     // 0x41616d..0x41616f: jne 0x4164fd
             var_data = ro_i32(0x477620);                       // 0x4164fd..0x416502: mov eax, [0x477620]; [ebp-0x34] = eax
-            sub_43c130(this.field_0x8, 1, 2);                   // 0x416505..0x41650c: push 2; push 1; call sub_43c130
+            this.field_0x8.setCategoryLevel(1, 2);                   // 0x416505..0x41650c: push 2; push 1; call sub_43c130
             str = G.data_4a0cc0.getString(0x11, 0x28);       // 0x416511..0x41651a: push 0x28; push 0x11; call sub_467000
             sub_408a70(0, var_data, str);                      // 0x41651f..0x416525: push eax; push [ebp-0x34]; push 0; call sub_408a70
             return;                                            // 0x41652a..0x416533: ret 0x8 — eax not set: stale eax after sub_408a70
@@ -778,7 +778,7 @@ export class CHotelHQ extends CStaticObject {
         eax = ebx.vtbc(0x21);                     // 0x41618b..0x416191: push 0x21; call [edx+0xbc]
         if (eax === 0) return eax;                             // 0x416197..0x416199: je 0x416033
         var_data = ro_i32(0x477624);                           // 0x41619f..0x4161a4: mov eax, [0x477624]; [ebp-0x30] = eax
-        sub_43c130(this.field_0x8, 1, 3);                       // 0x4161a7..0x4161b0: push 3; push 1; ecx = [[ebp-0x4]]; call sub_43c130
+        this.field_0x8.setCategoryLevel(1, 3);                       // 0x4161a7..0x4161b0: push 3; push 1; ecx = [[ebp-0x4]]; call sub_43c130
         str = G.data_4a0cc0.getString(0x11, 0x29);           // 0x4161b5..0x4161be: push 0x29; push 0x11; call sub_467000
         sub_408a70(0, var_data, str);                          // 0x4161c3..0x4161c9: push eax; push [ebp-0x30]; push 0; call sub_408a70
         return;                                                // 0x4161ce..0x4161d7: ret 0x8 — eax not set: stale eax after sub_408a70
@@ -789,7 +789,7 @@ export class CHotelHQ extends CStaticObject {
           eax = ebx.vtbc(0x1b);                   // 0x4161ee..0x4161f4: push 0x1b; call [edx+0xbc]
           if (eax !== 0) {                                     // 0x4161fa..0x4161fc: jne 0x416536
             var_data = ro_i32(0x477628);                       // 0x416536..0x41653b: mov eax, [0x477628]; [ebp-0x2c] = eax
-            sub_43c130(this.field_0x8, 2, 1);                   // 0x41653e..0x416545: push 1; push 2; call sub_43c130
+            this.field_0x8.setCategoryLevel(2, 1);                   // 0x41653e..0x416545: push 1; push 2; call sub_43c130
             str = G.data_4a0cc0.getString(0x11, 0x2a);       // 0x41654a..0x416553: push 0x2a; push 0x11; call sub_467000
             sub_408a70(0, var_data, str);                      // 0x416558..0x41655e: push eax; push [ebp-0x2c]; push 0; call sub_408a70
             return;                                            // 0x416563..0x41656c: ret 0x8 — eax not set: stale eax after sub_408a70
@@ -800,7 +800,7 @@ export class CHotelHQ extends CStaticObject {
           eax = ebx.vtbc(0x1e);                   // 0x416214..0x41621a: push 0x1e; call [edx+0xbc]
           if (eax !== 0) {                                     // 0x416220..0x416222: jne 0x41656f
             var_data = ro_i32(0x47762c);                       // 0x41656f..0x416574: mov eax, [0x47762c]; [ebp-0x28] = eax
-            sub_43c130(this.field_0x8, 2, 2);                   // 0x416577..0x41657e: push 2; push 2; call sub_43c130
+            this.field_0x8.setCategoryLevel(2, 2);                   // 0x416577..0x41657e: push 2; push 2; call sub_43c130
             str = G.data_4a0cc0.getString(0x11, 0x2b);       // 0x416583..0x41658c: push 0x2b; push 0x11; call sub_467000
             sub_408a70(0, var_data, str);                      // 0x416591..0x416597: push eax; push [ebp-0x28]; push 0; call sub_408a70
             return;                                            // 0x41659c..0x4165a5: ret 0x8 — eax not set: stale eax after sub_408a70
@@ -811,7 +811,7 @@ export class CHotelHQ extends CStaticObject {
         eax = ebx.vtbc(0x21);                     // 0x41623e..0x416244: push 0x21; call [edx+0xbc]
         if (eax === 0) return eax;                             // 0x41624a..0x41624c: je 0x416033
         var_data = ro_i32(0x477630);                           // 0x416252..0x416257: mov eax, [0x477630]; [ebp-0x24] = eax
-        sub_43c130(this.field_0x8, 2, 3);                       // 0x41625a..0x416263: push 3; push 2; call sub_43c130
+        this.field_0x8.setCategoryLevel(2, 3);                       // 0x41625a..0x416263: push 3; push 2; call sub_43c130
         str = G.data_4a0cc0.getString(0x11, 0x2c);           // 0x416268..0x416271: push 0x2c; push 0x11; call sub_467000
         sub_408a70(0, var_data, str);                          // 0x416276..0x41627c: push eax; push [ebp-0x24]; push 0; call sub_408a70
         return;                                                // 0x416281..0x41628a: ret 0x8 — eax not set: stale eax after sub_408a70
@@ -822,7 +822,7 @@ export class CHotelHQ extends CStaticObject {
           eax = ebx.vtbc(0x1b);                   // 0x4162a1..0x4162a7: push 0x1b; call [edx+0xbc]
           if (eax !== 0) {                                     // 0x4162ad..0x4162af: jne 0x4165a8
             var_data = ro_i32(0x477634);                       // 0x4165a8..0x4165ad: mov eax, [0x477634]; [ebp-0x20] = eax
-            sub_43c130(this.field_0x8, 3, 1);                   // 0x4165b0..0x4165b7: push 1; push 3; call sub_43c130
+            this.field_0x8.setCategoryLevel(3, 1);                   // 0x4165b0..0x4165b7: push 1; push 3; call sub_43c130
             str = G.data_4a0cc0.getString(0x11, 0x2d);       // 0x4165bc..0x4165c5: push 0x2d; push 0x11; call sub_467000
             sub_408a70(0, var_data, str);                      // 0x4165ca..0x4165d0: push eax; push [ebp-0x20]; push 0; call sub_408a70
             return;                                            // 0x4165d5..0x4165de: ret 0x8 — eax not set: stale eax after sub_408a70
@@ -833,7 +833,7 @@ export class CHotelHQ extends CStaticObject {
           eax = ebx.vtbc(0x1e);                   // 0x4162c7..0x4162cd: push 0x1e; call [edx+0xbc]
           if (eax !== 0) {                                     // 0x4162d3..0x4162d5: jne 0x4165e1
             var_data = ro_i32(0x477638);                       // 0x4165e1..0x4165e6: mov eax, [0x477638]; [ebp-0x1c] = eax
-            sub_43c130(this.field_0x8, 3, 2);                   // 0x4165e9..0x4165f0: push 2; push 3; call sub_43c130
+            this.field_0x8.setCategoryLevel(3, 2);                   // 0x4165e9..0x4165f0: push 2; push 3; call sub_43c130
             str = G.data_4a0cc0.getString(0x11, 0x2e);       // 0x4165f5..0x4165fe: push 0x2e; push 0x11; call sub_467000
             sub_408a70(0, var_data, str);                      // 0x416603..0x416609: push eax; push [ebp-0x1c]; push 0; call sub_408a70
             return;                                            // 0x41660e..0x416617: ret 0x8 — eax not set: stale eax after sub_408a70
@@ -844,7 +844,7 @@ export class CHotelHQ extends CStaticObject {
         eax = ebx.vtbc(0x21);                     // 0x4162f1..0x4162f7: push 0x21; call [edx+0xbc]
         if (eax === 0) return eax;                             // 0x4162fd..0x4162ff: je 0x416033
         var_data = ro_i32(0x47763c);                           // 0x416305..0x41630a: mov eax, [0x47763c]; [ebp-0x18] = eax
-        sub_43c130(this.field_0x8, 3, 3);                       // 0x41630d..0x416316: push 3; push 3; call sub_43c130
+        this.field_0x8.setCategoryLevel(3, 3);                       // 0x41630d..0x416316: push 3; push 3; call sub_43c130
         str = G.data_4a0cc0.getString(0x11, 0x2f);           // 0x41631b..0x416324: push 0x2f; push 0x11; call sub_467000
         sub_408a70(0, var_data, str);                          // 0x416329..0x41632f: push eax; push [ebp-0x18]; push 0; call sub_408a70
         return;                                                // 0x416334..0x41633d: ret 0x8 — eax not set: stale eax after sub_408a70

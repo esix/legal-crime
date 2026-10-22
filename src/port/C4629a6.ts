@@ -6,7 +6,6 @@
 import { G } from "../runtime/globals.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { lo16s, lo16u, localRef, uge, ult } from "../runtime/mem.js";
-import { sub_463570, sub_463590 } from "./classes.ts";
 import { sub_46a378 } from "./crt.js";
 import { sub_407830, sub_407ce7, sub_407d14 } from "./free_402000.js";
 import { sub_408ad0 } from "./free_407e51.js";
@@ -357,7 +356,7 @@ export class C4629a6 {
                 // 0x463280..0x463291: ecx = this+0xc; call sub_419060; imul ecx, eax, 0xc350; add ecx, 0xc350
                 const ecx_26 = (Math.imul(this.field_0xc.getValue(), 0xc350) + 0xc350) | 0;
                 // 0x463297..0x46329a: push ecx; ecx = ebx; call sub_463570
-                const eax_15 = sub_463570(ebx);
+                const eax_15 = ebx.getRecipientPlayer();
                 // 0x46329f..0x4632ad: push eax; push dword [this+0x8]; ecx = esi; call sub_429470; mov esi, eax
                 esi = esi.initCommandId41(this.field_0x8, eax_15, ecx_26);
               }
@@ -404,10 +403,10 @@ export class C4629a6 {
               return 0;                                   // 0x4631af: xor eax, eax
             }
             if (ebx.isRecipientChecked() !== 0) {                  // 0x463197..0x4631a0: ecx = ebx; call sub_463550; test eax, eax; jne 0x463403
-              sub_463590(ebx, 0);                         // 0x463403..0x463407: push 0x0; ecx = ebx; call sub_463590
+              ebx.setRecipientChecked(0);                         // 0x463403..0x463407: push 0x0; ecx = ebx; call sub_463590
               return 0;                                   // 0x46340c: jmp 0x4631af → xor eax, eax
             }
-            sub_463590(ebx, 1);                           // 0x4631a6..0x4631aa: push 0x1; ecx = ebx; call sub_463590
+            ebx.setRecipientChecked(1);                           // 0x4631a6..0x4631aa: push 0x1; ecx = ebx; call sub_463590
             return 0;                                     // 0x4631af: xor eax, eax
           }
           edi = (edi + 0x1e) | 0;                         // 0x4632cc: add edi, 0x1e
@@ -486,10 +485,10 @@ export class C4629a6 {
         return 0;                                         // 0x4631af: xor eax, eax
       }
       if (ebx.isRecipientChecked() === 0) {                        // 0x4633f4..0x4633fd: ecx = ebx; call sub_463550; test eax, eax; je 0x4631a6
-        sub_463590(ebx, 1);                               // 0x4631a6..0x4631aa: push 0x1; ecx = ebx; call sub_463590
+        ebx.setRecipientChecked(1);                               // 0x4631a6..0x4631aa: push 0x1; ecx = ebx; call sub_463590
         return 0;                                         // 0x4631af: xor eax, eax
       }
-      sub_463590(ebx, 0);                                 // 0x463403..0x463407: push 0x0; ecx = ebx; call sub_463590
+      ebx.setRecipientChecked(0);                                 // 0x463403..0x463407: push 0x0; ecx = ebx; call sub_463590
       return 0;                                           // 0x46340c: jmp 0x4631af → xor eax, eax
     }
 
@@ -531,17 +530,18 @@ export class C4629a6 {
       }
       return eax;                                         // 0x4634ea..0x4634f0
     }
+
+    // Port of sub_4634f3 — PseudoC-result/sub_4634f3.c; ghidra fcn.004634f3.c; disasm 0x4634f3
+    // Restore surfaces. __thiscall (ecx = this, held in ebx @0x4634f8), plain ret (0x463514). Calls Restore on the
+    // surface; if it succeeds (0) reloads the bitmap (sub_462b86). Returns the Restore result.
+    /** Restores the window surface and reloads its bitmap on success. */
+    restoreSurface(): any {
+      const ecx = this.field_0x0;                          // 0x4634fa: mov ecx, [ebx]
+      const esi = ecx.restore();                  // 0x4634fc..0x463502: push ecx; mov ecx, [ecx]; call [ecx+0x6c] (Restore); mov esi, eax
+      if (esi === 0) {                                    // 0x463504..0x463506: test esi, esi; jne 0x46350f
+        this.loadSurface();                                  // 0x463508..0x46350a: ecx = ebx; call sub_462b86
+      }
+      return esi;                                         // 0x46350f: mov eax, esi
+    }
 }
 
-// Port of sub_4634f3 — PseudoC-result/sub_4634f3.c; ghidra fcn.004634f3.c; disasm 0x4634f3
-// Restore surfaces. __thiscall (ecx = this, held in ebx @0x4634f8), plain ret (0x463514). Calls Restore on the
-// surface; if it succeeds (0) reloads the bitmap (sub_462b86). Returns the Restore result.
-export function sub_4634f3(arg1: any) {
-  const ebx = arg1;                                   // 0x4634f8: mov ebx, ecx
-  const ecx = ebx.field_0x0;                          // 0x4634fa: mov ecx, [ebx]
-  const esi = ecx.restore();                  // 0x4634fc..0x463502: push ecx; mov ecx, [ecx]; call [ecx+0x6c] (Restore); mov esi, eax
-  if (esi === 0) {                                    // 0x463504..0x463506: test esi, esi; jne 0x46350f
-    ebx.loadSurface();                                  // 0x463508..0x46350a: ecx = ebx; call sub_462b86
-  }
-  return esi;                                         // 0x46350f: mov eax, esi
-}

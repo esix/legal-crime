@@ -43,25 +43,3 @@ export class CRefItem_491440 extends CRefItem {
     }
 }
 
-// Port of sub_4643e0 — PseudoC-result/sub_4643e0.c; ghidra fcn.004643e0.c; disasm 0x4643e0
-// Getter. __thiscall (ecx = this), plain `ret`. Returns +0x8.
-export function sub_4643e0(ecx: any) {
-    const var_4 = ecx;                  // 0x4643e4: mov [ebp-0x4], ecx
-    return var_4.field_0x8;             // 0x4643e7..0x4643ea: mov eax, [ebp-0x4]; mov eax, [eax+0x8]; 0x4643f0: ret
-}
-
-// Port of sub_464400 — PseudoC-result/sub_464400.c; ghidra fcn.00464400.c; disasm 0x464400
-// Getter. __thiscall (ecx = this), plain `ret`. Writes only ax (word +0x1c); the upper half of eax keeps the
-// high word of `this` (stale, 0x464407: mov eax, [ebp-0x4]). The 16-bit value is returned; the only caller
-// (sub_464280 0x4642bb) compares it as a word (_abi.json caller_use: ax).
-export function sub_464400(ecx: any) {
-    const var_4 = ecx;                  // 0x464404: mov [ebp-0x4], ecx
-    return var_4.field_0x1c;            // 0x464407..0x46440a: mov eax, [ebp-0x4]; mov ax, word [eax+0x1c]; 0x464411: ret
-}
-
-// Port of sub_464420 — PseudoC-result/sub_464420.c; ghidra fcn.00464420.c; disasm 0x464420
-// Getter. __thiscall (ecx = this), plain `ret`. Returns &this+0xc (the embedded char[0x10]).
-export function sub_464420(ecx: any) {
-    const var_4 = ecx;                  // 0x464424: mov [ebp-0x4], ecx
-    return var_4.field_0xc;             // 0x464427..0x46442a: mov eax, [ebp-0x4]; add eax, 0xc; 0x464430: ret
-}

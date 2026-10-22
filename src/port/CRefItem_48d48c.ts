@@ -67,10 +67,3 @@ export class CRefItem_48d48c extends CRefItem {
     }
 }
 
-// Port of sub_43c770 — PseudoC-result/sub_43c770.c; ghidra fcn.0043c770.c; disasm 0x43c770
-// __thiscall (ecx = this), plain ret. Returns dword +0x10c (both words).
-export function sub_43c770(arg1: any) {
-    const var_4 = arg1;                                       // 0x43c774: mov [ebp-0x4], ecx
-    return var_4.field_0x10c;                                 // 0x43c777..0x43c77a: mov eax, [ebp-4]; mov eax, dword [eax+0x10c]
-}
-

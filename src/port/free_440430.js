@@ -21,10 +21,9 @@
 import { G } from "../runtime/globals.js";
 import { cadd, cbyte, csbyte, lo16s, localRef, ult } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_6 } from "../runtime/win32.js";
-import { sub_4427e7, sub_442a90 } from "./classes.ts";
-import { sub_469274, sub_46956c, sub_46a404, sub_46ae64, sub_46af58, sub_46b05c, sub_46b174, sub_46b614, sub_46ca50, sub_46caf0, sub_46cbc4, sub_46cdc4, sub_46cdd8 } from "./crt.js";
+import { sub_469274, sub_46956c, sub_46a404, sub_46ae64, sub_46b05c, sub_46b174, sub_46b614, sub_46ca50, sub_46caf0, sub_46cbc4, sub_46cdc4, sub_46cdd8 } from "./crt.js";
 import { sub_4403f2 } from "./free_43d879.js";
-import { sub_442800, sub_442870, sub_442890, sub_4428b0, sub_4428d0, sub_442945, sub_4429e0, sub_442a30, sub_442ab2 } from "./free_4427a0.js";
+import { sub_442800, sub_442870, sub_442890, sub_4428b0, sub_4428d0, sub_442945, sub_442ab2 } from "./free_4427a0.js";
 // </imports>
 
 // Port of sub_440430 — PseudoC-result/sub_440430.c; ghidra fcn.00440430.c; disasm 0x440430
@@ -285,7 +284,7 @@ export function sub_4423c0(s0) {
     do {
       // 0x4423d1..0x4423e0: movsx eax, bx; imul ecx, eax, 0x8c; add ecx, 0x4a1978; mov [ebp-4], ecx
       const var_4 = G.data_4a1978[bx];
-      const eax = sub_4427e7(var_4);                // 0x4423e3: call sub_4427e7 (ecx = element)
+      const eax = var_4.getUseState();                // 0x4423e3: call sub_4427e7 (ecx = element)
       if (eax === 0) {                              // 0x4423e8..0x4423ea: test eax, eax; jne 0x4423f4
         return var_4;                               // 0x4423ec: mov eax, [ebp-4]
       }
@@ -308,37 +307,6 @@ export function sub_4423c0(s0) {
 export function sub_442423() {
   // 0x442426..0x44242d: push -1; call sub_4423c0; add esp, 4
   return sub_4423c0(-1);
-}
-
-// Port of sub_442450 — PseudoC-result/sub_442450.c; ghidra fcn.00442450.c; disasm 0x442450
-// thiscall (ecx = Pool8C element), plain ret. Marks the element in use, opens the next "gam%05ld" file with
-// mode "wb+" into +0x64 and resets the list/counter fields. Returns -1 if fopen fails, else 0.
-export function sub_442450(ecx) {
-  const var_100 = new Uint8Array(0x100);            // [ebp-0x100]: char[0x100] local (sub esp, 0x100 @0x442453)
-  const ebx = ecx;                                  // 0x44245a: mov ebx, ecx
-  let eax = 0x1;                                    // 0x44245c: mov eax, 1
-  ebx.field_0x88 = eax;                             // 0x442461: mov [ebx+0x88], eax
-  G.data_48d6f8 = (G.data_48d6f8 + 1) | 0;          // 0x442467: inc dword [0x48d6f8]
-  // 0x44246d..0x442484: push [0x48d6f8]; push 0x48d700 ("gam%05ld"); push &[ebp-0x100]; call sprintf
-  sub_46956c(var_100, 0x48d700, G.data_48d6f8);
-  // 0x442487..0x44249b: push 0x48d6fc ("wb+"); push &[ebp-0x100]; call fopen; mov [ebx+0x64], eax
-  eax = sub_46af58(var_100, 0x48d6fc);
-  ebx.field_0x64 = eax;
-  if (!eax) {                                       // 0x44249e..0x4424a0: test eax, eax; jne 0x4424ac
-    return -1;                                      // 0x4424a2: mov eax, 0xffffffff
-  }
-  eax = 0;                                          // 0x4424ac: xor eax, eax
-  ebx.field_0x68 = eax;                             // 0x4424ae: mov [ebx+0x68], eax (NULL)
-  ebx.field_0x6c = eax;                             // 0x4424b1: mov [ebx+0x6c], eax (NULL)
-  ebx.field_0x70 = 0;                               // 0x4424b4: mov word [ebx+0x70], ax
-  ebx.field_0x72 = 0;                               // 0x4424b8: mov word [ebx+0x72], ax
-  ebx.field_0x74 = 0;                               // 0x4424bc: mov word [ebx+0x74], ax
-  ebx.field_0x76 = 0;                               // 0x4424c0: mov byte [ebx+0x76], al
-  ebx.field_0x7c = eax;                             // 0x4424c3: mov [ebx+0x7c], eax
-  ebx.field_0x80 = eax;                             // 0x4424c6: mov [ebx+0x80], eax
-  ebx.field_0x84 = eax;                             // 0x4424cc: mov [ebx+0x84], eax
-  ebx.field_0x78 = 0x2;                             // 0x4424d2: mov word [ebx+0x78], 2
-  return eax;                                       // 0x4424d8..0x4424dc: eax = 0
 }
 
 // Port of sub_4424e0 — PseudoC-result/sub_4424e0.c; ghidra fcn.004424e0.c; disasm 0x4424e0
@@ -412,60 +380,6 @@ export function sub_442593(ecx, s0, s1) {
   }
   sub_442800(ebx);                                  // 0x4425e3..0x4425e5: mov ecx, ebx; call sub_442800
   return sub_442750(ebx);                           // 0x4425ea..0x4425ec: mov ecx, ebx; call sub_442750 (ax-only)
-}
-
-// Port of sub_4425f6 — PseudoC-result/sub_4425f6.c; ghidra fcn.004425f6.c; disasm 0x4425f6
-// thiscall (ecx = Pool8C element), plain ret. Returns the first node from the head +0x68 whose sub_442a90
-// value is 3, or 0.
-export function sub_4425f6(ecx) {
-  const var_4 = ecx;                                // 0x4425fb: mov [ebp-4], ecx
-  let ebx = var_4.field_0x68;                       // 0x4425fe..0x442601: mov ebx, [eax+0x68]
-  if (ebx) {                                        // 0x442604..0x442606: test ebx, ebx; je 0x44262d
-    if (sub_442a90(ebx) !== 0x3) {                  // 0x442608..0x442612: mov ecx, ebx; call sub_442a90; cmp eax, 3; je
-      do {
-        ebx = sub_442890(ebx);                      // 0x442614..0x44261b: mov ecx, ebx; call sub_442890; mov ebx, eax
-        if (!ebx) {                                 // 0x44261d..0x44261f: test ebx, ebx; je 0x44262d
-          break;
-        }
-      } while (sub_442a90(ebx) !== 0x3);            // 0x442621..0x44262b: call sub_442a90; cmp eax, 3; jne 0x442614
-    }
-  }
-  return ebx;                                       // 0x44262d: mov eax, ebx
-}
-
-// Port of sub_442634 — PseudoC-result/sub_442634.c; ghidra fcn.00442634.c; disasm 0x442634
-// thiscall (ecx = Pool8C element, s0 = Pool80 node), `ret 4`. Returns ax-only per _abi.json: eax at the ret is
-// sub_442a30's eax.
-export function sub_442634(ecx, s0) {
-  const var_4 = ecx;                                // 0x442638: mov [ebp-4], ecx
-  var_4.field_0x72 = ((var_4.field_0x72 + 1) << 16) >> 16; // 0x44263e: inc word [eax+0x72]
-  sub_442ab2(s0, 0x1);                              // 0x442642..0x442647: push 1; mov ecx, [ebp+8]; call sub_442ab2
-  return sub_442a30(s0, 0x0);                       // 0x44264c..0x442651: push 0; mov ecx, [ebp+8]; call sub_442a30
-}
-
-// Port of sub_442660 — PseudoC-result/sub_442660.c; ghidra fcn.00442660.c; disasm 0x442660
-// thiscall (ecx = Pool8C element, s0 = Pool80 node), `ret 4`. Appends node s0 at the tail +0x6c (or makes it
-// the only node), calls sub_4429e0(node, this), increments the word counters +0x70 and +0x72.
-export function sub_442660(ecx, s0) {
-  const ebx = ecx;                                  // 0x442666: mov ebx, ecx
-  const esi = s0;                                   // 0x442668: mov esi, [ebp+8]
-  // 0x44266b..0x442675: lea ecx, [ebx+0x6c]; mov edx, [ecx]; test edx, edx; mov [ebp-4], ecx; je 0x44269b
-  const edx = ebx.field_0x6c;
-  if (edx) {
-    sub_4428b0(edx, esi);                           // 0x442677..0x44267a: push esi; mov ecx, edx; call sub_4428b0
-    sub_4428d0(esi, ebx.field_0x6c);                // 0x44267f..0x442686: push [ebx+0x6c]; mov ecx, esi; call sub_4428d0
-    sub_4428b0(esi, 0x0);                           // 0x44268b..0x44268f: push 0; mov ecx, esi; call sub_4428b0
-    ebx.field_0x6c = esi;                           // 0x442694..0x442697: mov [ecx], esi (ecx = &this->+0x6c)
-  } else {
-    sub_4428d0(esi, 0x0);                           // 0x44269b..0x44269f: push 0; mov ecx, esi; call sub_4428d0
-    sub_4428b0(esi, 0x0);                           // 0x4426a4..0x4426a8: push 0; mov ecx, esi; call sub_4428b0
-    ebx.field_0x68 = esi;                           // 0x4426ad: mov [ebx+0x68], esi
-    ebx.field_0x6c = esi;                           // 0x4426b0: mov [ebx+0x6c], esi
-  }
-  sub_4429e0(esi, ebx);                             // 0x4426b3..0x4426b6: push ebx; mov ecx, esi; call sub_4429e0
-  ebx.field_0x70 = ((ebx.field_0x70 + 1) << 16) >> 16; // 0x4426bb: inc word [ebx+0x70]
-  ebx.field_0x72 = ((ebx.field_0x72 + 1) << 16) >> 16; // 0x4426bf: inc word [ebx+0x72]
-  return; // eax not set: original returns caller's stale eax
 }
 
 // Port of sub_4426d0 — PseudoC-result/sub_4426d0.c; ghidra fcn.004426d0.c; disasm 0x4426d0

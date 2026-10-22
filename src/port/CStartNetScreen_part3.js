@@ -26,11 +26,10 @@ import { sub_4420a5 } from "./CCListCommunication_part3.js";
 import { sub_45c4e4 } from "./CNameList_45c350.js";
 import { sub_434440, sub_434460 } from "./CStartNetScreen_part1.js";
 import { sub_472c6e } from "./_stubs.js";
-import { sub_419120, sub_419160, sub_4191e0, sub_41ef30, sub_41f040, sub_436cb0, sub_436e20, sub_43e305, sub_43e465, sub_43e9e6, sub_43eaa0, sub_43ed50, sub_43f7b0, sub_43ff18, sub_43ff54 } from "./classes.ts";
 import { sub_469380, sub_46956c, sub_46a378, sub_46af0c } from "./crt.js";
 import { sub_408b87 } from "./free_407e51.js";
 import { sub_41f0b0 } from "./free_41bf1c.js";
-import { sub_436cd0, sub_436d10, sub_436f20, sub_436f40, sub_436f60 } from "./free_433b20.js";
+import { sub_436cd0, sub_436d10, sub_436f20, sub_436f40 } from "./free_433b20.js";
 import { sub_45f0b6, sub_45f0e3 } from "./free_45dff0.js";
 import { sub_45f460, sub_45f4d0, sub_45f790, sub_45f935, sub_45fbe2, sub_45fc61 } from "./free_45f460.js";
 // </imports>
@@ -41,7 +40,7 @@ import { sub_45f460, sub_45f4d0, sub_45f790, sub_45f935, sub_45fbe2, sub_45fc61 
 export function sub_435f75(arg1, s0, s1) {
   const var_68 = arg1;                                // 0x435f7e: mov [ebp-0x68], ecx
   const si = lo16u(s1);                               // 0x435f81: mov si, word [ebp+0xc]
-  const var_64 = sub_419120(G.data_477994);           // 0x435f85..0x435f90: ecx = [0x477994]; call sub_419120; mov [ebp-0x64], eax
+  const var_64 = G.data_477994.getPeerList();           // 0x435f85..0x435f90: ecx = [0x477994]; call sub_419120; mov [ebp-0x64], eax
   const var_50 = G.data_477994.getPrimarySurface();           // 0x435f93..0x435f9e: ecx = [0x477994]; call sub_407800; mov [ebp-0x50], eax
   // 0x435fa4..0x435fab: cmp dword [eax+0x2d4], 0x0; jns 0x435ffb
   if ((var_68.field_0x2d4 | 0) >= 0) {
@@ -133,10 +132,10 @@ export function sub_435f75(arg1, s0, s1) {
     const q = ((si - ro_i32(0x488a7c)) | 0) / 0xf | 0;
     edi = (edi + q) | 0;                              // 0x4362f2: add edi, eax
     // 0x4362f4..0x4362fe: ecx = [ebp-0x64]; call sub_436cb0; cmp eax, edi; jle 0x435ffb (signed)
-    if ((sub_436cb0(var_64) | 0) <= edi) {
+    if ((var_64.getItemCount() | 0) <= edi) {
       return 0;                                       // 0x435ffb
     }
-    let esi = sub_43e305(var_64, 1);                  // 0x436304..0x43630e: push 0x1; ecx = [ebp-0x64]; call sub_43e305; mov esi, eax
+    let esi = var_64.getFirstOrNextItem(1);                  // 0x436304..0x43630e: push 0x1; ecx = [ebp-0x64]; call sub_43e305; mov esi, eax
     let ebx = 0;                                      // 0x436310: xor ebx, ebx
     var_68.field_0x10 = ebx;                          // 0x436312..0x436315: mov [this+0x10], ebx
     // 0x436318..0x43631a: test esi, esi; jne 0x4364c5
@@ -147,14 +146,14 @@ export function sub_435f75(arg1, s0, s1) {
         if (ebx === edi) {
           // 0x4364ee..0x4364f6: mov ecx, 0x1; edx = [ebp-0x3c]; mov [edx], ecx
           var_68.field_0x10 = 1;
-          sub_436f60(esi, 1);                         // 0x4364f8..0x4364fb: push ecx (1); ecx = esi; call sub_436f60
+          esi.setSessionChosen(1);                         // 0x4364f8..0x4364fb: push ecx (1); ecx = esi; call sub_436f60
           // 0x436500: jmp 0x4364d8
         } else {
-          sub_436f60(esi, 0);                         // 0x4364cf..0x4364d3: push 0x0; ecx = esi; call sub_436f60
+          esi.setSessionChosen(0);                         // 0x4364cf..0x4364d3: push 0x0; ecx = esi; call sub_436f60
         }
         // 0x4364d8
         ebx = (ebx + 1) | 0;                          // 0x4364d8: inc ebx
-        esi = sub_43e305(var_64, 0);                  // 0x4364d9..0x4364e3: push 0x0; ecx = [ebp-0x64]; call sub_43e305; mov esi, eax
+        esi = var_64.getFirstOrNextItem(0);                  // 0x4364d9..0x4364e3: push 0x0; ecx = [ebp-0x64]; call sub_43e305; mov esi, eax
         if (esi === 0) break;                         // 0x4364e5..0x4364e9: test esi, esi; jne 0x4364cb; jmp 0x436320
       }
     }
@@ -228,25 +227,25 @@ export function sub_435f75(arg1, s0, s1) {
     // 0x436445..0x43644f: push 0x0; push 0x0; ecx = [0x477994]; call sub_41d670
     G.data_477994.playSound(0, 0);
     // 0x436454..0x43645e: ecx = [ebp-0x64]; call sub_436e20; test eax, eax; je 0x436462
-    if (sub_436e20(var_64) !== 0) {
-      sub_43e465(var_64, 0);                          // 0x43646e..0x436473: push 0x0; ecx = [ebp-0x64]; call sub_43e465
+    if (var_64.getSortMode() !== 0) {
+      var_64.setSortMode(0);                          // 0x43646e..0x436473: push 0x0; ecx = [ebp-0x64]; call sub_43e465
     } else {
       // 0x436462..0x436464: push 0x2; call sub_43e465 — ecx is not reloaded: it is still [ebp-0x64], because
       // sub_436e20 only spills ecx to its frame (0x436e24) and never writes it.
-      sub_43e465(var_64, 2);
+      var_64.setSortMode(2);
     }
     return 0;                                         // 0x436469 / 0x436478: jmp 0x435ffb
   }
   // 0x43618c..0x4361ad: [0x488b18] <= x <= [0x488b20] && [0x488b1c] <= y <= [0x488b24] → 0x43647d
   if (eax2 >= ro_i32(0x488b18) && eax2 <= ro_i32(0x488b20) && si >= ro_i32(0x488b1c) && si <= ro_i32(0x488b24)) {
     G.data_477994.playSound(0, 0);                  // 0x43647d..0x436487: push 0x0; push 0x0; call sub_41d670
-    sub_43e465(var_64, 3);                            // 0x43648c..0x436491: push 0x3; ecx = [ebp-0x64]; call sub_43e465
+    var_64.setSortMode(3);                            // 0x43648c..0x436491: push 0x3; ecx = [ebp-0x64]; call sub_43e465
     return 0;                                         // 0x436496: xor eax, eax; ret 0x8
   }
   // 0x4361b3..0x4361d4: [0x488b28] <= x <= [0x488b30] && [0x488b2c] <= y <= [0x488b34] → 0x4364a1
   if (eax2 >= ro_i32(0x488b28) && eax2 <= ro_i32(0x488b30) && si >= ro_i32(0x488b2c) && si <= ro_i32(0x488b34)) {
     G.data_477994.playSound(0, 0);                  // 0x4364a1..0x4364ab: push 0x0; push 0x0; call sub_41d670
-    sub_43e465(var_64, 5);                            // 0x4364b0..0x4364b5: push 0x5; ecx = [ebp-0x64]; call sub_43e465
+    var_64.setSortMode(5);                            // 0x4364b0..0x4364b5: push 0x5; ecx = [ebp-0x64]; call sub_43e465
     return 0;                                         // 0x4364ba: xor eax, eax; ret 0x8
   }
   // 0x4361da..0x436207: x < [0x488b38] || x > [0x488b40] || y < [0x488b3c] || y > [0x488b44] → 0x435ffb
@@ -254,7 +253,7 @@ export function sub_435f75(arg1, s0, s1) {
     return 0;
   }
   G.data_477994.playSound(0, 0);                    // 0x43620d..0x436217: push 0x0; push 0x0; call sub_41d670
-  sub_43e465(var_64, 4);                              // 0x43621c..0x436221: push 0x4; ecx = [ebp-0x64]; call sub_43e465
+  var_64.setSortMode(4);                              // 0x43621c..0x436221: push 0x4; ecx = [ebp-0x64]; call sub_43e465
   return 0;                                           // 0x436226: xor eax, eax; ret 0x8
 }
 
@@ -361,7 +360,7 @@ export function sub_4366a5(arg1, s0) {
   const edi = arg1;                                   // 0x4366b1: mov edi, ecx
   const ebx = s0;                                     // 0x4366b3: mov ebx, [ebp+0x8]
   const var_110 = G.data_477994.getBackBuffer();          // 0x4366b6..0x4366c1: ecx = [0x477994]; call sub_41ab62; mov [ebp-0x110], eax
-  const var_18 = sub_419160(G.data_477994);           // 0x4366c7..0x4366d2: ecx = [0x477994]; call sub_419160; mov [ebp-0x18], eax
+  const var_18 = G.data_477994.getListCommunication();           // 0x4366c7..0x4366d2: ecx = [0x477994]; call sub_419160; mov [ebp-0x18], eax
   // Stack locals shared by both blocks below ([ebp-0x20] is written by sub_43ff54 and by sub_43f7b0).
   // [ebp-0x20] / [ebp-0x1c] / [ebp-0x114] are uninitialised stack slots until a callee writes them; they start as 0.
   // [ebp-0x114] is read only after GetDC returned DD_OK (0x4367f5), [ebp-0x1c] is never read here, and in the 0x3f
@@ -372,7 +371,7 @@ export function sub_4366a5(arg1, s0) {
   const var_14 = zeroInit({}, 'SOCKADDR_IN');         // [ebp-0x14..-0x5] 16-byte sockaddr_in (decision X4)
   // 0x4366d5..0x4366eb: ecx = ebx; call sub_41f040; cmp eax, 0x3c; jl 0x436751; ecx = ebx; call sub_41f040;
   //                     cmp eax, 0x40; jge 0x436751 (signed)
-  if ((sub_41f040(ebx) | 0) >= 0x3c && (sub_41f040(ebx) | 0) < 0x40) {
+  if ((ebx.getMessageType() | 0) >= 0x3c && (ebx.getMessageType() | 0) < 0x40) {
     // 0x4366ed..0x4366fa: push 0x11c; call sub_46a378 (operator new); add esp, 0x4; mov esi, eax
     let esi = sub_46a378(0x11c);
     zeroInit(esi, 'CBuffer256');                      // decision X2: new memory is zero-filled (ctor sub_43e618)
@@ -380,10 +379,10 @@ export function sub_4366a5(arg1, s0) {
       esi = esi.initBuffer256();                          // 0x436700..0x436707: ecx = esi; call sub_43e618; mov esi, eax
     }
     if (esi !== 0) {                                  // 0x436709..0x43670b: test esi, esi; je 0x436751
-      sub_43ff54(ebx, var_20);                        // 0x43670d..0x436713: lea ecx, [ebp-0x20]; push ecx; ecx = ebx; call sub_43ff54
+      ebx.readMsg3cTo40PlayerId(var_20);                        // 0x43670d..0x436713: lea ecx, [ebp-0x20]; push ecx; ecx = ebx; call sub_43ff54
       sub_41f0b0(ebx, var_14);                        // 0x436718..0x43671e: lea ecx, [ebp-0x14]; push ecx; ecx = ebx; call sub_41f0b0
-      sub_43eaa0(esi, var_20.get());                  // 0x436723..0x436728: push [ebp-0x20]; ecx = esi; call sub_43eaa0 (returns none)
-      sub_4191e0(esi, var_14);                        // 0x43672d..0x436733: lea ecx, [ebp-0x14]; push ecx; ecx = esi; call sub_4191e0
+      esi.buildMsg40(var_20.get());                  // 0x436723..0x436728: push [ebp-0x20]; ecx = esi; call sub_43eaa0 (returns none)
+      esi.setPeerAddress(var_14);                        // 0x43672d..0x436733: lea ecx, [ebp-0x14]; push ecx; ecx = esi; call sub_4191e0
       // 0x436738..0x436743: push esi; ecx = [ebp-0x18]; call sub_4420a5; test eax, eax; jne 0x436751
       if (sub_4420a5(var_18, esi) === 0) {
         if (esi !== 0) {                              // 0x436745..0x436747: test esi, esi; je 0x436751
@@ -394,7 +393,7 @@ export function sub_4366a5(arg1, s0) {
     }
   }
   // 0x436751..0x436753: ecx = ebx; call sub_41f040
-  let eax = sub_41f040(ebx);
+  let eax = ebx.getMessageType();
   // 0x436758..0x436781: compare chain on eax (0x100, 0xb, 0x7a, 0x7b, 0x3e, 0x3f, 0x40; default → 0x43679e)
   if (eax === 0x100) {
     // 0x436783..0x436787: cmp dword [edi+0x14], 0x0; jne 0x436790
@@ -402,7 +401,7 @@ export function sub_4366a5(arg1, s0) {
       edi.field_0x18 = 0;                             // 0x436789: mov dword [edi+0x18], 0x0
     }
     // 0x436790..0x436799: lea ecx, [edi+0x190]; push ecx; ecx = ebx; call sub_43ff18 (out int16* → +0x190)
-    eax = sub_43ff18(ebx, ref(edi, 'field_0x190'));
+    eax = ebx.readMsg100Word(ref(edi, 'field_0x190'));
   } else if (eax === 0xb) {
     // 0x4367b3..0x4367ba: push ebx; lea ecx, [edi+0xc8]; call sub_45c4e4
     return sub_45c4e4(edi.field_0xc8, ebx);           // 0x4367c5: ret 0x4 (eax = sub_45c4e4 result)
@@ -424,7 +423,7 @@ export function sub_4366a5(arg1, s0) {
       const var_f0 = new Int8Array(0x54);             // [ebp-0xf0..-0x9d] char buffer (frame layout)
       // 0x4367f9..0x436815: push &[ebp-0xf0]; push &[ebp-0x2c]; push &[ebp-0x10c]; push &[ebp-0x1c]; push &[ebp-0x20];
       //                     ecx = ebx; call sub_43f7b0
-      eax = sub_43f7b0(ebx, var_20, var_1c, var_10c, var_2c, var_f0);
+      eax = ebx.readMsg3fPlayerInfo(var_20, var_1c, var_10c, var_2c, var_f0);
       if (eax !== 0) {                                // 0x43681a..0x43681c: test eax, eax; je 0x43686d
         // 0x43681e..0x43682a: push [ebp-0x20]; lea ecx, [edi+0x288]; mov [ebp-0x4], ecx; call sub_45f935
         const var_4 = edi.field_0x288;
@@ -461,7 +460,7 @@ export function sub_4366a5(arg1, s0) {
 export function sub_4368a0(arg1) {
   const ebx = arg1;                                   // 0x4368a9: mov ebx, ecx
   const var_c = G.data_477994.getConfig();            // 0x4368ab..0x4368b6: ecx = [0x477994]; call sub_414b40; mov [ebp-0xc], eax
-  sub_419160(G.data_477994);                          // 0x4368b9..0x4368bf: ecx = [0x477994]; call sub_419160 (result unused)
+  G.data_477994.getListCommunication();                          // 0x4368b9..0x4368bf: ecx = [0x477994]; call sub_419160 (result unused)
   // 0x4368c4..0x4368cb: cmp dword [ebx+0x2d0], 0x0; js 0x4368df
   if ((ebx.field_0x2d0 | 0) >= 0) {
     // 0x4368cd..0x4368d3: lea ecx, [ebx+0x2a8]; call sub_45fc61
@@ -497,8 +496,8 @@ export function sub_4368a0(arg1) {
         // 0x436a8e: call sub_414e20 — ecx is still [ebp-0xc]: sub_41eeb0 only spills ecx (0x41eeb4), never writes it.
         const r_4e20 = var_c.getPlayerName();
         // 0x436a93..0x436aa1: push eax; movsx ecx, word [ebx+0x27c]; push ecx; push [ebp-0x8]; ecx = esi; call sub_43e9e6
-        sub_43e9e6(esi, var_8, i16(ebx.field_0x27c), r_4e20, r_eeb0);
-        sub_4191e0(esi, ebx.field_0x298);             // 0x436aa6..0x436aaf: lea ecx, [ebx+0x298]; push ecx; ecx = esi; call sub_4191e0
+        esi.buildMsg3ePlayerInfo(var_8, i16(ebx.field_0x27c), r_4e20, r_eeb0);
+        esi.setPeerAddress(ebx.field_0x298);             // 0x436aa6..0x436aaf: lea ecx, [ebx+0x298]; push ecx; ecx = esi; call sub_4191e0
         // 0x436ab4..0x436abe: push [ebp-0x8]; push esi; lea ecx, [ebx+0x2bc]; call sub_45f460
         eax = sub_45f460(ebx.field_0x2bc, esi, var_8);
       }
@@ -562,8 +561,8 @@ export function sub_4368a0(arg1) {
     // 0x4369e5: call sub_414e20 — ecx is still [ebp-0xc]: sub_41eeb0 only spills ecx (0x41eeb4), never writes it.
     const r_4e20 = var_c.getPlayerName();
     // 0x4369ea..0x4369f0: push eax; push [ebp-0x8]; ecx = edi; call sub_43ed50
-    sub_43ed50(edi, var_8, r_4e20, r_eeb0);
-    sub_4191e0(edi, var_4);                           // 0x4369f5..0x4369fb: push [ebp-0x4]; ecx = edi; call sub_4191e0
+    edi.buildMsg3cPlayerInfo(var_8, r_4e20, r_eeb0);
+    edi.setPeerAddress(var_4);                           // 0x4369f5..0x4369fb: push [ebp-0x4]; ecx = edi; call sub_4191e0
     // 0x436a00..0x436a0a: push [ebp-0x8]; push edi; lea ecx, [ebx+0x2bc]; call sub_45f460
     eax = sub_45f460(ebx.field_0x2bc, edi, var_8);
   }
@@ -576,10 +575,10 @@ export function sub_4368a0(arg1) {
 // Periodic state check. __thiscall: ecx = this (ebx @0x436aea), plain `ret`. Returns eax as left by the path taken.
 export function sub_436ae2(arg1) {
   const ebx = arg1;                                   // 0x436aea: mov ebx, ecx
-  sub_419160(G.data_477994);                          // 0x436aec..0x436af2: ecx = [0x477994]; call sub_419160 (result unused)
-  sub_419120(G.data_477994);                          // 0x436af7..0x436afd: ecx = [0x477994]; call sub_419120 (result unused)
+  G.data_477994.getListCommunication();                          // 0x436aec..0x436af2: ecx = [0x477994]; call sub_419160 (result unused)
+  G.data_477994.getPeerList();                          // 0x436af7..0x436afd: ecx = [0x477994]; call sub_419120 (result unused)
   // 0x436b02..0x436b0f: ecx = [0x477994]; call sub_41ef30; test eax, eax; je 0x436b21
-  if (sub_41ef30(G.data_477994) !== 0) {
+  if (G.data_477994.hasServerReply() !== 0) {
     ebx.field_0x18 = 0;                               // 0x436b11: mov dword [ebx+0x18], 0x0
     ebx.field_0x14 = 1;                               // 0x436b18: mov dword [ebx+0x14], 0x1
   } else {

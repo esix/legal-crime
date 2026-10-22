@@ -3,7 +3,7 @@
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { ref } from "../runtime/mem.js";
-import { CControl, setClass, sub_43b500 } from "./classes.ts";
+import { CControl, setClass } from "./classes.ts";
 // </imports>
 
 // vtable 0x4762f0
@@ -20,7 +20,7 @@ export class CControl_Id06 extends CControl {
     // The `push eax` @0x404813 only reserves the local [ebp-0x4] (= this spill @0x404814); eax is not a param.
     onTimerEvent(eventCode: any): any {
       // 0x404817..0x404820: push dword [this+0x14] (int32); ecx = [this+0x8] (world); call sub_43b500 (ret 4)
-      sub_43b500(this.field_0x8, this.field_0x14);
+      this.field_0x8.addNetworkPlayer(this.field_0x14);
       return 1;                               // 0x404825: mov eax, 0x1
     }
 

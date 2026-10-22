@@ -3,6 +3,7 @@
 // passed by reference (stack temporaries, CWorld+0x166, CRefItem_47cf20+0x10, CRefItem_4777f0+0xc).
 // <imports>
 import { udiv32 } from "../runtime/mem.js";
+import { sub_402ca0 } from "./free_402000.js";
 import { sub_4298d0 } from "./free_427c28.js";
 // </imports>
 
@@ -58,6 +59,32 @@ export class CPtr {
         const eax_3 = Math.imul(eax_1, ecx_2) >>> 0;
         // 0x429895..0x429899: push eax; mov ecx, [ebp+8]; call sub_402cb0
         return outPtr.setValue(eax_3);     // 0x42989e: eax = sub_402cb0 result (= out)
+    }
+
+    // Port of sub_402ce0 — PseudoC-result/sub_402ce0.c; ghidra fcn.00402ce0.c; disasm 0x402ce0
+    // __thiscall, ret 4: arg1 = ecx (CPtr, field_0x0 u32 game time), s0 = out CPtr ([ebp+8], becomes ecx of sub_402cb0).
+    // out = (this / P) * P with P = sub_402ca0(), unsigned (div/mul).
+    /** Writes this time rounded down to a multiple of 10080 minutes into outPtr. */
+    roundDownToWeek(outPtr: any): any {
+        const t0 = sub_402ca0();                 // 0x402ce7: call 0x402ca0; 0x402cec: push eax
+        const v = this.field_0x0;                // 0x402cf0: mov eax, [ecx]; 0x402cf2: push eax
+        const d = sub_402ca0();                  // 0x402cf3: call 0x402ca0; 0x402cf8: mov ecx, eax
+        const q = udiv32(v, d, 0x402cfd);       // 0x402cfa..0x402cfd: pop eax; xor edx,edx; div ecx (unsigned)
+        const prod = Math.imul(t0, q) >>> 0;     // 0x402cff..0x402d02: mov ecx,eax; pop eax; mul ecx (low 32 bits)
+        return outPtr.setValue(prod);             // 0x402d04..0x402d08: push eax; mov ecx,[ebp+8]; call 0x402cb0 (returns its eax)
+    }
+
+    // Port of sub_402d30 — PseudoC-result/sub_402d30.c; ghidra fcn.00402d30.c; disasm 0x402d30
+    // __thiscall, ret 4: as sub_402ce0 but out = (this / P + 1) * P.
+    /** Writes the next multiple of 10080 minutes strictly above this time into outPtr. */
+    roundUpToNextWeek(outPtr: any): any {
+        const t0 = sub_402ca0();                 // 0x402d37: call 0x402ca0; 0x402d3c: push eax
+        const v = this.field_0x0;                // 0x402d40: mov eax, [ecx]; 0x402d42: push eax
+        const d = sub_402ca0();                  // 0x402d43: call 0x402ca0; 0x402d48: mov ecx, eax
+        let q: any = udiv32(v, d, 0x402d4d);         // 0x402d4a..0x402d4d: pop eax; xor edx,edx; div ecx (unsigned)
+        q = (q + 1) | 0;                         // 0x402d4f..0x402d51: mov ecx,eax; inc ecx
+        const prod = Math.imul(t0, q) >>> 0;     // 0x402d52..0x402d53: pop eax; mul ecx (low 32 bits)
+        return outPtr.setValue(prod);             // 0x402d55..0x402d59: push eax; mov ecx,[ebp+8]; call 0x402cb0
     }
 }
 

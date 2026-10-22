@@ -30,7 +30,6 @@ import { G } from "../runtime/globals.js";
 import { cadd, hi16s, lo16s, pack16, rd16u, rd32, uge, ugt, ule, ult, unported, wr32 } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_115, Ordinal_WSOCK32_116, Ordinal_WSOCK32_18, Sleep } from "../runtime/win32.js";
 import { add, fcomSW, fromInt32, sqrt, toDouble } from "../runtime/x87.js";
-import { sub_445098, sub_4452e0 } from "./classes.ts";
 import { sub_469380, sub_469fd4, sub_46cc10 } from "./crt.js";
 import { sub_433b20 } from "./free_433b20.js";
 import { sub_445558 } from "./free_443ae4.js";
@@ -65,7 +64,7 @@ export function sub_445613(arg1) {
     ebx = var_c.navigate(4);
     if (ebx !== 0) {                                   // 0x445678..0x44567a: test ebx, ebx; jne 0x445748
       do {
-        sub_445098(ebx);                               // 0x445748..0x44574a: mov ecx, ebx; call sub_445098
+        ebx.processReceive();                               // 0x445748..0x44574a: mov ecx, ebx; call sub_445098
         ebx = var_18.navigate(5);                   // 0x44574f..0x445759: push 5; mov ecx, [ebp-0x18]; call; mov ebx, eax
       } while (ebx !== 0);                             // 0x44575b..0x44575d: test ebx, ebx; jne 0x445748
       // 0x44575f: jmp 0x445680
@@ -73,7 +72,7 @@ export function sub_445613(arg1) {
     ebx = var_c.navigate(4);                        // 0x445680..0x44568a: push 4; mov ecx, [ebp-0xc]; call; mov ebx, eax
     if (ebx !== 0) {                                   // 0x44568c..0x44568e: test ebx, ebx; jne 0x445764
       do {
-        sub_4452e0(ebx);                               // 0x445764..0x445766: mov ecx, ebx; call sub_4452e0
+        ebx.processSend();                               // 0x445764..0x445766: mov ecx, ebx; call sub_4452e0
         ebx = var_14.navigate(5);                   // 0x44576b..0x445775: push 5; mov ecx, [ebp-0x14]; call; mov ebx, eax
       } while (ebx !== 0);                             // 0x445777..0x445779: test ebx, ebx; jne 0x445764
       // 0x44577b: jmp 0x445694

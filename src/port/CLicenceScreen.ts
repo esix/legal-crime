@@ -355,180 +355,181 @@ export class CLicenceScreen {
       }
       return eax;                                         // 0x45ccf5: eax as left by the last call on the path
     }
-}
 
-// Port of sub_45c8b1 — PseudoC-result/sub_45c8b1.c; ghidra fcn.0045c8b1.c; disasm 0x45c8b1
-// Cleanup ("dtor"). __thiscall: ecx = this (@0x45c8b6), plain `ret` (0x45c918). Releases both surfaces and the
-// palette (detaching it from the primary surface first), then destroys the 7 embedded widgets via sub_45d060.
-export function sub_45c8b1(arg1: any) {
-  const ebx = arg1;                                   // 0x45c8b6: mov ebx, ecx
-  const esi = G.data_477994.getPrimarySurface();              // 0x45c8b8..0x45c8c3: ecx = [0x477994]; call sub_407800; mov esi, eax
-  let ecx: any = ebx.field_0x0;                            // 0x45c8c5: mov ecx, [ebx]
-  if (ecx !== 0) {                                    // 0x45c8c7..0x45c8c9: test ecx, ecx; je 0x45c8d7
-    ecx.release();                             // 0x45c8cb..0x45c8ce: push ecx; mov ecx, [ecx]; call [ecx+0x8] (Release)
-    ebx.field_0x0 = 0;                                // 0x45c8d1: mov dword [ebx], 0x0
-  }
-  ecx = ebx.field_0x4;                                // 0x45c8d7: mov ecx, [ebx+0x4]
-  if (ecx !== 0) {                                    // 0x45c8da..0x45c8dc: test ecx, ecx; je 0x45c8eb
-    ecx.release();                             // 0x45c8de..0x45c8e1: push ecx; mov ecx, [ecx]; call [ecx+0x8] (Release)
-    ebx.field_0x4 = 0;                                // 0x45c8e4: mov dword [ebx+0x4], 0x0
-  }
-  if (ebx.field_0x8 !== 0) {                          // 0x45c8eb..0x45c8ef: cmp dword [ebx+0x8], 0x0; je 0x45c90d
-    if (esi !== 0) {                                  // 0x45c8f1..0x45c8f3: test esi, esi; je 0x45c8fd
-      esi.setPalette(0);                       // 0x45c8f5..0x45c8fa: push 0x0; push esi; call [[esi]+0x7c] (SetPalette)
-    }
-    const eax = ebx.field_0x8;                        // 0x45c8fd: mov eax, [ebx+0x8]
-    eax.release();                             // 0x45c900..0x45c903: push eax; mov eax, [eax]; call [eax+0x8] (Release)
-    ebx.field_0x8 = 0;                                // 0x45c906: mov dword [ebx+0x8], 0x0
-  }
-  sub_45d060(ebx.field_0x30);                         // 0x45c90d..0x45c910: lea ecx, [ebx+0x30]; call sub_45d060 (array dtor)
-  return; // eax not set: original returns caller's stale eax (sub_45d060 returns none, _abi.json)
-}
-
-// Port of sub_45cd91 — PseudoC-result/sub_45cd91.c; ghidra fcn.0045cd91.c; disasm 0x45cd91
-// Click. __thiscall: ecx = this (@0x45cd9a), two stack slots s0 = x, s1 = y (each read as a word @0x45cdae /
-// 0x45cdb2 / 0x45cdcc / 0x45cdea / 0x45cdfe; button tests are unsigned 16-bit jbe/jae/jb; ret 8).
-// A click on one of the 7 fields moves the focus to it (returns 0). Otherwise, inside y∈(0x217,0x241): button 0
-// (x∈(0x66,0x12c), only when +0x10 is set) writes the 7 numbers to "LCData.bin" and returns 1 (0 if fopen fails);
-// button 1 (x∈(0x1f6,0x2bc)) sets the word flag 0x476970 to 1 and returns 2. Anything else returns 0.
-export function sub_45cd91(arg1: any, s0: any, s1: any) {
-  const esi = arg1;                                   // 0x45cd9a: mov esi, ecx
-  const var_14 = G.data_477994.getPrimarySurface();           // 0x45cd9c..0x45cda7: ecx = [0x477994]; call sub_407800; mov [ebp-0x14], eax
-  let edi: any = lo16u(s1);                                // 0x45cdaa: movzx edi, word [ebp+0xc]
-  const var_10 = lo16u(s0);                           // 0x45cdae..0x45cdb2: movzx ecx, word [ebp+0x8]; mov [ebp-0x10], ecx
-  // 0x45cdb5..0x45cdc4: lea ebx, [esi+0x30]; [ebp-0xc] = ebx; [ebp-0x8] = [ebp-0xc] + 0x1f8 (= this+0x228, end)
-  //                     Element i: ebx = this+0x30+0x48*i → field_0x30[i].
-  // 0x45cdc7: jmp 0x45ce84
-  let i: any = 0;
-  do {
-    // 0x45ce84..0x45ce8a: push edi; push [ebp-0x10]; mov ecx, ebx; call sub_406928
-    if (esi.field_0x30[i].containsPoint(var_10, edi) !== 0) {   // 0x45ce8f..0x45ce91: test eax, eax; je 0x45cef7
-      // 0x45ce93..0x45cea0: eax = ebx - [ebp-0xc]; mov ecx, 0x48; cdq; idiv ecx; mov edi, eax (= i)
-      edi = i;
-      const eax = G.data_477994.getFocusedWidget();          // 0x45cea2..0x45cea8: ecx = [0x477994]; call sub_419020
-      if (eax !== 0) {                                // 0x45cead..0x45ceaf: test eax, eax; je 0x45ceba
-        eax.setFocused(0);                           // 0x45ceb1..0x45ceb5: push 0x0; mov ecx, eax; call sub_4072e0
+    // Port of sub_45c8b1 — PseudoC-result/sub_45c8b1.c; ghidra fcn.0045c8b1.c; disasm 0x45c8b1
+    // Cleanup ("dtor"). __thiscall: ecx = this (@0x45c8b6), plain `ret` (0x45c918). Releases both surfaces and the
+    // palette (detaching it from the primary surface first), then destroys the 7 embedded widgets via sub_45d060.
+    /** Releases both surfaces and the palette, then destroys the seven input widgets. */
+    destroyLicenceScreen(): any {
+      const esi = G.data_477994.getPrimarySurface();              // 0x45c8b8..0x45c8c3: ecx = [0x477994]; call sub_407800; mov esi, eax
+      let ecx: any = this.field_0x0;                            // 0x45c8c5: mov ecx, [ebx]
+      if (ecx !== 0) {                                    // 0x45c8c7..0x45c8c9: test ecx, ecx; je 0x45c8d7
+        ecx.release();                             // 0x45c8cb..0x45c8ce: push ecx; mov ecx, [ecx]; call [ecx+0x8] (Release)
+        this.field_0x0 = 0;                                // 0x45c8d1: mov dword [ebx], 0x0
       }
-      // 0x45ceba..0x45cec5: mov ecx, edi; imul ecx, ecx, 0x48; add ecx, esi; add ecx, 0x30; push ecx; mov [ebp-0x4], ecx
-      const var_4 = esi.field_0x30[edi];
-      G.data_477994.setFocusedWidget(var_4);               // 0x45cec8..0x45cece: ecx = [0x477994]; call sub_4072c0
-      var_4.setFocused(1);                           // 0x45ced3..0x45ced8: push 0x1; ecx = [ebp-0x4]; call sub_4072e0
-      G.data_477994.playSound(0, 0);                // 0x45cedd..0x45cee7: push 0; push 0; ecx = [0x477994]; call sub_41d670
-      return 0;                                       // 0x45ceec: xor eax, eax
+      ecx = this.field_0x4;                                // 0x45c8d7: mov ecx, [ebx+0x4]
+      if (ecx !== 0) {                                    // 0x45c8da..0x45c8dc: test ecx, ecx; je 0x45c8eb
+        ecx.release();                             // 0x45c8de..0x45c8e1: push ecx; mov ecx, [ecx]; call [ecx+0x8] (Release)
+        this.field_0x4 = 0;                                // 0x45c8e4: mov dword [ebx+0x4], 0x0
+      }
+      if (this.field_0x8 !== 0) {                          // 0x45c8eb..0x45c8ef: cmp dword [ebx+0x8], 0x0; je 0x45c90d
+        if (esi !== 0) {                                  // 0x45c8f1..0x45c8f3: test esi, esi; je 0x45c8fd
+          esi.setPalette(0);                       // 0x45c8f5..0x45c8fa: push 0x0; push esi; call [[esi]+0x7c] (SetPalette)
+        }
+        const eax = this.field_0x8;                        // 0x45c8fd: mov eax, [ebx+0x8]
+        eax.release();                             // 0x45c900..0x45c903: push eax; mov eax, [eax]; call [eax+0x8] (Release)
+        this.field_0x8 = 0;                                // 0x45c906: mov dword [ebx+0x8], 0x0
+      }
+      sub_45d060(this.field_0x30);                         // 0x45c90d..0x45c910: lea ecx, [ebx+0x30]; call sub_45d060 (array dtor)
+      return; // eax not set: original returns caller's stale eax (sub_45d060 returns none, _abi.json)
     }
 
-    // 0x45cef7..0x45ceff: add ebx, 0x48; ecx = [ebp-0x8]; cmp ecx, ebx; ja 0x45ce84
-    //                     (unsigned: loops while this+0x30+0x48*(i+1) < this+0x228, i.e. i+1 < 7)
-    i = i + 1;
-  } while (i < 7);
-  // 0x45cf05: jmp 0x45cdcc
-  let ax: any = lo16u(s1);                                 // 0x45cdcc: mov ax, word [ebp+0xc]
-  if (ax <= 0x217) {                                  // 0x45cdd0..0x45cdd4: cmp ax, 0x217; jbe 0x45ce79 (unsigned)
-    return 0;                                         // 0x45ce79: xor eax, eax
-  }
-  if (ax >= 0x241) {                                  // 0x45cdda..0x45cdde: cmp ax, 0x241; jae 0x45ce79 (unsigned)
-    return 0;                                         // 0x45ce79: xor eax, eax
-  }
-  if (esi.field_0x10 !== 0) {                         // 0x45cde4..0x45cde8: cmp dword [esi+0x10], 0x0; je 0x45cdfe
-    ax = lo16u(s0);                                   // 0x45cdea: mov ax, word [ebp+0x8]
-    // 0x45cdee..0x45cdf8: cmp ax, 0x66; jbe 0x45cdfe; cmp ax, 0x12c; jb 0x45cf0a (unsigned)
-    if (ax > 0x66 && ax < 0x12c) {
-      // 0x45cf0a
-      G.data_477994.playSound(0, 0);                // 0x45cf0a..0x45cf14: push 0; push 0; ecx = [0x477994]; call sub_41d670
+    // Port of sub_45cd91 — PseudoC-result/sub_45cd91.c; ghidra fcn.0045cd91.c; disasm 0x45cd91
+    // Click. __thiscall: ecx = this (@0x45cd9a), two stack slots s0 = x, s1 = y (each read as a word @0x45cdae /
+    // 0x45cdb2 / 0x45cdcc / 0x45cdea / 0x45cdfe; button tests are unsigned 16-bit jbe/jae/jb; ret 8).
+    // A click on one of the 7 fields moves the focus to it (returns 0). Otherwise, inside y∈(0x217,0x241): button 0
+    // (x∈(0x66,0x12c), only when +0x10 is set) writes the 7 numbers to "LCData.bin" and returns 1 (0 if fopen fails);
+    // button 1 (x∈(0x1f6,0x2bc)) sets the word flag 0x476970 to 1 and returns 2. Anything else returns 0.
+    /** Focuses a clicked field, or handles OK (writes LCData.bin, returns 1) and Cancel (returns 2). */
+    handleClick(x: any, y: any): any {
+      const var_14 = G.data_477994.getPrimarySurface();           // 0x45cd9c..0x45cda7: ecx = [0x477994]; call sub_407800; mov [ebp-0x14], eax
+      let edi: any = lo16u(y);                                // 0x45cdaa: movzx edi, word [ebp+0xc]
+      const var_10 = lo16u(x);                           // 0x45cdae..0x45cdb2: movzx ecx, word [ebp+0x8]; mov [ebp-0x10], ecx
+      // 0x45cdb5..0x45cdc4: lea ebx, [esi+0x30]; [ebp-0xc] = ebx; [ebp-0x8] = [ebp-0xc] + 0x1f8 (= this+0x228, end)
+      //                     Element i: ebx = this+0x30+0x48*i → field_0x30[i].
+      // 0x45cdc7: jmp 0x45ce84
+      let i: any = 0;
+      do {
+        // 0x45ce84..0x45ce8a: push edi; push [ebp-0x10]; mov ecx, ebx; call sub_406928
+        if (this.field_0x30[i].containsPoint(var_10, edi) !== 0) {   // 0x45ce8f..0x45ce91: test eax, eax; je 0x45cef7
+          // 0x45ce93..0x45cea0: eax = ebx - [ebp-0xc]; mov ecx, 0x48; cdq; idiv ecx; mov edi, eax (= i)
+          edi = i;
+          const eax = G.data_477994.getFocusedWidget();          // 0x45cea2..0x45cea8: ecx = [0x477994]; call sub_419020
+          if (eax !== 0) {                                // 0x45cead..0x45ceaf: test eax, eax; je 0x45ceba
+            eax.setFocused(0);                           // 0x45ceb1..0x45ceb5: push 0x0; mov ecx, eax; call sub_4072e0
+          }
+          // 0x45ceba..0x45cec5: mov ecx, edi; imul ecx, ecx, 0x48; add ecx, esi; add ecx, 0x30; push ecx; mov [ebp-0x4], ecx
+          const var_4 = this.field_0x30[edi];
+          G.data_477994.setFocusedWidget(var_4);               // 0x45cec8..0x45cece: ecx = [0x477994]; call sub_4072c0
+          var_4.setFocused(1);                           // 0x45ced3..0x45ced8: push 0x1; ecx = [ebp-0x4]; call sub_4072e0
+          G.data_477994.playSound(0, 0);                // 0x45cedd..0x45cee7: push 0; push 0; ecx = [0x477994]; call sub_41d670
+          return 0;                                       // 0x45ceec: xor eax, eax
+        }
+
+        // 0x45cef7..0x45ceff: add ebx, 0x48; ecx = [ebp-0x8]; cmp ecx, ebx; ja 0x45ce84
+        //                     (unsigned: loops while this+0x30+0x48*(i+1) < this+0x228, i.e. i+1 < 7)
+        i = i + 1;
+      } while (i < 7);
+      // 0x45cf05: jmp 0x45cdcc
+      let ax: any = lo16u(y);                                 // 0x45cdcc: mov ax, word [ebp+0xc]
+      if (ax <= 0x217) {                                  // 0x45cdd0..0x45cdd4: cmp ax, 0x217; jbe 0x45ce79 (unsigned)
+        return 0;                                         // 0x45ce79: xor eax, eax
+      }
+      if (ax >= 0x241) {                                  // 0x45cdda..0x45cdde: cmp ax, 0x241; jae 0x45ce79 (unsigned)
+        return 0;                                         // 0x45ce79: xor eax, eax
+      }
+      if (this.field_0x10 !== 0) {                         // 0x45cde4..0x45cde8: cmp dword [esi+0x10], 0x0; je 0x45cdfe
+        ax = lo16u(x);                                   // 0x45cdea: mov ax, word [ebp+0x8]
+        // 0x45cdee..0x45cdf8: cmp ax, 0x66; jbe 0x45cdfe; cmp ax, 0x12c; jb 0x45cf0a (unsigned)
+        if (ax > 0x66 && ax < 0x12c) {
+          // 0x45cf0a
+          G.data_477994.playSound(0, 0);                // 0x45cf0a..0x45cf14: push 0; push 0; ecx = [0x477994]; call sub_41d670
+          // [ebp-0x24] RECT: +0x0 left [ebp-0x24], +0x4 top [ebp-0x20], +0x8 right [ebp-0x1c], +0xc bottom [ebp-0x18]
+          const var_24 = zeroInit({}, 'W32_RECT');        // stack-local SDK struct (§12d)
+          var_24.field_0x0 = 0;                           // 0x45cf19: mov dword [ebp-0x24], 0x0
+          var_24.field_0x4 = 0x7e;                        // 0x45cf20: mov dword [ebp-0x20], 0x7e
+          var_24.field_0x8 = 0xc6;                        // 0x45cf27: mov dword [ebp-0x1c], 0xc6
+          var_24.field_0xc = 0xa8;                        // 0x45cf2e: mov dword [ebp-0x18], 0xa8
+          // 0x45cf35..0x45cf4d: push 0x11; push &rect; push [esi+0x4]; push 0x217; push 0x66; push [ebp-0x14];
+          //                     call [[ebp-0x14]+0x1c] (BltFast; result unused)
+          var_14.bltFast(0x66, 0x217, this.field_0x4, var_24, 0x11);
+          // 0x45cf50..0x45cf62: push 0x48e2cd ("w"); push 0x48e2c2 ("LCData.bin"); call sub_46af58 (fopen); add esp, 0x8;
+          //                     mov ebx, eax
+          const ebx = sub_46af58(0x48e2c2, 0x48e2cd);
+          if (ebx === 0) {                                // 0x45cf64..0x45cf66: test ebx, ebx; je 0x45ce79
+            return 0;                                     // 0x45ce79: xor eax, eax
+          }
+          // 0x45cf6c..0x45cf87: push [esi+0x2c]; push [esi+0x28]; push [esi+0x24]; push [esi+0x20]; push [esi+0x1c];
+          //                     push [esi+0x18]; push [esi+0x14]; push 0x48e2cf ("%ld %ld %ld %ld %ld %ld %ld\n"); push ebx;
+          //                     call sub_46950c (fprintf) — 9 slots pushed
+          sub_46950c(ebx, 0x48e2cf, this.field_0x14[0], this.field_0x14[1], this.field_0x14[2], this.field_0x14[3],
+            this.field_0x14[4], this.field_0x14[5], this.field_0x14[6]);
+          sub_46ae64(ebx);                                // 0x45cf8c..0x45cf8d: push ebx; call sub_46ae64 (fclose)
+          Sleep(0xfa);                                    // 0x45cf92..0x45cf97: push 0xfa; call [0x401f14] Sleep
+          // 0x45cf9d: add esp, 0x28 (pops the 9 fprintf and 1 fclose slots)
+          return 1;                                       // 0x45cfa0: mov eax, 0x1
+        }
+      }
+      ax = lo16u(x);                                     // 0x45cdfe: mov ax, word [ebp+0x8]
+      if (ax <= 0x1f6) {                                  // 0x45ce02..0x45ce06: cmp ax, 0x1f6; jbe 0x45ce79 (unsigned)
+        return 0;                                         // 0x45ce79: xor eax, eax
+      }
+      if (ax >= 0x2bc) {                                  // 0x45ce08..0x45ce0c: cmp ax, 0x2bc; jae 0x45ce79 (unsigned)
+        return 0;                                         // 0x45ce79: xor eax, eax
+      }
+      G.data_476970 = setLo16(G.data_476970, 1);          // 0x45ce0e: mov word [0x476970], 0x1 (lo16 of G.data_476970)
+      G.data_477994.playSound(0, 0);                    // 0x45ce17..0x45ce21: push 0; push 0; ecx = [0x477994]; call sub_41d670
       // [ebp-0x24] RECT: +0x0 left [ebp-0x24], +0x4 top [ebp-0x20], +0x8 right [ebp-0x1c], +0xc bottom [ebp-0x18]
-      const var_24 = zeroInit({}, 'W32_RECT');        // stack-local SDK struct (§12d)
-      var_24.field_0x0 = 0;                           // 0x45cf19: mov dword [ebp-0x24], 0x0
-      var_24.field_0x4 = 0x7e;                        // 0x45cf20: mov dword [ebp-0x20], 0x7e
-      var_24.field_0x8 = 0xc6;                        // 0x45cf27: mov dword [ebp-0x1c], 0xc6
-      var_24.field_0xc = 0xa8;                        // 0x45cf2e: mov dword [ebp-0x18], 0xa8
-      // 0x45cf35..0x45cf4d: push 0x11; push &rect; push [esi+0x4]; push 0x217; push 0x66; push [ebp-0x14];
+      const var_24 = zeroInit({}, 'W32_RECT');            // stack-local SDK struct (§12d)
+      var_24.field_0x0 = 0;                               // 0x45ce26: mov dword [ebp-0x24], 0x0
+      var_24.field_0x4 = 0xa8;                            // 0x45ce2d: mov dword [ebp-0x20], 0xa8
+      var_24.field_0x8 = 0xc6;                            // 0x45ce34: mov dword [ebp-0x1c], 0xc6
+      var_24.field_0xc = 0xd2;                            // 0x45ce3b: mov dword [ebp-0x18], 0xd2
+      // 0x45ce42..0x45ce5d: push 0x11; push &rect; push [esi+0x4]; push 0x217; push 0x1f6; push [ebp-0x14];
       //                     call [[ebp-0x14]+0x1c] (BltFast; result unused)
-      var_14.bltFast(0x66, 0x217, esi.field_0x4, var_24, 0x11);
-      // 0x45cf50..0x45cf62: push 0x48e2cd ("w"); push 0x48e2c2 ("LCData.bin"); call sub_46af58 (fopen); add esp, 0x8;
-      //                     mov ebx, eax
-      const ebx = sub_46af58(0x48e2c2, 0x48e2cd);
-      if (ebx === 0) {                                // 0x45cf64..0x45cf66: test ebx, ebx; je 0x45ce79
-        return 0;                                     // 0x45ce79: xor eax, eax
+      var_14.bltFast(0x1f6, 0x217, this.field_0x4, var_24, 0x11);
+      Sleep(0xfa);                                        // 0x45ce60..0x45ce65: push 0xfa; call [0x401f14] Sleep
+      return 2;                                           // 0x45ce6b: mov eax, 0x2
+    }
+
+    // Port of sub_45cfb0 — PseudoC-result/sub_45cfb0.c; ghidra fcn.0045cfb0.c; disasm 0x45cfb0
+    // Mouse move. __thiscall: ecx = this (@0x45cfb5), two stack slots s0 = x, s1 = y (each read as a word @0x45cfb7 /
+    // 0x45cfc0; compares are unsigned 16-bit jbe/jae; ret 8). Hit-tests the two buttons inside y∈(0x217,0x241): button 0
+    // x∈(0x66,0x12c) only when +0x10 is set, button 1 x∈(0x1f6,0x2bc) (tested after button 0, so it wins). Plays sound 9
+    // when the hovered button changes to another button and stores the result (-1 none) in +0xc.
+    /** Tracks the hovered button in +0xc and plays a sound when it changes. */
+    handleMouseMove(x: any, y: any): any {
+      const cx = lo16u(x);                               // 0x45cfb7: mov cx, word [ebp+0x8]
+      let ebx: any = -1;                                       // 0x45cfbb: mov ebx, 0xffffffff
+      const dx = lo16u(y);                               // 0x45cfc0: mov dx, word [ebp+0xc]
+      // 0x45cfc4..0x45cfd0: cmp dx, 0x217; jbe 0x45cffa; cmp dx, 0x241; jae 0x45cffa (unsigned)
+      if (dx > 0x217 && dx < 0x241) {
+        // 0x45cfd2..0x45cfe3: cmp dword [esi+0x10], 0x0; je 0x45cfe7; cmp cx, 0x66; jbe 0x45cfe7; cmp cx, 0x12c;
+        //                     jae 0x45cfe7 (unsigned)
+        if (this.field_0x10 !== 0 && cx > 0x66 && cx < 0x12c) {
+          ebx = 0;                                        // 0x45cfe5: xor ebx, ebx
+        }
+
+        // 0x45cfe7..0x45cff3: cmp cx, 0x1f6; jbe 0x45cffa; cmp cx, 0x2bc; jae 0x45cffa (unsigned)
+        if (cx > 0x1f6 && cx < 0x2bc) {
+          ebx = 1;                                        // 0x45cff5: mov ebx, 0x1
+        }
       }
-      // 0x45cf6c..0x45cf87: push [esi+0x2c]; push [esi+0x28]; push [esi+0x24]; push [esi+0x20]; push [esi+0x1c];
-      //                     push [esi+0x18]; push [esi+0x14]; push 0x48e2cf ("%ld %ld %ld %ld %ld %ld %ld\n"); push ebx;
-      //                     call sub_46950c (fprintf) — 9 slots pushed
-      sub_46950c(ebx, 0x48e2cf, esi.field_0x14[0], esi.field_0x14[1], esi.field_0x14[2], esi.field_0x14[3],
-        esi.field_0x14[4], esi.field_0x14[5], esi.field_0x14[6]);
-      sub_46ae64(ebx);                                // 0x45cf8c..0x45cf8d: push ebx; call sub_46ae64 (fclose)
-      Sleep(0xfa);                                    // 0x45cf92..0x45cf97: push 0xfa; call [0x401f14] Sleep
-      // 0x45cf9d: add esp, 0x28 (pops the 9 fprintf and 1 fclose slots)
-      return 1;                                       // 0x45cfa0: mov eax, 0x1
-    }
-  }
-  ax = lo16u(s0);                                     // 0x45cdfe: mov ax, word [ebp+0x8]
-  if (ax <= 0x1f6) {                                  // 0x45ce02..0x45ce06: cmp ax, 0x1f6; jbe 0x45ce79 (unsigned)
-    return 0;                                         // 0x45ce79: xor eax, eax
-  }
-  if (ax >= 0x2bc) {                                  // 0x45ce08..0x45ce0c: cmp ax, 0x2bc; jae 0x45ce79 (unsigned)
-    return 0;                                         // 0x45ce79: xor eax, eax
-  }
-  G.data_476970 = setLo16(G.data_476970, 1);          // 0x45ce0e: mov word [0x476970], 0x1 (lo16 of G.data_476970)
-  G.data_477994.playSound(0, 0);                    // 0x45ce17..0x45ce21: push 0; push 0; ecx = [0x477994]; call sub_41d670
-  // [ebp-0x24] RECT: +0x0 left [ebp-0x24], +0x4 top [ebp-0x20], +0x8 right [ebp-0x1c], +0xc bottom [ebp-0x18]
-  const var_24 = zeroInit({}, 'W32_RECT');            // stack-local SDK struct (§12d)
-  var_24.field_0x0 = 0;                               // 0x45ce26: mov dword [ebp-0x24], 0x0
-  var_24.field_0x4 = 0xa8;                            // 0x45ce2d: mov dword [ebp-0x20], 0xa8
-  var_24.field_0x8 = 0xc6;                            // 0x45ce34: mov dword [ebp-0x1c], 0xc6
-  var_24.field_0xc = 0xd2;                            // 0x45ce3b: mov dword [ebp-0x18], 0xd2
-  // 0x45ce42..0x45ce5d: push 0x11; push &rect; push [esi+0x4]; push 0x217; push 0x1f6; push [ebp-0x14];
-  //                     call [[ebp-0x14]+0x1c] (BltFast; result unused)
-  var_14.bltFast(0x1f6, 0x217, esi.field_0x4, var_24, 0x11);
-  Sleep(0xfa);                                        // 0x45ce60..0x45ce65: push 0xfa; call [0x401f14] Sleep
-  return 2;                                           // 0x45ce6b: mov eax, 0x2
-}
-
-// Port of sub_45cfb0 — PseudoC-result/sub_45cfb0.c; ghidra fcn.0045cfb0.c; disasm 0x45cfb0
-// Mouse move. __thiscall: ecx = this (@0x45cfb5), two stack slots s0 = x, s1 = y (each read as a word @0x45cfb7 /
-// 0x45cfc0; compares are unsigned 16-bit jbe/jae; ret 8). Hit-tests the two buttons inside y∈(0x217,0x241): button 0
-// x∈(0x66,0x12c) only when +0x10 is set, button 1 x∈(0x1f6,0x2bc) (tested after button 0, so it wins). Plays sound 9
-// when the hovered button changes to another button and stores the result (-1 none) in +0xc.
-export function sub_45cfb0(arg1: any, s0: any, s1: any) {
-  const esi = arg1;                                   // 0x45cfb5: mov esi, ecx
-  const cx = lo16u(s0);                               // 0x45cfb7: mov cx, word [ebp+0x8]
-  let ebx: any = -1;                                       // 0x45cfbb: mov ebx, 0xffffffff
-  const dx = lo16u(s1);                               // 0x45cfc0: mov dx, word [ebp+0xc]
-  // 0x45cfc4..0x45cfd0: cmp dx, 0x217; jbe 0x45cffa; cmp dx, 0x241; jae 0x45cffa (unsigned)
-  if (dx > 0x217 && dx < 0x241) {
-    // 0x45cfd2..0x45cfe3: cmp dword [esi+0x10], 0x0; je 0x45cfe7; cmp cx, 0x66; jbe 0x45cfe7; cmp cx, 0x12c;
-    //                     jae 0x45cfe7 (unsigned)
-    if (esi.field_0x10 !== 0 && cx > 0x66 && cx < 0x12c) {
-      ebx = 0;                                        // 0x45cfe5: xor ebx, ebx
+      // 0x45cffa..0x45d004: cmp ebx, -0x1; je 0x45d015; ecx = [esi+0xc]; cmp ecx, ebx; je 0x45d015
+      if (ebx !== -1 && this.field_0xc !== ebx) {
+        G.data_477994.playSound(9, 0);                  // 0x45d006..0x45d010: push 0x0; push 0x9; ecx = [0x477994]; call sub_41d670
+      }
+      this.field_0xc = ebx;                                // 0x45d015: mov [esi+0xc], ebx
+      return; // eax not set: original returns caller's stale eax (_abi.json returns none)
     }
 
-    // 0x45cfe7..0x45cff3: cmp cx, 0x1f6; jbe 0x45cffa; cmp cx, 0x2bc; jae 0x45cffa (unsigned)
-    if (cx > 0x1f6 && cx < 0x2bc) {
-      ebx = 1;                                        // 0x45cff5: mov ebx, 0x1
+    // Port of sub_45d020 — PseudoC-result/sub_45d020.c; ghidra fcn.0045d020.c; disasm 0x45d020
+    // Restore. __thiscall: ecx = this (@0x45d025), plain `ret` (0x45d050). Calls Restore (IDirectDrawSurface slot 0x6c)
+    // on both surfaces; when both succeed (return 0) it reloads the bitmaps via sub_45c946 (result discarded).
+    // Returns the last Restore result (esi).
+    /** Restores both lost DirectDraw surfaces and reloads their bitmaps on success. */
+    restoreSurfaces(): any {
+      let ecx: any = this.field_0x0;                            // 0x45d027: mov ecx, [ebx]
+      // 0x45d029..0x45d02c: push ecx; mov ecx, [ecx]; call [ecx+0x6c] (IDirectDrawSurface::Restore)
+      let esi: any = ecx.restore();                    // 0x45d02f: mov esi, eax
+      if (esi === 0) {                                    // 0x45d031..0x45d033: test esi, esi; jne 0x45d04b
+        ecx = this.field_0x4;                              // 0x45d035: mov ecx, [ebx+0x4]
+        esi = ecx.restore();                      // 0x45d038..0x45d03e: push ecx; mov ecx, [ecx]; call [ecx+0x6c]; mov esi, eax
+        if (esi === 0) {                                  // 0x45d040..0x45d042: test esi, esi; jne 0x45d04b
+          this.loadSurfaces();                                // 0x45d044..0x45d046: mov ecx, ebx; call sub_45c946
+        }
+      }
+      return esi;                                         // 0x45d04b: mov eax, esi
     }
-  }
-  // 0x45cffa..0x45d004: cmp ebx, -0x1; je 0x45d015; ecx = [esi+0xc]; cmp ecx, ebx; je 0x45d015
-  if (ebx !== -1 && esi.field_0xc !== ebx) {
-    G.data_477994.playSound(9, 0);                  // 0x45d006..0x45d010: push 0x0; push 0x9; ecx = [0x477994]; call sub_41d670
-  }
-  esi.field_0xc = ebx;                                // 0x45d015: mov [esi+0xc], ebx
-  return; // eax not set: original returns caller's stale eax (_abi.json returns none)
 }
 
-// Port of sub_45d020 — PseudoC-result/sub_45d020.c; ghidra fcn.0045d020.c; disasm 0x45d020
-// Restore. __thiscall: ecx = this (@0x45d025), plain `ret` (0x45d050). Calls Restore (IDirectDrawSurface slot 0x6c)
-// on both surfaces; when both succeed (return 0) it reloads the bitmaps via sub_45c946 (result discarded).
-// Returns the last Restore result (esi).
-export function sub_45d020(arg1: any) {
-  const ebx = arg1;                                   // 0x45d025: mov ebx, ecx
-  let ecx: any = ebx.field_0x0;                            // 0x45d027: mov ecx, [ebx]
-  // 0x45d029..0x45d02c: push ecx; mov ecx, [ecx]; call [ecx+0x6c] (IDirectDrawSurface::Restore)
-  let esi: any = ecx.restore();                    // 0x45d02f: mov esi, eax
-  if (esi === 0) {                                    // 0x45d031..0x45d033: test esi, esi; jne 0x45d04b
-    ecx = ebx.field_0x4;                              // 0x45d035: mov ecx, [ebx+0x4]
-    esi = ecx.restore();                      // 0x45d038..0x45d03e: push ecx; mov ecx, [ecx]; call [ecx+0x6c]; mov esi, eax
-    if (esi === 0) {                                  // 0x45d040..0x45d042: test esi, esi; jne 0x45d04b
-      ebx.loadSurfaces();                                // 0x45d044..0x45d046: mov ecx, ebx; call sub_45c946
-    }
-  }
-  return esi;                                         // 0x45d04b: mov eax, esi
-}

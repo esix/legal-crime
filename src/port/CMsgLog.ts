@@ -9,7 +9,6 @@
 // <imports>
 import { zeroInit } from "../runtime/layouts.js";
 import { cbyte, lo16s, lo16u } from "../runtime/mem.js";
-import { sub_43c770 } from "./classes.ts";
 import { sub_46a378 } from "./crt.js";
 import { sub_408b87 } from "./free_407e51.js";
 // </imports>
@@ -130,32 +129,32 @@ export class CMsgLog {
       }
       return eax;                       // 0x43c734: ret (eax = last sub_41f3c2 result or tick+0x3a98)
     }
-}
 
-// Port of sub_43c620 — PseudoC-result/sub_43c620.c; ghidra fcn.0043c620.c; disasm 0x43c620
-// ABI: ecx = this; s0 = n ([ebp+8]); ret 0x4. Returns dword +0x10c of item n (sub_43c770), or -1.
-export function sub_43c620(arg1: any, arg2: any) {
-  const edi = arg1;                 // 0x43c627: mov edi, ecx
-  // 0x43c629..0x43c632: mov eax, -1; mov word [ebp-4], ax; mov word [ebp-2], ax -> dword [ebp-4] = -1
-  let var_4: any = -1;
-  // 0x43c636..0x43c638: mov ecx, edi; call 0x414d80; 0x43c63d: cwde; 0x43c63e: cmp eax, [ebp+8]; jle 0x43c665 (signed)
-  if (lo16s(edi.field_0x0.getCount()) > arg2) {
-    let esi: any = 0;                    // 0x43c643: xor esi, esi
-    // 0x43c645..0x43c647: push 4; call 0x41f3c2 — ecx is still edi (sub_414d80 keeps ecx)
-    let ebx: any = edi.field_0x0.navigate(4);
-    if (arg2 > esi && ebx !== 0) {  // 0x43c64e: cmp [ebp+8], esi; jle 0x43c657; 0x43c653: test ebx, ebx; jne 0x43c671
-      do {
-        ebx = edi.field_0x0.navigate(5); // 0x43c671..0x43c675: push 5; mov ecx, edi; call 0x41f3c2
-        esi = (esi + 1) | 0;        // 0x43c67c: inc esi
-        if (esi >= arg2) break;     // 0x43c67d: cmp esi, [ebp+8]; jge 0x43c657 (signed)
-      } while (ebx !== 0);          // 0x43c682: test ebx, ebx; jne 0x43c671; 0x43c686: jmp 0x43c657
-    }
+    // Port of sub_43c620 — PseudoC-result/sub_43c620.c; ghidra fcn.0043c620.c; disasm 0x43c620
+    // ABI: ecx = this; s0 = n ([ebp+8]); ret 0x4. Returns dword +0x10c of item n (sub_43c770), or -1.
+    /** Returns the map cell stored with the index-th message, or -1 if none. */
+    getMessageCell(index: any): any {
+      // 0x43c629..0x43c632: mov eax, -1; mov word [ebp-4], ax; mov word [ebp-2], ax -> dword [ebp-4] = -1
+      let var_4: any = -1;
+      // 0x43c636..0x43c638: mov ecx, edi; call 0x414d80; 0x43c63d: cwde; 0x43c63e: cmp eax, [ebp+8]; jle 0x43c665 (signed)
+      if (lo16s(this.field_0x0.getCount()) > index) {
+        let esi: any = 0;                    // 0x43c643: xor esi, esi
+        // 0x43c645..0x43c647: push 4; call 0x41f3c2 — ecx is still edi (sub_414d80 keeps ecx)
+        let ebx: any = this.field_0x0.navigate(4);
+        if (index > esi && ebx !== 0) {  // 0x43c64e: cmp [ebp+8], esi; jle 0x43c657; 0x43c653: test ebx, ebx; jne 0x43c671
+          do {
+            ebx = this.field_0x0.navigate(5); // 0x43c671..0x43c675: push 5; mov ecx, edi; call 0x41f3c2
+            esi = (esi + 1) | 0;        // 0x43c67c: inc esi
+            if (esi >= index) break;     // 0x43c67d: cmp esi, [ebp+8]; jge 0x43c657 (signed)
+          } while (ebx !== 0);          // 0x43c682: test ebx, ebx; jne 0x43c671; 0x43c686: jmp 0x43c657
+        }
 
-    // 0x43c657
-    if (ebx !== 0) {                // 0x43c657: test ebx, ebx; je 0x43c665
-      var_4 = sub_43c770(ebx) | 0;  // 0x43c65b..0x43c662: mov ecx, ebx; call 0x43c770; mov [ebp-4], eax
+        // 0x43c657
+        if (ebx !== 0) {                // 0x43c657: test ebx, ebx; je 0x43c665
+          var_4 = ebx.getMessageLocation() | 0;  // 0x43c65b..0x43c662: mov ecx, ebx; call 0x43c770; mov [ebp-4], eax
+        }
+      }
+      return var_4;                     // 0x43c665: mov eax, [ebp-4]; 0x43c66e: ret 0x4
     }
-  }
-  return var_4;                     // 0x43c665: mov eax, [ebp-4]; 0x43c66e: ret 0x4
 }
 

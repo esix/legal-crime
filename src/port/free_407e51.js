@@ -18,7 +18,6 @@
 import { G } from "../runtime/globals.js";
 import { lo16s, rd16u, rd32, unported } from "../runtime/mem.js";
 import { GetTickCount } from "../runtime/win32.js";
-import { sub_408db0, sub_408df0 } from "./classes.ts";
 import { sub_469210, sub_469274, sub_46956c } from "./crt.js";
 // </imports>
 
@@ -187,7 +186,7 @@ export function sub_408be2(s0, s1) {
 // Port of sub_408c00 — PseudoC-result/sub_408c00.c; ghidra fcn.00408c00.c; disasm 0x408c00
 export function sub_408c00() {
     // 0x408c03..0x408c08: mov ecx, 0x4a0e54 (CCDAudio); call sub_408db0; eax passed through
-    return sub_408db0(G.data_4a0e54);
+    return G.data_4a0e54.getMusicMode();
 }
 
 // Port of sub_408c10 — PseudoC-result/sub_408c10.c; ghidra fcn.00408c10.c; disasm 0x408c10
@@ -197,7 +196,7 @@ export function sub_408c10(s0) {
         if (G.data_477994.getGameScreen() !== 0) {
             // 0x408c2b: push [ebp+0x8]
             const eax = G.data_477994.getGameScreen(); // 0x408c2e..0x408c34: mov ecx, [0x477994]; call sub_408dd0
-            sub_408df0(eax, s0);                   // 0x408c39..0x408c3b: mov ecx, eax; call sub_408df0 (ret 4)
+            eax.setBannerText(s0);                   // 0x408c39..0x408c3b: mov ecx, eax; call sub_408df0 (ret 4)
         }
     }
     return; // eax not set: original returns caller's stale eax (0x408c40; _abi.json returns "none")

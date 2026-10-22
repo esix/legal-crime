@@ -84,9 +84,3 @@ export class CRefItem_48e228 extends CRefItem {
     }
 }
 
-// Port of sub_45c2a0 — PseudoC-result/sub_45c2a0.c; ghidra fcn.0045c2a0.c; disasm 0x45c2a0
-// __thiscall (ecx = this), plain ret. Returns +0x8.
-export function sub_45c2a0(ecx: any) {
-  const var_4 = ecx;                                  // 0x45c2a4: mov [ebp-0x4], ecx
-  return var_4.field_0x8;                             // 0x45c2a7..0x45c2aa: mov eax, [ebp-0x4]; mov eax, [eax+0x8]
-}

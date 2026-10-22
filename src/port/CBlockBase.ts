@@ -543,7 +543,6 @@ export class CBlockBase extends CStaticObject {
 
     vt17c(...args: any[]): any { return (this as any).removeCollectorEntry(...args); }   // call sites not yet resolved
 
-
     vt184(...args: any[]): any { return (this as any).onCollectorStarted(...args); }   // call sites not yet resolved
 
     vt18c(...args: any[]): any { return (this as any).isBlockTimerExpired(...args); }   // call sites not yet resolved

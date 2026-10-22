@@ -19,7 +19,7 @@ import { zeroInit } from "../runtime/layouts.js";
 import { fieldPtr, i16, ult } from "../runtime/mem.js";
 import { CStaticObject, setClass, sub_43ad83, sub_43b187 } from "./classes.ts";
 import { sub_469380, sub_46956c } from "./crt.js";
-import { sub_402ca0, sub_402ce0, sub_402d30 } from "./free_402000.js";
+import { sub_402ca0 } from "./free_402000.js";
 import { sub_402d20 } from "./free_402d20.js";
 import { sub_437760 } from "./free_433b20.js";
 // </imports>
@@ -40,7 +40,7 @@ export class CResidentialBuilding extends CStaticObject {
       // (this dword stays on the stack as sub_402d20's 2nd cdecl arg)
       const s1 = this.rollShoppingDelay(var_8).field_0x0;
       // 0x402459..0x402465: lea eax, [ebp-0xc]; push eax; lea ecx, [ebp-0x10]; call sub_402ce0 (ret 4); push dword [eax]
-      const s0 = sub_402ce0(var_10, var_c).field_0x0;
+      const s0 = var_10.roundDownToWeek(var_c).field_0x0;
       // 0x402467..0x40246c: call sub_402d20 (cdecl, returns s0 + s1); add esp, 8
       const eax_3 = sub_402d20(s0, s1);
       // 0x40246f..0x402478: push eax; lea ecx, [ebp-4]; call sub_402cb0; push dword [eax]
@@ -64,7 +64,7 @@ export class CResidentialBuilding extends CStaticObject {
       // (this dword stays on the stack as sub_402d20's 2nd cdecl arg)
       const s1 = this.rollShoppingDelay(var_8).field_0x0;
       // 0x4024bc..0x4024c8: lea eax, [ebp-0xc]; push eax; lea ecx, [ebp-0x10]; call sub_402d30 (ret 4); push dword [eax]
-      const s0 = sub_402d30(var_10, var_c).field_0x0;
+      const s0 = var_10.roundUpToNextWeek(var_c).field_0x0;
       // 0x4024ca..0x4024cf: call sub_402d20 (cdecl, returns s0 + s1); add esp, 8
       const eax_3 = sub_402d20(s0, s1);
       // 0x4024d2..0x4024db: push eax; lea ecx, [ebp-4]; call sub_402cb0; push dword [eax]

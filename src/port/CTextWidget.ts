@@ -531,13 +531,14 @@ export class CTextWidget extends CTextWidgetBase {
         this.field_0x40 = sub_408b87() >>> 0;                // 0x406107..0x40610c: call sub_408b87 (GetTickCount); mov [ebx+0x40], eax
         return this;                                         // 0x40610f: mov eax, ebx
     }
-}
 
-// Port of sub_418fc0 — PseudoC-result/sub_418fc0.c; ghidra fcn.00418fc0.c; disasm 0x418fc0
-// Set input-mode flag (+0x3c). __thiscall (ecx = this), ret 4: s0 = value. Returns s0 (eax).
-export function sub_418fc0(arg1: any, arg2: any) {
-    const eax = arg2 | 0;                               // 0x418fc7: mov eax, [ebp+8]
-    arg1.field_0x3c = eax;                              // 0x418fca..0x418fcd: mov ecx,[ebp-4]; mov [ecx+0x3c], eax
-    return eax;                                         // 0x418fd3: ret 4
+    // Port of sub_418fc0 — PseudoC-result/sub_418fc0.c; ghidra fcn.00418fc0.c; disasm 0x418fc0
+    // Set input-mode flag (+0x3c). __thiscall (ecx = this), ret 4: s0 = value. Returns s0 (eax).
+    /** Sets +0x3c: when 1, typing into a full buffer drops the first character. */
+    setScrollWhenFull(enabled: any): any {
+        const eax = enabled | 0;                               // 0x418fc7: mov eax, [ebp+8]
+        this.field_0x3c = eax;                              // 0x418fca..0x418fcd: mov ecx,[ebp-4]; mov [ecx+0x3c], eax
+        return eax;                                         // 0x418fd3: ret 4
+    }
 }
 

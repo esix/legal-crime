@@ -778,31 +778,28 @@ export class CTextWidget2 extends CTextWidgetBase {
       this.field_0x9c = 0;                     // 0x406a02: mov dword [esi+0x9c], 0x0
       return this;                             // 0x406a0c: mov eax, esi
     }
+
+    // Port of sub_4268f0 — PseudoC-result/sub_4268f0.c; ghidra fcn.004268f0.c; disasm 0x4268f0
+    // Set minimum (+0x14). __thiscall: ecx = this (spilled @0x4268f4), one stack slot s0; `ret 4` (0x426903).
+    // Returns eax = s0 (0x4268f7).
+    /** Sets the slider minimum value (+0x14). */
+    setMinValue(minValue: any): any {
+      this.field_0x14 = minValue;                   // 0x4268fd: mov [ecx+0x14], eax
+      return minValue;
+    }
+
+    // Port of sub_426970 — PseudoC-result/sub_426970.c; ghidra fcn.00426970.c; disasm 0x426970
+    // Get minimum (+0x14). __thiscall: ecx = this (spilled @0x426974), plain `ret` (0x426980).
+    /** Returns the slider minimum value (+0x14). */
+    getMinValue(): any {
+      return this.field_0x14;                  // 0x42697a: mov eax, [eax+0x14]
+    }
+
+    // Port of sub_4269f0 — PseudoC-result/sub_4269f0.c; ghidra fcn.004269f0.c; disasm 0x4269f0
+    // Get maximum (+0x18). __thiscall: ecx = this (spilled @0x4269f4), plain `ret` (0x426a00).
+    /** Returns the slider maximum value (+0x18). */
+    getMaxValue(): any {
+      return this.field_0x18;                  // 0x4269fa: mov eax, [eax+0x18]
+    }
 }
 
-// Port of sub_4268f0 — PseudoC-result/sub_4268f0.c; ghidra fcn.004268f0.c; disasm 0x4268f0
-// Set minimum (+0x14). __thiscall: ecx = this (spilled @0x4268f4), one stack slot s0; `ret 4` (0x426903).
-// Returns eax = s0 (0x4268f7).
-export function sub_4268f0(arg1: any, s0: any) {
-  const var_4 = arg1;                     // 0x4268f4: mov [ebp-0x4], ecx
-  const eax = s0;                         // 0x4268f7: mov eax, [ebp+0x8]
-  const ecx = var_4;                      // 0x4268fa: mov ecx, [ebp-0x4]
-  ecx.field_0x14 = eax;                   // 0x4268fd: mov [ecx+0x14], eax
-  return eax;
-}
-
-// Port of sub_426970 — PseudoC-result/sub_426970.c; ghidra fcn.00426970.c; disasm 0x426970
-// Get minimum (+0x14). __thiscall: ecx = this (spilled @0x426974), plain `ret` (0x426980).
-export function sub_426970(arg1: any) {
-  const var_4 = arg1;                     // 0x426974: mov [ebp-0x4], ecx
-  const eax = var_4;                      // 0x426977: mov eax, [ebp-0x4]
-  return eax.field_0x14;                  // 0x42697a: mov eax, [eax+0x14]
-}
-
-// Port of sub_4269f0 — PseudoC-result/sub_4269f0.c; ghidra fcn.004269f0.c; disasm 0x4269f0
-// Get maximum (+0x18). __thiscall: ecx = this (spilled @0x4269f4), plain `ret` (0x426a00).
-export function sub_4269f0(arg1: any) {
-  const var_4 = arg1;                     // 0x4269f4: mov [ebp-0x4], ecx
-  const eax = var_4;                      // 0x4269f7: mov eax, [ebp-0x4]
-  return eax.field_0x18;                  // 0x4269fa: mov eax, [eax+0x18]
-}

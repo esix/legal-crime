@@ -7,46 +7,6 @@ import { CRefItem, setClass } from "./classes.ts";
 import { sub_46af0c } from "./crt.js";
 // </imports>
 
-// Port of sub_41f200 — PseudoC-result/sub_41f200.c; ghidra (absent); disasm 0x41f200
-// insertAfter (no callers or address references; WorldScheduler.md §N "Dead code"). __thiscall per
-// _abi.json Q10 (ecx = this), 1 stack slot (ret 4): s0 = node. Returns 0 or 1.
-export function sub_41f200(arg1: any, arg2: any) {
-    const esi = arg1;                   // 0x41f206: mov esi, ecx
-    const ebx = arg2;                   // 0x41f208: mov ebx, [ebp+8]
-    if (esi.field_0x8 === 0) {          // 0x41f20b..0x41f20f: cmp dword [esi+8], 0; jne 0x41f22e
-        esi.field_0x8 = ebx;            // 0x41f211: mov [esi+8], ebx
-        ebx.setPrev(esi);           // 0x41f214..0x41f217: push esi; mov ecx, ebx; call sub_41f810 (setPrev)
-        ebx.setNext(0);             // 0x41f21c..0x41f220: push 0; mov ecx, ebx; call sub_41f830 (setNext)
-        return 0;                       // 0x41f225: xor eax, eax
-    }
-    const edi = esi.field_0x8;          // 0x41f22e: mov edi, [esi+8]
-    esi.field_0x8 = ebx;                // 0x41f231: mov [esi+8], ebx
-    ebx.setPrev(esi);               // 0x41f234..0x41f237: push esi; mov ecx, ebx; call sub_41f810 (setPrev)
-    edi.setPrev(ebx);               // 0x41f23c..0x41f23f: push ebx; mov ecx, edi; call sub_41f810 (setPrev)
-    ebx.setNext(edi);               // 0x41f244..0x41f247: push edi; mov ecx, ebx; call sub_41f830 (setNext)
-    return 1;                           // 0x41f24c: mov eax, 1
-}
-
-// Port of sub_41f258 — PseudoC-result/sub_41f258.c; ghidra (absent); disasm 0x41f258
-// insertBefore (no callers or address references; WorldScheduler.md §N "Dead code"). __thiscall per
-// _abi.json Q10 (ecx = this), 1 stack slot (ret 4): s0 = node. Returns 2 or 1.
-export function sub_41f258(arg1: any, arg2: any) {
-    const edx = arg1;                   // 0x41f25d: mov edx, ecx
-    const ebx = arg2;                   // 0x41f25f: mov ebx, [ebp+8]
-    if (edx.field_0xc === 0) {          // 0x41f262..0x41f266: cmp dword [edx+0xc], 0; jne 0x41f287
-        edx.field_0xc = ebx;            // 0x41f268: mov [edx+0xc], ebx
-        ebx.setNext(edx);           // 0x41f26b..0x41f26e: push edx; mov ecx, ebx; call sub_41f830 (setNext)
-        ebx.setPrev(0);             // 0x41f273..0x41f277: push 0; mov ecx, ebx; call sub_41f810 (setPrev)
-        return 2;                       // 0x41f27c: mov eax, 2
-    }
-    const esi = edx.field_0xc;          // 0x41f287: mov esi, [edx+0xc]
-    edx.field_0xc = ebx;                // 0x41f28a: mov [edx+0xc], ebx
-    ebx.setNext(edx);               // 0x41f28d..0x41f290: push edx; mov ecx, ebx; call sub_41f830 (setNext)
-    esi.setNext(ebx);               // 0x41f295..0x41f298: push ebx; mov ecx, esi; call sub_41f830 (setNext)
-    ebx.setPrev(esi);               // 0x41f29d..0x41f2a0: push esi; mov ecx, ebx; call sub_41f810 (setPrev)
-    return 1;                           // 0x41f2a5: mov eax, 1
-}
-
 // vtable 0x478f70
 export class CListNode extends CRefItem {
     // Port of sub_41f7c0 — PseudoC-result/sub_41f7c0.c; ghidra (absent); disasm 0x41f7c0
@@ -119,6 +79,44 @@ export class CListNode extends CRefItem {
         this.field_0x14 = arg4 | 0;          // 0x41f1c4..0x41f1c7: eax = [ebp+0x10]; mov [ebx+0x14], eax
         this.field_0x10.addRef();         // 0x41f1ca..0x41f1cd: mov ecx, [ebx+0x10]; call sub_41f7a0 (AddRef)
         return this;                         // 0x41f1d2: mov eax, ebx
+    }
+
+    // Port of sub_41f200 — PseudoC-result/sub_41f200.c; ghidra (absent); disasm 0x41f200
+    // insertAfter (no callers or address references; WorldScheduler.md §N "Dead code"). __thiscall per
+    // _abi.json Q10 (ecx = this), 1 stack slot (ret 4): s0 = node. Returns 0 or 1.
+    /** Links node directly after this one; returns 0 if this was the tail, else 1. */
+    insertAfter(node: any): any {
+        if (this.field_0x8 === 0) {          // 0x41f20b..0x41f20f: cmp dword [esi+8], 0; jne 0x41f22e
+            this.field_0x8 = node;            // 0x41f211: mov [esi+8], ebx
+            node.setPrev(this);           // 0x41f214..0x41f217: push esi; mov ecx, ebx; call sub_41f810 (setPrev)
+            node.setNext(0);             // 0x41f21c..0x41f220: push 0; mov ecx, ebx; call sub_41f830 (setNext)
+            return 0;                       // 0x41f225: xor eax, eax
+        }
+        const edi = this.field_0x8;          // 0x41f22e: mov edi, [esi+8]
+        this.field_0x8 = node;                // 0x41f231: mov [esi+8], ebx
+        node.setPrev(this);               // 0x41f234..0x41f237: push esi; mov ecx, ebx; call sub_41f810 (setPrev)
+        edi.setPrev(node);               // 0x41f23c..0x41f23f: push ebx; mov ecx, edi; call sub_41f810 (setPrev)
+        node.setNext(edi);               // 0x41f244..0x41f247: push edi; mov ecx, ebx; call sub_41f830 (setNext)
+        return 1;                           // 0x41f24c: mov eax, 1
+    }
+
+    // Port of sub_41f258 — PseudoC-result/sub_41f258.c; ghidra (absent); disasm 0x41f258
+    // insertBefore (no callers or address references; WorldScheduler.md §N "Dead code"). __thiscall per
+    // _abi.json Q10 (ecx = this), 1 stack slot (ret 4): s0 = node. Returns 2 or 1.
+    /** Links node directly before this one; returns 2 if this was the head, else 1. */
+    insertBefore(node: any): any {
+        if (this.field_0xc === 0) {          // 0x41f262..0x41f266: cmp dword [edx+0xc], 0; jne 0x41f287
+            this.field_0xc = node;            // 0x41f268: mov [edx+0xc], ebx
+            node.setNext(this);           // 0x41f26b..0x41f26e: push edx; mov ecx, ebx; call sub_41f830 (setNext)
+            node.setPrev(0);             // 0x41f273..0x41f277: push 0; mov ecx, ebx; call sub_41f810 (setPrev)
+            return 2;                       // 0x41f27c: mov eax, 2
+        }
+        const esi = this.field_0xc;          // 0x41f287: mov esi, [edx+0xc]
+        this.field_0xc = node;                // 0x41f28a: mov [edx+0xc], ebx
+        node.setNext(this);               // 0x41f28d..0x41f290: push edx; mov ecx, ebx; call sub_41f830 (setNext)
+        esi.setNext(node);               // 0x41f295..0x41f298: push ebx; mov ecx, esi; call sub_41f830 (setNext)
+        node.setPrev(esi);               // 0x41f29d..0x41f2a0: push esi; mov ecx, ebx; call sub_41f810 (setPrev)
+        return 1;                           // 0x41f2a5: mov eax, 1
     }
 }
 

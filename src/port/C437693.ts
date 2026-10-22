@@ -472,104 +472,105 @@ export class C437693 {
       var_24.destructDib();                 // 0x437af2..0x437af5: lea ecx, [ebp-0x24]; call 0x407d73
       return 0;                           // 0x437afd: xor eax, eax
     }
+
+    // Port of sub_438085 — PseudoC-result/sub_438085.c; ghidra fcn.00438085.c; disasm 0x438085
+    // Reload the image bitmaps into the existing surfaces. ABI: ecx = this; s0 = tile file name (char*); ret 0x4.
+    // Returns 0 on success or an error code (1, 2, 5..8). The first line (image count) is read but not parsed.
+    /** Re-reads the tile file's image list and redraws each bitmap into its existing surface. */
+    reloadTileImages(fileName: any): any {
+      let ebx: any = this;                     // 0x438091: mov ebx, ecx
+      const var_1c = zeroInit({}, 'CDib'); // [ebp-0x1c] stack CDib (decision X2 for stack-local structs)
+      const var_520 = new Int8Array(0x400); // char [ebp-0x520..ebp-0x121] line buffer (stack, uninitialised)
+      const var_120 = new Int8Array(0x100); // char [ebp-0x120..ebp-0x21] file name buffer (stack, uninitialised)
+      var_1c.initDib();                 // 0x438093..0x438096: lea ecx, [ebp-0x1c]; call 0x407d50 (CDib ctor)
+      G.data_477994.getDirectDraw();          // 0x43809b..0x4380a1: mov ecx, [0x477994]; call 0x407820 (result unused)
+      // 0x4380a6..0x4380ae: push 0x488ef2 "r"; push [ebp+8]; call 0x46af58 (fopen)
+      const var_524 = sub_46af58(fileName, 0x488ef2);
+      if (!var_524) {                     // 0x4380b6..0x4380be: test eax, eax; mov [ebp-0x524], eax; jne 0x4380fb
+        // 0x4380c0..0x4380cf: push [ebp+8]; push 0x488ef4 "File %s do not open!"; push &buf; call 0x46956c (sprintf)
+        sub_46956c(var_520, 0x488ef4, fileName);
+        sub_437280(var_520, 0);           // 0x4380d4..0x4380dd: push 0; push &buf; call 0x437280
+        var_1c.destructDib();               // 0x4380e2..0x4380e5: lea ecx, [ebp-0x1c]; call 0x407d73 (CDib dtor)
+        return 1;                         // 0x4380ed: mov eax, 0x1
+      }
+      // 0x4380fb..0x43810d: push [ebp-0x524]; push 0x3e8; push &buf; call 0x46b2c8 (fgets)
+      if (!sub_46b2c8(var_520, 0x3e8, var_524)) { // 0x438115..0x438117: test eax, eax; je 0x43814a
+        sub_46ae64(var_524);              // 0x43814a..0x438150: push [ebp-0x524]; call 0x46ae64 (fclose)
+        sub_46956c(var_520, 0x488f09);    // 0x438155..0x438161: push 0x488f09 "Can't read first line (image count)!"; push &buf; call 0x46956c
+        sub_437280(var_520, 0);           // 0x438166..0x43816f: push 0; push &buf; call 0x437280
+        var_1c.destructDib();               // 0x438174..0x438177: lea ecx, [ebp-0x1c]; call 0x407d73
+        return 2;                         // 0x43817f: mov eax, 0x2
+      }
+      let var_20: any = 1;                     // 0x438119: mov dword [ebp-0x20], 0x1 (line number for lc.err)
+      const eax = ebx.field_0x0;          // 0x438120: mov eax, [ebx]
+      let esi: any = 0;                        // 0x438122: xor esi, esi
+      if (ebx.field_0x4 > esi) {          // 0x438124..0x438127: cmp [ebx+0x4], esi; jg 0x43818d (signed)
+        // ebx is reused for the surface below; the CTileSet is reached only through edi (+0x28) and [ebp-0x8] (+0x4).
+        let var_4: any = 0;                    // 0x438196: mov [ebp-0x4], eax (pointer into the image array eax; kept as index)
+        do {
+          // 0x438199..0x4381ab: push [ebp-0x524]; push 0x3e8; push &buf; call 0x46b2c8 (fgets)
+          if (!sub_46b2c8(var_520, 0x3e8, var_524)) { // 0x4381b3..0x4381b5: test eax, eax; je 0x438293
+            sub_46ae64(var_524);          // 0x438293..0x438299: push [ebp-0x524]; call 0x46ae64 (fclose)
+            sub_46956c(var_520, 0x488e37); // 0x43829e..0x4382aa: push 0x488e37 "Can't read line!"; push &buf; call 0x46956c
+            sub_437280(var_520, var_20);  // 0x4382af..0x4382b9: push [ebp-0x20]; push &buf; call 0x437280
+            var_1c.destructDib();           // 0x4382be..0x4382c1: lea ecx, [ebp-0x1c]; call 0x407d73
+            return 5;                     // 0x4382c9: mov eax, 0x5
+          }
+          // 0x4381bb..0x4381c2: push &buf; call 0x469274 (strlen)
+          if (ult(sub_469274(var_520), 7)) { // 0x4381ca..0x4381cd: cmp eax, 0x7; jb 0x4382d7 (unsigned)
+            sub_46ae64(var_524);          // 0x4382d7..0x4382dd: push [ebp-0x524]; call 0x46ae64 (fclose)
+            sub_46956c(var_520, 0x488e48); // 0x4382e2..0x4382ee: push 0x488e48 "Line is too short!"; push &buf; call 0x46956c
+            sub_437280(var_520, var_20);  // 0x4382f3..0x4382fd: push [ebp-0x20]; push &buf; call 0x437280
+            var_1c.destructDib();           // 0x438302..0x438305: lea ecx, [ebp-0x1c]; call 0x407d73
+            return 6;                     // 0x43830d: mov eax, 0x6
+          }
+          sub_46956c(var_120, 0x488de3);  // 0x4381d3..0x4381df: push 0x488de3 "Pics\"; push &name; call 0x46956c
+          // 0x4381e7..0x4381f5: push &[ebp-0x11b] (name + 5); push &buf; call 0x437390 (copy file-name token)
+          if (!sub_437390(var_520, var_120.subarray(5))) { // 0x4381fd..0x4381ff: test eax, eax; je 0x43831b
+            sub_46ae64(var_524);          // 0x43831b..0x438321: push [ebp-0x524]; call 0x46ae64 (fclose)
+            sub_46956c(var_520, 0x488e5b); // 0x438326..0x438332: push 0x488e5b "Can't find file name!"; push &buf; call 0x46956c
+            sub_437280(var_520, var_20);  // 0x438337..0x438341: push [ebp-0x20]; push &buf; call 0x437280
+            var_1c.destructDib();           // 0x438346..0x438349: lea ecx, [ebp-0x1c]; call 0x407d73
+            return 7;                     // 0x438351: mov eax, 0x7
+          }
+          // 0x438205..0x43820f: push &name; lea ecx, [ebp-0x1c]; call 0x407ed0 (CDib load .bmp)
+          if (!CDib.prototype.loadBmp.call(var_1c, var_120)) { // 0x438214..0x438216: test eax, eax; je 0x43835f
+            sub_46ae64(var_524);          // 0x43835f..0x438365: push [ebp-0x524]; call 0x46ae64 (fclose)
+            // 0x43836a..0x43837d: push &name; push 0x488f2e "Image load failed (%s)!"; push &buf; call 0x46956c
+            sub_46956c(var_520, 0x488f2e, var_120);
+            sub_437280(var_520, var_20);  // 0x438382..0x43838c: push [ebp-0x20]; push &buf; call 0x437280
+            var_1c.destructDib();           // 0x438391..0x438394: lea ecx, [ebp-0x1c]; call 0x407d73
+            return 8;                     // 0x43839c: mov eax, 0x8
+          }
+          ebx = eax[var_4];               // 0x43821c..0x43821f: mov ecx, [ebp-0x4]; mov ebx, [ecx] (array pointer loaded @0x438120)
+          ebx.restore();          // 0x438221..0x438224: push ebx; mov ecx, [ebx]; call [ecx+0x6c] (IDirectDrawSurface::Restore)
+          // DDCOLORKEY at [ebp-0x10]: +0x0 dwColorSpaceLowValue, +0x4 dwColorSpaceHighValue
+          const var_10 = zeroInit({}, 'W32_DDCOLORKEY'); // §12d
+          var_10.field_0x0 = this.field_0x28 & 0xff; // 0x438227..0x43822b: xor ecx, ecx; mov cl, byte [edi]; mov [ebp-0x10], ecx
+          var_10.field_0x4 = this.field_0x28 & 0xff; // 0x43822e..0x438232: xor ecx, ecx; mov cl, byte [edi]; mov [ebp-0xc], ecx
+          // 0x438235..0x43823e: push &ck; push 0x8 (DDCKEY_SRCBLT); push ebx; call [[ebx]+0x74] (SetColorKey)
+          ebx.setColorKey(8, var_10);
+          const var_14 = localRef(0);     // [ebp-0x14] HDC out-param; UNVERIFIED: stack-uninitialised in the original (0 here)
+          // 0x438241..0x438248: push &hdc; push ebx; call [[ebx]+0x44] (IDirectDrawSurface::GetDC)
+          if (ebx.getDC(var_14) === 0) { // 0x43824b..0x43824d: test eax, eax; jne 0x438279
+            const h = CDib.prototype.getHeight.call(var_1c); // 0x43824f..0x438252: lea ecx, [ebp-0x1c]; call 0x4084d0; 0x438257: push eax
+            const w = CDib.prototype.getWidth.call(var_1c); // 0x438258..0x43825b: lea ecx, [ebp-0x1c]; call 0x4084b0; 0x438260: push eax
+            // 0x438261..0x43826b: push 0; push 0; push [ebp-0x14]; lea ecx, [ebp-0x1c]; call 0x408382 (draw DIB into hdc)
+            CDib.prototype.stretchToDc.call(var_1c, var_14.get(), 0, 0, w, h);
+            // 0x438270..0x438276: push [ebp-0x14]; push ebx; call [[ebx]+0x68] (IDirectDrawSurface::ReleaseDC)
+            ebx.releaseDC(var_14.get());
+          }
+          var_20 = (var_20 + 1) | 0;      // 0x438279: inc dword [ebp-0x20]
+          var_4 = var_4 + 1;              // 0x43827c: add dword [ebp-0x4], 0x4
+          esi = (esi + 1) | 0;            // 0x438280: inc esi
+          // 0x438281..0x438288: mov ecx, [ebp-0x8]; mov ecx, [ecx]; cmp ecx, esi; jg 0x438199 (signed)
+        } while (this.field_0x4 > esi);
+
+        // 0x43828e: jmp 0x438129
+      }
+      sub_46ae64(var_524);                // 0x438129..0x43812f: push [ebp-0x524]; call 0x46ae64 (fclose)
+      var_1c.destructDib();                 // 0x438134..0x438137: lea ecx, [ebp-0x1c]; call 0x407d73
+      return 0;                           // 0x43813f: xor eax, eax
+    }
 }
 
-// Port of sub_438085 — PseudoC-result/sub_438085.c; ghidra fcn.00438085.c; disasm 0x438085
-// Reload the image bitmaps into the existing surfaces. ABI: ecx = this; s0 = tile file name (char*); ret 0x4.
-// Returns 0 on success or an error code (1, 2, 5..8). The first line (image count) is read but not parsed.
-export function sub_438085(arg1: any, s0: any) {
-  let ebx: any = arg1;                     // 0x438091: mov ebx, ecx
-  const var_1c = zeroInit({}, 'CDib'); // [ebp-0x1c] stack CDib (decision X2 for stack-local structs)
-  const var_520 = new Int8Array(0x400); // char [ebp-0x520..ebp-0x121] line buffer (stack, uninitialised)
-  const var_120 = new Int8Array(0x100); // char [ebp-0x120..ebp-0x21] file name buffer (stack, uninitialised)
-  var_1c.initDib();                 // 0x438093..0x438096: lea ecx, [ebp-0x1c]; call 0x407d50 (CDib ctor)
-  G.data_477994.getDirectDraw();          // 0x43809b..0x4380a1: mov ecx, [0x477994]; call 0x407820 (result unused)
-  // 0x4380a6..0x4380ae: push 0x488ef2 "r"; push [ebp+8]; call 0x46af58 (fopen)
-  const var_524 = sub_46af58(s0, 0x488ef2);
-  if (!var_524) {                     // 0x4380b6..0x4380be: test eax, eax; mov [ebp-0x524], eax; jne 0x4380fb
-    // 0x4380c0..0x4380cf: push [ebp+8]; push 0x488ef4 "File %s do not open!"; push &buf; call 0x46956c (sprintf)
-    sub_46956c(var_520, 0x488ef4, s0);
-    sub_437280(var_520, 0);           // 0x4380d4..0x4380dd: push 0; push &buf; call 0x437280
-    var_1c.destructDib();               // 0x4380e2..0x4380e5: lea ecx, [ebp-0x1c]; call 0x407d73 (CDib dtor)
-    return 1;                         // 0x4380ed: mov eax, 0x1
-  }
-  // 0x4380fb..0x43810d: push [ebp-0x524]; push 0x3e8; push &buf; call 0x46b2c8 (fgets)
-  if (!sub_46b2c8(var_520, 0x3e8, var_524)) { // 0x438115..0x438117: test eax, eax; je 0x43814a
-    sub_46ae64(var_524);              // 0x43814a..0x438150: push [ebp-0x524]; call 0x46ae64 (fclose)
-    sub_46956c(var_520, 0x488f09);    // 0x438155..0x438161: push 0x488f09 "Can't read first line (image count)!"; push &buf; call 0x46956c
-    sub_437280(var_520, 0);           // 0x438166..0x43816f: push 0; push &buf; call 0x437280
-    var_1c.destructDib();               // 0x438174..0x438177: lea ecx, [ebp-0x1c]; call 0x407d73
-    return 2;                         // 0x43817f: mov eax, 0x2
-  }
-  let var_20: any = 1;                     // 0x438119: mov dword [ebp-0x20], 0x1 (line number for lc.err)
-  const eax = ebx.field_0x0;          // 0x438120: mov eax, [ebx]
-  let esi: any = 0;                        // 0x438122: xor esi, esi
-  if (ebx.field_0x4 > esi) {          // 0x438124..0x438127: cmp [ebx+0x4], esi; jg 0x43818d (signed)
-    const this_ = arg1;               // 0x43818d: lea edi, [ebx+0x28]; 0x438190..0x438193: lea ecx, [ebx+0x4]; mov [ebp-0x8], ecx
-    // ebx is reused for the surface below; the CTileSet is reached only through edi (+0x28) and [ebp-0x8] (+0x4).
-    let var_4: any = 0;                    // 0x438196: mov [ebp-0x4], eax (pointer into the image array eax; kept as index)
-    do {
-      // 0x438199..0x4381ab: push [ebp-0x524]; push 0x3e8; push &buf; call 0x46b2c8 (fgets)
-      if (!sub_46b2c8(var_520, 0x3e8, var_524)) { // 0x4381b3..0x4381b5: test eax, eax; je 0x438293
-        sub_46ae64(var_524);          // 0x438293..0x438299: push [ebp-0x524]; call 0x46ae64 (fclose)
-        sub_46956c(var_520, 0x488e37); // 0x43829e..0x4382aa: push 0x488e37 "Can't read line!"; push &buf; call 0x46956c
-        sub_437280(var_520, var_20);  // 0x4382af..0x4382b9: push [ebp-0x20]; push &buf; call 0x437280
-        var_1c.destructDib();           // 0x4382be..0x4382c1: lea ecx, [ebp-0x1c]; call 0x407d73
-        return 5;                     // 0x4382c9: mov eax, 0x5
-      }
-      // 0x4381bb..0x4381c2: push &buf; call 0x469274 (strlen)
-      if (ult(sub_469274(var_520), 7)) { // 0x4381ca..0x4381cd: cmp eax, 0x7; jb 0x4382d7 (unsigned)
-        sub_46ae64(var_524);          // 0x4382d7..0x4382dd: push [ebp-0x524]; call 0x46ae64 (fclose)
-        sub_46956c(var_520, 0x488e48); // 0x4382e2..0x4382ee: push 0x488e48 "Line is too short!"; push &buf; call 0x46956c
-        sub_437280(var_520, var_20);  // 0x4382f3..0x4382fd: push [ebp-0x20]; push &buf; call 0x437280
-        var_1c.destructDib();           // 0x438302..0x438305: lea ecx, [ebp-0x1c]; call 0x407d73
-        return 6;                     // 0x43830d: mov eax, 0x6
-      }
-      sub_46956c(var_120, 0x488de3);  // 0x4381d3..0x4381df: push 0x488de3 "Pics\"; push &name; call 0x46956c
-      // 0x4381e7..0x4381f5: push &[ebp-0x11b] (name + 5); push &buf; call 0x437390 (copy file-name token)
-      if (!sub_437390(var_520, var_120.subarray(5))) { // 0x4381fd..0x4381ff: test eax, eax; je 0x43831b
-        sub_46ae64(var_524);          // 0x43831b..0x438321: push [ebp-0x524]; call 0x46ae64 (fclose)
-        sub_46956c(var_520, 0x488e5b); // 0x438326..0x438332: push 0x488e5b "Can't find file name!"; push &buf; call 0x46956c
-        sub_437280(var_520, var_20);  // 0x438337..0x438341: push [ebp-0x20]; push &buf; call 0x437280
-        var_1c.destructDib();           // 0x438346..0x438349: lea ecx, [ebp-0x1c]; call 0x407d73
-        return 7;                     // 0x438351: mov eax, 0x7
-      }
-      // 0x438205..0x43820f: push &name; lea ecx, [ebp-0x1c]; call 0x407ed0 (CDib load .bmp)
-      if (!CDib.prototype.loadBmp.call(var_1c, var_120)) { // 0x438214..0x438216: test eax, eax; je 0x43835f
-        sub_46ae64(var_524);          // 0x43835f..0x438365: push [ebp-0x524]; call 0x46ae64 (fclose)
-        // 0x43836a..0x43837d: push &name; push 0x488f2e "Image load failed (%s)!"; push &buf; call 0x46956c
-        sub_46956c(var_520, 0x488f2e, var_120);
-        sub_437280(var_520, var_20);  // 0x438382..0x43838c: push [ebp-0x20]; push &buf; call 0x437280
-        var_1c.destructDib();           // 0x438391..0x438394: lea ecx, [ebp-0x1c]; call 0x407d73
-        return 8;                     // 0x43839c: mov eax, 0x8
-      }
-      ebx = eax[var_4];               // 0x43821c..0x43821f: mov ecx, [ebp-0x4]; mov ebx, [ecx] (array pointer loaded @0x438120)
-      ebx.restore();          // 0x438221..0x438224: push ebx; mov ecx, [ebx]; call [ecx+0x6c] (IDirectDrawSurface::Restore)
-      // DDCOLORKEY at [ebp-0x10]: +0x0 dwColorSpaceLowValue, +0x4 dwColorSpaceHighValue
-      const var_10 = zeroInit({}, 'W32_DDCOLORKEY'); // §12d
-      var_10.field_0x0 = this_.field_0x28 & 0xff; // 0x438227..0x43822b: xor ecx, ecx; mov cl, byte [edi]; mov [ebp-0x10], ecx
-      var_10.field_0x4 = this_.field_0x28 & 0xff; // 0x43822e..0x438232: xor ecx, ecx; mov cl, byte [edi]; mov [ebp-0xc], ecx
-      // 0x438235..0x43823e: push &ck; push 0x8 (DDCKEY_SRCBLT); push ebx; call [[ebx]+0x74] (SetColorKey)
-      ebx.setColorKey(8, var_10);
-      const var_14 = localRef(0);     // [ebp-0x14] HDC out-param; UNVERIFIED: stack-uninitialised in the original (0 here)
-      // 0x438241..0x438248: push &hdc; push ebx; call [[ebx]+0x44] (IDirectDrawSurface::GetDC)
-      if (ebx.getDC(var_14) === 0) { // 0x43824b..0x43824d: test eax, eax; jne 0x438279
-        const h = CDib.prototype.getHeight.call(var_1c); // 0x43824f..0x438252: lea ecx, [ebp-0x1c]; call 0x4084d0; 0x438257: push eax
-        const w = CDib.prototype.getWidth.call(var_1c); // 0x438258..0x43825b: lea ecx, [ebp-0x1c]; call 0x4084b0; 0x438260: push eax
-        // 0x438261..0x43826b: push 0; push 0; push [ebp-0x14]; lea ecx, [ebp-0x1c]; call 0x408382 (draw DIB into hdc)
-        CDib.prototype.stretchToDc.call(var_1c, var_14.get(), 0, 0, w, h);
-        // 0x438270..0x438276: push [ebp-0x14]; push ebx; call [[ebx]+0x68] (IDirectDrawSurface::ReleaseDC)
-        ebx.releaseDC(var_14.get());
-      }
-      var_20 = (var_20 + 1) | 0;      // 0x438279: inc dword [ebp-0x20]
-      var_4 = var_4 + 1;              // 0x43827c: add dword [ebp-0x4], 0x4
-      esi = (esi + 1) | 0;            // 0x438280: inc esi
-      // 0x438281..0x438288: mov ecx, [ebp-0x8]; mov ecx, [ecx]; cmp ecx, esi; jg 0x438199 (signed)
-    } while (this_.field_0x4 > esi);
-
-    // 0x43828e: jmp 0x438129
-  }
-  sub_46ae64(var_524);                // 0x438129..0x43812f: push [ebp-0x524]; call 0x46ae64 (fclose)
-  var_1c.destructDib();                 // 0x438134..0x438137: lea ecx, [ebp-0x1c]; call 0x407d73
-  return 0;                           // 0x43813f: xor eax, eax
-}

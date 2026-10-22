@@ -628,27 +628,28 @@ export class C4644a1 {
       this.field_0xc = var_c;                           // 0x4650a0..0x4650a6: eax = [ebp-0xc]; ecx = [ebp-0x10]; mov [ecx+0xc], eax
       return var_c;                                       // 0x4650af: eax = [ebp-0xc]
     }
+
+    // Port of sub_4650e0 — PseudoC-result/sub_4650e0.c; ghidra fcn.004650e0.c; disasm 0x4650e0
+    // Restore surfaces. __thiscall: ecx = this (mov ebx, ecx @0x4650e5), plain `ret` (0x465129).
+    // Detaches the palette from the primary surface, restores +0x0 and +0x4 (IDirectDrawSurface::Restore) and reloads
+    // the bitmaps (sub_464996, result unused) when both restores succeeded. Returns the first non-zero Restore result, or 0.
+    /** Detaches the palette, restores both surfaces and reloads the bitmaps on success. */
+    restoreScenarioSurfaces(): any {
+      // 0x4650e7..0x4650f2: ecx = [0x477994]; call sub_407800; mov esi, eax (primary surface)
+      let esi: any = G.data_477994.getPrimarySurface();
+      if (esi !== 0) {                                    // 0x4650f4..0x4650f6: test esi, esi; je 0x465100
+        esi.setPalette(0);                         // 0x4650f8..0x4650fd: push 0x0; push esi; call [[esi]+0x7c] (SetPalette)
+      }
+      let ecx: any = this.field_0x0;                            // 0x465100: mov ecx, [ebx]
+      esi = ecx.restore();                        // 0x465102..0x465108: push ecx; call [[ecx]+0x6c] (Restore); mov esi, eax
+      if (esi === 0) {                                    // 0x46510a..0x46510c: test esi, esi; jne 0x465124
+        ecx = this.field_0x4;                              // 0x46510e: mov ecx, [ebx+0x4]
+        esi = ecx.restore();                      // 0x465111..0x465117: push ecx; call [[ecx]+0x6c] (Restore); mov esi, eax
+        if (esi === 0) {                                  // 0x465119..0x46511b: test esi, esi; jne 0x465124
+          this.loadScenarioSurfaces();                                // 0x46511d..0x46511f: ecx = ebx; call sub_464996 (result unused)
+        }
+      }
+      return esi;                                         // 0x465124: mov eax, esi
+    }
 }
 
-// Port of sub_4650e0 — PseudoC-result/sub_4650e0.c; ghidra fcn.004650e0.c; disasm 0x4650e0
-// Restore surfaces. __thiscall: ecx = this (mov ebx, ecx @0x4650e5), plain `ret` (0x465129).
-// Detaches the palette from the primary surface, restores +0x0 and +0x4 (IDirectDrawSurface::Restore) and reloads
-// the bitmaps (sub_464996, result unused) when both restores succeeded. Returns the first non-zero Restore result, or 0.
-export function sub_4650e0(arg1: any) {
-  const ebx = arg1;                                   // 0x4650e5: mov ebx, ecx
-  // 0x4650e7..0x4650f2: ecx = [0x477994]; call sub_407800; mov esi, eax (primary surface)
-  let esi: any = G.data_477994.getPrimarySurface();
-  if (esi !== 0) {                                    // 0x4650f4..0x4650f6: test esi, esi; je 0x465100
-    esi.setPalette(0);                         // 0x4650f8..0x4650fd: push 0x0; push esi; call [[esi]+0x7c] (SetPalette)
-  }
-  let ecx: any = ebx.field_0x0;                            // 0x465100: mov ecx, [ebx]
-  esi = ecx.restore();                        // 0x465102..0x465108: push ecx; call [[ecx]+0x6c] (Restore); mov esi, eax
-  if (esi === 0) {                                    // 0x46510a..0x46510c: test esi, esi; jne 0x465124
-    ecx = ebx.field_0x4;                              // 0x46510e: mov ecx, [ebx+0x4]
-    esi = ecx.restore();                      // 0x465111..0x465117: push ecx; call [[ecx]+0x6c] (Restore); mov esi, eax
-    if (esi === 0) {                                  // 0x465119..0x46511b: test esi, esi; jne 0x465124
-      ebx.loadScenarioSurfaces();                                // 0x46511d..0x46511f: ecx = ebx; call sub_464996 (result unused)
-    }
-  }
-  return esi;                                         // 0x465124: mov eax, esi
-}

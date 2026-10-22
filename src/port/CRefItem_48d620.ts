@@ -6,7 +6,7 @@
 // <imports>
 import { fieldPtr, i16, ref } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_10, Ordinal_WSOCK32_52, Ordinal_WSOCK32_9 } from "../runtime/win32.js";
-import { CRefItem, setClass, sub_43e670, sub_43fc66 } from "./classes.ts";
+import { CRefItem, setClass } from "./classes.ts";
 import { sub_469380, sub_46af0c } from "./crt.js";
 // </imports>
 
@@ -55,20 +55,6 @@ export function sub_436f00(ecx: any) {
   return eax.field_0x4e;                            // 0x436f0a: add eax, 0x4e (pointer to the embedded char[0xa])
 }
 
-// Port of sub_43e080 — PseudoC-result/sub_43e080.c; ghidra fcn.0043e080.c; disasm 0x43e080
-// __thiscall (ecx = this), 1 stack slot (ret 4): s0 = destination object (ecx of sub_43e670).
-// Returns 1 if sub_43e670(s0, +0x8, &+0x108, +0x118) is nonzero, else 0.
-export function sub_43e080(ecx: any, s0: any) {
-  const ebx = ecx;                                  // 0x43e084: mov ebx, ecx
-  // 0x43e086: push dword [ebx+0x118] (s2; dword push of the int16 field, decision X1: callee uses the low 16 bits)
-  // 0x43e08c..0x43e092: lea eax, [ebx+0x108]; push eax (s1)
-  // 0x43e093: push dword [ebx+0x8] (s0)
-  // 0x43e096..0x43e099: mov ecx, [ebp+8]; call sub_43e670
-  const eax = sub_43e670(s0, ebx.field_0x8, ebx.field_0x108, ebx.field_0x118);
-  // 0x43e09e..0x43e0a3: cmp eax, 1; sbb eax, eax; inc eax -> (eax !== 0) ? 1 : 0
-  return eax !== 0 ? 1 : 0;
-}
-
 // vtable 0x48d620
 export class CRefItem_48d620 extends CRefItem {
     // Port of sub_43e510 — PseudoC-result/sub_43e510.c; ghidra (absent); disasm 0x43e510
@@ -92,7 +78,7 @@ export class CRefItem_48d620 extends CRefItem {
       // 0x43defb..0x43df37: push &+0x64, &+0x8c, &+0x4e, &+0x62, &+0x58, &+0x24, &+0x22, &+0xe, &+0x26, &+0x118,
       // &+0x108, &+0xc, &+0x8 (last pushed = s0). 0x43df38: mov [ebp-4], ecx (ecx = &+0x108).
       // 0x43df3b..0x43df3d: mov ecx, esi; call sub_43fc66
-      const eax = sub_43fc66(s0, ref(this, 'field_0x8'), ref(this, 'field_0xc'), this.field_0x108,
+      const eax = s0.readMsg7aGameRecord(ref(this, 'field_0x8'), ref(this, 'field_0xc'), this.field_0x108,
         ref(this, 'field_0x118'), this.field_0x26, this.field_0xe, ref(this, 'field_0x22'), ref(this, 'field_0x24'),
         this.field_0x58, ref(this, 'field_0x62'), this.field_0x4e, this.field_0x8c, this.field_0x64);
       this.field_0xf4 = eax | 0;                         // 0x43df42: mov dword [ebx+0xf4], eax

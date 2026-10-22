@@ -2244,9 +2244,7 @@ export class CBusinessBuilding extends CStaticObject {
 
     vt17c(...args: any[]): any { return (this as any).setBusinessType(...args); }   // call sites not yet resolved
 
-
     vt184(...args: any[]): any { return (this as any).collectIncome(...args); }   // call sites not yet resolved
-
 
     vt18c(...args: any[]): any { return (this as any).computeIncomeWithoutOwnerBonus(...args); }   // call sites not yet resolved
 
@@ -2259,7 +2257,6 @@ export class CBusinessBuilding extends CStaticObject {
     vt1b0(...args: any[]): any { return (this as any).rerollBusinessType(...args); }   // call sites not yet resolved
 
     vt1b8(...args: any[]): any { return (this as any).unusedQuery1b8(...args); }   // call sites not yet resolved
-
 
     vt1cc(...args: any[]): any { return (this as any).isIllegal(...args); }   // call sites not yet resolved
 }

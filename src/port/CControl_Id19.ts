@@ -3,7 +3,7 @@
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { lo16u } from "../runtime/mem.js";
-import { CControl_Id07, setClass, sub_404c80, sub_43b1a0 } from "./classes.ts";
+import { CControl_Id07, setClass } from "./classes.ts";
 // </imports>
 
 // vtable 0x485964
@@ -22,9 +22,9 @@ export class CControl_Id19 extends CControl_Id07 {
       // 0x404a1e..0x404a26: eax = &this->+8; ecx = *eax; call sub_404c00 (returns ax only)
       const ax = this.field_0x8.getLocalPlayerNumber();
       if (lo16u(ax) === lo16u(this.field_0x14)) {                   // 0x404a2b..0x404a2f: cmp ax, word [ebx+0x14]; jne 0x404a4a (16-bit equality)
-        const eax = sub_404c80(this.field_0x8);                     // 0x404a31..0x404a36: ecx = *[ebp-4]; call sub_404c80
+        const eax = this.field_0x8.getLocalSessionId();                     // 0x404a31..0x404a36: ecx = *[ebp-4]; call sub_404c80
         if ((eax | 0) === (this.field_0x10 | 0)) {                  // 0x404a3b..0x404a3e: cmp eax, dword [ebx+0x10]; jne 0x404a4a
-          sub_43b1a0(this.field_0x8);                               // 0x404a40..0x404a45: ecx = *[ebp-4]; call sub_43b1a0
+          this.field_0x8.markLocalPlayerJoined();                               // 0x404a40..0x404a45: ecx = *[ebp-4]; call sub_43b1a0
         }
       }
       return 1;                                                     // 0x404a4a: mov eax, 0x1

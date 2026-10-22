@@ -22,7 +22,6 @@ import { ro_i32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { lo16s, localRef, rd16s, rd32, ult, unported } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_9 } from "../runtime/win32.js";
-import { sub_418fc0, sub_43f5f0, sub_443150 } from "./classes.ts";
 import { sub_4691c0, sub_469274, sub_469380, sub_46956c, sub_46a378, sub_46a404, sub_46af0c, sub_46b37c, sub_46b7c4 } from "./crt.js";
 import { sub_408b87 } from "./free_407e51.js";
 import { sub_45e0d0, sub_45eab1, sub_45f400, sub_45f416 } from "./free_45dff0.js";
@@ -186,7 +185,7 @@ export function sub_45a320(arg1, s0, s1) {
   const len = (esi.field_0x8[2 + di] << 24) >> 24;
   // 0x45a387..0x45a391: push ecx; push [ebp-0x4]+0xb (C this+0xb+di = field_0x8 + 3+di); ecx = ebx; call sub_443150
   // (called even when ebx is NULL, as in the original)
-  sub_443150(ebx, esi.field_0x8.subarray(3 + di), len);
+  ebx.setPayloadBytes(esi.field_0x8.subarray(3 + di), len);
   // 0x45a396: add esp, 0x14 (sscanf 4 slots + strlen 1 slot)
   return ebx;                                        // 0x45a399..0x45a3a1: mov eax, ebx; ret 0x8
 }
@@ -429,7 +428,7 @@ export function sub_45c2f8(arg1, s0) {
   const var_104 = arg1;                              // 0x45c301: mov [ebp-0x104], ecx
   const var_100 = new Int8Array(0x100);              // [ebp-0x100]: stack char[0x100] (uninitialised in the original)
   // 0x45c307..0x45c311: lea eax, [ebp-0x100]; push eax; ecx = [ebp+0x8]; call sub_43f5f0
-  let eax = sub_43f5f0(s0, var_100);
+  let eax = s0.readMsg0bText(var_100);
   if (eax !== 0) {                                   // 0x45c316..0x45c318: test eax, eax; je 0x45c342
     // 0x45c31a..0x45c32b: push [ebp-0x104]+8; push &[ebp-0x100]; call sub_4691c0; add esp, 8
     eax = sub_4691c0(var_100, var_104.field_0x8);
@@ -547,7 +546,7 @@ export function sub_45dd50(arg1, s0) {
   const var_4 = ebx.field_0xb0;                      // 0x45de7f..0x45de85: lea ecx, [ebx+0xb0]; mov [ebp-0x4], ecx
   // 0x45de62..0x45de88: push h; push 2; push w; push [0x48e3ec]; push [0x48e3e8]; push 0x4f; call sub_4068a6
   var_4.initLayout(0x4f, ro_i32(0x48e3e8), ro_i32(0x48e3ec), w, 2, h);
-  sub_418fc0(var_4, 0);                              // 0x45de8d..0x45de92: push 0; ecx = [ebp-4]; call sub_418fc0
+  var_4.setScrollWhenFull(0);                              // 0x45de8d..0x45de92: push 0; ecx = [ebp-4]; call sub_418fc0
   var_4.setText(0x48e408);                       // 0x45de97..0x45de9f: push 0x48e408 (image string, empty); call sub_406960
   var_4.setFocused(1);                              // 0x45dea4..0x45dea9: push 1; call sub_4072e0
   var_4.setNextWidget(var_4);                          // 0x45deae..0x45deb4: push eax; ecx = eax (= [ebp-4]); call sub_418fe0

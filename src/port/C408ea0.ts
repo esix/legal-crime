@@ -344,21 +344,22 @@ export class C408ea0 {
       this.field_0xc = esi;                              // 0x4093e8..0x4093eb: eax = [ebp-0x4]; mov [eax+0xc], esi
       return this;                                       // 0x4093ee..0x4093f4: eax = this
     }
+
+    // Port of sub_4093f7 — PseudoC-result/sub_4093f7.c; ghidra fcn.004093f7.c; disasm 0x4093f7
+    // Restore surfaces. __thiscall: ecx = this (@0x4093fc), plain `ret` (0x409427). No NULL checks on the surfaces.
+    /** Restores both DirectDraw surfaces and reloads the bitmaps when both succeed. */
+    restoreSurfaces(): any {
+      let ecx: any = this.field_0x0;                            // 0x4093fe: mov ecx, [ebx]
+      // 0x409400..0x409403: push ecx; mov ecx, [ecx]; call [ecx+0x6c] (IDirectDrawSurface::IsLost)
+      let esi: any = ecx.vt6c();                    // 0x409406: mov esi, eax
+      if (esi === 0) {                                    // 0x409408..0x40940a: test esi, esi; jne 0x409422
+        ecx = this.field_0x4;                              // 0x40940c: mov ecx, [ebx+0x4]
+        esi = ecx.vt6c();                      // 0x40940f..0x409415: push ecx; call [[ecx]+0x6c]; mov esi, eax
+        if (esi === 0) {                                  // 0x409417..0x409419: test esi, esi; jne 0x409422
+          this.loadSurfaces();                                // 0x40941b..0x40941d: mov ecx, ebx; call sub_408f86
+        }
+      }
+      return esi;                                         // 0x409422: mov eax, esi
+    }
 }
 
-// Port of sub_4093f7 — PseudoC-result/sub_4093f7.c; ghidra fcn.004093f7.c; disasm 0x4093f7
-// Restore surfaces. __thiscall: ecx = this (@0x4093fc), plain `ret` (0x409427). No NULL checks on the surfaces.
-export function sub_4093f7(arg1: any) {
-  const ebx = arg1;                                   // 0x4093fc: mov ebx, ecx
-  let ecx: any = ebx.field_0x0;                            // 0x4093fe: mov ecx, [ebx]
-  // 0x409400..0x409403: push ecx; mov ecx, [ecx]; call [ecx+0x6c] (IDirectDrawSurface::IsLost)
-  let esi: any = ecx.vt6c();                    // 0x409406: mov esi, eax
-  if (esi === 0) {                                    // 0x409408..0x40940a: test esi, esi; jne 0x409422
-    ecx = ebx.field_0x4;                              // 0x40940c: mov ecx, [ebx+0x4]
-    esi = ecx.vt6c();                      // 0x40940f..0x409415: push ecx; call [[ecx]+0x6c]; mov esi, eax
-    if (esi === 0) {                                  // 0x409417..0x409419: test esi, esi; jne 0x409422
-      ebx.loadSurfaces();                                // 0x40941b..0x40941d: mov ecx, ebx; call sub_408f86
-    }
-  }
-  return esi;                                         // 0x409422: mov eax, esi
-}

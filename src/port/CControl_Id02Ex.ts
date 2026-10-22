@@ -5,7 +5,7 @@
 // <imports>
 import { zeroInit } from "../runtime/layouts.js";
 import { localRef } from "../runtime/mem.js";
-import { CControl_Id02, setClass, sub_43b626 } from "./classes.ts";
+import { CControl_Id02, setClass } from "./classes.ts";
 import { sub_46a378 } from "./crt.js";
 import { sub_408ca0 } from "./free_407e51.js";
 // </imports>
@@ -82,7 +82,7 @@ export class CControl_Id02Ex extends CControl_Id02 {
       //                     reads `word [ebp+8]` @0x444a29); call sub_408ca0 (cdecl); add esp, 4
       const eax_1 = sub_408ca0(this.field_0x10);
       if ((eax_1 & 0xffff) !== 0) {           // 0x40444f..0x404452: test ax, ax; je 0x40445d
-        sub_43b626(this.field_0x8, esi);      // 0x404454..0x404458: push esi; ecx = [ebx+8]; call sub_43b626 (ret 4)
+        this.field_0x8.schedulePlayerTimeoutCommand(esi);      // 0x404454..0x404458: push esi; ecx = [ebx+8]; call sub_43b626 (ret 4)
       }
       esi.setName(this.field_0x13); // 0x40445d..0x404465: lea ecx,[ebx+0x13]; push ecx; ecx = esi; call [vt+0x78]
       // 0x404468..0x40446f: push dword [ebx+0x7e] (int16 widened push reading 2 bytes past the 0x80-byte object;

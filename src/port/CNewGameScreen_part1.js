@@ -24,7 +24,6 @@ import { ro_i32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { fieldPtr, lo16u, ult } from "../runtime/mem.js";
 import { CreatePalette, DeleteObject, GetNearestPaletteIndex } from "../runtime/win32.js";
-import { sub_418fc0, sub_4268d0, sub_4268f0 } from "./classes.ts";
 import { sub_46956c, sub_46a378, sub_46af0c } from "./crt.js";
 import { sub_407830, sub_407ce7 } from "./free_402000.js";
 import { sub_419040 } from "./free_4167a0.js";
@@ -93,7 +92,7 @@ export function sub_424360(arg1) {
     const var_28 = esi.field_0xb0;                    // 0x4243f9..0x4243ff: lea ecx, [esi+0xb0]; mov [ebp-0x28], ecx
     var_28.setMaxValue(4);                            // 0x4243f7..0x424402: push 0x4; call sub_418f40
     const eax_1 = G.data_477994.getConfig();          // 0x424407..0x42440d: ecx = [0x477994]; call sub_414b40
-    const eax_2 = sub_4268d0(eax_1);                  // 0x424412..0x424414: mov ecx, eax; call sub_4268d0
+    const eax_2 = eax_1.getNewGameOption();                  // 0x424412..0x424414: mov ecx, eax; call sub_4268d0
     var_28.setValue(eax_2);                        // 0x424419..0x42441d: push eax; ecx = [ebp-0x28]; call sub_418f60
   }
   // 0x424422..0x424445: push 0; push [0x480ce8]; push [0x480ce4]; push [0x480ce0]; push [0x480cdc];
@@ -110,7 +109,7 @@ export function sub_424360(arg1) {
   const var_20 = esi.field_0x10;                      // 0x42449e..0x4244a1: lea ecx, [esi+0x10]; mov [ebp-0x20], ecx
   var_20.setMaxValue(0x14);                           // 0x42449c..0x4244a4: push 0x14; call sub_418f40
   var_20.setValue(0x14);                           // 0x4244a9..0x4244ae: push 0x14; call sub_418f60
-  sub_4268f0(var_20, 2);                              // 0x4244b3..0x4244b8: push 0x2; call sub_4268f0
+  var_20.setMinValue(2);                              // 0x4244b3..0x4244b8: push 0x2; call sub_4268f0
   // 0x4244bd..0x4244da: push 0; push [0x480ca8]; push [0x480ca4]; push [0x480ca0]; push [0x480c9c]; call sub_406d24
   var_20.setBarRect(ro_i32(0x480c9c), ro_i32(0x480ca0), ro_i32(0x480ca4), ro_i32(0x480ca8), 0);
   // 0x4244df..0x4244f6: push 0x164; push 0xa0; push 0x150; push 0x8c; call sub_406db0
@@ -165,7 +164,7 @@ export function sub_424360(arg1) {
   const var_10 = esi.field_0x290;
   var_10.initLayout(0x28, ro_i32(0x480cac), ro_i32(0x480cb0), (ro_i32(0x480cb4) - ro_i32(0x480cac)) | 0, 0x66,
     (ro_i32(0x480cb8) - ro_i32(0x480cb0)) | 0);
-  sub_418fc0(var_10, 1);                              // 0x424719..0x42471e: push 0x1; ecx = [ebp-0x10]; call sub_418fc0
+  var_10.setScrollWhenFull(1);                              // 0x424719..0x42471e: push 0x1; ecx = [ebp-0x10]; call sub_418fc0
   var_10.setText(0x480d9c);                       // 0x424723..0x42472b: push 0x480d9c ("", _globals.md 0x480d9c); call sub_406960
   var_10.setFocused(1);                              // 0x424730..0x424735: push 0x1; call sub_4072e0
   const var_c = esi.field_0x4c0;                      // 0x42473a..0x424744: lea eax, [esi+0x4c0]; mov [ebp-0xc], eax
@@ -199,7 +198,7 @@ export function sub_424360(arg1) {
   //                     lea ecx, [esi+0x4c0]; mov [ebp-0x8], ecx; call sub_4068a6
   const var_8 = esi.field_0x4c0;
   var_8.initLayout(0x26, 0xb7, 0x1eb, 0x24e, 0x66, 0x18);
-  sub_418fc0(var_8, 0);                               // 0x424822..0x424827: push 0x0; ecx = [ebp-0x8]; call sub_418fc0
+  var_8.setScrollWhenFull(0);                               // 0x424822..0x424827: push 0x0; ecx = [ebp-0x8]; call sub_418fc0
   var_8.setText(0x480d9c);                        // 0x42482c..0x424834: push 0x480d9c (""); call sub_406960
   var_8.setFocused(0);                               // 0x424839..0x42483e: push 0x0; call sub_4072e0
   const var_4 = esi.field_0x290;                      // 0x424843..0x42484d: lea eax, [esi+0x290]; mov [ebp-0x4], eax

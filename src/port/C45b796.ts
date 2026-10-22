@@ -12,7 +12,6 @@ import { G } from "../runtime/globals.js";
 import { ro_i32, ro_u16 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { lo16u, localRef, ult } from "../runtime/mem.js";
-import { sub_45c2a0 } from "./classes.ts";
 import { sub_46a378 } from "./crt.js";
 import { sub_407830, sub_407ce7, sub_407d14 } from "./free_402000.js";
 import { sub_419290, sub_41a648 } from "./free_4167a0.js";
@@ -367,7 +366,7 @@ export class C45b796 {
                 // 0x45be81..0x45be98: push 0x1; ecx = ebx; call sub_45c2a0 (0 slots, caller cleanup: the 1 stays);
                 //                     push eax; ecx = this; push dword [ecx+0x8]; ecx = esi; call sub_432aa0; mov esi, eax
                 // Stack-sharing (§7a; _abi.md §8 row sub_45bd30 0x45be93): sub_432aa0 slots = ([this+0x8], eax, 1).
-                const eax_1 = sub_45c2a0(ebx);
+                const eax_1 = ebx.getAllianceIconPlayer();
                 esi = esi.initCommandId37(this.field_0x8, eax_1, 1);
               }
               edi = esi;                                  // 0x45be9a: mov edi, esi
@@ -380,7 +379,7 @@ export class C45b796 {
                 // 0x45beb2..0x45bec9: push 0x2; ecx = ebx; call sub_45c2a0 (0 slots, caller cleanup: the 2 stays);
                 //                     push eax; ecx = this; push dword [ecx+0x8]; ecx = esi; call sub_432aa0; mov esi, eax
                 // Stack-sharing (§7a; _abi.md §8 row sub_45bd30 0x45bec4): sub_432aa0 slots = ([this+0x8], eax, 2).
-                const eax_2 = sub_45c2a0(ebx);
+                const eax_2 = ebx.getAllianceIconPlayer();
                 esi = esi.initCommandId37(this.field_0x8, eax_2, 2);
               }
               edi = esi;                                  // 0x45becb: mov edi, esi
@@ -594,18 +593,19 @@ export class C45b796 {
       }
       return eax;                                         // 0x45c1da..0x45c1e0: ret 8
     }
+
+    // Port of sub_45c1e3 — PseudoC-result/sub_45c1e3.c; ghidra fcn.0045c1e3.c; disasm 0x45c1e3
+    // __thiscall: ecx = this (@0x45c1e8), plain `ret` (0x45c204). Restores the surface; if Restore succeeded (0),
+    // reloads the bitmap via sub_45ba00. Returns the Restore result.
+    /** Restores the window surface and reloads its bitmap on success. */
+    restoreSurface(): any {
+      const ecx = this.field_0x0;                          // 0x45c1ea: mov ecx, [ebx]
+      // 0x45c1ec..0x45c1ef: push ecx; mov ecx, [ecx]; call [ecx+0x6c] (IDirectDrawSurface::Restore)
+      const esi = ecx.restore();                  // 0x45c1f2: mov esi, eax
+      if (esi === 0) {                                    // 0x45c1f4..0x45c1f6: test esi, esi; jne 0x45c1ff
+        this.loadSurface();                                  // 0x45c1f8..0x45c1fa: ecx = ebx; call sub_45ba00
+      }
+      return esi;                                         // 0x45c1ff: mov eax, esi
+    }
 }
 
-// Port of sub_45c1e3 — PseudoC-result/sub_45c1e3.c; ghidra fcn.0045c1e3.c; disasm 0x45c1e3
-// __thiscall: ecx = this (@0x45c1e8), plain `ret` (0x45c204). Restores the surface; if Restore succeeded (0),
-// reloads the bitmap via sub_45ba00. Returns the Restore result.
-export function sub_45c1e3(arg1: any) {
-  const ebx = arg1;                                   // 0x45c1e8: mov ebx, ecx
-  const ecx = ebx.field_0x0;                          // 0x45c1ea: mov ecx, [ebx]
-  // 0x45c1ec..0x45c1ef: push ecx; mov ecx, [ecx]; call [ecx+0x6c] (IDirectDrawSurface::Restore)
-  const esi = ecx.restore();                  // 0x45c1f2: mov esi, eax
-  if (esi === 0) {                                    // 0x45c1f4..0x45c1f6: test esi, esi; jne 0x45c1ff
-    ebx.loadSurface();                                  // 0x45c1f8..0x45c1fa: ecx = ebx; call sub_45ba00
-  }
-  return esi;                                         // 0x45c1ff: mov eax, esi
-}

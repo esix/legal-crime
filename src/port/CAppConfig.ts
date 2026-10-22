@@ -484,6 +484,135 @@ export class CAppConfig {
       this.field_0x3bc = episode | 0;           // 0x43ddba..0x43ddbd: ecx = this; mov [ecx+0x3bc], eax
       return episode;                           // eax = [ebp+8]
     }
+
+    // Port of sub_405ef0 — PseudoC-result/sub_405ef0.c; ghidra fcn.00405ef0.c; disasm 0x405ef0
+    // __thiscall (ecx = this), 1 stack slot (ret 4). Setter of field_0x34c, accepted range 0..0xf.
+    /** Sets the sound volume (+0x34c) if it is within 0..15. */
+    setSoundVolume(volume: any): any {
+      // 0x405efa..0x405f01: test edx, edx; js 0x405f0c; cmp edx, 0x10; jge 0x405f0c (signed)
+      if (volume < 0 || volume >= 0x10) {
+        return;                             // eax not set: original returns caller's stale eax
+      }
+      this.field_0x34c = volume | 0;           // 0x405f03..0x405f06: eax = this; mov [eax+0x34c], edx
+      return this;                          // eax = this (0x405f03)
+    }
+
+    // Port of sub_405f64 — PseudoC-result/sub_405f64.c; ghidra fcn.00405f64.c; disasm 0x405f64
+    // __thiscall (ecx = this), 1 stack slot (ret 4). Setter of field_0x18, accepted range 0..0xc8.
+    /** Sets the view inset value (+0x18) if it is within 0..200. */
+    setViewInset(inset: any): any {
+      // 0x405f6e..0x405f78: test edx, edx; js 0x405f80; cmp edx, 0xc8; jg 0x405f80 (signed)
+      if (inset < 0 || inset > 0xc8) {
+        return;                             // eax not set: original returns caller's stale eax
+      }
+      this.field_0x18 = inset | 0;            // 0x405f7a..0x405f7d: eax = this; mov [eax+0x18], edx
+      return this;                          // eax = this (0x405f7a)
+    }
+
+    // Port of sub_405f86 — PseudoC-result/sub_405f86.c; ghidra fcn.00405f86.c; disasm 0x405f86
+    // __thiscall (ecx = this), 1 stack slot (ret 4). Setter of field_0x350, accepted range 0..0xf.
+    /** Sets the music volume (+0x350) if it is within 0..15. */
+    setMusicVolume(volume: any): any {
+      // 0x405f90..0x405f97: test edx, edx; js 0x405fa2; cmp edx, 0x10; jge 0x405fa2 (signed)
+      if (volume < 0 || volume >= 0x10) {
+        return;                             // eax not set: original returns caller's stale eax
+      }
+      this.field_0x350 = volume | 0;           // 0x405f99..0x405f9c: eax = this; mov [eax+0x350], edx
+      return this;                          // eax = this (0x405f99)
+    }
+
+    // Port of sub_405fa8 — PseudoC-result/sub_405fa8.c; ghidra fcn.00405fa8.c; disasm 0x405fa8
+    // __thiscall (ecx = this), 1 stack slot (ret 4). Setter of field_0x14, accepted range 1..4.
+    /** Sets the saved new-game slider option (+0x14) if it is within 1..4. */
+    setNewGameOption(value: any): any {
+      // 0x405fb2..0x405fb9: test edx, edx; jle 0x405fc1; cmp edx, 5; jge 0x405fc1 (signed)
+      if (value <= 0 || value >= 5) {
+        return;                             // eax not set: original returns caller's stale eax
+      }
+      this.field_0x14 = value | 0;            // 0x405fbb..0x405fbe: eax = this; mov [eax+0x14], edx
+      return this;                          // eax = this (0x405fbb)
+    }
+
+    // Port of sub_41efb0 — PseudoC-result/sub_41efb0.c; ghidra fcn.0041efb0.c; disasm 0x41efb0
+    // __thiscall (ecx = this), plain ret. ax-only return: mov ax, word [this+0x410] (upper eax bits = upper
+    // bits of `this`; no extension in the callee).
+    /** Returns the 16-bit server port word at +0x410 (default 0x31d9). */
+    getServerPort(): any {
+      return this.field_0x410;              // 0x41efb7..0x41efba: eax = this; mov ax, word [eax+0x410]
+    }
+
+    // Port of sub_41efd0 — PseudoC-result/sub_41efd0.c; ghidra fcn.0041efd0.c; disasm 0x41efd0
+    // __thiscall (ecx = this), plain ret. Returns &this->field_0x3c0 (char[0x50]).
+    /** Returns the configured host address string buffer at +0x3c0. */
+    getHostAddress(): any {
+      return this.field_0x3c0;              // 0x41efd7..0x41efda: eax = this; add eax, 0x3c0
+    }
+
+    // Port of sub_41f010 — PseudoC-result/sub_41f010.c; ghidra fcn.0041f010.c; disasm 0x41f010
+    // __thiscall (ecx = this), 1 stack slot (ret 4): arg2 = index. Returns dword [this+0x354+4*i] (i > 5 → i = 0).
+    /** Returns comm tuning value index (0..5, >5 -> 0) from the int array at +0x354. */
+    getCommSetting(index: any): any {
+      let edx: any = index;                       // 0x41f017: mov edx, [ebp+8]
+      if (!(edx <= 5)) {                    // 0x41f01a..0x41f01d: cmp edx, 5; jle 0x41f021 (signed)
+        edx = 0;                            // 0x41f01f: xor edx, edx
+      }
+      // 0x41f021..0x41f024: eax = this; mov eax, dword [eax+4*edx+0x354]
+      if (edx === 5) {
+        // CApp.md §4.1 overlap: i = 5 reads bytes +0x368..+0x36b (field_0x368[0..3]) as a little-endian dword (§12b).
+        return rd32(this.field_0x368, 0);
+      }
+      // UNVERIFIED: a negative index reads before field_0x354 (fields +0x350, +0x34c, ...); ported literally as
+      // arr[idx]. All known callers (0x41ce0e..0x41cfdb) pass constants 0..4.
+      return this.field_0x354[edx];
+    }
+
+    // Port of sub_4268d0 — PseudoC-result/sub_4268d0.c; ghidra fcn.004268d0.c; disasm 0x4268d0
+    // __thiscall (ecx = this), plain ret. Getter of field_0x14.
+    /** Returns the saved new-game slider option at +0x14 (1..4). */
+    getNewGameOption(): any {
+      return this.field_0x14;               // 0x4268d7..0x4268da: mov eax, [eax+0x14]
+    }
+
+    // Port of sub_436c50 — PseudoC-result/sub_436c50.c; ghidra fcn.00436c50.c; disasm 0x436c50
+    // __thiscall (ecx = this), plain ret. Returns &this->field_0x368 (char[0x50]).
+    /** Returns the LOCAL address string buffer at +0x368. */
+    getLocalAddress(): any {
+      return this.field_0x368;              // 0x436c57..0x436c5a: eax = this; add eax, 0x368
+    }
+
+    // Port of sub_442170 — PseudoC-result/sub_442170.c; ghidra fcn.00442170.c; disasm 0x442170
+    // __thiscall (ecx = this), 1 stack slot (ret 4): arg2 = index. ax-only return: mov ax, word [this+2*i+0x412]
+    // (upper eax bits = upper bits of the index; the callers @0x43f53d..0x43f576 use only ax via sub_472c6e).
+    /** Returns the 16-bit usage counter at +0x412 for the given index (no bound check). */
+    getUsageCounter(index: any): any {
+      // UNVERIFIED: no bound check in the original; i >= 4 would read field_0x41a / beyond, i < 0 before the
+      // array. Ported literally as arr[idx]. All known callers pass constants 0..3.
+      return this.field_0x412[index];        // 0x442177..0x44217d: eax = i; ecx = this; mov ax, word [ecx+2*eax+0x412]
+    }
+
+    // Port of sub_442190 — PseudoC-result/sub_442190.c; ghidra fcn.00442190.c; disasm 0x442190
+    // Getter of field_0x33c (count of initialised server-address rows, CApp.md §4). __thiscall (ecx = this),
+    // no stack slots (plain ret 0x4421a3). _abi.json: params [ecx], returns eax.
+    /** Returns the number of initialised server address rows (+0x33c). */
+    getServerAddressCount(): any {
+      // 0x442194..0x442197: mov [ebp-4], ecx; mov eax, [ebp-4]
+      // 0x44219a: mov eax, dword ptr [eax+0x33c]  (32-bit load, no extension)
+      return this.field_0x33c;               // 0x4421a0..0x4421a3: mov esp, ebp; pop ebp; ret
+    }
+
+    // Port of sub_4421b0 — PseudoC-result/sub_4421b0.c; ghidra fcn.004421b0.c; disasm 0x4421b0
+    // Returns &this->field_0x1c[s0] (char[0x50] row; no bound check). __thiscall (ecx = this), one stack slot
+    // (ret 0x4 @0x4421c6). _abi.json: params [ecx, s0], returns eax.
+    /** Returns the server address string row at the given index of the +0x1c table. */
+    getServerAddress(index: any): any {
+      // 0x4421b4: mov [ebp-4], ecx
+      // 0x4421b7..0x4421c0: eax = [ebp+8]; imul eax, eax, 0x50; add eax, [ebp-4]; add eax, 0x1c
+      // UNVERIFIED: the original performs no bound check; s0 outside 0..9 yields an address outside field_0x1c
+      // (past +0x33b or before +0x1c), which cannot be represented here; per §12b an unrepresentable pointer throws
+      // instead of yielding undefined. Row count 10 = _layouts.json CAppConfig 0x1c "count": 10.
+      if (index < 0 || index >= 10) throw new Error('sub_4421b0: row index ' + index + ' outside field_0x1c (UNVERIFIED)');
+      return this.field_0x1c[index];           // 0x4421c3..0x4421c6: mov esp, ebp; pop ebp; ret 0x4
+    }
 }
 
 function spill16Ref(loArr: any, loIdx: any, hiArr: any, hiIdx: any) {
@@ -503,123 +632,3 @@ function bufDwordRef(buf: any) {
   };
 }
 
-// Port of sub_405ef0 — PseudoC-result/sub_405ef0.c; ghidra fcn.00405ef0.c; disasm 0x405ef0
-// __thiscall (ecx = this), 1 stack slot (ret 4). Setter of field_0x34c, accepted range 0..0xf.
-export function sub_405ef0(arg1: any, arg2: any) {
-  const edx = arg2;                     // 0x405ef7: mov edx, [ebp+8]
-  // 0x405efa..0x405f01: test edx, edx; js 0x405f0c; cmp edx, 0x10; jge 0x405f0c (signed)
-  if (edx < 0 || edx >= 0x10) {
-    return;                             // eax not set: original returns caller's stale eax
-  }
-  arg1.field_0x34c = edx | 0;           // 0x405f03..0x405f06: eax = this; mov [eax+0x34c], edx
-  return arg1;                          // eax = this (0x405f03)
-}
-
-// Port of sub_405f64 — PseudoC-result/sub_405f64.c; ghidra fcn.00405f64.c; disasm 0x405f64
-// __thiscall (ecx = this), 1 stack slot (ret 4). Setter of field_0x18, accepted range 0..0xc8.
-export function sub_405f64(arg1: any, arg2: any) {
-  const edx = arg2;                     // 0x405f6b: mov edx, [ebp+8]
-  // 0x405f6e..0x405f78: test edx, edx; js 0x405f80; cmp edx, 0xc8; jg 0x405f80 (signed)
-  if (edx < 0 || edx > 0xc8) {
-    return;                             // eax not set: original returns caller's stale eax
-  }
-  arg1.field_0x18 = edx | 0;            // 0x405f7a..0x405f7d: eax = this; mov [eax+0x18], edx
-  return arg1;                          // eax = this (0x405f7a)
-}
-
-// Port of sub_405f86 — PseudoC-result/sub_405f86.c; ghidra fcn.00405f86.c; disasm 0x405f86
-// __thiscall (ecx = this), 1 stack slot (ret 4). Setter of field_0x350, accepted range 0..0xf.
-export function sub_405f86(arg1: any, arg2: any) {
-  const edx = arg2;                     // 0x405f8d: mov edx, [ebp+8]
-  // 0x405f90..0x405f97: test edx, edx; js 0x405fa2; cmp edx, 0x10; jge 0x405fa2 (signed)
-  if (edx < 0 || edx >= 0x10) {
-    return;                             // eax not set: original returns caller's stale eax
-  }
-  arg1.field_0x350 = edx | 0;           // 0x405f99..0x405f9c: eax = this; mov [eax+0x350], edx
-  return arg1;                          // eax = this (0x405f99)
-}
-
-// Port of sub_405fa8 — PseudoC-result/sub_405fa8.c; ghidra fcn.00405fa8.c; disasm 0x405fa8
-// __thiscall (ecx = this), 1 stack slot (ret 4). Setter of field_0x14, accepted range 1..4.
-export function sub_405fa8(arg1: any, arg2: any) {
-  const edx = arg2;                     // 0x405faf: mov edx, [ebp+8]
-  // 0x405fb2..0x405fb9: test edx, edx; jle 0x405fc1; cmp edx, 5; jge 0x405fc1 (signed)
-  if (edx <= 0 || edx >= 5) {
-    return;                             // eax not set: original returns caller's stale eax
-  }
-  arg1.field_0x14 = edx | 0;            // 0x405fbb..0x405fbe: eax = this; mov [eax+0x14], edx
-  return arg1;                          // eax = this (0x405fbb)
-}
-
-// Port of sub_41efb0 — PseudoC-result/sub_41efb0.c; ghidra fcn.0041efb0.c; disasm 0x41efb0
-// __thiscall (ecx = this), plain ret. ax-only return: mov ax, word [this+0x410] (upper eax bits = upper
-// bits of `this`; no extension in the callee).
-export function sub_41efb0(arg1: any) {
-  return arg1.field_0x410;              // 0x41efb7..0x41efba: eax = this; mov ax, word [eax+0x410]
-}
-
-// Port of sub_41efd0 — PseudoC-result/sub_41efd0.c; ghidra fcn.0041efd0.c; disasm 0x41efd0
-// __thiscall (ecx = this), plain ret. Returns &this->field_0x3c0 (char[0x50]).
-export function sub_41efd0(arg1: any) {
-  return arg1.field_0x3c0;              // 0x41efd7..0x41efda: eax = this; add eax, 0x3c0
-}
-
-// Port of sub_41f010 — PseudoC-result/sub_41f010.c; ghidra fcn.0041f010.c; disasm 0x41f010
-// __thiscall (ecx = this), 1 stack slot (ret 4): arg2 = index. Returns dword [this+0x354+4*i] (i > 5 → i = 0).
-export function sub_41f010(arg1: any, arg2: any) {
-  let edx: any = arg2;                       // 0x41f017: mov edx, [ebp+8]
-  if (!(edx <= 5)) {                    // 0x41f01a..0x41f01d: cmp edx, 5; jle 0x41f021 (signed)
-    edx = 0;                            // 0x41f01f: xor edx, edx
-  }
-  // 0x41f021..0x41f024: eax = this; mov eax, dword [eax+4*edx+0x354]
-  if (edx === 5) {
-    // CApp.md §4.1 overlap: i = 5 reads bytes +0x368..+0x36b (field_0x368[0..3]) as a little-endian dword (§12b).
-    return rd32(arg1.field_0x368, 0);
-  }
-  // UNVERIFIED: a negative index reads before field_0x354 (fields +0x350, +0x34c, ...); ported literally as
-  // arr[idx]. All known callers (0x41ce0e..0x41cfdb) pass constants 0..4.
-  return arg1.field_0x354[edx];
-}
-
-// Port of sub_4268d0 — PseudoC-result/sub_4268d0.c; ghidra fcn.004268d0.c; disasm 0x4268d0
-// __thiscall (ecx = this), plain ret. Getter of field_0x14.
-export function sub_4268d0(arg1: any) {
-  return arg1.field_0x14;               // 0x4268d7..0x4268da: mov eax, [eax+0x14]
-}
-
-// Port of sub_436c50 — PseudoC-result/sub_436c50.c; ghidra fcn.00436c50.c; disasm 0x436c50
-// __thiscall (ecx = this), plain ret. Returns &this->field_0x368 (char[0x50]).
-export function sub_436c50(arg1: any) {
-  return arg1.field_0x368;              // 0x436c57..0x436c5a: eax = this; add eax, 0x368
-}
-
-// Port of sub_442170 — PseudoC-result/sub_442170.c; ghidra fcn.00442170.c; disasm 0x442170
-// __thiscall (ecx = this), 1 stack slot (ret 4): arg2 = index. ax-only return: mov ax, word [this+2*i+0x412]
-// (upper eax bits = upper bits of the index; the callers @0x43f53d..0x43f576 use only ax via sub_472c6e).
-export function sub_442170(arg1: any, arg2: any) {
-  // UNVERIFIED: no bound check in the original; i >= 4 would read field_0x41a / beyond, i < 0 before the
-  // array. Ported literally as arr[idx]. All known callers pass constants 0..3.
-  return arg1.field_0x412[arg2];        // 0x442177..0x44217d: eax = i; ecx = this; mov ax, word [ecx+2*eax+0x412]
-}
-
-// Port of sub_442190 — PseudoC-result/sub_442190.c; ghidra fcn.00442190.c; disasm 0x442190
-// Getter of field_0x33c (count of initialised server-address rows, CApp.md §4). __thiscall (ecx = this),
-// no stack slots (plain ret 0x4421a3). _abi.json: params [ecx], returns eax.
-export function sub_442190(ecx: any) {
-  // 0x442194..0x442197: mov [ebp-4], ecx; mov eax, [ebp-4]
-  // 0x44219a: mov eax, dword ptr [eax+0x33c]  (32-bit load, no extension)
-  return ecx.field_0x33c;               // 0x4421a0..0x4421a3: mov esp, ebp; pop ebp; ret
-}
-
-// Port of sub_4421b0 — PseudoC-result/sub_4421b0.c; ghidra fcn.004421b0.c; disasm 0x4421b0
-// Returns &this->field_0x1c[s0] (char[0x50] row; no bound check). __thiscall (ecx = this), one stack slot
-// (ret 0x4 @0x4421c6). _abi.json: params [ecx, s0], returns eax.
-export function sub_4421b0(ecx: any, s0: any) {
-  // 0x4421b4: mov [ebp-4], ecx
-  // 0x4421b7..0x4421c0: eax = [ebp+8]; imul eax, eax, 0x50; add eax, [ebp-4]; add eax, 0x1c
-  // UNVERIFIED: the original performs no bound check; s0 outside 0..9 yields an address outside field_0x1c
-  // (past +0x33b or before +0x1c), which cannot be represented here; per §12b an unrepresentable pointer throws
-  // instead of yielding undefined. Row count 10 = _layouts.json CAppConfig 0x1c "count": 10.
-  if (s0 < 0 || s0 >= 10) throw new Error('sub_4421b0: row index ' + s0 + ' outside field_0x1c (UNVERIFIED)');
-  return ecx.field_0x1c[s0];           // 0x4421c3..0x4421c6: mov esp, ebp; pop ebp; ret 0x4
-}

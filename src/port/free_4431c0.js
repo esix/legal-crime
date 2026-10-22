@@ -16,7 +16,6 @@
 //    with .set(). char* out-buffers are typed-array views written by index.
 // <imports>
 import { cadd, cbyte, uge } from "../runtime/mem.js";
-import { sub_443fd0 } from "./classes.ts";
 import { sub_46a404, sub_46b340, sub_46c9dc } from "./crt.js";
 // </imports>
 
@@ -27,7 +26,7 @@ export function sub_4431c0(ecx, s0) {
   const edi = ecx;                                  // 0x4431c6: mov edi, ecx
   let esi = 1;                                      // 0x4431c8: mov esi, 0x1
   let ebx = 0;                                      // 0x4431cd: xor ebx, ebx
-  const eax = sub_443fd0(edi);                      // 0x4431cf..0x4431d1: mov ecx, edi; call sub_443fd0
+  const eax = edi.getControlMessageType();                      // 0x4431cf..0x4431d1: mov ecx, edi; call sub_443fd0
   if (eax !== 2) {                                  // 0x4431d6..0x4431d9: cmp eax, 0x2; jne 0x4431ee
     return 0;                                       // 0x4431ee: xor eax, eax; ret 0x4
   }
@@ -63,7 +62,7 @@ export function sub_4431c0(ecx, s0) {
 // sscanf(this+9, "%*d %*ld %d %d\n", s0, s1); returns 1, else 0.
 export function sub_443230(ecx, s0, s1) {
   const var_4 = ecx;                                // 0x443234: mov [ebp-0x4], ecx
-  const eax = sub_443fd0(var_4);                    // 0x443237..0x44323a: mov ecx, [ebp-0x4]; call sub_443fd0
+  const eax = var_4.getControlMessageType();                    // 0x443237..0x44323a: mov ecx, [ebp-0x4]; call sub_443fd0
   if (eax !== 8) {                                  // 0x44323f..0x443242: cmp eax, 0x8; je 0x44324c
     return 0;                                       // 0x443244: xor eax, eax; ret 0x8
   }
@@ -84,7 +83,7 @@ export function sub_443271(ecx, s0, s1, s2, s3, s4, s5) {
   const var_24 = ecx;                               // 0x44327a: mov [ebp-0x24], ecx
   let esi = 1;                                      // 0x44327d: mov esi, 0x1
   let ebx = 0;                                      // 0x443282: xor ebx, ebx
-  let eax = sub_443fd0(var_24);                     // 0x443284..0x443287: mov ecx, [ebp-0x24]; call sub_443fd0
+  let eax = var_24.getControlMessageType();                     // 0x443284..0x443287: mov ecx, [ebp-0x24]; call sub_443fd0
   if (eax !== 4) {                                  // 0x44328c..0x44328f: cmp eax, 0x4; jne 0x443473
     return 0;                                       // 0x443473: xor eax, eax; ret 0x18
   }
@@ -255,7 +254,7 @@ export function sub_443550(ecx, s0, s1, s2) {
   const var_18 = ecx;                               // 0x443559: mov [ebp-0x18], ecx
   let esi = 1;                                      // 0x44355c: mov esi, 0x1
   let ebx = 0;                                      // 0x443561: xor ebx, ebx
-  let eax = sub_443fd0(var_18);                     // 0x443563..0x443566: mov ecx, [ebp-0x18]; call sub_443fd0
+  let eax = var_18.getControlMessageType();                     // 0x443563..0x443566: mov ecx, [ebp-0x18]; call sub_443fd0
   if (eax !== 7) {                                  // 0x44356b..0x44356e: cmp eax, 0x7; jne 0x4436bf
     return 0;                                       // 0x4436bf: xor eax, eax; ret 0xc
   }
@@ -384,7 +383,7 @@ export function sub_443752(ecx, s0, s1) {
   const edi = ecx;                                  // 0x443759: mov edi, ecx
   let esi = 1;                                      // 0x44375b: mov esi, 0x1
   let ebx = 0;                                      // 0x443760: xor ebx, ebx
-  let eax = sub_443fd0(edi);                        // 0x443762..0x443764: mov ecx, edi; call sub_443fd0
+  let eax = edi.getControlMessageType();                        // 0x443762..0x443764: mov ecx, edi; call sub_443fd0
   if (eax !== 0xb) {                                // 0x443769..0x44376c: cmp eax, 0xb; jne 0x4437d4
     return 0;                                       // 0x4437d4: xor eax, eax; ret 0x8
   }
@@ -435,7 +434,7 @@ export function sub_443814(ecx, s0, s1) {
   const edi = ecx;                                  // 0x44381b: mov edi, ecx
   let esi = 1;                                      // 0x44381d: mov esi, 0x1
   let ebx = 0;                                      // 0x443822: xor ebx, ebx
-  let eax = sub_443fd0(edi);                        // 0x443824..0x443826: mov ecx, edi; call sub_443fd0
+  let eax = edi.getControlMessageType();                        // 0x443824..0x443826: mov ecx, edi; call sub_443fd0
   if (eax !== 0xc) {                                // 0x44382b..0x44382e: cmp eax, 0xc; jne 0x443896
     return 0;                                       // 0x443896: xor eax, eax; ret 0x8
   }
@@ -486,7 +485,7 @@ export function sub_4438d6(ecx, s0) {
   const edi = ecx;                                  // 0x4438dc: mov edi, ecx
   let esi = 1;                                      // 0x4438de: mov esi, 0x1
   let ebx = 0;                                      // 0x4438e3: xor ebx, ebx
-  const eax = sub_443fd0(edi);                      // 0x4438e5..0x4438e7: mov ecx, edi; call sub_443fd0
+  const eax = edi.getControlMessageType();                      // 0x4438e5..0x4438e7: mov ecx, edi; call sub_443fd0
   if (eax !== 6) {                                  // 0x4438ec..0x4438ef: cmp eax, 0x6; jne 0x443904
     return 0;                                       // 0x443904: xor eax, eax; ret 0x4
   }
@@ -525,7 +524,7 @@ export function sub_443946(ecx, s0, s1) {
   const var_18 = ecx;                               // 0x44394f: mov [ebp-0x18], ecx
   let esi = 1;                                      // 0x443952: mov esi, 0x1
   let ebx = 0;                                      // 0x443957: xor ebx, ebx
-  const eax = sub_443fd0(var_18);                   // 0x443959..0x44395c: mov ecx, [ebp-0x18]; call sub_443fd0
+  const eax = var_18.getControlMessageType();                   // 0x443959..0x44395c: mov ecx, [ebp-0x18]; call sub_443fd0
   if (eax !== 5) {                                  // 0x443961..0x443964: cmp eax, 0x5; jne 0x443a73
     return 0;                                       // 0x443a73: xor eax, eax; ret 0x8
   }

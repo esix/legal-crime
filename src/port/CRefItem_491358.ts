@@ -51,18 +51,3 @@ export class CRefItem_491358 extends CRefItem {
     }
 }
 
-// Port of sub_463570 — PseudoC-result/sub_463570.c; ghidra fcn.00463570.c; disasm 0x463570
-// Getter. __thiscall (ecx = this), plain `ret`. Returns +0x8.
-export function sub_463570(ecx: any) {
-    const var_4 = ecx;                  // 0x463574: mov [ebp-0x4], ecx
-    return var_4.field_0x8;             // 0x463577..0x46357a: mov eax, [ebp-0x4]; mov eax, [eax+0x8]; 0x463580: ret
-}
-
-// Port of sub_463590 — PseudoC-result/sub_463590.c; ghidra fcn.00463590.c; disasm 0x463590
-// Setter. __thiscall (ecx = this), 1 stack slot (ret 0x4): s0 → +0xc. Returns s0 (eax = [ebp+0x8]).
-export function sub_463590(ecx: any, s0: any) {
-    const var_4 = ecx;                  // 0x463594: mov [ebp-0x4], ecx
-    // 0x463597..0x46359d: mov eax, [ebp+0x8]; mov ecx, [ebp-0x4]; mov [ecx+0xc], eax
-    var_4.field_0xc = s0 | 0;
-    return s0 | 0;                      // eax = [ebp+0x8] (0x463597); 0x4635a3: ret 0x4
-}

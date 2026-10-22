@@ -19,11 +19,7 @@ import { G } from "../runtime/globals.js";
 import { ro_i32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { cbyte, hi16u, localRef } from "../runtime/mem.js";
-import { sub_4420a5 } from "./CCListCommunication_part3.js";
-import { sub_419160, sub_4191e0, sub_436db0, sub_43f5a5, sub_43f643, sub_4421d0, sub_4421f0, sub_45f315, sub_45f350, sub_45fd10, sub_45fd30 } from "./classes.ts";
 import { sub_4691c0, sub_469210, sub_46a378 } from "./crt.js";
-import { sub_408b87 } from "./free_407e51.js";
-import { sub_41f0b0 } from "./free_41bf1c.js";
 import { sub_436dd0 } from "./free_433b20.js";
 // </imports>
 
@@ -60,7 +56,7 @@ export function sub_45f4d0(ecx, s0) {
     let ebx = eax;                                      // 0x45f4e4: mov ebx, eax
     if (ebx !== 0) {                                    // 0x45f4e6..0x45f4e8: test ebx, ebx; jne 0x45f4fd
         for (;;) {
-            eax = sub_45f315(ebx, esi);                 // 0x45f4fd..0x45f500: push esi; mov ecx, ebx; call 0x45f315
+            eax = ebx.matchesAckPacket(esi);                 // 0x45f4fd..0x45f500: push esi; mov ecx, ebx; call 0x45f315
             if (eax !== 0) {                            // 0x45f505..0x45f507: test eax, eax; jne 0x45f51a
                 if (esi !== 0) {                        // 0x45f51a..0x45f51c: test esi, esi; je 0x45f526
                     eax = esi.vt0(1);      // 0x45f51e..0x45f524: push 0x1; mov ecx, esi; call [[esi]] (deleting dtor)
@@ -91,7 +87,7 @@ export function sub_45f540(ecx) {
     let ebx = eax;                                      // 0x45f550: mov ebx, eax
     if (ebx !== 0) {                                    // 0x45f552..0x45f554: test ebx, ebx; je 0x45f56c
         do {
-            sub_45f350(ebx);                            // 0x45f556..0x45f558: mov ecx, ebx; call 0x45f350
+            ebx.resendIfDue();                            // 0x45f556..0x45f558: mov ecx, ebx; call 0x45f350
             eax = esi.navigate(5);                   // 0x45f55d..0x45f561: push 0x5; mov ecx, esi; call 0x41f3c2
             ebx = eax;                                  // 0x45f566: mov ebx, eax
         } while (ebx !== 0);                            // 0x45f568..0x45f56a: test ebx, ebx; jne 0x45f556
@@ -260,7 +256,7 @@ export function sub_45fa40(ecx, s0) {
     const var_64 = new Int8Array(0x50);                 // [ebp-0x64..ebp-0x15]: 0x50-byte stack char buffer (sub esp, 0x64 frame)
     const var_14 = new Int8Array(0xc);                  // [ebp-0x14..ebp-0x9]: 0xc-byte stack char buffer
     // 0x45fa4d..0x45fa5f: push &var_14; push &var_64; push &var_4; push &var_8; mov ecx, esi; call 0x43f643
-    const eax = sub_43f643(esi, var_8, var_4, var_64, var_14);
+    const eax = esi.readMsg3ePlayerInfo(var_8, var_4, var_64, var_14);
     if (eax === 0) {                                    // 0x45fa64..0x45fa66: test eax, eax; je 0x45faae
         return 0;                                       // 0x45faae: xor eax, eax
     }
@@ -318,8 +314,8 @@ export function sub_45fb13(ecx, s0) {
     let found = false;                                  // (control flow: reached 0x45fb80)
     while (ebx !== 0) {                                 // 0x45fb31..0x45fb33 / 0x45fb7a..0x45fb7c: test ebx, ebx
         // 0x45fb4e..0x45fb5e: mov ecx, esi; call 0x436db0; push eax; mov ecx, ebx; call 0x436db0; push eax; call 0x4691c0 (strcmp)
-        const a = sub_436db0(esi);
-        const b = sub_436db0(ebx);
+        const a = esi.getName();
+        const b = ebx.getName();
         eax = sub_4691c0(b, a);
         // 0x45fb63..0x45fb6a: add esp, 0x8; xor ecx, ecx; cmp eax, ecx; jg 0x45fb80 (signed)
         if (eax > 0) {
@@ -412,7 +408,7 @@ export function sub_45fc61(ecx) {
     let eax = esi.navigate(4);                       // 0x45fc68..0x45fc6c: push 0x4; mov ecx, esi; call 0x41f3c2
     let ebx = eax;                                      // 0x45fc71: mov ebx, eax
     while (ebx !== 0) {                                 // 0x45fc73..0x45fc75 / 0x45fcd6..0x45fcd8: test ebx, ebx
-        eax = sub_45fd10(ebx);                          // 0x45fca0..0x45fca2: mov ecx, ebx; call 0x45fd10
+        eax = ebx.isMarkedPresent();                          // 0x45fca0..0x45fca2: mov ecx, ebx; call 0x45fd10
         if (eax === 0) {                                // 0x45fca7..0x45fca9: test eax, eax; jne 0x45fccb
             esi.removeCurrent();                            // 0x45fcab..0x45fcad: mov ecx, esi; call 0x41f670
             if (ebx !== 0) {                            // 0x45fcb2..0x45fcb4: test ebx, ebx; je 0x45fcbe
@@ -430,7 +426,7 @@ export function sub_45fc61(ecx) {
     ebx = eax;                                          // 0x45fc80: mov ebx, eax
     if (ebx !== 0) {                                    // 0x45fc82..0x45fc84: test ebx, ebx; je 0x45fc9c
         do {
-            sub_45fd30(ebx);                            // 0x45fc86..0x45fc88: mov ecx, ebx; call 0x45fd30
+            ebx.clearPresentMark();                            // 0x45fc86..0x45fc88: mov ecx, ebx; call 0x45fd30
             eax = esi.navigate(5);                   // 0x45fc8d..0x45fc91: push 0x5; mov ecx, esi; call 0x41f3c2
             ebx = eax;                                  // 0x45fc96: mov ebx, eax
         } while (ebx !== 0);                            // 0x45fc98..0x45fc9a: test ebx, ebx; jne 0x45fc86
@@ -453,59 +449,6 @@ export function sub_4603a2(s0, s1) {
     return 1;                                           // 0x4603dc: mov eax, 0x1
 }
 
-// Port of sub_4610c8 — PseudoC-result/sub_4610c8.c; ghidra fcn.004610c8.c; disasm 0x4610c8
-// __fastcall (ecx = CRefItem_48e7f4 pending-packet record: +0x8 last send tick, +0xc packet,
-// +0x10 send count). Resends the packet when >2000 ms have passed: builds a CBuffer256 copy and
-// submits it to the app's communication object (sub_419160). Plain ret.
-export function sub_4610c8(ecx) {
-    const esi = ecx;                                    // 0x4610d1: mov esi, ecx
-    let eax = sub_419160(G.data_477994);                // 0x4610d3..0x4610d9: mov ecx, [0x477994]; call 0x419160
-    const edi = eax;                                    // 0x4610de: mov edi, eax
-    if (edi === 0) {                                    // 0x4610e0..0x4610e2: test edi, edi; je 0x461178
-        return eax;                                     // 0x461178..0x46117e: ret
-    }
-    eax = sub_408b87();                                 // 0x4610e8: call 0x408b87 (GetTickCount)
-    const lim = (esi.field_0x8 + 0x7d0) | 0;            // 0x4610ed..0x4610f0: mov ecx, [esi+0x8]; add ecx, 0x7d0
-    if ((eax | 0) <= lim) {                             // 0x4610f6..0x4610f8: cmp eax, ecx; jle 0x461178 (signed)
-        return eax;                                     // 0x461178..0x46117e: ret
-    }
-    let ebx = sub_46a378(0x11c);                        // 0x4610fa..0x461107: push 0x11c; call operator new; mov ebx, eax
-    zeroInit(ebx, 'CBuffer256');                        // decision X2: new memory is zero-filled (ctor sub_43e618, _owners_final.json)
-    eax = ebx;
-    if (ebx !== 0) {                                    // 0x461109..0x46110b: test ebx, ebx; je 0x461116
-        eax = ebx.initBuffer256();                          // 0x46110d..0x46110f: mov ecx, ebx; call 0x43e618
-        ebx = eax;                                      // 0x461114: mov ebx, eax
-    }
-    if (ebx === 0) {                                    // 0x461116..0x461118: test ebx, ebx; je 0x461178
-        return eax;                                     // 0x461178..0x46117e: ret
-    }
-    // 0x46111a..0x46111d: lea ecx, [esi+0xc]; mov [ebp-0x4], ecx (var_4 = &esi->field_0xc, only dereferenced)
-    const a = sub_4421d0(esi.field_0xc);                // 0x461120..0x461122: mov ecx, [ecx]; call 0x4421d0; 0x461127: push eax
-    const b = sub_4421f0(esi.field_0xc);                // 0x461128..0x46112d: mov ecx, [ebp-0x4]; mov ecx, [ecx]; call 0x4421f0; 0x461132: push eax
-    sub_43f5a5(ebx, b, a);                              // 0x461133..0x461135: mov ecx, ebx; call 0x43f5a5
-    const var_14 = new Int8Array(0x10);                 // [ebp-0x14..ebp-0x5]: 16-byte stack buffer (memcpy'd by sub_41f0b0 from the packet's +0x10c)
-    sub_41f0b0(esi.field_0xc, var_14);                  // 0x46113a..0x461143: lea ecx, [ebp-0x14]; push ecx; mov edx, [ebp-0x4]; mov ecx, [edx]; call 0x41f0b0
-    sub_4191e0(ebx, var_14);                            // 0x461148..0x46114e: lea ecx, [ebp-0x14]; push ecx; mov ecx, ebx; call 0x4191e0
-    eax = sub_4420a5(edi, ebx);                         // 0x461153..0x461156: push ebx; mov ecx, edi; call 0x4420a5
-    if (eax === 0) {                                    // 0x46115b..0x46115d: test eax, eax; jne 0x46116d
-        if (ebx !== 0) {                                // 0x46115f..0x461161: test ebx, ebx; je 0x461178
-            eax = ebx.vt0(1);              // 0x461163..0x461169: push 0x1; mov ecx, ebx; call [[ebx]] (deleting dtor)
-        }
-        return eax;                                     // 0x46116b -> 0x461178..0x46117e: ret
-    }
-    eax = sub_408b87();                                 // 0x46116d: call 0x408b87 (GetTickCount)
-    esi.field_0x8 = eax | 0;                            // 0x461172: mov [esi+0x8], eax
-    esi.field_0x10 = (esi.field_0x10 + 1) | 0;          // 0x461175: inc dword [esi+0x10]
-    return eax;                                         // 0x461178..0x46117e: ret
-}
-
-// Port of sub_4614f0 — PseudoC-result/sub_4614f0.c; ghidra fcn.004614f0.c; disasm 0x4614f0
-// __fastcall getter: CRefItem_48e7f4 +0x10 (send count; caller sub_461350 0x46149c compares with 5).
-export function sub_4614f0(ecx) {
-    // 0x4614f4..0x4614fa: mov [ebp-0x4], ecx; mov eax, [ebp-0x4]; mov eax, [eax+0x10]
-    return ecx.field_0x10;
-}
-
 // Port of sub_461660 — PseudoC-result/sub_461660.c; ghidra fcn.00461660.c; disasm 0x461660
 // cdecl, no params, plain ret. AI LCG (state 0x491178, Players.md:275): s = s*0x41c64e6d + 0x3039;
 // return hi16(s) & 0x7fff.
@@ -519,26 +462,3 @@ export function sub_461660() {
     return hi16u(G.data_491178) & 0x7fff;
 }
 
-// Port of sub_4643a0 — PseudoC-result/sub_4643a0.c; ghidra fcn.004643a0.c; disasm 0x4643a0
-// __fastcall getter: CRefItem_48d620 +0x118 (16-bit).
-export function sub_4643a0(ecx) {
-    // 0x4643a4..0x4643aa: mov [ebp-0x4], ecx; mov eax, [ebp-0x4]; mov ax, word [eax+0x118]
-    // UNVERIFIED: only ax is written; the upper 16 bits of eax are the high half of the `this` pointer
-    // (not representable). _abi.json lists returns: eax; the caller sub_464213 (0x464236) pushes the full
-    // eax to sub_464160. The stored 16-bit value is returned.
-    return ecx.field_0x118;
-}
-
-// Port of sub_4643c0 — PseudoC-result/sub_4643c0.c; ghidra fcn.004643c0.c; disasm 0x4643c0
-// __fastcall: returns &this->field_0x108 (CRefItem_48d620 16-byte char array, Network.md:1229).
-export function sub_4643c0(ecx) {
-    // 0x4643c4..0x4643ca: mov [ebp-0x4], ecx; mov eax, [ebp-0x4]; add eax, 0x108
-    return ecx.field_0x108;                             // pointer to the start of the embedded array (§12b)
-}
-
-// Port of sub_464440 — PseudoC-result/sub_464440.c; ghidra fcn.00464440.c; disasm 0x464440
-// __fastcall getter: CRefItem_491440 +0x20 (timestamp; caller sub_464307 0x464350 adds 0x927c0).
-export function sub_464440(ecx) {
-    // 0x464444..0x46444a: mov [ebp-0x4], ecx; mov eax, [ebp-0x4]; mov eax, [eax+0x20]
-    return ecx.field_0x20;
-}

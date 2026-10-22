@@ -425,71 +425,71 @@ export class CSoundSlot {
         }
         return var_8;                                       // 0x43a00c: mov eax, [ebp-0x8]
     }
-}
 
-// Port of sub_408810 — PseudoC-result/sub_408810.c; ghidra fcn.00408810.c; disasm 0x408810
-// Restore/reload(IDirectSound*). ecx = this, s0 = IDirectSound* (only tested for 0); `ret 4`.
-// Returns 1 when s0 == 0, 0 on success or when path/buffer is missing, 2..5 on error (Audio.md §5 notes).
-export function sub_408810(ecx: any, s0: any) {
-    const ebx = ecx;                         // 0x408817: mov ebx, ecx
-    if (s0 === 0) {                          // 0x408819..0x40881d: cmp [ebp+8],0; jne 0x40882b
-        return 1;                            // 0x40881f: mov eax, 1; ret 4
-    }
-    if (ebx.field_0x0[0] === 0) {            // 0x40882b..0x40882e: cmp byte [ebx],0; je 0x4088f8
-        return 0;                            // 0x4088f8: xor eax, eax; ret 4
-    }
-    if (ebx.field_0x104 === 0) {             // 0x408834..0x40883b: cmp dword [ebx+0x104],0; je 0x4088f8
-        return 0;                            // 0x4088f8: xor eax, eax; ret 4
-    }
-    let eax: any = ebx.field_0x100;               // 0x408841: mov eax, [ebx+0x100]
-    if (eax) {                               // 0x408847..0x408849: test eax,eax; je 0x40885c
-        GlobalFree(eax);                     // 0x40884b..0x40884c: push eax; call [0x401ef4] (GlobalFree)
-        ebx.field_0x100 = 0;                 // 0x408852: mov dword [ebx+0x100], 0
-    }
-    const var_1c = localRef(0);              // [ebp-0x1c] wave data HGLOBAL (out, s4 of sub_439fa0)
-    const var_10 = localRef(0);              // [ebp-0x10] s2 of sub_439fa0: forwarded @0x43a0db to sub_439cc0, which only takes its slot address (lea [ebp+0x18] @0x439d6d); the pointee is never accessed
-    const var_18 = localRef(0);              // [ebp-0x18] data size (out, s1 of sub_439fa0)
-    // 0x40885c..0x408870: push &[ebp-0x1c]; push &[ebx+0x100]; push &[ebp-0x10]; push &[ebp-0x18]; push ebx; call sub_439fa0
-    eax = ebx.loadWaveFile(var_18, var_10, ref(ebx, 'field_0x100'), var_1c);
-    // 0x408875: add esp, 0x14
-    if (eax !== 0) {                         // 0x408878..0x40887a: test eax,eax; je 0x408888
-        return 2;                            // 0x40887c: mov eax, 2; ret 4
-    }
-    const var_14 = localRef(var_18.get());   // 0x408888..0x40888b: mov eax,[ebp-0x18]; mov [ebp-0x14], eax
-    const var_4 = ref(ebx, 'field_0x104');   // 0x40888e / 0x408899: lea eax,[ebx+0x104]; mov [ebp-0x4], eax
-    let buf: any = var_4.get();                   // 0x408894: mov ecx, [eax]
-    // 0x408896..0x40889c: push ecx; call [vtbl+0x50] (IDirectSoundBuffer::Restore)
-    eax = buf.restore();
-    if (eax !== 0) {                         // 0x40889f..0x4088a1: test eax,eax; jne 0x408901
-        GlobalFree(ebx.field_0x100);         // 0x408901..0x408907: push [ebx+0x100]; call GlobalFree
-        ebx.field_0x100 = 0;                 // 0x40890d: mov dword [ebx+0x100], 0
-        GlobalFree(var_1c.get());            // 0x408917..0x40891a: push [ebp-0x1c]; call GlobalFree
-        return 3;                            // 0x408920: mov eax, 3; ret 4
-    }
-    const var_c = localRef(0);               // [ebp-0xc] locked audio pointer 1 (out of Lock)
-    buf = var_4.get();                       // 0x4088b6..0x4088b9: mov eax,[ebp-0x4]; mov ecx,[eax]
-    // 0x4088a3..0x4088be: push 0; push 0; push 0; push &[ebp-0x14]; push &[ebp-0xc]; push [ebp-0x14]; push 0;
-    //                     push buf; call [vtbl+0x2c] (IDirectSoundBuffer::Lock)
-    eax = buf.lock(0, var_14.get(), var_c, var_14, 0, 0, 0);
-    if (eax !== 0) {                         // 0x4088c1..0x4088c3: test eax,eax; jne 0x40892c
-        GlobalFree(ebx.field_0x100);         // 0x40892c..0x408932: push [ebx+0x100]; call GlobalFree
-        ebx.field_0x100 = 0;                 // 0x408938: mov dword [ebx+0x100], 0
-        GlobalFree(var_1c.get());            // 0x408942..0x408945: push [ebp-0x1c]; call GlobalFree
-        return 4;                            // 0x40894b: mov eax, 4; ret 4
-    }
+    // Port of sub_408810 — PseudoC-result/sub_408810.c; ghidra fcn.00408810.c; disasm 0x408810
+    // Restore/reload(IDirectSound*). ecx = this, s0 = IDirectSound* (only tested for 0); `ret 4`.
+    // Returns 1 when s0 == 0, 0 on success or when path/buffer is missing, 2..5 on error (Audio.md §5 notes).
+    /** Reloads the wave file and refills the restored DirectSound buffer; returns 0 or an error code. */
+    restoreSoundBuffer(directSound: any): any {
+        if (directSound === 0) {                          // 0x408819..0x40881d: cmp [ebp+8],0; jne 0x40882b
+            return 1;                            // 0x40881f: mov eax, 1; ret 4
+        }
+        if (this.field_0x0[0] === 0) {            // 0x40882b..0x40882e: cmp byte [ebx],0; je 0x4088f8
+            return 0;                            // 0x4088f8: xor eax, eax; ret 4
+        }
+        if (this.field_0x104 === 0) {             // 0x408834..0x40883b: cmp dword [ebx+0x104],0; je 0x4088f8
+            return 0;                            // 0x4088f8: xor eax, eax; ret 4
+        }
+        let eax: any = this.field_0x100;               // 0x408841: mov eax, [ebx+0x100]
+        if (eax) {                               // 0x408847..0x408849: test eax,eax; je 0x40885c
+            GlobalFree(eax);                     // 0x40884b..0x40884c: push eax; call [0x401ef4] (GlobalFree)
+            this.field_0x100 = 0;                 // 0x408852: mov dword [ebx+0x100], 0
+        }
+        const var_1c = localRef(0);              // [ebp-0x1c] wave data HGLOBAL (out, s4 of sub_439fa0)
+        const var_10 = localRef(0);              // [ebp-0x10] s2 of sub_439fa0: forwarded @0x43a0db to sub_439cc0, which only takes its slot address (lea [ebp+0x18] @0x439d6d); the pointee is never accessed
+        const var_18 = localRef(0);              // [ebp-0x18] data size (out, s1 of sub_439fa0)
+        // 0x40885c..0x408870: push &[ebp-0x1c]; push &[ebx+0x100]; push &[ebp-0x10]; push &[ebp-0x18]; push ebx; call sub_439fa0
+        eax = this.loadWaveFile(var_18, var_10, ref(this, 'field_0x100'), var_1c);
+        // 0x408875: add esp, 0x14
+        if (eax !== 0) {                         // 0x408878..0x40887a: test eax,eax; je 0x408888
+            return 2;                            // 0x40887c: mov eax, 2; ret 4
+        }
+        const var_14 = localRef(var_18.get());   // 0x408888..0x40888b: mov eax,[ebp-0x18]; mov [ebp-0x14], eax
+        const var_4 = ref(this, 'field_0x104');   // 0x40888e / 0x408899: lea eax,[ebx+0x104]; mov [ebp-0x4], eax
+        let buf: any = var_4.get();                   // 0x408894: mov ecx, [eax]
+        // 0x408896..0x40889c: push ecx; call [vtbl+0x50] (IDirectSoundBuffer::Restore)
+        eax = buf.restore();
+        if (eax !== 0) {                         // 0x40889f..0x4088a1: test eax,eax; jne 0x408901
+            GlobalFree(this.field_0x100);         // 0x408901..0x408907: push [ebx+0x100]; call GlobalFree
+            this.field_0x100 = 0;                 // 0x40890d: mov dword [ebx+0x100], 0
+            GlobalFree(var_1c.get());            // 0x408917..0x40891a: push [ebp-0x1c]; call GlobalFree
+            return 3;                            // 0x408920: mov eax, 3; ret 4
+        }
+        const var_c = localRef(0);               // [ebp-0xc] locked audio pointer 1 (out of Lock)
+        buf = var_4.get();                       // 0x4088b6..0x4088b9: mov eax,[ebp-0x4]; mov ecx,[eax]
+        // 0x4088a3..0x4088be: push 0; push 0; push 0; push &[ebp-0x14]; push &[ebp-0xc]; push [ebp-0x14]; push 0;
+        //                     push buf; call [vtbl+0x2c] (IDirectSoundBuffer::Lock)
+        eax = buf.lock(0, var_14.get(), var_c, var_14, 0, 0, 0);
+        if (eax !== 0) {                         // 0x4088c1..0x4088c3: test eax,eax; jne 0x40892c
+            GlobalFree(this.field_0x100);         // 0x40892c..0x408932: push [ebx+0x100]; call GlobalFree
+            this.field_0x100 = 0;                 // 0x408938: mov dword [ebx+0x100], 0
+            GlobalFree(var_1c.get());            // 0x408942..0x408945: push [ebp-0x1c]; call GlobalFree
+            return 4;                            // 0x40894b: mov eax, 4; ret 4
+        }
 
-    sub_469380(var_c.get(), var_1c.get(), var_14.get()); // 0x4088c5..0x4088ce: memcpy([ebp-0xc], [ebp-0x1c], [ebp-0x14])
-    GlobalFree(var_1c.get());                // 0x4088d3..0x4088d6: push [ebp-0x1c]; call GlobalFree
-    // 0x4088dc: add esp, 0xc
-    buf = var_4.get();                       // 0x4088e9..0x4088ec: mov eax,[ebp-0x4]; mov eax,[eax]
-    // 0x4088df..0x4088f1: push 0; push 0; push [ebp-0x14]; push [ebp-0xc]; push buf; call [vtbl+0x4c] (IDirectSoundBuffer::Unlock)
-    eax = buf.unlock(var_c.get(), var_14.get(), 0, 0);
-    if (eax !== 0) {                         // 0x4088f4..0x4088f6: test eax,eax; jne 0x408957
-        GlobalFree(ebx.field_0x100);         // 0x408957..0x40895d: push [ebx+0x100]; call GlobalFree
-        ebx.field_0x100 = 0;                 // 0x408963: mov dword [ebx+0x100], 0
-        return 5;                            // 0x40896d: mov eax, 5; ret 4
+        sub_469380(var_c.get(), var_1c.get(), var_14.get()); // 0x4088c5..0x4088ce: memcpy([ebp-0xc], [ebp-0x1c], [ebp-0x14])
+        GlobalFree(var_1c.get());                // 0x4088d3..0x4088d6: push [ebp-0x1c]; call GlobalFree
+        // 0x4088dc: add esp, 0xc
+        buf = var_4.get();                       // 0x4088e9..0x4088ec: mov eax,[ebp-0x4]; mov eax,[eax]
+        // 0x4088df..0x4088f1: push 0; push 0; push [ebp-0x14]; push [ebp-0xc]; push buf; call [vtbl+0x4c] (IDirectSoundBuffer::Unlock)
+        eax = buf.unlock(var_c.get(), var_14.get(), 0, 0);
+        if (eax !== 0) {                         // 0x4088f4..0x4088f6: test eax,eax; jne 0x408957
+            GlobalFree(this.field_0x100);         // 0x408957..0x40895d: push [ebx+0x100]; call GlobalFree
+            this.field_0x100 = 0;                 // 0x408963: mov dword [ebx+0x100], 0
+            return 5;                            // 0x40896d: mov eax, 5; ret 4
+        }
+        return 0;                                // 0x4088f8: xor eax, eax; ret 4
     }
-    return 0;                                // 0x4088f8: xor eax, eax; ret 4
 }
 
 // Port of sub_41ee10 — PseudoC-result/sub_41ee10.c; ghidra fcn.0041ee10.c; disasm 0x41ee10

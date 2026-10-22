@@ -21,7 +21,6 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { lo16s, uge, ult } from "../runtime/mem.js";
-import { sub_442a90 } from "./classes.ts";
 import { sub_46b8e8, sub_46c9dc } from "./crt.js";
 import { sub_442210, sub_442275, sub_442380, sub_442520, sub_4426d0, sub_442750 } from "./free_440430.js";
 // </imports>
@@ -33,16 +32,6 @@ export function sub_4427a0(ecx) {
   const eax = ecx;                                  // 0x4427a4..0x4427a7: mov [ebp-4], ecx; mov eax, [ebp-4]
   eax.field_0x74 = ((eax.field_0x74 + 1) << 16) >> 16; // 0x4427aa: inc word [eax+0x74]
   return sub_442750(eax);                           // 0x4427ae..0x4427b0: mov ecx, eax; call sub_442750
-}
-
-// Port of sub_4427c0 — PseudoC-result/sub_4427c0.c; ghidra fcn.004427c0.c; disasm 0x4427c0
-// thiscall on Pool8C: ++(int16)+0x78 and return it in ax.
-export function sub_4427c0(ecx) {
-  const eax = ecx;                                  // 0x4427c4..0x4427c7: mov [ebp-4], ecx; mov eax, [ebp-4]
-  eax.field_0x78 = ((eax.field_0x78 + 1) << 16) >> 16; // 0x4427ca: inc word [eax+0x78]
-  // 0x4427ce: mov ax, word [eax+0x78]. The upper 16 bits of eax are the high half of the object pointer; both
-  // callers (0x444f38, 0x444fee) store ax and push eax to sub_442ae0, which reads only ax.
-  return eax.field_0x78;
 }
 
 // Port of sub_4427d6 — PseudoC-result/sub_4427d6.c; ghidra fcn.004427d6.c; disasm 0x4427d6
@@ -118,7 +107,7 @@ export function sub_4428f0() {
   do {
     // 0x442900..0x44290c: movsx ecx, bx; shl ecx, 7; add ecx, 0x4c3c58; mov [ebp-4], ecx
     const var_4 = G.data_4c3c58[(bx << 16) >> 16];
-    const eax = sub_442a90(var_4);                  // 0x44290f: call sub_442a90 (ecx = element)
+    const eax = var_4.getState();                  // 0x44290f: call sub_442a90 (ecx = element)
     if (eax === 0) {                                // 0x442914..0x442916: test eax, eax; jne 0x442920
       return var_4;                                 // 0x442918: mov eax, [ebp-4]
     }
@@ -163,19 +152,6 @@ export function sub_442960(ecx, s0) {
     sub_4426d0(ebx.field_0x64, esi);                // 0x4429ca..0x4429ce: push esi; mov ecx, [ebx+0x64]; call sub_4426d0
   }
   return 0;                                         // 0x4429d3: xor eax, eax
-}
-
-// Port of sub_4429e0 — PseudoC-result/sub_4429e0.c; ghidra fcn.004429e0.c; disasm 0x4429e0
-// thiscall on Pool80, ret 4: if state +0x74 is 0, attach to Pool8C s0 and set state 1.
-export function sub_4429e0(ecx, s0) {
-  const edx = ecx;                                  // 0x4429e3: mov edx, ecx
-  if ((edx.field_0x74 | 0) === 0x0) {               // 0x4429e5..0x4429e9: cmp dword [edx+0x74], 0; jne 0x442a03
-    edx.field_0x64 = s0;                            // 0x4429eb..0x4429ee: mov eax, [ebp+8]; mov [edx+0x64], eax
-    edx.field_0x78 = -0x1;                          // 0x4429f1: mov byte [edx+0x78], -1
-    edx.field_0x68 = 0x0;                           // 0x4429f5: mov dword [edx+0x68], 0
-    edx.field_0x74 = 0x1;                           // 0x4429fc: mov dword [edx+0x74], 1
-  }
-  return; // eax not set: original returns caller's stale eax (s0 when the branch ran)
 }
 
 // Port of sub_442a07 — PseudoC-result/sub_442a07.c; ghidra fcn.00442a07.c; disasm 0x442a07

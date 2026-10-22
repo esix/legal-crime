@@ -42,9 +42,7 @@ export class CFootprintObject extends CStaticObject {
 
     vt17c(...args: any[]): any { return (this as any).removeLinkedObject(...args); }   // call sites not yet resolved
 
-
     vt184(...args: any[]): any { return (this as any).takeResource(...args); }   // call sites not yet resolved
-
 
     vt18c(...args: any[]): any { return (this as any).getFootprintRect(...args); }   // call sites not yet resolved
 }

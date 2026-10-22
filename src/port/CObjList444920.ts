@@ -3,7 +3,6 @@
 // obj(sub_424360)+0x480.
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
-import { sub_419080 } from "./classes.ts";
 // </imports>
 
 // CObjList444920 has no vtable; its member functions are methods of this class. zeroInit(obj, 'CObjList444920') gives an object its prototype.
@@ -66,7 +65,7 @@ export class CObjList444920 {
       // 0x444a38..0x444a3a: test ebx, ebx; jne 0x444a45
       while (ebx !== 0) {
         // 0x444a45..0x444a4c: mov ecx, ebx; call sub_419080; cmp ax, di
-        if ((sub_419080(ebx) & 0xffff) === di) { // 0x444a4f: jne 0x444a5a
+        if ((ebx.getPlayerId() & 0xffff) === di) { // 0x444a4f: jne 0x444a5a
           return ebx;                       // 0x444a51..0x444a57: mov eax, ebx; ret 4
         }
         ebx = this.getFirstOrNextItem(0x0);         // 0x444a5a..0x444a63: push 0; mov ecx, esi; call sub_444a70; mov ebx, eax
@@ -84,21 +83,20 @@ export class CObjList444920 {
       }
       return this.field_0x0.navigate(0x5); // 0x444a8d..0x444a9a: push 5; mov ecx, [ebp-4]; call sub_41f3c2; ret 4
     }
-}
 
-// Port of sub_444980 — PseudoC-result/sub_444980.c; ghidra fcn.00444980.c; disasm 0x444980
-// Append. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = item. If the insert fails the item is deleted.
-// Returns the eax of the last call made.
-export function sub_444980(arg1: any, arg2: any) {
-  const var_4 = arg1;                   // 0x444985: mov [ebp-4], ecx
-  const ebx = arg2;                     // 0x444988: mov ebx, [ebp+8]
-  // 0x44498b..0x444991: push ebx; push 8; mov ecx, [ebp-4]; call sub_41f3e0
-  let eax: any = var_4.field_0x0.insertItem(0x8, ebx);
-  if ((eax & 0xffff) !== 0x1) {         // 0x444996..0x44499a: cmp ax, 1; je 0x4449a8
-    if (ebx !== 0) {                    // 0x44499c..0x44499e: test ebx, ebx; je 0x4449a8
-      eax = ebx.vt0(0x1);  // 0x4449a0..0x4449a6: push 1; mov ecx, ebx; call [vt+0] (deleting dtor)
+    // Port of sub_444980 — PseudoC-result/sub_444980.c; ghidra fcn.00444980.c; disasm 0x444980
+    // Append. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = item. If the insert fails the item is deleted.
+    // Returns the eax of the last call made.
+    /** Appends the item to the list; deletes it if the insert fails. */
+    appendItem(item: any): any {
+      // 0x44498b..0x444991: push ebx; push 8; mov ecx, [ebp-4]; call sub_41f3e0
+      let eax: any = this.field_0x0.insertItem(0x8, item);
+      if ((eax & 0xffff) !== 0x1) {         // 0x444996..0x44499a: cmp ax, 1; je 0x4449a8
+        if (item !== 0) {                    // 0x44499c..0x44499e: test ebx, ebx; je 0x4449a8
+          eax = item.vt0(0x1);  // 0x4449a0..0x4449a6: push 1; mov ecx, ebx; call [vt+0] (deleting dtor)
+        }
+      }
+      return eax;                           // 0x4449a8..0x4449ac: ret 4
     }
-  }
-  return eax;                           // 0x4449a8..0x4449ac: ret 4
 }
 

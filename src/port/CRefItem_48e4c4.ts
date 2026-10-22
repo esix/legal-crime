@@ -6,18 +6,9 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ref } from "../runtime/mem.js";
-import { CRefItem, setClass, sub_43f643 } from "./classes.ts";
+import { CRefItem, setClass } from "./classes.ts";
 import { sub_469210, sub_46af0c } from "./crt.js";
 // </imports>
-
-// Port of sub_436db0 — PseudoC-result/sub_436db0.c; ghidra fcn.00436db0.c; disasm 0x436db0
-// Getter. __thiscall (ecx = this), plain ret. Returns &this+0x8 (the embedded char array itself, §12b).
-// Shared accessor (Network.md open question 6): proven on CRefItem_48e4c4 at 0x45fb50/0x45fb58; the call sites
-// 0x4356a5 and 0x45e5f1 use the result as a char*.
-export function sub_436db0(ecx: any) {
-    const var_4 = ecx;                                  // 0x436db4: mov [ebp-0x4], ecx
-    return var_4.field_0x8;                             // 0x436db7..0x436dba: mov eax, [ebp-0x4]; add eax, 0x8; 0x436dc0: ret
-}
 
 // vtable 0x48e4c4
 export class CRefItem_48e4c4 extends CRefItem {
@@ -51,26 +42,35 @@ export class CRefItem_48e4c4 extends CRefItem {
         // mov ecx, esi; call sub_43f643
         // UNVERIFIED (Network.md open question 8): sub_43f643 copies len-0x1e bytes to +0x59 without a bound; a long
         // record overwrites +0x68..+0x74 and past the object in the original, which the separate JS fields cannot reproduce.
-        this.field_0x74 = sub_43f643(s0, ref(this, 'field_0x6c'), ref(this, 'field_0x68'), var_4, this.field_0x59) | 0; // 0x45fa23: mov [ebx+0x74], eax
+        this.field_0x74 = s0.readMsg3ePlayerInfo(ref(this, 'field_0x6c'), ref(this, 'field_0x68'), var_4, this.field_0x59) | 0; // 0x45fa23: mov [ebx+0x74], eax
         if (s0 !== 0) {                                    // 0x45fa26..0x45fa28: test esi, esi; je 0x45fa32
             s0.vt0(0x1);                      // 0x45fa2a..0x45fa30: push 0x1; mov ecx, esi; mov edx, [esi]; call [edx] (deleting dtor)
         }
         return this;                                         // 0x45fa35: mov eax, ebx; 0x45fa3c: ret 0x4
     }
+
+    // Port of sub_436db0 — PseudoC-result/sub_436db0.c; ghidra fcn.00436db0.c; disasm 0x436db0
+    // Getter. __thiscall (ecx = this), plain ret. Returns &this+0x8 (the embedded char array itself, §12b).
+    // Shared accessor (Network.md open question 6): proven on CRefItem_48e4c4 at 0x45fb50/0x45fb58; the call sites
+    // 0x4356a5 and 0x45e5f1 use the result as a char*.
+    /** Returns the embedded name string at +0x8. */
+    getName(): any {
+        return this.field_0x8;                             // 0x436db7..0x436dba: mov eax, [ebp-0x4]; add eax, 0x8; 0x436dc0: ret
+    }
+
+    // Port of sub_45fd10 — PseudoC-result/sub_45fd10.c; ghidra fcn.0045fd10.c; disasm 0x45fd10
+    // Getter. __thiscall (ecx = this), plain ret. Returns the dword at +0x70.
+    /** Returns the presence flag at +0x70 used by the mark-and-sweep list refresh. */
+    isMarkedPresent(): any {
+        return this.field_0x70;                            // 0x45fd17..0x45fd1a: mov eax, [ebp-0x4]; mov eax, [eax+0x70]; 0x45fd20: ret
+    }
+
+    // Port of sub_45fd30 — PseudoC-result/sub_45fd30.c; ghidra fcn.0045fd30.c; disasm 0x45fd30
+    // __thiscall (ecx = this), plain ret. Clears the dword at +0x70. Returns this (eax = [ebp-0x4] at 0x45fd37).
+    /** Clears the presence flag at +0x70; returns this. */
+    clearPresentMark(): any {
+        this.field_0x70 = 0;                                 // 0x45fd3a: mov dword [eax+0x70], 0x0
+        return this;                                         // 0x45fd44: ret
+    }
 }
 
-// Port of sub_45fd10 — PseudoC-result/sub_45fd10.c; ghidra fcn.0045fd10.c; disasm 0x45fd10
-// Getter. __thiscall (ecx = this), plain ret. Returns the dword at +0x70.
-export function sub_45fd10(ecx: any) {
-    const var_4 = ecx;                                  // 0x45fd14: mov [ebp-0x4], ecx
-    return var_4.field_0x70;                            // 0x45fd17..0x45fd1a: mov eax, [ebp-0x4]; mov eax, [eax+0x70]; 0x45fd20: ret
-}
-
-// Port of sub_45fd30 — PseudoC-result/sub_45fd30.c; ghidra fcn.0045fd30.c; disasm 0x45fd30
-// __thiscall (ecx = this), plain ret. Clears the dword at +0x70. Returns this (eax = [ebp-0x4] at 0x45fd37).
-export function sub_45fd30(ecx: any) {
-    const var_4 = ecx;                                  // 0x45fd34: mov [ebp-0x4], ecx
-    const eax = var_4;                                  // 0x45fd37: mov eax, [ebp-0x4]
-    eax.field_0x70 = 0;                                 // 0x45fd3a: mov dword [eax+0x70], 0x0
-    return eax;                                         // 0x45fd44: ret
-}

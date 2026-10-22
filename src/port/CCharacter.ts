@@ -4160,7 +4160,6 @@ export class CCharacter extends CMobileObject {
 
     vt184(...args: any[]): any { return (this as any).handleUnusedEvent(...args); }   // call sites not yet resolved
 
-
     vt18c(...args: any[]): any { return (this as any).getUnitType(...args); }   // call sites not yet resolved
 
     vt19c(...args: any[]): any { return (this as any).isVisibleTo(...args); }   // call sites not yet resolved
@@ -4170,7 +4169,6 @@ export class CCharacter extends CMobileObject {
     vt1b0(...args: any[]): any { return (this as any).getDefaultOrderMode(...args); }   // call sites not yet resolved
 
     vt1b8(...args: any[]): any { return (this as any).getReloadTime(...args); }   // call sites not yet resolved
-
 
     vt1cc(...args: any[]): any { return (this as any).getCarriedMoney(...args); }   // call sites not yet resolved
 }

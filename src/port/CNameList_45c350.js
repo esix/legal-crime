@@ -5,7 +5,6 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { zeroInit } from "../runtime/layouts.js";
-import { sub_45c5c0 } from "./classes.ts";
 import { sub_46a378 } from "./crt.js";
 import { sub_45c2f8, sub_45c443, sub_45c5e0 } from "./free_457d79.js";
 // </imports>
@@ -62,7 +61,7 @@ export function sub_45c472(arg1) {
   }
   // 0x45c490
   if (edi !== 0) {                                   // 0x45c490: test edi,edi; je 0x45c4b9
-    return sub_45c5c0(edi);                          // 0x45c494..0x45c496: call 0x45c5c0 (ecx = edi)
+    return edi.getName();                          // 0x45c494..0x45c496: call 0x45c5c0 (ecx = edi)
   }
   ebx = G.data_48e230;                               // 0x45c4b9: mov ebx, [0x48e230]
   G.data_48e230 = (G.data_48e230 + 1) | 0;           // 0x45c4bf: inc dword [0x48e230]

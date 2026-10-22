@@ -258,11 +258,12 @@ export class CHudButton {
       // ax-only return: the upper 16 bits of eax are the upper half of `this` (stale).
       return this.field_0x4;
     }
-}
 
-// Port of sub_414e90 — PseudoC-result/sub_414e90.c; ghidra fcn.00414e90.c; disasm 0x414e90
-// ABI: ecx = this; plain `ret`.
-export function sub_414e90(arg1: any) {
-  return arg1.field_0x8;                           // 0x414e9a: mov eax, [eax+0x8]
+    // Port of sub_414e90 — PseudoC-result/sub_414e90.c; ghidra fcn.00414e90.c; disasm 0x414e90
+    // ABI: ecx = this; plain `ret`.
+    /** Returns the button's icon sprite index (+0x8). */
+    getSpriteIndex(): any {
+      return this.field_0x8;                           // 0x414e9a: mov eax, [eax+0x8]
+    }
 }
 

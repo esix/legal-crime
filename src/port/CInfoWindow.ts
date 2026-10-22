@@ -407,18 +407,18 @@ export class CInfoWindow {
       }
       return eax;                                         // 0x4481cb: eax = s0
     }
-}
 
-// Port of sub_448183 — PseudoC-result/sub_448183.c; ghidra fcn.00448183.c; disasm 0x448183
-// Restore surface. __thiscall: ecx = this (ebx @0x448188), plain `ret`. No NULL check on +0x0.
-export function sub_448183(ecx: any) {
-  const ebx = ecx;                                    // 0x448188: mov ebx, ecx
-  const ecx_1 = ebx.field_0x0;                        // 0x44818a: mov ecx, [ebx]
-  // 0x44818c..0x44818f: push ecx; mov ecx, [ecx]; call [ecx+0x6c] (IDirectDrawSurface::IsLost)
-  const esi = ecx_1.restore();              // 0x448192: mov esi, eax
-  if (esi === 0) {                                    // 0x448194..0x448196: test esi, esi; jne 0x44819f
-    ebx.loadWindowBitmap();                                  // 0x448198..0x44819a: mov ecx, ebx; call sub_447c36 (result unused)
-  }
-  return esi;                                         // 0x44819f: mov eax, esi
+    // Port of sub_448183 — PseudoC-result/sub_448183.c; ghidra fcn.00448183.c; disasm 0x448183
+    // Restore surface. __thiscall: ecx = this (ebx @0x448188), plain `ret`. No NULL check on +0x0.
+    /** Restores the window surface and reloads its bitmap on success. */
+    restoreSurface(): any {
+      const ecx_1 = this.field_0x0;                        // 0x44818a: mov ecx, [ebx]
+      // 0x44818c..0x44818f: push ecx; mov ecx, [ecx]; call [ecx+0x6c] (IDirectDrawSurface::IsLost)
+      const esi = ecx_1.restore();              // 0x448192: mov esi, eax
+      if (esi === 0) {                                    // 0x448194..0x448196: test esi, esi; jne 0x44819f
+        this.loadWindowBitmap();                                  // 0x448198..0x44819a: mov ecx, ebx; call sub_447c36 (result unused)
+      }
+      return esi;                                         // 0x44819f: mov eax, esi
+    }
 }
 

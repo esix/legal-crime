@@ -5,7 +5,7 @@
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { zeroInit } from "../runtime/layouts.js";
-import { CGameOutput, setClass, sub_443150 } from "./classes.ts";
+import { CGameOutput, setClass } from "./classes.ts";
 import { sub_469274, sub_46956c, sub_46a378 } from "./crt.js";
 // </imports>
 
@@ -112,7 +112,7 @@ export class CGameOutput_Text extends CGameOutput {
         }
         // 0x405595..0x40559c: xor ecx,ecx; mov edx,[ebp-4]; mov cl, byte [edx]; inc ecx (zero-extended length byte + 1)
         const ecx = ((var_4[0] & 0xff) + 1) | 0;
-        sub_443150(ebx, var_4, ecx);                        // 0x40559d..0x4055a1: push ecx; push edx; mov ecx, ebx; call sub_443150
+        ebx.setPayloadBytes(var_4, ecx);                        // 0x40559d..0x4055a1: push ecx; push edx; mov ecx, ebx; call sub_443150
         // 0x4055a6: push ebx; 0x4055a7..0x4055ac: mov ecx,[ebp-0xc]; mov edx,[ecx]; call [edx+0x28] (send)
         eax = var_c.vt28(ebx);
         if (eax === 0) {                                    // 0x4055af..0x4055b1: test eax,eax; jne 0x4055bf
