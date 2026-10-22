@@ -18,7 +18,7 @@ import { initImage } from '../runtime/image.js';
 import { initGlobals, G } from '../runtime/globals.js';
 import { zeroInit } from '../runtime/layouts.js';
 import { csbyte } from '../runtime/mem.js';
-import { HostExit } from '../runtime/hostexit.js';
+import { HostExit } from '../runtime/hostexit.ts';
 import { initRegistry } from '../port/registry.js';
 import { sub_41eae8 } from '../port/free_41bf1c.js';
 import { sub_467000 } from '../port/CStringTable.js';
