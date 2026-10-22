@@ -1,0 +1,137 @@
+// Replay harness: boots the game headless on a virtual clock, plays a scripted input scenario and compares the
+// sequence of presented frames (hashes) with the recorded golden run.
+//
+//   node test/replay.mjs                    run every scenario in test/scenarios, compare with test/golden
+//   node test/replay.mjs --record           (re)write the golden files
+//   node test/replay.mjs menu --shots out/  one scenario; also write PNGs for its "shot" steps to out/
+//   node test/replay.mjs menu --every 1000 --shots out/   PNG every 1000 virtual ms (exploring a scenario)
+import { mkdirSync, readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { spawnSync } from 'node:child_process';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const ROOT = resolve(HERE, '..');
+const args = process.argv.slice(2);
+const opt = (name) => { const i = args.indexOf(name); return i < 0 ? null : (args.splice(i, 2)[1] ?? ''); };
+const flag = (name) => { const i = args.indexOf(name); if (i < 0) return false; args.splice(i, 1); return true; };
+
+// Each scenario runs in its own process (module state is global). The child mode is --child <name>.
+const child = opt('--child');
+if (child !== null) {
+    await runChild(child, { shots: opt('--shots'), every: Number(opt('--every') || 0) });
+} else {
+    const record = flag('--record');
+    const shots = opt('--shots');
+    const every = opt('--every');
+    const names = args.length ? args : readdirSync(join(HERE, 'scenarios')).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)).sort();
+    let failed = 0;
+    for (const name of names) {
+        const extra = [...(shots !== null ? ['--shots', shots] : []), ...(every !== null ? ['--every', every] : [])];
+        const r = spawnSync(process.execPath, [fileURLToPath(import.meta.url), '--child', name, ...extra], { encoding: 'utf8', maxBuffer: 1 << 28 });
+        if (r.status !== 0) { console.log(`${name}: CRASH\n${r.stderr}`); failed++; continue; }
+        const run = JSON.parse(r.stdout);
+        const goldenPath = join(HERE, 'golden', name + '.json');
+        if (record) {
+            mkdirSync(dirname(goldenPath), { recursive: true });
+            writeFileSync(goldenPath, JSON.stringify(run, null, 0).replace(/\],\[/g, '],\n['));
+            console.log(`${name}: recorded ${run.frames.length} frame runs, ${run.audio.length} audio events${run.error ? ', error: ' + run.error : ''}`);
+            continue;
+        }
+        if (!existsSync(goldenPath)) { console.log(`${name}: no golden (run with --record)`); failed++; continue; }
+        const diff = compare(JSON.parse(readFileSync(goldenPath, 'utf8')), run);
+        if (diff) { console.log(`${name}: FAIL ${diff}`); failed++; }
+        else console.log(`${name}: ok (${run.frames.length} frame runs, ${run.audio.length} audio events)`);
+    }
+    process.exit(failed ? 1 : 0);
+}
+
+function compare(g, r) {
+    if ((g.error || null) !== (r.error || null)) return `error differs: golden ${g.error || 'none'}, now ${r.error || 'none'}`;
+    const n = Math.min(g.frames.length, r.frames.length);
+    for (let i = 0; i < n; i++) {
+        const [gt, gh, gc] = g.frames[i], [rt, rh, rc] = r.frames[i];
+        if (gt !== rt || gh !== rh || gc !== rc) return `at frame run ${i}: golden [t=${gt} ${gh} x${gc}], now [t=${rt} ${rh} x${rc}]`;
+    }
+    if (g.frames.length !== r.frames.length) return `frame run count: golden ${g.frames.length}, now ${r.frames.length}`;
+    if (g.cursor !== r.cursor) return 'cursor changes differ';
+    for (let i = 0; i < Math.max(g.audio.length, r.audio.length); i++) {
+        const a = JSON.stringify(g.audio[i]), b = JSON.stringify(r.audio[i]);
+        if (a !== b) return `audio event ${i}: golden ${a}, now ${b}`;
+    }
+    return null;
+}
+
+async function runChild(name, { shots, every }) {
+    const env = await import('./env.mjs');
+    env.setRoot(ROOT);
+    const sc = JSON.parse(readFileSync(join(HERE, 'scenarios', name + '.json'), 'utf8'));
+    const { inputs, shotAt } = buildInputs(sc, env);
+    if (every) for (let t = every; t <= sc.duration; t += every) shotAt.push({ t, label: String(t).padStart(7, '0') });
+    shotAt.sort((a, b) => a.t - b.t);
+    const cursor = [];
+    let lastCursor;
+    const watchCursor = () => { const c = env.screen.style.cursor; if (c !== lastCursor) { lastCursor = c; cursor.push([env.clock.now, hashStr(String(c))]); } };
+
+    const out = { name, frames: [], cursor: '', audio: [], error: null };
+    try {
+        await import(pathToFileURL(join(ROOT, 'src', 'port_main.js')).href);
+        for (const s of [...shotAt, { t: sc.duration, label: null }]) {
+            await env.runUntil(s.t, inputs, watchCursor);
+            watchCursor();
+            if (s.label !== null && shots !== null) {
+                mkdirSync(shots, { recursive: true });
+                const png = env.snapshotPng();
+                if (png) writeFileSync(join(shots, `${name}-${s.label}.png`), png);
+            }
+        }
+    } catch (e) {
+        out.error = String(e && e.message || e);
+        process.stderr.write(String(e && e.stack || e) + '\n');
+    }
+    // Consecutive identical frames are collapsed into [t of first, hash, count].
+    for (const f of env.frames) {
+        const last = out.frames[out.frames.length - 1];
+        if (last && last[1] === f.hash) last[2]++;
+        else out.frames.push([f.t, f.hash, 1]);
+    }
+    out.cursor = hashStr(JSON.stringify(cursor));
+    out.audio = env.audio;
+    process.stdout.write(JSON.stringify(out));
+    process.exit(0);
+}
+
+function hashStr(s) {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193);
+    return (h >>> 0).toString(16);
+}
+
+// Scenario steps: { t, move:[x,y] } | { t, click:[x,y] } | { t, rclick:[x,y] } | { t, key:"KeyA", char?:"a",
+// shift?:true } | { t, shot:"label" }. Clicks are move, down, and up 50 ms later; keys are down and up 50 ms later.
+function buildInputs(sc, env) {
+    const inputs = [], shotAt = [];
+    let x = 0, y = 0, shift = false;
+    const mouse = (t, target, type, extra) => inputs.push({ t, fire: () => target.dispatch(type, { clientX: x, clientY: y, shiftKey: shift, ctrlKey: false, altKey: false, ...extra }) });
+    for (const s of sc.steps) {
+        const t = s.t;
+        if (s.move || s.click || s.rclick) {
+            const p = s.move || s.click || s.rclick;
+            inputs.push({ t, fire: () => { x = p[0]; y = p[1]; env.win.dispatch('mousemove', { clientX: x, clientY: y, buttons: 0, shiftKey: shift, ctrlKey: false, altKey: false }); } });
+            if (s.click || s.rclick) {
+                const button = s.click ? 0 : 2;
+                mouse(t + 1, env.win, 'mousedown', { button, buttons: button === 0 ? 1 : 2 });      // capture phase (audio unlock)
+                mouse(t + 1, env.screen, 'mousedown', { button, buttons: button === 0 ? 1 : 2 });
+                mouse(t + 50, env.win, 'mouseup', { button, buttons: 0 });
+            }
+        } else if (s.key) {
+            const ev = (up) => ({ code: s.key, key: s.char ?? s.key, shiftKey: !!s.shift, ctrlKey: false, altKey: false, repeat: false });
+            inputs.push({ t, fire: () => env.win.dispatch('keydown', ev(false)) });
+            inputs.push({ t: t + 50, fire: () => env.win.dispatch('keyup', ev(true)) });
+        } else if (s.shot) {
+            shotAt.push({ t, label: s.shot });
+        } else throw new Error('scenario step: ' + JSON.stringify(s));
+    }
+    inputs.sort((a, b) => a.t - b.t);
+    return { inputs, shotAt };
+}

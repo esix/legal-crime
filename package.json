@@ -7,9 +7,12 @@
   "scripts": {
     "start": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node test/replay.mjs",
+    "test:record": "node test/replay.mjs --record"
   },
   "devDependencies": {
+    "@napi-rs/canvas": "^1.0.13",
     "vite": "^8.3.5"
   }
 }

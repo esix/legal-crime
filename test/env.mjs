@@ -1,0 +1,191 @@
+// Headless browser stand-in for the replay harness: a virtual clock and event loop plus the few DOM pieces the
+// game touches (canvas, window/document listeners, fetch of assets/, ImageData). Install before importing src/.
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { resolve } from 'node:path';
+import { createCanvas, ImageData } from '@napi-rs/canvas';
+
+export const SCREEN_W = 800;
+export const SCREEN_H = 600;
+
+// ---- virtual time and macrotasks ----
+const realSetImmediate = setImmediate;
+const tasks = [];               // ready macrotasks (MessageChannel messages), FIFO
+let timers = [];                // { id, due, seq, fn }
+let timerSeq = 0;
+let vnow = 0;
+let spin = 0;                   // clock reads inside the current task
+
+export const clock = {
+    get now() { return vnow; },
+};
+
+// A busy-wait (Sleep) polls the clock until it moves: after 1000 reads inside one task, each read advances
+// the clock by 1 ms. Ordinary code reads it a handful of times per task, so its time stays frozen.
+globalThis.performance = { now() { if (++spin > 1000) vnow += 1; return vnow; } };
+Date.now = () => Math.floor(vnow);
+
+globalThis.setTimeout = (fn, d = 0, ...args) => {
+    const id = ++timerSeq;
+    timers.push({ id, due: vnow + Math.max(0, +d || 0), seq: id, fn: () => fn(...args) });
+    return id;
+};
+globalThis.clearTimeout = (id) => { timers = timers.filter((t) => t.id !== id); };
+globalThis.setInterval = () => { throw new Error('env: setInterval is not emulated'); };
+
+globalThis.MessageChannel = class {
+    constructor() {
+        const port1 = { onmessage: null };
+        this.port1 = port1;
+        this.port2 = { postMessage: (data) => tasks.push(() => port1.onmessage && port1.onmessage({ data })) };
+    }
+};
+
+// ---- DOM ----
+class Target {
+    constructor() { this.listeners = new Map(); }
+    addEventListener(type, fn) {
+        if (!this.listeners.has(type)) this.listeners.set(type, []);
+        this.listeners.get(type).push(fn);
+    }
+    removeEventListener(type, fn) {
+        const l = this.listeners.get(type);
+        if (l) this.listeners.set(type, l.filter((f) => f !== fn));
+    }
+    dispatch(type, e) {
+        for (const fn of this.listeners.get(type) || []) fn({ type, preventDefault() {}, ...e });
+    }
+}
+
+export const frames = [];       // { t, hash } per putImageData of the screen
+let lastFrame = null;           // RGBA bytes of the latest screen frame
+
+const screenCtx = {
+    createImageData: (w, h) => new ImageData(w, h),
+    putImageData(img) {
+        lastFrame = img.data;
+        frames.push({ t: vnow, hash: createHash('sha1').update(img.data).digest('hex').slice(0, 16) });
+    },
+};
+
+export const screen = Object.assign(new Target(), {
+    width: SCREEN_W, height: SCREEN_H, style: {},
+    getContext: () => screenCtx,
+    getBoundingClientRect: () => ({ left: 0, top: 0, width: SCREEN_W, height: SCREEN_H }),
+});
+const errEl = { textContent: '', hidden: true };
+
+export const win = new Target();
+Object.assign(win, { innerWidth: SCREEN_W, innerHeight: SCREEN_H, alert: (s) => { throw new Error('alert: ' + s); } });
+globalThis.window = win;
+globalThis.document = {
+    getElementById: (id) => (id === 'screen' ? screen : id === 'err' ? errEl : null),
+    createElement: (tag) => {
+        if (tag !== 'canvas') throw new Error('env: createElement ' + tag);
+        return createCanvas(1, 1);
+    },
+};
+globalThis.ImageData = ImageData;
+
+// WebAudio stand-in: records what would be heard. Each started source logs
+// ['start', t, buffer hash, offset s, loop, gain chain]; stops log ['stop', t, buffer hash].
+export const audio = [];
+const round = (v) => Math.round(v * 1e6) / 1e6;
+const bufHash = new WeakMap();
+function hashBuffer(ab) {
+    let h = bufHash.get(ab);
+    if (!h) {
+        const sha = createHash('sha1').update(`${ab.numberOfChannels}/${ab.length}/${ab.sampleRate}`);
+        for (const c of ab.channels) sha.update(new Uint8Array(c.buffer));
+        h = sha.digest('hex').slice(0, 12);
+        bufHash.set(ab, h);
+    }
+    return h;
+}
+function node(extra) {
+    return { out: null, connect(n) { this.out = n; return n; }, disconnect() { this.out = null; }, ...extra };
+}
+function gainChain(n) {
+    const g = [];
+    for (let x = n.out; x && x.gain; x = x.out) g.push(round(x.gain.value));
+    return g.join('*');
+}
+win.AudioContext = class {
+    constructor() { this.state = 'suspended'; this.destination = node({}); }
+    get currentTime() { return vnow / 1000; }
+    resume() { this.state = 'running'; return Promise.resolve(); }
+    createGain() { return node({ gain: { value: 1 } }); }
+    createBuffer(ch, length, sampleRate) {
+        const channels = Array.from({ length: ch }, () => new Float32Array(length));
+        return { numberOfChannels: ch, length, sampleRate, channels, getChannelData: (c) => channels[c] };
+    }
+    createBufferSource() {
+        return node({
+            buffer: null, loop: false,
+            start(when = 0, offset = 0) { audio.push(['start', vnow, hashBuffer(this.buffer), round(offset), this.loop ? 1 : 0, gainChain(this)]); },
+            stop() { audio.push(['stop', vnow, hashBuffer(this.buffer)]); },
+        });
+    }
+    createOscillator() {
+        return node({
+            frequency: { value: 440 }, type: 'sine',
+            start(t) { audio.push(['osc', vnow, this.frequency.value, round(t)]); },
+            stop(t) { audio.push(['oscstop', vnow, round(t)]); },
+        });
+    }
+};
+
+// fetch: page-relative URLs resolve against the repo root (assets/...).
+export function setRoot(root) { globalThis.fetch = makeFetch(root); }
+function makeFetch(root) {
+    return async (url) => {
+        let bytes;
+        try { bytes = readFileSync(resolve(root, decodeURIComponent(String(url)))); }
+        catch { return { ok: false, status: 404 }; }
+        const buf = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+        return { ok: true, status: 200, arrayBuffer: async () => buf };
+    };
+}
+
+// ---- event loop driver ----
+let asyncError = null;
+process.on('unhandledRejection', (e) => { asyncError = e; });
+const flushMicrotasks = () => new Promise((r) => realSetImmediate(r));
+
+let afterTaskHook = () => {};
+function runTask(fn) {
+    spin = 0;
+    fn();
+    afterTaskHook();
+}
+
+// Run until virtual time `until`. `inputs` are { t, fire() } sorted by t; each fires once when the clock reaches it.
+export async function runUntil(until, inputs, afterTask = () => {}) {
+    afterTaskHook = afterTask;
+    for (;;) {
+        await flushMicrotasks();
+        if (asyncError) { const e = asyncError; asyncError = null; throw e; }
+        if (tasks.length) { runTask(tasks.shift()); continue; }
+        const nextTimer = timers.reduce((m, t) => (m === null || t.due < m.due || (t.due === m.due && t.seq < m.seq) ? t : m), null);
+        const nextInput = inputs.length ? inputs[0] : null;
+        let t = until;
+        if (nextTimer && nextTimer.due < t) t = nextTimer.due;
+        if (nextInput && nextInput.t < t) t = nextInput.t;
+        if (t > vnow) vnow = t;
+        if (nextInput && nextInput.t <= vnow) { inputs.shift(); runTask(nextInput.fire); continue; }
+        if (nextTimer && nextTimer.due <= vnow) {
+            timers = timers.filter((x) => x !== nextTimer);
+            runTask(nextTimer.fn);
+            continue;
+        }
+        if (vnow >= until) return;
+    }
+}
+
+// PNG of the latest screen frame.
+export function snapshotPng() {
+    if (!lastFrame) return null;
+    const c = createCanvas(SCREEN_W, SCREEN_H);
+    c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(lastFrame), SCREEN_W, SCREEN_H), 0, 0);
+    return c.toBuffer('image/png');
+}
