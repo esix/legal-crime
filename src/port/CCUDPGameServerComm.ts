@@ -1147,7 +1147,7 @@ export class CCUDPGameServerComm {
         do {
           edi.removeCurrent();                                // 0x4653d3..0x4653d5: mov ecx, edi; call sub_41f670
           if (ebx !== 0) {                                // 0x4653da..0x4653dc: test ebx, ebx; je 0x4653e6
-            ebx.vt0(1);                      // 0x4653de..0x4653e4: push 1; mov ecx, ebx; mov edx, [ebx]; call [edx]
+            ebx.destroy(1);                      // 0x4653de..0x4653e4: push 1; mov ecx, ebx; mov edx, [ebx]; call [edx]
           }
           ebx = edi.navigate(4);                       // 0x4653e6..0x4653ef: push 4; mov ecx, edi; call sub_41f3c2; mov ebx, eax
         } while (ebx !== 0);                              // 0x4653f1..0x4653f3: test ebx, ebx; jne 0x4653d3
@@ -1161,7 +1161,7 @@ export class CCUDPGameServerComm {
         do {
           edi.removeCurrent();                                // 0x46547a..0x46547c: mov ecx, edi; call sub_41f670
           if (ebx !== 0) {                                // 0x465481..0x465483: test ebx, ebx; je 0x46548d
-            ebx.vt0(1);                      // 0x465485..0x46548b: push 1; mov ecx, ebx; mov edx, [ebx]; call [edx]
+            ebx.destroy(1);                      // 0x465485..0x46548b: push 1; mov ecx, ebx; mov edx, [ebx]; call [edx]
           }
           ebx = edi.navigate(4);                       // 0x46548d..0x465496: push 4; mov ecx, edi; call sub_41f3c2; mov ebx, eax
         } while (ebx !== 0);                              // 0x465498..0x46549a: test ebx, ebx; jne 0x46547a

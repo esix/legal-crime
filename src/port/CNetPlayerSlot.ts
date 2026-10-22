@@ -538,7 +538,7 @@ export class CNetPlayerSlot extends CRefItem {
         do {
           esi.removeCurrent();                              // 0x45b374..0x45b376: mov ecx, esi; call sub_41f670
           if (ebx !== 0) {                              // 0x45b37b..0x45b37d: test ebx, ebx; je 0x45b387
-            ebx.vt0(0x1);                  // 0x45b37f..0x45b385: push 0x1; mov ecx, ebx; mov edx, [ebx]; call [edx]
+            ebx.destroy(0x1);                  // 0x45b37f..0x45b385: push 0x1; mov ecx, ebx; mov edx, [ebx]; call [edx]
           }
           ebx = esi.navigate(0x4);                   // 0x45b387..0x45b390: push 0x4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
         } while (ebx !== 0);                            // 0x45b392..0x45b394: test ebx, ebx; jne 0x45b374

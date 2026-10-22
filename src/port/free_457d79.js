@@ -329,7 +329,7 @@ export function sub_45a710(arg1, s0, s1) {
       eax = esi.findSlotById(cl);
       ebx = eax;                                     // 0x45a800: mov ebx, eax
       if (ebx !== 0) {                               // 0x45a802..0x45a804: test ebx, ebx; je 0x45a831
-        ebx.vta0(1);                    // 0x45a806..0x45a80c: push 1; ecx = ebx; call [vt+0xa0]
+        ebx.setListed(1);                    // 0x45a806..0x45a80c: push 1; ecx = ebx; call [vt+0xa0]
       } else {
         // ---- 0x45a831
         var_3 = (var_4 - 1) & 0xff;                  // 0x45a831..0x45a835: mov cl, [ebp-0x4]; dec ecx; mov byte [ebp-0x3], cl
