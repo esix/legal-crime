@@ -1,0 +1,513 @@
+// x87.js — 80-bit extended-precision soft-float for the faithful Capone port.
+//
+// Why this exists (docs/specs/crt-library.md §3.5; _conventions.md §11 "pow"):
+//   The original computes pow(x,2) and the distance expression
+//     dist = sqrt(pow(dx,2) + pow(dy,2))
+//   entirely on the x87 FPU in 80-bit extended precision (64-bit significand, PC=64,
+//   round-to-nearest-even) via a log2/exp algorithm. That algorithm is NOT exact for
+//   integer squares: e.g. pow(5,2) = 25 - 2^-58, and after the truncating conversion
+//   sub_469eda the distance 5 comes out as 4. Reproducing this requires emulating each
+//   x87 step at 64-bit-significand precision. Exact `x*x` is forbidden (user decision).
+//
+// Representation (what game-code porters use):
+//   An X87 value is an instance of class X87 with fields:
+//     k : kind  — 0 normal, 1 zero, 2 inf, 3 NaN
+//     s : sign  — 0 (+) or 1 (-)
+//     m : BigInt 64-bit significand, in [2^63, 2^64) for normals (explicit integer bit)
+//     e : int   unbiased binary exponent
+//   The real value of a normal is  (-1)^s * m * 2^(e-63).
+//   (1.0 is m = 2^63, e = 0.  sqrt(2) is m = 0xb504f333f9de6484, e = 0.)
+//
+//   All operations are MODULE-LEVEL exports (not static methods of the class).
+//   _conventions.md §12a: EVERY value on the x87 register stack is an X87 object; JS doubles
+//   are only used for values stored to memory.
+//   Construct (loads, all exact):
+//     fromDouble(x)  fld qword [m]; also fld dword [m] (pass the f32 value, exactly representable)
+//     fromInt32(n)   fild word/dword [m] (sign-extended value), fld1 = fromInt32(1), fldz = fromInt32(0)
+//   Arithmetic (each ONE x87 step, correctly rounded to a 64-bit significand, round-to-nearest-
+//   even, i.e. the main-thread control word 0x13BF — crt-library.md §3.5; all exceptions masked):
+//     add(a,b) (fadd), sub(a,b) (fsub; fsubr = sub(b,a)), mul(a,b) (fmul),
+//     div(a,b) (fdiv; fdivr = div(b,a); x/0 -> signed inf, 0/0 and inf/inf -> NaN),
+//     sqrt(a) (fsqrt), neg(a) (fchs), abs(a) (fabs, exact).
+//     fiadd/fisub/fimul/fidiv m -> the op with fromInt32(m).
+//   Stores:
+//     toDouble(a)   fst/fstp qword: ONE rounding to binary64, incl. denormals and overflow to inf.
+//     toFloat32(a)  fst/fstp dword: ONE rounding straight from the 64-bit significand to binary32
+//                   (incl. denormals and overflow to inf); returns a JS number holding the
+//                   binary32 value. Never write Math.fround(toDouble(a)) (double rounding).
+//     a.toInt32Trunc() (sub_469efb), a.toUint16Trunc() (sub_469eda).
+//   Compare:
+//     fcomSW(a,b)   fcom/fcomp/fcompp/fucompp/ficomp(ftst = fcomSW(a, fromInt32(0))) + fnstsw ax:
+//                   the condition bits of the status word: a > b -> 0, a < b -> 0x100 (C0),
+//                   a == b -> 0x4000 (C3), unordered (NaN) -> 0x4500 (C3|C2|C0). C1 = 0.
+//                   Other status-word bits (TOP, exception flags) are not modelled; callers test
+//                   exactly the mask the original tests (e.g. test ah,0x41 -> (sw & 0x4100) === 0).
+//   Exponent range: the 15-bit x87 exponent is not clamped (no x87-format overflow/underflow);
+//   no game value comes near 2^±16383.
+//   pow primitives (used only by sub_469fd4 / sub_46dd95 in crt.js):
+//     fyl2x(y,x)    = y*log2(x)                (one rounding, as the single fyl2x instruction)
+//     log2(a)       = log2(a)                  (correctly rounded to 64-bit significand)
+//     exp2m1(a)     = 2^a - 1                  (f2xm1, correctly rounded to 64-bit significand)
+//     floorDown(a)  = frndint, RC=down (floor) (integral X87 value)
+//     fpremHalf(a)  = { r, q }: r = a fprem 0.5f (0.5 at 0x49fb08), q = low quotient bit (C1)
+//     scale2(a,n)   = a * 2^n                  (fscale; exact exponent adjust)
+//     SQRT2         = the tbyte 0x49fafe constant (3fff b504f333f9de6484)
+//
+// Precision note (crt-library.md Q1): fyl2x/f2xm1 on real Pentium-class hardware are
+// specified to within 1 ulp, not exactly rounded. This module follows the spec's model
+// "each step correctly rounded to a 64-bit significand", computed with BigInt fixed-point
+// using 192 guard fraction bits. The documented inexact results (pow(5,2)=25-2^-58,
+// distance 5->4, 15,20 -> 25-2^-59) come out of this model.
+
+const B0 = 0n, B1 = 1n;
+const BIT63 = 1n << 63n;              // leading significand bit (value 1.0 when e=0)
+const BIT64 = 1n << 64n;             // 2^64
+const MASK64 = BIT64 - B1;
+
+const PREC = 192n;                    // guard fraction bits for transcendental fixed-point
+const ONE_P = B1 << PREC;             // 1.0 in PREC-bit fixed point
+// ln(2) * 2^192, round-to-nearest (computed offline from 2*atanh(1/3)).
+const LN2_P = 0xb17217f7d1cf79abc9e3b39803f2f6af40f343267298b62dn;
+
+export class X87 {
+    constructor(k, s, m, e) { this.k = k; this.s = s; this.m = m; this.e = e; }
+
+    // trunc toward zero to int32; NaN / inf / |x| >= 2^31 -> 0x80000000 (x87 integer indefinite).
+    toInt32Trunc() {
+        if (this.k !== 0) return (this.k === 1) ? 0 : (0x80000000 | 0); // zero -> 0, else indefinite
+        // magnitude = floor(|value|) = m >> (63 - e) for e < 63; e >= 63 always overflows int32.
+        if (this.e >= 63) return 0x80000000 | 0;
+        const sh = 63 - this.e;
+        let mag = (sh >= 64) ? B0 : (this.m >> BigInt(sh)); // e < -1 -> magnitude 0
+        const lim = this.s ? (B1 << 31n) : ((B1 << 31n) - B1);
+        if (mag > lim) return 0x80000000 | 0;
+        const n = Number(mag);
+        return (this.s ? -n : n) | 0;
+    }
+
+    // (uint16)(int16)trunc(x); NaN / inf / trunc(x) outside [-32768,32767] -> 0x8000.
+    toUint16Trunc() {
+        if (this.k !== 0) return (this.k === 1) ? 0 : 0x8000;
+        if (this.e >= 15) return 0x8000;          // |value| >= 2^15 overflows int16
+        const sh = 63 - this.e;
+        let mag = (sh >= 64 || sh < 0) ? B0 : (this.m >> BigInt(sh));
+        const lim = this.s ? 0x8000n : 0x7fffn;
+        if (mag > lim) return 0x8000;
+        let v = Number(mag);
+        if (this.s) v = -v;
+        return v & 0xffff;
+    }
+}
+
+// --- constructors ----------------------------------------------------------
+
+export function x87Zero(sign) { return new X87(1, sign & 1, B0, 0); }
+export function x87Inf(sign) { return new X87(2, sign & 1, B0, 0); }
+export function x87NaN() { return new X87(3, 0, B0, 0); }
+
+// value = man * 2^exp, man >= 0 BigInt; `sticky` = there are known nonzero bits below bit 0.
+// Rounds the significand to 64 bits (round-to-nearest-even) and returns a normal/zero X87.
+function fromScaled(sign, man, exp, sticky) {
+    sign &= 1;
+    if (man === B0) return sticky ? new X87(1, sign, B0, 0) : new X87(1, sign, B0, 0);
+    let L = man.toString(2).length;              // bit length
+    if (L <= 64) {
+        // A sticky remainder below a significand shorter than 64 bits would have to be
+        // represented, not rounded: the caller did not supply enough bits. No caller does this
+        // (sqrt supplies >= 96 bits, fyl2x/exp2m1/log2 >= 128 for every finite pow input).
+        if (sticky) throw new Error('x87 fromScaled: inexact value with a short significand');
+        const up = 64 - L;
+        man <<= BigInt(up);
+        exp -= up;
+    } else {
+        const drop = BigInt(L - 64);
+        const rem = man & ((B1 << drop) - B1);
+        let keep = man >> drop;
+        exp += (L - 64);
+        const half = B1 << (drop - B1);
+        if (rem > half || (rem === half && (sticky || (keep & B1) === B1))) keep += B1;
+        if (keep >= BIT64) { keep >>= B1; exp += 1; }
+        man = keep;
+    }
+    return new X87(0, sign, man, exp + 63);
+}
+
+export function fromInt32(n) {
+    n = n | 0;
+    if (n === 0) return new X87(1, 0, B0, 0);
+    const sign = n < 0 ? 1 : 0;
+    const mag = BigInt(Math.abs(n));
+    return fromScaled(sign, mag, 0, false);
+}
+
+export function fromDouble(x) {
+    if (Number.isNaN(x)) return x87NaN();
+    if (x === 0) return new X87(1, (1 / x === -Infinity) ? 1 : 0, B0, 0);
+    if (x === Infinity) return x87Inf(0);
+    if (x === -Infinity) return x87Inf(1);
+    const dv = new DataView(new ArrayBuffer(8));
+    dv.setFloat64(0, x, true);
+    const lo = dv.getUint32(0, true) >>> 0;
+    const hi = dv.getUint32(4, true) >>> 0;
+    const sign = hi >>> 31;
+    const exp11 = (hi >>> 20) & 0x7ff;
+    let frac = (BigInt(hi & 0xfffff) << 32n) | BigInt(lo); // 52-bit
+    if (exp11 === 0) {
+        // subnormal: value = frac * 2^(-1022-52)
+        return fromScaled(sign, frac, -1074, false);
+    }
+    const sig = (B1 << 52n) | frac;                  // 53-bit significand
+    const unbiased = exp11 - 1023;
+    return fromScaled(sign, sig, unbiased - 52, false);
+}
+
+export function toDouble(a) {
+    if (a.k === 1) return a.s ? -0 : 0;
+    if (a.k === 2) return a.s ? -Infinity : Infinity;
+    if (a.k === 3) return NaN;
+    // fstp qword: round the 64-bit significand ONCE to the double format (RN-even, CW 0x13BF),
+    // including gradual underflow to a denormal (underflow is masked in CW 0x13BF).
+    const exp0 = a.e - 63;                             // value = a.m * 2^exp0
+    // number of low significand bits to drop: 11 for normal doubles; more when the result's
+    // ulp would be below 2^-1074 (denormal range: value < 2^-1022 => ulp fixed at 2^-1074).
+    let drop = 11;
+    if (a.e < -1022) drop = 11 + (-1022 - a.e);        // a.e = floor(log2 |value|)
+    let keep, exp;
+    if (drop >= 66) { keep = B0; exp = -1074; }        // far below half of the smallest denormal
+    else {
+        const dropB = BigInt(drop);
+        const rem = a.m & ((B1 << dropB) - B1);
+        keep = a.m >> dropB;
+        exp = exp0 + drop;
+        const half = B1 << (dropB - B1);
+        if (rem > half || (rem === half && (keep & B1) === B1)) keep += B1;
+    }
+    if (keep === B0) return a.s ? -0 : 0;
+    const dv = new DataView(new ArrayBuffer(8));
+    if (drop > 11) {
+        // denormal (or rounded up to the smallest normal): value = keep * 2^-1074
+        const hiD = (a.s << 31) | Number(keep >> 32n);  // keep < 2^53; keep == 2^52 gives biased exp 1
+        dv.setUint32(0, Number(keep & 0xffffffffn) >>> 0, true);
+        dv.setUint32(4, hiD >>> 0, true);
+        return dv.getFloat64(0, true);
+    }
+    if (keep >= (B1 << 53n)) { keep >>= B1; exp += 1; }
+    // now keep in [2^52, 2^53); IEEE: value = keep * 2^exp = 1.frac * 2^(exp+52)
+    let e2 = exp + 52;                                 // unbiased double exponent
+    const biased = e2 + 1023;
+    if (biased >= 0x7ff) return a.s ? -Infinity : Infinity;
+    const frac = keep & ((B1 << 52n) - B1);
+    const hi = (a.s << 31) | ((biased & 0x7ff) << 20) | Number(frac >> 32n);
+    const lo = Number(frac & 0xffffffffn);
+    dv.setUint32(0, lo >>> 0, true);
+    dv.setUint32(4, hi >>> 0, true);
+    return dv.getFloat64(0, true);
+}
+
+// fst/fstp dword: round the 64-bit significand ONCE to binary32 (RN-even, CW 0x13BF), including
+// gradual underflow to a denormal and overflow to inf (both masked). §12a forbids
+// Math.fround(toDouble(a)), which rounds twice. Returns the binary32 value as a JS number.
+export function toFloat32(a) {
+    if (a.k === 1) return a.s ? -0 : 0;
+    if (a.k === 2) return a.s ? -Infinity : Infinity;
+    if (a.k === 3) return NaN;
+    const exp0 = a.e - 63;                             // value = a.m * 2^exp0
+    // low significand bits to drop: 40 for a normal binary32 (24-bit significand); more when the
+    // result's ulp would be below 2^-149 (denormal range: value < 2^-126 => ulp fixed at 2^-149).
+    let drop = 40;
+    if (a.e < -126) drop = 40 + (-126 - a.e);          // a.e = floor(log2 |value|)
+    let keep, exp;
+    if (drop >= 66) { keep = B0; exp = -149; }         // below half of the smallest denormal
+    else {
+        const dropB = BigInt(drop);
+        const rem = a.m & ((B1 << dropB) - B1);
+        keep = a.m >> dropB;
+        exp = exp0 + drop;
+        const half = B1 << (dropB - B1);
+        if (rem > half || (rem === half && (keep & B1) === B1)) keep += B1;
+    }
+    if (keep === B0) return a.s ? -0 : 0;
+    const dv = new DataView(new ArrayBuffer(4));
+    if (drop > 40) {
+        // denormal (or rounded up to the smallest normal): value = keep * 2^-149, keep <= 2^23
+        dv.setUint32(0, ((a.s << 31) | Number(keep)) >>> 0, true);
+        return dv.getFloat32(0, true);
+    }
+    if (keep >= (B1 << 24n)) { keep >>= B1; exp += 1; }
+    // keep in [2^23, 2^24): value = keep * 2^exp = 1.frac * 2^(exp+23)
+    const biased = exp + 23 + 127;
+    if (biased >= 0xff) return a.s ? -Infinity : Infinity;
+    const frac = Number(keep & 0x7fffffn);
+    dv.setUint32(0, ((a.s << 31) | (biased << 23) | frac) >>> 0, true);
+    return dv.getFloat32(0, true);
+}
+
+// --- arithmetic ------------------------------------------------------------
+
+export function neg(a) {
+    if (a.k === 3) return a;
+    return new X87(a.k, a.s ^ 1, a.m, a.e);
+}
+
+export function add(a, b) {
+    if (a.k === 3 || b.k === 3) return x87NaN();
+    if (a.k === 2 || b.k === 2) {
+        if (a.k === 2 && b.k === 2) return (a.s === b.s) ? a : x87NaN();
+        return (a.k === 2) ? a : b;
+    }
+    if (a.k === 1) return (b.k === 1) ? new X87(1, a.s & b.s, B0, 0) : b;
+    if (b.k === 1) return a;
+    // align to common exponent (exact) then add/sub magnitudes.
+    const ea = a.e - 63, eb = b.e - 63;
+    const lo = Math.min(ea, eb);
+    const ma = a.m << BigInt(ea - lo);
+    const mb = b.m << BigInt(eb - lo);
+    if (a.s === b.s) {
+        return fromScaled(a.s, ma + mb, lo, false);
+    }
+    // different signs: subtract smaller magnitude from larger
+    if (ma === mb) return new X87(1, 0, B0, 0);        // exact cancellation -> +0
+    if (ma > mb) return fromScaled(a.s, ma - mb, lo, false);
+    return fromScaled(b.s, mb - ma, lo, false);
+}
+
+export function sub(a, b) { return add(a, neg(b)); }
+
+export function mul(a, b) {
+    if (a.k === 3 || b.k === 3) return x87NaN();
+    const sign = a.s ^ b.s;
+    if (a.k === 2 || b.k === 2) {
+        if (a.k === 1 || b.k === 1) return x87NaN();   // inf * 0
+        return x87Inf(sign);
+    }
+    if (a.k === 1 || b.k === 1) return new X87(1, sign, B0, 0);
+    const prod = a.m * b.m;                            // up to 128 bits, exact
+    const exp = (a.e - 63) + (b.e - 63);
+    return fromScaled(sign, prod, exp, false);
+}
+
+// fdiv (and fdivr = div(b, a)): a / b correctly rounded to a 64-bit significand (RN-even).
+// CW 0x13BF masks every exception, so: x/0 (x finite nonzero) -> inf with sign a.s^b.s (ZE masked),
+// 0/0 and inf/inf -> NaN (IE masked, default indefinite), inf/x -> inf, x/inf -> signed zero.
+export function div(a, b) {
+    if (a.k === 3 || b.k === 3) return x87NaN();
+    const sign = a.s ^ b.s;
+    if (a.k === 2) return (b.k === 2) ? x87NaN() : x87Inf(sign);
+    if (b.k === 2) return new X87(1, sign, B0, 0);
+    if (b.k === 1) return (a.k === 1) ? x87NaN() : x87Inf(sign);
+    if (a.k === 1) return new X87(1, sign, B0, 0);
+    // a.m, b.m in [2^63, 2^64): (a.m << 66) / b.m lies in (2^65, 2^67), i.e. >= 66 bits, so the
+    // quotient plus the sticky remainder bit rounds correctly in fromScaled.
+    const num = a.m << 66n;
+    const q = num / b.m;
+    const r = num - q * b.m;
+    return fromScaled(sign, q, (a.e - 63) - (b.e - 63) - 66, r !== B0);
+}
+
+// fabs: clear the sign bit (exact; also applies to zero / inf).
+export function abs(a) {
+    if (a.k === 3) return a;
+    return new X87(a.k, 0, a.m, a.e);
+}
+
+// fcom family + fnstsw ax: condition bits C3/C2/C0 (§12a). +0 and -0 compare equal.
+export function fcomSW(a, b) {
+    if (a.k === 3 || b.k === 3) return 0x4500;         // unordered: C3=C2=C0=1
+    const c = cmpX87(a, b);
+    return c < 0 ? 0x100 : (c === 0 ? 0x4000 : 0);
+}
+
+// signed ordering of two non-NaN X87 values: -1 / 0 / +1.
+function cmpX87(a, b) {
+    const za = a.k === 1, zb = b.k === 1;
+    if (za && zb) return 0;
+    // sign of each value (zero has no sign for ordering)
+    const sa = za ? 0 : (a.s ? -1 : 1), sb = zb ? 0 : (b.s ? -1 : 1);
+    if (sa !== sb) return sa < sb ? -1 : 1;
+    // same nonzero sign: compare magnitudes, then flip for negatives
+    const m = cmpMag(a, b);
+    return sa < 0 ? -m : m;
+}
+function cmpMag(a, b) {                                // both nonzero, non-NaN
+    if (a.k === 2 || b.k === 2) return (a.k === 2 && b.k === 2) ? 0 : (a.k === 2 ? 1 : -1);
+    if (a.e !== b.e) return a.e < b.e ? -1 : 1;        // normals: m has its top bit set
+    return a.m === b.m ? 0 : (a.m < b.m ? -1 : 1);
+}
+
+// integer square root of a nonneg BigInt (floor). Returns [root, remainder].
+function isqrtRem(n) {
+    if (n < 2n) return [n, B0];
+    let x = B1 << (BigInt(n.toString(2).length + 1) >> B1);
+    for (;;) {
+        const y = (x + n / x) >> B1;
+        if (y >= x) break;
+        x = y;
+    }
+    while (x * x > n) x -= B1;
+    return [x, n - x * x];
+}
+
+export function sqrt(a) {
+    if (a.k === 3) return a;
+    if (a.k === 1) return a;                           // sqrt(+-0) = +-0
+    if (a.s) return x87NaN();                          // sqrt(negative)
+    if (a.k === 2) return a;                           // sqrt(+inf) = +inf
+    let man = a.m, exp = a.e - 63;                      // value = man * 2^exp
+    if ((exp & 1) !== 0) { man <<= B1; exp -= 1; }      // make exponent even
+    const G = 64;                                       // guard bits
+    const [root, rem] = isqrtRem(man << BigInt(2 * G)); // floor(sqrt(man) * 2^G)
+    return fromScaled(0, root, (exp >> 1) - G, rem !== B0);
+}
+
+// --- pow primitives (crt-library.md §3.5) ----------------------------------
+
+// floor to integer (x87 frndint with RC=down). Returns an integral X87 value.
+export function floorDown(a) {
+    if (a.k !== 0) return a;
+    const exp = a.e - 63;
+    if (exp >= 0) return a;                            // already integral
+    const sh = BigInt(-exp);
+    if (-exp >= 64) {
+        // |value| < 1: floor is 0 for positive, -1 for negative
+        return a.s ? fromInt32(-1) : new X87(1, 0, B0, 0);
+    }
+    const low = a.m & ((B1 << sh) - B1);
+    let intMag = a.m >> sh;                            // floor of magnitude toward zero
+    if (a.s && low !== B0) intMag += B1;               // floor of negative rounds down
+    if (intMag === B0) return a.s ? new X87(1, 0, B0, 0) : new X87(1, 0, B0, 0);
+    return fromScaled(a.s, intMag, 0, false);
+}
+
+// fprem of a by 0.5 (the float 0.5 at 0x49fb08). For a in [0,1) this yields r in [0,0.5)
+// and q = low bit of the truncated quotient a/0.5 (0 or 1). Exact.
+export function fpremHalf(a) {
+    if (a.k === 1) return { r: a, q: 0 };
+    // value = a.m * 2^(a.e-63); 0.5 = 2^-1. quotient (trunc toward zero) = floor(|a|/0.5).
+    // Build |a| and subtract 0.5 up to q times. Use exact fixed-point.
+    // Represent |a| as man * 2^exp.
+    let man = a.m, exp = a.e - 63;
+    // scale so we can compare against 0.5 = 2^-1: value_in_halves = |a| / 0.5 = man * 2^(exp+1)
+    const expH = exp + 1;                              // value/0.5 = man * 2^expH
+    let q;
+    let r;
+    if (expH >= 0) {
+        const qFull = man << BigInt(expH);             // integer part is all of it (a is integral*0.5)
+        q = Number(qFull & B1);
+        r = new X87(1, a.s, B0, 0);                    // exact multiple of 0.5 -> remainder 0
+    } else {
+        const sh = BigInt(-expH);
+        const qInt = man >> sh;                        // trunc(|a|/0.5)
+        q = Number(qInt & B1);
+        const frac = man & ((B1 << sh) - B1);          // fractional part of (|a|/0.5), in units of 0.5
+        // remainder value = frac * 0.5 * 2^0 = frac * 2^(expH-? ) ... frac * 2^(-1) in halves.
+        // |a| - qInt*0.5 = frac * 2^expH * 0.5-units => remainder = frac * 2^(exp)
+        r = fromScaled(a.s, frac, exp, false);
+    }
+    return { r, q };
+}
+
+// a * 2^n (fscale), exact exponent adjustment.
+export function scale2(a, n) {
+    if (a.k !== 0) return a;
+    return new X87(0, a.s, a.m, a.e + (n | 0));
+}
+
+// log2(frac) for a normal a > 0, as a signed fixed-point BigInt scaled by 2^PREC
+// (i.e. the return value t means  log2(a) = t * 2^-PREC ). Not rounded to 64 bits.
+function log2Fix(a) {
+    // value = frac * 2^E with frac = m/2^63 in [1,2), E = a.e. log2 = E + log2(frac).
+    const E = a.e;
+    // log2(frac) fixed-point with PREC fraction bits via digit-by-digit squaring.
+    // x holds frac scaled by 2^PREC, in [2^PREC, 2^(PREC+1)).
+    let x = a.m << (PREC - 63n);
+    let res = B0;
+    for (let i = 0n; i < PREC; i++) {
+        x = (x * x) >> PREC;                           // square, keep PREC frac bits
+        res <<= B1;
+        if (x >= (ONE_P << B1)) { res |= B1; x >>= B1; } // frac^2 >= 2 -> bit 1, halve
+    }
+    return (BigInt(E) << PREC) + res;                  // signed, * 2^-PREC
+}
+
+// log2(a) for a normal a > 0, correctly rounded to a 64-bit significand.
+export function log2(a) {
+    if (a.k === 3) return a;
+    if (a.k === 1) return x87Inf(1);                   // log2(0) = -inf
+    if (a.s) return x87NaN();
+    if (a.k === 2) return x87Inf(0);
+    const total = log2Fix(a);
+    const sign = total < B0 ? 1 : 0;
+    const mag = sign ? -total : total;
+    return fromScaled(sign, mag, Number(-PREC), false);
+}
+
+// fyl2x: y * log2(x), computed in PREC fixed point and rounded ONCE to a 64-bit significand
+// (the single x87 fyl2x instruction). x must be a normal value > 0.
+export function fyl2x(y, x) {
+    if (x.k === 3 || y.k === 3) return x87NaN();
+    if (x.k === 1) return y.s ? x87Inf(0) : x87Inf(1); // log2(0) = -inf, * sign(y)
+    if (x.s) return x87NaN();
+    const lFix = log2Fix(x);                            // log2(x) * 2^PREC, signed
+    const yFix = scaleToFixSigned(y);                   // y * 2^PREC, signed BigInt
+    let prod = lFix * yFix;                             // * 2^(2*PREC), signed
+    const sign = prod < B0 ? 1 : 0;
+    const mag = prod < B0 ? -prod : prod;
+    // Round the full-width product once (no pre-shift, so fromScaled never needs a sticky bit
+    // below a short significand). Exact cases (x a power of two, y with few bits) are exact here.
+    return fromScaled(sign, mag, Number(-2n * PREC), false);
+}
+
+// 2^a - 1 for a in [0, 0.5), correctly rounded to a 64-bit significand.
+// Computed as e^(a*ln2) via a fixed-point Taylor series, then minus 1.
+export function exp2m1(a) {
+    if (a.k === 1) return new X87(1, 0, B0, 0);        // 2^0 - 1 = 0
+    // a (nonneg here) -> fixed point u = a * 2^PREC
+    let uFix = scaleToFix(a);                          // a * 2^PREC (BigInt, a assumed in [0,1))
+    // t = u * ln2  (fixed * fixed / 2^PREC)
+    let tFix = (uFix * LN2_P) >> PREC;                 // = a*ln2 * 2^PREC
+    // e^t = sum_{k>=0} t^k / k!   in fixed point
+    let term = ONE_P;                                  // k=0 term = 1.0
+    let acc = ONE_P;
+    let k = 1n;
+    while (term !== B0) {
+        term = (term * tFix) >> PREC;                  // *= t
+        term = term / k;                               // /= k
+        acc += term;
+        k += B1;
+        if (k > 200n) break;                           // series converged well before this
+    }
+    // 2^a - 1 = e^t - 1 ; acc = e^t * 2^PREC
+    const m1 = acc - ONE_P;                            // (2^a - 1) * 2^PREC
+    if (m1 <= B0) return new X87(1, 0, B0, 0);
+    return fromScaled(0, m1, Number(-PREC), false);
+}
+
+// helper: a (normal, 0 <= a < 1 expected) as fixed-point BigInt a * 2^PREC.
+function scaleToFix(a) {
+    if (a.k !== 0) return B0;
+    // a = m * 2^(e-63); a*2^PREC = m * 2^(e-63+PREC). shift amount:
+    const sh = (a.e - 63) + Number(PREC);
+    if (sh >= 0) return a.m << BigInt(sh);
+    return a.m >> BigInt(-sh);
+}
+
+// signed variant: returns y * 2^PREC as a signed BigInt (used by fyl2x).
+function scaleToFixSigned(y) {
+    if (y.k !== 0) return B0;
+    const sh = (y.e - 63) + Number(PREC);
+    const mag = sh >= 0 ? (y.m << BigInt(sh)) : (y.m >> BigInt(-sh));
+    return y.s ? -mag : mag;
+}
+
+// the tbyte constant sqrt(2) at image 0x49fafe = 3fff b504f333f9de6484.
+export const SQRT2 = new X87(0, 0, 0xb504f333f9de6484n, 0);
+
+// =====================================================================================
+// Self-check (reference only — commented out; running has no side effects by design).
+// =====================================================================================
+// import { fromInt32 as I, mul, add, sqrt, toDouble } from './x87.js';
+// // pow(5,2) via the crt.js sub_46dd95 pipeline is expected to be 25 - 2^-58 (not exactly 25).
+// // distance(0,5): sqrt(0 + pow(5,2)) truncated by sub_469eda gives 4, and dist < 5 is true.
+// // A direct exact check of the primitives:
+// //   const d = sqrt(add(mul(I(3),I(3)), mul(I(4),I(4))));  // 3-4-5 triangle
+// //   toDouble(d)  // ~5.0 (fsqrt(25) here is exact; (0,5) and (15,20) are the inexact cases)
