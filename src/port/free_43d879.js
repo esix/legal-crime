@@ -25,8 +25,8 @@
 import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
 import { cbyte, hi16u, lo16s, unported, wr16, wr32 } from "../runtime/mem.js";
-import { sub_4412e3 } from "./CCListCommunication_part2.js";
 import { sub_472c2c, sub_472c6e } from "./_stubs.js";
+import { sub_4412e3 } from "./classes.ts";
 import { sub_469170, sub_469210, sub_469274, sub_46b37c, sub_46cd58 } from "./crt.js";
 // </imports>
 

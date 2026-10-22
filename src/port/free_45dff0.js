@@ -38,7 +38,7 @@ import { ro_i32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { cbyte, fieldPtr, i16, localRef } from "../runtime/mem.js";
 import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
-import { sub_4420a5 } from "./CCListCommunication_part3.js";
+import { sub_4420a5 } from "./classes.ts";
 import { sub_46956c, sub_46a378, sub_46af0c } from "./crt.js";
 import { sub_407830, sub_407ce7 } from "./free_402000.js";
 import { sub_408b87 } from "./free_407e51.js";

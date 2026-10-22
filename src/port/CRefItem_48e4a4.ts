@@ -6,8 +6,7 @@
 import { G } from "../runtime/globals.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { localRef } from "../runtime/mem.js";
-import { sub_4420a5 } from "./CCListCommunication_part3.js";
-import { CRefItem, setClass } from "./classes.ts";
+import { CRefItem, setClass, sub_4420a5 } from "./classes.ts";
 import { sub_46a378, sub_46af0c } from "./crt.js";
 import { sub_408b87 } from "./free_407e51.js";
 import { sub_41f0b0 } from "./free_41bf1c.js";

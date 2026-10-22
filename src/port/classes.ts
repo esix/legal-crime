@@ -168,5 +168,13 @@ export * from './CStringTable.ts';
 export * from './CTile.ts';
 export * from './Pool80_4c3c58.ts';
 export * from './Pool8C_4a1978.ts';
+export * from './CCListCommunication.ts';
+export * from './CJoinGameScreen.ts';
+export * from './CMmChunk.ts';
+export * from './CMmio.ts';
+export * from './CMmioInfo.ts';
+export * from './CNameList_45c350.ts';
+export * from './CNewGameScreen.ts';
+export * from './CStartNetScreen.ts';
 
 registerClasses(classes);

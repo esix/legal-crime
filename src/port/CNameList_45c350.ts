@@ -9,9 +9,14 @@ import { sub_46a378 } from "./crt.js";
 import { sub_45c2f8, sub_45c443, sub_45c5e0 } from "./free_457d79.js";
 // </imports>
 
+// CNameList_45c350 has no vtable; its member functions are methods of this class. zeroInit(obj, 'CNameList_45c350') gives an object its prototype.
+export class CNameList_45c350 {
+    [key: string]: any;   // fields are not declared yet
+}
+
 // Port of sub_45c350 — PseudoC-result/sub_45c350.c; ghidra fcn.0045c350.c; disasm 0x45c350
 // ABI: ecx = this; plain `ret`; returns this.
-export function sub_45c350(arg1) {
+export function sub_45c350(arg1: any) {
   const ebx = arg1;                                  // 0x45c354: mov ebx, ecx
   ebx.field_0x0.initList();                         // 0x45c356..0x45c358: CList ctor (ecx = this+0)
   const eax = 0;                                     // 0x45c35d: xor eax, eax
@@ -30,9 +35,9 @@ export function sub_45c350(arg1) {
 
 // Port of sub_45c400 — PseudoC-result/sub_45c400.c; ghidra fcn.0045c400.c; disasm 0x45c400
 // ABI: ecx = this; plain `ret`. Destroys every item, then the list.
-export function sub_45c400(arg1) {
+export function sub_45c400(arg1: any) {
   const esi = arg1;                                  // 0x45c405: mov esi, ecx
-  let ebx = esi.field_0x0.navigate(4);            // 0x45c407..0x45c410: push 4; call 0x41f3c2
+  let ebx: any = esi.field_0x0.navigate(4);            // 0x45c407..0x45c410: push 4; call 0x41f3c2
   if (ebx !== 0) {                                   // 0x45c412: test ebx,ebx; je 0x45c438
     do {
       esi.field_0x0.removeCurrent();                     // 0x45c416..0x45c418: call 0x41f670
@@ -47,10 +52,10 @@ export function sub_45c400(arg1) {
 
 // Port of sub_45c472 — PseudoC-result/sub_45c472.c; ghidra fcn.0045c472.c; disasm 0x45c472
 // ABI: ecx = this; plain `ret`. Returns the name of entry #(+0x10), or a round-robin default name.
-export function sub_45c472(arg1) {
+export function sub_45c472(arg1: any) {
   const esi = arg1;                                  // 0x45c478: mov esi, ecx
-  let ebx = 0;                                       // 0x45c47a: xor ebx, ebx
-  let edi = esi.field_0x0.navigate(4);            // 0x45c47c..0x45c485: push 4; call 0x41f3c2
+  let ebx: any = 0;                                       // 0x45c47a: xor ebx, ebx
+  let edi: any = esi.field_0x0.navigate(4);            // 0x45c47c..0x45c485: push 4; call 0x41f3c2
   if (edi !== 0 && esi.field_0x10 > ebx) {           // 0x45c487: test edi; je 0x45c490; 0x45c48b: cmp [esi+0x10],ebx; jg 0x45c4a0
     for (;;) {
       ebx = (ebx + 1) | 0;                           // 0x45c4a0: inc ebx
@@ -72,12 +77,12 @@ export function sub_45c472(arg1) {
 
 // Port of sub_45c4e4 — PseudoC-result/sub_45c4e4.c; ghidra fcn.0045c4e4.c; disasm 0x45c4e4
 // ABI: ecx = this, s0 = item (vtable object; deleted via slot 0 if not inserted); ret 0x4.
-export function sub_45c4e4(arg1, arg2) {
+export function sub_45c4e4(arg1: any, arg2: any) {
   const edi = arg1;                                  // 0x45c4ea: mov edi, ecx
-  let esi = arg2;                                    // 0x45c4ec: mov esi, [ebp+0x8]
-  let eax = edi.field_0x0.navigate(4);            // 0x45c4ef..0x45c4f3: push 4; call 0x41f3c2
-  let ebx = eax;                                     // 0x45c4f8: mov ebx, eax
-  let state = ebx !== 0 ? 0x45c536 : 0x45c4fe;       // 0x45c4fa: test ebx,ebx; jne 0x45c536
+  let esi: any = arg2;                                    // 0x45c4ec: mov esi, [ebp+0x8]
+  let eax: any = edi.field_0x0.navigate(4);            // 0x45c4ef..0x45c4f3: push 4; call 0x41f3c2
+  let ebx: any = eax;                                     // 0x45c4f8: mov ebx, eax
+  let state: any = ebx !== 0 ? 0x45c536 : 0x45c4fe;       // 0x45c4fa: test ebx,ebx; jne 0x45c536
   for (;;) {
     if (state === 0x45c536) {
       eax = sub_45c2f8(ebx, esi);                    // 0x45c536..0x45c539: push esi; ecx = ebx; call 0x45c2f8
@@ -118,7 +123,7 @@ export function sub_45c4e4(arg1, arg2) {
 
 // Port of sub_45c563 — PseudoC-result/sub_45c563.c; ghidra fcn.0045c563.c; disasm 0x45c563
 // ABI: ecx = this; plain `ret`. Advances the selected index (+0x10), wrapping past the item count.
-export function sub_45c563(arg1) {
+export function sub_45c563(arg1: any) {
   const ebx = arg1;                                  // 0x45c568: mov ebx, ecx
   // 0x45c56a: lea eax,[ebx+0x10]; 0x45c56d: inc dword [eax]
   ebx.field_0x10 = (ebx.field_0x10 + 1) | 0;
