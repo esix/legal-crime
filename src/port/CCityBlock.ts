@@ -10,7 +10,7 @@
 import { ro_i16, ro_i32, ro_u16, ro_u32, ro_u8 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { hi16s, hi16u, i16, lo16s, pack16, setHi16, setLo16 } from "../runtime/mem.js";
-import { CBlockBase, setClass, sub_402cb0, sub_420a90, sub_43b187 } from "./classes.ts";
+import { CBlockBase, setClass, sub_43b187 } from "./classes.ts";
 import { sub_46a378 } from "./crt.js";
 // </imports>
 
@@ -29,9 +29,9 @@ export function sub_420312(arg1: any, arg2: any, arg3: any, arg4: any) {
     setClass(eax, CCityBlock);             // 0x42032f: mov dword [eax], 0x47cf28
     eax.field_0x64 = i16(arg4);         // 0x420335..0x420339: mov cx, word [ebp+0x10]; mov word [eax+0x64], cx
     // 0x42033d..0x420342: push 0; lea ecx, [ebp-0x28]; call sub_402cb0
-    const eax_1 = sub_402cb0(var_28, 0);
+    const eax_1 = var_28.setValue(0);
     // 0x420347..0x420353: push dword [eax]; lea eax, [ebp-0x24]; push eax; ecx = [ebp-0x30] + 0x60; call sub_420a90
-    sub_420a90(var_30.field_0x60, var_24, eax_1.field_0x0);
+    var_30.field_0x60.setValueAndCopyTo(var_24, eax_1.field_0x0);
     // 0x420358: mov ax, word [ebp+0xc] — low word = pos.x (upper half of eax is sub_420a90's result,
     // only the low 16 bits of the following sums are stored)
     const ax = lo16s(arg3);

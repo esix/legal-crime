@@ -6,7 +6,7 @@
 import { zeroInit } from "../runtime/layouts.js";
 import { localRef } from "../runtime/mem.js";
 import { fcomSW, fromDouble, fromInt32 } from "../runtime/x87.js";
-import { CCommandEx, CCommand_Id23, setClass, sub_402cb0, sub_403430 } from "./classes.ts";
+import { CCommandEx, CCommand_Id23, setClass } from "./classes.ts";
 import { sub_46af0c } from "./crt.js";
 import { sub_416790 } from "./free_40f126.js";
 // </imports>
@@ -57,11 +57,11 @@ export class CCommand_Id34 extends CCommand_Id23 {
       const var_8 = zeroInit({}, 'CPtr');     // [ebp-0x8] stack CPtr (decision X2 / X3)
       // 0x428c90..0x428c9e: lea eax,[ebp-0xc]; push eax; ecx = [ebx+8] (world); call sub_43c150 (ret 4);
       //                     ecx = eax; call sub_403430 (returns *ptr)
-      const eax_7 = sub_403430(this.field_0x8.copyGameTimeTo(var_c));
+      const eax_7 = this.field_0x8.copyGameTimeTo(var_c).getValue();
       // 0x428ca3..0x428cac: push eax; call sub_416790 (no inputs, returns 0x3c); mov ecx, eax; pop eax; add eax, ecx
       const eax_8 = (eax_7 + sub_416790()) | 0;
       // 0x428cae..0x428cb7: push eax; lea ecx,[ebp-8]; call sub_402cb0 (ret 4); push dword [eax]
-      const var_1c = sub_402cb0(var_8, eax_8).field_0x0;
+      const var_1c = var_8.setValue(eax_8).field_0x0;
       // 0x428cb9..0x428cc2: push 0x3ea; push ebx; ecx = [ebx+8] (world); call sub_43af10 (ret 0xc)
       return this.field_0x8.scheduleEvent(this, 0x3ea, var_1c);  // 0x428cc7: jmp 0x428cd0 (eax = its result)
     }

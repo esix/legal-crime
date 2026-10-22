@@ -11,7 +11,7 @@ import { ro_u8 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { localRef } from "../runtime/mem.js";
 import { CreateSolidBrush, DeleteObject, FillRect, GetTextExtentPoint32A, SelectObject, SetBkMode, SetTextAlign, SetTextColor, TextOutA } from "../runtime/win32.js";
-import { CTextWidgetBase, setClass, sub_4072c0, sub_41ab62, sub_41ab73 } from "./classes.ts";
+import { CTextWidgetBase, setClass } from "./classes.ts";
 import { sub_469210, sub_469274, sub_46af0c, sub_46b37c } from "./crt.js";
 import { sub_408b87 } from "./free_407e51.js";
 // </imports>
@@ -33,7 +33,7 @@ export class CTextWidget extends CTextWidgetBase {
         }
         const hdcRef = localRef(0);                         // [ebp-0x44] HDC out-param; 0x40615b: lea eax,[ebp-0x44]; push eax
         // 0x40615f: mov ecx, [0x477994]; 0x406165: call sub_41ab62 (plain ret: the pushed &hdc stays on the stack)
-        const var_48 = sub_41ab62(G.data_477994);           // 0x40616a: mov [ebp-0x48], eax
+        const var_48 = G.data_477994.getBackBuffer();           // 0x40616a: mov [ebp-0x48], eax
         // 0x40616d: push eax; 0x40616e: mov eax,[eax]; 0x406170: call [eax+0x44]
         // (stack-sharing, §7a: the &hdc pushed at 0x40615e is the second argument of this call)
         let eax: any = var_48.getDC(hdcRef);
@@ -42,7 +42,7 @@ export class CTextWidget extends CTextWidgetBase {
             const var_3c = SetTextAlign(hdcRef.get(), 0);           // 0x40618c..0x406197: push 0; push hdc; call [0x401f68]
             const var_38 = SetBkMode(hdcRef.get(), 1);              // 0x40619a..0x4061a5: push 1; push hdc; call [0x401f6c]
             // 0x4061a8: push dword [esi+0x2c]; 0x4061ab: mov ecx, [0x477994]; 0x4061b1: call sub_41ab73 (ret 4)
-            eax = sub_41ab73(G.data_477994, this.field_0x2c);
+            eax = G.data_477994.getFont(this.field_0x2c);
             const var_34 = SelectObject(hdcRef.get(), eax);         // 0x4061b6..0x4061c0: push eax; push hdc; call [0x401f70]
             // [ebp-0x30] / [ebp-0x2c]: SIZE (cx, cy)
             const size = zeroInit({}, 'W32_SIZE');          // stack-local SDK struct (§12d)
@@ -162,7 +162,7 @@ export class CTextWidget extends CTextWidgetBase {
         }
         const hdcRef = localRef(0);                         // [ebp-0x14] HDC out-param; 0x406484: lea eax,[ebp-0x14]; push eax
         // 0x406488: mov ecx, [0x477994]; 0x40648e: call sub_41ab62 (plain ret: the pushed &hdc stays on the stack)
-        const var_18 = sub_41ab62(G.data_477994);           // 0x406493: mov [ebp-0x18], eax
+        const var_18 = G.data_477994.getBackBuffer();           // 0x406493: mov [ebp-0x18], eax
         // 0x406496: push eax; 0x406497: mov eax,[eax]; 0x406499: call [eax+0x44]
         // (stack-sharing, §7a: the &hdc pushed at 0x406487 is the second argument of this call)
         if (var_18.getDC(hdcRef) !== 0) {    // 0x40649c: test eax, eax; je 0x4064ab
@@ -170,7 +170,7 @@ export class CTextWidget extends CTextWidgetBase {
         }
         const var_10 = SetTextAlign(hdcRef.get(), 0);       // 0x4064ab..0x4064b6: push 0; push hdc; call [0x401f68]
         // 0x4064b9: push dword [esi+0x2c]; 0x4064bc: mov ecx, [0x477994]; 0x4064c2: call sub_41ab73 (ret 4)
-        const eax0 = sub_41ab73(G.data_477994, this.field_0x2c);
+        const eax0 = G.data_477994.getFont(this.field_0x2c);
         const var_c = SelectObject(hdcRef.get(), eax0);     // 0x4064c7..0x4064d1: push eax; push hdc; call [0x401f70]
         // [ebp-0x8] / [ebp-0x4]: SIZE (cx, cy)
         const size = zeroInit({}, 'W32_SIZE');              // stack-local SDK struct (§12d)
@@ -349,13 +349,13 @@ export class CTextWidget extends CTextWidgetBase {
             // -> 0x40662f
         } else if ((keyCode & 0xffff) === 0x9) {               // 0x4065fc: cmp word [ebp+8], 9; je 0x406880
             // 0x406880..0x406889: push [esi+0xb]; mov ecx, [0x477994]; call sub_4072c0 (ret 4)
-            sub_4072c0(G.data_477994, this.field_0xb);
+            G.data_477994.setFocusedWidget(this.field_0xb);
             this.setFocused(0);                             // 0x40688e..0x406892: push 0; mov ecx, esi; call sub_4072e0
             this.field_0xb.setFocused(1);                   // 0x406897..0x40689c: push 1; mov ecx, [esi+0xb]; call sub_4072e0
             // 0x4068a1: jmp 0x40662f
         } else if ((keyCode & 0xffff) === 0xb) {               // 0x406607: cmp word [ebp+8], 0xb; jne 0x40662f
             // 0x40660e..0x406617: push [esi+0xf]; mov ecx, [0x477994]; call sub_4072c0 (ret 4)
-            sub_4072c0(G.data_477994, this.field_0xf);
+            G.data_477994.setFocusedWidget(this.field_0xf);
             this.setFocused(0);                             // 0x40661c..0x406620: push 0; mov ecx, esi; call sub_4072e0
             this.field_0xf.setFocused(1);                   // 0x406625..0x40662a: push 1; mov ecx, [esi+0xf]; call sub_4072e0
         }

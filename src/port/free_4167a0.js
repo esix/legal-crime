@@ -25,8 +25,8 @@
 import { G } from "../runtime/globals.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { cbyte, unported } from "../runtime/mem.js";
-import { DestroyWindow, GetTextExtentPoint32A, PostMessageA, SelectObject, SetBkMode, SetTextAlign, SetTextColor, TextOutA } from "../runtime/win32.js";
-import { sub_414d80, sub_4194f5, sub_41ab73, sub_41adb0, sub_41c843, sub_41e080, sub_41f3c2 } from "./classes.ts";
+import { DestroyWindow, GetTextExtentPoint32A, SelectObject, SetBkMode, SetTextAlign, SetTextColor, TextOutA } from "../runtime/win32.js";
+import { sub_41e080 } from "./classes.ts";
 import { sub_469274, sub_46af0c } from "./crt.js";
 // </imports>
 
@@ -38,7 +38,7 @@ export function sub_4167a0(ecx, s0, s1) {
     // 0x4167a5: mov [ebp-4], ecx
     // 0x4167a8..0x4167b1: push dword [ebp+8]; mov ecx,[ebp-4]; add ecx,4; call 0x41f3c2 (ret 4)
     // UNVERIFIED: class of `this` unknown (dead code, no caller); +4 taken as an embedded CList (§4 → field_0x4).
-    const ebx = sub_41f3c2(ecx.field_0x4, s0);
+    const ebx = ecx.field_0x4.navigate(s0);
     // 0x4167b6..0x4167bc: mov ebx,eax; mov ecx,ebx; mov eax,[ebx]; call dword [eax+0x8]
     // UNVERIFIED: class of the returned item unknown; slot +0x8 called with ecx = item and no stack args.
     return ebx.vt8();                             // 0x4167bf..0x4167c3: ret 0x8 (eax = virtual call result)
@@ -67,7 +67,7 @@ export const sub_418a57 = unported('sub_418a57'); // fragment of sub_4187d7 (jum
 // `wrapper.field_0x0`.
 export function sub_419040(ecx) {
     // 0x419044..0x41904a: mov [ebp-4], ecx; mov ecx, [ebp-4]; call 0x414d80 (CList count getter, ax)
-    const eax = sub_414d80(ecx);
+    const eax = ecx.getCount();
     return (eax << 16) >> 16;                                // 0x41904f: cwde
 }
 
@@ -138,7 +138,7 @@ export function sub_419210(s0, s1) {
 export function sub_419251() {
     if (G.data_477994 !== 0) {                               // 0x419254: cmp dword [0x477994],0; je 0x419289
         if (G.data_477994 !== 0) {                           // 0x41925d: cmp dword [0x477994],0; je 0x41927f
-            sub_4194f5(G.data_477994);                       // 0x419266..0x41926c: mov ecx,[0x477994]; call 0x4194f5
+            G.data_477994.destroyApp();                       // 0x419266..0x41926c: mov ecx,[0x477994]; call 0x4194f5
             sub_46af0c(G.data_477994);                       // 0x419271..0x41927c: push [0x477994]; call 0x46af0c; add esp,4
         }
         G.data_477994 = 0;                                   // 0x41927f: mov dword [0x477994], 0
@@ -163,7 +163,7 @@ export function sub_4192b0(s0, s1, s2, s3) {
     let ebx = 0;                                             // 0x4192b4: xor ebx, ebx
     if (G.data_477994 !== ebx) {                             // 0x4192b6: cmp dword [0x477994], ebx; je 0x4192d7
         // 0x4192be..0x4192d0: push [ebp+0x14]; push [ebp+0x10]; push [ebp+0xc]; push [ebp+8]; mov ecx,[0x477994]; call 0x41adb0
-        ebx = sub_41adb0(G.data_477994, s0, s1, s2, s3);     // 0x4192d5: mov ebx, eax
+        ebx = G.data_477994.windowProc(s0, s1, s2, s3);     // 0x4192d5: mov ebx, eax
     }
     return ebx;                                              // 0x4192d7..0x4192db: mov eax, ebx; ret 0x10
 }
@@ -175,34 +175,6 @@ export function sub_4192e0(s0) {
     sub_419251();                                            // 0x4192e3: call 0x419251
     DestroyWindow(s0);                                       // 0x4192e8..0x4192eb: push [ebp+8]; call [0x401f88]
     return 0;                                                // 0x4192f1: xor eax, eax
-}
-
-// Port of sub_4192f5 — PseudoC-result/sub_4192f5.c; ghidra (no fcn.004192f5.c); disasm 0x4192f5
-// cdecl (3 slots). CWorld +0x17a notification callback `fn(ctx, a, b)` (WorldScheduler.md:167; stored at
-// 0x41c0b3 / 0x41e2c2 / 0x41e42d / 0x41e663). When the low word of s2 is 0x400, calls sub_41c843(ctx).
-export function sub_4192f5(s0, s1, s2) {
-    if ((s2 & 0xffff) === 0x400) {                           // 0x4192f8: cmp word [ebp+0x10], 0x400; jne 0x419308
-        sub_41c843(s0);                                      // 0x419300..0x419303: mov ecx, [ebp+8]; call 0x41c843
-    }
-    // 0x419308..0x419309: pop ebp; ret
-    return; // eax not set: original returns caller's stale eax (_abi.json returns "none"; eax = sub_41c843 result on the 0x400 path)
-}
-
-// Port of sub_419310 — PseudoC-result/sub_419310.c; ghidra (no fcn.00419310.c); disasm 0x419310
-// cdecl (3 slots). CWorld +0x17a notification callback (stored at 0x41c87f; WorldScheduler.md:167).
-// Unless the low word of s2 is 0x800, posts message 0x3e9 to the window G.data_477998 with
-// wParam = (int16)s2 sign-extended and lParam = s1.
-// Import [0x401fb8] = PostMessageA (IAT hint/name RVA 0x1c2e read from the image).
-// _abi.json returns "ax-only".
-export function sub_419310(s0, s1, s2) {
-    const ax = s2 & 0xffff;                                  // 0x419313: mov ax, word [ebp+0x10]
-    if (ax !== 0x800) {                                      // 0x419317: cmp ax, 0x800; je 0x419335
-        // 0x41931d..0x41932f: push [ebp+0xc]; movsx ecx,ax; push ecx; push 0x3e9; push [0x477998]; call [0x401fb8]
-        const eax = PostMessageA(G.data_477998, 0x3e9, (ax << 16) >> 16, s1);
-        // UNVERIFIED: on this path ax holds the low word of PostMessageA's result (no caller uses it).
-        return eax & 0xffff;                                 // 0x419335..0x419336: pop ebp; ret
-    }
-    return ax;                                               // 0x419335..0x419336: pop ebp; ret (ax = s2 low word)
 }
 
 // Port of sub_41a648 — PseudoC-result/sub_41a648.c; ghidra fcn.0041a648.c; disasm 0x41a648
@@ -235,7 +207,7 @@ export function sub_41a648(s0, s1, s2, s3, s4, s5, s6) {
     }
     const var_10 = SetBkMode(edi, 1);                        // 0x41a684..0x41a68d: push 1; push edi; call [0x401f6c]
     // 0x41a690..0x41a699: push [ebp+0x1c]; mov ecx,[0x477994]; call 0x41ab73 (ret 4)
-    let eax = sub_41ab73(G.data_477994, s5);
+    let eax = G.data_477994.getFont(s5);
     const var_c = SelectObject(edi, eax);                    // 0x41a69e..0x41a6a6: push eax; push edi; call [0x401f70]
     // 0x41a6a9..0x41a6ac: push [ebp+0xc]; call 0x469274 (strlen; arg popped @0x41a6ba)
     eax = sub_469274(s1);

@@ -3,7 +3,7 @@
 // <imports>
 import { zeroInit } from "../runtime/layouts.js";
 import { i16, urem32 } from "../runtime/mem.js";
-import { CPlayer, setClass, sub_402cb0, sub_403430 } from "./classes.ts";
+import { CPlayer, setClass } from "./classes.ts";
 import { sub_46a378 } from "./crt.js";
 import { sub_402d20 } from "./free_402d20.js";
 import { sub_416790 } from "./free_40f126.js";
@@ -37,7 +37,7 @@ export class CLocalPlayer extends CPlayer {
       const var_4 = zeroInit({}, 'CPtr');   // [ebp-0x4] stack CPtr (decision X2 / X3)
       // 0x438440..0x438447: lea eax, [ebp-8]; push eax; ecx = [ebx+8]; call sub_43c150
       const eax_1 = this.field_0x8.copyGameTimeTo(var_8);
-      const now = sub_403430(eax_1);        // 0x43844c..0x43844e: ecx = eax; call sub_403430
+      const now = eax_1.getValue();        // 0x43844c..0x43844e: ecx = eax; call sub_403430
       // 0x438453: push eax (now)
       // 0x438454..0x438456: mov eax, ebx; push eax — pushes the object's own pointer value
       // UNVERIFIED (Players.md Q7): the dividend is (uint32)this, the heap address of the object.
@@ -49,7 +49,7 @@ export class CLocalPlayer extends CPlayer {
       const edx = urem32(thisAddr, ecx, 0x438462);
       const eax_3 = (now + edx) | 0;        // 0x438464..0x438465: pop eax (= now); add eax, edx
       // 0x438467..0x43846b: push eax; lea ecx, [ebp-4]; call sub_402cb0
-      const eax_4 = sub_402cb0(var_4, eax_3);
+      const eax_4 = var_4.setValue(eax_3);
       // 0x438470..0x438478: push dword [eax]; push 0x65; push ebx; ecx = [ebx+8]; call sub_43af10
       this.field_0x8.scheduleEvent(this, 0x65, eax_4.field_0x0);
       return super.onAddedToWorld();              // 0x43847d..0x43847f: ecx = ebx; call sub_430980 (its eax is returned)
@@ -80,14 +80,14 @@ export class CLocalPlayer extends CPlayer {
       const eax_2 = sub_416790();           // 0x4384dc: call sub_416790 (does not read ecx; returns 0x3c)
       const ecx = Math.imul(eax_2, 0x1e);   // 0x4384e1: imul ecx, eax, 0x1e
       // 0x4384e4..0x4384e8: push ecx; lea ecx, [ebp-0xc]; call sub_402cb0
-      const eax_3 = sub_402cb0(var_c, ecx);
+      const eax_3 = var_c.setValue(ecx);
       const s1 = eax_3.field_0x0;           // 0x4384ed: push dword [eax] (becomes sub_402d20's 2nd slot)
       // 0x4384ef..0x4384f8: lea ecx, [ebp-0x10]; push ecx; ecx = [[ebp-4]] (world); call sub_43c150
       const eax_4 = this.field_0x8.copyGameTimeTo(var_10);
       // 0x4384fd..0x438504: push dword [eax]; call sub_402d20 (cdecl); add esp, 8
       const eax_5 = sub_402d20(eax_4.field_0x0, s1);
       // 0x438507..0x43850b: push eax; lea ecx, [ebp-8]; call sub_402cb0
-      const eax_6 = sub_402cb0(var_8, eax_5);
+      const eax_6 = var_8.setValue(eax_5);
       // 0x438510..0x43851a: push dword [eax]; push 0x65; push ebx; ecx = [[ebp-4]] (world); call sub_43af10
       this.field_0x8.scheduleEvent(this, 0x65, eax_6.field_0x0);
       return 1;                             // 0x43851f: mov eax, 0x1

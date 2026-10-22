@@ -5,7 +5,7 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { zeroInit } from "../runtime/layouts.js";
-import { sub_41f2b0, sub_41f2c7, sub_41f3c2, sub_41f670, sub_45c5c0, sub_467000 } from "./classes.ts";
+import { sub_45c5c0 } from "./classes.ts";
 import { sub_46a378 } from "./crt.js";
 import { sub_45c2f8, sub_45c443, sub_45c5e0 } from "./free_457d79.js";
 // </imports>
@@ -14,18 +14,18 @@ import { sub_45c2f8, sub_45c443, sub_45c5e0 } from "./free_457d79.js";
 // ABI: ecx = this; plain `ret`; returns this.
 export function sub_45c350(arg1) {
   const ebx = arg1;                                  // 0x45c354: mov ebx, ecx
-  sub_41f2b0(ebx.field_0x0);                         // 0x45c356..0x45c358: CList ctor (ecx = this+0)
+  ebx.field_0x0.initList();                         // 0x45c356..0x45c358: CList ctor (ecx = this+0)
   const eax = 0;                                     // 0x45c35d: xor eax, eax
   ebx.field_0x10 = eax;                              // 0x45c35f: mov [ebx+0x10], eax
   // 0x45c362..0x45c3f3: data_4e3a08[i] = sub_467000(0x4a0cc0, 0, i), i = 0..7 (string group 0)
-  G.data_4e3a08[0] = sub_467000(G.data_4a0cc0, 0, 0);   // 0x45c362..0x45c36e
-  G.data_4e3a08[1] = sub_467000(G.data_4a0cc0, 0, 1);   // 0x45c373..0x45c381 (data_4e3a0c)
-  G.data_4e3a08[2] = sub_467000(G.data_4a0cc0, 0, 2);   // 0x45c386..0x45c394 (data_4e3a10)
-  G.data_4e3a08[3] = sub_467000(G.data_4a0cc0, 0, 3);   // 0x45c399..0x45c3a7 (data_4e3a14)
-  G.data_4e3a08[4] = sub_467000(G.data_4a0cc0, 0, 4);   // 0x45c3ac..0x45c3ba (data_4e3a18)
-  G.data_4e3a08[5] = sub_467000(G.data_4a0cc0, 0, 5);   // 0x45c3bf..0x45c3cd (data_4e3a1c)
-  G.data_4e3a08[6] = sub_467000(G.data_4a0cc0, 0, 6);   // 0x45c3d2..0x45c3e0 (data_4e3a20)
-  G.data_4e3a08[7] = sub_467000(G.data_4a0cc0, 0, 7);   // 0x45c3e5..0x45c3f3 (data_4e3a24)
+  G.data_4e3a08[0] = G.data_4a0cc0.getString(0, 0);   // 0x45c362..0x45c36e
+  G.data_4e3a08[1] = G.data_4a0cc0.getString(0, 1);   // 0x45c373..0x45c381 (data_4e3a0c)
+  G.data_4e3a08[2] = G.data_4a0cc0.getString(0, 2);   // 0x45c386..0x45c394 (data_4e3a10)
+  G.data_4e3a08[3] = G.data_4a0cc0.getString(0, 3);   // 0x45c399..0x45c3a7 (data_4e3a14)
+  G.data_4e3a08[4] = G.data_4a0cc0.getString(0, 4);   // 0x45c3ac..0x45c3ba (data_4e3a18)
+  G.data_4e3a08[5] = G.data_4a0cc0.getString(0, 5);   // 0x45c3bf..0x45c3cd (data_4e3a1c)
+  G.data_4e3a08[6] = G.data_4a0cc0.getString(0, 6);   // 0x45c3d2..0x45c3e0 (data_4e3a20)
+  G.data_4e3a08[7] = G.data_4a0cc0.getString(0, 7);   // 0x45c3e5..0x45c3f3 (data_4e3a24)
   return ebx;                                        // 0x45c3f8: mov eax, ebx
 }
 
@@ -33,17 +33,17 @@ export function sub_45c350(arg1) {
 // ABI: ecx = this; plain `ret`. Destroys every item, then the list.
 export function sub_45c400(arg1) {
   const esi = arg1;                                  // 0x45c405: mov esi, ecx
-  let ebx = sub_41f3c2(esi.field_0x0, 4);            // 0x45c407..0x45c410: push 4; call 0x41f3c2
+  let ebx = esi.field_0x0.navigate(4);            // 0x45c407..0x45c410: push 4; call 0x41f3c2
   if (ebx !== 0) {                                   // 0x45c412: test ebx,ebx; je 0x45c438
     do {
-      sub_41f670(esi.field_0x0);                     // 0x45c416..0x45c418: call 0x41f670
+      esi.field_0x0.removeCurrent();                     // 0x45c416..0x45c418: call 0x41f670
       if (ebx !== 0) {                               // 0x45c41d: test ebx,ebx; je 0x45c429
         ebx.vt0(1);                     // 0x45c421..0x45c427: push 1; call [[ebx]]
       }
-      ebx = sub_41f3c2(esi.field_0x0, 4);            // 0x45c429..0x45c432: push 4; call 0x41f3c2
+      ebx = esi.field_0x0.navigate(4);            // 0x45c429..0x45c432: push 4; call 0x41f3c2
     } while (ebx !== 0);                             // 0x45c434: test ebx,ebx; jne 0x45c416
   }
-  return sub_41f2c7(esi.field_0x0);                  // 0x45c438..0x45c43a: call 0x41f2c7 (eax = its result)
+  return esi.field_0x0.destroyList();                  // 0x45c438..0x45c43a: call 0x41f2c7 (eax = its result)
 }
 
 // Port of sub_45c472 — PseudoC-result/sub_45c472.c; ghidra fcn.0045c472.c; disasm 0x45c472
@@ -51,11 +51,11 @@ export function sub_45c400(arg1) {
 export function sub_45c472(arg1) {
   const esi = arg1;                                  // 0x45c478: mov esi, ecx
   let ebx = 0;                                       // 0x45c47a: xor ebx, ebx
-  let edi = sub_41f3c2(esi.field_0x0, 4);            // 0x45c47c..0x45c485: push 4; call 0x41f3c2
+  let edi = esi.field_0x0.navigate(4);            // 0x45c47c..0x45c485: push 4; call 0x41f3c2
   if (edi !== 0 && esi.field_0x10 > ebx) {           // 0x45c487: test edi; je 0x45c490; 0x45c48b: cmp [esi+0x10],ebx; jg 0x45c4a0
     for (;;) {
       ebx = (ebx + 1) | 0;                           // 0x45c4a0: inc ebx
-      edi = sub_41f3c2(esi.field_0x0, 5);            // 0x45c4a1..0x45c4aa: push 5; call 0x41f3c2
+      edi = esi.field_0x0.navigate(5);            // 0x45c4a1..0x45c4aa: push 5; call 0x41f3c2
       if (edi === 0) break;                          // 0x45c4ac: test edi,edi; je 0x45c490
       if (!(esi.field_0x10 > ebx)) break;            // 0x45c4b0..0x45c4b5: cmp ecx,ebx; jg 0x45c4a0; jmp 0x45c490
     }
@@ -76,14 +76,14 @@ export function sub_45c472(arg1) {
 export function sub_45c4e4(arg1, arg2) {
   const edi = arg1;                                  // 0x45c4ea: mov edi, ecx
   let esi = arg2;                                    // 0x45c4ec: mov esi, [ebp+0x8]
-  let eax = sub_41f3c2(edi.field_0x0, 4);            // 0x45c4ef..0x45c4f3: push 4; call 0x41f3c2
+  let eax = edi.field_0x0.navigate(4);            // 0x45c4ef..0x45c4f3: push 4; call 0x41f3c2
   let ebx = eax;                                     // 0x45c4f8: mov ebx, eax
   let state = ebx !== 0 ? 0x45c536 : 0x45c4fe;       // 0x45c4fa: test ebx,ebx; jne 0x45c536
   for (;;) {
     if (state === 0x45c536) {
       eax = sub_45c2f8(ebx, esi);                    // 0x45c536..0x45c539: push esi; ecx = ebx; call 0x45c2f8
       if (eax === 0) {                               // 0x45c53e: test eax,eax; jne 0x45c559
-        eax = sub_41f3c2(edi.field_0x0, 5);          // 0x45c542..0x45c546: push 5; call 0x41f3c2
+        eax = edi.field_0x0.navigate(5);          // 0x45c542..0x45c546: push 5; call 0x41f3c2
         ebx = eax;                                   // 0x45c54b: mov ebx, eax
       } else {
         esi = 0;                                     // 0x45c559: xor esi, esi

@@ -24,7 +24,7 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { cbyte, fieldPtr, hi16s, i16, lo16s, localRef, pack16 } from "../runtime/mem.js";
-import { CMapObject, CObList, setClass, sub_41f2b0, sub_437780, sub_437910 } from "./classes.ts";
+import { CMapObject, CObList, setClass } from "./classes.ts";
 // </imports>
 
 // vtable 0x475920
@@ -157,7 +157,7 @@ export class CStaticObject extends CMapObject {
       // sub_432df0, sub_43c490; mobiles sub_438623/sub_42d8d0/sub_424030/sub_445bb4).
       const ax = this.getSpriteId();    // 0x438bdc..0x438be0: ecx = this; call [vt+0x68]
       // 0x438be3..0x438be8: cwde; push eax; ecx = [ebp+8]; call sub_437780 (ret 0x10)
-      eax = sub_437780(tileDrawer, i16(ax), x, y, -1);
+      eax = tileDrawer.drawSprite(i16(ax), x, y, -1);
       if (esi === 0) {                       // 0x438bed..0x438bef: test esi, esi; je 0x438c18
         return eax;
       }
@@ -168,7 +168,7 @@ export class CStaticObject extends CMapObject {
       // 0x438bff..0x438c04: push -1; push [ebp+0x10]; push [ebp+0xc] (left for sub_437780, as above)
       const ax2 = esi.vt68();     // 0x438c07..0x438c0b: ecx = esi; call [vt+0x68]
       // 0x438c0e..0x438c13: cwde; push eax; ecx = [ebp+8]; call sub_437780
-      eax = sub_437780(tileDrawer, i16(ax2), x, y, -1);
+      eax = tileDrawer.drawSprite(i16(ax2), x, y, -1);
       return eax;                            // 0x438c18..0x438c1b
     }
 
@@ -210,13 +210,13 @@ export class CStaticObject extends CMapObject {
       // original at 0x438c47 (mov edx, [ecx] with ecx = 0). Here it throws a TypeError at the same point.
       const parent = this.field_0x40;
       eax = parent.getCellSpriteIndex(blockSpriteArg);
-      sub_437780(tileDrawer, i16(eax), x, y, -1); // 0x438c4f..0x438c54: cwde; push eax; ecx = [ebp+8]; call sub_437780
+      tileDrawer.drawSprite(i16(eax), x, y, -1); // 0x438c4f..0x438c54: cwde; push eax; ecx = [ebp+8]; call sub_437780
       eax = this.getKind();          // 0x438c59..0x438c5d: ecx = this; call [vt+0] (GetKind)
       if (eax === 2) {                       // 0x438c5f..0x438c62: cmp eax, 2; jne 0x438f9d
         eax = this.isVisible();       // 0x438c68..0x438c6c: call [vt+0xdc]
         if (eax === 0) {                     // 0x438c72..0x438c74: test eax, eax; jne 0x438c8d
           // 0x438c76..0x438c83: push -1; push [ebp+0x10]; push [ebp+0xc]; push 0x49; ecx = [ebp+8]; call sub_437780
-          sub_437780(tileDrawer, 0x49, x, y, -1);
+          tileDrawer.drawSprite(0x49, x, y, -1);
           // 0x438c88: jmp 0x438f9d
         } else {
           // --- neighbour (x-1, y-1) → sprite 0x9c8 ---
@@ -227,7 +227,7 @@ export class CStaticObject extends CMapObject {
             idx = this.field_0x8.getCellObjectId(v3c);         // 0x438cb5..0x438cbd: push [ebp-0x3c]; ecx = [this+8]; call sub_43ab00
             obj = this.field_0x8.getObjectById(idx); // 0x438cc2..0x438cca: push eax; ecx = [this+8]; call [vt+4]
             if (obj.isVisible() === 0) {             // 0x438ccd..0x438cd9: call [vt+0xdc]; test; jne 0x438cf0
-              sub_437780(tileDrawer, 0x9c8, x, y, -1);     // 0x438cdb..0x438ceb: push -1/[ebp+0x10]/[ebp+0xc]/0x9c8
+              tileDrawer.drawSprite(0x9c8, x, y, -1);     // 0x438cdb..0x438ceb: push -1/[ebp+0x10]/[ebp+0xc]/0x9c8
             }
           }
           // --- neighbour (x, y-1) → sprite 0x9c9 ---
@@ -236,7 +236,7 @@ export class CStaticObject extends CMapObject {
             idx = this.field_0x8.getCellObjectId(v3c);         // 0x438d16..0x438d1e
             obj = this.field_0x8.getObjectById(idx); // 0x438d23..0x438d2b
             if (obj.isVisible() === 0) {             // 0x438d2e..0x438d3a
-              sub_437780(tileDrawer, 0x9c9, x, y, -1);     // 0x438d3c..0x438d4c
+              tileDrawer.drawSprite(0x9c9, x, y, -1);     // 0x438d3c..0x438d4c
             }
           }
           // --- neighbour (x+1, y-1) → sprite 0x9ca ---
@@ -245,7 +245,7 @@ export class CStaticObject extends CMapObject {
             idx = this.field_0x8.getCellObjectId(v3c);         // 0x438d79..0x438d81
             obj = this.field_0x8.getObjectById(idx); // 0x438d86..0x438d8e
             if (obj.isVisible() === 0) {             // 0x438d91..0x438d9d
-              sub_437780(tileDrawer, 0x9ca, x, y, -1);     // 0x438d9f..0x438daf
+              tileDrawer.drawSprite(0x9ca, x, y, -1);     // 0x438d9f..0x438daf
             }
           }
           // --- neighbour (x+1, y) → sprite 0x9cb ---
@@ -254,7 +254,7 @@ export class CStaticObject extends CMapObject {
             idx = this.field_0x8.getCellObjectId(v3c);         // 0x438dda..0x438de2
             obj = this.field_0x8.getObjectById(idx); // 0x438de7..0x438def
             if (obj.isVisible() === 0) {             // 0x438df2..0x438dfe
-              sub_437780(tileDrawer, 0x9cb, x, y, -1);     // 0x438e00..0x438e10
+              tileDrawer.drawSprite(0x9cb, x, y, -1);     // 0x438e00..0x438e10
             }
           }
           // --- neighbour (x+1, y+1) → sprite 0x9cc ---
@@ -263,7 +263,7 @@ export class CStaticObject extends CMapObject {
             idx = this.field_0x8.getCellObjectId(v3c);         // 0x438e3d..0x438e45
             obj = this.field_0x8.getObjectById(idx); // 0x438e4a..0x438e52
             if (obj.isVisible() === 0) {             // 0x438e55..0x438e61
-              sub_437780(tileDrawer, 0x9cc, x, y, -1);     // 0x438e63..0x438e73
+              tileDrawer.drawSprite(0x9cc, x, y, -1);     // 0x438e63..0x438e73
             }
           }
           // --- neighbour (x, y+1) → sprite 0x9cd ---
@@ -272,7 +272,7 @@ export class CStaticObject extends CMapObject {
             idx = this.field_0x8.getCellObjectId(v3c);         // 0x438e9e..0x438ea6
             obj = this.field_0x8.getObjectById(idx); // 0x438eab..0x438eb3
             if (obj.isVisible() === 0) {             // 0x438eb6..0x438ec2
-              sub_437780(tileDrawer, 0x9cd, x, y, -1);     // 0x438ec4..0x438ed4
+              tileDrawer.drawSprite(0x9cd, x, y, -1);     // 0x438ec4..0x438ed4
             }
           }
           // --- neighbour (x-1, y+1) → sprite 0x9ce ---
@@ -281,7 +281,7 @@ export class CStaticObject extends CMapObject {
             idx = this.field_0x8.getCellObjectId(v3c);         // 0x438f01..0x438f09
             obj = this.field_0x8.getObjectById(idx); // 0x438f0e..0x438f16
             if (obj.isVisible() === 0) {             // 0x438f19..0x438f25
-              sub_437780(tileDrawer, 0x9ce, x, y, -1);     // 0x438f27..0x438f37
+              tileDrawer.drawSprite(0x9ce, x, y, -1);     // 0x438f27..0x438f37
             }
           }
           // --- neighbour (x-1, y) → sprite 0x9cf ---
@@ -290,7 +290,7 @@ export class CStaticObject extends CMapObject {
             idx = this.field_0x8.getCellObjectId(v3c);         // 0x438f62..0x438f6a
             obj = this.field_0x8.getObjectById(idx); // 0x438f6f..0x438f77
             if (obj.isVisible() === 0) {             // 0x438f7a..0x438f86
-              sub_437780(tileDrawer, 0x9cf, x, y, -1);     // 0x438f88..0x438f98
+              tileDrawer.drawSprite(0x9cf, x, y, -1);     // 0x438f88..0x438f98
             }
           }
         }
@@ -462,9 +462,9 @@ export class CStaticObject extends CMapObject {
       }
       // 0x43938d..0x4393a3: lea eax,[ebx+0x24]; push [eax]; push [ebp+0x10]; push [ebp+0xc]; push 0xad2;
       //                     ecx = [ebp+8]; call sub_437780
-      sub_437780(tileDrawer, 0xad2, x, y, this.field_0x24);
+      tileDrawer.drawSprite(0xad2, x, y, this.field_0x24);
       // 0x4393a8..0x4393b5: push 0xad2; ecx = [ebp+8]; call sub_437910 (ret 4); dec eax
-      const eax = (sub_437910(tileDrawer, 0xad2) - 1) | 0;
+      const eax = (tileDrawer.getTileFrameCount(0xad2) - 1) | 0;
       if (eax > this.field_0x24) {           // 0x4393b6..0x4393bb: cmp eax, dword [ecx]; jle 0x4393bf (signed)
         this.field_0x24 = (this.field_0x24 + 1) | 0; // 0x4393bd: inc dword [ecx]
       }
@@ -611,7 +611,7 @@ export class CStaticObject extends CMapObject {
       this.initMapObject(world);                // 0x4027e7..0x4027ec: push [ebp+8]; ecx = this; call sub_438560 (CMapObject ctor)
       this.field_0x28 = packedPos | 0;            // 0x4027f1..0x4027f4: mov ecx,[ebp+0xc]; mov dword [ebx+0x28], ecx
       // 0x4027f7..0x4027ff: lea esi,[ebx+0x2c]; ecx = esi + 4; call sub_41f2b0 (CList init of the embedded CObList)
-      sub_41f2b0(this.field_0x2c.field_0x4);
+      this.field_0x2c.field_0x4.initList();
       setClass(this.field_0x2c, CObList);    // 0x402804: mov dword [esi], 0x475910 (embedded CObList vtable)
       this.field_0x40 = 0;                   // 0x40280a: mov dword [ebx+0x40], 0
       setClass(this, CStaticObject);               // 0x402811: mov dword [ebx], 0x475920
@@ -627,7 +627,7 @@ export class CStaticObject extends CMapObject {
     initStaticObjectDefault(): any {
       this.initMapObjectDefault();                      // 0x430225..0x430229: ecx = this; call sub_4385a0 (CMapObject default ctor)
       // 0x43022e..0x430236: lea esi,[ebx+0x2c]; ecx = esi + 4; call sub_41f2b0 (CList init)
-      sub_41f2b0(this.field_0x2c.field_0x4);
+      this.field_0x2c.field_0x4.initList();
       setClass(this.field_0x2c, CObList);    // 0x43023b: mov dword [esi], 0x475910
       setClass(this, CStaticObject);               // 0x430241: mov dword [ebx], 0x475920
       this.field_0x1c = -1000;               // 0x430247: mov dword [ebx+0x1c], 0xfffffc18

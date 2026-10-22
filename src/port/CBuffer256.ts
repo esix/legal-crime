@@ -70,7 +70,7 @@ import { ro_u32 } from "../runtime/image.js";
 import { hi16u, i16, lo16s, rd16u, rd32, ult, wr16, wr32 } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_14, Ordinal_WSOCK32_15, Ordinal_WSOCK32_8, Ordinal_WSOCK32_9 } from "../runtime/win32.js";
 import { sub_472c26, sub_472c2c, sub_472c6e, sub_472c98 } from "./_stubs.js";
-import { CRefItem, setClass, sub_414b40, sub_442170, sub_467000 } from "./classes.ts";
+import { CRefItem, setClass, sub_442170 } from "./classes.ts";
 import { sub_469170, sub_4691c0, sub_469210, sub_469274, sub_469380, sub_46af0c, sub_46b37c } from "./crt.js";
 // </imports>
 
@@ -422,7 +422,7 @@ export function sub_43ee63(arg1: any, arg2: any, arg3: any, arg4: any, arg5: any
   // 0x43eec2..0x43eecd: push dword [0x476972]; call htons; mov word [ebx+0x1c], ax (X1 narrow read, see header)
   wr16(ebx.field_0x8, 0x14, sub_472c6e(hi16u(G.data_476970)));
   // 0x43eed1..0x43eeda: push 0; push 0xb; mov ecx, 0x4a0cc0; call sub_467000
-  const eax_str = sub_467000(G.data_4a0cc0, 0xb, 0x0);
+  const eax_str = G.data_4a0cc0.getString(0xb, 0x0);
   // 0x43eedf..0x43eee4: push eax; lea ecx, [ebx+0x1e]; push ecx; call strcpy
   // UNVERIFIED: original can overflow field_0x8 here (unbounded strcpy, X8)
   sub_469210(ebx.field_0x8.subarray(0x16), eax_str);
@@ -507,7 +507,7 @@ export function sub_43f020(arg1: any, arg2: any, arg3: any, arg4: any, arg5: any
   sub_469210(ebx.field_0x8.subarray(0x16), arg12);
   wr16(ebx.field_0x8, 0x26, sub_472c6e(arg13)); // 0x43f09e..0x43f0a6: push [ebp+0x34]; call htons; mov word [ebx+0x2e], ax
   // 0x43f0aa..0x43f0b3: push 0; push 0xb; mov ecx, 0x4a0cc0; call sub_467000
-  const eax_str = sub_467000(G.data_4a0cc0, 0xb, 0x0);
+  const eax_str = G.data_4a0cc0.getString(0xb, 0x0);
   // 0x43f0b8..0x43f0bd: push eax; lea ecx, [ebx+0x30]; push ecx; call strcpy
   // UNVERIFIED: original can overflow field_0x8 here (unbounded strcpy, X8)
   sub_469210(ebx.field_0x8.subarray(0x28), eax_str);
@@ -642,7 +642,7 @@ export function sub_43f4f0(arg1: any) {
   // Stack sharing (§7a): 0x43f52c `push 0` is not consumed by sub_414b40 (0 stack slots, _abi.json); it stays on
   // the stack and is popped by the first sub_442170 call (ret 4) as its s0.
   // 0x43f52e..0x43f534: mov ecx, [0x477994]; call sub_414b40
-  const esi = sub_414b40(G.data_477994);  // 0x43f539: mov esi, eax
+  const esi = G.data_477994.getConfig();  // 0x43f539: mov esi, eax
   // 0x43f53b..0x43f548: mov ecx, esi; call sub_442170 (s0 = the 0 pushed @0x43f52c); push eax; call htons; mov word [ebx+0xe], ax
   wr16(ebx.field_0x8, 0x6, sub_472c6e(sub_442170(esi, 0x0)));
   // 0x43f54c..0x43f55b: push 1; mov ecx, esi; call sub_442170; push eax; call htons; mov word [ebx+0x10], ax

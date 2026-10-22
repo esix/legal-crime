@@ -30,7 +30,7 @@
 import { zeroInit } from "../runtime/layouts.js";
 import { fieldPtr, hi16s, i16, lo16s, localRef, pack16, setHi16, setLo16, u16, ugt } from "../runtime/mem.js";
 import { add, sqrt, toFloat32 } from "../runtime/x87.js";
-import { CGameObject, setClass, sub_403430, sub_437780, sub_43b187 } from "./classes.ts";
+import { CGameObject, setClass, sub_43b187 } from "./classes.ts";
 import { sub_469fd4 } from "./crt.js";
 import { sub_408a92 } from "./free_407e51.js";
 import { sub_437760 } from "./free_433b20.js";
@@ -717,7 +717,7 @@ export class CMapObject extends CGameObject {
       // 0x438b1c..0x438b21: ecx = [ebp-4]; eax = [ecx]; call [eax+0x68]
       const eax = this.getSpriteId();
       // 0x438b24..0x438b28: cwde; push eax; mov ecx, esi; call sub_437780 (ret 0x10)
-      return sub_437780(surface, lo16s(eax), 0x113, 0x1e8, -1);   // 0x438b2d..0x438b32: eax = its result; ret 8
+      return surface.drawSprite(lo16s(eax), 0x113, 0x1e8, -1);   // 0x438b2d..0x438b32: eax = its result; ret 8
     }
 
     // Port of sub_438b50 — PseudoC-result/sub_438b50.c; ghidra fcn.00438b50.c (absent); disasm 0x438b50
@@ -728,7 +728,7 @@ export class CMapObject extends CGameObject {
       // 0x438b59..0x438b63: lea eax,[ebp-4]; push eax; ecx = [[ebp-8]+8] (world); call sub_43c150 (ret 4)
       const eax_1 = this.field_0x8.copyGameTimeTo(var_4);
       // 0x438b68..0x438b6a: mov ecx, eax; call sub_403430
-      const eax = sub_403430(eax_1);
+      const eax = eax_1.getValue();
       this.field_0x1c = eax | 0;           // 0x438b6f..0x438b72: ecx = [ebp-8]; mov [ecx+0x1c], eax
       return eax;                           // 0x438b75..0x438b78: eax unchanged; ret
     }

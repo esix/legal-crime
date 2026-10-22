@@ -10,7 +10,7 @@ import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { hi16s, i16, lo16s, pack16, ugt, ult } from "../runtime/mem.js";
-import { CStaticObject, setClass, sub_402cb0, sub_403430, sub_437780, sub_43b187, sub_467000 } from "./classes.ts";
+import { CStaticObject, setClass, sub_43b187 } from "./classes.ts";
 import { sub_46a378 } from "./crt.js";
 import { sub_437760 } from "./free_433b20.js";
 // </imports>
@@ -27,7 +27,7 @@ export class CPoliceStation extends CStaticObject {
     // vtable slot +0x14; Q1: vtable-slot target, takes ecx (unread).
     getDescription(): any {
       // 0x420a23..0x420a2c: push 0; push 0x21; ecx = 0x4a0cc0 (CStringTable, bss); call sub_467000
-      return sub_467000(G.data_4a0cc0, 0x21, 0);
+      return G.data_4a0cc0.getString(0x21, 0);
     }
 
     // Port of sub_420a40 — PseudoC-result/sub_420a40.c; ghidra fcn.00420a40.c (absent); reko 0x420a40
@@ -96,7 +96,7 @@ export class CPoliceStation extends CStaticObject {
     // vtable slot +0x18 (GetName); Q1: vtable-slot target, takes ecx (unread).
     getTypeName(): any {
       // 0x429d43..0x429d4c: push 0; push 0x1a; ecx = 0x4a0cc0 (CStringTable, bss); call sub_467000
-      return sub_467000(G.data_4a0cc0, 0x1a, 0);
+      return G.data_4a0cc0.getString(0x1a, 0);
     }
 
     // Port of sub_429d53 — PseudoC-result/sub_429d53.c; ghidra fcn.00429d53.c (absent); reko 0x429d53
@@ -112,7 +112,7 @@ export class CPoliceStation extends CStaticObject {
       // pushed dwords stay on the stack and become sub_437780's stack args 2..4 (sub_437780 ret 0x10).
       const eax = this.getSpriteId();
       // 0x429d83..0x429d87: cwde; push eax; ecx = arg2; call sub_437780
-      return sub_437780(surface, i16(eax), 0x113, 0x1e8, -1);
+      return surface.drawSprite(i16(eax), 0x113, 0x1e8, -1);
     }
 
     // Port of sub_429d94 — PseudoC-result/sub_429d94.c; ghidra fcn.00429d94.c (absent); reko 0x429d94
@@ -134,7 +134,7 @@ export class CPoliceStation extends CStaticObject {
       // (this function has no `mov esp, ebp`: 3 + 1 pushes are balanced by sub_437780's ret 0x10).
       const eax = this.getSpriteId();
       // 0x429dc3..0x429dc8: cwde; push eax; ecx = [ebp+8]; call sub_437780
-      return sub_437780(tileDrawer, i16(eax), x, y, -1);
+      return tileDrawer.drawSprite(i16(eax), x, y, -1);
     }
 
     // Port of sub_429dd2 — PseudoC-result/sub_429dd2.c; ghidra fcn.00429dd2.c (absent); reko 0x429dd2
@@ -154,7 +154,7 @@ export class CPoliceStation extends CStaticObject {
       // 0x4204ae then stores that CCityBlock (the other, 0x41fb23, is in dead sub_41f952, X6).
       // 0x47cf28+0x174 = sub_420790, `ret 4` at 0x4207c7 (pops arg5 only), so the
       // leftover dwords are (arg3, arg4, -1) as pushed at 0x429dde / 0x429ddb / 0x429dd9.
-      return sub_437780(tileDrawer, i16(eax), x, y, -1);
+      return tileDrawer.drawSprite(i16(eax), x, y, -1);
     }
 
     // Port of sub_429e02 — PseudoC-result/sub_429e02.c; ghidra fcn.00429e02.c (absent); reko 0x429e02
@@ -245,7 +245,7 @@ export class CPoliceStation extends CStaticObject {
         const var_28 = zeroInit({}, 'CPtr');      // [ebp-0x28] stack CPtr (decision X2 / X3)
         const var_24 = zeroInit({}, 'CPtr');      // [ebp-0x24] stack CPtr (decision X2 / X3)
         // 0x429f6a..0x429f88: sub_43c150(world, &var_28) -> sub_403430(ecx = result) -> sub_402cb0(&var_24, v); push dword [eax]
-        const var_44_7 = sub_402cb0(var_24, sub_403430(this.field_0x8.copyGameTimeTo(var_28))).field_0x0;
+        const var_44_7 = var_24.setValue(this.field_0x8.copyGameTimeTo(var_28).getValue()).field_0x0;
         this.field_0x8.scheduleEvent(ebx_3, 1, var_44_7);   // 0x429f8a..0x429f92: push 1; push ebx; ecx = [this+8]
         return;                                   // 0x429f97: jmp 0x42a053
       }
@@ -266,7 +266,7 @@ export class CPoliceStation extends CStaticObject {
         const var_20 = zeroInit({}, 'CPtr');      // [ebp-0x20] stack CPtr
         const var_1c = zeroInit({}, 'CPtr');      // [ebp-0x1c] stack CPtr
         // 0x42a0b6..0x42a0d5
-        const var_44_15 = sub_402cb0(var_1c, sub_403430(this.field_0x8.copyGameTimeTo(var_20))).field_0x0;
+        const var_44_15 = var_1c.setValue(this.field_0x8.copyGameTimeTo(var_20).getValue()).field_0x0;
         this.field_0x8.scheduleEvent(ebx_7, 1, var_44_15);  // 0x42a0d7..0x42a0e0
         return;                                   // 0x42a0e5: jmp 0x42a053
       }
@@ -280,7 +280,7 @@ export class CPoliceStation extends CStaticObject {
         const var_18 = zeroInit({}, 'CPtr');      // [ebp-0x18] stack CPtr
         const var_14 = zeroInit({}, 'CPtr');      // [ebp-0x14] stack CPtr
         // 0x42a10f..0x42a12e
-        const var_44_19 = sub_402cb0(var_14, sub_403430(this.field_0x8.copyGameTimeTo(var_18))).field_0x0;
+        const var_44_19 = var_14.setValue(this.field_0x8.copyGameTimeTo(var_18).getValue()).field_0x0;
         this.field_0x8.scheduleEvent(ebx_8, 1, var_44_19);  // 0x42a130..0x42a139
         return;                                   // 0x42a13e: jmp 0x42a053
       }
@@ -301,7 +301,7 @@ export class CPoliceStation extends CStaticObject {
         const var_10 = zeroInit({}, 'CPtr');      // [ebp-0x10] stack CPtr
         const var_c = zeroInit({}, 'CPtr');       // [ebp-0xc] stack CPtr
         // 0x42a024..0x42a043
-        const var_44_11 = sub_402cb0(var_c, sub_403430(this.field_0x8.copyGameTimeTo(var_10))).field_0x0;
+        const var_44_11 = var_c.setValue(this.field_0x8.copyGameTimeTo(var_10).getValue()).field_0x0;
         this.field_0x8.scheduleEvent(ebx_5, 1, var_44_11);  // 0x42a045..0x42a04e
       }
       // 0x42a053: epilogue, ret 0xc

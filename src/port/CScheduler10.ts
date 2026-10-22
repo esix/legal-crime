@@ -13,7 +13,7 @@
 // <imports>
 import { zeroInit } from "../runtime/layouts.js";
 import { i16, lo16s, localRef, u16, ugt } from "../runtime/mem.js";
-import { CScheduler, setClass, sub_402cb0, sub_414d80 } from "./classes.ts";
+import { CScheduler, setClass } from "./classes.ts";
 import { sub_46af0c, sub_46b7c4, sub_46b8e8, sub_46bfbc } from "./crt.js";
 import { sub_437280 } from "./free_433b20.js";
 // </imports>
@@ -54,7 +54,7 @@ export class CScheduler10 extends CScheduler {
                     // 0x41704c..0x417063: ecx = (field_0x20*6 + movsx(bx))*0x14 + day + 4
                     const idx = (Math.imul(this.field_0x20, 6) + bx) | 0;
                     // 0x417066: call sub_414d80; 0x41706b: cwde; 0x41706c: add [ebp-0x14], eax
-                    result = (result + i16(sub_414d80(ecx_3[idx].field_0x4))) | 0;
+                    result = (result + i16(ecx_3[idx].field_0x4.getCount())) | 0;
                 }
                 bx = i16(bx + 1);                       // 0x41706f: inc bx
             } while (bx < 6);                           // 0x417071..0x417075: cmp bx, 6; jl
@@ -90,7 +90,7 @@ export class CScheduler10 extends CScheduler {
         if (ecx_1) {                                    // 0x4170cc..0x4170d1: test ecx, ecx; je 0x4170f7
             // 0x4170d3..0x4170e6: ecx = (field_0x10*6 + field_0x2c)*0x14 + day + 4
             const idx = (Math.imul(this.field_0x10, 6) + this.field_0x2c) | 0;
-            result = sub_414d80(ecx_1[idx].field_0x4); // 0x4170e9
+            result = ecx_1[idx].field_0x4.getCount(); // 0x4170e9
             // UNVERIFIED: sub_414d80 sets only ax; the upper 16 bits of the returned eax are the CList
             // pointer's high half in the original and are not modelled. No caller of slot +0 uses eax.
             if (lo16s(result) !== 0) {                  // 0x4170ee..0x4170f1: test ax, ax; jne 0x4171fb (return)
@@ -123,7 +123,7 @@ export class CScheduler10 extends CScheduler {
             if (this.field_0x28[0][this.field_0xc]) {
                 // 0x4171ce..0x4171ea: ecx = (field_0x10*6 + field_0x2c)*0x14 + day + 4
                 const idx = (Math.imul(this.field_0x10, 6) + this.field_0x2c) | 0;
-                result = sub_414d80(this.field_0x28[0][this.field_0xc][idx].field_0x4); // 0x4171ed
+                result = this.field_0x28[0][this.field_0xc][idx].field_0x4.getCount(); // 0x4171ed
                 if (lo16s(result) !== 0) {              // 0x4171f2..0x4171f5: test ax, ax; je 0x417124
                     break;
                 }
@@ -206,7 +206,7 @@ export class CScheduler10 extends CScheduler {
         ebx = (ebx - ((ebx >>> 0) % 10)) | 0;
         // 0x41736b..0x41736f: push ebx; lea ecx, [ebp-8]; call sub_402cb0 (CPtr set, returns this)
         const var_8 = zeroInit({}, 'CPtr');             // decision X2: stack-local struct
-        const eax_2 = sub_402cb0(var_8, ebx);
+        const eax_2 = var_8.setValue(ebx);
         // 0x41737c..0x41738a: ecx = (tm.field_0x8*6 + var_14) * 0x14
         const idx = (Math.imul(var_18.field_0x8, 6) + var_14) | 0;
         const ecx = this.field_0x28[0][si][idx];        // 0x41738d..0x417395: + (*(this+0x28))[0][movsx si]

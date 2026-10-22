@@ -9,7 +9,7 @@ import { zeroInit } from "../runtime/layouts.js";
 import { sub_419180 } from "./CCListCommunication_part1.js";
 import { sub_4420a5 } from "./CCListCommunication_part3.js";
 import { sub_417b13 } from "./CJoinGameScreen_part1.js";
-import { sub_407820, sub_408e80, sub_414b40, sub_414e20, sub_414e70, sub_419120, sub_419160, sub_4191e0, sub_41ea00, sub_43e305, sub_43edc7, sub_442ce0, sub_443068, sub_447a41, sub_447bf4, sub_447c10, sub_4481a5, sub_467000 } from "./classes.ts";
+import { sub_419120, sub_419160, sub_4191e0, sub_43e305, sub_43edc7, sub_442ce0, sub_443068 } from "./classes.ts";
 import { sub_46a378, sub_46af0c } from "./crt.js";
 import { sub_408b87 } from "./free_407e51.js";
 import { sub_419140, sub_4191a0, sub_4191c0 } from "./free_4167a0.js";
@@ -24,15 +24,15 @@ export function sub_418b30(arg1) {
   let eax;
   let ebx;
   let edi;
-  const var_c = sub_408e80(G.data_477994);              // 0x418b3b..0x418b46: ecx = [0x477994]; call sub_408e80; mov [ebp-0xc], eax
-  const var_8 = sub_414b40(G.data_477994);              // 0x418b49..0x418b54: ecx = [0x477994]; call sub_414b40; mov [ebp-0x8], eax
+  const var_c = G.data_477994.getCommObject();              // 0x418b3b..0x418b46: ecx = [0x477994]; call sub_408e80; mov [ebp-0xc], eax
+  const var_8 = G.data_477994.getConfig();              // 0x418b49..0x418b54: ecx = [0x477994]; call sub_414b40; mov [ebp-0x8], eax
   const var_4 = sub_419160(G.data_477994);              // 0x418b57..0x418b62: ecx = [0x477994]; call sub_419160; mov [ebp-0x4], eax
   eax = sub_419120(G.data_477994);                      // 0x418b65..0x418b6b: ecx = [0x477994]; call sub_419120
   edi = eax;                                            // 0x418b70: mov edi, eax
   if (var_c === 0) {                                    // 0x418b72..0x418b76: cmp dword [ebp-0xc], 0; jne 0x418c52
     if (esi.field_0x284 > 0x5) {                        // 0x418b7c..0x418b83: cmp dword [esi+0x284], 5; jg 0x418d4b (signed)
       // ---- 0x418d4b ----
-      eax = sub_414e70(G.data_477994);                  // 0x418d4b..0x418d51: ecx = [0x477994]; call sub_414e70
+      eax = G.data_477994.hasInfoWindow();                  // 0x418d4b..0x418d51: ecx = [0x477994]; call sub_414e70
       if (eax !== 0) {                                  // 0x418d56..0x418d58: test eax, eax; jne 0x418d44
         return eax;                                     // 0x418d44..0x418d4a
       }
@@ -42,27 +42,27 @@ export function sub_418b30(arg1) {
       if (ebx) {                                        // 0x418d69..0x418d6b: test ebx, ebx; je 0x418d87
         // 0x418d6d: push 1 — left on the stack by sub_467000 (callee pops 2 slots), becomes s1 of sub_447a41 (§7a stack sharing)
         // 0x418d6f..0x418d78: push 0x11; push 8; mov ecx, 0x4a0cc0; call sub_467000
-        eax = sub_467000(G.data_4a0cc0, 8, 0x11);
+        eax = G.data_4a0cc0.getString(8, 0x11);
         // 0x418d7d..0x418d80: push eax; mov ecx, ebx; call sub_447a41 (CInfoWindow ctor)
-        eax = sub_447a41(ebx, eax, 1);
+        eax = ebx.initInfoWindow(eax, 1);
         ebx = eax;                                      // 0x418d85: mov ebx, eax
       }
       esi = ebx;                                        // 0x418d87: mov esi, ebx (this is no longer kept)
       if (ebx === 0) {                                  // 0x418d89..0x418d8b: test ebx, ebx; je 0x418d44
         return eax;                                     // 0x418d44..0x418d4a
       }
-      eax = sub_407820(G.data_477994);                  // 0x418d8d..0x418d93: ecx = [0x477994]; call sub_407820
-      eax = sub_447c10(ebx, eax);                       // 0x418d98..0x418d9b: push eax; mov ecx, ebx; call sub_447c10
+      eax = G.data_477994.getDirectDraw();                  // 0x418d8d..0x418d93: ecx = [0x477994]; call sub_407820
+      eax = ebx.openInfoWindow(eax);                       // 0x418d98..0x418d9b: push eax; mov ecx, ebx; call sub_447c10
       if (eax === 0) {                                  // 0x418da0..0x418da2: test eax, eax; je 0x418eec
         return cleanupInfoWindow_418eec(esi, eax);
       }
-      eax = sub_467000(G.data_4a0cc0, 8, 0x12);         // 0x418da8..0x418db1: push 0x12; push 8; mov ecx, 0x4a0cc0; call sub_467000
-      eax = sub_4481a5(ebx, 0, eax);                    // 0x418db6..0x418dbb: push eax; push 0; mov ecx, ebx; call sub_4481a5
-      eax = sub_467000(G.data_4a0cc0, 8, 0x13);         // 0x418dc0..0x418dc9: push 0x13; push 8; mov ecx, 0x4a0cc0; call sub_467000
-      eax = sub_4481a5(ebx, 1, eax);                    // 0x418dce..0x418dd3: push eax; push 1; mov ecx, ebx; call sub_4481a5
-      eax = sub_467000(G.data_4a0cc0, 8, 0x14);         // 0x418dd8..0x418de1: push 0x14; push 8; mov ecx, 0x4a0cc0; call sub_467000
-      eax = sub_4481a5(ebx, 3, eax);                    // 0x418de6..0x418deb: push eax; push 3; mov ecx, ebx; call sub_4481a5
-      eax = sub_41ea00(G.data_477994, ebx, 2);          // 0x418df0..0x418df9: push 2; push ebx; ecx = [0x477994]; call sub_41ea00
+      eax = G.data_4a0cc0.getString(8, 0x12);         // 0x418da8..0x418db1: push 0x12; push 8; mov ecx, 0x4a0cc0; call sub_467000
+      eax = ebx.setBodyLine(0, eax);                    // 0x418db6..0x418dbb: push eax; push 0; mov ecx, ebx; call sub_4481a5
+      eax = G.data_4a0cc0.getString(8, 0x13);         // 0x418dc0..0x418dc9: push 0x13; push 8; mov ecx, 0x4a0cc0; call sub_467000
+      eax = ebx.setBodyLine(1, eax);                    // 0x418dce..0x418dd3: push eax; push 1; mov ecx, ebx; call sub_4481a5
+      eax = G.data_4a0cc0.getString(8, 0x14);         // 0x418dd8..0x418de1: push 0x14; push 8; mov ecx, 0x4a0cc0; call sub_467000
+      eax = ebx.setBodyLine(3, eax);                    // 0x418de6..0x418deb: push eax; push 3; mov ecx, ebx; call sub_4481a5
+      eax = G.data_477994.replaceInfoWindow(ebx, 2);          // 0x418df0..0x418df9: push 2; push ebx; ecx = [0x477994]; call sub_41ea00
       return eax;                                       // 0x418dfe: jmp 0x418d44
     }
     eax = sub_408b87();                                 // 0x418b89: call sub_408b87
@@ -118,7 +118,7 @@ export function sub_418b30(arg1) {
     return eax;                                         // 0x418c4d: jmp 0x418d44
   }
   // ---- 0x418c52 ----
-  eax = sub_414e70(G.data_477994);                      // 0x418c52..0x418c58: ecx = [0x477994]; call sub_414e70
+  eax = G.data_477994.hasInfoWindow();                      // 0x418c52..0x418c58: ecx = [0x477994]; call sub_414e70
   if (eax !== 0) {                                      // 0x418c5d..0x418c5f: test eax, eax; jne 0x418d44
     return eax;                                         // 0x418d44..0x418d4a
   }
@@ -146,7 +146,7 @@ export function sub_418b30(arg1) {
     const var_27c = esi.field_0x27c;
     const eax_10 = esi.field_0xb0.getText();          // 0x418cf4..0x418cfa: lea ecx, [esi+0xb0]; call sub_414e00 (pushed @0x418cff, s3)
     // 0x418d00: push 0 (s2)
-    const eax_11 = sub_414e20(var_8);                   // 0x418d02..0x418d05: mov ecx, [ebp-0x8]; call sub_414e20 (pushed @0x418d0a, s1)
+    const eax_11 = var_8.getPlayerName();                   // 0x418d02..0x418d05: mov ecx, [ebp-0x8]; call sub_414e20 (pushed @0x418d0a, s1)
     // 0x418d0b: push dword [esi+0xf8] (s0) — callee reads movsx word [ebp+8] @0x442d20 (X1: narrow read)
     eax = sub_442ce0(ebx, esi.field_0xf8, eax_11, 0, eax_10, var_27c, eax_9); // 0x418d11..0x418d13: mov ecx, ebx; call sub_442ce0
     eax = var_c.vt28(ebx);               // 0x418d18..0x418d1e: push ebx; mov ecx, [ebp-0xc]; mov edx, [ecx]; call [edx+0x28]
@@ -166,7 +166,7 @@ export function sub_418b30(arg1) {
   }
   if (esi.field_0x284 > 0x19) {                         // 0x418cb7..0x418cbe: cmp dword [esi+0x284], 0x19; jg 0x418e03 (signed)
     // ---- 0x418e03 ----
-    eax = sub_414e70(G.data_477994);                    // 0x418e03..0x418e09: ecx = [0x477994]; call sub_414e70
+    eax = G.data_477994.hasInfoWindow();                    // 0x418e03..0x418e09: ecx = [0x477994]; call sub_414e70
     if (eax !== 0) {                                    // 0x418e0e..0x418e10: test eax, eax; jne 0x418d44
       return eax;                                       // 0x418d44..0x418d4a
     }
@@ -176,25 +176,25 @@ export function sub_418b30(arg1) {
     if (ebx) {                                          // 0x418e25..0x418e27: test ebx, ebx; je 0x418e43
       // 0x418e29: push 1 — left on the stack by sub_467000 (callee pops 2 slots), becomes s1 of sub_447a41 (§7a stack sharing)
       // 0x418e2b..0x418e34: push 0x15; push 8; mov ecx, 0x4a0cc0; call sub_467000
-      eax = sub_467000(G.data_4a0cc0, 8, 0x15);
+      eax = G.data_4a0cc0.getString(8, 0x15);
       // 0x418e39..0x418e3c: push eax; mov ecx, ebx; call sub_447a41 (CInfoWindow ctor)
-      eax = sub_447a41(ebx, eax, 1);
+      eax = ebx.initInfoWindow(eax, 1);
       ebx = eax;                                        // 0x418e41: mov ebx, eax
     }
     esi = ebx;                                          // 0x418e43: mov esi, ebx (this is no longer kept)
     if (ebx === 0) {                                    // 0x418e45..0x418e47: test ebx, ebx; je 0x418d44
       return eax;                                       // 0x418d44..0x418d4a
     }
-    eax = sub_407820(G.data_477994);                    // 0x418e4d..0x418e53: ecx = [0x477994]; call sub_407820
-    eax = sub_447c10(ebx, eax);                         // 0x418e58..0x418e5b: push eax; mov ecx, ebx; call sub_447c10
+    eax = G.data_477994.getDirectDraw();                    // 0x418e4d..0x418e53: ecx = [0x477994]; call sub_407820
+    eax = ebx.openInfoWindow(eax);                         // 0x418e58..0x418e5b: push eax; mov ecx, ebx; call sub_447c10
     if (eax === 0) {                                    // 0x418e60..0x418e62: test eax, eax; je 0x418eec
       return cleanupInfoWindow_418eec(esi, eax);
     }
-    eax = sub_467000(G.data_4a0cc0, 8, 0x16);           // 0x418e68..0x418e71: push 0x16; push 8; mov ecx, 0x4a0cc0; call sub_467000
-    eax = sub_4481a5(ebx, 0, eax);                      // 0x418e76..0x418e7b: push eax; push 0; mov ecx, ebx; call sub_4481a5
-    eax = sub_467000(G.data_4a0cc0, 8, 0x17);           // 0x418e80..0x418e89: push 0x17; push 8; mov ecx, 0x4a0cc0; call sub_467000
-    eax = sub_4481a5(ebx, 2, eax);                      // 0x418e8e..0x418e93: push eax; push 2; mov ecx, ebx; call sub_4481a5
-    eax = sub_41ea00(G.data_477994, ebx, 2);            // 0x418e98..0x418ea1: push 2; push ebx; ecx = [0x477994]; call sub_41ea00
+    eax = G.data_4a0cc0.getString(8, 0x16);           // 0x418e68..0x418e71: push 0x16; push 8; mov ecx, 0x4a0cc0; call sub_467000
+    eax = ebx.setBodyLine(0, eax);                      // 0x418e76..0x418e7b: push eax; push 0; mov ecx, ebx; call sub_4481a5
+    eax = G.data_4a0cc0.getString(8, 0x17);           // 0x418e80..0x418e89: push 0x17; push 8; mov ecx, 0x4a0cc0; call sub_467000
+    eax = ebx.setBodyLine(2, eax);                      // 0x418e8e..0x418e93: push eax; push 2; mov ecx, ebx; call sub_4481a5
+    eax = G.data_477994.replaceInfoWindow(ebx, 2);            // 0x418e98..0x418ea1: push 2; push ebx; ecx = [0x477994]; call sub_41ea00
     return eax;                                         // 0x418ea6: jmp 0x418d44
   }
   esi.field_0x284 = (esi.field_0x284 + 1) | 0;          // 0x418cc4: inc dword [esi+0x284]
@@ -219,7 +219,7 @@ export function sub_418b30(arg1) {
 // when sub_447c10 failed. esi = the CInfoWindow, eax = the sub_447c10 result (0).
 function cleanupInfoWindow_418eec(esi, eax) {
   if (esi) {                                            // 0x418eec..0x418eee: test esi, esi; je 0x418f00
-    eax = sub_447bf4(esi);                              // 0x418ef0..0x418ef2: mov ecx, esi; call sub_447bf4
+    eax = esi.releaseSurface();                              // 0x418ef0..0x418ef2: mov ecx, esi; call sub_447bf4
     sub_46af0c(esi);                                    // 0x418ef7..0x418efd: push esi; call operator delete; add esp, 4
     // UNVERIFIED: the original returns operator delete's eax (p - 4, crt.js sub_46af0c note), which cannot be
     // represented; the port returns 0 here. The only caller (0x419ab7) ignores sub_418b30's result.

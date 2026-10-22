@@ -31,7 +31,6 @@ import { zeroInit } from "../runtime/layouts.js";
 import { cadd, cbyte, localRef, rd16u, ugt, unported, wr32 } from "../runtime/mem.js";
 import { GlobalAlloc, GlobalFree, GlobalHandle, GlobalLock, GlobalUnlock, mmioAdvance, mmioAscend, mmioClose, mmioCreateChunk, mmioDescend, mmioGetInfo, mmioOpenA, mmioRead, mmioSeek, mmioSetInfo, mmioWrite } from "../runtime/win32.js";
 import { sub_4691c0 } from "./crt.js";
-import { sub_439830, sub_4399b0 } from "./free_433b20.js";
 // </imports>
 
 function bytePtrEq(a, b) {
@@ -377,66 +376,6 @@ export function sub_439ec3(s0, s1, s2) {
         GlobalFree(GlobalHandle(ebx));                  // 0x439f88..0x439f90: push ebx; call [0x401ee8]; push eax; call [0x401ef4]
     }
     return 0;                                           // 0x439f96: xor eax, eax
-}
-
-// Port of sub_439fa0 — PseudoC-result/sub_439fa0.c; ghidra fcn.00439fa0.c; disasm 0x439fa0
-// cdecl (plain ret): s0 = file name, s1 = UINT* cbSize (ref, out), s2 = not read (callers pass a ref, CSoundSlot.js),
-// s3 = WAVEFORMATEX** (ref, out), s4 = BYTE** (ref, out; GlobalAlloc'd wave data). WaveLoadFile: opens the file
-// (sub_439830), descends into 'data' (sub_4399b0), allocates cksize bytes and reads them (sub_4399f3).
-// Returns 0, or an error code; on error both out blocks are freed and cleared. The file is always closed.
-export function sub_439fa0(s0, s1, s2, s3, s4) {
-    const var_34 = localRef(0);                         // [ebp-0x34] HMMIO (set by sub_439830 in every path)
-    const var_30 = zeroInit({}, 'MMCKINFO');            // [ebp-0x30] ckInRiff (0x14 bytes, -0x30..-0x1d)
-    const var_1c = zeroInit({}, 'MMCKINFO');            // [ebp-0x1c] ckIn (0x14 bytes, -0x1c..-0x9)
-    const var_4 = localRef(0);                          // [ebp-0x4] cbActualRead (out of sub_4399f3)
-    let var_8;                                          // [ebp-0x8] result
-    const esi = s3;                                     // 0x439fa9: mov esi, dword [ebp+0x14]
-    const edi = s4;                                     // 0x439fac: mov edi, dword [ebp+0x18]
-    edi.set(0);                                         // 0x439faf..0x439fb1: xor ecx, ecx; mov [edi], ecx
-    esi.set(0);                                         // 0x439fb3: mov [esi], ecx
-    s1.set(0);                                          // 0x439fb5..0x439fb8: mov edx, [ebp+0xc]; mov [edx], ecx
-    let failed = true;
-    err: {
-        // 0x439fba..0x439fc6: lea eax, [ebp-0x30]; push eax; push esi; lea ebx, [ebp-0x34]; push ebx; push [ebp+0x8];
-        // call 0x439830 (WaveOpenFile)
-        let eax = sub_439830(s0, var_34, esi, var_30); // 0x439fcb: add esp, 0x10
-        var_8 = eax;                                    // 0x439fd0: mov [ebp-0x8], eax
-        if (eax !== 0) break err;                       // 0x439fce test eax, eax; 0x439fd3: je 0x43a016 (else 0x439fd5)
-        // 0x43a016..0x43a01f: lea ecx, [ebp-0x30]; push ecx; lea ecx, [ebp-0x1c]; push ecx; push ebx; call 0x4399b0
-        eax = sub_4399b0(var_34, var_1c, var_30);       // 0x43a024: add esp, 0xc
-        var_8 = eax;                                    // 0x43a029: mov [ebp-0x8], eax
-        if (eax !== 0) break err;                       // 0x43a02c: jne 0x439fd5
-        // 0x43a02e..0x43a033: push dword [ebp-0x18] (ckIn.cksize); push 0 (GMEM_FIXED); call [0x401eec] (GlobalAlloc)
-        eax = GlobalAlloc(0, var_1c.field_0x4);
-        edi.set(eax);                                   // 0x43a039: mov [edi], eax
-        if (!eax) {                                     // 0x43a03b: test eax, eax; je 0x43a06b
-            var_8 = 0xe000;                             // 0x43a06b: mov dword [ebp-0x8], 0xe000; jmp 0x439fd5
-            break err;
-        }
-        // 0x43a03f..0x43a04e: lea ecx, [ebp-0x4]; push ecx; lea ecx, [ebp-0x1c]; push ecx; push eax;
-        // push dword [ebp-0x18]; push dword [ebp-0x34]; call 0x4399f3 (WaveReadFile)
-        eax = sub_4399f3(var_34.get(), var_1c.field_0x4, eax, var_1c, var_4);   // 0x43a053: add esp, 0x14
-        var_8 = eax;                                    // 0x43a058: mov [ebp-0x8], eax
-        if (eax !== 0) break err;                       // 0x43a05b: jne 0x439fd5
-        s1.set(var_4.get());                            // 0x43a061..0x43a067: mov eax, [ebp-0x4]; mov ecx, [ebp+0xc]; mov [ecx], eax
-        failed = false;                                 // 0x43a069: jmp 0x439ffb
-    }
-    if (failed) {
-        const ecx = edi.get();                          // 0x439fd5: mov ecx, dword [edi]
-        if (ecx) {                                      // 0x439fd7: test ecx, ecx; je 0x439fe8
-            GlobalFree(ecx);                            // 0x439fdb..0x439fdc: push ecx; call [0x401ef4] (GlobalFree)
-            edi.set(0);                                 // 0x439fe2: mov dword [edi], 0
-        }
-        const eax = esi.get();                          // 0x439fe8: mov eax, dword [esi]
-        if (eax) {                                      // 0x439fea: test eax, eax; je 0x439ffb
-            GlobalFree(eax);                            // 0x439fee..0x439fef: push eax; call [0x401ef4] (GlobalFree)
-            esi.set(0);                                 // 0x439ff5: mov dword [esi], 0
-        }
-    }
-    if (var_34.get() !== 0) {                           // 0x439ffb: cmp dword [ebp-0x34], 0; je 0x43a00c
-        mmioClose(var_34.get(), 0);                     // 0x43a001..0x43a006: push 0; push [ebp-0x34]; call [0x401da8] (mmioClose)
-    }
-    return var_8;                                       // 0x43a00c: mov eax, [ebp-0x8]
 }
 
 // Port of sub_43a077 — PseudoC-result/sub_43a077.c; ghidra fcn.0043a077.c; disasm 0x43a077

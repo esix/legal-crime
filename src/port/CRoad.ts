@@ -2,7 +2,7 @@
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { CStaticObject, setClass, sub_467000 } from "./classes.ts";
+import { CStaticObject, setClass } from "./classes.ts";
 // </imports>
 
 // vtable 0x47d0bc
@@ -11,7 +11,7 @@ export class CRoad extends CStaticObject {
     // vtable slot +0x18 (GetName); plain ret (0x420c22). ecx param per §7a Q1 (vtable slot; unused).
     getTypeName(): any {
       // 0x420c13..0x420c1c: push 0; push 0x17; ecx = 0x4a0cc0 (CStringTable, bss); call sub_467000
-      return sub_467000(G.data_4a0cc0, 0x17, 0);
+      return G.data_4a0cc0.getString(0x17, 0);
     }
 
     // Port of sub_420c30 — PseudoC-result/sub_420c30.c; ghidra fcn.00420c30.c (absent); disasm 0x420c30
@@ -49,7 +49,7 @@ export class CRoad extends CStaticObject {
     // vtable slot +0x14; plain ret (0x432e12). ecx param per §7a Q1 (vtable slot; unused).
     getDescription(): any {
       // 0x432e03..0x432e0c: push 0; push 0x12; ecx = 0x4a0cc0 (CStringTable, bss); call sub_467000
-      return sub_467000(G.data_4a0cc0, 0x12, 0);
+      return G.data_4a0cc0.getString(0x12, 0);
     }
 
     // Port of sub_432e13 — PseudoC-result/sub_432e13.c; ghidra fcn.00432e13.c; disasm 0x432e13

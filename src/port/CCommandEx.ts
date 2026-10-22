@@ -6,7 +6,7 @@
 // <imports>
 import { zeroInit } from "../runtime/layouts.js";
 import { hi16s, hi16u, lo16s, ref } from "../runtime/mem.js";
-import { CCommand, setClass, sub_402cb0, sub_403430, sub_4208f0, sub_420a90 } from "./classes.ts";
+import { CCommand, setClass } from "./classes.ts";
 import { sub_46af0c } from "./crt.js";
 // </imports>
 
@@ -49,7 +49,7 @@ export class CCommandEx extends CCommand {
       // 0x427a04..0x427a0b: lea ecx,[ebp-0x14]; push ecx; ecx = [ebx+8] (world); call sub_43c150 (ret 4)
       const eax_1 = this.field_0x8.copyGameTimeTo(var_14);
       // 0x427a10..0x427a19: push dword [eax]; lea ecx,[ebp-0x10]; push ecx; lea ecx,[ebx+0x54]; call sub_420a90 (ret 8)
-      sub_420a90(this.field_0x54, var_10, eax_1.field_0x0);
+      this.field_0x54.setValueAndCopyTo(var_10, eax_1.field_0x0);
       // 0x427a1e..0x427a26: ecx = [ebx+0x28]; call [vt+0x60]; mov edi, eax
       const edi = this.field_0x28.getPosition();
       let esi: any;
@@ -132,11 +132,11 @@ export class CCommandEx extends CCommand {
         } else {
           // 0x427b4c..0x427b53: lea ecx,[ebp-0xc]; push ecx; ecx = [ebx+8]; call sub_43c150 (ret 4)
           const eax_2 = this.field_0x8.copyGameTimeTo(var_c);
-          const eax_3 = sub_403430(eax_2);    // 0x427b58..0x427b5a: mov ecx, eax; call sub_403430
+          const eax_3 = eax_2.getValue();    // 0x427b58..0x427b5a: mov ecx, eax; call sub_403430
           // 0x427b5f..0x427b62: movsx ecx, si; add eax, ecx
           const eax_4 = (eax_3 + ((esi << 16) >> 16)) | 0;
           // 0x427b64..0x427b68: push eax; lea ecx,[ebp-8]; call sub_402cb0 (ret 4)
-          const eax_5 = sub_402cb0(var_8, eax_4);
+          const eax_5 = var_8.setValue(eax_4);
           // 0x427b6d..0x427b78: push dword [eax]; push 0x3ea; push ebx; ecx = [ebx+8]; call sub_43af10 (ret 0xc)
           this.field_0x8.scheduleEvent(this, 0x3ea, eax_5.field_0x0);
         }
@@ -225,7 +225,7 @@ export class CCommandEx extends CCommand {
     /** Constructor (CCommandEx). */
     initCommandExDefault(): any {
       this.initCommand(0);                     // 0x4278bb..0x4278bf: push 0; ecx = ebx; call sub_426a90 (CCommand ctor, ret 4)
-      sub_4208f0(this.field_0x54);             // 0x4278c4..0x4278c7: lea ecx, [ebx+0x54]; call sub_4208f0 (CPtr = 0)
+      this.field_0x54.clearValue();             // 0x4278c4..0x4278c7: lea ecx, [ebx+0x54]; call sub_4208f0 (CPtr = 0)
       setClass(this, CCommandEx);                 // 0x4278cc: mov dword [ebx], 0x480bac
       this.resetPositionHistory();                        // 0x4278d2..0x4278d4: ecx = ebx; call sub_427910
       return this;                             // 0x4278d9: mov eax, ebx
@@ -236,7 +236,7 @@ export class CCommandEx extends CCommand {
     /** Constructor (CCommandEx). */
     initCommandEx(world: any): any {
       this.initCommand(world);                  // 0x4278e6..0x4278eb: push [ebp+8]; ecx = ebx; call sub_426a90 (ret 4)
-      sub_4208f0(this.field_0x54);             // 0x4278f0..0x4278f3: lea ecx, [ebx+0x54]; call sub_4208f0
+      this.field_0x54.clearValue();             // 0x4278f0..0x4278f3: lea ecx, [ebx+0x54]; call sub_4208f0
       setClass(this, CCommandEx);                 // 0x4278f8: mov dword [ebx], 0x480bac
       this.resetPositionHistory();                        // 0x4278fe..0x427900: ecx = ebx; call sub_427910
       return this;                             // 0x427905: mov eax, ebx

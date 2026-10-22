@@ -9,7 +9,7 @@
 import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
 import { fieldPtr, hi16s, idiv32, lo16s, ugt } from "../runtime/mem.js";
-import { CMobileObject, setClass, sub_467000 } from "./classes.ts";
+import { CMobileObject, setClass } from "./classes.ts";
 import { sub_408b92 } from "./free_407e51.js";
 // </imports>
 
@@ -229,7 +229,7 @@ export class CCop2 extends CMobileObject {
     // vtable slot +0x18 (GetName); plain `ret`; Q1: vtable-slot target, takes ecx (arg1, unread).
     getTypeName(): any {
       // 0x446663..0x44666c: push 0; push 0x22; mov ecx, 0x4a0cc0; call sub_467000 (ret 8); eax passed through
-      return sub_467000(G.data_4a0cc0, 0x22, 0);
+      return G.data_4a0cc0.getString(0x22, 0);
     }
 
     // Port of sub_446680 — PseudoC-result/sub_446680.c; ghidra fcn.00446680.c (absent); disasm 0x446680

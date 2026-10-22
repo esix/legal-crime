@@ -23,7 +23,7 @@
 //   * Single-player testing only: the cheats act locally and bypass the command stream (CWorld +0x4ce), so a
 //     network game would desync. The module is DOM-free at top level (only `console` is used).
 // <imports>
-import { CCommand_Id21, CCommand_Id22, CCommand_Id30, CHotelHQ, CMapObject, CNetMsg_49137c, CNetMsg_491394, CNetMsg_4913ac, CNetMsg_4913b8, CNetMsg_4913c4, CNetMsg_4913d0, CNetMsg_4913dc, CNetMsg_4913e8, CNetMsg_491400, CNetMsg_49140c, CNetMsg_491418, CNetMsg_491424, sub_420a90, sub_467000 } from '../port/classes.ts';
+import { CCommand_Id21, CCommand_Id22, CCommand_Id30, CHotelHQ, CMapObject, CNetMsg_49137c, CNetMsg_491394, CNetMsg_4913ac, CNetMsg_4913b8, CNetMsg_4913c4, CNetMsg_4913d0, CNetMsg_4913dc, CNetMsg_4913e8, CNetMsg_491400, CNetMsg_49140c, CNetMsg_491418, CNetMsg_491424 } from '../port/classes.ts';
 import { sub_46a378 } from '../port/crt.js';
 import { sub_408a70, sub_408a92 } from '../port/free_407e51.js';
 import { sub_468006 } from '../port/free_4670a5.js';
@@ -85,7 +85,7 @@ const NAME_CASE_TO_INDEX = {
 function unitTypeName(t) {
     const target = t > 0xc ? 0x40b2ad : ro_u32(0x476dc4 + 4 * t);   // 0x40b128..0x40b131
     const idx = NAME_CASE_TO_INDEX[target];
-    return ro_cstr(sub_467000(G.data_4a0cc0, 0x5, idx));             // string VA in the current language column
+    return ro_cstr(G.data_4a0cc0.getString(0x5, idx));             // string VA in the current language column
 }
 
 function parseType(type) {
@@ -320,7 +320,7 @@ function buildPass(quiet) {
         const head = sched.vt8();                                  // first record of the due bucket
         if (!head) { if (!quiet) err('instantBuild: the scheduler is empty'); return n; }
         const when = head.getEventTime(zeroInit({}, 'CPtr')).field_0x0 >>> 0;    // its time (record +0xc)
-        if (Object.getPrototypeOf(cmd) !== CCommand_Id30.prototype) sub_420a90(cmd.field_0x34, zeroInit({}, 'CPtr'), when);   // end stamp
+        if (Object.getPrototypeOf(cmd) !== CCommand_Id30.prototype) cmd.field_0x34.setValueAndCopyTo(zeroInit({}, 'CPtr'), when);   // end stamp
         world.scheduleEvent(cmd, TIMED.get(Object.getPrototypeOf(cmd)), when);
         rushed.set(cmd, when);
         n++;
@@ -397,7 +397,7 @@ function parseFaction(f) {
 function favourLine(fac, points) {
     const shown = Math.floor(points);                                    // sub_46ba5c floor (0x40c4aa)
     const id = shown > 1.5 ? fac.many : fac.one;                         // fcomp qword [0x476e70] = 1.5 (0x40c4b5)
-    return ro_cstr(sub_467000(G.data_4a0cc0, 5, id)).replace('%1.0f', String(shown)).replace('%%', '%');
+    return ro_cstr(G.data_4a0cc0.getString(5, id)).replace('%1.0f', String(shown)).replace('%%', '%');
 }
 
 function influence() {

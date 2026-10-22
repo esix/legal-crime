@@ -18,7 +18,7 @@
 import { G } from "../runtime/globals.js";
 import { lo16s, rd16u, rd32, unported } from "../runtime/mem.js";
 import { GetTickCount } from "../runtime/win32.js";
-import { sub_408d80, sub_408db0, sub_408dd0, sub_408df0, sub_408e20, sub_408e80, sub_41ad91, sub_41d3e0, sub_41d670, sub_41eaa0, sub_466db0 } from "./classes.ts";
+import { sub_408db0, sub_408df0 } from "./classes.ts";
 import { sub_469210, sub_469274, sub_46956c } from "./crt.js";
 // </imports>
 
@@ -81,7 +81,7 @@ export function sub_408a70(s0, s1, s2, s3, s4, s5, s6, s7, s8) {
     if (G.data_477994 !== 0) {               // 0x408a73..0x408a7a: cmp dword [0x477994], 0; je 0x408a90
         // 0x408a7c: push [ebp+0xc] (s1); 0x408a7f: push [ebp+0x10] (s2); 0x408a82: push [ebp+0x8] (s0)
         // 0x408a85..0x408a8b: mov ecx, [0x477994]; call sub_41d3e0 (callee pops 3 slots)
-        sub_41d3e0(G.data_477994, s0, s2, s1);
+        G.data_477994.showGameMessage(s0, s2, s1);
     }
     return; // eax not set: original returns caller's stale eax (0x408a90; _abi.json returns "none")
 }
@@ -92,7 +92,7 @@ export function sub_408a92(s0, s1) {
     if (G.data_477994 !== 0) {               // 0x408a95..0x408a9c: cmp dword [0x477994], 0; je 0x408ab1
         const eax = lo16s(s1);               // 0x408a9e: movsx eax, word [ebp+0xc]
         // 0x408aa2: push eax; 0x408aa3: push [ebp+0x8]; 0x408aa6..0x408aac: mov ecx,[0x477994]; call sub_41d670
-        sub_41d670(G.data_477994, s0, eax);
+        G.data_477994.playSound(s0, eax);
     }
     return; // eax not set: original returns caller's stale eax (0x408ab1; _abi.json returns "none")
 }
@@ -101,7 +101,7 @@ export function sub_408a92(s0, s1) {
 export function sub_408ab3(s0) {
     if (G.data_477994 !== 0) {               // 0x408ab6..0x408abd: cmp dword [0x477994], 0; je 0x408acd
         // 0x408abf: push [ebp+0x8]; 0x408ac2..0x408ac8: mov ecx,[0x477994]; call sub_41eaa0
-        sub_41eaa0(G.data_477994, s0);
+        G.data_477994.stopSound(s0);
     }
     return; // eax not set: original returns caller's stale eax (0x408acd; _abi.json returns "none")
 }
@@ -158,7 +158,7 @@ export function sub_408b87() {
 export function sub_408b92() {
     if (G.data_477994 !== 0) {               // 0x408b95..0x408b9c: cmp dword [0x477994], 0; je 0x408bab
         // 0x408b9e..0x408ba4: mov ecx, [0x477994]; call sub_408d80; eax passed through
-        return sub_408d80(G.data_477994);
+        return G.data_477994.getTicksPerSecond();
     }
     return 0xa;                              // 0x408bab: mov eax, 0xa
 }
@@ -194,9 +194,9 @@ export function sub_408c00() {
 export function sub_408c10(s0) {
     if (G.data_477994 !== 0) {               // 0x408c13..0x408c1a: cmp dword [0x477994], 0; je 0x408c40
         // 0x408c1c..0x408c29: mov ecx, [0x477994]; call sub_408dd0; test eax, eax; je 0x408c40
-        if (sub_408dd0(G.data_477994) !== 0) {
+        if (G.data_477994.getGameScreen() !== 0) {
             // 0x408c2b: push [ebp+0x8]
-            const eax = sub_408dd0(G.data_477994); // 0x408c2e..0x408c34: mov ecx, [0x477994]; call sub_408dd0
+            const eax = G.data_477994.getGameScreen(); // 0x408c2e..0x408c34: mov ecx, [0x477994]; call sub_408dd0
             sub_408df0(eax, s0);                   // 0x408c39..0x408c3b: mov ecx, eax; call sub_408df0 (ret 4)
         }
     }
@@ -207,9 +207,9 @@ export function sub_408c10(s0) {
 export function sub_408c42() {
     if (G.data_477994 !== 0) {               // 0x408c45..0x408c4c: cmp dword [0x477994], 0; je 0x408c6f
         // 0x408c4e..0x408c5b: mov ecx, [0x477994]; call sub_408dd0; test eax, eax; je 0x408c6f
-        if (sub_408dd0(G.data_477994) !== 0) {
-            const eax = sub_408dd0(G.data_477994); // 0x408c5d..0x408c63: mov ecx, [0x477994]; call sub_408dd0
-            sub_408e20(eax);                       // 0x408c68..0x408c6a: mov ecx, eax; call sub_408e20
+        if (G.data_477994.getGameScreen() !== 0) {
+            const eax = G.data_477994.getGameScreen(); // 0x408c5d..0x408c63: mov ecx, [0x477994]; call sub_408dd0
+            eax.hideBanner();                       // 0x408c68..0x408c6a: mov ecx, eax; call sub_408e20
         }
     }
     return; // eax not set: original returns caller's stale eax (0x408c6f; _abi.json returns "none")
@@ -219,7 +219,7 @@ export function sub_408c42() {
 export function sub_408c71(s0) {
     if (G.data_477994 !== 0) {               // 0x408c74..0x408c7b: cmp dword [0x477994], 0; je 0x408c98
         // 0x408c7d: push [ebp+0x8]; 0x408c80..0x408c86: mov ecx, [0x477994]; call sub_41ad91
-        const eax = sub_41ad91(G.data_477994, s0);
+        const eax = G.data_477994.findPlayerById(s0);
         if (eax !== 0) {                     // 0x408c8b..0x408c8d: test eax, eax; je 0x408c98
             return sub_408e40(eax);          // 0x408c8f..0x408c91: mov ecx, eax; call sub_408e40; eax passed through
         }
@@ -231,7 +231,7 @@ export function sub_408c71(s0) {
 export function sub_408ca0(s0) {
     if (G.data_477994 !== 0) {               // 0x408ca3..0x408caa: cmp dword [0x477994], 0; je 0x408cd0
         // 0x408cac: push [ebp+0x8]; 0x408caf..0x408cb5: mov ecx, [0x477994]; call sub_41ad91
-        const eax = sub_41ad91(G.data_477994, s0);
+        const eax = G.data_477994.findPlayerById(s0);
         if (eax !== 0) {                     // 0x408cba..0x408cbc: test eax, eax; je 0x408cd0
             // 0x408cbe..0x408cc7: mov ecx, eax; call sub_408e60; test eax, eax; je 0x408cd0
             if (sub_408e60(eax) !== 0) {
@@ -247,8 +247,8 @@ export function sub_408cd4() {
     let ebx = 0;                             // 0x408cd9: xor ebx, ebx
     if (G.data_477994 !== ebx) {             // 0x408cdb..0x408ce1: cmp dword [0x477994], ebx; je 0x408d08
         // 0x408ce3..0x408cf0: mov ecx, [0x477994]; call sub_408e80; test eax, eax; je 0x408d08
-        if (sub_408e80(G.data_477994) !== 0) {
-            const esi = sub_408e80(G.data_477994); // 0x408cf2..0x408cfd: mov ecx, [0x477994]; call sub_408e80; mov esi, eax
+        if (G.data_477994.getCommObject() !== 0) {
+            const esi = G.data_477994.getCommObject(); // 0x408cf2..0x408cfd: mov ecx, [0x477994]; call sub_408e80; mov esi, eax
             // 0x408cff..0x408d06: mov ecx, esi; mov edx, [esi]; call dword [edx+0x40]; mov ebx, eax
             ebx = esi.vt40();
         }
@@ -261,8 +261,8 @@ export function sub_408d10() {
     let ebx = 0;                             // 0x408d15: xor ebx, ebx
     if (G.data_477994 !== ebx) {             // 0x408d17..0x408d1d: cmp dword [0x477994], ebx; je 0x408d44
         // 0x408d1f..0x408d2c: mov ecx, [0x477994]; call sub_408e80; test eax, eax; je 0x408d44
-        if (sub_408e80(G.data_477994) !== 0) {
-            const esi = sub_408e80(G.data_477994); // 0x408d2e..0x408d39: mov ecx, [0x477994]; call sub_408e80; mov esi, eax
+        if (G.data_477994.getCommObject() !== 0) {
+            const esi = G.data_477994.getCommObject(); // 0x408d2e..0x408d39: mov ecx, [0x477994]; call sub_408e80; mov esi, eax
             // 0x408d3b..0x408d42: mov ecx, esi; mov edx, [esi]; call dword [edx+0x44]; mov ebx, eax
             ebx = esi.vt44();
         }
@@ -274,7 +274,7 @@ export function sub_408d10() {
 // No direct call site. eax at return is the idiv quotient GetTickCount() / 100 (0x408d6a), returned as such.
 export function sub_408d50() {
     // 0x408d53..0x408d5a: push 2; mov ecx, 0x4a0cc0 (CStringTable); call sub_466db0 (ret 4; result unused)
-    sub_466db0(G.data_4a0cc0, 0x2);
+    G.data_4a0cc0.initStringTable(0x2);
     const eax = sub_408b87() | 0;            // 0x408d5f: call sub_408b87
     // 0x408d64..0x408d6c: mov ecx, 0x64; cdq; idiv ecx; mov [0x4a0e4c], edx (signed remainder)
     G.data_4a0e4c = (eax % 0x64) | 0;

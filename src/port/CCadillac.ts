@@ -23,7 +23,7 @@ import { G } from "../runtime/globals.js";
 import { ro_i8, ro_u32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { hi16s, idiv32, lo16s, ugt, ult, unported } from "../runtime/mem.js";
-import { CCharacter, setClass, sub_402cb0, sub_403430, sub_437780, sub_43b187, sub_467000 } from "./classes.ts";
+import { CCharacter, setClass, sub_43b187 } from "./classes.ts";
 import { sub_46a378 } from "./crt.js";
 import { sub_408a92, sub_408b92 } from "./free_407e51.js";
 import { sub_437760, sub_4383b0 } from "./free_433b20.js";
@@ -115,7 +115,7 @@ export class CCadillac extends CCharacter {
       // sub_437780's s1..s3.
       const eax = this.getPortraitSprite();
       // 0x42efc9..0x42efcd: cwde; push eax; ecx = ebx; call sub_437780 (ret 0x10)
-      return sub_437780(surface, lo16s(eax), 0x113, 0x1e8, -1);   // 0x42efd2..0x42efd5: ret 8 (eax = its result)
+      return surface.drawSprite(lo16s(eax), 0x113, 0x1e8, -1);   // 0x42efd2..0x42efd5: ret 8 (eax = its result)
     }
 
     // Port of sub_42f003 — PseudoC-result/sub_42f003.c; ghidra fcn.0042f003.c; disasm 0x42f003..0x42f0db
@@ -310,9 +310,9 @@ export class CCadillac extends CCharacter {
       const var_8 = zeroInit({}, 'CPtr');     // [ebp-0x8] stack CPtr (decision X2 / X3)
       const var_4 = zeroInit({}, 'CPtr');     // [ebp-0x4] stack CPtr
       // 0x42f2d5..0x42f2e3: lea ecx,[ebp-8]; push ecx; ecx = [ebx+8]; call sub_43c150 (ret 4); ecx = eax; call sub_403430
-      const eax_t = sub_403430(this.field_0x8.copyGameTimeTo(var_8));
+      const eax_t = this.field_0x8.copyGameTimeTo(var_8).getValue();
       // 0x42f2e8..0x42f2ed: inc eax; push eax; lea ecx,[ebp-4]; call sub_402cb0 (ret 4); 0x42f2f2: push dword [eax]
-      const s2_t = sub_402cb0(var_4, (eax_t + 1) | 0).field_0x0;
+      const s2_t = var_4.setValue((eax_t + 1) | 0).field_0x0;
       // 0x42f2f4..0x42f2fa: push 6; push ebx; ecx = [ebx+8]; call sub_43af10 (ret 0xc)
       this.field_0x8.scheduleEvent(this, 0x6, s2_t);
       this.field_0xbc = 0xc;                   // 0x42f2ff: mov dword [ebx+0xbc], 0xc
@@ -587,7 +587,7 @@ export class CCadillac extends CCharacter {
     // vtable slot +0x18 (GetName); Q1: takes ecx (arg1, unread). Returns the string-table entry (0x23, 0).
     getTypeName(): any {
       // 0x42fd33..0x42fd3c: push 0; push 0x23; ecx = 0x4a0cc0; call sub_467000 (ret 8)
-      return sub_467000(G.data_4a0cc0, 0x23, 0);   // 0x42fd41..0x42fd42: ret (eax = its result)
+      return G.data_4a0cc0.getString(0x23, 0);   // 0x42fd41..0x42fd42: ret (eax = its result)
     }
 
     // Port of sub_42edf0 — PseudoC-result/sub_42edf0.c; ghidra fcn.0042edf0.c; disasm 0x42edf0..0x42ee2c

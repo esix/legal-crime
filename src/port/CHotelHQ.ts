@@ -19,7 +19,7 @@ import { ro_f32, ro_f64, ro_i32, ro_u32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { localRef, u16, ult } from "../runtime/mem.js";
 import { fcomSW, fromDouble } from "../runtime/x87.js";
-import { CStaticObject, setClass, sub_402cb0, sub_437780, sub_43b187, sub_43c130, sub_467000 } from "./classes.ts";
+import { CStaticObject, setClass, sub_43b187, sub_43c130 } from "./classes.ts";
 import { sub_46956c, sub_469efb, sub_46a378 } from "./crt.js";
 import { sub_402d20 } from "./free_402d20.js";
 import { sub_408a70, sub_408a92 } from "./free_407e51.js";
@@ -73,13 +73,13 @@ export class CHotelHQ extends CStaticObject {
       const eax_1 = sub_416790();           // 0x41517d: call sub_416790 (no inputs)
       // 0x415182..0x41518b: push eax; lea ecx,[ebp-8]; call sub_402cb0 (ret 4); push dword [eax]
       // (this dword stays on the stack as sub_402d20's 2nd cdecl arg, _abi.md §8)
-      const s1 = sub_402cb0(var_8, eax_1).field_0x0;
+      const s1 = var_8.setValue(eax_1).field_0x0;
       // 0x41518d..0x415199: lea eax,[ebp-0xc]; push eax; ecx = [ebx+8]; call sub_43c150 (ret 4); push dword [eax]
       const s0 = this.field_0x8.copyGameTimeTo(var_c).field_0x0;
       // 0x41519b..0x4151a0: call sub_402d20 (cdecl); add esp, 8
       const eax_3 = sub_402d20(s0, s1);
       // 0x4151a3..0x4151ac: push eax; lea ecx,[ebp-4]; call sub_402cb0 (ret 4); push dword [eax]
-      const s2 = sub_402cb0(var_4, eax_3).field_0x0;
+      const s2 = var_4.setValue(eax_3).field_0x0;
       // 0x4151ae..0x4151b4: push 1; push ebx; ecx = [ebx+8]; call sub_43af10
       this.field_0x8.scheduleEvent(this, 1, s2);
       return 1;                             // 0x4151b9: mov eax, 1
@@ -95,7 +95,7 @@ export class CHotelHQ extends CStaticObject {
       // 0x4151d9..0x4151e4: ecx = [ebx+8]; call sub_43c184; cmp eax, [ebx+0x14]; jne 0x415204
       if (this.field_0x8.getLocalPlayer() === this.field_0x14) {
         // 0x4151e6..0x4151ef: push 0; push 0x11; ecx = 0x4a0cc0; call sub_467000
-        const eax_2 = sub_467000(G.data_4a0cc0, 0x11, 0);
+        const eax_2 = G.data_4a0cc0.getString(0x11, 0);
         // 0x4151f4..0x4151ff: push eax; push dword [ebx+0x28]; push 1; call sub_408a70; add esp, 0xc
         sub_408a70(1, this.field_0x28, eax_2);
       } else {
@@ -103,7 +103,7 @@ export class CHotelHQ extends CStaticObject {
         // (add esp, 0x18 at 0x415243 balances 3 + 3 pushes); 0x41520c: push eax stays as sprintf's 3rd arg (_abi.md §8).
         const eax_3 = this.field_0x14.vt74();
         // 0x41520d..0x415216: push 1; push 0x11; ecx = 0x4a0cc0; call sub_467000
-        const eax_4 = sub_467000(G.data_4a0cc0, 0x11, 1);
+        const eax_4 = G.data_4a0cc0.getString(0x11, 1);
         // 0x41521b..0x415223: push eax; lea eax,[ebp-0x100]; push eax; call sub_46956c (sprintf)
         // UNVERIFIED: original can overflow the 0x100-byte stack buffer [ebp-0x100] here (X8, unbounded sprintf).
         const var_100 = new Int8Array(0x100);   // stack char[0x100] at [ebp-0x100]
@@ -150,7 +150,7 @@ export class CHotelHQ extends CStaticObject {
         return ro_u32(0x4775d0 + Math.imul(4, (this.field_0x4c << 16) >> 16));
       }
       // 0x4152d7..0x4152e0: push 2; push 0x11; ecx = 0x4a0cc0; call sub_467000
-      return sub_467000(G.data_4a0cc0, 0x11, 2);
+      return G.data_4a0cc0.getString(0x11, 2);
     }
 
     // Port of sub_4152f0 — PseudoC-result/sub_4152f0.c; ghidra fcn.004152f0.c (absent); disasm 0x4152f0
@@ -179,10 +179,10 @@ export class CHotelHQ extends CStaticObject {
           const n_4156ad = sub_469efb(fromDouble(ro_f32(0x4773a0)));
           if (n_4156ad > 1) {   // cmp esi, 1; jle (signed)
             // push esi; push 0x3; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x4156f0; add esp, 0xc
-            sub_46956c(var_200, sub_467000(G.data_4a0cc0, 0x11, 0x3), n_4156ad);
+            sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0x3), n_4156ad);
           } else {
             // push 0x4; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x415710; add esp, 0x8
-            sub_46956c(var_200, sub_467000(G.data_4a0cc0, 0x11, 0x4));
+            sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0x4));
           }
           // push 0x72; lea ecx, [ebp-0x200]; push ecx; push 0xdb7; push 0x0; push 0x19; ecx = edi (not read by sub_4383b0, _abi.json); call sub_4383b0 @0x41572c
           sub_4383b0(0x19, 0x0, 0xdb7, var_200, 0x72);
@@ -197,10 +197,10 @@ export class CHotelHQ extends CStaticObject {
             const n_415731 = sub_469efb(fromDouble(ro_f32(0x4773d0)));
             if (n_415731 > 1) {   // cmp esi, 1; jle (signed)
               // push esi; push 0x5; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x415783; add esp, 0xc
-              sub_46956c(var_200, sub_467000(G.data_4a0cc0, 0x11, 0x5), n_415731);
+              sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0x5), n_415731);
             } else {
               // push 0x6; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x4157a3; add esp, 0x8
-              sub_46956c(var_200, sub_467000(G.data_4a0cc0, 0x11, 0x6));
+              sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0x6));
             }
             // push 0x72; lea ecx, [ebp-0x200]; push ecx; push 0xadc; push 0x1; push 0x1a; ecx = edi (not read by sub_4383b0, _abi.json); call sub_4383b0 @0x4157bf
             sub_4383b0(0x1a, 0x1, 0xadc, var_200, 0x72);
@@ -216,10 +216,10 @@ export class CHotelHQ extends CStaticObject {
             const n_4157c4 = sub_469efb(fromDouble(ro_f32(0x4773f4)));
             if (n_4157c4 > 1) {   // cmp esi, 1; jle (signed)
               // push esi; push 0x7; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x415817; add esp, 0xc
-              sub_46956c(var_200, sub_467000(G.data_4a0cc0, 0x11, 0x7), n_4157c4);
+              sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0x7), n_4157c4);
             } else {
               // push 0x8; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x415837; add esp, 0x8
-              sub_46956c(var_200, sub_467000(G.data_4a0cc0, 0x11, 0x8));
+              sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0x8));
             }
             // push 0x72; lea ecx, [ebp-0x200]; push ecx; push 0xadc; push 0x1; push 0x1a; ecx = edi (not read by sub_4383b0, _abi.json); call sub_4383b0 @0x415853
             sub_4383b0(0x1a, 0x1, 0xadc, var_200, 0x72);
@@ -235,10 +235,10 @@ export class CHotelHQ extends CStaticObject {
             const n_415858 = sub_469efb(fromDouble(ro_f32(0x477418)));
             if (n_415858 > 1) {   // cmp esi, 1; jle (signed)
               // push esi; push 0x9; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x4158ab; add esp, 0xc
-              sub_46956c(var_200, sub_467000(G.data_4a0cc0, 0x11, 0x9), n_415858);
+              sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0x9), n_415858);
             } else {
               // push 0xa; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x4158cb; add esp, 0x8
-              sub_46956c(var_200, sub_467000(G.data_4a0cc0, 0x11, 0xa));
+              sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0xa));
             }
             // push 0x72; lea ecx, [ebp-0x200]; push ecx; push 0xadc; push 0x1; push 0x1a; ecx = edi (not read by sub_4383b0, _abi.json); call sub_4383b0 @0x4158e7
             sub_4383b0(0x1a, 0x1, 0xadc, var_200, 0x72);
@@ -254,10 +254,10 @@ export class CHotelHQ extends CStaticObject {
             const n_4158ec = sub_469efb(fromDouble(ro_f32(0x4773d0)));
             if (n_4158ec > 1) {   // cmp esi, 1; jle (signed)
               // push esi; push 0xb; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x41593e; add esp, 0xc
-              sub_46956c(var_200, sub_467000(G.data_4a0cc0, 0x11, 0xb), n_4158ec);
+              sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0xb), n_4158ec);
             } else {
               // push 0xc; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x41595e; add esp, 0x8
-              sub_46956c(var_200, sub_467000(G.data_4a0cc0, 0x11, 0xc));
+              sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0xc));
             }
             // push 0x72; lea ecx, [ebp-0x200]; push ecx; push 0xae2; push 0x2; push 0x1b; ecx = edi (not read by sub_4383b0, _abi.json); call sub_4383b0 @0x41597a
             sub_4383b0(0x1b, 0x2, 0xae2, var_200, 0x72);
@@ -273,10 +273,10 @@ export class CHotelHQ extends CStaticObject {
             const n_41597f = sub_469efb(fromDouble(ro_f32(0x4773f4)));
             if (n_41597f > 1) {   // cmp esi, 1; jle (signed)
               // push esi; push 0xd; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x4159d2; add esp, 0xc
-              sub_46956c(var_200, sub_467000(G.data_4a0cc0, 0x11, 0xd), n_41597f);
+              sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0xd), n_41597f);
             } else {
               // push 0xe; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x4159f2; add esp, 0x8
-              sub_46956c(var_200, sub_467000(G.data_4a0cc0, 0x11, 0xe));
+              sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0xe));
             }
             // push 0x72; lea ecx, [ebp-0x200]; push ecx; push 0xae2; push 0x2; push 0x1b; ecx = edi (not read by sub_4383b0, _abi.json); call sub_4383b0 @0x415a0e
             sub_4383b0(0x1b, 0x2, 0xae2, var_200, 0x72);
@@ -292,10 +292,10 @@ export class CHotelHQ extends CStaticObject {
             const n_415a13 = sub_469efb(fromDouble(ro_f32(0x477418)));
             if (n_415a13 > 1) {   // cmp esi, 1; jle (signed)
               // push esi; push 0xf; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x415a66; add esp, 0xc
-              sub_46956c(var_200, sub_467000(G.data_4a0cc0, 0x11, 0xf), n_415a13);
+              sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0xf), n_415a13);
             } else {
               // push 0x10; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x415a86; add esp, 0x8
-              sub_46956c(var_200, sub_467000(G.data_4a0cc0, 0x11, 0x10));
+              sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0x10));
             }
             // push 0x72; lea ecx, [ebp-0x200]; push ecx; push 0xae2; push 0x2; push 0x1b; ecx = edi (not read by sub_4383b0, _abi.json); call sub_4383b0 @0x415aa2
             sub_4383b0(0x1b, 0x2, 0xae2, var_200, 0x72);
@@ -311,10 +311,10 @@ export class CHotelHQ extends CStaticObject {
             const n_415aa7 = sub_469efb(fromDouble(ro_f32(0x4773d0)));
             if (n_415aa7 > 1) {   // cmp esi, 1; jle (signed)
               // push esi; push 0x11; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x415af9; add esp, 0xc
-              sub_46956c(var_200, sub_467000(G.data_4a0cc0, 0x11, 0x11), n_415aa7);
+              sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0x11), n_415aa7);
             } else {
               // push 0x12; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x415b19; add esp, 0x8
-              sub_46956c(var_200, sub_467000(G.data_4a0cc0, 0x11, 0x12));
+              sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0x12));
             }
             // push 0x72; lea ecx, [ebp-0x200]; push ecx; push 0xae0; push 0x3; push 0x1c; ecx = edi (not read by sub_4383b0, _abi.json); call sub_4383b0 @0x415b35
             sub_4383b0(0x1c, 0x3, 0xae0, var_200, 0x72);
@@ -330,10 +330,10 @@ export class CHotelHQ extends CStaticObject {
             const n_415b3a = sub_469efb(fromDouble(ro_f32(0x4773f4)));
             if (n_415b3a > 1) {   // cmp esi, 1; jle (signed)
               // push esi; push 0x13; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x415b8d; add esp, 0xc
-              sub_46956c(var_200, sub_467000(G.data_4a0cc0, 0x11, 0x13), n_415b3a);
+              sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0x13), n_415b3a);
             } else {
               // push 0x14; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x415bad; add esp, 0x8
-              sub_46956c(var_200, sub_467000(G.data_4a0cc0, 0x11, 0x14));
+              sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0x14));
             }
             // push 0x72; lea ecx, [ebp-0x200]; push ecx; push 0xae0; push 0x3; push 0x1c; ecx = edi (not read by sub_4383b0, _abi.json); call sub_4383b0 @0x415bc9
             sub_4383b0(0x1c, 0x3, 0xae0, var_200, 0x72);
@@ -349,10 +349,10 @@ export class CHotelHQ extends CStaticObject {
             const n_415bce = sub_469efb(fromDouble(ro_f32(0x477418)));
             if (n_415bce > 1) {   // cmp esi, 1; jle (signed)
               // push esi; push 0x15; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x415c21; add esp, 0xc
-              sub_46956c(var_200, sub_467000(G.data_4a0cc0, 0x11, 0x15), n_415bce);
+              sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0x15), n_415bce);
             } else {
               // push 0x16; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x415c41; add esp, 0x8
-              sub_46956c(var_200, sub_467000(G.data_4a0cc0, 0x11, 0x16));
+              sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0x16));
             }
             // push 0x72; lea ecx, [ebp-0x200]; push ecx; push 0xae0; push 0x3; push 0x1c; ecx = edi (not read by sub_4383b0, _abi.json); call sub_4383b0 @0x415c5d
             sub_4383b0(0x1c, 0x3, 0xae0, var_200, 0x72);
@@ -367,7 +367,7 @@ export class CHotelHQ extends CStaticObject {
           if (ult(eax_f4, ecx_f8)) {        // 0x415c87..0x415c89: cmp eax, ecx; jae 0x415cc2 (unsigned)
             // 0x415c8b..0x415ca1: push 0x17; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax;
             // lea ecx,[ebp-0x100]; push ecx; call sub_46956c (sprintf)
-            sub_46956c(var_100, sub_467000(G.data_4a0cc0, 0x11, 0x17));
+            sub_46956c(var_100, G.data_4a0cc0.getString(0x11, 0x17));
             // 0x415ca6..0x415cba: push 0x72; lea ecx,[ebp-0x100]; push ecx; push 0xad6; push 5; push 1;
             // ecx = edi (not read by sub_4383b0, _abi.json); call sub_4383b0; 0x415cbf: add esp, 8
             sub_4383b0(1, 5, 0xad6, var_100, 0x72);
@@ -390,7 +390,7 @@ export class CHotelHQ extends CStaticObject {
           if (showMsg) {
             // 0x415cfe..0x415d09: push 0x70; push 0x18; push 0x11; ecx = 0x4a0cc0; call sub_467000 (ret 8).
             // The 0x70 pushed at 0x415cfe survives sub_467000 and is sub_4383b0's 5th arg (_abi.md §8).
-            const eax_s = sub_467000(G.data_4a0cc0, 0x11, 0x18);
+            const eax_s = G.data_4a0cc0.getString(0x11, 0x18);
             // 0x415d0e..0x415d1a: push eax; push 0xd45; push 4; push 0xc; ecx = edi (not read); call sub_4383b0
             sub_4383b0(0xc, 4, 0xd45, eax_s, 0x70);
           }
@@ -411,10 +411,10 @@ export class CHotelHQ extends CStaticObject {
               const n_415343 = sub_469efb(fromDouble(ro_f32(0x477358)));
               if (n_415343 > 1) {   // cmp esi, 1; jle (signed)
                 // push esi; push 0x19; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x415395; add esp, 0xc
-                sub_46956c(var_200, sub_467000(G.data_4a0cc0, 0x11, 0x19), n_415343);
+                sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0x19), n_415343);
               } else {
                 // push 0x1a; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x4153b5; add esp, 0x8
-                sub_46956c(var_200, sub_467000(G.data_4a0cc0, 0x11, 0x1a));
+                sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0x1a));
               }
               // push 0x72; lea ecx, [ebp-0x200]; push ecx; push 0xdb5; push 0x0; push 0x14; ecx = edi (not read by sub_4383b0, _abi.json); call sub_4383b0 @0x4153d1
               sub_4383b0(0x14, 0x0, 0xdb5, var_200, 0x72);
@@ -430,10 +430,10 @@ export class CHotelHQ extends CStaticObject {
               const n_4153d6 = sub_469efb(fromDouble(ro_f32(0x477394)));
               if (n_4153d6 > 1) {   // cmp esi, 1; jle (signed)
                 // push esi; push 0x1b; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x415428; add esp, 0xc
-                sub_46956c(var_200, sub_467000(G.data_4a0cc0, 0x11, 0x1b), n_4153d6);
+                sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0x1b), n_4153d6);
               } else {
                 // push 0x1c; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x415448; add esp, 0x8
-                sub_46956c(var_200, sub_467000(G.data_4a0cc0, 0x11, 0x1c));
+                sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0x1c));
               }
               // push 0x72; lea ecx, [ebp-0x200]; push ecx; push 0xdb7; push 0x1; push 0x15; ecx = edi (not read by sub_4383b0, _abi.json); call sub_4383b0 @0x415464
               sub_4383b0(0x15, 0x1, 0xdb7, var_200, 0x72);
@@ -449,10 +449,10 @@ export class CHotelHQ extends CStaticObject {
               const n_415469 = sub_469efb(fromDouble(ro_f32(0x4773c4)));
               if (n_415469 > 1) {   // cmp esi, 1; jle (signed)
                 // push esi; push 0x1d; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x4154bb; add esp, 0xc
-                sub_46956c(var_200, sub_467000(G.data_4a0cc0, 0x11, 0x1d), n_415469);
+                sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0x1d), n_415469);
               } else {
                 // push 0x1e; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x4154db; add esp, 0x8
-                sub_46956c(var_200, sub_467000(G.data_4a0cc0, 0x11, 0x1e));
+                sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0x1e));
               }
               // push 0x72; lea ecx, [ebp-0x200]; push ecx; push 0xdb7; push 0x2; push 0x16; ecx = edi (not read by sub_4383b0, _abi.json); call sub_4383b0 @0x4154f7
               sub_4383b0(0x16, 0x2, 0xdb7, var_200, 0x72);
@@ -466,10 +466,10 @@ export class CHotelHQ extends CStaticObject {
             const n_4154fc = sub_469efb(fromDouble(ro_f32(0x47740c)));
             if (n_4154fc > 1) {   // cmp esi, 1; jle (signed)
               // push esi; push 0x1f; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x41553f; add esp, 0xc
-              sub_46956c(var_200, sub_467000(G.data_4a0cc0, 0x11, 0x1f), n_4154fc);
+              sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0x1f), n_4154fc);
             } else {
               // push 0x20; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x41555f; add esp, 0x8
-              sub_46956c(var_200, sub_467000(G.data_4a0cc0, 0x11, 0x20));
+              sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0x20));
             }
             // push 0x72; lea ecx, [ebp-0x200]; push ecx; push 0xdb7; push 0x3; push 0x17; ecx = edi (not read by sub_4383b0, _abi.json); call sub_4383b0 @0x41557b
             sub_4383b0(0x17, 0x3, 0xdb7, var_200, 0x72);
@@ -482,10 +482,10 @@ export class CHotelHQ extends CStaticObject {
             const n_415580 = sub_469efb(fromDouble(ro_f32(0x477424)));
             if (n_415580 > 1) {   // cmp esi, 1; jle (signed)
               // push esi; push 0x21; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x4155c3; add esp, 0xc
-              sub_46956c(var_200, sub_467000(G.data_4a0cc0, 0x11, 0x21), n_415580);
+              sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0x21), n_415580);
             } else {
               // push 0x22; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x4155e3; add esp, 0x8
-              sub_46956c(var_200, sub_467000(G.data_4a0cc0, 0x11, 0x22));
+              sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0x22));
             }
             // push 0x72; lea ecx, [ebp-0x200]; push ecx; push 0xdb7; push 0x4; push 0x18; ecx = edi (not read by sub_4383b0, _abi.json); call sub_4383b0 @0x4155ff
             sub_4383b0(0x18, 0x4, 0xdb7, var_200, 0x72);
@@ -498,10 +498,10 @@ export class CHotelHQ extends CStaticObject {
             const n_415604 = sub_469efb(fromDouble(ro_f32(0x477334)));
             if (n_415604 > 1) {   // cmp esi, 1; jle (signed)
               // push esi; push 0x23; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x415647; add esp, 0xc
-              sub_46956c(var_200, sub_467000(G.data_4a0cc0, 0x11, 0x23), n_415604);
+              sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0x23), n_415604);
             } else {
               // push 0x24; push 0x11; ecx = 0x4a0cc0; call sub_467000; push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c @0x415667; add esp, 0x8
-              sub_46956c(var_200, sub_467000(G.data_4a0cc0, 0x11, 0x24));
+              sub_46956c(var_200, G.data_4a0cc0.getString(0x11, 0x24));
             }
             // push 0x72; lea ecx, [ebp-0x200]; push ecx; push 0xdb5; push 0x5; push 0x1d; ecx = edi (not read by sub_4383b0, _abi.json); call sub_4383b0 @0x415683
             sub_4383b0(0x1d, 0x5, 0xdb5, var_200, 0x72);
@@ -514,7 +514,7 @@ export class CHotelHQ extends CStaticObject {
       // sub_437780's stack args 2..4 (_abi.md §8, 0x41569f).
       const eax_68 = this.getSpriteId();
       // 0x41569b..0x41569f: cwde; push eax; ecx = edi; call sub_437780 (ret 0x10)
-      return sub_437780(surface, (eax_68 << 16) >> 16, 0x113, 0x1e8, -1);
+      return surface.drawSprite((eax_68 << 16) >> 16, 0x113, 0x1e8, -1);
     }
 
     // Port of sub_415d24 — PseudoC-result/sub_415d24.c; ghidra fcn.00415d24.c (absent); disasm 0x415d24
@@ -561,7 +561,7 @@ export class CHotelHQ extends CStaticObject {
       // vt+0x68 = sub_415258 pops nothing; the three dwords become sub_437780's stack args 2..4 (_abi.md §8).
       const eax = this.getSpriteId();
       // 0x415df7..0x415dfc: cwde; push eax; ecx = [ebp+8]; call sub_437780
-      return sub_437780(tileDrawer, (eax << 16) >> 16, x, y, -1);
+      return tileDrawer.drawSprite((eax << 16) >> 16, x, y, -1);
     }
 
     // Port of sub_415e07 — PseudoC-result/sub_415e07.c; ghidra fcn.00415e07.c (absent); disasm 0x415e07
@@ -574,13 +574,13 @@ export class CHotelHQ extends CStaticObject {
       const p = this.field_0x40;
       const eax_1 = p.getCellSpriteIndex(blockSpriteArg);
       // 0x415e29..0x415e2d: cwde; push eax; ecx = esi; call sub_437780
-      const result = sub_437780(tileDrawer, (eax_1 << 16) >> 16, x, y, -1);
+      const result = tileDrawer.drawSprite((eax_1 << 16) >> 16, x, y, -1);
       if (this.field_0x18 === 0) {          // 0x415e32..0x415e36: cmp dword [ebx+0x18], 0; jne 0x415e5f
         // 0x415e38..0x415e3d: ecx = [ebx+0x40]; call [vt+0x18c]; test eax, eax; je 0x415e93
         if (this.field_0x40.isBlockTimerExpired()) {
           // 0x415e47..0x415e58: push -1; ecx = [ebp+0x10]; add ecx, -0x1e; push ecx; push edi; push 0xdc9;
           // ecx = esi; call sub_437780; 0x415e5d: jmp 0x415ea9
-          return sub_437780(tileDrawer, 0xdc9, x, (y + -0x1e) | 0, -1);
+          return tileDrawer.drawSprite(0xdc9, x, (y + -0x1e) | 0, -1);
         }
       } else {
         const ecx = this.field_0x18;        // 0x415e5f: mov ecx, [ebx+0x18]
@@ -588,7 +588,7 @@ export class CHotelHQ extends CStaticObject {
           // 0x415eb0..0x415eb5: ecx = [ebx+0x40]; call [vt+0x18c]; test eax, eax; je 0x415e93
           if (this.field_0x40.isBlockTimerExpired()) {
             // 0x415ebf..0x415ed0: push -1; push ([ebp+0x10] - 0x1e); push edi; push 0xdca; ecx = esi; call sub_437780
-            return sub_437780(tileDrawer, 0xdca, x, (y + -0x1e) | 0, -1);
+            return tileDrawer.drawSprite(0xdca, x, (y + -0x1e) | 0, -1);
           }
         } else {
           if (ecx !== 2) {                  // 0x415e67..0x415e6a: cmp ecx, 2; jne 0x415ea9
@@ -597,13 +597,13 @@ export class CHotelHQ extends CStaticObject {
           // 0x415e6c..0x415e71: ecx = [ebx+0x40]; call [vt+0x18c]; test eax, eax; je 0x415e93
           if (this.field_0x40.isBlockTimerExpired()) {
             // 0x415e7b..0x415e8c: push -1; push ([ebp+0x10] - 0x1e); push edi; push 0xdcb; ecx = esi; call sub_437780
-            return sub_437780(tileDrawer, 0xdcb, x, (y + -0x1e) | 0, -1);
+            return tileDrawer.drawSprite(0xdcb, x, (y + -0x1e) | 0, -1);
           }
         }
       }
       // 0x415e93..0x415ea4: push -1; ecx = [ebp+0x10]; add ecx, -0x1e; push ecx; push edi; push 0xdcc;
       // ecx = esi; call sub_437780
-      return sub_437780(tileDrawer, 0xdcc, x, (y + -0x1e) | 0, -1);
+      return tileDrawer.drawSprite(0xdcc, x, (y + -0x1e) | 0, -1);
     }
 
     // Port of sub_415ed7 — PseudoC-result/sub_415ed7.c; ghidra fcn.00415ed7.c (absent); disasm 0x415ed7
@@ -642,7 +642,7 @@ export class CHotelHQ extends CStaticObject {
       const ecx_1 = this.getOwner();
       if (eax_1 === ecx_1) {                // 0x415f4c..0x415f4e: cmp eax, ecx; jne 0x415f6e
         // 0x415f50..0x415f59: push 0x25; push 0x11; ecx = 0x4a0cc0; call sub_467000
-        const eax_3 = sub_467000(G.data_4a0cc0, 0x11, 0x25);
+        const eax_3 = G.data_4a0cc0.getString(0x11, 0x25);
         // 0x415f5e..0x415f69: push eax; push dword [ebx+0x28]; push 1; call sub_408a70; add esp, 0xc
         sub_408a70(1, this.field_0x28, eax_3);
       } else {
@@ -652,7 +652,7 @@ export class CHotelHQ extends CStaticObject {
         // 0x415fab balances 3 + 3 pushes); 0x415f7e: push eax stays as sprintf's 3rd arg (_abi.md §8).
         const eax_5 = esi.getName();
         // 0x415f7f..0x415f88: push 0x26; push 0x11; ecx = 0x4a0cc0; call sub_467000
-        const eax_6 = sub_467000(G.data_4a0cc0, 0x11, 0x26);
+        const eax_6 = G.data_4a0cc0.getString(0x11, 0x26);
         // 0x415f8d..0x415f95: push eax; lea ecx,[ebp-0x100]; push ecx; call sub_46956c (sprintf)
         // UNVERIFIED: original can overflow the 0x100-byte stack buffer [ebp-0x100] here (X8, unbounded sprintf).
         const var_100 = new Int8Array(0x100);   // stack char[0x100] at [ebp-0x100]
@@ -757,7 +757,7 @@ export class CHotelHQ extends CStaticObject {
           if (eax !== 0) {                                     // 0x416147..0x416149: test eax, eax; jne 0x4164c4
             var_data = ro_i32(0x47761c);                       // 0x4164c4..0x4164c9: mov eax, [0x47761c]; [ebp-0x38] = eax
             sub_43c130(this.field_0x8, 1, 1);                   // 0x4164cc..0x4164d3: push 1; push 1; ecx = [esi+0x8]; call sub_43c130
-            str = sub_467000(G.data_4a0cc0, 0x11, 0x27);       // 0x4164d8..0x4164e1: push 0x27; push 0x11; ecx = 0x4a0cc0; call sub_467000
+            str = G.data_4a0cc0.getString(0x11, 0x27);       // 0x4164d8..0x4164e1: push 0x27; push 0x11; ecx = 0x4a0cc0; call sub_467000
             sub_408a70(0, var_data, str);                      // 0x4164e6..0x4164ec: push eax; push [ebp-0x38]; push 0; call sub_408a70
             return;                                            // 0x4164f1..0x4164fa: ret 0x8 — eax not set: sub_408a70 returns none (stale eax)
           }
@@ -768,7 +768,7 @@ export class CHotelHQ extends CStaticObject {
           if (eax !== 0) {                                     // 0x41616d..0x41616f: jne 0x4164fd
             var_data = ro_i32(0x477620);                       // 0x4164fd..0x416502: mov eax, [0x477620]; [ebp-0x34] = eax
             sub_43c130(this.field_0x8, 1, 2);                   // 0x416505..0x41650c: push 2; push 1; call sub_43c130
-            str = sub_467000(G.data_4a0cc0, 0x11, 0x28);       // 0x416511..0x41651a: push 0x28; push 0x11; call sub_467000
+            str = G.data_4a0cc0.getString(0x11, 0x28);       // 0x416511..0x41651a: push 0x28; push 0x11; call sub_467000
             sub_408a70(0, var_data, str);                      // 0x41651f..0x416525: push eax; push [ebp-0x34]; push 0; call sub_408a70
             return;                                            // 0x41652a..0x416533: ret 0x8 — eax not set: stale eax after sub_408a70
           }
@@ -779,7 +779,7 @@ export class CHotelHQ extends CStaticObject {
         if (eax === 0) return eax;                             // 0x416197..0x416199: je 0x416033
         var_data = ro_i32(0x477624);                           // 0x41619f..0x4161a4: mov eax, [0x477624]; [ebp-0x30] = eax
         sub_43c130(this.field_0x8, 1, 3);                       // 0x4161a7..0x4161b0: push 3; push 1; ecx = [[ebp-0x4]]; call sub_43c130
-        str = sub_467000(G.data_4a0cc0, 0x11, 0x29);           // 0x4161b5..0x4161be: push 0x29; push 0x11; call sub_467000
+        str = G.data_4a0cc0.getString(0x11, 0x29);           // 0x4161b5..0x4161be: push 0x29; push 0x11; call sub_467000
         sub_408a70(0, var_data, str);                          // 0x4161c3..0x4161c9: push eax; push [ebp-0x30]; push 0; call sub_408a70
         return;                                                // 0x4161ce..0x4161d7: ret 0x8 — eax not set: stale eax after sub_408a70
       }
@@ -790,7 +790,7 @@ export class CHotelHQ extends CStaticObject {
           if (eax !== 0) {                                     // 0x4161fa..0x4161fc: jne 0x416536
             var_data = ro_i32(0x477628);                       // 0x416536..0x41653b: mov eax, [0x477628]; [ebp-0x2c] = eax
             sub_43c130(this.field_0x8, 2, 1);                   // 0x41653e..0x416545: push 1; push 2; call sub_43c130
-            str = sub_467000(G.data_4a0cc0, 0x11, 0x2a);       // 0x41654a..0x416553: push 0x2a; push 0x11; call sub_467000
+            str = G.data_4a0cc0.getString(0x11, 0x2a);       // 0x41654a..0x416553: push 0x2a; push 0x11; call sub_467000
             sub_408a70(0, var_data, str);                      // 0x416558..0x41655e: push eax; push [ebp-0x2c]; push 0; call sub_408a70
             return;                                            // 0x416563..0x41656c: ret 0x8 — eax not set: stale eax after sub_408a70
           }
@@ -801,7 +801,7 @@ export class CHotelHQ extends CStaticObject {
           if (eax !== 0) {                                     // 0x416220..0x416222: jne 0x41656f
             var_data = ro_i32(0x47762c);                       // 0x41656f..0x416574: mov eax, [0x47762c]; [ebp-0x28] = eax
             sub_43c130(this.field_0x8, 2, 2);                   // 0x416577..0x41657e: push 2; push 2; call sub_43c130
-            str = sub_467000(G.data_4a0cc0, 0x11, 0x2b);       // 0x416583..0x41658c: push 0x2b; push 0x11; call sub_467000
+            str = G.data_4a0cc0.getString(0x11, 0x2b);       // 0x416583..0x41658c: push 0x2b; push 0x11; call sub_467000
             sub_408a70(0, var_data, str);                      // 0x416591..0x416597: push eax; push [ebp-0x28]; push 0; call sub_408a70
             return;                                            // 0x41659c..0x4165a5: ret 0x8 — eax not set: stale eax after sub_408a70
           }
@@ -812,7 +812,7 @@ export class CHotelHQ extends CStaticObject {
         if (eax === 0) return eax;                             // 0x41624a..0x41624c: je 0x416033
         var_data = ro_i32(0x477630);                           // 0x416252..0x416257: mov eax, [0x477630]; [ebp-0x24] = eax
         sub_43c130(this.field_0x8, 2, 3);                       // 0x41625a..0x416263: push 3; push 2; call sub_43c130
-        str = sub_467000(G.data_4a0cc0, 0x11, 0x2c);           // 0x416268..0x416271: push 0x2c; push 0x11; call sub_467000
+        str = G.data_4a0cc0.getString(0x11, 0x2c);           // 0x416268..0x416271: push 0x2c; push 0x11; call sub_467000
         sub_408a70(0, var_data, str);                          // 0x416276..0x41627c: push eax; push [ebp-0x24]; push 0; call sub_408a70
         return;                                                // 0x416281..0x41628a: ret 0x8 — eax not set: stale eax after sub_408a70
       }
@@ -823,7 +823,7 @@ export class CHotelHQ extends CStaticObject {
           if (eax !== 0) {                                     // 0x4162ad..0x4162af: jne 0x4165a8
             var_data = ro_i32(0x477634);                       // 0x4165a8..0x4165ad: mov eax, [0x477634]; [ebp-0x20] = eax
             sub_43c130(this.field_0x8, 3, 1);                   // 0x4165b0..0x4165b7: push 1; push 3; call sub_43c130
-            str = sub_467000(G.data_4a0cc0, 0x11, 0x2d);       // 0x4165bc..0x4165c5: push 0x2d; push 0x11; call sub_467000
+            str = G.data_4a0cc0.getString(0x11, 0x2d);       // 0x4165bc..0x4165c5: push 0x2d; push 0x11; call sub_467000
             sub_408a70(0, var_data, str);                      // 0x4165ca..0x4165d0: push eax; push [ebp-0x20]; push 0; call sub_408a70
             return;                                            // 0x4165d5..0x4165de: ret 0x8 — eax not set: stale eax after sub_408a70
           }
@@ -834,7 +834,7 @@ export class CHotelHQ extends CStaticObject {
           if (eax !== 0) {                                     // 0x4162d3..0x4162d5: jne 0x4165e1
             var_data = ro_i32(0x477638);                       // 0x4165e1..0x4165e6: mov eax, [0x477638]; [ebp-0x1c] = eax
             sub_43c130(this.field_0x8, 3, 2);                   // 0x4165e9..0x4165f0: push 2; push 3; call sub_43c130
-            str = sub_467000(G.data_4a0cc0, 0x11, 0x2e);       // 0x4165f5..0x4165fe: push 0x2e; push 0x11; call sub_467000
+            str = G.data_4a0cc0.getString(0x11, 0x2e);       // 0x4165f5..0x4165fe: push 0x2e; push 0x11; call sub_467000
             sub_408a70(0, var_data, str);                      // 0x416603..0x416609: push eax; push [ebp-0x1c]; push 0; call sub_408a70
             return;                                            // 0x41660e..0x416617: ret 0x8 — eax not set: stale eax after sub_408a70
           }
@@ -845,7 +845,7 @@ export class CHotelHQ extends CStaticObject {
         if (eax === 0) return eax;                             // 0x4162fd..0x4162ff: je 0x416033
         var_data = ro_i32(0x47763c);                           // 0x416305..0x41630a: mov eax, [0x47763c]; [ebp-0x18] = eax
         sub_43c130(this.field_0x8, 3, 3);                       // 0x41630d..0x416316: push 3; push 3; call sub_43c130
-        str = sub_467000(G.data_4a0cc0, 0x11, 0x2f);           // 0x41631b..0x416324: push 0x2f; push 0x11; call sub_467000
+        str = G.data_4a0cc0.getString(0x11, 0x2f);           // 0x41631b..0x416324: push 0x2f; push 0x11; call sub_467000
         sub_408a70(0, var_data, str);                          // 0x416329..0x41632f: push eax; push [ebp-0x18]; push 0; call sub_408a70
         return;                                                // 0x416334..0x41633d: ret 0x8 — eax not set: stale eax after sub_408a70
       }
@@ -853,7 +853,7 @@ export class CHotelHQ extends CStaticObject {
         eax = ebx.vtbc(0x17);                     // 0x416340..0x416346: push 0x17; call [edx+0xbc]
         if (eax === 0) return eax;                             // 0x41634c..0x41634e: je 0x416033
         var_data = ro_i32(0x477640);                           // 0x416354..0x41635a: mov ecx, [0x477640]; [ebp-0x14] = ecx
-        str = sub_467000(G.data_4a0cc0, 0x11, 0x30);           // 0x41635d..0x416366: push 0x30; push 0x11; call sub_467000
+        str = G.data_4a0cc0.getString(0x11, 0x30);           // 0x41635d..0x416366: push 0x30; push 0x11; call sub_467000
         sub_408a70(1, var_data, str);                          // 0x41636b..0x416376: push eax; push [ebp-0x14]; push 1; call sub_408a70; add esp, 0xc
         // 0x416379..0x416382: push 0; push 4; push 2; ecx = [esi+0x8]; call sub_43aef0 (ret 4: pops only the 2).
         // The dwords 4 and 0 stay on the stack and are the stack args of the list call [edx] (§7a stack-sharing,
@@ -896,7 +896,7 @@ export class CHotelHQ extends CStaticObject {
                 // add esp, 0x14 at 0x416650)
                 sub_408a92(0x15, 0);
                 ebx.setExposedTime(0x1e8480);              // 0x416623..0x41662c: push 0x1e8480; ecx = ebx; call [eax+0x1e0]
-                str = sub_467000(G.data_4a0cc0, 0x11, 0x31);   // 0x416632..0x41663b: push 0x31; push 0x11; ecx = 0x4a0cc0; call sub_467000
+                str = G.data_4a0cc0.getString(0x11, 0x31);   // 0x416632..0x41663b: push 0x31; push 0x11; ecx = 0x4a0cc0; call sub_467000
                 // 0x416640: push eax (str). It survives the call [eax+0x60] (no stack args) and is the third arg of
                 // sub_408a70 (§7a stack-sharing, _abi.md §8 sim row 0x41664b).
                 eax = ebx.vt60();                   // 0x416641..0x416645: ecx = ebx; call [eax+0x60]
@@ -935,7 +935,7 @@ export class CHotelHQ extends CStaticObject {
     // Vtable slot +0x14 of 0x477644. No stack args (plain ret 0x4166d2); ecx not read (Q1 param).
     getDescription(): any {
       // 0x4166c3..0x4166cc: push 0; push 0x11; ecx = 0x4a0cc0; call sub_467000 (eax returned unchanged)
-      return sub_467000(G.data_4a0cc0, 0x11, 0);
+      return G.data_4a0cc0.getString(0x11, 0);
     }
 
     // Port of sub_4166e0 — PseudoC-result/sub_4166e0.c; ghidra fcn.004166e0.c (absent); disasm 0x4166e0

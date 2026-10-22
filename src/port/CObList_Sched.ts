@@ -3,7 +3,7 @@
 // Elements are CRefItem_4777f0 event records, inserted directly as the CList item.
 // <imports>
 import { zeroInit } from "../runtime/layouts.js";
-import { setClass, sub_402cb0, sub_41f2b0, sub_41f2c7, sub_41f3c2, sub_41f3e0, sub_41f670 } from "./classes.ts";
+import { setClass } from "./classes.ts";
 import { sub_46a378, sub_46af0c } from "./crt.js";
 // </imports>
 
@@ -16,7 +16,7 @@ export class CObList_Sched {
     /** Move cursor by CList op; return the event's target object or 0 */
     seek(op: any, unused: any): any {
         // 0x41682e..0x416837: push dword [ebp+8]; ecx = this + 4; call sub_41f3c2
-        const eax = sub_41f3c2(this.field_0x4, op);
+        const eax = this.field_0x4.navigate(op);
         const var_4 = eax;                  // 0x41683e: mov [ebp-4], eax
         if (!eax) {                         // 0x41683c / 0x416841: test eax, eax; jne 0x41684b
             return 0;                       // 0x416843: xor eax, eax; ret 8
@@ -30,10 +30,10 @@ export class CObList_Sched {
     /** Move cursor by CList op; write event time (or 0) to out param */
     seekEventTime(outTime: any, op: any, unused: any): any {
         // 0x416869..0x416872: push dword [ebp+0xc]; ecx = this + 4; call sub_41f3c2
-        const eax = sub_41f3c2(this.field_0x4, op);
+        const eax = this.field_0x4.navigate(op);
         const var_4 = eax;                  // 0x416879: mov [ebp-4], eax
         if (!eax) {                         // 0x416877 / 0x41687c: test eax, eax; jne 0x41688e
-            return sub_402cb0(outTime, 0);     // 0x41687e..0x416883: push 0; mov ecx, [ebp+8]; call sub_402cb0; ret 0xc
+            return outTime.setValue(0);     // 0x41687e..0x416883: push 0; mov ecx, [ebp+8]; call sub_402cb0; ret 0xc
         }
         return var_4.getEventTime(outTime);     // 0x41688e..0x416894: push dword [ebp+8]; mov ecx, [ebp-4]; call sub_4175e0; ret 0xc
     }
@@ -44,7 +44,7 @@ export class CObList_Sched {
     /** Move cursor by CList op; return the event's code or 0 */
     seekEventCode(op: any, unused: any): any {
         // 0x4168a9..0x4168b2: push dword [ebp+8]; ecx = this + 4; call sub_41f3c2
-        const eax = sub_41f3c2(this.field_0x4, op);
+        const eax = this.field_0x4.navigate(op);
         const var_4 = eax;                  // 0x4168b9: mov [ebp-4], eax
         if (!eax) {                         // 0x4168b7 / 0x4168bc: test eax, eax; jne 0x4168c6
             return 0;                       // 0x4168be: xor eax, eax; ret 8
@@ -61,7 +61,7 @@ export class CObList_Sched {
     /** Move cursor by CList op; return the raw event record */
     seekRecord(op: any, unused: any): any {
         // 0x4168db..0x4168e4: push dword [ebp+8]; ecx = this + 4; call sub_41f3c2; ret 8
-        return sub_41f3c2(this.field_0x4, op);
+        return this.field_0x4.navigate(op);
     }
 
     // Port of sub_4168f0 — PseudoC-result/sub_4168f0.c; ghidra (absent); disasm 0x4168f0
@@ -72,12 +72,12 @@ export class CObList_Sched {
         const var_4 = zeroInit({}, 'CPtr'); // [ebp-0x4] stack CPtr temporary (decision X2 / X3)
         let ebx: any = zeroInit(sub_46a378(0x14), 'CRefItem_4777f0');  // 0x4168fa..0x416904: push 0x14; call operator new; add esp, 4; mov ebx, eax; decision X2 (ctor sub_417620 = CRefItem_4777f0)
         if (ebx) {                          // 0x416906..0x416908: test ebx, ebx; je 0x416926
-            const eax = sub_402cb0(var_4, time);   // 0x41690a..0x416910: push dword [ebp+0x10]; lea ecx, [ebp-4]; call sub_402cb0
+            const eax = var_4.setValue(time);   // 0x41690a..0x416910: push dword [ebp+0x10]; lea ecx, [ebp-4]; call sub_402cb0
             // 0x416915..0x416924: push dword [eax]; push dword [ebp+0xc]; push dword [ebp+8]; mov ecx, ebx; call sub_417620; mov ebx, eax
             ebx = ebx.initRefItem4777f0(target, code, eax.field_0x0);
         }
         // 0x416926..0x41692f: push ebx; push 8; ecx = [ebp-8] + 4; call sub_41f3e0
-        return sub_41f3e0(this.field_0x4, 8, ebx);
+        return this.field_0x4.insertItem(8, ebx);
     }
 
     // Port of sub_416940 — PseudoC-result/sub_416940.c; ghidra (absent); disasm 0x416940
@@ -109,7 +109,7 @@ export class CObList_Sched {
         const ebx = this.seekRecord(3, 0);  // 0x41698b..0x416996: push 0; push 3; mov ecx, esi; call [vt+0xc]; mov ebx, eax
         // UNVERIFIED: if the CList is empty (word +0xc == 0) sub_41f670 never writes eax (JS: undefined); the original
         // then returns the stale eax = the vt[0xc] result still in eax (= ebx, 0x416996). Callers using this result must be marked.
-        let eax: any = sub_41f670(this.field_0x4);     // 0x416998..0x41699b: lea ecx, [esi+4]; call sub_41f670 (remove cursor)
+        let eax: any = this.field_0x4.removeCurrent();     // 0x416998..0x41699b: lea ecx, [esi+4]; call sub_41f670 (remove cursor)
         if (ebx) {                          // 0x4169a0..0x4169a2: test ebx, ebx; je 0x4169ac
             eax = ebx.destroy(1);  // 0x4169a4..0x4169aa: push 1; mov ecx, ebx; call [vt+0] (deleting dtor)
         }
@@ -121,7 +121,7 @@ export class CObList_Sched {
     /** Deleting destructor: frees the embedded list and deletes this if flags bit 0 set. */
     destroySchedList(flags: any): any {
         setClass(this, CObList_Sched);        // 0x41779a: mov dword [ebx], 0x477828
-        sub_41f2c7(this.field_0x4);     // 0x4177a0..0x4177a3: lea ecx, [ebx+4]; call sub_41f2c7 (CList destroy)
+        this.field_0x4.destroyList();     // 0x4177a0..0x4177a3: lea ecx, [ebx+4]; call sub_41f2c7 (CList destroy)
         if ((flags & 0x1) !== 0) {       // 0x4177a8..0x4177ac: test byte [ebp+8], 1; je 0x4177b7
             sub_46af0c(this);           // 0x4177ae..0x4177b4: push ebx; call sub_46af0c (operator delete); add esp, 4
         }
@@ -132,7 +132,7 @@ export class CObList_Sched {
     // Ctor (vector-ctor callback of sub_416e35). fastcall (ecx = this), plain ret. Returns this.
     /** Constructor (CObList_Sched). */
     initObListSched(): any {
-        sub_41f2b0(this.field_0x4);         // 0x4177c6..0x4177c9: lea ecx, [ebx+4]; call sub_41f2b0 (CList init)
+        this.field_0x4.initList();         // 0x4177c6..0x4177c9: lea ecx, [ebx+4]; call sub_41f2b0 (CList init)
         setClass(this, CObList_Sched);            // 0x4177ce: mov dword [ebx], 0x477828
         return this;                        // 0x4177d4: mov eax, ebx
     }

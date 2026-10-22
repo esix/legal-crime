@@ -12,7 +12,7 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { idiv32, ugt } from "../runtime/mem.js";
-import { CTextWidgetBase, setClass, sub_41ab62 } from "./classes.ts";
+import { CTextWidgetBase, setClass } from "./classes.ts";
 import { sub_408b87 } from "./free_407e51.js";
 // </imports>
 
@@ -40,7 +40,7 @@ export class CTextWidget2 extends CTextWidgetBase {
     // Returns eax: the sub_41ab62 result on the early exits, otherwise the last BltFast result.
     draw(): any {
       // 0x406a9d..0x406aa3: mov ecx, [0x477994]; call 0x41ab62 (plain ret)
-      let eax: any = sub_41ab62(G.data_477994);
+      let eax: any = G.data_477994.getBackBuffer();
       const esi = eax;                        // 0x406aa8: mov esi, eax
       let ecx: any = (this.field_0x18 - this.field_0x14) | 0;               // 0x406aaa..0x406aad: mov ecx,[edi+0x18]; sub ecx,[edi+0x14]
       if (ecx === 0) {                        // 0x406ab0: je 0x406bf4

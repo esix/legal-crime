@@ -5,7 +5,7 @@
 import { zeroInit } from "../runtime/layouts.js";
 import { lo16s, localRef, pack16 } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_3 } from "../runtime/win32.js";
-import { CRefItem, setClass, sub_405230, sub_405250, sub_41f3c2, sub_41f3e0, sub_4427e7, sub_442c91, sub_4430b0, sub_443150, sub_443197, sub_443fd0 } from "./classes.ts";
+import { CRefItem, setClass, sub_405230, sub_405250, sub_4427e7, sub_442c91, sub_4430b0, sub_443150, sub_443197, sub_443fd0 } from "./classes.ts";
 import { sub_46a378, sub_46af0c } from "./crt.js";
 import { sub_433bf0, sub_433d30, sub_433d70 } from "./free_433b20.js";
 import { sub_442210, sub_4422a4, sub_4422e0, sub_442344, sub_4423c0, sub_442423, sub_442450, sub_442593, sub_4425f6, sub_442634, sub_442660, sub_4426d0, sub_442716 } from "./free_440430.js";
@@ -208,7 +208,7 @@ export function sub_445098(ecx: any) {
     }
 
     // 0x4451ee
-    r = sub_41f3e0(var_10c, 0x8, ebx);                // 0x4451ee..0x4451f7: push ebx; push 8; mov ecx, [ebp-0x10c]; call sub_41f3e0
+    r = var_10c.insertItem(0x8, ebx);                // 0x4451ee..0x4451f7: push ebx; push 8; mov ecx, [ebp-0x10c]; call sub_41f3e0
     if ((r & 0xffff) === 0x1) {                       // 0x4451fc..0x445200: cmp ax, 1; je 0x44516b
       return r;                                       // 0x445171: ret
     }
@@ -274,7 +274,7 @@ export function sub_4452e0(ecx: any) {
     // call sub_41f3c2; mov ebx, eax. sub_445930 takes no stack slot: the `push 4` @0x445316 is the argument
     // of sub_41f3c2 (stack sharing, _abi.md §8).
     const edi = sub_445930(esi.field_0x14);
-    let ebx: any = sub_41f3c2(edi, 0x4);
+    let ebx: any = edi.navigate(0x4);
     if (ebx !== 0) {                                  // 0x44532b..0x44532d: test ebx, ebx; jne 0x445427
       // 0x445427..0x44542a: lea ecx, [esi+0xc]; mov [ebp-0x8], ecx
       do {
@@ -283,7 +283,7 @@ export function sub_4452e0(ecx: any) {
         const buf = sub_405250(ebx);
         // 0x44543a..0x445445: push eax; mov ecx, [ebp-0x8]; push [ecx]; call sub_433d70; add esp, 0xc
         sub_433d70(esi.field_0xc, buf, len);
-        ebx = sub_41f3c2(edi, 0x5);                   // 0x445448..0x445451: push 5; mov ecx, edi; call sub_41f3c2; mov ebx, eax
+        ebx = edi.navigate(0x5);                   // 0x445448..0x445451: push 5; mov ecx, edi; call sub_41f3c2; mov ebx, eax
       } while (ebx !== 0);                            // 0x445453..0x445455: test ebx, ebx; jne 0x44542d
     }                                                 // 0x445457: jmp 0x445333
 

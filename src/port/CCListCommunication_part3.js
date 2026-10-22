@@ -15,7 +15,7 @@ import { zeroInit } from "../runtime/layouts.js";
 import { fieldPtr, localRef, uge, ult } from "../runtime/mem.js";
 import { GetLastError, Ordinal_WSOCK32_15, Ordinal_WSOCK32_20, Ordinal_WSOCK32_9, Sleep, WaitForSingleObject } from "../runtime/win32.js";
 import { sub_441040, sub_441290, sub_4412b0 } from "./CCListCommunication_part2.js";
-import { sub_4191e0, sub_41ee70, sub_41f040, sub_41f3c2, sub_41f3e0, sub_41f670, sub_426a50, sub_43ebb0, sub_43efd4, sub_4421d0, sub_4421f0, sub_4611f3, sub_461288, sub_461350 } from "./classes.ts";
+import { sub_4191e0, sub_41ee70, sub_41f040, sub_426a50, sub_43ebb0, sub_43efd4, sub_4421d0, sub_4421f0, sub_4611f3, sub_461288, sub_461350 } from "./classes.ts";
 import { sub_469380, sub_46a378 } from "./crt.js";
 import { sub_41f0b0 } from "./free_41bf1c.js";
 import { sub_437280 } from "./free_433b20.js";
@@ -103,7 +103,7 @@ export function sub_441ab6(ecx, s0, s1) {
       case 0x441bc4:
         // 0x441bc4..0x441bcf: push 4; lea ecx, [edi+0x140]; mov [ebp-0x4], ecx; call sub_41f3c2 (op 4 = first)
         var_4 = edi.field_0x140;
-        esi = sub_41f3c2(var_4, 4);                   // 0x441bd4: mov esi, eax
+        esi = var_4.navigate(4);                   // 0x441bd4: mov esi, eax
         if (esi === 0) { pc = 0x441b38; break; }      // 0x441bd6..0x441bd8: test esi, esi; je 0x441b38
         var_8 = var_4;                                // 0x441bde..0x441be1: mov ecx, [ebp-0x4]; mov [ebp-0x8], ecx
         pc = 0x441be4;
@@ -124,7 +124,7 @@ export function sub_441ab6(ecx, s0, s1) {
         return 0;                                     // 0x441c10: xor eax, eax; 0x441c18: ret 0x8
       case 0x441c1b:
         if (s1 !== 0) { pc = 0x441b38; break; }       // 0x441c1b..0x441c1f: cmp dword [ebp+0xc], 0; jne 0x441b38
-        esi = sub_41f3c2(var_8, 5);                   // 0x441c25..0x441c2f: push 5; mov ecx, [ebp-0x8]; call sub_41f3c2 (op 5 = next); mov esi, eax
+        esi = var_8.navigate(5);                   // 0x441c25..0x441c2f: push 5; mov ecx, [ebp-0x8]; call sub_41f3c2 (op 5 = next); mov esi, eax
         if (esi === 0) { pc = 0x441b38; break; }      // 0x441c31..0x441c33: test esi, esi; je 0x441b38
         pc = 0x441be4;                                // 0x441c39: jmp 0x441be4
         break;
@@ -331,7 +331,7 @@ export function sub_441e32(ecx) {
   const var_8 = edi.field_0x170;
   do {
     // 0x441f17..0x441f21: push 4; mov ecx, [ebp-0x18]; call sub_41f3c2 (op 4 = first); mov [ebp-0x24], eax
-    eax = sub_41f3c2(var_18, 4);
+    eax = var_18.navigate(4);
     var_24.set(eax);
     if (eax !== 0) {                                  // 0x441f24..0x441f26: test eax, eax; je 0x441f86
       // 0x441f28..0x441f2d: mov ecx, [ebp-0x14]; push dword [ecx]; call sub_472c98 (ntohs). The dword at +0x182 covers
@@ -352,7 +352,7 @@ export function sub_441e32(ecx) {
         }
       }
       if (eax !== 0) {
-        eax = sub_41f670(var_18);                     // 0x441f6f..0x441f72: mov ecx, [ebp-0x18]; call sub_41f670
+        eax = var_18.removeCurrent();                     // 0x441f6f..0x441f72: mov ecx, [ebp-0x18]; call sub_41f670
         if (var_24.get() !== 0) {                     // 0x441f77..0x441f7b: cmp dword [ebp-0x24], 0; je 0x441f86
           // 0x441f7d..0x441f84: push 1; mov ecx, [ebp-0x24]; mov edx, [ecx]; call [edx] (vt[0](1), delete)
           eax = var_24.get().vt0(1);
@@ -444,7 +444,7 @@ export function sub_4420a5(ecx, s0) {
     return 0;                                         // 0x4420dd: xor eax, eax; 0x4420e1: ret 0x4
   }
   // 0x4420b6..0x4420c1: push dword [ebp+0x8]; push 8; lea ecx, [ebx+0x11c]; call sub_41f3e0
-  eax = sub_41f3e0(ebx.field_0x11c, 8, s0);
+  eax = ebx.field_0x11c.insertItem(8, s0);
   if ((eax & 0xffff) !== 1) {                         // 0x4420c6..0x4420ca: cmp ax, 0x1; jne 0x4420e4
     sub_441290(ebx);                                  // 0x4420e4..0x4420e6: mov ecx, ebx; call sub_441290
     return 0;                                         // 0x4420eb: xor eax, eax; 0x4420ef: ret 0x4

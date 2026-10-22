@@ -8,7 +8,7 @@
 // <imports>
 import { ro_i32 } from "../runtime/image.js";
 import { i16, ult } from "../runtime/mem.js";
-import { CMapObject, CResidentialBuilding, setClass, sub_437780 } from "./classes.ts";
+import { CMapObject, CResidentialBuilding, setClass } from "./classes.ts";
 import { sub_437760 } from "./free_433b20.js";
 // </imports>
 
@@ -45,7 +45,7 @@ export class CResidentialBuilding2 extends CResidentialBuilding {
       // sub_4025f0's own ABI is (ecx) only, so it is called with arg1 alone (the pushes are not its params).
       const eax = this.getSpriteId();
       // 0x4027c5..0x4027c9: cwde; push eax; ecx = esi; call sub_437780 (its eax is returned)
-      return sub_437780(surface, i16(eax), 0x113, 0x1e8, -1);
+      return surface.drawSprite(i16(eax), 0x113, 0x1e8, -1);
     }
 
     // Port of sub_4027d6 — PseudoC-result/sub_4027d6.c; ghidra fcn.004027d6.c (absent); disasm 0x4027d6

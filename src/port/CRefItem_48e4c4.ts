@@ -6,7 +6,7 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ref } from "../runtime/mem.js";
-import { CRefItem, setClass, sub_43f643, sub_467000 } from "./classes.ts";
+import { CRefItem, setClass, sub_43f643 } from "./classes.ts";
 import { sub_469210, sub_46af0c } from "./crt.js";
 // </imports>
 
@@ -42,7 +42,7 @@ export class CRefItem_48e4c4 extends CRefItem {
         setClass(this, CRefItem_48e4c4);                             // 0x45f9e4: mov dword [ebx], 0x48e4c4
         this.field_0x70 = 0x1;                               // 0x45f9ea: mov dword [ebx+0x70], 0x1
         // 0x45f9f1..0x45f9fa: push 0x0; push 0x2; mov ecx, 0x4a0cc0; call sub_467000 (string table group 2, index 0)
-        const eax = sub_467000(G.data_4a0cc0, 0x2, 0);
+        const eax = G.data_4a0cc0.getString(0x2, 0);
         // 0x45f9ff..0x45fa07: push eax; lea ecx, [ebx+0x8]; push ecx; mov [ebp-0x4], ecx; call strcpy (add esp, 8 @0x45fa32)
         // UNVERIFIED (X8): original can overflow field_0x8 (char[0x14]) here; no length check.
         const var_4 = this.field_0x8;

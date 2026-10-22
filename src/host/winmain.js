@@ -13,26 +13,27 @@
 // Bootstrap order (§2.1 adapted per §3.5): image + globals + registry, asset preload (files module, before the
 // static ctors), CRT clock base, game static constructors in table order, WinMain, CRT exit (sub_46ca50 throws
 // HostExit; only the top level here catches it, _conventions.md §12e).
-import { H } from './state.js';
+// <imports>
+import { sub_46a378, sub_46a388, sub_46ca50 } from '../port/crt.js';
+import { sub_408d50 } from '../port/free_407e51.js';
+import { sub_419251 } from '../port/free_4167a0.js';
+import { sub_41eae8 } from '../port/free_41bf1c.js';
+import { sub_41edf3 } from '../port/free_41edf3.js';
+import { sub_4301d6 } from '../port/free_42ff42.js';
+import { sub_442840, sub_442b26 } from '../port/free_4427a0.js';
+import { initRegistry } from '../port/registry.js';
+import { G, initGlobals } from '../runtime/globals.js';
+import { HostExit } from '../runtime/hostexit.ts';
 import { initImage } from '../runtime/image.js';
-import { initGlobals, G } from '../runtime/globals.js';
 import { zeroInit } from '../runtime/layouts.js';
 import { csbyte } from '../runtime/mem.js';
-import { HostExit } from '../runtime/hostexit.ts';
-import { initRegistry } from '../port/registry.js';
-import { sub_41eae8 } from '../port/free_41bf1c.js';
-import { sub_419337, sub_419f10, sub_467000 } from '../port/classes.ts';
-import { sub_46a378, sub_46a388, sub_46ca50 } from '../port/crt.js';
-import { sub_419251 } from '../port/free_4167a0.js';
-import { sub_41edf3 } from '../port/free_41edf3.js';
-import { sub_442840, sub_442b26 } from '../port/free_4427a0.js';
-import { sub_4301d6 } from '../port/free_42ff42.js';
-import { sub_408d50 } from '../port/free_407e51.js';
-import { MessageBoxA, TranslateMessage, DispatchMessageA } from './user32.js';
-import { hostGetMessage, hostPeekMessage, hostNextTimerDelay, WM_TIMER } from './msgqueue.js';
-import { installInput } from './input.js';
 import { preloadAssets } from './files.js';
+import { installInput } from './input.js';
+import { WM_TIMER, hostGetMessage, hostNextTimerDelay, hostPeekMessage } from './msgqueue.js';
 import { preloadPictures } from './pictures.ts';
+import { H } from './state.js';
+import { DispatchMessageA, MessageBoxA, TranslateMessage } from './user32.js';
+// </imports>
 
 // Data sections of Capone.EXE (Capone.data, 194560 bytes, image.js) next to the other assets (assets/, §9);
 // page-relative like the files module's preload URLs ('assets/<path>', files.js preloadAssets).
@@ -70,7 +71,7 @@ export function winMainBegin(s0, s1, s2, s3) {
                 if (al < 0x30 || al > 0x39) {           // 0x41ed43..0x41ed49: cmp al,0x30; jl / cmp al,0x39; jg 0x41ed66
                     // 0x41ed66..0x41ed7e: push 0; push 0x476950; push 0x44; push 9; mov ecx,0x4a0cc0; call 0x467000;
                     // push eax; push 0; call [0x401fcc] MessageBoxA
-                    MessageBoxA(0, sub_467000(G.data_4a0cc0, 9, 0x44), 0x476950, 0);
+                    MessageBoxA(0, G.data_4a0cc0.getString(9, 0x44), 0x476950, 0);
                     return { done: true, ret: 1 };      // 0x41ed84: mov eax, 1; ret 0x10
                 }
                 F.var_100 = F.var_fc;                   // 0x41ed4b..0x41ed51: lea eax,[ebp-0xfc]; mov [ebp-0x100], eax
@@ -84,7 +85,7 @@ export function winMainBegin(s0, s1, s2, s3) {
             case 4:                                     // 0x41ed90
                 // 0x41ed90..0x41eda8: push 0; push 0x476950; push 0x45; push 9; mov ecx,0x4a0cc0; call 0x467000;
                 // push eax; push 0; call [0x401fcc] MessageBoxA
-                MessageBoxA(0, sub_467000(G.data_4a0cc0, 9, 0x45), 0x476950, 0);
+                MessageBoxA(0, G.data_4a0cc0.getString(9, 0x45), 0x476950, 0);
                 return { done: true, ret: 1 };          // 0x41edae: mov eax, 1; ret 0x10
             default:                                    // ja 0x41ec14 (ebx > 4 unsigned)
                 break;
@@ -107,7 +108,7 @@ export function winMainBegin(s0, s1, s2, s3) {
         case 4:                                         // 0x41edba
             // 0x41edba..0x41edd2: push 0; push 0x476950; push 0x46; push 9; mov ecx,0x4a0cc0; call 0x467000;
             // push eax; push 0; call [0x401fcc] MessageBoxA
-            MessageBoxA(0, sub_467000(G.data_4a0cc0, 9, 0x46), 0x476950, 0);
+            MessageBoxA(0, G.data_4a0cc0.getString(9, 0x46), 0x476950, 0);
             return { done: true, ret: 1 };              // 0x41edd8: mov eax, 1; ret 0x10
         default:                                        // ja 0x41ec43
             break;
@@ -116,17 +117,17 @@ export function winMainBegin(s0, s1, s2, s3) {
     ebx = sub_46a378(0x10844);
     if (ebx !== 0) {                                    // 0x41ec52: test ebx,ebx; je 0x41ec5f
         zeroInit(ebx, 'CApp');                          // decision X2: new memory is zero-filled
-        ebx = sub_419337(ebx);                          // 0x41ec56..0x41ec5d: mov ecx, ebx; call 0x419337; mov ebx, eax
+        ebx = ebx.initApp();                          // 0x41ec56..0x41ec5d: mov ecx, ebx; call 0x419337; mov ebx, eax
     }
     G.data_477994 = ebx;                                // 0x41ec61: mov [0x477994], ebx
     if (ebx === 0) {                                    // 0x41ec5f: test ebx,ebx; 0x41ec67: jne 0x41ec72
         return { done: true, ret: 0 };                  // 0x41ec69: xor eax, eax; ret 0x10
     }
     // 0x41ec72..0x41ec86: push [ebp-0x100]; push [0x4779b0]; push [ebp+0x14]; push [ebp+0x8]; mov ecx,ebx; call 0x419f10
-    if (sub_419f10(ebx, s0, s3, G.data_4779b0, F.var_100) === 0) {   // 0x41ec8b: test eax,eax; jne 0x41ecb6
+    if (ebx.initWindowAndDisplay(s0, s3, G.data_4779b0, F.var_100) === 0) {   // 0x41ec8b: test eax,eax; jne 0x41ecb6
         // 0x41ec8f..0x41eca7: push 0; push 0x476950; push 0x47; push 9; mov ecx,0x4a0cc0; call 0x467000;
         // push eax; push 0; call [0x401fcc] MessageBoxA
-        MessageBoxA(0, sub_467000(G.data_4a0cc0, 9, 0x47), 0x476950, 0);
+        MessageBoxA(0, G.data_4a0cc0.getString(9, 0x47), 0x476950, 0);
         return { done: true, ret: 0 };                  // 0x41ecad: xor eax, eax; ret 0x10
     }
     return { done: false };                             // 0x41ecb6: the message loop follows (winMainPump)
@@ -165,7 +166,6 @@ export function winMainEnd(msg) {
 function sub_46a398() {
     G.data_4e469c = sub_46a388();                       // 0x46a398..0x46a39d
 }
-
 
 // ---- scheduler (§3.5) ----
 let stopped = false;

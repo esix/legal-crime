@@ -4,7 +4,7 @@
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { zeroInit } from "../runtime/layouts.js";
-import { CCommand, CCommandEx, CCommand_Id23, setClass, sub_402cb0 } from "./classes.ts";
+import { CCommand, CCommandEx, CCommand_Id23, setClass } from "./classes.ts";
 import { sub_46af0c } from "./crt.js";
 import { sub_402d20 } from "./free_402d20.js";
 import { sub_416790 } from "./free_40f126.js";
@@ -52,13 +52,13 @@ export class CCommand_Id39 extends CCommand_Id23 {
       const eax_1 = sub_416790();             // 0x4293f9: call sub_416790 (no inputs, returns 0x3c)
       // 0x4293fe..0x429407: push eax; lea ecx,[ebp-8]; call sub_402cb0 (ret 4); push dword [eax]
       // (this dword stays on the stack as sub_402d20's 2nd cdecl arg)
-      const s1 = sub_402cb0(var_8, eax_1).field_0x0;
+      const s1 = var_8.setValue(eax_1).field_0x0;
       // 0x429409..0x429415: lea eax,[ebp-0xc]; push eax; ecx = [ebx+8] (world); call sub_43c150 (ret 4); push dword [eax]
       const s0 = this.field_0x8.copyGameTimeTo(var_c).field_0x0;
       // 0x429417..0x42941c: call sub_402d20 (cdecl, returns s0 + s1); add esp, 8
       const eax_3 = sub_402d20(s0, s1);
       // 0x42941f..0x429428: push eax; lea ecx,[ebp-4]; call sub_402cb0 (ret 4); push dword [eax]
-      const var_18 = sub_402cb0(var_4, eax_3).field_0x0;
+      const var_18 = var_4.setValue(eax_3).field_0x0;
       // 0x42942a..0x429433: push 0x3ea; push ebx; ecx = [ebx+8] (world); call sub_43af10 (ret 0xc)
       return this.field_0x8.scheduleEvent(this, 0x3ea, var_18);  // 0x429438..0x42943c: eax = its result
     }

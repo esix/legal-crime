@@ -16,7 +16,7 @@
 // <imports>
 import { zeroInit } from "../runtime/layouts.js";
 import { hi16u, lo16u, localRef, wr16, wr32 } from "../runtime/mem.js";
-import { CPacket, setClass, sub_405230, sub_405250, sub_414d80, sub_41f3c2, sub_443150 } from "./classes.ts";
+import { CPacket, setClass, sub_405230, sub_405250, sub_443150 } from "./classes.ts";
 import { sub_469274, sub_469380, sub_46956c, sub_46a404, sub_46af0c, sub_46b37c } from "./crt.js";
 import { sub_408b87 } from "./free_407e51.js";
 // </imports>
@@ -254,12 +254,12 @@ export function sub_45a600(ecx: any, s0: any, s1: any) {
     let eax: any = sub_469274(var_4);                             // 0x45a62c..0x45a630: push [ebp-4]; call sub_469274 (strlen)
     // only bx / bl of ebx are used from here on, so ebx is tracked as its low 16 bits
     let bx: any = (eax + 2) & 0xffff;                             // 0x45a635..0x45a637: mov ebx, eax; add ebx, 0x2
-    eax = sub_414d80(s1);                                    // 0x45a63a..0x45a63d: mov ecx, [ebp+0xc]; call sub_414d80
+    eax = s1.getCount();                                    // 0x45a63a..0x45a63d: mov ecx, [ebp+0xc]; call sub_414d80
     wr16(edi.field_0x8, (bx << 16) >> 16, eax & 0xffff);     // 0x45a642..0x45a645: movsx edx, bx; mov word [edx+edi+8], ax
     bx = (bx + 2) & 0xffff;                                  // 0x45a64a: add bx, 0x2
     // 0x45a64e: add esp, 0x1c
     // 0x45a651..0x45a653: push 4; call sub_41f3c2 (ecx = [ebp+0xc] still: sub_414d80 does not change ecx)
-    eax = sub_41f3c2(s1, 4);
+    eax = s1.navigate(4);
     let esi: any = eax;                                           // 0x45a658: mov esi, eax
     while (esi !== 0) {                                      // 0x45a65a..0x45a65c / 0x45a6af..0x45a6b1: test esi, esi; jne 0x45a674
         // ---- 0x45a674
@@ -277,7 +277,7 @@ export function sub_45a600(ecx: any, s0: any, s1: any) {
         sub_469380(edi.field_0x8.subarray((bx << 16) >> 16), eax, 0x10); // 0x45a697: call sub_469380 (memcpy)
         bx = (bx + 0x10) & 0xffff;                           // 0x45a69c: add bx, 0x10
         // 0x45a6a0: add esp, 0xc
-        eax = sub_41f3c2(s1, 5);                             // 0x45a6a3..0x45a6a8: push 5; mov ecx, [ebp+0xc]; call sub_41f3c2
+        eax = s1.navigate(5);                             // 0x45a6a3..0x45a6a8: push 5; mov ecx, [ebp+0xc]; call sub_41f3c2
         esi = eax;                                           // 0x45a6ad: mov esi, eax
     }                                                        // 0x45a6b3: jmp 0x45a65e
 

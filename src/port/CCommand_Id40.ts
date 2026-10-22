@@ -19,7 +19,7 @@
 import { G } from "../runtime/globals.js";
 import { localRef } from "../runtime/mem.js";
 import { fcomSW, fromDouble, fromInt32 } from "../runtime/x87.js";
-import { CCommandEx, CCommand_Id23, setClass, sub_467000 } from "./classes.ts";
+import { CCommandEx, CCommand_Id23, setClass } from "./classes.ts";
 import { sub_46956c, sub_46af0c } from "./crt.js";
 import { sub_408a70, sub_408a92, sub_408ad0 } from "./free_407e51.js";
 // </imports>
@@ -100,7 +100,7 @@ export class CCommand_Id40 extends CCommand_Id23 {
           // 0x42f807..0x42f80e: ecx = actor; call [vt+0x18] (name pointer)
           const eax_6 = this.field_0x28.vt18();
           // 0x42f811..0x42f81b: push eax; push 0x16; push 0x1d; ecx = 0x4a0cc0; call sub_467000 (ret 8)
-          const eax_7 = sub_467000(G.data_4a0cc0, 0x1d, 0x16);
+          const eax_7 = G.data_4a0cc0.getString(0x1d, 0x16);
           const var_110 = new Int8Array(0x100);   // stack char [ebp-0x110..ebp-0x11]; written by sprintf below
           // 0x42f820..0x42f828: push eax; lea ecx,[ebp-0x110]; push ecx; call sub_46956c (sprintf, caller cleanup)
           sub_46956c(var_110, eax_7, eax_6, esi_1);
@@ -155,7 +155,7 @@ export class CCommand_Id40 extends CCommand_Id23 {
           const edi_3 = this.field_0x28.getOwner();
           const eax_12 = edi_3.vt74();   // 0x42f90f..0x42f913: ecx = edi; call [vt+0x74] (player name)
           // 0x42f916..0x42f920: push eax; push 0x15; push 0x1d; ecx = 0x4a0cc0; call sub_467000 (ret 8)
-          const eax_13 = sub_467000(G.data_4a0cc0, 0x1d, 0x15);
+          const eax_13 = G.data_4a0cc0.getString(0x1d, 0x15);
           const var_210 = new Int8Array(0x100);   // stack char [ebp-0x210..ebp-0x111]; written by sprintf below
           // 0x42f925..0x42f92d: push eax; lea ecx,[ebp-0x210]; push ecx; call sub_46956c (sprintf, caller cleanup)
           sub_46956c(var_210, eax_13, eax_12, eax_11);
@@ -175,7 +175,7 @@ export class CCommand_Id40 extends CCommand_Id23 {
         const edi_4 = this.field_0x2c.getOwner();
         const eax_16 = edi_4.vt74();   // 0x42f96e..0x42f972: ecx = edi; call [vt+0x74] (player name)
         // 0x42f975..0x42f97f: push eax; push 0x14; push 0x1d; ecx = 0x4a0cc0; call sub_467000 (ret 8)
-        const eax_17 = sub_467000(G.data_4a0cc0, 0x1d, 0x14);
+        const eax_17 = G.data_4a0cc0.getString(0x1d, 0x14);
         const var_310 = new Int8Array(0x100);     // stack char [ebp-0x310..ebp-0x211]; written by sprintf below
         // 0x42f984..0x42f98c: push eax; lea ecx,[ebp-0x310]; push ecx; call sub_46956c (sprintf, caller cleanup)
         sub_46956c(var_310, eax_17, eax_16, eax_15);

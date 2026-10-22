@@ -17,7 +17,7 @@ import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { fieldPtr, i16, ult } from "../runtime/mem.js";
-import { CStaticObject, setClass, sub_402cb0, sub_437780, sub_43ad83, sub_43b187, sub_467000 } from "./classes.ts";
+import { CStaticObject, setClass, sub_43ad83, sub_43b187 } from "./classes.ts";
 import { sub_469380, sub_46956c } from "./crt.js";
 import { sub_402ca0, sub_402ce0, sub_402d30 } from "./free_402000.js";
 import { sub_402d20 } from "./free_402d20.js";
@@ -44,7 +44,7 @@ export class CResidentialBuilding extends CStaticObject {
       // 0x402467..0x40246c: call sub_402d20 (cdecl, returns s0 + s1); add esp, 8
       const eax_3 = sub_402d20(s0, s1);
       // 0x40246f..0x402478: push eax; lea ecx, [ebp-4]; call sub_402cb0; push dword [eax]
-      const v = sub_402cb0(var_4, eax_3).field_0x0;
+      const v = var_4.setValue(eax_3).field_0x0;
       // 0x40247a..0x402480: push 1; push ebx; ecx = [ebx+8]; call sub_43af10 (ret 0xc); its eax is returned
       return this.field_0x8.scheduleEvent(this, 1, v);
     }
@@ -68,7 +68,7 @@ export class CResidentialBuilding extends CStaticObject {
       // 0x4024ca..0x4024cf: call sub_402d20 (cdecl, returns s0 + s1); add esp, 8
       const eax_3 = sub_402d20(s0, s1);
       // 0x4024d2..0x4024db: push eax; lea ecx, [ebp-4]; call sub_402cb0; push dword [eax]
-      const v = sub_402cb0(var_4, eax_3).field_0x0;
+      const v = var_4.setValue(eax_3).field_0x0;
       // 0x4024dd..0x4024e3: push 1; push ebx; ecx = [ebx+8]; call sub_43af10 (ret 0xc)
       this.field_0x8.scheduleEvent(this, 1, v);
       return 1;                                 // 0x4024e8: mov eax, 1
@@ -196,7 +196,7 @@ export class CResidentialBuilding extends CStaticObject {
       // so these three dwords stay on the stack and become sub_437780's stack args 2..4 (sub_437780 ret 0x10).
       const eax = this.getSpriteId();
       // 0x4026b0..0x4026b4: cwde; push eax; ecx = esi; call sub_437780; its eax is returned
-      return sub_437780(surface, i16(eax), 0x113, 0x1e8, -1);
+      return surface.drawSprite(i16(eax), 0x113, 0x1e8, -1);
     }
 
     // Port of sub_4026c1 — PseudoC-result/sub_4026c1.c; ghidra fcn.004026c1.c (absent); disasm 0x4026c1
@@ -235,7 +235,7 @@ export class CResidentialBuilding extends CStaticObject {
     // vtable slot +0x18 (GetName); ecx not read (taken first per §7a Q1), no stack input, plain ret.
     getTypeName(): any {
       // 0x402883..0x40288c: push 0; push 0x15; ecx = 0x4a0cc0 (CStringTable, bss); call sub_467000
-      return sub_467000(G.data_4a0cc0, 0x15, 0);
+      return G.data_4a0cc0.getString(0x15, 0);
     }
 
     // Port of sub_402b80 — PseudoC-result/sub_402b80.c; ghidra fcn.00402b80.c (absent); disasm 0x402b80
@@ -292,7 +292,7 @@ export class CResidentialBuilding extends CStaticObject {
       const eax_2 = sub_43b187(eax_1);
       // 0x40241f: cwde
       // 0x402420..0x402424: push eax; ecx = [ebp+8]; call sub_402cb0 (CPtr set, returns this = out)
-      return sub_402cb0(outDelay, i16(eax_2));
+      return outDelay.setValue(i16(eax_2));
     }
 
     // Port of sub_4023d0 — PseudoC-result/sub_4023d0.c; ghidra fcn.004023d0.c; disasm 0x4023d0

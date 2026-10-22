@@ -5,7 +5,7 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
-import { CCommand, setClass, sub_467000 } from "./classes.ts";
+import { CCommand, setClass } from "./classes.ts";
 import { sub_46956c, sub_46af0c } from "./crt.js";
 import { sub_408a70, sub_408a92, sub_408ad0 } from "./free_407e51.js";
 // </imports>
@@ -47,7 +47,7 @@ export class CCommand_Id41 extends CCommand {
         // 0x4295db..0x4295df: ecx = edi; call [vt+0x74] (CPlayer sub_432ba0: plain `ret`, consumes no stack slot)
         const s_name = edi.vt74();
         // 0x4295e2..0x4295ec: push eax (name); push 3; push 0x19; ecx = 0x4a0cc0; call sub_467000 (ret 8)
-        const fmt = sub_467000(G.data_4a0cc0, 0x19, 3);
+        const fmt = G.data_4a0cc0.getString(0x19, 3);
         // 0x4295f1..0x4295f9: push eax (fmt); lea ecx, [ebp-0x208]; push ecx; call sub_46956c (sprintf)
         // UNVERIFIED: original can overflow the 0x100-byte stack buffer [ebp-0x208] here (X8, unbounded sprintf).
         const var_208 = new Int8Array(0x100);                                 // stack char[0x100] at [ebp-0x208..ebp-0x109]
@@ -64,7 +64,7 @@ export class CCommand_Id41 extends CCommand {
           // 0x429568..0x42956c: ecx = ebx; call [vt+0x74] (CPlayer sub_432ba0: plain `ret`, consumes no stack slot)
           const s_name = ebx.vt74();
           // 0x42956f..0x429579: push eax (name); push 4; push 0x19; ecx = 0x4a0cc0; call sub_467000 (ret 8)
-          const fmt = sub_467000(G.data_4a0cc0, 0x19, 4);
+          const fmt = G.data_4a0cc0.getString(0x19, 4);
           // 0x42957e..0x429586: push eax (fmt); lea ecx, [ebp-0x104]; push ecx; call sub_46956c (sprintf)
           // UNVERIFIED: original can overflow the 0x100-byte stack buffer [ebp-0x104] here (X8, unbounded sprintf).
           const var_104 = new Int8Array(0x100);                               // stack char[0x100] at [ebp-0x104..ebp-0x5]

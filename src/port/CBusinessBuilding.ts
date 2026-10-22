@@ -55,7 +55,7 @@ import { ro_f32, ro_f64, ro_i16, ro_i32, ro_u16, ro_u32 } from "../runtime/image
 import { zeroInit } from "../runtime/layouts.js";
 import { cbyte, fieldPtr, hi16s, i16, idiv32, irem32, lo16s, lo16u, localRef, pack16, setLo16, u16, udiv32, uge, ugt, ule, ult, unported, urem32 } from "../runtime/mem.js";
 import { div, fcomSW, fromDouble, fromInt32, mul, sub, toFloat32 } from "../runtime/x87.js";
-import { CStaticObject, setClass, sub_402cb0, sub_403430, sub_4208f0, sub_420a90, sub_437780, sub_437910, sub_43b187, sub_467000 } from "./classes.ts";
+import { CStaticObject, setClass, sub_43b187 } from "./classes.ts";
 import { sub_469170, sub_46956c, sub_469ecf, sub_469eda, sub_469efb, sub_46a378, sub_46c675 } from "./crt.js";
 import { sub_402cd0 } from "./free_402000.js";
 import { sub_402d20 } from "./free_402d20.js";
@@ -84,12 +84,12 @@ export class CBusinessBuilding extends CStaticObject {
       const eax_1 = sub_402cd0();           // 0x420db0: call sub_402cd0 (no inputs)
       // 0x420db5..0x420dbe: push eax; lea ecx,[ebp-0x10]; call sub_402cb0 (ret 4); push dword [eax]
       // (this dword stays on the stack as sub_402d20's 2nd cdecl arg, _abi.md §8)
-      const s1_2 = sub_402cb0(var_10, eax_1).field_0x0;
+      const s1_2 = var_10.setValue(eax_1).field_0x0;
       // 0x420dc0..0x420dce: lea eax,[ebp-0x14]; push eax; ecx = *[ebp-4]; call sub_43c150 (ret 4); push dword [eax]
       const s0_2 = this.field_0x8.copyGameTimeTo(var_14).field_0x0;
       const eax_2 = sub_402d20(s0_2, s1_2); // 0x420dd0..0x420dd5: call sub_402d20 (cdecl); add esp, 8
       // 0x420dd8..0x420de1: push eax; lea ecx,[ebp-0xc]; call sub_402cb0 (ret 4); push dword [eax]
-      const s2_2 = sub_402cb0(var_c, eax_2).field_0x0;
+      const s2_2 = var_c.setValue(eax_2).field_0x0;
       // 0x420de3..0x420deb: push 2; push ebx; ecx = *[ebp-4]; call sub_43af10 (ret 0xc)
       this.field_0x8.scheduleEvent(this, 2, s2_2);
       // 0x420df0..0x420dfe: lea eax,[ebp-8]; push eax; ecx = *[ebp-4]; call sub_43c150 (ret 4); push dword [eax]
@@ -180,12 +180,12 @@ export class CBusinessBuilding extends CStaticObject {
         const eax_1 = sub_416790();         // 0x420f3b: call sub_416790 (no inputs)
         // 0x420f40..0x420f49: push eax; lea ecx,[ebp-0x34]; call sub_402cb0 (ret 4); push dword [eax]
         // (this dword stays on the stack as sub_402d20's 2nd cdecl arg, _abi.md §8)
-        const s1 = sub_402cb0(var_34, eax_1).field_0x0;
+        const s1 = var_34.setValue(eax_1).field_0x0;
         // 0x420f4b..0x420f57: lea eax,[ebp-0x38]; push eax; ecx = [esi+8]; call sub_43c150 (ret 4); push dword [eax]
         const s0 = this.field_0x8.copyGameTimeTo(var_38).field_0x0;
         const eax_2 = sub_402d20(s0, s1);   // 0x420f59..0x420f5e: call sub_402d20 (cdecl); add esp, 8
         // 0x420f61..0x420f6a: push eax; lea ecx,[ebp-0x30]; call sub_402cb0 (ret 4); push dword [eax]
-        const s2 = sub_402cb0(var_30, eax_2).field_0x0;
+        const s2 = var_30.setValue(eax_2).field_0x0;
         // 0x420f6c..0x420f72: push 4; push esi; ecx = [esi+8]; call sub_43af10 (ret 0xc); 0x420f77: jmp 0x421011
         this.field_0x8.scheduleEvent(this, 4, s2);
         return 1;                           // 0x421011: mov eax, 1
@@ -211,12 +211,12 @@ export class CBusinessBuilding extends CStaticObject {
           const eax_3 = sub_402cd0();       // 0x420fd5: call sub_402cd0 (no inputs)
           // 0x420fda..0x420fe3: push eax; lea ecx,[ebp-8]; call sub_402cb0 (ret 4); push dword [eax]
           // (this dword stays on the stack as sub_402d20's 2nd cdecl arg, _abi.md §8)
-          const s1_2 = sub_402cb0(var_8, eax_3).field_0x0;
+          const s1_2 = var_8.setValue(eax_3).field_0x0;
           // 0x420fe5..0x420ff1: lea eax,[ebp-0xc]; push eax; ecx = [esi+8]; call sub_43c150 (ret 4); push dword [eax]
           const s0_2 = this.field_0x8.copyGameTimeTo(var_c).field_0x0;
           const eax_4 = sub_402d20(s0_2, s1_2);   // 0x420ff3..0x420ff8: call sub_402d20 (cdecl); add esp, 8
           // 0x420ffb..0x421004: push eax; lea ecx,[ebp-4]; call sub_402cb0 (ret 4); push dword [eax]
-          const s2_2 = sub_402cb0(var_4, eax_4).field_0x0;
+          const s2_2 = var_4.setValue(eax_4).field_0x0;
           // 0x421006..0x42100c: push 2; push esi; ecx = [esi+8]; call sub_43af10 (ret 0xc)
           this.field_0x8.scheduleEvent(this, 2, s2_2);
         }
@@ -244,7 +244,7 @@ export class CBusinessBuilding extends CStaticObject {
               // (stays on the stack as sprintf's 3rd arg: sub_467000 pops only its own 2 slots, ret 8)
               const eax_name = this.getTypeName();
               // 0x42123d..0x421245: push esi (= 0); push 0x1e; ecx = 0x4a0cc0; call sub_467000
-              const eax_fmt = sub_467000(G.data_4a0cc0, 0x1e, esi);
+              const eax_fmt = G.data_4a0cc0.getString(0x1e, esi);
               // 0x42124a..0x421252: push eax; lea ecx,[ebp-0x100]; push ecx; call sub_46956c (sprintf)
               // UNVERIFIED: original can overflow the 0x100-byte stack buffer [ebp-0x100] here (X8, unbounded sprintf).
               const var_100 = new Int8Array(0x100);   // stack char[0x100] at [ebp-0x100]
@@ -346,7 +346,7 @@ export class CBusinessBuilding extends CStaticObject {
                     const eax_s = sub_408ad0(ro_i32(var_10 + 0x47ddc4));
                     // 0x421908..0x42191b: push eax; push dword [var_10 + 0x47ddc0] (name char*); push 9; push 0x1e;
                     // ecx = 0x4a0cc0; call sub_467000 (pops its 2 slots; the name and eax stay as sprintf args)
-                    const eax_f = sub_467000(G.data_4a0cc0, 0x1e, 9);
+                    const eax_f = G.data_4a0cc0.getString(0x1e, 9);
                     // 0x421920..0x42192d: push eax; lea ecx,[ebp-0x11c]; push ecx; call sub_46956c; add esp, 0x10
                     sub_46956c(var_11c, eax_f, ro_u32(var_10 + 0x47ddc0), eax_s);
                   } else if (ebx_n === 1) { // 0x421935..0x421938: cmp ebx, 1; jne 0x42197b
@@ -355,7 +355,7 @@ export class CBusinessBuilding extends CStaticObject {
                     const eax_s = sub_408ad0(ro_i32(var_8 + 0x47ddc4));   // 0x421949..0x42194e: call sub_408ad0; add esp, 4
                     // 0x421951..0x421964: push eax; push dword [var_8 + 0x47ddc0]; push 0xa; push 0x1e; ecx = 0x4a0cc0;
                     // call sub_467000
-                    const eax_f = sub_467000(G.data_4a0cc0, 0x1e, 0xa);
+                    const eax_f = G.data_4a0cc0.getString(0x1e, 0xa);
                     // 0x421969..0x421976: push eax; lea ecx,[ebp-0x11c]; push ecx; call sub_46956c; add esp, 0x10
                     sub_46956c(var_11c, eax_f, ro_u32(var_8 + 0x47ddc0), eax_s);
                   } else {
@@ -364,7 +364,7 @@ export class CBusinessBuilding extends CStaticObject {
                     const eax_s = sub_408ad0(ro_i32(var_4 + 0x47ddc4));   // 0x42198b..0x421990: call sub_408ad0; add esp, 4
                     // 0x421993..0x4219a6: push eax; push dword [var_4 + 0x47ddc0]; push 0xb; push 0x1e; ecx = 0x4a0cc0;
                     // call sub_467000
-                    const eax_f = sub_467000(G.data_4a0cc0, 0x1e, 0xb);
+                    const eax_f = G.data_4a0cc0.getString(0x1e, 0xb);
                     // 0x4219ab..0x4219b8: push eax; lea ecx,[ebp-0x11c]; push ecx; call sub_46956c; add esp, 0x14
                     sub_46956c(var_11c, eax_f, ro_u32(var_4 + 0x47ddc0), eax_s, ebx_n);
                   }
@@ -380,7 +380,7 @@ export class CBusinessBuilding extends CStaticObject {
               esi = (esi + 1) & 0xffff;     // 0x4219e1: inc si
             } while (ult(esi & 0xffff, 0xa1));   // 0x4219e3..0x4219e8: cmp si, 0xa1; jb 0x421863 (unsigned)
             // 0x4219ee..0x4219f9: push 0x72; push 0xc; push 0x1e; ecx = 0x4a0cc0; call sub_467000
-            const eax_c = sub_467000(G.data_4a0cc0, 0x1e, 0xc);
+            const eax_c = G.data_4a0cc0.getString(0x1e, 0xc);
             // 0x4219fe..0x421a0b: push eax; push 0xade; push 5; push 8; ecx = [ebp+8]; call sub_4383b0
             // (0x72 pushed at 0x4219ee is its 5th stack arg, _abi.md §8)
             sub_4383b0(8, 5, 0xade, eax_c, 0x72);
@@ -391,15 +391,15 @@ export class CBusinessBuilding extends CStaticObject {
           if (this.getIllegalKind() === 0) {
             // 0x421a27..0x421a44: push 0x72; push 1; push 0x1e; ecx = 0x4a0cc0; call sub_467000; push eax; push 0xadc;
             // push 0; push 3; ecx = [ebp+8]; call sub_4383b0
-            sub_4383b0(3, 0, 0xadc, sub_467000(G.data_4a0cc0, 0x1e, 1), 0x72);
+            sub_4383b0(3, 0, 0xadc, G.data_4a0cc0.getString(0x1e, 1), 0x72);
             // 0x421a49..0x421a66: push 0x72; push 2; push 0x1e; call sub_467000; push eax; push 0xae2; push 1; push 4; call sub_4383b0
-            sub_4383b0(4, 1, 0xae2, sub_467000(G.data_4a0cc0, 0x1e, 2), 0x72);
+            sub_4383b0(4, 1, 0xae2, G.data_4a0cc0.getString(0x1e, 2), 0x72);
             // 0x421a6b..0x421a88: push 0x72; push 3; push 0x1e; call sub_467000; push eax; push 0xae0; push 2; push 5; call sub_4383b0
-            sub_4383b0(5, 2, 0xae0, sub_467000(G.data_4a0cc0, 0x1e, 3), 0x72);
+            sub_4383b0(5, 2, 0xae0, G.data_4a0cc0.getString(0x1e, 3), 0x72);
             // 0x421a8d..0x421aaa: push 0x72; push 4; push 0x1e; call sub_467000; push eax; push 0xada; push 3; push 6; call sub_4383b0
-            sub_4383b0(6, 3, 0xada, sub_467000(G.data_4a0cc0, 0x1e, 4), 0x72);
+            sub_4383b0(6, 3, 0xada, G.data_4a0cc0.getString(0x1e, 4), 0x72);
             // 0x421aaf..0x421acc: push 0x72; push 5; push 0x1e; call sub_467000; push eax; push 0xae4; push 4; push 7; call sub_4383b0
-            sub_4383b0(7, 4, 0xae4, sub_467000(G.data_4a0cc0, 0x1e, 5), 0x72);
+            sub_4383b0(7, 4, 0xae4, G.data_4a0cc0.getString(0x1e, 5), 0x72);
           }
           // ---- 0x421ad1 ----
           // 0x421ad1..0x421ad5: ecx = edi; call [vt+0xf4]; 0x421adb: push eax
@@ -416,7 +416,7 @@ export class CBusinessBuilding extends CStaticObject {
               const ecx_2 = (ecx_1 - eax_2) | 0;        // 0x421b1d..0x421b1e: pop ecx; sub ecx, eax
               const eax_p = Math.imul(eax_160, ecx_2);  // 0x421b20..0x421b21: pop eax; imul ecx (low 32 bits used)
               // 0x421b23..0x421b2d: push eax; push 6; push 0x1e; ecx = 0x4a0cc0; call sub_467000
-              const eax_f = sub_467000(G.data_4a0cc0, 0x1e, 6);
+              const eax_f = G.data_4a0cc0.getString(0x1e, 6);
               // 0x421b32..0x421b3a: push eax; lea eax,[ebp-0x11c]; push eax; call sub_46956c
               sub_46956c(var_11c, eax_f, eax_p);
               // 0x421b3f..0x421b54: push 0x72; push &[ebp-0x11c]; push 0xad6; push 5; push 1; ecx = [ebp+8]; call sub_4383b0
@@ -438,7 +438,7 @@ export class CBusinessBuilding extends CStaticObject {
               // 0x421b95: fmul qword [0x4802b4] (ro float64 0.5, _globals.md); 0x421b9b: call sub_469efb (ST0 -> int32, chop)
               const eax_h = sub_469efb(mul(st0, fromDouble(ro_f64(0x4802b4))));
               // 0x421ba0..0x421baa: push eax; push 7; push 0x1e; ecx = 0x4a0cc0; call sub_467000
-              const eax_f = sub_467000(G.data_4a0cc0, 0x1e, 7);
+              const eax_f = G.data_4a0cc0.getString(0x1e, 7);
               // 0x421baf..0x421bb7: push eax; lea eax,[ebp-0x11c]; push eax; call sub_46956c
               sub_46956c(var_11c, eax_f, eax_h);
               // 0x421bbc..0x421bd1: push 0x73; push &[ebp-0x11c]; push 0xd47; push 5; push 0xb; ecx = [ebp+8]; call sub_4383b0
@@ -467,7 +467,7 @@ export class CBusinessBuilding extends CStaticObject {
           }
           // ---- 0x421c2c ----
           // 0x421c2c..0x421c37: push 0x70; push 8; push 0x1e; ecx = 0x4a0cc0; call sub_467000
-          const eax_8 = sub_467000(G.data_4a0cc0, 0x1e, 8);
+          const eax_8 = G.data_4a0cc0.getString(0x1e, 8);
           // 0x421c3c..0x421c49: push eax; push 0xd45; push 4; push 0xc; ecx = [ebp+8]; call sub_4383b0; 0x421c4e: jmp 0x421802
           sub_4383b0(0xc, 4, 0xd45, eax_8, 0x70);
           break tail;
@@ -574,12 +574,12 @@ export class CBusinessBuilding extends CStaticObject {
             // ---- 0x4215b0 ----
             if (ebx_v > 1) {                // 0x4215b0..0x4215b3: cmp ebx, 1; jle 0x4215d6 (signed)
               // 0x4215b5..0x4215bf: push ebx; push 0xd; push 0x1e; ecx = 0x4a0cc0; call sub_467000
-              const eax_f = sub_467000(G.data_4a0cc0, 0x1e, 0xd);
+              const eax_f = G.data_4a0cc0.getString(0x1e, 0xd);
               // 0x4215c4..0x4215d1: push eax; lea ecx,[ebp-0x11c]; push ecx; call sub_46956c; add esp, 0xc
               sub_46956c(var_11c, eax_f, ebx_v);
             } else {
               // 0x4215d6..0x4215df: push 0xe; push 0x1e; ecx = 0x4a0cc0; call sub_467000
-              const eax_f = sub_467000(G.data_4a0cc0, 0x1e, 0xe);
+              const eax_f = G.data_4a0cc0.getString(0x1e, 0xe);
               // 0x4215e4..0x4215f1: push eax; lea eax,[ebp-0x11c]; push eax; call sub_46956c; add esp, 8
               sub_46956c(var_11c, eax_f);
             }
@@ -639,12 +639,12 @@ export class CBusinessBuilding extends CStaticObject {
           // ---- 0x421710 ----
           if (ebx_w > 1) {                  // 0x421710..0x421713: cmp ebx, 1; jle 0x421736 (signed)
             // 0x421715..0x42171f: push ebx; push 0xf; push 0x1e; ecx = 0x4a0cc0; call sub_467000
-            const eax_f = sub_467000(G.data_4a0cc0, 0x1e, 0xf);
+            const eax_f = G.data_4a0cc0.getString(0x1e, 0xf);
             // 0x421724..0x421731: push eax; lea ecx,[ebp-0x11c]; push ecx; call sub_46956c; add esp, 0xc
             sub_46956c(var_11c, eax_f, ebx_w);
           } else {
             // 0x421736..0x42173f: push 0x10; push 0x1e; ecx = 0x4a0cc0; call sub_467000
-            const eax_f = sub_467000(G.data_4a0cc0, 0x1e, 0x10);
+            const eax_f = G.data_4a0cc0.getString(0x1e, 0x10);
             // 0x421744..0x421751: push eax; lea eax,[ebp-0x11c]; push eax; call sub_46956c; add esp, 8
             sub_46956c(var_11c, eax_f);
           }
@@ -668,12 +668,12 @@ export class CBusinessBuilding extends CStaticObject {
         const ebx_x = sub_469efb(fromDouble(ro_f32(0x480118)));
         if (ebx_x > 1) {                    // 0x4217a4..0x4217a7: cmp ebx, 1; jle 0x4217ca (signed)
           // 0x4217a9..0x4217b3: push ebx; push 0x11; push 0x1e; ecx = 0x4a0cc0; call sub_467000
-          const eax_f = sub_467000(G.data_4a0cc0, 0x1e, 0x11);
+          const eax_f = G.data_4a0cc0.getString(0x1e, 0x11);
           // 0x4217b8..0x4217c5: push eax; lea ecx,[ebp-0x11c]; push ecx; call sub_46956c; add esp, 0xc
           sub_46956c(var_11c, eax_f, ebx_x);
         } else {
           // 0x4217ca..0x4217d3: push 0x12; push 0x1e; ecx = 0x4a0cc0; call sub_467000
-          const eax_f = sub_467000(G.data_4a0cc0, 0x1e, 0x12);
+          const eax_f = G.data_4a0cc0.getString(0x1e, 0x12);
           // 0x4217d8..0x4217e5: push eax; lea eax,[ebp-0x11c]; push eax; call sub_46956c; add esp, 8
           sub_46956c(var_11c, eax_f);
         }
@@ -686,7 +686,7 @@ export class CBusinessBuilding extends CStaticObject {
       // sub_437780's stack args 2..4 (_abi.md §8, 0x42181a).
       const eax_68 = this.getSpriteId();
       // 0x421815..0x42181a: cwde; push eax; ecx = [ebp+8]; call sub_437780 (ret 0x10)
-      return sub_437780(surface, lo16s(eax_68), 0x113, 0x1e8, -1);
+      return surface.drawSprite(lo16s(eax_68), 0x113, 0x1e8, -1);
     }
 
     // Port of sub_421c53 — PseudoC-result/sub_421c53.c; ghidra fcn.00421c53.c (absent); disasm 0x421c53
@@ -727,7 +727,7 @@ export class CBusinessBuilding extends CStaticObject {
         return ro_u32(0x47ddc0 + Math.imul(this.field_0xd4, 0x30));
       }
       // 0x421ce3..0x421cec: push 0x13; push 0x1e; ecx = 0x4a0cc0; call sub_467000
-      return sub_467000(G.data_4a0cc0, 0x1e, 0x13);
+      return G.data_4a0cc0.getString(0x1e, 0x13);
     }
 
     // Port of sub_421cf5 — PseudoC-result/sub_421cf5.c (decompiles only case 0x421d17); ghidra fcn.00421cf5.c (absent);
@@ -943,7 +943,7 @@ export class CBusinessBuilding extends CStaticObject {
           if (this.field_0x8.getLocalPlayer() === sender) {
             // ---- 0x422038 ----
             // 0x422038..0x422041: push 0x14; push 0x1e; ecx = 0x4a0cc0; call sub_467000
-            const eax_s = sub_467000(G.data_4a0cc0, 0x1e, 0x14);
+            const eax_s = G.data_4a0cc0.getString(0x1e, 0x14);
             // 0x422046..0x422051: push eax; push dword [esi+0x28]; push 0; call sub_408a70; add esp, 0xc
             sub_408a70(0, this.field_0x28, eax_s);
             // 0x422054: jmp 0x421ff0
@@ -951,7 +951,7 @@ export class CBusinessBuilding extends CStaticObject {
             // 0x421fc7..0x421fd2: ecx = [esi+8]; call sub_43c184; cmp eax, [esi+0x14]; jne 0x421ff0
             if (this.field_0x8.getLocalPlayer() === this.field_0x14) {
               // 0x421fd4..0x421fdd: push 0x15; push 0x1e; ecx = 0x4a0cc0; call sub_467000
-              const eax_s = sub_467000(G.data_4a0cc0, 0x1e, 0x15);
+              const eax_s = G.data_4a0cc0.getString(0x1e, 0x15);
               // 0x421fe2..0x421fed: push eax; push dword [esi+0x28]; push 1; call sub_408a70; add esp, 0xc
               sub_408a70(1, this.field_0x28, eax_s);
             }
@@ -1007,7 +1007,7 @@ export class CBusinessBuilding extends CStaticObject {
           const owner = this.field_0x14;                   // 0x4220fb: mov ecx, [ebx+0x14]
           const ownerName = owner.vt74();    // 0x4220fe..0x422100: call [vt+0x74]; 0x422103: push eax
           // 0x422104..0x42210d: push 0x16; push 0x1e; ecx = 0x4a0cc0; call sub_467000 (ret 8)
-          const fmt = sub_467000(G.data_4a0cc0, 0x1e, 0x16);
+          const fmt = G.data_4a0cc0.getString(0x1e, 0x16);
           // 0x422112..0x42211a: push eax; lea eax,[ebp-0x100]; push eax; call sub_46956c (sprintf, caller cleanup)
           // Stack-sharing (_abi.md §8, proven): the pushes at 0x4220fa/0x422103 survived the vt+0x74 / sub_467000 calls.
           // UNVERIFIED: original can overflow the 0x100-byte stack buffer [ebp-0x100] here (X8, unbounded sprintf).
@@ -1081,7 +1081,7 @@ export class CBusinessBuilding extends CStaticObject {
         // sub_437780's s1..s3.
         eax = this.getSpriteId();
         // 0x422267..0x42226c: cwde; push eax; ecx = [ebp+8]; call sub_437780 (ret 0x10)
-        eax = sub_437780(tileDrawer, lo16s(eax), x, y, -1);
+        eax = tileDrawer.drawSprite(lo16s(eax), x, y, -1);
       }
       return eax;                                         // 0x422271..0x422273: eax = last result
     }
@@ -1096,20 +1096,20 @@ export class CBusinessBuilding extends CStaticObject {
       const blk0 = this.field_0x40;
       let eax: any = blk0.getCellSpriteIndex(blockSpriteArg);
       // 0x42229a..0x42229e: cwde; push eax; ecx = edi; call sub_437780 (ret 0x10)
-      eax = sub_437780(tileDrawer, lo16s(eax), x, y, -1);
+      eax = tileDrawer.drawSprite(lo16s(eax), x, y, -1);
 
       if (this.field_0x18 === 3) {                         // 0x4222a3..0x4222a7: cmp dword [esi+0x18], 3; jne 0x4222f9
         if (animate !== 0) {                                  // 0x4222a9..0x4222ab: test ebx, ebx; je 0x4222cd
           // 0x4222ad..0x4222c7: eax = [esi+0xc8] + 1; push eax; push 0x70a; ecx = edi; call sub_437910; ecx = eax; pop eax;
           // cdq; idiv ecx; mov [esi+0xc8], edx
           const n = (this.field_0xc8 + 1) | 0;
-          this.field_0xc8 = irem32(n, sub_437910(tileDrawer, 0x70a), 0x4222c5);
+          this.field_0xc8 = irem32(n, tileDrawer.getTileFrameCount(0x70a), 0x4222c5);
         }
         const blk = this.field_0x40;                       // 0x4222cd: mov ecx, [esi+0x40]
         blk.isBlockTimerExpired();                           // 0x4222d0..0x4222d2: call [vt+0x18c] (result unused)
         // 0x4222d8..0x4222ef: push [esi+0xc8]; ecx = [ebp+0x10] - 0xf; push ecx; push [ebp+0xc]; push 0xdc8; ecx = edi;
         // call sub_437780; jmp 0x42243c
-        return sub_437780(tileDrawer, 0xdc8, x, (y + -0xf) | 0, this.field_0xc8);
+        return tileDrawer.drawSprite(0xdc8, x, (y + -0xf) | 0, this.field_0xc8);
       }
 
       // 0x4222f9..0x422309: ecx = [esi+0xd4]; imul 0x30; cmp dword [ecx+0x47ddd0], 0; jne 0x4223a1
@@ -1119,32 +1119,32 @@ export class CBusinessBuilding extends CStaticObject {
           if (animate !== 0) {                                // 0x422443..0x422445: test ebx, ebx; je 0x422467
             // 0x422447..0x422461: frame = ([esi+0xc8] + 1) % sub_437910(edi, 0x70e) (cdq; idiv)
             const n = (this.field_0xc8 + 1) | 0;
-            this.field_0xc8 = irem32(n, sub_437910(tileDrawer, 0x70e), 0x42245f);
+            this.field_0xc8 = irem32(n, tileDrawer.getTileFrameCount(0x70e), 0x42245f);
           }
           const blk = this.field_0x40;                     // 0x422467: mov ecx, [esi+0x40]
           if (blk.isBlockTimerExpired() === 0) {             // 0x42246a..0x422474: call [vt+0x18c]; test eax, eax; je 0x422384
             // 0x422384..0x422397: push -1; eax = [ebp+0x10] - 0x1e; push eax; push [ebp+0xc]; push 0xd87; call sub_437780
-            return sub_437780(tileDrawer, 0xd87, x, (y + -0x1e) | 0, -1);
+            return tileDrawer.drawSprite(0xd87, x, (y + -0x1e) | 0, -1);
           }
           if (this.field_0xcc !== 0) {                     // 0x42247a..0x422481: cmp dword [esi+0xcc], 0; je 0x4224a1
             // 0x422483..0x42249a: push [esi+0xc8]; push [ebp+0x10]-0x1e; push [ebp+0xc]; push 0x70e; call sub_437780
-            return sub_437780(tileDrawer, 0x70e, x, (y + -0x1e) | 0, this.field_0xc8);
+            return tileDrawer.drawSprite(0x70e, x, (y + -0x1e) | 0, this.field_0xc8);
           }
           // 0x4224a1..0x4224b4: push 0; push [ebp+0x10]-0x1e; push [ebp+0xc]; push 0x70e; call sub_437780
-          return sub_437780(tileDrawer, 0x70e, x, (y + -0x1e) | 0, 0);
+          return tileDrawer.drawSprite(0x70e, x, (y + -0x1e) | 0, 0);
         }
         if (ecx === 1) {                                  // 0x42231a..0x422321: mov edx, 1; cmp ecx, edx; je 0x4224be
           if (animate !== 0) {                                // 0x4224be..0x4224c0: test ebx, ebx; je 0x4224e2
             // 0x4224c2..0x4224dc: frame = ([esi+0xc8] + 1) % sub_437910(edi, 0x70f)
             const n = (this.field_0xc8 + 1) | 0;
-            this.field_0xc8 = irem32(n, sub_437910(tileDrawer, 0x70f), 0x4224da);
+            this.field_0xc8 = irem32(n, tileDrawer.getTileFrameCount(0x70f), 0x4224da);
           }
           const blk = this.field_0x40;                     // 0x4224e2: mov ecx, [esi+0x40]
           if (blk.isBlockTimerExpired() === 0) {             // 0x4224e5..0x4224ef: call [vt+0x18c]; test eax, eax; je 0x422384
-            return sub_437780(tileDrawer, 0xd87, x, (y + -0x1e) | 0, -1);   // 0x422384..0x422397
+            return tileDrawer.drawSprite(0xd87, x, (y + -0x1e) | 0, -1);   // 0x422384..0x422397
           }
           // 0x4224f5..0x42250c: push [esi+0xc8]; push [ebp+0x10]-0x1e; push [ebp+0xc]; push 0x70f; call sub_437780
-          return sub_437780(tileDrawer, 0x70f, x, (y + -0x1e) | 0, this.field_0xc8);
+          return tileDrawer.drawSprite(0x70f, x, (y + -0x1e) | 0, this.field_0xc8);
         }
         if (ecx !== 2) {                                  // 0x422327..0x42232a: cmp ecx, 2; jne 0x42243c
           return eax;                                     // 0x42243c: eax = result of the sub_437780 call at 0x42229e
@@ -1152,14 +1152,14 @@ export class CBusinessBuilding extends CStaticObject {
         if (animate !== 0) {                                  // 0x422330..0x422332: test ebx, ebx; je 0x422354
           // 0x422334..0x42234e: frame = ([esi+0xc8] + 1) % sub_437910(edi, 0x70d)
           const n = (this.field_0xc8 + 1) | 0;
-          this.field_0xc8 = irem32(n, sub_437910(tileDrawer, 0x70d), 0x42234c);
+          this.field_0xc8 = irem32(n, tileDrawer.getTileFrameCount(0x70d), 0x42234c);
         }
         const blk = this.field_0x40;                       // 0x422354: mov ecx, [esi+0x40]
         if (blk.isBlockTimerExpired() !== 0) {               // 0x422357..0x422361: call [vt+0x18c]; test eax, eax; je 0x422384
           // 0x422363..0x42237a: push [esi+0xc8]; push [ebp+0x10]-0x1e; push [ebp+0xc]; push 0x70d; call sub_437780
-          return sub_437780(tileDrawer, 0x70d, x, (y + -0x1e) | 0, this.field_0xc8);
+          return tileDrawer.drawSprite(0x70d, x, (y + -0x1e) | 0, this.field_0xc8);
         }
-        return sub_437780(tileDrawer, 0xd87, x, (y + -0x1e) | 0, -1);       // 0x422384..0x422397
+        return tileDrawer.drawSprite(0xd87, x, (y + -0x1e) | 0, -1);       // 0x422384..0x422397
       }
 
       // 0x4223a1
@@ -1169,7 +1169,7 @@ export class CBusinessBuilding extends CStaticObject {
         if (animate !== 0) {                                  // 0x422516..0x422518: test ebx, ebx; je 0x42253a
           // 0x42251a..0x422534: frame = ([esi+0xc8] + 1) % sub_437910(edi, 0x710)
           const n = (this.field_0xc8 + 1) | 0;
-          this.field_0xc8 = irem32(n, sub_437910(tileDrawer, 0x710), 0x422532);
+          this.field_0xc8 = irem32(n, tileDrawer.getTileFrameCount(0x710), 0x422532);
         }
         const blk = this.field_0x40;                       // 0x42253a: mov ecx, [esi+0x40]
         if (blk.isBlockTimerExpired() === 0) {               // 0x42253d..0x422547: call [vt+0x18c]; test eax, eax; je 0x422aac
@@ -1179,49 +1179,49 @@ export class CBusinessBuilding extends CStaticObject {
           // 0x42255a..0x422563: ecx = [esi+0xd4]; imul 0x30; mov ecx, [ecx+0x47dde8]
           const t = ro_i32(0x47dde8 + Math.imul(this.field_0xd4, 0x30));
           if (t === 4) {                                  // 0x422569..0x42256c: cmp ecx, 4; je 0x42257e
-            return sub_437780(tileDrawer, 0xd95, x, (y + -0x1e) | 0, this.field_0xc8);   // 0x42257e..0x422595
+            return tileDrawer.drawSprite(0xd95, x, (y + -0x1e) | 0, this.field_0xc8);   // 0x42257e..0x422595
           }
           if (t === 3) {                                  // 0x42256e..0x422571: cmp ecx, 3; je 0x42259f
-            return sub_437780(tileDrawer, 0xd99, x, (y + -0x1e) | 0, this.field_0xc8);   // 0x42259f..0x4225b6
+            return tileDrawer.drawSprite(0xd99, x, (y + -0x1e) | 0, this.field_0xc8);   // 0x42259f..0x4225b6
           }
           if (t === 7) {                                  // 0x422573..0x422576: cmp ecx, 7; je 0x422645
-            return sub_437780(tileDrawer, 0xda9, x, (y + -0x1e) | 0, this.field_0xc8);   // 0x422645..0x42265c
+            return tileDrawer.drawSprite(0xda9, x, (y + -0x1e) | 0, this.field_0xc8);   // 0x422645..0x42265c
           }
           // 0x4225c0..0x4225d5: ebx = table[+0xd4].+0x10 - 1; cmp ebx, 3; ja 0x422666 (unsigned)
           const idx = (ro_i32(0x47ddd0 + Math.imul(this.field_0xd4, 0x30)) - 1) | 0;
           if (ugt(idx, 3)) {
-            return sub_437780(tileDrawer, 0x710, x, (y + -0x1e) | 0, this.field_0xc8);   // 0x422666..0x42267d
+            return tileDrawer.drawSprite(0x710, x, (y + -0x1e) | 0, this.field_0xc8);   // 0x422666..0x42267d
           }
           // 0x4225db: jmp [4*ebx + 0x480304]; table 0x480304 = {0x422624, 0x422603, 0x4225e2, 0x422645}
           switch (idx) {
-            case 0: return sub_437780(tileDrawer, 0xda5, x, (y + -0x1e) | 0, this.field_0xc8); // 0x422624..0x42263b
-            case 1: return sub_437780(tileDrawer, 0xda1, x, (y + -0x1e) | 0, this.field_0xc8); // 0x422603..0x42261a
-            case 2: return sub_437780(tileDrawer, 0xd9d, x, (y + -0x1e) | 0, this.field_0xc8); // 0x4225e2..0x4225f9
-            default: return sub_437780(tileDrawer, 0xda9, x, (y + -0x1e) | 0, this.field_0xc8); // case 3: 0x422645..0x42265c
+            case 0: return tileDrawer.drawSprite(0xda5, x, (y + -0x1e) | 0, this.field_0xc8); // 0x422624..0x42263b
+            case 1: return tileDrawer.drawSprite(0xda1, x, (y + -0x1e) | 0, this.field_0xc8); // 0x422603..0x42261a
+            case 2: return tileDrawer.drawSprite(0xd9d, x, (y + -0x1e) | 0, this.field_0xc8); // 0x4225e2..0x4225f9
+            default: return tileDrawer.drawSprite(0xda9, x, (y + -0x1e) | 0, this.field_0xc8); // case 3: 0x422645..0x42265c
           }
         }
         // 0x422687..0x422690: ecx = [esi+0xd4]; imul 0x30; mov ecx, [ecx+0x47dde8]
         const t = ro_i32(0x47dde8 + Math.imul(this.field_0xd4, 0x30));
         if (t === 4) {                                    // 0x422696..0x422699: cmp ecx, 4; je 0x4226ab
-          return sub_437780(tileDrawer, 0xd95, x, (y + -0x1e) | 0, 0);   // 0x4226ab..0x4226be: push 0; ...; push 0xd95
+          return tileDrawer.drawSprite(0xd95, x, (y + -0x1e) | 0, 0);   // 0x4226ab..0x4226be: push 0; ...; push 0xd95
         }
         if (t === 3) {                                    // 0x42269b..0x42269e: cmp ecx, 3; je 0x4226c8
-          return sub_437780(tileDrawer, 0xd99, x, (y + -0x1e) | 0, 0);   // 0x4226c8..0x4226db
+          return tileDrawer.drawSprite(0xd99, x, (y + -0x1e) | 0, 0);   // 0x4226c8..0x4226db
         }
         if (t === 7) {                                    // 0x4226a0..0x4226a3: cmp ecx, 7; je 0x42275a
-          return sub_437780(tileDrawer, 0xda9, x, (y + -0x1e) | 0, 0);   // 0x42275a..0x42276d
+          return tileDrawer.drawSprite(0xda9, x, (y + -0x1e) | 0, 0);   // 0x42275a..0x42276d
         }
         // 0x4226e5..0x4226fa: ebx = table[+0xd4].+0x10 - 1; cmp ebx, 3; ja 0x422777 (unsigned)
         const idx = (ro_i32(0x47ddd0 + Math.imul(this.field_0xd4, 0x30)) - 1) | 0;
         if (ugt(idx, 3)) {
-          return sub_437780(tileDrawer, 0x710, x, (y + -0x1e) | 0, 0);   // 0x422777..0x42278a
+          return tileDrawer.drawSprite(0x710, x, (y + -0x1e) | 0, 0);   // 0x422777..0x42278a
         }
         // 0x4226fc: jmp [4*ebx + 0x480314]; table 0x480314 = {0x42273d, 0x422720, 0x422703, 0x42275a}
         switch (idx) {
-          case 0: return sub_437780(tileDrawer, 0xda5, x, (y + -0x1e) | 0, 0);   // 0x42273d..0x422750
-          case 1: return sub_437780(tileDrawer, 0xda1, x, (y + -0x1e) | 0, 0);   // 0x422720..0x422733
-          case 2: return sub_437780(tileDrawer, 0xd9d, x, (y + -0x1e) | 0, 0);   // 0x422703..0x422716
-          default: return sub_437780(tileDrawer, 0xda9, x, (y + -0x1e) | 0, 0);  // case 3: 0x42275a..0x42276d
+          case 0: return tileDrawer.drawSprite(0xda5, x, (y + -0x1e) | 0, 0);   // 0x42273d..0x422750
+          case 1: return tileDrawer.drawSprite(0xda1, x, (y + -0x1e) | 0, 0);   // 0x422720..0x422733
+          case 2: return tileDrawer.drawSprite(0xd9d, x, (y + -0x1e) | 0, 0);   // 0x422703..0x422716
+          default: return tileDrawer.drawSprite(0xda9, x, (y + -0x1e) | 0, 0);  // case 3: 0x42275a..0x42276d
         }
       }
       if (ecx === 1) {                                    // 0x4223ac..0x4223b3: mov edx, 1; cmp ecx, edx; je 0x4227ec
@@ -1229,7 +1229,7 @@ export class CBusinessBuilding extends CStaticObject {
         if (animate !== 0) {                                  // 0x4227ec..0x4227ee: test ebx, ebx; je 0x422810
           // 0x4227f0..0x42280a: frame = ([esi+0xc8] + 1) % sub_437910(edi, 0x711)
           const n = (this.field_0xc8 + 1) | 0;
-          this.field_0xc8 = irem32(n, sub_437910(tileDrawer, 0x711), 0x422808);
+          this.field_0xc8 = irem32(n, tileDrawer.getTileFrameCount(0x711), 0x422808);
         }
         const blk = this.field_0x40;                       // 0x422810: mov ecx, [esi+0x40]
         if (blk.isBlockTimerExpired() === 0) {               // 0x422813..0x42281d: call [vt+0x18c]; test eax, eax; je 0x422aac
@@ -1238,25 +1238,25 @@ export class CBusinessBuilding extends CStaticObject {
         // 0x422823..0x42282c: ecx = [esi+0xd4]; imul 0x30; mov ecx, [ecx+0x47dde8]
         const t = ro_i32(0x47dde8 + Math.imul(this.field_0xd4, 0x30));
         if (t === 4) {                                    // 0x422832..0x422835: cmp ecx, 4; je 0x422847
-          return sub_437780(tileDrawer, 0xd96, x, (y + -0x1e) | 0, this.field_0xc8);   // 0x422847..0x42285e
+          return tileDrawer.drawSprite(0xd96, x, (y + -0x1e) | 0, this.field_0xc8);   // 0x422847..0x42285e
         }
         if (t === 3) {                                    // 0x422837..0x42283a: cmp ecx, 3; je 0x422868
-          return sub_437780(tileDrawer, 0xd9a, x, (y + -0x1e) | 0, this.field_0xc8);   // 0x422868..0x42287f
+          return tileDrawer.drawSprite(0xd9a, x, (y + -0x1e) | 0, this.field_0xc8);   // 0x422868..0x42287f
         }
         if (t === 7) {                                    // 0x42283c..0x42283f: cmp ecx, 7; je 0x42290e
-          return sub_437780(tileDrawer, 0xdaa, x, (y + -0x1e) | 0, this.field_0xc8);   // 0x42290e..0x422925
+          return tileDrawer.drawSprite(0xdaa, x, (y + -0x1e) | 0, this.field_0xc8);   // 0x42290e..0x422925
         }
         // 0x422889..0x42289e: ebx = table[+0xd4].+0x10 - 1; cmp ebx, 3; ja 0x42292f (unsigned)
         const idx = (ro_i32(0x47ddd0 + Math.imul(this.field_0xd4, 0x30)) - 1) | 0;
         if (ugt(idx, 3)) {
-          return sub_437780(tileDrawer, 0x711, x, (y + -0x1e) | 0, this.field_0xc8);   // 0x42292f..0x422946
+          return tileDrawer.drawSprite(0x711, x, (y + -0x1e) | 0, this.field_0xc8);   // 0x42292f..0x422946
         }
         // 0x4228a4: jmp [4*ebx + 0x480334]; table 0x480334 = {0x4228ed, 0x4228cc, 0x4228ab, 0x42290e}
         switch (idx) {
-          case 0: return sub_437780(tileDrawer, 0xda6, x, (y + -0x1e) | 0, this.field_0xc8);   // 0x4228ed..0x422904
-          case 1: return sub_437780(tileDrawer, 0xda2, x, (y + -0x1e) | 0, this.field_0xc8);   // 0x4228cc..0x4228e3
-          case 2: return sub_437780(tileDrawer, 0xd9e, x, (y + -0x1e) | 0, this.field_0xc8);   // 0x4228ab..0x4228c2
-          default: return sub_437780(tileDrawer, 0xdaa, x, (y + -0x1e) | 0, this.field_0xc8);  // case 3: 0x42290e..0x422925
+          case 0: return tileDrawer.drawSprite(0xda6, x, (y + -0x1e) | 0, this.field_0xc8);   // 0x4228ed..0x422904
+          case 1: return tileDrawer.drawSprite(0xda2, x, (y + -0x1e) | 0, this.field_0xc8);   // 0x4228cc..0x4228e3
+          case 2: return tileDrawer.drawSprite(0xd9e, x, (y + -0x1e) | 0, this.field_0xc8);   // 0x4228ab..0x4228c2
+          default: return tileDrawer.drawSprite(0xdaa, x, (y + -0x1e) | 0, this.field_0xc8);  // case 3: 0x42290e..0x422925
         }
       }
       if (ecx !== 2) {                                    // 0x4223b9..0x4223bc: cmp ecx, 2; jne 0x42243c
@@ -1265,7 +1265,7 @@ export class CBusinessBuilding extends CStaticObject {
       if (animate !== 0) {                                    // 0x4223be..0x4223c0: test ebx, ebx; je 0x4223e2
         // 0x4223c2..0x4223dc: frame = ([esi+0xc8] + 1) % sub_437910(edi, 0x9d3)
         const n = (this.field_0xc8 + 1) | 0;
-        this.field_0xc8 = irem32(n, sub_437910(tileDrawer, 0x9d3), 0x4223da);
+        this.field_0xc8 = irem32(n, tileDrawer.getTileFrameCount(0x9d3), 0x4223da);
       }
       const blk = this.field_0x40;                         // 0x4223e2: mov ecx, [esi+0x40]
       if (blk.isBlockTimerExpired() === 0) {                 // 0x4223e5..0x4223ef: call [vt+0x18c]; test eax, eax; je 0x422aac
@@ -1274,25 +1274,25 @@ export class CBusinessBuilding extends CStaticObject {
       // 0x4223f5..0x4223fe: ecx = [esi+0xd4]; imul 0x30; mov ecx, [ecx+0x47dde8]
       const t = ro_i32(0x47dde8 + Math.imul(this.field_0xd4, 0x30));
       if (t === 4) {                                      // 0x422404..0x422407: cmp ecx, 4; je 0x422420
-        return sub_437780(tileDrawer, 0xd97, x, (y + -0x1e) | 0, this.field_0xc8);   // 0x422420..0x422437
+        return tileDrawer.drawSprite(0xd97, x, (y + -0x1e) | 0, this.field_0xc8);   // 0x422420..0x422437
       }
       if (t === 3) {                                      // 0x422409..0x42240c: cmp ecx, 3; je 0x4229c4
-        return sub_437780(tileDrawer, 0xd9b, x, (y + -0x1e) | 0, this.field_0xc8);   // 0x4229c4..0x4229db
+        return tileDrawer.drawSprite(0xd9b, x, (y + -0x1e) | 0, this.field_0xc8);   // 0x4229c4..0x4229db
       }
       if (t === 7) {                                      // 0x422412..0x422415: cmp ecx, 7; je 0x422a6a
-        return sub_437780(tileDrawer, 0xdab, x, (y + -0x1e) | 0, this.field_0xc8);   // 0x422a6a..0x422a81
+        return tileDrawer.drawSprite(0xdab, x, (y + -0x1e) | 0, this.field_0xc8);   // 0x422a6a..0x422a81
       }
       // 0x42241b: jmp 0x4229e5; 0x4229e5..0x4229fa: ebx = table[+0xd4].+0x10 - 1; cmp ebx, 3; ja 0x422a8b (unsigned)
       const idx = (ro_i32(0x47ddd0 + Math.imul(this.field_0xd4, 0x30)) - 1) | 0;
       if (ugt(idx, 3)) {
-        return sub_437780(tileDrawer, 0x9d3, x, (y + -0x1e) | 0, this.field_0xc8);   // 0x422a8b..0x422aa2
+        return tileDrawer.drawSprite(0x9d3, x, (y + -0x1e) | 0, this.field_0xc8);   // 0x422a8b..0x422aa2
       }
       // 0x422a00: jmp [4*ebx + 0x480344]; table 0x480344 = {0x422a49, 0x422a28, 0x422a07, 0x422a6a}
       switch (idx) {
-        case 0: return sub_437780(tileDrawer, 0xda7, x, (y + -0x1e) | 0, this.field_0xc8);   // 0x422a49..0x422a60
-        case 1: return sub_437780(tileDrawer, 0xda3, x, (y + -0x1e) | 0, this.field_0xc8);   // 0x422a28..0x422a3f
-        case 2: return sub_437780(tileDrawer, 0xd9f, x, (y + -0x1e) | 0, this.field_0xc8);   // 0x422a07..0x422a1e
-        default: return sub_437780(tileDrawer, 0xdab, x, (y + -0x1e) | 0, this.field_0xc8);  // case 3: 0x422a6a..0x422a81
+        case 0: return tileDrawer.drawSprite(0xda7, x, (y + -0x1e) | 0, this.field_0xc8);   // 0x422a49..0x422a60
+        case 1: return tileDrawer.drawSprite(0xda3, x, (y + -0x1e) | 0, this.field_0xc8);   // 0x422a28..0x422a3f
+        case 2: return tileDrawer.drawSprite(0xd9f, x, (y + -0x1e) | 0, this.field_0xc8);   // 0x422a07..0x422a1e
+        default: return tileDrawer.drawSprite(0xdab, x, (y + -0x1e) | 0, this.field_0xc8);  // case 3: 0x422a6a..0x422a81
       }
     }
 
@@ -1628,7 +1628,7 @@ export class CBusinessBuilding extends CStaticObject {
           if (a === this.field_0x8.getLocalPlayer()) {
             const name = this.getTypeName();           // 0x423280..0x423284: ecx = esi; call [vt+0x18]; 0x423287: push eax
             // 0x423288..0x423291: push 0x17; push 0x1e; ecx = 0x4a0cc0; call sub_467000 (ret 8)
-            const fmt = sub_467000(G.data_4a0cc0, 0x1e, 0x17);
+            const fmt = G.data_4a0cc0.getString(0x1e, 0x17);
             // 0x423296..0x42329e: push eax; lea ecx,[ebp-0x110]; push ecx; call sub_46956c (sprintf, caller cleanup)
             // Stack-sharing (_abi.md §8, proven): the push at 0x423287 survived sub_467000.
             // UNVERIFIED: original can overflow the 0x100-byte stack buffer [ebp-0x110] here (X8, unbounded sprintf).
@@ -2018,14 +2018,14 @@ export class CBusinessBuilding extends CStaticObject {
       const var_4 = zeroInit({}, 'CPtr');    // [ebp-0x4] stack CPtr (decision X2 / X3)
       const eax_1 = sub_416790();            // 0x4237b9: call sub_416790
       // 0x4237be..0x4237c2: push eax; lea ecx, [ebp-0x8]; call sub_402cb0 (ret 4 pops the pushed eax)
-      const eax_2 = sub_402cb0(var_8, eax_1);
+      const eax_2 = var_8.setValue(eax_1);
       // 0x4237c7..0x4237d2: push dword [eax]; push dword [this+0xd0]; call sub_402d20 (cdecl; its 2 slots are
       // removed by the add esp, 0x8 at 0x4237f6)
       const eax_3 = sub_402d20(this.field_0xd0.field_0x0, eax_2.field_0x0);
       // 0x4237d7: push eax (kept on the stack; popped at 0x4237f0)
       // 0x4237d8..0x4237e2: lea ecx, [ebp-0x4]; push ecx; ecx = [this+8]; call sub_43c150 (ret 4)
       const eax_4 = this.field_0x8.copyGameTimeTo(var_4);
-      const ecx_1 = sub_403430(eax_4);       // 0x4237e7..0x4237ee: mov ecx, eax; call sub_403430; mov ecx, eax
+      const ecx_1 = eax_4.getValue();       // 0x4237e7..0x4237ee: mov ecx, eax; call sub_403430; mov ecx, eax
       // 0x4237f0..0x4237f5: pop eax (= eax_3); cmp eax, ecx; sbb eax, eax; inc eax  → (u32)eax_3 >= (u32)ecx_1
       return uge(eax_3, ecx_1) ? 1 : 0;
     }
@@ -2040,7 +2040,7 @@ export class CBusinessBuilding extends CStaticObject {
       // 0x423816..0x42381d: lea eax, [ebp-0x8]; push eax; ecx = [this+8]; call sub_43c150
       const eax_1 = this.field_0x8.copyGameTimeTo(var_8);
       // 0x423822..0x42382e: push dword [eax]; lea eax, [ebp-0x4]; push eax; lea ecx, [this+0xd0]; call sub_420a90
-      return sub_420a90(this.field_0xd0, var_4, eax_1.field_0x0);
+      return this.field_0xd0.setValueAndCopyTo(var_4, eax_1.field_0x0);
     }
 
     // Port of sub_423840 — PseudoC-result/sub_423840.c; ghidra fcn.00423840.c (absent); disasm 0x423840
@@ -2207,8 +2207,8 @@ export class CBusinessBuilding extends CStaticObject {
       const var_4 = zeroInit({}, 'CPtr');   // [ebp-0x4] stack CPtr (decision X2 / X3)
       // 0x420c99..0x420ca1: push [ebp+0xc]; push [ebp+8]; ecx = ebx; call sub_4027e0 (CStaticObject ctor)
       this.initStaticObject(world, packedPos);
-      sub_4208f0(this.field_0xb8);          // 0x420ca6..0x420cac: lea ecx,[ebx+0xb8]; call sub_4208f0 (CPtr init)
-      sub_4208f0(this.field_0xd0);          // 0x420cb1..0x420cb7: lea ecx,[ebx+0xd0]; call sub_4208f0 (CPtr init)
+      this.field_0xb8.clearValue();          // 0x420ca6..0x420cac: lea ecx,[ebx+0xb8]; call sub_4208f0 (CPtr init)
+      this.field_0xd0.clearValue();          // 0x420cb1..0x420cb7: lea ecx,[ebx+0xd0]; call sub_4208f0 (CPtr init)
       setClass(this, CBusinessBuilding);              // 0x420cbc: mov dword [ebx], 0x4803cc
       this.field_0x14 = owner;                // 0x420cc5: mov [ebx+0x14], eax
       this.field_0xb4 = businessIdx | 0;            // 0x420ccb: mov [ebx+0xb4], ecx
@@ -2225,15 +2225,15 @@ export class CBusinessBuilding extends CStaticObject {
       this.field_0x20 = CBusinessBuilding.prototype.getMaxHitPoints.call(this) & 0xffff;
       this.field_0xc4 = 0;                  // 0x420d18: mov dword [ebx+0xc4], 0
       // 0x420d22..0x420d2c: push 0; lea ecx,[ebp-0x10]; call sub_402cb0 (ret 4); push dword [eax]
-      const s1_b8 = sub_402cb0(var_10, 0).field_0x0;
+      const s1_b8 = var_10.setValue(0).field_0x0;
       // 0x420d2e..0x420d38: lea eax,[ebp-0xc]; push eax; lea ecx,[ebx+0xb8]; call sub_420a90 (ret 8)
-      sub_420a90(this.field_0xb8, var_c, s1_b8);
+      this.field_0xb8.setValueAndCopyTo(var_c, s1_b8);
       this.field_0xc8 = 0;                  // 0x420d3d: mov dword [ebx+0xc8], 0
       this.field_0xcc = 1;                  // 0x420d47: mov dword [ebx+0xcc], 1
       // 0x420d51..0x420d5b: push -0xa; lea ecx,[ebp-8]; call sub_402cb0 (ret 4); push dword [eax]
-      const s1_d0 = sub_402cb0(var_8, -0xa).field_0x0;
+      const s1_d0 = var_8.setValue(-0xa).field_0x0;
       // 0x420d5d..0x420d67: lea eax,[ebp-4]; push eax; lea ecx,[ebx+0xd0]; call sub_420a90 (ret 8)
-      sub_420a90(this.field_0xd0, var_4, s1_d0);
+      this.field_0xd0.setValueAndCopyTo(var_4, s1_d0);
       this.field_0xd4 = businessIdx | 0;           // 0x420d6c..0x420d6f: mov eax, [ebp+0x14]; mov [ebx+0xd4], eax
       return this;                          // 0x420d75: mov eax, ebx
     }
@@ -2278,13 +2278,13 @@ function bizTimerEvent1_42101f(esi: any) {
   const var_18 = zeroInit({}, 'CPtr');  // [ebp-0x18] stack CPtr (decision X2 / X3)
   const var_14 = zeroInit({}, 'CPtr');  // [ebp-0x14] stack CPtr (decision X2 / X3)
   const var_10 = zeroInit({}, 'CPtr');  // [ebp-0x10] stack CPtr (decision X2 / X3)
-  sub_4208f0(var_2c);                   // 0x42101f..0x421022: lea ecx,[ebp-0x2c]; call sub_4208f0
-  sub_4208f0(var_28);                   // 0x421027..0x42102a: lea ecx,[ebp-0x28]; call sub_4208f0
+  var_2c.clearValue();                   // 0x42101f..0x421022: lea ecx,[ebp-0x2c]; call sub_4208f0
+  var_28.clearValue();                   // 0x421027..0x42102a: lea ecx,[ebp-0x28]; call sub_4208f0
   // 0x42102f..0x42103b: lea ecx,[ebp-0x24]; push ecx; ecx = [esi+8]; call sub_43c150 (ret 4); push dword [eax]
   const s1_a = esi.field_0x8.copyGameTimeTo(var_24).field_0x0;
   // 0x42103d..0x421044: lea ecx,[ebp-0x20]; push ecx; lea ecx,[ebp-0x2c]; call sub_420a90 (ret 8)
-  sub_420a90(var_2c, var_20, s1_a);
-  const eax_t = sub_403430(var_2c);     // 0x421049..0x42104c: lea ecx,[ebp-0x2c]; call sub_403430; 0x421051: push eax
+  var_2c.setValueAndCopyTo(var_20, s1_a);
+  const eax_t = var_2c.getValue();     // 0x421049..0x42104c: lea ecx,[ebp-0x2c]; call sub_403430; 0x421051: push eax
   const ecx_p = sub_402cd0();           // 0x421052..0x421057: call sub_402cd0; mov ecx, eax
   // 0x421059..0x42105e: pop eax; xor edx, edx; div ecx; mov eax, edx (unsigned remainder)
   const eax_rem = urem32(eax_t, ecx_p, 0x42105c);
@@ -2310,7 +2310,7 @@ function bizTimerEvent1_42101f(esi: any) {
 
     // ---- 0x4210cd ----
     const eax_a1 = sub_402cd0();        // 0x4210cd: call sub_402cd0; 0x4210d2: push eax
-    const eax_a2 = sub_403430(var_2c);  // 0x4210d3..0x4210d6: lea ecx,[ebp-0x2c]; call sub_403430; 0x4210db: push eax
+    const eax_a2 = var_2c.getValue();  // 0x4210d3..0x4210d6: lea ecx,[ebp-0x2c]; call sub_403430; 0x4210db: push eax
     const ecx_a = sub_402cd0();         // 0x4210dc..0x4210e1: call sub_402cd0; mov ecx, eax
     // 0x4210e3..0x4210e8: pop eax; xor edx, edx; div ecx (unsigned); mov ecx, eax
     const ecx_q = udiv32(eax_a2, ecx_a, 0x4210e6);
@@ -2328,9 +2328,9 @@ function bizTimerEvent1_42101f(esi: any) {
     // 0x421119..0x42111f: mov ecx, eax; movsx ecx, cx; pop eax; add eax, ecx
     const eax_D = (eax_B + lo16s(eax_r)) | 0;
     // 0x421121..0x42112a: push eax; lea ecx,[ebp-0x1c]; call sub_402cb0 (ret 4); push dword [eax]
-    const s1_b = sub_402cb0(var_1c, eax_D).field_0x0;
+    const s1_b = var_1c.setValue(eax_D).field_0x0;
     // 0x42112c..0x421133: lea ecx,[ebp-0x18]; push ecx; lea ecx,[ebp-0x28]; call sub_420a90 (ret 8)
-    sub_420a90(var_28, var_18, s1_b);
+    var_28.setValueAndCopyTo(var_18, s1_b);
     // 0x421138..0x421141: push dword [ebp-0x28]; push 1; push esi; ecx = [esi+8]; call sub_43af10 (ret 0xc)
     esi.field_0x8.scheduleEvent(esi, 1, var_28.field_0x0);
     return 1;                           // 0x421146: jmp 0x421011; mov eax, 1
@@ -2345,7 +2345,7 @@ function bizTimerEvent1_42101f(esi: any) {
   }
   // ---- 0x42116e ---- (same computation as 0x4210cd, with [ebp-0x14]/[ebp-0x10])
   const eax_n1 = sub_402cd0();          // 0x42116e: call sub_402cd0; 0x421173: push eax
-  const eax_n2 = sub_403430(var_2c);    // 0x421174..0x421177: lea ecx,[ebp-0x2c]; call sub_403430; 0x42117c: push eax
+  const eax_n2 = var_2c.getValue();    // 0x421174..0x421177: lea ecx,[ebp-0x2c]; call sub_403430; 0x42117c: push eax
   const ecx_n = sub_402cd0();           // 0x42117d..0x421182: call sub_402cd0; mov ecx, eax
   // 0x421184..0x421189: pop eax; xor edx, edx; div ecx (unsigned); mov ecx, eax
   const ecx_nq = udiv32(eax_n2, ecx_n, 0x421187);
@@ -2363,9 +2363,9 @@ function bizTimerEvent1_42101f(esi: any) {
   // 0x4211ba..0x4211c0: mov ecx, eax; movsx ecx, cx; pop eax; add eax, ecx
   const eax_nD = (eax_nB + lo16s(eax_nr)) | 0;
   // 0x4211c2..0x4211cb: push eax; lea ecx,[ebp-0x14]; call sub_402cb0 (ret 4); push dword [eax]
-  const s1_n = sub_402cb0(var_14, eax_nD).field_0x0;
+  const s1_n = var_14.setValue(eax_nD).field_0x0;
   // 0x4211cd..0x4211d4: lea ecx,[ebp-0x10]; push ecx; lea ecx,[ebp-0x28]; call sub_420a90 (ret 8)
-  sub_420a90(var_28, var_10, s1_n);
+  var_28.setValueAndCopyTo(var_10, s1_n);
   // 0x4211d9..0x4211e2: push dword [ebp-0x28]; push 1; push esi; ecx = [esi+8]; call sub_43af10 (ret 0xc)
   esi.field_0x8.scheduleEvent(esi, 1, var_28.field_0x0);
   return 1;                             // 0x4211e7: jmp 0x421011; mov eax, 1
@@ -2398,24 +2398,24 @@ function drawDamaged_422aac(esi: any, edi: any, arg3: any, arg4: any) {
   // 0x422aac..0x422ab5: ecx = [esi+0xd4]; imul 0x30; mov ecx, [ecx+0x47dde8]
   const t = ro_i32(0x47dde8 + Math.imul(esi.field_0xd4, 0x30));
   if (t === 4) {                                      // 0x422abb..0x422abe: cmp ecx, 4; je 0x422ad7
-    return sub_437780(edi, 0xd98, arg3, (arg4 + -0x1e) | 0, -1);   // 0x422ad7..0x422aea
+    return edi.drawSprite(0xd98, arg3, (arg4 + -0x1e) | 0, -1);   // 0x422ad7..0x422aea
   }
   if (t === 3) {                                      // 0x422ac0..0x422ac3: cmp ecx, 3; je 0x422950
-    return sub_437780(edi, 0xd9c, arg3, (arg4 + -0x1e) | 0, -1);   // 0x422950..0x422963
+    return edi.drawSprite(0xd9c, arg3, (arg4 + -0x1e) | 0, -1);   // 0x422950..0x422963
   }
   if (t === 7) {                                      // 0x422ac9..0x422acc: cmp ecx, 7; je 0x4229a7
-    return sub_437780(edi, 0xdac, arg3, (arg4 + -0x1e) | 0, -1);   // 0x4229a7..0x4229ba
+    return edi.drawSprite(0xdac, arg3, (arg4 + -0x1e) | 0, -1);   // 0x4229a7..0x4229ba
   }
   // 0x422ad2: jmp 0x422794; 0x422794..0x4227a9: ebx = table[+0xd4].+0x10 - 1; cmp ebx, 3; ja 0x4227cf (unsigned)
   const idx = (ro_i32(0x47ddd0 + Math.imul(esi.field_0xd4, 0x30)) - 1) | 0;
   if (ugt(idx, 3)) {
-    return sub_437780(edi, 0xd88, arg3, (arg4 + -0x1e) | 0, -1);   // 0x4227cf..0x4227e2
+    return edi.drawSprite(0xd88, arg3, (arg4 + -0x1e) | 0, -1);   // 0x4227cf..0x4227e2
   }
   // 0x4227ab: jmp [4*ebx + 0x480324]; table 0x480324 = {0x42298a, 0x42296d, 0x4227b2, 0x4229a7}
   switch (idx) {
-    case 0: return sub_437780(edi, 0xda8, arg3, (arg4 + -0x1e) | 0, -1);   // 0x42298a..0x42299d
-    case 1: return sub_437780(edi, 0xda4, arg3, (arg4 + -0x1e) | 0, -1);   // 0x42296d..0x422980
-    case 2: return sub_437780(edi, 0xda0, arg3, (arg4 + -0x1e) | 0, -1);   // 0x4227b2..0x4227c5
-    default: return sub_437780(edi, 0xdac, arg3, (arg4 + -0x1e) | 0, -1);  // case 3: 0x4229a7..0x4229ba
+    case 0: return edi.drawSprite(0xda8, arg3, (arg4 + -0x1e) | 0, -1);   // 0x42298a..0x42299d
+    case 1: return edi.drawSprite(0xda4, arg3, (arg4 + -0x1e) | 0, -1);   // 0x42296d..0x422980
+    case 2: return edi.drawSprite(0xda0, arg3, (arg4 + -0x1e) | 0, -1);   // 0x4227b2..0x4227c5
+    default: return edi.drawSprite(0xdac, arg3, (arg4 + -0x1e) | 0, -1);  // case 3: 0x4229a7..0x4229ba
   }
 }

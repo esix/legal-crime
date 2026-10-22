@@ -5,7 +5,7 @@
 import { G } from "../runtime/globals.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { lo16s } from "../runtime/mem.js";
-import { CRefItem, setClass, sub_467000 } from "./classes.ts";
+import { CRefItem, setClass } from "./classes.ts";
 import { sub_469210, sub_46956c, sub_46a378, sub_46af0c } from "./crt.js";
 // </imports>
 
@@ -87,7 +87,7 @@ export class CRefItem_48dda8 extends CRefItem {
       const a1 = lo16s(ebx.getMapWidth());            // 0x4482d0..0x4482db: call [edx+0x80]; cwde; push eax
       // 0x4482dc..0x4482df: mov ecx, [ebp-0x8]; push ecx
       // 0x4482e0..0x4482e9: push 0; push 0x24; mov ecx, 0x4a0cc0; call sub_467000 (string table, group 0x24, index 0)
-      const fmt = sub_467000(G.data_4a0cc0, 0x24, 0x0);
+      const fmt = G.data_4a0cc0.getString(0x24, 0x0);
       // 0x4482ee..0x4482f3: push eax; mov ecx, [ebp-0x4]; push ecx; call sprintf
       sub_46956c(var_4, fmt, var_8, a1, a2, a3);
       // 0x4482f8..0x448303: mov ecx, ebx; call [edx+0x84]; cwde; mov [esi+0x20c], eax

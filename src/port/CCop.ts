@@ -15,7 +15,7 @@
 import { G } from "../runtime/globals.js";
 import { hi16s, lo16s, localRef, pack16 } from "../runtime/mem.js";
 import { fcomSW, fromDouble, fromInt32 } from "../runtime/x87.js";
-import { CGameObject, CMobileObject, setClass, sub_437780, sub_467000 } from "./classes.ts";
+import { CGameObject, CMobileObject, setClass } from "./classes.ts";
 import { sub_408a92 } from "./free_407e51.js";
 import { sub_437760 } from "./free_433b20.js";
 // </imports>
@@ -232,7 +232,7 @@ export class CCop extends CMobileObject {
       // 0x423e48..0x423e4d: ecx = [ebp-4]; call [vt+0x68] (CCop slot +0x68 = sub_424030, no stack params)
       const eax_1 = this.getSpriteId();
       // 0x423e50..0x423e54: cwde; push eax; ecx = esi; call sub_437780 (ret 0x10; eax = its result)
-      return sub_437780(surface, lo16s(eax_1), 0x113, 0x1e8, -1);
+      return surface.drawSprite(lo16s(eax_1), 0x113, 0x1e8, -1);
     }
 
     // Port of sub_423e61 — PseudoC-result/sub_423e61.c; ghidra fcn.00423e61.c (absent); disasm 0x423e61
@@ -273,7 +273,7 @@ export class CCop extends CMobileObject {
     // Vtable slot +0x18 of 0x480858 (GetName); plain `ret`. _abi.json: params [ecx (Q1, unread)].
     getTypeName(): any {
       // 0x423fe3..0x423fec: push 0; push 0x20; ecx = 0x4a0cc0 (string table); call sub_467000 (ret 8)
-      return sub_467000(G.data_4a0cc0, 0x20, 0);   // eax = its result; 0x423ff2: ret
+      return G.data_4a0cc0.getString(0x20, 0);   // eax = its result; 0x423ff2: ret
     }
 
     // Port of sub_424000 — PseudoC-result/sub_424000.c; ghidra fcn.00424000.c (absent); disasm 0x424000

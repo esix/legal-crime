@@ -38,7 +38,7 @@ import { ro_f32, ro_i32, ro_u32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { cbyte, hi16s, hi16u, i16, i8, idiv32, irem32, lo16s, lo16u, localRef, pack16, rd16s, rd32, setHi16, setLo16, u16, ugt, wr16, wr32 } from "../runtime/mem.js";
 import { abs, add, fcomSW, fromDouble, fromInt32, sqrt, toDouble, toFloat32 } from "../runtime/x87.js";
-import { setClass, sub_402cb0, sub_403430, sub_4208f0, sub_420a90, sub_429870, sub_467000 } from "./classes.ts";
+import { setClass } from "./classes.ts";
 import { sub_404b90, sub_4691c0, sub_469380, sub_46956c, sub_469fd4, sub_46a378, sub_46a3a4, sub_46ae64, sub_46af0c, sub_46af58, sub_46afb4, sub_46b7c4, sub_46b8e8, sub_46c310, sub_46ca33, sub_46ca50 } from "./crt.js";
 import { sub_402d20 } from "./free_402d20.js";
 import { sub_408a70, sub_408b87, sub_408b92, sub_408ca0, sub_408d10 } from "./free_407e51.js";
@@ -295,12 +295,12 @@ export class CWorld {
             // 0x427d7d..0x427d84: lea eax, [ebp-0xc]; push eax; mov ecx, [ebp+0x8]; call 0x43c150 (ret 4, pops &var_c)
             const eax_2 = this.copyGameTimeTo(var_c);
             // 0x427d89..0x427d8b: mov ecx, eax; call 0x429870 (ret 4, pops &var_8 pushed at 0x427d7c)
-            const eax_3 = sub_429870(eax_2, var_8);
+            const eax_3 = eax_2.roundUpToNextPeriod(var_8);
             // 0x427d90: push dword [eax] (stays on the stack for sub_420b10, _abi.md §8 0x427dc3)
             const push_d90 = eax_3.field_0x0;
             const eax_4 = sub_416790();                      // 0x427d92: call 0x416790
             // 0x427d97..0x427d9b: push eax; lea ecx, [ebp-0x10]; call 0x402cb0 (ret 4)
-            const eax_5 = sub_402cb0(var_10, eax_4);
+            const eax_5 = var_10.setValue(eax_4);
             // 0x427da0: push dword [eax] (stays on the stack for sub_402d20, _abi.md §8 0x427db0)
             const push_da0 = eax_5.field_0x0;
             // 0x427da2..0x427da9: lea eax, [ebp-0x14]; push eax; mov ecx, [ebp-0x18]; call 0x4298b0 (ret 4)
@@ -308,7 +308,7 @@ export class CWorld {
             // 0x427dae..0x427db5: push dword [eax]; call 0x402d20; add esp, 8 (pops [eax] and push_da0)
             const eax_7 = sub_402d20(eax_6.field_0x0, push_da0);
             // 0x427db8..0x427dbc: push eax; lea ecx, [ebp-0x4]; call 0x402cb0 (ret 4)
-            const eax_8 = sub_402cb0(var_4, eax_7);
+            const eax_8 = var_4.setValue(eax_7);
             // 0x427dc1..0x427dc8: push dword [eax]; call 0x420b10; add esp, 8 (pops [eax] and push_d90)
             if (sub_420b10(eax_8.field_0x0, push_d90) !== 0) { // 0x427dcb: test eax, eax; jne 0x427ded
                 return 4;                                    // 0x427ded: mov eax, 4
@@ -930,7 +930,7 @@ export class CWorld {
                     const eax_2 = esi.getEventTime(var_14);
                     // 0x43ad29..0x43ad32: push dword [eax]; lea ecx, [ebp-0x10]; push ecx;
                     // mov ecx, [ebp-0xc]; call sub_420a90 (field_0x166 = event time)
-                    sub_420a90(this.field_0x166, var_10, eax_2.field_0x0);
+                    this.field_0x166.setValueAndCopyTo(var_10, eax_2.field_0x0);
                     const eax_3 = esi.getEventCode();  // 0x43ad37..0x43ad3e: mov ecx, esi; call sub_417600; push eax
                     const ecx_3 = esi.getEventTarget();  // 0x43ad3f..0x43ad41: mov ecx, esi; call sub_43c320
                     // 0x43ad46..0x43ad4a: mov ecx, eax; mov edx, [ecx]; call [edx+0x2c] (timer handler(code))
@@ -1239,7 +1239,7 @@ export class CWorld {
         const eax_1 = esi.copyGameTimeTo(var_8);
         // 0x43b31c..0x43b31e: mov ecx, eax; call sub_429870 (ret 4, pops the &var_4 pushed at 0x43b310;
         // *var_4 = next whole hour)
-        const eax_2 = sub_429870(eax_1, var_4);
+        const eax_2 = eax_1.roundUpToNextPeriod(var_4);
         // 0x43b323..0x43b32a: push dword [eax]; push 1; push ebx; mov ecx, esi; call sub_43af10
         const eax_3 = esi.scheduleEvent(command, 1, eax_2.field_0x0);
         // 0x43b32f..0x43b333: mov ecx, ebx; mov edx, [ebx]; call [edx+0x68]. Slot +0x68 returns "none"
@@ -1286,7 +1286,7 @@ export class CWorld {
                 // call sub_43c150 (ret 4, pops &var_8)
                 const eax_1 = this.copyGameTimeTo(var_8);
                 // 0x43b3bd..0x43b3bf: mov ecx, eax; call sub_429870 (ret 4, pops the &var_4 pushed at 0x43b3b1)
-                const eax_2 = sub_429870(eax_1, var_4);
+                const eax_2 = eax_1.roundUpToNextPeriod(var_4);
                 // 0x43b3c4..0x43b3cc: push dword [eax]; push esi; push [ebp-0xc]; mov ecx, ebx; call sub_43af10
                 this.scheduleEvent(var_c.get(), esi, eax_2.field_0x0);
             }
@@ -1382,12 +1382,12 @@ export class CWorld {
             if (this.getLocalPlayer() === player) {
                 // 0x43b6af..0x43b6b8: push 1; push 0x13; mov ecx, 0x4a0cc0; call sub_467000 (string 0x13/1)
                 // 0x43b6bd..0x43b6c6: push eax; push edi; push 2; call sub_408a70; add esp, 0xc (3 slots)
-                sub_408a70(2, edi, sub_467000(G.data_4a0cc0, 0x13, 1));
+                sub_408a70(2, edi, G.data_4a0cc0.getString(0x13, 1));
             } else {
                 // 0x43b6cb..0x43b6cf: mov ecx, ebx; mov edx, [ebx]; call [edx+0x74]; 0x43b6d2: push eax
                 const eax_name = player.vt74();
                 // 0x43b6d3..0x43b6dc: push 2; push 0x13; mov ecx, 0x4a0cc0; call sub_467000 (string 0x13/2)
-                const eax_fmt = sub_467000(G.data_4a0cc0, 0x13, 2);
+                const eax_fmt = G.data_4a0cc0.getString(0x13, 2);
                 // 0x43b6e1..0x43b6e9: push eax; lea ecx, [ebp-0x100]; push ecx; call sub_46956c (sprintf).
                 // Stack-sharing (_abi.md §8): the name pushed at 0x43b6d2 survived sub_467000 and is sprintf's 3rd slot.
                 sub_46956c(var_100, eax_fmt, eax_name);
@@ -1438,7 +1438,7 @@ export class CWorld {
                 if (lo16u(sub_408ca0(eax_88)) !== 0) {
                     // 0x43b87b..0x43b889: lea eax, [ebp-0x10]; push eax; mov ecx, [ebp-0x18]; call sub_43c150 (ret 4);
                     // mov ecx, eax; call sub_403430; 0x43b88e: push eax
-                    const eax_t = sub_403430(this.copyGameTimeTo(var_10));
+                    const eax_t = this.copyGameTimeTo(var_10).getValue();
                     // 0x43b88f..0x43b894: call sub_416790; imul ecx, eax, 0x384
                     const ecx_t = Math.imul(sub_416790(), 0x384);
                     // 0x43b89a..0x43b89d: pop eax; cmp eax, ecx; je 0x43b808
@@ -1449,7 +1449,7 @@ export class CWorld {
                 if (print) {
                     // 0x43b8a3..0x43b8ac: push 3; push 0x13; mov ecx, 0x4a0cc0; call sub_467000 (string 0x13/3)
                     // 0x43b8b1..0x43b8bc: push eax; push dword [ebp-0x14]; push 3; call sub_408a70; add esp, 0xc
-                    sub_408a70(3, var_14, sub_467000(G.data_4a0cc0, 0x13, 3));
+                    sub_408a70(3, var_14, G.data_4a0cc0.getString(0x13, 3));
                 }                           // 0x43b8bf: jmp 0x43b808
             }
             // 0x43b808..0x43b815: mov eax, [ebp-0x18]; mov dword [eax+0x16e], 0; mov dword [eax+0x17a], 0
@@ -1533,7 +1533,7 @@ export class CWorld {
         if (this.field_0x162.vt54() !== 0) {
             // 0x43b7ec..0x43b7f5: push 4; push 0x13; mov ecx, 0x4a0cc0; call sub_467000 (string 0x13/4)
             // 0x43b7fa..0x43b805: push eax; push dword [ebp-0x14]; push 3; call sub_408a70; add esp, 0xc
-            sub_408a70(3, var_14, sub_467000(G.data_4a0cc0, 0x13, 4));
+            sub_408a70(3, var_14, G.data_4a0cc0.getString(0x13, 4));
         }
         // 0x43b808..0x43b815: mov eax, [ebp-0x18]; mov dword [eax+0x16e], 0; mov dword [eax+0x17a], 0
         this.field_0x16e = 0;
@@ -1869,7 +1869,7 @@ export class CWorld {
         const eax_name = ebx_p.getName();
         // 0x43bf72: push 0x476950 (image cstr "«Чикаго, 1932: ..." in cp1251, reko 0x476950)
         // 0x43bf77..0x43bf80: push 5; push 0x13; mov ecx, 0x4a0cc0; call sub_467000 (string 0x13/5)
-        const eax_fmt = sub_467000(G.data_4a0cc0, 0x13, 5);
+        const eax_fmt = G.data_4a0cc0.getString(0x13, 5);
         // 0x43bf85..0x43bf8d: push eax; lea ecx, [ebp-0x104]; push ecx; call sub_46956c (sprintf).
         // Stack-sharing (_abi.md §8): 0x476950 (0x43bf72) and the name (0x43bf71) survived sub_467000 and are
         // sprintf's 3rd and 4th slots.
@@ -8530,7 +8530,7 @@ export class CWorld {
         // 0x43a10b..0x43a11a: push 0; push 0x414bc0; push 0x10; push 0x14; push &this[0x1a]; call sub_46b8e8
         // (cdecl; its 0x14 bytes are popped later at 0x43a1d1). 16 CObList, ctor sub_414bc0, no dtor.
         sub_46b8e8(this.field_0x1a, 0x14, 0x10, 0x414bc0, 0);
-        sub_4208f0(this.field_0x166);       // 0x43a11f..0x43a125: lea ecx, [ebx+0x166]; call sub_4208f0
+        this.field_0x166.clearValue();       // 0x43a11f..0x43a125: lea ecx, [ebx+0x166]; call sub_4208f0
         setClass(this, CWorld);            // 0x43a12a: mov dword [ebx], 0x48d2f0
         this.field_0xe = 0;                 // 0x43a130
         this.field_0x12 = 0;                // 0x43a137
@@ -8538,9 +8538,9 @@ export class CWorld {
         this.field_0x17e = 0;               // 0x43a144
         this.field_0x17a = 0;               // 0x43a14e
         // 0x43a158..0x43a15d: push 0; lea ecx, [ebp-0x14]; call sub_402cb0
-        const eax_1 = sub_402cb0(var_14, 0);
+        const eax_1 = var_14.setValue(0);
         // 0x43a162..0x43a16e: push dword [eax]; lea ecx, [ebp-0x10]; push ecx; lea ecx, [ebx+0x166]; call sub_420a90
-        sub_420a90(this.field_0x166, var_10, eax_1.field_0x0);
+        this.field_0x166.setValueAndCopyTo(var_10, eax_1.field_0x0);
         this.field_0x16a = 0x3e8;           // 0x43a173: mov dword [ebx+0x16a], 0x3e8
         this.field_0x182 = 0;               // 0x43a17d..0x43a17f: xor ecx, ecx; mov [ebx+0x182], ecx
         this.field_0x16e = 0;               // 0x43a185
@@ -8592,7 +8592,7 @@ export class CWorld {
         }
         this.field_0x172 = esi_2;           // 0x43a286
         // 0x43a28c..0x43a291: push 0; lea ecx, [ebp-0xc]; call sub_402cb0
-        const eax_2 = sub_402cb0(var_c, 0);
+        const eax_2 = var_c.setValue(0);
         // 0x43a296..0x43a2a2: push dword [eax]; push 1; push dword [ebx+0x172]; mov ecx, ebx; call sub_43af10 (ret 0xc)
         this.scheduleEvent(this.field_0x172, 1, eax_2.field_0x0);
         // 0x43a2a7..0x43a2af: mov ecx, [ebx+0x15a]; mov edx, [ecx]; call [edx+4] (no stack args)
@@ -8637,7 +8637,7 @@ export class CWorld {
         // 0x43a370..0x43a37f: push 0; push 0x414bc0; push 0x10; push 0x14; push &this[0x1a]; call sub_46b8e8
         // (cdecl; popped at 0x43a436)
         sub_46b8e8(this.field_0x1a, 0x14, 0x10, 0x414bc0, 0);
-        sub_4208f0(this.field_0x166);       // 0x43a384..0x43a38a: lea ecx, [ebx+0x166]; call sub_4208f0
+        this.field_0x166.clearValue();       // 0x43a384..0x43a38a: lea ecx, [ebx+0x166]; call sub_4208f0
         setClass(this, CWorld);            // 0x43a38f: mov dword [ebx], 0x48d2f0
         this.field_0xe = 0;                 // 0x43a395
         this.field_0x12 = 0;                // 0x43a39c
@@ -8645,9 +8645,9 @@ export class CWorld {
         this.field_0x17e = 0;               // 0x43a3a9
         this.field_0x17a = 0;               // 0x43a3b3
         // 0x43a3bd..0x43a3c2: push 0; lea ecx, [ebp-0x10]; call sub_402cb0
-        const eax_1 = sub_402cb0(var_10, 0);
+        const eax_1 = var_10.setValue(0);
         // 0x43a3c7..0x43a3d3: push dword [eax]; lea ecx, [ebp-0xc]; push ecx; lea ecx, [ebx+0x166]; call sub_420a90
-        sub_420a90(this.field_0x166, var_c, eax_1.field_0x0);
+        this.field_0x166.setValueAndCopyTo(var_c, eax_1.field_0x0);
         this.field_0x16a = 0x3e8;           // 0x43a3d8: mov dword [ebx+0x16a], 0x3e8
         this.field_0x182 = 0;               // 0x43a3e2..0x43a3e4: xor ecx, ecx; mov [ebx+0x182], ecx
         this.field_0x16e = 0;               // 0x43a3ea
@@ -8699,7 +8699,7 @@ export class CWorld {
         }
         this.field_0x172 = esi_2;           // 0x43a4eb
         // 0x43a4f1..0x43a4f6: push 0; lea ecx, [ebp-0x8]; call sub_402cb0
-        const eax_2 = sub_402cb0(var_8, 0);
+        const eax_2 = var_8.setValue(0);
         // 0x43a4fb..0x43a507: push dword [eax]; push 1; push dword [ebx+0x172]; mov ecx, ebx; call sub_43af10 (ret 0xc)
         this.scheduleEvent(this.field_0x172, 1, eax_2.field_0x0);
         // 0x43a50c..0x43a514: mov ecx, [ebx+0x15a]; mov edx, [ecx]; call [edx+4] (no stack args)
@@ -8740,7 +8740,7 @@ export class CWorld {
         // 0x43a5b1..0x43a5c0: push 0; push 0x414bc0; push 0x10; push 0x14; push &this[0x1a]; call sub_46b8e8
         // (cdecl; popped at 0x43a674)
         sub_46b8e8(this.field_0x1a, 0x14, 0x10, 0x414bc0, 0);
-        sub_4208f0(this.field_0x166);       // 0x43a5c5..0x43a5cb: lea ecx, [ebx+0x166]; call sub_4208f0
+        this.field_0x166.clearValue();       // 0x43a5c5..0x43a5cb: lea ecx, [ebx+0x166]; call sub_4208f0
         setClass(this, CWorld);            // 0x43a5d0: mov dword [ebx], 0x48d2f0
         this.field_0xe = 0;                 // 0x43a5d6
         this.field_0x12 = 0;                // 0x43a5dd
@@ -8748,9 +8748,9 @@ export class CWorld {
         this.field_0x17e = 0;               // 0x43a5ea
         this.field_0x17a = 0;               // 0x43a5f4
         // 0x43a5fe..0x43a603: push 0; lea ecx, [ebp-0xc]; call sub_402cb0
-        const eax_1 = sub_402cb0(var_c, 0);
+        const eax_1 = var_c.setValue(0);
         // 0x43a608..0x43a614: push dword [eax]; lea ecx, [ebp-0x8]; push ecx; lea ecx, [ebx+0x166]; call sub_420a90
-        sub_420a90(this.field_0x166, var_8, eax_1.field_0x0);
+        this.field_0x166.setValueAndCopyTo(var_8, eax_1.field_0x0);
         this.field_0x16a = 0x3e8;           // 0x43a619: mov dword [ebx+0x16a], 0x3e8
         this.field_0x182 = arg2 | 0;        // 0x43a623..0x43a626: mov ecx, [ebp+8]; mov [ebx+0x182], ecx
         this.field_0x16e = 0;               // 0x43a62c..0x43a62e: xor ecx, ecx; mov [ebx+0x16e], ecx
@@ -8801,7 +8801,7 @@ export class CWorld {
         }
         this.field_0x172 = esi_2;           // 0x43a729
         // 0x43a72f..0x43a734: push 0; lea ecx, [ebp-0x4]; call sub_402cb0
-        const eax_2 = sub_402cb0(var_4, 0);
+        const eax_2 = var_4.setValue(0);
         // 0x43a739..0x43a745: push dword [eax]; push 1; push dword [ebx+0x172]; mov ecx, ebx; call sub_43af10 (ret 0xc)
         this.scheduleEvent(this.field_0x172, 1, eax_2.field_0x0);
         // 0x43a74a..0x43a752: mov ecx, [ebx+0x15a]; mov edx, [ecx]; call [edx+4] (no stack args)
@@ -8924,7 +8924,7 @@ export function sub_43b5d8(arg1: any) {
     // 0x43b5f1..0x43b5f4: push eax; mov ecx, ebx; call sub_43b271 (ret 8: pops eax and the 0x1000 of 0x43b5e5)
     ebx.invokeNotifyCallback(eax_1, 0x1000);
     // 0x43b5f9..0x43b602: push 0; push 0x13; mov ecx, 0x4a0cc0; call sub_467000 (string table)
-    const eax_2 = sub_467000(G.data_4a0cc0, 0x13, 0);
+    const eax_2 = G.data_4a0cc0.getString(0x13, 0);
     // 0x43b607..0x43b60b: push eax; push esi; push 2; call sub_408a70 (cdecl; 3 slots popped by the
     // add esp, 0xc at 0x43b61f)
     sub_408a70(2, esi, eax_2);
@@ -8948,7 +8948,7 @@ export function sub_43b626(arg1: any, arg2: any) {
 
     // 0x43b64f..0x43b65a: call sub_416790; imul eax, eax, 0x384; push eax
     const eax_1 = Math.imul(sub_416790(), 0x384);
-    const eax_2 = sub_402cb0(var_4, eax_1); // 0x43b65b..0x43b65e: lea ecx, [ebp-0x4]; call sub_402cb0
+    const eax_2 = var_4.setValue(eax_1); // 0x43b65b..0x43b65e: lea ecx, [ebp-0x4]; call sub_402cb0
     // 0x43b663..0x43b66b: push dword [eax]; push 1; push ebx; mov ecx, [ebp-0x8]; call sub_43af10
     return var_8.scheduleEvent(ebx, 1, eax_2.field_0x0);
 }
@@ -9053,7 +9053,7 @@ export function sub_43c052(arg1: any, arg2: any, arg3: any) {
         // 0x43c093..0x43c09a: mov ecx, ebx; call [edx+0x74]; push eax
         const eax_name = ebx.vt74();
         // 0x43c09b..0x43c0a4: push 6; push 0x13; mov ecx, 0x4a0cc0; call sub_467000 (string 0x13/6)
-        const eax_fmt = sub_467000(G.data_4a0cc0, 0x13, 6);
+        const eax_fmt = G.data_4a0cc0.getString(0x13, 6);
         // 0x43c0a9..0x43c0b1: push eax; lea ecx, [ebp-0x200]; push ecx; call sub_46956c (sprintf).
         // Stack-sharing (_abi.md §8): the name pushed at 0x43c09a is sprintf's 3rd slot.
         sub_46956c(var_200, eax_fmt, eax_name);
@@ -9063,7 +9063,7 @@ export function sub_43c052(arg1: any, arg2: any, arg3: any) {
         // 0x43c0ca..0x43c0d1: mov ecx, ebx; call [edx+0x74]; push eax
         const eax_name = ebx.vt74();
         // 0x43c0d2..0x43c0db: push 7; push 0x13; mov ecx, 0x4a0cc0; call sub_467000 (string 0x13/7)
-        const eax_fmt = sub_467000(G.data_4a0cc0, 0x13, 7);
+        const eax_fmt = G.data_4a0cc0.getString(0x13, 7);
         // 0x43c0e0..0x43c0e8: push eax; lea ecx, [ebp-0x100]; push ecx; call sub_46956c (sprintf).
         // Stack-sharing (_abi.md §8): the name pushed at 0x43c0d1 is sprintf's 3rd slot.
         sub_46956c(var_100, eax_fmt, eax_name);

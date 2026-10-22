@@ -5,7 +5,7 @@
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { lo16s } from "../runtime/mem.js";
-import { CNetMsgBase, setClass, sub_414d80 } from "./classes.ts";
+import { CNetMsgBase, setClass } from "./classes.ts";
 // </imports>
 
 // vtable 0x49140c
@@ -38,7 +38,7 @@ export class CNetMsg_49140c extends CNetMsgBase {
           return 0;                                     // 0x463fe7..0x463fed: xor eax, eax; ret 0x4
         }
         // 0x463fc9..0x463fcc: lea ecx, [esi+0x4]; call sub_414d80 (the CObList's embedded CList)
-        const ax = sub_414d80(esi.field_0x4);
+        const ax = esi.field_0x4.getCount();
         // 0x463fd1..0x463fd9: mov ecx, 1; cmp ax, cx; jle 0x463fe7 (signed word)
         if (lo16s(ax) <= 0x1) {
           return 0;                                     // 0x463fe7..0x463fed: xor eax, eax; ret 0x4

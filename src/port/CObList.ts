@@ -3,7 +3,7 @@
 // whose field_0x8 holds the user pointer. Only ever embedded (e.g. CWorld+0x1a ×16).
 // <imports>
 import { zeroInit } from "../runtime/layouts.js";
-import { setClass, sub_41f2b0, sub_41f2c7, sub_41f3c2, sub_41f3e0, sub_41f670 } from "./classes.ts";
+import { setClass } from "./classes.ts";
 import { sub_4691c0, sub_46a378, sub_46af0c } from "./crt.js";
 // </imports>
 
@@ -16,7 +16,7 @@ export class CObList {
     /** Move cursor by CList op (3 current, 4 first, 5 next); return wrapped pointer or 0 */
     seek(op: any, unused: any): any {
         // 0x4169b9..0x4169c2: push dword [ebp+8]; ecx = this + 4; call sub_41f3c2
-        const eax = sub_41f3c2(this.field_0x4, op);
+        const eax = this.field_0x4.navigate(op);
         const var_4 = eax;                  // 0x4169c9: mov [ebp-4], eax
         if (!eax) {                         // 0x4169c7 / 0x4169cc: test eax, eax; jne 0x4169d6
             return 0;                       // 0x4169ce: xor eax, eax; ret 8
@@ -34,7 +34,7 @@ export class CObList {
             ebx = ebx.initRefItem4777f8(item);    // 0x4169fc..0x416a06: push dword [ebp+0xc]; mov ecx, ebx; call sub_417650; mov ebx, eax
         }
         // 0x416a08..0x416a12: push ebx; push dword [ebp+8]; ecx = [ebp-4] + 4; call sub_41f3e0
-        return sub_41f3e0(this.field_0x4, mode, ebx);
+        return this.field_0x4.insertItem(mode, ebx);
     }
 
     // Port of sub_416a20 — PseudoC-result/sub_416a20.c; ghidra (absent); disasm 0x416a20
@@ -64,8 +64,8 @@ export class CObList {
     /** Unlink the cursor element and delete its wrapper */
     removeCurrent(): any {
         const var_4 = this.field_0x4;       // 0x416a6e..0x416a74: ecx = [ebp-8] + 4; mov [ebp-4], ecx
-        const ebx = sub_41f3c2(var_4, 3);   // 0x416a6c / 0x416a77..0x416a7c: push 3; call sub_41f3c2; mov ebx, eax
-        let eax: any = sub_41f670(var_4);        // 0x416a7e..0x416a81: mov ecx, [ebp-4]; call sub_41f670 (remove cursor)
+        const ebx = var_4.navigate(3);   // 0x416a6c / 0x416a77..0x416a7c: push 3; call sub_41f3c2; mov ebx, eax
+        let eax: any = var_4.removeCurrent();        // 0x416a7e..0x416a81: mov ecx, [ebp-4]; call sub_41f670 (remove cursor)
         // UNVERIFIED: if the CList is empty (word +0xc == 0) sub_41f670 never writes eax (0x41f679..0x41f67e -> 0x41f6f5;
         // JS: undefined); the original's eax is then still the sub_41f3c2 result (= ebx, 0x416a7c), so when ebx == 0 the
         // original returns 0 where the port returns undefined (§7a "none" representation). Callers using this result must be marked.
@@ -80,7 +80,7 @@ export class CObList {
     /** Deleting destructor: frees the embedded list and deletes this if flags bit 0 set. */
     destroyList(flags: any): any {
         setClass(this, CObList);        // 0x414c4a: mov dword [ebx], 0x475910
-        sub_41f2c7(this.field_0x4);     // 0x414c50..0x414c53: lea ecx, [ebx+4]; call sub_41f2c7 (CList destroy)
+        this.field_0x4.destroyList();     // 0x414c50..0x414c53: lea ecx, [ebx+4]; call sub_41f2c7 (CList destroy)
         if ((flags & 0x1) !== 0) {       // 0x414c58..0x414c5c: test byte [ebp+8], 1; je 0x414c67
             sub_46af0c(this);           // 0x414c5e..0x414c64: push ebx; call sub_46af0c (operator delete); add esp, 4
         }
@@ -117,7 +117,7 @@ export class CObList {
     // Ctor (fastcall, ecx = this), plain ret. Returns this.
     /** Constructor (CObList). */
     initObList(): any {
-        sub_41f2b0(this.field_0x4);         // 0x414bc6..0x414bc9: lea ecx, [ebx+4]; call sub_41f2b0 (CList init)
+        this.field_0x4.initList();         // 0x414bc6..0x414bc9: lea ecx, [ebx+4]; call sub_41f2b0 (CList init)
         setClass(this, CObList);            // 0x414bce: mov dword [ebx], 0x475910
         return this;                        // 0x414bd4: mov eax, ebx
     }

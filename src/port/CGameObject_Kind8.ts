@@ -5,7 +5,7 @@
 // <imports>
 import { zeroInit } from "../runtime/layouts.js";
 import { lo16s } from "../runtime/mem.js";
-import { CGameObject, setClass, sub_429870 } from "./classes.ts";
+import { CGameObject, setClass } from "./classes.ts";
 import { sub_46a378, sub_46af0c } from "./crt.js";
 import { sub_408b87, sub_408cd4 } from "./free_407e51.js";
 // </imports>
@@ -23,7 +23,7 @@ export class CGameObject_Kind8 extends CGameObject {
       // ([ebp-0x4] = &this->field_0x8, only dereferenced below)
       const eax_1 = this.field_0x8.copyGameTimeTo(var_8); // 0x436fc0: call sub_43c150 (ret 4, pops &var_8)
       // 0x436fc5..0x436fc7: mov ecx, eax; call sub_429870 (ret 4, pops &var_c pushed at 0x436fb3); result unused
-      sub_429870(eax_1, var_c);
+      eax_1.roundUpToNextPeriod(var_c);
       this.field_0x10 = sub_408b87() | 0;      // 0x436fcc..0x436fd1: call sub_408b87; mov [ebx+0x10], eax
       this.field_0x14 = 0;                     // 0x436fd4..0x436fd6: xor eax, eax; mov [ebx+0x14], eax
       this.field_0x18 = 0;                     // 0x436fd9: mov [ebx+0x18], eax
@@ -111,7 +111,7 @@ export class CGameObject_Kind8 extends CGameObject {
           // call sub_43c150 (ret 4, pops &var_10)
           const eax_2 = this.field_0x8.copyGameTimeTo(var_10);
           // 0x437156..0x437158: mov ecx, eax; call sub_429870 (ret 4, pops &var_14 pushed at 0x437147); result unused
-          sub_429870(eax_2, var_14);
+          eax_2.roundUpToNextPeriod(var_14);
           this.field_0x10 = sub_408b87() | 0;  // 0x43715d..0x437162: call sub_408b87; mov [ebx+0x10], eax
           // 0x437165..0x437170: push dword [ebp-0x14]; push 0x2; push ebx; mov eax, [ebp-0x8]; mov ecx, [eax];
           // call sub_43af10 (ret 0xc); result unused

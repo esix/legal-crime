@@ -20,7 +20,6 @@ import { zeroInit } from "../runtime/layouts.js";
 import { cbyte, hi16s, lo16s, localRef, rd16u, rd32, sbyteN, udiv32, ult, unported } from "../runtime/mem.js";
 import { CreateCompatibleDC, DeleteDC, DeleteObject, FindResourceA, GetObjectA, GetPixel, LoadResource, LockResource, OutputDebugStringA, SelectObject, SetPixel, StretchBlt, _lclose, _lopen, _lread } from "../runtime/win32.js";
 import { add, sqrt } from "../runtime/x87.js";
-import { sub_402cb0 } from "./classes.ts";
 import { sub_469170, sub_469380, sub_46950c, sub_469eda, sub_469fd4, sub_46ae64, sub_46b1ec, sub_46b24c, sub_46b37c, sub_46b418, sub_46b5c0, sub_46b768 } from "./crt.js";
 import { sub_408a60 } from "./free_402d20.js";
 // </imports>
@@ -59,7 +58,7 @@ export function sub_402ce0(arg1, s0) {
     const d = sub_402ca0();                  // 0x402cf3: call 0x402ca0; 0x402cf8: mov ecx, eax
     const q = udiv32(v, d, 0x402cfd);       // 0x402cfa..0x402cfd: pop eax; xor edx,edx; div ecx (unsigned)
     const prod = Math.imul(t0, q) >>> 0;     // 0x402cff..0x402d02: mov ecx,eax; pop eax; mul ecx (low 32 bits)
-    return sub_402cb0(s0, prod);             // 0x402d04..0x402d08: push eax; mov ecx,[ebp+8]; call 0x402cb0 (returns its eax)
+    return s0.setValue(prod);             // 0x402d04..0x402d08: push eax; mov ecx,[ebp+8]; call 0x402cb0 (returns its eax)
 }
 
 // Port of sub_402d30 — PseudoC-result/sub_402d30.c; ghidra fcn.00402d30.c; disasm 0x402d30
@@ -71,7 +70,7 @@ export function sub_402d30(arg1, s0) {
     let q = udiv32(v, d, 0x402d4d);         // 0x402d4a..0x402d4d: pop eax; xor edx,edx; div ecx (unsigned)
     q = (q + 1) | 0;                         // 0x402d4f..0x402d51: mov ecx,eax; inc ecx
     const prod = Math.imul(t0, q) >>> 0;     // 0x402d52..0x402d53: pop eax; mul ecx (low 32 bits)
-    return sub_402cb0(s0, prod);             // 0x402d55..0x402d59: push eax; mov ecx,[ebp+8]; call 0x402cb0
+    return s0.setValue(prod);             // 0x402d55..0x402d59: push eax; mov ecx,[ebp+8]; call 0x402cb0
 }
 
 // Port of sub_403165 — PseudoC-result/sub_403165.c; ghidra fcn.00403165.c; disasm 0x403165

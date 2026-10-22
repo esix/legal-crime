@@ -7,7 +7,7 @@
 import { G } from "../runtime/globals.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { GetTextExtentPoint32A, SelectObject } from "../runtime/win32.js";
-import { CRefItem, setClass, sub_41ab73 } from "./classes.ts";
+import { CRefItem, setClass } from "./classes.ts";
 import { sub_469210, sub_469274, sub_46af0c } from "./crt.js";
 // </imports>
 
@@ -53,7 +53,7 @@ export class CRefItem_48e4bc extends CRefItem {
         // 0x45f5f6..0x45f5fd: push [ebp+0x8]; lea eax, [esi+0x8]; push eax; call strcpy (add esp, 8 @0x45f626)
         // UNVERIFIED (X8): original can overflow field_0x8 (char[0x100]) here; no length check.
         sub_469210(this.field_0x8, s0);
-        const eax_font = sub_41ab73(G.data_477994, 0x1);    // 0x45f602..0x45f60a: push 0x1; mov ecx, [0x477994]; call sub_41ab73
+        const eax_font = G.data_477994.getFont(0x1);    // 0x45f602..0x45f60a: push 0x1; mov ecx, [0x477994]; call sub_41ab73
         const var_1c = SelectObject(s1, eax_font);          // 0x45f60f..0x45f619: push eax; push [ebp+0xc]; call [0x401f70] SelectObject; mov [ebp-0x1c], eax
         const eax = 0;                                      // 0x45f61c: xor eax, eax
         this.field_0x130 = eax;                              // 0x45f61e..0x45f624: lea ecx, [esi+0x130]; mov [ecx], eax

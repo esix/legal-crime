@@ -21,9 +21,8 @@
 import { G } from "../runtime/globals.js";
 import { ro_u8 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
-import { cadd, cbyte, csbyte, fieldPtr, i16, rd16u, wr16 } from "../runtime/mem.js";
-import { GlobalAlloc, GlobalFree, Ordinal_WSOCK32_111, Ordinal_WSOCK32_13, Ordinal_WSOCK32_16, Ordinal_WSOCK32_19, Ordinal_WSOCK32_2, Ordinal_WSOCK32_23, Ordinal_WSOCK32_3, Ordinal_WSOCK32_52, Ordinal_WSOCK32_57, Ordinal_WSOCK32_9, mmioAscend, mmioClose, mmioDescend, mmioOpenA, mmioRead, mmioSeek } from "../runtime/win32.js";
-import { sub_408dd0, sub_40a118, sub_414683, sub_414d80, sub_41ab62 } from "./classes.ts";
+import { cadd, cbyte, csbyte, fieldPtr, i16 } from "../runtime/mem.js";
+import { Ordinal_WSOCK32_111, Ordinal_WSOCK32_13, Ordinal_WSOCK32_16, Ordinal_WSOCK32_19, Ordinal_WSOCK32_2, Ordinal_WSOCK32_23, Ordinal_WSOCK32_3, Ordinal_WSOCK32_52, Ordinal_WSOCK32_57, Ordinal_WSOCK32_9, mmioDescend, mmioSeek } from "../runtime/win32.js";
 import { sub_469274, sub_469380, sub_46950c, sub_46ae64, sub_46af58 } from "./crt.js";
 import { sub_433af0 } from "./free_42ff42.js";
 // </imports>
@@ -236,7 +235,7 @@ export function sub_436c70(ecx) {
 // Returns the CList count (sub_414d80, ax) sign-extended.
 export function sub_436c90(ecx) {
     // 0x436c94..0x436c9a: mov [ebp-0x4], ecx; mov ecx, [ebp-0x4]; call 0x414d80
-    return i16(sub_414d80(ecx));                        // 0x436c9f: cwde; 0x436ca3: ret
+    return i16(ecx.getCount());                        // 0x436c9f: cwde; 0x436ca3: ret
 }
 
 // Port of sub_436cd0 — PseudoC-result/sub_436cd0.c; ghidra fcn.00436cd0.c; disasm 0x436cd0
@@ -245,7 +244,7 @@ export function sub_436c90(ecx) {
 // is held as field_0x0, so every JS caller passes `field_0xe4.field_0x0`.
 export function sub_436cd0(ecx) {
     // 0x436cd4..0x436cda: mov [ebp-0x4], ecx; mov ecx, [ebp-0x4]; call 0x414d80
-    return i16(sub_414d80(ecx));                        // 0x436cdf: cwde; 0x436ce3: ret
+    return i16(ecx.getCount());                        // 0x436cdf: cwde; 0x436ce3: ret
 }
 
 // Port of sub_436cf0 — PseudoC-result/sub_436cf0.c; ghidra fcn.00436cf0.c; disasm 0x436cf0
@@ -253,7 +252,7 @@ export function sub_436cd0(ecx) {
 // &obj+0x128 @0x45e35d).
 export function sub_436cf0(ecx) {
     // 0x436cf4..0x436cfa: mov [ebp-0x4], ecx; mov ecx, [ebp-0x4]; call 0x414d80
-    return i16(sub_414d80(ecx));                        // 0x436cff: cwde; 0x436d03: ret
+    return i16(ecx.getCount());                        // 0x436cff: cwde; 0x436d03: ret
 }
 
 // Port of sub_436d10 — PseudoC-result/sub_436d10.c; ghidra fcn.00436d10.c; disasm 0x436d10
@@ -440,8 +439,8 @@ export function sub_437390(s0, s1) {
 export function sub_437760(s0) {
     // 0x437763: push dword [ebp+8]
     // 0x437766..0x43776c: mov ecx, [0x477994]; call 0x408dd0
-    const eax = sub_408dd0(G.data_477994);
-    sub_40a118(eax, s0);                                // 0x437771..0x437773: mov ecx, eax; call 0x40a118 (pops s0)
+    const eax = G.data_477994.getGameScreen();
+    eax.clearHudButton(s0);                                // 0x437771..0x437773: mov ecx, eax; call 0x40a118 (pops s0)
     return; // eax not set: original returns caller's stale eax (_abi.json: returns none)
 }
 
@@ -452,7 +451,7 @@ export function sub_437760(s0) {
 // s3 srcRect, 0x11 = DDBLTFAST_SRCCOLORKEY | DDBLTFAST_WAIT). Returns BltFast's HRESULT.
 export function sub_4378e6(s0, s1, s2, s3) {
     // 0x4378ea..0x4378f5: push 0x11; push dword [ebp+0x14]; push dword [ebp+0x10]; push dword [ebp+0xc]; push dword [ebp+8]
-    const ebx = sub_41ab62(G.data_477994);              // 0x4378f8..0x437903: mov ecx, [0x477994]; call 0x41ab62; mov ebx, eax
+    const ebx = G.data_477994.getBackBuffer();              // 0x4378f8..0x437903: mov ecx, [0x477994]; call 0x41ab62; mov ebx, eax
     // 0x437905..0x437908: push ebx; mov eax, [ebx]; call dword [eax+0x1c] (BltFast)
     return ebx.vt1c(s0, s1, s2, s3, 0x11); // 0x43790d: ret 0x10
 }
@@ -462,124 +461,14 @@ export function sub_4378e6(s0, s1, s2, s3) {
 // sub_408dd0 (0 slots) and are consumed by sub_414683 (ret 0x14).
 export function sub_4383b0(s0, s1, s2, s3, s4) {
     // 0x4383b3..0x4383bf: push dword [ebp+0x18]; push [ebp+0x14]; push [ebp+0x10]; push [ebp+0xc]; push [ebp+8]
-    const eax = sub_408dd0(G.data_477994);              // 0x4383c2..0x4383c8: mov ecx, [0x477994]; call 0x408dd0
-    sub_414683(eax, s0, s1, s2, s3, s4);                // 0x4383cd..0x4383cf: mov ecx, eax; call 0x414683 (pops 5 slots)
+    const eax = G.data_477994.getGameScreen();              // 0x4383c2..0x4383c8: mov ecx, [0x477994]; call 0x408dd0
+    eax.setHudButton(s0, s1, s2, s3, s4);                // 0x4383cd..0x4383cf: mov ecx, eax; call 0x414683 (pops 5 slots)
     return; // eax not set: original returns caller's stale eax (_abi.json: returns none)
 }
 
 // ===================================================================================
 // RIFF/WAVE file helpers (DirectX SDK wave.c style)
 // ===================================================================================
-
-// Port of sub_439830 — PseudoC-result/sub_439830.c; ghidra fcn.00439830.c; disasm 0x439830
-// cdecl (plain ret): s0 = file name, s1 = HMMIO* (ref, out), s2 = WAVEFORMATEX** (ref, out), s3 = MMCKINFO* (RIFF
-// parent chunk, filled by mmioDescend). WaveOpenFile: opens the file, checks RIFF/WAVE, reads the 'fmt ' chunk
-// into a GlobalAlloc'd WAVEFORMATEX (cbExtra + 0x12 bytes) and ascends out of it.
-// Returns 0 on success, an MMIO error, or 0xe100 (open failed) / 0xe101 (bad format) / 0xe102 (short read) /
-// 0xe000 (alloc failed). On failure the block is freed and *s2 = 0, the file closed and *s1 = 0.
-export function sub_439830(s0, s1, s2, s3) {
-    const var_28 = zeroInit({}, 'MMCKINFO');            // [ebp-0x28] ckIn MMCKINFO (0x14 bytes, -0x28..-0x15)
-    const var_14 = new Uint8Array(0x10);                // [ebp-0x14] PCMWAVEFORMAT (0x10 bytes, filled by mmioRead) (§12c)
-    const var_4 = new Uint8Array(2);                    // [ebp-0x4] word cbExtraAlloc (filled by mmioRead @0x43998d) (§12c)
-    const esi = s2;                                     // 0x439839: mov esi, dword [ebp+0x10]
-    esi.set(0);                                         // 0x43983c..0x43983e: xor ecx, ecx; mov [esi], ecx
-    // 0x439840..0x439849: push 0x10000 (MMIO_ALLOCBUF); push ecx (0); push dword [ebp+8]; call [0x401d80] (mmioOpenA)
-    let ebx = mmioOpenA(s0, 0, 0x10000);
-    let edi;
-    // `fail` selects the 0x43985a error tail; otherwise control reaches 0x43987c directly.
-    let fail = true;
-    if (ebx === 0) {                                    // 0x439851: test ebx, ebx; jne 0x43988a
-        edi = 0xe100;                                   // 0x439855: mov edi, 0xe100
-    } else {
-        // 0x43988a..0x439892: push 0; push 0; push dword [ebp+0x14]; push ebx; call [0x401d94] (mmioDescend)
-        edi = mmioDescend(ebx, s3, 0, 0);
-        if (edi === 0) {                                // 0x43989a: test edi, edi; jne 0x43985a
-            // 0x43989e..0x4398b4: mov ecx, [ebp+0x14]; cmp dword [ecx], 0x46464952 ('RIFF'); jne 0x439956;
-            // cmp dword [ecx+8], 0x45564157 ('WAVE'); jne 0x439956
-            if ((s3.field_0x0 >>> 0) !== 0x46464952 || (s3.field_0x8 >>> 0) !== 0x45564157) {
-                edi = 0xe101;                           // 0x439956: mov edi, 0xe101; jmp 0x43985a
-            } else {
-                var_28.field_0x0 = 0x20746d66;          // 0x4398ba: mov dword [ebp-0x28], 0x20746d66 ('fmt ')
-                // 0x4398c1..0x4398c9: push 0x10 (MMIO_FINDCHUNK); push ecx (s3); lea ecx, [ebp-0x28]; push ecx; push ebx;
-                // call [0x401d94] (mmioDescend)
-                edi = mmioDescend(ebx, var_28, s3, 0x10);
-                if (edi === 0) {                        // 0x4398d1: test edi, edi; jne 0x43985a
-                    if ((var_28.field_0x4 >>> 0) < 0x10) {  // 0x4398d5: cmp dword [ebp-0x24], 0x10; jb 0x439956 (unsigned)
-                        edi = 0xe101;                   // 0x439956: mov edi, 0xe101
-                    } else {
-                        // 0x4398db..0x4398e2: push 0x10; lea ecx, [ebp-0x14]; push ecx; push ebx; call [0x401d9c] (mmioRead)
-                        let eax = mmioRead(ebx, var_14, 0x10);
-                        let haveExtra = false;
-                        if (eax !== 0x10) {             // 0x4398e8..0x4398ef: mov ecx, 0x10; cmp eax, ecx; jne 0x4399a0
-                            edi = 0xe102;               // 0x4399a0: mov edi, 0xe102; jmp 0x43985a
-                        } else if (rd16u(var_14, 0) !== 0x1) {  // 0x4398f5: cmp word [ebp-0x14], 1; jne 0x439986
-                            // 0x439986..0x43998d: push 2; lea ecx, [ebp-0x4]; push ecx; push ebx; call [0x401d9c] (mmioRead)
-                            eax = mmioRead(ebx, var_4, 2);
-                            if (eax === 0x2) {          // 0x439993..0x43999a: mov ecx, 2; cmp eax, ecx; je 0x439906
-                                haveExtra = true;
-                            } else {
-                                edi = 0xe102;           // 0x4399a0: mov edi, 0xe102
-                            }
-                        } else {
-                            wr16(var_4, 0, 0);          // 0x439900: mov word [ebp-0x4], 0
-                            haveExtra = true;
-                        }
-                        if (haveExtra) {
-                            // 0x439906..0x439910: movzx ecx, word [ebp-0x4]; add ecx, 0x12; push ecx; push 0 (GMEM_FIXED);
-                            // call [0x401eec] (GlobalAlloc)
-                            // GlobalAlloc host shim (src/host/kernel32.js): GMEM_FIXED (uFlags 0) returns a raw byte
-                            // buffer (Uint8Array, §12c), accessed by byte offset by the WAVEFORMATEX readers. On the success
-                            // path every byte is written (memmove 0x10 @0x439923, cbSize @0x43992e, mmioRead of the cbSize
-                            // extra bytes @0x439948, checked at 0x43994e), so the zero fill is never observed.
-                            eax = GlobalAlloc(0, (rd16u(var_4, 0) + 0x12) | 0);
-                            esi.set(eax);               // 0x439916: mov [esi], eax
-                            if (!eax) {                 // 0x439918: test eax, eax; je 0x43997c
-                                edi = 0xe000;           // 0x43997c: mov edi, 0xe000; jmp 0x43985a
-                            } else {
-                                // 0x43991c..0x439923: push 0x10; lea ecx, [ebp-0x14]; push ecx; push eax; call 0x469380 (memmove)
-                                sub_469380(eax, var_14, 0x10);
-                                // 0x439928..0x43992e: mov cx, word [ebp-0x4]; mov edx, [esi]; mov word [edx+0x10], cx (cbSize)
-                                wr16(esi.get(), 0x10, rd16u(var_4, 0));
-                                // 0x439932: add esp, 0xc
-                                let ok = true;
-                                if (rd16u(var_4, 0) !== 0) {    // 0x439935: cmp word [ebp-0x4], 0; je 0x439960
-                                    // 0x43993c..0x439948: movzx ecx, word [ebp-0x4]; push ecx; mov ecx, [esi]; add ecx, 0x12;
-                                    // push ecx; push ebx; call [0x401d9c] (mmioRead)
-                                    eax = mmioRead(ebx, esi.get().subarray(0x12), rd16u(var_4, 0));
-                                    if (eax !== rd16u(var_4, 0)) {  // 0x43994e..0x439954: movzx ecx, word [ebp-0x4]; cmp eax, ecx; je 0x439960
-                                        edi = 0xe101;   // 0x439956: mov edi, 0xe101; jmp 0x43985a
-                                        ok = false;
-                                    }
-                                }
-                                if (ok) {
-                                    // 0x439960..0x439967: push 0; lea ecx, [ebp-0x28]; push ecx; push ebx; call [0x401da4] (mmioAscend)
-                                    edi = mmioAscend(ebx, var_28, 0);
-                                    if (edi === 0) {    // 0x43996f: test edi, edi; je 0x43987c
-                                        fail = false;
-                                    }                   // 0x439977: jmp 0x43985a
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-    if (fail) {
-        // 0x43985a..0x43985e: mov ecx, [esi]; test ecx, ecx; je 0x43986d
-        const ecx = esi.get();
-        if (ecx) {
-            GlobalFree(ecx);                            // 0x439860..0x439861: push ecx; call [0x401ef4] (GlobalFree)
-            esi.set(0);                                 // 0x439867: mov dword [esi], 0
-        }
-        if (ebx) {                                      // 0x43986d: test ebx, ebx; je 0x43987c
-            mmioClose(ebx, 0);                          // 0x439871..0x439874: push 0; push ebx; call [0x401da8] (mmioClose)
-            ebx = 0;                                    // 0x43987a: xor ebx, ebx
-        }
-    }
-    s1.set(ebx);                                        // 0x43987c..0x43987f: mov ecx, [ebp+0xc]; mov [ecx], ebx
-    return edi;                                         // 0x439881: mov eax, edi; 0x439889: ret
-}
 
 // Port of sub_4399b0 — PseudoC-result/sub_4399b0.c; ghidra fcn.004399b0.c; disasm 0x4399b0
 // cdecl (plain ret): s0 = HMMIO* (ref), s1 = MMCKINFO* (data chunk, out), s2 = MMCKINFO* (RIFF parent chunk).

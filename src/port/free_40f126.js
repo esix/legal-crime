@@ -20,7 +20,6 @@ import { G } from "../runtime/globals.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { localRef, unported } from "../runtime/mem.js";
 import { GetTextExtentPoint32A, SelectObject, SetBkMode, SetTextAlign, SetTextColor, TextOutA } from "../runtime/win32.js";
-import { sub_41ab73 } from "./classes.ts";
 import { sub_469274, sub_46af0c } from "./crt.js";
 import { sub_42fe20 } from "./free_427c28.js";
 // </imports>
@@ -48,7 +47,7 @@ export function sub_40f126(s0, s1, s2, s3, s4, s5, s6) {
     }
     const var_10 = SetBkMode(edi, 1);                        // 0x40f162..0x40f16b: push 1; push edi; call [0x401f6c]
     // 0x40f16e..0x40f177: push [ebp+0x1c]; mov ecx,[0x477994]; call 0x41ab73 (ret 4)
-    let eax = sub_41ab73(G.data_477994, s5);
+    let eax = G.data_477994.getFont(s5);
     const var_c = SelectObject(edi, eax);                    // 0x40f17c..0x40f184: push eax; push edi; call [0x401f70]
     // 0x40f187..0x40f18a: push [ebp+0xc]; call 0x469274 (strlen; arg popped @0x40f198)
     eax = sub_469274(s1);

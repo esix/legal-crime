@@ -8,7 +8,7 @@ import { ro_f32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { lo16s, localRef, ule } from "../runtime/mem.js";
 import { fcomSW, fromDouble, fromInt32, toFloat32 } from "../runtime/x87.js";
-import { CCommandEx, setClass, sub_402cb0, sub_403430, sub_43b187, sub_467000 } from "./classes.ts";
+import { CCommandEx, setClass, sub_43b187 } from "./classes.ts";
 import { sub_46a378, sub_46af0c } from "./crt.js";
 import { sub_408a70, sub_408a92, sub_408ab3, sub_408b87 } from "./free_407e51.js";
 import { sub_416790 } from "./free_40f126.js";
@@ -150,9 +150,9 @@ export class CCommandEx_48da88 extends CCommandEx {
           this.field_0x2c = this.field_0x8.findFreeUnrestrictedRoadCellNearObject(this.field_0x64);   // 0x446360: mov [ebx+0x2c], eax
           // 0x446363..0x44636c: lea eax,[ebp-0x2c]; push eax; ecx = [[ebp-0x14]]; call sub_43c150 (ret 4)
           const eax_2 = this.field_0x8.copyGameTimeTo(var_2c);
-          const eax_3 = sub_403430(eax_2);    // 0x446371..0x446373: mov ecx, eax; call sub_403430
+          const eax_3 = eax_2.getValue();    // 0x446371..0x446373: mov ecx, eax; call sub_403430
           // 0x446378..0x44637c: push eax; lea ecx,[ebp-0x28]; call sub_402cb0 (ret 4)
-          const eax_4 = sub_402cb0(var_28, eax_3);
+          const eax_4 = var_28.setValue(eax_3);
           // 0x446381..0x44638e: push dword [eax]; push 0x3ea; push ebx; ecx = [[ebp-0x14]]; call sub_43af10 (ret 0xc)
           // 0x446393: add esp, 4; jmp 0x4465f5 — eax = sub_43af10's result
           return this.field_0x8.scheduleEvent(this, 0x3ea, eax_4.field_0x0);
@@ -163,9 +163,9 @@ export class CCommandEx_48da88 extends CCommandEx {
         this.field_0x74 = this.field_0x8.getGameTimeValue() | 0;
         // 0x44630e..0x446317: lea eax,[ebp-0x34]; push eax; ecx = [[ebp-0x18]]; call sub_43c150 (ret 4)
         const eax_5 = this.field_0x8.copyGameTimeTo(var_34);
-        const eax_6 = sub_403430(eax_5);      // 0x44631c..0x44631e: mov ecx, eax; call sub_403430
+        const eax_6 = eax_5.getValue();      // 0x44631c..0x44631e: mov ecx, eax; call sub_403430
         // 0x446323..0x446327: push eax; lea ecx,[ebp-0x30]; call sub_402cb0 (ret 4)
-        const eax_7 = sub_402cb0(var_30, eax_6);
+        const eax_7 = var_30.setValue(eax_6);
         // 0x44632c..0x446339: push dword [eax]; push 0x3ea; push ebx; ecx = [[ebp-0x18]]; call sub_43af10 (ret 0xc)
         // 0x44633e: jmp 0x4465f5 — eax = sub_43af10's result
         return this.field_0x8.scheduleEvent(this, 0x3ea, eax_7.field_0x0);
@@ -217,9 +217,9 @@ export class CCommandEx_48da88 extends CCommandEx {
         this.field_0x2c = this.field_0x8.findFreeUnrestrictedRoadCellNearObject(this.field_0x64);   // 0x446489: mov [ebx+0x2c], eax
         // 0x44648c..0x446495: lea eax,[ebp-0x20]; push eax; ecx = [[ebp-0xc]]; call sub_43c150 (ret 4)
         const eax_11 = this.field_0x8.copyGameTimeTo(var_20);
-        const eax_12 = sub_403430(eax_11);    // 0x44649a..0x44649c: mov ecx, eax; call sub_403430
+        const eax_12 = eax_11.getValue();    // 0x44649a..0x44649c: mov ecx, eax; call sub_403430
         // 0x4464a1..0x4464a5: push eax; lea ecx,[ebp-0x1c]; call sub_402cb0 (ret 4)
-        const eax_13 = sub_402cb0(var_1c, eax_12);
+        const eax_13 = var_1c.setValue(eax_12);
         // 0x4464aa..0x4464b7: push dword [eax]; push 0x3ea; push ebx; ecx = [[ebp-0xc]]; call sub_43af10 (ret 0xc)
         // 0x4464bc: jmp 0x4465f5 — eax = sub_43af10's result
         return this.field_0x8.scheduleEvent(this, 0x3ea, eax_13.field_0x0);
@@ -281,7 +281,7 @@ export class CCommandEx_48da88 extends CCommandEx {
           // 0x4465a6..0x4465b0: ecx = [ebx+8]; call sub_43c184 (local player); cmp eax, esi; jne 0x4465d6
           if (this.field_0x8.getLocalPlayer() === esi) {
             // 0x4465b2..0x4465bb: push 1; push 0x1c; ecx = 0x4a0cc0 (string table); call sub_467000 (ret 8)
-            const eax_16 = sub_467000(G.data_4a0cc0, 0x1c, 1);
+            const eax_16 = G.data_4a0cc0.getString(0x1c, 1);
             // 0x4465c0: push eax (kept for sub_408a70, survives the next call: _abi.md §8 stack-sharing, proven)
             // 0x4465c1..0x4465c8: ecx = [[ebp-4]]; call [vt+0x60] (position)
             const eax_17 = this.field_0x5c.vt60();

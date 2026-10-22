@@ -29,7 +29,7 @@ import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { cbyte, hi16u, lo16u, localRef, ule, ult, unported } from "../runtime/mem.js";
-import { sub_405230, sub_405250, sub_407800, sub_407820, sub_41ab62, sub_41d670, sub_467000 } from "./classes.ts";
+import { sub_405230, sub_405250 } from "./classes.ts";
 import { sub_469210, sub_46af0c, sub_46ca33 } from "./crt.js";
 import { sub_407830 } from "./free_402000.js";
 import { sub_408b87 } from "./free_407e51.js";
@@ -256,7 +256,7 @@ export function sub_466620(ecx) {
 // Loads the surface (sub_466666); returns 1 on success, 0 on failure.
 export function sub_466640(ecx, s0) {
   const var_4 = ecx;                                  // 0x466644: mov [ebp-0x4], ecx
-  sub_407800(G.data_477994);                          // 0x466647..0x46664d: ecx = [0x477994]; call sub_407800 (result unused)
+  G.data_477994.getPrimarySurface();                          // 0x466647..0x46664d: ecx = [0x477994]; call sub_407800 (result unused)
   const eax = sub_466666(var_4);                      // 0x466652..0x466655: ecx = [ebp-0x4]; call sub_466666
   // 0x46665a..0x46665f: cmp eax, 0x1; sbb eax, eax; inc eax → 0 if eax == 0, else 1
   return ult(eax, 1) ? 0 : 1;
@@ -272,7 +272,7 @@ export function sub_466666(ecx) {
   // 0x466677..0x46667b: push 0x0; push 0x0; push 0x4919fa ("Pics\HelpWin.bmp")
   // 0x466680..0x46668c: ecx = [0x477994]; call sub_407820; push eax; call sub_407830; add esp, 0x10.
   // The caller pushes 4 slots (sub_407830 reads only the first two); all pushed values are passed (§7a, _abi.json).
-  const eax_1 = sub_407820(G.data_477994);
+  const eax_1 = G.data_477994.getDirectDraw();
   const eax = sub_407830(eax_1, 0x4919fa, 0, 0);
   var_c.field_0x0 = eax;                              // 0x466694..0x466697: ecx = [ebp-0xc]; mov [ecx], eax
   if (eax === 0) {                                    // 0x466699..0x46669b: test eax, eax; jne 0x4666ba
@@ -294,7 +294,7 @@ export function sub_466666(ecx) {
 export function sub_4666d0(ecx) {
   const edi = ecx;                                    // 0x4666d9: mov edi, ecx
   // 0x4666db..0x4666e6: ecx = [0x477994]; call sub_41ab62; mov esi, eax (back-buffer surface)
-  const esi = sub_41ab62(G.data_477994);
+  const esi = G.data_477994.getBackBuffer();
   // [ebp-0x1c] RECT: +0x0 left [ebp-0x1c], +0x4 top [ebp-0x18], +0x8 right [ebp-0x14], +0xc bottom [ebp-0x10]
   const var_1c = zeroInit({}, 'W32_RECT');            // stack-local SDK struct (§12d)
   var_1c.field_0x0 = 0;                               // 0x4666e8..0x4666ea: xor ecx, ecx; mov [ebp-0x1c], ecx
@@ -378,29 +378,29 @@ export function sub_4666d0(ecx) {
     // 0x466887..0x4668af: push 0x2; push 0x66; push 0x64; push 0x1b1; push 0x12c;
     //                     push 0x48; push 0x10; ecx = 0x4a0cc0; call sub_467000; push eax; push [ebp-0xc];
     //                     ecx = [0x477994]; call sub_41a648
-    const t0 = sub_467000(G.data_4a0cc0, 0x10, 0x48);
+    const t0 = G.data_4a0cc0.getString(0x10, 0x48);
     sub_41a648(var_c.get(), t0, 0x12c, 0x1b1, 0x64, 0x66, 2);
     // 0x4668b4..0x4668dc: same with string 0x49 at x 0x1f4
-    const t1 = sub_467000(G.data_4a0cc0, 0x10, 0x49);
+    const t1 = G.data_4a0cc0.getString(0x10, 0x49);
     sub_41a648(var_c.get(), t1, 0x1f4, 0x1b1, 0x64, 0x66, 2);
     // 0x4668e1: jmp 0x4669c9
   } else if (ecx_4 === 1) {                           // 0x466874..0x466877: cmp ecx, 0x1; je 0x4668e6
     // 0x4668e6..0x46690e: string 0x4a at x 0x113 (push 0x2; push 0x66; push 0x64; push 0x1b1; push 0x113; ...)
-    const t0 = sub_467000(G.data_4a0cc0, 0x10, 0x4a);
+    const t0 = G.data_4a0cc0.getString(0x10, 0x4a);
     sub_41a648(var_c.get(), t0, 0x113, 0x1b1, 0x64, 0x66, 2);
     // 0x466913..0x46693b: string 0x4b at x 0x190
-    const t1 = sub_467000(G.data_4a0cc0, 0x10, 0x4b);
+    const t1 = G.data_4a0cc0.getString(0x10, 0x4b);
     sub_41a648(var_c.get(), t1, 0x190, 0x1b1, 0x64, 0x66, 2);
     // 0x466940..0x466968: string 0x4c at x 0x20d
-    const t2 = sub_467000(G.data_4a0cc0, 0x10, 0x4c);
+    const t2 = G.data_4a0cc0.getString(0x10, 0x4c);
     sub_41a648(var_c.get(), t2, 0x20d, 0x1b1, 0x64, 0x66, 2);
     // 0x46696d: jmp 0x4669c9
   } else if (ecx_4 === 2) {                           // 0x466879..0x46687c: cmp ecx, 0x2; je 0x46696f (else jmp 0x4669c9)
     // 0x46696f..0x466997: string 0x4d at x 0x12c
-    const t0 = sub_467000(G.data_4a0cc0, 0x10, 0x4d);
+    const t0 = G.data_4a0cc0.getString(0x10, 0x4d);
     sub_41a648(var_c.get(), t0, 0x12c, 0x1b1, 0x64, 0x66, 2);
     // 0x46699c..0x4669c4: string 0x4e at x 0x1f4
-    const t1 = sub_467000(G.data_4a0cc0, 0x10, 0x4e);
+    const t1 = G.data_4a0cc0.getString(0x10, 0x4e);
     sub_41a648(var_c.get(), t1, 0x1f4, 0x1b1, 0x64, 0x66, 2);
   }
   // 0x4669c9..0x4669cf: lea ecx, [edi+0x10c]; [ebp-0x8] = ecx (re-read per pass as [[ebp-0x8]])
@@ -481,7 +481,7 @@ export function sub_466a74(ecx, s0, s1) {
     target = 0;                                       // 0x466a9d: jmp 0x466adf
   }
   if (target === 0x466ae8) {
-    sub_41d670(G.data_477994, 0, 0);                  // 0x466ae8..0x466af2: push 0x0; push 0x0; ecx = [0x477994]; call sub_41d670
+    G.data_477994.playSound(0, 0);                  // 0x466ae8..0x466af2: push 0x0; push 0x0; ecx = [0x477994]; call sub_41d670
     edi.field_0x10c = (edi.field_0x10c - 1) | 0;      // 0x466af7: dec dword [edi+0x10c]
     // 0x466afd..0x466b06: ecx = [edi+0x10c]; push ecx; ecx = edi; call sub_466d64 (ret 4)
     sub_466d64(edi, edi.field_0x10c);
@@ -491,7 +491,7 @@ export function sub_466a74(ecx, s0, s1) {
     return 0;                                         // 0x466b14: xor eax, eax
   }
   if (target === 0x466b85) {
-    sub_41d670(G.data_477994, 0, 0);                  // 0x466b85..0x466b8f: push 0x0; push 0x0; ecx = [0x477994]; call sub_41d670
+    G.data_477994.playSound(0, 0);                  // 0x466b85..0x466b8f: push 0x0; push 0x0; ecx = [0x477994]; call sub_41d670
     edi.field_0x10c = (edi.field_0x10c + 1) | 0;      // 0x466b94: inc dword [edi+0x10c]
     // 0x466b9a..0x466ba3: ecx = [edi+0x10c]; push ecx; ecx = edi; call sub_466d64 (ret 4)
     sub_466d64(edi, edi.field_0x10c);
@@ -500,7 +500,7 @@ export function sub_466a74(ecx, s0, s1) {
     return 0;                                         // 0x466bb1: xor eax, eax
   }
   if (target === 0x466c06) {
-    sub_41d670(G.data_477994, 0, 0);                  // 0x466c06..0x466c10: push 0x0; push 0x0; ecx = [0x477994]; call sub_41d670
+    G.data_477994.playSound(0, 0);                  // 0x466c06..0x466c10: push 0x0; push 0x0; ecx = [0x477994]; call sub_41d670
     return 1;                                         // 0x466c15: mov eax, 0x1
   }
   return 0;                                           // 0x466adf: xor eax, eax
@@ -548,7 +548,7 @@ export function sub_466c21(ecx, s0, s1) {
   // 0x466d23..0x466d2b: xor ecx, ecx; cmp eax, ecx; jle 0x466d3b (signed); cmp eax, edi; je 0x466d3b
   if ((eax | 0) > 0 && eax !== edi) {
     // 0x466d2d..0x466d36: push ecx (0); push 0x9; ecx = [0x477994]; call sub_41d670 (ret 8)
-    eax = sub_41d670(G.data_477994, 9, 0);
+    eax = G.data_477994.playSound(9, 0);
   }
   return eax;                                         // 0x466d3b: eax = [edx+0x108] or sub_41d670's result
 }

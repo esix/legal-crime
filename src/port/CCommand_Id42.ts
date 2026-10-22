@@ -5,7 +5,7 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
-import { CCommand, setClass, sub_467000 } from "./classes.ts";
+import { CCommand, setClass } from "./classes.ts";
 import { sub_46956c, sub_46af0c } from "./crt.js";
 import { sub_408a70 } from "./free_407e51.js";
 // </imports>
@@ -23,15 +23,15 @@ export class CCommand_Id42 extends CCommand {
         const edi = ro_u32(0x48382c);                               // 0x429682: mov edi, dword [0x48382c] (read-only global)
         this.field_0x8.invokeNotifyCallback(esi, 0x1000);                    // 0x429688..0x429693: push 0x1000; push esi; ecx = *[ebp-4]; call sub_43b271
         if (this.field_0x8.getLocalPlayer() === esi) {                   // 0x429698..0x4296a4: ecx = *[ebp-4]; call sub_43c184; cmp eax, esi; jne 0x4296f0
-          sub_408a70(2, edi, sub_467000(G.data_4a0cc0, 0x19, 5));   // 0x4296a6..0x4296b8: push 5; push 0x19; ecx = 0x4a0cc0; call sub_467000; push eax; push edi; push 2; call sub_408a70
-          sub_408a70(2, edi, sub_467000(G.data_4a0cc0, 0x19, 6));   // 0x4296bd..0x4296cf: same with string 6
-          sub_408a70(2, edi, sub_467000(G.data_4a0cc0, 0x19, 7));   // 0x4296d4..0x4296e6: same with string 7
+          sub_408a70(2, edi, G.data_4a0cc0.getString(0x19, 5));   // 0x4296a6..0x4296b8: push 5; push 0x19; ecx = 0x4a0cc0; call sub_467000; push eax; push edi; push 2; call sub_408a70
+          sub_408a70(2, edi, G.data_4a0cc0.getString(0x19, 6));   // 0x4296bd..0x4296cf: same with string 6
+          sub_408a70(2, edi, G.data_4a0cc0.getString(0x19, 7));   // 0x4296d4..0x4296e6: same with string 7
           // 0x4296eb: add esp, 0x24; 0x4296ee: jmp 0x429757
         } else {
           // 0x4296f0..0x4296f4: ecx = esi; call [vt+0x74] (no stack slot consumed: add esp at 0x429754 = 12 dwords)
           const name1 = esi.vt74();
           // 0x4296f7..0x429701: push eax (name); push 8; push 0x19; ecx = 0x4a0cc0; call sub_467000 (ret 8)
-          const fmt1 = sub_467000(G.data_4a0cc0, 0x19, 8);
+          const fmt1 = G.data_4a0cc0.getString(0x19, 8);
           // 0x429706..0x42970e: push eax (fmt); lea ecx, [ebp-0x104]; push ecx; call sub_46956c (sprintf)
           // UNVERIFIED: original can overflow the 0x100-byte stack buffer [ebp-0x104] here (X8, unbounded sprintf).
           const var_104 = new Int8Array(0x100);                     // stack char[0x100] at [ebp-0x104..ebp-0x5]
@@ -40,7 +40,7 @@ export class CCommand_Id42 extends CCommand {
           // 0x429722..0x429726: ecx = esi; call [vt+0x74]
           const name2 = esi.vt74();
           // 0x429729..0x429733: push eax (name); push 9; push 0x19; ecx = 0x4a0cc0; call sub_467000 (ret 8)
-          const fmt2 = sub_467000(G.data_4a0cc0, 0x19, 9);
+          const fmt2 = G.data_4a0cc0.getString(0x19, 9);
           // 0x429738..0x429740: push eax (fmt); lea ecx, [ebp-0x104]; push ecx; call sub_46956c (sprintf, same buffer)
           // UNVERIFIED: original can overflow the 0x100-byte stack buffer [ebp-0x104] here (X8, unbounded sprintf).
           sub_46956c(var_104, fmt2, name2);

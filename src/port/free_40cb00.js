@@ -26,7 +26,6 @@ import { G } from "../runtime/globals.js";
 import { ro_i32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { byteN, hi16s, irem32, lo16s, localRef, setByteN, setHi16, setLo16, unported } from "../runtime/mem.js";
-import { sub_407800, sub_414a30, sub_414a94, sub_414d10, sub_41ab62, sub_41ea50 } from "./classes.ts";
 import { sub_408b87 } from "./free_407e51.js";
 // </imports>
 
@@ -53,9 +52,9 @@ export const sub_40cf3d = unported('sub_40cf3d'); // not a function: case body o
 export function sub_40d3a4(arg1) {
     let edi, esi, eax, edx;
     // 0x40d3b6: mov ecx,[0x477994]; call 0x41ab62 → ebx (DirectDraw surface; BltFast target)
-    const ebx = sub_41ab62(G.data_477994);
+    const ebx = G.data_477994.getBackBuffer();
     // 0x40d3c3: mov ecx,[0x477994]; call 0x407800 → [ebp-0xbc] (BltFast source surface)
-    const var_bc = sub_407800(G.data_477994);
+    const var_bc = G.data_477994.getPrimarySurface();
     edi = 0;                                               // 0x40d3d4: xor edi,edi
     let var_88 = edi;                                      // 0x40d3d6: mov [ebp-0x88],edi
     let var_84 = arg1.field_0x900;                         // 0x40d3e2..0x40d3e8: [ebp-0x84] = [this+0x900]
@@ -181,7 +180,7 @@ export function sub_40d3a4(arg1) {
         eax = arg1.field_0x904;                            // 0x40d78f ([ebp-0x34])
         // 0x40d798..0x40d7b0: push eax+[this+0x90c]; push [this+0xaec]+edi; push [this+0x904]; push edi;
         //                     mov ecx,[this+0x1c]; call 0x414d10
-        sub_414d10(arg1.field_0x1c, edi, eax, (arg1.field_0xaec + edi) | 0, (eax + arg1.field_0x90c) | 0);
+        arg1.field_0x1c.setClipRect(edi, eax, (arg1.field_0xaec + edi) | 0, (eax + arg1.field_0x90c) | 0);
         var_a8 = 0;                                        // 0x40d7b5
         esi = arg1.field_0x8b0;                            // 0x40d7c5
         const var_30 = esi;                                // 0x40d7d4
@@ -218,7 +217,7 @@ export function sub_40d3a4(arg1) {
         }
         var_a4.set(esi);                                   // 0x40d8b8: mov [ebp-0xa4],esi
         // 0x40d8be..0x40d8cd: push &[ebp-0xb4]; push esi; push edi; mov ecx,[ebp-0xc0]; call 0x414a94
-        sub_414a94(arg1, edi, esi, var_b4);
+        arg1.screenToCell(edi, esi, var_b4);
         if (!(var_a4.get() > var_ac)) {                    // 0x40d8d2..0x40d8de: cmp; jg 0x40d9bc
             // 0x40d8e4..0x40d919: [ebp-0x78..-0x6c] = &this+0x8b0, &this+0x904, &this+0x8ac, &this+0x900
             for (;;) {
@@ -231,7 +230,7 @@ export function sub_40d3a4(arg1) {
                 }
                 var_a8 = setByteN(var_a8, 0, byteN(var_a8, 0) ^ 1);   // 0x40d941: xor byte [ebp-0xa8],1
                 // 0x40d948..0x40d962: push &[ebp-0xa4]; push &[ebp-0xa0]; push [ebp-0xb8]; mov ecx,this; call 0x414a30
-                sub_414a30(arg1, var_b8, var_a0, var_a4);
+                arg1.cellToScreen(var_b8, var_a0, var_a4);
                 // 0x40d967..0x40d977: [ebp-0x9c] = [ebp-0xa4] - [this+0x8b0] + [this+0x904]
                 var_9c = ((var_a4.get() - arg1.field_0x8b0) | 0) + arg1.field_0x904 | 0;
                 // 0x40d97d..0x40d98b: esi = [ebp-0xa0] - [this+0x8ac] + [this+0x900]
@@ -270,7 +269,7 @@ export function sub_40d3a4(arg1) {
         // 0x40d9d0..0x40d9fa: push [this+0xaec]+[ebp-0x88]; push [this+0x900]+[this+0x908]; push [ebp-0x88];
         //                     push [this+0x900]; mov ecx,[this+0x1c]; call 0x414d10
         edx = arg1.field_0x900;                            // 0x40d9dd ([ebp-0x18])
-        sub_414d10(arg1.field_0x1c, edx, var_88, (edx + arg1.field_0x908) | 0, (arg1.field_0xaec + var_88) | 0);
+        arg1.field_0x1c.setClipRect(edx, var_88, (edx + arg1.field_0x908) | 0, (arg1.field_0xaec + var_88) | 0);
         var_a8 = 0;                                        // 0x40d9ff
         if (arg1.field_0x928 === 0) {                      // 0x40da0f: cmp [eax+0x928],0; jne 0x40da6f
             esi = arg1.field_0x8b0;                        // 0x40da18
@@ -308,7 +307,7 @@ export function sub_40d3a4(arg1) {
         var_b0 = ((var_8 - irem32(var_8, ro_i32(0x476b08), 0x40daf4)) | 0) - ro_i32(0x476b08) | 0;   // 0x40db05
         var_a4.set(esi);                                   // 0x40db0b
         // 0x40db11..0x40db1a: push &[ebp-0xb4]; push esi; push edi; call 0x414a94 (ecx = this from 0x40dabd)
-        sub_414a94(arg1, edi, esi, var_b4);
+        arg1.screenToCell(edi, esi, var_b4);
         if (!(var_a4.get() > var_ac)) {                    // 0x40db1f..0x40db2b: cmp; jg 0x40dc09
             // 0x40db31..0x40db66: [ebp-0x60..-0x54] = &this+0x8b0, &this+0x904, &this+0x8ac, &this+0x900
             for (;;) {
@@ -321,7 +320,7 @@ export function sub_40d3a4(arg1) {
                 }
                 var_a8 = setByteN(var_a8, 0, byteN(var_a8, 0) ^ 1);   // 0x40db8e: xor byte [ebp-0xa8],1
                 // 0x40db95..0x40dbaf: push &[ebp-0xa4]; push &[ebp-0xa0]; push [ebp-0xb8]; mov ecx,this; call 0x414a30
-                sub_414a30(arg1, var_b8, var_a0, var_a4);
+                arg1.cellToScreen(var_b8, var_a0, var_a4);
                 var_9c = ((var_a4.get() - arg1.field_0x8b0) | 0) + arg1.field_0x904 | 0;   // 0x40dbb4..0x40dbc4
                 esi = ((var_a0.get() - arg1.field_0x8ac) | 0) + arg1.field_0x900 | 0;      // 0x40dbca..0x40dbd8
                 if (var_a0.get() >= var_b0) {              // 0x40dbda..0x40dbe6: cmp eax,[ebp-0xb0]; jge 0x40dcba
@@ -351,5 +350,5 @@ export function sub_40d3a4(arg1) {
         }
     }
     // 0x40dc09..0x40dc0f: mov ecx,[0x477994]; call 0x41ea50; eax returned
-    return sub_41ea50(G.data_477994);
+    return G.data_477994.flipPrimarySurface();
 }

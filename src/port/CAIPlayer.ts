@@ -20,7 +20,7 @@ import { ro_f32, ro_i16, ro_i32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { hi16s, i16, lo16s, lo16u, localRef, pack16, ugt } from "../runtime/mem.js";
 import { div, fcomSW, fromDouble, fromInt32, mul, toFloat32 } from "../runtime/x87.js";
-import { CPlayer, setClass, sub_402cb0, sub_403430 } from "./classes.ts";
+import { CPlayer, setClass } from "./classes.ts";
 import { sub_46a378, sub_46a388 } from "./crt.js";
 import { sub_416790 } from "./free_40f126.js";
 import { sub_461660 } from "./free_45f460.js";
@@ -784,41 +784,41 @@ export class CAIPlayer extends CPlayer {
       super.onAddedToWorld();                                    // 0x462489..0x46248b: ecx = ebx; call sub_430980 (CPlayer slot 0x24)
       // 0x462490..0x46249c: push &[ebp-0x24]; lea eax, [ebx+8]; ecx = [eax]; [ebp-0x4] = eax; call sub_43c150 (ret 4)
       // 0x4624a1..0x4624a3: mov ecx, eax; call sub_403430
-      let eax: any = sub_403430(this.field_0x8.copyGameTimeTo(var_24));
+      let eax: any = this.field_0x8.copyGameTimeTo(var_24).getValue();
       // 0x4624a8..0x4624b1: push eax; call sub_416790; mov ecx, eax; pop eax; add eax, ecx
       let ecx: any = sub_416790();
       eax = (eax + ecx) | 0;
       // 0x4624b3..0x4624bc: push eax; lea ecx, [ebp-0x20]; call sub_402cb0 (ret 4); push dword [eax]
-      let s2: any = sub_402cb0(var_20, eax).field_0x0;
+      let s2: any = var_20.setValue(eax).field_0x0;
       // 0x4624be..0x4624c9: push 0x44d; push ebx; ecx = [[ebp-0x4]] (world); call sub_43af10 (ret 0xc)
       this.field_0x8.scheduleEvent(this, 0x44d, s2);
       // 0x4624ce..0x4624de: push &[ebp-0x1c]; ecx = world; call sub_43c150; mov ecx, eax; call sub_403430
-      eax = sub_403430(this.field_0x8.copyGameTimeTo(var_1c));
+      eax = this.field_0x8.copyGameTimeTo(var_1c).getValue();
       // 0x4624e3..0x4624ec: push eax; call sub_416790; mov ecx, eax; pop eax; lea eax, [eax+2*ecx]
       ecx = sub_416790();
       eax = (eax + Math.imul(2, ecx)) | 0;
       // 0x4624ef..0x4624f8: push eax; lea ecx, [ebp-0x18]; call sub_402cb0; push dword [eax]
-      s2 = sub_402cb0(var_18, eax).field_0x0;
+      s2 = var_18.setValue(eax).field_0x0;
       // 0x4624fa..0x462505: push 0x44e; push ebx; ecx = world; call sub_43af10
       this.field_0x8.scheduleEvent(this, 0x44e, s2);
       // 0x46250a..0x46251a: push &[ebp-0x14]; ecx = world; call sub_43c150; mov ecx, eax; call sub_403430
-      eax = sub_403430(this.field_0x8.copyGameTimeTo(var_14));
+      eax = this.field_0x8.copyGameTimeTo(var_14).getValue();
       // 0x46251f..0x46252b: push eax; call sub_416790; mov ecx, eax; lea ecx, [ecx+2*ecx]; pop eax; add eax, ecx
       ecx = sub_416790();
       ecx = Math.imul(3, ecx);
       eax = (eax + ecx) | 0;
       // 0x46252d..0x462536: push eax; lea ecx, [ebp-0x10]; call sub_402cb0; push dword [eax]
-      s2 = sub_402cb0(var_10, eax).field_0x0;
+      s2 = var_10.setValue(eax).field_0x0;
       // 0x462538..0x462543: push 0x44f; push ebx; ecx = world; call sub_43af10
       this.field_0x8.scheduleEvent(this, 0x44f, s2);
       // 0x462548..0x462558: push &[ebp-0xc]; ecx = world; call sub_43c150; mov ecx, eax; call sub_403430
-      eax = sub_403430(this.field_0x8.copyGameTimeTo(var_c));
+      eax = this.field_0x8.copyGameTimeTo(var_c).getValue();
       // 0x46255d..0x462569: push eax; call sub_416790; mov ecx, eax; lea ecx, [ecx+2*ecx]; pop eax; add eax, ecx
       ecx = sub_416790();
       ecx = Math.imul(3, ecx);
       eax = (eax + ecx) | 0;
       // 0x46256b..0x462574: push eax; lea ecx, [ebp-0x8]; call sub_402cb0; push dword [eax]
-      s2 = sub_402cb0(var_8, eax).field_0x0;
+      s2 = var_8.setValue(eax).field_0x0;
       // 0x462576..0x462581: push 0x450; push ebx; ecx = world; call sub_43af10; eax = its result at ret 0x46258a
       return this.field_0x8.scheduleEvent(this, 0x450, s2);
     }
@@ -849,13 +849,13 @@ export class CAIPlayer extends CPlayer {
           // ---- 0x4625b4 ----
           this.orderIdleUnits();                         // 0x4625b4..0x4625b8: ecx = esi; call [vt+0x130]
           // 0x4625be..0x4625cc: push &[ebp-0x18]; ecx = [esi+8]; call sub_43c150 (ret 4); mov ecx, eax; call sub_403430
-          let eax: any = sub_403430(this.field_0x8.copyGameTimeTo(var_18));
+          let eax: any = this.field_0x8.copyGameTimeTo(var_18).getValue();
           // 0x4625d1..0x4625dd: push eax; call sub_416790; mov ecx, eax; lea ecx, [ecx+2*ecx]; pop eax; add eax, ecx
           let ecx: any = sub_416790();
           ecx = Math.imul(3, ecx);
           eax = (eax + ecx) | 0;
           // 0x4625df..0x4625e8: push eax; lea ecx, [ebp-0x14]; call sub_402cb0 (ret 4); push dword [eax]
-          const s2 = sub_402cb0(var_14, eax).field_0x0;
+          const s2 = var_14.setValue(eax).field_0x0;
           // 0x4625ea..0x4625f3: push 0x44d; push esi; ecx = [esi+8]; call sub_43af10 (ret 0xc)
           this.field_0x8.scheduleEvent(this, 0x44d, s2);
           break;                                          // fall into 0x4625f8
@@ -864,13 +864,13 @@ export class CAIPlayer extends CPlayer {
           // ---- 0x462605 ----
           this.executePlan();                         // 0x462605..0x462609: ecx = esi; call [vt+0x134]
           // 0x46260f..0x46261d: push &[ebp-0x10]; ecx = [esi+8]; call sub_43c150; mov ecx, eax; call sub_403430
-          let eax: any = sub_403430(this.field_0x8.copyGameTimeTo(var_10));
+          let eax: any = this.field_0x8.copyGameTimeTo(var_10).getValue();
           // 0x462622..0x46262e: push eax; call sub_416790; mov ecx, eax; lea ecx, [ecx+2*ecx]; pop eax; add eax, ecx
           let ecx: any = sub_416790();
           ecx = Math.imul(3, ecx);
           eax = (eax + ecx) | 0;
           // 0x462630..0x462639: push eax; lea ecx, [ebp-0xc]; call sub_402cb0; push dword [eax]
-          const s2 = sub_402cb0(var_c, eax).field_0x0;
+          const s2 = var_c.setValue(eax).field_0x0;
           // 0x46263b..0x462644: push 0x44e; push esi; ecx = [esi+8]; call sub_43af10
           this.field_0x8.scheduleEvent(this, 0x44e, s2);
           break;                                          // 0x462649: jmp 0x4625f8
@@ -879,13 +879,13 @@ export class CAIPlayer extends CPlayer {
           // ---- 0x46264b ----
           this.updatePlan();                         // 0x46264b..0x46264f: ecx = esi; call [vt+0x138]
           // 0x462655..0x462663: push &[ebp-0x8]; ecx = [esi+8]; call sub_43c150; mov ecx, eax; call sub_403430
-          let eax: any = sub_403430(this.field_0x8.copyGameTimeTo(var_8));
+          let eax: any = this.field_0x8.copyGameTimeTo(var_8).getValue();
           // 0x462668..0x462674: push eax; call sub_416790; mov ecx, eax; lea ecx, [ecx+2*ecx]; pop eax; add eax, ecx
           let ecx: any = sub_416790();
           ecx = Math.imul(3, ecx);
           eax = (eax + ecx) | 0;
           // 0x462676..0x46267f: push eax; lea ecx, [ebp-0x4]; call sub_402cb0; push dword [eax]
-          const s2 = sub_402cb0(var_4, eax).field_0x0;
+          const s2 = var_4.setValue(eax).field_0x0;
           // 0x462681..0x46268a: push 0x44f; push esi; ecx = [esi+8]; call sub_43af10
           this.field_0x8.scheduleEvent(this, 0x44f, s2);
           break;                                          // 0x46268f: jmp 0x4625f8

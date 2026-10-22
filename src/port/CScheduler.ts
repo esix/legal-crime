@@ -13,7 +13,7 @@
 // <imports>
 import { zeroInit } from "../runtime/layouts.js";
 import { i16, lo16s, localRef, u16, ugt } from "../runtime/mem.js";
-import { setClass, sub_414d80 } from "./classes.ts";
+import { setClass } from "./classes.ts";
 import { sub_46af0c, sub_46afe8, sub_46b7c4, sub_46b8e8, sub_46bfbc } from "./crt.js";
 import { sub_437280 } from "./free_433b20.js";
 // </imports>
@@ -52,7 +52,7 @@ export class CScheduler {
                     // 0x416bb9..0x416bce: ecx = (field_0x20*0x3c + movsx(bx))*0x14 + day + 4
                     const idx = (Math.imul(this.field_0x20, 0x3c) + bx) | 0;
                     // 0x416bd1: call sub_414d80 (CList count, word); 0x416bd6: cwde; 0x416bd7: add [ebp-0x14], eax
-                    result = (result + i16(sub_414d80(ecx_3[idx].field_0x4))) | 0;
+                    result = (result + i16(ecx_3[idx].field_0x4.getCount())) | 0;
                 }
                 bx = i16(bx + 1);                       // 0x416bda: inc bx
             } while (bx < 0x3c);                        // 0x416bdc..0x416be0: cmp bx, 0x3c; jl
@@ -90,7 +90,7 @@ export class CScheduler {
         if (ecx_1) {                                    // 0x416c30..0x416c35: test ecx, ecx; je 0x416c59
             // 0x416c37..0x416c48: ecx = (field_0x10*0x3c + field_0x14)*0x14 + day + 4
             const idx = (Math.imul(this.field_0x10, 0x3c) + this.field_0x14) | 0;
-            result = sub_414d80(ecx_1[idx].field_0x4); // 0x416c4b
+            result = ecx_1[idx].field_0x4.getCount(); // 0x416c4b
             // UNVERIFIED: sub_414d80 sets only ax; the upper 16 bits of the returned eax are the CList
             // pointer's high half in the original and are not modelled. No caller of slot +0 uses eax.
             if (lo16s(result) !== 0) {                  // 0x416c50..0x416c53: test ax, ax; jne 0x416d5b (return)
@@ -123,7 +123,7 @@ export class CScheduler {
             if (this.field_0x4[0][this.field_0xc]) {
                 // 0x416d30..0x416d4a: ecx = (field_0x10*0x3c + field_0x14)*0x14 + day + 4
                 const idx = (Math.imul(this.field_0x10, 0x3c) + this.field_0x14) | 0;
-                result = sub_414d80(this.field_0x4[0][this.field_0xc][idx].field_0x4); // 0x416d4d
+                result = this.field_0x4[0][this.field_0xc][idx].field_0x4.getCount(); // 0x416d4d
                 if (lo16s(result) !== 0) {              // 0x416d52..0x416d55: test ax, ax; je 0x416c86
                     break;
                 }
