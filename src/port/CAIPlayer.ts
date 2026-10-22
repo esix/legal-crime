@@ -36,13 +36,13 @@ export class CAIPlayer extends CPlayer {
     tryTargetBusinessAt(cell: any, unit: any): any {
       // 0x46169c..0x4616a1: lea eax, [ebx+8]; [ebp-4] = eax (register/stack-local &this->world, Players.md §3)
       // 0x461699..0x4616a4: push [ebp+8]; ecx = [eax]; call sub_43bfb0 (ret 4)
-      if (this.field_0x8.isCellInMapBounds(cell) === 0) {    // 0x4616a9..0x4616ab: test eax, eax; je 0x461776
+      if (this.world.isCellInMapBounds(cell) === 0) {    // 0x4616a9..0x4616ab: test eax, eax; je 0x461776
         return 0;                               // 0x461776: xor eax, eax; ret 8
       }
       // 0x4616b1..0x4616b9: push [ebp+8]; ecx = [[ebp-4]]; call sub_43ab00 (ret 4)
-      const eax_1 = this.field_0x8.getCellObjectId(cell);
+      const eax_1 = this.world.getCellObjectId(cell);
       // 0x4616be..0x4616c6: push eax; ecx = [[ebp-4]]; call [vt+4] (CWorld object by id)
-      const world_1 = this.field_0x8;
+      const world_1 = this.world;
       const esi = world_1.getObjectById(eax_1);   // 0x4616c9: mov esi, eax
       // 0x4616cb..0x4616d3: ecx = esi; call [vt+0]; test eax, eax; jne 0x461776
       if (esi.getKind() !== 0) {
@@ -72,11 +72,11 @@ export class CAIPlayer extends CPlayer {
       let edi: any = zeroInit(crtOperatorNew(0x64), 'CCommand_Id34');   // decision X2 (ctor sub_428bc8 = CCommand_Id34)
       if (edi) {                                // 0x461735..0x461737: test edi, edi; je 0x46174b
         // 0x461739..0x461744: push [ebp+0xc]; push esi; push [[ebp-4]] (world); ecx = edi; call sub_428bc8 (ret 0xc)
-        edi = edi.initCommandId34(this.field_0x8, esi, unit);   // 0x461749: mov edi, eax
+        edi = edi.initCommandId34(this.world, esi, unit);   // 0x461749: mov edi, eax
       }
       const eax_4 = this.getObjectId();       // 0x46174b..0x46174f: ecx = ebx; call [vt+8] (own id)
       edi.setIssuingPlayerId(eax_4);             // 0x461752..0x461757: push eax; ecx = edi; call [vt+0x84]
-      this.field_0x8.issueCommand(edi);           // 0x46175d..0x461763: push edi; ecx = [[ebp-4]]; call sub_43b297
+      this.world.issueCommand(edi);           // 0x46175d..0x461763: push edi; ecx = [[ebp-4]]; call sub_43b297
       return 1;                                 // 0x461768: mov eax, 1; ret 8
     }
 
@@ -167,24 +167,24 @@ export class CAIPlayer extends CPlayer {
         toBusinessSearch = true;
       } else {
         // 0x4618ff..0x461906: cmp dword [ebx+0x1e4], 0; jne 0x461a02
-        if (this.field_0x1e4 !== 0) {
+        if (this.isAttackingIntruder !== 0) {
           // ---- 0x461a02: push 0x60; call sub_46a378; add esp, 4; mov edi, eax
           edi = zeroInit(crtOperatorNew(0x60), 'CCommand_Id23');   // decision X2 (ctor sub_4284b0 = CCommand_Id23)
           if (edi) {                            // 0x461a0e..0x461a10: test edi, edi; je 0x461a27
             // 0x461a12..0x461a20: push 3; push esi; push [ebx+0x1f4]; push [ebx+8]; ecx = edi; call sub_4284b0 (ret 0x10)
-            edi = edi.initCommandId23(this.field_0x8, this.field_0x1f4, unit, 3);   // 0x461a25: mov edi, eax
+            edi = edi.initCommandId23(this.world, this.intruderTarget, unit, 3);   // 0x461a25: mov edi, eax
           }
           const eax_a = this.getObjectId();   // 0x461a27..0x461a2b: ecx = ebx; call [vt+8]
           edi.setIssuingPlayerId(eax_a);         // 0x461a2e..0x461a33: push eax; ecx = edi; call [vt+0x84]
-          return this.field_0x8.issueCommand(edi);  // 0x461a39..0x461a42: push edi; ecx = [ebx+8]; call sub_43b297; jmp 0x4619f9
+          return this.world.issueCommand(edi);  // 0x461a39..0x461a42: push edi; ecx = [ebx+8]; call sub_43b297; jmp 0x4619f9
         }
         // 0x46190c..0x461913: cmp dword [ebx+0x1ec], 0; je 0x461931
-        if (this.field_0x1ec !== 0) {
-          const eax_lp = this.field_0x8.getLocalPlayer();   // 0x461915..0x461918: ecx = [ebx+8]; call sub_43c184 (local player)
+        if (this.isAttackingLocalPlayer !== 0) {
+          const eax_lp = this.world.getLocalPlayer();   // 0x461915..0x461918: ecx = [ebx+8]; call sub_43c184 (local player)
           // 0x46191d..0x46192b: push eax; ecx = ebx; call [vt+0xe0]; cmp eax, 2; jne 0x461a44
           if (this.getRelation(eax_lp) !== 2) {
             // ---- 0x461a44..0x461a47: lea ecx, [ebx+8]; [ebp-4] = ecx (register/stack-local &this->world)
-            edi = this.field_0x8.getLocalPlayer();    // 0x461a4a..0x461a51: ecx = [ecx]; call sub_43c184; mov edi, eax
+            edi = this.world.getLocalPlayer();    // 0x461a4a..0x461a51: ecx = [ecx]; call sub_43c184; mov edi, eax
             const var_14 = edi.findHeadquarters();   // 0x461a53..0x461a5f: ecx = edi; call [vt+0x8c]; [ebp-0x14] = eax
             if (var_14 === 0) {                 // 0x461a5d / 0x461a62: test eax, eax; je 0x4619f9
               return var_14;                    // eax = 0
@@ -193,19 +193,19 @@ export class CAIPlayer extends CPlayer {
             edi = zeroInit(crtOperatorNew(0x60), 'CCommand_Id23');   // decision X2
             if (edi) {                          // 0x461a70..0x461a72: test edi, edi; je 0x461a88
               // 0x461a74..0x461a81: push 3; push esi; push [ebp-0x14]; push [[ebp-4]] (world); ecx = edi; call sub_4284b0
-              edi = edi.initCommandId23(this.field_0x8, var_14, unit, 3);   // 0x461a86: mov edi, eax
+              edi = edi.initCommandId23(this.world, var_14, unit, 3);   // 0x461a86: mov edi, eax
             }
             const eax_b = this.getObjectId(); // 0x461a88..0x461a8c: ecx = ebx; call [vt+8]
             edi.setIssuingPlayerId(eax_b);       // 0x461a8f..0x461a94: push eax; ecx = edi; call [vt+0x84]
-            return this.field_0x8.issueCommand(edi);  // 0x461a9a..0x461aa5: push edi; ecx = [[ebp-4]]; call sub_43b297; jmp 0x4619f9
+            return this.world.issueCommand(edi);  // 0x461a9a..0x461aa5: push edi; ecx = [[ebp-4]]; call sub_43b297; jmp 0x4619f9
           }
         }
         // 0x461931..0x461938: cmp dword [ebx+0x1e8], 0; je 0x461953
-        if (this.field_0x1e8 !== 0) {
+        if (this.isAttackingRival !== 0) {
           // 0x46193a..0x46194d: push [ebx+0x1f0]; ecx = ebx; call [vt+0xe0]; cmp eax, 2; jne 0x461aaa
-          if (this.getRelation(this.field_0x1f0) !== 2) {
+          if (this.getRelation(this.rivalTarget) !== 2) {
             // ---- 0x461aaa..0x461ab2: ecx = [ebx+0x1f0]; call [vt+0x8c]
-            const p_1f0 = this.field_0x1f0;
+            const p_1f0 = this.rivalTarget;
             const var_10 = p_1f0.findHeadquarters();   // 0x461ab8..0x461aba: [ebp-0x10] = eax
             if (var_10 === 0) {                 // 0x461ab8 / 0x461abd: test eax, eax; je 0x4619f9
               return var_10;                    // eax = 0
@@ -214,15 +214,15 @@ export class CAIPlayer extends CPlayer {
             edi = zeroInit(crtOperatorNew(0x60), 'CCommand_Id23');   // decision X2
             if (edi) {                          // 0x461acf..0x461ad1: test edi, edi; je 0x461ae5
               // 0x461ad3..0x461ade: push 3; push esi; push [ebp-0x10]; push [ebx+8]; ecx = edi; call sub_4284b0
-              edi = edi.initCommandId23(this.field_0x8, var_10, unit, 3);   // 0x461ae3: mov edi, eax
+              edi = edi.initCommandId23(this.world, var_10, unit, 3);   // 0x461ae3: mov edi, eax
             }
             const eax_c = this.getObjectId(); // 0x461ae5..0x461ae9: ecx = ebx; call [vt+8]
             edi.setIssuingPlayerId(eax_c);       // 0x461aec..0x461af1: push eax; ecx = edi; call [vt+0x84]
-            return this.field_0x8.issueCommand(edi);  // 0x461af7..0x461b00: push edi; ecx = [ebx+8]; call sub_43b297; jmp 0x4619f9
+            return this.world.issueCommand(edi);  // 0x461af7..0x461b00: push edi; ecx = [ebx+8]; call sub_43b297; jmp 0x4619f9
           }
         }
         // 0x461953..0x461960: ecx = ebx; call [vt+0x64]; cmp eax, [ebx+0x220]; jge 0x46197e (signed)
-        if ((this.getNetIncome() | 0) < (this.field_0x210[4] | 0)) {
+        if ((this.getNetIncome() | 0) < (this.aiParams[4] | 0)) {
           // 0x461962..0x46196f: ecx = esi; call [vt+0x18c]; cmp eax, 5; je 0x46197e
           if (unit.getUnitType() !== 5) {
             toBusinessSearch = true;
@@ -259,11 +259,11 @@ export class CAIPlayer extends CPlayer {
       edi = zeroInit(crtOperatorNew(0x60), 'CCommand_Id23');   // decision X2
       if (edi) {                                // 0x4619c8..0x4619ca: test edi, edi; je 0x4619de
         // 0x4619cc..0x4619d7: push 2; push esi; push [ebp-0xc]; push [ebx+8]; ecx = edi; call sub_4284b0
-        edi = edi.initCommandId23(this.field_0x8, var_c, unit, 2);   // 0x4619dc: mov edi, eax
+        edi = edi.initCommandId23(this.world, var_c, unit, 2);   // 0x4619dc: mov edi, eax
       }
       const eax_d = this.getObjectId();       // 0x4619de..0x4619e2: ecx = ebx; call [vt+8]
       edi.setIssuingPlayerId(eax_d);             // 0x4619e5..0x4619ea: push eax; ecx = edi; call [vt+0x84]
-      return this.field_0x8.issueCommand(edi);    // 0x4619f0..0x4619f4: push edi; ecx = [ebx+8]; call sub_43b297; → 0x4619f9
+      return this.world.issueCommand(edi);    // 0x4619f0..0x4619f4: push edi; ecx = [ebx+8]; call sub_43b297; → 0x4619f9
     }
 
     // Port of sub_461b05 — PseudoC-result/sub_461b05.c; ghidra fcn.00461b05.c (absent); disasm 0x461b05
@@ -272,7 +272,7 @@ export class CAIPlayer extends CPlayer {
     /** Return first owned active non-Cadillac unit with no current command. */
     findIdleUnit(): any {
       // 0x461b0d..0x461b16: push 0; push 4; push 1; ecx = [edi+8]; call sub_43aef0 (ret 4; 4 and 0 stay for [edx])
-      const esi = this.field_0x8.getCategoryList(1); // 0x461b1b: mov esi, eax
+      const esi = this.world.getCategoryList(1); // 0x461b1b: mov esi, eax
       let ebx: any = esi.seek(4, 0);     // 0x461b1d..0x461b23: ecx = esi; call [edx]; mov ebx, eax
       if (ebx === 0) {                          // 0x461b25..0x461b27: test ebx, ebx; jne 0x461b30
         return 0;                               // 0x461b29: xor eax, eax; ret
@@ -304,11 +304,11 @@ export class CAIPlayer extends CPlayer {
       let esi: any = zeroInit(crtOperatorNew(0x38), 'CCommand_Id22');   // decision X2 (ctor sub_4274b5 = CCommand_Id22)
       if (esi) {                                // 0x461ba4..0x461ba6: test esi, esi; je 0x461bb7
         // 0x461ba8..0x461bb0: push 0; push edi; push [ebx+8]; ecx = esi; call sub_4274b5 (ret 0xc)
-        esi = esi.initCommandId22(this.field_0x8, edi, 0);   // 0x461bb5: mov esi, eax
+        esi = esi.initCommandId22(this.world, edi, 0);   // 0x461bb5: mov esi, eax
       }
       const eax_1 = this.getObjectId();       // 0x461bb7..0x461bbb: ecx = ebx; call [vt+8]
       esi.setIssuingPlayerId(eax_1);             // 0x461bbe..0x461bc3: push eax; ecx = esi; call [vt+0x84]
-      return this.field_0x8.issueCommand(esi);    // 0x461bc9..0x461bcd: push esi; ecx = [ebx+8]; call sub_43b297; ret
+      return this.world.issueCommand(esi);    // 0x461bc9..0x461bcd: push esi; ecx = [ebx+8]; call sub_43b297; ret
     }
 
     // Port of sub_461bd7 — PseudoC-result/sub_461bd7.c; ghidra fcn.00461bd7.c (absent); disasm 0x461bd7
@@ -347,11 +347,11 @@ export class CAIPlayer extends CPlayer {
       let esi: any = zeroInit(crtOperatorNew(0x38), 'CCommand_Id22');   // decision X2 (ctor sub_4274b5 = CCommand_Id22)
       if (esi) {                                // 0x461c72..0x461c74: test esi, esi; je 0x461c86
         // 0x461c76..0x461c7f: push edi; push [ebp-4]; push [ebx+8]; ecx = esi; call sub_4274b5 (ret 0xc)
-        esi = esi.initCommandId22(this.field_0x8, var_4, edi);   // 0x461c84: mov esi, eax
+        esi = esi.initCommandId22(this.world, var_4, edi);   // 0x461c84: mov esi, eax
       }
       const eax_1 = this.getObjectId();       // 0x461c86..0x461c8a: ecx = ebx; call [vt+8]
       esi.setIssuingPlayerId(eax_1);             // 0x461c8d..0x461c92: push eax; ecx = esi; call [vt+0x84]
-      return this.field_0x8.issueCommand(esi);    // 0x461c98..0x461c9c: push esi; ecx = [ebx+8]; call sub_43b297; ret
+      return this.world.issueCommand(esi);    // 0x461c98..0x461c9c: push esi; ecx = [ebx+8]; call sub_43b297; ret
     }
 
     // Port of sub_461ca8 — PseudoC-result/sub_461ca8.c; ghidra fcn.00461ca8.c (absent); disasm 0x461ca8
@@ -361,7 +361,7 @@ export class CAIPlayer extends CPlayer {
     /** Give orders to every idle owned unit via assignUnitOrder. */
     orderIdleUnits(): any {
       // 0x461cb0..0x461cb9: push 0; push 4; push 1; ecx = [esi+8]; call sub_43aef0 (ret 4; 4 and 0 stay for [edx])
-      const edi = this.field_0x8.getCategoryList(1); // 0x461cbe: mov edi, eax
+      const edi = this.world.getCategoryList(1); // 0x461cbe: mov edi, eax
       let ebx: any = edi.seek(4, 0);     // 0x461cc0..0x461cc6: ecx = edi; call [edx]; mov ebx, eax
       if (ebx !== 0) {                          // 0x461cc8..0x461cca: test ebx, ebx; je 0x461d3a
         do {
@@ -372,7 +372,7 @@ export class CAIPlayer extends CPlayer {
           // 0x461d03..0x461d0f: call [vt+0xa0]; test eax, eax; jne 0x461d2a
           // 0x461d11..0x461d1d: call [vt+0x11c]; test eax, eax; jne 0x461d2a
           if (ebx.isAlive() !== 0 && ebx.getUnitType() !== 7 &&
-              ebx.getUnitType() !== this.field_0x210[12] && ebx.getOwner() === this &&
+              ebx.getUnitType() !== this.aiParams[12] && ebx.getOwner() === this &&
               ebx.getCurrentCommand() === 0 && ebx.isUnderAttack() === 0) {
             this.assignUnitOrder(ebx);        // 0x461d1f..0x461d24: push ebx; ecx = esi; call [vt+0x140]
           }
@@ -408,7 +408,7 @@ export class CAIPlayer extends CPlayer {
           // 0x461d9a..0x461daf: edx = [ecx+0x48ef44]; eax = [ebp-0x10] * 0x30; cmp edx, [eax+0x48ef44]; jne 0x461dfc
           if (ro_i32(0x48ef44 + var_4) === ro_i32(0x48ef44 + Math.imul(var_10, 0x30)) &&
               // 0x461db1..0x461dbd: edx = [ecx+0x48ef48]; cmp edx, [edi+0x1f8]; jne 0x461dfc
-              ro_i32(0x48ef48 + var_4) === this.field_0x1f8 &&
+              ro_i32(0x48ef48 + var_4) === this.businessPreference &&
               // 0x461dbf..0x461dcf: movsx edx, si; push edx; ecx = edi; call [vt+0xcc]; test eax, eax; je 0x461dfc
               this.canOpenBusiness(i16(si)) !== 0) {
             // 0x461dd1..0x461dd8: ecx = edi; call [vt+0x60]; add eax, 0x186a0
@@ -443,7 +443,7 @@ export class CAIPlayer extends CPlayer {
         return var_c;                           // 0x461e9c..0x461ea2: eax = 0; ret
       }
       // 0x461e3d..0x461e46: push 0; push 4; push 0; ecx = [esi+8]; call sub_43aef0 (ret 4; 4 and 0 stay for [edx])
-      const edi = this.field_0x8.getCategoryList(0); // 0x461e4b: mov edi, eax
+      const edi = this.world.getCategoryList(0); // 0x461e4b: mov edi, eax
       let ebx: any = edi.seek(4, 0);     // 0x461e4d..0x461e53: ecx = edi; call [edx]; mov ebx, eax
       // [ebp-4]: float local written by the HQ's slot +0x100 (stores through s0 and returns s0)
       const var_4 = localRef(0);
@@ -482,11 +482,11 @@ export class CAIPlayer extends CPlayer {
       let p: any = zeroInit(crtOperatorNew(0x38), 'CCommand_Id21');   // decision X2 (ctor sub_427000 = CCommand_Id21)
       if (p) {                                  // 0x461e6b..0x461e6d: test ebx, ebx; je 0x461e81
         // 0x461e6f..0x461e7a: push [ebp-0x10]; push [ebp-0x18]; push [esi+8]; ecx = ebx; call sub_427000 (ret 0xc)
-        p = p.initCommandId21(this.field_0x8, var_18, var_10);   // 0x461e7f: mov ebx, eax
+        p = p.initCommandId21(this.world, var_18, var_10);   // 0x461e7f: mov ebx, eax
       }
       const eax_2 = this.getObjectId();       // 0x461e81..0x461e85: ecx = esi; call [vt+8]
       p.setIssuingPlayerId(eax_2);                 // 0x461e88..0x461e8d: push eax; ecx = ebx; call [vt+0x84]
-      return this.field_0x8.issueCommand(p);      // 0x461e93..0x461e97: push ebx; ecx = [esi+8]; call sub_43b297; ret
+      return this.world.issueCommand(p);      // 0x461e93..0x461e97: push ebx; ecx = [esi+8]; call sub_43b297; ret
     }
 
     // Port of sub_461f24 — PseudoC-result/sub_461f24.c; ghidra fcn.00461f24.c (absent); disasm 0x461f24
@@ -499,14 +499,14 @@ export class CAIPlayer extends CPlayer {
       if (esi !== 0) {                          // 0x461f37..0x461f39: test esi, esi; je 0x461f71
         eax = esi.getCurrentCommand();            // 0x461f3b..0x461f3f: ecx = esi; call [vt+0xa0]
         if (eax === 0) {                        // 0x461f45..0x461f47: test eax, eax; jne 0x461f71
-          if (this.field_0x1d4 !== 0) {          // 0x461f49..0x461f50: cmp dword [ebx+0x1d4], 0; je 0x461f5e
+          if (this.wantsRecruitBest !== 0) {          // 0x461f49..0x461f50: cmp dword [ebx+0x1d4], 0; je 0x461f5e
             eax = this.recruitBestUnit();       // 0x461f52..0x461f56: ecx = ebx; call [vt+0x12c]; jmp 0x461f71
-          } else if (this.field_0x1d8 !== 0) {   // 0x461f5e..0x461f65: cmp dword [ebx+0x1d8], 0; je 0x461f71
+          } else if (this.wantsRecruitThug !== 0) {   // 0x461f5e..0x461f65: cmp dword [ebx+0x1d8], 0; je 0x461f71
             eax = this.recruitThug();       // 0x461f67..0x461f6b: ecx = ebx; call [vt+0x128]
           }
         }
       }
-      if (this.field_0x1dc !== 0) {              // 0x461f71..0x461f78: cmp dword [ebx+0x1dc], 0; je 0x461f84
+      if (this.wantsOpenBusiness !== 0) {              // 0x461f71..0x461f78: cmp dword [ebx+0x1dc], 0; je 0x461f84
         eax = this.openBusinessNearHq();           // 0x461f7a..0x461f7e: ecx = ebx; call [vt+0x13c]
       }
       return eax;                               // 0x461f84..0x461f87: eax = last call result; ret
@@ -520,7 +520,7 @@ export class CAIPlayer extends CPlayer {
     measureArmyStrength(player: any, thugCountOut: any, salaryTotalOut: any): any {
       let edi: any = 0;                              // 0x461f92: xor edi, edi
       // 0x461f94..0x461f9f: push edi (0); push 4; push 1; ecx = [[ebp-4]+8]; call sub_43aef0 (ret 4; 4 and 0 stay for [edx])
-      const esi = this.field_0x8.getCategoryList(1);   // 0x461fa4: mov esi, eax
+      const esi = this.world.getCategoryList(1);   // 0x461fa4: mov esi, eax
       let ebx: any = esi.seek(4, 0);     // 0x461fa6..0x461fac: ecx = esi; call [edx]; mov ebx, eax
       thugCountOut.set(0);                              // 0x461fae..0x461fb1: ecx = [ebp+0xc]; mov word [ecx], di (int16 out)
       salaryTotalOut.set(0);                              // 0x461fb4..0x461fb7: ecx = [ebp+0x10]; mov dword [ecx], edi
@@ -550,7 +550,7 @@ export class CAIPlayer extends CPlayer {
     /** Return a rival non-Cadillac unit within 30 cells of the HQ, or null. */
     findIntruderNearHq(): any {
       // 0x462034..0x462040: push 0; push 4; push 1; ecx = [[ebp-0xc]+8]; call sub_43aef0 (ret 4; 4 and 0 stay for [edx])
-      const esi = this.field_0x8.getCategoryList(1);   // 0x462045: mov esi, eax
+      const esi = this.world.getCategoryList(1);   // 0x462045: mov esi, eax
       let ebx: any = esi.seek(4, 0);     // 0x462047..0x46204d: ecx = esi; call [edx]; mov ebx, eax
       const edi = this.findHeadquarters();    // 0x46204f..0x46205a: ecx = [ebp-0xc]; call [vt+0x8c]; mov edi, eax
       if (edi === 0) {                          // 0x46205c..0x46205e: test edi, edi; jne 0x462069
@@ -585,14 +585,14 @@ export class CAIPlayer extends CPlayer {
     /** Recompute AI plan flags and target unit/player from strength, cash and income. */
     updatePlan(): any {
       // 0x4620e2..0x46210e: xor ecx, ecx; six dword stores 0x1d4..0x1e8, then 0x1f4, 0x1f0 (0x1ec not cleared)
-      this.field_0x1d4 = 0;                                // 0x4620e4
-      this.field_0x1d8 = 0;                                // 0x4620ea
-      this.field_0x1dc = 0;                                // 0x4620f0
-      this.field_0x1e0 = 0;                                // 0x4620f6
-      this.field_0x1e4 = 0;                                // 0x4620fc
-      this.field_0x1e8 = 0;                                // 0x462102
-      this.field_0x1f4 = 0;                                // 0x462108
-      this.field_0x1f0 = 0;                                // 0x46210e
+      this.wantsRecruitBest = 0;                                // 0x4620e4
+      this.wantsRecruitThug = 0;                                // 0x4620ea
+      this.wantsOpenBusiness = 0;                                // 0x4620f0
+      this.isOutgunned = 0;                                // 0x4620f6
+      this.isAttackingIntruder = 0;                                // 0x4620fc
+      this.isAttackingRival = 0;                                // 0x462102
+      this.intruderTarget = 0;                                // 0x462108
+      this.rivalTarget = 0;                                // 0x46210e
       // [ebp-0x28]: the callee writes only its low word (sub_461f88 @0x461fb1 `mov word [ecx], di`);
       // [ebp-0x24]: dword (sub_461f88 @0x461fb7).
       const var_28 = localRef(0);
@@ -602,7 +602,7 @@ export class CAIPlayer extends CPlayer {
       let edi: any = 0x540be400;                               // 0x46212a: mov edi, 0x540be400
       // 0x46212f..0x462138: push 0; push 4; push 2; ecx = [ebx+8]; call sub_43aef0 (ret 4: pops only the 2).
       // The dwords 4 and 0 stay on the stack and are the stack args of the list call [edx] (§7a stack-sharing).
-      const var_1c = this.field_0x8.getCategoryList(2);        // 0x46213d..0x46213f: mov ecx, eax; mov [ebp-0x1c], ecx
+      const var_1c = this.world.getCategoryList(2);        // 0x46213d..0x46213f: mov ecx, eax; mov [ebp-0x1c], ecx
       let esi: any = var_1c.seek(4, 0);         // 0x462142..0x462146: call [edx]; mov esi, eax
       if (esi !== 0) {                                    // 0x462148..0x46214a: test esi, esi; jne 0x462332
         // ---- 0x462332 ----
@@ -615,15 +615,15 @@ export class CAIPlayer extends CPlayer {
           // 0x46234f..0x462351: cmp esi, ebx; je 0x4623ca
           // 0x462353..0x46235c: ecx = esi; call [vt+0x54]; test eax, eax; je 0x4623ca
           // 0x46235e..0x462368: ecx = [ebx+8]; call sub_43c184; cmp eax, esi; jne 0x4623ca
-          if (esi !== this && esi.isAlive() !== 0 && this.field_0x8.getLocalPlayer() === esi) {
+          if (esi !== this && esi.isAlive() !== 0 && this.world.getLocalPlayer() === esi) {
             // 0x46236a..0x462377: push &[ebp-0x10]; push &[ebp-0x18]; push esi; ecx = ebx; call [vt+0x14c]
             const var_14 = this.measureArmyStrength(esi, var_18, var_10);   // 0x46237d: mov [ebp-0x14], eax
             // 0x462380..0x462386: add eax, 0x5; cmp eax, [ebp-0x20]; jle 0x462393 (signed)
             if (((var_14 + 5) | 0) > (var_20 | 0)) {
-              this.field_0x1e0 = 1;                        // 0x462388..0x46238b: ecx = [ebp-0xc]; mov dword [ecx], 0x1
+              this.isOutgunned = 1;                        // 0x462388..0x46238b: ecx = [ebp-0xc]; mov dword [ecx], 0x1
               // 0x462391: jmp 0x4623a0
             } else if ((var_8 | 0) > (var_14 | 0)) {      // 0x462393..0x462399: ecx = [ebp-0x8]; cmp ecx, [ebp-0x14]; jle 0x4623a0
-              this.field_0x1f0 = esi;                      // 0x46239b..0x46239e: ecx = [ebp-0x4]; mov [ecx], esi
+              this.rivalTarget = esi;                      // 0x46239b..0x46239e: ecx = [ebp-0x4]; mov [ecx], esi
             }
             // 0x4623a0..0x4623b6: push (ebx vt+0x64); esi vt+0x64; pop eax; sub eax, ecx; cmp eax, edi; jge 0x4623ca (signed)
             const eax_64 = this.getNetIncome();
@@ -639,19 +639,19 @@ export class CAIPlayer extends CPlayer {
         // 0x4623df: jmp 0x462150
       }
       // ---- 0x462150 ----
-      this.field_0x1f4 = this.findIntruderNearHq();           // 0x462150..0x46215a: call [vt+0x154]; mov [ebx+0x1f4], eax
+      this.intruderTarget = this.findIntruderNearHq();           // 0x462150..0x46215a: call [vt+0x154]; mov [ebx+0x1f4], eax
       esi = this.getCash();                        // 0x462160..0x462167: call [vt+0x60]; mov esi, eax
       let eax: any = this.chooseRecruitType();                   // 0x462169..0x46216d: call [vt+0x158]
       if (eax !== 0) {                                    // 0x462173..0x462175: test eax, eax; je 0x4621ca
         // 0x462177..0x462190: (cmp [ebx+0x1e0],0; je 0x462189; cmp [ebx+0x218],0; jne 0x462192); cmp [ebx+0x238],0; je 0x4621ca
-        if ((this.field_0x1e0 !== 0 && this.field_0x210[2] !== 0) || this.field_0x210[10] !== 0) {
-          const ecx = this.field_0x210[11];                // 0x462192: mov ecx, [ebx+0x23c]
+        if ((this.isOutgunned !== 0 && this.aiParams[2] !== 0) || this.aiParams[10] !== 0) {
+          const ecx = this.aiParams[11];                // 0x462192: mov ecx, [ebx+0x23c]
           // 0x462198..0x46219a: cmp ecx, esi; jl 0x4621ad (signed)
           // 0x46219c..0x4621a2: cmp esi, 0xffff15a0 (-60000); jle 0x4621ca (signed)
           // 0x4621a4..0x4621ab: cmp dword [ebx+0x1f4], 0; je 0x4621ca
-          if ((ecx | 0) < (esi | 0) || ((esi | 0) > -60000 && this.field_0x1f4 !== 0)) {
+          if ((ecx | 0) < (esi | 0) || ((esi | 0) > -60000 && this.intruderTarget !== 0)) {
             // ---- 0x4621ad ----
-            this.field_0x1d4 = 1;                          // 0x4621ad: mov dword [ebx+0x1d4], 0x1
+            this.wantsRecruitBest = 1;                          // 0x4621ad: mov dword [ebx+0x1d4], 0x1
             eax = this.chooseRecruitType();                 // 0x4621b7..0x4621bb: call [vt+0x158]
             // 0x4621c1..0x4621c4: imul ecx, eax, 0x34; sub esi, [ecx+0x490ef0] (read-only table, stride 0x34)
             esi = (esi - ro_i32(0x490ef0 + Math.imul(eax, 0x34))) | 0;
@@ -662,17 +662,17 @@ export class CAIPlayer extends CPlayer {
       // 0x4621ca..0x4621d4: movsx ecx, word [ebp-0x28]; cmp ecx, [ebx+0x214]; jge 0x4621f9 (signed)
       // 0x4621d6..0x4621de: ecx = [ebx+0x23c]; cmp ecx, esi; jge 0x4621f9 (signed)
       // 0x4621e0..0x4621e7: cmp dword [ebx+0x1d4], 0; jne 0x4621f9
-      if (i16(var_28.get()) < (this.field_0x210[1] | 0) && (this.field_0x210[11] | 0) < (esi | 0) && this.field_0x1d4 === 0) {
-        this.field_0x1d8 = 1;                              // 0x4621e9: mov dword [ebx+0x1d8], 0x1
+      if (i16(var_28.get()) < (this.aiParams[1] | 0) && (this.aiParams[11] | 0) < (esi | 0) && this.wantsRecruitBest === 0) {
+        this.wantsRecruitThug = 1;                              // 0x4621e9: mov dword [ebx+0x1d8], 0x1
         esi = (esi - ro_i32(0x490ef0)) | 0;               // 0x4621f3: sub esi, [0x490ef0] (table entry 0)
       }
       // ---- 0x4621f9 ----
       // 0x4621f9..0x462213: cmp [ebx+0x1d4],0; jne; cmp [ebx+0x1d8],0; jne; ecx = [ebx+0x23c]; cmp ecx, esi; jge 0x46224f
-      if (this.field_0x1d4 === 0 && this.field_0x1d8 === 0 && (this.field_0x210[11] | 0) < (esi | 0)) {
+      if (this.wantsRecruitBest === 0 && this.wantsRecruitThug === 0 && (this.aiParams[11] | 0) < (esi | 0)) {
         // 0x462215: fild dword [ebx+0x21c]; 0x46221b: fdiv dword [0x4911a8] (100.0f, read-only)
-        const st1 = div(fromInt32(this.field_0x210[3]), fromDouble(ro_f32(0x4911a8)));
+        const st1 = div(fromInt32(this.aiParams[3]), fromDouble(ro_f32(0x4911a8)));
         // 0x462221: fild dword [ebx+0x18]; 0x462224: fmulp st(1), st  (st1 = st1 * st0, pop)
-        const st0p = mul(st1, fromInt32(this.field_0x18));
+        const st0p = mul(st1, fromInt32(this.grossIncome));
         // 0x462226: fild dword [ebp-0x24]; 0x462229: fcompp (st0 = [ebp-0x24] vs st1 = product); 0x46222b: fnstsw ax
         const sw = fcomSW(fromInt32(var_24.get() | 0), st0p);
         // fnstsw ax also stores TOP/C1/exception bits (fcomSW yields only C0/C2/C3). This ax is dead: both outcomes
@@ -680,21 +680,21 @@ export class CAIPlayer extends CPlayer {
         eax =((eax & 0xffff0000) | (sw & 0xffff)) | 0;
         // 0x46222d..0x462230: sahf; jae 0x46224f (CF = C0 clear); jp 0x46224f (PF = C2 set)
         if ((sw & 0x100) !== 0 && (sw & 0x400) === 0) {
-          this.field_0x1d4 = 1;                            // 0x462232: mov dword [ebx+0x1d4], 0x1
+          this.wantsRecruitBest = 1;                            // 0x462232: mov dword [ebx+0x1d4], 0x1
           eax = this.chooseRecruitType();                   // 0x46223c..0x462240: call [vt+0x158]
           esi = (esi - ro_i32(0x490ef0 + Math.imul(eax, 0x34))) | 0;   // 0x462246..0x462249: imul ecx, eax, 0x34; sub esi, [ecx+0x490ef0]
         }
       }
       // ---- 0x46224f ----
       // 0x46224f..0x46225f: cmp [ebx+0x1d4],0; jne 0x4622a2; cmp [ebx+0x1d8],0; jne 0x4622a2
-      if (this.field_0x1d4 === 0 && this.field_0x1d8 === 0) {
+      if (this.wantsRecruitBest === 0 && this.wantsRecruitThug === 0) {
         eax = this.getNetIncome();                      // 0x462261..0x462265: call [vt+0x64]
         // 0x462268..0x46226d: cmp eax, 0x1e8480; jle 0x4622a2 (signed)
         // 0x46226f..0x462277: ecx = [ebx+0x23c]; cmp ecx, esi; jge 0x4622a2 (signed)
-        if ((eax | 0) > 0x1e8480 && (this.field_0x210[11] | 0) < (esi | 0)) {
+        if ((eax | 0) > 0x1e8480 && (this.aiParams[11] | 0) < (esi | 0)) {
           eax = (edi / 2) | 0;                            // 0x462279..0x46227e: mov eax, edi; cdq; sub eax, edx; sar eax
           if (eax > (var_24.get() | 0)) {                 // 0x462280..0x462283: cmp eax, [ebp-0x24]; jle 0x4622a2 (signed)
-            this.field_0x1d4 = 1;                          // 0x462285: mov dword [ebx+0x1d4], 0x1
+            this.wantsRecruitBest = 1;                          // 0x462285: mov dword [ebx+0x1d4], 0x1
             eax = this.chooseRecruitType();                 // 0x46228f..0x462293: call [vt+0x158]
             esi = (esi - ro_i32(0x490ef0 + Math.imul(eax, 0x34))) | 0;   // 0x462299..0x46229c: imul ecx, eax, 0x34; sub esi, [ecx+0x490ef0]
           }
@@ -702,31 +702,31 @@ export class CAIPlayer extends CPlayer {
       }
       // ---- 0x4622a2 ----
       // 0x4622a2..0x4622aa: ecx = [ebx+0x23c]; cmp ecx, esi; jge 0x4622bf (signed); 0x4622ac..0x4622b3: cmp [ebx+0x210],0; je
-      if ((this.field_0x210[11] | 0) < (esi | 0) && this.field_0x210[0] !== 0) {
-        this.field_0x1dc = 1;                              // 0x4622b5: mov dword [ebx+0x1dc], 0x1
+      if ((this.aiParams[11] | 0) < (esi | 0) && this.aiParams[0] !== 0) {
+        this.wantsOpenBusiness = 1;                              // 0x4622b5: mov dword [ebx+0x1dc], 0x1
       }
       // ---- 0x4622bf ----
-      if (this.field_0x1f4 !== 0) {                        // 0x4622bf..0x4622c6: cmp [ebx+0x1f4], 0; je 0x4622d4
-        this.field_0x1e4 = 1;                              // 0x4622c8: mov dword [ebx+0x1e4], 0x1; jmp 0x4622e7
-      } else if (this.field_0x1f0 !== 0) {                 // 0x4622d4..0x4622db: cmp [ebx+0x1f0], 0; je 0x4622e7
-        this.field_0x1e8 = 1;                              // 0x4622dd: mov dword [ebx+0x1e8], 0x1
+      if (this.intruderTarget !== 0) {                        // 0x4622bf..0x4622c6: cmp [ebx+0x1f4], 0; je 0x4622d4
+        this.isAttackingIntruder = 1;                              // 0x4622c8: mov dword [ebx+0x1e4], 0x1; jmp 0x4622e7
+      } else if (this.rivalTarget !== 0) {                 // 0x4622d4..0x4622db: cmp [ebx+0x1f0], 0; je 0x4622e7
+        this.isAttackingRival = 1;                              // 0x4622dd: mov dword [ebx+0x1e8], 0x1
       }
       // ---- 0x4622e7 ----
       let took: any = false;
-      if (this.field_0x210[10] !== 0) {                    // 0x4622e7..0x4622ee: cmp [ebx+0x238], 0; je 0x46230a
+      if (this.aiParams[10] !== 0) {                    // 0x4622e7..0x4622ee: cmp [ebx+0x238], 0; je 0x46230a
         // 0x4622f0..0x4622f7: eax = [ebp-0x20]; movsx ecx, word [ebp-0x28]; sub eax, ecx
         eax = (var_20 - i16(var_28.get())) | 0;
         if (eax >= 0xc) {                                 // 0x4622f9..0x4622fc: cmp eax, 0xc; jl 0x46230a (signed)
-          this.field_0x1ec = 1;                            // 0x4622fe: mov dword [ebx+0x1ec], 0x1
+          this.isAttackingLocalPlayer = 1;                            // 0x4622fe: mov dword [ebx+0x1ec], 0x1
           took = true;                                    // 0x462308: jmp 0x46232b
         }
       }
       if (!took) {
         // ---- 0x46230a ----
-        if (this.field_0x210[10] !== 0) {                  // 0x46230a..0x462311: cmp [ebx+0x238], 0; je 0x46232b
+        if (this.aiParams[10] !== 0) {                  // 0x46230a..0x462311: cmp [ebx+0x238], 0; je 0x46232b
           eax = (var_20 - i16(var_28.get())) | 0;         // 0x462313..0x46231a: eax = [ebp-0x20]; movsx ecx, word [ebp-0x28]; sub eax, ecx
           if (eax < 7) {                                  // 0x46231c..0x46231f: cmp eax, 0x7; jge 0x46232b (signed)
-            this.field_0x1ec = 0;                          // 0x462321: mov dword [ebx+0x1ec], 0x0
+            this.isAttackingLocalPlayer = 0;                          // 0x462321: mov dword [ebx+0x1ec], 0x0
           }
         }
       }
@@ -740,23 +740,23 @@ export class CAIPlayer extends CPlayer {
     /** Post a command setting bribe shares from AI parameters 5..9. */
     applyBribeAllocation(): any {
       const var_14 = new Float32Array(5);                 // [ebp-0x14..-0x4]: float[5] stack local
-      var_14[0] = toFloat32(fromInt32(this.field_0x210[5]));   // 0x4623ee..0x4623f4: fild dword [ebx+0x224]; fstp dword [ebp-0x14]
-      var_14[1] = toFloat32(fromInt32(this.field_0x210[6]));   // 0x4623f7..0x4623fd: fild dword [ebx+0x228]; fstp dword [ebp-0x10]
-      var_14[2] = toFloat32(fromInt32(this.field_0x210[7]));   // 0x462400..0x462406: fild dword [ebx+0x22c]; fstp dword [ebp-0xc]
-      var_14[3] = toFloat32(fromInt32(this.field_0x210[8]));   // 0x462409..0x46240f: fild dword [ebx+0x230]; fstp dword [ebp-0x8]
-      var_14[4] = toFloat32(fromInt32(this.field_0x210[9]));   // 0x462412..0x462418: fild dword [ebx+0x234]; fstp dword [ebp-0x4]
+      var_14[0] = toFloat32(fromInt32(this.aiParams[5]));   // 0x4623ee..0x4623f4: fild dword [ebx+0x224]; fstp dword [ebp-0x14]
+      var_14[1] = toFloat32(fromInt32(this.aiParams[6]));   // 0x4623f7..0x4623fd: fild dword [ebx+0x228]; fstp dword [ebp-0x10]
+      var_14[2] = toFloat32(fromInt32(this.aiParams[7]));   // 0x462400..0x462406: fild dword [ebx+0x22c]; fstp dword [ebp-0xc]
+      var_14[3] = toFloat32(fromInt32(this.aiParams[8]));   // 0x462409..0x46240f: fild dword [ebx+0x230]; fstp dword [ebp-0x8]
+      var_14[4] = toFloat32(fromInt32(this.aiParams[9]));   // 0x462412..0x462418: fild dword [ebx+0x234]; fstp dword [ebp-0x4]
       // 0x46241b..0x462422: push 0x28; call sub_46a378 (operator new); add esp, 4; 0x462425: mov esi, eax
       let esi: any = zeroInit(crtOperatorNew(0x28), 'CCommand_Id26');   // decision X2 (ctor sub_4287f0 = CCommand_Id26)
       if (esi) {                                          // 0x462427..0x462429: test esi, esi; je 0x46243b
         // 0x46242b..0x462434: push &[ebp-0x14]; push [ebx+8]; ecx = esi; call sub_4287f0 (ret 8); 0x462439: mov esi, eax
-        esi = esi.initCommandId26(this.field_0x8, var_14);
+        esi = esi.initCommandId26(this.world, var_14);
       }
       // 0x46243b..0x46243f: ecx = ebx; call [vt+0x8]
       const eax_8 = this.getObjectId();
       // 0x462442..0x462447: push eax; ecx = esi; call [vt+0x84] (ret 4)
       esi.setIssuingPlayerId(eax_8);
       // 0x46244d..0x462451: push esi; ecx = [ebx+8]; call sub_43b297 (ret 4); eax = its result at ret 0x46245b
-      return this.field_0x8.issueCommand(esi);
+      return this.world.issueCommand(esi);
     }
 
     // Port of sub_462460 — PseudoC-result/sub_462460.c; ghidra fcn.00462460.c; disasm 0x462460
@@ -765,7 +765,7 @@ export class CAIPlayer extends CPlayer {
     setAiParam(index: any, value: any): any {
       // 0x46246d..0x462470: edx = [ebp-0x4] (this); mov [edx+4*ecx+0x210], eax
       // UNVERIFIED: no bounds check in the original; an index outside 0..12 writes past field_0x210 (all callers use 0..11).
-      this.field_0x210[index] = value | 0;
+      this.aiParams[index] = value | 0;
       return value;                                         // eax = s1 at ret 0x46247a
     }
 
@@ -784,25 +784,25 @@ export class CAIPlayer extends CPlayer {
       super.onAddedToWorld();                                    // 0x462489..0x46248b: ecx = ebx; call sub_430980 (CPlayer slot 0x24)
       // 0x462490..0x46249c: push &[ebp-0x24]; lea eax, [ebx+8]; ecx = [eax]; [ebp-0x4] = eax; call sub_43c150 (ret 4)
       // 0x4624a1..0x4624a3: mov ecx, eax; call sub_403430
-      let eax: any = this.field_0x8.copyGameTimeTo(var_24).getValue();
+      let eax: any = this.world.copyGameTimeTo(var_24).getValue();
       // 0x4624a8..0x4624b1: push eax; call sub_416790; mov ecx, eax; pop eax; add eax, ecx
       let ecx: any = getBaseTimeInterval();
       eax = (eax + ecx) | 0;
       // 0x4624b3..0x4624bc: push eax; lea ecx, [ebp-0x20]; call sub_402cb0 (ret 4); push dword [eax]
       let s2: any = var_20.setValue(eax).field_0x0;
       // 0x4624be..0x4624c9: push 0x44d; push ebx; ecx = [[ebp-0x4]] (world); call sub_43af10 (ret 0xc)
-      this.field_0x8.scheduleEvent(this, 0x44d, s2);
+      this.world.scheduleEvent(this, 0x44d, s2);
       // 0x4624ce..0x4624de: push &[ebp-0x1c]; ecx = world; call sub_43c150; mov ecx, eax; call sub_403430
-      eax = this.field_0x8.copyGameTimeTo(var_1c).getValue();
+      eax = this.world.copyGameTimeTo(var_1c).getValue();
       // 0x4624e3..0x4624ec: push eax; call sub_416790; mov ecx, eax; pop eax; lea eax, [eax+2*ecx]
       ecx = getBaseTimeInterval();
       eax = (eax + Math.imul(2, ecx)) | 0;
       // 0x4624ef..0x4624f8: push eax; lea ecx, [ebp-0x18]; call sub_402cb0; push dword [eax]
       s2 = var_18.setValue(eax).field_0x0;
       // 0x4624fa..0x462505: push 0x44e; push ebx; ecx = world; call sub_43af10
-      this.field_0x8.scheduleEvent(this, 0x44e, s2);
+      this.world.scheduleEvent(this, 0x44e, s2);
       // 0x46250a..0x46251a: push &[ebp-0x14]; ecx = world; call sub_43c150; mov ecx, eax; call sub_403430
-      eax = this.field_0x8.copyGameTimeTo(var_14).getValue();
+      eax = this.world.copyGameTimeTo(var_14).getValue();
       // 0x46251f..0x46252b: push eax; call sub_416790; mov ecx, eax; lea ecx, [ecx+2*ecx]; pop eax; add eax, ecx
       ecx = getBaseTimeInterval();
       ecx = Math.imul(3, ecx);
@@ -810,9 +810,9 @@ export class CAIPlayer extends CPlayer {
       // 0x46252d..0x462536: push eax; lea ecx, [ebp-0x10]; call sub_402cb0; push dword [eax]
       s2 = var_10.setValue(eax).field_0x0;
       // 0x462538..0x462543: push 0x44f; push ebx; ecx = world; call sub_43af10
-      this.field_0x8.scheduleEvent(this, 0x44f, s2);
+      this.world.scheduleEvent(this, 0x44f, s2);
       // 0x462548..0x462558: push &[ebp-0xc]; ecx = world; call sub_43c150; mov ecx, eax; call sub_403430
-      eax = this.field_0x8.copyGameTimeTo(var_c).getValue();
+      eax = this.world.copyGameTimeTo(var_c).getValue();
       // 0x46255d..0x462569: push eax; call sub_416790; mov ecx, eax; lea ecx, [ecx+2*ecx]; pop eax; add eax, ecx
       ecx = getBaseTimeInterval();
       ecx = Math.imul(3, ecx);
@@ -820,7 +820,7 @@ export class CAIPlayer extends CPlayer {
       // 0x46256b..0x462574: push eax; lea ecx, [ebp-0x8]; call sub_402cb0; push dword [eax]
       s2 = var_8.setValue(eax).field_0x0;
       // 0x462576..0x462581: push 0x450; push ebx; ecx = world; call sub_43af10; eax = its result at ret 0x46258a
-      return this.field_0x8.scheduleEvent(this, 0x450, s2);
+      return this.world.scheduleEvent(this, 0x450, s2);
     }
 
     // Port of sub_462590 — PseudoC-result/sub_462590.c; ghidra fcn.00462590.c; disasm 0x462590
@@ -849,7 +849,7 @@ export class CAIPlayer extends CPlayer {
           // ---- 0x4625b4 ----
           this.orderIdleUnits();                         // 0x4625b4..0x4625b8: ecx = esi; call [vt+0x130]
           // 0x4625be..0x4625cc: push &[ebp-0x18]; ecx = [esi+8]; call sub_43c150 (ret 4); mov ecx, eax; call sub_403430
-          let eax: any = this.field_0x8.copyGameTimeTo(var_18).getValue();
+          let eax: any = this.world.copyGameTimeTo(var_18).getValue();
           // 0x4625d1..0x4625dd: push eax; call sub_416790; mov ecx, eax; lea ecx, [ecx+2*ecx]; pop eax; add eax, ecx
           let ecx: any = getBaseTimeInterval();
           ecx = Math.imul(3, ecx);
@@ -857,14 +857,14 @@ export class CAIPlayer extends CPlayer {
           // 0x4625df..0x4625e8: push eax; lea ecx, [ebp-0x14]; call sub_402cb0 (ret 4); push dword [eax]
           const s2 = var_14.setValue(eax).field_0x0;
           // 0x4625ea..0x4625f3: push 0x44d; push esi; ecx = [esi+8]; call sub_43af10 (ret 0xc)
-          this.field_0x8.scheduleEvent(this, 0x44d, s2);
+          this.world.scheduleEvent(this, 0x44d, s2);
           break;                                          // fall into 0x4625f8
         }
         case 1: {
           // ---- 0x462605 ----
           this.executePlan();                         // 0x462605..0x462609: ecx = esi; call [vt+0x134]
           // 0x46260f..0x46261d: push &[ebp-0x10]; ecx = [esi+8]; call sub_43c150; mov ecx, eax; call sub_403430
-          let eax: any = this.field_0x8.copyGameTimeTo(var_10).getValue();
+          let eax: any = this.world.copyGameTimeTo(var_10).getValue();
           // 0x462622..0x46262e: push eax; call sub_416790; mov ecx, eax; lea ecx, [ecx+2*ecx]; pop eax; add eax, ecx
           let ecx: any = getBaseTimeInterval();
           ecx = Math.imul(3, ecx);
@@ -872,14 +872,14 @@ export class CAIPlayer extends CPlayer {
           // 0x462630..0x462639: push eax; lea ecx, [ebp-0xc]; call sub_402cb0; push dword [eax]
           const s2 = var_c.setValue(eax).field_0x0;
           // 0x46263b..0x462644: push 0x44e; push esi; ecx = [esi+8]; call sub_43af10
-          this.field_0x8.scheduleEvent(this, 0x44e, s2);
+          this.world.scheduleEvent(this, 0x44e, s2);
           break;                                          // 0x462649: jmp 0x4625f8
         }
         case 2: {
           // ---- 0x46264b ----
           this.updatePlan();                         // 0x46264b..0x46264f: ecx = esi; call [vt+0x138]
           // 0x462655..0x462663: push &[ebp-0x8]; ecx = [esi+8]; call sub_43c150; mov ecx, eax; call sub_403430
-          let eax: any = this.field_0x8.copyGameTimeTo(var_8).getValue();
+          let eax: any = this.world.copyGameTimeTo(var_8).getValue();
           // 0x462668..0x462674: push eax; call sub_416790; mov ecx, eax; lea ecx, [ecx+2*ecx]; pop eax; add eax, ecx
           let ecx: any = getBaseTimeInterval();
           ecx = Math.imul(3, ecx);
@@ -887,7 +887,7 @@ export class CAIPlayer extends CPlayer {
           // 0x462676..0x46267f: push eax; lea ecx, [ebp-0x4]; call sub_402cb0; push dword [eax]
           const s2 = var_4.setValue(eax).field_0x0;
           // 0x462681..0x46268a: push 0x44f; push esi; ecx = [esi+8]; call sub_43af10
-          this.field_0x8.scheduleEvent(this, 0x44f, s2);
+          this.world.scheduleEvent(this, 0x44f, s2);
           break;                                          // 0x46268f: jmp 0x4625f8
         }
         case 3: {
@@ -974,7 +974,7 @@ export class CAIPlayer extends CPlayer {
       // 0x462944..0x46294a: [ebp-4] = ecx; eax = [ebp-4]; mov ax, word [eax+0xcc]; 0x462951: inc ax (16-bit)
       // UNVERIFIED: only ax is computed; the upper 16 bits of eax are the upper half of the `this` pointer
       // (_abi.json returns "eax"). The 16-bit value is returned; each caller extends ax itself.
-      return ((this.field_0xcc + 1) << 16) >> 16;
+      return ((this.playerIndex + 1) << 16) >> 16;
     }
 
     // Port of sub_461510 — PseudoC-result/sub_461510.c; ghidra fcn.00461510.c; disasm 0x461510
@@ -984,22 +984,22 @@ export class CAIPlayer extends CPlayer {
       // 0x461517..0x461522: push [ebp+0x10]; push [ebp+0xc]; push [ebp+8]; ecx = ebx; call sub_4305a0 (ret 0xc)
       this.initPlayer(arg2, arg3, arg4);
       setClass(this, CAIPlayer);                   // 0x461527: mov dword [ebx], 0x4911bc
-      this.field_0x1d8 = 0;                      // 0x46152d..0x46152f: xor ecx, ecx; mov [ebx+0x1d8], ecx
-      this.field_0x1d4 = 0;                      // 0x461535: mov [ebx+0x1d4], ecx
-      this.field_0x1e0 = 0;                      // 0x46153b: mov [ebx+0x1e0], ecx
-      this.field_0x1dc = 0;                      // 0x461541: mov [ebx+0x1dc], ecx
+      this.wantsRecruitThug = 0;                      // 0x46152d..0x46152f: xor ecx, ecx; mov [ebx+0x1d8], ecx
+      this.wantsRecruitBest = 0;                      // 0x461535: mov [ebx+0x1d4], ecx
+      this.isOutgunned = 0;                      // 0x46153b: mov [ebx+0x1e0], ecx
+      this.wantsOpenBusiness = 0;                      // 0x461541: mov [ebx+0x1dc], ecx
       // 0x461547: call sub_46a388 (CRT clock(), crt-library.md §3.1 — NOT rand, see spec_gaps)
       const eax_1 = clock();
       // 0x46154c..0x461555: mov ecx, 3; cdq; idiv ecx; inc edx; mov [ebx+0x1f8], edx (signed remainder + 1)
-      this.field_0x1f8 = (((eax_1 | 0) % 3) + 1) | 0;
+      this.businessPreference = (((eax_1 | 0) % 3) + 1) | 0;
       const eax_2 = clock();               // 0x46155b: call sub_46a388 (clock)
       // 0x461560..0x461568: mov ecx, 0x270f; cdq; idiv ecx; mov [0x491178], edx (AI LCG seed, sub_461660)
       G.data_491178 = ((eax_2 | 0) % 0x270f) | 0;
-      this.field_0x1f4 = 0;                      // 0x46156e..0x461570: xor ecx, ecx; mov [ebx+0x1f4], ecx
-      this.field_0x1f0 = 0;                      // 0x461576: mov [ebx+0x1f0], ecx
-      this.field_0x1e4 = 0;                      // 0x46157c: mov [ebx+0x1e4], ecx
-      this.field_0x1e8 = 0;                      // 0x461582: mov [ebx+0x1e8], ecx
-      this.field_0x1ec = 0;                      // 0x461588: mov [ebx+0x1ec], ecx
+      this.intruderTarget = 0;                      // 0x46156e..0x461570: xor ecx, ecx; mov [ebx+0x1f4], ecx
+      this.rivalTarget = 0;                      // 0x461576: mov [ebx+0x1f0], ecx
+      this.isAttackingIntruder = 0;                      // 0x46157c: mov [ebx+0x1e4], ecx
+      this.isAttackingRival = 0;                      // 0x461582: mov [ebx+0x1e8], ecx
+      this.isAttackingLocalPlayer = 0;                      // 0x461588: mov [ebx+0x1ec], ecx
       // 0x46158e..0x461596: push 0x3f19999a; push ecx (0); ecx = ebx; call sub_432d00 (ret 8)
       CPlayer.prototype.setBribeShare.call(this, 0, Math.fround(0.6));     // float32 bits 0x3f19999a = 0.6f
       // 0x46159b..0x4615a4: push 0x3e4ccccd; push 1; ecx = ebx; call sub_432d00
@@ -1011,22 +1011,22 @@ export class CAIPlayer extends CPlayer {
       let si: any = 0;                               // 0x4615cd: xor esi, esi
       do {
         // 0x4615cf..0x4615d4: xor ecx, ecx; movsx edx, si; mov [ebx+4*edx+0x210], ecx
-        this.field_0x210[i16(si)] = 0;
+        this.aiParams[i16(si)] = 0;
         si = (si + 1) & 0xffff;                 // 0x4615db: inc si
       } while (si < 0xd);                       // 0x4615dd..0x4615e1: cmp si, 0xd; jb 0x4615cf (unsigned 16-bit)
-      this.field_0x210[0] = 1;                   // 0x4615e3..0x4615e8: mov eax, 1; mov [ebx+0x210], eax
-      this.field_0x210[1] = 5;                   // 0x4615ee: mov dword [ebx+0x214], 5
-      this.field_0x210[2] = 1;                   // 0x4615f8: mov [ebx+0x218], eax
-      this.field_0x210[3] = 0x19;                // 0x4615fe: mov dword [ebx+0x21c], 0x19
-      this.field_0x210[4] = 0x61a80;             // 0x461608: mov dword [ebx+0x220], 0x61a80
-      this.field_0x210[10] = 0;                  // 0x461612: mov [ebx+0x238], ecx (0)
-      this.field_0x210[11] = 0;                  // 0x461618: mov [ebx+0x23c], ecx (0)
-      this.field_0x210[12] = 0xc;                // 0x46161e: mov dword [ebx+0x240], 0xc
-      this.field_0x210[5] = 0x3c;                // 0x461628: mov dword [ebx+0x224], 0x3c
-      this.field_0x210[6] = 0x1e;                // 0x461632: mov dword [ebx+0x228], 0x1e
-      this.field_0x210[7] = 0;                   // 0x46163c: mov [ebx+0x22c], ecx (0)
-      this.field_0x210[8] = 0;                   // 0x461642: mov [ebx+0x230], ecx (0)
-      this.field_0x210[9] = 0xa;                 // 0x461648: mov dword [ebx+0x234], 0xa
+      this.aiParams[0] = 1;                   // 0x4615e3..0x4615e8: mov eax, 1; mov [ebx+0x210], eax
+      this.aiParams[1] = 5;                   // 0x4615ee: mov dword [ebx+0x214], 5
+      this.aiParams[2] = 1;                   // 0x4615f8: mov [ebx+0x218], eax
+      this.aiParams[3] = 0x19;                // 0x4615fe: mov dword [ebx+0x21c], 0x19
+      this.aiParams[4] = 0x61a80;             // 0x461608: mov dword [ebx+0x220], 0x61a80
+      this.aiParams[10] = 0;                  // 0x461612: mov [ebx+0x238], ecx (0)
+      this.aiParams[11] = 0;                  // 0x461618: mov [ebx+0x23c], ecx (0)
+      this.aiParams[12] = 0xc;                // 0x46161e: mov dword [ebx+0x240], 0xc
+      this.aiParams[5] = 0x3c;                // 0x461628: mov dword [ebx+0x224], 0x3c
+      this.aiParams[6] = 0x1e;                // 0x461632: mov dword [ebx+0x228], 0x1e
+      this.aiParams[7] = 0;                   // 0x46163c: mov [ebx+0x22c], ecx (0)
+      this.aiParams[8] = 0;                   // 0x461642: mov [ebx+0x230], ecx (0)
+      this.aiParams[9] = 0xa;                 // 0x461648: mov dword [ebx+0x234], 0xa
       return this;                               // 0x461652: mov eax, ebx; ret 0xc
     }
 

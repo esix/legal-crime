@@ -25,8 +25,8 @@ export class CAppSub68 {
     // Ctor. __fastcall (ecx = this), plain ret. Returns this.
     /** Constructor: initializes the record list and sets sort mode to 0. */
     initSortedList(): any {
-      this.field_0x0.initList();            // 0x43e0b6..0x43e0b8: mov ecx, ebx; call sub_41f2b0 (CList init at +0)
-      this.field_0x10 = 0;                   // 0x43e0bd: mov dword [ebx+0x10], 0
+      this.gameRecords.initList();            // 0x43e0b6..0x43e0b8: mov ecx, ebx; call sub_41f2b0 (CList init at +0)
+      this.sortMode = 0;                   // 0x43e0bd: mov dword [ebx+0x10], 0
       return this;                           // 0x43e0c4: mov eax, ebx
     }
 
@@ -34,17 +34,17 @@ export class CAppSub68 {
     // Dtor. __fastcall (ecx = this), plain ret. Pops every item (deleting dtor on each), then CList destroy.
     /** Destructor: deletes every record, then destroys the list. */
     destroySortedList(): any {
-      let ebx: any = this.field_0x0.navigate(0x4); // 0x43e0d7..0x43e0e0: push 4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
+      let ebx: any = this.gameRecords.navigate(0x4); // 0x43e0d7..0x43e0e0: push 4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
       if (ebx !== 0) {                      // 0x43e0e2..0x43e0e4: test ebx, ebx; je 0x43e108
         do {
-          this.field_0x0.removeCurrent();        // 0x43e0e6..0x43e0e8: mov ecx, esi; call sub_41f670
+          this.gameRecords.removeCurrent();        // 0x43e0e6..0x43e0e8: mov ecx, esi; call sub_41f670
           if (ebx !== 0) {                  // 0x43e0ed..0x43e0ef: test ebx, ebx; je 0x43e0f9
             ebx.destroy(0x1);      // 0x43e0f1..0x43e0f7: push 1; mov ecx, ebx; call [vt+0] (deleting dtor)
           }
-          ebx = this.field_0x0.navigate(0x4); // 0x43e0f9..0x43e102: push 4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
+          ebx = this.gameRecords.navigate(0x4); // 0x43e0f9..0x43e102: push 4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
         } while (ebx !== 0);                // 0x43e104..0x43e106: test ebx, ebx; jne 0x43e0e6
       }
-      this.field_0x0.destroyList();            // 0x43e108..0x43e10a: mov ecx, esi; call sub_41f2c7
+      this.gameRecords.destroyList();            // 0x43e108..0x43e10a: mov ecx, esi; call sub_41f2c7
       return; // eax not set: original returns caller's stale eax (sub_41f2c7 returns "none")
     }
 
@@ -52,7 +52,7 @@ export class CAppSub68 {
     // Item count. __fastcall (ecx = this), plain ret. Returns the CList int16 count sign-extended (cwde).
     /** Returns the number of game records in the list (int16, sign-extended). */
     getItemCount(): any {
-      const ax = this.field_0x0.getCount(); // 0x436cb7..0x436cba: mov ecx, [ebp-4]; call sub_414d80 (ax = word [+0xc])
+      const ax = this.gameRecords.getCount(); // 0x436cb7..0x436cba: mov ecx, [ebp-4]; call sub_414d80 (ax = word [+0xc])
       return lo16s(ax);                     // 0x436cbf: cwde
     }
 
@@ -60,7 +60,7 @@ export class CAppSub68 {
     // __fastcall (ecx = this), plain ret. Returns field_0x10 (sort mode).
     /** Returns the current sort mode (field_0x10). */
     getSortMode(): any {
-      return this.field_0x10;              // 0x436e27..0x436e2a: mov eax, [ebp-4]; mov eax, [eax+0x10]
+      return this.sortMode;              // 0x436e27..0x436e2a: mov eax, [ebp-4]; mov eax, [eax+0x10]
     }
 
     // Port of sub_43e113 — PseudoC-result/sub_43e113.c; ghidra fcn.0043e113.c; disasm 0x43e113
@@ -71,13 +71,13 @@ export class CAppSub68 {
       let var_8: any = 1;                        // 0x43e122: mov dword [ebp-8], 1
       let eax: any;
       let target: any;                           // insert site reached: 0x43e139 (mode 8), 0x43e1b3 (mode 6), 0x43e2d8 (mode 4)
-      let esi: any = this.field_0x0.navigate(0x4); // 0x43e129..0x43e133: push 4; mov ecx, [ebp-0xc]; call sub_41f3c2; mov esi, eax
+      let esi: any = this.gameRecords.navigate(0x4); // 0x43e129..0x43e133: push 4; mov ecx, [ebp-0xc]; call sub_41f3c2; mov esi, eax
       if (esi === 0) {                      // 0x43e135..0x43e137: test esi, esi; jne 0x43e153
         target = 0x43e139;
       } else {
         // 0x43e153..0x43e159: mov ecx, [ebp-0xc]; add ecx, 0x10; mov [ebp-4], ecx (var_4 = &var_c.field_0x10)
         for (;;) {
-          const ebx = this.field_0x10;     // 0x43e15c..0x43e15f: mov ecx, [ebp-4]; mov ebx, [ecx]
+          const ebx = this.sortMode;     // 0x43e15c..0x43e15f: mov ecx, [ebp-4]; mov ebx, [ecx]
           let greater: any = false;              // true → 0x43e1a9 / 0x43e2ce (item sorts before esi); false → 0x43e1d9
           if (!ugt(ebx, 0x5)) {             // 0x43e161..0x43e164: cmp ebx, 5; ja 0x43e1d9 (unsigned)
             // 0x43e166: jmp dword [4*ebx + 0x48d608]. Table (image 0x48d608, 6 dwords):
@@ -161,7 +161,7 @@ export class CAppSub68 {
             break;
           }
           var_8 = 0;                        // 0x43e1d9: mov dword [ebp-8], 0
-          esi = this.field_0x0.navigate(0x5); // 0x43e1e0..0x43e1ea: push 5; mov ecx, [ebp-0xc]; call sub_41f3c2; mov esi, eax
+          esi = this.gameRecords.navigate(0x5); // 0x43e1e0..0x43e1ea: push 5; mov ecx, [ebp-0xc]; call sub_41f3c2; mov esi, eax
           if (esi === 0) {                  // 0x43e1ec..0x43e1f4: test esi, esi; jne 0x43e15c; jmp 0x43e139
             target = 0x43e139;
             break;
@@ -170,19 +170,19 @@ export class CAppSub68 {
       }
       if (target === 0x43e139) {
         // 0x43e139..0x43e13f: push edi; push 8; mov ecx, [ebp-0xc]; call sub_41f3e0
-        eax = this.field_0x0.insertItem(0x8, item);
+        eax = this.gameRecords.insertItem(0x8, item);
         if ((eax & 0xffff) === 0x1) {       // 0x43e144..0x43e148: cmp ax, 1; jne 0x43e1c4
           return eax;                       // 0x43e14a..0x43e150: ret 4
         }
       } else if (target === 0x43e1b3) {
         // 0x43e1b3..0x43e1b9: push edi; push 6; mov ecx, [ebp-0xc]; call sub_41f3e0
-        eax = this.field_0x0.insertItem(0x6, item);
+        eax = this.gameRecords.insertItem(0x6, item);
         if ((eax & 0xffff) === 0x1) {       // 0x43e1be..0x43e1c2: cmp ax, 1; je 0x43e14a
           return eax;                       // 0x43e14a..0x43e150: ret 4
         }
       } else {
         // 0x43e2d8..0x43e2de: push edi; push 4; mov ecx, [ebp-0xc]; call sub_41f3e0
-        eax = this.field_0x0.insertItem(0x4, item);
+        eax = this.gameRecords.insertItem(0x4, item);
         if ((eax & 0xffff) === 0x1) {       // 0x43e2e3..0x43e2e7: cmp ax, 1; je 0x43e14a
           return eax;                       // 0x43e14a..0x43e150: ret 4
         }
@@ -199,7 +199,7 @@ export class CAppSub68 {
     // Remove the item at the cursor. __fastcall (ecx = this), plain ret. Returns sub_41f670's eax.
     /** Removes the record at the list cursor. */
     removeCurrentItem(): any {
-      return this.field_0x0.removeCurrent();   // 0x43e2f9..0x43e2fc: mov ecx, [ebp-4]; call sub_41f670
+      return this.gameRecords.removeCurrent();   // 0x43e2f9..0x43e2fc: mov ecx, [ebp-4]; call sub_41f670
     }
 
     // Port of sub_43e305 — PseudoC-result/sub_43e305.c; ghidra fcn.0043e305.c; disasm 0x43e305
@@ -207,9 +207,9 @@ export class CAppSub68 {
     /** Returns the first record when first is nonzero, otherwise the next record. */
     getFirstOrNextItem(first: any): any {
       if (first !== 0) {                     // 0x43e30c..0x43e310: cmp dword [ebp+8], 0; je 0x43e322
-        return this.field_0x0.navigate(0x4); // 0x43e312..0x43e31f: push 4; mov ecx, [ebp-4]; call sub_41f3c2; ret 4
+        return this.gameRecords.navigate(0x4); // 0x43e312..0x43e31f: push 4; mov ecx, [ebp-4]; call sub_41f3c2; ret 4
       }
-      return this.field_0x0.navigate(0x5); // 0x43e322..0x43e32f: push 5; mov ecx, [ebp-4]; call sub_41f3c2; ret 4
+      return this.gameRecords.navigate(0x5); // 0x43e322..0x43e32f: push 5; mov ecx, [ebp-4]; call sub_41f3c2; ret 4
     }
 
     // Port of sub_43e332 — PseudoC-result/sub_43e332.c; ghidra fcn.0043e332.c; disasm 0x43e332
@@ -222,7 +222,7 @@ export class CAppSub68 {
       let ebx: any;
       let eax: any = edi.getMessageType();            // 0x43e33d..0x43e33f: mov ecx, edi; call sub_41f040
       if (eax === 0x7a) {                   // 0x43e344..0x43e347: cmp eax, 0x7a; je 0x43e350
-        ebx = this.field_0x0.navigate(0x4); // 0x43e350..0x43e359: push 4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
+        ebx = this.gameRecords.navigate(0x4); // 0x43e350..0x43e359: push 4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
         eax = ebx;
         // 0x43e35b..0x43e35d: test ebx, ebx; jne 0x43e39b
         while (ebx !== 0) {
@@ -232,14 +232,14 @@ export class CAppSub68 {
             edi = 0;                        // 0x43e442: xor edi, edi
             ebx = 0;                        // 0x43e444: xor ebx, ebx
           } else {
-            ebx = this.field_0x0.navigate(0x5); // 0x43e3ab..0x43e3b4: push 5; mov ecx, esi; call sub_41f3c2; mov ebx, eax
+            ebx = this.gameRecords.navigate(0x5); // 0x43e3ab..0x43e3b4: push 5; mov ecx, esi; call sub_41f3c2; mov ebx, eax
             eax = ebx;
             // 0x43e3b6: jmp 0x43e446
           }
           // 0x43e446..0x43e44e: test ebx, ebx; jne 0x43e39b; jmp 0x43e35f
         }
         if (edi === 0) {                    // 0x43e35f..0x43e361: test edi, edi; jne 0x43e3bb
-          eax = this.field_0x10;             // 0x43e363: mov eax, [esi+0x10]
+          eax = this.sortMode;             // 0x43e363: mov eax, [esi+0x10]
           if (eax > 0x2) {                  // 0x43e366..0x43e369: cmp eax, 2; jle 0x43e394 (signed)
             this.setSortMode(eax);           // 0x43e36b..0x43e36e: push eax; mov ecx, esi; call sub_43e465
             // UNVERIFIED: sub_43e465 returns "none" (_abi.json), so eax here is its stale eax; not representable.
@@ -271,7 +271,7 @@ export class CAppSub68 {
 
         // 0x43e416: je 0x43e388
       } else if (eax === 0x7b) {            // 0x43e349..0x43e34c: cmp eax, 0x7b; je 0x43e375
-        ebx = this.field_0x0.navigate(0x4); // 0x43e375..0x43e37e: push 4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
+        ebx = this.gameRecords.navigate(0x4); // 0x43e375..0x43e37e: push 4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
         eax = ebx;
         // 0x43e380..0x43e382: test ebx, ebx; jne 0x43e429
         while (ebx !== 0) {
@@ -281,7 +281,7 @@ export class CAppSub68 {
             eax = this.removeCurrentItem();          // 0x43e453..0x43e455: mov ecx, esi; call sub_43e2f2
             ebx = 0;                        // 0x43e45a: xor ebx, ebx
           } else {
-            ebx = this.field_0x0.navigate(0x5); // 0x43e435..0x43e43e: push 5; mov ecx, esi; call sub_41f3c2; mov ebx, eax
+            ebx = this.gameRecords.navigate(0x5); // 0x43e435..0x43e43e: push 5; mov ecx, esi; call sub_41f3c2; mov ebx, eax
             eax = ebx;
             // 0x43e440: jmp 0x43e45c
           }
@@ -303,12 +303,12 @@ export class CAppSub68 {
       const var_10 = zeroInit({}, 'CList'); // [ebp-0x10]: stack-local CList (decision X2)
       var_10.initList();                   // 0x43e46f..0x43e472: lea ecx, [ebp-0x10]; call sub_41f2b0
       // 0x43e477..0x43e47d: mov eax, [esi+0x10]; cmp eax, [ebp+8]; je 0x43e4f7
-      if ((this.field_0x10 | 0) !== (mode | 0)) {
-        this.field_0x10 = mode | 0;          // 0x43e47f..0x43e482: mov ecx, [ebp+8]; mov [esi+0x10], ecx
-        let ebx: any = this.field_0x0.navigate(0x4); // 0x43e485..0x43e48e: push 4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
+      if ((this.sortMode | 0) !== (mode | 0)) {
+        this.sortMode = mode | 0;          // 0x43e47f..0x43e482: mov ecx, [ebp+8]; mov [esi+0x10], ecx
+        let ebx: any = this.gameRecords.navigate(0x4); // 0x43e485..0x43e48e: push 4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
         if (ebx !== 0) {                    // 0x43e490..0x43e492: test ebx, ebx; je 0x43e4c7
           do {
-            this.field_0x0.removeCurrent();      // 0x43e494..0x43e496: mov ecx, esi; call sub_41f670
+            this.gameRecords.removeCurrent();      // 0x43e494..0x43e496: mov ecx, esi; call sub_41f670
             // 0x43e49b..0x43e4a1: push ebx; push 8; lea ecx, [ebp-0x10]; call sub_41f3e0
             const ax = var_10.insertItem(0x8, ebx);
             if ((ax & 0xffff) !== 0x1) {    // 0x43e4a6..0x43e4aa: cmp ax, 1; je 0x43e4b8
@@ -316,7 +316,7 @@ export class CAppSub68 {
                 ebx.destroy(0x1);  // 0x43e4b0..0x43e4b6: push 1; mov ecx, ebx; call [vt+0] (deleting dtor)
               }
             }
-            ebx = this.field_0x0.navigate(0x4); // 0x43e4b8..0x43e4c1: push 4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
+            ebx = this.gameRecords.navigate(0x4); // 0x43e4b8..0x43e4c1: push 4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
           } while (ebx !== 0);              // 0x43e4c3..0x43e4c5: test ebx, ebx; jne 0x43e494
         }
         ebx = var_10.navigate(0x4);      // 0x43e4c7..0x43e4d1: push 4; lea ecx, [ebp-0x10]; call sub_41f3c2; mov ebx, eax

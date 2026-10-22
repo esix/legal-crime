@@ -28,7 +28,7 @@ export class CRefItem_48d48c extends CRefItem {
     // __thiscall (ecx = this), plain ret. Returns dword +0x110.
     /** Returns the message kind/category (+0x110) used to pick its color. */
     getMessageKind(): any {
-        return this.field_0x110;                                 // 0x43c797..0x43c79a: mov eax, [ebp-4]; mov eax, dword [eax+0x110]
+        return this.messageKind;                                 // 0x43c797..0x43c79a: mov eax, [ebp-4]; mov eax, dword [eax+0x110]
     }
 
     // Port of sub_43c7b0 — PseudoC-result/sub_43c7b0.c; ghidra fcn.0043c7b0.c; disasm 0x43c7b0
@@ -36,14 +36,14 @@ export class CRefItem_48d48c extends CRefItem {
     // a pointer to the start of the array is the array itself).
     /** Returns the message text buffer (+0x8). */
     getMessageText(): any {
-        return this.field_0x8;                                   // 0x43c7b7..0x43c7ba: mov eax, [ebp-4]; add eax, 8
+        return this.text;                                   // 0x43c7b7..0x43c7ba: mov eax, [ebp-4]; add eax, 8
     }
 
     // Port of sub_43c7d0 — PseudoC-result/sub_43c7d0.c; ghidra fcn.0043c7d0.c; disasm 0x43c7d0
     // __thiscall (ecx = this), plain ret. Returns dword +0x108 (tick count stored by the ctor).
     /** Returns the GetTickCount value recorded when the message was created (+0x108). */
     getCreationTick(): any {
-        return this.field_0x108;                                 // 0x43c7d7..0x43c7da: mov eax, [ebp-4]; mov eax, dword [eax+0x108]
+        return this.creationTick;                                 // 0x43c7d7..0x43c7da: mov eax, [ebp-4]; mov eax, dword [eax+0x108]
     }
 
     // Port of sub_43c4b0 — PseudoC-result/sub_43c4b0.c; ghidra fcn.0043c4b0.c; disasm 0x43c4b0
@@ -56,13 +56,13 @@ export class CRefItem_48d48c extends CRefItem {
         setClass(this, CRefItem_48d48c);                                   // 0x43c4bf: mov dword [ebx], 0x48d48c
         // 0x43c4c5..0x43c4cc: push [ebp+0x8]; lea eax, [ebx+0x8]; push eax; call sub_469210 (strcpy; cleaned @0x43c4fb)
         // UNVERIFIED: original can overflow field_0x8 (char[0x100]) here (decision X8: unbounded strcpy)
-        strcpy(this.field_0x8, s0);
+        strcpy(this.text, s0);
         // 0x43c4d1..0x43c4d5: mov ax, word [ebp+0xc]; mov word [ebx+0x10c], ax
-        this.field_0x10c = setLo16(this.field_0x10c, lo16s(s1));
+        this.location = setLo16(this.location, lo16s(s1));
         // 0x43c4dc..0x43c4e0: mov ax, word [ebp+0xe]; mov word [ebx+0x10e], ax
-        this.field_0x10c = setHi16(this.field_0x10c, hi16s(s1));
-        this.field_0x110 = s2 | 0;                                 // 0x43c4e7..0x43c4ea: mov eax, [ebp+0x10]; mov [ebx+0x110], eax
-        this.field_0x108 = readTickCount() | 0;                       // 0x43c4f0..0x43c4f5: call sub_408b87 (GetTickCount); mov [ebx+0x108], eax
+        this.location = setHi16(this.location, hi16s(s1));
+        this.messageKind = s2 | 0;                                 // 0x43c4e7..0x43c4ea: mov eax, [ebp+0x10]; mov [ebx+0x110], eax
+        this.creationTick = readTickCount() | 0;                       // 0x43c4f0..0x43c4f5: call sub_408b87 (GetTickCount); mov [ebx+0x108], eax
         return this;                                               // 0x43c4fe: mov eax, ebx
     }
 }

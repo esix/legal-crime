@@ -23,18 +23,18 @@ export class CHudButton {
     /** Ctor: zeroes id/command, sets 30x30 rect, sprite -1, empty text and hotkeys; returns this. */
     initHudButton(): any {
       const eax = 0;                   // 0x402015: xor eax, eax
-      this.field_0x0 = eax;             // 0x402017: mov dword [edx], eax
-      this.field_0x4 = eax;             // 0x402019: mov word [edx+0x4], ax
-      this.field_0x68 = eax;            // 0x40201d: mov dword [edx+0x68], eax
-      this.field_0x6c = eax;            // 0x402020: mov dword [edx+0x6c], eax
+      this.buttonId = eax;             // 0x402017: mov dword [edx], eax
+      this.commandCode = eax;             // 0x402019: mov word [edx+0x4], ax
+      this.x = eax;            // 0x40201d: mov dword [edx+0x68], eax
+      this.y = eax;            // 0x402020: mov dword [edx+0x6c], eax
       const ecx = 0x1e;                // 0x402023: mov ecx, 0x1e
-      this.field_0x70 = ecx;            // 0x402028: mov dword [edx+0x70], ecx
-      this.field_0x74 = ecx;            // 0x40202b: mov dword [edx+0x74], ecx
-      this.field_0x8 = -1;              // 0x40202e: mov dword [edx+0x8], 0xffffffff
-      this.field_0xc = eax;             // 0x402035: mov dword [edx+0xc], eax
-      this.field_0x10[0] = eax;         // 0x402038: mov byte [edx+0x10], al
-      this.field_0x62 = eax;            // 0x40203b: mov word [edx+0x62], ax
-      this.field_0x64 = eax;            // 0x40203f: mov word [edx+0x64], ax
+      this.width = ecx;            // 0x402028: mov dword [edx+0x70], ecx
+      this.height = ecx;            // 0x40202b: mov dword [edx+0x74], ecx
+      this.spriteIndex = -1;              // 0x40202e: mov dword [edx+0x8], 0xffffffff
+      this.isPressed = eax;             // 0x402035: mov dword [edx+0xc], eax
+      this.tooltipText[0] = eax;         // 0x402038: mov byte [edx+0x10], al
+      this.hotkeyLower = eax;            // 0x40203b: mov word [edx+0x62], ax
+      this.hotkeyUpper = eax;            // 0x40203f: mov word [edx+0x64], ax
       return this;                      // 0x402043: mov eax, edx; ret
     }
 
@@ -42,11 +42,11 @@ export class CHudButton {
     // ABI: ecx = this (thiscall, plain `ret`, no stack params).
     /** Clears the button: sprite -1, empty tooltip text, no hotkeys; returns 0. */
     clearCommand(): any {
-      this.field_0x8 = -1;             // 0x402055: mov dword [edx+0x8], 0xffffffff
-      this.field_0x10[0] = 0;          // 0x40205c: mov byte [edx+0x10], 0
+      this.spriteIndex = -1;             // 0x402055: mov dword [edx+0x8], 0xffffffff
+      this.tooltipText[0] = 0;          // 0x40205c: mov byte [edx+0x10], 0
       const eax = 0;                   // 0x402060: xor eax, eax
-      this.field_0x62 = eax;           // 0x402062: mov word [edx+0x62], ax
-      this.field_0x64 = eax;           // 0x402066: mov word [edx+0x64], ax
+      this.hotkeyLower = eax;           // 0x402062: mov word [edx+0x62], ax
+      this.hotkeyUpper = eax;           // 0x402066: mov word [edx+0x64], ax
       return eax;                      // 0x40206b: ret (eax = 0)
     }
 
@@ -54,19 +54,19 @@ export class CHudButton {
     // ABI: ecx = this, s0 = sprite drawer object (passed as ecx to sub_437780); ret 0x4.
     /** Draws the command sprite (next frame if pressed) bottom-centered in the button rect. */
     drawIcon(spriteDrawer: any): any {
-      let esi: any = this.field_0x8;        // 0x402078: mov esi, [ebx+0x8]
+      let esi: any = this.spriteIndex;        // 0x402078: mov esi, [ebx+0x8]
       const var_4 = esi;               // 0x40207b: mov [ebp-0x4], esi
       if (var_4 < 0) {                 // 0x402081: test ecx, ecx; js 0x4020aa
         return;                        // eax not set: original returns caller's stale eax
       }
-      if (this.field_0xc !== 0) {      // 0x402085: cmp dword [ebx+0xc], 0; je 0x40208c
+      if (this.isPressed !== 0) {      // 0x402085: cmp dword [ebx+0xc], 0; je 0x40208c
         esi = (esi + 1) | 0;           // 0x40208b: inc esi
       }
       // 0x40208c: push -1
-      const ecx = (this.field_0x6c + this.field_0x74) | 0;            // 0x40208e..0x402091: y + h
+      const ecx = (this.y + this.height) | 0;            // 0x40208e..0x402091: y + h
       // 0x402095..0x40209b: mov eax,[ebx+0x70]; cdq; sub eax,edx; sar eax  (signed w/2, truncating)
-      let eax: any = (this.field_0x70 - (this.field_0x70 >> 31)) >> 1;
-      eax = (eax + this.field_0x68) | 0;                              // 0x40209d: add eax, [ebx+0x68]
+      let eax: any = (this.width - (this.width >> 31)) >> 1;
+      eax = (eax + this.x) | 0;                              // 0x40209d: add eax, [ebx+0x68]
       // 0x4020a0: push eax; 0x4020a1: push esi; 0x4020a2: mov ecx, [ebp+0x8]
       return spriteDrawer.drawSprite(esi, eax, ecx, -1);                     // 0x4020a5: call 0x437780 (ret 0x10)
     }
@@ -95,7 +95,7 @@ export class CHudButton {
       const var_18 = SelectObject(hdcRef.get(), eax);                 // 0x402122..0x40212c
       // [ebp-0x10],[ebp-0xc]: Win32 SIZE local for GetTextExtentPoint32A (cx at +0x0, cy at +0x4) (§12d)
       const psizl = zeroInit({}, 'W32_SIZE');
-      const var_8 = this.field_0x10;                                // 0x40212f..0x402136: this+0x10 -> [ebp-0x8]
+      const var_8 = this.tooltipText;                                // 0x40212f..0x402136: this+0x10 -> [ebp-0x8]
       let ebx: any = strlen(var_8);                                    // 0x402139..0x40213e: strlen(this+0x10)
       let ecx: any = 0x122;                                                // 0x402140: mov ecx, 0x122
       psizl.field_0x0 = ecx;                                          // 0x402145: mov [ebp-0x10], ecx
@@ -119,11 +119,11 @@ export class CHudButton {
         } while (ebx > 0xf);                                          // 0x4022cf: cmp ebx,0xf; jg 0x40229d; jmp 0x40215c
       }
       // 0x40215c
-      const var_4 = this.field_0x10;                                // 0x40215c..0x402163: this+0x10 -> [ebp-0x4]
+      const var_4 = this.tooltipText;                                // 0x40215c..0x402163: this+0x10 -> [ebp-0x4]
       eax = strlen(var_4);                                        // 0x402166: strlen(this+0x10)
       if (ugt(eax, ebx)) {                                            // 0x40216e: cmp eax,ebx; jbe 0x4021c9
         // 0x402172..0x40217b: strlen(this + ebx + 0x11) — second line starts after the break char
-        var_14 = strlen(this.field_0x10.subarray(ebx + 1));     // 0x402180: mov [ebp-0x14], eax
+        var_14 = strlen(this.tooltipText.subarray(ebx + 1));     // 0x402180: mov [ebp-0x14], eax
         ecx = 0x122;                                                  // 0x402183: mov ecx, 0x122
         psizl.field_0x0 = ecx;                                        // 0x402188: mov [ebp-0x10], ecx
         esi = 1;                                                      // 0x40218b: mov esi, 1
@@ -143,19 +143,19 @@ export class CHudButton {
         }
       }
       // 0x4021c9..0x4021de: TextOutA(hdc, 0xea, 0x22d, this+0x10, ebx) — shadow, line 1
-      TextOutA(hdcRef.get(), 0xea, 0x22d, this.field_0x10, ebx);
+      TextOutA(hdcRef.get(), 0xea, 0x22d, this.tooltipText, ebx);
       eax = var_14;                                                   // 0x4021e4: mov eax, [ebp-0x14]
       if (eax > 0) {                                                  // 0x4021e7: test eax,eax; jle 0x402208
         // 0x4021eb..0x402202: TextOutA(hdc, 0xea, 0x23c, this+ebx+0x11, var_14) — shadow, line 2
-        TextOutA(hdcRef.get(), 0xea, 0x23c, this.field_0x10.subarray(ebx + 1), eax);
+        TextOutA(hdcRef.get(), 0xea, 0x23c, this.tooltipText.subarray(ebx + 1), eax);
       }
       SetTextColor(hdcRef.get(), 0x200ffff);                          // 0x402208..0x402210
       // 0x402216..0x40222b: TextOutA(hdc, 0xe8, 0x22b, this+0x10, ebx) — line 1
-      TextOutA(hdcRef.get(), 0xe8, 0x22b, this.field_0x10, ebx);
+      TextOutA(hdcRef.get(), 0xe8, 0x22b, this.tooltipText, ebx);
       eax = var_14;                                                   // 0x402231: mov eax, [ebp-0x14]
       if (eax > 0) {                                                  // 0x402234: test eax,eax; jle 0x402255
         // 0x402238..0x40224f: TextOutA(hdc, 0xe8, 0x23a, this+ebx+0x11, var_14) — line 2
-        TextOutA(hdcRef.get(), 0xe8, 0x23a, this.field_0x10.subarray(ebx + 1), eax);
+        TextOutA(hdcRef.get(), 0xe8, 0x23a, this.tooltipText.subarray(ebx + 1), eax);
       }
       SetTextColor(hdcRef.get(), var_24);                             // 0x402255..0x40225b
       SetTextAlign(hdcRef.get(), var_20);                             // 0x402261..0x402267
@@ -169,11 +169,11 @@ export class CHudButton {
     // ABI: ecx = this, s0..s4 = id, x, y, w, h; ret 0x14.
     /** Sets the button id and its screen rectangle; returns height. */
     setIdAndRect(id: any, x: any, y: any, width: any, height: any): any {
-      this.field_0x0 = id | 0;       // 0x4022e5..0x4022e8: [edx] = [ebp+0x8]
-      this.field_0x68 = x | 0;      // 0x4022ea..0x4022ed: [edx+0x68] = [ebp+0xc]
-      this.field_0x6c = y | 0;      // 0x4022f0..0x4022f3: [edx+0x6c] = [ebp+0x10]
-      this.field_0x70 = width | 0;      // 0x4022f6..0x4022f9: [edx+0x70] = [ebp+0x14]
-      this.field_0x74 = height | 0;      // 0x4022fc..0x4022ff: [edx+0x74] = [ebp+0x18]
+      this.buttonId = id | 0;       // 0x4022e5..0x4022e8: [edx] = [ebp+0x8]
+      this.x = x | 0;      // 0x4022ea..0x4022ed: [edx+0x68] = [ebp+0xc]
+      this.y = y | 0;      // 0x4022f0..0x4022f3: [edx+0x6c] = [ebp+0x10]
+      this.width = width | 0;      // 0x4022f6..0x4022f9: [edx+0x70] = [ebp+0x14]
+      this.height = height | 0;      // 0x4022fc..0x4022ff: [edx+0x74] = [ebp+0x18]
       return height;                     // 0x402303: ret 0x14 (eax = [ebp+0x18])
     }
 
@@ -183,17 +183,17 @@ export class CHudButton {
     containsPoint(unused1: any, x: any, y: any, ignoreEmpty: any): any {
       // arg2 ([ebp+0x8]) is never read (ret 0x10 = 4 stack slots).
       if (ignoreEmpty === 0) {                                // 0x40230b: cmp dword [ebp+0x14],0; jne 0x402317
-        if (this.field_0x8 < 0) {                      // 0x402311: cmp dword [edx+0x8],0; js 0x402340
+        if (this.spriteIndex < 0) {                      // 0x402311: cmp dword [edx+0x8],0; js 0x402340
           return 0;                                    // 0x402340: xor eax,eax; ret 0x10
         }
       }
-      let eax: any = this.field_0x68;                       // 0x402317: mov eax, [edx+0x68]
+      let eax: any = this.x;                       // 0x402317: mov eax, [edx+0x68]
       if (eax > x) return 0;                        // 0x40231a: cmp eax,[ebp+0xc]; jg 0x402340
-      eax = (eax + this.field_0x70) | 0;               // 0x40231f: add eax, [edx+0x70]
+      eax = (eax + this.width) | 0;               // 0x40231f: add eax, [edx+0x70]
       if (eax <= x) return 0;                       // 0x402322: cmp eax,[ebp+0xc]; jle 0x402340
-      eax = this.field_0x6c;                           // 0x402327: mov eax, [edx+0x6c]
+      eax = this.y;                           // 0x402327: mov eax, [edx+0x6c]
       if (eax > y) return 0;                        // 0x40232a: cmp eax,[ebp+0x10]; jg 0x402340
-      eax = (eax + this.field_0x74) | 0;               // 0x40232f: add eax, [edx+0x74]
+      eax = (eax + this.height) | 0;               // 0x40232f: add eax, [edx+0x74]
       if (eax <= y) return 0;                       // 0x402332: cmp eax,[ebp+0x10]; jle 0x402340
       return 1;                                        // 0x402337: mov eax,1; ret 0x10
     }
@@ -203,19 +203,19 @@ export class CHudButton {
     // s3 = hotkey (low word used, movzx); ret 0x10.
     /** Assigns command code, sprite, tooltip text and lower/upper-case hotkey. */
     setCommand(commandCode: any, spriteIndex: any, text: any, hotkey: any): any {
-      this.field_0x8 = spriteIndex | 0;                       // 0x40237b..0x40237e: [ebx+0x8] = [ebp+0xc]
-      this.field_0x4 = (commandCode << 16) >> 16;             // 0x402381..0x402385: mov ax,[ebp+0x8]; mov [ebx+0x4],ax
+      this.spriteIndex = spriteIndex | 0;                       // 0x40237b..0x40237e: [ebx+0x8] = [ebp+0xc]
+      this.commandCode = (commandCode << 16) >> 16;             // 0x402381..0x402385: mov ax,[ebp+0x8]; mov [ebx+0x4],ax
       if (text !== 0) {                                // 0x402389: cmp dword [ebp+0x10],0; je 0x4023a2
         // 0x40238f..0x402398: strncpy(this+0x10, text, 0x50)
-        strncpy(this.field_0x10, text, 0x50);
+        strncpy(this.tooltipText, text, 0x50);
       } else {
-        this.field_0x10[0] = 0;                        // 0x4023a2: mov byte [ebx+0x10], 0
+        this.tooltipText[0] = 0;                        // 0x4023a2: mov byte [ebx+0x10], 0
       }
       const var_4 = hotkey & 0xffff;                     // 0x4023a6: movzx eax, word [ebp+0x14]; 0x4023ab: [ebp-0x4]=eax
       let eax: any = tolower(var_4);                     // 0x4023ae: call 0x469150 (tolower)
-      this.field_0x62 = (eax << 16) >> 16;             // 0x4023b3: mov word [ebx+0x62], ax
+      this.hotkeyLower = (eax << 16) >> 16;             // 0x4023b3: mov word [ebx+0x62], ax
       eax = toupper(var_4);                         // 0x4023b7..0x4023bb: call 0x469138 (toupper)
-      this.field_0x64 = (eax << 16) >> 16;             // 0x4023c0: mov word [ebx+0x64], ax
+      this.hotkeyUpper = (eax << 16) >> 16;             // 0x4023c0: mov word [ebx+0x64], ax
       return eax;                                      // 0x4023cb: ret 0x10 (eax = toupper result)
     }
 
@@ -237,7 +237,7 @@ export class CHudButton {
     // ABI: ecx = this; plain `ret`.
     /** Returns 1 if a command sprite is assigned (sprite index >= 0), else 0. */
     hasCommand(): any {
-      const eax = this.field_0x8;                      // 0x414d4a: mov eax, [eax+0x8]
+      const eax = this.spriteIndex;                      // 0x414d4a: mov eax, [eax+0x8]
       const cf = eax >>> 31;                           // 0x414d4d: add eax,eax -> CF = bit 31
       return ((0 - cf) + 1) | 0;                       // 0x414d4f: sbb eax,eax; 0x414d51: inc eax  (1 if +0x8 >= 0, else 0)
     }
@@ -246,7 +246,7 @@ export class CHudButton {
     // ABI: ecx = this, s0 = pressed state; ret 0x4.
     /** Sets the pressed-state flag; returns it. */
     setPressed(pressed: any): any {
-      this.field_0xc = pressed | 0;                        // 0x414d6d: mov [ecx+0xc], eax
+      this.isPressed = pressed | 0;                        // 0x414d6d: mov [ecx+0xc], eax
       return pressed;                                      // 0x414d73: ret 0x4 (eax = arg)
     }
 
@@ -256,14 +256,14 @@ export class CHudButton {
     getCommandCode(): any {
       // 0x414dc7: mov eax,[ebp-0x4] (this); 0x414dca: mov ax, word [eax+0x4]
       // ax-only return: the upper 16 bits of eax are the upper half of `this` (stale).
-      return this.field_0x4;
+      return this.commandCode;
     }
 
     // Port of sub_414e90 — PseudoC-result/sub_414e90.c; ghidra fcn.00414e90.c; disasm 0x414e90
     // ABI: ecx = this; plain `ret`.
     /** Returns the button's icon sprite index (+0x8). */
     getSpriteIndex(): any {
-      return this.field_0x8;                           // 0x414e9a: mov eax, [eax+0x8]
+      return this.spriteIndex;                           // 0x414e9a: mov eax, [eax+0x8]
     }
 }
 

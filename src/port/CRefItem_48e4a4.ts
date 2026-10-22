@@ -30,9 +30,9 @@ export class CRefItem_48e4a4 extends CRefItem {
     initRefItem48e4a4(s0: any, s1: any): any {
         this.initRefItem(0x1);                               // 0x45f2c6..0x45f2ca: push 0x1; mov ecx, ebx; call sub_4176c0 (CRefItem tag 1)
         setClass(this, CRefItem_48e4a4);                             // 0x45f2cf: mov dword [ebx], 0x48e4a4
-        this.field_0x8 = 0xffffec78 | 0;                     // 0x45f2d5: mov dword [ebx+0x8], 0xffffec78 (-5000)
-        this.field_0xc = s0;                                 // 0x45f2dc..0x45f2df: mov eax, [ebp+0x8]; mov [ebx+0xc], eax
-        this.field_0x10 = s1 | 0;                            // 0x45f2e2..0x45f2e5: mov eax, [ebp+0xc]; mov [ebx+0x10], eax
+        this.lastSendTick = 0xffffec78 | 0;                     // 0x45f2d5: mov dword [ebx+0x8], 0xffffec78 (-5000)
+        this.packet = s0;                                 // 0x45f2dc..0x45f2df: mov eax, [ebp+0x8]; mov [ebx+0xc], eax
+        this.ackId = s1 | 0;                            // 0x45f2e2..0x45f2e5: mov eax, [ebp+0xc]; mov [ebx+0x10], eax
         return this;                                         // 0x45f2e8: mov eax, ebx; 0x45f2ec: ret 0x8
     }
 
@@ -42,7 +42,7 @@ export class CRefItem_48e4a4 extends CRefItem {
     /** Destructor (CRefItem_48e4a4); does not free the object. */
     destructRefItem48e4a4(): any {
         setClass(this, CRefItem_48e4a4);                             // 0x45f2f6: mov dword [ebx], 0x48e4a4
-        const eax = this.field_0xc;                          // 0x45f2fc: mov eax, [ebx+0xc]
+        const eax = this.packet;                          // 0x45f2fc: mov eax, [ebx+0xc]
         if (eax !== 0) {                                    // 0x45f2ff..0x45f301: test eax, eax; je 0x45f30b
             eax.destroy(0x1);                      // 0x45f303..0x45f309: push 0x1; mov ecx, eax; mov eax, [eax]; call [eax] (deleting dtor)
         }
@@ -59,7 +59,7 @@ export class CRefItem_48e4a4 extends CRefItem {
         // 0x45f31e..0x45f325: lea eax, [ebp-0x4]; push eax; mov ecx, [ebp+0x8]; call sub_43f770
         if (packet.readMsg40(var_4) !== 0) {                  // 0x45f32a..0x45f32c: test eax, eax; je 0x45f344
             // 0x45f32e..0x45f337: mov eax, [ebp-0x8]; mov eax, [eax+0x10]; cmp eax, [ebp-0x4]; jne 0x45f344
-            if (this.field_0x10 === var_4.get()) {
+            if (this.ackId === var_4.get()) {
                 return 0x1;                                 // 0x45f339: mov eax, 0x1; 0x45f341: ret 0x4
             }
         }
@@ -77,7 +77,7 @@ export class CRefItem_48e4a4 extends CRefItem {
         const var_14 = new Int8Array(0x10);
         const edi = G.data_477994.getListCommunication();              // 0x45f35b..0x45f366: mov ecx, [0x477994]; call sub_419160; mov edi, eax
         let eax: any = readTickCount();                             // 0x45f368: call sub_408b87
-        const ecx_1 = (this.field_0x8 + 0x1388) | 0;         // 0x45f36d..0x45f370: mov ecx, [esi+0x8]; add ecx, 0x1388
+        const ecx_1 = (this.lastSendTick + 0x1388) | 0;         // 0x45f36d..0x45f370: mov ecx, [esi+0x8]; add ecx, 0x1388
         if ((eax | 0) <= ecx_1) {                           // 0x45f376..0x45f378: cmp eax, ecx; jle 0x45f3f5 (signed)
             return eax;                                     // 0x45f3f5..0x45f3fb: ret (eax = sub_408b87 result)
         }
@@ -91,11 +91,11 @@ export class CRefItem_48e4a4 extends CRefItem {
         }
 
         // 0x45f39a..0x45f39d: lea ecx, [esi+0xc]; mov [ebp-0x4], ecx (var_4 = &this->field_0xc)
-        const r_d0 = this.field_0xc.getPayloadLength();             // 0x45f3a0..0x45f3a2: mov ecx, [ecx]; call sub_4421d0; 0x45f3a7: push eax (s1)
-        const r_f0 = this.field_0xc.getPayloadBytes();             // 0x45f3a8..0x45f3ad: mov ecx, [ebp-0x4]; mov ecx, [ecx]; call sub_4421f0; 0x45f3b2: push eax (s0)
+        const r_d0 = this.packet.getPayloadLength();             // 0x45f3a0..0x45f3a2: mov ecx, [ecx]; call sub_4421d0; 0x45f3a7: push eax (s1)
+        const r_f0 = this.packet.getPayloadBytes();             // 0x45f3a8..0x45f3ad: mov ecx, [ebp-0x4]; mov ecx, [ecx]; call sub_4421f0; 0x45f3b2: push eax (s0)
         ebx.loadRawPayload(r_f0, r_d0);                        // 0x45f3b3..0x45f3b5: mov ecx, ebx; call sub_43f5a5
         // 0x45f3ba..0x45f3c3: lea ecx, [ebp-0x14]; push ecx; mov edx, [ebp-0x4]; mov ecx, [edx]; call sub_41f0b0
-        copyPacketPeerAddress(this.field_0xc, var_14);
+        copyPacketPeerAddress(this.packet, var_14);
         ebx.setPeerAddress(var_14);                            // 0x45f3c8..0x45f3ce: lea ecx, [ebp-0x14]; push ecx; mov ecx, ebx; call sub_4191e0
         eax = edi.queueOutgoingMessage(ebx);                         // 0x45f3d3..0x45f3d6: push ebx; mov ecx, edi; call sub_4420a5
         if (eax === 0) {                                    // 0x45f3db..0x45f3dd: test eax, eax; jne 0x45f3ed
@@ -106,7 +106,7 @@ export class CRefItem_48e4a4 extends CRefItem {
             return eax;                                     // 0x45f3eb: jmp 0x45f3f5; 0x45f3fb: ret
         }
         eax = readTickCount();                                 // 0x45f3ed: call sub_408b87
-        this.field_0x8 = eax | 0;                            // 0x45f3f2: mov [esi+0x8], eax
+        this.lastSendTick = eax | 0;                            // 0x45f3f2: mov [esi+0x8], eax
         return eax;                                         // 0x45f3f5..0x45f3fb: ret
     }
 }

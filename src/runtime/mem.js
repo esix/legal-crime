@@ -3,6 +3,7 @@
 // they express x86 sub-word reads/writes on a field stored at its widest accessed width,
 // interior pointers (§12b: ElemPtr / FieldPtr), char* reads that may hit the image (cbyte/csbyte)
 // and little-endian mixed-width access to raw byte buffers (rd16u/rd16s/rd32/wr16/wr32).
+import { slotKey } from './layouts.js';
 import { ro_u8, ro_i8 } from './image.js';
 
 // ---- truncation to C types (§2) ----
@@ -33,6 +34,7 @@ export const pack16 = (lo, hi) => ((lo & 0xffff) | ((hi & 0xffff) << 16)) | 0;
 
 // ---- pointers to scalars used as out-params (§4) ----
 export function ref(obj, key) {
+    key = slotKey(obj, key);
     return { get: () => obj[key], set: (v) => { obj[key] = v; } };
 }
 export function localRef(initial) {

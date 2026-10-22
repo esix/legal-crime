@@ -141,7 +141,7 @@ export class CCharacter extends CMobileObject {
     getDefaultOrderMode(): any {
       const ecx = 3;                        // 0x42a442: mov ecx, 3
       let eax: any = 1;                          // 0x42a44d: mov eax, 1
-      if (this.field_0xb0 === ecx) {        // 0x42a447..0x42a452: cmp [eax+0xb0], ecx; jne 0x42a456
+      if (this.unitType === ecx) {        // 0x42a447..0x42a452: cmp [eax+0xb0], ecx; jne 0x42a456
         eax = ecx;                          // 0x42a454: mov eax, ecx
       }
       return eax;                           // 0x42a456..0x42a459: ret
@@ -151,7 +151,7 @@ export class CCharacter extends CMobileObject {
     // vtable slot +0x17c; thiscall (this), plain ret. Returns (uint16)field_0x20 * 6.
     /** Returns current HP (+0x20, unsigned) multiplied by six. */
     getHealthScore(): any {
-      const eax = u16(this.field_0x20);     // 0x42a46a: movzx eax, word [eax+0x20] (zero-extend, GameObjectBase.md G1)
+      const eax = u16(this.hitPoints);     // 0x42a46a: movzx eax, word [eax+0x20] (zero-extend, GameObjectBase.md G1)
       return (eax + 2 * eax) * 2;           // 0x42a46e..0x42a471: lea eax,[eax+2*eax]; add eax, eax (<= 0x5fffa, no wrap)
     }
 
@@ -165,32 +165,32 @@ export class CCharacter extends CMobileObject {
       super.onAddedToWorld();                      // 0x42a480..0x42a482: ecx = ebx; call sub_4395c0
       // 0x42a487..0x42a493: lea eax,[ebp-0x14]; push eax; lea eax,[ebx+8]; ecx = [eax]; [ebp-4] = &this+8;
       // call sub_43c150 (ret 4); 0x42a498..0x42a49a: ecx = eax; call sub_403430
-      const t_1 = this.field_0x8.copyGameTimeTo(var_14).getValue();
+      const t_1 = this.world.copyGameTimeTo(var_14).getValue();
       // 0x42a49f..0x42a4a4: inc eax; push eax; lea ecx,[ebp-0x10]; call sub_402cb0 (ret 4); 0x42a4a9: push dword [eax]
       const s2_1 = var_10.setValue((t_1 + 1) | 0).field_0x0;
       // 0x42a4ab..0x42a4b3: push 1; push ebx; ecx = [[ebp-4]] (world); call sub_43af10 (ret 0xc)
-      this.field_0x8.scheduleEvent(this, 1, s2_1);
+      this.world.scheduleEvent(this, 1, s2_1);
       // 0x42a4b8..0x42a4c1: lea eax,[ebp-0xc]; push eax; ecx = world; call sub_43c150; 0x42a4c6..0x42a4c8: call sub_403430
-      const t_2 = this.field_0x8.copyGameTimeTo(var_c).getValue();
+      const t_2 = this.world.copyGameTimeTo(var_c).getValue();
       // 0x42a4cd: push eax (saved); 0x42a4ce: call sub_402cd0; 0x42a4d3..0x42a4d6: ecx = eax; pop eax; lea eax,[eax+4*ecx]
       const ecx_1 = getMinutesPerWeek();
       const eax_2 = (t_2 + 4 * ecx_1) | 0;
       // 0x42a4d9..0x42a4dd: push eax; lea ecx,[ebp-8]; call sub_402cb0 (ret 4); 0x42a4e2: push dword [eax]
       const s2_2 = var_8.setValue(eax_2).field_0x0;
       // 0x42a4e4..0x42a4ec: push 2; push ebx; ecx = world; call sub_43af10 (ret 0xc)
-      this.field_0x8.scheduleEvent(this, 2, s2_2);
+      this.world.scheduleEvent(this, 2, s2_2);
       // 0x42a4f1..0x42a4f9: push 1; push ebx; ecx = world; call sub_43ae61 (ret 8)
-      this.field_0x8.addToCategoryList(this, 1);
+      this.world.addToCategoryList(this, 1);
       // 0x42a4fe..0x42a503: ecx = [ebx+0x14]; call [vt+0x7c]; 0x42a506..0x42a508: test eax, eax; je 0x42a511
-      if (this.field_0x14.isPlayer()) {
-        this.field_0xc = 1;                  // 0x42a50a: mov dword [ebx+0xc], 1
+      if (this.owner.isPlayer()) {
+        this.auxFlag = 1;                  // 0x42a50a: mov dword [ebx+0xc], 1
       }
       // 0x42a511..0x42a514: ecx = [ebx+8]; call sub_43c184
-      let eax: any = this.field_0x8.getLocalPlayer();
-      if (eax === this.field_0x14) {         // 0x42a519..0x42a51c: cmp eax, [ebx+0x14]; jne 0x42a530
+      let eax: any = this.world.getLocalPlayer();
+      if (eax === this.owner) {         // 0x42a519..0x42a51c: cmp eax, [ebx+0x14]; jne 0x42a530
         // 0x42a51e..0x42a524: push 3; push ebx; ecx = [ebx+8]; call sub_43ae61 (ret 8)
-        eax = this.field_0x8.addToCategoryList(this, 3);
-        this.field_0xc = 1;                  // 0x42a529: mov dword [ebx+0xc], 1
+        eax = this.world.addToCategoryList(this, 3);
+        this.auxFlag = 1;                  // 0x42a529: mov dword [ebx+0xc], 1
       }
       return eax;                           // 0x42a530..0x42a534: ret (eax = last call result)
     }
@@ -226,7 +226,7 @@ export class CCharacter extends CMobileObject {
         case 0: {
           // ---- 0x42a556 ----
           // 0x42a556..0x42a55f: lea eax,[esi+0x14]; cmp dword [eax], 0; [ebp-4] = eax; je 0x42a781
-          if (this.field_0x14 === 0) {
+          if (this.owner === 0) {
             break;
           }
           // 0x42a565..0x42a56e: ecx = esi; call [vt+0x54]; test eax, eax; je 0x42a781
@@ -234,15 +234,15 @@ export class CCharacter extends CMobileObject {
             break;
           }
           // 0x42a574..0x42a580: eax = [esi+0xa0]; ecx = 7; cdq; idiv ecx (signed, truncating)
-          const q_1 = (this.field_0xa0 / 7) | 0;
+          const q_1 = (this.salary / 7) | 0;
           // 0x42a582..0x42a58a: push eax; ecx = [[ebp-4]] (player); call [vt+0x70] (ret 4)
-          const eax_70 = this.field_0x14.canAfford(q_1);
+          const eax_70 = this.owner.canAfford(q_1);
           if (eax_70 === 0) {               // 0x42a58d..0x42a58f: test eax, eax; jne 0x42a78e
-            if (this.field_0xb0 !== 7) {     // 0x42a595..0x42a59c: cmp dword [esi+0xb0], 7; je 0x42a5d9
+            if (this.unitType !== 7) {     // 0x42a595..0x42a59c: cmp dword [esi+0xb0], 7; je 0x42a5d9
               // 0x42a59e..0x42a5a1: ecx = [esi+8]; call sub_43c184
-              const eax_lp = this.field_0x8.getLocalPlayer();
-              if (eax_lp === this.field_0x14) { // 0x42a5a6..0x42a5ab: ecx = [ebp-4]; cmp eax, [ecx]; jne 0x42a5ce
-                const ebx_t = this.field_0xb0; // 0x42a5ad: mov ebx, [esi+0xb0]
+              const eax_lp = this.world.getLocalPlayer();
+              if (eax_lp === this.owner) { // 0x42a5a6..0x42a5ab: ecx = [ebp-4]; cmp eax, [ecx]; jne 0x42a5ce
+                const ebx_t = this.unitType; // 0x42a5ad: mov ebx, [esi+0xb0]
                 let typeIdx: any = -1;           // -1: 0x42a5bf (ja target)
                 if (ule(ebx_t, 0xb)) {      // 0x42a5b3..0x42a5b6: cmp ebx, 0xb; ja 0x42a5bf (unsigned)
                   typeIdx = ebx_t;          // 0x42a5b8: jmp dword [4*ebx + 0x4845a8]
@@ -290,7 +290,7 @@ export class CCharacter extends CMobileObject {
             } else {
               // ---- 0x42a5d9 ---- (type 7)
               // 0x42a5d9..0x42a5e7: lea eax,[ebp-0x34]; push eax; ecx = [esi+8]; call sub_43c150; ecx = eax; call sub_403430
-              const t_5d9 = this.field_0x8.copyGameTimeTo(var_34).getValue();
+              const t_5d9 = this.world.copyGameTimeTo(var_34).getValue();
               // 0x42a5ec: push eax (saved); 0x42a5ed: call sub_42fc20
               const r_5ed = getConst10080Indirect();
               // 0x42a5f2..0x42a5fe: ecx = 7; xor edx, edx; div ecx (unsigned); ecx = eax; pop eax; add eax, ecx
@@ -298,16 +298,16 @@ export class CCharacter extends CMobileObject {
               // 0x42a600..0x42a604: push eax; lea ecx,[ebp-0x30]; call sub_402cb0 (ret 4); 0x42a609: push dword [eax]
               const s2_5d9 = var_30.setValue(eax_5fe).field_0x0;
               // 0x42a60b..0x42a611: push 1; push esi; ecx = [esi+8]; call sub_43af10 (ret 0xc)
-              this.field_0x8.scheduleEvent(this, 1, s2_5d9);
+              this.world.scheduleEvent(this, 1, s2_5d9);
             }
           } else {
             // ---- 0x42a78e ----
             // 0x42a78e..0x42a79a: eax = [esi+0xa0]; ecx = 7; cdq; idiv ecx (signed, truncating)
-            const q_2 = (this.field_0xa0 / 7) | 0;
+            const q_2 = (this.salary / 7) | 0;
             // 0x42a79c..0x42a7a2: push eax; ecx = [esi+0x14]; call [vt+0x6c] (ret 4)
-            this.field_0x14.spendMoney(q_2);
+            this.owner.spendMoney(q_2);
             // 0x42a7a5..0x42a7b3: lea eax,[ebp-0x3c]; push eax; ecx = [esi+8]; call sub_43c150; ecx = eax; call sub_403430
-            const t_78e = this.field_0x8.copyGameTimeTo(var_3c).getValue();
+            const t_78e = this.world.copyGameTimeTo(var_3c).getValue();
             // 0x42a7b8: push eax (saved); 0x42a7b9: call sub_42fc20
             const r_7b9 = getConst10080Indirect();
             // 0x42a7be..0x42a7ca: ecx = 7; xor edx, edx; div ecx (unsigned); ecx = eax; pop eax; add eax, ecx
@@ -315,24 +315,24 @@ export class CCharacter extends CMobileObject {
             // 0x42a7cc..0x42a7d0: push eax; lea ecx,[ebp-0x38]; call sub_402cb0 (ret 4); 0x42a7d5: push dword [eax]
             const s2_78e = var_38.setValue(eax_7ca).field_0x0;
             // 0x42a7d7..0x42a7dd: push 1; push esi; ecx = [esi+8]; call sub_43af10 (ret 0xc); 0x42a7e2: jmp 0x42a616
-            this.field_0x8.scheduleEvent(this, 1, s2_78e);
+            this.world.scheduleEvent(this, 1, s2_78e);
           }
           // ---- 0x42a616 ----
           // 0x42a616..0x42a61a: ecx = esi; call [vt+0xf8]
           const eax_f8 = this.getMaxHitPoints();
           // 0x42a620..0x42a626: movzx ecx, word [esi+0x20]; cmp eax, ecx; jbe 0x42a781 (unsigned)
-          if (ule(eax_f8, u16(this.field_0x20))) {
+          if (ule(eax_f8, u16(this.hitPoints))) {
             break;
           }
           // 0x42a62c..0x42a633: lea eax,[ebp-0x28]; push eax; ecx = [esi+8]; call sub_43c150 (ret 4)
           // 0x42a638: push dword [eax] — survives sub_420b20/sub_402cb0/sub_402d20/sub_402cb0 and becomes sub_420b10's
           // 2nd cdecl slot (_abi.md §8 proven, 0x42a663)
-          const s1_b10 = this.field_0x8.copyGameTimeTo(var_28).field_0x0;
+          const s1_b10 = this.world.copyGameTimeTo(var_28).field_0x0;
           const eax_b20 = getMinutesPerDay();     // 0x42a63a: call sub_420b20 (pops nothing)
           // 0x42a63f..0x42a643: push eax; lea ecx,[ebp-0x2c]; call sub_402cb0 (ret 4); 0x42a648: push dword [eax]
           const s1_d20 = var_2c.setValue(eax_b20).field_0x0;
           // 0x42a64a..0x42a655: push dword [esi+0xcc] (CPtr value); call sub_402d20; add esp, 8
-          const eax_d20 = addGameTime(this.field_0xcc.field_0x0, s1_d20);
+          const eax_d20 = addGameTime(this.lastHitTime.field_0x0, s1_d20);
           // 0x42a658..0x42a65c: push eax; lea ecx,[ebp-0x24]; call sub_402cb0 (ret 4); 0x42a661: push dword [eax]
           const s0_b10 = var_24.setValue(eax_d20).field_0x0;
           // 0x42a663..0x42a668: call sub_420b10; add esp, 8 (pops 0x42a661 and 0x42a638)
@@ -353,42 +353,42 @@ export class CCharacter extends CMobileObject {
         }
         case 1: {
           // ---- 0x42a69d ----
-          this.field_0xac = ((this.field_0xac + 1) << 16) >> 16; // 0x42a69d: inc word [esi+0xac]
+          this.monthsServed = ((this.monthsServed + 1) << 16) >> 16; // 0x42a69d: inc word [esi+0xac]
           // 0x42a6a4..0x42a6b2: lea eax,[ebp-0x20]; push eax; ecx = [esi+8]; call sub_43c150; ecx = eax; call sub_403430
-          const t_69d = this.field_0x8.copyGameTimeTo(var_20).getValue();
+          const t_69d = this.world.copyGameTimeTo(var_20).getValue();
           // 0x42a6b7: push eax (saved); 0x42a6b8: call sub_402cd0; 0x42a6bd..0x42a6c0: ecx = eax; pop eax; lea eax,[eax+4*ecx]
           const ecx_69d = getMinutesPerWeek();
           const eax_6c0 = (t_69d + 4 * ecx_69d) | 0;
           // 0x42a6c3..0x42a6c7: push eax; lea ecx,[ebp-0x1c]; call sub_402cb0 (ret 4); 0x42a6cc: push dword [eax]
           const s2_69d = var_1c.setValue(eax_6c0).field_0x0;
           // 0x42a6ce..0x42a6d4: push 2; push esi; ecx = [esi+8]; call sub_43af10 (ret 0xc); 0x42a6d9: jmp 0x42a781
-          this.field_0x8.scheduleEvent(this, 2, s2_69d);
+          this.world.scheduleEvent(this, 2, s2_69d);
           break;
         }
         case 5: {
           // ---- 0x42a6de (fragment sub_42a6de) ----
-          this.field_0xbc = (this.field_0xbc + 1) | 0; // 0x42a6de: inc dword [esi+0xbc]
+          this.actionState = (this.actionState + 1) | 0; // 0x42a6de: inc dword [esi+0xbc]
           // 0x42a6e4..0x42a6ed: eax = [esi+0xbc]; cmp eax, 0x1b; jge 0x42a86d (signed)
-          if (this.field_0xbc >= 0x1b) {
+          if (this.actionState >= 0x1b) {
             // ---- 0x42a86d ----
-            this.field_0x8.unregisterObject(this); // 0x42a86d..0x42a871: push esi; ecx = [esi+8]; call sub_43ab50 (ret 4)
+            this.world.unregisterObject(this); // 0x42a86d..0x42a871: push esi; ecx = [esi+8]; call sub_43ab50 (ret 4)
             this.notifyChange(8);       // 0x42a876..0x42a87c: push 8; ecx = esi; call [vt+0x30]
             break;                          // 0x42a87f: jmp 0x42a781
           }
           // 0x42a6f3..0x42a701: lea eax,[ebp-0x18]; push eax; ecx = [esi+8]; call sub_43c150; ecx = eax; call sub_403430
-          const t_6de = this.field_0x8.copyGameTimeTo(var_18).getValue();
+          const t_6de = this.world.copyGameTimeTo(var_18).getValue();
           // 0x42a706: push eax (saved); 0x42a707: call sub_416790; 0x42a70c..0x42a70f: ecx = eax; pop eax; add eax, ecx
           const ecx_6de = getBaseTimeInterval();
           const eax_70f = (t_6de + ecx_6de) | 0;
           // 0x42a711..0x42a715: push eax; lea ecx,[ebp-0x14]; call sub_402cb0 (ret 4); 0x42a71a: push dword [eax]
           const s2_6de = var_14.setValue(eax_70f).field_0x0;
           // 0x42a71c..0x42a722: push 6; push esi; ecx = [esi+8]; call sub_43af10 (ret 0xc); 0x42a727: jmp 0x42a781
-          this.field_0x8.scheduleEvent(this, 6, s2_6de);
+          this.world.scheduleEvent(this, 6, s2_6de);
           break;
         }
         case 4: {
           // ---- 0x42a729 ----
-          if (this.field_0xbc >= 0x1b) {     // 0x42a729..0x42a730: cmp dword [esi+0xbc], 0x1b; jge 0x42a781 (signed)
+          if (this.actionState >= 0x1b) {     // 0x42a729..0x42a730: cmp dword [esi+0xbc], 0x1b; jge 0x42a781 (signed)
             break;
           }
           this.scanSurroundings();            // 0x42a732..0x42a736: ecx = esi; call [vt+0x5c]
@@ -397,12 +397,12 @@ export class CCharacter extends CMobileObject {
           // 0x42a747: push dword [eax] — survives sub_43c150 and becomes sub_402d20's 2nd slot (_abi.md §8 proven, 0x42a757)
           const s1_729 = var_c.setValue(eax_739).field_0x0;
           // 0x42a749..0x42a750: lea eax,[ebp-0x10]; push eax; ecx = [esi+8]; call sub_43c150 (ret 4); 0x42a755: push dword [eax]
-          const s0_729 = this.field_0x8.copyGameTimeTo(var_10).field_0x0;
+          const s0_729 = this.world.copyGameTimeTo(var_10).field_0x0;
           const eax_757 = addGameTime(s0_729, s1_729); // 0x42a757..0x42a75c: call sub_402d20; add esp, 8
           // 0x42a75f..0x42a763: push eax; lea ecx,[ebp-8]; call sub_402cb0 (ret 4); 0x42a768: push dword [eax]
           const s2_729 = var_8.setValue(eax_757).field_0x0;
           // 0x42a76a..0x42a770: push 5; push esi; ecx = [esi+8]; call sub_43af10 (ret 0xc); 0x42a775: jmp 0x42a781
-          this.field_0x8.scheduleEvent(this, 5, s2_729);
+          this.world.scheduleEvent(this, 5, s2_729);
           break;
         }
         default: {
@@ -427,10 +427,10 @@ export class CCharacter extends CMobileObject {
     // Port of sub_42a890 — PseudoC-result/sub_42a890.c; ghidra fcn.0042a890.c (absent); disasm 0x42a890
     // vtable slot +0x9c (assign order target); thiscall (this, s0 = object), ret 4. Returns s0 (eax = [ebp+8]).
     setCurrentCommand(command: any): any {
-      this.field_0xa8 = command;                 // 0x42a898: mov [edx+0xa8], eax
-      this.field_0xb4 = 0;                   // 0x42a89e: mov dword [edx+0xb4], 0
-      if (this.field_0xa8 !== 0) {           // 0x42a8a8..0x42a8af: cmp dword [edx+0xa8], 0; je 0x42a8bb
-        this.field_0xb8 = 0;                 // 0x42a8b1: mov dword [edx+0xb8], 0 (NULL)
+      this.currentCommand = command;                 // 0x42a898: mov [edx+0xa8], eax
+      this.commandFlagB4 = 0;                   // 0x42a89e: mov dword [edx+0xb4], 0
+      if (this.currentCommand !== 0) {           // 0x42a8a8..0x42a8af: cmp dword [edx+0xa8], 0; je 0x42a8bb
+        this.orderTarget = 0;                 // 0x42a8b1: mov dword [edx+0xb8], 0 (NULL)
       }
       return command;                           // 0x42a8bb..0x42a8bc: ret 4
     }
@@ -439,7 +439,7 @@ export class CCharacter extends CMobileObject {
     // vtable slot +0x28; thiscall (this), plain ret.
     onRemovedFromWorld(): any {
       CGameObject.prototype.onRemovedFromWorld.call(this);                      // 0x42a8c6..0x42a8c8: ecx = ebx; call sub_414f55
-      let eax: any = this.field_0xa8;             // 0x42a8cd: mov eax, [ebx+0xa8]
+      let eax: any = this.currentCommand;             // 0x42a8cd: mov eax, [ebx+0xa8]
       if (eax) {                            // 0x42a8d3..0x42a8d5: test eax, eax; je 0x42a8de
         eax = eax.cancelCommand();        // 0x42a8d7..0x42a8db: ecx = eax; call [vt+0x7c]
       }
@@ -480,7 +480,7 @@ export class CCharacter extends CMobileObject {
           // stack as sub_4284b0's 3rd/4th stack args (_abi.md §8 proven, 0x42a968)
           const eax_12c = target.getHostObject();
           // 0x42a962..0x42a968: push eax; push [ebx+8]; ecx = edi; call sub_4284b0 (ret 0x10); 0x42a96d: mov edi, eax
-          edi = edi.initCommandId23(this.field_0x8, eax_12c, this, 3);
+          edi = edi.initCommandId23(this.world, eax_12c, this, 3);
         }
         var_c = edi;                        // 0x42a96f: mov [ebp-0xc], edi; 0x42a972: jmp 0x42a997
       } else {
@@ -488,16 +488,16 @@ export class CCharacter extends CMobileObject {
         edi = zeroInit(crtOperatorNew(0x60), 'CCommand_Id23'); // decision X2
         if (edi) {                          // 0x42a97e..0x42a982: mov edi, eax; test edi, edi; je 0x42a994
           // 0x42a984..0x42a98d: push 3; push ebx; push esi; push [ebx+8]; ecx = edi; call sub_4284b0 (ret 0x10)
-          edi = edi.initCommandId23(this.field_0x8, target, this, 3); // 0x42a992: mov edi, eax
+          edi = edi.initCommandId23(this.world, target, this, 3); // 0x42a992: mov edi, eax
         }
         var_c = edi;                        // 0x42a994: mov [ebp-0xc], edi
       }
       // 0x42a997..0x42a9a5: lea eax,[ebp-8]; push eax; ecx = [ebx+8]; call sub_43c150; ecx = eax; call sub_403430
-      const t_1 = this.field_0x8.copyGameTimeTo(var_8).getValue();
+      const t_1 = this.world.copyGameTimeTo(var_8).getValue();
       // 0x42a9aa..0x42a9ae: push eax; lea ecx,[ebp-4]; call sub_402cb0 (ret 4); 0x42a9b3: push dword [eax]
       const s2_1 = var_4.setValue(t_1).field_0x0;
       // 0x42a9b5..0x42a9bd: push 1; push [ebp-0xc]; ecx = [ebx+8]; call sub_43af10 (ret 0xc)
-      return this.field_0x8.scheduleEvent(var_c, 1, s2_1); // 0x42a9c2..0x42a9c8: ret 4 (eax = sub_43af10 result)
+      return this.world.scheduleEvent(var_c, 1, s2_1); // 0x42a9c2..0x42a9c8: ret 4 (eax = sub_43af10 result)
     }
 
     // Port of sub_42a9d0 — PseudoC-result/sub_42a9d0.c; ghidra fcn.0042a9d0.c (absent); disasm 0x42a9d0
@@ -508,25 +508,25 @@ export class CCharacter extends CMobileObject {
       // Table 0x4845d8 = [0x42a9e7, 0x42a9fc, 0x42aa11, 0x42aa26]
       switch (ugt(ebx, 3) ? -1 : ebx) {
         case 0:
-          this.field_0xbc = 4;               // 0x42a9e7: mov dword [esi+0xbc], 4
-          this.field_0x34 = lo16s(getAppTicksPerSecond()); // 0x42a9f1..0x42a9f6: call sub_408b92; mov word [esi+0x34], ax
+          this.actionState = 4;               // 0x42a9e7: mov dword [esi+0xbc], 4
+          this.stepCountdown = lo16s(getAppTicksPerSecond()); // 0x42a9f1..0x42a9f6: call sub_408b92; mov word [esi+0x34], ax
           break;                            // 0x42a9fa: jmp 0x42aa4b
         case 1:
-          this.field_0xbc = 3;               // 0x42a9fc: mov dword [esi+0xbc], 3
-          this.field_0x34 = lo16s(getAppTicksPerSecond()); // 0x42aa06..0x42aa0b: call sub_408b92; mov word [esi+0x34], ax
+          this.actionState = 3;               // 0x42a9fc: mov dword [esi+0xbc], 3
+          this.stepCountdown = lo16s(getAppTicksPerSecond()); // 0x42aa06..0x42aa0b: call sub_408b92; mov word [esi+0x34], ax
           break;                            // 0x42aa0f: jmp 0x42aa4b
         case 2:
-          this.field_0xbc = 2;               // 0x42aa11: mov dword [esi+0xbc], 2
-          this.field_0x34 = lo16s(getAppTicksPerSecond()); // 0x42aa1b..0x42aa20: call sub_408b92; mov word [esi+0x34], ax
+          this.actionState = 2;               // 0x42aa11: mov dword [esi+0xbc], 2
+          this.stepCountdown = lo16s(getAppTicksPerSecond()); // 0x42aa1b..0x42aa20: call sub_408b92; mov word [esi+0x34], ax
           break;                            // 0x42aa24: jmp 0x42aa4b
         case 3:
-          this.field_0xbc = 1;               // 0x42aa26: mov dword [esi+0xbc], 1
-          this.field_0x34 = lo16s(getAppTicksPerSecond()); // 0x42aa30..0x42aa35: call sub_408b92; mov word [esi+0x34], ax
+          this.actionState = 1;               // 0x42aa26: mov dword [esi+0xbc], 1
+          this.stepCountdown = lo16s(getAppTicksPerSecond()); // 0x42aa30..0x42aa35: call sub_408b92; mov word [esi+0x34], ax
           break;                            // 0x42aa39: jmp 0x42aa4b
         default:
           // ---- 0x42aa3b ---- (ja target)
-          this.field_0xbc = 3;               // 0x42aa3b: mov dword [esi+0xbc], 3
-          this.field_0x34 = 0;               // 0x42aa45: mov word [esi+0x34], 0
+          this.actionState = 3;               // 0x42aa3b: mov dword [esi+0xbc], 3
+          this.stepCountdown = 0;               // 0x42aa45: mov word [esi+0x34], 0
           break;
       }
       // 0x42aa4b..0x42aa53: push [ebp+0xc]; push [ebp+8]; ecx = esi; call sub_439690 (ret 8)
@@ -539,7 +539,7 @@ export class CCharacter extends CMobileObject {
     // vtable slot +0x198; thiscall (this), plain ret. Returns the 16-bit unit-type value word[type*0x34 + 0x484048].
     /** Returns per-type movement step delay (word 0x484048 + type*0x34). */
     getStepDuration(): any {
-      const eax = Math.imul(this.field_0xb0, 0x34); // 0x42aa72..0x42aa78: eax = [eax+0xb0]; imul eax, eax, 0x34
+      const eax = Math.imul(this.unitType, 0x34); // 0x42aa72..0x42aa78: eax = [eax+0xb0]; imul eax, eax, 0x34
       // 0x42aa7b: mov ax, word [eax+0x484048] (read-only table) — only ax is written; the upper 16 bits of eax keep
       // the high half of type*0x34 (_abi.json returns "eax")
       return ((eax & 0xffff0000) | ro_u16((eax + 0x484048) | 0)) | 0;
@@ -556,7 +556,7 @@ export class CCharacter extends CMobileObject {
       if (ebx.getKind() === 5) {     // 0x42aaba..0x42aabd: cmp eax, 5; jne 0x42aad7
         // 0x42aabf..0x42aacf: ecx = edi; call [vt+0x12c]; ebx = eax; ecx = ebx; call [vt+0x60] (GetPos)
         ebx = this.getHostObject();
-        this.field_0x2c = ebx.getPosition() | 0; // 0x42aad2: mov [edi+0x2c], eax (G1 full dword); 0x42aad5: jmp 0x42aaf2
+        this.mobileCellPos = ebx.getPosition() | 0; // 0x42aad2: mov [edi+0x2c], eax (G1 full dword); 0x42aad5: jmp 0x42aaf2
       } else {
         // 0x42aad7..0x42aae7: ecx = edi; call [vt+0x12c]; ebx = eax; ecx = ebx; call [vt+0x0]
         ebx = this.getHostObject();
@@ -579,25 +579,25 @@ export class CCharacter extends CMobileObject {
       // ---- 0x42ab2e ---- vision rebuild when position or radius changed
       // 0x42ab2e..0x42ab3e: mov ax, word [edi+0xe8]; lea ecx,[edi+0x2c]; cmp ax, word [ecx] (x, G1 low half);
       // [ebp-0x2c] = ecx; jne 0x42ab60
-      let rebuild: any = this.field_0xe8 !== lo16s(this.field_0x2c);
+      let rebuild: any = this.visionCenterX !== lo16s(this.mobileCellPos);
       if (!rebuild) {
         // 0x42ab40..0x42ab4b: mov ax, word [edi+0xea]; cmp ax, word [edi+0x2e] (y, G1 high half); jne 0x42ab60
-        rebuild = this.field_0xea !== hi16s(this.field_0x2c);
+        rebuild = this.visionCenterY !== hi16s(this.mobileCellPos);
       }
       if (!rebuild) {
         // 0x42ab4d..0x42ab5e: ecx = edi; call [vt+0xe8] (radius); cmp ax, word [edi+0xec]; je 0x42abaa
-        rebuild = lo16s(this.getVisionRadius()) !== this.field_0xec;
+        rebuild = lo16s(this.getVisionRadius()) !== this.visionMaskRadius;
       }
       if (rebuild) {
         // ---- 0x42ab60 ----
         const eax_r = this.getVisionRadius(); // 0x42ab60..0x42ab64: ecx = edi; call [vt+0xe8]
         // 0x42ab6a..0x42ab79: push eax; push dword [[ebp-0x2c]] (G1 packed pos); push [edi+0xe4]; push [edi+8];
         // call sub_447870 (cdecl; add esp, 0x10 at 0x42aba7)
-        this.field_0x8.computeVisibilityArea(this.field_0xe4, this.field_0x2c, eax_r);
-        this.field_0xe8 = lo16s(this.field_0x2c); // 0x42ab7e..0x42ab84: mov ax, word [eax] (x); mov word [edi+0xe8], ax
-        this.field_0xea = hi16s(this.field_0x2c); // 0x42ab8b..0x42ab8f: mov ax, word [edi+0x2e]; mov word [edi+0xea], ax
+        this.world.computeVisibilityArea(this.visionMask, this.mobileCellPos, eax_r);
+        this.visionCenterX = lo16s(this.mobileCellPos); // 0x42ab7e..0x42ab84: mov ax, word [eax] (x); mov word [edi+0xe8], ax
+        this.visionCenterY = hi16s(this.mobileCellPos); // 0x42ab8b..0x42ab8f: mov ax, word [edi+0x2e]; mov word [edi+0xea], ax
         // 0x42ab96..0x42aba0: ecx = edi; call [vt+0xe8]; mov word [edi+0xec], ax
-        this.field_0xec = lo16s(this.getVisionRadius());
+        this.visionMaskRadius = lo16s(this.getVisionRadius());
       }
       // ---- 0x42abaa ----
       let var_80: any = ro_f32(0x4845e8);        // 0x42abaa..0x42abb0: fld dword [0x4845e8] (10000.0f); fstp dword [ebp-0x80]
@@ -608,7 +608,7 @@ export class CCharacter extends CMobileObject {
       // keeps only the low 16 bits of the result, so only the word is modelled.
       const var_74 = lo16s(this.getVisionRadius());
       // 0x42abd3..0x42abdd: mov cx, word [edi+0x2c] (x); [ebp-0x28] = ecx; movsx ecx, cx; movsx edx, ax
-      const x_0 = lo16s(this.field_0x2c);
+      const x_0 = lo16s(this.mobileCellPos);
       const edx = var_74;
       const ecx_0 = (x_0 + edx) | 0;        // 0x42abe0: add ecx, edx
       // 0x42abe2..0x42abe7: ebx = [ebp-0x28]; sub ebx, eax; mov word [ebp-0x90], bx
@@ -620,7 +620,7 @@ export class CCharacter extends CMobileObject {
         do {
           // ---- 0x42ac08 ---- outer loop (column x)
           // 0x42ac08..0x42ac0e: mov ax, word [[ebp-0x38]] (y); [ebp-0x20] = eax
-          const y_1 = hi16s(this.field_0x2c);
+          const y_1 = hi16s(this.mobileCellPos);
           const eax_1 = (y_1 + var_34) | 0; // 0x42ac11..0x42ac12: cwde; add eax, [ebp-0x34]
           // 0x42ac15..0x42ac1b: ecx = [ebp-0x20]; sub ecx, dword [ebp-0x74]; mov word [ebp-0x8e], cx
           let var_8e: any = ((y_1 - var_74) << 16) >> 16;
@@ -635,11 +635,11 @@ export class CCharacter extends CMobileObject {
               L_ae60: {
                 // 0x42ac5f..0x42ac6e: mov ax, word [ebp-0x90]; sub eax, dword [[ebp-0x54]] (G1 full dword, only the low
                 // 16 bits of the result are used); add eax, dword [ebp-0x74]; mov word [ebp-0x70], ax
-                const var_70 = ((var_90 - this.field_0x2c + var_74) << 16) >> 16;
+                const var_70 = ((var_90 - this.mobileCellPos + var_74) << 16) >> 16;
                 // 0x42ac72..0x42ac81: mov ax, word [ebp-0x8e]; sub eax, dword [[ebp-0x50]] (G2: dword at +0x2e spans y and
                 // the low half of field_0x30; the low 16 bits of the result depend only on y = hi16 of field_0x2c);
                 // add eax, dword [ebp-0x74]; mov word [ebp-0x6e], ax
-                const var_6e = ((var_8e - hi16s(this.field_0x2c) + var_74) << 16) >> 16;
+                const var_6e = ((var_8e - hi16s(this.mobileCellPos) + var_74) << 16) >> 16;
                 // 0x42ac85..0x42ac99: movsx ecx, ax; imul ecx, [ebp-0x4c]; add ecx, [[ebp-0x48]] (vision buffer);
                 // movsx eax, word [ebp-0x70]; cmp byte [ecx+eax], 0; je 0x42ae60
                 // In bounds: the buffer holds (2R+1)^2 bytes, R = sub_42e420 = max(word +0x1a, word +0x1c) of the unit's
@@ -648,20 +648,20 @@ export class CCharacter extends CMobileObject {
                 // word +0x1a (field_0xbc < 0xc, 0x42e3cd) or trunc((27 - field_0xbc) / 15 * word +0x1a) when > 0, else 1
                 // (0x42e3d8..0x42e414), never more than R: both words are >= 3 for unit types 0..12 in the image table at
                 // 0x48405a / 0x48405c, and field_0xb0 (the row) is written only by the ctor (0x42a2a6) before 0x42a336.
-                if (this.field_0xe4[(Math.imul(var_6e, var_4c) + var_70) | 0] === 0) {
+                if (this.visionMask[(Math.imul(var_6e, var_4c) + var_70) | 0] === 0) {
                   break L_ae60;
                 }
                 // 0x42ac9f..0x42aca8: push dword [ebp-0x90] (= word [ebp-0x90] | word [ebp-0x8e] << 16);
                 // ecx = [edi+8]; call sub_43bfb0 (ret 4)
-                if (!this.field_0x8.isCellInMapBounds(pack16(var_90, var_8e))) { // 0x42acad..0x42acaf: test eax, eax; je 0x42ae60
+                if (!this.world.isCellInMapBounds(pack16(var_90, var_8e))) { // 0x42acad..0x42acaf: test eax, eax; je 0x42ae60
                   break L_ae60;
                 }
                 // 0x42acb5..0x42acc0: push dword [ebp-0x90]; ecx = [[ebp-0x44]] (world); call sub_43ab00 (ret 4)
-                const eax_id = this.field_0x8.getCellObjectId(pack16(var_90, var_8e));
+                const eax_id = this.world.getCellObjectId(pack16(var_90, var_8e));
                 // 0x42acc5..0x42accd: push eax; ecx = world; call [vt+0x4] (object by id, ret 4); 0x42acd0: mov esi, eax
-                const esi = this.field_0x8.getObjectById(eax_id);
+                const esi = this.world.getObjectById(eax_id);
                 // 0x42acd2..0x42ace1: ecx = world; call sub_43c184; ecx = [ebp-0x40]; cmp eax, [ecx]; je 0x42acf1
-                let reveal: any = this.field_0x8.getLocalPlayer() === this.field_0x14;
+                let reveal: any = this.world.getLocalPlayer() === this.owner;
                 if (!reveal) {
                   // 0x42ace3..0x42acef: ecx = edi; call [vt+0x1e4]; test eax, eax; je 0x42ad05
                   reveal = !!this.isInformant();
@@ -672,11 +672,11 @@ export class CCharacter extends CMobileObject {
                   esi.updateRelation();    // 0x42acfb..0x42acff: ecx = esi; call [vt+0xe0]
                 }
                 // ---- 0x42ad05 ----
-                if (this.field_0x14 !== 0) { // 0x42ad05..0x42ad0b: ecx = [ebp-0x40]; cmp dword [ecx], 0; je 0x42ad4f
+                if (this.owner !== 0) { // 0x42ad05..0x42ad0b: ecx = [ebp-0x40]; cmp dword [ecx], 0; je 0x42ad4f
                   const eax_78 = esi.getOwner(); // 0x42ad0d..0x42ad11: ecx = esi; call [vt+0x78]
                   // 0x42ad14..0x42ad1a: push eax; ecx = [edi+0x14]; call [vt+0xe0] (ret 4)
                   // 0x42ad20..0x42ad23: cmp eax, 1; jne 0x42ad4f
-                  if (this.field_0x14.getRelation(eax_78) === 1) {
+                  if (this.owner.getRelation(eax_78) === 1) {
                     // [ebp-0x68]: float local written by the callee (slot +0x100 = sub_4387f6) before it is read.
                     const var_68 = localRef(0);
                     // 0x42ad25..0x42ad2e: push esi; lea ecx,[ebp-0x68]; push ecx; ecx = edi; call [vt+0x100] (ret 8)
@@ -697,7 +697,7 @@ export class CCharacter extends CMobileObject {
                 ebx = esi.getFirstOccupant();
                 if (ebx) {                  // 0x42ad5b..0x42ad5d: test ebx, ebx; je 0x42ad8e
                   // 0x42ad5f..0x42ad6a: ecx = [edi+8]; call sub_43c184; cmp eax, [edi+0x14]; je 0x42ad7a
-                  let reveal2: any = this.field_0x8.getLocalPlayer() === this.field_0x14;
+                  let reveal2: any = this.world.getLocalPlayer() === this.owner;
                   if (!reveal2) {
                     // 0x42ad6c..0x42ad78: ecx = edi; call [vt+0x1e4]; test eax, eax; je 0x42ad8e
                     reveal2 = !!this.isInformant();
@@ -726,11 +726,11 @@ export class CCharacter extends CMobileObject {
                 }
                 L_ae0a: {
                   // 0x42adc7..0x42add0: lea ecx,[edi+0x14]; cmp dword [ecx], 0; [ebp-0x1c] = ecx; je 0x42adf7
-                  if (this.field_0x14 !== 0) {
+                  if (this.owner !== 0) {
                     const eax_78b = ebx.getOwner(); // 0x42add2..0x42add6: ecx = ebx; call [vt+0x78]
                     // 0x42add9..0x42ade1: push eax; ecx = [[ebp-0x1c]]; call [vt+0xe0] (ret 4)
                     // 0x42ade7..0x42adea: cmp eax, 1; je 0x42ae0a
-                    if (this.field_0x14.getRelation(eax_78b) === 1) {
+                    if (this.owner.getRelation(eax_78b) === 1) {
                       break L_ae0a;
                     }
                     // 0x42adec..0x42adf5: ecx = ebx; call [vt+0x78]; test eax, eax; je 0x42ae0a
@@ -739,7 +739,7 @@ export class CCharacter extends CMobileObject {
                     }
                   }
                   // ---- 0x42adf7 ----
-                  if (this.field_0x14 !== 0) { // 0x42adf7..0x42adfd: ecx = [ebp-0x1c]; cmp dword [ecx], 0; jne 0x42ae60
+                  if (this.owner !== 0) { // 0x42adf7..0x42adfd: ecx = [ebp-0x1c]; cmp dword [ecx], 0; jne 0x42ae60
                     break L_ae60;
                   }
                   // 0x42adff..0x42ae08: ecx = ebx; call [vt+0x78]; test eax, eax; je 0x42ae60
@@ -778,13 +778,13 @@ export class CCharacter extends CMobileObject {
               var_8e = ((var_8e + 1) << 16) >> 16; // 0x42ae60: inc word [ebp-0x8e]
               // 0x42ae67..0x42ae79: eax = movsx word [[ebp-0x50]] (y); add eax, [ebp-0x3c]; movsx ecx, word [ebp-0x8e];
               // cmp eax, ecx; jge 0x42ac5f (signed)
-            } while (((hi16s(this.field_0x2c) + var_3c) | 0) >= var_8e);
+            } while (((hi16s(this.mobileCellPos) + var_3c) | 0) >= var_8e);
           }
           // ---- 0x42ae7f ----
           var_90 = ((var_90 + 1) << 16) >> 16; // 0x42ae7f: inc word [ebp-0x90]
           // 0x42ae86..0x42ae98: eax = movsx word [[ebp-0x30]] (x); add eax, [ebp-0x34]; movsx ecx, word [ebp-0x90];
           // cmp eax, ecx; jge 0x42ac08 (signed)
-        } while (((lo16s(this.field_0x2c) + var_34) | 0) >= var_90);
+        } while (((lo16s(this.mobileCellPos) + var_34) | 0) >= var_90);
       }
       // ---- 0x42ae9e ----
       // 0x42ae9e..0x42aea6: fld dword [ebp-0x80]; fcomp dword [ebp-0x7c]; fnstsw ax; sahf
@@ -801,15 +801,15 @@ export class CCharacter extends CMobileObject {
       if (!this.isAlive()) {
         return 0;                           // 0x42b2f4: ret (eax = 0, the tested value)
       }
-      const ecx_b8 = this.field_0xb8;        // 0x42aec8: mov ecx, [edi+0xb8]
+      const ecx_b8 = this.orderTarget;        // 0x42aec8: mov ecx, [edi+0xb8]
       if (ecx_b8) {                         // 0x42aece..0x42aed0: test ecx, ecx; je 0x42aee5
         // 0x42aed2..0x42aed9: call [vt+0x54]; test eax, eax; jne 0x42aee5
         if (!ecx_b8.isAlive()) {
-          this.field_0xb8 = 0;               // 0x42aedb: mov dword [edi+0xb8], 0 (NULL)
+          this.orderTarget = 0;               // 0x42aedb: mov dword [edi+0xb8], 0 (NULL)
         }
       }
       // ---- 0x42aee5 ---- [ebp-0x14] = &edi+0xa8
-      const edx_a8 = this.field_0xa8;        // 0x42aee5..0x42aeeb: lea ecx,[edi+0xa8]; mov edx, [ecx]
+      const edx_a8 = this.currentCommand;        // 0x42aee5..0x42aeeb: lea ecx,[edi+0xa8]; mov edx, [ecx]
       L_b181: {
         if (!edx_a8) {                      // 0x42aeed..0x42aef2: test edx, edx; je 0x42b181
           break L_b181;
@@ -818,21 +818,21 @@ export class CCharacter extends CMobileObject {
         // none matches -> jne 0x42b181
         let match: any = (edx_a8.getFactoryId() & 0xff) === 0x17;    // 0x42aef8..0x42af01
         if (!match) {
-          match = (this.field_0xa8.getFactoryId() & 0xff) === 0x22; // 0x42af03..0x42af0f
+          match = (this.currentCommand.getFactoryId() & 0xff) === 0x22; // 0x42af03..0x42af0f
         }
         if (!match) {
-          match = (this.field_0xa8.getFactoryId() & 0xff) === 0x27; // 0x42af11..0x42af1d
+          match = (this.currentCommand.getFactoryId() & 0xff) === 0x27; // 0x42af11..0x42af1d
         }
         if (!match) {
-          match = (this.field_0xa8.getFactoryId() & 0xff) === 0x28; // 0x42af1f..0x42af2b
+          match = (this.currentCommand.getFactoryId() & 0xff) === 0x28; // 0x42af1f..0x42af2b
         }
         if (!match) {
           break L_b181;
         }
         // ---- 0x42af31 ----
-        this.field_0xc8 = 0;                 // 0x42af31: mov word [edi+0xc8], 0
+        this.attackTickCount = 0;                 // 0x42af31: mov word [edi+0xc8], 0
         // 0x42af3a..0x42af47: ecx = [[ebp-0x14]]; call [vt+0x90]; mov ebx, eax
-        const ebx_m = this.field_0xa8.getActionMode();
+        const ebx_m = this.currentCommand.getActionMode();
         if (ugt(ebx_m, 4)) {                // 0x42af49..0x42af4c: cmp ebx, 4; ja 0x42b181 (unsigned)
           break L_b181;
         }
@@ -842,20 +842,20 @@ export class CCharacter extends CMobileObject {
             // ---- 0x42af59 ----
             // 0x42af59..0x42af63: ecx = edi; call [vt+0x1b0]; mov [edi+0xc0], eax
             const eax_1b0 = this.getDefaultOrderMode();
-            this.field_0xc0 = eax_1b0 | 0;
+            this.orderMode = eax_1b0 | 0;
             return eax_1b0;                 // 0x42af69..0x42af6f: ret
           }
           case 1: {
             // ---- 0x42af70 ----
             // 0x42af70..0x42af82: push [edi+0xb8]; ecx = edi; call [vt+0x118] (ret 4); test eax, eax; je 0x42b2f4
-            if (!this.isTargetInRange(this.field_0xb8)) {
+            if (!this.isTargetInRange(this.orderTarget)) {
               return 0;                     // 0x42b2f4: ret (eax = 0)
             }
-            this.field_0xc4 = 0;             // 0x42af88: mov dword [edi+0xc4], 0
-            this.field_0xc0 = this.getDefaultOrderMode() | 0; // 0x42af92..0x42af9c: call [vt+0x1b0]; mov [edi+0xc0], eax
-            this.field_0xa8.cancelCommand(); // 0x42afa2..0x42afaa: ecx = [edi+0xa8]; call [vt+0x7c]
+            this.isAutoTargeting = 0;             // 0x42af88: mov dword [edi+0xc4], 0
+            this.orderMode = this.getDefaultOrderMode() | 0; // 0x42af92..0x42af9c: call [vt+0x1b0]; mov [edi+0xc0], eax
+            this.currentCommand.cancelCommand(); // 0x42afa2..0x42afaa: ecx = [edi+0xa8]; call [vt+0x7c]
             // 0x42afad..0x42afb7: push [edi+0xb8]; ecx = edi; call [vt+0x104] (ret 4)
-            return this.attack(this.field_0xb8); // 0x42afbd..0x42afc3: ret
+            return this.attack(this.orderTarget); // 0x42afbd..0x42afc3: ret
           }
           case 2: {
             // ---- 0x42afc4 ----
@@ -866,21 +866,21 @@ export class CCharacter extends CMobileObject {
             if (!this.isTargetInRange(esi)) {
               return 0;                     // 0x42b2f4: ret (eax = 0)
             }
-            this.field_0xc4 = 1;             // 0x42afdf: mov dword [edi+0xc4], 1
-            this.field_0xc0 = this.getDefaultOrderMode() | 0; // 0x42afe9..0x42aff3: call [vt+0x1b0]; mov [edi+0xc0], eax
-            this.field_0xa8.cancelCommand(); // 0x42aff9..0x42b001: ecx = [edi+0xa8]; call [vt+0x7c]
+            this.isAutoTargeting = 1;             // 0x42afdf: mov dword [edi+0xc4], 1
+            this.orderMode = this.getDefaultOrderMode() | 0; // 0x42afe9..0x42aff3: call [vt+0x1b0]; mov [edi+0xc0], eax
+            this.currentCommand.cancelCommand(); // 0x42aff9..0x42b001: ecx = [edi+0xa8]; call [vt+0x7c]
             // 0x42b004..0x42b009: push esi; ecx = edi; call [vt+0x104] (ret 4); 0x42b00f: jmp 0x42b2f4
             return this.attack(esi);
           }
           case 3: {
             // ---- 0x42b014 ----
             L_b0b7: {
-              const ecx_3 = this.field_0xb8; // 0x42b014: mov ecx, [edi+0xb8]
+              const ecx_3 = this.orderTarget; // 0x42b014: mov ecx, [edi+0xb8]
               if (ecx_3) {                  // 0x42b01a..0x42b01c: test ecx, ecx; je 0x42b03e
                 // 0x42b01e..0x42b028: call [vt+0x94]; test eax, eax; je 0x42b03e
                 if (ecx_3.isMobileObject()) {
                   // 0x42b02a..0x42b03c: push [edi+0xb8]; ecx = edi; call [vt+0x118]; test eax, eax; jne 0x42b0b7
-                  if (this.isTargetInRange(this.field_0xb8)) {
+                  if (this.isTargetInRange(this.orderTarget)) {
                     break L_b0b7;
                   }
                 }
@@ -889,15 +889,15 @@ export class CCharacter extends CMobileObject {
               if (esi) {                    // 0x42b03e..0x42b040: test esi, esi; je 0x42b082
                 // 0x42b042..0x42b04f: push esi; ecx = edi; call [vt+0x118]; test eax, eax; je 0x42b082
                 if (this.isTargetInRange(esi)) {
-                  this.field_0xc4 = 1;       // 0x42b051: mov dword [edi+0xc4], 1
-                  this.field_0xc0 = 2;       // 0x42b05b: mov dword [edi+0xc0], 2
-                  this.field_0xa8.cancelCommand(); // 0x42b065..0x42b06d: ecx = [edi+0xa8]; call [vt+0x7c]
+                  this.isAutoTargeting = 1;       // 0x42b051: mov dword [edi+0xc4], 1
+                  this.orderMode = 2;       // 0x42b05b: mov dword [edi+0xc0], 2
+                  this.currentCommand.cancelCommand(); // 0x42b065..0x42b06d: ecx = [edi+0xa8]; call [vt+0x7c]
                   // 0x42b070..0x42b075: push esi; ecx = edi; call [vt+0x104] (ret 4)
                   return this.attack(esi); // 0x42b07b..0x42b081: ret
                 }
               }
               // ---- 0x42b082 ----
-              const eax_b8 = this.field_0xb8; // 0x42b082: mov eax, [edi+0xb8]
+              const eax_b8 = this.orderTarget; // 0x42b082: mov eax, [edi+0xb8]
               if (!eax_b8) {                // 0x42b088..0x42b08a: test eax, eax; je 0x42b2f4
                 return 0;                   // 0x42b2f4: ret (eax = 0)
               }
@@ -906,16 +906,16 @@ export class CCharacter extends CMobileObject {
                 return 0;                   // 0x42b2f4: ret (eax = 0)
               }
               // 0x42b09f..0x42b0b1: push [edi+0xb8]; ecx = edi; call [vt+0x118]; test eax, eax; je 0x42b2f4
-              if (!this.isTargetInRange(this.field_0xb8)) {
+              if (!this.isTargetInRange(this.orderTarget)) {
                 return 0;                   // 0x42b2f4: ret (eax = 0)
               }
             }
             // ---- 0x42b0b7 ----
-            this.field_0xc4 = 1;             // 0x42b0b7: mov dword [edi+0xc4], 1
-            this.field_0xc0 = 2;             // 0x42b0c1: mov dword [edi+0xc0], 2
-            this.field_0xa8.cancelCommand(); // 0x42b0cb..0x42b0d3: ecx = [edi+0xa8]; call [vt+0x7c]
+            this.isAutoTargeting = 1;             // 0x42b0b7: mov dword [edi+0xc4], 1
+            this.orderMode = 2;             // 0x42b0c1: mov dword [edi+0xc0], 2
+            this.currentCommand.cancelCommand(); // 0x42b0cb..0x42b0d3: ecx = [edi+0xa8]; call [vt+0x7c]
             // 0x42b0d6..0x42b0e0: push [edi+0xb8]; ecx = edi; call [vt+0x104] (ret 4)
-            return this.attack(this.field_0xb8); // 0x42b0e6..0x42b0ec: ret
+            return this.attack(this.orderTarget); // 0x42b0e6..0x42b0ec: ret
           }
           case 4: {
             // ---- 0x42b0ed ----
@@ -923,16 +923,16 @@ export class CCharacter extends CMobileObject {
               // ---- 0x42b2fb ----
               // 0x42b2fb..0x42b308: push esi; ecx = edi; call [vt+0x118] (ret 4); test eax, eax; je 0x42b33b
               if (this.isTargetInRange(esi)) {
-                this.field_0xc4 = 1;         // 0x42b30a: mov dword [edi+0xc4], 1
-                this.field_0xc0 = 4;         // 0x42b314: mov dword [edi+0xc0], 4
-                this.field_0xa8.cancelCommand(); // 0x42b31e..0x42b326: ecx = [edi+0xa8]; call [vt+0x7c]
+                this.isAutoTargeting = 1;         // 0x42b30a: mov dword [edi+0xc4], 1
+                this.orderMode = 4;         // 0x42b314: mov dword [edi+0xc0], 4
+                this.currentCommand.cancelCommand(); // 0x42b31e..0x42b326: ecx = [edi+0xa8]; call [vt+0x7c]
                 // 0x42b329..0x42b32e: push esi; ecx = edi; call [vt+0x104] (ret 4)
                 return this.attack(esi); // 0x42b334..0x42b33a: ret
               }
               // ---- 0x42b33b ----
-              this.field_0xc4 = 1;           // 0x42b33b: mov dword [edi+0xc4], 1
-              this.field_0xc0 = 4;           // 0x42b345: mov dword [edi+0xc0], 4
-              this.field_0xa8.cancelCommand(); // 0x42b34f..0x42b357: ecx = [edi+0xa8]; call [vt+0x7c]
+              this.isAutoTargeting = 1;           // 0x42b33b: mov dword [edi+0xc4], 1
+              this.orderMode = 4;           // 0x42b345: mov dword [edi+0xc0], 4
+              this.currentCommand.cancelCommand(); // 0x42b34f..0x42b357: ecx = [edi+0xa8]; call [vt+0x7c]
               // 0x42b35a..0x42b35f: push esi; ecx = edi; call [vt+0x164] (ret 4)
               return this.issueAttackOrder(esi); // 0x42b365..0x42b36b: ret
             }
@@ -941,47 +941,47 @@ export class CCharacter extends CMobileObject {
             }
             // 0x42b102..0x42b114: push [ebp-0x84]; ecx = edi; call [vt+0x118] (ret 4); test eax, eax; je 0x42b14b
             if (this.isTargetInRange(var_84)) {
-              this.field_0xc4 = 1;           // 0x42b116: mov dword [edi+0xc4], 1
-              this.field_0xc0 = 4;           // 0x42b120: mov dword [edi+0xc0], 4
+              this.isAutoTargeting = 1;           // 0x42b116: mov dword [edi+0xc4], 1
+              this.orderMode = 4;           // 0x42b120: mov dword [edi+0xc0], 4
               // 0x42b12a..0x42b131: ecx = [[ebp-0x14]] (field_0xa8); call [vt+0x7c]
-              this.field_0xa8.cancelCommand();
+              this.currentCommand.cancelCommand();
               // 0x42b134..0x42b13e: push [ebp-0x84]; ecx = edi; call [vt+0x104] (ret 4)
               return this.attack(var_84); // 0x42b144..0x42b14a: ret
             }
             // ---- 0x42b14b ----
-            this.field_0xc4 = 1;             // 0x42b14b: mov dword [edi+0xc4], 1
-            this.field_0xc0 = 4;             // 0x42b155: mov dword [edi+0xc0], 4
-            this.field_0xa8.cancelCommand(); // 0x42b15f..0x42b167: ecx = [edi+0xa8]; call [vt+0x7c]
+            this.isAutoTargeting = 1;             // 0x42b14b: mov dword [edi+0xc4], 1
+            this.orderMode = 4;             // 0x42b155: mov dword [edi+0xc0], 4
+            this.currentCommand.cancelCommand(); // 0x42b15f..0x42b167: ecx = [edi+0xa8]; call [vt+0x7c]
             // 0x42b16a..0x42b174: push [ebp-0x84]; ecx = edi; call [vt+0x164] (ret 4)
             return this.issueAttackOrder(var_84); // 0x42b17a..0x42b180: ret
           }
         }
       }
       // ---- 0x42b181 ---- [ebp-4] = &edi+0xb8
-      const edx_b8 = this.field_0xb8;        // 0x42b181..0x42b187: lea ecx,[edi+0xb8]; mov edx, [ecx]
+      const edx_b8 = this.orderTarget;        // 0x42b181..0x42b187: lea ecx,[edi+0xb8]; mov edx, [ecx]
       if (edx_b8) {                         // 0x42b189..0x42b18e: test edx, edx; je 0x42b1e2
         // 0x42b190..0x42b19d: push edx; ecx = edi; call [vt+0x118] (ret 4); test eax, eax; je 0x42b1c1
         if (this.isTargetInRange(edx_b8)) {
           // 0x42b19f..0x42b1a6: cmp dword [edi+0xc4], 0; je 0x42b37e
           // 0x42b1ac..0x42b1bb: ecx = [[ebp-4]]; call [vt+0x94]; test eax, eax; jne 0x42b37e
-          if (this.field_0xc4 === 0 || this.field_0xb8.isMobileObject()) {
+          if (this.isAutoTargeting === 0 || this.orderTarget.isMobileObject()) {
             // ---- 0x42b37e ----
             // 0x42b37e..0x42b388: push [edi+0xb8]; ecx = edi; call [vt+0x104] (ret 4)
-            return this.attack(this.field_0xb8); // 0x42b38e..0x42b394: ret
+            return this.attack(this.orderTarget); // 0x42b38e..0x42b394: ret
           }
         }
         // ---- 0x42b1c1 ----
         // 0x42b1c1..0x42b1ce: ecx = edi; call [vt+0x18c] (unit type); cmp eax, 4; jne 0x42b1e2
         if (this.getUnitType() === 4) {
-          this.field_0xb8 = 0;               // 0x42b1d0..0x42b1d3: ecx = [ebp-4]; mov dword [ecx], 0 (NULL)
-          this.field_0xc8 = 0;               // 0x42b1d9: mov word [edi+0xc8], 0
+          this.orderTarget = 0;               // 0x42b1d0..0x42b1d3: ecx = [ebp-4]; mov dword [ecx], 0 (NULL)
+          this.attackTickCount = 0;               // 0x42b1d9: mov word [edi+0xc8], 0
         }
       }
       // ---- 0x42b1e2 ----
       if (esi) {                            // 0x42b1e2..0x42b1e4: test esi, esi; je 0x42b202
         // 0x42b1e6..0x42b1f3: push esi; ecx = edi; call [vt+0x118] (ret 4); test eax, eax; je 0x42b202
         if (this.isTargetInRange(esi)) {
-          if (this.field_0xc0 !== 3) {       // 0x42b1f5..0x42b1fc: cmp dword [edi+0xc0], 3; jne 0x42b36c
+          if (this.orderMode !== 3) {       // 0x42b1f5..0x42b1fc: cmp dword [edi+0xc0], 3; jne 0x42b36c
             // ---- 0x42b36c ----
             // 0x42b36c..0x42b371: push esi; ecx = edi; call [vt+0x104] (ret 4)
             return this.attack(esi); // 0x42b377..0x42b37d: ret
@@ -989,25 +989,25 @@ export class CCharacter extends CMobileObject {
         }
       }
       // ---- 0x42b202 ----
-      const ecx_b8b = this.field_0xb8;       // 0x42b202: mov ecx, [edi+0xb8]
+      const ecx_b8b = this.orderTarget;       // 0x42b202: mov ecx, [edi+0xb8]
       if (ecx_b8b) {                        // 0x42b208..0x42b20a: test ecx, ecx; je 0x42b22d
         // 0x42b20c..0x42b213: call [vt+0x78]; test eax, eax; je 0x42b22d
         if (ecx_b8b.getOwner()) {
           // 0x42b215..0x42b227: push [edi+0xb8]; ecx = edi; call [vt+0x118] (ret 4); test eax, eax; jne 0x42b37e
-          if (this.isTargetInRange(this.field_0xb8)) {
+          if (this.isTargetInRange(this.orderTarget)) {
             // ---- 0x42b37e ----
             // 0x42b37e..0x42b388: push [edi+0xb8]; ecx = edi; call [vt+0x104] (ret 4)
-            return this.attack(this.field_0xb8); // 0x42b38e..0x42b394: ret
+            return this.attack(this.orderTarget); // 0x42b38e..0x42b394: ret
           }
         }
       }
       // ---- 0x42b22d ----
-      this.field_0xc8 = 0;                   // 0x42b22d: mov word [edi+0xc8], 0
+      this.attackTickCount = 0;                   // 0x42b22d: mov word [edi+0xc8], 0
       L_b2ca: {
         if (!esi) {                         // 0x42b236..0x42b238: test esi, esi; je 0x42b2ca
           break L_b2ca;
         }
-        const ecx_c0 = this.field_0xc0;      // 0x42b23e: mov ecx, [edi+0xc0]
+        const ecx_c0 = this.orderMode;      // 0x42b23e: mov ecx, [edi+0xc0]
         let attack: any = ecx_c0 === 2;          // 0x42b244..0x42b247: cmp ecx, 2; je 0x42b395
         if (!attack) {
           attack = ecx_c0 === 4;            // 0x42b24d..0x42b250: cmp ecx, 4; je 0x42b395
@@ -1027,7 +1027,7 @@ export class CCharacter extends CMobileObject {
         if (!attack) {
           // ---- 0x42b27d ----
           // 0x42b27d..0x42b284: cmp dword [edi+0xb0], 3; jne 0x42b2ca
-          if (this.field_0xb0 !== 3) {
+          if (this.unitType !== 3) {
             break L_b2ca;
           }
           // 0x42b286..0x42b293: ecx = esi; call [vt+0x0]; ecx = 5; cmp eax, ecx; jne 0x42b2ca
@@ -1056,14 +1056,14 @@ export class CCharacter extends CMobileObject {
       // ---- 0x42b2ca ----
       // 0x42b2ca..0x42b2d1: cmp dword [ebp-0x88], 0; je 0x42b2e0
       // 0x42b2d3..0x42b2da: cmp dword [edi+0xc0], 1; je 0x42b3a7
-      if (var_88 !== 0 && this.field_0xc0 === 1) {
+      if (var_88 !== 0 && this.orderMode === 1) {
         // ---- 0x42b3a7 ----
         // 0x42b3a7..0x42b3b1: push [ebp-0x88]; ecx = edi; call [vt+0x164] (ret 4)
         return this.issueAttackOrder(var_88); // 0x42b3b7..0x42b3bd: ret
       }
       // ---- 0x42b2e0 ----
       const eax_15c = this.moveOffCrowdedCell(); // 0x42b2e0..0x42b2e4: ecx = edi; call [vt+0x15c] (nothing pushed)
-      this.field_0xbc = 0;                   // 0x42b2ea: mov dword [edi+0xbc], 0
+      this.actionState = 0;                   // 0x42b2ea: mov dword [edi+0xbc], 0
       return eax_15c;                       // 0x42b2f4..0x42b2fa: ret (eax = vt+0x15c result)
     }
 
@@ -1071,18 +1071,18 @@ export class CCharacter extends CMobileObject {
     // vtable slot +0x19c; thiscall (this, s0 unread), ret 4. Returns 1/0 (timer check on field_0xd0 / field_0xd4).
     /** 1 unless disguised (killer: unless fired recently); observer is unused. */
     isVisibleTo(observer: any): any {
-      if (this.field_0xb0 === 9) {             // 0x42b3c9..0x42b3d0: cmp dword [ebx+0xb0], 9; jne 0x42b424
+      if (this.unitType === 9) {             // 0x42b3c9..0x42b3d0: cmp dword [ebx+0xb0], 9; jne 0x42b424
         const var_14 = zeroInit({}, 'CPtr');  // [ebp-0x14] stack CPtr (decision X2 / X3)
         const var_18 = zeroInit({}, 'CPtr');  // [ebp-0x18] stack CPtr
         const var_10 = zeroInit({}, 'CPtr');  // [ebp-0x10] stack CPtr
         // 0x42b3d2..0x42b3d9: lea eax,[ebp-0x14]; push eax; ecx = [ebx+8]; call sub_43c150 (ret 4)
         // 0x42b3de: push dword [eax] — stays on the stack as sub_429b50's 2nd arg (_abi.md §8, 0x42b40c)
-        const s1_a = this.field_0x8.copyGameTimeTo(var_14).field_0x0;
+        const s1_a = this.world.copyGameTimeTo(var_14).field_0x0;
         const eax_1 = getBaseTimeInterval();           // 0x42b3e0: call sub_416790 (cdecl, no args)
         // 0x42b3e5..0x42b3ec: imul eax, eax, 0x1e; push eax; lea ecx,[ebp-0x18]; call sub_402cb0 (ret 4)
         // 0x42b3f1: push dword [eax]; 0x42b3f3: push dword [ebx+0xd0]
         const s1_b = var_18.setValue(Math.imul(eax_1, 0x1e)).field_0x0;
-        const eax_2 = addGameTime(this.field_0xd0.field_0x0, s1_b);   // 0x42b3f9..0x42b3fe: call sub_402d20; add esp, 8
+        const eax_2 = addGameTime(this.lastShotTime.field_0x0, s1_b);   // 0x42b3f9..0x42b3fe: call sub_402d20; add esp, 8
         // 0x42b401..0x42b405: push eax; lea ecx,[ebp-0x10]; call sub_402cb0 (ret 4); 0x42b40a: push dword [eax]
         const s0_c = var_10.setValue(eax_2).field_0x0;
         const eax_3 = isUnsignedGreater(s0_c, s1_a); // 0x42b40c..0x42b411: call sub_429b50; add esp, 8
@@ -1095,10 +1095,10 @@ export class CCharacter extends CMobileObject {
       const var_8 = zeroInit({}, 'CPtr');     // [ebp-0x8] stack CPtr
       const var_4 = zeroInit({}, 'CPtr');     // [ebp-0x4] stack CPtr
       // 0x42b424..0x42b432: lea eax,[ebp-0xc]; push eax; ecx = [ebx+8]; call sub_43c150; ecx = eax; call sub_403430
-      const eax_4 = this.field_0x8.copyGameTimeTo(var_c).getValue();   // 0x42b437: push eax
+      const eax_4 = this.world.copyGameTimeTo(var_c).getValue();   // 0x42b437: push eax
       const eax_5 = getBaseTimeInterval();             // 0x42b438: call sub_416790
       // 0x42b43d..0x42b440: imul ecx, eax, 0x3c; add ecx, [ebx+0xd4]
-      const ecx_1 = (Math.imul(eax_5, 0x3c) + this.field_0xd4) | 0;
+      const ecx_1 = (Math.imul(eax_5, 0x3c) + this.disguiseStartTime) | 0;
       if ((eax_4 | 0) >= ecx_1) {             // 0x42b446..0x42b449: pop eax; cmp eax, ecx; jge 0x42b418 (signed)
         return 1;                             // 0x42b418: mov eax, 1; ret 4
       }
@@ -1106,10 +1106,10 @@ export class CCharacter extends CMobileObject {
       // 0x42b450..0x42b457: imul eax, eax, 0x1e; push eax; lea ecx,[ebp-8]; call sub_402cb0 (ret 4)
       // 0x42b45c: push dword [eax]; 0x42b45e: push dword [ebx+0xd0]
       const s1_d = var_8.setValue(Math.imul(eax_6, 0x1e)).field_0x0;
-      const eax_7 = addGameTime(this.field_0xd0.field_0x0, s1_d);   // 0x42b464..0x42b469: call sub_402d20; add esp, 8
+      const eax_7 = addGameTime(this.lastShotTime.field_0x0, s1_d);   // 0x42b464..0x42b469: call sub_402d20; add esp, 8
       // 0x42b46c: push eax; 0x42b46d..0x42b47b: lea ecx,[ebp-4]; push ecx; ecx = [ebx+8]; call sub_43c150;
       // ecx = eax; call sub_403430; 0x42b480: mov ecx, eax
-      const ecx_2 = this.field_0x8.copyGameTimeTo(var_4).getValue();
+      const ecx_2 = this.world.copyGameTimeTo(var_4).getValue();
       if (uge(eax_7, ecx_2)) {                // 0x42b482..0x42b485: pop eax; cmp eax, ecx; jae 0x42b418 (unsigned)
         return 1;                             // 0x42b418: mov eax, 1; ret 4
       }
@@ -1164,7 +1164,7 @@ export class CCharacter extends CMobileObject {
         return eax;                           // 0x42b6e4: ret (eax = 5)
       }
       // 0x42b534..0x42b53e: push [this+0x28]; ecx = this; call [vt+0x160]
-      eax = this.isCellFreeOfIdleUnits(this.field_0x28);
+      eax = this.isCellFreeOfIdleUnits(this.hostObject);
       if (eax !== 0) {                        // 0x42b544..0x42b546: test eax, eax; jne 0x42b6e4
         return eax;                           // 0x42b6e4: ret
       }
@@ -1186,7 +1186,7 @@ export class CCharacter extends CMobileObject {
       const var_20 = var_3c;                  // 0x42b583..0x42b586: movsx ecx, ax; mov [ebp-0x20], ecx
       // 0x42b589..0x42b5a1: [ebp-0x1c] = this+0x2c, [ebp-0x18] = this+0x2e, [ebp-0x14] = this+8 (local pointers)
       do {
-        const cx_x = lo16s(this.field_0x2c);   // 0x42b5a4..0x42b5a7: ecx = [ebp-0x1c]; mov cx, word [ecx] (G1 x)
+        const cx_x = lo16s(this.mobileCellPos);   // 0x42b5a4..0x42b5a7: ecx = [ebp-0x1c]; mov cx, word [ecx] (G1 x)
         eax = (si + var_20) | 0;              // 0x42b5aa..0x42b5ad: movsx eax, si; add eax, [ebp-0x20]
         // 0x42b5b0: mov edi, 4 (edi = 4 also serves as the loop bound below)
         ebx = (eax % 4) | 0;                  // 0x42b5b5..0x42b5b8: cdq; idiv edi; mov ebx, edx (signed remainder)
@@ -1196,17 +1196,17 @@ export class CCharacter extends CMobileObject {
         // 0x42b5bf: add ecx, dword [ebp+2*edx-0x30]; 0x42b5c3: mov word [ebp-0x28], cx — only the low 16 bits are
         // stored, so the dword read contributes its low word dx[k] (X1 narrow read)
         const var_28_x = ((cx_x + rd16s(var_38, 8 + 2 * k)) << 16) >> 16;
-        const cx_y = hi16s(this.field_0x2c);   // 0x42b5c7..0x42b5ca: ecx = [ebp-0x18]; mov cx, word [ecx] (G1 y)
+        const cx_y = hi16s(this.mobileCellPos);   // 0x42b5c7..0x42b5ca: ecx = [ebp-0x18]; mov cx, word [ecx] (G1 y)
         // 0x42b5cd..0x42b5d4: movsx edx, bx; add ecx, dword [ebp+2*edx-0x38]; mov word [ebp-0x26], cx
         const var_28_y = ((cx_y + rd16s(var_38, 2 * k)) << 16) >> 16;
         const var_28 = pack16(var_28_x, var_28_y);
         // 0x42b5d8..0x42b5e0: push dword [ebp-0x28]; ecx = [[ebp-0x14]] (world); call sub_43bfb0 (ret 4)
-        eax = this.field_0x8.isCellInMapBounds(var_28);
+        eax = this.world.isCellInMapBounds(var_28);
         if (eax !== 0) {                      // 0x42b5e5..0x42b5e7: test eax, eax; je 0x42b629
           // 0x42b5e9..0x42b5f1: push dword [ebp-0x28]; ecx = world; call sub_43ab00 (ret 4)
-          const eax_c = this.field_0x8.getCellObjectId(var_28);
+          const eax_c = this.world.getCellObjectId(var_28);
           // 0x42b5f6..0x42b5fe: push eax; ecx = world; call [vt+4]; 0x42b601: mov [ebp-0x24], eax
-          const w_1 = this.field_0x8;
+          const w_1 = this.world;
           const var_24 = w_1.getObjectById(eax_c);
           eax = var_24.getStructureKind(); // 0x42b604..0x42b608: ecx = eax; call [vt+0x158]
           if (eax === 1) {                    // 0x42b60e..0x42b611: cmp eax, 1; jne 0x42b629
@@ -1225,23 +1225,23 @@ export class CCharacter extends CMobileObject {
         const var_10 = var_3c;                // 0x42b636..0x42b63a: movsx eax, word [ebp-0x3c]; mov [ebp-0x10], eax
         // 0x42b63d..0x42b655: [ebp-0xc] = this+0x2c, [ebp-8] = this+0x2e, [ebp-4] = this+8 (local pointers)
         do {
-          const cx_x = lo16s(this.field_0x2c);   // 0x42b658..0x42b65b: ecx = [ebp-0xc]; mov cx, word [ecx]
+          const cx_x = lo16s(this.mobileCellPos);   // 0x42b658..0x42b65b: ecx = [ebp-0xc]; mov cx, word [ecx]
           eax = (si + var_10) | 0;            // 0x42b65e..0x42b661: movsx eax, si; add eax, [ebp-0x10]
           ebx = (eax % 4) | 0;                // 0x42b664..0x42b66c: mov edi, 4; cdq; idiv edi; mov ebx, edx
           const k = (ebx << 16) >> 16;        // 0x42b66e..0x42b670: mov edx, ebx; movsx edx, dx
           // 0x42b673..0x42b677: add ecx, dword [ebp+2*edx-0x30]; mov word [ebp-0x28], cx (low word only, X1)
           const var_28_x = ((cx_x + rd16s(var_38, 8 + 2 * k)) << 16) >> 16;
-          const cx_y = hi16s(this.field_0x2c);   // 0x42b67b..0x42b67e: ecx = [ebp-8]; mov cx, word [ecx]
+          const cx_y = hi16s(this.mobileCellPos);   // 0x42b67b..0x42b67e: ecx = [ebp-8]; mov cx, word [ecx]
           // 0x42b681..0x42b688: movsx edx, bx; add ecx, dword [ebp+2*edx-0x38]; mov word [ebp-0x26], cx
           const var_28_y = ((cx_y + rd16s(var_38, 2 * k)) << 16) >> 16;
           const var_28 = pack16(var_28_x, var_28_y);
           // 0x42b68c..0x42b694: push dword [ebp-0x28]; ecx = [[ebp-4]] (world); call sub_43bfb0 (ret 4)
-          eax = this.field_0x8.isCellInMapBounds(var_28);
+          eax = this.world.isCellInMapBounds(var_28);
           if (eax !== 0) {                    // 0x42b699..0x42b69b: test eax, eax; je 0x42b6d9
             // 0x42b69d..0x42b6a5: push dword [ebp-0x28]; ecx = world; call sub_43ab00 (ret 4)
-            const eax_c = this.field_0x8.getCellObjectId(var_28);
+            const eax_c = this.world.getCellObjectId(var_28);
             // 0x42b6aa..0x42b6b2: push eax; ecx = world; call [vt+4]
-            const w_2 = this.field_0x8;
+            const w_2 = this.world;
             const cell = w_2.getObjectById(eax_c);
             eax = cell.getStructureKind();   // 0x42b6b5..0x42b6b9: ecx = eax; call [vt+0x158]
             if (eax === 1) {                  // 0x42b6bf..0x42b6c2: cmp eax, 1; jne 0x42b6d9
@@ -1289,10 +1289,10 @@ export class CCharacter extends CMobileObject {
     // inside the vision buffer (field_0xe4, centred on field_0xe8/field_0xea, radius field_0xec), is within range
     // (float32 at 0x484044 + type*0x34) and target->vt[0x54]() != 0; else 0.
     isTargetInRange(target: any): any {
-      const ecx_h = this.field_0x28;           // 0x42b75d: mov ecx, [esi+0x28]
+      const ecx_h = this.hostObject;           // 0x42b75d: mov ecx, [esi+0x28]
       if (ecx_h.getKind() !== 5) {   // 0x42b760..0x42b767: call [edx]; cmp eax, 5; je 0x42b77e
         // 0x42b769..0x42b770: push [esi+0x28]; ecx = esi; call [vt+0x168]
-        if (this.isCombatInCell(this.field_0x28) !== 0) {   // 0x42b776..0x42b778: test eax, eax; jne 0x42b870
+        if (this.isCombatInCell(this.hostObject) !== 0) {   // 0x42b776..0x42b778: test eax, eax; jne 0x42b870
           return 0;                           // 0x42b870: xor eax, eax; ret 4
         }
       }
@@ -1303,10 +1303,10 @@ export class CCharacter extends CMobileObject {
       this.getVisionRadius();                  // 0x42b790..0x42b794: ecx = esi; call [vt+0xe8] (result unused)
       // 0x42b79a..0x42b7ad: mov cx, word [ebp-0xc]; sub ecx, dword [esi+0xe8]; mov dx, word [esi+0xec]; add ecx, edx;
       // 0x42b7ad: mov word [ebp-8], cx — only the low 16 bits are kept, so the dword read is field_0xe8 (G4, X1)
-      const var_8 = ((lo16s(var_c) - this.field_0xe8 + this.field_0xec) << 16) >> 16;
+      const var_8 = ((lo16s(var_c) - this.visionCenterX + this.visionMaskRadius) << 16) >> 16;
       // 0x42b7b1..0x42b7bd: mov cx, word [ebp-0xa]; sub ecx, dword [esi+0xea]; add ecx, edx (dx = field_0xec);
       // mov word [ebp-6], cx (low 16 bits only: field_0xea, G5, X1)
-      const var_6 = ((hi16s(var_c) - this.field_0xea + this.field_0xec) << 16) >> 16;
+      const var_6 = ((hi16s(var_c) - this.visionCenterY + this.visionMaskRadius) << 16) >> 16;
       // 0x42b7c1..0x42b7ca: mov dx, word [ebp-8]; xor eax, eax; cmp dx, ax; js 0x42b870
       if (var_8 < 0) {
         return 0;
@@ -1330,8 +1330,8 @@ export class CCharacter extends CMobileObject {
       // (sub_42e420, max radius; the ctor sizes the buffer (2R+1)^2 at 0x42a336..0x42a356) and accept var_8/var_6 up to
       // 2R+1 inclusive (jl), while the row stride uses r = field_0xec (vt[0xe8] radius cached at 0x42ab96, r <= R), so idx
       // can reach (2r+2)(2R+1), past the buffer when r = R. Ported literally (§7b): the JS read yields undefined (nonzero).
-      const idx = (Math.imul((2 * this.field_0xec + 1) | 0, var_6) + var_8) | 0;
-      if (this.field_0xe4[idx] === 0) {
+      const idx = (Math.imul((2 * this.visionMaskRadius + 1) | 0, var_6) + var_8) | 0;
+      if (this.visionMask[idx] === 0) {
         return 0;
       }
       // [ebp-4]: float local written by the callee (slot +0x100 = sub_4387f6 stores through s0 and returns s0)
@@ -1340,7 +1340,7 @@ export class CCharacter extends CMobileObject {
       const eax_p = this.getDistanceTo(var_4, target);
       const st_a = fromDouble(eax_p.get());   // 0x42b840: fld dword [eax] (float32, exact)
       // 0x42b842..0x42b84b: ecx = [esi+0xb0]; imul ecx, ecx, 0x34; fld dword [ecx+0x484044] (read-only table)
-      const st_b = fromDouble(ro_f32(0x484044 + Math.imul(this.field_0xb0, 0x34)));
+      const st_b = fromDouble(ro_f32(0x484044 + Math.imul(this.unitType, 0x34)));
       // 0x42b851..0x42b855: fcompp (st0 = st_b vs st1 = st_a); fnstsw ax; sahf
       const sw = fcomSW(st_b, st_a);
       if ((sw & 0x100) !== 0) {               // 0x42b856: jb 0x42b870 (CF = C0)
@@ -1358,7 +1358,7 @@ export class CCharacter extends CMobileObject {
     // owner; returns its eax, or 0 (the owner value) when field_0x14 is NULL.
     /** Forwards (this, a, b) to the owning player's slot +0x80 if owned. */
     notifyOwner(eventId: any, eventArg: any): any {
-      const eax = this.field_0x14;             // 0x42b886: mov eax, [ebx+0x14]
+      const eax = this.owner;             // 0x42b886: mov eax, [ebx+0x14]
       if (eax !== 0) {                        // 0x42b889..0x42b88b: test eax, eax; je 0x42b89e
         // 0x42b88d..0x42b898: push [ebp+0xc]; push [ebp+8]; push ebx; ecx = eax; call [vt+0x80]
         // UNVERIFIED: for a CPlayer/CAIPlayer owner, slot +0x80 (sub_430bd0) does not set eax, so the original returns
@@ -1372,7 +1372,7 @@ export class CCharacter extends CMobileObject {
     // vtable slot +0xfc (death); thiscall (this, s0 = killer or 0), ret 4. Plays the death sound, transfers the bounty
     // (field_0xa4) to the killer's owner with a message, schedules removal (world event 6) and detaches from the host.
     onDestroyed(killer: any): any {
-      if (this.field_0xb0 === 3) {             // 0x42b8b4..0x42b8bb: cmp dword [esi+0xb0], 3; jne 0x42b8df
+      if (this.unitType === 3) {             // 0x42b8b4..0x42b8bb: cmp dword [esi+0xb0], 3; jne 0x42b8df
         if (killer !== 0) {                      // 0x42b8bd..0x42b8bf: test edi, edi; je 0x42b8df
           const eax_h = this.getHostObject();   // 0x42b8c1..0x42b8c5: ecx = esi; call [vt+0x12c]
           // 0x42b8cb..0x42b8d0: push eax; ecx = esi; call [vt+0x104]
@@ -1396,8 +1396,8 @@ export class CCharacter extends CMobileObject {
         }
         if (visible) {
           // 0x42b92e..0x42b939: ecx = [esi+8]; call sub_43c184; cmp eax, [esi+0x14]; jne 0x42b95c
-          if (this.field_0x8.getLocalPlayer() === this.field_0x14) {
-            const ebx_t = this.field_0xb0;     // 0x42b93b: mov ebx, [esi+0xb0]
+          if (this.world.getLocalPlayer() === this.owner) {
+            const ebx_t = this.unitType;     // 0x42b93b: mov ebx, [esi+0xb0]
             // 0x42b941..0x42b946: cmp ebx, 0xc; ja 0x42b94d; jmp dword [4*ebx + 0x484614]
             let tgt: any = 0x42b94d;
             if (ule(ebx_t, 0xc)) {
@@ -1419,22 +1419,22 @@ export class CCharacter extends CMobileObject {
         }
       }
       // 0x42b95c..0x42b965: lea ecx, [esi+0xa4]; cmp dword [ecx], 0; mov [ebp-4], ecx (local pointer to field_0xa4)
-      if (this.field_0xa4 !== 0 && killer !== 0) {   // je 0x42ba6e; 0x42b96e..0x42b970: test edi, edi; je 0x42ba6e
+      if (this.carriedMoney !== 0 && killer !== 0) {   // je 0x42ba6e; 0x42b96e..0x42b970: test edi, edi; je 0x42ba6e
         // 0x42b976..0x42b97f: ecx = edi; call [vt+0x78]; test eax, eax; je 0x42ba6e
         if (killer.getOwner() !== 0) {
           // 0x42b985..0x42b988: ecx = [ebp-4]; push dword [ecx] (field_0xa4, read before the vt[0x78] call and
           // consumed by vt[0x68] below)
-          const s0_a4 = this.field_0xa4;
+          const s0_a4 = this.carriedMoney;
           // 0x42b98a..0x42b991: ecx = edi; call [vt+0x78]; mov ebx, eax
           const ebx_p = killer.getOwner();
           ebx_p.addIncome(s0_a4);   // 0x42b993..0x42b997: ecx = ebx; call [vt+0x68] (ret 4)
           // 0x42b99a..0x42b9ad: ecx = edi; call [vt+0x78]; push eax; ecx = [esi+8]; call sub_43c184; ecx = eax;
           // pop eax; cmp eax, ecx; jne 0x42b9bb
           const eax_o = killer.getOwner();
-          const ecx_l = this.field_0x8.getLocalPlayer();
+          const ecx_l = this.world.getLocalPlayer();
           let toBb5e: any = false;
           if (eax_o === ecx_l) {
-            if (this.field_0x14 !== 0) {       // 0x42b9b1..0x42b9b5: cmp dword [esi+0x14], 0; jne 0x42bb5e
+            if (this.owner !== 0) {       // 0x42b9b1..0x42b9b5: cmp dword [esi+0x14], 0; jne 0x42bb5e
               toBb5e = true;
             }
           }
@@ -1442,9 +1442,9 @@ export class CCharacter extends CMobileObject {
             // ---- 0x42bb5e ----
             const var_20c = new Uint8Array(0x100);   // [ebp-0x20c..ebp-0x10d] char[256] local
             // 0x42bb5e..0x42bb69: push dword [esi+0xa4]; call sub_408ad0; add esp, 4; 0x42bb6c: push eax
-            const s3_m = formatNumberWithSpaces(this.field_0xa4);
+            const s3_m = formatNumberWithSpaces(this.carriedMoney);
             // 0x42bb6d..0x42bb72: ecx = [esi+0x14]; call [vt+0x74]; 0x42bb75: push eax
-            const p14 = this.field_0x14;
+            const p14 = this.owner;
             const s2_n = p14.getName();
             // 0x42bb76..0x42bb7f: push 0x10; push 0x1d; ecx = 0x4a0cc0; call sub_467000 (ret 8); 0x42bb84: push eax
             const s1_f = G.data_4a0cc0.getString(0x1d, 0x10);
@@ -1458,14 +1458,14 @@ export class CCharacter extends CMobileObject {
           } else {
             // ---- 0x42b9bb ----
             // 0x42b9bb..0x42b9c8: ecx = [esi+8]; call sub_43c184; ecx = [esi+0x14]; cmp eax, ecx; jne 0x42ba6e
-            const eax_l = this.field_0x8.getLocalPlayer();
-            const ecx_o = this.field_0x14;
+            const eax_l = this.world.getLocalPlayer();
+            const ecx_o = this.owner;
             if (eax_l === ecx_o && ecx_o !== 0) {   // 0x42b9ce..0x42b9d0: test ecx, ecx; je 0x42ba6e
               const var_10c = new Uint8Array(0x100);   // [ebp-0x10c..ebp-0xd] char[256] local
               // 0x42b9d6..0x42b9df: ecx = edi; call [vt+0x78]; test eax, eax; jne 0x42ba17
               if (killer.getOwner() === 0) {
                 // 0x42b9e1..0x42b9eb: ecx = [ebp-4]; push dword [ecx]; call sub_408ad0; add esp, 4; 0x42b9ee: push eax
-                const s3_m = formatNumberWithSpaces(this.field_0xa4);
+                const s3_m = formatNumberWithSpaces(this.carriedMoney);
                 const s2_n = killer.getTypeName();   // 0x42b9ef..0x42b9f3: ecx = edi; call [vt+0x18]; 0x42b9f6: push eax
                 // 0x42b9f7..0x42ba00: push 0x11; push 0x1d; ecx = 0x4a0cc0; call sub_467000; 0x42ba05: push eax
                 const s1_f = G.data_4a0cc0.getString(0x1d, 0x11);
@@ -1475,7 +1475,7 @@ export class CCharacter extends CMobileObject {
               } else {
                 // ---- 0x42ba17 ----
                 // 0x42ba17..0x42ba22: push dword [esi+0xa4]; call sub_408ad0; add esp, 4; 0x42ba25: push eax
-                const s3_m = formatNumberWithSpaces(this.field_0xa4);
+                const s3_m = formatNumberWithSpaces(this.carriedMoney);
                 const ebx_q = killer.getOwner();   // 0x42ba26..0x42ba2d: ecx = edi; call [vt+0x78]; mov ebx, eax
                 const s2_n = ebx_q.getName(); // 0x42ba2f..0x42ba33: ecx = ebx; call [vt+0x74]; 0x42ba36: push eax
                 // 0x42ba37..0x42ba40: push 0x12; push 0x1d; ecx = 0x4a0cc0; call sub_467000; 0x42ba45: push eax
@@ -1495,17 +1495,17 @@ export class CCharacter extends CMobileObject {
       const var_c = zeroInit({}, 'CPtr');     // [ebp-0xc] stack CPtr (decision X2 / X3)
       const var_8 = zeroInit({}, 'CPtr');     // [ebp-0x8] stack CPtr
       // 0x42ba6e..0x42ba7c: lea eax,[ebp-0xc]; push eax; ecx = [esi+8]; call sub_43c150; ecx = eax; call sub_403430
-      const eax_t = this.field_0x8.copyGameTimeTo(var_c).getValue();
+      const eax_t = this.world.copyGameTimeTo(var_c).getValue();
       // 0x42ba81..0x42ba86: inc eax; push eax; lea ecx,[ebp-8]; call sub_402cb0 (ret 4); 0x42ba8b: push dword [eax]
       const s2_t = var_8.setValue((eax_t + 1) | 0).field_0x0;
       // 0x42ba8d..0x42ba93: push 6; push esi; ecx = [esi+8]; call sub_43af10 (ret 0xc)
-      this.field_0x8.scheduleEvent(this, 6, s2_t);
-      this.field_0xbc = 0xc;                   // 0x42ba98: mov dword [esi+0xbc], 0xc
-      this.field_0x38 = 0;                     // 0x42baa2: mov dword [esi+0x38], 0
-      const ecx_h = this.field_0x28;           // 0x42baa9: mov ecx, [esi+0x28]
+      this.world.scheduleEvent(this, 6, s2_t);
+      this.actionState = 0xc;                   // 0x42ba98: mov dword [esi+0xbc], 0xc
+      this.animFrame = 0;                     // 0x42baa2: mov dword [esi+0x38], 0
+      const ecx_h = this.hostObject;           // 0x42baa9: mov ecx, [esi+0x28]
       let eax: any = ecx_h.getKind();     // 0x42baac..0x42baae: mov eax, [ecx]; call [eax]
       if (eax !== 5) {                        // 0x42bab0..0x42bab3: cmp eax, 5; je 0x42bac1
-        const ecx_h2 = this.field_0x28;        // 0x42bab6: mov ecx, [esi+0x28]
+        const ecx_h2 = this.hostObject;        // 0x42bab6: mov ecx, [esi+0x28]
         eax = ecx_h2.moveOccupantToBack(this);   // 0x42bab5..0x42babb: push esi; call [vt+0x12c]
       }
       return eax;                             // 0x42bac1..0x42bac7: ret 4 (eax = 5 or the vt[0x12c] result)
@@ -1517,7 +1517,7 @@ export class CCharacter extends CMobileObject {
     /** Ticks between shots: 1 if fire rate >= 1, else 1/fireRate. */
     getFireInterval(): any {
       // 0x42bbb7..0x42bbc3: eax = [this+0xb0]; imul eax, eax, 0x34; fld dword [eax+0x484030] (read-only table)
-      const st_f = fromDouble(ro_f32(0x484030 + Math.imul(this.field_0xb0, 0x34)));
+      const st_f = fromDouble(ro_f32(0x484030 + Math.imul(this.unitType, 0x34)));
       // 0x42bbc9..0x42bbcf: fld1; fcompp (st0 = 1.0 vs st1 = f); fnstsw ax; sahf
       const sw = fcomSW(fromInt32(1), st_f);
       // 0x42bbd0: ja 0x42bbdd (CF = 0 and ZF = 0); 0x42bbd2: jp 0x42bbdd (PF = C2: unordered)
@@ -1525,7 +1525,7 @@ export class CCharacter extends CMobileObject {
         return 1;                             // 0x42bbd4: mov eax, 1; ret
       }
       // 0x42bbdd..0x42bbeb: fld1; eax = [this+0xb0]; imul eax, eax, 0x34; fdiv dword [eax+0x484030]
-      const st_q = div(fromInt32(1), fromDouble(ro_f32(0x484030 + Math.imul(this.field_0xb0, 0x34))));
+      const st_q = div(fromInt32(1), fromDouble(ro_f32(0x484030 + Math.imul(this.unitType, 0x34))));
       return crtFtoUint16(st_q);                // 0x42bbf1: call sub_469eda; 0x42bbf6..0x42bbf9: ret (eax = its result)
     }
 
@@ -1534,24 +1534,24 @@ export class CCharacter extends CMobileObject {
     // the hit counters, plays a "hurt" voice for the local player's type-7 unit when HP crosses half of vt[0xf8](),
     // and stores the current world time in field_0xcc. Returns sub_420a90's eax.
     adjustHitPoints(delta: any, source: any): any {
-      const si = this.field_0x20;              // 0x42bc0a: mov si, word [ebx+0x20] (u16 storage, 16-bit copy)
+      const si = this.hitPoints;              // 0x42bc0a: mov si, word [ebx+0x20] (u16 storage, 16-bit copy)
       super.adjustHitPoints(delta, source);            // 0x42bc0e..0x42bc16: push [ebp+0xc]; push [ebp+8]; ecx = ebx; call sub_438710
-      this.field_0xc8 = 0;                     // 0x42bc1b..0x42bc1d: xor ecx, ecx; mov word [ebx+0xc8], cx
+      this.attackTickCount = 0;                     // 0x42bc1b..0x42bc1d: xor ecx, ecx; mov word [ebx+0xc8], cx
       // 0x42bc24..0x42bc35: ecx = ebx; call [vt+0x1b4]; cmp ax, word [ebx+0xca]; jle 0x42bc50 (signed 16-bit)
-      if (lo16s(this.getFireInterval()) > this.field_0xca) {
+      if (lo16s(this.getFireInterval()) > this.fireAnimCounter) {
         // 0x42bc37..0x42bc45: ecx = ebx; call [vt+0x1b4]; cmp ax, 1; jle 0x42bc50
         if (lo16s(this.getFireInterval()) > 1) {
-          this.field_0xca = 0;                 // 0x42bc47: mov word [ebx+0xca], 0
+          this.fireAnimCounter = 0;                 // 0x42bc47: mov word [ebx+0xca], 0
         }
       }
-      if (this.field_0xb0 === 7) {             // 0x42bc50..0x42bc57: cmp dword [ebx+0xb0], 7; jne 0x42bcd2
+      if (this.unitType === 7) {             // 0x42bc50..0x42bc57: cmp dword [ebx+0xb0], 7; jne 0x42bcd2
         // 0x42bc59..0x42bc64: ecx = [ebx+8]; call sub_43c184; cmp eax, [ebx+0x14]; jne 0x42bcd2
-        if (this.field_0x8.getLocalPlayer() === this.field_0x14) {
+        if (this.world.getLocalPlayer() === this.owner) {
           // 0x42bc66..0x42bc77: ecx = ebx; call [vt+0xf8]; shr eax; movzx ecx, si; cmp eax, ecx; jae 0x42bcd2
           if (ult(this.getMaxHitPoints() >>> 1, u16(si))) {
             // 0x42bc79..0x42bc8b: ecx = ebx; call [vt+0xf8]; shr eax; movzx ecx, word [ebx+0x20]; cmp eax, ecx;
             // jb 0x42bcd2
-            if (uge(this.getMaxHitPoints() >>> 1, u16(this.field_0x20))) {
+            if (uge(this.getMaxHitPoints() >>> 1, u16(this.hitPoints))) {
               // 0x42bc8d..0x42bc98: call sub_408b87; mov ecx, 3; cdq; idiv ecx (signed remainder in edx)
               const edx = (readTickCount() | 0) % 3;
               if (edx === 0) {                // 0x42bc9a..0x42bc9c: test edx, edx; je 0x42bcaa
@@ -1568,9 +1568,9 @@ export class CCharacter extends CMobileObject {
       const var_8 = zeroInit({}, 'CPtr');     // [ebp-0x8] stack CPtr (decision X2 / X3)
       const var_4 = zeroInit({}, 'CPtr');     // [ebp-0x4] stack CPtr
       // 0x42bcd2..0x42bcd9: lea eax,[ebp-8]; push eax; ecx = [ebx+8]; call sub_43c150 (ret 4); 0x42bcde: push dword [eax]
-      const s1_t = this.field_0x8.copyGameTimeTo(var_8).field_0x0;
+      const s1_t = this.world.copyGameTimeTo(var_8).field_0x0;
       // 0x42bce0..0x42bcea: lea eax,[ebp-4]; push eax; lea ecx,[ebx+0xcc]; call sub_420a90 (ret 8)
-      return this.field_0xcc.setValueAndCopyTo(var_4, s1_t);   // 0x42bcef..0x42bcf4: ret 8 (eax = its result)
+      return this.lastHitTime.setValueAndCopyTo(var_4, s1_t);   // 0x42bcef..0x42bcf4: ret 8 (eax = its result)
     }
 
     // Port of sub_42bcf7 — PseudoC-result/sub_42bcf7.c; ghidra fcn.0042bcf7.c; disasm 0x42bcf7
@@ -1578,7 +1578,7 @@ export class CCharacter extends CMobileObject {
     // eax are those of type*0x34 (0x42bd07 imul; 0x42bd0a writes only ax).
     /** Returns per-type game-time delay between shots (word 0x48405e). */
     getReloadTime(): any {
-      const eax = Math.imul(this.field_0xb0, 0x34);   // 0x42bcfe..0x42bd07: eax = [this+0xb0]; imul eax, eax, 0x34
+      const eax = Math.imul(this.unitType, 0x34);   // 0x42bcfe..0x42bd07: eax = [this+0xb0]; imul eax, eax, 0x34
       // 0x42bd0a: mov ax, word [eax+0x48405e] (read-only table)
       return setLo16(eax, ro_u16(0x48405e + eax));
     }
@@ -1607,18 +1607,18 @@ export class CCharacter extends CMobileObject {
         return eax;
       }
       if (this.getUnitType() === 4) {     // 0x42bd7a..0x42bd87: ecx = ebx; call [vt+0x18c]; cmp eax, 4; jne 0x42bdb0
-        const ecx_b8 = this.field_0xb8;        // 0x42bd89: mov ecx, [ebx+0xb8]
+        const ecx_b8 = this.orderTarget;        // 0x42bd89: mov ecx, [ebx+0xb8]
         // 0x42bd8f..0x42bd95: test ecx, ecx; je 0x42bd97; cmp ecx, esi; je 0x42bdb0
         if (ecx_b8 === 0 || ecx_b8 !== target) {
-          this.field_0xb8 = target;               // 0x42bd97: mov [ebx+0xb8], esi
-          this.field_0xc4 = 0;                 // 0x42bd9d: mov dword [ebx+0xc4], 0
-          this.field_0xc8 = 0;                 // 0x42bda7: mov word [ebx+0xc8], 0
+          this.orderTarget = target;               // 0x42bd97: mov [ebx+0xb8], esi
+          this.isAutoTargeting = 0;                 // 0x42bd9d: mov dword [ebx+0xc4], 0
+          this.attackTickCount = 0;                 // 0x42bda7: mov word [ebx+0xc8], 0
         }
       }
-      if (this.field_0xc8 === 0) {             // 0x42bdb0..0x42bdb8: cmp word [ebx+0xc8], 0; jne 0x42bdc1
-        this.field_0x38 = 0;                   // 0x42bdba: mov dword [ebx+0x38], 0
+      if (this.attackTickCount === 0) {             // 0x42bdb0..0x42bdb8: cmp word [ebx+0xc8], 0; jne 0x42bdc1
+        this.animFrame = 0;                   // 0x42bdba: mov dword [ebx+0x38], 0
       }
-      this.field_0xc8 = ((this.field_0xc8 + 1) << 16) >> 16;   // 0x42bdc1: inc word [ebx+0xc8]
+      this.attackTickCount = ((this.attackTickCount + 1) << 16) >> 16;   // 0x42bdc1: inc word [ebx+0xc8]
       let incCa: any = true;                       // false: 0x42c073 ja 0x42bde2 (skip 0x42bddb)
       if (this.getUnitType() === 8) {     // 0x42bdc8..0x42bdd5: ecx = ebx; call [vt+0x18c]; cmp eax, 8; je 0x42c036
         // ---- 0x42c036 ----
@@ -1627,28 +1627,28 @@ export class CCharacter extends CMobileObject {
         // 0x42c036..0x42c045: ecx = ebx; call [vt+0x1b8]; cwde; push eax; lea ecx,[ebp-0x20]; call sub_402cb0 (ret 4)
         // 0x42c04a: push dword [eax]; 0x42c04c: push dword [ebx+0xd0]
         const s1_r = var_20.setValue(lo16s(this.getReloadTime())).field_0x0;
-        const eax_e = addGameTime(this.field_0xd0.field_0x0, s1_r);   // 0x42c052..0x42c057: call sub_402d20; add esp, 8
+        const eax_e = addGameTime(this.lastShotTime.field_0x0, s1_r);   // 0x42c052..0x42c057: call sub_402d20; add esp, 8
         // 0x42c05a: push eax; 0x42c05b..0x42c069: lea ecx,[ebp-0x1c]; push ecx; ecx = [ebx+8]; call sub_43c150;
         // ecx = eax; call sub_403430; 0x42c06e: mov ecx, eax
-        const ecx_n = this.field_0x8.copyGameTimeTo(var_1c).getValue();
+        const ecx_n = this.world.copyGameTimeTo(var_1c).getValue();
         if (ugt(eax_e, ecx_n)) {              // 0x42c070..0x42c073: pop eax; cmp eax, ecx; ja 0x42bde2 (unsigned)
           incCa = false;
         }                                     // 0x42c079: jmp 0x42bddb
       }
       if (incCa) {
-        this.field_0xca = ((this.field_0xca + 1) << 16) >> 16;   // 0x42bddb: inc word [ebx+0xca]
+        this.fireAnimCounter = ((this.fireAnimCounter + 1) << 16) >> 16;   // 0x42bddb: inc word [ebx+0xca]
       }
       // ---- 0x42bde2 ----
       if (this.getUnitType() === 4) {     // 0x42bde2..0x42bdef: ecx = ebx; call [vt+0x18c]; cmp eax, 4; jne 0x42be49
         // 0x42bdf1..0x42bdff: ecx = ebx; call [vt+0x1b4]; cwde; cdq; sub eax, edx; sar eax (signed /2, toward zero)
         const ax_h = lo16s(this.getFireInterval());
         const half = (ax_h - (ax_h >> 31)) >> 1;
-        if (half < this.field_0xc8) {          // 0x42be01..0x42be0a: movsx ecx, word [ebx+0xc8]; cmp eax, ecx; jge 0x42be49
-          if (this.field_0x8 !== 0) {          // 0x42be0c..0x42be10: cmp dword [ebx+8], 0; je 0x42be49
+        if (half < this.attackTickCount) {          // 0x42be01..0x42be0a: movsx ecx, word [ebx+0xc8]; cmp eax, ecx; jge 0x42be49
+          if (this.world !== 0) {          // 0x42be0c..0x42be10: cmp dword [ebx+8], 0; je 0x42be49
             // 0x42be12..0x42be27: ecx = esi; call [vt+0x78]; push eax; ecx = [ebx+8]; call sub_43c184; ecx = eax;
             // pop eax; cmp eax, ecx; jne 0x42be49
             const eax_o = target.getOwner();
-            if (eax_o === this.field_0x8.getLocalPlayer()) {
+            if (eax_o === this.world.getLocalPlayer()) {
               edi = this.getHostObject();   // 0x42be29..0x42be33: ecx = ebx; call [vt+0x12c]; mov edi, eax
               edi.markSeen();          // 0x42be35..0x42be39: ecx = edi; call [vt+0xd8]
               this.markSeen();          // 0x42be3f..0x42be43: ecx = ebx; call [vt+0xd8]
@@ -1658,16 +1658,16 @@ export class CCharacter extends CMobileObject {
       }
       // ---- 0x42be49 ----
       // 0x42be49..0x42be5a: ecx = ebx; call [vt+0x1b4]; cmp ax, word [ebx+0xc8]; jg 0x42bf6b (signed 16-bit)
-      if (!(lo16s(this.getFireInterval()) > this.field_0xc8)) {
+      if (!(lo16s(this.getFireInterval()) > this.attackTickCount)) {
         const var_18 = zeroInit({}, 'CPtr');  // [ebp-0x18] stack CPtr (decision X2 / X3)
         const var_14 = zeroInit({}, 'CPtr');  // [ebp-0x14] stack CPtr
         // 0x42be60..0x42be6f: ecx = ebx; call [vt+0x1b8]; cwde; push eax; lea ecx,[ebp-0x18]; call sub_402cb0 (ret 4)
         // 0x42be74: push dword [eax]; 0x42be76: push dword [ebx+0xd0]
         const s1_r = var_18.setValue(lo16s(this.getReloadTime())).field_0x0;
-        const eax_e = addGameTime(this.field_0xd0.field_0x0, s1_r);   // 0x42be7c..0x42be81: call sub_402d20; add esp, 8
+        const eax_e = addGameTime(this.lastShotTime.field_0x0, s1_r);   // 0x42be7c..0x42be81: call sub_402d20; add esp, 8
         // 0x42be84: push eax; 0x42be85..0x42be93: lea ecx,[ebp-0x14]; push ecx; ecx = [ebx+8]; call sub_43c150;
         // ecx = eax; call sub_403430; 0x42be98: mov ecx, eax
-        const ecx_n = this.field_0x8.copyGameTimeTo(var_14).getValue();
+        const ecx_n = this.world.copyGameTimeTo(var_14).getValue();
         if (!ugt(eax_e, ecx_n)) {             // 0x42be9a..0x42be9d: pop eax; cmp eax, ecx; ja 0x42bf6b (unsigned)
           super.attack(target);               // 0x42bea3..0x42bea6: push esi; ecx = ebx; call sub_438873 (ret 4)
           edi = this.getHostObject();       // 0x42beab..0x42beb5: ecx = ebx; call [vt+0x12c]; mov edi, eax
@@ -1687,31 +1687,31 @@ export class CCharacter extends CMobileObject {
           if (visible) {
             // 0x42bef6..0x42bf0a: push 0; ecx = [ebx+0xb0]; push dword [4*ecx + 0x484554] (read-only table);
             // call sub_408a92; add esp, 8
-            playGameSound(ro_i32(0x484554 + 4 * this.field_0xb0), 0);
+            playGameSound(ro_i32(0x484554 + 4 * this.unitType), 0);
           }
           const var_10 = zeroInit({}, 'CPtr');   // [ebp-0x10] stack CPtr
           const var_c = zeroInit({}, 'CPtr');    // [ebp-0xc] stack CPtr
           // 0x42bf0d..0x42bf14: lea ecx,[ebp-0x10]; push ecx; ecx = [ebx+8]; call sub_43c150 (ret 4); 0x42bf19: push dword [eax]
-          const s1_t = this.field_0x8.copyGameTimeTo(var_10).field_0x0;
+          const s1_t = this.world.copyGameTimeTo(var_10).field_0x0;
           // 0x42bf1b..0x42bf25: lea ecx,[ebp-0xc]; push ecx; lea ecx,[ebx+0xd0]; call sub_420a90 (ret 8)
-          this.field_0xd0.setValueAndCopyTo(var_c, s1_t);
-          this.field_0xc8 = 0;                 // 0x42bf2a: mov word [ebx+0xc8], 0
+          this.lastShotTime.setValueAndCopyTo(var_c, s1_t);
+          this.attackTickCount = 0;                 // 0x42bf2a: mov word [ebx+0xc8], 0
           const k = this.getUnitType();   // 0x42bf33..0x42bf37: ecx = ebx; call [vt+0x18c]
           if (k === 4) {                      // 0x42bf3d..0x42bf40: cmp eax, 4; je 0x42bf49
-            this.field_0xf4 = 0xa;             // 0x42bf49: mov dword [ebx+0xf4], 0xa
+            this.shotEffectFrame = 0xa;             // 0x42bf49: mov dword [ebx+0xf4], 0xa
           } else if (k === 8) {               // 0x42bf42..0x42bf45: cmp eax, 8; je 0x42bf55
-            this.field_0xf4 = 1;               // 0x42bf55: mov dword [ebx+0xf4], 1
+            this.shotEffectFrame = 1;               // 0x42bf55: mov dword [ebx+0xf4], 1
           } else {
-            this.field_0xf4 = -1;              // 0x42bf61: mov dword [ebx+0xf4], 0xffffffff
+            this.shotEffectFrame = -1;              // 0x42bf61: mov dword [ebx+0xf4], 0xffffffff
           }
         }
       }
       // ---- 0x42bf6b ----
-      const cx_x = lo16s(this.field_0x2c);     // 0x42bf6b: mov cx, word [ebx+0x2c] (G1 x); 0x42bf6f: push ecx
+      const cx_x = lo16s(this.mobileCellPos);     // 0x42bf6b: mov cx, word [ebx+0x2c] (G1 x); 0x42bf6f: push ecx
       const var_8 = target.getPosition();    // 0x42bf70..0x42bf77: ecx = esi; call [vt+0x60]; mov [ebp-8], eax
       // 0x42bf7a..0x42bf81: mov dx, word [ebp-8]; pop ecx; sub ecx, edx; mov word [ebp-0x24], cx
       const var_24 = ((cx_x - lo16s(var_8)) << 16) >> 16;
-      const cx_y = hi16s(this.field_0x2c);     // 0x42bf85: mov cx, word [ebx+0x2e] (G1 y); 0x42bf89: push ecx
+      const cx_y = hi16s(this.mobileCellPos);     // 0x42bf85: mov cx, word [ebx+0x2e] (G1 y); 0x42bf89: push ecx
       const var_4 = target.getPosition();    // 0x42bf8a..0x42bf91: ecx = esi; call [vt+0x60]; mov [ebp-4], eax
       eax = var_4;
       // 0x42bf94..0x42bf9b: lea edx,[ebp-4]; pop ecx; sub ecx, dword [edx+2]; mov word [ebp-0x22], cx — only the low
@@ -1742,10 +1742,10 @@ export class CCharacter extends CMobileObject {
         }
       }
       // 0x42bfcd: = 8; 0x42bfe3: = 7; 0x42bffc: = 5; 0x42c008: = 6 (mov dword [ebx+0xbc], n; jmp 0x42c012)
-      this.field_0xbc = tgt;
+      this.actionState = tgt;
       // ---- 0x42c012 ----
-      if (this.field_0xb0 === 3) {             // 0x42c012..0x42c019: cmp dword [ebx+0xb0], 3; jne 0x42c02d
-        this.field_0x20 = 0;                   // 0x42c01b: mov word [ebx+0x20], 0
+      if (this.unitType === 3) {             // 0x42c012..0x42c019: cmp dword [ebx+0xb0], 3; jne 0x42c02d
+        this.hitPoints = 0;                   // 0x42c01b: mov word [ebx+0x20], 0
         eax = this.onDestroyed(0);       // 0x42c021..0x42c027: push 0; ecx = ebx; call [vt+0xfc]
       }
       return eax;                             // 0x42c02d..0x42c033: ret 4
@@ -1756,7 +1756,7 @@ export class CCharacter extends CMobileObject {
     /** Removes this unit from the world object table and scheduler. */
     removeFromWorld(): any {
       // 0x42c0a7..0x42c0b0: push [ebp-4]; eax = [ebp-4]; ecx = [eax+8]; call sub_43ab50 (ret 4)
-      return this.field_0x8.unregisterObject(this);
+      return this.world.unregisterObject(this);
     }
 
     // Port of sub_42c0c0 — PseudoC-result/sub_42c0c0.c; ghidra fcn.0042c0c0.c (absent); disasm 0x42c0c0..0x42c16f
@@ -1788,10 +1788,10 @@ export class CCharacter extends CMobileObject {
           let ebx_o: any = zeroInit(crtOperatorNew(0x28), 'CCommand_Id24');   // decision X2 (ctor sub_428752 = CCommand_Id24)
           if (ebx_o) {                        // 0x42c0fe/0x42c127/0x42c150: test ebx, ebx; je 0x42c110/0x42c139/0x42c162
             // 0x42c102..0x42c109 (0x42c12b.., 0x42c154..): push edi; push esi; push [esi+8]; ecx = ebx; call sub_428752
-            ebx_o = ebx_o.initCommandId24(this.field_0x8, this, di);   // ret 0xc; mov ebx, eax
+            ebx_o = ebx_o.initCommandId24(this.world, this, di);   // ret 0xc; mov ebx, eax
           }
           // 0x42c110..0x42c114 (0x42c139.., 0x42c162..): push ebx; ecx = [esi+8]; call sub_43b297 (ret 4)
-          return this.field_0x8.issueCommand(ebx_o);   // 0x42c119/0x42c142: jmp 0x42c16b; ret 4 (eax = its result)
+          return this.world.issueCommand(ebx_o);   // 0x42c119/0x42c142: jmp 0x42c16b; ret 4 (eax = its result)
         }
         case 0x42c16b:                        // table entries 0-2, 4-9
           return eax;                         // 0x42c16b..0x42c16f: ret 4 (eax = vt[0x1c0] result)
@@ -1808,9 +1808,9 @@ export class CCharacter extends CMobileObject {
     /** 1 if the cell holds a hostile-owned building (class 3/4) or enemy car. */
     isEnemyAt(pos: any): any {
       // 0x42c17a..0x42c180: push [ebp+8]; ecx = [esi+8]; call sub_43ab00 (ret 4)
-      const eax_c = this.field_0x8.getCellObjectId(pos);
+      const eax_c = this.world.getCellObjectId(pos);
       // 0x42c185..0x42c18e: push eax; ecx = [esi+8]; call [vt+4]; mov ebx, eax
-      const w = this.field_0x8;
+      const w = this.world;
       const ebx = w.getObjectById(eax_c);
       let check: any = false;                      // true: reach 0x42c1ae
       if (ebx.getStructureKind() === 4) {     // 0x42c190..0x42c19d: ecx = ebx; call [vt+0x158]; cmp eax, 4; je 0x42c1ae
@@ -1820,7 +1820,7 @@ export class CCharacter extends CMobileObject {
       }
       if (check) {
         // 0x42c1ae..0x42c1b8: ecx = ebx; call [vt+0x78]; cmp eax, [esi+0x14]; jne 0x42c1e1
-        if (ebx.getOwner() !== this.field_0x14) {
+        if (ebx.getOwner() !== this.owner) {
           return 1;                           // 0x42c1e1: mov eax, 1; ret 4
         }
       }
@@ -1832,7 +1832,7 @@ export class CCharacter extends CMobileObject {
         return 0;
       }
       // 0x42c1d5..0x42c1df: ecx = edi; call [vt+0x78]; cmp eax, [esi+0x14]; je 0x42c1ed
-      if (edi.getOwner() === this.field_0x14) {
+      if (edi.getOwner() === this.owner) {
         return 0;
       }
       return 1;                               // 0x42c1e1: mov eax, 1; ret 4
@@ -1844,9 +1844,9 @@ export class CCharacter extends CMobileObject {
     // 0x42c470, 0x42c4ad, 0x42c4d8) are its case bodies and are ported inline here.
     issueCommandAtCell(commandId: any, cellPos: any): any {
       // 0x42c201..0x42c207: push [ebp+0xc]; ecx = [esi+8]; call sub_43ab00 (ret 4)
-      const eax_c = this.field_0x8.getCellObjectId(cellPos);
+      const eax_c = this.world.getCellObjectId(cellPos);
       // 0x42c20c..0x42c212: push eax; ecx = [esi+8]; call [vt+4]; 0x42c215..0x42c217: mov ecx, eax; mov [ebp-0x14], ecx
-      const w = this.field_0x8;
+      const w = this.world;
       const var_14 = w.getObjectById(eax_c);
       let ebx: any = var_14.getFirstOccupant(); // 0x42c21a..0x42c222: call [vt+0x130]; mov ebx, eax
       let edi: any;
@@ -1884,10 +1884,10 @@ export class CCharacter extends CMobileObject {
             let ebx_o: any = zeroInit(crtOperatorNew(0x60), 'CCommand_Id38');   // decision X2 (ctor sub_42fc30 = CCommand_Id38)
             if (ebx_o) {                      // 0x42c4b9..0x42c4bb: test ebx, ebx; je 0x42c4cd
               // 0x42c4bd..0x42c4c6: push 2; push esi; push edi; push [esi+8]; ecx = ebx; call sub_42fc30 (ret 0x10)
-              ebx_o = ebx_o.initCommandId38(this.field_0x8, edi, this, 2);   // 0x42c4cb: mov ebx, eax
+              ebx_o = ebx_o.initCommandId38(this.world, edi, this, 2);   // 0x42c4cb: mov ebx, eax
             }
             // 0x42c4cd..0x42c4d1: push ebx; ecx = [esi+8]; call sub_43b297 (ret 4); 0x42c4d6: jmp 0x42c4a4
-            return this.field_0x8.issueCommand(ebx_o);
+            return this.world.issueCommand(ebx_o);
           }
           // ---- 0x42c291 ---- ecx = esi; call [vt+0x18c]; cmp eax, 0xb; je 0x42c4d8
           if (this.getUnitType() === 0xb) {
@@ -1895,16 +1895,16 @@ export class CCharacter extends CMobileObject {
             let ebx_o: any = zeroInit(crtOperatorNew(0x60), 'CCommand_Id40');   // decision X2 (ctor sub_42fc60 = CCommand_Id40)
             if (ebx_o) {                      // 0x42c4e4..0x42c4e6: test ebx, ebx; je 0x42c4f8
               // 0x42c4e8..0x42c4f1: push 0; push esi; push edi; push [esi+8]; ecx = ebx; call sub_42fc60 (ret 0x10)
-              ebx_o = ebx_o.initCommandId40(this.field_0x8, edi, this, 0);   // 0x42c4f6: mov ebx, eax
+              ebx_o = ebx_o.initCommandId40(this.world, edi, this, 0);   // 0x42c4f6: mov ebx, eax
             }
             // 0x42c4f8..0x42c4fc: push ebx; ecx = [esi+8]; call sub_43b297 (ret 4); 0x42c501: jmp 0x42c4a4
-            return this.field_0x8.issueCommand(ebx_o);
+            return this.world.issueCommand(ebx_o);
           }
           // 0x42c2a4..0x42c2ad: ecx = [ebp-0x14]; call [edx]; test eax, eax; jne 0x42c2fd
           if (var_14.getKind() === 0) {
             // 0x42c2af..0x42c2bc: ecx = [ebp-0x14]; call [vt+0x78]; ecx = [esi+0x14]; cmp eax, ecx; je 0x42c2fd
             const eax_o = var_14.getOwner();
-            const ecx_p = this.field_0x14;
+            const ecx_p = this.owner;
             if (eax_o !== ecx_p && ecx_p !== 0) {   // 0x42c2be..0x42c2c0: test ecx, ecx; je 0x42c2fd
               // 0x42c2c2..0x42c2cd: call [vt+0xa0] (on [esi+0x14]); test ax, ax; je 0x42c2fd
               if (lo16u(ecx_p.isBribePanelEnabled()) !== 0) {
@@ -1912,20 +1912,20 @@ export class CCharacter extends CMobileObject {
                 let ebx_o: any = zeroInit(crtOperatorNew(0x64), 'CCommand_Id34');   // decision X2 (ctor sub_428bc8 = CCommand_Id34)
                 if (ebx_o) {                  // 0x42c2db..0x42c2dd: test ebx, ebx; je 0x42c2ef
                   // 0x42c2df..0x42c2e8: push esi; push [ebp-0x14]; push [esi+8]; ecx = ebx; call sub_428bc8 (ret 0xc)
-                  ebx_o = ebx_o.initCommandId34(this.field_0x8, var_14, this);   // 0x42c2ed: mov ebx, eax
+                  ebx_o = ebx_o.initCommandId34(this.world, var_14, this);   // 0x42c2ed: mov ebx, eax
                 }
                 // 0x42c2ef..0x42c2f3: push ebx; ecx = [esi+8]; call sub_43b297 (ret 4); 0x42c2f8: jmp 0x42c4a4
-                return this.field_0x8.issueCommand(ebx_o);
+                return this.world.issueCommand(ebx_o);
               }
             }
           }
           // ---- 0x42c2fd ----
-          if (this.field_0xb0 !== 3) {         // 0x42c2fd..0x42c304: cmp dword [esi+0xb0], 3; je 0x42c330
+          if (this.unitType !== 3) {         // 0x42c2fd..0x42c304: cmp dword [esi+0xb0], 3; je 0x42c330
             // 0x42c306..0x42c312: push 0x60; call sub_46a378; add esp, 4; test eax, eax; mov [ebp-0x10], eax
             let var_10: any = zeroInit(crtOperatorNew(0x60), 'CCommand_Id23');   // decision X2 (ctor sub_4284b0 = CCommand_Id23)
             if (var_10) {                     // 0x42c315: je 0x42c328
               // 0x42c317..0x42c320: push 2; push esi; push edi; push [esi+8]; ecx = eax; call sub_4284b0 (ret 0x10)
-              var_10 = var_10.initCommandId23(this.field_0x8, edi, this, 2);   // 0x42c325: mov [ebp-0x10], eax
+              var_10 = var_10.initCommandId23(this.world, edi, this, 2);   // 0x42c325: mov [ebp-0x10], eax
             }
             ebx = var_10;                     // 0x42c328: mov ebx, [ebp-0x10]; 0x42c32b: jmp 0x42c3b0
           } else {
@@ -1933,21 +1933,21 @@ export class CCharacter extends CMobileObject {
             let var_c: any = zeroInit(crtOperatorNew(0x60), 'CCommand_Id23');    // decision X2 (ctor sub_4284b0 = CCommand_Id23)
             if (var_c) {                      // 0x42c33f: je 0x42c352
               // 0x42c341..0x42c34a: push 0; push esi; push edi; push [esi+8]; ecx = eax; call sub_4284b0 (ret 0x10)
-              var_c = var_c.initCommandId23(this.field_0x8, edi, this, 0);     // 0x42c34f: mov [ebp-0xc], eax
+              var_c = var_c.initCommandId23(this.world, edi, this, 0);     // 0x42c34f: mov [ebp-0xc], eax
             }
             ebx = var_c;                      // 0x42c352: mov ebx, [ebp-0xc]; 0x42c355: jmp 0x42c3b0
           }
           // ---- 0x42c3b0 ---- push ebx; ecx = [esi+8]; call sub_43b297 (ret 4); 0x42c3b9: jmp 0x42c4a4
-          return this.field_0x8.issueCommand(ebx);
+          return this.world.issueCommand(ebx);
         }
         case 0x42c357: {                      // ---- 0x42c357 (table entry 1) ----
           // 0x42c357..0x42c362: mov ecx, 3; cmp dword [esi+0xb0], ecx; je 0x42c38b
-          if (this.field_0xb0 !== 3) {
+          if (this.unitType !== 3) {
             // 0x42c364..0x42c370: push 0x60; call sub_46a378; add esp, 4; test eax, eax; mov [ebp-8], eax
             let var_8: any = zeroInit(crtOperatorNew(0x60), 'CCommand_Id23');    // decision X2 (ctor sub_4284b0 = CCommand_Id23)
             if (var_8) {                      // 0x42c373: je 0x42c386
               // 0x42c375..0x42c37e: push 3; push esi; push edi; push [esi+8]; ecx = eax; call sub_4284b0 (ret 0x10)
-              var_8 = var_8.initCommandId23(this.field_0x8, edi, this, 3);     // 0x42c383: mov [ebp-8], eax
+              var_8 = var_8.initCommandId23(this.world, edi, this, 3);     // 0x42c383: mov [ebp-8], eax
             }
             ebx = var_8;                      // 0x42c386: mov ebx, [ebp-8]; 0x42c389: jmp 0x42c3b0
           } else {
@@ -1955,52 +1955,52 @@ export class CCharacter extends CMobileObject {
             let var_4: any = zeroInit(crtOperatorNew(0x60), 'CCommand_Id23');    // decision X2 (ctor sub_4284b0 = CCommand_Id23)
             if (var_4) {                      // 0x42c39a: je 0x42c3ad
               // 0x42c39c..0x42c3a5: push 1; push esi; push edi; push [esi+8]; ecx = eax; call sub_4284b0 (ret 0x10)
-              var_4 = var_4.initCommandId23(this.field_0x8, edi, this, 1);     // 0x42c3aa: mov [ebp-4], eax
+              var_4 = var_4.initCommandId23(this.world, edi, this, 1);     // 0x42c3aa: mov [ebp-4], eax
             }
             ebx = var_4;                      // 0x42c3ad: mov ebx, [ebp-4]
           }
           // ---- 0x42c3b0 ---- push ebx; ecx = [esi+8]; call sub_43b297 (ret 4); 0x42c3b9: jmp 0x42c4a4
-          return this.field_0x8.issueCommand(ebx);
+          return this.world.issueCommand(ebx);
         }
         case 0x42c3be: {                      // ---- 0x42c3be (fragment sub_42c3be, table entry 5) ----
           // 0x42c3be..0x42c3c8: push 0x60; call sub_46a378 (operator new); add esp, 4; mov ebx, eax
           let ebx_o: any = zeroInit(crtOperatorNew(0x60), 'CCommand_Id23');   // decision X2 (ctor sub_4284b0 = CCommand_Id23)
           if (ebx_o) {                        // 0x42c3ca..0x42c3cc: test ebx, ebx; je 0x42c3de
             // 0x42c3ce..0x42c3d7: push 0; push esi; push edi; push [esi+8]; ecx = ebx; call sub_4284b0 (ret 0x10)
-            ebx_o = ebx_o.initCommandId23(this.field_0x8, edi, this, 0);   // 0x42c3dc: mov ebx, eax
+            ebx_o = ebx_o.initCommandId23(this.world, edi, this, 0);   // 0x42c3dc: mov ebx, eax
           }
           // 0x42c3de..0x42c3e2: push ebx; ecx = [esi+8]; call sub_43b297 (ret 4); 0x42c3e7: jmp 0x42c4a4
-          return this.field_0x8.issueCommand(ebx_o);
+          return this.world.issueCommand(ebx_o);
         }
         case 0x42c3ec: {                      // ---- 0x42c3ec (fragment sub_42c3ec, table entry 6) ----
           // 0x42c3ec..0x42c3f6: push 0x60; call sub_46a378 (operator new); add esp, 4; mov ebx, eax
           let ebx_o: any = zeroInit(crtOperatorNew(0x60), 'CCommand_Id23');   // decision X2 (ctor sub_4284b0 = CCommand_Id23)
           if (ebx_o) {                        // 0x42c3f8..0x42c3fa: test ebx, ebx; je 0x42c40c
             // 0x42c3fc..0x42c405: push 1; push esi; push edi; push [esi+8]; ecx = ebx; call sub_4284b0 (ret 0x10)
-            ebx_o = ebx_o.initCommandId23(this.field_0x8, edi, this, 1);   // 0x42c40a: mov ebx, eax
+            ebx_o = ebx_o.initCommandId23(this.world, edi, this, 1);   // 0x42c40a: mov ebx, eax
           }
           // 0x42c40c..0x42c410: push ebx; ecx = [esi+8]; call sub_43b297 (ret 4); 0x42c415: jmp 0x42c4a4
-          return this.field_0x8.issueCommand(ebx_o);
+          return this.world.issueCommand(ebx_o);
         }
         case 0x42c41a: {                      // ---- 0x42c41a (fragment sub_42c41a, table entry 4) ----
           // 0x42c41a..0x42c424: push 0x60; call sub_46a378 (operator new); add esp, 4; mov ebx, eax
           let ebx_o: any = zeroInit(crtOperatorNew(0x60), 'CCommand_Id23');   // decision X2 (ctor sub_4284b0 = CCommand_Id23)
           if (ebx_o) {                        // 0x42c426..0x42c428: test ebx, ebx; je 0x42c43a
             // 0x42c42a..0x42c433: push 4; push esi; push edi; push [esi+8]; ecx = ebx; call sub_4284b0 (ret 0x10)
-            ebx_o = ebx_o.initCommandId23(this.field_0x8, edi, this, 4);   // 0x42c438: mov ebx, eax
+            ebx_o = ebx_o.initCommandId23(this.world, edi, this, 4);   // 0x42c438: mov ebx, eax
           }
           // 0x42c43a..0x42c43e: push ebx; ecx = [esi+8]; call sub_43b297 (ret 4); 0x42c443: jmp 0x42c4a4
-          return this.field_0x8.issueCommand(ebx_o);
+          return this.world.issueCommand(ebx_o);
         }
         case 0x42c445: {                      // ---- 0x42c445 (table entry 2) ----
           // 0x42c445..0x42c44f: push 0x64; call sub_46a378 (operator new); add esp, 4; mov ebx, eax
           let ebx_o: any = zeroInit(crtOperatorNew(0x64), 'CCommand_Id34');   // decision X2 (ctor sub_428bc8 = CCommand_Id34)
           if (ebx_o) {                        // 0x42c451..0x42c453: test ebx, ebx; je 0x42c465
             // 0x42c455..0x42c45e: push esi; push [ebp-0x14]; push [esi+8]; ecx = ebx; call sub_428bc8 (ret 0xc)
-            ebx_o = ebx_o.initCommandId34(this.field_0x8, var_14, this);   // 0x42c463: mov ebx, eax
+            ebx_o = ebx_o.initCommandId34(this.world, var_14, this);   // 0x42c463: mov ebx, eax
           }
           // 0x42c465..0x42c469: push ebx; ecx = [esi+8]; call sub_43b297 (ret 4); 0x42c46e: jmp 0x42c4a4
-          return this.field_0x8.issueCommand(ebx_o);
+          return this.world.issueCommand(ebx_o);
         }
         case 0x42c470: {                      // ---- 0x42c470 (table entry 8) ----
           // 0x42c470..0x42c47a: push 0x68; call sub_46a378 (operator new); add esp, 4; mov ebx, eax
@@ -2010,10 +2010,10 @@ export class CCharacter extends CMobileObject {
             // 0x42c483..0x42c487: ecx = esi; call [vt+0x12c]
             const eax_h = this.getHostObject();
             // 0x42c48d..0x42c494: push eax; push esi; push [esi+8]; ecx = ebx; call sub_4292e0 (ret 0x10)
-            ebx_o = ebx_o.initCommandId39(this.field_0x8, this, eax_h, var_14);   // 0x42c499: mov ebx, eax
+            ebx_o = ebx_o.initCommandId39(this.world, this, eax_h, var_14);   // 0x42c499: mov ebx, eax
           }
           // 0x42c49b..0x42c49f: push ebx; ecx = [esi+8]; call sub_43b297 (ret 4)
-          return this.field_0x8.issueCommand(ebx_o);   // 0x42c4a4..0x42c4aa: ret 8
+          return this.world.issueCommand(ebx_o);   // 0x42c4a4..0x42c4aa: ret 8
         }
         case 0x42c4a4:                        // table entries 3, 7
           return eax;                         // 0x42c4a4..0x42c4aa: ret 8 (eax = vt[0x1c0] result)
@@ -2034,22 +2034,22 @@ export class CCharacter extends CMobileObject {
       let esi: any = sender;                         // 0x42c514: mov esi, [ebp+0xc]
       let eax: any;
       if (ax === 0x3) {                       // 0x42c517..0x42c51b: cmp ax, 3; jne 0x42c53d
-        eax = this.field_0xa8;                 // 0x42c51d: mov eax, [ebx+0xa8]
+        eax = this.currentCommand;                 // 0x42c51d: mov eax, [ebx+0xa8]
         if (eax) {                            // 0x42c523..0x42c525: test eax, eax; je 0x42c52e
           eax = eax.cancelCommand();        // 0x42c527..0x42c52b: ecx = eax; call [vt+0x7c] (nothing pushed)
         }
-        this.field_0xb4 = 0;                   // 0x42c52e: mov dword [ebx+0xb4], 0
+        this.commandFlagB4 = 0;                   // 0x42c52e: mov dword [ebx+0xb4], 0
         return eax;                           // 0x42c538: jmp 0x42c5ed (eax = 0 or the vt+0x7c result)
       }
       if (ax === 0xa) {                       // 0x42c53d..0x42c541: cmp ax, 0xa; je 0x42c5f5
-        eax = this.field_0x14;                 // 0x42c5f5: mov eax, [ebx+0x14]
+        eax = this.owner;                 // 0x42c5f5: mov eax, [ebx+0x14]
         if (!eax) return eax;                 // 0x42c5f8..0x42c5fa: test eax, eax; je 0x42c5ed (eax = 0)
         eax = eax.spendFavoursFor(0x12);    // 0x42c5fc..0x42c602: push 0x12; ecx = eax; call [vt+0xbc]
         if (eax === 0) return eax;            // 0x42c608..0x42c60a: test eax, eax; je 0x42c5ed
         // 0x42c60c..0x42c616: lea eax,[ebp-0x108]; push eax; ecx = [ebx+8] (world); call sub_43c150 (ret 4)
-        const eax_t = this.field_0x8.copyGameTimeTo(var_108);
+        const eax_t = this.world.copyGameTimeTo(var_108);
         eax = eax_t.getValue();              // 0x42c61b..0x42c61d: mov ecx, eax; call sub_403430
-        this.field_0xd4 = eax | 0;             // 0x42c622: mov [ebx+0xd4], eax
+        this.disguiseStartTime = eax | 0;             // 0x42c622: mov [ebx+0xd4], eax
         return eax;                           // 0x42c628: jmp 0x42c5ed
       }
       if (ax === 0xb) {                       // 0x42c547..0x42c54b: cmp ax, 0xb; je 0x42c62a
@@ -2058,13 +2058,13 @@ export class CCharacter extends CMobileObject {
           return ax;
         }
         let ok: any = 0;                           // 1 = reached 0x42c686
-        let ecx: any = this.field_0xb0;             // 0x42c62e: mov ecx, [ebx+0xb0]
+        let ecx: any = this.unitType;             // 0x42c62e: mov ecx, [ebx+0xb0]
         if (ecx === 0 || ecx === 0x1) {       // 0x42c634..0x42c63b: test ecx, ecx; je 0x42c63d; cmp ecx, 1; jne 0x42c64d
           eax = esi.spendFavoursFor(0x2c);  // 0x42c63d..0x42c643: push 0x2c; ecx = esi; call [vt+0xbc]
           if (eax !== 0) ok = 1;              // 0x42c649..0x42c64b: test eax, eax; jne 0x42c686
         }
         if (!ok) {
-          ecx = this.field_0xb0;               // 0x42c64d: mov ecx, [ebx+0xb0]
+          ecx = this.unitType;               // 0x42c64d: mov ecx, [ebx+0xb0]
           if (ecx === 0x8 || ecx === 0x3 || ecx === 0x2) {   // 0x42c653..0x42c660: cmp 8 / 3 / 2
             eax = esi.spendFavoursFor(0x31);   // 0x42c662..0x42c668: push 0x31; ecx = esi; call [vt+0xbc]
             if (eax !== 0) ok = 1;            // 0x42c66e..0x42c670: test eax, eax; jne 0x42c686
@@ -2079,12 +2079,12 @@ export class CCharacter extends CMobileObject {
         esi = zeroInit(crtOperatorNew(0x78), 'CCommandEx_48da88');   // decision X2 (ctor sub_4460c5 = CCommandEx_48da88)
         if (esi) {                            // 0x42c690..0x42c694: mov esi, eax; test esi, esi; je 0x42c6a5
           // 0x42c696..0x42c69e: push 1; push ebx; push [ebx+8]; ecx = esi; call sub_4460c5 (ret 0xc); 0x42c6a3: mov esi, eax
-          esi = esi.initCommandEx48da88(this.field_0x8, this, 1);
+          esi = esi.initCommandEx48da88(this.world, this, 1);
         }
         // 0x42c6a5..0x42c6af: lea ecx,[ebp-0x104]; push ecx; ecx = [ebx+8]; call sub_43c150 (ret 4); 0x42c6b4: push dword [eax]
-        const t = this.field_0x8.copyGameTimeTo(var_104).field_0x0;
+        const t = this.world.copyGameTimeTo(var_104).field_0x0;
         // 0x42c6b6..0x42c6bc: push 1; push esi; ecx = [ebx+8]; call sub_43af10 (ret 0xc); 0x42c6c1: jmp 0x42c5ed
-        return this.field_0x8.scheduleEvent(esi, 1, t);
+        return this.world.scheduleEvent(esi, 1, t);
       }
       if (ax !== 0xc) {                       // 0x42c551..0x42c555: cmp ax, 0xc; jne 0x42c5ed
         // UNVERIFIED: only ax (= (u16)s0) was written; eax's upper 16 bits are the caller's stale eax.
@@ -2096,14 +2096,14 @@ export class CCharacter extends CMobileObject {
       }
       eax = esi.canAfford(0x30d40);   // 0x42c563..0x42c56c: push 0x30d40; ecx = esi; call [vt+0x70]
       if (eax === 0) return eax;              // 0x42c56f..0x42c571: test eax, eax; je 0x42c5ed
-      if (this.field_0x14 === esi) return eax; // 0x42c573..0x42c578: mov ecx, [ebx+0x14]; cmp ecx, esi; je 0x42c5ed
+      if (this.owner === esi) return eax; // 0x42c573..0x42c578: mov ecx, [ebx+0x14]; cmp ecx, esi; je 0x42c5ed
       let show: any = 0;                           // 1 = reached 0x42c59d
-      eax = this.field_0x8.getLocalPlayer();        // 0x42c57a..0x42c57d: ecx = [ebx+8]; call sub_43c184
+      eax = this.world.getLocalPlayer();        // 0x42c57a..0x42c57d: ecx = [ebx+8]; call sub_43c184
       if (eax === esi) {                      // 0x42c582..0x42c584: cmp eax, esi; je 0x42c59d
         show = 1;
       } else {
         eax = this.getOwner();          // 0x42c586..0x42c58a: ecx = ebx; call [vt+0x78]; 0x42c58d: push eax
-        const ecx_p = this.field_0x8.getLocalPlayer();   // 0x42c58e..0x42c596: ecx = [ebx+8]; call sub_43c184; mov ecx, eax
+        const ecx_p = this.world.getLocalPlayer();   // 0x42c58e..0x42c596: ecx = [ebx+8]; call sub_43c184; mov ecx, eax
         if (eax === ecx_p) show = 1;          // 0x42c598..0x42c59b: pop eax; cmp eax, ecx; jne 0x42c5d9
       }
       if (show) {
@@ -2156,12 +2156,12 @@ export class CCharacter extends CMobileObject {
       let order: any = 1;                          // 1 = 0x42c7d0, 0 = 0x42c84e
       if (target.getKind() !== 0) {       // 0x42c793..0x42c79b: ecx = esi; call [vt]; test eax, eax; jne 0x42c7d0
         // fallthrough to 0x42c7d0
-      } else if (target.getOwner() === this.field_0x14) {   // 0x42c79d..0x42c7a7: call [vt+0x78]; cmp eax, [ebx+0x14]; je 0x42c7d0
+      } else if (target.getOwner() === this.owner) {   // 0x42c79d..0x42c7a7: call [vt+0x78]; cmp eax, [ebx+0x14]; je 0x42c7d0
         // 0x42c7d0
       } else if (target.getBusinessCategory() === 0x7) {   // 0x42c7a9..0x42c7b6: call [vt+0x1a8] (nothing pushed); cmp eax, 7; je 0x42c7d0
         // 0x42c7d0
       } else {
-        const ecx = this.field_0x14;           // 0x42c7b8: mov ecx, [ebx+0x14]
+        const ecx = this.owner;           // 0x42c7b8: mov ecx, [ebx+0x14]
         if (!ecx) {                           // 0x42c7bb..0x42c7bd: test ecx, ecx; je 0x42c84e
           order = 0;
         } else if ((ecx.isBribePanelEnabled() & 0xffff) !== 0) {   // 0x42c7c3..0x42c7ce: call [vt+0xa0]; test ax, ax; jne 0x42c84e
@@ -2195,7 +2195,7 @@ export class CCharacter extends CMobileObject {
     // Port of sub_42c868 — PseudoC-result/sub_42c868.c; ghidra fcn.0042c868.c; disasm 0x42c868
     // vtable slot +0x108; thiscall (this), plain ret. Returns (u16) chop(float32 [0x484030 + type*0x34]).
     getShotsPerAttack(): any {
-      const eax = Math.imul(this.field_0xb0, 0x34);  // 0x42c86f..0x42c878: mov eax, [eax+0xb0]; imul eax, eax, 0x34
+      const eax = Math.imul(this.unitType, 0x34);  // 0x42c86f..0x42c878: mov eax, [eax+0xb0]; imul eax, eax, 0x34
       // 0x42c87b: fld dword [eax+0x484030] (unit-type table float32, _globals.md l.1226); 0x42c881: call sub_469eda
       return crtFtoUint16(fromDouble(ro_f32(0x484030 + eax)));
     }
@@ -2212,11 +2212,11 @@ export class CCharacter extends CMobileObject {
         // 0x42c8cb..0x42c8d8: ecx = ebx; call [vt+0x18c]; cmp eax, 9; jne 0x42c92d
         if (this.getUnitType() === 0x9) {
           // 0x42c8da..0x42c8e1: lea eax,[ebp-8]; push eax; ecx = [ebx+8]; call sub_43c150 (ret 4); 0x42c8e6: push dword [eax]
-          const now = this.field_0x8.copyGameTimeTo(var_8).field_0x0;
+          const now = this.world.copyGameTimeTo(var_8).field_0x0;
           // 0x42c8e8..0x42c8f4: call sub_416790; imul eax, eax, 0x1e; push eax; lea ecx,[ebp-0xc]; call sub_402cb0 (ret 4)
           const c1 = var_c.setValue(Math.imul(getBaseTimeInterval(), 0x1e)).field_0x0;   // 0x42c8f9: push dword [eax]
           // 0x42c8fb..0x42c906: push dword [ebx+0xd0]; call sub_402d20; add esp, 8
-          const eax_d = addGameTime(this.field_0xd0.field_0x0, c1);
+          const eax_d = addGameTime(this.lastShotTime.field_0x0, c1);
           // 0x42c909..0x42c90d: push eax; lea ecx,[ebp-4]; call sub_402cb0 (ret 4); 0x42c912: push dword [eax]
           const v = var_4.setValue(eax_d).field_0x0;
           // 0x42c914..0x42c91e: call sub_429b50 (v, now); add esp, 8; test eax, eax; je 0x42c92d
@@ -2225,11 +2225,11 @@ export class CCharacter extends CMobileObject {
           }
         }
         // ---- 0x42c92d ---- eax = type*0x34; mov ax, word [eax+0x484034] (upper 16 bits of eax keep the imul result)
-        const eax_1 = Math.imul(this.field_0xb0, 0x34);
+        const eax_1 = Math.imul(this.unitType, 0x34);
         return (eax_1 & 0xffff0000) | ro_u16(0x484034 + eax_1);   // _globals.md l.1227
       }
       // ---- 0x42c945 ---- eax = type*0x34; mov ax, word [eax+0x484038]
-      const eax_2 = Math.imul(this.field_0xb0, 0x34);
+      const eax_2 = Math.imul(this.unitType, 0x34);
       return (eax_2 & 0xffff0000) | ro_u16(0x484038 + eax_2);     // _globals.md l.1229
     }
 
@@ -2245,11 +2245,11 @@ export class CCharacter extends CMobileObject {
         // 0x42c99b..0x42c9a8: ecx = ebx; call [vt+0x18c]; cmp eax, 9; jne 0x42c9fd
         if (this.getUnitType() === 0x9) {
           // 0x42c9aa..0x42c9b1: lea eax,[ebp-8]; push eax; ecx = [ebx+8]; call sub_43c150 (ret 4); 0x42c9b6: push dword [eax]
-          const now = this.field_0x8.copyGameTimeTo(var_8).field_0x0;
+          const now = this.world.copyGameTimeTo(var_8).field_0x0;
           // 0x42c9b8..0x42c9c4: call sub_416790; imul eax, eax, 0x1e; push eax; lea ecx,[ebp-0xc]; call sub_402cb0 (ret 4)
           const c1 = var_c.setValue(Math.imul(getBaseTimeInterval(), 0x1e)).field_0x0;   // 0x42c9c9: push dword [eax]
           // 0x42c9cb..0x42c9d6: push dword [ebx+0xd0]; call sub_402d20; add esp, 8
-          const eax_d = addGameTime(this.field_0xd0.field_0x0, c1);
+          const eax_d = addGameTime(this.lastShotTime.field_0x0, c1);
           // 0x42c9d9..0x42c9dd: push eax; lea ecx,[ebp-4]; call sub_402cb0 (ret 4); 0x42c9e2: push dword [eax]
           const v = var_4.setValue(eax_d).field_0x0;
           // 0x42c9e4..0x42c9ee: call sub_429b50 (v, now); add esp, 8; test eax, eax; je 0x42c9fd
@@ -2258,11 +2258,11 @@ export class CCharacter extends CMobileObject {
           }
         }
         // ---- 0x42c9fd ---- eax = type*0x34; mov ax, word [eax+0x484036] (upper 16 bits of eax keep the imul result)
-        const eax_1 = Math.imul(this.field_0xb0, 0x34);
+        const eax_1 = Math.imul(this.unitType, 0x34);
         return (eax_1 & 0xffff0000) | ro_u16(0x484036 + eax_1);   // _globals.md l.1228
       }
       // ---- 0x42ca15 ---- eax = type*0x34; mov ax, word [eax+0x48403a]
-      const eax_2 = Math.imul(this.field_0xb0, 0x34);
+      const eax_2 = Math.imul(this.unitType, 0x34);
       return (eax_2 & 0xffff0000) | ro_u16(0x48403a + eax_2);     // _globals.md l.1230
     }
 
@@ -2272,28 +2272,28 @@ export class CCharacter extends CMobileObject {
       const host = this.getHostObject();    // 0x42ca39..0x42ca3d: ecx = ebx; call [vt+0x12c]
       // 0x42ca43..0x42ca4c: ecx = eax; call [vt]; cmp eax, 5; jne 0x42ca76
       if (host.getKind() === 0x5) {
-        const eax = Math.imul(this.field_0xb0, 0x34);   // 0x42ca4e..0x42ca54: mov eax, [ebx+0xb0]; imul eax, eax, 0x34
+        const eax = Math.imul(this.unitType, 0x34);   // 0x42ca4e..0x42ca54: mov eax, [ebx+0xb0]; imul eax, eax, 0x34
         const v = ro_i16(0x48403c + eax);     // 0x42ca57: movsx eax, word [eax+0x48403c] (_globals.md l.1231)
         // 0x42ca5e..0x42ca61: mov [ebp-8], eax; fild dword [ebp-8]
         // 0x42ca64: fmul dword [0x4846a4] (float32 0.2, _globals.md l.1269); 0x42ca6a: call sub_469eda
         return crtFtoUint16(mul(fromInt32(v), fromDouble(ro_f32(0x4846a4))));
       }
       // ---- 0x42ca76 ---- eax = type*0x34; mov ax, word [eax+0x48403c] (upper 16 bits keep the imul result)
-      const eax_1 = Math.imul(this.field_0xb0, 0x34);
+      const eax_1 = Math.imul(this.unitType, 0x34);
       return (eax_1 & 0xffff0000) | ro_u16(0x48403c + eax_1);
     }
 
     // Port of sub_42ca90 — PseudoC-result/sub_42ca90.c; ghidra fcn.0042ca90.c; disasm 0x42ca90
     // vtable slot +0xf8; thiscall (this), plain ret. Returns movsx word [0x48403e + type*0x34] (max HP).
     getMaxHitPoints(): any {
-      const eax = Math.imul(this.field_0xb0, 0x34);  // 0x42ca97..0x42caa0: mov eax, [eax+0xb0]; imul eax, eax, 0x34
+      const eax = Math.imul(this.unitType, 0x34);  // 0x42ca97..0x42caa0: mov eax, [eax+0xb0]; imul eax, eax, 0x34
       return ro_i16(0x48403e + eax);          // 0x42caa3: movsx eax, word [eax+0x48403e] (_globals.md l.1232)
     }
 
     // Port of sub_42cab0 — PseudoC-result/sub_42cab0.c; ghidra fcn.0042cab0.c; disasm 0x42cab0
     // vtable slot +0x120; thiscall (this), plain ret.
     getAttackRadius(): any {
-      const eax = Math.imul(this.field_0xb0, 0x34);  // 0x42cab7..0x42cac0: mov eax, [eax+0xb0]; imul eax, eax, 0x34
+      const eax = Math.imul(this.unitType, 0x34);  // 0x42cab7..0x42cac0: mov eax, [eax+0xb0]; imul eax, eax, 0x34
       // 0x42cac3: mov ax, word [eax+0x484056] (_globals.md l.1236); upper 16 bits of eax keep the imul result
       return (eax & 0xffff0000) | ro_u16(0x484056 + eax);
     }
@@ -2301,7 +2301,7 @@ export class CCharacter extends CMobileObject {
     // Port of sub_42cad0 — PseudoC-result/sub_42cad0.c; ghidra fcn.0042cad0.c; disasm 0x42cad0
     // vtable slot +0x124; thiscall (this), plain ret.
     getScatterChance(): any {
-      const eax = Math.imul(this.field_0xb0, 0x34);  // 0x42cad7..0x42cae0: mov eax, [eax+0xb0]; imul eax, eax, 0x34
+      const eax = Math.imul(this.unitType, 0x34);  // 0x42cad7..0x42cae0: mov eax, [eax+0xb0]; imul eax, eax, 0x34
       // 0x42cae3: mov ax, word [eax+0x484058] (_globals.md l.1237); upper 16 bits of eax keep the imul result
       return (eax & 0xffff0000) | ro_u16(0x484058 + eax);
     }
@@ -2312,7 +2312,7 @@ export class CCharacter extends CMobileObject {
     canExecuteCommand(commandId: any): any {
       const var_4 = zeroInit({}, 'CPtr');     // [ebp-0x4] stack CPtr (decision X2 / X3)
       const si = lo16s(commandId);                 // 0x42caf8: mov si, word [ebp+8]
-      if (this.field_0xb0 === 0x7) return 0;   // 0x42cafc..0x42cb03: cmp dword [ebx+0xb0], 7; je 0x42cc2c
+      if (this.unitType === 0x7) return 0;   // 0x42cafc..0x42cb03: cmp dword [ebx+0xb0], 7; je 0x42cc2c
       if (this.isAlive() === 0) return 0;     // 0x42cb09..0x42cb12: call [vt+0x54]; test eax, eax; je 0x42cc2c
       if (this.getHostObject() === 0) return 0;    // 0x42cb18..0x42cb24: call [vt+0x12c]; test eax, eax; je 0x42cc2c
       const h1 = this.getHostObject();      // 0x42cb2a..0x42cb2e: call [vt+0x12c]
@@ -2320,7 +2320,7 @@ export class CCharacter extends CMobileObject {
       const h2 = this.getHostObject();      // 0x42cb43..0x42cb47: call [vt+0x12c]
       if (h2.getKind() === 0xc) return 0;      // 0x42cb4d..0x42cb56: ecx = eax; call [vt]; cmp eax, 0xc; je 0x42cc2c
       // 0x42cb5c..0x42cb67: ecx = [ebx+8]; call sub_43c184; cmp eax, [ebx+0x14]; jne 0x42ccb2
-      if (this.field_0x8.getLocalPlayer() === this.field_0x14) {
+      if (this.world.getLocalPlayer() === this.owner) {
         // 0x42cb6d..0x42cb7b: push ebx; ecx = ebx; call [vt+0x110]; test ax, ax; jne 0x42cb9b
         if ((this.getMaxDamage(this) & 0xffff) === 0) {
           if (si === 0x1 || si === 0x2 || si === 0x8) return 0;   // 0x42cb7d..0x42cb95: cmp si, 1 / 2 / 8; je 0x42cc2c
@@ -2331,30 +2331,30 @@ export class CCharacter extends CMobileObject {
           return 1;
         }
         if (si !== 0xa) return 0;             // 0x42cbea..0x42cbee: cmp si, 0xa; jne 0x42cc2c
-        const pl = this.field_0x14;            // 0x42cbf2: mov ecx, [ebx+0x14]
+        const pl = this.owner;            // 0x42cbf2: mov ecx, [ebx+0x14]
         if (pl.hasFavoursFor(0x12) === 0) return 0;   // 0x42cbf0..0x42cbff: push 0x12; call [vt+0xb8]; test; je 0x42cc2c
         // 0x42cc01..0x42cc08: lea ecx,[ebp-4]; push ecx; ecx = [ebx+8]; call sub_43c150 (ret 4)
-        const eax_t = this.field_0x8.copyGameTimeTo(var_4);
+        const eax_t = this.world.copyGameTimeTo(var_4);
         const now = eax_t.getValue();        // 0x42cc0d..0x42cc0f: mov ecx, eax; call sub_403430; 0x42cc14: push eax
         // 0x42cc15..0x42cc1d: call sub_416790; imul ecx, eax, 0x3c; add ecx, [ebx+0xd4]
-        const ecx = (Math.imul(getBaseTimeInterval(), 0x3c) + this.field_0xd4) | 0;
+        const ecx = (Math.imul(getBaseTimeInterval(), 0x3c) + this.disguiseStartTime) | 0;
         if ((now | 0) > ecx) return 1;        // 0x42cc23..0x42cc26: pop eax; cmp eax, ecx; jg 0x42ccd8 (signed)
         return 0;                             // 0x42cc2c: xor eax, eax
       }
       // ---- 0x42ccb2 ----
       if (si === 0xb) {                       // 0x42ccb2..0x42ccb6: cmp si, 0xb; je 0x42cc36
         // ---- 0x42cc36 ----
-        let ecx: any = this.field_0xb0;             // 0x42cc36: mov ecx, [ebx+0xb0]
+        let ecx: any = this.unitType;             // 0x42cc36: mov ecx, [ebx+0xb0]
         if (ecx === 0 || ecx === 0x1) {       // 0x42cc3c..0x42cc43: test ecx, ecx; je 0x42cc45; cmp ecx, 1; jne 0x42cc5f
-          const p0 = this.field_0x8.getLocalPlayer();   // 0x42cc45..0x42cc4f: push 0x2c; ecx = [ebx+8]; call sub_43c184; mov esi, eax
+          const p0 = this.world.getLocalPlayer();   // 0x42cc45..0x42cc4f: push 0x2c; ecx = [ebx+8]; call sub_43c184; mov esi, eax
           if (p0.hasFavoursFor(0x2c) !== 0) return 1;   // 0x42cc51..0x42cc5d: call [vt+0xb8]; test; jne 0x42ccd8
         }
-        ecx = this.field_0xb0;                 // 0x42cc5f: mov ecx, [ebx+0xb0]
+        ecx = this.unitType;                 // 0x42cc5f: mov ecx, [ebx+0xb0]
         if (ecx === 0x8 || ecx === 0x3 || ecx === 0x2) {   // 0x42cc65..0x42cc76: cmp 8 / 3 / 2
-          const p1 = this.field_0x8.getLocalPlayer();   // 0x42cc78..0x42cc82: push 0x31; ecx = [ebx+8]; call sub_43c184
+          const p1 = this.world.getLocalPlayer();   // 0x42cc78..0x42cc82: push 0x31; ecx = [ebx+8]; call sub_43c184
           if (p1.hasFavoursFor(0x31) !== 0) return 1;   // 0x42cc84..0x42cc90: call [vt+0xb8]; test; jne 0x42ccd8
         }
-        const p2 = this.field_0x8.getLocalPlayer(); // 0x42cc92..0x42cc9c: push 0x34; ecx = [ebx+8]; call sub_43c184
+        const p2 = this.world.getLocalPlayer(); // 0x42cc92..0x42cc9c: push 0x34; ecx = [ebx+8]; call sub_43c184
         if (p2.hasFavoursFor(0x34) === 0) return 0;     // 0x42cc9e..0x42ccaa: call [vt+0xb8]; test; je 0x42cc2c
         return 1;                             // 0x42ccb0: jmp 0x42ccd8
       }
@@ -2369,7 +2369,7 @@ export class CCharacter extends CMobileObject {
     hasCommandButton(commandId: any): any {
       const var_8 = zeroInit({}, 'CPtr');     // [ebp-0x8] stack CPtr (decision X2 / X3)
       const di = lo16s(commandId);                 // 0x42ccef: mov di, word [ebp+8]
-      if (this.field_0xb0 === 0x7) return 0;   // 0x42ccf3..0x42ccfa: cmp dword [esi+0xb0], 7; je 0x42ce1e
+      if (this.unitType === 0x7) return 0;   // 0x42ccf3..0x42ccfa: cmp dword [esi+0xb0], 7; je 0x42ce1e
       if (this.isAlive() === 0) return 0;     // 0x42cd00..0x42cd09: call [vt+0x54]; test eax, eax; je 0x42ce1e
       if (this.getHostObject() === 0) return 0;    // 0x42cd0f..0x42cd1b: call [vt+0x12c]; test eax, eax; je 0x42ce1e
       const h1 = this.getHostObject();      // 0x42cd21..0x42cd25: call [vt+0x12c]
@@ -2378,44 +2378,44 @@ export class CCharacter extends CMobileObject {
       if (h2.getKind() === 0xc) return 0;      // 0x42cd44..0x42cd4d: ecx = eax; call [vt]; cmp eax, 0xc; je 0x42ce1e
       // 0x42cd53..0x42cd63: ecx = [esi+8]; call sub_43c184; lea ecx,[esi+0x14]; cmp eax, [ecx]; mov [ebp-4], ecx;
       //                     jne 0x42cea4 ([ebp-4] = &this->field_0x14, read in place below)
-      if (this.field_0x8.getLocalPlayer() === this.field_0x14) {
+      if (this.world.getLocalPlayer() === this.owner) {
         // 0x42cd69..0x42cd77: push esi; ecx = esi; call [vt+0x110]; test ax, ax; jne 0x42cd97
         if ((this.getMaxDamage(this) & 0xffff) === 0) {
           if (di === 0x1 || di === 0x2 || di === 0x8) return 0;   // 0x42cd79..0x42cd91: cmp di, 1 / 2 / 8; je 0x42ce1e
         }
         // ---- 0x42cd97 ----
         if (di === 0x2) {                     // 0x42cd97..0x42cd9f: mov ecx, 2; cmp di, cx; jne 0x42cdb3
-          const pl = this.field_0x14;          // 0x42cda1..0x42cda4: mov edx, [ebp-4]; mov ecx, [edx]
+          const pl = this.owner;          // 0x42cda1..0x42cda4: mov edx, [ebp-4]; mov ecx, [edx]
           // 0x42cda6..0x42cdb1: call [vt+0xa0]; test ax, ax; je 0x42ce1e
           if ((pl.isBribePanelEnabled() & 0xffff) === 0) return 0;
         }
         // ---- 0x42cdb3 ---- di == 0 / 1 / 2 / 8 -> 0x42ceca
         if (di === 0 || di === 0x1 || di === 0x2 || di === 0x8) return 1;
         if (di !== 0xa) return 0;             // 0x42cdda..0x42cdde: cmp di, 0xa; jne 0x42ce1e
-        const pl2 = this.field_0x14;           // 0x42cde2..0x42cde5: mov ecx, [ebp-4]; mov ecx, [ecx]
+        const pl2 = this.owner;           // 0x42cde2..0x42cde5: mov ecx, [ebp-4]; mov ecx, [ecx]
         if (pl2.hasFavoursFor(0x12) === 0) return 0;   // 0x42cde0..0x42cdf1: push 0x12; call [vt+0xb8]; test; je 0x42ce1e
         // 0x42cdf3..0x42cdfa: lea ecx,[ebp-8]; push ecx; ecx = [esi+8]; call sub_43c150 (ret 4)
-        const eax_t = this.field_0x8.copyGameTimeTo(var_8);
+        const eax_t = this.world.copyGameTimeTo(var_8);
         const now = eax_t.getValue();        // 0x42cdff..0x42ce01: mov ecx, eax; call sub_403430; 0x42ce06: push eax
         // 0x42ce07..0x42ce0f: call sub_416790; imul ecx, eax, 0x3c; add ecx, [esi+0xd4]
-        const ecx = (Math.imul(getBaseTimeInterval(), 0x3c) + this.field_0xd4) | 0;
+        const ecx = (Math.imul(getBaseTimeInterval(), 0x3c) + this.disguiseStartTime) | 0;
         if ((now | 0) > ecx) return 1;        // 0x42ce15..0x42ce18: pop eax; cmp eax, ecx; jg 0x42ceca (signed)
         return 0;                             // 0x42ce1e: xor eax, eax
       }
       // ---- 0x42cea4 ----
       if (di === 0xb) {                       // 0x42cea4..0x42cea8: cmp di, 0xb; je 0x42ce28
         // ---- 0x42ce28 ----
-        let ecx: any = this.field_0xb0;             // 0x42ce28: mov ecx, [esi+0xb0]
+        let ecx: any = this.unitType;             // 0x42ce28: mov ecx, [esi+0xb0]
         if (ecx === 0 || ecx === 0x1) {       // 0x42ce2e..0x42ce35: test ecx, ecx; je 0x42ce37; cmp ecx, 1; jne 0x42ce51
-          const p0 = this.field_0x8.getLocalPlayer();   // 0x42ce37..0x42ce41: push 0x2c; ecx = [esi+8]; call sub_43c184; mov edi, eax
+          const p0 = this.world.getLocalPlayer();   // 0x42ce37..0x42ce41: push 0x2c; ecx = [esi+8]; call sub_43c184; mov edi, eax
           if (p0.hasFavoursFor(0x2c) !== 0) return 1;   // 0x42ce43..0x42ce4f: call [vt+0xb8]; test; jne 0x42ceca
         }
-        ecx = this.field_0xb0;                 // 0x42ce51: mov ecx, [esi+0xb0]
+        ecx = this.unitType;                 // 0x42ce51: mov ecx, [esi+0xb0]
         if (ecx === 0x8 || ecx === 0x3 || ecx === 0x2) {   // 0x42ce57..0x42ce68: cmp 8 / 3 / 2
-          const p1 = this.field_0x8.getLocalPlayer();   // 0x42ce6a..0x42ce74: push 0x31; ecx = [esi+8]; call sub_43c184
+          const p1 = this.world.getLocalPlayer();   // 0x42ce6a..0x42ce74: push 0x31; ecx = [esi+8]; call sub_43c184
           if (p1.hasFavoursFor(0x31) !== 0) return 1;   // 0x42ce76..0x42ce82: call [vt+0xb8]; test; jne 0x42ceca
         }
-        const p2 = this.field_0x8.getLocalPlayer(); // 0x42ce84..0x42ce8e: push 0x34; ecx = [esi+8]; call sub_43c184
+        const p2 = this.world.getLocalPlayer(); // 0x42ce84..0x42ce8e: push 0x34; ecx = [esi+8]; call sub_43c184
         if (p2.hasFavoursFor(0x34) === 0) return 0;     // 0x42ce90..0x42ce9c: call [vt+0xb8]; test; je 0x42ce1e
         return 1;                             // 0x42cea2: jmp 0x42ceca
       }
@@ -2429,7 +2429,7 @@ export class CCharacter extends CMobileObject {
     /** Returns 1 if the exposure time is the 2000000 informant sentinel. */
     isInformant(): any {
       // 0x42cee1..0x42cef2: cmp dword [eax+0xd8], 0x1e8480; mov eax, 1; je 0x42cef4; xor eax, eax
-      if (this.field_0xd8 === 0x1e8480) return 1;
+      if (this.exposedTime === 0x1e8480) return 1;
       return 0;
     }
 
@@ -2442,9 +2442,9 @@ export class CCharacter extends CMobileObject {
       if (eax === 0x1) {                      // 0x42cf03..0x42cf06: cmp eax, 1; je 0x42cf16
         // 0x42cf16..0x42cf35: ecx = [esi+8]; call sub_43c184; cmp eax, [esi+0x14]; jne 0x42cf3b;
         //                     cmp dword [esi+0xb0], 7; je 0x42cf3b; call [vt+0x54]; test eax, eax; jne 0x42d18e
-        if (this.field_0x8.getLocalPlayer() === this.field_0x14 && this.field_0xb0 !== 0x7 && this.isAlive() !== 0) {
+        if (this.world.getLocalPlayer() === this.owner && this.unitType !== 0x7 && this.isAlive() !== 0) {
           // ---- 0x42d18e ----
-          ebx = (this.field_0xb0 - 1) | 0;     // 0x42d18e..0x42d194: mov ebx, [esi+0xb0]; sub ebx, 1
+          ebx = (this.unitType - 1) | 0;     // 0x42d18e..0x42d194: mov ebx, [esi+0xb0]; sub ebx, 1
           // 0x42d197..0x42d19a: cmp ebx, 0xb; ja 0x42d23a (unsigned); 0x42d1a0: jmp dword [4*ebx + 0x484740]
           const tgt = ugt(ebx, 0xb) ? 0x42d23a : ro_u32(0x484740 + ebx * 4);
           switch (tgt) {
@@ -2465,7 +2465,7 @@ export class CCharacter extends CMobileObject {
           return;
         }
         // ---- 0x42cf3b ----
-        const eax_t = this.field_0xb0;         // 0x42cf3b: mov eax, [esi+0xb0]
+        const eax_t = this.unitType;         // 0x42cf3b: mov eax, [esi+0xb0]
         if (eax_t === 0x7) return eax_t;      // 0x42cf41..0x42cf44: cmp eax, 7; je 0x42d188 (eax = 7)
         ebx = eax_t;                          // 0x42cf4a: mov ebx, eax
         // 0x42cf4c..0x42cf4f: cmp ebx, 0xc; ja 0x42cfdf (unsigned); 0x42cf55: jmp dword [4*ebx + 0x4846a8]
@@ -2487,8 +2487,8 @@ export class CCharacter extends CMobileObject {
       if (eax === 0x2) {                      // 0x42cf08..0x42cf0b: cmp eax, 2; je 0x42cff3
         const t = readTickCount();               // 0x42cff3: call sub_408b87
         // 0x42cff8..0x42d006: mov ecx, [esi+0xe0]; add ecx, 0x3e8; cmp eax, ecx; jge 0x42d0bc (signed)
-        if ((t | 0) < ((this.field_0xe0 + 0x3e8) | 0)) {
-          ebx = this.field_0xb0;               // 0x42d00c: mov ebx, [esi+0xb0]
+        if ((t | 0) < ((this.lastVoiceTick + 0x3e8) | 0)) {
+          ebx = this.unitType;               // 0x42d00c: mov ebx, [esi+0xb0]
           // 0x42d012..0x42d015: cmp ebx, 0xb; ja 0x42d0a8 (unsigned); 0x42d01b: jmp dword [4*ebx + 0x4846dc]
           const tgt = ugt(ebx, 0xb) ? 0x42d0a8 : ro_u32(0x4846dc + ebx * 4);
           switch (tgt) {
@@ -2503,7 +2503,7 @@ export class CCharacter extends CMobileObject {
             default: throw new Error('sub_42cef8: unexpected jump target 0x' + tgt.toString(16));   // unreachable: all 12 dwords of table 0x4846dc (image) are case targets above
           }
         } else {
-          ebx = this.field_0xb0;               // 0x42d0bc: mov ebx, [esi+0xb0]
+          ebx = this.unitType;               // 0x42d0bc: mov ebx, [esi+0xb0]
           // 0x42d0c2..0x42d0c5: cmp ebx, 0xc; ja 0x42d162 (unsigned); 0x42d0cb: jmp dword [4*ebx + 0x48470c]
           const tgt = ugt(ebx, 0xc) ? 0x42d162 : ro_u32(0x48470c + ebx * 4);
           switch (tgt) {
@@ -2522,7 +2522,7 @@ export class CCharacter extends CMobileObject {
         }
         // ---- 0x42d171 ----
         const eax_2 = readTickCount();           // 0x42d171: call sub_408b87
-        this.field_0xe0 = eax_2 | 0;           // 0x42d176: mov [esi+0xe0], eax
+        this.lastVoiceTick = eax_2 | 0;           // 0x42d176: mov [esi+0xe0], eax
         return eax_2;                         // 0x42d17c: jmp 0x42d188
       }
       // ---- 0x42d17e ---- push dword [ebp+8]; ecx = esi; call sub_438605 (CMapObject base, ret 4)
@@ -2532,10 +2532,10 @@ export class CCharacter extends CMobileObject {
     // Port of sub_42d250 — PseudoC-result/sub_42d250.c; ghidra fcn.0042d250.c; disasm 0x42d250
     // vtable slot +0x144; thiscall (this, s0 = object, s1 = flag), ret 8. Returns 0 / 1 / 2.
     classifyMoveTarget(cell: any, checkEnterable: any): any {
-      const eax = this.field_0xb8;             // 0x42d256: mov eax, [ebx+0xb8]
+      const eax = this.orderTarget;             // 0x42d256: mov eax, [ebx+0xb8]
       // 0x42d25c..0x42d27d: test eax, eax; je 0x42d289; call [eax vt+0x54]; test; je 0x42d289;
       //                     push [ebx+0xb8]; ecx = ebx; call [vt+0x118]; test; je 0x42d289
-      if (eax && eax.isAlive() !== 0 && this.isTargetInRange(this.field_0xb8) !== 0) {
+      if (eax && eax.isAlive() !== 0 && this.isTargetInRange(this.orderTarget) !== 0) {
         return 1;                             // 0x42d27f: mov eax, 1
       }
       // ---- 0x42d289 ----
@@ -2554,14 +2554,14 @@ export class CCharacter extends CMobileObject {
     drawInfoPanel(surface: any, shiftHeld: any): any {
       // Dword tables indexed [4*ecx + table] with ecx = [ebx+0xb0] (read-only, _globals.md l.1251..1259).
       // 0x42d2cb..0x42d2d6: ecx = [ebx+8]; call sub_43c184; cmp eax, [ebx+0x14]; jne 0x42d3b0
-      if (this.field_0x8.getLocalPlayer() === this.field_0x14) {
+      if (this.world.getLocalPlayer() === this.owner) {
         if (this.hasCommandButton(0) !== 0) {   // 0x42d2dc..0x42d2ea: push 0; call [vt+0x1c4]; test; jne 0x42d461
           if (shiftHeld !== 0) {                   // 0x42d461..0x42d465: cmp dword [ebp+0xc], 0; je 0x42d492
             // 0x42d467..0x42d488: push movsx byte [0x4842d9]; push [0x4a137c]; push [4*type+0x4843e8]; push 0; push 5
-            setGameHudButton(0x5, 0, ro_u32(0x4843e8 + this.field_0xb0 * 4), G.data_4a137c, ro_i8(0x4842d9));
+            setGameHudButton(0x5, 0, ro_u32(0x4843e8 + this.unitType * 4), G.data_4a137c, ro_i8(0x4842d9));
           } else {
             // 0x42d492..0x42d4b3: push movsx byte [0x4842d4]; push [0x4a1368]; push [4*type+0x4842e4]; push 0; push 0
-            setGameHudButton(0, 0, ro_u32(0x4842e4 + this.field_0xb0 * 4), G.data_4a1368, ro_i8(0x4842d4));
+            setGameHudButton(0, 0, ro_u32(0x4842e4 + this.unitType * 4), G.data_4a1368, ro_i8(0x4842d4));
           }
         } else {
           clearGameHudButton(0);                      // 0x42d2f0..0x42d2f4: push 0; ecx = esi; call sub_437760
@@ -2570,10 +2570,10 @@ export class CCharacter extends CMobileObject {
         if (this.hasCommandButton(1) !== 0) {   // 0x42d2f9..0x42d307: push 1; call [vt+0x1c4]; test; jne 0x42d4bd
           if (shiftHeld !== 0) {                   // 0x42d4bd..0x42d4c1: cmp dword [ebp+0xc], 0; je 0x42d4ee
             // 0x42d4c3..0x42d4e4: push movsx byte [0x4842da]; push [0x4a1380]; push [4*type+0x48441c]; push 1; push 6
-            setGameHudButton(0x6, 0x1, ro_u32(0x48441c + this.field_0xb0 * 4), G.data_4a1380, ro_i8(0x4842da));
+            setGameHudButton(0x6, 0x1, ro_u32(0x48441c + this.unitType * 4), G.data_4a1380, ro_i8(0x4842da));
           } else {
             // 0x42d4ee..0x42d50f: push movsx byte [0x4842d5]; push [0x4a136c]; push [4*type+0x484318]; push 1; push 1
-            setGameHudButton(0x1, 0x1, ro_u32(0x484318 + this.field_0xb0 * 4), G.data_4a136c, ro_i8(0x4842d5));
+            setGameHudButton(0x1, 0x1, ro_u32(0x484318 + this.unitType * 4), G.data_4a136c, ro_i8(0x4842d5));
           }
         } else {
           clearGameHudButton(1);                      // 0x42d30d..0x42d311: push 1; call sub_437760
@@ -2581,28 +2581,28 @@ export class CCharacter extends CMobileObject {
         // ---- 0x42d316 ----
         if (this.hasCommandButton(2) !== 0) {   // 0x42d316..0x42d324: push 2; call [vt+0x1c4]; test; jne 0x42d519
           // 0x42d519..0x42d53a: push movsx byte [0x4842d6]; push [0x4a1370]; push [4*type+0x48434c]; push 2; push 2
-          setGameHudButton(0x2, 0x2, ro_u32(0x48434c + this.field_0xb0 * 4), G.data_4a1370, ro_i8(0x4842d6));
+          setGameHudButton(0x2, 0x2, ro_u32(0x48434c + this.unitType * 4), G.data_4a1370, ro_i8(0x4842d6));
         } else {
           clearGameHudButton(2);                      // 0x42d32a..0x42d32e: push 2; call sub_437760
         }
         // ---- 0x42d333 ----
         if (this.hasCommandButton(3) !== 0) {   // 0x42d333..0x42d341: push 3; call [vt+0x1c4]; test; jne 0x42d544
           // 0x42d544..0x42d565: push movsx byte [0x4842d7]; push [0x4a1374]; push [4*type+0x484380]; push 3; push 3
-          setGameHudButton(0x3, 0x3, ro_u32(0x484380 + this.field_0xb0 * 4), G.data_4a1374, ro_i8(0x4842d7));
+          setGameHudButton(0x3, 0x3, ro_u32(0x484380 + this.unitType * 4), G.data_4a1374, ro_i8(0x4842d7));
         } else {
           clearGameHudButton(3);                      // 0x42d347..0x42d34b: push 3; call sub_437760
         }
         // ---- 0x42d350 ----
         if (this.hasCommandButton(0xa) !== 0) {   // 0x42d350..0x42d35e: push 0xa; call [vt+0x1c4]; test; jne 0x42d56f
           // 0x42d56f..0x42d590: push movsx byte [0x4842de]; push [0x4a1390]; push [4*type+0x4844ec]; push 4; push 0xa
-          setGameHudButton(0xa, 0x4, ro_u32(0x4844ec + this.field_0xb0 * 4), G.data_4a1390, ro_i8(0x4842de));
+          setGameHudButton(0xa, 0x4, ro_u32(0x4844ec + this.unitType * 4), G.data_4a1390, ro_i8(0x4842de));
         } else {
           clearGameHudButton(4);                      // 0x42d364..0x42d368: push 4; call sub_437760
         }
         // ---- 0x42d36d ----
         if (this.hasCommandButton(0x8) !== 0) {   // 0x42d36d..0x42d37b: push 8; call [vt+0x1c4]; test; je 0x42d3a5
           // 0x42d37d..0x42d39e: push movsx byte [0x4842dc]; push [0x4a1388]; push [4*type+0x484484]; push 5; push 8
-          setGameHudButton(0x8, 0x5, ro_u32(0x484484 + this.field_0xb0 * 4), G.data_4a1388, ro_i8(0x4842dc));
+          setGameHudButton(0x8, 0x5, ro_u32(0x484484 + this.unitType * 4), G.data_4a1388, ro_i8(0x4842dc));
         } else {
           clearGameHudButton(5);                      // 0x42d3a5..0x42d3a9: push 5; call sub_437760
         }
@@ -2618,7 +2618,7 @@ export class CCharacter extends CMobileObject {
         // ---- 0x42d3cd ----
         if (this.hasCommandButton(0xc) !== 0) {   // 0x42d3cd..0x42d3db: push 0xc; call [vt+0x1c4]; test; jne 0x42d5bd
           // 0x42d5bd..0x42d5de: push movsx byte [0x4842d9]; push [0x4a1398]; push [4*type+0x4844ec]; push 1; push 0xc
-          setGameHudButton(0xc, 0x1, ro_u32(0x4844ec + this.field_0xb0 * 4), G.data_4a1398, ro_i8(0x4842d9));
+          setGameHudButton(0xc, 0x1, ro_u32(0x4844ec + this.unitType * 4), G.data_4a1398, ro_i8(0x4842d9));
         } else {
           clearGameHudButton(1);                      // 0x42d3e1..0x42d3e5: push 1; call sub_437760
         }
@@ -2629,7 +2629,7 @@ export class CCharacter extends CMobileObject {
         clearGameHudButton(5);                        // 0x42d405..0x42d409
       }
       // ---- 0x42d40e ----
-      const ecx = this.field_0xbc;             // 0x42d40e: mov ecx, [ebx+0xbc]
+      const ecx = this.actionState;             // 0x42d40e: mov ecx, [ebx+0xbc]
       if (ecx >= 0xc && ecx <= 0x1b) {        // 0x42d414..0x42d41c: cmp ecx, 0xc; jl 0x42d43c; cmp ecx, 0x1b; jg 0x42d43c
         // 0x42d41e..0x42d42e: push 0; push 0x1e8; push 0x113; ecx = ebx; call [vt+0x68]
         // Stack-sharing (_abi.md §8, 0x42d435, proven): vt+0x68 (sub_42d8d0) pops nothing, so the three pushes become
@@ -2652,14 +2652,14 @@ export class CCharacter extends CMobileObject {
       // 0x42d5ef: mov esi, [ebp+8] (s0 is only loaded into ecx for sub_437760 / sub_4383b0, which do not read it)
       // Dword tables indexed [4*ecx + table] with ecx = [ebx+0xb0] (read-only, _globals.md l.1251..1259).
       // 0x42d5f2..0x42d5fd: ecx = [ebx+8]; call sub_43c184; cmp eax, [ebx+0x14]; jne 0x42d6d7
-      if (this.field_0x8.getLocalPlayer() === this.field_0x14) {
+      if (this.world.getLocalPlayer() === this.owner) {
         if (this.hasCommandButton(0) !== 0) {   // 0x42d603..0x42d611: push 0; call [vt+0x1c4]; test; jne 0x42d727
           if (shiftHeld !== 0) {                   // 0x42d727..0x42d72b: cmp dword [ebp+0xc], 0; je 0x42d758
             // 0x42d72d..0x42d74e: push movsx byte [0x4842d9]; push [0x4a137c]; push [4*type+0x4843e8]; push 0; push 5
-            setGameHudButton(0x5, 0, ro_u32(0x4843e8 + this.field_0xb0 * 4), G.data_4a137c, ro_i8(0x4842d9));
+            setGameHudButton(0x5, 0, ro_u32(0x4843e8 + this.unitType * 4), G.data_4a137c, ro_i8(0x4842d9));
           } else {
             // 0x42d758..0x42d779: push movsx byte [0x4842d4]; push [0x4a1368]; push [4*type+0x4842e4]; push 0; push 0
-            setGameHudButton(0, 0, ro_u32(0x4842e4 + this.field_0xb0 * 4), G.data_4a1368, ro_i8(0x4842d4));
+            setGameHudButton(0, 0, ro_u32(0x4842e4 + this.unitType * 4), G.data_4a1368, ro_i8(0x4842d4));
           }
         } else {
           clearGameHudButton(0);                      // 0x42d617..0x42d61b: push 0; ecx = esi; call sub_437760
@@ -2668,10 +2668,10 @@ export class CCharacter extends CMobileObject {
         if (this.hasCommandButton(1) !== 0) {   // 0x42d620..0x42d62e: push 1; call [vt+0x1c4]; test; jne 0x42d783
           if (shiftHeld !== 0) {                   // 0x42d783..0x42d787: cmp dword [ebp+0xc], 0; je 0x42d7b4
             // 0x42d789..0x42d7aa: push movsx byte [0x4842da]; push [0x4a1380]; push [4*type+0x48441c]; push 1; push 6
-            setGameHudButton(0x6, 0x1, ro_u32(0x48441c + this.field_0xb0 * 4), G.data_4a1380, ro_i8(0x4842da));
+            setGameHudButton(0x6, 0x1, ro_u32(0x48441c + this.unitType * 4), G.data_4a1380, ro_i8(0x4842da));
           } else {
             // 0x42d7b4..0x42d7d5: push movsx byte [0x4842d5]; push [0x4a136c]; push [4*type+0x484318]; push 1; push 1
-            setGameHudButton(0x1, 0x1, ro_u32(0x484318 + this.field_0xb0 * 4), G.data_4a136c, ro_i8(0x4842d5));
+            setGameHudButton(0x1, 0x1, ro_u32(0x484318 + this.unitType * 4), G.data_4a136c, ro_i8(0x4842d5));
           }
         } else {
           clearGameHudButton(1);                      // 0x42d634..0x42d638: push 1; call sub_437760
@@ -2679,28 +2679,28 @@ export class CCharacter extends CMobileObject {
         // ---- 0x42d63d ----
         if (this.hasCommandButton(2) !== 0) {   // 0x42d63d..0x42d64b: push 2; call [vt+0x1c4]; test; jne 0x42d7df
           // 0x42d7df..0x42d800: push movsx byte [0x4842d6]; push [0x4a1370]; push [4*type+0x48434c]; push 2; push 2
-          setGameHudButton(0x2, 0x2, ro_u32(0x48434c + this.field_0xb0 * 4), G.data_4a1370, ro_i8(0x4842d6));
+          setGameHudButton(0x2, 0x2, ro_u32(0x48434c + this.unitType * 4), G.data_4a1370, ro_i8(0x4842d6));
         } else {
           clearGameHudButton(2);                      // 0x42d651..0x42d655: push 2; call sub_437760
         }
         // ---- 0x42d65a ----
         if (this.hasCommandButton(3) !== 0) {   // 0x42d65a..0x42d668: push 3; call [vt+0x1c4]; test; jne 0x42d80a
           // 0x42d80a..0x42d82b: push movsx byte [0x4842d7]; push [0x4a1374]; push [4*type+0x484380]; push 3; push 3
-          setGameHudButton(0x3, 0x3, ro_u32(0x484380 + this.field_0xb0 * 4), G.data_4a1374, ro_i8(0x4842d7));
+          setGameHudButton(0x3, 0x3, ro_u32(0x484380 + this.unitType * 4), G.data_4a1374, ro_i8(0x4842d7));
         } else {
           clearGameHudButton(3);                      // 0x42d66e..0x42d672: push 3; call sub_437760
         }
         // ---- 0x42d677 ----
         if (this.hasCommandButton(0xa) !== 0) {   // 0x42d677..0x42d685: push 0xa; call [vt+0x1c4]; test; jne 0x42d835
           // 0x42d835..0x42d856: push movsx byte [0x4842de]; push [0x4a1390]; push [4*type+0x4844ec]; push 4; push 0xa
-          setGameHudButton(0xa, 0x4, ro_u32(0x4844ec + this.field_0xb0 * 4), G.data_4a1390, ro_i8(0x4842de));
+          setGameHudButton(0xa, 0x4, ro_u32(0x4844ec + this.unitType * 4), G.data_4a1390, ro_i8(0x4842de));
         } else {
           clearGameHudButton(4);                      // 0x42d68b..0x42d68f: push 4; call sub_437760
         }
         // ---- 0x42d694 ----
         if (this.hasCommandButton(0x8) !== 0) {   // 0x42d694..0x42d6a2: push 8; call [vt+0x1c4]; test; je 0x42d6cc
           // 0x42d6a4..0x42d6c5: push movsx byte [0x4842dc]; push [0x4a1388]; push [4*type+0x484484]; push 5; push 8
-          setGameHudButton(0x8, 0x5, ro_u32(0x484484 + this.field_0xb0 * 4), G.data_4a1388, ro_i8(0x4842dc));
+          setGameHudButton(0x8, 0x5, ro_u32(0x484484 + this.unitType * 4), G.data_4a1388, ro_i8(0x4842dc));
         } else {
           clearGameHudButton(5);                      // 0x42d6cc..0x42d6d0: push 5; call sub_437760
         }
@@ -2709,7 +2709,7 @@ export class CCharacter extends CMobileObject {
         // ---- 0x42d6d7 ----
         if (this.hasCommandButton(0xb) !== 0) {   // 0x42d6d7..0x42d6e5: push 0xb; call [vt+0x1c4]; test; jne 0x42d860
           // 0x42d860..0x42d881: push movsx byte [0x4842d9]; push [0x4a137c]; push [4*type+0x4843e8]; push 0; push 0xb
-          setGameHudButton(0xb, 0, ro_u32(0x4843e8 + this.field_0xb0 * 4), G.data_4a137c, ro_i8(0x4842d9));
+          setGameHudButton(0xb, 0, ro_u32(0x4843e8 + this.unitType * 4), G.data_4a137c, ro_i8(0x4842d9));
         } else {
           clearGameHudButton(0);                      // 0x42d6eb..0x42d6ef: push 0; call sub_437760
         }
@@ -2759,7 +2759,7 @@ export class CCharacter extends CMobileObject {
       let edx: any;
       let L: any;
       // 0x42d8e8..0x42d8f1: mov ebx, [esi+0xbc]; sub ebx, 1; cmp ebx, 7; ja 0x42e249 (unsigned)
-      ebx = (this.field_0xbc - 1) | 0;
+      ebx = (this.actionState - 1) | 0;
       L = ugt(ebx, 7) ? 0x42e249 : ro_u32(0x484794 + ebx * 4); // 0x42d8fa: jmp [4*ebx + 0x484794]
       for (;;) {
         switch (L) {
@@ -2791,16 +2791,16 @@ export class CCharacter extends CMobileObject {
             var_66 = 0x1;                     // 0x42e210: mov word [ebp-0x66], 1
             L = 0x42d907; continue;           // 0x42e216: jmp 0x42d907
           case 0x42e249:
-            eax = this.field_0xbc;             // 0x42e249: mov eax, [esi+0xbc]
+            eax = this.actionState;             // 0x42e249: mov eax, [esi+0xbc]
             if (eax < 0xc) { L = 0x42d907; continue; }   // 0x42e24f..0x42e252: cmp eax, 0xc; jl 0x42d907
             if (eax >= 0x1b) { L = 0x42d907; continue; } // 0x42e258..0x42e25b: cmp eax, 0x1b; jge 0x42d907
-            eax = this.field_0x8.getLocalPlayer();  // 0x42e261..0x42e264: ecx = [esi+8]; call sub_43c184
-            if (eax === this.field_0x14) { L = 0x42e280; continue; } // 0x42e269..0x42e26c: cmp eax, [esi+0x14]; je
+            eax = this.world.getLocalPlayer();  // 0x42e261..0x42e264: ecx = [esi+8]; call sub_43c184
+            if (eax === this.owner) { L = 0x42e280; continue; } // 0x42e269..0x42e26c: cmp eax, [esi+0x14]; je
             eax = this.isDisguised();     // 0x42e26e..0x42e272: ecx = esi; call [vt+0x1d8]
             if (eax === 0) { L = 0x42dd5a; continue; }   // 0x42e278..0x42e27a: test eax, eax; je 0x42dd5a
             L = 0x42e280; continue;
           case 0x42e280:
-            ebx = this.field_0xb0;             // 0x42e280: mov ebx, [esi+0xb0]
+            ebx = this.unitType;             // 0x42e280: mov ebx, [esi+0xb0]
             // 0x42e286..0x42e28f: cmp ebx, 0xc; ja 0x42dd4f (unsigned); jmp [4*ebx + 0x484978]
             L = ugt(ebx, 0xc) ? 0x42dd4f : ro_u32(0x484978 + ebx * 4);
             continue;
@@ -2812,7 +2812,7 @@ export class CCharacter extends CMobileObject {
           case 0x42e2cd: return 0xdce;        // 0x42e2cd: mov eax, 0xdce; ret
           case 0x42e2d8: {
             // 0x42e2d8..0x42e2e9: ecx = [esi+0x28]; call [vt+0x8c]; ebx = eax; ecx = ebx; call [vt+0x170]
-            const obj = this.field_0x28.getParentBlock();
+            const obj = this.hostObject.getParentBlock();
             // edx:eax result (_abi.json sub_4209d0 returns edx:eax, §7a): 0x42e2ef: mov [ebp-0x60], eax;
             // 0x42e2f2: mov [ebp-0x5c], edx
             [var_60, var_5c] = obj.getBlockRect();
@@ -2826,11 +2826,11 @@ export class CCharacter extends CMobileObject {
             // sub_402d80, dead code (X6); the fourth vt+0x13c call 0x461f7e is on a CAIPlayer (sub_461f24, slot
             // +0x13c = sub_461e10, no push). A NULL parent faults at the vtable load in the original and throws here.
             ecx = hi16s(var_60);              // 0x42e2f5: movsx ecx, word [ebp-0x5e]
-            edx = lo16s(this.field_0x2c);      // 0x42e2f9: movsx edx, word [esi+0x2c] (G1 x)
+            edx = lo16s(this.mobileCellPos);      // 0x42e2f9: movsx edx, word [esi+0x2c] (G1 x)
             const var_54 = ecx;               // 0x42e2fd: mov [ebp-0x54], ecx
             ecx = (ecx - edx) | 0;            // 0x42e300: sub ecx, edx
             // 0x42e302..0x42e30a: movsx edx, word [ebp-0x5a]; movsx eax, word [esi+0x2e] (G1 y); sub edx, eax
-            edx = (hi16s(var_5c) - hi16s(this.field_0x2c)) | 0;
+            edx = (hi16s(var_5c) - hi16s(this.mobileCellPos)) | 0;
             if (ecx <= edx) { L = 0x42dab2; continue; } // 0x42e30c..0x42e30e: cmp ecx, edx; jle 0x42dab2
             ecx = (ecx + edx) | 0;            // 0x42e314: add ecx, edx
             eax = (var_54 - lo16s(var_60)) | 0; // 0x42e316..0x42e31d: eax = [ebp-0x54]; movsx edx, word [ebp-0x60]; sub
@@ -2840,21 +2840,21 @@ export class CCharacter extends CMobileObject {
           case 0x42e327: return 0xaee;        // 0x42e327: mov eax, 0xaee; ret
           case 0x42dafb:
             // 0x42dafb..0x42db02: cmp dword [esi+0xa4], 0; je 0x42dd4f
-            if (this.field_0xa4 === 0) { L = 0x42dd4f; continue; }
+            if (this.carriedMoney === 0) { L = 0x42dd4f; continue; }
             L = 0x42db08; continue;
           case 0x42db08: return 0x9fc;        // 0x42db08: mov eax, 0x9fc; ret
           case 0x42dd42:
             // 0x42dd42..0x42dd49: cmp dword [esi+0xa4], 0; jne 0x42db08
-            if (this.field_0xa4 !== 0) { L = 0x42db08; continue; }
+            if (this.carriedMoney !== 0) { L = 0x42db08; continue; }
             L = 0x42dd4f; continue;
           case 0x42dd4f: return 0x9fd;        // 0x42dd4f: mov eax, 0x9fd; ret
           case 0x42dd5a: {
             // 0x42dd5a..0x42dd6b: push [esi+0x14]; ecx = [esi+8]; call sub_43c184; ebx = eax; ecx = ebx; call [vt+0xe0]
             // Stack-sharing (_abi.md §8, 0x42dd6b, proven): the push at 0x42dd5a is vt+0xe0's s0.
-            const lp = this.field_0x8.getLocalPlayer();
-            eax = lp.getRelation(this.field_0x14);
+            const lp = this.world.getLocalPlayer();
+            eax = lp.getRelation(this.owner);
             if (eax !== 0x2) { L = 0x42dfcd; continue; } // 0x42dd71..0x42dd74: cmp eax, 2; jne 0x42dfcd
-            ebx = this.field_0xb0;             // 0x42dd7a: mov ebx, [esi+0xb0]
+            ebx = this.unitType;             // 0x42dd7a: mov ebx, [esi+0xb0]
             // 0x42dd80..0x42dd89: cmp ebx, 0xb; ja 0x42dfc2 (unsigned); jmp [4*ebx + 0x4848e4]
             L = ugt(ebx, 0xb) ? 0x42dfc2 : ro_u32(0x4848e4 + ebx * 4);
             continue;
@@ -2866,16 +2866,16 @@ export class CCharacter extends CMobileObject {
           case 0x42ddbc: return 0xa77;        // 0x42ddbc: mov eax, 0xa77; ret
           case 0x42ddc7: {
             // 0x42ddc7..0x42ddd8: ecx = [esi+0x28]; call [vt+0x8c]; ebx = eax; ecx = ebx; call [vt+0x170]
-            const obj = this.field_0x28.getParentBlock();
+            const obj = this.hostObject.getParentBlock();
             // edx:eax result (_abi.json sub_4209d0, §7a): 0x42ddde: mov [ebp-0x60], eax; 0x42dde1: mov [ebp-0x5c], edx
             // obj is a CCityBlock, +0x170 = sub_4209d0 (0x4209da/0x4209dd); proof at 0x42e2f2 above.
             [var_60, var_5c] = obj.getBlockRect();
             ecx = hi16s(var_60);              // 0x42dde4: movsx ecx, word [ebp-0x5e]
-            edx = lo16s(this.field_0x2c);      // 0x42dde8: movsx edx, word [esi+0x2c]
+            edx = lo16s(this.mobileCellPos);      // 0x42dde8: movsx edx, word [esi+0x2c]
             const var_48 = ecx;               // 0x42ddec: mov [ebp-0x48], ecx
             ecx = (ecx - edx) | 0;            // 0x42ddef: sub ecx, edx
             // 0x42ddf1..0x42ddf9: movsx edx, word [ebp-0x5a]; movsx eax, word [esi+0x2e]; sub edx, eax
-            edx = (hi16s(var_5c) - hi16s(this.field_0x2c)) | 0;
+            edx = (hi16s(var_5c) - hi16s(this.mobileCellPos)) | 0;
             if (ecx <= edx) { L = 0x42df65; continue; } // 0x42ddfb..0x42ddfd: cmp ecx, edx; jle 0x42df65
             ecx = (ecx + edx) | 0;            // 0x42de03: add ecx, edx
             eax = (var_48 - lo16s(var_60)) | 0; // 0x42de05..0x42de0c: eax = [ebp-0x48]; movsx edx, word [ebp-0x60]; sub
@@ -2894,16 +2894,16 @@ export class CCharacter extends CMobileObject {
           case 0x42de75: return 0xa59;        // 0x42de75: mov eax, 0xa59; ret
           case 0x42de80: {
             // 0x42de80..0x42de91: ecx = [esi+0x28]; call [vt+0x8c]; ebx = eax; ecx = ebx; call [vt+0x170]
-            const obj = this.field_0x28.getParentBlock();
+            const obj = this.hostObject.getParentBlock();
             // edx:eax result (_abi.json sub_4209d0, §7a): 0x42de97: mov [ebp-0x60], eax; 0x42de9a: mov [ebp-0x5c], edx
             // obj is a CCityBlock, +0x170 = sub_4209d0 (0x4209da/0x4209dd); proof at 0x42e2f2 above.
             [var_60, var_5c] = obj.getBlockRect();
             ecx = hi16s(var_60);              // 0x42de9d: movsx ecx, word [ebp-0x5e]
-            edx = lo16s(this.field_0x2c);      // 0x42dea1: movsx edx, word [esi+0x2c]
+            edx = lo16s(this.mobileCellPos);      // 0x42dea1: movsx edx, word [esi+0x2c]
             const var_10 = ecx;               // 0x42dea5: mov [ebp-0x10], ecx
             ecx = (ecx - edx) | 0;            // 0x42dea8: sub ecx, edx
             // 0x42deaa..0x42deb2: movsx edx, word [ebp-0x5a]; movsx eax, word [esi+0x2e]; sub edx, eax
-            edx = (hi16s(var_5c) - hi16s(this.field_0x2c)) | 0;
+            edx = (hi16s(var_5c) - hi16s(this.mobileCellPos)) | 0;
             if (ecx <= edx) { L = 0x42e075; continue; } // 0x42deb4..0x42deb6: cmp ecx, edx; jle 0x42e075
             ecx = (ecx + edx) | 0;            // 0x42debc: add ecx, edx
             eax = (var_10 - lo16s(var_60)) | 0; // 0x42debe..0x42dec5: eax = [ebp-0x10]; movsx edx, word [ebp-0x60]; sub
@@ -2918,11 +2918,11 @@ export class CCharacter extends CMobileObject {
           case 0x42df02: return 0xdd0;        // 0x42df02: mov eax, 0xdd0; ret
           case 0x42df65: {
             eax = hi16s(var_60);              // 0x42df65: movsx eax, word [ebp-0x5e]
-            ecx = lo16s(this.field_0x2c);      // 0x42df69: movsx ecx, word [esi+0x2c]
+            ecx = lo16s(this.mobileCellPos);      // 0x42df69: movsx ecx, word [esi+0x2c]
             const var_14 = eax;               // 0x42df6d: mov [ebp-0x14], eax
             eax = (eax - ecx) | 0;            // 0x42df70: sub eax, ecx
             // 0x42df72..0x42df7a: movsx ecx, word [ebp-0x5a]; movsx edx, word [esi+0x2e]; sub ecx, edx
-            ecx = (hi16s(var_5c) - hi16s(this.field_0x2c)) | 0;
+            ecx = (hi16s(var_5c) - hi16s(this.mobileCellPos)) | 0;
             eax = (eax + ecx) | 0;            // 0x42df7c: add eax, ecx
             // 0x42df7e..0x42df87: ecx = [ebp-0x14]; movsx edx, word [ebp-0x60]; sub ecx, edx; inc ecx
             ecx = (((var_14 - lo16s(var_60)) | 0) + 1) | 0;
@@ -2935,16 +2935,16 @@ export class CCharacter extends CMobileObject {
           case 0x42dfa3: return 0xab1;        // 0x42dfa3: mov eax, 0xab1; ret
           case 0x42dfae:
             // 0x42dfae..0x42dfb5: cmp dword [esi+0xa4], 0; je 0x42dfc2
-            if (this.field_0xa4 === 0) { L = 0x42dfc2; continue; }
+            if (this.carriedMoney === 0) { L = 0x42dfc2; continue; }
             L = 0x42dfb7; continue;
           case 0x42dfb7: return 0xa24;        // 0x42dfb7: mov eax, 0xa24; ret
           case 0x42dfc2: return 0xa25;        // 0x42dfc2: mov eax, 0xa25; ret
           case 0x42e1d0:
             // 0x42e1d0..0x42e1dd: cmp dword [esi+0xa4], 0; jne 0x42dfb7; jmp 0x42dfc2
-            if (this.field_0xa4 !== 0) { L = 0x42dfb7; continue; }
+            if (this.carriedMoney !== 0) { L = 0x42dfb7; continue; }
             L = 0x42dfc2; continue;
           case 0x42dfcd:
-            ebx = this.field_0xb0;             // 0x42dfcd: mov ebx, [esi+0xb0]
+            ebx = this.unitType;             // 0x42dfcd: mov ebx, [esi+0xb0]
             // 0x42dfd3..0x42dfdc: cmp ebx, 0xc; ja 0x42e0d2 (unsigned); jmp [4*ebx + 0x484944]
             L = ugt(ebx, 0xc) ? 0x42e0d2 : ro_u32(0x484944 + ebx * 4);
             continue;
@@ -2956,16 +2956,16 @@ export class CCharacter extends CMobileObject {
           case 0x42e01a: return 0xdcd;        // 0x42e01a: mov eax, 0xdcd; ret
           case 0x42e025: {
             // 0x42e025..0x42e036: ecx = [esi+0x28]; call [vt+0x8c]; ebx = eax; ecx = ebx; call [vt+0x170]
-            const obj = this.field_0x28.getParentBlock();
+            const obj = this.hostObject.getParentBlock();
             // edx:eax result (_abi.json sub_4209d0, §7a): 0x42e03c: mov [ebp-0x60], eax; 0x42e03f: mov [ebp-0x5c], edx
             // obj is a CCityBlock, +0x170 = sub_4209d0 (0x4209da/0x4209dd); proof at 0x42e2f2 above.
             [var_60, var_5c] = obj.getBlockRect();
             ecx = hi16s(var_60);              // 0x42e042: movsx ecx, word [ebp-0x5e]
-            edx = lo16s(this.field_0x2c);      // 0x42e046: movsx edx, word [esi+0x2c]
+            edx = lo16s(this.mobileCellPos);      // 0x42e046: movsx edx, word [esi+0x2c]
             const var_3c = ecx;               // 0x42e04a: mov [ebp-0x3c], ecx
             ecx = (ecx - edx) | 0;            // 0x42e04d: sub ecx, edx
             // 0x42e04f..0x42e057: movsx edx, word [ebp-0x5a]; movsx eax, word [esi+0x2e]; sub edx, eax
-            edx = (hi16s(var_5c) - hi16s(this.field_0x2c)) | 0;
+            edx = (hi16s(var_5c) - hi16s(this.mobileCellPos)) | 0;
             if (ecx <= edx) { L = 0x42e075; continue; } // 0x42e059..0x42e05b: cmp ecx, edx; jle 0x42e075
             ecx = (ecx + edx) | 0;            // 0x42e05d: add ecx, edx
             eax = (var_3c - lo16s(var_60)) | 0; // 0x42e05f..0x42e066: eax = [ebp-0x3c]; movsx edx, word [ebp-0x60]; sub
@@ -2974,11 +2974,11 @@ export class CCharacter extends CMobileObject {
           }
           case 0x42e075: {
             eax = hi16s(var_60);              // 0x42e075: movsx eax, word [ebp-0x5e]
-            ecx = lo16s(this.field_0x2c);      // 0x42e079: movsx ecx, word [esi+0x2c]
+            ecx = lo16s(this.mobileCellPos);      // 0x42e079: movsx ecx, word [esi+0x2c]
             const var_4 = eax;                // 0x42e07d: mov [ebp-0x4], eax
             eax = (eax - ecx) | 0;            // 0x42e080: sub eax, ecx
             // 0x42e082..0x42e08a: movsx ecx, word [ebp-0x5a]; movsx edx, word [esi+0x2e]; sub ecx, edx
-            ecx = (hi16s(var_5c) - hi16s(this.field_0x2c)) | 0;
+            ecx = (hi16s(var_5c) - hi16s(this.mobileCellPos)) | 0;
             eax = (eax + ecx) | 0;            // 0x42e08c: add eax, ecx
             // 0x42e08e..0x42e097: ecx = [ebp-0x4]; movsx edx, word [ebp-0x60]; sub ecx, edx; inc ecx
             ecx = (((var_4 - lo16s(var_60)) | 0) + 1) | 0;
@@ -2991,27 +2991,27 @@ export class CCharacter extends CMobileObject {
           case 0x42e0b3: return 0xab0;        // 0x42e0b3: mov eax, 0xab0; ret
           case 0x42e0be:
             // 0x42e0be..0x42e0c5: cmp dword [esi+0xa4], 0; je 0x42e0d2
-            if (this.field_0xa4 === 0) { L = 0x42e0d2; continue; }
+            if (this.carriedMoney === 0) { L = 0x42e0d2; continue; }
             L = 0x42e0c7; continue;
           case 0x42e0c7: return 0xa00;        // 0x42e0c7: mov eax, 0xa00; ret
           case 0x42e0d2: return 0xa01;        // 0x42e0d2: mov eax, 0xa01; ret
           case 0x42e1e2:
             // 0x42e1e2..0x42e1ef: cmp dword [esi+0xa4], 0; jne 0x42e0c7; jmp 0x42e0d2
-            if (this.field_0xa4 !== 0) { L = 0x42e0c7; continue; }
+            if (this.carriedMoney !== 0) { L = 0x42e0c7; continue; }
             L = 0x42e0d2; continue;
 
           // ---- 0x42d907: states other than 0xc..0x1a ----
           case 0x42d907:
             // 0x42d907..0x42d90e: cmp dword [esi+0xa8], 0; jne 0x42da67
-            if (this.field_0xa8 !== 0) { L = 0x42da67; continue; }
+            if (this.currentCommand !== 0) { L = 0x42da67; continue; }
             if (var_66 !== 0) { L = 0x42da67; continue; } // 0x42d914..0x42d919: cmp word [ebp-0x66], 0; jne 0x42da67
-            eax = this.field_0x8.getLocalPlayer();  // 0x42d91f..0x42d922: ecx = [esi+8]; call sub_43c184
-            if (eax === this.field_0x14) { L = 0x42d93e; continue; } // 0x42d927..0x42d92a: cmp eax, [esi+0x14]; je
+            eax = this.world.getLocalPlayer();  // 0x42d91f..0x42d922: ecx = [esi+8]; call sub_43c184
+            if (eax === this.owner) { L = 0x42d93e; continue; } // 0x42d927..0x42d92a: cmp eax, [esi+0x14]; je
             eax = this.isDisguised();     // 0x42d92c..0x42d930: ecx = esi; call [vt+0x1d8]
             if (eax === 0) { L = 0x42da11; continue; }   // 0x42d936..0x42d938: test eax, eax; je 0x42da11
             L = 0x42d93e; continue;
           case 0x42d93e:
-            ebx = this.field_0xb0;             // 0x42d93e: mov ebx, [esi+0xb0]
+            ebx = this.unitType;             // 0x42d93e: mov ebx, [esi+0xb0]
             // 0x42d944..0x42d94d: cmp ebx, 0xc; ja 0x42da06 (unsigned); jmp [4*ebx + 0x4847b4]
             L = ugt(ebx, 0xc) ? 0x42da06 : ro_u32(0x4847b4 + ebx * 4);
             continue;
@@ -3022,16 +3022,16 @@ export class CCharacter extends CMobileObject {
           case 0x42d980: return 0xdcf;        // 0x42d980: mov eax, 0xdcf; ret
           case 0x42d98b: {
             // 0x42d98b..0x42d99c: ecx = [esi+0x28]; call [vt+0x8c]; ebx = eax; ecx = ebx; call [vt+0x170]
-            const obj = this.field_0x28.getParentBlock();
+            const obj = this.hostObject.getParentBlock();
             // edx:eax result (_abi.json sub_4209d0, §7a): 0x42d9a2: mov [ebp-0x60], eax; 0x42d9a5: mov [ebp-0x5c], edx
             // obj is a CCityBlock, +0x170 = sub_4209d0 (0x4209da/0x4209dd); proof at 0x42e2f2 above.
             [var_60, var_5c] = obj.getBlockRect();
             ecx = hi16s(var_60);              // 0x42d9a8: movsx ecx, word [ebp-0x5e]
-            edx = lo16s(this.field_0x2c);      // 0x42d9ac: movsx edx, word [esi+0x2c]
+            edx = lo16s(this.mobileCellPos);      // 0x42d9ac: movsx edx, word [esi+0x2c]
             const var_30 = ecx;               // 0x42d9b0: mov [ebp-0x30], ecx
             ecx = (ecx - edx) | 0;            // 0x42d9b3: sub ecx, edx
             // 0x42d9b5..0x42d9bd: movsx edx, word [ebp-0x5a]; movsx eax, word [esi+0x2e]; sub edx, eax
-            edx = (hi16s(var_5c) - hi16s(this.field_0x2c)) | 0;
+            edx = (hi16s(var_5c) - hi16s(this.mobileCellPos)) | 0;
             if (ecx <= edx) { L = 0x42dab2; continue; } // 0x42d9bf..0x42d9c1: cmp ecx, edx; jle 0x42dab2
             ecx = (ecx + edx) | 0;            // 0x42d9c7: add ecx, edx
             eax = (var_30 - lo16s(var_60)) | 0; // 0x42d9c9..0x42d9d0: eax = [ebp-0x30]; movsx edx, word [ebp-0x60]; sub
@@ -3046,17 +3046,17 @@ export class CCharacter extends CMobileObject {
           case 0x42da11: {
             // 0x42da11..0x42da22: push [esi+0x14]; ecx = [esi+8]; call sub_43c184; ebx = eax; ecx = ebx; call [vt+0xe0]
             // Stack-sharing (_abi.md §8, 0x42da22, proven): the push at 0x42da11 is vt+0xe0's s0.
-            const lp = this.field_0x8.getLocalPlayer();
-            eax = lp.getRelation(this.field_0x14);
+            const lp = this.world.getLocalPlayer();
+            eax = lp.getRelation(this.owner);
             if (eax !== 0x2) { L = 0x42da4a; continue; } // 0x42da28..0x42da2b: cmp eax, 2; jne 0x42da4a
-            ebx = this.field_0xb0;             // 0x42da2d: mov ebx, [esi+0xb0]
+            ebx = this.unitType;             // 0x42da2d: mov ebx, [esi+0xb0]
             // 0x42da33..0x42da38: cmp ebx, 0xc; ja 0x42da3f (unsigned); jmp [4*ebx + 0x4847e8]
             L = ugt(ebx, 0xc) ? 0x42da3f : ro_u32(0x4847e8 + ebx * 4);
             continue;
           }
           case 0x42da3f: return 0xa30;        // 0x42da3f: mov eax, 0xa30; ret
           case 0x42da4a:
-            ebx = this.field_0xb0;             // 0x42da4a: mov ebx, [esi+0xb0]
+            ebx = this.unitType;             // 0x42da4a: mov ebx, [esi+0xb0]
             // 0x42da50..0x42da55: cmp ebx, 0xc; ja 0x42da5c (unsigned); jmp [4*ebx + 0x48481c]
             L = ugt(ebx, 0xc) ? 0x42da5c : ro_u32(0x48481c + ebx * 4);
             continue;
@@ -3067,16 +3067,16 @@ export class CCharacter extends CMobileObject {
           case 0x42e0fe: return 0xa5a;        // 0x42e0fe: mov eax, 0xa5a; ret
           case 0x42e109: {
             // 0x42e109..0x42e11a: ecx = [esi+0x28]; call [vt+0x8c]; ebx = eax; ecx = ebx; call [vt+0x170]
-            const obj = this.field_0x28.getParentBlock();
+            const obj = this.hostObject.getParentBlock();
             // edx:eax result (_abi.json sub_4209d0, §7a): 0x42e120: mov [ebp-0x60], eax; 0x42e123: mov [ebp-0x5c], edx
             // obj is a CCityBlock, +0x170 = sub_4209d0 (0x4209da/0x4209dd); proof at 0x42e2f2 above.
             [var_60, var_5c] = obj.getBlockRect();
             ecx = hi16s(var_60);              // 0x42e126: movsx ecx, word [ebp-0x5e]
-            edx = lo16s(this.field_0x2c);      // 0x42e12a: movsx edx, word [esi+0x2c]
+            edx = lo16s(this.mobileCellPos);      // 0x42e12a: movsx edx, word [esi+0x2c]
             const var_20 = ecx;               // 0x42e12e: mov [ebp-0x20], ecx
             ecx = (ecx - edx) | 0;            // 0x42e131: sub ecx, edx
             // 0x42e133..0x42e13b: movsx edx, word [ebp-0x5a]; movsx eax, word [esi+0x2e]; sub edx, eax
-            edx = (hi16s(var_5c) - hi16s(this.field_0x2c)) | 0;
+            edx = (hi16s(var_5c) - hi16s(this.mobileCellPos)) | 0;
             if (ecx <= edx) { L = 0x42df65; continue; } // 0x42e13d..0x42e13f: cmp ecx, edx; jle 0x42df65
             ecx = (ecx + edx) | 0;            // 0x42e145: add ecx, edx
             eax = (var_20 - lo16s(var_60)) | 0; // 0x42e147..0x42e14e: eax = [ebp-0x20]; movsx edx, word [ebp-0x60]; sub
@@ -3085,11 +3085,11 @@ export class CCharacter extends CMobileObject {
           }
           case 0x42dab2: {
             eax = hi16s(var_60);              // 0x42dab2: movsx eax, word [ebp-0x5e]
-            ecx = lo16s(this.field_0x2c);      // 0x42dab6: movsx ecx, word [esi+0x2c]
+            ecx = lo16s(this.mobileCellPos);      // 0x42dab6: movsx ecx, word [esi+0x2c]
             const var_24 = eax;               // 0x42daba: mov [ebp-0x24], eax
             eax = (eax - ecx) | 0;            // 0x42dabd: sub eax, ecx
             // 0x42dabf..0x42dac7: movsx ecx, word [ebp-0x5a]; movsx edx, word [esi+0x2e]; sub ecx, edx
-            ecx = (hi16s(var_5c) - hi16s(this.field_0x2c)) | 0;
+            ecx = (hi16s(var_5c) - hi16s(this.mobileCellPos)) | 0;
             eax = (eax + ecx) | 0;            // 0x42dac9: add eax, ecx
             // 0x42dacb..0x42dad4: ecx = [ebp-0x24]; movsx edx, word [ebp-0x60]; sub ecx, edx; inc ecx
             ecx = (((var_24 - lo16s(var_60)) | 0) + 1) | 0;
@@ -3103,14 +3103,14 @@ export class CCharacter extends CMobileObject {
 
           // ---- 0x42da67: has an order (+0xa8) or var_66 set ----
           case 0x42da67:
-            eax = this.field_0x8.getLocalPlayer();  // 0x42da67..0x42da6a: ecx = [esi+8]; call sub_43c184
-            if (eax === this.field_0x14) { L = 0x42da86; continue; } // 0x42da6f..0x42da72: cmp eax, [esi+0x14]; je
+            eax = this.world.getLocalPlayer();  // 0x42da67..0x42da6a: ecx = [esi+8]; call sub_43c184
+            if (eax === this.owner) { L = 0x42da86; continue; } // 0x42da6f..0x42da72: cmp eax, [esi+0x14]; je
             eax = this.isDisguised();     // 0x42da74..0x42da78: ecx = esi; call [vt+0x1d8]
             if (eax === 0) { L = 0x42e332; continue; }   // 0x42da7e..0x42da80: test eax, eax; je 0x42e332
             L = 0x42da86; continue;
           case 0x42da86:
             if (var_66 !== 0) { L = 0x42df0d; continue; } // 0x42da86..0x42da8b: cmp word [ebp-0x66], 0; jne 0x42df0d
-            ebx = this.field_0xb0;             // 0x42da91: mov ebx, [esi+0xb0]
+            ebx = this.unitType;             // 0x42da91: mov ebx, [esi+0xb0]
             // 0x42da97..0x42da9c: cmp ebx, 0xc; ja 0x42daa3 (unsigned); jmp [4*ebx + 0x484850]
             L = ugt(ebx, 0xc) ? 0x42daa3 : ro_u32(0x484850 + ebx * 4);
             continue;
@@ -3139,7 +3139,7 @@ export class CCharacter extends CMobileObject {
             L = 0x42daa8; continue;
           case 0x42db43:
             // 0x42db43..0x42db4a: cmp dword [esi+0xa4], 0; je 0x42e180
-            if (this.field_0xa4 === 0) { L = 0x42e180; continue; }
+            if (this.carriedMoney === 0) { L = 0x42e180; continue; }
             L = 0x42db50; continue;
           case 0x42db50:
             var_68 = ((var_68 + 0x9d4) << 16) >> 16; // 0x42db50: add word [ebp-0x68], 0x9d4
@@ -3155,13 +3155,13 @@ export class CCharacter extends CMobileObject {
             L = 0x42daa8; continue;
           case 0x42e173:
             // 0x42e173..0x42e17a: cmp dword [esi+0xa4], 0; jne 0x42db50
-            if (this.field_0xa4 !== 0) { L = 0x42db50; continue; }
+            if (this.carriedMoney !== 0) { L = 0x42db50; continue; }
             L = 0x42e180; continue;
           case 0x42e180:
             var_68 = ((var_68 + 0x9f4) << 16) >> 16; // 0x42e180: add word [ebp-0x68], 0x9f4
             L = 0x42daa8; continue;
           case 0x42df0d:
-            ebx = this.field_0xb0;             // 0x42df0d: mov ebx, [esi+0xb0]
+            ebx = this.unitType;             // 0x42df0d: mov ebx, [esi+0xb0]
             // 0x42df13..0x42df1c: cmp ebx, 0xb; ja 0x42daa3 (unsigned); jmp [4*ebx + 0x484914]
             L = ugt(ebx, 0xb) ? 0x42daa3 : ro_u32(0x484914 + ebx * 4);
             continue;
@@ -3188,13 +3188,13 @@ export class CCharacter extends CMobileObject {
           case 0x42e332: {
             // 0x42e332..0x42e343: push [esi+0x14]; ecx = [esi+8]; call sub_43c184; ebx = eax; ecx = ebx; call [vt+0xe0]
             // Stack-sharing (_abi.md §8, 0x42e343, proven): the push at 0x42e332 is vt+0xe0's s0.
-            const lp = this.field_0x8.getLocalPlayer();
-            eax = lp.getRelation(this.field_0x14);
+            const lp = this.world.getLocalPlayer();
+            eax = lp.getRelation(this.owner);
             if (eax === 0x2) {                // 0x42e349..0x42e34c: cmp eax, 2; jne 0x42e354
               var_64 = 0x1;                   // 0x42e34e: mov word [ebp-0x64], 1
             }
             if (var_66 !== 0) { L = 0x42db66; continue; } // 0x42e354..0x42e359: cmp word [ebp-0x66], 0; jne 0x42db66
-            ebx = this.field_0xb0;             // 0x42e35f: mov ebx, [esi+0xb0]
+            ebx = this.unitType;             // 0x42e35f: mov ebx, [esi+0xb0]
             // 0x42e365..0x42e36e: cmp ebx, 0xc; ja 0x42dd2c (unsigned); jmp [4*ebx + 0x4849ac]
             L = ugt(ebx, 0xc) ? 0x42dd2c : ro_u32(0x4849ac + ebx * 4);
             continue;
@@ -3247,7 +3247,7 @@ export class CCharacter extends CMobileObject {
             L = 0x42daa8; continue;
           case 0x42e1b1:
             // 0x42e1b1..0x42e1b8: cmp dword [esi+0xa4], 0; jne 0x42e1a1
-            if (this.field_0xa4 !== 0) { L = 0x42e1a1; continue; }
+            if (this.carriedMoney !== 0) { L = 0x42e1a1; continue; }
             if (var_64 === 0) { L = 0x42dcc6; continue; } // 0x42e1ba..0x42e1bf: cmp word [ebp-0x64], 0; je 0x42dcc6
             L = 0x42e1c5; continue;
           case 0x42e1a1:
@@ -3259,7 +3259,7 @@ export class CCharacter extends CMobileObject {
             L = 0x42daa8; continue;
           case 0x42dcae:
             // 0x42dcae..0x42dcb5: cmp dword [esi+0xa4], 0; jne 0x42e1a1
-            if (this.field_0xa4 !== 0) { L = 0x42e1a1; continue; }
+            if (this.carriedMoney !== 0) { L = 0x42e1a1; continue; }
             if (var_64 !== 0) { L = 0x42e1c5; continue; } // 0x42dcbb..0x42dcc0: cmp word [ebp-0x64], 0; jne 0x42e1c5
             L = 0x42dcc6; continue;
           case 0x42dcc6:
@@ -3299,7 +3299,7 @@ export class CCharacter extends CMobileObject {
             L = 0x42daa8; continue;
           case 0x42db66:
             if (var_64 === 0) { L = 0x42dbc5; continue; } // 0x42db66..0x42db6b: cmp word [ebp-0x64], 0; je 0x42dbc5
-            ebx = this.field_0xb0;             // 0x42db6d: mov ebx, [esi+0xb0]
+            ebx = this.unitType;             // 0x42db6d: mov ebx, [esi+0xb0]
             // 0x42db73..0x42db7c: cmp ebx, 0xb; ja 0x42dd37 (unsigned); jmp [4*ebx + 0x484884]
             L = ugt(ebx, 0xb) ? 0x42dd37 : ro_u32(0x484884 + ebx * 4);
             continue;
@@ -3322,7 +3322,7 @@ export class CCharacter extends CMobileObject {
             var_68 = ((var_68 + 0xabc) << 16) >> 16; // 0x42dbba: add word [ebp-0x68], 0xabc
             L = 0x42daa8; continue;
           case 0x42dbc5:
-            ebx = this.field_0xb0;             // 0x42dbc5: mov ebx, [esi+0xb0]
+            ebx = this.unitType;             // 0x42dbc5: mov ebx, [esi+0xb0]
             // 0x42dbcb..0x42dbd0: cmp ebx, 0xb; ja 0x42dc19 (unsigned); jmp [4*ebx + 0x4848b4]
             L = ugt(ebx, 0xb) ? 0x42dc19 : ro_u32(0x4848b4 + ebx * 4);
             continue;
@@ -3354,23 +3354,23 @@ export class CCharacter extends CMobileObject {
     // Port of sub_42e385 — PseudoC-result/sub_42e385.c; ghidra fcn.0042e385.c (absent); disasm 0x42e385
     // vtable slot +0xe8 (vision radius); thiscall (this in edx after 0x42e38b), plain `ret`.
     getVisionRadius(): any {
-      let eax: any = this.field_0xbc;               // 0x42e38d: mov eax, [edx+0xbc]
+      let eax: any = this.actionState;               // 0x42e38d: mov eax, [edx+0xbc]
       // 0x42e393..0x42e3a5: cmp eax, 1/3/4 → je 0x42e3a7; cmp eax, 2; jne 0x42e3bb
       if (eax === 0x1 || eax === 0x3 || eax === 0x4 || eax === 0x2) {
-        eax = Math.imul(this.field_0xb0, 0x34); // 0x42e3a7..0x42e3ad: mov eax, [edx+0xb0]; imul eax, eax, 0x34
+        eax = Math.imul(this.unitType, 0x34); // 0x42e3a7..0x42e3ad: mov eax, [edx+0xb0]; imul eax, eax, 0x34
         // 0x42e3b0: mov ax, word [eax+0x48405c] (only ax written; upper half = upper half of type*0x34)
         return ((eax & 0xffff0000) | ro_u16(0x48405c + eax)) | 0;
       }
-      if (this.field_0xbc < 0xc) {             // 0x42e3bb..0x42e3c2: cmp dword [edx+0xbc], 0xc; jge 0x42e3d8 (signed)
-        eax = Math.imul(this.field_0xb0, 0x34); // 0x42e3c4..0x42e3ca: mov eax, [edx+0xb0]; imul eax, eax, 0x34
+      if (this.actionState < 0xc) {             // 0x42e3bb..0x42e3c2: cmp dword [edx+0xbc], 0xc; jge 0x42e3d8 (signed)
+        eax = Math.imul(this.unitType, 0x34); // 0x42e3c4..0x42e3ca: mov eax, [edx+0xb0]; imul eax, eax, 0x34
         // 0x42e3cd: mov ax, word [eax+0x48405a] (only ax written)
         return ((eax & 0xffff0000) | ro_u16(0x48405a + eax)) | 0;
       }
       let st: any = fromDouble(ro_f32(0x4849e0));  // 0x42e3d8: fld dword [0x4849e0] (27.0)
-      const st_bc = fromInt32(this.field_0xbc); // 0x42e3de: fild dword [edx+0xbc]
+      const st_bc = fromInt32(this.actionState); // 0x42e3de: fild dword [edx+0xbc]
       st = sub(st, st_bc);                    // 0x42e3e4: fsubp st(1), st (DE E9: st1 = st1 - st0)
       st = div(st, fromDouble(ro_f32(0x4849e4))); // 0x42e3e6: fdiv dword [0x4849e4] (15.0)
-      eax = Math.imul(this.field_0xb0, 0x34);  // 0x42e3ec..0x42e3f2: mov eax, [edx+0xb0]; imul eax, eax, 0x34
+      eax = Math.imul(this.unitType, 0x34);  // 0x42e3ec..0x42e3f2: mov eax, [edx+0xb0]; imul eax, eax, 0x34
       const var_8 = ro_i16(0x48405a + eax);   // 0x42e3f5..0x42e3fc: movsx eax, word [eax+0x48405a]; mov [ebp-8], eax
       st = mul(st, fromInt32(var_8));         // 0x42e3ff..0x42e402: fild dword [ebp-8]; fmulp st(1), st
       eax = crtFtoUint16(st);                   // 0x42e404: call sub_469eda (fistp word, movzx eax)
@@ -3386,7 +3386,7 @@ export class CCharacter extends CMobileObject {
     // _abi.json caller_use: ax (both direct callers in sub_42a150 cwde the result).
     /** Returns the larger of the two per-type vision radii (0x48405a/0x48405c). */
     getMaxVisionRadius(): any {
-      let eax: any = Math.imul(this.field_0xb0, 0x34); // 0x42e425..0x42e42b: mov eax, [edx+0xb0]; imul eax, eax, 0x34
+      let eax: any = Math.imul(this.unitType, 0x34); // 0x42e425..0x42e42b: mov eax, [edx+0xb0]; imul eax, eax, 0x34
       const cx = ro_i16(0x48405c + eax);      // 0x42e42e: mov cx, word [eax+0x48405c]
       if (cx > ro_i16(0x48405a + eax)) {      // 0x42e435..0x42e43c: cmp cx, word [eax+0x48405a]; jle 0x42e442 (signed 16)
         // 0x42e43e: mov eax, ecx
@@ -3394,7 +3394,7 @@ export class CCharacter extends CMobileObject {
         // only the 16-bit value is returned (callers use ax).
         return cx & 0xffff;
       }
-      eax = Math.imul(this.field_0xb0, 0x34);  // 0x42e442..0x42e448: mov eax, [edx+0xb0]; imul eax, eax, 0x34
+      eax = Math.imul(this.unitType, 0x34);  // 0x42e442..0x42e448: mov eax, [edx+0xb0]; imul eax, eax, 0x34
       // 0x42e44b: mov ax, word [eax+0x48405a] (only ax written; upper half = upper half of type*0x34)
       return ((eax & 0xffff0000) | ro_u16(0x48405a + eax)) | 0;
     }
@@ -3405,7 +3405,7 @@ export class CCharacter extends CMobileObject {
     isUnderAttack(): any {
       const var_8 = zeroInit({}, 'CPtr');     // [ebp-0x8] stack CPtr (decision X2 / X3)
       const var_4 = zeroInit({}, 'CPtr');     // [ebp-0x4] stack CPtr
-      const eax = this.field_0xbc;             // 0x42e45d: mov eax, [ebx+0xbc]
+      const eax = this.actionState;             // 0x42e45d: mov eax, [ebx+0xbc]
       // 0x42e463..0x42e475: cmp eax, 5/6/7/8; je 0x42e4b0
       if (eax === 0x5 || eax === 0x6 || eax === 0x7 || eax === 0x8) {
         return 0x1;                           // 0x42e4b0: mov eax, 1
@@ -3413,10 +3413,10 @@ export class CCharacter extends CMobileObject {
       // 0x42e477..0x42e480: call sub_416790; push eax; lea ecx,[ebp-8]; call sub_402cb0 (ret 4)
       const p_8 = var_8.setValue(getBaseTimeInterval());
       // 0x42e485..0x42e492: push dword [eax]; push dword [ebx+0xcc]; call sub_402d20; add esp, 8
-      const eax_d = addGameTime(this.field_0xcc.field_0x0, p_8.field_0x0);
+      const eax_d = addGameTime(this.lastHitTime.field_0x0, p_8.field_0x0);
       // 0x42e495: push eax (saved, popped at 0x42e4ab)
       // 0x42e496..0x42e49d: lea ecx,[ebp-4]; push ecx; ecx = [ebx+8]; call sub_43c150 (ret 4)
-      const p_4 = this.field_0x8.copyGameTimeTo(var_4);
+      const p_4 = this.world.copyGameTimeTo(var_4);
       const ecx = p_4.getValue();            // 0x42e4a2..0x42e4a9: mov ecx, eax; call sub_403430; mov ecx, eax
       // 0x42e4ab: pop eax
       if (ult(eax_d, ecx)) {                  // 0x42e4ac..0x42e4ae: cmp eax, ecx; jb 0x42e4ba (unsigned)
@@ -3429,13 +3429,13 @@ export class CCharacter extends CMobileObject {
     // vtable slot +0x1a0 (die/remove); thiscall (this), plain `ret`; returns sub_43ab50's eax.
     /** Zeroes HP, notifies current command, posts event 8, removes unit from world. */
     arrest(): any {
-      this.field_0x20 = 0;                     // 0x42e4c7: mov word [ebx+0x20], 0
-      const eax = this.field_0xa8;             // 0x42e4cd: mov eax, [ebx+0xa8]
+      this.hitPoints = 0;                     // 0x42e4c7: mov word [ebx+0x20], 0
+      const eax = this.currentCommand;             // 0x42e4cd: mov eax, [ebx+0xa8]
       if (eax) {                              // 0x42e4d3..0x42e4d5: test eax, eax; je 0x42e4de
         eax.cancelCommand();                // 0x42e4d7..0x42e4db: ecx = eax; call [vt+0x7c]
       }
       this.notifyChange(0x8);             // 0x42e4de..0x42e4e4: push 8; ecx = ebx; call [vt+0x30]
-      return this.field_0x8.unregisterObject(this);  // 0x42e4e7..0x42e4eb: push ebx; ecx = [ebx+8]; call sub_43ab50 (ret 4)
+      return this.world.unregisterObject(this);  // 0x42e4e7..0x42e4eb: push ebx; ecx = [ebx+8]; call sub_43ab50 (ret 4)
     }
 
     // Port of sub_42e4f3 — PseudoC-result/sub_42e4f3.c; ghidra fcn.0042e4f3.c (absent); disasm 0x42e4f3
@@ -3443,7 +3443,7 @@ export class CCharacter extends CMobileObject {
     /** Per-type flag (word 0x484060); gates attacking while riding in a car. */
     canFireFromCar(): any {
       // 0x42e4fa..0x42e503: mov eax, [ebp-4]; mov eax, [eax+0xb0]; imul eax, eax, 0x34
-      const eax = Math.imul(this.field_0xb0, 0x34);
+      const eax = Math.imul(this.unitType, 0x34);
       // 0x42e506: mov ax, word [eax+0x484060] (only ax written; upper half = upper half of type*0x34)
       return ((eax & 0xffff0000) | ro_u16(0x484060 + eax)) | 0;
     }
@@ -3453,18 +3453,18 @@ export class CCharacter extends CMobileObject {
     // ret 0xc. s0/s1 are refs (mem.js ref/localRef) written through .set.
     getDrawOffset(outDx: any, outDy: any, flag: any): any {
       // 0x42e523..0x42e52a: movsx ecx, word [this+0x34]; imul eax, ecx, 0x14; push eax (saved)
-      let eax: any = Math.imul(this.field_0x34, 0x14);
+      let eax: any = Math.imul(this.stepCountdown, 0x14);
       let ecx: any = getAppTicksPerSecond();                 // 0x42e52e..0x42e533: call sub_408b92; mov ecx, eax
       // 0x42e535..0x42e539: pop eax; cdq; idiv ecx; mov [ebp-8], eax (signed quotient)
       const var_8 = idiv32(eax, ecx, 0x42e537);
       // 0x42e53c..0x42e548: movsx eax, word [this+0x34]; lea eax,[eax+4*eax]; add eax, eax; push eax (saved)
-      eax = Math.imul(this.field_0x34, 0xa);
+      eax = Math.imul(this.stepCountdown, 0xa);
       ecx = getAppTicksPerSecond();                     // 0x42e549..0x42e54e: call sub_408b92; mov ecx, eax
       // 0x42e550..0x42e554: pop eax; cdq; idiv ecx; mov [ebp-4], eax (signed quotient)
       const var_4 = idiv32(eax, ecx, 0x42e552);
       eax = var_4;                            // eax still holds the quotient (used at 0x42e5d8)
       // 0x42e557..0x42e566: mov ebx, [this+0xbc]; sub ebx, 1; cmp ebx, 3; ja 0x42e5ee (unsigned)
-      const ebx = (this.field_0xbc - 1) | 0;
+      const ebx = (this.actionState - 1) | 0;
       const tgt = ugt(ebx, 3) ? 0x42e5ee : ro_u32(0x4849e8 + ebx * 4); // 0x42e56c: jmp [4*ebx + 0x4849e8]
       switch (tgt) {
         case 0x42e573:
@@ -3522,17 +3522,17 @@ export class CCharacter extends CMobileObject {
     // Port of sub_42e610 — PseudoC-result/sub_42e610.c; ghidra fcn.0042e610.c (absent); disasm 0x42e610
     // vtable slot +0x158 (movement/animation class of the state); thiscall (this), plain `ret`.
     getAnimationKind(): any {
-      const ebx = this.field_0xbc;             // 0x42e614: mov ebx, [ecx+0xbc]
+      const ebx = this.actionState;             // 0x42e614: mov ebx, [ecx+0xbc]
       // 0x42e61a..0x42e61f: cmp ebx, 8; ja 0x42e633 (unsigned); jmp [4*ebx + 0x4849f8]
       let tgt: any = ugt(ebx, 0x8) ? 0x42e633 : ro_u32(0x4849f8 + ebx * 4);
       if (tgt === 0x42e633) {
-        const eax = this.field_0xbc;           // 0x42e633: mov eax, [ecx+0xbc]
+        const eax = this.actionState;           // 0x42e633: mov eax, [ecx+0xbc]
         // 0x42e639..0x42e641: cmp eax, 0xc; jl 0x42e64b; cmp eax, 0x1b; jge 0x42e64b
         if (eax >= 0xc && eax < 0x1b) {
           return 0x3;                         // 0x42e643: mov eax, 3
         }
         // ---- 0x42e64b ----
-        if (this.field_0xa8 !== 0) {           // 0x42e64b..0x42e652: cmp dword [ecx+0xa8], 0; jne 0x42e626
+        if (this.currentCommand !== 0) {           // 0x42e64b..0x42e652: cmp dword [ecx+0xa8], 0; jne 0x42e626
           tgt = 0x42e626;
         } else {
           tgt = 0x42e654;
@@ -3554,8 +3554,8 @@ export class CCharacter extends CMobileObject {
     // vtable slot +0x150 (animation tick); thiscall (this, s0 = tile set object (ecx of sub_437910), s1 = flag), ret 8.
     // Includes the jump-table case body 0x42e712 (PseudoC fragment sub_42e712). _abi.json returns: none.
     advanceAnimation(tileSet: any, force: any): any {
-      if (this.field_0x34 > 0) {               // 0x42e66b..0x42e670: cmp word [esi+0x34], 0; jle 0x42e676 (signed)
-        this.field_0x34 = ((this.field_0x34 - 1) << 16) >> 16; // 0x42e672: dec word [esi+0x34]
+      if (this.stepCountdown > 0) {               // 0x42e66b..0x42e670: cmp word [esi+0x34], 0; jle 0x42e676 (signed)
+        this.stepCountdown = ((this.stepCountdown - 1) << 16) >> 16; // 0x42e672: dec word [esi+0x34]
       }
       const edi = lo16s(this.getSpriteId()); // 0x42e676..0x42e67f: call [vt+0x68]; mov edi, eax; movsx edi, di
       const ebx = lo16s(this.getAnimationKind()); // 0x42e682..0x42e68e: call [vt+0x158]; mov ebx, eax; movsx ebx, bx
@@ -3566,62 +3566,62 @@ export class CCharacter extends CMobileObject {
       for (;;) {
         switch (L) {
           case 0x42e6a1:
-            this.field_0xdc = 0;               // 0x42e6a1: mov word [esi+0xdc], 0
+            this.idleFidgetCount = 0;               // 0x42e6a1: mov word [esi+0xdc], 0
             eax = tileSet.getTileFrameCount(edi);      // 0x42e6aa..0x42e6ae: push edi; ecx = [ebp+8]; call sub_437910 (ret 4)
-            if (eax > this.field_0x38) { L = 0x42e73c; continue; } // 0x42e6b3..0x42e6b6: cmp eax, [esi+0x38]; jg (signed)
+            if (eax > this.animFrame) { L = 0x42e73c; continue; } // 0x42e6b3..0x42e6b6: cmp eax, [esi+0x38]; jg (signed)
             L = 0x42e722; continue;           // 0x42e6bc: jmp 0x42e722
           case 0x42e6be: {
             eax = 0;                          // 0x42e6be: xor eax, eax
-            this.field_0xdc = (eax << 16) >> 16; // 0x42e6c0: mov word [esi+0xdc], ax
+            this.idleFidgetCount = (eax << 16) >> 16; // 0x42e6c0: mov word [esi+0xdc], ax
             eax = getAppTicksPerSecond();               // 0x42e6c7: call sub_408b92
-            if (eax <= this.field_0x38) { L = 0x42e722; continue; } // 0x42e6cc..0x42e6cf: cmp eax, [esi+0x38]; jle
+            if (eax <= this.animFrame) { L = 0x42e722; continue; } // 0x42e6cc..0x42e6cf: cmp eax, [esi+0x38]; jle
             eax = this.getFireInterval();     // 0x42e6d1..0x42e6d5: ecx = esi; call [vt+0x1b4]
             // 0x42e6db..0x42e6e2: cmp ax, word [esi+0xca]; jg 0x42e722 (signed 16)
-            if (lo16s(eax) > this.field_0xca) { L = 0x42e722; continue; }
+            if (lo16s(eax) > this.fireAnimCounter) { L = 0x42e722; continue; }
             eax = getAppTicksPerSecond();               // 0x42e6e4: call sub_408b92
-            ecx = (this.field_0x38 + 1) | 0;   // 0x42e6e9..0x42e6ec: mov ecx, [esi+0x38]; inc ecx
+            ecx = (this.animFrame + 1) | 0;   // 0x42e6e9..0x42e6ec: mov ecx, [esi+0x38]; inc ecx
             if (eax === ecx) {                // 0x42e6ed..0x42e6ef: cmp eax, ecx; jne 0x42e6fa
-              this.field_0xca = 0;             // 0x42e6f1: mov word [esi+0xca], 0
+              this.fireAnimCounter = 0;             // 0x42e6f1: mov word [esi+0xca], 0
             }
-            const t = (this.field_0x38 + 1) | 0; // 0x42e6fa..0x42e6fe: mov eax, [esi+0x38]; inc eax; push eax (saved)
+            const t = (this.animFrame + 1) | 0; // 0x42e6fa..0x42e6fe: mov eax, [esi+0x38]; inc eax; push eax (saved)
             ecx = getAppTicksPerSecond();               // 0x42e6ff..0x42e704: call sub_408b92; mov ecx, eax
             // 0x42e706..0x42e70a: pop eax; cdq; idiv ecx; mov [esi+0x38], edx (signed remainder)
-            this.field_0x38 = irem32(t, ecx, 0x42e708);
+            this.animFrame = irem32(t, ecx, 0x42e708);
             L = 0x42e7bf; continue;           // 0x42e70d: jmp 0x42e7bf
           }
           case 0x42e712:
             // ---- 0x42e712 (fragment sub_42e712) ----
             eax = tileSet.getTileFrameCount(edi);      // 0x42e712..0x42e716: push edi; ecx = [ebp+8]; call sub_437910 (ret 4)
-            ecx = this.field_0x38;             // 0x42e71b: mov ecx, [esi+0x38]
+            ecx = this.animFrame;             // 0x42e71b: mov ecx, [esi+0x38]
             if (eax > ecx) { L = 0x42e72e; continue; } // 0x42e71e..0x42e720: cmp eax, ecx; jg 0x42e72e (signed)
             L = 0x42e722; continue;
           case 0x42e722:
-            this.field_0x38 = 0;               // 0x42e722: mov dword [esi+0x38], 0
+            this.animFrame = 0;               // 0x42e722: mov dword [esi+0x38], 0
             L = 0x42e7bf; continue;           // 0x42e729: jmp 0x42e7bf
           case 0x42e72e:
             if (ecx <= 0) { L = 0x42e755; continue; } // 0x42e72e..0x42e730: test ecx, ecx; jle 0x42e755
             if (force === 0) { L = 0x42e7bf; continue; } // 0x42e732..0x42e736: cmp dword [ebp+0xc], 0; je 0x42e7bf
             L = 0x42e73c; continue;
           case 0x42e73c: {
-            const t = (this.field_0x38 + 1) | 0; // 0x42e73c..0x42e740: mov eax, [esi+0x38]; inc eax; push eax (saved)
+            const t = (this.animFrame + 1) | 0; // 0x42e73c..0x42e740: mov eax, [esi+0x38]; inc eax; push eax (saved)
             ecx = tileSet.getTileFrameCount(edi);      // 0x42e741..0x42e74a: push edi; ecx = [ebp+8]; call sub_437910; mov ecx, eax
             // 0x42e74c..0x42e750: pop eax; cdq; idiv ecx; mov [esi+0x38], edx (signed remainder)
-            this.field_0x38 = irem32(t, ecx, 0x42e74e);
+            this.animFrame = irem32(t, ecx, 0x42e74e);
             L = 0x42e7bf; continue;           // 0x42e753: jmp 0x42e7bf
           }
           case 0x42e755: {
             eax = tickRandomCountdown();               // 0x42e755: call sub_408bb2
             if ((eax & 0xffff) === 0) { L = 0x42e7bf; continue; } // 0x42e75a..0x42e75d: test ax, ax; je 0x42e7bf
             // 0x42e75f..0x42e765: lea eax,[esi+0xdc]; inc word [eax] (pointer kept in [ebp-4], local only)
-            this.field_0xdc = ((this.field_0xdc + 1) << 16) >> 16;
-            this.field_0x38 = 0x1;             // 0x42e768: mov dword [esi+0x38], 1
-            eax = this.field_0x8.getLocalPlayer();  // 0x42e76f..0x42e775: ecx = [esi+8]; [ebp-4] = &+0xdc; call sub_43c184
-            if (eax !== this.field_0x14) { L = 0x42e7bf; continue; } // 0x42e77a..0x42e77d: cmp eax, [esi+0x14]; jne
+            this.idleFidgetCount = ((this.idleFidgetCount + 1) << 16) >> 16;
+            this.animFrame = 0x1;             // 0x42e768: mov dword [esi+0x38], 1
+            eax = this.world.getLocalPlayer();  // 0x42e76f..0x42e775: ecx = [esi+8]; [ebp-4] = &+0xdc; call sub_43c184
+            if (eax !== this.owner) { L = 0x42e7bf; continue; } // 0x42e77a..0x42e77d: cmp eax, [esi+0x14]; jne
             // 0x42e77f..0x42e786: eax = [ebp-4]; cmp word [eax], 0xf; jle 0x42e7bf (signed)
-            if (this.field_0xdc <= 0xf) { L = 0x42e7bf; continue; }
+            if (this.idleFidgetCount <= 0xf) { L = 0x42e7bf; continue; }
             eax = 0;                          // 0x42e788: xor eax, eax
-            this.field_0xdc = (eax << 16) >> 16; // 0x42e78a..0x42e78d: ecx = [ebp-4]; mov word [ecx], ax
-            const ebx_t = this.field_0xb0;     // 0x42e790: mov ebx, [esi+0xb0]
+            this.idleFidgetCount = (eax << 16) >> 16; // 0x42e78a..0x42e78d: ecx = [ebp-4]; mov word [ecx], ax
+            const ebx_t = this.unitType;     // 0x42e790: mov ebx, [esi+0xb0]
             // 0x42e796..0x42e79b: cmp ebx, 0xb; ja 0x42e7a2 (unsigned); jmp [4*ebx + 0x484a2c]
             L = ugt(ebx_t, 0xb) ? 0x42e7a2 : ro_u32(0x484a2c + ebx_t * 4);
             continue;
@@ -3662,11 +3662,11 @@ export class CCharacter extends CMobileObject {
             playGameSound((((readTickCount() | 0) % 0x5) + 0xad) | 0, eax);
             L = 0x42e7bf; continue;
           case 0x42e8a7:
-            this.field_0xdc = 0;               // 0x42e8a7: mov word [esi+0xdc], 0
-            if (this.field_0x38 >= 0x4) {      // 0x42e8b0..0x42e8b4: cmp dword [esi+0x38], 4; jge 0x42e8be (signed)
-              this.field_0x38 = 0x4;           // 0x42e8be: mov dword [esi+0x38], 4
+            this.idleFidgetCount = 0;               // 0x42e8a7: mov word [esi+0xdc], 0
+            if (this.animFrame >= 0x4) {      // 0x42e8b0..0x42e8b4: cmp dword [esi+0x38], 4; jge 0x42e8be (signed)
+              this.animFrame = 0x4;           // 0x42e8be: mov dword [esi+0x38], 4
             } else {
-              this.field_0x38 = (this.field_0x38 + 1) | 0; // 0x42e8b6: inc dword [esi+0x38]
+              this.animFrame = (this.animFrame + 1) | 0; // 0x42e8b6: inc dword [esi+0x38]
             }
             L = 0x42e7bf; continue;           // 0x42e8b9 / 0x42e8c5: jmp 0x42e7bf
           case 0x42e7bf:
@@ -3704,7 +3704,7 @@ export class CCharacter extends CMobileObject {
       eax = lo16s(this.getAnimationKind());    // 0x42e91c..0x42e926: call [vt+0x158]; cwde
       let L: any;
       if (eax === 0x1) {                      // 0x42e927..0x42e92c: cmp eax, 1; je 0x42e931; jmp 0x42eaa6
-        const ebx = this.field_0xb0;           // 0x42e931: mov ebx, [esi+0xb0]
+        const ebx = this.unitType;           // 0x42e931: mov ebx, [esi+0xb0]
         // 0x42e937..0x42e940: cmp ebx, 9; ja 0x42eaea (unsigned); jmp [4*ebx + 0x48527c]
         L = ugt(ebx, 0x9) ? 0x42eaea : ro_u32(0x48527c + ebx * 4);
       } else {
@@ -3714,65 +3714,65 @@ export class CCharacter extends CMobileObject {
       for (;;) {
         switch (L) {
           case 0x42e947:
-            if (this.field_0x38 > 0x9) {       // 0x42e947..0x42e94b: cmp dword [esi+0x38], 9; jle 0x42e954 (signed)
-              this.field_0x38 = 0;             // 0x42e94d: mov dword [esi+0x38], 0
+            if (this.animFrame > 0x9) {       // 0x42e947..0x42e94b: cmp dword [esi+0x38], 9; jle 0x42e954 (signed)
+              this.animFrame = 0;             // 0x42e94d: mov dword [esi+0x38], 0
             }
             // 0x42e954..0x42e962: call sub_408b92; imul ecx, eax, 0x28; edx = [esi+0x38]; lea ecx,[ecx+4*edx];
             // push dword [ecx+0x4849e4]
             eax = getAppTicksPerSecond();
-            frame = ro_i32((Math.imul(eax, 0x28) + Math.imul(this.field_0x38, 4) + 0x4849e4) | 0);
+            frame = ro_i32((Math.imul(eax, 0x28) + Math.imul(this.animFrame, 4) + 0x4849e4) | 0);
             L = 0x42eb06; continue;           // draw (0x42e968..0x42e981), then jmp 0x42eb0b
           case 0x42e98b:
-            if (this.field_0x38 > 0x9) {       // 0x42e98b..0x42e98f: cmp dword [esi+0x38], 9; jle 0x42e998
-              this.field_0x38 = 0;             // 0x42e991: mov dword [esi+0x38], 0
+            if (this.animFrame > 0x9) {       // 0x42e98b..0x42e98f: cmp dword [esi+0x38], 9; jle 0x42e998
+              this.animFrame = 0;             // 0x42e991: mov dword [esi+0x38], 0
             }
             // 0x42e998..0x42e9a6: call sub_408b92; imul ecx, eax, 0x28; lea ecx,[ecx+4*[esi+0x38]];
             // push dword [ecx+0x484b24]
             eax = getAppTicksPerSecond();
-            frame = ro_i32((Math.imul(eax, 0x28) + Math.imul(this.field_0x38, 4) + 0x484b24) | 0);
+            frame = ro_i32((Math.imul(eax, 0x28) + Math.imul(this.animFrame, 4) + 0x484b24) | 0);
             L = 0x42eb06; continue;           // draw (0x42e9ac..0x42e9c5), then jmp 0x42eb0b
           case 0x42e9cf:
-            if (this.field_0x38 > 0x9) {       // 0x42e9cf..0x42e9d3: cmp dword [esi+0x38], 9; jle 0x42e9dc
-              this.field_0x38 = 0;             // 0x42e9d5: mov dword [esi+0x38], 0
+            if (this.animFrame > 0x9) {       // 0x42e9cf..0x42e9d3: cmp dword [esi+0x38], 9; jle 0x42e9dc
+              this.animFrame = 0;             // 0x42e9d5: mov dword [esi+0x38], 0
             }
             // 0x42e9dc..0x42e9ea: call sub_408b92; imul ecx, eax, 0x28; lea ecx,[ecx+4*[esi+0x38]];
             // push dword [ecx+0x484c64]
             eax = getAppTicksPerSecond();
-            frame = ro_i32((Math.imul(eax, 0x28) + Math.imul(this.field_0x38, 4) + 0x484c64) | 0);
+            frame = ro_i32((Math.imul(eax, 0x28) + Math.imul(this.animFrame, 4) + 0x484c64) | 0);
             L = 0x42eb06; continue;           // draw (0x42e9f0..0x42ea09), then jmp 0x42eb0b
           case 0x42ea13:
-            if (this.field_0x38 > 0x9) {       // 0x42ea13..0x42ea17: cmp dword [esi+0x38], 9; jle 0x42ea20
-              this.field_0x38 = 0;             // 0x42ea19: mov dword [esi+0x38], 0
+            if (this.animFrame > 0x9) {       // 0x42ea13..0x42ea17: cmp dword [esi+0x38], 9; jle 0x42ea20
+              this.animFrame = 0;             // 0x42ea19: mov dword [esi+0x38], 0
             }
-            if (this.field_0xf4 > 0xb) {       // 0x42ea20..0x42ea27: cmp dword [esi+0xf4], 0xb; jle 0x42ea33 (signed)
-              this.field_0xf4 = -1;            // 0x42ea29: mov dword [esi+0xf4], 0xffffffff
+            if (this.shotEffectFrame > 0xb) {       // 0x42ea20..0x42ea27: cmp dword [esi+0xf4], 0xb; jle 0x42ea33 (signed)
+              this.shotEffectFrame = -1;            // 0x42ea29: mov dword [esi+0xf4], 0xffffffff
             }
-            if (this.field_0xf4 > 0) { L = 0x42eb41; continue; } // 0x42ea33..0x42ea3a: cmp dword [esi+0xf4], 0; jg
+            if (this.shotEffectFrame > 0) { L = 0x42eb41; continue; } // 0x42ea33..0x42ea3a: cmp dword [esi+0xf4], 0; jg
             L = 0x42ea40; continue;
           case 0x42ea40:
             frame = 0;                        // 0x42ea40: push 0
             L = 0x42eb06; continue;           // draw (0x42ea42..0x42ea5b), then jmp 0x42eb0b
           case 0x42ea65:
-            if (this.field_0x38 > 0x9) {       // 0x42ea65..0x42ea69: cmp dword [esi+0x38], 9; jle 0x42ea72
-              this.field_0x38 = 0;             // 0x42ea6b: mov dword [esi+0x38], 0
+            if (this.animFrame > 0x9) {       // 0x42ea65..0x42ea69: cmp dword [esi+0x38], 9; jle 0x42ea72
+              this.animFrame = 0;             // 0x42ea6b: mov dword [esi+0x38], 0
             }
             // 0x42ea72..0x42ea80: call sub_408b92; imul ecx, eax, 0x28; lea ecx,[ecx+4*[esi+0x38]];
             // push dword [ecx+0x485024]
             eax = getAppTicksPerSecond();
-            frame = ro_i32((Math.imul(eax, 0x28) + Math.imul(this.field_0x38, 4) + 0x485024) | 0);
+            frame = ro_i32((Math.imul(eax, 0x28) + Math.imul(this.animFrame, 4) + 0x485024) | 0);
             L = 0x42eb06; continue;           // draw (0x42ea86..0x42ea9f), then jmp 0x42eb0b
           case 0x42eaa6: {
-            const ecx = this.field_0xbc;       // 0x42eaa6: mov ecx, [esi+0xbc]
+            const ecx = this.actionState;       // 0x42eaa6: mov ecx, [esi+0xbc]
             if (ecx < 0xc) { L = 0x42eaea; continue; }  // 0x42eaac..0x42eaaf: cmp ecx, 0xc; jl 0x42eaea
             if (ecx > 0x1b) { L = 0x42eaea; continue; } // 0x42eab1..0x42eab4: cmp ecx, 0x1b; jg 0x42eaea
             // 0x42eab6..0x42eac4: call sub_408b92; imul ecx, eax, 0x14; edx = [esi+0x38]; lea ecx,[ecx+4*edx];
             // push dword [ecx+0x4851a0]
             eax = getAppTicksPerSecond();
-            frame = ro_i32((Math.imul(eax, 0x14) + Math.imul(this.field_0x38, 4) + 0x4851a0) | 0);
+            frame = ro_i32((Math.imul(eax, 0x14) + Math.imul(this.animFrame, 4) + 0x4851a0) | 0);
             L = 0x42eb06; continue;           // draw (0x42eaca..0x42eae3), then jmp 0x42eb0b
           }
           case 0x42eaea:
-            frame = this.field_0x38;           // 0x42eaea: push dword [esi+0x38]
+            frame = this.animFrame;           // 0x42eaea: push dword [esi+0x38]
             L = 0x42eb06; continue;           // draw (0x42eaed..0x42eb06)
           case 0x42eb06: {
             // Shared shape of every draw block: ecx = edi + [ebp-4]; push ecx (y); ecx = [ebp+0xc] + [ebp-8]; push ecx (x);
@@ -3784,22 +3784,22 @@ export class CCharacter extends CMobileObject {
             return eax;                       // 0x42eb0b..0x42eb11: ret 0x10
           }
           case 0x42eb14:
-            if (this.field_0x38 > 0x9) {       // 0x42eb14..0x42eb18: cmp dword [esi+0x38], 9; jle 0x42eb21
-              this.field_0x38 = 0;             // 0x42eb1a: mov dword [esi+0x38], 0
+            if (this.animFrame > 0x9) {       // 0x42eb14..0x42eb18: cmp dword [esi+0x38], 9; jle 0x42eb21
+              this.animFrame = 0;             // 0x42eb1a: mov dword [esi+0x38], 0
             }
-            if (this.field_0xf4 > 0x2) {       // 0x42eb21..0x42eb28: cmp dword [esi+0xf4], 2; jle 0x42eb34 (signed)
-              this.field_0xf4 = -1;            // 0x42eb2a: mov dword [esi+0xf4], 0xffffffff
+            if (this.shotEffectFrame > 0x2) {       // 0x42eb21..0x42eb28: cmp dword [esi+0xf4], 2; jle 0x42eb34 (signed)
+              this.shotEffectFrame = -1;            // 0x42eb2a: mov dword [esi+0xf4], 0xffffffff
             }
-            if (this.field_0xf4 <= 0) { L = 0x42ea40; continue; } // 0x42eb34..0x42eb3b: cmp dword [esi+0xf4], 0; jle
+            if (this.shotEffectFrame <= 0) { L = 0x42ea40; continue; } // 0x42eb34..0x42eb3b: cmp dword [esi+0xf4], 0; jle
             L = 0x42eb41; continue;
           case 0x42eb41: {
-            frame = this.field_0xf4;           // 0x42eb41: push dword [esi+0xf4]
+            frame = this.shotEffectFrame;           // 0x42eb41: push dword [esi+0xf4]
             // 0x42eb47..0x42eb60: draw (same shape as 0x42eb06)
             const y = (edi + var_4.get()) | 0;
             const x = (x_ + var_8.get()) | 0;
             const spr = this.getSpriteId();
             eax = tileSet.drawSprite(lo16s(spr), x, y, frame);
-            this.field_0xf4 = (this.field_0xf4 + 1) | 0; // 0x42eb65: inc dword [esi+0xf4]
+            this.shotEffectFrame = (this.shotEffectFrame + 1) | 0; // 0x42eb65: inc dword [esi+0xf4]
             return eax;                       // 0x42eb6b: jmp 0x42eb0b; ret 0x10
           }
           default:
@@ -3811,7 +3811,7 @@ export class CCharacter extends CMobileObject {
     // Port of sub_42eb70 — PseudoC-result/sub_42eb70.c; ghidra fcn.0042eb70.c (absent); disasm 0x42eb70
     // vtable slot +0x128 (portrait/icon sprite per type); thiscall (this), plain `ret`.
     getPortraitSprite(): any {
-      const ebx = this.field_0xb0;           // 0x42eb78..0x42eb7b: mov eax, [ebp-4]; mov ebx, [eax+0xb0]
+      const ebx = this.unitType;           // 0x42eb78..0x42eb7b: mov eax, [ebp-4]; mov ebx, [eax+0xb0]
       // 0x42eb81..0x42eb86: cmp ebx, 0xc; ja 0x42ebfb (unsigned); jmp [4*ebx + 0x4852a4]
       const tgt = ugt(ebx, 0xc) ? 0x42ebfb : ro_u32(0x4852a4 + ebx * 4);
       switch (tgt) {
@@ -3842,11 +3842,11 @@ export class CCharacter extends CMobileObject {
       const var_8 = zeroInit({}, 'CPtr');     // [ebp-0x8]
       const var_4 = zeroInit({}, 'CPtr');     // [ebp-0x4]
       // 0x42ec11..0x42ec18: lea eax,[ebp-0xc]; push eax; ecx = [ebx+8]; call sub_43c150 (ret 4)
-      const p_c = this.field_0x8.copyGameTimeTo(var_c);
+      const p_c = this.world.copyGameTimeTo(var_c);
       let eax: any = p_c.getValue();              // 0x42ec1d..0x42ec1f: mov ecx, eax; call sub_403430
       // 0x42ec24: push eax (saved, popped at 0x42ec33)
       // 0x42ec25..0x42ec2d: call sub_416790; imul ecx, eax, 0x3c; add ecx, [ebx+0xd4]
-      let ecx: any = (Math.imul(getBaseTimeInterval(), 0x3c) + this.field_0xd4) | 0;
+      let ecx: any = (Math.imul(getBaseTimeInterval(), 0x3c) + this.disguiseStartTime) | 0;
       // 0x42ec33: pop eax
       if (eax >= ecx) {                       // 0x42ec34..0x42ec36: cmp eax, ecx; jge 0x42ec74 (signed)
         eax = 0;                              // 0x42ec74: xor eax, eax
@@ -3854,10 +3854,10 @@ export class CCharacter extends CMobileObject {
         // 0x42ec38..0x42ec44: call sub_416790; imul eax, eax, 0x1e; push eax; lea ecx,[ebp-8]; call sub_402cb0 (ret 4)
         const p_8 = var_8.setValue(Math.imul(getBaseTimeInterval(), 0x1e));
         // 0x42ec49..0x42ec56: push dword [eax]; push dword [ebx+0xd0]; call sub_402d20; add esp, 8
-        const eax_d = addGameTime(this.field_0xd0.field_0x0, p_8.field_0x0);
+        const eax_d = addGameTime(this.lastShotTime.field_0x0, p_8.field_0x0);
         // 0x42ec59: push eax (saved, popped at 0x42ec6f)
         // 0x42ec5a..0x42ec61: lea ecx,[ebp-4]; push ecx; ecx = [ebx+8]; call sub_43c150 (ret 4)
-        const p_4 = this.field_0x8.copyGameTimeTo(var_4);
+        const p_4 = this.world.copyGameTimeTo(var_4);
         ecx = p_4.getValue();                // 0x42ec66..0x42ec6d: mov ecx, eax; call sub_403430; mov ecx, eax
         // 0x42ec6f: pop eax
         if (ult(eax_d, ecx)) {                // 0x42ec70..0x42ec72: cmp eax, ecx; jb 0x42ec78 (unsigned)
@@ -3877,9 +3877,9 @@ export class CCharacter extends CMobileObject {
     isExposed(): any {
       const var_4 = zeroInit({}, 'CPtr');     // [ebp-0x4] stack CPtr (decision X2 / X3)
       // 0x42ec91..0x42ec9b: lea eax,[ebp-4]; push eax; ecx = [[ebp-8]+8]; call sub_43c150 (ret 4)
-      const p_4 = this.field_0x8.copyGameTimeTo(var_4);
+      const p_4 = this.world.copyGameTimeTo(var_4);
       const eax = p_4.getValue();            // 0x42eca0..0x42eca2: mov ecx, eax; call sub_403430
-      const ecx = (this.field_0xd8 + 0x3d) | 0; // 0x42eca7..0x42ecb0: ecx = [ebp-8]; ecx = [ecx+0xd8]; add ecx, 0x3d
+      const ecx = (this.exposedTime + 0x3d) | 0; // 0x42eca7..0x42ecb0: ecx = [ebp-8]; ecx = [ecx+0xd8]; add ecx, 0x3d
       // 0x42ecb3..0x42ecbc: cmp eax, ecx; mov eax, 1; jl 0x42ecbe (signed); xor eax, eax
       if (eax < ecx) {
         return 0x1;
@@ -3891,17 +3891,17 @@ export class CCharacter extends CMobileObject {
     // vtable slot +0x1e0; thiscall (this, s0), ret 4. Sets [+0xd8]; eax = s0 at return.
     /** Sets the exposure timestamp (+0xd8); 2000000 marks a permanent informant. */
     setExposedTime(time: any): any {
-      this.field_0xd8 = time | 0;             // 0x42eccc..0x42eccf: ecx = [ebp-4]; mov [ecx+0xd8], eax
+      this.exposedTime = time | 0;             // 0x42eccc..0x42eccf: ecx = [ebp-4]; mov [ecx+0xd8], eax
       return time;                             // 0x42ecd8: ret 4
     }
 
     // Port of sub_42ece0 — PseudoC-result/sub_42ece0.c; ghidra fcn.0042ece0.c (absent); disasm 0x42ece0
     // vtable slot +0x58; thiscall (this), plain `ret`.
     canBeDeleted(): any {
-      if (this.field_0xf0 !== 0) {           // 0x42ece7..0x42ecf1: cmp dword [eax+0xf0], 0; je 0x42ecfc
+      if (this.isActive !== 0) {           // 0x42ece7..0x42ecf1: cmp dword [eax+0xf0], 0; je 0x42ecfc
         return 0x1;                           // 0x42ecf3: mov eax, 1
       }
-      this.field_0x20 = 0;                   // 0x42ecfc..0x42ecff: mov word [eax+0x20], 0
+      this.hitPoints = 0;                   // 0x42ecfc..0x42ecff: mov word [eax+0x20], 0
       return 0;                               // 0x42ed05: xor eax, eax
     }
 
@@ -3910,7 +3910,7 @@ export class CCharacter extends CMobileObject {
     /** Copies up to 100 chars into the display-name buffer (+0x3c). */
     setUnitName(name: any): any {
       // 0x42f9c7..0x42f9d8: push 0x64; push [ebp+8]; eax = [ebp-4] + 0x3c; push eax; call sub_469170 (strncpy); add esp, 0xc
-      return strncpy(this.field_0x3c, name, 0x64);
+      return strncpy(this.unitName, name, 0x64);
     }
 
     // Port of sub_42f9f0 — PseudoC-result/sub_42f9f0.c; ghidra fcn.0042f9f0.c (absent); disasm 0x42f9f0
@@ -3922,7 +3922,7 @@ export class CCharacter extends CMobileObject {
     // Port of sub_42fa00 — PseudoC-result/sub_42fa00.c; ghidra fcn.0042fa00.c (absent); disasm 0x42fa00
     // vtable slot +0x18 (GetName); returns this + 0x3c, i.e. the char[100] member (Mobiles.md §8).
     getTypeName(): any {
-      return this.field_0x3c;                // 0x42fa07..0x42fa0a: mov eax, [ebp-4]; add eax, 0x3c
+      return this.unitName;                // 0x42fa07..0x42fa0a: mov eax, [ebp-4]; add eax, 0x3c
     }
 
     // Port of sub_42fa20 — PseudoC-result/sub_42fa20.c; ghidra fcn.0042fa20.c (absent); disasm 0x42fa20
@@ -3934,7 +3934,7 @@ export class CCharacter extends CMobileObject {
     // Port of sub_42fa30 — PseudoC-result/sub_42fa30.c; ghidra fcn.0042fa30.c (absent); disasm 0x42fa30
     // vtable slot +0xa0; returns [+0xa8].
     getCurrentCommand(): any {
-      return this.field_0xa8;                // 0x42fa37..0x42fa3a: mov eax, [ebp-4]; mov eax, [eax+0xa8]
+      return this.currentCommand;                // 0x42fa37..0x42fa3a: mov eax, [ebp-4]; mov eax, [eax+0xa8]
     }
 
     // Port of sub_42fa50 — PseudoC-result/sub_42fa50.c; ghidra fcn.0042fa50.c (absent); disasm 0x42fa50
@@ -3949,21 +3949,21 @@ export class CCharacter extends CMobileObject {
     getMonthsServed(): any {
       // 0x42fa67..0x42fa6a: mov eax, [ebp-4]; mov ax, word [eax+0xac]
       // UNVERIFIED: only ax is written; the upper 16 bits of eax are the upper half of `this`. The 16-bit value is returned.
-      return this.field_0xac & 0xffff;
+      return this.monthsServed & 0xffff;
     }
 
     // Port of sub_42fa80 — PseudoC-result/sub_42fa80.c; ghidra fcn.0042fa80.c (absent); disasm 0x42fa80
     // vtable slot +0x170 (GetSalary); returns [+0xa0].
     /** Returns the unit's salary (+0xa0). */
     getSalary(): any {
-      return this.field_0xa0;                // 0x42fa87..0x42fa8a: mov eax, [ebp-4]; mov eax, [eax+0xa0]
+      return this.salary;                // 0x42fa87..0x42fa8a: mov eax, [ebp-4]; mov eax, [eax+0xa0]
     }
 
     // Port of sub_42faa0 — PseudoC-result/sub_42faa0.c; ghidra fcn.0042faa0.c (absent); disasm 0x42faa0
     // vtable slot +0x174 (salary setter); thiscall (this, s0), `ret 4` (0x42fab6).
     /** Sets the unit's salary (+0xa0). */
     setSalary(salary: any): any {
-      this.field_0xa0 = salary | 0;              // 0x42faaa..0x42faad: ecx = this; mov [ecx+0xa0], eax (i32)
+      this.salary = salary | 0;              // 0x42faaa..0x42faad: ecx = this; mov [ecx+0xa0], eax (i32)
       return salary;                             // 0x42fab6: ret 4 (eax = s0)
     }
 
@@ -3971,14 +3971,14 @@ export class CCharacter extends CMobileObject {
     // vtable slot +0x18c (unit type getter); thiscall (this), `ret` (0x42fad3).
     /** Returns the unit type index (+0xb0) into the unit stats table. */
     getUnitType(): any {
-      return this.field_0xb0;                 // 0x42fac7..0x42faca: eax = this; mov eax, [eax+0xb0]
+      return this.unitType;                 // 0x42fac7..0x42faca: eax = this; mov eax, [eax+0xb0]
     }
 
     // Port of sub_42fae0 — PseudoC-result/sub_42fae0.c; ghidra fcn.0042fae0.c (absent); disasm 0x42fae0
     // vtable slot +0x194; thiscall (this, s0), `ret 4` (0x42faf6).
     /** Sets the behaviour/order mode (+0xc0) used by the vision/target scan. */
     setOrderMode(mode: any): any {
-      this.field_0xc0 = mode | 0;              // 0x42faea..0x42faed: ecx = this; mov [ecx+0xc0], eax (i32)
+      this.orderMode = mode | 0;              // 0x42faea..0x42faed: ecx = this; mov [ecx+0xc0], eax (i32)
       return mode;                             // 0x42faf6: ret 4 (eax = s0)
     }
 
@@ -3986,7 +3986,7 @@ export class CCharacter extends CMobileObject {
     // vtable slot +0x1a4; thiscall (this, s0 = object pointer), `ret 4` (0x42fb16).
     /** Sets the order/attack target object (+0xb8). */
     setOrderTarget(target: any): any {
-      this.field_0xb8 = target;                  // 0x42fb0a..0x42fb0d: ecx = this; mov [ecx+0xb8], eax (ptr)
+      this.orderTarget = target;                  // 0x42fb0a..0x42fb0d: ecx = this; mov [ecx+0xb8], eax (ptr)
       return target;                             // 0x42fb16: ret 4 (eax = s0)
     }
 
@@ -3997,7 +3997,7 @@ export class CCharacter extends CMobileObject {
     /** Sets current hit points (word +0x20). */
     setCurrentHp(hp: any): any {
       const ax = hp & 0xffff;                 // 0x42fb27: mov ax, word [ebp+8]
-      this.field_0x20 = ax;                   // 0x42fb2b..0x42fb2e: ecx = this; mov word [ecx+0x20], ax (u16)
+      this.hitPoints = ax;                   // 0x42fb2b..0x42fb2e: ecx = this; mov word [ecx+0x20], ax (u16)
       return ax;                              // ax-only result
     }
 
@@ -4005,21 +4005,21 @@ export class CCharacter extends CMobileObject {
     // vtable slot +0x1c8 (action/animation state getter); thiscall (this), `ret` (0x42fb53).
     /** Returns the action/animation state (+0xbc): walk dirs, fire dirs, dying. */
     getActionState(): any {
-      return this.field_0xbc;                 // 0x42fb47..0x42fb4a: eax = this; mov eax, [eax+0xbc]
+      return this.actionState;                 // 0x42fb47..0x42fb4a: eax = this; mov eax, [eax+0xbc]
     }
 
     // Port of sub_42fb60 — PseudoC-result/sub_42fb60.c; ghidra fcn.0042fb60.c (absent); disasm 0x42fb60
     // vtable slot +0x1cc (accumulator getter); thiscall (this), `ret` (0x42fb73).
     /** Returns money the unit is carrying (+0xa4). */
     getCarriedMoney(): any {
-      return this.field_0xa4;                 // 0x42fb67..0x42fb6a: eax = this; mov eax, [eax+0xa4]
+      return this.carriedMoney;                 // 0x42fb67..0x42fb6a: eax = this; mov eax, [eax+0xa4]
     }
 
     // Port of sub_42fb80 — PseudoC-result/sub_42fb80.c; ghidra fcn.0042fb80.c (absent); disasm 0x42fb80
     // vtable slot +0x1d0 (accumulator add); thiscall (this, s0), `ret 4` (0x42fb96).
     /** Adds amount to the carried money (+0xa4). */
     addCarriedMoney(amount: any): any {
-      this.field_0xa4 = (this.field_0xa4 + amount) | 0; // 0x42fb8a..0x42fb8d: ecx = this; add dword [ecx+0xa4], eax
+      this.carriedMoney = (this.carriedMoney + amount) | 0; // 0x42fb8a..0x42fb8d: ecx = this; add dword [ecx+0xa4], eax
       return amount;                             // 0x42fb96: ret 4 (eax = s0)
     }
 
@@ -4027,7 +4027,7 @@ export class CCharacter extends CMobileObject {
     // vtable slot +0x1d4 (accumulator clear); thiscall (this), `ret` (0x42fbb7).
     /** Resets carried money (+0xa4) to zero. */
     clearCarriedMoney(): any {
-      this.field_0xa4 = 0;                     // 0x42fbaa: mov dword [eax+0xa4], 0
+      this.carriedMoney = 0;                     // 0x42fbaa: mov dword [eax+0xa4], 0
       return this;                             // 0x42fbb7: ret (eax = this)
     }
 
@@ -4035,7 +4035,7 @@ export class CCharacter extends CMobileObject {
     // vtable slot +0x1e8 (clears the alive/valid flag); thiscall (this), `ret` (0x42fbd7).
     /** Clears the alive/valid flag (+0xf0) so the unit gets removed. */
     markForRemoval(): any {
-      this.field_0xf0 = 0;                     // 0x42fbca: mov dword [eax+0xf0], 0
+      this.isActive = 0;                     // 0x42fbca: mov dword [eax+0xf0], 0
       return this;                             // 0x42fbd7: ret (eax = this)
     }
 
@@ -4046,7 +4046,7 @@ export class CCharacter extends CMobileObject {
     /** Sets word +0xf8 (scenario flag; nonzero makes AI skip ordering this unit). */
     setAiControlDisabled(flag: any): any {
       const ax = flag & 0xffff;                 // 0x42fbe7: mov ax, word [ebp+8]
-      this.field_0xf8 = (ax << 16) >> 16;     // 0x42fbeb..0x42fbee: ecx = this; mov word [ecx+0xf8], ax (i16)
+      this.aiControlDisabled = (ax << 16) >> 16;     // 0x42fbeb..0x42fbee: ecx = this; mov word [ecx+0xf8], ax (i16)
       return ax;                              // ax-only result
     }
 
@@ -4057,7 +4057,7 @@ export class CCharacter extends CMobileObject {
       // 0x42fc07..0x42fc0a: mov eax, [ebp-4]; mov ax, word [eax+0xf8]
       // UNVERIFIED: only ax is written; the upper 16 bits of eax are the upper half of the `this` pointer
       // (unrepresentable). _abi.json says returns "eax"; the int16 field value is returned.
-      return this.field_0xf8;                 // 0x42fc14: ret
+      return this.aiControlDisabled;                 // 0x42fc14: ret
     }
 
     // Port of sub_42a150 — PseudoC-result/sub_42a150.c; ghidra fcn.0042a150.c; disasm 0x42a150
@@ -4070,8 +4070,8 @@ export class CCharacter extends CMobileObject {
       const var_4 = zeroInit({}, 'CPtr');   // [ebp-0x4] stack CPtr
       // 0x42a159..0x42a161: push [ebp+0xc]; push [ebp+8]; ecx = ebx; call sub_423f80 (CMobileObject ctor, ret 8)
       this.initMobileObject(world, host);
-      this.field_0xcc.clearValue();           // 0x42a166..0x42a16c: lea ecx,[ebx+0xcc]; call sub_4208f0 (CPtr init)
-      this.field_0xd0.clearValue();           // 0x42a171..0x42a177: lea ecx,[ebx+0xd0]; call sub_4208f0 (CPtr init)
+      this.lastHitTime.clearValue();           // 0x42a166..0x42a16c: lea ecx,[ebx+0xcc]; call sub_4208f0 (CPtr init)
+      this.lastShotTime.clearValue();           // 0x42a171..0x42a177: lea ecx,[ebx+0xd0]; call sub_4208f0 (CPtr init)
       setClass(this, CCharacter);               // 0x42a17c: mov dword [ebx], 0x485320
       // 0x42a182..0x42a26b: string-table pointers, ecx = 0x4a0cc0, push id, push 0x1d; call sub_467000 (ret 8)
       G.data_4a1368 = G.data_4a0cc0.getString(0x1d, 0x0);  // 0x42a190
@@ -4096,25 +4096,25 @@ export class CCharacter extends CMobileObject {
         const eax_n = G.data_4a0cc0.getString(0x1d, 0xd);
         CCharacter.prototype.setUnitName.call(this, eax_n);             // 0x42a29b..0x42a29e: push eax; ecx = ebx; call sub_42f9c0
       }
-      this.field_0xb0 = type | 0;            // 0x42a2a3..0x42a2a6: eax = [ebp+0x10]; mov [ebx+0xb0], eax
+      this.unitType = type | 0;            // 0x42a2a3..0x42a2a6: eax = [ebp+0x10]; mov [ebx+0xb0], eax
       // 0x42a2ac..0x42a2b5: imul eax, eax, 0x34; mov eax, [eax+0x484050]; mov [ebx+0xa0], eax (salary, read-only table)
-      this.field_0xa0 = ro_i32((Math.imul(type, 0x34) + 0x484050) | 0);
-      this.field_0xa4 = 0;                   // 0x42a2bb..0x42a2bd: xor eax, eax; mov [ebx+0xa4], eax
-      this.field_0xa8 = 0;                   // 0x42a2c3: mov [ebx+0xa8], eax (NULL)
-      this.field_0x14 = player;                // 0x42a2c9..0x42a2cc: ecx = [ebp+0x14]; mov [ebx+0x14], ecx
+      this.salary = ro_i32((Math.imul(type, 0x34) + 0x484050) | 0);
+      this.carriedMoney = 0;                   // 0x42a2bb..0x42a2bd: xor eax, eax; mov [ebx+0xa4], eax
+      this.currentCommand = 0;                   // 0x42a2c3: mov [ebx+0xa8], eax (NULL)
+      this.owner = player;                // 0x42a2c9..0x42a2cc: ecx = [ebp+0x14]; mov [ebx+0x14], ecx
       // 0x42a2cf..0x42a2d7: ecx = [ebx+0x28]; call [vt+0x60] (host GetPos); mov [ebx+0x2c], eax (G1 full dword)
-      this.field_0x2c = this.field_0x28.getPosition() | 0;
+      this.mobileCellPos = this.hostObject.getPosition() | 0;
       // 0x42a2da..0x42a2e0: push ebx; ecx = [ebx+0x28]; call [vt+0x80] (attach mobile)
-      this.field_0x28.addOccupant(this);
-      this.field_0xac = 0;                   // 0x42a2e6..0x42a2e8: xor eax, eax; mov word [ebx+0xac], ax
+      this.hostObject.addOccupant(this);
+      this.monthsServed = 0;                   // 0x42a2e6..0x42a2e8: xor eax, eax; mov word [ebx+0xac], ax
       // 0x42a2ef..0x42a2ff: ecx = [ebx+0xb0]; imul ecx, ecx, 0x34; mov cx, word [ecx+0x48403e]; mov word [ebx+0x20], cx
-      this.field_0x20 = ro_u16((Math.imul(this.field_0xb0, 0x34) + 0x48403e) | 0);
-      this.field_0xb4 = 0;                   // 0x42a303: mov [ebx+0xb4], eax (eax = 0)
-      this.field_0xb8 = 0;                   // 0x42a309: mov [ebx+0xb8], eax (NULL)
-      this.field_0xbc = 0;                   // 0x42a30f: mov [ebx+0xbc], eax
-      this.field_0xc0 = CCharacter.prototype.getDefaultOrderMode.call(this) | 0; // 0x42a315..0x42a31c: ecx = ebx; call sub_42a438; mov [ebx+0xc0], eax
-      this.field_0xc4 = 1;                   // 0x42a322..0x42a327: eax = 1; mov [ebx+0xc4], eax
-      this.field_0xc8 = 0;                   // 0x42a32d: mov word [ebx+0xc8], 0
+      this.hitPoints = ro_u16((Math.imul(this.unitType, 0x34) + 0x48403e) | 0);
+      this.commandFlagB4 = 0;                   // 0x42a303: mov [ebx+0xb4], eax (eax = 0)
+      this.orderTarget = 0;                   // 0x42a309: mov [ebx+0xb8], eax (NULL)
+      this.actionState = 0;                   // 0x42a30f: mov [ebx+0xbc], eax
+      this.orderMode = CCharacter.prototype.getDefaultOrderMode.call(this) | 0; // 0x42a315..0x42a31c: ecx = ebx; call sub_42a438; mov [ebx+0xc0], eax
+      this.isAutoTargeting = 1;                   // 0x42a322..0x42a327: eax = 1; mov [ebx+0xc4], eax
+      this.attackTickCount = 0;                   // 0x42a32d: mov word [ebx+0xc8], 0
       // 0x42a336..0x42a345: ecx = ebx; call sub_42e420; cwde; lea eax,[2*eax+1]; push eax (saved, popped @0x42a355)
       const eax_1 = (2 * lo16s(CCharacter.prototype.getMaxVisionRadius.call(this)) + 1) | 0;
       // 0x42a346..0x42a34e: ecx = ebx; call sub_42e420; cwde; lea ecx,[2*eax+1]
@@ -4123,27 +4123,27 @@ export class CCharacter extends CMobileObject {
       const n = Math.imul(eax_1, ecx_1) >>> 0;
       // 0x42a358..0x42a35e: push eax; call sub_46a378; mov [ebx+0xe4], eax
       // operator new(n) @0x42a359: raw buffer (§12c) — the vision mask, read as bytes (0x42ac95, sub_42b750)
-      this.field_0xe4 = new Uint8Array(n);
-      this.field_0xe8 = -1;                  // 0x42a364..0x42a369: eax = 0xffffffff; mov word [ebx+0xe8], ax
-      this.field_0xea = -1;                  // 0x42a370: mov word [ebx+0xea], ax
-      this.field_0xec = 0;                   // 0x42a377: mov word [ebx+0xec], 0
-      this.field_0xca = 0;                   // 0x42a380: mov word [ebx+0xca], 0
-      this.field_0xdc = 0;                   // 0x42a389: mov word [ebx+0xdc], 0
-      this.field_0xe0 = -1000;               // 0x42a392: mov dword [ebx+0xe0], 0xfffffc18
+      this.visionMask = new Uint8Array(n);
+      this.visionCenterX = -1;                  // 0x42a364..0x42a369: eax = 0xffffffff; mov word [ebx+0xe8], ax
+      this.visionCenterY = -1;                  // 0x42a370: mov word [ebx+0xea], ax
+      this.visionMaskRadius = 0;                   // 0x42a377: mov word [ebx+0xec], 0
+      this.fireAnimCounter = 0;                   // 0x42a380: mov word [ebx+0xca], 0
+      this.idleFidgetCount = 0;                   // 0x42a389: mov word [ebx+0xdc], 0
+      this.lastVoiceTick = -1000;               // 0x42a392: mov dword [ebx+0xe0], 0xfffffc18
       // 0x42a39c..0x42a3a1: push -0xa; lea ecx,[ebp-0x10]; call sub_402cb0 (ret 4); 0x42a3a6: push dword [eax]
       const s1_cc = var_10.setValue(-0xa).field_0x0;
       // 0x42a3a8..0x42a3b2: lea eax,[ebp-0xc]; push eax; lea ecx,[ebx+0xcc]; call sub_420a90 (ret 8)
-      this.field_0xcc.setValueAndCopyTo(var_c, s1_cc);
+      this.lastHitTime.setValueAndCopyTo(var_c, s1_cc);
       // 0x42a3b7..0x42a3bc: push 0; lea ecx,[ebp-8]; call sub_402cb0 (ret 4); 0x42a3c1: push dword [eax]
       const s1_d0 = var_8.setValue(0).field_0x0;
       // 0x42a3c3..0x42a3cd: lea eax,[ebp-4]; push eax; lea ecx,[ebx+0xd0]; call sub_420a90 (ret 8)
-      this.field_0xd0.setValueAndCopyTo(var_4, s1_d0);
+      this.lastShotTime.setValueAndCopyTo(var_4, s1_d0);
       // 0x42a3d2..0x42a3dd: call sub_416790; imul eax, eax, 0x3c; neg eax; dec eax; mov [ebx+0xd4], eax
-      this.field_0xd4 = (-Math.imul(getBaseTimeInterval(), 0x3c) - 1) | 0;
-      this.field_0xd8 = -62;                 // 0x42a3e3: mov dword [ebx+0xd8], 0xffffffc2
-      this.field_0xf0 = 1;                   // 0x42a3ed: mov dword [ebx+0xf0], 1
-      this.field_0xf4 = -1;                  // 0x42a3f7: mov dword [ebx+0xf4], 0xffffffff
-      this.field_0xf8 = 0;                   // 0x42a401: mov word [ebx+0xf8], 0
+      this.disguiseStartTime = (-Math.imul(getBaseTimeInterval(), 0x3c) - 1) | 0;
+      this.exposedTime = -62;                 // 0x42a3e3: mov dword [ebx+0xd8], 0xffffffc2
+      this.isActive = 1;                   // 0x42a3ed: mov dword [ebx+0xf0], 1
+      this.shotEffectFrame = -1;                  // 0x42a3f7: mov dword [ebx+0xf4], 0xffffffff
+      this.aiControlDisabled = 0;                   // 0x42a401: mov word [ebx+0xf8], 0
       // 0x42a40a: add esp, 4 (pops the operator new argument pushed at 0x42a358)
       return this;                           // 0x42a40d: mov eax, ebx; ret 0x10
     }

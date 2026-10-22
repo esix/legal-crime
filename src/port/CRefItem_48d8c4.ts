@@ -35,12 +35,12 @@ export class CRefItem_48d8c4 extends CRefItem {
     initRefItem48d8c4(s0: any): any {
       this.initRefItem(0);                               // 0x44486a..0x44486e: push 0; mov ecx, ebx; call sub_4176c0
       setClass(this, CRefItem_48d8c4);                           // 0x444873: mov dword [ebx], 0x48d8c4
-      wr32(this.field_0x24, 0x34, 1);                    // 0x444879: mov dword [ebx+0x58], 0x1 (inside the +0x24 block, see header)
-      wr32(this.field_0x24, 0x38, 0);                    // 0x444880: mov dword [ebx+0x5c], 0x0 (inside the +0x24 block, see header)
+      wr32(this.infoText, 0x34, 1);                    // 0x444879: mov dword [ebx+0x58], 0x1 (inside the +0x24 block, see header)
+      wr32(this.infoText, 0x38, 0);                    // 0x444880: mov dword [ebx+0x5c], 0x0 (inside the +0x24 block, see header)
       // 0x444887..0x44489e: push &+0x60, &+0x24, &+0x20, &+0xc, &+0xa, &+0x8 (last pushed = s0)
       // 0x44489f..0x4448a1: mov ecx, esi; call sub_443271
-      parsePlayerInfoMessage(s0, ref(this, 'field_0x8'), ref(this, 'field_0xa'), this.field_0xc, ref(this, 'field_0x20'),
-        this.field_0x24, ref(this, 'field_0x60'));
+      parsePlayerInfoMessage(s0, ref(this, 'field_0x8'), ref(this, 'field_0xa'), this.playerName, ref(this, 'field_0x20'),
+        this.infoText, ref(this, 'field_0x60'));
       if (s0 !== 0) {                                  // 0x4448a6..0x4448a8: test esi, esi; je 0x4448b2
         s0.destroy(1);                        // 0x4448aa..0x4448b0: push 1; mov ecx, esi; mov edx, [esi]; call [edx]
       }
@@ -54,7 +54,7 @@ export class CRefItem_48d8c4 extends CRefItem {
       // 0x41908a: mov ax, word [eax+0x8]. Only ax is loaded; the upper 16 bits of eax are the high half of the object
       // pointer. UNVERIFIED: not modelled (_abi.json says returns eax; the call sites seen compare ax or push eax to
       // callees that read a word).
-      return this.field_0x8;
+      return this.playerId;
     }
 
     // Port of sub_4190e0 — PseudoC-result/sub_4190e0.c; ghidra fcn.004190e0.c; disasm 0x4190e0
@@ -63,7 +63,7 @@ export class CRefItem_48d8c4 extends CRefItem {
     getReadyFlag(): any {
       // 0x4190ea: mov ax, word [eax+0xa]. Only ax is loaded; the upper 16 bits of eax are the high half of the object
       // pointer. UNVERIFIED: not modelled; every caller uses ax only (_abi.json caller_use "ax").
-      return this.field_0xa;
+      return this.readyFlag;
     }
 
     // Port of sub_4448c0 — PseudoC-result/sub_4448c0.c; ghidra fcn.004448c0.c; disasm 0x4448c0
@@ -73,16 +73,16 @@ export class CRefItem_48d8c4 extends CRefItem {
     updateFromPacket(packet: any): any {
       // 0x4448ca: push dword [ebx+0x8] (dword push of the int16 field; sub_442c32 reads the low word, decision X1;
       // _layouts.json 0x8:i32-arg16). 0x4448cd..0x4448cf: mov ecx, esi; call sub_442c32
-      const eax = isPacketForPlayer(packet, this.field_0x8);
+      const eax = isPacketForPlayer(packet, this.playerId);
       if (eax === 0) {                                  // 0x4448d4..0x4448d6: test eax, eax; je 0x444916
         return 0;                                       // 0x444916: xor eax, eax; 0x44491b: ret 0x4
       }
       const ecx1 = 0x1;                                 // 0x4448d8: mov ecx, 0x1
-      wr32(this.field_0x24, 0x34, ecx1);                 // 0x4448dd: mov dword [ebx+0x58], ecx (inside the +0x24 block, see header)
+      wr32(this.infoText, 0x34, ecx1);                 // 0x4448dd: mov dword [ebx+0x58], ecx (inside the +0x24 block, see header)
       // 0x4448e0..0x4448f7: push &+0x60, &+0x24, &+0x20, &+0xc, &+0xa, &+0x8 (last pushed = s0)
       // 0x4448f8..0x4448fa: mov ecx, esi; call sub_443271
-      parsePlayerInfoMessage(packet, ref(this, 'field_0x8'), ref(this, 'field_0xa'), this.field_0xc, ref(this, 'field_0x20'),
-        this.field_0x24, ref(this, 'field_0x60'));
+      parsePlayerInfoMessage(packet, ref(this, 'field_0x8'), ref(this, 'field_0xa'), this.playerName, ref(this, 'field_0x20'),
+        this.infoText, ref(this, 'field_0x60'));
       if (packet !== 0) {                                  // 0x4448ff..0x444901: test esi, esi; je 0x44490b
         packet.destroy(1);                        // 0x444903..0x444909: push 1; mov ecx, esi; mov edx, [esi]; call [edx]
       }
@@ -93,14 +93,14 @@ export class CRefItem_48d8c4 extends CRefItem {
     // __thiscall (ecx = this), no stack slots (plain ret). Returns the dword at +0x58.
     /** Returns the presence flag at +0x58 (set when refreshed by a packet). */
     isPresent(): any {
-      return rd32(this.field_0x24, 0x34);                // 0x444d5a: mov eax, dword [eax+0x58] (inside the +0x24 block, see header)
+      return rd32(this.infoText, 0x34);                // 0x444d5a: mov eax, dword [eax+0x58] (inside the +0x24 block, see header)
     }
 
     // Port of sub_444d70 — PseudoC-result/sub_444d70.c; ghidra fcn.00444d70.c; disasm 0x444d70
     // __thiscall (ecx = this), no stack slots (plain ret). Clears the dword at +0x58.
     /** Clears the presence flag at +0x58. */
     clearPresent(): any {
-      wr32(this.field_0x24, 0x34, 0);                    // 0x444d7a: mov dword [eax+0x58], 0x0 (inside the +0x24 block, see header)
+      wr32(this.infoText, 0x34, 0);                    // 0x444d7a: mov dword [eax+0x58], 0x0 (inside the +0x24 block, see header)
       return this;                                       // eax = this (0x444d77) at 0x444d84: ret
     }
 }

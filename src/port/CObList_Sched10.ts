@@ -16,7 +16,7 @@ export class CObList_Sched10 {
     /** Move cursor by CList op; return the event's target object or 0 */
     seek(op: any, unused: any): any {
         // 0x4173c1..0x4173ca: push dword [ebp+8]; ecx = this + 4; call sub_41f3c2
-        const eax = this.field_0x4.navigate(op);
+        const eax = this.items.navigate(op);
         const var_4 = eax;                  // 0x4173d1: mov [ebp-4], eax
         if (!eax) {                         // 0x4173cf / 0x4173d4: test eax, eax; jne 0x4173de
             return 0;                       // 0x4173d6: xor eax, eax; ret 8
@@ -30,7 +30,7 @@ export class CObList_Sched10 {
     /** Move cursor by CList op; write event time (or 0) to out param */
     seekEventTime(outTime: any, op: any, unused: any): any {
         // 0x4173f9..0x417402: push dword [ebp+0xc]; ecx = this + 4; call sub_41f3c2
-        const eax = this.field_0x4.navigate(op);
+        const eax = this.items.navigate(op);
         const var_4 = eax;                  // 0x417409: mov [ebp-4], eax
         if (!eax) {                         // 0x417407 / 0x41740c: test eax, eax; jne 0x41741e
             return outTime.setValue(0);     // 0x41740e..0x417413: push 0; mov ecx, [ebp+8]; call sub_402cb0; ret 0xc
@@ -44,7 +44,7 @@ export class CObList_Sched10 {
     /** Move cursor by CList op; return the event's code or 0 */
     seekEventCode(op: any, unused: any): any {
         // 0x417439..0x417442: push dword [ebp+8]; ecx = this + 4; call sub_41f3c2
-        const eax = this.field_0x4.navigate(op);
+        const eax = this.items.navigate(op);
         const var_4 = eax;                  // 0x417449: mov [ebp-4], eax
         if (!eax) {                         // 0x417447 / 0x41744c: test eax, eax; jne 0x417456
             return 0;                       // 0x41744e: xor eax, eax; ret 8
@@ -61,7 +61,7 @@ export class CObList_Sched10 {
     /** Move cursor by CList op; return the raw event record */
     seekRecord(op: any, unused: any): any {
         // 0x41746b..0x417474: push dword [ebp+8]; ecx = this + 4; call sub_41f3c2; ret 8
-        return this.field_0x4.navigate(op);
+        return this.items.navigate(op);
     }
 
     // Port of sub_417480 — PseudoC-result/sub_417480.c; ghidra (absent); disasm 0x417480
@@ -76,7 +76,7 @@ export class CObList_Sched10 {
             ebx = ebx.initRefItem4777f0(target, code, time);
         }
         // 0x4174aa..0x4174b3: push ebx; push 8; ecx = [ebp-4] + 4; call sub_41f3e0
-        return this.field_0x4.insertItem(8, ebx);
+        return this.items.insertItem(8, ebx);
     }
 
     // Port of sub_4174c0 — PseudoC-result/sub_4174c0.c; ghidra (absent); disasm 0x4174c0
@@ -109,8 +109,8 @@ export class CObList_Sched10 {
         // If the CList is empty, sub_41f670 takes 0x41f679..0x41f67e (cmp word [esi+0xc], 0; je 0x41f6f5) and returns at
         // 0x41f6f9 without writing eax (JS: undefined), so eax is still the vt[0xc] result (0x417516: mov ebx, eax;
         // 0x417518: lea ecx, [esi+4] leaves eax).
-        const listEmpty = this.field_0x4.field_0xc === 0;
-        let eax: any = this.field_0x4.removeCurrent();     // 0x417518..0x41751b: lea ecx, [esi+4]; call sub_41f670 (remove cursor)
+        const listEmpty = this.items.field_0xc === 0;
+        let eax: any = this.items.removeCurrent();     // 0x417518..0x41751b: lea ecx, [esi+4]; call sub_41f670 (remove cursor)
         if (listEmpty) eax = ebx;
         if (ebx) {                          // 0x417520..0x417522: test ebx, ebx; je 0x41752c
             eax = ebx.destroy(1);  // 0x417524..0x41752a: push 1; mov ecx, ebx; call [vt+0] (deleting dtor)
@@ -123,7 +123,7 @@ export class CObList_Sched10 {
     /** Destructor (CObList_Sched10); does not free the object. */
     destructObListSched10(arg2: any): any {
         setClass(this, CObList_Sched10);        // 0x41781a: mov dword [ebx], 0x477864
-        this.field_0x4.destroyList();     // 0x417820..0x417823: lea ecx, [ebx+4]; call sub_41f2c7 (CList destroy)
+        this.items.destroyList();     // 0x417820..0x417823: lea ecx, [ebx+4]; call sub_41f2c7 (CList destroy)
         if ((arg2 & 0x1) !== 0) {       // 0x417828..0x41782c: test byte [ebp+8], 1; je 0x417837
             crtOperatorDelete(this);           // 0x41782e..0x417834: push ebx; call sub_46af0c (operator delete); add esp, 4
         }
@@ -134,7 +134,7 @@ export class CObList_Sched10 {
     // Ctor (vector-ctor callback of sub_4172d7). fastcall (ecx = this), plain ret. Returns this.
     /** Constructor (CObList_Sched10). */
     initObListSched10(): any {
-        this.field_0x4.initList();         // 0x417846..0x417849: lea ecx, [ebx+4]; call sub_41f2b0 (CList init)
+        this.items.initList();         // 0x417846..0x417849: lea ecx, [ebx+4]; call sub_41f2b0 (CList init)
         setClass(this, CObList_Sched10);            // 0x41784e: mov dword [ebx], 0x477864
         return this;                        // 0x417854: mov eax, ebx
     }

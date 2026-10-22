@@ -52,7 +52,7 @@ export class CCommand_Id33 extends CCommandEx {
       const var_4 = localRef(0);
       // 0x445d0b..0x445d16: push ecx (0); push 4; push 0xd; ecx = [[ebp-0x14]+8] (world); call sub_43aef0 (ret 4;
       // the 4 and 0 stay on the stack for the iterator call below, _abi.md §8: sub_445cf1 0x445d21)
-      const esi = this.field_0x8.getCategoryList(0xd);   // 0x445d1b: mov esi, eax
+      const esi = this.world.getCategoryList(0xd);   // 0x445d1b: mov esi, eax
       let ebx: any = esi.seek(4, 0);   // 0x445d1d..0x445d23: ecx = esi; call [edx]; mov ebx, eax
       if (ebx === 0) {                        // 0x445d25..0x445d27: test ebx, ebx; jne 0x445d33
         return var_10;                        // 0x445d29: mov eax, [ebp-0x10]
@@ -60,7 +60,7 @@ export class CCommand_Id33 extends CCommandEx {
       // 0x445d33..0x445d36: edi = &this->field_0x64 (re-read through [edi] each iteration)
       do {
         // 0x445d39..0x445d42: push ebx; lea ecx,[ebp-4]; push ecx; ecx = [edi] (field_0x64); call [vt+0x100]
-        const eax_1 = this.field_0x64.getDistanceTo(var_4, ebx);
+        const eax_1 = this.raidTarget.getDistanceTo(var_4, ebx);
         const st0 = fromDouble(eax_1.get());  // 0x445d48: fld dword [eax] (float32 value, exact; §12a)
         const var_c = toFloat32(st0);         // 0x445d4a: fst dword [ebp-0xc]
         // 0x445d4d..0x445d52: fcomp dword [ebp-8]; fnstsw ax; sahf
@@ -86,8 +86,8 @@ export class CCommand_Id33 extends CCommandEx {
       if (di === 1) {                         // 0x445d81..0x445d85: cmp di, 1; jne 0x445f5f
         // 0x445d8b..0x445d95: ecx = [esi+0x18]; push dword [ecx] (int16 element, argument-widening read);
         //                     ecx = [esi+8] (world); call [vt+0x4]
-        const eax_1 = this.field_0x8.getObjectById(this.field_0x18[0]);
-        this.field_0x2c = eax_1;               // 0x445d98..0x445d9b: lea ecx, [esi+0x2c]; mov [ecx], eax ([ebp-0x10] = ecx)
+        const eax_1 = this.world.getObjectById(this.targetIds[0]);
+        this.destination = eax_1;               // 0x445d98..0x445d9b: lea ecx, [esi+0x2c]; mov [ecx], eax ([ebp-0x10] = ecx)
         if (!eax_1) {                         // 0x445d9d..0x445da2: test eax, eax; je 0x445fb3
           return 1;                           // 0x445fb3: mov eax, 1
         }
@@ -95,11 +95,11 @@ export class CCommand_Id33 extends CCommandEx {
         if (!eax_1.isAlive()) {     // 0x445daf..0x445db1: test eax, eax; je 0x445fb3
           return 1;                           // 0x445fb3
         }
-        if (this.field_0x1c[0] !== 0) {        // 0x445db7..0x445dbd: ecx = [esi+0x1c]; cmp dword [ecx], 0; je 0x445ea8
+        if (this.params[0] !== 0) {        // 0x445db7..0x445dbd: ecx = [esi+0x1c]; cmp dword [ecx], 0; je 0x445ea8
           // 0x445dc3..0x445dca: ecx = [[ebp-0x10]] (field_0x2c); call [vt+0x16c]
-          const var_28 = this.field_0x2c.getDistrictClass();   // 0x445dd0: mov [ebp-0x28], eax
+          const var_28 = this.destination.getDistrictClass();   // 0x445dd0: mov [ebp-0x28], eax
           // 0x445dd3..0x445dda: ecx = [[ebp-0x10]]; call [vt+0x194]
-          const eax_2 = this.field_0x2c.getBusinessType();
+          const eax_2 = this.destination.getBusinessType();
           const var_24 = getBusinessValueTier(eax_2);   // 0x445de0..0x445de9: push eax; call sub_4212c2; mov [ebp-0x24], eax; add esp, 4
           const ebx = this.getIssuingPlayer();  // 0x445dec..0x445df3: ecx = esi; call [vt+0x78] (GetPlayer); mov ebx, eax
           if (!ebx) {                         // 0x445df5..0x445df7: test ebx, ebx; je 0x445fb3
@@ -148,34 +148,34 @@ export class CCommand_Id33 extends CCommandEx {
             }
           }
         }
-        if (this.field_0x1c[0] !== 0) {        // 0x445ea8..0x445eae: ecx = [esi+0x1c]; cmp dword [ecx], 0; je 0x445ebc
+        if (this.params[0] !== 0) {        // 0x445ea8..0x445eae: ecx = [esi+0x1c]; cmp dword [ecx], 0; je 0x445ebc
           playGameSound(0x1d, 0);                // 0x445eb0..0x445eb9: push 0; push 0x1d; call sub_408a92; add esp, 8
         }
-        const ecx_1 = this.field_0x2c;         // 0x445ebc: mov ecx, [esi+0x2c]
-        this.field_0x64 = ecx_1;               // 0x445ebf: mov [esi+0x64], ecx
+        const ecx_1 = this.destination;         // 0x445ebc: mov ecx, [esi+0x2c]
+        this.raidTarget = ecx_1;               // 0x445ebf: mov [esi+0x64], ecx
         // 0x445ec2..0x445ecb: push ecx; lea ecx,[esi+8]; [ebp-8] = ecx (&this->field_0x8); ecx = [ecx]; call sub_43ba34 (ret 4)
-        this.field_0x2c = this.field_0x8.findFreeUnrestrictedRoadCellNearObject(ecx_1);   // 0x445ed0: mov [esi+0x2c], eax
-        this.field_0x68 = 1;                   // 0x445ed3..0x445ed8: mov ecx, 1; mov word [esi+0x68], cx
+        this.destination = this.world.findFreeUnrestrictedRoadCellNearObject(ecx_1);   // 0x445ed0: mov [esi+0x2c], eax
+        this.raidPhase = 1;                   // 0x445ed3..0x445ed8: mov ecx, 1; mov word [esi+0x68], cx
         // 0x445edc..0x445ee0: ecx = esi; call [vt+0x90]
         const eax_3 = this.findNearestPoliceStation();
-        this.field_0x60 = eax_3;               // 0x445ee6: mov [esi+0x60], eax
+        this.policeStation = eax_3;               // 0x445ee6: mov [esi+0x60], eax
         // 0x445ee9..0x445eef: push eax; ecx = [[ebp-8]] (world); call sub_43ba34 (ret 4)
-        const var_20 = this.field_0x8.findFreeUnrestrictedRoadCellNearObject(eax_3);   // 0x445ef4: mov [ebp-0x20], eax
+        const var_20 = this.world.findFreeUnrestrictedRoadCellNearObject(eax_3);   // 0x445ef4: mov [ebp-0x20], eax
         // 0x445ef7..0x445efe: push 0x44; call sub_46a378 (operator new); add esp, 4
         let ebx_2: any = crtOperatorNew(0x44);         // 0x445f01: mov ebx, eax
         if (ebx_2) {                          // 0x445f03..0x445f05: test ebx, ebx; je 0x445f18
           zeroInit(ebx_2, 'CCop2');           // decision X2: new memory is zero-filled (CCop2, size 0x44, Mobiles.md)
           // 0x445f07..0x445f11: push [ebp-0x20]; ecx = [ebp-8]; push dword [ecx] (world); ecx = ebx; call sub_4459d0 (ret 8)
-          ebx_2 = ebx_2.initCop2(this.field_0x8, var_20);   // 0x445f16: mov ebx, eax
+          ebx_2 = ebx_2.initCop2(this.world, var_20);   // 0x445f16: mov ebx, eax
         }
-        this.field_0x5c = ebx_2;               // 0x445f18..0x445f1b: lea ecx, [esi+0x5c]; mov [ecx], ebx
+        this.policeCar = ebx_2;               // 0x445f18..0x445f1b: lea ecx, [esi+0x5c]; mov [ecx], ebx
         // 0x445f1d..0x445f26: push ebx; edx = [ebp-8]; [ebp-4] = ecx (&this->field_0x5c); ecx = [edx] (world);
         //                     call sub_43a990 (ret 4)
-        this.field_0x8.registerObject(ebx_2);
+        this.world.registerObject(ebx_2);
         // 0x445f2b..0x445f34: push 1; ecx = [[ebp-4]] (field_0x5c); call [vt+0x15c]
-        this.field_0x5c.setMinimapFlash(1);
+        this.policeCar.setMinimapFlash(1);
         playGameSound(8, 1);                     // 0x445f3a..0x445f3e: push 1; push 8; call sub_408a92 (add esp, 8 @0x445f4b)
-        this.field_0x28 = this.field_0x5c;      // 0x445f43..0x445f48: ecx = [[ebp-4]]; mov [esi+0x28], ecx
+        this.actor = this.policeCar;      // 0x445f43..0x445f48: ecx = [[ebp-4]]; mov [esi+0x28], ecx
         // 0x445f4e..0x445f51: push edi; ecx = esi; call sub_4279e7 (ret 4)
         return super.onTimerEvent(eventCode);         // 0x445f56..0x445f5c: eax = sub_4279e7's result
       }
@@ -186,41 +186,41 @@ export class CCommand_Id33 extends CCommandEx {
       if (di === 3) {                         // 0x445f66..0x445f6e: mov ecx, 3; cmp di, cx; je 0x445fd2
         stopGameSound(8);                        // 0x445fd2..0x445fd9: push 8; call sub_408ab3; add esp, 4
         // 0x445fdc..0x445fe1: ecx = [esi+0x64]; call [vt+0x78]; 0x445fe4: push eax
-        const eax_4 = this.field_0x64.getOwner();
+        const eax_4 = this.raidTarget.getOwner();
         // 0x445fe5..0x445fe8: ecx = [esi+8]; call sub_43c184; 0x445fed..0x445fef: mov ecx, eax; pop eax
-        const ecx_2 = this.field_0x8.getLocalPlayer();
+        const ecx_2 = this.world.getLocalPlayer();
         if (eax_4 === ecx_2) {                // 0x445ff0..0x445ff2: cmp eax, ecx; jne 0x44601f
           // 0x445ff4..0x445ff8: push 0; push 0x1a; call sub_408a92 (its 2 slots are released by `add esp, 0x14` @0x44601c)
           playGameSound(0x1a, 0);
           // 0x445ffd..0x446006: push 0; push 0x1c; ecx = 0x4a0cc0 (string table); call sub_467000 (ret 8); 0x44600b: push eax
           const eax_5 = G.data_4a0cc0.getString(0x1c, 0);
           // 0x44600c..0x446011: ecx = [esi+0x64]; call [vt+0x60] (position); 0x446014: push eax
-          const eax_6 = this.field_0x64.getPosition();
+          const eax_6 = this.raidTarget.getPosition();
           // 0x446015..0x44601c: push 1; call sub_408a70; add esp, 0x14 (3 slots of this call + the 2 of sub_408a92)
           postGameMessage(1, eax_6, eax_5);
         }
         // 0x44601f..0x446026: lea eax,[ebp-0x1c]; push eax; ecx = [esi+8]; call sub_43c150 (ret 4)
         // 0x44602b..0x44602d: mov ecx, eax; call sub_403430; 0x446032: push eax
-        const eax_7 = this.field_0x8.copyGameTimeTo(var_1c).getValue();
+        const eax_7 = this.world.copyGameTimeTo(var_1c).getValue();
         const eax_8 = getBaseTimeInterval();           // 0x446033: call sub_416790 (returns 0x3c)
         const ecx_3 = Math.imul(eax_8, 0xf);  // 0x446038: imul ecx, eax, 0xf
         const eax_9 = (eax_7 + ecx_3) | 0;    // 0x44603b..0x44603c: pop eax; add eax, ecx
         // 0x44603e..0x446042: push eax; lea ecx,[ebp-0x18]; call sub_402cb0 (ret 4); 0x446047: push dword [eax]
         const s2 = var_18.setValue(eax_9).field_0x0;
         // 0x446049..0x44604f: push 4; push esi; ecx = [esi+8]; call sub_43af10 (ret 0xc)
-        this.field_0x8.scheduleEvent(this, 4, s2);
+        this.world.scheduleEvent(this, 4, s2);
         return 1;                             // 0x446054: jmp 0x445fb3; 0x445fb3: mov eax, 1
       }
       if (di !== 4) {                         // 0x445f70..0x445f74: cmp di, 4; jne 0x445fb3
         return 1;                             // 0x445fb3: mov eax, 1
       }
       // 0x445f76..0x445f7b: ecx = [esi+0x64]; call [vt+0x1b0]
-      this.field_0x64.rerollBusinessType();
+      this.raidTarget.rerollBusinessType();
       // 0x445f81..0x445f87: push dword [esi+0x60]; ecx = [esi+8]; call sub_43ba34 (ret 4)
-      this.field_0x2c = this.field_0x8.findFreeUnrestrictedRoadCellNearObject(this.field_0x60);   // 0x445f8c: mov [esi+0x2c], eax
-      this.field_0x68 = 3;                     // 0x445f8f: mov word [esi+0x68], 3
+      this.destination = this.world.findFreeUnrestrictedRoadCellNearObject(this.policeStation);   // 0x445f8c: mov [esi+0x2c], eax
+      this.raidPhase = 3;                     // 0x445f8f: mov word [esi+0x68], 3
       // 0x445f95..0x445f9c: push 0; ecx = [esi+0x5c]; call [vt+0x15c]
-      this.field_0x5c.setMinimapFlash(0);
+      this.policeCar.setMinimapFlash(0);
       // 0x445fa2..0x445fa5: push edi; ecx = esi; call sub_4279e7 (ret 4)
       return super.onTimerEvent(eventCode);           // 0x445faa..0x445fb0: eax = sub_4279e7's result
     }
@@ -230,21 +230,21 @@ export class CCommand_Id33 extends CCommandEx {
     finishCommand(): any {
       const var_8 = zeroInit({}, 'CPtr');     // [ebp-0x8] stack CPtr (decision X2 / X3)
       const var_4 = zeroInit({}, 'CPtr');     // [ebp-0x4] stack CPtr (decision X2 / X3)
-      if (this.field_0x68 === 1) {             // 0x446069..0x44606e: cmp word [ebx+0x68], 1; jne 0x4460a1
-        this.field_0x68 = 2;                   // 0x446070: mov word [ebx+0x68], 2
+      if (this.raidPhase === 1) {             // 0x446069..0x44606e: cmp word [ebx+0x68], 1; jne 0x4460a1
+        this.raidPhase = 2;                   // 0x446070: mov word [ebx+0x68], 2
         // 0x446076..0x44607d: lea eax,[ebp-8]; push eax; ecx = [ebx+8] (world); call sub_43c150 (ret 4)
         // 0x446082..0x446084: mov ecx, eax; call sub_403430; 0x446089: push eax
-        const eax_1 = this.field_0x8.copyGameTimeTo(var_8).getValue();
+        const eax_1 = this.world.copyGameTimeTo(var_8).getValue();
         // 0x44608a..0x44608d: lea ecx,[ebp-4]; call sub_402cb0 (ret 4); 0x446092: push dword [eax]
         const s2 = var_4.setValue(eax_1).field_0x0;
         // 0x446094..0x44609a: push 3; push ebx; ecx = [ebx+8]; call sub_43af10 (ret 0xc)
-        return this.field_0x8.scheduleEvent(this, 3, s2);   // 0x44609f: jmp 0x4460c0; eax = its result
+        return this.world.scheduleEvent(this, 3, s2);   // 0x44609f: jmp 0x4460c0; eax = its result
       }
       super.finishCommand();                        // 0x4460a1..0x4460a3: ecx = ebx; call sub_428490
       // 0x4460a8..0x4460ae: push dword [ebx+0x5c]; ecx = [ebx+8]; call sub_43ab50 (ret 4)
-      this.field_0x8.unregisterObject(this.field_0x5c);
+      this.world.unregisterObject(this.policeCar);
       // 0x4460b3..0x4460bb: push 0xf; push dword [ebx+0x5c]; ecx = [ebx+8]; call sub_43ae61 (ret 8)
-      return this.field_0x8.addToCategoryList(this.field_0x5c, 0xf);   // 0x4460c0..0x4460c4: eax = its result
+      return this.world.addToCategoryList(this.policeCar, 0xf);   // 0x4460c0..0x4460c4: eax = its result
     }
 
     // Port of sub_4303d0 — PseudoC-result/sub_4303d0.c; ghidra fcn.004303d0.c; disasm 0x4303d0
@@ -263,11 +263,11 @@ export class CCommand_Id33 extends CCommandEx {
       this.initCommandEx(world);                  // 0x445cae..0x445cb3: push [ebp+8]; ecx = ebx; call sub_4278e0 (CCommandEx ctor, ret 4)
       setClass(this, CCommand_Id33);                 // 0x445cb8: mov dword [ebx], 0x4859d0
       CCommand.prototype.allocArgLists.call(this, 0, 1, 1);               // 0x445cbe..0x445cc6: push 1; push 1; push 0; ecx = ebx (AllocBuffers n14=0, n18=1, n1c=1)
-      this.field_0x2c = target;                   // 0x445ccb: mov [ebx+0x2c], esi
-      this.field_0x68 = 1;                     // 0x445cce: mov word [ebx+0x68], 1
+      this.destination = target;                   // 0x445ccb: mov [ebx+0x2c], esi
+      this.raidPhase = 1;                     // 0x445cce: mov word [ebx+0x68], 1
       const ax = target.getObjectId();        // 0x445cd4..0x445cd8: ecx = esi; call [vt+0x8] (id, returns ax)
-      this.field_0x18[0] = (ax << 16) >> 16;   // 0x445cdb..0x445cde: ecx = [ebx+0x18]; mov word [ecx], ax (int16 element)
-      this.field_0x1c[0] = a3 | 0;           // 0x445ce1..0x445ce7: ecx = [ebp+0x10]; edx = [ebx+0x1c]; mov [edx], ecx
+      this.targetIds[0] = (ax << 16) >> 16;   // 0x445cdb..0x445cde: ecx = [ebx+0x18]; mov word [ecx], ax (int16 element)
+      this.params[0] = a3 | 0;           // 0x445ce1..0x445ce7: ecx = [ebp+0x10]; edx = [ebx+0x1c]; mov [edx], ecx
       return this;                             // 0x445ce9: mov eax, ebx
     }
 }

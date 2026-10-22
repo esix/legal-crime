@@ -23,9 +23,9 @@ export class CNetMsg_4913b8 extends CNetMsgBase {
       const var_4 = localRef(0);
       // 0x4639d3..0x4639e1: ecx = [ebp-0x8]; push [ecx+0xc]; lea edx, [ebp-0x4]; push edx; ecx = ebx; call [[ebx]+0xa4]
       // (the original does not test ebx for NULL here; an empty list 2 dereferences NULL, ported literally)
-      const eax = ebx.getMarketShare(var_4, this.field_0xc);
+      const eax = ebx.getMarketShare(var_4, this.marketIndex);
       const st1 = fromDouble(eax.get());                  // 0x4639e7: fld dword [eax] (float32, exact)
-      const st0 = fromDouble(this.field_0x8);            // 0x4639e9..0x4639ec: ecx = [ebp-0x8]; fld dword [ecx+0x8]
+      const st0 = fromDouble(this.marketShareThreshold);            // 0x4639e9..0x4639ec: ecx = [ebp-0x8]; fld dword [ecx+0x8]
       const sw = fcomSW(st0, st1);                        // 0x4639ef..0x4639f3: fcompp (st0 vs st1); fnstsw ax; sahf
       // 0x4639f4..0x4639fd: mov eax, 1; jp 0x4639fd (PF = C2, unordered -> 0); jb 0x4639ff (CF = C0 -> 1); xor eax, eax
       if ((sw & 0x400) === 0) {
@@ -49,10 +49,10 @@ export class CNetMsg_4913b8 extends CNetMsgBase {
     initNetMsg4913b8(s0: any, s1: any, s2: any): any {
       this.initNetMsgBase();                                    // 0x463985..0x463987: mov ecx, edx; call sub_4635b0 (CNetMsgBase ctor)
       setClass(this, CNetMsg_4913b8);                             // 0x46398c: mov dword [edx], 0x4913b8
-      this.field_0x4 = s0;                                 // 0x463992..0x463995: mov eax, [ebp+0x8]; mov [edx+0x4], eax
+      this.player = s0;                                 // 0x463992..0x463995: mov eax, [ebp+0x8]; mov [edx+0x4], eax
       // 0x463998..0x46399b: fld dword [ebp+0xc]; fstp dword [edx+0x8] (s1 is the float32 value of the slot)
-      this.field_0x8 = toFloat32(fromDouble(s1));
-      this.field_0xc = s2 | 0;                             // 0x46399e..0x4639a1: mov eax, [ebp+0x10]; mov [edx+0xc], eax
+      this.marketShareThreshold = toFloat32(fromDouble(s1));
+      this.marketIndex = s2 | 0;                             // 0x46399e..0x4639a1: mov eax, [ebp+0x10]; mov [edx+0xc], eax
       return this;                                        // 0x4639a4: mov eax, ecx
     }
 }

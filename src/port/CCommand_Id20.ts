@@ -16,7 +16,7 @@ export class CCommand_Id20 extends CCommand {
       const esi = this.getIssuingPlayer();    // 0x426fa0..0x426fa7: ecx = ebx; call [vt+0x78] (GetPlayer); esi = eax
       // 0x426fa9..0x426fb3: push dword [[ebx+0x18]] (int16 element, widened push; callee reads word);
       //                     ecx = [ebx+8] (world); call [vt+4]
-      const edi = this.field_0x8.getObjectById(this.field_0x18[0]);   // 0x426fb6: edi = eax
+      const edi = this.world.getObjectById(this.targetIds[0]);   // 0x426fb6: edi = eax
       // 0x426fb8..0x426fbc: ecx = edi; call [vt+0x174] (no stack args)
       const eax_1 = edi.getBusinessPrice();
       // 0x426fc2..0x426fc7: push eax; ecx = esi; call [vt+0x70]
@@ -57,7 +57,7 @@ export class CCommand_Id20 extends CCommand {
       setClass(this, CCommand_Id20);                // 0x426f70: mov dword [ebx], 0x4838bc
       CCommand.prototype.allocArgLists.call(this, 0, 1, 0);              // 0x426f76..0x426f7e: push 0; push 1; push 0; ecx = ebx (AllocBuffers n14=0, n18=1, n1c=0)
       const ax = target.getObjectId();      // 0x426f83..0x426f88: ecx = [ebp+0xc]; call [vt+8] (GetId16, returns ax)
-      this.field_0x18[0] = (ax << 16) >> 16;  // 0x426f8b..0x426f8e: mov word [[ebx+0x18]], ax (int16 element)
+      this.targetIds[0] = (ax << 16) >> 16;  // 0x426f8b..0x426f8e: mov word [[ebx+0x18]], ax (int16 element)
       return this;                            // 0x426f91: mov eax, ebx
     }
 

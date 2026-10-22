@@ -29,12 +29,12 @@ export class C45d146 {
     // Returns this.
     /** Constructor: builds a draggable icon per other living player, placed by its message zone. */
     initMessSend(world: any): any {
-      this.field_0x10.initList();                      // 0x45d152..0x45d158: ecx = this+0x10; call sub_41f2b0 (CList ctor)
-      this.field_0x0 = 0;                               // 0x45d15d..0x45d162: xor eax, eax; mov [ecx], eax
-      this.field_0x4 = -1;                              // 0x45d164: mov dword [ecx+0x4], 0xffffffff
-      this.field_0x8 = world;                              // 0x45d16b..0x45d16e: mov edx, [ebp+0x8]; mov [ecx+0x8], edx
-      this.field_0xc = 0;                               // 0x45d171: mov [ecx+0xc], eax
-      const var_18 = this.field_0x8.getLocalPlayer();        // 0x45d174..0x45d17c: ecx = [ecx+0x8]; call sub_43c184; mov [ebp-0x18], eax
+      this.playerItems.initList();                      // 0x45d152..0x45d158: ecx = this+0x10; call sub_41f2b0 (CList ctor)
+      this.surface = 0;                               // 0x45d15d..0x45d162: xor eax, eax; mov [ecx], eax
+      this.hoveredButton = -1;                              // 0x45d164: mov dword [ecx+0x4], 0xffffffff
+      this.world = world;                              // 0x45d16b..0x45d16e: mov edx, [ebp+0x8]; mov [ecx+0x8], edx
+      this.draggedItem = 0;                               // 0x45d171: mov [ecx+0xc], eax
+      const var_18 = this.world.getLocalPlayer();        // 0x45d174..0x45d17c: ecx = [ecx+0x8]; call sub_43c184; mov [ebp-0x18], eax
       // Local int32 array at [ebp-0x14..ebp-0x5]: var_14[k] = dword [ebp-0x14 + 4*k], k = 0..3.
       // Int32Array stores truncate to int32 like the dword stores.
       const var_14 = new Int32Array(4);
@@ -46,10 +46,10 @@ export class C45d146 {
       // 0x45d192..0x45d19e: push 0; push 4; push 2; ecx = [this+0x8]; call sub_43aef0 (ret 4: pops only the 2).
       // The dwords 4 and 0 stay on the stack and are the stack args of the list call [edx] (§7a stack-sharing,
       // _abi.md §8 proven: sub_45d146 0x45d1a9).
-      const edi = this.field_0x8.getCategoryList(2);        // 0x45d1a3: mov edi, eax
+      const edi = this.world.getCategoryList(2);        // 0x45d1a3: mov edi, eax
       let ebx: any = edi.seek(4, 0);               // 0x45d1a5..0x45d1ab: mov ecx, edi; mov edx, [edi]; call [edx]; mov ebx, eax
       if (ebx !== 0) {                                    // 0x45d1ad..0x45d1af: test ebx, ebx; je 0x45d21b
-        const var_4 = this.field_0x10;                  // 0x45d1b1..0x45d1b7: ecx = this+0x10; mov [ebp-0x4], ecx
+        const var_4 = this.playerItems;                  // 0x45d1b1..0x45d1b7: ecx = this+0x10; mov [ebp-0x4], ecx
         do {
           // 0x45d1ba..0x45d1bd: cmp ebx, [ebp-0x18]; je 0x45d20b
           // 0x45d1bf..0x45d1c8: ecx = ebx; call [vt+0x54]; test eax, eax; je 0x45d20b
@@ -59,7 +59,7 @@ export class C45d146 {
             zeroInit(esi, 'CRefItem_48e390');             // decision X2: new memory is zero-filled
             if (esi !== 0) {                              // 0x45d1d6..0x45d1d8: test esi, esi; je 0x45d1ea
               // 0x45d1da..0x45d1e8: push dword [this+0x8]; push ebx; ecx = esi; call sub_45d0b0; mov esi, eax
-              esi = esi.initRefItem48e390(ebx, this.field_0x8);
+              esi = esi.initRefItem48e390(ebx, this.world);
             }
             if (esi !== 0) {                              // 0x45d1ea..0x45d1ec: test esi, esi; je 0x45d20b
               // 0x45d1ee..0x45d1f9: push esi; push 0x8; ecx = [ebp-0x4]; call sub_41f3e0; cmp ax, 0x1; je 0x45d227
@@ -119,7 +119,7 @@ export class C45d146 {
     // surface, then destroys the CList (sub_41f2c7).
     /** Deletes all player icon items, releases the surface and destroys the item list. */
     destroyMessSend(): any {
-      const var_4 = this.field_0x10;                       // 0x45d2d3..0x45d2d6: lea ecx, [edi+0x10]; mov [ebp-0x4], ecx
+      const var_4 = this.playerItems;                       // 0x45d2d3..0x45d2d6: lea ecx, [edi+0x10]; mov [ebp-0x4], ecx
       let ebx: any = var_4.navigate(4);                     // 0x45d2d1..0x45d2de: push 0x4; call sub_41f3c2; mov ebx, eax
       if (ebx !== 0) {                                    // 0x45d2e0..0x45d2e2: test ebx, ebx; jne 0x45d305
         const esi = var_4;                                // 0x45d305: mov esi, [ebp-0x4]
@@ -132,13 +132,13 @@ export class C45d146 {
         } while (ebx !== 0);                              // 0x45d326..0x45d328: test ebx, ebx; jne 0x45d308
         // 0x45d32a: jmp 0x45d2e4
       }
-      const eax = this.field_0x0;                          // 0x45d2e4: mov eax, [edi]
+      const eax = this.surface;                          // 0x45d2e4: mov eax, [edi]
       if (eax !== 0) {                                    // 0x45d2e6..0x45d2e8: test eax, eax; je 0x45d2f6
         // 0x45d2ea..0x45d2ed: push eax; mov eax, [eax]; call [eax+0x8] (IUnknown::Release)
         eax.release();
-        this.field_0x0 = 0;                                // 0x45d2f0: mov dword [edi], 0x0
+        this.surface = 0;                                // 0x45d2f0: mov dword [edi], 0x0
       }
-      this.field_0x10.destroyList();                         // 0x45d2f6..0x45d2f9: lea ecx, [edi+0x10]; call sub_41f2c7 (CList dtor)
+      this.playerItems.destroyList();                         // 0x45d2f6..0x45d2f9: lea ecx, [edi+0x10]; call sub_41f2c7 (CList dtor)
       return;                                             // 0x45d304: ret
       // eax not set: original returns caller's stale eax (_abi.json sub_45d2c8 returns "none")
     }
@@ -166,7 +166,7 @@ export class C45d146 {
       // The caller pushes 4 slots (_abi.json params s0..s3; _abi.md §8 proven: sub_45d356 0x45d37c). All pushed
       // values are passed literally (§7a).
       const eax = ddLoadBitmap(G.data_477994.getDirectDraw(), 0x48e35c, 0, 0);
-      this.field_0x0 = eax;                                // 0x45d384: mov [ebx], eax
+      this.surface = eax;                                // 0x45d384: mov [ebx], eax
       if (eax === 0) {                                    // 0x45d386..0x45d388: test eax, eax; jne 0x45d3a8
         // 0x45d38a..0x45d391: push 0; push 0x48e36e ("Couldn't load Pics\MessSend.bmp", _globals.md l.2005); call sub_437280
         appendErrorLog(0x48e36e, 0);
@@ -175,9 +175,9 @@ export class C45d146 {
         return 0;                                         // 0x45d3a1: xor eax, eax
       }
       // 0x45d3a8..0x45d3b9: push 0x1a4; push 0xea; push dword [ebx]; call sub_407d14; add esp, 0xc
-      const eax_1 = getSurfacePixel(this.field_0x0, 0xea, 0x1a4);
+      const eax_1 = getSurfacePixel(this.surface, 0xea, 0x1a4);
       // 0x45d3bc..0x45d3bf: push eax; push dword [ebx]; call sub_407ce7
-      ddSetColorKey(this.field_0x0, eax_1);
+      ddSetColorKey(this.surface, eax_1);
       var_8.destructDib();                                  // 0x45d3c4..0x45d3c7: lea ecx, [ebp-0x8]; call sub_407d73 (CDib dtor)
       // 0x45d3cc: add esp, 0x8
       return 1;                                           // 0x45d3cf: mov eax, 0x1
@@ -349,7 +349,7 @@ export class C45d146 {
         // 0x45d70e
         // 0x45d70e..0x45d718: push 0; push 0; ecx = [0x477994]; call sub_41d670 (ret 8)
         G.data_477994.playSound(0, 0);
-        const var_8 = this.field_0x10;                  // 0x45d71f..0x45d725: ecx = this+0x10; mov [ebp-0x8], ecx
+        const var_8 = this.playerItems;                  // 0x45d71f..0x45d725: ecx = this+0x10; mov [ebp-0x8], ecx
         let ebx: any = var_8.navigate(4);                   // 0x45d71d..0x45d72d: push 0x4; call sub_41f3c2; mov ebx, eax
         if (ebx !== 0) {                                  // 0x45d72f..0x45d731: test ebx, ebx; jne 0x45d795
           const edi = var_8;                              // 0x45d795: mov edi, [ebp-0x8]
@@ -390,7 +390,7 @@ export class C45d146 {
         return 1;                                         // 0x45d733: mov eax, 0x1; ret 0x8
       }
       // 0x45d6ed
-      const var_4 = this.field_0x10;                    // 0x45d6ef..0x45d6f5: ecx = this+0x10; mov [ebp-0x4], ecx
+      const var_4 = this.playerItems;                    // 0x45d6ef..0x45d6f5: ecx = this+0x10; mov [ebp-0x4], ecx
       let ebx: any = var_4.navigate(4);                     // 0x45d6ed..0x45d6fd: push 0x4; call sub_41f3c2; mov ebx, eax
       if (ebx !== 0) {                                    // 0x45d6ff..0x45d701: test ebx, ebx; jne 0x45d741
         const var_18 = di;                                // 0x45d741..0x45d744: movzx ecx, di; mov [ebp-0x18], ecx
@@ -404,7 +404,7 @@ export class C45d146 {
               && ((ebx.getIconX() + 0x1e) | 0) > di
               && (ebx.getIconY() | 0) < si
               && ((ebx.getIconY() + 0x1e) | 0) > si) {
-            this.field_0xc = ebx;                       // 0x45d7ff..0x45d802: mov eax, [ebp-0x1c]; mov [eax+0xc], ebx
+            this.draggedItem = ebx;                       // 0x45d7ff..0x45d802: mov eax, [ebp-0x1c]; mov [eax+0xc], ebx
             return 0;                                     // 0x45d805: xor eax, eax; ret 0x8
           }
           ebx = var_14.navigate(5);                    // 0x45d780..0x45d78a: push 0x5; ecx = [ebp-0x14]; call sub_41f3c2; mov ebx, eax
@@ -422,7 +422,7 @@ export class C45d146 {
     handleMouseUp(x: any, y: any): any {
       let dx: any = lo16u(x);                                 // 0x45d847: mov dx, word [ebp+0x8]
       let bx: any = lo16u(y);                                 // 0x45d84b: mov bx, word [ebp+0xc]
-      if (this.field_0xc === 0) {                          // 0x45d84f..0x45d853: cmp dword [esi+0xc], 0x0; je 0x45d954
+      if (this.draggedItem === 0) {                          // 0x45d84f..0x45d853: cmp dword [esi+0xc], 0x0; je 0x45d954
         return;                                           // 0x45d954..0x45d957: ret 0x8
         // eax not set: original returns caller's stale eax (_abi.json sub_45d840 returns "none")
       }
@@ -499,8 +499,8 @@ export class C45d146 {
         }
       }
       // 0x45d93d..0x45d948: movzx ecx, bx; push ecx; movzx ecx, dx; push ecx; ecx = [esi+0xc]; call sub_45dcd0 (ret 8)
-      this.field_0xc.setIconPosition(dx, bx);
-      this.field_0xc = 0;                                  // 0x45d94d: mov dword [esi+0xc], 0x0
+      this.draggedItem.setIconPosition(dx, bx);
+      this.draggedItem = 0;                                  // 0x45d94d: mov dword [esi+0xc], 0x0
       return;                                             // 0x45d954..0x45d957: ret 0x8
       // eax not set: original returns caller's stale eax (_abi.json sub_45d840 returns "none")
     }
@@ -513,9 +513,9 @@ export class C45d146 {
     handleMouseMove(x: any, y: any): any {
       let dx: any = lo16u(x);                                 // 0x45da28: mov dx, word [ebp+0x8]
       let bx: any = lo16u(y);                                 // 0x45da2c: mov bx, word [ebp+0xc]
-      const var_4 = this.field_0x4;                        // 0x45da30..0x45da33: mov ecx, [esi+0x4]; mov [ebp-0x4], ecx
-      this.field_0x4 = -1;                                 // 0x45da36: mov dword [esi+0x4], 0xffffffff
-      if (this.field_0xc !== 0) {                          // 0x45da3d..0x45da41: cmp dword [esi+0xc], 0x0; je 0x45db43
+      const var_4 = this.hoveredButton;                        // 0x45da30..0x45da33: mov ecx, [esi+0x4]; mov [ebp-0x4], ecx
+      this.hoveredButton = -1;                                 // 0x45da36: mov dword [esi+0x4], 0xffffffff
+      if (this.draggedItem !== 0) {                          // 0x45da3d..0x45da41: cmp dword [esi+0xc], 0x0; je 0x45db43
         // 0x45da47..0x45da4f: mov ecx, 0xf; sub dx, cx; sub bx, cx (16-bit)
         dx = (dx - 0xf) & 0xffff;
         bx = (bx - 0xf) & 0xffff;
@@ -589,7 +589,7 @@ export class C45d146 {
           }
         }
         // 0x45db2b..0x45db36: movzx ecx, bx; push ecx; movzx ecx, dx; push ecx; ecx = [esi+0xc]; call sub_45dcd0 (ret 8)
-        return this.field_0xc.setIconPosition(dx, bx);         // 0x45db3b..0x45db40: eax = sub_45dcd0 result; ret 0x8
+        return this.draggedItem.setIconPosition(dx, bx);         // 0x45db3b..0x45db40: eax = sub_45dcd0 result; ret 0x8
       }
       // 0x45db43
       let ecx_1: any = bx;                                     // 0x45db43: movzx ecx, bx
@@ -598,15 +598,15 @@ export class C45d146 {
         let eax_1: any = dx;                                   // 0x45db56: movzx eax, dx
         // 0x45db59..0x45db67: cmp eax, [0x48e2fc]; jle 0x45db70; cmp eax, [0x48e304]; jge 0x45db70 (signed)
         if (eax_1 > ro_i32(0x48e2fc) && eax_1 < ro_i32(0x48e304)) {
-          this.field_0x4 = 0;                              // 0x45db69: mov dword [esi+0x4], 0x0
+          this.hoveredButton = 0;                              // 0x45db69: mov dword [esi+0x4], 0x0
         }
         eax_1 = dx;                                       // 0x45db70: movzx eax, dx
         // 0x45db73..0x45db81: cmp eax, [0x48e30c]; jle 0x45db8a; cmp eax, [0x48e314]; jge 0x45db8a (signed)
         if (eax_1 > ro_i32(0x48e30c) && eax_1 < ro_i32(0x48e314)) {
-          this.field_0x4 = 1;                              // 0x45db83: mov dword [esi+0x4], 0x1
+          this.hoveredButton = 1;                              // 0x45db83: mov dword [esi+0x4], 0x1
         }
       }
-      const eax = this.field_0x4;                          // 0x45db8a: mov eax, [esi+0x4]
+      const eax = this.hoveredButton;                          // 0x45db8a: mov eax, [esi+0x4]
       // 0x45db8d..0x45db95: cmp eax, -0x1; jle 0x45dba6 (signed); cmp eax, [ebp-0x4]; je 0x45dba6
       if ((eax | 0) > -1 && eax !== var_4) {
         // 0x45db97..0x45dba1: push 0; push 0x9; ecx = [0x477994]; call sub_41d670 (ret 8)
@@ -619,7 +619,7 @@ export class C45d146 {
     // Restore surfaces. __thiscall: ecx = this (@0x45dc79), plain `ret` (0x45dc95).
     /** Restores the window surface and reloads its bitmap on success. */
     restoreSurface(): any {
-      const ecx = this.field_0x0;                          // 0x45dc7b: mov ecx, [ebx]
+      const ecx = this.surface;                          // 0x45dc7b: mov ecx, [ebx]
       // 0x45dc7d..0x45dc80: push ecx; mov ecx, [ecx]; call [ecx+0x6c] (IDirectDrawSurface::Restore) — no NULL check
       const esi = ecx.restore();                  // 0x45dc83: mov esi, eax
       if (esi === 0) {                                    // 0x45dc85..0x45dc87: test esi, esi; jne 0x45dc90

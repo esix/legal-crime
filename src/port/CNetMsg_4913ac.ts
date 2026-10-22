@@ -24,13 +24,13 @@ export class CNetMsg_4913ac extends CNetMsgBase {
         // 0x4638fd..0x463905: ecx = ebx; call [[ebx]]; test eax, eax; jne 0x46394b
         if (ebx.getKind() === 0) {
           // 0x463907..0x463911: call [[ebx]+0x78]; cmp eax, [edi+0x4]; jne 0x46394b
-          if (ebx.getOwner() === this.field_0x4) {   // owner object pointer compare (§4: pointer equality is ===)
+          if (ebx.getOwner() === this.player) {   // owner object pointer compare (§4: pointer equality is ===)
             // 0x463913..0x46391f: call [[ebx]+0x190]; test eax, eax; je 0x46394b
             if (ebx.getIllegalKind() !== 0) {
               // 0x463921..0x46392e: call [[ebx]+0x190]; cmp eax, 0x5; je 0x46394b
               if ((ebx.getIllegalKind() | 0) !== 5) {
                 // 0x463930..0x46393d: call [[ebx]+0x16c]; cmp eax, [edi+0x8]; jne 0x46394b
-                if ((ebx.getDistrictClass() | 0) === this.field_0x8) {
+                if ((ebx.getDistrictClass() | 0) === this.districtClass) {
                   return 1;                               // 0x46393f: mov eax, 0x1; ret 0x4
                 }
               }
@@ -46,7 +46,7 @@ export class CNetMsg_4913ac extends CNetMsgBase {
     // vtable 0x4913ac slot +0x4. __thiscall (ecx = this), 1 stack slot (ret 4): returns this->+0x4 == s0 ? 1 : 0.
     isVictoryFor(player: any): any {
       // 0x463967..0x463977: mov eax, [eax+0x4]; cmp eax, [ebp+0x8]; mov eax, 1; je 0x463979; xor eax, eax
-      if (this.field_0x4 === player) {                       // pointer compare (+0x4 holds a player object)
+      if (this.player === player) {                       // pointer compare (+0x4 holds a player object)
         return 1;
       }
       return 0;
@@ -59,9 +59,9 @@ export class CNetMsg_4913ac extends CNetMsgBase {
     initNetMsg4913ac(s0: any, s1: any): any {
       this.initNetMsgBase();                                    // 0x4638ab..0x4638ad: mov ecx, edx; call sub_4635b0 (CNetMsgBase ctor)
       setClass(this, CNetMsg_4913ac);                             // 0x4638b2: mov dword [edx], 0x4913ac
-      this.field_0x4 = s0;                                 // 0x4638b8..0x4638bb: mov eax, [ebp+0x8]; mov [edx+0x4], eax
+      this.player = s0;                                 // 0x4638b8..0x4638bb: mov eax, [ebp+0x8]; mov [edx+0x4], eax
       // (s0 is a player object pointer: sub_467050 result @0x467b37; compared with the vt+0x78 owner in sub_4638d0)
-      this.field_0x8 = s1 | 0;                             // 0x4638be..0x4638c1: mov eax, [ebp+0xc]; mov [edx+0x8], eax
+      this.districtClass = s1 | 0;                             // 0x4638be..0x4638c1: mov eax, [ebp+0xc]; mov [edx+0x8], eax
       return this;                                        // 0x4638c4: mov eax, ecx
     }
 }

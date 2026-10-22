@@ -27,20 +27,20 @@ export class CInfoWindow {
     // Returns this.
     /** Constructor: sets title and button layout, clears body lines, no tip; returns this. */
     initInfoWindow(title: any, buttonMode: any): any {
-      this.field_0x0 = 0;                                  // 0x447a49: mov dword [edi], 0x0
-      this.field_0x4 = buttonMode | 0;                             // 0x447a4f..0x447a52: mov ecx, [ebp+0xc]; mov [edi+0x4], ecx
-      this.field_0x6bc = 0;                                // 0x447a55: mov dword [edi+0x6bc], 0x0
+      this.surface = 0;                                  // 0x447a49: mov dword [edi], 0x0
+      this.buttonMode = buttonMode | 0;                             // 0x447a4f..0x447a52: mov ecx, [ebp+0xc]; mov [edi+0x4], ecx
+      this.hoveredButton = 0;                                // 0x447a55: mov dword [edi+0x6bc], 0x0
       // 0x447a5f..0x447a66: push [ebp+0x8]; lea ecx, [edi+0x8]; push ecx; call sub_469210 (strcpy); add esp, 8 @0x447a77
       // UNVERIFIED: original can overflow field_0x8 (char[0x100]) here (unbounded strcpy; X8)
-      strcpy(this.field_0x8, title);
+      strcpy(this.title, title);
       // 0x447a6b..0x447a82: ebx = edi+0x108; esi = edi+0x432;
       //   do { byte [ebx] = 0; ebx += 0x51; } while (esi > ebx)  (unsigned ja) → lines 0..9, byte 0 of each
       let ebx: any = 0;                                        // line index k: ebx = edi + 0x108 + k*0x51
       do {
-        this.field_0x108[ebx][0] = 0;                      // 0x447a7a: mov byte [ebx], 0x0
+        this.bodyLines[ebx][0] = 0;                      // 0x447a7a: mov byte [ebx], 0x0
         ebx = ebx + 1;                                    // 0x447a7d: add ebx, 0x51
       } while (0x432 > 0x108 + ebx * 0x51);               // 0x447a80..0x447a82: cmp esi, ebx; ja 0x447a7a
-      this.field_0x6c0 = -1;                               // 0x447a84: mov dword [edi+0x6c0], 0xffffffff
+      this.tipIndex = -1;                               // 0x447a84: mov dword [edi+0x6c0], 0xffffffff
       return this;                                         // 0x447a8e: mov eax, edi
     }
 
@@ -54,13 +54,13 @@ export class CInfoWindow {
     /** Constructor with tip index; builds the shared TIPTEXT table on first use; returns this. */
     initTipWindow(title: any, buttonMode: any, tipIndex: any): any {
       crtChkstk();                                       // 0x447a9a..0x447a9f: mov eax, 0x1018; call sub_46ca33 (__chkstk)
-      this.field_0x0 = 0;                                  // 0x447ab3: mov dword [eax], 0x0
-      this.field_0x4 = buttonMode | 0;                             // 0x447ab9..0x447abc: mov ecx, [ebp+0xc]; mov [eax+0x4], ecx
-      this.field_0x6bc = 0;                                // 0x447abf..0x447ac1: xor ecx, ecx; mov [eax+0x6bc], ecx
+      this.surface = 0;                                  // 0x447ab3: mov dword [eax], 0x0
+      this.buttonMode = buttonMode | 0;                             // 0x447ab9..0x447abc: mov ecx, [ebp+0xc]; mov [eax+0x4], ecx
+      this.hoveredButton = 0;                                // 0x447abf..0x447ac1: xor ecx, ecx; mov [eax+0x6bc], ecx
       // 0x447ac7..0x447ace: push [ebp+0x8]; add eax, 0x8; push eax; call sub_469210 (strcpy); add esp, 8 @0x447ae2
       // UNVERIFIED: original can overflow field_0x8 (char[0x100]) here (unbounded strcpy; X8)
-      strcpy(this.field_0x8, title);
-      this.field_0x6c0 = tipIndex | 0;                      // 0x447ad3..0x447adc: mov eax, [ebp+0x10]; mov [ecx+0x6c0], eax
+      strcpy(this.title, title);
+      this.tipIndex = tipIndex | 0;                      // 0x447ad3..0x447adc: mov eax, [ebp+0x10]; mov [ecx+0x6c0], eax
       if (G.data_48dd4c === 0) {                          // 0x447ae5..0x447aed: cmp word [0x48dd4c], 0x0; jne 0x447be5
         // [ebp-0x1014]: char[0x1000] stack buffer (only byte 0 is written before sub_468006 fills it).
         // UNVERIFIED: the bytes past what sub_468006 writes are stack garbage in the original; zero here.
@@ -121,10 +121,10 @@ export class CInfoWindow {
     // Cleanup. __thiscall: ecx = this (ebx @0x447bf8), plain `ret`. Releases the surface at +0x0 and zeroes it.
     /** Releases the window's bitmap surface and clears it. */
     releaseSurface(): any {
-      let eax: any = this.field_0x0;                            // 0x447bfa: mov eax, [ebx]
+      let eax: any = this.surface;                            // 0x447bfa: mov eax, [ebx]
       if (eax !== 0) {                                    // 0x447bfc..0x447bfe: test eax, eax; je 0x447c0c
         eax = eax.release();                       // 0x447c00..0x447c03: push eax; mov eax, [eax]; call [eax+0x8] (Release)
-        this.field_0x0 = 0;                                // 0x447c06: mov dword [ebx], 0x0
+        this.surface = 0;                                // 0x447c06: mov dword [ebx], 0x0
       }
       return eax;                                         // 0x447c0c: eax = 0 or Release result
     }
@@ -152,7 +152,7 @@ export class CInfoWindow {
       // The caller pushes 4 slots (_abi.json sub_407830 params s0..s3, §7a).
       const eax_1 = G.data_477994.getDirectDraw();
       const eax = ddLoadBitmap(eax_1, 0x48dd56, 0, 0);
-      this.field_0x0 = eax;                              // 0x447c64..0x447c67: mov ecx, [ebp-0xc]; mov [ecx], eax
+      this.surface = eax;                              // 0x447c64..0x447c67: mov ecx, [ebp-0xc]; mov [ecx], eax
       if (eax === 0) {                                    // 0x447c69..0x447c6b: test eax, eax; jne 0x447c8a
         // 0x447c6d..0x447c74: push 0; push 0x48dd67 ("Couldn't load bitmap Pics\InfoWin.bmp", _globals.md); call sub_437280
         appendErrorLog(0x48dd67, 0);
@@ -161,7 +161,7 @@ export class CInfoWindow {
         return 0;                                         // 0x447c84: xor eax, eax
       }
       // 0x447c8a..0x447c91: push -1; mov eax, [ebp-0xc]; push dword [eax]; call sub_407ce7
-      ddSetColorKey(this.field_0x0, -1);
+      ddSetColorKey(this.surface, -1);
       var_8.destructDib();                                  // 0x447c96..0x447c99: lea ecx, [ebp-0x8]; call sub_407d73 (CDib dtor)
       // 0x447c9e: add esp, 0x8
       return 1;                                           // 0x447ca1: mov eax, 0x1
@@ -185,14 +185,14 @@ export class CInfoWindow {
       if (edi === 0) {                                    // 0x447cde..0x447ce0: test edi, edi; je 0x447ff3
         return edi;                                       // 0x447ff3: eax = sub_41ab62 result (0)
       }
-      if (this.field_0x0 === 0) {                          // 0x447ce6..0x447ce8: cmp dword [esi], ecx(0); je 0x447ff3
+      if (this.surface === 0) {                          // 0x447ce6..0x447ce8: cmp dword [esi], ecx(0); je 0x447ff3
         return edi;                                       // 0x447ff3: eax = sub_41ab62 result
       }
       let ebx: any;
       for (;;) {
         // 0x447cee..0x447d03: push 0; push &rect; push dword [esi]; push 0x96; push 0xc8; push edi;
         //                     call [[edi]+0x1c] (BltFast)
-        ebx = edi.bltFast(0xc8, 0x96, this.field_0x0, var_24, 0);   // 0x447d06: mov ebx, eax
+        ebx = edi.bltFast(0xc8, 0x96, this.surface, var_24, 0);   // 0x447d06: mov ebx, eax
         if (ebx === 0) break;                             // 0x447d08..0x447d0a: test ebx, ebx; je 0x447d27
         // 0x447d0c..0x447d12: cmp ebx, 0x887601c2 (DDERR_SURFACELOST); jne 0x447ffa
         if ((ebx | 0) === (0x887601c2 | 0)) {
@@ -203,7 +203,7 @@ export class CInfoWindow {
         if ((ebx | 0) !== (0x8876021c | 0)) break;
       }
       // 0x447d27
-      const ecx_2 = this.field_0x4;                        // 0x447d27: mov ecx, [esi+0x4]
+      const ecx_2 = this.buttonMode;                        // 0x447d27: mov ecx, [esi+0x4]
       if (ecx_2 === 1) {                                  // 0x447d2a..0x447d2d: cmp ecx, 0x1; je 0x447d36
         var_24.field_0x0 = 0;                             // 0x447d36: mov dword [ebp-0x24], 0x0
         var_24.field_0x4 = 0x12c;                         // 0x447d3d: mov dword [ebp-0x20], 0x12c
@@ -211,7 +211,7 @@ export class CInfoWindow {
         var_24.field_0xc = 0x154;                         // 0x447d4b: mov dword [ebp-0x18], 0x154
         // 0x447d52..0x447d67: push 0x10; push &rect; push dword [esi]; push 0x19a; push 0xc8; push edi;
         //                     call [[edi]+0x1c] (BltFast; result unused)
-        edi.bltFast(0xc8, 0x19a, this.field_0x0, var_24, 0x10);
+        edi.bltFast(0xc8, 0x19a, this.surface, var_24, 0x10);
       } else if (ecx_2 === 2) {                           // 0x447d2f..0x447d32: cmp ecx, 0x2; je 0x447d6c
         var_24.field_0x0 = 0;                             // 0x447d6c: mov dword [ebp-0x24], 0x0
         var_24.field_0x4 = 0x154;                         // 0x447d73: mov dword [ebp-0x20], 0x154
@@ -219,10 +219,10 @@ export class CInfoWindow {
         var_24.field_0xc = 0x17c;                         // 0x447d81: mov dword [ebp-0x18], 0x17c
         // 0x447d88..0x447d9d: push 0x10; push &rect; push dword [esi]; push 0x19a; push 0xc8; push edi;
         //                     call [[edi]+0x1c] (BltFast; result unused)
-        edi.bltFast(0xc8, 0x19a, this.field_0x0, var_24, 0x10);
+        edi.bltFast(0xc8, 0x19a, this.surface, var_24, 0x10);
       }
       // 0x447d34: jmp 0x447da0 (other values)
-      const ecx_5 = this.field_0x6bc;                      // 0x447da0: mov ecx, [esi+0x6bc]
+      const ecx_5 = this.hoveredButton;                      // 0x447da0: mov ecx, [esi+0x6bc]
       if (ecx_5 === 1) {                                  // 0x447da6..0x447da9: cmp ecx, 0x1; je 0x447dba
         var_24.field_0x0 = 0;                             // 0x447dba: mov dword [ebp-0x24], 0x0
         var_24.field_0x4 = 0x17c;                         // 0x447dc1: mov dword [ebp-0x20], 0x17c
@@ -230,7 +230,7 @@ export class CInfoWindow {
         var_24.field_0xc = 0x195;                         // 0x447dcf: mov dword [ebp-0x18], 0x195
         // 0x447dd6..0x447deb: push 0x10; push &rect; push dword [esi]; push 0x1a2; push 0x15e; push edi;
         //                     call [[edi]+0x1c] (BltFast; result unused)
-        edi.bltFast(0x15e, 0x1a2, this.field_0x0, var_24, 0x10);
+        edi.bltFast(0x15e, 0x1a2, this.surface, var_24, 0x10);
       } else if (ecx_5 === 2) {                           // 0x447dab..0x447dae: cmp ecx, 0x2; je 0x447df0
         var_24.field_0x0 = 0;                             // 0x447df0: mov dword [ebp-0x24], 0x0
         var_24.field_0x4 = 0x17c;                         // 0x447df7: mov dword [ebp-0x20], 0x17c
@@ -238,7 +238,7 @@ export class CInfoWindow {
         var_24.field_0xc = 0x195;                         // 0x447e05: mov dword [ebp-0x18], 0x195
         // 0x447e0c..0x447e21: push 0x10; push &rect; push dword [esi]; push 0x1a2; push 0xfa; push edi;
         //                     call [[edi]+0x1c] (BltFast; result unused)
-        edi.bltFast(0xfa, 0x1a2, this.field_0x0, var_24, 0x10);
+        edi.bltFast(0xfa, 0x1a2, this.surface, var_24, 0x10);
       } else if (ecx_5 === 3) {                           // 0x447db0..0x447db3: cmp ecx, 0x3; je 0x447e26
         var_24.field_0x0 = 0;                             // 0x447e26: mov dword [ebp-0x24], 0x0
         var_24.field_0x4 = 0x17c;                         // 0x447e2d: mov dword [ebp-0x20], 0x17c
@@ -246,7 +246,7 @@ export class CInfoWindow {
         var_24.field_0xc = 0x195;                         // 0x447e3b: mov dword [ebp-0x18], 0x195
         // 0x447e42..0x447e57: push 0x10; push &rect; push dword [esi]; push 0x1a2; push 0x1c2; push edi;
         //                     call [[edi]+0x1c] (BltFast; result unused)
-        edi.bltFast(0x1c2, 0x1a2, this.field_0x0, var_24, 0x10);
+        edi.bltFast(0x1c2, 0x1a2, this.surface, var_24, 0x10);
       }
       // 0x447db5: jmp 0x447e5a (other values)
       const var_14 = localRef(0);                         // [ebp-0x14] HDC; UNVERIFIED: stack-uninitialised in original
@@ -257,8 +257,8 @@ export class CInfoWindow {
       }
       // 0x447e6c..0x447e8c: push 2; push 2; push 0x122; push 0x98; push 0xcd; push esi+0x8; push [ebp-0x14];
       //                     ecx = [0x477994]; call sub_41a648 (title)
-      drawShadowedTextAligned(var_14.get(), this.field_0x8, 0xcd, 0x98, 0x122, 2, 2);
-      if (this.field_0x4 === 1) {                          // 0x447e91..0x447e95: cmp dword [esi+0x4], 0x1; jne 0x447ec4
+      drawShadowedTextAligned(var_14.get(), this.title, 0xcd, 0x98, 0x122, 2, 2);
+      if (this.buttonMode === 1) {                          // 0x447e91..0x447e95: cmp dword [esi+0x4], 0x1; jne 0x447ec4
         // 0x447ea7..0x447eb0: push 0; push 7; mov ecx, 0x4a0cc0; call sub_467000
         const eax_1 = G.data_4a0cc0.getString(7, 0);
         // 0x447e97..0x447ebf: push 2; push 2; push 0x28; push 0x1a2; push 0x17c; push eax; push [ebp-0x14];
@@ -266,7 +266,7 @@ export class CInfoWindow {
         drawShadowedTextAligned(var_14.get(), eax_1, 0x17c, 0x1a2, 0x28, 2, 2);
       }
       // 0x447ec4..0x447ecc: mov ecx, 0x2; cmp dword [esi+0x4], ecx; jne 0x447f27
-      if (this.field_0x4 === 2) {
+      if (this.buttonMode === 2) {
         // 0x447edd..0x447ee6: push 1; push 7; mov ecx, 0x4a0cc0; call sub_467000
         const eax_2 = G.data_4a0cc0.getString(7, 1);
         // 0x447ece..0x447ef5: push ecx(2); push 1; push 0x28; push 0x1a6; push 0x118; push eax; push [ebp-0x14];
@@ -278,15 +278,15 @@ export class CInfoWindow {
         //                     ecx = [0x477994]; call sub_41a648
         drawShadowedTextAligned(var_14.get(), eax_3, 0x1d1, 0x1a6, 0x46, 1, 2);
       }
-      if (this.field_0x6c0 === -1) {                       // 0x447f27..0x447f2e: cmp dword [esi+0x6c0], -0x1; jne 0x447f82
+      if (this.tipIndex === -1) {                       // 0x447f27..0x447f2e: cmp dword [esi+0x6c0], -0x1; jne 0x447f82
         // 0x447f30..0x447f36: [ebp-0x10] = esi + 0x108 (line k at ebx = k*0x51)
         let ebx_1: any = 0;                                    // 0x447f39: xor ebx, ebx (line index k; C offset k*0x51)
         let var_c: any = 0xb4;                                 // 0x447f3b: mov dword [ebp-0xc], 0xb4 (y)
         for (;;) {
-          if (this.field_0x108[ebx_1][0] !== 0) {          // 0x447f42..0x447f4a: cmp byte [ebx+esi+0x108], 0x0; je 0x447f71
+          if (this.bodyLines[ebx_1][0] !== 0) {          // 0x447f42..0x447f4a: cmp byte [ebx+esi+0x108], 0x0; je 0x447f71
             // 0x447f4c..0x447f6c: push 0; push 3; push 0x17c; push [ebp-0xc]; push 0xd2; push ebx+[ebp-0x10];
             //                     push [ebp-0x14]; ecx = [0x477994]; call sub_41a648
-            drawShadowedTextAligned(var_14.get(), this.field_0x108[ebx_1], 0xd2, var_c, 0x17c, 3, 0);
+            drawShadowedTextAligned(var_14.get(), this.bodyLines[ebx_1], 0xd2, var_c, 0x17c, 3, 0);
           }
           ebx_1 = ebx_1 + 1;                              // 0x447f71: add ebx, 0x51
           var_c = (var_c + 0xf) | 0;                      // 0x447f74: add dword [ebp-0xc], 0xf
@@ -300,10 +300,10 @@ export class CInfoWindow {
         do {
           // 0x447f94..0x447f9e: ecx = [[ebp-0x8]] * 0x48 + ebx; mov ecx, [ecx+0x4e341c]
           // UNVERIFIED: a tip index outside 0..20 reads outside the TIPTEXT table in the original (no range check).
-          const ecx_7 = G.data_4e341c[this.field_0x6c0][ebx_2 >> 2];
+          const ecx_7 = G.data_4e341c[this.tipIndex][ebx_2 >> 2];
           if (ecx_7 !== 0) {                              // 0x447fa4..0x447fa6: test ecx, ecx; je 0x447fde
             // 0x447fa8..0x447fb3: edx = [esi+0x6c0] * 0x48 + ebx; mov edx, [edx+0x4e341c]
-            const edx = G.data_4e341c[this.field_0x6c0][ebx_2 >> 2];
+            const edx = G.data_4e341c[this.tipIndex][ebx_2 >> 2];
             if (cbyte(edx, 0) !== 0) {                    // 0x447fb9..0x447fbc: cmp byte [edx], 0x0; je 0x447fde
               // 0x447fbe..0x447fd9: push 0; push 3; push 0x17c; push [ebp-0x4]; push 0xd2; push ecx; push [ebp-0x14];
               //                     ecx = [0x477994]; call sub_41a648
@@ -326,7 +326,7 @@ export class CInfoWindow {
     handleClick(x: any, y: any): any {
       const dx = lo16u(x);                               // 0x448017: mov dx, word [ebp+0x8]
       const cx = lo16u(y);                               // 0x44801b: mov cx, word [ebp+0xc]
-      const eax = this.field_0x4;                        // 0x44801f..0x448022: mov eax, [ebp-0x4]; mov eax, [eax+0x4]
+      const eax = this.buttonMode;                        // 0x44801f..0x448022: mov eax, [ebp-0x4]; mov eax, [eax+0x4]
       if (eax === 1) {                                    // 0x448025..0x448028: cmp eax, 0x1; je 0x448031
         // 0x448031..0x44804b: cmp dx, 0x15e; jbe 0x44804d; cmp dx, 0x1c2; jae 0x44804d;
         //                     cmp cx, 0x1a2; jbe 0x44804d; cmp cx, 0x1bb; jb 0x448055
@@ -363,26 +363,26 @@ export class CInfoWindow {
       const bx = lo16u(x);                               // 0x4480c9: mov bx, word [ebp+0x8]
       const si = lo16u(y);                               // 0x4480cd: mov si, word [ebp+0xc]
       // 0x4480d1: lea ecx, [edx+0x6bc] (local alias of field_0x6bc)
-      const edi = this.field_0x6bc;                        // 0x4480d7: mov edi, [ecx]
-      this.field_0x6bc = 0;                                // 0x4480d9: mov dword [ecx], 0x0
-      const eax = this.field_0x4;                          // 0x4480df: mov eax, [edx+0x4]
+      const edi = this.hoveredButton;                        // 0x4480d7: mov edi, [ecx]
+      this.hoveredButton = 0;                                // 0x4480d9: mov dword [ecx], 0x0
+      const eax = this.buttonMode;                          // 0x4480df: mov eax, [edx+0x4]
       if (eax === 1) {                                    // 0x4480e2..0x4480e5: cmp eax, 0x1; je 0x4480ee
         // 0x4480ee..0x448108: cmp bx, 0x15e; jbe; cmp bx, 0x1c2; jae; cmp si, 0x1a2; jbe; cmp si, 0x1bb; jae → 0x44815e
         if (bx > 0x15e && bx < 0x1c2 && si > 0x1a2 && si < 0x1bb) {
-          this.field_0x6bc = 1;                            // 0x44810a: mov dword [edx+0x6bc], 0x1
+          this.hoveredButton = 1;                            // 0x44810a: mov dword [edx+0x6bc], 0x1
         }
       } else if (eax === 2) {                             // 0x4480e7..0x4480ea: cmp eax, 0x2; je 0x448116
         // 0x448116..0x448130: cmp bx, 0xfa; jbe; cmp bx, 0x15e; jae; cmp si, 0x1a2; jbe; cmp si, 0x1bb; jae → 0x448138
         if (bx > 0xfa && bx < 0x15e && si > 0x1a2 && si < 0x1bb) {
-          this.field_0x6bc = 2;                            // 0x448132: mov dword [ecx], 0x2
+          this.hoveredButton = 2;                            // 0x448132: mov dword [ecx], 0x2
         }
         // 0x448138..0x448152: cmp bx, 0x1c2; jbe; cmp bx, 0x226; jae; cmp si, 0x1a2; jbe; cmp si, 0x1bb; jae → 0x44815e
         if (bx > 0x1c2 && bx < 0x226 && si > 0x1a2 && si < 0x1bb) {
-          this.field_0x6bc = 3;                            // 0x448154: mov dword [edx+0x6bc], 0x3
+          this.hoveredButton = 3;                            // 0x448154: mov dword [edx+0x6bc], 0x3
         }
       }
       // 0x4480ec: jmp 0x44815e (other values)
-      const eax_1 = this.field_0x6bc;                      // 0x44815e: mov eax, [edx+0x6bc]
+      const eax_1 = this.hoveredButton;                      // 0x44815e: mov eax, [edx+0x6bc]
       // 0x448164..0x44816c: xor ecx, ecx; cmp eax, ecx; jle 0x44817c (signed); cmp eax, edi; je 0x44817c
       if (eax_1 > 0 && eax_1 !== edi) {
         // 0x44816e..0x448177: push ecx(0); push 9; ecx = [0x477994]; call sub_41d670
@@ -403,7 +403,7 @@ export class CInfoWindow {
         // UNVERIFIED: a negative line index writes before field_0x108 in the original (only `>= 10` is rejected);
         // not representable (JS array index -> undefined).
         // UNVERIFIED: original can overflow the 0x51-byte line here (unbounded strcpy; X8)
-        return strcpy(this.field_0x108[eax], text);    // 0x4481cb: eax = strcpy result (dst)
+        return strcpy(this.bodyLines[eax], text);    // 0x4481cb: eax = strcpy result (dst)
       }
       return eax;                                         // 0x4481cb: eax = s0
     }
@@ -412,7 +412,7 @@ export class CInfoWindow {
     // Restore surface. __thiscall: ecx = this (ebx @0x448188), plain `ret`. No NULL check on +0x0.
     /** Restores the window surface and reloads its bitmap on success. */
     restoreSurface(): any {
-      const ecx_1 = this.field_0x0;                        // 0x44818a: mov ecx, [ebx]
+      const ecx_1 = this.surface;                        // 0x44818a: mov ecx, [ebx]
       // 0x44818c..0x44818f: push ecx; mov ecx, [ecx]; call [ecx+0x6c] (IDirectDrawSurface::IsLost)
       const esi = ecx_1.restore();              // 0x448192: mov esi, eax
       if (esi === 0) {                                    // 0x448194..0x448196: test esi, esi; jne 0x44819f

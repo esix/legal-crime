@@ -34,7 +34,7 @@ export class CCommandEx_48da88 extends CCommandEx {
       const var_4 = localRef(0);
       let var_c: any = 0;                          // [ebp-0xc] float32 local
       // 0x44613d..0x446148: push ecx (0); push 4; push 0xd; ecx = [this+8] (world); call sub_43aef0 (ret 4)
-      const esi = this.field_0x8.getCategoryList(0xd);   // 0x44614d: mov esi, eax
+      const esi = this.world.getCategoryList(0xd);   // 0x44614d: mov esi, eax
       // 0x44614f..0x446153: ecx = esi; call [vt+0x0] — its 2 args are the slots pushed at 0x44613e (4) and
       // 0x44613d (0) that survive sub_43aef0 (_abi.md §8 stack-sharing, proven)
       let ebx: any = esi.seek(4, 0);   // 0x446155: mov ebx, eax
@@ -44,7 +44,7 @@ export class CCommandEx_48da88 extends CCommandEx {
       do {
         // 0x446165..0x446168: edi = [ebp-0x14] + 0x2c (pointer to the +0x2c field)
         // 0x44616b..0x446174: push ebx; lea ecx,[ebp-4]; push ecx; ecx = [edi]; call [vt+0x100]
-        const eax = this.field_0x2c.getDistanceTo(var_4, ebx);
+        const eax = this.destination.getDistanceTo(var_4, ebx);
         const st0 = fromDouble(eax.get());    // 0x44617a: fld dword [eax] (float32 value, exact; §12a)
         var_c = toFloat32(st0);               // 0x44617c: fst dword [ebp-0xc]
         // 0x44617f..0x446184: fcomp dword [ebp-0x8]; fnstsw ax; sahf
@@ -71,32 +71,32 @@ export class CCommandEx_48da88 extends CCommandEx {
       if (si === 1) {                         // 0x4461b3..0x4461bb: ecx = 1; cmp si, cx; jne 0x446247
         // 0x4461c1..0x4461cb: ecx = ebx; call [vt+0x90]; mov [ebx+0x64], eax
         const eax_1 = this.findNearestPoliceStation();
-        this.field_0x64 = eax_1;
+        this.policeStation = eax_1;
         // 0x4461ce..0x4461d7: push eax; lea ecx,[ebx+8]; [ebp-8] = ecx; ecx = [ecx] (world); call sub_43ba34 (ret 4)
-        const var_10 = this.field_0x8.findFreeUnrestrictedRoadCellNearObject(eax_1);   // 0x4461dc: mov [ebp-0x10], eax
+        const var_10 = this.world.findFreeUnrestrictedRoadCellNearObject(eax_1);   // 0x4461dc: mov [ebp-0x10], eax
         let edi: any = crtOperatorNew(0x44);           // 0x4461df..0x4461e6: push 0x44; call operator new; add esp, 4
         zeroInit(edi, 'CCop2');               // decision X2 (ctor sub_4459d0 = CCop2, size 0x44)
         if (edi) {                            // 0x4461e9..0x4461ed: mov edi, eax; test edi, edi; je 0x446200
           // 0x4461ef..0x4461f9: push [ebp-0x10]; ecx = [ebp-8]; push [ecx] (world); ecx = edi; call sub_4459d0 (ret 8)
-          edi = edi.initCop2(this.field_0x8, var_10);    // 0x4461fe: mov edi, eax
+          edi = edi.initCop2(this.world, var_10);    // 0x4461fe: mov edi, eax
         }
-        this.field_0x60 = edi;                 // 0x446200..0x446203: lea ecx,[ebx+0x60]; mov [ecx], edi
+        this.policeCar = edi;                 // 0x446200..0x446203: lea ecx,[ebx+0x60]; mov [ecx], edi
         // 0x446205..0x44620e: push edi; edx = [ebp-8]; [ebp-4] = &this->+0x60; ecx = [edx] (world); call sub_43a990 (ret 4)
-        this.field_0x8.registerObject(edi);
+        this.world.registerObject(edi);
         // 0x446213..0x44621c: push 1; ecx = [[ebp-4]] (= [ebx+0x60]); call [vt+0x15c]
-        this.field_0x60.setMinimapFlash(1);
+        this.policeCar.setMinimapFlash(1);
         // 0x446222..0x446226: push 1; push 8; call sub_408a92 (cdecl; add esp, 8 @0x446233)
         playGameSound(0x8, 0x1);
-        this.field_0x28 = this.field_0x60;      // 0x44622b..0x446230: ecx = [[ebp-4]]; mov [ebx+0x28], ecx
+        this.actor = this.policeCar;      // 0x44622b..0x446230: ecx = [[ebp-4]]; mov [ebx+0x28], ecx
         // 0x446236..0x446239: push esi; ecx = ebx; call sub_4279e7 (ret 4); eax = its result
         return super.onTimerEvent(si);
       }
       if (si !== 0x3ea) {                     // 0x446247..0x44624c: cmp si, 0x3ea; jne 0x446295
         return 1;                             // 0x446295: mov eax, 1
       }
-      if (this.field_0x70 === 0xb) {           // 0x44624e..0x446253: cmp word [ebx+0x70], 0xb; jne 0x4462a3
+      if (this.arrestPhase === 0xb) {           // 0x44624e..0x446253: cmp word [ebx+0x70], 0xb; jne 0x4462a3
         // 0x446255..0x446261: push [ebx+0x5c]; lea ecx,[ebp-0xc]; push ecx; ecx = [ebx+0x60]; call [vt+0x100]
-        const eax_2 = this.field_0x60.getDistanceTo(var_c, this.field_0x5c);
+        const eax_2 = this.policeCar.getDistanceTo(var_c, this.suspect);
         const st1 = fromDouble(eax_2.get());  // 0x446267: fld dword [eax] (float32 value, exact; §12a)
         const st0 = fromInt32(1);             // 0x446269: fld1
         // 0x44626b..0x44626f: fcompp (compare ST0 = 1.0 with ST1 = value, pop both); fnstsw ax; sahf
@@ -106,9 +106,9 @@ export class CCommandEx_48da88 extends CCommandEx {
           doStop = true;
         } else {
           // 0x446272..0x446275: ecx = [ebx+8]; call sub_43c170; 0x44627a: push eax
-          const eax_3 = this.field_0x8.getGameTimeValue();
+          const eax_3 = this.world.getGameTimeValue();
           // 0x44627b..0x446283: call sub_416790; imul ecx, eax, 0xc; add ecx, [ebx+0x74]
-          const ecx_1 = (Math.imul(getBaseTimeInterval(), 0xc) + this.field_0x74) | 0;
+          const ecx_1 = (Math.imul(getBaseTimeInterval(), 0xc) + this.phaseStartTime) | 0;
           // 0x446286..0x446289: pop eax; cmp eax, ecx; jbe 0x4462a3 (unsigned)
           if (!ule(eax_3, ecx_1)) {
             doStop = true;
@@ -136,53 +136,53 @@ export class CCommandEx_48da88 extends CCommandEx {
       const var_20 = zeroInit({}, 'CPtr');    // [ebp-0x20] stack CPtr
       const var_1c = zeroInit({}, 'CPtr');    // [ebp-0x1c] stack CPtr
       this.resetPositionHistory();                        // 0x4462bf..0x4462c1: ecx = ebx; call sub_427910
-      if (this.field_0x70 === 0xa) {           // 0x4462c6..0x4462cb: cmp word [ebx+0x70], 0xa; jne 0x44639b
+      if (this.arrestPhase === 0xa) {           // 0x4462c6..0x4462cb: cmp word [ebx+0x70], 0xa; jne 0x44639b
         // 0x4462d1..0x4462dd: push [ebx+0x5c]; lea eax,[ebp-0x38]; push eax; ecx = [ebx+0x60]; call [vt+0x100]
-        const eax_1 = this.field_0x60.getDistanceTo(var_38, this.field_0x5c);
+        const eax_1 = this.policeCar.getDistanceTo(var_38, this.suspect);
         const st0 = fromDouble(eax_1.get());  // 0x4462e3: fld dword [eax] (float32 value, exact; §12a)
         // 0x4462e5..0x4462ed: fcomp dword [0x48d924] (read-only float32 5.0); fnstsw ax; sahf
         const sw = fcomSW(st0, fromDouble(ro_f32(0x48d924)));
         // 0x4462ee: ja 0x446343 (CF and ZF clear: value > 5.0); 0x4462f0: jp 0x446343 (unordered)
         if ((sw & 0x4100) === 0 || (sw & 0x400) !== 0) {
           stopGameSound(0x8);                    // 0x446343..0x446345: push 8; call sub_408ab3 (its slot is removed by add esp, 4 @0x446393)
-          this.field_0x70 = 0xc;               // 0x44634a: mov word [ebx+0x70], 0xc
+          this.arrestPhase = 0xc;               // 0x44634a: mov word [ebx+0x70], 0xc
           // 0x446350..0x44635b: push [ebx+0x64]; lea eax,[ebx+8]; ecx = [eax] (world); [ebp-0x14] = eax; call sub_43ba34 (ret 4)
-          this.field_0x2c = this.field_0x8.findFreeUnrestrictedRoadCellNearObject(this.field_0x64);   // 0x446360: mov [ebx+0x2c], eax
+          this.destination = this.world.findFreeUnrestrictedRoadCellNearObject(this.policeStation);   // 0x446360: mov [ebx+0x2c], eax
           // 0x446363..0x44636c: lea eax,[ebp-0x2c]; push eax; ecx = [[ebp-0x14]]; call sub_43c150 (ret 4)
-          const eax_2 = this.field_0x8.copyGameTimeTo(var_2c);
+          const eax_2 = this.world.copyGameTimeTo(var_2c);
           const eax_3 = eax_2.getValue();    // 0x446371..0x446373: mov ecx, eax; call sub_403430
           // 0x446378..0x44637c: push eax; lea ecx,[ebp-0x28]; call sub_402cb0 (ret 4)
           const eax_4 = var_28.setValue(eax_3);
           // 0x446381..0x44638e: push dword [eax]; push 0x3ea; push ebx; ecx = [[ebp-0x14]]; call sub_43af10 (ret 0xc)
           // 0x446393: add esp, 4; jmp 0x4465f5 — eax = sub_43af10's result
-          return this.field_0x8.scheduleEvent(this, 0x3ea, eax_4.field_0x0);
+          return this.world.scheduleEvent(this, 0x3ea, eax_4.field_0x0);
         }
-        this.field_0x70 = 0xb;                 // 0x4462f2: mov word [ebx+0x70], 0xb
-        this.field_0x2c = this.field_0x5c;      // 0x4462f8..0x4462fb: eax = [ebx+0x5c]; mov [ebx+0x2c], eax
+        this.arrestPhase = 0xb;                 // 0x4462f2: mov word [ebx+0x70], 0xb
+        this.destination = this.suspect;      // 0x4462f8..0x4462fb: eax = [ebx+0x5c]; mov [ebx+0x2c], eax
         // 0x4462fe..0x44630b: lea eax,[ebx+8]; ecx = [eax]; [ebp-0x18] = eax; call sub_43c170; mov [ebx+0x74], eax
-        this.field_0x74 = this.field_0x8.getGameTimeValue() | 0;
+        this.phaseStartTime = this.world.getGameTimeValue() | 0;
         // 0x44630e..0x446317: lea eax,[ebp-0x34]; push eax; ecx = [[ebp-0x18]]; call sub_43c150 (ret 4)
-        const eax_5 = this.field_0x8.copyGameTimeTo(var_34);
+        const eax_5 = this.world.copyGameTimeTo(var_34);
         const eax_6 = eax_5.getValue();      // 0x44631c..0x44631e: mov ecx, eax; call sub_403430
         // 0x446323..0x446327: push eax; lea ecx,[ebp-0x30]; call sub_402cb0 (ret 4)
         const eax_7 = var_30.setValue(eax_6);
         // 0x44632c..0x446339: push dword [eax]; push 0x3ea; push ebx; ecx = [[ebp-0x18]]; call sub_43af10 (ret 0xc)
         // 0x44633e: jmp 0x4465f5 — eax = sub_43af10's result
-        return this.field_0x8.scheduleEvent(this, 0x3ea, eax_7.field_0x0);
+        return this.world.scheduleEvent(this, 0x3ea, eax_7.field_0x0);
       }
-      if (this.field_0x70 === 0xb) {           // 0x44639b..0x4463a0: cmp word [ebx+0x70], 0xb; jne 0x4464c1
+      if (this.arrestPhase === 0xb) {           // 0x44639b..0x4463a0: cmp word [ebx+0x70], 0xb; jne 0x4464c1
         stopGameSound(0x8);                      // 0x4463a6..0x4463ad: push 8; call sub_408ab3; add esp, 4
         // 0x4463b0..0x4463bc: push [ebx+0x5c]; lea eax,[ebp-0x24]; push eax; ecx = [ebx+0x60]; call [vt+0x100]
-        const eax_8 = this.field_0x60.getDistanceTo(var_24, this.field_0x5c);
+        const eax_8 = this.policeCar.getDistanceTo(var_24, this.suspect);
         const st1 = fromDouble(eax_8.get());  // 0x4463c2: fld dword [eax] (float32 value, exact; §12a)
         const st0b = fromInt32(1);            // 0x4463c4: fld1
         // 0x4463c6..0x4463ca: fcompp (compare ST0 = 1.0 with ST1 = value, pop both); fnstsw ax; sahf
         const sw2 = fcomSW(st0b, st1);
         if ((sw2 & 0x100) === 0) {            // 0x4463cb: jb 0x446473 (CF = C0: 1.0 < value, or unordered)
           // 0x4463d1..0x4463d9: ecx = [ebx+0x5c]; call [vt+0x78] (owning player); push eax
-          const eax_9 = this.field_0x5c.getOwner();
+          const eax_9 = this.suspect.getOwner();
           // 0x4463da..0x4463e7: ecx = [ebx+8]; call sub_43c184 (local player); mov ecx, eax; pop eax; cmp eax, ecx; jne 0x446416
-          const ecx_2 = this.field_0x8.getLocalPlayer();
+          const ecx_2 = this.world.getLocalPlayer();
           if (eax_9 === ecx_2) {
             let eax_10: any = readTickCount();        // 0x4463e9: call sub_408b87
             let edx: any = eax_10 >> 31;           // 0x4463ee: cdq
@@ -195,7 +195,7 @@ export class CCommandEx_48da88 extends CCommandEx {
             }
           }
           // 0x446416..0x44641c: lea ecx,[ebx+0x5c]; edx = [ecx]; push edx; [ebp-0x10] = &this->+0x5c
-          const edx_1 = this.field_0x5c;
+          const edx_1 = this.suspect;
           // 0x44641f..0x446423: ecx = edx; call [vt+0x12c] (GetHost; CCharacter sub_424120 takes no stack argument,
           // `ret` @0x424130); 0x446429: mov esi, eax
           const esi_1 = edx_1.getHostObject();
@@ -203,34 +203,34 @@ export class CCommandEx_48da88 extends CCommandEx {
           // 0x44641b (edx = the +0x5c object), which survives the GetHost call (stack sharing, §7a)
           esi_1.removeOccupant(edx_1);
           // 0x446435..0x44643f: push [ebx+0x60]; ecx = [[ebp-0x10]]; call [vt+0x130] (SetHost)
-          this.field_0x5c.setHostObject(this.field_0x60);
+          this.suspect.setHostObject(this.policeCar);
           // 0x446445..0x44644c: ecx = [[ebp-0x10]]; call [vt+0xa0] (current command); test eax, eax; je 0x44646c
-          if (this.field_0x5c.getCurrentCommand()) {
+          if (this.suspect.getCurrentCommand()) {
             // 0x446456..0x446463: ecx = [[ebp-0x10]]; call [vt+0xa0]; mov esi, eax
-            const esi_2 = this.field_0x5c.getCurrentCommand();
+            const esi_2 = this.suspect.getCurrentCommand();
             esi_2.cancelCommand();        // 0x446465..0x446469: ecx = esi; call [vt+0x7c]
           }
-          this.field_0x6c = 1;                 // 0x44646c: mov dword [ebx+0x6c], 1
+          this.hasSuspectAboard = 1;                 // 0x44646c: mov dword [ebx+0x6c], 1
         }
-        this.field_0x70 = 0xc;                 // 0x446473: mov word [ebx+0x70], 0xc
+        this.arrestPhase = 0xc;                 // 0x446473: mov word [ebx+0x70], 0xc
         // 0x446479..0x446484: push [ebx+0x64]; lea eax,[ebx+8]; ecx = [eax]; [ebp-0xc] = eax; call sub_43ba34 (ret 4)
-        this.field_0x2c = this.field_0x8.findFreeUnrestrictedRoadCellNearObject(this.field_0x64);   // 0x446489: mov [ebx+0x2c], eax
+        this.destination = this.world.findFreeUnrestrictedRoadCellNearObject(this.policeStation);   // 0x446489: mov [ebx+0x2c], eax
         // 0x44648c..0x446495: lea eax,[ebp-0x20]; push eax; ecx = [[ebp-0xc]]; call sub_43c150 (ret 4)
-        const eax_11 = this.field_0x8.copyGameTimeTo(var_20);
+        const eax_11 = this.world.copyGameTimeTo(var_20);
         const eax_12 = eax_11.getValue();    // 0x44649a..0x44649c: mov ecx, eax; call sub_403430
         // 0x4464a1..0x4464a5: push eax; lea ecx,[ebp-0x1c]; call sub_402cb0 (ret 4)
         const eax_13 = var_1c.setValue(eax_12);
         // 0x4464aa..0x4464b7: push dword [eax]; push 0x3ea; push ebx; ecx = [[ebp-0xc]]; call sub_43af10 (ret 0xc)
         // 0x4464bc: jmp 0x4465f5 — eax = sub_43af10's result
-        return this.field_0x8.scheduleEvent(this, 0x3ea, eax_13.field_0x0);
+        return this.world.scheduleEvent(this, 0x3ea, eax_13.field_0x0);
       }
       // 0x4464c1..0x4464c5: cmp dword [ebx+0x6c], 0; je 0x4465d6
-      if (this.field_0x6c !== 0) {
+      if (this.hasSuspectAboard !== 0) {
         let edi: any = 1;                          // 0x4464cb: mov edi, 1
         // 0x4464d0..0x4464d8: ecx = [ebx+0x5c]; call [vt+0x78] (owning player); mov esi, eax
-        const esi = this.field_0x5c.getOwner();
+        const esi = this.suspect.getOwner();
         // 0x4464da..0x4464e2: test esi, esi; je 0x44653a; cmp dword [ebx+0x68], 0; jne 0x44653a
-        if (esi && this.field_0x68 === 0) {
+        if (esi && this.bypassFavours === 0) {
           // 0x4464e4..0x4464f2: push 0x29; ecx = esi; call [vt+0xb8]; test eax, eax; jne 0x4465fc
           if (esi.hasFavoursFor(0x29)) {
             esi.spendFavoursFor(0x29);      // 0x4465fc..0x446602: push 0x29; ecx = esi; call [vt+0xbc]
@@ -260,31 +260,31 @@ export class CCommandEx_48da88 extends CCommandEx {
         // 0x44653a..0x44653d: test di, di; je 0x44654f
         if ((edi & 0xffff) !== 0) {
           // 0x44653f..0x446544: ecx = [ebx+0x5c]; call [vt+0x1a0]; jmp 0x4465d6
-          this.field_0x5c.arrest();
+          this.suspect.arrest();
         } else {
           // 0x44654f..0x446559: lea ecx,[ebx+0x60]; [ebp-8] = ecx; ecx = [ecx]; call [vt+0x12c] (GetHost)
-          const eax_14 = this.field_0x60.getHostObject();
+          const eax_14 = this.policeCar.getHostObject();
           // 0x44655f..0x44656a: push eax; lea ecx,[ebx+0x5c]; [ebp-4] = ecx; ecx = [ecx]; call [vt+0x130] (SetHost)
-          this.field_0x5c.setHostObject(eax_14);
+          this.suspect.setHostObject(eax_14);
           // 0x446570..0x446573: ecx = [ebp-4]; push dword [ecx] (= [ebx+0x5c])
-          const s_5c = this.field_0x5c;
+          const s_5c = this.suspect;
           // 0x446575..0x44657c: ecx = [[ebp-8]] (= [ebx+0x60]); call [vt+0x12c] (GetHost; CCop2 sub_424120 takes no
           // stack argument, `ret` @0x424130); 0x446582: mov edi, eax
-          const edi_1 = this.field_0x60.getHostObject();
+          const edi_1 = this.policeCar.getHostObject();
           // 0x446584..0x446588: ecx = edi; call [vt+0x80] (attach mobile) — its argument is the slot pushed at
           // 0x446573, which survives the GetHost call (stack sharing, §7a)
           edi_1.addOccupant(s_5c);
           // 0x44658e..0x446595: ecx = [[ebp-8]]; call [vt+0x60] (position)
-          const eax_15 = this.field_0x60.getPosition();
+          const eax_15 = this.policeCar.getPosition();
           // 0x446598..0x4465a0: push eax; ecx = [[ebp-4]]; call [vt+0x134] (SetPos)
-          this.field_0x5c.setCellPosition(eax_15);
+          this.suspect.setCellPosition(eax_15);
           // 0x4465a6..0x4465b0: ecx = [ebx+8]; call sub_43c184 (local player); cmp eax, esi; jne 0x4465d6
-          if (this.field_0x8.getLocalPlayer() === esi) {
+          if (this.world.getLocalPlayer() === esi) {
             // 0x4465b2..0x4465bb: push 1; push 0x1c; ecx = 0x4a0cc0 (string table); call sub_467000 (ret 8)
             const eax_16 = G.data_4a0cc0.getString(0x1c, 1);
             // 0x4465c0: push eax (kept for sub_408a70, survives the next call: _abi.md §8 stack-sharing, proven)
             // 0x4465c1..0x4465c8: ecx = [[ebp-4]]; call [vt+0x60] (position)
-            const eax_17 = this.field_0x5c.getPosition();
+            const eax_17 = this.suspect.getPosition();
             // 0x4465cb..0x4465d3: push eax; push 0; call sub_408a70; add esp, 0xc (3 slots pushed)
             postGameMessage(0, eax_17, eax_16);
           }
@@ -292,9 +292,9 @@ export class CCommandEx_48da88 extends CCommandEx {
       }
       // 0x4465d6
       super.finishCommand();                        // 0x4465d6..0x4465d8: ecx = ebx; call sub_428490
-      this.field_0x8.unregisterObject(this.field_0x60);   // 0x4465dd..0x4465e3: push [ebx+0x60]; ecx = [ebx+8]; call sub_43ab50 (ret 4)
+      this.world.unregisterObject(this.policeCar);   // 0x4465dd..0x4465e3: push [ebx+0x60]; ecx = [ebx+8]; call sub_43ab50 (ret 4)
       // 0x4465e8..0x4465f0: push 0xf; push [ebx+0x60]; ecx = [ebx+8]; call sub_43ae61 (ret 8); eax = its result
-      return this.field_0x8.addToCategoryList(this.field_0x60, 0xf);
+      return this.world.addToCategoryList(this.policeCar, 0xf);
     }
 
     // Port of sub_4466d0 — PseudoC-result/sub_4466d0.c; ghidra fcn.004466d0.c (absent); disasm 0x4466d0
@@ -328,11 +328,11 @@ export class CCommandEx_48da88 extends CCommandEx {
       eax = world.getCellObjectId(eax);             // 0x4460e8..0x4460eb: push eax; ecx = esi; call sub_43ab00 (ret 4)
       eax = world.getObjectById(eax);        // 0x4460f0..0x4460f5: push eax; ecx = esi; call [vt+0x4]
       // 0x4460f8..0x446101: push eax; ecx = [ebx+8] (world); call sub_43ba34 (ret 4); mov [ebx+0x2c], eax
-      this.field_0x2c = this.field_0x8.findFreeUnrestrictedRoadCellNearObject(eax);
-      this.field_0x70 = 0xa;                   // 0x446104: mov word [ebx+0x70], 0xa
-      this.field_0x5c = obj;                   // 0x44610a: mov [ebx+0x5c], edi
-      this.field_0x68 = a3 | 0;              // 0x44610d..0x446110: ecx = [ebp+0x10]; mov [ebx+0x68], ecx
-      this.field_0x6c = 0;                     // 0x446113: mov dword [ebx+0x6c], 0
+      this.destination = this.world.findFreeUnrestrictedRoadCellNearObject(eax);
+      this.arrestPhase = 0xa;                   // 0x446104: mov word [ebx+0x70], 0xa
+      this.suspect = obj;                   // 0x44610a: mov [ebx+0x5c], edi
+      this.bypassFavours = a3 | 0;              // 0x44610d..0x446110: ecx = [ebp+0x10]; mov [ebx+0x68], ecx
+      this.hasSuspectAboard = 0;                     // 0x446113: mov dword [ebx+0x6c], 0
       return this;                             // 0x44611a: mov eax, ebx
     }
 }

@@ -22,17 +22,17 @@ export class CControl_Id32 extends CControl {
         let eax: any = stream.readInt16(ref(this, 'field_0x88'));
         let esi: any = 0;                                    // 0x403fbf: xor esi, esi (si = int16 counter)
         // 0x403fc1..0x403fc7: cmp word [ecx], si; jle 0x403ffb (signed 16-bit)
-        if (i16(this.field_0x88) > i16(esi)) {
+        if (i16(this.startPointCount) > i16(esi)) {
             do {
                 // 0x403fcc..0x403fd2: movsx ecx, si; lea ecx, [edi+4*ecx]; [ebp-4] = ecx  -> element i of field_0x10
                 // UNVERIFIED: original reads past the end of field_0x10 here when field_0x88 > 30 (stream-supplied
                 // count, no clamp; element 30 aliases field_0x88 itself, later ones lie past the 0x8c-byte object) (§7b).
-                const ecx = this.field_0x10[i16(esi)];
+                const ecx = this.startPoints[i16(esi)];
                 stream.readInt16(ref(ecx, 'field_0x0'));        // 0x403fd5..0x403fdd: push ecx+0x10; call [edx+0x10]
                 eax = stream.readInt16(ref(ecx, 'field_0x2'));  // 0x403fe0..0x403feb: push [ebp-4]+0x12; call [edx+0x10]
                 esi = i16(esi + 1);                     // 0x403fee: inc si
                 // 0x403ff0..0x403ff9: cx = word [this+0x88]; cmp cx, si; jg 0x403fcc (signed 16-bit)
-            } while (i16(this.field_0x88) > i16(esi));
+            } while (i16(this.startPointCount) > i16(esi));
         }
         return eax;                                     // 0x403ffb..0x404001: eax = last stream call's result
     }
@@ -45,19 +45,19 @@ export class CControl_Id32 extends CControl {
     // Returns eax of the last stream call (eax is not set after it).
     writeToStream(stream: any): any {
         // 0x404012..0x404021: ecx = edi+0x88; push dword [ecx]; [ebp-8] = ecx; ecx = ebx; call [edx+0xc]
-        let eax: any = stream.writeInt16(this.field_0x88);
+        let eax: any = stream.writeInt16(this.startPointCount);
         let esi: any = 0;                                    // 0x404024: xor esi, esi (si = int16 counter)
         // 0x404026..0x40402c: cmp word [ecx], si; jle 0x40405e (signed 16-bit)
-        if (i16(this.field_0x88) > i16(esi)) {
+        if (i16(this.startPointCount) > i16(esi)) {
             do {
                 // 0x404031..0x404034: movsx ecx, si; lea ecx, [edi+4*ecx]  -> element i of field_0x10
                 // UNVERIFIED: original reads past the end of field_0x10 here when field_0x88 > 30 (§7b).
-                const ecx = this.field_0x10[i16(esi)];
+                const ecx = this.startPoints[i16(esi)];
                 stream.writeInt16(ecx.field_0x0);           // 0x404037..0x404041: push dword [ecx+0x10]; call [edx+0xc]
                 eax = stream.writeInt16(ecx.field_0x2);     // 0x404044..0x40404e: push dword [ecx+0x12]; call [edx+0xc]
                 esi = i16(esi + 1);                     // 0x404051: inc si
                 // 0x404053..0x40405c: cx = word [this+0x88]; cmp cx, si; jg 0x404031 (signed 16-bit)
-            } while (i16(this.field_0x88) > i16(esi));
+            } while (i16(this.startPointCount) > i16(esi));
         }
         return eax;                                     // 0x40405e..0x404064: eax = last stream call's result
     }
@@ -69,7 +69,7 @@ export class CControl_Id32 extends CControl {
         const ecx = G.data_4a0cbc;                      // 0x40407b: mov ecx, [0x4a0cbc] (CControl_Id01 stored by sub_403457)
         // 0x40406e..0x404083: push dword [this+0x88] (s1; argument-widening read, X1 — callee sub_403640 reads
         // movsx word [ebp+0xc] @0x403646); push this+0x10 (s0, the field_0x10 block, §12b); call [vtable+0x78]
-        ecx.appendStartPoints(fieldPtr(this, 0x10), this.field_0x88);
+        ecx.appendStartPoints(fieldPtr(this, 0x10), this.startPointCount);
         return 1;                                       // 0x404086: mov eax, 0x1
     }
 
@@ -94,7 +94,7 @@ export class CControl_Id32 extends CControl {
         // ControlsCommands.md §2.1), i.e. an ElemPtr (§12b). Destination is `this + 0x10` = fieldPtr(ebx, 0x10).
         // UNVERIFIED: original can overflow field_0x10 here (no clamp: n > 30 overwrites field_0x88 / past the object) (X8).
         memmove(fieldPtr(this, 0x10), arg2, eax);
-        this.field_0x88 = i16(arg3);                     // 0x403f5d..0x403f61: mov ax, word [ebp+0xc]; mov word [ebx+0x88], ax
+        this.startPointCount = i16(arg3);                     // 0x403f5d..0x403f61: mov ax, word [ebp+0xc]; mov word [ebx+0x88], ax
         return this;                                     // 0x403f6b: mov eax, ebx
     }
 
@@ -105,7 +105,7 @@ export class CControl_Id32 extends CControl {
         this.initFactoryObject();                                // 0x403f78..0x403f7a: ecx = ebx; call sub_404ba0 (base ctor)
         setClass(this, CControl);                         // 0x403f7f: mov dword ptr [ebx], 0x475ec4 (CControl)
         setClass(this, CControl_Id32);                         // 0x403f85: mov dword ptr [ebx], 0x476064 (CControl_Id32)
-        this.field_0x88 = 0;                             // 0x403f8b: mov word ptr [ebx+0x88], 0x0
+        this.startPointCount = 0;                             // 0x403f8b: mov word ptr [ebx+0x88], 0x0
         return this;                                     // 0x403f94: mov eax, ebx
     }
 }

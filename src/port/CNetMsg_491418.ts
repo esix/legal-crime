@@ -25,7 +25,7 @@ export class CNetMsg_491418 extends CNetMsgBase {
       if (ebx !== 0) {
         do {
           // 0x46409f..0x4640ae: mov ecx, ebx; mov edx, [ebx]; call [edx+0x18c]; mov ecx, [ebp-0x4]; cmp eax, [ecx]; jne 0x4640bd
-          if (ebx.getUnitType() === this.field_0x8) {
+          if (ebx.getUnitType() === this.unitType) {
             // 0x4640b0..0x4640b9: mov ecx, ebx; mov edx, [ebx]; call [edx+0x54]; test eax, eax; je 0x4640bd
             if (ebx.isAlive() !== 0) {
               edi = ((edi + 1) << 16) >> 16;            // 0x4640bb: inc di
@@ -37,7 +37,7 @@ export class CNetMsg_491418 extends CNetMsgBase {
         // 0x4640cd: jmp 0x46407a
       }
       // 0x46407a..0x464081: mov eax, [ebp-0x8]; mov ax, word [eax+0xc]; cmp ax, di; 0x464084: mov eax, 1; jg 0x46408d (signed word)
-      if (this.field_0xc > lo16s(edi)) {
+      if (this.countLimit > lo16s(edi)) {
         return 0x1;                                     // 0x46408d..0x464093: ret 0x4 with eax = 1
       }
       return 0;                                         // 0x46408b: xor eax, eax; ret 0x4
@@ -47,7 +47,7 @@ export class CNetMsg_491418 extends CNetMsgBase {
     // Vtable slot +0x4 (0x491418). __thiscall (ecx = this), 1 stack slot (ret 4). Returns this+0x4 == s0.
     isVictoryFor(player: any): any {
       // 0x4640d7..0x4640dd: mov eax, [ebp-0x4]; mov eax, [eax+0x4]; cmp eax, [ebp+0x8]; 0x4640e0: mov eax, 1; je 0x4640e9
-      if (this.field_0x4 === player) {
+      if (this.player === player) {
         return 0x1;                                     // 0x4640e9..0x4640ec: ret 0x4 with eax = 1
       }
       return 0;                                         // 0x4640e7: xor eax, eax; ret 0x4
@@ -59,10 +59,10 @@ export class CNetMsg_491418 extends CNetMsgBase {
     initNetMsg491418(s0: any, s1: any, s2: any): any {
       this.initNetMsgBase();                                  // 0x46402a..0x46402c: mov ecx, edx; call sub_4635b0 (preserves ecx, edx)
       setClass(this, CNetMsg_491418);                           // 0x464031: mov dword [edx], 0x491418
-      this.field_0x4 = s0;                               // 0x464037..0x46403a: mov eax, [ebp+0x8]; mov [edx+0x4], eax
+      this.player = s0;                               // 0x464037..0x46403a: mov eax, [ebp+0x8]; mov [edx+0x4], eax
       // (s0 is a player object pointer: sub_467050 result @0x4674b8)
-      this.field_0x8 = s1 | 0;                           // 0x46403d..0x464040: mov eax, [ebp+0xc]; mov [edx+0x8], eax
-      this.field_0xc = (s2 << 16) >> 16;                 // 0x464043..0x464047: mov ax, word [ebp+0x10]; mov word [edx+0xc], ax
+      this.unitType = s1 | 0;                           // 0x46403d..0x464040: mov eax, [ebp+0xc]; mov [edx+0x8], eax
+      this.countLimit = (s2 << 16) >> 16;                 // 0x464043..0x464047: mov ax, word [ebp+0x10]; mov word [edx+0xc], ax
       return this;                                       // 0x46404b: mov eax, ecx (ecx = this, unchanged by sub_4635b0); ret 0xc
     }
 }

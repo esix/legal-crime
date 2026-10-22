@@ -18,11 +18,11 @@ export class CCommand_Id39 extends CCommand_Id23 {
       if (((eventCode << 16) >> 16) === 0x1) {     // 0x42937b..0x429380: cmp word [ebp+8], 1; jne 0x4293b8
         // 0x429382..0x42938d: push dword [[ebx+0x18]+2] (int16 element [1], widened push; world vt+4 =
         //                     sub_43ab22 reads `word [ebp+8]`); ecx = [ebx+8] (world); call [vt+4]
-        this.field_0x60 = this.field_0x8.getObjectById(this.field_0x18[1]);   // 0x429390
+        this.waypointA = this.world.getObjectById(this.targetIds[1]);   // 0x429390
         // 0x429393..0x42939e: push dword [[ebx+0x18]+4] (element [2], widened push); call world [vt+4]
-        const eax_2 = this.field_0x8.getObjectById(this.field_0x18[2]);
-        this.field_0x64 = eax_2;              // 0x4293a1: mov dword [ebx+0x64], eax
-        if (this.field_0x60 === 0) {          // 0x4293a4..0x4293a8: cmp dword [ebx+0x60], 0; je 0x4293ae
+        const eax_2 = this.world.getObjectById(this.targetIds[2]);
+        this.waypointB = eax_2;              // 0x4293a1: mov dword [ebx+0x64], eax
+        if (this.waypointA === 0) {          // 0x4293a4..0x4293a8: cmp dword [ebx+0x60], 0; je 0x4293ae
           return 1;                           // 0x4293ae..0x4293b5: mov eax, 1; ret 4
         }
         if (!eax_2) {                         // 0x4293aa..0x4293ac: test eax, eax; jne 0x4293b8
@@ -38,13 +38,13 @@ export class CCommand_Id39 extends CCommand_Id23 {
     finishCommand(): any {
       this.resetPositionHistory();                       // 0x4293d0..0x4293d2: ecx = ebx; call sub_427910 (reset history)
       // 0x4293d7..0x4293dc: ecx = [ebx+0x28] (actor); call [vt+0x54]
-      if (!this.field_0x28.isAlive()) {   // 0x4293df..0x4293e1: test eax, eax; je 0x42943d
+      if (!this.actor.isAlive()) {   // 0x4293df..0x4293e1: test eax, eax; je 0x42943d
         return super.finishCommand();              // 0x42943d..0x42943f: ecx = ebx; call sub_4286f0 (eax = its result)
       }
-      if (this.field_0x2c === this.field_0x64) {   // 0x4293e3..0x4293e9: cmp eax=[ebx+0x2c], [ebx+0x64]; jne 0x4293f3
-        this.field_0x2c = this.field_0x60;    // 0x4293eb..0x4293ee: [ebx+0x2c] = [ebx+0x60]
+      if (this.destination === this.waypointB) {   // 0x4293e3..0x4293e9: cmp eax=[ebx+0x2c], [ebx+0x64]; jne 0x4293f3
+        this.destination = this.waypointA;    // 0x4293eb..0x4293ee: [ebx+0x2c] = [ebx+0x60]
       } else {
-        this.field_0x2c = this.field_0x64;    // 0x4293f3..0x4293f6: [ebx+0x2c] = [ebx+0x64]
+        this.destination = this.waypointB;    // 0x4293f3..0x4293f6: [ebx+0x2c] = [ebx+0x64]
       }
       const var_4 = zeroInit({}, 'CPtr');     // [ebp-0x4] stack CPtr (decision X2 / X3)
       const var_8 = zeroInit({}, 'CPtr');     // [ebp-0x8] stack CPtr (decision X2 / X3)
@@ -54,19 +54,19 @@ export class CCommand_Id39 extends CCommand_Id23 {
       // (this dword stays on the stack as sub_402d20's 2nd cdecl arg)
       const s1 = var_8.setValue(eax_1).field_0x0;
       // 0x429409..0x429415: lea eax,[ebp-0xc]; push eax; ecx = [ebx+8] (world); call sub_43c150 (ret 4); push dword [eax]
-      const s0 = this.field_0x8.copyGameTimeTo(var_c).field_0x0;
+      const s0 = this.world.copyGameTimeTo(var_c).field_0x0;
       // 0x429417..0x42941c: call sub_402d20 (cdecl, returns s0 + s1); add esp, 8
       const eax_3 = addGameTime(s0, s1);
       // 0x42941f..0x429428: push eax; lea ecx,[ebp-4]; call sub_402cb0 (ret 4); push dword [eax]
       const var_18 = var_4.setValue(eax_3).field_0x0;
       // 0x42942a..0x429433: push 0x3ea; push ebx; ecx = [ebx+8] (world); call sub_43af10 (ret 0xc)
-      return this.field_0x8.scheduleEvent(this, 0x3ea, var_18);  // 0x429438..0x42943c: eax = its result
+      return this.world.scheduleEvent(this, 0x3ea, var_18);  // 0x429438..0x42943c: eax = its result
     }
 
     // Port of sub_429450 — PseudoC-result/sub_429450.c; ghidra fcn.00429450.c (absent); disasm 0x429450
     // fastcall (ecx = this), plain `ret` (0x429468), no stack slots.
     cancelCommand(): any {
-      this.field_0x8.unregisterObject(this);       // 0x429456..0x42945a: push ebx; ecx = [ebx+8] (world); call sub_43ab50 (ret 4)
+      this.world.unregisterObject(this);       // 0x429456..0x42945a: push ebx; ecx = [ebx+8] (world); call sub_43ab50 (ret 4)
       return super.finishCommand();                // 0x42945f..0x429461: ecx = ebx; call sub_4286f0 (eax = its result)
     }
 
@@ -108,15 +108,15 @@ export class CCommand_Id39 extends CCommand_Id23 {
       CCommand.prototype.freeArgLists.call(this);                       // 0x42930d..0x42930f: ecx = ebx; free the three heap buffers
       CCommand.prototype.allocArgLists.call(this, 1, 3, 1);              // 0x429314..0x42931c: push 1; push 3; push 1; ecx = ebx (n14=1, n18=3, n1c=1)
       const ax_1 = arg3.getObjectId();      // 0x429321..0x429325: ecx = esi; call [vt+8] (returns ax)
-      this.field_0x14[0] = (ax_1 << 16) >> 16;   // 0x429328..0x42932b: mov word [[ebx+0x14]], ax
+      this.actorIds[0] = (ax_1 << 16) >> 16;   // 0x429328..0x42932b: mov word [[ebx+0x14]], ax
       const ax_2 = arg5.getObjectId();      // 0x42932e..0x429332: ecx = edi; call [vt+8]
       // 0x429335..0x42933d: lea ecx,[ebx+0x18] (local alias, saved in [ebp-4]); mov word [[ebx+0x18]], ax
-      this.field_0x18[0] = (ax_2 << 16) >> 16;
+      this.targetIds[0] = (ax_2 << 16) >> 16;
       const ax_3 = arg4.getObjectId();    // 0x429340..0x429345: ecx = [ebp+0x10]; call [vt+8]
-      this.field_0x18[1] = (ax_3 << 16) >> 16;   // 0x429348..0x42934d: mov word [[ebx+0x18]+2], ax
+      this.targetIds[1] = (ax_3 << 16) >> 16;   // 0x429348..0x42934d: mov word [[ebx+0x18]+2], ax
       const ax_4 = arg5.getObjectId();      // 0x429351..0x429355: ecx = edi; call [vt+8]
-      this.field_0x18[2] = (ax_4 << 16) >> 16;   // 0x429358..0x42935d: mov word [[ebx+0x18]+4], ax
-      this.field_0x1c[0] = 3;                 // 0x429361..0x429364: mov dword [[ebx+0x1c]], 3
+      this.targetIds[2] = (ax_4 << 16) >> 16;   // 0x429358..0x42935d: mov word [[ebx+0x18]+4], ax
+      this.params[0] = 3;                 // 0x429361..0x429364: mov dword [[ebx+0x1c]], 3
       return this;                            // 0x42936a: mov eax, ebx
     }
 

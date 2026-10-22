@@ -32,32 +32,32 @@ export class CNetMsg_4913e8 extends CNetMsgBase {
         // 0x463d20..0x463d28: mov ecx, ebx; mov edx, [ebx]; call [edx]; test eax, eax; jne 0x463d9f
         if (ebx.getKind() === 0) {
           // 0x463d2a..0x463d34: call [edx+0x78]; cmp eax, [esi+0x4]; jne 0x463d9f
-          if (ebx.getOwner() === this.field_0x4) {
+          if (ebx.getOwner() === this.player) {
             let pass: any = 0;
             // 0x463d36..0x463d43: call [edx+0x190]; cmp eax, [esi+0x10]; je 0x463d59
-            if (ebx.getIllegalKind() === this.field_0x10) {
+            if (ebx.getIllegalKind() === this.illegalKind) {
               pass = 1;
             } else {
               // 0x463d45..0x463d51: call [edx+0x190]; test eax, eax; je 0x463d9f
               if (ebx.getIllegalKind() !== 0) {
                 // 0x463d53..0x463d57: cmp dword [esi+0x10], 6; jne 0x463d9f
-                if (this.field_0x10 === 0x6) {
+                if (this.illegalKind === 0x6) {
                   pass = 1;
                 }
               }
             }
             if (pass) {
               // 0x463d59..0x463d61: mov cx, word [esi+0x8]; cmp cx, word [ebp-0x8]; jg 0x463d9f (signed word)
-              if (!(lo16s(this.field_0x8) > lo16s(var_8))) {
+              if (!(lo16s(this.boxMin) > lo16s(var_8))) {
                 // 0x463d63..0x463d6b: mov cx, word [esi+0xc]; cmp cx, word [ebp-0x8]; jl 0x463d9f (signed word)
-                if (!(lo16s(this.field_0xc) < lo16s(var_8))) {
+                if (!(lo16s(this.boxMax) < lo16s(var_8))) {
                   // 0x463d6d..0x463d75: mov cx, word [esi+0xa]; cmp cx, word [ebp-0x6]; jg 0x463d9f (signed word)
-                  if (!(hi16s(this.field_0x8) > hi16s(var_8))) {
+                  if (!(hi16s(this.boxMin) > hi16s(var_8))) {
                     // 0x463d77..0x463d7f: mov cx, word [esi+0xe]; cmp cx, word [ebp-0x6]; jl 0x463d9f (signed word)
-                    if (!(hi16s(this.field_0xc) < hi16s(var_8))) {
+                    if (!(hi16s(this.boxMax) < hi16s(var_8))) {
                       var_c = ((var_c + 1) << 16) >> 16; // 0x463d81: inc word [ebp-0xc]
                       // 0x463d85..0x463d8f: mov ecx, [ebp-0x4]; mov cx, word [ecx]; cmp cx, word [ebp-0xc]; jg 0x463d9f
-                      if (!(this.field_0x14 > var_c)) {
+                      if (!(this.requiredCount > var_c)) {
                         return 0x1;             // 0x463d91..0x463d9c: mov eax, 1; ret 0x4
                       }
                     }
@@ -77,7 +77,7 @@ export class CNetMsg_4913e8 extends CNetMsgBase {
     // Vtable slot +0x4 (0x4913e8). __thiscall (ecx = this), 1 stack slot (ret 4). Returns this+0x4 == s0.
     isVictoryFor(player: any): any {
       // 0x463dbf..0x463dc5: mov eax, [ebp-0x4]; mov eax, [eax+0x4]; cmp eax, [ebp+0x8]; 0x463dc8: mov eax, 1; je 0x463dd1
-      if (this.field_0x4 === player) {
+      if (this.player === player) {
         return 0x1;                                     // 0x463dd1..0x463dd4: ret 0x4 with eax = 1
       }
       return 0;                                         // 0x463dcf: xor eax, eax; ret 0x4
@@ -90,12 +90,12 @@ export class CNetMsg_4913e8 extends CNetMsgBase {
     initNetMsg4913e8(s0: any, s1: any, s2: any, s3: any, s4: any): any {
       this.initNetMsgBase();                                  // 0x463ca5..0x463ca7: mov ecx, edx; call sub_4635b0 (preserves ecx, edx)
       setClass(this, CNetMsg_4913e8);                           // 0x463cac: mov dword [edx], 0x4913e8
-      this.field_0x4 = s0;                               // 0x463cb2..0x463cb5: mov eax, [ebp+0x8]; mov [edx+0x4], eax
+      this.player = s0;                               // 0x463cb2..0x463cb5: mov eax, [ebp+0x8]; mov [edx+0x4], eax
       // (s0 is a player object pointer: sub_467050 result @0x467cb8; compared with vt+0x78 owner in sub_463cd8)
-      this.field_0x8 = s1 | 0;                           // 0x463cb8..0x463cbb: mov eax, [ebp+0xc]; mov [edx+0x8], eax
-      this.field_0xc = s2 | 0;                           // 0x463cbe..0x463cc1: mov eax, [ebp+0x10]; mov [edx+0xc], eax
-      this.field_0x10 = s3 | 0;                          // 0x463cc4..0x463cc7: mov eax, [ebp+0x14]; mov [edx+0x10], eax
-      this.field_0x14 = (s4 << 16) >> 16;                // 0x463cca..0x463cce: mov ax, word [ebp+0x18]; mov word [edx+0x14], ax
+      this.boxMin = s1 | 0;                           // 0x463cb8..0x463cbb: mov eax, [ebp+0xc]; mov [edx+0x8], eax
+      this.boxMax = s2 | 0;                           // 0x463cbe..0x463cc1: mov eax, [ebp+0x10]; mov [edx+0xc], eax
+      this.illegalKind = s3 | 0;                          // 0x463cc4..0x463cc7: mov eax, [ebp+0x14]; mov [edx+0x10], eax
+      this.requiredCount = (s4 << 16) >> 16;                // 0x463cca..0x463cce: mov ax, word [ebp+0x18]; mov word [edx+0x14], ax
       return this;                                       // 0x463cd2: mov eax, ecx (ecx = this, unchanged by sub_4635b0); ret 0x14
     }
 }

@@ -31,44 +31,44 @@ export class CAppConfig {
     /** Ctor: sets config defaults (name, server IPs, location, volumes, net params). */
     initAppConfig(): any {
       // 0x405619..0x405621: esi = this; push 0x47657c ("Mobster"); push esi; call sub_469210 (strcpy)
-      strcpy(this.field_0x0, 0x47657c);
-      this.field_0x14 = 1;                  // 0x405626: mov dword [esi+0x14], 1
-      this.field_0x18 = 0;                  // 0x40562d: mov dword [esi+0x18], 0
-      this.field_0x33c = 4;                 // 0x405634: mov dword [esi+0x33c], 4
+      strcpy(this.playerName, 0x47657c);
+      this.newGameOption = 1;                  // 0x405626: mov dword [esi+0x14], 1
+      this.viewInset = 0;                  // 0x40562d: mov dword [esi+0x18], 0
+      this.serverAddressCount = 4;                 // 0x405634: mov dword [esi+0x33c], 4
       // 0x40563e..0x405641: ebx = esi+0x1c; edi = esi+0x33c (pointer loop over char[0x50]×10)
       let ebx: any = 0x1c;                       // byte offset of the current element (element index = (ebx-0x1c)/0x50)
       const edi = 0x33c;
       do {
         // 0x40564a..0x40564f: push 0x50; push 0; push ebx; call sub_46b37c (memset)
-        memset(this.field_0x1c[(ebx - 0x1c) / 0x50], 0, 0x50);
+        memset(this.serverAddresses[(ebx - 0x1c) / 0x50], 0, 0x50);
         ebx = (ebx + 0x50) | 0;             // 0x405654: add ebx, 0x50
       } while (ugt(edi, ebx));              // 0x40565a..0x40565c: cmp edi, ebx; ja (unsigned pointer compare)
-      strcpy(this.field_0x1c[0], 0x4765b6);   // 0x40565e..0x405667: strcpy(esi+0x1c, "194.100.92.99")
-      strcpy(this.field_0x1c[1], 0x4765a7);   // 0x40566c..0x405675: strcpy(esi+0x6c, "207.226.185.80")
-      strcpy(this.field_0x1c[2], 0x476598);   // 0x40567a..0x405686: strcpy(esi+0xbc, "194.100.92.102")
-      strcpy(this.field_0x1c[3], 0x47658a);   // 0x40568b..0x405697: strcpy(esi+0x10c, "208.194.67.16")
-      strcpy(this.field_0x340, 0x476584);     // 0x40569c..0x4056a8: strcpy(esi+0x340, "Earth")
+      strcpy(this.serverAddresses[0], 0x4765b6);   // 0x40565e..0x405667: strcpy(esi+0x1c, "194.100.92.99")
+      strcpy(this.serverAddresses[1], 0x4765a7);   // 0x40566c..0x405675: strcpy(esi+0x6c, "207.226.185.80")
+      strcpy(this.serverAddresses[2], 0x476598);   // 0x40567a..0x405686: strcpy(esi+0xbc, "194.100.92.102")
+      strcpy(this.serverAddresses[3], 0x47658a);   // 0x40568b..0x405697: strcpy(esi+0x10c, "208.194.67.16")
+      strcpy(this.locationName, 0x476584);     // 0x40569c..0x4056a8: strcpy(esi+0x340, "Earth")
       // 0x4056ad..0x4056b8: ecx = 0xf; [esi+0x34c] = ecx; [esi+0x350] = ecx
-      this.field_0x34c = 0xf;
-      this.field_0x350 = 0xf;
-      this.field_0x354[0] = 0x63;           // 0x4056be: mov dword [esi+0x354], 0x63
-      this.field_0x354[1] = 0x7d0;          // 0x4056c8..0x4056cd: ecx = 0x7d0; [esi+0x358] = ecx
-      this.field_0x354[2] = 0x7d0;          // 0x4056d3: [esi+0x35c] = ecx
-      this.field_0x354[3] = 0x5dc;          // 0x4056d9: mov dword [esi+0x360], 0x5dc
-      this.field_0x354[4] = 2;              // 0x4056e3: mov dword [esi+0x364], 2
-      memset(this.field_0x368, 0, 0x50);   // 0x4056ed..0x4056f8: memset(esi+0x368, 0, 0x50)
-      this.field_0x3b8 = 0;                 // 0x4056fd: mov dword [esi+0x3b8], 0
-      this.field_0x3bc = 0;                 // 0x405707: mov dword [esi+0x3bc], 0
-      memset(this.field_0x3c0, 0, 0x50);   // 0x405711..0x40571c: memset(esi+0x3c0, 0, 0x50)
-      this.field_0x410 = 0x31d9;            // 0x405721: mov word [esi+0x410], 0x31d9
+      this.soundVolume = 0xf;
+      this.musicVolume = 0xf;
+      this.commSettings[0] = 0x63;           // 0x4056be: mov dword [esi+0x354], 0x63
+      this.commSettings[1] = 0x7d0;          // 0x4056c8..0x4056cd: ecx = 0x7d0; [esi+0x358] = ecx
+      this.commSettings[2] = 0x7d0;          // 0x4056d3: [esi+0x35c] = ecx
+      this.commSettings[3] = 0x5dc;          // 0x4056d9: mov dword [esi+0x360], 0x5dc
+      this.commSettings[4] = 2;              // 0x4056e3: mov dword [esi+0x364], 2
+      memset(this.localAddress, 0, 0x50);   // 0x4056ed..0x4056f8: memset(esi+0x368, 0, 0x50)
+      this.currentEpisode = 0;                 // 0x4056fd: mov dword [esi+0x3b8], 0
+      this.highestEpisode = 0;                 // 0x405707: mov dword [esi+0x3bc], 0
+      memset(this.hostAddress, 0, 0x50);   // 0x405711..0x40571c: memset(esi+0x3c0, 0, 0x50)
+      this.serverPort = 0x31d9;            // 0x405721: mov word [esi+0x410], 0x31d9
       // 0x40572a..0x40573c: ebx = esi+0x41a; [ebp-4] = edi = esi+0x41a; [ebp-8] = esi+0x422
       let ebx2: any = 0x41a;                     // byte offset of the current word in field_0x41a
       const edi2 = 0x41a;
       const var_8 = 0x422;
       do {
         const edx = (ebx2 - edi2) | 0;      // 0x405742..0x405746: ecx = 0; edx = ebx - edi
-        this.field_0x412[edx >> 1] = 0;     // 0x405748: mov word [edx+esi+0x412], cx
-        this.field_0x41a[(ebx2 - 0x41a) >> 1] = 0; // 0x405750: mov word [ebx], cx
+        this.usageCounters[edx >> 1] = 0;     // 0x405748: mov word [edx+esi+0x412], cx
+        this.usageFlags[(ebx2 - 0x41a) >> 1] = 0; // 0x405750: mov word [ebx], cx
         ebx2 = (ebx2 + 2) | 0;              // 0x405753: add ebx, 2
       } while (ugt(var_8, ebx2));           // 0x405756..0x40575b: ecx = [ebp-8]; cmp ecx, ebx; ja (unsigned)
       return this;                          // 0x40575d: mov eax, esi
@@ -87,7 +87,7 @@ export class CAppConfig {
       let var_5c: any;                           // [ebp-0x5c]
       const esi = strlen(line);          // 0x405786..0x40578f: strlen(edi); esi = eax
       if (esi > 0) {                        // 0x405791..0x405795: cmp esi, 0; jg 0x4057a7 (signed)
-        var_4 = this.field_0x368;         // 0x4057a7..0x4057b0: [ebp-4] = this+0x368
+        var_4 = this.localAddress;         // 0x4057a7..0x4057b0: [ebp-4] = this+0x368
         do {
           if (line[ebx] === 0x20) {          // 0x4057b3..0x4057b7: cmp byte [edi+ebx], 0x20; jne 0x4057c4
             let edx: any = (ebx + 0) | 0;        // 0x4057b9..0x4057bb: edx = ebx + edi
@@ -173,12 +173,12 @@ export class CAppConfig {
         eax = strlen(buf);              // 0x405917..0x40591e
         buf[eax - 1] = 0;                   // 0x405923: mov byte [ebp+eax-0x101], 0
         eax = atol(buf);              // 0x40592b..0x405932: push buf; call sub_46b340 (atol)
-        this.field_0x14 = eax | 0;           // 0x405937: mov [ebx+0x14], eax
+        this.newGameOption = eax | 0;           // 0x405937: mov [ebx+0x14], eax
         if (eax < 1) {                      // 0x40593d..0x405944: ecx = 1; cmp eax, ecx; jge 0x405949 (signed)
-          this.field_0x14 = 1;               // 0x405946: mov [ebx+0x14], ecx
+          this.newGameOption = 1;               // 0x405946: mov [ebx+0x14], ecx
         }
-        if (this.field_0x14 > 4) {           // 0x405949..0x40594e: cl = 4; cmp [ebx+0x14], ecx; jle 0x405953 (signed)
-          this.field_0x14 = 4;               // 0x405950: mov [ebx+0x14], ecx
+        if (this.newGameOption > 4) {           // 0x405949..0x40594e: cl = 4; cmp [ebx+0x14], ecx; jle 0x405953 (signed)
+          this.newGameOption = 4;               // 0x405950: mov [ebx+0x14], ecx
         }
       }
 
@@ -191,12 +191,12 @@ export class CAppConfig {
         eax = strlen(buf);              // 0x405984..0x40598b
         buf[eax - 1] = 0;                   // 0x405990: mov byte [ebp+eax-0x101], 0
         eax = atol(buf);              // 0x405998..0x40599f: atol(buf)
-        this.field_0x18 = eax | 0;           // 0x4059a4: mov [ebx+0x18], eax
+        this.viewInset = eax | 0;           // 0x4059a4: mov [ebx+0x18], eax
         if (eax < 0) {                      // 0x4059aa..0x4059ae: ecx = 0; cmp eax, ecx; jns 0x4059b3
-          this.field_0x18 = 0;               // 0x4059b0: mov [ebx+0x18], ecx
+          this.viewInset = 0;               // 0x4059b0: mov [ebx+0x18], ecx
         }
-        if (this.field_0x18 > 0xc8) {        // 0x4059b3..0x4059b8: cl = -0x38 (ecx = 0xc8); cmp [ebx+0x18], ecx; jle (signed)
-          this.field_0x18 = 0xc8;            // 0x4059ba: mov [ebx+0x18], ecx
+        if (this.viewInset > 0xc8) {        // 0x4059b3..0x4059b8: cl = -0x38 (ecx = 0xc8); cmp [ebx+0x18], ecx; jle (signed)
+          this.viewInset = 0xc8;            // 0x4059ba: mov [ebx+0x18], ecx
         }
       }
 
@@ -235,12 +235,12 @@ export class CAppConfig {
         eax = strlen(buf);              // 0x405aa2..0x405aa9
         buf[eax - 1] = 0;                   // 0x405aae: mov byte [ebp+eax-0x101], 0
         eax = atol(buf);              // 0x405ab6..0x405abd: atol(buf)
-        this.field_0x34c = eax | 0;          // 0x405ac2: mov [ebx+0x34c], eax
+        this.soundVolume = eax | 0;          // 0x405ac2: mov [ebx+0x34c], eax
         if (eax < 0) {                      // 0x405acb..0x405acf: cmp eax, 0; jns 0x405ad7
-          this.field_0x34c = 0;              // 0x405ad1: mov [ebx+0x34c], ecx (= 0)
+          this.soundVolume = 0;              // 0x405ad1: mov [ebx+0x34c], ecx (= 0)
         }
-        if (this.field_0x34c > 0xf) {        // 0x405ad7..0x405adf: cl = 0xf; cmp [ebx+0x34c], ecx; jle (signed)
-          this.field_0x34c = 0xf;            // 0x405ae1: mov [ebx+0x34c], ecx
+        if (this.soundVolume > 0xf) {        // 0x405ad7..0x405adf: cl = 0xf; cmp [ebx+0x34c], ecx; jle (signed)
+          this.soundVolume = 0xf;            // 0x405ae1: mov [ebx+0x34c], ecx
         }
       }
 
@@ -253,12 +253,12 @@ export class CAppConfig {
         eax = strlen(buf);              // 0x405b18..0x405b1f
         buf[eax - 1] = 0;                   // 0x405b24: mov byte [ebp+eax-0x101], 0
         eax = atol(buf);              // 0x405b2c..0x405b33: atol(buf)
-        this.field_0x350 = eax | 0;          // 0x405b38: mov [ebx+0x350], eax
+        this.musicVolume = eax | 0;          // 0x405b38: mov [ebx+0x350], eax
         if (eax < 0) {                      // 0x405b41..0x405b45: cmp eax, 0; jns 0x405b4d
-          this.field_0x350 = 0;              // 0x405b47: mov [ebx+0x350], ecx (= 0)
+          this.musicVolume = 0;              // 0x405b47: mov [ebx+0x350], ecx (= 0)
         }
-        if (this.field_0x350 > 0xf) {        // 0x405b4d..0x405b55: cl = 0xf; cmp [ebx+0x350], ecx; jle (signed)
-          this.field_0x350 = 0xf;            // 0x405b57: mov [ebx+0x350], ecx
+        if (this.musicVolume > 0xf) {        // 0x405b4d..0x405b55: cl = 0xf; cmp [ebx+0x350], ecx; jle (signed)
+          this.musicVolume = 0xf;            // 0x405b57: mov [ebx+0x350], ecx
         }
       }
 
@@ -275,8 +275,8 @@ export class CAppConfig {
         // 0x405ba2..0x405bd1: push &+0x364; &+0x360; &+0x35c; &+0x358; &+0x354; push 0x4765cc
         // ("%ld %ld %ld %ld %ld %ld"); push buf; call sub_46a404 (sscanf); add esp, 0x20 (7 args + leftover slot)
         sscanf(buf, 0x4765cc,
-          ref(this.field_0x354, 0), ref(this.field_0x354, 1), ref(this.field_0x354, 2),
-          ref(this.field_0x354, 3), ref(this.field_0x354, 4),
+          ref(this.commSettings, 0), ref(this.commSettings, 1), ref(this.commSettings, 2),
+          ref(this.commSettings, 3), ref(this.commSettings, 4),
           bufDwordRef(buf));                // leftover push @0x405b94 (&buf): a 6th number is stored into buf[0..3]
       }
 
@@ -287,18 +287,18 @@ export class CAppConfig {
       }
       if (strlen(buf) !== 0) {          // 0x405bf6..0x405c07: strlen(buf); test eax, eax; je 0x405c3d
         eax = atol(buf);              // 0x405c09..0x405c10: atol(buf) (no newline strip on this line)
-        this.field_0x3b8 = eax | 0;          // 0x405c15: mov [ebx+0x3b8], eax
+        this.currentEpisode = eax | 0;          // 0x405c15: mov [ebx+0x3b8], eax
         if (eax < 0) {                      // 0x405c1e..0x405c22: cmp eax, 0; jns 0x405c2a
-          this.field_0x3b8 = 0;              // 0x405c24: mov [ebx+0x3b8], ecx (= 0)
+          this.currentEpisode = 0;              // 0x405c24: mov [ebx+0x3b8], ecx (= 0)
         }
-        if (this.field_0x3b8 >= 0x15) {      // 0x405c2a..0x405c31: cmp dword [ebx+0x3b8], 0x15; jl 0x405c3d (signed)
-          this.field_0x3b8 = 0x14;           // 0x405c33: mov dword [ebx+0x3b8], 0x14
+        if (this.currentEpisode >= 0x15) {      // 0x405c2a..0x405c31: cmp dword [ebx+0x3b8], 0x15; jl 0x405c3d (signed)
+          this.currentEpisode = 0x14;           // 0x405c33: mov dword [ebx+0x3b8], 0x14
         }
       }
 
       // ---- line 10: field_0x412[0..3] ----
       if (!fgets(buf, 0xff, esi)) {    // 0x405c3d..0x405c54: fgets; je 0x405d58
-        this.field_0x412[3] = 0x64;          // 0x405d58: mov word [ebx+0x418], 0x64
+        this.usageCounters[3] = 0x64;          // 0x405d58: mov word [ebx+0x418], 0x64
         fclose(esi);                    // 0x405d61..0x405d62: fclose(esi)
         return this.saveConfigFile(path);        // 0x405d6a..0x405d6d
       }
@@ -309,15 +309,15 @@ export class CAppConfig {
         // push buf; call sub_46a404 (sscanf). Each %d stores 32 bits through an int16 slot (CApp.md §4.1):
         // the high half overwrites the next word; for +0x418 that is field_0x41a[0].
         eax = sscanf(buf, 0x4765e4,
-          spill16Ref(this.field_0x412, 0, this.field_0x412, 1),
-          spill16Ref(this.field_0x412, 1, this.field_0x412, 2),
-          spill16Ref(this.field_0x412, 2, this.field_0x412, 3),
-          spill16Ref(this.field_0x412, 3, this.field_0x41a, 0));
+          spill16Ref(this.usageCounters, 0, this.usageCounters, 1),
+          spill16Ref(this.usageCounters, 1, this.usageCounters, 2),
+          spill16Ref(this.usageCounters, 2, this.usageCounters, 3),
+          spill16Ref(this.usageCounters, 3, this.usageFlags, 0));
         if (eax !== 4) {                    // 0x405cb4..0x405cb7: cmp eax, 4; je 0x405cc2
-          this.field_0x412[3] = 0x64;        // 0x405cb9: mov word [ebx+0x418], 0x64
+          this.usageCounters[3] = 0x64;        // 0x405cb9: mov word [ebx+0x418], 0x64
         }
       } else {
-        this.field_0x412[3] = 0x64;          // 0x405cb9: mov word [ebx+0x418], 0x64 (je from 0x405c6b)
+        this.usageCounters[3] = 0x64;          // 0x405cb9: mov word [ebx+0x418], 0x64 (je from 0x405c6b)
       }
 
       // ---- line 11: field_0x3bc ----
@@ -331,7 +331,7 @@ export class CAppConfig {
         // 0x405d09..0x405d1c: push &+0x3bc; push 0x4765f0 ("%d"); push buf; call sub_46a404 (sscanf)
         eax = sscanf(buf, 0x4765f0, ref(this, 'field_0x3bc'));
         if (eax !== 1) {                    // 0x405d24..0x405d27: cmp eax, 1; je 0x405d33
-          this.field_0x3bc = 0;              // 0x405d29: mov dword [ebx+0x3bc], 0
+          this.highestEpisode = 0;              // 0x405d29: mov dword [ebx+0x3bc], 0
         }
       }
       fclose(esi);                      // 0x405d33..0x405d34: push esi; call sub_46ae64 (fclose)
@@ -353,27 +353,27 @@ export class CAppConfig {
       if (!esi) {                           // 0x405dc5..0x405dc9: test esi, esi; jne 0x405dd6
         return 2;                           // 0x405dcb: mov eax, 2
       }
-      fprintf(esi, 0x4765fa, this.field_0x0);       // 0x405dd6..0x405ddd: fprintf(esi, "%s\n", this)
-      fprintf(esi, 0x4765f5, this.field_0x14);      // 0x405de2..0x405deb: fprintf(esi, "%ld\n", [ebx+0x14])
-      fprintf(esi, 0x4765f5, this.field_0x18);      // 0x405df0..0x405df9: fprintf(esi, "%ld\n", [ebx+0x18])
-      if (this.field_0x368[0] !== 0) {       // 0x405e01..0x405e08: cmp byte [ebx+0x368], 0; je 0x405e21
-        fprintf(esi, 0x4765fe, this.field_0x368);   // 0x405e0a..0x405e17: fprintf(esi, " LOCAL %s\n", this+0x368)
+      fprintf(esi, 0x4765fa, this.playerName);       // 0x405dd6..0x405ddd: fprintf(esi, "%s\n", this)
+      fprintf(esi, 0x4765f5, this.newGameOption);      // 0x405de2..0x405deb: fprintf(esi, "%ld\n", [ebx+0x14])
+      fprintf(esi, 0x4765f5, this.viewInset);      // 0x405df0..0x405df9: fprintf(esi, "%ld\n", [ebx+0x18])
+      if (this.localAddress[0] !== 0) {       // 0x405e01..0x405e08: cmp byte [ebx+0x368], 0; je 0x405e21
+        fprintf(esi, 0x4765fe, this.localAddress);   // 0x405e0a..0x405e17: fprintf(esi, " LOCAL %s\n", this+0x368)
       } else {
         fprintf(esi, 0x476609);          // 0x405e21..0x405e27: fprintf(esi, "\n")
       }
-      fprintf(esi, 0x4765fa, this.field_0x340);     // 0x405e2f..0x405e3c: fprintf(esi, "%s\n", this+0x340)
-      fprintf(esi, 0x4765f5, this.field_0x34c);     // 0x405e41..0x405e4d: fprintf(esi, "%ld\n", [ebx+0x34c])
-      fprintf(esi, 0x4765f5, this.field_0x350);     // 0x405e52..0x405e5e: fprintf(esi, "%ld\n", [ebx+0x350])
+      fprintf(esi, 0x4765fa, this.locationName);     // 0x405e2f..0x405e3c: fprintf(esi, "%s\n", this+0x340)
+      fprintf(esi, 0x4765f5, this.soundVolume);     // 0x405e41..0x405e4d: fprintf(esi, "%ld\n", [ebx+0x34c])
+      fprintf(esi, 0x4765f5, this.musicVolume);     // 0x405e52..0x405e5e: fprintf(esi, "%ld\n", [ebx+0x350])
       // 0x405e63..0x405e87: push [+0x364],[+0x360],[+0x35c],[+0x358],[+0x354]; push 0x47661c
       // ("%ld %ld %ld %ld %ld\n"); push esi; call sub_46950c
-      fprintf(esi, 0x47661c, this.field_0x354[0], this.field_0x354[1], this.field_0x354[2],
-        this.field_0x354[3], this.field_0x354[4]);
-      fprintf(esi, 0x4765f5, this.field_0x3b8);     // 0x405e8c..0x405e98: fprintf(esi, "%ld\n", [ebx+0x3b8])
+      fprintf(esi, 0x47661c, this.commSettings[0], this.commSettings[1], this.commSettings[2],
+        this.commSettings[3], this.commSettings[4]);
+      fprintf(esi, 0x4765f5, this.currentEpisode);     // 0x405e8c..0x405e98: fprintf(esi, "%ld\n", [ebx+0x3b8])
       // 0x405e9d..0x405ec3: movsx [+0x418],[+0x416],[+0x414],[+0x412] (sign-extended words);
       // push 0x47660f ("%d %d %d %d\n"); push esi; call sub_46950c
-      fprintf(esi, 0x47660f, i16(this.field_0x412[0]), i16(this.field_0x412[1]),
-        i16(this.field_0x412[2]), i16(this.field_0x412[3]));
-      fprintf(esi, 0x47660b, this.field_0x3bc);     // 0x405ec8..0x405ed4: fprintf(esi, "%d\n", [ebx+0x3bc])
+      fprintf(esi, 0x47660f, i16(this.usageCounters[0]), i16(this.usageCounters[1]),
+        i16(this.usageCounters[2]), i16(this.usageCounters[3]));
+      fprintf(esi, 0x47660b, this.highestEpisode);     // 0x405ec8..0x405ed4: fprintf(esi, "%d\n", [ebx+0x3bc])
       fclose(esi);                      // 0x405ed9..0x405eda: fclose(esi)
       return 0;                             // 0x405ee2: xor eax, eax
     }
@@ -389,12 +389,12 @@ export class CAppConfig {
       // 0x405f25..0x405f31: push ebx; call sub_469274 (strlen); cmp eax, 9; ja 0x405f49 (unsigned)
       if (ugt(strlen(name), 9)) {
         // 0x405f49..0x405f53: push 9; push ebx; push esi+0x340; call sub_469170 (strncpy)
-        const eax = strncpy(this.field_0x340, name, 9);
-        this.field_0x340[9] = 0;             // 0x405f58: mov byte [esi+0x349], 0
+        const eax = strncpy(this.locationName, name, 9);
+        this.locationName[9] = 0;             // 0x405f58: mov byte [esi+0x349], 0
         return eax;                         // eax = strncpy result (dst)
       }
       // 0x405f33..0x405f3b: push ebx; push esi+0x340; call sub_469210 (strcpy)
-      return strcpy(this.field_0x340, name);   // eax = strcpy result (dst)
+      return strcpy(this.locationName, name);   // eax = strcpy result (dst)
     }
 
     // Port of sub_405fc7 — PseudoC-result/sub_405fc7.c; ghidra fcn.00405fc7.c; disasm 0x405fc7
@@ -409,12 +409,12 @@ export class CAppConfig {
       // 0x405fda..0x405fe6: push ebx; call sub_469274 (strlen); cmp eax, 0x13; ja 0x405ff8 (unsigned)
       if (ugt(strlen(name), 0x13)) {
         // 0x405ff8..0x405ffc: push 0x13; push ebx; push esi; call sub_469170 (strncpy)
-        const eax = strncpy(this.field_0x0, name, 0x13);
-        this.field_0x0[0x13] = 0;            // 0x406001: mov byte [esi+0x13], 0
+        const eax = strncpy(this.playerName, name, 0x13);
+        this.playerName[0x13] = 0;            // 0x406001: mov byte [esi+0x13], 0
         return eax;                         // eax = strncpy result (dst)
       }
       // 0x405fe8..0x405fea: push ebx; push esi; call sub_469210 (strcpy)
-      return strcpy(this.field_0x0, name);     // eax = strcpy result (dst)
+      return strcpy(this.playerName, name);     // eax = strcpy result (dst)
     }
 
     // Port of sub_406010 — PseudoC-result/sub_406010.c; ghidra fcn.00406010.c; disasm 0x406010
@@ -422,7 +422,7 @@ export class CAppConfig {
     /** Stores the current episode index if it is below 0x15; returns the argument. */
     setCurrentEpisode(episode: any): any {
       if (episode < 0x15) {                     // 0x40601a..0x40601d: cmp eax, 0x15; jge 0x406028 (signed)
-        this.field_0x3b8 = episode | 0;         // 0x40601f..0x406022: ecx = this; mov [ecx+0x3b8], eax
+        this.currentEpisode = episode | 0;         // 0x40601f..0x406022: ecx = this; mov [ecx+0x3b8], eax
       }
       return episode;                           // eax = [ebp+8] on both paths
     }
@@ -431,7 +431,7 @@ export class CAppConfig {
     // __thiscall (ecx = this), plain ret. Getter of field_0x18.
     /** Returns the game view border inset (0..200) set by the preferences slider. */
     getViewInset(): any {
-      return this.field_0x18;               // 0x414b67..0x414b6a: eax = this; mov eax, [eax+0x18]
+      return this.viewInset;               // 0x414b67..0x414b6a: eax = this; mov eax, [eax+0x18]
     }
 
     // Port of sub_414e20 — PseudoC-result/sub_414e20.c; ghidra fcn.00414e20.c; disasm 0x414e20
@@ -439,49 +439,49 @@ export class CAppConfig {
     // e.g. 0x40f3f5 push eax → sub_442ec6), so the JS value is the char[0x14] array field_0x0.
     /** Returns the player name char buffer. */
     getPlayerName(): any {
-      return this.field_0x0;                // 0x414e27: mov eax, [ebp-4] (= this = &this->field_0x0)
+      return this.playerName;                // 0x414e27: mov eax, [ebp-4] (= this = &this->field_0x0)
     }
 
     // Port of sub_414eb0 — PseudoC-result/sub_414eb0.c; ghidra fcn.00414eb0.c; disasm 0x414eb0
     // __thiscall (ecx = this), plain ret. Getter of field_0x3b8.
     /** Returns the current episode index (0..20). */
     getCurrentEpisode(): any {
-      return this.field_0x3b8;              // 0x414eb7..0x414eba: mov eax, [eax+0x3b8]
+      return this.currentEpisode;              // 0x414eb7..0x414eba: mov eax, [eax+0x3b8]
     }
 
     // Port of sub_41eeb0 — PseudoC-result/sub_41eeb0.c; ghidra fcn.0041eeb0.c; disasm 0x41eeb0
     // __thiscall (ecx = this), plain ret. Returns &this->field_0x340 (char[0xc]).
     /** Returns the location name char buffer (default "Earth"). */
     getLocationName(): any {
-      return this.field_0x340;              // 0x41eeb7..0x41eeba: eax = this; add eax, 0x340
+      return this.locationName;              // 0x41eeb7..0x41eeba: eax = this; add eax, 0x340
     }
 
     // Port of sub_41ef50 — PseudoC-result/sub_41ef50.c; ghidra fcn.0041ef50.c; disasm 0x41ef50
     // __thiscall (ecx = this), plain ret. Getter of field_0x350.
     /** Returns the saved music volume level (0..15). */
     getMusicVolume(): any {
-      return this.field_0x350;              // 0x41ef57..0x41ef5a: mov eax, [eax+0x350]
+      return this.musicVolume;              // 0x41ef57..0x41ef5a: mov eax, [eax+0x350]
     }
 
     // Port of sub_41ef70 — PseudoC-result/sub_41ef70.c; ghidra fcn.0041ef70.c; disasm 0x41ef70
     // __thiscall (ecx = this), plain ret. Getter of field_0x34c.
     /** Returns the saved sound-effects volume level (0..15). */
     getSoundVolume(): any {
-      return this.field_0x34c;              // 0x41ef77..0x41ef7a: mov eax, [eax+0x34c]
+      return this.soundVolume;              // 0x41ef77..0x41ef7a: mov eax, [eax+0x34c]
     }
 
     // Port of sub_43dd90 — PseudoC-result/sub_43dd90.c; ghidra fcn.0043dd90.c; disasm 0x43dd90
     // __thiscall (ecx = this), plain ret. Getter of field_0x3bc.
     /** Returns the highest unlocked episode index. */
     getHighestEpisode(): any {
-      return this.field_0x3bc;              // 0x43dd97..0x43dd9a: mov eax, [eax+0x3bc]
+      return this.highestEpisode;              // 0x43dd97..0x43dd9a: mov eax, [eax+0x3bc]
     }
 
     // Port of sub_43ddb0 — PseudoC-result/sub_43ddb0.c; ghidra fcn.0043ddb0.c; disasm 0x43ddb0
     // __thiscall (ecx = this), 1 stack slot (ret 4). Setter of field_0x3bc (no range check).
     /** Stores the highest unlocked episode index (no range check); returns it. */
     setHighestEpisode(episode: any): any {
-      this.field_0x3bc = episode | 0;           // 0x43ddba..0x43ddbd: ecx = this; mov [ecx+0x3bc], eax
+      this.highestEpisode = episode | 0;           // 0x43ddba..0x43ddbd: ecx = this; mov [ecx+0x3bc], eax
       return episode;                           // eax = [ebp+8]
     }
 
@@ -493,7 +493,7 @@ export class CAppConfig {
       if (volume < 0 || volume >= 0x10) {
         return;                             // eax not set: original returns caller's stale eax
       }
-      this.field_0x34c = volume | 0;           // 0x405f03..0x405f06: eax = this; mov [eax+0x34c], edx
+      this.soundVolume = volume | 0;           // 0x405f03..0x405f06: eax = this; mov [eax+0x34c], edx
       return this;                          // eax = this (0x405f03)
     }
 
@@ -505,7 +505,7 @@ export class CAppConfig {
       if (inset < 0 || inset > 0xc8) {
         return;                             // eax not set: original returns caller's stale eax
       }
-      this.field_0x18 = inset | 0;            // 0x405f7a..0x405f7d: eax = this; mov [eax+0x18], edx
+      this.viewInset = inset | 0;            // 0x405f7a..0x405f7d: eax = this; mov [eax+0x18], edx
       return this;                          // eax = this (0x405f7a)
     }
 
@@ -517,7 +517,7 @@ export class CAppConfig {
       if (volume < 0 || volume >= 0x10) {
         return;                             // eax not set: original returns caller's stale eax
       }
-      this.field_0x350 = volume | 0;           // 0x405f99..0x405f9c: eax = this; mov [eax+0x350], edx
+      this.musicVolume = volume | 0;           // 0x405f99..0x405f9c: eax = this; mov [eax+0x350], edx
       return this;                          // eax = this (0x405f99)
     }
 
@@ -529,7 +529,7 @@ export class CAppConfig {
       if (value <= 0 || value >= 5) {
         return;                             // eax not set: original returns caller's stale eax
       }
-      this.field_0x14 = value | 0;            // 0x405fbb..0x405fbe: eax = this; mov [eax+0x14], edx
+      this.newGameOption = value | 0;            // 0x405fbb..0x405fbe: eax = this; mov [eax+0x14], edx
       return this;                          // eax = this (0x405fbb)
     }
 
@@ -538,14 +538,14 @@ export class CAppConfig {
     // bits of `this`; no extension in the callee).
     /** Returns the 16-bit server port word at +0x410 (default 0x31d9). */
     getServerPort(): any {
-      return this.field_0x410;              // 0x41efb7..0x41efba: eax = this; mov ax, word [eax+0x410]
+      return this.serverPort;              // 0x41efb7..0x41efba: eax = this; mov ax, word [eax+0x410]
     }
 
     // Port of sub_41efd0 — PseudoC-result/sub_41efd0.c; ghidra fcn.0041efd0.c; disasm 0x41efd0
     // __thiscall (ecx = this), plain ret. Returns &this->field_0x3c0 (char[0x50]).
     /** Returns the configured host address string buffer at +0x3c0. */
     getHostAddress(): any {
-      return this.field_0x3c0;              // 0x41efd7..0x41efda: eax = this; add eax, 0x3c0
+      return this.hostAddress;              // 0x41efd7..0x41efda: eax = this; add eax, 0x3c0
     }
 
     // Port of sub_41f010 — PseudoC-result/sub_41f010.c; ghidra fcn.0041f010.c; disasm 0x41f010
@@ -559,25 +559,25 @@ export class CAppConfig {
       // 0x41f021..0x41f024: eax = this; mov eax, dword [eax+4*edx+0x354]
       if (edx === 5) {
         // CApp.md §4.1 overlap: i = 5 reads bytes +0x368..+0x36b (field_0x368[0..3]) as a little-endian dword (§12b).
-        return rd32(this.field_0x368, 0);
+        return rd32(this.localAddress, 0);
       }
       // UNVERIFIED: a negative index reads before field_0x354 (fields +0x350, +0x34c, ...); ported literally as
       // arr[idx]. All known callers (0x41ce0e..0x41cfdb) pass constants 0..4.
-      return this.field_0x354[edx];
+      return this.commSettings[edx];
     }
 
     // Port of sub_4268d0 — PseudoC-result/sub_4268d0.c; ghidra fcn.004268d0.c; disasm 0x4268d0
     // __thiscall (ecx = this), plain ret. Getter of field_0x14.
     /** Returns the saved new-game slider option at +0x14 (1..4). */
     getNewGameOption(): any {
-      return this.field_0x14;               // 0x4268d7..0x4268da: mov eax, [eax+0x14]
+      return this.newGameOption;               // 0x4268d7..0x4268da: mov eax, [eax+0x14]
     }
 
     // Port of sub_436c50 — PseudoC-result/sub_436c50.c; ghidra fcn.00436c50.c; disasm 0x436c50
     // __thiscall (ecx = this), plain ret. Returns &this->field_0x368 (char[0x50]).
     /** Returns the LOCAL address string buffer at +0x368. */
     getLocalAddress(): any {
-      return this.field_0x368;              // 0x436c57..0x436c5a: eax = this; add eax, 0x368
+      return this.localAddress;              // 0x436c57..0x436c5a: eax = this; add eax, 0x368
     }
 
     // Port of sub_442170 — PseudoC-result/sub_442170.c; ghidra fcn.00442170.c; disasm 0x442170
@@ -587,7 +587,7 @@ export class CAppConfig {
     getUsageCounter(index: any): any {
       // UNVERIFIED: no bound check in the original; i >= 4 would read field_0x41a / beyond, i < 0 before the
       // array. Ported literally as arr[idx]. All known callers pass constants 0..3.
-      return this.field_0x412[index];        // 0x442177..0x44217d: eax = i; ecx = this; mov ax, word [ecx+2*eax+0x412]
+      return this.usageCounters[index];        // 0x442177..0x44217d: eax = i; ecx = this; mov ax, word [ecx+2*eax+0x412]
     }
 
     // Port of sub_442190 — PseudoC-result/sub_442190.c; ghidra fcn.00442190.c; disasm 0x442190
@@ -597,7 +597,7 @@ export class CAppConfig {
     getServerAddressCount(): any {
       // 0x442194..0x442197: mov [ebp-4], ecx; mov eax, [ebp-4]
       // 0x44219a: mov eax, dword ptr [eax+0x33c]  (32-bit load, no extension)
-      return this.field_0x33c;               // 0x4421a0..0x4421a3: mov esp, ebp; pop ebp; ret
+      return this.serverAddressCount;               // 0x4421a0..0x4421a3: mov esp, ebp; pop ebp; ret
     }
 
     // Port of sub_4421b0 — PseudoC-result/sub_4421b0.c; ghidra fcn.004421b0.c; disasm 0x4421b0
@@ -611,7 +611,7 @@ export class CAppConfig {
       // (past +0x33b or before +0x1c), which cannot be represented here; per §12b an unrepresentable pointer throws
       // instead of yielding undefined. Row count 10 = _layouts.json CAppConfig 0x1c "count": 10.
       if (index < 0 || index >= 10) throw new Error('sub_4421b0: row index ' + index + ' outside field_0x1c (UNVERIFIED)');
-      return this.field_0x1c[index];           // 0x4421c3..0x4421c6: mov esp, ebp; pop ebp; ret 0x4
+      return this.serverAddresses[index];           // 0x4421c3..0x4421c6: mov esp, ebp; pop ebp; ret 0x4
     }
 }
 

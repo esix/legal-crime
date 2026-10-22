@@ -41,7 +41,7 @@ export class CRefItem {
     /** Non-deleting destructor: resets vtable to CRefItem and clears the tag. */
     destructRefItem(): any {
         setClass(this, CRefItem);            // 0x41771a: mov dword [eax], 0x477800
-        this.field_0x4 = 0;                 // 0x417720: mov word [eax+4], 0
+        this.tag = 0;                 // 0x417720: mov word [eax+4], 0
         return this;                        // eax = this (0x417717: mov eax, [ebp-4]) at ret
     }
 
@@ -49,7 +49,7 @@ export class CRefItem {
     // AddRef. __thiscall (ecx = this), no stack slots (plain ret).
     /** Increments the reference count (+0x6). */
     addRef(): any {
-        this.field_0x6 = ((this.field_0x6 + 1) << 16) >> 16;  // 0x41f7aa: inc word [eax+6]
+        this.refCount = ((this.refCount + 1) << 16) >> 16;  // 0x41f7aa: inc word [eax+6]
         return this;                        // eax = this (0x41f7a7: mov eax, [ebp-4]) at ret
     }
 
@@ -57,7 +57,7 @@ export class CRefItem {
     // Release. __thiscall (ecx = this), no stack slots (plain ret). Nothing frees the object at 0.
     /** Decrements the reference count (+0x6) without freeing. */
     release(): any {
-        this.field_0x6 = ((this.field_0x6 - 1) << 16) >> 16;  // 0x41f7fa: dec word [eax+6]
+        this.refCount = ((this.refCount - 1) << 16) >> 16;  // 0x41f7fa: dec word [eax+6]
         return this;                        // eax = this (0x41f7f7: mov eax, [ebp-4]) at ret
     }
 
@@ -66,8 +66,8 @@ export class CRefItem {
     /** Constructor (CRefItem). */
     initRefItem(arg2: any): any {
         setClass(this, CRefItem);            // 0x4176c3..0x4176c5: mov edx, ecx; mov dword [edx], 0x477800
-        this.field_0x4 = lo16s(arg2);       // 0x4176cb..0x4176cf: mov ax, word [ebp+8]; mov word [edx+4], ax
-        this.field_0x6 = 0;                 // 0x4176d3: mov word [edx+6], 0
+        this.tag = lo16s(arg2);       // 0x4176cb..0x4176cf: mov ax, word [ebp+8]; mov word [edx+4], ax
+        this.refCount = 0;                 // 0x4176d3: mov word [edx+6], 0
         return this;                        // 0x4176d9: mov eax, edx
     }
 

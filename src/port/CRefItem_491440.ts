@@ -29,15 +29,15 @@ export class CRefItem_491440 extends CRefItem {
     initRefItem491440(s0: any, s1: any, s2: any): any {
         this.initRefItem(0x0);               // 0x464167..0x46416b: push 0x0; mov ecx, ebx; call sub_4176c0 (CRefItem tag 0)
         setClass(this, CRefItem_491440);             // 0x464170: mov dword [ebx], 0x491440
-        this.field_0x8 = s0 | 0;             // 0x464176..0x464179: mov eax, [ebp+0x8]; mov [ebx+0x8], eax
-        const var_4 = this.field_0xc;        // 0x464180, 0x464184: lea eax, [ebx+0xc]; mov [ebp-0x4], eax
+        this.sessionId = s0 | 0;             // 0x464176..0x464179: mov eax, [ebp+0x8]; mov [ebx+0x8], eax
+        const var_4 = this.hostName;        // 0x464180, 0x464184: lea eax, [ebx+0xc]; mov [ebp-0x4], eax
         // 0x46417c..0x464187: push 0x10; push 0x0; push eax; call sub_46b37c (memset)
         memset(var_4, 0x0, 0x10);
         // 0x46418c..0x464193: push dword [ebp+0xc]; mov eax, [ebp-0x4]; push eax; call sub_469210 (strcpy)
         // UNVERIFIED: original can overflow field_0xc (char[0x10]) here (X8: unbounded strcpy of s1).
         strcpy(var_4, s1);
-        this.field_0x1c = (s2 << 16) >> 16;  // 0x464198..0x46419c: mov ax, word [ebp+0x10]; mov word [ebx+0x1c], ax
-        this.field_0x20 = readTickCount() | 0;  // 0x4641a0..0x4641a5: call sub_408b87 (GetTickCount); mov [ebx+0x20], eax
+        this.port = (s2 << 16) >> 16;  // 0x464198..0x46419c: mov ax, word [ebp+0x10]; mov word [ebx+0x1c], ax
+        this.timestamp = readTickCount() | 0;  // 0x4641a0..0x4641a5: call sub_408b87 (GetTickCount); mov [ebx+0x20], eax
         // 0x4641a8: add esp, 0x14 (cleans the 5 slots of both CRT calls)
         return this;                         // 0x4641ab: mov eax, ebx; 0x4641b1: ret 0xc
     }

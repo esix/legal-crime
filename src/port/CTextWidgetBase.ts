@@ -30,10 +30,10 @@ export class CTextWidgetBase {
     /** Constructor (CTextWidgetBase). */
     initTextWidgetBase(arg2: any): any {
       setClass(this, CTextWidgetBase);           // 0x406085: mov dword [edx], 0x476648
-      this.field_0x13 = 0;               // 0x40608b: mov byte [edx+0x13], 0
-      this.field_0x7 = arg2 | 0;          // 0x406092: mov [edx+0x7], eax
-      this.field_0xb = this;            // 0x406097: mov [eax+0xb], edx
-      this.field_0xf = this;            // 0x40609a: mov [eax+0xf], edx
+      this.isFocused = 0;               // 0x40608b: mov byte [edx+0x13], 0
+      this.widgetKind = arg2 | 0;          // 0x406092: mov [edx+0x7], eax
+      this.nextWidget = this;            // 0x406097: mov [eax+0xb], edx
+      this.prevWidget = this;            // 0x40609a: mov [eax+0xf], edx
       return this;                     // 0x40609e: ret 0x4
     }
 

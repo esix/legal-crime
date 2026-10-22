@@ -16,7 +16,7 @@ export class CControl_Id03 extends CControl {
     // Port of sub_404630 — PseudoC-result/sub_404630.c; ghidra fcn.00404630.c (absent); disasm 0x404630
     // vtable slot +0x2c (Execute); thiscall (this, event), ret 4 (0x40464a). s0 is never read.
     onTimerEvent(eventCode: any): any {
-      this.field_0x8.showWelcomeMessageAtLocalHq();             // 0x404634..0x40463d: ecx = [this+8] (world); call sub_43bee0
+      this.world.showWelcomeMessageAtLocalHq();             // 0x404634..0x40463d: ecx = [this+8] (world); call sub_43bee0
       return 1;                               // 0x404642: mov eax, 0x1
     }
 

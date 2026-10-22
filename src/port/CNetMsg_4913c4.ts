@@ -24,9 +24,9 @@ export class CNetMsg_4913c4 extends CNetMsgBase {
           // 0x463a85..0x463a8d: ecx = ebx; call [[ebx]]; test eax, eax; jne 0x463aae
           if (ebx.getKind() === 0) {
             // 0x463a8f..0x463a99: call [[ebx]+0x78]; cmp eax, [edi+0x4]; jne 0x463aae
-            if (ebx.getOwner() === this.field_0x4) {   // owner object pointer compare (§4: pointer equality is ===)
+            if (ebx.getOwner() === this.player) {   // owner object pointer compare (§4: pointer equality is ===)
               // 0x463a9b..0x463aa8: call [[ebx]+0x190]; cmp eax, [edi+0xc]; jne 0x463aae
-              if ((ebx.getIllegalKind() | 0) === this.field_0xc) {
+              if ((ebx.getIllegalKind() | 0) === this.illegalKind) {
                 var_4 = ((var_4 + 1) << 16) >> 16;        // 0x463aaa: inc word [ebp-0x4]
               }
             }
@@ -36,7 +36,7 @@ export class CNetMsg_4913c4 extends CNetMsgBase {
         // 0x463abe: jmp 0x463a6b
       }
       // 0x463a6b..0x463a7a: mov ax, word [edi+0x8]; cmp ax, word [ebp-0x4]; mov eax, 1; jle 0x463a7c; xor eax, eax
-      if (lo16s(this.field_0x8) <= var_4) {
+      if (lo16s(this.requiredCount) <= var_4) {
         return 1;
       }
       return 0;
@@ -46,7 +46,7 @@ export class CNetMsg_4913c4 extends CNetMsgBase {
     // vtable 0x4913c4 slot +0x4. __thiscall (ecx = this), 1 stack slot (ret 4): returns this->+0x4 == s0 ? 1 : 0.
     isVictoryFor(player: any): any {
       // 0x463ac7..0x463ad7: mov eax, [eax+0x4]; cmp eax, [ebp+0x8]; mov eax, 1; je 0x463ad9; xor eax, eax
-      if (this.field_0x4 === player) {                       // pointer compare (+0x4 holds a player object, §4)
+      if (this.player === player) {                       // pointer compare (+0x4 holds a player object, §4)
         return 1;
       }
       return 0;
@@ -59,9 +59,9 @@ export class CNetMsg_4913c4 extends CNetMsgBase {
     initNetMsg4913c4(s0: any, s1: any, s2: any): any {
       this.initNetMsgBase();                                    // 0x463a18..0x463a1a: mov ecx, edx; call sub_4635b0 (CNetMsgBase ctor)
       setClass(this, CNetMsg_4913c4);                             // 0x463a1f: mov dword [edx], 0x4913c4
-      this.field_0x4 = s0;                                 // 0x463a25..0x463a28: mov eax, [ebp+0x8]; mov [edx+0x4], eax
-      this.field_0x8 = lo16s(s1);                          // 0x463a2b..0x463a2f: mov ax, word [ebp+0xc]; mov word [edx+0x8], ax
-      this.field_0xc = s2 | 0;                             // 0x463a33..0x463a36: mov eax, [ebp+0x10]; mov [edx+0xc], eax
+      this.player = s0;                                 // 0x463a25..0x463a28: mov eax, [ebp+0x8]; mov [edx+0x4], eax
+      this.requiredCount = lo16s(s1);                          // 0x463a2b..0x463a2f: mov ax, word [ebp+0xc]; mov word [edx+0x8], ax
+      this.illegalKind = s2 | 0;                             // 0x463a33..0x463a36: mov eax, [ebp+0x10]; mov [edx+0xc], eax
       return this;                                        // 0x463a39: mov eax, ecx
     }
 }

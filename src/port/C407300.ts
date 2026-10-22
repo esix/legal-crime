@@ -26,12 +26,12 @@ export class C407300 {
     // string-table section 3.
     /** Clears fields and fills six credits string pointers from string-table section 3. */
     initCreditsScreen(): any {
-      this.field_0x0 = 0;                                  // 0x407306..0x407308: xor eax, eax; mov [ebx], eax
-      this.field_0x4 = 0;                                  // 0x40730a: mov [ebx+0x4], eax
-      this.field_0x8 = 0;                                  // 0x40730d: mov [ebx+0x8], eax
-      this.field_0xc = -1;                                 // 0x407310: mov dword [ebx+0xc], 0xffffffff
-      this.field_0x10 = -10;                               // 0x407317: mov dword [ebx+0x10], 0xfffffff6
-      this.field_0x14 = 0;                                 // 0x40731e: mov [ebx+0x14], eax
+      this.backgroundSurface = 0;                                  // 0x407306..0x407308: xor eax, eax; mov [ebx], eax
+      this.buttonSurface = 0;                                  // 0x40730a: mov [ebx+0x4], eax
+      this.palette = 0;                                  // 0x40730d: mov [ebx+0x8], eax
+      this.hoveredButton = -1;                                 // 0x407310: mov dword [ebx+0xc], 0xffffffff
+      this.unknown10 = -10;                               // 0x407317: mov dword [ebx+0x10], 0xfffffff6
+      this.unknown14 = 0;                                 // 0x40731e: mov [ebx+0x14], eax
       // 0x407321..0x40732e: push eax(0); push 3; ecx = 0x4a0cc0; call sub_467000; mov [0x476744], eax (element 0)
       G.data_476744[0] = G.data_4a0cc0.getString(3, 0);
       // 0x407333..0x407341: push 1; push 3; ecx = 0x4a0cc0; call sub_467000; mov [0x476758], eax
@@ -56,23 +56,23 @@ export class C407300 {
       // 0x40739e..0x4073a9: ecx = [0x477994]; call sub_407800; mov esi, eax (primary surface)
       let eax: any = G.data_477994.getPrimarySurface();
       const esi = eax;
-      let ecx: any = this.field_0x0;                            // 0x4073ab: mov ecx, [ebx]
+      let ecx: any = this.backgroundSurface;                            // 0x4073ab: mov ecx, [ebx]
       if (ecx !== 0) {                                    // 0x4073ad..0x4073af: test ecx, ecx; je 0x4073bd
         eax = ecx.release();                       // 0x4073b1..0x4073b4: push ecx; call [[ecx]+0x8] (Release)
-        this.field_0x0 = 0;                                // 0x4073b7: mov dword [ebx], 0x0
+        this.backgroundSurface = 0;                                // 0x4073b7: mov dword [ebx], 0x0
       }
-      ecx = this.field_0x4;                                // 0x4073bd: mov ecx, [ebx+0x4]
+      ecx = this.buttonSurface;                                // 0x4073bd: mov ecx, [ebx+0x4]
       if (ecx !== 0) {                                    // 0x4073c0..0x4073c2: test ecx, ecx; je 0x4073d1
         eax = ecx.release();                       // 0x4073c4..0x4073c7: push ecx; call [[ecx]+0x8] (Release)
-        this.field_0x4 = 0;                                // 0x4073ca: mov dword [ebx+0x4], 0x0
+        this.buttonSurface = 0;                                // 0x4073ca: mov dword [ebx+0x4], 0x0
       }
-      if (this.field_0x8 !== 0) {                          // 0x4073d1..0x4073d5: cmp dword [ebx+0x8], 0x0; je 0x4073f3
+      if (this.palette !== 0) {                          // 0x4073d1..0x4073d5: cmp dword [ebx+0x8], 0x0; je 0x4073f3
         if (esi !== 0) {                                  // 0x4073d7..0x4073d9: test esi, esi; je 0x4073e3
           esi.setPalette(0);                       // 0x4073db..0x4073e0: push 0; push esi; call [[esi]+0x7c] (SetPalette)
         }
-        eax = this.field_0x8;                              // 0x4073e3: mov eax, [ebx+0x8]
+        eax = this.palette;                              // 0x4073e3: mov eax, [ebx+0x8]
         eax = eax.release();                       // 0x4073e6..0x4073e9: push eax; call [[eax]+0x8] (Release)
-        this.field_0x8 = 0;                                // 0x4073ec: mov dword [ebx+0x8], 0x0
+        this.palette = 0;                                // 0x4073ec: mov dword [ebx+0x8], 0x0
       }
       return eax;                                         // 0x4073f3..0x4073f6: eax = last Release result, or sub_407800 result
     }
@@ -101,7 +101,7 @@ export class C407300 {
       var_14.initDib();                                 // 0x407432..0x407435: lea ecx, [ebp-0x14]; call sub_407d50 (CDib ctor)
       const var_c = G.data_477994.getPrimarySurface();            // 0x40743a..0x407445: ecx = [0x477994]; call sub_407800; mov [ebp-0xc], eax
       const var_4 = G.data_477994.getDirectDraw();            // 0x407448..0x407453: ecx = [0x477994]; call sub_407820; mov [ebp-0x4], eax
-      const eax = this.field_0x8;                          // 0x407456: mov eax, [ebx+0x8]
+      const eax = this.palette;                          // 0x407456: mov eax, [ebx+0x8]
       if (eax !== 0) {                                    // 0x407459..0x40745b: test eax, eax; je 0x4074e3
         var_c.setPalette(eax);                   // 0x407461..0x40746a: push eax; push [ebp-0xc]; call [[ecx]+0x7c] (SetPalette)
         // 0x40746d..0x40747a: push 0x408; call sub_46a378 (operator new); add esp, 4; mov esi, eax.
@@ -116,7 +116,7 @@ export class C407300 {
         }
         esi.field_0x0 = 0x300;                            // 0x407498: mov word [esi], 0x300 (palVersion)
         esi.field_0x2 = 0x100;                            // 0x40749d: mov word [esi+0x2], 0x100 (palNumEntries)
-        const ecx_9 = this.field_0x8;                      // 0x4074b0: mov ecx, [ebx+0x8]
+        const ecx_9 = this.palette;                      // 0x4074b0: mov ecx, [ebx+0x8]
         // 0x4074a3..0x4074b6: lea ecx, [esi+0x4]; push ecx; push 0x100; push 0; push 0; push pal; call [[pal]+0x10] (GetEntries)
         // &esi->palPalEntry is an interior pointer into the struct (§12b fieldPtr).
         ecx_9.getEntries(0, 0, 0x100, fieldPtr(esi, 0x4));
@@ -131,17 +131,17 @@ export class C407300 {
       // The caller pushes 4 slots (sub_407830 reads only [ebp+0x8] and [ebp+0xc]); all pushed values are passed
       // literally (_abi.json sub_407830 params s0..s3, §7a).
       let eax_6: any = ddLoadBitmap(var_4, 0x476844, 0, 0);
-      this.field_0x0 = eax_6;                              // 0x4074f7: mov [ebx], eax
+      this.backgroundSurface = eax_6;                              // 0x4074f7: mov [ebx], eax
       if (eax_6 !== 0) {                                  // 0x4074f9..0x4074fb: test eax, eax; je 0x40754c
         // 0x4074fd..0x40750e: push 0; push 0; push 0x476854 ("Pics\CreditBu.bmp", _globals.md); push [ebp-0x4];
         //                     call sub_407830; add esp, 0x10 (4 slots pushed, as above)
         eax_6 = ddLoadBitmap(var_4, 0x476854, 0, 0);
-        this.field_0x4 = eax_6;                            // 0x407511: mov [ebx+0x4], eax
+        this.buttonSurface = eax_6;                            // 0x407511: mov [ebx+0x4], eax
         if (eax_6 !== 0) {                                // 0x407514..0x407516: test eax, eax; je 0x40754c
           // 0x407518..0x407522: push 3; push 4; push eax; call sub_407d14; add esp, 0xc
           const eax_8 = getSurfacePixel(eax_6, 4, 3);
           // 0x407525..0x407529: push eax; push dword [ebx+0x4]; call sub_407ce7
-          ddSetColorKey(this.field_0x4, eax_8);
+          ddSetColorKey(this.buttonSurface, eax_8);
           var_14.destructDib();                             // 0x40752e..0x407531: lea ecx, [ebp-0x14]; call sub_407d73 (CDib dtor)
           var_1c.destructDib();                             // 0x407536..0x407539: lea ecx, [ebp-0x1c]; call sub_407d73 (CDib dtor)
           // 0x40753e: add esp, 0x8 (pops the sub_407ce7 arguments)
@@ -173,17 +173,17 @@ export class C407300 {
         return var_4;                                     // 0x4076a2: eax = sub_41ab62 result (0)
       }
       // 0x4075ab: mov eax, [ebp-0x18]
-      if (this.field_0x0 === 0) {                       // 0x4075ae..0x4075b0: cmp dword [eax], ecx(0); je 0x4076a2
+      if (this.backgroundSurface === 0) {                       // 0x4075ae..0x4075b0: cmp dword [eax], ecx(0); je 0x4076a2
         return this;                                    // 0x4076a2: eax = this
       }
-      if (this.field_0x4 === 0) {                       // 0x4075b6..0x4075b9: cmp dword [eax+0x4], ecx(0); je 0x4076a2
+      if (this.buttonSurface === 0) {                       // 0x4075b6..0x4075b9: cmp dword [eax+0x4], ecx(0); je 0x4076a2
         return this;                                    // 0x4076a2: eax = this
       }
       let ebx: any;
       for (;;) {
         // 0x4075bf..0x4075d6: push 0; push &rect; push dword [this]; push 0; push 0; push [ebp-0x4];
         //                     call [[ebp-0x4]+0x1c] (BltFast)
-        ebx = var_4.bltFast(0, 0, this.field_0x0, var_14, 0);   // 0x4075d9: mov ebx, eax
+        ebx = var_4.bltFast(0, 0, this.backgroundSurface, var_14, 0);   // 0x4075d9: mov ebx, eax
         if (ebx === 0) break;                             // 0x4075db..0x4075dd: test ebx, ebx; je 0x4075fa
         // 0x4075df..0x4075e5: cmp ebx, 0x887601c2 (DDERR_SURFACELOST); jne 0x4076a9
         if ((ebx | 0) === (0x887601c2 | 0)) {
@@ -194,14 +194,14 @@ export class C407300 {
         if ((ebx | 0) !== (0x8876021c | 0)) break;
       }
       // 0x4075fa: mov eax, [ebp-0x18]
-      if (this.field_0xc === 0) {                       // 0x4075fd..0x407601: cmp dword [eax+0xc], 0x0; jne 0x407637
+      if (this.hoveredButton === 0) {                       // 0x4075fd..0x407601: cmp dword [eax+0xc], 0x0; jne 0x407637
         var_14.field_0x0 = 0;                             // 0x407603..0x407605: xor ecx, ecx; mov [ebp-0x14], ecx
         var_14.field_0x4 = 0;                             // 0x407608: mov [ebp-0x10], ecx
         var_14.field_0x8 = 0xc8;                          // 0x40760b: mov dword [ebp-0xc], 0xc8
         var_14.field_0xc = 0x2a;                          // 0x407612: mov dword [ebp-0x8], 0x2a
         // 0x407619..0x407634: push 0x11; push &rect; push dword [eax+0x4]; push 0x21c; push 0x12c; push [ebp-0x4];
         //                     call [[ebp-0x4]+0x1c] (BltFast; result unused)
-        var_4.bltFast(0x12c, 0x21c, this.field_0x4, var_14, 0x11);
+        var_4.bltFast(0x12c, 0x21c, this.buttonSurface, var_14, 0x11);
       }
       // 0x407637
       var_14.field_0x0 = 0x64;                            // 0x407637..0x40763c: mov eax, 0x64; mov [ebp-0x14], eax
@@ -211,13 +211,13 @@ export class C407300 {
       // 0x407655..0x40766e: push 0x10; push &rect; ebx = [ebp-0x18]; push dword [ebx]; push 0x159; push eax(0x64);
       //                     push [ebp-0x4]; esi = [ebp-0x4]; call [[esi]+0x1c] (BltFast; result unused)
       const esi = var_4;
-      esi.bltFast(0x64, 0x159, this.field_0x0, var_14, 0x10);
+      esi.bltFast(0x64, 0x159, this.backgroundSurface, var_14, 0x10);
       var_14.field_0x0 = 0x64;                            // 0x407671: mov dword [ebp-0x14], 0x64
       var_14.field_0x4 = 0x1f4;                           // 0x407678: mov dword [ebp-0x10], 0x1f4
       var_14.field_0x8 = 0x2bc;                           // 0x40767f: mov dword [ebp-0xc], 0x2bc
       var_14.field_0xc = 0x217;                           // 0x407686: mov dword [ebp-0x8], 0x217
       // 0x40768d..0x40769f: push 0x10; push &rect; push dword [ebx]; push 0x1f4; push 0x64; push esi; call [[esi]+0x1c]
-      return esi.bltFast(0x64, 0x1f4, this.field_0x0, var_14, 0x10);   // 0x4076a2: eax = BltFast result
+      return esi.bltFast(0x64, 0x1f4, this.backgroundSurface, var_14, 0x10);   // 0x4076a2: eax = BltFast result
     }
 
     // Port of sub_4076c0 — PseudoC-result/sub_4076c0.c; ghidra fcn.004076c0.c; disasm 0x4076c0
@@ -252,7 +252,7 @@ export class C407300 {
       var_10.field_0xc = 0x54;                            // 0x40771b: mov dword [ebp-0x4], 0x54
       // 0x407722..0x40773b: push 0x11; push &rect; push dword [this+0x4]; push 0x21c; push 0x12c; push ebx;
       //                     call [[ebx]+0x1c] (BltFast; result unused)
-      ebx.bltFast(0x12c, 0x21c, this.field_0x4, var_10, 0x11);
+      ebx.bltFast(0x12c, 0x21c, this.buttonSurface, var_10, 0x11);
       Sleep(0xfa);                                        // 0x40773e..0x407743: push 0xfa; call [0x401f14] Sleep
       return 1;                                           // 0x407749: mov eax, 0x1
     }
@@ -275,10 +275,10 @@ export class C407300 {
       }
       // 0x40778f..0x407792: cmp ebx, -0x1; je 0x4077ad
       // 0x407794..0x40779c: eax = [this+0xc]; cmp eax, ebx; je 0x4077ad
-      if (ebx !== -1 && this.field_0xc !== ebx) {
+      if (ebx !== -1 && this.hoveredButton !== ebx) {
         G.data_477994.playSound(9, 0);                  // 0x40779e..0x4077a8: push 0; push 9; ecx = [0x477994]; call sub_41d670
       }
-      this.field_0xc = ebx;                              // 0x4077ad..0x4077b0: eax = [ebp-0x4]; mov [eax+0xc], ebx
+      this.hoveredButton = ebx;                              // 0x4077ad..0x4077b0: eax = [ebp-0x4]; mov [eax+0xc], ebx
       return this;                                       // 0x4077b3..0x4077b7: eax = this
     }
 
@@ -286,11 +286,11 @@ export class C407300 {
     // Restore surfaces. __thiscall: ecx = this (@0x4077c5), plain `ret` (0x4077f0). No NULL checks on the surfaces.
     /** Restores both DirectDraw surfaces and reloads the bitmaps when both succeed. */
     restoreSurfaces(): any {
-      let ecx: any = this.field_0x0;                            // 0x4077c7: mov ecx, [ebx]
+      let ecx: any = this.backgroundSurface;                            // 0x4077c7: mov ecx, [ebx]
       // 0x4077c9..0x4077cc: push ecx; mov ecx, [ecx]; call [ecx+0x6c] (IDirectDrawSurface::IsLost)
       let esi: any = ecx.restore();                    // 0x4077cf: mov esi, eax
       if (esi === 0) {                                    // 0x4077d1..0x4077d3: test esi, esi; jne 0x4077eb
-        ecx = this.field_0x4;                              // 0x4077d5: mov ecx, [ebx+0x4]
+        ecx = this.buttonSurface;                              // 0x4077d5: mov ecx, [ebx+0x4]
         esi = ecx.restore();                      // 0x4077d8..0x4077de: push ecx; call [[ecx]+0x6c]; mov esi, eax
         if (esi === 0) {                                  // 0x4077e0..0x4077e2: test esi, esi; jne 0x4077eb
           this.loadSurfaces();                                // 0x4077e4..0x4077e6: mov ecx, ebx; call sub_407420

@@ -22,7 +22,7 @@ export class CControl_Id07 extends CControl {
       //           — decision X1: narrow read)
       // 0x404939: push dword [ebx+0x10] (int32)
       // 0x40493c..0x40493f: ecx = [ebx+0x8] (world); call sub_43b5b0 (ret 8)
-      this.field_0x8.assignLocalPlayerNumber(this.field_0x10, this.field_0x14);
+      this.world.assignLocalPlayerNumber(this.sessionId, this.playerNumber);
       return 1;                               // 0x404944: mov eax, 0x1
     }
 
@@ -30,10 +30,10 @@ export class CControl_Id07 extends CControl {
     // vtable slot +0x4c (Write); thiscall (this, stream), ret 4 (0x404979).
     writeToStream(stream: any): any {
       // 0x40495b..0x404965: push dword [this+0x10] (int32); ecx = ebx; call [vt+0x10] (stream writes int32)
-      stream.writeInt32(this.field_0x10);
+      stream.writeInt32(this.sessionId);
       // 0x404968..0x404972: push dword [this+0x14] (int16 field, widened push; stream slot +0x0c writes int16
       //                     — decision X1: narrow read); ecx = ebx; call [vt+0xc]
-      return stream.writeInt16(this.field_0x14); // eax = result of the last call (0x404975..0x404979)
+      return stream.writeInt16(this.playerNumber); // eax = result of the last call (0x404975..0x404979)
     }
 
     // Port of sub_404980 — PseudoC-result/sub_404980.c; ghidra fcn.00404980.c (absent); disasm 0x404980
@@ -52,8 +52,8 @@ export class CControl_Id07 extends CControl {
       this.initFactoryObject();                       // 0x4049b6..0x4049b8: ecx = ebx; call sub_404ba0 (CFactoryObject ctor)
       setClass(this, CControl);                // 0x4049bd: mov dword [ebx], 0x475ec4 (CControl)
       setClass(this, CControl_Id07);                // 0x4049c3: mov dword [ebx], 0x47635c (CControl_Id07)
-      this.field_0x10 = 0;                    // 0x4049c9: mov dword [ebx+0x10], 0x0
-      this.field_0x14 = 0;                    // 0x4049d0: mov word [ebx+0x14], 0x0
+      this.sessionId = 0;                    // 0x4049c9: mov dword [ebx+0x10], 0x0
+      this.playerNumber = 0;                    // 0x4049d0: mov word [ebx+0x14], 0x0
       return this;                            // 0x4049d6: mov eax, ebx
     }
 
@@ -64,8 +64,8 @@ export class CControl_Id07 extends CControl {
       this.initFactoryObject();                       // 0x4049e6..0x4049e8: ecx = ebx; call sub_404ba0 (CFactoryObject ctor)
       setClass(this, CControl);                // 0x4049ed: mov dword [ebx], 0x475ec4 (CControl)
       setClass(this, CControl_Id07);                // 0x4049f3: mov dword [ebx], 0x47635c (CControl_Id07)
-      this.field_0x10 = arg2 | 0;             // 0x4049f9..0x4049fc: mov eax, [ebp+0x8]; mov dword [ebx+0x10], eax
-      this.field_0x14 = (arg3 << 16) >> 16;   // 0x4049ff..0x404a03: mov ax, word [ebp+0xc]; mov word [ebx+0x14], ax
+      this.sessionId = arg2 | 0;             // 0x4049f9..0x4049fc: mov eax, [ebp+0x8]; mov dword [ebx+0x10], eax
+      this.playerNumber = (arg3 << 16) >> 16;   // 0x4049ff..0x404a03: mov ax, word [ebp+0xc]; mov word [ebx+0x14], ax
       return this;                            // 0x404a07: mov eax, ebx
     }
 }

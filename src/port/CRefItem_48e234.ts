@@ -28,7 +28,7 @@ export class CRefItem_48e234 extends CRefItem {
         setClass(this, CRefItem_48e234);             // 0x45c2d3: mov dword [ebx], 0x48e234
         // 0x45c2d9..0x45c2df: lea ecx, [ebx+0x8]; push ecx; mov ecx, esi; call sub_43f5f0
         // (&this+0x8 = the char[0x100] array itself, _conventions.md §12b)
-        s0.readMsg0bText(this.field_0x8);
+        s0.readMsg0bText(this.nameText);
         if (s0 !== 0) {                    // 0x45c2e4..0x45c2e6: test esi, esi; je 0x45c2f0
             s0.destroy(0x1);      // 0x45c2e8..0x45c2ee: push 0x1; mov ecx, esi; mov edx, [esi]; call [edx] (deleting dtor)
         }
@@ -39,7 +39,7 @@ export class CRefItem_48e234 extends CRefItem {
     // Getter. __thiscall (ecx = this), plain `ret`. Returns &this+0x8 (the char[0x100] array itself, §12b).
     /** Returns the embedded name string at +0x8. */
     getName(): any {
-        return this.field_0x8;             // 0x45c5c7..0x45c5ca: mov eax, [ebp-0x4]; add eax, 0x8
+        return this.nameText;             // 0x45c5c7..0x45c5ca: mov eax, [ebp-0x4]; add eax, 0x8
     }
 }
 

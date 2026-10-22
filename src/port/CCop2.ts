@@ -20,9 +20,9 @@ export class CCop2 extends CMobileObject {
     // s2 = flag), ret 0xc. s0/s1 are refs (mem.js ref/localRef) written through .set.
     getDrawOffset(outDx: any, outDy: any, flag: any): any {
       // 0x445a1e..0x445a26: mov ecx, 1; sub ecx, [esi+0x38]; mov [esi+0x38], ecx
-      this.field_0x38 = (0x1 - this.field_0x38) | 0;
+      this.animFrame = (0x1 - this.animFrame) | 0;
       // 0x445a29..0x445a30: movsx ecx, word [esi+0x34]; imul eax, ecx, 0x14; push eax (saved)
-      let eax: any = Math.imul(this.field_0x34, 0x14);
+      let eax: any = Math.imul(this.stepCountdown, 0x14);
       let ecx: any = getAppTicksPerSecond();                   // 0x445a31..0x445a36: call sub_408b92; mov ecx, eax
       // 0x445a38..0x445a3c: pop eax; cdq; idiv ecx; mov [ebp-0x20], eax (signed quotient)
       // The divisor is never 0: sub_408b92 returns 0xa (0x408bab) or sub_408d80(APP) = 0x3f3 / [APP+0xe89c] when that is
@@ -31,13 +31,13 @@ export class CCop2 extends CMobileObject {
       // +0xe89c >= 0x65 @0x41994e), with no call in between. So +0xe89c is 0 or in 0x64..0x151 and the divisor is 3..10.
       const var_20 = idiv32(eax, ecx, 0x445a3a);
       // 0x445a3f..0x445a48: movsx eax, word [esi+0x34]; lea eax,[eax+4*eax]; add eax, eax; push eax (saved)
-      eax = Math.imul(this.field_0x34, 0xa);
+      eax = Math.imul(this.stepCountdown, 0xa);
       ecx = getAppTicksPerSecond();                       // 0x445a49..0x445a4e: call sub_408b92; mov ecx, eax
       // 0x445a50..0x445a54: pop eax; cdq; idiv ecx; mov [ebp-0x1c], eax (signed quotient)
       // Divisor 3..10, never 0 (same sub_408b92 range as at 0x445a38).
       const var_1c = idiv32(eax, ecx, 0x445a52);
       eax = var_1c;                             // eax still holds the quotient (used at 0x445b07)
-      const ebx = this.field_0x40;               // 0x445a57: mov ebx, [esi+0x40]
+      const ebx = this.facing;               // 0x445a57: mov ebx, [esi+0x40]
       // 0x445a5a..0x445a63: cmp ebx, 3; ja 0x445b1d (unsigned); jmp [4*ebx + 0x48d8ec]
       // (image: 0x445afa, 0x445aca, 0x445a99, 0x445a6a)
       const tgt = ugt(ebx, 0x3) ? 0x445b1d : ro_u32(0x48d8ec + ebx * 4);
@@ -84,7 +84,7 @@ export class CCop2 extends CMobileObject {
           return eax;                           // 0x445b1b: jmp 0x445b73
         case 0x445b1d: {
           // 0x445b1d..0x445b22: ecx = [esi+0x28] (host); call [vt+0x8c]
-          const ebx_1 = this.field_0x28.getParentBlock();   // 0x445b28: mov ebx, eax
+          const ebx_1 = this.hostObject.getParentBlock();   // 0x445b28: mov ebx, eax
           // 0x445b2a..0x445b2e: ecx = ebx; call [vt+0x170]; 0x445b34..0x445b37: [ebp-0x18] = eax; [ebp-0x14] = edx
           // The slot +0x170 of a block (CBlockBase/CCityBlock sub_4209d0) returns an 8-byte rect in edx:eax (_abi.json
           // returns: edx:eax, §7a → [eax, edx]): eax = [+0x44] (x0 lo16, x1 hi16) @0x4209dd, edx = [+0x48] (y0 lo16,
@@ -97,11 +97,11 @@ export class CCop2 extends CMobileObject {
           // @0x42408f). The parent +0x40 is a CCityBlock or 0 (proof at CCharacter_part4.js 0x42e2d8). A NULL parent
           // faults in the original at the vtable load (0x445b2c) and throws here.
           let ecx_1: any = hi16s(var_18);            // 0x445b3a: movsx ecx, word [ebp-0x16]
-          let edx: any = lo16s(this.field_0x2c);      // 0x445b3e: movsx edx, word [esi+0x2c]
+          let edx: any = lo16s(this.mobileCellPos);      // 0x445b3e: movsx edx, word [esi+0x2c]
           const var_10 = ecx_1;                 // 0x445b42: mov [ebp-0x10], ecx
           ecx_1 = (ecx_1 - edx) | 0;            // 0x445b45: sub ecx, edx
           // 0x445b47..0x445b4f: movsx edx, word [ebp-0x12]; movsx eax, word [esi+0x2e]; sub edx, eax
-          edx = (hi16s(var_14) - hi16s(this.field_0x2c)) | 0;
+          edx = (hi16s(var_14) - hi16s(this.mobileCellPos)) | 0;
           let to_b64: any;
           if (ecx_1 > edx) {                    // 0x445b51..0x445b53: cmp ecx, edx; jle 0x445b7c (signed)
             ecx_1 = (ecx_1 + edx) | 0;          // 0x445b55: add ecx, edx
@@ -111,11 +111,11 @@ export class CCop2 extends CMobileObject {
           } else {
             // ---- 0x445b7c ----
             ecx_1 = hi16s(var_18);              // 0x445b7c: movsx ecx, word [ebp-0x16]
-            edx = lo16s(this.field_0x2c);        // 0x445b80: movsx edx, word [esi+0x2c]
+            edx = lo16s(this.mobileCellPos);        // 0x445b80: movsx edx, word [esi+0x2c]
             const var_4 = ecx_1;                // 0x445b84: mov [ebp-4], ecx
             ecx_1 = (ecx_1 - edx) | 0;          // 0x445b87: sub ecx, edx
             // 0x445b89..0x445b91: movsx edx, word [ebp-0x12]; movsx eax, word [esi+0x2e]; sub edx, eax
-            edx = (hi16s(var_14) - hi16s(this.field_0x2c)) | 0;
+            edx = (hi16s(var_14) - hi16s(this.mobileCellPos)) | 0;
             ecx_1 = (ecx_1 + edx) | 0;          // 0x445b93: add ecx, edx
             // 0x445b95..0x445b9e: mov edx, [ebp-4]; movsx eax, word [ebp-0x18]; sub edx, eax; inc edx
             edx = (((var_4 - lo16s(var_18)) | 0) + 1) | 0;
@@ -142,7 +142,7 @@ export class CCop2 extends CMobileObject {
     // Port of sub_445bb4 — PseudoC-result/sub_445bb4.c; ghidra fcn.00445bb4.c (absent); disasm 0x445bb4
     // vtable slot +0x68 (sprite base for the facing direction); thiscall (this), plain `ret`.
     getSpriteId(): any {
-      const ebx = this.field_0x40;             // 0x445bbc..0x445bbf: mov eax, [ebp-4]; mov ebx, [eax+0x40]
+      const ebx = this.facing;             // 0x445bbc..0x445bbf: mov eax, [ebp-4]; mov ebx, [eax+0x40]
       // 0x445bc2..0x445bc7: cmp ebx, 3; ja 0x445bec (unsigned); jmp [4*ebx + 0x48d8fc]
       // (image: 0x445be2, 0x445bec, 0x445bd8, 0x445bce)
       const tgt = ugt(ebx, 0x3) ? 0x445bec : ro_u32(0x48d8fc + ebx * 4);
@@ -170,28 +170,28 @@ export class CCop2 extends CMobileObject {
       const tgt = ugt(ebx, 0x3) ? 0x445c55 : ro_u32(0x48d90c + ebx * 4);
       switch (tgt) {
         case 0x445c0d:
-          this.field_0x40 = 0x3;                 // 0x445c0d: mov dword [esi+0x40], 3
+          this.facing = 0x3;                 // 0x445c0d: mov dword [esi+0x40], 3
           // 0x445c14..0x445c19: call sub_408b92; mov word [esi+0x34], ax
-          this.field_0x34 = (getAppTicksPerSecond() << 16) >> 16;
+          this.stepCountdown = (getAppTicksPerSecond() << 16) >> 16;
           break;                                // 0x445c1d: jmp 0x445c62
         case 0x445c1f:
-          this.field_0x40 = 0x2;                 // 0x445c1f: mov dword [esi+0x40], 2
+          this.facing = 0x2;                 // 0x445c1f: mov dword [esi+0x40], 2
           // 0x445c26..0x445c2b: call sub_408b92; mov word [esi+0x34], ax
-          this.field_0x34 = (getAppTicksPerSecond() << 16) >> 16;
+          this.stepCountdown = (getAppTicksPerSecond() << 16) >> 16;
           break;                                // 0x445c2f: jmp 0x445c62
         case 0x445c31:
-          this.field_0x40 = 0x1;                 // 0x445c31: mov dword [esi+0x40], 1
+          this.facing = 0x1;                 // 0x445c31: mov dword [esi+0x40], 1
           // 0x445c38..0x445c3d: call sub_408b92; mov word [esi+0x34], ax
-          this.field_0x34 = (getAppTicksPerSecond() << 16) >> 16;
+          this.stepCountdown = (getAppTicksPerSecond() << 16) >> 16;
           break;                                // 0x445c41: jmp 0x445c62
         case 0x445c43:
-          this.field_0x40 = 0;                   // 0x445c43: mov dword [esi+0x40], 0
+          this.facing = 0;                   // 0x445c43: mov dword [esi+0x40], 0
           // 0x445c4a..0x445c4f: call sub_408b92; mov word [esi+0x34], ax
-          this.field_0x34 = (getAppTicksPerSecond() << 16) >> 16;
+          this.stepCountdown = (getAppTicksPerSecond() << 16) >> 16;
           break;                                // 0x445c53: jmp 0x445c62
         case 0x445c55:
-          this.field_0x40 = 0x1;                 // 0x445c55: mov dword [esi+0x40], 1
-          this.field_0x34 = 0;                   // 0x445c5c: mov word [esi+0x34], 0
+          this.facing = 0x1;                 // 0x445c55: mov dword [esi+0x40], 1
+          this.stepCountdown = 0;                   // 0x445c5c: mov word [esi+0x34], 0
           break;
         default:
           throw new Error('sub_445bf6: no block at 0x' + (tgt >>> 0).toString(16)); // dispatcher only
@@ -205,10 +205,10 @@ export class CCop2 extends CMobileObject {
     // vtable slot +0x150 (animation tick); thiscall (this, s0, s1 — both unread), ret 8 (0x445ca1).
     advanceAnimation(tileSet: any, force: any): any {
       // 0x445c86: lea eax, [ebx+0x34]; 0x445c89: xor ecx, ecx
-      if (this.field_0x34 > 0) {                 // 0x445c8b..0x445c8e: cmp word [eax], cx; jle 0x445c9f (signed)
-        this.field_0x34 = ((this.field_0x34 + -0x3) << 16) >> 16;   // 0x445c90: add word [eax], -3
-        if (this.field_0x34 < 0) {               // 0x445c94..0x445c9a: mov dx, word [eax]; cmp dx, cx; jns 0x445c9f
-          this.field_0x34 = 0;                   // 0x445c9c: mov word [eax], cx
+      if (this.stepCountdown > 0) {                 // 0x445c8b..0x445c8e: cmp word [eax], cx; jle 0x445c9f (signed)
+        this.stepCountdown = ((this.stepCountdown + -0x3) << 16) >> 16;   // 0x445c90: add word [eax], -3
+        if (this.stepCountdown < 0) {               // 0x445c94..0x445c9a: mov dx, word [eax]; cmp dx, cx; jns 0x445c9f
+          this.stepCountdown = 0;                   // 0x445c9c: mov word [eax], cx
         }
       }
       // ---- 0x445c9f ---- pop ebx; pop ebp; ret 8. eax still holds `lea eax, [ebx+0x34]` (Mobiles.md Q12).
@@ -241,14 +241,14 @@ export class CCop2 extends CMobileObject {
     // Port of sub_446690 — PseudoC-result/sub_446690.c; ghidra fcn.00446690.c (absent); disasm 0x446690
     // vtable slot +0xd4 (getter of +0x3c); thiscall (this), plain `ret`.
     shouldFlashOnMinimap(): any {
-      return this.field_0x3c;                  // 0x446697..0x44669a: mov eax, [ebp-4]; mov eax, [eax+0x3c]
+      return this.isMinimapFlashing;                  // 0x446697..0x44669a: mov eax, [ebp-4]; mov eax, [eax+0x3c]
     }
 
     // Port of sub_4466b0 — PseudoC-result/sub_4466b0.c; ghidra fcn.004466b0.c (absent); disasm 0x4466b0
     // vtable slot +0x15c (setter of +0x3c); thiscall (this, s0), ret 4 (0x4466c3).
     /** Sets +0x3c; when nonzero the minimap draws this vehicle blinking. */
     setMinimapFlash(flag: any): any {
-      this.field_0x3c = flag | 0;               // 0x4466ba..0x4466bd: mov ecx, [ebp-4]; mov [ecx+0x3c], eax
+      this.isMinimapFlashing = flag | 0;               // 0x4466ba..0x4466bd: mov ecx, [ebp-4]; mov [ecx+0x3c], eax
       return flag;                               // 0x4466c3: ret 4 (eax = s0)
     }
 
@@ -260,12 +260,12 @@ export class CCop2 extends CMobileObject {
       this.initMobileObject(world, host);
       setClass(this, CCop2);                   // 0x4459e3: mov dword [ebx], 0x48d928
       // 0x4459e9: xor eax, eax
-      this.field_0x40 = 0;                       // 0x4459eb: mov [ebx+0x40], eax
-      this.field_0x3c = 0;                       // 0x4459ee: mov [ebx+0x3c], eax
+      this.facing = 0;                       // 0x4459eb: mov [ebx+0x40], eax
+      this.isMinimapFlashing = 0;                       // 0x4459ee: mov [ebx+0x3c], eax
       // 0x4459f1..0x4459f6: ecx = [ebx+0x28] (host); call [vt+0x60] (GetPos)
-      this.field_0x2c = this.field_0x28.getPosition() | 0;   // 0x4459f9: mov [ebx+0x2c], eax
+      this.mobileCellPos = this.hostObject.getPosition() | 0;   // 0x4459f9: mov [ebx+0x2c], eax
       // 0x4459fc..0x445a02: push ebx; ecx = [ebx+0x28]; call [vt+0x80] (attach mobile)
-      this.field_0x28.addOccupant(this);
+      this.hostObject.addOccupant(this);
       return this;                               // 0x445a08: mov eax, ebx; 0x445a0c: ret 8
     }
 }

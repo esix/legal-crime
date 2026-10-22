@@ -35,13 +35,13 @@ export class C437693 {
     // ABI: ecx = this; plain `ret`; returns eax (the idiv quotient left in eax). Advances the global frame.
     /** Advances the global animation frame modulo the max frame count; returns the wrap quotient. */
     advanceGlobalFrame(): any {
-      let eax: any = this.field_0x10;          // 0x414ca3: mov eax, [ecx+0x10]
+      let eax: any = this.globalFrame;          // 0x414ca3: mov eax, [ecx+0x10]
       eax = (eax + 1) | 0;                // 0x414ca6: inc eax
       // 0x414ca7..0x414ca8: cdq; idiv dword [ecx+0x14] -> eax = quotient, edx = signed remainder
       // (field_0x14: the ctor sets 1 and sub_437950 only raises it.)
-      const edx = irem32(eax, this.field_0x14, 0x414ca8);
-      eax = idiv32(eax, this.field_0x14, 0x414ca8);
-      this.field_0x10 = edx;              // 0x414cab: mov [ecx+0x10], edx
+      const edx = irem32(eax, this.maxFrameCount, 0x414ca8);
+      eax = idiv32(eax, this.maxFrameCount, 0x414ca8);
+      this.globalFrame = edx;              // 0x414cab: mov [ecx+0x10], edx
       return eax;                         // 0x414caf: ret
     }
 
@@ -49,10 +49,10 @@ export class C437693 {
     // ABI: ecx = this; s0..s3 = clip left/top/right/bottom; ret 0x10. Returns eax = s3 (last value loaded).
     /** Sets the sprite clipping rectangle (left, top, right, bottom). */
     setClipRect(left: any, top: any, right: any, bottom: any): any {
-      this.field_0x18 = left | 0;            // 0x414d15..0x414d18: mov eax, [ebp+8]; mov [edx+0x18], eax
-      this.field_0x1c = top | 0;            // 0x414d1b..0x414d1e: mov eax, [ebp+0xc]; mov [edx+0x1c], eax
-      this.field_0x20 = right | 0;            // 0x414d21..0x414d24: mov eax, [ebp+0x10]; mov [edx+0x20], eax
-      this.field_0x24 = bottom | 0;            // 0x414d27..0x414d2a: mov eax, [ebp+0x14]; mov [edx+0x24], eax
+      this.clipLeft = left | 0;            // 0x414d15..0x414d18: mov eax, [ebp+8]; mov [edx+0x18], eax
+      this.clipTop = top | 0;            // 0x414d1b..0x414d1e: mov eax, [ebp+0xc]; mov [edx+0x1c], eax
+      this.clipRight = right | 0;            // 0x414d21..0x414d24: mov eax, [ebp+0x10]; mov [edx+0x20], eax
+      this.clipBottom = bottom | 0;            // 0x414d27..0x414d2a: mov eax, [ebp+0x14]; mov [edx+0x24], eax
       return bottom;                          // 0x414d2e: ret 0x10 (eax = [ebp+0x14])
     }
 
@@ -61,7 +61,7 @@ export class C437693 {
     /** Sets the colour-key palette index byte used for transparency. */
     setColorKey(colorKey: any): any {
       const al = colorKey & 0xff;               // 0x414e37: mov al, byte [ebp+8]
-      this.field_0x28 = al;               // 0x414e3a..0x414e3d: mov ecx, [ebp-4]; mov byte [ecx+0x28], al
+      this.colorKey = al;               // 0x414e3a..0x414e3d: mov ecx, [ebp-4]; mov byte [ecx+0x28], al
       return al;                          // 0x414e43: ret 0x4 (al = s0 low byte; upper eax bits are stale)
     }
 
@@ -70,17 +70,17 @@ export class C437693 {
     /** Constructor: zeroes the tile set, frame max 1, colour key 0xf2; returns this. */
     initTileSet(): any {
       const eax = 0;                      // 0x437698: xor eax, eax
-      this.field_0x0 = eax;                // 0x43769a: mov [edx], eax
-      this.field_0x4 = eax;                // 0x43769c: mov [edx+0x4], eax
-      this.field_0x8 = eax;                // 0x43769f: mov [edx+0x8], eax
-      this.field_0xc = eax;                // 0x4376a2: mov [edx+0xc], eax
-      this.field_0x10 = eax;               // 0x4376a5: mov [edx+0x10], eax
-      this.field_0x14 = 1;                 // 0x4376a8: mov dword [edx+0x14], 0x1
-      this.field_0x18 = eax;               // 0x4376af: mov [edx+0x18], eax
-      this.field_0x1c = eax;               // 0x4376b2: mov [edx+0x1c], eax
-      this.field_0x20 = eax;               // 0x4376b5: mov [edx+0x20], eax
-      this.field_0x24 = eax;               // 0x4376b8: mov [edx+0x24], eax
-      this.field_0x28 = 0xf2;              // 0x4376bb: mov byte [edx+0x28], -0xe (0xf2)
+      this.imageSurfaces = eax;                // 0x43769a: mov [edx], eax
+      this.imageCount = eax;                // 0x43769c: mov [edx+0x4], eax
+      this.tiles = eax;                // 0x43769f: mov [edx+0x8], eax
+      this.tileCount = eax;                // 0x4376a2: mov [edx+0xc], eax
+      this.globalFrame = eax;               // 0x4376a5: mov [edx+0x10], eax
+      this.maxFrameCount = 1;                 // 0x4376a8: mov dword [edx+0x14], 0x1
+      this.clipLeft = eax;               // 0x4376af: mov [edx+0x18], eax
+      this.clipTop = eax;               // 0x4376b2: mov [edx+0x1c], eax
+      this.clipRight = eax;               // 0x4376b5: mov [edx+0x20], eax
+      this.clipBottom = eax;               // 0x4376b8: mov [edx+0x24], eax
+      this.colorKey = 0xf2;              // 0x4376bb: mov byte [edx+0x28], -0xe (0xf2)
       return this;                         // 0x4376bf: mov eax, edx
     }
 
@@ -90,12 +90,12 @@ export class C437693 {
     // the freed pointers stay in the object.
     /** Destroys all tiles and releases all image surfaces, freeing both pointer arrays. */
     destroyTileSet(): any {
-      let eax: any = this.field_0x8;            // 0x4376ce: mov eax, [edi+0x8]
+      let eax: any = this.tiles;            // 0x4376ce: mov eax, [edi+0x8]
       if (eax !== 0) {                    // 0x4376d1..0x4376d3: test eax, eax; je 0x4376e9
         const tiles = eax;                // 0x4376d5: mov ebx, eax (element pointer into the tile array loaded @0x4376ce)
         let ebx: any = 0;                      // ebx kept as an element index into `tiles`
         let esi: any = 0;                      // 0x4376d7: xor esi, esi
-        if (this.field_0xc > esi) {        // 0x4376d9..0x4376dc: cmp [edi+0xc], esi; jg 0x437706 (signed)
+        if (this.tileCount > esi) {        // 0x4376d9..0x4376dc: cmp [edi+0xc], esi; jg 0x437706 (signed)
           // 0x437706..0x437709: lea ecx, [edi+0xc]; mov [ebp-0x8], ecx (local pointer to the tile count)
           do {
             const ecx = tiles[ebx];       // 0x43770c: mov ecx, [ebx]
@@ -108,28 +108,28 @@ export class C437693 {
             ebx = ebx + 1;                // 0x437725: add ebx, 0x4
             esi = (esi + 1) | 0;          // 0x437728: inc esi
             // 0x437729..0x437730: mov ecx, [ebp-0x8]; mov ecx, [ecx]; cmp ecx, esi; jg 0x43770c (signed)
-          } while (this.field_0xc > esi);
+          } while (this.tileCount > esi);
           // 0x437732: jmp 0x4376de
         }
-        eax = crtOperatorDelete(this.field_0x8);  // 0x4376de..0x4376e1: push [edi+0x8]; call 0x46af0c (operator delete)
+        eax = crtOperatorDelete(this.tiles);  // 0x4376de..0x4376e1: push [edi+0x8]; call 0x46af0c (operator delete)
       }
-      if (this.field_0x0 !== 0) {          // 0x4376e9..0x4376ec: cmp dword [edi], 0x0; je 0x4376ff
+      if (this.imageSurfaces !== 0) {          // 0x4376e9..0x4376ec: cmp dword [edi], 0x0; je 0x4376ff
         eax = 0;                          // 0x4376ee: xor eax, eax
-        if (this.field_0x4 > eax) {        // 0x4376f0..0x4376f3: cmp [edi+0x4], eax; jg 0x437734 (signed)
+        if (this.imageCount > eax) {        // 0x4376f0..0x4376f3: cmp [edi+0x4], eax; jg 0x437734 (signed)
           // 0x437734..0x437737: lea ecx, [edi+0x4]; mov [ebp-0x4], ecx (local pointer to the image count)
           let ebx: any = eax;                  // 0x43773a: mov ebx, eax (byte offset into the image array)
           do {
-            const esi = this.field_0x0[ebx >> 2]; // 0x43773c..0x43773e: mov ecx, [edi]; mov esi, [ecx+ebx]
+            const esi = this.imageSurfaces[ebx >> 2]; // 0x43773c..0x43773e: mov ecx, [edi]; mov esi, [ecx+ebx]
             if (esi !== 0) {              // 0x437741..0x437743: test esi, esi; je 0x43774b
               // 0x437745..0x437748: push esi; mov ecx, [esi]; call [ecx+0x8] (IDirectDrawSurface::Release)
               eax = esi.release();
             }
             ebx = (ebx + 4) | 0;          // 0x43774b: add ebx, 0x4
             // 0x43774e..0x437758: mov ecx, [ebp-0x4]; mov ecx, [ecx]; shl ecx, 0x2; cmp ecx, ebx; jg 0x43773c (signed)
-          } while ((this.field_0x4 << 2) > ebx);
+          } while ((this.imageCount << 2) > ebx);
           // 0x43775a: jmp 0x4376f5
         }
-        eax = crtOperatorDelete(this.field_0x0);  // 0x4376f5..0x4376f7: push [edi]; call 0x46af0c (operator delete)
+        eax = crtOperatorDelete(this.imageSurfaces);  // 0x4376f5..0x4376f7: push [edi]; call 0x46af0c (operator delete)
       }
       return eax;                         // 0x437705: ret
     }
@@ -149,14 +149,14 @@ export class C437693 {
       // 0x43778e..0x437799: mov ecx, [0x477994]; call 0x41ab62; mov [ebp-0x18], eax
       const var_18 = G.data_477994.getBackBuffer();
       // 0x43779c..0x4377a2: mov ecx, [ebp+8]; mov edx, [esi+0x8]; mov ebx, [edx+4*ecx]
-      const ebx = this.field_0x8[tileIndex];
+      const ebx = this.tiles[tileIndex];
       let eax: any = ebx.getImageIndex();          // 0x4377a5..0x4377a7: mov ecx, ebx; call 0x437331 (image index)
-      const var_14 = this.field_0x0[eax];  // 0x4377ac..0x4377b1: mov ecx, [esi]; mov ecx, [ecx+4*eax]; mov [ebp-0x14], ecx
+      const var_14 = this.imageSurfaces[eax];  // 0x4377ac..0x4377b1: mov ecx, [esi]; mov ecx, [ecx+4*eax]; mov [ebp-0x14], ecx
       if (arg_frame === -1) {             // 0x4377b4..0x4377b8: cmp dword [ebp+0x14], -0x1; jne 0x4377ee
-        rect.field_0x0 = ebx.getFrameX(this.field_0x10); // 0x4377ba..0x4377c4: push [esi+0x10]; mov ecx, ebx; call 0x437353
+        rect.field_0x0 = ebx.getFrameX(this.globalFrame); // 0x4377ba..0x4377c4: push [esi+0x10]; mov ecx, ebx; call 0x437353
         eax = ebx.getWidth();            // 0x4377c7..0x4377c9: mov ecx, ebx; call 0x437310
         rect.field_0x8 = (eax + rect.field_0x0) | 0; // 0x4377ce..0x4377d1: add eax, [ebp-0x10]; mov [ebp-0x8], eax
-        rect.field_0x4 = ebx.getFrameY(this.field_0x10); // 0x4377d4..0x4377dc: push [esi+0x10]; call 0x437370
+        rect.field_0x4 = ebx.getFrameY(this.globalFrame); // 0x4377d4..0x4377dc: push [esi+0x10]; call 0x437370
         eax = ebx.getHeight();            // 0x4377df..0x4377e1: mov ecx, ebx; call 0x437320
         rect.field_0xc = (eax + rect.field_0x4) | 0; // 0x4377e6..0x4377e9: add eax, [ebp-0xc]; mov [ebp-0x4], eax
         // 0x4377ec: jmp 0x437833
@@ -178,25 +178,25 @@ export class C437693 {
       edi = (edi - eax) | 0;
       eax = ebx.getHeight();              // 0x437841: call 0x437320 (height; ecx still = ebx)
       arg_y = (arg_y - eax) | 0;          // 0x437846: sub dword [ebp+0x10], eax
-      let edx: any = this.field_0x20;           // 0x437849: mov edx, [esi+0x20]
+      let edx: any = this.clipRight;           // 0x437849: mov edx, [esi+0x20]
       if (edx < edi) {                    // 0x43784c..0x43784e: cmp edx, edi; jl 0x4378dd (signed)
         return eax;                       // 0x4378dd..0x4378e3: ret 0x10 (eax = height)
       }
       eax = ebx.getWidth();              // 0x437854: call 0x437310 (ecx still = ebx)
       eax = (eax + edi) | 0;              // 0x437859: add eax, edi
-      if (eax < this.field_0x18) {         // 0x43785b..0x43785e: cmp eax, [esi+0x18]; jl 0x4378dd (signed)
+      if (eax < this.clipLeft) {         // 0x43785b..0x43785e: cmp eax, [esi+0x18]; jl 0x4378dd (signed)
         return eax;                       // 0x4378dd..0x4378e3: ret 0x10
       }
-      edx = this.field_0x24;               // 0x437860: mov edx, [esi+0x24]
+      edx = this.clipBottom;               // 0x437860: mov edx, [esi+0x24]
       if (edx < arg_y) {                  // 0x437863..0x437866: cmp edx, [ebp+0x10]; jl 0x4378dd (signed)
         return eax;                       // 0x4378dd..0x4378e3: ret 0x10
       }
       eax = ebx.getHeight();              // 0x437868: call 0x437320 (ecx still = ebx)
       eax = (eax + arg_y) | 0;            // 0x43786d: add eax, [ebp+0x10]
-      if (eax < this.field_0x1c) {         // 0x437870..0x437873: cmp eax, [esi+0x1c]; jl 0x4378dd (signed)
+      if (eax < this.clipTop) {         // 0x437870..0x437873: cmp eax, [esi+0x1c]; jl 0x4378dd (signed)
         return eax;                       // 0x4378dd..0x4378e3: ret 0x10
       }
-      let ecx: any = this.field_0x18;           // 0x437875: mov ecx, [esi+0x18]
+      let ecx: any = this.clipLeft;           // 0x437875: mov ecx, [esi+0x18]
       if (ecx > edi) {                    // 0x437878..0x43787a: cmp ecx, edi; jle 0x437885 (signed)
         eax = (ecx - edi) | 0;            // 0x43787c..0x43787e: mov eax, ecx; sub eax, edi
         edi = (edi + eax) | 0;            // 0x437880: add edi, eax
@@ -205,12 +205,12 @@ export class C437693 {
       eax = rect.field_0x8;               // 0x437885: mov eax, [ebp-0x8]
       eax = (eax - rect.field_0x0) | 0;   // 0x437888: sub eax, [ebp-0x10]
       eax = (eax + edi) | 0;              // 0x43788b: add eax, edi
-      ecx = this.field_0x20;               // 0x43788d: mov ecx, [esi+0x20]
+      ecx = this.clipRight;               // 0x43788d: mov ecx, [esi+0x20]
       if (eax > ecx) {                    // 0x437890..0x437892: cmp eax, ecx; jle 0x43789b (signed)
         edx = (eax - ecx) | 0;            // 0x437894..0x437896: mov edx, eax; sub edx, ecx
         rect.field_0x8 = (rect.field_0x8 - edx) | 0; // 0x437898: sub [ebp-0x8], edx
       }
-      ecx = this.field_0x1c;               // 0x43789b: mov ecx, [esi+0x1c]
+      ecx = this.clipTop;               // 0x43789b: mov ecx, [esi+0x1c]
       if (ecx > arg_y) {                  // 0x43789e..0x4378a1: cmp ecx, [ebp+0x10]; jle 0x4378ae (signed)
         eax = (ecx - arg_y) | 0;          // 0x4378a3..0x4378a5: mov eax, ecx; sub eax, [ebp+0x10]
         arg_y = (arg_y + eax) | 0;        // 0x4378a8: add [ebp+0x10], eax
@@ -219,7 +219,7 @@ export class C437693 {
       eax = rect.field_0xc;               // 0x4378ae: mov eax, [ebp-0x4]
       eax = (eax - rect.field_0x4) | 0;   // 0x4378b1: sub eax, [ebp-0xc]
       eax = (eax + arg_y) | 0;            // 0x4378b4: add eax, [ebp+0x10]
-      ecx = this.field_0x24;               // 0x4378b7: mov ecx, [esi+0x24]
+      ecx = this.clipBottom;               // 0x4378b7: mov ecx, [esi+0x24]
       if (eax > ecx) {                    // 0x4378ba..0x4378bc: cmp eax, ecx; jle 0x4378c5 (signed)
         edx = (eax - ecx) | 0;            // 0x4378be..0x4378c0: mov edx, eax; sub edx, ecx
         rect.field_0xc = (rect.field_0xc - edx) | 0; // 0x4378c2: sub [ebp-0x4], edx
@@ -235,14 +235,14 @@ export class C437693 {
     /** Returns a tile's frame count, logging and using tile 0 if the index is out of range. */
     getTileFrameCount(tileIndex: any): any {
       let ebx: any = tileIndex | 0;                   // 0x437917: mov ebx, [ebp+8]
-      const ecx = this.field_0xc;          // 0x43791a: mov ecx, [esi+0xc]
+      const ecx = this.tileCount;          // 0x43791a: mov ecx, [esi+0xc]
       if (!(ecx > ebx)) {                 // 0x43791d..0x43791f: cmp ecx, ebx; jg 0x43793e (signed)
         appendErrorLog(0x488d56, ebx);        // 0x437921..0x437927: push ebx; push 0x488d56 "Too big icon number"; call 0x437280
-        appendErrorLog(0x488d46, this.field_0xc); // 0x43792c..0x437934: push [esi+0xc]; push 0x488d46 "Max icon number"; call 0x437280
+        appendErrorLog(0x488d46, this.tileCount); // 0x43792c..0x437934: push [esi+0xc]; push 0x488d46 "Max icon number"; call 0x437280
         ebx = 0;                          // 0x437939: xor ebx, ebx
       }
       // 0x43793e..0x437944: mov ecx, [esi+0x8]; mov ecx, [ecx+4*ebx]; call 0x437342
-      return this.field_0x8[ebx].getFrameCount();
+      return this.tiles[ebx].getFrameCount();
     }
 
     // Port of sub_437950 — PseudoC-result/sub_437950.c; ghidra fcn.00437950.c; disasm 0x437950
@@ -546,8 +546,8 @@ export class C437693 {
           ebx.restore();          // 0x438221..0x438224: push ebx; mov ecx, [ebx]; call [ecx+0x6c] (IDirectDrawSurface::Restore)
           // DDCOLORKEY at [ebp-0x10]: +0x0 dwColorSpaceLowValue, +0x4 dwColorSpaceHighValue
           const var_10 = zeroInit({}, 'W32_DDCOLORKEY'); // §12d
-          var_10.field_0x0 = this.field_0x28 & 0xff; // 0x438227..0x43822b: xor ecx, ecx; mov cl, byte [edi]; mov [ebp-0x10], ecx
-          var_10.field_0x4 = this.field_0x28 & 0xff; // 0x43822e..0x438232: xor ecx, ecx; mov cl, byte [edi]; mov [ebp-0xc], ecx
+          var_10.field_0x0 = this.colorKey & 0xff; // 0x438227..0x43822b: xor ecx, ecx; mov cl, byte [edi]; mov [ebp-0x10], ecx
+          var_10.field_0x4 = this.colorKey & 0xff; // 0x43822e..0x438232: xor ecx, ecx; mov cl, byte [edi]; mov [ebp-0xc], ecx
           // 0x438235..0x43823e: push &ck; push 0x8 (DDCKEY_SRCBLT); push ebx; call [[ebx]+0x74] (SetColorKey)
           ebx.setColorKey(8, var_10);
           const var_14 = localRef(0);     // [ebp-0x14] HDC out-param; UNVERIFIED: stack-uninitialised in the original (0 here)
@@ -564,7 +564,7 @@ export class C437693 {
           var_4 = var_4 + 1;              // 0x43827c: add dword [ebp-0x4], 0x4
           esi = (esi + 1) | 0;            // 0x438280: inc esi
           // 0x438281..0x438288: mov ecx, [ebp-0x8]; mov ecx, [ecx]; cmp ecx, esi; jg 0x438199 (signed)
-        } while (this.field_0x4 > esi);
+        } while (this.imageCount > esi);
 
         // 0x43828e: jmp 0x438129
       }

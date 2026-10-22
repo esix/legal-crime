@@ -20,7 +20,7 @@ export class CNetMsg_49137c extends CNetMsgBase {
       // 0x463631..0x463635: mov ecx, ebx; mov edx, [ebx]; call [edx+0x64] (no NULL test on ebx in the original)
       const eax = ebx.getNetIncome();
       // 0x463638..0x46363b: mov ecx, [ebp-0x4]; cmp eax, [ecx+0x8]; 0x46363e: mov eax, 0x1; 0x463643: jg 0x463647 (signed)
-      if ((eax | 0) > (this.field_0x8 | 0)) {
+      if ((eax | 0) > (this.netIncomeThreshold | 0)) {
         return 0x1;                                     // 0x463647..0x46364c: ret 0x4 with eax = 1
       }
       return 0;                                         // 0x463645: xor eax, eax; 0x46364c: ret 0x4
@@ -38,8 +38,8 @@ export class CNetMsg_49137c extends CNetMsgBase {
     initNetMsg49137c(s0: any, s1: any): any {
       this.initNetMsgBase();                                  // 0x4635ec..0x4635ee: mov ecx, edx; call sub_4635b0 (preserves ecx, edx)
       setClass(this, CNetMsg_49137c);                           // 0x4635f3: mov dword [edx], 0x49137c
-      this.field_0x4 = s0;                               // 0x4635f9..0x4635fc: mov eax, [ebp+0x8]; mov [edx+0x4], eax
-      this.field_0x8 = s1 | 0;                           // 0x4635ff..0x463602: mov eax, [ebp+0xc]; mov [edx+0x8], eax
+      this.player = s0;                               // 0x4635f9..0x4635fc: mov eax, [ebp+0x8]; mov [edx+0x4], eax
+      this.netIncomeThreshold = s1 | 0;                           // 0x4635ff..0x463602: mov eax, [ebp+0xc]; mov [edx+0x8], eax
       return this;                                       // 0x463605: mov eax, ecx (ecx = this, unchanged by sub_4635b0); ret 0x8
     }
 }

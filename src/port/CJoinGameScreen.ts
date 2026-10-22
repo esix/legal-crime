@@ -47,15 +47,15 @@ export class CJoinGameScreen {
     // ctor. __thiscall/fastcall: ecx = this (@0x417867), plain `ret` (0x417a31). Returns this (0x417a2b).
     /** Ctor: builds scroll bar, chat input and player list; resets game info and timers. */
     initJoinGameScreen(): any {
-      this.field_0x10.initTextWidget2();                         // 0x417869..0x41786c: lea ecx, [ebx+0x10]; call sub_406996 (CTextWidget2 ctor)
-      this.field_0xb0.initTextWidget();                         // 0x417871..0x417877: lea ecx, [ebx+0xb0]; call sub_4060a1 (CTextWidget ctor)
-      this.field_0xfc.initObjList();                         // 0x41787c..0x417882: lea ecx, [ebx+0xfc]; call sub_444920 (list init)
-      this.field_0x0 = 0;                                  // 0x417887..0x417889: xor eax, eax; mov [ebx], eax
-      this.field_0x4 = 0;                                  // 0x41788b: mov [ebx+0x4], eax
-      this.field_0x8 = 0;                                  // 0x41788e: mov [ebx+0x8], eax
-      this.field_0x27c = 0;                                // 0x417891: mov word [ebx+0x27c], ax
-      this.field_0xc = -1;                                 // 0x417898: mov dword [ebx+0xc], 0xffffffff
-      const var_8 = this.field_0x10;                       // 0x4178a0..0x4178a3: lea ecx, [ebx+0x10]; mov [ebp-0x8], ecx
+      this.playerListScrollBar.initTextWidget2();                         // 0x417869..0x41786c: lea ecx, [ebx+0x10]; call sub_406996 (CTextWidget2 ctor)
+      this.nameInput.initTextWidget();                         // 0x417871..0x417877: lea ecx, [ebx+0xb0]; call sub_4060a1 (CTextWidget ctor)
+      this.playerList.initObjList();                         // 0x41787c..0x417882: lea ecx, [ebx+0xfc]; call sub_444920 (list init)
+      this.backgroundSurface = 0;                                  // 0x417887..0x417889: xor eax, eax; mov [ebx], eax
+      this.buttonSurface = 0;                                  // 0x41788b: mov [ebx+0x4], eax
+      this.palette = 0;                                  // 0x41788e: mov [ebx+0x8], eax
+      this.isReady = 0;                                // 0x417891: mov word [ebx+0x27c], ax
+      this.hoveredButton = -1;                                 // 0x417898: mov dword [ebx+0xc], 0xffffffff
+      const var_8 = this.playerListScrollBar;                       // 0x4178a0..0x4178a3: lea ecx, [ebx+0x10]; mov [ebp-0x8], ecx
       var_8.setMaxValue(0);                               // 0x41789f..0x4178a6: push eax(0); call sub_418f40
       var_8.setValue(0);                               // 0x4178ab..0x4178b0: push 0x0; ecx = [ebp-0x8]; call sub_418f60
       var_8.setStep(6);                               // 0x4178b5..0x4178ba: push 0x6; call sub_418f80
@@ -70,7 +70,7 @@ export class CJoinGameScreen {
       var_8.setIncButtonSrcRects(0x3c, 0x54, 0x50, 0x68, 0x14);
       // 0x41791b..0x41794c: push ([0x4778dc] - [0x4778d4]); push 2; push ([0x4778d8] - [0x4778d0]); push [0x4778d4];
       //                     push [0x4778d0]; push 0x28; ecx = this+0xb0 ([ebp-0x4]); call sub_4068a6
-      const var_4 = this.field_0xb0;                       // 0x417943..0x417949: lea ecx, [ebx+0xb0]; mov [ebp-0x4], ecx
+      const var_4 = this.nameInput;                       // 0x417943..0x417949: lea ecx, [ebx+0xb0]; mov [ebp-0x4], ecx
       var_4.initLayout(0x28, ro_i32(0x4778d0), ro_i32(0x4778d4), (ro_i32(0x4778d8) - ro_i32(0x4778d0)) | 0, 2,
         (ro_i32(0x4778dc) - ro_i32(0x4778d4)) | 0);
       var_4.setScrollWhenFull(1);                               // 0x417951..0x417956: push 0x1; ecx = [ebp-0x4]; call sub_418fc0
@@ -79,21 +79,21 @@ export class CJoinGameScreen {
       var_4.setNextWidget(var_4);                           // 0x417972..0x417978: push eax(this+0xb0); ecx = eax; call sub_418fe0
       var_4.setPrevWidget(var_4);                           // 0x41797d..0x417983: push eax(this+0xb0); ecx = eax; call sub_419000
       G.data_477994.setFocusedWidget(var_4);                   // 0x417988..0x417992: push this+0xb0; ecx = [0x477994]; call sub_4072c0
-      this.field_0x10c = 0;                                // 0x417997: mov dword [ebx+0x10c], 0x0
+      this.pruneCounter = 0;                                // 0x417997: mov dword [ebx+0x10c], 0x0
       // 0x4179a1..0x4179ad: push 0x4778f0 (_globals.md B.4 0x4778f0); push this+0x110; call sub_469210 (strcpy)
-      strcpy(this.field_0x110, 0x4778f0);
+      strcpy(this.mapName, 0x4778f0);
       // 0x4179b2..0x4179be: push 0x4778f0; push this+0x174; call sub_469210 (strcpy)
-      strcpy(this.field_0x174, 0x4778f0);
-      this.field_0x278 = 0;                                // 0x4179c3: mov dword [ebx+0x278], 0x0
-      this.field_0x274 = 2;                                // 0x4179cd: mov dword [ebx+0x274], 0x2
-      this.field_0xf8 = 0;                                 // 0x4179d7: mov word [ebx+0xf8], 0x0
-      this.field_0x280 = readTickCount() >>> 0;               // 0x4179e0..0x4179e5: call sub_408b87; mov [ebx+0x280], eax
-      this.field_0x284 = 0;                                // 0x4179eb: mov dword [ebx+0x284], 0x0
-      this.field_0x288 = 1;                                // 0x4179f5: mov dword [ebx+0x288], 0x1
-      this.field_0x28c = readTickCount() >>> 0;               // 0x4179ff..0x417a04: call sub_408b87; mov [ebx+0x28c], eax
-      this.field_0x294 = 1;                                // 0x417a0a: mov dword [ebx+0x294], 0x1
-      this.field_0x290 = 0x30d40;                          // 0x417a14: mov dword [ebx+0x290], 0x30d40
-      this.field_0x298 = 0;                                // 0x417a1e: mov dword [ebx+0x298], 0x0
+      strcpy(this.gameDescription, 0x4778f0);
+      this.gameMode = 0;                                // 0x4179c3: mov dword [ebx+0x278], 0x0
+      this.maxPlayers = 2;                                // 0x4179cd: mov dword [ebx+0x274], 0x2
+      this.playerSlotId = 0;                                 // 0x4179d7: mov word [ebx+0xf8], 0x0
+      this.lastPollTick = readTickCount() >>> 0;               // 0x4179e0..0x4179e5: call sub_408b87; mov [ebx+0x280], eax
+      this.pollAttempts = 0;                                // 0x4179eb: mov dword [ebx+0x284], 0x0
+      this.blinkState = 1;                                // 0x4179f5: mov dword [ebx+0x288], 0x1
+      this.blinkTick = readTickCount() >>> 0;               // 0x4179ff..0x417a04: call sub_408b87; mov [ebx+0x28c], eax
+      this.hostOptionFlag = 1;                                // 0x417a0a: mov dword [ebx+0x294], 0x1
+      this.startingCash = 0x30d40;                          // 0x417a14: mov dword [ebx+0x290], 0x30d40
+      this.joinRequestSent = 0;                                // 0x417a1e: mov dword [ebx+0x298], 0x0
       // 0x417a28: add esp, 0x10 (pops the two strcpy calls' arguments)
       return this;                                         // 0x417a2b: mov eax, ebx
     }
@@ -105,27 +105,27 @@ export class CJoinGameScreen {
     destroyJoinGameScreen(): any {
       const esi = G.data_477994.getPrimarySurface();              // 0x417a39..0x417a44: ecx = [0x477994]; call sub_407800; mov esi, eax
       G.data_477994.setFocusedWidget(0);                       // 0x417a46..0x417a4e: push 0x0; ecx = [0x477994]; call sub_4072c0
-      let ecx: any = this.field_0x0;                            // 0x417a53: mov ecx, [ebx]
+      let ecx: any = this.backgroundSurface;                            // 0x417a53: mov ecx, [ebx]
       if (ecx !== 0) {                                    // 0x417a55..0x417a57: test ecx, ecx; je 0x417a65
         ecx.release();                             // 0x417a59..0x417a5c: push ecx; call [[ecx]+0x8] (Release)
-        this.field_0x0 = 0;                                // 0x417a5f: mov dword [ebx], 0x0
+        this.backgroundSurface = 0;                                // 0x417a5f: mov dword [ebx], 0x0
       }
-      ecx = this.field_0x4;                                // 0x417a65: mov ecx, [ebx+0x4]
+      ecx = this.buttonSurface;                                // 0x417a65: mov ecx, [ebx+0x4]
       if (ecx !== 0) {                                    // 0x417a68..0x417a6a: test ecx, ecx; je 0x417a79
         ecx.release();                             // 0x417a6c..0x417a6f: push ecx; call [[ecx]+0x8] (Release)
-        this.field_0x4 = 0;                                // 0x417a72: mov dword [ebx+0x4], 0x0
+        this.buttonSurface = 0;                                // 0x417a72: mov dword [ebx+0x4], 0x0
       }
-      if (this.field_0x8 !== 0) {                          // 0x417a79..0x417a7d: cmp dword [ebx+0x8], 0x0; je 0x417a9b
+      if (this.palette !== 0) {                          // 0x417a79..0x417a7d: cmp dword [ebx+0x8], 0x0; je 0x417a9b
         if (esi !== 0) {                                  // 0x417a7f..0x417a81: test esi, esi; je 0x417a8b
           esi.setPalette(0);                       // 0x417a83..0x417a88: push 0; push esi; call [[esi]+0x7c] (SetPalette)
         }
-        const eax = this.field_0x8;                        // 0x417a8b: mov eax, [ebx+0x8]
+        const eax = this.palette;                        // 0x417a8b: mov eax, [ebx+0x8]
         eax.release();                             // 0x417a8e..0x417a91: push eax; call [[eax]+0x8] (Release)
-        this.field_0x8 = 0;                                // 0x417a94: mov dword [ebx+0x8], 0x0
+        this.palette = 0;                                // 0x417a94: mov dword [ebx+0x8], 0x0
       }
-      this.field_0xfc.destroyObjList();                         // 0x417a9b..0x417aa1: lea ecx, [ebx+0xfc]; call sub_444936 (list destroy)
-      this.field_0xb0.destructTextBox();                         // 0x417aa6..0x417aac: lea ecx, [ebx+0xb0]; call sub_406114 (CTextWidget dtor)
-      return this.field_0x10.destructSlider();                  // 0x417ab1..0x417ab4: lea ecx, [ebx+0x10]; call sub_406a34 (CTextWidget2 dtor)
+      this.playerList.destroyObjList();                         // 0x417a9b..0x417aa1: lea ecx, [ebx+0xfc]; call sub_444936 (list destroy)
+      this.nameInput.destructTextBox();                         // 0x417aa6..0x417aac: lea ecx, [ebx+0xb0]; call sub_406114 (CTextWidget dtor)
+      return this.playerListScrollBar.destructSlider();                  // 0x417ab1..0x417ab4: lea ecx, [ebx+0x10]; call sub_406a34 (CTextWidget2 dtor)
     }
 
     // Port of sub_417ae6 — PseudoC-result/sub_417ae6.c; ghidra fcn.00417ae6.c; disasm 0x417ae6
@@ -134,7 +134,7 @@ export class CJoinGameScreen {
     /** Clears the chat input (+0xb0) if it currently has keyboard focus. */
     clearFocusedChatInput(): any {
       const eax = G.data_477994.getFocusedWidget();              // 0x417aed..0x417af3: ecx = [0x477994]; call sub_419020
-      const ecx = this.field_0xb0;                       // 0x417af8..0x417afb: ecx = [ebp-0x4]; add ecx, 0xb0
+      const ecx = this.nameInput;                       // 0x417af8..0x417afb: ecx = [ebp-0x4]; add ecx, 0xb0
       if (eax === ecx) {                                  // 0x417b01..0x417b03: cmp eax, ecx; jne 0x417b0f
         return ecx.setText(0x4778f2);                 // 0x417b05..0x417b0a: push 0x4778f2 (""); call sub_406960 (ecx = this+0xb0)
       }
@@ -155,7 +155,7 @@ export class CJoinGameScreen {
       var_14.initDib();                                 // 0x417b25..0x417b28: lea ecx, [ebp-0x14]; call sub_407d50 (CDib ctor)
       const var_c = G.data_477994.getPrimarySurface();            // 0x417b2d..0x417b38: ecx = [0x477994]; call sub_407800; mov [ebp-0xc], eax
       const var_4 = G.data_477994.getDirectDraw();            // 0x417b3b..0x417b46: ecx = [0x477994]; call sub_407820; mov [ebp-0x4], eax
-      const eax = this.field_0x8;                          // 0x417b49: mov eax, [ebx+0x8]
+      const eax = this.palette;                          // 0x417b49: mov eax, [ebx+0x8]
       if (eax !== 0) {                                    // 0x417b4c..0x417b4e: test eax, eax; je 0x417bd6
         var_c.setPalette(eax);                   // 0x417b54..0x417b5d: push eax; push [ebp-0xc]; call [[ecx]+0x7c] (SetPalette)
         // 0x417b60..0x417b6d: push 0x408; call sub_46a378 (operator new); add esp, 4; mov esi, eax.
@@ -170,7 +170,7 @@ export class CJoinGameScreen {
         }
         esi.field_0x0 = 0x300;                            // 0x417b8b: mov word [esi], 0x300 (palVersion)
         esi.field_0x2 = 0x100;                            // 0x417b90: mov word [esi+0x2], 0x100 (palNumEntries)
-        const ecx_9 = this.field_0x8;                      // 0x417ba3: mov ecx, [ebx+0x8]
+        const ecx_9 = this.palette;                      // 0x417ba3: mov ecx, [ebx+0x8]
         // 0x417b96..0x417ba9: lea ecx, [esi+0x4]; push ecx; push 0x100; push 0; push 0; push pal; call [[pal]+0x10] (GetEntries)
         // &esi->palPalEntry is an interior pointer into the struct (§12b fieldPtr).
         ecx_9.getEntries(0, 0, 0x100, fieldPtr(esi, 0x4));
@@ -183,7 +183,7 @@ export class CJoinGameScreen {
       // 0x417bd6..0x417be7: push 0; push 0; push 0x4778f3 ("Pics\JoinGame.bmp", _globals.md B.4); push [ebp-0x4];
       //                     call sub_407830; add esp, 0x10 (4 slots pushed, passed literally per _abi.json s0..s3)
       let eax_6: any = ddLoadBitmap(var_4, 0x4778f3, 0, 0);
-      this.field_0x0 = eax_6;                              // 0x417bea: mov [ebx], eax
+      this.backgroundSurface = eax_6;                              // 0x417bea: mov [ebx], eax
       if (eax_6 === 0) {                                  // 0x417bec..0x417bee: test eax, eax; je 0x417c3c
         // 0x417c3c..0x417c43: push 0; push 0x477917 ("Couldn't load Pics\JoinGame.bmp", _globals.md B.4); call sub_437280
         appendErrorLog(0x477917, 0);
@@ -195,7 +195,7 @@ export class CJoinGameScreen {
       // 0x417bf0..0x417c01: push 0; push 0; push 0x477905 ("Pics\JoinGaBu.bmp", _globals.md B.4); push [ebp-0x4];
       //                     call sub_407830; add esp, 0x10 (4 slots pushed, as above)
       eax_6 = ddLoadBitmap(var_4, 0x477905, 0, 0);
-      this.field_0x4 = eax_6;                              // 0x417c04: mov [ebx+0x4], eax
+      this.buttonSurface = eax_6;                              // 0x417c04: mov [ebx+0x4], eax
       if (eax_6 === 0) {                                  // 0x417c07..0x417c09: test eax, eax; je 0x417c63
         // 0x417c63..0x417c6a: push 0; push 0x477937 ("Couldn't load Pics\JoinGaBu.bmp", _globals.md B.4); call sub_437280
         appendErrorLog(0x477937, 0);
@@ -205,7 +205,7 @@ export class CJoinGameScreen {
         return 0;                                         // 0x417c82: xor eax, eax
       }
       ddSetColorKey(eax_6, -1);                              // 0x417c0b..0x417c0e: push -0x1; push eax; call sub_407ce7
-      this.field_0x10.setSourceSurface(this.field_0x4);          // 0x417c13..0x417c19: push [ebx+0x4]; lea ecx, [ebx+0x10]; call sub_406f74
+      this.playerListScrollBar.setSourceSurface(this.buttonSurface);          // 0x417c13..0x417c19: push [ebx+0x4]; lea ecx, [ebx+0x10]; call sub_406f74
       var_14.destructDib();                                 // 0x417c1e..0x417c21: lea ecx, [ebp-0x14]; call sub_407d73 (CDib dtor)
       var_1c.destructDib();                                 // 0x417c26..0x417c29: lea ecx, [ebp-0x1c]; call sub_407d73 (CDib dtor)
       // 0x417c2e: add esp, 0x8 (pops the sub_407ce7 arguments)
@@ -224,21 +224,21 @@ export class CJoinGameScreen {
       const var_38 = G.data_477994.getCommObject();           // 0x417caf..0x417cba: ecx = [0x477994]; call sub_408e80; mov [ebp-0x38], eax
       // 0x417cbd..0x417cc8: lea ecx, [edi+0xfc]; call sub_419040; add eax, -0x8
       // X5: +0xfc is a CObjList444920 and sub_419040 is CList-typed (ecx straight to sub_414d80) → pass its field_0x0
-      let eax: any = (getListCountSigned(this.field_0xfc.field_0x0) + -0x8) | 0;
+      let eax: any = (getListCountSigned(this.playerList.field_0x0) + -0x8) | 0;
       let var_44: any = eax;                                   // 0x417ccb: mov [ebp-0x44], eax
       if (eax > 0) {                                      // 0x417cce..0x417cd0: test eax, eax; jle 0x417cf8 (signed)
-        const var_14 = this.field_0x10;                    // 0x417cd3..0x417cd6: lea ecx, [edi+0x10]; mov [ebp-0x14], ecx
+        const var_14 = this.playerListScrollBar;                    // 0x417cd3..0x417cd6: lea ecx, [edi+0x10]; mov [ebp-0x14], ecx
         var_14.setMaxValue(eax);                          // 0x417cd2..0x417cd9: push eax; call sub_418f40
         // 0x417cde..0x417ce9: ecx = [ebp-0x14]; call sub_419060; cmp eax, [ebp-0x44]; jle 0x417d0f (signed)
         if ((var_14.getValue() | 0) > var_44) {
           var_14.setValue(var_44);                     // 0x417ceb..0x417cf1: push [ebp-0x44]; ecx = [ebp-0x14]; call sub_418f60
         }
       } else {
-        const var_10 = this.field_0x10;                    // 0x417cfa..0x417cfd: lea ecx, [edi+0x10]; mov [ebp-0x10], ecx
+        const var_10 = this.playerListScrollBar;                    // 0x417cfa..0x417cfd: lea ecx, [edi+0x10]; mov [ebp-0x10], ecx
         var_10.setMaxValue(0);                            // 0x417cf8..0x417d00: push 0x0; call sub_418f40
         var_10.setValue(0);                            // 0x417d05..0x417d0a: push 0x0; ecx = [ebp-0x10]; call sub_418f60
       }
-      this.field_0x10.autoRepeatPressedButton();                         // 0x417d0f..0x417d12: lea ecx, [edi+0x10]; call sub_407228
+      this.playerListScrollBar.autoRepeatPressedButton();                         // 0x417d0f..0x417d12: lea ecx, [edi+0x10]; call sub_407228
       // [ebp-0xb0] RECT: +0x0 left [ebp-0xb0], +0x4 top [ebp-0xac], +0x8 right [ebp-0xa8], +0xc bottom [ebp-0xa4]
       const var_b0 = zeroInit({}, 'W32_RECT');            // stack-local SDK struct (§12d)
       var_b0.field_0x0 = 0;                               // 0x417d17..0x417d19: xor eax, eax; mov [ebp-0xb0], eax
@@ -248,17 +248,17 @@ export class CJoinGameScreen {
       if (var_a0 === 0) {                                 // 0x417d39..0x417d3f: cmp [ebp-0xa0], eax(0); je 0x417d4a
         return 0;                                         // 0x417d4a: eax = 0
       }
-      if (this.field_0x0 === 0) {                          // 0x417d41..0x417d43: cmp dword [edi], eax(0); je 0x417d4a
+      if (this.backgroundSurface === 0) {                          // 0x417d41..0x417d43: cmp dword [edi], eax(0); je 0x417d4a
         return 0;
       }
-      if (this.field_0x4 === 0) {                          // 0x417d45..0x417d48: cmp dword [edi+0x4], eax(0); jne 0x417d59 (else 0x417d4a)
+      if (this.buttonSurface === 0) {                          // 0x417d45..0x417d48: cmp dword [edi+0x4], eax(0); jne 0x417d59 (else 0x417d4a)
         return 0;
       }
       let ebx: any;
       for (;;) {
         // 0x417d59..0x417d76: push 0; push &rect; push dword [edi]; push 0; push 0; push [ebp-0xa0];
         //                     call [[ebp-0xa0]+0x1c] (BltFast)
-        ebx = var_a0.bltFast(0, 0, this.field_0x0, var_b0, 0);   // 0x417d79: mov ebx, eax
+        ebx = var_a0.bltFast(0, 0, this.backgroundSurface, var_b0, 0);   // 0x417d79: mov ebx, eax
         if (ebx === 0) break;                             // 0x417d7b..0x417d7d: test ebx, ebx; je 0x417d92
         // 0x417d7f..0x417d85: cmp ebx, 0x887601c2 (DDERR_SURFACELOST); jne 0x417d51
         if ((ebx | 0) === (0x887601c2 | 0)) {
@@ -269,35 +269,35 @@ export class CJoinGameScreen {
         if ((ebx | 0) !== (0x8876021c | 0)) break;
       }
       // 0x417d92
-      if (this.field_0xc === 0) {                          // 0x417d92..0x417d96: cmp dword [edi+0xc], 0x0; jne 0x417de9
+      if (this.hoveredButton === 0) {                          // 0x417d92..0x417d96: cmp dword [edi+0xc], 0x0; jne 0x417de9
         var_b0.field_0x0 = 0;                             // 0x417d98..0x417d9a: xor eax, eax; mov [ebp-0xb0], eax
         var_b0.field_0x4 = 0;                             // 0x417da0: mov [ebp-0xac], eax
         var_b0.field_0x8 = 0xc8;                          // 0x417da6: mov dword [ebp-0xa8], 0xc8
         var_b0.field_0xc = 0x2a;                          // 0x417db0: mov dword [ebp-0xa4], 0x2a
-        const off = this.field_0xc << 4;                   // 0x417dc6..0x417dc9: eax = [edi+0xc]; shl eax, 0x4
+        const off = this.hoveredButton << 4;                   // 0x417dc6..0x417dc9: eax = [edi+0xc]; shl eax, 0x4
         // 0x417dba..0x417de6: push 0x11; push &rect; push [edi+0x4]; push [eax+0x477894]; push [eax+0x477890];
         //                     push [ebp-0xa0]; call [[ebp-0xa0]+0x1c] (BltFast; result unused)
-        var_a0.bltFast(ro_i32(0x477890 + off), ro_i32(0x477894 + off), this.field_0x4, var_b0, 0x11);
+        var_a0.bltFast(ro_i32(0x477890 + off), ro_i32(0x477894 + off), this.buttonSurface, var_b0, 0x11);
       }
       // 0x417de9..0x417dfa: cmp word [edi+0x27c], 0x1; je 0x417dfc; cmp dword [edi+0x288], 0x0; je 0x417e57
-      if (lo16u(this.field_0x27c) === 1 || this.field_0x288 !== 0) {
+      if (lo16u(this.isReady) === 1 || this.blinkState !== 0) {
         var_b0.field_0x0 = ro_i32(0x4778a0);              // 0x417dfc..0x417e01: mov eax, [0x4778a0]; mov [ebp-0xb0], eax
         var_b0.field_0x4 = ro_i32(0x4778a4);              // 0x417e07..0x417e0c: mov eax, [0x4778a4]; mov [ebp-0xac], eax
         var_b0.field_0x8 = ro_i32(0x4778a8);              // 0x417e12..0x417e17: mov eax, [0x4778a8]; mov [ebp-0xa8], eax
         var_b0.field_0xc = ro_i32(0x4778ac);              // 0x417e1d..0x417e22: mov eax, [0x4778ac]; mov [ebp-0xa4], eax
         // 0x417e28..0x417e54: push 0x11; push &rect; push [edi+0x4]; push [0x4778c4]+0x4; push [0x4778c0]+0xc;
         //                     push [ebp-0xa0]; call [[ebp-0xa0]+0x1c] (BltFast; result unused)
-        var_a0.bltFast((ro_i32(0x4778c0) + 0xc) | 0, (ro_i32(0x4778c4) + 0x4) | 0, this.field_0x4, var_b0,
+        var_a0.bltFast((ro_i32(0x4778c0) + 0xc) | 0, (ro_i32(0x4778c4) + 0x4) | 0, this.buttonSurface, var_b0,
           0x11);
       }
       // 0x417e57..0x417e6a: call sub_408b87; ecx = [edi+0x28c] + 0xfa; cmp eax, ecx; jle 0x417e88 (signed)
-      if ((readTickCount() | 0) > ((this.field_0x28c + 0xfa) | 0)) {
-        this.field_0x28c = readTickCount() >>> 0;             // 0x417e6c..0x417e71: call sub_408b87; mov [edi+0x28c], eax
-        this.field_0x288 = (1 - this.field_0x288) | 0;      // 0x417e77..0x417e82: mov eax, 1; sub eax, [edi+0x288]; mov [edi+0x288], eax
+      if ((readTickCount() | 0) > ((this.blinkTick + 0xfa) | 0)) {
+        this.blinkTick = readTickCount() >>> 0;             // 0x417e6c..0x417e71: call sub_408b87; mov [edi+0x28c], eax
+        this.blinkState = (1 - this.blinkState) | 0;      // 0x417e77..0x417e82: mov eax, 1; sub eax, [edi+0x288]; mov [edi+0x288], eax
       }
-      const w_b0 = this.field_0xb0;
+      const w_b0 = this.nameInput;
       w_b0.draw();                             // 0x417e88..0x417e94: lea ecx, [edi+0xb0]; call [[edi+0xb0]] (CTextWidget slot 0)
-      const w_10 = this.field_0x10;
+      const w_10 = this.playerListScrollBar;
       w_10.draw();                             // 0x417e96..0x417e9c: lea ecx, [edi+0x10]; call [[edi+0x10]] (CTextWidget2 slot 0)
       const var_9c = localRef(0);                         // [ebp-0x9c] HDC out-param (written by GetDC before any read)
       // [ebp-0x98] char buffer: 0x54 bytes up to the next local [ebp-0x44] (stack frame layout of sub_417c90).
@@ -307,21 +307,21 @@ export class CJoinGameScreen {
       if (eax === 0) {                                    // 0x417eb6..0x417eb8: test eax, eax; jne 0x4181f6
         // 0x417ebe..0x417eea: push 2; push 2; push 0xc8; push 0x155; push 0x147; eax = [edi+0x278];
         //                     push [4*eax+0x488c10]; push [ebp-0x9c]; ecx = [0x477994]; call sub_41a648
-        drawShadowedTextAligned(var_9c.get(), G.data_488c10[this.field_0x278], 0x147, 0x155, 0xc8, 2, 2);
+        drawShadowedTextAligned(var_9c.get(), G.data_488c10[this.gameMode], 0x147, 0x155, 0xc8, 2, 2);
         // 0x417eef..0x417f15: push 2; push 2; push 0x24a; push 0x133; push 0x147; push this+0x110; push [ebp-0x9c];
         //                     call sub_41a648
-        drawShadowedTextAligned(var_9c.get(), this.field_0x110, 0x147, 0x133, 0x24a, 2, 2);
+        drawShadowedTextAligned(var_9c.get(), this.mapName, 0x147, 0x133, 0x24a, 2, 2);
         // 0x417f1a..0x417f2c: push [edi+0x274]; push 0x477957 ("%ld", _globals.md B.4); push &buf; call sub_46956c
         // (sprintf; its 3 slots are popped by the add esp, 0xc @0x417f8c)
-        sprintf(var_98, 0x477957, this.field_0x274);
+        sprintf(var_98, 0x477957, this.maxPlayers);
         // 0x417f31..0x417f54: push 2; push 2; push 0x64; push 0x177; push 0x147; push &buf; push [ebp-0x9c]; call sub_41a648
         drawShadowedTextAligned(var_9c.get(), var_98, 0x147, 0x177, 0x64, 2, 2);
         // 0x417f59..0x417f87: push 2; push 2; push 0xc8; push 0x199; push 0x147; push [edi+0x290]; call sub_408ad0;
         //                     add esp, 0x4; push eax; push [ebp-0x9c]; call sub_41a648
-        const eax_s = formatNumberWithSpaces(this.field_0x290);
+        const eax_s = formatNumberWithSpaces(this.startingCash);
         drawShadowedTextAligned(var_9c.get(), eax_s, 0x147, 0x199, 0xc8, 2, 2);
         // 0x417f8c: add esp, 0xc (pops the sprintf @0x417f2c)
-        if (this.field_0x294 !== 0) {                      // 0x417f8f..0x417f96: cmp dword [edi+0x294], 0x0; je 0x417fb8
+        if (this.hostOptionFlag !== 0) {                      // 0x417f8f..0x417f96: cmp dword [edi+0x294], 0x0; je 0x417fb8
           // 0x417f98..0x417fb3: push 0; push 8; ecx = 0x4a0cc0; call sub_467000; push eax; push &buf; call sub_46956c;
           //                     add esp, 0x8 (sprintf with the table string as format, no further arguments)
           sprintf(var_98, G.data_4a0cc0.getString(8, 0));
@@ -334,32 +334,32 @@ export class CJoinGameScreen {
         drawShadowedTextAligned(var_9c.get(), var_98, 0x147, 0x1bb, 0x64, 2, 2);
         // 0x417ffe..0x418024: push 2; push 2; push 0x1bd; push 0x1de; push 0x148; push this+0x174; push [ebp-0x9c];
         //                     call sub_41a648
-        drawShadowedTextAligned(var_9c.get(), this.field_0x174, 0x148, 0x1de, 0x1bd, 2, 2);
+        drawShadowedTextAligned(var_9c.get(), this.gameDescription, 0x148, 0x1de, 0x1bd, 2, 2);
         // 0x418029..0x418055: push 2; push 2; push 0xdc; push 0x73; push 0x4f; ecx = [0x477994]; call sub_414b40;
         //                     ecx = eax; call sub_414e20; push eax; push [ebp-0x9c]; call sub_41a648
         const eax_n = G.data_477994.getConfig().getPlayerName();
         drawShadowedTextAligned(var_9c.get(), eax_n, 0x4f, 0x73, 0xdc, 2, 2);
         let esi: any = ro_i32(0x4778e4);                       // 0x41805a: mov esi, [0x4778e4]
         var_44 = 0;                                       // 0x418060..0x418062: xor ecx, ecx; mov [ebp-0x44], ecx
-        const var_c = this.field_0xfc;                     // 0x418067..0x41806d: lea ecx, [edi+0xfc]; mov [ebp-0xc], ecx
+        const var_c = this.playerList;                     // 0x418067..0x41806d: lea ecx, [edi+0xfc]; mov [ebp-0xc], ecx
         ebx = var_c.getFirstOrNextItem(1);                       // 0x418065..0x418075: push 0x1; call sub_444a70; mov ebx, eax
         // 0x418077..0x418085: test ebx, ebx; je 0x4180ad; lea ecx, [edi+0x10]; call sub_419060; test eax, eax; jle 0x4180ad
-        if (ebx !== 0 && (this.field_0x10.getValue() | 0) > 0) {
+        if (ebx !== 0 && (this.playerListScrollBar.getValue() | 0) > 0) {
           const var_34 = var_c;                           // 0x418087..0x41808a: ecx = [ebp-0xc]; mov [ebp-0x34], ecx
           do {
             var_44 = (var_44 + 1) | 0;                    // 0x41808d: inc dword [ebp-0x44]
             ebx = var_34.getFirstOrNextItem(0);                  // 0x418090..0x41809a: push 0x0; ecx = [ebp-0x34]; call sub_444a70; mov ebx, eax
             if (ebx === 0) break;                         // 0x41809c..0x41809e: test ebx, ebx; je 0x4180ad
             // 0x4180a0..0x4180ab: lea ecx, [edi+0x10]; call sub_419060; cmp eax, [ebp-0x44]; jg 0x41808d (signed)
-          } while ((this.field_0x10.getValue() | 0) > var_44);
+          } while ((this.playerListScrollBar.getValue() | 0) > var_44);
         }
         // 0x4180ad..0x4180bc: test ebx, ebx; je 0x4180c2; ecx = [0x4778ec] + -0xe; cmp ecx, esi; jg 0x418253 (signed)
         if (ebx !== 0 && ((ro_i32(0x4778ec) + -0xe) | 0) > esi) {
           // 0x418253
-          const var_2c = this.field_0xfc;                  // 0x41825c..0x418262: lea ecx, [edi+0xfc]; mov [ebp-0x2c], ecx
+          const var_2c = this.playerList;                  // 0x41825c..0x418262: lea ecx, [edi+0xfc]; mov [ebp-0x2c], ecx
           for (;;) {
             // 0x418265..0x418272: mov ecx, ebx; call sub_419080; ecx = [ebp-0x30]; cmp ax, word [ecx]; je 0x41841a
-            if (lo16u(ebx.getPlayerId()) === lo16u(this.field_0xf8)) {
+            if (lo16u(ebx.getPlayerId()) === lo16u(this.playerSlotId)) {
               // 0x41841a..0x418430: push 5; push 8; ecx = 0x4a0cc0; call sub_467000; push eax; push &buf; call sub_46956c
               // (its 2 slots are popped by the add esp, 0x8 @0x41845a)
               sprintf(var_98, G.data_4a0cc0.getString(8, 5));
@@ -450,24 +450,24 @@ export class CJoinGameScreen {
         var_a0.releaseDC(var_9c.get());
         esi = ro_i32(0x4778e4);                           // 0x4180d9: mov esi, [0x4778e4]
         var_44 = 0;                                       // 0x4180df..0x4180e1: xor ecx, ecx; mov [ebp-0x44], ecx
-        const var_8 = this.field_0xfc;                     // 0x4180e6..0x4180ec: lea ecx, [edi+0xfc]; mov [ebp-0x8], ecx
+        const var_8 = this.playerList;                     // 0x4180e6..0x4180ec: lea ecx, [edi+0xfc]; mov [ebp-0x8], ecx
         ebx = var_8.getFirstOrNextItem(1);                       // 0x4180e4..0x4180f4: push 0x1; call sub_444a70; mov ebx, eax
         // 0x4180f6..0x418104: test ebx, ebx; je 0x41812c; lea ecx, [edi+0x10]; call sub_419060; test eax, eax; jle 0x41812c
-        if (ebx !== 0 && (this.field_0x10.getValue() | 0) > 0) {
+        if (ebx !== 0 && (this.playerListScrollBar.getValue() | 0) > 0) {
           const var_28 = var_8;                           // 0x418106..0x418109: ecx = [ebp-0x8]; mov [ebp-0x28], ecx
           do {
             var_44 = (var_44 + 1) | 0;                    // 0x41810c: inc dword [ebp-0x44]
             ebx = var_28.getFirstOrNextItem(0);                  // 0x41810f..0x418119: push 0x0; ecx = [ebp-0x28]; call sub_444a70; mov ebx, eax
             if (ebx === 0) break;                         // 0x41811b..0x41811d: test ebx, ebx; je 0x41812c
             // 0x41811f..0x41812a: lea ecx, [edi+0x10]; call sub_419060; cmp eax, [ebp-0x44]; jg 0x41810c (signed)
-          } while ((this.field_0x10.getValue() | 0) > var_44);
+          } while ((this.playerListScrollBar.getValue() | 0) > var_44);
         }
         // 0x41812c..0x41813f: test ebx, ebx; je 0x4181f6; ecx = [0x4778ec] + -0xe; cmp ecx, esi; jle 0x4181f6 (signed)
         if (ebx !== 0 && ((ro_i32(0x4778ec) + -0xe) | 0) > esi) {
-          const var_1c = this.field_0xfc;                  // 0x418154..0x41815a: lea ecx, [edi+0xfc]; mov [ebp-0x1c], ecx
+          const var_1c = this.playerList;                  // 0x418154..0x41815a: lea ecx, [edi+0xfc]; mov [ebp-0x1c], ecx
           do {
             // 0x41815d..0x41816a: mov ecx, ebx; call sub_419080; ecx = [ebp-0x24]; cmp ax, word [ecx]; je 0x4181d5
-            if (lo16u(ebx.getPlayerId()) !== lo16u(this.field_0xf8)) {
+            if (lo16u(ebx.getPlayerId()) !== lo16u(this.playerSlotId)) {
               // 0x41816c..0x418176: mov ecx, ebx; call sub_4190e0; test ax, ax; je 0x4181d2
               if (lo16u(ebx.getReadyFlag()) !== 0) {
                 var_b0.field_0x0 = ro_i32(0x4778b0);      // 0x418178..0x41817e: mov ecx, [0x4778b0]; mov [ebp-0xb0], ecx
@@ -476,7 +476,7 @@ export class CJoinGameScreen {
                 var_b0.field_0xc = ro_i32(0x4778bc);      // 0x41819c..0x4181a2: mov ecx, [0x4778bc]; mov [ebp-0xa4], ecx
                 // 0x4181a8..0x4181cf: push 0x11; push &rect; ecx = [ebp-0x20]; push [ecx]; push esi;
                 //                     push [0x4778c0]+0xc; push [ebp-0xa0]; call [[ebp-0xa0]+0x1c] (BltFast; result unused)
-                var_a0.bltFast((ro_i32(0x4778c0) + 0xc) | 0, esi, this.field_0x4, var_b0, 0x11);
+                var_a0.bltFast((ro_i32(0x4778c0) + 0xc) | 0, esi, this.buttonSurface, var_b0, 0x11);
               }
               esi = (esi + 0xf) | 0;                      // 0x4181d2: add esi, 0xf
             }
@@ -488,7 +488,7 @@ export class CJoinGameScreen {
         }
       }
       // 0x4181f6
-      const var_4 = this.field_0xfc;                       // 0x4181f8..0x4181fe: lea ecx, [edi+0xfc]; mov [ebp-0x4], ecx
+      const var_4 = this.playerList;                       // 0x4181f8..0x4181fe: lea ecx, [edi+0xfc]; mov [ebp-0x4], ecx
       ebx = var_4.getFirstOrNextItem(1);                         // 0x4181f6..0x418206: push 0x1; call sub_444a70; mov ebx, eax
       if (ebx === 0) {                                    // 0x418208..0x41820a: test ebx, ebx; je 0x417d4a
         return 0;                                         // 0x417d4a: eax = ebx = 0
@@ -496,7 +496,7 @@ export class CJoinGameScreen {
       const esi_l = var_4;                                // 0x418219: mov esi, [ebp-0x4]
       for (;;) {
         // 0x41821c..0x418229: mov ecx, ebx; call sub_419080; ecx = [ebp-0x18]; cmp ax, word [ecx]; je 0x418243
-        if (lo16u(ebx.getPlayerId()) !== lo16u(this.field_0xf8)) {
+        if (lo16u(ebx.getPlayerId()) !== lo16u(this.playerSlotId)) {
           // 0x41822b..0x418238: mov ecx, ebx; call sub_419080; push eax; ecx = [ebp-0x38]; call [[ecx]+0x8]
           const eax_k = ebx.getPlayerId();
           if (var_38.getPlayerPing(eax_k) === 0) {  // 0x41823b..0x41823d: test eax, eax; je 0x418487
@@ -528,12 +528,12 @@ export class CJoinGameScreen {
       const var_14 = G.data_477994.getPrimarySurface();           // 0x418513..0x41851e: ecx = [0x477994]; call sub_407800; mov [ebp-0x14], eax
       const var_10 = G.data_477994.getCommObject();           // 0x418521..0x41852c: ecx = [0x477994]; call sub_408e80; mov [ebp-0x10], eax
       // 0x41852f..0x41853d: movzx ecx, di; push ecx; movzx ecx, bx; push ecx; lea ecx, [esi+0xb0]; call sub_406928
-      if (this.field_0xb0.containsPoint(bx, di) !== 0) {     // 0x418542..0x418544: test eax, eax; je 0x418599
+      if (this.nameInput.containsPoint(bx, di) !== 0) {     // 0x418542..0x418544: test eax, eax; je 0x418599
         const edx = G.data_477994.getFocusedWidget();            // 0x418546..0x418551: ecx = [0x477994]; call sub_419020; mov edx, eax
         if (edx !== 0) {                                  // 0x418553..0x418555: test edx, edx; je 0x418560
           edx.setFocused(0);                             // 0x418557..0x41855b: push 0x0; mov ecx, edx; call sub_4072e0
         }
-        const var_c = this.field_0xb0;                     // 0x418560..0x41856d: lea eax, [esi+0xb0]; mov [ebp-0xc], eax
+        const var_c = this.nameInput;                     // 0x418560..0x41856d: lea eax, [esi+0xb0]; mov [ebp-0xc], eax
         G.data_477994.setFocusedWidget(var_c);                 // 0x418566..0x418570: push eax; ecx = [0x477994]; call sub_4072c0
         var_c.setFocused(1);                             // 0x418575..0x41857a: push 0x1; ecx = [ebp-0xc]; call sub_4072e0
         G.data_477994.playSound(0, 0);                  // 0x41857f..0x418589: push 0; push 0; ecx = [0x477994]; call sub_41d670
@@ -543,7 +543,7 @@ export class CJoinGameScreen {
       //                     [ebp-0x4] = edx; call sub_406f90
       const var_8 = di;
       const var_4 = bx;
-      if (this.field_0x10.handleMouseDown(var_4, var_8) !== 0) {   // 0x4185af..0x4185b1: test eax, eax; jne 0x418600
+      if (this.playerListScrollBar.handleMouseDown(var_4, var_8) !== 0) {   // 0x4185af..0x4185b1: test eax, eax; jne 0x418600
         return 0;                                         // 0x418600: xor eax, eax
       }
       const ecx = var_4;                                  // 0x4185b3: mov ecx, [ebp-0x4]
@@ -560,7 +560,7 @@ export class CJoinGameScreen {
         var_24.field_0xc = 0x54;                          // 0x41862f: mov dword [ebp-0x18], 0x54
         // 0x418636..0x418653: push 0x11; push &rect; push [esi+0x4]; push [0x477894]; push [0x477890]; push [ebp-0x14];
         //                     call [[ebp-0x14]+0x1c] (BltFast; result unused)
-        var_14.bltFast(ro_i32(0x477890), ro_i32(0x477894), this.field_0x4, var_24, 0x11);
+        var_14.bltFast(ro_i32(0x477890), ro_i32(0x477894), this.buttonSurface, var_24, 0x11);
         if (var_10 !== 0) {                               // 0x418656..0x41865a: cmp dword [ebp-0x10], 0x0; je 0x4186fc
           // 0x418660..0x41866d: push 0x10c; call sub_46a378 (operator new); add esp, 4; mov ebx, eax
           let ebx: any = crtOperatorNew(0x10c);
@@ -569,7 +569,7 @@ export class CJoinGameScreen {
             ebx = ebx.initPacket();                        // 0x418673..0x41867a: mov ecx, ebx; call sub_442b70; mov ebx, eax
           }
           if (ebx !== 0) {                                // 0x41867c..0x41867e: test ebx, ebx; je 0x4186fc
-            const cx = lo16s(this.field_0xf8);             // 0x418680: mov cx, word [esi+0xf8] (signed 16-bit test below)
+            const cx = lo16s(this.playerSlotId);             // 0x418680: mov cx, word [esi+0xf8] (signed 16-bit test below)
             if (cx > 0) {                                 // 0x418687..0x41868a: test cx, cx; jle 0x4186b8 (signed 16-bit)
               // 0x41868c: push ecx — leftover slot for sub_442d60 (s2). The upper 16 bits of ecx are whatever
               // sub_442b70 left there; sub_442d60 reads only `movsx eax, word [ebp+0x10]` (@0x442d77), so the low word
@@ -606,7 +606,7 @@ export class CJoinGameScreen {
         G.data_477994.playSound(0, 0);                  // 0x418715..0x41871f: push 0; push 0; ecx = [0x477994]; call sub_41d670
         // 0x418724..0x41872f: mov eax, 1; sub eax, dword [esi+0x27c]; mov word [esi+0x27c], ax
         // (X1: the dword read is a narrow use; only the low word of the result is stored)
-        this.field_0x27c = ((1 - this.field_0x27c) << 16) >> 16;
+        this.isReady = ((1 - this.isReady) << 16) >> 16;
         return 0;                                         // 0x418736: xor eax, eax
       }
       return 0;                                           // 0x418600: xor eax, eax
@@ -619,7 +619,7 @@ export class CJoinGameScreen {
     handleMouseUp(x: any, y: any): any {
       // 0x418748..0x41875a: push 0x1; movzx eax, word [ebp+0xc]; push eax; movzx eax, word [ebp+0x8]; push eax;
       //                     ecx = [ebp-0x4] + 0x10; call sub_406c00
-      return this.field_0x10.dragThumb(lo16u(x), lo16u(y), 1);
+      return this.playerListScrollBar.dragThumb(lo16u(x), lo16u(y), 1);
     }
 
     // Port of sub_418765 — PseudoC-result/sub_418765.c; ghidra fcn.00418765.c; disasm 0x418765
@@ -638,13 +638,13 @@ export class CJoinGameScreen {
         ebx = 0;                                          // 0x41879d: xor ebx, ebx
       }
       // 0x41879f..0x4187a9: cmp ebx, -0x1; je 0x4187ba; ecx = [esi+0xc]; cmp ecx, ebx; je 0x4187ba
-      if (ebx !== -1 && (this.field_0xc | 0) !== ebx) {
+      if (ebx !== -1 && (this.hoveredButton | 0) !== ebx) {
         G.data_477994.playSound(9, 0);                  // 0x4187ab..0x4187b5: push 0; push 9; ecx = [0x477994]; call sub_41d670
       }
-      this.field_0xc = ebx;                                // 0x4187ba: mov [esi+0xc], ebx
+      this.hoveredButton = ebx;                                // 0x4187ba: mov [esi+0xc], ebx
       // 0x4187bd..0x4187cb: push 0; movzx ecx, word [ebp+0xc]; push ecx; movzx ecx, di; push ecx; lea ecx, [esi+0x10];
       //                     call sub_406c00
-      return this.field_0x10.dragThumb(di, lo16u(y), 0);
+      return this.playerListScrollBar.dragThumb(di, lo16u(y), 0);
     }
 
     // Port of sub_4187d7 — PseudoC-result/sub_4187d7.c (fragmentary: only the 0x418853 case); ghidra fcn.004187d7.c;
@@ -674,23 +674,23 @@ export class CJoinGameScreen {
         }
         case 0x41883c: {                                  // types 4 and 7
           // 0x41883c..0x418845: push [ebp+0x8]; lea ecx, [esi+0xfc]; call sub_444aa0
-          return this.field_0xfc.applyPlayerPacket(packet);          // 0x41884a..0x418850: ret 4 (the message is kept by the list)
+          return this.playerList.applyPlayerPacket(packet);          // 0x41884a..0x418850: ret 4 (the message is kept by the list)
         }
         case 0x418853: {                                  // type 3
           // [ebp-0x8] out-int; UNVERIFIED: stack-uninitialised in the original if sub_443ae4 does not write it
           const var_8 = localRef(0);
           // 0x418853..0x41887d: push &[ebp-0x8]; push &+0x290; push +0x174; push +0x110; push &+0x274; push &+0x278;
           //                     ecx = [ebp+0x8]; call sub_443ae4
-          eax = parseGameSetupPacket(packet, ref(this, 'field_0x278'), ref(this, 'field_0x274'), this.field_0x110, this.field_0x174,
+          eax = parseGameSetupPacket(packet, ref(this, 'field_0x278'), ref(this, 'field_0x274'), this.mapName, this.gameDescription,
             ref(this, 'field_0x290'), var_8);
           if (var_8.get() !== 0) {                        // 0x418882..0x418886: cmp dword [ebp-0x8], 0x0; je 0x418894
-            this.field_0x294 = 1;                          // 0x418888: mov dword [esi+0x294], 0x1
+            this.hostOptionFlag = 1;                          // 0x418888: mov dword [esi+0x294], 0x1
           } else {
-            this.field_0x294 = 0;                          // 0x418894: mov dword [esi+0x294], 0x0
+            this.hostOptionFlag = 0;                          // 0x418894: mov dword [esi+0x294], 0x0
           }
           eax = 0;                                        // 0x41889e: xor eax, eax
-          this.field_0x110[0x31] = 0;                      // 0x4188a0: mov byte [esi+0x141], al (+0x110 + 0x31)
-          this.field_0x174[0xff] = 0;                      // 0x4188a6: mov byte [esi+0x273], al (+0x174 + 0xff)
+          this.mapName[0x31] = 0;                      // 0x4188a0: mov byte [esi+0x141], al (+0x110 + 0x31)
+          this.gameDescription[0xff] = 0;                      // 0x4188a6: mov byte [esi+0x273], al (+0x174 + 0xff)
           break;                                          // 0x4188ac: jmp 0x418af8
         }
         case 0x4188b1: {                                  // type 6
@@ -700,7 +700,7 @@ export class CJoinGameScreen {
           eax = parseKickPlayerMessage(packet, var_14);
           if (eax === 0) break;                           // 0x4188bd..0x4188bf: test eax, eax; je 0x418af8
           // 0x4188c5..0x4188d0: mov cx, word [esi+0xf8]; cmp cx, word [ebp-0x14]; jne 0x418af8
-          if (lo16u(this.field_0xf8) !== lo16u(var_14.get())) break;
+          if (lo16u(this.playerSlotId) !== lo16u(var_14.get())) break;
           // 0x4188d6..0x4188e3: push 0x6c4; call sub_46a378 (operator new); add esp, 4; mov ebx, eax
           ebx = crtOperatorNew(0x6c4);
           zeroInit(ebx, 'CInfoWindow');                   // decision X2: new memory is zero-filled (ctor sub_447a41)
@@ -737,7 +737,7 @@ export class CJoinGameScreen {
               eax = ebx;
             }
             if (ebx !== 0) {                              // 0x41898d..0x41898f: test ebx, ebx; je 0x418a0d
-              const cx = lo16s(this.field_0xf8);           // 0x418991: mov cx, word [esi+0xf8] (signed 16-bit test below)
+              const cx = lo16s(this.playerSlotId);           // 0x418991: mov cx, word [esi+0xf8] (signed 16-bit test below)
               if (cx > 0) {                               // 0x418998..0x41899b: test cx, cx; jle 0x4189c9 (signed 16-bit)
                 // 0x41899d: push ecx — leftover slot for sub_442d60 (s2). The upper 16 bits of ecx are whatever
                 // sub_442b70 left there; sub_442d60 reads only `movsx eax, word [ebp+0x10]` (@0x442d77), so the low
@@ -1028,11 +1028,11 @@ export class CJoinGameScreen {
     // Restore surfaces. __thiscall: ecx = this (@0x418f0c mov ebx, ecx), plain `ret` (0x418f37). No NULL checks on the surfaces.
     /** Restores both lost DirectDraw surfaces and reloads their bitmaps when both succeed. */
     restoreSurfaces(): any {
-      let ecx: any = this.field_0x0;                              // 0x418f0e: mov ecx, [ebx]
+      let ecx: any = this.backgroundSurface;                              // 0x418f0e: mov ecx, [ebx]
       // 0x418f10..0x418f13: push ecx; mov ecx, [ecx]; call [ecx+0x6c] (IDirectDrawSurface::Restore, slot 27)
       let esi: any = ecx.restore();                      // 0x418f16: mov esi, eax
       if (esi === 0) {                                      // 0x418f18..0x418f1a: test esi, esi; jne 0x418f32
-        ecx = this.field_0x4;                                // 0x418f1c: mov ecx, [ebx+0x4]
+        ecx = this.buttonSurface;                                // 0x418f1c: mov ecx, [ebx+0x4]
         esi = ecx.restore();                        // 0x418f1f..0x418f25: push ecx; mov ecx, [ecx]; call [ecx+0x6c]; mov esi, eax
         if (esi === 0) {                                    // 0x418f27..0x418f29: test esi, esi; jne 0x418f32
           this.loadScreenSurfaces();                                  // 0x418f2b..0x418f2d: mov ecx, ebx; call sub_417b13
@@ -1046,7 +1046,7 @@ export class CJoinGameScreen {
     // §4: the nested wrapper object; its CList is field_0x0, decision X5).
     /** Returns the embedded player list object (+0xfc). */
     getPlayerSlotList(): any {
-      return this.field_0xfc;                              // 0x41f167..0x41f16a: mov eax, [ebp-0x4]; add eax, 0xfc
+      return this.playerList;                              // 0x41f167..0x41f16a: mov eax, [ebp-0x4]; add eax, 0xfc
     }
 
     // Port of sub_417ac0 — PseudoC-result/sub_417ac0.c; ghidra fcn.00417ac0.c; disasm 0x417ac0

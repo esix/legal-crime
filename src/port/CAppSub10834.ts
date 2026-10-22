@@ -17,7 +17,7 @@ export class CAppSub10834 {
     // Ctor. __fastcall (ecx = this), plain ret. Returns this.
     /** Constructor: initializes the message history list; returns this. */
     initMessageHistory(): any {
-      this.field_0x0.initList();          // 0x4641bb..0x4641be: mov ecx, [ebp-4]; call sub_41f2b0 (CList init at +0)
+      this.entries.initList();          // 0x4641bb..0x4641be: mov ecx, [ebp-4]; call sub_41f2b0 (CList init at +0)
       return this;                         // 0x4641c3: mov eax, [ebp-4]
     }
 
@@ -25,17 +25,17 @@ export class CAppSub10834 {
     // Dtor. __fastcall (ecx = this), plain ret. Pops every item (deleting dtor on each), then CList destroy.
     /** Destructor: deletes every history entry, then destroys the list. */
     destroyMessageHistory(): any {
-      let ebx: any = this.field_0x0.navigate(0x4); // 0x4641d7..0x4641e0: push 4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
+      let ebx: any = this.entries.navigate(0x4); // 0x4641d7..0x4641e0: push 4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
       if (ebx !== 0) {                      // 0x4641e2..0x4641e4: test ebx, ebx; je 0x464208
         do {
-          this.field_0x0.removeCurrent();        // 0x4641e6..0x4641e8: mov ecx, esi; call sub_41f670
+          this.entries.removeCurrent();        // 0x4641e6..0x4641e8: mov ecx, esi; call sub_41f670
           if (ebx !== 0) {                  // 0x4641ed..0x4641ef: test ebx, ebx; je 0x4641f9
             ebx.destroy(0x1);      // 0x4641f1..0x4641f7: push 1; mov ecx, ebx; call [vt+0] (deleting dtor)
           }
-          ebx = this.field_0x0.navigate(0x4); // 0x4641f9..0x464202: push 4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
+          ebx = this.entries.navigate(0x4); // 0x4641f9..0x464202: push 4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
         } while (ebx !== 0);                // 0x464204..0x464206: test ebx, ebx; jne 0x4641e6
       }
-      this.field_0x0.destroyList();            // 0x464208..0x46420a: mov ecx, esi; call sub_41f2c7
+      this.entries.destroyList();            // 0x464208..0x46420a: mov ecx, esi; call sub_41f2c7
       return; // eax not set: original returns caller's stale eax (sub_41f2c7 returns "none")
     }
 
@@ -60,7 +60,7 @@ export class CAppSub10834 {
       }
       if (ebx !== 0) {                      // 0x464250..0x464252: test ebx, ebx; je 0x464271
         // 0x464254..0x46425a: push ebx; push 8; mov ecx, [ebp-4]; call sub_41f3e0
-        eax = this.field_0x0.insertItem(0x8, ebx);
+        eax = this.entries.insertItem(0x8, ebx);
         if ((eax & 0xffff) !== 0x1) {       // 0x46425f..0x464263: cmp ax, 1; je 0x464271
           if (ebx !== 0) {                  // 0x464265..0x464267: test ebx, ebx; je 0x464271
             eax = ebx.destroy(0x1); // 0x464269..0x46426f: push 1; mov ecx, ebx; call [vt+0] (deleting dtor)
@@ -75,7 +75,7 @@ export class CAppSub10834 {
     // Returns 1 if an item matches (sub_4643e0 == sub_4191a0, 16-bit sub_464400 == sub_4643a0, equal strings), else 0.
     /** Returns 1 if a history entry matches the message's id, sequence and text, else 0. */
     isDuplicateMessage(message: any): any {
-      let ebx: any = this.field_0x0.navigate(0x4); // 0x46428b..0x464294: push 4; mov ecx, edi; call sub_41f3c2; mov ebx, eax
+      let ebx: any = this.entries.navigate(0x4); // 0x46428b..0x464294: push 4; mov ecx, edi; call sub_41f3c2; mov ebx, eax
       // 0x464296..0x464298: test ebx, ebx; jne 0x4642a3
       while (ebx !== 0) {
         // 0x4642a3..0x4642b5: mov ecx, ebx; call sub_4643e0; push eax; mov ecx, esi; call sub_4191a0; mov edx, eax;
@@ -97,7 +97,7 @@ export class CAppSub10834 {
             }
           }
         }
-        ebx = this.field_0x0.navigate(0x5); // 0x4642f6..0x4642ff: push 5; mov ecx, edi; call sub_41f3c2; mov ebx, eax
+        ebx = this.entries.navigate(0x5); // 0x4642f6..0x4642ff: push 5; mov ecx, edi; call sub_41f3c2; mov ebx, eax
         // 0x464301..0x464305: test ebx, ebx; jne 0x4642a3; jmp 0x46429a
       }
       return 0;                             // 0x46429a..0x4642a0: xor eax, eax; ret 4
@@ -108,7 +108,7 @@ export class CAppSub10834 {
     // (signed compare). Every return has eax = the last sub_41f3c2 result (0).
     /** Deletes history entries older than 600000 ms. */
     expireOldEntries(): any {
-      let ebx: any = this.field_0x0.navigate(0x4); // 0x46430e..0x464317: push 4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
+      let ebx: any = this.entries.navigate(0x4); // 0x46430e..0x464317: push 4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
       let eax: any = ebx;
       // 0x464319..0x46431b: test ebx, ebx; jne 0x464343
       while (ebx !== 0) {
@@ -118,14 +118,14 @@ export class CAppSub10834 {
         const ecx = (ebx.getHistoryTimestamp() + 0x927c0) | 0; // 0x464350: lea ecx, [eax+0x927c0]
         // 0x464356..0x464359: pop eax; cmp eax, ecx; jg 0x464321 (signed)
         if ((t | 0) > ecx) {
-          this.field_0x0.removeCurrent();        // 0x464321..0x464323: mov ecx, esi; call sub_41f670
+          this.entries.removeCurrent();        // 0x464321..0x464323: mov ecx, esi; call sub_41f670
           if (ebx !== 0) {                  // 0x464328..0x46432a: test ebx, ebx; je 0x464334
             ebx.destroy(0x1);      // 0x46432c..0x464332: push 1; mov ecx, ebx; call [vt+0] (deleting dtor)
           }
-          ebx = this.field_0x0.navigate(0x4); // 0x464334..0x46433d: push 4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
+          ebx = this.entries.navigate(0x4); // 0x464334..0x46433d: push 4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
           eax = ebx;
         } else {
-          ebx = this.field_0x0.navigate(0x5); // 0x46435b..0x464364: push 5; mov ecx, esi; call sub_41f3c2; mov ebx, eax
+          ebx = this.entries.navigate(0x5); // 0x46435b..0x464364: push 5; mov ecx, esi; call sub_41f3c2; mov ebx, eax
           eax = ebx;
           // 0x464366: jmp 0x46433f
         }

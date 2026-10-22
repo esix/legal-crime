@@ -18,11 +18,11 @@ export class CCommand_Id42 extends CCommand {
     onTimerEvent(eventCode: any): any {
       // 0x429666..0x429675: push dword [[ebx+0x18]] (int16 element, widened push; callee reads word);
       //                     [ebp-4] = &this->+0x08; ecx = world; call [vt+4]
-      const esi = this.field_0x8.getObjectById(this.field_0x18[0]);
+      const esi = this.world.getObjectById(this.targetIds[0]);
       if (esi) {                                                    // 0x429678..0x42967c: test esi, esi; je 0x429760
         const edi = ro_u32(0x48382c);                               // 0x429682: mov edi, dword [0x48382c] (read-only global)
-        this.field_0x8.invokeNotifyCallback(esi, 0x1000);                    // 0x429688..0x429693: push 0x1000; push esi; ecx = *[ebp-4]; call sub_43b271
-        if (this.field_0x8.getLocalPlayer() === esi) {                   // 0x429698..0x4296a4: ecx = *[ebp-4]; call sub_43c184; cmp eax, esi; jne 0x4296f0
+        this.world.invokeNotifyCallback(esi, 0x1000);                    // 0x429688..0x429693: push 0x1000; push esi; ecx = *[ebp-4]; call sub_43b271
+        if (this.world.getLocalPlayer() === esi) {                   // 0x429698..0x4296a4: ecx = *[ebp-4]; call sub_43c184; cmp eax, esi; jne 0x4296f0
           postGameMessage(2, edi, G.data_4a0cc0.getString(0x19, 5));   // 0x4296a6..0x4296b8: push 5; push 0x19; ecx = 0x4a0cc0; call sub_467000; push eax; push edi; push 2; call sub_408a70
           postGameMessage(2, edi, G.data_4a0cc0.getString(0x19, 6));   // 0x4296bd..0x4296cf: same with string 6
           postGameMessage(2, edi, G.data_4a0cc0.getString(0x19, 7));   // 0x4296d4..0x4296e6: same with string 7
@@ -47,7 +47,7 @@ export class CCommand_Id42 extends CCommand {
           postGameMessage(5, edi, var_104);                              // 0x429745..0x42974f: push buf; push edi; push 5; call sub_408a70
           // 0x429754: add esp, 0x30
         }
-        this.field_0x8.removePlayerAndCheckVictory(esi);                            // 0x429757..0x42975b: push esi; ecx = [ebx+8]; call sub_43b711
+        this.world.removePlayerAndCheckVictory(esi);                            // 0x429757..0x42975b: push esi; ecx = [ebx+8]; call sub_43b711
       }
       this.finishCommand();                                      // 0x429760..0x429764: ecx = ebx; call [vt+0x88]
       return 1;                                                     // 0x42976a: mov eax, 1
@@ -80,7 +80,7 @@ export class CCommand_Id42 extends CCommand {
       setClass(this, CCommand_Id42);                // 0x429630: mov dword [ebx], 0x483f74
       CCommand.prototype.allocArgLists.call(this, 0, 1, 0);              // 0x429636..0x42963e: push 0; push 1; push 0; ecx = this (AllocBuffers n14=0, n18=1, n1c=0)
       const ax = targetObj.getObjectId();      // 0x429643..0x429648: ecx = [ebp+0xc]; call [vt+8] (GetId16, returns ax)
-      this.field_0x18[0] = (ax << 16) >> 16;  // 0x42964b..0x42964e: mov word [[ebx+0x18]], ax (int16 element)
+      this.targetIds[0] = (ax << 16) >> 16;  // 0x42964b..0x42964e: mov word [[ebx+0x18]], ax (int16 element)
       return this;                            // 0x429651: mov eax, ebx
     }
 

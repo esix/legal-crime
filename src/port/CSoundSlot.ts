@@ -38,9 +38,9 @@ export class CSoundSlot {
     // CSoundSlot ctor (vector-ctor callback, pushed @0x419347). ecx = this, plain `ret`. Returns this.
     /** Constructor: clears the wave path and nulls the format block and sound buffer; returns this. */
     initSoundSlot(): any {
-        this.field_0x0[0] = 0;                    // 0x408555: mov byte [edx], 0
-        this.field_0x100 = 0;                     // 0x408558..0x40855a: xor eax,eax; mov [edx+0x100], eax
-        this.field_0x104 = 0;                     // 0x408560: mov [edx+0x104], eax
+        this.wavePath[0] = 0;                    // 0x408555: mov byte [edx], 0
+        this.waveFormat = 0;                     // 0x408558..0x40855a: xor eax,eax; mov [edx+0x100], eax
+        this.soundBuffer = 0;                     // 0x408560: mov [edx+0x104], eax
         return this;                              // 0x408566: mov eax, edx
     }
 
@@ -50,16 +50,16 @@ export class CSoundSlot {
     /** Stops and releases the DirectSound buffer and frees the WAVEFORMATEX block. */
     releaseSound(): any {
         this.stopSound();                         // 0x408576..0x408578: mov ecx,ebx; call sub_408a40
-        let eax: any = this.field_0x104;               // 0x40857d: mov eax, [ebx+0x104]
+        let eax: any = this.soundBuffer;               // 0x40857d: mov eax, [ebx+0x104]
         if (eax) {                               // 0x408583..0x408585: test eax,eax; je 0x40858d
             eax.release();                // 0x408587..0x40858a: push eax; call [vtbl+0x8] (IDirectSoundBuffer::Release)
         }
         eax = 0;                                 // 0x40858d: xor eax, eax
-        this.field_0x104 = eax;                   // 0x40858f: mov [ebx+0x104], eax
-        const ecx_1 = this.field_0x100;           // 0x408595: mov ecx, [ebx+0x100]
+        this.soundBuffer = eax;                   // 0x40858f: mov [ebx+0x104], eax
+        const ecx_1 = this.waveFormat;           // 0x408595: mov ecx, [ebx+0x100]
         if (ecx_1) {                             // 0x40859b..0x40859d: test ecx,ecx; je 0x4085b0
             eax = GlobalFree(ecx_1);             // 0x40859f..0x4085a0: push ecx; call [0x401ef4] (GlobalFree)
-            this.field_0x100 = 0;                 // 0x4085a6: mov dword [ebx+0x100], 0
+            this.waveFormat = 0;                 // 0x4085a6: mov dword [ebx+0x100], 0
         }
         return eax;                              // 0x4085b0..0x4085b2: eax = 0 or GlobalFree's result
     }
@@ -69,16 +69,16 @@ export class CSoundSlot {
     /** Duplicate of releaseSound: stops/releases the buffer and frees the format block. */
     unloadSound(): any {
         this.stopSound();                         // 0x4085b9..0x4085bb: mov ecx,ebx; call sub_408a40
-        let eax: any = this.field_0x104;               // 0x4085c0: mov eax, [ebx+0x104]
+        let eax: any = this.soundBuffer;               // 0x4085c0: mov eax, [ebx+0x104]
         if (eax) {                               // 0x4085c6..0x4085c8: test eax,eax; je 0x4085d0
             eax.release();                // 0x4085ca..0x4085cd: push eax; call [vtbl+0x8] (IDirectSoundBuffer::Release)
         }
         eax = 0;                                 // 0x4085d0: xor eax, eax
-        this.field_0x104 = eax;                   // 0x4085d2: mov [ebx+0x104], eax
-        const ecx_1 = this.field_0x100;           // 0x4085d8: mov ecx, [ebx+0x100]
+        this.soundBuffer = eax;                   // 0x4085d2: mov [ebx+0x104], eax
+        const ecx_1 = this.waveFormat;           // 0x4085d8: mov ecx, [ebx+0x100]
         if (ecx_1) {                             // 0x4085de..0x4085e0: test ecx,ecx; je 0x4085f3
             eax = GlobalFree(ecx_1);             // 0x4085e2..0x4085e3: push ecx; call [0x401ef4] (GlobalFree)
-            this.field_0x100 = 0;                 // 0x4085e9: mov dword [ebx+0x100], 0
+            this.waveFormat = 0;                 // 0x4085e9: mov dword [ebx+0x100], 0
         }
         return eax;                              // 0x4085f3..0x4085f5: eax = 0 or GlobalFree's result
     }
@@ -93,7 +93,7 @@ export class CSoundSlot {
         }
         // 0x408617..0x408625: push [ebp+8]; push 0x4768f8 ("Sound\\%s"); push ebx; call sub_46956c; add esp,0xc.
         // ebx = this = &this->field_0x0 (char[0x100] at offset 0, used as char*): the member array is passed (§12b).
-        sprintf(this.field_0x0, 0x4768f8, fileName);
+        sprintf(this.wavePath, 0x4768f8, fileName);
         const var_2c = localRef(0);              // [ebp-0x2c] wave data HGLOBAL (out, s4 of sub_439fa0)
         const var_20 = localRef(0);              // [ebp-0x20] s2 of sub_439fa0: forwarded @0x43a0db to sub_439cc0, which only takes its slot address (lea [ebp+0x18] @0x439d6d); the pointee is never accessed
         const var_24 = localRef(0);              // [ebp-0x24] data size (out, s1 of sub_439fa0)
@@ -109,14 +109,14 @@ export class CSoundSlot {
         desc.field_0x0 = 0x14;                   // 0x408667: mov dword [ebp-0x1c], 0x14 (dwSize)
         desc.field_0x4 = 0xe2;                   // 0x40866e: mov dword [ebp-0x18], 0xe2 (dwFlags)
         desc.field_0x8 = var_28.get() >>> 0;     // 0x408675..0x408678: mov eax,[ebp-0x28]; mov [ebp-0x14], eax (dwBufferBytes)
-        desc.field_0x10 = this.field_0x100;       // 0x40867b..0x408681: mov eax,[ebx+0x100]; mov [ebp-0xc], eax (lpwfxFormat)
+        desc.field_0x10 = this.waveFormat;       // 0x40867b..0x408681: mov eax,[ebx+0x100]; mov [ebp-0xc], eax (lpwfxFormat)
         // 0x408684: add esp, 0xc
         const var_4 = ref(this, 'field_0x104');   // 0x408689 / 0x40869c: lea eax,[ebx+0x104]; mov [ebp-0x4], eax
         // 0x408687..0x40869f: push 0; push &[ebx+0x104]; push &desc; push ds; call [vtbl+0xc] (IDirectSound::CreateSoundBuffer)
         eax = directSound.createSoundBuffer(desc, var_4, 0);
         if (eax !== 0) {                         // 0x4086a2..0x4086a4: test eax,eax; jne 0x408704
-            GlobalFree(this.field_0x100);         // 0x408704..0x40870a: push [ebx+0x100]; call GlobalFree
-            this.field_0x100 = 0;                 // 0x408710: mov dword [ebx+0x100], 0
+            GlobalFree(this.waveFormat);         // 0x408704..0x40870a: push [ebx+0x100]; call GlobalFree
+            this.waveFormat = 0;                 // 0x408710: mov dword [ebx+0x100], 0
             GlobalFree(var_2c.get());            // 0x40871a..0x40871d: push [ebp-0x2c]; call GlobalFree
             return 3;                            // 0x408723: mov eax, 3; ret 8
         }
@@ -126,8 +126,8 @@ export class CSoundSlot {
         //                     push buf; call [vtbl+0x2c] (IDirectSoundBuffer::Lock)
         eax = buf.lock(0, var_28.get(), var_8, var_28, 0, 0, 0);
         if (eax !== 0) {                         // 0x4086c4..0x4086c6: test eax,eax; jne 0x40872f
-            GlobalFree(this.field_0x100);         // 0x40872f..0x408735: push [ebx+0x100]; call GlobalFree
-            this.field_0x100 = 0;                 // 0x40873b: mov dword [ebx+0x100], 0
+            GlobalFree(this.waveFormat);         // 0x40872f..0x408735: push [ebx+0x100]; call GlobalFree
+            this.waveFormat = 0;                 // 0x40873b: mov dword [ebx+0x100], 0
             GlobalFree(var_2c.get());            // 0x408745..0x408748: push [ebp-0x2c]; call GlobalFree
             return 4;                            // 0x40874e: mov eax, 4; ret 8
         }
@@ -138,8 +138,8 @@ export class CSoundSlot {
         // 0x4086e2..0x4086f4: push 0; push 0; push [ebp-0x28]; push [ebp-0x8]; push buf; call [vtbl+0x4c] (IDirectSoundBuffer::Unlock)
         eax = buf.unlock(var_8.get(), var_28.get(), 0, 0);
         if (eax !== 0) {                         // 0x4086f7..0x4086f9: test eax,eax; jne 0x40875a
-            GlobalFree(this.field_0x100);         // 0x40875a..0x408760: push [ebx+0x100]; call GlobalFree
-            this.field_0x100 = 0;                 // 0x408766: mov dword [ebx+0x100], 0
+            GlobalFree(this.waveFormat);         // 0x40875a..0x408760: push [ebx+0x100]; call GlobalFree
+            this.waveFormat = 0;                 // 0x408766: mov dword [ebx+0x100], 0
             return 5;                            // 0x408770: mov eax, 5; ret 8
         }
         return 0;                                // 0x4086fb: xor eax, eax; ret 8
@@ -153,7 +153,7 @@ export class CSoundSlot {
         // 0x408783: push eax — reserves [ebp-0x4]; its initial value is the caller's stale eax. It is only read
         // (0x4087a2) after GetStatus returned 0, i.e. after GetStatus wrote it, so the initial value never matters.
         const var_4 = localRef(0);               // [ebp-0x4] DWORD status (out of GetStatus)
-        const eax = this.field_0x104;             // 0x408788: mov eax, [ebx+0x104]
+        const eax = this.soundBuffer;             // 0x408788: mov eax, [ebx+0x104]
         let esi: any;
         if (eax === 0) {                         // 0x40878e..0x408790: test eax,eax; je 0x4087ec
             return 1;                            // 0x4087ec: mov eax, 1; ret 4
@@ -166,11 +166,11 @@ export class CSoundSlot {
                 this.setPlayPosition(0);              // 0x4087af..0x4087b3: push 0; mov ecx,ebx; call sub_408980
             }
             if (loop !== 0) {                      // 0x4087b8..0x4087bc: cmp [ebp+8],0; je 0x4087d4
-                const ecx_3 = this.field_0x104;   // 0x4087c4: mov ecx, [ebx+0x104]
+                const ecx_3 = this.soundBuffer;   // 0x4087c4: mov ecx, [ebx+0x104]
                 // 0x4087be..0x4087cd: push 1; push 0; push 0; push ecx; call [vtbl+0x30] (IDirectSoundBuffer::Play)
                 esi = ecx_3.play(0, 0, 1); // 0x4087d0: mov esi, eax
             } else {
-                const ecx_5 = this.field_0x104;   // 0x4087da: mov ecx, [ebx+0x104]
+                const ecx_5 = this.soundBuffer;   // 0x4087da: mov ecx, [ebx+0x104]
                 // 0x4087d4..0x4087e3: push 0; push 0; push 0; push ecx; call [vtbl+0x30] (IDirectSoundBuffer::Play)
                 esi = ecx_5.play(0, 0, 0); // 0x4087e6: mov esi, eax
             }
@@ -188,7 +188,7 @@ export class CSoundSlot {
     // SetCurrentPosition(pos). ecx = this, s0 = position; `ret 4`. eax = 0 (no buffer) or the HRESULT.
     /** Sets the buffer's current play position; returns the HRESULT or 0 when no buffer. */
     setPlayPosition(position: any): any {
-        let eax: any = this.field_0x104;               // 0x408986: mov eax, [ebx+0x104]
+        let eax: any = this.soundBuffer;               // 0x408986: mov eax, [ebx+0x104]
         if (eax) {                               // 0x40898c..0x40898e: test eax,eax; je 0x408999
             // 0x408990..0x408996: push [ebp+8]; push eax; call [vtbl+0x34] (IDirectSoundBuffer::SetCurrentPosition)
             eax = eax.setCurrentPosition(position);
@@ -202,7 +202,7 @@ export class CSoundSlot {
     /** Maps volume level 0..14 to a DirectSound attenuation and applies it to the buffer. */
     setVolumeLevel(level: any): any {
         let esi: any = 0;                             // 0x4089a8: xor esi, esi
-        if (this.field_0x104 === esi) {           // 0x4089aa..0x4089b0: cmp [edi+0x104], esi; je 0x408a39
+        if (this.soundBuffer === esi) {           // 0x4089aa..0x4089b0: cmp [edi+0x104], esi; je 0x408a39
             return; // eax not set: original returns caller's stale eax
         }
         if (!((level >>> 0) > 0xe)) {              // 0x4089b9..0x4089bc: cmp ebx, 0xe; ja 0x408a2c
@@ -228,7 +228,7 @@ export class CSoundSlot {
                 default: throw new Error('sub_4089a0: unreachable jump-table target');
             }
         }
-        const ecx_1 = this.field_0x104;           // 0x408a2d: mov ecx, [edi+0x104]
+        const ecx_1 = this.soundBuffer;           // 0x408a2d: mov ecx, [edi+0x104]
         // 0x408a2c..0x408a36: push esi; push ecx; call [vtbl+0x3c] (IDirectSoundBuffer::SetVolume)
         ecx_1.setVolume(esi);
         // UNVERIFIED: on this path the original's eax is SetVolume's HRESULT; _abi.json says returns "none".
@@ -239,7 +239,7 @@ export class CSoundSlot {
     // Stop. ecx = this, plain `ret`. eax = 0 (no buffer) or the HRESULT.
     /** Stops the sound buffer if present; returns the HRESULT or 0. */
     stopSound(): any {
-        let eax: any = this.field_0x104;               // 0x408a46: mov eax, [ebx+0x104]
+        let eax: any = this.soundBuffer;               // 0x408a46: mov eax, [ebx+0x104]
         if (eax) {                               // 0x408a4c..0x408a4e: test eax,eax; je 0x408a56
             eax = eax.stop();         // 0x408a50..0x408a53: push eax; call [vtbl+0x48] (IDirectSoundBuffer::Stop)
         }
@@ -434,16 +434,16 @@ export class CSoundSlot {
         if (directSound === 0) {                          // 0x408819..0x40881d: cmp [ebp+8],0; jne 0x40882b
             return 1;                            // 0x40881f: mov eax, 1; ret 4
         }
-        if (this.field_0x0[0] === 0) {            // 0x40882b..0x40882e: cmp byte [ebx],0; je 0x4088f8
+        if (this.wavePath[0] === 0) {            // 0x40882b..0x40882e: cmp byte [ebx],0; je 0x4088f8
             return 0;                            // 0x4088f8: xor eax, eax; ret 4
         }
-        if (this.field_0x104 === 0) {             // 0x408834..0x40883b: cmp dword [ebx+0x104],0; je 0x4088f8
+        if (this.soundBuffer === 0) {             // 0x408834..0x40883b: cmp dword [ebx+0x104],0; je 0x4088f8
             return 0;                            // 0x4088f8: xor eax, eax; ret 4
         }
-        let eax: any = this.field_0x100;               // 0x408841: mov eax, [ebx+0x100]
+        let eax: any = this.waveFormat;               // 0x408841: mov eax, [ebx+0x100]
         if (eax) {                               // 0x408847..0x408849: test eax,eax; je 0x40885c
             GlobalFree(eax);                     // 0x40884b..0x40884c: push eax; call [0x401ef4] (GlobalFree)
-            this.field_0x100 = 0;                 // 0x408852: mov dword [ebx+0x100], 0
+            this.waveFormat = 0;                 // 0x408852: mov dword [ebx+0x100], 0
         }
         const var_1c = localRef(0);              // [ebp-0x1c] wave data HGLOBAL (out, s4 of sub_439fa0)
         const var_10 = localRef(0);              // [ebp-0x10] s2 of sub_439fa0: forwarded @0x43a0db to sub_439cc0, which only takes its slot address (lea [ebp+0x18] @0x439d6d); the pointee is never accessed
@@ -460,8 +460,8 @@ export class CSoundSlot {
         // 0x408896..0x40889c: push ecx; call [vtbl+0x50] (IDirectSoundBuffer::Restore)
         eax = buf.restore();
         if (eax !== 0) {                         // 0x40889f..0x4088a1: test eax,eax; jne 0x408901
-            GlobalFree(this.field_0x100);         // 0x408901..0x408907: push [ebx+0x100]; call GlobalFree
-            this.field_0x100 = 0;                 // 0x40890d: mov dword [ebx+0x100], 0
+            GlobalFree(this.waveFormat);         // 0x408901..0x408907: push [ebx+0x100]; call GlobalFree
+            this.waveFormat = 0;                 // 0x40890d: mov dword [ebx+0x100], 0
             GlobalFree(var_1c.get());            // 0x408917..0x40891a: push [ebp-0x1c]; call GlobalFree
             return 3;                            // 0x408920: mov eax, 3; ret 4
         }
@@ -471,8 +471,8 @@ export class CSoundSlot {
         //                     push buf; call [vtbl+0x2c] (IDirectSoundBuffer::Lock)
         eax = buf.lock(0, var_14.get(), var_c, var_14, 0, 0, 0);
         if (eax !== 0) {                         // 0x4088c1..0x4088c3: test eax,eax; jne 0x40892c
-            GlobalFree(this.field_0x100);         // 0x40892c..0x408932: push [ebx+0x100]; call GlobalFree
-            this.field_0x100 = 0;                 // 0x408938: mov dword [ebx+0x100], 0
+            GlobalFree(this.waveFormat);         // 0x40892c..0x408932: push [ebx+0x100]; call GlobalFree
+            this.waveFormat = 0;                 // 0x408938: mov dword [ebx+0x100], 0
             GlobalFree(var_1c.get());            // 0x408942..0x408945: push [ebp-0x1c]; call GlobalFree
             return 4;                            // 0x40894b: mov eax, 4; ret 4
         }
@@ -484,8 +484,8 @@ export class CSoundSlot {
         // 0x4088df..0x4088f1: push 0; push 0; push [ebp-0x14]; push [ebp-0xc]; push buf; call [vtbl+0x4c] (IDirectSoundBuffer::Unlock)
         eax = buf.unlock(var_c.get(), var_14.get(), 0, 0);
         if (eax !== 0) {                         // 0x4088f4..0x4088f6: test eax,eax; jne 0x408957
-            GlobalFree(this.field_0x100);         // 0x408957..0x40895d: push [ebx+0x100]; call GlobalFree
-            this.field_0x100 = 0;                 // 0x408963: mov dword [ebx+0x100], 0
+            GlobalFree(this.waveFormat);         // 0x408957..0x40895d: push [ebx+0x100]; call GlobalFree
+            this.waveFormat = 0;                 // 0x408963: mov dword [ebx+0x100], 0
             return 5;                            // 0x40896d: mov eax, 5; ret 4
         }
         return 0;                                // 0x4088f8: xor eax, eax; ret 4

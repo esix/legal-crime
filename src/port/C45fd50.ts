@@ -30,8 +30,8 @@ export class C45fd50 {
     // the same with slot +0x1cc != 0. Phase 2 places the local player (sub_43c184) on each range as a bar length.
     /** Computes the local player's rank bar lengths relative to all players' min/max stats. */
     initGameRank(world: any): any {
-      this.field_0x0 = 0;                               // 0x45fd5f: mov dword [eax], 0x0
-      this.field_0x4 = -1;                              // 0x45fd65: mov dword [eax+0x4], 0xffffffff
+      this.surface = 0;                               // 0x45fd5f: mov dword [eax], 0x0
+      this.hoveredButton = -1;                              // 0x45fd65: mov dword [eax+0x4], 0xffffffff
       // Local int32 pairs at [ebp-0x58..ebp-0x31]: mm[k] = dword [ebp-0x58 + 4*k], k = 0..9.
       // Pair i = (min mm[2i], max mm[2i+1]). Int32Array stores truncate to int32 like the dword stores.
       const mm = new Int32Array(10);
@@ -39,7 +39,7 @@ export class C45fd50 {
       let edx: any = 1;                                        // index into mm of [edx]
       let ecx: any = 0;                                        // index into this.field_0x8 of [ecx]
       do {
-        this.field_0x8[ecx] = 0x78;                     // 0x45ff76: mov dword [ecx], 0x78
+        this.rankBarLengths[ecx] = 0x78;                     // 0x45ff76: mov dword [ecx], 0x78
         mm[edx - 1] = 0x7fffffff;                         // 0x45ff7c: mov dword [edx-0x4], 0x7fffffff (min)
         mm[edx] = 0x80000000 | 0;                         // 0x45ff83: mov dword [edx], 0x80000000 (max)
         edx = edx + 2;                                    // 0x45ff89: add edx, 0x8
@@ -167,7 +167,7 @@ export class C45fd50 {
               // 0x45fe3c: call sub_469efb (ST0 → int32, truncating)
               ecx = crtFtol(div(mul(sub(fromInt32(var_70), fromInt32(mm[0])), fromDouble(var_18)), fromInt32(var_28)));
               // 0x45fe41..0x45fe49: mov ecx, eax; pop eax; sub eax, ecx; ecx = [ebp-0xc]; mov [ecx], eax
-              this.field_0x8[0] = (var_2c - ecx) | 0;
+              this.rankBarLengths[0] = (var_2c - ecx) | 0;
               break;                                      // 0x45fe4b: jmp 0x45ff35
             }
             case 1: {
@@ -177,7 +177,7 @@ export class C45fd50 {
               // 0x45fe6b: call sub_469efb (ST0 → int32, truncating)
               ecx = crtFtol(div(mul(sub(fromInt32(var_70), fromInt32(mm[2])), fromDouble(var_18)), fromInt32(var_28)));
               // 0x45fe70..0x45fe78: mov ecx, eax; pop eax; sub eax, ecx; ecx = [ebp-0x10]; mov [ecx], eax
-              this.field_0x8[1] = (var_2c - ecx) | 0;
+              this.rankBarLengths[1] = (var_2c - ecx) | 0;
               break;                                      // 0x45fe7a: jmp 0x45ff35
             }
             case 2: {
@@ -200,7 +200,7 @@ export class C45fd50 {
               //                     idiv dword [ebp-0x28] (signed, truncating; [ebp-0x28] > 0 here)
               ecx = idiv32(Math.imul((edi - mm[4]) | 0, var_2c), var_28, 0x45feae);
               // 0x45feb1..0x45feb9: mov ecx, eax; pop eax; sub eax, ecx; ecx = [ebp-0x1c]; mov [ecx], eax
-              this.field_0x8[2] = (var_2c - ecx) | 0;
+              this.rankBarLengths[2] = (var_2c - ecx) | 0;
               break;                                      // 0x45febb: jmp 0x45ff35
             }
             case 3: {
@@ -223,7 +223,7 @@ export class C45fd50 {
               // 0x45fedd..0x45feeb: push [ebp-0x2c] (save); eax = edi - [ebp-0x40]; imul eax, [ebp-0x2c]; cdq; idiv [ebp-0x28]
               ecx = idiv32(Math.imul((edi - mm[6]) | 0, var_2c), var_28, 0x45feeb);
               // 0x45feee..0x45fef6: mov ecx, eax; pop eax; sub eax, ecx; ecx = [ebp-0x20]; mov [ecx], eax
-              this.field_0x8[3] = (var_2c - ecx) | 0;
+              this.rankBarLengths[3] = (var_2c - ecx) | 0;
               break;                                      // 0x45fef8: jmp 0x45ff35
             }
             case 4: {
@@ -246,18 +246,18 @@ export class C45fd50 {
               // 0x45ff1a..0x45ff28: push [ebp-0x2c] (save); eax = edi - [ebp-0x38]; imul eax, [ebp-0x2c]; cdq; idiv [ebp-0x28]
               ecx = idiv32(Math.imul((edi - mm[8]) | 0, var_2c), var_28, 0x45ff28);
               // 0x45ff2b..0x45ff33: mov ecx, eax; pop eax; sub eax, ecx; ecx = [ebp-0x24]; mov [ecx], eax
-              this.field_0x8[4] = (var_2c - ecx) | 0;
+              this.rankBarLengths[4] = (var_2c - ecx) | 0;
               break;
             }
           }
         }
         // 0x45ff35..0x45ff41: eax = [ebp-0x8] + [ebp-0xc] (&field_0x8[i]); cmp dword [eax], 0; jns 0x45ff43; mov [eax], 0
-        if ((this.field_0x8[var_8] | 0) < 0) {
-          this.field_0x8[var_8] = 0;
+        if ((this.rankBarLengths[var_8] | 0) < 0) {
+          this.rankBarLengths[var_8] = 0;
         }
         // 0x45ff43..0x45ff53: eax = [ebp-0x8] + [ebp-0xc]; cmp [eax], [ebp-0x2c]; jle 0x45ff55 (signed); mov [eax], [ebp-0x2c]
-        if ((this.field_0x8[var_8] | 0) > var_2c) {
-          this.field_0x8[var_8] = var_2c;
+        if ((this.rankBarLengths[var_8] | 0) > var_2c) {
+          this.rankBarLengths[var_8] = var_2c;
         }
         var_8 = var_8 + 1;                                // 0x45ff55: add dword [ebp-0x8], 0x4
         var_4 = var_4 + 2;                                // 0x45ff59: add dword [ebp-0x4], 0x8
@@ -270,11 +270,11 @@ export class C45fd50 {
     // Cleanup. __thiscall: ecx = this (@0x4601c9), plain `ret` (0x4601df). Releases the surface.
     /** Releases the GameRank.bmp surface. */
     releaseSurface(): any {
-      let eax: any = this.field_0x0;                            // 0x4601cb: mov eax, [ebx]
+      let eax: any = this.surface;                            // 0x4601cb: mov eax, [ebx]
       if (eax !== 0) {                                    // 0x4601cd..0x4601cf: test eax, eax; je 0x4601dd
         // 0x4601d1..0x4601d4: push eax; mov eax, [eax]; call [eax+0x8] (IUnknown::Release)
         eax = eax.release();
-        this.field_0x0 = 0;                                // 0x4601d7: mov dword [ebx], 0x0
+        this.surface = 0;                                // 0x4601d7: mov dword [ebx], 0x0
       }
       return eax;                                         // 0x4601dd..0x4601df: eax = 0 or the Release result
     }
@@ -302,7 +302,7 @@ export class C45fd50 {
       // The caller pushes 4 slots (_abi.json params s0..s3); sub_407830 reads only [ebp+0x8] and [ebp+0xc]
       // (0x40783a, 0x407899/0x40789c). All pushed values are passed literally (§7a).
       const eax = ddLoadBitmap(G.data_477994.getDirectDraw(), 0x48e550, 0, 0);
-      this.field_0x0 = eax;                                // 0x460234: mov [ebx], eax
+      this.surface = eax;                                // 0x460234: mov [ebx], eax
       if (eax === 0) {                                    // 0x460236..0x460238: test eax, eax; jne 0x460258
         // 0x46023a..0x460241: push 0; push 0x48e562 ("Couldn't load surface", _globals.md); call sub_437280
         appendErrorLog(0x48e562, 0);
@@ -311,9 +311,9 @@ export class C45fd50 {
         return 0;                                         // 0x460251: xor eax, eax
       }
       // 0x460258..0x460269: push 0x1a5; push 0xef; push dword [ebx]; call sub_407d14; add esp, 0xc
-      const eax_1 = getSurfacePixel(this.field_0x0, 0xef, 0x1a5);
+      const eax_1 = getSurfacePixel(this.surface, 0xef, 0x1a5);
       // 0x46026c..0x46026f: push eax; push dword [ebx]; call sub_407ce7
-      ddSetColorKey(this.field_0x0, eax_1);
+      ddSetColorKey(this.surface, eax_1);
       var_8.destructDib();                                  // 0x460274..0x460277: lea ecx, [ebp-0x8]; call sub_407d73 (CDib dtor)
       // 0x46027c: add esp, 0x8
       return 1;                                           // 0x46027f: mov eax, 0x1
@@ -335,13 +335,13 @@ export class C45fd50 {
       if (ebx === 0) {                                    // 0x4602be..0x4602c0: test ebx, ebx; je 0x46038a
         return ebx;                                       // 0x46038a: eax = ebx = 0
       }
-      if (this.field_0x0 === 0) {                          // 0x4602c6..0x4602c8: cmp dword [edi], ecx(0); je 0x46038a
+      if (this.surface === 0) {                          // 0x4602c6..0x4602c8: cmp dword [edi], ecx(0); je 0x46038a
         return ebx;                                       // 0x46038a: eax still = sub_41ab62 result (ebx)
       }
       let esi: any;
       for (;;) {
         // 0x4602ce: push 0; push &rect; push dword [edi]; push 0x64; push 0x64; push ebx; call [[ebx]+0x1c] (BltFast)
-        esi = ebx.bltFast(0x64, 0x64, this.field_0x0, var_14, 0);   // 0x4602e0: mov esi, eax
+        esi = ebx.bltFast(0x64, 0x64, this.surface, var_14, 0);   // 0x4602e0: mov esi, eax
         if (esi === 0) break;                             // 0x4602e2..0x4602e4: test esi, esi; je 0x460301
         // 0x4602e6..0x4602ec: cmp esi, 0x887601c2 (DDERR_SURFACELOST); jne 0x460391
         if ((esi | 0) === (0x887601c2 | 0)) {
@@ -353,13 +353,13 @@ export class C45fd50 {
       }
       // 0x460301
       let eax: any;
-      if (this.field_0x4 === 0) {                          // 0x460301..0x460305: cmp dword [edi+0x4], 0x0; jne 0x46033b
+      if (this.hoveredButton === 0) {                          // 0x460301..0x460305: cmp dword [edi+0x4], 0x0; jne 0x46033b
         var_14.field_0x0 = 0;                             // 0x460307: mov dword [ebp-0x14], 0x0
         var_14.field_0x4 = 0x190;                         // 0x46030e: mov dword [ebp-0x10], 0x190
         var_14.field_0x8 = 0x64;                          // 0x460315: mov dword [ebp-0xc], 0x64
         var_14.field_0xc = 0x1a9;                         // 0x46031c: mov dword [ebp-0x8], 0x1a9
         // 0x460323..0x460338: push 0x10; push &rect; push dword [edi]; push 0x1d4; push 0x15e; push ebx; call [[ebx]+0x1c]
-        eax = ebx.bltFast(0x15e, 0x1d4, this.field_0x0, var_14, 0x10);
+        eax = ebx.bltFast(0x15e, 0x1d4, this.surface, var_14, 0x10);
       }
       // 0x46033b
       var_14.field_0x0 = 0x64;                            // 0x46033b: mov dword [ebp-0x14], 0x64
@@ -371,7 +371,7 @@ export class C45fd50 {
       do {
         // 0x460362..0x460378: push 0x11; push &rect; push dword [edi]; ecx = [esi+0x4] + dword [[ebp-0x4]]; push ecx;
         //                     push dword [esi]; push ebx; call [[ebx]+0x1c] (BltFast)
-        eax = ebx.bltFast(ro_i32(esi_1), (ro_i32(esi_1 + 0x4) + this.field_0x8[var_4]) | 0, this.field_0x0, var_14, 0x11);
+        eax = ebx.bltFast(ro_i32(esi_1), (ro_i32(esi_1 + 0x4) + this.rankBarLengths[var_4]) | 0, this.surface, var_14, 0x11);
         esi_1 = esi_1 + 0x10;                             // 0x46037b: add esi, 0x10
         var_4 = var_4 + 1;                                // 0x46037e: add dword [ebp-0x4], 0x4
       } while (ult(esi_1, 0x48e53c));                     // 0x460382..0x460388: cmp esi, 0x48e53c; jb 0x460362
@@ -383,18 +383,18 @@ export class C45fd50 {
     /** Updates the hover state over the close box, playing a sound when entering it. */
     handleMouseMove(x: any, y: any): any {
       // 0x4603f6: lea eax, [edx+0x4]
-      const ebx = this.field_0x4;                          // 0x4603f9: mov ebx, [eax]
-      this.field_0x4 = -1;                                 // 0x4603fb: mov dword [eax], 0xffffffff
+      const ebx = this.hoveredButton;                          // 0x4603f9: mov ebx, [eax]
+      this.hoveredButton = -1;                                 // 0x4603fb: mov dword [eax], 0xffffffff
       let ecx: any = lo16u(y);                                // 0x460401: movzx ecx, word [ebp+0xc]
       // 0x460405..0x460413: cmp ecx, [0x48e4e0]; jle 0x46042f; cmp ecx, [0x48e4e8]; jge 0x46042f (signed)
       if (ecx > ro_i32(0x48e4e0) && ecx < ro_i32(0x48e4e8)) {
         ecx = lo16u(x);                                  // 0x460415: movzx ecx, word [ebp+0x8]
         // 0x460419..0x460427: cmp ecx, [0x48e4dc]; jle 0x46042f; cmp ecx, [0x48e4e4]; jge 0x46042f (signed)
         if (ecx > ro_i32(0x48e4dc) && ecx < ro_i32(0x48e4e4)) {
-          this.field_0x4 = 0;                              // 0x460429: mov dword [eax], 0x0
+          this.hoveredButton = 0;                              // 0x460429: mov dword [eax], 0x0
         }
       }
-      const eax = this.field_0x4;                          // 0x46042f: mov eax, [edx+0x4]
+      const eax = this.hoveredButton;                          // 0x46042f: mov eax, [edx+0x4]
       // 0x460432..0x460439: cmp eax, -0x1; jle 0x46044a (signed); cmp eax, ebx; je 0x46044a
       if ((eax | 0) > -1 && eax !== ebx) {
         // 0x46043b..0x460445: push 0; push 0x9; ecx = [0x477994]; call sub_41d670 (ret 8)
@@ -407,7 +407,7 @@ export class C45fd50 {
     // Restore surfaces. __thiscall: ecx = this (@0x460455), plain `ret` (0x460471).
     /** Restores the screen surface and reloads its bitmap on success. */
     restoreSurface(): any {
-      const ecx = this.field_0x0;                          // 0x460457: mov ecx, [ebx]
+      const ecx = this.surface;                          // 0x460457: mov ecx, [ebx]
       // 0x460459..0x46045c: push ecx; mov ecx, [ecx]; call [ecx+0x6c] (IDirectDrawSurface::Restore; IsLost is +0x60) — no NULL check
       const esi = ecx.restore();                  // 0x46045f: mov esi, eax
       if (esi === 0) {                                    // 0x460461..0x460463: test esi, esi; jne 0x46046c

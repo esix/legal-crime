@@ -13,18 +13,18 @@ export class CCommandEx_480b1c extends CCommandEx {
     onTimerEvent(eventCode: any): any {
       if (((eventCode << 16) >> 16) === 1) {       // 0x423ee6..0x423eeb: cmp word [ebp+8], 1; jne 0x423f1a
         // 0x423eed..0x423ef2: ecx = [ebx+0x28] (actor); call [vt+0xa0] (get assigned command, no stack args)
-        if (this.field_0x28.getCurrentCommand()) {   // 0x423ef8..0x423efa: test eax, eax; je 0x423f0e
+        if (this.actor.getCurrentCommand()) {   // 0x423ef8..0x423efa: test eax, eax; je 0x423f0e
           // 0x423efc..0x423f01: ecx = [ebx+0x28]; call [vt+0xa0] (called again)
-          const eax_1 = this.field_0x28.getCurrentCommand();
+          const eax_1 = this.actor.getCurrentCommand();
           // 0x423f07..0x423f0b: ecx = eax; call [vt+0x7c] — no argument pushed; the object is a command
           // (Mobiles.md +0xa8 / CCop +0x3c), whose slot +0x7c (sub_428470 / sub_426f24 / ...) is plain `ret`.
           eax_1.cancelCommand();
         }
         // 0x423f0e..0x423f14: push ebx; ecx = [ebx+0x28]; call [vt+0x9c] (assign this command)
-        this.field_0x28.setCurrentCommand(this);
+        this.actor.setCurrentCommand(this);
       }
       // 0x423f1a..0x423f1f: ecx = [ebx+0x2c] (dest); call [vt+0x54]
-      if (this.field_0x2c.isAlive()) {     // 0x423f22..0x423f24: test eax, eax; je 0x423f35
+      if (this.destination.isAlive()) {     // 0x423f22..0x423f24: test eax, eax; je 0x423f35
         // 0x423f26..0x423f2b: push dword [ebp+8]; ecx = ebx; call sub_4279e7 (ret 4); eax = its result
         return super.onTimerEvent(eventCode);
       }
@@ -36,9 +36,9 @@ export class CCommandEx_480b1c extends CCommandEx {
     // vtable slot +0x88; fastcall (ecx = this), plain `ret` (0x423f70).
     finishCommand(): any {
       // 0x423f56..0x423f5c: push 0xf; push ebx; ecx = [ebx+8] (world); call sub_43ae61 (ret 8)
-      this.field_0x8.addToCategoryList(this, 0xf);
+      this.world.addToCategoryList(this, 0xf);
       // 0x423f61..0x423f68: push 0; ecx = [ebx+0x28] (actor); call [vt+0x9c]; eax = its result
-      return this.field_0x28.setCurrentCommand(0);
+      return this.actor.setCurrentCommand(0);
     }
 
     // Port of sub_424270 — PseudoC-result/sub_424270.c; ghidra fcn.00424270.c (absent); disasm 0x424270
@@ -68,8 +68,8 @@ export class CCommandEx_480b1c extends CCommandEx {
     initCommandEx480b1c(world: any, dest: any, actor: any): any {
       this.initCommandEx(world);                 // 0x423eb6..0x423ebb: push [ebp+8]; ecx = ebx; call sub_4278e0 (CCommandEx ctor, ret 4)
       setClass(this, CCommandEx_480b1c);                // 0x423ec0: mov dword [ebx], 0x480b1c
-      this.field_0x28 = actor;                 // 0x423ec6..0x423ec9: eax = [ebp+0x10]; mov [ebx+0x28], eax (actor)
-      this.field_0x2c = dest;                 // 0x423ecc..0x423ecf: eax = [ebp+0xc]; mov [ebx+0x2c], eax (dest)
+      this.actor = actor;                 // 0x423ec6..0x423ec9: eax = [ebp+0x10]; mov [ebx+0x28], eax (actor)
+      this.destination = dest;                 // 0x423ecc..0x423ecf: eax = [ebp+0xc]; mov [ebx+0x2c], eax (dest)
       return this;                            // 0x423ed2: mov eax, ebx
     }
 }

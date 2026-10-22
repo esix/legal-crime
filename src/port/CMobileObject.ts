@@ -31,7 +31,7 @@ export class CMobileObject extends CMapObject {
     // Port of sub_424080 — PseudoC-result/sub_424080.c; ghidra fcn.00424080.c; disasm 0x424080
     // vtable slot +0x8c. Forwards to the host's slot +0x8c and returns its eax.
     getParentBlock(): any {
-      const ecx = this.field_0x28;                    // 0x424087..0x42408a: mov eax, [ebp-4]; mov ecx, [eax+0x28]
+      const ecx = this.hostObject;                    // 0x424087..0x42408a: mov eax, [ebp-4]; mov ecx, [eax+0x28]
       return ecx.getParentBlock();                   // 0x42408d..0x42408f: mov eax, [ecx]; call [eax+0x8c]; 0x424098: ret
     }
 
@@ -51,14 +51,14 @@ export class CMobileObject extends CMapObject {
     // vtable slot +0x12c (GetHost). Returns field_0x28.
     /** Returns the map object the mobile currently stands in or rides in (+0x28). */
     getHostObject(): any {
-      return this.field_0x28;                         // 0x424127..0x42412a: mov eax, [ebp-4]; mov eax, [eax+0x28]; 0x424130: ret
+      return this.hostObject;                         // 0x424127..0x42412a: mov eax, [ebp-4]; mov eax, [eax+0x28]; 0x424130: ret
     }
 
     // Port of sub_424140 — PseudoC-result/sub_424140.c; ghidra fcn.00424140.c; disasm 0x424140
     // vtable slot +0x130 (SetHost). ecx = this, s0 = host; ret 4. eax = s0 at return.
     /** Sets the map object the mobile stands in or rides in (+0x28). */
     setHostObject(host: any): any {
-      this.field_0x28 = host;                          // 0x42414a..0x42414d: mov ecx, [ebp-4]; mov [ecx+0x28], eax
+      this.hostObject = host;                          // 0x42414a..0x42414d: mov ecx, [ebp-4]; mov [ecx+0x28], eax
       return host;                                     // 0x424150..0x424153: ret 0x4 (eax unchanged)
     }
 
@@ -67,7 +67,7 @@ export class CMobileObject extends CMapObject {
     /** Setter for the unknown dword field +0x30; no known callers. */
     setAuxValue30(value: any): any {
       const eax = value | 0;                             // 0x424187: mov eax, [ebp+8]
-      this.field_0x30 = eax;                          // 0x42418a..0x42418d: mov ecx, [ebp-4]; mov [ecx+0x30], eax
+      this.auxValue = eax;                          // 0x42418a..0x42418d: mov ecx, [ebp-4]; mov [ecx+0x30], eax
       return eax;                                     // 0x424190..0x424193: ret 0x4 (eax unchanged)
     }
 
@@ -75,7 +75,7 @@ export class CMobileObject extends CMapObject {
     // vtable slot +0x13c. Returns the dword field_0x30.
     /** Getter for the unknown dword field +0x30; no known callers. */
     getAuxValue30(): any {
-      return this.field_0x30;                         // 0x4241a7..0x4241aa: mov eax, [ebp-4]; mov eax, [eax+0x30]; 0x4241b0: ret
+      return this.auxValue;                         // 0x4241a7..0x4241aa: mov eax, [ebp-4]; mov eax, [eax+0x30]; 0x4241b0: ret
     }
 
     // Port of sub_4241c0 — PseudoC-result/sub_4241c0.c; ghidra fcn.004241c0.c; disasm 0x4241c0
@@ -92,7 +92,7 @@ export class CMobileObject extends CMapObject {
       // 0x4241d7..0x4241da: mov eax, [ebp-4]; mov ax, word [eax+0x34]
       // UNVERIFIED: only ax is written; the upper 16 bits of eax are the upper half of the `this` pointer
       // (unrepresentable). _abi.json says returns "eax"; the int16 field value is returned.
-      return this.field_0x34;                         // 0x4241e1: ret
+      return this.stepCountdown;                         // 0x4241e1: ret
     }
 
     // Port of sub_4241f0 — PseudoC-result/sub_4241f0.c; ghidra fcn.004241f0.c; disasm 0x4241f0
@@ -115,7 +115,7 @@ export class CMobileObject extends CMapObject {
     // Port of sub_424230 — PseudoC-result/sub_424230.c; ghidra fcn.00424230.c; disasm 0x424230
     // vtable slot +0x60 (GetPos). Returns the packed dword field_0x2c.
     getPosition(): any {
-      return this.field_0x2c;                         // 0x424237..0x42423a: mov eax, [ebp-4]; mov eax, [eax+0x2c]; 0x424240: ret
+      return this.mobileCellPos;                         // 0x424237..0x42423a: mov eax, [ebp-4]; mov eax, [eax+0x2c]; 0x424240: ret
     }
 
     // Port of sub_424250 — PseudoC-result/sub_424250.c; ghidra fcn.00424250.c; disasm 0x424250
@@ -123,7 +123,7 @@ export class CMobileObject extends CMapObject {
     /** Stores the packed {x,y} map cell position (+0x2c). */
     setCellPosition(packedPos: any): any {
       const eax = packedPos | 0;                             // 0x424257: mov eax, [ebp+8]
-      this.field_0x2c = eax;                          // 0x42425a..0x42425d: mov ecx, [ebp-4]; mov [ecx+0x2c], eax
+      this.mobileCellPos = eax;                          // 0x42425a..0x42425d: mov ecx, [ebp-4]; mov [ecx+0x2c], eax
       return eax;                                     // 0x424260..0x424263: ret 0x4 (eax unchanged)
     }
 
@@ -136,7 +136,7 @@ export class CMobileObject extends CMapObject {
       super.onAddedToWorld();                                // 0x4395c9..0x4395cb: mov ecx, ebx; call 0x438630
       // 0x4395d0..0x4395dc: lea eax,[ebp-0xc]; push eax; lea eax,[ebx+8]; mov ecx,[eax] (world);
       // mov [ebp-4], eax; call 0x43c150 (ret 4, consumes the pushed &var_c)
-      const eax_1 = this.field_0x8.copyGameTimeTo(var_c);
+      const eax_1 = this.world.copyGameTimeTo(var_c);
       const eax_2 = eax_1.getValue();                // 0x4395e1..0x4395e3: mov ecx, eax; call 0x403430
       // 0x4395e8: push eax (eax_2 stays on the stack until the pop at 0x4395fe)
       const eax_3 = getBaseTimeInterval();                     // 0x4395e9: call 0x416790
@@ -147,7 +147,7 @@ export class CMobileObject extends CMapObject {
       // 0x439601..0x439605: push eax; lea ecx,[ebp-8]; call 0x402cb0 (ret 4); 0x43960a: push dword [eax]
       const s2 = var_8.setValue(eax_5).field_0x0;
       // 0x43960c..0x439614: push 0x5; push ebx; mov eax,[ebp-4]; mov ecx,[eax] (world); call 0x43af10 (ret 0xc)
-      return this.field_0x8.scheduleEvent(this, 5, s2);   // 0x439619..0x43961d: eax = its result; ret
+      return this.world.scheduleEvent(this, 5, s2);   // 0x439619..0x43961d: eax = its result; ret
     }
 
     // Port of sub_439620 — PseudoC-result/sub_439620.c; ghidra fcn.00439620.c; disasm 0x439620
@@ -167,12 +167,12 @@ export class CMobileObject extends CMapObject {
           const s1 = var_8.setValue(eax_1).field_0x0;
           // 0x439656..0x43965d: lea eax,[ebp-0xc]; push eax; mov ecx,[ebx+8]; call 0x43c150 (ret 4)
           // 0x439662: push dword [eax]
-          const s0b = this.field_0x8.copyGameTimeTo(var_c).field_0x0;
+          const s0b = this.world.copyGameTimeTo(var_c).field_0x0;
           const eax_2 = addGameTime(s0b, s1);          // 0x439664..0x439669: call 0x402d20; add esp, 0x8
           // 0x43966c..0x439670: push eax; lea ecx,[ebp-4]; call 0x402cb0 (ret 4); 0x439675: push dword [eax]
           const s2 = var_4.setValue(eax_2).field_0x0;
           // 0x439677..0x43967d: push 0x5; push ebx; mov ecx,[ebx+8]; call 0x43af10 (ret 0xc)
-          this.field_0x8.scheduleEvent(this, 5, s2);
+          this.world.scheduleEvent(this, 5, s2);
         }
       }
       return 1;                                       // 0x439682: mov eax, 0x1; 0x43968b: ret 0x4
@@ -194,21 +194,21 @@ export class CMobileObject extends CMapObject {
       wr32(frame, 0x8, ro_u32(0x48b760));
       wr32(frame, 0xc, ro_u32(0x48b764));
       // 0x4396bb..0x4396c1: push ebx; mov ecx,[ebx+0x28]; mov eax,[ecx]; call [eax+0x84] (detach from host)
-      const host = this.field_0x28;
+      const host = this.hostObject;
       host.removeOccupant(this);
       const eax_1 = (lo16s(direction) + lo16s(direction)) | 0;      // 0x4396c7..0x4396cb: movsx eax, word [ebp+8]; add eax, eax
       // UNVERIFIED: for lo16s(s0) outside 0..3 the original reads past the local copy (saved registers / other
       // frame bytes); not representable — rd16s below throws on such an out-of-range offset.
       const cx = rd16s(frame, 0x8 + eax_1);           // 0x4396cd: mov cx, word [ebp+eax-0x8]
-      this.field_0x2c = setLo16(this.field_0x2c, lo16s(this.field_0x2c) + cx); // 0x4396d2: add word [ebx+0x2c], cx
+      this.mobileCellPos = setLo16(this.mobileCellPos, lo16s(this.mobileCellPos) + cx); // 0x4396d2: add word [ebx+0x2c], cx
       const ax = rd16s(frame, 0x0 + eax_1);           // 0x4396d6: mov ax, word [ebp+eax-0x10]
-      this.field_0x2c = setHi16(this.field_0x2c, hi16s(this.field_0x2c) + ax); // 0x4396db: add word [ebx+0x2e], ax
+      this.mobileCellPos = setHi16(this.mobileCellPos, hi16s(this.mobileCellPos) + ax); // 0x4396db: add word [ebx+0x2e], ax
       // 0x4396df..0x4396e5: push dword [ebx+0x2c]; mov ecx,[ebx+8]; call 0x43ab00 (ret 4)
-      const eax_2 = this.field_0x8.getCellObjectId(this.field_0x2c);
+      const eax_2 = this.world.getCellObjectId(this.mobileCellPos);
       // 0x4396ea..0x4396f0: push eax; mov ecx,[ebx+8]; mov eax,[ecx]; call [eax+0x4]
-      const world = this.field_0x8;
+      const world = this.world;
       const eax_3 = world.getObjectById(eax_2);
-      this.field_0x28 = eax_3;                         // 0x4396f3: mov [ebx+0x28], eax
+      this.hostObject = eax_3;                         // 0x4396f3: mov [ebx+0x28], eax
       // 0x4396f6..0x4396fb: push ebx; mov ecx, eax; mov eax,[eax]; call [eax+0x80] (attach to new host)
       eax_3.addOccupant(this);
       return 0x3c;                                    // 0x439701: mov eax, 0x3c; 0x43970a: ret 0x8
@@ -218,17 +218,17 @@ export class CMobileObject extends CMapObject {
     // vtable slot +0xb4. ecx = this, s0 = CTile set (ecx of sub_437780/sub_437910), s1 = x, s2 = y, s3 unread; ret 0x10.
     // Draws sprite 0xad2 with frame field_0x24 and advances the frame until the last one.
     drawSelectionMarker(tileDrawer: any, x: any, y: any, unused: any): any {
-      if (this.field_0x10 !== 0) {                     // 0x439717..0x43971b: cmp dword [ebx+0x10], 0; je 0x43975d
+      if (this.selected !== 0) {                     // 0x439717..0x43971b: cmp dword [ebx+0x10], 0; je 0x43975d
         // 0x43971d..0x439729: mov ecx, ebx; mov eax,[ebx]; call [eax+0xdc]; test eax, eax; je 0x43975d
         if (this.isVisible() !== 0) {
           // 0x43972b..0x439741: lea eax,[ebx+0x24]; push dword [eax]; push [ebp+0x10]; push [ebp+0xc]; push 0xad2;
           // mov ecx,[ebp+8]; mov [ebp-4], eax; call 0x437780 (ret 0x10)
-          tileDrawer.drawSprite(0xad2, x, y, this.field_0x24);
+          tileDrawer.drawSprite(0xad2, x, y, this.selectionMarkerFrame);
           // 0x439746..0x439753: push 0xad2; mov ecx,[ebp+8]; call 0x437910 (ret 4); dec eax
           const eax_1 = (tileDrawer.getTileFrameCount(0xad2) - 1) | 0;
           // 0x439754..0x439759: mov ecx,[ebp-4]; cmp eax, [ecx]; jle 0x43975d (signed)
-          if (eax_1 > this.field_0x24) {
-            this.field_0x24 = (this.field_0x24 + 1) | 0; // 0x43975b: inc dword [ecx]
+          if (eax_1 > this.selectionMarkerFrame) {
+            this.selectionMarkerFrame = (this.selectionMarkerFrame + 1) | 0; // 0x43975b: inc dword [ecx]
           }
         }
       }
@@ -241,8 +241,8 @@ export class CMobileObject extends CMapObject {
     // Decrements the countdown field_0x34 while > 0 and advances the animation frame field_0x38.
     /** Per-tick update: decrements step countdown and advances the animation frame. */
     advanceAnimation(tileSet: any, force: any): any {
-      if (this.field_0x34 > 0) {                       // 0x43976b..0x439770: cmp word [ebx+0x34], 0; jle 0x439776 (signed)
-        this.field_0x34 = ((this.field_0x34 - 1) << 16) >> 16; // 0x439772: dec word [ebx+0x34]
+      if (this.stepCountdown > 0) {                       // 0x43976b..0x439770: cmp word [ebx+0x34], 0; jle 0x439776 (signed)
+        this.stepCountdown = ((this.stepCountdown - 1) << 16) >> 16; // 0x439772: dec word [ebx+0x34]
       }
       // 0x439776..0x43977a: mov ecx, ebx; mov edx,[ebx]; call [edx+0x68]
       const esi = lo16s(this.getSpriteId());       // 0x43977d..0x43977f: mov esi, eax; movsx esi, si
@@ -250,12 +250,12 @@ export class CMobileObject extends CMapObject {
       let eax: any = this.getAnimationKind();
       // 0x43978c..0x439795: test ax, ax; jns 0x439797; cmp dword [ebp+0xc], 0; je 0x4397ae
       if (lo16s(eax) >= 0 || force !== 0) {
-        const eax_1 = (this.field_0x38 + 1) | 0;       // 0x439797..0x43979b: mov eax,[ebx+0x38]; inc eax; push eax
+        const eax_1 = (this.animFrame + 1) | 0;       // 0x439797..0x43979b: mov eax,[ebx+0x38]; inc eax; push eax
         // 0x43979c..0x4397a0: push esi; mov ecx,[ebp+8]; call 0x437910 (ret 4)
         const ecx = tileSet.getTileFrameCount(esi);              // 0x4397a5: mov ecx, eax
         // 0x4397a7..0x4397a9: pop eax; cdq; idiv ecx (signed, truncating)
         eax = idiv32(eax_1, ecx, 0x4397a9);
-        this.field_0x38 = irem32(eax_1, ecx, 0x4397a9); // 0x4397ab: mov [ebx+0x38], edx
+        this.animFrame = irem32(eax_1, ecx, 0x4397a9); // 0x4397ab: mov [ebx+0x38], edx
       }
       return eax;                                     // 0x4397ae..0x4397b1: pop esi; pop ebx; pop ebp; ret 0x8
     }
@@ -281,7 +281,7 @@ export class CMobileObject extends CMapObject {
       if (eax_1 === 0) {
         return eax_1;                                 // 0x439805..0x439809: pop ebx; ret 0x10 (eax = 0)
       }
-      const p3 = this.field_0x38;                      // 0x4397e3: push dword [ebx+0x38]
+      const p3 = this.animFrame;                      // 0x4397e3: push dword [ebx+0x38]
       const p2 = (arg_y + var_4.get()) | 0;           // 0x4397e6..0x4397ec: mov eax,[ebp+0x10]; add eax,[ebp-4]; push eax
       const p1 = (x + var_8.get()) | 0;              // 0x4397ed..0x4397f3: mov eax,[ebp+0xc]; add eax,[ebp-8]; push eax
       // 0x4397f4..0x4397f8: mov ecx, ebx; mov eax,[ebx]; call [eax+0x68] (no stack slots)
@@ -295,12 +295,12 @@ export class CMobileObject extends CMapObject {
     /** Constructor (CMobileObject). */
     initMobileObject(s0: any, s1: any): any {
       this.initMapObject(s0);                            // 0x423f86..0x423f8b: push [ebp+8]; mov ecx, ebx; call 0x438560 (CMapObject ctor)
-      this.field_0x28 = s1;                            // 0x423f90..0x423f93: mov eax, [ebp+0xc]; mov [ebx+0x28], eax
-      this.field_0x34 = 0;                             // 0x423f96..0x423f98: xor eax, eax; mov word [ebx+0x34], ax
+      this.hostObject = s1;                            // 0x423f90..0x423f93: mov eax, [ebp+0xc]; mov [ebx+0x28], eax
+      this.stepCountdown = 0;                             // 0x423f96..0x423f98: xor eax, eax; mov word [ebx+0x34], ax
       setClass(this, CMobileObject);                         // 0x423f9c: mov dword [ebx], 0x4809c0
-      this.field_0x30 = setLo16(this.field_0x30, 0);    // 0x423fa2: mov word [ebx+0x30], ax (G3 low half)
-      this.field_0x30 = setHi16(this.field_0x30, 0);    // 0x423fa6: mov word [ebx+0x32], ax (G3 high half)
-      this.field_0x38 = 0;                             // 0x423faa: mov dword [ebx+0x38], eax
+      this.auxValue = setLo16(this.auxValue, 0);    // 0x423fa2: mov word [ebx+0x30], ax (G3 low half)
+      this.auxValue = setHi16(this.auxValue, 0);    // 0x423fa6: mov word [ebx+0x32], ax (G3 high half)
+      this.animFrame = 0;                             // 0x423faa: mov dword [ebx+0x38], eax
       return this;                                     // 0x423fad..0x423fb1: mov eax, ebx; ret 8
     }
 

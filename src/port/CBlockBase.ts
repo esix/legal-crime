@@ -44,16 +44,16 @@ export class CBlockBase extends CStaticObject {
       const s1 = var_14.setValue(lo16s(eax_2)).field_0x0;
       // 0x41fbc8..0x41fbd1: lea eax,[ebp-0x18]; push eax; ecx = [[ebp-4]] (world); call sub_43c150 (ret 4)
       // 0x41fbd6: push dword [eax]
-      const s0 = this.field_0x8.copyGameTimeTo(var_18).field_0x0;
+      const s0 = this.world.copyGameTimeTo(var_18).field_0x0;
       const eax_3 = addGameTime(s0, s1);       // 0x41fbd8..0x41fbdd: call sub_402d20; add esp, 8
       // 0x41fbe0..0x41fbe9: push eax; lea ecx,[ebp-0x10]; call sub_402cb0 (ret 4); push dword [eax]
       const s2 = var_10.setValue(eax_3).field_0x0;
       // 0x41fbeb..0x41fbf3: push 1; push ebx; ecx = world; call sub_43af10 (ret 0xc)
-      this.field_0x8.scheduleEvent(this, 1, s2);
+      this.world.scheduleEvent(this, 1, s2);
       // 0x41fbf8..0x41fc02: push 0; lea ecx,[ebp-0xc]; call sub_402cb0 (ret 4); push dword [eax]
       const s1b = var_c.setValue(0).field_0x0;
       // 0x41fc04..0x41fc0b: lea eax,[ebp-8]; push eax; lea ecx,[ebx+0x60]; call sub_420a90 (ret 8)
-      return this.field_0x60.setValueAndCopyTo(var_8, s1b);   // 0x41fc10..0x41fc14: eax = its result; ret
+      return this.favourCooldownUntil.setValueAndCopyTo(var_8, s1b);   // 0x41fc10..0x41fc14: eax = its result; ret
     }
 
     // Port of sub_41fc15 — PseudoC-result/sub_41fc15.c; ghidra fcn.0041fc15.c (absent); disasm 0x41fc15
@@ -75,7 +75,7 @@ export class CBlockBase extends CStaticObject {
       let edi: any = building.getOwner();        // 0x41fc49..0x41fc50: call [vt+0x78]; mov edi, eax
       eax = edi.getObjectId();             // 0x41fc52..0x41fc56: ecx = edi; call [vt+0x8]
       const var_20 = lo16s(eax);              // 0x41fc59: mov word [ebp-0x20], ax
-      const var_8 = this.field_0x4c;           // 0x41fc5e..0x41fc63: lea ecx,[ebx+0x4c]; [ebp-8] = ecx
+      const var_8 = this.collectorRecords;           // 0x41fc5e..0x41fc63: lea ecx,[ebx+0x4c]; [ebp-8] = ecx
       // 0x41fc5d: push eax (whole eax); 0x41fc66: call [vt+0xc] (CObList_Block contains, ret 4)
       eax = var_8.containsObjectId(eax);
       if (eax !== 0) {                        // 0x41fc69..0x41fc6b: test eax, eax; jne 0x41fd66
@@ -94,22 +94,22 @@ export class CBlockBase extends CStaticObject {
         const eax_a = building.getOwner();  // 0x41fca8..0x41fcac: call [vt+0x78]
         const eax_b = this.findHeadquartersOfOwner(eax_a); // 0x41fcaf..0x41fcb2: push eax; ecx = ebx; call sub_41fef0 (ret 4)
         // 0x41fcb7..0x41fcbb: push eax; ecx = [ebx+8] (world); call sub_43b955 (ret 4)
-        const eax_c = this.field_0x8.findFreeRoadCellNearObject(eax_b);
+        const eax_c = this.world.findFreeRoadCellNearObject(eax_b);
         // 0x41fcc0..0x41fcc7: push eax; push dword [ebx+8]; ecx = [ebp-0x1c]; call sub_42a150 (ret 0x10)
-        var_1c = var_1c.initCharacter(this.field_0x8, eax_c, 7, s3);   // 0x41fccc: [ebp-0x1c] = eax
+        var_1c = var_1c.initCharacter(this.world, eax_c, 7, s3);   // 0x41fccc: [ebp-0x1c] = eax
       }
       // 0x41fccf..0x41fcda: push [ebp-0x1c]; lea ecx,[ebx+8]; [ebp-4] = ecx; ecx = [ecx] (world); call sub_43a990
-      this.field_0x8.registerObject(var_1c);
+      this.world.registerObject(var_1c);
       let var_18: any = crtOperatorNew(0x70);          // 0x41fcdf..0x41fceb: push 0x70; call operator new; add esp, 4; [ebp-0x18] = eax
       if (var_18) {                           // 0x41fce9/0x41fcee: test eax, eax; je 0x41fd03
         zeroInit(var_18, 'CCommand_483dc0');  // decision X2 (ctor sub_428cf0 stores vtable 0x483dc0 at 0x428d1d)
         // 0x41fcf0..0x41fcfb: push [ebp-0x1c]; push ebx; push dword [[ebp-4]] (world); ecx = eax; call sub_428cf0 (ret 0xc)
-        var_18 = var_18.initCommand483dc0(this.field_0x8, this, var_1c);    // 0x41fd00: [ebp-0x18] = eax
+        var_18 = var_18.initCommand483dc0(this.world, this, var_1c);    // 0x41fd00: [ebp-0x18] = eax
       }
       // 0x41fd03..0x41fd0c: lea ecx,[ebp-0x14]; push ecx; ecx = world; call sub_43c150 (ret 4); 0x41fd11: push dword [eax]
-      const s2 = this.field_0x8.copyGameTimeTo(var_14).field_0x0;
+      const s2 = this.world.copyGameTimeTo(var_14).field_0x0;
       // 0x41fd13..0x41fd1d: push 1; push [ebp-0x18]; ecx = world; call sub_43af10 (ret 0xc)
-      this.field_0x8.scheduleEvent(var_18, 1, s2);
+      this.world.scheduleEvent(var_18, 1, s2);
       // 0x41fd22..0x41fd26: cx = word [ebp-0x20]; mov word [edi+0x8], cx
       // (X9: if operator new(0x18) returned NULL the original writes through NULL here)
       edi.field_0x8 = var_20;
@@ -130,7 +130,7 @@ export class CBlockBase extends CStaticObject {
     /** Removes the player's collector record from the block's list. */
     removeCollectorEntry(player: any): any {
       let eax: any = player.getObjectId();       // 0x41fd77..0x41fd7c: ecx = [ebp+8]; call [vt+0x8]
-      const var_4 = this.field_0x4c;           // 0x41fd80..0x41fd85: lea ecx,[ebx+0x4c]; [ebp-4] = ecx
+      const var_4 = this.collectorRecords;           // 0x41fd80..0x41fd85: lea ecx,[ebx+0x4c]; [ebp-4] = ecx
       eax = var_4.containsObjectId(eax);    // 0x41fd7f: push eax; 0x41fd88: call [vt+0xc] (contains, ret 4)
       if (eax !== 0) {                        // 0x41fd8b..0x41fd8d: test eax, eax; je 0x41fd97
         eax = var_4.removeCurrent();       // 0x41fd8f..0x41fd94: ecx = [ebp-4]; call [vt+0x8] (remove cursor item)
@@ -144,7 +144,7 @@ export class CBlockBase extends CStaticObject {
     onCollectorLost(collector: any): any {
       const var_c = zeroInit({}, 'CPtr');     // [ebp-0xc] stack CPtr (decision X2 / X3)
       const var_8 = zeroInit({}, 'CPtr');     // [ebp-0x8] stack CPtr
-      const var_4 = this.field_0x4c;        // 0x41fdb3..0x41fdbb: ecx = [ebp-0x10] + 0x4c; [ebp-4] = ecx
+      const var_4 = this.collectorRecords;        // 0x41fdb3..0x41fdbb: ecx = [ebp-0x10] + 0x4c; [ebp-4] = ecx
       // 0x41fdaf..0x41fdbe: push 0; push 4; call [vt+0x0] (CObList_Block iterate, op 4 = first)
       let ebx: any = var_4.seek(4, 0);   // 0x41fdc0: mov ebx, eax
       if (ebx === 0) {                        // 0x41fdc2..0x41fdc4: test ebx, ebx; je 0x41fde6
@@ -167,7 +167,7 @@ export class CBlockBase extends CStaticObject {
       ebx.field_0xc = 0;                      // 0x41fdef: mov dword [ebx+0xc], 0
       // 0x41fdf6..0x41fe00: lea eax,[ebp-0xc]; push eax; ecx = [[ebp-0x10]+8] (world); call sub_43c150 (ret 4)
       // 0x41fe05: push dword [eax]
-      const s1 = this.field_0x8.copyGameTimeTo(var_c).field_0x0;
+      const s1 = this.world.copyGameTimeTo(var_c).field_0x0;
       // 0x41fe07..0x41fe0e: lea eax,[ebp-8]; push eax; lea ecx,[ebx+0x10]; call sub_420a90 (ret 8)
       return ebx.field_0x10.setValueAndCopyTo(var_8, s1);   // 0x41fe13..0x41fe19: eax = its result; ret 4
     }
@@ -176,7 +176,7 @@ export class CBlockBase extends CStaticObject {
     // vtable slot +0x184. __thiscall (ecx = this), 1 stack slot (ret 4 @0x41fe6c / 0x41fe7c): s0 = object (edi).
     /** Marks the record of this collector unit active (flag = 1). */
     onCollectorStarted(collector: any): any {
-      const var_4 = this.field_0x4c;         // 0x41fe33..0x41fe3b: ecx = [ebp-8] + 0x4c; [ebp-4] = ecx
+      const var_4 = this.collectorRecords;         // 0x41fe33..0x41fe3b: ecx = [ebp-8] + 0x4c; [ebp-4] = ecx
       // 0x41fe2f..0x41fe3e: push 0; push 4; call [vt+0x0] (CObList_Block iterate, op 4 = first)
       let ebx: any = var_4.seek(4, 0);   // 0x41fe40: mov ebx, eax
       if (ebx === 0) {                        // 0x41fe42..0x41fe44: test ebx, ebx; je 0x41fe66
@@ -208,7 +208,7 @@ export class CBlockBase extends CStaticObject {
       if (esi === 0) {                        // 0x41fe96..0x41fe98: test esi, esi; je 0x41feb1
         return 1;                             // 0x41feb1..0x41febc: mov eax, 1; ret 4
       }
-      const var_4 = this.field_0x4c;         // 0x41fe9e..0x41fea6: ecx = [ebp-8] + 0x4c; [ebp-4] = ecx
+      const var_4 = this.collectorRecords;         // 0x41fe9e..0x41fea6: ecx = [ebp-8] + 0x4c; [ebp-4] = ecx
       // 0x41fe9a..0x41fea9: push 0; push 4; call [vt+0x0] (CObList_Block iterate, op 4 = first)
       let ebx: any = var_4.seek(4, 0);   // 0x41feab: mov ebx, eax
       if (ebx === 0) {                        // 0x41fead..0x41feaf: test ebx, ebx; jne 0x41febf
@@ -239,7 +239,7 @@ export class CBlockBase extends CStaticObject {
       const var_14 = zeroInit({}, 'CPtr');    // [ebp-0x14] stack CPtr
       const var_10 = zeroInit({}, 'CPtr');    // [ebp-0x10] stack CPtr
       const var_c = zeroInit({}, 'CPtr');     // [ebp-0xc] stack CPtr
-      const var_4 = this.field_0x4c;           // 0x41ff6f..0x41ff74: lea ecx,[edi+0x4c]; [ebp-4] = ecx
+      const var_4 = this.collectorRecords;           // 0x41ff6f..0x41ff74: lea ecx,[edi+0x4c]; [ebp-4] = ecx
       // 0x41ff6b..0x41ff77: push 0; push 4; call [vt+0x0] (CObList_Block iterate, op 4 = first)
       let var_30: any = var_4.seek(4, 0);   // 0x41ff7b: mov [ebp-0x30], eax
       if (var_30 !== 0) {                     // 0x41ff79..0x41ff7e: test eax, eax; jne 0x41ffca
@@ -248,10 +248,10 @@ export class CBlockBase extends CStaticObject {
         do {
           // 0x41ffd3..0x41ffdd: ecx = [ebp-0x30]; push dword [ecx+0x8]; ecx = [esi] (world); call [vt+0x4] (ret 4)
           // X1: dword push of the 16-bit item field (i32-arg16 in _layouts.json); passed as the narrow field.
-          const var_2c = this.field_0x8.getObjectById(var_30.field_0x8);   // 0x41ffe0: [ebp-0x2c] = eax
+          const var_2c = this.world.getObjectById(var_30.field_0x8);   // 0x41ffe0: [ebp-0x2c] = eax
           // 0x41ffe3..0x41ffed: ecx = [ebp-0x30]; push dword [ecx+0xa]; ecx = world; call [vt+0x4] (ret 4)
           // X1: dword push of the 16-bit item field (i32-arg16 in _layouts.json); passed as the narrow field.
-          let ebx: any = this.field_0x8.getObjectById(var_30.field_0xa);        // 0x41fff0: mov ebx, eax
+          let ebx: any = this.world.getObjectById(var_30.field_0xa);        // 0x41fff0: mov ebx, eax
           // 0x41fff2..0x41fff6: cmp dword [ebp-0x2c], 0; je 0x420108
           // 0x41fffc..0x420006: ecx = [ebp-0x2c]; call [vt+0x54]; test eax, eax; je 0x420108
           if (var_2c === 0 || !var_2c.isAlive()) {
@@ -268,7 +268,7 @@ export class CBlockBase extends CStaticObject {
             if (!skip) {
               // 0x42001f..0x420026: lea ecx,[ebp-0x24]; push ecx; ecx = [edi+8] (world); call sub_43c150 (ret 4)
               // 0x42002b: push dword [eax] (sub_420b10's 2nd cdecl slot)
-              const t1 = this.field_0x8.copyGameTimeTo(var_24).field_0x0;
+              const t1 = this.world.copyGameTimeTo(var_24).field_0x0;
               const eax_1 = getMinutesPerWeek();     // 0x42002d: call sub_402cd0
               // 0x420032..0x42003b: push eax; lea ecx,[ebp-0x28]; call sub_402cb0 (ret 4); push dword [eax]
               // (sub_402d20's 2nd cdecl slot)
@@ -288,22 +288,22 @@ export class CBlockBase extends CStaticObject {
                   // 0x42007e..0x420083: push [ebp-0x2c]; ecx = edi; call sub_41fef0 (ret 4)
                   const eax_3 = this.findHeadquartersOfOwner(var_2c);
                   // 0x420088..0x42008c: push eax; ecx = [edi+8] (world); call sub_43b955 (ret 4)
-                  const eax_4 = this.field_0x8.findFreeRoadCellNearObject(eax_3);
+                  const eax_4 = this.world.findFreeRoadCellNearObject(eax_3);
                   // 0x420091..0x420097: push eax; push dword [edi+8]; ecx = ebx; call sub_42a150 (ret 0x10)
-                  ebx = ebx.initCharacter(this.field_0x8, eax_4, 7, var_2c);   // 0x42009c: mov ebx, eax
+                  ebx = ebx.initCharacter(this.world, eax_4, 7, var_2c);   // 0x42009c: mov ebx, eax
                 }
-                this.field_0x8.registerObject(ebx);   // 0x42009e..0x4200a1: push ebx; ecx = [esi] (world); call sub_43a990
+                this.world.registerObject(ebx);   // 0x42009e..0x4200a1: push ebx; ecx = [esi] (world); call sub_43a990
                 let var_1c: any = crtOperatorNew(0x70);    // 0x4200a6..0x4200b2: push 0x70; call operator new; add esp, 4; [ebp-0x1c] = eax
                 if (var_1c) {                 // 0x4200b0/0x4200b5: test eax, eax; je 0x4200c6
                   zeroInit(var_1c, 'CCommand_483dc0');   // decision X2 (ctor sub_428cf0 stores vtable 0x483dc0)
                   // 0x4200b7..0x4200be: push ebx; push edi; push dword [edi+8]; ecx = eax; call sub_428cf0 (ret 0xc)
-                  var_1c = var_1c.initCommand483dc0(this.field_0x8, this, ebx);   // 0x4200c3: [ebp-0x1c] = eax
+                  var_1c = var_1c.initCommand483dc0(this.world, this, ebx);   // 0x4200c3: [ebp-0x1c] = eax
                 }
                 // 0x4200c6..0x4200cc: lea ecx,[ebp-0x18]; push ecx; ecx = [esi] (world); call sub_43c150 (ret 4)
                 // 0x4200d1: push dword [eax]
-                const s2 = this.field_0x8.copyGameTimeTo(var_18).field_0x0;
+                const s2 = this.world.copyGameTimeTo(var_18).field_0x0;
                 // 0x4200d3..0x4200da: push 1; push [ebp-0x1c]; ecx = [esi] (world); call sub_43af10 (ret 0xc)
-                this.field_0x8.scheduleEvent(var_1c, 1, s2);
+                this.world.scheduleEvent(var_1c, 1, s2);
                 const eax_5 = ebx.getObjectId();   // 0x4200df..0x4200e3: ecx = ebx; call [vt+0x8]
                 var_30.field_0xa = lo16s(eax_5);      // 0x4200e6..0x4200e9: ecx = [ebp-0x30]; mov word [ecx+0xa], ax
               }
@@ -318,12 +318,12 @@ export class CBlockBase extends CStaticObject {
       // 0x41ff85..0x41ff8e: push eax; lea ecx,[ebp-0x10]; call sub_402cb0 (ret 4); push dword [eax] (sub_402d20 2nd slot)
       const s1 = var_10.setValue(eax_6).field_0x0;
       // 0x41ff90..0x41ff97: lea eax,[ebp-0x14]; push eax; ecx = [edi+8] (world); call sub_43c150 (ret 4); 0x41ff9c: push dword [eax]
-      const s0 = this.field_0x8.copyGameTimeTo(var_14).field_0x0;
+      const s0 = this.world.copyGameTimeTo(var_14).field_0x0;
       const eax_7 = addGameTime(s0, s1);       // 0x41ff9e..0x41ffa3: call sub_402d20; add esp, 8
       // 0x41ffa6..0x41ffaf: push eax; lea ecx,[ebp-0xc]; call sub_402cb0 (ret 4); push dword [eax]
       const s2b = var_c.setValue(eax_7).field_0x0;
       // 0x41ffb1..0x41ffb7: push 1; push edi; ecx = [edi+8] (world); call sub_43af10 (ret 0xc)
-      this.field_0x8.scheduleEvent(this, 1, s2b);
+      this.world.scheduleEvent(this, 1, s2b);
       return 1;                               // 0x41ffbc..0x41ffc7: mov eax, 1; ret 4
     }
 
@@ -333,9 +333,9 @@ export class CBlockBase extends CStaticObject {
     isBlockTimerExpired(): any {
       const var_4 = zeroInit({}, 'CPtr');     // [ebp-0x4] stack CPtr (decision X2 / X3)
       // 0x42011b..0x420121: ecx = [ebp-8] + 0x60; call sub_403430; 0x420126: push eax
-      const eax_1 = this.field_0x60.getValue();
+      const eax_1 = this.favourCooldownUntil.getValue();
       // 0x420127..0x420131: lea ecx,[ebp-4]; push ecx; ecx = [[ebp-8]+8] (world); call sub_43c150 (ret 4)
-      const eax_2 = this.field_0x8.copyGameTimeTo(var_4);
+      const eax_2 = this.world.copyGameTimeTo(var_4);
       const ecx_1 = eax_2.getValue();        // 0x420136..0x42013d: mov ecx, eax; call sub_403430; mov ecx, eax
       // 0x42013f..0x42014b: pop eax; cmp eax, ecx; mov eax, 1; jbe 0x42014b; xor eax, eax (unsigned compare)
       if ((eax_1 >>> 0) <= (ecx_1 >>> 0)) {
@@ -370,12 +370,12 @@ export class CBlockBase extends CStaticObject {
         // 0x42019c..0x4201a5: push eax; lea ecx,[ebp-0x2c]; call sub_402cb0 (ret 4); push dword [eax] (sub_402d20 2nd slot)
         const s1 = var_2c.setValue(eax).field_0x0;
         // 0x4201a7..0x4201ae: lea eax,[ebp-0x30]; push eax; ecx = [ebx+8] (world); call sub_43c150 (ret 4); 0x4201b3: push dword [eax]
-        const s0 = this.field_0x8.copyGameTimeTo(var_30).field_0x0;
+        const s0 = this.world.copyGameTimeTo(var_30).field_0x0;
         const eax_2 = addGameTime(s0, s1);     // 0x4201b5..0x4201ba: call sub_402d20; add esp, 8
         // 0x4201bd..0x4201c6: push eax; lea ecx,[ebp-0x28]; call sub_402cb0 (ret 4); push dword [eax]
         const v = var_28.setValue(eax_2).field_0x0;
         // 0x4201c8..0x4201cf: lea eax,[ebp-0x24]; push eax; lea ecx,[ebx+0x60]; call sub_420a90 (ret 8)
-        this.field_0x60.setValueAndCopyTo(var_24, v);
+        this.favourCooldownUntil.setValueAndCopyTo(var_24, v);
         return;                               // 0x4201d4: jmp 0x420293 (eax = sub_420a90 result; _abi.json returns none)
       }
       // 0x4201d9..0x4201e7: push 0x19; ecx = esi; call [vt+0xbc]; test eax, eax; je 0x420228
@@ -388,12 +388,12 @@ export class CBlockBase extends CStaticObject {
         // 0x4201ee..0x4201f7: push eax; lea ecx,[ebp-0x1c]; call sub_402cb0 (ret 4); push dword [eax] (sub_402d20 2nd slot)
         const s1 = var_1c.setValue(eax).field_0x0;
         // 0x4201f9..0x420200: lea eax,[ebp-0x20]; push eax; ecx = [ebx+8] (world); call sub_43c150 (ret 4); 0x420205: push dword [eax]
-        const s0 = this.field_0x8.copyGameTimeTo(var_20).field_0x0;
+        const s0 = this.world.copyGameTimeTo(var_20).field_0x0;
         const eax_2 = addGameTime(s0, s1);     // 0x420207..0x42020c: call sub_402d20; add esp, 8
         // 0x42020f..0x420218: push eax; lea ecx,[ebp-0x18]; call sub_402cb0 (ret 4); push dword [eax]
         const v = var_18.setValue(eax_2).field_0x0;
         // 0x42021a..0x420221: lea eax,[ebp-0x14]; push eax; lea ecx,[ebx+0x60]; call sub_420a90 (ret 8)
-        this.field_0x60.setValueAndCopyTo(var_14, v);
+        this.favourCooldownUntil.setValueAndCopyTo(var_14, v);
         return;                               // 0x420226: jmp 0x420293 (eax = sub_420a90 result; _abi.json returns none)
       }
       // 0x420228..0x420236: push 0x15; ecx = esi; call [vt+0xbc]; test eax, eax; je 0x420293
@@ -413,12 +413,12 @@ export class CBlockBase extends CStaticObject {
         // 0x42025b..0x420264: push eax; lea ecx,[ebp-0xc]; call sub_402cb0 (ret 4); push dword [eax] (sub_402d20 2nd slot)
         const s1 = var_c.setValue(eax_2).field_0x0;
         // 0x420266..0x42026d: lea eax,[ebp-0x10]; push eax; ecx = [ebx+8] (world); call sub_43c150 (ret 4); 0x420272: push dword [eax]
-        const s0 = this.field_0x8.copyGameTimeTo(var_10).field_0x0;
+        const s0 = this.world.copyGameTimeTo(var_10).field_0x0;
         const eax_3 = addGameTime(s0, s1);     // 0x420274..0x420279: call sub_402d20; add esp, 8
         // 0x42027c..0x420285: push eax; lea ecx,[ebp-8]; call sub_402cb0 (ret 4); push dword [eax]
         const v = var_8.setValue(eax_3).field_0x0;
         // 0x420287..0x42028e: lea eax,[ebp-4]; push eax; lea ecx,[ebx+0x60]; call sub_420a90 (ret 8)
-        this.field_0x60.setValueAndCopyTo(var_4, v);
+        this.favourCooldownUntil.setValueAndCopyTo(var_4, v);
       }
       return;                                 // 0x420293..0x420298: ret 8 (_abi.json returns none: eax = last callee's result)
     }
@@ -450,7 +450,7 @@ export class CBlockBase extends CStaticObject {
     // Port of sub_4209a0 — PseudoC-result/sub_4209a0.c; ghidra fcn.004209a0.c (absent); disasm 0x4209a0
     // vtable slot +0x74. __thiscall (ecx = this), 1 stack slot (ret 4 @0x4209b3). this->field_0x14 = s0.
     setOwner(owner: any): any {
-      this.field_0x14 = owner;                 // 0x4209aa..0x4209ad: ecx = [ebp-4]; mov dword [ecx+0x14], eax (ptr field)
+      this.owner = owner;                 // 0x4209aa..0x4209ad: ecx = [ebp-4]; mov dword [ecx+0x14], eax (ptr field)
       return owner;                             // 0x4209b0..0x4209b3: eax = s0; ret 4
     }
 
@@ -501,7 +501,7 @@ export class CBlockBase extends CStaticObject {
       // 0x41fefd..0x41ff09: push 0; push 4; push 0; ecx = [this+8] (world); call sub_43aef0 (ret 4: consumes only the
       // last push 0). Stack sharing (§7a): the push 4 (0x41feff) and push 0 (0x41fefd) stay on the stack and become
       // the two slots of the [vt+0x0] call at 0x41ff14.
-      const esi = this.field_0x8.getCategoryList(0);   // 0x41ff0e: mov esi, eax
+      const esi = this.world.getCategoryList(0);   // 0x41ff0e: mov esi, eax
       let ebx: any = esi.seek(4, 0);   // 0x41ff10..0x41ff14: ecx = esi; call [vt+0x0] (iterate, op 4 = first)
       if (ebx === 0) {                        // 0x41ff16..0x41ff1a: mov ebx, eax; test ebx, ebx; jne 0x41ff27
         return 0;                             // 0x41ff1c..0x41ff24: xor eax, eax; ret 4
@@ -529,10 +529,10 @@ export class CBlockBase extends CStaticObject {
     initBlockBase(arg2: any, arg3: any): any {
       // 0x420b37..0x420b3f: push dword [ebp+0xc]; push dword [ebp+8]; ecx = ebx; call sub_4027e0 (CStaticObject ctor, ret 8)
       this.initStaticObject(arg2, arg3);
-      const esi = this.field_0x4c;             // 0x420b44: lea esi, [ebx+0x4c] (embedded CObList_Block)
+      const esi = this.collectorRecords;             // 0x420b44: lea esi, [ebx+0x4c] (embedded CObList_Block)
       esi.field_0x4.initList();              // 0x420b47..0x420b4c: ecx = esi + 4; call sub_41f2b0 (CList ctor)
       setClass(esi, CObList_Block);                 // 0x420b51: mov dword [esi], 0x47ca98
-      this.field_0x60.clearValue();             // 0x420b57..0x420b5a: lea ecx, [ebx+0x60]; call sub_4208f0 (CPtr = 0)
+      this.favourCooldownUntil.clearValue();             // 0x420b57..0x420b5a: lea ecx, [ebx+0x60]; call sub_4208f0 (CPtr = 0)
       setClass(this, CBlockBase);                 // 0x420b5f: mov dword [ebx], 0x47caa8
       return this;                             // 0x420b65: mov eax, ebx; ret 8
     }

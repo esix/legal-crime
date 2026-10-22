@@ -63,7 +63,7 @@ export class CGameInput {
     // The `push eax` @0x404cf3 only reserves the local [ebp-0x4]; eax is not a param.
     /** Returns the world pointer (+0x4). */
     getWorld(): any {
-      return this.field_0x4;                 // 0x404cf7..0x404cfa: mov eax, [ebp-0x4]; mov eax, [eax+0x4]
+      return this.world;                 // 0x404cf7..0x404cfa: mov eax, [ebp-0x4]; mov eax, [eax+0x4]
     }
 
     // Port of sub_405220 — PseudoC-result/sub_405220.c; ghidra fcn.00405220.c; disasm 0x405220
@@ -78,7 +78,7 @@ export class CGameInput {
     /** Constructor (CGameInput). */
     initGameInput(s0: any): any {
       setClass(this, CGameInput);                 // 0x404ca5: mov dword [edx], 0x4764a0
-      this.field_0x4 = s0;                     // 0x404cab..0x404cae: mov eax, [ebp+0x8]; mov [edx+0x4], eax
+      this.world = s0;                     // 0x404cab..0x404cae: mov eax, [ebp+0x8]; mov [edx+0x4], eax
       return this;                             // 0x404cb1: mov eax, edx
     }
 

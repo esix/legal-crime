@@ -23,7 +23,7 @@ export class CRefItem_47cf20 extends CRefItem {
     /** Constructor (CRefItem_47cf20). */
     initRefItem47cf20(): any {
         this.initRefItem(0);                // 0x420ab6..0x420aba: push 0; mov ecx, ebx; call sub_4176c0
-        this.field_0x10.clearValue();        // 0x420abf..0x420ac2: lea ecx, [ebx+0x10]; call sub_4208f0
+        this.timeStamp.clearValue();        // 0x420abf..0x420ac2: lea ecx, [ebx+0x10]; call sub_4208f0
         setClass(this, CRefItem_47cf20);            // 0x420ac7: mov dword [ebx], 0x47cf20
         return this;                        // 0x420acd: mov eax, ebx
     }

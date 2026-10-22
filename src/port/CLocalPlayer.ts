@@ -36,7 +36,7 @@ export class CLocalPlayer extends CPlayer {
       const var_8 = zeroInit({}, 'CPtr');   // [ebp-0x8] stack CPtr (decision X2 / X3)
       const var_4 = zeroInit({}, 'CPtr');   // [ebp-0x4] stack CPtr (decision X2 / X3)
       // 0x438440..0x438447: lea eax, [ebp-8]; push eax; ecx = [ebx+8]; call sub_43c150
-      const eax_1 = this.field_0x8.copyGameTimeTo(var_8);
+      const eax_1 = this.world.copyGameTimeTo(var_8);
       const now = eax_1.getValue();        // 0x43844c..0x43844e: ecx = eax; call sub_403430
       // 0x438453: push eax (now)
       // 0x438454..0x438456: mov eax, ebx; push eax — pushes the object's own pointer value
@@ -51,7 +51,7 @@ export class CLocalPlayer extends CPlayer {
       // 0x438467..0x43846b: push eax; lea ecx, [ebp-4]; call sub_402cb0
       const eax_4 = var_4.setValue(eax_3);
       // 0x438470..0x438478: push dword [eax]; push 0x65; push ebx; ecx = [ebx+8]; call sub_43af10
-      this.field_0x8.scheduleEvent(this, 0x65, eax_4.field_0x0);
+      this.world.scheduleEvent(this, 0x65, eax_4.field_0x0);
       return super.onAddedToWorld();              // 0x43847d..0x43847f: ecx = ebx; call sub_430980 (its eax is returned)
     }
 
@@ -67,13 +67,13 @@ export class CLocalPlayer extends CPlayer {
       let esi: any = crtOperatorNew(0x28);           // 0x4384a9..0x4384ab: push 0x28; call operator new
       if (esi) {                            // 0x4384b5..0x4384b7: test esi, esi; je 0x4384ce
         zeroInit(esi, 'CCommand_Id26');     // decision X2 (ctor sub_4287f0 = CCommand_Id26)
-        const eax_1 = this.field_0x8.getCategoryFactors();       // 0x4384b9..0x4384bc: ecx = [ebx+8]; call sub_438540
+        const eax_1 = this.world.getCategoryFactors();       // 0x4384b9..0x4384bc: ecx = [ebx+8]; call sub_438540
         // 0x4384c1..0x4384c7: push eax; push [ebx+8]; ecx = esi; call sub_4287f0
-        esi = esi.initCommandId26(this.field_0x8, eax_1);
+        esi = esi.initCommandId26(this.world, eax_1);
       }
       // 0x4384ce..0x4384d7: push esi; lea ecx, [ebx+8]; [ebp-4] = ecx (&this->field_0x8, register-local
       // only, Players.md §1 "&+0x8"); ecx = [ecx]; call sub_43b297
-      this.field_0x8.issueCommand(esi);
+      this.world.issueCommand(esi);
       const var_c = zeroInit({}, 'CPtr');   // [ebp-0xc] stack CPtr (decision X2 / X3)
       const var_10 = zeroInit({}, 'CPtr');  // [ebp-0x10] stack CPtr (decision X2 / X3)
       const var_8 = zeroInit({}, 'CPtr');   // [ebp-0x8] stack CPtr (decision X2 / X3)
@@ -83,13 +83,13 @@ export class CLocalPlayer extends CPlayer {
       const eax_3 = var_c.setValue(ecx);
       const s1 = eax_3.field_0x0;           // 0x4384ed: push dword [eax] (becomes sub_402d20's 2nd slot)
       // 0x4384ef..0x4384f8: lea ecx, [ebp-0x10]; push ecx; ecx = [[ebp-4]] (world); call sub_43c150
-      const eax_4 = this.field_0x8.copyGameTimeTo(var_10);
+      const eax_4 = this.world.copyGameTimeTo(var_10);
       // 0x4384fd..0x438504: push dword [eax]; call sub_402d20 (cdecl); add esp, 8
       const eax_5 = addGameTime(eax_4.field_0x0, s1);
       // 0x438507..0x43850b: push eax; lea ecx, [ebp-8]; call sub_402cb0
       const eax_6 = var_8.setValue(eax_5);
       // 0x438510..0x43851a: push dword [eax]; push 0x65; push ebx; ecx = [[ebp-4]] (world); call sub_43af10
-      this.field_0x8.scheduleEvent(this, 0x65, eax_6.field_0x0);
+      this.world.scheduleEvent(this, 0x65, eax_6.field_0x0);
       return 1;                             // 0x43851f: mov eax, 0x1
     }
 
@@ -100,7 +100,7 @@ export class CLocalPlayer extends CPlayer {
       // 0x4383e6..0x4383f1: push [ebp+0x10]; push [ebp+0xc]; push [ebp+8]; ecx = this; call sub_4305a0 (CPlayer ctor)
       this.initPlayer(arg2, arg3, arg4);
       setClass(this, CLocalPlayer);        // 0x4383f6: mov dword [ebx], 0x488f5c
-      this.field_0xc = 1;             // 0x4383fc: mov dword [ebx+0xc], 0x1 (int32)
+      this.auxFlag = 1;             // 0x4383fc: mov dword [ebx+0xc], 0x1 (int32)
       return this;                    // 0x438403: mov eax, ebx
     }
 }

@@ -27,7 +27,7 @@ export class CRefItem_48dda8 extends CRefItem {
     // Returns the dword at +0x208.
     /** Returns the map entry's selected flag (+0x208). */
     isSelected(): any {
-        return this.field_0x208;                           // 0x426917..0x42691a: mov eax,[ebp-0x4]; mov eax,[eax+0x208]
+        return this.selected;                           // 0x426917..0x42691a: mov eax,[ebp-0x4]; mov eax,[eax+0x208]
     }
 
     // Port of sub_426930 — PseudoC-result/sub_426930.c; ghidra fcn.00426930.c; disasm 0x426930
@@ -35,7 +35,7 @@ export class CRefItem_48dda8 extends CRefItem {
     // embedded array is the array itself, §12b).
     /** Returns the map entry's display text buffer (+0x108). */
     getDisplayText(): any {
-      return this.field_0x108;                           // 0x426937..0x42693a: mov eax, [ebp-0x4]; add eax, 0x108
+      return this.displayText;                           // 0x426937..0x42693a: mov eax, [ebp-0x4]; add eax, 0x108
     }
 
     // Port of sub_426950 — PseudoC-result/sub_426950.c; ghidra fcn.00426950.c; disasm 0x426950
@@ -43,14 +43,14 @@ export class CRefItem_48dda8 extends CRefItem {
     // Returns &this+0x8 (the embedded char[0x100] name buffer).
     /** Returns the map entry's name buffer (+0x8). */
     getMapName(): any {
-        return this.field_0x8;                             // 0x426957..0x42695a: mov eax,[ebp-0x4]; add eax, 0x8
+        return this.mapName;                             // 0x426957..0x42695a: mov eax,[ebp-0x4]; add eax, 0x8
     }
 
     // Port of sub_426a30 — PseudoC-result/sub_426a30.c; ghidra fcn.00426a30.c; disasm 0x426a30
     // __thiscall (ecx = this), 1 stack slot (ret 4): +0x208 = s0. eax = s0 on return.
     /** Sets the map entry's selected flag (+0x208); returns the value. */
     setSelected(selected: any): any {
-      this.field_0x208 = selected | 0;                        // 0x426a3a..0x426a3d: mov ecx, [ebp-0x4]; mov [ecx+0x208], eax
+      this.selected = selected | 0;                        // 0x426a3a..0x426a3d: mov ecx, [ebp-0x4]; mov [ecx+0x208], eax
       return selected;                                         // 0x426a46: ret 4 (eax = s0)
     }
 
@@ -68,8 +68,8 @@ export class CRefItem_48dda8 extends CRefItem {
       if (ebx === 0) {                                    // 0x448276..0x448278: test ebx, ebx; je 0x44831d
         return 0;                                         // 0x44831d: xor eax, eax
       }
-      const var_8 = this.field_0x8;                        // 0x44827e / 0x44828e: lea ecx, [esi+0x8]; mov [ebp-0x8], ecx
-      const var_4 = this.field_0x108;                      // 0x448287 / 0x448291: lea edx, [esi+0x108]; mov [ebp-0x4], edx
+      const var_8 = this.mapName;                        // 0x44827e / 0x44828e: lea ecx, [esi+0x8]; mov [ebp-0x8], ecx
+      const var_4 = this.displayText;                      // 0x448287 / 0x448291: lea edx, [esi+0x108]; mov [ebp-0x4], edx
       // 0x448281..0x448299: push ecx; push 0x48dd90 ("Maps\%s.map"); push edx; call sprintf; add esp, 0xc
       sprintf(var_4, 0x48dd90, var_8);
       // 0x44829c..0x4482a4: mov ecx, [ebp-0x4]; push ecx; mov ecx, ebx; mov edx, [ebx]; call [edx+0x70]
@@ -91,7 +91,7 @@ export class CRefItem_48dda8 extends CRefItem {
       // 0x4482ee..0x4482f3: push eax; mov ecx, [ebp-0x4]; push ecx; call sprintf
       sprintf(var_4, fmt, var_8, a1, a2, a3);
       // 0x4482f8..0x448303: mov ecx, ebx; call [edx+0x84]; cwde; mov [esi+0x20c], eax
-      this.field_0x20c = lo16s(ebx.getStartPointCount());
+      this.playerCount = lo16s(ebx.getStartPointCount());
       crtOperatorDelete(ebx);                                    // 0x448309..0x44830f: push ebx; call sub_46af0c (operator delete); add esp, 0x1c
       return 0x1;                                         // 0x448312: mov eax, 1
     }
@@ -103,11 +103,11 @@ export class CRefItem_48dda8 extends CRefItem {
       this.initRefItem(0x1);                               // 0x448206..0x44820a: push 1; mov ecx, ebx; call sub_4176c0
       setClass(this, CRefItem_48dda8);                             // 0x44820f: mov dword [ebx], 0x48dda8
       // UNVERIFIED: original can overflow field_0x8 here (unbounded strcpy, X8)
-      strcpy(this.field_0x8, s0);                      // 0x448215..0x44821c: push [ebp+0x8]; lea eax, [ebx+0x8]; push eax; call strcpy
+      strcpy(this.mapName, s0);                      // 0x448215..0x44821c: push [ebp+0x8]; lea eax, [ebx+0x8]; push eax; call strcpy
       // UNVERIFIED: original can overflow field_0x108 here (unbounded strcpy, X8)
-      strcpy(this.field_0x108, s0);                    // 0x448221..0x44822b: push [ebp+0x8]; lea eax, [ebx+0x108]; push eax; call strcpy
-      this.field_0x208 = 0x0;                              // 0x448230: mov dword [ebx+0x208], 0
-      this.field_0x20c = 0x2;                              // 0x44823a: mov dword [ebx+0x20c], 2
+      strcpy(this.displayText, s0);                    // 0x448221..0x44822b: push [ebp+0x8]; lea eax, [ebx+0x108]; push eax; call strcpy
+      this.selected = 0x0;                              // 0x448230: mov dword [ebx+0x208], 0
+      this.playerCount = 0x2;                              // 0x44823a: mov dword [ebx+0x20c], 2
       return this;                                         // 0x448244..0x448247: add esp, 0x10; mov eax, ebx
     }
 
@@ -116,6 +116,6 @@ export class CRefItem_48dda8 extends CRefItem {
     // Returns the dword at +0x20c (player count of the map).
     /** Returns the map's player count stored at +0x20c. */
     getMapPlayerCount(): any {
-        return this.field_0x20c;                           // 0x4269d7..0x4269da: mov eax,[ebp-0x4]; mov eax,[eax+0x20c]
+        return this.playerCount;                           // 0x4269d7..0x4269da: mov eax,[ebp-0x4]; mov eax,[eax+0x20c]
     }
 }

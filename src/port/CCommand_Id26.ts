@@ -25,7 +25,7 @@ export class CCommand_Id26 extends CCommand {
         const ecx = (ebx << 16) >> 16;        // 0x42887f: movsx ecx, bx
         // 0x428882..0x428884: edx = [edi]; fild dword [edx+4*ecx]
         // 0x428887: fdiv dword [0x48381c] (1000.0f, read-only)
-        const st0 = div(fromInt32(this.field_0x1c[ecx]), fromDouble(ro_f32(0x48381c)));
+        const st0 = div(fromInt32(this.params[ecx]), fromDouble(ro_f32(0x48381c)));
         const s1 = toFloat32(st0);            // 0x42888d..0x428890: sub esp, 4; fstp dword [esp] (float32 stack slot)
         // 0x428894..0x428899: push ebx (dword, = bx zero-extended); ecx = esi; call [vt+0xb4] (player, index, value)
         esi.setBribeShare(ebx, s1);
@@ -70,7 +70,7 @@ export class CCommand_Id26 extends CCommand {
         // 0x42882a: fld dword [ecx+edi] (float32 value, exact; §12a); 0x42882d: fmul dword [0x48381c] (1000.0f, read-only)
         const st0 = mul(fromDouble(values[ecx]), fromDouble(ro_f32(0x48381c)));
         const eax = crtFtol(st0);          // 0x428833: call sub_469efb (__ftol, chop; preserves ecx)
-        this.field_0x1c[ecx] = eax | 0;       // 0x428838..0x42883a: edx = [esi]; mov dword [ecx+edx], eax
+        this.params[ecx] = eax | 0;       // 0x428838..0x42883a: edx = [esi]; mov dword [ecx+edx], eax
         ebx = (ebx + 1) & 0xffff;             // 0x42883d: inc bx
       } while (ebx < 5);                      // 0x42883f..0x428843: cmp bx, 5; jb 0x428824 (unsigned)
       return this;                            // 0x428845: mov eax, [ebp-4]

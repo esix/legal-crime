@@ -46,7 +46,7 @@ export class CPoliceStation extends CStaticObject {
     // vtable slot +0x24; fastcall (this).
     onAddedToWorld(): any {
       super.onAddedToWorld();                               // 0x429c48: ecx = this
-      return this.field_0x8.addToCategoryList(this, 0xd);   // 0x429c4d..0x429c53: push 0xd; push this; ecx = [this+8]
+      return this.world.addToCategoryList(this, 0xd);   // 0x429c4d..0x429c53: push 0xd; push this; ecx = [this+8]
     }
 
     // Port of sub_429c60 — PseudoC-result/sub_429c60.c; ghidra fcn.00429c60.c (absent); reko 0x429c60
@@ -62,18 +62,18 @@ export class CPoliceStation extends CStaticObject {
         // 0x429c88..0x429c8d: push ebx (kept for sub_423aa0 arg4); push ebx; ecx = [ebx+8]; call sub_43b955
         // sub_43b955 takes 1 stack arg (ret 4 at 0x43ba0e); PseudoC's "arg2 @ edi" is not an input
         // (edi is saved at 0x43b95d before any use), so it is not passed.
-        const eax_2 = this.field_0x8.findFreeRoadCellNearObject(this);
-        esi = esi.initCop(this.field_0x8, eax_2, this);   // 0x429c92..0x429c98: push eax; push [ebx+8]; ecx = esi
+        const eax_2 = this.world.findFreeRoadCellNearObject(this);
+        esi = esi.initCop(this.world, eax_2, this);   // 0x429c92..0x429c98: push eax; push [ebx+8]; ecx = esi
       }
       let edi: any = zeroInit(crtOperatorNew(0x48), 'CCop');     // 0x429c9f: operator new(0x48); decision X2
       if (edi) {                      // 0x429cab: test edi, edi
-        const eax_5 = this.field_0x8.findFreeRoadCellNearObject(this);       // 0x429caf..0x429cb4 (as above)
-        edi = edi.initCop(this.field_0x8, eax_5, this);   // 0x429cb9..0x429cbf
+        const eax_5 = this.world.findFreeRoadCellNearObject(this);       // 0x429caf..0x429cb4 (as above)
+        edi = edi.initCop(this.world, eax_5, this);   // 0x429cb9..0x429cbf
       }
       // 0x429cc6..0x429cd3: push esi / push edi; ecx = [ebx+8]; call sub_43a990 (1 stack arg each;
       // PseudoC's "arg2 @ edi" is not an input — edi saved at 0x43a998 before use)
-      this.field_0x8.registerObject(esi);
-      this.field_0x8.registerObject(edi);
+      this.world.registerObject(esi);
+      this.world.registerObject(edi);
       this.issueCopOrders(esi, 4, 0);   // 0x429cd8..0x429ce1: push 0; push 4; push esi; ecx = this; call [vt+0x170]
       this.issueCopOrders(edi, 4, 0);   // 0x429ce7..0x429cf0
       return 1;                              // 0x429cf6: mov eax, 1
@@ -82,7 +82,7 @@ export class CPoliceStation extends CStaticObject {
     // Port of sub_429d13 — PseudoC-result/sub_429d13.c; ghidra fcn.00429d13.c (absent); reko 0x429d13
     // vtable slot +0x74 (SetOwner override); thiscall, ret 4 (0x429d27) — its stack arg (arg2) is unused.
     setOwner(owner: any): any {
-      this.field_0x14 = 0;            // 0x429d1d: mov dword [eax+0x14], 0
+      this.owner = 0;            // 0x429d1d: mov dword [eax+0x14], 0
       return this;                    // eax = [ebp-4] = this at return (0x429d1a)
     }
 
@@ -142,7 +142,7 @@ export class CPoliceStation extends CStaticObject {
     draw(tileDrawer: any, x: any, y: any, blockSpriteArg: any, animate: any): any {
       // 0x429dd9..0x429dec: push -1; push [ebp+0x10]; push [ebp+0xc]; push [ebp+0x14];
       // ecx = [this+0x40]; call [vt+0x174]. (PseudoC's trailing `arg1` argument is not pushed.)
-      const p = this.field_0x40;
+      const p = this.parentBlock;
       const eax = p.getCellSpriteIndex(blockSpriteArg, x, y, -1);
       // 0x429df2..0x429df7: cwde; push eax; ecx = [ebp+8]; call sub_437780 (ret 0x10).
       // sub_437780's stack args 2..4 are the dwords that vt+0x174 leaves on the stack (stack sharing, §7a).
@@ -165,7 +165,7 @@ export class CPoliceStation extends CStaticObject {
     issueCopOrders(cop: any, eventCode: any, target_: any): any {
       const dx = i16(eventCode);                       // 0x429e0e: mov dx, word [ebp+0xc]
       // 0x429e12..0x429e2a: cmp dx,4; je / cmp dx,6; jne 0x429f9c; cmp word [this+0x44],0; jne 0x429f9c
-      if ((dx === 4 || dx === 6) && i16(this.field_0x44) === 0) {
+      if ((dx === 4 || dx === 6) && i16(this.isCancellingOrder) === 0) {
         // 0x429e30..0x429e42: esi = this+8, edi = this+0x2a, [ebp-8] = this+0x28 (pointers dereferenced locally)
         // var_2c = [ebp-0x2c] (word, x) and var_2a = [ebp-0x2a] (word, y); pushed together as one
         // dword at 0x429f16 / 0x429f28. Every jump-table case writes both before the push, and the `ja 0x429f16` skip
@@ -183,7 +183,7 @@ export class CPoliceStation extends CStaticObject {
             switch (target) {
               case 0x429e63:
                 // 0x429e63..0x429e6d: mov cx, word [this+0x28]; add cx, -0x19; mov [ebp-0x2c], cx
-                var_2c = i16(lo16s(this.field_0x28) + -0x19);
+                var_2c = i16(lo16s(this.cellPos) + -0x19);
                 if (var_2c < 0) {                 // 0x429e71..0x429e76: cmp cx, 0; jns
                   var_2c = 0;                     // 0x429e78: mov [ebp-0x2c], dx (dx = 0)
                 }
@@ -191,118 +191,118 @@ export class CPoliceStation extends CStaticObject {
                 // 0x429ea9..0x429eb9: push 0x32; ecx = [this+8]; call sub_43b187; add eax, dword [this+0x2a];
                 // add eax, 0xffe7; mov [ebp-0x2a], ax. The dword at +0x2a straddles into +0x2c; only ax
                 // is kept, so this equals hi16 arithmetic truncated to 16 bits (GameObjectBase.md G3).
-                var_2a = i16(randomBelow(0x32) + hi16s(this.field_0x28) + 0xffe7);
+                var_2a = i16(randomBelow(0x32) + hi16s(this.cellPos) + 0xffe7);
                 break;
               case 0x429e7e:
                 // 0x429e7e..0x429e88: mov cx, word [this+0x28]; add cx, 0x19; mov [ebp-0x2c], cx
-                var_2c = i16(lo16s(this.field_0x28) + 0x19);
+                var_2c = i16(lo16s(this.cellPos) + 0x19);
                 // 0x429e8c..0x429e97: ecx = [this+8]; call sub_414cd0; cmp ax, [ebp-0x2c]; jg 0x429ea9 (signed 16)
-                if (!(i16(this.field_0x8.getMapWidth()) > var_2c)) {
+                if (!(i16(this.world.getMapWidth()) > var_2c)) {
                   // 0x429e99..0x429ea5: call sub_414cd0 again; add eax, 0xffff; mov [ebp-0x2c], ax
-                  var_2c = i16(this.field_0x8.getMapWidth() + 0xffff);
+                  var_2c = i16(this.world.getMapWidth() + 0xffff);
                 }
                 // 0x429ea9..0x429eb9 (fallthrough), as in case 0x429e63 (GameObjectBase.md G3)
-                var_2a = i16(randomBelow(0x32) + hi16s(this.field_0x28) + 0xffe7);
+                var_2a = i16(randomBelow(0x32) + hi16s(this.cellPos) + 0xffe7);
                 break;
               case 0x429ebf:
                 // 0x429ebf..0x429ec6: mov cx, word [this+0x2a]; add cx, -0x19; mov [ebp-0x2a], cx
-                var_2a = i16(hi16s(this.field_0x28) + -0x19);
+                var_2a = i16(hi16s(this.cellPos) + -0x19);
                 if (var_2a < 0) {                 // 0x429eca..0x429ecf: cmp cx, 0; jns
                   var_2a = 0;                     // 0x429ed1: mov [ebp-0x2a], dx (dx = 0)
                 }
                 // 0x429ed5: jmp 0x429eff
                 // 0x429eff..0x429f12: push 0x32; ecx = [this+8]; call sub_43b187; add eax, dword [this+0x28];
                 // add eax, 0xffe7; mov [ebp-0x2c], ax (dword read truncated to 16 bits, G2)
-                var_2c = i16(randomBelow(0x32) + this.field_0x28 + 0xffe7);
+                var_2c = i16(randomBelow(0x32) + this.cellPos + 0xffe7);
                 break;
               case 0x429ed7:
                 // 0x429ed7..0x429ede: mov cx, word [this+0x2a]; add cx, 0x19; mov [ebp-0x2a], cx
-                var_2a = i16(hi16s(this.field_0x28) + 0x19);
+                var_2a = i16(hi16s(this.cellPos) + 0x19);
                 // 0x429ee2..0x429eed: ecx = [this+8]; call sub_414cd0; cmp ax, [ebp-0x2a]; jg 0x429eff (signed 16)
-                if (!(i16(this.field_0x8.getMapWidth()) > var_2a)) {
+                if (!(i16(this.world.getMapWidth()) > var_2a)) {
                   // 0x429eef..0x429efb: call sub_414cd0 again; add eax, 0xffff; mov [ebp-0x2a], ax
-                  var_2a = i16(this.field_0x8.getMapWidth() + 0xffff);
+                  var_2a = i16(this.world.getMapWidth() + 0xffff);
                 }
                 // 0x429eff..0x429f12 (fallthrough), as in case 0x429ebf
-                var_2c = i16(randomBelow(0x32) + this.field_0x28 + 0xffe7);
+                var_2c = i16(randomBelow(0x32) + this.cellPos + 0xffe7);
                 break;
             }
           }
           // 0x429f16..0x429f1b: push dword [ebp-0x2c] (x = lo16, y = hi16); ecx = [this+8]; call sub_43bfb0
           // (callee reads word [ebp+8] and word [ebp+0xa], 0x43bfb8 / 0x43bfc3)
-          i = this.field_0x8.isCellInMapBounds(pack16(var_2c, var_2a));
+          i = this.world.isCellInMapBounds(pack16(var_2c, var_2a));
         } while (!i);                             // 0x429f20..0x429f22: test eax, eax; je 0x429e45
         // 0x429f28..0x429f36: push dword [ebp-0x2c]; [ebp-4] = this+8; ecx = [this+8]; call sub_43ab00
-        const eax_3 = this.field_0x8.getCellObjectId(pack16(var_2c, var_2a));   // one packed slot (§7a)
+        const eax_3 = this.world.getCellObjectId(pack16(var_2c, var_2a));   // one packed slot (§7a)
         // 0x429f3b..0x429f43: push eax; ecx = world; call [world.vt+4]
-        const world = this.field_0x8;
+        const world = this.world;
         const esi = world.getObjectById(eax_3);
         let ebx_3: any = zeroInit(crtOperatorNew(0x5c), 'CCommandEx_480b1c');             // 0x429f48: operator new(0x5c); decision X2 (ctor sub_423eb0 = CCommandEx_480b1c)
         if (ebx_3) {                              // 0x429f54: test ebx, ebx
           // 0x429f58..0x429f63: push [ebp+8]; push esi; push [this+8]; ecx = ebx
-          ebx_3 = ebx_3.initCommandEx480b1c(this.field_0x8, esi, cop);
+          ebx_3 = ebx_3.initCommandEx480b1c(this.world, esi, cop);
         }
         const var_28 = zeroInit({}, 'CPtr');      // [ebp-0x28] stack CPtr (decision X2 / X3)
         const var_24 = zeroInit({}, 'CPtr');      // [ebp-0x24] stack CPtr (decision X2 / X3)
         // 0x429f6a..0x429f88: sub_43c150(world, &var_28) -> sub_403430(ecx = result) -> sub_402cb0(&var_24, v); push dword [eax]
-        const var_44_7 = var_24.setValue(this.field_0x8.copyGameTimeTo(var_28).getValue()).field_0x0;
-        this.field_0x8.scheduleEvent(ebx_3, 1, var_44_7);   // 0x429f8a..0x429f92: push 1; push ebx; ecx = [this+8]
+        const var_44_7 = var_24.setValue(this.world.copyGameTimeTo(var_28).getValue()).field_0x0;
+        this.world.scheduleEvent(ebx_3, 1, var_44_7);   // 0x429f8a..0x429f92: push 1; push ebx; ecx = [this+8]
         return;                                   // 0x429f97: jmp 0x42a053
       }
       // 0x429f9c
       if (dx === 2) {                             // 0x429f9c..0x429fa0: cmp dx, 2; je 0x42a05c
-        this.field_0x44 = 1;                      // 0x42a05f: mov word [this+0x44], 1
+        this.isCancellingOrder = 1;                      // 0x42a05f: mov word [this+0x44], 1
         // 0x42a065..0x42a085: if (arg3->vt[0xa0]()) arg3->vt[0xa0]()->vt[0x7c]()
         if (cop.getCurrentCommand()) {
           const ebx = cop.getCurrentCommand();
           ebx.cancelCommand();
         }
-        this.field_0x44 = 0;                      // 0x42a08b: mov word [this+0x44], 0
+        this.isCancellingOrder = 0;                      // 0x42a08b: mov word [this+0x44], 0
         let ebx_7: any = zeroInit(crtOperatorNew(0x5c), 'CCommandEx_480b1c');             // 0x42a091: operator new(0x5c); decision X2
         if (ebx_7) {                              // 0x42a09d: test ebx, ebx
           // 0x42a0a1..0x42a0af: push [ebp+8]; push [ebp+0x10]; push [this+8]; ecx = ebx
-          ebx_7 = ebx_7.initCommandEx480b1c(this.field_0x8, target_, cop);
+          ebx_7 = ebx_7.initCommandEx480b1c(this.world, target_, cop);
         }
         const var_20 = zeroInit({}, 'CPtr');      // [ebp-0x20] stack CPtr
         const var_1c = zeroInit({}, 'CPtr');      // [ebp-0x1c] stack CPtr
         // 0x42a0b6..0x42a0d5
-        const var_44_15 = var_1c.setValue(this.field_0x8.copyGameTimeTo(var_20).getValue()).field_0x0;
-        this.field_0x8.scheduleEvent(ebx_7, 1, var_44_15);  // 0x42a0d7..0x42a0e0
+        const var_44_15 = var_1c.setValue(this.world.copyGameTimeTo(var_20).getValue()).field_0x0;
+        this.world.scheduleEvent(ebx_7, 1, var_44_15);  // 0x42a0d7..0x42a0e0
         return;                                   // 0x42a0e5: jmp 0x42a053
       }
       // 0x429fa6..0x429fba: cmp dx,3; je / cmp dx,1; jne 0x429fc0; cmp word [this+0x44],0; je 0x42a0ea
-      if ((dx === 3 || dx === 1) && i16(this.field_0x44) === 0) {
+      if ((dx === 3 || dx === 1) && i16(this.isCancellingOrder) === 0) {
         let ebx_8: any = zeroInit(crtOperatorNew(0x5c), 'CCommandEx_480b1c');             // 0x42a0ea: operator new(0x5c); decision X2
         if (ebx_8) {                              // 0x42a0f6: test ebx, ebx
           // 0x42a0fa..0x42a108: push [ebp+8]; push this; push [this+8]; ecx = ebx
-          ebx_8 = ebx_8.initCommandEx480b1c(this.field_0x8, this, cop);
+          ebx_8 = ebx_8.initCommandEx480b1c(this.world, this, cop);
         }
         const var_18 = zeroInit({}, 'CPtr');      // [ebp-0x18] stack CPtr
         const var_14 = zeroInit({}, 'CPtr');      // [ebp-0x14] stack CPtr
         // 0x42a10f..0x42a12e
-        const var_44_19 = var_14.setValue(this.field_0x8.copyGameTimeTo(var_18).getValue()).field_0x0;
-        this.field_0x8.scheduleEvent(ebx_8, 1, var_44_19);  // 0x42a130..0x42a139
+        const var_44_19 = var_14.setValue(this.world.copyGameTimeTo(var_18).getValue()).field_0x0;
+        this.world.scheduleEvent(ebx_8, 1, var_44_19);  // 0x42a130..0x42a139
         return;                                   // 0x42a13e: jmp 0x42a053
       }
       // 0x429fc0: cmp dx, 5; jne 0x42a053
       if (dx === 5) {
-        this.field_0x44 = 1;                      // 0x429fcd: mov word [this+0x44], 1
+        this.isCancellingOrder = 1;                      // 0x429fcd: mov word [this+0x44], 1
         // 0x429fd3..0x429ff3: if (arg3->vt[0xa0]()) arg3->vt[0xa0]()->vt[0x7c]()
         if (cop.getCurrentCommand()) {
           const ebx = cop.getCurrentCommand();
           ebx.cancelCommand();
         }
-        this.field_0x44 = 0;                      // 0x429ff9: mov word [this+0x44], 0
+        this.isCancellingOrder = 0;                      // 0x429ff9: mov word [this+0x44], 0
         let ebx_5: any = zeroInit(crtOperatorNew(0x5c), 'CCommandEx_480b1c');             // 0x429fff: operator new(0x5c); decision X2
         if (ebx_5) {                              // 0x42a00b: test ebx, ebx
           // 0x42a00f..0x42a01d: push [ebp+8]; push [ebp+0x10]; push [this+8]; ecx = ebx
-          ebx_5 = ebx_5.initCommandEx480b1c(this.field_0x8, target_, cop);
+          ebx_5 = ebx_5.initCommandEx480b1c(this.world, target_, cop);
         }
         const var_10 = zeroInit({}, 'CPtr');      // [ebp-0x10] stack CPtr
         const var_c = zeroInit({}, 'CPtr');       // [ebp-0xc] stack CPtr
         // 0x42a024..0x42a043
-        const var_44_11 = var_c.setValue(this.field_0x8.copyGameTimeTo(var_10).getValue()).field_0x0;
-        this.field_0x8.scheduleEvent(ebx_5, 1, var_44_11);  // 0x42a045..0x42a04e
+        const var_44_11 = var_c.setValue(this.world.copyGameTimeTo(var_10).getValue()).field_0x0;
+        this.world.scheduleEvent(ebx_5, 1, var_44_11);  // 0x42a045..0x42a04e
       }
       // 0x42a053: epilogue, ret 0xc
     }
@@ -326,7 +326,7 @@ export class CPoliceStation extends CStaticObject {
     initPoliceStation(world: any, packedPos: any): any {
       this.initStaticObject(world, packedPos);   // 0x42091e: base CStaticObject ctor (ecx = this, push [ebp+8], [ebp+0xc])
       setClass(this, CPoliceStation);        // 0x420923: mov dword [ebx], 0x47cc3c
-      this.field_0x44 = 0;            // 0x420929: mov word [ebx+0x44], 0 (int16; PseudoC's dword store is wrong)
+      this.isCancellingOrder = 0;            // 0x420929: mov word [ebx+0x44], 0 (int16; PseudoC's dword store is wrong)
       return this;                    // 0x42092f: mov eax, ebx
     }
 }

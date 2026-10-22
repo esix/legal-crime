@@ -155,11 +155,11 @@ export class CDib {
             return 0;                            // 0x40804a: xor eax, eax; ret 4
         }
         fclose(edi);                         // 0x4080e0..0x4080e1: push edi; call sub_46ae64 (fclose)
-        const old = this.field_0x4;            // 0x4080e9..0x4080ec: mov eax,[ebp-0x5c]; mov eax,[eax+0x4]
+        const old = this.dibBlob;            // 0x4080e9..0x4080ec: mov eax,[ebp-0x5c]; mov eax,[eax+0x4]
         if (old) {                               // 0x4080ef..0x4080f1: test eax,eax; je 0x4080fc
             free(old);                     // 0x4080f3..0x4080f4: push eax; call sub_46b5c0 (free)
         }
-        this.field_0x4 = var_58;               // 0x4080fc..0x408102: mov eax,[ebp-0x58]; mov ecx,[ebp-0x5c]; mov [ecx+0x4], eax
+        this.dibBlob = var_58;               // 0x4080fc..0x408102: mov eax,[ebp-0x58]; mov ecx,[ebp-0x5c]; mov [ecx+0x4], eax
         return 1;                                // 0x408105: mov eax, 1; ret 4
     }
 
@@ -189,7 +189,7 @@ export class CDib {
     // __thiscall, ret 8: arg1 = ecx (this), s0 = width, s1 = height. Returns 1, or 0 when malloc fails.
     /** Allocate an 8-bit DIB with grey palette and vertical gradient fill */
     createBlank(width: any, height: any): any {
-        const old = this.field_0x4;            // 0x40824f..0x408252: mov eax,[ebp-0x14]; mov eax,[eax+0x4]
+        const old = this.dibBlob;            // 0x40824f..0x408252: mov eax,[ebp-0x14]; mov eax,[eax+0x4]
         if (old) {                               // 0x408255..0x408257: test eax,eax; je 0x408262
             free(old);                     // 0x408259..0x40825a: push eax; call sub_46b5c0 (free)
         }
@@ -198,7 +198,7 @@ export class CDib {
         n = Math.imul(n, height);                    // 0x408267: imul eax, [ebp+0xc]
         n = (n + 0x428) | 0;                     // 0x40826b: add eax, 0x428
         const eax: any = malloc(n);          // 0x408270..0x408271: push eax; call sub_46b418 (malloc)
-        this.field_0x4 = eax;                  // 0x408279..0x40827c: mov ecx,[ebp-0x14]; mov [ecx+0x4], eax
+        this.dibBlob = eax;                  // 0x408279..0x40827c: mov ecx,[ebp-0x14]; mov [ecx+0x4], eax
         if (eax === 0) {                         // 0x40827f..0x408281: test eax,eax; je 0x4082f4
             return 0;                            // 0x4082f4: xor eax, eax; ret 8
         }
@@ -374,7 +374,7 @@ export class CDib {
     /** Non-virtual dtor: restores the vtable and frees the DIB blob. */
     destructDib(): any {
         setClass(this, CDib);                  // 0x407d79: mov dword [ebx], 0x4768d8
-        let eax: any = this.field_0x4;                 // 0x407d7f: mov eax, [ebx+0x4]
+        let eax: any = this.dibBlob;                 // 0x407d7f: mov eax, [ebx+0x4]
         if (eax) {                               // 0x407d82..0x407d84: test eax,eax; je 0x407d8f
             // 0x407d86..0x407d8c: push eax; call sub_46b5c0 (free); add esp,4
             eax = free(eax);               // UNVERIFIED: eax after free is free's leftover eax (header ptr / lock path); no caller uses it
@@ -404,10 +404,10 @@ export class CDib {
         // offset) or past its end (negative y); a typed-array view cannot represent either (subarray counts a
         // negative offset from the end and clamps an offset past the end to an empty view).
         // _conventions.md §12b: a pointer outside the buffer cannot be represented -> throw.
-        if (eax < 0 || eax > this.field_0x4.length) {
+        if (eax < 0 || eax > this.dibBlob.length) {
             throw new Error('UNVERIFIED: sub_408113 pixel pointer outside the DIB blob (offset ' + eax + ')');
         }
-        return this.field_0x4.subarray(eax);
+        return this.dibBlob.subarray(eax);
     }
 
     // Port of sub_408164 — PseudoC-result/sub_408164.c; ghidra fcn.00408164.c; disasm 0x408164
@@ -439,10 +439,10 @@ export class CDib {
     // Palette pointer. __thiscall (ecx = this), plain `ret`. Returns blob+0x28 (RGBQUAD[256]) or 0 without a blob.
     /** Returns the RGBQUAD palette (blob+0x28), or 0 without a blob. */
     getPalette(): any {
-        if (this.field_0x4 === 0) {             // 0x40820a..0x408211: cmp dword [eax+0x4], 0; jne 0x408219
+        if (this.dibBlob === 0) {             // 0x40820a..0x408211: cmp dword [eax+0x4], 0; jne 0x408219
             return 0;                            // 0x408213: xor eax, eax
         }
-        return this.field_0x4.subarray(0x28);   // 0x408219..0x40821f: mov eax,[eax+0x4]; add eax, 0x28
+        return this.dibBlob.subarray(0x28);   // 0x408219..0x40821f: mov eax,[eax+0x4]; add eax, 0x28
     }
 
     // Port of sub_408342 — PseudoC-result/sub_408342.c; ghidra fcn.00408342.c; disasm 0x408342
@@ -451,7 +451,7 @@ export class CDib {
     getBits(): any {
         // 0x408349..0x40834f: mov eax,[eax+0x4]; add eax, 0x428
         // UNVERIFIED: with field_0x4 == 0 the original returns the bogus pointer 0x428; here .subarray throws.
-        return this.field_0x4.subarray(0x428);
+        return this.dibBlob.subarray(0x428);
     }
 
     // Port of sub_4084f0 — PseudoC-result/sub_4084f0.c; ghidra fcn.004084f0.c; disasm 0x4084f0
@@ -460,7 +460,7 @@ export class CDib {
     readBiWidth(): any {
         // UNVERIFIED: with field_0x4 == 0 (only after a failed malloc in sub_408240) the original faults on this
         // read; rd32 throws on a non-buffer instead.
-        return rd32(this.field_0x4, 0x4);       // 0x4084f7..0x4084fd: mov eax,[eax+0x4]; mov eax,[eax+0x4]
+        return rd32(this.dibBlob, 0x4);       // 0x4084f7..0x4084fd: mov eax,[eax+0x4]; mov eax,[eax+0x4]
     }
 
     // Port of sub_408510 — PseudoC-result/sub_408510.c; ghidra fcn.00408510.c; disasm 0x408510
@@ -468,14 +468,14 @@ export class CDib {
     /** Returns biHeight from the DIB header. */
     readBiHeight(): any {
         // UNVERIFIED: with field_0x4 == 0 the original faults on this read; rd32 throws instead (see sub_4084f0).
-        return rd32(this.field_0x4, 0x8);       // 0x408517..0x40851d: mov eax,[eax+0x4]; mov eax,[eax+0x8]
+        return rd32(this.dibBlob, 0x8);       // 0x408517..0x40851d: mov eax,[eax+0x4]; mov eax,[eax+0x8]
     }
 
     // Port of sub_408530 — PseudoC-result/sub_408530.c; ghidra fcn.00408530.c; disasm 0x408530
     // Blob pointer (BITMAPINFO*). __thiscall (ecx = this), plain `ret`.
     /** Returns the DIB blob (BITMAPINFO header + palette + bits). */
     getBitmapInfo(): any {
-        return this.field_0x4;                  // 0x408537..0x40853a: mov eax,[eax+0x4]
+        return this.dibBlob;                  // 0x408537..0x40853a: mov eax,[eax+0x4]
     }
 
     // Port of sub_407d50 — PseudoC-result/sub_407d50.c; ghidra fcn.00407d50.c; disasm 0x407d50
@@ -483,7 +483,7 @@ export class CDib {
     /** Constructor (CDib). */
     initDib(): any {
         setClass(this, CDib);                  // 0x407d56: mov dword [ebx], 0x4768d8
-        this.field_0x4 = 0;                       // 0x407d5c: mov dword [ebx+0x4], 0
+        this.dibBlob = 0;                       // 0x407d5c: mov dword [ebx+0x4], 0
         CDib.prototype.createBlank.call(this, 0x10, 0x10);             // 0x407d63..0x407d69: push 0x10 (h); push 0x10 (w); mov ecx,ebx; call sub_408240
         return this;                              // 0x407d6e: mov eax, ebx
     }
@@ -495,15 +495,15 @@ export class CDib {
     initDibCopy(s0: any): any {
         setClass(this, CDib);                  // 0x407d9d: mov dword [ebx], 0x4768d8
         if (s0.field_0x4 === 0) {               // 0x407da3..0x407da7: cmp dword [esi+0x4], 0; jne 0x407db2
-            this.field_0x4 = 0;                   // 0x407da9: mov dword [ebx+0x4], 0
+            this.dibBlob = 0;                   // 0x407da9: mov dword [ebx+0x4], 0
         } else {
             // 0x407db2..0x407dba: lea ecx,[esi+0x4]; push [ecx]; [ebp-4]=ecx; call sub_46b768 (_msize)
             // 0x407dc2..0x407dc8: push eax; call sub_46b418 (malloc); mov [ebx+0x4], eax
-            this.field_0x4 = malloc(msize(s0.field_0x4));
+            this.dibBlob = malloc(msize(s0.field_0x4));
             // 0x407dcb..0x407dd0: ecx=[ebp-4]; push [ecx] (esi+0x4 re-read); call sub_46b768 (_msize)
             const n = msize(s0.field_0x4);
             // 0x407dd8..0x407de1: push eax; push [esi+0x4] (via [ebp-4]); push [ebx+0x4]; call sub_469380 (memmove)
-            memmove(this.field_0x4, s0.field_0x4, n);
+            memmove(this.dibBlob, s0.field_0x4, n);
         }
         return this;                              // 0x407de9: mov eax, ebx
     }

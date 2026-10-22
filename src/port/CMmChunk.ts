@@ -21,7 +21,7 @@ export class CMmChunk {
         eax = eax | ecx;                          // 0x446f77: or eax, ecx
         ecx = char0 & 0xff;                        // 0x446f79..0x446f7b: xor ecx,ecx; mov cl, byte [ebp+0x8]
         eax = eax | ecx;                          // 0x446f7e: or eax, ecx
-        this.field_0x8 = eax >>> 0;                // 0x446f80: mov dword [ebx+0x8], eax (u32 fccType)
+        this.fccType = eax >>> 0;                // 0x446f80: mov dword [ebx+0x8], eax (u32 fccType)
         return this;                               // 0x446f83: mov eax, ebx
     }
 
@@ -38,7 +38,7 @@ export class CMmChunk {
         eax = eax | ecx;                          // 0x446fd7: or eax, ecx
         ecx = char0 & 0xff;                        // 0x446fd9..0x446fdb: xor ecx,ecx; mov cl, byte [ebp+0x8]
         eax = eax | ecx;                          // 0x446fde: or eax, ecx
-        this.field_0x0 = eax >>> 0;                // 0x446fe0: mov dword [ebx], eax (u32 ckid)
+        this.ckid = eax >>> 0;                // 0x446fe0: mov dword [ebx], eax (u32 ckid)
         return this;                               // 0x446fe2: mov eax, ebx
     }
 }

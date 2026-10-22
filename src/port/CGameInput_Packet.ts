@@ -22,7 +22,7 @@ export class CGameInput_Packet extends CGameInput {
         // UNVERIFIED: [ebp-4] starts as the caller's stale eax (push eax @0x404f5b); 0 here. It is only read after
         // the receive call below, which is expected to write it.
         const var_4 = localRef(0);                          // [ebp-4]; 0x404f60..0x404f63: lea ecx,[ebp-4]; push ecx
-        const esi = this.field_0x8;                          // 0x404f64: mov esi, [ebx+0x8]
+        const esi = this.comm;                          // 0x404f64: mov esi, [ebx+0x8]
         // 0x404f67..0x404f6b: mov ecx, esi; mov edx, [esi]; call [edx+0x1c] (receive packet into &var_4)
         const eax = esi.receiveGamePacket(var_4);
         if (eax === 0) {                                    // 0x404f6e..0x404f70: test eax,eax; je 0x404fb1
@@ -32,7 +32,7 @@ export class CGameInput_Packet extends CGameInput {
         // 0x404f7a: push eax (n)
         const src = var_4.get().getPayloadBuffer();                // 0x404f7b..0x404f7e: mov ecx,[ebp-4]; call sub_405250 (pkt+0x8)
         // 0x404f83: push eax (src); 0x404f84..0x404f87: lea ecx,[ebx+0xc]; push ecx (dst)
-        memmove(this.field_0xc, src, len);                // 0x404f88: call sub_469380 (memmove; args popped @0x404fa6)
+        memmove(this.packetData, src, len);                // 0x404f88: call sub_469380 (memmove; args popped @0x404fa6)
         const esi_2 = var_4.get().getPayloadLength() | 0;          // 0x404f8d..0x404f95: mov ecx,[ebp-4]; call sub_405230; mov esi, eax
         if (var_4.get() !== 0) {                            // 0x404f97..0x404f9b: cmp dword [ebp-4], 0; je 0x404fa6
             const ecx = var_4.get();                        // 0x404f9f: mov ecx, [ebp-4]
@@ -45,9 +45,9 @@ export class CGameInput_Packet extends CGameInput {
         if (esi_2 === 0) {                                  // 0x404fad..0x404faf: test esi,esi; jne 0x404fb9
             return 0;                                       // 0x404fb1: xor eax, eax
         }
-        this.field_0x110 = 1;                                // 0x404fb9: mov dword [ebx+0x110], 0x1
+        this.readCursor = 1;                                // 0x404fb9: mov dword [ebx+0x110], 0x1
         // 0x404fc3: mov byte [ebx+esi+0xd], 0  (= field_0xc[esi + 1]; no bounds check in the original)
-        this.field_0xc[esi_2 + 1] = 0;
+        this.packetData[esi_2 + 1] = 0;
         return 1;                                           // 0x404fc8: mov eax, 0x1
     }
 
@@ -67,12 +67,12 @@ export class CGameInput_Packet extends CGameInput {
         const var_8 = localRef(0);                          // [ebp-8]; 0x40501b..0x40501e: lea eax,[ebp-8]; push eax
         // 0x40501f: push 0x476461 (" %d "); 0x405024..0x405031: lea eax,[ebx+0x110]; ecx = [eax] + ebx + 0xc; push ecx
         // 0x405032: mov [ebp-4], eax (= &this->field_0x110)
-        sscanf(this.field_0xc.subarray(this.field_0x110), 0x476461, var_8); // 0x405035: call sub_46a404 (sscanf)
+        sscanf(this.packetData.subarray(this.readCursor), 0x476461, var_8); // 0x405035: call sub_46a404 (sscanf)
         const al = var_8.get() & 0xff;                      // 0x40503a: mov al, byte [ebp-8]
         out.set((al << 24) >> 24);                         // 0x40503d..0x405040: mov ecx,[ebp+8]; mov byte [ecx], al (PseudoC char*)
         // 0x405042..0x40504c: eax = [ebp-4]; ecx = [eax] + ebx + 0xc; push ecx
-        const eax = measureNextToken(this.field_0xc.subarray(this.field_0x110)); // 0x40504d: call sub_404fd8
-        this.field_0x110 = (this.field_0x110 + eax) | 0;      // 0x405052..0x405055: mov ecx,[ebp-4]; add [ecx], eax
+        const eax = measureNextToken(this.packetData.subarray(this.readCursor)); // 0x40504d: call sub_404fd8
+        this.readCursor = (this.readCursor + eax) | 0;      // 0x405052..0x405055: mov ecx,[ebp-4]; add [ecx], eax
         // 0x405057: add esp, 0x10
         return eax;                                         // eax = sub_404fd8 result
     }
@@ -85,12 +85,12 @@ export class CGameInput_Packet extends CGameInput {
         const var_8 = localRef(0);                          // [ebp-8]; 0x40506a..0x40506d: lea eax,[ebp-8]; push eax
         // 0x40506e: push 0x476461 (" %d "); 0x405073..0x405080: ecx = [ebx+0x110] + ebx + 0xc; push ecx
         // 0x405081: mov [ebp-4], eax (= &this->field_0x110)
-        sscanf(this.field_0xc.subarray(this.field_0x110), 0x476461, var_8); // 0x405084: call sub_46a404 (sscanf)
+        sscanf(this.packetData.subarray(this.readCursor), 0x476461, var_8); // 0x405084: call sub_46a404 (sscanf)
         const ax = var_8.get() & 0xffff;                    // 0x405089: mov ax, word [ebp-8]
         out.set((ax << 16) >> 16);                         // 0x40508d..0x405090: mov ecx,[ebp+8]; mov word [ecx], ax (PseudoC int16_t*)
         // 0x405093..0x40509d: eax = [ebp-4]; ecx = [eax] + ebx + 0xc; push ecx
-        const eax = measureNextToken(this.field_0xc.subarray(this.field_0x110)); // 0x40509e: call sub_404fd8
-        this.field_0x110 = (this.field_0x110 + eax) | 0;      // 0x4050a3..0x4050a6: mov ecx,[ebp-4]; add [ecx], eax
+        const eax = measureNextToken(this.packetData.subarray(this.readCursor)); // 0x40509e: call sub_404fd8
+        this.readCursor = (this.readCursor + eax) | 0;      // 0x4050a3..0x4050a6: mov ecx,[ebp-4]; add [ecx], eax
         // 0x4050a8: add esp, 0x10
         return eax;                                         // eax = sub_404fd8 result
     }
@@ -103,12 +103,12 @@ export class CGameInput_Packet extends CGameInput {
         const var_8 = localRef(0);                          // [ebp-8]; 0x4050bb..0x4050be: lea eax,[ebp-8]; push eax
         // 0x4050bf: push 0x476466 (" %ld "); 0x4050c4..0x4050d1: ecx = [ebx+0x110] + ebx + 0xc; push ecx
         // 0x4050d2: mov [ebp-4], eax (= &this->field_0x110)
-        sscanf(this.field_0xc.subarray(this.field_0x110), 0x476466, var_8); // 0x4050d5: call sub_46a404 (sscanf)
+        sscanf(this.packetData.subarray(this.readCursor), 0x476466, var_8); // 0x4050d5: call sub_46a404 (sscanf)
         const eax_1 = var_8.get() | 0;                      // 0x4050da: mov eax, dword [ebp-8]
         out.set(eax_1);                                    // 0x4050dd..0x4050e0: mov ecx,[ebp+8]; mov dword [ecx], eax (PseudoC int32_t*)
         // 0x4050e2..0x4050ec: eax = [ebp-4]; ecx = [eax] + ebx + 0xc; push ecx
-        const eax = measureNextToken(this.field_0xc.subarray(this.field_0x110)); // 0x4050ed: call sub_404fd8
-        this.field_0x110 = (this.field_0x110 + eax) | 0;      // 0x4050f2..0x4050f5: mov ecx,[ebp-4]; add [ecx], eax
+        const eax = measureNextToken(this.packetData.subarray(this.readCursor)); // 0x4050ed: call sub_404fd8
+        this.readCursor = (this.readCursor + eax) | 0;      // 0x4050f2..0x4050f5: mov ecx,[ebp-4]; add [ecx], eax
         // 0x4050f7: add esp, 0x10
         return eax;                                         // eax = sub_404fd8 result
     }
@@ -118,24 +118,24 @@ export class CGameInput_Packet extends CGameInput {
     // (byte view). Skips spaces (cursor < 0xff, signed), copies field_0xc[cur] bytes from field_0xc[cur+1..] to dst,
     // NUL-terminates dst. Returns the sign-extended length byte (eax from movsx @0x405160).
     readString(dest: any): any {
-        let eax: any = this.field_0x110;                          // 0x40510a: mov eax, [ebx+0x110]
+        let eax: any = this.readCursor;                          // 0x40510a: mov eax, [ebx+0x110]
         // 0x405110..0x40511c: cmp byte [eax+ebx+0xc], 0x20; jne 0x40513b; cmp eax, 0xff; jge 0x40513b (signed)
-        if (this.field_0xc[eax] === 0x20 && eax < 0xff) {
+        if (this.packetData[eax] === 0x20 && eax < 0xff) {
             do {
-                this.field_0x110 = (this.field_0x110 + 1) | 0; // 0x40511e..0x405124: lea ecx,[ebx+0x110]; inc dword [ecx]
-                eax = this.field_0x110;                      // 0x405126: mov eax, [ecx]
-                if (this.field_0xc[eax] !== 0x20) {          // 0x405128..0x40512d: cmp byte [eax+ebx+0xc], 0x20; jne 0x40513b
+                this.readCursor = (this.readCursor + 1) | 0; // 0x40511e..0x405124: lea ecx,[ebx+0x110]; inc dword [ecx]
+                eax = this.readCursor;                      // 0x405126: mov eax, [ecx]
+                if (this.packetData[eax] !== 0x20) {          // 0x405128..0x40512d: cmp byte [eax+ebx+0xc], 0x20; jne 0x40513b
                     break;
                 }
-            } while (this.field_0x110 < 0xff);               // 0x40512f..0x405139: cmp dword [ebx+0x110], 0xff; jl 0x405124 (signed)
+            } while (this.readCursor < 0xff);               // 0x40512f..0x405139: cmp dword [ebx+0x110], 0xff; jl 0x405124 (signed)
         }
-        const cur = this.field_0x110;                        // 0x40513b..0x405143: eax = [ebx+0x110] + ebx; mov [ebp-4], eax
-        const len = this.field_0xc[cur];                     // 0x405146: movsx eax, byte [eax+0xc] (Int8Array: signed); push eax
+        const cur = this.readCursor;                        // 0x40513b..0x405143: eax = [ebx+0x110] + ebx; mov [ebp-4], eax
+        const len = this.packetData[cur];                     // 0x405146: movsx eax, byte [eax+0xc] (Int8Array: signed); push eax
         // 0x40514b..0x405151: eax = [ebp-4] + 0xd; push eax (src = field_0xc + cur + 1); 0x405152: push [ebp+8] (dst)
         // UNVERIFIED: a negative length byte is pushed sign-extended, i.e. a huge size_t count to memmove.
-        memmove(dest, this.field_0xc.subarray(cur + 1), len); // 0x405155: call sub_469380 (memmove)
+        memmove(dest, this.packetData.subarray(cur + 1), len); // 0x405155: call sub_469380 (memmove)
         // 0x40515a..0x405160: mov eax,[ebx+0x110]; movsx eax, byte [eax+ebx+0xc]
-        const eax_2 = this.field_0xc[this.field_0x110];
+        const eax_2 = this.packetData[this.readCursor];
         // 0x405165..0x405168: mov ecx,[ebp+8]; mov byte [eax+ecx], 0
         // UNVERIFIED: for a negative length the original writes before dst; a typed-array store at a negative index is a no-op.
         dest[eax_2] = 0;
@@ -149,12 +149,12 @@ export class CGameInput_Packet extends CGameInput {
     dumpDebug(): any {
         const var_400 = new Int8Array(0x400);               // stack char[0x400] at [ebp-0x400..ebp-0x1]
         // 0x4051b6..0x4051c0: eax = [ebp-0x404]; movsx eax, byte [eax+0xc]; cwde (no change: already sign-extended)
-        const eax = this.field_0xc[0];
+        const eax = this.packetData[0];
         // 0x4051c1..0x4051cd: push eax; push 0x476488 ("Packet Data len: %ld"); lea eax,[ebp-0x400]; push eax
         sprintf(var_400, 0x476488, eax);                 // 0x4051ce: call sub_46956c (sprintf)
         appendErrorLog(var_400, 0x123);                         // 0x4051d3..0x4051df: push 0x123; lea eax,[ebp-0x400]; push eax; call sub_437280
         // 0x4051e4..0x4051f9: eax = [ebp-0x404] + 0xd; push eax; push 0x47647d ("Data: (%s)"); lea eax,[ebp-0x400]; push eax
-        sprintf(var_400, 0x47647d, this.field_0xc.subarray(1)); // 0x4051fa: call sub_46956c (sprintf)
+        sprintf(var_400, 0x47647d, this.packetData.subarray(1)); // 0x4051fa: call sub_46956c (sprintf)
         // 0x4051ff..0x40520b: push 0x125; lea eax,[ebp-0x400]; push eax; call sub_437280
         const eax_2 = appendErrorLog(var_400, 0x125);
         // 0x405210: add esp, 0x28
@@ -168,7 +168,7 @@ export class CGameInput_Packet extends CGameInput {
     initGameInputPacket(arg2: any, arg3: any): any {
         this.initGameInput(arg2);                              // 0x40517c..0x405181: push [ebp+8]; mov ecx, ebx; call sub_404ca0
         setClass(this, CGameInput_Packet);                             // 0x405186: mov dword [ebx], 0x476514
-        this.field_0x8 = arg3;                               // 0x40518c..0x40518f: mov eax,[ebp+0xc]; mov [ebx+0x8], eax
+        this.comm = arg3;                               // 0x40518c..0x40518f: mov eax,[ebp+0xc]; mov [ebx+0x8], eax
         return this;                                        // 0x405192: mov eax, ecx (ecx = this, unchanged by sub_404ca0)
     }
 

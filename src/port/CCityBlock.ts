@@ -226,8 +226,8 @@ export class CCityBlock extends CBlockBase {
         // UNVERIFIED: the upper half of eax is the caller's stale eax; the port uses 0. Only the low 16 bits
         // of the result are fully defined (StaticBuildings.md note on sub_420790).
         let eax: any = packedCell & 0xffff;
-        eax = (eax - this.field_0x44) | 0;   // 0x42079b: sub eax, dword [esi+0x44] (whole dword, group A)
-        let ecx: any = i16(this.field_0x64) << 4; // 0x42079e..0x4207a2: movsx ecx, word [esi+0x64]; shl ecx, 4
+        eax = (eax - this.cellRangeX) | 0;   // 0x42079b: sub eax, dword [esi+0x44] (whole dword, group A)
+        let ecx: any = i16(this.blockType) << 4; // 0x42079e..0x4207a2: movsx ecx, word [esi+0x64]; shl ecx, 4
         // 0x4207a5: mov bx, word [ecx+0x47c832]
         // UNVERIFIED: the upper half of ebx is the caller's ebx (pushed at 0x420793); the port uses 0.
         const ebx = ro_u16((ecx + 0x47c832) | 0);
@@ -235,7 +235,7 @@ export class CCityBlock extends CBlockBase {
         eax = (eax + ro_i32((ecx + 0x47c834) | 0)) | 0; // 0x4207ae: add eax, dword [ecx+0x47c834]
         eax = (eax + ebx) | 0;              // 0x4207b4: add eax, ebx
         ecx = setLo16(ecx, hi16u(packedCell));    // 0x4207b6: mov cx, word [ebp+0xa] (upper half of ecx = type<<4 upper half)
-        ecx = (ecx - this.field_0x48) | 0;   // 0x4207ba: sub ecx, dword [esi+0x48] (whole dword, group B)
+        ecx = (ecx - this.cellRangeY) | 0;   // 0x4207ba: sub ecx, dword [esi+0x48] (whole dword, group B)
         eax = (eax - ecx) | 0;              // 0x4207bd: sub eax, ecx
         eax = (eax + 0xffff) | 0;           // 0x4207bf: add eax, 0xffff
         return eax;                         // 0x4207c4..0x4207c7: ret 4
@@ -245,7 +245,7 @@ export class CCityBlock extends CBlockBase {
     // Slot +0x16c. __thiscall (ecx = this), plain ret. Returns dword data_47c838[type * 0x10].
     getDistrictClass(): any {
         // 0x4208d7..0x4208de: mov eax, [ebp-4]; movsx eax, word [eax+0x64]; shl eax, 4
-        const eax = i16(this.field_0x64) << 4;
+        const eax = i16(this.blockType) << 4;
         return ro_i32((eax + 0x47c838) | 0);    // 0x4208e1: mov eax, dword [eax+0x47c838]; ret
     }
 
@@ -255,7 +255,7 @@ export class CCityBlock extends CBlockBase {
         // 0x420bf7..0x420bfa: mov eax, [ebp-4]; mov ax, word [eax+0x64]; ret
         // UNVERIFIED: only ax is loaded; the upper 16 bits of the returned eax are the high half of the
         // `this` pointer in the original (JS: the int16 value only). Callers using the upper bits must be marked there.
-        return this.field_0x64;
+        return this.blockType;
     }
 
     // Port of sub_4202a0 — PseudoC-result/sub_4202a0.c; ghidra fcn.004202a0.c; disasm 0x4202a0

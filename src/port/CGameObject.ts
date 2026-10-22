@@ -28,7 +28,7 @@ export class CGameObject {
     setObjectId(objectId: any): any {
         // 0x402833: push eax (scratch slot); 0x402834: [ebp-4] = ecx
         const ax = lo16s(objectId);             // 0x402837: mov ax, word ptr [ebp+0x8] (low word of s0)
-        this.field_0x4 = ax;                // 0x40283b..0x40283e: mov word ptr [ecx+0x4], ax
+        this.objectId = ax;                // 0x40283b..0x40283e: mov word ptr [ecx+0x4], ax
         // 0x402845: ret 4. Only ax is written; upper 16 bits of eax are the caller's stale eax.
         // UNVERIFIED: returns the 16-bit value only (ax-only); a caller using eax's upper bits would see stale data.
         return ax;
@@ -42,7 +42,7 @@ export class CGameObject {
         // 0x40285a: mov ax, word ptr [eax+0x4]  (ax-only result)
         // UNVERIFIED: ax-only return — upper 16 bits of eax hold the upper half of the `this` pointer (eax = this @0x402857);
         // callers are expected to extend ax themselves (movsx/movzx at each call site).
-        return this.field_0x4;
+        return this.objectId;
         // 0x402861: ret
     }
 
@@ -60,7 +60,7 @@ export class CGameObject {
     /** Stores the CWorld context pointer (+0x08). */
     setWorld(world: any): any {
         // 0x4028c3: push eax; 0x4028c4: [ebp-4] = ecx
-        this.field_0x8 = world;               // 0x4028ca..0x4028cd: mov dword ptr [ecx+0x8], eax
+        this.world = world;               // 0x4028ca..0x4028cd: mov dword ptr [ecx+0x8], eax
         return world;                         // 0x4028d3: ret 4 (eax = s0)
     }
 
@@ -69,7 +69,7 @@ export class CGameObject {
     /** Returns the int32 flag at +0x0c. */
     getAuxFlag(): any {
         // 0x4028e3: push eax; 0x4028e4: [ebp-4] = ecx; 0x4028e7: eax = [ebp-4]
-        return this.field_0xc;              // 0x4028ea: mov eax, dword ptr [eax+0xc]; 0x4028f0: ret
+        return this.auxFlag;              // 0x4028ea: mov eax, dword ptr [eax+0xc]; 0x4028f0: ret
     }
 
     // Port of sub_402c70 — PseudoC-result/sub_402c70.c; ghidra fcn.00402c70.c; disasm 0x402c70
@@ -155,7 +155,7 @@ export class CGameObject {
         do {
             const ecx = i16(bx);            // 0x414f62: movsx ecx, bx
             // 0x414f65: push ecx (s1); 0x414f66: push esi (s0); 0x414f67: mov ecx, dword ptr [edi]
-            eax = this.field_0x8.removeFromCategoryList(this, ecx); // 0x414f69: call 0x43ae84
+            eax = this.world.removeFromCategoryList(this, ecx); // 0x414f69: call 0x43ae84
             bx = (bx + 1) & 0xffff;         // 0x414f6e: inc bx
         } while (ult(bx, 0xf));             // 0x414f70..0x414f74: cmp bx, 0xf; jb 0x414f62 (unsigned)
         // 0x414f76..0x414f7a: pop edi/esi/ebx; ret. eax = last sub_43ae84 result.
@@ -170,7 +170,7 @@ export class CGameObject {
         // 0x414f83: push eax; 0x414f84: [ebp-4] = ecx
         // 0x414f87: push dword ptr [ebp+0x8] (s1 = arg2); 0x414f8a: push dword ptr [ebp-0x4] (s0 = this)
         // 0x414f8d..0x414f90: ecx = [this+0x8]
-        return this.field_0x8.invokeNotifyCallback(this, changeFlags); // 0x414f93: call 0x43b271; eax passes through
+        return this.world.invokeNotifyCallback(this, changeFlags); // 0x414f93: call 0x43b271; eax passes through
         // 0x414f9b: ret 4
     }
 
@@ -179,7 +179,7 @@ export class CGameObject {
     /** Sets the int32 flag at +0x0c (set to 1 for local-player-related objects). */
     setAuxFlag(value: any): any {
         // 0x414fa3: push eax; 0x414fa4: [ebp-4] = ecx
-        this.field_0xc = value | 0;           // 0x414faa..0x414fad: mov dword ptr [ecx+0xc], eax
+        this.auxFlag = value | 0;           // 0x414faa..0x414fad: mov dword ptr [ecx+0xc], eax
         return value;                         // 0x414fb3: ret 4 (eax = s0)
     }
 
@@ -217,7 +217,7 @@ export class CGameObject {
     /** Default constructor (CGameObject). */
     initGameObjectDefault(): any {
         setClass(this, CGameObject);             // 0x404bc5: mov dword ptr [eax], 0x475f9c
-        this.field_0x4 = 0;                  // 0x404bcb: mov word ptr [eax+0x4], 0x0
+        this.objectId = 0;                  // 0x404bcb: mov word ptr [eax+0x4], 0x0
         return this;                         // 0x404bd2: ret (eax = this)
     }
 
@@ -225,10 +225,10 @@ export class CGameObject {
     // CGameObject ctor(world) (thiscall, ret 4). params: ecx=arg1, s0=arg2.
     /** Constructor (CGameObject). */
     initGameObject(arg2: any): any {
-        this.field_0x8 = arg2;                // 0x414ef8: mov dword ptr [edx+0x8], eax
+        this.world = arg2;                // 0x414ef8: mov dword ptr [edx+0x8], eax
         setClass(this, CGameObject);             // 0x414efb: mov dword ptr [edx], 0x475f9c
-        this.field_0xc = 0;                  // 0x414f01: mov dword ptr [edx+0xc], 0x0
-        this.field_0x4 = 0;                  // 0x414f08: mov word ptr [edx+0x4], 0x0
+        this.auxFlag = 0;                  // 0x414f01: mov dword ptr [edx+0xc], 0x0
+        this.objectId = 0;                  // 0x414f08: mov word ptr [edx+0x4], 0x0
         return this;                         // 0x414f0e: mov eax, edx; 0x414f11: ret 4
     }
 

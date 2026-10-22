@@ -17,7 +17,7 @@ export class CMmio {
     /** Descends into a RIFF chunk via mmioDescend with no parent chunk. */
     descend(chunkInfo: any, flags: any): any {
         // 0x446f97..0x446fa4: push [ebp+0xc]; push 0; push [ebp+0x8]; mov eax,[ebp-0x4]; push [eax]; call [0x401d94]
-        return mmioDescend(this.field_0x0, chunkInfo, 0, flags);
+        return mmioDescend(this.hmmio, chunkInfo, 0, flags);
     }
 
     // Port of sub_446ff0 — PseudoC-result/sub_446ff0.c; ghidra fcn.00446ff0.c; disasm 0x446ff0
@@ -26,7 +26,7 @@ export class CMmio {
     /** Descends into a RIFF chunk within a parent chunk via mmioDescend. */
     descendInParent(chunkInfo: any, parentChunkInfo: any, flags: any): any {
         // 0x446ff7..0x447005: push [ebp+0x10]; push [ebp+0xc]; push [ebp+0x8]; mov eax,[ebp-0x4]; push [eax]; call [0x401d94]
-        return mmioDescend(this.field_0x0, chunkInfo, parentChunkInfo, flags);
+        return mmioDescend(this.hmmio, chunkInfo, parentChunkInfo, flags);
     }
 
     // Port of sub_447020 — PseudoC-result/sub_447020.c; ghidra fcn.00447020.c; disasm 0x447020
@@ -35,7 +35,7 @@ export class CMmio {
     /** Reads byteCount bytes from the open file into buffer via mmioRead. */
     read(buffer: any, byteCount: any): any {
         // 0x447027..0x447032: push [ebp+0xc]; push [ebp+0x8]; mov eax,[ebp-0x4]; push [eax]; call [0x401d9c]
-        return mmioRead(this.field_0x0, buffer, byteCount);
+        return mmioRead(this.hmmio, buffer, byteCount);
     }
 
     // Port of sub_447040 — PseudoC-result/sub_447040.c; ghidra fcn.00447040.c; disasm 0x447040
@@ -44,7 +44,7 @@ export class CMmio {
     /** Ascends out of a RIFF chunk via mmioAscend. */
     ascend(chunkInfo: any, flags: any): any {
         // 0x447047..0x447052: push [ebp+0xc]; push [ebp+0x8]; mov eax,[ebp-0x4]; push [eax]; call [0x401da4]
-        return mmioAscend(this.field_0x0, chunkInfo, flags);
+        return mmioAscend(this.hmmio, chunkInfo, flags);
     }
 
     // Port of sub_447090 — PseudoC-result/sub_447090.c; ghidra fcn.00447090.c; disasm 0x447090
@@ -54,7 +54,7 @@ export class CMmio {
     initMmioFromFile(fileName: any, openFlags: any): any {
         // 0x447097..0x44709f: push [ebp+0xc]; push 0; push [ebp+0x8]; call [0x401d80]
         const eax = mmioOpenA(fileName, 0, openFlags);
-        this.field_0x0 = eax;                    // 0x4470a5..0x4470a8: mov ecx,[ebp-0x4]; mov [ecx], eax
+        this.hmmio = eax;                    // 0x4470a5..0x4470a8: mov ecx,[ebp-0x4]; mov [ecx], eax
         return eax;                               // eax = HMMIO at ret (0x4470ad)
     }
 
@@ -65,7 +65,7 @@ export class CMmio {
     openFromMmioInfo(mmioInfo: any): any {
         // 0x4470b7..0x4470be: push 0x2; push [ebp+0x8]; push 0x0; call [0x401d80]
         const eax = mmioOpenA(0, mmioInfo, 2);
-        this.field_0x0 = eax;                    // 0x4470c4..0x4470c7: mov ecx,[ebp-0x4]; mov [ecx], eax
+        this.hmmio = eax;                    // 0x4470c4..0x4470c7: mov ecx,[ebp-0x4]; mov [ecx], eax
         return eax;                               // eax = HMMIO at ret (0x4470cc)
     }
 }

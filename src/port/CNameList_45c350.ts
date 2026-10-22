@@ -17,9 +17,9 @@ export class CNameList_45c350 {
     // ABI: ecx = this; plain `ret`; returns this.
     /** Constructs the list and loads the 8 default player-name strings into the global table. */
     initNameList(): any {
-      this.field_0x0.initList();                         // 0x45c356..0x45c358: CList ctor (ecx = this+0)
+      this.names.initList();                         // 0x45c356..0x45c358: CList ctor (ecx = this+0)
       const eax = 0;                                     // 0x45c35d: xor eax, eax
-      this.field_0x10 = eax;                              // 0x45c35f: mov [ebx+0x10], eax
+      this.selectedIndex = eax;                              // 0x45c35f: mov [ebx+0x10], eax
       // 0x45c362..0x45c3f3: data_4e3a08[i] = sub_467000(0x4a0cc0, 0, i), i = 0..7 (string group 0)
       G.data_4e3a08[0] = G.data_4a0cc0.getString(0, 0);   // 0x45c362..0x45c36e
       G.data_4e3a08[1] = G.data_4a0cc0.getString(0, 1);   // 0x45c373..0x45c381 (data_4e3a0c)
@@ -36,17 +36,17 @@ export class CNameList_45c350 {
     // ABI: ecx = this; plain `ret`. Destroys every item, then the list.
     /** Destructor: deletes every item in the list, then destroys the list. */
     destroyNameList(): any {
-      let ebx: any = this.field_0x0.navigate(4);            // 0x45c407..0x45c410: push 4; call 0x41f3c2
+      let ebx: any = this.names.navigate(4);            // 0x45c407..0x45c410: push 4; call 0x41f3c2
       if (ebx !== 0) {                                   // 0x45c412: test ebx,ebx; je 0x45c438
         do {
-          this.field_0x0.removeCurrent();                     // 0x45c416..0x45c418: call 0x41f670
+          this.names.removeCurrent();                     // 0x45c416..0x45c418: call 0x41f670
           if (ebx !== 0) {                               // 0x45c41d: test ebx,ebx; je 0x45c429
             ebx.destroy(1);                     // 0x45c421..0x45c427: push 1; call [[ebx]]
           }
-          ebx = this.field_0x0.navigate(4);            // 0x45c429..0x45c432: push 4; call 0x41f3c2
+          ebx = this.names.navigate(4);            // 0x45c429..0x45c432: push 4; call 0x41f3c2
         } while (ebx !== 0);                             // 0x45c434: test ebx,ebx; jne 0x45c416
       }
-      return this.field_0x0.destroyList();                  // 0x45c438..0x45c43a: call 0x41f2c7 (eax = its result)
+      return this.names.destroyList();                  // 0x45c438..0x45c43a: call 0x41f2c7 (eax = its result)
     }
 
     // Port of sub_45c472 — PseudoC-result/sub_45c472.c; ghidra fcn.0045c472.c; disasm 0x45c472
@@ -54,13 +54,13 @@ export class CNameList_45c350 {
     /** Returns the selected entry name, or a round-robin default name if none. */
     getCurrentName(): any {
       let ebx: any = 0;                                       // 0x45c47a: xor ebx, ebx
-      let edi: any = this.field_0x0.navigate(4);            // 0x45c47c..0x45c485: push 4; call 0x41f3c2
-      if (edi !== 0 && this.field_0x10 > ebx) {           // 0x45c487: test edi; je 0x45c490; 0x45c48b: cmp [esi+0x10],ebx; jg 0x45c4a0
+      let edi: any = this.names.navigate(4);            // 0x45c47c..0x45c485: push 4; call 0x41f3c2
+      if (edi !== 0 && this.selectedIndex > ebx) {           // 0x45c487: test edi; je 0x45c490; 0x45c48b: cmp [esi+0x10],ebx; jg 0x45c4a0
         for (;;) {
           ebx = (ebx + 1) | 0;                           // 0x45c4a0: inc ebx
-          edi = this.field_0x0.navigate(5);            // 0x45c4a1..0x45c4aa: push 5; call 0x41f3c2
+          edi = this.names.navigate(5);            // 0x45c4a1..0x45c4aa: push 5; call 0x41f3c2
           if (edi === 0) break;                          // 0x45c4ac: test edi,edi; je 0x45c490
-          if (!(this.field_0x10 > ebx)) break;            // 0x45c4b0..0x45c4b5: cmp ecx,ebx; jg 0x45c4a0; jmp 0x45c490
+          if (!(this.selectedIndex > ebx)) break;            // 0x45c4b0..0x45c4b5: cmp ecx,ebx; jg 0x45c4a0; jmp 0x45c490
         }
       }
       // 0x45c490
@@ -79,14 +79,14 @@ export class CNameList_45c350 {
     /** Appends a new ref item for the item unless a duplicate exists, else deletes it. */
     addItemIfAbsent(item: any): any {
       let esi: any = item;                                    // 0x45c4ec: mov esi, [ebp+0x8]
-      let eax: any = this.field_0x0.navigate(4);            // 0x45c4ef..0x45c4f3: push 4; call 0x41f3c2
+      let eax: any = this.names.navigate(4);            // 0x45c4ef..0x45c4f3: push 4; call 0x41f3c2
       let ebx: any = eax;                                     // 0x45c4f8: mov ebx, eax
       let state: any = ebx !== 0 ? 0x45c536 : 0x45c4fe;       // 0x45c4fa: test ebx,ebx; jne 0x45c536
       for (;;) {
         if (state === 0x45c536) {
           eax = nameItemMatchesRecord(ebx, esi);                    // 0x45c536..0x45c539: push esi; ecx = ebx; call 0x45c2f8
           if (eax === 0) {                               // 0x45c53e: test eax,eax; jne 0x45c559
-            eax = this.field_0x0.navigate(5);          // 0x45c542..0x45c546: push 5; call 0x41f3c2
+            eax = this.names.navigate(5);          // 0x45c542..0x45c546: push 5; call 0x41f3c2
             ebx = eax;                                   // 0x45c54b: mov ebx, eax
           } else {
             esi = 0;                                     // 0x45c559: xor esi, esi
@@ -110,7 +110,7 @@ export class CNameList_45c350 {
         if (ebx !== 0) {                                 // 0x45c51f: test ebx,ebx; jne 0x45c54f
           // 0x45c54f..0x45c552: push ebx; ecx = edi; call 0x45c443; jmp 0x45c52f
           // sub_45c443 hands its ecx to the CList routine sub_41f3e0, so ecx is the CList at this+0.
-          eax = this.field_0x0.appendOrDeleteItem(ebx);
+          eax = this.names.appendOrDeleteItem(ebx);
           return eax;                                    // 0x45c52f..0x45c533
         }
         if (esi !== 0) {                                 // 0x45c523: test esi,esi; je 0x45c52f
@@ -125,11 +125,11 @@ export class CNameList_45c350 {
     /** Increments the selected index, wrapping to 0 when past the item count. */
     advanceSelection(): any {
       // 0x45c56a: lea eax,[ebx+0x10]; 0x45c56d: inc dword [eax]
-      this.field_0x10 = (this.field_0x10 + 1) | 0;
+      this.selectedIndex = (this.selectedIndex + 1) | 0;
       // 0x45c56f..0x45c574: ecx = ebx; call 0x45c5e0 (count via sub_414d80 -> CList +0xc)
-      const eax = this.field_0x0.countItems();
-      if (eax < this.field_0x10) {                        // 0x45c57c: cmp eax,[ecx]; jge 0x45c586
-        this.field_0x10 = 0;                              // 0x45c580: mov dword [ecx], 0
+      const eax = this.names.countItems();
+      if (eax < this.selectedIndex) {                        // 0x45c57c: cmp eax,[ecx]; jge 0x45c586
+        this.selectedIndex = 0;                              // 0x45c580: mov dword [ecx], 0
       }
       return eax;                                        // 0x45c58a: ret (eax = count)
     }

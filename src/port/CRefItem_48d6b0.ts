@@ -28,7 +28,7 @@ export class CRefItem_48d6b0 extends CRefItem {
     initRefItem48d6b0(): any {
       this.initRefItem(0);                               // 0x43e586..0x43e58a: push 0; mov ecx, ebx; call sub_4176c0
       setClass(this, CRefItem_48d6b0);                           // 0x43e58f: mov dword [ebx], 0x48d6b0
-      this.field_0x18 = 0;                               // 0x43e595: mov dword [ebx+0x18], 0x0
+      this.unknown18 = 0;                               // 0x43e595: mov dword [ebx+0x18], 0x0
       return this;                                       // 0x43e59c: mov eax, ebx; 0x43e5a0: ret
     }
 
@@ -47,7 +47,7 @@ export class CRefItem_48d6b0 extends CRefItem {
           return 0;                                     // 0x43e5c4: xor eax, eax; 0x43e5ca: ret 0x8
         }
       }
-      this.field_0x8 = 2;                                // 0x43e5cd: mov word [esi+0x8], 0x2 (sin_family)
+      this.sinFamily = 2;                                // 0x43e5cd: mov word [esi+0x8], 0x2 (sin_family)
       cl = csbyte(host, 0);                              // 0x43e5d3: mov cl, byte [ebx]
       if (cl < 0x30 || cl > 0x39) {                     // 0x43e5d5..0x43e5dd: cmp cl, 0x30; jl 0x43e600; cmp cl, 0x39; jg 0x43e600
         // 0x43e600..0x43e613: movsx ecx, word [edi+0xa] (h_length); push ecx; mov ecx, [edi+0xc]; push dword [ecx]
@@ -58,10 +58,10 @@ export class CRefItem_48d6b0 extends CRefItem {
         memmove(fieldPtr(this, 0xc), edi.field_0xc[0], i16(edi.field_0xa));
       } else {
         // 0x43e5df..0x43e5e0: push ebx; call 0x472c50 (WSOCK32 #10 inet_addr)
-        this.field_0xc = Ordinal_WSOCK32_10(host) | 0;    // 0x43e5e5: mov dword [esi+0xc], eax
+        this.sinAddr = Ordinal_WSOCK32_10(host) | 0;    // 0x43e5e5: mov dword [esi+0xc], eax
       }
       // 0x43e5e8..0x43e5eb: push dword [ebp+0xc]; call 0x472c6e (WSOCK32 #9 htons)
-      this.field_0xa = (Ordinal_WSOCK32_9(port) << 16) >> 16; // 0x43e5f0: mov word [esi+0xa], ax
+      this.sinPort = (Ordinal_WSOCK32_9(port) << 16) >> 16; // 0x43e5f0: mov word [esi+0xa], ax
       return 1;                                         // 0x43e5f4: mov eax, 0x1; 0x43e5fd: ret 0x8
     }
 }

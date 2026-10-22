@@ -20,7 +20,7 @@ export class CObjList444920 {
     // Ctor. __fastcall (ecx = this), plain ret. Returns this.
     /** Constructor: initializes the embedded CList; returns this. */
     initObjList(): any {
-      this.field_0x0.initList();          // 0x444927..0x44492a: mov ecx, [ebp-4]; call sub_41f2b0 (CList init at +0)
+      this.items.initList();          // 0x444927..0x44492a: mov ecx, [ebp-4]; call sub_41f2b0 (CList init at +0)
       return this;                         // 0x44492f: mov eax, [ebp-4]
     }
 
@@ -28,17 +28,17 @@ export class CObjList444920 {
     // Dtor. __fastcall (ecx = this), plain ret. Pops every item (deleting dtor on each), then CList destroy.
     /** Destructor: pops and deletes every item, then destroys the CList. */
     destroyObjList(): any {
-      let ebx: any = this.field_0x0.navigate(0x4); // 0x44493d..0x444946: push 4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
+      let ebx: any = this.items.navigate(0x4); // 0x44493d..0x444946: push 4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
       if (ebx !== 0) {                      // 0x444948..0x44494a: test ebx, ebx; je 0x44496e
         do {
-          this.field_0x0.removeCurrent();        // 0x44494c..0x44494e: mov ecx, esi; call sub_41f670
+          this.items.removeCurrent();        // 0x44494c..0x44494e: mov ecx, esi; call sub_41f670
           if (ebx !== 0) {                  // 0x444953..0x444955: test ebx, ebx; je 0x44495f
             ebx.destroy(0x1);      // 0x444957..0x44495d: push 1; mov ecx, ebx; call [vt+0] (deleting dtor)
           }
-          ebx = this.field_0x0.navigate(0x4); // 0x44495f..0x444968: push 4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
+          ebx = this.items.navigate(0x4); // 0x44495f..0x444968: push 4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
         } while (ebx !== 0);                // 0x44496a..0x44496c: test ebx, ebx; jne 0x44494c
       }
-      this.field_0x0.destroyList();            // 0x44496e..0x444970: mov ecx, esi; call sub_41f2c7
+      this.items.destroyList();            // 0x44496e..0x444970: mov ecx, esi; call sub_41f2c7
       return; // eax not set: original returns caller's stale eax (sub_41f2c7 returns "none")
     }
 
@@ -47,15 +47,15 @@ export class CObjList444920 {
     // eax at return = the last sub_41f3c2 result (0).
     /** Pops and deletes every item, keeping the list itself alive. */
     clearItems(): any {
-      let ebx: any = this.field_0x0.navigate(0x4); // 0x4449b7..0x4449c0: push 4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
+      let ebx: any = this.items.navigate(0x4); // 0x4449b7..0x4449c0: push 4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
       let eax: any = ebx;
       if (ebx !== 0) {                      // 0x4449c2..0x4449c4: test ebx, ebx; je 0x4449e8
         do {
-          this.field_0x0.removeCurrent();        // 0x4449c6..0x4449c8: mov ecx, esi; call sub_41f670
+          this.items.removeCurrent();        // 0x4449c6..0x4449c8: mov ecx, esi; call sub_41f670
           if (ebx !== 0) {                  // 0x4449cd..0x4449cf: test ebx, ebx; je 0x4449d9
             ebx.destroy(0x1);      // 0x4449d1..0x4449d7: push 1; mov ecx, ebx; call [vt+0] (deleting dtor)
           }
-          ebx = this.field_0x0.navigate(0x4); // 0x4449d9..0x4449e2: push 4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
+          ebx = this.items.navigate(0x4); // 0x4449d9..0x4449e2: push 4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
           eax = ebx;
         } while (ebx !== 0);                // 0x4449e4..0x4449e6: test ebx, ebx; jne 0x4449c6
       }
@@ -86,9 +86,9 @@ export class CObjList444920 {
     /** Returns the first list item if fromStart is nonzero, else the next item. */
     getFirstOrNextItem(fromStart: any): any {
       if (fromStart !== 0) {                     // 0x444a77..0x444a7b: cmp dword [ebp+8], 0; je 0x444a8d
-        return this.field_0x0.navigate(0x4); // 0x444a7d..0x444a8a: push 4; mov ecx, [ebp-4]; call sub_41f3c2; ret 4
+        return this.items.navigate(0x4); // 0x444a7d..0x444a8a: push 4; mov ecx, [ebp-4]; call sub_41f3c2; ret 4
       }
-      return this.field_0x0.navigate(0x5); // 0x444a8d..0x444a9a: push 5; mov ecx, [ebp-4]; call sub_41f3c2; ret 4
+      return this.items.navigate(0x5); // 0x444a8d..0x444a9a: push 5; mov ecx, [ebp-4]; call sub_41f3c2; ret 4
     }
 
     // Port of sub_444980 — PseudoC-result/sub_444980.c; ghidra fcn.00444980.c; disasm 0x444980
@@ -97,7 +97,7 @@ export class CObjList444920 {
     /** Appends the item to the list; deletes it if the insert fails. */
     appendItem(item: any): any {
       // 0x44498b..0x444991: push ebx; push 8; mov ecx, [ebp-4]; call sub_41f3e0
-      let eax: any = this.field_0x0.insertItem(0x8, item);
+      let eax: any = this.items.insertItem(0x8, item);
       if ((eax & 0xffff) !== 0x1) {         // 0x444996..0x44499a: cmp ax, 1; je 0x4449a8
         if (item !== 0) {                    // 0x44499c..0x44499e: test ebx, ebx; je 0x4449a8
           eax = item.destroy(0x1);  // 0x4449a0..0x4449a6: push 1; mov ecx, ebx; call [vt+0] (deleting dtor)
@@ -113,10 +113,10 @@ export class CObjList444920 {
     // Returns the eax of the last call made.
     /** Unlinks the first list item and deletes it, if the list is non-empty. */
     deleteFirstItem(): any {
-      let eax: any = this.field_0x0.navigate(0x4);           // 0x4449f8..0x4449fd: push 4; mov ecx, [ebp-4]; call sub_41f3c2
+      let eax: any = this.items.navigate(0x4);           // 0x4449f8..0x4449fd: push 4; mov ecx, [ebp-4]; call sub_41f3c2
       const ebx = eax;                                      // 0x444a02: mov ebx, eax
       if (ebx !== 0) {                                      // 0x444a04..0x444a06: test ebx, ebx; je 0x444a1c
-        eax = this.field_0x0.removeCurrent();                  // 0x444a08..0x444a0b: mov ecx, [ebp-4]; call sub_41f670
+        eax = this.items.removeCurrent();                  // 0x444a08..0x444a0b: mov ecx, [ebp-4]; call sub_41f670
         if (ebx !== 0) {                                    // 0x444a10..0x444a12: test ebx, ebx; je 0x444a1c
           eax = ebx.destroy(0x1);                  // 0x444a14..0x444a1a: push 1; mov ecx, ebx; call [[ebx]] (deleting dtor)
         }
@@ -160,7 +160,7 @@ export class CObjList444920 {
             break b64;
           }
         }
-        eax = this.field_0x0.navigate(0x4);               // 0x444ae0..0x444ae4: push 4; mov ecx, edi; call sub_41f3c2
+        eax = this.items.navigate(0x4);               // 0x444ae0..0x444ae4: push 4; mov ecx, edi; call sub_41f3c2
         ebx = eax;                                          // 0x444ae9: mov ebx, eax
         for (;;) {
           if (ebx === 0) {                                  // 0x444aeb..0x444aed: test ebx, ebx; jne 0x444b32
@@ -187,7 +187,7 @@ export class CObjList444920 {
               return eax;                                   // 0x444b29..0x444b2f: ret 4
             }
             // 0x444b79
-            eax = this.field_0x0.getCount();                // 0x444b79..0x444b7b: mov ecx, edi; call sub_414d80
+            eax = this.items.getCount();                // 0x444b79..0x444b7b: mov ecx, edi; call sub_414d80
             if (i16(eax) > 0) {                             // 0x444b80..0x444b85: xor ecx, ecx; cmp ax, cx; jle 0x444bb4
               eax = G.data_477994.isAppActive();              // 0x444b87..0x444b8d: mov ecx, [0x477994]; call sub_43e560
               if (eax !== 0) {                              // 0x444b92..0x444b94: test eax, eax; je 0x444ba4
@@ -198,7 +198,7 @@ export class CObjList444920 {
               }
             }
             // 0x444bb4..0x444bb9: push ebx; push 8; mov ecx, edi; call sub_41f3e0
-            eax = this.field_0x0.insertItem(0x8, ebx);
+            eax = this.items.insertItem(0x8, ebx);
             if ((eax & 0xffff) === 0x1) {                   // 0x444bbe..0x444bc2: cmp ax, 1; je 0x444b29
               return eax;
             }
@@ -220,7 +220,7 @@ export class CObjList444920 {
           } else {
             eax = ebx.getPlayerId();                          // 0x444b42..0x444b44: mov ecx, ebx; call sub_419080
             if ((eax & 0xffff) === (var_2.get() & 0xffff)) { // 0x444b49..0x444b4d: cmp ax, word [ebp-0x2]; je 0x444bdd
-              eax = this.field_0x0.removeCurrent();              // 0x444bdd..0x444bdf: mov ecx, edi; call sub_41f670
+              eax = this.items.removeCurrent();              // 0x444bdd..0x444bdf: mov ecx, edi; call sub_41f670
               if (ebx !== 0) {                              // 0x444be4..0x444be6: test ebx, ebx; je 0x444bf0
                 eax = ebx.destroy(0x1);            // 0x444be8..0x444bee: push 1; mov ecx, ebx; call [[ebx]] (deleting dtor)
               }
@@ -231,7 +231,7 @@ export class CObjList444920 {
             }
           }
           // 0x444b53
-          eax = this.field_0x0.navigate(0x5);             // 0x444b53..0x444b57: push 5; mov ecx, edi; call sub_41f3c2
+          eax = this.items.navigate(0x5);             // 0x444b53..0x444b57: push 5; mov ecx, edi; call sub_41f3c2
           ebx = eax;                                        // 0x444b5c: mov ebx, eax
         }                                                   // 0x444b5e..0x444b62: test ebx, ebx; jne 0x444b32; jmp 0x444aef
       }
@@ -250,18 +250,18 @@ export class CObjList444920 {
     /** Returns 1 if the list is non-empty and every item's ready flag is set, else 0. */
     areAllItemsReady(): any {
       let edi: any = 1;                                          // 0x444c28: mov edi, 0x1
-      let eax: any = this.field_0x0.getCount();                  // 0x444c2d..0x444c2f: mov ecx, esi; call sub_414d80
+      let eax: any = this.items.getCount();                  // 0x444c2d..0x444c2f: mov ecx, esi; call sub_414d80
       if (i16(eax) < i16(edi)) {                            // 0x444c34..0x444c37: cmp ax, di; jge 0x444c40 (signed)
         return 0;                                           // 0x444c39..0x444c3f: xor eax, eax; ret
       }
-      eax = this.field_0x0.navigate(0x4);                 // 0x444c40..0x444c44: push 4; mov ecx, esi; call sub_41f3c2
+      eax = this.items.navigate(0x4);                 // 0x444c40..0x444c44: push 4; mov ecx, esi; call sub_41f3c2
       let ebx: any = eax;                                        // 0x444c49: mov ebx, eax
       while (ebx !== 0) {                                   // 0x444c4b..0x444c4d: test ebx, ebx; jne 0x444c56
         eax = ebx.getReadyFlag();                              // 0x444c56..0x444c58: mov ecx, ebx; call sub_4190e0
         if ((eax & 0xffff) === 0) {                         // 0x444c5d..0x444c60: test ax, ax; jne 0x444c64
           edi = 0;                                          // 0x444c62: xor edi, edi
         }
-        eax = this.field_0x0.navigate(0x5);               // 0x444c64..0x444c68: push 5; mov ecx, esi; call sub_41f3c2
+        eax = this.items.navigate(0x5);               // 0x444c64..0x444c68: push 5; mov ecx, esi; call sub_41f3c2
         ebx = eax;                                          // 0x444c6d: mov ebx, eax
       }                                                     // 0x444c6f..0x444c73: test ebx, ebx; jne 0x444c56; jmp 0x444c4f
       return edi;                                           // 0x444c4f..0x444c55: mov eax, edi; ret

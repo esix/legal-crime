@@ -36,7 +36,7 @@ export class CCommand_Id36 extends CCommand {
     // vtable slot +0x2c (Execute); thiscall (this, event), ret 4 (0x4479f5). s0 is never read.
     onTimerEvent(eventCode: any): any {
       // 0x44796a..0x447970: eax = [ebp-4]; eax = [eax+0x1c]; ebx = [eax]
-      const ebx = this.field_0x1c[0];
+      const ebx = this.params[0];
       // 0x447972..0x447975: cmp ebx, 7; ja 0x4479ec (unsigned)
       if (!((ebx >>> 0) > 7)) {
         // 0x447977: jmp dword [4*ebx + 0x48db54]. Table (image 0x48db54, 8 dwords):
@@ -91,7 +91,7 @@ export class CCommand_Id36 extends CCommand {
       setClass(this, CCommand_Id36);                 // 0x447940: mov dword [ebx], 0x485a64
       CCommand.prototype.allocArgLists.call(this, 0, 0, 1);               // 0x447946..0x44794e: push 1; push 0; push 0; ecx = ebx (n14=0, n18=0, n1c=1)
       // 0x447953..0x447959: eax = [ebp+0xc]; ecx = [ebx+0x1c]; mov dword [ecx], eax
-      this.field_0x1c[0] = arg3 | 0;
+      this.params[0] = arg3 | 0;
       return this;                             // 0x44795b: mov eax, ebx
     }
 }

@@ -52,7 +52,7 @@ export class CCListCommunication {
     /** Returns +0x164, the client id assigned by the server in message 0x15. */
     getClientId(): any {
       // 0x419184..0x41918a: mov [ebp-4], ecx; mov eax, [ebp-4]; mov eax, dword [eax+0x164]
-      return this.field_0x164;
+      return this.clientId;
     }
 
     // Port of sub_41eed0 — PseudoC-result/sub_41eed0.c; ghidra fcn.0041eed0.c; disasm 0x41eed0
@@ -60,7 +60,7 @@ export class CCListCommunication {
     /** Returns +0x16c, the licence id read from LCData.bin. */
     getLicenceId(): any {
       // 0x41eed4..0x41eeda: mov [ebp-4], ecx; mov eax, [ebp-4]; mov eax, dword [eax+0x16c]
-      return this.field_0x16c;
+      return this.licenceId;
     }
 
     // Port of sub_440001 — PseudoC-result/sub_440001.c; ghidra fcn.00440001.c; disasm 0x440001
@@ -68,33 +68,33 @@ export class CCListCommunication {
     // Returns this.
     /** Constructor: inits queues, picks a random server host, stores port, creates the mutex. */
     initListCommunication(port: any): any {
-      this.field_0x11c.initList();                        // 0x440008..0x44000e: lea ecx, [ebx+0x11c]; call sub_41f2b0
-      this.field_0x12c.initList();                        // 0x440013..0x440019: lea ecx, [ebx+0x12c]; call sub_41f2b0
-      this.field_0x140.initList();                        // 0x44001e..0x440024: lea ecx, [ebx+0x140]; call sub_41f2b0
-      this.field_0x150.initList();                        // 0x440029..0x44002f: lea ecx, [ebx+0x150]; call sub_41f2b0
+      this.outgoingQueue.initList();                        // 0x440008..0x44000e: lea ecx, [ebx+0x11c]; call sub_41f2b0
+      this.incomingQueue.initList();                        // 0x440013..0x440019: lea ecx, [ebx+0x12c]; call sub_41f2b0
+      this.peerList.initList();                        // 0x44001e..0x440024: lea ecx, [ebx+0x140]; call sub_41f2b0
+      this.serverAddressList.initList();                        // 0x440029..0x44002f: lea ecx, [ebx+0x150]; call sub_41f2b0
       const tick = readTickCount();                          // 0x440034..0x440039: call sub_408b87 (GetTickCount); push eax
       // 0x44003a..0x44004c: ecx = [0x477994]; call sub_414b40; mov ecx, eax; call sub_442190; mov ecx, eax
       const cnt = G.data_477994.getConfig().getServerAddressCount();
       // 0x44004e..0x440052: pop eax; cdq; idiv ecx; mov esi, edx (signed remainder of the tick count)
       const esi = irem32(tick, cnt, 0x440050);
-      this.field_0x0 = -1;                                 // 0x440054: mov dword [ebx], 0xffffffff
+      this.socket = -1;                                 // 0x440054: mov dword [ebx], 0xffffffff
       // 0x44005a..0x440068: push esi; ecx = [0x477994]; call sub_414b40; mov ecx, eax; call sub_4421b0
       const eax = G.data_477994.getConfig().getServerAddress(esi);
       // 0x44006d..0x440072: push eax; lea ecx, [ebx+0x4]; push ecx; call sub_469210 (strcpy)
       // UNVERIFIED: original can overflow field_0x4 (char[0x100]) here (decision X8).
-      strcpy(this.field_0x4, eax);
-      this.field_0x104 = port | 0;                         // 0x440077..0x44007a: mov ecx, [ebp+8]; mov [ebx+0x104], ecx
-      this.field_0x118 = 0;                                // 0x440080..0x440082: xor ecx, ecx; mov [ebx+0x118], ecx
+      strcpy(this.serverHostName, eax);
+      this.serverPort = port | 0;                         // 0x440077..0x44007a: mov ecx, [ebp+8]; mov [ebx+0x104], ecx
+      this.queueMutex = 0;                                // 0x440080..0x440082: xor ecx, ecx; mov [ebx+0x118], ecx
       // 0x440088..0x440091: push 0; push 0; push 0; call [0x401ec8] (CreateMutexA); mov [ebx+0x118], eax
-      this.field_0x118 = CreateMutexA(0, 0, 0);
-      this.field_0x13c = 0;                                // 0x440097: mov dword [ebx+0x13c], 0x0
-      this.field_0x160 = 0;                                // 0x4400a1: mov dword [ebx+0x160], 0x0
-      this.field_0x164 = -1;                               // 0x4400ab..0x4400b0: ecx = 0xffffffff; mov [ebx+0x164], ecx
-      this.field_0x168 = -1;                               // 0x4400b6: mov [ebx+0x168], ecx
-      this.field_0x16c = -1;                               // 0x4400bc: mov [ebx+0x16c], ecx
-      memset(this.field_0x170, 0, 0x10);               // 0x4400c2..0x4400cd: push 0x10; push 0; lea ecx, [ebx+0x170]; push ecx; call sub_46b37c (memset)
-      memset(this.field_0x180, 0, 0x10);               // 0x4400d2..0x4400dd: push 0x10; push 0; lea ecx, [ebx+0x180]; push ecx; call sub_46b37c (memset)
-      this.field_0x190 = -1;                               // 0x4400e2: mov word [ebx+0x190], 0xffff (int16 -1)
+      this.queueMutex = CreateMutexA(0, 0, 0);
+      this.isRunning = 0;                                // 0x440097: mov dword [ebx+0x13c], 0x0
+      this.receiveThread = 0;                                // 0x4400a1: mov dword [ebx+0x160], 0x0
+      this.clientId = -1;                               // 0x4400ab..0x4400b0: ecx = 0xffffffff; mov [ebx+0x164], ecx
+      this.sessionId = -1;                               // 0x4400b6: mov [ebx+0x168], ecx
+      this.licenceId = -1;                               // 0x4400bc: mov [ebx+0x16c], ecx
+      memset(this.licenceServerAddress, 0, 0x10);               // 0x4400c2..0x4400cd: push 0x10; push 0; lea ecx, [ebx+0x170]; push ecx; call sub_46b37c (memset)
+      memset(this.secondaryServerAddress, 0, 0x10);               // 0x4400d2..0x4400dd: push 0x10; push 0; lea ecx, [ebx+0x180]; push ecx; call sub_46b37c (memset)
+      this.challengeWord = -1;                               // 0x4400e2: mov word [ebx+0x190], 0xffff (int16 -1)
       return this;                                         // 0x4400ee: mov eax, ebx; 0x4400f3: ret 4
     }
 
@@ -104,7 +104,7 @@ export class CCListCommunication {
     /** Destructor: drains queues, closes socket and mutex, destroys the four lists. */
     destroyListCommunication(): any {
       // 0x440101..0x44010c: push 4; lea ecx, [edi+0x11c]; mov [ebp-8], ecx; call sub_41f3c2 (op 4)
-      const var_8 = this.field_0x11c;
+      const var_8 = this.outgoingQueue;
       let ebx: any = var_8.navigate(4);                     // 0x440111: mov ebx, eax
       if (ebx !== 0) {                                    // 0x440113..0x440115: test ebx, ebx; je 0x44013c
         const esi = var_8;                                // 0x440117: mov esi, [ebp-8]
@@ -117,7 +117,7 @@ export class CCListCommunication {
         } while (ebx !== 0);                              // 0x440138..0x44013a: test ebx, ebx; jne 0x44011a
       }
       // 0x44013c..0x440147: push 4; lea ecx, [edi+0x12c]; mov [ebp-4], ecx; call sub_41f3c2 (op 4)
-      const var_4 = this.field_0x12c;
+      const var_4 = this.incomingQueue;
       ebx = var_4.navigate(4);                         // 0x44014c: mov ebx, eax
       if (ebx !== 0) {                                    // 0x44014e..0x440150: test ebx, ebx; jne 0x4401b7
         const esi = var_4;                                // 0x4401b7: mov esi, [ebp-4]
@@ -130,20 +130,20 @@ export class CCListCommunication {
         } while (ebx !== 0);                              // 0x4401d8..0x4401da: test ebx, ebx; jne 0x4401ba
         // 0x4401dc: jmp 0x440152
       }
-      const eax = this.field_0x0;                          // 0x440152: mov eax, [edi]
+      const eax = this.socket;                          // 0x440152: mov eax, [edi]
       if (eax !== -1) {                                   // 0x440154..0x44015b: mov ecx, 0xffffffff; cmp eax, ecx; je 0x440169
         Ordinal_WSOCK32_3(eax);                           // 0x44015d..0x44015e: push eax; call sub_472c80 (thunk → WSOCK32 #3 closesocket)
-        this.field_0x0 = -1;                               // 0x440163: mov dword [edi], 0xffffffff
+        this.socket = -1;                               // 0x440163: mov dword [edi], 0xffffffff
       }
-      const h = this.field_0x118;                          // 0x440169: mov eax, [edi+0x118]
+      const h = this.queueMutex;                          // 0x440169: mov eax, [edi+0x118]
       if (h !== 0) {                                      // 0x44016f..0x440171: test eax, eax; je 0x440184
         CloseHandle(h);                                   // 0x440173..0x440174: push eax; call [0x401ecc] (CloseHandle)
-        this.field_0x118 = 0;                              // 0x44017a: mov dword [edi+0x118], 0x0
+        this.queueMutex = 0;                              // 0x44017a: mov dword [edi+0x118], 0x0
       }
-      this.field_0x150.destroyList();                        // 0x440184..0x44018a: lea ecx, [edi+0x150]; call sub_41f2c7
-      this.field_0x140.destroyList();                        // 0x44018f..0x440195: lea ecx, [edi+0x140]; call sub_41f2c7
-      this.field_0x12c.destroyList();                        // 0x44019a..0x4401a0: lea ecx, [edi+0x12c]; call sub_41f2c7
-      this.field_0x11c.destroyList();                        // 0x4401a5..0x4401ab: lea ecx, [edi+0x11c]; call sub_41f2c7
+      this.serverAddressList.destroyList();                        // 0x440184..0x44018a: lea ecx, [edi+0x150]; call sub_41f2c7
+      this.peerList.destroyList();                        // 0x44018f..0x440195: lea ecx, [edi+0x140]; call sub_41f2c7
+      this.incomingQueue.destroyList();                        // 0x44019a..0x4401a0: lea ecx, [edi+0x12c]; call sub_41f2c7
+      this.outgoingQueue.destroyList();                        // 0x4401a5..0x4401ab: lea ecx, [edi+0x11c]; call sub_41f2c7
       return;                                             // 0x4401b6: ret
       // eax not set: original returns caller's stale eax (sub_41f2c7 leaves it; _abi.json returns "none")
     }
@@ -190,7 +190,7 @@ export class CCListCommunication {
             return eax;                                   // 0x44024b..0x440251: ret 4
           case 0x440254: {
             // 0x440254..0x440262: push 4; ecx = [ebp-0x28] + 0x150; mov [ebp-4], ecx; call sub_41f3c2 (op 4)
-            const var_4 = this.field_0x150;
+            const var_4 = this.serverAddressList;
             eax = var_4.navigate(4);
             ebx = eax;                                    // 0x440267: mov ebx, eax
             if (ebx !== 0) {                              // 0x440269..0x44026b: test ebx, ebx; jne 0x4402a8
@@ -215,7 +215,7 @@ export class CCListCommunication {
           }
           case 0x44026d:
             // 0x44026d..0x440279: push esi; push 8; ecx = [ebp-0x28] + 0x150; call sub_41f3e0 (insert mode 8)
-            eax = this.field_0x150.insertItem(8, esi);
+            eax = this.serverAddressList.insertItem(8, esi);
             if ((eax & 0xffff) === 1) { pc = 0x44023c; break; } // 0x44027e..0x440282: cmp ax, 1; je 0x44023c
             pc = 0x440284; break;
           case 0x440284:
@@ -273,7 +273,7 @@ export class CCListCommunication {
             return eax;                                   // 0x44034e..0x440354: ret 4
           case 0x440357: {
             // 0x440357..0x440365: push 4; ecx = [ebp-0x78] + 0x140; mov [ebp-4], ecx; call sub_41f3c2 (op 4)
-            const var_4 = this.field_0x140;
+            const var_4 = this.peerList;
             eax = var_4.navigate(4);
             ebx = eax;                                    // 0x44036a: mov ebx, eax
             if (ebx !== 0) {                              // 0x44036c..0x44036e: test ebx, ebx; jne 0x4403ab
@@ -298,7 +298,7 @@ export class CCListCommunication {
           }
           case 0x440370:
             // 0x440370..0x44037c: push esi; push 8; ecx = [ebp-0x78] + 0x140; call sub_41f3e0 (insert mode 8)
-            eax = this.field_0x140.insertItem(8, esi);
+            eax = this.peerList.insertItem(8, esi);
             if ((eax & 0xffff) === 1) { pc = 0x44033f; break; } // 0x440381..0x440385: cmp ax, 1; je 0x44033f
             pc = 0x440387; break;
           case 0x440387:
@@ -343,7 +343,7 @@ export class CCListCommunication {
       esi = fopen(0x48d649, 0x48d654);
       if (esi === 0) {                                    // 0x440625..0x440627: test esi, esi; jne 0x440662
         // 0x440629..0x440638: push 4; lea ecx, [ebx+0x150]; call sub_41f3c2 (op 4); mov [ebp-0x68], eax
-        eax = this.field_0x150.navigate(4);
+        eax = this.serverAddressList.navigate(4);
         var_68 = eax;
         if (eax !== 0) {                                  // 0x440636/0x44063b: test eax, eax; je 0x440652
           // 0x44063d..0x44064a: push 0x10; add eax, 8; push eax; lea eax, [ebx+0x170]; push eax; call sub_469380 (memcpy)
@@ -352,8 +352,8 @@ export class CCListCommunication {
           // never written (Network.md CRefItem_48d6b0 notes) and are zero under X2, so a 16-byte struct copy throws in the
           // shim ("destination field field_0x8 of SOCKADDR_IN has no source field"); those 8 bytes land in sin_zero.
           // UNVERIFIED: in the original these heap bytes are whatever operator new left there (X2 models them as 0).
-          eax = memmove(this.field_0x170, fieldPtr(var_68, 0x8), 0x8);
-          this.field_0x170.field_0x8.fill(0);              // item +0x10..+0x17 → sin_zero (+0x178..+0x17f)
+          eax = memmove(this.licenceServerAddress, fieldPtr(var_68, 0x8), 0x8);
+          this.licenceServerAddress.field_0x8.fill(0);              // item +0x10..+0x17 → sin_zero (+0x178..+0x17f)
         }
         G.data_476970 = setLo16(G.data_476970, 1);        // 0x440652: mov word [0x476970], 0x1
         return eax;                                       // 0x440661: ret
@@ -364,7 +364,7 @@ export class CCListCommunication {
                  ref(var_58, 3), ref(var_58, 4), ref(var_58, 5));
       fclose(esi);                                    // 0x44068c..0x44068d: push esi; call sub_46ae64 (fclose); 0x440692: add esp, 0x28
       let pc: any;
-      if ((this.field_0x16c | 0) < 0x9c4) {                // 0x440695..0x44069f: cmp dword [ebx+0x16c], 0x9c4; jl 0x44088d
+      if ((this.licenceId | 0) < 0x9c4) {                // 0x440695..0x44069f: cmp dword [ebx+0x16c], 0x9c4; jl 0x44088d
         pc = 0x44088d;
       } else {
         var_40 = edi;                                     // 0x4406a5: mov [ebp-0x40], edi
@@ -467,28 +467,28 @@ export class CCListCommunication {
             pc = 0x44086f; break;
           case 0x44086f:
             // 0x44086f..0x44087a: push [ebp-0x5c]; push 8; lea ecx, [ebx+0x12c]; call sub_41f3e0 (insert mode 8)
-            this.field_0x12c.insertItem(8, var_5c.get());
+            this.incomingQueue.insertItem(8, var_5c.get());
             eax = this.unlockQueues();                        // 0x44087f..0x440881: mov ecx, ebx; call sub_441290
             return eax;                                   // 0x440886..0x44088c: ret
           case 0x44088d:
             // 0x44088d..0x44089f: push 4; lea ecx, [ebx+0x150]; mov [ebp-4], ecx; call sub_41f3c2 (op 4); mov [ebp-0x68], eax
-            eax = this.field_0x150.navigate(4);
+            eax = this.serverAddressList.navigate(4);
             var_68 = eax;
             if (eax === 0) { pc = 0x44083e; break; }      // 0x44089d/0x4408a2: test eax, eax; je 0x44083e
             // 0x4408a4..0x4408b9: [ebp-0x10] = &ebx+0x170; [ebp-0xc] = [ebp-4] (&ebx+0x150); [ebp-0x8] = &ebx+0x12c
-            var_c = this.field_0x150;
-            var_8 = this.field_0x12c;
+            var_c = this.serverAddressList;
+            var_8 = this.incomingQueue;
             pc = 0x4408bc; break;
           case 0x4408bc:
             // 0x4408bc..0x4408c8: push 0x10; ecx = [ebp-0x68] + 8; push ecx; push [ebp-0x10] (&ebx+0x170); call sub_469380 (memcpy)
             // Same split as at 0x44063d: item +0x8..+0xf field-wise, item +0x10..+0x17 (no layout field, 0 under X2) → sin_zero.
             // UNVERIFIED: in the original these heap bytes are whatever operator new left there (X2 models them as 0).
-            memmove(this.field_0x170, fieldPtr(var_68, 0x8), 0x8);
-            this.field_0x170.field_0x8.fill(0);            // item +0x10..+0x17 → sin_zero (+0x178..+0x17f)
+            memmove(this.licenceServerAddress, fieldPtr(var_68, 0x8), 0x8);
+            this.licenceServerAddress.field_0x8.fill(0);            // item +0x10..+0x17 → sin_zero (+0x178..+0x17f)
             var_64 = 0;                                  // 0x4408cd: mov dword [ebp-0x64], 0x0
             // 0x4408d4..0x4408ef: [ebp-0x1c] = &ebx+0x16c; [ebp-0x18] = &ebx+0x170; [ebp-0x20] = [ebp-0x14] = &ebx+0x12c
-            var_20 = this.field_0x12c;
-            var_14 = this.field_0x12c;
+            var_20 = this.incomingQueue;
+            var_14 = this.incomingQueue;
             pc = 0x4408f5; break;                         // 0x4408f2: add esp, 0xc
           case 0x4408f5:
             var_60 = 0;                                   // 0x4408f5: mov dword [ebp-0x60], 0x0
@@ -502,15 +502,15 @@ export class CCListCommunication {
             if (esi === 0) { pc = 0x440764; break; }      // 0x44091b..0x44091d: test esi, esi; je 0x440764
             if (edi === 0) {                              // 0x440923..0x440925: test edi, edi; je 0x440933
               // 0x440933..0x44093a: ecx = [ebp-0x1c]; push [ecx] (+0x16c); mov ecx, esi; call sub_43ec00
-              esi.buildMsg85(this.field_0x16c);
+              esi.buildMsg85(this.licenceId);
               // 0x44093f..0x440945: push [ebp-0x18] (&ebx+0x170); ecx = [ebp-0x5c]; call sub_4191e0
-              var_5c.get().setPeerAddress(this.field_0x170);
+              var_5c.get().setPeerAddress(this.licenceServerAddress);
             } else if (edi === 1 || edi === 2) {          // 0x440927..0x44092f: cmp edi, 1; je 0x44094c; cmp edi, 2; je 0x44094c
               // 0x44094c..0x440959: push [ebp-0x34]; push [ebp-0x38]; ecx = [ebp-0x1c]; push [ecx] (+0x16c);
               //                     mov ecx, esi; call sub_43e7e0
-              esi.buildMsg80(this.field_0x16c, var_38.get(), var_34);
+              esi.buildMsg80(this.licenceId, var_38.get(), var_34);
               // 0x44095e..0x440964: push [ebp-0x18] (&ebx+0x170); ecx = [ebp-0x5c]; call sub_4191e0
-              var_5c.get().setPeerAddress(this.field_0x170);
+              var_5c.get().setPeerAddress(this.licenceServerAddress);
             }                                             // 0x440931: jmp 0x440969
             // 0x440969..0x44096e: push [ebp-0x5c]; mov ecx, ebx; call sub_441d74
             eax = this.sendToServer(var_5c.get());
@@ -524,7 +524,7 @@ export class CCListCommunication {
             if (eax === 0) { pc = 0x440747; break; }      // 0x44098f..0x440991: test eax, eax; je 0x440747
             if (esi !== 0) { pc = 0x440747; break; }      // 0x440997..0x440999: test esi, esi; jne 0x440747
             // 0x44099f..0x4409b7: [ebp-0x2c] = &ebx+0x168; [ebp-0x28] = &ebx+0x164; [ebp-0x24] = &ebx+0x12c
-            var_24 = this.field_0x12c;
+            var_24 = this.incomingQueue;
             pc = 0x4409ba; break;
           case 0x4409ba:
             eax = var_5c.get().getMessageType();               // 0x4409ba..0x4409bd: ecx = [ebp-0x5c]; call sub_41f040
@@ -676,7 +676,7 @@ export class CCListCommunication {
     /** Returns the socket address of the first flagged peer in list +0x140, else 0. */
     findFirstActivePeerAddress(): any {
       // 0x440c4b..0x440c59: push 4; ecx = [ebp-8] + 0x140; mov [ebp-4], ecx; call sub_41f3c2 (op 4)
-      const var_4 = this.field_0x140;
+      const var_4 = this.peerList;
       let ebx: any = var_4.navigate(4);                     // 0x440c5e: mov ebx, eax
       if (ebx === 0) {                                    // 0x440c60..0x440c62: test ebx, ebx; jne 0x440c6c
         return 0;                                         // 0x440c64: xor eax, eax
@@ -706,7 +706,7 @@ export class CCListCommunication {
       const var_110 = zeroInit({}, 'SOCKADDR_IN');        // [ebp-0x110..ebp-0x101]: local SOCKADDR_IN (decision X4)
       const var_100 = new Uint8Array(0x100);              // [ebp-0x100..ebp-0x1]: host name buffer (§12c)
       // 0x440ca0..0x440ca7: mov ecx, 0xffffffff; cmp dword [ebx], ecx; jne 0x440f1e
-      if ((this.field_0x0 | 0) !== -1) {
+      if ((this.socket | 0) !== -1) {
         return 0;                                         // 0x440f1e: xor eax, eax; 0x440f26: ret
       }
       // 0x440cad..0x440cb9: lea edx, [ebp-0x2a4]; push edx; push 0x101; call 0x472c32 (WSAStartup)
@@ -722,7 +722,7 @@ export class CCListCommunication {
       }
       // 0x440ce6..0x440ceb: push edi (0); push 2; push 2; call 0x472c5c (socket(AF_INET, SOCK_DGRAM, 0))
       eax = Ordinal_WSOCK32_23(2, 2, edi);
-      this.field_0x0 = eax | 0;                            // 0x440cf0: mov [ebx], eax
+      this.socket = eax | 0;                            // 0x440cf0: mov [ebx], eax
       if ((eax | 0) === -1) {                             // 0x440cf2..0x440cf5: cmp eax, -1; je 0x440f44
         Ordinal_WSOCK32_116();                            // 0x440f44: call 0x472c38 (WSACleanup)
         return 3;                                         // 0x440f49: mov eax, 0x3; 0x440f54: ret
@@ -740,7 +740,7 @@ export class CCListCommunication {
         if (eax === 0) fail3 = true;                      // 0x440d2a/0x440d32: test eax, eax; je 0x440f55
       }
       if (fail3) {
-        Ordinal_WSOCK32_3(this.field_0x0);                 // 0x440f55..0x440f57: push [ebx]; call 0x472c80 (closesocket)
+        Ordinal_WSOCK32_3(this.socket);                 // 0x440f55..0x440f57: push [ebx]; call 0x472c80 (closesocket)
         Ordinal_WSOCK32_116();                            // 0x440f5c: call 0x472c38 (WSACleanup)
         return 3;                                         // 0x440f61: mov eax, 0x3; 0x440f6c: ret
       }
@@ -751,7 +751,7 @@ export class CCListCommunication {
         // 0x440d43..0x440d49: push esi; call 0x472c6e (htons); mov word [ebp-0x10e], ax
         var_110.field_0x2 = Ordinal_WSOCK32_9(esi) & 0xffff;
         // 0x440d50..0x440d5b: push 0x10; lea ecx, [ebp-0x110]; push ecx; push [ebx]; call 0x472c74 (bind)
-        eax = Ordinal_WSOCK32_2(this.field_0x0, var_110, 0x10);
+        eax = Ordinal_WSOCK32_2(this.socket, var_110, 0x10);
         if (eax === 0) {                                  // 0x440d60..0x440d62: test eax, eax; jne 0x440d69
           edi = 1;                                        // 0x440d64: mov edi, 0x1
         }
@@ -768,27 +768,27 @@ export class CCListCommunication {
         switch (pc) {
           case 0x440d80: {
             // 0x440d80..0x440d89: mov al, byte [ebx+4]; cmp al, 0x30; jl 0x440d8b; cmp al, 0x39; jle 0x440da2 (signed)
-            let al: any = this.field_0x4[0];
+            let al: any = this.serverHostName[0];
             if (al < 0x30 || al > 0x39) {
               // 0x440d8b..0x440d8f: lea eax, [ebx+4]; push eax; call 0x472c68 (gethostbyname)
-              eax = Ordinal_WSOCK32_52(this.field_0x4);
+              eax = Ordinal_WSOCK32_52(this.serverHostName);
               var_114 = eax;                              // 0x440d96: mov [ebp-0x114], eax
               if (eax === 0) { pc = 0x440e37; break; }    // 0x440d94/0x440d9c: test eax, eax; je 0x440e37
             }
-            this.field_0x108.field_0x0 = 2;                // 0x440da2: mov word [ebx+0x108], 0x2 (sin_family)
-            al = this.field_0x4[0];                        // 0x440dab: mov al, byte [ebx+4]
+            this.serverAddress.field_0x0 = 2;                // 0x440da2: mov word [ebx+0x108], 0x2 (sin_family)
+            al = this.serverHostName[0];                        // 0x440dab: mov al, byte [ebx+4]
             if (al < 0x30 || al > 0x39) {                 // 0x440dae..0x440db4: cmp al, 0x30; jl; cmp al, 0x39; jle 0x440ddd
               // 0x440db6..0x440dd8: movsx eax, word [hostent+0xa] (h_length); push eax; push dword [[hostent+0xc]]
               // (h_addr_list[0]); lea eax, [ebx+0x10c]; push eax; call 0x469380 (memmove); add esp, 0xc
               // The h_length host bytes are deserialized into sin_addr (and on into sin_zero when h_length > 4) by the
               // sub_469380 struct<->bytes rule (_conventions.md §12b).
-              memmove(fieldPtr(this.field_0x108, 0x4), var_114.field_0xc[0], i16(var_114.field_0xa));
+              memmove(fieldPtr(this.serverAddress, 0x4), var_114.field_0xc[0], i16(var_114.field_0xa));
             } else {
               // 0x440ddd..0x440de6: lea eax, [ebx+4]; push eax; call 0x472c50 (inet_addr); mov [ebx+0x10c], eax
-              this.field_0x108.field_0x4 = Ordinal_WSOCK32_10(this.field_0x4) >>> 0;
+              this.serverAddress.field_0x4 = Ordinal_WSOCK32_10(this.serverHostName) >>> 0;
             }
             // 0x440dec..0x440df7: push dword [ebx+0x104]; call 0x472c6e (htons); mov word [ebx+0x10a], ax
-            this.field_0x108.field_0x2 = Ordinal_WSOCK32_9(this.field_0x104) & 0xffff;
+            this.serverAddress.field_0x2 = Ordinal_WSOCK32_9(this.serverPort) & 0xffff;
             // 0x440dfe..0x440e10: ecx = [0x477994]; call sub_414b40; mov ecx, eax; call sub_436c50; mov edi, eax
             edi = G.data_477994.getConfig().getLocalAddress();
             if (cbyte(edi, 0) === 0) { pc = 0x440eec; break; } // 0x440e12..0x440e15: cmp byte [edi], 0x0; je 0x440eec
@@ -801,24 +801,24 @@ export class CCListCommunication {
             pc = 0x440e55; break;
           }
           case 0x440e37:
-            Ordinal_WSOCK32_3(this.field_0x0);             // 0x440e37..0x440e39: push [ebx]; call 0x472c80 (closesocket)
+            Ordinal_WSOCK32_3(this.socket);             // 0x440e37..0x440e39: push [ebx]; call 0x472c80 (closesocket)
             Ordinal_WSOCK32_116();                        // 0x440e3e: call 0x472c38 (WSACleanup)
-            this.field_0x0 = -1;                           // 0x440e43: mov dword [ebx], 0xffffffff
+            this.socket = -1;                           // 0x440e43: mov dword [ebx], 0xffffffff
             return 4;                                     // 0x440e49: mov eax, 0x4; 0x440e54: ret
           case 0x440e55: {
-            this.field_0x180.field_0x0 = 2;                // 0x440e55: mov word [ebx+0x180], 0x2 (sin_family)
+            this.secondaryServerAddress.field_0x0 = 2;                // 0x440e55: mov word [ebx+0x180], 0x2 (sin_family)
             const cl = csbyte(edi, 0);                    // 0x440e5e: mov cl, byte [edi]
             if (cl < 0x30 || cl > 0x39) {                 // 0x440e60..0x440e68: cmp cl, 0x30; jl; cmp cl, 0x39; jle 0x440e91
               // 0x440e6a..0x440e8c: movsx ecx, word [hostent+0xa]; push ecx; push dword [[hostent+0xc]];
               // lea ecx, [ebx+0x184]; push ecx; call 0x469380 (memmove); add esp, 0xc
               // Struct-field destination / host byte buffer source: §12b struct<->bytes rule (see 0x440dd3).
-              memmove(fieldPtr(this.field_0x180, 0x4), var_114.field_0xc[0], i16(var_114.field_0xa));
+              memmove(fieldPtr(this.secondaryServerAddress, 0x4), var_114.field_0xc[0], i16(var_114.field_0xa));
             } else {
               // 0x440e91..0x440e97: push edi; call 0x472c50 (inet_addr); mov [ebx+0x184], eax
-              this.field_0x180.field_0x4 = Ordinal_WSOCK32_10(edi) >>> 0;
+              this.secondaryServerAddress.field_0x4 = Ordinal_WSOCK32_10(edi) >>> 0;
             }
             // 0x440e9d..0x440ea7: push 0x31dc; call 0x472c6e (htons); mov word [ebx+0x182], ax
-            this.field_0x180.field_0x2 = Ordinal_WSOCK32_9(0x31dc) & 0xffff;
+            this.secondaryServerAddress.field_0x2 = Ordinal_WSOCK32_9(0x31dc) & 0xffff;
             // 0x440eae..0x440eb8: push 0x1c; call sub_46a378 (operator new); add esp, 4; mov esi, eax
             esi = crtOperatorNew(0x1c);
             zeroInit(esi, 'CRefItem_48d6b0');             // decision X2: new memory is zero-filled
@@ -831,7 +831,7 @@ export class CCListCommunication {
             eax = esi.resolveAddress(edi, 0x31dc);
             if (eax !== 0) {                              // 0x440ed8..0x440eda: test eax, eax; jne 0x440f6d
               // 0x440f6d..0x440f76: push esi; push 4; lea ecx, [ebx+0x140]; call sub_41f3e0 (insert mode 4)
-              eax = this.field_0x140.insertItem(4, esi);
+              eax = this.peerList.insertItem(4, esi);
               if ((eax & 0xffff) === 1) { pc = 0x440eec; break; } // 0x440f7b..0x440f7f: cmp ax, 1; je 0x440eec
               // 0x440f85: jmp 0x440ee0
             }
@@ -842,22 +842,22 @@ export class CCListCommunication {
           }
           case 0x440eec:
             // 0x440eec..0x440ef3: push [ebx]; call sub_433af0; add esp, 4
-            eax = setSocketNonBlocking(this.field_0x0);
+            eax = setSocketNonBlocking(this.socket);
             if ((eax | 0) === -1) {                       // 0x440ef6..0x440ef9: cmp eax, -1; je 0x440f8a
-              Ordinal_WSOCK32_3(this.field_0x0);           // 0x440f8a..0x440f8c: push [ebx]; call 0x472c80 (closesocket)
+              Ordinal_WSOCK32_3(this.socket);           // 0x440f8a..0x440f8c: push [ebx]; call 0x472c80 (closesocket)
               Ordinal_WSOCK32_116();                      // 0x440f91: call 0x472c38 (WSACleanup)
-              this.field_0x0 = -1;                         // 0x440f96: mov dword [ebx], 0xffffffff
+              this.socket = -1;                         // 0x440f96: mov dword [ebx], 0xffffffff
               return 5;                                   // 0x440f9c: mov eax, 0x5; 0x440fa7: ret
             }
             // 0x440eff..0x440f0c: push ebx; push 0; push 0x4403e0 (thread proc VA); call sub_46cc10; add esp, 0xc
             eax = crtBeginThread(0x4403e0, 0, this);
-            this.field_0x160 = eax;                        // 0x440f0f: mov [ebx+0x160], eax
+            this.receiveThread = eax;                        // 0x440f0f: mov [ebx+0x160], eax
             if ((eax | 0) === -1) { pc = 0x440fa8; break; } // 0x440f15..0x440f18: cmp eax, -1; je 0x440fa8
             return 0;                                     // 0x440f1e: xor eax, eax; 0x440f26: ret
           case 0x440fa8:
-            Ordinal_WSOCK32_3(this.field_0x0);             // 0x440fa8..0x440faa: push [ebx]; call 0x472c80 (closesocket)
+            Ordinal_WSOCK32_3(this.socket);             // 0x440fa8..0x440faa: push [ebx]; call 0x472c80 (closesocket)
             Ordinal_WSOCK32_116();                        // 0x440faf: call 0x472c38 (WSACleanup)
-            this.field_0x0 = -1;                           // 0x440fb4: mov dword [ebx], 0xffffffff
+            this.socket = -1;                           // 0x440fb4: mov dword [ebx], 0xffffffff
             return 6;                                     // 0x440fba: mov eax, 0x6; 0x440fc5: ret
         }
       }
@@ -874,7 +874,7 @@ export class CCListCommunication {
         return 0;                                         // 0x441026: xor eax, eax; 0x44102c: ret 4
       }
       // 0x440ff2..0x440ffd: push 4; lea ecx, [ebx+0x12c]; mov [ebp-4], ecx; call sub_41f3c2 (op 4)
-      const var_4 = this.field_0x12c;
+      const var_4 = this.incomingQueue;
       eax = var_4.navigate(4);
       outMessage.set(eax);                                      // 0x441002..0x441005: mov ecx, [ebp+8]; mov [ecx], eax
       if (eax === 0) {                                    // 0x441007..0x441009: test eax, eax; je 0x44102f
@@ -891,7 +891,7 @@ export class CCListCommunication {
     /** Releases the queue mutex +0x118. */
     unlockQueues(): any {
       // 0x441294..0x4412a0: mov [ebp-4], ecx; eax = [ebp-4]; push dword [eax+0x118]; call [0x401ed0] (ReleaseMutex)
-      return ReleaseMutex(this.field_0x118);
+      return ReleaseMutex(this.queueMutex);
     }
 
     // Port of sub_4412b0 — PseudoC-result/sub_4412b0.c; ghidra fcn.004412b0.c; disasm 0x4412b0
@@ -899,7 +899,7 @@ export class CCListCommunication {
     // WAIT_OBJECT_0 (0), else 0 (also when the mutex handle is 0).
     /** Waits up to 2500 ms for the queue mutex; returns 1 when acquired. */
     lockQueues(): any {
-      const eax = this.field_0x118;                       // 0x4412b4..0x4412ba: mov [ebp-4], ecx; eax = [[ebp-4]+0x118]
+      const eax = this.queueMutex;                       // 0x4412b4..0x4412ba: mov [ebp-4], ecx; eax = [[ebp-4]+0x118]
       if (eax !== 0) {                                    // 0x4412c0..0x4412c2: test eax, eax; je 0x4412dd
         // 0x4412c4..0x4412ca: push 0x9c4; push eax; call [0x401ed4] (WaitForSingleObject)
         if (WaitForSingleObject(eax, 0x9c4) === 0) {      // 0x4412d0..0x4412d2: test eax, eax; jne 0x4412dd
@@ -941,7 +941,7 @@ export class CCListCommunication {
       let cnt: any = G.data_477994.getConfig().getServerAddressCount();
       // 0x441327..0x44132b: pop eax; cdq; idiv ecx; mov [ebp-0x44], edx (signed remainder)
       let var_44: any = irem32(tick, cnt, 0x441329);
-      this.field_0x13c = 1;                                // 0x44132e..0x441333: mov eax, 0x1; mov [ebx+0x13c], eax
+      this.isRunning = 1;                                // 0x44132e..0x441333: mov eax, 0x1; mov [ebx+0x13c], eax
       // 0x441339..0x44133b: test eax, eax; jne 0x44156b (always taken: eax = 1)
       let pc: any = 0x44156b;
       for (;;) {
@@ -949,7 +949,7 @@ export class CCListCommunication {
           // ---------------------------------------------------------------- phase 2 entry
           case 0x441341:
             // 0x441341..0x441350: lea ecx, [ebx+0x150]; call sub_414d80; cmp ax, 0x1; jl 0x441679 (signed 16-bit)
-            if (i16(this.field_0x150.getCount()) < 1) { pc = 0x441679; break; }
+            if (i16(this.serverAddressList.getCount()) < 1) { pc = 0x441679; break; }
             this.runLicenceHandshake();                              // 0x441356..0x441358: mov ecx, ebx; call sub_4405f8
             // 0x44135d..0x44136a: push 0x11c; call sub_46a378 (operator new); add esp, 4; mov esi, eax
             esi = crtOperatorNew(0x11c);
@@ -966,7 +966,7 @@ export class CCListCommunication {
             } while (eax === 0);                          // 0x441387..0x441389: test eax, eax; je 0x441380
             var_6c.get().buildMsg100(3);                  // 0x44138b..0x441390: push 3; mov ecx, [ebp-0x6c]; call sub_43f460
             // 0x441395..0x4413a0: push [ebp-0x6c]; push 8; lea ecx, [ebx+0x12c]; call sub_41f3e0 (insert mode 8)
-            eax = this.field_0x12c.insertItem(8, var_6c.get());
+            eax = this.incomingQueue.insertItem(8, var_6c.get());
             // 0x4413a5..0x4413af: cmp ax, 1; je 0x4413ba; cmp dword [ebp-0x6c], 0; je 0x4413ba
             if ((eax & 0xffff) !== 1 && var_6c.get() !== 0) {
               eax = var_6c.get().destroy(1); // 0x4413b1..0x4413b8: push 1; mov ecx, [ebp-0x6c]; call [[ecx]]
@@ -975,7 +975,7 @@ export class CCListCommunication {
             pc = 0x4413c1; break;
           case 0x4413c1:
             var_64 = 0;                                   // 0x4413c1: mov dword [ebp-0x64], 0x0
-            if (this.field_0x13c === 0) { pc = 0x441564; break; } // 0x4413c8..0x4413cf: cmp dword [ebx+0x13c], 0x0; je 0x441564
+            if (this.isRunning === 0) { pc = 0x441564; break; } // 0x4413c8..0x4413cf: cmp dword [ebx+0x13c], 0x0; je 0x441564
             // 0x4413d5..0x441414: [ebp-0x1c] = &+0x11c; [ebp-0x18] = [ebp-0x20] = &+0x140; [ebp-0x14] = &+0x182;
             //                     [ebp-0x10] = &+0x190; [ebp-0xc] = &+0x16c; [ebp-0x8] = &+0x170; [ebp-0x4] = &+0x13c
             //                     (field aliases; the port accesses the fields directly)
@@ -984,14 +984,14 @@ export class CCListCommunication {
             // 0x441417..0x441420: mov ecx, ebx; call sub_4412b0 (lock); test eax, eax; je 0x4414ba
             if (this.lockQueues() === 0) { pc = 0x4414ba; break; }
             // 0x441426..0x441430: push 4; mov ecx, [ebp-0x1c]; call sub_41f3c2 (op 4); mov [ebp-0x6c], eax
-            var_6c.set(this.field_0x11c.navigate(4));
+            var_6c.set(this.outgoingQueue.navigate(4));
             if (var_6c.get() === 0) { pc = 0x4414a0; break; } // 0x441433..0x441435: test eax, eax; je 0x4414a0
             // 0x441437..0x44143d: lea edi, [ebx+0x182]; lea esi, [ebx+0x11c]
             pc = 0x441443; break;
           case 0x441443:
             // 0x441443..0x44144d: push dword [edi] (+0x182: X1, ntohs reads the low 16 bits = sin_port of +0x180);
             //                     call 0x472c98 (ntohs); test ax, ax; je 0x441a7b
-            if ((Ordinal_WSOCK32_15(this.field_0x180.field_0x2) & 0xffff) === 0) { pc = 0x441a7b; break; }
+            if ((Ordinal_WSOCK32_15(this.secondaryServerAddress.field_0x2) & 0xffff) === 0) { pc = 0x441a7b; break; }
             // 0x441453..0x44145a: push 0; push [ebp-0x6c]; mov ecx, ebx; call sub_441c40
             r = this.sendToSecondaryServer(var_6c.get(), 0);
             if (r !== 0) { pc = 0x441a8f; break; }        // 0x44145f..0x441461: test eax, eax; jne 0x441a8f
@@ -1000,7 +1000,7 @@ export class CCListCommunication {
             // 0x441467..0x441475: mov ecx, [ebp-0x6c]; call sub_41f040; push eax; push 0x48d67e ("Send Failed");
             //                     call sub_437280 (the add esp, 8 follows at 0x441497)
             appendErrorLog(0x48d67e, var_6c.get().getMessageType());
-            this.field_0x11c.removeCurrent();                  // 0x44147a..0x44147c: mov ecx, esi; call sub_41f670
+            this.outgoingQueue.removeCurrent();                  // 0x44147a..0x44147c: mov ecx, esi; call sub_41f670
             if (var_6c.get() !== 0) {                     // 0x441481..0x441485: cmp dword [ebp-0x6c], 0x0; je 0x441490
               var_6c.get().destroy(1);  // 0x441487..0x44148e: push 1; mov ecx, [ebp-0x6c]; call [[ecx]]
             }
@@ -1023,7 +1023,7 @@ export class CCListCommunication {
             // 0x4414c7..0x4414d2: mov ecx, [ebp-0x48]; add ecx, 0x1d4c0; cmp eax, ecx; jle 0x441552 (signed)
             if ((t | 0) <= ((var_48 + 0x1d4c0) | 0)) { pc = 0x441552; break; }
             // 0x4414d4..0x4414de: push 4; mov ecx, [ebp-0x18]; call sub_41f3c2 (op 4); mov esi, eax
-            esi = this.field_0x140.navigate(4);
+            esi = this.peerList.navigate(4);
             if (esi !== 0) { pc = 0x44176a; break; }      // 0x4414e0..0x4414e2: test esi, esi; jne 0x44176a
             pc = 0x4414e8; break;
           }
@@ -1040,7 +1040,7 @@ export class CCListCommunication {
             esi.buildMsg64();                              // 0x441513..0x441515: mov ecx, esi; call sub_43f420
             // 0x44151a..0x441527: mov ecx, [ebp-0x14]; push dword [ecx] (+0x182, X1: low 16 bits = sin_port);
             //                     call 0x472c98 (ntohs); test ax, ax; je 0x441537
-            if ((Ordinal_WSOCK32_15(this.field_0x180.field_0x2) & 0xffff) !== 0) {
+            if ((Ordinal_WSOCK32_15(this.secondaryServerAddress.field_0x2) & 0xffff) !== 0) {
               this.sendToSecondaryServer(var_6c.get(), 0);           // 0x441529..0x441530: push 0; push [ebp-0x6c]; mov ecx, ebx; call sub_441c40
             } else {
               this.sendToPeers(var_6c.get(), 0);           // 0x441537..0x44153e: push 0; push [ebp-0x6c]; mov ecx, ebx; call sub_441ab6
@@ -1079,16 +1079,16 @@ export class CCListCommunication {
             this.unlockQueues();                              // 0x4415e5..0x4415e7: mov ecx, ebx; call sub_441290 (unlock)
             if (var_5c <= 0) { pc = 0x441646; break; }    // 0x4415ec..0x4415f1: mov ecx, [ebp-0x5c]; test ecx, ecx; jle 0x441646
             // 0x4415f3..0x4415fc: mov ecx, [ebp-0x34]; call sub_414d80; cwde; push eax
-            const a = i16(this.field_0x140.getCount());
+            const a = i16(this.peerList.getCount());
             // 0x4415fd..0x441607: mov ecx, [ebp-0x30]; call sub_414d80; mov ecx, eax; movsx ecx, cx
-            const b = i16(this.field_0x150.getCount());
+            const b = i16(this.serverAddressList.getCount());
             // 0x44160a..0x441610: pop eax; add eax, ecx; cmp eax, [ebp-0x5c]; jge 0x44163f (signed)
             if (((a + b) | 0) >= var_5c) { pc = 0x44163f; break; }
             if (var_60 <= 0x96) { pc = 0x441646; break; } // 0x441612..0x441619: cmp dword [ebp-0x60], 0x96; jle 0x441646 (signed)
             // 0x44161b..0x44162b: lea ecx, [ebx+0x140]; call sub_414d80; xor ecx, ecx; cmp ax, cx; jle 0x441646 (signed 16-bit)
-            if (i16(this.field_0x140.getCount()) <= 0) { pc = 0x441646; break; }
+            if (i16(this.peerList.getCount()) <= 0) { pc = 0x441646; break; }
             // 0x44162d..0x44163d: lea ecx, [ebx+0x150]; call sub_414d80; xor ecx, ecx; cmp ax, cx; jle 0x441646 (signed 16-bit)
-            if (i16(this.field_0x150.getCount()) <= 0) { pc = 0x441646; break; }
+            if (i16(this.serverAddressList.getCount()) <= 0) { pc = 0x441646; break; }
             pc = 0x44163f; break;
           }
           case 0x44163f:
@@ -1098,7 +1098,7 @@ export class CCListCommunication {
             Sleep(0x64);                                  // 0x441646..0x441648: push 0x64; call [0x401f14] (Sleep)
             var_60 = (var_60 + 1) | 0;                    // 0x44164e: inc dword [ebp-0x60]
             // 0x441651..0x441657: mov ecx, [ebp-0x2c]; cmp dword [ecx], 0x0; je 0x441341
-            if (this.field_0x13c === 0) { pc = 0x441341; break; }
+            if (this.isRunning === 0) { pc = 0x441341; break; }
             if (var_68 !== 0) { pc = 0x441341; break; }   // 0x44165d..0x441661: cmp dword [ebp-0x68], 0x0; jne 0x441341
             // 0x441667..0x44166e: cmp dword [ebp-0x60], 0x5dc; jb 0x4415a0 (unsigned)
             if (ult(var_60, 0x5dc)) { pc = 0x4415a0; break; }
@@ -1118,7 +1118,7 @@ export class CCListCommunication {
             if (esi !== 0) {                              // 0x4416a7..0x4416a9: test esi, esi; je 0x4416d7
               esi.buildMsg101();                            // 0x4416ab..0x4416ad: mov ecx, esi; call sub_43f2f4
               // 0x4416b2..0x4416bd: push [ebp-0x6c]; push 8; lea ecx, [ebx+0x12c]; call sub_41f3e0 (insert mode 8)
-              eax = this.field_0x12c.insertItem(8, var_6c.get());
+              eax = this.incomingQueue.insertItem(8, var_6c.get());
               // 0x4416c2..0x4416cc: cmp ax, 1; je 0x4416d7; cmp dword [ebp-0x6c], 0x0; je 0x4416d7
               if ((eax & 0xffff) !== 1 && var_6c.get() !== 0) {
                 var_6c.get().destroy(1); // 0x4416ce..0x4416d5: push 1; mov ecx, [ebp-0x6c]; call [[ecx]]
@@ -1135,14 +1135,14 @@ export class CCListCommunication {
             if (var_6c.get().getMessageType() === 0x16) { pc = 0x441a27; break; }
             // 0x441712..0x44171d: mov ecx, [ebp-0x6c]; call sub_41f040; cmp eax, 0x15; jne 0x44173c
             if (var_6c.get().getMessageType() !== 0x15) { pc = 0x44173c; break; }
-            this.field_0x190 = -1;                         // 0x44171f: mov word [esi], 0xffff (+0x190, int16 -1)
+            this.challengeWord = -1;                         // 0x44171f: mov word [esi], 0xffff (+0x190, int16 -1)
             if (var_6c.get() !== 0) {                     // 0x441724..0x441728: cmp dword [ebp-0x6c], 0x0; je 0x441a63
               var_6c.get().destroy(1);  // 0x44172e..0x441735: push 1; mov ecx, [ebp-0x6c]; call [[edx]]
             }
             pc = 0x441a63; break;                         // 0x441737: jmp 0x441a63
           case 0x44173c:
             // 0x44173c..0x441743: push [ebp-0x6c]; push 8; mov ecx, edi (+0x12c); call sub_41f3e0 (insert mode 8)
-            eax = this.field_0x12c.insertItem(8, var_6c.get());
+            eax = this.incomingQueue.insertItem(8, var_6c.get());
             if ((eax & 0xffff) === 1) { pc = 0x441a63; break; } // 0x441748..0x44174c: cmp ax, 1; je 0x441a63
             if (var_6c.get() === 0) { pc = 0x441a63; break; }   // 0x441752..0x441756: cmp dword [ebp-0x6c], 0x0; je 0x441a63
             var_6c.get().destroy(1);    // 0x44175c..0x441763: push 1; mov ecx, [ebp-0x6c]; call [[edx]]
@@ -1150,13 +1150,13 @@ export class CCListCommunication {
           case 0x44176a:
             do {
               esi.field_0x18 = 0;                         // 0x44176a: mov dword [esi+0x18], 0x0
-              esi = this.field_0x140.navigate(5);       // 0x441771..0x44177b: push 5; mov ecx, [ebp-0x20]; call sub_41f3c2 (op 5); mov esi, eax
+              esi = this.peerList.navigate(5);       // 0x441771..0x44177b: push 5; mov ecx, [ebp-0x20]; call sub_41f3c2 (op 5); mov esi, eax
             } while (esi !== 0);                          // 0x44177d..0x44177f: test esi, esi; jne 0x44176a
             pc = 0x4414e8; break;                         // 0x441781: jmp 0x4414e8
           case 0x441786:
             var_64 = 0;                                   // 0x441786: mov dword [ebp-0x64], 0x0
             // 0x44178d..0x441794: mov eax, [ebp-0x10]; cmp word [eax], -0x1; jle 0x4417ee (signed 16-bit)
-            if (i16(this.field_0x190) <= -1) { pc = 0x4417ee; break; }
+            if (i16(this.challengeWord) <= -1) { pc = 0x4417ee; break; }
             // 0x441796..0x4417a3: push 0x11c; call sub_46a378 (operator new); add esp, 4; mov esi, eax
             esi = crtOperatorNew(0x11c);
             zeroInit(esi, 'CBuffer256');                  // decision X2: new memory is zero-filled
@@ -1168,8 +1168,8 @@ export class CCListCommunication {
             // 0x4417b9..0x4417c5: mov ecx, [ebp-0xc]; push dword [ecx] (+0x16c); mov ecx, [ebp-0x10];
             //                     push dword [ecx] (+0x190, X1: dword push of the int16 field, callee uses 16 bits);
             //                     mov ecx, esi; call sub_43ed00
-            esi.buildMsg17(this.field_0x190, this.field_0x16c);
-            var_6c.get().setPeerAddress(this.field_0x170);    // 0x4417ca..0x4417d0: push [ebp-0x8] (&+0x170); mov ecx, [ebp-0x6c]; call sub_4191e0
+            esi.buildMsg17(this.challengeWord, this.licenceId);
+            var_6c.get().setPeerAddress(this.licenceServerAddress);    // 0x4417ca..0x4417d0: push [ebp-0x8] (&+0x170); mov ecx, [ebp-0x6c]; call sub_4191e0
             this.sendToServer(var_6c.get());                // 0x4417d5..0x4417da: push [ebp-0x6c]; mov ecx, ebx; call sub_441d74
             if (var_6c.get() !== 0) {                     // 0x4417df..0x4417e3: cmp dword [ebp-0x6c], 0x0; je 0x4417ee
               var_6c.get().destroy(1);  // 0x4417e5..0x4417ec: push 1; mov ecx, [ebp-0x6c]; call [[edx]]
@@ -1178,7 +1178,7 @@ export class CCListCommunication {
           case 0x4417ee:
             // 0x4417ee..0x4417f4: mov eax, [ebp-0x4] (&+0x13c); cmp dword [eax], 0x0; je 0x441564
             eax = fieldPtr(this, 0x13c);                   // eax = &this->field_0x13c (returned as the stale eax)
-            if (this.field_0x13c === 0) { pc = 0x441564; break; }
+            if (this.isRunning === 0) { pc = 0x441564; break; }
             pc = 0x441417; break;                         // 0x4417fa: jmp 0x441417
           // ---------------------------------------------------------------- phase 1: server request / host cycling
           case 0x4417ff:
@@ -1197,20 +1197,20 @@ export class CCListCommunication {
             // 0x441840..0x441857: push edi; ecx = [0x477994]; call sub_414b40; mov ecx, eax; call sub_4421b0; push eax;
             //                     push [ebp-0x40] (&+0x4); call sub_469210 (strcpy); add esp, 8
             // UNVERIFIED: original can overflow field_0x4 (char[0x100]) here (decision X8).
-            strcpy(this.field_0x4, G.data_477994.getConfig().getServerAddress(edi));
+            strcpy(this.serverHostName, G.data_477994.getConfig().getServerAddress(edi));
             // 0x44185f..0x44186b: mov ecx, [ebp-0x40]; cmp byte [ecx], 0x30; jl 0x44186d; cmp byte [ebx+4], 0x39; jle 0x441890
-            if (this.field_0x4[0] < 0x30 || this.field_0x4[0] > 0x39) {
+            if (this.serverHostName[0] < 0x30 || this.serverHostName[0] > 0x39) {
               // 0x44186d..0x441873: push ecx (&+0x4); call 0x472c68 (gethostbyname); mov edi, eax
-              edi = Ordinal_WSOCK32_52(this.field_0x4);
+              edi = Ordinal_WSOCK32_52(this.serverHostName);
               if (edi !== 0) {                            // 0x441875..0x441877: test edi, edi; je 0x44189d
                 // 0x441879..0x44188b: movsx ecx, word [edi+0xa] (h_length); push ecx; mov ecx, [edi+0xc];
                 //                     push dword [ecx] (h_addr_list[0]); push [ebp-0x3c] (&+0x10c); call 0x469380; add esp, 0xc
                 // Struct-field destination / host byte buffer source: §12b struct<->bytes rule (see sub_440c90 @0x440dd3).
-                memmove(fieldPtr(this.field_0x108, 0x4), edi.field_0xc[0], i16(edi.field_0xa));
+                memmove(fieldPtr(this.serverAddress, 0x4), edi.field_0xc[0], i16(edi.field_0xa));
               }
             } else {
               // 0x441890..0x44189b: push [ebp-0x40]; call 0x472c50 (inet_addr); mov ecx, [ebp-0x3c]; mov [ecx], eax
-              this.field_0x108.field_0x4 = Ordinal_WSOCK32_10(this.field_0x4) >>> 0;
+              this.serverAddress.field_0x4 = Ordinal_WSOCK32_10(this.serverHostName) >>> 0;
             }
             pc = 0x44189d; break;
           case 0x44189d:
@@ -1241,7 +1241,7 @@ export class CCListCommunication {
             if (edi === 0) { pc = 0x4415bc; break; }      // 0x441913..0x441915: test edi, edi; je 0x4415bc
             edi.buildMsg100(0);                           // 0x44191b..0x44191f: push 0; mov ecx, edi; call sub_43f460
             // 0x441924..0x44192c: push [ebp-0x6c]; push 8; mov ecx, [ebp-0x38] (&+0x12c); call sub_41f3e0 (insert mode 8)
-            eax = this.field_0x12c.insertItem(8, var_6c.get());
+            eax = this.incomingQueue.insertItem(8, var_6c.get());
             if ((eax & 0xffff) === 1) { pc = 0x4415bc; break; } // 0x441931..0x441935: cmp ax, 1; je 0x4415bc
             pc = 0x4419a9; break;                         // 0x44193b: jmp 0x4419a9
           case 0x44193d: {
@@ -1263,7 +1263,7 @@ export class CCListCommunication {
               pc = 0x4415bc; break;                       // 0x44198e: jmp 0x4415bc
             }
             // 0x441993..0x44199a: push [ebp-0x6c]; push 8; mov ecx, esi (&+0x12c); call sub_41f3e0 (insert mode 8)
-            eax = this.field_0x12c.insertItem(8, var_6c.get());
+            eax = this.incomingQueue.insertItem(8, var_6c.get());
             if ((eax & 0xffff) === 1) { pc = 0x4415bc; break; } // 0x44199f..0x4419a3: cmp ax, 1; je 0x4415bc
             pc = 0x4419a9; break;
           }
@@ -1283,7 +1283,7 @@ export class CCListCommunication {
             var_64 = 0;                                   // 0x4419e8: mov dword [ebp-0x64], 0x0
             edi.buildMsg100(0);                           // 0x4419ef..0x4419f3: push 0; mov ecx, edi; call sub_43f460
             // 0x4419f8..0x441a00: push [ebp-0x6c]; push 8; mov ecx, [ebp-0x38] (&+0x12c); call sub_41f3e0 (insert mode 8)
-            eax = this.field_0x12c.insertItem(8, var_6c.get());
+            eax = this.incomingQueue.insertItem(8, var_6c.get());
             if ((eax & 0xffff) === 1) { pc = 0x4415e5; break; } // 0x441a05..0x441a09: cmp ax, 1; je 0x4415e5
             if (var_6c.get() === 0) { pc = 0x4415e5; break; }   // 0x441a0f..0x441a13: cmp dword [ebp-0x6c], 0x0; je 0x4415e5
             var_6c.get().destroy(1);    // 0x441a19..0x441a20: push 1; mov ecx, [ebp-0x6c]; call [[edx]]
@@ -1294,8 +1294,8 @@ export class CCListCommunication {
             var_6c.get().readMsg16Word(ref(this, 'field_0x190'));
             // 0x441a30..0x441a3a: mov ecx, [ebp-0x28]; push dword [ecx] (+0x16c); push dword [esi] (+0x190, X1: dword
             //                     push of the int16 field, callee uses 16 bits); mov ecx, [ebp-0x6c]; call sub_43ed00
-            var_6c.get().buildMsg17(this.field_0x190, this.field_0x16c);
-            var_6c.get().setPeerAddress(this.field_0x170);    // 0x441a3f..0x441a45: push [ebp-0x24] (&+0x170); mov ecx, [ebp-0x6c]; call sub_4191e0
+            var_6c.get().buildMsg17(this.challengeWord, this.licenceId);
+            var_6c.get().setPeerAddress(this.licenceServerAddress);    // 0x441a3f..0x441a45: push [ebp-0x24] (&+0x170); mov ecx, [ebp-0x6c]; call sub_4191e0
             this.sendToServer(var_6c.get());                // 0x441a4a..0x441a4f: push [ebp-0x6c]; mov ecx, ebx; call sub_441d74
             if (var_6c.get() !== 0) {                     // 0x441a54..0x441a58: cmp dword [ebp-0x6c], 0x0; je 0x441a63
               var_6c.get().destroy(1);  // 0x441a5a..0x441a61: push 1; mov ecx, [ebp-0x6c]; call [[edx]]
@@ -1313,12 +1313,12 @@ export class CCListCommunication {
             if (r === 0) { pc = 0x441467; break; }        // 0x441a87..0x441a89: test eax, eax; je 0x441467
             pc = 0x441a8f; break;
           case 0x441a8f:
-            this.field_0x11c.removeCurrent();                  // 0x441a8f..0x441a91: mov ecx, esi (&+0x11c); call sub_41f670
+            this.outgoingQueue.removeCurrent();                  // 0x441a8f..0x441a91: mov ecx, esi (&+0x11c); call sub_41f670
             if (var_6c.get() !== 0) {                     // 0x441a96..0x441a9a: cmp dword [ebp-0x6c], 0x0; je 0x441aa5
               var_6c.get().destroy(1);  // 0x441a9c..0x441aa3: push 1; mov ecx, [ebp-0x6c]; call [[edx]]
             }
             // 0x441aa5..0x441aae: push 4; mov ecx, esi (&+0x11c); call sub_41f3c2 (op 4); mov [ebp-0x6c], eax
-            var_6c.set(this.field_0x11c.navigate(4));
+            var_6c.set(this.outgoingQueue.navigate(4));
             pc = 0x44149a; break;                         // 0x441ab1: jmp 0x44149a
         }
       }
@@ -1373,7 +1373,7 @@ export class CCListCommunication {
             // a leftover slot consumed by sendto (sub_4421f0 has no stack params, §7a stack sharing).
             const buf = message.getPayloadBytes();                  // 0x441b5e: push eax
             // 0x441b5f..0x441b61: push dword [edi]; call sub_472c44 (sendto(s, buf, len, 0, &this->field_0x170, 0x10))
-            eax = Ordinal_WSOCK32_20(this.field_0x0, buf, len, 0, this.field_0x170, 0x10);
+            eax = Ordinal_WSOCK32_20(this.socket, buf, len, 0, this.licenceServerAddress, 0x10);
             // 0x441b66..0x441b6e: push eax; mov ecx, ebx; call sub_4421d0; mov ecx, eax
             const ecx2 = message.getPayloadLength();
             // 0x441b70..0x441b73: pop eax; cmp eax, ecx; je 0x441b38
@@ -1395,7 +1395,7 @@ export class CCListCommunication {
             const len = message.getPayloadLength();                  // 0x441b9a..0x441b9c: mov ecx, ebx; call sub_4421d0; 0x441ba1: push eax
             const buf = message.getPayloadBytes();                  // 0x441ba2: call sub_4421f0 (ecx = ebx); 0x441ba7: push eax
             // 0x441ba8..0x441baa: push dword [edi]; call sub_472c44 (sendto(s, buf, len, 0, &local sockaddr, 0x10))
-            eax = Ordinal_WSOCK32_20(this.field_0x0, buf, len, 0, var_18, 0x10);
+            eax = Ordinal_WSOCK32_20(this.socket, buf, len, 0, var_18, 0x10);
             const ecx2 = message.getPayloadLength();                 // 0x441baf..0x441bb7: push eax; mov ecx, ebx; call sub_4421d0; mov ecx, eax
             // 0x441bb9..0x441bbc: pop eax; cmp eax, ecx; je 0x441b38
             if ((eax | 0) === (ecx2 | 0)) { pc = 0x441b38; break; }
@@ -1404,7 +1404,7 @@ export class CCListCommunication {
           }
           case 0x441bc4:
             // 0x441bc4..0x441bcf: push 4; lea ecx, [edi+0x140]; mov [ebp-0x4], ecx; call sub_41f3c2 (op 4 = first)
-            var_4 = this.field_0x140;
+            var_4 = this.peerList;
             esi = var_4.navigate(4);                   // 0x441bd4: mov esi, eax
             if (esi === 0) { pc = 0x441b38; break; }      // 0x441bd6..0x441bd8: test esi, esi; je 0x441b38
             var_8 = var_4;                                // 0x441bde..0x441be1: mov ecx, [ebp-0x4]; mov [ebp-0x8], ecx
@@ -1415,7 +1415,7 @@ export class CCListCommunication {
             const len = message.getPayloadLength();                  // 0x441bec..0x441bee: mov ecx, ebx; call sub_4421d0; 0x441bf3: push eax
             const buf = message.getPayloadBytes();                  // 0x441bf4: call sub_4421f0 (ecx = ebx); 0x441bf9: push eax
             // 0x441bfa..0x441bfc: push dword [edi]; call sub_472c44 (sendto(s, buf, len, 0, item + 8, 0x10))
-            eax = Ordinal_WSOCK32_20(this.field_0x0, buf, len, 0, fieldPtr(esi, 0x8), 0x10);
+            eax = Ordinal_WSOCK32_20(this.socket, buf, len, 0, fieldPtr(esi, 0x8), 0x10);
             const ecx2 = message.getPayloadLength();                 // 0x441c01..0x441c09: push eax; mov ecx, ebx; call sub_4421d0; mov ecx, eax
             // 0x441c0b..0x441c0e: pop eax; cmp eax, ecx; je 0x441c1b
             if ((eax | 0) === (ecx2 | 0)) { pc = 0x441c1b; break; }
@@ -1459,7 +1459,7 @@ export class CCListCommunication {
           case 0x441c7c:
             // 0x441c7c..0x441c82: push dword [esi+0x182]; call sub_472c98 (ntohs). The dword push covers sin_port of +0x180
             // and the low half of sin_addr; ntohs reads only the low 16 bits (decision X1; _layouts.json 0x182:i32-arg16).
-            eax = Ordinal_WSOCK32_15(this.field_0x180.field_0x2);
+            eax = Ordinal_WSOCK32_15(this.secondaryServerAddress.field_0x2);
             if ((eax & 0xffff) !== 0) { pc = 0x441d37; break; } // 0x441c87..0x441c8a: test ax, ax; jne 0x441d37
             pc = 0x441c90;
             break;
@@ -1468,7 +1468,7 @@ export class CCListCommunication {
           case 0x441c9d: {
             // 0x441c9d..0x441caa: push 0x10; lea ecx, [esi+0x180]; push ecx; lea ecx, [ebp-0x10]; push ecx;
             // call sub_469380 (memmove(local, &this->field_0x180, 0x10))
-            memmove(var_10, this.field_0x180, 0x10);
+            memmove(var_10, this.secondaryServerAddress, 0x10);
             // 0x441caf..0x441cb9: push 0x31df; call sub_472c6e (htons); mov word [ebp-0xe], ax (sin_port)
             var_10.field_0x2 = Ordinal_WSOCK32_9(0x31df) & 0xffff;
             // 0x441cbd: add esp, 0xc (memmove's three arguments; htons is stdcall)
@@ -1478,7 +1478,7 @@ export class CCListCommunication {
             // sendto (§7a stack sharing).
             const buf = message.getPayloadBytes();                  // 0x441cd5: push eax
             // 0x441cd6..0x441cd8: push dword [esi]; call sub_472c44 (sendto(s, buf, len, 0, &local, 0x10))
-            eax = Ordinal_WSOCK32_20(this.field_0x0, buf, len, 0, var_10, 0x10);
+            eax = Ordinal_WSOCK32_20(this.socket, buf, len, 0, var_10, 0x10);
             const ecx2 = message.getPayloadLength();                 // 0x441cdd..0x441ce5: push eax; mov ecx, ebx; call sub_4421d0; mov ecx, eax
             // 0x441ce7..0x441cea: pop eax; cmp eax, ecx; je 0x441c90
             if ((eax | 0) === (ecx2 | 0)) { pc = 0x441c90; break; }
@@ -1490,7 +1490,7 @@ export class CCListCommunication {
             const len = message.getPayloadLength();                  // 0x441cf9..0x441cfb: mov ecx, ebx; call sub_4421d0; 0x441d00: push eax
             const buf = message.getPayloadBytes();                  // 0x441d01: call sub_4421f0 (ecx = ebx); 0x441d06: push eax
             // 0x441d07..0x441d09: push dword [esi]; call sub_472c44 (sendto(s, buf, len, 0, &this->field_0x170, 0x10))
-            eax = Ordinal_WSOCK32_20(this.field_0x0, buf, len, 0, this.field_0x170, 0x10);
+            eax = Ordinal_WSOCK32_20(this.socket, buf, len, 0, this.licenceServerAddress, 0x10);
             const ecx2 = message.getPayloadLength();                 // 0x441d0e..0x441d16: push eax; mov ecx, ebx; call sub_4421d0; mov ecx, eax
             // 0x441d18..0x441d1b: pop eax; cmp eax, ecx; je 0x441c90
             if ((eax | 0) === (ecx2 | 0)) { pc = 0x441c90; break; }
@@ -1499,7 +1499,7 @@ export class CCListCommunication {
           }
           case 0x441d23:
             // 0x441d23..0x441d29: push dword [esi+0x182]; call sub_472c98 (ntohs; low 16 bits = sin_port, decision X1)
-            eax = Ordinal_WSOCK32_15(this.field_0x180.field_0x2);
+            eax = Ordinal_WSOCK32_15(this.secondaryServerAddress.field_0x2);
             if ((eax & 0xffff) === 0) { pc = 0x441c90; break; } // 0x441d2e..0x441d31: test ax, ax; je 0x441c90
             pc = 0x441d37;
             break;
@@ -1508,7 +1508,7 @@ export class CCListCommunication {
             const len = message.getPayloadLength();                  // 0x441d42..0x441d44: mov ecx, ebx; call sub_4421d0; 0x441d49: push eax
             const buf = message.getPayloadBytes();                  // 0x441d4a: call sub_4421f0 (ecx = ebx); 0x441d4f: push eax
             // 0x441d50..0x441d52: push dword [esi]; call sub_472c44 (sendto(s, buf, len, 0, &this->field_0x180, 0x10))
-            eax = Ordinal_WSOCK32_20(this.field_0x0, buf, len, 0, this.field_0x180, 0x10);
+            eax = Ordinal_WSOCK32_20(this.socket, buf, len, 0, this.secondaryServerAddress, 0x10);
             const ecx2 = message.getPayloadLength();                 // 0x441d57..0x441d5f: push eax; mov ecx, ebx; call sub_4421d0; mov ecx, eax
             // 0x441d61..0x441d64: pop eax; cmp eax, ecx; je 0x441c90
             if ((eax | 0) === (ecx2 | 0)) { pc = 0x441c90; break; }
@@ -1555,7 +1555,7 @@ export class CCListCommunication {
         // sendto (§7a stack sharing).
         const buf = message.getPayloadBytes();                      // 0x441dd5: push eax
         // 0x441dd6..0x441dd8: push dword [esi]; call sub_472c44 (sendto(s, buf, len, 0, &local, 0x10))
-        eax = Ordinal_WSOCK32_20(this.field_0x0, buf, len, 0, var_10, 0x10);
+        eax = Ordinal_WSOCK32_20(this.socket, buf, len, 0, var_10, 0x10);
         const ecx2 = message.getPayloadLength();                     // 0x441ddd..0x441de5: push eax; mov ecx, ebx; call sub_4421d0; mov ecx, eax
         // 0x441de7..0x441dea: pop eax; cmp eax, ecx; jne 0x441e28
         if ((eax | 0) !== (ecx2 | 0)) {
@@ -1567,7 +1567,7 @@ export class CCListCommunication {
       const len = message.getPayloadLength();                        // 0x441e04..0x441e06: mov ecx, ebx; call sub_4421d0; 0x441e0b: push eax
       const buf = message.getPayloadBytes();                        // 0x441e0c: call sub_4421f0 (ecx = ebx); 0x441e11: push eax
       // 0x441e12..0x441e14: push dword [esi]; call sub_472c44 (sendto(s, buf, len, 0, &this->field_0x108, 0x10))
-      eax = Ordinal_WSOCK32_20(this.field_0x0, buf, len, 0, this.field_0x108, 0x10);
+      eax = Ordinal_WSOCK32_20(this.socket, buf, len, 0, this.serverAddress, 0x10);
       const ecx2 = message.getPayloadLength();                       // 0x441e19..0x441e21: push eax; mov ecx, ebx; call sub_4421d0; mov ecx, eax
       // 0x441e23..0x441e26: pop eax; cmp eax, ecx; je 0x441dec
       if ((eax | 0) === (ecx2 | 0)) {
@@ -1592,7 +1592,7 @@ export class CCListCommunication {
       // 0x441e44..0x441e4a: mov ecx, [0x477994]; call sub_426a50
       let eax: any = G.data_477994.getPacketQueue();
       const var_1c = eax;                                 // 0x441e4f: mov [ebp-0x1c], eax
-      if (this.field_0x13c === 0) {                        // 0x441e52..0x441e59: cmp dword [edi+0x13c], 0; je 0x441fcd
+      if (this.isRunning === 0) {                        // 0x441e52..0x441e59: cmp dword [edi+0x13c], 0; je 0x441fcd
         return eax;                                       // 0x441fcd..0x441fd3: ret
       }
       eax = eax.isConnected();                              // 0x441e5f..0x441e61: mov ecx, eax; call sub_41ee70
@@ -1613,22 +1613,22 @@ export class CCListCommunication {
           eax = var_1c.updateQueue();                       // 0x441ea1..0x441ea4: mov ecx, [ebp-0x1c]; call sub_461350
         }
       }
-      this.field_0x13c = 0;                                // 0x441ea9: mov dword [edi+0x13c], 0x0
+      this.isRunning = 0;                                // 0x441ea9: mov dword [edi+0x13c], 0x0
       // 0x441eb3..0x441ebe: push 0x1388; push dword [edi+0x160]; call [0x401ed4] (WaitForSingleObject(thread, 5000))
-      eax = WaitForSingleObject(this.field_0x160, 0x1388);
+      eax = WaitForSingleObject(this.receiveThread, 0x1388);
       if ((eax | 0) === -1) {                             // 0x441ec4..0x441ec7: cmp eax, -1; jne 0x441edd (WAIT_FAILED)
         eax = GetLastError();                             // 0x441ec9: call [0x401ed8] (GetLastError)
         // 0x441ecf..0x441eda: push eax; push 0x48d68a ("CCListCommunication::Stop wait failed"); call sub_437280; add esp, 8
         eax = appendErrorLog(0x48d68a, eax);
       }
-      if ((this.field_0x168 | 0) <= -1) {                  // 0x441edd..0x441ee4: cmp dword [edi+0x168], -1; jle 0x441fcd
+      if ((this.sessionId | 0) <= -1) {                  // 0x441edd..0x441ee4: cmp dword [edi+0x168], -1; jle 0x441fcd
         return eax;                                       // 0x441fcd..0x441fd3: ret
       }
       // 0x441eea..0x441f14: [ebp-0x18] = &this->field_0x11c; [ebp-0x14] = &this->field_0x182; [ebp-0x10] = &this->field_0x168;
       // [ebp-0xc] = &this->field_0x16c; [ebp-0x8] = &this->field_0x170. The scalar aliases [ebp-0x14]/[ebp-0x10]/[ebp-0xc]
       // are dereferenced at each use below (reads of the live fields).
-      const var_18 = this.field_0x11c;
-      const var_8 = this.field_0x170;
+      const var_18 = this.outgoingQueue;
+      const var_8 = this.licenceServerAddress;
       do {
         // 0x441f17..0x441f21: push 4; mov ecx, [ebp-0x18]; call sub_41f3c2 (op 4 = first); mov [ebp-0x24], eax
         eax = var_18.navigate(4);
@@ -1636,7 +1636,7 @@ export class CCListCommunication {
         if (eax !== 0) {                                  // 0x441f24..0x441f26: test eax, eax; je 0x441f86
           // 0x441f28..0x441f2d: mov ecx, [ebp-0x14]; push dword [ecx]; call sub_472c98 (ntohs). The dword at +0x182 covers
           // sin_port of +0x180 and the low half of sin_addr; ntohs reads only the low 16 bits (decision X1).
-          eax = Ordinal_WSOCK32_15(this.field_0x180.field_0x2);
+          eax = Ordinal_WSOCK32_15(this.secondaryServerAddress.field_0x2);
           if ((eax & 0xffff) !== 0) {                     // 0x441f32..0x441f35: test ax, ax; je 0x441f49
             eax = this.sendToSecondaryServer(var_24.get(), 0);       // 0x441f37..0x441f3e: push 0; push [ebp-0x24]; mov ecx, edi; call sub_441c40
             // 0x441f43..0x441f47: test eax, eax; je 0x441f86; jmp 0x441f6f
@@ -1673,7 +1673,7 @@ export class CCListCommunication {
           if (esi !== 0) {                                // 0x441fa9..0x441fab: test esi, esi; jne 0x441fe6
             // 0x441fe6..0x441ff2: mov ecx, [ebp-0x10]; push dword [ecx] (+0x168); mov ecx, [ebp-0xc]; push dword [ecx]
             // (+0x16c); mov ecx, esi; call sub_43ebb0 → s0 = +0x16c, s1 = +0x168
-            esi.buildMsg18(this.field_0x16c, this.field_0x168);
+            esi.buildMsg18(this.licenceId, this.sessionId);
             // sub_43ebb0 returns "none" (_abi.json): eax is not tracked across it; it is overwritten below.
             eax = var_24.get().setPeerAddress(var_8);        // 0x441ff7..0x441ffd: push [ebp-0x8]; mov ecx, [ebp-0x24]; call sub_4191e0
             eax = this.sendToServer(var_24.get());          // 0x442002..0x442007: push [ebp-0x24]; mov ecx, edi; call sub_441d74
@@ -1744,7 +1744,7 @@ export class CCListCommunication {
         return 0;                                         // 0x4420dd: xor eax, eax; 0x4420e1: ret 0x4
       }
       // 0x4420b6..0x4420c1: push dword [ebp+0x8]; push 8; lea ecx, [ebx+0x11c]; call sub_41f3e0
-      eax = this.field_0x11c.insertItem(8, message);
+      eax = this.outgoingQueue.insertItem(8, message);
       if ((eax & 0xffff) !== 1) {                         // 0x4420c6..0x4420ca: cmp ax, 0x1; jne 0x4420e4
         this.unlockQueues();                                  // 0x4420e4..0x4420e6: mov ecx, ebx; call sub_441290
         return 0;                                         // 0x4420eb: xor eax, eax; 0x4420ef: ret 0x4
@@ -1819,7 +1819,7 @@ export class CCListCommunication {
         return 1;                                         // 0x441187: mov eax, 0x1; 0x441192: ret 4
       }
       // 0x441195..0x4411a6: push 4; ecx = [ebp-0x130] + 0x140; mov [ebp-8], ecx; call sub_41f3c2 (op 4)
-      const var_8 = this.field_0x140;
+      const var_8 = this.peerList;
       ebx = var_8.navigate(4);                         // 0x4411ab: mov ebx, eax
       if (ebx === 0) return 1;                            // 0x4411ad..0x4411af: test ebx, ebx; je 0x441187
       esi = var_8;                                        // 0x4411b1: mov esi, [ebp-8]
@@ -1843,7 +1843,7 @@ export class CCListCommunication {
       }
       ebx.field_0x18 = 1;                                 // 0x441204: mov dword [ebx+0x18], 0x1
       // 0x44120b..0x44121a: ecx = [ebp-0x130] + 0x140; mov [ebp-4], ecx; call sub_41f670
-      const var_4 = this.field_0x140;
+      const var_4 = this.peerList;
       var_4.removeCurrent();
       esi = var_4.navigate(4);                         // 0x44121f..0x441229: push 4; mov ecx, [ebp-4]; call sub_41f3c2; mov esi, eax
       // 0x44122b..0x441233: test esi, esi; je 0x44124d; cmp dword [esi+0x18], 0x0; je 0x44124d
@@ -1856,11 +1856,11 @@ export class CCListCommunication {
       }
       if (esi === 0) {                                    // 0x44124d..0x44124f: test esi, esi; jne 0x44126a
         // 0x441251..0x441260: push ebx; push 8; ecx = [ebp-0x130] + 0x140; call sub_41f3e0 (insert mode 8)
-        this.field_0x140.insertItem(8, ebx);
+        this.peerList.insertItem(8, ebx);
         return 1;                                         // 0x441265: jmp 0x441187
       }
       // 0x44126a..0x441279: push ebx; push 6; ecx = [ebp-0x130] + 0x140; call sub_41f3e0 (insert mode 6)
-      this.field_0x140.insertItem(6, ebx);
+      this.peerList.insertItem(6, ebx);
       return 1;                                           // 0x44127e: jmp 0x441187
     }
 }

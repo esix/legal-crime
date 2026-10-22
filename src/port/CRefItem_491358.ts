@@ -24,7 +24,7 @@ export class CRefItem_491358 extends CRefItem {
     // __thiscall (ecx = this), plain `ret`. Returns the virtual +0x74 result of the object at +0x8.
     /** Returns the name of the recipient player (+0x8). */
     getPlayerName(): any {
-        const ecx2 = this.field_0x8;       // 0x462997..0x46299a: mov eax, [ebp-0x4]; mov ecx, [eax+0x8]
+        const ecx2 = this.player;       // 0x462997..0x46299a: mov eax, [ebp-0x4]; mov ecx, [eax+0x8]
         // 0x46299d..0x46299f: mov eax, [ecx]; call [eax+0x74] (no stack arguments pushed)
         return ecx2.getName();     // 0x4629a2..0x4629a5: ret (eax = callee result)
     }
@@ -33,7 +33,7 @@ export class CRefItem_491358 extends CRefItem {
     // Getter. __thiscall (ecx = this), plain `ret`. Returns +0xc.
     /** Returns the recipient's checked flag (+0xc) in the money-transfer window. */
     isRecipientChecked(): any {
-        return this.field_0xc;             // 0x463557..0x46355a: mov eax, [ebp-0x4]; mov eax, [eax+0xc]; 0x463560: ret
+        return this.checked;             // 0x463557..0x46355a: mov eax, [ebp-0x4]; mov eax, [eax+0xc]; 0x463560: ret
     }
 
     // Port of sub_462960 — PseudoC-result/sub_462960.c; ghidra fcn.00462960.c; disasm 0x462960
@@ -45,8 +45,8 @@ export class CRefItem_491358 extends CRefItem {
         // 0x462975..0x462978: mov eax, [ebp+0x8]; mov [ebx+0x8], eax
         // The value is an object pointer (sub_4629a6 0x462adb pushes the player esi; sub_462990 0x46299d loads its
         // vtable), so it is stored as the reference itself (layout lists the dword as i32; see spec_gaps).
-        this.field_0x8 = s0;
-        this.field_0xc = 0x0;                // 0x46297b: mov dword [ebx+0xc], 0x0
+        this.player = s0;
+        this.checked = 0x0;                // 0x46297b: mov dword [ebx+0xc], 0x0
         return this;                         // 0x462982: mov eax, ebx; 0x462986: ret 0x4
     }
 }

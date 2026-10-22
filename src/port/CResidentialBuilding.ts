@@ -35,7 +35,7 @@ export class CResidentialBuilding extends CStaticObject {
       const var_8 = zeroInit({}, 'CPtr');       // [ebp-8] stack CPtr
       const var_4 = zeroInit({}, 'CPtr');       // [ebp-4] stack CPtr
       // 0x402440..0x402447: lea eax, [ebp-0x10]; push eax; ecx = [ebx+8]; call sub_43c150 (current time -> var_10)
-      this.field_0x8.copyGameTimeTo(var_10);
+      this.world.copyGameTimeTo(var_10);
       // 0x40244c..0x402457: lea eax, [ebp-8]; push eax; ecx = ebx; call sub_4023f6; push dword [eax]
       // (this dword stays on the stack as sub_402d20's 2nd cdecl arg)
       const s1 = this.rollShoppingDelay(var_8).field_0x0;
@@ -46,7 +46,7 @@ export class CResidentialBuilding extends CStaticObject {
       // 0x40246f..0x402478: push eax; lea ecx, [ebp-4]; call sub_402cb0; push dword [eax]
       const v = var_4.setValue(eax_3).field_0x0;
       // 0x40247a..0x402480: push 1; push ebx; ecx = [ebx+8]; call sub_43af10 (ret 0xc); its eax is returned
-      return this.field_0x8.scheduleEvent(this, 1, v);
+      return this.world.scheduleEvent(this, 1, v);
     }
 
     // Port of sub_402490 — PseudoC-result/sub_402490.c; ghidra fcn.00402490.c (absent); disasm 0x402490
@@ -57,7 +57,7 @@ export class CResidentialBuilding extends CStaticObject {
       const var_8 = zeroInit({}, 'CPtr');       // [ebp-8] stack CPtr
       const var_4 = zeroInit({}, 'CPtr');       // [ebp-4] stack CPtr
       // 0x402499..0x4024a0: lea eax, [ebp-0x10]; push eax; ecx = [ebx+8]; call sub_43c150 (current time -> var_10)
-      this.field_0x8.copyGameTimeTo(var_10);
+      this.world.copyGameTimeTo(var_10);
       // 0x4024a5..0x4024a9: ecx = ebx; call [vt+0x170] (no pushes; for this class sub_4024f4, plain ret)
       this.spendAtCheapestBusiness();
       // 0x4024af..0x4024ba: lea eax, [ebp-8]; push eax; ecx = ebx; call sub_4023f6; push dword [eax]
@@ -70,7 +70,7 @@ export class CResidentialBuilding extends CStaticObject {
       // 0x4024d2..0x4024db: push eax; lea ecx, [ebp-4]; call sub_402cb0; push dword [eax]
       const v = var_4.setValue(eax_3).field_0x0;
       // 0x4024dd..0x4024e3: push 1; push ebx; ecx = [ebx+8]; call sub_43af10 (ret 0xc)
-      this.field_0x8.scheduleEvent(this, 1, v);
+      this.world.scheduleEvent(this, 1, v);
       return 1;                                 // 0x4024e8: mov eax, 1
     }
 
@@ -103,13 +103,13 @@ export class CResidentialBuilding extends CStaticObject {
       // 0x402509..0x402510: push 0 (ecx); push 4; push 0 (ecx); ecx = [esi+8]; call sub_43aef0.
       // sub_43aef0 (ret 4) pops only the last push (index 0); the dwords 4 and 0 stay on the stack and
       // are the stack args of the following list call (CObList slot +0 sub_4169b0, ret 8).
-      const var_c = this.field_0x8.getCategoryList(0);   // 0x402515..0x402517: mov ecx, eax; mov [ebp-0xc], ecx
+      const var_c = this.world.getCategoryList(0);   // 0x402515..0x402517: mov ecx, eax; mov [ebp-0xc], ecx
       let ebx: any = var_c.seek(4, 0);     // 0x40251a..0x40251e: call [edx]; mov ebx, eax
       if (ebx !== 0) {                              // 0x402520..0x402522: test ebx, ebx; jne 0x402554
         do {
           // 0x402554..0x402561: push ebx; ecx = esi; call [vt+0x178]; test eax, eax; je 0x4025a2
           // 0x402563..0x402572: push dword [esi+0x28]; ecx = ebx; call [ebx.vt+0x170]; test eax, eax; je 0x4025a2
-          if (this.canShopAt(ebx) && ebx.setBusinessName(this.field_0x28)) {
+          if (this.canShopAt(ebx) && ebx.setBusinessName(this.cellPos)) {
             // 0x402574..0x40257e: ecx = ebx; call [ebx.vt+0x180] (no pushes); mov [ebp-4], eax
             var_4 = ebx.getFirstLinkedObject();
             // 0x402581..0x402583: cmp eax, edi; jl 0x402595 (signed)
@@ -145,18 +145,18 @@ export class CResidentialBuilding extends CStaticObject {
     /** Returns inhabitants * 50 (resident spending); arguments are ignored. */
     getResidentSpending(income: any, unused: any): any {
       // 0x4025bc..0x4025c5: [ebp-4] = ecx; mov eax, [eax+0x44]; imul eax, eax, 0x32 (spending = inhabitants * 50)
-      return Math.imul(this.field_0x44, 0x32);
+      return Math.imul(this.inhabitants, 0x32);
     }
 
     // Port of sub_4025f0 — PseudoC-result/sub_4025f0.c; ghidra fcn.004025f0.c (absent); disasm 0x4025f0
     // vtable slot +0x68; fastcall (this), plain ret. Returns a sprite index chosen from the parent's slot +0x16c.
     getSpriteId(): any {
       // 0x4025fa..0x4025fe: cmp dword [eax+0x40], 0; je 0x402636
-      if (this.field_0x40 === 0) {
+      if (this.parentBlock === 0) {
         return 0xc19;                             // 0x402636: mov eax, 0xc19
       }
       // 0x402600..0x402605: ecx = [eax+0x40]; call [vt+0x16c]
-      const p = this.field_0x40;
+      const p = this.parentBlock;
       const eax = p.getDistrictClass();
       if (eax === 0) {                            // 0x40260b..0x40260d: test eax, eax; je 0x40261b
         return 0xc1e;                             // 0x40261b: mov eax, 0xc1e
@@ -177,7 +177,7 @@ export class CResidentialBuilding extends CStaticObject {
       const eax = this.getResidentSpending(0, 0);
       // 0x402654..0x402663: push eax; push dword [ebx+0x44]; push 0x47576a; push 0x4a0bbc; call sub_46956c (sprintf)
       // 0x47576a = "Building\nInhabitants %u\nSpending %u" (crt-library.md Appendix A); add esp, 0x10
-      sprintf(G.data_4a0bbc, 0x47576a, this.field_0x44, eax);
+      sprintf(G.data_4a0bbc, 0x47576a, this.inhabitants, eax);
       return G.data_4a0bbc;                       // 0x40266b: mov eax, 0x4a0bbc
     }
 
@@ -254,7 +254,7 @@ export class CResidentialBuilding extends CStaticObject {
     // vtable slot +0x17c; fastcall (this), plain ret.
     /** Returns the number of inhabitants (+0x44). */
     getInhabitants(): any {
-      return this.field_0x44;                     // 0x402c54..0x402c5a: [ebp-4] = ecx; mov eax, [eax+0x44]
+      return this.inhabitants;                     // 0x402c54..0x402c5a: [ebp-4] = ecx; mov eax, [eax+0x44]
     }
 
     // Port of sub_4025d0 — PseudoC-result/sub_4025d0.c (absent); ghidra fcn.004025d0.c (absent); disasm 0x4025d0
@@ -285,7 +285,7 @@ export class CResidentialBuilding extends CStaticObject {
     rollShoppingDelay(outDelay: any): any {
       const var_4 = zeroInit({}, 'CPtr');       // [ebp-4] stack CPtr (decision X2 / X3)
       // 0x4023ff..0x402409: lea eax, [ebp-4]; push eax; ecx = [this+8]; call sub_43c150 (result unused)
-      this.field_0x8.copyGameTimeTo(var_4);
+      this.world.copyGameTimeTo(var_4);
       // 0x40240e: call sub_402ca0 (reads no ecx; returns sub_402cd0() = 0x2760)
       const eax_1 = getWeekLengthMinutes();
       // 0x402413..0x40241a: push eax; ecx = [this+8]; call sub_43b187 (sub_43b187 reads no ecx, 1 stack arg, ret 4)
@@ -302,7 +302,7 @@ export class CResidentialBuilding extends CStaticObject {
       // 0x4023d6..0x4023de: push [ebp+0xc]; push [ebp+8]; ecx = this; call sub_4027e0 (base CStaticObject ctor, ret 8)
       this.initStaticObject(world, packedPos);
       setClass(this, CResidentialBuilding);          // 0x4023e3: mov dword [ebx], 0x475790
-      this.field_0x44 = inhabitants >>> 0;     // 0x4023e9..0x4023ec: mov eax, [ebp+0x10]; mov dword [ebx+0x44], eax (u32)
+      this.inhabitants = inhabitants >>> 0;     // 0x4023e9..0x4023ec: mov eax, [ebp+0x10]; mov dword [ebx+0x44], eax (u32)
       return this;                      // 0x4023ef: mov eax, ebx
     }
 

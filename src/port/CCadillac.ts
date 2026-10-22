@@ -47,7 +47,7 @@ export class CCadillac extends CCharacter {
       }
       // 0x42ee5f..0x42ee7f: for (dx = 0; dx < 4 (jb); dx++) if (dword [ebx + 4*dx + 0xfc] == 0) return 1
       for (let dx: any = 0; ult(dx, 0x4); dx = (dx + 1) & 0xffff) {
-        if (this.field_0xfc[dx] === 0) {       // 0x42ee61..0x42ee6c: movsx eax, dx; cmp dword [ebx+4*eax+0xfc], 0; jne
+        if (this.passengers[dx] === 0) {       // 0x42ee61..0x42ee6c: movsx eax, dx; cmp dword [ebx+4*eax+0xfc], 0; jne
           return 1;                           // 0x42ee6e: mov eax, 1; ret 4
         }
       }
@@ -65,13 +65,13 @@ export class CCadillac extends CCharacter {
       // 0x42eeab..0x42eefa: for (bx = 0; bx < 4 (jb); bx++)
       for (let bx: any = 0; ult(bx, 0x4); bx = (bx + 1) & 0xffff) {
         // 0x42eead..0x42eebf: ecx = &[esi + 4*bx + 0xfc]; cmp dword [ecx], 0; [ebp-4] = ecx; jne 0x42eef4
-        if (this.field_0xfc[bx] === 0) {
+        if (this.passengers[bx] === 0) {
           // 0x42eec1..0x42eec6: push edi; ecx = edi; call [vt+0x12c] (GetHost, pops nothing: the pushed edi stays on
           // the stack as the argument of the following vt+0x84 call)
           const eax = passenger.getHostObject();
           eax.removeOccupant(passenger);         // 0x42eecc..0x42eed0: ecx = eax; call [vt+0x84] (detach edi)
           passenger.setHostObject(this);        // 0x42eed6..0x42eedb: push esi; ecx = edi; call [vt+0x130] (SetHost)
-          this.field_0xfc[bx] = passenger;           // 0x42eee1..0x42eee4: ecx = [ebp-4]; mov [ecx], edi
+          this.passengers[bx] = passenger;           // 0x42eee1..0x42eee4: ecx = [ebp-4]; mov [ecx], edi
           return 1;                           // 0x42eee6: mov eax, 1; ret 4
         }
       }
@@ -84,12 +84,12 @@ export class CCadillac extends CCharacter {
     // Returns sub_437780's eax.
     drawInfoPanel(surface: any, shiftHeld: any): any {
       // 0x42ef11..0x42ef1c: ecx = [esi+8]; call sub_43c184; cmp eax, [esi+0x14]; jne 0x42ef7d
-      if (this.field_0x8.getLocalPlayer() === this.field_0x14) {
+      if (this.world.getLocalPlayer() === this.owner) {
         // 0x42ef1e..0x42ef2c: push 0; ecx = esi; call [vt+0x1c4]; test eax, eax; jne 0x42efd8
         if (this.hasCommandButton(0) !== 0) {
           // ---- 0x42efd8 ---- push movsx byte [0x4842d4]; push [0x4a1368]; push [4*[esi+0xb0] + 0x4842e4];
           // push 0; push 0; ecx = ebx; call sub_4383b0 (ret 0x14); 0x42effe: jmp 0x42ef3b
-          setGameHudButton(0, 0, ro_u32(0x4842e4 + this.field_0xb0 * 4), G.data_4a1368, ro_i8(0x4842d4));
+          setGameHudButton(0, 0, ro_u32(0x4842e4 + this.unitType * 4), G.data_4a1368, ro_i8(0x4842d4));
         } else {
           clearGameHudButton(0);                      // 0x42ef32..0x42ef36: push 0; ecx = ebx; call sub_437760
         }
@@ -97,7 +97,7 @@ export class CCadillac extends CCharacter {
         if (lo16s(this.getPassengerCount()) !== 0) {
           // 0x42ef4a..0x42ef6b: push movsx byte [0x4842dd]; push [0x4a138c]; push [4*[esi+0xb0] + 0x4844b8];
           // push 1; push 9; ecx = ebx; call sub_4383b0 (ret 0x14); 0x42ef70: jmp 0x42ef8f
-          setGameHudButton(0x9, 0x1, ro_u32(0x4844b8 + this.field_0xb0 * 4), G.data_4a138c, ro_i8(0x4842dd));
+          setGameHudButton(0x9, 0x1, ro_u32(0x4844b8 + this.unitType * 4), G.data_4a138c, ro_i8(0x4842dd));
         } else {
           clearGameHudButton(0x1);                    // ---- 0x42ef72 ---- push 1; ecx = ebx; call sub_437760; jmp 0x42ef8f
         }
@@ -123,12 +123,12 @@ export class CCadillac extends CCharacter {
     // _abi.json returns "none". sub_437760 / sub_4383b0 do not read ecx; the original loads ecx = s0 before each call.
     drawGroupPanel(surface: any, shiftHeld: any): any {
       // 0x42f00d..0x42f018: ecx = [esi+8]; call sub_43c184; cmp eax, [esi+0x14]; jne 0x42f079
-      if (this.field_0x8.getLocalPlayer() === this.field_0x14) {
+      if (this.world.getLocalPlayer() === this.owner) {
         // 0x42f01a..0x42f028: push 0; ecx = esi; call [vt+0x1c4]; test eax, eax; jne 0x42f0b5
         if (this.hasCommandButton(0) !== 0) {
           // ---- 0x42f0b5 ---- push movsx byte [0x4842d4]; push [0x4a1368]; push [4*[esi+0xb0] + 0x4842e4];
           // push 0; push 0; ecx = ebx; call sub_4383b0 (ret 0x14); 0x42f0db: jmp 0x42f037
-          setGameHudButton(0, 0, ro_u32(0x4842e4 + this.field_0xb0 * 4), G.data_4a1368, ro_i8(0x4842d4));
+          setGameHudButton(0, 0, ro_u32(0x4842e4 + this.unitType * 4), G.data_4a1368, ro_i8(0x4842d4));
         } else {
           clearGameHudButton(0);                      // 0x42f02e..0x42f032: push 0; ecx = ebx; call sub_437760
         }
@@ -136,7 +136,7 @@ export class CCadillac extends CCharacter {
         if (lo16s(this.getPassengerCount()) !== 0) {
           // 0x42f046..0x42f067: push movsx byte [0x4842dd]; push [0x4a138c]; push [4*[esi+0xb0] + 0x4844b8];
           // push 1; push 9; ecx = ebx; call sub_4383b0 (ret 0x14); 0x42f06c: jmp 0x42f08b
-          setGameHudButton(0x9, 0x1, ro_u32(0x4844b8 + this.field_0xb0 * 4), G.data_4a138c, ro_i8(0x4842dd));
+          setGameHudButton(0x9, 0x1, ro_u32(0x4844b8 + this.unitType * 4), G.data_4a138c, ro_i8(0x4842dd));
         } else {
           clearGameHudButton(0x1);                    // ---- 0x42f06e ---- push 1; ecx = ebx; call sub_437760; jmp 0x42f08b
         }
@@ -177,10 +177,10 @@ export class CCadillac extends CCharacter {
           let ebx_o: any = zeroInit(crtOperatorNew(0x28), 'CCommand_Id24');   // decision X2 (ctor sub_428752 = CCommand_Id24)
           if (ebx_o) {                        // 0x42f116..0x42f118: test ebx, ebx; je 0x42f128
             // 0x42f11a..0x42f121: push edi; push esi; push [esi+8]; ecx = ebx; call sub_428752 (ret 0xc)
-            ebx_o = ebx_o.initCommandId24(this.field_0x8, this, di);   // 0x42f126: mov ebx, eax
+            ebx_o = ebx_o.initCommandId24(this.world, this, di);   // 0x42f126: mov ebx, eax
           }
           // 0x42f128..0x42f12c: push ebx; ecx = [esi+8]; call sub_43b297 (ret 4)
-          return this.field_0x8.issueCommand(ebx_o);   // 0x42f131..0x42f135: ret 4 (eax = its result)
+          return this.world.issueCommand(ebx_o);   // 0x42f131..0x42f135: ret 4 (eax = its result)
         }
         case 0x42f131:                        // table entries 0-8
           return eax;                         // 0x42f131..0x42f135: ret 4 (eax = vt[0x1c0] result)
@@ -196,9 +196,9 @@ export class CCadillac extends CCharacter {
     // Returns vt[0x1c0]'s result, or sub_43b297's result when a CCommand_Id23 was queued.
     issueCommandAtCell(commandId: any, cellPos: any): any {
       // 0x42f141..0x42f14c: push [ebp+0xc]; [ebp-4] = &ebx->field_0x8; ecx = [ebx+8]; call sub_43ab00 (ret 4)
-      const eax_c = this.field_0x8.getCellObjectId(cellPos);
+      const eax_c = this.world.getCellObjectId(cellPos);
       // 0x42f151..0x42f159: push eax; ecx = [ebx+8]; call [vt+4]; 0x42f15c: mov edi, eax
-      const w = this.field_0x8;
+      const w = this.world;
       const edi = w.getObjectById(eax_c);
       // 0x42f15e..0x42f165: push dword [ebp+8]; ecx = ebx; call [vt+0x1c0]
       const eax = this.canExecuteCommand(commandId);
@@ -212,10 +212,10 @@ export class CCadillac extends CCharacter {
       let esi_o: any = zeroInit(crtOperatorNew(0x60), 'CCommand_Id23');   // decision X2 (ctor sub_4284b0 = CCommand_Id23)
       if (esi_o) {                            // 0x42f185..0x42f187: test esi, esi; je 0x42f19b
         // 0x42f189..0x42f194: push 0; push ebx; push edi; ecx = [ebp-4]; push [ecx]; ecx = esi; call sub_4284b0 (ret 0x10)
-        esi_o = esi_o.initCommandId23(this.field_0x8, edi, this, 0);   // 0x42f199: mov esi, eax
+        esi_o = esi_o.initCommandId23(this.world, edi, this, 0);   // 0x42f199: mov esi, eax
       }
       // 0x42f19b..0x42f1a1: push esi; ecx = [[ebp-4]] (world); call sub_43b297 (ret 4)
-      return this.field_0x8.issueCommand(esi_o); // 0x42f1a6..0x42f1ac: ret 8 (eax = its result)
+      return this.world.issueCommand(esi_o); // 0x42f1a6..0x42f1ac: ret 8 (eax = its result)
     }
 
     // Port of sub_42f1b0 — PseudoC-result/sub_42f1b0.c; ghidra fcn.0042f1b0.c; disasm 0x42f1b0..0x42f1d2
@@ -226,7 +226,7 @@ export class CCadillac extends CCharacter {
       let dx: any = 0;                             // 0x42f1b8: cdq (edx = 0)
       do {
         // 0x42f1b9..0x42f1c4: movsx ecx, dx; cmp dword [esi+4*ecx+0xfc], 0; je 0x42f1c8
-        if (this.field_0xfc[dx] !== 0) {
+        if (this.passengers[dx] !== 0) {
           eax = (eax & 0xffff0000) | ((eax + 1) & 0xffff);   // 0x42f1c6: inc ax
         }
         dx = (dx + 1) & 0xffff;               // 0x42f1c8: inc dx
@@ -239,7 +239,7 @@ export class CCadillac extends CCharacter {
     // car belongs to the local player, is alive (vt+0x54) and the command is 0, or 9 with passengers aboard.
     canExecuteCommand(commandId: any): any {
       // 0x42f1d9..0x42f1e4: ecx = [ebx+8]; call sub_43c184; cmp eax, [ebx+0x14]; jne 0x42f218
-      if (this.field_0x8.getLocalPlayer() !== this.field_0x14) {
+      if (this.world.getLocalPlayer() !== this.owner) {
         return 0;                             // 0x42f218: xor eax, eax; ret 4
       }
       // 0x42f1e6..0x42f1ef: ecx = ebx; call [vt+0x54]; test eax, eax; je 0x42f218
@@ -263,7 +263,7 @@ export class CCadillac extends CCharacter {
     // logic to sub_42f1d3 (separate code at its own addresses).
     hasCommandButton(commandId: any): any {
       // 0x42f226..0x42f231: ecx = [ebx+8]; call sub_43c184; cmp eax, [ebx+0x14]; jne 0x42f265
-      if (this.field_0x8.getLocalPlayer() !== this.field_0x14) {
+      if (this.world.getLocalPlayer() !== this.owner) {
         return 0;                             // 0x42f265: xor eax, eax; ret 4
       }
       // 0x42f233..0x42f23c: ecx = ebx; call [vt+0x54]; test eax, eax; je 0x42f265
@@ -310,13 +310,13 @@ export class CCadillac extends CCharacter {
       const var_8 = zeroInit({}, 'CPtr');     // [ebp-0x8] stack CPtr (decision X2 / X3)
       const var_4 = zeroInit({}, 'CPtr');     // [ebp-0x4] stack CPtr
       // 0x42f2d5..0x42f2e3: lea ecx,[ebp-8]; push ecx; ecx = [ebx+8]; call sub_43c150 (ret 4); ecx = eax; call sub_403430
-      const eax_t = this.field_0x8.copyGameTimeTo(var_8).getValue();
+      const eax_t = this.world.copyGameTimeTo(var_8).getValue();
       // 0x42f2e8..0x42f2ed: inc eax; push eax; lea ecx,[ebp-4]; call sub_402cb0 (ret 4); 0x42f2f2: push dword [eax]
       const s2_t = var_4.setValue((eax_t + 1) | 0).field_0x0;
       // 0x42f2f4..0x42f2fa: push 6; push ebx; ecx = [ebx+8]; call sub_43af10 (ret 0xc)
-      this.field_0x8.scheduleEvent(this, 0x6, s2_t);
-      this.field_0xbc = 0xc;                   // 0x42f2ff: mov dword [ebx+0xbc], 0xc
-      this.field_0x38 = 0;                     // 0x42f309: mov dword [ebx+0x38], 0
+      this.world.scheduleEvent(this, 0x6, s2_t);
+      this.actionState = 0xc;                   // 0x42f2ff: mov dword [ebx+0xbc], 0xc
+      this.animFrame = 0;                     // 0x42f309: mov dword [ebx+0x38], 0
       let to3f: any = true;
       if (killer) {                              // 0x42f310..0x42f312: test esi, esi; je 0x42f33f
         // 0x42f314..0x42f31d: ecx = esi; call [vt+0]; cmp eax, 5; jne 0x42f33f
@@ -364,10 +364,10 @@ export class CCadillac extends CCharacter {
       // 0x42f37b, 0x42f3b1..0x42f3b7: for (bx = 0; bx < 4 (jb); bx++)
       for (let bx: any = 0; ult(bx, 0x4); bx = (bx + 1) & 0xffff) {
         // 0x42f38c..0x42f39e: movsx ecx, bx; shl ecx, 2; edx = [ecx+esi+0xfc]; test edx, edx; [ebp-4] = edx; je 0x42f3b1
-        const edx = this.field_0xfc[bx];
+        const edx = this.passengers[bx];
         if (edx) {
           // 0x42f3a0..0x42f3ab: push 0; push edi; ecx = [ecx + [ebp-0xc]] (same passenger); call [edx vt+0xec]
-          const ecx = this.field_0xfc[bx];
+          const ecx = this.passengers[bx];
           ecx.adjustHitPoints(edi, 0);
         }
       }
@@ -385,25 +385,25 @@ export class CCadillac extends CCharacter {
       for (let di: any = 0; ult(di, 0x4); di = (di + 1) & 0xffff) {
         // 0x42f3d5..0x42f3ed: ecx = &[esi + 4*di + 0xfc]; [ebp-0x10] = 4*di; edx = [ecx]; [ebp-0xc] = ecx;
         // test edx, edx; je 0x42f462
-        const edx = this.field_0xfc[di];
+        const edx = this.passengers[di];
         if (!edx) continue;
         // 0x42f3ef..0x42f3f8: ecx = edx; call [vt+0x54]; test eax, eax; je 0x42f462
         if (edx.isAlive() === 0) continue;
         const eax_1 = this.getHostObject(); // 0x42f3fa..0x42f3fe: ecx = esi; call [vt+0x12c]; 0x42f404: push eax
         // 0x42f405..0x42f416: ecx = [ebx + 4*di] ([ebp-4] = its address); eax = [[ebp-0xc]] -> vtable; call [vt+0x130]
-        const p1 = this.field_0xfc[di];
+        const p1 = this.passengers[di];
         p1.setHostObject(eax_1);
         // 0x42f41c..0x42f41f: ecx = [ebp-4]; push dword [ecx] (the passenger; it survives the next call, which pops
         // nothing, and becomes the argument of vt+0x80: _abi.md §8 0x42f42f)
-        const s0_80 = this.field_0xfc[di];
+        const s0_80 = this.passengers[di];
         const eax_2 = this.getHostObject(); // 0x42f421..0x42f425: ecx = esi; call [vt+0x12c]
         eax_2.addOccupant(s0_80);     // 0x42f42b..0x42f42f: ecx = eax; call [vt+0x80]
         const eax_3 = this.getHostObject(); // 0x42f435..0x42f439: ecx = esi; call [vt+0x12c]
         const eax_4 = eax_3.getPosition();   // 0x42f43f..0x42f443: ecx = eax; call [vt+0x60]; 0x42f446: push eax
         // 0x42f447..0x42f453: ecx = [[ebp-4]]; edx = [[ebp-0xc]] -> vtable; call [vt+0x134]
-        const p2 = this.field_0xfc[di];
+        const p2 = this.passengers[di];
         p2.setCellPosition(eax_4);
-        this.field_0xfc[di] = 0;               // 0x42f459..0x42f45c: ecx = [ebp-4]; mov dword [ecx], 0
+        this.passengers[di] = 0;               // 0x42f459..0x42f45c: ecx = [ebp-4]; mov dword [ecx], 0
       }
       return;                                 // eax not set: original returns caller's stale eax (0x42f46e..0x42f474: ret)
     }
@@ -423,10 +423,10 @@ export class CCadillac extends CCharacter {
     // (clamped at 0), then returns vt[0x158]'s eax; if its low word is 0..3 the frame field_0x38 is reset first.
     advanceAnimation(tileSet: any, force: any): any {
       // 0x42f49b: lea eax, [esi+0x34]; 0x42f49e: xor ecx, ecx
-      if (this.field_0x34 > 0) {               // 0x42f4a0..0x42f4a3: cmp word [eax], cx; jle 0x42f4b4 (signed)
-        this.field_0x34 = ((this.field_0x34 + -0x3) << 16) >> 16;   // 0x42f4a5: add word [eax], -3
-        if (this.field_0x34 < 0) {             // 0x42f4a9..0x42f4af: mov dx, word [eax]; cmp dx, cx; jns 0x42f4b4
-          this.field_0x34 = 0;                 // 0x42f4b1: mov word [eax], cx
+      if (this.stepCountdown > 0) {               // 0x42f4a0..0x42f4a3: cmp word [eax], cx; jle 0x42f4b4 (signed)
+        this.stepCountdown = ((this.stepCountdown + -0x3) << 16) >> 16;   // 0x42f4a5: add word [eax], -3
+        if (this.stepCountdown < 0) {             // 0x42f4a9..0x42f4af: mov dx, word [eax]; cmp dx, cx; jns 0x42f4b4
+          this.stepCountdown = 0;                 // 0x42f4b1: mov word [eax], cx
         }
       }
       // ---- 0x42f4b4 ---- ecx = esi; call [vt+0x158]
@@ -439,7 +439,7 @@ export class CCadillac extends CCharacter {
       const tgt = ro_u32(0x485300 + 4 * ebx);
       switch (tgt) {
         case 0x42f4cf:                        // ---- 0x42f4cf ---- table entries 0-3
-          this.field_0x38 = 0;                 // 0x42f4cf: mov dword [esi+0x38], 0
+          this.animFrame = 0;                 // 0x42f4cf: mov dword [esi+0x38], 0
           return eax;                         // 0x42f4d6..0x42f4d9: ret 8 (eax = vt[0x158] result)
         default:
           throw new Error('sub_42f494: unexpected jump-table target 0x' + tgt.toString(16));
@@ -453,12 +453,12 @@ export class CCadillac extends CCharacter {
       // 0x42f4e8: xor ebx, ebx; 0x42f4ea: jmp 0x42f4f9; 0x42f535..0x42f53b: inc bx; cmp bx, 4; jb 0x42f4f9
       for (let bx: any = 0; ult(bx, 0x4); bx = (bx + 1) & 0xffff) {
         // 0x42f4f9..0x42f50c: ecx = &[esi + 4*bx + 0xfc]; edx = [ecx]; test edx, edx; [ebp-4] = ecx; je 0x42f535
-        const edx = this.field_0xfc[bx];
+        const edx = this.passengers[bx];
         if (!edx) continue;
         // 0x42f50e..0x42f517: ecx = edx; call [vt+0x54]; test eax, eax; je 0x42f535
         if (edx.isAlive() === 0) continue;
         // 0x42f519..0x42f528: ecx = [[ebp-4]]; call [vt+0x11c]; test eax, eax; je 0x42f535
-        const p = this.field_0xfc[bx];
+        const p = this.passengers[bx];
         if (p.isUnderAttack() !== 0) {
           return 1;                           // 0x42f52a: mov eax, 1; ret
         }
@@ -473,7 +473,7 @@ export class CCadillac extends CCharacter {
     getDrawOffset(outDx: any, outDy: any, flag: any): any {
       // 0x42f54e..0x42f55f: movsx ecx, word [esi+0x34]; imul eax, ecx, 0x14; push eax; call sub_408b92; mov ecx, eax;
       // pop eax; cdq; idiv ecx
-      const t1 = Math.imul(this.field_0x34, 0x14);
+      const t1 = Math.imul(this.stepCountdown, 0x14);
       const d1 = getAppTicksPerSecond();
       // The divisor is never 0 (no #DE): sub_408b92 returns 0xa (0x408bab) or sub_408d80 = 0xa when CApp+0xe89c <= 0
       // (0x408da6) else 0x3f3 / CApp+0xe89c (0x408d99). +0xe89c is written only with 0x7e (0x419465), 0x64 (0x41998d),
@@ -482,12 +482,12 @@ export class CCadillac extends CCharacter {
       const var_20 = idiv32(t1, d1, 0x42f55f);           // 0x42f561: mov [ebp-0x20], eax
       // 0x42f564..0x42f577: movsx eax, word [esi+0x34]; lea eax, [eax+4*eax]; add eax, eax; push eax; call sub_408b92;
       // mov ecx, eax; pop eax; cdq; idiv ecx
-      const t2 = (this.field_0x34 * 5 * 2) | 0;
+      const t2 = (this.stepCountdown * 5 * 2) | 0;
       const d2 = getAppTicksPerSecond();
       // Divisor never 0: same sub_408b92 bound (3..10 or 0xa) as at 0x42f55f above.
       const var_1c = idiv32(t2, d2, 0x42f577);           // 0x42f579: mov [ebp-0x1c], eax
       // 0x42f57c..0x42f582: mov ebx, [esi+0xbc]; sub ebx, 1
-      const ebx = (this.field_0xbc - 1) | 0;
+      const ebx = (this.actionState - 1) | 0;
       if (!ugt(ebx, 0x3)) {                   // 0x42f585..0x42f588: cmp ebx, 3; ja 0x42f648 (unsigned)
         // 0x42f58e: jmp dword [4*ebx + 0x485310]
         const tgt = ro_u32(0x485310 + 4 * ebx);
@@ -540,7 +540,7 @@ export class CCadillac extends CCharacter {
         }
       }
       // ---- 0x42f648 ---- ecx = [esi+0x28] (host); call [vt+0x8c]; mov ebx, eax
-      const host = this.field_0x28;
+      const host = this.hostObject;
       const ebx_o = host.getParentBlock();
       // 0x42f655..0x42f662: ecx = ebx; call [vt+0x170]; [ebp-0x18] = eax; [ebp-0x14] = edx
       // The block's slot +0x170 (CBlockBase sub_4209d0) returns an 8-byte rect in edx:eax (_abi.json returns: edx:eax,
@@ -554,9 +554,9 @@ export class CCadillac extends CCharacter {
       let toCe: any;
       // 0x42f665..0x42f66d: movsx ecx, word [ebp-0x16]; movsx edx, word [esi+0x2c]; [ebp-0x10] = ecx
       const var_10 = hi16s(var_18);
-      let ecx: any = (var_10 - lo16s(this.field_0x2c)) | 0;   // 0x42f670: sub ecx, edx
+      let ecx: any = (var_10 - lo16s(this.mobileCellPos)) | 0;   // 0x42f670: sub ecx, edx
       // 0x42f672..0x42f67a: movsx edx, word [ebp-0x12]; movsx eax, word [esi+0x2e]; sub edx, eax
-      let edx: any = (hi16s(var_14) - hi16s(this.field_0x2c)) | 0;
+      let edx: any = (hi16s(var_14) - hi16s(this.mobileCellPos)) | 0;
       if (ecx > edx) {                        // 0x42f67c..0x42f67e: cmp ecx, edx; jle 0x42f6a7 (signed)
         ecx = (ecx + edx) | 0;                // 0x42f680: add ecx, edx
         // 0x42f682..0x42f689: edx = [ebp-0x10]; movsx eax, word [ebp-0x18]; sub edx, eax
@@ -565,9 +565,9 @@ export class CCadillac extends CCharacter {
       } else {
         // ---- 0x42f6a7 ---- movsx ecx, word [ebp-0x16]; movsx edx, word [esi+0x2c]; [ebp-4] = ecx; sub ecx, edx
         const var_4 = hi16s(var_18);
-        ecx = (var_4 - lo16s(this.field_0x2c)) | 0;
+        ecx = (var_4 - lo16s(this.mobileCellPos)) | 0;
         // 0x42f6b4..0x42f6be: movsx edx, word [ebp-0x12]; movsx eax, word [esi+0x2e]; sub edx, eax; add ecx, edx
-        edx = (hi16s(var_14) - hi16s(this.field_0x2c)) | 0;
+        edx = (hi16s(var_14) - hi16s(this.mobileCellPos)) | 0;
         ecx = (ecx + edx) | 0;
         // 0x42f6c0..0x42f6c9: edx = [ebp-4]; movsx eax, word [ebp-0x18]; sub edx, eax; inc edx
         edx = (((var_4 - lo16s(var_18)) | 0) + 1) | 0;
@@ -599,7 +599,7 @@ export class CCadillac extends CCharacter {
       setClass(this, CCadillac);                 // 0x42ee09: mov dword [esi], 0x48563c
       // 0x42ee0f..0x42ee25: for (bx = 0; bx < 4 (jb, unsigned 16-bit); bx++) dword [esi + 4*bx + 0xfc] = 0
       for (let bx: any = 0; ult(bx, 0x4); bx = (bx + 1) & 0xffff) {
-        this.field_0xfc[bx] = 0;               // 0x42ee11..0x42ee14: movsx ecx, bx; mov dword [esi+4*ecx+0xfc], 0
+        this.passengers[bx] = 0;               // 0x42ee11..0x42ee14: movsx ecx, bx; mov dword [esi+4*ecx+0xfc], 0
       }
       return this;                             // 0x42ee27: mov eax, esi; ret 0xc
     }

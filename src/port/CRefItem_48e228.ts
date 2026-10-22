@@ -25,20 +25,20 @@ export class CRefItem_48e228 extends CRefItem {
     // result, else 0.
     /** Returns the player's name if the player is still in the world's player list, else 0. */
     getPlayerNameIfPresent(): any {
-      if (this.field_0x8 === 0) {                          // 0x45b73e..0x45b742: cmp dword [edi+0x8], 0; je 0x45b78f
+      if (this.player === 0) {                          // 0x45b73e..0x45b742: cmp dword [edi+0x8], 0; je 0x45b78f
         return 0;                                         // 0x45b78f: xor eax, eax
       }
       // 0x45b744..0x45b74d: push 0; push 4; push 2; mov ecx, [edi+0xc]; call sub_43aef0. sub_43aef0 pops one slot
       // (ret 4); the leftover pushes 4, 0 (@0x45b746, @0x45b744) are the arguments of the next call (stack sharing,
       // _abi.md §8).
-      const esi = this.field_0xc.getCategoryList(0x2);
+      const esi = this.world.getCategoryList(0x2);
       let ebx: any = esi.seek(0x4, 0x0);           // 0x45b752..0x45b75a: mov esi, eax; mov ecx, esi; mov edx, [esi]; call [edx]; mov ebx, eax
-      if (ebx !== 0 && this.field_0x8 !== ebx) {           // 0x45b75c..0x45b765: test ebx, ebx; je 0x45b77e; cmp [edi+0x8], ebx; je 0x45b77e
+      if (ebx !== 0 && this.player !== ebx) {           // 0x45b75c..0x45b765: test ebx, ebx; je 0x45b77e; cmp [edi+0x8], ebx; je 0x45b77e
         do {
           ebx = esi.seek(0x5, 0x0);           // 0x45b767..0x45b771: push 0; push 5; mov ecx, esi; mov edx, [esi]; call [edx]; mov ebx, eax
-        } while (ebx !== 0 && this.field_0x8 !== ebx);     // 0x45b773..0x45b77c: test ebx, ebx; je 0x45b77e; cmp [edi+0x8], ebx; jne 0x45b767
+        } while (ebx !== 0 && this.player !== ebx);     // 0x45b773..0x45b77c: test ebx, ebx; je 0x45b77e; cmp [edi+0x8], ebx; jne 0x45b767
       }
-      const ecx_1 = this.field_0x8;                        // 0x45b77e: mov ecx, [edi+0x8]
+      const ecx_1 = this.player;                        // 0x45b77e: mov ecx, [edi+0x8]
       if (ecx_1 !== ebx) {                                // 0x45b781..0x45b783: cmp ecx, ebx; jne 0x45b78f
         return 0;                                         // 0x45b78f: xor eax, eax
       }
@@ -49,8 +49,8 @@ export class CRefItem_48e228 extends CRefItem {
     // __thiscall (ecx = this), 2 stack slots (ret 8): +0x10 = s0, +0x14 = s1. eax = s1 on return.
     /** Sets the alliance-window icon position (+0x10 x, +0x14 y); returns y. */
     setIconPosition(x: any, y: any): any {
-      this.field_0x10 = x | 0;                          // 0x45c247..0x45c24d: mov eax, [ebp+0x8]; mov ecx, [ebp-0x4]; mov [ecx+0x10], eax
-      this.field_0x14 = y | 0;                         // 0x45c253: mov [ecx+0x14], eax
+      this.iconX = x | 0;                          // 0x45c247..0x45c24d: mov eax, [ebp+0x8]; mov ecx, [ebp-0x4]; mov [ecx+0x10], eax
+      this.iconY = y | 0;                         // 0x45c253: mov [ecx+0x14], eax
       return y;                                         // 0x45c259: ret 8
     }
 
@@ -58,14 +58,14 @@ export class CRefItem_48e228 extends CRefItem {
     // __thiscall (ecx = this), plain ret. Returns +0x14.
     /** Returns the icon's y position (+0x14). */
     getIconY(): any {
-      return this.field_0x14;                            // 0x45c267..0x45c26a: mov eax, [ebp-0x4]; mov eax, [eax+0x14]
+      return this.iconY;                            // 0x45c267..0x45c26a: mov eax, [ebp-0x4]; mov eax, [eax+0x14]
     }
 
     // Port of sub_45c280 — PseudoC-result/sub_45c280.c; ghidra fcn.0045c280.c; disasm 0x45c280
     // __thiscall (ecx = this), plain ret. Returns +0x10.
     /** Returns the icon's x position (+0x10). */
     getIconX(): any {
-      return this.field_0x10;                            // 0x45c287..0x45c28a: mov eax, [ebp-0x4]; mov eax, [eax+0x10]
+      return this.iconX;                            // 0x45c287..0x45c28a: mov eax, [ebp-0x4]; mov eax, [eax+0x10]
     }
 
     // Port of sub_45b700 — PseudoC-result/sub_45b700.c; ghidra fcn.0045b700.c; disasm 0x45b700
@@ -76,10 +76,10 @@ export class CRefItem_48e228 extends CRefItem {
       setClass(this, CRefItem_48e228);                             // 0x45b70f: mov dword [ebx], 0x48e228
       // 0x45b715..0x45b71e: +0x8 = [ebp+0x8]; +0xc = [ebp+0xc]. Both are object pointers (sub_45b736 dereferences
       // them as `this` of sub_43aef0 and of a virtual call), kept as references.
-      this.field_0x8 = s0;                                 // 0x45b715..0x45b718: mov eax, [ebp+0x8]; mov [ebx+0x8], eax
-      this.field_0xc = s1;                                 // 0x45b71b..0x45b71e: mov eax, [ebp+0xc]; mov [ebx+0xc], eax
-      this.field_0x10 = 0x190;                             // 0x45b721: mov dword [ebx+0x10], 0x190
-      this.field_0x14 = 0x12c;                             // 0x45b728: mov dword [ebx+0x14], 0x12c
+      this.player = s0;                                 // 0x45b715..0x45b718: mov eax, [ebp+0x8]; mov [ebx+0x8], eax
+      this.world = s1;                                 // 0x45b71b..0x45b71e: mov eax, [ebp+0xc]; mov [ebx+0xc], eax
+      this.iconX = 0x190;                             // 0x45b721: mov dword [ebx+0x10], 0x190
+      this.iconY = 0x12c;                             // 0x45b728: mov dword [ebx+0x14], 0x12c
       return this;                                         // 0x45b72f: mov eax, ebx
     }
 }

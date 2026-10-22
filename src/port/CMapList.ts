@@ -27,14 +27,14 @@ export class CMapList {
     /** Returns the number of maps in the list. */
     getMapCount(): any {
       // 0x4269b7..0x4269ba: mov ecx, [ebp-4]; call 0x414d80 (CList count, ax); 0x4269bf: cwde
-      return lo16s(this.field_0x0.getCount());
+      return lo16s(this.maps.getCount());
     }
 
     // Port of sub_448336 — PseudoC-result/sub_448336.c; ghidra fcn.00448336.c; disasm 0x448336
     // ABI: ecx = this; plain `ret`; returns this (0x448345: mov eax, [ebp-4]).
     /** Constructs the embedded empty list; returns this. */
     initMapList(): any {
-      this.field_0x0.initList();      // 0x44833d..0x448340: mov ecx, [ebp-4]; call 0x41f2b0 (CList ctor)
+      this.maps.initList();      // 0x44833d..0x448340: mov ecx, [ebp-4]; call 0x41f2b0 (CList ctor)
       return this;                     // 0x448345: mov eax, [ebp-4]
     }
 
@@ -42,17 +42,17 @@ export class CMapList {
     // ABI: ecx = this; plain `ret`. Removes and deletes every item, then clears the list.
     /** Removes and deletes every map item, then resets the list. */
     clearMaps(): any {
-      let ebx: any = this.field_0x0.navigate(4); // 0x448357..0x44835b: push 4; mov ecx, esi; call 0x41f3c2
+      let ebx: any = this.maps.navigate(4); // 0x448357..0x44835b: push 4; mov ecx, esi; call 0x41f3c2
       if (ebx !== 0) {                  // 0x448362: test ebx, ebx; je 0x448388
         do {
-          this.field_0x0.removeCurrent();    // 0x448366..0x448368: mov ecx, esi; call 0x41f670
+          this.maps.removeCurrent();    // 0x448366..0x448368: mov ecx, esi; call 0x41f670
           if (ebx !== 0) {              // 0x44836d: test ebx, ebx; je 0x448379
             ebx.destroy(1);    // 0x448371..0x448377: push 1; mov ecx, ebx; call [[ebx]]
           }
-          ebx = this.field_0x0.navigate(4); // 0x448379..0x44837d: push 4; mov ecx, esi; call 0x41f3c2
+          ebx = this.maps.navigate(4); // 0x448379..0x44837d: push 4; mov ecx, esi; call 0x41f3c2
         } while (ebx !== 0);            // 0x448384: test ebx, ebx; jne 0x448366
       }
-      return this.field_0x0.destroyList(); // 0x448388..0x44838a: mov ecx, esi; call 0x41f2c7 (eax = its result)
+      return this.maps.destroyList(); // 0x448388..0x44838a: mov ecx, esi; call 0x41f2c7 (eax = its result)
     }
 
     // Port of sub_448393 — PseudoC-result/sub_448393.c; ghidra fcn.00448393.c; disasm 0x448393
@@ -60,14 +60,14 @@ export class CMapList {
     /** Returns the first (fromFirst != 0) or next map item, or 0 when the list is empty. */
     iterateMaps(fromFirst: any): any {
       // 0x44839a..0x44839c: mov ecx, ebx; call 0x414d80; 0x4483a1: test ax, ax; jne 0x4483ae
-      if (lo16u(this.field_0x0.getCount()) === 0) {
+      if (lo16u(this.maps.getCount()) === 0) {
         return 0;                       // 0x4483a6: xor eax, eax; 0x4483ab: ret 0x4
       }
       let esi: any;
       if (fromFirst !== 0) {                 // 0x4483ae: cmp dword [ebp+8], 0; je 0x4483c1
-        esi = this.field_0x0.navigate(4); // 0x4483b4..0x4483bd: push 4; mov ecx, ebx; call 0x41f3c2; mov esi, eax
+        esi = this.maps.navigate(4); // 0x4483b4..0x4483bd: push 4; mov ecx, ebx; call 0x41f3c2; mov esi, eax
       } else {
-        esi = this.field_0x0.navigate(5); // 0x4483c1..0x4483ca: push 5; mov ecx, ebx; call 0x41f3c2; mov esi, eax
+        esi = this.maps.navigate(5); // 0x4483c1..0x4483ca: push 5; mov ecx, ebx; call 0x41f3c2; mov esi, eax
       }
       return esi;                       // 0x4483cc: mov eax, esi; 0x4483d1: ret 0x4
     }
@@ -145,12 +145,12 @@ export class CMapList {
             }
             FindClose(var_254);         // 0x4484af..0x4484b5: push [ebp-0x254]; call [0x401eb0] FindClose
             // 0x4484bb..0x4484bd: mov ecx, edi; call 0x414d80; 0x4484c2: cmp ax, 1; jge 0x4484d1 (signed 16-bit)
-            if (!(lo16s(this.field_0x0.getCount()) >= 1)) {
+            if (!(lo16s(this.maps.getCount()) >= 1)) {
               return 0;                 // 0x4484c8: xor eax, eax
             }
             // 0x4484d1: push 1 — left on the stack for sub_426a30 (stack-sharing call, §7a)
             // 0x4484d3..0x4484d5: push 4; call 0x41f3c2 (ret 4) — ecx is still edi (sub_414d80 keeps ecx)
-            eax = this.field_0x0.navigate(4);
+            eax = this.maps.navigate(4);
             eax.setSelected(1);         // 0x4484da..0x4484dc: mov ecx, eax; call 0x426a30 (s0 = the 1 pushed @0x4484d1)
             return 1;                   // 0x4484e1: mov eax, 1
           case 0x4484ed:
@@ -170,7 +170,7 @@ export class CMapList {
           case 0x44850b:
             esi = 0;                    // 0x44850b: xor esi, esi
             var_4 = 1;                  // 0x44850d: mov dword [ebp-4], 1
-            eax = this.field_0x0.navigate(4); // 0x448514..0x448518: push 4; mov ecx, edi; call 0x41f3c2
+            eax = this.maps.navigate(4); // 0x448514..0x448518: push 4; mov ecx, edi; call 0x41f3c2
             var_110 = eax;              // 0x44851f: mov [ebp-0x110], eax
             if (eax !== 0) {            // 0x44851d: test eax, eax; 0x448525: jne 0x448588
               state = 0x448588; continue;
@@ -181,7 +181,7 @@ export class CMapList {
               state = 0x448485; continue;
             }
             // 0x44852f..0x448534: push ebx; push 8; mov ecx, edi; call 0x41f3e0 (append)
-            r = this.field_0x0.insertItem(8, ebx);
+            r = this.maps.insertItem(8, ebx);
             if (lo16u(r) === 1) {       // 0x448539: cmp ax, 1; je 0x448485
               state = 0x448485; continue;
             }
@@ -203,14 +203,14 @@ export class CMapList {
               esi = 1;                  // 0x4485a8: mov esi, 1
               if (var_4 !== 0) {        // 0x4485ad: cmp dword [ebp-4], 0; je 0x4485c7
                 // 0x4485b3..0x4485b8: push ebx; push 4; mov ecx, edi; call 0x41f3e0
-                r = this.field_0x0.insertItem(4, ebx);
+                r = this.maps.insertItem(4, ebx);
                 if (lo16u(r) === lo16u(esi)) { // 0x4485bd: cmp ax, si; je 0x4485da
                   state = 0x4485da; continue;
                 }
                 state = 0x448543; continue; // 0x4485c2: jmp 0x448543
               }
               // 0x4485c7..0x4485cc: push ebx; push 6; mov ecx, edi; call 0x41f3e0
-              r = this.field_0x0.insertItem(6, ebx);
+              r = this.maps.insertItem(6, ebx);
               if (lo16u(r) !== lo16u(esi)) { // 0x4485d1: cmp ax, si; jne 0x448543
                 state = 0x448543; continue;
               }
@@ -219,7 +219,7 @@ export class CMapList {
           }
           case 0x4485da:
             var_4 = 0;                  // 0x4485da: mov dword [ebp-4], 0
-            eax = this.field_0x0.navigate(5); // 0x4485e1..0x4485e5: push 5; mov ecx, edi; call 0x41f3c2
+            eax = this.maps.navigate(5); // 0x4485e1..0x4485e5: push 5; mov ecx, edi; call 0x41f3c2
             var_110 = eax;              // 0x4485ec: mov [ebp-0x110], eax
             if (eax === 0) {            // 0x4485ea: test eax, eax; 0x4485f2: je 0x448527
               state = 0x448527; continue;

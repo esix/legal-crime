@@ -37,7 +37,7 @@ import { G } from "../runtime/globals.js";
 import { HostExit } from "../runtime/hostexit.ts";
 import { hostTickMs } from "../runtime/hosttime.js";
 import { ro_f64, ro_i8, ro_u8 } from "../runtime/image.js";
-import { LAYOUT_FIELDS, LAYOUT_SIZE, zeroInit } from "../runtime/layouts.js";
+import { LAYOUT_FIELDS, LAYOUT_SIZE, zeroInit, slotKey } from "../runtime/layouts.js";
 import { ElemPtr, FieldPtr, cbyte, csbyte } from "../runtime/mem.js";
 import { Sleep } from "../runtime/win32.js";
 import { SQRT2, abs, add, exp2m1, fcomSW, floorDown, fpremHalf, fromDouble, fromInt32, fyl2x, mul, neg, scale2, sub, toDouble, toFloat32 } from "../runtime/x87.js";
@@ -94,9 +94,9 @@ function crtStructView(obj, fields, off) {
         for (const g of fields) if (g.off <= off && off < g.off + g.width) { f = g; break; }
         if (!f) throw new Error('crt: char* into struct ' + obj.__cls + ' +0x' + off.toString(16) + ' hits no layout field');
         const rel = off - f.off;
-        if (f.type === 'struct') { obj = obj[f.key]; fields = LAYOUT_FIELDS[f.nested]; off = rel; continue; }
+        if (f.type === 'struct') { obj = obj[slotKey(obj, f.key)]; fields = LAYOUT_FIELDS[f.nested]; off = rel; continue; }
         if (f.type !== 'array') throw new Error('crt: char* into scalar field ' + f.key + ' (UNVERIFIED: no byte image)');
-        const arr = obj[f.key];
+        const arr = obj[slotKey(obj, f.key)];
         if (ArrayBuffer.isView(arr)) return crtTypedAt(arr, rel);
         const k = Math.floor(rel / f.elem.width);
         if (f.elem.type === 'ptr') throw new Error('crt: char* into a pointer array ' + f.key + ' (UNVERIFIED)');
@@ -122,8 +122,8 @@ function crtDescend(obj, fields, off, n) {
         for (const g of fields) if (g.off <= off && off + n <= g.off + g.width) { f = g; break; }
         if (!f || (f.type !== 'struct' && f.type !== 'array')) return { k: 'struct', obj, fields, off };
         const rel = off - f.off;
-        if (f.type === 'struct') { obj = obj[f.key]; fields = LAYOUT_FIELDS[f.nested]; off = rel; continue; }
-        const arr = obj[f.key];
+        if (f.type === 'struct') { obj = obj[slotKey(obj, f.key)]; fields = LAYOUT_FIELDS[f.nested]; off = rel; continue; }
+        const arr = obj[slotKey(obj, f.key)];
         if (ArrayBuffer.isView(arr)) {
             return { k: 'bytes', b: new Uint8Array(arr.buffer, arr.byteOffset + rel, arr.byteLength - rel) };
         }
@@ -177,13 +177,13 @@ function crtCopyMember(dh, df, sh, sf) {
     const st = sf.type, dt = df.type;
     if (st === 'struct' || dt === 'struct') {
         if (st !== dt) throw new Error('UNVERIFIED memmove: struct <-> non-struct member ' + df.key);
-        crtStructCopy({ obj: dh[df.key], fields: LAYOUT_FIELDS[df.nested], off: 0 },
-                      { obj: sh[sf.key], fields: LAYOUT_FIELDS[sf.nested], off: 0 }, df.width);
+        crtStructCopy({ obj: dh[slotKey(dh, df.key)], fields: LAYOUT_FIELDS[df.nested], off: 0 },
+                      { obj: sh[slotKey(sh, sf.key)], fields: LAYOUT_FIELDS[sf.nested], off: 0 }, df.width);
         return;
     }
     if (st === 'array' || dt === 'array') {
         if (st !== dt) throw new Error('UNVERIFIED memmove: array <-> non-array member ' + df.key);
-        const da = dh[df.key], sa = sh[sf.key];
+        const da = dh[slotKey(dh, df.key)], sa = sh[slotKey(sh, sf.key)];
         if (ArrayBuffer.isView(da) && ArrayBuffer.isView(sa)) {          // scalar arrays: raw bytes
             new Uint8Array(da.buffer, da.byteOffset, da.byteLength)
                 .set(new Uint8Array(sa.buffer, sa.byteOffset, da.byteLength));   // equal widths; set() is overlap-safe
@@ -196,14 +196,14 @@ function crtCopyMember(dh, df, sh, sf) {
                      { arr: sa, i: 0, size: sf.elem.width, elem: sf.elem }, df.count);
         return;
     }
-    const v = sh[sf.key];
-    if (st === dt) { dh[df.key] = v; return; }
+    const v = sh[slotKey(sh, sf.key)];
+    if (st === dt) { dh[slotKey(dh, df.key)] = v; return; }
     // A reference held in a 4-byte member (a pointer in a field _layouts.json types i32/u32, or a ptr field) is
     // copied as is: memmove copies the pointer's 4 bytes unchanged, and crtTrunc would turn the object into 0 (§4).
     if (typeof v !== 'number' && df.width === 4 && (CRT_INT_TYPES[st] || st === 'ptr') && (CRT_INT_TYPES[dt] || dt === 'ptr')) {
-        dh[df.key] = v; return;
+        dh[slotKey(dh, df.key)] = v; return;
     }
-    if (CRT_INT_TYPES[st] && CRT_INT_TYPES[dt]) { dh[df.key] = crtTrunc(dt, v); return; }
+    if (CRT_INT_TYPES[st] && CRT_INT_TYPES[dt]) { dh[slotKey(dh, df.key)] = crtTrunc(dt, v); return; }
     throw new Error('UNVERIFIED memmove: ' + st + ' -> ' + dt + ' member ' + df.key + ' (bit reinterpretation)');
 }
 // struct range copy (memmove semantics: backward when the ranges overlap inside one object)
@@ -288,14 +288,14 @@ function crtElemsCopy(D, S, count) {
 // zero one member (memset(.., 0, ..) of a whole field)
 function crtZeroMember(h, f) {
     if (f.key === 'vtable') { Object.setPrototypeOf(h, Object.prototype); return; }   // NULL vtable: no class
-    if (f.type === 'struct') { crtStructZero({ obj: h[f.key], fields: LAYOUT_FIELDS[f.nested], off: 0 }, f.width); return; }
+    if (f.type === 'struct') { crtStructZero({ obj: h[slotKey(h, f.key)], fields: LAYOUT_FIELDS[f.nested], off: 0 }, f.width); return; }
     if (f.type === 'array') {
-        const a = h[f.key];
+        const a = h[slotKey(h, f.key)];
         if (ArrayBuffer.isView(a)) { a.fill(0); return; }
         crtElemsZero({ arr: a, i: 0, size: f.elem.width, elem: f.elem }, f.count);
         return;
     }
-    h[f.key] = 0;                                             // scalar 0 / NULL pointer (decision X2)
+    h[slotKey(h, f.key)] = 0;                                             // scalar 0 / NULL pointer (decision X2)
 }
 function crtStructZero(X, n) {
     for (const f of crtFieldsIn(X, n)) crtZeroMember(X.obj, f);
@@ -376,33 +376,33 @@ function crtTypedBytes(a, w, what) {
 // one layout member f of holder h <-> bytes at `at`
 function crtSerMember(out, at, h, f) {
     if (f.type === 'struct') {
-        const o = h[f.key];
+        const o = h[slotKey(h, f.key)];
         const X = { obj: o, fields: LAYOUT_FIELDS[f.nested], off: 0 };
         for (const g of crtFieldsIn(X, f.width)) crtSerMember(out, at + g.off, o, g);
         return;
     }
     if (f.type === 'array') {
-        const a = h[f.key];
+        const a = h[slotKey(h, f.key)];
         if (ArrayBuffer.isView(a)) { out.set(crtTypedBytes(a, f.width, f.key), at); return; }
         for (let k = 0; k < f.count; k++) crtSerMember(out, at + Math.imul(k, f.elem.width), a, crtElemField(f, k));
         return;
     }
-    crtSerScalar(out, at, f.type, f.width, h[f.key], f.key);
+    crtSerScalar(out, at, f.type, f.width, h[slotKey(h, f.key)], f.key);
 }
 function crtDesMember(src, at, h, f) {
     if (f.type === 'struct') {
-        const o = h[f.key];
+        const o = h[slotKey(h, f.key)];
         const X = { obj: o, fields: LAYOUT_FIELDS[f.nested], off: 0 };
         for (const g of crtFieldsIn(X, f.width)) crtDesMember(src, at + g.off, o, g);
         return;
     }
     if (f.type === 'array') {
-        const a = h[f.key];
+        const a = h[slotKey(h, f.key)];
         if (ArrayBuffer.isView(a)) { crtTypedBytes(a, f.width, f.key).set(src.subarray(at, at + f.width)); return; }
         for (let k = 0; k < f.count; k++) crtDesMember(src, at + Math.imul(k, f.elem.width), a, crtElemField(f, k));
         return;
     }
-    h[f.key] = crtDesScalar(src, at, f.type, f.width, f.key);
+    h[slotKey(h, f.key)] = crtDesScalar(src, at, f.type, f.width, f.key);
 }
 // pseudo-field for element j of an ElemPtr block whose element descriptor is known
 function crtElemPseudo(B, j) {

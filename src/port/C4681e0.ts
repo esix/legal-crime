@@ -20,7 +20,7 @@ export class C4681e0 {
     // The `push eax` @0x4681e3 only reserves the local [ebp-0x4]; eax is not a param.
     /** Constructor: stores the video file name pointer; returns this. */
     initVideoPlayer(fileName: any): any {
-      this.field_0x4 = fileName;                     // 0x4681e7, 0x4681ed: mov eax, [ebp+0x8]; mov [ecx+0x4], eax
+      this.fileName = fileName;                     // 0x4681e7, 0x4681ed: mov eax, [ebp+0x8]; mov [ecx+0x4], eax
       return this;                             // 0x4681f0: mov eax, ecx
     }
 
@@ -29,7 +29,7 @@ export class C4681e0 {
     /** Destroys the MCI video window; returns the DestroyWindow result. */
     destroyVideoWindow(): any {
       // 0x4681ff..0x468204: push dword [eax] (HWND); call [0x401f88] (DestroyWindow — reko Capone_idata.asm l.638)
-      return DestroyWindow(this.field_0x0);
+      return DestroyWindow(this.hwnd);
     }
 
     // Port of sub_468215 — PseudoC-result/sub_468215.c; ghidra fcn.00468215.c; disasm 0x468215
@@ -67,10 +67,10 @@ export class C4681e0 {
       const var_10c = new Int8Array(0x100);               // stack char[0x100]; fully written by sprintf below
       // 0x468298..0x4682ae: push [ebx+0x4]; push data; push 0x49ef8b ("%s%s"); push szFile; call sub_46956c (sprintf)
       // UNVERIFIED: original can overflow szFile here (X8: unbounded sprintf of registry path + file name)
-      sprintf(var_10c, 0x49ef8b, var_20c, this.field_0x4);
+      sprintf(var_10c, 0x49ef8b, var_20c, this.fileName);
       // 0x4682b3..0x4682c5: push szFile; push 0x10a; push [ebp+0xc]; push [ebp+0x8]; call sub_472c9e (thunk → MCIWndCreateA)
       let eax: any = MCIWndCreateA(parentHwnd, hInstance, 0x10a, var_10c);
-      this.field_0x0 = eax;                                // 0x4682ca: mov [ebx], eax
+      this.hwnd = eax;                                // 0x4682ca: mov [ebx], eax
       // 0x4682cc: add esp, 0x20 (sprintf 4 slots + MCIWndCreateA 4 slots, both cdecl)
       // [ebp-0x220] RECT: +0x0 left [ebp-0x220], +0x4 top [ebp-0x21c], +0x8 right [ebp-0x218], +0xc bottom [ebp-0x214]
       // Stack-uninitialised in the original; filled by GetWindowRect and only read after it succeeded.
@@ -95,11 +95,11 @@ export class C4681e0 {
       ecx = (ecx - ((var_6 / 2) | 0)) | 0;
       // 0x468325..0x46833c: push 0 (bRepaint); push movsx [ebp-0x6]; push movsx [ebp-0x8]; push movsx cx;
       //                     push movsx [ebp-0x4]; push [ebx]; call [0x401f80] (MoveWindow — reko Capone_idata.asm l.634)
-      if (MoveWindow(this.field_0x0, var_4, lo16s(ecx), var_8, var_6, 0) === 0) {   // 0x468342..0x468344: test eax, eax; jne 0x46834f
+      if (MoveWindow(this.hwnd, var_4, lo16s(ecx), var_8, var_6, 0) === 0) {   // 0x468342..0x468344: test eax, eax; jne 0x46834f
         return 0;                                         // 0x468346: xor eax, eax; ret 8
       }
       // 0x46834f..0x46835a: push 0; push 0; push 0x806; push [ebx]; call [0x401f84] (SendMessageA — reko Capone_idata.asm l.636)
-      SendMessageA(this.field_0x0, 0x806, 0, 0);
+      SendMessageA(this.hwnd, 0x806, 0, 0);
       return 1;                                           // 0x468360: mov eax, 0x1; ret 8
     }
 }

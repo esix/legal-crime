@@ -22,7 +22,7 @@ export class CNetMsg_491394 extends CNetMsgBase {
       // 0x4637a5..0x4637a8: mov edi, [ebp-0x4]; add edi, 0x8 (edi = &this->+0x8)
       do {
         // 0x4637ab..0x4637b7: ecx = ebx; call [[ebx]+0x18c]; cmp eax, [edi]; jne 0x4637c7
-        if ((ebx.getUnitType() | 0) === this.field_0x8) {
+        if ((ebx.getUnitType() | 0) === this.unitType) {
           return 1;                                       // 0x4637b9: mov eax, 0x1; ret 0x4
         }
         ebx = esi.seek(5, 0);                 // 0x4637c7..0x4637d1: push 0; push 5; ecx = esi; call [[esi]]; mov ebx, eax
@@ -43,8 +43,8 @@ export class CNetMsg_491394 extends CNetMsgBase {
     initNetMsg491394(s0: any, s1: any): any {
       this.initNetMsgBase();                                    // 0x463755..0x463757: mov ecx, edx; call sub_4635b0 (CNetMsgBase ctor)
       setClass(this, CNetMsg_491394);                             // 0x46375c: mov dword [edx], 0x491394
-      this.field_0x4 = s0;                                 // 0x463762..0x463765: mov eax, [ebp+0x8]; mov [edx+0x4], eax
-      this.field_0x8 = s1 | 0;                             // 0x463768..0x46376b: mov eax, [ebp+0xc]; mov [edx+0x8], eax
+      this.player = s0;                                 // 0x463762..0x463765: mov eax, [ebp+0x8]; mov [edx+0x4], eax
+      this.unitType = s1 | 0;                             // 0x463768..0x46376b: mov eax, [ebp+0xc]; mov [edx+0x8], eax
       return this;                                        // 0x46376e: mov eax, ecx
     }
 }

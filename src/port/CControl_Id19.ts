@@ -20,11 +20,11 @@ export class CControl_Id19 extends CControl_Id07 {
     // [ebp-4] = &this->+0x08; the world pointer is re-loaded from it before every call.
     onTimerEvent(eventCode: any): any {
       // 0x404a1e..0x404a26: eax = &this->+8; ecx = *eax; call sub_404c00 (returns ax only)
-      const ax = this.field_0x8.getLocalPlayerNumber();
-      if (lo16u(ax) === lo16u(this.field_0x14)) {                   // 0x404a2b..0x404a2f: cmp ax, word [ebx+0x14]; jne 0x404a4a (16-bit equality)
-        const eax = this.field_0x8.getLocalSessionId();                     // 0x404a31..0x404a36: ecx = *[ebp-4]; call sub_404c80
-        if ((eax | 0) === (this.field_0x10 | 0)) {                  // 0x404a3b..0x404a3e: cmp eax, dword [ebx+0x10]; jne 0x404a4a
-          this.field_0x8.markLocalPlayerJoined();                               // 0x404a40..0x404a45: ecx = *[ebp-4]; call sub_43b1a0
+      const ax = this.world.getLocalPlayerNumber();
+      if (lo16u(ax) === lo16u(this.playerNumber)) {                   // 0x404a2b..0x404a2f: cmp ax, word [ebx+0x14]; jne 0x404a4a (16-bit equality)
+        const eax = this.world.getLocalSessionId();                     // 0x404a31..0x404a36: ecx = *[ebp-4]; call sub_404c80
+        if ((eax | 0) === (this.sessionId | 0)) {                  // 0x404a3b..0x404a3e: cmp eax, dword [ebx+0x10]; jne 0x404a4a
+          this.world.markLocalPlayerJoined();                               // 0x404a40..0x404a45: ecx = *[ebp-4]; call sub_43b1a0
         }
       }
       return 1;                                                     // 0x404a4a: mov eax, 0x1

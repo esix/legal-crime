@@ -14,7 +14,7 @@ export class CObList_Block {
     /** Move cursor by CList op (3 current, 4 first, 5 next); return item or 0 */
     seek(op: any, unused: any): any {
         // 0x41f8b7..0x41f8c0: push dword [ebp+8]; mov ecx, [ebp-4]; add ecx, 4; call sub_41f3c2
-        return this.field_0x4.navigate(op);   // 0x41f8c5..0x41f8c8: eax = result; ret 8
+        return this.items.navigate(op);   // 0x41f8c5..0x41f8c8: eax = result; ret 8
     }
 
     // Port of sub_41f8d0 — PseudoC-result/sub_41f8d0.c; ghidra fcn.0041f8d0.c; disasm 0x41f8d0
@@ -23,7 +23,7 @@ export class CObList_Block {
     /** Insert item into the embedded list with the given mode */
     insert(mode: any, item: any): any {
         // 0x41f8d7..0x41f8e3: push dword [ebp+0xc]; push dword [ebp+8]; mov ecx, [ebp-4]; add ecx, 4; call sub_41f3e0
-        return this.field_0x4.insertItem(mode, item); // 0x41f8e8..0x41f8eb: eax = result; ret 8
+        return this.items.insertItem(mode, item); // 0x41f8e8..0x41f8eb: eax = result; ret 8
     }
 
     // Port of sub_41f8f0 — PseudoC-result/sub_41f8f0.c; ghidra fcn.0041f8f0.c; disasm 0x41f8f0
@@ -33,7 +33,7 @@ export class CObList_Block {
         // 0x41f8f7..0x41f8fd: mov ecx, [ebp-4]; add ecx, 4; call sub_41f670
         // UNVERIFIED: sub_41f670 leaves eax unset on its empty-list path (caller's stale eax, JS undefined);
         // that propagates here.
-        return this.field_0x4.removeCurrent(); // 0x41f902..0x41f905: eax = result; ret
+        return this.items.removeCurrent(); // 0x41f902..0x41f905: eax = result; ret
     }
 
     // Port of sub_41f906 — PseudoC-result/sub_41f906.c; ghidra fcn.0041f906.c; disasm 0x41f906

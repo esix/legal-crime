@@ -22,7 +22,7 @@ export class CCommand_Id22 extends CCommand {
     onTimerEvent(eventCode: any): any {
       // 0x427511..0x427523: push dword [[this+0x14]] (int16 element, widened push; world vt+4 reads a word);
       //                     [ebp-0x1c] = &this->field_0x8; ecx = world; call [vt+4]
-      if (!this.field_0x8.getObjectById(this.field_0x14[0])) {   // 0x427526..0x427528: test eax, eax; je 0x4276a7
+      if (!this.world.getObjectById(this.actorIds[0])) {   // 0x427526..0x427528: test eax, eax; je 0x4276a7
         return 1;                             // 0x4276a7: mov eax, 1
       }
       if (!this.getIssuingPlayer()) {     // 0x42752e..0x427538: ecx = this; call [vt+0x78]; test eax, eax; je 0x4276a7
@@ -33,28 +33,28 @@ export class CCommand_Id22 extends CCommand {
         // 0x4276b5..0x4276c7: push dword [[this+0x14]] (widened push); [ebp-0x10] = &this->field_0x8;
         //                     ecx = world; call [vt+4]
         // 0x4276ca..0x4276d2: mov [this+0x28], eax; [ebp-0xc] = &this->field_0x28 (re-read through it below)
-        this.field_0x28 = this.field_0x8.getObjectById(this.field_0x14[0]);
+        this.recruitSite = this.world.getObjectById(this.actorIds[0]);
         const ebx_1 = this.getIssuingPlayer();   // 0x4276d5..0x4276dd: ecx = this; call [vt+0x78]; mov ebx, eax
         if (!ebx_1.isAlive()) {     // 0x4276df..0x4276e8: ecx = ebx; call [vt+0x54]; test eax, eax; je 0x4276a7
           return 1;
         }
-        if (!this.field_0x28) {             // 0x4276ea..0x4276f1: ecx = [[ebp-0xc]]; test ecx, ecx; je 0x4276a7
+        if (!this.recruitSite) {             // 0x4276ea..0x4276f1: ecx = [[ebp-0xc]]; test ecx, ecx; je 0x4276a7
           return 1;
         }
-        if (this.field_0x28.getCurrentCommand()) {   // 0x4276f3..0x4276fd: call [vt+0xa0]; test eax, eax; jne 0x4276a7
+        if (this.recruitSite.getCurrentCommand()) {   // 0x4276f3..0x4276fd: call [vt+0xa0]; test eax, eax; jne 0x4276a7
           return 1;
         }
-        this.field_0x2c = this.field_0x1c[0] | 0;   // 0x4276ff..0x427707: ecx = [[this+0x1c]]; mov [this+0x2c], ecx
+        this.recruitUnitType = this.params[0] | 0;   // 0x4276ff..0x427707: ecx = [[this+0x1c]]; mov [this+0x2c], ecx
         const var_64 = zeroInit({}, 'CPtr');  // [ebp-0x64] stack CPtr (decision X2 / X3)
         const var_60 = zeroInit({}, 'CPtr');  // [ebp-0x60] stack CPtr
         // 0x42770a..0x427713: lea ecx, [ebp-0x64]; push ecx; ecx = world; call sub_43c150; 0x427718: push dword [eax]
         // 0x42771a..0x427724: lea eax, [ebp-0x60]; push eax; ecx = this + 0x30; call sub_420a90
-        this.field_0x30.setValueAndCopyTo(var_60, this.field_0x8.copyGameTimeTo(var_64).field_0x0);
+        this.startTime.setValueAndCopyTo(var_60, this.world.copyGameTimeTo(var_64).field_0x0);
         const var_5c = zeroInit({}, 'CPtr');  // [ebp-0x5c] stack CPtr
         // 0x427729..0x427739: lea eax, [ebp-0x5c]; push eax; ecx = world; call sub_43c150; ecx = eax; call sub_403430
-        const eax_1 = this.field_0x8.copyGameTimeTo(var_5c).getValue();   // 0x42773e: push eax
+        const eax_1 = this.world.copyGameTimeTo(var_5c).getValue();   // 0x42773e: push eax
         // 0x42773f..0x427748: ecx = [this+0x2c] * 0x34; movsx eax, word [ecx+0x480e40]; 0x42774f: push eax
-        const eax_2 = ro_i16(0x480e40 + Math.imul(this.field_0x2c, 0x34));
+        const eax_2 = ro_i16(0x480e40 + Math.imul(this.recruitUnitType, 0x34));
         const ebx_2 = this.getIssuingPlayer();   // 0x427750..0x427758: ecx = this; call [vt+0x78]; mov ebx, eax
         // 0x42775a..0x42775e: ecx = ebx; call [vt+0x84] (no stack slot: both pushes are popped back below)
         const eax_3 = ebx_2.countBases();
@@ -66,14 +66,14 @@ export class CCommand_Id22 extends CCommand {
         const var_54 = zeroInit({}, 'CPtr');  // [ebp-0x54] stack CPtr
         // 0x427772..0x427776: push eax; lea ecx, [ebp-0x58]; call sub_402cb0; 0x42777b: push dword [eax]
         // 0x42777d..0x42778a: lea eax, [ebp-0x54]; push eax; ecx = this + 0x34; [ebp-4] = ecx; call sub_420a90
-        this.field_0x34.setValueAndCopyTo(var_54, var_58.setValue(eax_4).field_0x0);
+        this.endTime.setValueAndCopyTo(var_54, var_58.setValue(eax_4).field_0x0);
         // 0x42778f..0x427799: push dword [ebp-0x68] (this); ecx = [[ebp-0xc]]; call [vt+0x9c]
-        this.field_0x28.setCurrentCommand(this);
-        const eax_5 = this.field_0x34.getValue();   // 0x42779f..0x4277a2: ecx = [ebp-4] (&+0x34); call sub_403430
+        this.recruitSite.setCurrentCommand(this);
+        const eax_5 = this.endTime.getValue();   // 0x42779f..0x4277a2: ecx = [ebp-4] (&+0x34); call sub_403430
         const var_50 = zeroInit({}, 'CPtr');  // [ebp-0x50] stack CPtr
         // 0x4277a7..0x4277ab: push eax; lea ecx, [ebp-0x50]; call sub_402cb0; 0x4277b0: push dword [eax]
         // 0x4277b2..0x4277bf: push 0x3e8; push dword [ebp-0x68]; ecx = world; call sub_43af10
-        this.field_0x8.scheduleEvent(this, 0x3e8, var_50.setValue(eax_5).field_0x0);
+        this.world.scheduleEvent(this, 0x3e8, var_50.setValue(eax_5).field_0x0);
         return 1;                             // 0x4277c4: jmp 0x4276a7
       }
       if (ax !== 0x3e8) {                     // 0x42754c..0x427550: cmp ax, 0x3e8; jne 0x4276a7
@@ -82,7 +82,7 @@ export class CCommand_Id22 extends CCommand {
       let ebx: any = this.getIssuingPlayer();  // 0x427556..0x42755e: ecx = this; call [vt+0x78]; mov ebx, eax
       // [ebp-0x18] = &this->field_0x2c (0x427560..0x427575); the type is re-read through it below.
       // 0x427566..0x427578: ecx = [this+0x2c] * 0x34; push dword [ecx+0x480e38]; ecx = ebx; call [vt+0x70]
-      if (ebx.canAfford(ro_i32(0x480e38 + Math.imul(this.field_0x2c, 0x34)))) {   // 0x42757b..0x42757d: test eax, eax; je 0x42768c
+      if (ebx.canAfford(ro_i32(0x480e38 + Math.imul(this.recruitUnitType, 0x34)))) {   // 0x42757b..0x42757d: test eax, eax; je 0x42768c
         // 0x427583..0x427590: esi = 0x483790; edi = &[ebp-0x4c]; ecx = 0xc; rep movsd (12-dword table copied to
         // the stack; 0x483790 is read-only: [0x36, 0, 6, 4, 1, 5, 0x36, 0x36, 2, 3, 0x36, 0x13])
         const var_4c = new Int32Array(12);
@@ -91,7 +91,7 @@ export class CCommand_Id22 extends CCommand {
         }
         // 0x427592..0x427597: ecx = [this+0x2c]; mov ecx, dword [ebp + 4*ecx - 0x4c]
         // UNVERIFIED: no bounds check in the original; a type >= 12 reads past the stack copy.
-        const ecx_3 = var_4c[this.field_0x2c];
+        const ecx_3 = var_4c[this.recruitUnitType];
         let ok: any = true;
         if (ecx_3 !== 0x36) {                 // 0x42759b..0x42759e: cmp ecx, 0x36; je 0x4275b3
           // 0x4275a0..0x4275a5: push ecx; ecx = ebx; call [vt+0xbc]
@@ -101,20 +101,20 @@ export class CCommand_Id22 extends CCommand {
         }
         if (ok) {
           // 0x4275b3..0x4275c5: ecx = [this+0x2c] * 0x34; push dword [ecx+0x480e38]; ecx = ebx; call [vt+0x6c]
-          ebx.spendMoney(ro_i32(0x480e38 + Math.imul(this.field_0x2c, 0x34)));
+          ebx.spendMoney(ro_i32(0x480e38 + Math.imul(this.recruitUnitType, 0x34)));
           let edi: any;
-          if (this.field_0x2c !== 5) {      // 0x4275c8..0x4275ce: cmp dword [[ebp-0x18]], 5; je 0x427614
+          if (this.recruitUnitType !== 5) {      // 0x4275c8..0x4275ce: cmp dword [[ebp-0x18]], 5; je 0x427614
             let esi: any = crtOperatorNew(0xfc);       // 0x4275d0..0x4275dd: push 0xfc; call sub_46a378; add esp, 4; mov esi, eax
             zeroInit(esi, 'CCharacter');      // decision X2: new memory is zero-filled (ctor sub_42a150 follows)
             if (esi) {                        // 0x4275df..0x4275e1: test esi, esi; je 0x427610
               const eax_6 = this.getIssuingPlayer();   // 0x4275e3..0x4275e8: ecx = this; call [vt+0x78]
               // 0x4275eb: push eax (player); 0x4275ec..0x4275ef: push dword [[ebp-0x18]] (type, read before sub_43b955);
-              const type_1 = this.field_0x2c;
+              const type_1 = this.recruitUnitType;
               // 0x4275f1..0x4275fc: push dword [this+0x28]; ecx = world; call sub_43b955 (ret 4: pops only the +0x28 push;
               // _abi.md §8: the player and type pushes are stack args 3 and 2 of sub_42a150)
-              const eax_7 = this.field_0x8.findFreeRoadCellNearObject(this.field_0x28);
+              const eax_7 = this.world.findFreeRoadCellNearObject(this.recruitSite);
               // 0x427601..0x427609: push eax; push dword [[ebp-0x1c]] (world); ecx = esi; call sub_42a150
-              esi = esi.initCharacter(this.field_0x8, eax_7, type_1, eax_6);   // 0x42760e: mov esi, eax
+              esi = esi.initCharacter(this.world, eax_7, type_1, eax_6);   // 0x42760e: mov esi, eax
             }
             edi = esi;                        // 0x427610: mov edi, esi
           } else {
@@ -124,16 +124,16 @@ export class CCommand_Id22 extends CCommand {
               const eax_8 = this.getIssuingPlayer();   // 0x427627..0x42762c: ecx = this; call [vt+0x78]
               // 0x42762f: push eax (player); 0x427630..0x427639: push dword [this+0x28]; ecx = world; call sub_43ba34
               // (ret 4: pops only the +0x28 push; _abi.md §8: the player push is stack arg 3 of sub_42edf0)
-              const eax_9 = this.field_0x8.findFreeUnrestrictedRoadCellNearObject(this.field_0x28);
+              const eax_9 = this.world.findFreeUnrestrictedRoadCellNearObject(this.recruitSite);
               // 0x42763e..0x427647: push eax; push dword [this+8]; ecx = esi; call sub_42edf0
-              esi = esi.initCadillac(this.field_0x8, eax_9, eax_8);   // 0x42764c: mov esi, eax
+              esi = esi.initCadillac(this.world, eax_9, eax_8);   // 0x42764c: mov esi, eax
             }
             edi = esi;                        // 0x42764e: mov edi, esi
           }
-          this.field_0x8.registerObject(edi);  // 0x427650..0x427657: push edi; ecx = world; call sub_43a990
+          this.world.registerObject(edi);  // 0x427650..0x427657: push edi; ecx = world; call sub_43a990
           // 0x42765c..0x427669: ecx = world; call sub_43c184; cmp eax, ebx; jne 0x42768c
-          if (this.field_0x8.getLocalPlayer() === ebx) {
-            ebx = this.field_0x2c;          // 0x42766b..0x42766e: ebx = [this+0x2c]
+          if (this.world.getLocalPlayer() === ebx) {
+            ebx = this.recruitUnitType;          // 0x42766b..0x42766e: ebx = [this+0x2c]
             // 0x427671..0x427676: cmp ebx, 9; ja 0x42767d (unsigned); jmp dword [4*ebx + 0x4837c0]
             // Jump table 0x4837c0 (read-only, _globals.md B.2): 0x42767d 0x4277da 0x427824 0x427838 0x427810
             // 0x4277c9 0x42767d 0x42767d 0x4277eb 0x4277ff
@@ -171,7 +171,7 @@ export class CCommand_Id22 extends CCommand {
       }
       // 0x42768c..0x427691: ecx = this; call [vt+0x88]
       this.finishCommand();
-      this.field_0x28.setCurrentCommand(0);   // 0x427697..0x4276a1: push 0; ecx = [this+0x28]; call [vt+0x9c]
+      this.recruitSite.setCurrentCommand(0);   // 0x427697..0x4276a1: push 0; ecx = [this+0x28]; call [vt+0x9c]
       return 1;                               // 0x4276a7: mov eax, 1
     }
 
@@ -181,17 +181,17 @@ export class CCommand_Id22 extends CCommand {
     getProgress(outProgress: any): any {
       const var_14 = zeroInit({}, 'CPtr');    // [ebp-0x14] stack CPtr
       // 0x427859..0x427867: lea eax, [ebp-0x14]; push eax; ecx = [ebx+8]; call sub_43c150; ecx = eax; call sub_403430
-      const eax_1 = this.field_0x8.copyGameTimeTo(var_14).getValue();
+      const eax_1 = this.world.copyGameTimeTo(var_14).getValue();
       // 0x42786c: push eax; 0x42786d..0x427870: lea ecx, [ebx+0x30]; call sub_403430 (ecx preserved = &+0x30)
-      const edx_1 = this.field_0x30.getValue();
+      const edx_1 = this.startTime.getValue();
       // 0x427875..0x42787a: edx = eax; pop eax; sub eax, edx; [ebp-0x1c] = eax
       const var_1c_1 = (eax_1 - edx_1) | 0;
       const var_10 = fromInt32(var_1c_1);     // 0x42787d: fild dword [ebp-0x1c]; 0x427886: fstp tbyte [ebp-0x10]
       // 0x427880: [ebp-4] = ecx (= &ebx->field_0x30, left by sub_403430)
       // 0x427883..0x427889: lea ecx, [ebx+0x34]; call sub_403430; 0x42788e: push eax
-      const eax_2 = this.field_0x34.getValue();
+      const eax_2 = this.endTime.getValue();
       // 0x42788f..0x427892: ecx = [ebp-4] (&+0x30); call sub_403430
-      const ecx_2 = this.field_0x30.getValue();
+      const ecx_2 = this.startTime.getValue();
       // 0x427897..0x42789c: ecx = eax; pop eax; sub eax, ecx; [ebp-0x1c] = eax
       const var_1c_2 = (eax_2 - ecx_2) | 0;
       const st0 = fromInt32(var_1c_2);        // 0x42789f: fild dword [ebp-0x1c]
@@ -226,13 +226,13 @@ export class CCommand_Id22 extends CCommand {
     /** Constructor (CCommand_Id22). */
     initCommandId22(world: any, obj: any, type: any): any {
       this.initCommand(world);                 // 0x4274bb..0x4274c0: push [ebp+8]; ecx = ebx; CCommand ctor(world)
-      this.field_0x30.clearValue();            // 0x4274c5..0x4274c8: lea ecx, [ebx+0x30]; call sub_4208f0 (CPtr init)
-      this.field_0x34.clearValue();            // 0x4274cd..0x4274d0: lea ecx, [ebx+0x34]; call sub_4208f0 (CPtr init)
+      this.startTime.clearValue();            // 0x4274c5..0x4274c8: lea ecx, [ebx+0x30]; call sub_4208f0 (CPtr init)
+      this.endTime.clearValue();            // 0x4274cd..0x4274d0: lea ecx, [ebx+0x34]; call sub_4208f0 (CPtr init)
       setClass(this, CCommand_Id22);                // 0x4274d5: mov dword [ebx], 0x4839d4
       CCommand.prototype.allocArgLists.call(this, 1, 0, 1);              // 0x4274db..0x4274e3: push 1; push 0; push 1; ecx = ebx (AllocBuffers n14=1, n18=0, n1c=1)
       const ax = obj.getObjectId();      // 0x4274e8..0x4274ed: ecx = [ebp+0xc]; call [vt+8] (GetId16, returns ax)
-      this.field_0x14[0] = (ax << 16) >> 16;  // 0x4274f0..0x4274f3: mov word [[ebx+0x14]], ax (int16 element)
-      this.field_0x1c[0] = type | 0;          // 0x4274f6..0x4274fc: eax = [ebp+0x10]; mov dword [[ebx+0x1c]], eax
+      this.actorIds[0] = (ax << 16) >> 16;  // 0x4274f0..0x4274f3: mov word [[ebx+0x14]], ax (int16 element)
+      this.params[0] = type | 0;          // 0x4274f6..0x4274fc: eax = [ebp+0x10]; mov dword [[ebx+0x1c]], eax
       return this;                            // 0x4274fe: mov eax, ebx
     }
 
@@ -241,8 +241,8 @@ export class CCommand_Id22 extends CCommand {
     /** Default constructor (CCommand_Id22). */
     initCommandId22Default(): any {
       this.initCommand(0);                    // 0x430316..0x43031a: push 0; ecx = ebx; CCommand ctor(world = 0)
-      this.field_0x30.clearValue();            // 0x43031f..0x430322: lea ecx, [ebx+0x30]; call sub_4208f0
-      this.field_0x34.clearValue();            // 0x430327..0x43032a: lea ecx, [ebx+0x34]; call sub_4208f0
+      this.startTime.clearValue();            // 0x43031f..0x430322: lea ecx, [ebx+0x30]; call sub_4208f0
+      this.endTime.clearValue();            // 0x430327..0x43032a: lea ecx, [ebx+0x34]; call sub_4208f0
       setClass(this, CCommand_Id22);                // 0x43032f: mov dword [ebx], 0x4839d4
       return this;                            // 0x430335: mov eax, ebx
     }

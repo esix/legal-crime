@@ -17,15 +17,15 @@ export class CCommand_Id38 extends CCommand_Id23 {
     // sub_402980 (&embedded CObList) for buildings; CObList slot +0 = sub_4169b0 (ecx, s0, s1), ret 8.
     finishCommand(): any {
       // 0x42ed1c..0x42ed26: eax = [ebp-8] + 0x28; ecx = [eax]; test ecx, ecx; [ebp-4] = eax
-      const ecx = this.field_0x28;
+      const ecx = this.actor;
       if (ecx) {                              // 0x42ed29: je 0x42edda
         if (ecx.isAlive()) {          // 0x42ed2f..0x42ed36: call [vt+0x54]; test eax, eax; je 0x42edda
           // 0x42ed3c..0x42ed49: ecx = [[ebp-4]]; call [vt+0x12c]; ebx = eax
-          let ebx: any = this.field_0x28.getHostObject();
+          let ebx: any = this.actor.getHostObject();
           // 0x42ed4b..0x42ed54: ecx = ebx; call [vt+0]; cmp eax, 5; je 0x42edda
           if (ebx.getKind() !== 5) {
             // 0x42ed5a..0x42ed67: ecx = [[ebp-4]]; call [vt+0x12c]; ebx = eax
-            ebx = this.field_0x28.getHostObject();
+            ebx = this.actor.getHostObject();
             const esi = ebx.getOccupantList();   // 0x42ed69..0x42ed73: ecx = ebx; call [vt+0x88]; esi = eax
             if (esi) {                        // 0x42ed75..0x42ed77: test esi, esi; je 0x42edda
               let edi: any = 0;                    // 0x42ed79: xor edi, edi
@@ -47,7 +47,7 @@ export class CCommand_Id38 extends CCommand_Id23 {
                       // which is never 5 at the nine non-CCadillac call sites (0x4041b1 / 0x4044ec: 0;
                       // 0x4041f1 / 0x40452c: 1; 0x41fcc7 / 0x420097: 7; 0x467fb6: 2; 0x427609 only when the type != 5 by
                       // 0x4275c8; 0x4675da only when the word != 5 by 0x46758a); CCadillac's ctor passes 5 (0x42edfa).
-                      if (ebx.boardPassenger(this.field_0x28)) {   // 0x42edbc..0x42edbe: test eax, eax; je 0x42edc5
+                      if (ebx.boardPassenger(this.actor)) {   // 0x42edbc..0x42edbe: test eax, eax; je 0x42edc5
                         edi = 1;              // 0x42edc0: mov edi, 1
                       }
                     }
