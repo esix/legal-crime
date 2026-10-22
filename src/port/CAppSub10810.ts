@@ -1,6 +1,6 @@
 // CAppSub10810 — embedded struct at CApp+0x10810, size 0x14, no vtable (CApp.md §7).
-// Holds a CList (field_0x0, composition per X5) of CRefItem_48e48c records (new(0xcc) + sub_45ec80) kept sorted
-// by the mode in field_0x10 (0 / 1: string compare, 5: int compare).
+// Holds a CList (records (+0x0), composition per X5) of CRefItem_48e48c records (new(0xcc) + sub_45ec80) kept sorted
+// by the mode in sortMode (+0x10) (0 / 1: string compare, 5: int compare).
 // <imports>
 import { initLayout } from "../runtime/layouts.js";
 import { CList, CRefItem_48e48c } from "./classes.ts";
@@ -53,7 +53,7 @@ export class CAppSub10810 {
       if (cur === 0) {                      // 0x45efd3..0x45efd5: test ebx, ebx; jne 0x45eff0
         target = 0x45efd7;
       } else {
-        // 0x45eff0..0x45eff3: lea ecx, [edi+0x10]; mov [ebp-4], ecx (var_4 = &edi.field_0x10)
+        // 0x45eff0..0x45eff3: lea ecx, [edi+0x10]; mov [ebp-4], ecx (var_4 = &edi.sortMode (+0x10))
         for (;;) {
           // 0x45eff6..0x45eff9: mov ecx, [ebp-4]; mov ecx, [ecx]
           const sortKind = this.sortMode;
@@ -220,7 +220,7 @@ export class CAppSub10810 {
 
     // Original: sub_45f0b6 at 0x45f0b6
     // List iterator of CAppSub10810: s0 != 0 → first item (CList mode 4), else next item (mode 5).
-    // __thiscall (ecx = CAppSub10810, CList at field_0x0 per X5), ret 0x4. Returns sub_41f3c2's eax.
+    // __thiscall (ecx = CAppSub10810, CList at records (+0x0) per X5), ret 0x4. Returns sub_41f3c2's eax.
     /** Returns the first list entry when restart is nonzero, otherwise the next entry. */
     iterateEntries(restart: any): any {
       // 0x45f0ba..0x45f0c1: mov [ebp-0x4], ecx; cmp dword [ebp+0x8], 0x0; je 0x45f0d3
@@ -231,7 +231,7 @@ export class CAppSub10810 {
     }
 
     // Original: sub_45f0e3 at 0x45f0e3
-    // __thiscall (ecx = CAppSub10810, CList at field_0x0 per X5), plain `ret`. Returns sub_41f3c2(list, 8).
+    // __thiscall (ecx = CAppSub10810, CList at records (+0x0) per X5), plain `ret`. Returns sub_41f3c2(list, 8).
     /** Moves the list cursor to the last entry and returns it. */
     getLastEntry(): any {
       return this.records.navigate(0x8);              // 0x45f0e7..0x45f0ef: mov [ebp-0x4], ecx; push 0x8; mov ecx, [ebp-0x4]; call sub_41f3c2

@@ -97,9 +97,9 @@ export class CRefItem_48dda8 extends CRefItem {
     initRefItem48dda8(name: any): any {
       this.initRefItem(0x1);                               // 0x448206..0x44820a: push 1; mov ecx, ebx; call sub_4176c0
       setClass(this, CRefItem_48dda8);                             // 0x44820f: mov dword [ebx], 0x48dda8
-      // UNVERIFIED: original can overflow field_0x8 here (unbounded strcpy, X8)
+      // UNVERIFIED: original can overflow mapName (+0x8) here (unbounded strcpy, X8)
       strcpy(this.mapName, name);                      // 0x448215..0x44821c: push [ebp+0x8]; lea eax, [ebx+0x8]; push eax; call strcpy
-      // UNVERIFIED: original can overflow field_0x108 here (unbounded strcpy, X8)
+      // UNVERIFIED: original can overflow displayText (+0x108) here (unbounded strcpy, X8)
       strcpy(this.displayText, name);                    // 0x448221..0x44822b: push [ebp+0x8]; lea eax, [ebx+0x108]; push eax; call strcpy
       this.selected = 0x0;                              // 0x448230: mov dword [ebx+0x208], 0
       this.playerCount = 0x2;                              // 0x44823a: mov dword [ebx+0x20c], 2

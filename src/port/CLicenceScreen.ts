@@ -3,8 +3,8 @@
 // Strict port of: sub_45c600, sub_45c8b1, sub_45c920, sub_45c946, sub_45cab2, sub_45cd91, sub_45cfb0, sub_45d020.
 //
 // Representations used in this file:
-//  - +0x14 is an Int32 array of 7 (field_0x14[i] = C `*(this+0x14+4*i)`); +0x30 is a JS Array of 7 nested CTextWidget
-//    objects (stride 0x48, zeroInit'ed by the allocation site, X2). `lea ecx,[this+0x30+0x48*i]` → `this.field_0x30[i]`.
+//  - +0x14 is an Int32 array of 7 (licenceNumbers (+0x14)[i] = C `*(this+0x14+4*i)`); +0x30 is a JS Array of 7 nested CTextWidget
+//    objects (stride 0x48, zeroInit'ed by the allocation site, X2). `lea ecx,[this+0x30+0x48*i]` → `this.numberInputs (+0x30)[i]`.
 //    The original walks both arrays with loop-carried pointers (UIObjectsBig.md "Loop-carried pointers"); the port
 //    walks them with the element index i and cites the pointer arithmetic.
 //  - DirectDraw COM objects are host objects called through obj.vtable[off](obj, ...). IDirectDrawSurface
@@ -250,7 +250,7 @@ export class CLicenceScreen {
       }
       // 0x45cb35..0x45cb5a: [ebp-0x1c] = [ebp-0x10] = ebx = this+0x30 (widget pointer); [ebp-0x18] = [ebp-0xc] = esi =
       //                     this+0x14 (number pointer); [ebp-0x8] = this+0x228 (end of the widget array).
-      //                     Element i: ebx = this+0x30+0x48*i → field_0x30[i]; esi = this+0x14+4*i → field_0x14[i].
+      //                     Element i: ebx = this+0x30+0x48*i → numberInputs (+0x30)[i]; esi = this+0x14+4*i → licenceNumbers (+0x14)[i].
       // [ebp-0x34]..[ebp-0x21]: char buffer, 0x14 bytes (next local is [ebp-0x20])
       const numText = new Int8Array(0x14);
       let i: any = 0;
@@ -307,7 +307,7 @@ export class CLicenceScreen {
         if (checksum > 0) {                                 // 0x45cd5f..0x45cd63: cmp dword [ebp-0x38], 0x0; jle 0x45cbf2 (signed)
           // 0x45cd69..0x45cd74: mov ecx, 0x3039; eax = [ebp-0x38]; cdq; idiv ecx; mov [ebp-0x38], edx (signed remainder)
           checksum = (checksum % 0x3039) | 0;
-          // 0x45cd77..0x45cd7f: eax = [ebp-0x4c]; ecx = [eax+0x2c] (= field_0x14[6]); cmp ecx, edx; jne 0x45cbf2
+          // 0x45cd77..0x45cd7f: eax = [ebp-0x4c]; ecx = [eax+0x2c] (= licenceNumbers (+0x14)[6]); cmp ecx, edx; jne 0x45cbf2
           if (this.licenceNumbers[6] === checksum) {
             this.isLicenceValid = 1;                        // 0x45cd85: mov dword [eax+0x10], 0x1; jmp 0x45cbfc
             valid = true;
@@ -399,7 +399,7 @@ export class CLicenceScreen {
       let edi: any = lo16u(y);                                // 0x45cdaa: movzx edi, word [ebp+0xc]
       const mx = lo16u(x);                           // 0x45cdae..0x45cdb2: movzx ecx, word [ebp+0x8]; mov [ebp-0x10], ecx
       // 0x45cdb5..0x45cdc4: lea ebx, [esi+0x30]; [ebp-0xc] = ebx; [ebp-0x8] = [ebp-0xc] + 0x1f8 (= this+0x228, end)
-      //                     Element i: ebx = this+0x30+0x48*i → field_0x30[i].
+      //                     Element i: ebx = this+0x30+0x48*i → numberInputs (+0x30)[i].
       // 0x45cdc7: jmp 0x45ce84
       let i: any = 0;
       do {

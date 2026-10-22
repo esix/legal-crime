@@ -1,9 +1,9 @@
 // CControl_Id31 — vtable 0x475ff8, size 0x8c, base CControl 0x475ec4.
-// Chunk of <=20 block records {field_0x0, field_0x2, field_0x4} (int16 each) in field_0x10, count in field_0x88 (int16).
+// Chunk of <=20 block records {field_0x0, field_0x2, objectId (+0x4)} (int16 each) in blockRecords (+0x10), count in blockRecordCount (+0x88) (int16).
 //
 // Pointer representation used in this file:
 //   C `this + 0x10` used as a memory block -> `fieldPtr(arg1, 0x10)`.
-//   C `this + 0x10 + 6*i + k` (scalar out-param: address of int16 member k of element i) -> `ref(arg1.field_0x10[i], 'field_0xk')`.
+//   C `this + 0x10 + 6*i + k` (scalar out-param: address of int16 member k of element i) -> `ref(arg1.blockRecords (+0x10)[i], 'field_0xk')`.
 // <imports>
 import { G } from "../runtime/globals.js";
 import { fieldPtr, i16, ref } from "../runtime/mem.js";
@@ -24,9 +24,9 @@ export class CControl_Id31 extends CControl {
         // 0x403e31..0x403e37: cmp word [ecx], si; jle 0x403e7d (signed 16-bit)
         if (i16(this.blockRecordCount) > i16(idx)) {
             do {
-                // 0x403e3c..0x403e46: movsx ecx, si; ecx = ecx*6 + edi; [ebp-4] = ecx  -> element i of field_0x10
-                // UNVERIFIED: original reads past the end of field_0x10 here when field_0x88 > 20 (stream-supplied
-                // count, no clamp; element 20 aliases field_0x88 itself, later ones lie past the 0x8c-byte object).
+                // 0x403e3c..0x403e46: movsx ecx, si; ecx = ecx*6 + edi; [ebp-4] = ecx  -> element i of blockRecords (+0x10)
+                // UNVERIFIED: original reads past the end of blockRecords (+0x10) here when blockRecordCount (+0x88) > 20 (stream-supplied
+                // count, no clamp; element 20 aliases blockRecordCount (+0x88) itself, later ones lie past the 0x8c-byte object).
                 const record = this.blockRecords[i16(idx)];
                 stream.readInt16(ref(record, 'field_0x0'));        // 0x403e49..0x403e51: push ecx+0x10; call [edx+0x10]
                 stream.readInt16(ref(record, 'field_0x2'));        // 0x403e54..0x403e5f: push [ebp-4]+0x12; call [edx+0x10]
@@ -51,8 +51,8 @@ export class CControl_Id31 extends CControl {
         // 0x403ea8..0x403eae: cmp word [ecx], si; jle 0x403ef1 (signed 16-bit)
         if (i16(this.blockRecordCount) > i16(idx)) {
             do {
-                // 0x403eb3..0x403ebb: movsx ecx, si; ecx = ecx*6 + edi  -> element i of field_0x10
-                // UNVERIFIED: original reads past the end of field_0x10 here when field_0x88 > 20.
+                // 0x403eb3..0x403ebb: movsx ecx, si; ecx = ecx*6 + edi  -> element i of blockRecords (+0x10)
+                // UNVERIFIED: original reads past the end of blockRecords (+0x10) here when blockRecordCount (+0x88) > 20.
                 const record = this.blockRecords[i16(idx)];
                 stream.writeInt16(record.field_0x0);           // 0x403ebd..0x403ec7: push dword [ecx+0x10]; call [edx+0xc]
                 stream.writeInt16(record.field_0x2);           // 0x403eca..0x403ed4: push dword [ecx+0x12]; call [edx+0xc]
@@ -95,14 +95,14 @@ export class CControl_Id31 extends CControl {
         // 0x403dc3..0x403dcb: push eax; push [ebp+8]; push (ebx+0x10); call sub_469380 (memmove, cdecl; add esp,0xc @0x403ddb)
         // arg2 points into another object's struct array (sub_403480 passes CControl_Id01 `this + 0x1e + 6*i`,
         // ControlsCommands.md §2.1), i.e. an ElemPtr. Destination this+0x10 is a FieldPtr.
-        // UNVERIFIED: original can overflow field_0x10 here (no clamp: n > 20 overwrites field_0x88 / past the object) (X8).
+        // UNVERIFIED: original can overflow blockRecords (+0x10) here (no clamp: n > 20 overwrites blockRecordCount (+0x88) / past the object) (X8).
         memmove(fieldPtr(this, 0x10), records, byteCount);
         this.blockRecordCount = i16(count);                     // 0x403dd0..0x403dd4: mov ax, word [ebp+0xc]; mov word [ebx+0x88], ax
         return this;                                     // 0x403dde: mov eax, ebx
     }
 
     // Original: sub_403de5 at 0x403de5
-    // default ctor (fastcall: ecx = this); plain ret (0x403e0b). Returns this. field_0x10 is not initialised.
+    // default ctor (fastcall: ecx = this); plain ret (0x403e0b). Returns this. blockRecords (+0x10) is not initialised.
     /** Default constructor (CControl_Id31). */
     initControlId31Default(): any {
         this.initFactoryObject();                                // 0x403deb..0x403ded: ecx = ebx; call sub_404ba0 (base ctor)

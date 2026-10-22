@@ -52,7 +52,7 @@ export class CRefItem_48d6b0 extends CRefItem {
       if (ch0 < 0x30 || ch0 > 0x39) {                     // 0x43e5d5..0x43e5dd: cmp cl, 0x30; jl 0x43e600; cmp cl, 0x39; jg 0x43e600
         // 0x43e600..0x43e613: movsx ecx, word [edi+0xa] (h_length); push ecx; mov ecx, [edi+0xc]; push dword [ecx]
         // (h_addr_list[0]); lea ecx, [esi+0xc]; push ecx; call sub_469380 (memmove); add esp, 0xc; jmp 0x43e5e8
-        // Destination is &this->field_0xc (a scalar int32 field) and source a host byte buffer: deserialized by the
+        // Destination is &this->sinAddr (+0xc) (a scalar int32 field) and source a host byte buffer: deserialized by the
         // sub_469380 struct<->bytes rule. UNVERIFIED: the hostent shape comes from the WSOCK32
         // host stub (same form as sub_440c90 @0x440dd3).
         memmove(fieldPtr(this, 0xc), hostEnt.field_0xc[0], i16(hostEnt.field_0xa));

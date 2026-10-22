@@ -1,8 +1,8 @@
 // CRefItem_48d48c — vtable 0x48d48c, size 0x114, base CRefItem.
 // List item of the CApp-owned message lists managed by sub_43c505..sub_43c6e0 (CRefItem tag 1).
-// Fields: field_0x8 = char[0x100] (Int8Array), field_0x108 = GetTickCount at
-// construction, field_0x10c = int32 written as two words by the ctor (setLo16/setHi16, overlap group
-// +0x10c..+0x10f), field_0x110 = int32.
+// Fields: text (+0x8) = char[0x100] (Int8Array), creationTick (+0x108) = GetTickCount at
+// construction, location (+0x10c) = int32 written as two words by the ctor (setLo16/setHi16, overlap group
+// +0x10c..+0x10f), messageKind (+0x110) = int32.
 // <imports>
 import { hi16s, lo16s, setHi16, setLo16 } from "../runtime/mem.js";
 import { CRefItem, setClass } from "./classes.ts";
@@ -31,7 +31,7 @@ export class CRefItem_48d48c extends CRefItem {
     }
 
     // Original: sub_43c7b0 at 0x43c7b0
-    // __thiscall (ecx = this), plain ret. Returns &this+8 = the embedded char[0x100] (field_0x8 byte array, §12b:
+    // __thiscall (ecx = this), plain ret. Returns &this+8 = the embedded char[0x100] (text (+0x8) byte array, §12b:
     // a pointer to the start of the array is the array itself).
     /** Returns the message text buffer (+0x8). */
     getMessageText(): any {
@@ -54,7 +54,7 @@ export class CRefItem_48d48c extends CRefItem {
         this.initRefItem(1);                                       // 0x43c4b6..0x43c4ba: push 1; mov ecx, ebx; call sub_4176c0 (CRefItem ctor, tag 1)
         setClass(this, CRefItem_48d48c);                                   // 0x43c4bf: mov dword [ebx], 0x48d48c
         // 0x43c4c5..0x43c4cc: push [ebp+0x8]; lea eax, [ebx+0x8]; push eax; call sub_469210 (strcpy; cleaned @0x43c4fb)
-        // UNVERIFIED: original can overflow field_0x8 (char[0x100]) here (unbounded strcpy)
+        // UNVERIFIED: original can overflow text (+0x8) (char[0x100]) here (unbounded strcpy)
         strcpy(this.text, srcText);
         // 0x43c4d1..0x43c4d5: mov ax, word [ebp+0xc]; mov word [ebx+0x10c], ax
         this.location = setLo16(this.location, lo16s(packedLoc));

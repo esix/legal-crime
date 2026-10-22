@@ -1,6 +1,6 @@
 // CMobileObject — vtable 0x4809c0, base CMapObject (0x48b768), size 0x3c inferred (Mobiles.md §1/§2, Q1).
-// Own fields: field_0x28 (ptr host CMapObject), field_0x2c (i32 packed pos: lo16 = x, hi16 = y; G1),
-// field_0x30 (i32; G3: ctor writes both halves as int16), field_0x34 (i16 countdown), field_0x38 (i32 frame).
+// Own fields: hostObject (+0x28) (ptr host CMapObject), mobileCellPos (+0x2c) (i32 packed pos: lo16 = x, hi16 = y; G1),
+// auxValue (+0x30) (i32; G3: ctor writes both halves as int16), stepCountdown (+0x34) (i16 countdown), animFrame (+0x38) (i32 frame).
 // Strict port of: sub_423f80, sub_423fd0, sub_424040, sub_424080, sub_4240b0, sub_424100, sub_424120,
 // sub_424140, sub_424180, sub_4241a0, sub_4241c0, sub_4241d0, sub_4241f0, sub_424210, sub_424230,
 // sub_424250, sub_4395c0, sub_439620, sub_439690, sub_439710, sub_439764, sub_4397b4.
@@ -46,7 +46,7 @@ export class CMobileObject extends CMapObject {
     }
 
     // Original: sub_424120 at 0x424120
-    // vtable slot +0x12c (GetHost). Returns field_0x28.
+    // vtable slot +0x12c (GetHost). Returns hostObject (+0x28).
     /** Returns the map object the mobile currently stands in or rides in (+0x28). */
     getHostObject(): any {
       return this.hostObject;                         // 0x424127..0x42412a: mov eax, [ebp-4]; mov eax, [eax+0x28]; 0x424130: ret
@@ -61,7 +61,7 @@ export class CMobileObject extends CMapObject {
     }
 
     // Original: sub_424180 at 0x424180
-    // vtable slot +0x138. ecx = this, s0 = value; ret 4. Stores the dword field_0x30 (G3 widest access); eax = s0.
+    // vtable slot +0x138. ecx = this, s0 = value; ret 4. Stores the dword auxValue (+0x30) (G3 widest access); eax = s0.
     /** Setter for the unknown dword field +0x30; no known callers. */
     setAuxValue30(value: any): any {
       const newValue = value | 0;                             // 0x424187: mov eax, [ebp+8]
@@ -70,7 +70,7 @@ export class CMobileObject extends CMapObject {
     }
 
     // Original: sub_4241a0 at 0x4241a0
-    // vtable slot +0x13c. Returns the dword field_0x30.
+    // vtable slot +0x13c. Returns the dword auxValue (+0x30).
     /** Getter for the unknown dword field +0x30; no known callers. */
     getAuxValue30(): any {
       return this.auxValue;                         // 0x4241a7..0x4241aa: mov eax, [ebp-4]; mov eax, [eax+0x30]; 0x4241b0: ret
@@ -84,7 +84,7 @@ export class CMobileObject extends CMapObject {
     }
 
     // Original: sub_4241d0 at 0x4241d0
-    // vtable slot +0x14c. Loads only ax = word field_0x34.
+    // vtable slot +0x14c. Loads only ax = word stepCountdown (+0x34).
     /** Returns the movement step countdown (+0x34). */
     getStepCountdown(): any {
       // 0x4241d7..0x4241da: mov eax, [ebp-4]; mov ax, word [eax+0x34]
@@ -111,7 +111,7 @@ export class CMobileObject extends CMapObject {
     }
 
     // Original: sub_424230 at 0x424230
-    // vtable slot +0x60 (GetPos). Returns the packed dword field_0x2c.
+    // vtable slot +0x60 (GetPos). Returns the packed dword mobileCellPos (+0x2c).
     getPosition(): any {
       return this.mobileCellPos;                         // 0x424237..0x42423a: mov eax, [ebp-4]; mov eax, [eax+0x2c]; 0x424240: ret
     }
@@ -178,7 +178,7 @@ export class CMobileObject extends CMapObject {
 
     // Original: sub_439690 at 0x439690
     // vtable slot +0x140. ecx = this, s0 = direction (read as movsx word), s1 unread; ret 8.
-    // Detaches from the host, steps field_0x2c by the direction table, attaches to the map object at the new
+    // Detaches from the host, steps mobileCellPos (+0x2c) by the direction table, attaches to the map object at the new
     // position. Returns 0x3c.
     /** Moves one cell in direction 0..3, re-attaching to the new host; sets step timer. */
     stepInDirection(direction: any, unused: any): any {
@@ -214,7 +214,7 @@ export class CMobileObject extends CMapObject {
 
     // Original: sub_439710 at 0x439710
     // vtable slot +0xb4. ecx = this, s0 = CTile set (ecx of sub_437780/sub_437910), s1 = x, s2 = y, s3 unread; ret 0x10.
-    // Draws sprite 0xad2 with frame field_0x24 and advances the frame until the last one.
+    // Draws sprite 0xad2 with frame selectionMarkerFrame (+0x24) and advances the frame until the last one.
     drawSelectionMarker(tileDrawer: any, x: any, y: any, unused: any): any {
       if (this.selected !== 0) {                     // 0x439717..0x43971b: cmp dword [ebx+0x10], 0; je 0x43975d
         // 0x43971d..0x439729: mov ecx, ebx; mov eax,[ebx]; call [eax+0xdc]; test eax, eax; je 0x43975d
@@ -236,7 +236,7 @@ export class CMobileObject extends CMapObject {
 
     // Original: sub_439764 at 0x439764
     // vtable slot +0x150 (tick). ecx = this, s0 = CTile set (ecx of sub_437910), s1 = force flag; ret 8.
-    // Decrements the countdown field_0x34 while > 0 and advances the animation frame field_0x38.
+    // Decrements the countdown stepCountdown (+0x34) while > 0 and advances the animation frame animFrame (+0x38).
     /** Per-tick update: decrements step countdown and advances the animation frame. */
     advanceAnimation(tileSet: any, force: any): any {
       if (this.stepCountdown > 0) {                       // 0x43976b..0x439770: cmp word [ebx+0x34], 0; jle 0x439776 (signed)

@@ -1,8 +1,8 @@
 // CMsgLog.js — 16-byte message-log wrapper embedded at C43c7f0+0x68 and C4094b0+0x914.
 // Layout: docs/specs/structs/_layouts.json "CMsgLog" (CList at +0x0); spec UIObjectsSmall.md §19.1;
-// decision X5 (CList held as field_0x0). The CList sits at offset 0, so every `ecx = this` handed
+// decision X5 (CList held as messages (+0x0)). The CList sits at offset 0, so every `ecx = this` handed
 // to a CList routine (sub_41f2b0, sub_41f2c7, sub_41f3c2, sub_41f3e0, sub_41f670, sub_414d80)
-// is arg1.field_0x0.
+// is arg1.messages (+0x0).
 // Items are CRefItem_48d48c (new(0x114) + ctor sub_43c4b0): +0x8 char[0x100] text,
 // +0x108 creation tick, +0x10c dword, +0x110 dword (Network.md:1156).
 // CList iteration modes for sub_41f3c2: 4 = first, 5 = next; sub_41f3e0 mode 8 = append.

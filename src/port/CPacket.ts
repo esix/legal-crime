@@ -1,11 +1,11 @@
 // CPacket — vtable 0x48d81c, base CRefItem 0x477800, size 0x10c (Network.md §CPacket; _layouts.json "CPacket").
 // Fields: +0x8 u8[0x100] payload (byte +0x8 = text length, text from +0x9), +0x108 i32 payload length.
-// The payload is a Uint8Array(256) (zeroInit); `this + 8 + k` is field_0x8.subarray(k).
+// The payload is a Uint8Array(256) (zeroInit); `this + 8 + k` is payload (+0x8).subarray(k).
 // Text builders all follow one shape: memset(this+8, 0, 0x100); sprintf(this+9, fmt, ...);
 // byte +0x8 = strlen(this+9); +0x108 = strlen + 1 (Network.md §CPacket notes).
 //
 // CPacket (part 2) — vtable 0x48d81c, base CRefItem 0x477800, size 0x10c (Network.md §CPacket; _layouts.json "CPacket").
-// Payload +0x8 is a Uint8Array(256); `this + 0xc` is field_0x8.subarray(4).
+// Payload +0x8 is a Uint8Array(256); `this + 0xc` is payload (+0x8).subarray(4).
 // <imports>
 import { lo16s } from "../runtime/mem.js";
 import { CRefItem, setClass } from "./classes.ts";

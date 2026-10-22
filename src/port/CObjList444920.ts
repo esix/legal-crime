@@ -1,5 +1,5 @@
 // CObjList444920 — CList wrapper with its own method family, size 0x10, no vtable (CApp.md §8).
-// The CList is field_0x0 (composition per X5). Instances: CApp+0x10824, obj(sub_417860)+0xfc,
+// The CList is items (+0x0) (composition per X5). Instances: CApp+0x10824, obj(sub_417860)+0xfc,
 // obj(sub_424360)+0x480.
 // <imports>
 import { G } from "../runtime/globals.js";
@@ -109,7 +109,7 @@ export class CObjList444920 {
     }
 
     // Original: sub_4449f0 at 0x4449f0
-    // X5 choice: wrapper-typed (uses ecx.field_0x0 for the CList). Every caller passes a CObjList444920 (CJoinGameScreen
+    // X5 choice: wrapper-typed (uses ecx.items (+0x0) for the CList). Every caller passes a CObjList444920 (CJoinGameScreen
     // +0xfc / CNewGameScreen +0x480): 0x418489, 0x42590f.
     // __fastcall (ecx = CObjList444920), plain ret. Pops the first item (CList mode 4 + sub_41f670) and deletes it.
     // Returns the eax of the last call made.
@@ -127,7 +127,7 @@ export class CObjList444920 {
     }
 
     // Original: sub_444aa0 at 0x444aa0
-    // X5 choice: wrapper-typed (uses ecx.field_0x0 for the CList). Every caller passes a CObjList444920 (CJoinGameScreen
+    // X5 choice: wrapper-typed (uses ecx.items (+0x0) for the CList). Every caller passes a CObjList444920 (CJoinGameScreen
     // +0xfc / CNewGameScreen +0x480): 0x418845 (+0xfc), 0x4262d0 (+0x480).
     // __thiscall (ecx = CObjList444920), 1 stack slot (ret 4): s0 = CPacket (ownership passes to this function).
     // For a type-7 packet, parses it with sub_443550 and requires id >= 1; then walks the list: a type-7 packet
@@ -244,7 +244,7 @@ export class CObjList444920 {
     }
 
     // Original: sub_444c20 at 0x444c20
-    // X5 choice: wrapper-typed (uses ecx.field_0x0 for the CList). Every caller passes a CObjList444920 (CJoinGameScreen
+    // X5 choice: wrapper-typed (uses ecx.items (+0x0) for the CList). Every caller passes a CObjList444920 (CJoinGameScreen
     // +0xfc / CNewGameScreen +0x480): 0x424c9b (+0x480).
     // __fastcall (ecx = CObjList444920), plain ret. Returns 0 if the list count (low word, signed) is < 1;
     // otherwise 1 if every item's sub_4190e0 low word is nonzero, else 0.

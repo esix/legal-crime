@@ -19,7 +19,7 @@ export class CCommand_483dc0 extends CCommand_Id23 {
     // Original: sub_428d62 at 0x428d62
     // vtable slot +0x88; fastcall (ecx = this), plain `ret` at every exit, no stack slots. Returns the eax of the
     // last call on each path. Control flow follows the asm block addresses (pc = next block).
-    // [ebp-0x14] / [ebp-0x10] / [ebp-4] / [ebp-8] = &this->field_0x28 / &this->field_0x2c (re-read at each use).
+    // [ebp-0x14] / [ebp-0x10] / [ebp-4] / [ebp-8] = &this->actor (+0x28) / &this->destination (+0x2c) (re-read at each use).
     finishCommand(): any {
       this.resetPositionHistory();                        // 0x428d6b..0x428d6d: ecx = ebx; call sub_427910
       let pc: any;
@@ -171,7 +171,7 @@ export class CCommand_483dc0 extends CCommand_Id23 {
             }
             const nextRound = new CPtr();   // [ebp-0x5c] stack CPtr
             nextRound.clearValue();               // 0x429048..0x42904b: lea ecx, [ebp-0x5c]; call sub_4208f0
-            // 0x429050..0x42905a: eax = [[ebp-8]] (actor; [ebp-8] = &this->field_0x28 @0x428fe6/0x428fed); push eax;
+            // 0x429050..0x42905a: eax = [[ebp-8]] (actor; [ebp-8] = &this->actor (+0x28) @0x428fe6/0x428fed); push eax;
             // ecx = eax; call [vt+0x12c] (GetHost, CCharacter sub_424120, no stack slot); 0x429060..0x429064: ecx = eax;
             // call [vt+0x84] (detach). As at 0x428e80: the actor push @0x429055 is the stack arg of the host's +0x84
             // (sub_439350 / sub_424060, both `ret 4`).
@@ -258,7 +258,7 @@ export class CCommand_483dc0 extends CCommand_Id23 {
 
     // Original: sub_429146 at 0x429146
     // non-virtual thiscall (ecx = this), plain `ret`, no stack slots. Scans the area's cells starting at
-    // this->field_0x64 for an object whose kind (vt+0) is 0, owned by the actor's owner (vt+0x78), and whose
+    // this->blockScanIndex (+0x64) for an object whose kind (vt+0) is 0, owned by the actor's owner (vt+0x78), and whose
     // vt+0x194 row of the table at 0x4817f4 (stride 0x30) is non-zero. Returns that object or 0.
     /** Scans block cells from the scan index for the next owned business with income; returns it or 0. */
     findNextIncomeBusinessInBlock(): any {
@@ -277,9 +277,9 @@ export class CCommand_483dc0 extends CCommand_Id23 {
       // 0x429171..0x429179: mov cx, word [ebp-0x12]; sub ecx, [ebp-0x14]; inc ecx; movsx ecx, cx
       const height = lo16s((((hi16s(rectY) - rectY) | 0) + 1) | 0);
       const cellCount = Math.imul(width, height);  // 0x42917c..0x42917e: imul ecx (low 32 bits); [ebp-0xc] = eax
-      // 0x429181..0x429184: esi = this + 0x64 (field_0x64)
+      // 0x429181..0x429184: esi = this + 0x64 (blockScanIndex (+0x64))
       const rowLen = lo16s(widthRaw);                // 0x429187..0x42918a: movsx ecx, bx; [ebp-8] = ecx
-      // 0x42918d..0x429190: edi = this + 8 (field_0x8)
+      // 0x42918d..0x429190: edi = this + 8 (world (+0x8))
       for (;;) {
         // 0x429193..0x429199: movsx ecx, word [esi]; cmp ecx, [ebp-0xc]; jl 0x4291a4 (signed)
         if (!(this.blockScanIndex < cellCount)) {
@@ -332,7 +332,7 @@ export class CCommand_483dc0 extends CCommand_Id23 {
       if (!obj) {                             // 0x429254..0x429256: test ebx, ebx; jne 0x429262
         return best;                         // 0x429258: mov eax, [ebp-8]
       }
-      // 0x429262..0x429265: esi = this + 0x28 (field_0x28, re-read at each use)
+      // 0x429262..0x429265: esi = this + 0x28 (actor (+0x28), re-read at each use)
       do {
         // 0x429268..0x42926c: ecx = ebx; call [vt+0x78]; 0x42926f: push eax
         const objOwner = obj.getOwner();

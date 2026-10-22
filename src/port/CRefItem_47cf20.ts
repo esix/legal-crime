@@ -1,5 +1,5 @@
 // CRefItem_47cf20 — vtable 0x47cf20, size 0x18, CBlockBase occupant record (docs/specs/structs/WorldScheduler.md §P).
-// Base CRefItem; field_0x10 = embedded CPtr (nested { field_0x0 }, decision X3).
+// Base CRefItem; timeStamp (+0x10) = embedded CPtr (nested { field_0x0 }, decision X3).
 // <imports>
 import { CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";

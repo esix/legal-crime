@@ -15,9 +15,9 @@ export class CCommand_Id23 extends CCommandEx {
     onTimerEvent(eventCode: any): any {
       if (((eventCode << 16) >> 16) === 1) {       // 0x42850a..0x42850f: cmp word [ebp+8], 1; jne 0x4286a5
         // 0x428515..0x428524: eax = [esi+0x14]; push dword [eax] (int16 element, argument-widening read);
-        //                     [ebp-0xc] = &esi->field_0x8; ecx = [esi+8] (world); call [vt+0x4]
+        //                     [ebp-0xc] = &esi->world (+0x8); ecx = [esi+8] (world); call [vt+0x4]
         this.actor = this.world.getObjectById(this.actorIds[0]);   // 0x428527..0x42852a: mov [esi+0x28], eax
-        // 0x42852c..0x42853b: eax = [esi+0x18]; push dword [eax]; [ebp-8] = &esi->field_0x28; ecx = world; call [vt+0x4]
+        // 0x42852c..0x42853b: eax = [esi+0x18]; push dword [eax]; [ebp-8] = &esi->actor (+0x28); ecx = world; call [vt+0x4]
         this.destination = this.world.getObjectById(this.targetIds[0]);   // 0x42853e: mov [esi+0x2c], eax
         this.actionMode = this.params[0] | 0; // 0x428541..0x428546: eax = [esi+0x1c]; eax = [eax]; mov [esi+0x5c], eax
         if (!this.actor) {                // 0x428549..0x42854f: eax = [ebp-8]; cmp dword [eax], 0; je 0x42858e
@@ -28,7 +28,7 @@ export class CCommand_Id23 extends CCommandEx {
         }
         // 0x428557..0x42855c: ecx = [[ebp-0xc]] (world); call sub_414da0
         if (this.world.isCommandRelayEnabled() === 0) { // 0x428561..0x428563: test eax, eax; jne 0x42859b
-          // 0x428565..0x42856c: ecx = [[ebp-8]] (field_0x28); call [vt+0x12c]
+          // 0x428565..0x42856c: ecx = [[ebp-8]] (actor (+0x28)); call [vt+0x12c]
           const ebx = this.actor.getHostObject();   // 0x428572: mov ebx, eax
           if (ebx) {                          // 0x428574..0x428576: test ebx, ebx; je 0x42859b
             // 0x428578..0x42857c: ecx = ebx; call [vt+0x0]
@@ -62,7 +62,7 @@ export class CCommand_Id23 extends CCommandEx {
           ebx.cancelCommand();              // 0x428602..0x428606: ecx = ebx; call [vt+0x7c]
           this.resumeStepPending = 1;                 // 0x428609: mov dword [esi+0x58], 1
         }
-        // 0x428610..0x42861b: push esi; [ebp-4] = &esi->field_0x28; ecx = [esi+0x28]; call [vt+0x9c]
+        // 0x428610..0x42861b: push esi; [ebp-4] = &esi->actor (+0x28); ecx = [esi+0x28]; call [vt+0x9c]
         this.actor.setCurrentCommand(this);
         const mode = this.actionMode;         // 0x428621: mov ebx, [esi+0x5c]
         if (!ugt(mode, 4)) {                 // 0x428624..0x428627: cmp ebx, 4; ja 0x4286a5 (unsigned)
@@ -167,8 +167,8 @@ export class CCommand_Id23 extends CCommandEx {
     }
 
     // Original: sub_4298b0 at 0x4298b0
-    // __thiscall (ecx = this, a CCommandEx-derived object; field_0x54 is a CPtr), ret 4: s0 = out CPtr.
-    // *out = this->field_0x54; returns out.
+    // __thiscall (ecx = this, a CCommandEx-derived object; moveStartTime (+0x54) is a CPtr), ret 4: s0 = out CPtr.
+    // *out = this->moveStartTime (+0x54); returns out.
     /** Copies the command's timestamp CPtr (+0x54) into outTime and returns it. */
     getTimestamp(outTime: any): any {
         const time = this.moveStartTime.value;              // 0x4298b7..0x4298ba: mov eax, [eax+0x54] (CPtr dword)

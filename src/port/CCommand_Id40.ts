@@ -2,8 +2,8 @@
 // (ControlsCommands.md §3.9). No own fields (size 0x60 = CCommand_Id23). Execute (+0x2c) is the inherited
 // sub_428500; its own slot +0x88 (sub_42f6e0) reads only +0x28 (actor) and +0x2c (target).
 // sub_42f6e0 notes:
-// [ebp-0x10] = &this->field_0x28 and [ebp-0x8] / [ebp-0x4] = &this->field_0x2c / &this->field_0x28: only
-// dereferenced (field_0x28 = actor, field_0x2c = target below). Locals: [ebp-0x314] float (distance out-param),
+// [ebp-0x10] = &this->actor (+0x28) and [ebp-0x8] / [ebp-0x4] = &this->destination (+0x2c) / &this->actor (+0x28): only
+// dereferenced (actor (+0x28) = actor, destination (+0x2c) = target below). Locals: [ebp-0x314] float (distance out-param),
 // [ebp-0x110], [ebp-0x210], [ebp-0x310] char[0x100] sprintf buffers.
 // Virtual slot targets used (stack slots per _abi.json):
 //   actor (CCharacter 0x485320 / CCadillac 0x48563c): +0x54 sub_4387a2 (0), +0x78 sub_402950 (0),

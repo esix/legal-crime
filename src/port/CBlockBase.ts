@@ -1,6 +1,6 @@
 // CBlockBase — vtable 0x47caa8, base CStaticObject, size 0x64 (StaticBuildings.md "CBlockBase").
-// Own fields: field_0x44 (i32: lo16 = min x, hi16 = max x), field_0x48 (i32: lo16 = min y, hi16 = max y),
-// field_0x4c = embedded CObList_Block (vtable 0x47ca98, CList at +0x4), field_0x60 = embedded CPtr { field_0x0 }.
+// Own fields: cellRangeX (+0x44) (i32: lo16 = min x, hi16 = max x), cellRangeY (+0x48) (i32: lo16 = min y, hi16 = max y),
+// collectorRecords (+0x4c) = embedded CObList_Block (vtable 0x47ca98, CList at +0x4), favourCooldownUntil (+0x60) = embedded CPtr { field_0x0 }.
 // Strict port of: sub_41fba0, sub_41fc15, sub_41fd70, sub_41fda0, sub_41fe20, sub_41fe80, sub_41fef0,
 // sub_41ff60, sub_420112, sub_420150, sub_420960, sub_420970, sub_420980, sub_420990, sub_4209a0,
 // sub_4209c0, sub_4209d0, sub_4209f0, sub_420a00, sub_420b30.
@@ -300,7 +300,7 @@ export class CBlockBase extends CStaticObject {
     }
 
     // Original: sub_420112 at 0x420112
-    // vtable slot +0x18c. __thiscall (ecx = this), plain `ret` (0x42014e). Returns 1 if this->field_0x60 <= now (unsigned).
+    // vtable slot +0x18c. __thiscall (ecx = this), plain `ret` (0x42014e). Returns 1 if this->favourCooldownUntil (+0x60) <= now (unsigned).
     /** True when the block's game-time deadline (+0x60) has passed. */
     isBlockTimerExpired(): any {
       const nowBuf = new CPtr();     // [ebp-0x4] stack CPtr (decision X2 / X3)
@@ -420,7 +420,7 @@ export class CBlockBase extends CStaticObject {
     }
 
     // Original: sub_4209a0 at 0x4209a0
-    // vtable slot +0x74. __thiscall (ecx = this), 1 stack slot (ret 4 @0x4209b3). this->field_0x14 = s0.
+    // vtable slot +0x74. __thiscall (ecx = this), 1 stack slot (ret 4 @0x4209b3). this->owner (+0x14) = s0.
     setOwner(owner: any): any {
       this.owner = owner;                 // 0x4209aa..0x4209ad: ecx = [ebp-4]; mov dword [ecx+0x14], eax (ptr field)
       return owner;                             // 0x4209b0..0x4209b3: eax = s0; ret 4
@@ -496,7 +496,7 @@ export class CBlockBase extends CStaticObject {
 
     // Original: sub_420b30 at 0x420b30
     // Ctor (world, packedPos). __thiscall (ecx = this), 2 stack slots (ret 8 @0x420b6a).
-    // Does not initialise field_0x44 / field_0x48 (StaticBuildings.md; set by the CCityBlock ctor sub_420312).
+    // Does not initialise cellRangeX (+0x44) / cellRangeY (+0x48) (StaticBuildings.md; set by the CCityBlock ctor sub_420312).
     /** Constructor (CBlockBase). */
     initBlockBase(world: any, packedPos: any): any {
       // 0x420b37..0x420b3f: push dword [ebp+0xc]; push dword [ebp+8]; ecx = ebx; call sub_4027e0 (CStaticObject ctor, ret 8)

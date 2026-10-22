@@ -18,7 +18,7 @@ export class CCommand_Id27 extends CCommand {
         const player = this.getIssuingPlayer();    // 0x428914..0x42891b: ecx = ebx; call [vt+0x78] (GetPlayer); esi = eax
         // 0x42891d..0x42892c: push dword [[ebx+0x18]] (argument-widening read of int16 element [0]: the 2-byte
         // buffer is read as a dword; world vt+4 = sub_43ab22 reads `word [ebp+8]`, decision X1);
-        // lea ecx,[ebx+8]; [ebp-4] = ecx (&this->field_0x8, only dereferenced below); ecx = [ecx]; call [vt+4]
+        // lea ecx,[ebx+8]; [ebp-4] = ecx (&this->world (+0x8), only dereferenced below); ecx = [ecx]; call [vt+4]
         const building = this.world.getObjectById(this.targetIds[0]);   // 0x42892f: [ebp-8] = eax
         // 0x428932..0x42893b: push 0xf4240 (1000000); ecx = esi; call [vt+0x70] (CPlayer sub_430951, ret 4)
         if (player.canAfford(0xf4240)) {  // 0x42893e..0x428940: test eax, eax; je 0x428981

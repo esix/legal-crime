@@ -1,5 +1,5 @@
 // CAppSub10834 — embedded struct at CApp+0x10834, size 0x10, no vtable (CApp.md §9).
-// Holds a CList (field_0x0, composition per X5) of CRefItem_491440 records (new(0x24) + sub_464160): a message
+// Holds a CList (entries (+0x0), composition per X5) of CRefItem_491440 records (new(0x24) + sub_464160): a message
 // history used for duplicate detection (sub_464280) and expired after 0x927c0 ms (sub_464307).
 // <imports>
 import { initLayout } from "../runtime/layouts.js";

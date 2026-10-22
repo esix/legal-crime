@@ -5,7 +5,7 @@
 //
 // Layout note: _layouts.json makes +0x24 one char[0x3c] block (+0x24..+0x5f), but the original also accesses the
 // dwords +0x58 (sub_444860, sub_4448c0, sub_444d50, sub_444d70) and +0x5c (sub_444860) inside that range. Those
-// dword accesses are ported as rd32/wr32 on field_0x24 at offsets 0x34 / 0x38, so they alias the bytes
+// dword accesses are ported as rd32/wr32 on infoText (+0x24) at offsets 0x34 / 0x38, so they alias the bytes
 // exactly as in the original. UNVERIFIED: spec gap reported (the string at +0x24 is copied with a length taken
 // from the packet, so its real capacity is not determinable from sub_443271).
 // <imports>

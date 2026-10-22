@@ -1,7 +1,7 @@
 // CCityBlock — vtable 0x47cf28, base CBlockBase, size 0x68.
-// field_0x64 = int16 block type (index into the static block table 0x47c830, stride 0x10);
-// field_0x66 = int16 (only written, = 0). Inherited CBlockBase: field_0x44 / field_0x48 are int32
-// containers of two int16 halves (overlap groups A/B), field_0x4c = CObList_Block, field_0x60 = CPtr.
+// blockType (+0x64) = int16 block type (index into the static block table 0x47c830, stride 0x10);
+// reserved66 (+0x66) = int16 (only written, = 0). Inherited CBlockBase: cellRangeX (+0x44) / cellRangeY (+0x48) are int32
+// containers of two int16 halves (overlap groups A/B), collectorRecords (+0x4c) = CObList_Block, favourCooldownUntil (+0x60) = CPtr.
 // Static tables read here are all read-only (_globals.json mutable: false) → ro_* image reads:
 //   0x4796c0 / 0x4796c4 / 0x4796d8 (business pool, stride 0x30), 0x47c830 / 0x47c832 (word w/h),
 //   0x47c834 / 0x47c838 (dword), 0x47c83c (ptr → row-pointer array, file fixup) — stride 0x10.
@@ -166,7 +166,7 @@ export function initCityBlock(block: any, world: any, packedPos: any, blockType:
 export class CCityBlock extends CBlockBase {
     // Original: sub_420790 at 0x420790
     // Slot +0x174. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = packed cell {int16 x (lo), int16 y (hi)}.
-    // eax = (x - field_0x44) * h + data_47c834[type] + h - (y - field_0x48) + 0xffff (sprite index of the cell).
+    // eax = (x - cellRangeX (+0x44)) * h + data_47c834[type] + h - (y - cellRangeY (+0x48)) + 0xffff (sprite index of the cell).
     getCellSpriteIndex(packedCell: any): any {
         // 0x420797: mov ax, word [ebp+8]
         // UNVERIFIED: the upper half of eax is the caller's stale eax; the port uses 0. Only the low 16 bits
@@ -196,7 +196,7 @@ export class CCityBlock extends CBlockBase {
     }
 
     // Original: sub_420bf0 at 0x420bf0
-    // Slot +0x190. __thiscall (ecx = this), plain ret. Returns the block type (field_0x64).
+    // Slot +0x190. __thiscall (ecx = this), plain ret. Returns the block type (blockType (+0x64)).
     getBlockType(): any {
         // 0x420bf7..0x420bfa: mov eax, [ebp-4]; mov ax, word [eax+0x64]; ret
         // UNVERIFIED: only ax is loaded; the upper 16 bits of the returned eax are the high half of the
@@ -210,12 +210,12 @@ export class CCityBlock extends CBlockBase {
     // (sub_43b187(0xa1)) until one matches and has pool dword +0x4 == 0; returns its index (sign-extended).
     /** Draws random business-pool entries until one matches the district/size keys and is free. */
     pickRandomBusinessType(districtKey: any, sizeKey: any): any {
-        // 0x4202a9: mov [ebp-8], ecx (this; only used for &this->field_0x8 below)
+        // 0x4202a9: mov [ebp-8], ecx (this; only used for &this->world (+0x8) below)
         let found: any = 0;                        // 0x4202ac: xor esi, esi
         let result: any;                            // edi: written at 0x420303 before the only return path reads it
         // 0x4202ae: je 0x4202bb — always taken (ZF=1 from the xor), so the 0x4202b0 return is reached
         // only from the loop exit at 0x420310 (the abi edi read on the fall-through path is dead).
-        // 0x4202bb..0x4202c1: ecx = [ebp-8] + 8; mov [ebp-4], ecx (&this->field_0x8; only used to load the
+        // 0x4202bb..0x4202c1: ecx = [ebp-8] + 8; mov [ebp-4], ecx (&this->world (+0x8); only used to load the
         // world into ecx before sub_43b187, which does not read ecx)
         do {
             // 0x4202c4..0x4202ce: push 0xa1; mov ecx, [ebp-4]; mov ecx, [ecx] (world; not read by sub_43b187); call sub_43b187

@@ -1,7 +1,7 @@
 // CRefItem_48e48c — vtable 0x48e48c, size 0xcc (docs/specs/structs/Network.md §CRefItem_48e48c).
-// Base CRefItem (tag 0). field_0x8 = char[0x26] (Int8Array), field_0x59 = char[0x50] (Int8Array), int32 +0xac/+0xb0/
-// +0xb4/+0xb8, field_0xbc = embedded SOCKADDR_IN: +0xbe = field_0xbc.field_0x2 (sin_port),
-// +0xc0 = field_0xbc.field_0x4 (sin_addr).
+// Base CRefItem (tag 0). nameText (+0x8) = char[0x26] (Int8Array), commentText (+0x59) = char[0x50] (Int8Array), int32 +0xac/+0xb0/
+// +0xb4/+0xb8, address (+0xbc) = embedded SOCKADDR_IN: +0xbe = address (+0xbc).field_0x2 (sin_port),
+// +0xc0 = address (+0xbc).tag (+0x4) (sin_addr).
 // sub_436d30 / sub_436d50 / sub_436d70 are shared accessors (Network.md open question 6): typed callers pass a
 // CRefItem_48e48c (0x45f00d.., in sub_45efb3); the untyped callers in sub_434720 are ported against the same layout.
 // WSOCK32 imports are called by their import names (crt-library.md import table): thunk 0x472c68 = #52 gethostbyname,

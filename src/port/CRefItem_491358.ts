@@ -1,6 +1,6 @@
 // CRefItem_491358 — vtable 0x491358, size 0x10, base CRefItem.
 // List item built by sub_4629a6 (operator new(0x10) at 0x462acd + ctor sub_462960) for each player found in
-// world list 2; field_0x8 = that player object (its vtable +0x74 is called by sub_462990), field_0xc = int32 flag.
+// world list 2; player (+0x8) = that player object (its vtable +0x74 is called by sub_462990), checked (+0xc) = int32 flag.
 // <imports>
 import { CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";

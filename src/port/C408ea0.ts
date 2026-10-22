@@ -43,7 +43,7 @@ export class C408ea0 {
       // 0x408ec8: jmp 0x408eda (loop first). edx is kept as a byte offset from this+0x28.
       let slotOff: any = 0;
       do {
-        // 0x408eda..0x408ede: eax = edx - ecx (byte offset k); mov dword [eax+ebx+0x14], 0x0 → field_0x14[k/4]
+        // 0x408eda..0x408ede: eax = edx - ecx (byte offset k); mov dword [eax+ebx+0x14], 0x0 → slotAnimFrames (+0x14)[k/4]
         this.slotAnimFrames[slotOff >> 2] = 0;
         this.slotAnimIds[slotOff >> 2] = -1;                    // 0x408ee6: mov dword [edx], 0xffffffff
         slotOff = slotOff + 4;                                    // 0x408eec: add edx, 0x4
@@ -203,7 +203,7 @@ export class C408ea0 {
         blitRect.field_0x4 = Math.imul(esi.hoveredButton, 0x2a);  // 0x40915c..0x409161: ecx = [eax]; imul ecx, ecx, 0x2a; mov [ebp-0x2c], ecx
         blitRect.field_0x8 = 0x11b;                         // 0x409164: mov dword [ebp-0x28], 0x11b
         blitRect.field_0xc = (blitRect.field_0x4 + 0x2a) | 0; // 0x40916b..0x409171: ecx = [ebp-0x2c] + 0x2a; mov [ebp-0x24], ecx
-        // 0x409174: lea edi, [esi+0x4]; 0x409177: mov [ebp-0x18], eax (&this->field_0xc). Both are re-read per pass.
+        // 0x409174: lea edi, [esi+0x4]; 0x409177: mov [ebp-0x18], eax (&this->hoveredButton (+0xc)). Both are re-read per pass.
         for (;;) {
           // 0x40917a..0x40919c: push 0x1; push &rect; push dword [edi] (this+0x4); ecx = dword [[ebp-0x18]];
           //                     push dword [8*ecx + 0x47698c]; push dword [0x4769b4]; push [ebp-0x20];
@@ -235,7 +235,7 @@ export class C408ea0 {
             // 0x40920d..0x40921a: call sub_408b87; mov ecx, 0x1a; cdq; idiv ecx; mov esi, edx (signed remainder)
             esi = ((readTickCount() | 0) % 0x1a) | 0;           // `| 0` folds a JS -0 remainder to 0 (edx is an int32)
             let inUse: any = 0;                                  // 0x40921c: xor edi, edi
-            let j: any = 0;                                // 0x40921e: mov ebx, [ebp-0x14] (index into field_0x28)
+            let j: any = 0;                                // 0x40921e: mov ebx, [ebp-0x14] (index into slotAnimIds (+0x28))
             do {
               // 0x409221..0x409225: ecx = [ebx]; cmp ecx, esi; jne 0x40922c
               if (animIds[j] === esi) {

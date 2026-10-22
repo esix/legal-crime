@@ -4,10 +4,10 @@
 // sub_42f1b0, sub_42f1d3, sub_42f220, sub_42f270, sub_42f370, sub_42f3c2, sub_42f475, sub_42f494, sub_42f4e0,
 // sub_42f540, sub_42fd30.
 //
-// Layout used (_layouts.json "CCadillac" + bases): field_0xfc = Array(4) of passenger pointers (own field,
-// Mobiles.md §6); inherited field_0x8 world, field_0x14 owner player, field_0x28 host, field_0x2c packed x | y<<16
-// (G1: lo16s = x, hi16s = y), field_0x34 int16 countdown, field_0x38 int32 frame, field_0xb0 int32 unit type,
-// field_0xbc int32 action state.
+// Layout used (_layouts.json "CCadillac" + bases): passengers (+0xfc) = Array(4) of passenger pointers (own field,
+// Mobiles.md §6); inherited world (+0x8) world, owner (+0x14) owner player, hostObject (+0x28) host, mobileCellPos (+0x2c) packed x | y<<16
+// (G1: lo16s = x, hi16s = y), stepCountdown (+0x34) int16 countdown, animFrame (+0x38) int32 frame, unitType (+0xb0) int32 unit type,
+// actionState (+0xbc) int32 action state.
 // Read-only image data (_globals.json mutable:false): hotkey chars 0x4842d4 / 0x4842dd (int8), command-panel
 // dword tables 0x4842e4 / 0x4844b8 (indexed by unit type). Mutable: 0x4a1368 / 0x4a138c (string pointers set by
 // the CCharacter ctor), 0x4a0cc0 (CStringTable instance).
@@ -15,7 +15,7 @@
 //   0x4852d8 (sub_42f0e0, index = (int16)s0, 10) = [42f131 42f131 42f131 42f131 42f131 42f131 42f131 42f131 42f131
 //            42f10a]
 //   0x485300 (sub_42f494, index = (int16)vt[0x158](), 4) = [42f4cf 42f4cf 42f4cf 42f4cf]
-//   0x485310 (sub_42f540, index = field_0xbc - 1, 4) = [42f625 42f5f5 42f5c4 42f595]
+//   0x485310 (sub_42f540, index = actionState (+0xbc) - 1, 4) = [42f625 42f5f5 42f5c4 42f595]
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_i8, ro_u32 } from "../runtime/image.js";
@@ -186,7 +186,7 @@ export class CCadillac extends CCharacter {
     // vtable slot +0xc0 (command at cell); thiscall (this, s0 = command id, s1 = packed cell x | y<<16), ret 8.
     // Returns vt[0x1c0]'s result, or sub_43b297's result when a CCommand_Id23 was queued.
     issueCommandAtCell(commandId: any, cellPos: any): any {
-      // 0x42f141..0x42f14c: push [ebp+0xc]; [ebp-4] = &ebx->field_0x8; ecx = [ebx+8]; call sub_43ab00 (ret 4)
+      // 0x42f141..0x42f14c: push [ebp+0xc]; [ebp-4] = &ebx->world (+0x8); ecx = [ebx+8]; call sub_43ab00 (ret 4)
       const objectId = this.world.getCellObjectId(cellPos);
       // 0x42f151..0x42f159: push eax; ecx = [ebx+8]; call [vt+4]; 0x42f15c: mov edi, eax
       const w = this.world;
@@ -347,7 +347,7 @@ export class CCadillac extends CCharacter {
       // last two forward the dword slot (push dword [ebp+8] @0x42380c / @0x42bc11) to sub_438710, which reads it as a
       // word only (mov si, word [ebp+8] @0x438717). -(int16)s0 is passed.
       const delta = (-lo16s(amount)) | 0;
-      // 0x42f383..0x42f389: [ebp-0xc] = &esi->field_0xfc
+      // 0x42f383..0x42f389: [ebp-0xc] = &esi->passengers (+0xfc)
       // 0x42f37b, 0x42f3b1..0x42f3b7: for (bx = 0; bx < 4 (jb); bx++)
       for (let slot: any = 0; ult(slot, 0x4); slot = (slot + 1) & 0xffff) {
         // 0x42f38c..0x42f39e: movsx ecx, bx; shl ecx, 2; edx = [ecx+esi+0xfc]; test edx, edx; [ebp-4] = edx; je 0x42f3b1
@@ -406,8 +406,8 @@ export class CCadillac extends CCharacter {
     }
 
     // Original: sub_42f494 at 0x42f494..0x42f4d9
-    // vtable slot +0x150 (tick); thiscall (this, s0, s1 both unread), ret 8. Decrements the countdown field_0x34 by 3
-    // (clamped at 0), then returns vt[0x158]'s eax; if its low word is 0..3 the frame field_0x38 is reset first.
+    // vtable slot +0x150 (tick); thiscall (this, s0, s1 both unread), ret 8. Decrements the countdown stepCountdown (+0x34) by 3
+    // (clamped at 0), then returns vt[0x158]'s eax; if its low word is 0..3 the frame animFrame (+0x38) is reset first.
     advanceAnimation(tileSet: any, force: any): any {
       // 0x42f49b: lea eax, [esi+0x34]; 0x42f49e: xor ecx, ecx
       if (this.stepCountdown > 0) {               // 0x42f4a0..0x42f4a3: cmp word [eax], cx; jle 0x42f4b4 (signed)
@@ -479,7 +479,7 @@ export class CCadillac extends CCharacter {
         // 0x42f58e: jmp dword [4*ebx + 0x485310]
         const tgt = ro_u32(0x485310 + 4 * stateIdx);
         switch (tgt) {
-          case 0x42f595: {                    // ---- 0x42f595 ---- table entry 3 (field_0xbc == 4)
+          case 0x42f595: {                    // ---- 0x42f595 ---- table entry 3 (actionState (+0xbc) == 4)
             outDx.set((offX + -0xc) | 0);     // 0x42f595..0x42f59b: eax = [ebp-0x20]; add eax, -0xc; mov [edi], eax
             outDy.set(offY);                  // 0x42f59d..0x42f5a3: eax = [ebp-0x1c]; mov [ecx], eax
             // 0x42f5a5..0x42f5b3: cmp dword [ebp+0x10], 0; jne 0x42f69e; cmp dword [ebp-0x20], 0xa; jle 0x42f69e
@@ -489,7 +489,7 @@ export class CCadillac extends CCharacter {
             }
             return offY;                    // 0x42f69e..0x42f6a4: ret 0xc (eax = [ebp-0x1c] from 0x42f59d)
           }
-          case 0x42f5c4: {                    // ---- 0x42f5c4 ---- table entry 2 (field_0xbc == 3)
+          case 0x42f5c4: {                    // ---- 0x42f5c4 ---- table entry 2 (actionState (+0xbc) == 3)
             outDx.set((offX + 0xb) | 0);      // 0x42f5c4..0x42f5ca: eax = [ebp-0x20]; add eax, 0xb; mov [edi], eax
             const negY = (-offY) | 0;        // 0x42f5cc..0x42f5cf: eax = [ebp-0x1c]; neg eax
             outDy.set(negY);                     // 0x42f5d4: mov [ecx], eax
@@ -500,7 +500,7 @@ export class CCadillac extends CCharacter {
             }
             return negY;                       // 0x42f69e..0x42f6a4: ret 0xc (eax = -[ebp-0x1c])
           }
-          case 0x42f5f5: {                    // ---- 0x42f5f5 ---- table entry 1 (field_0xbc == 2)
+          case 0x42f5f5: {                    // ---- 0x42f5f5 ---- table entry 1 (actionState (+0xbc) == 2)
             // 0x42f5f5..0x42f5fd: eax = [ebp-0x20]; add eax, 0xc; neg eax; mov [edi], eax
             outDx.set((-((offX + 0xc) | 0)) | 0);
             const negY = (-offY) | 0;        // 0x42f5ff..0x42f602: eax = [ebp-0x1c]; neg eax
@@ -512,7 +512,7 @@ export class CCadillac extends CCharacter {
             }
             return negY;                       // 0x42f69e..0x42f6a4: ret 0xc (eax = -[ebp-0x1c])
           }
-          case 0x42f625: {                    // ---- 0x42f625 ---- table entry 0 (field_0xbc == 1)
+          case 0x42f625: {                    // ---- 0x42f625 ---- table entry 0 (actionState (+0xbc) == 1)
             outDx.set((0xb - offX) | 0);      // 0x42f625..0x42f62d: mov ecx, 0xb; sub ecx, [ebp-0x20]; mov [edi], ecx
             outDy.set(offY);                  // 0x42f632: mov [ecx], eax (eax = [ebp-0x1c] since 0x42f579)
             // 0x42f634..0x42f63e: cmp dword [ebp+0x10], 0; jne 0x42f69e; cmp dword [ebp-0x20], 0xa; jle 0x42f69e

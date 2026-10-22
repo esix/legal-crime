@@ -17,7 +17,7 @@ export class CAppStats {
 
     // Original: sub_43ddf0 at 0x43ddf0
     // __thiscall (ecx = this), 1 stack slot (ret 4). Returns dword [this + 4*k + 0x1f04] (no bound check).
-    // The dword sequence at +0x1f04 is field_0x1f04, field_0x1f08, field_0x1f0c, field_0x1f10, field_0x1f14
+    // The dword sequence at +0x1f04 is playerCount (+0x1f04), sampleColumn (+0x1f08), samplesPerColumn (+0x1f0c), columnSamples (+0x1f10), lastSampleTick (+0x1f14)
     // (CApp.md §5.1). All callers (sub_43ccd0 @0x43d2c6, 0x43d4ff, 0x43d5fb, 0x43d6c5, 0x43d6d7, 0x43d98c,
     // 0x43db3c) push k = 0 or 1.
     /** Returns header counter k (0 = tracked player count, 1 = current sample column, ...). */
@@ -82,7 +82,7 @@ export class CAppStats {
     /** Clears all sample tables, players and names, resets counters and the sample timer. */
     resetStats(): any {
       let nameIdx: any = 0;                          // 0x460b3f: mov edi, esi (row index of the char[0x15] name table)
-      let playerIdx: any = 0;                        // 0x460b41..0x460b47: [ebp-4] = &esi.field_0x1a4[0] (index)
+      let playerIdx: any = 0;                        // 0x460b41..0x460b47: [ebp-4] = &esi.players (+0x1a4)[0] (index)
       let rowOff: any = 0;                          // 0x460b4a: xor ebx, ebx (row byte offset, step 0x7c)
       // 0x460b4c: jmp 0x460bba
       for (;;) {
@@ -128,7 +128,7 @@ export class CAppStats {
       }
       const playerList = world.getCategoryList(0x2); // 0x460c0a..0x460c14: push 2; mov ecx, [ebp+8]; call sub_43aef0; mov [ebp-0x4c], eax
       let playerObj: any;
-      // 0x460c17..0x460c23: ecx = &var_54.field_0x1f04 ([ebp-0x14]); cmp dword [ecx], 0
+      // 0x460c17..0x460c23: ecx = &var_54.playerCount (+0x1f04) ([ebp-0x14]); cmp dword [ecx], 0
       if (this.playerCount === 0) {      // 0x460c26: jne 0x460cce
         const phase = world.getSyncPhase();        // 0x460c2c..0x460c2f: mov ecx, [ebp+8]; call sub_414ba0
         if (((phase << 24) >> 24) < 0x2) {     // 0x460c34..0x460c36: cmp al, 2; jl 0x460d5e (signed byte)
@@ -142,7 +142,7 @@ export class CAppStats {
         playerObj = playerList.seek(0x4, 0x0); // 0x460c73..0x460c7c: push 0; push 4; mov ecx, [ebp-0x4c]; call [vt+0]
         // 0x460c7e..0x460c83: test eax, eax; mov [ebp-0x50], eax; je 0x460cce
         if (playerObj !== 0) {
-          // 0x460c85..0x460c8e: ebx = &var_54.field_0x1a4[0]; esi = &var_54.field_0x1f04
+          // 0x460c85..0x460c8e: ebx = &var_54.players (+0x1a4)[0]; esi = &var_54.playerCount (+0x1f04)
           do {
             // 0x460c91..0x460c96: mov ecx, [ebx]; cmp ecx, [ebp-0x50]; je 0x460cbc
             if (this.players[0] !== playerObj) {
@@ -166,7 +166,7 @@ export class CAppStats {
       if (this.sampleColumn > 0x1e) {     // 0x460cf4..0x460cfb: cmp dword [ecx+0x1f08], 0x1e; jle 0x460d26 (signed)
         if (this.playerCount > 0) {      // 0x460cfd..0x460d05: xor eax, eax; cmp [ecx+0x1f04], eax; jg 0x460d67
           // 0x460d67..0x460d91: [ebp-0x44] = this+0x1f4; [ebp-0x40] = this+0x1554; [ebp-0x3c] = this+0xba4;
-          //                     [ebp-0x38] = &this.field_0x1f04
+          //                     [ebp-0x38] = &this.playerCount (+0x1f04)
           let ebx: any = 0;                      // 0x460d94: mov ebx, eax (row byte offset, step 0x7c)
           do {
             const r = (ebx / 0x7c) | 0;     // row (ebx = r*0x7c)
@@ -199,7 +199,7 @@ export class CAppStats {
               edx = (edx + 4) | 0;          // 0x460e42: add edx, 4
             } while ((edx >>> 0) < 0x7c);   // 0x460e45..0x460e48: cmp edx, 0x7c; jb 0x460e27
             ebx = (ebx + 0x7c) | 0;         // 0x460e4a..0x460e4c: mov al, 0x7c (eax was 0); add ebx, eax
-            // 0x460e4e..0x460e58: eax = [ebp-0x38] -> field_0x1f04 * 0x7c; cmp eax, ebx; jg 0x460d96 (signed)
+            // 0x460e4e..0x460e58: eax = [ebp-0x38] -> playerCount (+0x1f04) * 0x7c; cmp eax, ebx; jg 0x460d96 (signed)
           } while (Math.imul(this.playerCount, 0x7c) > ebx);
           // 0x460e5e: jmp 0x460d07
         }
@@ -210,11 +210,11 @@ export class CAppStats {
       }
       // 0x460d26..0x460d31: xor ecx, ecx; cmp [eax+0x1f04], ecx; jg 0x460e63 (signed)
       if (this.playerCount > 0) {
-        // 0x460e63..0x460ead: [ebp-0x34] = &field_0x1f10; [ebp-0x30] = &field_0x1f08; [ebp-0x2c] = this+0x1f4;
-        //   [ebp-0x28] = this+0xba4; [ebp-0x24] = this+0x1554; [ebp-0x20] = &field_0x1f04;
-        //   [ebp-0x18] = &field_0x1a4[0]
+        // 0x460e63..0x460ead: [ebp-0x34] = &columnSamples (+0x1f10); [ebp-0x30] = &sampleColumn (+0x1f08); [ebp-0x2c] = this+0x1f4;
+        //   [ebp-0x28] = this+0xba4; [ebp-0x24] = this+0x1554; [ebp-0x20] = &playerCount (+0x1f04);
+        //   [ebp-0x18] = &players (+0x1a4)[0]
         let rowOff: any = 0;                     // 0x460ea2: mov [ebp-0x1c], ecx (row byte offset, step 0x7c)
-        let playerIdx: any = 0;                     // index into field_0x1a4 (pointer [ebp-0x18], step 4)
+        let playerIdx: any = 0;                     // index into players (+0x1a4) (pointer [ebp-0x18], step 4)
         do {
           const r = (rowOff / 0x7c) | 0;    // row (var_1c = r*0x7c)
           playerObj = playerList.seek(0x4, 0x0); // 0x460eb0..0x460eb9: push 0; push 4; mov ecx, [ebp-0x4c]; call [vt+0]
@@ -249,18 +249,18 @@ export class CAppStats {
           // 0x460ef7..0x460efd: mov eax, [ebp-0x34]; cmp dword [eax], 0; jne 0x460f3e
           if (this.columnSamples === 0) {
             let value: any = playerObj.getCash(); // 0x460eff..0x460f04: call [vt+0x60]
-            // 0x460f07..0x460f15: edx = var_1c + 4*field_0x1f08; mov [edx + this+0x1f4], eax
+            // 0x460f07..0x460f15: edx = var_1c + 4*sampleColumn (+0x1f08); mov [edx + this+0x1f4], eax
             this.cashHistory[r][this.sampleColumn] = value | 0;
             value = playerObj.getNetIncome(); // 0x460f18..0x460f1d: call [vt+0x64]
-            // 0x460f20..0x460f2b: edx = var_1c + 4*field_0x1f08; mov [edx + this+0xba4], eax
+            // 0x460f20..0x460f2b: edx = var_1c + 4*sampleColumn (+0x1f08); mov [edx + this+0xba4], eax
             this.incomeHistory[r][this.sampleColumn] = value | 0;
-            // 0x460f2e..0x460f39: mov eax, [ebp-0x48]; ecx = var_1c + 4*field_0x1f08; mov [ecx + this+0x1554], eax
+            // 0x460f2e..0x460f39: mov eax, [ebp-0x48]; ecx = var_1c + 4*sampleColumn (+0x1f08); mov [ecx + this+0x1554], eax
             this.unitCountHistory[r][this.sampleColumn] = unitCount;
             // 0x460f3c: jmp 0x460faf
           } else {
             let value: any = playerObj.getCash(); // 0x460f3e..0x460f43: call [vt+0x60]
             let edx: any = this.columnSamples;  // 0x460f46..0x460f49: mov ecx, [ebp-0x34]; mov edx, [ecx]
-            let col: any = this.sampleColumn;  // 0x460f4b..0x460f56: esi = var_1c + 4*[field_0x1f08] + this+0x1f4
+            let col: any = this.sampleColumn;  // 0x460f4b..0x460f56: esi = var_1c + 4*[sampleColumn (+0x1f08)] + this+0x1f4
             // 0x460f59..0x460f5f: mov [ebp-0xc], edx; imul edx, [esi]; add eax, edx
             value = (value + Math.imul(edx, this.cashHistory[r][col])) | 0;
             // 0x460f61..0x460f68: ecx = [ebp-0xc] + 1; cdq; idiv ecx; mov [esi], eax
@@ -282,7 +282,7 @@ export class CAppStats {
           // 0x460faf..0x460fb7: mov eax, 0x7c; add [ebp-0x1c], eax; add dword [ebp-0x18], 4
           rowOff = (rowOff + 0x7c) | 0;
           playerIdx = (playerIdx + 1) | 0;
-          // 0x460fbb..0x460fc6: eax = [field_0x1f04] * 0x7c; cmp eax, [ebp-0x1c]; jg 0x460eb0 (signed)
+          // 0x460fbb..0x460fc6: eax = [playerCount (+0x1f04)] * 0x7c; cmp eax, [ebp-0x1c]; jg 0x460eb0 (signed)
         } while (Math.imul(this.playerCount, 0x7c) > rowOff);
         // 0x460fcc: jmp 0x460d37
       }

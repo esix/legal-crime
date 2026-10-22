@@ -1,5 +1,5 @@
 // CRefItem_48e234 — vtable 0x48e234, size 0x108 (docs/specs/structs/Network.md §CRefItem_48e234).
-// Base CRefItem (tag 0); field_0x8 = embedded char[0x100] (Int8Array(256) per _layouts.json), filled from a
+// Base CRefItem (tag 0); nameText (+0x8) = embedded char[0x100] (Int8Array(256) per _layouts.json), filled from a
 // CBuffer256 record (type 0xb) by sub_43f5f0.
 // <imports>
 import { CRefItem, setClass } from "./classes.ts";

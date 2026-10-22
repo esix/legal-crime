@@ -18,7 +18,7 @@ export class CGameObject_Kind8 extends CGameObject {
       const gameTime = new CPtr();     // [ebp-0x8] stack CPtr (decision X2 / X3)
       // 0x436fb0..0x436fb3: lea eax, [ebp-0xc]; push eax (stays on the stack for sub_429870, _abi.md §8 0x436fc7)
       // 0x436fb4..0x436fbd: lea eax, [ebp-0x8]; push eax; lea eax, [ebx+0x8]; mov ecx, [eax]; mov [ebp-0x4], eax
-      // ([ebp-0x4] = &this->field_0x8, only dereferenced below)
+      // ([ebp-0x4] = &this->world (+0x8), only dereferenced below)
       const timeRef = this.world.copyGameTimeTo(gameTime); // 0x436fc0: call sub_43c150 (ret 4, pops &var_8)
       // 0x436fc5..0x436fc7: mov ecx, eax; call sub_429870 (ret 4, pops &var_c pushed at 0x436fb3); result unused
       timeRef.roundUpToNextPeriod(periodTime);
@@ -41,7 +41,7 @@ export class CGameObject_Kind8 extends CGameObject {
       let res: any = 0;                         // 0x43700b: mov dword ptr [ebp-0x18], 0x0
       const code = lo16s(eventCode);                // 0x437012: movsx eax, word ptr [ebp+0x8]
       if (code === 2) {                      // 0x437016..0x437019: cmp eax, 0x2; je 0x437029
-        // 0x437029..0x43702e: lea eax, [ebx+0x8]; mov ecx, [eax]; mov [ebp-0xc], eax (= &this->field_0x8)
+        // 0x437029..0x43702e: lea eax, [ebx+0x8]; mov ecx, [eax]; mov [ebp-0xc], eax (= &this->world (+0x8))
         // 0x437031..0x437038: call sub_43b340; test eax, eax; je 0x437237
         if (this.world.isGameOver() === 0) {
           this.world.receiveRelayedCommand();          // 0x437237..0x43723a: mov ecx, [ebx+0x8]; call sub_43b354
@@ -86,7 +86,7 @@ export class CGameObject_Kind8 extends CGameObject {
           }
           // 0x4370f0..0x4370fa: mov ecx, [ebx+0x8]; call sub_43b354; test eax, eax; jne 0x4370e5
         } while (this.world.receiveRelayedCommand() !== 0);
-        // 0x4370fc..0x437101: lea eax, [ebx+0x8]; mov ecx, [eax]; mov [ebp-0x8], eax (= &this->field_0x8)
+        // 0x4370fc..0x437101: lea eax, [ebx+0x8]; mov ecx, [eax]; mov [ebp-0x8], eax (= &this->world (+0x8))
         // 0x437104..0x43710c: call sub_414ba0; cmp al, byte ptr [ebx+0x1c]; je 0x4371df
         // 0x437112..0x43711e: mov eax, [ebp-0x8]; mov ecx, [eax]; call sub_43b248; test eax, eax; je 0x43712a
         // 0x437120..0x437124: cmp dword ptr [ebx+0x14], 0x0; je 0x4371df
@@ -96,7 +96,7 @@ export class CGameObject_Kind8 extends CGameObject {
           const periodTime = new CPtr(); // [ebp-0x14] stack CPtr (decision X2 / X3)
           const gameTime = new CPtr(); // [ebp-0x10] stack CPtr (decision X2 / X3)
           this.isSyncTimedOut = 0;                 // 0x43712a..0x43712c: xor eax, eax; mov [ebx+0x14], eax
-          // 0x43712f..0x437137: lea ecx, [ebx+0x18]; mov [ecx], eax; [ebp-0x4] = ecx (= &this->field_0x18)
+          // 0x43712f..0x437137: lea ecx, [ebx+0x18]; mov [ecx], eax; [ebp-0x4] = ecx (= &this->hasLocalNotice (+0x18))
           this.hasLocalNotice = 0;
           // 0x43713a..0x437141: mov ecx, [eax] (= [ebx+0x8]); call sub_414ba0 (al-only); mov byte ptr [ebx+0x1c], al
           this.lastSyncPhase = (this.world.getSyncPhase() << 24) >> 24;
@@ -110,7 +110,7 @@ export class CGameObject_Kind8 extends CGameObject {
           // 0x437165..0x437170: push dword [ebp-0x14]; push 0x2; push ebx; mov eax, [ebp-0x8]; mov ecx, [eax];
           // call sub_43af10 (ret 0xc); result unused
           this.world.scheduleEvent(this, 2, periodTime.value);
-          // 0x437175..0x43717b: mov eax, [ebp-0x4]; cmp dword ptr [eax], 0x0; jne 0x4371ce (this->field_0x18)
+          // 0x437175..0x43717b: mov eax, [ebp-0x4]; cmp dword ptr [eax], 0x0; jne 0x4371ce (this->hasLocalNotice (+0x18))
           // 0x43717d..0x437189: mov ecx, [ebp-0x8]; mov ecx, [ecx]; call sub_43c184; test eax, eax; je 0x4371ce
           if (this.hasLocalNotice === 0 && this.world.getLocalPlayer() !== 0) {
             // 0x43718b..0x437195: push 0x14; call sub_46a378 (operator new); add esp, 0x4; mov esi, eax

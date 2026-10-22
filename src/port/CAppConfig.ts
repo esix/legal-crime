@@ -1,19 +1,19 @@
 // CAppConfig — embedded struct at CApp+0xd450, 0x424 bytes, no vtable (docs/specs/structs/CApp.md §4;
 // _layouts.json "CAppConfig"). Persisted to the text file "Capone.config" (path = ro_u32(0x4779ac) → 0x47799c).
-// Fields: field_0x0 char[0x14] (Int8Array), field_0x14/0x18 int32, field_0x1c char[0x50]×10 (Array of Int8Array),
-// field_0x33c int32, field_0x340 char[0xc], field_0x34c/0x350 int32, field_0x354 int32[5] (Int32Array),
-// field_0x368 char[0x50], field_0x3b8/0x3bc int32, field_0x3c0 char[0x50], field_0x410 int16,
-// field_0x412 int16[4] (Int16Array), field_0x41a int16[4] (Int16Array).
+// Fields: playerName (+0x0) char[0x14] (Int8Array), newGameOption (+0x14)/0x18 int32, serverAddresses (+0x1c) char[0x50]×10 (Array of Int8Array),
+// serverAddressCount (+0x33c) int32, locationName (+0x340) char[0xc], soundVolume (+0x34c)/0x350 int32, commSettings (+0x354) int32[5] (Int32Array),
+// localAddress (+0x368) char[0x50], currentEpisode (+0x3b8)/0x3bc int32, hostAddress (+0x3c0) char[0x50], serverPort (+0x410) int16,
+// usageCounters (+0x412) int16[4] (Int16Array), usageFlags (+0x41a) int16[4] (Int16Array).
 // No _abi.json existed when this file was written: parameter lists follow the canonical rule of
 // _conventions.md §7a, derived from the disassembly (ecx = this → arg1; [ebp+8] → arg2).
 // Helper (not an original function): a pointer to a 16-bit slot that the CRT stores a 32-bit "%d" through.
 // CApp.md §4.1: each %d conversion in sub_405850 @0x405cac writes a dword at +0x412/+0x414/+0x416/+0x418, so
-// the high half lands in the next int16 (for +0x418 that is field_0x41a[0]). Int16Array stores truncate mod 2^16.
+// the high half lands in the next int16 (for +0x418 that is usageFlags (+0x41a)[0]). Int16Array stores truncate mod 2^16.
 //
 // CAppConfig_part2.js — CAppConfig (embedded struct at CApp+0xd450, 0x424 bytes, no vtable;
 // docs/specs/structs/CApp.md §4; _layouts.json "CAppConfig"), batch B_442190.
 // Strict port of: sub_442190, sub_4421b0.
-// field_0x1c is char[0x50]×10 (Array of Int8Array(0x50), as zeroInit builds it and CAppConfig_part1.js uses it):
+// serverAddresses (+0x1c) is char[0x50]×10 (Array of Int8Array(0x50), as zeroInit builds it and CAppConfig_part1.js uses it):
 // a pointer to the start of row i (this+0x1c+i*0x50) is that row's Int8Array itself (§12b: pointer to offset 0
 // of an element is the element).
 // <imports>
@@ -66,7 +66,7 @@ export class CAppConfig {
       memset(this.hostAddress, 0, 0x50);   // 0x405711..0x40571c: memset(esi+0x3c0, 0, 0x50)
       this.serverPort = 0x31d9;            // 0x405721: mov word [esi+0x410], 0x31d9
       // 0x40572a..0x40573c: ebx = esi+0x41a; [ebp-4] = edi = esi+0x41a; [ebp-8] = esi+0x422
-      let ebx2: any = 0x41a;                     // byte offset of the current word in field_0x41a
+      let ebx2: any = 0x41a;                     // byte offset of the current word in usageFlags (+0x41a)
       const edi2 = 0x41a;
       const counterEnd = 0x422;
       do {
@@ -156,7 +156,7 @@ export class CAppConfig {
         return this.saveConfigFile(path);        // 0x405d47..0x405d4a: push edi; ecx = ebx; call sub_405d95 (eax kept)
       }
 
-      // ---- line 1: name (field_0x0) ----
+      // ---- line 1: name (playerName (+0x0)) ----
       // 0x405890..0x40589d: push esi; push 0xff; push buf; call sub_46b2c8 (fgets)
       if (!fgets(buf, 0xff, file)) {    // 0x4058a5..0x4058a7: test eax, eax; je 0x405d7b
         fclose(file);                    // 0x405d7b..0x405d7c: fclose(esi)
@@ -168,7 +168,7 @@ export class CAppConfig {
         this.setPlayerName(buf);               // 0x4058d5..0x4058de: push buf; ecx = ebx; call sub_405fc7 (ret 4)
       }
 
-      // ---- line 2: field_0x14 (1..4) ----
+      // ---- line 2: newGameOption (+0x14) (1..4) ----
       if (!fgets(buf, 0xff, file)) {    // 0x4058e6..0x4058fd: fgets; je 0x405d7b
         fclose(file);                    // 0x405d7b
         return this.saveConfigFile(path);        // 0x405d87
@@ -186,7 +186,7 @@ export class CAppConfig {
         }
       }
 
-      // ---- line 3: field_0x18 (0..0xc8) ----
+      // ---- line 3: viewInset (+0x18) (0..0xc8) ----
       if (!fgets(buf, 0xff, file)) {    // 0x405953..0x40596a: fgets; je 0x405d7b
         fclose(file);                    // 0x405d7b
         return this.saveConfigFile(path);        // 0x405d87
@@ -219,7 +219,7 @@ export class CAppConfig {
         }
       }
 
-      // ---- line 5: field_0x340 (server name) ----
+      // ---- line 5: locationName (+0x340) (server name) ----
       if (!fgets(buf, 0xff, file)) {    // 0x405a1b..0x405a32: fgets; je 0x405d7b
         fclose(file);                    // 0x405d7b
         return this.saveConfigFile(path);        // 0x405d87
@@ -230,7 +230,7 @@ export class CAppConfig {
         this.setLocationName(buf);               // 0x405a60..0x405a69: push buf; ecx = ebx; call sub_405f12 (ret 4)
       }
 
-      // ---- line 6: field_0x34c (0..0xf) ----
+      // ---- line 6: soundVolume (+0x34c) (0..0xf) ----
       if (!fgets(buf, 0xff, file)) {    // 0x405a71..0x405a88: fgets; je 0x405d7b
         fclose(file);                    // 0x405d7b
         return this.saveConfigFile(path);        // 0x405d87
@@ -248,7 +248,7 @@ export class CAppConfig {
         }
       }
 
-      // ---- line 7: field_0x350 (0..0xf) ----
+      // ---- line 7: musicVolume (+0x350) (0..0xf) ----
       if (!fgets(buf, 0xff, file)) {    // 0x405ae7..0x405afe: fgets; je 0x405d7b
         fclose(file);                    // 0x405d7b
         return this.saveConfigFile(path);        // 0x405d87
@@ -266,7 +266,7 @@ export class CAppConfig {
         }
       }
 
-      // ---- line 8: field_0x354[0..4] ----
+      // ---- line 8: commSettings (+0x354)[0..4] ----
       if (!fgets(buf, 0xff, file)) {    // 0x405b5d..0x405b74: fgets; je 0x405d7b
         fclose(file);                    // 0x405d7b
         return this.saveConfigFile(path);        // 0x405d87
@@ -284,7 +284,7 @@ export class CAppConfig {
           bufDwordRef(buf));                // leftover push @0x405b94 (&buf): a 6th number is stored into buf[0..3]
       }
 
-      // ---- line 9: field_0x3b8 (0..0x14) ----
+      // ---- line 9: currentEpisode (+0x3b8) (0..0x14) ----
       if (!fgets(buf, 0xff, file)) {    // 0x405bd9..0x405bf0: fgets; je 0x405d7b
         fclose(file);                    // 0x405d7b
         return this.saveConfigFile(path);        // 0x405d87
@@ -300,7 +300,7 @@ export class CAppConfig {
         }
       }
 
-      // ---- line 10: field_0x412[0..3] ----
+      // ---- line 10: usageCounters (+0x412)[0..3] ----
       if (!fgets(buf, 0xff, file)) {    // 0x405c3d..0x405c54: fgets; je 0x405d58
         this.usageCounters[3] = 0x64;          // 0x405d58: mov word [ebx+0x418], 0x64
         fclose(file);                    // 0x405d61..0x405d62: fclose(esi)
@@ -311,7 +311,7 @@ export class CAppConfig {
         buf[value - 1] = 0;                   // 0x405c79: mov byte [ebp+eax-0x101], 0
         // 0x405c84..0x405cac: push &+0x418; &+0x416; &+0x414; &+0x412; push 0x4765e4 ("%d %d %d %d");
         // push buf; call sub_46a404 (sscanf). Each %d stores 32 bits through an int16 slot (CApp.md §4.1):
-        // the high half overwrites the next word; for +0x418 that is field_0x41a[0].
+        // the high half overwrites the next word; for +0x418 that is usageFlags (+0x41a)[0].
         value = sscanf(buf, 0x4765e4,
           spill16Ref(this.usageCounters, 0, this.usageCounters, 1),
           spill16Ref(this.usageCounters, 1, this.usageCounters, 2),
@@ -324,7 +324,7 @@ export class CAppConfig {
         this.usageCounters[3] = 0x64;          // 0x405cb9: mov word [ebx+0x418], 0x64 (je from 0x405c6b)
       }
 
-      // ---- line 11: field_0x3bc ----
+      // ---- line 11: highestEpisode (+0x3bc) ----
       if (!fgets(buf, 0xff, file)) {    // 0x405cc2..0x405cd9: fgets; je 0x405d7b
         fclose(file);                    // 0x405d7b
         return this.saveConfigFile(path);        // 0x405d87
@@ -383,7 +383,7 @@ export class CAppConfig {
     }
 
     // Original: sub_405f12 at 0x405f12
-    // __thiscall (ecx = this), 1 stack slot (ret 4): arg2 = char* (byte array). Setter of field_0x340 char[0xc].
+    // __thiscall (ecx = this), 1 stack slot (ret 4): arg2 = char* (byte array). Setter of locationName (+0x340) char[0xc].
     /** Copies a non-empty location string (default "Earth") into the 9-char field. */
     setLocationName(name: any): any {
       // 0x405f1c..0x405f23: test ebx, ebx; je 0x405f43; cmp byte [ebx], 0; je 0x405f43
@@ -402,8 +402,8 @@ export class CAppConfig {
     }
 
     // Original: sub_405fc7 at 0x405fc7
-    // __thiscall (ecx = this), 1 stack slot (ret 4): arg2 = char* (byte array). Setter of field_0x0 char[0x14]
-    // (the name buffer is at offset 0, so the original's dst pointer `this` is field_0x0).
+    // __thiscall (ecx = this), 1 stack slot (ret 4): arg2 = char* (byte array). Setter of playerName (+0x0) char[0x14]
+    // (the name buffer is at offset 0, so the original's dst pointer `this` is playerName (+0x0)).
     /** Copies a non-empty player name into the 19-char name buffer. */
     setPlayerName(name: any): any {
       // 0x405fd1..0x405fd8: test ebx, ebx; je 0x405ff2; cmp byte [ebx], 0; je 0x405ff2
@@ -422,7 +422,7 @@ export class CAppConfig {
     }
 
     // Original: sub_406010 at 0x406010
-    // __thiscall (ecx = this), 1 stack slot (ret 4). Setter of field_0x3b8, accepted if < 0x15 (signed; no lower bound).
+    // __thiscall (ecx = this), 1 stack slot (ret 4). Setter of currentEpisode (+0x3b8), accepted if < 0x15 (signed; no lower bound).
     /** Stores the current episode index if it is below 0x15; returns the argument. */
     setCurrentEpisode(episode: any): any {
       if (episode < 0x15) {                     // 0x40601a..0x40601d: cmp eax, 0x15; jge 0x406028 (signed)
@@ -432,7 +432,7 @@ export class CAppConfig {
     }
 
     // Original: sub_414b60 at 0x414b60
-    // __thiscall (ecx = this), plain ret. Getter of field_0x18.
+    // __thiscall (ecx = this), plain ret. Getter of viewInset (+0x18).
     /** Returns the game view border inset (0..200) set by the preferences slider. */
     getViewInset(): any {
       return this.viewInset;               // 0x414b67..0x414b6a: eax = this; mov eax, [eax+0x18]
@@ -440,49 +440,49 @@ export class CAppConfig {
 
     // Original: sub_414e20 at 0x414e20
     // __thiscall (ecx = this), plain ret. Returns `this`, used by every caller as char* (the name at offset 0,
-    // e.g. 0x40f3f5 push eax → sub_442ec6), so the JS value is the char[0x14] array field_0x0.
+    // e.g. 0x40f3f5 push eax → sub_442ec6), so the JS value is the char[0x14] array playerName (+0x0).
     /** Returns the player name char buffer. */
     getPlayerName(): any {
-      return this.playerName;                // 0x414e27: mov eax, [ebp-4] (= this = &this->field_0x0)
+      return this.playerName;                // 0x414e27: mov eax, [ebp-4] (= this = &this->playerName (+0x0))
     }
 
     // Original: sub_414eb0 at 0x414eb0
-    // __thiscall (ecx = this), plain ret. Getter of field_0x3b8.
+    // __thiscall (ecx = this), plain ret. Getter of currentEpisode (+0x3b8).
     /** Returns the current episode index (0..20). */
     getCurrentEpisode(): any {
       return this.currentEpisode;              // 0x414eb7..0x414eba: mov eax, [eax+0x3b8]
     }
 
     // Original: sub_41eeb0 at 0x41eeb0
-    // __thiscall (ecx = this), plain ret. Returns &this->field_0x340 (char[0xc]).
+    // __thiscall (ecx = this), plain ret. Returns &this->locationName (+0x340) (char[0xc]).
     /** Returns the location name char buffer (default "Earth"). */
     getLocationName(): any {
       return this.locationName;              // 0x41eeb7..0x41eeba: eax = this; add eax, 0x340
     }
 
     // Original: sub_41ef50 at 0x41ef50
-    // __thiscall (ecx = this), plain ret. Getter of field_0x350.
+    // __thiscall (ecx = this), plain ret. Getter of musicVolume (+0x350).
     /** Returns the saved music volume level (0..15). */
     getMusicVolume(): any {
       return this.musicVolume;              // 0x41ef57..0x41ef5a: mov eax, [eax+0x350]
     }
 
     // Original: sub_41ef70 at 0x41ef70
-    // __thiscall (ecx = this), plain ret. Getter of field_0x34c.
+    // __thiscall (ecx = this), plain ret. Getter of soundVolume (+0x34c).
     /** Returns the saved sound-effects volume level (0..15). */
     getSoundVolume(): any {
       return this.soundVolume;              // 0x41ef77..0x41ef7a: mov eax, [eax+0x34c]
     }
 
     // Original: sub_43dd90 at 0x43dd90
-    // __thiscall (ecx = this), plain ret. Getter of field_0x3bc.
+    // __thiscall (ecx = this), plain ret. Getter of highestEpisode (+0x3bc).
     /** Returns the highest unlocked episode index. */
     getHighestEpisode(): any {
       return this.highestEpisode;              // 0x43dd97..0x43dd9a: mov eax, [eax+0x3bc]
     }
 
     // Original: sub_43ddb0 at 0x43ddb0
-    // __thiscall (ecx = this), 1 stack slot (ret 4). Setter of field_0x3bc (no range check).
+    // __thiscall (ecx = this), 1 stack slot (ret 4). Setter of highestEpisode (+0x3bc) (no range check).
     /** Stores the highest unlocked episode index (no range check); returns it. */
     setHighestEpisode(episode: any): any {
       this.highestEpisode = episode | 0;           // 0x43ddba..0x43ddbd: ecx = this; mov [ecx+0x3bc], eax
@@ -490,7 +490,7 @@ export class CAppConfig {
     }
 
     // Original: sub_405ef0 at 0x405ef0
-    // __thiscall (ecx = this), 1 stack slot (ret 4). Setter of field_0x34c, accepted range 0..0xf.
+    // __thiscall (ecx = this), 1 stack slot (ret 4). Setter of soundVolume (+0x34c), accepted range 0..0xf.
     /** Sets the sound volume (+0x34c) if it is within 0..15. */
     setSoundVolume(volume: any): any {
       // 0x405efa..0x405f01: test edx, edx; js 0x405f0c; cmp edx, 0x10; jge 0x405f0c (signed)
@@ -502,7 +502,7 @@ export class CAppConfig {
     }
 
     // Original: sub_405f64 at 0x405f64
-    // __thiscall (ecx = this), 1 stack slot (ret 4). Setter of field_0x18, accepted range 0..0xc8.
+    // __thiscall (ecx = this), 1 stack slot (ret 4). Setter of viewInset (+0x18), accepted range 0..0xc8.
     /** Sets the view inset value (+0x18) if it is within 0..200. */
     setViewInset(inset: any): any {
       // 0x405f6e..0x405f78: test edx, edx; js 0x405f80; cmp edx, 0xc8; jg 0x405f80 (signed)
@@ -514,7 +514,7 @@ export class CAppConfig {
     }
 
     // Original: sub_405f86 at 0x405f86
-    // __thiscall (ecx = this), 1 stack slot (ret 4). Setter of field_0x350, accepted range 0..0xf.
+    // __thiscall (ecx = this), 1 stack slot (ret 4). Setter of musicVolume (+0x350), accepted range 0..0xf.
     /** Sets the music volume (+0x350) if it is within 0..15. */
     setMusicVolume(volume: any): any {
       // 0x405f90..0x405f97: test edx, edx; js 0x405fa2; cmp edx, 0x10; jge 0x405fa2 (signed)
@@ -526,7 +526,7 @@ export class CAppConfig {
     }
 
     // Original: sub_405fa8 at 0x405fa8
-    // __thiscall (ecx = this), 1 stack slot (ret 4). Setter of field_0x14, accepted range 1..4.
+    // __thiscall (ecx = this), 1 stack slot (ret 4). Setter of newGameOption (+0x14), accepted range 1..4.
     /** Sets the saved new-game slider option (+0x14) if it is within 1..4. */
     setNewGameOption(value: any): any {
       // 0x405fb2..0x405fb9: test edx, edx; jle 0x405fc1; cmp edx, 5; jge 0x405fc1 (signed)
@@ -546,7 +546,7 @@ export class CAppConfig {
     }
 
     // Original: sub_41efd0 at 0x41efd0
-    // __thiscall (ecx = this), plain ret. Returns &this->field_0x3c0 (char[0x50]).
+    // __thiscall (ecx = this), plain ret. Returns &this->hostAddress (+0x3c0) (char[0x50]).
     /** Returns the configured host address string buffer at +0x3c0. */
     getHostAddress(): any {
       return this.hostAddress;              // 0x41efd7..0x41efda: eax = this; add eax, 0x3c0
@@ -562,23 +562,23 @@ export class CAppConfig {
       }
       // 0x41f021..0x41f024: eax = this; mov eax, dword [eax+4*edx+0x354]
       if (slot === 5) {
-        // CApp.md §4.1 overlap: i = 5 reads bytes +0x368..+0x36b (field_0x368[0..3]) as a little-endian dword.
+        // CApp.md §4.1 overlap: i = 5 reads bytes +0x368..+0x36b (localAddress (+0x368)[0..3]) as a little-endian dword.
         return rd32(this.localAddress, 0);
       }
-      // UNVERIFIED: a negative index reads before field_0x354 (fields +0x350, +0x34c, ...); ported literally as
+      // UNVERIFIED: a negative index reads before commSettings (+0x354) (fields +0x350, +0x34c, ...); ported literally as
       // arr[idx]. All known callers (0x41ce0e..0x41cfdb) pass constants 0..4.
       return this.commSettings[slot];
     }
 
     // Original: sub_4268d0 at 0x4268d0
-    // __thiscall (ecx = this), plain ret. Getter of field_0x14.
+    // __thiscall (ecx = this), plain ret. Getter of newGameOption (+0x14).
     /** Returns the saved new-game slider option at +0x14 (1..4). */
     getNewGameOption(): any {
       return this.newGameOption;               // 0x4268d7..0x4268da: mov eax, [eax+0x14]
     }
 
     // Original: sub_436c50 at 0x436c50
-    // __thiscall (ecx = this), plain ret. Returns &this->field_0x368 (char[0x50]).
+    // __thiscall (ecx = this), plain ret. Returns &this->localAddress (+0x368) (char[0x50]).
     /** Returns the LOCAL address string buffer at +0x368. */
     getLocalAddress(): any {
       return this.localAddress;              // 0x436c57..0x436c5a: eax = this; add eax, 0x368
@@ -589,13 +589,13 @@ export class CAppConfig {
     // (upper eax bits = upper bits of the index; the callers @0x43f53d..0x43f576 use only ax via sub_472c6e).
     /** Returns the 16-bit usage counter at +0x412 for the given index (no bound check). */
     getUsageCounter(index: any): any {
-      // UNVERIFIED: no bound check in the original; i >= 4 would read field_0x41a / beyond, i < 0 before the
+      // UNVERIFIED: no bound check in the original; i >= 4 would read usageFlags (+0x41a) / beyond, i < 0 before the
       // array. Ported literally as arr[idx]. All known callers pass constants 0..3.
       return this.usageCounters[index];        // 0x442177..0x44217d: eax = i; ecx = this; mov ax, word [ecx+2*eax+0x412]
     }
 
     // Original: sub_442190 at 0x442190
-    // Getter of field_0x33c (count of initialised server-address rows, CApp.md §4). __thiscall (ecx = this),
+    // Getter of serverAddressCount (+0x33c) (count of initialised server-address rows, CApp.md §4). __thiscall (ecx = this),
     // no stack slots (plain ret 0x4421a3). _abi.json: params [ecx], returns eax.
     /** Returns the number of initialised server address rows (+0x33c). */
     getServerAddressCount(): any {
@@ -605,13 +605,13 @@ export class CAppConfig {
     }
 
     // Original: sub_4421b0 at 0x4421b0
-    // Returns &this->field_0x1c[s0] (char[0x50] row; no bound check). __thiscall (ecx = this), one stack slot
+    // Returns &this->serverAddresses (+0x1c)[s0] (char[0x50] row; no bound check). __thiscall (ecx = this), one stack slot
     // (ret 0x4 @0x4421c6). _abi.json: params [ecx, s0], returns eax.
     /** Returns the server address string row at the given index of the +0x1c table. */
     getServerAddress(index: any): any {
       // 0x4421b4: mov [ebp-4], ecx
       // 0x4421b7..0x4421c0: eax = [ebp+8]; imul eax, eax, 0x50; add eax, [ebp-4]; add eax, 0x1c
-      // UNVERIFIED: the original performs no bound check; s0 outside 0..9 yields an address outside field_0x1c
+      // UNVERIFIED: the original performs no bound check; s0 outside 0..9 yields an address outside serverAddresses (+0x1c)
       // (past +0x33b or before +0x1c), which cannot be represented here; per §12b an unrepresentable pointer throws
       // instead of yielding undefined. Row count 10 = _layouts.json CAppConfig 0x1c "count": 10.
       if (index < 0 || index >= 10) throw new Error('sub_4421b0: row index ' + index + ' outside field_0x1c (UNVERIFIED)');

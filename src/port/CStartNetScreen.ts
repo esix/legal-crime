@@ -7,7 +7,7 @@
 //  - +0x20, +0xe8, +0x194 are nested CTextWidget2 objects, +0x234 a nested CTextWidget, +0xc8 a nested
 //    CNameList_45c350, +0x288/+0x2a8/+0x2bc nested CList objects, +0x298 a nested SOCKADDR_IN
 //    (all created by zeroInit at the allocation site, X2). `lea ecx,[this+off]` → `this.field_0xoff`.
-//    The word at +0x29a is SOCKADDR_IN +0x2 (sin_port) → `this.field_0x298.field_0x2`.
+//    The word at +0x29a is SOCKADDR_IN +0x2 (sin_port) → `this.hostSockAddr (+0x298).field_0x2`.
 //  - +0x190 and +0x27c are int16 fields (every access is 16-bit, UIObjectsBig.md "Overlapping access groups: None").
 //  - DirectDraw COM objects are host objects called through obj.vtable[off](obj, ...). IDirectDrawSurface
 //    slots (DirectX 5 SDK order): +0x8 Release, +0x7c SetPalette. IDirectDrawPalette: +0x8 Release, +0x10 GetEntries.
@@ -53,7 +53,7 @@
 // Representations used in this file:
 //  - +0x20, +0xe8, +0x194 are nested CTextWidget2 objects, +0xc8 a nested CNameList_45c350, +0x288/+0x2a8/+0x2bc
 //    nested CList objects, +0x298 a nested SOCKADDR_IN. `lea ecx,[this+off]` → `this.field_0xoff`.
-//    The word at +0x29a is SOCKADDR_IN +0x2 (sin_port) → `this.field_0x298.field_0x2`.
+//    The word at +0x29a is SOCKADDR_IN +0x2 (sin_port) → `this.hostSockAddr (+0x298).field_0x2`.
 //  - +0x190 and +0x27c are int16 fields (UIObjectsBig.md "Overlapping access groups: None").
 //  - DirectDraw COM objects are host objects called through obj.vtable[off](obj, ...). IDirectDrawSurface
 //    slots (DirectX 5 SDK order): +0x1c BltFast, +0x44 GetDC, +0x68 ReleaseDC, +0x6c Restore.
@@ -122,7 +122,7 @@ export class CStartNetScreen {
       this.buttonsSurface = 0;                                  // 0x433e93: mov [ebx+0x4], ecx
       this.palette = 0;                                  // 0x433e96: mov [ebx+0x8], ecx
       this.hoveredButton = -1;                                 // 0x433e99..0x433e9a: dec ecx; mov [ebx+0xc], ecx
-      // 0x433e9d: lea edx, [ebx+0x10] (saved to [ebp-0x14] @0x433ec9; a local alias of &this->field_0x10)
+      // 0x433e9d: lea edx, [ebx+0x10] (saved to [ebp-0x14] @0x433ec9; a local alias of &this->hasChosenSession (+0x10))
       this.hasChosenSession = 0;                                 // 0x433ea0: mov dword [edx], 0x0
       this.isServerListOpen = 0;                                // 0x433ea6: mov dword [ebx+0x188], 0x0
       this.serverStatus = 0;                                // 0x433eb0: mov word [ebx+0x190], 0x0
@@ -131,7 +131,7 @@ export class CStartNetScreen {
       let peer: any = peerList.getFirstOrNextItem(1);                       // 0x433ec5..0x433ed1: push 0x1; ecx = edi; call sub_43e305; mov esi, eax
       // 0x433ed3..0x433edd: test esi, esi; je 0x433ee3; ecx = [ebp-0x14]; cmp dword [ecx], 0x0; je 0x434224
       if (peer !== 0 && this.hasChosenSession === 0) {
-        // 0x434224..0x434227: mov ecx, [ebp-0x14]; mov [ebp-0x18], ecx (another alias of &this->field_0x10)
+        // 0x434224..0x434227: mov ecx, [ebp-0x14]; mov [ebp-0x18], ecx (another alias of &this->hasChosenSession (+0x10))
         for (;;) {
           // 0x43422a..0x434233: ecx = esi; call sub_419140; test eax, eax; je 0x43423e
           if (peer.isSessionChosen() !== 0) {
@@ -372,7 +372,7 @@ export class CStartNetScreen {
         // 0x434541..0x434552: push 0; push 0; push 0x488c3b ("Pics\StartNBu.bmp", _globals.md B.4); push [ebp-0x10];
         //                     call sub_407830; add esp, 0x10 (4 slots pushed, as above)
         surface = ddLoadBitmap(directDraw, 0x488c3b, 0, 0);
-        // 0x434555..0x43455c: lea ecx, [ebx+0x4]; mov [ecx], eax; mov [ebp-0x4], ecx ([ebp-0x4] = &this->field_0x4)
+        // 0x434555..0x43455c: lea ecx, [ebx+0x4]; mov [ecx], eax; mov [ebp-0x4], ecx ([ebp-0x4] = &this->buttonsSurface (+0x4))
         this.buttonsSurface = surface;
         if (surface !== 0) {                                // 0x43455a / 0x43455f: test eax, eax; je 0x4345ca
           // 0x434561..0x434571: push 0x121; push 0x18c; push eax; call sub_407d14; add esp, 0xc
@@ -496,7 +496,7 @@ export class CStartNetScreen {
 
       // ---- scroll bar #2 (+0xe8) range from sub_436cd0(+0xe4) ----
       // 0x4347c4..0x4347d2: ecx = [edi+0xe4]; call sub_436cd0; cmp eax, 0xd; jle 0x434817 (signed)
-      // X5: +0xe4 points to CAppSub10810 (CList at +0, held as field_0x0); sub_436cd0 is CList-typed → field_0x0
+      // X5: +0xe4 points to CAppSub10810 (CList at +0, held as backgroundSurface (+0x0)); sub_436cd0 is CList-typed → backgroundSurface (+0x0)
       if ((this.serverList.field_0x0.getCountSigned() | 0) > 0xd) {
         eax = (this.serverList.field_0x0.getCountSigned() + -0xd) | 0; // 0x4347d4..0x4347df: ecx = [edi+0xe4]; call sub_436cd0; add eax, -0xd
         n = eax;                                    // 0x4347e2: mov [ebp-0x1a0], eax
@@ -562,7 +562,7 @@ export class CStartNetScreen {
       }
 
       // ---- +0x10 = any entry of the var_7c list satisfies sub_419140 ----
-      // 0x434907..0x43490e: lea ecx, [edi+0x10]; mov [ecx], eax(0); mov [ebp-0x38], ecx ([ebp-0x38] = &this->field_0x10)
+      // 0x434907..0x43490e: lea ecx, [edi+0x10]; mov [ecx], eax(0); mov [ebp-0x38], ecx ([ebp-0x38] = &this->hasChosenSession (+0x10))
       this.hasChosenSession = 0;
       let item: any = peerList.getFirstOrNextItem(1);                    // 0x43490c..0x434919: push 0x1; ecx = [ebp-0x7c]; call sub_43e305; mov ebx, eax
       // 0x43491b..0x434925: test ebx, ebx; je 0x434951; ecx = [ebp-0x38]; cmp dword [ecx], 0x0; jne 0x434951
@@ -728,7 +728,7 @@ export class CStartNetScreen {
         rect.field_0x8 = 0x185;                        // 0x434d0b: mov dword [ebp-0x1b4], 0x185
         rect.field_0xc = (rect.field_0x4 + 0x42) | 0;   // 0x434d15..0x434d1e: eax = [ebp-0x1b8] + 0x42; mov [ebp-0x1b0], eax
         // 0x434d24..0x434d4a: push 0x11; push &rect; lea ecx, [edi+0x4]; push dword [ecx]; push 0x5; push 0xcf;
-        //                     push [ebp-0x1ac]; mov [ebp-0x2c], ecx ([ebp-0x2c] = &this->field_0x4);
+        //                     push [ebp-0x1ac]; mov [ebp-0x2c], ecx ([ebp-0x2c] = &this->buttonsSurface (+0x4));
         //                     call [[ebp-0x1ac]+0x1c] (BltFast; result unused)
         backBuffer.bltFast(0xcf, 5, this.buttonsSurface, rect, 0x11);
         rect.field_0x0 = (Math.imul(this.animFrame, 0x24) + 0x180) | 0;   // 0x434d4d..0x434d5b: imul eax, eax, 0x24; add eax, 0x180
@@ -766,7 +766,7 @@ export class CStartNetScreen {
         // ---- status line of the +0xe4 list entry that matches sub_436d10 ----
         item = this.serverList.iterateEntries(1);              // 0x434e3a..0x434e47: push 0x1; ecx = [edi+0xe4]; call sub_45f0b6; mov ebx, eax
         if (item !== 0) {                                  // 0x434e49..0x434e4b: test ebx, ebx; jne 0x435639
-          // 0x435639: lea esi, [edi+0xe4] (alias of &this->field_0xe4; `mov ecx,[esi]` re-reads the field)
+          // 0x435639: lea esi, [edi+0xe4] (alias of &this->serverList (+0xe4); `mov ecx,[esi]` re-reads the field)
           do {
             // 0x43563f..0x435648: ecx = ebx; call sub_436d10; test eax, eax; jne 0x435c87
             if (isServerEntrySelected(item) !== 0) {
@@ -1101,7 +1101,7 @@ export class CStartNetScreen {
           esi = packetQueue.getServerAddress();                       // 0x435085..0x43508d: ecx = [ebp-0x70]; call sub_41ee90; mov esi, eax
           item = this.serverList.iterateEntries(1);            // 0x43508f..0x43509c: push 0x1; ecx = [edi+0xe4]; call sub_45f0b6; mov ebx, eax
           if (item !== 0) {                                // 0x43509e..0x4350a0: test ebx, ebx; je 0x4350db
-            // 0x4350a2..0x4350ae: [ebp-0x64] = esi + 0x4 (&esi->field_0x4, re-read each pass); [ebp-0x60] = &this->field_0xe4
+            // 0x4350a2..0x4350ae: [ebp-0x64] = esi + 0x4 (&esi->buttonsSurface (+0x4), re-read each pass); [ebp-0x60] = &this->serverList (+0xe4)
             const serverAddr = esi;
             do {
               const entryAddr = getServerEntrySockAddr(item);              // 0x4350b1..0x4350b8: ecx = ebx; call sub_436f20; mov esi, eax
@@ -1175,7 +1175,7 @@ export class CStartNetScreen {
           // 0x4352c4..0x4352d4: ecx = [ebp-0x8]; call sub_419060; xor ecx, ecx; cmp eax, ecx; jle 0x43530d (signed);
           //                     test ebx, ebx; je 0x43530d
           if ((listBar.getValue() | 0) > 0 && item !== 0) {
-            // 0x4352d6..0x4352e2: [ebp-0x5c] = &this->field_0xe4; [ebp-0x58] = [ebp-0x8]
+            // 0x4352d6..0x4352e2: [ebp-0x5c] = &this->serverList (+0xe4); [ebp-0x58] = [ebp-0x8]
             do {
               // 0x4352e5..0x4352f1: push 0x0; ecx = [ebp-0x5c]; mov ecx, [ecx]; call sub_45f0b6; mov ebx, eax
               item = this.serverList.iterateEntries(0);
@@ -1322,9 +1322,9 @@ export class CStartNetScreen {
           // 0x436016..0x436025: movzx eax, si; sub eax, [0x488b9c]; mov ecx, 0xf; cdq; idiv ecx
           const eax = ((mouseY - ro_i32(0x488b9c)) | 0) / 0xf | 0;
           index = (index + eax) | 0;                          // 0x436027: add edi, eax
-          // 0x436029..0x436032: lea ecx, [this+0xe4]; mov [ebp-0x30], ecx (local alias of &this->field_0xe4)
+          // 0x436029..0x436032: lea ecx, [this+0xe4]; mov [ebp-0x30], ecx (local alias of &this->serverList (+0xe4))
           // 0x436035..0x43603e: mov ecx, [ecx]; call sub_436cd0; cmp eax, edi; jle 0x435ffb (signed)
-          // X5: [this+0xe4] = CAppSub10810 (CList at +0, held as field_0x0); sub_436cd0 is CList-typed → field_0x0
+          // X5: [this+0xe4] = CAppSub10810 (CList at +0, held as backgroundSurface (+0x0)); sub_436cd0 is CList-typed → backgroundSurface (+0x0)
           if ((this.serverList.field_0x0.getCountSigned() | 0) <= index) {
             return 0;                                     // 0x435ffb
           }
@@ -1333,8 +1333,8 @@ export class CStartNetScreen {
           if (entry === 0) {                                // 0x436050..0x436052: test esi, esi; je 0x435ffb
             return 0;
           }
-          // 0x436054..0x43607b: [ebp-0x4c] = &this->field_0x2d8, [ebp-0x48] = &this->field_0x2d0,
-          //                     [ebp-0x44] = &this->field_0x188, [ebp-0x40] = [ebp-0x30] (local aliases)
+          // 0x436054..0x43607b: [ebp-0x4c] = &this->serverSelectTick (+0x2d8), [ebp-0x48] = &this->leaveState (+0x2d0),
+          //                     [ebp-0x44] = &this->isServerListOpen (+0x188), [ebp-0x40] = [ebp-0x30] (local aliases)
           for (;;) {
             // 0x43607e..0x436080: cmp ebx, edi; je 0x436231
             if (i === index) {
@@ -1404,7 +1404,7 @@ export class CStartNetScreen {
         this.hasChosenSession = i;                          // 0x436312..0x436315: mov [this+0x10], ebx
         // 0x436318..0x43631a: test esi, esi; jne 0x4364c5
         if (entry !== 0) {
-          // 0x4364c5..0x4364c8: add ecx, 0x10; mov [ebp-0x3c], ecx (local alias of &this->field_0x10)
+          // 0x4364c5..0x4364c8: add ecx, 0x10; mov [ebp-0x3c], ecx (local alias of &this->hasChosenSession (+0x10))
           for (;;) {
             // 0x4364cb..0x4364cd: cmp ebx, edi; je 0x4364ee
             if (i === index) {
@@ -1556,7 +1556,7 @@ export class CStartNetScreen {
       let i: any = firstButton;                                   // 0x43659b: mov ebx, [ebp-0x14]
       // 0x43659e..0x4365a2: cmp dword [ebp-0x14], 0x3; jl 0x436621
       if (firstButton < 3) {
-        // 0x436624..0x43662a: lea ecx, [this+0x14]; mov [ebp-0x10], ecx (local alias of &this->field_0x14)
+        // 0x436624..0x43662a: lea ecx, [this+0x14]; mov [ebp-0x10], ecx (local alias of &this->hasServerReply (+0x14))
         // 0x43662d..0x436633: edx = [ebp-0x14] << 4; add edx, 0x488a54 (row pointer)
         let rowPtr: any = ((firstButton << 4) + 0x488a54) | 0;
         do {

@@ -1,6 +1,6 @@
 // CListNode — vtable 0x478f70, size 0x18 (docs/specs/structs/WorldScheduler.md §N; _layouts.json "CListNode").
-// Base CRefItem (vtable, field_0x4 tag, field_0x6 refcount). Fields: field_0x8 next, field_0xc prev,
-// field_0x10 item (CRefItem), field_0x14 key.
+// Base CRefItem (vtable, tag (+0x4) tag, refCount (+0x6) refcount). Fields: next (+0x8) next, prev (+0xc) prev,
+// item (+0x10) item (CRefItem), sortKey (+0x14) key.
 // Vtable 0x478f70 (reko Capone_CRT_XIA_0000.asm l.1515): +0 sub_41f7c0, +4 sub_417590.
 // <imports>
 import { CRefItem, setClass } from "./classes.ts";

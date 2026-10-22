@@ -1,7 +1,7 @@
 // CRefItem_48e4bc — vtable 0x48e4bc, size 0x138, base CRefItem.
-// Word-wrapped text line item (CRefItem tag 1). Fields: field_0x8 = char[0x100]
-// (Int8Array), field_0x108 = line start offsets (dword[10], +0x108..+0x12f; _layouts.json int32[10]),
-// field_0x130 = line count, field_0x134 = int32 from the ctor's third argument.
+// Word-wrapped text line item (CRefItem tag 1). Fields: text (+0x8) = char[0x100]
+// (Int8Array), lineOffsets (+0x108) = line start offsets (dword[10], +0x108..+0x12f; _layouts.json int32[10]),
+// lineCount (+0x130) = line count, messageId (+0x134) = int32 from the ctor's third argument.
 // <imports>
 import { G } from "../runtime/globals.js";
 import { zeroInit } from "../runtime/layouts.js";
@@ -50,7 +50,7 @@ export class CRefItem_48e4bc extends CRefItem {
             off = (off + 0x4) | 0;                          // 0x45f5ef: add ebx, 0x4
         } while (endOff > off);                            // 0x45f5f2..0x45f5f4: cmp edi, ebx; ja 0x45f5eb (unsigned; both offsets small)
         // 0x45f5f6..0x45f5fd: push [ebp+0x8]; lea eax, [esi+0x8]; push eax; call strcpy (add esp, 8 @0x45f626)
-        // UNVERIFIED (X8): original can overflow field_0x8 (char[0x100]) here; no length check.
+        // UNVERIFIED (X8): original can overflow text (+0x8) (char[0x100]) here; no length check.
         strcpy(this.text, srcText);
         const font = G.data_477994.getFont(0x1);    // 0x45f602..0x45f60a: push 0x1; mov ecx, [0x477994]; call sub_41ab73
         const oldFont = SelectObject(hdc, font);          // 0x45f60f..0x45f619: push eax; push [ebp+0xc]; call [0x401f70] SelectObject; mov [ebp-0x1c], eax
@@ -58,9 +58,9 @@ export class CRefItem_48e4bc extends CRefItem {
         this.lineCount = eax;                              // 0x45f61e..0x45f624: lea ecx, [esi+0x130]; mov [ecx], eax
         // 0x45f629..0x45f632: cmp eax, 0xa; jge 0x45f634; cmp dword [ebp-0x28], -0x1; jg 0x45f64b (signed)
         if (!(eax >= 0xa) && (textLen | 0) > -1) {
-            // 0x45f64b..0x45f657: [ebp-0x8] = [ebp-0xc] = &this->field_0x130; [ebp-0x4] = &this->field_0x108
+            // 0x45f64b..0x45f657: [ebp-0x8] = [ebp-0xc] = &this->lineCount (+0x130); [ebp-0x4] = &this->lineOffsets (+0x108)
             for (;;) {
-                // 0x45f65a..0x45f666: mov ecx, [ebp-0x24]; inc ecx; mov eax, [field_0x130]; mov [ebx+4*eax], ecx
+                // 0x45f65a..0x45f666: mov ecx, [ebp-0x24]; inc ecx; mov eax, [lineCount (+0x130)]; mov [ebx+4*eax], ecx
                 const lineStart = (lineEnd + 1) | 0;
                 this.lineOffsets[this.lineCount] = lineStart;
                 // 0x45f669..0x45f67d: mov ecx, [esi+4*ecx+0x108]; add ecx, esi; add ecx, 0x8; push ecx; call strlen; mov edi, eax
@@ -92,11 +92,11 @@ export class CRefItem_48e4bc extends CRefItem {
                         if (!((lineLen | 0) > 0x1)) break;
                     }
                 }
-                // 0x45f69b..0x45f6a8: mov edx, [field_0x108 + 4*field_0x130]; add edx, edi; mov [ebp-0x24], edx
+                // 0x45f69b..0x45f6a8: mov edx, [lineOffsets (+0x108) + 4*lineCount (+0x130)]; add edx, edi; mov [ebp-0x24], edx
                 const breakPos = (this.lineOffsets[this.lineCount] + lineLen) | 0;
                 lineEnd = breakPos;
                 // 0x45f6ab: mov byte [edx+esi+0x8], 0x0
-                // UNVERIFIED: with a text longer than 0xff bytes (see strcpy above) this writes past field_0x8; ported literally.
+                // UNVERIFIED: with a text longer than 0xff bytes (see strcpy above) this writes past text (+0x8); ported literally.
                 this.text[breakPos] = 0;
                 this.lineCount = (this.lineCount + 1) | 0; // 0x45f6b0: inc dword [ecx]
                 const lines = this.lineCount;              // 0x45f6b2: mov ecx, [ecx]

@@ -1,5 +1,5 @@
 // CObList_Block — vtable 0x47ca98, size 0x14.
-// Embedded at CBlockBase+0x4c; built inline by sub_420b30 (no ctor function). field_0x4 = embedded
+// Embedded at CBlockBase+0x4c; built inline by sub_420b30 (no ctor function). items (+0x4) = embedded
 // CList (nested object). Elements are CRefItem_47cf20 records (StaticBuildings.md, list elements note).
 // <imports>
 import { initLayout } from "../runtime/layouts.js";

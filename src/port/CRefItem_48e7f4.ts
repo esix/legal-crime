@@ -1,6 +1,6 @@
 // CRefItem_48e7f4 — vtable 0x48e7f4, size 0x14, base CRefItem.
-// CRefItem tag 1. Fields: field_0x8 = int32 (init -5000), field_0xc = owned
-// CBuffer256 packet (deleted by the dtor), field_0x10 = int32 (init 0).
+// CRefItem tag 1. Fields: lastSendTick (+0x8) = int32 (init -5000), packet (+0xc) = owned
+// CBuffer256 packet (deleted by the dtor), sendCount (+0x10) = int32 (init 0).
 // <imports>
 import { CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";

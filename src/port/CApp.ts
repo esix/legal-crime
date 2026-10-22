@@ -71,7 +71,7 @@
 // Representations used in this file:
 //  - The embedded CSoundSlot[0xcd] array at +0xe8 (stride 0x108) and the embedded sub-objects (+0x68 CAppSub68,
 //    +0xd450 CAppConfig, +0x107d8 CAppSub107d8, +0x10810 CAppSub10810) are the nested objects/arrays created by
-//    zeroInit(…, 'CApp'). Element `this+0xe8+i*0x108` → `app.field_0xe8[i]`; `lea ecx,[this+off]` of an
+//    zeroInit(…, 'CApp'). Element `this+0xe8+i*0x108` → `app.soundSlots (+0xe8)[i]`; `lea ecx,[this+off]` of an
 //    embedded struct → `app.field_0xNN`.
 //  - `lea reg,[this+off]` of a scalar/pointer field kept in a register or stack temp ("local alias", CApp.md §1.3)
 //    is a plain field access in JS.
@@ -813,7 +813,7 @@ export class CApp {
             appendErrorLog(0x478b0e, 0x3dd);                    // 0x41a3d9..0x41a3e8
             return shutdownAppWindow(esi);                         // 0x41a3eb..0x41a3f9 (eax kept)
         }
-        // 0x41a1bc..0x41a1c1: push 0; push ebx (&this->field_0x0 = lplpDD); push 0; call 0x472b60 (thunk → DirectDrawCreate)
+        // 0x41a1bc..0x41a1c1: push 0; push ebx (&this->directDraw (+0x0) = lplpDD); push 0; call 0x472b60 (thunk → DirectDrawCreate)
         if (DirectDrawCreate(0, ref(this, 'field_0x0'), 0) !== 0) { // 0x41a1c6..0x41a1c8: test eax, eax; jne 0x41a3fc
             appendErrorLog(0x478b23, 0x3e7);                    // 0x41a3fc..0x41a40b: "Direct draw initialization failed!"
             return shutdownAppWindow(esi);                         // 0x41a40e..0x41a41c (eax kept)
@@ -841,7 +841,7 @@ export class CApp {
         surfDesc.field_0x68 = 0x218;                          // 0x41a20b: mov dword [ebp-0x14], 0x218 (ddsCaps: PRIMARYSURFACE|FLIP|COMPLEX)
         surfDesc.field_0x14 = 1;                              // 0x41a212: mov dword [ebp-0x68], 1 (dwBackBufferCount)
         // 0x41a219..0x41a228: push 0; lea ecx, [ebx+4]; push ecx; lea ecx, [ebp-0x7c]; push ecx; mov ecx, [ebx]; push ecx;
-        // mov ecx, [ecx]; call [ecx+0x18] — IDirectDraw::CreateSurface(&ddsd, &this->field_0x4, NULL)
+        // mov ecx, [ecx]; call [ecx+0x18] — IDirectDraw::CreateSurface(&ddsd, &this->primarySurface (+0x4), NULL)
         const dd_3 = this.directDraw;
         if (dd_3.createSurface(surfDesc, ref(this, 'field_0x4'), 0) !== 0) { // 0x41a22b..0x41a22d: jne 0x41a465
             appendErrorLog(0x478b99, 0x45b);                    // 0x41a465..0x41a474: "Primary surface creation failed!"
@@ -851,7 +851,7 @@ export class CApp {
         const bbCaps = zeroInit({}, 'W32_DDSCAPS');
         bbCaps.field_0x0 = 4;                               // 0x41a233: mov dword [ebp-0x10], 4 (DDSCAPS_BACKBUFFER)
         // 0x41a23a..0x41a248: lea ecx, [ebx+8]; push ecx; lea ecx, [ebp-0x10]; push ecx; mov ecx, [ebx+4]; push ecx;
-        // mov ecx, [ecx]; call [ecx+0x30] — IDirectDrawSurface::GetAttachedSurface(&caps, &this->field_0x8)
+        // mov ecx, [ecx]; call [ecx+0x30] — IDirectDrawSurface::GetAttachedSurface(&caps, &this->backBuffer (+0x8))
         const surf = this.primarySurface;
         if (surf.getAttachedSurface(bbCaps, ref(this, 'field_0x8')) !== 0) { // 0x41a24b..0x41a24d: jne 0x41a488
             appendErrorLog(0x478bba, 0x463);                    // 0x41a488..0x41a497: "Back surface creation failed!"
@@ -1287,7 +1287,7 @@ export class CApp {
         // 0x41bcaf: apply +0x107d0 to every CSoundSlot of the array at +0xe8 (stride 0x108), until &this+0xd450
         const loc_41bcaf = () => {
             // 0x41bcaf..0x41bcc7: [ebp-0x110] = &esi[0x107d0]; ebx = &esi[0xe8]; [ebp-0x10c] = &esi[0xd450]
-            let i: any = 0;                                      // ebx = element 0 of esi.field_0xe8
+            let i: any = 0;                                      // ebx = element 0 of esi.soundSlots (+0xe8)
             for (;;) {
                 // 0x41bccd..0x41bcd7: mov ecx, [ebp-0x110]; push [ecx]; mov ecx, ebx; call 0x4089a0
                 this.soundSlots[i].setVolumeLevel(this.soundVolume);
@@ -1421,7 +1421,7 @@ export class CApp {
                         // 0x41afe7..0x41aff0: push 1; push 9; mov ecx, 0x4a0cc0; call 0x467000
                         const str = G.data_4a0cc0.getString(9, 1);
                         // 0x41aff5..0x41b002: push eax; lea ecx, [esi+0xd88c]; push ecx; call 0x469210 (strcpy); add esp, 8
-                        // UNVERIFIED: original can overflow field_0xd88c here (unbounded strcpy, decision X8)
+                        // UNVERIFIED: original can overflow gameEndMessage (+0xd88c) here (unbounded strcpy, decision X8)
                         strcpy(this.gameEndMessage, str);
                         if (this.gameComm !== 0) {         // 0x41b005..0x41b00c: cmp dword [esi+0xe0], 0; je 0x41b019
                             this.teardownGameSession(1);             // 0x41b00e..0x41b012: push 1; mov ecx, esi; call 0x419d00
@@ -2404,7 +2404,7 @@ export class CApp {
     // Returns eax as left by the last call (caller 0x419303 ignores it).
     /** Sets the player name, installs the world callback and creates the CGameScreen. */
     createGameScreen(): any {
-        // 0x41c84c..0x41c852: lea ecx, [ebx+0xd878]; mov [ebp-4], ecx  (&this->field_0xd878)
+        // 0x41c84c..0x41c852: lea ecx, [ebx+0xd878]; mov [ebp-4], ecx  (&this->world (+0xd878))
         const localPlayer = this.world.getLocalPlayer();           // 0x41c855..0x41c85c: mov ecx, [ecx]; call 0x43c184; mov edi, eax
         const name = this.config.getPlayerName();          // 0x41c85e..0x41c864: lea ecx, [ebx+0xd450]; call 0x414e20
         localPlayer.setName(name);                        // 0x41c869..0x41c86e: push eax; mov ecx, edi; mov edx, [edi]; call [edx+0x78]
@@ -3246,7 +3246,7 @@ export class CApp {
         // 0x41e213..0x41e21b: lea ecx, [esi+0x30]; mov [ebp-0x20], ecx; mov ecx, [ecx]; call 0x41f0e0
         const r0e0 = this.newGameScreen.getPlayerEntryList();
         // 0x41e220..0x41e222: mov ecx, eax; call 0x419040. r0e0 = &CNewGameScreen+0x480 (CObjList444920); X5: sub_419040
-        // is CList-typed (ecx straight to sub_414d80) → pass the wrapper's CList field_0x0
+        // is CList-typed (ecx straight to sub_414d80) → pass the wrapper's CList directDraw (+0x0)
         const r040 = getListCountSigned(r0e0.field_0x0);
         edi.buildMsg66(r040);                              // 0x41e227..0x41e22a: push eax; mov ecx, edi; call 0x43ec60
         this.listCommunication.queueOutgoingMessage(edi);                    // 0x41e22f..0x41e233: push edi; mov ecx, [esi+0x64]; call 0x4420a5

@@ -1,7 +1,7 @@
 // CBuffer256 (part 1) — vtable 0x48d6b8, base CRefItem (0x477800), size 0x11c (Network.md "CBuffer256";
 // _layouts.json "CBuffer256"). Fields: +0x8 u8[0x100] message payload (network byte order, union per message
 // type, Network.md open question 1 → byte array), +0x108 i32 payload length, +0x10c i8[0x10] address copy.
-// Payload accesses go through rd16u/rd32/wr16/wr32 on field_0x8 at (original offset - 8).
+// Payload accesses go through rd16u/rd32/wr16/wr32 on payload (+0x8) at (original offset - 8).
 // WSOCK32 import thunks are called by import name (_abi.json notes on the thunks, as CCListCommunication_part3.js):
 // sub_472c98 = WSOCK32 #15 ntohs, sub_472c26 = #14 ntohl, sub_472c6e = #9 htons, sub_472c2c = #8 htonl.
 // A `push dword` whose low 16 bits are the only part ntohs/htons uses is ported as the 16-bit read.
@@ -13,9 +13,9 @@
 // sub_43f7b0.
 //
 // Representations used in this file (Network.md §CBuffer256; _layouts.json CBuffer256):
-//  - `this` (ecx) is a CBuffer256: field_0x8 = u8[0x100] payload block (Uint8Array), field_0x108 = int32 payload
-//    length. Every access at this+N with 8 <= N < 0x108 is the byte offset N-8 of field_0x8; word/dword stores and
-//    loads go through wr16/wr32/rd32. `lea r, [this+N]` passed as a char* is field_0x8.subarray(N-8).
+//  - `this` (ecx) is a CBuffer256: payload (+0x8) = u8[0x100] payload block (Uint8Array), payloadLength (+0x108) = int32 payload
+//    length. Every access at this+N with 8 <= N < 0x108 is the byte offset N-8 of payload (+0x8); word/dword stores and
+//    loads go through wr16/wr32/rd32. `lea r, [this+N]` passed as a char* is payload (+0x8).subarray(N-8).
 //  - sub_472c6e = WSOCK32 ordinal 9 (htons), sub_472c2c = ordinal 8 (htonl), sub_472c26 = ordinal 14 (ntohl),
 //    sub_472c98 = ordinal 15 (ntohs): import thunks (_abi.json notes), stdcall, 1 slot each. htons/ntohs results
 //    are stored as words (only ax used).
@@ -26,8 +26,8 @@
 //  - `push dword ptr [0x47696c]` is a read-only pointer (file fixup → 0x47695d, _globals.md 0x47696c), passed as
 //    the image VA ro_u32(0x47696c).
 //  - `mov ecx, 0x4a0cc0; call sub_467000` = the string-table object G.data_4a0cc0 (_globals.md 0x4a0cc0).
-//  - Payload dwords pushed to ntohl (`push dword ptr [ebx+N]`) are read literally as rd32(field_0x8, N-8). A dword
-//    pushed to ntohs is read as rd16u(field_0x8, N-8): ntohs reads only the low 16 bits, as in
+//  - Payload dwords pushed to ntohl (`push dword ptr [ebx+N]`) are read literally as rd32(payload (+0x8), N-8). A dword
+//    pushed to ntohs is read as rd16u(payload (+0x8), N-8): ntohs reads only the low 16 bits, as in
 //    CBuffer256_part1.js / CBuffer256_part3.js.
 //  - Scalar out-params written by the readers (`mov ecx, [ebp+K]; mov dword/word [ecx], eax`) are refs; the
 //    char* out-params are byte arrays indexed directly.
@@ -39,9 +39,9 @@
 // (sub_41f040 = ntohs of word +0x8), then copies the record fields out through pointer params.
 //
 // Representation notes (apply to every function in this file):
-//  - The payload +0x8..+0x107 is field_0x8, a 256-byte array (Network.md "embedded byte[0x100]");
-//    `this + X` inside it is byte offset X-8 of field_0x8. Narrow/dword reads go through rd16u/rd32
-//; `lea r, [this+X]` passed to a CRT block shim is field_0x8.subarray(X-8) (§12b, aliases).
+//  - The payload +0x8..+0x107 is payload (+0x8), a 256-byte array (Network.md "embedded byte[0x100]");
+//    `this + X` inside it is byte offset X-8 of payload (+0x8). Narrow/dword reads go through rd16u/rd32
+//; `lea r, [this+X]` passed to a CRT block shim is payload (+0x8).subarray(X-8) (§12b, aliases).
 //  - WSOCK32 import thunks are called by API name, as in free_443ae4.js / CCListCommunication_part1.js:
 //    `call sub_472c98` (thunk 0x472c98: jmp [0x401e08]) → Ordinal_WSOCK32_15 ntohs, `call sub_472c26` (thunk
 //    0x472c26: jmp [0x401dbc]) → Ordinal_WSOCK32_14 ntohl (host-layer.md IAT table; host/wsock.js).
@@ -56,7 +56,7 @@
 // +0x108 i32 payload length, +0x10c i8[0x10].
 // Readers sub_43ff54 / sub_43ffa0, writer sub_43ffe6, the deleting dtor sub_442140 (vtable slot +0x0) and the
 // two accessors sub_4421d0 (+0x108 length) / sub_4421f0 (+0x8 payload pointer).
-// The payload is a raw byte buffer (Uint8Array field_0x8), so the dword at this+0xa is rd32/wr32(field_0x8, 0x2)
+// The payload is a raw byte buffer (Uint8Array payload (+0x8)), so the dword at this+0xa is rd32/wr32(payload (+0x8), 0x2)
 // (§12b raw buffers). WSOCK32 import thunks are called by import name (as CCListCommunication_part3.js does):
 // sub_472c26 = jmp [0x401dbc] WSOCK32 #14 ntohl; sub_472c2c = jmp [0x401dc0] WSOCK32 #8 htonl (_abi.json notes
 // on those thunks; ghidra names them sub.WSOCK32.DLL_ntohl / sub.WSOCK32.DLL_htonl).
@@ -450,16 +450,16 @@ export class CBuffer256 extends CRefItem {
       // 0x43eed1..0x43eeda: push 0; push 0xb; mov ecx, 0x4a0cc0; call sub_467000
       const title = G.data_4a0cc0.getString(0xb, 0x0);
       // 0x43eedf..0x43eee4: push eax; lea ecx, [ebx+0x1e]; push ecx; call strcpy
-      // UNVERIFIED: original can overflow field_0x8 here (unbounded strcpy, X8)
+      // UNVERIFIED: original can overflow payload (+0x8) here (unbounded strcpy, X8)
       strcpy(this.payload.subarray(0x16), title);
       // 0x43eee9..0x43eef0: push [ebp+0x14]; lea ecx, [ebx+0x46]; push ecx; call strcpy
-      // UNVERIFIED: original can overflow field_0x8 here (unbounded strcpy, X8)
+      // UNVERIFIED: original can overflow payload (+0x8) here (unbounded strcpy, X8)
       strcpy(this.payload.subarray(0x3e), playerName);
       this.payload[0x51] = 0;                // 0x43eef5..0x43eef7: xor ecx, ecx; mov byte [ebx+0x59], cl
       wr16(this.payload, 0x52, sub_472c6e(word0));  // 0x43eefa..0x43ef02: push [ebp+0x18]; call htons; mov word [ebx+0x5a], ax
       wr16(this.payload, 0x54, sub_472c6e(word1));  // 0x43ef06..0x43ef0e: push [ebp+0x1c]; call htons; mov word [ebx+0x5c], ax
       // 0x43ef12..0x43ef19: push [ebp+0x20]; lea ecx, [ebx+0x5e]; push ecx; call strcpy
-      // UNVERIFIED: original can overflow field_0x8 here (unbounded strcpy, X8)
+      // UNVERIFIED: original can overflow payload (+0x8) here (unbounded strcpy, X8)
       strcpy(this.payload.subarray(0x56), locationName);
       this.payload[0x5f] = 0;                // 0x43ef1e: mov byte [ebx+0x67], 0
       wr16(this.payload, 0x60, sub_472c6e(word2));  // 0x43ef22..0x43ef2a: push [ebp+0x24]; call htons; mov word [ebx+0x68], ax
@@ -527,22 +527,22 @@ export class CBuffer256 extends CRefItem {
       const cx = (hi16u(G.data_476970) + 1) & 0xffff;
       wr16(this.payload, 0x14, sub_472c6e(cx));    // 0x43f089..0x43f08e: call htons; mov word [ebx+0x1c], ax
       // 0x43f092..0x43f099: push [ebp+0x30]; lea ecx, [ebx+0x1e]; push ecx; call strcpy
-      // UNVERIFIED: original can overflow field_0x8 here (unbounded strcpy, X8)
+      // UNVERIFIED: original can overflow payload (+0x8) here (unbounded strcpy, X8)
       strcpy(this.payload.subarray(0x16), extraText);
       wr16(this.payload, 0x26, sub_472c6e(extraWord)); // 0x43f09e..0x43f0a6: push [ebp+0x34]; call htons; mov word [ebx+0x2e], ax
       // 0x43f0aa..0x43f0b3: push 0; push 0xb; mov ecx, 0x4a0cc0; call sub_467000
       const title = G.data_4a0cc0.getString(0xb, 0x0);
       // 0x43f0b8..0x43f0bd: push eax; lea ecx, [ebx+0x30]; push ecx; call strcpy
-      // UNVERIFIED: original can overflow field_0x8 here (unbounded strcpy, X8)
+      // UNVERIFIED: original can overflow payload (+0x8) here (unbounded strcpy, X8)
       strcpy(this.payload.subarray(0x28), title);
       // 0x43f0c2..0x43f0c9: push [ebp+0x14]; lea ecx, [ebx+0x58]; push ecx; call strcpy
-      // UNVERIFIED: original can overflow field_0x8 here (unbounded strcpy, X8)
+      // UNVERIFIED: original can overflow payload (+0x8) here (unbounded strcpy, X8)
       strcpy(this.payload.subarray(0x50), playerName);
       this.payload[0x63] = 0;                // 0x43f0ce..0x43f0d0: xor ecx, ecx; mov byte [ebx+0x6b], cl
       wr16(this.payload, 0x64, sub_472c6e(word0));  // 0x43f0d3..0x43f0db: push [ebp+0x18]; call htons; mov word [ebx+0x6c], ax
       wr16(this.payload, 0x66, sub_472c6e(word1));  // 0x43f0df..0x43f0e7: push [ebp+0x1c]; call htons; mov word [ebx+0x6e], ax
       // 0x43f0eb..0x43f0f2: push [ebp+0x20]; lea ecx, [ebx+0x70]; push ecx; call strcpy
-      // UNVERIFIED: original can overflow field_0x8 here (unbounded strcpy, X8)
+      // UNVERIFIED: original can overflow payload (+0x8) here (unbounded strcpy, X8)
       strcpy(this.payload.subarray(0x68), locationName);
       this.payload[0x71] = 0;                // 0x43f0f7: mov byte [ebx+0x79], 0
       wr16(this.payload, 0x72, sub_472c6e(word2));  // 0x43f0fb..0x43f103: push [ebp+0x24]; call htons; mov word [ebx+0x7a], ax
@@ -616,11 +616,11 @@ export class CBuffer256 extends CRefItem {
       wr32(this.payload, 0xc, sub_472c2c(value1));   // 0x43f3cb..0x43f3d3: push [ebp+0xc]; call htonl; mov dword [ebx+0x14], eax
       wr16(this.payload, 0x10, sub_472c6e(0x0));   // 0x43f3d6..0x43f3dd: push 0; call htons; mov word [ebx+0x18], ax
       // 0x43f3e1..0x43f3e8: push [ebp+0x10]; lea eax, [ebx+0x1a]; push eax; call strcpy
-      // UNVERIFIED: original can overflow field_0x8 here (unbounded strcpy, X8)
+      // UNVERIFIED: original can overflow payload (+0x8) here (unbounded strcpy, X8)
       strcpy(this.payload.subarray(0x12), playerName);
       this.payload[0x25] = 0;                // 0x43f3ed..0x43f3ef: xor eax, eax; mov byte [ebx+0x2d], al
       // 0x43f3f2..0x43f3f9: push [ebp+0x14]; lea ecx, [ebx+0x2e]; push ecx; call strcpy
-      // UNVERIFIED: original can overflow field_0x8 here (unbounded strcpy, X8)
+      // UNVERIFIED: original can overflow payload (+0x8) here (unbounded strcpy, X8)
       strcpy(this.payload.subarray(0x26), locationName);
       this.payload[0x2f] = 0;                // 0x43f3fe: mov byte [ebx+0x37], 0
       wr16(this.payload, 0x30, sub_472c6e(0x1));   // 0x43f402..0x43f409: push 1; call htons; mov word [ebx+0x38], ax

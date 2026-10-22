@@ -412,7 +412,7 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b218 at 0x45b218
-    // Vtable slot +0x3c (0x48df50). __fastcall (ecx = this), plain ret. Returns &this->field_0x78 (embedded SOCKADDR_IN).
+    // Vtable slot +0x3c (0x48df50). __fastcall (ecx = this), plain ret. Returns &this->peerAddress (+0x78) (embedded SOCKADDR_IN).
     /** Return pointer to the slot's SOCKADDR_IN (+0x78). */
     getAddress(): any {
       return this.peerAddress;                          // 0x45b21f..0x45b222: mov eax, [ebp-0x4]; add eax, 0x78 (embedded struct, §4)
@@ -451,8 +451,8 @@ export class CNetPlayerSlot extends CRefItem {
     /** Average of the 10 round-trip time samples. */
     getAverageRoundTrip(): any {
       let sum: any = 0;                                      // 0x45b27d: xor ebx, ebx
-      let i: any = 0;                                        // 0x45b27f..0x45b282: mov ecx, [ebp-0x4]; add ecx, 0x8c (&field_0x8c[0])
-      const end = 10;                                   // 0x45b288..0x45b28b: mov edx, [ebp-0x4]; add edx, 0xb4 (&field_0x8c[10])
+      let i: any = 0;                                        // 0x45b27f..0x45b282: mov ecx, [ebp-0x4]; add ecx, 0x8c (&roundTripSamples (+0x8c)[0])
+      const end = 10;                                   // 0x45b288..0x45b28b: mov edx, [ebp-0x4]; add edx, 0xb4 (&roundTripSamples (+0x8c)[10])
       do {
         sum = (sum + this.roundTripSamples[i]) | 0;          // 0x45b291: add ebx, dword [ecx]
         i = i + 1;                                      // 0x45b293: add ecx, 0x4
@@ -484,12 +484,12 @@ export class CNetPlayerSlot extends CRefItem {
     // Original: sub_45b2e0 at 0x45b2e0
     // Vtable slot +0xa8 (0x48df50). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = value to match.
     // Finds the first slot of +0xb4 equal to s0; stores (sub_408b87() - slot) into the same index of +0x8c and resets
-    // the slot to -1000. Returns that difference; if nothing matches, eax = the last slot read (field_0xb4[9]).
+    // the slot to -1000. Returns that difference; if nothing matches, eax = the last slot read (pingSendTimes (+0xb4)[9]).
     /** Match echoed ping timestamp, store round-trip time sample. */
     recordPingReply(timestamp: any): any {
       const stamp = timestamp | 0;                               // 0x45b2e9: mov edx, [ebp+0x8] (32-bit register; cmp eax, edx is a 32-bit equality)
-      let i: any = 0;                                      // 0x45b2ec..0x45b2f2: lea ebx, [esi+0xb4]; mov [ebp-0x4], ebx (index into field_0xb4)
-      const end = 10;                                   // 0x45b2f5..0x45b2f8: mov ecx, [ebp-0x4]; add ecx, 0x28 (&field_0xb4[10])
+      let i: any = 0;                                      // 0x45b2ec..0x45b2f2: lea ebx, [esi+0xb4]; mov [ebp-0x4], ebx (index into pingSendTimes (+0xb4))
+      const end = 10;                                   // 0x45b2f5..0x45b2f8: mov ecx, [ebp-0x4]; add ecx, 0x28 (&pingSendTimes (+0xb4)[10])
       let value: any;
       do {
         value = this.pingSendTimes[i];                      // 0x45b2fb: mov eax, [ebx]

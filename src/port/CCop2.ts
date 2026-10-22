@@ -1,9 +1,9 @@
 // CCop2.js — CCop2 (vtable 0x48d928, size 0x44; Mobiles.md §4). Batch B_4459d0.
 // Strict port of: sub_4459d0, sub_445a10, sub_445bb4, sub_445bf6, sub_445c80, sub_446650, sub_446660,
 // sub_446680, sub_446690, sub_4466b0.
-// Fields (_layouts.json "CCop2" + bases CMobileObject / CMapObject / CGameObject): field_0x28 (host ptr),
-// field_0x2c (packed int16 x @+0x2c / y @+0x2e, G1), field_0x34 (i16 countdown), field_0x38 (i32 frame),
-// field_0x3c (i32, get/set only), field_0x40 (i32 facing 0..3).
+// Fields (_layouts.json "CCop2" + bases CMobileObject / CMapObject / CGameObject): hostObject (+0x28) (host ptr),
+// mobileCellPos (+0x2c) (packed int16 x @+0x2c / y @+0x2e, G1), stepCountdown (+0x34) (i16 countdown), animFrame (+0x38) (i32 frame),
+// isMinimapFlashing (+0x3c) (i32, get/set only), facing (+0x40) (i32 facing 0..3).
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";

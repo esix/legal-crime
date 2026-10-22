@@ -3,15 +3,15 @@
 // Strict port of: sub_408550, sub_408570, sub_4085b3, sub_4085f6, sub_408780, sub_408810, sub_408980,
 // sub_4089a0, sub_408a40, sub_41ee10, sub_41ee40.
 //
-// Fields: field_0x0 (+0x0, i8[0x100] wave path, C string),
-// field_0x100 (+0x100, ptr → WAVEFORMATEX HGLOBAL block from sub_439fa0), field_0x104 (+0x104, ptr →
+// Fields: wavePath (+0x0) (+0x0, i8[0x100] wave path, C string),
+// waveFormat (+0x100) (+0x100, ptr → WAVEFORMATEX HGLOBAL block from sub_439fa0), soundBuffer (+0x104) (+0x104, ptr →
 // IDirectSoundBuffer COM host object).
 //
 // Representations used in this file:
 //  - `this` used as a char* (sprintf destination @0x40861f, filename arg of sub_439fa0 @0x40863b/@0x40886f)
 //    is the slot object itself (§12b: a pointer to offset 0 of a struct is the object itself; it resolves
-//    to the char[] member field_0x0).
-//  - `&this->field_0x100` / `&this->field_0x104` out-params are `ref(this, 'field_0x100'/'field_0x104')`
+//    to the char[] member wavePath (+0x0)).
+//  - `&this->waveFormat (+0x100)` / `&this->soundBuffer (+0x104)` out-params are `ref(this, 'waveFormat (+0x100)'/'soundBuffer (+0x104)')`
 //    (§4, Audio.md §5 "Pointer-to-field uses").
 //  - Stack-local DWORD out-params ([ebp-N]) are `localRef(0)`.
 //  - The stack-local DSBUFFERDESC ([ebp-0x1c], 0x14 bytes) is `zeroInit({}, 'DSBUFFERDESC')`
@@ -95,7 +95,7 @@ export class CSoundSlot {
             return 1;                            // 0x40860b: mov eax, 1; ret 8
         }
         // 0x408617..0x408625: push [ebp+8]; push 0x4768f8 ("Sound\\%s"); push ebx; call sub_46956c; add esp,0xc.
-        // ebx = this = &this->field_0x0 (char[0x100] at offset 0, used as char*): the member array is passed.
+        // ebx = this = &this->wavePath (+0x0) (char[0x100] at offset 0, used as char*): the member array is passed.
         sprintf(this.wavePath, 0x4768f8, fileName);
         const waveData = localRef(0);              // [ebp-0x2c] wave data HGLOBAL (out, s4 of sub_439fa0)
         const unusedArg = localRef(0);              // [ebp-0x20] s2 of sub_439fa0: forwarded @0x43a0db to sub_439cc0, which only takes its slot address (lea [ebp+0x18] @0x439d6d); the pointee is never accessed

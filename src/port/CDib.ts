@@ -3,7 +3,7 @@
 // sub_4081b1, sub_408203, sub_408240, sub_408342, sub_408358, sub_408382, sub_4083d0, sub_4084b0,
 // sub_4084d0, sub_4084f0, sub_408510, sub_408530.
 //
-// Fields: vtable (+0x0), field_0x4 (+0x4, ptr → heap DIB blob).
+// Fields: vtable (+0x0), dibBlob (+0x4) (+0x4, ptr → heap DIB blob).
 //
 // Representations used in this file (UIObjectsSmall.md §15 says the blob is "an external byte buffer and
 // not a struct field"; same choices as free_402000.js, which ports the neighbouring sub_407df3):
@@ -453,7 +453,7 @@ export class CDib {
     /** Returns a pointer to the pixel bits (blob+0x428). */
     getBits(): any {
         // 0x408349..0x40834f: mov eax,[eax+0x4]; add eax, 0x428
-        // UNVERIFIED: with field_0x4 == 0 the original returns the bogus pointer 0x428; here .subarray throws.
+        // UNVERIFIED: with dibBlob (+0x4) == 0 the original returns the bogus pointer 0x428; here .subarray throws.
         return this.dibBlob.subarray(0x428);
     }
 
@@ -461,7 +461,7 @@ export class CDib {
     // biWidth of the blob. __thiscall (ecx = this), plain `ret`.
     /** Returns biWidth from the DIB header. */
     readBiWidth(): any {
-        // UNVERIFIED: with field_0x4 == 0 (only after a failed malloc in sub_408240) the original faults on this
+        // UNVERIFIED: with dibBlob (+0x4) == 0 (only after a failed malloc in sub_408240) the original faults on this
         // read; rd32 throws on a non-buffer instead.
         return rd32(this.dibBlob, 0x4);       // 0x4084f7..0x4084fd: mov eax,[eax+0x4]; mov eax,[eax+0x4]
     }
@@ -470,7 +470,7 @@ export class CDib {
     // biHeight of the blob. __thiscall (ecx = this), plain `ret`.
     /** Returns biHeight from the DIB header. */
     readBiHeight(): any {
-        // UNVERIFIED: with field_0x4 == 0 the original faults on this read; rd32 throws instead (see sub_4084f0).
+        // UNVERIFIED: with dibBlob (+0x4) == 0 the original faults on this read; rd32 throws instead (see sub_4084f0).
         return rd32(this.dibBlob, 0x8);       // 0x408517..0x40851d: mov eax,[eax+0x4]; mov eax,[eax+0x8]
     }
 

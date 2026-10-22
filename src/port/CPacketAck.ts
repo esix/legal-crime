@@ -2,13 +2,13 @@
 // "CPacketAck"), plus two CPacket message builders owned by CPacketAck callers (sub_442dd3, sub_442e25).
 // Fields used here: CPacket +0x8 u8[0x100] payload ([0] = length byte, text from +0x9), +0x108 int32 length;
 // CPacketAck +0x10c/+0x110/+0x114/+0x118, +0x11c nested SOCKADDR_IN, +0x12c tick, +0x130 tick.
-// `&this+0x9` → `this.field_0x8.subarray(1)` (§12b interior pointer into the byte buffer).
+// `&this+0x9` → `this.payload (+0x8).subarray(1)` (§12b interior pointer into the byte buffer).
 //
 // CPacketAck (part 2) — vtable 0x48df48, size 0x134, base CPacket.
-// Fields: inherited CPacket field_0x8 (u8[0x100] payload), field_0x108 (int32 length);
-// own field_0x10c (int32 sequence), field_0x110 (int8 player id), field_0x114 (int32 ack), field_0x118 (int8 resend
-// counter), field_0x11c (embedded SOCKADDR_IN, nested struct per field_0x0 u16 family, field_0x2 u16 port,
-// field_0x4 u32 address, field_0x8 u8[8]), field_0x12c, field_0x130.
+// Fields: inherited CPacket payload (+0x8) (u8[0x100] payload), payloadLength (+0x108) (int32 length);
+// own sequence (+0x10c) (int32 sequence), playerId (+0x110) (int8 player id), ackNumber (+0x114) (int32 ack), resendCount (+0x118) (int8 resend
+// counter), peerAddress (+0x11c) (embedded SOCKADDR_IN, nested struct per field_0x0 u16 family, field_0x2 u16 port,
+// tag (+0x4) u32 address, payload (+0x8) u8[8]), lastSendTick (+0x12c), firstSendTick (+0x130).
 // The original copies the 16-byte SOCKADDR_IN with four inline `movsd` (dword 0 = family+port words, dword 1 =
 // address, dwords 2..3 = the 8 zero bytes); here that is a field-by-field copy of the nested struct.
 // <imports>
@@ -217,7 +217,7 @@ export class CPacketAck extends CPacket {
         const innerLen = value;                                       // 0x45a2da: push eax (n)
         value = innerPacket.getPayloadBuffer();                                   // 0x45a2db: call sub_405250 (ecx = esi) → &esi+8
         // 0x45a2e0: push eax (src); 0x45a2e1..0x45a2e4: add edx, 0xb; push edx (dst = this+8 index edx+3)
-        // UNVERIFIED: original can overflow field_0x8 here (n = s2's +0x108 is not checked against the space left; X8)
+        // UNVERIFIED: original can overflow payload (+0x8) here (n = s2's +0x108 is not checked against the space left; X8)
         memmove(this.payload.subarray(headerOff + 3), value, innerLen); // 0x45a2e5: call sub_469380 (memcpy)
         value = innerPacket.getPayloadLength();                                   // 0x45a2ea..0x45a2ec: mov ecx, esi; call sub_405230
         // 0x45a2f1: push eax; 0x45a2f2..0x45a2f5: mov ecx, [ebp-4]; push ecx
@@ -323,9 +323,9 @@ export class CPacketAck extends CPacket {
         while (slot !== 0) {                                      // 0x45a65a..0x45a65c / 0x45a6af..0x45a6b1: test esi, esi; jne 0x45a674
             // ---- 0x45a674
             value = slot.getPlayerId();                         // 0x45a674..0x45a678: mov ecx, esi; mov edx, [esi]; call [edx+0x44]
-            // UNVERIFIED: original can overflow field_0x8 here (this byte store at 0x45a67e and the 0x10-byte memcpy at
+            // UNVERIFIED: original can overflow payload (+0x8) here (this byte store at 0x45a67e and the 0x10-byte memcpy at
             // 0x45a697): bx grows by 1 + 0x10 per list item (0x45a682 / 0x45a69c) with no bound against 0x100, so writes
-            // past +0x107 would hit field_0x108 and the rest of the CPacketAck object (X8). Ported literally, no bounds check.
+            // past +0x107 would hit payloadLength (+0x108) and the rest of the CPacketAck object (X8). Ported literally, no bounds check.
             this.payload[(offset << 16) >> 16] = value & 0xff;        // 0x45a67b..0x45a67e: movsx ecx, bx; mov byte [ecx+edi+8], al
             offset = (offset + 1) & 0xffff;                              // 0x45a682: inc bx
             // 0x45a684: push 0x10 (memcpy n, pushed before the virtual call, which takes no stack argument)

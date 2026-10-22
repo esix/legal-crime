@@ -1,6 +1,6 @@
 // CRefItem_4777f0 — vtable 0x4777f0, size 0x14, scheduler event record (docs/specs/structs/WorldScheduler.md §M).
-// Base CRefItem_4777f8 (+0x8 = target). field_0xc = embedded CPtr (nested { field_0x0 }, decision X3),
-// field_0x10 = int16 event code.
+// Base CRefItem_4777f8 (+0x8 = target). scheduledTime (+0xc) = embedded CPtr (nested { field_0x0 }, decision X3),
+// eventCode (+0x10) = int16 event code.
 // <imports>
 import { lo16s } from "../runtime/mem.js";
 import { CRefItem_4777f8, setClass } from "./classes.ts";

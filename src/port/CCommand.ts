@@ -78,7 +78,7 @@ export class CCommand extends CFactoryObject {
         result = stream.writeInt16(count);
         let i: any = 0;                           // 0x426b83: xor ebx, ebx
         if (count > i) {                        // 0x426b85..0x426b88: cmp di, bx; jle 0x426bb9 (signed)
-          // 0x426b8a..0x426b90: [ebp-0xc] = &this->field_0x14 (buffer pointer re-read every iteration)
+          // 0x426b8a..0x426b90: [ebp-0xc] = &this->actorIds (+0x14) (buffer pointer re-read every iteration)
           for (;;) {
             // 0x426b93..0x426b9b: movsx ecx, bx; edx = [[ebp-0xc]]; movzx ecx, word [edx+2*ecx]
             const id = this.actorIds[(i << 16) >> 16] & 0xffff;
@@ -100,7 +100,7 @@ export class CCommand extends CFactoryObject {
         result = stream.writeInt16(count);       // 0x426bed..0x426bf2: push edi; ecx = esi; call [vt+0xc]
         let i: any = 0;                           // 0x426bf5: xor ebx, ebx
         if (count > i) {                        // 0x426bf7..0x426bfa: cmp di, bx; jle 0x426bcb (signed)
-          // 0x426bfc..0x426c02: [ebp-0x8] = &this->field_0x18
+          // 0x426bfc..0x426c02: [ebp-0x8] = &this->targetIds (+0x18)
           for (;;) {
             // 0x426c05..0x426c0d: movsx ecx, bx; edx = [[ebp-0x8]]; movzx ecx, word [edx+2*ecx]
             const id = this.targetIds[(i << 16) >> 16] & 0xffff;
@@ -121,7 +121,7 @@ export class CCommand extends CFactoryObject {
       result = stream.writeInt16(count);         // 0x426c29..0x426c2e: push edi; ecx = esi; call [vt+0xc]
       let i: any = 0;                             // 0x426c31: xor ebx, ebx
       if (count > i) {                          // 0x426c33..0x426c36: cmp di, bx; jle 0x426bdd (signed)
-        // 0x426c38..0x426c3e: [ebp-0x4] = &this->field_0x1c
+        // 0x426c38..0x426c3e: [ebp-0x4] = &this->params (+0x1c)
         for (;;) {
           // 0x426c41..0x426c49: movsx ecx, bx; edx = [[ebp-4]]; push dword [edx+4*ecx]
           result = stream.writeInt32(this.params[(i << 16) >> 16] | 0);   // 0x426c4c..0x426c50: call [vt+0x10]
@@ -159,7 +159,7 @@ export class CCommand extends CFactoryObject {
         this.actorIds = rv;
         idx = 0;                              // 0x426cb4: xor ebx, ebx
         if (((countRef.get() << 16) >> 16) > idx) {   // 0x426cb9..0x426cbd: cmp word [ebp-0x10], bx; jle 0x426ce4 (signed)
-          // 0x426cbf..0x426cc1: edi = &this->field_0x14 (buffer pointer re-read every iteration)
+          // 0x426cbf..0x426cc1: edi = &this->actorIds (+0x14) (buffer pointer re-read every iteration)
           do {
             rv = stream.readInt32(actorIdRef);   // 0x426cc4..0x426ccc: lea ecx,[ebp-8]; push ecx; ecx = esi; call [vt+0x14]
             const id = (actorIdRef.get() << 16) >> 16; // 0x426ccf: cx = word [ebp-8]
@@ -180,7 +180,7 @@ export class CCommand extends CFactoryObject {
         this.targetIds = rv;
         idx = 0;                              // 0x426d13: xor ebx, ebx
         if (((countRef.get() << 16) >> 16) > idx) {   // 0x426d18..0x426d1c: cmp word [ebp-0x10], bx; jle 0x426d43 (signed)
-          // 0x426d1e..0x426d20: edi = &this->field_0x18
+          // 0x426d1e..0x426d20: edi = &this->targetIds (+0x18)
           do {
             rv = stream.readInt32(targetIdRef);   // 0x426d23..0x426d2b: lea ecx,[ebp-4]; push ecx; ecx = esi; call [vt+0x14]
             const id = (targetIdRef.get() << 16) >> 16; // 0x426d2e: cx = word [ebp-4]
@@ -205,7 +205,7 @@ export class CCommand extends CFactoryObject {
       this.params = rv;
       idx = 0;                                // 0x426d73: xor ebx, ebx
       if (((countRef.get() << 16) >> 16) > idx) {   // 0x426d78..0x426d7c: cmp word [ebp-0x10], bx; jle 0x426d9b (signed)
-        // 0x426d7e..0x426d80: edi = &this->field_0x1c
+        // 0x426d7e..0x426d80: edi = &this->params (+0x1c)
         do {
           // 0x426d83..0x426d88: movsx ecx, bx; edx = [edi]; lea ecx, [edx+4*ecx] (&buf[i], scalar out-param §4)
           // 0x426d8b..0x426d90: push ecx; ecx = esi; call [vt+0x14]
@@ -232,7 +232,7 @@ export class CCommand extends CFactoryObject {
         let i: any = 0;                           // 0x426de1: xor esi, esi
         const count = this.actorCount;         // 0x426de3: di = word [eax+0x20]
         if (count > i) {                        // 0x426de7..0x426dea: cmp di, si; jle 0x426e34 (signed)
-          // 0x426dec..0x426df8: [ebp-0x10] = &this->field_0x8; [ebp-0xc] = &this->field_0x14 (both re-read per iteration)
+          // 0x426dec..0x426df8: [ebp-0x10] = &this->world (+0x8); [ebp-0xc] = &this->actorIds (+0x14) (both re-read per iteration)
           do {
             // 0x426dfb..0x426e03: movsx ecx, si; edx = [[ebp-0xc]]; push dword [edx+2*ecx]
             // (argument-widening read of the int16 element; sub_43ab22 reads only the low word)
@@ -259,7 +259,7 @@ export class CCommand extends CFactoryObject {
       if (count <= i) {                         // 0x426e43..0x426e46: cmp di, si; jle 0x426e8d (signed)
         return 1;                             // 0x426e8d: mov eax, 1
       }
-      // 0x426e48..0x426e54: [ebp-0x8] = &this->field_0x8; [ebp-0x4] = &this->field_0x18
+      // 0x426e48..0x426e54: [ebp-0x8] = &this->world (+0x8); [ebp-0x4] = &this->targetIds (+0x18)
       do {
         // 0x426e57..0x426e5f: movsx ecx, si; edx = [[ebp-4]]; push dword [edx+2*ecx] (argument-widening read)
         // 0x426e62..0x426e69: ecx = [[ebp-8]] (world); call [vt+0x4]

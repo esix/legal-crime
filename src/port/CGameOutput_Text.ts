@@ -16,7 +16,7 @@ export class CGameOutput_Text extends CGameOutput {
     writeInt8(value: any): any {
         const num = (value << 24) >> 24;                     // 0x405407..0x40540b: movsx eax, byte [ebp+8]; cwde (no change)
         // 0x40540c: push eax; 0x40540d: push 0x476538 ("%d "); 0x405412..0x40541f: ecx = [ebx+0x10c] + ebx + 8; push ecx
-        // 0x405420: mov [ebp-4], eax (= &this->field_0x10c)
+        // 0x405420: mov [ebp-4], eax (= &this->writeCursor (+0x10c))
         sprintf(this.packetText.subarray(this.writeCursor), 0x476538, num); // 0x405423: call sub_46956c (sprintf)
         // 0x405428..0x405432: eax = [ebp-4]; ecx = [eax] + ebx + 8; push ecx
         const written = strlen(this.packetText.subarray(this.writeCursor)); // 0x405433: call sub_469274 (strlen)
@@ -32,7 +32,7 @@ export class CGameOutput_Text extends CGameOutput {
     writeInt16(value: any): any {
         const num = (value << 16) >> 16;                     // 0x405457: movsx eax, word [ebp+8]
         // 0x40545b: push eax; 0x40545c: push 0x476538 ("%d "); 0x405461..0x40546e: ecx = [ebx+0x10c] + ebx + 8; push ecx
-        // 0x40546f: mov [ebp-4], eax (= &this->field_0x10c)
+        // 0x40546f: mov [ebp-4], eax (= &this->writeCursor (+0x10c))
         sprintf(this.packetText.subarray(this.writeCursor), 0x476538, num); // 0x405472: call sub_46956c (sprintf)
         // 0x405477..0x405481: eax = [ebp-4]; ecx = [eax] + ebx + 8; push ecx
         const written = strlen(this.packetText.subarray(this.writeCursor)); // 0x405482: call sub_469274 (strlen)
@@ -47,7 +47,7 @@ export class CGameOutput_Text extends CGameOutput {
     // Returns the new cursor.
     writeInt32(value: any): any {
         // 0x40549f: push dword [ebp+8]; 0x4054a2: push 0x47653c ("%ld "); 0x4054a7..0x4054b4: ecx = [ebx+0x10c] + ebx + 8; push ecx
-        // 0x4054b5: mov [ebp-4], eax (= &this->field_0x10c)
+        // 0x4054b5: mov [ebp-4], eax (= &this->writeCursor (+0x10c))
         sprintf(this.packetText.subarray(this.writeCursor), 0x47653c, value | 0); // 0x4054b8: call sub_46956c (sprintf)
         // 0x4054bd..0x4054c7: eax = [ebp-4]; ecx = [eax] + ebx + 8; push ecx
         const written = strlen(this.packetText.subarray(this.writeCursor)); // 0x4054c8: call sub_469274 (strlen)
@@ -59,7 +59,7 @@ export class CGameOutput_Text extends CGameOutput {
 
     // Original: sub_4054e0 at 0x4054e0
     // vtable 0x476564 slot +0x4 (write length-prefixed string). __thiscall (ecx = this), ret 4: s0 = char* string.
-    // Stores strlen(s0) as a byte at field_0x8[cursor], cursor++, sprintf("%s") at the cursor, cursor += strlen.
+    // Stores strlen(s0) as a byte at packetText (+0x8)[cursor], cursor++, sprintf("%s") at the cursor, cursor += strlen.
     // Returns the new cursor.
     // UNVERIFIED: representation of s0 (a byte view or an image VA, as the sub_469274/sub_46956c shims accept).
     writeString(text: any): any {
@@ -69,7 +69,7 @@ export class CGameOutput_Text extends CGameOutput {
         this.packetText[this.writeCursor] = (textLen << 24) >> 24;
         this.writeCursor = (this.writeCursor + 1) | 0;        // 0x4054fb: inc dword [ecx]
         // 0x4054fd: mov eax,[ecx]; 0x4054ff: push [ebp+8]; 0x405502: push 0x476546 ("%s");
-        // 0x405507..0x40550c: eax = cursor + esi + 8; push eax; 0x40550d: mov [ebp-4], ecx (= &this->field_0x10c)
+        // 0x405507..0x40550c: eax = cursor + esi + 8; push eax; 0x40550d: mov [ebp-4], ecx (= &this->writeCursor (+0x10c))
         sprintf(this.packetText.subarray(this.writeCursor), 0x476546, text); // 0x405510: call sub_46956c (sprintf)
         // 0x405515..0x40551f: eax = [ebp-4]; ecx = [eax] + esi + 8; push ecx
         const written = strlen(this.packetText.subarray(this.writeCursor)); // 0x405520: call sub_469274 (strlen)
@@ -81,8 +81,8 @@ export class CGameOutput_Text extends CGameOutput {
 
     // Original: sub_405536 at 0x405536
     // vtable 0x476564 slot +0x14 (finalise + send). __thiscall (ecx = this), plain `ret`.
-    // Appends "\n", sets the length byte, wraps field_0x8 in a new CPacket (0x10c, ctor sub_442b70) and sends it
-    // through field_0x4->vtable[0x28]; deletes the packet if the send returns 0.
+    // Appends "\n", sets the length byte, wraps packetText (+0x8) in a new CPacket (0x10c, ctor sub_442b70) and sends it
+    // through comm (+0x4)->vtable[0x28]; deletes the packet if the send returns 0.
     // Returns eax: 0 if the packet is 0; else the send result; else (send returned 0) the deleting dtor's eax.
     endWrite(): any {
         const text = this.packetText.subarray(1);            // 0x405541..0x405545: lea ecx,[esi+0x9]; push ecx; mov [ebp-8], ecx

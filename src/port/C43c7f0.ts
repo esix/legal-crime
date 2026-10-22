@@ -336,7 +336,7 @@ export class C43c7f0 {
         //                     push [ebp-0xa8]; call [[ebp-0xa8]+0x1c] (BltFast; result unused)
         backBuffer.bltFast(ro_i32(0x48d4a4 + btnOfs), ro_i32(0x48d4a8 + btnOfs), this.buttonSurface, srcRect, 0x11);
       }
-      // 0x43ce4e..0x43ce5a: eax = this + 0x18; [ebp-0x8] = eax (pointer to field_0x18, local only)
+      // 0x43ce4e..0x43ce5a: eax = this + 0x18; [ebp-0x8] = eax (pointer to animId (+0x18), local only)
       if (this.animId === -1) {                     // 0x43ce57..0x43ce5d: cmp dword [eax], -0x1; jne 0x43cf88
         // 0x43ce63..0x43ce69: ecx = [0x477994]; call sub_43dd70
         if (G.data_477994.isGameWon() !== 0) {            // 0x43ce6e..0x43ce70: test eax, eax; je 0x43cf1c
@@ -516,7 +516,7 @@ export class C43c7f0 {
       cur = 0;                                            // 0x43d2c1: xor edi, edi
       // 0x43d2c3..0x43d2cd: push edi(0); ecx = esi; call sub_43ddf0; cmp eax, edi; jg 0x43d5e9 (signed)
       if ((stats.getCounter(cur) | 0) > cur) {
-        // 0x43d5e9..0x43d5f2: ecx = this + 0x78; mov [ebp-0x40], ecx (pointer to field_0x78, local only)
+        // 0x43d5e9..0x43d5f2: ecx = this + 0x78; mov [ebp-0x40], ecx (pointer to graphMode (+0x78), local only)
         do {
           value = 0;                                        // 0x43d5f5: xor ebx, ebx
           // 0x43d5f7..0x43d602: push 0x1; ecx = esi; call sub_43ddf0; cmp eax, ebx; jle 0x43d6d2 (signed)
@@ -640,12 +640,12 @@ export class C43c7f0 {
       // 0x43d4fb..0x43d504: push 0x0; ecx = esi; call sub_43ddf0; lea edi, [eax-0x1]
       cur = (stats.getCounter(0) - 1) | 0;
       if (cur >= 0) {                                     // 0x43d507..0x43d50b: xor ecx, ecx; cmp edi, ecx; jns 0x43d6e9
-        // 0x43d6e9..0x43d6f2: ecx = this + 0x78; mov [ebp-0x34], ecx (pointer to field_0x78, local only)
+        // 0x43d6e9..0x43d6f2: ecx = this + 0x78; mov [ebp-0x34], ecx (pointer to graphMode (+0x78), local only)
         // 0x43d6f5..0x43d70f: fld [0x48d59c] (465.0); fld [0x48d5a4] (-90000.0); fsub [ebp-0x64]; fmul [0x48d594] (280.0);
         //                     fdiv [ebp-0x6c]; fsubp st(1), st; fstp qword [ebp-0x30]
         const incomeRefY = toDouble(sub(fromDouble(ro_f64(0x48d59c)),
           div(mul(sub(fromDouble(ro_f64(0x48d5a4)), fromDouble(minD)), fromDouble(ro_f64(0x48d594))), fromDouble(rangeD))));
-        // 0x43d712..0x43d71b: edx = this + 0x7c; mov [ebp-0x28], edx (pointer to field_0x7c, local only)
+        // 0x43d712..0x43d71b: edx = this + 0x7c; mov [ebp-0x28], edx (pointer to graphMaxValue (+0x7c), local only)
         // 0x43d71e..0x43d738: fld [0x48d59c] (465.0); fld [0x48d5ac] (2.0); fsub [ebp-0x64]; fmul [0x48d594] (280.0);
         //                     fdiv [ebp-0x6c]; fsubp st(1), st; fstp qword [ebp-0x24]
         const unitRefY = toDouble(sub(fromDouble(ro_f64(0x48d59c)),

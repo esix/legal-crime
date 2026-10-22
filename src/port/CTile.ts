@@ -1,7 +1,7 @@
 // CTile.js — one Chicago.tile sprite definition (0x18 bytes, no vtable).
 // Layout: docs/specs/structs/_layouts.json "CTile"; spec UIObjectsSmall.md §6.
-// field_0x0 width, field_0x4 height, field_0x8 frame count, field_0xc image index,
-// field_0x10 / field_0x14 = heap int32[frames] (per-frame source X / Y) — raw scalar buffers
+// width (+0x0) width, height (+0x4) height, frameCount (+0x8) frame count, imageIndex (+0xc) image index,
+// frameX (+0x10) / frameY (+0x14) = heap int32[frames] (per-frame source X / Y) — raw scalar buffers
 // from operator new, held as Int32Array.
 // <imports>
 import { initLayout } from "../runtime/layouts.js";
@@ -44,7 +44,7 @@ export class CTile {
       if (ptr !== 0) {                  // 0x4372f9: test eax, eax; je 0x437306
         ptr = crtOperatorDelete(ptr);          // 0x4372fd..0x4372fe: push eax; call 0x46af0c (operator delete)
       }
-      // eax is not deliberately set: it is 0 (field_0x14 was NULL) or whatever operator delete left.
+      // eax is not deliberately set: it is 0 (frameY (+0x14) was NULL) or whatever operator delete left.
       return ptr;                       // 0x437308: ret
     }
 
@@ -148,7 +148,7 @@ export class CTile {
       if (!(this.frameCount > 0)) {     // 0x4375ce..0x4375d3: xor ecx, ecx; cmp [eax+0x8], ecx; jg 0x4375e0 (signed)
         return 0;                       // 0x4375d5: xor eax, eax
       }
-      // 0x4375e0..0x4375f4: edi = &this->field_0x10; [ebp-8] = &this->field_0x14; [ebp-4] = &this->field_0x8
+      // 0x4375e0..0x4375f4: edi = &this->frameX (+0x10); [ebp-8] = &this->frameY (+0x14); [ebp-4] = &this->frameCount (+0x8)
       let byteOff: any = 0;                      // 0x4375f7: mov ebx, ecx (ecx = 0): byte offset into the arrays
       do {
         // 0x4375f9: xor ecx, ecx

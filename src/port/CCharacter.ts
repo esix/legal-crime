@@ -4,17 +4,17 @@
 // sub_42a845, sub_42a859 ported inline), sub_42a884, sub_42a890, sub_42a8c0, sub_42a8e1, sub_42a9d0, sub_42aa68,
 // sub_42aa86.
 //
-// Layout used (_layouts.json "CCharacter" + CMobileObject/CMapObject/CGameObject): field_0x8 world (CWorld),
-// field_0xc i32, field_0x14 owner player, field_0x20 u16 (HP; read sites extend per instruction), field_0x28 host,
-// field_0x2c packed position {x int16 lo, y int16 hi} (G1), field_0x34 i16, field_0xa0..field_0xf8 per Mobiles.md §5,
-// field_0xcc / field_0xd0 embedded CPtr {field_0x0}, field_0xe4 vision buffer (raw Uint8Array, §12c).
+// Layout used (_layouts.json "CCharacter" + CMobileObject/CMapObject/CGameObject): world (+0x8) world (CWorld),
+// auxFlag (+0xc) i32, owner (+0x14) owner player, hitPoints (+0x20) u16 (HP; read sites extend per instruction), hostObject (+0x28) host,
+// mobileCellPos (+0x2c) packed position {x int16 lo, y int16 hi} (G1), stepCountdown (+0x34) i16, salary (+0xa0)..aiControlDisabled (+0xf8) per Mobiles.md §5,
+// lastHitTime (+0xcc) / lastShotTime (+0xd0) embedded CPtr {field_0x0}, visionMask (+0xe4) vision buffer (raw Uint8Array, §12c).
 // Unit-type table 0x484030..0x484063 (stride 0x34, read-only, _globals.md l.1231-1235): ro_* image reads.
 // Jump tables (image dwords, read from Capone.EXE):
 //   0x484590 (sub_42a535, index = (int16)s0 - 1, 6 entries) = [0x42a556, 0x42a69d, 0x42a777, 0x42a777, 0x42a729, 0x42a6de]
-//   0x4845a8 (sub_42a535, index = field_0xb0, 12 entries) = [0x42a5bf, 0x42a7e7, 0x42a845, 0x42a834, 0x42a80f,
+//   0x4845a8 (sub_42a535, index = unitType (+0xb0), 12 entries) = [0x42a5bf, 0x42a7e7, 0x42a845, 0x42a834, 0x42a80f,
 //            0x42a5bf, 0x42a5bf, 0x42a5bf, 0x42a7fb, 0x42a823, 0x42a5bf, 0x42a859]
 //   0x4845d8 (sub_42a9d0, index = (int16)s0, 4 entries) = [0x42a9e7, 0x42a9fc, 0x42aa11, 0x42aa26]
-//   0x4845f0 (sub_42aa86, index = field_0xa8->vt[0x90](), 5 entries) = [0x42af59, 0x42af70, 0x42afc4, 0x42b014, 0x42b0ed]
+//   0x4845f0 (sub_42aa86, index = currentCommand (+0xa8)->vt[0x90](), 5 entries) = [0x42af59, 0x42af70, 0x42afc4, 0x42b014, 0x42b0ed]
 // Float constants (image): 0x48458c = 0.1f (0x3dcccccd), 0x4845e8 = 10000.0f (0x461c4000), 0x4845ec = 5.0f (0x40a00000).
 //
 // CCharacter (part 2) — vtable 0x485320 (CCadillac 0x48563c shares these slots), base CMobileObject, size 0xfc
@@ -23,15 +23,15 @@
 // sub_42c0c0 (with its jump-table fragments sub_42c0f2, sub_42c11b, sub_42c144 ported inline), sub_42c172,
 // sub_42c1f6 (with its jump-table fragments sub_42c3be, sub_42c3ec, sub_42c41a, 0x42c445, 0x42c470 ported inline).
 //
-// Layout used (_layouts.json "CCharacter" + bases): field_0x8 world (CWorld*), field_0x14 owner player,
-// field_0x20 u16 HP (CMapObject), field_0x28 host, field_0x2c i32 packed pos (lo16 x / hi16 y, G1), field_0x38 i32,
-// field_0xa4 i32, field_0xa8 ptr, field_0xb0 i32 unit type, field_0xb8 ptr, field_0xbc i32, field_0xc4 i32,
-// field_0xc8 i16, field_0xca i16, field_0xcc / field_0xd0 CPtr {field_0x0}, field_0xd4 i32, field_0xe4 vision
-// buffer (raw byte buffer, §12c), field_0xe8 / field_0xea / field_0xec i16 (G4/G5: i32-trunc16 reads, X1), field_0xf4 i32.
+// Layout used (_layouts.json "CCharacter" + bases): world (+0x8) world (CWorld*), owner (+0x14) owner player,
+// hitPoints (+0x20) u16 HP (CMapObject), hostObject (+0x28) host, mobileCellPos (+0x2c) i32 packed pos (lo16 x / hi16 y, G1), animFrame (+0x38) i32,
+// carriedMoney (+0xa4) i32, currentCommand (+0xa8) ptr, unitType (+0xb0) i32 unit type, orderTarget (+0xb8) ptr, actionState (+0xbc) i32, isAutoTargeting (+0xc4) i32,
+// attackTickCount (+0xc8) i16, fireAnimCounter (+0xca) i16, lastHitTime (+0xcc) / lastShotTime (+0xd0) CPtr {field_0x0}, disguiseStartTime (+0xd4) i32, visionMask (+0xe4) vision
+// buffer (raw byte buffer, §12c), visionCenterX (+0xe8) / visionCenterY (+0xea) / visionMaskRadius (+0xec) i16 (G4/G5: i32-trunc16 reads, X1), shotEffectFrame (+0xf4) i32.
 // Unit-type table 0x484030 (stride 0x34, read-only, _globals.md): +0 float32 (0x484030), +0x14 float32 (0x484044),
 // +0x2e u16 (0x48405e). Sound table 0x484554 (4-byte entries, read-only).
 // Jump tables (image dwords, read from Capone.EXE):
-//   0x484614 (sub_42b8a3, index = field_0xb0, 13 entries) = [0x42b94d, 0x42baca, 0x42bb25, 0x42bb14, 0x42badb,
+//   0x484614 (sub_42b8a3, index = unitType (+0xb0), 13 entries) = [0x42b94d, 0x42baca, 0x42bb25, 0x42bb14, 0x42badb,
 //            0x42b94d, 0x42b94d, 0x42b94d, 0x42baef, 0x42bb03, 0x42b94d, 0x42bb4a, 0x42bb39]
 //   0x484648 (sub_42c0c0, index = (int16)s0, 13 entries) = [0x42c16b x3, 0x42c0f2, 0x42c16b x6, 0x42c11b,
 //            0x42c144, 0x42c144]
@@ -43,9 +43,9 @@
 // sub_42c503, sub_42c6c6, sub_42c760, sub_42c868, sub_42c890, sub_42c960, sub_42ca30, sub_42ca90, sub_42cab0,
 // sub_42cad0, sub_42caf0, sub_42cce5, sub_42ced7, sub_42cef8, sub_42d250, sub_42d2c1, sub_42d5e8, sub_42d890.
 //
-// Layout used: field_0x8 world (CGameObject), field_0x14 owner player,
-// field_0xa8 ptr, field_0xb0 i32 unit type, field_0xb4 i32, field_0xb8 ptr, field_0xbc i32, field_0xd0 CPtr
-// {field_0x0}, field_0xd4 i32, field_0xd8 i32, field_0xe0 i32.
+// Layout used: world (+0x8) world (CGameObject), owner (+0x14) owner player,
+// currentCommand (+0xa8) ptr, unitType (+0xb0) i32 unit type, commandFlagB4 (+0xb4) i32, orderTarget (+0xb8) ptr, actionState (+0xbc) i32, lastShotTime (+0xd0) CPtr
+// {field_0x0}, disguiseStartTime (+0xd4) i32, exposedTime (+0xd8) i32, lastVoiceTick (+0xe0) i32.
 // Unit-type table 0x484030 (stride 0x34, read-only, _globals.md l.1226..1241) is read with ro_*.
 // Command-panel tables 0x4842e4/0x484318/0x48434c/0x484380/0x4843e8/0x48441c/0x484484/0x4844ec (dword per type)
 // and the hotkey chars 0x4842d4..0x4842de are read-only.
@@ -67,10 +67,10 @@
 // sub_42eb70, sub_42ec08, sub_42ec88, sub_42ecc2, sub_42ece0, sub_42f9c0, sub_42f9f0, sub_42fa00, sub_42fa20,
 // sub_42fa30, sub_42fa50, sub_42fa60, sub_42fa80.
 //
-// Layout used (_layouts.json "CCharacter" + bases): field_0x8 world, field_0x14 owner player, field_0x20 u16 (CMapObject),
-// field_0x28 host (CMobileObject), field_0x2c packed pos {x lo16, y hi16} (G1), field_0x34 i16, field_0x38 i32,
-// field_0x3c char[100], field_0xa0, field_0xa4, field_0xa8 ptr, field_0xac i16, field_0xb0 type, field_0xbc state,
-// field_0xca i16, field_0xcc/field_0xd0 CPtr {field_0x0}, field_0xd4, field_0xd8, field_0xdc i16, field_0xf0, field_0xf4.
+// Layout used (_layouts.json "CCharacter" + bases): world (+0x8) world, owner (+0x14) owner player, hitPoints (+0x20) u16 (CMapObject),
+// hostObject (+0x28) host (CMobileObject), mobileCellPos (+0x2c) packed pos {x lo16, y hi16} (G1), stepCountdown (+0x34) i16, animFrame (+0x38) i32,
+// unitName (+0x3c) char[100], salary (+0xa0), carriedMoney (+0xa4), currentCommand (+0xa8) ptr, monthsServed (+0xac) i16, unitType (+0xb0) type, actionState (+0xbc) state,
+// fireAnimCounter (+0xca) i16, lastHitTime (+0xcc)/lastShotTime (+0xd0) CPtr {field_0x0}, disguiseStartTime (+0xd4), exposedTime (+0xd8), idleFidgetCount (+0xdc) i16, isActive (+0xf0), shotEffectFrame (+0xf4).
 // Read-only image tables (_globals.json mutable:false): unit-type table 0x484030 stride 0x34 (0x48405a/0x48405c i16,
 // 0x484060 16-bit); float32 0x4849e0 = 27.0, 0x4849e4 = 15.0; frame tables 0x4849e4/0x484b24/0x484c64/0x485024 (row
 // stride 0x28) and 0x4851a0 (row stride 0x14), dword entries.
@@ -101,8 +101,8 @@
 // Strict port of the accessor slots: sub_42faa0, sub_42fac0, sub_42fae0, sub_42fb00, sub_42fb20,
 // sub_42fb40, sub_42fb60, sub_42fb80, sub_42fba0, sub_42fbc0, sub_42fbe0, sub_42fc00.
 //
-// Layout used: field_0xa0 i32, field_0xa4 i32, field_0xb0 i32 (unit type),
-// field_0xb8 ptr, field_0xbc i32, field_0xc0 i32, field_0xf0 i32, field_0xf8 i16; CMapObject field_0x20 u16 (HP).
+// Layout used: salary (+0xa0) i32, carriedMoney (+0xa4) i32, unitType (+0xb0) i32 (unit type),
+// orderTarget (+0xb8) ptr, actionState (+0xbc) i32, orderMode (+0xc0) i32, isActive (+0xf0) i32, aiControlDisabled (+0xf8) i16; CMapObject hitPoints (+0x20) u16 (HP).
 // None of these functions has a ghidra fcn file (ghidra_decompiled/fcn.0042faa0.c .. fcn.0042fc00.c are absent);
 // the disassembly (docs/disasm/capone_text.dis) is the primary evidence.
 // 0x48563c (CCadillac), so they take ecx first.
@@ -125,7 +125,7 @@ import { clearGameHudButton, setGameHudButton } from "./free_433b20.js";
 // vtable 0x485320
 export class CCharacter extends CMobileObject {
     // Original: sub_42a438 at 0x42a438
-    // vtable slot +0x1b0; thiscall (this), plain ret. Returns 3 if type (field_0xb0) == 3, else 1.
+    // vtable slot +0x1b0; thiscall (this), plain ret. Returns 3 if type (unitType (+0xb0)) == 3, else 1.
     /** Returns default order mode: 3 for unit type 3, else 1. */
     getDefaultOrderMode(): any {
       const matchType = 3;                        // 0x42a442: mov ecx, 3
@@ -137,7 +137,7 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42a460 at 0x42a460
-    // vtable slot +0x17c; thiscall (this), plain ret. Returns (uint16)field_0x20 * 6.
+    // vtable slot +0x17c; thiscall (this), plain ret. Returns (uint16)hitPoints (+0x20) * 6.
     /** Returns current HP (+0x20, unsigned) multiplied by six. */
     getHealthScore(): any {
       const hp = u16(this.hitPoints);     // 0x42a46a: movzx eax, word [eax+0x20] (zero-extend, GameObjectBase.md G1)
@@ -615,17 +615,17 @@ export class CCharacter extends CMobileObject {
                 // 16 bits of the result are used); add eax, dword [ebp-0x74]; mov word [ebp-0x70], ax
                 const maskX = ((cellX - this.mobileCellPos + radius) << 16) >> 16;
                 // 0x42ac72..0x42ac81: mov ax, word [ebp-0x8e]; sub eax, dword [[ebp-0x50]] (G2: dword at +0x2e spans y and
-                // the low half of field_0x30; the low 16 bits of the result depend only on y = hi16 of field_0x2c);
+                // the low half of auxValue (+0x30); the low 16 bits of the result depend only on y = hi16 of mobileCellPos (+0x2c));
                 // add eax, dword [ebp-0x74]; mov word [ebp-0x6e], ax
                 const maskY = ((cellY - hi16s(this.mobileCellPos) + radius) << 16) >> 16;
                 // 0x42ac85..0x42ac99: movsx ecx, ax; imul ecx, [ebp-0x4c]; add ecx, [[ebp-0x48]] (vision buffer);
                 // movsx eax, word [ebp-0x70]; cmp byte [ecx+eax], 0; je 0x42ae60
                 // In bounds: the buffer holds (2R+1)^2 bytes, R = sub_42e420 = max(word +0x1a, word +0x1c) of the unit's
                 // stats row (0x42a336..0x42a359), and the index is < (2r+1)^2 with r = vt+0xe8. Slot +0xe8 is sub_42e385 in
-                // both CCharacter (0x485320) and CCadillac (0x48563c); it returns word +0x1c (field_0xbc 1..4, 0x42e3b0),
-                // word +0x1a (field_0xbc < 0xc, 0x42e3cd) or trunc((27 - field_0xbc) / 15 * word +0x1a) when > 0, else 1
+                // both CCharacter (0x485320) and CCadillac (0x48563c); it returns word +0x1c (actionState (+0xbc) 1..4, 0x42e3b0),
+                // word +0x1a (actionState (+0xbc) < 0xc, 0x42e3cd) or trunc((27 - actionState (+0xbc)) / 15 * word +0x1a) when > 0, else 1
                 // (0x42e3d8..0x42e414), never more than R: both words are >= 3 for unit types 0..12 in the image table at
-                // 0x48405a / 0x48405c, and field_0xb0 (the row) is written only by the ctor (0x42a2a6) before 0x42a336.
+                // 0x48405a / 0x48405c, and unitType (+0xb0) (the row) is written only by the ctor (0x42a2a6) before 0x42a336.
                 if (this.visionMask[(Math.imul(maskY, maskStride) + maskX) | 0] === 0) {
                   break L_ae60;
                 }
@@ -792,7 +792,7 @@ export class CCharacter extends CMobileObject {
         if (!command) {                      // 0x42aeed..0x42aef2: test edx, edx; je 0x42b181
           break L_b181;
         }
-        // 0x42aef8..0x42af2b: four calls of [field_0xa8]->vt[0x50]() compared (al) with 0x17, 0x22, 0x27, 0x28;
+        // 0x42aef8..0x42af2b: four calls of [currentCommand (+0xa8)]->vt[0x50]() compared (al) with 0x17, 0x22, 0x27, 0x28;
         // none matches -> jne 0x42b181
         let match: any = (command.getFactoryId() & 0xff) === 0x17;    // 0x42aef8..0x42af01
         if (!match) {
@@ -921,7 +921,7 @@ export class CCharacter extends CMobileObject {
             if (this.isTargetInRange(nearestCellObj)) {
               this.isAutoTargeting = 1;           // 0x42b116: mov dword [edi+0xc4], 1
               this.orderMode = 4;           // 0x42b120: mov dword [edi+0xc0], 4
-              // 0x42b12a..0x42b131: ecx = [[ebp-0x14]] (field_0xa8); call [vt+0x7c]
+              // 0x42b12a..0x42b131: ecx = [[ebp-0x14]] (currentCommand (+0xa8)); call [vt+0x7c]
               this.currentCommand.cancelCommand();
               // 0x42b134..0x42b13e: push [ebp-0x84]; ecx = edi; call [vt+0x104] (ret 4)
               return this.attack(nearestCellObj); // 0x42b144..0x42b14a: ret
@@ -1046,7 +1046,7 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42b3c0 at 0x42b3c0
-    // vtable slot +0x19c; thiscall (this, s0 unread), ret 4. Returns 1/0 (timer check on field_0xd0 / field_0xd4).
+    // vtable slot +0x19c; thiscall (this, s0 unread), ret 4. Returns 1/0 (timer check on lastShotTime (+0xd0) / disguiseStartTime (+0xd4)).
     /** 1 unless disguised (killer: unless fired recently); observer is unused. */
     isVisibleTo(observer: any): any {
       if (this.unitType === 9) {             // 0x42b3c9..0x42b3d0: cmp dword [ebx+0xb0], 9; jne 0x42b424
@@ -1124,7 +1124,7 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42b500 at 0x42b500
-    // vtable slot +0x15c; fastcall (this), plain ret. If idle (field_0xa8 == 0) and standing in a host that is not a
+    // vtable slot +0x15c; fastcall (this), plain ret. If idle (currentCommand (+0xa8) == 0) and standing in a host that is not a
     // car and is blocked (vt[0x160](host) == 0), tries the 4 neighbouring cells starting at a random direction and
     // calls this->vt[0x140](dir, 0) for the first suitable one. Returns the last eax (see the per-path comments).
     /** If idle in a cell shared with idle units, step to a free adjacent cell. */
@@ -1262,7 +1262,7 @@ export class CCharacter extends CMobileObject {
 
     // Original: sub_42b750 at 0x42b750
     // vtable slot +0x118 (can see / reach target); thiscall (this, s0 = target), ret 4. Returns 1 if the target lies
-    // inside the vision buffer (field_0xe4, centred on field_0xe8/field_0xea, radius field_0xec), is within range
+    // inside the vision buffer (visionMask (+0xe4), centred on visionCenterX (+0xe8)/visionCenterY (+0xea), radius visionMaskRadius (+0xec)), is within range
     // (float32 at 0x484044 + type*0x34) and target->vt[0x54]() != 0; else 0.
     isTargetInRange(target: any): any {
       const host = this.hostObject;           // 0x42b75d: mov ecx, [esi+0x28]
@@ -1278,10 +1278,10 @@ export class CCharacter extends CMobileObject {
       const targetPos = target.getPosition();    // 0x42b786..0x42b78d: ecx = ebx; call [vt+0x60]; mov [ebp-0xc], eax
       this.getVisionRadius();                  // 0x42b790..0x42b794: ecx = esi; call [vt+0xe8] (result unused)
       // 0x42b79a..0x42b7ad: mov cx, word [ebp-0xc]; sub ecx, dword [esi+0xe8]; mov dx, word [esi+0xec]; add ecx, edx;
-      // 0x42b7ad: mov word [ebp-8], cx — only the low 16 bits are kept, so the dword read is field_0xe8 (G4, X1)
+      // 0x42b7ad: mov word [ebp-8], cx — only the low 16 bits are kept, so the dword read is visionCenterX (+0xe8) (G4, X1)
       const maskX = ((lo16s(targetPos) - this.visionCenterX + this.visionMaskRadius) << 16) >> 16;
-      // 0x42b7b1..0x42b7bd: mov cx, word [ebp-0xa]; sub ecx, dword [esi+0xea]; add ecx, edx (dx = field_0xec);
-      // mov word [ebp-6], cx (low 16 bits only: field_0xea, G5, X1)
+      // 0x42b7b1..0x42b7bd: mov cx, word [ebp-0xa]; sub ecx, dword [esi+0xea]; add ecx, edx (dx = visionMaskRadius (+0xec));
+      // mov word [ebp-6], cx (low 16 bits only: visionCenterY (+0xea), G5, X1)
       const maskY = ((hi16s(targetPos) - this.visionCenterY + this.visionMaskRadius) << 16) >> 16;
       // 0x42b7c1..0x42b7ca: mov dx, word [ebp-8]; xor eax, eax; cmp dx, ax; js 0x42b870
       if (maskX < 0) {
@@ -1302,9 +1302,9 @@ export class CCharacter extends CMobileObject {
       }
       // 0x42b80d..0x42b81f: movsx ecx, word [esi+0xec]; lea eax, [2*ecx+1]; movsx ecx, word [ebp-6]; imul ecx
       // 0x42b821..0x42b82b: add eax, [esi+0xe4]; movsx ecx, word [ebp-8]; cmp byte [eax+ecx], 0; je 0x42b870
-      // UNVERIFIED: original reads past the end of the vision buffer field_0xe4 here. The bound checks use R = vt[0x1ac]()
+      // UNVERIFIED: original reads past the end of the vision buffer visionMask (+0xe4) here. The bound checks use R = vt[0x1ac]()
       // (sub_42e420, max radius; the ctor sizes the buffer (2R+1)^2 at 0x42a336..0x42a356) and accept var_8/var_6 up to
-      // 2R+1 inclusive (jl), while the row stride uses r = field_0xec (vt[0xe8] radius cached at 0x42ab96, r <= R), so idx
+      // 2R+1 inclusive (jl), while the row stride uses r = visionMaskRadius (+0xec) (vt[0xe8] radius cached at 0x42ab96, r <= R), so idx
       // can reach (2r+2)(2R+1), past the buffer when r = R. Ported literally: the JS read yields undefined (nonzero).
       const idx = (Math.imul((2 * this.visionMaskRadius + 1) | 0, maskY) + maskX) | 0;
       if (this.visionMask[idx] === 0) {
@@ -1331,7 +1331,7 @@ export class CCharacter extends CMobileObject {
 
     // Original: sub_42b880 at 0x42b880
     // vtable slot +0x180; thiscall (this, s0, s1), ret 8. Forwards to owner->vt[0x80](this, s0, s1) if there is an
-    // owner; returns its eax, or 0 (the owner value) when field_0x14 is NULL.
+    // owner; returns its eax, or 0 (the owner value) when owner (+0x14) is NULL.
     /** Forwards (this, a, b) to the owning player's slot +0x80 if owned. */
     notifyOwner(eventId: any, eventArg: any): any {
       const player = this.owner;             // 0x42b886: mov eax, [ebx+0x14]
@@ -1346,7 +1346,7 @@ export class CCharacter extends CMobileObject {
 
     // Original: sub_42b8a3 at 0x42b8a3
     // vtable slot +0xfc (death); thiscall (this, s0 = killer or 0), ret 4. Plays the death sound, transfers the bounty
-    // (field_0xa4) to the killer's owner with a message, schedules removal (world event 6) and detaches from the host.
+    // (carriedMoney (+0xa4)) to the killer's owner with a message, schedules removal (world event 6) and detaches from the host.
     onDestroyed(killer: any): any {
       if (this.unitType === 3) {             // 0x42b8b4..0x42b8bb: cmp dword [esi+0xb0], 3; jne 0x42b8df
         if (killer !== 0) {                      // 0x42b8bd..0x42b8bf: test edi, edi; je 0x42b8df
@@ -1394,11 +1394,11 @@ export class CCharacter extends CMobileObject {
           }
         }
       }
-      // 0x42b95c..0x42b965: lea ecx, [esi+0xa4]; cmp dword [ecx], 0; mov [ebp-4], ecx (local pointer to field_0xa4)
+      // 0x42b95c..0x42b965: lea ecx, [esi+0xa4]; cmp dword [ecx], 0; mov [ebp-4], ecx (local pointer to carriedMoney (+0xa4))
       if (this.carriedMoney !== 0 && killer !== 0) {   // je 0x42ba6e; 0x42b96e..0x42b970: test edi, edi; je 0x42ba6e
         // 0x42b976..0x42b97f: ecx = edi; call [vt+0x78]; test eax, eax; je 0x42ba6e
         if (killer.getOwner() !== 0) {
-          // 0x42b985..0x42b988: ecx = [ebp-4]; push dword [ecx] (field_0xa4, read before the vt[0x78] call and
+          // 0x42b985..0x42b988: ecx = [ebp-4]; push dword [ecx] (carriedMoney (+0xa4), read before the vt[0x78] call and
           // consumed by vt[0x68] below)
           const money = this.carriedMoney;
           // 0x42b98a..0x42b991: ecx = edi; call [vt+0x78]; mov ebx, eax
@@ -1508,7 +1508,7 @@ export class CCharacter extends CMobileObject {
     // Original: sub_42bc00 at 0x42bc00
     // vtable slot +0xec (take damage); thiscall (this, s0, s1), ret 8. Calls the CMapObject handler sub_438710, resets
     // the hit counters, plays a "hurt" voice for the local player's type-7 unit when HP crosses half of vt[0xf8](),
-    // and stores the current world time in field_0xcc. Returns sub_420a90's eax.
+    // and stores the current world time in lastHitTime (+0xcc). Returns sub_420a90's eax.
     adjustHitPoints(delta: any, source: any): any {
       const oldHp = this.hitPoints;              // 0x42bc0a: mov si, word [ebx+0x20] (u16 storage, 16-bit copy)
       super.adjustHitPoints(delta, source);            // 0x42bc0e..0x42bc16: push [ebp+0xc]; push [ebp+8]; ecx = ebx; call sub_438710
@@ -1560,8 +1560,8 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42bd15 at 0x42bd15
-    // vtable slot +0x104 (attack target); thiscall (this, s0 = target), ret 4. Counts attack ticks (field_0xc8,
-    // field_0xca), fires via sub_438873 when the reload time has passed, then faces the target (field_0xbc = 5..8).
+    // vtable slot +0x104 (attack target); thiscall (this, s0 = target), ret 4. Counts attack ticks (attackTickCount (+0xc8),
+    // fireAnimCounter (+0xca)), fires via sub_438873 when the reload time has passed, then faces the target (actionState (+0xbc) = 5..8).
     // _abi.json: the ebp "read" at 0x42bf98 is the high word of the local [ebp-4] plus saved-ebp bytes (dword read of
     // [ebp-2]); only its low 16 bits (= hi16 of [ebp-4]) reach the result, so it is not a parameter.
     attack(target: any): any {
@@ -2296,7 +2296,7 @@ export class CCharacter extends CMobileObject {
       const h2 = this.getHostObject();      // 0x42cd3a..0x42cd3e: call [vt+0x12c]
       if (h2.getKind() === 0xc) return 0;      // 0x42cd44..0x42cd4d: ecx = eax; call [vt]; cmp eax, 0xc; je 0x42ce1e
       // 0x42cd53..0x42cd63: ecx = [esi+8]; call sub_43c184; lea ecx,[esi+0x14]; cmp eax, [ecx]; mov [ebp-4], ecx;
-      //                     jne 0x42cea4 ([ebp-4] = &this->field_0x14, read in place below)
+      //                     jne 0x42cea4 ([ebp-4] = &this->owner (+0x14), read in place below)
       if (this.world.getLocalPlayer() === this.owner) {
         // 0x42cd69..0x42cd77: push esi; ecx = esi; call [vt+0x110]; test ax, ax; jne 0x42cd97
         if ((this.getMaxDamage(this) & 0xffff) === 0) {
@@ -2344,7 +2344,7 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42ced7 at 0x42ced7
-    // vtable slot +0x1e4; thiscall (this), plain ret. Returns field_0xd8 == 2000000 (sentinel, Mobiles.md §5 0xd8).
+    // vtable slot +0x1e4; thiscall (this), plain ret. Returns exposedTime (+0xd8) == 2000000 (sentinel, Mobiles.md §5 0xd8).
     /** Returns 1 if the exposure time is the 2000000 informant sentinel. */
     isInformant(): any {
       // 0x42cee1..0x42cef2: cmp dword [eax+0xd8], 0x1e8480; mov eax, 1; je 0x42cef4; xor eax, eax
@@ -3970,7 +3970,7 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42fc00 at 0x42fc00
-    // vtable slot +0x1f0; thiscall (this), `ret` (0x42fc14). Loads only ax = word field_0xf8.
+    // vtable slot +0x1f0; thiscall (this), `ret` (0x42fc14). Loads only ax = word aiControlDisabled (+0xf8).
     /** Returns word +0xf8; AI gives no orders to units with it set. */
     isAiControlDisabled(): any {
       // 0x42fc07..0x42fc0a: mov eax, [ebp-4]; mov ax, word [eax+0xf8]

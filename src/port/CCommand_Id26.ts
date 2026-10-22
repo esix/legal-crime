@@ -19,7 +19,7 @@ export class CCommand_Id26 extends CCommand {
         return 1;                             // 0x428869: mov eax, 1
       }
       let i: any = 0;                            // 0x428877: xor ebx, ebx (upper 16 bits stay 0; bx = loop index)
-      // 0x428879..0x42887c: edi = &this->field_0x1c (re-read through [edi] each iteration)
+      // 0x428879..0x42887c: edi = &this->params (+0x1c) (re-read through [edi] each iteration)
       do {
         const idx = (i << 16) >> 16;        // 0x42887f: movsx ecx, bx
         // 0x428882..0x428884: edx = [edi]; fild dword [edx+4*ecx]
@@ -63,7 +63,7 @@ export class CCommand_Id26 extends CCommand {
       setClass(this, CCommand_Id26);                // 0x428808..0x42880b: ecx = [ebp-4]; mov dword [ecx], 0x483b80
       CCommand.prototype.allocArgLists.call(this, 0, 0, 5);              // 0x428811..0x428817: push 5; push 0; push 0; ecx = this (AllocBuffers n14=0, n18=0, n1c=5)
       let i: any = 0;                            // 0x42881c: xor ebx, ebx (bx = loop index)
-      // 0x42881e..0x428821: esi = &this->field_0x1c (re-read through [esi] each iteration)
+      // 0x42881e..0x428821: esi = &this->params (+0x1c) (re-read through [esi] each iteration)
       do {
         const idx = (i << 16) >> 16;        // 0x428824: movsx ecx, bx (index; shl 2 @0x428827 = float stride)
         // 0x42882a: fld dword [ecx+edi] (float32 value, exact; §12a); 0x42882d: fmul dword [0x48381c] (1000.0f, read-only)

@@ -13,9 +13,9 @@ import { getBaseTimeInterval } from "./free_40f126.js";
 export class CCommand_Id34 extends CCommand_Id23 {
     // Original: sub_428c11 at 0x428c11
     // vtable slot +0x88; fastcall (ecx = this), plain `ret` (0x428cd4), no stack slots.
-    // [ebp-4] = &this->field_0x28 (0x428c1a/0x428c21); the actor pointer is re-read through it at every use.
+    // [ebp-4] = &this->actor (+0x28) (0x428c1a/0x428c21); the actor pointer is re-read through it at every use.
     finishCommand(): any {
-      // 0x428c1a..0x428c24: ecx = this->field_0x28 (actor); call [vt+0x54]
+      // 0x428c1a..0x428c24: ecx = this->actor (+0x28) (actor); call [vt+0x54]
       if (!this.actor.isAlive()) {   // 0x428c27..0x428c29: test eax, eax; je 0x428cc9
         return super.finishCommand();              // 0x428cc9..0x428ccb: ecx = ebx; call sub_4286f0 (eax = its result)
       }

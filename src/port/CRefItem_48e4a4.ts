@@ -1,6 +1,6 @@
 // CRefItem_48e4a4 — vtable 0x48e4a4, size 0x14, base CRefItem.
-// CRefItem tag 1. Fields: field_0x8 = timestamp (init -5000), field_0xc = owned
-// object (deleted by the dtor), field_0x10 = int32 compared by sub_45f315.
+// CRefItem tag 1. Fields: lastSendTick (+0x8) = timestamp (init -5000), packet (+0xc) = owned
+// object (deleted by the dtor), ackId (+0x10) = int32 compared by sub_45f315.
 // <imports>
 import { G } from "../runtime/globals.js";
 import { localRef } from "../runtime/mem.js";
@@ -84,7 +84,7 @@ export class CRefItem_48e4a4 extends CRefItem {
             return outMsg;                                     // 0x45f3f5..0x45f3fb: ret (eax = ebx = 0)
         }
 
-        // 0x45f39a..0x45f39d: lea ecx, [esi+0xc]; mov [ebp-0x4], ecx (var_4 = &this->field_0xc)
+        // 0x45f39a..0x45f39d: lea ecx, [esi+0xc]; mov [ebp-0x4], ecx (var_4 = &this->packet (+0xc))
         const r_d0 = this.packet.getPayloadLength();             // 0x45f3a0..0x45f3a2: mov ecx, [ecx]; call sub_4421d0; 0x45f3a7: push eax (s1)
         const r_f0 = this.packet.getPayloadBytes();             // 0x45f3a8..0x45f3ad: mov ecx, [ebp-0x4]; mov ecx, [ecx]; call sub_4421f0; 0x45f3b2: push eax (s0)
         outMsg.loadRawPayload(r_f0, r_d0);                        // 0x45f3b3..0x45f3b5: mov ecx, ebx; call sub_43f5a5

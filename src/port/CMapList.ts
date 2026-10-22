@@ -1,8 +1,8 @@
 // CMapList.js — 16-byte list of maps (`Maps\*.map`), embedded at C4644a1+0x14 and C424360+0x49c.
 // Layout: docs/specs/structs/_layouts.json "CMapList" (CList at +0x0); spec UIObjectsSmall.md §19.2;
-// decision X5 (CList held as field_0x0). The CList sits at offset 0, so every `ecx = this` handed
+// decision X5 (CList held as maps (+0x0)). The CList sits at offset 0, so every `ecx = this` handed
 // to a CList routine (sub_41f2b0, sub_41f2c7, sub_41f3c2, sub_41f3e0, sub_41f670, sub_414d80)
-// is arg1.field_0x0.
+// is arg1.maps (+0x0).
 // Items are CRefItem_48dda8 (new(0x210) + ctor sub_448200; Network.md:1519).
 // CList modes for sub_41f3c2: 4 = first, 5 = next. sub_41f3e0 dispatches modes 4..8 through jump table
 // 0x478f5c (_globals.md: 41f446 41f49b 41f4f9 41f55b 41f46f). From the disasm: mode 4 (0x41f446) links the

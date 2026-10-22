@@ -1,7 +1,7 @@
 // CCUDPGameServerComm (part 1) — vtable 0x491780, size 0x208, root class (docs/specs/structs/Network.md
 // "CCUDPGameServerComm"; _layouts.json "CCUDPGameServerComm"). Fields: +0x4 SOCKET, +0x8 port, +0xc mutex HANDLE,
 // +0x10 thread handle, +0x14/+0x24 embedded SOCKADDR_IN (nested struct, field_0x0 u16 family,
-// field_0x2 u16 port, field_0x4 u32 address, field_0x8 u8[8]), +0x34 char[0x100] host name, +0x134 next id,
+// field_0x2 u16 port, socket (+0x4) u32 address, serverPort (+0x8) u8[8]), +0x34 char[0x100] host name, +0x134 next id,
 // +0x138, +0x13c count of queued "5 " packets, +0x140, +0x144 int32[3], +0x150, CLists +0x154/+0x164/+0x174/
 // +0x184/+0x194, +0x1a4 byte own id, +0x1a6 int16, +0x1a8 thread-loop run flag, +0x1ac, +0x1b0, +0x1b4 int32[10],
 // +0x1dc int32[10], +0x204 ring index.
@@ -70,7 +70,7 @@ export class CCUDPGameServerComm {
       const hostNameBuf = new Uint8Array(0x100);              // [ebp-0x114..ebp-0x15]: host name buffer
       const hostAddr = new Uint8Array(4);                   // [ebp-0x14..ebp-0x11]: copy of the first host address
       // 0x4654c1..0x4654ce: lea eax, [edi+0x4]; mov ecx, 0xffffffff; cmp [eax], ecx; mov [ebp-0x4], eax; jne 0x465607
-      // ([ebp-0x4] = &this->field_0x4 below; its uses are written as direct field accesses)
+      // ([ebp-0x4] = &this->socket (+0x4) below; its uses are written as direct field accesses)
       if ((this.socket | 0) !== -1) {
         return 0;                                         // 0x465607: xor eax, eax; 0x46560f: ret
       }
@@ -170,7 +170,7 @@ export class CCUDPGameServerComm {
       const hostNameBuf = new Uint8Array(0x100);              // [ebp-0x104..ebp-0x5]: host name buffer
       if (hostName !== 0) {                                     // 0x46567c..0x465680: cmp dword [ebp+0x8], 0x0; je 0x465691
         // 0x465682..0x46568e: push dword [ebp+0x8]; lea eax, [ebx+0x34]; push eax; call sub_469210 (strcpy); add esp, 8
-        // UNVERIFIED: original can overflow field_0x34 (char[0x100]) here.
+        // UNVERIFIED: original can overflow serverHostName (+0x34) (char[0x100]) here.
         strcpy(this.serverHostName, hostName);
       }
       this.serverPort = port | 0;                             // 0x465691..0x465694: mov eax, [ebp+0xc]; mov [ebx+0x8], eax
@@ -574,8 +574,8 @@ export class CCUDPGameServerComm {
     /** Average of the 10 round-trip time samples. */
     getAverageRoundTrip(): any {
       let sum: any = 0;                                        // 0x46633c: xor ebx, ebx
-      let i: any = 0;                                        // 0x46633e..0x466341: ecx = &this->field_0x1b4[0]
-      const count = 10;                                     // 0x466347..0x46634a: edx = this + 0x1dc (= &field_0x1b4[10])
+      let i: any = 0;                                        // 0x46633e..0x466341: ecx = &this->roundTripSamples (+0x1b4)[0]
+      const count = 10;                                     // 0x466347..0x46634a: edx = this + 0x1dc (= &roundTripSamples (+0x1b4)[10])
       do {
         sum = (sum + this.roundTripSamples[i]) | 0;         // 0x466350: add ebx, [ecx]
         i = i + 1;                                    // 0x466352: add ecx, 0x4
@@ -608,7 +608,7 @@ export class CCUDPGameServerComm {
     /** Match echoed ping timestamp, store round-trip time sample. */
     recordPingReply(timestamp: any): any {
       let i: any = 0;                                        // 0x4663a1..0x4663a7: lea ebx, [esi+0x1dc]; mov [ebp-4], ebx (index into +0x1dc)
-      const count = 10;                                     // 0x4663aa..0x4663ad: ecx = [ebp-4] + 0x28 (= &field_0x1dc[10] = this+0x204)
+      const count = 10;                                     // 0x4663aa..0x4663ad: ecx = [ebp-4] + 0x28 (= &pingSentTicks (+0x1dc)[10] = this+0x204)
       let value: any;
       do {
         value = this.pingSentTicks[i];                       // 0x4663b0: mov eax, [ebx]
@@ -893,7 +893,7 @@ export class CCUDPGameServerComm {
           queued = list.navigate(4);                       // 0x4660f9..0x466109: push 4; call sub_41f3c2; mov ebx, eax
           result = queued;
           if (queued !== 0) {                                // 0x46610b..0x46610d: test ebx, ebx; je 0x466151
-            // 0x46610f: lea esi, [edi+0x138] (esi = &this->field_0x138)
+            // 0x46610f: lea esi, [edi+0x138] (esi = &this->receiveSequence (+0x138))
             do {
               // 0x46611b..0x46612a: push dword [esi]; mov ecx, ebx; call sub_45a8b5; push eax; call sub_465186; add esp, 8
               result = isSequenceSuccessor(queued.getSequence(), this.receiveSequence);

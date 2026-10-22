@@ -1,6 +1,6 @@
 // CAppSub107d8 — embedded struct at CApp+0x107d8, size 0x30, no vtable (CApp.md §6).
-// Holds a CList (field_0x0, composition per X5) of pending CRefItem_48e7f4 packet records, a sequence
-// counter, a periodic-send timestamp/flag pair and a 16-byte opaque block (field_0x20).
+// Holds a CList (pendingPackets (+0x0), composition per X5) of pending CRefItem_48e7f4 packet records, a sequence
+// counter, a periodic-send timestamp/flag pair and a 16-byte opaque block (serverAddressBlock (+0x20)).
 // <imports>
 import { G } from "../runtime/globals.js";
 import { initLayout } from "../runtime/layouts.js";
@@ -18,7 +18,7 @@ export class CAppSub107d8 {
 
 
     // Original: sub_461180 at 0x461180
-    // Ctor. __fastcall (ecx = this), plain ret. Returns this. field_0x1c is not written (CApp.md §6).
+    // Ctor. __fastcall (ecx = this), plain ret. Returns this. replyTick (+0x1c) is not written (CApp.md §6).
     /** Constructor: inits the pending-packet list, sequence counter, timers and data block. */
     initPacketQueue(): any {
       this.pendingPackets.initList();            // 0x461186..0x461188: mov ecx, ebx; call sub_41f2b0 (CList ctor at +0)
@@ -50,14 +50,14 @@ export class CAppSub107d8 {
     }
 
     // Original: sub_41ee70 at 0x41ee70
-    // __fastcall (ecx = this), plain ret. Returns field_0x18.
-    /** Returns the connected flag field_0x18. */
+    // __fastcall (ecx = this), plain ret. Returns hasServerReply (+0x18).
+    /** Returns the connected flag hasServerReply (+0x18). */
     isConnected(): any {
       return this.hasServerReply;               // 0x41ee77..0x41ee7a: mov eax, [ebp-4]; mov eax, [eax+0x18]
     }
 
     // Original: sub_41ee90 at 0x41ee90
-    // __fastcall (ecx = this), plain ret. Returns this+0x20 (the 16-byte block field_0x20).
+    // __fastcall (ecx = this), plain ret. Returns this+0x20 (the 16-byte block serverAddressBlock (+0x20)).
     /** Returns the 16-byte server address block at +0x20. */
     getServerAddress(): any {
       return this.serverAddressBlock;               // 0x41ee97..0x41ee9a: mov eax, [ebp-4]; add eax, 0x20
@@ -204,7 +204,7 @@ export class CAppSub107d8 {
       if (entry === 0) {                      // 0x46148a..0x46148c: test ebx, ebx; je 0x46137a
         return rc;                         // 0x46137a..0x46137e: ret
       }
-      // 0x461492: lea edi, [esi+0x18] (edi = &esi.field_0x18)
+      // 0x461492: lea edi, [esi+0x18] (edi = &esi.hasServerReply (+0x18))
       for (;;) {
         // 0x461495..0x46149f: mov ecx, ebx; call sub_4614f0; cmp eax, 5; jg 0x46139a (signed)
         if (entry.getPendingResendCount() > 0x5) {

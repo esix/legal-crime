@@ -19,7 +19,7 @@ export class CCommand_Id22 extends CCommand {
     // +8 (0x480e40) int16 duration.
     onTimerEvent(eventCode: any): any {
       // 0x427511..0x427523: push dword [[this+0x14]] (int16 element, widened push; world vt+4 reads a word);
-      //                     [ebp-0x1c] = &this->field_0x8; ecx = world; call [vt+4]
+      //                     [ebp-0x1c] = &this->world (+0x8); ecx = world; call [vt+4]
       if (!this.world.getObjectById(this.actorIds[0])) {   // 0x427526..0x427528: test eax, eax; je 0x4276a7
         return 1;                             // 0x4276a7: mov eax, 1
       }
@@ -28,9 +28,9 @@ export class CCommand_Id22 extends CCommand {
       }
       const code = eventCode & 0xffff;               // 0x42753e: mov ax, word [ebp+8]
       if (code === 0x1) {                       // 0x427542..0x427546: cmp ax, 1; je 0x4276b5
-        // 0x4276b5..0x4276c7: push dword [[this+0x14]] (widened push); [ebp-0x10] = &this->field_0x8;
+        // 0x4276b5..0x4276c7: push dword [[this+0x14]] (widened push); [ebp-0x10] = &this->world (+0x8);
         //                     ecx = world; call [vt+4]
-        // 0x4276ca..0x4276d2: mov [this+0x28], eax; [ebp-0xc] = &this->field_0x28 (re-read through it below)
+        // 0x4276ca..0x4276d2: mov [this+0x28], eax; [ebp-0xc] = &this->recruitSite (+0x28) (re-read through it below)
         this.recruitSite = this.world.getObjectById(this.actorIds[0]);
         const player = this.getIssuingPlayer();   // 0x4276d5..0x4276dd: ecx = this; call [vt+0x78]; mov ebx, eax
         if (!player.isAlive()) {     // 0x4276df..0x4276e8: ecx = ebx; call [vt+0x54]; test eax, eax; je 0x4276a7
@@ -78,7 +78,7 @@ export class CCommand_Id22 extends CCommand {
         return 1;
       }
       let ebx: any = this.getIssuingPlayer();  // 0x427556..0x42755e: ecx = this; call [vt+0x78]; mov ebx, eax
-      // [ebp-0x18] = &this->field_0x2c (0x427560..0x427575); the type is re-read through it below.
+      // [ebp-0x18] = &this->recruitUnitType (+0x2c) (0x427560..0x427575); the type is re-read through it below.
       // 0x427566..0x427578: ecx = [this+0x2c] * 0x34; push dword [ecx+0x480e38]; ecx = ebx; call [vt+0x70]
       if (ebx.canAfford(ro_i32(0x480e38 + Math.imul(this.recruitUnitType, 0x34)))) {   // 0x42757b..0x42757d: test eax, eax; je 0x42768c
         // 0x427583..0x427590: esi = 0x483790; edi = &[ebp-0x4c]; ecx = 0xc; rep movsd (12-dword table copied to
@@ -179,7 +179,7 @@ export class CCommand_Id22 extends CCommand {
       // 0x427875..0x42787a: edx = eax; pop eax; sub eax, edx; [ebp-0x1c] = eax
       const elapsed = (now - start) | 0;
       const elapsedFp = fromInt32(elapsed);     // 0x42787d: fild dword [ebp-0x1c]; 0x427886: fstp tbyte [ebp-0x10]
-      // 0x427880: [ebp-4] = ecx (= &ebx->field_0x30, left by sub_403430)
+      // 0x427880: [ebp-4] = ecx (= &ebx->startTime (+0x30), left by sub_403430)
       // 0x427883..0x427889: lea ecx, [ebx+0x34]; call sub_403430; 0x42788e: push eax
       const end = this.endTime.getValue();
       // 0x42788f..0x427892: ecx = [ebp-4] (&+0x30); call sub_403430

@@ -11,7 +11,7 @@ import { crtOperatorDelete } from "./crt.js";
 export class CCommand_Id38 extends CCommand_Id23 {
     // Original: sub_42ed10 at 0x42ed10
     // vtable slot +0x88; fastcall (ecx = this), plain `ret` (0x42ede8), no stack slots.
-    // [ebp-8] = this; [ebp-4] = &this->field_0x28 (only dereferenced: field_0x28 below).
+    // [ebp-8] = this; [ebp-4] = &this->actor (+0x28) (only dereferenced: actor (+0x28) below).
     // Actor slots: CCharacter/CCadillac +0x12c = sub_424120 (returns +0x28 host, plain `ret`); the host's +0x88 =
     // sub_402980 (&embedded CObList) for buildings; CObList slot +0 = sub_4169b0 (ecx, s0, s1), ret 8.
     finishCommand(): any {

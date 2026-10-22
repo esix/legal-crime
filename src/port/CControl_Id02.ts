@@ -19,7 +19,7 @@ export class CControl_Id02 extends CControl {
 
     // Original: sub_404098 at 0x404098
     // vtable slot +0x2c (Execute); thiscall (this, event), ret 4 (0x404221). s0 is never read.
-    // [ebp-8] = &this->field_0x8 (0x4040a7..0x4040aa) and [ebp-4] = &this->field_0x8 (0x404179..0x40417c):
+    // [ebp-8] = &this->world (+0x8) (0x4040a7..0x4040aa) and [ebp-4] = &this->world (+0x8) (0x404179..0x40417c):
     // the world pointer is re-read through them at every use.
     onTimerEvent(eventCode: any): any {
       // [ebp-0x14]: dword local, written by sub_43bdb7 only on its success path (`mov [edx], ecx` @0x43be73)
@@ -33,7 +33,7 @@ export class CControl_Id02 extends CControl {
       const zf = (localNum & 0xffff) === (this.createdPlayerId & 0xffff);
       // 0x4040ca..0x4040d3: mov ecx, 1; je +2; mov cl, ch (ecx = 0); [ebp-0x18] = ecx
       const isLocal = zf ? 1 : 0;
-      // UNVERIFIED: when the equal branch finds field_0x12 neither 0 nor 1, the original leaves esi = the
+      // UNVERIFIED: when the equal branch finds createdPlayerKind (+0x12) neither 0 nor 1, the original leaves esi = the
       // caller's esi (never written in this function before 0x404118) and uses it below. Ported as 0.
       let player: any = 0;
       if (!zf) {                              // 0x4040d6: je 0x404224
@@ -151,7 +151,7 @@ export class CControl_Id02 extends CControl {
       this.createdPlayerId = (id << 16) >> 16;   // 0x40436b..0x40436f: ax = word [ebp+8]; mov word [ebx+0x10], ax
       this.createdPlayerKind = (kind << 24) >> 24;   // 0x404373..0x404376: al = byte [ebp+0xc]; mov byte [ebx+0x12], al
       // 0x404379..0x404385: push [ebp+0x10]; lea eax,[ebx+0x13]; push eax; call sub_469210 (strcpy, cdecl); add esp, 8
-      // UNVERIFIED: original can overflow field_0x13 (char[0x65]) here (X8, strcpy with no length limit).
+      // UNVERIFIED: original can overflow createdPlayerName (+0x13) (char[0x65]) here (X8, strcpy with no length limit).
       strcpy(this.createdPlayerName, name);
       return this;                            // 0x404388: mov eax, ebx
     }

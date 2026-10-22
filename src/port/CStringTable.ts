@@ -1,6 +1,6 @@
 // CStringTable.js — localized string table; static instance at 0x4a0cc0 (G.data_4a0cc0, BSS, 0x12c bytes).
-// Layout: docs/specs/structs/_layouts.json "CStringTable" (field_0x0 = ptr[0x25] group bases,
-// field_0x94 = int32[0x25] group entry counts, field_0x128 = int32 language column);
+// Layout: docs/specs/structs/_layouts.json "CStringTable" (groupTables (+0x0) = ptr[0x25] group bases,
+// groupCounts (+0x94) = int32[0x25] group entry counts, language (+0x128) = int32 language column);
 // spec UIObjectsSmall.md §18. The group tables themselves (0x49201c.., 0xc bytes/entry = 3 char*)
 // are never written (_globals.json: mutable=false) and are read from the image with ro_u32.
 // <imports>

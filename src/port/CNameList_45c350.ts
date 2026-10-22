@@ -1,7 +1,7 @@
 // CNameList_45c350.js — player-name pool embedded at CStartNetScreen+0xc8 (0x14 bytes).
 // Layout: docs/specs/structs/_layouts.json "CNameList_45c350" (CList at +0x0, int32 at +0x10);
-// spec UIObjectsBig.md:565, :597 (CList held as field_0x0).
-// The CList sits at offset 0, so every `ecx = this` handed to a CList routine is arg1.field_0x0.
+// spec UIObjectsBig.md:565, :597 (CList held as names (+0x0)).
+// The CList sits at offset 0, so every `ecx = this` handed to a CList routine is arg1.names (+0x0).
 // <imports>
 import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";

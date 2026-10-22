@@ -3,7 +3,7 @@
 //
 // _layouts.json lists Pool80_4c3c58 with size 0x80 and NO fields (_globals.md 0x4c3c58, Q6: element layout out of
 // scope). The only field touched here is +0x74, accessed as a full dword (mov dword ptr [eax+0x74], 0 /
-// mov eax, dword ptr [eax+0x74]); it is named field_0x74 per _conventions.md §1 (spec gap reported).
+// mov eax, dword ptr [eax+0x74]); it is named nodeState (+0x74) per _conventions.md §1 (spec gap reported).
 // <imports>
 import { initLayout } from "../runtime/layouts.js";
 // </imports>

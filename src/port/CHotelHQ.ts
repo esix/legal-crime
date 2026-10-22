@@ -32,7 +32,7 @@ export class CHotelHQ extends CStaticObject {
       super.onAddedToWorld();                     // 0x4150db..0x4150dd: ecx = ebx; call sub_438630
       // 0x4150e2..0x4150e6: ecx = ebx; call [vt+0xf8]; 0x4150ec: mov word [ebx+0x20], ax (HP, u16 storage)
       this.hitPoints = this.getMaxHitPoints() & 0xffff;
-      // 0x4150f0..0x4150fc: lea eax,[ebp-8]; push eax; lea eax,[ebx+8]; ecx = [eax]; [ebp-4] = eax (&this->field_0x8,
+      // 0x4150f0..0x4150fc: lea eax,[ebp-8]; push eax; lea eax,[ebx+8]; ecx = [eax]; [ebp-4] = eax (&this->world (+0x8),
       // only dereferenced below); call sub_43c150; 0x415101: push dword [eax]
       const now = this.world.copyGameTimeTo(timeBuf).value;
       // 0x415103..0x41510b: push 1; push ebx; ecx = *[ebp-4] (= [ebx+8]); call sub_43af10

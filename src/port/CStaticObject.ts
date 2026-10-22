@@ -1,17 +1,17 @@
 // CStaticObject — vtable 0x475920, base CMapObject, size 0x44.
 // Part 1: ctors and the vtable slots owned by CStaticObject (plus their shared trivial stubs).
 //
-// Layout used: field_0x28 packed int16 pair {x = lo16, y = hi16} (G2),
-// field_0x2c embedded CObList (its own `vtable` at +0x0 and its CList as `field_0x4`), field_0x40 parent ptr.
+// Layout used: cellPos (+0x28) packed int16 pair {x = lo16, y = hi16} (G2),
+// occupants (+0x2c) embedded CObList (its own `vtable` at +0x0 and its CList as `objectId (+0x4)`), parentBlock (+0x40) parent ptr.
 // CObList vtable 0x475910: +0x0 sub_4169b0 (s0 key, s1 unused; ret 8),
 // +0x4 sub_4169e4 (s0 key, s1 obj; ret 8), +0x8 sub_416a20 (s0 obj; ret 4).
 //
 // CStaticObject — vtable 0x475920, base CMapObject, size 0x44.
 // Part 2: vtable slots +0x5c (sub_4393c6), +0x134 (sub_439550), +0x16c (sub_4395a0).
 //
-// Layout used: field_0x28 packed int16 pair {x = lo16, y = hi16} (G2/G3),
-// field_0x2c embedded CObList (its own `vtable`; vt+0x0 = sub_4169b0 (s0 key, s1 unused; ret 8)),
-// field_0x40 parent ptr. Inherited: field_0x8 (world ptr, CGameObject).
+// Layout used: cellPos (+0x28) packed int16 pair {x = lo16, y = hi16} (G2/G3),
+// occupants (+0x2c) embedded CObList (its own `vtable`; vt+0x0 = sub_4169b0 (s0 key, s1 unused; ret 8)),
+// parentBlock (+0x40) parent ptr. Inherited: world (+0x8) (world ptr, CGameObject).
 //
 // CStaticObject — extra vtable methods (vtable 0x475920; slots shared by many derived vtables, see _vtables.json).
 // Faithful port; see docs/specs/structs/_conventions.md.
@@ -507,7 +507,7 @@ export class CStaticObject extends CMapObject {
             const gridX = i16(scanX - this.cellPos + radius);
             // 0x439487..0x439493: mov ax, word [ebp-0x32]; sub eax, dword [this+0x2a]; add eax, dword [ebp-0x30];
             // mov word [ebp-0x2a], ax. The dword at +0x2a straddles into +0x2c (G3); only ax is kept, so this is
-            // hi16s(field_0x28) arithmetic truncated to 16 bits.
+            // hi16s(cellPos (+0x28)) arithmetic truncated to 16 bits.
             const gridY = i16(scanY - hi16s(this.cellPos) + radius);
             // 0x439497..0x4394a3: push dword [ebp-0x34] (packed: lo = var_34, hi = var_32); ecx = [edi]
             // (= [this+8]); call sub_43bfb0 (ret 4); test eax, eax; je 0x439511

@@ -235,7 +235,7 @@ export class CPreferencesScreen {
       //                     call sub_407830; add esp, 0x10 (4 slots pushed, as above)
       bmpSurface = ddLoadBitmap(dd, 0x4889d6, 0, 0);
       // 0x433407..0x43340e: lea ecx, [ebx+0x4]; mov [ecx], eax; mov [ebp-0x4], ecx (var_4 = &this->+0x4, a local alias;
-      // each `push dword [eax]` below re-reads ebx.field_0x4 through it)
+      // each `push dword [eax]` below re-reads ebx.buttonSurface (+0x4) through it)
       this.buttonSurface = bmpSurface;
       if (bmpSurface === 0) {                                  // 0x43340c..0x433411: test eax, eax; je 0x433490
         // 0x433490..0x433497: push 0; push 0x488a10 ("Couldn't load surface Pics\PreferBu.bmp", _globals.md B.4);
@@ -300,7 +300,7 @@ export class CPreferencesScreen {
       const hovered = this.hoveredButton;                          // 0x433560..0x433563: mov ecx, [edi+0xc]; xor edx, edx
       if (!(hovered < 0)) {                                   // 0x433565..0x433567: cmp ecx, edx; js 0x433608 (sign of ecx - 0)
         // [ebp-0x14] / [ebp-0x10]: BltFast destination x / y.
-        // For field_0xc >= 2 the original would reach 0x4335ca with [ebp-0x14]/[ebp-0x10] unwritten, but that cannot
+        // For hoveredButton (+0xc) >= 2 the original would reach 0x4335ca with [ebp-0x14]/[ebp-0x10] unwritten, but that cannot
         // happen: +0xc is written only by the ctor (-1, 0x432f24) and sub_4339e7 (edi = -1/0/1, 0x433a2d)
         // (UIObjectsBig.md CPreferencesScreen +0xc writers). 0 is only a placeholder.
         let dstX: any = 0;

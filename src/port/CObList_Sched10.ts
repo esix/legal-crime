@@ -1,5 +1,5 @@
 // CObList_Sched10 — vtable 0x477864, size 0x14 (docs/specs/structs/WorldScheduler.md §H).
-// One bucket of a CScheduler10 day array (E.3b). field_0x4 = embedded CList (nested object, §I).
+// One bucket of a CScheduler10 day array (E.3b). items (+0x4) = embedded CList (nested object, §I).
 // Elements are CRefItem_4777f0 event records, inserted directly as the CList item.
 // <imports>
 import { initLayout } from "../runtime/layouts.js";

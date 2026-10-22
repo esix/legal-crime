@@ -1,5 +1,5 @@
 // CObList — vtable 0x475910, size 0x14 (docs/specs/structs/WorldScheduler.md §F).
-// field_0x4 = embedded CList (nested object, §I). Elements are CRefItem_4777f8 wrappers (new 0xc)
+// items (+0x4) = embedded CList (nested object, §I). Elements are CRefItem_4777f8 wrappers (new 0xc)
 // whose field_0x8 holds the user pointer. Only ever embedded (e.g. CWorld+0x1a ×16).
 // <imports>
 import { initLayout } from "../runtime/layouts.js";

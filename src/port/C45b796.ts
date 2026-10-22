@@ -261,7 +261,7 @@ export class C45b796 {
       const iconList = obj.playerItems;
       value = iconList.navigate(4);
       if (value !== 0) {                                    // 0x45bbb0..0x45bbb2: test ebx, ebx; jne 0x45bc20
-        // 0x45bc20..0x45bc29: lea ecx, [edi+0xc]; mov [ebp-0x18], ecx (&this->field_0xc, re-read per pass);
+        // 0x45bc20..0x45bc29: lea ecx, [edi+0xc]; mov [ebp-0x18], ecx (&this->draggedItem (+0xc), re-read per pass);
         //                     ecx = [ebp-0x8]; mov [ebp-0x14], ecx
         const self = obj;
         do {
@@ -366,7 +366,7 @@ export class C45b796 {
               // 0x45becd..0x45becf: test esi, esi; je 0x45bedc
             }
             if (cmd !== 0) {
-              // 0x45bed1..0x45bed7: push edi; eax = [ebp-0x18]; ecx = [eax] (this->field_0x8); call sub_43b297
+              // 0x45bed1..0x45bed7: push edi; eax = [ebp-0x18]; ecx = [eax] (this->world (+0x8)); call sub_43b297
               this.world.issueCommand(cmd);
             }
             item = okList.navigate(5);                  // 0x45bedc..0x45bee6: push 0x5; ecx = [ebp-0x14]; call sub_41f3c2; mov ebx, eax

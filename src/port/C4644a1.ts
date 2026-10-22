@@ -84,7 +84,7 @@ export class C4644a1 {
           } else {
             rec.field_0x0 = 0x4916ab;                     // 0x464523..0x464526: eax = [ebp-0x18]; mov dword [eax-0x48], 0x4916ab ("")
           }
-          // 0x46452d: xor esi, esi (byte offset into rec.field_0x4)
+          // 0x46452d: xor esi, esi (byte offset into rec.buttonSurface (+0x4))
           let slotOff: any = 0;
           do {
             // 0x46452f..0x464534: push 0x100; call sub_46a378 (operator new)
@@ -97,9 +97,9 @@ export class C4644a1 {
           // 0x46455c..0x464572: push 0x1000; push buf; push dword [[ebp-0x14]]; push 0x4916ac ("STORYTEXT"); call sub_468006
           readEpisodeSection(0x4916ac, ro_u32(fileNamePtr), buf, 0x1000);
           let textPos: any = 0;                                    // 0x464577: xor edi, edi (offset into buf)
-          // 0x464579..0x464588: esi = [ebp-0x18] - 0x44 (= &rec.field_0x4[0]); [ebp-0x20] = esi;
-          //                     [ebp-0x10] = esi + 0x38 (= &rec.field_0x4[14], one past the end). Kept as indices.
-          let line: any = 0;                                  // index into rec.field_0x4
+          // 0x464579..0x464588: esi = [ebp-0x18] - 0x44 (= &rec.buttonSurface (+0x4)[0]); [ebp-0x20] = esi;
+          //                     [ebp-0x10] = esi + 0x38 (= &rec.buttonSurface (+0x4)[14], one past the end). Kept as indices.
+          let line: any = 0;                                  // index into rec.buttonSurface (+0x4)
           const lineCount = 14;                              // [ebp-0x10] as an index (0x38 / 4)
           do {
             // 0x46458e..0x46459b: ecx = buf + edi; push ecx; push dword [esi]; call sub_464460; add edi, eax
@@ -111,7 +111,7 @@ export class C4644a1 {
             }
             line = line + 1;                            // 0x4645b0: add esi, 0x4
           } while (lineCount > line);                       // 0x4645b3..0x4645b8: cmp [ebp-0x10], esi; ja 0x46458e (unsigned)
-          // 0x4645ba..0x4645bd: edi = [ebp-0x18] - 0x44 (= &rec.field_0x4[0])
+          // 0x4645ba..0x4645bd: edi = [ebp-0x18] - 0x44 (= &rec.buttonSurface (+0x4)[0])
           slotOff = 0;                                        // 0x4645c0: xor esi, esi
           do {
             // 0x4645c2..0x4645cf: ecx = [ebx+esi+0x4e3a30]; cmp byte [ecx], 0x0; jne 0x4645eb

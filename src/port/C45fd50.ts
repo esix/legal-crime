@@ -40,7 +40,7 @@ export class C45fd50 {
       const mm = new Int32Array(10);
       // 0x45fd6c..0x45fd74: lea edx, [ebp-0x54] (mm[1]); ecx = this + 0x8; jmp 0x45ff76 (loop body first)
       let mmIdx: any = 1;                                        // index into mm of [edx]
-      let tmp: any = 0;                                        // index into this.field_0x8 of [ecx]
+      let tmp: any = 0;                                        // index into this.rankBarLengths (+0x8) of [ecx]
       do {
         this.rankBarLengths[tmp] = 0x78;                     // 0x45ff76: mov dword [ecx], 0x78
         mm[mmIdx - 1] = 0x7fffffff;                         // 0x45ff7c: mov dword [edx-0x4], 0x7fffffff (min)
@@ -144,13 +144,13 @@ export class C45fd50 {
       const localPlayer = world.getLocalPlayer();                      // 0x45fd9b..0x45fda3: ecx = s0; call sub_43c184; mov [ebp-0x5c], eax
       let n: any = 0;                                     // 0x45fda6..0x45fda8: xor eax, eax; mov [ebp-0x30], eax
       // 0x45fdab..0x45fdc3: [ebp-0x24] = this+0x18, [ebp-0x20] = this+0x14, [ebp-0x1c] = this+0x10
-      //   → field_0x8[4], field_0x8[3], field_0x8[2] (stores below index field_0x8 directly)
+      //   → rankBarLengths (+0x8)[4], rankBarLengths (+0x8)[3], rankBarLengths (+0x8)[2] (stores below index rankBarLengths (+0x8) directly)
       // 0x45fdc6..0x45fdd2: mov ecx, [0x48e4f8]; sub ecx, [0x48e4f0]; mov [ebp-0x2c], ecx
       const barMax = (ro_i32(0x48e4f8) - ro_i32(0x48e4f0)) | 0;
       // 0x45fdd5..0x45fddb: mov [ebp-0x70], ecx; fild dword [ebp-0x70]; fstp qword [ebp-0x18]
       const barMaxD = toDouble(fromInt32(barMax));
-      // 0x45fdde..0x45fded: [ebp-0x10] = this+0xc (field_0x8[1]), [ebp-0xc] = this+0x8 (field_0x8[0])
-      let barIdx: any = 0;                                      // 0x45fdf0: mov [ebp-0x8], eax (byte offset into field_0x8; kept as element index)
+      // 0x45fdde..0x45fded: [ebp-0x10] = this+0xc (rankBarLengths (+0x8)[1]), [ebp-0xc] = this+0x8 (rankBarLengths (+0x8)[0])
+      let barIdx: any = 0;                                      // 0x45fdf0: mov [ebp-0x8], eax (byte offset into rankBarLengths (+0x8); kept as element index)
       let pairIdx: any = 0;                                      // 0x45fdf3..0x45fdf6: lea eax, [ebp-0x58]; mov [ebp-0x4], eax (index into mm)
       do {
         // 0x45fdf9..0x45fe01: eax = [ebp-0x4]; ecx = [eax+0x4] - [eax]; mov [ebp-0x28], ecx
@@ -254,7 +254,7 @@ export class C45fd50 {
             }
           }
         }
-        // 0x45ff35..0x45ff41: eax = [ebp-0x8] + [ebp-0xc] (&field_0x8[i]); cmp dword [eax], 0; jns 0x45ff43; mov [eax], 0
+        // 0x45ff35..0x45ff41: eax = [ebp-0x8] + [ebp-0xc] (&rankBarLengths (+0x8)[i]); cmp dword [eax], 0; jns 0x45ff43; mov [eax], 0
         if ((this.rankBarLengths[barIdx] | 0) < 0) {
           this.rankBarLengths[barIdx] = 0;
         }
@@ -370,7 +370,7 @@ export class C45fd50 {
       srcRect.field_0x8 = 0x96;                            // 0x460349: mov dword [ebp-0xc], 0x96
       srcRect.field_0xc = 0x1cc;                           // 0x460350: mov dword [ebp-0x8], 0x1cc
       let barEntry: any = 0x48e4ec;                               // 0x460357: mov esi, 0x48e4ec (bar table, stride 0x10)
-      let barIdx: any = 0;                                      // 0x46035c..0x46035f: lea ecx, [edi+0x8]; mov [ebp-0x4], ecx (index into field_0x8)
+      let barIdx: any = 0;                                      // 0x46035c..0x46035f: lea ecx, [edi+0x8]; mov [ebp-0x4], ecx (index into rankBarLengths (+0x8))
       do {
         // 0x460362..0x460378: push 0x11; push &rect; push dword [edi]; ecx = [esi+0x4] + dword [[ebp-0x4]]; push ecx;
         //                     push dword [esi]; push ebx; call [[ebx]+0x1c] (BltFast)

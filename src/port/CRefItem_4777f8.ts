@@ -1,5 +1,5 @@
 // CRefItem_4777f8 — vtable 0x4777f8, size 0xc (docs/specs/structs/WorldScheduler.md §L).
-// Base CRefItem; field_0x8 = wrapped pointer / event target.
+// Base CRefItem; target (+0x8) = wrapped pointer / event target.
 // <imports>
 import { CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
@@ -19,14 +19,14 @@ export class CRefItem_4777f8 extends CRefItem {
     }
 
     // Original: sub_4175c0 at 0x4175c0
-    // __thiscall (ecx = this), no stack slots (plain ret). Returns field_0x8.
+    // __thiscall (ecx = this), no stack slots (plain ret). Returns target (+0x8).
     /** Returns the wrapped object pointer (+0x8). */
     getWrappedObject(): any {
         return this.target;              // 0x4175c7..0x4175ca: mov eax, [eax+8]
     }
 
     // Original: sub_43c320 at 0x43c320
-    // __thiscall (ecx = this), no stack slots (plain ret). Returns field_0x8 (same body as sub_4175c0).
+    // __thiscall (ecx = this), no stack slots (plain ret). Returns target (+0x8) (same body as sub_4175c0).
     /** Returns the wrapped object (+0x8) as the event target (same as getWrappedObject). */
     getEventTarget(): any {
         return this.target;              // 0x43c327..0x43c32a: mov eax, [eax+8]

@@ -3,23 +3,23 @@
 //
 // Representation of the raw buffers (WorldScheduler.md §B; they are not classes in _layouts.json),
 // _conventions.md §12c (a raw `operator new` buffer is never a {}; no call to the sub_46a378 shim):
-//   field_0xe   -> grid row table (B.1), new(H*4): a JS Array of H pointers (elements 0 = NULL until
+//   cellGridRows (+0xe)   -> grid row table (B.1), new(H*4): a JS Array of H pointers (elements 0 = NULL until
 //                  written). Pointers cannot be stored in a typed array, so it is an Array (§12b "scalar
-//                  array stored as Array"); element i (C table + 4*i) is field_0xe[i].
+//                  array stored as Array"); element i (C table + 4*i) is cellGridRows (+0xe)[i].
 //   row         -> (B.2), new(W*2): Uint16Array(W) of object ids (0xea60 = empty); only ever accessed
 //                  as words (0x43a982 write, 0x43ab18 read).
-//   field_0x12  -> object table (B.3), new(0x3a980): a JS Array of 0xea60 object pointers. The original
+//   objectTable (+0x12)  -> object table (B.3), new(0x3a980): a JS Array of 0xea60 object pointers. The original
 //                  does not initialise it (B.3) makes new memory zero (NULL).
 //
 // CWorld — vtable 0x48d2f0, size 0x50c (docs/specs/structs/WorldScheduler.md §A).
 // Part 2: object removal, scheduler tick, per-category lists, random name picks, ready flags,
 // notification callback, command issue/receive, player-counter controls.
 //
-// field_0x1a is the embedded CObList[0x10] array (stride 0x14, _layouts.json CWorld 0x1a): the C
-// expression `this + 0x1a + k*0x14` is the element object arg1.field_0x1a[k].
-// field_0x15a is the CScheduler / CScheduler10 pointer; [ebx] with ebx = &this->field_0x15a re-reads
-// the field, so it is written arg1.field_0x15a at every use.
-// field_0x17a is a code pointer (cdecl fn(ctx, a, b)) stored as its VA and called with callAddr.
+// categoryLists (+0x1a) is the embedded CObList[0x10] array (stride 0x14, _layouts.json CWorld 0x1a): the C
+// expression `this + 0x1a + k*0x14` is the element object arg1.categoryLists (+0x1a)[k].
+// scheduler (+0x15a) is the CScheduler / CScheduler10 pointer; [ebx] with ebx = &this->scheduler (+0x15a) re-reads
+// the field, so it is written arg1.scheduler (+0x15a) at every use.
+// notifyCallback (+0x17a) is a code pointer (cdecl fn(ctx, a, b)) stored as its VA and called with callAddr.
 //
 // CWorld — vtable 0x48d2f0, size 0x50c (docs/specs/structs/WorldScheduler.md §A, §B).
 // Part 3: object removal / end-of-game messages, spiral cell searches, start positions, map bounds,
@@ -62,7 +62,7 @@ export class CWorld {
 
     // Original: sub_43ab22 at 0x43ab22
     // CWorld vtable slot +0x4 (0x48d2f4, reko line 6691). thiscall (this, s0 = id (read as word)), ret 4.
-    // Object lookup: returns field_0x12[id] if id < field_0x16, else 0.
+    // Object lookup: returns objectTable (+0x12)[id] if id < objectCount (+0x16), else 0.
     /** Return world object for id from the object table, or 0 if out of range */
     getObjectById(id: any): any {
         // 0x43ab2c..0x43ab34: mov cx, word [eax+0x16]; cmp cx, word [ebp+8]; jbe 0x43ab46 (unsigned)
@@ -613,7 +613,7 @@ export class CWorld {
     }
 
     // Original: sub_438540 at 0x438540
-    // thiscall (this), ret (0x438552). Returns &this->field_0x4d6 (the embedded float[5] array).
+    // thiscall (this), ret (0x438552). Returns &this->categoryFactorTable (+0x4d6) (the embedded float[5] array).
     /** Returns the embedded array of 5 per-category float factors (+0x4d6) */
     getCategoryFactors(): any {
         return this.categoryFactorTable;            // 0x438547..0x43854a: mov eax, this; add eax, 0x4d6 (§4: pointer to embedded array)
@@ -861,7 +861,7 @@ export class CWorld {
     // Original: sub_43abd0 at 0x43abd0
     // thiscall (this, s0 = time budget in ticks), ret 4 (0x43ad03). CWorld tick: dispatches due
     // scheduler events (WorldScheduler.md §M) until the GetTickCount budget or the per-tick event budget
-    // (field_0x506) is exhausted.
+    // (eventsPerTickBudget (+0x506)) is exhausted.
     /** Dispatches due scheduler events until the tick time or per-tick event budget runs out */
     runSchedulerTick(timeBudget: any): any {
         let keepGoing: any = 1;                     // 0x43abdb: mov dword [ebp-0x20], 1
@@ -884,7 +884,7 @@ export class CWorld {
         }
         // 0x43ac32..0x43ac3d: mov ecx, [edi+0x15a]; mov eax, [ecx]; call [eax+0xc]; mov [ebp-0x24], eax
         const pendingAtStart = this.scheduler.countPendingEventsInHour();
-        // 0x43ac40..0x43ac4f: [ebp-0x8] = &edi->field_0x15a; [ebp-0x4] = &edi->field_0x506 (register
+        // 0x43ac40..0x43ac4f: [ebp-0x8] = &edi->scheduler (+0x15a); [ebp-0x4] = &edi->eventsPerTickBudget (+0x506) (register
         // caching of field addresses only; every use below re-reads the field)
         // [ebp-0x14], [ebp-0x10]: stack CPtr temporaries (decision X2 / X3)
         const timeTmp = new CPtr();
@@ -897,7 +897,7 @@ export class CWorld {
             G.data_48d284 = readTickCount() | 0;   // 0x43ac64..0x43ac69: call sub_408b87; mov [0x48d284], eax
             // 0x43ac6e..0x43ac76: call sub_408b87; cmp eax, [ebp-0x1c]; jl 0x43ad06 (signed)
             if ((readTickCount() | 0) < deadline) {
-                // 0x43ad06..0x43ad0f: [ebp-0xc] = &edi->field_0x166; ebx = &edi->field_0x15a
+                // 0x43ad06..0x43ad0f: [ebp-0xc] = &edi->gameTime (+0x166); ebx = &edi->scheduler (+0x15a)
                 for (;;) {
                     // 0x43ad15..0x43ad18: lea ecx, [ebp-0x14]; push ecx (argument of sub_4175e0 below;
                     // scheduler slot +0x8 takes no stack argument, _abi.json sub_416b30 / sub_416fc8)
@@ -906,7 +906,7 @@ export class CWorld {
                     // 0x43ad22..0x43ad24: mov ecx, esi; call sub_4175e0 (ret 4, pops the 0x43ad18 push)
                     const eventTime = curEvent.getEventTime(timeTmp);
                     // 0x43ad29..0x43ad32: push dword [eax]; lea ecx, [ebp-0x10]; push ecx;
-                    // mov ecx, [ebp-0xc]; call sub_420a90 (field_0x166 = event time)
+                    // mov ecx, [ebp-0xc]; call sub_420a90 (gameTime (+0x166) = event time)
                     this.gameTime.setValueAndCopyTo(timeCopy, eventTime.value);
                     const eventCode = curEvent.getEventCode();  // 0x43ad37..0x43ad3e: mov ecx, esi; call sub_417600; push eax
                     const eventTarget = curEvent.getEventTarget();  // 0x43ad3f..0x43ad41: mov ecx, esi; call sub_43c320
@@ -959,7 +959,7 @@ export class CWorld {
             // mov edx, [ecx]; call [edx+0xc]; mov ecx, eax; pop eax; sub eax, ecx
             const pendingNow = this.scheduler.countPendingEventsInHour();
             processed = (pendingAtStart - pendingNow) | 0;
-            // 0x43ace5..0x43acea: mov ecx, [ebp-0x4]; cmp eax, [ecx] (= field_0x506); jl 0x43acf3 (signed)
+            // 0x43ace5..0x43acea: mov ecx, [ebp-0x4]; cmp eax, [ecx] (= eventsPerTickBudget (+0x506)); jl 0x43acf3 (signed)
             if (!(processed < (this.eventsPerTickBudget | 0))) {
                 keepGoing = 0;                 // 0x43acec: mov dword [ebp-0x20], 0
             }
@@ -1002,7 +1002,7 @@ export class CWorld {
     }
 
     // Original: sub_43aef0 at 0x43aef0
-    // thiscall (this, s0 = list index k), ret 4 (0x43af06). Returns &this->field_0x1a[k] (a CObList).
+    // thiscall (this, s0 = list index k), ret 4 (0x43af06). Returns &this->categoryLists (+0x1a)[k] (a CObList).
     /** Returns the per-category object list at listIndex (+0x1a) */
     getCategoryList(listIndex: any): any {
         // 0x43aef7..0x43af00: mov eax, [ebp+8]; imul eax, eax, 0x14; add eax, [ebp-0x4]; add eax, 0x1a
@@ -1152,7 +1152,7 @@ export class CWorld {
     }
 
     // Original: sub_43b248 at 0x43b248
-    // thiscall (this), ret (0x43b270). Returns (field_0x19e && field_0x19a) ? 1 : 0.
+    // thiscall (this), ret (0x43b270). Returns (isLocalPlayerJoined (+0x19e) && isEpisodeLoaded (+0x19a)) ? 1 : 0.
     /** Returns 1 if ready flags A and B are both set, else 0 */
     isEpisodeLoadedAndJoined(): any {
         // 0x43b252..0x43b262: cmp dword [eax+0x19e], 0; je 0x43b264; cmp dword [eax+0x19a], 0; jne 0x43b268
@@ -1177,7 +1177,7 @@ export class CWorld {
 
     // Original: sub_43b297 at 0x43b297
     // thiscall (this, s0 = command object), ret 4 (0x43b33b). Issues a command: forwards it to the output
-    // channel (+0x4ce) when field_0x186 is set, otherwise executes it now or schedules it for the next
+    // channel (+0x4ce) when isRelayMode (+0x186) is set, otherwise executes it now or schedules it for the next
     // whole hour (code 1).
     /** Relays the command to the output channel or executes it now / schedules it next hour */
     issueCommand(command: any): any {
@@ -1231,7 +1231,7 @@ export class CWorld {
     }
 
     // Original: sub_43b354 at 0x43b354
-    // thiscall (this), ret (0x43b3d8 / 0x43b3e0). When field_0x186 is set, reads one command from the input
+    // thiscall (this), ret (0x43b3d8 / 0x43b3e0). When isRelayMode (+0x186) is set, reads one command from the input
     // channel (+0x4d2) and executes or schedules it. Returns 1 if a command was read, else 0.
     /** Reads one command from the input channel and executes or schedules it; 1 if read */
     receiveRelayedCommand(): any {
@@ -1713,10 +1713,10 @@ export class CWorld {
         // 0x43bd87..0x43bd8e: movsx eax, word [ebp+0xc]; shl eax, 2; push eax
         const byteCount = i16(count) << 2;
         // 0x43bd8f..0x43bd9b: push dword [ebp+8]; mov eax, [ebp-0x4]; add eax, 0x1a8; push eax; call sub_469380
-        // (memcpy, cdecl; its 0xc bytes are popped at 0x43bdae). &this->field_0x1a8 is the embedded array itself.
-        // UNVERIFIED: original can overflow field_0x1a8 here when count > 200.
+        // (memcpy, cdecl; its 0xc bytes are popped at 0x43bdae). &this->startPositions (+0x1a8) is the embedded array itself.
+        // UNVERIFIED: original can overflow startPositions (+0x1a8) here when count > 200.
         // The only caller (sub_403690 0x4036bd) passes elemPtr(CControl_Id01.field_0x754e, 0, 4), an array of 4-byte
-        // {int16, int16} structs; field_0x1a8 is a Uint32Array per _layouts.json, so sub_469380 serializes the records
+        // {int16, int16} structs; startPositions (+0x1a8) is a Uint32Array per _layouts.json, so sub_469380 serializes the records
         // into its bytes (struct<->bytes, §12b).
         memmove(this.startPositions, packedPositions, byteCount);
         const count16 = lo16s(count);             // 0x43bda0: mov ax, word [ebp+0xc]
@@ -1978,7 +1978,7 @@ export class CWorld {
 
     // Original: sub_43c2e3 at 0x43c2e3
     // thiscall (ecx = CWorld, set by the only caller 0x46724a in sub_4670a5), 1 stack slot (ret 4 @0x43c2fb):
-    // s0 = int16 value → CWorld field_0x4ca (WorldScheduler.md: nonzero → random start in sub_43bdb7).
+    // s0 = int16 value → CWorld isRandomStart (+0x4ca) (WorldScheduler.md: nonzero → random start in sub_43bdb7).
     // Returns ax only (the word argument); the upper 16 bits of eax are the caller's stale eax.
     /** Stores the episode RANDOM flag (+0x4ca) selecting random vs first-free start positions. */
     setRandomStartPositions(randomFlag: any): any {
@@ -8932,7 +8932,7 @@ export function findEnterableFreeCellNearObject(world: any, object: any, mobile:
 
 // Original: sub_43c300 at 0x43c300
 // thiscall; ecx = &CWorld+0x1a (the embedded CObList[0x10] array, WorldScheduler.md line 622; only call
-// 0x43a864), i.e. the JS Array field_0x1a. Destroys the 16 elements with the deleting dtor sub_414c40.
+// 0x43a864), i.e. the JS Array categoryLists (+0x1a). Destroys the 16 elements with the deleting dtor sub_414c40.
 /** Destroys the world's 16 embedded CObList elements. */
 export function destroyWorldObListArray(obLists: any) {
     // 0x43c307..0x43c313: push 0x414c40; push 0x10; push 0x14; push [ebp-0x4]; call sub_46b7c4 (__vec_dtor)

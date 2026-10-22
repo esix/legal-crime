@@ -1,5 +1,5 @@
 // CList — 16-byte embedded struct, no vtable (docs/specs/structs/WorldScheduler.md §I; _layouts.json "CList").
-// Fields: field_0x0 head (CListNode), field_0x4 tail, field_0x8 cursor, field_0xc int16 count.
+// Fields: head (+0x0) head (CListNode), tail (+0x4) tail, cursor (+0x8) cursor, itemCount (+0xc) int16 count.
 // Op dispatch table 0x478f30 (11 dwords, reko Capone_CRT_XIA_0000.asm l.1507-1509):
 //   0, 0, 0, 0x41f300, 0x41f320, 0x41f340, 0x41f391, 0, 0x41f370, 0, 0.
 // Insert jump table 0x478f5c (reko l.1510-1514): 0x41f446, 0x41f49b, 0x41f4f9, 0x41f55b, 0x41f46f.
@@ -328,7 +328,7 @@ export class CList {
     // Original: sub_436cd0 at 0x436cd0
     // Same body as sub_436c90 (ecx = CList; callers 0x4347ca/0x4347da/0x436037 pass [CStartNetScreen+0xe4] = &CApp+0x10810).
     // X5 choice: CList-typed (ecx goes unchanged to sub_414d80). The pointee is a CAppSub10810 whose CList sits at +0 and
-    // is held as field_0x0, so every JS caller passes `field_0xe4.field_0x0`.
+    // is held as head (+0x0), so every JS caller passes `field_0xe4.head (+0x0)`.
     /** Returns the list item count sign-extended from 16 bits. */
     getCountSigned(): any {
         // 0x436cd4..0x436cda: mov [ebp-0x4], ecx; mov ecx, [ebp-0x4]; call 0x414d80
@@ -337,7 +337,7 @@ export class CList {
 
     // Original: sub_45c443 at 0x45c443
     // __thiscall, 1 stack slot (ret 4). ecx is handed unchanged to the CList routine sub_41f3e0, so it is the CList at
-    // CNameList_45c350 +0 (`field_0x0`); the only caller sub_45c4e4 @0x45c552 passes `edi.field_0x0`.
+    // CNameList_45c350 +0 (`head (+0x0)`); the only caller sub_45c4e4 @0x45c552 passes `edi.head (+0x0)`.
     // Appends item s0 (sub_41f3e0 mode 8); if that does not return 1, deletes the item (vt+0(1)).
     /** Appends item at the tail (mode 8); deletes the item if insertion fails. */
     appendOrDeleteItem(item: any): any {
@@ -352,7 +352,7 @@ export class CList {
 
     // Original: sub_45c5e0 at 0x45c5e0
     // __fastcall, plain `ret`. ecx goes straight to the CList count getter sub_414d80, so it is the CList at
-    // CNameList_45c350 +0 (decision X5; the only caller sub_45c563 @0x45c574 passes `ebx.field_0x0`).
+    // CNameList_45c350 +0 (decision X5; the only caller sub_45c563 @0x45c574 passes `ebx.head (+0x0)`).
     // Returns the sign-extended word count.
     /** Returns the list item count as a sign-extended int (name-list wrapper). */
     countItems(): any {

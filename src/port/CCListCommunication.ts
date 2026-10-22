@@ -82,7 +82,7 @@ export class CCListCommunication {
       // 0x44005a..0x440068: push esi; ecx = [0x477994]; call sub_414b40; mov ecx, eax; call sub_4421b0
       const hostName = G.data_477994.getConfig().getServerAddress(addrIdx);
       // 0x44006d..0x440072: push eax; lea ecx, [ebx+0x4]; push ecx; call sub_469210 (strcpy)
-      // UNVERIFIED: original can overflow field_0x4 (char[0x100]) here.
+      // UNVERIFIED: original can overflow serverHostName (+0x4) (char[0x100]) here.
       strcpy(this.serverHostName, hostName);
       this.serverPort = port | 0;                         // 0x440077..0x44007a: mov ecx, [ebp+8]; mov [ebx+0x104], ecx
       this.queueMutex = 0;                                // 0x440080..0x440082: xor ecx, ecx; mov [ebx+0x118], ecx
@@ -1125,7 +1125,7 @@ export class CCListCommunication {
             pc = 0x4417ee; break;
           case 0x4417ee:
             // 0x4417ee..0x4417f4: mov eax, [ebp-0x4] (&+0x13c); cmp dword [eax], 0x0; je 0x441564
-            result = fieldPtr(this, 0x13c);                   // eax = &this->field_0x13c (returned as the stale eax)
+            result = fieldPtr(this, 0x13c);                   // eax = &this->isRunning (+0x13c) (returned as the stale eax)
             if (this.isRunning === 0) { pc = 0x441564; break; }
             pc = 0x441417; break;                         // 0x4417fa: jmp 0x441417
           // ---------------------------------------------------------------- phase 1: server request / host cycling
@@ -1144,7 +1144,7 @@ export class CCListCommunication {
             }
             // 0x441840..0x441857: push edi; ecx = [0x477994]; call sub_414b40; mov ecx, eax; call sub_4421b0; push eax;
             //                     push [ebp-0x40] (&+0x4); call sub_469210 (strcpy); add esp, 8
-            // UNVERIFIED: original can overflow field_0x4 (char[0x100]) here.
+            // UNVERIFIED: original can overflow serverHostName (+0x4) (char[0x100]) here.
             strcpy(this.serverHostName, G.data_477994.getConfig().getServerAddress(edi));
             // 0x44185f..0x44186b: mov ecx, [ebp-0x40]; cmp byte [ecx], 0x30; jl 0x44186d; cmp byte [ebx+4], 0x39; jle 0x441890
             if (this.serverHostName[0] < 0x30 || this.serverHostName[0] > 0x39) {
@@ -1270,7 +1270,7 @@ export class CCListCommunication {
     /** Sends a message to its stored address, last sender, or every (or first) peer by type. */
     sendToPeers(message: any, firstPeerOnly: any): any {
       const peerAddr = zeroInit({}, 'SOCKADDR_IN');         // [ebp-0x18..ebp-0x9]: SOCKADDR_IN local
-      let list: any = 0;                                      // [ebp-0x4]: &this->field_0x140
+      let list: any = 0;                                      // [ebp-0x4]: &this->peerList (+0x140)
       let cursor: any = 0;                                      // [ebp-0x8]: copy of [ebp-0x4]
       let peer: any = 0;
       let result: any = message.getMessageType();                          // 0x441ac4..0x441ac6: mov ecx, ebx; call sub_41f040
@@ -1308,7 +1308,7 @@ export class CCListCommunication {
             // 0x441b59: call sub_4421f0 (ecx still = ebx: sub_4421d0 does not change ecx). The length pushed at 0x441b58 is
             // a leftover slot consumed by sendto (sub_4421f0 has no stack params, §7a stack sharing).
             const buf = message.getPayloadBytes();                  // 0x441b5e: push eax
-            // 0x441b5f..0x441b61: push dword [edi]; call sub_472c44 (sendto(s, buf, len, 0, &this->field_0x170, 0x10))
+            // 0x441b5f..0x441b61: push dword [edi]; call sub_472c44 (sendto(s, buf, len, 0, &this->licenceServerAddress (+0x170), 0x10))
             result = Ordinal_WSOCK32_20(this.socket, buf, len, 0, this.licenceServerAddress, 0x10);
             // 0x441b66..0x441b6e: push eax; mov ecx, ebx; call sub_4421d0; mov ecx, eax
             const ecx2 = message.getPayloadLength();
@@ -1403,7 +1403,7 @@ export class CCListCommunication {
             return 1;                                     // 0x441c90: mov eax, 0x1; 0x441c9a: ret 0x8
           case 0x441c9d: {
             // 0x441c9d..0x441caa: push 0x10; lea ecx, [esi+0x180]; push ecx; lea ecx, [ebp-0x10]; push ecx;
-            // call sub_469380 (memmove(local, &this->field_0x180, 0x10))
+            // call sub_469380 (memmove(local, &this->secondaryServerAddress (+0x180), 0x10))
             memmove(addr, this.secondaryServerAddress, 0x10);
             // 0x441caf..0x441cb9: push 0x31df; call sub_472c6e (htons); mov word [ebp-0xe], ax (sin_port)
             addr.field_0x2 = Ordinal_WSOCK32_9(0x31df) & 0xffff;
@@ -1425,7 +1425,7 @@ export class CCListCommunication {
             // 0x441cee..0x441cf7: push 0x10; lea ecx, [esi+0x170]; push ecx; push 0 (tolen, to, flags of sendto)
             const len = message.getPayloadLength();                  // 0x441cf9..0x441cfb: mov ecx, ebx; call sub_4421d0; 0x441d00: push eax
             const buf = message.getPayloadBytes();                  // 0x441d01: call sub_4421f0 (ecx = ebx); 0x441d06: push eax
-            // 0x441d07..0x441d09: push dword [esi]; call sub_472c44 (sendto(s, buf, len, 0, &this->field_0x170, 0x10))
+            // 0x441d07..0x441d09: push dword [esi]; call sub_472c44 (sendto(s, buf, len, 0, &this->licenceServerAddress (+0x170), 0x10))
             result = Ordinal_WSOCK32_20(this.socket, buf, len, 0, this.licenceServerAddress, 0x10);
             const ecx2 = message.getPayloadLength();                 // 0x441d0e..0x441d16: push eax; mov ecx, ebx; call sub_4421d0; mov ecx, eax
             // 0x441d18..0x441d1b: pop eax; cmp eax, ecx; je 0x441c90
@@ -1443,7 +1443,7 @@ export class CCListCommunication {
             // 0x441d37..0x441d40: push 0x10; lea ecx, [esi+0x180]; push ecx; push 0 (tolen, to, flags of sendto)
             const len = message.getPayloadLength();                  // 0x441d42..0x441d44: mov ecx, ebx; call sub_4421d0; 0x441d49: push eax
             const buf = message.getPayloadBytes();                  // 0x441d4a: call sub_4421f0 (ecx = ebx); 0x441d4f: push eax
-            // 0x441d50..0x441d52: push dword [esi]; call sub_472c44 (sendto(s, buf, len, 0, &this->field_0x180, 0x10))
+            // 0x441d50..0x441d52: push dword [esi]; call sub_472c44 (sendto(s, buf, len, 0, &this->secondaryServerAddress (+0x180), 0x10))
             result = Ordinal_WSOCK32_20(this.socket, buf, len, 0, this.secondaryServerAddress, 0x10);
             const ecx2 = message.getPayloadLength();                 // 0x441d57..0x441d5f: push eax; mov ecx, ebx; call sub_4421d0; mov ecx, eax
             // 0x441d61..0x441d64: pop eax; cmp eax, ecx; je 0x441c90
@@ -1502,7 +1502,7 @@ export class CCListCommunication {
       // 0x441df9..0x441e02: push 0x10; lea ecx, [esi+0x108]; push ecx; push 0 (tolen, to, flags of sendto)
       const len = message.getPayloadLength();                        // 0x441e04..0x441e06: mov ecx, ebx; call sub_4421d0; 0x441e0b: push eax
       const buf = message.getPayloadBytes();                        // 0x441e0c: call sub_4421f0 (ecx = ebx); 0x441e11: push eax
-      // 0x441e12..0x441e14: push dword [esi]; call sub_472c44 (sendto(s, buf, len, 0, &this->field_0x108, 0x10))
+      // 0x441e12..0x441e14: push dword [esi]; call sub_472c44 (sendto(s, buf, len, 0, &this->serverAddress (+0x108), 0x10))
       result = Ordinal_WSOCK32_20(this.socket, buf, len, 0, this.serverAddress, 0x10);
       const ecx2 = message.getPayloadLength();                       // 0x441e19..0x441e21: push eax; mov ecx, ebx; call sub_4421d0; mov ecx, eax
       // 0x441e23..0x441e26: pop eax; cmp eax, ecx; je 0x441dec
@@ -1557,8 +1557,8 @@ export class CCListCommunication {
       if ((this.sessionId | 0) <= -1) {                  // 0x441edd..0x441ee4: cmp dword [edi+0x168], -1; jle 0x441fcd
         return result;                                       // 0x441fcd..0x441fd3: ret
       }
-      // 0x441eea..0x441f14: [ebp-0x18] = &this->field_0x11c; [ebp-0x14] = &this->field_0x182; [ebp-0x10] = &this->field_0x168;
-      // [ebp-0xc] = &this->field_0x16c; [ebp-0x8] = &this->field_0x170. The scalar aliases [ebp-0x14]/[ebp-0x10]/[ebp-0xc]
+      // 0x441eea..0x441f14: [ebp-0x18] = &this->outgoingQueue (+0x11c); [ebp-0x14] = &this->field_0x182; [ebp-0x10] = &this->sessionId (+0x168);
+      // [ebp-0xc] = &this->licenceId (+0x16c); [ebp-0x8] = &this->licenceServerAddress (+0x170). The scalar aliases [ebp-0x14]/[ebp-0x10]/[ebp-0xc]
       // are dereferenced at each use below (reads of the live fields).
       const outQueue = this.outgoingQueue;
       const licenceAddr = this.licenceServerAddress;

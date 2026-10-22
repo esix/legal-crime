@@ -225,7 +225,7 @@ export class CJoinGameScreen {
       const backBuffer = G.data_477994.getBackBuffer();           // 0x417c9e..0x417ca9: ecx = [0x477994]; call sub_41ab62; mov [ebp-0xa0], eax (back buffer)
       const comm = G.data_477994.getCommObject();           // 0x417caf..0x417cba: ecx = [0x477994]; call sub_408e80; mov [ebp-0x38], eax
       // 0x417cbd..0x417cc8: lea ecx, [edi+0xfc]; call sub_419040; add eax, -0x8
-      // X5: +0xfc is a CObjList444920 and sub_419040 is CList-typed (ecx straight to sub_414d80) → pass its field_0x0
+      // X5: +0xfc is a CObjList444920 and sub_419040 is CList-typed (ecx straight to sub_414d80) → pass its backgroundSurface (+0x0)
       let res: any = (getListCountSigned(this.playerList.field_0x0) + -0x8) | 0;
       let count: any = res;                                   // 0x417ccb: mov [ebp-0x44], eax
       if (res > 0) {                                      // 0x417cce..0x417cd0: test eax, eax; jle 0x417cf8 (signed)
@@ -1019,7 +1019,7 @@ export class CJoinGameScreen {
 
     // Original: sub_41f160 at 0x41f160
     // __thiscall: ecx = this (@0x41f164), plain `ret` (0x41f172). Returns &this->+0xfc (embedded CObjList444920,
-    // §4: the nested wrapper object; its CList is field_0x0, decision X5).
+    // §4: the nested wrapper object; its CList is backgroundSurface (+0x0), decision X5).
     /** Returns the embedded player list object (+0xfc). */
     getPlayerSlotList(): any {
       return this.playerList;                              // 0x41f167..0x41f16a: mov eax, [ebp-0x4]; add eax, 0xfc

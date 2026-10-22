@@ -3,9 +3,9 @@
 // Strict port of: sub_414ca0, sub_414d10, sub_414e30, sub_437693, sub_4376c3, sub_437780, sub_437910,
 // sub_437950, sub_438085.
 //
-// Fields: field_0x0 image surfaces (ptr → array of IDirectDrawSurface* × field_0x4), field_0x4 image count,
-// field_0x8 tiles (ptr → array of CTile* × field_0xc), field_0xc tile count, field_0x10 global animation frame,
-// field_0x14 max frame count, field_0x18/0x1c/0x20/0x24 clip left/top/right/bottom, field_0x28 colour key (u8).
+// Fields: imageSurfaces (+0x0) image surfaces (ptr → array of IDirectDrawSurface* × imageCount (+0x4)), imageCount (+0x4) image count,
+// tiles (+0x8) tiles (ptr → array of CTile* × tileCount (+0xc)), tileCount (+0xc) tile count, globalFrame (+0x10) global animation frame,
+// maxFrameCount (+0x14) max frame count, clipLeft (+0x18)/0x1c/0x20/0x24 clip left/top/right/bottom, colorKey (+0x28) colour key (u8).
 //
 // Representations used in this file:
 //  - The two pointer arrays (`operator new(count*4)` @0x437a11 / @0x437aa1) are raw buffers of pointers;
@@ -41,7 +41,7 @@ export class C437693 {
       let eax: any = this.globalFrame;          // 0x414ca3: mov eax, [ecx+0x10]
       eax = (eax + 1) | 0;                // 0x414ca6: inc eax
       // 0x414ca7..0x414ca8: cdq; idiv dword [ecx+0x14] -> eax = quotient, edx = signed remainder
-      // (field_0x14: the ctor sets 1 and sub_437950 only raises it.)
+      // (maxFrameCount (+0x14): the ctor sets 1 and sub_437950 only raises it.)
       const wrapped = irem32(eax, this.maxFrameCount, 0x414ca8);
       eax = idiv32(eax, this.maxFrameCount, 0x414ca8);
       this.globalFrame = wrapped;              // 0x414cab: mov [ecx+0x10], edx
@@ -139,7 +139,7 @@ export class C437693 {
 
     // Original: sub_437780 at 0x437780
     // Draw sprite. ABI: ecx = this; s0 = tile index, s1 = x (centre), s2 = y (bottom), s3 = frame (-1 → global
-    // frame field_0x10); ret 0x10. Clips against field_0x18..field_0x24 and BltFasts onto the surface returned by
+    // frame globalFrame (+0x10)); ret 0x10. Clips against clipLeft (+0x18)..clipBottom (+0x24) and BltFasts onto the surface returned by
     // sub_41ab62(APP). The CTile getters leave ecx unchanged, so every getter call without a reload of ecx
     // (0x4377d7, 0x4377e1 ... 0x437868) still receives the tile (ebx).
     /** Blits a tile frame (-1 = global frame) centred at x, bottom at y, clipped to the clip rect. */
@@ -289,7 +289,7 @@ export class C437693 {
         return 3;                         // 0x437b83: mov eax, 0x3
       }
       // 0x437a0b..0x437a11: mov eax, [ecx]; shl eax, 0x2; push eax; call 0x46a378 (operator new)
-      // operator new(n) @0x437a11: raw buffer of field_0x4 surface pointers; zero-filled (X2).
+      // operator new(n) @0x437a11: raw buffer of imageCount (+0x4) surface pointers; zero-filled (X2).
       // UNVERIFIED: an image count whose `count << 2` overflows is not modelled (new Array of the count is used).
       const imageArr = new Array(edi.imageCount).fill(0); // 0x437a1b: mov [ebp-0x28], eax
       if (!imageArr) {                      // 0x437a19..0x437a1e: test eax, eax; je 0x437b91
@@ -391,7 +391,7 @@ export class C437693 {
         return 0xa;                       // 0x437d3b: mov eax, 0xa
       }
       // 0x437a9b..0x437aa9: mov eax, [ecx]; shl eax, 0x2; push eax; call 0x46a378 (operator new); mov [edi+0x8], eax
-      // operator new(n) @0x437aa1: raw buffer of field_0xc CTile pointers; zero-filled (X2).
+      // operator new(n) @0x437aa1: raw buffer of tileCount (+0xc) CTile pointers; zero-filled (X2).
       // UNVERIFIED: a tile count whose `count << 2` overflows is not modelled (new Array of the count is used).
       edi.tiles = new Array(edi.tileCount).fill(0);
       if (!edi.tiles) {               // 0x437aac..0x437aae: test eax, eax; je 0x437d49
@@ -414,9 +414,9 @@ export class C437693 {
       lineNo = (lineNo + 1) | 0;          // 0x437ad9: inc dword [ebp-0x30]
       eax = 0;                            // 0x437adc: xor eax, eax
       if (edi.tileCount > eax) {          // 0x437ade..0x437ae1: cmp [edi+0xc], eax; jg 0x437d8d (signed)
-        const tileSet = edi;             // 0x437d8d: lea ebx, [edi+0x8] (ebx -> this->field_0x8)
-        // 0x437d90..0x437d93: lea ecx, [edi+0x14]; mov [ebp-0x10], ecx (-> this->field_0x14)
-        // 0x437d96..0x437d99: lea ecx, [edi+0xc]; mov [ebp-0xc], ecx (-> this->field_0xc)
+        const tileSet = edi;             // 0x437d8d: lea ebx, [edi+0x8] (ebx -> this->tiles (+0x8))
+        // 0x437d90..0x437d93: lea ecx, [edi+0x14]; mov [ebp-0x10], ecx (-> this->maxFrameCount (+0x14))
+        // 0x437d96..0x437d99: lea ecx, [edi+0xc]; mov [ebp-0xc], ecx (-> this->tileCount (+0xc))
         // edi is reused for the new tile below; the CTileSet is reached only through these three pointers.
         let esi: any = eax;                    // 0x437d9c: mov esi, eax (byte offset into the tile array)
         do {

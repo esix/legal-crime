@@ -260,7 +260,7 @@ export class C45d146 {
       const iconList = obj.playerItems;                       // 0x45d4fa..0x45d4fd: lea ecx, [edi+0x10]; mov [ebp-0x8], ecx
       value = iconList.navigate(4);                         // 0x45d4f8..0x45d505: push 0x4; call sub_41f3c2; mov ebx, eax
       if (value !== 0) {                                    // 0x45d507..0x45d509: test ebx, ebx; jne 0x45d577
-        // 0x45d577..0x45d57a: lea ecx, [edi+0xc]; mov [ebp-0x18], ecx (re-read as [[ebp-0x18]] = edi.field_0xc each pass)
+        // 0x45d577..0x45d57a: lea ecx, [edi+0xc]; mov [ebp-0x18], ecx (re-read as [[ebp-0x18]] = edi.draggedItem (+0xc) each pass)
         do {
           // 0x45d583..0x45d58a: ecx = [ebp-0x18]; ecx = [ecx]; cmp ecx, ebx; je 0x45d646
           if (obj.draggedItem === value) {

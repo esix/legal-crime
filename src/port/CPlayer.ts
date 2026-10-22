@@ -13,8 +13,8 @@
 // sub_4324c0, sub_4324ed, sub_43251a, sub_432544, sub_43256e, sub_432598 ported inline), sub_4325c7,
 // sub_432608, sub_432650, sub_432691, sub_432723.
 //
-// Layout used: field_0x8 world (CWorld), field_0xce u16 cached HQ id,
-// field_0x120 / field_0x124 / field_0x128 i32 game-time stamps, field_0x1b0 CPtr[8] ({ field_0x0 }, X3).
+// Layout used: world (+0x8) world (CWorld), cachedHqId (+0xce) u16 cached HQ id,
+// fbiRaidStartTime (+0x120) / investigationStartTime (+0x124) / rumourStartTime (+0x128) i32 game-time stamps, skillEffectTimes (+0x1b0) CPtr[8] ({ field_0x0 }, X3).
 // Read-only image data (_globals.md, mutable: false), verified against Capone.EXE:
 //   0x4862c8 / 0x4862dc  business table, stride 0x30 (dwords at +0x0 and +0x14 of each entry)
 //   0x4887b4  int32[8] event codes = [7, 8, 9, 10, 11, 12, 13, 15]
@@ -67,9 +67,9 @@ export class CPlayer extends CGameObject {
         let leftover: any;
         do {
           const i = i16(category);                             // 0x4307cc: movsx ecx, bx
-          // 0x4307cf..0x4307da: ecx <<= 2; [ebp-8] = ecx; ecx += esi; [ebp-4] = ecx; ecx += 0x90 (ecx = &field_0x90[i])
+          // 0x4307cf..0x4307da: ecx <<= 2; [ebp-8] = ecx; ecx += esi; [ebp-4] = ecx; ecx += 0x90 (ecx = &bribeShares (+0x90)[i])
           // 0x4307e0..0x4307e5: fld dword [ecx]; fmul dword [ebp-0x10]; fdiv dword [0x48879c] (100.0f)
-          // 0x4307eb..0x4307f6: edi = &field_0xa4[i]; fild dword [edi]; faddp st(1), st
+          // 0x4307eb..0x4307f6: edi = &bribeTotals (+0xa4)[i]; fild dword [edi]; faddp st(1), st
           // 0x4307f8..0x4307fd: call sub_469efb; mov [edi], eax
           this.bribeTotals[i] = crtFtol(add(div(mul(fromDouble(this.bribeShares[i]), fromDouble(poolF32)),
             fromDouble(ro_f32(0x48879c))), fromInt32(this.bribeTotals[i])));
@@ -169,7 +169,7 @@ export class CPlayer extends CGameObject {
     // Original: sub_430980 at 0x430980
     // vtable slot +0x24 (on add-to-world): fastcall (this), plain ret. Schedules events 0x64, 0x66, 0x67.
     onAddedToWorld(): any {
-      // 0x430989..0x430994: push 2; push ebx; lea eax, [ebx+8] ([ebp-4], register-local &field_0x8); ecx = [eax];
+      // 0x430989..0x430994: push 2; push ebx; lea eax, [ebx+8] ([ebp-4], register-local &world (+0x8)); ecx = [eax];
       // call sub_43ae61
       this.world.addToCategoryList(this, 2);
       const timePtr1 = new CPtr();                // [ebp-0x1c] stack CPtr (decision X2 / X3)
@@ -271,7 +271,7 @@ export class CPlayer extends CGameObject {
         return 1;                                         // 0x430bc6: jmp 0x430b3f (mov eax, 1)
       }
       if (code === 0x67) {                                  // 0x430ada..0x430ae2: mov eax, 0x67; cmp dx, ax; jne 0x430b3f
-        // 0x430ae4..0x430af3: lea ecx, [ebx+8] ([ebp-4], register-local &field_0x8); ecx = [ecx]; call sub_43c184;
+        // 0x430ae4..0x430af3: lea ecx, [ebx+8] ([ebp-4], register-local &world (+0x8)); ecx = [ecx]; call sub_43c184;
         // cmp eax, ebx; jne 0x430b3f
         if (this.world.getLocalPlayer() === this) {
           this.runTimedSkillEffects();                          // 0x430af5..0x430af9: ecx = ebx; call [vt+0xd4] (timed tech events)
@@ -329,7 +329,7 @@ export class CPlayer extends CGameObject {
       let list: any = this.world.getCategoryList(1);
       let item: any = list.seek(4, 0);               // 0x430c5c..0x430c64: mov esi, eax; call [edx]; mov ebx, eax
       if (item !== 0) {                                    // 0x430c66..0x430c68: test ebx, ebx; jne 0x430e65
-        // 0x430e65..0x430e68: lea ecx, [edi+0x1c]; [ebp-0x44] = ecx (register/stack-local &field_0x1c)
+        // 0x430e65..0x430e68: lea ecx, [edi+0x1c]; [ebp-0x44] = ecx (register/stack-local &salaryExpenses (+0x1c))
         do {
           // 0x430e6b..0x430e74: ecx = ebx; call [vt+0x78]; cmp eax, edi; jne 0x430e92
           if (item.getOwner() === this) {
@@ -345,8 +345,8 @@ export class CPlayer extends CGameObject {
       list = this.world.getCategoryList(0);
       item = list.seek(4, 0);                   // 0x430c82..0x430c8a: mov esi, eax; call [edx]; mov ebx, eax
       if (item !== 0) {                                    // 0x430c8c..0x430c8e: test ebx, ebx; jne 0x430ea7
-        // 0x430ea7..0x430ec5: [ebp-0x40] = &field_0x18; [ebp-0x3c] = &field_0xd0; [ebp-0x38] = &field_0xe4;
-        // [ebp-0x34] = &field_0x8c (register/stack-local base pointers, Players.md §1 pointer-to-field)
+        // 0x430ea7..0x430ec5: [ebp-0x40] = &grossIncome (+0x18); [ebp-0x3c] = &categoryIncome (+0xd0); [ebp-0x38] = &categoryBuildingCount (+0xe4);
+        // [ebp-0x34] = &totalPropertyValue (+0x8c) (register/stack-local base pointers, Players.md §1 pointer-to-field)
         do {
           // 0x430ec8..0x430ed1: ecx = ebx; call [vt+0x78]; cmp eax, edi; jne 0x430f72
           // 0x430ed7..0x430edf: ecx = ebx; call [vt+0x0]; test eax, eax; jne 0x430f72
@@ -383,7 +383,7 @@ export class CPlayer extends CGameObject {
         // 0x430c9e..0x430ca9: [ebp-0x68] = eax; fild [ebp-0x68]; call sub_469efb; add [ebp-0x60], eax
         net = (net + crtFtol(fromInt32(curCash))) | 0;
         // 0x430cac..0x430cc1: lea ebx, [edi+0x1c]; fild dword [ebx]; fild [ebp-0x1c] (via [ebp-0x68]);
-        // fsubp st(1), st (field_0x1c - cash); call sub_469efb; mov [ebx], eax
+        // fsubp st(1), st (salaryExpenses (+0x1c) - cash); call sub_469efb; mov [ebx], eax
         this.salaryExpenses = crtFtol(sub(fromInt32(this.salaryExpenses), fromInt32(curCash)));
       }
       this.netIncome = net;                            // 0x430cc3..0x430cc6: ecx = [ebp-0x60]; mov [edi+0x14], ecx
@@ -411,7 +411,7 @@ export class CPlayer extends CGameObject {
         // 0x430fc1: jmp 0x430cff
       }
       idx = 0;                                             // 0x430cff: xor esi, esi
-      // 0x430d01..0x430d10: [ebp-0x30] = &field_0xd0; [ebp-0x2c] = &field_0xf8 (stack-local base pointers)
+      // 0x430d01..0x430d10: [ebp-0x30] = &categoryIncome (+0xd0); [ebp-0x2c] = &categoryMarketShare (+0xf8) (stack-local base pointers)
       do {
         const i = i16(idx);                                // 0x430d13: movsx ecx, si
         // 0x430d16..0x430d23: lea ebx, [ebp+4*ecx-0x5c]; mov ecx, 0x4c4b40; cmp [ebx], ecx; jge 0x430d25; mov [ebx], ecx
@@ -420,8 +420,8 @@ export class CPlayer extends CGameObject {
         }
         const total = totals[i];                            // 0x430d25..0x430d2b: movsx ecx, si; shl ecx, 2; mov edx, [ebp+ecx-0x5c]
         if (total !== 0) {                                  // 0x430d2f..0x430d31: test edx, edx; je 0x430d49
-          // 0x430d33..0x430d44: fild dword [field_0xd0 + 4i]; [ebp-0x68] = edx; fild [ebp-0x68]; fdivp st(1), st;
-          // fstp dword [field_0xf8 + 4i]
+          // 0x430d33..0x430d44: fild dword [categoryIncome (+0xd0) + 4i]; [ebp-0x68] = edx; fild [ebp-0x68]; fdivp st(1), st;
+          // fstp dword [categoryMarketShare (+0xf8) + 4i]
           this.categoryMarketShare[i] = toFloat32(div(fromInt32(this.categoryIncome[i]), fromInt32(total)));
         } else {
           this.categoryMarketShare[i16(idx)] = toFloat32(fromInt32(0));   // 0x430d49..0x430d51: fldz; movsx ecx, si; fstp dword [edx+4*ecx]
@@ -440,7 +440,7 @@ export class CPlayer extends CGameObject {
       this.categoryIncomeMultiplier[0] = toFloat32(fromInt32(1));       // 0x430dac..0x430dae: fld1; fstp dword [edi+0x10c]
       this.categoryIncomeMultiplier[4] = toFloat32(fromInt32(1));       // 0x430db4..0x430db6: fld1; fstp dword [edi+0x11c]
       idx = 1;                                             // 0x430dbc: mov esi, 1
-      // 0x430dc1: lea ebx, [edi+0x8] (register-local &field_0x8)
+      // 0x430dc1: lea ebx, [edi+0x8] (register-local &world (+0x8))
       let level: any = 0;
       do {
         // 0x430dc4..0x430dd0: ecx = edi; call [vt+0xfc]; test eax, eax; je 0x430de9
@@ -489,7 +489,7 @@ export class CPlayer extends CGameObject {
       st0 = add(st0, fromDouble(ro_f32(0x488150 + ecx))); // 0x43101f..0x431025: fld dword [ecx+0x488150]; faddp st(1), st
       incomeHeatOut.set(toFloat32(st0));                             // 0x431027..0x43102a: ecx = [ebp+8]; fstp dword [ecx]
       tier = 0;                                             // 0x43102c: xor esi, esi
-      ecx = this.bribeTotals[4];                            // 0x43102e: mov ecx, [edi+0xb4] (= field_0xa4[4])
+      ecx = this.bribeTotals[4];                            // 0x43102e: mov ecx, [edi+0xb4] (= bribeTotals (+0xa4)[4])
       if (ecx > ro_i32(0x488184)) {                       // 0x431034..0x43103a: cmp ecx, [0x488184]; jle 0x431052 (signed)
         // 0x43103c: lea edx, [edi+0xb4] (register-local compare base)
         do {
@@ -521,7 +521,7 @@ export class CPlayer extends CGameObject {
       // 0x4310c1: lea edx, [ebx+4*edx]
       // UNVERIFIED: no range check in the original (literal index, §7b). Rows 0..0x35 of 0x488268 (0x488268..0x4884ef)
       // all hold category 1..4, inside the 5-element arrays; only an s0 > 0x35 (the bytes from 0x4884f0 on are other
-      // data) would index past field_0xa4 / field_0xb8.
+      // data) would index past bribeTotals (+0xa4) / favourPoints (+0xb8).
       let result: any;
       if (minTotal > this.bribeTotals[category]) {                    // 0x4310c4..0x4310ca: cmp ecx, [edx+0xa4]; jg 0x4310df (signed)
         result = 0;                                          // 0x4310df: xor eax, eax
@@ -553,7 +553,7 @@ export class CPlayer extends CGameObject {
         const catIdx = ro_i16(0x488268 + rowOff);               // 0x43111a: movsx edx, word [ecx+0x488268]
         // 0x431121..0x431128: fsubr dword [ebx+4*edx+0xb8] (st0 = m - st0); fstp dword [ebx+4*edx+0xb8]
         // UNVERIFIED: no range check in the original (literal index, §7b). Rows 0..0x35 of 0x488268 all hold category
-        // 1..4 (inside the 5-element field_0xb8); only an s0 > 0x35 would index past it.
+        // 1..4 (inside the 5-element favourPoints (+0xb8)); only an s0 > 0x35 would index past it.
         this.favourPoints[catIdx] = toFloat32(sub(fromDouble(this.favourPoints[catIdx]), st0));
         return 1;                                         // 0x43112f: mov eax, 1
       }
@@ -583,8 +583,8 @@ export class CPlayer extends CGameObject {
           }
           idx = (idx + 1) & 0xffff;                         // 0x431197: inc bx
           // 0x431199..0x4311a5: movsx ecx, bx; cmp word [esi+8*ecx+0x130], 0; je 0x431164
-          // UNVERIFIED: original reads past the end of field_0x130 here when bx == 0x10: the word at +0x1b0, i.e.
-          // the low word of field_0x1b0[0] (CPtr). Both outcomes of that compare reach 0x431164 (je, or
+          // UNVERIFIED: original reads past the end of relationTable (+0x130) here when bx == 0x10: the word at +0x1b0, i.e.
+          // the low word of skillEffectTimes (+0x1b0)[0] (CPtr). Both outcomes of that compare reach 0x431164 (je, or
           // 0x4311a7 cmp bx, 0x10; jb not taken; jmp 0x431164), so only the read itself is modelled.
           const w = (idx === 0x10) ? lo16u(this.skillEffectTimes[0].field_0x0) : lo16u(this.relationTable[i16(idx)].field_0x0);
           if (w === 0) break;
@@ -624,8 +624,8 @@ export class CPlayer extends CGameObject {
         }
         idx = (idx + 1) & 0xffff;                           // 0x43122c: inc bx
         // 0x43122e..0x43123a: movsx ecx, bx; cmp word [esi+8*ecx+0x130], 0; je 0x431201
-        // UNVERIFIED: original reads past the end of field_0x130 here when bx == 0x10: the word at +0x1b0, i.e.
-        // the low word of field_0x1b0[0] (CPtr). Both outcomes of that compare reach 0x431201 (je, or
+        // UNVERIFIED: original reads past the end of relationTable (+0x130) here when bx == 0x10: the word at +0x1b0, i.e.
+        // the low word of skillEffectTimes (+0x1b0)[0] (CPtr). Both outcomes of that compare reach 0x431201 (je, or
         // 0x43123c cmp bx, 0x10; jb not taken; jmp 0x431201), so only the read itself is modelled.
         const w = (idx === 0x10) ? lo16u(this.skillEffectTimes[0].field_0x0) : lo16u(this.relationTable[i16(idx)].field_0x0);
         if (w === 0) {
@@ -742,8 +742,8 @@ export class CPlayer extends CGameObject {
       const msgBuf11 = new Int8Array(0x100);
       const msgBuf13 = new Int8Array(0x100);
       const shareOut = localRef(0);          // [ebp-0x134] float out-param of vt+0xa4
-      // 0x431550: mov word [ebp-0x678], 7 (int16 loop counter); 0x431559..0x431565: [ebp-0x18] = &this->field_0x8,
-      // [ebp-0x14] = &this->field_0x1b0 (register-local; world is reloaded from field_0x8 below)
+      // 0x431550: mov word [ebp-0x678], 7 (int16 loop counter); 0x431559..0x431565: [ebp-0x18] = &this->world (+0x8),
+      // [ebp-0x14] = &this->skillEffectTimes (+0x1b0) (register-local; world is reloaded from world (+0x8) below)
       let slot: any = 7;
       do {
         // 0x431568..0x431575: movsx eax, word [ebp-0x678]; [ebp-0x10] = eax; shl eax, 2; lea ebx, [eax+0x4887b4]
@@ -755,7 +755,7 @@ export class CPlayer extends CGameObject {
           let fire: any;
           // 0x431592..0x43159f: push -1; lea ecx, [ebp-0x674]; call sub_402cb0 (ret 4); push dword [eax]
           const never = neverTime.setValue(-1).field_0x0;
-          // 0x4315a1..0x4315ad: eax = [ebp-0xc] + esi + 0x1b0 (= &this->field_0x1b0[i]); push dword [eax]; [ebp-0x4] = eax
+          // 0x4315a1..0x4315ad: eax = [ebp-0xc] + esi + 0x1b0 (= &this->skillEffectTimes (+0x1b0)[i]); push dword [eax]; [ebp-0x4] = eax
           const lastTime = this.skillEffectTimes[slotIdx];
           // 0x4315b0..0x4315ba: call sub_432dc0 (cdecl); add esp, 8; test eax, eax; jne 0x431618
           if (isGameTimeEqual(lastTime.field_0x0, never) !== 0) {
@@ -782,7 +782,7 @@ export class CPlayer extends CGameObject {
             // ---- 0x431618 ----
             // 0x431618..0x431629: lea eax, [ebp-0x664]; push eax; ecx = *[ebp-0x18] (world); call sub_43c150; push dword [eax]
             const nowVal = this.world.copyGameTimeTo(nowTime2).field_0x0;
-            // 0x43162b..0x431638: lea eax, [ebp-0x660]; push eax; ecx = [ebp-0xc] + [ebp-0x14] (&field_0x1b0[i]);
+            // 0x43162b..0x431638: lea eax, [ebp-0x660]; push eax; ecx = [ebp-0xc] + [ebp-0x14] (&skillEffectTimes (+0x1b0)[i]);
             // call sub_420a90 (ret 8)
             this.skillEffectTimes[slotIdx].setValueAndCopyTo(storedTime, nowVal);
             // 0x43163d..0x43163f: mov ebx, [ebx]; sub ebx, 7
@@ -948,7 +948,7 @@ export class CPlayer extends CGameObject {
                 if (rival === 0) {        // 0x4318c0..0x4318c7: cmp dword [ebp-0x348], 0; je 0x431c00
                   return;                   // eax not set: original returns caller's stale eax
                 }
-                // 0x4318cd..0x4318d0: lea eax, [esi+8]; mov [ebp-0x1c], eax (&this->field_0x8, only dereferenced below)
+                // 0x4318cd..0x4318d0: lea eax, [esi+8]; mov [ebp-0x1c], eax (&this->world (+0x8), only dereferenced below)
                 for (;;) {
                   // ---- 0x4318d3 ----
                   const player = rival;    // 0x4318d3: mov eax, [ebp-0x348]
@@ -1197,7 +1197,7 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_431e63 at 0x431e63
-    // vtable slot +0x8c (find HQ object, cached id in field_0xce); fastcall (this), plain ret.
+    // vtable slot +0x8c (find HQ object, cached id in cachedHqId (+0xce)); fastcall (this), plain ret.
     /** Return the player's HQ building, using and refreshing the cached HQ id. */
     findHeadquarters(): any {
       // 0x431e6b: push dword [edi+0xce] — a 32-bit push of the u16 field; the callee CWorld vt+0x4 (sub_43ab22)
@@ -1269,7 +1269,7 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_431fb4 at 0x431fb4
-    // vtable slot +0x90; thiscall (this, s0 = object), ret 4. field_0xce = object id; returns vt+0x8's eax.
+    // vtable slot +0x90; thiscall (this, s0 = object), ret 4. cachedHqId (+0xce) = object id; returns vt+0x8's eax.
     /** Cache the given building's id as the player's HQ. */
     setHeadquarters(building: any): any {
       // 0x431fbb..0x431fc0: ecx = [ebp+8]; call [vt+0x8]
@@ -1465,7 +1465,7 @@ export class CPlayer extends CGameObject {
     // fragment of sub_4323f0 (jump-table case 8), not an entry point
 
     // Original: sub_4325c7 at 0x4325c7
-    // vtable slot +0xfc; fastcall (this), plain ret. Returns now < field_0x128 + 2*sub_402cd0() (signed).
+    // vtable slot +0xfc; fastcall (this), plain ret. Returns now < rumourStartTime (+0x128) + 2*sub_402cd0() (signed).
     /** True while the blackmail rumour (income x0.7) is within its duration. */
     isRumourActive(): any {
       const timePtr = new CPtr();   // [ebp-0x4] stack CPtr (decision X2 / X3)
@@ -1480,7 +1480,7 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_432608 at 0x432608
-    // vtable slot +0x100; fastcall (this), plain ret. Returns now < field_0x124 + 2*sub_402cd0() (signed).
+    // vtable slot +0x100; fastcall (this), plain ret. Returns now < investigationStartTime (+0x124) + 2*sub_402cd0() (signed).
     /** True while the mayor's investigation (income x0.85) is within its duration. */
     isInvestigationActive(): any {
       const timePtr = new CPtr();   // [ebp-0x4] stack CPtr (decision X2 / X3)
@@ -1495,7 +1495,7 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_432650 at 0x432650
-    // vtable slot +0x104; fastcall (this), plain ret. Returns now < field_0x120 + sub_416790()*0x1e (signed).
+    // vtable slot +0x104; fastcall (this), plain ret. Returns now < fbiRaidStartTime (+0x120) + sub_416790()*0x1e (signed).
     /** True while the FBI raid period (1800 ticks) has not expired. */
     isFbiRaidActive(): any {
       const timePtr = new CPtr();   // [ebp-0x4] stack CPtr (decision X2 / X3)
@@ -1511,7 +1511,7 @@ export class CPlayer extends CGameObject {
 
     // Original: sub_432691 at 0x432691
     // vtable slot +0xf8; thiscall (this, s0 = double out-param), ret 4.
-    // *s0 = clamp((double)(uint32)(now - field_0x120) / (double)(uint32)(sub_416790()*0x1e), 0, 1); returns s0.
+    // *s0 = clamp((double)(uint32)(now - fbiRaidStartTime (+0x120)) / (double)(uint32)(sub_416790()*0x1e), 0, 1); returns s0.
     /** Write fraction (0..1) of the FBI raid period elapsed to out; return out. */
     getFbiRaidProgress(out: any): any {
       const timePtr = new CPtr();   // [ebp-0x4] stack CPtr (decision X2 / X3)
@@ -1548,7 +1548,7 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_432723 at 0x432723
-    // vtable slot +0x108; fastcall (this), plain ret. Shows a message, then field_0x128 = now; returns now.
+    // vtable slot +0x108; fastcall (this), plain ret. Shows a message, then rumourStartTime (+0x128) = now; returns now.
     /** Announce blackmail rumour about this player and timestamp its start. */
     startBlackmailRumour(): any {
       // char[0x100] stack buffer [ebp-0x104..ebp-0x5]
@@ -1951,7 +1951,7 @@ export class CPlayer extends CGameObject {
       do {
         const minusOne = initPtr.setValue(-1);                // 0x4306b2..0x4306b7: push -1; lea ecx, [ebp-8]; call sub_402cb0
         // 0x4306bc..0x4306ce: push dword [eax]; lea ecx, [ebp-4]; push ecx; movsx ecx, bx;
-        // lea ecx, [esi+4*ecx]; add ecx, 0x1b0; call sub_420a90 (ecx = &this->field_0x1b0[bx])
+        // lea ecx, [esi+4*ecx]; add ecx, 0x1b0; call sub_420a90 (ecx = &this->skillEffectTimes (+0x1b0)[bx])
         this.skillEffectTimes[i16(i)].setValueAndCopyTo(outPtr, minusOne.value);
         i = (i + 1) & 0xffff;                           // 0x4306d3: inc bx
       } while (i < 0x8);                                 // 0x4306d5..0x4306d9: cmp bx, 8; jb 0x4306b2 (unsigned)

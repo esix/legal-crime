@@ -9,8 +9,8 @@
 // → zeroInit(sub_46a378(size), 'Class'), then the NULL test and ctor exactly as the original.
 //
 // CAIPlayer (part 2) — vtable 0x4911bc, base CPlayer, size 0x244 (Players.md §3 "CAIPlayer").
-// Own fields used here: field_0x1d4..field_0x1ec (i32 flags), field_0x1f0 (ptr CPlayer), field_0x1f4 (ptr),
-// field_0x210 (int32[13] AI parameters; element k = byte offset 0x210 + 4k).
+// Own fields used here: wantsRecruitBest (+0x1d4)..isAttackingLocalPlayer (+0x1ec) (i32 flags), rivalTarget (+0x1f0) (ptr CPlayer), intruderTarget (+0x1f4) (ptr),
+// aiParams (+0x210) (int32[13] AI parameters; element k = byte offset 0x210 + 4k).
 // Strict port of: sub_4620d7, sub_4623e4, sub_462460, sub_462480, sub_462590, sub_4626b5, sub_462940.
 // <imports>
 import { G } from "../runtime/globals.js";
@@ -571,9 +571,9 @@ export class CAIPlayer extends CPlayer {
       let esi: any = objList.seek(4, 0);         // 0x462142..0x462146: call [edx]; mov esi, eax
       if (esi !== 0) {                                    // 0x462148..0x46214a: test esi, esi; jne 0x462332
         // ---- 0x462332 ----
-        // 0x462332..0x462338: lea ecx, [ebx+0x1e0]; [ebp-0xc] = ecx (pointer to field_0x1e0, register-local)
+        // 0x462332..0x462338: lea ecx, [ebx+0x1e0]; [ebp-0xc] = ecx (pointer to isOutgunned (+0x1e0), register-local)
         const halfStrength = ((strength | 0) / 2) | 0;             // 0x46233b..0x462343: eax = [ebp-0x20]; cdq; sub eax, edx; sar eax
-        // 0x462346..0x46234c: lea ecx, [ebx+0x1f0]; [ebp-0x4] = ecx (pointer to field_0x1f0, register-local)
+        // 0x462346..0x46234c: lea ecx, [ebx+0x1f0]; [ebp-0x4] = ecx (pointer to rivalTarget (+0x1f0), register-local)
         const rivalThugs = localRef(0);                       // [ebp-0x18] out-param (word) of the slot-0x14c call
         const rivalSalary = localRef(0);                       // [ebp-0x10] out-param (dword) of the slot-0x14c call
         do {
@@ -725,7 +725,7 @@ export class CAIPlayer extends CPlayer {
     /** Set an AI tuning parameter (+0x210[index]). */
     setAiParam(index: any, value: any): any {
       // 0x46246d..0x462470: edx = [ebp-0x4] (this); mov [edx+4*ecx+0x210], eax
-      // UNVERIFIED: no bounds check in the original; an index outside 0..12 writes past field_0x210 (all callers use 0..11).
+      // UNVERIFIED: no bounds check in the original; an index outside 0..12 writes past aiParams (+0x210) (all callers use 0..11).
       this.aiParams[index] = value | 0;
       return value;                                         // eax = s1 at ret 0x46247a
     }

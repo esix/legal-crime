@@ -1,6 +1,6 @@
 // CAppSub68 — embedded struct at CApp+0x68, size 0x14, no vtable (CApp.md §2).
-// Holds a CList (field_0x0, composition per X5) of CRefItem_48d620 records (new(0x11c) + sub_43dee0), kept sorted
-// by the mode in field_0x10 (0..5, dispatched through the jump table at image 0x48d608 in sub_43e113).
+// Holds a CList (gameRecords (+0x0), composition per X5) of CRefItem_48d620 records (new(0x11c) + sub_43dee0), kept sorted
+// by the mode in sortMode (+0x10) (0..5, dispatched through the jump table at image 0x48d608 in sub_43e113).
 //
 // Representations used in this file:
 //  - G.data_477994 is the CApp pointer (ecx of CApp::sub_43e540 / sub_43e560).
@@ -60,8 +60,8 @@ export class CAppSub68 {
     }
 
     // Original: sub_436e20 at 0x436e20
-    // __fastcall (ecx = this), plain ret. Returns field_0x10 (sort mode).
-    /** Returns the current sort mode (field_0x10). */
+    // __fastcall (ecx = this), plain ret. Returns sortMode (+0x10) (sort mode).
+    /** Returns the current sort mode (sortMode (+0x10)). */
     getSortMode(): any {
       return this.sortMode;              // 0x436e27..0x436e2a: mov eax, [ebp-4]; mov eax, [eax+0x10]
     }
@@ -78,7 +78,7 @@ export class CAppSub68 {
       if (cur === 0) {                      // 0x43e135..0x43e137: test esi, esi; jne 0x43e153
         target = 0x43e139;
       } else {
-        // 0x43e153..0x43e159: mov ecx, [ebp-0xc]; add ecx, 0x10; mov [ebp-4], ecx (var_4 = &var_c.field_0x10)
+        // 0x43e153..0x43e159: mov ecx, [ebp-0xc]; add ecx, 0x10; mov [ebp-4], ecx (var_4 = &var_c.sortMode (+0x10))
         for (;;) {
           const sortKind = this.sortMode;     // 0x43e15c..0x43e15f: mov ecx, [ebp-4]; mov ebx, [ecx]
           let greater: any = false;              // true → 0x43e1a9 / 0x43e2ce (item sorts before esi); false → 0x43e1d9

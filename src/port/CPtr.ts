@@ -1,5 +1,5 @@
 // CPtr — 4-byte value member (docs/specs/structs/WorldScheduler.md §J; _layouts.json "CPtr").
-// Layout: field_0x0 = uint32 value. Per decision X3 a CPtr is a nested object { field_0x0 }
+// Layout: value (+0x0) = uint32 value. Per decision X3 a CPtr is a nested object { value (+0x0) }
 // passed by reference (stack temporaries, CWorld+0x166, CRefItem_47cf20+0x10, CRefItem_4777f0+0xc).
 // <imports>
 import { initLayout } from "../runtime/layouts.js";
@@ -66,7 +66,7 @@ export class CPtr {
     }
 
     // Original: sub_402ce0 at 0x402ce0
-    // __thiscall, ret 4: arg1 = ecx (CPtr, field_0x0 u32 game time), s0 = out CPtr ([ebp+8], becomes ecx of sub_402cb0).
+    // __thiscall, ret 4: arg1 = ecx (CPtr, value (+0x0) u32 game time), s0 = out CPtr ([ebp+8], becomes ecx of sub_402cb0).
     // out = (this / P) * P with P = sub_402ca0(), unsigned (div/mul).
     /** Writes this time rounded down to a multiple of 10080 minutes into outPtr. */
     roundDownToWeek(outPtr: any): any {

@@ -22,9 +22,9 @@ export class CCommand_Id21 extends CCommand {
       if ((eventCode & 0xffff) === 0x1) {          // 0x42705b..0x427060: cmp word [ebp+8], 1; jne 0x42737a
         const player = this.getIssuingPlayer(); // 0x427066..0x42706d: ecx = edi; call [vt+0x78] (GetPlayer); [ebp-0x58] = eax
         // 0x427070..0x42707f: push dword [[edi+0x14]] (int16 element, widened push; world vt+4 reads a word);
-        //                     [ebp-0x38] = &edi->field_0x8; ecx = world; call [vt+4]
+        //                     [ebp-0x38] = &edi->world (+0x8); ecx = world; call [vt+4]
         this.targetBuilding = this.world.getObjectById(this.actorIds[0]);   // 0x427082..0x427085: mov [edi+0x28], eax
-        // [ebp-0x34] = &edi->field_0x28 (0x42708b); the pointer is re-read through it at each use below.
+        // [ebp-0x34] = &edi->targetBuilding (+0x28) (0x42708b); the pointer is re-read through it at each use below.
         if (player === 0) {                   // 0x427087/0x42708e: cmp dword [ebp-0x58], 0; je 0x4273df
           return 1;                           // 0x4273df: mov eax, 1
         }
@@ -38,7 +38,7 @@ export class CCommand_Id21 extends CCommand {
           return 1;
         }
         this.newBusinessType = this.params[0] | 0;   // 0x4270c1..0x4270c9: eax = [[edi+0x1c]]; mov [edi+0x2c], eax
-        // [ebp-0x2c] = &edi->field_0x2c (0x4270d2); the index is re-read through it at each use below.
+        // [ebp-0x2c] = &edi->newBusinessType (+0x2c) (0x4270d2); the index is re-read through it at each use below.
         const nowPtr = new CPtr();  // [ebp-0x54] stack CPtr (decision X2 / X3)
         const copyPtr = new CPtr();  // [ebp-0x50] stack CPtr
         // 0x4270cb..0x4270d7: lea eax, [ebp-0x54]; push eax; ecx = world; call sub_43c150 (ret 4); 0x4270dc: push dword [eax]
@@ -188,7 +188,7 @@ export class CCommand_Id21 extends CCommand {
       // 0x427475..0x42747a: edx = eax; pop eax; sub eax, edx; [ebp-0x1c] = eax
       const elapsed = (now - start) | 0;
       const elapsedFp = fromInt32(elapsed);     // 0x42747d: fild dword [ebp-0x1c]; 0x427486: fstp tbyte [ebp-0x10]
-      // 0x427480: [ebp-4] = ecx (= &ebx->field_0x30, left by sub_403430)
+      // 0x427480: [ebp-4] = ecx (= &ebx->startTime (+0x30), left by sub_403430)
       // 0x427483..0x427489: lea ecx, [ebx+0x34]; call sub_403430; 0x42748e: push eax
       const end = this.endTime.getValue();
       // 0x42748f..0x427492: ecx = [ebp-4] (&+0x30); call sub_403430

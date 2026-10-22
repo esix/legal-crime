@@ -101,7 +101,7 @@ export class CControl_Id01 extends CControl {
       // 0x40361a..0x403628: push movsx(word [this+0x18])*6 + this + 0x1e (dst)
       // 0x403629: call sub_469380 (memmove)
       // dst = pointer to element [this+0x18] of the +0x1e record array (stride 6 @0x40361e..0x403621) → ElemPtr.
-      // UNVERIFIED: original can overflow field_0x1e here (no bound check against 5000 elements; X8).
+      // UNVERIFIED: original can overflow blockRecords (+0x1e) here (no bound check against 5000 elements; X8).
       memmove(elemPtr(this.blockRecords, this.blockRecordCursor, 6), records, Math.imul(lo16s(count), 6));
       // 0x40362e..0x403632: mov ax, word [ebp+0xc]; add word [ebx+0x18], ax
       this.blockRecordCursor = ((this.blockRecordCursor + lo16s(count)) << 16) >> 16;
@@ -120,7 +120,7 @@ export class CControl_Id01 extends CControl {
       // 0x403651..0x40365d: push this + 4*movsx(word [this+0x1c]) + 0x754e (dst)
       // 0x40365e: call sub_469380 (memmove)
       // dst = pointer to element [this+0x1c] of the +0x754e start-point array (stride 4 @0x403655) → ElemPtr.
-      // UNVERIFIED: original can overflow field_0x754e here (no bound check against 200 elements; X8).
+      // UNVERIFIED: original can overflow startPoints (+0x754e) here (no bound check against 200 elements; X8).
       memmove(elemPtr(this.startPoints, this.startPointCursor, 4), points, lo16s(count) << 2);
       // 0x403663..0x403667: mov ax, word [ebp+0xc]; add word [ebx+0x1c], ax
       this.startPointCursor = ((this.startPointCursor + lo16s(count)) << 16) >> 16;

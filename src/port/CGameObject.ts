@@ -154,7 +154,7 @@ export class CGameObject {
     /** Called on removal; unregisters from world lists 0..14 and releases references. */
     onRemovedFromWorld(): any {
         let i: any = 0;                         // 0x414f5d: xor ebx, ebx (16-bit counter bx)
-        // 0x414f5f: lea edi, [esi+0x8]  (edi = &this->field_0x8)
+        // 0x414f5f: lea edi, [esi+0x8]  (edi = &this->world (+0x8))
         let res: any;
         do {
             const category = i16(i);            // 0x414f62: movsx ecx, bx

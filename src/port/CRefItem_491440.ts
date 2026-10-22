@@ -1,7 +1,7 @@
 // CRefItem_491440 — vtable 0x491440, size 0x24, base CRefItem.
 // Record appended by sub_464213 (operator new(0x24) at 0x464221 + ctor sub_464160).
-// Fields: field_0x8 = int32, field_0xc = char[0x10] (Int8Array),
-// field_0x1c = int16, field_0x20 = GetTickCount at construction. +0x1e..+0x1f are not accessed.
+// Fields: sessionId (+0x8) = int32, hostName (+0xc) = char[0x10] (Int8Array),
+// port (+0x1c) = int16, timestamp (+0x20) = GetTickCount at construction. +0x1e..+0x1f are not accessed.
 // <imports>
 import { CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete, memset, strcpy } from "./crt.js";
@@ -33,7 +33,7 @@ export class CRefItem_491440 extends CRefItem {
         // 0x46417c..0x464187: push 0x10; push 0x0; push eax; call sub_46b37c (memset)
         memset(hostBuf, 0x0, 0x10);
         // 0x46418c..0x464193: push dword [ebp+0xc]; mov eax, [ebp-0x4]; push eax; call sub_469210 (strcpy)
-        // UNVERIFIED: original can overflow field_0xc (char[0x10]) here (X8: unbounded strcpy of s1).
+        // UNVERIFIED: original can overflow hostName (+0xc) (char[0x10]) here (X8: unbounded strcpy of s1).
         strcpy(hostBuf, host);
         this.port = (portNum << 16) >> 16;  // 0x464198..0x46419c: mov ax, word [ebp+0x10]; mov word [ebx+0x1c], ax
         this.timestamp = readTickCount() | 0;  // 0x4641a0..0x4641a5: call sub_408b87 (GetTickCount); mov [ebx+0x20], eax

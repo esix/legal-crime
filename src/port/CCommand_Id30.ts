@@ -58,7 +58,7 @@ export class CCommand_Id30 extends CCommand {
       // 0x428a99..0x428a9d: push eax; lea ecx,[ebp-0x18]; call sub_402cb0 (ret 4); 0x428aa2: push dword [eax]
       // (this dword stays on the stack as sub_402d20's 2nd cdecl arg, _abi.md §8: sub_4289e8 0x428ab7 / 0x428aa2)
       const delayTime = delayPtr.setValue(delay).field_0x0;
-      // 0x428aa4..0x428ab0: lea ecx,[ebp-0x1c]; push ecx; lea ecx,[esi+8]; [ebp-4] = ecx (&this->field_0x8,
+      // 0x428aa4..0x428ab0: lea ecx,[ebp-0x1c]; push ecx; lea ecx,[esi+8]; [ebp-4] = ecx (&this->world (+0x8),
       //                     only dereferenced below); ecx = [ecx]; call sub_43c150 (ret 4); 0x428ab5: push dword [eax]
       const now = this.world.copyGameTimeTo(nowPtr2).field_0x0;
       const endTime = addGameTime(now, delayTime);   // 0x428ab7..0x428abc: call sub_402d20 (cdecl); add esp, 8
@@ -97,10 +97,10 @@ export class CCommand_Id30 extends CCommand {
       const elapsed = (now - start) | 0;   // 0x428b8b..0x428b8d: sub eax, edx; mov [ebp-0x1c], eax
       // 0x428b90: fild dword [ebp-0x1c]; 0x428b99: fstp tbyte [ebp-0x10] (kept as the X87 object)
       const elapsedFp = fromInt32(elapsed);
-      // 0x428b93: mov [ebp-4], ecx (ecx = &ebx->field_0x28, preserved by sub_403430)
+      // 0x428b93: mov [ebp-4], ecx (ecx = &ebx->repairStartTime (+0x28), preserved by sub_403430)
       // 0x428b96..0x428b9c: lea ecx,[ebx+0x2c]; call sub_403430; 0x428ba1: push eax
       const end = this.repairEndTime.getValue();
-      // 0x428ba2..0x428ba5: ecx = [ebp-4] (&ebx->field_0x28); call sub_403430; 0x428baa..0x428bac: mov ecx, eax; pop eax
+      // 0x428ba2..0x428ba5: ecx = [ebp-4] (&ebx->repairStartTime (+0x28)); call sub_403430; 0x428baa..0x428bac: mov ecx, eax; pop eax
       const start2 = this.repairStartTime.getValue();
       const total = (end - start2) | 0;   // 0x428bad..0x428baf: sub eax, ecx; mov [ebp-0x1c], eax
       const st_b = fromInt32(total);       // 0x428bb2: fild dword [ebp-0x1c]

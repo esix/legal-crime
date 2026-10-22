@@ -48,7 +48,7 @@
 //  - +0x10, +0xb0, +0x150, +0x1f0, +0x2d8 are nested CTextWidget2 objects, +0x290 and +0x4c0 nested CTextWidget
 //    objects, +0x480 and +0x49c nested CList objects. `lea ecx,[this+off]` → `this.field_0xoff`.
 //  - +0x37c (char[0x100]) is an Int8Array (strings rule §11). +0x47c is an int16 field (X1).
-//  - Out-pointers to scalar fields (&this->field_0x47c, &this->field_0x494, &this->field_0x498) are refs.
+//  - Out-pointers to scalar fields (&this->localPlayerId (+0x47c), &this->registeredPeerId (+0x494), &this->registeredGameKey (+0x498)) are refs.
 //  - APP = G.data_477994 (_globals.md 0x477994); string table = G.data_4a0cc0 (_globals.md 0x4a0cc0);
 //    G.data_476970 is an int32 property whose lo16 is the word flag tested here (_globals.json 0x476970);
 //    G.data_4779b0 int32 flag (_globals.json 0x4779b0).
@@ -96,7 +96,7 @@ export class CNewGameScreen {
 
     // Original: sub_41f0e0 at 0x41f0e0
     // __thiscall: ecx = this (spilled @0x41f0e4), plain `ret` (0x41f0f2). Returns the address of the embedded CObjList444920 +0x480
-    // (the wrapper object; its CList is field_0x0, decision X5).
+    // (the wrapper object; its CList is backgroundSurface (+0x0), decision X5).
     /** Returns the embedded joined-player list object at +0x480. */
     getPlayerEntryList(): any {
       return this.playerEntries;                           // 0x41f0e7..0x41f0ea: mov eax, [ebp-0x4]; add eax, 0x480
@@ -363,7 +363,7 @@ export class CNewGameScreen {
     /** Returns the number of entries in the player list +0x480, or 1 when it is empty. */
     getPlayerEntryCount(): any {
       const entries = this.playerEntries;                    // 0x424a71..0x424a7a: ecx = [ebp-0x8]; add ecx, 0x480; mov [ebp-0x4], ecx
-      // 0x424a7d: call sub_419040. X5: var_4 = &this+0x480 (CObjList444920); sub_419040 is CList-typed → field_0x0
+      // 0x424a7d: call sub_419040. X5: var_4 = &this+0x480 (CObjList444920); sub_419040 is CList-typed → backgroundSurface (+0x0)
       const count = getListCountSigned(entries.field_0x0);
       if (count !== 0) {                                    // 0x424a82..0x424a84: test eax, eax; je 0x424a92
         return getListCountSigned(entries.field_0x0);               // 0x424a86..0x424a89: ecx = [ebp-0x4]; call sub_419040 (X5: CList)
@@ -425,7 +425,7 @@ export class CNewGameScreen {
         // 0x424b97..0x424ba8: push 0; push 0; push 0x480dd2 ("Pics\NewGameB.bmp", _globals.md 0x480dd2); push [ebp-0x10];
         //                     call sub_407830; add esp, 0x10 (4 slots pushed, as above)
         surface = ddLoadBitmap(dd, 0x480dd2, 0, 0);
-        // 0x424bab..0x424bb2: lea ecx, [ebx+0x4]; mov [ecx], eax; mov [ebp-0x4], ecx (var_4 = &this->field_0x4)
+        // 0x424bab..0x424bb2: lea ecx, [ebx+0x4]; mov [ecx], eax; mov [ebp-0x4], ecx (var_4 = &this->buttonSurface (+0x4))
         this.buttonSurface = surface;
         if (surface !== 0) {                                // 0x424bb0..0x424bb5: test eax, eax; je 0x424c2a
           ddSetColorKey(surface, -1);                          // 0x424bb7..0x424bba: push -0x1; push eax; call sub_407ce7
@@ -467,7 +467,7 @@ export class CNewGameScreen {
         // 0x424ca5..0x424cb5: cmp dword [edi+0x494], -0x1; jne 0x424cb7; cmp dword [0x4779b0], 0x0; je 0x424cf4
         if ((this.registeredPeerId | 0) !== -1 || G.data_4779b0 !== 0) {
           // 0x424cb7..0x424cbf: ecx = [ebp-0x4c]; call sub_419040; mov [ebp-0x94], eax
-          // X5: var_4c = &this+0x480 (CObjList444920); sub_419040 is CList-typed → field_0x0
+          // X5: var_4c = &this+0x480 (CObjList444920); sub_419040 is CList-typed → backgroundSurface (+0x0)
           const count = getListCountSigned(entries.field_0x0);
           const playersSpin = this.maxPlayersSpinner;                  // 0x424cc5..0x424cc8: lea ecx, [edi+0x10]; mov [ebp-0x48], ecx
           // 0x424ccb..0x424cd6: call sub_426970; cmp eax, [ebp-0x94]; jg 0x424cf4 (signed)
@@ -500,7 +500,7 @@ export class CNewGameScreen {
       }
 
       // 0x424d54..0x424d62: lea ecx, [edi+0x480]; call sub_419040; add eax, -0x8; mov [ebp-0x94], eax
-      // X5: +0x480 is a CObjList444920; sub_419040 is CList-typed → field_0x0
+      // X5: +0x480 is a CObjList444920; sub_419040 is CList-typed → backgroundSurface (+0x0)
       let count: any = (getListCountSigned(this.playerEntries.field_0x0) + -0x8) | 0;
       if (count > 0) {                                   // 0x424d68..0x424d6a: test eax, eax; jle 0x424d98 (signed)
         const playerBar = this.playerListScrollBar;                   // 0x424d6d..0x424d73: lea ecx, [edi+0x150]; mov [ebp-0x40], ecx
@@ -1171,7 +1171,7 @@ export class CNewGameScreen {
         const index = (scrollPos + ((((clickY - ro_i32(0x480cc0)) | 0) / 0xf) | 0)) | 0;
         const entries3 = this.playerEntries;                // 0x425db4..0x425dbd: ecx = [ebp-0x68] + 0x480; mov [ebp-0x10], ecx
         // 0x425dc0..0x425dc9: call sub_419040; dec eax; cmp eax, [ebp-0x64]; jle 0x4259cf (signed)
-        // X5: var_10 = &this+0x480 (CObjList444920); sub_419040 is CList-typed → field_0x0
+        // X5: var_10 = &this+0x480 (CObjList444920); sub_419040 is CList-typed → backgroundSurface (+0x0)
         if (((getListCountSigned(entries3.field_0x0) - 1) | 0) <= index) {
           return 0;
         }
@@ -1180,7 +1180,7 @@ export class CNewGameScreen {
         if (item === 0) {                                // 0x425ddd..0x425ddf: test ebx, ebx; je 0x4259cf
           return 0;
         }
-        edi = this;                                     // 0x425de5..0x425de8: edi = [ebp-0x68]; add edi, 0x47c (&this->field_0x47c)
+        edi = this;                                     // 0x425de5..0x425de8: edi = [ebp-0x68]; add edi, 0x47c (&this->localPlayerId (+0x47c))
         for (;;) {
           // 0x425df4..0x425dfe: mov ecx, ebx; call sub_419080; cmp ax, word [edi]; je 0x425e15
           if (lo16u(item.getPlayerId()) !== lo16u(edi.field_0x47c)) {
@@ -1258,7 +1258,7 @@ export class CNewGameScreen {
       const py = lo16u(y);                               // 0x426160: mov bx, word ptr [ebp+0xc]
       let hit: any = -1;                                       // 0x426164: mov edi, 0xffffffff
       let i: any = 0;                                        // 0x426169: xor ecx, ecx
-      // 0x426171..0x426179: var_14 = &this->field_0x4b0; 0x42617c..0x426184: var_10 = &this->field_0x4b4
+      // 0x426171..0x426179: var_14 = &this->canStartGame (+0x4b0); 0x42617c..0x426184: var_10 = &this->hasSelectedPlayer (+0x4b4)
       // (both only dereferenced for reads below, so the fields are read directly).
       let rectPtr: any = 0x480c58;                                 // 0x426187: mov edx, 0x480c58 (_globals.json 0x480c58)
       // 0x42618c: jmp 0x426236
@@ -1306,7 +1306,7 @@ export class CNewGameScreen {
     // Original: sub_426280 at 0x426280
     // Network message handler. __thiscall: ecx = this (spilled @0x426285), one stack slot s0 = message (ret 4).
     // The `push eax` @0x426283 only reserves the local [ebp-0x4]; eax is not a param.
-    // Type 2 → sub_4431c0(msg, &this->field_0x47c), then the message is deleted. Types 7/4 → the message is added to
+    // Type 2 → sub_4431c0(msg, &this->localPlayerId (+0x47c)), then the message is deleted. Types 7/4 → the message is added to
     // list +0x480 (not deleted). Other types → the message is deleted. Returns the last eax.
     /** Handles a control packet: type 2 sets +0x47c, types 7/4 join the player list. */
     handleControlMessage(message: any): any {
@@ -1544,8 +1544,8 @@ export class CNewGameScreen {
       if (esi === 0) {                                    // 0x426844..0x426846: test esi, esi; je 0x426400
         return 0;                                         // eax = esi = 0; ret
       }
-      // 0x42684c..0x42685b: var_c = &ebx->field_0x494; var_8 = &ebx->field_0x37c (the field is read through var_c on
-      // every iteration; ebx->field_0x37c is passed as the strcpy destination)
+      // 0x42684c..0x42685b: var_c = &ebx->registeredPeerId (+0x494); var_8 = &ebx->titleText (+0x37c) (the field is read through var_c on
+      // every iteration; ebx->titleText (+0x37c) is passed as the strcpy destination)
       const title = this.titleText;
       do {
         result = getGameRecordId(esi);                            // 0x42685e..0x426860: mov ecx, esi; call sub_4191a0
@@ -1584,13 +1584,13 @@ export class CNewGameScreen {
 // Original: sub_4262e0 at 0x4262e0
 // Network message handler. __thiscall: ecx = this (spilled @0x4262e5), one stack slot s0 = message (ret 4).
 // The `push eax` @0x4262e3 only reserves the local [ebp-0x4]; eax is not a param.
-// Message 0x7c → sub_43fe85(msg, &this->field_0x494, &this->field_0x498). The message is always deleted.
+// Message 0x7c → sub_43fe85(msg, &this->registeredPeerId (+0x494), &this->registeredGameKey (+0x498)). The message is always deleted.
 // Returns the last eax.
 /** Reads message 0x7c into the new-game screen's fields, then deletes the message. */
 export function handleNewGameScreenMessage(screen: any, message: any) {
   let result: any = message.getMessageType();                          // 0x4262eb..0x4262ed: mov ecx, ebx; call sub_41f040
   if (result === 0x7c) {                                 // 0x4262f2..0x4262f5: cmp eax, 0x7c; je 0x4262f9 (else jmp 0x426312)
-    // 0x4262f9..0x42630d: push &this->field_0x498; push &this->field_0x494; mov ecx, ebx; call sub_43fe85
+    // 0x4262f9..0x42630d: push &this->registeredGameKey (+0x498); push &this->registeredPeerId (+0x494); mov ecx, ebx; call sub_43fe85
     result = message.readMsg7c(ref(screen, 'field_0x494'), ref(screen, 'field_0x498'));
   }
   if (message !== 0) {                                    // 0x426312..0x426314: test ebx, ebx; je 0x42631e

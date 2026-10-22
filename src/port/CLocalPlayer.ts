@@ -65,7 +65,7 @@ export class CLocalPlayer extends CPlayer {
       const categoryFactors = this.world.getCategoryFactors();       // 0x4384b9..0x4384bc: ecx = [ebx+8]; call sub_438540
       // 0x4384c1..0x4384c7: push eax; push [ebx+8]; ecx = esi; call sub_4287f0
       command = command.initCommandId26(this.world, categoryFactors);
-      // 0x4384ce..0x4384d7: push esi; lea ecx, [ebx+8]; [ebp-4] = ecx (&this->field_0x8, register-local
+      // 0x4384ce..0x4384d7: push esi; lea ecx, [ebx+8]; [ebp-4] = ecx (&this->world (+0x8), register-local
       // only, Players.md §1 "&+0x8"); ecx = [ecx]; call sub_43b297
       this.world.issueCommand(command);
       const delayPtr = new CPtr();   // [ebp-0xc] stack CPtr (decision X2 / X3)

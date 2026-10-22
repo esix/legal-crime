@@ -5,7 +5,7 @@
 //
 // Representations used in this file:
 //  - +0x20 is one JS Array of 18 zeroInit'ed CHudButton (stride 0x78; _conventions.md §12g): C this+0x20+i*0x78 is
-//    field_0x20[i]; &this->+0x2f0 (= 0x20 + 6*0x78) is elemPtr(this.field_0x20, 6, 0x78).
+//    hudButtons (+0x20)[i]; &this->+0x2f0 (= 0x20 + 6*0x78) is elemPtr(this.hudButtons (+0x20), 6, 0x78).
 //  - +0x948 (CObList[10]) is a JS Array of zeroInit'ed CObList elements; +0x8b8 is a nested CObList object.
 //  - +0x894 is the int32[5] slider array; +0x8e8 the uint16[10] colour array; +0xa44 / +0xa94 are char[0x50].
 //  - x87 stack values are X87 objects; float32 memory values are JS numbers.
@@ -16,9 +16,9 @@
 // CGameScreen (no vtable, size 0xaf4; UIObjectsBig.md "CGameScreen", _layouts.json "CGameScreen") — part 2:
 // the three HUD panel painters called once per frame from sub_410110 (0x41028f, 0x41029a, 0x4102dd).
 // Fields used: +0x4 GameButt.bmp surface, +0x14 Blood.bmp surface, +0x1c Chicago.tile sprite set (C437693),
-// +0x20 CHudButton[18] (one array, _conventions.md §12g: the 6 large buttons are field_0x20[0..5], the 12 small
-// buttons at +0x2f0 are field_0x20[6..17]; UIObjectsBig.md "Quirk"), +0x890 tooltip button index, +0x894 int32[5] slider values,
-// +0x8b4 CWorld*, +0x8b8 embedded CObList (selection; CList at +0x8bc = field_0x8b8.field_0x4), +0x8e0 int16,
+// +0x20 CHudButton[18] (one array, _conventions.md §12g: the 6 large buttons are hudButtons (+0x20)[0..5], the 12 small
+// buttons at +0x2f0 are hudButtons (+0x20)[6..17]; UIObjectsBig.md "Quirk"), +0x890 tooltip button index, +0x894 int32[5] slider values,
+// +0x8b4 CWorld*, +0x8b8 embedded CObList (selection; CList at +0x8bc = selectionList (+0x8b8).buttonSurface (+0x4)), +0x8e0 int16,
 // +0x930/+0x934/+0x938, +0xa2c tick, +0xa30 counter.
 // Read-only image data (_globals.json "mutable": false): HUD layout dwords 0x476bb8..0x476be4, the slider table
 // 0x476bf8 (5 × 16 bytes {x, y, +8, +0xc}), the button table 0x476b48 (8 bytes {x, y}), the doubles 0x476d70[4]
@@ -35,7 +35,7 @@
 // 0x40c433/0x40c512/0x40c5f1/0x40c6d0/0x40cb00/0x40cbbb/0x40ce4a/0x40cf3d listed as separate
 // "functions" in the function list — _abi.json marks them fragment_of sub_40c2c2) and sub_40dd60
 // (minimap surfaces).
-// The 18 CHudButton elements are one array at CGameScreen+0x20+0x78*idx = field_0x20[idx].
+// The 18 CHudButton elements are one array at CGameScreen+0x20+0x78*idx = hudButtons (+0x20)[idx].
 // Helper (not an original function): the two stack dwords of a double pushed with
 // `sub esp,8; fstp qword [esp]` (s0 = low dword, s1 = high dword), for callees whose _abi.json
 // params take the halves separately (sub_46ba5c).
@@ -45,7 +45,7 @@
 // s1 = W32_RECT (+0x0 left, +0x4 top, +0x8 right, +0xc bottom).
 // lpSurface is raw surface memory (a Uint8Array supplied by the host Lock shim); a C pixel pointer
 // `lpSurface + off` is kept as the byte offset `off` and written with wr16.
-// CGameScreen +0x8e8 is u16[10] (colour words): +0x8ea = field_0x8e8[1], +0x8ec = [2], +0x8ee = [3],
+// CGameScreen +0x8e8 is u16[10] (colour words): +0x8ea = colorTable (+0x8e8)[1], +0x8ec = [2], +0x8ee = [3],
 // +0x8f0 = [4], +0x8f2 = [5], +0x8f4 = [6], +0x8f6 = [7], +0x8f8 = [8], +0x8fa = [9].
 //
 // CGameScreen — no vtable, size 0xaf4, ctor sub_4094b0.
@@ -53,8 +53,8 @@
 // commit (sub_40f2b7), map hit test (sub_40f701) and the surface/colour loader (sub_40fa16).
 //
 // Representation notes:
-//   field_0x8e8 is the u16[10] colour table (_layouts.json CGameScreen +0x8e8): C `this+0x8e8+2*k` is
-//     field_0x8e8[k] (+0x8ec = [2], +0x8ee = [3], +0x8f0 = [4], +0x8f4 = [6], +0x8f6 = [7], +0x8f8 = [8],
+//   colorTable (+0x8e8) is the u16[10] colour table (_layouts.json CGameScreen +0x8e8): C `this+0x8e8+2*k` is
+//     colorTable (+0x8e8)[k] (+0x8ec = [2], +0x8ee = [3], +0x8f0 = [4], +0x8f4 = [6], +0x8f6 = [7], +0x8f8 = [8],
 //     +0x8fa = [9]).
 //   The DDSURFACEDESC passed to sub_40ebd0 is a W32_DDSURFACEDESC; its lpSurface (+0x24) is the raw surface
 //     memory, a Uint8Array supplied by the host Lock shim (as in sub_407c20, free_402000.js). A C pointer
@@ -67,7 +67,7 @@
 //
 // Representation notes:
 //   +0x8b8 is a nested CObList object; +0x948 is a JS Array of 10 zeroInit'ed CObList elements (C
-//     `this+0x948+k*0x14` is field_0x948[k]); +0x914 is a nested CList; +0xa44 / +0xa94 are char[0x50] (Int8Array).
+//     `this+0x948+k*0x14` is unitGroups (+0x948)[k]); +0x914 is a nested CList; +0xa44 / +0xa94 are char[0x50] (Int8Array).
 //   The list iterator CObList vt+0x0 (sub_4169b0, params (ecx, s0, s1)) after sub_43aef0 (ret 4, pops 1 slot)
 //     takes the two leftover pushes of the sub_43aef0 call as its stack args (§7a stack-sharing; _abi.md §8).
 //   DirectDraw surfaces are host COM objects: vt+0x14 Blt, vt+0x1c BltFast, vt+0x44 GetDC, vt+0x68 ReleaseDC.
@@ -81,13 +81,13 @@
 //
 // Representations used in this file:
 //  - +0x20 is one JS Array of 18 zeroInit'ed CHudButton (stride 0x78; _conventions.md §12g):
-//    this+0x20+i*0x78 → field_0x20[i] (+0x98 = [1], +0x110 = [2], +0x200 = [4], +0x278 = [5], +0x2f0 = [6],
+//    this+0x20+i*0x78 → hudButtons (+0x20)[i] (+0x98 = [1], +0x110 = [2], +0x200 = [4], +0x278 = [5], +0x2f0 = [6],
 //    +0x368 = [7], +0x3e0 = [8], +0x458 = [9], +0x4d0 = [10], +0x548 = [11], +0x5c0 = [12], +0x638 = [13],
 //    +0x6b0 = [14]) (UIObjectsBig.md lines 174-175, 296).
 //  - +0x8b8 is a nested CObList (vtable 0x475910: +0x0 sub_4169b0 iterate(mode, 0), +0x4 sub_4169e4
-//    (mode, item), +0xc sub_416a62 remove-current); +0x8bc is its CList (field_0x8b8.field_0x4), whose
+//    (mode, item), +0xc sub_416a62 remove-current); +0x8bc is its CList (selectionList (+0x8b8).buttonSurface (+0x4)), whose
 //    word at +0xc is read by sub_414d80 (UIObjectsBig.md / WorldScheduler.md §F, as in CGameScreen_part2.js).
-//  - +0x948 (CObList[10]) is a JS Array: this+0x948+k*0x14 → field_0x948[k]; this+0x94c+k*0x14 → field_0x948[k].field_0x4.
+//  - +0x948 (CObList[10]) is a JS Array: this+0x948+k*0x14 → unitGroups (+0x948)[k]; this+0x94c+k*0x14 → unitGroups (+0x948)[k].buttonSurface (+0x4).
 //  - The address of a pointer slot kept in a frame local ([ebp-0x10] = &this->+0xa14, ...) is ref(arg1, key).
 //  - APP = G.data_477994 (mutable global ptr, _globals.json 0x477994).
 //  - sub_414dc0 returns ax only; its result is pushed as a dword to [vt+0xf4] (CPlayer sub_4323f0: movsx word
@@ -102,7 +102,7 @@
 //
 // Representations used in this file:
 //  - +0x20 is one JS Array of 18 zeroInit'ed CHudButton (stride 0x78; _conventions.md §12g): C this+0x20+i*0x78 is
-//    field_0x20[i]; this+0x2f0+k*0x78 (= 0x20 + (6+k)*0x78) is field_0x20[6 + k] (UIObjectsBig.md "Quirk").
+//    hudButtons (+0x20)[i]; this+0x2f0+k*0x78 (= 0x20 + (6+k)*0x78) is hudButtons (+0x20)[6 + k] (UIObjectsBig.md "Quirk").
 //  - +0x8b8 is a nested CObList object (iterated with vt+0x0 (4,0) = first / (5,0) = next); +0x914 a nested CList.
 //  - The stack dword [ebp-0x150] is a packed (x | y<<16) word pair: word [ebp-0x150] = lo16, word [ebp-0x14e]
 //    = hi16 (setLo16/setHi16 on one int32 local, §3).
@@ -118,10 +118,10 @@
 //   sub_413ea2 (mouse button down, 0x41b9bb).
 //
 // Representation notes:
-//   field_0x8b4 is the CWorld*; field_0x8b8 is the embedded CObList (selection list) whose vtable slot 0
+//   world (+0x8b4) is the CWorld*; selectionList (+0x8b8) is the embedded CObList (selection list) whose vtable slot 0
 //     is the iterator call (s0 = 4 first / 5 next, s1 = 0), as in CGameScreen_part1.js.
-//   field_0x20 is one CHudButton[18] (stride 0x78; _conventions.md §12g); C `this+0x20+0x78*k` is
-//     field_0x20[k], `this+0x2f0+0x78*(k-6)` is field_0x20[k] as well.
+//   hudButtons (+0x20) is one CHudButton[18] (stride 0x78; _conventions.md §12g); C `this+0x20+0x78*k` is
+//     hudButtons (+0x20)[k], `this+0x2f0+0x78*(k-6)` is hudButtons (+0x20)[k] as well.
 //   Window-message coordinates arrive as dword stack slots whose low word is the coordinate; the
 //   functions load them with `mov di, word [ebp+8]` / `movzx r, word [ebp+0xc]`. Where the original
 //   pushes the whole edi (`push edi`, upper 16 bits = the caller's stale edi), every callee reads only
@@ -135,9 +135,9 @@
 //
 // Representations used in this file:
 //  - +0x20 is one JS Array of 18 zeroInit'ed CHudButton (stride 0x78; _conventions.md §12g): C this+0x20+i*0x78 is
-//    field_0x20[i]; &this->+0x2f0 (= 0x20 + 6*0x78) is elemPtr(this.field_0x20, 6, 0x78).
+//    hudButtons (+0x20)[i]; &this->+0x2f0 (= 0x20 + 6*0x78) is elemPtr(this.hudButtons (+0x20), 6, 0x78).
 //  - +0x948 (CObList[10]) is a JS Array of zeroInit'ed CObList elements; +0x8b8 is a nested CObList object
-//    (its CList at +0x8bc is field_0x8b8.field_0x4).
+//    (its CList at +0x8bc is selectionList (+0x8b8).buttonSurface (+0x4)).
 //  - Out-params of sub_414a30 / sub_414a94 are mem.js refs (.get/.set), as the callers pass them.
 //  - DirectDraw COM objects are host objects called through obj.vtable[off](obj, ...).
 //  - APP = G.data_477994 (mutable global ptr, _globals.json 0x477994); string table = G.data_4a0cc0.
@@ -1065,7 +1065,7 @@ export class CGameScreen {
           } else {
             // 0x40a96c..0x40a995: esi = &this->+0x1c; ebx = &this->+0x2f0; [ebp-0x8] = &this->+0x890;
             //   loop: push dword [esi]; ecx = ebx; call sub_402070; add ebx, 0x78; cmp [ebp-0x8], ebx; jbe 0x40a84c
-            //   (12 elements from +0x2f0 = field_0x20[6..17]; this->+0x1c is re-read every pass)
+            //   (12 elements from +0x2f0 = hudButtons (+0x20)[6..17]; this->+0x1c is re-read every pass)
             let k: any = 0;
             do {
               this.hudButtons[6 + k].drawIcon(this.sprites);
@@ -1088,7 +1088,7 @@ export class CGameScreen {
         }
       }
       // 0x40a88c..0x40a8a6: ebx = &this->+0x2f0; esi = &this->+0x890;
-      //   loop: push 0; ecx = ebx; call sub_414d60; add ebx, 0x78; cmp esi, ebx; ja 0x40a898 (12 elements from +0x2f0 = field_0x20[6..17])
+      //   loop: push 0; ecx = ebx; call sub_414d60; add ebx, 0x78; cmp esi, ebx; ja 0x40a898 (12 elements from +0x2f0 = hudButtons (+0x20)[6..17])
       let k: any = 0;
       do {
         res = this.hudButtons[6 + k].setPressed(0);
@@ -4585,7 +4585,7 @@ export class CGameScreen {
           }
           // 0x41247a
           let slot: any = 0;                                                // 0x41247a: mov [ebp-0x15c], 0x0
-          // 0x412498: [ebp-0xf8] = &this->+0x1c; 0x4124a1: esi = &this->+0x2f0 (button k = field_0x20[6 + k], §12g)
+          // 0x412498: [ebp-0xf8] = &this->+0x1c; 0x4124a1: esi = &this->+0x2f0 (button k = hudButtons (+0x20)[6 + k], §12g)
           // 0x4124a7..0x4124b1: cmp [ebp-0x14c], 1; sbb ecx, ecx; inc ecx -> 1 if the player pointer is non-NULL
           const hasPlayer = (localPlayer !== 0) ? 1 : 0;
           // 0x4124b7..0x4124d5: [ebp-0xf0] = &+0x930; [ebp-0xec] = &+0x934; [ebp-0xe8] = &+0xa2c
@@ -4628,7 +4628,7 @@ export class CGameScreen {
               // 0x412566..0x412573: edx = x - [([ebp-0x15c] << 4) + 0x476bf8]
               const edx2 = (x - ro_i32((ecx << 4) + 0x476bf8)) | 0;
               // 0x412579: mov [edi+4*ecx+0x894], edx
-              // UNVERIFIED: original writes past the end of field_0x894 (int32[5]) when ecx == 5 (table entry 5 =
+              // UNVERIFIED: original writes past the end of sliderValues (+0x894) (int32[5]) when ecx == 5 (table entry 5 =
               // 0x476c48 {5, 93, 96, 107}); that store lands on +0x8a8. Not reachable from box 0x476bc8 (x >= 507).
               this.sliderValues[ecx] = edx2;
               this.rebalanceSliders(this.activeSlider, 1);                        // 0x412580..0x41258a: push 1; push [edi+0x8a8]; ecx = edi; call sub_409c60
@@ -4994,8 +4994,8 @@ export class CGameScreen {
 
     // Original: sub_413350 at 0x413350
     // thiscall (this = CGameScreen, s0 = x (low word), s1 = y (low word), s2 = key flags), ret 0xc.
-    // Mouse button up: forwards to an open sub-window, or ends a rubber-band selection (field_0x8cc == 2)
-    // or a click (field_0x8cc == 1). Returns 0 on every path.
+    // Mouse button up: forwards to an open sub-window, or ends a rubber-band selection (rubberBandState (+0x8cc) == 2)
+    // or a click (rubberBandState (+0x8cc) == 1). Returns 0 on every path.
     /** Mouse-up: forwards to a sub-window or finishes a rubber-band selection or click; returns 0. */
     onMouseButtonUp(mouseX: any, mouseY: any, keyFlags: any): any {
       const mx = lo16u(mouseX);                               // 0x41335b: mov di, word [ebp+0x8]
@@ -5301,7 +5301,7 @@ export class CGameScreen {
       } while (ult(ebx, 6));                              // 0x413c36..0x413c39: cmp ebx, 6; jb 0x413c13 (unsigned)
       ebx = 6;                                            // 0x413c3b: mov ebx, 0x6
       // 0x413c40..0x413c62: [ebp-0x18] = movzx y; [ebp-0x14] = movzx x; [ebp-0x10] = &this->+0x1c;
-      //                     [ebp-0xc] = &this->+0x890; [ebp-0x4] = this+0x2f0 (field_0x20[6], §12g)
+      //                     [ebp-0xc] = &this->+0x890; [ebp-0x4] = this+0x2f0 (hudButtons (+0x20)[6], §12g)
       const cursorY2 = lo16u(mouseY);
       do {
         // 0x413c65..0x413c75: push 0; push [ebp-0x18]; push [ebp-0x14]; push [[ebp-0x10]]; ecx = [ebp-0x4]; call sub_402306
@@ -6384,7 +6384,7 @@ export class CGameScreen {
           if (!(this.recruitButtonSlot < 0)) {                      // 0x410fdf: cmp dword [eax+0x930], 0; jns 0x411b54
             return eax;                                       // 0x411b54: eax = this
           }
-          // 0x410feb..0x410ff3: ecx = this+0x2f0 (= field_0x20[6]); call sub_414d40
+          // 0x410feb..0x410ff3: ecx = this+0x2f0 (= hudButtons (+0x20)[6]); call sub_414d40
           eax = this.hudButtons[6].hasCommand();
           const btnT = this.hudButtons[6];            // 0x410ffa: mov [ebp-0x4], ecx (sub_414d40 preserves ecx)
           if (eax === 0) {                                    // 0x410ffd: test eax, eax; je 0x411b54
@@ -6411,7 +6411,7 @@ export class CGameScreen {
           if (!(this.recruitButtonSlot < 0)) {                      // 0x411066: cmp dword [eax+0x930], 0; jns 0x411b54
             return eax;                                       // 0x411b54: eax = this
           }
-          // 0x411073..0x41107b: ecx = this+0x368 (= field_0x20[7]); call sub_414d40
+          // 0x411073..0x41107b: ecx = this+0x368 (= hudButtons (+0x20)[7]); call sub_414d40
           eax = this.hudButtons[7].hasCommand();
           const btnP = this.hudButtons[7];            // 0x411082: mov [ebp-0x8], ecx (sub_414d40 preserves ecx)
           if (eax === 0) {                                    // 0x411085: test eax, eax; je 0x411b54
@@ -6468,7 +6468,7 @@ export class CGameScreen {
           if (!(this.recruitButtonSlot < 0)) {                      // 0x411104: cmp dword [eax+0x930], 0; jns 0x411b54
             return eax;                                       // 0x411b54: eax = this
           }
-          // 0x411111..0x411119: ecx = this+0x3e0 (= field_0x20[8]); call sub_414d40
+          // 0x411111..0x411119: ecx = this+0x3e0 (= hudButtons (+0x20)[8]); call sub_414d40
           eax = this.hudButtons[8].hasCommand();
           const btnM = this.hudButtons[8];           // 0x411120: mov [ebp-0x14], ecx (sub_414d40 preserves ecx)
           if (eax === 0) {                                    // 0x411123: test eax, eax; je 0x411b54
@@ -6494,7 +6494,7 @@ export class CGameScreen {
           if (!(this.recruitButtonSlot < 0)) {                      // 0x41118c: cmp dword [eax+0x930], 0; jns 0x411b54
             return eax;                                       // 0x411b54: eax = this
           }
-          // 0x411199..0x4111a1: ecx = this+0x4d0 (= field_0x20[10]); call sub_414d40
+          // 0x411199..0x4111a1: ecx = this+0x4d0 (= hudButtons (+0x20)[10]); call sub_414d40
           eax = this.hudButtons[10].hasCommand();
           const btnS = this.hudButtons[10];           // 0x4111a8: mov [ebp-0x18], ecx (sub_414d40 preserves ecx)
           if (eax === 0) {                                    // 0x4111ab: test eax, eax; je 0x411b54
@@ -6520,7 +6520,7 @@ export class CGameScreen {
           if (!(this.recruitButtonSlot < 0)) {                      // 0x411214: cmp dword [eax+0x930], 0; jns 0x411b54
             return eax;                                       // 0x411b54: eax = this
           }
-          // 0x411221..0x411229: ecx = this+0x458 (= field_0x20[9]); call sub_414d40
+          // 0x411221..0x411229: ecx = this+0x458 (= hudButtons (+0x20)[9]); call sub_414d40
           eax = this.hudButtons[9].hasCommand();
           const btnB = this.hudButtons[9];           // 0x411230: mov [ebp-0x1c], ecx (sub_414d40 preserves ecx)
           if (eax === 0) {                                    // 0x411233: test eax, eax; je 0x411b54
@@ -6546,7 +6546,7 @@ export class CGameScreen {
           if (!(this.recruitButtonSlot < 0)) {                      // 0x41129c: cmp dword [eax+0x930], 0; jns 0x411b54
             return eax;                                       // 0x411b54: eax = this
           }
-          // 0x4112a9..0x4112b1: ecx = this+0x5c0 (= field_0x20[12]); call sub_414d40
+          // 0x4112a9..0x4112b1: ecx = this+0x5c0 (= hudButtons (+0x20)[12]); call sub_414d40
           eax = this.hudButtons[12].hasCommand();
           const btnK = this.hudButtons[12];           // 0x4112b8: mov [ebp-0x20], ecx (sub_414d40 preserves ecx)
           if (eax === 0) {                                    // 0x4112bb: test eax, eax; je 0x411b54
@@ -6572,7 +6572,7 @@ export class CGameScreen {
           if (!(this.recruitButtonSlot < 0)) {                      // 0x411324: cmp dword [eax+0x930], 0; jns 0x411b54
             return eax;                                       // 0x411b54: eax = this
           }
-          // 0x411331..0x411339: ecx = this+0x548 (= field_0x20[11]); call sub_414d40
+          // 0x411331..0x411339: ecx = this+0x548 (= hudButtons (+0x20)[11]); call sub_414d40
           eax = this.hudButtons[11].hasCommand();
           const btnL = this.hudButtons[11];           // 0x411340: mov [ebp-0x24], ecx (sub_414d40 preserves ecx)
           if (eax === 0) {                                    // 0x411343: test eax, eax; je 0x411b54
@@ -6598,7 +6598,7 @@ export class CGameScreen {
           if (!(this.recruitButtonSlot < 0)) {                      // 0x4113ac: cmp dword [eax+0x930], 0; jns 0x411b54
             return eax;                                       // 0x411b54: eax = this
           }
-          // 0x4113b9..0x4113c1: ecx = this+0x638 (= field_0x20[13]); call sub_414d40
+          // 0x4113b9..0x4113c1: ecx = this+0x638 (= hudButtons (+0x20)[13]); call sub_414d40
           eax = this.hudButtons[13].hasCommand();
           const btnC = this.hudButtons[13];           // 0x4113c8: mov [ebp-0x28], ecx (sub_414d40 preserves ecx)
           if (eax === 0) {                                    // 0x4113cb: test eax, eax; je 0x411b54
@@ -6655,7 +6655,7 @@ export class CGameScreen {
           if (!(this.recruitButtonSlot < 0)) {                      // 0x411449: cmp dword [eax+0x930], 0; jns 0x411b54
             return eax;                                       // 0x411b54: eax = this
           }
-          // 0x411456..0x41145e: ecx = this+0x6b0 (= field_0x20[14]); call sub_414d40
+          // 0x411456..0x41145e: ecx = this+0x6b0 (= hudButtons (+0x20)[14]); call sub_414d40
           eax = this.hudButtons[14].hasCommand();
           const btnI = this.hudButtons[14];           // 0x411465: mov [ebp-0x34], ecx (sub_414d40 preserves ecx)
           if (eax === 0) {                                    // 0x411468: test eax, eax; je 0x411b54
@@ -7434,7 +7434,7 @@ export function destroyUnitGroupLists(groupLists: any) {
 }
 
 // Original: sub_414c00 at 0x414c00
-// __thiscall (ecx = &this->+0x2f0 = elemPtr(this.field_0x20, 6, 0x78), §12g), plain ret (0x414c1e). Array destructor
+// __thiscall (ecx = &this->+0x2f0 = elemPtr(this.hudButtons (+0x20), 6, 0x78), §12g), plain ret (0x414c1e). Array destructor
 // of the 12 small buttons (elements 6..17 of the 18-button array).
 /** Destroys the 12 small HUD buttons (elements 6..17 of the button array). */
 export function destroySmallHudButtons(buttons: any) {

@@ -3,16 +3,16 @@
 // sub_4211f0, sub_421370, sub_421c53, sub_421c60, sub_421c80, sub_421ca0, sub_421cc0, sub_421cf5 (with its
 // jump-table fragments sub_421d17, sub_421d42, sub_421d9b, sub_421dcf ported inline), sub_421e40, sub_422056.
 //
-// Layout used: field_0x44 char[100] (Int8Array), field_0xa8 i32,
-// field_0xac i8, field_0xb0 i32, field_0xb4 i32 business index, field_0xb8 CPtr {field_0x0}, field_0xbc i16,
-// field_0xc0 f32, field_0xc4 ptr, field_0xc8 i32, field_0xcc i32, field_0xd0 CPtr {field_0x0}, field_0xd4 i32.
+// Layout used: businessName (+0x44) char[100] (Int8Array), accumulatedIncome (+0xa8) i32,
+// unknownAc (+0xac) i8, unknownB0 (+0xb0) i32, businessType (+0xb4) i32 business index, unusedTimeB8 (+0xb8) CPtr {field_0x0}, incomePercent (+0xbc) i16,
+// incomePercentF (+0xc0) f32, currentCommand (+0xc4) ptr, buildingAnimFrame (+0xc8) i32, collectorActive (+0xcc) i32, lastDamageTime (+0xd0) CPtr {field_0x0}, displayedBusinessType (+0xd4) i32.
 // Business table 0x47ddc0 (161 x 0x30, read-only, CBusinessBuilding.md §7) is read with ro_i32/ro_u32.
 // Jump tables (image dwords, verified against Capone.EXE):
 //   0x4802bc (sub_421cf5, index = (int16)s0 - 1, 14 entries) = [0x421d17, 0x421d42, 0x421d6f x5, 0x421d87,
 //            0x421d9b, 0x421df8, 0x421dcf, 0x421dcf, 0x421df8, 0x421dcf]
 //   0x4802f4 (sub_421e40, index = (int16)s0 - 0xb, 4 entries) = [0x421e65, 0x421edc, 0x422004, 0x421f0a]
-// Vtable slots called on `this` resolve through 0x4803cc (CBusinessBuilding.md §1). `field_0x40` is the city
-// block (CCityBlock 0x47cf28), `field_0x14` the owner player (CPlayer 0x488858 family).
+// Vtable slots called on `this` resolve through 0x4803cc (CBusinessBuilding.md §1). `parentBlock (+0x40)` is the city
+// block (CCityBlock 0x47cf28), `owner (+0x14)` the owner player (CPlayer 0x488858 family).
 //
 // CBusinessBuilding — vtable 0x4803cc, base CStaticObject, size 0xd8.
 // Part 2: functions at 0x422070..0x423330.
@@ -21,10 +21,10 @@
 // sub_422f13, sub_422f50, sub_422fb4, sub_4232c1, sub_423330.
 //
 // Layout used (_layouts.json "CBusinessBuilding" + CStaticObject/CMapObject/CGameObject):
-// field_0x8 world (CWorld), field_0x10 int32, field_0x14 owner ptr (CPlayer family), field_0x18 int32,
-// field_0x20 u16, field_0x24 int32, field_0x28 packed int16 pair {x = lo16, y = hi16} (GameObjectBase.md G2/G3),
-// field_0x40 block ptr (CCityBlock), field_0xa8 int32, field_0xb4 int32 business-table index, field_0xbc int16,
-// field_0xc8 int32 animation frame, field_0xcc int32, field_0xd4 int32 displayed business index.
+// world (+0x8) world (CWorld), selected (+0x10) int32, owner (+0x14) owner ptr (CPlayer family), localRelation (+0x18) int32,
+// hitPoints (+0x20) u16, selectionMarkerFrame (+0x24) int32, cellPos (+0x28) packed int16 pair {x = lo16, y = hi16} (GameObjectBase.md G2/G3),
+// parentBlock (+0x40) block ptr (CCityBlock), accumulatedIncome (+0xa8) int32, businessType (+0xb4) int32 business-table index, incomePercent (+0xbc) int16,
+// buildingAnimFrame (+0xc8) int32 animation frame, collectorActive (+0xcc) int32, displayedBusinessType (+0xd4) int32 displayed business index.
 // Business table 0x47ddc0, stride 0x30, 161 entries (CBusinessBuilding.md §7) is read-only → ro_* reads.
 // Read-only image constants (_globals.json "mutable": false): 0x4802a4 f32 100.0, 0x480364 f64 0.75,
 // 0x48036c f64 0.25, 0x480374 f32 0.5, 0x4803a0 f64 0.15, table 0x47fcac..0x47fcc8 (sub_423330).
@@ -39,9 +39,9 @@
 // sub_423a60, sub_423a80.
 //
 // Layout used (_layouts.json "CBusinessBuilding" + CStaticObject/CMapObject/CGameObject):
-// field_0x8 world (CWorld), field_0x14 owner ptr, field_0x18 int32, field_0x28 packed int16 pair
-// {x = lo16, y = hi16} (GameObjectBase.md G2/G3), field_0x44 char[100] (Int8Array), field_0xa8 int32,
-// field_0xb4 int32 business-table index, field_0xc4 ptr, field_0xcc int32, field_0xd0 CPtr { field_0x0 }.
+// world (+0x8) world (CWorld), owner (+0x14) owner ptr, localRelation (+0x18) int32, cellPos (+0x28) packed int16 pair
+// {x = lo16, y = hi16} (GameObjectBase.md G2/G3), businessName (+0x44) char[100] (Int8Array), accumulatedIncome (+0xa8) int32,
+// businessType (+0xb4) int32 business-table index, currentCommand (+0xc4) ptr, collectorActive (+0xcc) int32, lastDamageTime (+0xd0) CPtr { field_0x0 }.
 // Business table 0x47ddc0, stride 0x30, 161 entries (CBusinessBuilding.md §7) is read-only → ro_* reads.
 // <imports>
 import { G } from "../runtime/globals.js";
@@ -70,7 +70,7 @@ export class CBusinessBuilding extends CStaticObject {
       const nowTmp3 = new CPtr();   // [ebp-0x8] stack CPtr (decision X2 / X3)
       super.onAddedToWorld();                     // 0x420d89..0x420d8b: ecx = ebx; call sub_438630
       // 0x420d90..0x420d9c: lea eax,[ebp-0x18]; push eax; lea eax,[ebx+8]; ecx = [eax]; [ebp-4] = eax
-      // (&this->field_0x8, only dereferenced below); call sub_43c150 (ret 4); 0x420da1: push dword [eax]
+      // (&this->world (+0x8), only dereferenced below); call sub_43c150 (ret 4); 0x420da1: push dword [eax]
       const now = this.world.copyGameTimeTo(nowTmp).value;
       // 0x420da3..0x420dab: push 1; push ebx; ecx = *[ebp-4] (= [ebx+8]); call sub_43af10 (ret 0xc)
       this.world.scheduleEvent(this, 1, now);
@@ -109,7 +109,7 @@ export class CBusinessBuilding extends CStaticObject {
       super.updateRelation();                     // 0x420e56..0x420e58: ecx = ebx; call sub_4386d0
       const type = this.businessType;          // 0x420e5d: mov eax, [ebx+0xb4]
       this.displayedBusinessType = type;                // 0x420e63: mov [ebx+0xd4], eax
-      return type;                           // eax = field_0xb4 at ret
+      return type;                           // eax = businessType (+0xb4) at ret
     }
 
     // Original: sub_420e70 at 0x420e70
@@ -282,8 +282,8 @@ export class CBusinessBuilding extends CStaticObject {
       for (let i: any = 0; ult(i, 6); i = (i + 1) | 0) {
         clearGameHudButton(i);
       }
-      // 0x42138f..0x421394: lea eax,[edi+8]; ecx = [eax]; [ebp-0x14] = eax (&this->field_0x8, a local alias that is
-      // only dereferenced: every `*[ebp-0x14]` below reads edi.field_0x8)
+      // 0x42138f..0x421394: lea eax,[edi+8]; ecx = [eax]; [ebp-0x14] = eax (&this->world (+0x8), a local alias that is
+      // only dereferenced: every `*[ebp-0x14]` below reads edi.world (+0x8))
       tail: {
         // 0x421397..0x4213a8: call sub_43c184; cmp eax, [edi+0x14]; jne 0x4213ae; cmp dword [edi+0xc4], 0; je 0x421828
         if (this.world.getLocalPlayer() === this.owner && this.currentCommand === 0) {
@@ -299,7 +299,7 @@ export class CBusinessBuilding extends CStaticObject {
             // 0x421855..0x42185b: xor ecx, ecx; mov word [ebp-0x1c], cx; mov esi, ecx
             let row: any = 0;                 // [ebp-0x1c] word counter (stored as u16)
             let bizType: any = 0;                    // only si is incremented, so esi's upper 16 bits stay 0
-            // 0x42185d..0x421860: lea ecx,[edi+0x14]; [ebp-0x18] = ecx (alias of &this->field_0x14, only dereferenced)
+            // 0x42185d..0x421860: lea ecx,[edi+0x14]; [ebp-0x18] = ecx (alias of &this->owner (+0x14), only dereferenced)
             do {
               // ---- 0x421863 ----
               // 0x421863..0x421872: movsx ecx, si; imul ecx, ecx, 0x30; lea ebx,[ecx+0x47dde4]; [ebp-0x10] = ecx
@@ -853,20 +853,20 @@ export class CBusinessBuilding extends CStaticObject {
         }
         case 2: {
           // ---- 0x422004 ----
-          // 0x422004..0x42200e: lea eax,[esi+0xc4]; ecx = [eax]; test ecx, ecx; [ebp-0xc] = eax (alias of &field_0xc4)
+          // 0x422004..0x42200e: lea eax,[esi+0xc4]; ecx = [eax]; test ecx, ecx; [ebp-0xc] = eax (alias of &currentCommand (+0xc4))
           const command = this.currentCommand;
           if (command === 0) {               // 0x422011: je 0x42202f
-            return;                         // _abi.json returns none (eax = &this->field_0xc4 at 0x42202f)
+            return;                         // _abi.json returns none (eax = &this->currentCommand (+0xc4) at 0x42202f)
           }
           // 0x422013..0x42201a: edx = [ecx]; call [edx+0x50]; cmp al, 0x16; jne 0x42202f (low byte only)
           if ((command.getFactoryId() & 0xff) !== 0x16) {
             return;                         // _abi.json returns none (eax = vt+0x50's result)
           }
-          // 0x42201c..0x422023: eax = [ebp-0xc]; ecx = [eax] (re-read field_0xc4); edx = [ecx]; call [edx+0x7c]
+          // 0x42201c..0x422023: eax = [ebp-0xc]; ecx = [eax] (re-read currentCommand (+0xc4)); edx = [ecx]; call [edx+0x7c]
           const command2 = this.currentCommand;
           command2.cancelCommand();
           this.currentCommand = 0;               // 0x422026..0x422029: eax = [ebp-0xc]; mov dword [eax], 0
-          return;                           // _abi.json returns none (eax = &this->field_0xc4 at 0x42202f)
+          return;                           // _abi.json returns none (eax = &this->currentCommand (+0xc4) at 0x42202f)
         }
         case 3: {
           // ---- 0x421f0a ----
@@ -997,7 +997,7 @@ export class CBusinessBuilding extends CStaticObject {
 
     // Original: sub_422158 at 0x422158
     // vtable slot +0x68. fastcall (this), plain ret. Returns a sprite id chosen from the block's kind (+0x40 vt+0x16c),
-    // field_0x18 and table[+0xb4].+0x0c.
+    // localRelation (+0x18) and table[+0xb4].+0x0c.
     getSpriteId(): any {
       if (this.parentBlock === 0) {                       // 0x422162..0x422166: cmp dword [eax+0x40], 0; je 0x4221b0
         return 0xc14;                                     // 0x4221b0: mov eax, 0xc14
@@ -1502,7 +1502,7 @@ export class CBusinessBuilding extends CStaticObject {
       const propertyValue = this.getPropertyValue();                 // 0x422f19..0x422f1d: ecx = ebx; call [vt+0x178]; 0x422f23: push eax
       const maxHp = this.getMaxHitPoints();                  // 0x422f24..0x422f2e: ecx = ebx; call [vt+0xf8]; mov ecx, eax
       // 0x422f30..0x422f33: pop eax; xor edx, edx; div ecx (unsigned 32-bit quotient)
-      // CBusinessBuilding's slot +0xf8 is sub_4234a3 = dword [0x47ddd4 + 0x30*field_0xb4], nonzero for every business
+      // CBusinessBuilding's slot +0xf8 is sub_4234a3 = dword [0x47ddd4 + 0x30*businessType (+0xb4)], nonzero for every business
       // type 0..160; it is 0 only for an out-of-range type (entry 161).
       const q = udiv32(propertyValue, maxHp, 0x422f33);
       const d = crtUint32ToDouble(q);                            // 0x422f35: call sub_46c675 ((double)(u32)eax)
@@ -1710,7 +1710,7 @@ export class CBusinessBuilding extends CStaticObject {
     // table 0x47fcb0 (8-byte entries {int16 value @+0, int32 threshold @+4}; 0x47fcac = threshold before entry 0) by
     // vt+0x188, then adjusted by sub_4232c1-style values (vt+0x1c4) of the objects in the 9×9 cell square around +0x28:
     // subtracted when the object's vt+0x78 differs from s0's vt+0x78, added when equal. The result is in ax; the upper
-    // eax half is that of the last loop compare (lo16s(field_0x28) + 4), reproduced literally.
+    // eax half is that of the last loop compare (lo16s(cellPos (+0x28)) + 4), reproduced literally.
     /** Capture percentage from income bracket, adjusted by nearby friendly/enemy units. */
     computeCaptureChance(attacker: any): any {
       const income = this.computeIncome();              // 0x42333b..0x423345: ecx = edi; call [vt+0x188]; [ebp-0x28] = eax
@@ -1867,7 +1867,7 @@ export class CBusinessBuilding extends CStaticObject {
               const gridX = i16(x - this.cellPos + radius);
               // 0x423612..0x42361e: mov ax, word [ebp-0x3a]; sub eax, dword [this+0x2a]; add eax, dword [ebp-0x38];
               // mov word [ebp-0x2e], ax. The dword at +0x2a straddles into +0x2c (G3); only ax is kept, so this is
-              // hi16s(field_0x28) arithmetic truncated to 16 bits.
+              // hi16s(cellPos (+0x28)) arithmetic truncated to 16 bits.
               const gridY = i16(y - hi16s(this.cellPos) + radius);
               // 0x423622..0x42362e: push dword [ebp-0x3c] (packed: lo = var_3c, hi = var_3a); ecx = [edi]
               // (= [this+8]); call sub_43bfb0; test eax, eax; je 0x42370e

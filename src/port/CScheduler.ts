@@ -2,13 +2,13 @@
 // Strict port of the 1-minute time-wheel scheduler.
 //
 // Representation of the raw buffers (WorldScheduler.md §E; not classes in _layouts.json):
-//   field_0x4            -> page array (E.1): operator new(0x14) raw pointer buffer = JS Array of 5
+//   pages (+0x4)            -> page array (E.1): operator new(0x14) raw pointer buffer = JS Array of 5
 //                           pointers (a typed array cannot hold object pointers), each value a page.
 //   page                 -> (E.2): operator new(0x5d0) raw pointer buffer = JS Array of 0x174 pointers,
 //                           each value a day array or 0.
 //   day array            -> (E.3a): operator new(0x7080) + __vec_ctor sub_46b8e8 = JS Array of 0x5a0 zeroInit'ed
 //                           CObList_Sched (stride 0x14, §7b). The C address `idx*0x14 + day` is `day[idx]`,
-//                           and `idx*0x14 + day + 4` (the bucket's CList) is `day[idx].field_0x4`.
+//                           and `idx*0x14 + day + 4` (the bucket's CList) is `day[idx].pages (+0x4)`.
 // The CRT shims sub_46b8e8 / sub_46b7c4 (vector ctor/dtor iterators, crt.js) address element i as `p[i]`.
 // <imports>
 import { initLayout } from "../runtime/layouts.js";
@@ -28,9 +28,9 @@ export class CScheduler {
     // Slot +0x08: current bucket ->vt[0xc](4, 0) = first event record of the current bucket.
     /** Return the first event record of the current bucket */
     getCurrentEvent(): any {
-        // 0x416b3a..0x416b43: ecx = (field_0x10*0x3c + field_0x14) * 0x14
+        // 0x416b3a..0x416b43: ecx = (currentHour (+0x10)*0x3c + currentMinute (+0x14)) * 0x14
         const idx = (Math.imul(this.currentHour, 0x3c) + this.currentMinute) | 0;
-        // 0x416b46..0x416b4e: ecx += (*(this+4))[0][field_0xc]   (page 0)
+        // 0x416b46..0x416b4e: ecx += (*(this+4))[0][currentDay (+0xc)]   (page 0)
         const list = this.pages[0][this.currentDay][idx];
         // 0x416b36/0x416b38: push 0; push 4  -> args (4, 0);  0x416b51..0x416b53: call [vt+0xc]
         return list.seekRecord(4, 0);
@@ -49,10 +49,10 @@ export class CScheduler {
         let minuteIdx: any = lo16s(this.cursorMinute);                // 0x416b7d: mov bx, word [edx+0x24] (WorldScheduler.md overlap +0x24)
         if (minuteIdx < 0x3c) {                                // 0x416b81..0x416b85: cmp bx, 0x3c; jl (signed)
             do {
-                // 0x416ba3..0x416baf: ecx = (*(this+4))[field_0x18][field_0x1c]  (re-read every iteration)
+                // 0x416ba3..0x416baf: ecx = (*(this+4))[cursorPage (+0x18)][cursorDay (+0x1c)]  (re-read every iteration)
                 const dayLists = this.pages[this.cursorPage][this.cursorDay];
                 if (dayLists) {                            // 0x416bb2..0x416bb7: test ecx, ecx; je
-                    // 0x416bb9..0x416bce: ecx = (field_0x20*0x3c + movsx(bx))*0x14 + day + 4
+                    // 0x416bb9..0x416bce: ecx = (cursorHour (+0x20)*0x3c + movsx(bx))*0x14 + day + 4
                     const idx = (Math.imul(this.cursorHour, 0x3c) + minuteIdx) | 0;
                     // 0x416bd1: call sub_414d80 (CList count, word); 0x416bd6: cwde; 0x416bd7: add [ebp-0x14], eax
                     result = (result + i16(dayLists[idx].field_0x4.getCount())) | 0;
@@ -75,7 +75,7 @@ export class CScheduler {
             this.cursorDay = (this.cursorDay + 1) >>> 0; // 0x416bf9: inc dword [edx+0x1c]
             if (ugt(this.cursorDay, 0x173)) {          // 0x416bfc..0x416c05: cmp ecx, 0x173; jbe
                 this.cursorDay = 0;                    // 0x416c07: mov [edx+0x1c], eax (eax = 0)
-                // UNVERIFIED: WorldScheduler.md Open question #3 — field_0x18 is not bounds-checked against 5.
+                // UNVERIFIED: WorldScheduler.md Open question #3 — cursorPage (+0x18) is not bounds-checked against 5.
                 this.cursorPage = (this.cursorPage + 1) >>> 0; // 0x416c0a: inc dword [edx+0x18]
             }
         }
@@ -88,10 +88,10 @@ export class CScheduler {
     /** Advance day/hour/minute to the next non-empty bucket, freeing finished days */
     advanceToNextEvent(): any {
         let result: any;
-        // 0x416c25..0x416c2d: ecx = (*(this+4))[0][field_0xc]
+        // 0x416c25..0x416c2d: ecx = (*(this+4))[0][currentDay (+0xc)]
         const dayLists = this.pages[0][this.currentDay];
         if (dayLists) {                                    // 0x416c30..0x416c35: test ecx, ecx; je 0x416c59
-            // 0x416c37..0x416c48: ecx = (field_0x10*0x3c + field_0x14)*0x14 + day + 4
+            // 0x416c37..0x416c48: ecx = (currentHour (+0x10)*0x3c + currentMinute (+0x14))*0x14 + day + 4
             const idx = (Math.imul(this.currentHour, 0x3c) + this.currentMinute) | 0;
             result = dayLists[idx].field_0x4.getCount(); // 0x416c4b
             // UNVERIFIED: sub_414d80 sets only ax; the upper 16 bits of the returned eax are the CList
@@ -106,8 +106,8 @@ export class CScheduler {
                 this.currentMinute = 0;                           // 0x416c96..0x416c98
                 this.currentHour = (this.currentHour + 1) >>> 0; // 0x416c9d: inc dword [this+0x10]
                 if (ugt(this.currentHour, 0x17)) {              // 0x416c9f..0x416ca4: cmp edx, 0x17; jbe 0x416d1a
-                    // 0x416ca6..0x416cb5: cmp dword [(*(this+4))[0] + 4*field_0xc], 0; je 0x416cdf
-                    // UNVERIFIED: after the "Full year" wrap field_0xc exceeds 0x173 and the original reads past
+                    // 0x416ca6..0x416cb5: cmp dword [(*(this+4))[0] + 4*currentDay (+0xc)], 0; je 0x416cdf
+                    // UNVERIFIED: after the "Full year" wrap currentDay (+0xc) exceeds 0x173 and the original reads past
                     // the 0x174-entry page; here that key is absent and tests as 0.
                     if (this.pages[0][this.currentDay]) {
                         destroySchedulerDayLists(this.pages[0][this.currentDay]);   // 0x416cb7..0x416cc7: ecx = day array; call sub_417760
@@ -122,9 +122,9 @@ export class CScheduler {
                     }
                 }
             }
-            // 0x416d1a..0x416d2a: cmp dword [(*(this+4))[0] + 4*field_0xc], 0; je 0x416c86
+            // 0x416d1a..0x416d2a: cmp dword [(*(this+4))[0] + 4*currentDay (+0xc)], 0; je 0x416c86
             if (this.pages[0][this.currentDay]) {
-                // 0x416d30..0x416d4a: ecx = (field_0x10*0x3c + field_0x14)*0x14 + day + 4
+                // 0x416d30..0x416d4a: ecx = (currentHour (+0x10)*0x3c + currentMinute (+0x14))*0x14 + day + 4
                 const idx = (Math.imul(this.currentHour, 0x3c) + this.currentMinute) | 0;
                 result = this.pages[0][this.currentDay][idx].field_0x4.getCount(); // 0x416d4d
                 if (lo16s(result) !== 0) {              // 0x416d52..0x416d55: test ax, ax; je 0x416c86
@@ -139,7 +139,7 @@ export class CScheduler {
     // Slot +0x14: delete the current event of the current bucket, then this->vt[0]().
     /** Delete the current bucket's first event, then advance to the next event */
     removeCurrentEvent(): any {
-        // 0x416d6d..0x416d81: esi = (field_0x10*0x3c + field_0x14)*0x14 + (*(this+4))[0][field_0xc]
+        // 0x416d6d..0x416d81: esi = (currentHour (+0x10)*0x3c + currentMinute (+0x14))*0x14 + (*(this+4))[0][currentDay (+0xc)]
         const idx = (Math.imul(this.currentHour, 0x3c) + this.currentMinute) | 0;
         const list = this.pages[0][this.currentDay][idx];
         // 0x416d69/0x416d6b: push 0; push 4;  0x416d84..0x416d88: call [vt+8]
@@ -202,7 +202,7 @@ export class CScheduler {
             this.pages[0][yday] = dayLists;           // 0x416eb2..0x416ebe (NULL is stored too)
         }
         // 0x416ec8..0x416ed1: edx = arg4 % 0x3c (div, unsigned)
-        // 0x416ed3..0x416edb: ecx = (edx + tm.field_0x8 * 0x3c) * 0x14
+        // 0x416ed3..0x416edb: ecx = (edx + tm.yearOverflowCount (+0x8) * 0x3c) * 0x14
         const idx = (((time >>> 0) % 0x3c) + Math.imul(tm.field_0x8, 0x3c)) | 0;
         const list = this.pages[0][yday][idx];      // 0x416ede..0x416ee7: + (*(this+4))[0][ecx_2]
         // 0x416ec1..0x416ec5: push esi (arg4); push [ebp+0xc] (arg3); push [ebp+8] (arg2);  0x416eea..0x416eec: call [vt+0x10]

@@ -34,7 +34,7 @@ export class CInfoWindow {
       this.buttonMode = buttonMode | 0;                             // 0x447a4f..0x447a52: mov ecx, [ebp+0xc]; mov [edi+0x4], ecx
       this.hoveredButton = 0;                                // 0x447a55: mov dword [edi+0x6bc], 0x0
       // 0x447a5f..0x447a66: push [ebp+0x8]; lea ecx, [edi+0x8]; push ecx; call sub_469210 (strcpy); add esp, 8 @0x447a77
-      // UNVERIFIED: original can overflow field_0x8 (char[0x100]) here (unbounded strcpy; X8)
+      // UNVERIFIED: original can overflow title (+0x8) (char[0x100]) here (unbounded strcpy; X8)
       strcpy(this.title, title);
       // 0x447a6b..0x447a82: ebx = edi+0x108; esi = edi+0x432;
       //   do { byte [ebx] = 0; ebx += 0x51; } while (esi > ebx)  (unsigned ja) → lines 0..9, byte 0 of each
@@ -61,7 +61,7 @@ export class CInfoWindow {
       this.buttonMode = buttonMode | 0;                             // 0x447ab9..0x447abc: mov ecx, [ebp+0xc]; mov [eax+0x4], ecx
       this.hoveredButton = 0;                                // 0x447abf..0x447ac1: xor ecx, ecx; mov [eax+0x6bc], ecx
       // 0x447ac7..0x447ace: push [ebp+0x8]; add eax, 0x8; push eax; call sub_469210 (strcpy); add esp, 8 @0x447ae2
-      // UNVERIFIED: original can overflow field_0x8 (char[0x100]) here (unbounded strcpy; X8)
+      // UNVERIFIED: original can overflow title (+0x8) (char[0x100]) here (unbounded strcpy; X8)
       strcpy(this.title, title);
       this.tipIndex = tipIndex | 0;                      // 0x447ad3..0x447adc: mov eax, [ebp+0x10]; mov [ecx+0x6c0], eax
       if (G.data_48dd4c === 0) {                          // 0x447ae5..0x447aed: cmp word [0x48dd4c], 0x0; jne 0x447be5
@@ -297,7 +297,7 @@ export class CInfoWindow {
           // 0x447f80: jmp 0x447f42
         }
       } else {
-        // 0x447f82..0x447f88: [ebp-0x8] = &esi->field_0x6c0 (local alias)
+        // 0x447f82..0x447f88: [ebp-0x8] = &esi->tipIndex (+0x6c0) (local alias)
         let colOff: any = 0;                                    // 0x447f8b: xor ebx, ebx (column byte offset j*4)
         let tipY: any = 0xb4;                                 // 0x447f8d: mov dword [ebp-0x4], 0xb4 (y)
         do {
@@ -365,7 +365,7 @@ export class CInfoWindow {
     updateHoveredButton(x: any, y: any): any {
       const mx = lo16u(x);                               // 0x4480c9: mov bx, word [ebp+0x8]
       const my = lo16u(y);                               // 0x4480cd: mov si, word [ebp+0xc]
-      // 0x4480d1: lea ecx, [edx+0x6bc] (local alias of field_0x6bc)
+      // 0x4480d1: lea ecx, [edx+0x6bc] (local alias of hoveredButton (+0x6bc))
       const prevHover = this.hoveredButton;                        // 0x4480d7: mov edi, [ecx]
       this.hoveredButton = 0;                                // 0x4480d9: mov dword [ecx], 0x0
       const mode = this.buttonMode;                          // 0x4480df: mov eax, [edx+0x4]
@@ -391,7 +391,7 @@ export class CInfoWindow {
         // 0x44816e..0x448177: push ecx(0); push 9; ecx = [0x477994]; call sub_41d670
         return G.data_477994.playSound(9, 0);           // 0x44817c: eax = sub_41d670 result
       }
-      return hover;                                       // 0x44817c: eax = field_0x6bc
+      return hover;                                       // 0x44817c: eax = hoveredButton (+0x6bc)
     }
 
     // Original: sub_4481a5 at 0x4481a5
@@ -403,7 +403,7 @@ export class CInfoWindow {
       if (lineIdx < 10) {                                     // 0x4481af..0x4481b2: cmp eax, 0xa; jge 0x4481cb (signed)
         // 0x4481b4..0x4481c3: push [ebp+0xc]; eax = eax*0x51 + this + 0x108; push eax; call sub_469210 (strcpy);
         //                     add esp, 8 @0x4481c8
-        // UNVERIFIED: a negative line index writes before field_0x108 in the original (only `>= 10` is rejected);
+        // UNVERIFIED: a negative line index writes before bodyLines (+0x108) in the original (only `>= 10` is rejected);
         // not representable (JS array index -> undefined).
         // UNVERIFIED: original can overflow the 0x51-byte line here (unbounded strcpy; X8)
         return strcpy(this.bodyLines[lineIdx], text);    // 0x4481cb: eax = strcpy result (dst)

@@ -1,5 +1,5 @@
 // CRefItem — vtable 0x477800, size 8 (docs/specs/structs/WorldScheduler.md §K; _layouts.json "CRefItem").
-// Fields: vtable (+0x0), field_0x4 int16 tag, field_0x6 int16 reference count.
+// Fields: vtable (+0x0), tag (+0x4) int16 tag, refCount (+0x6) int16 reference count.
 // <imports>
 import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";

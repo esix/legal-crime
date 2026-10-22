@@ -55,9 +55,9 @@ export class CCommand_Id33 extends CCommandEx {
       if (station === 0) {                        // 0x445d25..0x445d27: test ebx, ebx; jne 0x445d33
         return best;                        // 0x445d29: mov eax, [ebp-0x10]
       }
-      // 0x445d33..0x445d36: edi = &this->field_0x64 (re-read through [edi] each iteration)
+      // 0x445d33..0x445d36: edi = &this->raidTarget (+0x64) (re-read through [edi] each iteration)
       do {
-        // 0x445d39..0x445d42: push ebx; lea ecx,[ebp-4]; push ecx; ecx = [edi] (field_0x64); call [vt+0x100]
+        // 0x445d39..0x445d42: push ebx; lea ecx,[ebp-4]; push ecx; ecx = [edi] (raidTarget (+0x64)); call [vt+0x100]
         const distPtr = this.raidTarget.getDistanceTo(distBuf, station);
         const st0 = fromDouble(distPtr.get());  // 0x445d48: fld dword [eax] (float32 value, exact; §12a)
         const dist = toFloat32(st0);         // 0x445d4a: fst dword [ebp-0xc]
@@ -94,7 +94,7 @@ export class CCommand_Id33 extends CCommandEx {
           return 1;                           // 0x445fb3
         }
         if (this.params[0] !== 0) {        // 0x445db7..0x445dbd: ecx = [esi+0x1c]; cmp dword [ecx], 0; je 0x445ea8
-          // 0x445dc3..0x445dca: ecx = [[ebp-0x10]] (field_0x2c); call [vt+0x16c]
+          // 0x445dc3..0x445dca: ecx = [[ebp-0x10]] (destination (+0x2c)); call [vt+0x16c]
           const district = this.destination.getDistrictClass();   // 0x445dd0: mov [ebp-0x28], eax
           // 0x445dd3..0x445dda: ecx = [[ebp-0x10]]; call [vt+0x194]
           const bizType = this.destination.getBusinessType();
@@ -151,7 +151,7 @@ export class CCommand_Id33 extends CCommandEx {
         }
         const business = this.destination;         // 0x445ebc: mov ecx, [esi+0x2c]
         this.raidTarget = business;               // 0x445ebf: mov [esi+0x64], ecx
-        // 0x445ec2..0x445ecb: push ecx; lea ecx,[esi+8]; [ebp-8] = ecx (&this->field_0x8); ecx = [ecx]; call sub_43ba34 (ret 4)
+        // 0x445ec2..0x445ecb: push ecx; lea ecx,[esi+8]; [ebp-8] = ecx (&this->world (+0x8)); ecx = [ecx]; call sub_43ba34 (ret 4)
         this.destination = this.world.findFreeUnrestrictedRoadCellNearObject(business);   // 0x445ed0: mov [esi+0x2c], eax
         this.raidPhase = 1;                   // 0x445ed3..0x445ed8: mov ecx, 1; mov word [esi+0x68], cx
         // 0x445edc..0x445ee0: ecx = esi; call [vt+0x90]
@@ -162,10 +162,10 @@ export class CCommand_Id33 extends CCommandEx {
         // 0x445ef7..0x445efe: push 0x44; call sub_46a378 (operator new); add esp, 4
         let car: any = new CCop2().initCop2(this.world, spawnCell);         // 0x445f01: mov ebx, eax
         this.policeCar = car;               // 0x445f18..0x445f1b: lea ecx, [esi+0x5c]; mov [ecx], ebx
-        // 0x445f1d..0x445f26: push ebx; edx = [ebp-8]; [ebp-4] = ecx (&this->field_0x5c); ecx = [edx] (world);
+        // 0x445f1d..0x445f26: push ebx; edx = [ebp-8]; [ebp-4] = ecx (&this->policeCar (+0x5c)); ecx = [edx] (world);
         //                     call sub_43a990 (ret 4)
         this.world.registerObject(car);
-        // 0x445f2b..0x445f34: push 1; ecx = [[ebp-4]] (field_0x5c); call [vt+0x15c]
+        // 0x445f2b..0x445f34: push 1; ecx = [[ebp-4]] (policeCar (+0x5c)); call [vt+0x15c]
         this.policeCar.setMinimapFlash(1);
         playGameSound(8, 1);                     // 0x445f3a..0x445f3e: push 1; push 8; call sub_408a92 (add esp, 8 @0x445f4b)
         this.actor = this.policeCar;      // 0x445f43..0x445f48: ecx = [[ebp-4]]; mov [esi+0x28], ecx

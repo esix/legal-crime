@@ -2,9 +2,9 @@
 // Strict port of: sub_423aa0, sub_423af1, sub_423b04, sub_423b22, sub_423b40, sub_423c50, sub_423c70,
 // sub_423e20, sub_423e61, sub_423e74, sub_423e80, sub_423e90, sub_423fc0, sub_423fe0, sub_424000,
 // sub_424020, sub_424030, sub_4240c0, sub_424160.
-// Fields (_layouts.json "CCop" + bases CMobileObject / CMapObject / CGameObject): field_0x8 (CWorld*),
-// field_0x20 (u16), field_0x28 (host ptr), field_0x2c (packed int16 x @+0x2c / y @+0x2e, G1),
-// field_0x3c (assigned object ptr), field_0x40 (CPoliceStation*), field_0x44 (i32 state).
+// Fields (_layouts.json "CCop" + bases CMobileObject / CMapObject / CGameObject): world (+0x8) (CWorld*),
+// hitPoints (+0x20) (u16), hostObject (+0x28) (host ptr), mobileCellPos (+0x2c) (packed int16 x @+0x2c / y @+0x2e, G1),
+// assignedCommand (+0x3c) (assigned object ptr), policeStation (+0x40) (CPoliceStation*), pursuitState (+0x44) (i32 state).
 //
 // CCop — extra vtable method (vtable 0x480858). Batch B_extra.
 // No PseudoC sub_ file or ghidra fcn file (_func_owner.json note); the disassembly
@@ -53,7 +53,7 @@ export class CCop extends CMobileObject {
       // [ecx]) ignores the slot. CBusinessBuilding slot +0x1a0 (sub_420e70, params [ecx, s0], ret 4) takes 0x1b as
       // its float* out-param and stores through it (`fstp dword [ebx]` @0x420e94 / 0x420eab / 0x420ebc): an access
       // violation at address 0x1b, i.e. an original crash path (in JS `ebx.set` on the number throws). Both classes
-      // are therefore ported exactly; which one occurs depends on the target of the field_0x3c command (runtime).
+      // are therefore ported exactly; which one occurs depends on the target of the assignedCommand (+0x3c) command (runtime).
       return target.vt1a0(0x1b);    // eax = its result; 0x423b39: add esp, 8; ret 4
     }
 
@@ -174,7 +174,7 @@ export class CCop extends CMobileObject {
               const objectId = this.world.getCellObjectId(pack16(cellX, cellY));
               // 0x423d1d..0x423d22: push eax; ecx = [esi]; call [vt+0x4]; 0x423d25: mov ebx, eax
               const obj = this.world.getObjectById(objectId);
-              // 0x423d27..0x423d30: ecx = [ebp-0x1c]; push dword [ecx] (this->field_0x2c); ecx = ebx; call [vt+0x7c]
+              // 0x423d27..0x423d30: ecx = [ebp-0x1c]; push dword [ecx] (this->mobileCellPos (+0x2c)); ecx = ebx; call [vt+0x7c]
               // 0x423d33..0x423d35: test eax, eax; je 0x423d6c
               // 0x423d37..0x423d3f: ecx = ebx; call [vt+0x0]; test eax, eax; jne 0x423d6c
               // 0x423d41..0x423d4a: ecx = ebx; call [vt+0x78]; test eax, eax; je 0x423d6c
@@ -185,7 +185,7 @@ export class CCop extends CMobileObject {
                   obj.getOwner() &&
                   obj.getIllegalKind() &&
                   obj.unusedQuery1b8()) {
-                // 0x423df4..0x423e02: push ebx; push 2; push dword [ebp-0x24]; ecx = this->field_0x40; call [vt+0x170]
+                // 0x423df4..0x423e02: push ebx; push 2; push dword [ebp-0x24]; ecx = this->policeStation (+0x40); call [vt+0x170]
                 this.policeStation.issueCopOrders(this, 2, obj);
                 this.pursuitState = 1;          // 0x423e08..0x423e0b: mov dword [eax+0x44], 1
                 return this;                  // 0x423e18: ret (eax = this, 0x423e08)
@@ -195,7 +195,7 @@ export class CCop extends CMobileObject {
               if (occupant) {                        // 0x423d78..0x423d7a: test edi, edi; je 0x423dbb
                 // 0x423d7c..0x423d88: ecx = edi; call [vt+0x11c]; test eax, eax; je 0x423dbb
                 if (occupant.isUnderAttack()) {
-                  // 0x423d8a..0x423d98: push edi; push 5; push dword [ebp-0x24]; ecx = this->field_0x40; call [vt+0x170]
+                  // 0x423d8a..0x423d98: push edi; push 5; push dword [ebp-0x24]; ecx = this->policeStation (+0x40); call [vt+0x170]
                   this.policeStation.issueCopOrders(this, 5, occupant);
                   this.pursuitState = 2;        // 0x423d9e..0x423da1: mov dword [eax+0x44], 2
                   // 0x423da8..0x423dac: push 0; push 0x1b; call sub_408a92; add esp, 8

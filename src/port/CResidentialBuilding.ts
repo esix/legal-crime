@@ -1,6 +1,6 @@
 // CResidentialBuilding — vtable 0x475790, base CStaticObject, size 0x48 (StaticBuildings.md "CResidentialBuilding").
-// Fields: field_0x44 (u32, inhabitants) per _layouts.json CResidentialBuilding; inherited
-// field_0x8 (world ptr), field_0x28 (i32 packed pos), field_0x40 (ptr parent) per CStaticObject/CMapObject.
+// Fields: inhabitants (+0x44) (u32, inhabitants) per _layouts.json CResidentialBuilding; inherited
+// world (+0x8) (world ptr), cellPos (+0x28) (i32 packed pos), parentBlock (+0x40) (ptr parent) per CStaticObject/CMapObject.
 //
 // Reachability note (StaticBuildings.md "CResidentialBuilding2"): live map buildings are
 // CResidentialBuilding2 (0x475a90), which overrides slots +0x10, +0x24 and +0x2c. So sub_402680,
@@ -305,7 +305,7 @@ export class CResidentialBuilding extends CStaticObject {
     }
 
     // Original: sub_430200 at 0x430200
-    // default/deserialise ctor; fastcall (this), plain ret (0x430217). Does not set field_0x44 (slot +0x40 loads it).
+    // default/deserialise ctor; fastcall (this), plain ret (0x430217). Does not set inhabitants (+0x44) (slot +0x40 loads it).
     /** Default constructor (CResidentialBuilding). */
     initResidentialBuildingDefault(): any {
       this.initStaticObjectDefault();                           // 0x430206..0x430208: ecx = ebx; call sub_430220 (CStaticObject default ctor)

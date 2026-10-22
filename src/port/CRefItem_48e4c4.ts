@@ -1,7 +1,7 @@
 // CRefItem_48e4c4 — vtable 0x48e4c4, size 0x88, base CRefItem.
-// CRefItem tag 0. Fields: field_0x8 = char[0x14] (Int8Array), field_0x59 =
-// char[0xf] (Int8Array), field_0x68 / field_0x6c = int32 (filled by sub_43f643), field_0x70 = flag (init 1),
-// field_0x74 = sub_43f643 result.
+// CRefItem tag 0. Fields: nameText (+0x8) = char[0x14] (Int8Array), infoText (+0x59) =
+// char[0xf] (Int8Array), infoValue (+0x68) / playerId (+0x6c) = int32 (filled by sub_43f643), presentMark (+0x70) = flag (init 1),
+// isValid (+0x74) = sub_43f643 result.
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ref } from "../runtime/mem.js";
@@ -34,7 +34,7 @@ export class CRefItem_48e4c4 extends CRefItem {
         // 0x45f9f1..0x45f9fa: push 0x0; push 0x2; mov ecx, 0x4a0cc0; call sub_467000 (string table group 2, index 0)
         const defaultName = G.data_4a0cc0.getString(0x2, 0);
         // 0x45f9ff..0x45fa07: push eax; lea ecx, [ebx+0x8]; push ecx; mov [ebp-0x4], ecx; call strcpy (add esp, 8 @0x45fa32)
-        // UNVERIFIED (X8): original can overflow field_0x8 (char[0x14]) here; no length check.
+        // UNVERIFIED (X8): original can overflow nameText (+0x8) (char[0x14]) here; no length check.
         const nameBuf = this.nameText;
         strcpy(nameBuf, defaultName);
         // 0x45fa0c..0x45fa1e: push &this+0x59; push [ebp-0x4] (&this+0x8); push &this+0x68; push &this+0x6c;

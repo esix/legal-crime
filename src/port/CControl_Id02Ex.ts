@@ -11,7 +11,7 @@ import { isNetPlayerStatusNegative } from "./free_407e51.js";
 export class CControl_Id02Ex extends CControl_Id02 {
     // Original: sub_4043d0 at 0x4043d0
     // vtable slot +0x2c (Execute); thiscall (this, event), ret 4 (0x40457d). s0 is never read.
-    // [ebp-0xc] = &this->field_0x8 (0x4043df..0x4043e2) and [ebp-4] = &this->field_0x8 (0x4044b4..0x4044b7):
+    // [ebp-0xc] = &this->world (+0x8) (0x4043df..0x4043e2) and [ebp-4] = &this->world (+0x8) (0x4044b4..0x4044b7):
     // the world pointer is re-read through them at every use.
     onTimerEvent(eventCode: any): any {
       // [ebp-0x18]: dword local, written by sub_43bdb7 only on its success path (`mov [edx], ecx` @0x43be73)
@@ -21,12 +21,12 @@ export class CControl_Id02Ex extends CControl_Id02 {
         return 1;                             // 0x404572..0x40457d: mov eax, 1; ret 4
       }
       const localNum = this.world.getLocalPlayerNumber();   // 0x4043f4..0x4043f9: ecx = world; call sub_404c00 (returns ax)
-      // esi is first written at 0x404435 / 0x4045af / 0x4045ed. A byte field_0x12 that is neither 0 nor 1 (which would
+      // esi is first written at 0x404435 / 0x4045af / 0x4045ed. A byte createdPlayerKind (+0x12) that is neither 0 nor 1 (which would
       // leave the caller's esi) cannot occur: vtable 0x47613c is stored only by this class's ctor sub_404390 (0x4043a6,
       // the image's only reference to it), whose only callers 0x467311 / 0x467350 (sub_4670a5) pass kind 0 (0x46730b)
       // or 1 (0x46734a), stored at 0x404376 by sub_404352. Each instance goes straight to sub_43b297 (0x467364), which
       // runs slot +0x20 (sub_4028c0: +0x8 only), +0x60 (sub_4055e7: empty), +0x64 (sub_403440: returns 1) and then this
-      // slot (0x43b2f5), so field_0x12 still holds the ctor value here. The 0 below is never observed.
+      // slot (0x43b2f5), so createdPlayerKind (+0x12) still holds the ctor value here. The 0 below is never observed.
       let player: any = 0;
       // 0x4043fe..0x404402: cmp ax, word [ebx+0x10]; je 0x404580 (16-bit equality)
       if ((localNum & 0xffff) !== (this.createdPlayerId & 0xffff)) {
@@ -77,13 +77,13 @@ export class CControl_Id02Ex extends CControl_Id02 {
       player.setEpisodeId(this.episodeFileId);
       const difficulty = this.aiDifficulty;             // 0x404475: mov cx, word [ebx+0x7c]
       if (difficulty > 0) {                           // 0x404479..0x40447c: test cx, cx; jle 0x404489 (signed)
-        // 0x40447e..0x404483: push ecx (low word = field_0x7c, high word = high half of esi from 0x40446b);
+        // 0x40447e..0x404483: push ecx (low word = aiDifficulty (+0x7c), high word = high half of esi from 0x40446b);
         //                     ecx = esi; call [vt+0x160]. CAIPlayer sub_4626b5 reads only `word [ebp+8]` (0x4626bb).
         // UNVERIFIED: the CPlayer (0x488858) and CLocalPlayer (0x488f5c) vtables have 72 slots (last +0x11c), so slot
         // +0x160 lies past them: the image dwords there are 0x217 (0x4889b8) and 0xf0f2e0e5 (0x4890bc), not code, so the
         // original faults on this call. JS faults too (vtable[0x160] is undefined). CLocalPlayer never gets here:
-        // field_0x7c and field_0x12 come from the same .epi word ([ebp-0x27e]: 0x4672d3 selects kind 0 iff it is 0), so
-        // cx > 0 implies field_0x12 == 1. CPlayer gets here only if world +0x18a != field_0x10 (always 1: push 1 @0x46730d /
+        // aiDifficulty (+0x7c) and createdPlayerKind (+0x12) come from the same .epi word ([ebp-0x27e]: 0x4672d3 selects kind 0 iff it is 0), so
+        // cx > 0 implies createdPlayerKind (+0x12) == 1. CPlayer gets here only if world +0x18a != createdPlayerId (+0x10) (always 1: push 1 @0x46730d /
         // 0x46734c) for an .epi PLAYER line with a positive second number; whether that occurs depends on +0x18a at
         // load time (0x43a771 / 0x43a77c / 0x43b5c9), i.e. on the network role.
         player.applyDifficulty(difficulty);
