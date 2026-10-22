@@ -12,39 +12,32 @@ export class CNetMsg_4913ac extends CNetMsgBase {
     // Walks world list 0; returns 1 for the first object with vt+0x0 == 0, vt+0x78 == this->+0x4, vt+0x190 != 0,
     // vt+0x190 != 5 and vt+0x16c == this->+0x8; else 0.
     isEpisodeEndMet(world: any): any {
-      // 0x4638d8..0x4638e1: push 0; push 4; push 0; ecx = [ebp+0x8]; call sub_43aef0 (ret 4: pops only the 0).
       // The dwords 4 and 0 (pushed at 0x4638da/0x4638d8) stay on the stack as the args of [edx] (§7a stack-sharing).
-      const objList = world.getCategoryList(0);                      // 0x4638e6: mov esi, eax
-      let obj: any = objList.seek(4, 0);               // 0x4638e8..0x4638ee: mov ecx, esi; mov edx, [esi]; call [edx]; mov ebx, eax
-      if (obj === 0) {                                    // 0x4638f0..0x4638f2: test ebx, ebx; jne 0x4638fd
-        return 0;                                         // 0x4638f4: xor eax, eax; ret 0x4
+      const objList = world.getCategoryList(0);
+      let obj: any = objList.seek(4, 0);
+      if (obj === 0) {
+        return 0;
       }
       do {
-        // 0x4638fd..0x463905: ecx = ebx; call [[ebx]]; test eax, eax; jne 0x46394b
         if (obj.getKind() === 0) {
-          // 0x463907..0x463911: call [[ebx]+0x78]; cmp eax, [edi+0x4]; jne 0x46394b
           if (obj.getOwner() === this.player) {   // owner object pointer compare (§4: pointer equality is ===)
-            // 0x463913..0x46391f: call [[ebx]+0x190]; test eax, eax; je 0x46394b
             if (obj.getIllegalKind() !== 0) {
-              // 0x463921..0x46392e: call [[ebx]+0x190]; cmp eax, 0x5; je 0x46394b
               if ((obj.getIllegalKind() | 0) !== 5) {
-                // 0x463930..0x46393d: call [[ebx]+0x16c]; cmp eax, [edi+0x8]; jne 0x46394b
                 if ((obj.getDistrictClass() | 0) === this.districtClass) {
-                  return 1;                               // 0x46393f: mov eax, 0x1; ret 0x4
+                  return 1;
                 }
               }
             }
           }
         }
-        obj = objList.seek(5, 0);                 // 0x46394b..0x463955: push 0; push 5; ecx = esi; call [[esi]]; mov ebx, eax
-      } while (obj !== 0);                                // 0x463957..0x463959: test ebx, ebx; jne 0x4638fd
-      return 0;                                           // 0x46395b: jmp 0x4638f4 (xor eax, eax)
+        obj = objList.seek(5, 0);
+      } while (obj !== 0);
+      return 0;
     }
 
     // Original: sub_463960 at 0x463960
     // vtable 0x4913ac slot +0x4. __thiscall (ecx = this), 1 stack slot (ret 4): returns this->+0x4 == s0 ? 1 : 0.
     isVictoryFor(player: any): any {
-      // 0x463967..0x463977: mov eax, [eax+0x4]; cmp eax, [ebp+0x8]; mov eax, 1; je 0x463979; xor eax, eax
       if (this.player === player) {                       // pointer compare (+0x4 holds a player object)
         return 1;
       }
@@ -56,11 +49,11 @@ export class CNetMsg_4913ac extends CNetMsgBase {
     // Returns this (0x4638c4: mov eax, ecx — sub_4635b0 leaves ecx unchanged, disasm 0x4635b0..0x4635c3).
     /** Constructor (CNetMsg_4913ac). */
     initNetMsg4913ac(ownerPlayer: any, district: any): any {
-      this.initNetMsgBase();                                    // 0x4638ab..0x4638ad: mov ecx, edx; call sub_4635b0 (CNetMsgBase ctor)
-      setClass(this, CNetMsg_4913ac);                             // 0x4638b2: mov dword [edx], 0x4913ac
-      this.player = ownerPlayer;                                 // 0x4638b8..0x4638bb: mov eax, [ebp+0x8]; mov [edx+0x4], eax
+      this.initNetMsgBase();                                    // CNetMsgBase ctor
+      setClass(this, CNetMsg_4913ac);
+      this.player = ownerPlayer;
       // (s0 is a player object pointer: sub_467050 result @0x467b37; compared with the vt+0x78 owner in sub_4638d0)
-      this.districtClass = district | 0;                             // 0x4638be..0x4638c1: mov eax, [ebp+0xc]; mov [edx+0x8], eax
-      return this;                                        // 0x4638c4: mov eax, ecx
+      this.districtClass = district | 0;
+      return this;
     }
 }

@@ -20,25 +20,25 @@ export class CAppSub10834 {
     // Ctor. __fastcall (ecx = this), plain ret. Returns this.
     /** Constructor: initializes the message history list; returns this. */
     initMessageHistory(): any {
-      this.entries.initList();          // 0x4641bb..0x4641be: mov ecx, [ebp-4]; call sub_41f2b0 (CList init at +0)
-      return this;                         // 0x4641c3: mov eax, [ebp-4]
+      this.entries.initList();          // CList init at +0
+      return this;
     }
 
     // Original: sub_4641d0 at 0x4641d0
     // Dtor. __fastcall (ecx = this), plain ret. Pops every item (deleting dtor on each), then CList destroy.
     /** Destructor: deletes every history entry, then destroys the list. */
     destroyMessageHistory(): any {
-      let entry: any = this.entries.navigate(0x4); // 0x4641d7..0x4641e0: push 4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
-      if (entry !== 0) {                      // 0x4641e2..0x4641e4: test ebx, ebx; je 0x464208
+      let entry: any = this.entries.navigate(0x4);
+      if (entry !== 0) {
         do {
-          this.entries.removeCurrent();        // 0x4641e6..0x4641e8: mov ecx, esi; call sub_41f670
-          if (entry !== 0) {                  // 0x4641ed..0x4641ef: test ebx, ebx; je 0x4641f9
-            entry.destroy(0x1);      // 0x4641f1..0x4641f7: push 1; mov ecx, ebx; call [vt+0] (deleting dtor)
+          this.entries.removeCurrent();
+          if (entry !== 0) {
+            entry.destroy(0x1);
           }
-          entry = this.entries.navigate(0x4); // 0x4641f9..0x464202: push 4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
-        } while (entry !== 0);                // 0x464204..0x464206: test ebx, ebx; jne 0x4641e6
+          entry = this.entries.navigate(0x4);
+        } while (entry !== 0);
       }
-      this.entries.destroyList();            // 0x464208..0x46420a: mov ecx, esi; call sub_41f2c7
+      this.entries.destroyList();
       return; // eax not set: original returns caller's stale eax (sub_41f2c7 returns "none")
     }
 
@@ -48,24 +48,22 @@ export class CAppSub10834 {
     /** Appends a history entry built from the message's id, sequence and text. */
     recordMessage(message: any): any {
       let result: any;
-      // 0x46421f..0x464229: push 0x24; call operator new; add esp, 4; mov ebx, eax
       let entry: any = new CRefItem_491440(); // decision X2 (ctor sub_464160 = CRefItem_491440)
       result = entry;
       const port = message.getSessionPort();
-      const hostName = message.getSessionHostName();         // 0x464237..0x46423e: mov ecx, esi; call sub_4643c0; push eax
-      const sessionId = getGameRecordId(message);         // 0x46423f..0x464246: mov ecx, esi; call sub_4191a0; push eax
-      entry = entry.initRefItem491440(sessionId, hostName, port);  // 0x464247..0x46424e: mov ecx, ebx; call sub_464160; mov ebx, eax
+      const hostName = message.getSessionHostName();
+      const sessionId = getGameRecordId(message);
+      entry = entry.initRefItem491440(sessionId, hostName, port);
       result = entry;
-      if (entry !== 0) {                      // 0x464250..0x464252: test ebx, ebx; je 0x464271
-        // 0x464254..0x46425a: push ebx; push 8; mov ecx, [ebp-4]; call sub_41f3e0
+      if (entry !== 0) {
         result = this.entries.insertItem(0x8, entry);
-        if ((result & 0xffff) !== 0x1) {       // 0x46425f..0x464263: cmp ax, 1; je 0x464271
-          if (entry !== 0) {                  // 0x464265..0x464267: test ebx, ebx; je 0x464271
-            result = entry.destroy(0x1); // 0x464269..0x46426f: push 1; mov ecx, ebx; call [vt+0] (deleting dtor)
+        if ((result & 0xffff) !== 0x1) {
+          if (entry !== 0) {
+            result = entry.destroy(0x1);
           }
         }
       }
-      return result;                           // 0x464271..0x464276: ret 4
+      return result;
     }
 
     // Original: sub_464280 at 0x464280
@@ -73,32 +71,25 @@ export class CAppSub10834 {
     // Returns 1 if an item matches (sub_4643e0 == sub_4191a0, 16-bit sub_464400 == sub_4643a0, equal strings), else 0.
     /** Returns 1 if a history entry matches the message's id, sequence and text, else 0. */
     isDuplicateMessage(message: any): any {
-      let entry: any = this.entries.navigate(0x4); // 0x46428b..0x464294: push 4; mov ecx, edi; call sub_41f3c2; mov ebx, eax
-      // 0x464296..0x464298: test ebx, ebx; jne 0x4642a3
+      let entry: any = this.entries.navigate(0x4);
       while (entry !== 0) {
-        // 0x4642a3..0x4642b5: mov ecx, ebx; call sub_4643e0; push eax; mov ecx, esi; call sub_4191a0; mov edx, eax;
-        //                     pop eax; cmp eax, edx
         const entryId = entry.getHistorySessionId();
         const msgId = getGameRecordId(message);
-        if ((entryId | 0) === (msgId | 0)) {  // 0x4642b7: jne 0x4642f6
-          // 0x4642b9..0x4642cb: mov ecx, ebx; call sub_464400; push eax; mov ecx, esi; call sub_4643a0; mov edx, eax;
-          //                     pop eax; cmp ax, dx
+        if ((entryId | 0) === (msgId | 0)) {
           const entryPort = entry.getHistorySessionPort();
           const msgPort = message.getSessionPort();
-          if ((entryPort & 0xffff) === (msgPort & 0xffff)) { // 0x4642ce: jne 0x4642f6
-            // 0x4642d0: call sub_4643c0 — ecx still = esi (set at 0x4642c1; sub_4643a0 does not modify ecx)
-            const msgHost = message.getSessionHostName();     // 0x4642d0..0x4642d5: call sub_4643c0; push eax
-            const entryHost = entry.getHistoryHostName();     // 0x4642d6..0x4642dd: mov ecx, ebx; call sub_464420; push eax
-            // 0x4642de..0x4642e3: call sub_4691c0 (strcmp); add esp, 8
-            if (strcmp(entryHost, msgHost) === 0) { // 0x4642e6..0x4642e8: test eax, eax; jne 0x4642f6
-              return 1;                     // 0x4642ea..0x4642f3: mov eax, 1; ret 4
+          if ((entryPort & 0xffff) === (msgPort & 0xffff)) {
+            // ecx still = esi (set at 0x4642c1; sub_4643a0 does not modify ecx)
+            const msgHost = message.getSessionHostName();
+            const entryHost = entry.getHistoryHostName();
+            if (strcmp(entryHost, msgHost) === 0) {
+              return 1;
             }
           }
         }
-        entry = this.entries.navigate(0x5); // 0x4642f6..0x4642ff: push 5; mov ecx, edi; call sub_41f3c2; mov ebx, eax
-        // 0x464301..0x464305: test ebx, ebx; jne 0x4642a3; jmp 0x46429a
+        entry = this.entries.navigate(0x5);
       }
-      return 0;                             // 0x46429a..0x4642a0: xor eax, eax; ret 4
+      return 0;
     }
 
     // Original: sub_464307 at 0x464307
@@ -106,31 +97,25 @@ export class CAppSub10834 {
     // (signed compare). Every return has eax = the last sub_41f3c2 result (0).
     /** Deletes history entries older than 600000 ms. */
     expireOldEntries(): any {
-      let entry: any = this.entries.navigate(0x4); // 0x46430e..0x464317: push 4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
+      let entry: any = this.entries.navigate(0x4);
       let result: any = entry;
-      // 0x464319..0x46431b: test ebx, ebx; jne 0x464343
       while (entry !== 0) {
-        // 0x464343..0x464348: call sub_408b87 (GetTickCount); push eax
         const t = readTickCount();
-        // 0x464349..0x46434b: mov ecx, ebx; call sub_464440
-        const expiry = (entry.getHistoryTimestamp() + 0x927c0) | 0; // 0x464350: lea ecx, [eax+0x927c0]
-        // 0x464356..0x464359: pop eax; cmp eax, ecx; jg 0x464321 (signed)
+        const expiry = (entry.getHistoryTimestamp() + 0x927c0) | 0;
         if ((t | 0) > expiry) {
-          this.entries.removeCurrent();        // 0x464321..0x464323: mov ecx, esi; call sub_41f670
-          if (entry !== 0) {                  // 0x464328..0x46432a: test ebx, ebx; je 0x464334
-            entry.destroy(0x1);      // 0x46432c..0x464332: push 1; mov ecx, ebx; call [vt+0] (deleting dtor)
+          this.entries.removeCurrent();
+          if (entry !== 0) {
+            entry.destroy(0x1);
           }
-          entry = this.entries.navigate(0x4); // 0x464334..0x46433d: push 4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
+          entry = this.entries.navigate(0x4);
           result = entry;
         } else {
-          entry = this.entries.navigate(0x5); // 0x46435b..0x464364: push 5; mov ecx, esi; call sub_41f3c2; mov ebx, eax
+          entry = this.entries.navigate(0x5);
           result = entry;
-          // 0x464366: jmp 0x46433f
         }
 
-        // 0x46433f..0x464341: test ebx, ebx; je 0x46431d
       }
-      return result;                           // 0x46431d..0x464320: ret
+      return result;
     }
 }
 

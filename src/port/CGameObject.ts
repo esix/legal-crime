@@ -30,10 +30,9 @@ export class CGameObject {
     // Slot +0x04: Set CGameObject +0x04 (int16). thiscall, ret 4. params: ecx=arg1, s0=arg2.
     /** Stores the int16 world object-table index (+0x04). */
     setObjectId(objectId: any): any {
-        // 0x402833: push eax (scratch slot); 0x402834: [ebp-4] = ecx
-        const id = lo16s(objectId);             // 0x402837: mov ax, word ptr [ebp+0x8] (low word of s0)
-        this.objectId = id;                // 0x40283b..0x40283e: mov word ptr [ecx+0x4], ax
-        // 0x402845: ret 4. Only ax is written; upper 16 bits of eax are the caller's stale eax.
+        const id = lo16s(objectId);             // low word of s0
+        this.objectId = id;
+        // ret 4. Only ax is written; upper 16 bits of eax are the caller's stale eax.
         // UNVERIFIED: returns the 16-bit value only (ax-only); a caller using eax's upper bits would see stale data.
         return id;
     }
@@ -42,38 +41,31 @@ export class CGameObject {
     // Slot +0x08: Get CGameObject +0x04 (int16). fastcall (ecx = this). Returns ax only.
     /** Returns the int16 world object-table index (+0x04). */
     getObjectId(): any {
-        // 0x402853: push eax; 0x402854: [ebp-4] = ecx; 0x402857: eax = [ebp-4]
-        // 0x40285a: mov ax, word ptr [eax+0x4]  (ax-only result)
         // UNVERIFIED: ax-only return — upper 16 bits of eax hold the upper half of the `this` pointer (eax = this @0x402857);
         // callers are expected to extend ax themselves (movsx/movzx at each call site).
         return this.objectId;
-        // 0x402861: ret
     }
 
     // Original: sub_4028a0 at 0x4028a0
     // Slot +0x1c: forwards to this->vt[+0x18](). fastcall (ecx = this).
     /** Returns the display name; defaults to getName, businesses return their own name. */
     getDisplayName(): any {
-        // 0x4028a3: push eax; 0x4028a4: [ebp-4] = ecx; 0x4028a7: ecx = [ebp-4]; 0x4028aa: eax = [ecx]
-        return this.getTypeName();     // 0x4028ac: call dword ptr [eax+0x18]; eax passes through
-        // 0x4028b2: ret
+        return this.getTypeName();     // eax passes through
     }
 
     // Original: sub_4028c0 at 0x4028c0
     // Slot +0x20: Set CGameObject +0x08 (context ptr). thiscall, ret 4. params: ecx=arg1, s0=arg2.
     /** Stores the CWorld context pointer (+0x08). */
     setWorld(world: any): any {
-        // 0x4028c3: push eax; 0x4028c4: [ebp-4] = ecx
-        this.world = world;               // 0x4028ca..0x4028cd: mov dword ptr [ecx+0x8], eax
-        return world;                         // 0x4028d3: ret 4 (eax = s0)
+        this.world = world;
+        return world;
     }
 
     // Original: sub_4028e0 at 0x4028e0
     // Slot +0x38: Get CGameObject +0x0c (int32). fastcall (ecx = this).
     /** Returns the int32 flag at +0x0c. */
     getAuxFlag(): any {
-        // 0x4028e3: push eax; 0x4028e4: [ebp-4] = ecx; 0x4028e7: eax = [ebp-4]
-        return this.auxFlag;              // 0x4028ea: mov eax, dword ptr [eax+0xc]; 0x4028f0: ret
+        return this.auxFlag;
     }
 
     // Original: sub_402c70 at 0x402c70
@@ -81,21 +73,20 @@ export class CGameObject {
     // empty string). No register/stack inputs; ecx (arg1) not read.
     /** Returns the object's type name string. */
     getTypeName(): any {
-        return 0x475768;                    // 0x402c73: mov eax, 0x475768; 0x402c79: ret
+        return 0x475768;
     }
 
     // Original: sub_404ab0 at 0x404ab0
     // Slot +0x0c: returns 0. No inputs; ecx (arg1) not read.
     /** Map placement category: 0 none, 1 static (occupies cells), 2 mobile. */
     getPlacementKind(): any {
-        return 0;                           // 0x404ab3: xor eax, eax; 0x404ab6: ret
+        return 0;
     }
 
     // Original: sub_404ac0 at 0x404ac0
     // Slot +0x10: empty, ret 8 (two stack slots s0 = arg2, s1 = arg3, never read). ecx (arg1) not read.
     /** Draws the single-selection HUD panel: clears buttons, draws portrait/info and commands. */
     drawInfoPanel(surface: any, shiftHeld: any): any {
-        // 0x404ac0..0x404ac3: push ebp; mov ebp, esp; pop ebp
         return; // eax not set: original returns caller's stale eax   (0x404ac4: ret 8)
     }
 
@@ -103,42 +94,42 @@ export class CGameObject {
     // Slot +0x54: returns 1. No inputs; ecx (arg1) not read.
     /** Returns nonzero while the object is alive/active (map objects: HP > 0). */
     isAlive(): any {
-        return 1;                           // 0x404ae3: mov eax, 0x1; 0x404ae9: ret
+        return 1;
     }
 
     // Original: sub_414f14 at 0x414f14
     // Slot +0x14: returns image address 0x477252 (_globals.md: string "Kokeilu\nKok", 11 bytes). No inputs; ecx (arg1) not read.
     /** Returns the multi-line description text for the object. */
     getDescription(): any {
-        return 0x477252;                    // 0x414f17: mov eax, 0x477252; 0x414f1d: ret
+        return 0x477252;
     }
 
     // Original: sub_414f20 at 0x414f20
     // Slot +0x44: returns 0. No inputs; ecx (arg1) not read.
     /** Returns the four-character save-file class tag (e.g. 'BUIL', 'FRPL'). */
     getSaveTag(): any {
-        return 0;                           // 0x414f23: xor eax, eax; 0x414f26: ret
+        return 0;
     }
 
     // Original: sub_414f27 at 0x414f27
     // Slot +0x3c: returns 4. ret 4 (one stack slot s0 = arg2, never read). ecx (arg1) not read.
     /** Serialises object state into a save buffer; returns bytes written. */
     saveToBuffer(buffer: any): any {
-        return 4;                           // 0x414f2a: mov eax, 0x4; 0x414f30: ret 4
+        return 4;
     }
 
     // Original: sub_414f33 at 0x414f33
     // Slot +0x40: returns 4. ret 4 (one stack slot s0 = arg2, never read). ecx (arg1) not read.
     /** Restores object state from a save buffer; returns bytes read. */
     loadFromBuffer(buffer: any): any {
-        return 4;                           // 0x414f36: mov eax, 0x4; 0x414f3c: ret 4
+        return 4;
     }
 
     // Original: sub_414f40 at 0x414f40
     // Slot +0x2c: returns 1. ret 4 (one stack slot s0 = arg2, never read). ecx (arg1) not read.
     /** Handles a scheduled world event (commands: execute); nonzero result removes the event. */
     onTimerEvent(eventCode: any): any {
-        return 1;                           // 0x414f43: mov eax, 0x1; 0x414f49: ret 4
+        return 1;
     }
 
     // Original: sub_414f50 at 0x414f50
@@ -153,16 +144,14 @@ export class CGameObject {
     // sub_43ae84 ABI: ecx + 2 stack slots (ret 8 @0x43aeed; reads [ebp+8], [ebp+0xc]).
     /** Called on removal; unregisters from world lists 0..14 and releases references. */
     onRemovedFromWorld(): any {
-        let i: any = 0;                         // 0x414f5d: xor ebx, ebx (16-bit counter bx)
-        // 0x414f5f: lea edi, [esi+0x8]  (edi = &this->world (+0x8))
+        let i: any = 0;                         // 16-bit counter bx
         let res: any;
         do {
-            const category = i16(i);            // 0x414f62: movsx ecx, bx
-            // 0x414f65: push ecx (s1); 0x414f66: push esi (s0); 0x414f67: mov ecx, dword ptr [edi]
-            res = this.world.removeFromCategoryList(this, category); // 0x414f69: call 0x43ae84
-            i = (i + 1) & 0xffff;         // 0x414f6e: inc bx
-        } while (ult(i, 0xf));             // 0x414f70..0x414f74: cmp bx, 0xf; jb 0x414f62 (unsigned)
-        // 0x414f76..0x414f7a: pop edi/esi/ebx; ret. eax = last sub_43ae84 result.
+            const category = i16(i);
+            res = this.world.removeFromCategoryList(this, category);
+            i = (i + 1) & 0xffff;
+        } while (ult(i, 0xf));
+        // pop edi/esi/ebx; ret. eax = last sub_43ae84 result.
         return res;
     }
 
@@ -171,20 +160,15 @@ export class CGameObject {
     // sub_43b271 ABI: ecx + 2 stack slots (ret 8 @0x43b294; pushes [ebp+0xc], [ebp+8]).
     /** Forwards a change notification with flags to the world's UI callback. */
     notifyChange(changeFlags: any): any {
-        // 0x414f83: push eax; 0x414f84: [ebp-4] = ecx
-        // 0x414f87: push dword ptr [ebp+0x8] (s1 = arg2); 0x414f8a: push dword ptr [ebp-0x4] (s0 = this)
-        // 0x414f8d..0x414f90: ecx = [this+0x8]
-        return this.world.invokeNotifyCallback(this, changeFlags); // 0x414f93: call 0x43b271; eax passes through
-        // 0x414f9b: ret 4
+        return this.world.invokeNotifyCallback(this, changeFlags); // eax passes through
     }
 
     // Original: sub_414fa0 at 0x414fa0
     // Slot +0x34: Set CGameObject +0x0c (int32). thiscall, ret 4. params: ecx=arg1, s0=arg2.
     /** Sets the int32 flag at +0x0c (set to 1 for local-player-related objects). */
     setAuxFlag(value: any): any {
-        // 0x414fa3: push eax; 0x414fa4: [ebp-4] = ecx
-        this.auxFlag = value | 0;           // 0x414faa..0x414fad: mov dword ptr [ecx+0xc], eax
-        return value;                         // 0x414fb3: ret 4 (eax = s0)
+        this.auxFlag = value | 0;
+        return value;
     }
 
     // Original: sub_414fb6 at 0x414fb6
@@ -205,7 +189,7 @@ export class CGameObject {
     // Slot +0x50: type id, returns 0 (ControlsCommands.md §0). No inputs; ecx (arg1) not read.
     /** Returns the object-factory type id used to recreate it from a stream. */
     getFactoryId(): any {
-        return 0;                           // 0x414fca: xor eax, eax; 0x414fcd: ret
+        return 0;
     }
 
     // Original: sub_402900 at 0x402900
@@ -213,27 +197,27 @@ export class CGameObject {
     // _abi.json: params [ecx].
     /** Asked before freeing a purged object; nonzero allows deletion. */
     canBeDeleted(): any {
-      return 1; // 0x402903: mov eax, 0x1; 0x402909: ret
+      return 1;
     }
 
     // Original: sub_404bc0 at 0x404bc0
     // CGameObject default ctor (fastcall, ecx = this). Does NOT touch +0x08 / +0x0c (GameObjectBase.md §1).
     /** Default constructor (CGameObject). */
     initGameObjectDefault(): any {
-        setClass(this, CGameObject);             // 0x404bc5: mov dword ptr [eax], 0x475f9c
-        this.objectId = 0;                  // 0x404bcb: mov word ptr [eax+0x4], 0x0
-        return this;                         // 0x404bd2: ret (eax = this)
+        setClass(this, CGameObject);
+        this.objectId = 0;
+        return this;
     }
 
     // Original: sub_414ef0 at 0x414ef0
     // CGameObject ctor(world) (thiscall, ret 4). params: ecx=arg1, s0=arg2.
     /** Constructor (CGameObject). */
     initGameObject(gameWorld: any): any {
-        this.world = gameWorld;                // 0x414ef8: mov dword ptr [edx+0x8], eax
-        setClass(this, CGameObject);             // 0x414efb: mov dword ptr [edx], 0x475f9c
-        this.auxFlag = 0;                  // 0x414f01: mov dword ptr [edx+0xc], 0x0
-        this.objectId = 0;                  // 0x414f08: mov word ptr [edx+0x4], 0x0
-        return this;                         // 0x414f0e: mov eax, edx; 0x414f11: ret 4
+        this.world = gameWorld;
+        setClass(this, CGameObject);
+        this.auxFlag = 0;
+        this.objectId = 0;
+        return this;
     }
 
 

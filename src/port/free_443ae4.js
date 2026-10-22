@@ -33,195 +33,195 @@ import { runTcpServerLoop } from "./free_445613.js";
 // UNVERIFIED: s2/s3 copies are unbounded (original can overflow the caller's buffers).
 /** Parses a type-3 text packet into two ints, two strings and two longs; returns 1 or 0. */
 export function parseGameSetupPacket(packet, outNum0, outNum1, outName, outText, outValue0, outValue1) {
-  let pos = 1;                                          // 0x443af0: mov esi, 0x1
-  let count = 0;                                          // 0x443af5: xor ebx, ebx
+  let pos = 1;
+  let count = 0;
   let tmp;
   let fieldLen;
-  if (packet.getControlMessageType() !== 0x3) {                     // 0x443af7..0x443b02: call sub_443fd0; cmp eax, 3; jne 0x443ce8
-    return 0;                                           // 0x443ce8: xor eax, eax; ret 0x18
-  }
-  if (packet.field_0x8[1] !== 0) {                      // 0x443b08..0x443b0e: cmp byte [ecx+0x9], bl; jne 0x443cf3
-    tmp = 1;                                            // 0x443cf3..0x443cf5: eax = ecx + 9 (index 1 of field_0x8)
-    do {
-      if (packet.field_0x8[tmp] === 0x20) {             // 0x443cf8..0x443cfb: cmp byte [eax], 0x20; jne 0x443cfe
-        count = (count + 1) | 0;                            // 0x443cfd: inc ebx
-      }
-      tmp = (tmp + 1) | 0;                              // 0x443cfe: inc eax
-      pos = (pos + 1) | 0;                              // 0x443cff: inc esi
-      if (uge(count, 0x2)) {                              // 0x443d00..0x443d03: cmp ebx, 2; jae 0x443b14
-        break;
-      }
-    } while (packet.field_0x8[tmp] !== 0);              // 0x443d09..0x443d0e: cmp byte [eax], 0; jne 0x443cf8; jmp 0x443b14
-  }
-  if (count !== 0x2) {                                    // 0x443b14..0x443b17: cmp ebx, 2; jne 0x443ce8
+  if (packet.getControlMessageType() !== 0x3) {
     return 0;
   }
-  if (packet.field_0x8[pos] === 0) {                    // 0x443b1d..0x443b25: cmp byte [ecx+esi+8], 0; je 0x443ce8
+  if (packet.field_0x8[1] !== 0) {
+    tmp = 1;                                            // index 1 of field_0x8
+    do {
+      if (packet.field_0x8[tmp] === 0x20) {
+        count = (count + 1) | 0;
+      }
+      tmp = (tmp + 1) | 0;
+      pos = (pos + 1) | 0;
+      if (uge(count, 0x2)) {
+        break;
+      }
+    } while (packet.field_0x8[tmp] !== 0);
+  }
+  if (count !== 0x2) {
+    return 0;
+  }
+  if (packet.field_0x8[pos] === 0) {
     return 0;
   }
   // ---- s0 = atoi ----
-  const num0Str = packet.field_0x8.subarray(pos);        // 0x443b2b..0x443b34: ecx = this+esi+8; push ecx; mov [ebp-0x14], ecx
-  tmp = atoi(num0Str);                             // 0x443b37: call sub_46c9dc (atoi); add esp, 4 @0x443b43
-  outNum0.set(tmp);                                          // 0x443b3c..0x443b3f: mov ecx, [ebp+0x8]; mov [ecx], eax
-  count = 0;                                              // 0x443b41: xor ebx, ebx
-  if (num0Str[0] !== 0) {                                // 0x443b46..0x443b4b: cmp byte [ecx], bl; jne 0x443d13
-    tmp = pos;                                          // 0x443d13..0x443d18: eax = esi + this + 8
+  const num0Str = packet.field_0x8.subarray(pos);
+  tmp = atoi(num0Str);                             // add esp, 4 @0x443b43
+  outNum0.set(tmp);
+  count = 0;
+  if (num0Str[0] !== 0) {
+    tmp = pos;
     do {
-      if (packet.field_0x8[tmp] === 0x20) {             // 0x443d1b..0x443d1e: cmp byte [eax], 0x20; jne 0x443d21
-        count = (count + 1) | 0;                            // 0x443d20: inc ebx
+      if (packet.field_0x8[tmp] === 0x20) {
+        count = (count + 1) | 0;
       }
-      tmp = (tmp + 1) | 0;                              // 0x443d21: inc eax
-      pos = (pos + 1) | 0;                              // 0x443d22: inc esi
-      if (uge(count, 0x1)) {                              // 0x443d23..0x443d26: cmp ebx, 1; jae 0x443b51
+      tmp = (tmp + 1) | 0;
+      pos = (pos + 1) | 0;
+      if (uge(count, 0x1)) {
         break;
       }
-    } while (packet.field_0x8[tmp] !== 0);              // 0x443d2c..0x443d31: cmp byte [eax], 0; jne 0x443d1b; jmp 0x443b51
+    } while (packet.field_0x8[tmp] !== 0);
   }
-  if (count !== 0x1) {                                    // 0x443b51..0x443b54: cmp ebx, 1; jne 0x443ce8
+  if (count !== 0x1) {
     return 0;
   }
-  if (packet.field_0x8[pos] === 0) {                    // 0x443b5a..0x443b62: cmp byte [ecx+esi+8], 0; je 0x443ce8
+  if (packet.field_0x8[pos] === 0) {
     return 0;
   }
   // ---- s1 = atoi ----
-  const num1Str = packet.field_0x8.subarray(pos);        // 0x443b68..0x443b71: ecx = this+esi+8; push ecx; mov [ebp-0x10], ecx
-  tmp = atoi(num1Str);                             // 0x443b74: call sub_46c9dc (atoi); add esp, 4 @0x443b80
-  outNum1.set(tmp);                                          // 0x443b79..0x443b7c: mov ecx, [ebp+0xc]; mov [ecx], eax
-  count = 0;                                              // 0x443b7e: xor ebx, ebx
-  if (num1Str[0] !== 0) {                                // 0x443b83..0x443b88: cmp byte [ecx], bl; jne 0x443d36
-    tmp = pos;                                          // 0x443d36..0x443d3b: eax = esi + this + 8
+  const num1Str = packet.field_0x8.subarray(pos);
+  tmp = atoi(num1Str);                             // add esp, 4 @0x443b80
+  outNum1.set(tmp);
+  count = 0;
+  if (num1Str[0] !== 0) {
+    tmp = pos;
     do {
-      if (packet.field_0x8[tmp] === 0x20) {             // 0x443d3e..0x443d41: cmp byte [eax], 0x20; jne 0x443d44
-        count = (count + 1) | 0;                            // 0x443d43: inc ebx
+      if (packet.field_0x8[tmp] === 0x20) {
+        count = (count + 1) | 0;
       }
-      tmp = (tmp + 1) | 0;                              // 0x443d44: inc eax
-      pos = (pos + 1) | 0;                              // 0x443d45: inc esi
-      if (uge(count, 0x1)) {                              // 0x443d46..0x443d49: cmp ebx, 1; jae 0x443b8e
+      tmp = (tmp + 1) | 0;
+      pos = (pos + 1) | 0;
+      if (uge(count, 0x1)) {
         break;
       }
-    } while (packet.field_0x8[tmp] !== 0);              // 0x443d4f..0x443d54: cmp byte [eax], 0; jne 0x443d3e; jmp 0x443b8e
+    } while (packet.field_0x8[tmp] !== 0);
   }
-  if (count !== 0x1) {                                    // 0x443b8e..0x443b91: cmp ebx, 1; jne 0x443ce8
+  if (count !== 0x1) {
     return 0;
   }
-  if (packet.field_0x8[pos] === 0) {                    // 0x443b97..0x443b9f: cmp byte [ecx+esi+8], 0; je 0x443ce8
+  if (packet.field_0x8[pos] === 0) {
     return 0;
   }
   // ---- n1 = atoi ----
-  const nameLenStr = packet.field_0x8.subarray(pos);         // 0x443ba5..0x443bae: ecx = this+esi+8; push ecx; mov [ebp-0xc], ecx
-  fieldLen = atoi(nameLenStr);                           // 0x443bb1..0x443bb6: call sub_46c9dc (atoi); mov [ebp-0x20], eax
-  count = 0;                                              // 0x443bb9: xor ebx, ebx
-  if (nameLenStr[0] !== 0) {                                 // 0x443bbe..0x443bc3: cmp byte [ecx], bl; jne 0x443d59
-    tmp = pos;                                          // 0x443d59..0x443d5e: eax = esi + this + 8
+  const nameLenStr = packet.field_0x8.subarray(pos);
+  fieldLen = atoi(nameLenStr);
+  count = 0;
+  if (nameLenStr[0] !== 0) {
+    tmp = pos;
     do {
-      if (packet.field_0x8[tmp] === 0x20) {             // 0x443d61..0x443d64: cmp byte [eax], 0x20; jne 0x443d67
-        count = (count + 1) | 0;                            // 0x443d66: inc ebx
+      if (packet.field_0x8[tmp] === 0x20) {
+        count = (count + 1) | 0;
       }
-      tmp = (tmp + 1) | 0;                              // 0x443d67: inc eax
-      pos = (pos + 1) | 0;                              // 0x443d68: inc esi
-      if (uge(count, 0x1)) {                              // 0x443d69..0x443d6c: cmp ebx, 1; jae 0x443bc9
+      tmp = (tmp + 1) | 0;
+      pos = (pos + 1) | 0;
+      if (uge(count, 0x1)) {
         break;
       }
-    } while (packet.field_0x8[tmp] !== 0);              // 0x443d72..0x443d77: cmp byte [eax], 0; jne 0x443d61; jmp 0x443bc9
+    } while (packet.field_0x8[tmp] !== 0);
   }
-  if (count !== 0x1) {                                    // 0x443bc9..0x443bcc: cmp ebx, 1; jne 0x443ce8
+  if (count !== 0x1) {
     return 0;
   }
-  if (packet.field_0x8[pos] === 0) {                    // 0x443bd2..0x443bda: cmp byte [ecx+esi+8], 0; je 0x443ce8
+  if (packet.field_0x8[pos] === 0) {
     return 0;
   }
   // ---- s2 = n1 bytes ----
-  count = 0;                                              // 0x443be0: xor ebx, ebx
-  if (fieldLen > count) {                                   // 0x443be2..0x443be5: cmp [ebp-0x20], ebx; jle 0x443c0b (signed)
-    let src = pos;                                      // 0x443be7..0x443bee: edi = this + esi + 8
-    const nameStart = pos;                                 // 0x443bf1..0x443bf4: lea ecx, [eax+0x8]; mov [ebp-0x1c], ecx
+  count = 0;
+  if (fieldLen > count) {
+    let src = pos;
+    const nameStart = pos;
     do {
-      const ch = packet.field_0x8[src];                 // 0x443bf7: mov cl, byte [edi]
-      const dst = (src - nameStart) | 0;                   // 0x443bf9..0x443bfb: mov edx, edi; sub edx, [ebp-0x1c]
-      outName[dst] = ch;                                     // 0x443bfe..0x443c01: mov eax, [ebp+0x10]; mov byte [edx+eax], cl
-      src = (src + 1) | 0;                              // 0x443c04: inc edi
-      count = (count + 1) | 0;                              // 0x443c05: inc ebx
-    } while (count < fieldLen);                             // 0x443c06..0x443c09: cmp ebx, [ebp-0x20]; jl 0x443bf7
+      const ch = packet.field_0x8[src];
+      const dst = (src - nameStart) | 0;
+      outName[dst] = ch;
+      src = (src + 1) | 0;
+      count = (count + 1) | 0;
+    } while (count < fieldLen);
   }
-  outName[count] = 0;                                          // 0x443c0b..0x443c0e: mov ecx, [ebp+0x10]; mov byte [ecx+ebx], 0
-  pos = (pos + ((fieldLen + 1) | 0)) | 0;                 // 0x443c12..0x443c16: ecx = [ebp-0x20] + 1; add esi, ecx
+  outName[count] = 0;
+  pos = (pos + ((fieldLen + 1) | 0)) | 0;
   // A negative n1 can move esi before the start of field_0x8 (into the CPacket header); a byte view cannot
   // represent that pointer.
   if (pos < 0) {
     throw new Error('sub_443ae4: pointer before the start of field_0x8 (UNVERIFIED, §12b)');
   }
   // ---- n2 = atoi ----
-  const textLenStr = packet.field_0x8.subarray(pos);         // 0x443c18..0x443c21: ecx = this+esi+8; push ecx; mov [ebp-0x8], ecx
-  fieldLen = atoi(textLenStr);                           // 0x443c24..0x443c29: call sub_46c9dc (atoi); mov [ebp-0x20], eax
-  count = 0;                                              // 0x443c2c: xor ebx, ebx
-  if (textLenStr[0] !== 0) {                                 // 0x443c31..0x443c36: cmp byte [ecx], bl; jne 0x443d7c
-    tmp = pos;                                          // 0x443d7c..0x443d81: eax = esi + this + 8
+  const textLenStr = packet.field_0x8.subarray(pos);
+  fieldLen = atoi(textLenStr);
+  count = 0;
+  if (textLenStr[0] !== 0) {
+    tmp = pos;
     do {
-      if (packet.field_0x8[tmp] === 0x20) {             // 0x443d84..0x443d87: cmp byte [eax], 0x20; jne 0x443d8a
-        count = (count + 1) | 0;                            // 0x443d89: inc ebx
+      if (packet.field_0x8[tmp] === 0x20) {
+        count = (count + 1) | 0;
       }
-      tmp = (tmp + 1) | 0;                              // 0x443d8a: inc eax
-      pos = (pos + 1) | 0;                              // 0x443d8b: inc esi
-      if (uge(count, 0x1)) {                              // 0x443d8c..0x443d8f: cmp ebx, 1; jae 0x443c3c
+      tmp = (tmp + 1) | 0;
+      pos = (pos + 1) | 0;
+      if (uge(count, 0x1)) {
         break;
       }
-    } while (packet.field_0x8[tmp] !== 0);              // 0x443d95..0x443d9a: cmp byte [eax], 0; jne 0x443d84; jmp 0x443c3c
+    } while (packet.field_0x8[tmp] !== 0);
   }
-  if (count !== 0x1) {                                    // 0x443c3c..0x443c3f: cmp ebx, 1; jne 0x443ce8
+  if (count !== 0x1) {
     return 0;
   }
-  if (packet.field_0x8[pos] === 0) {                    // 0x443c45..0x443c4d: cmp byte [ecx+esi+8], 0; je 0x443ce8
+  if (packet.field_0x8[pos] === 0) {
     return 0;
   }
   // ---- s3 = n2 bytes ----
-  count = 0;                                              // 0x443c53: xor ebx, ebx
-  if (fieldLen > count) {                                   // 0x443c55..0x443c58: cmp [ebp-0x20], ebx; jle 0x443c7e (signed)
-    let src = pos;                                      // 0x443c5a..0x443c61: edi = this + esi + 8
-    const textStart = pos;                                 // 0x443c64..0x443c67: lea ecx, [eax+0x8]; mov [ebp-0x18], ecx
+  count = 0;
+  if (fieldLen > count) {
+    let src = pos;
+    const textStart = pos;
     do {
-      const ch = packet.field_0x8[src];                 // 0x443c6a: mov cl, byte [edi]
-      const dst = (src - textStart) | 0;                   // 0x443c6c..0x443c6e: mov edx, edi; sub edx, [ebp-0x18]
-      outText[dst] = ch;                                     // 0x443c71..0x443c74: mov eax, [ebp+0x14]; mov byte [edx+eax], cl
-      src = (src + 1) | 0;                              // 0x443c77: inc edi
-      count = (count + 1) | 0;                              // 0x443c78: inc ebx
-    } while (count < fieldLen);                             // 0x443c79..0x443c7c: cmp ebx, [ebp-0x20]; jl 0x443c6a
+      const ch = packet.field_0x8[src];
+      const dst = (src - textStart) | 0;
+      outText[dst] = ch;
+      src = (src + 1) | 0;
+      count = (count + 1) | 0;
+    } while (count < fieldLen);
   }
-  outText[count] = 0;                                          // 0x443c7e..0x443c81: mov ecx, [ebp+0x14]; mov byte [ecx+ebx], 0
-  pos = (pos + ((fieldLen + 1) | 0)) | 0;                 // 0x443c85..0x443c89: ecx = [ebp-0x20] + 1; add esi, ecx
+  outText[count] = 0;
+  pos = (pos + ((fieldLen + 1) | 0)) | 0;
   // A negative n2 can move esi before the start of field_0x8 (into the CPacket header); a byte view cannot
   // represent that pointer.
   if (pos < 0) {
     throw new Error('sub_443ae4: pointer before the start of field_0x8 (UNVERIFIED, §12b)');
   }
   // ---- s4 = atol ----
-  const value0Str = packet.field_0x8.subarray(pos);         // 0x443c8b..0x443c94: ecx = this+esi+8; push ecx; mov [ebp-0x4], ecx
-  tmp = atol(value0Str);                              // 0x443c97: call sub_46b340 (atol); add esp, 4 @0x443ca3
-  outValue0.set(tmp);                                          // 0x443c9c..0x443c9f: mov ecx, [ebp+0x18]; mov [ecx], eax
-  count = 0;                                              // 0x443ca1: xor ebx, ebx
-  if (value0Str[0] !== 0) {                                 // 0x443ca6..0x443cab: cmp byte [ecx], bl; jne 0x443d9f
-    tmp = pos;                                          // 0x443d9f..0x443da4: eax = esi + this + 8
+  const value0Str = packet.field_0x8.subarray(pos);
+  tmp = atol(value0Str);                              // add esp, 4 @0x443ca3
+  outValue0.set(tmp);
+  count = 0;
+  if (value0Str[0] !== 0) {
+    tmp = pos;
     do {
-      if (packet.field_0x8[tmp] === 0x20) {             // 0x443da7..0x443daa: cmp byte [eax], 0x20; jne 0x443dad
-        count = (count + 1) | 0;                            // 0x443dac: inc ebx
+      if (packet.field_0x8[tmp] === 0x20) {
+        count = (count + 1) | 0;
       }
-      tmp = (tmp + 1) | 0;                              // 0x443dad: inc eax
-      pos = (pos + 1) | 0;                              // 0x443dae: inc esi
-      if (uge(count, 0x1)) {                              // 0x443daf..0x443db2: cmp ebx, 1; jae 0x443cb1
+      tmp = (tmp + 1) | 0;
+      pos = (pos + 1) | 0;
+      if (uge(count, 0x1)) {
         break;
       }
-    } while (packet.field_0x8[tmp] !== 0);              // 0x443db8..0x443dbd: cmp byte [eax], 0; jne 0x443da7; jmp 0x443cb1
+    } while (packet.field_0x8[tmp] !== 0);
   }
-  if (count !== 0x1) {                                    // 0x443cb1..0x443cb8: mov ecx, 1; cmp ebx, ecx; jne 0x443ce8
+  if (count !== 0x1) {
     return 0;
   }
-  if (packet.field_0x8[pos] === 0) {                    // 0x443cba..0x443cc2: cmp byte [edx+esi+8], 0; je 0x443ce8
+  if (packet.field_0x8[pos] === 0) {
     return 0;
   }
   // ---- s5 = atol ----
-  // 0x443cc4..0x443ccd: eax = this+esi+8; push eax; call sub_46b340 (atol); add esp, 4 @0x443cd7
+  // add esp, 4 @0x443cd7
   tmp = atol(packet.field_0x8.subarray(pos));
-  outValue1.set(tmp);                                          // 0x443cd2..0x443cd5: mov ecx, [ebp+0x1c]; mov [ecx], eax
-  return 1;                                             // 0x443cda..0x443ce5: mov eax, 1; ret 0x18
+  outValue1.set(tmp);
+  return 1;
 }
 
 // Original: sub_443dc2 at 0x443dc2
@@ -233,154 +233,152 @@ export function parseGameSetupPacket(packet, outNum0, outNum1, outName, outText,
 // UNVERIFIED: s1/s2 copies are unbounded (original can overflow the caller's buffers).
 /** Parses a type-9 chat packet into sender and text; returns 1 if playerId is a recipient. */
 export function parseChatPacket(packet, playerId, outSender, outText) {
-  let pos = 1;                                          // 0x443dcd: mov ebx, 0x1
-  let count = 0;                                          // 0x443dd2: xor esi, esi
+  let pos = 1;
+  let count = 0;
   let tmp;
   let fieldLen;
-  tmp = packet.getControlMessageType();                                // 0x443dd4..0x443dd6: mov ecx, edi; call sub_443fd0
-  if (tmp !== 0x9) {                                    // 0x443ddb..0x443de2: mov ecx, 9; cmp eax, ecx; jne 0x443f48
-    return 0;                                           // 0x443f48: xor eax, eax; ret 0xc
-  }
-  if (packet.field_0x8[1] !== 0) {                         // 0x443de8..0x443dec: cmp byte [edi+0x9], 0; jne 0x443f53
-    tmp = 1;                                            // 0x443f53: lea eax, [edi+0x9] (index 1 of field_0x8)
-    do {
-      if (packet.field_0x8[tmp] === 0x20) {                // 0x443f56..0x443f59: cmp byte [eax], 0x20; jne 0x443f5c
-        count = (count + 1) | 0;                            // 0x443f5b: inc esi
-      }
-      tmp = (tmp + 1) | 0;                              // 0x443f5c: inc eax
-      pos = (pos + 1) | 0;                              // 0x443f5d: inc ebx
-      if (uge(count, 0x2)) {                              // 0x443f5e..0x443f61: cmp esi, 2; jae 0x443df2
-        break;
-      }
-    } while (packet.field_0x8[tmp] !== 0);                 // 0x443f67..0x443f6c: cmp byte [eax], 0; jne 0x443f56; jmp 0x443df2
-  }
-  if (count !== 0x2) {                                    // 0x443df2..0x443df5: cmp esi, 2; jne 0x443f48
+  tmp = packet.getControlMessageType();
+  if (tmp !== 0x9) {
     return 0;
   }
-  if (packet.field_0x8[pos] === 0) {                       // 0x443dfb..0x443e00: cmp byte [edi+ebx+8], 0; je 0x443f48
+  if (packet.field_0x8[1] !== 0) {
+    tmp = 1;                                            // index 1 of field_0x8
+    do {
+      if (packet.field_0x8[tmp] === 0x20) {
+        count = (count + 1) | 0;
+      }
+      tmp = (tmp + 1) | 0;
+      pos = (pos + 1) | 0;
+      if (uge(count, 0x2)) {
+        break;
+      }
+    } while (packet.field_0x8[tmp] !== 0);
+  }
+  if (count !== 0x2) {
+    return 0;
+  }
+  if (packet.field_0x8[pos] === 0) {
     return 0;
   }
   // ---- n1 = atol ----
-  const senderLenStr = packet.field_0x8.subarray(pos);            // 0x443e06..0x443e0e: ecx = edi+ebx+8; push ecx; mov [ebp-0x8], ecx
-  fieldLen = atol(senderLenStr);                           // 0x443e11..0x443e16: call sub_46b340 (atol); mov [ebp-0x1c], eax
-  count = 0;                                              // 0x443e19: xor esi, esi
-  if (senderLenStr[0] !== 0) {                                 // 0x443e1e..0x443e24: cmp byte [ecx], 0; jne 0x443f71
-    tmp = pos;                                          // 0x443f71..0x443f75: eax = ebx + edi + 8
+  const senderLenStr = packet.field_0x8.subarray(pos);
+  fieldLen = atol(senderLenStr);
+  count = 0;
+  if (senderLenStr[0] !== 0) {
+    tmp = pos;
     do {
-      if (packet.field_0x8[tmp] === 0x20) {                // 0x443f78..0x443f7b: cmp byte [eax], 0x20; jne 0x443f7e
-        count = (count + 1) | 0;                            // 0x443f7d: inc esi
+      if (packet.field_0x8[tmp] === 0x20) {
+        count = (count + 1) | 0;
       }
-      tmp = (tmp + 1) | 0;                              // 0x443f7e: inc eax
-      pos = (pos + 1) | 0;                              // 0x443f7f: inc ebx
-      if (uge(count, 0x1)) {                              // 0x443f80..0x443f83: cmp esi, 1; jae 0x443e2a
+      tmp = (tmp + 1) | 0;
+      pos = (pos + 1) | 0;
+      if (uge(count, 0x1)) {
         break;
       }
-    } while (packet.field_0x8[tmp] !== 0);                 // 0x443f89..0x443f8e: cmp byte [eax], 0; jne 0x443f78; jmp 0x443e2a
+    } while (packet.field_0x8[tmp] !== 0);
   }
-  if (count !== 0x1) {                                    // 0x443e2a..0x443e2d: cmp esi, 1; jne 0x443f48
+  if (count !== 0x1) {
     return 0;
   }
-  if (packet.field_0x8[pos] === 0) {                       // 0x443e33..0x443e38: cmp byte [edi+ebx+8], 0; je 0x443f48
+  if (packet.field_0x8[pos] === 0) {
     return 0;
   }
   // ---- s1 = n1 bytes ----
-  count = 0;                                              // 0x443e3e: xor esi, esi
-  if (fieldLen > count) {                                   // 0x443e40..0x443e43: cmp [ebp-0x1c], esi; jle 0x443e6e (signed)
-    let senderSrc = pos;                                   // 0x443e45..0x443e4e: [ebp-0x18] = edi + ebx + 8
-    const senderStart = pos;                                 // 0x443e51..0x443e54: lea ecx, [eax+0x8]; mov [ebp-0x10], ecx
+  count = 0;
+  if (fieldLen > count) {
+    let senderSrc = pos;
+    const senderStart = pos;
     do {
-      const ch = packet.field_0x8[senderSrc];                 // 0x443e57..0x443e5a: mov ecx, [ebp-0x18]; mov dl, byte [ecx]
-      const idx = (senderSrc - senderStart) | 0;                // 0x443e5c: sub ecx, [ebp-0x10]
-      outSender[idx] = ch;                                     // 0x443e5f..0x443e62: mov eax, [ebp+0xc]; mov byte [ecx+eax], dl
-      senderSrc = (senderSrc + 1) | 0;                        // 0x443e65: inc dword [ebp-0x18]
-      count = (count + 1) | 0;                              // 0x443e68: inc esi
-    } while (count < fieldLen);                             // 0x443e69..0x443e6c: cmp esi, [ebp-0x1c]; jl 0x443e57
+      const ch = packet.field_0x8[senderSrc];
+      const idx = (senderSrc - senderStart) | 0;
+      outSender[idx] = ch;
+      senderSrc = (senderSrc + 1) | 0;
+      count = (count + 1) | 0;
+    } while (count < fieldLen);
   }
-  outSender[count] = 0;                                          // 0x443e6e..0x443e71: mov ecx, [ebp+0xc]; mov byte [ecx+esi], 0
-  pos = (pos + ((fieldLen + 1) | 0)) | 0;                 // 0x443e75..0x443e79: ecx = [ebp-0x1c] + 1; add ebx, ecx
+  outSender[count] = 0;
+  pos = (pos + ((fieldLen + 1) | 0)) | 0;
   // A negative n1 can move ebx before the start of field_0x8 (into the CPacket header); a byte view cannot
   // represent that pointer.
   if (pos < 0) {
     throw new Error('sub_443dc2: pointer before the start of field_0x8 (UNVERIFIED, §12b)');
   }
   // ---- n2 = atol ----
-  const textLenStr = packet.field_0x8.subarray(pos);            // 0x443e7b..0x443e83: ecx = edi+ebx+8; push ecx; mov [ebp-0x4], ecx
-  fieldLen = atol(textLenStr);                           // 0x443e86..0x443e8b: call sub_46b340 (atol); mov [ebp-0x1c], eax
-  count = 0;                                              // 0x443e8e: xor esi, esi
-  if (textLenStr[0] !== 0) {                                 // 0x443e93..0x443e99: cmp byte [ecx], 0; jne 0x443f93
-    tmp = pos;                                          // 0x443f93..0x443f97: eax = ebx + edi + 8
+  const textLenStr = packet.field_0x8.subarray(pos);
+  fieldLen = atol(textLenStr);
+  count = 0;
+  if (textLenStr[0] !== 0) {
+    tmp = pos;
     do {
-      if (packet.field_0x8[tmp] === 0x20) {                // 0x443f9a..0x443f9d: cmp byte [eax], 0x20; jne 0x443fa0
-        count = (count + 1) | 0;                            // 0x443f9f: inc esi
+      if (packet.field_0x8[tmp] === 0x20) {
+        count = (count + 1) | 0;
       }
-      tmp = (tmp + 1) | 0;                              // 0x443fa0: inc eax
-      pos = (pos + 1) | 0;                              // 0x443fa1: inc ebx
-      if (uge(count, 0x1)) {                              // 0x443fa2..0x443fa5: cmp esi, 1; jae 0x443e9f
+      tmp = (tmp + 1) | 0;
+      pos = (pos + 1) | 0;
+      if (uge(count, 0x1)) {
         break;
       }
-    } while (packet.field_0x8[tmp] !== 0);                 // 0x443fab..0x443fb0: cmp byte [eax], 0; jne 0x443f9a; jmp 0x443e9f
+    } while (packet.field_0x8[tmp] !== 0);
   }
-  if (count !== 0x1) {                                    // 0x443e9f..0x443ea2: cmp esi, 1; jne 0x443f48
+  if (count !== 0x1) {
     return 0;
   }
-  if (packet.field_0x8[pos] === 0) {                       // 0x443ea8..0x443ead: cmp byte [edi+ebx+8], 0; je 0x443f48
+  if (packet.field_0x8[pos] === 0) {
     return 0;
   }
   // ---- s2 = n2 bytes ----
-  count = 0;                                              // 0x443eb3: xor esi, esi
-  if (fieldLen > count) {                                   // 0x443eb5..0x443eb8: cmp [ebp-0x1c], esi; jle 0x443ee3 (signed)
-    let textSrc = pos;                                   // 0x443eba..0x443ec3: [ebp-0x14] = edi + ebx + 8
-    const textStart = pos;                                  // 0x443ec6..0x443ec9: lea ecx, [eax+0x8]; mov [ebp-0xc], ecx
+  count = 0;
+  if (fieldLen > count) {
+    let textSrc = pos;
+    const textStart = pos;
     do {
-      const ch = packet.field_0x8[textSrc];                 // 0x443ecc..0x443ecf: mov ecx, [ebp-0x14]; mov dl, byte [ecx]
-      const idx = (textSrc - textStart) | 0;                 // 0x443ed1: sub ecx, [ebp-0xc]
-      outText[idx] = ch;                                     // 0x443ed4..0x443ed7: mov eax, [ebp+0x10]; mov byte [ecx+eax], dl
-      textSrc = (textSrc + 1) | 0;                        // 0x443eda: inc dword [ebp-0x14]
-      count = (count + 1) | 0;                              // 0x443edd: inc esi
-    } while (count < fieldLen);                             // 0x443ede..0x443ee1: cmp esi, [ebp-0x1c]; jl 0x443ecc
+      const ch = packet.field_0x8[textSrc];
+      const idx = (textSrc - textStart) | 0;
+      outText[idx] = ch;
+      textSrc = (textSrc + 1) | 0;
+      count = (count + 1) | 0;
+    } while (count < fieldLen);
   }
-  outText[count] = 0;                                          // 0x443ee3..0x443ee6: mov ecx, [ebp+0x10]; mov byte [ecx+esi], 0
-  pos = (pos + ((count + 1) | 0)) | 0;                    // 0x443eea..0x443eed: lea ecx, [esi+0x1]; add ebx, ecx (esi, not n2)
-  if (packet.field_0x8[pos] === 0) {                       // 0x443eef..0x443ef4: cmp byte [edi+ebx+8], 0; je 0x443f48
+  outText[count] = 0;
+  pos = (pos + ((count + 1) | 0)) | 0;                    // esi, not n2
+  if (packet.field_0x8[pos] === 0) {
     return 0;
   }
-  // 0x443ef6: lea esi, [edi+0x8] (esi = &field_0x8[0]; byte [esi+k] is field_0x8[k] below)
   // ---- scan the remaining words for s0 ----
   for (;;) {
-    if (packet.field_0x8[pos] === 0x20) {                  // 0x443ef9..0x443efe: cmp byte [edi+ebx+8], 0x20; jne 0x443f0b
-      let idx = pos;                                    // 0x443f00..0x443f02: mov ecx, ebx; add ecx, esi
+    if (packet.field_0x8[pos] === 0x20) {
+      let idx = pos;
       do {
-        idx = (idx + 1) | 0;                            // 0x443f04: inc ecx
-        pos = (pos + 1) | 0;                            // 0x443f05: inc ebx
-      } while (packet.field_0x8[idx] === 0x20);            // 0x443f06..0x443f09: cmp byte [ecx], 0x20; je 0x443f04
+        idx = (idx + 1) | 0;
+        pos = (pos + 1) | 0;
+      } while (packet.field_0x8[idx] === 0x20);
     }
-    if (packet.field_0x8[pos] === 0) {                     // 0x443f0b..0x443f15: ecx = edi+ebx+8; cmp byte [ecx], 0; je 0x443f48
+    if (packet.field_0x8[pos] === 0) {
       return 0;
     }
-    // 0x443f17..0x443f1d: push ecx; call sub_46c9dc (atoi); add esp, 4
     tmp = atoi(packet.field_0x8.subarray(pos));
-    if ((tmp & 0xffff) === (playerId & 0xffff)) {             // 0x443f20..0x443f24: cmp ax, word [ebp+0x8]; jne 0x443f34
-      return 1;                                         // 0x443f26..0x443f31: mov eax, 1; ret 0xc
+    if ((tmp & 0xffff) === (playerId & 0xffff)) {
+      return 1;
     }
-    const cur = packet.field_0x8[pos];                      // 0x443f34: mov cl, byte [edi+ebx+8]
-    if (cur !== 0) {                                     // 0x443f38..0x443f3a: test cl, cl; je 0x443f41
-      if (cur !== 0x20) {                                // 0x443f3c..0x443f3f: cmp cl, 0x20; jne 0x443fb5
-        let idx = pos;                                  // 0x443fb5..0x443fb7: mov ecx, ebx; add ecx, esi
+    const cur = packet.field_0x8[pos];
+    if (cur !== 0) {
+      if (cur !== 0x20) {
+        let idx = pos;
         for (;;) {
-          idx = (idx + 1) | 0;                          // 0x443fb9: inc ecx
-          pos = (pos + 1) | 0;                          // 0x443fba: inc ebx
-          const ch = packet.field_0x8[idx];                // 0x443fbb: mov dl, byte [ecx]
-          if (ch === 0) {                               // 0x443fbd..0x443fbf: test dl, dl; je 0x443f41
+          idx = (idx + 1) | 0;
+          pos = (pos + 1) | 0;
+          const ch = packet.field_0x8[idx];
+          if (ch === 0) {
             break;
           }
-          if (ch === 0x20) {                            // 0x443fc5..0x443fc8: cmp dl, 0x20; je 0x443f41
+          if (ch === 0x20) {
             break;
           }
-        }                                               // 0x443fce: jmp 0x443fb9
+        }
       }
     }
-    if (packet.field_0x8[pos] === 0) {                     // 0x443f41..0x443f46: cmp byte [edi+ebx+8], 0; jne 0x443ef9
-      return 0;                                         // 0x443f48: xor eax, eax; ret 0xc
+    if (packet.field_0x8[pos] === 0) {
+      return 0;
     }
   }
 }
@@ -393,36 +391,34 @@ export function parseChatPacket(packet, playerId, outSender, outText) {
 // Returns the final sub_41f3c2 result (0).
 /** Deletes player items not marked present, then clears the present flag on the rest. */
 export function pruneStalePlayerItems(playerList) {
-  let result = playerList.field_0x0.navigate(0x4);             // 0x444c7c..0x444c80: push 4; mov ecx, esi; call sub_41f3c2
-  let item = result;                                        // 0x444c85: mov ebx, eax
+  let result = playerList.field_0x0.navigate(0x4);
+  let item = result;
   for (;;) {
-    if (item === 0) {                                    // 0x444c87..0x444c89 / 0x444cea..0x444cee: test ebx, ebx
-      // 0x444c8b
-      result = playerList.field_0x0.navigate(0x4);             // 0x444c8b..0x444c8f: push 4; mov ecx, esi; call sub_41f3c2
-      item = result;                                        // 0x444c94: mov ebx, eax
-      if (item !== 0) {                                  // 0x444c96..0x444c98: test ebx, ebx; je 0x444cb0
+    if (item === 0) {
+      result = playerList.field_0x0.navigate(0x4);
+      item = result;
+      if (item !== 0) {
         do {
-          item.clearPresent();                              // 0x444c9a..0x444c9c: mov ecx, ebx; call sub_444d70
-          result = playerList.field_0x0.navigate(0x5);         // 0x444ca1..0x444ca5: push 5; mov ecx, esi; call sub_41f3c2
-          item = result;                                    // 0x444caa: mov ebx, eax
-        } while (item !== 0);                            // 0x444cac..0x444cae: test ebx, ebx; jne 0x444c9a
+          item.clearPresent();
+          result = playerList.field_0x0.navigate(0x5);
+          item = result;
+        } while (item !== 0);
       }
-      return result;                                       // 0x444cb0..0x444cb3: ret
+      return result;
     }
-    // 0x444cb4
-    result = item.isPresent();                              // 0x444cb4..0x444cb6: mov ecx, ebx; call sub_444d50
-    if (result === 0) {                                    // 0x444cbb..0x444cbd: test eax, eax; jne 0x444cdf
-      playerList.field_0x0.removeCurrent();                        // 0x444cbf..0x444cc1: mov ecx, esi; call sub_41f670
-      if (item !== 0) {                                  // 0x444cc6..0x444cc8: test ebx, ebx; je 0x444cd2
-        item.destroy(0x1);                      // 0x444cca..0x444cd0: push 1; mov ecx, ebx; call [[ebx]] (deleting dtor)
+    result = item.isPresent();
+    if (result === 0) {
+      playerList.field_0x0.removeCurrent();
+      if (item !== 0) {
+        item.destroy(0x1);
       }
-      result = playerList.field_0x0.navigate(0x4);             // 0x444cd2..0x444cd6: push 4; mov ecx, esi; call sub_41f3c2
-      item = result;                                        // 0x444cdb: mov ebx, eax; jmp 0x444cea
+      result = playerList.field_0x0.navigate(0x4);
+      item = result;
     } else {
-      result = playerList.field_0x0.navigate(0x5);             // 0x444cdf..0x444ce3: push 5; mov ecx, esi; call sub_41f3c2
-      item = result;                                        // 0x444ce8: mov ebx, eax
+      result = playerList.field_0x0.navigate(0x5);
+      item = result;
     }
-  }                                                     // 0x444cea..0x444cee: test ebx, ebx; jne 0x444cb4; jmp 0x444c8b
+  }
 }
 
 // Original: sub_444cf0 at 0x444cf0
@@ -431,22 +427,22 @@ export function pruneStalePlayerItems(playerList) {
 // __fastcall (ecx = CObjList444920), plain ret. Pops the first item (not deleted) and returns it (0 if empty).
 /** Unlinks and returns the first item of the player list (not deleted), or 0. */
 export function popFirstPlayerItem(playerList) {
-  const item = playerList.field_0x0.navigate(0x4);         // 0x444cf8..0x444d02: push 4; mov ecx, [ebp-4]; call sub_41f3c2; mov ebx, eax
-  playerList.field_0x0.removeCurrent();                          // 0x444d04..0x444d07: mov ecx, [ebp-4]; call sub_41f670
-  return item;                                           // 0x444d0c..0x444d12: mov eax, ebx; ret
+  const item = playerList.field_0x0.navigate(0x4);
+  playerList.field_0x0.removeCurrent();
+  return item;
 }
 
 // Original: sub_445470 at 0x445470
 // Ctor of the TCP server object (no direct caller; ecx per _abi.md Q10). __fastcall, plain ret. Returns this.
 /** TCP server ctor: inits both CLists, socket = -1, flags cleared, next player id = 1. */
 export function initTcpServer(server) {
-  server.field_0x4.initList();                            // 0x445476..0x445479: lea ecx, [ebx+0x4]; call sub_41f2b0 (CList init)
-  server.field_0x14.initList();                           // 0x44547e..0x445481: lea ecx, [ebx+0x14]; call sub_41f2b0 (CList init)
-  server.field_0x0 = -1;                                   // 0x445486: mov dword [ebx], 0xffffffff
-  server.field_0x24 = 0;                                   // 0x44548c..0x44548e: xor eax, eax; mov [ebx+0x24], eax
-  G.data_48d8cc = 0;                                    // 0x445491: mov [0x48d8cc], eax
-  server.field_0x28 = 0x1;                                 // 0x445496: mov word [ebx+0x28], 0x1
-  return server;                                           // 0x44549c..0x4454a0: mov eax, ebx; ret
+  server.field_0x4.initList();                            // CList init
+  server.field_0x14.initList();                           // CList init
+  server.field_0x0 = -1;
+  server.field_0x24 = 0;
+  G.data_48d8cc = 0;
+  server.field_0x28 = 0x1;
+  return server;
 }
 
 // Original: sub_4454a1 at 0x4454a1
@@ -456,36 +452,36 @@ export function initTcpServer(server) {
 /** TCP server dtor: deletes all list items, closes the socket and destroys both CLists. */
 export function destroyTcpServer(server) {
   let list;
-  const firstList = server.field_0x4;                          // 0x4454ac..0x4454b1: lea ecx, [edi+0x4]; mov [ebp-0x8], ecx
-  let item = firstList.navigate(0x4);                     // 0x4454ac / 0x4454b4..0x4454b9: push 4; call sub_41f3c2; mov ebx, eax
-  if (item !== 0) {                                      // 0x4454bb..0x4454bd: test ebx, ebx; je 0x4454e4
-    list = firstList;                                        // 0x4454bf: mov esi, [ebp-0x8]
+  const firstList = server.field_0x4;
+  let item = firstList.navigate(0x4);
+  if (item !== 0) {
+    list = firstList;
     do {
-      list.removeCurrent();                                  // 0x4454c2..0x4454c4: mov ecx, esi; call sub_41f670
-      if (item !== 0) {                                  // 0x4454c9..0x4454cb: test ebx, ebx; je 0x4454d5
-        item.destroy(0x1);                      // 0x4454cd..0x4454d3: push 1; mov ecx, ebx; call [[ebx]] (deleting dtor)
+      list.removeCurrent();
+      if (item !== 0) {
+        item.destroy(0x1);
       }
-      item = list.navigate(0x4);                       // 0x4454d5..0x4454de: push 4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
-    } while (item !== 0);                                // 0x4454e0..0x4454e2: test ebx, ebx; jne 0x4454c2
+      item = list.navigate(0x4);
+    } while (item !== 0);
   }
-  const secondList = server.field_0x14;                         // 0x4454e4..0x4454e9: lea ecx, [edi+0x14]; mov [ebp-0x4], ecx
-  item = secondList.navigate(0x4);                         // 0x4454e4 / 0x4454ec..0x4454f1: push 4; call sub_41f3c2; mov ebx, eax
-  if (item !== 0) {                                      // 0x4454f3..0x4454f5: test ebx, ebx; jne 0x44551b
-    list = secondList;                                        // 0x44551b: mov esi, [ebp-0x4]
+  const secondList = server.field_0x14;
+  item = secondList.navigate(0x4);
+  if (item !== 0) {
+    list = secondList;
     do {
-      list.removeCurrent();                                  // 0x44551e..0x445520: mov ecx, esi; call sub_41f670
-      if (item !== 0) {                                  // 0x445525..0x445527: test ebx, ebx; je 0x445531
-        item.destroy(0x1);                      // 0x445529..0x44552f: push 1; mov ecx, ebx; call [[ebx]] (deleting dtor)
+      list.removeCurrent();
+      if (item !== 0) {
+        item.destroy(0x1);
       }
-      item = list.navigate(0x4);                       // 0x445531..0x44553a: push 4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
-    } while (item !== 0);                                // 0x44553c..0x445540: test ebx, ebx; jne 0x44551e; jmp 0x4454f7
+      item = list.navigate(0x4);
+    } while (item !== 0);
   }
-  const sock = server.field_0x0;                            // 0x4454f7: mov eax, [edi]
-  if ((sock | 0) !== -1) {                               // 0x4454f9..0x4454fc: cmp eax, -1; je 0x445504
-    Ordinal_WSOCK32_3(sock);                             // 0x4454fe..0x4454ff: push eax; call sub_472c80 (thunk → WSOCK32 #3 closesocket)
+  const sock = server.field_0x0;
+  if ((sock | 0) !== -1) {
+    Ordinal_WSOCK32_3(sock);                             // thunk → WSOCK32 #3 closesocket
   }
-  server.field_0x14.destroyList();                           // 0x445504..0x445507: lea ecx, [edi+0x14]; call sub_41f2c7
-  server.field_0x4.destroyList();                            // 0x44550c..0x44550f: lea ecx, [edi+0x4]; call sub_41f2c7
+  server.field_0x14.destroyList();
+  server.field_0x4.destroyList();
   return; // eax not set: original returns caller's stale eax (sub_41f2c7 returns "none")
 }
 
@@ -495,8 +491,8 @@ export function destroyTcpServer(server) {
 // (mov ax, [eax+0x28] with eax = this). The 16-bit value is returned here.
 /** Pre-increments and returns the server's 16-bit player id counter at +0x28. */
 export function nextServerPlayerId(server) {
-  server.field_0x28 = (server.field_0x28 + 1) & 0xffff;       // 0x44554c: inc word [eax+0x28]
-  return server.field_0x28 & 0xffff;                       // 0x445550..0x445557: mov ax, word [eax+0x28]; ret
+  server.field_0x28 = (server.field_0x28 + 1) & 0xffff;
+  return server.field_0x28 & 0xffff;
 }
 
 // Original: sub_445558 at 0x445558
@@ -505,42 +501,40 @@ export function nextServerPlayerId(server) {
 // Returns -1 if accept or sub_433af0 fails; otherwise the eax of the last call made.
 /** Accepts one connection, makes it non-blocking and appends a new connection item. */
 export function acceptServerConnection(server) {
-  const addrLen = localRef(0x10);                         // 0x445563: mov dword [ebp-0x4], 0x10 (addrlen)
+  const addrLen = localRef(0x10);
   const addr = zeroInit({}, 'SOCKADDR_IN');           // [ebp-0x14..ebp-0x5]: local SOCKADDR_IN
-  // 0x44556a..0x445577: push &[ebp-0x4]; push &[ebp-0x14]; push [this+0x0]; call sub_472c14 (thunk → WSOCK32 #1 accept)
+  // thunk → WSOCK32 #1 accept
   let retVal = Ordinal_WSOCK32_1(server.field_0x0, addr, addrLen);
-  const sock = retVal;                                      // 0x44557c: mov esi, eax
-  retVal = -1;                                             // 0x44557e: mov eax, 0xffffffff
-  if ((sock | 0) === (retVal | 0)) {                        // 0x445583..0x445585: cmp esi, eax; je 0x4455e0
-    return retVal;                                         // 0x4455e0..0x4455e5: ret
+  const sock = retVal;
+  retVal = -1;
+  if ((sock | 0) === (retVal | 0)) {
+    return retVal;
   }
-  retVal = setSocketNonBlocking(sock);                                // 0x445587..0x44558d: push esi; call sub_433af0; add esp, 4
-  if ((retVal | 0) === -1) {                               // 0x445590..0x445597: mov ecx, -1; cmp eax, ecx; je 0x4455e0
-    return retVal;                                         // 0x4455e0..0x4455e5: ret
+  retVal = setSocketNonBlocking(sock);
+  if ((retVal | 0) === -1) {
+    return retVal;
   }
-  // 0x445599..0x4455a0: push 0x1c; call sub_46a378 (operator new); add esp, 4
   retVal = new CRefItem_48d8d0();
-  let conn = retVal;                                        // 0x4455a3: mov ebx, eax
-  if (conn !== 0) {                                      // 0x4455a5..0x4455a7: test ebx, ebx; je 0x4455b6
-    retVal = conn.initRefItem48d8d0(sock, server);                 // 0x4455a9..0x4455af: push [ebp-0x18]; push esi; mov ecx, ebx; call sub_444d90
-    conn = retVal;                                          // 0x4455b4: mov ebx, eax
+  let conn = retVal;
+  if (conn !== 0) {
+    retVal = conn.initRefItem48d8d0(sock, server);
+    conn = retVal;
   }
-  if (conn === 0) {                                      // 0x4455b6..0x4455b8: test ebx, ebx; je 0x4455e6
-    // 0x4455e6..0x4455e7: push esi; call sub_472c80 (thunk → WSOCK32 #3 closesocket)
+  if (conn === 0) {
+    // thunk → WSOCK32 #3 closesocket
     // _abi.json returns_detail lists this exit (0x4455f1) as "none" (thunk result not modelled); closesocket's
     // stdcall result is what eax holds at the ret.
     retVal = Ordinal_WSOCK32_3(sock);
-    return retVal;                                         // 0x4455ec..0x4455f1: ret
+    return retVal;
   }
-  // 0x4455ba..0x4455c3: push ebx; push 8; ecx = [ebp-0x18] + 4; call sub_41f3e0
   retVal = server.field_0x4.insertItem(0x8, conn);
-  if ((retVal & 0xffff) === 0x1) {                         // 0x4455c8..0x4455cc: cmp ax, 1; je 0x4455e0
-    return retVal;                                         // 0x4455e0..0x4455e5: ret
+  if ((retVal & 0xffff) === 0x1) {
+    return retVal;
   }
-  if (conn !== 0) {                                      // 0x4455ce..0x4455d0: test ebx, ebx; je 0x4455da
-    retVal = conn.destroy(0x1);                    // 0x4455d2..0x4455d8: push 1; mov ecx, ebx; call [[ebx]] (deleting dtor)
+  if (conn !== 0) {
+    retVal = conn.destroy(0x1);
   }
-  return retVal;                                           // 0x4455da..0x4455df: ret
+  return retVal;
 }
 
 // Original: sub_4455f2 at 0x4455f2
@@ -548,10 +542,9 @@ export function acceptServerConnection(server) {
 // priority, runs the server loop sub_445613(s0), then ends the thread (sub_46cd58, _endthread). No return.
 /** Server thread entry: raises priority, runs the server loop, then ends the thread. */
 export function tcpServerThreadMain(server) {
-  // 0x4455f5: push 0x2 (nPriority, THREAD_PRIORITY_HIGHEST)
-  const thread = GetCurrentThread();                       // 0x4455f7: call [0x401ec0] (GetCurrentThread)
-  SetThreadPriority(thread, 0x2);                          // 0x4455fd..0x4455fe: push eax; call [0x401ec4] (SetThreadPriority)
-  runTcpServerLoop(server);                                       // 0x445604..0x445607: mov ecx, [ebp+0x8]; call sub_445613
-  crtEndThread();                                         // 0x44560c: call sub_46cd58 (_endthread)
+  const thread = GetCurrentThread();
+  SetThreadPriority(thread, 0x2);
+  runTcpServerLoop(server);
+  crtEndThread();
   return; // eax not set: original returns caller's stale eax (no return path: sub_46cd58 does not return)
 }

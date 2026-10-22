@@ -10,21 +10,21 @@ export class CRefItem_47cf20 extends CRefItem {
     // Original: sub_420ae0 at 0x420ae0
     // Deleting dtor (vtable 0x47cf20 slot +0). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flags.
     destroy(flags: any): any {
-            setClass(this, CRefItem_47cf20);        // 0x420aea: mov dword [ebx], 0x47cf20
-            this.destructRefItem();               // 0x420af0..0x420af2: mov ecx, ebx; call sub_417710
-            if ((flags & 0x1) !== 0) {       // 0x420af7..0x420afb: test byte [ebp+8], 1; je 0x420b06
-                crtOperatorDelete(this);           // 0x420afd..0x420b03: push ebx; call sub_46af0c (operator delete)
+            setClass(this, CRefItem_47cf20);
+            this.destructRefItem();
+            if ((flags & 0x1) !== 0) {
+                crtOperatorDelete(this);
             }
-        return this;                        // 0x420b06: mov eax, ebx
+        return this;
     }
 
     // Original: sub_420ab0 at 0x420ab0
     // Ctor. __thiscall (ecx = this), no stack slots (plain ret).
     /** Constructor (CRefItem_47cf20). */
     initRefItem47cf20(): any {
-        this.initRefItem(0);                // 0x420ab6..0x420aba: push 0; mov ecx, ebx; call sub_4176c0
-        this.timeStamp.clearValue();        // 0x420abf..0x420ac2: lea ecx, [ebx+0x10]; call sub_4208f0
-        setClass(this, CRefItem_47cf20);            // 0x420ac7: mov dword [ebx], 0x47cf20
-        return this;                        // 0x420acd: mov eax, ebx
+        this.initRefItem(0);
+        this.timeStamp.clearValue();
+        setClass(this, CRefItem_47cf20);
+        return this;
     }
 }

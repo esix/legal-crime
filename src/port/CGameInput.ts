@@ -51,7 +51,7 @@ export class CGameInput {
     // vtable 0x4764a0 slot +0x8. No register/stack inputs (ecx not read), plain `ret` (0x404ce6).
     /** Starts a read pass (packet: receive into buffer; file: open and seek); 1 if data. */
     beginRead(): any {
-      return 0;                               // 0x404ce3: xor eax, eax
+      return 0;
     }
 
     // Original: sub_404ce7 at 0x404ce7
@@ -66,7 +66,7 @@ export class CGameInput {
     // The `push eax` @0x404cf3 only reserves the local [ebp-0x4]; eax is not a param.
     /** Returns the world pointer (+0x4). */
     getWorld(): any {
-      return this.world;                 // 0x404cf7..0x404cfa: mov eax, [ebp-0x4]; mov eax, [eax+0x4]
+      return this.world;
     }
 
     // Original: sub_405220 at 0x405220
@@ -80,9 +80,9 @@ export class CGameInput {
     // ctor. __thiscall: ecx = this (read @0x404ca3), one stack slot s0 = CWorld* (ret 4 @0x404cb4). Returns this.
     /** Constructor (CGameInput). */
     initGameInput(gameWorld: any): any {
-      setClass(this, CGameInput);                 // 0x404ca5: mov dword [edx], 0x4764a0
-      this.world = gameWorld;                     // 0x404cab..0x404cae: mov eax, [ebp+0x8]; mov [edx+0x4], eax
-      return this;                             // 0x404cb1: mov eax, edx
+      setClass(this, CGameInput);
+      this.world = gameWorld;
+      return this;
     }
 
 

@@ -11,28 +11,25 @@ export class CNetMsg_491394 extends CNetMsgBase {
     // vtable 0x491394 slot +0x0. __thiscall (ecx = this, spilled [ebp-0x4] @0x46377b), 1 stack slot (ret 4): s0 = CWorld*.
     // Walks world list 1; returns 1 as soon as an object's vt+0x18c equals this->+0x8, else 0.
     isEpisodeEndMet(world: any): any {
-      // 0x46377e..0x463787: push 0; push 4; push 1; ecx = [ebp+0x8]; call sub_43aef0 (ret 4: pops only the 1).
       // The dwords 4 and 0 (pushed at 0x463780/0x46377e) stay on the stack as the args of [edx] (§7a stack-sharing).
-      const objList = world.getCategoryList(1);                      // 0x46378c: mov esi, eax
-      let unit: any = objList.seek(4, 0);               // 0x46378e..0x463794: mov ecx, esi; mov edx, [esi]; call [edx]; mov ebx, eax
-      if (unit === 0) {                                    // 0x463796..0x463798: test ebx, ebx; jne 0x4637a5
-        return 0;                                         // 0x46379a: xor eax, eax; ret 0x4
+      const objList = world.getCategoryList(1);
+      let unit: any = objList.seek(4, 0);
+      if (unit === 0) {
+        return 0;
       }
-      // 0x4637a5..0x4637a8: mov edi, [ebp-0x4]; add edi, 0x8 (edi = &this->+0x8)
       do {
-        // 0x4637ab..0x4637b7: ecx = ebx; call [[ebx]+0x18c]; cmp eax, [edi]; jne 0x4637c7
         if ((unit.getUnitType() | 0) === this.unitType) {
-          return 1;                                       // 0x4637b9: mov eax, 0x1; ret 0x4
+          return 1;
         }
-        unit = objList.seek(5, 0);                 // 0x4637c7..0x4637d1: push 0; push 5; ecx = esi; call [[esi]]; mov ebx, eax
-      } while (unit !== 0);                                // 0x4637d3..0x4637d5: test ebx, ebx; jne 0x4637ab
-      return 0;                                           // 0x4637d7: jmp 0x46379a (xor eax, eax)
+        unit = objList.seek(5, 0);
+      } while (unit !== 0);
+      return 0;
     }
 
     // Original: sub_4637e0 at 0x4637e0
     // vtable 0x491394 slot +0x4. ecx unread (Q1: vtable-slot target takes ecx), 1 stack slot never read (ret 4 @0x4637e9).
     isVictoryFor(player: any): any {
-      return 1;                                           // 0x4637e3: mov eax, 0x1
+      return 1;
     }
 
     // Original: sub_463750 at 0x463750
@@ -40,10 +37,10 @@ export class CNetMsg_491394 extends CNetMsgBase {
     // Returns this (0x46376e: mov eax, ecx — sub_4635b0 leaves ecx unchanged, disasm 0x4635b0..0x4635c3).
     /** Constructor (CNetMsg_491394). */
     initNetMsg491394(ownerPlayer: any, unitTypeId: any): any {
-      this.initNetMsgBase();                                    // 0x463755..0x463757: mov ecx, edx; call sub_4635b0 (CNetMsgBase ctor)
-      setClass(this, CNetMsg_491394);                             // 0x46375c: mov dword [edx], 0x491394
-      this.player = ownerPlayer;                                 // 0x463762..0x463765: mov eax, [ebp+0x8]; mov [edx+0x4], eax
-      this.unitType = unitTypeId | 0;                             // 0x463768..0x46376b: mov eax, [ebp+0xc]; mov [edx+0x8], eax
-      return this;                                        // 0x46376e: mov eax, ecx
+      this.initNetMsgBase();                                    // CNetMsgBase ctor
+      setClass(this, CNetMsg_491394);
+      this.player = ownerPlayer;
+      this.unitType = unitTypeId | 0;
+      return this;
     }
 }

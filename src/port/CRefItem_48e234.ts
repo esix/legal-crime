@@ -11,34 +11,33 @@ export class CRefItem_48e234 extends CRefItem {
     // Original: sub_45c590 at 0x45c590
     // Deleting dtor (vtable 0x48e234 slot +0). __thiscall (ecx = this), 1 stack slot (ret 0x4): s0 = flags.
     destroy(flags: any): any {
-            setClass(this, CRefItem_48e234);         // 0x45c59a: mov dword [ebx], 0x48e234
-            this.destructRefItem();                // 0x45c5a0..0x45c5a2: mov ecx, ebx; call sub_417710
-            if ((flags & 0x1) !== 0) {         // 0x45c5a7..0x45c5ab: test byte [ebp+0x8], 0x1; je 0x45c5b6
-                crtOperatorDelete(this);            // 0x45c5ad..0x45c5b3: push ebx; call sub_46af0c (operator delete); add esp, 0x4
+            setClass(this, CRefItem_48e234);
+            this.destructRefItem();
+            if ((flags & 0x1) !== 0) {
+                crtOperatorDelete(this);
             }
-        return this;                         // 0x45c5b6: mov eax, ebx; 0x45c5ba: ret 0x4
+        return this;
     }
 
     // Original: sub_45c2c0 at 0x45c2c0
     // Ctor. __thiscall (ecx = this), 1 stack slot (ret 0x4): s0 = CBuffer256* (deleted here).
     /** Constructor (CRefItem_48e234). */
     initRefItem48e234(packet: any): any {
-        this.initRefItem(0);                 // 0x45c2ca..0x45c2ce: push 0; mov ecx, ebx; call sub_4176c0 (CRefItem tag 0)
-        setClass(this, CRefItem_48e234);             // 0x45c2d3: mov dword [ebx], 0x48e234
-        // 0x45c2d9..0x45c2df: lea ecx, [ebx+0x8]; push ecx; mov ecx, esi; call sub_43f5f0
+        this.initRefItem(0);                 // CRefItem tag 0
+        setClass(this, CRefItem_48e234);
         // (&this+0x8 = the char[0x100] array itself, _conventions.md §12b)
         packet.readMsg0bText(this.nameText);
-        if (packet !== 0) {                    // 0x45c2e4..0x45c2e6: test esi, esi; je 0x45c2f0
-            packet.destroy(0x1);      // 0x45c2e8..0x45c2ee: push 0x1; mov ecx, esi; mov edx, [esi]; call [edx] (deleting dtor)
+        if (packet !== 0) {
+            packet.destroy(0x1);
         }
-        return this;                         // 0x45c2f0: mov eax, ebx; 0x45c2f5: ret 0x4
+        return this;
     }
 
     // Original: sub_45c5c0 at 0x45c5c0
     // Getter. __thiscall (ecx = this), plain `ret`. Returns &this+0x8 (the char[0x100] array itself, §12b).
     /** Returns the embedded name string at +0x8. */
     getName(): any {
-        return this.nameText;             // 0x45c5c7..0x45c5ca: mov eax, [ebp-0x4]; add eax, 0x8
+        return this.nameText;
     }
 }
 

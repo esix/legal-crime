@@ -12,17 +12,15 @@ export class CCommand_Id24 extends CCommand {
     // vtable slot +0x2c (Execute); thiscall (this, event), ret 4 (0x4287b5 / 0x4287e1). s0 is never read.
     // PseudoC renders it as fastcall with no stack argument; the asm `ret 0x4` gives one stack slot.
     onTimerEvent(eventCode: any): any {
-      // 0x42879a..0x4287a4: push dword [[ebx+0x18]] (int16 element, widened push; callee reads word);
-      //                     ecx = [ebx+8] (world); call [vt+4]
-      const object = this.world.getObjectById(this.targetIds[0]);   // 0x4287a7: esi = eax
-      if (!object) {                             // 0x4287a9..0x4287ab: test esi, esi; jne 0x4287b8
-        return 1;                             // 0x4287ad: mov eax, 1
+      // int16 element, widened push; callee reads word
+      const object = this.world.getObjectById(this.targetIds[0]);
+      if (!object) {
+        return 1;
       }
-      const player = this.getIssuingPlayer();  // 0x4287b8..0x4287bc: ecx = ebx; call [vt+0x78] (GetPlayer)
-      // 0x4287bf..0x4287c9: push eax (player); push dword [[ebx+0x1c]]; ecx = esi; call [vt+0x98]
+      const player = this.getIssuingPlayer();
       object.handleNotification(this.params[0], player);
-      this.finishCommand();                // 0x4287cf..0x4287d3: ecx = ebx; call [vt+0x88]
-      return 1;                               // 0x4287d9: mov eax, 1
+      this.finishCommand();
+      return 1;
     }
 
     // Original: sub_4287e4 at 0x4287e4
@@ -36,42 +34,42 @@ export class CCommand_Id24 extends CCommand {
     // vtable slot +0x50 (type id). No stack inputs; ecx (arg1) not read (Q1: vtable-slot target takes ecx).
     // Returns al only.
     getFactoryId(): any {
-      return 0x18;                            // 0x429953: mov al, 0x18
+      return 0x18;
     }
 
     // Original: sub_429960 at 0x429960
     // vtable slot +0x74 (deleting dtor); thiscall (this, flags), ret 4 (0x42998a).
     destroyCommand(flags: any): any {
-      if (this) {                             // 0x429966..0x429968: test ebx, ebx; je 0x429986
-        setClass(this, CCommand_Id24);              // 0x42996a: mov dword [ebx], 0x483af4
-        this.destructCommand();                     // 0x429970..0x429972: ecx = ebx; CCommand dtor
-        if (flags & 0x1) {                     // 0x429977..0x42997b: test byte [ebp+8], 1; je 0x429986
-          crtOperatorDelete(this);                   // 0x42997d..0x429983: push ebx; call sub_46af0c (operator delete); add esp, 4
+      if (this) {
+        setClass(this, CCommand_Id24);
+        this.destructCommand();                     // CCommand dtor
+        if (flags & 0x1) {
+          crtOperatorDelete(this);
         }
       }
-      return this;                            // 0x429986: mov eax, ebx
+      return this;
     }
 
     // Original: sub_428752 at 0x428752
     // ctor: thiscall (this, world, target, value), ret 0xc (0x428790).
     /** Constructor (CCommand_Id24). */
     initCommandId24(world: any, target: any, notifyCode: any): any {
-      this.initCommand(world);                 // 0x428758..0x42875d: push [ebp+8]; ecx = ebx; CCommand ctor(world)
-      setClass(this, CCommand_Id24);                // 0x428762: mov dword [ebx], 0x483af4
-      CCommand.prototype.allocArgLists.call(this, 0, 1, 1);              // 0x428768..0x428770: push 1; push 1; push 0; ecx = ebx (AllocBuffers n14=0, n18=1, n1c=1)
-      const id = target.getObjectId();      // 0x428775..0x42877a: ecx = [ebp+0xc]; call [vt+8] (GetId16, returns ax)
-      this.targetIds[0] = (id << 16) >> 16;  // 0x42877d..0x428780: mov word [[ebx+0x18]], ax (int16 element)
-      this.params[0] = (notifyCode << 16) >> 16; // 0x428783..0x42878a: movsx eax, word [ebp+0x10]; mov dword [[ebx+0x1c]], eax
-      return this;                            // 0x42878c: mov eax, ebx
+      this.initCommand(world);                 // CCommand ctor(world)
+      setClass(this, CCommand_Id24);
+      CCommand.prototype.allocArgLists.call(this, 0, 1, 1);              // AllocBuffers n14=0, n18=1, n1c=1
+      const id = target.getObjectId();      // GetId16, returns ax
+      this.targetIds[0] = (id << 16) >> 16;
+      this.params[0] = (notifyCode << 16) >> 16;
+      return this;
     }
 
     // Original: sub_430340 at 0x430340
     // factory default ctor (fastcall, ecx = this), plain `ret` (0x430359).
     /** Default constructor (CCommand_Id24). */
     initCommandId24Default(): any {
-      this.initCommand(0);                    // 0x430346..0x43034a: push 0; ecx = ebx; CCommand ctor(world = 0)
-      setClass(this, CCommand_Id24);                // 0x43034f: mov dword [ebx], 0x483af4
-      return this;                            // 0x430355: mov eax, ebx
+      this.initCommand(0);                    // CCommand ctor(world = 0)
+      setClass(this, CCommand_Id24);
+      return this;
     }
 }
 

@@ -44,49 +44,40 @@ export function stackFloatRef(frame, off) {
 // characters up to '}' / EOF / s3-1 chars into s2 (NUL-terminated). Returns 1 on success, 0 otherwise.
 /** Copies the braced text of a named section of an episode file into a buffer. */
 export function readEpisodeSection(sectionName, fileName, outBuffer, bufferSize) {
-    let nameOrCount = sectionName;                                                    // 0x468012: mov esi, [ebp+8]
-    // 0x468018..0x468025: push 0x49eee7 ("r"); push [ebp+0xc]; call 0x46af58 (fopen); add esp, 8
+    let nameOrCount = sectionName;
     const file = fopen(fileName, 0x49eee7);
-    if (file === 0) {                                                 // 0x46802a: test ebx, ebx; jne 0x468049
-        appendErrorLog(0x49eee9, 0x152);                                 // 0x46802e..0x468038: "Couldn't open episode file.", 0x152
-        return 0;                                                    // 0x468040: xor eax, eax
+    if (file === 0) {
+        appendErrorLog(0x49eee9, 0x152);                                 // "Couldn't open episode file.", 0x152
+        return 0;
     }
     const token = new Uint8Array(0x104);                           // [ebp-0x104]: token buffer (sub esp, 0x104 @0x468009)
     for (;;) {
-        // 0x468049..0x46805b: fscanf(ebx, 0x49ee37 " %s ", &[ebp-0x104]); add esp, 0xc
+        // fscanf(ebx, 0x49ee37 " %s ", &[ebp-0x104])
         // UNVERIFIED: original can overflow [ebp-0x104] here (unbounded %s, X8)
         fscanf(file, 0x49ee37, token);
-        // 0x46805e..0x468070: push esi; push &[ebp-0x104]; call 0x4691c0 (strcmp); test eax, eax; je 0x46807f
         if (strcmp(token, nameOrCount) === 0) break;
-        // 0x468072..0x46807d: push ebx; call 0x404b90 (feof); test eax, eax; je 0x468049
         if (feof(file) !== 0) break;
     }
-    // 0x46807f..0x46808a: push ebx; call 0x404b90 (feof); test eax, eax; jne 0x4680db
     if (feof(file) !== 0) {
-        fclose(file);                                             // 0x4680db..0x4680dc: push ebx; call 0x46ae64 (fclose)
-        return 0;                                                    // 0x4680e4: xor eax, eax
+        fclose(file);
+        return 0;
     }
-    fscanf(file, 0x49ef05);                                       // 0x46808c..0x468092: fscanf(ebx, 0x49ef05 " {")
-    nameOrCount = 0;                                                         // 0x468097: xor esi, esi (si = char count)
-    let ch = fgetc(file);                                     // 0x46809c..0x4680a5: push ebx; call 0x46cf88 (fgetc); [ebp-4] = eax
-    // 0x4680a8..0x4680bd: cmp eax, -1; je 0x4680bf; cmp eax, 0x7d; je 0x4680bf;
-    // movsx edx, word [ebp+0x14]; dec edx; cmp edx, esi; jg 0x4680ed (signed)
+    fscanf(file, 0x49ef05);                                       // fscanf(ebx, 0x49ef05 " {")
+    nameOrCount = 0;
+    let ch = fgetc(file);
     if (ch !== -1 && ch !== 0x7d && (lo16s(bufferSize) - 1) > nameOrCount) {
         for (;;) {
-            // 0x4680ed..0x4680f3: mov cl, byte [ebp-4]; movsx edx, si; mov byte [edx+edi], cl
             outBuffer[lo16s(nameOrCount)] = ch & 0xff;
-            nameOrCount = setLo16(nameOrCount, nameOrCount + 1);                             // 0x4680f6: inc si
-            ch = fgetc(file);                                 // 0x4680f8..0x468101: push ebx; call 0x46cf88 (fgetc); [ebp-4] = eax
-            if (ch === -1) break;                                 // 0x468104..0x46810b: cmp eax, -1; je 0x4680bf
-            if (ch === 0x7d) break;                               // 0x46810d..0x468110: cmp eax, 0x7d; je 0x4680bf
-            // 0x468112..0x46811c: movsx edx, word [ebp+0x14]; dec edx; movsx ecx, si; cmp edx, ecx; jg 0x4680ed
-            if (!((lo16s(bufferSize) - 1) > lo16s(nameOrCount))) break;              // 0x46811e: jmp 0x4680bf
+            nameOrCount = setLo16(nameOrCount, nameOrCount + 1);
+            ch = fgetc(file);
+            if (ch === -1) break;
+            if (ch === 0x7d) break;
+            if (!((lo16s(bufferSize) - 1) > lo16s(nameOrCount))) break;
         }
     }
-    // 0x4680bf..0x4680c2: movsx ecx, si; mov byte [ecx+edi], 0
     outBuffer[lo16s(nameOrCount)] = 0;
-    fclose(file);                                                 // 0x4680c6..0x4680c7: push ebx; call 0x46ae64 (fclose)
-    return 1;                                                        // 0x4680cf: mov eax, 1
+    fclose(file);
+    return 1;
 }
 
 // Original: sub_468120 at 0x468120
@@ -95,39 +86,34 @@ export function readEpisodeSection(sectionName, fileName, outBuffer, bufferSize)
 // Returns 1 on success, 0 otherwise.
 /** Reads the token following MAP in an episode file into a buffer. */
 export function readEpisodeMapName(fileName, outMapName, unused1) {
-    // 0x46812a..0x468137: push 0x49eee7 ("r"); push [ebp+8]; call 0x46af58 (fopen); add esp, 8
     const file = fopen(fileName, 0x49eee7);
-    if (file === 0) {                                                 // 0x46813c: test ebx, ebx; jne 0x468159
-        appendErrorLog(0x49eee9, 0x179);                                 // 0x468140..0x46814a: "Couldn't open episode file.", 0x179
-        return 0;                                                    // 0x468152: xor eax, eax
+    if (file === 0) {
+        appendErrorLog(0x49eee9, 0x179);                                 // "Couldn't open episode file.", 0x179
+        return 0;
     }
     const token = new Uint8Array(0x100);                           // [ebp-0x100]: token buffer (sub esp, 0x100 @0x468123)
     for (;;) {
-        // 0x468159..0x46816b: fscanf(ebx, 0x49ee37 " %s ", &[ebp-0x100]); add esp, 0xc
+        // fscanf(ebx, 0x49ee37 " %s ", &[ebp-0x100])
         // UNVERIFIED: original can overflow [ebp-0x100] here (unbounded %s, X8)
         fscanf(file, 0x49ee37, token);
-        // 0x46816e..0x468184: strcmp(&[ebp-0x100], 0x49ef08 "MAP"); test eax, eax; je 0x468193
+        // strcmp(&[ebp-0x100], 0x49ef08 "MAP")
         if (strcmp(token, 0x49ef08) === 0) break;
-        // 0x468186..0x468191: push ebx; call 0x404b90 (feof); test eax, eax; je 0x468159
         if (feof(file) !== 0) break;
     }
-    // 0x468193..0x46819e: push ebx; call 0x404b90 (feof); test eax, eax; jne 0x4681c1
     if (feof(file) !== 0) {
-        fclose(file);                                             // 0x4681c1..0x4681c2: push ebx; call 0x46ae64 (fclose)
-        return 0;                                                    // 0x4681ca: xor eax, eax
+        fclose(file);
+        return 0;
     }
-    // 0x4681a0..0x4681a9: push [ebp+0xc]; push 0x49ee37 (" %s "); push ebx; call 0x46a3a4 (fscanf)
     // UNVERIFIED: original can overflow the caller's buffer s1 here (unbounded %s, X8)
     fscanf(file, 0x49ee37, outMapName);
-    fclose(file);                                                 // 0x4681ae..0x4681af: push ebx; call 0x46ae64 (fclose); add esp, 0x10
-    return 1;                                                        // 0x4681b7: mov eax, 1
+    fclose(file);
+    return 1;
 }
 
 // Original: sub_468210 at 0x468210
 // Empty body (push ebp / mov ebp,esp / pop ebp / ret); no inputs read.
 /** Empty function; does nothing. */
 export function emptyProcedure() {
-    // 0x468214: ret
     return; // eax not set: original returns caller's stale eax
 }
 
@@ -136,9 +122,8 @@ export function emptyProcedure() {
 // _globals.json 0x49ef10 "mutable": false), otherwise returns s0 unchanged.
 /** Maps a printable character code through the 0x49ef10 table; others pass through. */
 export function translateCharCode(charCode) {
-    // 0x468376..0x46837e: cmp ecx, 0x7e; jg 0x468380; cmp ecx, 0x20; jge 0x468384 (signed)
     if (charCode > 0x7e || charCode < 0x20) {
-        return charCode;                                                  // 0x468380: mov eax, ecx
+        return charCode;
     }
-    return ro_i32(0x49ef10 + Math.imul(charCode, 4));                     // 0x468384: mov eax, [4*ecx + 0x49ef10]
+    return ro_i32(0x49ef10 + Math.imul(charCode, 4));
 }

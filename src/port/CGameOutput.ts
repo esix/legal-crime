@@ -15,7 +15,6 @@ export class CGameOutput {
     // vtable 0x47654c slot +0x14: empty, plain `ret`. No register/stack inputs; ecx (arg1) not read.
     /** Terminates the message, wraps it in a packet and sends it. */
     endWrite(): any {
-        // 0x405273..0x405274: pop ebp; ret
         return; // eax not set: original returns caller's stale eax
     }
 
@@ -23,7 +22,6 @@ export class CGameOutput {
     // vtable 0x47654c slot +0x8: empty, ret 4 (0x405279): one stack slot s0 = arg2, never read. ecx (arg1) not read.
     /** Writes an int8 value as a decimal text token. */
     writeInt8(value: any): any {
-        // 0x405278..0x405279: pop ebp; ret 0x4
         return; // eax not set: original returns caller's stale eax
     }
 
@@ -31,7 +29,6 @@ export class CGameOutput {
     // vtable 0x47654c slot +0xc: empty, ret 4 (0x405284): one stack slot s0 = arg2, never read. ecx (arg1) not read.
     /** Writes an int16 value as a decimal text token. */
     writeInt16(value: any): any {
-        // 0x405283..0x405284: pop ebp; ret 0x4
         return; // eax not set: original returns caller's stale eax
     }
 
@@ -39,7 +36,6 @@ export class CGameOutput {
     // vtable 0x47654c slot +0x10: empty, ret 4 (0x40528b): one stack slot s0 = arg2, never read. ecx (arg1) not read.
     /** Writes an int32 value as a decimal text token. */
     writeInt32(value: any): any {
-        // 0x40528a..0x40528b: pop ebp; ret 0x4
         return; // eax not set: original returns caller's stale eax
     }
 
@@ -47,7 +43,6 @@ export class CGameOutput {
     // vtable 0x47654c slot +0x4: empty, ret 4 (0x405294): one stack slot s0 = arg2, never read. ecx (arg1) not read.
     /** Writes a length-prefixed string at the cursor. */
     writeString(text: any): any {
-        // 0x405293..0x405294: pop ebp; ret 0x4
         return; // eax not set: original returns caller's stale eax
     }
 
@@ -55,7 +50,6 @@ export class CGameOutput {
     // vtable 0x47654c slot +0x0: empty, plain `ret`. No register/stack inputs; ecx (arg1) not read.
     /** Resets the output buffer write cursor for a new message. */
     beginWrite(): any {
-        // 0x4052b3..0x4052b4: pop ebp; ret
         return; // eax not set: original returns caller's stale eax
     }
 
@@ -64,8 +58,8 @@ export class CGameOutput {
     // (eax = [ebp-4] loaded @0x40529e, not overwritten before ret).
     /** Constructor (CGameOutput). */
     initGameOutput(): any {
-        setClass(this, CGameOutput);                           // 0x40529e..0x4052a1: mov eax,[ebp-4]; mov dword [eax], 0x47654c
-        return this;                                       // eax = this
+        setClass(this, CGameOutput);
+        return this;
     }
 
 

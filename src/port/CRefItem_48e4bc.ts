@@ -15,12 +15,12 @@ export class CRefItem_48e4bc extends CRefItem {
     // Original: sub_45f980 at 0x45f980
     // Deleting dtor (vtable 0x48e4bc slot +0). __thiscall (ecx = this), 1 stack slot (ret 0x4): s0 = flags.
     destroy(flags: any): any {
-            setClass(this, CRefItem_48e4bc);                         // 0x45f98a: mov dword [ebx], 0x48e4bc
-            this.destructRefItem();                                // 0x45f990..0x45f992: mov ecx, ebx; call sub_417710
-            if ((flags & 0x1) !== 0) {                         // 0x45f997..0x45f99b: test byte [ebp+0x8], 0x1; je 0x45f9a6
-                crtOperatorDelete(this);                            // 0x45f99d..0x45f9a3: push ebx; call sub_46af0c (operator delete); add esp, 0x4
+            setClass(this, CRefItem_48e4bc);
+            this.destructRefItem();
+            if ((flags & 0x1) !== 0) {
+                crtOperatorDelete(this);
             }
-        return this;                                         // 0x45f9a6: mov eax, ebx; 0x45f9aa: ret 0x4
+        return this;
     }
 
     // Original: sub_45f5a0 at 0x45f5a0
@@ -30,82 +30,66 @@ export class CRefItem_48e4bc extends CRefItem {
     // +0x108[i]. Returns this.
     /** Constructor (CRefItem_48e4bc). */
     initRefItem48e4bc(srcText: any, hdc: any, msgId: any): any {
-        this.initRefItem(0x1);                               // 0x45f5ab..0x45f5af: push 0x1; mov ecx, esi; call sub_4176c0 (CRefItem tag 1)
-        setClass(this, CRefItem_48e4bc);                             // 0x45f5b4: mov dword [esi], 0x48e4bc
-        const textLen = strlen(srcText);                      // 0x45f5ba..0x45f5c2: push [ebp+0x8]; call strlen; mov [ebp-0x28], eax (add esp, 4 @0x45f5e8)
-        let lineEnd: any = -1;                                    // 0x45f5c5: mov dword [ebp-0x24], 0xffffffff
-        let maxWidth: any = 0x209;                                 // 0x45f5cc: mov dword [ebp-0x20], 0x209
-        this.messageId = msgId | 0;                           // 0x45f5d3..0x45f5d6: mov ecx, [ebp+0x10]; mov [esi+0x134], ecx
+        this.initRefItem(0x1);                               // CRefItem tag 1
+        setClass(this, CRefItem_48e4bc);
+        const textLen = strlen(srcText);                      // add esp, 4 @0x45f5e8
+        let lineEnd: any = -1;
+        let maxWidth: any = 0x209;
+        this.messageId = msgId | 0;
         // [ebp-0x18..ebp-0x11]: SIZE written by GetTextExtentPoint32A (cx at [ebp-0x18])
         const extent = zeroInit({}, 'W32_SIZE');
         // +0x108 is int32[10] per the instructions: this loop zeroes the 10 dwords +0x108..+0x12c (0x45f5dc..0x45f5f4:
         // lea ebx,[esi+0x108]; lea edi,[esi+0x130]; ... ja), 0x45f666 / 0x45f66b / 0x45f6e0 index it by
         // the line count +0x130 (always < 10 here: 0x45f629, 0x45f6bb), and sub_436df0 indexes it too.
         // _layouts.json: +0x108 int32[10] (zeroInit creates the Int32Array).
-        // 0x45f5dc..0x45f5e2: lea ebx, [esi+0x108]; lea edi, [esi+0x130]
         let off: any = 0x108;
         const endOff = 0x130;
         do {
-            this.lineOffsets[(off - 0x108) >> 2] = 0;        // 0x45f5eb..0x45f5ed: xor ecx, ecx; mov [ebx], ecx
-            off = (off + 0x4) | 0;                          // 0x45f5ef: add ebx, 0x4
-        } while (endOff > off);                            // 0x45f5f2..0x45f5f4: cmp edi, ebx; ja 0x45f5eb (unsigned; both offsets small)
-        // 0x45f5f6..0x45f5fd: push [ebp+0x8]; lea eax, [esi+0x8]; push eax; call strcpy (add esp, 8 @0x45f626)
+            this.lineOffsets[(off - 0x108) >> 2] = 0;
+            off = (off + 0x4) | 0;
+        } while (endOff > off);                            // unsigned; both offsets small
+        // add esp, 8 @0x45f626
         // UNVERIFIED (X8): original can overflow text (+0x8) (char[0x100]) here; no length check.
         strcpy(this.text, srcText);
-        const font = G.data_477994.getFont(0x1);    // 0x45f602..0x45f60a: push 0x1; mov ecx, [0x477994]; call sub_41ab73
-        const oldFont = SelectObject(hdc, font);          // 0x45f60f..0x45f619: push eax; push [ebp+0xc]; call [0x401f70] SelectObject; mov [ebp-0x1c], eax
-        const eax = 0;                                      // 0x45f61c: xor eax, eax
-        this.lineCount = eax;                              // 0x45f61e..0x45f624: lea ecx, [esi+0x130]; mov [ecx], eax
-        // 0x45f629..0x45f632: cmp eax, 0xa; jge 0x45f634; cmp dword [ebp-0x28], -0x1; jg 0x45f64b (signed)
+        const font = G.data_477994.getFont(0x1);
+        const oldFont = SelectObject(hdc, font);
+        const eax = 0;
+        this.lineCount = eax;
         if (!(eax >= 0xa) && (textLen | 0) > -1) {
-            // 0x45f64b..0x45f657: [ebp-0x8] = [ebp-0xc] = &this->lineCount (+0x130); [ebp-0x4] = &this->lineOffsets (+0x108)
             for (;;) {
-                // 0x45f65a..0x45f666: mov ecx, [ebp-0x24]; inc ecx; mov eax, [lineCount (+0x130)]; mov [ebx+4*eax], ecx
                 const lineStart = (lineEnd + 1) | 0;
                 this.lineOffsets[this.lineCount] = lineStart;
-                // 0x45f669..0x45f67d: mov ecx, [esi+4*ecx+0x108]; add ecx, esi; add ecx, 0x8; push ecx; call strlen; mov edi, eax
                 let lineLen: any = strlen(this.text.subarray(this.lineOffsets[this.lineCount]));
-                const initWidth = 0x258;                        // 0x45f67f: mov ecx, 0x258
-                extent.field_0x0 = initWidth;                   // 0x45f684: mov [ebp-0x18], ecx
-                let firstPass: any = 0x1;                           // 0x45f687: mov dword [ebp-0x10], 0x1
-                // 0x45f691..0x45f699: cmp ecx, [ebp-0x20]; jle 0x45f69b; cmp edi, 0x1; jg 0x45f6ce (signed)
+                const initWidth = 0x258;
+                extent.field_0x0 = initWidth;
+                let firstPass: any = 0x1;
                 if (!(initWidth <= maxWidth) && (lineLen | 0) > 0x1) {
                     for (;;) {
-                        // 0x45f6ce..0x45f6d2: cmp dword [ebp-0x10], 0x0; jne 0x45f6f0
                         if (firstPass === 0) {
                             for (;;) {
-                                lineLen = (lineLen - 1) | 0;        // 0x45f6d4: dec edi
-                                if (lineLen <= 0xf) break;      // 0x45f6d5..0x45f6d8: cmp edi, 0xf; jle 0x45f6f0 (signed)
-                                // 0x45f6da..0x45f6ee: mov ecx, [esi+0x130]; mov ecx, [esi+4*ecx+0x108]; add ecx, esi;
-                                // cmp byte [ecx+edi+0x8], 0x20; jne 0x45f6d4
+                                lineLen = (lineLen - 1) | 0;
+                                if (lineLen <= 0xf) break;
                                 if (this.text[(this.lineOffsets[this.lineCount] + lineLen) | 0] === 0x20) break;
                             }
                         }
-                        // 0x45f6f0..0x45f70a: lea ecx, [ebp-0x18]; push ecx; push edi; mov ecx, [ebp-0xc]; mov ecx, [ecx];
-                        // mov ecx, [esi+4*ecx+0x108]; add ecx, esi; add ecx, 0x8; push ecx; push [ebp+0xc];
-                        // call [0x401f74] GetTextExtentPoint32A
                         GetTextExtentPoint32A(hdc, this.text.subarray(this.lineOffsets[this.lineCount]), lineLen, extent);
-                        firstPass = 0;                         // 0x45f710: mov dword [ebp-0x10], 0x0
-                        // 0x45f717..0x45f71d: mov ecx, [ebp-0x18]; cmp ecx, [ebp-0x20]; jle 0x45f69b (signed)
+                        firstPass = 0;
                         if (extent.field_0x0 <= maxWidth) break;
-                        // 0x45f723..0x45f728: cmp edi, 0x1; jg 0x45f6ce; jmp 0x45f69b (signed)
                         if (!((lineLen | 0) > 0x1)) break;
                     }
                 }
-                // 0x45f69b..0x45f6a8: mov edx, [lineOffsets (+0x108) + 4*lineCount (+0x130)]; add edx, edi; mov [ebp-0x24], edx
                 const breakPos = (this.lineOffsets[this.lineCount] + lineLen) | 0;
                 lineEnd = breakPos;
-                // 0x45f6ab: mov byte [edx+esi+0x8], 0x0
                 // UNVERIFIED: with a text longer than 0xff bytes (see strcpy above) this writes past text (+0x8); ported literally.
                 this.text[breakPos] = 0;
-                this.lineCount = (this.lineCount + 1) | 0; // 0x45f6b0: inc dword [ecx]
-                const lines = this.lineCount;              // 0x45f6b2: mov ecx, [ecx]
-                maxWidth = 0x1f5;                             // 0x45f6b4: mov dword [ebp-0x20], 0x1f5
-                if (lines >= 0xa) break;                    // 0x45f6bb..0x45f6be: cmp ecx, 0xa; jge 0x45f634 (signed)
-                if (!(breakPos < (textLen | 0))) break;           // 0x45f6c4..0x45f6c9: cmp edx, [ebp-0x28]; jl 0x45f65a; jmp 0x45f634 (signed)
+                this.lineCount = (this.lineCount + 1) | 0;
+                const lines = this.lineCount;
+                maxWidth = 0x1f5;
+                if (lines >= 0xa) break;
+                if (!(breakPos < (textLen | 0))) break;
             }
         }
-        SelectObject(hdc, oldFont);                           // 0x45f634..0x45f63a: push [ebp-0x1c]; push [ebp+0xc]; call [0x401f70] SelectObject
-        return this;                                         // 0x45f640: mov eax, esi; 0x45f648: ret 0xc
+        SelectObject(hdc, oldFont);
+        return this;
     }
 }

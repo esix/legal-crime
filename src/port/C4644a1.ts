@@ -47,7 +47,7 @@ export class C4644a1 {
     // The `push eax` @0x41f183 only reserves the local [ebp-0x4].
     /** Returns the selected scenario index (+0x10). */
     getSelectedScenario(): any {
-      return this.selectedScenario;                            // 0x41f187..0x41f18a: eax = [ebp-0x4]; mov eax, [eax+0x10]
+      return this.selectedScenario;
     }
 
     // Original: sub_4644a1 at 0x4644a1
@@ -58,146 +58,112 @@ export class C4644a1 {
     // files 0x491638[i] through sub_468006 (keys SCENARIONAME / STORYTEXT / OBJECTIVETEXT) and sub_468120.
     /** Constructor: builds map list and scroll bar, and loads scenario texts from episode files once. */
     initScenarioScreen(): any {
-      crtChkstk();                                       // 0x4644a4..0x4644a9: mov eax, 0x1028; call sub_46ca33 (stack probe)
-      this.mapList.initMapList();                    // 0x4644b7..0x4644c0: ecx = this+0x14; call sub_448336 (CMapList ctor)
-      this.scrollBar.initTextWidget2();                    // 0x4644c5..0x4644ce: ecx = this+0x28; call sub_406996 (CTextWidget2 ctor)
-      if (G.data_49169c === 0) {                          // 0x4644d3..0x4644db: cmp word [0x49169c], 0x0; jne 0x464743
+      crtChkstk();
+      this.mapList.initMapList();                    // CMapList ctor
+      this.scrollBar.initTextWidget2();                    // CTextWidget2 ctor
+      if (G.data_49169c === 0) {
         // [ebp-0x1024] char[0x1000] stack buffer (0x1024 - 0x24); raw byte buffer.
         // UNVERIFIED: stack-uninitialised in the original; every use below first writes byte 0 and lets the callee fill it.
         const buf = new Uint8Array(0x1000);
-        // 0x4644e1: [ebp-0x18] = 0x4e3a74 (= &G.data_4e3a2c[0].field_0x48); kept here as the record index ebx / 0x4c.
-        let fileNamePtr: any = 0x491638;                            // 0x4644e8: [ebp-0x14] = 0x491638 (image char*[21] file names)
-        let recOff: any = 0;                                      // 0x4644ef: xor ebx, ebx (byte offset of the record, stride 0x4c)
+        // kept here as the record index ebx / 0x4c.
+        let fileNamePtr: any = 0x491638;                            // image char*[21] file names
+        let recOff: any = 0;                                      // byte offset of the record, stride 0x4c
         do {
           const rec = G.data_4e3a2c[(recOff / 0x4c) | 0];    // record at 0x4e3a2c + ebx; [ebp-0x18] = &rec.field_0x48
-          buf[0] = 0;                                     // 0x4644f1: mov byte [ebp-0x1024], 0x0
-          // 0x4644f8..0x464513: push 0x1000; push buf; push dword [[ebp-0x14]]; push 0x49169e ("SCENARIONAME");
-          //                     call sub_468006; add esp, 0x10
+          buf[0] = 0;
           readEpisodeSection(0x49169e, ro_u32(fileNamePtr), buf, 0x1000);
-          if (buf[0] !== 0) {                             // 0x464516..0x46451d: cmp byte [ebp-0x1024], 0x0; jne 0x464817
-            // 0x464817..0x464823: push buf; call sub_469274 (strlen); add esp, 4; inc eax
-            // 0x464827..0x464828: push eax; call sub_46a378 (operator new)
+          if (buf[0] !== 0) {
             const nameBuf = new Uint8Array((strlen(buf) + 1) | 0);  // operator new(strlen+1) @0x464828: raw buffer
-            rec.field_0x0 = nameBuf;                       // 0x46482d..0x464830: ecx = [ebp-0x18]; mov [ecx-0x48], eax
-            strcpy(nameBuf, buf);                      // 0x464833..0x46483b: push buf; push eax; call sub_469210 (strcpy)
-            // 0x464840..0x464843: add esp, 0xc; jmp 0x46452d
+            rec.field_0x0 = nameBuf;
+            strcpy(nameBuf, buf);
           } else {
-            rec.field_0x0 = 0x4916ab;                     // 0x464523..0x464526: eax = [ebp-0x18]; mov dword [eax-0x48], 0x4916ab ("")
+            rec.field_0x0 = 0x4916ab;
           }
-          // 0x46452d: xor esi, esi (byte offset into rec.buttonSurface (+0x4))
+          // byte offset into rec.buttonSurface (+0x4)
           let slotOff: any = 0;
           do {
-            // 0x46452f..0x464534: push 0x100; call sub_46a378 (operator new)
             const storyLine = new Uint8Array(0x100);          // operator new(0x100) @0x464534: raw buffer
-            rec.field_0x4[slotOff >> 2] = storyLine;              // 0x464539..0x46453d: mov [ebx+esi+0x4e3a30], eax
-            storyLine[0] = 0;                                 // 0x464543..0x464545: xor ecx, ecx; mov byte [eax], cl
-            slotOff = (slotOff + 4) | 0;                          // 0x464547: add esi, 0x4
-          } while (ult(slotOff, 0x38));                       // 0x46454d..0x464554: cmp esi, 0x38; jb 0x46452f (unsigned)
-          buf[0] = 0;                                     // 0x464556: mov byte [ebp-0x1024], cl (0)
-          // 0x46455c..0x464572: push 0x1000; push buf; push dword [[ebp-0x14]]; push 0x4916ac ("STORYTEXT"); call sub_468006
+            rec.field_0x4[slotOff >> 2] = storyLine;
+            storyLine[0] = 0;
+            slotOff = (slotOff + 4) | 0;
+          } while (ult(slotOff, 0x38));
+          buf[0] = 0;
           readEpisodeSection(0x4916ac, ro_u32(fileNamePtr), buf, 0x1000);
-          let textPos: any = 0;                                    // 0x464577: xor edi, edi (offset into buf)
-          // 0x464579..0x464588: esi = [ebp-0x18] - 0x44 (= &rec.buttonSurface (+0x4)[0]); [ebp-0x20] = esi;
-          //                     [ebp-0x10] = esi + 0x38 (= &rec.buttonSurface (+0x4)[14], one past the end). Kept as indices.
+          let textPos: any = 0;                                    // offset into buf
           let line: any = 0;                                  // index into rec.buttonSurface (+0x4)
           const lineCount = 14;                              // [ebp-0x10] as an index (0x38 / 4)
           do {
-            // 0x46458e..0x46459b: ecx = buf + edi; push ecx; push dword [esi]; call sub_464460; add edi, eax
             textPos = (textPos + copyTextLine(rec.field_0x4[line], buf.subarray(textPos))) | 0;
-            // 0x4645a5..0x4645af: cmp byte [ebp+edi-0x1024], 0xa; jne 0x4645b0; inc edi
             // UNVERIFIED: if edi reaches 0x1000 the original reads past the end of the stack buffer here.
             if (buf[textPos] === 0xa) {
               textPos = (textPos + 1) | 0;
             }
-            line = line + 1;                            // 0x4645b0: add esi, 0x4
-          } while (lineCount > line);                       // 0x4645b3..0x4645b8: cmp [ebp-0x10], esi; ja 0x46458e (unsigned)
-          // 0x4645ba..0x4645bd: edi = [ebp-0x18] - 0x44 (= &rec.buttonSurface (+0x4)[0])
-          slotOff = 0;                                        // 0x4645c0: xor esi, esi
+            line = line + 1;
+          } while (lineCount > line);
+          slotOff = 0;
           do {
-            // 0x4645c2..0x4645cf: ecx = [ebx+esi+0x4e3a30]; cmp byte [ecx], 0x0; jne 0x4645eb
             if (cbyte(rec.field_0x4[slotOff >> 2], 0) === 0) {
-              // 0x4645d1..0x4645da: ecx = esi + edi; push dword [ecx]; [ebp-0xc] = ecx; call sub_46af0c (operator delete)
               crtOperatorDelete(rec.field_0x4[slotOff >> 2]);
-              rec.field_0x4[slotOff >> 2] = 0;                // 0x4645df..0x4645e2: ecx = [ebp-0xc]; mov dword [ecx], 0x0
+              rec.field_0x4[slotOff >> 2] = 0;
             }
-            slotOff = (slotOff + 4) | 0;                          // 0x4645eb: add esi, 0x4
-          } while (ult(slotOff, 0x38));                       // 0x4645ee..0x4645f1: cmp esi, 0x38; jb 0x4645c2 (unsigned)
-          slotOff = 0;                                        // 0x4645f3: xor esi, esi (byte offset into rec.field_0x3c)
+            slotOff = (slotOff + 4) | 0;
+          } while (ult(slotOff, 0x38));
+          slotOff = 0;                                        // byte offset into rec.field_0x3c
           do {
-            // 0x4645f5..0x4645fa: push 0x100; call sub_46a378 (operator new)
             const objLine = new Uint8Array(0x100);          // operator new(0x100) @0x4645fa: raw buffer
-            rec.field_0x3c[slotOff >> 2] = objLine;             // 0x4645ff..0x464603: mov [ebx+esi+0x4e3a68], eax
-            objLine[0] = 0;                                 // 0x464609..0x46460b: xor ecx, ecx; mov byte [eax], cl
-            slotOff = (slotOff + 4) | 0;                          // 0x46460d: add esi, 0x4
-          } while (ult(slotOff, 0xc));                        // 0x464613..0x464616: cmp esi, 0xc; jb 0x4645f5 (unsigned)
-          buf[0] = 0;                                     // 0x464618: mov byte [ebp-0x1024], cl (0)
-          // 0x46461e..0x464634: push 0x1000; push buf; push dword [[ebp-0x14]]; push 0x4916b6 ("OBJECTIVETEXT"); call sub_468006
+            rec.field_0x3c[slotOff >> 2] = objLine;
+            objLine[0] = 0;
+            slotOff = (slotOff + 4) | 0;
+          } while (ult(slotOff, 0xc));
+          buf[0] = 0;
           readEpisodeSection(0x4916b6, ro_u32(fileNamePtr), buf, 0x1000);
-          // 0x464639..0x46464b: push buf; edx = [ebp-0x18]; push dword [edx-0xc] (rec.field_0x3c[0]); call sub_464460;
-          //                     mov edi, eax; add esp, 0x18 (pops the sub_468006 and sub_464460 slots)
+          // pops the sub_468006 and sub_464460 slots
           textPos = copyTextLine(rec.field_0x3c[0], buf);
-          // 0x464650..0x46465a: cmp byte [ebp+edi-0x1024], 0xa; jne 0x46465b; inc edi
           if (buf[textPos] === 0xa) {
             textPos = (textPos + 1) | 0;
           }
-          // 0x46465b..0x46466c: ecx = buf + edi; push ecx; push dword [[ebp-0x18]-0x8] (rec.field_0x3c[1]); call sub_464460
-          textPos = (textPos + copyTextLine(rec.field_0x3c[1], buf.subarray(textPos))) | 0;   // 0x464671: add edi, eax
-          // 0x464676..0x464680: cmp byte [ebp+edi-0x1024], 0xa; jne 0x464681; inc edi
+          textPos = (textPos + copyTextLine(rec.field_0x3c[1], buf.subarray(textPos))) | 0;
           if (buf[textPos] === 0xa) {
             textPos = (textPos + 1) | 0;
           }
-          // 0x464681..0x46468f: lea ecx, [ebp+edi-0x1024]; push ecx; push dword [[ebp-0x18]-0x4] (rec.field_0x3c[2]);
-          //                     call sub_464460 (result unused)
           copyTextLine(rec.field_0x3c[2], buf.subarray(textPos));
-          // 0x464694..0x46469a: [ebp-0x1c] = [ebp-0x18] - 0xc (= &rec.field_0x3c[0])
-          slotOff = 0;                                        // 0x46469d: xor esi, esi
+          slotOff = 0;
           do {
-            // 0x4646a2..0x4646af: ecx = [ebx+esi+0x4e3a68]; cmp byte [ecx], 0x0; jne 0x4646cc
             if (cbyte(rec.field_0x3c[slotOff >> 2], 0) === 0) {
-              // 0x4646b1..0x4646bb: ecx = esi + [ebp-0x1c]; push dword [ecx]; [ebp-0x8] = ecx; call sub_46af0c (operator delete)
               crtOperatorDelete(rec.field_0x3c[slotOff >> 2]);
-              rec.field_0x3c[slotOff >> 2] = 0;               // 0x4646c0..0x4646c3: ecx = [ebp-0x8]; mov dword [ecx], 0x0
+              rec.field_0x3c[slotOff >> 2] = 0;
             }
-            slotOff = (slotOff + 4) | 0;                          // 0x4646cc..0x4646d1: mov ecx, 0x4; add esi, ecx
-          } while (ult(slotOff, 0xc));                        // 0x4646d3..0x4646d6: cmp esi, 0xc; jb 0x4646a2 (unsigned)
-          buf[0] = 0;                                     // 0x4646d8: mov byte [ebp-0x1024], 0x0
-          // 0x4646df..0x4646f0: push 0x1000; push buf; push dword [[ebp-0x14]]; call sub_468120
+            slotOff = (slotOff + 4) | 0;
+          } while (ult(slotOff, 0xc));
+          buf[0] = 0;
           // (3 slots, cleaned by the add esp, 0x18 @0x46472b; _abi.json sub_468120 params s0..s2)
           readEpisodeMapName(ro_u32(fileNamePtr), buf, 0x1000);
-          // 0x4646f5..0x464704: push buf; call sub_469274 (strlen); add esp, 4; inc eax
-          // 0x464705..0x464706: push eax; call sub_46a378 (operator new)
           const mapName = new Uint8Array((strlen(buf) + 1) | 0);  // operator new(strlen+1) @0x464706: raw buffer
-          rec.field_0x48 = mapName;                        // 0x46470b..0x46470e: ecx = [ebp-0x18]; mov [ecx], eax
-          strcpy(mapName, buf);                        // 0x464710..0x464718: push buf; push eax; call sub_469210 (strcpy)
-          // 0x46471d..0x464722: add dword [ebp-0x18], 0x4c (next record; implicit in rec = table[ebx / 0x4c])
-          fileNamePtr = (fileNamePtr + 4) | 0;                      // 0x464725: add dword [ebp-0x14], 0x4
-          recOff = (recOff + 0x4c) | 0;                         // 0x464729: add ebx, eax (0x4c)
-        } while (ult(recOff, 0x63c));                        // 0x46472e..0x464734: cmp ebx, 0x63c; jb 0x4644f1 (unsigned)
-        G.data_49169c = 1;                                // 0x46473a: mov word [0x49169c], 0x1
+          rec.field_0x48 = mapName;
+          strcpy(mapName, buf);
+          // next record; implicit in rec = table[ebx / 0x4c]
+          fileNamePtr = (fileNamePtr + 4) | 0;
+          recOff = (recOff + 0x4c) | 0;
+        } while (ult(recOff, 0x63c));
+        G.data_49169c = 1;
       }
-      // 0x464743..0x464745: xor eax, eax; ecx = [ebp-0x1028]
-      this.backgroundSurface = 0;                             // 0x46474b: mov [ecx], eax
-      this.buttonSurface = 0;                             // 0x46474d: mov [ecx+0x4], eax
-      this.palette = 0;                             // 0x464750: mov [ecx+0x8], eax
-      this.hoveredButton = -1;                            // 0x464753: mov dword [ecx+0xc], 0xffffffff
-      this.unknown24 = 0;                            // 0x46475a: mov [ecx+0x24], eax
-      // 0x46475d..0x46476a: ecx = [0x477994]; call sub_414b40; ecx = eax; call sub_414eb0
+      this.backgroundSurface = 0;
+      this.buttonSurface = 0;
+      this.palette = 0;
+      this.hoveredButton = -1;
+      this.unknown24 = 0;
       const episode = G.data_477994.getConfig().getCurrentEpisode();
-      this.selectedScenario = episode | 0;                    // 0x46476f..0x464775: ecx = [ebp-0x1028]; mov [ecx+0x10], eax
-      const bar = this.scrollBar;                  // 0x46477a..0x46477d: ecx += 0x28; mov [ebp-0x4], ecx
-      bar.setMaxValue(0);                               // 0x464778..0x464780: push 0x0; call sub_418f40 (max)
-      bar.setValue(0);                               // 0x464785..0x46478a: push 0x0; ecx = [ebp-0x4]; call sub_418f60 (value)
-      bar.setStep(7);                               // 0x46478f..0x464794: push 0x7; call sub_418f80 (step)
-      bar.setVertical(1);                               // 0x464799..0x46479e: push 0x1; call sub_418fa0 (orientation)
-      // 0x4647a3..0x4647bc: push 0x1; push 0x19c; push 0x2d1; push 0xd3; push 0x2bd; call sub_406d24
+      this.selectedScenario = episode | 0;
+      const bar = this.scrollBar;
+      bar.setMaxValue(0);
+      bar.setValue(0);
+      bar.setStep(7);
+      bar.setVertical(1);
       bar.setBarRect(0x2bd, 0xd3, 0x2d1, 0x19c, 1);
-      // 0x4647c1..0x4647d2: push 0xe6; push 0x74; push 0xd2; push 0x60; call sub_406db0
       bar.setThumbSrcRect(0x60, 0xd2, 0x74, 0xe6);
-      // 0x4647d7..0x4647ea: push 0x14; push 0xe6; push 0x4c; push 0xd2; push 0x38; call sub_406e32
       bar.setDecButtonSrcRects(0x38, 0xd2, 0x4c, 0xe6, 0x14);
-      // 0x4647ef..0x464805: push 0x14; push 0xe6; push 0x88; push 0xd2; push 0x74; call sub_406ed0
       bar.setIncButtonSrcRects(0x74, 0xd2, 0x88, 0xe6, 0x14);
-      return this;                                    // 0x46480a: mov eax, [ebp-0x1028]
+      return this;
     }
 
     // Original: sub_464848 at 0x464848
@@ -206,29 +172,28 @@ export class C4644a1 {
     // primary surface first), then destroys the embedded scroll bar and map list.
     /** Releases surfaces and palette, then destroys the scroll bar and map list. */
     destroyScenarioScreen(): any {
-      // 0x46484f..0x46485a: ecx = [0x477994]; call sub_407800; mov esi, eax (primary surface)
       const primarySurf = G.data_477994.getPrimarySurface();
-      G.data_477994.setFocusedWidget(0);                       // 0x46485c..0x464864: push 0x0; ecx = [0x477994]; call sub_4072c0
-      let surf: any = this.backgroundSurface;                            // 0x464869: mov ecx, [ebx]
-      if (surf !== 0) {                                    // 0x46486b..0x46486d: test ecx, ecx; je 0x46487b
-        surf.release();                             // 0x46486f..0x464872: push ecx; call [[ecx]+0x8] (Release)
-        this.backgroundSurface = 0;                                // 0x464875: mov dword [ebx], 0x0
+      G.data_477994.setFocusedWidget(0);
+      let surf: any = this.backgroundSurface;
+      if (surf !== 0) {
+        surf.release();
+        this.backgroundSurface = 0;
       }
-      surf = this.buttonSurface;                                // 0x46487b: mov ecx, [ebx+0x4]
-      if (surf !== 0) {                                    // 0x46487e..0x464880: test ecx, ecx; je 0x46488f
-        surf.release();                             // 0x464882..0x464885: push ecx; call [[ecx]+0x8] (Release)
-        this.buttonSurface = 0;                                // 0x464888: mov dword [ebx+0x4], 0x0
+      surf = this.buttonSurface;
+      if (surf !== 0) {
+        surf.release();
+        this.buttonSurface = 0;
       }
-      if (this.palette !== 0) {                          // 0x46488f..0x464893: cmp dword [ebx+0x8], 0x0; je 0x4648b1
-        if (primarySurf !== 0) {                                  // 0x464895..0x464897: test esi, esi; je 0x4648a1
-          primarySurf.setPalette(0);                       // 0x464899..0x46489e: push 0x0; push esi; call [[esi]+0x7c] (SetPalette)
+      if (this.palette !== 0) {
+        if (primarySurf !== 0) {
+          primarySurf.setPalette(0);
         }
-        const curPal = this.palette;                        // 0x4648a1: mov eax, [ebx+0x8]
-        curPal.release();                             // 0x4648a4..0x4648a7: push eax; call [[eax]+0x8] (Release)
-        this.palette = 0;                                // 0x4648aa: mov dword [ebx+0x8], 0x0
+        const curPal = this.palette;
+        curPal.release();
+        this.palette = 0;
       }
-      this.scrollBar.destructSlider();                         // 0x4648b1..0x4648b4: lea ecx, [ebx+0x28]; call sub_406a34 (CTextWidget2 dtor)
-      this.mapList.clearMaps();                         // 0x4648b9..0x4648bc: lea ecx, [ebx+0x14]; call sub_448350 (CMapList dtor)
+      this.scrollBar.destructSlider();                         // CTextWidget2 dtor
+      this.mapList.clearMaps();                         // CMapList dtor
       return; // eax not set: original returns caller's stale eax (sub_448350 is `returns: none` in _abi.json)
     }
 
@@ -238,16 +203,16 @@ export class C4644a1 {
     // Returns 1 on success, 0 on failure.
     /** Fills the map list, attaches the button surface to the scroll bar, loads bitmaps; returns 1/0. */
     openScenarioScreen(unused1: any): any {
-      G.data_477994.getPrimarySurface();                          // 0x4648cb..0x4648d1: ecx = [0x477994]; call sub_407800 (result unused)
-      let res: any = this.mapList.scanMapFiles();               // 0x4648d6..0x4648d9: lea ecx, [ebx+0x14]; call sub_4483d4
-      if (res === 0) {                                    // 0x4648de..0x4648e0: test eax, eax; jne 0x4648fb
-        // 0x4648e2..0x4648f1: push 0x1e0; push 0x4916c4 ("Scenarion map list loading failed!"); call sub_437280; add esp, 8
+      G.data_477994.getPrimarySurface();
+      let res: any = this.mapList.scanMapFiles();
+      if (res === 0) {
+        // "Scenarion map list loading failed!"
         appendErrorLog(0x4916c4, 0x1e0);
-        return 0;                                         // 0x4648f4: xor eax, eax
+        return 0;
       }
-      this.scrollBar.setSourceSurface(this.buttonSurface);          // 0x4648fb..0x464901: push [ebx+0x4]; lea ecx, [ebx+0x28]; call sub_406f74
-      res = this.loadScenarioSurfaces();                              // 0x464906..0x464908: ecx = ebx; call sub_464996
-      // 0x46490d..0x464912: cmp eax, 0x1; sbb eax, eax; inc eax → 0 if eax == 0, else 1
+      this.scrollBar.setSourceSurface(this.buttonSurface);
+      res = this.loadScenarioSurfaces();
+      // inc eax → 0 if eax == 0, else 1
       return ult(res, 1) ? 0 : 1;
     }
 
@@ -257,25 +222,24 @@ export class C4644a1 {
     // item exists, else sub_426930(item) when s0 != 0, or sub_426950(item) (the item's name buffer) when s0 == 0.
     /** Returns the selected map's display text or name, or "Panic" if nothing is selected. */
     getSelectedMapText(wantDisplayText: any): any {
-      const maps = this.mapList;                     // 0x464925..0x46492b: ecx = this+0x14; mov [ebp-0x4], ecx
-      let item: any = maps.iterateMaps(1);                     // 0x464923..0x464933: push 0x1; call sub_448393 (first); mov ebx, eax
-      if (item !== 0) {                                    // 0x464935..0x464937: test ebx, ebx; je 0x464961
-        if (item.isSelected() === 0) {                      // 0x464939..0x464942: ecx = ebx; call sub_426910; test eax, eax; jne 0x464961
+      const maps = this.mapList;
+      let item: any = maps.iterateMaps(1);
+      if (item !== 0) {
+        if (item.isSelected() === 0) {
           for (;;) {
-            item = maps.iterateMaps(0);                     // 0x464947..0x464950: push 0x0; ecx = esi; call sub_448393 (next); mov ebx, eax
-            if (item === 0) break;                         // 0x464952..0x464954: test ebx, ebx; je 0x464961
-            // 0x464956..0x46495f: ecx = ebx; call sub_426910; test eax, eax; je 0x464947
+            item = maps.iterateMaps(0);
+            if (item === 0) break;
             if (item.isSelected() !== 0) break;
           }
         }
       }
-      if (item === 0) {                                    // 0x464961..0x464963: test ebx, ebx; jne 0x464972
-        return 0x4916e7;                                  // 0x464965: mov eax, 0x4916e7 ("Panic")
+      if (item === 0) {
+        return 0x4916e7;
       }
-      if (wantDisplayText !== 0) {                                     // 0x464972..0x464976: cmp dword [ebp+0x8], 0x0; je 0x464987
-        return item.getDisplayText();                           // 0x464978..0x46497a: ecx = ebx; call sub_426930
+      if (wantDisplayText !== 0) {
+        return item.getDisplayText();
       }
-      return item.getMapName();                             // 0x464987..0x464989: ecx = ebx; call sub_426950
+      return item.getMapName();
     }
 
     // Original: sub_464996 at 0x464996
@@ -286,57 +250,53 @@ export class C4644a1 {
     /** Applies the palette and loads ScenDisp/ScenDiBu bitmaps into surfaces; returns 1 or 0. */
     loadScenarioSurfaces(): any {
       const dib1 = new CDib();                // [ebp-0x1c] stack CDib (decision X2 for stack-local structs)
-      dib1.initDib();                                 // 0x4649a0..0x4649a3: lea ecx, [ebp-0x1c]; call sub_407d50 (CDib ctor)
+      dib1.initDib();                                 // CDib ctor
       const dib2 = new CDib();                // [ebp-0x14] stack CDib (decision X2 for stack-local structs)
-      dib2.initDib();                                 // 0x4649a8..0x4649ab: lea ecx, [ebp-0x14]; call sub_407d50 (CDib ctor)
-      const primarySurf = G.data_477994.getPrimarySurface();            // 0x4649b0..0x4649bb: ecx = [0x477994]; call sub_407800; mov [ebp-0xc], eax
-      const directDraw = G.data_477994.getDirectDraw();            // 0x4649be..0x4649c9: ecx = [0x477994]; call sub_407820; mov [ebp-0x4], eax
-      const curPal = this.palette;                          // 0x4649cc: mov eax, [ebx+0x8]
-      if (curPal !== 0) {                                    // 0x4649cf..0x4649d1: test eax, eax; je 0x464a59
-        primarySurf.setPalette(curPal);                   // 0x4649d7..0x4649e0: push eax; push [ebp-0xc]; call [[ecx]+0x7c] (SetPalette)
-        // 0x4649e3..0x4649f0: push 0x408; call sub_46a378 (operator new); add esp, 4; mov esi, eax
+      dib2.initDib();                                 // CDib ctor
+      const primarySurf = G.data_477994.getPrimarySurface();
+      const directDraw = G.data_477994.getDirectDraw();
+      const curPal = this.palette;
+      if (curPal !== 0) {
+        primarySurf.setPalette(curPal);
         // Heap LOGPALETTE: W32_LOGPALETTE (palVersion +0x0, palNumEntries +0x2, PALETTEENTRY[256] +0x4).
         // The 4 bytes 0x404..0x407 of the 0x408-byte block have no SDK field and are never accessed here.
         const logPal = zeroInit(crtOperatorNew(0x408), 'W32_LOGPALETTE');
-        if (logPal === 0) {                                  // 0x4649f2..0x4649f4: test esi, esi; jne 0x464a0e
-          dib2.destructDib();                             // 0x4649f6..0x4649f9: lea ecx, [ebp-0x14]; call sub_407d73 (CDib dtor)
-          dib1.destructDib();                             // 0x4649fe..0x464a01: lea ecx, [ebp-0x1c]; call sub_407d73 (CDib dtor)
-          return 0;                                       // 0x464a06: xor eax, eax
+        if (logPal === 0) {
+          dib2.destructDib();                             // CDib dtor
+          dib1.destructDib();                             // CDib dtor
+          return 0;
         }
-        logPal.field_0x0 = 0x300;                            // 0x464a0e: mov word [esi], 0x300 (palVersion)
-        logPal.field_0x2 = 0x100;                            // 0x464a13: mov word [esi+0x2], 0x100 (palNumEntries)
-        const palObj = this.palette;                      // 0x464a26: mov ecx, [ebx+0x8]
-        // 0x464a19..0x464a2c: lea ecx, [esi+0x4]; push ecx; push 0x100; push 0; push 0; push pal; call [[pal]+0x10] (GetEntries)
+        logPal.field_0x0 = 0x300;
+        logPal.field_0x2 = 0x100;
+        const palObj = this.palette;
         // lpEntries = &esi->palPalEntry[0] (§12b: element 0 of the PALETTEENTRY array at +0x4).
         palObj.getEntries(0, 0, 0x100, elemPtr(logPal.field_0x4, 0, 4));
-        const hPal = CreatePalette(logPal);                 // 0x464a2f..0x464a36: push esi; call [0x401f50] CreatePalette; mov [ebp-0x8], eax
-        crtOperatorDelete(logPal);                                  // 0x464a39..0x464a3a: push esi; call sub_46af0c (operator delete)
-        GetNearestPaletteIndex(hPal, 0x24a374f);         // 0x464a3f..0x464a47: push 0x24a374f; push [ebp-0x8]; call [0x401f54] (result unused)
-        DeleteObject(hPal);                              // 0x464a4d..0x464a50: push [ebp-0x8]; call [0x401f5c] DeleteObject
-        // 0x464a56: add esp, 0x4 (pops the sub_46af0c argument)
+        const hPal = CreatePalette(logPal);
+        crtOperatorDelete(logPal);
+        GetNearestPaletteIndex(hPal, 0x24a374f);
+        DeleteObject(hPal);
+        // pops the sub_46af0c argument
       }
-      // 0x464a59..0x464a6a: push 0; push 0; push 0x4916ed ("Pics\ScenDisp.bmp"); push [ebp-0x4]; call sub_407830; add esp, 0x10.
+      // add esp, 0x10.
       // The caller pushes 4 slots (sub_407830 reads only the first two); all pushed values are passed.
       let surf: any = ddLoadBitmap(directDraw, 0x4916ed, 0, 0);
-      this.backgroundSurface = surf;                              // 0x464a6d: mov [ebx], eax
-      if (surf !== 0) {                                  // 0x464a6f..0x464a71: test eax, eax; je 0x464ab4
-        // 0x464a73..0x464a84: push 0; push 0; push 0x4916ff ("Pics\ScenDiBu.bmp"); push [ebp-0x4]; call sub_407830; add esp, 0x10
+      this.backgroundSurface = surf;
+      if (surf !== 0) {
         surf = ddLoadBitmap(directDraw, 0x4916ff, 0, 0);
-        this.buttonSurface = surf;                            // 0x464a87: mov [ebx+0x4], eax
-        if (surf !== 0) {                                // 0x464a8a..0x464a8c: test eax, eax; je 0x464ab4
-          ddSetColorKey(surf, -1);                          // 0x464a8e..0x464a91: push -0x1; push eax; call sub_407ce7
-          dib2.destructDib();                             // 0x464a96..0x464a99: lea ecx, [ebp-0x14]; call sub_407d73 (CDib dtor)
-          dib1.destructDib();                             // 0x464a9e..0x464aa1: lea ecx, [ebp-0x1c]; call sub_407d73 (CDib dtor)
-          // 0x464aa6: add esp, 0x8 (pops the sub_407ce7 arguments)
-          return 1;                                       // 0x464aa9: mov eax, 0x1
+        this.buttonSurface = surf;
+        if (surf !== 0) {
+          ddSetColorKey(surf, -1);
+          dib2.destructDib();                             // CDib dtor
+          dib1.destructDib();                             // CDib dtor
+          // pops the sub_407ce7 arguments
+          return 1;
         }
       }
-      // 0x464ab4..0x464abb: push 0; push 0x491711 ("Couldn't load surface"); call sub_437280
+      // "Couldn't load surface"
       appendErrorLog(0x491711, 0);
-      dib2.destructDib();                                 // 0x464ac0..0x464ac3: lea ecx, [ebp-0x14]; call sub_407d73 (CDib dtor)
-      dib1.destructDib();                                 // 0x464ac8..0x464acb: lea ecx, [ebp-0x1c]; call sub_407d73 (CDib dtor)
-      // 0x464ad0: add esp, 0x8
-      return 0;                                           // 0x464ad3: xor eax, eax
+      dib2.destructDib();                                 // CDib dtor
+      dib1.destructDib();                                 // CDib dtor
+      return 0;
     }
 
     // Original: sub_464ae0 at 0x464ae0
@@ -347,154 +307,123 @@ export class C4644a1 {
     // and objective lines, and finally its +0x48 text, each inside its own GetDC/ReleaseDC pair.
     /** Draws the scenario screen: background, buttons, scroll bar and selected scenario's texts. */
     drawScenarioScreen(): any {
-      // 0x464aec..0x464af7: ecx = [0x477994]; call sub_41ab62; mov [ebp-0x14], eax (back-buffer surface)
       const backBuffer = G.data_477994.getBackBuffer();
-      const maps = this.mapList;                    // 0x464afa..0x464b00: ecx = this+0x14; mov [ebp-0xc], ecx
-      if ((maps.getMapCount() | 0) > 0xd) {                // 0x464b03..0x464b0b: call sub_4269b0; cmp eax, 0xd; jle 0x464b3e (signed)
-        const ebx = (maps.getMapCount() - 0xd) | 0;        // 0x464b0d..0x464b15: ecx = [ebp-0xc]; call sub_4269b0; lea ebx, [eax-0xd]
-        const bar = this.scrollBar;                  // 0x464b19..0x464b1f: ecx = this+0x28; mov [ebp-0x8], ecx
-        bar.setMaxValue(ebx);                           // 0x464b18..0x464b22: push ebx; call sub_418f40 (max)
-        // 0x464b27..0x464b31: ecx = [ebp-0x8]; call sub_419060; cmp eax, ebx; jle 0x464b58 (signed)
+      const maps = this.mapList;
+      if ((maps.getMapCount() | 0) > 0xd) {
+        const ebx = (maps.getMapCount() - 0xd) | 0;
+        const bar = this.scrollBar;
+        bar.setMaxValue(ebx);
         if ((bar.getValue() | 0) > ebx) {
-          bar.setValue(ebx);                         // 0x464b33..0x464b37: push ebx; ecx = [ebp-0x8]; call sub_418f60 (value)
+          bar.setValue(ebx);
         }
-        // 0x464b3c: jmp 0x464b58
       } else {
-        const bar2 = this.scrollBar;                  // 0x464b40..0x464b46: ecx = this+0x28; mov [ebp-0x4], ecx
-        bar2.setValue(0);                             // 0x464b3e..0x464b49: push 0x0; call sub_418f60 (value)
-        bar2.setMaxValue(0);                             // 0x464b4e..0x464b53: push 0x0; ecx = [ebp-0x4]; call sub_418f40 (max)
+        const bar2 = this.scrollBar;
+        bar2.setValue(0);
+        bar2.setMaxValue(0);
       }
-      this.scrollBar.autoRepeatPressedButton();                      // 0x464b58..0x464b5e: ecx = this+0x28; call sub_407228
+      this.scrollBar.autoRepeatPressedButton();
       // [ebp-0x24] RECT: +0x0 left [ebp-0x24], +0x4 top [ebp-0x20], +0x8 right [ebp-0x1c], +0xc bottom [ebp-0x18]
       const blitRect = zeroInit({}, 'W32_RECT');            // stack-local SDK struct
-      let eax: any = 0;                                        // 0x464b63: xor eax, eax
-      blitRect.field_0x0 = 0;                               // 0x464b65: mov [ebp-0x24], eax
-      blitRect.field_0x4 = 0;                               // 0x464b68: mov [ebp-0x20], eax
-      blitRect.field_0x8 = 0x320;                           // 0x464b6b: mov dword [ebp-0x1c], 0x320
-      blitRect.field_0xc = 0x258;                           // 0x464b72: mov dword [ebp-0x18], 0x258
-      if (backBuffer === 0) {                                 // 0x464b79..0x464b7c: cmp [ebp-0x14], eax(0); je 0x464e2e
-        return eax;                                       // 0x464e2e: eax = 0
+      let eax: any = 0;
+      blitRect.field_0x0 = 0;
+      blitRect.field_0x4 = 0;
+      blitRect.field_0x8 = 0x320;
+      blitRect.field_0xc = 0x258;
+      if (backBuffer === 0) {
+        return eax;
       }
-      eax = this;                                       // 0x464b82: mov eax, [ebp-0x28]
-      if (eax.backgroundSurface === 0) {                          // 0x464b85..0x464b88: cmp dword [eax], 0x0; je 0x464e2e
-        return eax;                                       // 0x464e2e: eax = this
+      eax = this;
+      if (eax.backgroundSurface === 0) {
+        return eax;
       }
-      if (eax.buttonSurface === 0) {                          // 0x464b8e..0x464b92: cmp dword [eax+0x4], 0x0; je 0x464e2e
-        return eax;                                       // 0x464e2e: eax = this
+      if (eax.buttonSurface === 0) {
+        return eax;
       }
       let ebx: any;
       for (;;) {
-        // 0x464b98..0x464baf: push 0; push &rect; push dword [this]; push 0; push 0; push [ebp-0x14];
-        //                     call [[ebp-0x14]+0x1c] (BltFast)
-        ebx = backBuffer.bltFast(0, 0, this.backgroundSurface, blitRect, 0);   // 0x464bb2: mov ebx, eax
-        if (ebx === 0) break;                             // 0x464bb4..0x464bb6: test ebx, ebx; je 0x464bd3
-        // 0x464bb8..0x464bbe: cmp ebx, 0x887601c2 (DDERR_SURFACELOST); jne 0x464e35
+        ebx = backBuffer.bltFast(0, 0, this.backgroundSurface, blitRect, 0);
+        if (ebx === 0) break;
         if ((ebx | 0) === (0x887601c2 | 0)) {
-          ebx = restoreAppSurfaces();                             // 0x464bc4..0x464bc9: call sub_419290; mov ebx, eax
-          if (ebx !== 0) break;                           // 0x464bcb..0x464bcd: test ebx, ebx; je 0x464e35 (else fall to 0x464bd3)
+          ebx = restoreAppSurfaces();
+          if (ebx !== 0) break;                           // else fall to 0x464bd3
         }
-        // 0x464e35..0x464e41: cmp ebx, 0x8876021c (DDERR_WASSTILLDRAWING); je 0x464b98; jmp 0x464bd3
         if ((ebx | 0) !== (0x8876021c | 0)) break;
       }
-      // 0x464bd3
-      blitRect.field_0x0 = 0;                               // 0x464bd3..0x464bd5: xor eax, eax; mov [ebp-0x24], eax
-      blitRect.field_0x4 = 0xa8;                            // 0x464bd8: mov dword [ebp-0x20], 0xa8
-      blitRect.field_0x8 = 0xc8;                            // 0x464bdf..0x464be4: mov ecx, 0xc8; mov [ebp-0x1c], ecx
-      blitRect.field_0xc = 0xd2;                            // 0x464be7: mov dword [ebp-0x18], 0xd2
-      ebx = this;                                       // 0x464bf4: mov ebx, [ebp-0x28]
-      // 0x464bee..0x464c0e: push 0x11; push &rect; push dword [ebx+0x4]; push dword [0x49145c]; push dword [0x491458];
-      //                     push [ebp-0x14]; esi = [ebp-0x14]; edi = [esi]; call [edi+0x1c] (BltFast; result unused)
+      blitRect.field_0x0 = 0;
+      blitRect.field_0x4 = 0xa8;
+      blitRect.field_0x8 = 0xc8;
+      blitRect.field_0xc = 0xd2;
+      ebx = this;
+      // BltFast; result unused
       backBuffer.bltFast(ro_i32(0x491458), ro_i32(0x49145c), ebx.buttonSurface, blitRect, 0x11);
-      eax = ebx.hoveredButton;                                // 0x464c11: mov eax, [ebx+0xc]
-      if (eax === 0) {                                    // 0x464c14..0x464c16: test eax, eax; je 0x464c1f
-        blitRect.field_0x0 = 0;                             // 0x464c1f..0x464c21: xor eax, eax; mov [ebp-0x24], eax
-        blitRect.field_0x4 = 0;                             // 0x464c24: mov [ebp-0x20], eax
-        blitRect.field_0x8 = 0xc8;                          // 0x464c27: mov dword [ebp-0x1c], 0xc8
-        blitRect.field_0xc = 0x2a;                          // 0x464c2e: mov dword [ebp-0x18], 0x2a
-        // 0x464c35..0x464c5b: push 0x11; push &rect; eax = [ebp-0x28]; push dword [eax+0x4]; eax = [eax+0xc]; shl eax, 4;
-        //                     push dword [eax+0x49145c]; push dword [eax+0x491458]; push [ebp-0x14]; call [[ebp-0x14]+0x1c]
+      eax = ebx.hoveredButton;
+      if (eax === 0) {
+        blitRect.field_0x0 = 0;
+        blitRect.field_0x4 = 0;
+        blitRect.field_0x8 = 0xc8;
+        blitRect.field_0xc = 0x2a;
         const off_c = this.hoveredButton << 4;
         backBuffer.bltFast(ro_i32(0x491458 + off_c), ro_i32(0x49145c + off_c), this.buttonSurface, blitRect, 0x11);
-        // 0x464c5e: jmp 0x464c9d
-      } else if (eax === 1) {                             // 0x464c18..0x464c1b: cmp eax, 0x1; je 0x464c60 (else jmp 0x464c9d)
-        blitRect.field_0x0 = 0;                             // 0x464c60: mov dword [ebp-0x24], 0x0
-        blitRect.field_0x4 = 0x54;                          // 0x464c67: mov dword [ebp-0x20], 0x54
-        blitRect.field_0x8 = 0xc8;                          // 0x464c6e: mov dword [ebp-0x1c], 0xc8
-        blitRect.field_0xc = 0x7e;                          // 0x464c75: mov dword [ebp-0x18], 0x7e
-        // 0x464c7c..0x464c9a: push 0x11; push &rect; push dword [ebx+0x4]; eax = [ebx+0xc]; shl eax, 4;
-        //                     push dword [eax+0x49145c]; push dword [eax+0x491458]; push esi; call [[esi]+0x1c] (BltFast)
+      } else if (eax === 1) {                             // else jmp 0x464c9d
+        blitRect.field_0x0 = 0;
+        blitRect.field_0x4 = 0x54;
+        blitRect.field_0x8 = 0xc8;
+        blitRect.field_0xc = 0x7e;
         const off_c = ebx.field_0xc << 4;
         backBuffer.bltFast(ro_i32(0x491458 + off_c), ro_i32(0x49145c + off_c), ebx.field_0x4, blitRect, 0x11);
       }
-      // 0x464c9d
-      blitRect.field_0x0 = 0x2de;                           // 0x464c9d: mov dword [ebp-0x24], 0x2de
-      blitRect.field_0x4 = 0x19c;                           // 0x464ca4: mov dword [ebp-0x20], 0x19c
-      blitRect.field_0x8 = 0x303;                           // 0x464cab: mov dword [ebp-0x1c], 0x303
-      blitRect.field_0xc = 0x1a3;                           // 0x464cb2: mov dword [ebp-0x18], 0x1a3
-      eax = this;                                       // 0x464cb9: mov eax, [ebp-0x28]
-      if ((eax.selectedScenario | 0) > 0) {                     // 0x464cbc..0x464cc1: xor ecx, ecx; cmp [eax+0x10], ecx; jle 0x464cfd (signed)
-        // 0x464cc3..0x464cc5: esi = this+0x10 (re-read per pass as [esi])
-        let stepY: any = 0;                                    // 0x464cc8: mov ebx, ecx (0)
+      blitRect.field_0x0 = 0x2de;
+      blitRect.field_0x4 = 0x19c;
+      blitRect.field_0x8 = 0x303;
+      blitRect.field_0xc = 0x1a3;
+      eax = this;
+      if ((eax.selectedScenario | 0) > 0) {
+        // re-read per pass as [esi]
+        let stepY: any = 0;
         let stepEnd: any;
         do {
-          // 0x464cca..0x464cea: push 0x10; push &rect; push dword [this]; ecx = 0x195 - ebx; push ecx; push 0x2de;
-          //                     push [ebp-0x14]; call [[ebp-0x14]+0x1c] (BltFast; result unused)
+          // BltFast; result unused
           backBuffer.bltFast(0x2de, (0x195 - stepY) | 0, this.backgroundSurface, blitRect, 0x10);
-          stepY = (stepY + 7) | 0;                        // 0x464ced..0x464cf2: mov ecx, 0x7; add ebx, ecx
-          stepEnd = Math.imul(eax.selectedScenario, 7);             // 0x464cf4..0x464cf6: ecx = [esi]; imul ecx, ecx, 0x7
-        } while (stepEnd > stepY);                            // 0x464cf9..0x464cfb: cmp ecx, ebx; jg 0x464cca (signed)
+          stepY = (stepY + 7) | 0;
+          stepEnd = Math.imul(eax.selectedScenario, 7);
+        } while (stepEnd > stepY);
       }
-      // 0x464cfd
       // [ebp-0x10] HDC: stack garbage until GetDC fills it; read only on the eax == 0 (DD_OK) paths after the GetDC calls
       // at 0x464d09 / 0x464de9, where IDirectDrawSurface::GetDC has stored the HDC, so the initial value is never observed.
       const hdc = localRef(0);
-      // 0x464cfd..0x464d09: lea eax, [ebp-0x10]; push eax; push [ebp-0x14]; call [[ebp-0x14]+0x44] (GetDC)
       eax = backBuffer.getDC(hdc);
-      if (eax === 0) {                                    // 0x464d0c..0x464d0e: test eax, eax; jne 0x464ddd
-        // 0x464d14..0x464d3c: push 0x2; push 0x68; push 0x2bc; push 0x46; push 0x19a; edx = [this+0x10] * 0x4c;
-        //                     push dword [edx+0x4e3a2c] (record name); push [ebp-0x10]; ecx = [0x477994]; call sub_41a648
+      if (eax === 0) {
         drawShadowedTextAligned(hdc.get(), G.data_4e3a2c[this.selectedScenario].field_0x0, 0x19a, 0x46, 0x2bc, 0x68, 2);
-        // 0x464d41..0x464d44: esi = this+0x10 (re-read per pass as [esi])
-        let lineOff: any = 0;                                    // 0x464d47: xor ebx, ebx (byte offset into the record's +0x4 array)
-        let textY: any = 0x6d;                                   // 0x464d49: mov edi, 0x6d (y)
+        // re-read per pass as [esi]
+        let lineOff: any = 0;                                    // byte offset into the record's +0x4 array
+        let textY: any = 0x6d;
         do {
-          // 0x464d4e..0x464d55: ecx = [esi] * 0x4c + ebx; mov ecx, [ecx+0x4e3a30]
           const storyLine = G.data_4e3a2c[this.selectedScenario].field_0x4[lineOff >> 2];
-          if (storyLine !== 0) {                              // 0x464d5b..0x464d5d: test ecx, ecx; je 0x464d7d
-            // 0x464d5f..0x464d78: push 0; push 3; push 0x20d; push edi; push 0xb7; push ecx; push [ebp-0x10];
-            //                     ecx = [0x477994]; call sub_41a648
+          if (storyLine !== 0) {
             drawShadowedTextAligned(hdc.get(), storyLine, 0xb7, textY, 0x20d, 3, 0);
           }
-          lineOff = (lineOff + 4) | 0;                        // 0x464d7d: add ebx, 0x4
-          textY = (textY + 0xf) | 0;                          // 0x464d80: add edi, 0xf
-        } while (ult(lineOff, 0x38));                       // 0x464d83..0x464d86: cmp ebx, 0x38; jb 0x464d4e (unsigned)
-        // 0x464d88..0x464d8b: esi = this+0x10
-        lineOff = 0;                                        // 0x464d8e: xor ebx, ebx (byte offset into the record's +0x3c array)
-        textY = 0x165;                                      // 0x464d90: mov edi, 0x165 (y)
+          lineOff = (lineOff + 4) | 0;
+          textY = (textY + 0xf) | 0;
+        } while (ult(lineOff, 0x38));
+        lineOff = 0;                                        // byte offset into the record's +0x3c array
+        textY = 0x165;
         do {
-          // 0x464d95..0x464d9c: ecx = [esi] * 0x4c + ebx; mov ecx, [ecx+0x4e3a68]
           const objLine = G.data_4e3a2c[this.selectedScenario].field_0x3c[lineOff >> 2];
-          if (objLine !== 0) {                              // 0x464da2..0x464da4: test ecx, ecx; je 0x464dc4
-            // 0x464da6..0x464dbf: push 0; push 3; push 0x20d; push edi; push 0xb7; push ecx; push [ebp-0x10];
-            //                     ecx = [0x477994]; call sub_41a648
+          if (objLine !== 0) {
             drawShadowedTextAligned(hdc.get(), objLine, 0xb7, textY, 0x20d, 3, 0);
           }
-          lineOff = (lineOff + 4) | 0;                        // 0x464dc4: add ebx, 0x4
-          textY = (textY + 0xf) | 0;                          // 0x464dc7: add edi, 0xf
-        } while (ult(lineOff, 0xc));                        // 0x464dca..0x464dcd: cmp ebx, 0xc; jb 0x464d95 (unsigned)
-        // 0x464dcf..0x464dda: push [ebp-0x10]; push [ebp-0x14]; call [[ebp-0x14]+0x68] (ReleaseDC; result unused)
+          lineOff = (lineOff + 4) | 0;
+          textY = (textY + 0xf) | 0;
+        } while (ult(lineOff, 0xc));
+        // ReleaseDC; result unused
         backBuffer.releaseDC(hdc.get());
       }
-      // 0x464ddd..0x464de9: lea eax, [ebp-0x10]; push eax; push [ebp-0x14]; call [[ebp-0x14]+0x44] (GetDC)
       eax = backBuffer.getDC(hdc);
-      if (eax !== 0) {                                    // 0x464dec..0x464dee: test eax, eax; jne 0x464e2e
-        return eax;                                       // 0x464e2e: eax = GetDC result
+      if (eax !== 0) {
+        return eax;
       }
-      // 0x464df0..0x464e1b: push 0; push 2; push 0x20d; push 0x1a5; push 0xb3; eax = [this+0x10] * 0x4c;
-      //                     push dword [eax+0x4e3a74] (record +0x48); push [ebp-0x10]; ecx = [0x477994]; call sub_41a648
       drawShadowedTextAligned(hdc.get(), G.data_4e3a2c[this.selectedScenario].field_0x48, 0xb3, 0x1a5, 0x20d, 2, 0);
-      // 0x464e20..0x464e2b: push [ebp-0x10]; push [ebp-0x14]; call [[ebp-0x14]+0x68] (ReleaseDC)
-      return backBuffer.releaseDC(hdc.get());   // 0x464e2e: eax = ReleaseDC result
+      return backBuffer.releaseDC(hdc.get());
     }
 
     // Original: sub_464e46 at 0x464e46
@@ -506,78 +435,63 @@ export class C4644a1 {
     // returns button index + 1. Otherwise returns 0.
     /** Handles a click: steps scenario index up/down or presses a button; returns button index + 1. */
     handleClick(x: any, y: any): any {
-      const mx = lo16u(x);                               // 0x464e52: mov si, word [ebp+0x8]
-      const my = lo16u(y);                               // 0x464e56: mov dx, word [ebp+0xc] (edx is not touched by sub_407800)
-      // 0x464e5a..0x464e65: ecx = [0x477994]; call sub_407800; mov [ebp-0x10], eax (primary surface)
+      const mx = lo16u(x);
+      const my = lo16u(y);                               // edx is not touched by sub_407800
       const primarySurf = G.data_477994.getPrimarySurface();
-      let eax: any = mx;                                       // 0x464e68: movzx eax, si
-      // 0x464e6b..0x464e8c: x in [ [0x491478], [0x491480] ] and y in [ [0x49147c], [0x491484] ] (jl/jg, signed)
+      let eax: any = mx;
+      // x in [ [0x491478], [0x491480] ] and y in [ [0x49147c], [0x491484] ] (jl/jg, signed)
       if (!(eax < ro_i32(0x491478)) && !(eax > ro_i32(0x491480))) {
-        eax = my;                                         // 0x464e7b: movzx eax, dx
+        eax = my;
         if (!(eax < ro_i32(0x49147c)) && !(eax > ro_i32(0x491484))) {
-          // 0x464e8e..0x464e97: eax = this+0x10; cmp dword [eax], 0x14; [ebp-0x4] = eax; jge 0x464eb5 (signed)
           if ((this.selectedScenario | 0) < 0x14) {
-            // 0x464e9c..0x464eae: ecx = [0x477994]; call sub_414b40; ecx = eax; call sub_43dd90
             eax = G.data_477994.getConfig().getHighestEpisode();
-            // 0x464eae..0x464eb3: ecx = [ebp-0x4]; cmp eax, [ecx]; jg 0x464ec0 (signed)
             if ((eax | 0) > (this.selectedScenario | 0)) {
-              this.selectedScenario = (this.selectedScenario + 1) | 0;   // 0x464ec0..0x464ec3: eax = [ebp-0x4]; inc dword [eax]
-              G.data_477994.playSound(0, 0);            // 0x464ec5..0x464ecf: push 0x0; push 0x0; ecx = [0x477994]; call sub_41d670
-              // 0x464ed4: jmp 0x464eb5
+              this.selectedScenario = (this.selectedScenario + 1) | 0;
+              G.data_477994.playSound(0, 0);
             }
           }
-          return 0;                                       // 0x464eb5: xor eax, eax
+          return 0;
         }
       }
-      // 0x464ed6
-      eax = mx;                                           // 0x464ed6: movzx eax, si
-      // 0x464ed9..0x464efa: x in [ [0x491488], [0x491490] ] and y in [ [0x49148c], [0x491494] ] (jl/jg/jle, signed)
+      eax = mx;
+      // x in [ [0x491488], [0x491490] ] and y in [ [0x49148c], [0x491494] ] (jl/jg/jle, signed)
       if (!(eax < ro_i32(0x491488)) && !(eax > ro_i32(0x491490))) {
         if (!(my < ro_i32(0x49148c)) && my <= ro_i32(0x491494)) {
-          // 0x464ff5..0x464ffd: eax = [ebp-0x24]; xor ecx, ecx; cmp [eax+0x10], ecx; jle 0x464eb5 (signed)
           if ((this.selectedScenario | 0) > 0) {
-            this.selectedScenario = (this.selectedScenario - 1) | 0;     // 0x465003: dec dword [eax+0x10]
-            G.data_477994.playSound(0, 0);              // 0x465006..0x46500e: push ecx(0); push ecx(0); ecx = [0x477994]; call sub_41d670
-            // 0x465013: jmp 0x464eb5
+            this.selectedScenario = (this.selectedScenario - 1) | 0;
+            G.data_477994.playSound(0, 0);
           }
-          return 0;                                       // 0x464eb5: xor eax, eax
+          return 0;
         }
       }
-      // 0x464f00
-      const px = eax;                                    // 0x464f00: mov edi, eax (x)
-      let entryPtr: any = 0x491464;                                 // 0x464f02: mov ebx, 0x491464 (+0xc of button entry 0)
+      const px = eax;
+      let entryPtr: any = 0x491464;                                 // +0xc of button entry 0
       for (;;) {
-        // 0x464f07..0x464f2c: [ebx-0xc] <= x, x <= [ebx-0x4], y >= [ebx-0x8], y <= [ebx] (jg/jl/jg, signed)
+        // [ebx-0xc] <= x, x <= [ebx-0x4], y >= [ebx-0x8], y <= [ebx] (jg/jl/jg, signed)
         if (!(ro_i32(entryPtr - 0xc) > px) && !(mx > ro_i32(entryPtr - 0x4)) && !(my < ro_i32(entryPtr - 0x8)) &&
             !(my > ro_i32(entryPtr))) {
-          G.data_477994.playSound(0, 0);                // 0x464f32..0x464f3c: push 0x0; push 0x0; ecx = [0x477994]; call sub_41d670
+          G.data_477994.playSound(0, 0);
           // [ebp-0x20] RECT: +0x0 left [ebp-0x20], +0x4 top [ebp-0x1c], +0x8 right [ebp-0x18], +0xc bottom [ebp-0x14]
           const blitRect = zeroInit({}, 'W32_RECT');        // stack-local SDK struct
-          blitRect.field_0x0 = 0;                           // 0x464f41: mov dword [ebp-0x20], 0x0
-          const btnIndex = (entryPtr - 0x491464) >>> 4;             // 0x464f48..0x464f50: esi = ebx - 0x491464; shr esi, 0x4
-          // 0x464f53..0x464f5b: ecx = esi; imul ecx, ecx, 0x54; add ecx, 0x2a; mov [ebp-0x1c], ecx
+          blitRect.field_0x0 = 0;
+          const btnIndex = (entryPtr - 0x491464) >>> 4;
           blitRect.field_0x4 = (Math.imul(btnIndex, 0x54) + 0x2a) | 0;
-          blitRect.field_0x8 = 0xc8;                        // 0x464f5e: mov dword [ebp-0x18], 0xc8
-          blitRect.field_0xc = (blitRect.field_0x4 + 0x2a) | 0;  // 0x464f65..0x464f6b: ecx = [ebp-0x1c] + 0x2a; mov [ebp-0x14], ecx
-          // 0x464f6e..0x464f93: push 0x11; push &rect; push dword [this+0x4]; edx = esi << 4; push dword [edx+0x49145c];
-          //                     push dword [edx+0x491458]; push [ebp-0x10]; call [[ebp-0x10]+0x1c] (BltFast; result unused)
+          blitRect.field_0x8 = 0xc8;
+          blitRect.field_0xc = (blitRect.field_0x4 + 0x2a) | 0;
+          // BltFast; result unused
           primarySurf.bltFast(ro_i32(0x491458 + (btnIndex << 4)), ro_i32(0x49145c + (btnIndex << 4)), this.buttonSurface,
             blitRect, 0x11);
-          if (btnIndex === 0) {                                // 0x464f96..0x464f98: test esi, esi; jne 0x464fca
-            // 0x464f9a..0x464fad: push dword [this+0x10]; ecx = [0x477994]; call sub_414b40; ecx = eax; call sub_406010
+          if (btnIndex === 0) {
             G.data_477994.getConfig().setCurrentEpisode(this.selectedScenario);
-            // 0x464fb2..0x464fc5: push dword [0x4779ac] (-> "Capone.config"); ecx = [0x477994]; call sub_414b40;
-            //                     ecx = eax; call sub_405d95
             G.data_477994.getConfig().saveConfigFile(ro_u32(0x4779ac));
           }
-          Sleep(0xfa);                                    // 0x464fca..0x464fcf: push 0xfa; call [0x401f14] Sleep
-          return (btnIndex + 1) | 0;                           // 0x464fd5: lea eax, [esi+0x1]
+          Sleep(0xfa);
+          return (btnIndex + 1) | 0;
         }
-        entryPtr = (entryPtr + 0x10) | 0;                           // 0x464fe1: add ebx, 0x10
-        if (uge(entryPtr, 0x491484)) {                         // 0x464fe4..0x464fea: cmp ebx, 0x491484; jae 0x464eb5 (unsigned)
-          return 0;                                       // 0x464eb5: xor eax, eax
+        entryPtr = (entryPtr + 0x10) | 0;
+        if (uge(entryPtr, 0x491484)) {
+          return 0;
         }
-        // 0x464ff0: jmp 0x464f07
       }
     }
 
@@ -587,8 +501,6 @@ export class C4644a1 {
     // The `push eax` @0x46501b only reserves the local [ebp-0x4].
     /** Forwards a mouse button release to the scroll bar and returns its result. */
     handleMouseRelease(x: any, y: any): any {
-      // 0x46501f..0x465031: push 0x1; push movzx word [ebp+0xc]; push movzx word [ebp+0x8]; ecx = this+0x28;
-      //                     call sub_406c00
       return this.scrollBar.dragThumb(lo16u(x), lo16u(y), 1);
     }
 
@@ -599,33 +511,29 @@ export class C4644a1 {
     // plays sound 9 via sub_41d670 when it changes to a button, stores it in +0xc and returns it.
     /** Forwards mouse move to scroll bar, finds hovered button (-1 none), plays hover sound; returns it. */
     updateHoveredButton(x: any, y: any): any {
-      const my = lo16u(y);                               // 0x46504c: mov di, word [ebp+0xc]
-      let hovered: any = -1;                                     // 0x465050: mov dword [ebp-0xc], 0xffffffff
-      const mx = lo16u(x);                            // 0x46505d..0x465062: movzx ecx, word [ebp+0x8]; mov [ebp-0x4], ecx
-      // 0x465057..0x46506b: push 0x0; push movzx di; push ecx; ecx = this+0x28; call sub_406c00 (result unused)
+      const my = lo16u(y);
+      let hovered: any = -1;
+      const mx = lo16u(x);
       this.scrollBar.dragThumb(mx, my, 0);
-      let i: any = 0;                                        // 0x465070: xor esi, esi
-      let entryPtr: any = 0x491464;                                 // 0x465078: mov ebx, 0x491464 (+0xc of button entry 0)
-      // 0x46507d: jmp 0x4650b2
+      let i: any = 0;
+      let entryPtr: any = 0x491464;                                 // +0xc of button entry 0
       do {
-        // 0x4650b2..0x4650cd: [ebx-0xc] <= x ([ebp-0x8]), movzx x <= [ebx-0x4], y >= [ebx-0x8], y <= [ebx] (signed)
+        // [ebx-0xc] <= x ([ebp-0x8]), movzx x <= [ebx-0x4], y >= [ebx-0x8], y <= [ebx] (signed)
         if (!(ro_i32(entryPtr - 0xc) > mx) && !(lo16u(x) > ro_i32(entryPtr - 0x4)) && !(my < ro_i32(entryPtr - 0x8)) &&
             !(my > ro_i32(entryPtr))) {
-          hovered = i;                                    // 0x4650cf: mov [ebp-0xc], esi
+          hovered = i;
         }
-        entryPtr = (entryPtr + 0x10) | 0;                           // 0x4650d2: add ebx, 0x10
-        i = (i + 1) | 0;                              // 0x4650d5: inc esi
-      } while (ult(i, 2));                              // 0x4650d6..0x4650d9: cmp esi, 0x2; jb 0x4650b2 (unsigned)
-      // 0x4650db: jmp 0x46507f
-      const newHover = hovered;                                  // 0x46507f: mov eax, [ebp-0xc]
-      if (newHover !== -1) {                                   // 0x465082..0x465085: cmp eax, -0x1; je 0x4650a0
-        // 0x465087..0x46508f: ecx = [this+0xc]; cmp ecx, eax; je 0x4650a0
+        entryPtr = (entryPtr + 0x10) | 0;
+        i = (i + 1) | 0;
+      } while (ult(i, 2));
+      const newHover = hovered;
+      if (newHover !== -1) {
         if (this.hoveredButton !== newHover) {
-          G.data_477994.playSound(9, 0);                // 0x465091..0x46509b: push 0x0; push 0x9; ecx = [0x477994]; call sub_41d670
+          G.data_477994.playSound(9, 0);
         }
       }
-      this.hoveredButton = hovered;                           // 0x4650a0..0x4650a6: eax = [ebp-0xc]; ecx = [ebp-0x10]; mov [ecx+0xc], eax
-      return hovered;                                       // 0x4650af: eax = [ebp-0xc]
+      this.hoveredButton = hovered;
+      return hovered;
     }
 
     // Original: sub_4650e0 at 0x4650e0
@@ -634,21 +542,20 @@ export class C4644a1 {
     // the bitmaps (sub_464996, result unused) when both restores succeeded. Returns the first non-zero Restore result, or 0.
     /** Detaches the palette, restores both surfaces and reloads the bitmaps on success. */
     restoreScenarioSurfaces(): any {
-      // 0x4650e7..0x4650f2: ecx = [0x477994]; call sub_407800; mov esi, eax (primary surface)
       let esi: any = G.data_477994.getPrimarySurface();
-      if (esi !== 0) {                                    // 0x4650f4..0x4650f6: test esi, esi; je 0x465100
-        esi.setPalette(0);                         // 0x4650f8..0x4650fd: push 0x0; push esi; call [[esi]+0x7c] (SetPalette)
+      if (esi !== 0) {
+        esi.setPalette(0);
       }
-      let surf: any = this.backgroundSurface;                            // 0x465100: mov ecx, [ebx]
-      esi = surf.restore();                        // 0x465102..0x465108: push ecx; call [[ecx]+0x6c] (Restore); mov esi, eax
-      if (esi === 0) {                                    // 0x46510a..0x46510c: test esi, esi; jne 0x465124
-        surf = this.buttonSurface;                              // 0x46510e: mov ecx, [ebx+0x4]
-        esi = surf.restore();                      // 0x465111..0x465117: push ecx; call [[ecx]+0x6c] (Restore); mov esi, eax
-        if (esi === 0) {                                  // 0x465119..0x46511b: test esi, esi; jne 0x465124
-          this.loadScenarioSurfaces();                                // 0x46511d..0x46511f: ecx = ebx; call sub_464996 (result unused)
+      let surf: any = this.backgroundSurface;
+      esi = surf.restore();
+      if (esi === 0) {
+        surf = this.buttonSurface;
+        esi = surf.restore();
+        if (esi === 0) {
+          this.loadScenarioSurfaces();
         }
       }
-      return esi;                                         // 0x465124: mov eax, esi
+      return esi;
     }
 }
 

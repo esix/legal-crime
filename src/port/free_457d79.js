@@ -39,88 +39,87 @@ import { destroyChatLineList, destroyPlayerList, initChatLineList, initPlayerLis
 // `mov byte ptr [...]` store.
 /** Unrolled 9x9 visibility spread for radius 4: a cell is visible if a see-through inner neighbour is. */
 export function propagateVisibilityRadius4(visBuffer, seeThroughGrid) {
-  visBuffer[0x1e] = 1; // 0x457d80..0x457d88
-  visBuffer[0x27] = 1; // 0x457d8a..0x457d90
-  visBuffer[0x30] = 1; // 0x457d92..0x457d98
-  visBuffer[0x1f] = 1; // 0x457d9a..0x457da0
-  visBuffer[0x28] = 1; // 0x457da2..0x457da5
-  visBuffer[0x31] = 1; // 0x457da8..0x457dab
-  visBuffer[0x20] = 1; // 0x457dad..0x457db6
-  visBuffer[0x29] = 1; // 0x457db8..0x457dc1
-  visBuffer[0x32] = 1; // 0x457dc3..0x457dcc
-  visBuffer[0x14] = visBuffer[0x1e] & seeThroughGrid[0x1e]; // 0x457dce..0x457de7
-  visBuffer[0x18] = visBuffer[0x20] & seeThroughGrid[0x20]; // 0x457de9..0x457e02
-  visBuffer[0x1d] = (visBuffer[0x1e] & seeThroughGrid[0x1e]) | (visBuffer[0x27] & seeThroughGrid[0x27]); // 0x457e04..0x457e26
-  visBuffer[0x21] = (visBuffer[0x20] & seeThroughGrid[0x20]) | (visBuffer[0x29] & seeThroughGrid[0x29]); // 0x457e28..0x457e4d
-  visBuffer[0x26] = visBuffer[0x27] & seeThroughGrid[0x27]; // 0x457e4f..0x457e62
-  visBuffer[0x2a] = visBuffer[0x29] & seeThroughGrid[0x29]; // 0x457e64..0x457e74
-  visBuffer[0x2f] = (visBuffer[0x27] & seeThroughGrid[0x27]) | (visBuffer[0x30] & seeThroughGrid[0x30]); // 0x457e76..0x457e98
-  visBuffer[0x33] = (visBuffer[0x29] & seeThroughGrid[0x29]) | (visBuffer[0x32] & seeThroughGrid[0x32]); // 0x457e9a..0x457ebf
-  visBuffer[0x38] = visBuffer[0x30] & seeThroughGrid[0x30]; // 0x457ec1..0x457ed1
-  visBuffer[0x3c] = visBuffer[0x32] & seeThroughGrid[0x32]; // 0x457ed3..0x457ee3
-  visBuffer[0x15] = (visBuffer[0x1e] & seeThroughGrid[0x1e]) | (visBuffer[0x1f] & seeThroughGrid[0x1f]); // 0x457ee5..0x457f07
-  visBuffer[0x39] = (visBuffer[0x30] & seeThroughGrid[0x30]) | (visBuffer[0x31] & seeThroughGrid[0x31]); // 0x457f09..0x457f25
-  visBuffer[0x16] = visBuffer[0x1f] & seeThroughGrid[0x1f]; // 0x457f27..0x457f34
-  visBuffer[0x3a] = visBuffer[0x31] & seeThroughGrid[0x31]; // 0x457f36..0x457f46
-  visBuffer[0x17] = (visBuffer[0x20] & seeThroughGrid[0x20]) | (visBuffer[0x1f] & seeThroughGrid[0x1f]); // 0x457f48..0x457f61
-  visBuffer[0x3b] = (visBuffer[0x32] & seeThroughGrid[0x32]) | (visBuffer[0x31] & seeThroughGrid[0x31]); // 0x457f63..0x457f7c
-  visBuffer[0xa] = 0; // 0x457f7e..0x457f83
-  visBuffer[0x10] = 0; // 0x457f86
-  visBuffer[0x13] = (visBuffer[0x14] & seeThroughGrid[0x14]) | (visBuffer[0x1d] & seeThroughGrid[0x1d]); // 0x457f89..0x457fab
-  visBuffer[0x19] = (visBuffer[0x18] & seeThroughGrid[0x18]) | (visBuffer[0x21] & seeThroughGrid[0x21]); // 0x457fae..0x457fd3
-  visBuffer[0x1c] = (visBuffer[0x1d] & seeThroughGrid[0x1d]) | (visBuffer[0x26] & seeThroughGrid[0x26]); // 0x457fd6..0x457fef
-  visBuffer[0x22] = (visBuffer[0x21] & seeThroughGrid[0x21]) | (visBuffer[0x2a] & seeThroughGrid[0x2a]); // 0x457ff2..0x45800b
-  visBuffer[0x25] = visBuffer[0x26] & seeThroughGrid[0x26]; // 0x45800e..0x458015
-  visBuffer[0x2b] = visBuffer[0x2a] & seeThroughGrid[0x2a]; // 0x458018..0x45801f
-  visBuffer[0x2e] = (visBuffer[0x26] & seeThroughGrid[0x26]) | (visBuffer[0x2f] & seeThroughGrid[0x2f]); // 0x458022..0x45803b
-  visBuffer[0x34] = (visBuffer[0x2a] & seeThroughGrid[0x2a]) | (visBuffer[0x33] & seeThroughGrid[0x33]); // 0x45803e..0x458057
-  visBuffer[0x37] = (visBuffer[0x2f] & seeThroughGrid[0x2f]) | (visBuffer[0x38] & seeThroughGrid[0x38]); // 0x45805a..0x458073
-  visBuffer[0x3d] = (visBuffer[0x33] & seeThroughGrid[0x33]) | (visBuffer[0x3c] & seeThroughGrid[0x3c]); // 0x458076..0x45808f
-  visBuffer[0x40] = 0; // 0x458092
-  visBuffer[0x46] = 0; // 0x458096
-  visBuffer[0xb] = (visBuffer[0x14] & seeThroughGrid[0x14]) | (visBuffer[0x15] & seeThroughGrid[0x15]); // 0x45809a..0x4580b3
-  visBuffer[0x41] = (visBuffer[0x38] & seeThroughGrid[0x38]) | (visBuffer[0x39] & seeThroughGrid[0x39]); // 0x4580b6..0x4580cc
-  visBuffer[0xc] = (visBuffer[0x15] & seeThroughGrid[0x15]) | (visBuffer[0x16] & seeThroughGrid[0x16]); // 0x4580cf..0x4580e8
-  visBuffer[0x42] = (visBuffer[0x39] & seeThroughGrid[0x39]) | (visBuffer[0x3a] & seeThroughGrid[0x3a]); // 0x4580eb..0x458101
-  visBuffer[0xd] = visBuffer[0x16] & seeThroughGrid[0x16]; // 0x458104..0x45810b
-  visBuffer[0x43] = visBuffer[0x3a] & seeThroughGrid[0x3a]; // 0x45810e..0x458112
-  visBuffer[0xe] = (visBuffer[0x17] & seeThroughGrid[0x17]) | (visBuffer[0x16] & seeThroughGrid[0x16]); // 0x458115..0x45812e
-  visBuffer[0x44] = (visBuffer[0x3b] & seeThroughGrid[0x3b]) | (visBuffer[0x3a] & seeThroughGrid[0x3a]); // 0x458131..0x45814a
-  visBuffer[0xf] = (visBuffer[0x18] & seeThroughGrid[0x18]) | (visBuffer[0x17] & seeThroughGrid[0x17]); // 0x45814d..0x458163
-  visBuffer[0x45] = (visBuffer[0x3c] & seeThroughGrid[0x3c]) | (visBuffer[0x3b] & seeThroughGrid[0x3b]); // 0x458166..0x458176
-  visBuffer[0x0] = 0; // 0x458179
-  visBuffer[0x8] = 0; // 0x45817c
-  visBuffer[0x9] = 0; // 0x458180
-  visBuffer[0x11] = 0; // 0x458184
-  visBuffer[0x12] = 0; // 0x458188
-  visBuffer[0x1a] = 0; // 0x45818c
-  visBuffer[0x1b] = 0; // 0x458190
-  visBuffer[0x23] = 0; // 0x458194
-  visBuffer[0x24] = 0; // 0x458198
-  visBuffer[0x2c] = 0; // 0x45819c
-  visBuffer[0x2d] = 0; // 0x4581a0
-  visBuffer[0x35] = 0; // 0x4581a4
-  visBuffer[0x36] = 0; // 0x4581a8
-  visBuffer[0x3e] = 0; // 0x4581ac
-  visBuffer[0x3f] = 0; // 0x4581b0
-  visBuffer[0x47] = 0; // 0x4581b4
-  visBuffer[0x48] = 0; // 0x4581b8
-  visBuffer[0x50] = 0; // 0x4581bc
-  visBuffer[0x1] = 0; // 0x4581c0
-  visBuffer[0x49] = 0; // 0x4581c4
-  visBuffer[0x2] = 0; // 0x4581c8
-  visBuffer[0x4a] = 0; // 0x4581cc
-  visBuffer[0x3] = 0; // 0x4581d0
-  visBuffer[0x4b] = 0; // 0x4581d4
-  visBuffer[0x4] = 0; // 0x4581d8
-  visBuffer[0x4c] = 0; // 0x4581dc
-  visBuffer[0x5] = 0; // 0x4581e0
-  visBuffer[0x4d] = 0; // 0x4581e4
-  visBuffer[0x6] = 0; // 0x4581e8
-  visBuffer[0x4e] = 0; // 0x4581ec
-  visBuffer[0x7] = 0; // 0x4581f0
-  visBuffer[0x4f] = 0; // 0x4581f4
-  // 0x4581f8..0x4581fc: pop edi; pop esi; pop ebx; leave; ret
+  visBuffer[0x1e] = 1;
+  visBuffer[0x27] = 1;
+  visBuffer[0x30] = 1;
+  visBuffer[0x1f] = 1;
+  visBuffer[0x28] = 1;
+  visBuffer[0x31] = 1;
+  visBuffer[0x20] = 1;
+  visBuffer[0x29] = 1;
+  visBuffer[0x32] = 1;
+  visBuffer[0x14] = visBuffer[0x1e] & seeThroughGrid[0x1e];
+  visBuffer[0x18] = visBuffer[0x20] & seeThroughGrid[0x20];
+  visBuffer[0x1d] = (visBuffer[0x1e] & seeThroughGrid[0x1e]) | (visBuffer[0x27] & seeThroughGrid[0x27]);
+  visBuffer[0x21] = (visBuffer[0x20] & seeThroughGrid[0x20]) | (visBuffer[0x29] & seeThroughGrid[0x29]);
+  visBuffer[0x26] = visBuffer[0x27] & seeThroughGrid[0x27];
+  visBuffer[0x2a] = visBuffer[0x29] & seeThroughGrid[0x29];
+  visBuffer[0x2f] = (visBuffer[0x27] & seeThroughGrid[0x27]) | (visBuffer[0x30] & seeThroughGrid[0x30]);
+  visBuffer[0x33] = (visBuffer[0x29] & seeThroughGrid[0x29]) | (visBuffer[0x32] & seeThroughGrid[0x32]);
+  visBuffer[0x38] = visBuffer[0x30] & seeThroughGrid[0x30];
+  visBuffer[0x3c] = visBuffer[0x32] & seeThroughGrid[0x32];
+  visBuffer[0x15] = (visBuffer[0x1e] & seeThroughGrid[0x1e]) | (visBuffer[0x1f] & seeThroughGrid[0x1f]);
+  visBuffer[0x39] = (visBuffer[0x30] & seeThroughGrid[0x30]) | (visBuffer[0x31] & seeThroughGrid[0x31]);
+  visBuffer[0x16] = visBuffer[0x1f] & seeThroughGrid[0x1f];
+  visBuffer[0x3a] = visBuffer[0x31] & seeThroughGrid[0x31];
+  visBuffer[0x17] = (visBuffer[0x20] & seeThroughGrid[0x20]) | (visBuffer[0x1f] & seeThroughGrid[0x1f]);
+  visBuffer[0x3b] = (visBuffer[0x32] & seeThroughGrid[0x32]) | (visBuffer[0x31] & seeThroughGrid[0x31]);
+  visBuffer[0xa] = 0;
+  visBuffer[0x10] = 0;
+  visBuffer[0x13] = (visBuffer[0x14] & seeThroughGrid[0x14]) | (visBuffer[0x1d] & seeThroughGrid[0x1d]);
+  visBuffer[0x19] = (visBuffer[0x18] & seeThroughGrid[0x18]) | (visBuffer[0x21] & seeThroughGrid[0x21]);
+  visBuffer[0x1c] = (visBuffer[0x1d] & seeThroughGrid[0x1d]) | (visBuffer[0x26] & seeThroughGrid[0x26]);
+  visBuffer[0x22] = (visBuffer[0x21] & seeThroughGrid[0x21]) | (visBuffer[0x2a] & seeThroughGrid[0x2a]);
+  visBuffer[0x25] = visBuffer[0x26] & seeThroughGrid[0x26];
+  visBuffer[0x2b] = visBuffer[0x2a] & seeThroughGrid[0x2a];
+  visBuffer[0x2e] = (visBuffer[0x26] & seeThroughGrid[0x26]) | (visBuffer[0x2f] & seeThroughGrid[0x2f]);
+  visBuffer[0x34] = (visBuffer[0x2a] & seeThroughGrid[0x2a]) | (visBuffer[0x33] & seeThroughGrid[0x33]);
+  visBuffer[0x37] = (visBuffer[0x2f] & seeThroughGrid[0x2f]) | (visBuffer[0x38] & seeThroughGrid[0x38]);
+  visBuffer[0x3d] = (visBuffer[0x33] & seeThroughGrid[0x33]) | (visBuffer[0x3c] & seeThroughGrid[0x3c]);
+  visBuffer[0x40] = 0;
+  visBuffer[0x46] = 0;
+  visBuffer[0xb] = (visBuffer[0x14] & seeThroughGrid[0x14]) | (visBuffer[0x15] & seeThroughGrid[0x15]);
+  visBuffer[0x41] = (visBuffer[0x38] & seeThroughGrid[0x38]) | (visBuffer[0x39] & seeThroughGrid[0x39]);
+  visBuffer[0xc] = (visBuffer[0x15] & seeThroughGrid[0x15]) | (visBuffer[0x16] & seeThroughGrid[0x16]);
+  visBuffer[0x42] = (visBuffer[0x39] & seeThroughGrid[0x39]) | (visBuffer[0x3a] & seeThroughGrid[0x3a]);
+  visBuffer[0xd] = visBuffer[0x16] & seeThroughGrid[0x16];
+  visBuffer[0x43] = visBuffer[0x3a] & seeThroughGrid[0x3a];
+  visBuffer[0xe] = (visBuffer[0x17] & seeThroughGrid[0x17]) | (visBuffer[0x16] & seeThroughGrid[0x16]);
+  visBuffer[0x44] = (visBuffer[0x3b] & seeThroughGrid[0x3b]) | (visBuffer[0x3a] & seeThroughGrid[0x3a]);
+  visBuffer[0xf] = (visBuffer[0x18] & seeThroughGrid[0x18]) | (visBuffer[0x17] & seeThroughGrid[0x17]);
+  visBuffer[0x45] = (visBuffer[0x3c] & seeThroughGrid[0x3c]) | (visBuffer[0x3b] & seeThroughGrid[0x3b]);
+  visBuffer[0x0] = 0;
+  visBuffer[0x8] = 0;
+  visBuffer[0x9] = 0;
+  visBuffer[0x11] = 0;
+  visBuffer[0x12] = 0;
+  visBuffer[0x1a] = 0;
+  visBuffer[0x1b] = 0;
+  visBuffer[0x23] = 0;
+  visBuffer[0x24] = 0;
+  visBuffer[0x2c] = 0;
+  visBuffer[0x2d] = 0;
+  visBuffer[0x35] = 0;
+  visBuffer[0x36] = 0;
+  visBuffer[0x3e] = 0;
+  visBuffer[0x3f] = 0;
+  visBuffer[0x47] = 0;
+  visBuffer[0x48] = 0;
+  visBuffer[0x50] = 0;
+  visBuffer[0x1] = 0;
+  visBuffer[0x49] = 0;
+  visBuffer[0x2] = 0;
+  visBuffer[0x4a] = 0;
+  visBuffer[0x3] = 0;
+  visBuffer[0x4b] = 0;
+  visBuffer[0x4] = 0;
+  visBuffer[0x4c] = 0;
+  visBuffer[0x5] = 0;
+  visBuffer[0x4d] = 0;
+  visBuffer[0x6] = 0;
+  visBuffer[0x4e] = 0;
+  visBuffer[0x7] = 0;
+  visBuffer[0x4f] = 0;
   // UNVERIFIED: eax at ret is the pointer s0 + 0x3c (0x458166 mov eax,[ebp-0x24], [ebp-0x24] = s0 + 0x3c from 0x457eda)
   // with al replaced by the byte stored to s0[0x45] ((s0[0x3c] & s1[0x3c]) | (s0[0x3b] & s1[0x3b]), 0x458166..0x458176);
   // a pointer with a replaced low byte is not representable. sub_447870 passes it on as its own eax
@@ -145,15 +144,14 @@ export function parseDropNoticePacket(packet, outSlotId, outDropTurn, outReason)
   const slotRef = localRef(0);
   const turnRef = localRef(0);
   const reasonRef = localRef(0);
-  // 0x45a239..0x45a251: push &[ebp-4]; push &[ebp-8]; push &[ebp-0xc]; push 0x48de55; push this+9; call sub_46a404
   let retVal = sscanf(packet.field_0x8.subarray(1), 0x48de55, slotRef, turnRef, reasonRef);
-  retVal = (retVal & ~0xff) | (slotRef.get() & 0xff);        // 0x45a256: mov al, [ebp-0xc]
-  outSlotId.set(slotRef.get() & 0xff);                        // 0x45a259..0x45a25c: mov ecx, [ebp+8]; mov byte [ecx], al
-  retVal = (retVal & ~0xff) | (turnRef.get() & 0xff);        // 0x45a25e: mov al, [ebp-0x8]
-  outDropTurn.set(turnRef.get() & 0xff);                        // 0x45a261..0x45a264: mov ecx, [ebp+0xc]; mov byte [ecx], al
-  retVal = (retVal & ~0xffff) | (reasonRef.get() & 0xffff);    // 0x45a266: mov ax, [ebp-0x4]
-  outReason.set(reasonRef.get() & 0xffff);                      // 0x45a26a..0x45a26d: mov ecx, [ebp+0x10]; mov word [ecx], ax
-  // 0x45a270..0x45a276: add esp, 0x14; ret 0xc. eax = upper half of the sscanf result | the word; the only caller
+  retVal = (retVal & ~0xff) | (slotRef.get() & 0xff);
+  outSlotId.set(slotRef.get() & 0xff);
+  retVal = (retVal & ~0xff) | (turnRef.get() & 0xff);
+  outDropTurn.set(turnRef.get() & 0xff);
+  retVal = (retVal & ~0xffff) | (reasonRef.get() & 0xffff);
+  outReason.set(reasonRef.get() & 0xffff);
+  // ret 0xc. eax = upper half of the sscanf result | the word; the only caller
   // (0x458f48) does not read it.
   return retVal | 0;
 }
@@ -168,22 +166,20 @@ export function unwrapRelayedPacket(packet, outRecoveryPeerId, outSlotId) {
   // UNVERIFIED: [ebp-0x10], [ebp-0xc] are uninitialised stack dwords (garbage if sscanf does not assign them).
   const peerRef = localRef(0);
   const slotRef = localRef(0);
-  const text = packet.field_0x8.subarray(1);           // 0x45a338..0x45a33c: lea ecx, [esi+9]; mov [ebp-0x8], ecx
-  // 0x45a32b..0x45a33f: push &[ebp-0xc]; push &[ebp-0x10]; push 0x48de75; push ecx; call sub_46a404
+  const text = packet.field_0x8.subarray(1);
   sscanf(text, 0x48de75, peerRef, slotRef);
-  outRecoveryPeerId.set(peerRef.get() & 0xff);                       // 0x45a344..0x45a34a: mov cl, [ebp-0x10]; mov byte [[ebp+8]], cl
-  outSlotId.set(slotRef.get() & 0xff);                        // 0x45a34c..0x45a352: mov cl, [ebp-0xc]; mov byte [[ebp+0xc]], cl
-  const textLen = strlen(text);                     // 0x45a354..0x45a35d: push [ebp-0x8]; call sub_469274; mov edi, eax
-  // 0x45a35f..0x45a36c: push 0x134; call sub_46a378 (operator new); add esp, 4; mov ebx, eax
-  let ack = new CPacketAck().initPacketAck(); // 0x45a372..0x45a379: ecx = ebx; call sub_45a000; mov ebx, eax
-  const textOff = (textLen << 16) >> 16;                      // 0x45a37b: movsx ecx, di
-  // 0x45a37e..0x45a383: add ecx, esi; mov [ebp-0x4], ecx; movsx ecx, byte [ecx+0xa]  (C this+0xa+di = field_0x8[2+di])
+  outRecoveryPeerId.set(peerRef.get() & 0xff);
+  outSlotId.set(slotRef.get() & 0xff);
+  const textLen = strlen(text);
+  let ack = new CPacketAck().initPacketAck();
+  const textOff = (textLen << 16) >> 16;
+  // C this+0xa+di = field_0x8[2+di]
   const len = (packet.field_0x8[2 + textOff] << 24) >> 24;
-  // 0x45a387..0x45a391: push ecx; push [ebp-0x4]+0xb (C this+0xb+di = field_0x8 + 3+di); ecx = ebx; call sub_443150
+  // C this+0xb+di = field_0x8 + 3+di
   // (called even when ebx is NULL, as in the original)
   ack.setPayloadBytes(packet.field_0x8.subarray(3 + textOff), len);
-  // 0x45a396: add esp, 0x14 (sscanf 4 slots + strlen 1 slot)
-  return ack;                                        // 0x45a399..0x45a3a1: mov eax, ebx; ret 0x8
+  // sscanf 4 slots + strlen 1 slot
+  return ack;
 }
 
 // Original: sub_45a440 at 0x45a440
@@ -192,15 +188,14 @@ export function unwrapRelayedPacket(packet, outRecoveryPeerId, outSlotId) {
 // text length at +0x8 and length+1 at +0x108.
 /** Clears the payload and formats a type-2 "%d %d 0" message with the given word value. */
 export function buildMessageType2(packet, value) {
-  memset(packet.field_0x8, 0, 0x100);               // 0x45a447..0x45a452: push 0x100; push 0; push ebx+8; call sub_46b37c
-  const text = packet.field_0x8.subarray(1);           // 0x45a463..0x45a467: lea eax, [ebx+9]; mov [ebp-0x4], eax
-  // 0x45a457..0x45a46a: movsx eax, word [ebp+8]; push eax; push 2; push 0x48de8d; push eax(this+9); call sub_46956c
+  memset(packet.field_0x8, 0, 0x100);
+  const text = packet.field_0x8.subarray(1);
   sprintf(text, 0x48de8d, 2, lo16s(value));
-  let len = strlen(text);                       // 0x45a46f..0x45a473: push [ebp-0x4]; call sub_469274
-  packet.field_0x8[0] = len & 0xff;                     // 0x45a478: mov byte [ebx+0x8], al
-  len = (((len << 24) >> 24) + 1) | 0;               // 0x45a47b..0x45a47e: movsx eax, al; inc eax
-  packet.field_0x108 = len;                             // 0x45a47f: mov [ebx+0x108], eax
-  return len;                                        // 0x45a485..0x45a48c: add esp, 0x20; ret 0x4
+  let len = strlen(text);
+  packet.field_0x8[0] = len & 0xff;
+  len = (((len << 24) >> 24) + 1) | 0;
+  packet.field_0x108 = len;
+  return len;
 }
 
 // Original: sub_45a530 at 0x45a530
@@ -210,11 +205,10 @@ export function buildMessageType2(packet, value) {
 export function parseTurnEndSequence(packet, outSequence) {
   // UNVERIFIED: [ebp-0x4] is an uninitialised stack dword (garbage if sscanf does not assign it).
   const seqRef = localRef(0);
-  // 0x45a539..0x45a549: push &[ebp-4]; push 0x48de9e; push this+9; call sub_46a404
   let result = sscanf(packet.field_0x8.subarray(1), 0x48de9e, seqRef);
-  result = (result & ~0xff) | (seqRef.get() & 0xff);        // 0x45a54e: mov al, [ebp-0x4]
-  outSequence.set(seqRef.get() & 0xff);                        // 0x45a551..0x45a554: mov ecx, [ebp+8]; mov byte [ecx], al
-  return result | 0;                                    // 0x45a556..0x45a55c: add esp, 0xc; ret 0x4
+  result = (result & ~0xff) | (seqRef.get() & 0xff);
+  outSequence.set(seqRef.get() & 0xff);
+  return result | 0;
 }
 
 // Original: sub_45a560 at 0x45a560
@@ -224,13 +218,12 @@ export function parseTurnEndSequence(packet, outSequence) {
 export function isTurnEndPacket(packet) {
   // UNVERIFIED: [ebp-0x4] is an uninitialised stack dword (garbage if sscanf does not assign it).
   const typeRef = localRef(0);
-  // 0x45a569..0x45a579: push &[ebp-4]; push 0x48dea9; push this+9; call sub_46a404; add esp, 0xc
   sscanf(packet.field_0x8.subarray(1), 0x48dea9, typeRef);
-  let result = 1;                                       // 0x45a586: mov eax, 0x1
-  if ((typeRef.get() & 0xffff) !== 4) {                // 0x45a581: cmp word [ebp-0x4], 0x4; 0x45a58b: je 0x45a58f
-    result = 0;                                         // 0x45a58d: xor eax, eax
+  let result = 1;
+  if ((typeRef.get() & 0xffff) !== 4) {
+    result = 0;
   }
-  return result;                                        // 0x45a58f..0x45a592: ret
+  return result;
 }
 
 // Original: sub_45a593 at 0x45a593
@@ -240,25 +233,24 @@ export function isTurnEndPacket(packet) {
 export function isImmediatePacketType(packet) {
   // UNVERIFIED: [ebp-0x4] is an uninitialised stack dword (garbage if sscanf does not assign it).
   const typeRef = localRef(0);
-  // 0x45a59c..0x45a5ac: push &[ebp-4]; push 0x48dea9; push this+9; call sub_46a404; add esp, 0xc
   sscanf(packet.field_0x8.subarray(1), 0x48dea9, typeRef);
-  const type = typeRef.get() & 0xffff;                   // 0x45a5b4: mov ax, word [ebp-0x4]
+  const type = typeRef.get() & 0xffff;
   let result;
-  if (type === 0x1 ||                                  // 0x45a5b8: cmp ax, 0x1; je 0x45a5ec
-      type === 0x1f ||                                 // 0x45a5be: cmp ax, 0x1f; je 0x45a5ec
-      type === 0x20 ||                                 // 0x45a5c4: cmp ax, 0x20; je 0x45a5ec
-      type === 0x2 ||                                  // 0x45a5ca: cmp ax, 0x2; je 0x45a5ec
-      type === 0x3 ||                                  // 0x45a5d0: cmp ax, 0x3; je 0x45a5ec
-      type === 0x7 ||                                  // 0x45a5d6: cmp ax, 0x7; je 0x45a5ec
-      type === 0x13 ||                                 // 0x45a5dc: cmp ax, 0x13; je 0x45a5ec
-      type === 0x32) {                                 // 0x45a5e2: cmp ax, 0x32; je 0x45a5ec
-    result = 1;                                         // 0x45a5ec: mov eax, 0x1
+  if (type === 0x1 ||
+      type === 0x1f ||
+      type === 0x20 ||
+      type === 0x2 ||
+      type === 0x3 ||
+      type === 0x7 ||
+      type === 0x13 ||
+      type === 0x32) {
+    result = 1;
   } else {
-    result = 0;                                         // 0x45a5e8..0x45a5ea: xor eax, eax; jmp 0x45a5f1
+    result = 0;
   }
-  // 0x45a5f1..0x45a5f6: cmp eax, 0x1; sbb eax, eax; inc eax → 0 if eax == 0, else 1
+  // inc eax → 0 if eax == 0, else 1
   result = (ult(result, 1) ? -1 : 0) + 1;
-  return result;                                        // 0x45a5f7..0x45a5fa: ret
+  return result;
 }
 
 // Original: sub_45a6e0 at 0x45a6e0
@@ -268,11 +260,10 @@ export function isImmediatePacketType(packet) {
 export function parsePacketPlayerId(packet, outPlayerId) {
   // UNVERIFIED: [ebp-0x4] is an uninitialised stack dword (garbage if sscanf does not assign it).
   const idRef = localRef(0);
-  // 0x45a6e9..0x45a6f9: push &[ebp-4]; push 0x48deb4; push this+9; call sub_46a404
   let result = sscanf(packet.field_0x8.subarray(1), 0x48deb4, idRef);
-  result = (result & ~0xff) | (idRef.get() & 0xff);        // 0x45a6fe: mov al, [ebp-0x4]
-  outPlayerId.set(idRef.get() & 0xff);                        // 0x45a701..0x45a704: mov ecx, [ebp+8]; mov byte [ecx], al
-  return result | 0;                                    // 0x45a706..0x45a70c: add esp, 0xc; ret 0x4
+  result = (result & ~0xff) | (idRef.get() & 0xff);
+  outPlayerId.set(idRef.get() & 0xff);
+  return result | 0;
 }
 
 // Original: sub_45a710 at 0x45a710
@@ -286,100 +277,88 @@ export function parsePacketPlayerId(packet, outPlayerId) {
 // [ebp-0x3] (search id).
 /** Rebuilds the comm's player-slot list from a type-12 player table packet. */
 export function syncPlayerSlotsFromTable(packet, comm, ownPlayerId) {
-  // 0x45a71f..0x45a725: push 4; ecx = esi; call [vt+0x54] (sub_458cc8 for CCUDPGameCommunication: no stack args,
+  // call [vt+0x54] (sub_458cc8 for CCUDPGameCommunication: no stack args,
   // returns &this+0x188). The `push 4` is left on the stack and is the s0 of the following sub_41f3c2 call
   // (_abi.md §8: stack-sharing 0x45a71f → 0x45a72d).
   let retVal = comm.getSlotList();
-  const slotList = retVal;                                // 0x45a728..0x45a72a: mov ecx, eax; mov [ebp-0x10], ecx
-  retVal = slotList.navigate(4);                       // 0x45a72d: call sub_41f3c2 (s0 = 4 pushed @0x45a71f)
-  let slotItem = retVal;                                     // 0x45a732: mov ebx, eax
+  const slotList = retVal;
+  retVal = slotList.navigate(4);                       // s0 = 4 pushed @0x45a71f
+  let slotItem = retVal;
   // ---- 0x45a734: test ebx, ebx; jne 0x45a7c5 — first pass: mark every slot
   while (slotItem !== 0) {
-    slotItem.setListed(0);                        // 0x45a7c5..0x45a7cb: push 0; ecx = ebx; call [vt+0xa0]
-    retVal = slotList.navigate(5);                     // 0x45a7d1..0x45a7d6: push 5; ecx = [ebp-0x10]; call sub_41f3c2
-    slotItem = retVal;                                       // 0x45a7db: mov ebx, eax
-  }                                                  // 0x45a7dd..0x45a7e1: test ebx, ebx; jne 0x45a7c5; jmp 0x45a73c
-  // ---- 0x45a73c
-  retVal = strlen(packet.field_0x8.subarray(1));    // 0x45a73c..0x45a743: push this+9; call sub_469274
-  retVal = (retVal + 2) | 0;                               // 0x45a748: add eax, 0x2
-  let readPos = retVal & 0xffff;                          // 0x45a74b: mov word [ebp-0xc], ax
-  retVal = (retVal << 16) >> 16;                           // 0x45a74f: cwde
-  // 0x45a750..0x45a753: mov ecx, [ebp-0x14]; mov ax, word [eax+ecx+0x8]  (C this+8+eax = field_0x8[eax])
-  const recordCount = rd16s(packet.field_0x8, retVal);        // 0x45a758: mov word [ebp-0xa], ax
-  readPos = (readPos + 2) & 0xffff;                      // 0x45a75c: add word [ebp-0xc], 0x2
-  let recordIndex = 0;                                     // 0x45a761..0x45a763: xor ecx, ecx; mov word [ebp-0x8], cx
-  // 0x45a767: add esp, 0x4 (strlen)
+    slotItem.setListed(0);
+    retVal = slotList.navigate(5);
+    slotItem = retVal;
+  }
+  retVal = strlen(packet.field_0x8.subarray(1));
+  retVal = (retVal + 2) | 0;
+  let readPos = retVal & 0xffff;
+  retVal = (retVal << 16) >> 16;
+  // C this+8+eax = field_0x8[eax]
+  const recordCount = rd16s(packet.field_0x8, retVal);
+  readPos = (readPos + 2) & 0xffff;
+  let recordIndex = 0;
   let slotId = 0;                                     // byte [ebp-0x4]
   let searchId = 0;                                     // byte [ebp-0x3]
-  if (recordCount > 0) {                                   // 0x45a76a..0x45a76d: cmp ax, cx; jg 0x45a7e6 (signed word)
+  if (recordCount > 0) {
     for (;;) {
       // ---- 0x45a7e6: record loop
-      // 0x45a7e6..0x45a7ed: movsx ecx, word [ebp-0xc]; mov edx, [ebp-0x14]; mov cl, byte [ecx+edx+0x8]
       const recId = packet.field_0x8[(readPos << 16) >> 16];
-      slotId = recId;                                    // 0x45a7f1: mov byte [ebp-0x4], cl
-      readPos = (readPos + 1) & 0xffff;                  // 0x45a7f4: inc word [ebp-0xc]
-      // 0x45a7f8..0x45a7fd: push ecx; ecx = esi; call [vt+0x50] (sub_458c70: find slot by id). The pushed dword is
+      slotId = recId;
+      readPos = (readPos + 1) & 0xffff;
+      // call [vt+0x50] (sub_458c70: find slot by id). The pushed dword is
       // ecx = (sign-extended offset with cl in its low byte); the callee reads only that byte (0x458ca8
       // `cmp al, byte [ebp+8]`), so the byte is passed.
       retVal = comm.findSlotById(recId);
-      slotItem = retVal;                                     // 0x45a800: mov ebx, eax
-      if (slotItem !== 0) {                               // 0x45a802..0x45a804: test ebx, ebx; je 0x45a831
-        slotItem.setListed(1);                    // 0x45a806..0x45a80c: push 1; ecx = ebx; call [vt+0xa0]
+      slotItem = retVal;
+      if (slotItem !== 0) {
+        slotItem.setListed(1);
       } else {
-        // ---- 0x45a831
-        searchId = (slotId - 1) & 0xff;                  // 0x45a831..0x45a835: mov cl, [ebp-0x4]; dec ecx; mov byte [ebp-0x3], cl
-        if (slotItem === 0) {                             // 0x45a838..0x45a83a: test ebx, ebx; je 0x45a88c (always taken)
+        searchId = (slotId - 1) & 0xff;
+        if (slotItem === 0) {
           // ---- 0x45a88c: search downward for an id that has a slot
           do {
-            // 0x45a88c..0x45a893: push dword [ebp-0x3]; ecx = esi; call [vt+0x50]. The dword's upper three bytes
+            // call [vt+0x50]. The dword's upper three bytes
             // are [ebp-0x2], [ebp-0x1] and the low byte of the saved ebp (_abi.json unverified ebp read 0x45a893);
             // the callee reads only the low byte (0x458ca8), so the byte is passed.
             retVal = comm.findSlotById(searchId);
-            slotItem = retVal;                               // 0x45a896: mov ebx, eax
-            searchId = (searchId - 1) & 0xff;              // 0x45a898: dec byte [ebp-0x3]
-          } while (slotItem === 0);                       // 0x45a89b..0x45a89f: test ebx, ebx; je 0x45a88c; jmp 0x45a83c
+            slotItem = retVal;
+            searchId = (searchId - 1) & 0xff;
+          } while (slotItem === 0);
         }
-        // ---- 0x45a83c
-        // 0x45a83c..0x45a849: push 0xe0; call sub_46a378 (operator new); add esp, 4; mov edi, eax
         let newSlot = new CNetPlayerSlot();
         const off = (readPos << 16) >> 16;
-        // 0x45a84f..0x45a86c: push [ebp+0xc]; push [ebx+0xc]; push [ebx+0x8]; push [ebx+0x4]; push [ebx];
         // push dword [ebp-0x4]; ecx = edi; call sub_45ab40 (ret 0x18). The 16 payload bytes are the by-value
         // SOCKADDR_IN (4 dword slots s1..s4). The s0 dword is [ebp-0x4..-0x1] = id byte, search byte and two
         // uninitialised bytes; sub_45ab40 reads only its low byte (0x45ab93 `mov cl, byte [ebp+8]`), so the id
         // byte is passed. s5 = s1 of this function (sub_45ab40 reads its byte @0x45ab9c).
         newSlot = newSlot.initNetPlayerSlot(slotId, rd32(packet.field_0x8, off), rd32(packet.field_0x8, off + 4),
           rd32(packet.field_0x8, off + 8), rd32(packet.field_0x8, off + 0xc), ownPlayerId);
-        slotList.insertItem(5, newSlot);                  // 0x45a873..0x45a879: push edi; push 5; ecx = [ebp-0x10]; call sub_41f3e0
-        // 0x45a87e..0x45a884: push 1; ecx = edi; call [vt+0xa0] (edi NULL if operator new failed: literal, X9)
+        slotList.insertItem(5, newSlot);
+        // edi NULL if operator new failed: literal, X9
         newSlot.setListed(1);
-        // 0x45a88a: jmp 0x45a812
       }
-      // ---- 0x45a812
-      readPos = (readPos + 0x10) & 0xffff;               // 0x45a812..0x45a81a: mov ax, [ebp-0xc]; add ax, 0x10; mov [ebp-0xc], ax
-      recordIndex = (recordIndex + 1) & 0xffff;                  // 0x45a81e: inc word [ebp-0x8]
-      // 0x45a822..0x45a82a: mov ax, [ebp-0x8]; cmp ax, [ebp-0xa]; jl 0x45a7e6 (signed word)
+      readPos = (readPos + 0x10) & 0xffff;
+      recordIndex = (recordIndex + 1) & 0xffff;
       if (!(((recordIndex << 16) >> 16) < recordCount)) break;
-    }                                                // 0x45a82c: jmp 0x45a76f
+    }
   }
   // ---- 0x45a76f: second pass: delete the slots that stayed unmarked
-  retVal = slotList.navigate(4);                       // 0x45a76f..0x45a774: push 4; ecx = [ebp-0x10]; call sub_41f3c2
-  slotItem = retVal;                                         // 0x45a779: mov ebx, eax
-  if (slotItem !== 0) {                                   // 0x45a77b..0x45a77d: test ebx, ebx; je 0x45a7bc
+  retVal = slotList.navigate(4);
+  slotItem = retVal;
+  if (slotItem !== 0) {
     do {
-      // ---- 0x45a77f
-      retVal = slotItem.isListed();                   // 0x45a77f..0x45a783: ecx = ebx; call [vt+0x9c]
-      if ((retVal & 0xffff) === 0) {                    // 0x45a789..0x45a78c: test ax, ax; jne 0x45a7ac
-        retVal = slotList.removeCurrent();                    // 0x45a78e..0x45a791: ecx = [ebp-0x10]; call sub_41f670
-        if (slotItem !== 0) {                             // 0x45a796..0x45a798: test ebx, ebx; je 0x45a7a2
-          retVal = slotItem.destroy(1);             // 0x45a79a..0x45a7a0: push 1; ecx = ebx; call [vt+0x0]
+      retVal = slotItem.isListed();
+      if ((retVal & 0xffff) === 0) {
+        retVal = slotList.removeCurrent();
+        if (slotItem !== 0) {
+          retVal = slotItem.destroy(1);
         }
-        retVal = slotList.navigate(4);                 // 0x45a7a2..0x45a7a7: push 4; call sub_41f3c2 (result unused)
+        retVal = slotList.navigate(4);
       }
-      // ---- 0x45a7ac
-      retVal = slotList.navigate(5);                   // 0x45a7ac..0x45a7b1: push 5; ecx = [ebp-0x10]; call sub_41f3c2
-      slotItem = retVal;                                     // 0x45a7b6: mov ebx, eax
-    } while (slotItem !== 0);                             // 0x45a7b8..0x45a7ba: test ebx, ebx; jne 0x45a77f
+      retVal = slotList.navigate(5);
+      slotItem = retVal;
+    } while (slotItem !== 0);
   }
   // ---- 0x45a7bc..0x45a7c2: ret 0x8; eax = the last sub_41f3c2 result (0)
   return retVal;
@@ -390,11 +369,11 @@ export function syncPlayerSlotsFromTable(packet, comm, ownPlayerId) {
 // out-ref. Callers: sub_45ae60 @0x45ae82, sub_465ff0 @0x466046. Copies +0x10c, +0x110 (byte), +0x114.
 /** Copies a CPacketAck's sequence, player id byte and ack sequence into out-refs. */
 export function readPacketAckHeader(packet, outSequence, outPlayerId, outAckSequence) {
-  outSequence.set(packet.field_0x10c);                           // 0x45a90d..0x45a916: mov eax, [edx+0x10c]; mov [[ebp+8]], eax
-  outPlayerId.set(packet.field_0x110);                           // 0x45a918..0x45a921: mov al, [edx+0x110]; mov byte [[ebp+0xc]], al
-  const ackSeq = packet.field_0x114;                       // 0x45a923: mov eax, [edx+0x114]
-  outAckSequence.set(ackSeq);                                       // 0x45a929..0x45a92c: mov [[ebp+0x10]], eax
-  return ackSeq;                                        // 0x45a92e..0x45a92f: ret 0xc
+  outSequence.set(packet.field_0x10c);
+  outPlayerId.set(packet.field_0x110);
+  const ackSeq = packet.field_0x114;
+  outAckSequence.set(ackSeq);
+  return ackSeq;
 }
 
 // Original: sub_45aa08 at 0x45aa08
@@ -402,12 +381,11 @@ export function readPacketAckHeader(packet, outSequence, outPlayerId, outAckSequ
 // +0x130 (sub_408b87() - +0x130) when +0x130 > 0 (signed), else 0.
 /** Returns ticks elapsed since the packet's first-send tick, or 0 if never sent. */
 export function getTicksSinceFirstSend(packet) {
-  // 0x45aa0f..0x45aa1a: mov eax, [ebp-4]; xor ecx, ecx; cmp dword [eax+0x130], ecx; jg 0x45aa22
   if (!(packet.field_0x130 > 0)) {
-    return 0;                                        // 0x45aa1c..0x45aa21: mov eax, ecx; ret
+    return 0;
   }
-  const now = readTickCount();                          // 0x45aa22: call sub_408b87
-  return (now - packet.field_0x130) | 0;              // 0x45aa27..0x45aa33: sub eax, [ecx+0x130]; ret
+  const now = readTickCount();
+  return (now - packet.field_0x130) | 0;
 }
 
 // Original: sub_45c2f8 at 0x45c2f8
@@ -417,16 +395,14 @@ export function getTicksSinceFirstSend(packet) {
 /** Returns 1 if the record's extracted text equals the list item's name, else 0. */
 export function nameItemMatchesRecord(item, record) {
   const name = new Int8Array(0x100);              // [ebp-0x100]: stack char[0x100] (uninitialised in the original)
-  // 0x45c307..0x45c311: lea eax, [ebp-0x100]; push eax; ecx = [ebp+0x8]; call sub_43f5f0
   let result = record.readMsg0bText(name);
-  if (result !== 0) {                                   // 0x45c316..0x45c318: test eax, eax; je 0x45c342
-    // 0x45c31a..0x45c32b: push [ebp-0x104]+8; push &[ebp-0x100]; call sub_4691c0; add esp, 8
+  if (result !== 0) {
     result = strcmp(name, item.field_0x8);
-    if (result === 0) {                                 // 0x45c333..0x45c335: test eax, eax; jne 0x45c342
-      return 1;                                      // 0x45c337..0x45c33f: mov eax, 0x1; ret 0x4
+    if (result === 0) {
+      return 1;
     }
   }
-  return 0;                                          // 0x45c342..0x45c347: xor eax, eax; ret 0x4
+  return 0;
 }
 
 // Original: sub_45d060 at 0x45d060
@@ -435,9 +411,8 @@ export function nameItemMatchesRecord(item, record) {
 // Only caller: sub_45c8b1 @0x45c910.
 /** Destroys CLicenceScreen's array of 7 embedded CTextWidgets. */
 export function destroyLicenceTextWidgets(widgets) {
-  // 0x45d067..0x45d073: push 0x45d080 (element dtor sub_45d080); push 7; push 0x48; push [ebp-4]; call sub_46b7c4
+  // element dtor sub_45d080
   crtVecDtor(widgets, 0x48, 7, 0x45d080);
-  // 0x45d078..0x45d07e: add esp, 0x10; ret
   return; // eax not set: original returns caller's stale eax
 }
 
@@ -447,13 +422,13 @@ export function destroyLicenceTextWidgets(widgets) {
 // s0 is set. Returns this.
 /** Runs the CTextWidget dtor and frees the object when bit 0 of the flags is set. */
 export function destroyTextWidgetElement(widget, deleteFlags) {
-  if (widget !== 0) {                                   // 0x45d086..0x45d088: test ebx, ebx; je 0x45d0a0
-    widget.destructTextBox();                                 // 0x45d08a..0x45d08c: ecx = ebx; call sub_406114
-    if ((deleteFlags & 0x1) !== 0) {                          // 0x45d091..0x45d095: test byte [ebp+8], 0x1; je 0x45d0a0
-      crtOperatorDelete(widget);                               // 0x45d097..0x45d09d: push ebx; call sub_46af0c (operator delete); add esp, 4
+  if (widget !== 0) {
+    widget.destructTextBox();
+    if ((deleteFlags & 0x1) !== 0) {
+      crtOperatorDelete(widget);
     }
   }
-  return widget;                                        // 0x45d0a0..0x45d0a4: mov eax, ebx; ret 0x4
+  return widget;
 }
 
 // ---- sub_45dd50 / sub_45df10 / sub_45dfb1: an object with no _layouts.json entry ("C45dd50", the chat display
@@ -472,56 +447,48 @@ export function destroyTextWidgetElement(widget, deleteFlags) {
 // or NULL. Returns this.
 /** Constructs the chat display object: members, address/port, scrollbar and text input. */
 export function initChatDisplay(chat, address) {
-  chat.field_0x10.initTextWidget2();                        // 0x45dd59..0x45dd5c: lea ecx, [ebx+0x10]; call sub_406996 (CTextWidget2 ctor)
-  chat.field_0xb0.initTextWidget();                        // 0x45dd61..0x45dd67: lea ecx, [ebx+0xb0]; call sub_4060a1 (CTextWidget ctor)
-  initChatLineList(chat.field_0x108);                       // 0x45dd6c..0x45dd72: lea ecx, [ebx+0x108]; call sub_45f730 (CList init)
-  initPlayerList(chat.field_0x128);                       // 0x45dd77..0x45dd7d: lea ecx, [ebx+0x128]; call sub_45fab8 (CList init)
-  initReliableMessageList(chat.field_0x13c);                       // 0x45dd82..0x45dd88: lea ecx, [ebx+0x13c]; call sub_45f400 (CList init)
-  if (address !== 0) {                                    // 0x45dd8d..0x45dd91: cmp dword [ebp+8], 0x0; je 0x45dda9
-    // 0x45dd93..0x45dda4: push 0x10; push [ebp+8]; push ebx+0x118; call sub_469380 (memcpy); add esp, 0xc
+  chat.field_0x10.initTextWidget2();                        // CTextWidget2 ctor
+  chat.field_0xb0.initTextWidget();                        // CTextWidget ctor
+  initChatLineList(chat.field_0x108);                       // CList init
+  initPlayerList(chat.field_0x128);                       // CList init
+  initReliableMessageList(chat.field_0x13c);                       // CList init
+  if (address !== 0) {
     memmove(chat.field_0x118, address, 0x10);
   } else {
-    // 0x45dda9..0x45ddb9: push 0x10; push 0; push ebx+0x118; call sub_46b37c (memset); add esp, 0xc
     memset(chat.field_0x118, 0, 0x10);
   }
-  // 0x45ddbc..0x45ddc6: push 0x31df; call sub_472c6e (WSOCK32 #9 htons); mov word [ebx+0x11a], ax (sin_port)
   chat.field_0x118.field_0x2 = Ordinal_WSOCK32_9(0x31df) & 0xffff;
-  chat.field_0x0 = 0;                                 // 0x45ddcd..0x45ddcf: xor eax, eax; mov [ebx], eax
-  chat.field_0x4 = 0;                                 // 0x45ddd1: mov [ebx+0x4], eax
-  chat.field_0x8 = 0;                                 // 0x45ddd4: mov [ebx+0x8], eax
-  chat.field_0xc = -1;                                // 0x45ddd7: mov dword [ebx+0xc], 0xffffffff
-  const slider = chat.field_0x10;                      // 0x45dddf..0x45dde2: lea ecx, [ebx+0x10]; mov [ebp-0x8], ecx
-  slider.setMaxValue(0);                              // 0x45ddde..0x45dde5: push eax(0); call sub_418f40
-  slider.setValue(0);                              // 0x45ddea..0x45ddef: push 0; call sub_418f60
-  slider.setStep(6);                              // 0x45ddf4..0x45ddf9: push 6; call sub_418f80
-  slider.setVertical(1);                              // 0x45ddfe..0x45de03: push 1; call sub_418fa0
-  // 0x45de08..0x45de1e: push 1; push 0x1c3; push 0x304; push 0x51; push 0x2f0; call sub_406d24
+  chat.field_0x0 = 0;
+  chat.field_0x4 = 0;
+  chat.field_0x8 = 0;
+  chat.field_0xc = -1;
+  const slider = chat.field_0x10;
+  slider.setMaxValue(0);
+  slider.setValue(0);
+  slider.setStep(6);
+  slider.setVertical(1);
   slider.setBarRect(0x2f0, 0x51, 0x304, 0x1c3, 1);
-  // 0x45de23..0x45de2e: push 0x6c; push 0x3c; push 0x54; push 0x28; call sub_406db0
   slider.setThumbSrcRect(0x28, 0x54, 0x3c, 0x6c);
-  // 0x45de33..0x45de40: push 0x14; push 0x6c; push 0x14; push 0x54; push 0; call sub_406e32
   slider.setDecButtonSrcRects(0, 0x54, 0x14, 0x6c, 0x14);
-  // 0x45de45..0x45de52: push 0x14; push 0x68; push 0x50; push 0x54; push 0x3c; call sub_406ed0
   slider.setIncButtonSrcRects(0x3c, 0x54, 0x50, 0x68, 0x14);
   // Read-only image dwords (_globals.json mutable: false): 0x48e3e8 = 0x91, 0x48e3ec = 0x1d9, 0x48e3f0 = 0x302,
   // 0x48e3f4 = 0x1f2 (a rectangle left, top, right, bottom).
-  const h = (ro_i32(0x48e3f4) - ro_i32(0x48e3ec)) | 0;   // 0x45de57..0x45de5c: mov eax, [0x48e3f4]; sub eax, [0x48e3ec]
-  const w = (ro_i32(0x48e3f0) - ro_i32(0x48e3e8)) | 0;   // 0x45de65..0x45de6a: mov eax, [0x48e3f0]; sub eax, [0x48e3e8]
-  const textBox = chat.field_0xb0;                      // 0x45de7f..0x45de85: lea ecx, [ebx+0xb0]; mov [ebp-0x4], ecx
-  // 0x45de62..0x45de88: push h; push 2; push w; push [0x48e3ec]; push [0x48e3e8]; push 0x4f; call sub_4068a6
+  const h = (ro_i32(0x48e3f4) - ro_i32(0x48e3ec)) | 0;
+  const w = (ro_i32(0x48e3f0) - ro_i32(0x48e3e8)) | 0;
+  const textBox = chat.field_0xb0;
   textBox.initLayout(0x4f, ro_i32(0x48e3e8), ro_i32(0x48e3ec), w, 2, h);
-  textBox.setScrollWhenFull(0);                              // 0x45de8d..0x45de92: push 0; ecx = [ebp-4]; call sub_418fc0
-  textBox.setText(0x48e408);                       // 0x45de97..0x45de9f: push 0x48e408 (image string, empty); call sub_406960
-  textBox.setFocused(1);                              // 0x45dea4..0x45dea9: push 1; call sub_4072e0
-  textBox.setNextWidget(textBox);                          // 0x45deae..0x45deb4: push eax; ecx = eax (= [ebp-4]); call sub_418fe0
-  textBox.setPrevWidget(textBox);                          // 0x45deb9..0x45debf: push eax; ecx = eax; call sub_419000
-  G.data_477994.setFocusedWidget(textBox);                  // 0x45dec4..0x45dece: push [ebp-4]; ecx = [0x477994]; call sub_4072c0
-  chat.field_0xfc = 0;                                // 0x45ded3: mov dword [ebx+0xfc], 0x0
-  chat.field_0xf8 = -1;                               // 0x45dedd: mov word [ebx+0xf8], 0xffff (int16)
-  chat.field_0x100 = readTickCount();                    // 0x45dee6..0x45deeb: call sub_408b87; mov [ebx+0x100], eax
-  chat.field_0x104 = 0;                               // 0x45def1: mov dword [ebx+0x104], 0x0
-  chat.field_0x138 = 0;                               // 0x45defb: mov dword [ebx+0x138], 0x0
-  return chat;                                        // 0x45df05..0x45df0b: mov eax, ebx; ret 0x4
+  textBox.setScrollWhenFull(0);
+  textBox.setText(0x48e408);                       // image string, empty
+  textBox.setFocused(1);
+  textBox.setNextWidget(textBox);
+  textBox.setPrevWidget(textBox);
+  G.data_477994.setFocusedWidget(textBox);
+  chat.field_0xfc = 0;
+  chat.field_0xf8 = -1;
+  chat.field_0x100 = readTickCount();
+  chat.field_0x104 = 0;
+  chat.field_0x138 = 0;
+  return chat;
 }
 
 // Original: sub_45df10 at 0x45df10
@@ -530,33 +497,32 @@ export function initChatDisplay(chat, address) {
 // first), then destroys the embedded members in reverse order. Returns the CTextWidget2 dtor's eax.
 /** Releases the chat display's surfaces and palette and destroys its embedded members. */
 export function destroyChatDisplay(chat) {
-  // 0x45df17..0x45df22: ecx = [0x477994]; call sub_407800; mov esi, eax (primary surface)
   const primarySurf = G.data_477994.getPrimarySurface();
-  G.data_477994.setFocusedWidget(0);                      // 0x45df24..0x45df2c: push 0; ecx = [0x477994]; call sub_4072c0
-  let comObj = chat.field_0x0;                           // 0x45df31: mov ecx, [ebx]
-  if (comObj !== 0) {                                   // 0x45df33..0x45df35: test ecx, ecx; je 0x45df43
-    comObj.release();                            // 0x45df37..0x45df3a: push ecx; call [[ecx]+0x8] (Release)
-    chat.field_0x0 = 0;                               // 0x45df3d: mov dword [ebx], 0x0
+  G.data_477994.setFocusedWidget(0);
+  let comObj = chat.field_0x0;
+  if (comObj !== 0) {
+    comObj.release();
+    chat.field_0x0 = 0;
   }
-  comObj = chat.field_0x4;                               // 0x45df43: mov ecx, [ebx+0x4]
-  if (comObj !== 0) {                                   // 0x45df46..0x45df48: test ecx, ecx; je 0x45df57
-    comObj.release();                            // 0x45df4a..0x45df4d: push ecx; call [[ecx]+0x8] (Release)
-    chat.field_0x4 = 0;                               // 0x45df50: mov dword [ebx+0x4], 0x0
+  comObj = chat.field_0x4;
+  if (comObj !== 0) {
+    comObj.release();
+    chat.field_0x4 = 0;
   }
-  if (chat.field_0x8 !== 0) {                         // 0x45df57..0x45df5b: cmp dword [ebx+0x8], 0x0; je 0x45df79
-    if (primarySurf !== 0) {                                 // 0x45df5d..0x45df5f: test esi, esi; je 0x45df69
-      primarySurf.setPalette(0);                      // 0x45df61..0x45df66: push 0; push esi; call [[esi]+0x7c] (SetPalette)
+  if (chat.field_0x8 !== 0) {
+    if (primarySurf !== 0) {
+      primarySurf.setPalette(0);
     }
-    const eax = chat.field_0x8;                       // 0x45df69: mov eax, [ebx+0x8]
-    eax.release();                            // 0x45df6c..0x45df6f: push eax; call [[eax]+0x8] (Release)
-    chat.field_0x8 = 0;                               // 0x45df72: mov dword [ebx+0x8], 0x0
+    const eax = chat.field_0x8;
+    eax.release();
+    chat.field_0x8 = 0;
   }
-  destroyReliableMessageList(chat.field_0x13c);                       // 0x45df79..0x45df7f: lea ecx, [ebx+0x13c]; call sub_45f416
-  destroyPlayerList(chat.field_0x128);                       // 0x45df84..0x45df8a: lea ecx, [ebx+0x128]; call sub_45fad0
-  destroyChatLineList(chat.field_0x108);                       // 0x45df8f..0x45df95: lea ecx, [ebx+0x108]; call sub_45f746
-  chat.field_0xb0.destructTextBox();                        // 0x45df9a..0x45dfa0: lea ecx, [ebx+0xb0]; call sub_406114 (CTextWidget dtor)
-  const eax = chat.field_0x10.destructSlider();            // 0x45dfa5..0x45dfa8: lea ecx, [ebx+0x10]; call sub_406a34 (CTextWidget2 dtor)
-  return eax;                                        // 0x45dfad..0x45dfb0: ret
+  destroyReliableMessageList(chat.field_0x13c);
+  destroyPlayerList(chat.field_0x128);
+  destroyChatLineList(chat.field_0x108);
+  chat.field_0xb0.destructTextBox();                        // CTextWidget dtor
+  const eax = chat.field_0x10.destructSlider();            // CTextWidget2 dtor
+  return eax;
 }
 
 // Original: sub_45dfb1 at 0x45dfb1
@@ -565,12 +531,12 @@ export function destroyChatDisplay(chat) {
 // runs sub_45eab1 and returns 1, else returns 0.
 /** Binds the scrollbar surface and loads chat bitmaps; returns 1 on success, else 0. */
 export function loadChatDisplay(chat, unused1) {
-  G.data_477994.getPrimarySurface();                         // 0x45dfb7..0x45dfbd: ecx = [0x477994]; call sub_407800 (result unused)
-  chat.field_0x10.setSourceSurface(chat.field_0x4);         // 0x45dfc2..0x45dfc8: push [ebx+0x4]; lea ecx, [ebx+0x10]; call sub_406f74
-  const loaded = loadChatSurfaces(chat);                       // 0x45dfcd..0x45dfcf: ecx = ebx; call sub_45e0d0
-  if (loaded === 0) {                                   // 0x45dfd4..0x45dfd6: test eax, eax; jne 0x45dfdf
-    return 0;                                        // 0x45dfd8..0x45dfdc: xor eax, eax; ret 0x4
+  G.data_477994.getPrimarySurface();
+  chat.field_0x10.setSourceSurface(chat.field_0x4);
+  const loaded = loadChatSurfaces(chat);
+  if (loaded === 0) {
+    return 0;
   }
-  updateChatPresence(chat);                                   // 0x45dfdf..0x45dfe1: ecx = ebx; call sub_45eab1
-  return 1;                                          // 0x45dfe6..0x45dfed: mov eax, 0x1; ret 0x4
+  updateChatPresence(chat);
+  return 1;
 }

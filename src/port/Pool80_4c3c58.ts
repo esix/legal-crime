@@ -20,10 +20,7 @@ export class Pool80_4c3c58 {
     // __fastcall/thiscall, no stack slots; eax = this on return (0x442937: mov eax, [ebp-4]).
     /** Element constructor: clears the in-use flag at +0x74; returns this. */
     initPoolEntry(): any {
-        // 0x442934: mov [ebp-4], ecx ; 0x442937: mov eax, [ebp-4]
-        // 0x44293a: mov dword ptr [eax+0x74], 0x0
         this.nodeState = 0;
-        // 0x442944: ret — eax = this
         return this;
     }
 
@@ -31,11 +28,11 @@ export class Pool80_4c3c58 {
     // thiscall on Pool80, ret 4: if state +0x74 is 0, attach to Pool8C s0 and set state 1.
     /** If free, binds the entry to a Pool8C transfer object and sets state 1. */
     attachToTransfer(transfer: any): any {
-      if ((this.nodeState | 0) === 0x0) {               // 0x4429e5..0x4429e9: cmp dword [edx+0x74], 0; jne 0x442a03
-        this.session = transfer;                            // 0x4429eb..0x4429ee: mov eax, [ebp+8]; mov [edx+0x64], eax
-        this.ackedTurn = -0x1;                          // 0x4429f1: mov byte [edx+0x78], -1
-        this.sentOffset = 0x0;                           // 0x4429f5: mov dword [edx+0x68], 0
-        this.nodeState = 0x1;                           // 0x4429fc: mov dword [edx+0x74], 1
+      if ((this.nodeState | 0) === 0x0) {
+        this.session = transfer;
+        this.ackedTurn = -0x1;
+        this.sentOffset = 0x0;
+        this.nodeState = 0x1;
       }
       return; // eax not set: original returns caller's stale eax (s0 when the branch ran)
     }
@@ -44,7 +41,6 @@ export class Pool80_4c3c58 {
     // Returns the dword at +0x74 (sub_4428f0 0x44290f loops i < 0x3e8 and picks the first element returning 0).
     /** Returns the entry state dword at +0x74 (0 = free). */
     getState(): any {
-        // 0x442a97: mov eax, [ebp-4] ; 0x442a9a: mov eax, dword ptr [eax+0x74]
         return this.nodeState | 0;
     }
 }

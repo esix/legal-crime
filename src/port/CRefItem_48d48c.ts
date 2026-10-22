@@ -15,19 +15,19 @@ export class CRefItem_48d48c extends CRefItem {
     // Original: sub_43c740 at 0x43c740
     // Deleting dtor (vtable 0x48d48c slot +0). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flags.
     destroy(flags: any): any {
-            setClass(this, CRefItem_48d48c);                               // 0x43c74a: mov dword [ebx], 0x48d48c
-            this.destructRefItem();                                      // 0x43c750..0x43c752: mov ecx, ebx; call sub_417710 (CRefItem dtor)
-            if ((flags & 0x1) !== 0) {                               // 0x43c757..0x43c75b: test byte [ebp+0x8], 1; je 0x43c766
-                crtOperatorDelete(this);                                  // 0x43c75d..0x43c763: push ebx; call sub_46af0c (operator delete); add esp, 4
+            setClass(this, CRefItem_48d48c);
+            this.destructRefItem();                                      // CRefItem dtor
+            if ((flags & 0x1) !== 0) {
+                crtOperatorDelete(this);
             }
-        return this;                                               // 0x43c766: mov eax, ebx
+        return this;
     }
 
     // Original: sub_43c790 at 0x43c790
     // __thiscall (ecx = this), plain ret. Returns dword +0x110.
     /** Returns the message kind/category (+0x110) used to pick its color. */
     getMessageKind(): any {
-        return this.messageKind;                                 // 0x43c797..0x43c79a: mov eax, [ebp-4]; mov eax, dword [eax+0x110]
+        return this.messageKind;
     }
 
     // Original: sub_43c7b0 at 0x43c7b0
@@ -35,14 +35,14 @@ export class CRefItem_48d48c extends CRefItem {
     // a pointer to the start of the array is the array itself).
     /** Returns the message text buffer (+0x8). */
     getMessageText(): any {
-        return this.text;                                   // 0x43c7b7..0x43c7ba: mov eax, [ebp-4]; add eax, 8
+        return this.text;
     }
 
     // Original: sub_43c7d0 at 0x43c7d0
     // __thiscall (ecx = this), plain ret. Returns dword +0x108 (tick count stored by the ctor).
     /** Returns the GetTickCount value recorded when the message was created (+0x108). */
     getCreationTick(): any {
-        return this.creationTick;                                 // 0x43c7d7..0x43c7da: mov eax, [ebp-4]; mov eax, dword [eax+0x108]
+        return this.creationTick;
     }
 
     // Original: sub_43c4b0 at 0x43c4b0
@@ -51,18 +51,16 @@ export class CRefItem_48d48c extends CRefItem {
     // Returns this.
     /** Constructor (CRefItem_48d48c). */
     initRefItem48d48c(srcText: any, packedLoc: any, kind: any): any {
-        this.initRefItem(1);                                       // 0x43c4b6..0x43c4ba: push 1; mov ecx, ebx; call sub_4176c0 (CRefItem ctor, tag 1)
-        setClass(this, CRefItem_48d48c);                                   // 0x43c4bf: mov dword [ebx], 0x48d48c
-        // 0x43c4c5..0x43c4cc: push [ebp+0x8]; lea eax, [ebx+0x8]; push eax; call sub_469210 (strcpy; cleaned @0x43c4fb)
+        this.initRefItem(1);                                       // CRefItem ctor, tag 1
+        setClass(this, CRefItem_48d48c);
+        // strcpy; cleaned @0x43c4fb
         // UNVERIFIED: original can overflow text (+0x8) (char[0x100]) here (unbounded strcpy)
         strcpy(this.text, srcText);
-        // 0x43c4d1..0x43c4d5: mov ax, word [ebp+0xc]; mov word [ebx+0x10c], ax
         this.location = setLo16(this.location, lo16s(packedLoc));
-        // 0x43c4dc..0x43c4e0: mov ax, word [ebp+0xe]; mov word [ebx+0x10e], ax
         this.location = setHi16(this.location, hi16s(packedLoc));
-        this.messageKind = kind | 0;                                 // 0x43c4e7..0x43c4ea: mov eax, [ebp+0x10]; mov [ebx+0x110], eax
-        this.creationTick = readTickCount() | 0;                       // 0x43c4f0..0x43c4f5: call sub_408b87 (GetTickCount); mov [ebx+0x108], eax
-        return this;                                               // 0x43c4fe: mov eax, ebx
+        this.messageKind = kind | 0;
+        this.creationTick = readTickCount() | 0;
+        return this;
     }
 }
 

@@ -17,13 +17,13 @@ export class CMmioInfo {
     // s1 = cbBuf (cchBuffer, +0x14), s2 = adwInfo[0] (+0x30). Returns this.
     /** Constructor: zeroes the struct and sets up a MEM-IOProc buffer, size and user info. */
     initMemoryBuffer(buffer: any, bufferSize: any, userInfo: any): any {
-        clearMmioInfo(this);                          // 0x446ef6..0x446ef8: mov ecx, ebx; call sub_447060 (memset 0x48)
-        this.ioProc = 0;                        // 0x446efd: mov dword [ebx+0x8], 0x0
-        this.fccIOProc = 0x204d454d;               // 0x446f04: mov dword [ebx+0x4], 0x204d454d (fccIOProc 'MEM ')
-        this.buffer = buffer;                    // 0x446f0b..0x446f0e: mov eax,[ebp+0x8]; mov [ebx+0x18], eax (ptr)
-        this.bufferSize = bufferSize | 0;                // 0x446f11..0x446f14: mov eax,[ebp+0xc]; mov [ebx+0x14], eax (i32)
-        this.userInfo = userInfo >>> 0;              // 0x446f17..0x446f1a: mov eax,[ebp+0x10]; mov [ebx+0x30], eax (u32)
-        return this;                               // 0x446f1d: mov eax, ebx
+        clearMmioInfo(this);
+        this.ioProc = 0;
+        this.fccIOProc = 0x204d454d;
+        this.buffer = buffer;
+        this.bufferSize = bufferSize | 0;
+        this.userInfo = userInfo >>> 0;
+        return this;
     }
 }
 
@@ -31,7 +31,6 @@ export class CMmioInfo {
 // __thiscall (ecx = this), plain ret (0x44707c). memset(this, 0, 0x48); returns this.
 /** Zeroes the 0x48-byte MMIOINFO structure; returns it. */
 export function clearMmioInfo(mmioInfo: any) {
-    // 0x447067..0x447073: push 0x48; push 0x0; push [ebp-0x4]; call sub_46b37c (memset); add esp, 0xc
     memset(mmioInfo, 0, 0x48);
-    return mmioInfo;                             // 0x447076: mov eax, [ebp-0x4]
+    return mmioInfo;
 }

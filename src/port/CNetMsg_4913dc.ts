@@ -17,51 +17,42 @@ export class CNetMsg_4913dc extends CNetMsgBase {
     // *vt+0x100(&local, target) (jb skips on "below" and on unordered) and (vt+0x18c == this->+0x10 or this->+0x10 == 0xd);
     // else 0.
     isEpisodeEndMet(world: any): any {
-      // 0x463bce..0x463bd7: push 0; push 4; push 1; ecx = [ebp+0x8]; call sub_43aef0 (ret 4: pops only the 1).
       // The dwords 4 and 0 (pushed at 0x463bd0/0x463bce) stay on the stack as the args of [edx] (§7a stack-sharing).
-      const objList = world.getCategoryList(1);                      // 0x463bdc: mov edi, eax
-      let unit: any = objList.seek(4, 0);               // 0x463bde..0x463be4: mov ecx, edi; mov edx, [edi]; call [edx]; mov ebx, eax
-      // 0x463be6..0x463bec: push [esi+0x8]; ecx = [ebp+0x8]; call sub_43ab00 (ret 4; packed x|y<<16 slot passed
+      const objList = world.getCategoryList(1);
+      let unit: any = objList.seek(4, 0);
+      // call sub_43ab00 (ret 4; packed x|y<<16 slot passed
       // whole; returns eax per _abi.json)
       const targetId = world.getCellObjectId(this.targetPosition);
-      // 0x463bf1..0x463bfa: push eax; ecx = [ebp+0x8]; mov edx, [ecx]; call [edx+0x4]; mov [ebp-0xc], eax
       const target = world.getObjectById(targetId);
-      if (unit === 0) {                                    // 0x463bfd..0x463bff: test ebx, ebx; jne 0x463c0c
-        return 0;                                         // 0x463c01: xor eax, eax; ret 0x4
+      if (unit === 0) {
+        return 0;
       }
-      // 0x463c0c..0x463c0f: lea ecx, [esi+0x4]; mov [ebp-0x4], ecx (var_4 = &this->+0x4)
       do {
-        // 0x463c12..0x463c1e: ecx = ebx; call [[ebx]+0x78]; ecx = [ebp-0x4]; cmp eax, [ecx]; jne 0x463c6c
         if (unit.getOwner() === this.player) {   // owner object pointer compare (§4: pointer equality is ===)
-          // 0x463c20..0x463c29: call [[ebx]+0x54]; test eax, eax; je 0x463c6c
           if (unit.isAlive() !== 0) {
             // [ebp-0x8]: float local written by the callee (slot +0x100 stores through s0 and returns s0)
             const distanceRef = localRef(0);
-            // 0x463c2b..0x463c36: push [ebp-0xc]; lea ecx, [ebp-0x8]; push ecx; ecx = ebx; call [[ebx]+0x100]
             const distanceOut = unit.getDistanceTo(distanceRef, target);
-            const st1 = fromDouble(distanceOut.get());          // 0x463c3c: fld dword [eax] (float32, exact)
-            const st0 = fromDouble(this.maxDistance);        // 0x463c3e: fld dword [esi+0xc]
-            const sw = fcomSW(st0, st1);                  // 0x463c41..0x463c45: fcompp (st0 vs st1); fnstsw ax; sahf
-            if ((sw & 0x100) === 0) {                     // 0x463c46: jb 0x463c6c (CF = C0: less or unordered)
-              // 0x463c48..0x463c4c: ecx = ebx; call [[ebx]+0x18c]
+            const st1 = fromDouble(distanceOut.get());
+            const st0 = fromDouble(this.maxDistance);
+            const sw = fcomSW(st0, st1);                  // st0 vs st1
+            if ((sw & 0x100) === 0) {                     // CF = C0: less or unordered
               const foundType = unit.getUnitType() | 0;
-              const wantedType = this.unitType;               // 0x463c52: mov ecx, [esi+0x10]
-              // 0x463c55..0x463c5c: cmp eax, ecx; je 0x463c5e; cmp ecx, 0xd; jne 0x463c6c
+              const wantedType = this.unitType;
               if (foundType === wantedType || wantedType === 0xd) {
-                return 1;                                 // 0x463c5e: mov eax, 0x1; ret 0x4
+                return 1;
               }
             }
           }
         }
-        unit = objList.seek(5, 0);                 // 0x463c6c..0x463c76: push 0; push 5; ecx = edi; call [[edi]]; mov ebx, eax
-      } while (unit !== 0);                                // 0x463c78..0x463c7a: test ebx, ebx; jne 0x463c12
-      return 0;                                           // 0x463c7c: jmp 0x463c01 (xor eax, eax)
+        unit = objList.seek(5, 0);
+      } while (unit !== 0);
+      return 0;
     }
 
     // Original: sub_463c80 at 0x463c80
     // vtable 0x4913dc slot +0x4. __thiscall (ecx = this), 1 stack slot (ret 4): returns this->+0x4 == s0 ? 1 : 0.
     isVictoryFor(player: any): any {
-      // 0x463c87..0x463c97: mov eax, [eax+0x4]; cmp eax, [ebp+0x8]; mov eax, 1; je 0x463c99; xor eax, eax
       if (this.player === player) {                       // pointer compare (+0x4 holds a player object, §4)
         return 1;
       }
@@ -74,13 +65,13 @@ export class CNetMsg_4913dc extends CNetMsgBase {
     // disasm 0x4635b0..0x4635c3).
     /** Constructor (CNetMsg_4913dc). */
     initNetMsg4913dc(ownerPlayer: any, targetPos: any, maxDist: any, unitTypeId: any): any {
-      this.initNetMsgBase();                                    // 0x463b98..0x463b9a: mov ecx, edx; call sub_4635b0 (CNetMsgBase ctor)
-      setClass(this, CNetMsg_4913dc);                             // 0x463b9f: mov dword [edx], 0x4913dc
-      this.player = ownerPlayer;                                 // 0x463ba5..0x463ba8: mov eax, [ebp+0x8]; mov [edx+0x4], eax
-      this.targetPosition = targetPos | 0;                             // 0x463bab..0x463bae: mov eax, [ebp+0xc]; mov [edx+0x8], eax
-      // 0x463bb1..0x463bb4: fld dword [ebp+0x10]; fstp dword [edx+0xc] (s2 is the float32 value of the slot)
+      this.initNetMsgBase();                                    // CNetMsgBase ctor
+      setClass(this, CNetMsg_4913dc);
+      this.player = ownerPlayer;
+      this.targetPosition = targetPos | 0;
+      // s2 is the float32 value of the slot
       this.maxDistance = toFloat32(fromDouble(maxDist));
-      this.unitType = unitTypeId | 0;                            // 0x463bb7..0x463bba: mov eax, [ebp+0x14]; mov [edx+0x10], eax
-      return this;                                        // 0x463bbd: mov eax, ecx
+      this.unitType = unitTypeId | 0;
+      return this;
     }
 }

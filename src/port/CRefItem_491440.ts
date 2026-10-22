@@ -13,12 +13,12 @@ export class CRefItem_491440 extends CRefItem {
     // Original: sub_464370 at 0x464370
     // Deleting dtor (vtable 0x491440 slot +0). __thiscall (ecx = this), 1 stack slot (ret 0x4): s0 = flags.
     destroy(flags: any): any {
-            setClass(this, CRefItem_491440);         // 0x46437a: mov dword [ebx], 0x491440
-            this.destructRefItem();                // 0x464380..0x464382: mov ecx, ebx; call sub_417710
-            if ((flags & 0x1) !== 0) {         // 0x464387..0x46438b: test byte [ebp+0x8], 0x1; je 0x464396
-                crtOperatorDelete(this);            // 0x46438d..0x464393: push ebx; call sub_46af0c (operator delete); add esp, 0x4
+            setClass(this, CRefItem_491440);
+            this.destructRefItem();
+            if ((flags & 0x1) !== 0) {
+                crtOperatorDelete(this);
             }
-        return this;                         // 0x464396: mov eax, ebx; 0x46439a: ret 0x4
+        return this;
     }
 
     // Original: sub_464160 at 0x464160
@@ -26,19 +26,17 @@ export class CRefItem_491440 extends CRefItem {
     // +0xc, s2 = dword whose low word → word +0x1c. Returns this.
     /** Constructor (CRefItem_491440). */
     initRefItem491440(id: any, host: any, portNum: any): any {
-        this.initRefItem(0x0);               // 0x464167..0x46416b: push 0x0; mov ecx, ebx; call sub_4176c0 (CRefItem tag 0)
-        setClass(this, CRefItem_491440);             // 0x464170: mov dword [ebx], 0x491440
-        this.sessionId = id | 0;             // 0x464176..0x464179: mov eax, [ebp+0x8]; mov [ebx+0x8], eax
-        const hostBuf = this.hostName;        // 0x464180, 0x464184: lea eax, [ebx+0xc]; mov [ebp-0x4], eax
-        // 0x46417c..0x464187: push 0x10; push 0x0; push eax; call sub_46b37c (memset)
+        this.initRefItem(0x0);               // CRefItem tag 0
+        setClass(this, CRefItem_491440);
+        this.sessionId = id | 0;
+        const hostBuf = this.hostName;
         memset(hostBuf, 0x0, 0x10);
-        // 0x46418c..0x464193: push dword [ebp+0xc]; mov eax, [ebp-0x4]; push eax; call sub_469210 (strcpy)
         // UNVERIFIED: original can overflow hostName (+0xc) (char[0x10]) here (X8: unbounded strcpy of s1).
         strcpy(hostBuf, host);
-        this.port = (portNum << 16) >> 16;  // 0x464198..0x46419c: mov ax, word [ebp+0x10]; mov word [ebx+0x1c], ax
-        this.timestamp = readTickCount() | 0;  // 0x4641a0..0x4641a5: call sub_408b87 (GetTickCount); mov [ebx+0x20], eax
-        // 0x4641a8: add esp, 0x14 (cleans the 5 slots of both CRT calls)
-        return this;                         // 0x4641ab: mov eax, ebx; 0x4641b1: ret 0xc
+        this.port = (portNum << 16) >> 16;
+        this.timestamp = readTickCount() | 0;
+        // cleans the 5 slots of both CRT calls
+        return this;
     }
 }
 

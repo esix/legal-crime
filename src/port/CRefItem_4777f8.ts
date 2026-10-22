@@ -10,36 +10,36 @@ export class CRefItem_4777f8 extends CRefItem {
     // Original: sub_4176e0 at 0x4176e0
     // Deleting dtor (vtable 0x4777f8 slot +0). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flags.
     destroy(flags: any): any {
-            setClass(this, CRefItem_4777f8);        // 0x4176ea: mov dword [ebx], 0x4777f8
-            this.destructRefItem();               // 0x4176f0..0x4176f2: mov ecx, ebx; call sub_417710
-            if ((flags & 0x1) !== 0) {       // 0x4176f7..0x4176fb: test byte [ebp+8], 1; je 0x417706
-                crtOperatorDelete(this);           // 0x4176fd..0x417703: push ebx; call sub_46af0c (operator delete)
+            setClass(this, CRefItem_4777f8);
+            this.destructRefItem();
+            if ((flags & 0x1) !== 0) {
+                crtOperatorDelete(this);
             }
-        return this;                        // 0x417706: mov eax, ebx
+        return this;
     }
 
     // Original: sub_4175c0 at 0x4175c0
     // __thiscall (ecx = this), no stack slots (plain ret). Returns target (+0x8).
     /** Returns the wrapped object pointer (+0x8). */
     getWrappedObject(): any {
-        return this.target;              // 0x4175c7..0x4175ca: mov eax, [eax+8]
+        return this.target;
     }
 
     // Original: sub_43c320 at 0x43c320
     // __thiscall (ecx = this), no stack slots (plain ret). Returns target (+0x8) (same body as sub_4175c0).
     /** Returns the wrapped object (+0x8) as the event target (same as getWrappedObject). */
     getEventTarget(): any {
-        return this.target;              // 0x43c327..0x43c32a: mov eax, [eax+8]
+        return this.target;
     }
 
     // Original: sub_417650 at 0x417650
     // Ctor. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = wrapped pointer.
     /** Constructor (CRefItem_4777f8). */
     initRefItem4777f8(targetObj: any): any {
-        this.initRefItem(0);                // 0x417656..0x41765a: push 0; mov ecx, ebx; call sub_4176c0
-        this.target = targetObj;              // 0x41765f..0x417662: eax = [ebp+8]; mov [ebx+8], eax
-        setClass(this, CRefItem_4777f8);            // 0x417665: mov dword [ebx], 0x4777f8
-        return this;                        // 0x41766b: mov eax, ebx
+        this.initRefItem(0);
+        this.target = targetObj;
+        setClass(this, CRefItem_4777f8);
+        return this;
     }
 }
 

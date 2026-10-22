@@ -14,12 +14,12 @@ export class CRefItem_48e4c4 extends CRefItem {
     // Original: sub_45fce0 at 0x45fce0
     // Deleting dtor (vtable 0x48e4c4 slot +0). __thiscall (ecx = this), 1 stack slot (ret 0x4): s0 = flags.
     destroy(flags: any): any {
-            setClass(this, CRefItem_48e4c4);                         // 0x45fcea: mov dword [ebx], 0x48e4c4
-            this.destructRefItem();                                // 0x45fcf0..0x45fcf2: mov ecx, ebx; call sub_417710
-            if ((flags & 0x1) !== 0) {                         // 0x45fcf7..0x45fcfb: test byte [ebp+0x8], 0x1; je 0x45fd06
-                crtOperatorDelete(this);                            // 0x45fcfd..0x45fd03: push ebx; call sub_46af0c (operator delete); add esp, 0x4
+            setClass(this, CRefItem_48e4c4);
+            this.destructRefItem();
+            if ((flags & 0x1) !== 0) {
+                crtOperatorDelete(this);
             }
-        return this;                                         // 0x45fd06: mov eax, ebx; 0x45fd0a: ret 0x4
+        return this;
     }
 
     // Original: sub_45f9d0 at 0x45f9d0
@@ -28,24 +28,22 @@ export class CRefItem_48e4c4 extends CRefItem {
     // +0x8, +0x59 and its result goes to +0x74. Returns this.
     /** Constructor (CRefItem_48e4c4). */
     initRefItem48e4c4(packet: any): any {
-        this.initRefItem(0);                                 // 0x45f9db..0x45f9df: push 0x0; mov ecx, ebx; call sub_4176c0 (CRefItem tag 0)
-        setClass(this, CRefItem_48e4c4);                             // 0x45f9e4: mov dword [ebx], 0x48e4c4
-        this.presentMark = 0x1;                               // 0x45f9ea: mov dword [ebx+0x70], 0x1
-        // 0x45f9f1..0x45f9fa: push 0x0; push 0x2; mov ecx, 0x4a0cc0; call sub_467000 (string table group 2, index 0)
+        this.initRefItem(0);                                 // CRefItem tag 0
+        setClass(this, CRefItem_48e4c4);
+        this.presentMark = 0x1;
+        // string table group 2, index 0
         const defaultName = G.data_4a0cc0.getString(0x2, 0);
-        // 0x45f9ff..0x45fa07: push eax; lea ecx, [ebx+0x8]; push ecx; mov [ebp-0x4], ecx; call strcpy (add esp, 8 @0x45fa32)
+        // add esp, 8 @0x45fa32
         // UNVERIFIED (X8): original can overflow nameText (+0x8) (char[0x14]) here; no length check.
         const nameBuf = this.nameText;
         strcpy(nameBuf, defaultName);
-        // 0x45fa0c..0x45fa1e: push &this+0x59; push [ebp-0x4] (&this+0x8); push &this+0x68; push &this+0x6c;
-        // mov ecx, esi; call sub_43f643
         // UNVERIFIED (Network.md open question 8): sub_43f643 copies len-0x1e bytes to +0x59 without a bound; a long
         // record overwrites +0x68..+0x74 and past the object in the original, which the separate JS fields cannot reproduce.
-        this.isValid = packet.readMsg3ePlayerInfo(ref(this, 'field_0x6c'), ref(this, 'field_0x68'), nameBuf, this.infoText) | 0; // 0x45fa23: mov [ebx+0x74], eax
-        if (packet !== 0) {                                    // 0x45fa26..0x45fa28: test esi, esi; je 0x45fa32
-            packet.destroy(0x1);                      // 0x45fa2a..0x45fa30: push 0x1; mov ecx, esi; mov edx, [esi]; call [edx] (deleting dtor)
+        this.isValid = packet.readMsg3ePlayerInfo(ref(this, 'field_0x6c'), ref(this, 'field_0x68'), nameBuf, this.infoText) | 0;
+        if (packet !== 0) {
+            packet.destroy(0x1);
         }
-        return this;                                         // 0x45fa35: mov eax, ebx; 0x45fa3c: ret 0x4
+        return this;
     }
 
     // Original: sub_436db0 at 0x436db0
@@ -54,22 +52,22 @@ export class CRefItem_48e4c4 extends CRefItem {
     // 0x4356a5 and 0x45e5f1 use the result as a char*.
     /** Returns the embedded name string at +0x8. */
     getName(): any {
-        return this.nameText;                             // 0x436db7..0x436dba: mov eax, [ebp-0x4]; add eax, 0x8; 0x436dc0: ret
+        return this.nameText;
     }
 
     // Original: sub_45fd10 at 0x45fd10
     // Getter. __thiscall (ecx = this), plain ret. Returns the dword at +0x70.
     /** Returns the presence flag at +0x70 used by the mark-and-sweep list refresh. */
     isMarkedPresent(): any {
-        return this.presentMark;                            // 0x45fd17..0x45fd1a: mov eax, [ebp-0x4]; mov eax, [eax+0x70]; 0x45fd20: ret
+        return this.presentMark;
     }
 
     // Original: sub_45fd30 at 0x45fd30
     // __thiscall (ecx = this), plain ret. Clears the dword at +0x70. Returns this (eax = [ebp-0x4] at 0x45fd37).
     /** Clears the presence flag at +0x70; returns this. */
     clearPresentMark(): any {
-        this.presentMark = 0;                                 // 0x45fd3a: mov dword [eax+0x70], 0x0
-        return this;                                         // 0x45fd44: ret
+        this.presentMark = 0;
+        return this;
     }
 }
 

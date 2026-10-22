@@ -19,23 +19,23 @@ export class CPtr {
     // __thiscall (ecx = this), 1 stack slot (ret 4). *this = v; returns this.
     /** Stores value as an unsigned 32-bit value; returns this. */
     setValue(value: any): any {
-        this.value = value >>> 0;        // 0x402cb7..0x402cbd: eax = [ebp+8]; mov [ecx], eax (u32 field)
-        return this;                        // 0x402cbf: mov eax, ecx
+        this.value = value >>> 0;
+        return this;
     }
 
     // Original: sub_403430 at 0x403430
     // __thiscall (ecx = this), no stack slots (plain ret). Returns *this.
     /** Returns the stored 32-bit value. */
     getValue(): any {
-        return this.value;              // 0x403437..0x40343a: mov eax, [this]
+        return this.value;
     }
 
     // Original: sub_4208f0 at 0x4208f0
     // __thiscall (ecx = this), no stack slots (plain ret). *this = 0.
     /** Sets the stored value to 0; returns this. */
     clearValue(): any {
-        this.value = 0;                 // 0x4208fa: mov dword [eax], 0
-        return this;                        // eax = this (0x4208f7: mov eax, [ebp-4]) at ret
+        this.value = 0;
+        return this;
     }
 
     // Original: sub_420a90 at 0x420a90
@@ -43,9 +43,8 @@ export class CPtr {
     // *this = v; sub_402cb0(out, v); returns sub_402cb0's eax (= out).
     /** Stores value in this and in outPtr; returns outPtr. */
     setValueAndCopyTo(outPtr: any, value: any): any {
-        this.value = value >>> 0;        // 0x420a97..0x420a9d: eax = [ebp+0xc]; mov [this], eax
-        // 0x420a9f..0x420aa3: push eax; mov ecx, [ebp+8]; call sub_402cb0
-        return outPtr.setValue(value);      // 0x420aa8: eax = sub_402cb0 result
+        this.value = value >>> 0;
+        return outPtr.setValue(value);
     }
 
     // Original: sub_429870 at 0x429870
@@ -53,16 +52,15 @@ export class CPtr {
     // *out = sub_4298d0() * ((uint32)*this / sub_4298d0() + 1)   (sub_4298d0 -> sub_416790 returns 0x3c)
     /** Writes to outPtr the next multiple of 60 strictly above this value; returns outPtr. */
     roundUpToNextPeriod(outPtr: any): any {
-        const periodA = getConst60Indirect();         // 0x429877: call sub_4298d0 (does not read ecx); 0x42987c: push eax
-        const curValue = this.value;       // 0x42987d..0x429880: eax = [this]; 0x429882: push eax
-        const periodB = getConst60Indirect();         // 0x429883..0x429888: call sub_4298d0; mov ecx, eax
-        // 0x42988a..0x42988d: pop eax (= *this); xor edx, edx; div ecx  (unsigned 32-bit division)
+        const periodA = getConst60Indirect();         // does not read ecx
+        const curValue = this.value;
+        const periodB = getConst60Indirect();
+        // unsigned 32-bit division
         const q = udiv32(curValue, periodB, 0x42988d);
-        const count = (q + 1) | 0;          // 0x42988f..0x429891: mov ecx, eax; inc ecx
-        // 0x429892..0x429893: pop eax (= first sub_4298d0 result); mul ecx (low 32 bits kept in eax)
+        const count = (q + 1) | 0;
+        // = first sub_4298d0 result; low 32 bits kept in eax
         const rounded = Math.imul(periodA, count) >>> 0;
-        // 0x429895..0x429899: push eax; mov ecx, [ebp+8]; call sub_402cb0
-        return outPtr.setValue(rounded);     // 0x42989e: eax = sub_402cb0 result (= out)
+        return outPtr.setValue(rounded);
     }
 
     // Original: sub_402ce0 at 0x402ce0
@@ -70,25 +68,25 @@ export class CPtr {
     // out = (this / P) * P with P = sub_402ca0(), unsigned (div/mul).
     /** Writes this time rounded down to a multiple of 10080 minutes into outPtr. */
     roundDownToWeek(outPtr: any): any {
-        const t0 = getWeekLengthMinutes();                 // 0x402ce7: call 0x402ca0; 0x402cec: push eax
-        const v = this.value;                // 0x402cf0: mov eax, [ecx]; 0x402cf2: push eax
-        const d = getWeekLengthMinutes();                  // 0x402cf3: call 0x402ca0; 0x402cf8: mov ecx, eax
-        const q = udiv32(v, d, 0x402cfd);       // 0x402cfa..0x402cfd: pop eax; xor edx,edx; div ecx (unsigned)
-        const prod = Math.imul(t0, q) >>> 0;     // 0x402cff..0x402d02: mov ecx,eax; pop eax; mul ecx (low 32 bits)
-        return outPtr.setValue(prod);             // 0x402d04..0x402d08: push eax; mov ecx,[ebp+8]; call 0x402cb0 (returns its eax)
+        const t0 = getWeekLengthMinutes();
+        const v = this.value;
+        const d = getWeekLengthMinutes();
+        const q = udiv32(v, d, 0x402cfd);
+        const prod = Math.imul(t0, q) >>> 0;
+        return outPtr.setValue(prod);             // returns its eax
     }
 
     // Original: sub_402d30 at 0x402d30
     // __thiscall, ret 4: as sub_402ce0 but out = (this / P + 1) * P.
     /** Writes the next multiple of 10080 minutes strictly above this time into outPtr. */
     roundUpToNextWeek(outPtr: any): any {
-        const t0 = getWeekLengthMinutes();                 // 0x402d37: call 0x402ca0; 0x402d3c: push eax
-        const v = this.value;                // 0x402d40: mov eax, [ecx]; 0x402d42: push eax
-        const d = getWeekLengthMinutes();                  // 0x402d43: call 0x402ca0; 0x402d48: mov ecx, eax
-        let q: any = udiv32(v, d, 0x402d4d);         // 0x402d4a..0x402d4d: pop eax; xor edx,edx; div ecx (unsigned)
-        q = (q + 1) | 0;                         // 0x402d4f..0x402d51: mov ecx,eax; inc ecx
-        const prod = Math.imul(t0, q) >>> 0;     // 0x402d52..0x402d53: pop eax; mul ecx (low 32 bits)
-        return outPtr.setValue(prod);             // 0x402d55..0x402d59: push eax; mov ecx,[ebp+8]; call 0x402cb0
+        const t0 = getWeekLengthMinutes();
+        const v = this.value;
+        const d = getWeekLengthMinutes();
+        let q: any = udiv32(v, d, 0x402d4d);
+        q = (q + 1) | 0;
+        const prod = Math.imul(t0, q) >>> 0;
+        return outPtr.setValue(prod);
     }
 }
 

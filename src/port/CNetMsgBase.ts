@@ -16,21 +16,21 @@ export class CNetMsgBase {
     // Vtable slot +0x0 (0x491370). ecx and s0 not read (Q1: takes ecx). 1 stack slot (ret 4).
     /** Episode end condition: returns 1 when this goal/condition is satisfied in the world. */
     isEpisodeEndMet(world: any): any {
-      return 0;                                         // 0x4635c7: xor eax, eax; 0x4635ca: ret 0x4
+      return 0;
     }
 
     // Original: sub_4635d0 at 0x4635d0
     // Vtable slot +0x4 (0x491370). ecx and s0 not read (Q1: takes ecx). 1 stack slot (ret 4).
     /** Given the local player, nonzero selects SUCCESSTEXT, zero selects FAILURETEXT. */
     isVictoryFor(player: any): any {
-      return 0;                                         // 0x4635d3: xor eax, eax; 0x4635d6: ret 0x4
+      return 0;
     }
 
     // Original: sub_4635e0 at 0x4635e0
     // Vtable slot +0x8 (0x491370 and every CNetMsg_* subclass). ecx not read (Q1: takes ecx). No stack slots (plain ret).
     /** Unused condition query; every implementation returns 0. */
     getConditionFlag(): any {
-      return 0;                                         // 0x4635e3: xor eax, eax; 0x4635e6: ret
+      return 0;
     }
 
     // Original: sub_4635b0 at 0x4635b0
@@ -38,8 +38,8 @@ export class CNetMsgBase {
     // (the subclass ctors rely on edx, Network.md §CNetMsgBase notes).
     /** Constructor (CNetMsgBase). */
     initNetMsgBase(): any {
-      setClass(this, CNetMsgBase);                           // 0x4635ba: mov dword [eax], 0x491370
-      return this;                                       // 0x4635c0..0x4635c3: eax = this (left from 0x4635b7); ret
+      setClass(this, CNetMsgBase);
+      return this;                                       // left from 0x4635b7
     }
 
 

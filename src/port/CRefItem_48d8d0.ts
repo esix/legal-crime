@@ -18,39 +18,39 @@ export class CRefItem_48d8d0 extends CRefItem {
     // Original: sub_445900 at 0x445900
     // Deleting dtor (vtable 0x48d8d0 slot +0). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flags.
     destroy(flags: any): any {
-        this.destructRefItem48d8d0();                                  // 0x44590a..0x44590c: mov ecx, ebx; call sub_444dc3
-        if ((flags & 0x1) !== 0) {                           // 0x445911..0x445915: test byte [ebp+0x8], 1; je 0x445920
-          crtOperatorDelete(this);                                // 0x445917..0x44591d: push ebx; call sub_46af0c (operator delete); add esp, 4
+        this.destructRefItem48d8d0();
+        if ((flags & 0x1) !== 0) {
+          crtOperatorDelete(this);
         }
-      return this;                                         // 0x445920: mov eax, ebx
+      return this;
     }
 
     // Original: sub_444d90 at 0x444d90
     // Ctor. __thiscall (ecx = this), 2 stack slots (ret 8): s0 = socket, s1 = owner (server object).
     /** Constructor (CRefItem_48d8d0). */
     initRefItem48d8d0(sock: any, serverObj: any): any {
-      this.initRefItem(0x0);                               // 0x444d96..0x444d9a: push 0; mov ecx, ebx; call sub_4176c0
-      setClass(this, CRefItem_48d8d0);                             // 0x444d9f: mov dword [ebx], 0x48d8d0
-      this.errorCode = 0;                                  // 0x444da5..0x444da7: xor eax, eax; mov [ebx+0x8], eax
-      this.socket = sock | 0;                             // 0x444daa..0x444dad: mov ecx, [ebp+0x8]; mov [ebx+0xc], ecx
-      this.playerNode = 0;                                 // 0x444db0: mov [ebx+0x10], eax
-      // 0x444db3..0x444db6: mov ecx, [ebp+0xc]; mov [ebx+0x14], ecx. The value is the server object pointer
+      this.initRefItem(0x0);
+      setClass(this, CRefItem_48d8d0);
+      this.errorCode = 0;
+      this.socket = sock | 0;
+      this.playerNode = 0;
+      // mov [ebx+0x14], ecx. The value is the server object pointer
       // (sub_445098 passes [this+0x14] as ecx to sub_445930/sub_445950/sub_445542), kept as a reference.
       this.server = serverObj;
-      this.state = 0;                                 // 0x444db9: mov [ebx+0x18], eax
-      return this;                                         // 0x444dbc: mov eax, ebx
+      this.state = 0;
+      return this;
     }
 
     // Original: sub_444dc3 at 0x444dc3
     // Dtor (non-deleting). __thiscall (ecx = this), plain ret. Closes the socket +0xc unless it is -1.
     /** Destructor (CRefItem_48d8d0); does not free the object. */
     destructRefItem48d8d0(): any {
-      setClass(this, CRefItem_48d8d0);                             // 0x444dc9: mov dword [ebx], 0x48d8d0
-      const sock = this.socket;                          // 0x444dcf: mov eax, [ebx+0xc]
-      if (sock !== -1) {                                   // 0x444dd2..0x444dd5: cmp eax, -1; je 0x444ddd
-        Ordinal_WSOCK32_3(sock);                           // 0x444dd7..0x444dd8: push eax; call sub_472c80 (thunk `jmp [0x401df8]` → WSOCK32 #3 closesocket, called by import name)
+      setClass(this, CRefItem_48d8d0);
+      const sock = this.socket;
+      if (sock !== -1) {
+        Ordinal_WSOCK32_3(sock);                           // thunk `jmp [0x401df8]` → WSOCK32 #3 closesocket, called by import name
       }
-      return this.destructRefItem();                             // 0x444ddd..0x444ddf: mov ecx, ebx; call sub_417710 (eax = its result)
+      return this.destructRefItem();
     }
 
     // Original: sub_444de7 at 0x444de7
@@ -68,117 +68,101 @@ export class CRefItem_48d8d0 extends CRefItem {
       const sessionIdRef = localRef(0);
       const startOffsetRef = localRef(0);
       let playerId: any = 0;                                     // [ebp-0x18] word
-      // 0x444df4..0x444e08: push 0x100; lea ecx, [ebp-0x118]; push ecx; push [ebx+0xc]; call sub_433bf0; add esp, 0xc
       let rc: any = recvWholeMessage(this.socket, msgBuf, 0x100);
-      let esi: any = lo16s(rc);                               // 0x444e0b..0x444e0d: mov esi, eax; movsx esi, si
-      if (esi === -1) {                                   // 0x444e10..0x444e13: cmp esi, -1; jne 0x444e22
-        this.errorCode = 2;                                // 0x444e15: mov dword [ebx+0x8], 2
-        return rc;                                       // 0x444e21: ret
+      let esi: any = lo16s(rc);
+      if (esi === -1) {
+        this.errorCode = 2;
+        return rc;
       }
-      if (esi <= 0) {                                     // 0x444e22..0x444e24: test esi, esi; jle 0x444f02
-        return rc;                                       // 0x444f07: ret
+      if (esi <= 0) {
+        return rc;
       }
-      rc = parseMessageCode(msgBuf);                          // 0x444e2a..0x444e36: lea ecx, [ebp-0x118]; push ecx; call sub_442210
-      esi = rc;                                          // 0x444e39: mov esi, eax
-      if ((esi & 0xffff) === 0x32) {                      // 0x444e3b..0x444e3f: cmp si, 0x32; je 0x444f08
-        // 0x444f08
-        esi = findFreeGameSession();                               // 0x444f08..0x444f0d: call sub_442423; mov esi, eax
-        if (esi === 0) {                                  // 0x444f0f..0x444f11: test esi, esi; je 0x444f7d
-          this.errorCode = 6;                              // 0x444f7d: mov dword [ebx+0x8], 6
-          return esi;                                     // 0x444f89: ret (eax = 0)
+      rc = parseMessageCode(msgBuf);
+      esi = rc;
+      if ((esi & 0xffff) === 0x32) {
+        esi = findFreeGameSession();
+        if (esi === 0) {
+          this.errorCode = 6;
+          return esi;
         }
 
-        esi.openGameSession();                                  // 0x444f13..0x444f15: mov ecx, esi; call sub_442450
-        this.state = 2;                               // 0x444f1a: mov dword [ebx+0x18], 2
-        rc = findFreePlayerNode();                               // 0x444f21: call sub_4428f0
-        this.playerNode = rc;                             // 0x444f26..0x444f29: lea ecx, [ebx+0x10]; mov [ecx], eax (var_4 = &+0x10)
-        esi.appendPlayer(rc);                             // 0x444f2b..0x444f31: push eax; mov ecx, esi; call sub_442660
-        rc = esi.allocatePlayerId();                            // 0x444f36..0x444f38: mov ecx, esi; call sub_4427c0
-        playerId = rc & 0xffff;                            // 0x444f3d: mov word [ebp-0x18], ax
-        setPlayerNodeId(this.playerNode, rc);                  // 0x444f41..0x444f47: push eax; ecx = [var_4]; call sub_442ae0
-        setPlayerNodeStartOffset(this.playerNode, 0x0);                  // 0x444f4c..0x444f53: push 0; ecx = [var_4]; call sub_442b10
-        // 0x444f58..0x444f64: push dword [ebp-0x18]; push 0; lea ecx, [ebp-0x118]; push ecx; call sub_4422a4
+        esi.openGameSession();
+        this.state = 2;
+        rc = findFreePlayerNode();
+        this.playerNode = rc;
+        esi.appendPlayer(rc);
+        rc = esi.allocatePlayerId();
+        playerId = rc & 0xffff;
+        setPlayerNodeId(this.playerNode, rc);
+        setPlayerNodeStartOffset(this.playerNode, 0x0);
         formatJoinReplyMessage(msgBuf, 0x0, pack16(playerId, sessionIdRef.get()));
-        // 0x444f69..0x444f78: lea ecx, [ebp-0x118]; push ecx; push [ebx+0xc]; call sub_433d30; add esp, 0x14
         rc = sendLengthPrefixedMessage(this.socket, msgBuf);
-        return rc;                                       // 0x444f7b: jmp 0x444f02 -> ret
+        return rc;
       }
-      if ((esi & 0xffff) === 0x6) {                       // 0x444e45..0x444e49: cmp si, 6; je 0x444f8a
-        // 0x444f8a..0x444f9e: lea eax, [ebp-0x14]; push eax; lea eax, [ebp-0x16]; push eax; lea eax, [ebp-0x118];
-        // push eax; call sub_4422e0; add esp, 0xc
+      if ((esi & 0xffff) === 0x6) {
         rc = parseJoinRequest(msgBuf, sessionIdRef, startOffsetRef);
-        if (lo16s(rc) < 0) {                             // 0x444fa1..0x444fa6: xor ecx, ecx; cmp ax, cx; js 0x445071
-          this.errorCode = 7;                              // 0x445071: mov dword [ebx+0x8], 7
-          return rc;                                     // 0x44507d: ret
+        if (lo16s(rc) < 0) {
+          this.errorCode = 7;
+          return rc;
         }
 
-        // 0x444fac..0x444fb4: push dword [ebp-0x16]; call sub_4423c0; add esp, 4
         rc = getGameSession(pack16(sessionIdRef.get(), startOffsetRef.get()));
-        esi = rc;                                        // 0x444fb7: mov esi, eax
-        if (esi === 0) {                                  // 0x444fb9..0x444fbb: test esi, esi; je 0x44507e
-          this.errorCode = 8;                              // 0x44507e: mov dword [ebx+0x8], 8
-          return rc;                                     // 0x44508a: ret
+        esi = rc;
+        if (esi === 0) {
+          this.errorCode = 8;
+          return rc;
         }
-        rc = esi.getUseState();                            // 0x444fc1..0x444fc3: mov ecx, esi; call sub_4427e7
-        if (rc === 0) {                                  // 0x444fc8..0x444fca: test eax, eax; je 0x44507e
-          this.errorCode = 8;                              // 0x44507e: mov dword [ebx+0x8], 8
-          return rc;                                     // 0x44508a: ret
+        rc = esi.getUseState();
+        if (rc === 0) {
+          this.errorCode = 8;
+          return rc;
         }
-        this.state = 2;                               // 0x444fd0: mov dword [ebx+0x18], 2
-        rc = findFreePlayerNode();                               // 0x444fd7: call sub_4428f0
-        this.playerNode = rc;                             // 0x444fdc..0x444fdf: lea ecx, [ebx+0x10]; mov [ecx], eax (var_8 = &+0x10)
-        esi.appendPlayer(rc);                             // 0x444fe1..0x444fe7: push eax; mov ecx, esi; call sub_442660
-        rc = esi.allocatePlayerId();                            // 0x444fec..0x444fee: mov ecx, esi; call sub_4427c0
-        playerId = rc & 0xffff;                            // 0x444ff3: mov word [ebp-0x18], ax
-        setPlayerNodeId(this.playerNode, rc);                  // 0x444ff7..0x444ffd: push eax; ecx = [var_8]; call sub_442ae0
-        setPlayerNodeStartOffset(this.playerNode, startOffsetRef.get());         // 0x445002..0x44500a: push [ebp-0x14]; ecx = [var_8]; call sub_442b10
-        // 0x44500f..0x44501c: push dword [ebp-0x18]; push [ebp-0x14]; lea ecx, [ebp-0x118]; push ecx; call sub_4422a4
+        this.state = 2;
+        rc = findFreePlayerNode();
+        this.playerNode = rc;
+        esi.appendPlayer(rc);
+        rc = esi.allocatePlayerId();
+        playerId = rc & 0xffff;
+        setPlayerNodeId(this.playerNode, rc);
+        setPlayerNodeStartOffset(this.playerNode, startOffsetRef.get());
         formatJoinReplyMessage(msgBuf, startOffsetRef.get(), pack16(playerId, sessionIdRef.get()));
-        // 0x445021..0x44502b: lea ecx, [ebp-0x118]; push ecx; push [ebx+0xc]; call sub_433d30
         sendLengthPrefixedMessage(this.socket, msgBuf);
-        // 0x445030..0x44503c: push 0; push dword [ebp-0x18]; lea ecx, [ebp-0x118]; push ecx; call sub_442344
         formatPlayerJoinRecord(msgBuf, pack16(playerId, sessionIdRef.get()), 0x0);
-        // 0x445041..0x44504f: lea ecx, [ebp-0x118]; push ecx; mov ecx, esi; call sub_4426d0; add esp, 0x20
         rc = appendSessionRecord(esi, msgBuf);
-        return rc;                                       // 0x445052: jmp 0x444f02 -> ret
+        return rc;
       }
-      if ((esi & 0xffff) !== 0x12) {                      // 0x444e4f..0x444e53: cmp si, 0x12; jne 0x444f02
-        return rc;                                       // 0x444f07: ret
+      if ((esi & 0xffff) !== 0x12) {
+        return rc;
       }
-      // 0x444e59..0x444e6d: lea eax, [ebp-0x14]; push eax; lea eax, [ebp-0x16]; push eax; lea eax, [ebp-0x118];
-      // push eax; call sub_4422e0; add esp, 0xc
       rc = parseJoinRequest(msgBuf, sessionIdRef, startOffsetRef);
-      if (lo16s(rc) < 0) {                               // 0x444e70..0x444e73: test ax, ax; js 0x445057
-        this.errorCode = 9;                                // 0x445057: mov dword [ebx+0x8], 9
-        return rc;                                       // 0x445063: ret
+      if (lo16s(rc) < 0) {
+        this.errorCode = 9;
+        return rc;
       }
-      // 0x444e79..0x444e81: push dword [ebp-0x16]; call sub_4423c0; add esp, 4
       rc = getGameSession(pack16(sessionIdRef.get(), startOffsetRef.get()));
-      esi = rc;                                          // 0x444e84: mov esi, eax
-      if (esi === 0) {                                    // 0x444e86..0x444e88: test esi, esi; je 0x445064
-        this.errorCode = 0xa;                              // 0x445064: mov dword [ebx+0x8], 0xa
-        return rc;                                       // 0x445070: ret
+      esi = rc;
+      if (esi === 0) {
+        this.errorCode = 0xa;
+        return rc;
       }
-      rc = esi.getUseState();                              // 0x444e8e..0x444e90: mov ecx, esi; call sub_4427e7
-      if (rc === 0) {                                    // 0x444e95..0x444e97: test eax, eax; je 0x445064
-        this.errorCode = 0xa;                              // 0x445064: mov dword [ebx+0x8], 0xa
-        return rc;                                       // 0x445070: ret
+      rc = esi.getUseState();
+      if (rc === 0) {
+        this.errorCode = 0xa;
+        return rc;
       }
-      this.state = 2;                                 // 0x444e9d: mov dword [ebx+0x18], 2
-      rc = esi.findDisconnectedPlayer();                              // 0x444ea4..0x444ea6: mov ecx, esi; call sub_4425f6
-      this.playerNode = rc;                               // 0x444eab..0x444eae: lea ecx, [ebx+0x10]; mov [ecx], eax (var_c = &+0x10)
-      if (rc === 0) {                                    // 0x444eb0..0x444eb5: test eax, eax; je 0x44508b
-        this.errorCode = 0xb;                              // 0x44508b: mov dword [ebx+0x8], 0xb
-        return rc;                                       // 0x445097: ret
+      this.state = 2;
+      rc = esi.findDisconnectedPlayer();
+      this.playerNode = rc;
+      if (rc === 0) {
+        this.errorCode = 0xb;
+        return rc;
       }
-      esi.reactivatePlayer(rc);                               // 0x444ebb..0x444ebe: push eax; mov ecx, esi; call sub_442634
-      playerId = getPlayerNodeId(this.playerNode) & 0xffff;       // 0x444ec3..0x444ecd: ecx = [var_c]; call sub_442ac8; mov word [ebp-0x18], ax
-      setPlayerNodeStartOffset(this.playerNode, startOffsetRef.get());           // 0x444ed1..0x444ed9: push [ebp-0x14]; ecx = [var_c]; call sub_442b10
-      // 0x444ede..0x444eeb: push dword [ebp-0x18]; push [ebp-0x14]; lea ecx, [ebp-0x118]; push ecx; call sub_4422a4
+      esi.reactivatePlayer(rc);
+      playerId = getPlayerNodeId(this.playerNode) & 0xffff;
+      setPlayerNodeStartOffset(this.playerNode, startOffsetRef.get());
       formatJoinReplyMessage(msgBuf, startOffsetRef.get(), pack16(playerId, sessionIdRef.get()));
-      // 0x444ef0..0x444eff: lea ecx, [ebp-0x118]; push ecx; push [ebx+0xc]; call sub_433d30; add esp, 0x14
       rc = sendLengthPrefixedMessage(this.socket, msgBuf);
-      return rc;                                         // 0x444f02..0x444f07: ret
+      return rc;
     }
 
     // Original: sub_445098 at 0x445098
@@ -187,110 +171,97 @@ export class CRefItem_48d8d0 extends CRefItem {
     /** Runs the receive state machine: handshake, command messages, or file data streaming. */
     processReceive(): any {
       const recvBuf = new Uint8Array(0x100);              // [ebp-0x108] receive buffer, 0x100 bytes (stack, §12c)
-      if (this.errorCode !== 0) {                          // 0x4450a6..0x4450aa: cmp dword [edi+0x8], 0; jne 0x44516b
+      if (this.errorCode !== 0) {
         return;                                           // eax not set: original returns caller's stale eax
       }
-      const curState = this.state;                   // 0x4450b0: mov eax, [edi+0x18]
-      if (curState === 0) {                              // 0x4450b3..0x4450b5: test eax, eax; je 0x4450ce
-        // 0x4450ce
-        const broadcastList = getServerBroadcastList(this.server);       // 0x4450ce..0x4450d6: mov ecx, [edi+0x14]; call sub_445930; mov [ebp-0x10c], eax
-        // 0x4450dc..0x4450f0: push 0x100; lea ecx, [ebp-0x108]; push ecx; push [edi+0xc]; call sub_433bf0; add esp, 0xc
+      const curState = this.state;
+      if (curState === 0) {
+        const broadcastList = getServerBroadcastList(this.server);
         const rc = recvWholeMessage(this.socket, recvBuf, 0x100);
-        const recvLen = lo16s(rc);                           // 0x4450f3..0x4450f5: mov esi, eax; movsx esi, si
-        if (recvLen === -1) {                                 // 0x4450f8..0x4450fb: cmp esi, -1; je 0x445172
-          this.errorCode = 2;                              // 0x445172: mov dword [edi+0x8], 2
-          return rc;                                     // 0x44517f: ret
+        const recvLen = lo16s(rc);
+        if (recvLen === -1) {
+          this.errorCode = 2;
+          return rc;
         }
-        if (recvLen < 1) {                                    // 0x4450fd..0x445100: cmp esi, 1; jl 0x44516b
-          return rc;                                     // 0x445171: ret
+        if (recvLen < 1) {
+          return rc;
         }
-        let ebx: any = new CPacket().initPacket();                      // 0x445102..0x44510f: push 0x10c; call operator new; mov ebx, eax
-        if (ebx === 0) {                                  // 0x44511e..0x445120: test ebx, ebx; je 0x445180
-          this.errorCode = 1;                              // 0x445180: mov dword [edi+0x8], 1
-          return ebx;                                     // 0x44518d: ret (eax = 0)
+        let ebx: any = new CPacket().initPacket();
+        if (ebx === 0) {
+          this.errorCode = 1;
+          return ebx;
         }
 
-        ebx.setPayloadBytes(recvBuf, recvLen);                    // 0x445122..0x44512c: push esi; lea ecx, [ebp-0x108]; push ecx; mov ecx, ebx; call sub_443150
-        let r: any = ebx.isTextControlMessage();                          // 0x445131..0x445133: mov ecx, ebx; call sub_443197
-        if (r === 0) {                                    // 0x445138..0x44513a: test eax, eax; je 0x445220
-          this.errorCode = 3;                              // 0x445220: mov dword [edi+0x8], 3
-          if (ebx !== 0) {                                // 0x445227..0x445229: test ebx, ebx; je 0x445233
-            r = ebx.destroy(0x1);                // 0x44522b..0x445231: push 1; mov ecx, ebx; mov edx, [ebx]; call [edx]
+        ebx.setPayloadBytes(recvBuf, recvLen);
+        let r: any = ebx.isTextControlMessage();
+        if (r === 0) {
+          this.errorCode = 3;
+          if (ebx !== 0) {
+            r = ebx.destroy(0x1);
           }
-          return r;                                       // 0x445239: ret
+          return r;
         }
-        r = ebx.getControlMessageType();                              // 0x445140..0x445142: mov ecx, ebx; call sub_443fd0
-        if (r === 0) {                                    // 0x445147..0x445149: test eax, eax; je 0x445155
-          // 0x445155
-          if (ebx !== 0) {                                // 0x445155..0x445157: test ebx, ebx; je 0x445161
-            ebx.destroy(0x1);                    // 0x445159..0x44515f: push 1; mov ecx, ebx; mov edx, [ebx]; call [edx]
+        r = ebx.getControlMessageType();
+        if (r === 0) {
+          if (ebx !== 0) {
+            ebx.destroy(0x1);
           }
-          return setServerStartFlag(this.server, 0x1);         // 0x445161..0x445166: push 1; mov ecx, [edi+0x14]; call sub_445950 -> ret
+          return setServerStartFlag(this.server, 0x1);
         }
-        if (r === 0x1) {                                  // 0x44514b..0x44514e: cmp eax, 1; je 0x4451b2
-          // 0x4451b2
-          // 0x4451b2..0x4451bd: mov ecx, [edi+0x14]; call sub_445542; push eax; mov ecx, ebx; call sub_442c91
+        if (r === 0x1) {
           // sub_445542 writes only ax (0x445550); the upper 16 bits of the pushed dword are the server object pointer's
           // high half, but sub_442c91 reads only `movsx eax, word [ebp+0x8]` (0x442ca8), so the 16-bit value is exact.
           ebx.writePlayerIdMessage(nextServerPlayerId(this.server));
-          const len = ebx.getPayloadLength();                    // 0x4451c2..0x4451c9: mov ecx, ebx; call sub_405230; push eax
-          const buf = ebx.getPayloadBuffer();                    // 0x4451ca..0x4451d1: mov ecx, ebx; call sub_405250; push eax
-          r = sendSocketBytes(this.socket, buf, len);        // 0x4451d2..0x4451d5: push [edi+0xc]; call sub_433d70
-          if (ebx !== 0) {                                // 0x4451da..0x4451dc: test ebx, ebx; je 0x4451e6
-            r = ebx.destroy(0x1);                // 0x4451de..0x4451e4: push 1; mov ecx, ebx; mov edx, [ebx]; call [edx]
+          const len = ebx.getPayloadLength();
+          const buf = ebx.getPayloadBuffer();
+          r = sendSocketBytes(this.socket, buf, len);
+          if (ebx !== 0) {
+            r = ebx.destroy(0x1);
           }
-          return r;                                       // 0x4451e6..0x4451e9: add esp, 0xc; jmp 0x44516b -> ret
+          return r;
         }
 
-        // 0x4451ee
-        r = broadcastList.insertItem(0x8, ebx);                // 0x4451ee..0x4451f7: push ebx; push 8; mov ecx, [ebp-0x10c]; call sub_41f3e0
-        if ((r & 0xffff) === 0x1) {                       // 0x4451fc..0x445200: cmp ax, 1; je 0x44516b
-          return r;                                       // 0x445171: ret
+        r = broadcastList.insertItem(0x8, ebx);
+        if ((r & 0xffff) === 0x1) {
+          return r;
         }
-        this.errorCode = 1;                                // 0x445206: mov dword [edi+0x8], 1
-        if (ebx !== 0) {                                  // 0x44520d..0x44520f: test ebx, ebx; je 0x445219
-          r = ebx.destroy(0x1);                  // 0x445211..0x445217: push 1; mov ecx, ebx; mov edx, [ebx]; call [edx]
+        this.errorCode = 1;
+        if (ebx !== 0) {
+          r = ebx.destroy(0x1);
         }
-        return r;                                         // 0x44521f: ret
+        return r;
       }
-      if (curState === 0x1) {                            // 0x4450b7..0x4450ba: cmp eax, 1; je 0x44523a
-        return this.receiveCommandMessage();                           // 0x44523a..0x445241: mov ecx, edi; call sub_444de7; jmp 0x44516b -> ret
+      if (curState === 0x1) {
+        return this.receiveCommandMessage();
       }
-      if (curState !== 0x2) {                            // 0x4450c0..0x4450c9: cmp eax, 2; je 0x445246; jmp 0x44516b
-        return curState;                                 // 0x445171: ret (eax = [edi+0x18])
+      if (curState !== 0x2) {
+        return curState;
       }
-      // 0x445246
-      // 0x445246..0x44525a: push 0x100; lea ecx, [ebp-0x108]; push ecx; push [edi+0xc]; call sub_433bf0; add esp, 0xc
       let rc: any = recvWholeMessage(this.socket, recvBuf, 0x100);
-      let recvLen: any = lo16s(rc);                               // 0x44525d..0x44525f: mov esi, eax; movsx esi, si
-      if (recvLen !== -1) {                                   // 0x445262..0x445265: cmp esi, -1; je 0x44518e
-        // 0x44526b..0x445277: ebx = &edi->+0x10; [ebp-0x8] = &edi->+0x8; [ebp-0x4] = &edi->+0xc
+      let recvLen: any = lo16s(rc);
+      if (recvLen !== -1) {
         for (;;) {
-          if (recvLen <= 0) {                                 // 0x44527a..0x44527c: test esi, esi; jle 0x44516b
-            return rc;                                   // 0x445171: ret
+          if (recvLen <= 0) {
+            return rc;
           }
-          // 0x445282..0x44528b: lea ecx, [ebp-0x108]; push ecx; mov ecx, [ebx]; call sub_442960
           rc = handlePlayerNodeMessage(this.playerNode, recvBuf);
-          if (lo16s(rc) < -1) {                          // 0x445290..0x445294: cmp ax, -1; jge 0x4452b3
-            const session = getPlayerNodeSession(this.playerNode);     // 0x445296..0x44529d: mov ecx, [ebx]; call sub_442a07; mov esi, eax
-            dropSessionPlayer(session, this.playerNode, 0x1);       // 0x44529f..0x4452a5: push 1; push [ebx]; mov ecx, esi; call sub_442593
-            this.errorCode = 5;                            // 0x4452aa..0x4452ad: mov ecx, [ebp-0x8]; mov dword [ecx], 5
+          if (lo16s(rc) < -1) {
+            const session = getPlayerNodeSession(this.playerNode);
+            dropSessionPlayer(session, this.playerNode, 0x1);
+            this.errorCode = 5;
           }
-          // 0x4452b3..0x4452c9: push 0x100; lea ecx, [ebp-0x108]; push ecx; mov ecx, [ebp-0x4]; push [ecx];
-          // call sub_433bf0; add esp, 0xc
           rc = recvWholeMessage(this.socket, recvBuf, 0x100);
-          recvLen = lo16s(rc);                               // 0x4452cc..0x4452ce: mov esi, eax; movsx esi, si
-          if (recvLen === -1) {                               // 0x4452d1..0x4452d4: cmp esi, -1; je 0x44518e
+          recvLen = lo16s(rc);
+          if (recvLen === -1) {
             break;
           }
-        }                                                 // 0x4452da: jmp 0x44527a
+        }
       }
-      // 0x44518e
-      const ebx = getPlayerNodeSession(this.playerNode);             // 0x44518e..0x445196: mov ecx, [edi+0x10]; call sub_442a07; mov ebx, eax
-      const dropResult = dropSessionPlayer(ebx, this.playerNode, 0x1);    // 0x445198..0x44519f: push 1; push [edi+0x10]; mov ecx, ebx; call sub_442593
-      this.errorCode = 4;                                  // 0x4451a4: mov dword [edi+0x8], 4
+      const ebx = getPlayerNodeSession(this.playerNode);
+      const dropResult = dropSessionPlayer(ebx, this.playerNode, 0x1);
+      this.errorCode = 4;
       // eax = sub_442593's ax-only result (_abi.json returns_detail: ax-only at 0x4451b1); no caller reads it.
-      return dropResult;                                          // 0x4451b1: ret
+      return dropResult;
     }
 
     // Original: sub_4452e0 at 0x4452e0
@@ -300,75 +271,67 @@ export class CRefItem_48d8d0 extends CRefItem {
     /** Runs the send state machine: flush queue and handshake, wait, or stream file data. */
     processSend(): any {
       const sendBuf = new Uint8Array(0x400);              // [ebp-0x408] send buffer, 0x400 bytes (stack, §12c)
-      if (this.errorCode !== 0) {                          // 0x4452ee..0x4452f2: cmp dword [esi+0x8], 0; jne 0x445420
+      if (this.errorCode !== 0) {
         return;                                           // eax not set: original returns caller's stale eax
       }
-      const curState = this.state;                   // 0x4452f8: mov eax, [esi+0x18]
-      if (curState === 0) {                              // 0x4452fb..0x4452fd: test eax, eax; je 0x445316
-        // 0x445316..0x445329: push 4; mov ecx, [esi+0x14]; call sub_445930; mov edi, eax; mov ecx, edi;
+      const curState = this.state;
+      if (curState === 0) {
         // call sub_41f3c2; mov ebx, eax. sub_445930 takes no stack slot: the `push 4` @0x445316 is the argument
         // of sub_41f3c2 (stack sharing, _abi.md §8).
         const edi = getServerBroadcastList(this.server);
         let ebx: any = edi.navigate(0x4);
-        if (ebx !== 0) {                                  // 0x44532b..0x44532d: test ebx, ebx; jne 0x445427
-          // 0x445427..0x44542a: lea ecx, [esi+0xc]; mov [ebp-0x8], ecx
+        if (ebx !== 0) {
           do {
-            const len = ebx.getPayloadLength();                  // 0x44542d..0x445434: mov ecx, ebx; call sub_405230; push eax
-            // 0x445435: call sub_405250 with ecx still = ebx (sub_405230 @0x405234 only stores ecx to [ebp-4]).
+            const len = ebx.getPayloadLength();
+            // call sub_405250 with ecx still = ebx (sub_405230 @0x405234 only stores ecx to [ebp-4]).
             const buf = ebx.getPayloadBuffer();
-            // 0x44543a..0x445445: push eax; mov ecx, [ebp-0x8]; push [ecx]; call sub_433d70; add esp, 0xc
             sendSocketBytes(this.socket, buf, len);
-            ebx = edi.navigate(0x5);                   // 0x445448..0x445451: push 5; mov ecx, edi; call sub_41f3c2; mov ebx, eax
-          } while (ebx !== 0);                            // 0x445453..0x445455: test ebx, ebx; jne 0x44542d
-        }                                                 // 0x445457: jmp 0x445333
-
-        // 0x445333
-        const r = getServerStartFlag(this.server);             // 0x445333..0x445336: mov ecx, [esi+0x14]; call sub_445970
-        if (r === 0) {                                    // 0x44533b..0x44533d: test eax, eax; je 0x445420
-          return r;                                       // 0x445426: ret (eax = 0)
-        }
-        this.state = 1;                               // 0x445343: mov dword [esi+0x18], 1
-        ebx = new CPacket().initPacket();                          // 0x44534a..0x445357: push 0x10c; call operator new; mov ebx, eax
-        if (ebx === 0) {                                  // 0x445366..0x445368: test ebx, ebx; je 0x44545c
-          this.errorCode = 1;                              // 0x44545c: mov dword [esi+0x8], 1
-          return ebx;                                     // 0x445469: ret (eax = 0)
+            ebx = edi.navigate(0x5);
+          } while (ebx !== 0);
         }
 
-        ebx.writeQuitMessage();                                  // 0x44536e..0x445370: mov ecx, ebx; call sub_4430b0
-        const len = ebx.getPayloadLength();                      // 0x445375..0x44537c: mov ecx, ebx; call sub_405230; push eax
-        // 0x44537d: call sub_405250 with ecx still = ebx (sub_405230 @0x405234 only stores ecx to [ebp-4]).
+        const r = getServerStartFlag(this.server);
+        if (r === 0) {
+          return r;
+        }
+        this.state = 1;
+        ebx = new CPacket().initPacket();
+        if (ebx === 0) {
+          this.errorCode = 1;
+          return ebx;
+        }
+
+        ebx.writeQuitMessage();
+        const len = ebx.getPayloadLength();
+        // call sub_405250 with ecx still = ebx (sub_405230 @0x405234 only stores ecx to [ebp-4]).
         const buf = ebx.getPayloadBuffer();
-        let result: any = sendSocketBytes(this.socket, buf, len);    // 0x445382..0x445386: push eax; push [esi+0xc]; call sub_433d70
-        if (ebx !== 0) {                                  // 0x44538b..0x44538d: test ebx, ebx; je 0x445397
-          result = ebx.destroy(0x1);                // 0x44538f..0x445395: push 1; mov ecx, ebx; mov edx, [ebx]; call [edx]
+        let result: any = sendSocketBytes(this.socket, buf, len);
+        if (ebx !== 0) {
+          result = ebx.destroy(0x1);
         }
-        return result;                                       // 0x445397..0x44539a: add esp, 0xc; jmp 0x445420 -> ret
+        return result;
       }
-      if (curState === 0x1) {                            // 0x4452ff..0x445302: cmp eax, 1; je 0x44539f
-        if (this.playerNode !== 0) {                       // 0x44539f..0x4453a3: cmp dword [esi+0x10], 0; je 0x445420
-          this.state = 2;                             // 0x4453a5: mov dword [esi+0x18], 2
+      if (curState === 0x1) {
+        if (this.playerNode !== 0) {
+          this.state = 2;
         }
-        return curState;                                 // 0x445426: ret (eax = 1)
+        return curState;
       }
-      if (curState !== 0x2) {                            // 0x445308..0x445311: cmp eax, 2; je 0x4453ae; jmp 0x445420
-        return curState;                                 // 0x445426: ret (eax = [esi+0x18])
+      if (curState !== 0x2) {
+        return curState;
       }
-      // 0x4453ae..0x4453b1: lea ecx, [esi+0x10]; mov [ebp-0x4], ecx — every later `mov ecx, [ebp-4]; mov ecx, [ecx]`
+      // every later `mov ecx, [ebp-4]; mov ecx, [ecx]`
       // re-reads esi->+0x10.
-      const ebx = getPlayerNodeSession(this.playerNode);             // 0x4453b4..0x4453bb: mov ecx, [ecx]; call sub_442a07; mov ebx, eax
-      const t = getSessionLogLength(ebx);                          // 0x4453bd..0x4453c4: mov ecx, ebx; call sub_4427d6; push eax
-      const c = getPlayerNodeSentOffset(this.playerNode);               // 0x4453c5..0x4453cf: ecx = [[ebp-4]]; call sub_442a18; mov ecx, eax
-      if ((t | 0) <= (c | 0)) {                           // 0x4453d1..0x4453d4: pop eax; cmp eax, ecx; jle 0x445420 (signed)
-        return t;                                         // 0x445426: ret (eax = popped sub_4427d6 result)
+      const ebx = getPlayerNodeSession(this.playerNode);
+      const t = getSessionLogLength(ebx);
+      const c = getPlayerNodeSentOffset(this.playerNode);
+      if ((t | 0) <= (c | 0)) {
+        return t;
       }
-      const n = getPlayerNodeSentOffset(this.playerNode);               // 0x4453d6..0x4453e0: ecx = [[ebp-4]]; call sub_442a18; push eax
-      // 0x4453e1..0x4453ef: push 0x400; lea ecx, [ebp-0x408]; push ecx; mov ecx, ebx; call sub_442716
+      const n = getPlayerNodeSentOffset(this.playerNode);
       const got = readSessionLog(ebx, sendBuf, 0x400, n);
-      // 0x4453f4..0x445404: push eax; lea ecx, [ebp-0x408]; push ecx; push [esi+0xc]; call sub_433d70; mov edi, eax
       const edi = sendSocketBytes(this.socket, sendBuf, got);
-      // 0x445406..0x445410: ecx = [[ebp-4]]; call sub_442a18; add eax, edi
       const result = (getPlayerNodeSentOffset(this.playerNode) + edi) | 0;
-      // 0x445412..0x44541d: push eax; ecx = [[ebp-4]]; call sub_442a30; add esp, 0xc
-      return updatePlayerSentOffset(this.playerNode, result);             // 0x445426: ret (eax = sub_442a30's result)
+      return updatePlayerSentOffset(this.playerNode, result);
     }
 }

@@ -34,23 +34,21 @@ export class C408ea0 {
     // reserves the local [ebp-0x4]; eax is not a param. Returns this.
     /** Clears surfaces, hover and animation slots and records the current tick. */
     initMainMenu(): any {
-      this.backgroundSurface = 0;                                  // 0x408ea8..0x408eaa: xor eax, eax; mov [ebx], eax
-      this.buttonSurface = 0;                                  // 0x408eac: mov [ebx+0x4], eax
-      this.palette = 0;                                  // 0x408eaf: mov [ebx+0x8], eax
-      this.hoveredButton = -1;                                 // 0x408eb2: mov dword [ebx+0xc], 0xffffffff
-      this.unknown3c = 0;                                 // 0x408eb9: mov [ebx+0x3c], eax
-      // 0x408ebc..0x408ec5: edx = this+0x28; [ebp-0x4] = edx; ecx = [ebp-0x4] (= this+0x28); esi = this+0x3c
-      // 0x408ec8: jmp 0x408eda (loop first). edx is kept as a byte offset from this+0x28.
+      this.backgroundSurface = 0;
+      this.buttonSurface = 0;
+      this.palette = 0;
+      this.hoveredButton = -1;
+      this.unknown3c = 0;
+      // jmp 0x408eda (loop first). edx is kept as a byte offset from this+0x28.
       let slotOff: any = 0;
       do {
-        // 0x408eda..0x408ede: eax = edx - ecx (byte offset k); mov dword [eax+ebx+0x14], 0x0 → slotAnimFrames (+0x14)[k/4]
+        // byte offset k; mov dword [eax+ebx+0x14], 0x0 → slotAnimFrames (+0x14)[k/4]
         this.slotAnimFrames[slotOff >> 2] = 0;
-        this.slotAnimIds[slotOff >> 2] = -1;                    // 0x408ee6: mov dword [edx], 0xffffffff
-        slotOff = slotOff + 4;                                    // 0x408eec: add edx, 0x4
-      } while (ugt(0x14, slotOff));                           // 0x408eef..0x408ef1: cmp esi(this+0x3c), edx; ja 0x408eda (unsigned)
-      // 0x408ef3: jmp 0x408eca
-      this.lastAnimTick = readTickCount() >>> 0;                // 0x408eca..0x408ecf: call sub_408b87 (GetTickCount); mov [ebx+0x10], eax
-      return this;                                         // 0x408ed2: mov eax, ebx
+        this.slotAnimIds[slotOff >> 2] = -1;
+        slotOff = slotOff + 4;
+      } while (ugt(0x14, slotOff));                           // cmp esi(this+0x3c), edx
+      this.lastAnimTick = readTickCount() >>> 0;
+      return this;
     }
 
     // Original: sub_408ef5 at 0x408ef5
@@ -58,30 +56,29 @@ export class C408ea0 {
     // only when its Release returns 0) and the palette (detaching it from the primary surface first).
     /** Releases the main menu and button surfaces and the palette. */
     releaseSurfaces(): any {
-      // 0x408efc..0x408f07: ecx = [0x477994]; call sub_407800; mov esi, eax (primary surface)
       let res: any = G.data_477994.getPrimarySurface();
       const primarySurf = res;
-      let surf: any = this.backgroundSurface;                            // 0x408f09: mov ecx, [ebx]
-      if (surf !== 0) {                                    // 0x408f0b..0x408f0d: test ecx, ecx; je 0x408f1f
-        res = surf.release();                       // 0x408f0f..0x408f12: push ecx; call [[ecx]+0x8] (Release)
-        if (res === 0) {                                  // 0x408f15..0x408f17: test eax, eax; jne 0x408f1f
-          this.backgroundSurface = 0;                              // 0x408f19: mov dword [ebx], 0x0
+      let surf: any = this.backgroundSurface;
+      if (surf !== 0) {
+        res = surf.release();
+        if (res === 0) {
+          this.backgroundSurface = 0;
         }
       }
-      surf = this.buttonSurface;                                // 0x408f1f: mov ecx, [ebx+0x4]
-      if (surf !== 0) {                                    // 0x408f22..0x408f24: test ecx, ecx; je 0x408f33
-        res = surf.release();                       // 0x408f26..0x408f29: push ecx; call [[ecx]+0x8] (Release)
-        this.buttonSurface = 0;                                // 0x408f2c: mov dword [ebx+0x4], 0x0
+      surf = this.buttonSurface;
+      if (surf !== 0) {
+        res = surf.release();
+        this.buttonSurface = 0;
       }
-      if (this.palette !== 0) {                          // 0x408f33..0x408f37: cmp dword [ebx+0x8], 0x0; je 0x408f55
-        if (primarySurf !== 0) {                                  // 0x408f39..0x408f3b: test esi, esi; je 0x408f45
-          primarySurf.setPalette(0);                       // 0x408f3d..0x408f42: push 0; push esi; call [[esi]+0x7c] (SetPalette)
+      if (this.palette !== 0) {
+        if (primarySurf !== 0) {
+          primarySurf.setPalette(0);
         }
-        res = this.palette;                              // 0x408f45: mov eax, [ebx+0x8]
-        res = res.release();                       // 0x408f48..0x408f4b: push eax; call [[eax]+0x8] (Release)
-        this.palette = 0;                                // 0x408f4e: mov dword [ebx+0x8], 0x0
+        res = this.palette;
+        res = res.release();
+        this.palette = 0;
       }
-      return res;                                         // 0x408f55..0x408f58: eax = last Release result, or sub_407800 result
+      return res;
     }
 
     // Original: sub_408f60 at 0x408f60
@@ -89,9 +86,9 @@ export class C408ea0 {
     // The `push eax` @0x408f63 only reserves the local [ebp-0x4]; eax is not a param.
     /** Loads the main menu bitmaps; returns 1 on success, 0 on failure. */
     openScreen(unusedHwnd: any): any {
-      G.data_477994.getPrimarySurface();                          // 0x408f67..0x408f6d: ecx = [0x477994]; call sub_407800 (result unused)
-      const loaded = this.loadSurfaces();                      // 0x408f72..0x408f75: ecx = [ebp-0x4]; call sub_408f86
-      // 0x408f7a..0x408f7f: cmp eax, 0x1; sbb eax, eax; inc eax → 0 if eax == 0, else 1
+      G.data_477994.getPrimarySurface();
+      const loaded = this.loadSurfaces();
+      // inc eax → 0 if eax == 0, else 1
       return ult(loaded, 1) ? 0 : 1;
     }
 
@@ -103,59 +100,56 @@ export class C408ea0 {
     /** Loads MainMenu.bmp and MainMeBu.bmp and sets the button colour key; returns 1 or 0. */
     loadSurfaces(): any {
       const dib1 = new CDib();                // [ebp-0x1c] stack CDib (decision X2 for stack-local structs)
-      dib1.initDib();                                 // 0x408f90..0x408f93: lea ecx, [ebp-0x1c]; call sub_407d50 (CDib ctor)
+      dib1.initDib();                                 // CDib ctor
       const dib2 = new CDib();                // [ebp-0x14] stack CDib (decision X2 for stack-local structs)
-      dib2.initDib();                                 // 0x408f98..0x408f9b: lea ecx, [ebp-0x14]; call sub_407d50 (CDib ctor)
-      const primarySurf = G.data_477994.getPrimarySurface();            // 0x408fa0..0x408fab: ecx = [0x477994]; call sub_407800; mov [ebp-0xc], eax
-      const directDraw = G.data_477994.getDirectDraw();            // 0x408fae..0x408fb9: ecx = [0x477994]; call sub_407820; mov [ebp-0x4], eax
-      const curPal = this.palette;                          // 0x408fbc: mov eax, [ebx+0x8]
-      if (curPal !== 0) {                                    // 0x408fbf..0x408fc1: test eax, eax; je 0x409049
-        primarySurf.setPalette(curPal);                   // 0x408fc7..0x408fd0: push eax; push [ebp-0xc]; call [[ecx]+0x7c] (SetPalette)
-        // 0x408fd3..0x408fe0: push 0x408; call sub_46a378 (operator new); add esp, 4; mov esi, eax
+      dib2.initDib();                                 // CDib ctor
+      const primarySurf = G.data_477994.getPrimarySurface();
+      const directDraw = G.data_477994.getDirectDraw();
+      const curPal = this.palette;
+      if (curPal !== 0) {
+        primarySurf.setPalette(curPal);
         // Heap LOGPALETTE: W32_LOGPALETTE (palVersion +0x0, palNumEntries +0x2, PALETTEENTRY[256] +0x4).
         // The 4 bytes 0x404..0x407 of the 0x408-byte block have no SDK field and are never accessed here.
         const logPal = zeroInit(crtOperatorNew(0x408), 'W32_LOGPALETTE');
-        if (logPal === 0) {                                  // 0x408fe2..0x408fe4: test esi, esi; jne 0x408ffe
-          dib2.destructDib();                             // 0x408fe6..0x408fe9: lea ecx, [ebp-0x14]; call sub_407d73 (CDib dtor)
-          dib1.destructDib();                             // 0x408fee..0x408ff1: lea ecx, [ebp-0x1c]; call sub_407d73 (CDib dtor)
-          return 0;                                       // 0x408ff6: xor eax, eax
+        if (logPal === 0) {
+          dib2.destructDib();                             // CDib dtor
+          dib1.destructDib();                             // CDib dtor
+          return 0;
         }
-        logPal.field_0x0 = 0x300;                            // 0x408ffe: mov word [esi], 0x300 (palVersion)
-        logPal.field_0x2 = 0x100;                            // 0x409003: mov word [esi+0x2], 0x100 (palNumEntries)
-        const palObj = this.palette;                      // 0x409016: mov ecx, [ebx+0x8]
-        // 0x409009..0x40901c: lea ecx, [esi+0x4]; push ecx; push 0x100; push 0; push 0; push pal; call [[pal]+0x10] (GetEntries)
+        logPal.field_0x0 = 0x300;
+        logPal.field_0x2 = 0x100;
+        const palObj = this.palette;
         // lpEntries = &esi->palPalEntry[0] (§12b: element 0 of the PALETTEENTRY array at +0x4).
         palObj.getEntries(0, 0, 0x100, elemPtr(logPal.field_0x4, 0, 4));
-        const hPal = CreatePalette(logPal);                 // 0x40901f..0x409026: push esi; call [0x401f50] CreatePalette; mov [ebp-0x8], eax
-        crtOperatorDelete(logPal);                                  // 0x409029..0x40902a: push esi; call sub_46af0c (operator delete)
-        GetNearestPaletteIndex(hPal, 0x24a374f);         // 0x40902f..0x409037: push 0x24a374f; push [ebp-0x8]; call [0x401f54] (result unused)
-        DeleteObject(hPal);                              // 0x40903d..0x409040: push [ebp-0x8]; call [0x401f5c] DeleteObject
-        // 0x409046: add esp, 0x4 (pops the sub_46af0c argument)
+        const hPal = CreatePalette(logPal);
+        crtOperatorDelete(logPal);
+        GetNearestPaletteIndex(hPal, 0x24a374f);
+        DeleteObject(hPal);
+        // pops the sub_46af0c argument
       }
-      // 0x409049..0x40905a: push 0; push 0; push 0x476a8c ("Pics\MainMenu.bmp", _globals.md); push [ebp-0x4];
+      // "Pics\MainMenu.bmp", _globals.md
       //                     call sub_407830; add esp, 0x10.
       // The caller pushes 4 slots (sub_407830 reads only the first two); all pushed values are passed.
       let surf: any = ddLoadBitmap(directDraw, 0x476a8c, 0, 0);
-      this.backgroundSurface = surf;                              // 0x40905d: mov [ebx], eax
-      if (surf !== 0) {                                  // 0x40905f..0x409061: test eax, eax; je 0x4090a4
-        // 0x409063..0x409074: push 0; push 0; push 0x476a9e ("Pics\MainMeBu.bmp", _globals.md); push [ebp-0x4];
-        //                     call sub_407830; add esp, 0x10 (4 slots pushed, as above)
+      this.backgroundSurface = surf;
+      if (surf !== 0) {
+        // "Pics\MainMeBu.bmp", _globals.md
+        // 4 slots pushed, as above
         surf = ddLoadBitmap(directDraw, 0x476a9e, 0, 0);
-        this.buttonSurface = surf;                            // 0x409077: mov [ebx+0x4], eax
-        if (surf !== 0) {                                // 0x40907a..0x40907c: test eax, eax; je 0x4090a4
-          ddSetColorKey(surf, -1);                          // 0x40907e..0x409081: push -0x1; push eax; call sub_407ce7
-          dib2.destructDib();                             // 0x409086..0x409089: lea ecx, [ebp-0x14]; call sub_407d73 (CDib dtor)
-          dib1.destructDib();                             // 0x40908e..0x409091: lea ecx, [ebp-0x1c]; call sub_407d73 (CDib dtor)
-          // 0x409096: add esp, 0x8 (pops the sub_407ce7 arguments)
-          return 1;                                       // 0x409099: mov eax, 0x1
+        this.buttonSurface = surf;
+        if (surf !== 0) {
+          ddSetColorKey(surf, -1);
+          dib2.destructDib();                             // CDib dtor
+          dib1.destructDib();                             // CDib dtor
+          // pops the sub_407ce7 arguments
+          return 1;
         }
       }
-      // 0x4090a4..0x4090ab: push 0; push 0x476ab0 ("Couldn't load surface", _globals.md); call sub_437280
+      // "Couldn't load surface", _globals.md
       appendErrorLog(0x476ab0, 0);
-      dib2.destructDib();                                 // 0x4090b0..0x4090b3: lea ecx, [ebp-0x14]; call sub_407d73 (CDib dtor)
-      dib1.destructDib();                                 // 0x4090b8..0x4090bb: lea ecx, [ebp-0x1c]; call sub_407d73 (CDib dtor)
-      // 0x4090c0: add esp, 0x8
-      return 0;                                           // 0x4090c3: xor eax, eax
+      dib2.destructDib();                                 // CDib dtor
+      dib1.destructDib();                                 // CDib dtor
+      return 0;
     }
 
     // Original: sub_4090d0 at 0x4090d0
@@ -165,109 +159,87 @@ export class C408ea0 {
     // and releases the back buffer's DC with nothing drawn in between.
     /** Blits the menu and hovered button and advances the five animation slots every 200 ms. */
     drawScreen(): any {
-      let esi: any = this;                                     // 0x4090d9: mov esi, ecx
-      // 0x4090db..0x4090e6: ecx = [0x477994]; call sub_41ab62; mov [ebp-0x20], eax (back-buffer surface)
+      let esi: any = this;
       const backBuffer = G.data_477994.getBackBuffer();
       // [ebp-0x30] RECT: +0x0 left [ebp-0x30], +0x4 top [ebp-0x2c], +0x8 right [ebp-0x28], +0xc bottom [ebp-0x24]
       const blitRect = zeroInit({}, 'W32_RECT');            // stack-local SDK struct
-      blitRect.field_0x0 = 0;                               // 0x4090e9..0x4090eb: xor ecx, ecx; mov [ebp-0x30], ecx
-      blitRect.field_0x4 = 0;                               // 0x4090ee: mov [ebp-0x2c], ecx
-      blitRect.field_0x8 = 0x320;                           // 0x4090f1: mov dword [ebp-0x28], 0x320
-      blitRect.field_0xc = 0x258;                           // 0x4090f8: mov dword [ebp-0x24], 0x258
-      if (backBuffer === 0) {                                 // 0x4090ff..0x409101: test eax, eax; je 0x40928c
-        return backBuffer;                                    // 0x40928c: eax = sub_41ab62 result (0)
+      blitRect.field_0x0 = 0;
+      blitRect.field_0x4 = 0;
+      blitRect.field_0x8 = 0x320;
+      blitRect.field_0xc = 0x258;
+      if (backBuffer === 0) {
+        return backBuffer;
       }
-      if (esi.backgroundSurface === 0) {                          // 0x409107..0x409109: cmp dword [esi], ecx(0); je 0x40928c
-        return backBuffer;                                    // 0x40928c: eax still = sub_41ab62 result
+      if (esi.backgroundSurface === 0) {
+        return backBuffer;                                    // eax still = sub_41ab62 result
       }
-      if (esi.buttonSurface === 0) {                          // 0x40910f..0x409112: cmp dword [esi+0x4], ecx(0); je 0x40928c
-        return backBuffer;                                    // 0x40928c: eax still = sub_41ab62 result
+      if (esi.buttonSurface === 0) {
+        return backBuffer;                                    // eax still = sub_41ab62 result
       }
       let hr: any;
       for (;;) {
-        // 0x409118..0x40912c: push 0; push &rect; push dword [esi]; push 0; push 0; push [ebp-0x20];
-        //                     call [[ebp-0x20]+0x1c] (BltFast)
-        hr = backBuffer.bltFast(0, 0, esi.backgroundSurface, blitRect, 0);   // 0x40912f: mov ebx, eax
-        if (hr === 0) break;                             // 0x409131..0x409133: test ebx, ebx; je 0x409150
-        // 0x409135..0x40913b: cmp ebx, 0x887601c2 (DDERR_SURFACELOST); jne 0x409293
+        hr = backBuffer.bltFast(0, 0, esi.backgroundSurface, blitRect, 0);
+        if (hr === 0) break;
         if ((hr | 0) === (0x887601c2 | 0)) {
-          hr = restoreAppSurfaces();                             // 0x409141..0x409146: call sub_419290; mov ebx, eax
-          if (hr !== 0) break;                           // 0x409148..0x40914a: test ebx, ebx; je 0x409293 (else fall to 0x409150)
+          hr = restoreAppSurfaces();
+          if (hr !== 0) break;                           // else fall to 0x409150
         }
-        // 0x409293..0x40929f: cmp ebx, 0x8876021c (DDERR_WASSTILLDRAWING); je 0x409118; jmp 0x409150
         if ((hr | 0) !== (0x8876021c | 0)) break;
       }
-      // 0x409150..0x409157: lea eax, [esi+0xc]; xor ecx, ecx; cmp dword [eax], ecx; js 0x4091c0
       if ((esi.hoveredButton | 0) >= 0) {
-        blitRect.field_0x0 = 0;                             // 0x409159: mov [ebp-0x30], ecx(0)
-        blitRect.field_0x4 = Math.imul(esi.hoveredButton, 0x2a);  // 0x40915c..0x409161: ecx = [eax]; imul ecx, ecx, 0x2a; mov [ebp-0x2c], ecx
-        blitRect.field_0x8 = 0x11b;                         // 0x409164: mov dword [ebp-0x28], 0x11b
-        blitRect.field_0xc = (blitRect.field_0x4 + 0x2a) | 0; // 0x40916b..0x409171: ecx = [ebp-0x2c] + 0x2a; mov [ebp-0x24], ecx
-        // 0x409174: lea edi, [esi+0x4]; 0x409177: mov [ebp-0x18], eax (&this->hoveredButton (+0xc)). Both are re-read per pass.
+        blitRect.field_0x0 = 0;
+        blitRect.field_0x4 = Math.imul(esi.hoveredButton, 0x2a);
+        blitRect.field_0x8 = 0x11b;
+        blitRect.field_0xc = (blitRect.field_0x4 + 0x2a) | 0;
+        // 0x409177: mov [ebp-0x18], eax (&this->hoveredButton (+0xc)). Both are re-read per pass.
         for (;;) {
-          // 0x40917a..0x40919c: push 0x1; push &rect; push dword [edi] (this+0x4); ecx = dword [[ebp-0x18]];
-          //                     push dword [8*ecx + 0x47698c]; push dword [0x4769b4]; push [ebp-0x20];
-          //                     call [[ebp-0x20]+0x1c] (BltFast)
           hr = backBuffer.bltFast(ro_i32(0x4769b4), ro_i32(0x47698c + Math.imul(esi.hoveredButton, 8)),
-            esi.buttonSurface, blitRect, 1);                    // 0x40919f: mov ebx, eax
-          if (hr === 0) break;                           // 0x4091a1..0x4091a3: test ebx, ebx; je 0x4091c0
-          // 0x4091a5..0x4091ab: cmp ebx, 0x887601c2; jne 0x4091b8
+            esi.buttonSurface, blitRect, 1);
+          if (hr === 0) break;
           if ((hr | 0) === (0x887601c2 | 0)) {
-            hr = restoreAppSurfaces();                           // 0x4091ad..0x4091b2: call sub_419290; mov ebx, eax
-            if (hr !== 0) break;                         // 0x4091b4..0x4091b6: test ebx, ebx; jne 0x4091c0
+            hr = restoreAppSurfaces();
+            if (hr !== 0) break;
           }
-          // 0x4091b8..0x4091be: cmp ebx, 0x8876021c; je 0x40917a (else fall to 0x4091c0)
+          // else fall to 0x4091c0
           if ((hr | 0) !== (0x8876021c | 0)) break;
         }
       }
-      // 0x4091c0..0x4091d0: call sub_408b87; ecx = [esi+0x10] + 0xc8; cmp eax, ecx; jle 0x40926b (signed)
       if ((readTickCount() | 0) > ((esi.lastAnimTick + 0xc8) | 0)) {
-        esi.lastAnimTick = readTickCount() >>> 0;              // 0x4091d6..0x4091db: call sub_408b87; mov [esi+0x10], eax
-        // 0x4091de..0x4091f7: [ebp-0x10] = this+0x28; [ebp-0xc] = this+0x14; [ebp-0x14] = this+0x28;
-        //                     [ebp-0x4] = this+0x3c. These local bases stay valid after esi is overwritten below.
+        esi.lastAnimTick = readTickCount() >>> 0;
         const animIds = esi.slotAnimIds;                    // [ebp-0x10] (also [ebp-0x14], the scan base)
         const animFrames = esi.slotAnimFrames;                     // [ebp-0xc]
-        let slotOff: any = 0;                                    // 0x4091ea: mov dword [ebp-0x8], 0x0 (byte offset; element index = var_8 >> 2)
+        let slotOff: any = 0;                                    // byte offset; element index = var_8 >> 2
         do {
-          // 0x4091fa..0x409205: eax = [ebp-0x8]; ecx = [ebp-0x10]; xor edx, edx; cmp dword [eax+ecx], edx; jns 0x409243
           if ((animIds[slotOff >> 2] | 0) < 0) {
-            animFrames[slotOff >> 2] = 0;                        // 0x409207..0x40920a: ecx = [ebp-0xc]; mov [eax+ecx], edx(0)
-            // 0x40920d..0x40921a: call sub_408b87; mov ecx, 0x1a; cdq; idiv ecx; mov esi, edx (signed remainder)
+            animFrames[slotOff >> 2] = 0;
             esi = ((readTickCount() | 0) % 0x1a) | 0;           // `| 0` folds a JS -0 remainder to 0 (edx is an int32)
-            let inUse: any = 0;                                  // 0x40921c: xor edi, edi
-            let j: any = 0;                                // 0x40921e: mov ebx, [ebp-0x14] (index into slotAnimIds (+0x28))
+            let inUse: any = 0;
+            let j: any = 0;                                // index into slotAnimIds (+0x28)
             do {
-              // 0x409221..0x409225: ecx = [ebx]; cmp ecx, esi; jne 0x40922c
               if (animIds[j] === esi) {
-                inUse = 1;                                  // 0x409227: mov edi, 0x1
+                inUse = 1;
               }
-              j = j + 1;                          // 0x40922c: add ebx, 0x4
-            } while (j < 5);                          // 0x40922f..0x409232: cmp ebx, [ebp-0x4] (this+0x3c); jb 0x409221 (unsigned)
-            if (inUse === 0) {                              // 0x409234..0x409236: test edi, edi; jne 0x409261
-              animIds[slotOff >> 2] = esi;                   // 0x409238..0x40923e: eax = [ebp-0x8]; ecx = [ebp-0x10]; mov [eax+ecx], esi
+              j = j + 1;
+            } while (j < 5);
+            if (inUse === 0) {
+              animIds[slotOff >> 2] = esi;
             }
-            // 0x409241: jmp 0x409261
           } else {
-            // 0x409243..0x409249: eax = [ebp-0x8] + [ebp-0xc]; inc dword [eax]
             animFrames[slotOff >> 2] = (animFrames[slotOff >> 2] + 1) | 0;
-            // 0x40924b..0x409250: ecx = [eax]; cmp ecx, 0x4; jle 0x409261 (signed)
             if ((animFrames[slotOff >> 2] | 0) > 4) {
-              animFrames[slotOff >> 2] = 0;                      // 0x409252: mov [eax], edx(0)
-              animIds[slotOff >> 2] = -1;                    // 0x409254..0x40925a: mov dword [[ebp-0x8]+[ebp-0x10]], 0xffffffff
+              animFrames[slotOff >> 2] = 0;
+              animIds[slotOff >> 2] = -1;
             }
           }
-          slotOff = slotOff + 4;                              // 0x409261: add dword [ebp-0x8], 0x4
-        } while (ult(slotOff, 0x14));                       // 0x409265..0x409269: cmp dword [ebp-0x8], 0x14; jb 0x4091fa
+          slotOff = slotOff + 4;
+        } while (ult(slotOff, 0x14));
       }
-      // 0x40926b
       const hdc = localRef(0);                         // [ebp-0x1c] HDC; UNVERIFIED: stack-uninitialised in original
-      // 0x40926b..0x409277: lea eax, [ebp-0x1c]; push eax; push [ebp-0x20]; call [[ebp-0x20]+0x44] (GetDC)
       const dcResult = backBuffer.getDC(hdc);
-      if (dcResult !== 0) {                                    // 0x40927a..0x40927c: test eax, eax; jne 0x40928c
-        return dcResult;                                       // 0x40928c: eax = GetDC result
+      if (dcResult !== 0) {
+        return dcResult;
       }
-      // 0x40927e..0x409289: push [ebp-0x1c]; push [ebp-0x20]; call [[ebp-0x20]+0x68] (ReleaseDC)
-      return backBuffer.releaseDC(hdc.get());   // 0x40928c: eax = ReleaseDC result
+      return backBuffer.releaseDC(hdc.get());
     }
 
     // Original: sub_4092a4 at 0x4092a4
@@ -276,41 +248,38 @@ export class C408ea0 {
     // On a button: blits the pressed button, plays sound 0, sleeps 250 ms and returns button index + 1. Else 0.
     /** Presses the menu button under the point and returns its index + 1, or 0 if none. */
     handleClick(x: any, y: any): any {
-      const my = lo16u(y);                               // 0x4092b0: mov dx, word [ebp+0xc] (edx is preserved by sub_407800)
-      // 0x4092b4..0x4092bf: ecx = [0x477994]; call sub_407800; mov edi, eax (primary surface)
+      const my = lo16u(y);                               // edx is preserved by sub_407800
       const primarySurf = G.data_477994.getPrimarySurface();
-      let eax: any = lo16u(x);                                // 0x4092c1: movzx eax, word [ebp+0x8]
-      if (eax <= ro_i32(0x4769b4)) {                      // 0x4092c5..0x4092cb: cmp eax, [0x4769b4]; jle 0x409375 (signed)
-        return 0;                                         // 0x409375: xor eax, eax
-      }
-      if (eax >= ro_i32(0x4769b8)) {                      // 0x4092d1..0x4092d7: cmp eax, [0x4769b8]; jge 0x409375 (signed)
+      let eax: any = lo16u(x);
+      if (eax <= ro_i32(0x4769b4)) {
         return 0;
       }
-      let entryPtr: any = 0x476990;                                 // 0x4092e0: mov ebx, 0x476990 (+4 dword of button entry 0)
+      if (eax >= ro_i32(0x4769b8)) {
+        return 0;
+      }
+      let entryPtr: any = 0x476990;                                 // +4 dword of button entry 0
       do {
-        eax = ro_i32(entryPtr - 0x4);                          // 0x4092e5: mov eax, [ebx-0x4]
-        if (eax < my) {                                  // 0x4092e8..0x4092ea: cmp eax, ecx; jge 0x409366 (signed)
-          eax = my;                                       // 0x4092ec: movzx eax, dx
-          if (eax < ro_i32(entryPtr)) {                        // 0x4092ef..0x4092f1: cmp eax, [ebx]; jge 0x409366 (signed)
+        eax = ro_i32(entryPtr - 0x4);
+        if (eax < my) {
+          eax = my;
+          if (eax < ro_i32(entryPtr)) {
             // [ebp-0x10] RECT: +0x0 left [ebp-0x10], +0x4 top [ebp-0xc], +0x8 right [ebp-0x8], +0xc bottom [ebp-0x4]
             const blitRect = zeroInit({}, 'W32_RECT');      // stack-local SDK struct
-            blitRect.field_0x0 = 0;                         // 0x4092f3..0x4092f5: xor ecx, ecx; mov [ebp-0x10], ecx
-            const btnIndex = (entryPtr - 0x476990) >>> 3;           // 0x4092f8..0x409300: esi = ebx - 0x476990; shr esi, 0x3
-            // 0x409303..0x40930e: edx = esi; imul edx, edx, 0x2a; add edx, 0xd2; mov [ebp-0xc], edx
+            blitRect.field_0x0 = 0;
+            const btnIndex = (entryPtr - 0x476990) >>> 3;
             blitRect.field_0x4 = (Math.imul(btnIndex, 0x2a) + 0xd2) | 0;
-            blitRect.field_0x8 = 0x11b;                     // 0x409311: mov dword [ebp-0x8], 0x11b
-            blitRect.field_0xc = (blitRect.field_0x4 + 0x2a) | 0;  // 0x409318..0x40931e: edx = [ebp-0xc] + 0x2a; mov [ebp-0x4], edx
-            // 0x409321..0x40933d: push 0x11; push &rect; push dword [this+0x4]; push dword [8*esi + 0x47698c];
-            //                     push dword [0x4769b4]; push edi; call [[edi]+0x1c] (BltFast; result unused)
+            blitRect.field_0x8 = 0x11b;
+            blitRect.field_0xc = (blitRect.field_0x4 + 0x2a) | 0;
+            // BltFast; result unused
             primarySurf.bltFast(ro_i32(0x4769b4), ro_i32(0x47698c + Math.imul(btnIndex, 8)), this.buttonSurface, blitRect, 0x11);
-            G.data_477994.playSound(0, 0);              // 0x409340..0x40934a: push 0; push 0; ecx = [0x477994]; call sub_41d670
-            Sleep(0xfa);                                  // 0x40934f..0x409354: push 0xfa; call [0x401f14] Sleep
-            return (btnIndex + 1) | 0;                         // 0x40935a: lea eax, [esi+0x1]
+            G.data_477994.playSound(0, 0);
+            Sleep(0xfa);
+            return (btnIndex + 1) | 0;
           }
         }
-        entryPtr = entryPtr + 8;                                    // 0x409366: add ebx, 0x8
-      } while (ult(entryPtr, 0x4769b8));                       // 0x409369..0x40936f: cmp ebx, 0x4769b8; jb 0x4092e5 (unsigned)
-      return 0;                                           // 0x409375: xor eax, eax
+        entryPtr = entryPtr + 8;
+      } while (ult(entryPtr, 0x4769b8));
+      return 0;
     }
 
     // Original: sub_409380 at 0x409380
@@ -320,47 +289,41 @@ export class C408ea0 {
     // else -1; plays sound 9 when it changes to a button. Returns this.
     /** Sets the hovered menu button from the point, playing a sound when it changes. */
     handleMouseMove(x: any, y: any): any {
-      const my = lo16u(y);                               // 0x40938a: mov di, word [ebp+0xc]
-      let hovered: any = -1;                                       // 0x40938e: mov esi, 0xffffffff
-      const mx = lo16u(x);                              // 0x409393: movzx ecx, word [ebp+0x8]
-      // 0x409397..0x4093a5: cmp ecx, [0x4769b4]; jle 0x4093ca; cmp ecx, [0x4769b8]; jge 0x4093ca (signed)
+      const my = lo16u(y);
+      let hovered: any = -1;
+      const mx = lo16u(x);
       if (mx > ro_i32(0x4769b4) && mx < ro_i32(0x4769b8)) {
-        let i: any = 0;                                      // 0x4093a7: xor edx, edx
-        let entryPtr: any = 0x476990;                               // 0x4093ac: mov ebx, 0x476990 (+4 dword of button entry 0)
+        let i: any = 0;
+        let entryPtr: any = 0x476990;                               // +4 dword of button entry 0
         do {
-          // 0x4093b1..0x4093b6: ecx = [ebx-0x4]; cmp ecx, eax; jge 0x4093c1 (signed)
-          // 0x4093b8..0x4093bd: movzx ecx, di; cmp ecx, [ebx]; jge 0x4093c1 (signed)
           if (ro_i32(entryPtr - 0x4) < my && my < ro_i32(entryPtr)) {
-            hovered = i;                                    // 0x4093bf: mov esi, edx
+            hovered = i;
           }
-          entryPtr = entryPtr + 8;                                  // 0x4093c1: add ebx, 0x8
-          i = (i + 1) | 0;                            // 0x4093c4: inc edx
-        } while (ult(i, 5));                            // 0x4093c5..0x4093c8: cmp edx, 0x5; jb 0x4093b1 (unsigned)
+          entryPtr = entryPtr + 8;
+          i = (i + 1) | 0;
+        } while (ult(i, 5));
       }
-      // 0x4093ca..0x4093cd: cmp esi, -0x1; je 0x4093e8
-      // 0x4093cf..0x4093d7: eax = [this+0xc]; cmp eax, esi; je 0x4093e8
       if (hovered !== -1 && this.hoveredButton !== hovered) {
-        G.data_477994.playSound(9, 0);                  // 0x4093d9..0x4093e3: push 0; push 9; ecx = [0x477994]; call sub_41d670
+        G.data_477994.playSound(9, 0);
       }
-      this.hoveredButton = hovered;                              // 0x4093e8..0x4093eb: eax = [ebp-0x4]; mov [eax+0xc], esi
-      return this;                                       // 0x4093ee..0x4093f4: eax = this
+      this.hoveredButton = hovered;
+      return this;
     }
 
     // Original: sub_4093f7 at 0x4093f7
     // Restore surfaces. __thiscall: ecx = this (@0x4093fc), plain `ret` (0x409427). No NULL checks on the surfaces.
     /** Restores both DirectDraw surfaces and reloads the bitmaps when both succeed. */
     restoreSurfaces(): any {
-      let surf: any = this.backgroundSurface;                            // 0x4093fe: mov ecx, [ebx]
-      // 0x409400..0x409403: push ecx; mov ecx, [ecx]; call [ecx+0x6c] (IDirectDrawSurface::IsLost)
-      let hr: any = surf.restore();                    // 0x409406: mov esi, eax
-      if (hr === 0) {                                    // 0x409408..0x40940a: test esi, esi; jne 0x409422
-        surf = this.buttonSurface;                              // 0x40940c: mov ecx, [ebx+0x4]
-        hr = surf.restore();                      // 0x40940f..0x409415: push ecx; call [[ecx]+0x6c]; mov esi, eax
-        if (hr === 0) {                                  // 0x409417..0x409419: test esi, esi; jne 0x409422
-          this.loadSurfaces();                                // 0x40941b..0x40941d: mov ecx, ebx; call sub_408f86
+      let surf: any = this.backgroundSurface;
+      let hr: any = surf.restore();
+      if (hr === 0) {
+        surf = this.buttonSurface;
+        hr = surf.restore();
+        if (hr === 0) {
+          this.loadSurfaces();
         }
       }
-      return hr;                                         // 0x409422: mov eax, esi
+      return hr;
     }
 }
 

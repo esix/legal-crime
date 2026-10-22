@@ -11,40 +11,40 @@ export class CControl_Id19 extends CControl_Id07 {
     // vtable slot +0x50 (type id). No stack inputs; ecx is not read but is the first param (vtable-slot
     // target, _conventions.md §7a Q1). Returns al only.
     getFactoryId(): any {
-      return 0x13;                            // 0x404a13: mov al, 0x13
+      return 0x13;
     }
 
     // Original: sub_404a17 at 0x404a17
     // vtable slot +0x2c (Execute); thiscall (this, event), ret 4 (0x404a53). s0 is never read.
     // [ebp-4] = &this->+0x08; the world pointer is re-loaded from it before every call.
     onTimerEvent(eventCode: any): any {
-      // 0x404a1e..0x404a26: eax = &this->+8; ecx = *eax; call sub_404c00 (returns ax only)
+      // returns ax only
       const localPlayer = this.world.getLocalPlayerNumber();
-      if (lo16u(localPlayer) === lo16u(this.playerNumber)) {                   // 0x404a2b..0x404a2f: cmp ax, word [ebx+0x14]; jne 0x404a4a (16-bit equality)
-        const localSession = this.world.getLocalSessionId();                     // 0x404a31..0x404a36: ecx = *[ebp-4]; call sub_404c80
-        if ((localSession | 0) === (this.sessionId | 0)) {                  // 0x404a3b..0x404a3e: cmp eax, dword [ebx+0x10]; jne 0x404a4a
-          this.world.markLocalPlayerJoined();                               // 0x404a40..0x404a45: ecx = *[ebp-4]; call sub_43b1a0
+      if (lo16u(localPlayer) === lo16u(this.playerNumber)) {
+        const localSession = this.world.getLocalSessionId();
+        if ((localSession | 0) === (this.sessionId | 0)) {
+          this.world.markLocalPlayerJoined();
         }
       }
-      return 1;                                                     // 0x404a4a: mov eax, 0x1
+      return 1;
     }
 
     // Original: sub_4302a0 at 0x4302a0
     // factory default ctor (fastcall, ecx = this), plain `ret` (0x4302b7).
     /** Default constructor (CControl_Id19). */
     initControlId19Default(): any {
-      this.initControlId07Default();                       // 0x4302a4..0x4302a8: ecx = this; CControl_Id07 default ctor
-      setClass(this, CControl_Id19);                // 0x4302ad: mov dword [ebx], 0x485964
-      return this;                            // 0x4302b3: mov eax, ebx
+      this.initControlId07Default();                       // CControl_Id07 default ctor
+      setClass(this, CControl_Id19);
+      return this;
     }
 
     // Original: sub_43c340 at 0x43c340
     // ctor: thiscall (this, a, b), ret 8 (0x43c35d). Both stack slots are forwarded unchanged.
     /** Constructor (CControl_Id19). */
     initControlId19(newSessionId: any, newPlayerNumber: any): any {
-      this.initControlId07(newSessionId, newPlayerNumber);           // 0x43c346..0x43c34e: push [ebp+0xc]; push [ebp+8]; ecx = this; CControl_Id07 ctor(a, b)
-      setClass(this, CControl_Id19);                // 0x43c353: mov dword [ebx], 0x485964
-      return this;                            // 0x43c359: mov eax, ebx
+      this.initControlId07(newSessionId, newPlayerNumber);           // CControl_Id07 ctor(a, b)
+      setClass(this, CControl_Id19);
+      return this;
     }
 }
 

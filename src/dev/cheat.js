@@ -81,7 +81,7 @@ const NAME_CASE_TO_INDEX = {
     0x40b22d: 0x8, 0x40b24d: 0x9, 0x40b26d: 0xa, 0x40b28d: 0x57, 0x40b2ad: 0xb,
 };  // case bodies 0x40b138..0x40b2b6: push idx; push 5; call sub_467000
 function unitTypeName(t) {
-    const target = t > 0xc ? 0x40b2ad : ro_u32(0x476dc4 + 4 * t);   // 0x40b128..0x40b131
+    const target = t > 0xc ? 0x40b2ad : ro_u32(0x476dc4 + 4 * t);
     const idx = NAME_CASE_TO_INDEX[target];
     return ro_cstr(G.data_4a0cc0.getString(0x5, idx));             // string VA in the current language column
 }
@@ -156,18 +156,18 @@ function addTroop(type, count = 1) {
     // 0x4275c8..0x427657, without its cost / requirement checks (0x427566..0x4275c5).
     for (let i = 0; i < count; i++) {
         let unit;
-        if (t !== 5) {                                       // 0x4275c8: cmp type, 5
-            unit = new CCharacter(); // 0x4275d0: operator new(0xfc)
-            const host = world.findFreeRoadCellNearObject(anchor.obj);      // 0x4275f1..0x4275fc: free road cell near the anchor
-            unit = unit.initCharacter(world, host, t, local);  // 0x427601..0x427609: CCharacter ctor
+        if (t !== 5) {                                       // cmp type, 5
+            unit = new CCharacter(); // operator new(0xfc)
+            const host = world.findFreeRoadCellNearObject(anchor.obj);      // free road cell near the anchor
+            unit = unit.initCharacter(world, host, t, local);  // CCharacter ctor
         } else {
-            unit = new CCadillac(); // 0x427614: operator new(0x10c)
-            const host = world.findFreeUnrestrictedRoadCellNearObject(anchor.obj);      // 0x427630..0x427639: free road cell (car variant)
-            unit = unit.initCadillac(world, host, local);     // 0x42763e..0x427647: CCadillac ctor
+            unit = new CCadillac(); // operator new(0x10c)
+            const host = world.findFreeUnrestrictedRoadCellNearObject(anchor.obj);      // free road cell (car variant)
+            unit = unit.initCadillac(world, host, local);     // CCadillac ctor
         }
-        world.registerObject(unit);                             // 0x427650..0x427657: insert into the world
+        world.registerObject(unit);                             // insert into the world
     }
-    // 0x42765c..0x427844: recruit voice for the local player (played once per call here).
+    // recruit voice for the local player (played once per call here).
     const target = t > 9 ? 0x42767d : ro_u32(0x4837c0 + 4 * t);
     playGameSound(RECRUIT_SOUND[target], 0);
     log('added ' + count + ' x ' + unitTypeName(t) + ' (type ' + t + ') next to the ' + anchor.what);
@@ -204,11 +204,11 @@ function win() {
         // Fallback (no rivals in this episode, or that path printed nothing): the SUCCESS branch of the episode
         // result check sub_43c1b2 (0x43c201..0x43c2a0).
         const buf = new Uint8Array(0x1000);                                  // [ebp-0x2008] char[0x1000]
-        const fileName = ro_u32((0x48d1f4 + i16(world.field_0x50a) * 4) | 0);   // 0x43c22a..0x43c231
+        const fileName = ro_u32((0x48d1f4 + i16(world.field_0x50a) * 4) | 0);
         readEpisodeSection(0x48d2d8, fileName, buf, 0x1000);                        // "SUCCESSTEXT" from the .epi file
-        postGameMessage(3, ro_i32(0x48d2d4), buf, 0x48d2d8, fileName, buf, 0x1000);   // 0x43c242..0x43c251
-        world.field_0x16e = 0;                                              // 0x43c296
-        world.field_0x17a = 0;                                              // 0x43c2a0
+        postGameMessage(3, ro_i32(0x48d2d4), buf, 0x48d2d8, fileName, buf, 0x1000);
+        world.field_0x16e = 0;
+        world.field_0x17a = 0;
         log('win: no rival elimination produced a victory; posted the episode SUCCESSTEXT (sub_43c1b2 branch)');
     } else {
         log('win: eliminated ' + rivals.length + ' rival(s); the game posted its victory window');
@@ -268,11 +268,11 @@ function revealPass(quiet) {
     for (let y = 0; y < H; y++) {
         for (let x = 0; x < W; x++) {
             const pos = pack16(x, y);
-            if (!world.isCellInMapBounds(pos)) continue;                              // 0x42ac9f..0x42acaf
-            const obj = world.getObjectById(world.getCellObjectId(pos));       // 0x42acb5..0x42acd0
+            if (!world.isCellInMapBounds(pos)) continue;
+            const obj = world.getObjectById(world.getCellObjectId(pos));
             if (!obj) continue;
-            touch(obj);                                                         // 0x42acf1..0x42acff
-            touch(obj.getFirstOccupant());                                      // 0x42ad4f..0x42ad88
+            touch(obj);
+            touch(obj.getFirstOccupant());
         }
     }
     return true;
@@ -363,7 +363,7 @@ function goals() {
 // CPlayer keeps five spending categories (Players.md field table; the HUD spending panel CGameScreen 0x40c3d0..
 // 0x40c7c9 labels them): 0 = savings, 1 = army, 2 = FBI, 3 = politician (the Mayor), 4 = police. Per faction i=1..4:
 //   +0xa4[i] int32  total money paid to that faction ("bribe level"). Each favour action (row of the 0xc-byte table
-//                   0x488268: int16 category, int32 minimum level @+4, f32 point cost @+8) needs +0xa4[cat] >= the
+// int16 category, int32 minimum level @+4, f32 point cost @+8) needs +0xa4[cat] >= the
 //                   minimum (sub_4310a0 @0x4310c4). The police level also feeds the police curve 0x48817c in
 //                   sub_430fc6 (0 -> -10 -> -20 -> -30 at 1 000 000 / 6 500 000 / 19 500 000). Asking the Mayor for
 //                   bribing investigations multiplies every alive player's levels except the politician's by 0.75

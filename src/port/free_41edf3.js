@@ -10,6 +10,6 @@ import { atexit } from "./crt.js";
 // cdecl, no params; eax = the atexit result (nothing after the call writes eax).
 /** Static initializer: constructs the global CD audio object and registers its atexit dtor. */
 export function constructCDAudioGlobal() {
-    G.data_4a0e54.initCDAudio();                          // 0x41edf6..0x41edfb: mov ecx, 0x4a0e54; call 0x460846 (CCDAudio ctor)
-    return atexit(0x41ede4);                        // 0x41ee00..0x41ee0a: push 0x41ede4; call 0x46c1c0 (atexit); add esp, 4; eax = atexit's result
+    G.data_4a0e54.initCDAudio();                          // CCDAudio ctor
+    return atexit(0x41ede4);
 }

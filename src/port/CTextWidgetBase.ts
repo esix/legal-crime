@@ -17,7 +17,7 @@ export class CTextWidgetBase {
     // ecx first although the body never reads it (_conventions.md §7a Q1; _abi.json vslot_ecx_added).
     /** Draws the widget (text box with caret, or scroll bar). */
     draw(): any {
-      // 0x4072a0..0x4072a4: push ebp; mov ebp, esp; pop ebp; ret — empty body
+      // empty body
       return; // eax not set: original returns caller's stale eax
     }
 
@@ -26,19 +26,19 @@ export class CTextWidgetBase {
     // so it takes ecx first although the body never reads it (_conventions.md §7a Q1; _abi.json vslot_ecx_added).
     /** Handles a keyboard key (edit/caret movement); returns 1 after an extended key. */
     handleKey(keyCode: any, keyFlags: any): any {
-      return 0;                         // 0x4072b3: xor eax, eax; 0x4072b6: ret 0x8
+      return 0;
     }
 
     // Original: sub_406080 at 0x406080
     // ABI: ecx = this; s0 = kind ([ebp+8]); ret 0x4; returns this (0x406095: mov eax, edx).
     /** Constructor (CTextWidgetBase). */
     initTextWidgetBase(kind: any): any {
-      setClass(this, CTextWidgetBase);           // 0x406085: mov dword [edx], 0x476648
-      this.isFocused = 0;               // 0x40608b: mov byte [edx+0x13], 0
-      this.widgetKind = kind | 0;          // 0x406092: mov [edx+0x7], eax
-      this.nextWidget = this;            // 0x406097: mov [eax+0xb], edx
-      this.prevWidget = this;            // 0x40609a: mov [eax+0xf], edx
-      return this;                     // 0x40609e: ret 0x4
+      setClass(this, CTextWidgetBase);
+      this.isFocused = 0;
+      this.widgetKind = kind | 0;
+      this.nextWidget = this;
+      this.prevWidget = this;
+      return this;
     }
 
 

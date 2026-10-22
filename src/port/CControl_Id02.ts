@@ -14,146 +14,132 @@ export class CControl_Id02 extends CControl {
     // vtable slot +0x50 (type id). ecx not read (arg1 per Q1: vtable-slot target, _conventions.md §7a); no stack
     // inputs. Returns al only.
     getFactoryId(): any {
-      return 0x2;                             // 0x404094: mov al, 0x2
+      return 0x2;
     }
 
     // Original: sub_404098 at 0x404098
     // vtable slot +0x2c (Execute); thiscall (this, event), ret 4 (0x404221). s0 is never read.
-    // [ebp-8] = &this->world (+0x8) (0x4040a7..0x4040aa) and [ebp-4] = &this->world (+0x8) (0x404179..0x40417c):
     // the world pointer is re-read through them at every use.
     onTimerEvent(eventCode: any): any {
       // [ebp-0x14]: dword local, written by sub_43bdb7 only on its success path (`mov [edx], ecx` @0x43be73)
       const startPosRef = localRef(0);
-      // 0x4040a3..0x4040af: lea ecx,[ebp-0x14]; push ecx; ecx = world; call sub_43bdb7 (ret 4)
-      if (!this.world.pickFreeStartPosition(startPosRef)) {   // 0x4040b4..0x4040b6: test eax, eax; je 0x404216
-        return 1;                             // 0x404216..0x404221: mov eax, 1; ret 4
+      if (!this.world.pickFreeStartPosition(startPosRef)) {
+        return 1;
       }
-      const localNum = this.world.getLocalPlayerNumber();   // 0x4040bc..0x4040c1: ecx = world; call sub_404c00 (returns ax)
-      // 0x4040c6: cmp ax, word [ebx+0x10] (16-bit equality)
+      const localNum = this.world.getLocalPlayerNumber();
       const zf = (localNum & 0xffff) === (this.createdPlayerId & 0xffff);
-      // 0x4040ca..0x4040d3: mov ecx, 1; je +2; mov cl, ch (ecx = 0); [ebp-0x18] = ecx
+      // je +2
       const isLocal = zf ? 1 : 0;
       // UNVERIFIED: when the equal branch finds createdPlayerKind (+0x12) neither 0 nor 1, the original leaves esi = the
       // caller's esi (never written in this function before 0x404118) and uses it below. Ported as 0.
       let player: any = 0;
-      if (!zf) {                              // 0x4040d6: je 0x404224
-        let obj: any = new CPlayer();          // 0x4040dc..0x4040e9: push 0x1d4; call operator new; add esp, 4
+      if (!zf) {
+        let obj: any = new CPlayer();
         const playerId = this.createdPlayerId;
-        const gameWorld = this.world;          // 0x4040f2..0x4040f7: edx = world; push edx
-        const money = gameWorld.getStartingMoney();          // 0x4040f8..0x4040fa: ecx = edx; call sub_404c20 (plain `ret`: no slot); 0x4040ff: push eax
-        obj = obj.initPlayer(money, gameWorld, playerId);  // 0x404100..0x404107: ecx = edi; call sub_4305a0 (ret 0xc); edi = eax
-        player = obj;                            // 0x404109: mov esi, edi
-        this.world.registerObject(player);      // 0x40410b..0x404113: push esi; ecx = world; call sub_43a990 (ret 4)
+        const gameWorld = this.world;
+        const money = gameWorld.getStartingMoney();          // plain `ret`: no slot
+        obj = obj.initPlayer(money, gameWorld, playerId);
+        player = obj;
+        this.world.registerObject(player);
       } else {
-        // 0x404224
-        if (this.createdPlayerKind === 0) {          // 0x404224..0x404228: cmp byte [ebx+0x12], 0; jne 0x404262
-          let obj: any = new CLocalPlayer();        // 0x40422a..0x404237: push 0x1d4; call operator new; add esp, 4
-          const playerId = this.createdPlayerId;       // 0x40423d: push dword [ebx+0x10] (int16 widened push, forwarded to sub_4305a0)
-          const gameWorld = this.world;        // 0x404240..0x404243: ecx = [ebx+8]; push ecx
-          const money = gameWorld.getStartingMoney();        // 0x404244: call sub_404c20; 0x404249: push eax
-          obj = obj.initLocalPlayer(money, gameWorld, playerId);   // 0x40424a..0x404251: ecx = edi; call sub_4383e0 (ret 0xc); edi = eax
-          player = obj;                          // 0x404253: mov esi, edi
-          this.world.registerObject(player);    // 0x404255..0x40425b: push esi; ecx = [ebx+8]; call sub_43a990
-          // 0x404260: jmp 0x40429e
-        } else if (this.createdPlayerKind === 1) {   // 0x404262..0x404266: cmp byte [ebx+0x12], 1; jne 0x40429e
-          let obj: any = new CAIPlayer();        // 0x404268..0x404275: push 0x244; call operator new; add esp, 4
-          const playerId = this.createdPlayerId;       // 0x40427b: push dword [ebx+0x10] (int16 widened push, forwarded to sub_4305a0)
-          const gameWorld = this.world;        // 0x40427e..0x404281: ecx = [ebx+8]; push ecx
-          const money = gameWorld.getStartingMoney();        // 0x404282: call sub_404c20; 0x404287: push eax
-          obj = obj.initAIPlayer(money, gameWorld, playerId);   // 0x404288..0x40428f: ecx = edi; call sub_461510 (ret 0xc); edi = eax
-          player = obj;                          // 0x404291: mov esi, edi
-          this.world.registerObject(player);    // 0x404293..0x404299: push esi; ecx = [ebx+8]; call sub_43a990
+        if (this.createdPlayerKind === 0) {
+          let obj: any = new CLocalPlayer();
+          const playerId = this.createdPlayerId;       // int16 widened push, forwarded to sub_4305a0
+          const gameWorld = this.world;
+          const money = gameWorld.getStartingMoney();
+          obj = obj.initLocalPlayer(money, gameWorld, playerId);
+          player = obj;
+          this.world.registerObject(player);
+        } else if (this.createdPlayerKind === 1) {
+          let obj: any = new CAIPlayer();
+          const playerId = this.createdPlayerId;       // int16 widened push, forwarded to sub_4305a0
+          const gameWorld = this.world;
+          const money = gameWorld.getStartingMoney();
+          obj = obj.initAIPlayer(money, gameWorld, playerId);
+          player = obj;
+          this.world.registerObject(player);
         }
-        // 0x40429e
-        if (!this.world.getLocalPlayer()) {    // 0x40429e..0x4042a8: ecx = [ebx+8]; call sub_43c184; test eax; jne 0x404118
-          if (this.createdPlayerKind === 0) {        // 0x4042ae..0x4042b2: cmp byte [ebx+0x12], 0; jne 0x404118
-            this.world.setLocalPlayer(player);  // 0x4042b8..0x4042bc: push esi; ecx = [ebx+8]; call sub_404c40 (ret 4)
+        if (!this.world.getLocalPlayer()) {
+          if (this.createdPlayerKind === 0) {
+            this.world.setLocalPlayer(player);
           }
         }
-        // 0x4042c1: jmp 0x404118
       }
-      // 0x404118..0x404120: push dword [ebx+0x10] (int16 widened push; sub_408ca0 -> sub_41ad91 -> sub_444a21
+      // push dword [ebx+0x10] (int16 widened push; sub_408ca0 -> sub_41ad91 -> sub_444a21
       //                     reads `word [ebp+8]` @0x444a29); call sub_408ca0 (cdecl); add esp, 4
       const netStatus = isNetPlayerStatusNegative(this.createdPlayerId);
-      if ((netStatus & 0xffff) !== 0) {           // 0x404123..0x404126: test ax, ax; je 0x404131
-        this.world.schedulePlayerTimeoutCommand(player);      // 0x404128..0x40412c: push esi; ecx = [ebx+8]; call sub_43b626 (ret 4)
+      if ((netStatus & 0xffff) !== 0) {
+        this.world.schedulePlayerTimeoutCommand(player);
       }
-      if (this.createdPlayerKind === 0) {            // 0x404131..0x404135: cmp byte [ebx+0x12], 0; jne 0x404144
-        player.setName(this.createdPlayerName);   // 0x404137..0x40413f: lea ecx,[ebx+0x13]; push ecx; ecx = esi; call [vt+0x78]
-        // 0x404142: jmp 0x404158
+      if (this.createdPlayerKind === 0) {
+        player.setName(this.createdPlayerName);
       } else {
-        const randomName = this.world.pickUniqueRandomName(6, 0);   // 0x404144..0x40414b: push 0; push 6; ecx = [ebx+8]; call sub_43b000 (ret 8)
-        player.setName(randomName);         // 0x404150..0x404155: push eax; ecx = esi; call [vt+0x78]
+        const randomName = this.world.pickUniqueRandomName(6, 0);
+        player.setName(randomName);
       }
-      let obj: any = new CHotelHQ().initHotelHQ(this.world, startPosRef.get(), player);             // 0x404158..0x404162: push 0x50; call operator new; add esp, 4
-      this.world.registerObject(obj);        // 0x404178..0x404181: push edi; ecx = world ([ebp-4]); call sub_43a990
-      let firstUnit: any = new CCharacter();          // 0x404186..0x404195: push 0xfc; call operator new; [ebp-0x10] = eax
+      let obj: any = new CHotelHQ().initHotelHQ(this.world, startPosRef.get(), player);
+      this.world.registerObject(obj);
+      let firstUnit: any = new CCharacter();
       const firstCell = this.world.findFreeRoadCellNearObject(obj);
-      // 0x4041a8..0x4041b1: push eax; push dword [world ptr] (world); ecx = [ebp-0x10]; call sub_42a150 (ret 0x10)
-      firstUnit = firstUnit.initCharacter(this.world, firstCell, 0, player);   // 0x4041b6: [ebp-0x10] = eax
-      this.world.registerObject(firstUnit);     // 0x4041b9..0x4041c1: push [ebp-0x10]; ecx = world; call sub_43a990
-      let secondUnit: any = new CCharacter();           // 0x4041c6..0x4041d5: push 0xfc; call operator new; [ebp-0xc] = eax
+      firstUnit = firstUnit.initCharacter(this.world, firstCell, 0, player);
+      this.world.registerObject(firstUnit);
+      let secondUnit: any = new CCharacter();
       const secondCell = this.world.findFreeRoadCellNearObject(obj);
-      // 0x4041e8..0x4041f1: push eax; push world; ecx = [ebp-0xc]; call sub_42a150 (ret 0x10)
-      secondUnit = secondUnit.initCharacter(this.world, secondCell, 1, player);     // 0x4041f6: [ebp-0xc] = eax
-      this.world.registerObject(secondUnit);      // 0x4041f9..0x404201: push [ebp-0xc]; ecx = world; call sub_43a990
-      if (isLocal !== 0) {                     // 0x404206..0x40420a: cmp dword [ebp-0x18], 0; je 0x404216
-        this.world.markEpisodeLoaded();           // 0x40420c..0x404211: ecx = world; call sub_43b1d8
+      secondUnit = secondUnit.initCharacter(this.world, secondCell, 1, player);
+      this.world.registerObject(secondUnit);
+      if (isLocal !== 0) {
+        this.world.markEpisodeLoaded();
       }
-      return 1;                               // 0x404216..0x404221: mov eax, 1; ret 4
+      return 1;
     }
 
     // Original: sub_4042c6 at 0x4042c6
     // vtable slot +0x4c (Write); thiscall (this, stream), ret 4 (0x4042f2).
     writeToStream(stream: any): any {
-      // 0x4042d0..0x4042d7: push dword [esi+0x10] (int16 widened push; stream +0x0c reads `movsx word [ebp+8]`
+      // push dword [esi+0x10] (int16 widened push; stream +0x0c reads `movsx word [ebp+8]`
       //                     @0x405457); ecx = ebx; call [vt+0xc]
       stream.writeInt16(this.createdPlayerId);
-      // 0x4042da..0x4042e1: push dword [esi+0x12] (int8 widened push; stream +0x08 reads `movsx byte [ebp+8]`
+      // push dword [esi+0x12] (int8 widened push; stream +0x08 reads `movsx byte [ebp+8]`
       //                     @0x405407); ecx = ebx; call [vt+8]
       stream.writeInt8(this.createdPlayerKind);
-      // 0x4042e4..0x4042ec: lea ecx,[esi+0x13]; push ecx; ecx = ebx; call [vt+4] (string)
-      return stream.writeString(this.createdPlayerName);   // eax = its result at 0x4042f2
+      return stream.writeString(this.createdPlayerName);
     }
 
     // Original: sub_4042f5 at 0x4042f5
     // vtable slot +0x48 (Read); thiscall (this, stream), ret 4 (0x404323).
     readFromStream(stream: any): any {
-      // 0x4042ff..0x404307: lea ecx,[esi+0x10]; push ecx; ecx = ebx; call [vt+0x10] (int16* out-param)
       stream.readInt16(ref(this, 'field_0x10'));
-      // 0x40430a..0x404312: lea ecx,[esi+0x12]; push ecx; ecx = ebx; call [vt+0x18] (int8* out-param)
       stream.readInt8(ref(this, 'field_0x12'));
-      // 0x404315..0x40431d: lea ecx,[esi+0x13]; push ecx; ecx = ebx; call [vt+0xc] (string into char[0x65])
-      return stream.readString(this.createdPlayerName);   // eax = its result at 0x404323
+      // string into char[0x65]
+      return stream.readString(this.createdPlayerName);
     }
 
     // Original: sub_404326 at 0x404326
     // factory default ctor (fastcall, ecx = this), plain `ret` (0x404351).
     /** Default constructor (CControl_Id02). */
     initControlId02Default(): any {
-      this.initFactoryObject();                       // 0x40432c..0x40432e: ecx = ebx; CFactoryObject ctor
-      setClass(this, CControl);                // 0x404333: mov dword [ebx], 0x475ec4 (CControl, inlined)
-      setClass(this, CControl_Id02);                // 0x404339: mov dword [ebx], 0x4760d0
-      this.createdPlayerId = 0;                    // 0x40433f: mov word [ebx+0x10], 0
-      const zero = 0;                           // 0x404345: xor eax, eax
-      this.createdPlayerKind = zero;                   // 0x404347: mov byte [ebx+0x12], al
-      this.createdPlayerName[0] = zero;                // 0x40434a: mov byte [ebx+0x13], al
-      return this;                            // 0x40434d: mov eax, ebx
+      this.initFactoryObject();                       // CFactoryObject ctor
+      setClass(this, CControl);                // CControl, inlined
+      setClass(this, CControl_Id02);
+      this.createdPlayerId = 0;
+      const zero = 0;
+      this.createdPlayerKind = zero;
+      this.createdPlayerName[0] = zero;
+      return this;
     }
 
     // Original: sub_404352 at 0x404352
     // ctor: thiscall (this, id, kind, name), ret 0xc (0x40438c).
     /** Constructor (CControl_Id02). */
     initControlId02(id: any, kind: any, name: any): any {
-      this.initFactoryObject();                       // 0x404358..0x40435a: ecx = ebx; CFactoryObject ctor
-      setClass(this, CControl);                // 0x40435f: mov dword [ebx], 0x475ec4 (CControl, inlined)
-      setClass(this, CControl_Id02);                // 0x404365: mov dword [ebx], 0x4760d0
-      this.createdPlayerId = (id << 16) >> 16;   // 0x40436b..0x40436f: ax = word [ebp+8]; mov word [ebx+0x10], ax
-      this.createdPlayerKind = (kind << 24) >> 24;   // 0x404373..0x404376: al = byte [ebp+0xc]; mov byte [ebx+0x12], al
-      // 0x404379..0x404385: push [ebp+0x10]; lea eax,[ebx+0x13]; push eax; call sub_469210 (strcpy, cdecl); add esp, 8
+      this.initFactoryObject();                       // CFactoryObject ctor
+      setClass(this, CControl);                // CControl, inlined
+      setClass(this, CControl_Id02);
+      this.createdPlayerId = (id << 16) >> 16;
+      this.createdPlayerKind = (kind << 24) >> 24;
       // UNVERIFIED: original can overflow createdPlayerName (+0x13) (char[0x65]) here (X8, strcpy with no length limit).
       strcpy(this.createdPlayerName, name);
-      return this;                            // 0x404388: mov eax, ebx
+      return this;
     }
 }
 

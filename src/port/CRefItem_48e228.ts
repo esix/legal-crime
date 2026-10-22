@@ -11,12 +11,12 @@ export class CRefItem_48e228 extends CRefItem {
     // Original: sub_45c210 at 0x45c210
     // Deleting dtor (vtable 0x48e228 slot +0). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flags.
     destroy(flags: any): any {
-        setClass(this, CRefItem_48e228);                           // 0x45c21a: mov dword [ebx], 0x48e228
-        this.destructRefItem();                                  // 0x45c220..0x45c222: mov ecx, ebx; call sub_417710
-        if ((flags & 0x1) !== 0) {                           // 0x45c227..0x45c22b: test byte [ebp+0x8], 1; je 0x45c236
-          crtOperatorDelete(this);                                // 0x45c22d..0x45c233: push ebx; call sub_46af0c (operator delete); add esp, 4
+        setClass(this, CRefItem_48e228);
+        this.destructRefItem();
+        if ((flags & 0x1) !== 0) {
+          crtOperatorDelete(this);
         }
-      return this;                                         // 0x45c236: mov eax, ebx
+      return this;
     }
 
     // Original: sub_45b736 at 0x45b736
@@ -25,62 +25,62 @@ export class CRefItem_48e228 extends CRefItem {
     // result, else 0.
     /** Returns the player's name if the player is still in the world's player list, else 0. */
     getPlayerNameIfPresent(): any {
-      if (this.player === 0) {                          // 0x45b73e..0x45b742: cmp dword [edi+0x8], 0; je 0x45b78f
-        return 0;                                         // 0x45b78f: xor eax, eax
+      if (this.player === 0) {
+        return 0;
       }
-      // 0x45b744..0x45b74d: push 0; push 4; push 2; mov ecx, [edi+0xc]; call sub_43aef0. sub_43aef0 pops one slot
+      // call sub_43aef0. sub_43aef0 pops one slot
       // (ret 4); the leftover pushes 4, 0 (@0x45b746, @0x45b744) are the arguments of the next call (stack sharing,
       // _abi.md §8).
       const list = this.world.getCategoryList(0x2);
-      let item: any = list.seek(0x4, 0x0);           // 0x45b752..0x45b75a: mov esi, eax; mov ecx, esi; mov edx, [esi]; call [edx]; mov ebx, eax
-      if (item !== 0 && this.player !== item) {           // 0x45b75c..0x45b765: test ebx, ebx; je 0x45b77e; cmp [edi+0x8], ebx; je 0x45b77e
+      let item: any = list.seek(0x4, 0x0);
+      if (item !== 0 && this.player !== item) {
         do {
-          item = list.seek(0x5, 0x0);           // 0x45b767..0x45b771: push 0; push 5; mov ecx, esi; mov edx, [esi]; call [edx]; mov ebx, eax
-        } while (item !== 0 && this.player !== item);     // 0x45b773..0x45b77c: test ebx, ebx; je 0x45b77e; cmp [edi+0x8], ebx; jne 0x45b767
+          item = list.seek(0x5, 0x0);
+        } while (item !== 0 && this.player !== item);
       }
-      const owner = this.player;                        // 0x45b77e: mov ecx, [edi+0x8]
-      if (owner !== item) {                                // 0x45b781..0x45b783: cmp ecx, ebx; jne 0x45b78f
-        return 0;                                         // 0x45b78f: xor eax, eax
+      const owner = this.player;
+      if (owner !== item) {
+        return 0;
       }
-      return owner.getName();                   // 0x45b785..0x45b787: mov eax, [ecx]; call [eax+0x74]
+      return owner.getName();
     }
 
     // Original: sub_45c240 at 0x45c240
     // __thiscall (ecx = this), 2 stack slots (ret 8): +0x10 = s0, +0x14 = s1. eax = s1 on return.
     /** Sets the alliance-window icon position (+0x10 x, +0x14 y); returns y. */
     setIconPosition(x: any, y: any): any {
-      this.iconX = x | 0;                          // 0x45c247..0x45c24d: mov eax, [ebp+0x8]; mov ecx, [ebp-0x4]; mov [ecx+0x10], eax
-      this.iconY = y | 0;                         // 0x45c253: mov [ecx+0x14], eax
-      return y;                                         // 0x45c259: ret 8
+      this.iconX = x | 0;
+      this.iconY = y | 0;
+      return y;
     }
 
     // Original: sub_45c260 at 0x45c260
     // __thiscall (ecx = this), plain ret. Returns +0x14.
     /** Returns the icon's y position (+0x14). */
     getIconY(): any {
-      return this.iconY;                            // 0x45c267..0x45c26a: mov eax, [ebp-0x4]; mov eax, [eax+0x14]
+      return this.iconY;
     }
 
     // Original: sub_45c280 at 0x45c280
     // __thiscall (ecx = this), plain ret. Returns +0x10.
     /** Returns the icon's x position (+0x10). */
     getIconX(): any {
-      return this.iconX;                            // 0x45c287..0x45c28a: mov eax, [ebp-0x4]; mov eax, [eax+0x10]
+      return this.iconX;
     }
 
     // Original: sub_45b700 at 0x45b700
     // Ctor. __thiscall (ecx = this), 2 stack slots (ret 8): s0 -> +0x8, s1 -> +0xc.
     /** Constructor (CRefItem_48e228). */
     initRefItem48e228(playerObj: any, worldObj: any): any {
-      this.initRefItem(0x0);                               // 0x45b706..0x45b70a: push 0; mov ecx, ebx; call sub_4176c0
-      setClass(this, CRefItem_48e228);                             // 0x45b70f: mov dword [ebx], 0x48e228
-      // 0x45b715..0x45b71e: +0x8 = [ebp+0x8]; +0xc = [ebp+0xc]. Both are object pointers (sub_45b736 dereferences
+      this.initRefItem(0x0);
+      setClass(this, CRefItem_48e228);
+      // +0x8 = [ebp+0x8]; +0xc = [ebp+0xc]. Both are object pointers (sub_45b736 dereferences
       // them as `this` of sub_43aef0 and of a virtual call), kept as references.
-      this.player = playerObj;                                 // 0x45b715..0x45b718: mov eax, [ebp+0x8]; mov [ebx+0x8], eax
-      this.world = worldObj;                                 // 0x45b71b..0x45b71e: mov eax, [ebp+0xc]; mov [ebx+0xc], eax
-      this.iconX = 0x190;                             // 0x45b721: mov dword [ebx+0x10], 0x190
-      this.iconY = 0x12c;                             // 0x45b728: mov dword [ebx+0x14], 0x12c
-      return this;                                         // 0x45b72f: mov eax, ebx
+      this.player = playerObj;
+      this.world = worldObj;
+      this.iconX = 0x190;
+      this.iconY = 0x12c;
+      return this;
     }
 }
 

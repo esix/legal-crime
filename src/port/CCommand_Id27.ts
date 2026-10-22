@@ -13,46 +13,43 @@ export class CCommand_Id27 extends CCommand {
     // vtable slot +0x2c (Execute); thiscall (this, event), ret 4 (0x428996). s0 is never read.
     // PseudoC renders it as fastcall with no stack argument; the asm `ret 0x4` gives one stack slot.
     onTimerEvent(eventCode: any): any {
-      // 0x42890c..0x428912: eax = [ebx+0x1c]; cmp dword [eax], 1; jne 0x428981
       if (this.params[0] === 1) {
-        const player = this.getIssuingPlayer();    // 0x428914..0x42891b: ecx = ebx; call [vt+0x78] (GetPlayer); esi = eax
-        // 0x42891d..0x42892c: push dword [[ebx+0x18]] (argument-widening read of int16 element [0]: the 2-byte
+        const player = this.getIssuingPlayer();
+        // push dword [[ebx+0x18]] (argument-widening read of int16 element [0]: the 2-byte
         // buffer is read as a dword; world vt+4 = sub_43ab22 reads `word [ebp+8]`, decision X1);
-        // lea ecx,[ebx+8]; [ebp-4] = ecx (&this->world (+0x8), only dereferenced below); ecx = [ecx]; call [vt+4]
-        const building = this.world.getObjectById(this.targetIds[0]);   // 0x42892f: [ebp-8] = eax
-        // 0x428932..0x42893b: push 0xf4240 (1000000); ecx = esi; call [vt+0x70] (CPlayer sub_430951, ret 4)
-        if (player.canAfford(0xf4240)) {  // 0x42893e..0x428940: test eax, eax; je 0x428981
-          player.spendMoney(0xf4240);     // 0x428942..0x42894b: push 0xf4240; ecx = esi; call [vt+0x6c] (CPlayer sub_430860, ret 4)
-          let hq: any = new CHotelHQ();         // 0x42894e..0x428958: push 0x50; call sub_46a378 (operator new); add esp, 4; edi = eax
+        // &this->world (+0x8), only dereferenced below
+        const building = this.world.getObjectById(this.targetIds[0]);
+        // CPlayer sub_430951, ret 4
+        if (player.canAfford(0xf4240)) {
+          player.spendMoney(0xf4240);     // CPlayer sub_430860, ret 4
+          let hq: any = new CHotelHQ();
           const pos = building.getPosition();
-          // 0x428967..0x42896f: push eax; ecx = [ebp-4]; push dword [ecx] (world); ecx = edi; call sub_415090 (ret 0xc)
-          hq = hq.initHotelHQ(this.world, pos, player);   // 0x428974: edi = eax
-          // 0x428976..0x42897c: push edi; ecx = [ebp-4]; ecx = [ecx] (world); call sub_43a990 (ret 4)
+          hq = hq.initHotelHQ(this.world, pos, player);
           this.world.registerObject(hq);
         }
       }
-      this.finishCommand();                  // 0x428981..0x428985: ecx = ebx; call [vt+0x88]
-      return 1;                               // 0x42898b: mov eax, 1
+      this.finishCommand();
+      return 1;
     }
 
     // Original: sub_4299d0 at 0x4299d0
     // vtable slot +0x50 (type id). No stack inputs; ecx (arg1) not read (Q1: vtable-slot target takes ecx).
     // Returns al only.
     getFactoryId(): any {
-      return 0x1b;                            // 0x4299d3: mov al, 0x1b
+      return 0x1b;
     }
 
     // Original: sub_4299e0 at 0x4299e0
     // vtable slot +0x74 (deleting dtor); thiscall (this, flags), ret 4 (0x429a0a).
     destroyCommand(flags: any): any {
-      if (this) {                              // 0x4299e6..0x4299e8: test ebx, ebx; je 0x429a06
-        setClass(this, CCommand_Id27);               // 0x4299ea: mov dword [ebx], 0x483c0c
-        this.destructCommand();                      // 0x4299f0..0x4299f2: ecx = ebx; CCommand dtor
-        if (flags & 0x1) {                     // 0x4299f7..0x4299fb: test byte [ebp+8], 1; je 0x429a06
-          crtOperatorDelete(this);                    // 0x4299fd..0x429a03: push ebx; call sub_46af0c (operator delete); add esp, 4
+      if (this) {
+        setClass(this, CCommand_Id27);
+        this.destructCommand();                      // CCommand dtor
+        if (flags & 0x1) {
+          crtOperatorDelete(this);
         }
       }
-      return this;                             // 0x429a06: mov eax, ebx
+      return this;
     }
 
     // Original: sub_4288c0 at 0x4288c0
@@ -60,23 +57,22 @@ export class CCommand_Id27 extends CCommand {
     // (ecx taken per Q10).
     /** Constructor (CCommand_Id27). */
     initCommandId27(world: any, target: any, mode: any): any {
-      this.initCommand(world);                  // 0x4288c6..0x4288cb: push [ebp+8]; ecx = ebx; CCommand ctor(world)
-      setClass(this, CCommand_Id27);                 // 0x4288d0: mov dword [ebx], 0x483c0c
-      CCommand.prototype.allocArgLists.call(this, 0, 1, 1);               // 0x4288d6..0x4288de: push 1; push 1; push 0; ecx = ebx (n14=0, n18=1, n1c=1)
-      const id = target.getObjectId();    // 0x4288e3..0x4288e8: ecx = [ebp+0xc]; call [vt+8] (returns ax)
-      this.targetIds[0] = (id << 16) >> 16; // 0x4288eb..0x4288ee: ecx = [ebx+0x18]; mov word [ecx], ax
-      // 0x4288f1: movsx eax, word [ebp+0x10]; 0x4288f5..0x4288f8: ecx = [ebx+0x1c]; mov dword [ecx], eax
+      this.initCommand(world);                  // CCommand ctor(world)
+      setClass(this, CCommand_Id27);
+      CCommand.prototype.allocArgLists.call(this, 0, 1, 1);               // n14=0, n18=1, n1c=1
+      const id = target.getObjectId();
+      this.targetIds[0] = (id << 16) >> 16;
       this.params[0] = lo16s(mode);
-      return this;                             // 0x4288fa: mov eax, ebx
+      return this;
     }
 
     // Original: sub_430380 at 0x430380
     // factory default ctor (fastcall, ecx = this), plain `ret` (0x430399).
     /** Default constructor (CCommand_Id27). */
     initCommandId27Default(): any {
-      this.initCommand(0);                     // 0x430386..0x43038a: push 0; ecx = ebx; CCommand ctor(world = 0)
-      setClass(this, CCommand_Id27);                 // 0x43038f: mov dword [ebx], 0x483c0c
-      return this;                             // 0x430395: mov eax, ebx
+      this.initCommand(0);                     // CCommand ctor(world = 0)
+      setClass(this, CCommand_Id27);
+      return this;
     }
 }
 

@@ -21,37 +21,36 @@ export class CRefItem_48d8c4 extends CRefItem {
     // Original: sub_444d20 at 0x444d20
     // Deleting dtor (vtable 0x48d8c4 slot +0). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flags.
     destroy(flags: any): any {
-        setClass(this, CRefItem_48d8c4);                         // 0x444d2a: mov dword [ebx], 0x48d8c4
-        this.destructRefItem();                                // 0x444d30..0x444d32: mov ecx, ebx; call sub_417710
-        if ((flags & 0x1) !== 0) {                         // 0x444d37..0x444d3b: test byte [ebp+8], 1; je 0x444d46
-          crtOperatorDelete(this);                              // 0x444d3d..0x444d43: push ebx; call sub_46af0c (operator delete); add esp, 4
+        setClass(this, CRefItem_48d8c4);
+        this.destructRefItem();
+        if ((flags & 0x1) !== 0) {
+          crtOperatorDelete(this);
         }
-      return this;                                       // 0x444d46: mov eax, ebx; 0x444d4a: ret 0x4
+      return this;
     }
 
     // Original: sub_444860 at 0x444860
     // Ctor. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = CPacket (esi), parsed by sub_443271 and then deleted.
     /** Constructor (CRefItem_48d8c4). */
     initRefItem48d8c4(packet: any): any {
-      this.initRefItem(0);                               // 0x44486a..0x44486e: push 0; mov ecx, ebx; call sub_4176c0
-      setClass(this, CRefItem_48d8c4);                           // 0x444873: mov dword [ebx], 0x48d8c4
-      wr32(this.infoText, 0x34, 1);                    // 0x444879: mov dword [ebx+0x58], 0x1 (inside the +0x24 block, see header)
-      wr32(this.infoText, 0x38, 0);                    // 0x444880: mov dword [ebx+0x5c], 0x0 (inside the +0x24 block, see header)
-      // 0x444887..0x44489e: push &+0x60, &+0x24, &+0x20, &+0xc, &+0xa, &+0x8 (last pushed = s0)
-      // 0x44489f..0x4448a1: mov ecx, esi; call sub_443271
+      this.initRefItem(0);
+      setClass(this, CRefItem_48d8c4);
+      wr32(this.infoText, 0x34, 1);                    // inside the +0x24 block, see header
+      wr32(this.infoText, 0x38, 0);                    // inside the +0x24 block, see header
+      // last pushed = s0
       parsePlayerInfoMessage(packet, ref(this, 'field_0x8'), ref(this, 'field_0xa'), this.playerName, ref(this, 'field_0x20'),
         this.infoText, ref(this, 'field_0x60'));
-      if (packet !== 0) {                                  // 0x4448a6..0x4448a8: test esi, esi; je 0x4448b2
-        packet.destroy(1);                        // 0x4448aa..0x4448b0: push 1; mov ecx, esi; mov edx, [esi]; call [edx]
+      if (packet !== 0) {
+        packet.destroy(1);
       }
-      return this;                                       // 0x4448b2: mov eax, ebx; 0x4448b7: ret 0x4
+      return this;
     }
 
     // Original: sub_419080 at 0x419080
     // Shared accessor. __thiscall (ecx = this), no stack slots (plain ret). Returns the int16 at +0x8 in ax.
     /** Returns the player id word at +0x8. */
     getPlayerId(): any {
-      // 0x41908a: mov ax, word [eax+0x8]. Only ax is loaded; the upper 16 bits of eax are the high half of the object
+      // mov ax, word [eax+0x8]. Only ax is loaded; the upper 16 bits of eax are the high half of the object
       // pointer. UNVERIFIED: not modelled (_abi.json says returns eax; the call sites seen compare ax or push eax to
       // callees that read a word).
       return this.playerId;
@@ -61,7 +60,7 @@ export class CRefItem_48d8c4 extends CRefItem {
     // Shared accessor. __thiscall (ecx = this), no stack slots (plain ret). Returns the int16 at +0xa in ax.
     /** Returns the ready flag word at +0xa. */
     getReadyFlag(): any {
-      // 0x4190ea: mov ax, word [eax+0xa]. Only ax is loaded; the upper 16 bits of eax are the high half of the object
+      // mov ax, word [eax+0xa]. Only ax is loaded; the upper 16 bits of eax are the high half of the object
       // pointer. UNVERIFIED: not modelled; every caller uses ax only (_abi.json caller_use "ax").
       return this.readyFlag;
     }
@@ -71,37 +70,36 @@ export class CRefItem_48d8c4 extends CRefItem {
     // at +0x8 (sub_442c32), sets +0x58 = 1, re-parses the packet into the fields, deletes it and returns 1; else 0.
     /** If the packet is for this player, marks it present, re-parses its fields and deletes the packet. */
     updateFromPacket(packet: any): any {
-      // 0x4448ca: push dword [ebx+0x8] (dword push of the int16 field; sub_442c32 reads the low word, decision X1;
+      // push dword [ebx+0x8] (dword push of the int16 field; sub_442c32 reads the low word, decision X1;
       // _layouts.json 0x8:i32-arg16). 0x4448cd..0x4448cf: mov ecx, esi; call sub_442c32
       const matches = isPacketForPlayer(packet, this.playerId);
-      if (matches === 0) {                                  // 0x4448d4..0x4448d6: test eax, eax; je 0x444916
-        return 0;                                       // 0x444916: xor eax, eax; 0x44491b: ret 0x4
+      if (matches === 0) {
+        return 0;
       }
-      const ecx1 = 0x1;                                 // 0x4448d8: mov ecx, 0x1
-      wr32(this.infoText, 0x34, ecx1);                 // 0x4448dd: mov dword [ebx+0x58], ecx (inside the +0x24 block, see header)
-      // 0x4448e0..0x4448f7: push &+0x60, &+0x24, &+0x20, &+0xc, &+0xa, &+0x8 (last pushed = s0)
-      // 0x4448f8..0x4448fa: mov ecx, esi; call sub_443271
+      const ecx1 = 0x1;
+      wr32(this.infoText, 0x34, ecx1);                 // inside the +0x24 block, see header
+      // last pushed = s0
       parsePlayerInfoMessage(packet, ref(this, 'field_0x8'), ref(this, 'field_0xa'), this.playerName, ref(this, 'field_0x20'),
         this.infoText, ref(this, 'field_0x60'));
-      if (packet !== 0) {                                  // 0x4448ff..0x444901: test esi, esi; je 0x44490b
-        packet.destroy(1);                        // 0x444903..0x444909: push 1; mov ecx, esi; mov edx, [esi]; call [edx]
+      if (packet !== 0) {
+        packet.destroy(1);
       }
-      return 1;                                         // 0x44490b: mov eax, 0x1; 0x444913: ret 0x4
+      return 1;
     }
 
     // Original: sub_444d50 at 0x444d50
     // __thiscall (ecx = this), no stack slots (plain ret). Returns the dword at +0x58.
     /** Returns the presence flag at +0x58 (set when refreshed by a packet). */
     isPresent(): any {
-      return rd32(this.infoText, 0x34);                // 0x444d5a: mov eax, dword [eax+0x58] (inside the +0x24 block, see header)
+      return rd32(this.infoText, 0x34);                // inside the +0x24 block, see header
     }
 
     // Original: sub_444d70 at 0x444d70
     // __thiscall (ecx = this), no stack slots (plain ret). Clears the dword at +0x58.
     /** Clears the presence flag at +0x58. */
     clearPresent(): any {
-      wr32(this.infoText, 0x34, 0);                    // 0x444d7a: mov dword [eax+0x58], 0x0 (inside the +0x24 block, see header)
-      return this;                                       // eax = this (0x444d77) at 0x444d84: ret
+      wr32(this.infoText, 0x34, 0);                    // inside the +0x24 block, see header
+      return this;
     }
 }
 

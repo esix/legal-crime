@@ -12,27 +12,26 @@ export class CListNode extends CRefItem {
     // Original: sub_41f7c0 at 0x41f7c0
     // Deleting dtor (vtable 0x478f70 slot +0). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flags.
     destroy(flags: any): any {
-            this.destructNode();                // 0x41f7ca..0x41f7cc: mov ecx, ebx; call sub_41f1e0
-            if ((flags & 0x1) !== 0) {       // 0x41f7d1..0x41f7d5: test byte [ebp+8], 1; je 0x41f7e0
-                crtOperatorDelete(this);            // 0x41f7d7..0x41f7dd: push ebx; call sub_46af0c (operator delete); add esp, 4
+            this.destructNode();
+            if ((flags & 0x1) !== 0) {
+                crtOperatorDelete(this);
             }
-        return this;                         // 0x41f7e0: mov eax, ebx
+        return this;
     }
 
     // Original: sub_41f1e0 at 0x41f1e0
     // Dtor. __thiscall (ecx = this), plain ret. Returns sub_417710's eax (= this).
     /** Non-virtual dtor: releases the held item and runs the CRefItem dtor. */
     destructNode(): any {
-        setClass(this, CListNode);             // 0x41f1e6: mov dword [ebx], 0x478f70
-        this.item.release();         // 0x41f1ec..0x41f1ef: mov ecx, [ebx+0x10]; call sub_41f7f0 (Release)
-        return this.destructRefItem();             // 0x41f1f4..0x41f1f6: mov ecx, ebx; call sub_417710 (CRefItem dtor)
+        setClass(this, CListNode);
+        this.item.release();
+        return this.destructRefItem();             // CRefItem dtor
     }
 
     // Original: sub_41f810 at 0x41f810
     // setPrev. __thiscall (ecx = this), 1 stack slot (ret 4). Returns the value stored (eax = [ebp+8]).
     /** Sets the previous-node link (+0xc). */
     setPrev(prevNode: any): any {
-        // 0x41f814..0x41f81d: mov [ebp-4], ecx; eax = [ebp+8]; ecx = [ebp-4]; mov [ecx+0xc], eax
         this.prev = prevNode;
         return prevNode;
     }
@@ -41,7 +40,6 @@ export class CListNode extends CRefItem {
     // setNext. __thiscall (ecx = this), 1 stack slot (ret 4). Returns the value stored (eax = [ebp+8]).
     /** Sets the next-node link (+0x8). */
     setNext(nextNode: any): any {
-        // 0x41f834..0x41f83d: mov [ebp-4], ecx; eax = [ebp+8]; ecx = [ebp-4]; mov [ecx+8], eax
         this.next = nextNode;
         return nextNode;
     }
@@ -50,35 +48,35 @@ export class CListNode extends CRefItem {
     // getNext. __thiscall (ecx = this), plain ret.
     /** Returns the next node (+0x8). */
     getNext(): any {
-        return this.next;              // 0x41f857..0x41f85a: eax = [ebp-4]; mov eax, [eax+8]
+        return this.next;
     }
 
     // Original: sub_41f870 at 0x41f870
     // getItem. __thiscall (ecx = this), plain ret.
     /** Returns the held CRefItem (+0x10). */
     getItem(): any {
-        return this.item;             // 0x41f877..0x41f87a: eax = [ebp-4]; mov eax, [eax+0x10]
+        return this.item;
     }
 
     // Original: sub_41f890 at 0x41f890
     // getPrev. __thiscall (ecx = this), plain ret.
     /** Returns the previous node (+0xc). */
     getPrev(): any {
-        return this.prev;              // 0x41f897..0x41f89a: eax = [ebp-4]; mov eax, [eax+0xc]
+        return this.prev;
     }
 
     // Original: sub_41f1a0 at 0x41f1a0
     // Ctor. __thiscall (ecx = this), 3 stack slots (ret 0xc): s0 = tag, s1 = item, s2 = key. Returns this.
     /** Constructor (CListNode). */
     initListNode(tag: any, refItem: any, key: any): any {
-        this.initRefItem(tag);              // 0x41f1a6..0x41f1ab: push dword [ebp+8]; mov ecx, ebx; call sub_4176c0 (CRefItem ctor)
-        setClass(this, CListNode);             // 0x41f1b0: mov dword [ebx], 0x478f70
-        this.next = 0;                  // 0x41f1b6..0x41f1b8: xor eax, eax; mov [ebx+8], eax
-        this.prev = 0;                  // 0x41f1bb: mov [ebx+0xc], eax
-        this.item = refItem;              // 0x41f1be..0x41f1c1: eax = [ebp+0xc]; mov [ebx+0x10], eax
-        this.sortKey = key | 0;          // 0x41f1c4..0x41f1c7: eax = [ebp+0x10]; mov [ebx+0x14], eax
-        this.item.addRef();         // 0x41f1ca..0x41f1cd: mov ecx, [ebx+0x10]; call sub_41f7a0 (AddRef)
-        return this;                         // 0x41f1d2: mov eax, ebx
+        this.initRefItem(tag);              // CRefItem ctor
+        setClass(this, CListNode);
+        this.next = 0;
+        this.prev = 0;
+        this.item = refItem;
+        this.sortKey = key | 0;
+        this.item.addRef();
+        return this;
     }
 
     // Original: sub_41f200 at 0x41f200
@@ -86,18 +84,18 @@ export class CListNode extends CRefItem {
     // _abi.json Q10 (ecx = this), 1 stack slot (ret 4): s0 = node. Returns 0 or 1.
     /** Links node directly after this one; returns 0 if this was the tail, else 1. */
     insertAfter(node: any): any {
-        if (this.next === 0) {          // 0x41f20b..0x41f20f: cmp dword [esi+8], 0; jne 0x41f22e
-            this.next = node;            // 0x41f211: mov [esi+8], ebx
-            node.setPrev(this);           // 0x41f214..0x41f217: push esi; mov ecx, ebx; call sub_41f810 (setPrev)
-            node.setNext(0);             // 0x41f21c..0x41f220: push 0; mov ecx, ebx; call sub_41f830 (setNext)
-            return 0;                       // 0x41f225: xor eax, eax
+        if (this.next === 0) {
+            this.next = node;
+            node.setPrev(this);
+            node.setNext(0);
+            return 0;
         }
-        const oldNext = this.next;          // 0x41f22e: mov edi, [esi+8]
-        this.next = node;                // 0x41f231: mov [esi+8], ebx
-        node.setPrev(this);               // 0x41f234..0x41f237: push esi; mov ecx, ebx; call sub_41f810 (setPrev)
-        oldNext.setPrev(node);               // 0x41f23c..0x41f23f: push ebx; mov ecx, edi; call sub_41f810 (setPrev)
-        node.setNext(oldNext);               // 0x41f244..0x41f247: push edi; mov ecx, ebx; call sub_41f830 (setNext)
-        return 1;                           // 0x41f24c: mov eax, 1
+        const oldNext = this.next;
+        this.next = node;
+        node.setPrev(this);
+        oldNext.setPrev(node);
+        node.setNext(oldNext);
+        return 1;
     }
 
     // Original: sub_41f258 at 0x41f258
@@ -105,18 +103,18 @@ export class CListNode extends CRefItem {
     // _abi.json Q10 (ecx = this), 1 stack slot (ret 4): s0 = node. Returns 2 or 1.
     /** Links node directly before this one; returns 2 if this was the head, else 1. */
     insertBefore(node: any): any {
-        if (this.prev === 0) {          // 0x41f262..0x41f266: cmp dword [edx+0xc], 0; jne 0x41f287
-            this.prev = node;            // 0x41f268: mov [edx+0xc], ebx
-            node.setNext(this);           // 0x41f26b..0x41f26e: push edx; mov ecx, ebx; call sub_41f830 (setNext)
-            node.setPrev(0);             // 0x41f273..0x41f277: push 0; mov ecx, ebx; call sub_41f810 (setPrev)
-            return 2;                       // 0x41f27c: mov eax, 2
+        if (this.prev === 0) {
+            this.prev = node;
+            node.setNext(this);
+            node.setPrev(0);
+            return 2;
         }
-        const oldPrev = this.prev;          // 0x41f287: mov esi, [edx+0xc]
-        this.prev = node;                // 0x41f28a: mov [edx+0xc], ebx
-        node.setNext(this);               // 0x41f28d..0x41f290: push edx; mov ecx, ebx; call sub_41f830 (setNext)
-        oldPrev.setNext(node);               // 0x41f295..0x41f298: push ebx; mov ecx, esi; call sub_41f830 (setNext)
-        node.setPrev(oldPrev);               // 0x41f29d..0x41f2a0: push esi; mov ecx, ebx; call sub_41f810 (setPrev)
-        return 1;                           // 0x41f2a5: mov eax, 1
+        const oldPrev = this.prev;
+        this.prev = node;
+        node.setNext(this);
+        oldPrev.setNext(node);
+        node.setPrev(oldPrev);
+        return 1;
     }
 }
 

@@ -551,7 +551,7 @@ export function toupper(c) {
 /** CRT tolower: maps ASCII A-Z to a-z, other values unchanged. */
 export function tolower(c) {
     c = c | 0;
-    return (c >= 0x41 && c <= 0x5a) ? (c + 0x20) : c;      // 0x469154..0x469161
+    return (c >= 0x41 && c <= 0x5a) ? (c + 0x20) : c;
 }
 
 // Original: sub_469170 at 0x469170
@@ -560,14 +560,14 @@ export function tolower(c) {
 export function strncpy(dst, src, n) {
     const d = crtB(dst), s = crtB(src);
     n = n >>> 0;
-    const lenp1 = crtStrlenB(s) + 1;                          // repne scasb; not ecx
-    const copy = (n > lenp1) ? lenp1 : n;                     // 0x469188: cmp edx,ecx; ja
+    const lenp1 = crtStrlenB(s) + 1;
+    const copy = (n > lenp1) ? lenp1 : n;
     const w = crtStrSink(d, 'strncpy');
     let i = 0;
     for (; i < copy; i++) w.put(i, cbyte(s, i));              // rep movsd / movsb
     for (; i < n; i++) w.put(i, 0);                           // rep stosd / stosb (edx - ecx bytes)
     w.end();
-    return dst;                                               // 0x4691b7: eax = ebx (dst)
+    return dst;
 }
 
 // Original: sub_4691c0 at 0x4691c0
@@ -577,8 +577,8 @@ export function strcmp(a, b) {
     const x = crtB(a), y = crtB(b);
     for (let i = 0; ; i++) {
         const ca = cbyte(x, i), cb = cbyte(y, i);
-        if (ca !== cb) return (ca < cb) ? -1 : 1;             // 0x469209..0x46920c
-        if (ca === 0) return 0;                               // 0x469205
+        if (ca !== cb) return (ca < cb) ? -1 : 1;
+        if (ca === 0) return 0;
     }
 }
 
@@ -589,7 +589,7 @@ export function strcpy(dst, src) {
     const w = crtStrSink(d, 'strcpy');
     for (let i = 0; ; i++) { const c = cbyte(s, i); w.put(i, c); if (c === 0) break; }
     w.end();
-    return dst;                                               // 0x46923e: eax = [esp+4]
+    return dst;
 }
 
 // Original: sub_469274 at 0x469274
@@ -610,7 +610,7 @@ export function strlen(s) {
 /** CRT memmove/memcpy: overlap-safe copy of count bytes (struct-aware); returns dst. */
 export function memmove(dst, src, n) {
     n = n >>> 0;
-    if (n === 0) return dst;                                  // 0x46938a: test ecx,ecx; je
+    if (n === 0) return dst;
     const D = crtElemAsStruct(crtBlock(dst, n), n), S = crtElemAsStruct(crtBlock(src, n), n);
     if (D.k !== 'bytes' || S.k !== 'bytes') {
         if (D.k !== S.k && S.k === 'bytes') { crtDeserialize(D, crtLoadBytes(S.b, n), n); return dst; }   // bytes -> struct
@@ -624,7 +624,7 @@ export function memmove(dst, src, n) {
         if (D.size !== S.size || n % D.size !== 0) {
             throw new Error('UNVERIFIED sub_469380: ElemPtr memmove of ' + n + ' bytes with strides ' + D.size + '/' + S.size);
         }
-        if (D.arr === S.arr && D.i === S.i) return dst;       // 0x469398: cmp esi,edi; je
+        if (D.arr === S.arr && D.i === S.i) return dst;
         crtElemsCopy(D, S, n / D.size);
         return dst;
     }
@@ -632,12 +632,12 @@ export function memmove(dst, src, n) {
     let backward = false;
     if (typeof d !== 'number' && typeof s !== 'number' && d.buffer === s.buffer) {
         const da = d.byteOffset, sa = s.byteOffset;
-        if (da === sa) return dst;                            // 0x469398: cmp esi,edi; je
-        if (sa < da && da < sa + n) backward = true;          // 0x4693a3: ja; 0x4693a9: cmp edx,edi; ja
+        if (da === sa) return dst;
+        if (sa < da && da < sa + n) backward = true;
     }
     if (backward) { for (let i = n - 1; i >= 0; i--) crtWr(d, i, cbyte(s, i)); }
     else { for (let i = 0; i < n; i++) crtWr(d, i, cbyte(s, i)); }
-    return dst;                                               // 0x469445: eax = [esp+0xc] (dst)
+    return dst;
 }
 
 // Original: sub_46b37c at 0x46b37c
@@ -646,7 +646,7 @@ export function memmove(dst, src, n) {
 /** CRT memset: fills count bytes of dst with a byte value (structs: zero only); returns dst. */
 export function memset(dst, c, n) {
     n = n >>> 0;
-    const v = c & 0xff;                                       // 0x46b37e: mov al, byte [esp+8]
+    const v = c & 0xff;
     if (n === 0) return dst;                                  // rep stosd/stosb with ecx = 0: nothing stored
     const D = crtBlock(dst, n);
     if (D.k !== 'bytes') {
@@ -658,19 +658,19 @@ export function memset(dst, c, n) {
     }
     const d = D.b;
     for (let i = 0; i < n; i++) crtWr(d, i, v);
-    return dst;                                               // 0x46b3bc: eax = [esp+8] = dst
+    return dst;
 }
 
 // Original: sub_46bf80 at 0x46bf80
 /** CRT strcat: appends src to the end of dst; returns dst. */
 export function strcat(dst, src) {
     const d = crtB(dst), s = crtB(src);
-    const len = crtStrlenB(s) + 1;                            // 0x46bf8f: strlen(src)+1 (incl. NUL)
-    const at = crtStrlenB(d);                                 // 0x46bfa1: end of dst
+    const len = crtStrlenB(s) + 1;                            // strlen(src)+1 (incl. NUL)
+    const at = crtStrlenB(d);                                 // end of dst
     const w = crtStrSink(d, 'strcat');
     for (let i = 0; i < len; i++) w.put(at + i, cbyte(s, i)); // rep movsd / movsb
     w.end();
-    return dst;                                               // 0x46bfb4: eax = ebx (dst)
+    return dst;
 }
 
 // Original: sub_46c208 at 0x46c208
@@ -683,8 +683,8 @@ export function strstr(haystack, needle) {
     const h = crtB(haystack), nb = crtB(needle);
     const nlen = crtStrlenB(nb);
     const hlen = crtStrlenB(h);
-    if (nlen === 0) return haystack;                               // 0x46c235
-    if (nlen > hlen) return 0;                                // 0x46c255: ja -> NULL
+    if (nlen === 0) return haystack;
+    if (nlen > hlen) return 0;                                // ja -> NULL
     for (let i = 0; i + nlen <= hlen; i++) {
         let j = 0;
         while (j < nlen && cbyte(h, i + j) === cbyte(nb, j)) j++;
@@ -697,19 +697,19 @@ export function strstr(haystack, needle) {
 /** CRT atoi: parses an optionally signed decimal int after leading whitespace. */
 export function atoi(s) {
     const b = crtB(s);
-    let i = 0, c = cbyte(b, i++);                             // lodsb
-    while (c === 0x20 || (c >= 0x09 && c <= 0x0d)) c = cbyte(b, i++); // 0x46c9e4..0x46c9ee
+    let i = 0, c = cbyte(b, i++);
+    while (c === 0x20 || (c >= 0x09 && c <= 0x0d)) c = cbyte(b, i++);
     let sgn = 0;                                              // ebx
     if (c === 0x2b) c = cbyte(b, i++);                        // '+'
     else if (c === 0x2d) { sgn = -1; c = cbyte(b, i++); }     // '-': dec ebx
     let acc = 0;
     for (;;) {
-        const d = (c - 0x30) & 0xff;                          // sub al,0x30
+        const d = (c - 0x30) & 0xff;
         if (c < 0x30 || d >= 0x0a) break;                     // jb / jae
-        acc = (Math.imul(acc, 10) + d) | 0;                   // lea ecx,[ecx+4*ecx]; add ecx,ecx; add
+        acc = (Math.imul(acc, 10) + d) | 0;
         c = cbyte(b, i++);
     }
-    return ((acc ^ sgn) - sgn) | 0;                           // xor eax,ebx; sub eax,ebx
+    return ((acc ^ sgn) - sgn) | 0;
 }
 
 // Original: sub_46b340 at 0x46b340
@@ -751,81 +751,81 @@ function crtBitsDbl(lo, hi) {
 // sub_470dac(&sign, &decpt, ndigits, x, buf, mode): returns { digits:[bytes], decpt, sign }.
 function crtFloatDigits(x, ndigits, mode) {
     let sign = 0;
-    // 0x470dbb..0x470dc8: fld qword x; ftst; fnstsw; sahf; jae / jp skip (only CF set and PF clear -> x < 0)
+    // fld qword x; jae / jp skip (only CF set and PF clear -> x < 0)
     const sw0 = fcomSW(fromDouble(x), fromInt32(0));
-    if ((sw0 & 0x100) !== 0 && (sw0 & 0x400) === 0) { x = -x; sign = 1; } // 0x470dca: xor byte [x+7], 0x80
-    let nd = (ndigits < 0) ? 0 : ((ndigits >= 0x1e) ? 0x1e : ndigits); // 0x470dde..0x470df5
+    if ((sw0 & 0x100) !== 0 && (sw0 & 0x400) === 0) { x = -x; sign = 1; }
+    let nd = (ndigits < 0) ? 0 : ((ndigits >= 0x1e) ? 0x1e : ndigits);
     const buf = [];
     const [lo, hi] = crtDblBits(x);
-    if (((hi << 1) | lo) === 0) {                             // 0x470df7: x == +-0
+    if (((hi << 1) | lo) === 0) {                             // x == +-0
         for (let i = 0; i < nd; i++) buf.push(0x30);          // memset(buf, '0', nd)
         return { digits: buf, decpt: 0, sign };
     }
     let decExp = 1, step = 0x100;
-    // 0x470e20..0x470e2b: fld qword x; fld1; fcompp (1 vs x); sahf; jbe 0x470e6e
+    // fld qword x
     if ((fcomSW(fromInt32(1), fromDouble(x)) & 0x4100) === 0) {
         let cmpTab = 0x4a06ec, mulTab = 0x4a0734;                   // 1e-128.. compare, 1e256.. multiply
         do {
-            // 0x470e37..0x470e40: fld qword [edx]; fcomp qword x; sahf; jbe 0x470e59
+            // fcomp qword x
             if ((fcomSW(fromDouble(ro_f64(cmpTab)), fromDouble(x)) & 0x4100) === 0) {
                 do {
-                    x = crtMulD(ro_f64(mulTab), x);              // 0x470e42..0x470e48
-                    decExp = (decExp - step) | 0;                    // 0x470e4c
-                } while ((fcomSW(fromDouble(ro_f64(cmpTab)), fromDouble(x)) & 0x4100) === 0); // 0x470e4e..0x470e57: ja
+                    x = crtMulD(ro_f64(mulTab), x);
+                    decExp = (decExp - step) | 0;
+                } while ((fcomSW(fromDouble(ro_f64(cmpTab)), fromDouble(x)) & 0x4100) === 0);
             }
             step >>= 1; cmpTab += 8; mulTab += 8;
-        } while ((fcomSW(fromInt32(1), fromDouble(x)) & 0x4100) === 0); // 0x470e61..0x470e6c: fld1; fcompp; ja
+        } while ((fcomSW(fromInt32(1), fromDouble(x)) & 0x4100) === 0);
     }
     step = 0x100;
-    // 0x470e73..0x470e80: fld qword x; fcomp qword [0x4a077c] (10.0); sahf; jb 0x470ecc
+    // fld qword x
     if ((fcomSW(fromDouble(x), fromDouble(ro_f64(0x4a077c))) & 0x100) === 0) {
         let cmpTab = 0x4a0734, mulTab = 0x4a06e4;                   // 1e256.. compare, 1e-256.. multiply
         do {
-            // 0x470e8c..0x470e97: fld qword [edx]; fcomp qword x; sahf; ja / jp 0x470eb2
+            // fcomp qword x; ja / jp 0x470eb2
             let sw = fcomSW(fromDouble(ro_f64(cmpTab)), fromDouble(x));
             if ((sw & 0x4100) !== 0 && (sw & 0x400) === 0) {
                 do {
-                    x = crtMulD(ro_f64(mulTab), x);              // 0x470e99..0x470e9f
-                    decExp = (decExp + step) | 0;                    // 0x470ea3
-                    sw = fcomSW(fromDouble(ro_f64(cmpTab)), fromDouble(x)); // 0x470ea5..0x470ead
-                } while ((sw & 0x400) === 0 && (sw & 0x4100) !== 0); // 0x470eae: jp out; 0x470eb0: jbe loop
+                    x = crtMulD(ro_f64(mulTab), x);
+                    decExp = (decExp + step) | 0;
+                    sw = fcomSW(fromDouble(ro_f64(cmpTab)), fromDouble(x));
+                } while ((sw & 0x400) === 0 && (sw & 0x4100) !== 0); // jp out; 0x470eb0: jbe loop
             }
             step >>= 1; cmpTab += 8; mulTab += 8;
-        } while ((fcomSW(fromDouble(x), fromDouble(ro_f64(0x4a077c))) & 0x100) === 0); // 0x470ebd..0x470eca: jae
+        } while ((fcomSW(fromDouble(x), fromDouble(ro_f64(0x4a077c))) & 0x100) === 0);
     }
-    if (mode === 1) {                                         // 0x470ecc: f-format
+    if (mode === 1) {                                         // f-format
         nd = (nd + decExp) | 0;
         nd = (nd < 0) ? 0 : ((nd >= 0x1e) ? 0x1e : nd);
     }
     let last = 0;
-    for (let i = 0; i <= nd; i++) {                           // 0x470eeb..0x470f33
+    for (let i = 0; i <= nd; i++) {
         if (i >= 0x11) last = 0x30;                           // 17+ significant digits: '0'
         else {
-            const d = crtFtol(fromDouble(x));              // 0x470ef7..0x470efb: fld qword x; call (chop)
+            const d = crtFtol(fromDouble(x));              // fld qword x
             last = (d + 0x30) & 0xff;
-            x = toDouble(sub(fromDouble(x), fromInt32(d)));   // 0x470f0f..0x470f17: fild dword d; fsubr qword x; fstp qword
+            x = toDouble(sub(fromDouble(x), fromInt32(d)));   // fild dword d; fsubr qword x
             x = crtMulD(ro_f64(0x4a077c), x);                 // fld 10.0; fmul; fstp qword
         }
         buf[i] = last;
     }
-    if (((last << 24) >> 24) >= 0x35) {                       // 0x470f35: round half up
+    if (((last << 24) >> 24) >= 0x35) {                       // round half up
         let pos = nd;
         for (;;) {
-            if (pos === 0) { nd = (nd + mode) | 0; decExp = (decExp + 1) | 0; buf[0] = 0x31; break; } // 0x470f4a
-            buf[pos] = 0x30; pos--;                           // 0x470f71
+            if (pos === 0) { nd = (nd + mode) | 0; decExp = (decExp + 1) | 0; buf[0] = 0x31; break; }
+            buf[pos] = 0x30; pos--;
             const digit = buf[pos];
             if (digit === 0x39) continue;                        // carry through '9'
             buf[pos] = (digit + 1) & 0xff;
             break;
         }
     }
-    buf.length = nd;                                          // 0x470f61: buf[nd] = 0
+    buf.length = nd;                                          // buf[nd] = 0
     return { digits: buf, decpt: decExp, sign };
 }
 
 // sub_46d134 float hook: returns { prefix (VA), bytes:[...] }.
 function crtFloatHook(conv, flags, prec, x) {
-    if (!(flags & 0x80)) prec = 6;                            // 0x46d147
+    if (!(flags & 0x80)) prec = 6;
     const [lo, hi] = crtDblBits(x);
     let cls;                                                  // sub_470308
     const e = hi & 0x7ff00000;
@@ -838,7 +838,7 @@ function crtFloatHook(conv, flags, prec, x) {
         const len = ro_i8(0x49fa18 + cls);                    // 4 / 3 / 3
         for (let i = 0; i < len; i++) {
             let c = ro_u8(0x49fa08 + 5 * cls + i);            // "nans" / "nan" / "inf"
-            if (!(conv & 0x20)) c &= 0xdf;                    // and dword [esi], 0xdfdfdfdf
+            if (!(conv & 0x20)) c &= 0xdf;
             bytes.push(c);
         }
         return { prefix, bytes };
@@ -847,16 +847,16 @@ function crtFloatHook(conv, flags, prec, x) {
         // e/E/g/G (0x46d31e / 0x46d40d) are not used by any game format (crt-library.md §3.2).
         throw new Error('crt _doprnt: %' + String.fromCharCode(conv) + ' float format is not ported');
     }
-    const r = crtFloatDigits(x, prec, 1);                     // 0x46d219: sub_470dac(..., mode 1)
+    const r = crtFloatDigits(x, prec, 1);                     // sub_470dac(..., mode 1)
     const prefix = crtSignPrefix(flags, r.sign);
     const out = [];
     let decpt = r.decpt, digitIdx = 0;
-    if (decpt <= 0) out.push(0x30);                           // 0x46d239
-    while (decpt > 0 && out.length < 0x1f) { out.push(r.digits[digitIdx++]); decpt--; } // 0x46d244..0x46d275
-    if (prec > 0 || (flags & 8)) {                            // 0x46d277
+    if (decpt <= 0) out.push(0x30);
+    while (decpt > 0 && out.length < 0x1f) { out.push(r.digits[digitIdx++]); decpt--; }
+    if (prec > 0 || (flags & 8)) {
         out.push(0x2e);
         while (decpt < 0 && prec > 0 && out.length < 0x20) { out.push(0x30); decpt++; prec--; }
-        let n = 0x20 - out.length;                            // 0x46d2cc
+        let n = 0x20 - out.length;
         if (n > prec) n = prec;
         for (let k = 0; k < n; k++) {                         // memmove(p, digits, n)
             // UNVERIFIED: past the generated digits the original copies stale stack bytes of the
@@ -875,13 +875,13 @@ function crtDoprnt(putc, fmt, args) {
     const next = () => csbyte(F, fi++);                       // movsx esi, byte [fmt]; inc fmt
     let c = next();
     while (c !== 0) {
-        if (c !== 0x25) {                                     // 0x4695df: literal character
+        if (c !== 0x25) {                                     // literal character
             if (putc(c & 0xff) === -1) return -1;
             count++;
             c = next();
             continue;
         }
-        let prefix = 0x49f33c;                                // [esp+0x48] = ""
+        let prefix = 0x49f33c;
         let flags = 0;
         for (;;) {                                            // 0x469615 flag loop
             c = next();
@@ -893,15 +893,15 @@ function crtDoprnt(putc, fmt, args) {
             else break;
         }
         let width = 0;
-        if (c === 0x2a) {                                     // 0x469669: '*' width
+        if (c === 0x2a) {                                     // '*' width
             width = args[ai++] | 0;
             if (width < 0) { flags |= 1; width = (-width) | 0; }
             c = next();
         } else {
-            if (c === 0) return -1;                           // 0x469640: "%" at end of format
-            while (crtCtype(c) & 4) { width = (Math.imul(width, 10) + c - 0x30) | 0; c = next(); } // 0x46990c
+            if (c === 0) return -1;                           // "%" at end of format
+            while (crtCtype(c) & 4) { width = (Math.imul(width, 10) + c - 0x30) | 0; c = next(); }
         }
-        let prec = 0;                                         // 0x469691
+        let prec = 0;
         if (c === 0x2e) {
             flags |= 0x80;
             c = next();
@@ -910,7 +910,7 @@ function crtDoprnt(putc, fmt, args) {
                 if (prec < 0) { flags &= ~0x80; prec = 0; }
                 c = next();
             } else {
-                while (crtCtype(c) & 4) { prec = (Math.imul(prec, 10) + c - 0x30) | 0; c = next(); } // 0x469d2b
+                while (crtCtype(c) & 4) { prec = (Math.imul(prec, 10) + c - 0x30) | 0; c = next(); }
             }
         }
         for (;;) {                                            // 0x46970b length modifiers
@@ -940,7 +940,7 @@ function crtDoprnt(putc, fmt, args) {
             content = [args[ai++] & 0xff]; clen = 1;
         } else if (c === 0x64 || c === 0x69) {                // 'd' / 'i' 0x469979
             if (flags & 0x8000) throw new Error('crt _doprnt: %lld (64-bit) argument has no JS form');
-            let v = args[ai++] | 0;                           // cdq
+            let v = args[ai++] | 0;
             if (flags & 0x800) v = (v << 16) >> 16;           // 'h': movsx word
             const neg = v < 0;
             val = neg ? (-v >>> 0) : v;                       // 64-bit neg of the sign-extended value
@@ -948,17 +948,17 @@ function crtDoprnt(putc, fmt, args) {
             base = 10; isInt = true;
         } else if (c === 0x62 || c === 0x6f || c === 0x75 || c === 0x78 || c === 0x58) { // b o u x X
             if (flags & 0x8000) throw new Error('crt _doprnt: %ll (64-bit) argument has no JS form');
-            if (c === 0x58) flags |= 0x100;                   // 0x469a25: uppercase
+            if (c === 0x58) flags |= 0x100;                   // uppercase
             let v = args[ai++] >>> 0;                         // flag 0x200: zero-extend
             if (flags & 0x800) v = v & 0xffff;                // 'h' with 0x200: movsx then & 0xffff
             val = v;
             base = (c === 0x62) ? 2 : (c === 0x6f) ? 8 : (c === 0x75) ? 10 : 16;
-            if (c === 0x6f && (flags & 8)) prefix = 0x49f344; // 0x4699d3: "0"
+            if (c === 0x6f && (flags & 8)) prefix = 0x49f344; // "0"
             if ((c === 0x78 || c === 0x58) && (flags & 8) && val !== 0) {
                 prefix = (flags & 0x100) ? 0x49f349 : 0x49f346; // "0X" / "0x"
             }
             isInt = true;
-        } else if (c === 0x66 || c === 0x65 || c === 0x45 || c === 0x67 || c === 0x47) { // 0x469c26
+        } else if (c === 0x66 || c === 0x65 || c === 0x45 || c === 0x67 || c === 0x47) {
             const r = crtFloatHook(c, flags, prec, +args[ai++]);
             prefix = r.prefix; content = r.bytes; clen = r.bytes.length;
         } else if (c === 0x6e) {                              // 'n' 0x469c79
@@ -969,24 +969,24 @@ function crtDoprnt(putc, fmt, args) {
         } else if (c === 0x70) {                              // 'p' 0x4699ff
             throw new Error('crt _doprnt: %p (pointer value) has no JS form');
         } else {
-            return -1;                                        // 0x469813 / 0x469642: bad conversion
+            return -1;                                        // bad conversion
         }
-        if (isInt) {                                          // 0x469a92
+        if (isInt) {
             if (flags & 0x80) flags &= ~0x40;                 // precision cancels '0' (not for 'p')
             const digs = [];
             if (val !== 0) {
-                while (val !== 0) {                           // 0x469ae4..0x469b84
+                while (val !== 0) {
                     const d = val % base;
                     let chr = 0x30 + d;
                     if (chr > 0x39) chr += (flags & 0x100) ? 7 : 0x27;
                     digs.unshift(chr);
                     val = Math.floor(val / base);
                 }
-            } else if (!(prec === 0 && (flags & 0x80))) {    // 0x469b89: "%.0d" of 0 prints nothing
+            } else if (!(prec === 0 && (flags & 0x80))) {    // "%.0d" of 0 prints nothing
                 digs.push(0x30);
             }
-            if (prec > 0x20) prec = 0x20;                     // 0x469bb4
-            while (digs.length < prec) digs.unshift(0x30);    // 0x469bc8..0x469c0f
+            if (prec > 0x20) prec = 0x20;
+            while (digs.length < prec) digs.unshift(0x30);
             content = digs; clen = digs.length;
         }
         // common output 0x469865
@@ -994,27 +994,27 @@ function crtDoprnt(putc, fmt, args) {
         let plen = crtStrlenB(pb), pi = 0;
         count = (count + plen + clen) | 0;
         let pad = (width - (plen + clen)) | 0;
-        if ((flags & 0x40) && plen > 0) {                     // 0x469883: '0' flag: prefix first
+        if ((flags & 0x40) && plen > 0) {                     // '0' flag: prefix first
             for (; pi < plen; pi++) if (putc(cbyte(pb, pi)) < 0) return -1;
         }
-        if (pad > 0) {                                        // 0x4698b9
+        if (pad > 0) {
             count = (count + pad) | 0;
             if (!(flags & 1)) {
                 const pc = (flags & 0x40) ? 0x30 : 0x20;
                 for (let k = 0; k < pad; k++) if (putc(pc) < 0) return -1;
             }
         }
-        for (; pi < plen; pi++) if (putc(cbyte(pb, pi)) < 0) return -1; // 0x469c9f
-        for (let k = 0; k < clen; k++) {                      // 0x469cd1
+        for (; pi < plen; pi++) if (putc(cbyte(pb, pi)) < 0) return -1;
+        for (let k = 0; k < clen; k++) {
             const chr = Array.isArray(content) ? content[k] : cbyte(content, k);
             if (putc(chr) < 0) return -1;
         }
-        if (flags & 1) {                                      // 0x469cfd: '-' pads on the right
+        if (flags & 1) {                                      // '-' pads on the right
             for (let k = 0; k < pad; k++) if (putc(0x20) < 0) return -1;
         }
         c = next();
     }
-    return count;                                             // 0x469d1f
+    return count;
 }
 
 // Original: sub_46956c at 0x46956c
@@ -1026,7 +1026,7 @@ export function sprintf(buf, format, ...args) {
     let k = 0;
     const w = crtStrSink(b, 'sprintf');
     let n = crtDoprnt((c) => { w.put(k++, c); return c & 0xff; }, format, args);
-    if (n < 0) n = 0;                                         // 0x4695aa: jns; mov ebx, 0
+    if (n < 0) n = 0;
     w.put(n, 0);
     w.end();
     return n;
@@ -1044,7 +1044,7 @@ export function fprintf(fp, format, ...args) {
 export function printf(format, ...args) {
     const fp = CRT_IOB[1];                                    // stdout 0x49fc58
     const r = crtDoprnt((c) => crtPutc(c, fp), format, args);
-    if (fp.field_0xc & 0x40) fflush(fp);                  // 0x470d50: line-buffered -> fflush
+    if (fp.field_0xc & 0x40) fflush(fp);                  // line-buffered -> fflush
     return r;
 }
 
@@ -1056,7 +1056,7 @@ export function printf(format, ...args) {
 
 // strtod (sub_472638) on a NUL-terminated JS byte array; returns ST0 as an X87 value.
 function crtStrtod(s) {
-    const at = (i) => (i < s.length ? ((s[i] << 24) >> 24) : 0); // movsx byte
+    const at = (i) => (i < s.length ? ((s[i] << 24) >> 24) : 0);
     const nicmp = (p, va, n) => {                             // sub_472af0: case-insensitive, n chars
         for (let k = 0; k < n; k++) {
             let a = at(p + k) & 0xff, b = ro_u8(va + k);
@@ -1070,22 +1070,22 @@ function crtStrtod(s) {
         return 0;
     };
     let p = 0;
-    while (crtCtype(at(p)) & 8) p++;                          // 0x472674..0x47268f
+    while (crtCtype(at(p)) & 8) p++;
     let isNeg = 0;
     if (at(p) === 0x2d) { isNeg = 1; p++; } else if (at(p) === 0x2b) p++;
     let value = 0.0, dot = 0, hex = 0, seen = 0, decExp = 0, mant = 0, ebp = 0, extraScale = 1;
     let c = at(p), regular = true;
-    if (c === 0x69 || c === 0x49) {                           // 0x4726f6: "infinity" / "inf"
+    if (c === 0x69 || c === 0x49) {                           // "infinity" / "inf"
         if (nicmp(p, 0x4a0b54, 8) === 0 || nicmp(p, 0x4a0b54, 3) === 0) {
             value = ro_f64(0x4a0b78); regular = false;       // +inf, end pointer unchanged
         }
-    } else if (c === 0x6e || c === 0x4e) {                    // 0x472a73: "nans" / "nan"
+    } else if (c === 0x6e || c === 0x4e) {                    // "nans" / "nan"
         if (nicmp(p, 0x4a0b60, 4) === 0) { p += 4; value = ro_f64(0x4a0b68); regular = false; }      // sNaN
         else if (nicmp(p, 0x4a0b60, 3) === 0) { p += 3; value = ro_f64(0x4a0b70); regular = false; } // qNaN
     }
     let compute = false;
     if (regular) {
-        if (at(p) === 0x30 && (at(p + 1) === 0x78 || at(p + 1) === 0x58)) { // 0x47272e: hex
+        if (at(p) === 0x30 && (at(p + 1) === 0x78 || at(p + 1) === 0x58)) { // hex
             p += 2; hex = 1;
             for (;;) {
                 c = at(p);
@@ -1101,12 +1101,12 @@ function crtStrtod(s) {
                 if (c === 0x2e && !dot) { p++; dot++; continue; }
                 break;
             }
-            decExp = decExp << 2;                                   // 0x4727d9
+            decExp = decExp << 2;
             if (seen) {
                 if (at(p) === 0x70 || at(p) === 0x50) compute = 'exp';
-                else seen = 0;                                // 0x4727ff: hex float needs 'p'
+                else seen = 0;                                // hex float needs 'p'
             }
-        } else {                                              // 0x472809: decimal
+        } else {                                              // decimal
             for (;;) {
                 c = at(p);
                 while (crtCtype(c) & 4) {
@@ -1122,7 +1122,7 @@ function crtStrtod(s) {
             }
             if (seen) compute = (at(p) === 0x65 || at(p) === 0x45) ? 'exp' : 'now';
         }
-        if (compute === 'exp') {                              // 0x4728a0: exponent
+        if (compute === 'exp') {                              // exponent
             p++;
             let eneg = 0;
             if (at(p) === 0x2d) { eneg = 1; p++; } else if (at(p) === 0x2b) p++;
@@ -1136,10 +1136,10 @@ function crtStrtod(s) {
             decExp = (decExp + (eneg ? -e : e)) | 0;
             compute = seen ? 'now' : false;
         }
-        if (compute === 'now') {                              // 0x472920
-            value = toDouble(crtLoadDouble(crtUint32ToDouble(mant)));    // 0x472920..0x47292c: (double)(uint32)esi; fstp qword
-            if (extraScale !== 1) {                                  // 0x472930: cmp edi, 1; je 0x472957
-                // 0x472935..0x472953: (double)edi; fmul qword value; (double)ebp; faddp; fstp qword
+        if (compute === 'now') {
+            value = toDouble(crtLoadDouble(crtUint32ToDouble(mant)));    // (double)(uint32)esi
+            if (extraScale !== 1) {
+                // (double)edi; fmul qword value; (double)ebp
                 // (the product and the sum are exact in the 64-bit significand; the fstp rounds once)
                 const st = mul(crtLoadDouble(crtUint32ToDouble(extraScale)), fromDouble(value));
                 value = toDouble(add(st, crtLoadDouble(crtUint32ToDouble(ebp))));
@@ -1150,14 +1150,14 @@ function crtStrtod(s) {
                     decExp = 0;
                 }
                 let sh = 0x100, idx = 0;
-                if (decExp > 0) {                                // 0x47298c
+                if (decExp > 0) {
                     let va = 0x4a0b0c;
                     do {
                         while (decExp >= sh) { value = crtMulD(ro_f64(va), value); decExp -= sh; }
                         sh >>= 1; va += 8; idx++;
                     } while (decExp > 0);
                 }
-                if (decExp < 0) {                                // 0x4729b3
+                if (decExp < 0) {
                     let va = 0x4a0abc + 8 * idx;
                     do {
                         while (-sh >= decExp) { value = crtMulD(ro_f64(va), value); decExp += sh; } // errno only on 0
@@ -1167,59 +1167,59 @@ function crtStrtod(s) {
             }
         }
     }
-    return isNeg ? neg(fromDouble(value)) : fromDouble(value); // 0x472a58..0x472a67: fld qword value; fchs if neg
+    return isNeg ? neg(fromDouble(value)) : fromDouble(value); // fld qword value; fchs if neg
 }
 
 // scanf float hook sub_46d4e8(state): returns 1 (converted) or 0.
 function crtScanFloat(st) {
-    if (st.width > 0x41) st.width = 0x41;                     // 0x46d500
+    if (st.width > 0x41) st.width = 0x41;
     const buf = [];
     let valid = 0, state = 10, hexf = 0, nanp = 0;
-    const accept = () => {                                    // 0x46d717
+    const accept = () => {
         buf.push(st.ch & 0xff);
         st.nread++;
         st.ch = st.getc();
         const old = st.width; st.width = (st.width - 1) | 0;
-        return old > 0;                                       // dec; inc; jg
+        return old > 0;
     };
     const w0 = st.width; st.width = (st.width - 1) | 0;
-    let go = w0 > 0;                                          // 0x46d51a
+    let go = w0 > 0;
     while (go) {
         switch (state) {
-            case 10:                                          // 0x46d586
+            case 10:
                 if (st.ch === 0x2b || st.ch === 0x2d) { state = 0; go = accept(); continue; }
                 // falls into state 0
-            case 0:                                           // 0x46d59b
+            case 0:
                 if (st.ch === 0x30) { state = 9; valid = 1; go = accept(); continue; }
                 if (st.ch === 0x6e || st.ch === 0x4e) { nanp = 0x49fa1c; state = 11; go = accept(); continue; }
                 if (st.ch === 0x69 || st.ch === 0x49) { nanp = 0x49fa20; state = 11; go = accept(); continue; }
                 state = 1; continue;
-            case 9:                                           // 0x46d673
+            case 9:
                 state = 1;
                 if (st.ch === 0x58) { hexf++; valid = 0; go = accept(); continue; }
                 // falls into state 1
-            case 1: case 3: case 7:                           // 0x46d68e
+            case 1: case 3: case 7:
                 if ((crtCtype(st.ch) & 4) || (hexf && (crtCtype(st.ch) & 0x80))) { valid = 1; go = accept(); continue; }
                 state++; continue;
-            case 2:                                           // 0x46d6bc
+            case 2:
                 if (st.ch === 0x2e) { state++; go = accept(); continue; }
                 // falls into state 4
-            case 4:                                           // 0x46d6c1
+            case 4:
                 if (st.ch === 0x45 || st.ch === 0x65 || (hexf && (st.ch === 0x50 || st.ch === 0x70))) {
                     state = 5; hexf = 0; go = accept(); continue;
                 }
-                if (hexf) return 0;                           // 0x46d6f6
+                if (hexf) return 0;
                 go = false; continue;
-            case 5:                                           // 0x46d6fb
+            case 5:
                 state++;
                 if (st.ch === 0x2d || st.ch === 0x2b) { go = accept(); continue; }
                 // falls into state 6
-            case 6:                                           // 0x46d707
+            case 6:
                 if (!(crtCtype(st.ch) & 4)) return 0;
                 state++; go = accept(); continue;
             case 8:
                 go = false; continue;
-            case 11: {                                        // 0x46d61f
+            case 11: {
                 const want = ro_i8(nanp);
                 if ((crtCtype(st.ch) & 3) && tolower(st.ch) === want) { nanp++; go = accept(); continue; }
                 const patCh = ro_u8(nanp);
@@ -1227,10 +1227,10 @@ function crtScanFloat(st) {
                 go = false; continue;
             }
             default:
-                go = accept(); continue;                      // 0x46d612: ja 0x46d717
+                go = accept(); continue;
         }
     }
-    buf.push(0);                                              // 0x46d528
+    buf.push(0);
     if (!valid) return 0;
     if (!(st.flags & 2)) {
         st.nassigned++;
@@ -1251,13 +1251,13 @@ function crtScanset(st) {
     let prev = c;                                             // [0x11a]
     let first = (c === 0x2d) ? 1 : 0;                         // [0x14]: a leading '-' is literal
     tbl.fill(member ^ 1);                                     // memset(table, member ^ 1, 0x100)
-    for (;;) {                                                // 0x46ac98
+    for (;;) {
         if (c === 0x2d && !first) {                           // range "x-y"
             lo = prev;
             c = cbyte(st.F, st.fi++); hi = c;
             if (c === 0x5d) break;                            // "x-]": the '-' is dropped
         }
-        prev = c;                                             // 0x46acd4
+        prev = c;
         tbl[c] = member;
         const sl = (lo << 24) >> 24, sh = (hi << 24) >> 24;   // signed byte compares
         let i = (sl < sh) ? sl : sh;
@@ -1265,7 +1265,7 @@ function crtScanset(st) {
         // UNVERIFIED: a range ending at 0x7f never terminates in the original (signed byte wrap).
         if (top === 0x7f) throw new Error('crt _doscan: %[ range ending at 0x7f never terminates');
         while (top >= i) { tbl[i & 0xff] = member; i = ((i + 1) << 24) >> 24; } // also table[0] on pass 1
-        c = cbyte(st.F, st.fi++);                             // 0x46ad75
+        c = cbyte(st.F, st.fi++);
         lo = c; hi = c; first = 0;
         if (c === 0x5d) break;
     }
@@ -1298,43 +1298,43 @@ function crtDoscan(ungetc, getc, fmt, args) {
     const st = { F: crtB(fmt), fi: 0, nread: 0, nassigned: 0, width: 0, flags: 0, ch: 0x20,
                  dst: 0, dstB: 0, getc };
     let ai = 0;
-    const eofRet = () => (st.nassigned ? st.nassigned : -1);  // 0x46a799
+    const eofRet = () => (st.nassigned ? st.nassigned : -1);
     const isWs = (b) => b === 0x20 || b === 0x09 || b === 0x0a;
-    for (;;) {                                                // 0x46a459
+    for (;;) {
         let fc = cbyte(st.F, st.fi++);
-        if (fc === 0) return st.nassigned;                    // 0x46abf8
-        if (st.ch !== -1) {                                   // 0x46a46f
+        if (fc === 0) return st.nassigned;
+        if (st.ch !== -1) {
             st.nread++;
             st.ch = getc();
-            if (st.ch === -1) return eofRet();                // 0x46a489
-            while (isWs(fc)) {                                // 0x46ab97: whitespace directive
+            if (st.ch === -1) return eofRet();
+            while (isWs(fc)) {                                // whitespace directive
                 do { fc = cbyte(st.F, st.fi++); } while (isWs(fc));
                 while (crtCtype(st.ch) & 8) { st.nread++; st.ch = getc(); }
-                if (fc === 0) { ungetc(st.ch); return st.nassigned; } // 0x46abe9
+                if (fc === 0) { ungetc(st.ch); return st.nassigned; }
                 if (st.ch === -1) return eofRet();            // back at 0x46a489
             }
         }
-        if (fc !== 0x25) {                                    // 0x46a835: literal byte
+        if (fc !== 0x25) {                                    // literal byte
             if (fc === st.ch) continue;
             ungetc(st.ch); return st.nassigned;
         }
         st.flags = 0;
         fc = cbyte(st.F, st.fi++);
         if (fc === 0x2a) { st.flags |= 2; fc = cbyte(st.F, st.fi++); }
-        if (crtCtype(fc) & 4) {                               // 0x46a4f4: explicit width
+        if (crtCtype(fc) & 4) {                               // explicit width
             st.width = 0;
             while (crtCtype(fc) & 4) { st.width = (Math.imul(st.width, 10) + fc - 0x30) | 0; fc = cbyte(st.F, st.fi++); }
-            if (st.width === 0) { ungetc(st.ch); return st.nassigned; } // 0x46a540
+            if (st.width === 0) { ungetc(st.ch); return st.nassigned; }
         } else st.width = 0x7fff;
         if (fc === 0x68) { st.flags |= 4; fc = cbyte(st.F, st.fi++); }
         else if (fc === 0x6c) {
             st.flags |= 8; fc = cbyte(st.F, st.fi++);
             if (fc === 0x6c) { st.flags = (st.flags & ~8) | 0x20; fc = cbyte(st.F, st.fi++); }
         } else if (fc === 0x4c) { st.flags |= 0x10; fc = cbyte(st.F, st.fi++); }
-        if (fc !== 0x25 && !(st.flags & 2)) {                 // 0x46a5bd: fetch the destination
+        if (fc !== 0x25 && !(st.flags & 2)) {                 // fetch the destination
             st.dst = args[ai++];
         }
-        if (fc !== 0x5b && fc !== 0x63 && fc !== 0x6e) {      // 0x46a5dd: skip input whitespace
+        if (fc !== 0x5b && fc !== 0x63 && fc !== 0x6e) {      // skip input whitespace
             while (crtCtype(st.ch) & 8) { st.nread++; st.ch = getc(); }
         }
         let base = 0;
@@ -1349,7 +1349,7 @@ function crtDoscan(ungetc, getc, fmt, args) {
                 if (st.ch === 0x62 || st.ch === 0x42) { base = 2; st.nread++; st.ch = getc(); }
                 else if (st.ch === 0x78 || st.ch === 0x58) { base = 16; st.nread++; st.ch = getc(); }
                 else {
-                    if (!(st.ch > 0x30 && st.ch < 0x39)) { st.nread--; ungetc(st.ch); st.ch = 0x30; } // 0x46a85c
+                    if (!(st.ch > 0x30 && st.ch < 0x39)) { st.nread--; ungetc(st.ch); st.ch = 0x30; }
                     base = 8;
                 }
             } else base = 10;
@@ -1357,11 +1357,11 @@ function crtDoscan(ungetc, getc, fmt, args) {
         else if (fc === 0x6f) { sign(); base = 8; }
         else if (fc === 0x64 || fc === 0x75) { sign(); base = 10; }
         else if (fc === 0x78 || fc === 0x70 || fc === 0x58) { sign(); base = 16; }
-        if (base) {                                           // 0x46a744: integer core
+        if (base) {                                           // integer core
             let acc = 0n, digits = 0, first = 1;
             let old = st.width; st.width = (st.width - 1) | 0;
             if (old !== 0) {
-                for (;;) {                                    // 0x46a776
+                for (;;) {
                     if (crtCtype(st.ch) & 0x80) {
                         first = 0;
                         const c = st.ch;
@@ -1375,11 +1375,11 @@ function crtDoscan(ungetc, getc, fmt, args) {
                         continue;
                     }
                     if (!first) break;
-                    if (st.ch === -1) return eofRet();        // 0x46a78e
+                    if (st.ch === -1) return eofRet();
                     ungetc(st.ch); return st.nassigned;
                 }
             }
-            st.nread--; ungetc(st.ch);                        // 0x46a7aa
+            st.nread--; ungetc(st.ch);
             if (!digits) { if (st.ch !== -1) continue; return eofRet(); }
             if (st.flags & 2) continue;
             if (!(st.flags & 1)) acc = (-acc) & 0xffffffffffffffffn; // negate unless '-' seen
@@ -1410,7 +1410,7 @@ function crtDoscan(ungetc, getc, fmt, args) {
                 if (st.ch === -1) break;
             }
             if (!(st.flags & 2)) crtWr(st.dstB, k, 0);
-            st.nread--; ungetc(st.ch);                        // 0x46a9ee
+            st.nread--; ungetc(st.ch);
             continue;
         }
         if (fc === 0x63) {                                    // 'c' 0x46ab14
@@ -1420,7 +1420,7 @@ function crtDoscan(ungetc, getc, fmt, args) {
             for (;;) {
                 const old = st.width; st.width = (st.width - 1) | 0;
                 if (old === 0) break;
-                if (st.ch === -1) return st.nassigned;        // 0x46ab39: plain return
+                if (st.ch === -1) return st.nassigned;        // plain return
                 got = 1;
                 if (!(st.flags & 2)) crtWr(st.dstB, k++, st.ch);
                 if (st.width !== 0) { st.nread++; st.ch = getc(); }
@@ -1431,11 +1431,11 @@ function crtDoscan(ungetc, getc, fmt, args) {
         }
         if (fc === 0x65 || fc === 0x45 || fc === 0x66 || fc === 0x67 || fc === 0x47 || fc === 0x5b) {
             const ok = (fc === 0x5b) ? crtScanset(st) : crtScanFloat(st);
-            if (!ok) {                                        // 0x46a78e
+            if (!ok) {
                 if (st.ch === -1) return eofRet();
                 ungetc(st.ch); return st.nassigned;
             }
-            st.nread--; ungetc(st.ch);                        // 0x46a9ee
+            st.nread--; ungetc(st.ch);
             continue;
         }
         if (fc === 0x6e) {                                    // 'n' 0x46aa4c
@@ -1448,7 +1448,7 @@ function crtDoscan(ungetc, getc, fmt, args) {
             if (fc === st.ch) continue;
             ungetc(st.ch); return st.nassigned;
         }
-        if (fc === 0) return st.nassigned;                    // 0x46a6b4
+        if (fc === 0) return st.nassigned;
         ungetc(st.ch); return st.nassigned;                   // unknown conversion 0x46abe9
     }
 }
@@ -1463,7 +1463,7 @@ export function sscanf(str, format, ...args) {
         const c = cbyte(b, pos);
         if (c === 0) return -1;
         pos++;
-        return (c << 24) >> 24;                               // MOVSX (signed byte, §3.3)
+        return (c << 24) >> 24;
     };
     const ungetc = (c) => {
         if (c === -1) return;
@@ -1508,8 +1508,8 @@ function crtNotifyPersist(fd) {
     if (h !== 0 && h.con === -1 && (h.access & 2)) crtPersistHook(h.key);
 }
 
-const CRT_FD_HANDLE = new Array(60).fill(0);                  // 0x49fb48: per-fd handle, 0 = closed
-const CRT_FD_FLAGS = new Uint8Array(60);                      // 0x49fb0c: 18 18 18 00 ...
+const CRT_FD_HANDLE = new Array(60).fill(0);                  // per-fd handle, 0 = closed
+const CRT_FD_FLAGS = new Uint8Array(60);                      // 18 18 18 00 ...
 CRT_FD_FLAGS[0] = 0x18; CRT_FD_FLAGS[1] = 0x18; CRT_FD_FLAGS[2] = 0x18;
 // UNVERIFIED: fds 0..2 hold GetStdHandle(-10/-11/-12) (0x46e178). Capone.EXE is a GUI-subsystem image
 // (PE optional header Subsystem = 2), so whether these are NULL or inherited handles is host-dependent;
@@ -1527,7 +1527,7 @@ function crtFileKey(name) {
 
 // sopen (sub_46e1bc)(name, oflag, shflag): returns fd or -1.
 function crtOpenLow(name, oflag, shflag) {
-    oflag = (oflag & 0xff8f) | (shflag & 0x70);               // 0x46e1c5..0x46e1d8
+    oflag = (oflag & 0xff8f) | (shflag & 0x70);
     const access = (oflag & 2) ? 3 : ((oflag & 1) ? 2 : 1);  // GENERIC_READ=1 / GENERIC_WRITE=2 bits
     const shm = oflag & 0xf0;
     let share;
@@ -1539,10 +1539,10 @@ function crtOpenLow(name, oflag, shflag) {
     // Unreachable from the game: fopen passes 0x40 (0x46e1a8) and the three _fsopen callers pass 0x20
     // (0x404d08) / 0x10 (0x40538a, 0x4053b7).
     else throw new Error('crt open: share mode 0x' + shm.toString(16) + ' leaves dwShareMode unset');
-    let disp;                                                 // 0x46e263..0x46e2a0
+    let disp;
     if (oflag & 0x100) disp = (oflag & 0x400) ? 1 : ((oflag & 0x200) ? 2 : 4);
     else disp = (oflag & 0x200) ? 5 : 3;
-    let fd = 3;                                               // 0x46e2c0
+    let fd = 3;
     while (fd < 0x3c && CRT_FD_HANDLE[fd] !== 0) fd++;
     if (fd === 0x3c) return -1;                               // errno 24
     if (name === 0) return -1;                                // CreateFileA(NULL) fails
@@ -1572,7 +1572,7 @@ function crtReadLow(fd, buf, off, n) {
     const h = CRT_FD_HANDLE[fd];
     if (h === 0) return -1;                                   // ReadFile(NULL) fails
     if (h.con !== -1) throw new Error('crt read: console input is not modelled');
-    if (CRT_FD_FLAGS[fd] & 0x10) return crtReadText(fd, h, buf, off, n); // 0x46efe6: text fd -> 0x46f02b
+    if (CRT_FD_FLAGS[fd] & 0x10) return crtReadText(fd, h, buf, off, n); // text fd -> 0x46f02b
     if (!(h.access & 1)) return -1;                           // ERROR_ACCESS_DENIED
     const data = CRT_FILES[h.key];
     const avail = data.length - h.pos;
@@ -1596,10 +1596,10 @@ function crtWriteLow(fd, buf, off, n) {
         }
         return n;
     }
-    if (CRT_FD_FLAGS[fd] & 0x10) return crtWriteText(fd, h, buf, off, n); // 0x46ecd6/0x46ed6c: text fd -> 0x46ed79
+    if (CRT_FD_FLAGS[fd] & 0x10) return crtWriteText(fd, h, buf, off, n); // text fd -> 0x46ed79
     if (!(h.access & 2)) return -1;
     let data = CRT_FILES[h.key];
-    if (CRT_FD_FLAGS[fd] & 4) h.pos = data.length;            // 0x46ed47: append -> seek end
+    if (CRT_FD_FLAGS[fd] & 4) h.pos = data.length;            // append -> seek end
     const end = h.pos + n;
     if (end > data.length) { const g = new Uint8Array(end); g.set(data); data = g; CRT_FILES[h.key] = data; }
     for (let i = 0; i < n; i++) data[h.pos + i] = buf[off + i];
@@ -1644,32 +1644,32 @@ function crtHandleSeek(h, dist, method) {
 // _read text path (0x46f02b..0x46f1bb)(fd, buf, off, n): reads, stops at ^Z (0x1a), drops the CR of every
 // CR LF pair (block compaction), refills the gap while not at EOF. Returns the byte count or -1.
 function crtReadText(fd, h, buf, off, n) {
-    CRT_FD_FLAGS[fd] &= ~1;                                   // 0x46f030: and byte [fd], -2 (clear fd EOF)
-    let chunkStart = off;                                            // 0x46f02d: edi = buf
+    CRT_FD_FLAGS[fd] &= ~1;                                   // clear fd EOF
+    let chunkStart = off;
     let count = n;
     for (;;) {
-        let dataEnd = chunkStart;                                        // 0x46f03a: mov edx, edi
-        const r = crtHandleRead(h, buf, dataEnd, count);            // 0x46f03c..0x46f04d: ReadFile(handle, edx, ecx, &read)
+        let dataEnd = chunkStart;
+        const r = crtHandleRead(h, buf, dataEnd, count);            // ReadFile(handle, edx, ecx, &read)
         if (r < 0) return -1;                                 // 0x46f056 -> 0x46f109: errno 9, -1
-        dataEnd += r;                                             // 0x46f05f: add edx, eax
-        if (r !== count) { CRT_FD_FLAGS[fd] |= 1; count = r; }    // 0x46f061..0x46f06c: short read -> fd EOF
+        dataEnd += r;
+        if (r !== count) { CRT_FD_FLAGS[fd] |= 1; count = r; }    // short read -> fd EOF
         if (count === 0) return chunkStart - off;                      // 0x46f06e -> 0x46f1b0
-        let z = -1;                                           // 0x46f076..0x46f07b: repne scasb for 0x1a
+        let z = -1;                                           // repne scasb for 0x1a
         for (let i = chunkStart; i < chunkStart + count; i++) if (buf[i] === 0x1a) { z = i; break; }
-        if (z >= 0) {                                         // 0x46f0d8: dec edi (edi = the ^Z)
-            if (!(CRT_FD_FLAGS[fd] & 8)) {                    // 0x46f0d9: not a device
-                // 0x46f0e2..0x46f0f9: SetFilePointer(handle, edx - edi, NULL, FILE_CURRENT) — (sic) a positive
+        if (z >= 0) {
+            if (!(CRT_FD_FLAGS[fd] & 8)) {                    // not a device
+                // SetFilePointer(handle, edx - edi, NULL, FILE_CURRENT); (sic) a positive
                 // distance (bytes from the ^Z to the end of the read); failure test is cmp ax, 0xffff.
                 const np = crtHandleSeek(h, dataEnd - z, 1);
-                if ((np & 0xffff) === 0xffff) return -1;      // 0x46f109: errno 9, -1
+                if ((np & 0xffff) === 0xffff) return -1;      // errno 9, -1
             }
-            CRT_FD_FLAGS[fd] |= 1;                            // 0x46f0fb: fd EOF
-            dataEnd = z;                                          // 0x46f102: data ends at the ^Z
+            CRT_FD_FLAGS[fd] |= 1;                            // fd EOF
+            dataEnd = z;                                          // data ends at the ^Z
         }
-        // 0x46f07d: pop edi (chunk start); CR LF compaction. p = scan pointer (edi), esi = source of the next
+        // CR LF compaction. p = scan pointer (edi), esi = source of the next
         // block (0 = no CR LF pair seen yet), dest = [ebp-0x4] = compaction write pointer.
         let p = chunkStart, blockSrc = 0, dest = 0;
-        // 0x46f084..0x46f086: repne scasb with ecx = 0 (data empty after a leading ^Z) leaves ZF = 1 from
+        // repne scasb with ecx = 0 (data empty after a leading ^Z) leaves ZF = 1 from
         // xor esi, esi, i.e. "found" with edi unchanged.
         let state = (dataEnd === p) ? 0x46f08e : 0x46f086;
         scan: for (;;) {
@@ -1677,52 +1677,52 @@ function crtReadText(fd, h, buf, off, n) {
                 case 0x46f086: {                              // repne scasb for 0x0d (first pair not yet seen)
                     let q = p;
                     while (q < dataEnd && buf[q] !== 0x0d) q++;
-                    if (q >= dataEnd) return dataEnd - off;           // 0x46f088: jne 0x46f1b0 (edi = end)
+                    if (q >= dataEnd) return dataEnd - off;
                     p = q + 1;
                     state = 0x46f08e; continue;
                 }
                 case 0x46f08e:
-                    if (p >= dataEnd) { state = 0x46f11d; continue; } // 0x46f08e: CR is the last byte
-                    if (buf[p] !== 0x0a) { state = 0x46f086; continue; } // 0x46f096
-                    blockSrc = p;                                  // 0x46f09b: esi = the LF
-                    dest = p - 1;                             // 0x46f09d..0x46f0a0: dest = the CR
+                    if (p >= dataEnd) { state = 0x46f11d; continue; } // CR is the last byte
+                    if (buf[p] !== 0x0a) { state = 0x46f086; continue; }
+                    blockSrc = p;
+                    dest = p - 1;                             // dest = the CR
                     state = 0x46f0a3; continue;
                 case 0x46f0a3: {                              // repne scasb for 0x0d (compacting)
                     let q = p;
                     while (q < dataEnd && buf[q] !== 0x0d) q++;
-                    if (q >= dataEnd) { p = dataEnd; state = 0x46f17a; continue; } // 0x46f0ab
+                    if (q >= dataEnd) { p = dataEnd; state = 0x46f17a; continue; }
                     p = q + 1;
-                    if (p >= dataEnd) { state = 0x46f11d; continue; } // 0x46f0b1
+                    if (p >= dataEnd) { state = 0x46f11d; continue; }
                     if (buf[p] !== 0x0a) { state = 0x46f0a3; continue; } // 0x46f0b5 (scan resumes at p)
-                    const len = p - 1 - blockSrc;                  // 0x46f0ba..0x46f0bd: bytes up to the CR
-                    buf.copyWithin(dest, blockSrc, blockSrc + len);     // 0x46f0c4..0x46f0ce: rep movsd / movsb (dest < src)
-                    dest += len;                              // 0x46f0d0
-                    blockSrc += len + 1;                           // 0x46f0d5: inc esi (skip the CR; next block = the LF)
+                    const len = p - 1 - blockSrc;                  // bytes up to the CR
+                    buf.copyWithin(dest, blockSrc, blockSrc + len);     // rep movsd / movsb (dest < src)
+                    dest += len;
+                    blockSrc += len + 1;                           // skip the CR; next block = the LF
                     state = 0x46f0a3; continue;               // 0x46f0d6 (edi = the LF)
                 }
                 case 0x46f11d: {                              // CR at the end of the data
-                    if (CRT_FD_FLAGS[fd] & 1) { state = 0x46f17a; continue; } // 0x46f11d: at EOF, keep the CR
-                    // 0x46f126..0x46f13d: dec edx; ReadFile(handle, edx, 1, &read) — reads over the CR
+                    if (CRT_FD_FLAGS[fd] & 1) { state = 0x46f17a; continue; } // at EOF, keep the CR
+                    // ReadFile(handle, edx, 1, &read); reads over the CR
                     const r1 = crtHandleRead(h, buf, dataEnd - 1, 1);
                     if (r1 < 0) return -1;                    // 0x46f146 -> errno 9, -1
-                    if (r1 === 0) { CRT_FD_FLAGS[fd] |= 1; state = 0x46f17a; continue; } // 0x46f173
-                    if (buf[p - 1] === 0x0a) { state = 0x46f17a; continue; } // 0x46f14f: CR LF across reads
-                    buf[p - 1] = 0x0d;                        // 0x46f155: put the CR back
-                    const np = crtHandleSeek(h, -1, 1);       // 0x46f159..0x46f166: SetFilePointer(-1, FILE_CURRENT)
-                    if ((np & 0xffff) === 0xffff) return -1;  // 0x46f16b: cmp ax, 0xffff -> errno 9
+                    if (r1 === 0) { CRT_FD_FLAGS[fd] |= 1; state = 0x46f17a; continue; }
+                    if (buf[p - 1] === 0x0a) { state = 0x46f17a; continue; } // CR LF across reads
+                    buf[p - 1] = 0x0d;                        // put the CR back
+                    const np = crtHandleSeek(h, -1, 1);       // SetFilePointer(-1, FILE_CURRENT)
+                    if ((np & 0xffff) === 0xffff) return -1;  // cmp ax, 0xffff -> errno 9
                     state = 0x46f17a; continue;
                 }
                 case 0x46f17a: {
-                    if (blockSrc === 0) return p - off;            // 0x46f17a: no pair -> eax = edi - buf
-                    const len = p - blockSrc;                      // 0x46f17f..0x46f192: move the tail block
+                    if (blockSrc === 0) return p - off;            // no pair -> eax = edi - buf
+                    const len = p - blockSrc;                      // move the tail block
                     buf.copyWithin(dest, blockSrc, p);
                     const srcEnd = blockSrc + len;                 // esi after rep movs
                     dest += len;                              // edi after rep movs
-                    if (CRT_FD_FLAGS[fd] & 8) return dest - off; // 0x46f194: device
-                    const gap = srcEnd - dest;                // 0x46f19d..0x46f19f: bytes removed
-                    if (gap === 0) return dest - off;         // 0x46f1a1
-                    if (CRT_FD_FLAGS[fd] & 1) return dest - off; // 0x46f1a3: at EOF
-                    chunkStart = dest; count = gap;                    // 0x46f1aa: je 0x46f03a (refill the gap)
+                    if (CRT_FD_FLAGS[fd] & 8) return dest - off; // device
+                    const gap = srcEnd - dest;                // bytes removed
+                    if (gap === 0) return dest - off;
+                    if (CRT_FD_FLAGS[fd] & 1) return dest - off; // at EOF
+                    chunkStart = dest; count = gap;                    // refill the gap
                     break scan;
                 }
                 default:
@@ -1735,85 +1735,85 @@ function crtReadText(fd, h, buf, off, n) {
 // _write text path (0x46ed47..0x46eee9)(fd, buf, off, n): append seek, then LF -> CR LF through a
 // GlobalAlloc temp buffer (n + LF count + 4) & ~3. Returns n, the source bytes written, or -1.
 function crtWriteText(fd, h, buf, off, n) {
-    if (CRT_FD_FLAGS[fd] & 4) {                               // 0x46ed47: append
-        const np = crtHandleSeek(h, 0, 2);                    // 0x46ed50..0x46ed5f: SetFilePointer(0, FILE_END)
-        if ((np & 0xffff) === 0xffff) return -1;              // 0x46ed66: cmp ax, 0xffff -> errno 9, -1
+    if (CRT_FD_FLAGS[fd] & 4) {                               // append
+        const np = crtHandleSeek(h, 0, 2);                    // SetFilePointer(0, FILE_END)
+        if ((np & 0xffff) === 0xffff) return -1;              // cmp ax, 0xffff -> errno 9, -1
     }
-    let lf = 0;                                               // 0x46ed7c..0x46ed8c: count LFs (repne scasb)
+    let lf = 0;                                               // count LFs (repne scasb)
     for (let i = 0; i < n; i++) if (buf[off + i] === 0x0a) lf++;
     if (lf === 0) {                                           // 0x46ed8f -> 0x46ecdf: direct WriteFile
         const w = crtHandleWrite(h, buf, off, n);
-        if (w < 0) return -1;                                 // 0x46ed0e: errno 9, -1
+        if (w < 0) return -1;                                 // errno 9, -1
         if (w === 0) return -1;                               // 0x46ed15 -> 0x46ed36: errno 0x1c, -1
         return w;
     }
     let size = n + lf;                                        // 0x46ed9c..0x46eda5 (jb -> errno 9)
     if (size > 0xffffffff) return -1;
-    size += 4;                                                // 0x46eda7..0x46edaa
+    size += 4;
     if (size > 0xffffffff) return -1;
-    size = size & ~3;                                         // 0x46edb0
-    const tmp = new Uint8Array(size);                         // 0x46edb3..0x46edb7: GlobalAlloc(0, size)
-    const limit = size - 1;                                   // 0x46edcd..0x46edd0: [ebp-8] = tmp + size - 1
-    let srcPos = off;                                            // 0x46edd3
-    let remaining = n;                                              // 0x46edd6
-    let last = 0;                                             // 0x46edd9: [ebp-0x14]
+    size = size & ~3;
+    const tmp = new Uint8Array(size);                         // GlobalAlloc(0, size)
+    const limit = size - 1;
+    let srcPos = off;
+    let remaining = n;
+    let last = 0;                                             // [ebp-0x14]
     let outPos = 0;                                              // tmp cursor (index into tmp)
     for (;;) {
-        let chunkEnd = outPos;                                        // 0x46eddd
-        let k = 0, found = false;                             // 0x46eddf..0x46ede3: repne scasb for LF
+        let chunkEnd = outPos;
+        let k = 0, found = false;                             // repne scasb for LF
         while (k < remaining) { const c = buf[srcPos + k]; k++; if (c === 0x0a) { found = true; break; } }
-        if (!found) last = 1;                                 // 0x46ee1c
-        let rem = remaining - k;                                    // 0x46ede7: [ebp-0x4]
-        const len = k;                                        // 0x46edea..0x46edec: chunk incl. its LF
-        outPos = chunkEnd;                                            // 0x46edee
-        chunkEnd += len;                                           // 0x46edf0
+        if (!found) last = 1;
+        let rem = remaining - k;                                    // [ebp-0x4]
+        const len = k;                                        // chunk incl. its LF
+        outPos = chunkEnd;
+        chunkEnd += len;
         if (chunkEnd > limit) {                                    // 0x46edf2 -> 0x46ee22: does not fit
             const c2 = limit - outPos;
-            if (c2 > 0) {                                     // 0x46ee27: jbe skips the copy
+            if (c2 > 0) {                                     // jbe skips the copy
                 for (let i = 0; i < c2; i++) tmp[outPos + i] = buf[srcPos + i];
                 srcPos += c2; outPos += c2;
             }
-            rem += chunkEnd - outPos;                                 // 0x46ee37..0x46ee39
+            rem += chunkEnd - outPos;
         } else if (last === 1) {                              // 0x46edf7 -> 0x46ee29: final chunk, no LF
             for (let i = 0; i < len; i++) tmp[outPos + i] = buf[srcPos + i];
             srcPos += len; outPos += len;
             rem += chunkEnd - outPos;                                 // 0x46ee37..0x46ee39 (adds 0)
         } else {
-            for (let i = 0; i < len; i++) tmp[outPos + i] = buf[srcPos + i]; // 0x46edfd..0x46ee09
+            for (let i = 0; i < len; i++) tmp[outPos + i] = buf[srcPos + i];
             srcPos += len; outPos += len;
-            tmp[outPos - 1] = 0x0d; tmp[outPos] = 0x0a;             // 0x46ee0b: mov word [edi-1], 0x0a0d
-            outPos++;                                            // 0x46ee12
-            remaining = rem;                                        // 0x46ee13
-            if (remaining !== 0) continue;                          // 0x46ee18: jne 0x46eddd
+            tmp[outPos - 1] = 0x0d; tmp[outPos] = 0x0a;
+            outPos++;
+            remaining = rem;
+            if (remaining !== 0) continue;
         }
-        // 0x46ee3c..0x46ee67: WriteFile(handle, tmp, edi - tmp, &written)
+        // WriteFile(handle, tmp, edi - tmp, &written)
         const cnt = outPos;
         const w = crtHandleWrite(h, tmp, 0, cnt);
         if (w < 0) return -1;                                 // 0x46ee70 -> 0x46eec5: errno 9, -1 (GlobalFree)
-        const unw = cnt - w;                                  // 0x46ee75: sub ecx, eax
+        const unw = cnt - w;
         if (unw === 0) {
             if (rem === 0) return n;                          // 0x46ee7e -> 0x46eed6: eax = n (GlobalFree)
-            outPos = 0; remaining = rem;                               // 0x46ee80..0x46ee83: jmp 0x46eddd
+            outPos = 0; remaining = rem;
             continue;
         }
-        // 0x46ee96..0x46eeb7: partial write — count the LFs after the first unwritten byte (dec dx, 16 bit),
+        // partial write; count the LFs after the first unwritten byte (dec dx, 16 bit),
         // eax = n - [ebp-4] - edx; 0 -> errno 0x1c, -1. (The host store never writes partially.)
-        let edxv = unw;                                       // 0x46ee9e: mov edx, ecx
-        let c = unw - 1, q = w + 1, zf = 0;                   // 0x46ee98..0x46eea0
+        let edxv = unw;
+        let c = unw - 1, q = w + 1, zf = 0;
         if (c !== 0) {
             for (;;) {
-                if (c > 0) {                                  // repne scasb (ecx = 0: no-op, ZF unchanged)
+                if (c > 0) {
                     zf = 0;
                     while (c > 0) { const b = tmp[q]; q++; c--; if (b === 0x0a) { zf = 1; break; } }
                 }
-                if (!zf) break;                               // 0x46eea7: jne 0x46eead
-                const lo = ((edxv & 0xffff) - 1) & 0xffff;    // 0x46eea9: dec dx (sets ZF)
+                if (!zf) break;
+                const lo = ((edxv & 0xffff) - 1) & 0xffff;
                 edxv = ((edxv & 0xffff0000) | lo) >>> 0;
                 zf = (lo === 0) ? 1 : 0;
             }
         }
-        const result = (n - rem - edxv) | 0;                     // 0x46eeaf..0x46eeb5
-        if (result === 0) return -1;                             // 0x46eeb9: errno 0x1c, -1
+        const result = (n - rem - edxv) | 0;
+        if (result === 0) return -1;                             // errno 0x1c, -1
         return result;
     }
 }
@@ -1896,7 +1896,7 @@ function crtFlushLineBuffered() {
 // _filbuf (sub_46e0b0)(fp): 0 = buffer refilled, -1 = EOF/error
 function crtFilbuf(fp) {
     if (fp.field_0xc & 0x80) { fp.field_0xc &= ~2; fp.field_0xc |= 1; }
-    if ((fp.field_0xc & 0x31) !== 1) { fp.field_0x4 = 0; return -1; } // 0x46e136
+    if ((fp.field_0xc & 0x31) !== 1) { fp.field_0x4 = 0; return -1; }
     if (!fp.field_0x8) {
         let mode = fp.field_0xc & 0x44;
         if (mode & 4) crtSetvbuf(fp, 0, 4, 1);
@@ -1905,7 +1905,7 @@ function crtFilbuf(fp) {
             if (crtSetvbuf(fp, 0, mode, 0x4000) !== 0) crtSetvbuf(fp, 0, 4, 1);
         }
     }
-    if (fp.field_0xc & 0x44) crtFlushLineBuffered();          // 0x46e0f7
+    if (fp.field_0xc & 0x44) crtFlushLineBuffered();
     fp.field_0x0 = 0;
     const n = crtReadLow(fp.field_0x10, fp.field_0x8, 0, fp.field_0x18);
     fp.field_0x4 = n;
@@ -1918,10 +1918,10 @@ function crtFilbuf(fp) {
 
 // _fgetc_nolock (sub_46cfaa)(fp)
 function crtGetcNolock(fp) {
-    if (!fp) return -1;                                       // 0x46cfae
+    if (!fp) return -1;
     for (;;) {
         fp.field_0x4 = (fp.field_0x4 - 1) | 0;
-        if (fp.field_0x4 < 0 && fp.field_0x4 === -1) {        // 0x46cfba / 0x46cfd3
+        if (fp.field_0x4 < 0 && fp.field_0x4 === -1) {
             if (crtFilbuf(fp) === 0) continue;
             return -1;
         }
@@ -1949,30 +1949,30 @@ function crtUngetc(c, fp) {
 function crtFlsbuf(c, fp) {
     if (fp.field_0xc & 0x200) { crtLseekLow(fp.field_0x10, 0, 2); fp.field_0xc &= ~0x200; } // append
     if (fp.field_0xc & 0x80) { fp.field_0xc &= ~1; fp.field_0xc |= 2; }
-    if ((fp.field_0xc & 0x32) !== 2) { fp.field_0x4 = 0; return -1; } // 0x46e07c
+    if ((fp.field_0xc & 0x32) !== 2) { fp.field_0x4 = 0; return -1; }
     let unbuffered = (fp.field_0xc & 4) !== 0;
-    if (!unbuffered && !fp.field_0x8) {                       // 0x46dfec
+    if (!unbuffered && !fp.field_0x8) {
         let mode = fp.field_0xc & 0x44;
         if (crtIsatty(fp.field_0x10)) mode = 0x40;
         if (crtSetvbuf(fp, 0, mode, 0x4000) !== 0) { crtSetvbuf(fp, 0, 4, 1); unbuffered = true; }
-    } else if (!unbuffered) {                                 // 0x46e08e: flush the full buffer
+    } else if (!unbuffered) {                                 // flush the full buffer
         const n = fp.field_0x0;
         if (n !== 0 && crtWriteLow(fp.field_0x10, fp.field_0x8, 0, n) !== n) {
             fp.field_0xc |= 0x20; fp.field_0x4 = 0; return -1;
         }
     }
-    if (unbuffered) {                                         // 0x46dfb7: write the byte directly
+    if (unbuffered) {                                         // write the byte directly
         if (crtWriteLow(fp.field_0x10, [c & 0xff], 0, 1) !== 1) { fp.field_0xc |= 0x20; fp.field_0x4 = 0; return -1; }
         fp.field_0x4 = 0;
         return c & 0xff;
     }
-    fp.field_0x0 = 0;                                         // 0x46e049
+    fp.field_0x0 = 0;
     fp.field_0x8[fp.field_0x0++] = c & 0xff;
     fp.field_0x4 = (fp.field_0x18 - 1) | 0;
     return c & 0xff;
 }
 
-function crtPutRaw(c, fp) {                                   // 0x46cf3e
+function crtPutRaw(c, fp) {
     fp.field_0x4 = (fp.field_0x4 - 1) | 0;
     if (fp.field_0x4 < 0) return crtFlsbuf(c, fp);
     fp.field_0x8[fp.field_0x0++] = c;
@@ -1981,7 +1981,7 @@ function crtPutRaw(c, fp) {                                   // 0x46cf3e
 
 // stream putc 0x46cf28(c, fp): text mode writes CR before LF; line-buffered flushes after LF.
 function crtPutc(c, fp) {
-    c = c & 0xff;                                             // movzx eax, byte [esp+4]
+    c = c & 0xff;
     if (!fp) return -1;
     if (c === 0x0a) {
         if (fp.field_0xc & 0x100) crtPutRaw(0x0d, fp);
@@ -1996,8 +1996,8 @@ function crtPutc(c, fp) {
 
 // _openfp (sub_46e6bc) / _fsopen worker (sub_46eaec): shared body. shflag 0x40 for fopen.
 function crtOpenfp(fp, name, mode, shflag, isFs) {
-    if (!name || !fp || cbyte(crtB(name), 0) === 0) return 0; // 0x46e6d8..0x46e6e4
-    if (isFs && shflag === 0) return 0;                       // 0x46eb15
+    if (!name || !fp || cbyte(crtB(name), 0) === 0) return 0;
+    if (isFs && shflag === 0) return 0;
     const m = crtB(mode);
     let mi = 0;
     let fl = 0x100, append = 0;
@@ -2006,7 +2006,7 @@ function crtOpenfp(fp, name, mode, shflag, isFs) {
     else if (c0 === 0x61) { append = 1; fl = 0x302; }         // 'a'
     else if (c0 === 0x77) fl = 0x102;                         // 'w'
     else return 0;
-    for (;;) {                                                // 0x46e6ff: '+' / 'b' only
+    for (;;) {                                                // '+' / 'b' only
         const c = csbyte(m, mi);
         if (c === 0x2b) fl |= 0x80;
         else if (c === 0x62) fl &= ~0x100;
@@ -2014,7 +2014,7 @@ function crtOpenfp(fp, name, mode, shflag, isFs) {
         mi++;
     }
     let fd;
-    const create = (acc) => crtOpenLow(name, acc | 0x8300, shflag); // 0x46e733 / 0x46eb69
+    const create = (acc) => crtOpenLow(name, acc | 0x8300, shflag);
     if (fl & 0x80) {
         if ((fl & 2) && !append) fd = create(2);              // "w+"
         else {
@@ -2073,14 +2073,14 @@ export function fgets(buf, maxLen, fp) {
     if (left > 0) {
         for (;;) {
             const c = crtGetcNolock(fp);
-            if (c === -1) { if (i === 0) return 0; break; }   // 0x46b311
+            if (c === -1) { if (i === 0) return 0; break; }
             crtWr(b, i, c);
             if (c === 0x0a) { i++; break; }
             i++; left--;
             if (left <= 0) break;
         }
     }
-    crtWr(b, i, 0);                                           // 0x46b315
+    crtWr(b, i, 0);
     if (fp.field_0xc & 0x20) return 0;
     return buf;
 }
@@ -2106,7 +2106,7 @@ function crtWrN(b, i, v, got) {
 function crtFread(b, size, n, fp, got) {
     size = size >>> 0;
     const total = Math.imul(size, n) >>> 0;
-    if (total === 0) return 0;                                // 0x46b637
+    if (total === 0) return 0;
     let k = 0;
     if (fp.field_0xc & 0x100) {                               // text: char by char via getc
         for (;;) {
@@ -2127,7 +2127,7 @@ function crtFread(b, size, n, fp, got) {
         else fp.field_0xc |= 0x20;
         return 0;
     }
-    let rem = total;                                          // 0x46b70a: buffered binary
+    let rem = total;                                          // buffered binary
     for (;;) {
         while (fp.field_0x4 === 0) {
             if (crtFilbuf(fp) === -1) return Math.floor(k / size);
@@ -2164,7 +2164,7 @@ export function fwrite(buf, size, n, fp) {
         if (r !== total) { fp.field_0xc |= 0x20; return Math.floor((r >>> 0) / size); }
         return n;
     }
-    let k = 0, rem = total;                                   // 0x46ce8f: buffered binary
+    let k = 0, rem = total;                                   // buffered binary
     while (rem !== 0) {
         if (fp.field_0x4 === 0) {
             if (crtFlsbuf(cbyte(b, k), fp) === -1) return Math.floor(k / size);
@@ -2206,7 +2206,7 @@ export function fseek(fp, offset, whence) {
     else if (kind === 1 || kind === 0x81) {
         if (kind === 0x81) fp.field_0xc &= ~1;
         else if (!(fp.field_0xc & 4) && fp.field_0x8 && whence < 2 && fp.field_0x4 !== 0) {
-            const cnt = fp.field_0x4;                         // 0x46b10a: seek inside the buffer
+            const cnt = fp.field_0x4;                         // seek inside the buffer
             let rel = offset;
             if (whence !== 1) rel = (offset - ((crtLseekLow(fp.field_0x10, 0, 1) - cnt) | 0)) | 0;
             if (!(rel > cnt) && !(fp.field_0x0 < -rel)) {
@@ -2215,10 +2215,10 @@ export function fseek(fp, offset, whence) {
                 return 0;
             }
         }
-        if (whence === 1) offset = (offset - fp.field_0x4) | 0;     // 0x46b158
+        if (whence === 1) offset = (offset - fp.field_0x4) | 0;
         fp.field_0x0 = 0;
-    } else return -1;                                         // 0x46b16a
-    fp.field_0x4 = 0;                                         // 0x46b0b5
+    } else return -1;
+    fp.field_0x4 = 0;
     if (crtLseekLow(fp.field_0x10, offset, whence) === -1) return -1;
     return 0;
 }
@@ -2238,13 +2238,13 @@ export function ftell(fp) {
 // Original: sub_404b90 at 0x404b90
 /** CRT feof: nonzero if the stream's EOF flag is set. */
 export function feof(fp) {
-    return fp.field_0xc & 0x10;                               // 0x404b96..0x404b99
+    return fp.field_0xc & 0x10;
 }
 
 // Original: sub_46ae64 at 0x46ae64
 /** CRT fclose: flushes and closes a stream, then clears its FILE record. */
 export function fclose(fp) {
-    if (!fp) return -1;                                       // 0x46ae70
+    if (!fp) return -1;
     let r = 0;
     if (fp.field_0xc & 0x83) {
         if (!(fp.field_0xc & 4)) r = fflush(fp);
@@ -2275,7 +2275,7 @@ export function crtUint32ToDouble(value) {
 // the EDX:EAX pair is the one JS double produced by sub_46c675. Returns ST0 as an X87.
 /** CRT helper loading the EDX:EAX double onto the x87 stack as an X87 value. */
 export function crtLoadDouble(x) {
-    return fromDouble(x);                                     // 0x469ecf..0x469ed1: push edx; push eax; fld qword [esp]
+    return fromDouble(x);
 }
 
 // Original: sub_46c68a at 0x46c68a
@@ -2291,8 +2291,8 @@ export function crtDoubleToUint32(highDword, lowDword) {
     if (e === 0x7ff00000) return lowDword;                         // classes 2/3/4 -> 0x46c74c
     if (e === 0) return 0;                                    // zero (0x46c748) / denormal (< 1)
     const x = crtBitsDbl(lowDword, highDword);
-    if (x < 1) return 0;                                      // 0x46c72f
-    if ((e >>> 20) - 0x3ff > 0x1f) return (lowDword << 11) >>> 0;  // 0x46c6ec: ja 0x46c74c
+    if (x < 1) return 0;
+    if ((e >>> 20) - 0x3ff > 0x1f) return (lowDword << 11) >>> 0;
     return Math.trunc(x) >>> 0;
 }
 
@@ -2307,7 +2307,7 @@ export function crtFtol(x87Value) {
 
 // Original: sub_469eda at 0x469eda
 // ST0 is an X87 value (§12a; ABI note as sub_469efb). 0x469ee3: fldcw [0x49f36c] (RC = chop);
-// 0x469ee9: fistp word; 0x469eed: movzx. Out of [-32768,32767] / NaN / inf -> 0x8000.
+// 0x469eed: movzx. Out of [-32768,32767] / NaN / inf -> 0x8000.
 /** CRT helper truncating ST0 to a 16-bit word (0x8000 when invalid). */
 export function crtFtoUint16(x87Value) {
     return x87Value.toUint16Trunc();
@@ -2319,7 +2319,7 @@ export function crtFtoUint16(x87Value) {
 // s0 / s1 = low / high dword of the double. Returns ST0 as an X87.
 /** CRT floor: rounds a double (given as two dwords) down, returning an X87 value. */
 export function crtFloor(lowDword, highDword) {
-    // 0x46daa5: fld qword [s0:s1]; 0x46dab5..0x46dabf: RC = down (ah = 4); frndint
+    // 0x46dab5..0x46dabf: RC = down (ah = 4)
     return floorDown(fromDouble(crtBitsDbl(lowDword, highDword)));
 }
 
@@ -2334,17 +2334,17 @@ function crtFpClass(x) {
 
 // sub_469f58: y is an odd integer — y == truncf((float)y) and |fmod(t, 2)| == 1.
 function crtIsOddInt(y) {
-    const f = toFloat32(fromDouble(y));                       // 0x469f66..0x469f6d: fld qword y; fstp dword
+    const f = toFloat32(fromDouble(y));                       // fld qword y
     // sub_46babc(f): rint with RC = chop (0x46bac4 push 0xc00), fstp dword, fld dword (0x46bad7..0x46bae4).
     // The chopped value of a binary32 is itself a binary32, so both roundings are exact.
     const T = fromDouble(Math.trunc(f));
-    const t = toDouble(T);                                    // 0x469f79: fst qword [esp+0xc]
-    let sw = fcomSW(fromDouble(y), T);                        // 0x469f7d..0x469f85: fld qword y; fucompp
-    if ((sw & 0x4400) !== 0x4000) return 0;                   // 0x469f86 / 0x469f88: jne / jp -> 0
+    const t = toDouble(T);
+    let sw = fcomSW(fromDouble(y), T);                        // fld qword y
+    if ((sw & 0x4400) !== 0x4000) return 0;                   // jne / jp -> 0
     // sub_46baec(t, 2.0) = fmod (0x46bd60), ported as the exact JS % (as in wave 1).
     const r = fromDouble(t % 2);
-    sw = fcomSW(fromInt32(1), abs(r));                        // 0x469fa1..0x469fa9: fabs; fld1; fucompp
-    return ((sw & 0x400) === 0 && (sw & 0x4000) !== 0) ? 1 : 0; // 0x469faa: jp -> 0; 0x469fac: je -> 1
+    sw = fcomSW(fromInt32(1), abs(r));
+    return ((sw & 0x400) === 0 && (sw & 0x4000) !== 0) ? 1 : 0; // jp -> 0; 0x469fac: je -> 1
 }
 
 function crtPowError(addr) {
@@ -2362,57 +2362,57 @@ export function pow(x, exponent) {
     // ftst of a qword operand + fnstsw/sahf: ja = (sw & 0x4100) === 0, jbe = !ja, jp = (sw & 0x400) !== 0.
     const tst = (v) => fcomSW(fromDouble(v), fromInt32(0));
     const ja = (sw) => (sw & 0x4100) === 0;
-    if (cy === 1) return fromInt32(1);                        // 0x46a325: fld1 (every row, y = +-0)
+    if (cy === 1) return fromInt32(1);                        // every row, y = +-0
     switch (classX) {
         case 0:
-            if (cy === 0) {                                   // 0x46a00b
-                // 0x46a00b..0x46a018: fld qword y; fld1; fucompp; jne / jp 0x46a023
-                if ((fcomSW(fromInt32(1), fromDouble(exponent)) & 0x4400) === 0x4000) return fromDouble(x); // 0x46a01a
-                let sw = tst(x);                              // 0x46a025..0x46a02e: fld qword x; ftst
+            if (cy === 0) {
+                // fld qword y; jne / jp 0x46a023
+                if ((fcomSW(fromInt32(1), fromDouble(exponent)) & 0x4400) === 0x4000) return fromDouble(x);
+                let sw = tst(x);                              // fld qword x
                 if (ja(sw) || (sw & 0x400)) return crtPowCore(x, exponent, 0); // 0x46a030 / 0x46a032 -> 0x46a0aa (ebx = 0)
                 // 0x46a034..0x46a055 (x == +-0) cannot be reached in class 0 (normal / denormal x).
-                // 0x46a056..0x46a063: fld qword y; fcomp qword [0x49f38c]; jb 0x46a0c8
+                // fld qword y
                 if (fcomSW(fromDouble(exponent), fromDouble(ro_f64(0x49f38c))) & 0x100) return crtPowError(0x46a0c8);
-                // 0x46a065..0x46a074: fld qword y; fcomp qword [0x49f394]; ja / jp 0x46a0c8
+                // fld qword y; ja / jp 0x46a0c8
                 sw = fcomSW(fromDouble(exponent), fromDouble(ro_f64(0x49f394)));
                 if (ja(sw) || (sw & 0x400)) return crtPowError(0x46a0c8);
-                const iy = crtFtol(fromDouble(exponent));         // 0x46a076..0x46a07a: fld qword y; call
-                // 0x46a083..0x46a092: fild dword iy; fld qword y; fucompp; jne / jp 0x46a0c8
+                const iy = crtFtol(fromDouble(exponent));         // fld qword y
+                // fild dword iy; fld qword y; jne / jp 0x46a0c8
                 if ((fcomSW(fromDouble(exponent), fromInt32(iy)) & 0x4400) !== 0x4000) return crtPowError(0x46a0c8); // non-integral y with x < 0
-                // 0x46a094: xor byte [x+7], 0x80 (sign flip); 0x46a099..0x46a0a4: fld qword y; call 0x469efb; and ebx, 1
+                // 0x46a099..0x46a0a4: fld qword y
                 const oddExp = crtFtol(fromDouble(exponent)) & 1;
-                return crtPowCore(-x, exponent, oddExp);                // 0x46a0aa..0x46a0bb
+                return crtPowCore(-x, exponent, oddExp);
             }
-            if (cy === 2) {                                   // 0x46a104
-                // 0x46a104..0x46a113: fld qword x; fabs; fld1; fucompp; jne / jp 0x46a140
+            if (cy === 2) {
+                // fld qword x; jne / jp 0x46a140
                 if ((fcomSW(fromInt32(1), abs(fromDouble(x))) & 0x4400) === 0x4000) return crtPowError(0x46a133);
-                if (ja(tst(exponent))) {                             // 0x46a140..0x46a14b: ftst y; jbe 0x46a16d
-                    // 0x46a14d..0x46a15c: fld qword x; fabs; fld1; fcompp; jae / jp -> fldz
+                if (ja(tst(exponent))) {                             // ftst y
+                    // fld qword x; jae / jp -> fldz
                     const sw = fcomSW(fromInt32(1), abs(fromDouble(x)));
                     return ((sw & 0x100) !== 0 && (sw & 0x400) === 0) ? fromDouble(ro_f64(0x49f384)) : fromInt32(0);
                 }
-                // 0x46a16d..0x46a17a: fld qword x; fabs; fld1; fcompp; jbe -> fldz
+                // fld qword x; jbe -> fldz
                 return ja(fcomSW(fromInt32(1), abs(fromDouble(x)))) ? fromDouble(ro_f64(0x49f384)) : fromInt32(0);
             }
             if (cy === 3) return crtPowError(0x46a2f9);
-            return fromDouble(exponent);                             // 0x46a2ad
+            return fromDouble(exponent);
         case 1:
-            if (cy === 0) {                                   // 0x46a18b
-                const odd = crtIsOddInt(exponent);                   // 0x46a193: call sub_469f58
-                if (ja(tst(exponent))) return odd ? fromDouble(x) : fromInt32(0); // 0x46a19a..0x46a1b1: ftst y; jbe 0x46a1b8
+            if (cy === 0) {
+                const odd = crtIsOddInt(exponent);
+                if (ja(tst(exponent))) return odd ? fromDouble(x) : fromInt32(0); // ftst y
                 return crtPowError(0x46a1b8);
             }
-            if (cy === 2) return ja(tst(exponent)) ? fromInt32(0) : crtPowError(0x46a217); // 0x46a206..0x46a213
+            if (cy === 2) return ja(tst(exponent)) ? fromInt32(0) : crtPowError(0x46a217);
             if (cy === 3) return crtPowError(0x46a2f9);
             return fromDouble(exponent);
         case 2:
-            if (cy === 0) {                                   // 0x46a242
-                const odd = crtIsOddInt(exponent);                   // 0x46a24a: call sub_469f58
-                if (ja(tst(x))) return ja(tst(exponent)) ? fromDouble(ro_f64(0x49f384)) : fromInt32(0); // 0x46a251..0x46a25c: ftst x; ja 0x46a291
-                if (ja(tst(exponent))) return odd ? fromDouble(ro_f64(0x49f37c)) : fromDouble(ro_f64(0x49f384)); // 0x46a25e..0x46a277
-                return fromInt32(0);                          // 0x46a282..0x46a28a: fldz (both arms)
+            if (cy === 0) {
+                const odd = crtIsOddInt(exponent);
+                if (ja(tst(x))) return ja(tst(exponent)) ? fromDouble(ro_f64(0x49f384)) : fromInt32(0); // ftst x
+                if (ja(tst(exponent))) return odd ? fromDouble(ro_f64(0x49f37c)) : fromDouble(ro_f64(0x49f384));
+                return fromInt32(0);
             }
-            if (cy === 2) return ja(tst(exponent)) ? fromDouble(ro_f64(0x49f384)) : fromInt32(0); // 0x46a291..0x46a2a6
+            if (cy === 2) return ja(tst(exponent)) ? fromDouble(ro_f64(0x49f384)) : fromInt32(0);
             if (cy === 3) return crtPowError(0x46a2f9);
             return fromDouble(exponent);
         case 3:
@@ -2422,7 +2422,7 @@ export function pow(x, exponent) {
         default:                                              // qNaN x
             if (cy === 3) return crtPowError(0x46a32c);
             if (cy === 4) return crtPowError(0x46a358);
-            return fromDouble(x);                             // 0x46a01a
+            return fromDouble(x);
     }
 }
 
@@ -2431,14 +2431,14 @@ export function pow(x, exponent) {
 // fmul tbyte sqrt2 if the quotient bit C1 is set; fscale; fchs if the sign flag byte is set.
 /** CRT pow core computing 2^(y*log2 x) on the x87, optionally negated. */
 export function crtPowCore(baseMagnitude, exponent, negateResult) {
-    const t = fyl2x(fromDouble(exponent), fromDouble(baseMagnitude));         // 0x46dda1
-    const n = floorDown(t);                                   // 0x46ddbc
-    const f = sub(t, n);                                      // 0x46ddc5: fsub st(1),st
-    const pr = fpremHalf(f);                                  // 0x46dde1
-    let s = add(exp2m1(pr.r), fromInt32(1));                  // 0x46dde9..0x46ddf1: f2xm1; fld1; faddp
-    if (pr.q) s = mul(s, SQRT2);                              // 0x46ddf9: tbyte 0x49fafe
-    let res = scale2(s, n.toInt32Trunc());                    // 0x46de01: fscale
-    if (negateResult & 0xff) res = neg(res);                      // 0x46de0d: fchs
+    const t = fyl2x(fromDouble(exponent), fromDouble(baseMagnitude));
+    const n = floorDown(t);
+    const f = sub(t, n);
+    const pr = fpremHalf(f);
+    let s = add(exp2m1(pr.r), fromInt32(1));                  // f2xm1
+    if (pr.q) s = mul(s, SQRT2);                              // tbyte 0x49fafe
+    let res = scale2(s, n.toInt32Trunc());
+    if (negateResult & 0xff) res = neg(res);
     return res;
 }
 
@@ -2466,8 +2466,8 @@ export function crtOperatorDelete(unused1) {
 // UNVERIFIED: a recycled block's stale contents cannot be reproduced.
 /** CRT malloc: zeroed byte buffer sized to the power-of-two block minus header. */
 export function malloc(n) {
-    let need = (n + 4) >>> 0;                                 // 0x46b42e
-    if (need <= 8) need = 8;                                  // 0x46b435: cmp ecx,8; ja
+    let need = (n + 4) >>> 0;
+    if (need <= 8) need = 8;
     let blk = 8;
     while (blk < need) blk *= 2;
     const buf = new Uint8Array(blk - 4);
@@ -2497,10 +2497,10 @@ export function msize(ptr) {
 // p is a JS Array (element i = p[i]) or an ElemPtr into one (element i = p.arr[p.i + i], §12b).
 /** CRT __vec_ctor: runs a constructor on each array element; returns the array. */
 export function crtVecCtor(array, elemSize, count, ctorAddr, unused1) {
-    if (array !== 0 && ctorAddr !== 0) {                            // 0x46b90f / 0x46b915
+    if (array !== 0 && ctorAddr !== 0) {
         const [arr, base] = vecElems(array, elemSize, 'sub_46b8e8');
         count = count >>> 0;
-        for (let i = 0; i < count; i++) callAddr(ctorAddr, arr[base + i]); // 0x46b935: call esi (ecx = elem)
+        for (let i = 0; i < count; i++) callAddr(ctorAddr, arr[base + i]);
     }
     return array;
 }
@@ -2522,7 +2522,7 @@ function vecElems(p, size, who) {
 export function crtVecDtor(array, elemSize, count, dtorAddr) {
     if (array !== 0 && dtorAddr !== 0) {
         const [arr, base] = vecElems(array, elemSize, 'sub_46b7c4');
-        for (let i = (count >>> 0) - 1; i >= 0; i--) callAddr(dtorAddr, arr[base + i], 2); // push 2; call edi
+        for (let i = (count >>> 0) - 1; i >= 0; i--) callAddr(dtorAddr, arr[base + i], 2);
     }
     return;                                                   // eax not set: original returns caller's stale eax
 }
@@ -2544,13 +2544,13 @@ export function clock() {
 /** CRT gmtime: converts a time_t to the shared struct tm, or NULL if invalid. */
 export function gmtime(timePtr) {
     const t = timePtr.get() | 0;
-    if (t < 0) return 0;                                      // 0x46bfcc
+    if (t < 0) return 0;
     const sec = (t % 60) | 0;
     const min = (((t / 60) | 0) % 60) | 0;
     const hour = (((t / 3600) | 0) % 24) | 0;
     const days = (t / 86400) | 0;
     const wday = ((days + 4) % 7) | 0;
-    let year = (((days / 1461) | 0) * 4 + 70) | 0;            // 0x46c027: lea edx,[4*eax+0x46]
+    let year = (((days / 1461) | 0) * 4 + 70) | 0;
     const r = (days % 1461) | 0;
     let leap = 0, yday;
     if (r < 0x16d) yday = r;
@@ -2564,7 +2564,7 @@ export function gmtime(timePtr) {
         if (len > rem) break;
         rem -= len; k++;
     }
-    if (year < 0x46) return 0;                                // 0x46c0d7
+    if (year < 0x46) return 0;
     const tm = CRT_TM;
     tm.field_0x0 = sec; tm.field_0x4 = min; tm.field_0x8 = hour; tm.field_0xc = rem + 1;
     tm.field_0x10 = k - 1; tm.field_0x14 = year; tm.field_0x18 = wday; tm.field_0x1c = yday;
@@ -2580,16 +2580,16 @@ const CRT_TM = zeroInit({}, 'CRT_tm');                       // CRT_tm (_layouts
 // Original: sub_46afb4 at 0x46afb4
 /** CRT rand: advances the global LCG and returns a 15-bit value. */
 export function rand() {
-    G.data_49f424 = Math.imul(G.data_49f424, 0x41c64e6d) | 0; // 0x46afb4..0x46afbe
-    G.data_49f424 = (G.data_49f424 + 0x3039) | 0;            // 0x46afc3
-    return (G.data_49f424 >>> 16) & 0x7fff;                   // mov ax,[0x49f426]; and eax,0x7fff
+    G.data_49f424 = Math.imul(G.data_49f424, 0x41c64e6d) | 0;
+    G.data_49f424 = (G.data_49f424 + 0x3039) | 0;
+    return (G.data_49f424 >>> 16) & 0x7fff;
 }
 
 // Original: sub_46afdc at 0x46afdc
 /** CRT srand: sets the global LCG seed. */
 export function srand(seed) {
-    G.data_49f424 = seed | 0;                                 // 0x46afe0
-    return seed | 0;                                          // eax = [esp+4]
+    G.data_49f424 = seed | 0;
+    return seed | 0;
 }
 
 // ===================================================================================
@@ -2613,18 +2613,18 @@ export function crtLmul(bHigh, aHigh, aLow, bLow) {
 // quotient register. Returns [eax, edx, ebx, ecx].
 function crtUDiv64(dvdLo, dvdHi, divHi, divLo) {
     dvdLo >>>= 0; dvdHi >>>= 0; divHi >>>= 0; divLo >>>= 0;
-    if ((divHi & 0xffff) === 0) {                               // 0x46cb48: jcxz 0x46cb2a
+    if ((divHi & 0xffff) === 0) {                               // jcxz 0x46cb2a
         if (divLo === 0) throw new Error('__LDIV: divide by zero (#DE)');
-        if (dvdHi === 0) {                                      // 0x46cb2e: div ebx
+        if (dvdHi === 0) {
             const q = Math.floor(dvdLo / divLo), r = dvdLo % divLo;
             return [q >>> 0, divHi, r >>> 0, divHi];              // ebx = rem; edx = ecx; ecx kept
         }
-        const qhi = Math.floor(dvdHi / divLo), r1 = dvdHi % divLo;    // 0x46cb36..0x46cb3c
+        const qhi = Math.floor(dvdHi / divLo), r1 = dvdHi % divLo;
         const num = BigInt(r1) * 4294967296n + BigInt(dvdLo);
-        const qlo = Number(num / BigInt(divLo)), r2 = Number(num % BigInt(divLo)); // 0x46cb3f
-        return [qlo >>> 0, qhi >>> 0, r2 >>> 0, 0];           // ebx = rem; edx = qhi; ecx = 0
+        const qlo = Number(num / BigInt(divLo)), r2 = Number(num % BigInt(divLo));
+        return [qlo >>> 0, qhi >>> 0, r2 >>> 0, 0];
     }
-    let cnt = 1;                                              // 0x46cb4c: ebp = 1
+    let cnt = 1;
     let dv = (BigInt(divHi) << 32n) | BigInt(divLo);              // esi:edi after normalisation
     if (!(divHi & 0x80000000)) {
         // ecx != 0 here (CX != 0): shl ebx; rcl ecx until the top bit is set (jno loop)
@@ -2632,7 +2632,7 @@ function crtUDiv64(dvdLo, dvdHi, divHi, divLo) {
     }
     let rem = (BigInt(dvdHi) << 32n) | BigInt(dvdLo);             // ecx:ebx = dividend
     let q = BigInt((dvdHi & 0xffff0000) >>> 0) << 32n;          // eax = 0; cwd clears DX only
-    while (cnt > 0) {                                         // 0x46cb7a..0x46cb9e
+    while (cnt > 0) {
         let bit = 0n;
         if (!(dv > rem)) { rem -= dv; bit = 1n; }
         q = ((q << 1n) | bit) & 0xffffffffffffffffn;          // rcl eax; rcl edx
@@ -2653,7 +2653,7 @@ function crtNeg64(lo, hi) {                                   // neg hi; neg lo;
 /** CRT __LDIV: signed 64-bit divide returning quotient and remainder dwords. */
 export function crtLdiv(divisorHigh, dividendHigh, dividendLow, divisorLow) {
     let r;
-    if (!(dividendHigh & 0x80000000)) {                                // 0x46cbc6: jns 0x46cbab
+    if (!(dividendHigh & 0x80000000)) {
         if (!(divisorHigh & 0x80000000)) r = crtUDiv64(dividendLow, dividendHigh, divisorHigh, divisorLow);
         else {                                                // negative divisor: negate quotient
             const [absDivLo, absDivHi] = crtNeg64(divisorLow, divisorHigh);
@@ -2666,7 +2666,7 @@ export function crtLdiv(divisorHigh, dividendHigh, dividendLow, divisorLow) {
             const [absDivLo, absDivHi] = crtNeg64(divisorLow, divisorHigh);
             r = crtUDiv64(absDvdLo, absDvdHi, absDivHi, absDivLo);
             const [rl, rh] = crtNeg64(r[2], r[3]); r[2] = rl; r[3] = rh;
-        } else {                                              // 0x46cbe7: negate remainder and quotient
+        } else {                                              // negate remainder and quotient
             r = crtUDiv64(absDvdLo, absDvdHi, divisorHigh, divisorLow);
             const [rl, rh] = crtNeg64(r[2], r[3]); r[2] = rl; r[3] = rh;
             const [ql, qh] = crtNeg64(r[0], r[1]); r[0] = ql; r[1] = qh;
@@ -2690,14 +2690,14 @@ export function crtChkstk() {
 // Sleep(seconds * 1000) (game sites 0x41e36a, 0x43a594); Sleep busy-waits (host-layer.md §3.5).
 /** CRT sleep: blocks for the given number of seconds via Sleep. */
 export function crtSleep(seconds) {
-    return Sleep(Math.imul(seconds, 0x3e8));                  // 0x46c310..0x46c31b: imul eax,eax,0x3e8; push; call [Sleep]
+    return Sleep(Math.imul(seconds, 0x3e8));
 }
 
 // Original: sub_46c1c0 at 0x46c1c0
 // LIFO stack 0x4e48d0..0x4e49cc: capacity word [0x4a048c] = 65 -> 64 entries; 0 ok, 1 full.
 /** CRT atexit: registers an exit handler (max 64); 0 ok, 1 if full. */
 export function atexit(fnAddr) {
-    if (CRT_ATEXIT.length >= 64) return 1;                    // 0x46c1e1: limit <= ptr
+    if (CRT_ATEXIT.length >= 64) return 1;                    // limit <= ptr
     CRT_ATEXIT.push(fnAddr | 0);
     return 0;
 }
@@ -2714,8 +2714,8 @@ function crtFcloseall() {
 // returns, so the host is stopped with a HostExit.
 /** CRT exit: runs atexit handlers, closes all streams, then exits the process. */
 export function crtExit(exitCode) {
-    while (CRT_ATEXIT.length > 0) callAddr(CRT_ATEXIT.pop()); // 0x46ca76..0x46ca8c
-    crtFcloseall();                                           // 0x46cabd: call [0x4a03b8]
+    while (CRT_ATEXIT.length > 0) callAddr(CRT_ATEXIT.pop());
+    crtFcloseall();
     throw new HostExit(exitCode, 'Capone exit (sub_46ca50: ExitProcess)');
 }
 
@@ -2725,8 +2725,8 @@ export function crtExit(exitCode) {
 // WriteFile(GetStdHandle(-12 = stderr), s, strlen(s)) straight to the handle (no FILE buffer, no
 // LF->CRLF), then _exit(1) (0x470560 -> ExitProcess; no atexit, no flush).
 function crtAbort() {
-    for (let a = 0x4a0408; ro_u8(a) !== 0; a++) CRT_CONSOLE.push(ro_u8(a)); // 0x46d10f: repne scasb; WriteFile
-    throw new HostExit(1, 'Capone abort (0x46eae0: abnormal program termination)'); // 0x46d12c: push 1; call 0x470560
+    for (let a = 0x4a0408; ro_u8(a) !== 0; a++) CRT_CONSOLE.push(ro_u8(a)); // WriteFile
+    throw new HostExit(1, 'Capone abort (0x46eae0: abnormal program termination)');
 }
 
 // Original: sub_46afe8 at 0x46afe8

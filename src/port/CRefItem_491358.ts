@@ -11,42 +11,41 @@ export class CRefItem_491358 extends CRefItem {
     // Original: sub_463520 at 0x463520
     // Deleting dtor (vtable 0x491358 slot +0). __thiscall (ecx = this), 1 stack slot (ret 0x4): s0 = flags.
     destroy(flags: any): any {
-            setClass(this, CRefItem_491358);         // 0x46352a: mov dword [ebx], 0x491358
-            this.destructRefItem();                // 0x463530..0x463532: mov ecx, ebx; call sub_417710
-            if ((flags & 0x1) !== 0) {         // 0x463537..0x46353b: test byte [ebp+0x8], 0x1; je 0x463546
-                crtOperatorDelete(this);            // 0x46353d..0x463543: push ebx; call sub_46af0c (operator delete); add esp, 0x4
+            setClass(this, CRefItem_491358);
+            this.destructRefItem();
+            if ((flags & 0x1) !== 0) {
+                crtOperatorDelete(this);
             }
-        return this;                         // 0x463546: mov eax, ebx; 0x46354a: ret 0x4
+        return this;
     }
 
     // Original: sub_462990 at 0x462990
     // __thiscall (ecx = this), plain `ret`. Returns the virtual +0x74 result of the object at +0x8.
     /** Returns the name of the recipient player (+0x8). */
     getPlayerName(): any {
-        const ecx2 = this.player;       // 0x462997..0x46299a: mov eax, [ebp-0x4]; mov ecx, [eax+0x8]
-        // 0x46299d..0x46299f: mov eax, [ecx]; call [eax+0x74] (no stack arguments pushed)
-        return ecx2.getName();     // 0x4629a2..0x4629a5: ret (eax = callee result)
+        const ecx2 = this.player;
+        // no stack arguments pushed
+        return ecx2.getName();
     }
 
     // Original: sub_463550 at 0x463550
     // Getter. __thiscall (ecx = this), plain `ret`. Returns +0xc.
     /** Returns the recipient's checked flag (+0xc) in the money-transfer window. */
     isRecipientChecked(): any {
-        return this.checked;             // 0x463557..0x46355a: mov eax, [ebp-0x4]; mov eax, [eax+0xc]; 0x463560: ret
+        return this.checked;
     }
 
     // Original: sub_462960 at 0x462960
     // Ctor. __thiscall (ecx = this), 1 stack slot (ret 0x4): s0 → +0x8; +0xc = 0. Returns this.
     /** Constructor (CRefItem_491358). */
     initRefItem491358(playerObj: any): any {
-        this.initRefItem(0x0);               // 0x462966..0x46296a: push 0x0; mov ecx, ebx; call sub_4176c0 (CRefItem tag 0)
-        setClass(this, CRefItem_491358);             // 0x46296f: mov dword [ebx], 0x491358
-        // 0x462975..0x462978: mov eax, [ebp+0x8]; mov [ebx+0x8], eax
+        this.initRefItem(0x0);               // CRefItem tag 0
+        setClass(this, CRefItem_491358);
         // The value is an object pointer (sub_4629a6 0x462adb pushes the player esi; sub_462990 0x46299d loads its
         // vtable), so it is stored as the reference itself (layout lists the dword as i32; see spec_gaps).
         this.player = playerObj;
-        this.checked = 0x0;                // 0x46297b: mov dword [ebx+0xc], 0x0
-        return this;                         // 0x462982: mov eax, ebx; 0x462986: ret 0x4
+        this.checked = 0x0;
+        return this;
     }
 }
 

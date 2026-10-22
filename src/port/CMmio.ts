@@ -19,7 +19,6 @@ export class CMmio {
     // Returns mmioDescend(*this, ck, NULL, flags).
     /** Descends into a RIFF chunk via mmioDescend with no parent chunk. */
     descend(chunkInfo: any, flags: any): any {
-        // 0x446f97..0x446fa4: push [ebp+0xc]; push 0; push [ebp+0x8]; mov eax,[ebp-0x4]; push [eax]; call [0x401d94]
         return mmioDescend(this.hmmio, chunkInfo, 0, flags);
     }
 
@@ -28,7 +27,6 @@ export class CMmio {
     // s2 = flags. Returns mmioDescend(*this, ck, parent, flags).
     /** Descends into a RIFF chunk within a parent chunk via mmioDescend. */
     descendInParent(chunkInfo: any, parentChunkInfo: any, flags: any): any {
-        // 0x446ff7..0x447005: push [ebp+0x10]; push [ebp+0xc]; push [ebp+0x8]; mov eax,[ebp-0x4]; push [eax]; call [0x401d94]
         return mmioDescend(this.hmmio, chunkInfo, parentChunkInfo, flags);
     }
 
@@ -37,7 +35,6 @@ export class CMmio {
     // Returns mmioRead(*this, buf, n).
     /** Reads byteCount bytes from the open file into buffer via mmioRead. */
     read(buffer: any, byteCount: any): any {
-        // 0x447027..0x447032: push [ebp+0xc]; push [ebp+0x8]; mov eax,[ebp-0x4]; push [eax]; call [0x401d9c]
         return mmioRead(this.hmmio, buffer, byteCount);
     }
 
@@ -46,7 +43,6 @@ export class CMmio {
     // Returns mmioAscend(*this, ck, flags).
     /** Ascends out of a RIFF chunk via mmioAscend. */
     ascend(chunkInfo: any, flags: any): any {
-        // 0x447047..0x447052: push [ebp+0xc]; push [ebp+0x8]; mov eax,[ebp-0x4]; push [eax]; call [0x401da4]
         return mmioAscend(this.hmmio, chunkInfo, flags);
     }
 
@@ -55,10 +51,9 @@ export class CMmio {
     // s1 = open flags. No callers (Audio.md §7.1). *this = mmioOpenA(name, NULL, flags); returns that HMMIO (eax).
     /** Alternative ctor: opens fileName with mmioOpenA and stores the HMMIO; returns it. */
     initMmioFromFile(fileName: any, openFlags: any): any {
-        // 0x447097..0x44709f: push [ebp+0xc]; push 0; push [ebp+0x8]; call [0x401d80]
         const handle = mmioOpenA(fileName, 0, openFlags);
-        this.hmmio = handle;                    // 0x4470a5..0x4470a8: mov ecx,[ebp-0x4]; mov [ecx], eax
-        return handle;                               // eax = HMMIO at ret (0x4470ad)
+        this.hmmio = handle;
+        return handle;
     }
 
     // Original: sub_4470b0 at 0x4470b0
@@ -66,10 +61,9 @@ export class CMmio {
     // *this = mmioOpenA(NULL, info, 2 /* MMIO_READWRITE */); returns that HMMIO (eax).
     /** Opens via mmioOpenA(NULL, info, MMIO_READWRITE) and stores the HMMIO; returns it. */
     openFromMmioInfo(mmioInfo: any): any {
-        // 0x4470b7..0x4470be: push 0x2; push [ebp+0x8]; push 0x0; call [0x401d80]
         const handle = mmioOpenA(0, mmioInfo, 2);
-        this.hmmio = handle;                    // 0x4470c4..0x4470c7: mov ecx,[ebp-0x4]; mov [ecx], eax
-        return handle;                               // eax = HMMIO at ret (0x4470cc)
+        this.hmmio = handle;
+        return handle;
     }
 }
 
@@ -77,7 +71,7 @@ export class CMmio {
 // Ctor, __thiscall (ecx = this), 1 stack slot (ret 4 @0x446f48): s0 = MMIOINFO* (CMmioInfo). Returns this.
 /** Constructs an MMIO object and opens it from an MMIOINFO; returns it. */
 export function initMmioFromInfo(mmio: any, mmioInfo: any) {
-    mmio.openFromMmioInfo(mmioInfo);                  // 0x446f37..0x446f3d: push [ebp+0x8]; mov ecx,[ebp-0x4]; call sub_4470b0
-    return mmio;                             // 0x446f42: mov eax, [ebp-0x4]
+    mmio.openFromMmioInfo(mmioInfo);
+    return mmio;
 }
 

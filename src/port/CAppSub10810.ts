@@ -18,26 +18,26 @@ export class CAppSub10810 {
     // Ctor. __fastcall (ecx = this), plain ret. Returns this.
     /** Constructor: initializes the record list and sets sort mode to 0. */
     initSortedList(): any {
-      this.records.initList();            // 0x45ef56..0x45ef58: mov ecx, ebx; call sub_41f2b0 (CList init at +0)
-      this.sortMode = 0;                   // 0x45ef5d: mov dword [ebx+0x10], 0
-      return this;                           // 0x45ef64: mov eax, ebx
+      this.records.initList();            // CList init at +0
+      this.sortMode = 0;
+      return this;
     }
 
     // Original: sub_45ef70 at 0x45ef70
     // Dtor. __fastcall (ecx = this), plain ret. Pops every item (deleting dtor on each), then CList destroy.
     /** Destructor: deletes every record, then destroys the list. */
     destroySortedList(): any {
-      let record: any = this.records.navigate(0x4); // 0x45ef77..0x45ef80: push 4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
-      if (record !== 0) {                      // 0x45ef82..0x45ef84: test ebx, ebx; je 0x45efa8
+      let record: any = this.records.navigate(0x4);
+      if (record !== 0) {
         do {
-          this.records.removeCurrent();        // 0x45ef86..0x45ef88: mov ecx, esi; call sub_41f670
-          if (record !== 0) {                  // 0x45ef8d..0x45ef8f: test ebx, ebx; je 0x45ef99
-            record.destroy(0x1);      // 0x45ef91..0x45ef97: push 1; mov ecx, ebx; call [vt+0] (deleting dtor)
+          this.records.removeCurrent();
+          if (record !== 0) {
+            record.destroy(0x1);
           }
-          record = this.records.navigate(0x4); // 0x45ef99..0x45efa2: push 4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
-        } while (record !== 0);                // 0x45efa4..0x45efa6: test ebx, ebx; jne 0x45ef86
+          record = this.records.navigate(0x4);
+        } while (record !== 0);
       }
-      this.records.destroyList();            // 0x45efa8..0x45efaa: mov ecx, esi; call sub_41f2c7
+      this.records.destroyList();
       return; // eax not set: original returns caller's stale eax (sub_41f2c7 returns "none")
     }
 
@@ -46,77 +46,66 @@ export class CAppSub10810 {
     // Returns the eax of the last call made (sub_41f3e0 result or the item's deleting-dtor result).
     /** Inserts a record at its sorted position per the sort mode; deletes it if the insert fails. */
     insertSorted(item: any): any {
-      let atHead: any = 1;                        // 0x45efc1: mov dword [ebp-8], 1
+      let atHead: any = 1;
       let result: any;
       let target: any;                           // insert site reached: 0x45efd7 (mode 8), 0x45f02d (mode 6), 0x45f0a0 (mode 4)
-      let cur: any = this.records.navigate(0x4); // 0x45efc8..0x45efd1: push 4; mov ecx, edi; call sub_41f3c2; mov ebx, eax
-      if (cur === 0) {                      // 0x45efd3..0x45efd5: test ebx, ebx; jne 0x45eff0
+      let cur: any = this.records.navigate(0x4);
+      if (cur === 0) {
         target = 0x45efd7;
       } else {
-        // 0x45eff0..0x45eff3: lea ecx, [edi+0x10]; mov [ebp-4], ecx (var_4 = &edi.sortMode (+0x10))
+        // var_4 = &edi.sortMode (+0x10)
         for (;;) {
-          // 0x45eff6..0x45eff9: mov ecx, [ebp-4]; mov ecx, [ecx]
           const sortKind = this.sortMode;
           let greater: any = false;              // true → 0x45f027 / 0x45f09a (item sorts before ebx); false → 0x45f04b
-          if (sortKind === 0) {                  // 0x45effb..0x45effd: test ecx, ecx; je 0x45f00b
-            // 0x45f00b..0x45f01b: mov ecx, esi; call sub_436d30; push eax; mov ecx, ebx; call sub_436d30; push eax;
-            //                     call sub_4691c0 (strcmp); add esp, 8
+          if (sortKind === 0) {
             const itemKey = item.getEntryName();
             const curKey = cur.getEntryName();
             result = strcmp(curKey, itemKey);
-            greater = result > 0;              // 0x45f023..0x45f025: test eax, eax; jle 0x45f04b (signed)
-          } else if (sortKind === 0x1) {         // 0x45efff..0x45f002: cmp ecx, 1; je 0x45f066
-            // 0x45f066..0x45f076: mov ecx, esi; call sub_436d70; push eax; mov ecx, ebx; call sub_436d70; push eax;
-            //                     call sub_4691c0 (strcmp); add esp, 8
+            greater = result > 0;
+          } else if (sortKind === 0x1) {
             const itemKey = item.getEntryComment();
             const curKey = cur.getEntryComment();
             result = strcmp(curKey, itemKey);
-            greater = result > 0;              // 0x45f07e..0x45f080: test eax, eax; jle 0x45f04b (signed); jmp 0x45f09a
-          } else if (sortKind === 0x5) {         // 0x45f004..0x45f007: cmp ecx, 5; je 0x45f084
-            // 0x45f084..0x45f095: mov ecx, esi; call sub_436d50; push eax; mov ecx, ebx; call sub_436d50;
-            //                     mov ecx, eax; pop eax
+            greater = result > 0;
+          } else if (sortKind === 0x5) {
             const a = item.getEntryNumber();
             const c = cur.getEntryNumber();
             result = a;
-            greater = (a | 0) > (c | 0);    // 0x45f096..0x45f098: cmp eax, ecx; jle 0x45f04b (signed)
+            greater = (a | 0) > (c | 0);
           }
           // any other mode: 0x45f009: jmp 0x45f04b
           if (greater) {
-            // 0x45f027 / 0x45f09a: cmp dword [ebp-8], 0; jne 0x45f0a0 / je 0x45f02d
+            // jne 0x45f0a0 / je 0x45f02d
             target = (atHead !== 0) ? 0x45f0a0 : 0x45f02d;
             break;
           }
-          atHead = 0;                        // 0x45f04b: mov dword [ebp-8], 0
-          cur = this.records.navigate(0x5); // 0x45f052..0x45f05b: push 5; mov ecx, edi; call sub_41f3c2; mov ebx, eax
-          if (cur === 0) {                  // 0x45f05d..0x45f061: test ebx, ebx; jne 0x45eff6; jmp 0x45efd7
+          atHead = 0;
+          cur = this.records.navigate(0x5);
+          if (cur === 0) {
             target = 0x45efd7;
             break;
           }
         }
       }
       if (target === 0x45efd7) {
-        // 0x45efd7..0x45efdc: push esi; push 8; mov ecx, edi; call sub_41f3e0
         result = this.records.insertItem(0x8, item);
-        if ((result & 0xffff) === 0x1) {       // 0x45efe1..0x45efe5: cmp ax, 1; jne 0x45f03d
-          return result;                       // 0x45efe7..0x45efed: ret 4
+        if ((result & 0xffff) === 0x1) {
+          return result;
         }
       } else if (target === 0x45f02d) {
-        // 0x45f02d..0x45f032: push esi; push 6; mov ecx, edi; call sub_41f3e0
         result = this.records.insertItem(0x6, item);
-        if ((result & 0xffff) === 0x1) {       // 0x45f037..0x45f03b: cmp ax, 1; je 0x45efe7
-          return result;                       // 0x45efe7..0x45efed: ret 4
+        if ((result & 0xffff) === 0x1) {
+          return result;
         }
       } else {
-        // 0x45f0a0..0x45f0a5: push esi; push 4; mov ecx, edi; call sub_41f3e0
         result = this.records.insertItem(0x4, item);
-        if ((result & 0xffff) === 0x1) {       // 0x45f0aa..0x45f0ae: cmp ax, 1; je 0x45efe7
-          return result;                       // 0x45efe7..0x45efed: ret 4
+        if ((result & 0xffff) === 0x1) {
+          return result;
         }
 
-        // 0x45f0b4: jmp 0x45f03d
       }
-      if (item !== 0) {                      // 0x45f03d..0x45f03f: test esi, esi; je 0x45efe7
-        result = item.destroy(0x1);    // 0x45f041..0x45f047: push 1; mov ecx, esi; call [vt+0] (deleting dtor)
+      if (item !== 0) {
+        result = item.destroy(0x1);
       }
       return result;                           // 0x45f049 → 0x45efe7..0x45efed: ret 4
     }
@@ -126,57 +115,49 @@ export class CAppSub10810 {
     // Packet type 0x7a: update matching items or insert a new CRefItem_48e48c; other types: remove matching items.
     /** Type 0x7a packet updates or adds a matching record; other types remove matching records. */
     processGameListPacket(packet: any): any {
-      let pkt: any = packet;                       // 0x45f100: mov esi, [ebp+8]
+      let pkt: any = packet;
       let record: any;
-      const msgType = pkt.getMessageType();          // 0x45f103..0x45f105: mov ecx, esi; call sub_41f040
-      if (msgType !== 0x7a) {                   // 0x45f10a..0x45f10d: cmp eax, 0x7a; jne 0x45f1b7
-        record = this.records.navigate(0x4); // 0x45f1b7..0x45f1c0: push 4; mov ecx, edi; call sub_41f3c2; mov ebx, eax
-        // 0x45f1c2..0x45f1c4: test ebx, ebx; je 0x45f135
+      const msgType = pkt.getMessageType();
+      if (msgType !== 0x7a) {
+        record = this.records.navigate(0x4);
         while (record !== 0) {
-          // 0x45f1ca..0x45f1cd: push esi; mov ecx, ebx; call sub_45edb6
-          if (record.isPacketFromHostAddress(pkt) !== 0) { // 0x45f1d2..0x45f1d4: test eax, eax; jne 0x45f184
-            this.records.removeCurrent();      // 0x45f184..0x45f186: mov ecx, edi; call sub_41f670
-            pkt = 0;                        // 0x45f18b: xor esi, esi
-            if (record !== 0) {                // 0x45f18d..0x45f18f: test ebx, ebx; je 0x45f199
-              record.destroy(0x1);    // 0x45f191..0x45f197: push 1; mov ecx, ebx; call [vt+0] (deleting dtor)
+          if (record.isPacketFromHostAddress(pkt) !== 0) {
+            this.records.removeCurrent();
+            pkt = 0;
+            if (record !== 0) {
+              record.destroy(0x1);
             }
-            record = 0;                        // 0x45f199: xor ebx, ebx; jmp 0x45f1c2
+            record = 0;
           } else {
-            record = this.records.navigate(0x5); // 0x45f1d6..0x45f1df: push 5; mov ecx, edi; call sub_41f3c2; mov ebx, eax
-            // 0x45f1e1: jmp 0x45f1c2
+            record = this.records.navigate(0x5);
           }
         }
-        return; // 0x45f135..0x45f139: ret 4 — eax not set: original returns caller's stale eax
+        return; // eax not set: original returns caller's stale eax
       }
-      record = this.records.navigate(0x4); // 0x45f113..0x45f11c: push 4; mov ecx, edi; call sub_41f3c2; mov ebx, eax
-      // 0x45f11e..0x45f120: test ebx, ebx; jne 0x45f13c
+      record = this.records.navigate(0x4);
       while (record !== 0) {
-        // 0x45f13c..0x45f13f: push esi; mov ecx, ebx; call sub_45ee60
-        if (record.refreshHostFromPacket(pkt) !== 0) {   // 0x45f144..0x45f146: test eax, eax; jne 0x45f19d
-          pkt = 0;                          // 0x45f19d: xor esi, esi
-          record = 0;                          // 0x45f19f: xor ebx, ebx
+        if (record.refreshHostFromPacket(pkt) !== 0) {
+          pkt = 0;
+          record = 0;
         } else {
-          record = this.records.navigate(0x5); // 0x45f148..0x45f151: push 5; mov ecx, edi; call sub_41f3c2; mov ebx, eax
-          // 0x45f153: jmp 0x45f1a1
+          record = this.records.navigate(0x5);
         }
 
-        // 0x45f1a1..0x45f1a5: test ebx, ebx; jne 0x45f13c; jmp 0x45f122
       }
-      if (pkt === 0) {                      // 0x45f122..0x45f124: test esi, esi; jne 0x45f155
-        const mode = this.sortMode;       // 0x45f126: mov eax, [edi+0x10]
-        if (mode > 0) {                    // 0x45f129..0x45f12b: test eax, eax; jle 0x45f135 (signed)
-          this.setSortMode(mode);           // 0x45f12d..0x45f130: push eax; mov ecx, edi; call sub_45f1e8
+      if (pkt === 0) {
+        const mode = this.sortMode;
+        if (mode > 0) {
+          this.setSortMode(mode);
         }
-        return; // 0x45f135..0x45f139: ret 4 — eax not set: original returns caller's stale eax
+        return; // eax not set: original returns caller's stale eax
       }
-      // 0x45f155..0x45f162: push 0xcc; call operator new; add esp, 4; mov ebx, eax
       record = new CRefItem_48e48c().initRefItem48e48c(pkt); // decision X2 (ctor sub_45ec80 = CRefItem_48e48c)
-      if (record !== 0) {                      // 0x45f172..0x45f174: test ebx, ebx; jne 0x45f1aa
-        this.insertSorted(record);               // 0x45f1aa..0x45f1ad: push ebx; mov ecx, edi; call sub_45efb3
+      if (record !== 0) {
+        this.insertSorted(record);
         return; // 0x45f1b2 → 0x45f135..0x45f139: ret 4 — eax not set: original returns caller's stale eax
       }
-      if (pkt !== 0) {                      // 0x45f176..0x45f178: test esi, esi; je 0x45f135
-        pkt.destroy(0x1);          // 0x45f17a..0x45f180: push 1; mov ecx, esi; call [vt+0] (deleting dtor)
+      if (pkt !== 0) {
+        pkt.destroy(0x1);
       }
       return; // 0x45f182 → 0x45f135..0x45f139: ret 4 — eax not set: original returns caller's stale eax
     }
@@ -187,35 +168,33 @@ export class CAppSub10810 {
     /** Changes the sort mode and re-sorts all records by reinserting them. */
     setSortMode(mode: any): any {
       const tmpList = new CList(); // [ebp-0x10]: stack-local CList
-      tmpList.initList();                   // 0x45f1f2..0x45f1f5: lea ecx, [ebp-0x10]; call sub_41f2b0
-      // 0x45f1fa..0x45f200: mov eax, [esi+0x10]; cmp eax, [ebp+8]; je 0x45f27a
+      tmpList.initList();
       if ((this.sortMode | 0) !== (mode | 0)) {
-        this.sortMode = mode | 0;          // 0x45f202..0x45f205: mov ecx, [ebp+8]; mov [esi+0x10], ecx
-        let record: any = this.records.navigate(0x4); // 0x45f208..0x45f211: push 4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
-        if (record !== 0) {                    // 0x45f213..0x45f215: test ebx, ebx; je 0x45f24a
+        this.sortMode = mode | 0;
+        let record: any = this.records.navigate(0x4);
+        if (record !== 0) {
           do {
-            this.records.removeCurrent();      // 0x45f217..0x45f219: mov ecx, esi; call sub_41f670
-            // 0x45f21e..0x45f224: push ebx; push 8; lea ecx, [ebp-0x10]; call sub_41f3e0
+            this.records.removeCurrent();
             const status = tmpList.insertItem(0x8, record);
-            if ((status & 0xffff) !== 0x1) {    // 0x45f229..0x45f22d: cmp ax, 1; je 0x45f23b
-              if (record !== 0) {              // 0x45f22f..0x45f231: test ebx, ebx; je 0x45f23b
-                record.destroy(0x1);  // 0x45f233..0x45f239: push 1; mov ecx, ebx; call [vt+0] (deleting dtor)
+            if ((status & 0xffff) !== 0x1) {
+              if (record !== 0) {
+                record.destroy(0x1);
               }
             }
-            record = this.records.navigate(0x4); // 0x45f23b..0x45f244: push 4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
-          } while (record !== 0);              // 0x45f246..0x45f248: test ebx, ebx; jne 0x45f217
+            record = this.records.navigate(0x4);
+          } while (record !== 0);
         }
-        record = tmpList.navigate(0x4);      // 0x45f24a..0x45f254: push 4; lea ecx, [ebp-0x10]; call sub_41f3c2; mov ebx, eax
-        if (record !== 0) {                    // 0x45f256..0x45f258: test ebx, ebx; je 0x45f27a
+        record = tmpList.navigate(0x4);
+        if (record !== 0) {
           do {
-            tmpList.removeCurrent();             // 0x45f25a..0x45f25d: lea ecx, [ebp-0x10]; call sub_41f670
-            this.insertSorted(record);           // 0x45f262..0x45f265: push ebx; mov ecx, esi; call sub_45efb3
-            record = tmpList.navigate(0x4);  // 0x45f26a..0x45f274: push 4; lea ecx, [ebp-0x10]; call sub_41f3c2; mov ebx, eax
-          } while (record !== 0);              // 0x45f276..0x45f278: test ebx, ebx; jne 0x45f25a
+            tmpList.removeCurrent();
+            this.insertSorted(record);
+            record = tmpList.navigate(0x4);
+          } while (record !== 0);
         }
       }
-      tmpList.destroyList();                   // 0x45f27a..0x45f27d: lea ecx, [ebp-0x10]; call sub_41f2c7
-      return; // 0x45f287: ret 4 — eax not set: original returns caller's stale eax
+      tmpList.destroyList();
+      return; // eax not set: original returns caller's stale eax
     }
 
     // Original: sub_45f0b6 at 0x45f0b6
@@ -223,18 +202,17 @@ export class CAppSub10810 {
     // __thiscall (ecx = CAppSub10810, CList at records (+0x0) per X5), ret 0x4. Returns sub_41f3c2's eax.
     /** Returns the first list entry when restart is nonzero, otherwise the next entry. */
     iterateEntries(restart: any): any {
-      // 0x45f0ba..0x45f0c1: mov [ebp-0x4], ecx; cmp dword [ebp+0x8], 0x0; je 0x45f0d3
       if (restart !== 0) {
-        return this.records.navigate(0x4);            // 0x45f0c3..0x45f0c8: push 0x4; mov ecx, [ebp-0x4]; call sub_41f3c2
+        return this.records.navigate(0x4);
       }
-      return this.records.navigate(0x5);              // 0x45f0d3..0x45f0d8: push 0x5; mov ecx, [ebp-0x4]; call sub_41f3c2
+      return this.records.navigate(0x5);
     }
 
     // Original: sub_45f0e3 at 0x45f0e3
     // __thiscall (ecx = CAppSub10810, CList at records (+0x0) per X5), plain `ret`. Returns sub_41f3c2(list, 8).
     /** Moves the list cursor to the last entry and returns it. */
     getLastEntry(): any {
-      return this.records.navigate(0x8);              // 0x45f0e7..0x45f0ef: mov [ebp-0x4], ecx; push 0x8; mov ecx, [ebp-0x4]; call sub_41f3c2
+      return this.records.navigate(0x8);
     }
 }
 
