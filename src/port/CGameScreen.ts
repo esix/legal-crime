@@ -3285,7 +3285,7 @@ export class CGameScreen {
     // If the position is negative it takes the position (vt+0x60) of the first kind-9 object of world list 4;
     // kind 4 plays sound 0x42. Appends the message to the +0x914 log list (sub_43c563) and returns its result.
     /** Appends a message to the log, defaulting position to the HQ and playing a sound for kind 4. */
-    addMessage(kind: any, text: any, position: any) {
+    addMessage(kind: number, text: any, position: number) {
       let zero = 0;
       if (int16(position) < 0 || highInt16(position) < 0) {
         const list = this.world.getCategoryList(4);
@@ -4824,7 +4824,7 @@ export class CGameScreen {
     // Original: sub_4144e2 at 0x4144e2
     // __thiscall (ecx = this, s0 = game object), ret 4 (0x41457b). Removes s0 from the selection list +0x8b8 if present.
     /** Removes the object from the selection list if present, resetting state when it becomes empty. */
-    deselectObject(object: any) {
+    deselectObject(object: CCharacter) {
       const selList = this.selectionList;
       let item = selList.seek(4, 0);           // CObList vt+0x0
       if (item !== 0 && object !== item) {

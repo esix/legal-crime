@@ -50,7 +50,7 @@ export class CBlockBase extends CStaticObject {
     // Original: sub_41fc15 at 0x41fc15
     // vtable slot +0x178. __thiscall (ecx = this), 1 stack slot (ret 4 @0x41fd6c): s0 = object (esi).
     /** Registers the building owner's money collector, spawning a type-7 unit from HQ if absent. */
-    ensureCollectorFor(building: any) {
+    ensureCollectorFor(building: CBusinessBuilding) {
       const timeBuf = new CPtr();    // [ebp-0x14] stack CPtr (decision X2 / X3)
       const zeroBuf = new CPtr();    // [ebp-0x10] stack CPtr
       const copyBuf = new CPtr();     // [ebp-0xc] stack CPtr
@@ -193,7 +193,7 @@ export class CBlockBase extends CStaticObject {
 
     // Original: sub_41ff60 at 0x41ff60
     // vtable slot +0x2c. __thiscall (ecx = this), 1 stack slot (ret 4 @0x41ffc7); s0 is never read.
-    onTimerEvent(eventCode: any) {
+    onTimerEvent(eventCode: number) {
       const periodBuf = new CPtr();    // [ebp-0x28] stack CPtr (decision X2 / X3)
       const nowBuf = new CPtr();    // [ebp-0x24] stack CPtr
       const dueBuf = new CPtr();    // [ebp-0x20] stack CPtr

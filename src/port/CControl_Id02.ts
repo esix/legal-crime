@@ -131,7 +131,7 @@ export class CControl_Id02 extends CControl {
     // Original: sub_404352 at 0x404352
     // ctor: thiscall (this, id, kind, name), ret 0xc (0x40438c).
     /** Constructor (CControl_Id02). */
-    initControlId02(id: any, kind: any, name: any): any {
+    initControlId02(id: number, kind: number, name: any): any {
       this.initFactoryObject();                       // CFactoryObject ctor
       setClass(this, CControl);                // CControl, inlined
       setClass(this, CControl_Id02);

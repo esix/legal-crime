@@ -32,7 +32,7 @@ import { pow } from "./crt.js";
 import { playGameSound } from "./free_407e51.js";
 import { clearGameHudButton } from "./free_433b20.js";
 // </imports>
-import type { CWorld } from "./classes.ts";
+import type { CCharacter, CWorld } from "./classes.ts";
 import type { Ref } from "../runtime/types.ts";
 
 // vtable 0x48b768
@@ -371,7 +371,7 @@ export class CMapObject extends CGameObject {
     // If HP was non-zero and becomes 0, calls this->vt[+0xfc](s1). thiscall, ret 8 (0x43877c); eax not set.
     // G1: this function reads +0x20 signed (movsx) and tests it with 16-bit cmp.
     /** Adds a signed HP delta clamped to [0, max]; calls onDestroyed at 0. */
-    adjustHitPoints(delta: any, source: any) {
+    adjustHitPoints(delta: number, source: CCharacter | 0) {
       const delta16 = int16(delta);
       // local pointer to +0x20
       if ((this.hitPoints & 0xffff) === 0) {

@@ -421,7 +421,7 @@ export class CWorld {
     // Stack frame [ebp-0x3c..ebp-0x1c) is a raw byte buffer: +0x00 int16 dirFlag[4] ([ebp-0x3c]),
     // +0x08 int16 done[4] ([ebp-0x34]), +0x10 int32 point[4] ([ebp-0x2c], each {int16 x, int16 y}).
     /** Searches a detour step around an obstacle from start toward goal; stores waypoint, returns 1 or 0 */
-    findDetourWaypoint(actor: any, startPos: any, goalPos: any, outWaypoint: any, historyOwner: any) {
+    findDetourWaypoint(actor: CCharacter, startPos: number, goalPos: number, outWaypoint: Ref, historyOwner: any) {
       const fr = new Uint8Array(0x20);        // [ebp-0x3c..ebp-0x1c): frame bytes; offset = 0x3c - disp
       // read-only data, init 0
       wr32(fr, 0, ro_u32(0x4837f8));

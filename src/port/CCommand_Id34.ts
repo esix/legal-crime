@@ -8,6 +8,7 @@ import { CCommandEx, CCommand_Id23, CPtr, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
 import { getBaseTimeInterval } from "./free_40f126.js";
 // </imports>
+import type { CBusinessBuilding, CCharacter, CWorld } from "./classes.ts";
 
 // vtable 0x483d24
 export class CCommand_Id34 extends CCommand_Id23 {
@@ -105,7 +106,7 @@ export class CCommand_Id34 extends CCommand_Id23 {
     // Original: sub_428bc8 at 0x428bc8
     // ctor: thiscall (this, world, target, actor), ret 0xc (0x428bf0).
     /** Constructor (CCommand_Id34). */
-    initCommandId34(world: any, target: any, actor: any): any {
+    initCommandId34(world: CWorld, target: CBusinessBuilding, actor: CCharacter): any {
       //                     call sub_4284b0 (CCommand_Id23 ctor, ret 0x10) -> (world, target, actor, mode 2)
       this.initCommandId23(world, target, actor, 2);
       setClass(this, CCommand_Id34);

@@ -6,7 +6,7 @@ import { ugt } from "../runtime/mem.js";
 import { CCommand, CCommandEx, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
 // </imports>
-import type { CPtr } from "./classes.ts";
+import type { CPtr, CWorld } from "./classes.ts";
 
 // vtable 0x483a60
 export class CCommand_Id23 extends CCommandEx {
@@ -150,7 +150,7 @@ export class CCommand_Id23 extends CCommandEx {
     // Original: sub_4284b0 at 0x4284b0
     // ctor: thiscall (this, world, target, actor, mode), ret 0x10 (0x4284fb).
     /** Constructor (CCommand_Id23). */
-    initCommandId23(world: any, target: any, actor: any, mode: any): any {
+    initCommandId23(world: CWorld, target: any, actor: any, mode: number): any {
       this.initCommandEx(world);                  // CCommandEx ctor, ret 4
       setClass(this, CCommand_Id23);
       CCommand.prototype.allocArgLists.call(this, 1, 1, 1);               // AllocBuffers n14=1, n18=1, n1c=1

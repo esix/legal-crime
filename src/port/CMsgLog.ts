@@ -51,7 +51,7 @@ export class CMsgLog {
     // two words at +0x10c/+0x10e); s2 = dword (item +0x110); ret 0xc.
     // Returns 0 (ok / empty text), 1 (allocation failed), 2 (append failed).
     /** Appends a non-empty message, trimming to 20 entries; returns 0 ok, 1 alloc fail, 2 append fail. */
-    addMessage(text: any, location: any, kind: any) {
+    addMessage(text: any, location: number, kind: number) {
       if (text === 0) {
         return 0;
       }

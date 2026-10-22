@@ -13,6 +13,7 @@ import { addGameTime } from "./free_402d20.js";
 import { getBaseTimeInterval } from "./free_40f126.js";
 import { isUnsignedGreater } from "./free_427c28.js";
 // </imports>
+import type { CCharacter, CWorld } from "./classes.ts";
 
 // vtable 0x483dc0
 export class CCommand_483dc0 extends CCommand_Id23 {
@@ -316,7 +317,7 @@ export class CCommand_483dc0 extends CCommand_Id23 {
     // Original: sub_428cf0 at 0x428cf0
     // ctor: thiscall (this, world, area, actor), ret 0xc (0x428d5f).
     /** Constructor (CCommand_483dc0). */
-    initCommand483dc0(world: any, area: any, actor: any): any {
+    initCommand483dc0(world: CWorld, area: any, actor: CCharacter): any {
       // (CCharacter sub_424120, plain `ret` 0x424130: no stack slot; _abi.md §8: the 0 and esi pushes are
       // stack args 4 and 3 of sub_4284b0)
       const host = actor.getHostObject();

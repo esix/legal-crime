@@ -10,6 +10,7 @@ import { CCadillac, CCharacter, CCommand, CPtr, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
 import { playGameSound } from "./free_407e51.js";
 // </imports>
+import type { CHotelHQ, CWorld } from "./classes.ts";
 
 // vtable 0x4839d4
 export class CCommand_Id22 extends CCommand {
@@ -189,7 +190,7 @@ export class CCommand_Id22 extends CCommand {
     // Original: sub_4274b5 at 0x4274b5
     // ctor: thiscall (this, world, obj, type), ret 0xc (0x427502).
     /** Constructor (CCommand_Id22). */
-    initCommandId22(world: any, obj: any, type: any): any {
+    initCommandId22(world: CWorld, obj: CHotelHQ, type: any): any {
       this.initCommand(world);                 // CCommand ctor(world)
       this.startTime.clearValue();            // CPtr init
       this.endTime.clearValue();            // CPtr init
