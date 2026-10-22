@@ -405,8 +405,7 @@ export class CPreferencesScreen {
       }
       // 0x433793..0x4337a1: movzx ecx, bx; push ecx; movzx ecx, si; push ecx; mov [ebp-0x14], ecx; lea ecx, [edi+0x58];
       //                     call sub_406928
-      const var_14 = si;
-      if (this.locationNameInput.containsPoint(var_14, bx) !== 0) {   // 0x4337a6..0x4337a8: test eax, eax; jne 0x433936
+      if (this.locationNameInput.containsPoint(si, bx) !== 0) {   // 0x4337a6..0x4337a8: test eax, eax; jne 0x433936
         // 0x433936
         const ebx_2 = G.data_477994.getFocusedWidget();          // 0x433936..0x433941: ecx = [0x477994]; call sub_419020; mov ebx, eax
         if (ebx_2 !== 0) {                                // 0x433943..0x433945: test ebx, ebx; je 0x433950
@@ -418,13 +417,12 @@ export class CPreferencesScreen {
         G.data_477994.playSound(0, 0);                  // 0x43396c..0x433976: push 0; push 0; ecx = [0x477994]; call sub_41d670
         return 0;                                         // 0x43397b: xor eax, eax
       }
-      const eax = var_14;                                 // 0x4337ae: mov eax, [ebp-0x14]
       // 0x4337b1: mov edx, 0x4889b0 — edx points at RECT[i].bottom of the RECT[2] table 0x4889a4 (stride 0x10)
       let edx: any = 0x4889b0;
       do {
         // 0x4337b6..0x4337db: cmp [edx-0xc] (left), eax; jg next; movzx ecx, si; cmp ecx, [edx-0x4] (right); jg next;
         //                     movzx ecx, bx; cmp ecx, [edx-0x8] (top); jl next; cmp ecx, [edx] (bottom); jg next (all signed)
-        if (!(ro_i32(edx - 0xc) > eax) && !(si > ro_i32(edx - 0x4)) && !(bx < ro_i32(edx - 0x8)) &&
+        if (!(ro_i32(edx - 0xc) > si) && !(si > ro_i32(edx - 0x4)) && !(bx < ro_i32(edx - 0x8)) &&
           !(bx > ro_i32(edx))) {
           G.data_477994.setFocusedWidget(0);                   // 0x4337e1..0x4337e9: push 0x0; ecx = [0x477994]; call sub_4072c0
           // edx survives the call: sub_4072c0 (0x4072c0..0x4072d6) never writes edx.
@@ -464,13 +462,11 @@ export class CPreferencesScreen {
       } while (ult(edx, 0x4889d0));                       // 0x4338d8..0x4338de: cmp edx, 0x4889d0; jb 0x4337b6
       // 0x4338e4..0x4338f8: movzx ecx, bx; push ecx; movzx edx, si; push edx; [ebp-0xc] = ecx; lea ecx, [edi+0xa0];
       //                     [ebp-0x8] = edx; call sub_406f90
-      const var_c = bx;
-      const var_8 = si;
-      if (this.viewInsetSlider.handleMouseDown(var_8, var_c) === 0) {          // 0x4338fd..0x4338ff: test eax, eax; jne 0x43392b
+      if (this.viewInsetSlider.handleMouseDown(si, bx) === 0) {          // 0x4338fd..0x4338ff: test eax, eax; jne 0x43392b
         // 0x433901..0x43390f: push [ebp-0xc]; push [ebp-0x8]; lea ecx, [edi+0x140]; call sub_406f90
-        if (this.soundVolumeSlider.handleMouseDown(var_8, var_c) === 0) {       // 0x433914..0x433916: test eax, eax; jne 0x43392b
+        if (this.soundVolumeSlider.handleMouseDown(si, bx) === 0) {       // 0x433914..0x433916: test eax, eax; jne 0x43392b
           // 0x433918..0x433926: push [ebp-0xc]; push [ebp-0x8]; lea ecx, [edi+0x1e0]; call sub_406f90
-          this.musicVolumeSlider.handleMouseDown(var_8, var_c);
+          this.musicVolumeSlider.handleMouseDown(si, bx);
         }
       }
       return 0;                                           // 0x43392b: xor eax, eax
@@ -484,14 +480,12 @@ export class CPreferencesScreen {
     handleMouseUp(x: any, y: any): any {
       const si = lo16u(x);                               // 0x433991: mov si, word [ebp+0x8]
       const di = lo16u(y);                               // 0x433995: mov di, word [ebp+0xc]
-      const var_8 = di;                                   // 0x43399b, 0x4339a3: movzx ecx, di; mov [ebp-0x8], ecx
-      const var_4 = si;                                   // 0x43399f, 0x4339ac: movzx edx, si; mov [ebp-0x4], edx
       // 0x433999..0x4339af: push 0x1; push ecx; push edx; lea ecx, [ebx+0xa0]; call sub_406c00
-      this.viewInsetSlider.dragThumb(var_4, var_8, 1);
+      this.viewInsetSlider.dragThumb(si, di, 1);
       // 0x4339b4..0x4339c4: push 0x1; push [ebp-0x8]; push [ebp-0x4]; lea ecx, [ebx+0x140]; call sub_406c00
-      this.soundVolumeSlider.dragThumb(var_4, var_8, 1);
+      this.soundVolumeSlider.dragThumb(si, di, 1);
       // 0x4339c9..0x4339d9: push 0x1; push [ebp-0x8]; push [ebp-0x4]; lea ecx, [ebx+0x1e0]; call sub_406c00
-      return this.musicVolumeSlider.dragThumb(var_4, var_8, 1);
+      return this.musicVolumeSlider.dragThumb(si, di, 1);
     }
 
     // Original: sub_4339e7 at 0x4339e7
@@ -505,14 +499,13 @@ export class CPreferencesScreen {
       const bx = lo16u(y);                               // 0x4339f7: mov bx, word [ebp+0xc]
       let edi: any = -1;                                       // 0x4339fb: mov edi, 0xffffffff
       let ecx: any = 0;                                        // 0x433a00: xor ecx, ecx
-      const var_10 = si;                                  // 0x433a02..0x433a05: movzx eax, si; mov [ebp-0x10], eax
       let edx: any = 0x4889b0;                                 // 0x433a08: mov edx, 0x4889b0 (RECT[0].bottom of table 0x4889a4)
       // 0x433a0d: jmp 0x433a87
       do {
         // 0x433a87..0x433aa1: eax = [edx-0xc] (left); cmp eax, [ebp-0x10]; jg next; movzx eax, si; cmp eax, [edx-0x4]
         //                     (right); jg next; movzx eax, bx; cmp eax, [edx-0x8] (top); jl next; cmp eax, [edx] (bottom);
         //                     jg next (all signed)
-        if (!(ro_i32(edx - 0xc) > var_10) && !(si > ro_i32(edx - 0x4)) && !(bx < ro_i32(edx - 0x8)) &&
+        if (!(ro_i32(edx - 0xc) > si) && !(si > ro_i32(edx - 0x4)) && !(bx < ro_i32(edx - 0x8)) &&
           !(bx > ro_i32(edx))) {
           edi = ecx;                                      // 0x433aa3: mov edi, ecx
         }
@@ -524,14 +517,12 @@ export class CPreferencesScreen {
         G.data_477994.playSound(9, 0);                  // 0x433a1e..0x433a28: push 0; push 9; ecx = [0x477994]; call sub_41d670
       }
       this.hoveredButton = edi;                             // 0x433a2d..0x433a30: ecx = [ebp-0x14]; mov [ecx+0xc], edi
-      const var_4 = bx;                                   // 0x433a35, 0x433a46: movzx edx, bx; mov [ebp-0x4], edx
-      const var_8 = si;                                   // 0x433a39, 0x433a43: movzx eax, si; mov [ebp-0x8], eax
       // 0x433a33..0x433a49: push 0x0; push edx; push eax; ecx += 0xa0; call sub_406c00
-      this.viewInsetSlider.dragThumb(var_8, var_4, 0);
+      this.viewInsetSlider.dragThumb(si, bx, 0);
       // 0x433a4e..0x433a61: push 0x0; push [ebp-0x4]; push [ebp-0x8]; ecx = [ebp-0x14] + 0x140; call sub_406c00
-      this.soundVolumeSlider.dragThumb(var_8, var_4, 0);
+      this.soundVolumeSlider.dragThumb(si, bx, 0);
       // 0x433a66..0x433a79: push 0x0; push [ebp-0x4]; push [ebp-0x8]; ecx = [ebp-0x14] + 0x1e0; call sub_406c00
-      return this.musicVolumeSlider.dragThumb(var_8, var_4, 0);
+      return this.musicVolumeSlider.dragThumb(si, bx, 0);
     }
 
     // Original: sub_433ab3 at 0x433ab3

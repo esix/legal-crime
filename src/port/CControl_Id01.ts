@@ -387,12 +387,11 @@ export class CControl_Id01 extends CControl {
         // 0x403bab..0x403bba: eax = movsx [ebp-0x34]; [ebp-0x8] = eax; eax = eax * movsx [this+0x12] (imul) + esi
         const var_8 = rd16s(frame, 2);
         // 0x403bbc..0x403bc6: edx = movsx cx; [ebp-0x4] = edx; cmp byte [eax+edx], 0x52 ('R'); je 0x403c12
-        const var_4 = cx;
-        if (esi[(Math.imul(var_8, this.mapWidth) + var_4) | 0] === 0x52) {
+        if (esi[(Math.imul(var_8, this.mapWidth) + cx) | 0] === 0x52) {
           return 0;
         }
         // 0x403bc8..0x403bd9: eax = [ebp-0x8] * movsx [this+0x12] + esi; dl = byte [eax + [ebp-0x4]]
-        const dl = esi[(Math.imul(var_8, this.mapWidth) + var_4) | 0];
+        const dl = esi[(Math.imul(var_8, this.mapWidth) + cx) | 0];
         if (dl === 0x46) {            // 0x403bdc: cmp dl, 0x46 ('F'); je 0x403c12
           return 0;
         }

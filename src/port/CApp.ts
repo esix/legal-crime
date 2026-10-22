@@ -2274,9 +2274,8 @@ export class CApp {
         let esi: any = var_8.getFirstOrNextItem(1);                     // 0x41c45c..0x41c469: push 1; call 0x43e305; mov esi, eax
         // 0x41c46b..0x41c478: test esi, esi; je 0x41c497; mov ecx, esi; call 0x419140; test eax, eax; jne 0x41c497
         if (esi && esi.isSessionChosen() === 0) {
-            const edi = var_8;                              // 0x41c47a: mov edi, [ebp-8]
             for (;;) {
-                esi = edi.getFirstOrNextItem(0);                   // 0x41c47d..0x41c486: push 0; mov ecx, edi; call 0x43e305; mov esi, eax
+                esi = var_8.getFirstOrNextItem(0);                   // 0x41c47d..0x41c486: push 0; mov ecx, edi; call 0x43e305; mov esi, eax
                 if (!esi) {                                 // 0x41c488..0x41c48a: test esi, esi; je 0x41c497
                     break;
                 }

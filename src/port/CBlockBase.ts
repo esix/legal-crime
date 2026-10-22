@@ -136,7 +136,6 @@ export class CBlockBase extends CStaticObject {
       if (ebx === 0) {                        // 0x41fdc2..0x41fdc4: test ebx, ebx; je 0x41fde6
         return ebx;                           // 0x41fde6..0x41fdec: eax = 0; ret 4
       }
-      const esi = var_4;                      // 0x41fdc6: mov esi, [ebp-4]
       let eax: any;
       for (;;) {
         eax = collector.getObjectId();           // 0x41fdc9..0x41fdcd: ecx = edi; call [vt+0x8]
@@ -145,7 +144,7 @@ export class CBlockBase extends CStaticObject {
           break;
         }
         // 0x41fdd6..0x41fdde: push 0; push 5; ecx = esi; call [vt+0x0] (iterate, op 5 = next)
-        ebx = esi.seek(5, 0);     // 0x41fde0: mov ebx, eax
+        ebx = var_4.seek(5, 0);     // 0x41fde0: mov ebx, eax
         if (ebx === 0) {                      // 0x41fde2..0x41fde4: test ebx, ebx; jne 0x41fdc9
           return ebx;                         // 0x41fde6..0x41fdec: eax = 0; ret 4
         }
@@ -168,7 +167,6 @@ export class CBlockBase extends CStaticObject {
       if (ebx === 0) {                        // 0x41fe42..0x41fe44: test ebx, ebx; je 0x41fe66
         return ebx;                           // 0x41fe66..0x41fe6c: eax = 0; ret 4
       }
-      const esi = var_4;                      // 0x41fe46: mov esi, [ebp-4]
       let eax: any;
       for (;;) {
         eax = collector.getObjectId();           // 0x41fe49..0x41fe4d: ecx = edi; call [vt+0x8]
@@ -177,7 +175,7 @@ export class CBlockBase extends CStaticObject {
           break;
         }
         // 0x41fe56..0x41fe5e: push 0; push 5; ecx = esi; call [vt+0x0] (iterate, op 5 = next)
-        ebx = esi.seek(5, 0);     // 0x41fe60: mov ebx, eax
+        ebx = var_4.seek(5, 0);     // 0x41fe60: mov ebx, eax
         if (ebx === 0) {                      // 0x41fe62..0x41fe64: test ebx, ebx; jne 0x41fe49
           return ebx;                         // 0x41fe66..0x41fe6c: eax = 0; ret 4
         }
@@ -200,7 +198,6 @@ export class CBlockBase extends CStaticObject {
       if (ebx === 0) {                        // 0x41fead..0x41feaf: test ebx, ebx; jne 0x41febf
         return 1;                             // 0x41feb1..0x41febc: mov eax, 1; ret 4
       }
-      const edi = var_4;                      // 0x41febf: mov edi, [ebp-4]
       for (;;) {
         const eax = esi.getObjectId();     // 0x41fec2..0x41fec6: ecx = esi; call [vt+0x8]
         // 0x41fec9..0x41fecd: cmp ax, word [ebx+0x8]; jne 0x41fedb
@@ -208,7 +205,7 @@ export class CBlockBase extends CStaticObject {
           return ebx.field_0xc;               // 0x41fecf..0x41fed8: mov eax, [ebx+0xc]; ret 4
         }
         // 0x41fedb..0x41fee3: push 0; push 5; ecx = edi; call [vt+0x0] (iterate, op 5 = next)
-        ebx = edi.seek(5, 0);     // 0x41fee5: mov ebx, eax
+        ebx = var_4.seek(5, 0);     // 0x41fee5: mov ebx, eax
         if (ebx === 0) {                      // 0x41fee7..0x41fee9: test ebx, ebx; jne 0x41fec2
           return 1;                           // 0x41feeb: jmp 0x41feb1 (mov eax, 1; ret 4)
         }
@@ -230,7 +227,6 @@ export class CBlockBase extends CStaticObject {
       let var_30: any = var_4.seek(4, 0);   // 0x41ff7b: mov [ebp-0x30], eax
       if (var_30 !== 0) {                     // 0x41ff79..0x41ff7e: test eax, eax; jne 0x41ffca
         // 0x41ffca: lea esi,[edi+8] (esi = &this->world; only dereferenced below as the world pointer)
-        const var_8 = var_4;                  // 0x41ffcd..0x41ffd0: ecx = [ebp-4]; [ebp-8] = ecx
         do {
           // 0x41ffd3..0x41ffdd: ecx = [ebp-0x30]; push dword [ecx+0x8]; ecx = [esi] (world); call [vt+0x4] (ret 4)
           // X1: dword push of the 16-bit item field (i32-arg16 in _layouts.json); passed as the narrow field.
@@ -241,7 +237,7 @@ export class CBlockBase extends CStaticObject {
           // 0x41fff2..0x41fff6: cmp dword [ebp-0x2c], 0; je 0x420108
           // 0x41fffc..0x420006: ecx = [ebp-0x2c]; call [vt+0x54]; test eax, eax; je 0x420108
           if (var_2c === 0 || !var_2c.isAlive()) {
-            var_8.removeCurrent();         // 0x420108..0x42010d: ecx = [ebp-8]; call [vt+0x8] (remove cursor item)
+            var_4.removeCurrent();         // 0x420108..0x42010d: ecx = [ebp-8]; call [vt+0x8] (remove cursor item)
             // 0x420110: jmp 0x4200ed
           } else {
             let skip: any = false;
@@ -286,7 +282,7 @@ export class CBlockBase extends CStaticObject {
             }
           }
           // 0x4200ed..0x4200f6: push 0; push 5; ecx = [ebp-8]; call [vt+0x0] (iterate, op 5 = next)
-          var_30 = var_8.seek(5, 0);   // 0x4200fa: mov [ebp-0x30], eax
+          var_30 = var_4.seek(5, 0);   // 0x4200fa: mov [ebp-0x30], eax
         } while (var_30 !== 0);               // 0x4200f8 / 0x4200fd: test eax, eax; jne 0x41ffd3
         // 0x420103: jmp 0x41ff80
       }

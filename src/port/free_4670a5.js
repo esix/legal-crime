@@ -45,7 +45,6 @@ export function stackFloatRef(frame, off) {
 /** Copies the braced text of a named section of an episode file into a buffer. */
 export function readEpisodeSection(sectionName, fileName, outBuffer, bufferSize) {
     let esi = sectionName;                                                    // 0x468012: mov esi, [ebp+8]
-    const edi = outBuffer;                                                  // 0x468015: mov edi, [ebp+0x10]
     // 0x468018..0x468025: push 0x49eee7 ("r"); push [ebp+0xc]; call 0x46af58 (fopen); add esp, 8
     const ebx = fopen(fileName, 0x49eee7);
     if (ebx === 0) {                                                 // 0x46802a: test ebx, ebx; jne 0x468049
@@ -75,7 +74,7 @@ export function readEpisodeSection(sectionName, fileName, outBuffer, bufferSize)
     if (var_4 !== -1 && var_4 !== 0x7d && (lo16s(bufferSize) - 1) > esi) {
         for (;;) {
             // 0x4680ed..0x4680f3: mov cl, byte [ebp-4]; movsx edx, si; mov byte [edx+edi], cl
-            edi[lo16s(esi)] = var_4 & 0xff;
+            outBuffer[lo16s(esi)] = var_4 & 0xff;
             esi = setLo16(esi, esi + 1);                             // 0x4680f6: inc si
             var_4 = fgetc(ebx);                                 // 0x4680f8..0x468101: push ebx; call 0x46cf88 (fgetc); [ebp-4] = eax
             if (var_4 === -1) break;                                 // 0x468104..0x46810b: cmp eax, -1; je 0x4680bf
@@ -85,7 +84,7 @@ export function readEpisodeSection(sectionName, fileName, outBuffer, bufferSize)
         }
     }
     // 0x4680bf..0x4680c2: movsx ecx, si; mov byte [ecx+edi], 0
-    edi[lo16s(esi)] = 0;
+    outBuffer[lo16s(esi)] = 0;
     fclose(ebx);                                                 // 0x4680c6..0x4680c7: push ebx; call 0x46ae64 (fclose)
     return 1;                                                        // 0x4680cf: mov eax, 1
 }
@@ -137,10 +136,9 @@ export function emptyProcedure() {
 // _globals.json 0x49ef10 "mutable": false), otherwise returns s0 unchanged.
 /** Maps a printable character code through the 0x49ef10 table; others pass through. */
 export function translateCharCode(charCode) {
-    const ecx = charCode;                                                  // 0x468373: mov ecx, [ebp+8]
     // 0x468376..0x46837e: cmp ecx, 0x7e; jg 0x468380; cmp ecx, 0x20; jge 0x468384 (signed)
-    if (ecx > 0x7e || ecx < 0x20) {
-        return ecx;                                                  // 0x468380: mov eax, ecx
+    if (charCode > 0x7e || charCode < 0x20) {
+        return charCode;                                                  // 0x468380: mov eax, ecx
     }
-    return ro_i32(0x49ef10 + Math.imul(ecx, 4));                     // 0x468384: mov eax, [4*ecx + 0x49ef10]
+    return ro_i32(0x49ef10 + Math.imul(charCode, 4));                     // 0x468384: mov eax, [4*ecx + 0x49ef10]
 }

@@ -20,11 +20,10 @@ export class CObList_Sched10 {
     seek(op: any, unused: any): any {
         // 0x4173c1..0x4173ca: push dword [ebp+8]; ecx = this + 4; call sub_41f3c2
         const eax = this.items.navigate(op);
-        const var_4 = eax;                  // 0x4173d1: mov [ebp-4], eax
         if (!eax) {                         // 0x4173cf / 0x4173d4: test eax, eax; jne 0x4173de
             return 0;                       // 0x4173d6: xor eax, eax; ret 8
         }
-        return var_4.getWrappedObject();           // 0x4173de..0x4173e1: mov ecx, [ebp-4]; call sub_4175c0; ret 8
+        return eax.getWrappedObject();           // 0x4173de..0x4173e1: mov ecx, [ebp-4]; call sub_4175c0; ret 8
     }
 
     // Original: sub_4173f0 at 0x4173f0
@@ -34,11 +33,10 @@ export class CObList_Sched10 {
     seekEventTime(outTime: any, op: any, unused: any): any {
         // 0x4173f9..0x417402: push dword [ebp+0xc]; ecx = this + 4; call sub_41f3c2
         const eax = this.items.navigate(op);
-        const var_4 = eax;                  // 0x417409: mov [ebp-4], eax
         if (!eax) {                         // 0x417407 / 0x41740c: test eax, eax; jne 0x41741e
             return outTime.setValue(0);     // 0x41740e..0x417413: push 0; mov ecx, [ebp+8]; call sub_402cb0; ret 0xc
         }
-        return var_4.getEventTime(outTime);     // 0x41741e..0x417424: push dword [ebp+8]; mov ecx, [ebp-4]; call sub_4175e0; ret 0xc
+        return eax.getEventTime(outTime);     // 0x41741e..0x417424: push dword [ebp+8]; mov ecx, [ebp-4]; call sub_4175e0; ret 0xc
     }
 
     // Original: sub_417430 at 0x417430
@@ -48,14 +46,13 @@ export class CObList_Sched10 {
     seekEventCode(op: any, unused: any): any {
         // 0x417439..0x417442: push dword [ebp+8]; ecx = this + 4; call sub_41f3c2
         const eax = this.items.navigate(op);
-        const var_4 = eax;                  // 0x417449: mov [ebp-4], eax
         if (!eax) {                         // 0x417447 / 0x41744c: test eax, eax; jne 0x417456
             return 0;                       // 0x41744e: xor eax, eax; ret 8
         }
         // 0x417456..0x417459: mov ecx, [ebp-4]; call sub_417600; ret 8. sub_417600 sets only ax (upper half =
         // high half of the event pointer). UNVERIFIED: this slot returns eax, so its upper 16 bits are that pointer
         // half in the original (JS: the int16 value only); callers of this slot that use the upper bits must be marked there.
-        return var_4.getEventCode();
+        return eax.getEventCode();
     }
 
     // Original: sub_417464 at 0x417464

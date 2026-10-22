@@ -140,14 +140,13 @@ export const sub_458edc = unported('sub_458edc'); // fragment of sub_458ce0 (jum
 // their low byte / byte / word.
 /** Parses a type-14 drop notice payload into slot id, drop turn and reason out-refs. */
 export function parseDropNoticePacket(packet, outSlotId, outDropTurn, outReason) {
-  const var_10 = packet;                               // 0x45a236: mov [ebp-0x10], ecx
   // UNVERIFIED: [ebp-0xc], [ebp-0x8], [ebp-0x4] are uninitialised stack dwords; when sscanf assigns fewer than three
   // fields the original stores stack garbage. The cells start at 0 here.
   const var_c = localRef(0);
   const var_8 = localRef(0);
   const var_4 = localRef(0);
   // 0x45a239..0x45a251: push &[ebp-4]; push &[ebp-8]; push &[ebp-0xc]; push 0x48de55; push this+9; call sub_46a404
-  let eax = sscanf(var_10.field_0x8.subarray(1), 0x48de55, var_c, var_8, var_4);
+  let eax = sscanf(packet.field_0x8.subarray(1), 0x48de55, var_c, var_8, var_4);
   eax = (eax & ~0xff) | (var_c.get() & 0xff);        // 0x45a256: mov al, [ebp-0xc]
   outSlotId.set(var_c.get() & 0xff);                        // 0x45a259..0x45a25c: mov ecx, [ebp+8]; mov byte [ecx], al
   eax = (eax & ~0xff) | (var_8.get() & 0xff);        // 0x45a25e: mov al, [ebp-0x8]
@@ -166,11 +165,10 @@ export function parseDropNoticePacket(packet, outSlotId, outDropTurn, outReason)
 // length byte at this+0xa+len, data at this+0xb+len. Returns the new packet.
 /** Parses a type-15 relay header and returns a new CPacketAck built from the embedded bytes. */
 export function unwrapRelayedPacket(packet, outRecoveryPeerId, outSlotId) {
-  const esi = packet;                                  // 0x45a329: mov esi, ecx
   // UNVERIFIED: [ebp-0x10], [ebp-0xc] are uninitialised stack dwords (garbage if sscanf does not assign them).
   const var_10 = localRef(0);
   const var_c = localRef(0);
-  const var_8 = esi.field_0x8.subarray(1);           // 0x45a338..0x45a33c: lea ecx, [esi+9]; mov [ebp-0x8], ecx
+  const var_8 = packet.field_0x8.subarray(1);           // 0x45a338..0x45a33c: lea ecx, [esi+9]; mov [ebp-0x8], ecx
   // 0x45a32b..0x45a33f: push &[ebp-0xc]; push &[ebp-0x10]; push 0x48de75; push ecx; call sub_46a404
   sscanf(var_8, 0x48de75, var_10, var_c);
   outRecoveryPeerId.set(var_10.get() & 0xff);                       // 0x45a344..0x45a34a: mov cl, [ebp-0x10]; mov byte [[ebp+8]], cl
@@ -180,10 +178,10 @@ export function unwrapRelayedPacket(packet, outRecoveryPeerId, outSlotId) {
   let ebx = new CPacketAck().initPacketAck(); // 0x45a372..0x45a379: ecx = ebx; call sub_45a000; mov ebx, eax
   const di = (edi << 16) >> 16;                      // 0x45a37b: movsx ecx, di
   // 0x45a37e..0x45a383: add ecx, esi; mov [ebp-0x4], ecx; movsx ecx, byte [ecx+0xa]  (C this+0xa+di = field_0x8[2+di])
-  const len = (esi.field_0x8[2 + di] << 24) >> 24;
+  const len = (packet.field_0x8[2 + di] << 24) >> 24;
   // 0x45a387..0x45a391: push ecx; push [ebp-0x4]+0xb (C this+0xb+di = field_0x8 + 3+di); ecx = ebx; call sub_443150
   // (called even when ebx is NULL, as in the original)
-  ebx.setPayloadBytes(esi.field_0x8.subarray(3 + di), len);
+  ebx.setPayloadBytes(packet.field_0x8.subarray(3 + di), len);
   // 0x45a396: add esp, 0x14 (sscanf 4 slots + strlen 1 slot)
   return ebx;                                        // 0x45a399..0x45a3a1: mov eax, ebx; ret 0x8
 }
@@ -194,15 +192,14 @@ export function unwrapRelayedPacket(packet, outRecoveryPeerId, outSlotId) {
 // text length at +0x8 and length+1 at +0x108.
 /** Clears the payload and formats a type-2 "%d %d 0" message with the given word value. */
 export function buildMessageType2(packet, value) {
-  const ebx = packet;                                  // 0x45a445: mov ebx, ecx
-  memset(ebx.field_0x8, 0, 0x100);               // 0x45a447..0x45a452: push 0x100; push 0; push ebx+8; call sub_46b37c
-  const var_4 = ebx.field_0x8.subarray(1);           // 0x45a463..0x45a467: lea eax, [ebx+9]; mov [ebp-0x4], eax
+  memset(packet.field_0x8, 0, 0x100);               // 0x45a447..0x45a452: push 0x100; push 0; push ebx+8; call sub_46b37c
+  const var_4 = packet.field_0x8.subarray(1);           // 0x45a463..0x45a467: lea eax, [ebx+9]; mov [ebp-0x4], eax
   // 0x45a457..0x45a46a: movsx eax, word [ebp+8]; push eax; push 2; push 0x48de8d; push eax(this+9); call sub_46956c
   sprintf(var_4, 0x48de8d, 2, lo16s(value));
   let eax = strlen(var_4);                       // 0x45a46f..0x45a473: push [ebp-0x4]; call sub_469274
-  ebx.field_0x8[0] = eax & 0xff;                     // 0x45a478: mov byte [ebx+0x8], al
+  packet.field_0x8[0] = eax & 0xff;                     // 0x45a478: mov byte [ebx+0x8], al
   eax = (((eax << 24) >> 24) + 1) | 0;               // 0x45a47b..0x45a47e: movsx eax, al; inc eax
-  ebx.field_0x108 = eax;                             // 0x45a47f: mov [ebx+0x108], eax
+  packet.field_0x108 = eax;                             // 0x45a47f: mov [ebx+0x108], eax
   return eax;                                        // 0x45a485..0x45a48c: add esp, 0x20; ret 0x4
 }
 
@@ -211,11 +208,10 @@ export function buildMessageType2(packet, value) {
 // Parses "%*d %*d %d" (0x48de9e) and stores the low byte of the value.
 /** Parses the third payload number ("%*d %*d %d") into a sequence byte out-ref. */
 export function parseTurnEndSequence(packet, outSequence) {
-  const var_8 = packet;                                // 0x45a536: mov [ebp-0x8], ecx
   // UNVERIFIED: [ebp-0x4] is an uninitialised stack dword (garbage if sscanf does not assign it).
   const var_4 = localRef(0);
   // 0x45a539..0x45a549: push &[ebp-4]; push 0x48de9e; push this+9; call sub_46a404
-  let eax = sscanf(var_8.field_0x8.subarray(1), 0x48de9e, var_4);
+  let eax = sscanf(packet.field_0x8.subarray(1), 0x48de9e, var_4);
   eax = (eax & ~0xff) | (var_4.get() & 0xff);        // 0x45a54e: mov al, [ebp-0x4]
   outSequence.set(var_4.get() & 0xff);                        // 0x45a551..0x45a554: mov ecx, [ebp+8]; mov byte [ecx], al
   return eax | 0;                                    // 0x45a556..0x45a55c: add esp, 0xc; ret 0x4
@@ -226,11 +222,10 @@ export function parseTurnEndSequence(packet, outSequence) {
 // (acknowledge), else 0.
 /** Returns 1 if the payload's message type is 4, else 0. */
 export function isTurnEndPacket(packet) {
-  const var_8 = packet;                                // 0x45a566: mov [ebp-0x8], ecx
   // UNVERIFIED: [ebp-0x4] is an uninitialised stack dword (garbage if sscanf does not assign it).
   const var_4 = localRef(0);
   // 0x45a569..0x45a579: push &[ebp-4]; push 0x48dea9; push this+9; call sub_46a404; add esp, 0xc
-  sscanf(var_8.field_0x8.subarray(1), 0x48dea9, var_4);
+  sscanf(packet.field_0x8.subarray(1), 0x48dea9, var_4);
   let eax = 1;                                       // 0x45a586: mov eax, 0x1
   if ((var_4.get() & 0xffff) !== 4) {                // 0x45a581: cmp word [ebp-0x4], 0x4; 0x45a58b: je 0x45a58f
     eax = 0;                                         // 0x45a58d: xor eax, eax
@@ -243,11 +238,10 @@ export function isTurnEndPacket(packet) {
 // of 1, 0x1f, 0x20, 2, 3, 7, 0x13, 0x32, else 0.
 /** Returns 1 if the payload's message type is one of 1,2,3,7,0x13,0x1f,0x20,0x32, else 0. */
 export function isImmediatePacketType(packet) {
-  const var_8 = packet;                                // 0x45a599: mov [ebp-0x8], ecx
   // UNVERIFIED: [ebp-0x4] is an uninitialised stack dword (garbage if sscanf does not assign it).
   const var_4 = localRef(0);
   // 0x45a59c..0x45a5ac: push &[ebp-4]; push 0x48dea9; push this+9; call sub_46a404; add esp, 0xc
-  sscanf(var_8.field_0x8.subarray(1), 0x48dea9, var_4);
+  sscanf(packet.field_0x8.subarray(1), 0x48dea9, var_4);
   const ax = var_4.get() & 0xffff;                   // 0x45a5b4: mov ax, word [ebp-0x4]
   let eax;
   if (ax === 0x1 ||                                  // 0x45a5b8: cmp ax, 0x1; je 0x45a5ec
@@ -272,11 +266,10 @@ export function isImmediatePacketType(packet) {
 // sub_465a60 @0x465a8c. Parses "%*d %*ld %u" (0x48deb4) and stores the low byte of the value.
 /** Parses the third payload field ("%*d %*ld %u") into a player id byte out-ref. */
 export function parsePacketPlayerId(packet, outPlayerId) {
-  const var_8 = packet;                                // 0x45a6e6: mov [ebp-0x8], ecx
   // UNVERIFIED: [ebp-0x4] is an uninitialised stack dword (garbage if sscanf does not assign it).
   const var_4 = localRef(0);
   // 0x45a6e9..0x45a6f9: push &[ebp-4]; push 0x48deb4; push this+9; call sub_46a404
-  let eax = sscanf(var_8.field_0x8.subarray(1), 0x48deb4, var_4);
+  let eax = sscanf(packet.field_0x8.subarray(1), 0x48deb4, var_4);
   eax = (eax & ~0xff) | (var_4.get() & 0xff);        // 0x45a6fe: mov al, [ebp-0x4]
   outPlayerId.set(var_4.get() & 0xff);                        // 0x45a701..0x45a704: mov ecx, [ebp+8]; mov byte [ecx], al
   return eax | 0;                                    // 0x45a706..0x45a70c: add esp, 0xc; ret 0x4
@@ -293,12 +286,10 @@ export function parsePacketPlayerId(packet, outPlayerId) {
 // [ebp-0x3] (search id).
 /** Rebuilds the comm's player-slot list from a type-12 player table packet. */
 export function syncPlayerSlotsFromTable(packet, comm, ownPlayerId) {
-  const var_14 = packet;                               // 0x45a719: mov [ebp-0x14], ecx
-  const esi = comm;                                    // 0x45a71c: mov esi, [ebp+0x8]
   // 0x45a71f..0x45a725: push 4; ecx = esi; call [vt+0x54] (sub_458cc8 for CCUDPGameCommunication: no stack args,
   // returns &this+0x188). The `push 4` is left on the stack and is the s0 of the following sub_41f3c2 call
   // (_abi.md §8: stack-sharing 0x45a71f → 0x45a72d).
-  let eax = esi.getSlotList();
+  let eax = comm.getSlotList();
   const var_10 = eax;                                // 0x45a728..0x45a72a: mov ecx, eax; mov [ebp-0x10], ecx
   eax = var_10.navigate(4);                       // 0x45a72d: call sub_41f3c2 (s0 = 4 pushed @0x45a71f)
   let ebx = eax;                                     // 0x45a732: mov ebx, eax
@@ -309,12 +300,12 @@ export function syncPlayerSlotsFromTable(packet, comm, ownPlayerId) {
     ebx = eax;                                       // 0x45a7db: mov ebx, eax
   }                                                  // 0x45a7dd..0x45a7e1: test ebx, ebx; jne 0x45a7c5; jmp 0x45a73c
   // ---- 0x45a73c
-  eax = strlen(var_14.field_0x8.subarray(1));    // 0x45a73c..0x45a743: push this+9; call sub_469274
+  eax = strlen(packet.field_0x8.subarray(1));    // 0x45a73c..0x45a743: push this+9; call sub_469274
   eax = (eax + 2) | 0;                               // 0x45a748: add eax, 0x2
   let var_c = eax & 0xffff;                          // 0x45a74b: mov word [ebp-0xc], ax
   eax = (eax << 16) >> 16;                           // 0x45a74f: cwde
   // 0x45a750..0x45a753: mov ecx, [ebp-0x14]; mov ax, word [eax+ecx+0x8]  (C this+8+eax = field_0x8[eax])
-  const var_a = rd16s(var_14.field_0x8, eax);        // 0x45a758: mov word [ebp-0xa], ax
+  const var_a = rd16s(packet.field_0x8, eax);        // 0x45a758: mov word [ebp-0xa], ax
   var_c = (var_c + 2) & 0xffff;                      // 0x45a75c: add word [ebp-0xc], 0x2
   let var_8 = 0;                                     // 0x45a761..0x45a763: xor ecx, ecx; mov word [ebp-0x8], cx
   // 0x45a767: add esp, 0x4 (strlen)
@@ -324,13 +315,13 @@ export function syncPlayerSlotsFromTable(packet, comm, ownPlayerId) {
     for (;;) {
       // ---- 0x45a7e6: record loop
       // 0x45a7e6..0x45a7ed: movsx ecx, word [ebp-0xc]; mov edx, [ebp-0x14]; mov cl, byte [ecx+edx+0x8]
-      const cl = var_14.field_0x8[(var_c << 16) >> 16];
+      const cl = packet.field_0x8[(var_c << 16) >> 16];
       var_4 = cl;                                    // 0x45a7f1: mov byte [ebp-0x4], cl
       var_c = (var_c + 1) & 0xffff;                  // 0x45a7f4: inc word [ebp-0xc]
       // 0x45a7f8..0x45a7fd: push ecx; ecx = esi; call [vt+0x50] (sub_458c70: find slot by id). The pushed dword is
       // ecx = (sign-extended offset with cl in its low byte); the callee reads only that byte (0x458ca8
       // `cmp al, byte [ebp+8]`), so the byte is passed.
-      eax = esi.findSlotById(cl);
+      eax = comm.findSlotById(cl);
       ebx = eax;                                     // 0x45a800: mov ebx, eax
       if (ebx !== 0) {                               // 0x45a802..0x45a804: test ebx, ebx; je 0x45a831
         ebx.setListed(1);                    // 0x45a806..0x45a80c: push 1; ecx = ebx; call [vt+0xa0]
@@ -343,7 +334,7 @@ export function syncPlayerSlotsFromTable(packet, comm, ownPlayerId) {
             // 0x45a88c..0x45a893: push dword [ebp-0x3]; ecx = esi; call [vt+0x50]. The dword's upper three bytes
             // are [ebp-0x2], [ebp-0x1] and the low byte of the saved ebp (_abi.json unverified ebp read 0x45a893);
             // the callee reads only the low byte (0x458ca8), so the byte is passed.
-            eax = esi.findSlotById(var_3);
+            eax = comm.findSlotById(var_3);
             ebx = eax;                               // 0x45a896: mov ebx, eax
             var_3 = (var_3 - 1) & 0xff;              // 0x45a898: dec byte [ebp-0x3]
           } while (ebx === 0);                       // 0x45a89b..0x45a89f: test ebx, ebx; je 0x45a88c; jmp 0x45a83c
@@ -357,8 +348,8 @@ export function syncPlayerSlotsFromTable(packet, comm, ownPlayerId) {
         // SOCKADDR_IN (4 dword slots s1..s4). The s0 dword is [ebp-0x4..-0x1] = id byte, search byte and two
         // uninitialised bytes; sub_45ab40 reads only its low byte (0x45ab93 `mov cl, byte [ebp+8]`), so the id
         // byte is passed. s5 = s1 of this function (sub_45ab40 reads its byte @0x45ab9c).
-        edi = edi.initNetPlayerSlot(var_4, rd32(var_14.field_0x8, off), rd32(var_14.field_0x8, off + 4),
-          rd32(var_14.field_0x8, off + 8), rd32(var_14.field_0x8, off + 0xc), ownPlayerId);
+        edi = edi.initNetPlayerSlot(var_4, rd32(packet.field_0x8, off), rd32(packet.field_0x8, off + 4),
+          rd32(packet.field_0x8, off + 8), rd32(packet.field_0x8, off + 0xc), ownPlayerId);
         var_10.insertItem(5, edi);                  // 0x45a873..0x45a879: push edi; push 5; ecx = [ebp-0x10]; call sub_41f3e0
         // 0x45a87e..0x45a884: push 1; ecx = edi; call [vt+0xa0] (edi NULL if operator new failed: literal, X9)
         edi.setListed(1);
@@ -399,10 +390,9 @@ export function syncPlayerSlotsFromTable(packet, comm, ownPlayerId) {
 // out-ref. Callers: sub_45ae60 @0x45ae82, sub_465ff0 @0x466046. Copies +0x10c, +0x110 (byte), +0x114.
 /** Copies a CPacketAck's sequence, player id byte and ack sequence into out-refs. */
 export function readPacketAckHeader(packet, outSequence, outPlayerId, outAckSequence) {
-  const edx = packet;                                  // 0x45a90b: mov edx, ecx
-  outSequence.set(edx.field_0x10c);                           // 0x45a90d..0x45a916: mov eax, [edx+0x10c]; mov [[ebp+8]], eax
-  outPlayerId.set(edx.field_0x110);                           // 0x45a918..0x45a921: mov al, [edx+0x110]; mov byte [[ebp+0xc]], al
-  const eax = edx.field_0x114;                       // 0x45a923: mov eax, [edx+0x114]
+  outSequence.set(packet.field_0x10c);                           // 0x45a90d..0x45a916: mov eax, [edx+0x10c]; mov [[ebp+8]], eax
+  outPlayerId.set(packet.field_0x110);                           // 0x45a918..0x45a921: mov al, [edx+0x110]; mov byte [[ebp+0xc]], al
+  const eax = packet.field_0x114;                       // 0x45a923: mov eax, [edx+0x114]
   outAckSequence.set(eax);                                       // 0x45a929..0x45a92c: mov [[ebp+0x10]], eax
   return eax;                                        // 0x45a92e..0x45a92f: ret 0xc
 }
@@ -412,13 +402,12 @@ export function readPacketAckHeader(packet, outSequence, outPlayerId, outAckSequ
 // +0x130 (sub_408b87() - +0x130) when +0x130 > 0 (signed), else 0.
 /** Returns ticks elapsed since the packet's first-send tick, or 0 if never sent. */
 export function getTicksSinceFirstSend(packet) {
-  const var_4 = packet;                                // 0x45aa0c: mov [ebp-0x4], ecx
   // 0x45aa0f..0x45aa1a: mov eax, [ebp-4]; xor ecx, ecx; cmp dword [eax+0x130], ecx; jg 0x45aa22
-  if (!(var_4.field_0x130 > 0)) {
+  if (!(packet.field_0x130 > 0)) {
     return 0;                                        // 0x45aa1c..0x45aa21: mov eax, ecx; ret
   }
   const eax = readTickCount();                          // 0x45aa22: call sub_408b87
-  return (eax - var_4.field_0x130) | 0;              // 0x45aa27..0x45aa33: sub eax, [ecx+0x130]; ret
+  return (eax - packet.field_0x130) | 0;              // 0x45aa27..0x45aa33: sub eax, [ecx+0x130]; ret
 }
 
 // Original: sub_45c2f8 at 0x45c2f8
@@ -427,13 +416,12 @@ export function getTicksSinceFirstSend(packet) {
 // char[0x100] and returns 1 if it equals the item's name (+0x8, strcmp sub_4691c0 == 0), else 0.
 /** Returns 1 if the record's extracted text equals the list item's name, else 0. */
 export function nameItemMatchesRecord(item, record) {
-  const var_104 = item;                              // 0x45c301: mov [ebp-0x104], ecx
   const var_100 = new Int8Array(0x100);              // [ebp-0x100]: stack char[0x100] (uninitialised in the original)
   // 0x45c307..0x45c311: lea eax, [ebp-0x100]; push eax; ecx = [ebp+0x8]; call sub_43f5f0
   let eax = record.readMsg0bText(var_100);
   if (eax !== 0) {                                   // 0x45c316..0x45c318: test eax, eax; je 0x45c342
     // 0x45c31a..0x45c32b: push [ebp-0x104]+8; push &[ebp-0x100]; call sub_4691c0; add esp, 8
-    eax = strcmp(var_100, var_104.field_0x8);
+    eax = strcmp(var_100, item.field_0x8);
     if (eax === 0) {                                 // 0x45c333..0x45c335: test eax, eax; jne 0x45c342
       return 1;                                      // 0x45c337..0x45c33f: mov eax, 0x1; ret 0x4
     }
@@ -447,9 +435,8 @@ export function nameItemMatchesRecord(item, record) {
 // Only caller: sub_45c8b1 @0x45c910.
 /** Destroys CLicenceScreen's array of 7 embedded CTextWidgets. */
 export function destroyLicenceTextWidgets(widgets) {
-  const var_4 = widgets;                                // 0x45d064: mov [ebp-0x4], ecx
   // 0x45d067..0x45d073: push 0x45d080 (element dtor sub_45d080); push 7; push 0x48; push [ebp-4]; call sub_46b7c4
-  crtVecDtor(var_4, 0x48, 7, 0x45d080);
+  crtVecDtor(widgets, 0x48, 7, 0x45d080);
   // 0x45d078..0x45d07e: add esp, 0x10; ret
   return; // eax not set: original returns caller's stale eax
 }
@@ -460,14 +447,13 @@ export function destroyLicenceTextWidgets(widgets) {
 // s0 is set. Returns this.
 /** Runs the CTextWidget dtor and frees the object when bit 0 of the flags is set. */
 export function destroyTextWidgetElement(widget, deleteFlags) {
-  const ebx = widget;                                  // 0x45d084: mov ebx, ecx
-  if (ebx !== 0) {                                   // 0x45d086..0x45d088: test ebx, ebx; je 0x45d0a0
-    ebx.destructTextBox();                                 // 0x45d08a..0x45d08c: ecx = ebx; call sub_406114
+  if (widget !== 0) {                                   // 0x45d086..0x45d088: test ebx, ebx; je 0x45d0a0
+    widget.destructTextBox();                                 // 0x45d08a..0x45d08c: ecx = ebx; call sub_406114
     if ((deleteFlags & 0x1) !== 0) {                          // 0x45d091..0x45d095: test byte [ebp+8], 0x1; je 0x45d0a0
-      crtOperatorDelete(ebx);                               // 0x45d097..0x45d09d: push ebx; call sub_46af0c (operator delete); add esp, 4
+      crtOperatorDelete(widget);                               // 0x45d097..0x45d09d: push ebx; call sub_46af0c (operator delete); add esp, 4
     }
   }
-  return ebx;                                        // 0x45d0a0..0x45d0a4: mov eax, ebx; ret 0x4
+  return widget;                                        // 0x45d0a0..0x45d0a4: mov eax, ebx; ret 0x4
 }
 
 // ---- sub_45dd50 / sub_45df10 / sub_45dfb1: an object with no _layouts.json entry ("C45dd50", the chat display
@@ -486,26 +472,25 @@ export function destroyTextWidgetElement(widget, deleteFlags) {
 // or NULL. Returns this.
 /** Constructs the chat display object: members, address/port, scrollbar and text input. */
 export function initChatDisplay(chat, address) {
-  const ebx = chat;                                  // 0x45dd57: mov ebx, ecx
-  ebx.field_0x10.initTextWidget2();                        // 0x45dd59..0x45dd5c: lea ecx, [ebx+0x10]; call sub_406996 (CTextWidget2 ctor)
-  ebx.field_0xb0.initTextWidget();                        // 0x45dd61..0x45dd67: lea ecx, [ebx+0xb0]; call sub_4060a1 (CTextWidget ctor)
-  initChatLineList(ebx.field_0x108);                       // 0x45dd6c..0x45dd72: lea ecx, [ebx+0x108]; call sub_45f730 (CList init)
-  initPlayerList(ebx.field_0x128);                       // 0x45dd77..0x45dd7d: lea ecx, [ebx+0x128]; call sub_45fab8 (CList init)
-  initReliableMessageList(ebx.field_0x13c);                       // 0x45dd82..0x45dd88: lea ecx, [ebx+0x13c]; call sub_45f400 (CList init)
+  chat.field_0x10.initTextWidget2();                        // 0x45dd59..0x45dd5c: lea ecx, [ebx+0x10]; call sub_406996 (CTextWidget2 ctor)
+  chat.field_0xb0.initTextWidget();                        // 0x45dd61..0x45dd67: lea ecx, [ebx+0xb0]; call sub_4060a1 (CTextWidget ctor)
+  initChatLineList(chat.field_0x108);                       // 0x45dd6c..0x45dd72: lea ecx, [ebx+0x108]; call sub_45f730 (CList init)
+  initPlayerList(chat.field_0x128);                       // 0x45dd77..0x45dd7d: lea ecx, [ebx+0x128]; call sub_45fab8 (CList init)
+  initReliableMessageList(chat.field_0x13c);                       // 0x45dd82..0x45dd88: lea ecx, [ebx+0x13c]; call sub_45f400 (CList init)
   if (address !== 0) {                                    // 0x45dd8d..0x45dd91: cmp dword [ebp+8], 0x0; je 0x45dda9
     // 0x45dd93..0x45dda4: push 0x10; push [ebp+8]; push ebx+0x118; call sub_469380 (memcpy); add esp, 0xc
-    memmove(ebx.field_0x118, address, 0x10);
+    memmove(chat.field_0x118, address, 0x10);
   } else {
     // 0x45dda9..0x45ddb9: push 0x10; push 0; push ebx+0x118; call sub_46b37c (memset); add esp, 0xc
-    memset(ebx.field_0x118, 0, 0x10);
+    memset(chat.field_0x118, 0, 0x10);
   }
   // 0x45ddbc..0x45ddc6: push 0x31df; call sub_472c6e (WSOCK32 #9 htons); mov word [ebx+0x11a], ax (sin_port)
-  ebx.field_0x118.field_0x2 = Ordinal_WSOCK32_9(0x31df) & 0xffff;
-  ebx.field_0x0 = 0;                                 // 0x45ddcd..0x45ddcf: xor eax, eax; mov [ebx], eax
-  ebx.field_0x4 = 0;                                 // 0x45ddd1: mov [ebx+0x4], eax
-  ebx.field_0x8 = 0;                                 // 0x45ddd4: mov [ebx+0x8], eax
-  ebx.field_0xc = -1;                                // 0x45ddd7: mov dword [ebx+0xc], 0xffffffff
-  const var_8 = ebx.field_0x10;                      // 0x45dddf..0x45dde2: lea ecx, [ebx+0x10]; mov [ebp-0x8], ecx
+  chat.field_0x118.field_0x2 = Ordinal_WSOCK32_9(0x31df) & 0xffff;
+  chat.field_0x0 = 0;                                 // 0x45ddcd..0x45ddcf: xor eax, eax; mov [ebx], eax
+  chat.field_0x4 = 0;                                 // 0x45ddd1: mov [ebx+0x4], eax
+  chat.field_0x8 = 0;                                 // 0x45ddd4: mov [ebx+0x8], eax
+  chat.field_0xc = -1;                                // 0x45ddd7: mov dword [ebx+0xc], 0xffffffff
+  const var_8 = chat.field_0x10;                      // 0x45dddf..0x45dde2: lea ecx, [ebx+0x10]; mov [ebp-0x8], ecx
   var_8.setMaxValue(0);                              // 0x45ddde..0x45dde5: push eax(0); call sub_418f40
   var_8.setValue(0);                              // 0x45ddea..0x45ddef: push 0; call sub_418f60
   var_8.setStep(6);                              // 0x45ddf4..0x45ddf9: push 6; call sub_418f80
@@ -522,7 +507,7 @@ export function initChatDisplay(chat, address) {
   // 0x48e3f4 = 0x1f2 (a rectangle left, top, right, bottom).
   const h = (ro_i32(0x48e3f4) - ro_i32(0x48e3ec)) | 0;   // 0x45de57..0x45de5c: mov eax, [0x48e3f4]; sub eax, [0x48e3ec]
   const w = (ro_i32(0x48e3f0) - ro_i32(0x48e3e8)) | 0;   // 0x45de65..0x45de6a: mov eax, [0x48e3f0]; sub eax, [0x48e3e8]
-  const var_4 = ebx.field_0xb0;                      // 0x45de7f..0x45de85: lea ecx, [ebx+0xb0]; mov [ebp-0x4], ecx
+  const var_4 = chat.field_0xb0;                      // 0x45de7f..0x45de85: lea ecx, [ebx+0xb0]; mov [ebp-0x4], ecx
   // 0x45de62..0x45de88: push h; push 2; push w; push [0x48e3ec]; push [0x48e3e8]; push 0x4f; call sub_4068a6
   var_4.initLayout(0x4f, ro_i32(0x48e3e8), ro_i32(0x48e3ec), w, 2, h);
   var_4.setScrollWhenFull(0);                              // 0x45de8d..0x45de92: push 0; ecx = [ebp-4]; call sub_418fc0
@@ -531,12 +516,12 @@ export function initChatDisplay(chat, address) {
   var_4.setNextWidget(var_4);                          // 0x45deae..0x45deb4: push eax; ecx = eax (= [ebp-4]); call sub_418fe0
   var_4.setPrevWidget(var_4);                          // 0x45deb9..0x45debf: push eax; ecx = eax; call sub_419000
   G.data_477994.setFocusedWidget(var_4);                  // 0x45dec4..0x45dece: push [ebp-4]; ecx = [0x477994]; call sub_4072c0
-  ebx.field_0xfc = 0;                                // 0x45ded3: mov dword [ebx+0xfc], 0x0
-  ebx.field_0xf8 = -1;                               // 0x45dedd: mov word [ebx+0xf8], 0xffff (int16)
-  ebx.field_0x100 = readTickCount();                    // 0x45dee6..0x45deeb: call sub_408b87; mov [ebx+0x100], eax
-  ebx.field_0x104 = 0;                               // 0x45def1: mov dword [ebx+0x104], 0x0
-  ebx.field_0x138 = 0;                               // 0x45defb: mov dword [ebx+0x138], 0x0
-  return ebx;                                        // 0x45df05..0x45df0b: mov eax, ebx; ret 0x4
+  chat.field_0xfc = 0;                                // 0x45ded3: mov dword [ebx+0xfc], 0x0
+  chat.field_0xf8 = -1;                               // 0x45dedd: mov word [ebx+0xf8], 0xffff (int16)
+  chat.field_0x100 = readTickCount();                    // 0x45dee6..0x45deeb: call sub_408b87; mov [ebx+0x100], eax
+  chat.field_0x104 = 0;                               // 0x45def1: mov dword [ebx+0x104], 0x0
+  chat.field_0x138 = 0;                               // 0x45defb: mov dword [ebx+0x138], 0x0
+  return chat;                                        // 0x45df05..0x45df0b: mov eax, ebx; ret 0x4
 }
 
 // Original: sub_45df10 at 0x45df10
@@ -545,33 +530,32 @@ export function initChatDisplay(chat, address) {
 // first), then destroys the embedded members in reverse order. Returns the CTextWidget2 dtor's eax.
 /** Releases the chat display's surfaces and palette and destroys its embedded members. */
 export function destroyChatDisplay(chat) {
-  const ebx = chat;                                  // 0x45df15: mov ebx, ecx
   // 0x45df17..0x45df22: ecx = [0x477994]; call sub_407800; mov esi, eax (primary surface)
   const esi = G.data_477994.getPrimarySurface();
   G.data_477994.setFocusedWidget(0);                      // 0x45df24..0x45df2c: push 0; ecx = [0x477994]; call sub_4072c0
-  let ecx = ebx.field_0x0;                           // 0x45df31: mov ecx, [ebx]
+  let ecx = chat.field_0x0;                           // 0x45df31: mov ecx, [ebx]
   if (ecx !== 0) {                                   // 0x45df33..0x45df35: test ecx, ecx; je 0x45df43
     ecx.release();                            // 0x45df37..0x45df3a: push ecx; call [[ecx]+0x8] (Release)
-    ebx.field_0x0 = 0;                               // 0x45df3d: mov dword [ebx], 0x0
+    chat.field_0x0 = 0;                               // 0x45df3d: mov dword [ebx], 0x0
   }
-  ecx = ebx.field_0x4;                               // 0x45df43: mov ecx, [ebx+0x4]
+  ecx = chat.field_0x4;                               // 0x45df43: mov ecx, [ebx+0x4]
   if (ecx !== 0) {                                   // 0x45df46..0x45df48: test ecx, ecx; je 0x45df57
     ecx.release();                            // 0x45df4a..0x45df4d: push ecx; call [[ecx]+0x8] (Release)
-    ebx.field_0x4 = 0;                               // 0x45df50: mov dword [ebx+0x4], 0x0
+    chat.field_0x4 = 0;                               // 0x45df50: mov dword [ebx+0x4], 0x0
   }
-  if (ebx.field_0x8 !== 0) {                         // 0x45df57..0x45df5b: cmp dword [ebx+0x8], 0x0; je 0x45df79
+  if (chat.field_0x8 !== 0) {                         // 0x45df57..0x45df5b: cmp dword [ebx+0x8], 0x0; je 0x45df79
     if (esi !== 0) {                                 // 0x45df5d..0x45df5f: test esi, esi; je 0x45df69
       esi.setPalette(0);                      // 0x45df61..0x45df66: push 0; push esi; call [[esi]+0x7c] (SetPalette)
     }
-    const eax = ebx.field_0x8;                       // 0x45df69: mov eax, [ebx+0x8]
+    const eax = chat.field_0x8;                       // 0x45df69: mov eax, [ebx+0x8]
     eax.release();                            // 0x45df6c..0x45df6f: push eax; call [[eax]+0x8] (Release)
-    ebx.field_0x8 = 0;                               // 0x45df72: mov dword [ebx+0x8], 0x0
+    chat.field_0x8 = 0;                               // 0x45df72: mov dword [ebx+0x8], 0x0
   }
-  destroyReliableMessageList(ebx.field_0x13c);                       // 0x45df79..0x45df7f: lea ecx, [ebx+0x13c]; call sub_45f416
-  destroyPlayerList(ebx.field_0x128);                       // 0x45df84..0x45df8a: lea ecx, [ebx+0x128]; call sub_45fad0
-  destroyChatLineList(ebx.field_0x108);                       // 0x45df8f..0x45df95: lea ecx, [ebx+0x108]; call sub_45f746
-  ebx.field_0xb0.destructTextBox();                        // 0x45df9a..0x45dfa0: lea ecx, [ebx+0xb0]; call sub_406114 (CTextWidget dtor)
-  const eax = ebx.field_0x10.destructSlider();            // 0x45dfa5..0x45dfa8: lea ecx, [ebx+0x10]; call sub_406a34 (CTextWidget2 dtor)
+  destroyReliableMessageList(chat.field_0x13c);                       // 0x45df79..0x45df7f: lea ecx, [ebx+0x13c]; call sub_45f416
+  destroyPlayerList(chat.field_0x128);                       // 0x45df84..0x45df8a: lea ecx, [ebx+0x128]; call sub_45fad0
+  destroyChatLineList(chat.field_0x108);                       // 0x45df8f..0x45df95: lea ecx, [ebx+0x108]; call sub_45f746
+  chat.field_0xb0.destructTextBox();                        // 0x45df9a..0x45dfa0: lea ecx, [ebx+0xb0]; call sub_406114 (CTextWidget dtor)
+  const eax = chat.field_0x10.destructSlider();            // 0x45dfa5..0x45dfa8: lea ecx, [ebx+0x10]; call sub_406a34 (CTextWidget2 dtor)
   return eax;                                        // 0x45dfad..0x45dfb0: ret
 }
 
@@ -581,13 +565,12 @@ export function destroyChatDisplay(chat) {
 // runs sub_45eab1 and returns 1, else returns 0.
 /** Binds the scrollbar surface and loads chat bitmaps; returns 1 on success, else 0. */
 export function loadChatDisplay(chat, unused1) {
-  const ebx = chat;                                  // 0x45dfb5: mov ebx, ecx
   G.data_477994.getPrimarySurface();                         // 0x45dfb7..0x45dfbd: ecx = [0x477994]; call sub_407800 (result unused)
-  ebx.field_0x10.setSourceSurface(ebx.field_0x4);         // 0x45dfc2..0x45dfc8: push [ebx+0x4]; lea ecx, [ebx+0x10]; call sub_406f74
-  const eax = loadChatSurfaces(ebx);                       // 0x45dfcd..0x45dfcf: ecx = ebx; call sub_45e0d0
+  chat.field_0x10.setSourceSurface(chat.field_0x4);         // 0x45dfc2..0x45dfc8: push [ebx+0x4]; lea ecx, [ebx+0x10]; call sub_406f74
+  const eax = loadChatSurfaces(chat);                       // 0x45dfcd..0x45dfcf: ecx = ebx; call sub_45e0d0
   if (eax === 0) {                                   // 0x45dfd4..0x45dfd6: test eax, eax; jne 0x45dfdf
     return 0;                                        // 0x45dfd8..0x45dfdc: xor eax, eax; ret 0x4
   }
-  updateChatPresence(ebx);                                   // 0x45dfdf..0x45dfe1: ecx = ebx; call sub_45eab1
+  updateChatPresence(chat);                                   // 0x45dfdf..0x45dfe1: ecx = ebx; call sub_45eab1
   return 1;                                          // 0x45dfe6..0x45dfed: mov eax, 0x1; ret 0x4
 }

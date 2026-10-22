@@ -347,10 +347,9 @@ export class CJoinGameScreen {
         ebx = var_c.getFirstOrNextItem(1);                       // 0x418065..0x418075: push 0x1; call sub_444a70; mov ebx, eax
         // 0x418077..0x418085: test ebx, ebx; je 0x4180ad; lea ecx, [edi+0x10]; call sub_419060; test eax, eax; jle 0x4180ad
         if (ebx !== 0 && (this.playerListScrollBar.getValue() | 0) > 0) {
-          const var_34 = var_c;                           // 0x418087..0x41808a: ecx = [ebp-0xc]; mov [ebp-0x34], ecx
           do {
             var_44 = (var_44 + 1) | 0;                    // 0x41808d: inc dword [ebp-0x44]
-            ebx = var_34.getFirstOrNextItem(0);                  // 0x418090..0x41809a: push 0x0; ecx = [ebp-0x34]; call sub_444a70; mov ebx, eax
+            ebx = var_c.getFirstOrNextItem(0);                  // 0x418090..0x41809a: push 0x0; ecx = [ebp-0x34]; call sub_444a70; mov ebx, eax
             if (ebx === 0) break;                         // 0x41809c..0x41809e: test ebx, ebx; je 0x4180ad
             // 0x4180a0..0x4180ab: lea ecx, [edi+0x10]; call sub_419060; cmp eax, [ebp-0x44]; jg 0x41808d (signed)
           } while ((this.playerListScrollBar.getValue() | 0) > var_44);
@@ -456,10 +455,9 @@ export class CJoinGameScreen {
         ebx = var_8.getFirstOrNextItem(1);                       // 0x4180e4..0x4180f4: push 0x1; call sub_444a70; mov ebx, eax
         // 0x4180f6..0x418104: test ebx, ebx; je 0x41812c; lea ecx, [edi+0x10]; call sub_419060; test eax, eax; jle 0x41812c
         if (ebx !== 0 && (this.playerListScrollBar.getValue() | 0) > 0) {
-          const var_28 = var_8;                           // 0x418106..0x418109: ecx = [ebp-0x8]; mov [ebp-0x28], ecx
           do {
             var_44 = (var_44 + 1) | 0;                    // 0x41810c: inc dword [ebp-0x44]
-            ebx = var_28.getFirstOrNextItem(0);                  // 0x41810f..0x418119: push 0x0; ecx = [ebp-0x28]; call sub_444a70; mov ebx, eax
+            ebx = var_8.getFirstOrNextItem(0);                  // 0x41810f..0x418119: push 0x0; ecx = [ebp-0x28]; call sub_444a70; mov ebx, eax
             if (ebx === 0) break;                         // 0x41811b..0x41811d: test ebx, ebx; je 0x41812c
             // 0x41811f..0x41812a: lea ecx, [edi+0x10]; call sub_419060; cmp eax, [ebp-0x44]; jg 0x41810c (signed)
           } while ((this.playerListScrollBar.getValue() | 0) > var_44);
@@ -495,15 +493,14 @@ export class CJoinGameScreen {
       if (ebx === 0) {                                    // 0x418208..0x41820a: test ebx, ebx; je 0x417d4a
         return 0;                                         // 0x417d4a: eax = ebx = 0
       }
-      const esi_l = var_4;                                // 0x418219: mov esi, [ebp-0x4]
       for (;;) {
         // 0x41821c..0x418229: mov ecx, ebx; call sub_419080; ecx = [ebp-0x18]; cmp ax, word [ecx]; je 0x418243
         if (lo16u(ebx.getPlayerId()) !== lo16u(this.playerSlotId)) {
           // 0x41822b..0x418238: mov ecx, ebx; call sub_419080; push eax; ecx = [ebp-0x38]; call [[ecx]+0x8]
           const eax_k = ebx.getPlayerId();
           if (var_38.getPlayerPing(eax_k) === 0) {  // 0x41823b..0x41823d: test eax, eax; je 0x418487
-            esi_l.deleteFirstItem();                            // 0x418487..0x418489: mov ecx, esi; call sub_4449f0
-            ebx = esi_l.getFirstOrNextItem(1);                   // 0x41848e..0x418497: push 0x1; mov ecx, esi; call sub_444a70; mov ebx, eax
+            var_4.deleteFirstItem();                            // 0x418487..0x418489: mov ecx, esi; call sub_4449f0
+            ebx = var_4.getFirstOrNextItem(1);                   // 0x41848e..0x418497: push 0x1; mov ecx, esi; call sub_444a70; mov ebx, eax
             if (ebx === 0) {                              // 0x418499..0x41849b: test ebx, ebx; je 0x417d4a
               return 0;                                   // 0x417d4a: eax = ebx = 0
             }
@@ -511,7 +508,7 @@ export class CJoinGameScreen {
           }
         }
         // 0x418243..0x41824c: push 0x0; mov ecx, esi; call sub_444a70; mov ebx, eax; jmp 0x418499
-        ebx = esi_l.getFirstOrNextItem(0);
+        ebx = var_4.getFirstOrNextItem(0);
         if (ebx === 0) {                                  // 0x418499..0x41849b: test ebx, ebx; je 0x417d4a
           return 0;                                       // 0x417d4a: eax = ebx = 0
         }
@@ -543,15 +540,12 @@ export class CJoinGameScreen {
       }
       // 0x418599..0x4185aa: movzx ecx, di; push ecx; movzx edx, bx; push edx; [ebp-0x8] = ecx; lea ecx, [esi+0x10];
       //                     [ebp-0x4] = edx; call sub_406f90
-      const var_8 = di;
-      const var_4 = bx;
-      if (this.playerListScrollBar.handleMouseDown(var_4, var_8) !== 0) {   // 0x4185af..0x4185b1: test eax, eax; jne 0x418600
+      if (this.playerListScrollBar.handleMouseDown(bx, di) !== 0) {   // 0x4185af..0x4185b1: test eax, eax; jne 0x418600
         return 0;                                         // 0x418600: xor eax, eax
       }
-      const ecx = var_4;                                  // 0x4185b3: mov ecx, [ebp-0x4]
       // 0x4185b6..0x4185d7: cmp ecx, [0x477890]; jl; cmp ecx, [0x477898]; jg; edx = [ebp-0x8]; cmp edx, [0x477894]; jl;
       //                     cmp edx, [0x47789c]; jle 0x41860b (all signed)
-      if (ecx >= ro_i32(0x477890) && ecx <= ro_i32(0x477898) && var_8 >= ro_i32(0x477894) && var_8 <= ro_i32(0x47789c)) {
+      if (bx >= ro_i32(0x477890) && bx <= ro_i32(0x477898) && di >= ro_i32(0x477894) && di <= ro_i32(0x47789c)) {
         // 0x41860b
         G.data_477994.playSound(0, 0);                  // 0x41860b..0x418615: push 0; push 0; ecx = [0x477994]; call sub_41d670
         // [ebp-0x24] RECT: +0x0 left [ebp-0x24], +0x4 top [ebp-0x20], +0x8 right [ebp-0x1c], +0xc bottom [ebp-0x18]
@@ -599,7 +593,7 @@ export class CJoinGameScreen {
       }
       // 0x4185d9..0x4185fa: cmp ecx, [0x4778c0]; jl 0x418600; cmp ecx, [0x4778c8]; jg 0x418600; ecx = [ebp-0x8];
       //                     cmp ecx, [0x4778c4]; jl 0x418600; cmp ecx, [0x4778cc]; jle 0x418715 (all signed)
-      if (ecx >= ro_i32(0x4778c0) && ecx <= ro_i32(0x4778c8) && var_8 >= ro_i32(0x4778c4) && var_8 <= ro_i32(0x4778cc)) {
+      if (bx >= ro_i32(0x4778c0) && bx <= ro_i32(0x4778c8) && di >= ro_i32(0x4778c4) && di <= ro_i32(0x4778cc)) {
         // 0x418715
         G.data_477994.playSound(0, 0);                  // 0x418715..0x41871f: push 0; push 0; ecx = [0x477994]; call sub_41d670
         // 0x418724..0x41872f: mov eax, 1; sub eax, dword [esi+0x27c]; mov word [esi+0x27c], ax
@@ -628,10 +622,9 @@ export class CJoinGameScreen {
     handleMouseMove(x: any, y: any): any {
       const di = lo16u(x);                               // 0x41876d: mov di, word [ebp+0x8]
       let ebx: any = -1;                                       // 0x418771: mov ebx, 0xffffffff
-      const ecx = di;                                     // 0x418776: movzx ecx, di
       // 0x418779..0x41879b: cmp ecx, [0x477890]; jl; cmp ecx, [0x477898]; jg; movzx ecx, word [ebp+0xc];
       //                     cmp ecx, [0x477894]; jl; cmp ecx, [0x47789c]; jg 0x41879f (all signed)
-      if (ecx >= ro_i32(0x477890) && ecx <= ro_i32(0x477898) && lo16u(y) >= ro_i32(0x477894) &&
+      if (di >= ro_i32(0x477890) && di <= ro_i32(0x477898) && lo16u(y) >= ro_i32(0x477894) &&
           lo16u(y) <= ro_i32(0x47789c)) {
         ebx = 0;                                          // 0x41879d: xor ebx, ebx
       }

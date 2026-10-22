@@ -50,6 +50,5 @@ export class CMmChunk {
 // Base ctor, __thiscall (ecx = this), plain ret (0x44708d). No-op: returns this.
 /** No-op base constructor of an MMIO chunk; returns it. */
 export function initMmChunk(chunk: any) {
-    const var_4 = chunk;                       // 0x447084: mov [ebp-0x4], ecx
-    return var_4;                             // 0x447087: mov eax, [ebp-0x4]
+    return chunk;                             // 0x447087: mov eax, [ebp-0x4]
 }

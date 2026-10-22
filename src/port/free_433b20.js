@@ -127,13 +127,11 @@ export function recvWholeMessage(socket, outBuffer, capacity) {
 // and returns L+1. Returns 0 when no data / would block, -1 on a socket error.
 /** Accumulates recv data in a buffer and extracts one complete length-prefixed message. */
 export function recvBufferedMessage(socket, outMessage, unused1, recvBuffer, fillCountRef, capacity) {
-    const edi = recvBuffer;                                     // 0x433c77: mov edi, dword [ebp+0x14]
-    const esi = fillCountRef;                                     // 0x433c7a: mov esi, dword [ebp+0x18]
     let ebx;
-    let cx = esi.get();                                 // 0x433c7d: mov cx, word [esi]
+    let cx = fillCountRef.get();                                 // 0x433c7d: mov cx, word [esi]
     let haveMsg = false;
     if (i16(cx) > 0) {                                  // 0x433c80: test cx, cx; jle 0x433c91 (signed)
-        const edx = (cbyte(edi, 0) + 1) | 0;            // 0x433c85..0x433c89: xor edx, edx; mov dl, byte [edi]; inc edx
+        const edx = (cbyte(recvBuffer, 0) + 1) | 0;            // 0x433c85..0x433c89: xor edx, edx; mov dl, byte [edi]; inc edx
         if (edx <= i16(cx)) {                           // 0x433c8a..0x433c8f: movsx ecx, cx; cmp edx, ecx; jle 0x433cd0
             haveMsg = true;
         }
@@ -142,10 +140,10 @@ export function recvBufferedMessage(socket, outMessage, unused1, recvBuffer, fil
         const var_4 = i16(capacity);                          // 0x433c91..0x433c95: movsx ecx, word [ebp+0x1c]; mov [ebp-0x4], ecx
         for (;;) {
             // 0x433c98: push 0
-            const ecx = (var_4 - i16(esi.get())) | 0;   // 0x433c9a..0x433ca0: mov ecx, [ebp-0x4]; movsx edx, word [esi]; sub ecx, edx
+            const ecx = (var_4 - i16(fillCountRef.get())) | 0;   // 0x433c9a..0x433ca0: mov ecx, [ebp-0x4]; movsx edx, word [esi]; sub ecx, edx
             // 0x433ca2..0x433ca5: push ecx; add edx, edi; push edx  (edi + count)
             // 0x433ca6..0x433ca9: push dword [ebp+8]; call 0x472c86 (recv)
-            ebx = Ordinal_WSOCK32_16(socket, cadd(edi, i16(esi.get())), ecx, 0);
+            ebx = Ordinal_WSOCK32_16(socket, cadd(recvBuffer, i16(fillCountRef.get())), ecx, 0);
             if ((ebx | 0) === -1) {                     // 0x433cb0: cmp ebx, -1; je 0x433d0e
                 // 0x433d0e: call 0x472c92 (WSAGetLastError); 0x433d13: cmp eax, 0x2733; je 0x433d26
                 if (Ordinal_WSOCK32_111() === 0x2733) {
@@ -156,12 +154,12 @@ export function recvBufferedMessage(socket, outMessage, unused1, recvBuffer, fil
             if (ebx === 0) {                            // 0x433cb5: test ebx, ebx; je 0x433d26
                 return 0;                               // 0x433d26: xor eax, eax
             }
-            esi.set(i16(esi.get() + ebx));              // 0x433cb9: add word [esi], bx (16-bit)
-            cx = esi.get();                             // 0x433cbc: mov cx, word [esi]
+            fillCountRef.set(i16(fillCountRef.get() + ebx));              // 0x433cb9: add word [esi], bx (16-bit)
+            cx = fillCountRef.get();                             // 0x433cbc: mov cx, word [esi]
             if (i16(cx) <= 0) {                         // 0x433cbf: test cx, cx; jle 0x433c98 (signed)
                 continue;
             }
-            const edx = (cbyte(edi, 0) + 1) | 0;        // 0x433cc4..0x433cc8: xor edx, edx; mov dl, byte [edi]; inc edx
+            const edx = (cbyte(recvBuffer, 0) + 1) | 0;        // 0x433cc4..0x433cc8: xor edx, edx; mov dl, byte [edi]; inc edx
             if (edx > i16(cx)) {                        // 0x433cc9..0x433cce: movsx ecx, cx; cmp edx, ecx; jg 0x433c98
                 continue;
             }
@@ -169,15 +167,15 @@ export function recvBufferedMessage(socket, outMessage, unused1, recvBuffer, fil
         }
     }
     // 0x433cd0..0x433cd6: xor ecx, ecx; mov cl, byte [edi]; mov ebx, ecx; inc ebx
-    ebx = (cbyte(edi, 0) + 1) | 0;
-    esi.set(i16(esi.get() - ebx));                      // 0x433cd7: sub word [esi], bx (16-bit)
+    ebx = (cbyte(recvBuffer, 0) + 1) | 0;
+    fillCountRef.set(i16(fillCountRef.get() - ebx));                      // 0x433cd7: sub word [esi], bx (16-bit)
     // 0x433cda..0x433ce7: movsx ecx, bx; push ecx; push edi; push dword [ebp+0xc]; call 0x469380; add esp, 0xc
-    memmove(outMessage, edi, i16(ebx));
-    cx = esi.get();                                     // 0x433cea: mov cx, word [esi]
+    memmove(outMessage, recvBuffer, i16(ebx));
+    cx = fillCountRef.get();                                     // 0x433cea: mov cx, word [esi]
     if (i16(cx) > 0) {                                  // 0x433ced: test cx, cx; jle 0x433d05 (signed)
         // 0x433cf2..0x433d02: movsx ecx, cx; push ecx; movsx ecx, bx; add ecx, edi; push ecx; push edi;
         // call 0x469380 (memmove, overlap-safe); add esp, 0xc
-        memmove(edi, cadd(edi, i16(ebx)), i16(cx));
+        memmove(recvBuffer, cadd(recvBuffer, i16(ebx)), i16(cx));
     }
     return ebx;                                         // 0x433d05: mov eax, ebx; 0x433d0d: ret
 }
@@ -276,18 +274,17 @@ export function getWrappedLineCount(textItem) {
 // when s0 >= count.
 /** Returns a pointer to the start of the given wrapped line of a chat text item. */
 export function getWrappedLineText(textItem, lineIndex) {
-    const edx = textItem;                                    // 0x436df3: mov edx, ecx
-    const eax = edx.field_0x130;                        // 0x436df5: mov eax, [edx+0x130]
+    const eax = textItem.field_0x130;                        // 0x436df5: mov eax, [edx+0x130]
     if ((eax | 0) > (lineIndex | 0)) {                         // 0x436dfb: cmp eax, [ebp+8]; jle 0x436e11 (signed)
         // 0x436e00..0x436e0c: mov eax, [ebp+8]; mov eax, [edx+4*eax+0x108]; add eax, edx; add eax, 8
         // +0x108 is int32[10]: indexed here as [edx+4*eax+0x108] (0x436e06) and in the ctor sub_45f5a0, whose loop
         // 0x45f5dc..0x45f5f4 zeroes the 10 dwords +0x108..+0x12c and which indexes it by the line count +0x130 (< 10,
         // 0x45f629 / 0x45f6bb) at 0x45f666 / 0x45f66b. sub_45f5a0 creates it as Int32Array(10) (CRefItem_48e4bc.js);
         // the scalar i32 in _layouts.json is a gap in the layout file only.
-        const off = edx.field_0x108[lineIndex];
-        return edx.field_0x8.subarray(off);             // this + 8 + off: interior pointer into char[0x100]
+        const off = textItem.field_0x108[lineIndex];
+        return textItem.field_0x8.subarray(off);             // this + 8 + off: interior pointer into char[0x100]
     }
-    return edx.field_0x8;                               // 0x436e11: lea eax, [edx+8]; 0x436e15: ret 4
+    return textItem.field_0x8;                               // 0x436e11: lea eax, [edx+8]; 0x436e15: ret 4
 }
 
 // Original: sub_436f20 at 0x436f20

@@ -31,8 +31,7 @@ export class CMmioInfo {
 // __thiscall (ecx = this), plain ret (0x44707c). memset(this, 0, 0x48); returns this.
 /** Zeroes the 0x48-byte MMIOINFO structure; returns it. */
 export function clearMmioInfo(mmioInfo: any) {
-    const var_4 = mmioInfo;                       // 0x447064: mov [ebp-0x4], ecx
     // 0x447067..0x447073: push 0x48; push 0x0; push [ebp-0x4]; call sub_46b37c (memset); add esp, 0xc
-    memset(var_4, 0, 0x48);
-    return var_4;                             // 0x447076: mov eax, [ebp-0x4]
+    memset(mmioInfo, 0, 0x48);
+    return mmioInfo;                             // 0x447076: mov eax, [ebp-0x4]
 }

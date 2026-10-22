@@ -20,11 +20,10 @@ export class CObList {
     seek(op: any, unused: any): any {
         // 0x4169b9..0x4169c2: push dword [ebp+8]; ecx = this + 4; call sub_41f3c2
         const eax = this.items.navigate(op);
-        const var_4 = eax;                  // 0x4169c9: mov [ebp-4], eax
         if (!eax) {                         // 0x4169c7 / 0x4169cc: test eax, eax; jne 0x4169d6
             return 0;                       // 0x4169ce: xor eax, eax; ret 8
         }
-        return var_4.getWrappedObject();           // 0x4169d6..0x4169d9: mov ecx, [ebp-4]; call sub_4175c0; ret 8
+        return eax.getWrappedObject();           // 0x4169d6..0x4169d9: mov ecx, [ebp-4]; call sub_4175c0; ret 8
     }
 
     // Original: sub_4169e4 at 0x4169e4

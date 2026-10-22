@@ -322,9 +322,8 @@ export class CGameScreen {
         let eax: any = ebx.seek(4, 0);
         if (eax !== 0) {                                  // 0x409b4e..0x409b50: test eax, eax; je 0x409b75
           // 0x409b52..0x409b5d: esi = ebx - [ebp-0x58] + [ebp-0x5c]; edi = esi (same element)
-          const edi = ebx;
           do {
-            edi.removeCurrent();                         // 0x409b60..0x409b64: ecx = edi; call [[esi]+0xc] (CObList vt+0xc)
+            ebx.removeCurrent();                         // 0x409b60..0x409b64: ecx = edi; call [[esi]+0xc] (CObList vt+0xc)
             eax = ebx.seek(4, 0);             // 0x409b67..0x409b6f: push 0; push 4; ecx = ebx; call [[ebx]]
           } while (eax !== 0);                            // 0x409b71..0x409b73: test eax, eax; jne 0x409b60
         }
@@ -466,9 +465,8 @@ export class CGameScreen {
       const var_4 = this.selectionList;
       let ebx: any = var_4.seek(4, 0);
       if (ebx !== 0 && object !== ebx) {                     // 0x409ba9..0x409baf: test ebx, ebx; je 0x409bc8; cmp edi, ebx; je 0x409bc8
-        const esi = var_4;                                // 0x409bb1: mov esi, [ebp-0x4]
         do {
-          ebx = esi.seek(5, 0);               // 0x409bb4..0x409bbe: push 0; push 5; ecx = esi; call [[esi]]; mov ebx, eax
+          ebx = var_4.seek(5, 0);               // 0x409bb4..0x409bbe: push 0; push 5; ecx = esi; call [[esi]]; mov ebx, eax
         } while (ebx !== 0 && object !== ebx);               // 0x409bc0..0x409bc6: test ebx, ebx; je 0x409bc8; cmp edi, ebx; jne 0x409bb4
       }
       if (ebx === 0) {                                    // 0x409bc8..0x409bca: test ebx, ebx; jne 0x409bef
@@ -1849,7 +1847,6 @@ export class CGameScreen {
       let ebx: any = var_20.seek(4, 0);                     // 0x40ba47: mov ebx, eax
       if (ebx !== 0) {                                                // 0x40ba49: test ebx, ebx; jne 0x40bf04
         // 0x40bf04..0x40bf58: [ebp-0x5c..-0x48] = &this->+0x8b0/+0x904/+0x8ac/+0x900/+0x92c/+0x1c
-        const esi_l = var_20;                                         // 0x40bf5b: mov esi, [ebp-0x20]
         do {
           // 0x40bf5e..0x40bf7a: push &[ebp-0x9c]; push &[ebp-0x98]; ecx = ebx; call [vt+0x60] (no stack args);
           //                     push eax; ecx = this; call 0x414a30 (stack-sharing §7a: the two pushes
@@ -1875,7 +1872,7 @@ export class CGameScreen {
           ebx.drawSelectionMarker(this.sprites, (edi + var_98.get()) | 0, (var_94 + var_9c.get()) | 0,
             this.isAnimFrameDue);
           // 0x40bff6..0x40bffe: push 0; push 5; ecx = esi; call [[esi]] (CObList get: 5 = next)
-          ebx = esi_l.seek(5, 0);                       // 0x40c000: mov ebx, eax
+          ebx = var_20.seek(5, 0);                       // 0x40c000: mov ebx, eax
           // 0x40c002..0x40c00a: test ebx, ebx; jne 0x40bf5e; jmp 0x40ba51
         } while (ebx !== 0);
       }
@@ -1933,7 +1930,6 @@ export class CGameScreen {
         if (ebx !== 0) {                                              // 0x40bbb4: test ebx, ebx; je 0x40bd1d
           // 0x40bbbc..0x40bbf8: [ebp-0x44] = &+0x8b0; [ebp-0x40] = &+0x904; [ebp-0x3c] = &+0x8ac; esi = &+0x900;
           //                     [ebp-0x38] = [ebp-0x10]
-          const var_38 = var_10;
           do {
             // 0x40bbfb..0x40bc17: push &[ebp-0x9c]; push &[ebp-0x98]; ecx = ebx; call [vt+0x60]; push eax;
             //                     ecx = this; call 0x414a30 (stack-sharing §7a)
@@ -1968,7 +1964,7 @@ export class CGameScreen {
               }
             }
             // 0x40bd08..0x40bd11: push 0; push 5; ecx = [ebp-0x38]; call [[ecx]] (next)
-            ebx = var_38.seek(5, 0);                   // 0x40bd13: mov ebx, eax
+            ebx = var_10.seek(5, 0);                   // 0x40bd13: mov ebx, eax
             // 0x40bd15..0x40bd17: test ebx, ebx; jne 0x40bbfb
           } while (ebx !== 0);
         }
@@ -2120,7 +2116,6 @@ export class CGameScreen {
         let var_e0: any = this.messageLog.iterateMessages(var_5c, 1);          // 0x40c319: mov [ebp-0xe0], eax
         if (var_e0 !== 0) {                                           // 0x40c317: test eax, eax; jne 0x40c947
           // 0x40c947..0x40c953: [ebp-0x34] = &this->+0x8b4; [ebp-0x30] = [ebp-0x20]
-          const var_30 = var_20;
           do {
             // 0x40c956
             const ebx = (var_5c.get() - 2) | 0;                       // 0x40c956..0x40c959: mov ebx, [ebp-0x5c]; sub ebx, 2
@@ -2150,7 +2145,7 @@ export class CGameScreen {
             // 0x40c9d7
             edi = (edi + 0x10) | 0;                                   // 0x40c9d7: add edi, 0x10
             // 0x40c9da..0x40c9e3: push 0; push &[ebp-0x5c]; ecx = [ebp-0x30]; call 0x43c688
-            var_e0 = var_30.iterateMessages(var_5c, 0);                   // 0x40c9ea: mov [ebp-0xe0], eax
+            var_e0 = var_20.iterateMessages(var_5c, 0);                   // 0x40c9ea: mov [ebp-0xe0], eax
             // 0x40c9e8..0x40c9f6: test eax, eax; jne 0x40c956; jmp 0x40c325
           } while (var_e0 !== 0);
         }
@@ -2672,14 +2667,13 @@ export class CGameScreen {
       const var_4 = this.messageLog;
       if (this.messageLog.iterateMessages(var_5c, 1) !== 0) {             // 0x40c928..0x40c92a: test eax, eax; jne 0x40d030
         // 0x40d030..0x40d036: ebx = &esi->+0x4; [ebp-0x24] = [ebp-0x4]
-        const var_24 = var_4;
         do {
           // 0x40d039..0x40d055: push 0x10; push &[ebp-0xdc]; push [ebx] ([esi+0x4]); push edi; push 5;
           //                     push [ebp-0xe8]; call [vt+0x1c] (IDirectDrawSurface::BltFast)
           var_e8.bltFast(5, edi, this.buttonSurface, var_dc, 0x10);
           edi = (edi + 0x10) | 0;                                     // 0x40d058: add edi, 0x10
           // 0x40d05b..0x40d06b: push 0; push &[ebp-0x5c]; ecx = [ebp-0x24]; call 0x43c688; test eax, eax; jne 0x40d039
-        } while (var_24.iterateMessages(var_5c, 0) !== 0);
+        } while (var_4.iterateMessages(var_5c, 0) !== 0);
         // 0x40d06d: jmp 0x40c930
       }
       // 0x40c930..0x40c938: eax = [esi+0x93c]; test eax, eax; je 0x40c940
@@ -2885,7 +2879,6 @@ export class CGameScreen {
           let var_58: any = 0;                                   // 0x40e1ca..0x40e1cc: xor eax, eax; [ebp-0x58] = 0
           const ecx_2 = (((var_50 - var_5c) | 0) * 2) | 0;  // 0x40e1cf..0x40e1d5: ecx = ([ebp-0x50] - [ebp-0x5c]) * 2
           if (ecx_2 > 0) {                                  // 0x40e1d7..0x40e1d9: cmp ecx, eax; jle 0x40e2ef (signed)
-            const var_24 = ecx_2;                           // 0x40e1df: [ebp-0x24] = ecx
             do {
               let ebx: any;
               let edi_1: any;
@@ -2936,7 +2929,7 @@ export class CGameScreen {
               var_4a = (var_4a - 1) & 0xffff;               // 0x40e2d8: dec word [ebp-0x4a]
               var_60 = (var_60 + 2) | 0;                    // 0x40e2dc: add [ebp-0x60], 2
               var_58 = (var_58 + 1) | 0;                    // 0x40e2e0: inc [ebp-0x58]
-            } while (var_24 > var_58);                      // 0x40e2e3..0x40e2e9: cmp [ebp-0x24], [ebp-0x58]; jg 0x40e1e2 (signed)
+            } while (ecx_2 > var_58);                      // 0x40e2e3..0x40e2e9: cmp [ebp-0x24], [ebp-0x58]; jg 0x40e1e2 (signed)
           }
         }
         var_c = (var_c + 2) & 0xffff;                       // 0x40e2ef: add word [ebp-0xc], 2
@@ -3021,7 +3014,6 @@ export class CGameScreen {
           let edi: any = 0;                                      // 0x40e565: xor edi, edi
           const ecx_1 = (var_44 - ((var_4c + 1) | 0)) | 0;  // 0x40e567..0x40e56e: ecx = [ebp-0x44] - ([ebp-0x4c] + 1)
           if (ecx_1 > edi) {                                // 0x40e570..0x40e572: cmp ecx, edi; jle 0x40e600 (signed)
-            const var_1c = ecx_1;                           // 0x40e578: [ebp-0x1c] = ecx
             do {
               // 0x40e57b..0x40e590: push dword [ebp-0x40]; ecx = [[ebp-0x2c]] (this->+0x8b4); call sub_43ab00;
               // push eax; call [vt+0x4]; mov ebx, eax
@@ -3051,7 +3043,7 @@ export class CGameScreen {
               var_3e = (var_3e - 1) & 0xffff;               // 0x40e5ed: dec word [ebp-0x3e]
               esi = (esi + 4) | 0;                          // 0x40e5f1: add esi, 4
               edi = (edi + 1) | 0;                          // 0x40e5f4: inc edi
-            } while (var_1c > edi);                         // 0x40e5f5..0x40e5fa: cmp [ebp-0x1c], edi; jg 0x40e57b (signed)
+            } while (ecx_1 > edi);                         // 0x40e5f5..0x40e5fa: cmp [ebp-0x1c], edi; jg 0x40e57b (signed)
           }
         }
         var_4c = (var_4c + 1) | 0;                          // 0x40e600: inc [ebp-0x4c]
@@ -3930,7 +3922,6 @@ export class CGameScreen {
       const var_34 = this.selectionList;
       ebx = var_34.seek(4, 0);             // 0x4101fb: mov ebx, eax
       if (ebx !== 0) {                                    // 0x4101fd..0x4101ff: test ebx, ebx; jne 0x410a0d
-        const esi = var_34;                               // 0x410a0d: mov esi, [ebp-0x34]
         for (;;) {
           // 0x410a10..0x410a1c: ecx = ebx; call [[ebx]+0x94]; test eax, eax; jne 0x410a81
           let removeIt: any = false;
@@ -3947,10 +3938,10 @@ export class CGameScreen {
             }
           }
           if (removeIt) {
-            esi.removeCurrent();                         // 0x410aaa..0x410aae: ecx = esi; call [[esi]+0xc]
-            ebx = esi.seek(4, 0);             // 0x410ab1..0x410abb: push 0; push 4; ecx = esi; call [[esi]]; mov ebx, eax
+            var_34.removeCurrent();                         // 0x410aaa..0x410aae: ecx = esi; call [[esi]+0xc]
+            ebx = var_34.seek(4, 0);             // 0x410ab1..0x410abb: push 0; push 4; ecx = esi; call [[esi]]; mov ebx, eax
           } else {
-            ebx = esi.seek(5, 0);             // 0x410a1e..0x410a28: push 0; push 5; ecx = esi; call [[esi]]; mov ebx, eax
+            ebx = var_34.seek(5, 0);             // 0x410a1e..0x410a28: push 0; push 5; ecx = esi; call [[esi]]; mov ebx, eax
           }
           if (ebx === 0) break;                           // 0x410a2a..0x410a2e: test ebx, ebx; jne 0x410a10; jmp 0x410205
         }
@@ -3962,20 +3953,16 @@ export class CGameScreen {
         // 0x41021a..0x41023a: push 0; push 4; ecx = [ebp-0x40] + [ebp-0x3c]; eax = this + [ebp-0x3c] + 0x948 (same element);
         // [ebp-0x30] = eax; [ebp-0x2c] = ecx; call [[eax]] (CObList vt+0x0)
         const var_2c = var_40[var_3c / 0x14];
-        const var_30 = var_2c;
         ebx = var_2c.seek(4, 0);           // 0x41023c: mov ebx, eax
         if (ebx !== 0) {                                  // 0x41023e..0x410240: test ebx, ebx; je 0x41027c
-          const edi = var_30;                             // 0x410242: mov edi, [ebp-0x30]
-          const esi = var_2c;                             // 0x410245: mov esi, [ebp-0x2c]
-          const var_44 = var_2c;                          // 0x410248..0x41024b: mov [ebp-0x44], ecx
           do {
             // 0x41024e..0x41025a: ecx = ebx; call [[ebx]+0x94]; test eax, eax; je 0x41026b
             // 0x41025c..0x410265: ecx = ebx; call [[ebx]+0x54]; test eax, eax; je 0x410ac2
             if (ebx.isMobileObject() !== 0 && ebx.isAlive() === 0) {
-              esi.removeCurrent();                    // 0x410ac2..0x410ac9: ecx = esi; edx = [[ebp-0x44]]; call [edx+0xc]
-              ebx = esi.seek(4, 0);           // 0x410acc..0x410ad6: push 0; push 4; ecx = esi; call [[edi]]; mov ebx, eax
+              var_2c.removeCurrent();                    // 0x410ac2..0x410ac9: ecx = esi; edx = [[ebp-0x44]]; call [edx+0xc]
+              ebx = var_2c.seek(4, 0);           // 0x410acc..0x410ad6: push 0; push 4; ecx = esi; call [[edi]]; mov ebx, eax
             } else {
-              ebx = esi.seek(5, 0);           // 0x41026b..0x410275: push 0; push 5; ecx = esi; call [[edi]]; mov ebx, eax
+              ebx = var_2c.seek(5, 0);           // 0x41026b..0x410275: push 0; push 5; ecx = esi; call [[edi]]; mov ebx, eax
             }
           } while (ebx !== 0);                            // 0x410ad8..0x410ae0: test ebx, ebx; je 0x41027c; jmp 0x41024e
         }
@@ -4212,8 +4199,7 @@ export class CGameScreen {
           var_64.field_0xc = 0xf4;                        // 0x41086a: mov dword [ebp-0x58], 0xf4
           // 0x410871..0x41088f: push 0x10; push &rect; ebx = this; push [ebx+0x10]; push 0x64; push 0xc8; push [ebp-0x68];
           // esi = [ebp-0x68]; call [[esi]+0x1c] (BltFast; result unused)
-          const esi2 = var_68;
-          esi2.bltFast(0xc8, 0x64, this.syncSurface, var_64, 0x10);
+          var_68.bltFast(0xc8, 0x64, this.syncSurface, var_64, 0x10);
           // [ebp-0x4c] double out-param of CPlayer vt+0xf8 (sub_432691 stores a qword there and returns the pointer)
           const var_4c = localRef(0);
           // 0x410892..0x41089c: push &[ebp-0x4c]; ecx = [ebx+0x8b4]; call sub_43c184
@@ -4232,17 +4218,17 @@ export class CGameScreen {
           // 0x4108d7..0x4108f6: push 0x11; push &rect; push [ebx+0x14]; edx = 0xd2 - eax; [ebp-0x54] = edx; edx += 0x7f;
           // push edx; push 0xd0; push esi; call [[esi]+0x1c] (BltFast; result unused)
           var_54 = (0xd2 - eax) | 0;
-          esi2.bltFast(0xd0, (var_54 + 0x7f) | 0, this.bloodSurface, var_64, 0x11);
+          var_68.bltFast(0xd0, (var_54 + 0x7f) | 0, this.bloodSurface, var_64, 0x11);
           // 0x4108f9..0x410911: push 0x11; push &rect; push [ebx+0x14]; push [ebp-0x54] + 0x7f; push 0x214; push esi;
           // call [[esi]+0x1c] (BltFast; result unused)
-          esi2.bltFast(0x214, (var_54 + 0x7f) | 0, this.bloodSurface, var_64, 0x11);
+          var_68.bltFast(0x214, (var_54 + 0x7f) | 0, this.bloodSurface, var_64, 0x11);
           // 0x410914..0x410920: push &[ebp-0x50]; push esi; call [[esi]+0x44] (GetDC); test eax, eax; jne 0x410953
-          if (esi2.getDC(var_50) === 0) {
+          if (var_68.getDC(var_50) === 0) {
             // 0x410922..0x410945: push 0x64; push 2; push 0xfa; push 0xd7; push 0x190; push this+0xa44; push [ebp-0x50];
             // ecx = this; call sub_40f126 (ret 0x1c; ecx not read)
             drawShadowedText(var_50.get(), this.bannerText, 0x190, 0xd7, 0xfa, 2, 0x64);
             // 0x41094a..0x410950: push [ebp-0x50]; push esi; call [[esi]+0x68] (ReleaseDC; result overwritten below)
-            esi2.releaseDC(var_50.get());
+            var_68.releaseDC(var_50.get());
           }
         }
         // 0x410953..0x410970: ecx = this->+0x8b4; call sub_414ba0; cmp al, byte [this+0xa34]; jne 0x410981
@@ -4569,7 +4555,6 @@ export class CGameScreen {
       // 0x4131ac..0x4131b6: eax = movzx word [ebp+0xc]; cmp eax, [0x476bac]; jg 0x412bc9
       if (y > ro_i32(0x476bac)) {
         // ---- 0x412bc9: lower HUD panel / map view ----
-        const var_94 = x;                                                 // 0x412bc9..0x412bd3: eax = movzx word [ebp+0x8]; mov [ebp-0x94], eax
         // 0x412bcd..0x412bf5: box 0x476bd8 {728, 390, 789, 589} -> 0x412447 (small buttons +0x2f0)
         if (x >= ro_i32(0x476bd8) && x <= ro_i32(0x476be0) && y >= ro_i32(0x476bdc) && y <= ro_i32(0x476be4)) {
           // 0x412447..0x412451: eax = [edi+0x930]; xor ecx, ecx; cmp eax, ecx; js 0x41247a
@@ -4600,8 +4585,6 @@ export class CGameScreen {
           }
           // 0x41247a
           let var_15c: any = 0;                                                // 0x41247a: mov [ebp-0x15c], 0x0
-          const var_100 = y;                                              // 0x412484..0x412488: movzx word [ebp+0xc]
-          const var_fc = x;                                               // 0x41248e..0x412492: movzx word [ebp+0x8]
           // 0x412498: [ebp-0xf8] = &this->+0x1c; 0x4124a1: esi = &this->+0x2f0 (button k = field_0x20[6 + k], §12g)
           // 0x4124a7..0x4124b1: cmp [ebp-0x14c], 1; sbb ecx, ecx; inc ecx -> 1 if the player pointer is non-NULL
           const var_f4 = (var_14c !== 0) ? 1 : 0;
@@ -4610,7 +4593,7 @@ export class CGameScreen {
           do {
             const var_60 = this.hudButtons[6 + k];                            // 0x4124f3..0x4124f7: ecx = ebx + esi; mov [ebp-0x60], ecx
             // 0x4124dd..0x412501: push 0; push [ebp-0x100]; push [ebp-0xfc]; push [edi+0x1c]; call sub_402306; jne 0x4129a1
-            if (var_60.containsPoint(this.sprites, var_fc, var_100, 0) !== 0) {
+            if (var_60.containsPoint(this.sprites, x, y, 0) !== 0) {
               // 0x4129a1
               if (var_f4 !== 0) {                                         // 0x4129a1..0x4129a8: cmp [ebp-0xf4], 0; je 0x4129eb
                 this.recruitButtonSlot = var_15c;                                // 0x4129aa..0x4129b6: mov [edx], ecx ([ebp-0x15c])
@@ -4638,14 +4621,12 @@ export class CGameScreen {
         if (x >= ro_i32(0x476bc8) && x <= ro_i32(0x476bd0) && y >= ro_i32(0x476bcc) && y <= ro_i32(0x476bd4)) {
           let ebx: any = 0x476c04;                                             // 0x41252d: mov ebx, 0x476c04 (slider table 0x476bf8 + 0xc)
           for (;;) {
-            const eax = x;                                                // 0x412529: movzx eax, word [ebp+0x8]
             // 0x412532..0x41254d: [ebx-0xc] > x | x > [ebx-0x4] | y < [ebx-0x8] | y > [ebx] -> 0x41259a (signed)
-            if (!(ro_i32(ebx - 0xc) > eax) && !(x > ro_i32(ebx - 0x4)) && !(y < ro_i32(ebx - 0x8)) && !(y > ro_i32(ebx))) {
+            if (!(ro_i32(ebx - 0xc) > x) && !(x > ro_i32(ebx - 0x4)) && !(y < ro_i32(ebx - 0x8)) && !(y > ro_i32(ebx))) {
               const ecx = (ebx - 0x476c04) >>> 4;                         // 0x41254f..0x412557: sub ecx, 0x476c04; shr ecx, 0x4
-              const var_15c = ecx;                                        // 0x41255a: mov [ebp-0x15c], ecx
               this.activeSlider = ecx;                                      // 0x412560: mov [edi+0x8a8], ecx
               // 0x412566..0x412573: edx = x - [([ebp-0x15c] << 4) + 0x476bf8]
-              const edx2 = (x - ro_i32((var_15c << 4) + 0x476bf8)) | 0;
+              const edx2 = (x - ro_i32((ecx << 4) + 0x476bf8)) | 0;
               // 0x412579: mov [edi+4*ecx+0x894], edx
               // UNVERIFIED: original writes past the end of field_0x894 (int32[5]) when ecx == 5 (table entry 5 =
               // 0x476c48 {5, 93, 96, 107}); that store lands on +0x8a8. Not reachable from box 0x476bc8 (x >= 507).
@@ -4661,8 +4642,6 @@ export class CGameScreen {
         }
         // 0x412c23..0x412c45: box 0x476bb8 {230, 390, 486, 553} -> 0x4125ab (big command buttons +0x20)
         if (x >= ro_i32(0x476bb8) && x <= ro_i32(0x476bc0) && y >= ro_i32(0x476bbc) && y <= ro_i32(0x476bc4)) {
-          const var_11c = y;                                              // 0x4125ab..0x4125af: movzx word [ebp+0xc]
-          const var_118 = x;                                              // 0x4125b5..0x4125b9: movzx word [ebp+0x8]
           // 0x4125bf..0x4125e3: [ebp-0x114] = &+0x1c; [ebp-0x110] = &+0x20; [ebp-0x10c] = &+0x8b8; [ebp-0x108] = &+0x8e0
           const esi = this.selectionList;                                    // 0x4125e9: mov esi, ecx (&this->+0x8b8)
           let var_104: any = 0;                                                // 0x4125eb: mov [ebp-0x104], 0x0 (byte offset k*0x78)
@@ -4670,7 +4649,7 @@ export class CGameScreen {
           do {
             const var_70 = this.hudButtons[k];                             // 0x41260b..0x412617: ecx = [ebp-0x104] + [ebp-0x110]; [ebp-0x70]
             // 0x4125f5..0x412621: push 0; push [ebp-0x11c]; push [ebp-0x118]; push [edi+0x1c]; call sub_402306; jne 0x412a07
-            if (var_70.containsPoint(this.sprites, var_118, var_11c, 0) !== 0) {
+            if (var_70.containsPoint(this.sprites, x, y, 0) !== 0) {
               // 0x412a07..0x412a19: push 0; push 4; ecx = &+0x8b8; call [vt+0x0]; mov ebx, eax; test ebx, ebx; je 0x412007
               let ebx: any = this.selectionList.seek(4, 0);
               if (!ebx) {
@@ -4678,7 +4657,6 @@ export class CGameScreen {
               }
               const btn = this.hudButtons[k];                              // 0x412a1f..0x412a25: ecx = [ebp-0x104] + [ebp-0x110]
               const eax = btn.getCommandCode();                                // 0x412a2b: call sub_414dc0
-              const var_6c = btn;                                         // 0x412a31: mov [ebp-0x6c], ecx (sub_414dc0 preserves ecx)
               // 0x412a30..0x412a40: push eax; ecx = ebx; call [vt+0xac]; test eax, eax; je 0x412a99
               // sub_414dc0 sets only ax; the pushed upper word (half of the button pointer) is never read by any selectable
               // object's vt+0xac: sub_402a10 (no read), sub_42d890 (movsx word @0x42d8aa; forwards the dword to vt+0x1c0 =
@@ -4688,8 +4666,8 @@ export class CGameScreen {
               // only from world lists 3/4, grid hits and the +0x948 groups, which are copied from +0x8b8.
               if (ebx.isCommandEnabled(eax) !== 0) {
                 playGameSound(0, 0);                                         // 0x412a42..0x412a46: push 0; push 0; call sub_408a92
-                var_6c.setPressed(1);                                    // 0x412a4b..0x412a50: push 1; ecx = [ebp-0x6c]; call sub_414d60
-                const ax = var_6c.getCommandCode();                            // 0x412a55..0x412a58: ecx = [ebp-0x6c]; call sub_414dc0
+                btn.setPressed(1);                                    // 0x412a4b..0x412a50: push 1; ecx = [ebp-0x6c]; call sub_414d60
+                const ax = btn.getCommandCode();                            // 0x412a55..0x412a58: ecx = [ebp-0x6c]; call sub_414dc0
                 this.armedButtonIndex = lo16s(ax);                              // 0x412a5d..0x412a63: mov word [ecx], ax (+0x8e0)
                 // 0x412a66: add esp, 0x8
                 ebx = (lo16s(ax) - 1) | 0;                                // 0x412a69..0x412a6e: mov ebx, eax; movsx ebx, bx; sub ebx, 0x1
@@ -4775,7 +4753,7 @@ export class CGameScreen {
           const t_eax = (((((((var_13c - var_144) | 0) - ebx) | 0) / 2) | 0) + var_144) | 0;
           esi = (esi - t_eax) | 0;
           // 0x412d19..0x412d2d: ecx = [ebp-0x94] - ([ebp-0x154] + [ebp-0x148]); mov [ebp-0x158], ecx
-          let var_158: any = (var_94 - ((var_154 + var_148) | 0)) | 0;
+          let var_158: any = (x - ((var_154 + var_148) | 0)) | 0;
           if (var_158 >= ebx) {                                           // 0x412d33..0x412d35: cmp ecx, ebx; jge 0x412007
             return 0;
           }
@@ -4958,12 +4936,11 @@ export class CGameScreen {
         const q = (((y - ro_i32(0x476bf4)) | 0) / 0x10) | 0;
         // 0x4131e2..0x4131ee: push eax; ecx = &this->+0x914 (CList); call sub_43c620; mov [ebp-0x134], eax
         const eax = this.messageLog.getMessageCell(q);
-        const var_134 = eax;
         // 0x4131f4..0x413206: cmp word [ebp-0x134], 0; js 0x413240; cmp word [ebp-0x132], 0; js 0x413240
-        if (!(lo16s(var_134) < 0) && !(hi16s(var_134) < 0)) {
+        if (!(lo16s(eax) < 0) && !(hi16s(eax) < 0)) {
           this.centerViewOnCell(eax);                                           // 0x413208..0x41320b: push eax; ecx = edi; call sub_409fe7
           // 0x413210..0x41321c: push [ebp-0x134]; ecx = this->+0x8b4; call sub_43ab00
-          const eax2 = this.world.getCellObjectId(var_134);
+          const eax2 = this.world.getCellObjectId(eax);
           // 0x413221..0x41322a: push eax; ecx = this->+0x8b4; call [vt+0x4]
           const eax3 = this.world.getObjectById(eax2);
           this.selectOnly(eax3);                                          // 0x41322d..0x413230: push eax; ecx = edi; call sub_4146e0
@@ -5070,16 +5047,15 @@ export class CGameScreen {
         this.activeSlider = -1;                             // 0x41340e..0x413411: mov dword [ecx], 0xffffffff
       }
       // 0x413417
-      const ecx = di;                                     // 0x413417: movzx ecx, di
       let edx: any = this.mapViewLeft;                          // 0x41341a: mov edx, [esi+0x900]
       // 0x413420..0x413444: inside the view rectangle?
       //   cmp ecx, edx; jl 0x413446; edx += [esi+0x908]; cmp edx, ecx; jle 0x413446;
       //   movzx edx, word [ebp+0xc]; eax = [esi+0x904]; cmp edx, eax; jl 0x413446;
       //   eax += [esi+0x90c]; cmp eax, edx; jg 0x413453
       let inView: any = false;
-      if (!(ecx < edx)) {
+      if (!(di < edx)) {
         edx = (edx + this.mapViewWidth) | 0;
-        if (!(edx <= ecx)) {
+        if (!(edx <= di)) {
           const y = lo16u(mouseY);
           let eax: any = this.mapViewTop;
           if (!(y < eax)) {
@@ -5151,8 +5127,8 @@ export class CGameScreen {
         return 0;                                         // 0x41361b
       }
       // 0x41346b: rubber-band end point, clamped to the view rectangle
-      this.rubberBandEndX = ecx;                              // 0x41346b: mov [esi+0x8d8], ecx
-      if (ecx < this.mapViewLeft) {                        // 0x413471..0x413479: cmp ecx, edx; jge 0x413481 (signed)
+      this.rubberBandEndX = di;                              // 0x41346b: mov [esi+0x8d8], ecx
+      if (di < this.mapViewLeft) {                        // 0x413471..0x413479: cmp ecx, edx; jge 0x413481 (signed)
         this.rubberBandEndX = this.mapViewLeft;                // 0x41347b: mov [esi+0x8d8], edx
       }
       {
@@ -5314,11 +5290,10 @@ export class CGameScreen {
       // 0x413bef..0x413c10: ebx = 0; [ebp-0x28] = movzx y; [ebp-0x24] = movzx x; [ebp-0x20] = &this->+0x1c;
       //                     [ebp-0x1c] = &this->+0x890; [ebp-0x8] = this+0x20 (CHudButton[0])
       const var_28 = lo16u(mouseY);
-      const var_24 = di;
       let ebx: any = 0;
       do {
         // 0x413c13..0x413c23: push 0; push [ebp-0x28]; push [ebp-0x24]; push [[ebp-0x20]]; ecx = [ebp-0x8]; call sub_402306
-        eax = this.hudButtons[ebx].containsPoint(this.sprites, var_24, var_28, 0);
+        eax = this.hudButtons[ebx].containsPoint(this.sprites, di, var_28, 0);
         if (eax !== 0) {                                  // 0x413c28..0x413c2a: test eax, eax; je 0x413c31
           this.tooltipButtonIndex = ebx;                          // 0x413c2c..0x413c2f: ecx = [ebp-0x1c]; mov [ecx], ebx
         }
@@ -5328,10 +5303,9 @@ export class CGameScreen {
       // 0x413c40..0x413c62: [ebp-0x18] = movzx y; [ebp-0x14] = movzx x; [ebp-0x10] = &this->+0x1c;
       //                     [ebp-0xc] = &this->+0x890; [ebp-0x4] = this+0x2f0 (field_0x20[6], §12g)
       const var_18 = lo16u(mouseY);
-      const var_14 = di;
       do {
         // 0x413c65..0x413c75: push 0; push [ebp-0x18]; push [ebp-0x14]; push [[ebp-0x10]]; ecx = [ebp-0x4]; call sub_402306
-        eax = this.hudButtons[ebx].containsPoint(this.sprites, var_14, var_18, 0);
+        eax = this.hudButtons[ebx].containsPoint(this.sprites, di, var_18, 0);
         if (eax !== 0) {                                  // 0x413c7a..0x413c7c: test eax, eax; je 0x413c83
           this.tooltipButtonIndex = ebx;                          // 0x413c7e..0x413c81: ecx = [ebp-0xc]; mov [ecx], ebx
         }
@@ -5353,16 +5327,15 @@ export class CGameScreen {
         eax = this.rebalanceSliders(this.activeSlider, 1);
       }
       // 0x413cd5
-      const ecx = di;                                     // 0x413cd5: movzx ecx, di
       let edx: any = this.mapViewLeft;                          // 0x413cd8: mov edx, [esi+0x900]
       // 0x413cde..0x413d02: inside the view rectangle?
       //   cmp ecx, edx; jl 0x413d59; edx += [esi+0x908]; cmp edx, ecx; jle 0x413d59;
       //   movzx edx, word [ebp+0xc]; eax = [esi+0x904]; cmp edx, eax; jl 0x413d59;
       //   eax += [esi+0x90c]; cmp eax, edx; jle 0x413d59
       let inView: any = false;
-      if (!(ecx < edx)) {
+      if (!(di < edx)) {
         edx = (edx + this.mapViewWidth) | 0;
-        if (!(edx <= ecx)) {
+        if (!(edx <= di)) {
           edx = lo16u(mouseY);
           eax = this.mapViewTop;
           if (!(edx < eax)) {
@@ -5377,7 +5350,7 @@ export class CGameScreen {
         // 0x413d04..0x413d0e: ebx = [esi+0x8d8]; movzx edx, word [ebp+0xc]; sub ebx, edx
         // (the original subtracts y from the x end point +0x8d8 here; ported as written)
         ebx = (this.rubberBandEndX - lo16u(mouseY)) | 0;
-        eax = (this.rubberBandStartX - ecx) | 0;                // 0x413d10..0x413d16: eax = [esi+0x8d0]; sub eax, ecx
+        eax = (this.rubberBandStartX - di) | 0;                // 0x413d10..0x413d16: eax = [esi+0x8d0]; sub eax, ecx
         if (eax < 0) {                                    // 0x413d18..0x413d1a: test eax, eax; jns 0x413d1e
           eax = (-eax) | 0;                               // 0x413d1c: neg eax
         }
@@ -5699,9 +5672,8 @@ export class CGameScreen {
       const var_4 = this.selectionList;
       let ebx: any = var_4.seek(4, 0);           // 0x414503..0x414505: call [[ecx]] (CObList vt+0x0); mov ebx, eax
       if (ebx !== 0 && object !== ebx) {                     // 0x414507..0x41450d: test ebx, ebx; je 0x414526; cmp edi, ebx; je 0x414526
-        const esi = var_4;                                // 0x41450f: mov esi, [ebp-0x4]
         do {
-          ebx = esi.seek(5, 0);               // 0x414512..0x41451c: push 0; push 5; ecx = esi; call [[esi]]; mov ebx, eax
+          ebx = var_4.seek(5, 0);               // 0x414512..0x41451c: push 0; push 5; ecx = esi; call [[esi]]; mov ebx, eax
         } while (ebx !== 0 && object !== ebx);               // 0x41451e..0x414524: test ebx, ebx; je 0x414526; cmp edi, ebx; jne 0x414512
       }
       if (ebx === 0) {                                    // 0x414526..0x414528: test ebx, ebx; je 0x414575
@@ -5749,11 +5721,10 @@ export class CGameScreen {
       let eax: any = var_4.seek(4, 0);           // 0x4146f8: call [[ecx]] (CObList vt+0x0)
       let esi: any = eax;                                      // 0x4146fa: mov esi, eax
       if (esi !== 0) {                                    // 0x4146fc..0x4146fe: test esi, esi; jne 0x414737
-        const ebx = var_4;                                // 0x414737: mov ebx, [ebp-0x4]
         do {
           esi.setSelected(0);                       // 0x41473a..0x414740: push 0; ecx = esi; call [[esi]+0x70]
-          ebx.removeCurrent();                           // 0x414743..0x414747: ecx = ebx; call [[ebx]+0xc] (CObList vt+0xc)
-          eax = ebx.seek(4, 0);               // 0x41474a..0x414752: push 0; push 4; ecx = ebx; call [[ebx]]
+          var_4.removeCurrent();                           // 0x414743..0x414747: ecx = ebx; call [[ebx]+0xc] (CObList vt+0xc)
+          eax = var_4.seek(4, 0);               // 0x41474a..0x414752: push 0; push 4; ecx = ebx; call [[ebx]]
           esi = eax;                                      // 0x414754: mov esi, eax
         } while (esi !== 0);                              // 0x414756..0x414758: test esi, esi; jne 0x41473a
         // 0x41475a: jmp 0x414700
@@ -6980,12 +6951,10 @@ export class CGameScreen {
                   const var_70 = this.unitGroups[var_a0];
                   eax = var_70.seek(4, 0);
                   if (eax !== 0) {                          // 0x411dd4..0x411dd6: test eax, eax; je 0x411dff
-                    const esi_1 = var_70;                   // 0x411dd8: mov esi, [ebp-0x70]
-                    const var_94 = var_70;                  // 0x411ddb..0x411dde: [ebp-0x94] = [ebp-0x70]
                     ebx = var_70;                           // 0x411de4: mov ebx, ecx
                     do {
                       // 0x411de6..0x411dee: ecx = [ebp-0x94]; edx = [esi]; call [edx+0xc] (sub_416a62 remove current)
-                      var_94.removeCurrent();
+                      var_70.removeCurrent();
                       eax = ebx.seek(4, 0);     // 0x411df1..0x411df9: push 0; push 4; ecx = ebx; call [vt+0]
                     } while (eax !== 0);                    // 0x411dfb..0x411dfd: test eax, eax; jne 0x411de6
                   }
@@ -7012,18 +6981,15 @@ export class CGameScreen {
                           // 0x411e8c..0x411e94: eax = [edx]; [ebp-0x6c] = ecx; [ebp-0x68] = edx; call [eax] (sub_4169b0)
                           ebx = var_6c.seek(4, 0);
                           if (ebx !== 0) {                  // 0x411e96..0x411e9a: mov ebx, eax; test ebx, ebx; je 0x411ed0
-                            const var_90 = var_68;          // 0x411e9c..0x411e9f: [ebp-0x90] = [ebp-0x68]
-                            const esi_2 = var_6c;           // 0x411ea5: mov esi, [ebp-0x6c]
-                            const var_8c = var_6c;          // 0x411ea8..0x411eab: [ebp-0x8c] = [ebp-0x6c]
                             for (;;) {
                               // 0x411eb1
                               if (ebx === edi) {            // 0x411eb1..0x411eb3: cmp ebx, edi; je 0x411f68
                                 // 0x411f68..0x411f72: ecx = esi; edx = [[ebp-0x8c]]; call [edx+0xc] (sub_416a62 remove current)
-                                esi_2.removeCurrent();
+                                var_6c.removeCurrent();
                                 ebx = 0;                    // 0x411f75: xor ebx, ebx
                               } else {
                                 // 0x411eb9..0x411ec9: push 0; push 5; ecx = esi; edx = [[ebp-0x90]]; call [edx]; mov ebx, eax
-                                ebx = esi_2.seek(5, 0);
+                                ebx = var_6c.seek(5, 0);
                                 // 0x411ecb: jmp 0x411f77
                               }
                               if (ebx === 0) {              // 0x411f77..0x411f79: test ebx, ebx; je 0x411ed0
@@ -7062,12 +7028,10 @@ export class CGameScreen {
             const var_74 = this.unitGroups[var_a0];
             eax = var_74.seek(4, 0);
             if (eax !== 0) {                                // 0x411a13..0x411a15: test eax, eax; je 0x411a3e
-              const esi_3 = var_74;                         // 0x411a17: mov esi, [ebp-0x74]
-              const var_98 = var_74;                        // 0x411a1a..0x411a1d: [ebp-0x98] = [ebp-0x74]
               ebx = var_74;                                 // 0x411a23: mov ebx, ecx
               do {
                 // 0x411a25..0x411a2d: ecx = [ebp-0x98]; edx = [esi]; call [edx+0xc] (sub_416a62 remove current)
-                var_98.removeCurrent();
+                var_74.removeCurrent();
                 eax = ebx.seek(4, 0);           // 0x411a30..0x411a38: push 0; push 4; ecx = ebx; call [vt+0]
               } while (eax !== 0);                          // 0x411a3a..0x411a3c: test eax, eax; jne 0x411a25
             }
@@ -7121,11 +7085,10 @@ export class CGameScreen {
             // 0x411f2c..0x411f44: ebx = this+0x948+var_a0*0x14; [ebp-0x60] = ebx; esi = [ebp-0x60]
             ebx = this.unitGroups[var_a0];
             const var_60 = ebx;
-            const esi_4 = var_60;
             do {
               eax = this.toggleObjectSelection(edi);                  // 0x411f47..0x411f4e: push edi; ecx = this; call sub_409b84
               // 0x411f53..0x411f5b: push 0; push 5; ecx = esi; edx = [ebx]; call [edx]; mov edi, eax
-              edi = esi_4.seek(5, 0);
+              edi = var_60.seek(5, 0);
             } while (edi !== 0);                            // 0x411f5f..0x411f61: test edi, edi; jne 0x411f47
             // 0x411f63: jmp 0x411b42
           }
@@ -7464,9 +7427,8 @@ function qwordSlots(x: any) {
 // __thiscall (ecx = &this->+0x948, CObList[10]), plain ret (0x414bfe). Array destructor of the 10 unit-group lists.
 /** Destroys the game screen's 10 unit-group CObList elements. */
 export function destroyUnitGroupLists(groupLists: any) {
-  const var_4 = groupLists;                                 // 0x414be4: mov [ebp-0x4], ecx
   // 0x414be7..0x414bf3: push 0x414c40 (CObList element dtor); push 0xa; push 0x14; push [ebp-0x4]; call sub_46b7c4
-  crtVecDtor(var_4, 0x14, 0xa, 0x414c40);
+  crtVecDtor(groupLists, 0x14, 0xa, 0x414c40);
   // 0x414bf8: add esp, 0x10
   return; // eax not set: original returns caller's stale eax (0x414bfb..0x414bfe; sub_46b7c4 returns "none")
 }
@@ -7476,9 +7438,8 @@ export function destroyUnitGroupLists(groupLists: any) {
 // of the 12 small buttons (elements 6..17 of the 18-button array).
 /** Destroys the 12 small HUD buttons (elements 6..17 of the button array). */
 export function destroySmallHudButtons(buttons: any) {
-  const var_4 = buttons;                                 // 0x414c04: mov [ebp-0x4], ecx
   // 0x414c07..0x414c13: push 0x414c70 (CHudButton element dtor); push 0xc; push 0x78; push [ebp-0x4]; call sub_46b7c4
-  crtVecDtor(var_4, 0x78, 0xc, 0x414c70);
+  crtVecDtor(buttons, 0x78, 0xc, 0x414c70);
   // 0x414c18: add esp, 0x10
   return; // eax not set: original returns caller's stale eax (0x414c1b..0x414c1e; sub_46b7c4 returns "none")
 }
@@ -7488,9 +7449,8 @@ export function destroySmallHudButtons(buttons: any) {
 // (elements 0..5).
 /** Destroys the 6 large HUD buttons (elements 0..5 of the button array). */
 export function destroyLargeHudButtons(buttons: any) {
-  const var_4 = buttons;                                 // 0x414c24: mov [ebp-0x4], ecx
   // 0x414c27..0x414c33: push 0x414c70 (CHudButton element dtor); push 0x6; push 0x78; push [ebp-0x4]; call sub_46b7c4
-  crtVecDtor(var_4, 0x78, 6, 0x414c70);
+  crtVecDtor(buttons, 0x78, 6, 0x414c70);
   // 0x414c38: add esp, 0x10
   return; // eax not set: original returns caller's stale eax (0x414c3b..0x414c3e; sub_46b7c4 returns "none")
 }

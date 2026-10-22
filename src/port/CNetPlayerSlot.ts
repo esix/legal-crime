@@ -100,9 +100,8 @@ export class CNetPlayerSlot extends CRefItem {
           edi = (edi + 1) | 0;                          // 0x45ad3c: inc edi
           if ((eax | 0) <= ecx_1) break L8d;            // 0x45ad3d..0x45ad3f: cmp eax, ecx; jle 0x45ad8d (signed)
         }
-        const var_8 = var_4;                            // 0x45ad41..0x45ad44: mov ecx, [ebp-4]; mov [ebp-8], ecx
         for (;;) {
-          esi = var_8.navigate(5);                   // 0x45ad47..0x45ad51: push 0x5; mov ecx, [ebp-8]; call sub_41f3c2; mov esi, eax
+          esi = var_4.navigate(5);                   // 0x45ad47..0x45ad51: push 0x5; mov ecx, [ebp-8]; call sub_41f3c2; mov esi, eax
           if (esi === 0) break L8d;                     // 0x45ad53..0x45ad55: test esi, esi; je 0x45ad8d
           const tick = readTickCount();                    // 0x45ad57: call sub_408b87
           // 0x45ad5c: push eax (spill)
@@ -143,7 +142,6 @@ export class CNetPlayerSlot extends CRefItem {
       if ((eax & 0xffff) === 0) {                       // 0x45ade1..0x45ade4: test ax, ax; je 0x45ae55
         return eax;                                     // 0x45ae5b: ret 0x4 (eax = vt90 result)
       }
-      const edi = var_4;                                // 0x45adef: mov edi, [ebp-4]
       const var_208 = new Uint8Array(0x208);            // [ebp-0x208] char[0x208] stack buffer (sprintf destination)
       for (;;) {
         // 0x45adf2..0x45adf9: xor ecx, ecx; mov edx, [ebp-8]; mov cl, byte [edx]; movsx ecx, cx (byte zero-extended,
@@ -152,12 +150,12 @@ export class CNetPlayerSlot extends CRefItem {
         // 0x45adfc: push ecx; 0x45adfd..0x45adff: mov ecx, ebx; call sub_45a8b5; 0x45ae04: push eax;
         // 0x45ae05: push 0x48dec0 ("Msg %ld (player %d) acknowledged."); 0x45ae0a..0x45ae10: lea edx, [ebp-0x208]; push edx
         sprintf(var_208, 0x48dec0, ebx.getSequence(), ecx_1); // 0x45ae11: call sub_46956c (sprintf; 4 slots, popped @0x45ae29)
-        edi.removeCurrent();                                // 0x45ae16..0x45ae18: mov ecx, edi; call sub_41f670 (remove head)
+        var_4.removeCurrent();                                // 0x45ae16..0x45ae18: mov ecx, edi; call sub_41f670 (remove head)
         if (ebx !== 0) {                                // 0x45ae1d..0x45ae1f: test ebx, ebx; je 0x45ae29
           ebx.destroy(1);                      // 0x45ae21..0x45ae27: push 0x1; mov ecx, ebx; mov edx, [ebx]; call [edx]
         }
         // 0x45ae29: add esp, 0x10
-        ebx = edi.navigate(4);                       // 0x45ae2c..0x45ae35: push 0x4; mov ecx, edi; call sub_41f3c2; mov ebx, eax
+        ebx = var_4.navigate(4);                       // 0x45ae2c..0x45ae35: push 0x4; mov ecx, edi; call sub_41f3c2; mov ebx, eax
         if (ebx === 0) {                                // 0x45ae37..0x45ae39: test ebx, ebx; je 0x45ae55
           return ebx;                                   // 0x45ae5b: ret 0x4 (eax = 0)
         }
@@ -199,9 +197,8 @@ export class CNetPlayerSlot extends CRefItem {
           // 0x45aec8..0x45aecc: mov ecx, esi; mov edx, [esi]; call [edx+0x94]
           let ax: any = this.isSeqBefore(ebx.getSequence(), var_28.get());
           if ((ax & 0xffff) === 0) break L03;           // 0x45aed2..0x45aed5: test ax, ax; je 0x45af03
-          const edi = var_8;                            // 0x45aed7: mov edi, [ebp-8]
           for (;;) {
-            ebx = edi.navigate(5);                   // 0x45aeda..0x45aee3: push 0x5; mov ecx, edi; call sub_41f3c2; mov ebx, eax
+            ebx = var_8.navigate(5);                   // 0x45aeda..0x45aee3: push 0x5; mov ecx, edi; call sub_41f3c2; mov ebx, eax
             if (ebx === 0) break L03;                   // 0x45aee5..0x45aee7: test ebx, ebx; je 0x45af03
             // 0x45aee9: push dword [ebp-0x28]; 0x45aeec..0x45aeee: mov ecx, ebx; call sub_45a8b5; 0x45aef3: push eax
             // 0x45aef4..0x45aef8: mov ecx, esi; mov edx, [esi]; call [edx+0x94]
@@ -223,7 +220,6 @@ export class CNetPlayerSlot extends CRefItem {
         ebx = var_4.navigate(4);
         if (ebx !== 0) {                                // 0x45af3e..0x45af40: test ebx, ebx; jne 0x45af9e
           // 0x45af9e: lea edi, [esi+0x5c]; 0x45afa1..0x45afa4: mov ecx, [ebp-4]; mov [ebp-0xc], ecx
-          const var_c = var_4;
           do {
             // 0x45afa7: push dword [edi] (s1); 0x45afa9..0x45afab: mov ecx, ebx; call sub_45a8b5; 0x45afb0: push eax
             // 0x45afb1..0x45afb5: mov ecx, esi; mov edx, [esi]; call [edx+0x98]
@@ -233,7 +229,7 @@ export class CNetPlayerSlot extends CRefItem {
               const t = (this.lastInOrderSeq + 1) >>> 0;
               this.lastInOrderSeq = (t % 0xffffffff) | 0;    // 0x45afcd: mov [edi], edx (unsigned remainder)
             }
-            ebx = var_c.navigate(5);                 // 0x45afcf..0x45afd9: push 0x5; mov ecx, [ebp-0xc]; call sub_41f3c2; mov ebx, eax
+            ebx = var_4.navigate(5);                 // 0x45afcf..0x45afd9: push 0x5; mov ecx, [ebp-0xc]; call sub_41f3c2; mov ebx, eax
           } while (ebx !== 0);                          // 0x45afdb..0x45afdd: test ebx, ebx; jne 0x45afa7
           // 0x45afdf: jmp 0x45af42
         }
@@ -523,13 +519,12 @@ export class CNetPlayerSlot extends CRefItem {
       const var_4 = this.archivedTurnList;
       let ebx: any = var_4.navigate(0x4);                 // 0x45b35b: push 0x4; 0x45b366: call sub_41f3c2; 0x45b36b: mov ebx, eax
       if (ebx !== 0) {                                  // 0x45b36d..0x45b36f: test ebx, ebx; je 0x45b396
-        const esi = var_4;                              // 0x45b371: mov esi, [ebp-0x4]
         do {
-          esi.removeCurrent();                              // 0x45b374..0x45b376: mov ecx, esi; call sub_41f670
+          var_4.removeCurrent();                              // 0x45b374..0x45b376: mov ecx, esi; call sub_41f670
           if (ebx !== 0) {                              // 0x45b37b..0x45b37d: test ebx, ebx; je 0x45b387
             ebx.destroy(0x1);                  // 0x45b37f..0x45b385: push 0x1; mov ecx, ebx; mov edx, [ebx]; call [edx]
           }
-          ebx = esi.navigate(0x4);                   // 0x45b387..0x45b390: push 0x4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
+          ebx = var_4.navigate(0x4);                   // 0x45b387..0x45b390: push 0x4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
         } while (ebx !== 0);                            // 0x45b392..0x45b394: test ebx, ebx; jne 0x45b374
       }
       return ebx;                                       // 0x45b396..0x45b39b: ret (eax = last sub_41f3c2 result = 0)

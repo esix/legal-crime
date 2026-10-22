@@ -40,13 +40,12 @@ export function isBitmapInfoHeader(header) {
 // biClrUsed.
 /** Returns the palette entry count of a DIB header from its bit count or biClrUsed. */
 export function getDibHeaderColorCount(header) {
-    const ecx = header;                          // 0x407e68: mov ecx, [ebp+0x8]
     let edx;
     // 0x407e6b..0x407e74: push ecx; call sub_407e51; add esp,4; test eax,eax
-    if (isBitmapInfoHeader(ecx) !== 0) {
-        edx = rd16u(ecx, 0xe);               // 0x407e78: movzx edx, word [ecx+0xe] (biBitCount)
+    if (isBitmapInfoHeader(header) !== 0) {
+        edx = rd16u(header, 0xe);               // 0x407e78: movzx edx, word [ecx+0xe] (biBitCount)
     } else {
-        edx = rd16u(ecx, 0xa);               // 0x407e7e: movzx edx, word [ecx+0xa] (bcBitCount)
+        edx = rd16u(header, 0xa);               // 0x407e7e: movzx edx, word [ecx+0xa] (bcBitCount)
     }
     const eax = edx;                         // 0x407e82: mov eax, edx
     if (eax === 0x1) {                       // 0x407e84..0x407e87: cmp eax,1; je 0x407e9a
@@ -59,9 +58,9 @@ export function getDibHeaderColorCount(header) {
         edx = 0;                             // 0x407eaf: xor edx, edx
     }
     // 0x407eb1..0x407ebc: push ecx; call sub_407e51; add esp,4; test eax,eax; je 0x407ec7
-    if (isBitmapInfoHeader(ecx) !== 0) {
-        if (rd32(ecx, 0x20) !== 0) {         // 0x407ebe..0x407ec2: cmp dword [ecx+0x20], 0 (biClrUsed); je 0x407ec7
-            edx = rd32(ecx, 0x20);           // 0x407ec4: mov edx, [ecx+0x20]
+    if (isBitmapInfoHeader(header) !== 0) {
+        if (rd32(header, 0x20) !== 0) {         // 0x407ebe..0x407ec2: cmp dword [ecx+0x20], 0 (biClrUsed); je 0x407ec7
+            edx = rd32(header, 0x20);           // 0x407ec4: mov edx, [ecx+0x20]
         }
     }
     return edx;                              // 0x407ec7: mov eax, edx
@@ -72,9 +71,8 @@ export function getDibHeaderColorCount(header) {
 // count of the DIB blob's header.
 /** Returns the palette entry count of a CDib's header blob. */
 export function getDibColorCount(dib) {
-    const var_4 = dib;                       // 0x40822a: mov [ebp-0x4], ecx
     // 0x40822d..0x408233: mov eax,[ebp-0x4]; push dword [eax+0x4]; call sub_407e65
-    return getDibHeaderColorCount(var_4.field_0x4);      // 0x408238: add esp,4; eax passed through
+    return getDibHeaderColorCount(dib.field_0x4);      // 0x408238: add esp,4; eax passed through
 }
 
 // Original: sub_408a70 at 0x408a70
@@ -303,17 +301,15 @@ export function initStringTableAndCountdown() {
 // __thiscall getter on the object returned by sub_41ad91 (sub_408c71 0x408c91).
 /** Returns the dword at +0x60 of a network player slot. */
 export function getPlayerSlotStatus(slot) {
-    const var_4 = slot;                       // 0x408e44: mov [ebp-0x4], ecx
-    return var_4.field_0x60;                 // 0x408e47..0x408e4a: mov eax,[ebp-0x4]; mov eax, [eax+0x60]
+    return slot.field_0x60;                 // 0x408e47..0x408e4a: mov eax,[ebp-0x4]; mov eax, [eax+0x60]
 }
 
 // Original: sub_408e60 at 0x408e60
 // __thiscall; returns the sign bit of the dword at +0x60.
 /** Returns the sign bit of a network player slot's +0x60 dword. */
 export function isPlayerSlotStatusNegative(slot) {
-    const var_4 = slot;                       // 0x408e64: mov [ebp-0x4], ecx
     // 0x408e67..0x408e6d: mov eax,[ebp-0x4]; mov eax, [eax+0x60]; shr eax, 0x1f
-    return var_4.field_0x60 >>> 31;
+    return slot.field_0x60 >>> 31;
 }
 
 // Original: sub_40c433 at 0x40c433

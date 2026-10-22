@@ -119,13 +119,12 @@ export class C45d146 {
       const var_4 = this.playerItems;                       // 0x45d2d3..0x45d2d6: lea ecx, [edi+0x10]; mov [ebp-0x4], ecx
       let ebx: any = var_4.navigate(4);                     // 0x45d2d1..0x45d2de: push 0x4; call sub_41f3c2; mov ebx, eax
       if (ebx !== 0) {                                    // 0x45d2e0..0x45d2e2: test ebx, ebx; jne 0x45d305
-        const esi = var_4;                                // 0x45d305: mov esi, [ebp-0x4]
         do {
-          esi.removeCurrent();                                // 0x45d308..0x45d30a: ecx = esi; call sub_41f670
+          var_4.removeCurrent();                                // 0x45d308..0x45d30a: ecx = esi; call sub_41f670
           if (ebx !== 0) {                                // 0x45d30f..0x45d311: test ebx, ebx; je 0x45d31b
             ebx.destroy(1);                      // 0x45d313..0x45d319: push 0x1; ecx = ebx; call [[ebx]] (deleting dtor)
           }
-          ebx = esi.navigate(4);                       // 0x45d31b..0x45d324: push 0x4; ecx = esi; call sub_41f3c2; mov ebx, eax
+          ebx = var_4.navigate(4);                       // 0x45d31b..0x45d324: push 0x4; ecx = esi; call sub_41f3c2; mov ebx, eax
         } while (ebx !== 0);                              // 0x45d326..0x45d328: test ebx, ebx; jne 0x45d308
         // 0x45d32a: jmp 0x45d2e4
       }
@@ -238,18 +237,17 @@ export class C45d146 {
       const var_c = edi.playerItems;                       // 0x45d4cb..0x45d4ce: lea ecx, [edi+0x10]; mov [ebp-0xc], ecx
       ebx = var_c.navigate(4);                         // 0x45d4c9..0x45d4d6: push 0x4; call sub_41f3c2; mov ebx, eax
       if (ebx !== 0) {                                    // 0x45d4d8..0x45d4da: test ebx, ebx; jne 0x45d551
-        const var_1c = var_c;                             // 0x45d551..0x45d554: mov ecx, [ebp-0xc]; mov [ebp-0x1c], ecx
         do {
           // 0x45d557..0x45d560: ecx = ebx; call sub_45d0e6; test eax, eax; je 0x45d619
           if (ebx.getPlayerNameIfPresent() !== 0) {
-            ebx = var_1c.navigate(5);                  // 0x45d566..0x45d570: push 0x5; ecx = [ebp-0x1c]; call sub_41f3c2; mov ebx, eax
+            ebx = var_c.navigate(5);                  // 0x45d566..0x45d570: push 0x5; ecx = [ebp-0x1c]; call sub_41f3c2; mov ebx, eax
             // 0x45d572: jmp 0x45d639
           } else {
-            var_1c.removeCurrent();                           // 0x45d619..0x45d61c: ecx = [ebp-0x1c]; call sub_41f670
+            var_c.removeCurrent();                           // 0x45d619..0x45d61c: ecx = [ebp-0x1c]; call sub_41f670
             if (ebx !== 0) {                              // 0x45d621..0x45d623: test ebx, ebx; je 0x45d62d
               ebx.destroy(1);                    // 0x45d625..0x45d62b: push 0x1; ecx = ebx; call [[ebx]] (deleting dtor)
             }
-            ebx = var_1c.navigate(4);                  // 0x45d62d..0x45d637: push 0x4; ecx = [ebp-0x1c]; call sub_41f3c2; mov ebx, eax
+            ebx = var_c.navigate(4);                  // 0x45d62d..0x45d637: push 0x4; ecx = [ebp-0x1c]; call sub_41f3c2; mov ebx, eax
           }
         } while (ebx !== 0);                              // 0x45d639..0x45d63b: test ebx, ebx; jne 0x45d557
         // 0x45d641: jmp 0x45d4dc
@@ -263,7 +261,6 @@ export class C45d146 {
       ebx = var_8.navigate(4);                         // 0x45d4f8..0x45d505: push 0x4; call sub_41f3c2; mov ebx, eax
       if (ebx !== 0) {                                    // 0x45d507..0x45d509: test ebx, ebx; jne 0x45d577
         // 0x45d577..0x45d57a: lea ecx, [edi+0xc]; mov [ebp-0x18], ecx (re-read as [[ebp-0x18]] = edi.field_0xc each pass)
-        const var_14 = var_8;                             // 0x45d57d..0x45d580: mov ecx, [ebp-0x8]; mov [ebp-0x14], ecx
         do {
           // 0x45d583..0x45d58a: ecx = [ebp-0x18]; ecx = [ecx]; cmp ecx, ebx; je 0x45d646
           if (edi.draggedItem === ebx) {
@@ -286,7 +283,7 @@ export class C45d146 {
             esi.bltFast(x_2, y_2, edi.surface, var_30, 0x11);
           }
           // 0x45d5ae..0x45d5b8: push 0x5; ecx = [ebp-0x14]; call sub_41f3c2; mov ebx, eax
-          ebx = var_14.navigate(5);
+          ebx = var_8.navigate(5);
         } while (ebx !== 0);                              // 0x45d5ba..0x45d5bc: test ebx, ebx; jne 0x45d583
         // 0x45d5be: jmp 0x45d50b
       }
@@ -300,7 +297,6 @@ export class C45d146 {
       const var_4 = edi.playerItems;                       // 0x45d51b..0x45d51e: lea ecx, [edi+0x10]; mov [ebp-0x4], ecx
       ebx = var_4.navigate(4);                         // 0x45d519..0x45d526: push 0x4; call sub_41f3c2; mov ebx, eax
       if (ebx !== 0) {                                    // 0x45d528..0x45d52a: test ebx, ebx; jne 0x45d5c3
-        const var_10 = var_4;                             // 0x45d5c3..0x45d5c6: mov ecx, [ebp-0x4]; mov [ebp-0x10], ecx
         do {
           edi = ebx.getPlayerNameIfPresent();                          // 0x45d5c9..0x45d5d0: ecx = ebx; call sub_45d0e6; mov edi, eax
           if (edi !== 0) {                                // 0x45d5d2..0x45d5d4: test edi, edi; je 0x45d604
@@ -311,7 +307,7 @@ export class C45d146 {
             // (ret 0x1c; _abi.md §8 proven: sub_45d3e0 0x45d5ff)
             drawShadowedTextAligned(var_20.get(), edi, eax_x, eax_y, 0x96, 0x65, 0);
           }
-          ebx = var_10.navigate(5);                    // 0x45d604..0x45d60e: push 0x5; ecx = [ebp-0x10]; call sub_41f3c2; mov ebx, eax
+          ebx = var_4.navigate(5);                    // 0x45d604..0x45d60e: push 0x5; ecx = [ebp-0x10]; call sub_41f3c2; mov ebx, eax
         } while (ebx !== 0);                              // 0x45d610..0x45d612: test ebx, ebx; jne 0x45d5c9
         // 0x45d614: jmp 0x45d530
       }
@@ -349,7 +345,6 @@ export class C45d146 {
         const var_8 = this.playerItems;                  // 0x45d71f..0x45d725: ecx = this+0x10; mov [ebp-0x8], ecx
         let ebx: any = var_8.navigate(4);                   // 0x45d71d..0x45d72d: push 0x4; call sub_41f3c2; mov ebx, eax
         if (ebx !== 0) {                                  // 0x45d72f..0x45d731: test ebx, ebx; jne 0x45d795
-          const edi = var_8;                              // 0x45d795: mov edi, [ebp-0x8]
           do {
             let esi: any;
             // 0x45d798..0x45d7a5: ecx = ebx; call sub_45dd10; cmp eax, [0x48e324]; jl 0x45d810 (signed)
@@ -380,7 +375,7 @@ export class C45d146 {
               esi.setMessageGroup(3);
             }
             // 0x45d7eb..0x45d7f4: push 0x5; ecx = edi; call sub_41f3c2; mov ebx, eax
-            ebx = edi.navigate(5);
+            ebx = var_8.navigate(5);
           } while (ebx !== 0);                            // 0x45d7f6..0x45d7f8: test ebx, ebx; jne 0x45d798
           // 0x45d7fa: jmp 0x45d733
         }
@@ -390,21 +385,19 @@ export class C45d146 {
       const var_4 = this.playerItems;                    // 0x45d6ef..0x45d6f5: ecx = this+0x10; mov [ebp-0x4], ecx
       let ebx: any = var_4.navigate(4);                     // 0x45d6ed..0x45d6fd: push 0x4; call sub_41f3c2; mov ebx, eax
       if (ebx !== 0) {                                    // 0x45d6ff..0x45d701: test ebx, ebx; jne 0x45d741
-        const var_18 = di;                                // 0x45d741..0x45d744: movzx ecx, di; mov [ebp-0x18], ecx
-        const var_14 = var_4;                             // 0x45d747..0x45d74a: mov ecx, [ebp-0x4]; mov [ebp-0x14], ecx
         do {
           // 0x45d74d..0x45d757: ecx = ebx; call sub_45dd10; cmp eax, [ebp-0x18]; jge 0x45d780 (signed)
           // 0x45d759..0x45d766: call sub_45dd10 (ecx = ebx); add eax, 0x1e; movzx edx, di; cmp eax, edx; jle 0x45d780
           // 0x45d768..0x45d772: call sub_45dcf0 (ecx = ebx); movzx edx, si; cmp eax, edx; jge 0x45d780
           // 0x45d774..0x45d77e: call sub_45dcf0 (ecx = ebx); add eax, 0x1e; cmp eax, edx; jg 0x45d7ff
-          if ((ebx.getIconX() | 0) < var_18
+          if ((ebx.getIconX() | 0) < di
               && ((ebx.getIconX() + 0x1e) | 0) > di
               && (ebx.getIconY() | 0) < si
               && ((ebx.getIconY() + 0x1e) | 0) > si) {
             this.draggedItem = ebx;                       // 0x45d7ff..0x45d802: mov eax, [ebp-0x1c]; mov [eax+0xc], ebx
             return 0;                                     // 0x45d805: xor eax, eax; ret 0x8
           }
-          ebx = var_14.navigate(5);                    // 0x45d780..0x45d78a: push 0x5; ecx = [ebp-0x14]; call sub_41f3c2; mov ebx, eax
+          ebx = var_4.navigate(5);                    // 0x45d780..0x45d78a: push 0x5; ecx = [ebp-0x14]; call sub_41f3c2; mov ebx, eax
         } while (ebx !== 0);                              // 0x45d78c..0x45d78e: test ebx, ebx; jne 0x45d74d
         // 0x45d790: jmp 0x45d703
       }

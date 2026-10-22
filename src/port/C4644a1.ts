@@ -261,9 +261,8 @@ export class C4644a1 {
       let ebx: any = var_4.iterateMaps(1);                     // 0x464923..0x464933: push 0x1; call sub_448393 (first); mov ebx, eax
       if (ebx !== 0) {                                    // 0x464935..0x464937: test ebx, ebx; je 0x464961
         if (ebx.isSelected() === 0) {                      // 0x464939..0x464942: ecx = ebx; call sub_426910; test eax, eax; jne 0x464961
-          const esi = var_4;                              // 0x464944: mov esi, [ebp-0x4]
           for (;;) {
-            ebx = esi.iterateMaps(0);                     // 0x464947..0x464950: push 0x0; ecx = esi; call sub_448393 (next); mov ebx, eax
+            ebx = var_4.iterateMaps(0);                     // 0x464947..0x464950: push 0x0; ecx = esi; call sub_448393 (next); mov ebx, eax
             if (ebx === 0) break;                         // 0x464952..0x464954: test ebx, ebx; je 0x464961
             // 0x464956..0x46495f: ecx = ebx; call sub_426910; test eax, eax; je 0x464947
             if (ebx.isSelected() !== 0) break;
@@ -405,8 +404,7 @@ export class C4644a1 {
       ebx = this;                                       // 0x464bf4: mov ebx, [ebp-0x28]
       // 0x464bee..0x464c0e: push 0x11; push &rect; push dword [ebx+0x4]; push dword [0x49145c]; push dword [0x491458];
       //                     push [ebp-0x14]; esi = [ebp-0x14]; edi = [esi]; call [edi+0x1c] (BltFast; result unused)
-      const esi = var_14;
-      esi.bltFast(ro_i32(0x491458), ro_i32(0x49145c), ebx.buttonSurface, var_24, 0x11);
+      var_14.bltFast(ro_i32(0x491458), ro_i32(0x49145c), ebx.buttonSurface, var_24, 0x11);
       eax = ebx.hoveredButton;                                // 0x464c11: mov eax, [ebx+0xc]
       if (eax === 0) {                                    // 0x464c14..0x464c16: test eax, eax; je 0x464c1f
         var_24.field_0x0 = 0;                             // 0x464c1f..0x464c21: xor eax, eax; mov [ebp-0x24], eax
@@ -426,7 +424,7 @@ export class C4644a1 {
         // 0x464c7c..0x464c9a: push 0x11; push &rect; push dword [ebx+0x4]; eax = [ebx+0xc]; shl eax, 4;
         //                     push dword [eax+0x49145c]; push dword [eax+0x491458]; push esi; call [[esi]+0x1c] (BltFast)
         const off_c = ebx.field_0xc << 4;
-        esi.bltFast(ro_i32(0x491458 + off_c), ro_i32(0x49145c + off_c), ebx.field_0x4, var_24, 0x11);
+        var_14.bltFast(ro_i32(0x491458 + off_c), ro_i32(0x49145c + off_c), ebx.field_0x4, var_24, 0x11);
       }
       // 0x464c9d
       var_24.field_0x0 = 0x2de;                           // 0x464c9d: mov dword [ebp-0x24], 0x2de
@@ -535,8 +533,7 @@ export class C4644a1 {
       eax = si;                                           // 0x464ed6: movzx eax, si
       // 0x464ed9..0x464efa: x in [ [0x491488], [0x491490] ] and y in [ [0x49148c], [0x491494] ] (jl/jg/jle, signed)
       if (!(eax < ro_i32(0x491488)) && !(eax > ro_i32(0x491490))) {
-        const ecx = dx;                                   // 0x464ee9: movzx ecx, dx
-        if (!(ecx < ro_i32(0x49148c)) && ecx <= ro_i32(0x491494)) {
+        if (!(dx < ro_i32(0x49148c)) && dx <= ro_i32(0x491494)) {
           // 0x464ff5..0x464ffd: eax = [ebp-0x24]; xor ecx, ecx; cmp [eax+0x10], ecx; jle 0x464eb5 (signed)
           if ((this.selectedScenario | 0) > 0) {
             this.selectedScenario = (this.selectedScenario - 1) | 0;     // 0x465003: dec dword [eax+0x10]
@@ -608,12 +605,11 @@ export class C4644a1 {
       // 0x465057..0x46506b: push 0x0; push movzx di; push ecx; ecx = this+0x28; call sub_406c00 (result unused)
       this.scrollBar.dragThumb(var_4, di, 0);
       let esi: any = 0;                                        // 0x465070: xor esi, esi
-      const var_8 = var_4;                                // 0x465072..0x465075: ecx = [ebp-0x4]; mov [ebp-0x8], ecx
       let ebx: any = 0x491464;                                 // 0x465078: mov ebx, 0x491464 (+0xc of button entry 0)
       // 0x46507d: jmp 0x4650b2
       do {
         // 0x4650b2..0x4650cd: [ebx-0xc] <= x ([ebp-0x8]), movzx x <= [ebx-0x4], y >= [ebx-0x8], y <= [ebx] (signed)
-        if (!(ro_i32(ebx - 0xc) > var_8) && !(lo16u(x) > ro_i32(ebx - 0x4)) && !(di < ro_i32(ebx - 0x8)) &&
+        if (!(ro_i32(ebx - 0xc) > var_4) && !(lo16u(x) > ro_i32(ebx - 0x4)) && !(di < ro_i32(ebx - 0x8)) &&
             !(di > ro_i32(ebx))) {
           var_c = esi;                                    // 0x4650cf: mov [ebp-0xc], esi
         }

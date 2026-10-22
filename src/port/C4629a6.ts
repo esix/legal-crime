@@ -195,7 +195,6 @@ export class C4629a6 {
       const var_8 = this.recipientItems;                       // 0x462d42..0x462d48: lea ecx, [edi+0xac]; mov [ebp-0x8], ecx
       ebx = var_8.navigate(4);                         // 0x462d40, 0x462d4b..0x462d50: push 0x4; call sub_41f3c2; mov ebx, eax
       if (ebx !== 0) {                                    // 0x462d52..0x462d54: test ebx, ebx; je 0x462dcd
-        const var_38 = var_8;                             // 0x462d56..0x462d59: mov [ebp-0x38], ecx
         let var_34: any = 0xbd;                                // 0x462d5c: mov dword [ebp-0x34], 0xbd
         do {
           // 0x462d63..0x462d7a: push 0x11; push &rect60; push dword [edi]; push var_34 - 3; push 0xda; push esi;
@@ -206,7 +205,7 @@ export class C4629a6 {
             //                     call [[esi]+0x1c] (BltFast; result unused)
             esi.bltFast(0xe0, var_34, this.surface, var_50, 0x11);
           }
-          ebx = var_38.navigate(5);                    // 0x462d9e..0x462da8: push 0x5; ecx = [ebp-0x38]; call sub_41f3c2; mov ebx, eax
+          ebx = var_8.navigate(5);                    // 0x462d9e..0x462da8: push 0x5; ecx = [ebp-0x38]; call sub_41f3c2; mov ebx, eax
           var_34 = (var_34 + 0x1e) | 0;                   // 0x462daa..0x462daf: mov ecx, 0x1e; add [ebp-0x34], ecx
           if (uge(var_34, 0x171)) break;                  // 0x462db2..0x462db9: cmp dword [ebp-0x34], 0x171; jae 0x462dbf (unsigned)
         } while (ebx !== 0);                              // 0x462dbb..0x462dbd: test ebx, ebx; jne 0x462d63
@@ -262,7 +261,6 @@ export class C4629a6 {
       const var_4 = this.recipientItems;                       // 0x462e74..0x462e7a: lea ecx, [edi+0xac]; mov [ebp-0x4], ecx
       ebx = var_4.navigate(4);                         // 0x462e72, 0x462e7d..0x462e82: push 0x4; call sub_41f3c2; mov ebx, eax
       if (ebx !== 0) {                                    // 0x462e84..0x462e86: test ebx, ebx; je 0x462eec
-        const var_20 = var_4;                             // 0x462e88..0x462e8b: mov [ebp-0x20], ecx
         let var_1c: any = 0xc1;                                // 0x462e8e: mov dword [ebp-0x1c], 0xc1
         do {
           const eax = ebx.getPlayerName();                    // 0x462e95..0x462e97: ecx = ebx; call sub_462990
@@ -271,7 +269,7 @@ export class C4629a6 {
             //                     ecx = [0x477994] (not read by the callee, _abi.json); call sub_41a648
             drawShadowedTextAligned(var_40.get(), eax, 0xf8, var_1c, 0x5a, 3, 2);
           }
-          ebx = var_20.navigate(5);                    // 0x462ebd..0x462ec7: push 0x5; ecx = [ebp-0x20]; call sub_41f3c2; mov ebx, eax
+          ebx = var_4.navigate(5);                    // 0x462ebd..0x462ec7: push 0x5; ecx = [ebp-0x20]; call sub_41f3c2; mov ebx, eax
           var_1c = (var_1c + 0x1e) | 0;                   // 0x462ec9..0x462ece: mov ecx, 0x1e; add [ebp-0x1c], ecx
           if (uge(var_1c, 0x175)) break;                  // 0x462ed1..0x462ed8: cmp dword [ebp-0x1c], 0x175; jae 0x462ede (unsigned)
         } while (ebx !== 0);                              // 0x462eda..0x462edc: test ebx, ebx; jne 0x462e95
@@ -330,10 +328,8 @@ export class C4629a6 {
     /** OK sends transfers to checked recipients (1), Cancel returns 2, else toggles a check box (0). */
     handleMouseDown(x_: any, y: any): any {
       let bx: any = lo16u(y);                                 // 0x4630b4: mov bx, word [ebp+0xc]
-      const eax_y = bx;                                   // 0x4630b8: movzx eax, bx
       // 0x4630bb..0x4630ca: push eax; push movzx word [ebp+0x8]; ecx = this+0xc; mov [ebp-0x14], eax; call sub_406f90
-      const var_14 = eax_y;
-      if (this.amountSlider.handleMouseDown(lo16u(x_), eax_y) !== 0) { // 0x4630cf..0x4630d1: test eax, eax; jne 0x4631af
+      if (this.amountSlider.handleMouseDown(lo16u(x_), bx) !== 0) { // 0x4630cf..0x4630d1: test eax, eax; jne 0x4631af
         return 0;                                         // 0x4631af: xor eax, eax
       }
       const x = lo16u(x_);                                // word [ebp+0x8], compared unsigned (jbe/jae)
@@ -344,7 +340,6 @@ export class C4629a6 {
         let ebx: any = var_4.navigate(4);                   // 0x4631cd: mov ebx, eax
         if (ebx !== 0) {                                  // 0x4631cf..0x4631d1: test ebx, ebx; jne 0x463259
           // 0x463259..0x46325c: edi = this+0x8 (address of the world pointer field, dereferenced at 0x4632b0)
-          const var_18 = var_4;                           // 0x46325f..0x463262: mov [ebp-0x18], ecx
           do {
             if (ebx.isRecipientChecked() !== 0) {                  // 0x463265..0x46326e: ecx = ebx; call sub_463550; test eax, eax; je 0x4632b7
               // 0x463270..0x46327a: push 0x28; call sub_46a378 (operator new); add esp, 0x4; mov esi, eax
@@ -356,7 +351,7 @@ export class C4629a6 {
               esi = esi.initCommandId41(this.world, eax_15, ecx_26);
               this.world.issueCommand(esi);          // 0x4632af..0x4632b2: push esi; ecx = [edi] (this->+0x8); call sub_43b297
             }
-            ebx = var_18.navigate(5);                  // 0x4632b7..0x4632c1: push 0x5; ecx = [ebp-0x18]; call sub_41f3c2; mov ebx, eax
+            ebx = var_4.navigate(5);                  // 0x4632b7..0x4632c1: push 0x5; ecx = [ebp-0x18]; call sub_41f3c2; mov ebx, eax
           } while (ebx !== 0);                            // 0x4632c3..0x4632c7: test ebx, ebx; jne 0x463265; jmp 0x4631d7
         }
         G.data_477994.playSound(0, 0);                  // 0x4631d7..0x4631e1: push 0; push 0; ecx = [0x477994]; call sub_41d670
@@ -372,23 +367,21 @@ export class C4629a6 {
       // 0x46311b..0x46312d: if (x <= 0xdc || x >= 0xf6) goto 0x4632d9
       if (x > 0xdc && x < 0xf6) {
         let esi: any = 0;                                      // 0x463133: xor esi, esi
-        const var_38 = var_14;                            // 0x463135..0x463138: mov [ebp-0x38], ecx (movzx y)
         const var_34 = this.recipientItems;                 // 0x46313b..0x463144: ecx = this+0xac; mov [ebp-0x34], ecx
         let edi: any = 0xd5;                                   // 0x463147: mov edi, 0xd5
         do {
           // 0x46314c..0x463152: lea ecx, [edi-0x18]; cmp ecx, [ebp-0x38]; jge 0x4632cc (signed)
           // 0x463158..0x46315d: movzx ecx, bx; cmp ecx, edi; jge 0x4632cc (signed)
           // 0x463163..0x46316e: ecx = [ebp-0x34]; call sub_414d80; cwde; cmp eax, esi; jle 0x4632cc (signed)
-          if ((edi - 0x18) < var_38 && bx < edi && lo16s(var_34.getCount()) > esi) {
+          if ((edi - 0x18) < bx && bx < edi && lo16s(var_34.getCount()) > esi) {
             edi = 0;                                      // 0x463174: xor edi, edi
             // 0x463176..0x463184: push 0x4; ecx = this+0xac; mov [ebp-0x10], ecx; call sub_41f3c2
             const var_10 = this.recipientItems;
             ebx = var_10.navigate(4);                  // 0x463189: mov ebx, eax
             if (ebx !== 0 && esi !== 0) {                 // 0x46318b..0x463191: test ebx, ebx; je 0x463193; test esi, esi; jne 0x463211
-              const var_3c = var_10;                      // 0x463211..0x463214: mov [ebp-0x3c], ecx
               do {
                 edi = (edi + 1) | 0;                      // 0x463217: inc edi
-                ebx = var_3c.navigate(5);              // 0x463218..0x463222: push 0x5; ecx = [ebp-0x3c]; call sub_41f3c2; mov ebx, eax
+                ebx = var_10.navigate(5);              // 0x463218..0x463222: push 0x5; ecx = [ebp-0x3c]; call sub_41f3c2; mov ebx, eax
                 if (ebx === 0) break;                     // 0x463224..0x463226: test ebx, ebx; je 0x463193
               } while (edi < esi);                        // 0x46322c..0x463230: cmp edi, esi; jl 0x463217 (signed); jmp 0x463193
             }
@@ -409,7 +402,6 @@ export class C4629a6 {
       }
       // 0x4632d9..0x4632eb: ax = word [ebp+0x8]; if (ax <= 0x154 || ax >= 0x164) goto 0x46336b (unsigned)
       if (x > 0x154 && x < 0x164) {
-        const edi_y = bx;                                 // 0x4632ed: movzx edi, bx
         const var_2c = this.recipientItems;                 // 0x4632f0..0x4632f9: ecx = this+0xac; mov [ebp-0x2c], ecx
         let var_28: any = 6;                                   // 0x4632fc: mov dword [ebp-0x28], 0x6
         let esi: any = 0xd5;                                   // 0x463303: mov esi, 0xd5
@@ -417,16 +409,15 @@ export class C4629a6 {
           // 0x463308..0x46330d: lea ecx, [esi-0x18]; cmp ecx, edi; jge 0x46335f (signed)
           // 0x46330f..0x463314: movzx ecx, bx; cmp ecx, esi; jge 0x46335f (signed)
           // 0x463316..0x463322: ecx = [ebp-0x2c]; call sub_414d80; cwde; cmp eax, [ebp-0x28]; jle 0x46335f (signed)
-          if ((esi - 0x18) < edi_y && bx < esi && lo16s(var_2c.getCount()) > var_28) {
+          if ((esi - 0x18) < bx && bx < esi && lo16s(var_2c.getCount()) > var_28) {
             esi = (var_28 + -0x6) | 0;                    // 0x463324..0x463327: mov esi, [ebp-0x28]; add esi, -0x6
             let edi: any = 0;                                  // 0x46332a: xor edi, edi
             // 0x46332c..0x46333a: push 0x4; ecx = this+0xac; mov [ebp-0xc], ecx; call sub_41f3c2
             const var_c = this.recipientItems;
             ebx = var_c.navigate(4);                   // 0x46333f: mov ebx, eax
-            const var_30 = var_c;                         // 0x463341..0x463344: mov ecx, [ebp-0xc]; mov [ebp-0x30], ecx
             // 0x463347..0x46335a: while (ebx && esi + 6 > edi) { ebx = sub_41f3c2(var_30, 5); edi++ } (0x463235..0x463242)
             while (ebx !== 0 && ((esi + 0x6) | 0) > edi) { // 0x463347..0x463354: test ebx, ebx; je 0x4633ec; lea ecx, [esi+0x6]; cmp ecx, edi; jg 0x463235
-              ebx = var_30.navigate(5);                // 0x463235..0x46323f: push 0x5; ecx = [ebp-0x30]; call sub_41f3c2; mov ebx, eax
+              ebx = var_c.navigate(5);                // 0x463235..0x46323f: push 0x5; ecx = [ebp-0x30]; call sub_41f3c2; mov ebx, eax
               edi = (edi + 1) | 0;                        // 0x463241: inc edi; 0x463242: jmp 0x463347
             }
             found = true;                                 // 0x46335a: jmp 0x4633ec
@@ -444,7 +435,6 @@ export class C4629a6 {
         if (x >= 0x1dc) {
           return 0;                                       // 0x46337d: jae 0x4631af
         }
-        const edi_y = bx;                                 // 0x463383: movzx edi, bx
         const var_20 = this.recipientItems;                 // 0x463386..0x46338f: ecx = this+0xac; mov [ebp-0x20], ecx
         let var_1c: any = 0xc;                                 // 0x463392: mov dword [ebp-0x1c], 0xc
         let esi: any = 0xd5;                                   // 0x463399: mov esi, 0xd5
@@ -452,16 +442,15 @@ export class C4629a6 {
           // 0x46339e..0x4633a3: lea ecx, [esi-0x18]; cmp ecx, edi; jge 0x463411 (signed)
           // 0x4633a5..0x4633aa: movzx ecx, bx; cmp ecx, esi; jge 0x463411 (signed)
           // 0x4633ac..0x4633b8: ecx = [ebp-0x20]; call sub_414d80; cwde; cmp eax, [ebp-0x1c]; jle 0x463411 (signed)
-          if ((esi - 0x18) < edi_y && bx < esi && lo16s(var_20.getCount()) > var_1c) {
+          if ((esi - 0x18) < bx && bx < esi && lo16s(var_20.getCount()) > var_1c) {
             esi = (var_1c + -0xc) | 0;                    // 0x4633ba..0x4633bd: mov esi, [ebp-0x1c]; add esi, -0xc
             let edi: any = 0;                                  // 0x4633c0: xor edi, edi
             // 0x4633c2..0x4633d0: push 0x4; ecx = this+0xac; mov [ebp-0x8], ecx; call sub_41f3c2
             const var_8 = this.recipientItems;
             ebx = var_8.navigate(4);                   // 0x4633d5: mov ebx, eax
-            const var_24 = var_8;                         // 0x4633d7..0x4633da: mov ecx, [ebp-0x8]; mov [ebp-0x24], ecx
             // 0x4633dd..0x4633e6: while (ebx && esi + 0xc > edi) { ebx = sub_41f3c2(var_24, 5); edi++ } (0x463247..0x463254)
             while (ebx !== 0 && ((esi + 0xc) | 0) > edi) { // 0x4633dd..0x4633e6: test ebx, ebx; je 0x4633ec; lea ecx, [esi+0xc]; cmp ecx, edi; jg 0x463247
-              ebx = var_24.navigate(5);                // 0x463247..0x463251: push 0x5; ecx = [ebp-0x24]; call sub_41f3c2; mov ebx, eax
+              ebx = var_8.navigate(5);                // 0x463247..0x463251: push 0x5; ecx = [ebp-0x24]; call sub_41f3c2; mov ebx, eax
               edi = (edi + 1) | 0;                        // 0x463253: inc edi; 0x463254: jmp 0x4633dd
             }
             break;                                        // fall through to 0x4633ec

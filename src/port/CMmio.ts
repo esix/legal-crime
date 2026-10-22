@@ -77,8 +77,7 @@ export class CMmio {
 // Ctor, __thiscall (ecx = this), 1 stack slot (ret 4 @0x446f48): s0 = MMIOINFO* (CMmioInfo). Returns this.
 /** Constructs an MMIO object and opens it from an MMIOINFO; returns it. */
 export function initMmioFromInfo(mmio: any, arg2: any) {
-    const var_4 = mmio;                       // 0x446f34: mov [ebp-0x4], ecx
-    var_4.openFromMmioInfo(arg2);                  // 0x446f37..0x446f3d: push [ebp+0x8]; mov ecx,[ebp-0x4]; call sub_4470b0
-    return var_4;                             // 0x446f42: mov eax, [ebp-0x4]
+    mmio.openFromMmioInfo(arg2);                  // 0x446f37..0x446f3d: push [ebp+0x8]; mov ecx,[ebp-0x4]; call sub_4470b0
+    return mmio;                             // 0x446f42: mov eax, [ebp-0x4]
 }
 

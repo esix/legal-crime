@@ -454,7 +454,6 @@ export class C43c7f0 {
       // 0x43d1f2..0x43d1fb: push 0x1; lea ecx, [ebp-0x48]; push ecx; ecx = [ebp-0x4]; call sub_43c688
       let edi: any = var_4.iterateMessages(var_48, 1);
       if (edi !== 0) {                                    // 0x43d200..0x43d204: mov edi, eax; test edi, edi; jne 0x43d540
-        const var_44 = var_4;                             // 0x43d540..0x43d543: ecx = [ebp-0x4]; mov [ebp-0x44], ecx
         do {
           // 0x43d546..0x43d551: ebx = [ebp-0x48] - 2; cmp ebx, 0x3; ja 0x43d5a2; jmp [4*ebx + 0x48d5bc]
           ebx = (var_48.get() - 2) | 0;
@@ -478,7 +477,7 @@ export class C43c7f0 {
           }
           var_84 = (var_84 + 0x10) | 0;                   // 0x43d5c5: add dword [ebp-0x84], 0x10
           // 0x43d5cc..0x43d5d5: push 0x0; lea ecx, [ebp-0x48]; push ecx; ecx = [ebp-0x44]; call sub_43c688
-          edi = var_44.iterateMessages(var_48, 0);
+          edi = var_4.iterateMessages(var_48, 0);
         } while (edi !== 0);                              // 0x43d5da..0x43d5de: mov edi, eax; test edi, edi; jne 0x43d546
         // 0x43d5e4: jmp 0x43d20a
       }

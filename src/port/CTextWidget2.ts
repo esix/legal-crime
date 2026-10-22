@@ -155,10 +155,9 @@ export class CTextWidget2 extends CTextWidgetBase {
     /** Every 250 ms increments value by 1 or step, clamped to the maximum. */
     repeatStepUp(): any {
       const eax = readTickCount();               // 0x406a4f: call 0x408b87 (GetTickCount)
-      const esi = eax;                        // 0x406a54: mov esi, eax
       let ecx: any = this.lastRepeatTick;               // 0x406a56: mov ecx, [ebx+0x94]
       ecx = (ecx + 0xfa) | 0;                 // 0x406a5c: add ecx, 0xfa
-      if (ecx >= (esi | 0)) {                 // 0x406a62..0x406a64: cmp ecx, esi; jge 0x406a91 (signed)
+      if (ecx >= (eax | 0)) {                 // 0x406a62..0x406a64: cmp ecx, esi; jge 0x406a91 (signed)
         return eax;                           // 0x406a91..0x406a94
       }
       ecx = this.stepMode;                   // 0x406a66: mov ecx, [ebx+0x9c]
@@ -173,7 +172,7 @@ export class CTextWidget2 extends CTextWidgetBase {
       if (ecx > edx) {                        // 0x406a84..0x406a86: cmp ecx, edx; jle 0x406a8b (signed)
         this.currentValue = edx;                 // 0x406a88: mov [ebx+0x1c], edx
       }
-      this.lastRepeatTick = esi >>> 0;             // 0x406a8b: mov [ebx+0x94], esi
+      this.lastRepeatTick = eax >>> 0;             // 0x406a8b: mov [ebx+0x94], esi
       return eax;                             // 0x406a91..0x406a94
     }
 
@@ -680,10 +679,9 @@ export class CTextWidget2 extends CTextWidgetBase {
     /** Every 250 ms decrements value by 1 or step, clamped to the minimum. */
     repeatStepDown(): any {
       const eax = readTickCount();               // 0x40725a: call 0x408b87 (GetTickCount)
-      const esi = eax;                        // 0x40725f: mov esi, eax
       let ecx: any = this.lastRepeatTick;               // 0x407261: mov ecx, [ebx+0x94]
       ecx = (ecx + 0xfa) | 0;                 // 0x407267: add ecx, 0xfa
-      if (ecx >= (esi | 0)) {                 // 0x40726d..0x40726f: cmp ecx, esi; jge 0x40729c (signed)
+      if (ecx >= (eax | 0)) {                 // 0x40726d..0x40726f: cmp ecx, esi; jge 0x40729c (signed)
         return eax;                           // 0x40729c..0x40729f
       }
       ecx = this.stepMode;                   // 0x407271: mov ecx, [ebx+0x9c]
@@ -698,7 +696,7 @@ export class CTextWidget2 extends CTextWidgetBase {
       if (ecx < edx) {                        // 0x40728f..0x407291: cmp ecx, edx; jge 0x407296 (signed)
         this.currentValue = edx;                 // 0x407293: mov [ebx+0x1c], edx
       }
-      this.lastRepeatTick = esi >>> 0;             // 0x407296: mov [ebx+0x94], esi
+      this.lastRepeatTick = eax >>> 0;             // 0x407296: mov [ebx+0x94], esi
       return eax;                             // 0x40729c..0x40729f
     }
 
@@ -763,11 +761,10 @@ export class CTextWidget2 extends CTextWidgetBase {
       // Pointers below are byte offsets relative to esi.
       let ebx: any = 0x3c;                         // 0x4069d9: lea ebx, [esi+0x3c]
       const var_4 = ebx;                      // 0x4069dc: mov [ebp-0x4], ebx
-      const edi = var_4;                      // 0x4069df: mov edi, [ebp-0x4]
       const var_8 = 0x9c;                     // 0x4069e2..0x4069e8: lea ecx, [esi+0x9c]; mov [ebp-0x8], ecx
       // 0x4069eb: jmp 0x406a15 (loop body runs first)
       do {
-        const edx_1 = (ebx - edi) | 0;        // 0x406a17..0x406a1b: mov edx, ebx; sub edx, edi; add edx, esi
+        const edx_1 = (ebx - var_4) | 0;        // 0x406a17..0x406a1b: mov edx, ebx; sub edx, edi; add edx, esi
         ctorZeroGroup16(this, 0x30 + edx_1);   // 0x406a15..0x406a26 (ecx = 0)
         ebx = (ebx + 0x10) | 0;               // 0x406a28: add ebx, 0x10
       } while (ugt(var_8, ebx));              // 0x406a2b..0x406a30: mov edx, [ebp-0x8]; cmp edx, ebx; ja 0x406a15

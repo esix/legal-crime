@@ -213,14 +213,13 @@ export class C407300 {
       var_14.field_0xc = 0x172;                           // 0x40764e: mov dword [ebp-0x8], 0x172
       // 0x407655..0x40766e: push 0x10; push &rect; ebx = [ebp-0x18]; push dword [ebx]; push 0x159; push eax(0x64);
       //                     push [ebp-0x4]; esi = [ebp-0x4]; call [[esi]+0x1c] (BltFast; result unused)
-      const esi = var_4;
-      esi.bltFast(0x64, 0x159, this.backgroundSurface, var_14, 0x10);
+      var_4.bltFast(0x64, 0x159, this.backgroundSurface, var_14, 0x10);
       var_14.field_0x0 = 0x64;                            // 0x407671: mov dword [ebp-0x14], 0x64
       var_14.field_0x4 = 0x1f4;                           // 0x407678: mov dword [ebp-0x10], 0x1f4
       var_14.field_0x8 = 0x2bc;                           // 0x40767f: mov dword [ebp-0xc], 0x2bc
       var_14.field_0xc = 0x217;                           // 0x407686: mov dword [ebp-0x8], 0x217
       // 0x40768d..0x40769f: push 0x10; push &rect; push dword [ebx]; push 0x1f4; push 0x64; push esi; call [[esi]+0x1c]
-      return esi.bltFast(0x64, 0x1f4, this.backgroundSurface, var_14, 0x10);   // 0x4076a2: eax = BltFast result
+      return var_4.bltFast(0x64, 0x1f4, this.backgroundSurface, var_14, 0x10);   // 0x4076a2: eax = BltFast result
     }
 
     // Original: sub_4076c0 at 0x4076c0

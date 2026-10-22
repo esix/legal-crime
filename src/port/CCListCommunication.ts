@@ -108,26 +108,24 @@ export class CCListCommunication {
       const var_8 = this.outgoingQueue;
       let ebx: any = var_8.navigate(4);                     // 0x440111: mov ebx, eax
       if (ebx !== 0) {                                    // 0x440113..0x440115: test ebx, ebx; je 0x44013c
-        const esi = var_8;                                // 0x440117: mov esi, [ebp-8]
         do {
-          esi.removeCurrent();                                // 0x44011a..0x44011c: mov ecx, esi; call sub_41f670
+          var_8.removeCurrent();                                // 0x44011a..0x44011c: mov ecx, esi; call sub_41f670
           if (ebx !== 0) {                                // 0x440121..0x440123: test ebx, ebx; je 0x44012d
             ebx.destroy(1);                      // 0x440125..0x44012b: push 1; mov ecx, ebx; call [[ebx]]
           }
-          ebx = esi.navigate(4);                       // 0x44012d..0x440136: push 4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
+          ebx = var_8.navigate(4);                       // 0x44012d..0x440136: push 4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
         } while (ebx !== 0);                              // 0x440138..0x44013a: test ebx, ebx; jne 0x44011a
       }
       // 0x44013c..0x440147: push 4; lea ecx, [edi+0x12c]; mov [ebp-4], ecx; call sub_41f3c2 (op 4)
       const var_4 = this.incomingQueue;
       ebx = var_4.navigate(4);                         // 0x44014c: mov ebx, eax
       if (ebx !== 0) {                                    // 0x44014e..0x440150: test ebx, ebx; jne 0x4401b7
-        const esi = var_4;                                // 0x4401b7: mov esi, [ebp-4]
         do {
-          esi.removeCurrent();                                // 0x4401ba..0x4401bc: mov ecx, esi; call sub_41f670
+          var_4.removeCurrent();                                // 0x4401ba..0x4401bc: mov ecx, esi; call sub_41f670
           if (ebx !== 0) {                                // 0x4401c1..0x4401c3: test ebx, ebx; je 0x4401cd
             ebx.destroy(1);                      // 0x4401c5..0x4401cb: push 1; mov ecx, ebx; call [[ebx]]
           }
-          ebx = esi.navigate(4);                       // 0x4401cd..0x4401d6: push 4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
+          ebx = var_4.navigate(4);                       // 0x4401cd..0x4401d6: push 4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
         } while (ebx !== 0);                              // 0x4401d8..0x4401da: test ebx, ebx; jne 0x4401ba
         // 0x4401dc: jmp 0x440152
       }
@@ -194,7 +192,6 @@ export class CCListCommunication {
             if (ebx !== 0) {                              // 0x440269..0x44026b: test ebx, ebx; jne 0x4402a8
               // 0x4402a8..0x4402b4: lea edi, [esi+0xc]; lea ecx, [esi+0xa]; mov [ebp-0xc], ecx;
               //                     ecx = [ebp-4]; mov [ebp-8], ecx
-              const var_8 = var_4;
               let found: any = false;
               do {
                 // 0x4402b7..0x4402bc: mov ecx, [ebx+0xc]; cmp ecx, [edi]; jne 0x4402ca
@@ -203,7 +200,7 @@ export class CCListCommunication {
                   found = true;
                   break;
                 }
-                eax = var_8.navigate(5);               // 0x4402ca..0x4402cf: push 5; ecx = [ebp-8]; call sub_41f3c2 (op 5)
+                eax = var_4.navigate(5);               // 0x4402ca..0x4402cf: push 5; ecx = [ebp-8]; call sub_41f3c2 (op 5)
                 ebx = eax;                                // 0x4402d4: mov ebx, eax
               } while (ebx !== 0);                        // 0x4402d6..0x4402d8: test ebx, ebx; jne 0x4402b7
               if (found) { pc = 0x440284; break; }        // eax = ebx (the matching item) here
@@ -274,7 +271,6 @@ export class CCListCommunication {
             if (ebx !== 0) {                              // 0x44036c..0x44036e: test ebx, ebx; jne 0x4403ab
               // 0x4403ab..0x4403b7: lea edi, [esi+0xc]; lea ecx, [esi+0xa]; mov [ebp-0xc], ecx;
               //                     ecx = [ebp-4]; mov [ebp-8], ecx
-              const var_8 = var_4;
               let found: any = false;
               do {
                 // 0x4403ba..0x4403bf: mov ecx, [ebx+0xc]; cmp ecx, [edi]; jne 0x4403cd
@@ -283,7 +279,7 @@ export class CCListCommunication {
                   found = true;
                   break;
                 }
-                eax = var_8.navigate(5);               // 0x4403cd..0x4403d2: push 5; ecx = [ebp-8]; call sub_41f3c2 (op 5)
+                eax = var_4.navigate(5);               // 0x4403cd..0x4403d2: push 5; ecx = [ebp-8]; call sub_41f3c2 (op 5)
                 ebx = eax;                                // 0x4403d7: mov ebx, eax
               } while (ebx !== 0);                        // 0x4403d9..0x4403db: test ebx, ebx; jne 0x4403ba
               if (found) { pc = 0x440387; break; }        // eax = ebx (the matching item) here
@@ -653,12 +649,11 @@ export class CCListCommunication {
       if (ebx === 0) {                                    // 0x440c60..0x440c62: test ebx, ebx; jne 0x440c6c
         return 0;                                         // 0x440c64: xor eax, eax
       }
-      const esi = var_4;                                  // 0x440c6c: mov esi, [ebp-4]
       do {
         if (ebx.field_0x18 !== 0) {                       // 0x440c6f..0x440c73: cmp dword [ebx+0x18], 0; je 0x440c7e
           return fieldPtr(ebx, 0x8);                      // 0x440c75: lea eax, [ebx+0x8]
         }
-        ebx = esi.navigate(5);                         // 0x440c7e..0x440c87: push 5; mov ecx, esi; call sub_41f3c2 (op 5); mov ebx, eax
+        ebx = var_4.navigate(5);                         // 0x440c7e..0x440c87: push 5; mov ecx, esi; call sub_41f3c2 (op 5); mov ebx, eax
       } while (ebx !== 0);                                // 0x440c89..0x440c8b: test ebx, ebx; jne 0x440c6f
       return 0;                                           // 0x440c8d: jmp 0x440c64 (xor eax, eax)
     }
@@ -1775,9 +1770,8 @@ export class CCListCommunication {
       esi = var_4.navigate(4);                         // 0x44121f..0x441229: push 4; mov ecx, [ebp-4]; call sub_41f3c2; mov esi, eax
       // 0x44122b..0x441233: test esi, esi; je 0x44124d; cmp dword [esi+0x18], 0x0; je 0x44124d
       if (esi !== 0 && esi.field_0x18 !== 0) {
-        const edi_list = var_4;                           // 0x441235: mov edi, [ebp-4]
         do {
-          esi = edi_list.navigate(5);                  // 0x441238..0x441241: push 5; mov ecx, edi; call sub_41f3c2; mov esi, eax
+          esi = var_4.navigate(5);                  // 0x441238..0x441241: push 5; mov ecx, edi; call sub_41f3c2; mov esi, eax
           if (esi === 0) break;                           // 0x441243..0x441245: test esi, esi; je 0x44124d
         } while (esi.field_0x18 !== 0);                   // 0x441247..0x44124b: cmp dword [esi+0x18], 0x0; jne 0x441238
       }

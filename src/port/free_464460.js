@@ -42,21 +42,20 @@ import { readEpisodeSection } from "./free_4670a5.js";
 // Called by sub_4644a1 with dest = a 0x100-byte raw buffer (Uint8Array) and src = a view into a 0x1000-byte buffer.
 /** Copies src up to the first NUL or newline into dest, NUL-terminates, returns the count. */
 export function copyTextLine(dest, src) {
-  const esi = src;                                     // 0x464466: mov esi, [ebp+0xc]
   let edi = 0;                                        // 0x464469: xor edi, edi
-  let cl = cbyte(esi, 0);                             // 0x46446b: mov cl, byte [esi]
+  let cl = cbyte(src, 0);                             // 0x46446b: mov cl, byte [esi]
   // 0x46446d..0x464474: test cl, cl; je 0x464476; cmp cl, 0xa; jne 0x464484
   if (cl !== 0 && cl !== 0xa) {
     let ebx = 0;                                      // 0x464484: mov ebx, esi (kept as the offset ebx - esi)
     for (;;) {
-      cl = cbyte(esi, ebx);                           // 0x464486: mov cl, byte [ebx]
+      cl = cbyte(src, ebx);                           // 0x464486: mov cl, byte [ebx]
       const edx = ebx;                                // 0x464488..0x46448a: mov edx, ebx; sub edx, esi
       // 0x46448c..0x46448f: eax = [ebp+8]; mov byte [edx+eax], cl
       // UNVERIFIED: original can overflow dest here (X8): no capacity check; a typed-array store past the end is dropped.
       dest[edx] = cl;
       ebx = (ebx + 1) | 0;                            // 0x464492: inc ebx
       edi = (edi + 1) | 0;                            // 0x464493: inc edi
-      cl = cbyte(esi, ebx);                           // 0x464494: mov cl, byte [ebx]
+      cl = cbyte(src, ebx);                           // 0x464494: mov cl, byte [ebx]
       if (cl === 0) break;                            // 0x464496..0x464498: test cl, cl; je 0x464476
       if (cl === 0xa) break;                          // 0x46449a..0x46449f: cmp cl, 0xa; jne 0x464486; jmp 0x464476
     }
@@ -139,21 +138,20 @@ export function doNothing() {
 // first NUL or '\n' into dest, NUL-terminates dest, returns the number of characters copied.
 /** Copies src up to the first NUL or newline into dest, NUL-terminates, returns the count. */
 export function copyTipTextLine(dest, src) {
-  const esi = src;                                     // 0x466456: mov esi, [ebp+0xc]
   let edi = 0;                                        // 0x466459: xor edi, edi
-  let cl = cbyte(esi, 0);                             // 0x46645b: mov cl, byte [esi]
+  let cl = cbyte(src, 0);                             // 0x46645b: mov cl, byte [esi]
   // 0x46645d..0x466464: test cl, cl; je 0x466466; cmp cl, 0xa; jne 0x466474
   if (cl !== 0 && cl !== 0xa) {
     let ebx = 0;                                      // 0x466474: mov ebx, esi (kept as the offset ebx - esi)
     for (;;) {
-      cl = cbyte(esi, ebx);                           // 0x466476: mov cl, byte [ebx]
+      cl = cbyte(src, ebx);                           // 0x466476: mov cl, byte [ebx]
       const edx = ebx;                                // 0x466478..0x46647a: mov edx, ebx; sub edx, esi
       // 0x46647c..0x46647f: eax = [ebp+8]; mov byte [edx+eax], cl
       // UNVERIFIED: original can overflow dest here (X8): no capacity check; a typed-array store past the end is dropped.
       dest[edx] = cl;
       ebx = (ebx + 1) | 0;                            // 0x466482: inc ebx
       edi = (edi + 1) | 0;                            // 0x466483: inc edi
-      cl = cbyte(esi, ebx);                           // 0x466484: mov cl, byte [ebx]
+      cl = cbyte(src, ebx);                           // 0x466484: mov cl, byte [ebx]
       if (cl === 0) break;                            // 0x466486..0x466488: test cl, cl; je 0x466466
       if (cl === 0xa) break;                          // 0x46648a..0x46648f: cmp cl, 0xa; jne 0x466476; jmp 0x466466
     }
@@ -172,7 +170,6 @@ export function copyTipTextLine(dest, src) {
 /** Constructs the help window, loading all episode TIPTEXT lines on first use. */
 export function initHelpWindow(helpWin, title, tipIndex) {
   crtChkstk();                                       // 0x466494..0x466499: mov eax, 0x1018; call sub_46ca33 (stack probe)
-  const var_1018 = helpWin;                               // 0x4664a1: mov [ebp-0x1018], ecx
   if (G.data_4919f0 === 0) {                          // 0x4664a7..0x4664af: cmp word [0x4919f0], 0x0; jne 0x4665a7
     // [ebp-0x1014] char[0x1000] stack buffer (0x1014 - 0x14); raw byte buffer.
     // UNVERIFIED: stack-uninitialised in the original; every use below first writes byte 0 and lets the callee fill it.
@@ -225,24 +222,22 @@ export function initHelpWindow(helpWin, title, tipIndex) {
     } while (ult(var_c, 0x4919e4));                   // 0x466591..0x466598: cmp dword [ebp-0xc], 0x4919e4; jb 0x4664c5 (unsigned)
     G.data_4919f0 = 1;                                // 0x46659e: mov word [0x4919f0], 0x1
   }
-  const eax = var_1018;                               // 0x4665a7: mov eax, [ebp-0x1018]
-  eax.field_0x0 = 0;                                  // 0x4665ad: mov dword [eax], 0x0
-  eax.field_0x4 = 0;                                  // 0x4665b3..0x4665b5: xor ecx, ecx; mov [eax+0x4], ecx
-  eax.field_0x10c = 0;                                // 0x4665b8: mov [eax+0x10c], ecx
+  helpWin.field_0x0 = 0;                                  // 0x4665ad: mov dword [eax], 0x0
+  helpWin.field_0x4 = 0;                                  // 0x4665b3..0x4665b5: xor ecx, ecx; mov [eax+0x4], ecx
+  helpWin.field_0x10c = 0;                                // 0x4665b8: mov [eax+0x10c], ecx
   if ((tipIndex | 0) < 0) {                                 // 0x4665be..0x4665c1: cmp [ebp+0xc], ecx(0); jns 0x4665de
     // 0x4665c3..0x4665ce: call sub_408b87 (GetTickCount); mov ecx, 0x16; cdq; idiv ecx (edx = signed remainder)
     const edx = (readTickCount() | 0) % 0x16;
-    setHelpWindowTip(var_1018, edx);                        // 0x4665d0..0x4665d7: push edx; ecx = [ebp-0x1018]; call sub_466d64 (ret 4)
+    setHelpWindowTip(helpWin, edx);                        // 0x4665d0..0x4665d7: push edx; ecx = [ebp-0x1018]; call sub_466d64 (ret 4)
     // 0x4665dc: jmp 0x4665ec
   } else {
-    setHelpWindowTip(var_1018, tipIndex);                         // 0x4665de..0x4665e7: push [ebp+0xc]; ecx = [ebp-0x1018]; call sub_466d64
+    setHelpWindowTip(helpWin, tipIndex);                         // 0x4665de..0x4665e7: push [ebp+0xc]; ecx = [ebp-0x1018]; call sub_466d64
   }
-  const eax_2 = var_1018;                             // 0x4665ec: mov eax, [ebp-0x1018]
-  eax_2.field_0x108 = 0;                              // 0x4665f2: mov dword [eax+0x108], 0x0
+  helpWin.field_0x108 = 0;                              // 0x4665f2: mov dword [eax+0x108], 0x0
   // 0x4665fc..0x466603: push [ebp+8]; add eax, 0x8; push eax; call sub_469210 (strcpy); add esp, 0x8
   // UNVERIFIED: original can overflow field_0x8 (char[0x100]) here (X8): unbounded strcpy.
-  strcpy(eax_2.field_0x8, title);
-  return var_1018;                                    // 0x46660b: mov eax, [ebp-0x1018]; ret 0x8
+  strcpy(helpWin.field_0x8, title);
+  return helpWin;                                    // 0x46660b: mov eax, [ebp-0x1018]; ret 0x8
 }
 
 // Original: sub_466620 at 0x466620
@@ -250,11 +245,10 @@ export function initHelpWindow(helpWin, title, tipIndex) {
 // Returns Release's result, or 0 when no surface is held.
 /** Releases the help window's HelpWin.bmp surface if held. */
 export function releaseHelpWindowSurface(helpWin) {
-  const ebx = helpWin;                                    // 0x466624: mov ebx, ecx
-  let eax = ebx.field_0x0;                            // 0x466626: mov eax, [ebx]
+  let eax = helpWin.field_0x0;                            // 0x466626: mov eax, [ebx]
   if (eax !== 0) {                                    // 0x466628..0x46662a: test eax, eax; je 0x466638
     eax = eax.release();                       // 0x46662c..0x46662f: push eax; eax = [eax]; call [eax+0x8] (Release)
-    ebx.field_0x0 = 0;                                // 0x466632: mov dword [ebx], 0x0
+    helpWin.field_0x0 = 0;                                // 0x466632: mov dword [ebx], 0x0
   }
   return eax;                                         // 0x466638: eax = Release's result, or 0 (je path)
 }
@@ -264,9 +258,8 @@ export function releaseHelpWindowSurface(helpWin) {
 // Loads the surface (sub_466666); returns 1 on success, 0 on failure.
 /** Loads the help window bitmap; returns 1 on success, else 0. */
 export function createHelpWindowSurface(helpWin, unused1) {
-  const var_4 = helpWin;                                  // 0x466644: mov [ebp-0x4], ecx
   G.data_477994.getPrimarySurface();                          // 0x466647..0x46664d: ecx = [0x477994]; call sub_407800 (result unused)
-  const eax = loadHelpWindowBitmap(var_4);                      // 0x466652..0x466655: ecx = [ebp-0x4]; call sub_466666
+  const eax = loadHelpWindowBitmap(helpWin);                      // 0x466652..0x466655: ecx = [ebp-0x4]; call sub_466666
   // 0x46665a..0x46665f: cmp eax, 0x1; sbb eax, eax; inc eax → 0 if eax == 0, else 1
   return ult(eax, 1) ? 0 : 1;
 }
@@ -276,7 +269,6 @@ export function createHelpWindowSurface(helpWin, unused1) {
 // Returns 1, or 0 (after the error message box) when the bitmap cannot be loaded.
 /** Loads Pics\HelpWin.bmp into the help window surface; shows an error and returns 0 on failure. */
 export function loadHelpWindowBitmap(helpWin) {
-  const var_c = helpWin;                                  // 0x46666c: mov [ebp-0xc], ecx
   const var_8 = new CDib();                 // [ebp-0x8] stack CDib (decision X2 for stack-local structs)
   var_8.initDib();                                  // 0x46666f..0x466672: lea ecx, [ebp-0x8]; call sub_407d50 (CDib ctor)
   // 0x466677..0x46667b: push 0x0; push 0x0; push 0x4919fa ("Pics\HelpWin.bmp")
@@ -284,7 +276,7 @@ export function loadHelpWindowBitmap(helpWin) {
   // The caller pushes 4 slots (sub_407830 reads only the first two); all pushed values are passed.
   const eax_1 = G.data_477994.getDirectDraw();
   const eax = ddLoadBitmap(eax_1, 0x4919fa, 0, 0);
-  var_c.field_0x0 = eax;                              // 0x466694..0x466697: ecx = [ebp-0xc]; mov [ecx], eax
+  helpWin.field_0x0 = eax;                              // 0x466694..0x466697: ecx = [ebp-0xc]; mov [ecx], eax
   if (eax === 0) {                                    // 0x466699..0x46669b: test eax, eax; jne 0x4666ba
     // 0x46669d..0x4666a4: push 0x0; push 0x491a0b ("Couldn't load bitmap Pics\HelpWin.bmp"); call sub_437280
     appendErrorLog(0x491a0b, 0);
@@ -303,7 +295,6 @@ export function loadHelpWindowBitmap(helpWin) {
 // TIPTEXT lines of row +0x10c of G.data_4e4068. The jump-table fragment sub_46681e (entry 4) is ported inline.
 /** Draws the help window background, hovered button, title, button labels and tip lines. */
 export function drawHelpWindow(helpWin) {
-  const edi = helpWin;                                    // 0x4666d9: mov edi, ecx
   // 0x4666db..0x4666e6: ecx = [0x477994]; call sub_41ab62; mov esi, eax (back-buffer surface)
   const esi = G.data_477994.getBackBuffer();
   // [ebp-0x1c] RECT: +0x0 left [ebp-0x1c], +0x4 top [ebp-0x18], +0x8 right [ebp-0x14], +0xc bottom [ebp-0x10]
@@ -315,13 +306,13 @@ export function drawHelpWindow(helpWin) {
   if (esi === 0) {                                    // 0x4666fe..0x466700: test esi, esi; je 0x466a5c
     return esi;                                       // 0x466a5c: eax = esi (0)
   }
-  if (edi.field_0x0 === 0) {                          // 0x466706..0x466708: cmp dword [edi], ecx(0); je 0x466a5c
+  if (helpWin.field_0x0 === 0) {                          // 0x466706..0x466708: cmp dword [edi], ecx(0); je 0x466a5c
     return esi;                                       // 0x466a5c: eax = sub_41ab62's result (esi)
   }
   let ebx;
   for (;;) {
     // 0x46670e..0x466723: push 0; push &rect; push dword [edi]; push 0x87; push 0xc8; push esi; call [[esi]+0x1c] (BltFast)
-    ebx = esi.bltFast(0xc8, 0x87, edi.field_0x0, var_1c, 0);   // 0x466726: mov ebx, eax
+    ebx = esi.bltFast(0xc8, 0x87, helpWin.field_0x0, var_1c, 0);   // 0x466726: mov ebx, eax
     if (ebx === 0) break;                             // 0x466728..0x46672a: test ebx, ebx; je 0x466747
     // 0x46672c..0x466732: cmp ebx, 0x887601c2 (DDERR_SURFACELOST); jne 0x466a63
     if ((ebx | 0) === (0x887601c2 | 0)) {
@@ -332,45 +323,45 @@ export function drawHelpWindow(helpWin) {
     if ((ebx | 0) !== (0x8876021c | 0)) break;
   }
   // 0x466747
-  if (edi.field_0x4 === 1) {                          // 0x466747..0x46674b: cmp dword [edi+0x4], 0x1; jne 0x466781
+  if (helpWin.field_0x4 === 1) {                          // 0x466747..0x46674b: cmp dword [edi+0x4], 0x1; jne 0x466781
     var_1c.field_0x0 = 0;                             // 0x46674d: mov dword [ebp-0x1c], 0x0
     var_1c.field_0x4 = 0x14a;                         // 0x466754: mov dword [ebp-0x18], 0x14a
     var_1c.field_0x8 = 0x190;                         // 0x46675b: mov dword [ebp-0x14], 0x190
     var_1c.field_0xc = 0x172;                         // 0x466762: mov dword [ebp-0x10], 0x172
     // 0x466769..0x46677e: push 0x10; push &rect; push dword [edi]; push 0x1a9; push 0xc8; push esi;
     //                     call [[esi]+0x1c] (BltFast; result unused)
-    esi.bltFast(0xc8, 0x1a9, edi.field_0x0, var_1c, 0x10);
+    esi.bltFast(0xc8, 0x1a9, helpWin.field_0x0, var_1c, 0x10);
   }
   // 0x466781
   var_1c.field_0x0 = 0;                               // 0x466781: mov dword [ebp-0x1c], 0x0
   var_1c.field_0x4 = 0x172;                           // 0x466788: mov dword [ebp-0x18], 0x172
   var_1c.field_0x8 = 0x64;                            // 0x46678f: mov dword [ebp-0x14], 0x64
   var_1c.field_0xc = 0x18b;                           // 0x466796: mov dword [ebp-0x10], 0x18b
-  ebx = (edi.field_0x108 - 1) | 0;                    // 0x46679d..0x4667a3: mov ebx, [edi+0x108]; sub ebx, 0x1
+  ebx = (helpWin.field_0x108 - 1) | 0;                    // 0x46679d..0x4667a3: mov ebx, [edi+0x108]; sub ebx, 0x1
   if (ule(ebx, 4)) {                                  // 0x4667a6..0x4667a9: cmp ebx, 0x4; ja 0x466836 (unsigned)
     // 0x4667af: jmp dword [4*ebx + 0x491a34]
     // Table 0x491a34 = [0x4667b6, 0x4667d0, 0x4667ea, 0x466804, 0x46681e]
     switch (ro_u32(0x491a34 + Math.imul(ebx, 4))) {
       case 0x4667b6:
         // 0x4667b6..0x4667cb: push 0x10; push &rect; push dword [edi]; push 0x1b1; push 0xe1; push esi; call [[esi]+0x1c]
-        esi.bltFast(0xe1, 0x1b1, edi.field_0x0, var_1c, 0x10);
+        esi.bltFast(0xe1, 0x1b1, helpWin.field_0x0, var_1c, 0x10);
         break;                                        // 0x4667ce: jmp 0x466836
       case 0x4667d0:
         // 0x4667d0..0x4667e5: push 0x10; push &rect; push dword [edi]; push 0x1b1; push 0xfa; push esi; call [[esi]+0x1c]
-        esi.bltFast(0xfa, 0x1b1, edi.field_0x0, var_1c, 0x10);
+        esi.bltFast(0xfa, 0x1b1, helpWin.field_0x0, var_1c, 0x10);
         break;                                        // 0x4667e8: jmp 0x466836
       case 0x4667ea:
         // 0x4667ea..0x4667ff: push 0x10; push &rect; push dword [edi]; push 0x1b1; push 0x15e; push esi; call [[esi]+0x1c]
-        esi.bltFast(0x15e, 0x1b1, edi.field_0x0, var_1c, 0x10);
+        esi.bltFast(0x15e, 0x1b1, helpWin.field_0x0, var_1c, 0x10);
         break;                                        // 0x466802: jmp 0x466836
       case 0x466804:
         // 0x466804..0x466819: push 0x10; push &rect; push dword [edi]; push 0x1b1; push 0x1c2; push esi; call [[esi]+0x1c]
-        esi.bltFast(0x1c2, 0x1b1, edi.field_0x0, var_1c, 0x10);
+        esi.bltFast(0x1c2, 0x1b1, helpWin.field_0x0, var_1c, 0x10);
         break;                                        // 0x46681c: jmp 0x466836
       case 0x46681e:
         // ---- 0x46681e (fragment sub_46681e) ----
         // 0x46681e..0x466833: push 0x10; push &rect; push dword [edi]; push 0x1b1; push 0x1db; push esi; call [[esi]+0x1c]
-        esi.bltFast(0x1db, 0x1b1, edi.field_0x0, var_1c, 0x10);
+        esi.bltFast(0x1db, 0x1b1, helpWin.field_0x0, var_1c, 0x10);
         break;                                        // falls into 0x466836
     }
   }
@@ -383,8 +374,8 @@ export function drawHelpWindow(helpWin) {
   }
   // 0x466848..0x466868: push 0x2; push 0x2; push 0x122; push 0x87; push 0xcd; lea ecx, [edi+0x8]; push ecx;
   //                     push [ebp-0xc]; ecx = [0x477994]; call sub_41a648
-  drawShadowedTextAligned(var_c.get(), edi.field_0x8, 0xcd, 0x87, 0x122, 2, 2);
-  const ecx_4 = edi.field_0x4;                        // 0x46686d: mov ecx, [edi+0x4]
+  drawShadowedTextAligned(var_c.get(), helpWin.field_0x8, 0xcd, 0x87, 0x122, 2, 2);
+  const ecx_4 = helpWin.field_0x4;                        // 0x46686d: mov ecx, [edi+0x4]
   if (ecx_4 === 0) {                                  // 0x466870..0x466872: test ecx, ecx; je 0x466887
     // 0x466887..0x4668af: push 0x2; push 0x66; push 0x64; push 0x1b1; push 0x12c;
     //                     push 0x48; push 0x10; ecx = 0x4a0cc0; call sub_467000; push eax; push [ebp-0xc];
@@ -419,7 +410,7 @@ export function drawHelpWindow(helpWin) {
   let var_4 = 0xa5;                                   // 0x4669d4: mov dword [ebp-0x4], 0xa5 (y)
   do {
     // 0x4669db..0x4669e5: ecx = [[ebp-0x8]] * 0x48 + ebx; mov ecx, [ecx+0x4e4068]
-    const ecx_5 = G.data_4e4068[edi.field_0x10c][ebx >> 2];
+    const ecx_5 = G.data_4e4068[helpWin.field_0x10c][ebx >> 2];
     if (ecx_5 !== 0) {                                // 0x4669eb..0x4669ed: test ecx, ecx; je 0x466a0f
       // 0x4669ef..0x466a0a: push 0; push 3; push 0x17c; push [ebp-0x4]; push 0xd2; push ecx; push [ebp-0xc];
       //                     ecx = [0x477994]; call sub_41a648
@@ -429,7 +420,7 @@ export function drawHelpWindow(helpWin) {
     var_4 = (var_4 + 0xf) | 0;                        // 0x466a12: add dword [ebp-0x4], 0xf
   } while (ult(ebx, 0x44));                           // 0x466a16..0x466a19: cmp ebx, 0x44; jb 0x4669db (unsigned)
   // 0x466a1b..0x466a24: ecx = [edi+0x10c] * 0x48; mov ecx, [ecx+0x4e40ac] (row element 17, +0x44)
-  const ecx_6 = G.data_4e4068[edi.field_0x10c][17];
+  const ecx_6 = G.data_4e4068[helpWin.field_0x10c][17];
   if (ecx_6 !== 0) {                                  // 0x466a2a..0x466a2c: test ecx, ecx; je 0x466a53
     // 0x466a2e..0x466a4e: push 0; push 0xcb; push 0x17c; push 0x195; push 0x24e; push ecx; push [ebp-0xc];
     //                     ecx = [0x477994]; call sub_41a648
@@ -451,11 +442,10 @@ export const sub_46681e = unported('sub_46681e'); // fragment of sub_4666d0 (jum
 // "previous" (dec +0x10c), "next" (inc +0x10c) or "close" (returns 1). Each hit plays sound 0 (sub_41d670).
 /** Hit-tests prev/next/close buttons; pages tips or returns 1 to close. */
 export function handleHelpWindowClick(helpWin, x, y) {
-  const edi = helpWin;                                    // 0x466a7a: mov edi, ecx
   const bx = lo16u(x);                               // 0x466a7c: mov bx, word [ebp+0x8]
   const si = lo16u(y);                               // 0x466a80: mov si, word [ebp+0xc]
   let target;                                         // 0x466ae8 (prev), 0x466b85 (next), 0x466c06 (close), 0 (none)
-  const ecx_1 = edi.field_0x4;                        // 0x466a84: mov ecx, [edi+0x4]
+  const ecx_1 = helpWin.field_0x4;                        // 0x466a84: mov ecx, [edi+0x4]
   if (ecx_1 === 0) {                                  // 0x466a87..0x466a89: test ecx, ecx; je 0x466a9f
     // 0x466a9f..0x466ab9: cmp bx, 0xfa; jbe; cmp bx, 0x15e; jae; cmp si, 0x1b1; jbe; cmp si, 0x1ca; jb 0x466c06
     if (bx > 0xfa && bx < 0x15e && si > 0x1b1 && si < 0x1ca) {
@@ -494,21 +484,21 @@ export function handleHelpWindowClick(helpWin, x, y) {
   }
   if (target === 0x466ae8) {
     G.data_477994.playSound(0, 0);                  // 0x466ae8..0x466af2: push 0x0; push 0x0; ecx = [0x477994]; call sub_41d670
-    edi.field_0x10c = (edi.field_0x10c - 1) | 0;      // 0x466af7: dec dword [edi+0x10c]
+    helpWin.field_0x10c = (helpWin.field_0x10c - 1) | 0;      // 0x466af7: dec dword [edi+0x10c]
     // 0x466afd..0x466b06: ecx = [edi+0x10c]; push ecx; ecx = edi; call sub_466d64 (ret 4)
-    setHelpWindowTip(edi, edi.field_0x10c);
+    setHelpWindowTip(helpWin, helpWin.field_0x10c);
     // 0x466b0b..0x466b0f: push esi; push ebx; ecx = edi; call sub_466c21 (ret 8). The upper 16 bits of esi/ebx are
     // the caller's stale registers; sub_466c21 reads both slots only as words (0x466c29, 0x466c2d), so si/bx are passed.
-    updateHelpWindowHover(edi, bx, si);
+    updateHelpWindowHover(helpWin, bx, si);
     return 0;                                         // 0x466b14: xor eax, eax
   }
   if (target === 0x466b85) {
     G.data_477994.playSound(0, 0);                  // 0x466b85..0x466b8f: push 0x0; push 0x0; ecx = [0x477994]; call sub_41d670
-    edi.field_0x10c = (edi.field_0x10c + 1) | 0;      // 0x466b94: inc dword [edi+0x10c]
+    helpWin.field_0x10c = (helpWin.field_0x10c + 1) | 0;      // 0x466b94: inc dword [edi+0x10c]
     // 0x466b9a..0x466ba3: ecx = [edi+0x10c]; push ecx; ecx = edi; call sub_466d64 (ret 4)
-    setHelpWindowTip(edi, edi.field_0x10c);
+    setHelpWindowTip(helpWin, helpWin.field_0x10c);
     // 0x466ba8..0x466bac: push esi; push ebx; ecx = edi; call sub_466c21 (word reads, see above)
-    updateHelpWindowHover(edi, bx, si);
+    updateHelpWindowHover(helpWin, bx, si);
     return 0;                                         // 0x466bb1: xor eax, eax
   }
   if (target === 0x466c06) {
@@ -524,40 +514,39 @@ export function handleHelpWindowClick(helpWin, x, y) {
 // plays sound 9 (sub_41d670) when it changes to a nonzero button.
 /** Sets the hovered help window button and plays a sound when it changes. */
 export function updateHelpWindowHover(helpWin, x, y) {
-  const edx = helpWin;                                    // 0x466c27: mov edx, ecx
   const bx = lo16u(x);                               // 0x466c29: mov bx, word [ebp+0x8]
   const si = lo16u(y);                               // 0x466c2d: mov si, word [ebp+0xc]
   // 0x466c31: lea ecx, [edx+0x108]
-  const edi = edx.field_0x108;                        // 0x466c37: mov edi, [ecx]
-  edx.field_0x108 = 0;                                // 0x466c39: mov dword [ecx], 0x0
-  let eax = edx.field_0x4;                            // 0x466c3f: mov eax, [edx+0x4]
+  const edi = helpWin.field_0x108;                        // 0x466c37: mov edi, [ecx]
+  helpWin.field_0x108 = 0;                                // 0x466c39: mov dword [ecx], 0x0
+  let eax = helpWin.field_0x4;                            // 0x466c3f: mov eax, [edx+0x4]
   // 0x466c42..0x466c50: test eax, eax; je 0x466c55; cmp eax, 0x2; je 0x466c55; cmp eax, 0x1; je 0x466caf; jmp 0x466d1d
   if (eax === 0 || eax === 2) {
     // 0x466c55..0x466c6f: cmp bx, 0xfa; jbe; cmp bx, 0x15e; jae; cmp si, 0x1b1; jbe; cmp si, 0x1ca; jae 0x466c7b
     if (bx > 0xfa && bx < 0x15e && si > 0x1b1 && si < 0x1ca) {
-      edx.field_0x108 = 2;                            // 0x466c71: mov dword [edx+0x108], 0x2
+      helpWin.field_0x108 = 2;                            // 0x466c71: mov dword [edx+0x108], 0x2
     }
     // 0x466c7b..0x466ca1: cmp bx, 0x1c2; jbe; cmp bx, 0x226; jae; cmp si, 0x1b1; jbe; cmp si, 0x1ca; jae 0x466d1d
     if (bx > 0x1c2 && bx < 0x226 && si > 0x1b1 && si < 0x1ca) {
-      edx.field_0x108 = 4;                            // 0x466ca3: mov dword [edx+0x108], 0x4
+      helpWin.field_0x108 = 4;                            // 0x466ca3: mov dword [edx+0x108], 0x4
     }
     // 0x466cad: jmp 0x466d1d
   } else if (eax === 1) {
     // 0x466caf..0x466cc9: cmp bx, 0xe1; jbe; cmp bx, 0x145; jae; cmp si, 0x1b1; jbe; cmp si, 0x1ca; jae 0x466cd1
     if (bx > 0xe1 && bx < 0x145 && si > 0x1b1 && si < 0x1ca) {
-      edx.field_0x108 = 1;                            // 0x466ccb: mov dword [ecx], 0x1 (ecx = edx+0x108)
+      helpWin.field_0x108 = 1;                            // 0x466ccb: mov dword [ecx], 0x1 (ecx = edx+0x108)
     }
     // 0x466cd1..0x466ceb: cmp bx, 0x15e; jbe; cmp bx, 0x1c2; jae; cmp si, 0x1b1; jbe; cmp si, 0x1ca; jae 0x466cf7
     if (bx > 0x15e && bx < 0x1c2 && si > 0x1b1 && si < 0x1ca) {
-      edx.field_0x108 = 3;                            // 0x466ced: mov dword [edx+0x108], 0x3
+      helpWin.field_0x108 = 3;                            // 0x466ced: mov dword [edx+0x108], 0x3
     }
     // 0x466cf7..0x466d11: cmp bx, 0x1db; jbe; cmp bx, 0x23f; jae; cmp si, 0x1b1; jbe; cmp si, 0x1ca; jae 0x466d1d
     if (bx > 0x1db && bx < 0x23f && si > 0x1b1 && si < 0x1ca) {
-      edx.field_0x108 = 5;                            // 0x466d13: mov dword [edx+0x108], 0x5
+      helpWin.field_0x108 = 5;                            // 0x466d13: mov dword [edx+0x108], 0x5
     }
   }
   // 0x466d1d
-  eax = edx.field_0x108;                              // 0x466d1d: mov eax, [edx+0x108]
+  eax = helpWin.field_0x108;                              // 0x466d1d: mov eax, [edx+0x108]
   // 0x466d23..0x466d2b: xor ecx, ecx; cmp eax, ecx; jle 0x466d3b (signed); cmp eax, edi; je 0x466d3b
   if ((eax | 0) > 0 && eax !== edi) {
     // 0x466d2d..0x466d36: push ecx (0); push 0x9; ecx = [0x477994]; call sub_41d670 (ret 8)
@@ -571,11 +560,10 @@ export function updateHelpWindowHover(helpWin, x, y) {
 // Restore returns 0 the bitmap is reloaded (sub_466666, result unused). Returns Restore's result.
 /** Restores the help window surface, reloading the bitmap when Restore succeeds. */
 export function restoreHelpWindowSurface(helpWin) {
-  const ebx = helpWin;                                    // 0x466d47: mov ebx, ecx
-  const ecx_1 = ebx.field_0x0;                        // 0x466d49: mov ecx, [ebx]
+  const ecx_1 = helpWin.field_0x0;                        // 0x466d49: mov ecx, [ebx]
   const esi = ecx_1.restore();              // 0x466d4b..0x466d51: push ecx; ecx = [ecx]; call [ecx+0x6c] (Restore); mov esi, eax
   if (esi === 0) {                                    // 0x466d53..0x466d55: test esi, esi; jne 0x466d5e
-    loadHelpWindowBitmap(ebx);                                  // 0x466d57..0x466d59: ecx = ebx; call sub_466666
+    loadHelpWindowBitmap(helpWin);                                  // 0x466d57..0x466d59: ecx = ebx; call sub_466666
   }
   return esi;                                         // 0x466d5e: mov eax, esi
 }
@@ -586,22 +574,20 @@ export function restoreHelpWindowSurface(helpWin) {
 // Returns eax: 0 on the first path, 0x15 on the other two (mov al, 0x15 over eax = 0).
 /** Clamps the tip index to 0..0x15 and sets the page mode (first, middle, last). */
 export function setHelpWindowTip(helpWin, tipIndex) {
-  const edx = helpWin;                                    // 0x466d67: mov edx, ecx
-  const ecx_1 = tipIndex;                                   // 0x466d69: mov ecx, [ebp+0x8]
   let eax = 0;                                        // 0x466d6c: xor eax, eax
-  if ((ecx_1 | 0) <= eax) {                           // 0x466d6e..0x466d70: cmp ecx, eax; jg 0x466d7d (signed)
-    edx.field_0x10c = eax;                            // 0x466d72: mov [edx+0x10c], eax
-    edx.field_0x4 = eax;                              // 0x466d78: mov [edx+0x4], eax
+  if ((tipIndex | 0) <= eax) {                           // 0x466d6e..0x466d70: cmp ecx, eax; jg 0x466d7d (signed)
+    helpWin.field_0x10c = eax;                            // 0x466d72: mov [edx+0x10c], eax
+    helpWin.field_0x4 = eax;                              // 0x466d78: mov [edx+0x4], eax
     return eax;                                       // 0x466d7b: jmp 0x466d9f
   }
   eax = 0x15;                                         // 0x466d7d: mov al, 0x15 (eax was 0)
-  if ((ecx_1 | 0) >= eax) {                           // 0x466d7f..0x466d81: cmp ecx, eax; jl 0x466d92 (signed)
-    edx.field_0x10c = eax;                            // 0x466d83: mov [edx+0x10c], eax
-    edx.field_0x4 = 2;                                // 0x466d89: mov dword [edx+0x4], 0x2
+  if ((tipIndex | 0) >= eax) {                           // 0x466d7f..0x466d81: cmp ecx, eax; jl 0x466d92 (signed)
+    helpWin.field_0x10c = eax;                            // 0x466d83: mov [edx+0x10c], eax
+    helpWin.field_0x4 = 2;                                // 0x466d89: mov dword [edx+0x4], 0x2
     return eax;                                       // 0x466d90: jmp 0x466d9f
   }
-  edx.field_0x10c = ecx_1 | 0;                        // 0x466d92: mov [edx+0x10c], ecx
-  edx.field_0x4 = 1;                                  // 0x466d98: mov dword [edx+0x4], 0x1
+  helpWin.field_0x10c = tipIndex | 0;                        // 0x466d92: mov [edx+0x10c], ecx
+  helpWin.field_0x4 = 1;                                  // 0x466d98: mov dword [edx+0x4], 0x1
   return eax;                                         // 0x466d9f: eax = 0x15
 }
 

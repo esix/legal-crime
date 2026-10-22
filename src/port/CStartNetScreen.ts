@@ -1368,7 +1368,6 @@ export class CStartNetScreen {
       }
       // 0x4360a8
       const eax = lo16u(x);                              // 0x4360a8: movzx eax, word [ebp+0x8]
-      const var_2c = eax;                                 // 0x4360b2: mov [ebp-0x2c], eax
       // 0x4360ac..0x4360dc: cmp eax, [0x488b88]; jl; cmp eax, [0x488b90]; jg; movzx ecx, si; cmp ecx, [0x488b8c]; jl;
       //                     cmp ecx, [0x488b94]; jg; cmp dword [this+0x2d0], 0x0; js 0x436282
       if (eax >= ro_i32(0x488b88) && eax <= ro_i32(0x488b90) && si >= ro_i32(0x488b8c) && si <= ro_i32(0x488b94) &&
@@ -1431,7 +1430,7 @@ export class CStartNetScreen {
         return 0;
       }
       // 0x43612e..0x436139: push ebx; push [ebp-0x2c]; ecx = this + 0x20; call sub_406f90
-      if (this.peerScrollBar.handleMouseDown(var_2c, si) !== 0) { // 0x43613e..0x436140: test eax, eax; jne 0x435ffb
+      if (this.peerScrollBar.handleMouseDown(eax, si) !== 0) { // 0x43613e..0x436140: test eax, eax; jne 0x435ffb
         return 0;
       }
       let edi: any = 1;                                        // 0x436146: mov edi, 0x1
@@ -1531,13 +1530,11 @@ export class CStartNetScreen {
       const di = lo16u(y);                               // 0x436511: mov di, word [ebp+0xc]
       // 0x436515..0x436528: push 0x1; movzx ecx, di; push ecx; movzx edx, si; push edx; [ebp-0x8] = ecx; [ebp-0x4] = edx;
       //                     lea ecx, [ebx+0x20]; call sub_406c00
-      const var_8 = di;
-      const var_4 = si;
-      this.peerScrollBar.dragThumb(var_4, var_8, 1);
+      this.peerScrollBar.dragThumb(si, di, 1);
       // 0x43652d..0x43653d: push 0x1; push [ebp-0x8]; push [ebp-0x4]; lea ecx, [ebx+0xe8]; call sub_406c00
-      this.serverScrollBar.dragThumb(var_4, var_8, 1);
+      this.serverScrollBar.dragThumb(si, di, 1);
       // 0x436542..0x436552: push 0x1; push [ebp-0x8]; push [ebp-0x4]; lea ecx, [ebx+0x194]; call sub_406c00
-      return this.lobbyScrollBar.dragThumb(var_4, var_8, 1); // 0x43655d: ret 0x8 (eax = sub_406c00 result)
+      return this.lobbyScrollBar.dragThumb(si, di, 1); // 0x43655d: ret 0x8 (eax = sub_406c00 result)
     }
 
     // Original: sub_436560 at 0x436560
@@ -1559,14 +1556,13 @@ export class CStartNetScreen {
       let ebx: any = var_14;                                   // 0x43659b: mov ebx, [ebp-0x14]
       // 0x43659e..0x4365a2: cmp dword [ebp-0x14], 0x3; jl 0x436621
       if (var_14 < 3) {
-        const eax = di;                                   // 0x436621: movzx eax, di
         // 0x436624..0x43662a: lea ecx, [this+0x14]; mov [ebp-0x10], ecx (local alias of &this->field_0x14)
         // 0x43662d..0x436633: edx = [ebp-0x14] << 4; add edx, 0x488a54 (row pointer)
         let edx: any = ((var_14 << 4) + 0x488a54) | 0;
         do {
           // 0x436639..0x436652: ecx = [edx-0xc]; cmp ecx, eax; jg; movzx ecx, di; cmp ecx, [edx-0x4]; jg;
           //                     movzx ecx, si; cmp ecx, [edx-0x8]; jl; cmp ecx, [edx]; jg 0x43665c
-          if (!(ro_i32(edx - 0xc) > eax) && !(di > ro_i32(edx - 0x4)) && !(si < ro_i32(edx - 0x8)) &&
+          if (!(ro_i32(edx - 0xc) > di) && !(di > ro_i32(edx - 0x4)) && !(si < ro_i32(edx - 0x8)) &&
               !(si > ro_i32(edx))) {
             // 0x436654..0x436657: cmp ebx, 0x1; je 0x43666a
             // 0x43666a..0x436670: ecx = [ebp-0x10]; cmp dword [ecx], 0x0; je 0x43665c; jmp 0x436659
@@ -1590,13 +1586,11 @@ export class CStartNetScreen {
       this.hoveredButton = var_18 | 0;                      // 0x4365c5..0x4365cb: ecx = [ebp-0x18]; mov [edx+0xc], ecx
       // 0x4365ce..0x4365e3: push 0x0; movzx ecx, si; push ecx; movzx eax, di; push eax; [ebp-0x8] = ecx; [ebp-0x4] = eax;
       //                     ecx = this + 0x20; call sub_406c00
-      const var_8 = si;
-      const var_4 = di;
-      this.peerScrollBar.dragThumb(var_4, var_8, 0);
+      this.peerScrollBar.dragThumb(di, si, 0);
       // 0x4365e8..0x4365fb: push 0x0; push [ebp-0x8]; push [ebp-0x4]; ecx = this + 0xe8; call sub_406c00
-      this.serverScrollBar.dragThumb(var_4, var_8, 0);
+      this.serverScrollBar.dragThumb(di, si, 0);
       // 0x436600..0x436613: push 0x0; push [ebp-0x8]; push [ebp-0x4]; ecx = this + 0x194; call sub_406c00
-      this.lobbyScrollBar.dragThumb(var_4, var_8, 0);
+      this.lobbyScrollBar.dragThumb(di, si, 0);
       return;                                             // 0x43661e: ret 0x8 — returns: none; eax not set for the caller
     }
 
@@ -1909,9 +1903,8 @@ export class CStartNetScreen {
 // sub_434460 returned nonzero, else 0.
 /** Loads the start-net screen surfaces; returns 1 on success, else 0. */
 export function prepareStartNetScreen(screen: any, unused1: any) {
-  const var_4 = screen;                                 // 0x434344: mov [ebp-0x4], ecx
   G.data_477994.getPrimarySurface();                          // 0x434347..0x43434d: ecx = [0x477994]; call sub_407800 (result unused)
-  const eax = var_4.loadScreenSurfaces();                      // 0x434352..0x434355: ecx = [ebp-0x4]; call sub_434460
+  const eax = screen.loadScreenSurfaces();                      // 0x434352..0x434355: ecx = [ebp-0x4]; call sub_434460
   // 0x43435a..0x43435f: cmp eax, 0x1; sbb eax, eax; inc eax → 0 if eax == 0, else 1
   return ult(eax, 1) ? 0 : 1;
 }

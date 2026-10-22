@@ -82,9 +82,8 @@ export class CWorld {
         this.isRandomStart = 0;                                // 0x43c2b7: mov word [ebx+0x4ca], 0x0
         const ax = lo16s(episode);                               // 0x43c2c0: mov ax, word [ebp+0x8]
         this.episodeIndex = ax;                               // 0x43c2c4: mov word [ebx+0x50a], ax
-        const idx = ax;                                     // 0x43c2cb: movsx ecx, ax
         // 0x43c2ce..0x43c2d6: push dword [4*ecx+0x48d1f4]; push ebx; call sub_4670a5; 0x43c2db: add esp, 0x8
-        return this.parseEpisodeFile(ro_u32((0x48d1f4 + idx * 4) | 0)); // eax = sub_4670a5's result (0x43c2de..0x43c2e0)
+        return this.parseEpisodeFile(ro_u32((0x48d1f4 + ax * 4) | 0)); // eax = sub_4670a5's result (0x43c2de..0x43c2e0)
     }
 
     // Original: sub_404b50 at 0x404b50
@@ -767,11 +766,9 @@ export class CWorld {
             const var_c = var_24;           // 0x43aa18..0x43aa1b: movsx edx, cx; mov [ebp-0xc], edx
             const edx = (var_c - var_28) | 0;   // 0x43aa1e: sub edx, [ebp-0x28]
             if (edx < var_c) {              // 0x43aa21..0x43aa26: mov ecx, [ebp-0xc]; cmp edx, ecx; jge 0x43aacd (signed)
-                const var_14 = edx;         // 0x43aa2c: mov [ebp-0x14], edx
-                const var_4 = var_1e;       // 0x43aa2f..0x43aa33: movsx ecx, word [ebp-0x1e]; mov [ebp-0x4], ecx
                 // 0x43aa36..0x43aa47: sub ecx, [ebp-0x28]; cmp ecx, [ebp-0x4]; mov ecx, 1; jl +2; xor ecx, ecx;
                 // mov [ebp-0x10], ecx (signed)
-                const var_10 = (((var_4 - var_28) | 0) < var_4) ? 1 : 0;
+                const var_10 = (((var_1e - var_28) | 0) < var_1e) ? 1 : 0;
                 do {
                     let var_22: any = var_1e;    // 0x43aa4a..0x43aa4e: mov cx, word [ebp-0x1e]; mov word [ebp-0x22], cx
                     if (var_10 !== 0) {     // 0x43aa52..0x43aa56: cmp dword [ebp-0x10], 0; je 0x43aabc
@@ -801,7 +798,7 @@ export class CWorld {
                     }
                     var_24 = i16(var_24 - 1);       // 0x43aabc: dec word [ebp-0x24]
                     // 0x43aac0..0x43aac7: movsx ecx, word [ebp-0x24]; cmp ecx, [ebp-0x14]; jg 0x43aa4a (signed)
-                } while (var_24 > var_14);
+                } while (var_24 > edx);
             }
             // 0x43aacd..0x43aad3: push esi; mov ecx, [ebp+8]; mov edx, [ecx]; call [edx+0x13c]
             object.setParentBlock(esi);
@@ -990,11 +987,9 @@ export class CWorld {
         const var_4 = this.categoryLists[listIndex];
         let ebx: any = var_4.seek(4, 0);   // 0x43aea8..0x43aeaa: call [edx]; mov ebx, eax (op 4: first)
         if (ebx !== object && ebx !== 0) {     // 0x43aeac..0x43aeb2: cmp ebx, esi; je 0x43aed2; test ebx, ebx; je 0x43aed2
-            const edi = var_4;              // 0x43aeb4: mov edi, [ebp-0x4]
-            const var_8 = var_4;            // 0x43aeb7..0x43aeba: mov ecx, [ebp-0x4]; mov [ebp-0x8], ecx
             do {
                 // 0x43aebd..0x43aec8: push 0; push 5; mov ecx, [ebp-0x8]; mov edx, [edi]; call [edx]; mov ebx, eax (op 5: next)
-                ebx = edi.seek(5, 0);  // ecx = var_8 = edi (same CObList)
+                ebx = var_4.seek(5, 0);  // ecx = var_8 = edi (same CObList)
                 // 0x43aeca..0x43aed0: cmp ebx, esi; je 0x43aed2; test ebx, ebx; jne 0x43aebd
             } while (ebx !== object && ebx !== 0);
         }
@@ -2001,14 +1996,12 @@ export class CWorld {
     isVisibilityCellLit(visBuffer: any, packedCenter: any, dx: any, dy: any, radius: any): any {
       const di = lo16s(radius);                                // 0x4470dc: mov di, word [ebp+0x1c]
       let eax: any = lo16s(dy);                                 // 0x4470e0: movsx eax, word [ebp+0x18]
-      const ecx = di;                                      // 0x4470e4: movsx ecx, di
-      eax = (eax + ecx) | 0;                               // 0x4470e7: add eax, ecx
-      const ebx = (2 * ecx + 1) | 0;                       // 0x4470e9: lea ebx, [2*ecx + 0x1]
+      eax = (eax + di) | 0;                               // 0x4470e7: add eax, ecx
+      const ebx = (2 * di + 1) | 0;                       // 0x4470e9: lea ebx, [2*ecx + 0x1]
       eax = Math.imul(eax, ebx);                           // 0x4470f0: imul ebx (low 32 bits)
       // 0x4470f2..0x4470f9: add eax, [ebp+0xc] (buffer); movsx edx, word [ebp+0x14]; add eax, edx
       eax = (eax + lo16s(dx)) | 0;
-      const var_4 = ecx;                                   // 0x4470ff: mov [ebp-0x4], ecx
-      if (cbyte(visBuffer, (eax + ecx) | 0) !== 1) {              // 0x4470fb / 0x447102: cmp byte [eax+ecx], 0x1; jne 0x4471c4
+      if (cbyte(visBuffer, (eax + di) | 0) !== 1) {              // 0x4470fb / 0x447102: cmp byte [eax+ecx], 0x1; jne 0x4471c4
         return 0;                                          // 0x4471c4: xor eax, eax
       }
       // 0x447108..0x44710f: mov dx, word [ebp+0x10]; add edx, [ebp+0x14]; mov word [ebp-0x14], dx
@@ -2035,7 +2028,7 @@ export class CWorld {
       // 0x4471a1..0x4471a6: fld tbyte [ebp-0x10]; faddp st(1), st (st1 + st0); fsqrt
       const st = sqrt(add(st0_2, st0_1));
       // 0x4471a8..0x4471b3: [ebp-0x1c] = var_4 (r); ficomp dword [ebp-0x1c]; fnstsw ax; sahf
-      const sw = fcomSW(st, fromInt32(var_4));
+      const sw = fcomSW(st, fromInt32(di));
       if ((sw & 0x4100) === 0) {                           // 0x4471b4: ja 0x4471c4
         return 0;
       }
@@ -8869,21 +8862,20 @@ export function randomBelow(limit: any) {
 // thiscall (this), ret (0x43b625). No direct call site (_abi.json Q10: ecx taken as the param).
 /** Notifies, posts the local defeat message and removes the local player, checking victory. */
 export function eliminateLocalPlayer(world: any) {
-    const ebx = world;                   // 0x43b5dd: mov ebx, ecx
     const esi = ro_i32(0x48d2bc);       // 0x43b5df: mov esi, [0x48d2bc] (read-only, 0xffffffff, _globals.md)
     // 0x43b5e5: push 0x1000 — stays on the stack across sub_43c184 (which pops nothing) and becomes
     // the s1 slot of sub_43b271 (stack sharing, _conventions.md §7a)
-    const eax_1 = ebx.getLocalPlayer();      // 0x43b5ea..0x43b5ec: mov ecx, ebx; call sub_43c184
+    const eax_1 = world.getLocalPlayer();      // 0x43b5ea..0x43b5ec: mov ecx, ebx; call sub_43c184
     // 0x43b5f1..0x43b5f4: push eax; mov ecx, ebx; call sub_43b271 (ret 8: pops eax and the 0x1000 of 0x43b5e5)
-    ebx.invokeNotifyCallback(eax_1, 0x1000);
+    world.invokeNotifyCallback(eax_1, 0x1000);
     // 0x43b5f9..0x43b602: push 0; push 0x13; mov ecx, 0x4a0cc0; call sub_467000 (string table)
     const eax_2 = G.data_4a0cc0.getString(0x13, 0);
     // 0x43b607..0x43b60b: push eax; push esi; push 2; call sub_408a70 (cdecl; 3 slots popped by the
     // add esp, 0xc at 0x43b61f)
     postGameMessage(2, esi, eax_2);
-    const eax_3 = ebx.getLocalPlayer();      // 0x43b610..0x43b612: mov ecx, ebx; call sub_43c184
+    const eax_3 = world.getLocalPlayer();      // 0x43b610..0x43b612: mov ecx, ebx; call sub_43c184
     // 0x43b617..0x43b61a: push eax; mov ecx, ebx; call sub_43b711 (ret 4)
-    return ebx.removePlayerAndCheckVictory(eax_3);      // eax = sub_43b711's return (0x43b61f..0x43b625 leave it)
+    return world.removePlayerAndCheckVictory(eax_3);      // eax = sub_43b711's return (0x43b61f..0x43b625 leave it)
 }
 
 // Original: sub_43bb25 at 0x43bb25
@@ -8891,7 +8883,6 @@ export function eliminateLocalPlayer(world: any) {
 // Spiral search like sub_43b955; the condition is vt+0x15c(s1) != 0 and vt+0x130 == 0.
 /** Spiral search from an object for an unoccupied grid object the mobile may enter. */
 export function findEnterableFreeCellNearObject(world: any, arg2: any, mobile: any) {
-    const esi = world;                   // 0x43bb2e: mov esi, ecx
     // 0x43bb30..0x43bb38: mov ecx, [ebp+8]; mov eax, [ecx]; call [eax+0x60]; mov [ebp-0x18], eax
     const var_18 = arg2.getPosition();
     let var_10: any = 1;                     // 0x43bb3b: mov word [ebp-0x10], 1
@@ -8911,10 +8902,10 @@ export function findEnterableFreeCellNearObject(world: any, arg2: any, mobile: a
                         // 0x43bb8b..0x43bb93: mov cx, word [ebp-0xa]; mov word [ebp-0x14], cx; mov word [ebp-0x12], di
                         const var_14 = pack16(var_a, di);
                         // 0x43bb97..0x43bba3: push dword [ebp-0x14]; mov ecx, esi; call sub_43bfb0; test eax, eax; je 0x43bbe3
-                        if (esi.isCellInMapBounds(var_14) !== 0) {
+                        if (world.isCellInMapBounds(var_14) !== 0) {
                             // 0x43bba5..0x43bbad: push dword [ebp+0xc]; push dword [ebp-0x14]; mov ecx, esi; call sub_43ab00 (ret 4)
                             // 0x43bbb2..0x43bbba: push eax; mov ecx, esi; call [edx+0x4] (sub_43ab22, ret 4); mov ebx, eax
-                            const ebx = esi.getObjectById(esi.getCellObjectId(var_14));
+                            const ebx = world.getObjectById(world.getCellObjectId(var_14));
                             // 0x43bbbc..0x43bbc8: mov ecx, ebx; call [edx+0x15c]; test eax, eax; je 0x43bbe3.
                             // Stack-sharing: s1 pushed at 0x43bba5 survives sub_43ab00 and [edx+0x4] and is the
                             // stack arg of [edx+0x15c] (its targets in _vtables.json, e.g. sub_402c10, take (ecx, s0), ret 4).
@@ -8944,9 +8935,8 @@ export function findEnterableFreeCellNearObject(world: any, arg2: any, mobile: a
 // 0x43a864), i.e. the JS Array field_0x1a. Destroys the 16 elements with the deleting dtor sub_414c40.
 /** Destroys the world's 16 embedded CObList elements. */
 export function destroyWorldObListArray(obLists: any) {
-    const var_4 = obLists;                                  // 0x43c304: mov [ebp-0x4], ecx
     // 0x43c307..0x43c313: push 0x414c40; push 0x10; push 0x14; push [ebp-0x4]; call sub_46b7c4 (__vec_dtor)
     // -> (p, size 0x14, count 0x10, dtor 0x414c40)
-    crtVecDtor(var_4, 0x14, 0x10, 0x414c40);            // 0x43c318: add esp, 0x10
+    crtVecDtor(obLists, 0x14, 0x10, 0x414c40);            // 0x43c318: add esp, 0x10
     return; // eax not set: original returns caller's stale eax (0x43c31e)
 }

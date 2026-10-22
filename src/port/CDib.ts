@@ -206,18 +206,17 @@ export class CDib {
         if (eax === 0) {                         // 0x40827f..0x408281: test eax,eax; je 0x4082f4
             return 0;                            // 0x4082f4: xor eax, eax; ret 8
         }
-        const edi = eax;                         // 0x408283: mov edi, eax
-        wr32(edi, 0x0, 0x28);                    // 0x408285: mov dword [edi], 0x28 (biSize)
-        wr32(edi, 0x4, width);                     // 0x40828b: mov [edi+0x4], esi (biWidth)
-        wr32(edi, 0x8, height);                      // 0x40828e..0x408291: mov edx,[ebp+0xc]; mov [edi+0x8], edx (biHeight)
-        wr16(edi, 0xc, 0x1);                     // 0x408294: mov word [edi+0xc], 1 (biPlanes)
-        wr16(edi, 0xe, 0x8);                     // 0x40829a: mov word [edi+0xe], 8 (biBitCount)
-        wr32(edi, 0x10, 0);                      // 0x4082a0..0x4082a2: xor edx,edx; mov [edi+0x10], edx
-        wr32(edi, 0x14, 0);                      // 0x4082a5: mov [edi+0x14], edx
-        wr32(edi, 0x18, 0);                      // 0x4082a8: mov [edi+0x18], edx
-        wr32(edi, 0x1c, 0);                      // 0x4082ab: mov [edi+0x1c], edx
-        wr32(edi, 0x20, 0);                      // 0x4082ae: mov [edi+0x20], edx
-        wr32(edi, 0x24, 0);                      // 0x4082b1: mov [edi+0x24], edx
+        wr32(eax, 0x0, 0x28);                    // 0x408285: mov dword [edi], 0x28 (biSize)
+        wr32(eax, 0x4, width);                     // 0x40828b: mov [edi+0x4], esi (biWidth)
+        wr32(eax, 0x8, height);                      // 0x40828e..0x408291: mov edx,[ebp+0xc]; mov [edi+0x8], edx (biHeight)
+        wr16(eax, 0xc, 0x1);                     // 0x408294: mov word [edi+0xc], 1 (biPlanes)
+        wr16(eax, 0xe, 0x8);                     // 0x40829a: mov word [edi+0xe], 8 (biBitCount)
+        wr32(eax, 0x10, 0);                      // 0x4082a0..0x4082a2: xor edx,edx; mov [edi+0x10], edx
+        wr32(eax, 0x14, 0);                      // 0x4082a5: mov [edi+0x14], edx
+        wr32(eax, 0x18, 0);                      // 0x4082a8: mov [edi+0x18], edx
+        wr32(eax, 0x1c, 0);                      // 0x4082ab: mov [edi+0x1c], edx
+        wr32(eax, 0x20, 0);                      // 0x4082ae: mov [edi+0x20], edx
+        wr32(eax, 0x24, 0);                      // 0x4082b1: mov [edi+0x24], edx
         const pal = this.getPalette();          // 0x4082b4..0x4082b9: call sub_408203 (ecx = this from 0x408279); mov ebx, eax
         let k: any = 0;                               // ebx offset into pal
         let var_10: any = 0;                          // 0x4082bb: mov [ebp-0x10], edx (edx = 0)

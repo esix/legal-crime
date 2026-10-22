@@ -139,11 +139,10 @@ export function pointToLineDistance(packedLineA, packedLineB, packedPoint) {
     // 0x428226..0x428229: sub esp, 8; fstp qword [esp]
     const x2 = toDouble(sub(fromInt32(f), fromDouble(var_1c)));
     // 0x42822d: fstp tbyte [ebp-0x18] (first pow result kept as the X87 value)
-    const var_18 = st0_1;
     const st0_2 = pow(x2, 2.0);                   // 0x428230: call 0x469fd4
     // 0x428235: fld tbyte [ebp-0x18] → st0 = var_18, st1 = st0_2; 0x428238: faddp st(1), st
     // 0x42823a: fsqrt; 0x42823c: add esp, 0x20
-    return sqrt(add(st0_2, var_18));
+    return sqrt(add(st0_2, st0_1));
 }
 
 // Original: sub_428686 at 0x428686
@@ -209,12 +208,11 @@ export function createEmptyLot() {
 // (no arguments); returns its eax, or 0 if no tag matches.
 /** Looks the tag up in the factory table 0x485858 and returns the created object, or 0. */
 export function createCityObjectByTag(tag) {
-    const esi = tag;                                      // 0x42fdbb: mov esi, [ebp+0x8]
     let bx = 0;                                          // 0x42fdbe: xor ebx, ebx (only bx is used)
     // 0x42fdc0: cmp dword [0x485858], ebx; je 0x42fdf9
     if (G.data_485858[0].field_0x0 !== 0) {
         // 0x42fdc8..0x42fdd4: push esi; push dword [0x485858]; call 0x4691c0 (strcmp); add esp, 8
-        if (strcmp(G.data_485858[0].field_0x0, esi) !== 0) { // 0x42fdd7: test eax, eax; je 0x42fdf9
+        if (strcmp(G.data_485858[0].field_0x0, tag) !== 0) { // 0x42fdd7: test eax, eax; je 0x42fdf9
             for (;;) {
                 bx = (bx + 1) & 0xffff;                  // 0x42fddb: inc bx
                 // 0x42fddd..0x42fde0: movsx ecx, bx; mov ecx, [8*ecx + 0x485858]
@@ -223,7 +221,7 @@ export function createCityObjectByTag(tag) {
                     break;
                 }
                 // 0x42fdeb..0x42fdf2: push esi; push ecx; call 0x4691c0; add esp, 8
-                if (strcmp(ecx, esi) === 0) {        // 0x42fdf5: test eax, eax; jne 0x42fddb
+                if (strcmp(ecx, tag) === 0) {        // 0x42fdf5: test eax, eax; jne 0x42fddb
                     break;
                 }
             }

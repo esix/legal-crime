@@ -286,11 +286,10 @@ export class C408ea0 {
       if (eax >= ro_i32(0x4769b8)) {                      // 0x4092d1..0x4092d7: cmp eax, [0x4769b8]; jge 0x409375 (signed)
         return 0;
       }
-      const ecx = dx;                                     // 0x4092dd: movzx ecx, dx
       let ebx: any = 0x476990;                                 // 0x4092e0: mov ebx, 0x476990 (+4 dword of button entry 0)
       do {
         eax = ro_i32(ebx - 0x4);                          // 0x4092e5: mov eax, [ebx-0x4]
-        if (eax < ecx) {                                  // 0x4092e8..0x4092ea: cmp eax, ecx; jge 0x409366 (signed)
+        if (eax < dx) {                                  // 0x4092e8..0x4092ea: cmp eax, ecx; jge 0x409366 (signed)
           eax = dx;                                       // 0x4092ec: movzx eax, dx
           if (eax < ro_i32(ebx)) {                        // 0x4092ef..0x4092f1: cmp eax, [ebx]; jge 0x409366 (signed)
             // [ebp-0x10] RECT: +0x0 left [ebp-0x10], +0x4 top [ebp-0xc], +0x8 right [ebp-0x8], +0xc bottom [ebp-0x4]
@@ -327,12 +326,11 @@ export class C408ea0 {
       // 0x409397..0x4093a5: cmp ecx, [0x4769b4]; jle 0x4093ca; cmp ecx, [0x4769b8]; jge 0x4093ca (signed)
       if (ecx > ro_i32(0x4769b4) && ecx < ro_i32(0x4769b8)) {
         let edx: any = 0;                                      // 0x4093a7: xor edx, edx
-        const eax = di;                                   // 0x4093a9: movzx eax, di
         let ebx: any = 0x476990;                               // 0x4093ac: mov ebx, 0x476990 (+4 dword of button entry 0)
         do {
           // 0x4093b1..0x4093b6: ecx = [ebx-0x4]; cmp ecx, eax; jge 0x4093c1 (signed)
           // 0x4093b8..0x4093bd: movzx ecx, di; cmp ecx, [ebx]; jge 0x4093c1 (signed)
-          if (ro_i32(ebx - 0x4) < eax && di < ro_i32(ebx)) {
+          if (ro_i32(ebx - 0x4) < di && di < ro_i32(ebx)) {
             esi = edx;                                    // 0x4093bf: mov esi, edx
           }
           ebx = ebx + 8;                                  // 0x4093c1: add ebx, 0x8

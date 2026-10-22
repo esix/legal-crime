@@ -222,7 +222,6 @@ export class CCommand extends CFactoryObject {
       // 0x426db0..0x426dbb: push dword [this+0x10] (argument-widening read; world vt+4 = sub_43ab22 reads
       // `word [ebp+8]`, ControlsCommands.md §3.1 overlaps); ecx = [this+8] (world); call [vt+0x4]
       const eax_1 = this.world.getObjectById(this.issuingPlayerId);
-      const var_14 = eax_1;                   // 0x426dc0: [ebp-0x14] = eax (player)
       if (!eax_1) {                           // 0x426dbe / 0x426dc3: test eax, eax; je 0x426e7d
         return 0;                             // 0x426e7d: xor eax, eax
       }
@@ -245,7 +244,7 @@ export class CCommand extends CFactoryObject {
             if (!ebx.isAlive()) {     // 0x426e16..0x426e1f: ecx = ebx; call [vt+0x54]; test eax; je 0x426e7d
               return 0;
             }
-            if (ebx.getOwner() !== var_14) {   // 0x426e21..0x426e2b: call [vt+0x78]; cmp eax, [ebp-0x14]; jne 0x426e7d
+            if (ebx.getOwner() !== eax_1) {   // 0x426e21..0x426e2b: call [vt+0x78]; cmp eax, [ebp-0x14]; jne 0x426e7d
               return 0;
             }
             si = ((si + 1) << 16) >> 16;      // 0x426e2d: inc si

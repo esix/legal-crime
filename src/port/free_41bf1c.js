@@ -56,7 +56,6 @@ export const sub_41c1e7 = unported('sub_41c1e7'); // fragment of sub_41adb0 (jum
 // Returns 0 = ok, 1 = option not found, 2/3 = no value after it, 4 = unterminated quote.
 /** Finds an option in the command line and copies its word or quoted value; returns 0-4. */
 export function parseCommandLineOption(cmdLine, optionName, outValue, maxLength) {
-    const esi = maxLength;                                     // 0x41eaee: mov esi, [ebp+0x14]
     const ebx = strstr(cmdLine, optionName);                     // 0x41eaf1..0x41eaff: strstr(s0, s1) → ebx
     if (ebx === 0) {                                    // 0x41eb01: test ebx,ebx; jne 0x41eb0f
         return 1;                                       // 0x41eb05: mov eax, 1
@@ -88,7 +87,7 @@ export function parseCommandLineOption(cmdLine, optionName, outValue, maxLength)
     cl = 0x22;                                          // 0x41eb5e: mov cl, 0x22 ('"')
     if (cbyte(ebx, p) === cl) {                         // 0x41eb60: cmp [ebx], cl; jne 0x41eb82
         p++;                                            // 0x41eb64: inc ebx
-        if (esi > edx) {                                // 0x41eb65: cmp esi, edx; jle 0x41eb73 (signed)
+        if (maxLength > edx) {                                // 0x41eb65: cmp esi, edx; jle 0x41eb73 (signed)
             const al = cbyte(ebx, p);                   // 0x41eb69: mov al, [ebx]
             if (al !== 0 && al !== cl) {                // 0x41eb6b..0x41eb71: test al,al; je / cmp al,cl; jne 0x41eb9f
                 // 0x41eb9f: mov edi, [ebp+0x10] — edi == s2 + edx throughout the loop
@@ -96,7 +95,7 @@ export function parseCommandLineOption(cmdLine, optionName, outValue, maxLength)
                     outValue[edx] = cbyte(ebx, p);            // 0x41eba2..0x41eba4: mov cl, [ebx]; mov [edi], cl
                     p++;                                // 0x41eba6: inc ebx
                     edx++;                              // 0x41eba7..0x41eba8: inc edi; inc edx
-                    if (edx >= esi) break;              // 0x41eba9: cmp edx, esi; jge 0x41eb73 (signed)
+                    if (edx >= maxLength) break;              // 0x41eba9: cmp edx, esi; jge 0x41eb73 (signed)
                     cl = cbyte(ebx, p);                 // 0x41ebad: mov cl, [ebx]
                     if (cl === 0) break;                // 0x41ebaf: test cl,cl; je 0x41eb73
                 } while (cl !== 0x22);                  // 0x41ebb3: cmp cl, 0x22; jne 0x41eba2 (else jmp 0x41eb73)
@@ -108,7 +107,7 @@ export function parseCommandLineOption(cmdLine, optionName, outValue, maxLength)
         }
     } else {
         // 0x41eb82:
-        if (esi > edx) {                                // 0x41eb82: cmp esi, edx; jle 0x41eb91 (signed)
+        if (maxLength > edx) {                                // 0x41eb82: cmp esi, edx; jle 0x41eb91 (signed)
             cl = cbyte(ebx, p);                         // 0x41eb86: mov cl, [ebx]
             if (cl !== 0 && cl !== 0x20) {              // 0x41eb88..0x41eb8f: test cl,cl; je / cmp cl,0x20; jne 0x41ebba
                 // 0x41ebba: mov edi, [ebp+0x10] — edi == s2 + edx throughout the loop
@@ -116,7 +115,7 @@ export function parseCommandLineOption(cmdLine, optionName, outValue, maxLength)
                     outValue[edx] = cbyte(ebx, p);            // 0x41ebbd..0x41ebbf: mov cl, [ebx]; mov [edi], cl
                     p++;                                // 0x41ebc1: inc ebx
                     edx++;                              // 0x41ebc2..0x41ebc3: inc edi; inc edx
-                    if (edx >= esi) break;              // 0x41ebc4: cmp edx, esi; jge 0x41eb91 (signed)
+                    if (edx >= maxLength) break;              // 0x41ebc4: cmp edx, esi; jge 0x41eb91 (signed)
                     cl = cbyte(ebx, p);                 // 0x41ebc8: mov cl, [ebx]
                     if (cl === 0) break;                // 0x41ebca: test cl,cl; je 0x41eb91
                 } while (cl !== 0x20);                  // 0x41ebce: cmp cl, 0x20; jne 0x41ebbd (else jmp 0x41eb91)
@@ -244,9 +243,8 @@ export function destroyCdAudioAtExit() {
 // (0x41eff7: mov eax,[ebp-0x4]). All 9 callers use ax only (_abi.json caller_use "ax").
 /** Returns the 16-bit game version word of a network game record. */
 export function getGameRecordVersion(gameRecord) {
-    const var_4 = gameRecord;                                  // 0x41eff4: mov [ebp-0x4], ecx
     // UNVERIFIED: returns the 16-bit value only; eax's upper half (pointer bits) cannot be represented.
-    return var_4.field_0xc;                             // 0x41effa: mov ax, word [eax+0xc]
+    return gameRecord.field_0xc;                             // 0x41effa: mov ax, word [eax+0xc]
 }
 
 // Original: sub_41f0b0 at 0x41f0b0
@@ -254,9 +252,8 @@ export function getGameRecordVersion(gameRecord) {
 // Copies the 16-byte block at +0x10c to s0. Returns memcpy's eax (dst).
 /** Copies the packet's 16-byte peer socket address into the given buffer. */
 export function copyPacketPeerAddress(packet, outAddress) {
-    const var_4 = packet;                                  // 0x41f0b4: mov [ebp-0x4], ecx
     // 0x41f0b7..0x41f0c5: push 0x10; push &this[0x10c]; push [ebp+0x8]; call 0x469380; add esp, 0xc
-    return memmove(outAddress, var_4.field_0x10c, 0x10);
+    return memmove(outAddress, packet.field_0x10c, 0x10);
 }
 
 // Original: sub_420766 at 0x420766
@@ -362,8 +359,7 @@ export function getMinutesPerDay() {
 // entry's +0x24 category (0x47dde4) and +0x04 value (0x47ddc4, compared unsigned).
 /** Returns a 0/1/2 value tier for a business from its category and price. */
 export function getBusinessValueTier(businessIndex) {
-    const ebx = businessIndex;                                     // 0x4212c7: mov ebx, [ebp+0x8]
-    const eax = Math.imul(ebx, 0x30);                   // 0x4212ca..0x4212cc: mov eax, ebx; imul eax, eax, 0x30
+    const eax = Math.imul(businessIndex, 0x30);                   // 0x4212ca..0x4212cc: mov eax, ebx; imul eax, eax, 0x30
     let ecx = ro_i32((eax + 0x47dde4) | 0);             // 0x4212cf: mov ecx, [eax+0x47dde4]
     const var_4 = ecx;                                  // 0x4212d5: mov [ebp-0x4], ecx
     ecx = (ecx === 0) ? 1 : 0;                          // 0x4212d8..0x4212dc: neg ecx; sbb ecx,ecx; inc ecx
@@ -400,12 +396,11 @@ export function getBusinessValueTier(businessIndex) {
 // Returns the dword at +0x5c.
 /** Returns the selected flag of a network player list entry. */
 export function isPlayerEntrySelected(playerEntry) {
-    const var_4 = playerEntry;                                  // 0x426994: mov [ebp-0x4], ecx
     // The items are CRefItem_48d8c4: every caller (0x424d20, 0x424d3d, 0x425505, 0x425fae, 0x42604c) takes ecx from
     // sub_444a70 on a CObjList444920, whose only item constructor is sub_444aa0 (new 0x64 @0x444aff -> sub_444860).
     // _layouts.json makes +0x24 one char[0x3c] block covering +0x5c, so (as in CRefItem_48d8c4.js, whose ctor stores
     // dword +0x5c = 0 @0x444880 as wr32(field_0x24, 0x38, 0)) the dword is read from that block at offset 0x38.
-    return rd32(var_4.field_0x24, 0x38);                // 0x426997..0x42699a: mov eax,[ebp-0x4]; mov eax,[eax+0x5c]
+    return rd32(playerEntry.field_0x24, 0x38);                // 0x426997..0x42699a: mov eax,[ebp-0x4]; mov eax,[eax+0x5c]
 }
 
 // Original: sub_426a10 at 0x426a10
@@ -413,11 +408,9 @@ export function isPlayerEntrySelected(playerEntry) {
 // eax = s0 at return (0x426a17).
 /** Sets the selected flag of a network player list entry and returns it. */
 export function setPlayerEntrySelected(playerEntry, selected) {
-    const var_4 = playerEntry;                                  // 0x426a14: mov [ebp-0x4], ecx
-    const eax = selected;                                     // 0x426a17: mov eax, [ebp+0x8]
     // Dword +0x5c of CRefItem_48d8c4 = offset 0x38 of the char[0x3c] block field_0x24 (same representation as
     // sub_444860 @0x444880 and sub_426990; callers 0x425e0f, 0x425fbd, 0x426057 are on the same list items).
-    wr32(var_4.field_0x24, 0x38, eax);                  // 0x426a1a..0x426a1d: mov ecx,[ebp-0x4]; mov [ecx+0x5c], eax
-    return eax;                                         // 0x426a23: ret 4 (eax = s0)
+    wr32(playerEntry.field_0x24, 0x38, selected);                  // 0x426a1a..0x426a1d: mov ecx,[ebp-0x4]; mov [ecx+0x5c], eax
+    return selected;                                         // 0x426a23: ret 4 (eax = s0)
 }
 

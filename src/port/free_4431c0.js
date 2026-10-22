@@ -24,23 +24,22 @@ import { atoi, atol, sscanf } from "./crt.js";
 // text at field_0x8[1..] and store atoi of the rest into *s0; returns 1, else 0.
 /** Parses a "-1 2 <id>" control packet into an int16 player id; returns 1 on success. */
 export function parsePlayerIdMessage(packet, outPlayerId) {
-  const edi = packet;                                  // 0x4431c6: mov edi, ecx
   let esi = 1;                                      // 0x4431c8: mov esi, 0x1
   let ebx = 0;                                      // 0x4431cd: xor ebx, ebx
-  const eax = edi.getControlMessageType();                      // 0x4431cf..0x4431d1: mov ecx, edi; call sub_443fd0
+  const eax = packet.getControlMessageType();                      // 0x4431cf..0x4431d1: mov ecx, edi; call sub_443fd0
   if (eax !== 2) {                                  // 0x4431d6..0x4431d9: cmp eax, 0x2; jne 0x4431ee
     return 0;                                       // 0x4431ee: xor eax, eax; ret 0x4
   }
-  if (cbyte(edi.field_0x8, 1) !== ebx) {            // 0x4431db..0x4431de: cmp byte [edi+0x9], bl; jne 0x4431f7
+  if (cbyte(packet.field_0x8, 1) !== ebx) {            // 0x4431db..0x4431de: cmp byte [edi+0x9], bl; jne 0x4431f7
     let p = 1;                                      // 0x4431f7: lea ecx, [edi+0x9]  (field_0x8 index 1)
     for (;;) {
-      if (cbyte(edi.field_0x8, p) === 0x20) {       // 0x4431fa..0x4431fd: cmp byte [ecx], 0x20; jne 0x443200
+      if (cbyte(packet.field_0x8, p) === 0x20) {       // 0x4431fa..0x4431fd: cmp byte [ecx], 0x20; jne 0x443200
         ebx = ebx + 1;                              // 0x4431ff: inc ebx
       }
       p = p + 1;                                    // 0x443200: inc ecx
       esi = esi + 1;                                // 0x443201: inc esi
       if (uge(ebx, 2)) break;                       // 0x443202..0x443205: cmp ebx, 0x2; jae 0x4431e0 (unsigned)
-      if (cbyte(edi.field_0x8, p) === 0) break;     // 0x443207..0x44320a: cmp byte [ecx], 0x0; jne 0x4431fa
+      if (cbyte(packet.field_0x8, p) === 0) break;     // 0x443207..0x44320a: cmp byte [ecx], 0x0; jne 0x4431fa
     }                                               // 0x44320c: jmp 0x4431e0
   }
   if (ebx !== 2) {                                  // 0x4431e0..0x4431e3: cmp ebx, 0x2; jne 0x4431ee
@@ -48,10 +47,10 @@ export function parsePlayerIdMessage(packet, outPlayerId) {
   }
   // 0x4431e5..0x4431ec: mov ecx, edi; add ecx, esi; add ecx, 0x8; jne 0x44320e — the pointer this+esi+8 is
   // tested against NULL (it never is one).
-  const ptr = cadd(edi.field_0x8, esi);
+  const ptr = cadd(packet.field_0x8, esi);
   if (ptr !== 0) {
     // 0x44320e..0x443216: ecx = edi + esi + 8; push ecx; call sub_46c9dc (atoi); add esp, 0x4 @0x443221
-    const ax = atoi(cadd(edi.field_0x8, esi));
+    const ax = atoi(cadd(packet.field_0x8, esi));
     outPlayerId.set((ax << 16) >> 16);                       // 0x44321b..0x44321e: mov ecx, [ebp+0x8]; mov word [ecx], ax
     return 1;                                       // 0x443224: mov eax, 0x1; ret 0x4
   }
@@ -63,15 +62,14 @@ export function parsePlayerIdMessage(packet, outPlayerId) {
 // sscanf(this+9, "%*d %*ld %d %d\n", s0, s1); returns 1, else 0.
 /** Parses a type-8 "-1 8 <a> <b>" control packet into two ints; returns 1 on success. */
 export function parseValuePairMessage(packet, outFirstValue, outSecondValue) {
-  const var_4 = packet;                                // 0x443234: mov [ebp-0x4], ecx
-  const eax = var_4.getControlMessageType();                    // 0x443237..0x44323a: mov ecx, [ebp-0x4]; call sub_443fd0
+  const eax = packet.getControlMessageType();                    // 0x443237..0x44323a: mov ecx, [ebp-0x4]; call sub_443fd0
   if (eax !== 8) {                                  // 0x44323f..0x443242: cmp eax, 0x8; je 0x44324c
     return 0;                                       // 0x443244: xor eax, eax; ret 0x8
   }
   // 0x44324c..0x44325e: push [ebp+0xc]; push [ebp+0x8]; push 0x48d7e3 ("%*d %*ld %d %d\n", PseudoC line 13);
   // eax = [ebp-0x4] + 0x9; push eax; call sub_46a404 (sscanf); add esp, 0x10 @0x443263 (4 slots pushed).
   // The sscanf result is discarded.
-  sscanf(cadd(var_4.field_0x8, 1), 0x48d7e3, outFirstValue, outSecondValue);
+  sscanf(cadd(packet.field_0x8, 1), 0x48d7e3, outFirstValue, outSecondValue);
   return 1;                                         // 0x443266: mov eax, 0x1; ret 0x8
 }
 
@@ -83,14 +81,13 @@ export function parseValuePairMessage(packet, outFirstValue, outSecondValue) {
 // Network.md: sub_444860 calls it with (this+8, this+0xa, this+0xc, this+0x20, this+0x24, this+0x60).
 /** Parses a type-4 player-info control packet with its two length-prefixed strings. */
 export function parsePlayerInfoMessage(packet, outPlayerSlot, outShortValue, outPlayerName, outReservedValue, outExtraText, outLongValue) {
-  const var_24 = packet;                               // 0x44327a: mov [ebp-0x24], ecx
   let esi = 1;                                      // 0x44327d: mov esi, 0x1
   let ebx = 0;                                      // 0x443282: xor ebx, ebx
-  let eax = var_24.getControlMessageType();                     // 0x443284..0x443287: mov ecx, [ebp-0x24]; call sub_443fd0
+  let eax = packet.getControlMessageType();                     // 0x443284..0x443287: mov ecx, [ebp-0x24]; call sub_443fd0
   if (eax !== 4) {                                  // 0x44328c..0x44328f: cmp eax, 0x4; jne 0x443473
     return 0;                                       // 0x443473: xor eax, eax; ret 0x18
   }
-  const buf = var_24.field_0x8;                     // this + 8 (payload base)
+  const buf = packet.field_0x8;                     // this + 8 (payload base)
   if (cbyte(buf, 1) !== ebx) {                      // 0x443295..0x44329b: cmp byte [ecx+0x9], bl; jne 0x44347e
     let p = 1;                                      // 0x44347e..0x443480: mov eax, ecx; add eax, 0x9
     for (;;) {
@@ -255,14 +252,13 @@ export function parsePlayerInfoMessage(packet, outPlayerSlot, outShortValue, out
 // s2 (sub_444aa0 pushes `lea ecx,[ebp-0x2]` @0x444aba) is therefore never written.
 /** Parses a type-7 notice packet (sender, text, value); the value is never stored. */
 export function parseNoticeMessage(packet, outSenderName, outText, unusedValueSlot) {
-  const var_18 = packet;                               // 0x443559: mov [ebp-0x18], ecx
   let esi = 1;                                      // 0x44355c: mov esi, 0x1
   let ebx = 0;                                      // 0x443561: xor ebx, ebx
-  let eax = var_18.getControlMessageType();                     // 0x443563..0x443566: mov ecx, [ebp-0x18]; call sub_443fd0
+  let eax = packet.getControlMessageType();                     // 0x443563..0x443566: mov ecx, [ebp-0x18]; call sub_443fd0
   if (eax !== 7) {                                  // 0x44356b..0x44356e: cmp eax, 0x7; jne 0x4436bf
     return 0;                                       // 0x4436bf: xor eax, eax; ret 0xc
   }
-  const buf = var_18.field_0x8;                     // this + 8 (payload base)
+  const buf = packet.field_0x8;                     // this + 8 (payload base)
   if (cbyte(buf, 1) !== ebx) {                      // 0x443574..0x44357a: cmp byte [ecx+0x9], bl; jne 0x4436ca
     let p = 1;                                      // 0x4436ca..0x4436cc: mov eax, ecx; add eax, 0x9
     for (;;) {
@@ -385,14 +381,13 @@ export function parseNoticeMessage(packet, outSenderName, outText, unusedValueSl
 // "<x> <x> <int16> <int32>". Returns 1 on success, else 0.
 /** Parses a type-11 ping control packet into player id and send tick. */
 export function parsePingMessage(packet, outPlayerId, outSendTick) {
-  const edi = packet;                                  // 0x443759: mov edi, ecx
   let esi = 1;                                      // 0x44375b: mov esi, 0x1
   let ebx = 0;                                      // 0x443760: xor ebx, ebx
-  let eax = edi.getControlMessageType();                        // 0x443762..0x443764: mov ecx, edi; call sub_443fd0
+  let eax = packet.getControlMessageType();                        // 0x443762..0x443764: mov ecx, edi; call sub_443fd0
   if (eax !== 0xb) {                                // 0x443769..0x44376c: cmp eax, 0xb; jne 0x4437d4
     return 0;                                       // 0x4437d4: xor eax, eax; ret 0x8
   }
-  const buf = edi.field_0x8;                        // this + 8 (payload base)
+  const buf = packet.field_0x8;                        // this + 8 (payload base)
   if (cbyte(buf, 1) !== ebx) {                      // 0x44376e..0x443771: cmp byte [edi+0x9], bl; jne 0x4437df
     let p = 1;                                      // 0x4437df: lea ecx, [edi+0x9]
     for (;;) {
@@ -437,14 +432,13 @@ export function parsePingMessage(packet, outPlayerId, outSendTick) {
 // message "<x> <x> <int16> <int32>". Returns 1 on success, else 0.
 /** Parses a type-12 ping reply control packet into player id and echoed tick. */
 export function parsePingReplyMessage(packet, outPlayerId, outEchoedTick) {
-  const edi = packet;                                  // 0x44381b: mov edi, ecx
   let esi = 1;                                      // 0x44381d: mov esi, 0x1
   let ebx = 0;                                      // 0x443822: xor ebx, ebx
-  let eax = edi.getControlMessageType();                        // 0x443824..0x443826: mov ecx, edi; call sub_443fd0
+  let eax = packet.getControlMessageType();                        // 0x443824..0x443826: mov ecx, edi; call sub_443fd0
   if (eax !== 0xc) {                                // 0x44382b..0x44382e: cmp eax, 0xc; jne 0x443896
     return 0;                                       // 0x443896: xor eax, eax; ret 0x8
   }
-  const buf = edi.field_0x8;                        // this + 8 (payload base)
+  const buf = packet.field_0x8;                        // this + 8 (payload base)
   if (cbyte(buf, 1) !== ebx) {                      // 0x443830..0x443833: cmp byte [edi+0x9], bl; jne 0x4438a1
     let p = 1;                                      // 0x4438a1: lea ecx, [edi+0x9]
     for (;;) {
@@ -489,23 +483,22 @@ export function parsePingReplyMessage(packet, outPlayerId, outEchoedTick) {
 // second space and store atoi of the rest into *s0; returns 1, else 0.
 /** Parses a "-1 6 <id>" kick-player control packet into an int16 player id. */
 export function parseKickPlayerMessage(packet, outPlayerId) {
-  const edi = packet;                                  // 0x4438dc: mov edi, ecx
   let esi = 1;                                      // 0x4438de: mov esi, 0x1
   let ebx = 0;                                      // 0x4438e3: xor ebx, ebx
-  const eax = edi.getControlMessageType();                      // 0x4438e5..0x4438e7: mov ecx, edi; call sub_443fd0
+  const eax = packet.getControlMessageType();                      // 0x4438e5..0x4438e7: mov ecx, edi; call sub_443fd0
   if (eax !== 6) {                                  // 0x4438ec..0x4438ef: cmp eax, 0x6; jne 0x443904
     return 0;                                       // 0x443904: xor eax, eax; ret 0x4
   }
-  if (cbyte(edi.field_0x8, 1) !== ebx) {            // 0x4438f1..0x4438f4: cmp byte [edi+0x9], bl; jne 0x44390d
+  if (cbyte(packet.field_0x8, 1) !== ebx) {            // 0x4438f1..0x4438f4: cmp byte [edi+0x9], bl; jne 0x44390d
     let p = 1;                                      // 0x44390d: lea ecx, [edi+0x9]
     for (;;) {
-      if (cbyte(edi.field_0x8, p) === 0x20) {       // 0x443910..0x443913: cmp byte [ecx], 0x20; jne 0x443916
+      if (cbyte(packet.field_0x8, p) === 0x20) {       // 0x443910..0x443913: cmp byte [ecx], 0x20; jne 0x443916
         ebx = ebx + 1;                              // 0x443915: inc ebx
       }
       p = p + 1;                                    // 0x443916: inc ecx
       esi = esi + 1;                                // 0x443917: inc esi
       if (uge(ebx, 2)) break;                       // 0x443918..0x44391b: cmp ebx, 0x2; jae 0x4438f6 (unsigned)
-      if (cbyte(edi.field_0x8, p) === 0) break;     // 0x44391d..0x443920: cmp byte [ecx], 0x0; jne 0x443910
+      if (cbyte(packet.field_0x8, p) === 0) break;     // 0x44391d..0x443920: cmp byte [ecx], 0x0; jne 0x443910
     }                                               // 0x443922: jmp 0x4438f6
   }
   if (ebx !== 2) {                                  // 0x4438f6..0x4438f9: cmp ebx, 0x2; jne 0x443904
@@ -513,10 +506,10 @@ export function parseKickPlayerMessage(packet, outPlayerId) {
   }
   // 0x4438fb..0x443902: mov ecx, edi; add ecx, esi; add ecx, 0x8; jne 0x443924 — the pointer this+esi+8 is
   // tested against NULL (it never is one).
-  const ptr = cadd(edi.field_0x8, esi);
+  const ptr = cadd(packet.field_0x8, esi);
   if (ptr !== 0) {
     // 0x443924..0x44392c: ecx = edi + esi + 8; push ecx; call sub_46c9dc (atoi); add esp, 0x4 @0x443937
-    const ax = atoi(cadd(edi.field_0x8, esi));
+    const ax = atoi(cadd(packet.field_0x8, esi));
     outPlayerId.set((ax << 16) >> 16);                       // 0x443931..0x443934: mov ecx, [ebp+0x8]; mov word [ecx], ax
     return 1;                                       // 0x44393a: mov eax, 0x1; ret 0x4
   }
@@ -529,14 +522,13 @@ export function parseKickPlayerMessage(packet, outPlayerId) {
 // Returns 1 on success, else 0.
 /** Parses a type-5 chat control packet into sender name and text strings. */
 export function parseChatMessage(packet, outSenderName, outText) {
-  const var_18 = packet;                               // 0x44394f: mov [ebp-0x18], ecx
   let esi = 1;                                      // 0x443952: mov esi, 0x1
   let ebx = 0;                                      // 0x443957: xor ebx, ebx
-  const eax = var_18.getControlMessageType();                   // 0x443959..0x44395c: mov ecx, [ebp-0x18]; call sub_443fd0
+  const eax = packet.getControlMessageType();                   // 0x443959..0x44395c: mov ecx, [ebp-0x18]; call sub_443fd0
   if (eax !== 5) {                                  // 0x443961..0x443964: cmp eax, 0x5; jne 0x443a73
     return 0;                                       // 0x443a73: xor eax, eax; ret 0x8
   }
-  const buf = var_18.field_0x8;                     // this + 8 (payload base)
+  const buf = packet.field_0x8;                     // this + 8 (payload base)
   if (cbyte(buf, 1) !== ebx) {                      // 0x44396a..0x443970: cmp byte [ecx+0x9], bl; jne 0x443a7e
     let p = 1;                                      // 0x443a7e..0x443a80: mov eax, ecx; add eax, 0x9
     for (;;) {

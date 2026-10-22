@@ -61,10 +61,9 @@ export class CPlayer extends CGameObject {
         // 0x4307b1..0x4307b4: fild dword [ebp+8]; fmulp st(1), st
         // 0x4307b6: call sub_469efb (ftol, chop)
         const eax_1 = crtFtol(mul(div(fromInt32(eax), fromInt32(this.grossIncome)), fromInt32(arg)));
-        const var_18 = eax_1;                             // 0x4307bb: mov [ebp-0x18], eax
         let var_14: any = eax_1;                               // 0x4307be: mov [ebp-0x14], eax
         let ebx: any = 1;                                      // 0x4307c1: mov ebx, 1 (the loop starts at category 1)
-        const var_10 = toFloat32(fromInt32(var_18));      // 0x4307c6..0x4307c9: fild [ebp-0x18]; fstp dword [ebp-0x10]
+        const var_10 = toFloat32(fromInt32(eax_1));      // 0x4307c6..0x4307c9: fild [ebp-0x18]; fstp dword [ebp-0x10]
         let eax_3: any;
         do {
           const i = i16(ebx);                             // 0x4307cc: movsx ecx, bx
@@ -87,7 +86,7 @@ export class CPlayer extends CGameObject {
           var_14 = eax_3;
           ebx = (ebx + 1) & 0xffff;                       // 0x43083c: inc bx
         } while (ebx < 0x5);                              // 0x43083e..0x430842: cmp bx, 5; jb 0x4307cc (unsigned)
-        arg = (arg - var_18) | 0;                         // 0x430844..0x430847: ecx = [ebp-0x18]; sub [ebp+8], ecx
+        arg = (arg - eax_1) | 0;                         // 0x430844..0x430847: ecx = [ebp-0x18]; sub [ebp+8], ecx
         arg = (arg + eax_3) | 0;                          // 0x43084a: add [ebp+8], eax (eax = last sub_469efb result)
       }
       // 0x43084d..0x430850: eax = [ebp+8]; add [esi+0x10], eax
@@ -380,13 +379,12 @@ export class CPlayer extends CGameObject {
         // 0x430f86: jmp 0x430c94
       }
       const eax_4 = this.cash;                       // 0x430c94: mov eax, [edi+0x10]
-      const var_1c = eax_4;                               // 0x430c99: mov [ebp-0x1c], eax
       if (eax_4 < 0) {                                    // 0x430c97/0x430c9c: test eax, eax; jns 0x430cc3
         // 0x430c9e..0x430ca9: [ebp-0x68] = eax; fild [ebp-0x68]; call sub_469efb; add [ebp-0x60], eax
         var_60 = (var_60 + crtFtol(fromInt32(eax_4))) | 0;
         // 0x430cac..0x430cc1: lea ebx, [edi+0x1c]; fild dword [ebx]; fild [ebp-0x1c] (via [ebp-0x68]);
         // fsubp st(1), st (field_0x1c - cash); call sub_469efb; mov [ebx], eax
-        this.salaryExpenses = crtFtol(sub(fromInt32(this.salaryExpenses), fromInt32(var_1c)));
+        this.salaryExpenses = crtFtol(sub(fromInt32(this.salaryExpenses), fromInt32(eax_4)));
       }
       this.netIncome = var_60;                            // 0x430cc3..0x430cc6: ecx = [ebp-0x60]; mov [edi+0x14], ecx
       const var_5c = new Int32Array(5);                   // [ebp-0x5c..-0x4c] local int32[5]
@@ -646,7 +644,6 @@ export class CPlayer extends CGameObject {
       // 0x431250..0x431255: mov ecx, esi; imul edx, ecx, 0x30; lea ebx, [edx+0x4862dc]
       const edx = Math.imul(businessType, 0x30);
       const ebx = (edx + 0x4862dc) | 0;     // VA of the table dword (read-only image table, _globals.md 0x4862dc)
-      const var_4 = edx;                    // 0x43125e: mov [ebp-0x4], edx
       let ecx: any;
       L: {
         // 0x43125b..0x431261: cmp dword [ebx], 0; jne 0x431274
@@ -673,7 +670,7 @@ export class CPlayer extends CGameObject {
         // 0x43137f..0x4313a0: [ebx] == 2, sub_4212c2 == 2, vt+0xb8(0x1f)
         if (ro_i32(ebx) === 2 && getBusinessValueTier(businessType) === 2 && this.hasFavoursFor(0x1f) !== 0) { ecx = 1; break L; }
         // 0x4313a2..0x4313ac: mov ecx, [ebp-0x4]; cmp dword [ecx+0x4862c8], 5; je 0x4313b2
-        if (ro_i32(0x4862c8 + var_4) === 5) { ecx = 1; break L; }
+        if (ro_i32(0x4862c8 + edx) === 5) { ecx = 1; break L; }
         ecx = 0;                            // 0x4313ae..0x4313b0: xor ecx, ecx; jmp 0x4313b7
       }
       // 0x4313b7..0x4313bc: cmp ecx, 1; sbb eax, eax; inc eax  (eax = ecx <u 1 ? 0 : 1)

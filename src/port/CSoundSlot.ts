@@ -500,9 +500,8 @@ export class CSoundSlot {
 // ecx = the slot array (JS Array of 0xcd CSoundSlot, §7b), plain `ret`.
 /** Destroys the application's 0xcd sound slots. */
 export function destroySoundSlotArray(slots: any) {
-    const var_4 = slots;                       // 0x41ee14: mov [ebp-0x4], ecx
     // 0x41ee17..0x41ee29: push 0x41ee40 (dtor); push 0xcd (count); push 0x108 (size); push [ebp-0x4]; call sub_46b7c4
-    crtVecDtor(var_4, 0x108, 0xcd, 0x41ee40);
+    crtVecDtor(slots, 0x108, 0xcd, 0x41ee40);
     // 0x41ee2e: add esp, 0x10
     return; // eax not set: original returns caller's stale eax
 }

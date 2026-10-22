@@ -1848,21 +1848,19 @@ export class CBusinessBuilding extends CStaticObject {
       // 0x423582..0x42358b: eax = this+0x28; mov cx, word [eax]; movsx ecx, cx. (The upper half of ecx stored to
       // [ebp-0xc] at 0x423588 is never used: only bx of [ebp-0xc]-[ebp-0x38] is kept, 0x42359a.)
       const ecx_7 = lo16s(this.cellPos);
-      const edx_2 = var_38;                  // 0x42358e: movsx edx, word [ebp-0x38]; 0x4235b2: [ebp-0x18] = edx
       // 0x423594..0x42359a: ebx = [ebp-0xc] - dword [ebp-0x38]; mov word [ebp-0x3c], bx (only the low 16 bits)
       let var_3c: any = i16(ecx_7 - var_38);
       // 0x423592: add ecx, edx; 0x42359e..0x4235a3: movsx ebx, bx; cmp ecx, ebx; jl 0x423740 (signed 32-bit)
-      if ((ecx_7 + edx_2) >= var_3c) {
+      if ((ecx_7 + var_38) >= var_3c) {
         do {
           // 0x4235b8..0x4235c2: eax = this+0x2a; mov ax, word [eax]; [ebp-4] = eax; cwde; add eax, [ebp-0x18]
           const eax_7 = hi16s(this.cellPos);
           // 0x4235c5..0x4235cb: ecx = [ebp-4] - dword [ebp-0x38]; mov word [ebp-0x3a], cx (low 16 bits only)
           let var_3a: any = i16(eax_7 - var_38);
           // 0x4235cf..0x4235d4: movsx ecx, cx; cmp eax, ecx; jl 0x423727 (signed 32-bit)
-          if ((eax_7 + edx_2) >= var_3a) {
+          if ((eax_7 + var_38) >= var_3a) {
             // 0x4235da..0x4235ff: [ebp-0x2c] = this+0x28; [ebp-0x28] = this+0x2a; edi = this+8; [ebp-0x24] = this+0x14;
             // [ebp-0x20] = movsx word [ebp-0x38] (pointers dereferenced locally only)
-            const var_20 = var_38;
             do {
               // 0x423602..0x42360e: mov ax, word [ebp-0x3c]; sub eax, dword [this+0x28]; add eax, dword [ebp-0x38];
               // mov word [ebp-0x30], ax (only ax kept: G2 i32-trunc16)
@@ -1930,13 +1928,13 @@ export class CBusinessBuilding extends CStaticObject {
               var_3a = i16(var_3a + 1);                       // 0x42370e: inc word [ebp-0x3a]
               // 0x423712..0x423721: movsx eax, word [this+0x2a]; add eax, [ebp-0x20]; movsx ecx, var_3a;
               // cmp eax, ecx; jge 0x423602 (signed)
-            } while ((hi16s(this.cellPos) + var_20) >= var_3a);
+            } while ((hi16s(this.cellPos) + var_38) >= var_3a);
           }
           var_3c = i16(var_3c + 1);                           // 0x423727: inc word [ebp-0x3c]
           // 0x42372b..0x42373a: eax = [ebp-0x14] (= this+0x28); movsx eax, word [eax]; add eax, [ebp-0x18];
           // movsx ecx, var_3c; cmp eax, ecx; jge 0x4235b8 (signed)
-        } while ((lo16s(this.cellPos) + edx_2) >= var_3c);
-        eax = (lo16s(this.cellPos) + edx_2) | 0;           // eax at 0x423740 after the loop exit (0x42372e..0x423731)
+        } while ((lo16s(this.cellPos) + var_38) >= var_3c);
+        eax = (lo16s(this.cellPos) + var_38) | 0;           // eax at 0x423740 after the loop exit (0x42372e..0x423731)
       } else {
         // eax at 0x423740 via the jl at 0x4235a3 is [ebp-0x10] = this+0x28 (0x423582: mov eax, [ebp-0x10])
         eax = fieldPtr(this, 0x28);

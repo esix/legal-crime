@@ -45,8 +45,7 @@ import { doNothing, isSequenceAtOrBefore, isSequenceBefore, isSequenceSuccessor,
 // Runs this->vt[0x18] (sub_465b81, the receive/send loop), then _endthread (sub_46cd58, noreturn).
 /** Server comm thread entry: runs the object's loop, then ends the thread. */
 export function runUdpServerCommThread(comm: any) {
-  const ecx = comm;                                     // 0x4654a4: mov ecx, [ebp+0x8]
-  ecx.runThreadLoop();                              // 0x4654a7..0x4654a9: mov eax, [ecx]; call [eax+0x18]
+  comm.runThreadLoop();                              // 0x4654a7..0x4654a9: mov eax, [ecx]; call [eax+0x18]
   crtEndThread();                                       // 0x4654ac: call sub_46cd58 (_endthread, noreturn)
   return;                                             // 0x4654b1..0x4654b2: pop ebp; ret (not reached)
   // eax not set: original returns caller's stale eax (_abi.json returns "none", noreturn)
@@ -473,10 +472,9 @@ export class CCUDPGameServerComm {
         // ax-only: ax = word s0; the upper 16 bits of eax are the caller's stale eax.
         return ax;                                        // 0x465ef8..0x465efb: ret 0x8
       }
-      const edx = ax;                                     // 0x465eeb: movsx edx, ax
       // UNVERIFIED: a negative index (ax < 0) makes the original write before +0x144 (into +0x140 and lower fields);
       // ported literally as an out-of-range Int32Array index.
-      this.retryTimeouts[edx] = ms;                       // 0x465eee..0x465ef1: mov eax, [ebp-4]; mov [eax+4*edx+0x144], ecx
+      this.retryTimeouts[ax] = ms;                       // 0x465eee..0x465ef1: mov eax, [ebp-4]; mov [eax+4*edx+0x144], ecx
       // eax = this (0x465eee) at the return; the ax-only return value is the low word of the pointer.
       // UNVERIFIED: the low 16 bits of a pointer cannot be represented; the object itself is returned instead.
       return this;                                       // 0x465ef8..0x465efb: ret 0x8
@@ -489,9 +487,8 @@ export class CCUDPGameServerComm {
     getRetryTimeout(index: any): any {
       const ax = (index << 16) >> 16;                        // 0x465f07: mov ax, word [ebp+0x8]
       if (ax < 2) {                                       // 0x465f0b..0x465f0f: cmp ax, 0x2; jge 0x465f24 (signed)
-        const ecx = ax;                                   // 0x465f11: movsx ecx, ax
         // UNVERIFIED: a negative index (ax < 0) makes the original read before +0x144; ported literally.
-        return this.retryTimeouts[ecx];                    // 0x465f14..0x465f21: mov eax, [ebp-4]; mov eax, [eax+4*ecx+0x144]; ret 4
+        return this.retryTimeouts[ax];                    // 0x465f14..0x465f21: mov eax, [ebp-4]; mov eax, [eax+4*ecx+0x144]; ret 4
       }
       return this.retryTimeouts[2];                        // 0x465f24..0x465f30: mov eax, [ebp-4]; mov eax, [eax+0x14c]; ret 4
     }
@@ -867,9 +864,8 @@ export class CCUDPGameServerComm {
           // 0x466085..0x466095: push dword [ebp-0x20]; mov ecx, ebx; call sub_45a8b5; push eax; call sub_465174; add esp, 8
           eax = isSequenceBefore(ebx.getSequence(), var_20.get());
           if ((eax & 0xffff) !== 0) {                     // 0x466098..0x46609b: test ax, ax; je 0x4660c7
-            const esi = var_8;                            // 0x46609d: mov esi, [ebp-0x8]
             for (;;) {
-              ebx = esi.navigate(5);                   // 0x4660a0..0x4660a9: push 5; mov ecx, esi; call sub_41f3c2; mov ebx, eax
+              ebx = var_8.navigate(5);                   // 0x4660a0..0x4660a9: push 5; mov ecx, esi; call sub_41f3c2; mov ebx, eax
               eax = ebx;
               if (ebx === 0) break;                       // 0x4660ab..0x4660ad: test ebx, ebx; je 0x4660c7
               // 0x4660af..0x4660bf: push dword [ebp-0x20]; mov ecx, ebx; call sub_45a8b5; push eax; call sub_465174; add esp, 8
@@ -898,7 +894,6 @@ export class CCUDPGameServerComm {
           eax = ebx;
           if (ebx !== 0) {                                // 0x46610b..0x46610d: test ebx, ebx; je 0x466151
             // 0x46610f: lea esi, [edi+0x138] (esi = &this->field_0x138)
-            const var_c = var_4;                          // 0x466115..0x466118: mov ecx, [ebp-4]; mov [ebp-0xc], ecx
             do {
               // 0x46611b..0x46612a: push dword [esi]; mov ecx, ebx; call sub_45a8b5; push eax; call sub_465186; add esp, 8
               eax = isSequenceSuccessor(ebx.getSequence(), this.receiveSequence);
@@ -908,7 +903,7 @@ export class CCUDPGameServerComm {
                 eax = Math.floor((this.receiveSequence >>> 0) / 0xffffffff);
                 this.receiveSequence = ((this.receiveSequence >>> 0) % 0xffffffff) | 0;
               }
-              ebx = var_c.navigate(5);                 // 0x466141..0x46614b: push 5; mov ecx, [ebp-0xc]; call sub_41f3c2; mov ebx, eax
+              ebx = var_4.navigate(5);                 // 0x466141..0x46614b: push 5; mov ecx, [ebp-0xc]; call sub_41f3c2; mov ebx, eax
               eax = ebx;
             } while (ebx !== 0);                          // 0x46614d..0x46614f: test ebx, ebx; jne 0x46611b
           }
@@ -927,13 +922,12 @@ export class CCUDPGameServerComm {
     /** Removes and returns the head of the receive list if its sequence is due, else 0. */
     popInOrderPacket(): any {
       const ecx = this.receiveQueue;                        // 0x46617c: lea ecx, [ebx+0x154]
-      const var_4 = ecx;                                  // 0x466182: mov [ebp-0x4], ecx
       const esi = ecx.navigate(4);                     // 0x46617a..0x46618a: push 4; call sub_41f3c2; mov esi, eax
       if (esi !== 0) {                                    // 0x46618c..0x46618e: test esi, esi; je 0x4661bb
         // 0x466190..0x4661a3: push dword [ebx+0x138]; mov ecx, esi; call sub_45a8b5; push eax; call sub_465160; add esp, 8
         const eax = isSequenceAtOrBefore(esi.getSequence(), this.receiveSequence);
         if ((eax & 0xffff) !== 0) {                       // 0x4661a6..0x4661a9: test ax, ax; je 0x4661bb
-          var_4.removeCurrent();                              // 0x4661ab..0x4661ae: mov ecx, [ebp-4]; call sub_41f670
+          ecx.removeCurrent();                              // 0x4661ab..0x4661ae: mov ecx, [ebp-4]; call sub_41f670
           return esi;                                     // 0x4661b3..0x4661ba: mov eax, esi; ret
         }
       }
@@ -954,12 +948,11 @@ export class CCUDPGameServerComm {
     /** Timestamps the outgoing queue head and moves it to the awaiting-ack list (+0x194). */
     moveSentToAwaitingAck(): any {
       const ecx = this.sendQueue;                        // 0x4661ea: lea ecx, [ebx+0x164]
-      const var_4 = ecx;                                  // 0x4661f0: mov [ebp-0x4], ecx
       const esi = ecx.navigate(4);                     // 0x4661e8..0x4661f8: push 4; call sub_41f3c2; mov esi, eax
       let eax: any = esi;
       if (esi !== 0) {                                    // 0x4661fa..0x4661fc: test esi, esi; je 0x46621b
         esi.stampSendTimes();                                  // 0x4661fe..0x466200: mov ecx, esi; call sub_45a0d0
-        var_4.removeCurrent();                                // 0x466205..0x466208: mov ecx, [ebp-4]; call sub_41f670
+        ecx.removeCurrent();                                // 0x466205..0x466208: mov ecx, [ebp-4]; call sub_41f670
         // 0x46620d..0x466216: push esi; push 8; lea ecx, [ebx+0x194]; call sub_41f3e0
         eax = this.awaitingAckList.insertItem(8, esi);
       }
@@ -972,18 +965,16 @@ export class CCUDPGameServerComm {
     /** Returns the first awaiting-ack packet older than 1500 ms (re-timestamped), else 0. */
     findPacketToResend(): any {
       const ecx = this.awaitingAckList;                      // 0x46622e..0x466231: mov ecx, [ebp-8]; add ecx, 0x194
-      const var_4 = ecx;                                  // 0x466237: mov [ebp-0x4], ecx
       let ebx: any = ecx.navigate(4);                       // 0x46622c..0x46623f: push 4; call sub_41f3c2; mov ebx, eax
       if (ebx === 0) {                                    // 0x466241..0x466243: test ebx, ebx; jne 0x46624d
         return 0;                                         // 0x466245..0x46624c: xor eax, eax; ret
       }
-      const esi = var_4;                                  // 0x46624d: mov esi, [ebp-0x4]
       for (;;) {
         const now = readTickCount();                         // 0x466250..0x466255: call sub_408b87; push eax
         const t = ebx.getLastSendTick();                        // 0x466256..0x466258: mov ecx, ebx; call sub_45a0f8
         const lim = (t + 0x5dc) | 0;                      // 0x46625d: lea ecx, [eax+0x5dc]
         if ((now | 0) > lim) break;                       // 0x466263..0x466266: pop eax; cmp eax, ecx; jg 0x466279 (signed)
-        ebx = esi.navigate(5);                         // 0x466268..0x466271: push 5; mov ecx, esi; call sub_41f3c2; mov ebx, eax
+        ebx = ecx.navigate(5);                         // 0x466268..0x466271: push 5; mov ecx, esi; call sub_41f3c2; mov ebx, eax
         if (ebx === 0) {                                  // 0x466273..0x466275: test ebx, ebx; jne 0x466250
           return 0;                                       // 0x466277: jmp 0x466245 (xor eax, eax; ret)
         }
@@ -998,17 +989,15 @@ export class CCUDPGameServerComm {
     /** Removes awaiting-ack packets whose sequence is <= the acknowledged sequence. */
     releaseAckedPackets(ackSequence: any): any {
       const ecx = this.awaitingAckList;                      // 0x4662a1..0x4662a4: mov ecx, [ebp-8]; add ecx, 0x194
-      const var_4 = ecx;                                  // 0x4662aa: mov [ebp-0x4], ecx
       let ebx: any = ecx.navigate(4);                       // 0x46629f..0x4662b2: push 4; call sub_41f3c2; mov ebx, eax
       let eax: any = ebx;
       if (ebx !== 0) {                                    // 0x4662b4..0x4662b6: test ebx, ebx; je 0x4662fd
         // 0x4662b8..0x4662c6: push edi; mov ecx, ebx; call sub_45a8b5; push eax; call sub_465160; add esp, 8
         eax = isSequenceAtOrBefore(ebx.getSequence(), ackSequence);
         if ((eax & 0xffff) !== 0) {                       // 0x4662c9..0x4662cc: test ax, ax; je 0x4662fd
-          const esi = var_4;                              // 0x4662ce: mov esi, [ebp-0x4]
           for (;;) {
-            esi.removeCurrent();                              // 0x4662d1..0x4662d3: mov ecx, esi; call sub_41f670
-            ebx = esi.navigate(4);                     // 0x4662d8..0x4662e1: push 4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
+            ecx.removeCurrent();                              // 0x4662d1..0x4662d3: mov ecx, esi; call sub_41f670
+            ebx = ecx.navigate(4);                     // 0x4662d8..0x4662e1: push 4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
             eax = ebx;
             if (ebx === 0) break;                         // 0x4662e3..0x4662e5: test ebx, ebx; je 0x4662fd
             // 0x4662e7..0x4662f5: push edi; mov ecx, ebx; call sub_45a8b5; push eax; call sub_465160; add esp, 8
@@ -1074,13 +1063,12 @@ export class CCUDPGameServerComm {
       const var_14 = this.receiveQueue;
       let ebx: any = var_14.navigate(4);                    // 0x465319: mov ebx, eax
       if (ebx !== 0) {                                    // 0x46531b..0x46531d: test ebx, ebx; je 0x465344
-        const edi = var_14;                               // 0x46531f: mov edi, [ebp-0x14]
         do {
-          edi.removeCurrent();                                // 0x465322..0x465324: mov ecx, edi; call sub_41f670
+          var_14.removeCurrent();                                // 0x465322..0x465324: mov ecx, edi; call sub_41f670
           if (ebx !== 0) {                                // 0x465329..0x46532b: test ebx, ebx; je 0x465335
             ebx.destroy(1);                      // 0x46532d..0x465333: push 1; mov ecx, ebx; mov edx, [ebx]; call [edx]
           }
-          ebx = edi.navigate(4);                       // 0x465335..0x46533e: push 4; mov ecx, edi; call sub_41f3c2; mov ebx, eax
+          ebx = var_14.navigate(4);                       // 0x465335..0x46533e: push 4; mov ecx, edi; call sub_41f3c2; mov ebx, eax
         } while (ebx !== 0);                              // 0x465340..0x465342: test ebx, ebx; jne 0x465322
       }
       // ---- queue +0x174
@@ -1088,13 +1076,12 @@ export class CCUDPGameServerComm {
       const var_10 = this.gamePacketInbox;
       ebx = var_10.navigate(4);                        // 0x465354: mov ebx, eax
       if (ebx !== 0) {                                    // 0x465356..0x465358: test ebx, ebx; je 0x46537f
-        const edi = var_10;                               // 0x46535a: mov edi, [ebp-0x10]
         do {
-          edi.removeCurrent();                                // 0x46535d..0x46535f: mov ecx, edi; call sub_41f670
+          var_10.removeCurrent();                                // 0x46535d..0x46535f: mov ecx, edi; call sub_41f670
           if (ebx !== 0) {                                // 0x465364..0x465366: test ebx, ebx; je 0x465370
             ebx.destroy(1);                      // 0x465368..0x46536e: push 1; mov ecx, ebx; mov edx, [ebx]; call [edx]
           }
-          ebx = edi.navigate(4);                       // 0x465370..0x465379: push 4; mov ecx, edi; call sub_41f3c2; mov ebx, eax
+          ebx = var_10.navigate(4);                       // 0x465370..0x465379: push 4; mov ecx, edi; call sub_41f3c2; mov ebx, eax
         } while (ebx !== 0);                              // 0x46537b..0x46537d: test ebx, ebx; jne 0x46535d
       }
       // ---- queue +0x184
@@ -1102,13 +1089,12 @@ export class CCUDPGameServerComm {
       const var_c = this.messagePacketInbox;
       ebx = var_c.navigate(4);                         // 0x46538f: mov ebx, eax
       if (ebx !== 0) {                                    // 0x465391..0x465393: test ebx, ebx; je 0x4653ba
-        const edi = var_c;                                // 0x465395: mov edi, [ebp-0xc]
         do {
-          edi.removeCurrent();                                // 0x465398..0x46539a: mov ecx, edi; call sub_41f670
+          var_c.removeCurrent();                                // 0x465398..0x46539a: mov ecx, edi; call sub_41f670
           if (ebx !== 0) {                                // 0x46539f..0x4653a1: test ebx, ebx; je 0x4653ab
             ebx.destroy(1);                      // 0x4653a3..0x4653a9: push 1; mov ecx, ebx; mov edx, [ebx]; call [edx]
           }
-          ebx = edi.navigate(4);                       // 0x4653ab..0x4653b4: push 4; mov ecx, edi; call sub_41f3c2; mov ebx, eax
+          ebx = var_c.navigate(4);                       // 0x4653ab..0x4653b4: push 4; mov ecx, edi; call sub_41f3c2; mov ebx, eax
         } while (ebx !== 0);                              // 0x4653b6..0x4653b8: test ebx, ebx; jne 0x465398
       }
       // ---- queue +0x164
@@ -1116,13 +1102,12 @@ export class CCUDPGameServerComm {
       const var_8 = this.sendQueue;
       ebx = var_8.navigate(4);                         // 0x4653ca: mov ebx, eax
       if (ebx !== 0) {                                    // 0x4653cc..0x4653ce: test ebx, ebx; je 0x4653f5
-        const edi = var_8;                                // 0x4653d0: mov edi, [ebp-0x8]
         do {
-          edi.removeCurrent();                                // 0x4653d3..0x4653d5: mov ecx, edi; call sub_41f670
+          var_8.removeCurrent();                                // 0x4653d3..0x4653d5: mov ecx, edi; call sub_41f670
           if (ebx !== 0) {                                // 0x4653da..0x4653dc: test ebx, ebx; je 0x4653e6
             ebx.destroy(1);                      // 0x4653de..0x4653e4: push 1; mov ecx, ebx; mov edx, [ebx]; call [edx]
           }
-          ebx = edi.navigate(4);                       // 0x4653e6..0x4653ef: push 4; mov ecx, edi; call sub_41f3c2; mov ebx, eax
+          ebx = var_8.navigate(4);                       // 0x4653e6..0x4653ef: push 4; mov ecx, edi; call sub_41f3c2; mov ebx, eax
         } while (ebx !== 0);                              // 0x4653f1..0x4653f3: test ebx, ebx; jne 0x4653d3
       }
       // ---- queue +0x194
@@ -1130,13 +1115,12 @@ export class CCUDPGameServerComm {
       const var_4 = this.awaitingAckList;
       ebx = var_4.navigate(4);                         // 0x465405: mov ebx, eax
       if (ebx !== 0) {                                    // 0x465407..0x465409: test ebx, ebx; jne 0x465477
-        const edi = var_4;                                // 0x465477: mov edi, [ebp-0x4]
         do {
-          edi.removeCurrent();                                // 0x46547a..0x46547c: mov ecx, edi; call sub_41f670
+          var_4.removeCurrent();                                // 0x46547a..0x46547c: mov ecx, edi; call sub_41f670
           if (ebx !== 0) {                                // 0x465481..0x465483: test ebx, ebx; je 0x46548d
             ebx.destroy(1);                      // 0x465485..0x46548b: push 1; mov ecx, ebx; mov edx, [ebx]; call [edx]
           }
-          ebx = edi.navigate(4);                       // 0x46548d..0x465496: push 4; mov ecx, edi; call sub_41f3c2; mov ebx, eax
+          ebx = var_4.navigate(4);                       // 0x46548d..0x465496: push 4; mov ecx, edi; call sub_41f3c2; mov ebx, eax
         } while (ebx !== 0);                              // 0x465498..0x46549a: test ebx, ebx; jne 0x46547a
         // 0x46549c: jmp 0x46540b
       }

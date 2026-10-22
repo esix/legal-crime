@@ -590,19 +590,17 @@ export class CCharacter extends CMobileObject {
       const var_74 = lo16s(this.getVisionRadius());
       // 0x42abd3..0x42abdd: mov cx, word [edi+0x2c] (x); [ebp-0x28] = ecx; movsx ecx, cx; movsx edx, ax
       const x_0 = lo16s(this.mobileCellPos);
-      const edx = var_74;
-      const ecx_0 = (x_0 + edx) | 0;        // 0x42abe0: add ecx, edx
+      const ecx_0 = (x_0 + var_74) | 0;        // 0x42abe0: add ecx, edx
       // 0x42abe2..0x42abe7: ebx = [ebp-0x28]; sub ebx, eax; mov word [ebp-0x90], bx
       let var_90: any = ((x_0 - var_74) << 16) >> 16;
       // 0x42abee..0x42abf3: movsx ebx, bx; cmp ecx, ebx; jl 0x42ae9e (signed)
       if (!(ecx_0 < var_90)) {
         // 0x42abf9..0x42ac05: [ebp-0x38] = &edi+0x2e; [ebp-0x34] = edx; [ebp-0x30] = &edi+0x2c
-        const var_34 = edx;
         do {
           // ---- 0x42ac08 ---- outer loop (column x)
           // 0x42ac08..0x42ac0e: mov ax, word [[ebp-0x38]] (y); [ebp-0x20] = eax
           const y_1 = hi16s(this.mobileCellPos);
-          const eax_1 = (y_1 + var_34) | 0; // 0x42ac11..0x42ac12: cwde; add eax, [ebp-0x34]
+          const eax_1 = (y_1 + var_74) | 0; // 0x42ac11..0x42ac12: cwde; add eax, [ebp-0x34]
           // 0x42ac15..0x42ac1b: ecx = [ebp-0x20]; sub ecx, dword [ebp-0x74]; mov word [ebp-0x8e], cx
           let var_8e: any = ((y_1 - var_74) << 16) >> 16;
           // 0x42ac22..0x42ac27: movsx ecx, cx; cmp eax, ecx; jl 0x42ae7f (signed)
@@ -610,7 +608,6 @@ export class CCharacter extends CMobileObject {
             // 0x42ac2d..0x42ac5c: [ebp-0x54] = &+0x2c; [ebp-0x50] = &+0x2e; eax = movsx word [ebp-0x74];
             // [ebp-0x4c] = 2*eax+1; [ebp-0x48] = &+0xe4; [ebp-0x44] = &+0x8; [ebp-0x40] = &+0x14; [ebp-0x3c] = eax
             const var_4c = (2 * var_74 + 1) | 0;
-            const var_3c = var_74;
             do {
               // ---- 0x42ac5f ---- inner loop (row y)
               L_ae60: {
@@ -759,13 +756,13 @@ export class CCharacter extends CMobileObject {
               var_8e = ((var_8e + 1) << 16) >> 16; // 0x42ae60: inc word [ebp-0x8e]
               // 0x42ae67..0x42ae79: eax = movsx word [[ebp-0x50]] (y); add eax, [ebp-0x3c]; movsx ecx, word [ebp-0x8e];
               // cmp eax, ecx; jge 0x42ac5f (signed)
-            } while (((hi16s(this.mobileCellPos) + var_3c) | 0) >= var_8e);
+            } while (((hi16s(this.mobileCellPos) + var_74) | 0) >= var_8e);
           }
           // ---- 0x42ae7f ----
           var_90 = ((var_90 + 1) << 16) >> 16; // 0x42ae7f: inc word [ebp-0x90]
           // 0x42ae86..0x42ae98: eax = movsx word [[ebp-0x30]] (x); add eax, [ebp-0x34]; movsx ecx, word [ebp-0x90];
           // cmp eax, ecx; jge 0x42ac08 (signed)
-        } while (((lo16s(this.mobileCellPos) + var_34) | 0) >= var_90);
+        } while (((lo16s(this.mobileCellPos) + var_74) | 0) >= var_90);
       }
       // ---- 0x42ae9e ----
       // 0x42ae9e..0x42aea6: fld dword [ebp-0x80]; fcomp dword [ebp-0x7c]; fnstsw ax; sahf
@@ -1164,11 +1161,10 @@ export class CCharacter extends CMobileObject {
       let si: any = 0;                             // 0x42b581: xor esi, esi
       let ebx: any = 0;                            // ebx: remainder (direction index), set in the loop
       let found: any = false;                      // true: jump to 0x42b6c4
-      const var_20 = var_3c;                  // 0x42b583..0x42b586: movsx ecx, ax; mov [ebp-0x20], ecx
       // 0x42b589..0x42b5a1: [ebp-0x1c] = this+0x2c, [ebp-0x18] = this+0x2e, [ebp-0x14] = this+8 (local pointers)
       do {
         const cx_x = lo16s(this.mobileCellPos);   // 0x42b5a4..0x42b5a7: ecx = [ebp-0x1c]; mov cx, word [ecx] (G1 x)
-        eax = (si + var_20) | 0;              // 0x42b5aa..0x42b5ad: movsx eax, si; add eax, [ebp-0x20]
+        eax = (si + var_3c) | 0;              // 0x42b5aa..0x42b5ad: movsx eax, si; add eax, [ebp-0x20]
         // 0x42b5b0: mov edi, 4 (edi = 4 also serves as the loop bound below)
         ebx = (eax % 4) | 0;                  // 0x42b5b5..0x42b5b8: cdq; idiv edi; mov ebx, edx (signed remainder)
         const k = (ebx << 16) >> 16;          // 0x42b5ba..0x42b5bc: mov edx, ebx; movsx edx, dx
@@ -1203,11 +1199,10 @@ export class CCharacter extends CMobileObject {
       } while (ult(si, 4));                   // 0x42b62b..0x42b62e: cmp si, di (di = 4); jb 0x42b5a4 (unsigned)
       if (!found) {
         si = 0;                               // 0x42b634: xor esi, esi
-        const var_10 = var_3c;                // 0x42b636..0x42b63a: movsx eax, word [ebp-0x3c]; mov [ebp-0x10], eax
         // 0x42b63d..0x42b655: [ebp-0xc] = this+0x2c, [ebp-8] = this+0x2e, [ebp-4] = this+8 (local pointers)
         do {
           const cx_x = lo16s(this.mobileCellPos);   // 0x42b658..0x42b65b: ecx = [ebp-0xc]; mov cx, word [ecx]
-          eax = (si + var_10) | 0;            // 0x42b65e..0x42b661: movsx eax, si; add eax, [ebp-0x10]
+          eax = (si + var_3c) | 0;            // 0x42b65e..0x42b661: movsx eax, si; add eax, [ebp-0x10]
           ebx = (eax % 4) | 0;                // 0x42b664..0x42b66c: mov edi, 4; cdq; idiv edi; mov ebx, edx
           const k = (ebx << 16) >> 16;        // 0x42b66e..0x42b670: mov edx, ebx; movsx edx, dx
           // 0x42b673..0x42b677: add ecx, dword [ebp+2*edx-0x30]; mov word [ebp-0x28], cx (low word only, X1)
@@ -1754,12 +1749,11 @@ export class CCharacter extends CMobileObject {
       if (eax === 0) {                        // 0x42c0d7..0x42c0d9: test eax, eax; je 0x42c16b
         return eax;                           // 0x42c16b..0x42c16f: ret 4
       }
-      const ebx = di;                         // 0x42c0df: movsx ebx, di
-      if (ugt(ebx, 0xc)) {                    // 0x42c0e2..0x42c0e5: cmp ebx, 0xc; ja 0x42c16b (unsigned)
+      if (ugt(di, 0xc)) {                    // 0x42c0e2..0x42c0e5: cmp ebx, 0xc; ja 0x42c16b (unsigned)
         return eax;
       }
       // 0x42c0eb: jmp dword [4*ebx + 0x484648]
-      const tgt = ro_u32(0x484648 + 4 * ebx);
+      const tgt = ro_u32(0x484648 + 4 * di);
       switch (tgt) {
         case 0x42c0f2:                        // ---- 0x42c0f2 (fragment sub_42c0f2), table entry 3 ----
         case 0x42c11b:                        // ---- 0x42c11b (fragment sub_42c11b), table entry 10 ----

@@ -197,13 +197,12 @@ export class CCDAudio {
       if (ecx === edi) {              // 0x460a75: cmp ecx, edi; je 0x460a8a
         return;                       // eax not set: original returns caller's stale eax
       }
-      const ebx = edi;                // 0x460a79: mov ebx, edi
-      this.musicLevel = ebx | 0;        // 0x460a7b: mov [esi+0x8], ebx
-      if ((ebx >>> 0) > 0xe) {        // 0x460a7e: cmp ebx, 0xe; ja 0x460a8a (unsigned)
+      this.musicLevel = edi | 0;        // 0x460a7b: mov [esi+0x8], ebx
+      if ((edi >>> 0) > 0xe) {        // 0x460a7e: cmp ebx, 0xe; ja 0x460a8a (unsigned)
         return;                       // eax not set: original returns caller's stale eax
       }
       // 0x460a83: jmp dword [4*ebx + 0x48e77c] — jump table read from the image
-      switch (ro_u32(0x48e77c + ebx * 4)) {
+      switch (ro_u32(0x48e77c + edi * 4)) {
         case 0x460a8a:                // every one of the 15 entries at 0x48e77c..0x48e7b4 is 0x460a8a (exit)
           return;                     // eax not set: original returns caller's stale eax
         default:

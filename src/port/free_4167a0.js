@@ -111,19 +111,18 @@ export function getGameRecordAddress(gameRecord) {
 // the first NUL or '\n', writes a terminating NUL and returns the number of characters copied.
 /** Copies src up to the first NUL or newline into dest, NUL-terminates, returns length. */
 export function copyTextLineAlt(dest, src) {
-    const esi = src;                                          // 0x419216: mov esi, [ebp+0xc]
     let edi = 0;                                             // 0x419219: xor edi, edi
-    let cl = cbyte(esi, 0);                                  // 0x41921b: mov cl, byte [esi]
+    let cl = cbyte(src, 0);                                  // 0x41921b: mov cl, byte [esi]
     // 0x41921d: test cl,cl; je 0x419226; 0x419221: cmp cl,0xa; jne 0x419234
     if (cl !== 0 && cl !== 0xa) {
         let ebx = 0;                                         // 0x419234: mov ebx, esi (ebx kept as offset from esi)
         for (;;) {
-            cl = cbyte(esi, ebx);                            // 0x419236: mov cl, byte [ebx]
+            cl = cbyte(src, ebx);                            // 0x419236: mov cl, byte [ebx]
             const edx = ebx;                                 // 0x419238..0x41923a: mov edx, ebx; sub edx, esi
             dest[edx] = cl;                                    // 0x41923c..0x41923f: mov eax,[ebp+8]; mov byte [edx+eax], cl
             ebx = (ebx + 1) | 0;                             // 0x419242: inc ebx
             edi = (edi + 1) | 0;                             // 0x419243: inc edi
-            cl = cbyte(esi, ebx);                            // 0x419244: mov cl, byte [ebx]
+            cl = cbyte(src, ebx);                            // 0x419244: mov cl, byte [ebx]
             if (cl === 0) break;                             // 0x419246: test cl,cl; je 0x419226
             if (cl === 0xa) break;                           // 0x41924a: cmp cl,0xa; jne 0x419236; 0x41924f: jmp 0x419226
         }
@@ -188,31 +187,30 @@ export function shutdownAppWindow(hwnd) {
 // [0x401f6c] SetBkMode, [0x401f70] SelectObject, [0x401f74] GetTextExtentPoint32A.
 /** Draws text clipped to a width with a drop shadow, alignment and colour by index. */
 export function drawShadowedTextAligned(hdc, text, x, y, maxWidth, fontIndex, colorIndex) {
-    const edi = hdc;                                          // 0x41a651: mov edi, [ebp+0x8]
     let ebx = maxWidth;                                            // 0x41a654: mov ebx, [ebp+0x18]
-    if (edi === 0) {                                         // 0x41a657: test edi,edi; je 0x41a775
+    if (hdc === 0) {                                         // 0x41a657: test edi,edi; je 0x41a775
         return; // eax not set: original returns caller's stale eax
     }
-    const var_18 = SetTextColor(edi, 0x2101010);             // 0x41a65f..0x41a66b: push 0x2101010; push edi; call [0x401f64]
+    const var_18 = SetTextColor(hdc, 0x2101010);             // 0x41a65f..0x41a66b: push 0x2101010; push edi; call [0x401f64]
     let var_14;
     if (fontIndex >= 0x64) {                                        // 0x41a66e: cmp [ebp+0x1c],0x64; jge 0x41a77e (signed)
         const ecx = 0xc8;                                    // 0x41a77e: mov ecx, 0xc8
         if (fontIndex < ecx) {                                      // 0x41a783: cmp [ebp+0x1c],ecx; jl 0x41a79c (signed)
             fontIndex = (fontIndex + -0x64) | 0;                           // 0x41a79c: add dword [ebp+0x1c], -0x64
-            var_14 = SetTextAlign(edi, 6);                   // 0x41a7a0..0x41a7a9: push 6 (TA_CENTER); push edi; call [0x401f68]
+            var_14 = SetTextAlign(hdc, 6);                   // 0x41a7a0..0x41a7a9: push 6 (TA_CENTER); push edi; call [0x401f68]
             // 0x41a7ac: jmp 0x41a684
         } else {
             fontIndex = (fontIndex - ecx) | 0;                             // 0x41a788: sub dword [ebp+0x1c], ecx
-            var_14 = SetTextAlign(edi, 2);                   // 0x41a78b..0x41a794: push 2 (TA_RIGHT); push edi; call [0x401f68]
+            var_14 = SetTextAlign(hdc, 2);                   // 0x41a78b..0x41a794: push 2 (TA_RIGHT); push edi; call [0x401f68]
             // 0x41a797: jmp 0x41a684
         }
     } else {
-        var_14 = SetTextAlign(edi, 0);                       // 0x41a678..0x41a681: push 0; push edi; call [0x401f68]
+        var_14 = SetTextAlign(hdc, 0);                       // 0x41a678..0x41a681: push 0; push edi; call [0x401f68]
     }
-    const var_10 = SetBkMode(edi, 1);                        // 0x41a684..0x41a68d: push 1; push edi; call [0x401f6c]
+    const var_10 = SetBkMode(hdc, 1);                        // 0x41a684..0x41a68d: push 1; push edi; call [0x401f6c]
     // 0x41a690..0x41a699: push [ebp+0x1c]; mov ecx,[0x477994]; call 0x41ab73 (ret 4)
     let eax = G.data_477994.getFont(fontIndex);
-    const var_c = SelectObject(edi, eax);                    // 0x41a69e..0x41a6a6: push eax; push edi; call [0x401f70]
+    const var_c = SelectObject(hdc, eax);                    // 0x41a69e..0x41a6a6: push eax; push edi; call [0x401f70]
     // 0x41a6a9..0x41a6ac: push [ebp+0xc]; call 0x469274 (strlen; arg popped @0x41a6ba)
     eax = strlen(text);
     let esi = (eax + 1) | 0;                                 // 0x41a6b1: lea esi, [eax+0x1]
@@ -225,42 +223,42 @@ export function drawShadowedTextAligned(hdc, text, x, y, maxWidth, fontIndex, co
         do {
             esi = (esi - 1) | 0;                             // 0x41a7b1: dec esi
             // 0x41a7b2..0x41a7bb: lea ecx,[ebp-0x8]; push ecx; push esi; push [ebp+0xc]; push edi; call [0x401f74]
-            GetTextExtentPoint32A(edi, text, esi, psizl);
+            GetTextExtentPoint32A(hdc, text, esi, psizl);
             ecx = psizl.field_0x0;                           // 0x41a7c1: mov ecx, [ebp-0x8]
             if (ecx <= ebx) break;                           // 0x41a7c4: cmp ecx,ebx; jle 0x41a6ca (signed)
         } while (esi > 1);                                   // 0x41a7cc: cmp esi,0x1; jg 0x41a7b1 (signed); 0x41a7d1: jmp 0x41a6ca
     }
     if (colorIndex !== 5) {                                          // 0x41a6ca: cmp dword [ebp+0x20], 0x5; je 0x41a6e9
         // 0x41a6d0..0x41a6e3: push esi; push [ebp+0xc]; push [ebp+0x14]+2; push [ebp+0x10]+2; push edi; call [0x401f60]
-        TextOutA(edi, (x + 2) | 0, (y + 2) | 0, text, esi);
+        TextOutA(hdc, (x + 2) | 0, (y + 2) | 0, text, esi);
     }
     ebx = colorIndex;                                                // 0x41a6e9: mov ebx, [ebp+0x20]
     // 0x41a6ec: cmp ebx,0x5; ja 0x41a730 (unsigned); 0x41a6f1: jmp dword ptr [4*ebx + 0x478c78]
     // Jump table 0x478c78 (image dwords): [0x41a6f8, 0x41a706, 0x41a730, 0x41a714, 0x41a722, 0x41a722].
     switch (ebx) {
         case 0:                                              // → 0x41a6f8
-            SetTextColor(edi, 0x200ff00);                    // 0x41a6f8..0x41a6fe: push 0x200ff00; push edi; call [0x401f64]
+            SetTextColor(hdc, 0x200ff00);                    // 0x41a6f8..0x41a6fe: push 0x200ff00; push edi; call [0x401f64]
             break;                                           // 0x41a704: jmp 0x41a73c
         case 1:                                              // → 0x41a706
-            SetTextColor(edi, 0x20000ff);                    // 0x41a706..0x41a70c: push 0x20000ff; push edi; call [0x401f64]
+            SetTextColor(hdc, 0x20000ff);                    // 0x41a706..0x41a70c: push 0x20000ff; push edi; call [0x401f64]
             break;                                           // 0x41a712: jmp 0x41a73c
         case 3:                                              // → 0x41a714
-            SetTextColor(edi, 0x2ff0000);                    // 0x41a714..0x41a71a: push 0x2ff0000; push edi; call [0x401f64]
+            SetTextColor(hdc, 0x2ff0000);                    // 0x41a714..0x41a71a: push 0x2ff0000; push edi; call [0x401f64]
             break;                                           // 0x41a720: jmp 0x41a73c
         case 4:                                              // → 0x41a722
         case 5:                                              // → 0x41a722
-            SetTextColor(edi, 0x2184252);                    // 0x41a722..0x41a728: push 0x2184252; push edi; call [0x401f64]
+            SetTextColor(hdc, 0x2184252);                    // 0x41a722..0x41a728: push 0x2184252; push edi; call [0x401f64]
             break;                                           // 0x41a72e: jmp 0x41a73c
         default:                                             // table entry 2 and every ebx >u 5 → 0x41a730
-            SetTextColor(edi, 0x200ffff);                    // 0x41a730..0x41a736: push 0x200ffff; push edi; call [0x401f64]
+            SetTextColor(hdc, 0x200ffff);                    // 0x41a730..0x41a736: push 0x200ffff; push edi; call [0x401f64]
             break;
     }
     // 0x41a73c..0x41a747: push esi; push [ebp+0xc]; push [ebp+0x14]; push [ebp+0x10]; push edi; call [0x401f60]
-    TextOutA(edi, x, y, text, esi);
-    SetTextColor(edi, var_18);                               // 0x41a74d..0x41a751: push [ebp-0x18]; push edi; call [0x401f64]
-    SetTextAlign(edi, var_14);                               // 0x41a757..0x41a75b: push [ebp-0x14]; push edi; call [0x401f68]
-    SetBkMode(edi, var_10);                                  // 0x41a761..0x41a765: push [ebp-0x10]; push edi; call [0x401f6c]
-    SelectObject(edi, var_c);                                // 0x41a76b..0x41a76f: push [ebp-0xc]; push edi; call [0x401f70]
+    TextOutA(hdc, x, y, text, esi);
+    SetTextColor(hdc, var_18);                               // 0x41a74d..0x41a751: push [ebp-0x18]; push edi; call [0x401f64]
+    SetTextAlign(hdc, var_14);                               // 0x41a757..0x41a75b: push [ebp-0x14]; push edi; call [0x401f68]
+    SetBkMode(hdc, var_10);                                  // 0x41a761..0x41a765: push [ebp-0x10]; push edi; call [0x401f6c]
+    SelectObject(hdc, var_c);                                // 0x41a76b..0x41a76f: push [ebp-0xc]; push edi; call [0x401f70]
     // 0x41a775..0x41a77b: ret 0x1c
     return; // eax not set: original returns caller's stale eax (_abi.json returns "none"; eax = SelectObject result here)
 }

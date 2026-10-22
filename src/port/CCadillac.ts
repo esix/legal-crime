@@ -161,12 +161,11 @@ export class CCadillac extends CCharacter {
       if (eax === 0) {                        // 0x42f0f7..0x42f0f9: test eax, eax; je 0x42f131
         return eax;                           // 0x42f131..0x42f135: ret 4
       }
-      const ebx = di;                         // 0x42f0fb: movsx ebx, di
-      if (ugt(ebx, 0x9)) {                    // 0x42f0fe..0x42f101: cmp ebx, 9; ja 0x42f131 (unsigned)
+      if (ugt(di, 0x9)) {                    // 0x42f0fe..0x42f101: cmp ebx, 9; ja 0x42f131 (unsigned)
         return eax;
       }
       // 0x42f103: jmp dword [4*ebx + 0x4852d8]
-      const tgt = ro_u32(0x4852d8 + 4 * ebx);
+      const tgt = ro_u32(0x4852d8 + 4 * di);
       switch (tgt) {
         case 0x42f10a: {                      // ---- 0x42f10a (fragment sub_42f10a), table entry 9 ----
           // 0x42f10a..0x42f111: push 0x28; call sub_46a378 (operator new); add esp, 4; 0x42f114: mov ebx, eax

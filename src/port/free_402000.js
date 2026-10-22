@@ -121,23 +121,22 @@ export function returnConst18() {
 // s0 is a byte view starting at the pointed-to byte (e.g. field_0xc.subarray(cursor), §12b).
 /** Returns leading-space count plus the length of the next space-delimited token. */
 export function measureNextToken(text) {
-    const esi = text;                          // 0x404fdd: mov esi, [ebp+8]
     let ebx = 0;                             // 0x404fe0: xor ebx, ebx
-    if (esi[0] === 0x20) {                   // 0x404fe2..0x404fe5: cmp byte [esi], 0x20; jne 0x404ff0
+    if (text[0] === 0x20) {                   // 0x404fe2..0x404fe5: cmp byte [esi], 0x20; jne 0x404ff0
         let ecx = 0;                         // 0x404fe7: mov ecx, esi
         do {
             ecx = ecx + 1;                   // 0x404fe9: inc ecx
             ebx = (ebx + 1) | 0;             // 0x404fea: inc ebx
-        } while (esi[ecx] === 0x20);         // 0x404feb..0x404fee: cmp byte [ecx], 0x20; je 0x404fe9
+        } while (text[ecx] === 0x20);         // 0x404feb..0x404fee: cmp byte [ecx], 0x20; je 0x404fe9
     }
-    const cl = esi[ebx];                     // 0x404ff0: mov cl, [esi+ebx]
+    const cl = text[ebx];                     // 0x404ff0: mov cl, [esi+ebx]
     if (cl !== 0 && cl !== 0x20) {           // 0x404ff3..0x404ffa: test cl,cl; je; cmp cl,0x20; je → 0x40500c
         let edx = ebx;                       // 0x404ffc..0x404ffe: mov edx, ebx; add edx, esi
         let al;
         do {
             edx = edx + 1;                   // 0x405000: inc edx
             ebx = (ebx + 1) | 0;             // 0x405001: inc ebx
-            al = esi[edx];                   // 0x405002: mov al, [edx]
+            al = text[edx];                   // 0x405002: mov al, [edx]
         } while (al !== 0 && al !== 0x20);   // 0x405004..0x40500a: test al,al; je 0x40500c; cmp al,0x20; jne 0x405000
     }
     return ebx;                              // 0x40500c: mov eax, ebx
@@ -206,17 +205,15 @@ export function setTextLogFileName(textLog, fileName) {
 // UNVERIFIED: owning class unknown (no references to 0x405381); see sub_4052b5.
 /** Opens the text log file for shared append, retrying every 50 ms until it succeeds. */
 export function openTextLogAppend(textLog) {
-    const edi = textLog;                        // 0x405388: mov edi, ecx
-    const name = edi.field_0x8;              // 0x405391/0x405395: [ebp-4] = edi+0x8
+    const name = textLog.field_0x8;              // 0x405391/0x405395: [ebp-4] = edi+0x8
     // 0x40538a..0x405398: push 0x10; push 0x476543 ("at"); push edi+0x8; call sub_46b1ec (_fsopen)
     let eax = fsopen(name, 0x476543, 0x10);
-    edi.field_0x4 = eax;                     // 0x4053a0: mov [edi+0x4], eax
+    textLog.field_0x4 = eax;                     // 0x4053a0: mov [edi+0x4], eax
     if (!eax) {                              // 0x4053a3..0x4053a5: test eax,eax; jne 0x4053cd
-        const ebx = name;                    // 0x4053a7: mov ebx, [ebp-4]
         do {
             sleepMs(0x32);                // 0x4053ad..0x4053b4: push 0x32; call sub_408a60; add esp,4
-            eax = fsopen(ebx, 0x476543, 0x10); // 0x4053b7..0x4053c4: push 0x10; push "at"; push ebx; call _fsopen
-            edi.field_0x4 = eax;             // 0x4053c7: mov [esi], eax (esi = edi+0x4)
+            eax = fsopen(name, 0x476543, 0x10); // 0x4053b7..0x4053c4: push 0x10; push "at"; push ebx; call _fsopen
+            textLog.field_0x4 = eax;             // 0x4053c7: mov [esi], eax (esi = edi+0x4)
         } while (!eax);                      // 0x4053c9..0x4053cb: test eax,eax; je 0x4053ad
     }
     return eax;                              // 0x4053cd..0x4053d3: eax = last _fsopen result
@@ -290,13 +287,12 @@ export function ddReloadBitmap(surface, bitmapName) {
 // StretchBlt the bitmap onto the surface (DDCopyBitmap). Returns the HRESULT of s0->vt[0x44] (GetDC) or E_FAIL.
 /** StretchBlts a GDI bitmap onto a DirectDraw surface; returns an HRESULT. */
 export function ddCopyBitmap(surface, bitmap, srcX, srcY, srcWidth, srcHeight) {
-    const esi = surface;                          // 0x40793e: mov esi, [ebp+8]
     let ebx = srcWidth;                            // 0x407941: mov ebx, [ebp+0x18]
     let edi = srcHeight;                            // 0x407944: mov edi, [ebp+0x1c]
-    if (bitmap === 0 || !esi) {                  // 0x407947..0x40794f: cmp [ebp+0xc],0; je; test esi,esi; jne 0x40795d
+    if (bitmap === 0 || !surface) {                  // 0x407947..0x40794f: cmp [ebp+0xc],0; je; test esi,esi; jne 0x40795d
         return 0x80004005 | 0;               // 0x407951: mov eax, 0x80004005
     }
-    esi.restore();                   // 0x40795d..0x407960: push esi; call [[esi]+0x6c] (Restore)
+    surface.restore();                   // 0x40795d..0x407960: push esi; call [[esi]+0x6c] (Restore)
     const hdcImage = CreateCompatibleDC(0);  // 0x407963..0x407965: push 0; call [0x401f38]; [ebp-0x90] = eax
     if (!hdcImage) {                         // 0x40796b..0x407973: test eax,eax; jne 0x407980
         OutputDebugStringA(0x4768a1);        // 0x407975..0x40797a: push 0x4768a1; call [0x401f10]
@@ -325,16 +321,16 @@ export function ddCopyBitmap(surface, bitmap, srcX, srcY, srcWidth, srcHeight) {
     const ddsd = zeroInit({}, 'W32_DDSURFACEDESC'); // §12d
     ddsd.field_0x0 = 0x6c;                   // 0x4079be: [ebp-0x70] = 0x6c (dwSize)
     ddsd.field_0x4 = 6;                      // 0x4079c5: [ebp-0x6c] = 6 (dwFlags)
-    esi.getSurfaceDesc(ddsd);             // 0x4079cc..0x4079d3: push &ddsd; push esi; call [[esi]+0x58] (GetSurfaceDesc)
+    surface.getSurfaceDesc(ddsd);             // 0x4079cc..0x4079d3: push &ddsd; push esi; call [[esi]+0x58] (GetSurfaceDesc)
     // [ebp-0x8c]: stack-uninitialised in the original, but read (0x407a07, 0x407a13) only when GetDC returned
     // DD_OK (0x4079e3 test eax,eax; 0x4079e8 jne 0x407a1f), which stores the HDC through it.
     const hdc = localRef(0);
-    const var_4 = esi.getDC(hdc); // 0x4079d6..0x4079e0: push &hdc; push esi; call [[esi]+0x44] (GetDC)
+    const var_4 = surface.getDC(hdc); // 0x4079d6..0x4079e0: push &hdc; push esi; call [[esi]+0x44] (GetDC)
     if (var_4 === 0) {                       // 0x4079e3..0x4079e8: test eax,eax; mov [ebp-4],eax; jne 0x407a1f
         // 0x4079ea..0x407a0d: push 0xcc0020 (SRCCOPY); push edi; push ebx; push [ebp+0x14]; push [ebp+0x10];
         // push [ebp-0x90]; push [ebp-0x68] (dwHeight); push [ebp-0x64] (dwWidth); push 0; push 0; push hdc
         StretchBlt(hdc.get(), 0, 0, ddsd.field_0xc, ddsd.field_0x8, hdcImage, srcX, srcY, ebx, edi, 0xcc0020);
-        esi.releaseDC(hdc.get());    // 0x407a13..0x407a1c: push [ebp-0x8c]; push esi; call [[esi]+0x68] (ReleaseDC)
+        surface.releaseDC(hdc.get());    // 0x407a13..0x407a1c: push [ebp-0x8c]; push esi; call [[esi]+0x68] (ReleaseDC)
     }
     DeleteDC(hdcImage);                      // 0x407a1f..0x407a25: push [ebp-0x90]; call [0x401f44]
     return var_4;                            // 0x407a2b: mov eax, [ebp-4]
@@ -457,17 +453,16 @@ export function ddLoadPalette(directDraw, bitmapName) {
 // Returns the surface's physical value of colour s1 read from pixel (0,0) (DDColorMatch), or -1 if Lock fails.
 /** Returns the surface's physical pixel value for an RGB colour, or -1 on failure. */
 export function ddColorMatch(surface, rgbColor) {
-    const ebx = surface;                          // 0x407c29: mov ebx, [ebp+8]
     let edi = -1;                            // 0x407c2c: mov edi, 0xffffffff
     // [ebp-0x70]: stack-uninitialised in the original, but every read (0x407c4a, 0x407c5d, 0x407c66, 0x407ccc,
     // 0x407cd5) follows a GetDC that returned DD_OK (jne at 0x407c44 / 0x407cc3), which stores the HDC through it.
     const hdc = localRef(0);
     let rgbT = 0;                            // [ebp-0x74]; UNVERIFIED: stack garbage in original if the first GetDC fails
     if ((rgbColor | 0) !== edi) {                  // 0x407c31..0x407c36: mov ecx,[ebp+0xc]; cmp ecx,edi; je 0x407c6f
-        if (ebx.getDC(hdc) === 0) { // 0x407c38..0x407c44: push &hdc; push ebx; call [[ebx]+0x44] (GetDC); jne
+        if (surface.getDC(hdc) === 0) { // 0x407c38..0x407c44: push &hdc; push ebx; call [[ebx]+0x44] (GetDC); jne
             rgbT = GetPixel(hdc.get(), 0, 0); // 0x407c46..0x407c53: push 0; push 0; push hdc; call [0x401f4c]; [ebp-0x74]=eax
             SetPixel(hdc.get(), 0, 0, rgbColor);   // 0x407c56..0x407c60: push [ebp+0xc]; push 0; push 0; push hdc; call [0x401f48]
-            ebx.releaseDC(hdc.get()); // 0x407c66..0x407c6c: push hdc; push ebx; call [[ebx]+0x68] (ReleaseDC)
+            surface.releaseDC(hdc.get()); // 0x407c66..0x407c6c: push hdc; push ebx; call [[ebx]+0x68] (ReleaseDC)
         }
     }
     // DDSURFACEDESC at [ebp-0x6c]: +0x24 lpSurface ([ebp-0x48]), +0x54 = ddpfPixelFormat (+0x48) .dwRGBBitCount (+0xc)
@@ -478,7 +473,7 @@ export function ddColorMatch(surface, rgbColor) {
     let esi;
     do {
         // 0x407c76..0x407c83: push 0; push 0; push &ddsd; push 0; push ebx; call [[ebx]+0x64] (Lock)
-        esi = ebx.lock(0, ddsd, 0, 0);
+        esi = surface.lock(0, ddsd, 0, 0);
     } while ((esi | 0) === (0x8876021c | 0)); // 0x407c86..0x407c8e: cmp esi, 0x8876021c (DDERR_WASSTILLDRAWING); je
     if (esi === 0) {                         // 0x407c90..0x407c92: test esi,esi; jne 0x407cb1
         // 0x407c94..0x407c97: mov ecx, [ebp-0x48]; mov edi, [ecx]
@@ -486,12 +481,12 @@ export function ddColorMatch(surface, rgbColor) {
         edi = rd32(ddsd.field_0x24, 0);
         const edx = ((1 << ddsd.field_0x48.field_0xc) - 1) | 0; // 0x407c99..0x407ca3: mov edx,1; mov ecx,[ebp-0x18]; shl edx,cl; dec edx
         edi = edi & edx;                     // 0x407ca4: and edi, edx
-        ebx.unlock(0);            // 0x407ca6..0x407cab: push 0; push ebx; call [[ebx]+0x80] (Unlock)
+        surface.unlock(0);            // 0x407ca6..0x407cab: push 0; push ebx; call [[ebx]+0x80] (Unlock)
     }
     if ((rgbColor | 0) !== -1) {                   // 0x407cb1..0x407cb5: cmp [ebp+0xc],-1; je 0x407cde
-        if (ebx.getDC(hdc) === 0) { // 0x407cb7..0x407cc3: push &hdc; push ebx; call [[ebx]+0x44]; jne
+        if (surface.getDC(hdc) === 0) { // 0x407cb7..0x407cc3: push &hdc; push ebx; call [[ebx]+0x44]; jne
             SetPixel(hdc.get(), 0, 0, rgbT); // 0x407cc5..0x407ccf: push [ebp-0x74]; push 0; push 0; push hdc; call [0x401f48]
-            ebx.releaseDC(hdc.get()); // 0x407cd5..0x407cdb: push hdc; push ebx; call [[ebx]+0x68] (ReleaseDC)
+            surface.releaseDC(hdc.get()); // 0x407cd5..0x407cdb: push hdc; push ebx; call [[ebx]+0x68] (ReleaseDC)
         }
     }
     return edi;                              // 0x407cde: mov eax, edi
@@ -501,28 +496,26 @@ export function ddColorMatch(surface, rgbColor) {
 // cdecl: s0 = IDirectDrawSurface*, s1 = COLORREF. Sets the source colour key to sub_407c20(s0, s1) (DDSetColorKey).
 /** Sets the surface's source-blit colour key to the given RGB colour. */
 export function ddSetColorKey(surface, rgbColor) {
-    const ebx = surface;                          // 0x407cee: mov ebx, [ebp+8]
-    const eax = ddColorMatch(ebx, rgbColor);         // 0x407cf1..0x407cf5: push [ebp+0xc]; push ebx; call sub_407c20
+    const eax = ddColorMatch(surface, rgbColor);         // 0x407cf1..0x407cf5: push [ebp+0xc]; push ebx; call sub_407c20
     // DDCOLORKEY at [ebp-0x8]: +0x0 dwColorSpaceLowValue, +0x4 dwColorSpaceHighValue
     const ddck = zeroInit({}, 'W32_DDCOLORKEY'); // §12d
     ddck.field_0x0 = eax;                    // 0x407cfa: mov [ebp-0x8], eax
     ddck.field_0x4 = eax;                    // 0x407cfd: mov [ebp-0x4], eax
     // 0x407d03..0x407d0c: push &ddck; push 8 (DDCKEY_SRCBLT); push ebx; call [[ebx]+0x74] (SetColorKey)
-    return ebx.setColorKey(8, ddck);   // eax of the virtual call is returned
+    return surface.setColorKey(8, ddck);   // eax of the virtual call is returned
 }
 
 // Original: sub_407d14 at 0x407d14
 // cdecl: s0 = IDirectDrawSurface*, s1 = x, s2 = y. Returns GetPixel(hdc, x, y) of the surface's DC.
 /** Returns the GDI colour of the surface pixel at (x, y). */
 export function getSurfacePixel(surface, x, y) {
-    const ebx = surface;                          // 0x407d1a: mov ebx, [ebp+8]
     let esi = 0;                             // UNVERIFIED: esi is not set when GetDC fails; original returns caller's stale esi
     // [ebp-0x4]: stack-uninitialised in the original, but read (0x407d31, 0x407d3c) only when GetDC returned
     // DD_OK (0x407d29 jne 0x407d45), which stores the HDC through it.
     const hdc = localRef(0);
-    if (ebx.getDC(hdc) === 0) {  // 0x407d1d..0x407d29: push &hdc; push ebx; call [[ebx]+0x44] (GetDC); jne
+    if (surface.getDC(hdc) === 0) {  // 0x407d1d..0x407d29: push &hdc; push ebx; call [[ebx]+0x44] (GetDC); jne
         esi = GetPixel(hdc.get(), x, y);   // 0x407d2b..0x407d3a: push [ebp+0x10]; push [ebp+0xc]; push hdc; call [0x401f4c]
-        ebx.releaseDC(hdc.get());    // 0x407d3c..0x407d42: push hdc; push ebx; call [[ebx]+0x68] (ReleaseDC)
+        surface.releaseDC(hdc.get());    // 0x407d3c..0x407d42: push hdc; push ebx; call [[ebx]+0x68] (ReleaseDC)
     }
     return esi;                              // 0x407d45: mov eax, esi
 }
@@ -532,18 +525,16 @@ export function getSurfacePixel(surface, x, y) {
 // source blob (CDib assignment). No reference to 0x407df3 exists in the binary.
 /** Replaces this DIB's data blob with a freshly allocated copy of the source's. */
 export function assignDibBlob(dib, sourceDib) {
-    const ebx = dib;                        // 0x407dfb: mov ebx, ecx
-    const esi = sourceDib;                          // 0x407dfd: mov esi, [ebp+8]
-    const ecx = ebx.field_0x4;               // 0x407e00: mov ecx, [ebx+0x4]
+    const ecx = dib.field_0x4;               // 0x407e00: mov ecx, [ebx+0x4]
     if (ecx) {                               // 0x407e03..0x407e05: test ecx,ecx; je 0x407e10
         free(ecx);                     // 0x407e07..0x407e08: push ecx; call sub_46b5c0 (free)
     }
     // 0x407e10..0x407e18: [ebp-4] = &esi->+0x4; push [esi+0x4]; call sub_46b768 (_msize)
     // 0x407e20..0x407e26: push eax; call sub_46b418 (malloc); mov [ebx+0x4], eax
-    ebx.field_0x4 = malloc(msize(esi.field_0x4));
+    dib.field_0x4 = malloc(msize(sourceDib.field_0x4));
     // 0x407e29..0x407e33: push [esi+0x4]; call sub_46b768 (_msize)
     // 0x407e36..0x407e3f: push eax; push [esi+0x4]; push [ebx+0x4]; call sub_469380 (memmove)
-    const n = msize(esi.field_0x4);
-    memmove(ebx.field_0x4, esi.field_0x4, n);
-    return ebx;                              // 0x407e47: mov eax, ebx
+    const n = msize(sourceDib.field_0x4);
+    memmove(dib.field_0x4, sourceDib.field_0x4, n);
+    return dib;                              // 0x407e47: mov eax, ebx
 }
