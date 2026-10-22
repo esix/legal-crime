@@ -19,7 +19,7 @@ export class CCommand_Id21 extends CCommand {
     // Table at 0x4817f4 (stride 0x30, read-only, _globals.md B.1): +0x8 (0x4817fc) int32, +0x14 (0x481808) int32
     // duration, +0x1c (0x481810) int32 class, +0x24 (0x481818) 16-bit flag.
     onTimerEvent(eventCode: any) {
-      if ((eventCode & 0xffff) === 0x1) {
+      if ((eventCode & 0xffff) === 1) {
         const player = this.getIssuingPlayer();
         // int16 element, widened push; world vt+4 reads a word
         this.targetBuilding = this.world.getObjectById(this.actorIds[0]);
@@ -176,7 +176,7 @@ export class CCommand_Id21 extends CCommand {
       if (this) {
         setClass(this, CCommand_Id21);
         this.destructCommand();                     // CCommand dtor
-        if (flags & 0x1) {
+        if (flags & 1) {
           crtOperatorDelete(this);
         }
       }

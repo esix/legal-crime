@@ -698,7 +698,7 @@ export function strstr(haystack, needle) {
 export function atoi(s) {
     const b = crtB(s);
     let i = 0, c = cbyte(b, i++);
-    while (c === 0x20 || (c >= 0x09 && c <= 0x0d)) c = cbyte(b, i++);
+    while (c === 0x20 || (c >= 9 && c <= 0x0d)) c = cbyte(b, i++);
     let sgn = 0;                                              // ebx
     if (c === 0x2b) c = cbyte(b, i++);                        // '+'
     else if (c === 0x2d) { sgn = -1; c = cbyte(b, i++); }     // '-': dec ebx
@@ -1299,7 +1299,7 @@ function crtDoscan(ungetc, getc, fmt, args) {
                  dst: 0, dstB: 0, getc };
     let ai = 0;
     const eofRet = () => (st.nassigned ? st.nassigned : -1);
-    const isWs = (b) => b === 0x20 || b === 0x09 || b === 0x0a;
+    const isWs = (b) => b === 0x20 || b === 9 || b === 0x0a;
     for (;;) {
         let fc = cbyte(st.F, st.fi++);
         if (fc === 0) return st.nassigned;
@@ -1404,7 +1404,7 @@ function crtDoscan(ungetc, getc, fmt, args) {
             for (;;) {
                 const old = st.width; st.width = (st.width - 1) | 0;
                 if (old === 0) break;
-                if (st.ch === 0x20 || st.ch === 0x0a || st.ch === 0x09) break;
+                if (st.ch === 0x20 || st.ch === 0x0a || st.ch === 9) break;
                 if (!(st.flags & 2)) crtWr(st.dstB, k++, st.ch);
                 st.nread++; st.ch = getc();
                 if (st.ch === -1) break;

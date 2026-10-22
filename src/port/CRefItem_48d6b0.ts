@@ -16,7 +16,7 @@ export class CRefItem_48d6b0 extends CRefItem {
     destroy(flags: any) {
         setClass(this, CRefItem_48d6b0);
         this.destructRefItem();
-        if ((flags & 0x1) !== 0) {
+        if ((flags & 1) !== 0) {
           crtOperatorDelete(this);
         }
       return this;

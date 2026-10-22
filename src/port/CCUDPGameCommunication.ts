@@ -103,7 +103,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
         // (h_addr_list[0]); add edx, 0x2b0; push edx; call 0x469380 (memmove)
         // The h_length host bytes are deserialized into sin_addr (and on into sin_zero when h_length > 4) by the
         // sub_469380 struct<->bytes rule.
-        memmove(fieldPtr(this.localAddress, 0x4), rc.field_0xc[0], i16(rc.field_0xa));
+        memmove(fieldPtr(this.localAddress, 4), rc.field_0xc[0], i16(rc.field_0xa));
         bindAddr.field_0x0 = 2;
         bindAddr.field_0x4 = 0;
         // UNVERIFIED: sin_zero [ebp-0xc..ebp-0x5] is never written (stack garbage); it stays 0 from zeroInit.
@@ -178,7 +178,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
         // (h_addr_list[0]); lea eax, [ebp-0x11c]; push eax; call 0x469380 (memmove); add esp, 0xc
         // The h_length host bytes are deserialized into sin_addr (and on into sin_zero when h_length > 4) by the
         // sub_469380 struct<->bytes rule.
-        memmove(fieldPtr(serverAddr, 0x4), result.field_0xc[0], i16(result.field_0xa));
+        memmove(fieldPtr(serverAddr, 4), result.field_0xc[0], i16(result.field_0xa));
       } else {
         result = Ordinal_WSOCK32_10(this.hostName);
         serverAddr.field_0x4 = result >>> 0;
@@ -619,7 +619,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
     // Stores s1 into the int32[3] array +0x118 when index < 3 (signed 16-bit compare). _abi.json returns "ax-only".
     setRetryTimeout(index: any, ms: any) {
       const idx = lo16s(index);
-      if (idx < 0x3) {
+      if (idx < 3) {
         // UNVERIFIED: a negative index writes before the array (original writes into +0x114/+0x110/...); the typed
         // array ignores it.
         this.retryTimeouts[idx] = ms | 0;
@@ -636,7 +636,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
     /** Return resend timeout for retry index, clamped to entry 2. */
     getRetryTimeout(index: any) {
       const idx = lo16s(index);
-      if (idx < 0x2) {
+      if (idx < 2) {
         // UNVERIFIED: a negative index reads before the array (+0x114/+0x110/... in the original); the typed array
         // yields no element there.
         return this.retryTimeouts[idx];
@@ -727,7 +727,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
     // Runs the dtor sub_458364 and, if (s0 & 1), operator delete. Returns this.
     destroy(flags: any) {
         this.destructCUDPGameCommunication();
-        if ((flags & 0x1) !== 0) {
+        if ((flags & 1) !== 0) {
           crtOperatorDelete(this);
         }
       return this;
@@ -1191,19 +1191,19 @@ export class CCUDPGameCommunication extends CGameCommunication {
     sendUnsequencedReply(packet: any, addressSource: any) {
       // [ebp-0x11c..ebp-0x11]: 0x10c-byte stack buffer written at mixed widths (raw bytes, §12b/§12c).
       const sendBuf = new Uint8Array(0x10c);
-      wr32(sendBuf, 0x0, 1);
-      sendBuf[0x4] = 0x2;
-      wr32(sendBuf, 0x5, 0);
+      wr32(sendBuf, 0, 1);
+      sendBuf[4] = 2;
+      wr32(sendBuf, 5, 0);
       const len = packet.getPayloadLength();
       // ecx still = ebx: sub_405230 does not write ecx
       const src = packet.getPayloadBuffer();
       // UNVERIFIED: original can overflow the 0x103-byte payload area of the stack buffer here when len > 0x103 (X8).
-      memmove(sendBuf.subarray(0x9), src, len);
+      memmove(sendBuf.subarray(9), src, len);
       // [ebp-0x10..ebp-0x1]: SOCKADDR_IN local
       const addrOut = zeroInit({}, 'SOCKADDR_IN');
       // tolen of sendto, left on the stack across sub_45a932: §7a stack sharing
       const to = addressSource.copyAddressTo(addrOut);
-      const n = (packet.getPayloadLength() + 0x9) | 0;
+      const n = (packet.getPayloadLength() + 9) | 0;
       const sent = Ordinal_WSOCK32_20(this.socket, sendBuf, n, 0, to, 0x10);
       // CF = eax != 0
       const cf = (sent | 0) !== 0 ? 1 : 0;
@@ -1362,17 +1362,17 @@ export class CCUDPGameCommunication extends CGameCommunication {
     transmitPacketToSlot(packet: any, slot: any) {
       // [ebp-0x10c..ebp-0x1]: 0x10c-byte stack buffer written at mixed widths (raw bytes, §12b/§12c).
       const sendBuf = new Uint8Array(0x10c);
-      wr32(sendBuf, 0x0, packet.getSequence());
-      sendBuf[0x4] = packet.getPlayerId() & 0xff;
-      wr32(sendBuf, 0x5, packet.getAckNumber());
+      wr32(sendBuf, 0, packet.getSequence());
+      sendBuf[4] = packet.getPlayerId() & 0xff;
+      wr32(sendBuf, 5, packet.getAckNumber());
       const len = packet.getPayloadLength();
       // ecx still = ebx: sub_405230 does not write ecx
       const src = packet.getPayloadBuffer();
       // UNVERIFIED: original can overflow the 0x103-byte payload area of the stack buffer here when len > 0x103 (X8).
-      memmove(sendBuf.subarray(0x9), src, len);
+      memmove(sendBuf.subarray(9), src, len);
       // tolen of sendto; sub_45b218, no stack slot
       const to = slot.getAddress();
-      const n = (packet.getPayloadLength() + 0x9) | 0;
+      const n = (packet.getPayloadLength() + 9) | 0;
       const sent = Ordinal_WSOCK32_20(this.socket, sendBuf, n, 0, to, 0x10);
       if (!((sent | 0) > 0)) {
         return 0;

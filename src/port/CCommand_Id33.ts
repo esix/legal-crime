@@ -30,7 +30,7 @@ export class CCommand_Id33 extends CCommandEx {
         setClass(this, CCommand_Id33);
         setClass(this, CCommandEx);               // CCommandEx dtor inlined
         this.destructCommand();                      // CCommand dtor
-        if (flags & 0x1) {
+        if (flags & 1) {
           crtOperatorDelete(this);
         }
       }

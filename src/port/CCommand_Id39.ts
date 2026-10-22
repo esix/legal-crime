@@ -13,7 +13,7 @@ export class CCommand_Id39 extends CCommand_Id23 {
     // Original: sub_429375 at 0x429375
     // vtable slot +0x2c (Execute); thiscall (this, event), ret 4 (0x4293b5 / 0x4293c4).
     onTimerEvent(eventCode: any) {
-      if (((eventCode << 16) >> 16) === 0x1) {
+      if (((eventCode << 16) >> 16) === 1) {
         // push dword [[ebx+0x18]+2] (int16 element [1], widened push; world vt+4 =
         //                     sub_43ab22 reads `word [ebp+8]`); ecx = [ebx+8] (world); call [vt+4]
         this.waypointA = this.world.getObjectById(this.targetIds[1]);
@@ -78,7 +78,7 @@ export class CCommand_Id39 extends CCommand_Id23 {
         setClass(this, CCommand_Id23);
         setClass(this, CCommandEx);              // CCommandEx, inlined
         this.destructCommand();                     // CCommand dtor
-        if (flags & 0x1) {
+        if (flags & 1) {
           crtOperatorDelete(this);
         }
       }

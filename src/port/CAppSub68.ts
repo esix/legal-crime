@@ -37,14 +37,14 @@ export class CAppSub68 {
     // Dtor. __fastcall (ecx = this), plain ret. Pops every item (deleting dtor on each), then CList destroy.
     /** Destructor: deletes every record, then destroys the list. */
     destroySortedList() {
-      let record = this.gameRecords.navigate(0x4);
+      let record = this.gameRecords.navigate(4);
       if (record !== 0) {
         do {
           this.gameRecords.removeCurrent();
           if (record !== 0) {
-            record.destroy(0x1);
+            record.destroy(1);
           }
-          record = this.gameRecords.navigate(0x4);
+          record = this.gameRecords.navigate(4);
         } while (record !== 0);
       }
       this.gameRecords.destroyList();
@@ -74,7 +74,7 @@ export class CAppSub68 {
       let atHead = 1;
       let result;
       let target;                           // insert site reached: 0x43e139 (mode 8), 0x43e1b3 (mode 6), 0x43e2d8 (mode 4)
-      let cur = this.gameRecords.navigate(0x4);
+      let cur = this.gameRecords.navigate(4);
       if (cur === 0) {
         target = 0x43e139;
       } else {
@@ -82,7 +82,7 @@ export class CAppSub68 {
         for (;;) {
           const sortKind = this.sortMode;
           let greater = false;              // true → 0x43e1a9 / 0x43e2ce (item sorts before esi); false → 0x43e1d9
-          if (!ugt(sortKind, 0x5)) {
+          if (!ugt(sortKind, 5)) {
             // jmp dword [4*ebx + 0x48d608]. Table (image 0x48d608, 6 dwords):
             switch (ro_u32(0x48d608 + Math.imul(sortKind, 4))) {
               case 0x43e16d: {
@@ -147,7 +147,7 @@ export class CAppSub68 {
             break;
           }
           atHead = 0;
-          cur = this.gameRecords.navigate(0x5);
+          cur = this.gameRecords.navigate(5);
           if (cur === 0) {
             target = 0x43e139;
             break;
@@ -155,24 +155,24 @@ export class CAppSub68 {
         }
       }
       if (target === 0x43e139) {
-        result = this.gameRecords.insertItem(0x8, item);
-        if ((result & 0xffff) === 0x1) {
+        result = this.gameRecords.insertItem(8, item);
+        if ((result & 0xffff) === 1) {
           return result;
         }
       } else if (target === 0x43e1b3) {
-        result = this.gameRecords.insertItem(0x6, item);
-        if ((result & 0xffff) === 0x1) {
+        result = this.gameRecords.insertItem(6, item);
+        if ((result & 0xffff) === 1) {
           return result;
         }
       } else {
-        result = this.gameRecords.insertItem(0x4, item);
-        if ((result & 0xffff) === 0x1) {
+        result = this.gameRecords.insertItem(4, item);
+        if ((result & 0xffff) === 1) {
           return result;
         }
 
       }
       if (item !== 0) {
-        result = item.destroy(0x1);
+        result = item.destroy(1);
       }
       return result;                           // 0x43e1d4 → 0x43e14a..0x43e150: ret 4
     }
@@ -189,9 +189,9 @@ export class CAppSub68 {
     /** Returns the first record when first is nonzero, otherwise the next record. */
     getFirstOrNextItem(first: any) {
       if (first !== 0) {
-        return this.gameRecords.navigate(0x4);
+        return this.gameRecords.navigate(4);
       }
-      return this.gameRecords.navigate(0x5);
+      return this.gameRecords.navigate(5);
     }
 
     // Original: sub_43e332 at 0x43e332
@@ -204,7 +204,7 @@ export class CAppSub68 {
       let record;
       let result = pkt.getMessageType();
       if (result === 0x7a) {
-        record = this.gameRecords.navigate(0x4);
+        record = this.gameRecords.navigate(4);
         result = record;
         while (record !== 0) {
           result = record.refreshSessionFromPacket(pkt);
@@ -212,13 +212,13 @@ export class CAppSub68 {
             pkt = 0;
             record = 0;
           } else {
-            record = this.gameRecords.navigate(0x5);
+            record = this.gameRecords.navigate(5);
             result = record;
           }
         }
         if (pkt === 0) {
           result = this.sortMode;
-          if (result > 0x2) {
+          if (result > 2) {
             this.setSortMode(result);
             // UNVERIFIED: sub_43e465 returns "none", so eax here is its stale eax; not representable.
             return;                         // 0x43e373 → 0x43e394..0x43e398: ret 4
@@ -228,7 +228,7 @@ export class CAppSub68 {
 
         if (G.data_477994.isGameScreenActive() === 0) {
           if (G.data_477994.isAppActive() !== 0) {
-            playGameSound(0x16, 0x0);
+            playGameSound(0x16, 0);
           } else {
             Beep(0x3e8, 0xfa);
           }
@@ -243,7 +243,7 @@ export class CAppSub68 {
         }
 
       } else if (result === 0x7b) {
-        record = this.gameRecords.navigate(0x4);
+        record = this.gameRecords.navigate(4);
         result = record;
         while (record !== 0) {
           result = record.matchesSessionPacket(pkt);
@@ -251,14 +251,14 @@ export class CAppSub68 {
             result = this.removeCurrentItem();
             record = 0;
           } else {
-            record = this.gameRecords.navigate(0x5);
+            record = this.gameRecords.navigate(5);
             result = record;
           }
         }
       }
       // any other packet type: 0x43e34e: jmp 0x43e388
       if (pkt !== 0) {
-        result = pkt.destroy(0x1);
+        result = pkt.destroy(1);
       }
       return result;
     }
@@ -272,25 +272,25 @@ export class CAppSub68 {
       tmpList.initList();
       if ((this.sortMode | 0) !== (mode | 0)) {
         this.sortMode = mode | 0;
-        let record = this.gameRecords.navigate(0x4);
+        let record = this.gameRecords.navigate(4);
         if (record !== 0) {
           do {
             this.gameRecords.removeCurrent();
-            const status = tmpList.insertItem(0x8, record);
-            if ((status & 0xffff) !== 0x1) {
+            const status = tmpList.insertItem(8, record);
+            if ((status & 0xffff) !== 1) {
               if (record !== 0) {
-                record.destroy(0x1);
+                record.destroy(1);
               }
             }
-            record = this.gameRecords.navigate(0x4);
+            record = this.gameRecords.navigate(4);
           } while (record !== 0);
         }
-        record = tmpList.navigate(0x4);
+        record = tmpList.navigate(4);
         if (record !== 0) {
           do {
             tmpList.removeCurrent();
             this.insertSorted(record);
-            record = tmpList.navigate(0x4);
+            record = tmpList.navigate(4);
           } while (record !== 0);
         }
       }

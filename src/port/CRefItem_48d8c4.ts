@@ -23,7 +23,7 @@ export class CRefItem_48d8c4 extends CRefItem {
     destroy(flags: any) {
         setClass(this, CRefItem_48d8c4);
         this.destructRefItem();
-        if ((flags & 0x1) !== 0) {
+        if ((flags & 1) !== 0) {
           crtOperatorDelete(this);
         }
       return this;
@@ -76,7 +76,7 @@ export class CRefItem_48d8c4 extends CRefItem {
       if (matches === 0) {
         return 0;
       }
-      const ecx1 = 0x1;
+      const ecx1 = 1;
       wr32(this.infoText, 0x34, ecx1);                 // inside the +0x24 block, see header
       // last pushed = s0
       parsePlayerInfoMessage(packet, ref(this, 'field_0x8'), ref(this, 'field_0xa'), this.playerName, ref(this, 'field_0x20'),

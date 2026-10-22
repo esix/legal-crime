@@ -468,7 +468,7 @@ export class C4644a1 {
       let entryPtr = 0x491464;                                 // +0xc of button entry 0
       for (;;) {
         // [ebx-0xc] <= x, x <= [ebx-0x4], y >= [ebx-0x8], y <= [ebx] (jg/jl/jg, signed)
-        if (!(ro_i32(entryPtr - 0xc) > px) && !(mx > ro_i32(entryPtr - 0x4)) && !(my < ro_i32(entryPtr - 0x8)) &&
+        if (!(ro_i32(entryPtr - 0xc) > px) && !(mx > ro_i32(entryPtr - 4)) && !(my < ro_i32(entryPtr - 8)) &&
             !(my > ro_i32(entryPtr))) {
           G.data_477994.playSound(0, 0);
           // [ebp-0x20] RECT: +0x0 left [ebp-0x20], +0x4 top [ebp-0x1c], +0x8 right [ebp-0x18], +0xc bottom [ebp-0x14]
@@ -519,7 +519,7 @@ export class C4644a1 {
       let entryPtr = 0x491464;                                 // +0xc of button entry 0
       do {
         // [ebx-0xc] <= x ([ebp-0x8]), movzx x <= [ebx-0x4], y >= [ebx-0x8], y <= [ebx] (signed)
-        if (!(ro_i32(entryPtr - 0xc) > mx) && !(lo16u(x) > ro_i32(entryPtr - 0x4)) && !(my < ro_i32(entryPtr - 0x8)) &&
+        if (!(ro_i32(entryPtr - 0xc) > mx) && !(lo16u(x) > ro_i32(entryPtr - 4)) && !(my < ro_i32(entryPtr - 8)) &&
             !(my > ro_i32(entryPtr))) {
           hovered = i;
         }

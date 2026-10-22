@@ -11,7 +11,7 @@ export class CControl_Id06 extends CControl {
     // vtable slot +0x50 (type id). ecx not read (arg1 per Q1: vtable-slot target, _conventions.md §7a); no stack
     // inputs, plain `ret`. Returns al only.
     getFactoryId() {
-      return 0x6;
+      return 6;
     }
 
     // Original: sub_404810 at 0x404810

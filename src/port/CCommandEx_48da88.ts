@@ -69,7 +69,7 @@ export class CCommandEx_48da88 extends CCommandEx {
         this.world.registerObject(car);
         this.policeCar.setMinimapFlash(1);
         // cdecl; add esp, 8 @0x446233
-        playGameSound(0x8, 0x1);
+        playGameSound(8, 1);
         this.actor = this.policeCar;
         return super.onTimerEvent(evt);
       }
@@ -119,7 +119,7 @@ export class CCommandEx_48da88 extends CCommandEx {
         const sw = fcomSW(st0, fromDouble(ro_f32(0x48d924)));
         // CF and ZF clear: value > 5.0
         if ((sw & 0x4100) === 0 || (sw & 0x400) !== 0) {
-          stopGameSound(0x8);                    // its slot is removed by add esp, 4 @0x446393
+          stopGameSound(8);                    // its slot is removed by add esp, 4 @0x446393
           this.arrestPhase = 0xc;
           this.destination = this.world.findFreeUnrestrictedRoadCellNearObject(this.policeStation);
           const gameTime2 = this.world.copyGameTimeTo(gameTimeBuf2);
@@ -136,7 +136,7 @@ export class CCommandEx_48da88 extends CCommandEx {
         return this.world.scheduleEvent(this, 0x3ea, wake.field_0x0);
       }
       if (this.arrestPhase === 0xb) {
-        stopGameSound(0x8);
+        stopGameSound(8);
         const distPtr2 = this.policeCar.getDistanceTo(distRef2, this.suspect);
         const st1 = fromDouble(distPtr2.get());  // float32 value, exact; §12a
         const st0b = fromInt32(1);
@@ -148,7 +148,7 @@ export class CCommandEx_48da88 extends CCommandEx {
           if (suspectOwner === localPlayer) {
             let tick = readTickCount();
             let sign = tick >> 31;
-            tick = (tick ^ sign) & 0x1;
+            tick = (tick ^ sign) & 1;
             sign = (sign + tick) | 0;
             if (sign !== 0) {
               playGameSound(0x1b, 0);
@@ -240,7 +240,7 @@ export class CCommandEx_48da88 extends CCommandEx {
         setClass(this, CCommandEx_48da88);
         setClass(this, CCommandEx);               // CCommandEx, inlined
         this.destructCommand();                      // CCommand dtor
-        if (flags & 0x1) {
+        if (flags & 1) {
           crtOperatorDelete(this);
         }
       }

@@ -77,13 +77,13 @@ const unitCost = (t) => ro_i32(0x480e38 + t * 0x34);
 // Type -> display name: the unit info panel (CGameScreen, disasm 0x40b11c..0x40b2c8) switches on unit vt+0x18c
 // (the type) through jump table 0x476dc4 (types 0..0xc, > 0xc -> 0x40b2ad) and prints string group 5, index:
 const NAME_CASE_TO_INDEX = {
-    0x40b138: 0x1, 0x40b15b: 0x2, 0x40b17e: 0x3, 0x40b1a1: 0x4, 0x40b1c4: 0x5, 0x40b1e7: 0x6, 0x40b20a: 0x7,
-    0x40b22d: 0x8, 0x40b24d: 0x9, 0x40b26d: 0xa, 0x40b28d: 0x57, 0x40b2ad: 0xb,
+    0x40b138: 1, 0x40b15b: 2, 0x40b17e: 3, 0x40b1a1: 4, 0x40b1c4: 5, 0x40b1e7: 6, 0x40b20a: 7,
+    0x40b22d: 8, 0x40b24d: 9, 0x40b26d: 0xa, 0x40b28d: 0x57, 0x40b2ad: 0xb,
 };  // case bodies 0x40b138..0x40b2b6: push idx; push 5; call sub_467000
 function unitTypeName(t) {
     const target = t > 0xc ? 0x40b2ad : ro_u32(0x476dc4 + 4 * t);
     const idx = NAME_CASE_TO_INDEX[target];
-    return ro_cstr(G.data_4a0cc0.getString(0x5, idx));             // string VA in the current language column
+    return ro_cstr(G.data_4a0cc0.getString(5, idx));             // string VA in the current language column
 }
 
 function parseType(type) {

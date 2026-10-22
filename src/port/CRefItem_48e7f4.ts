@@ -12,7 +12,7 @@ export class CRefItem_48e7f4 extends CRefItem {
     // Deleting dtor (vtable 0x48e7f4 slot +0). __thiscall (ecx = this), 1 stack slot (ret 0x4): s0 = flags.
     destroy(flags: any) {
             this.destructRefItem48e7f4();
-            if ((flags & 0x1) !== 0) {
+            if ((flags & 1) !== 0) {
                 crtOperatorDelete(this);
             }
         return this;
@@ -22,7 +22,7 @@ export class CRefItem_48e7f4 extends CRefItem {
     // Ctor. __thiscall (ecx = this), 1 stack slot (ret 0x4): s0 → +0xc. Returns this.
     /** Constructor (CRefItem_48e7f4). */
     initRefItem48e7f4(pkt: any): any {
-        this.initRefItem(0x1);                               // CRefItem tag 1
+        this.initRefItem(1);                               // CRefItem tag 1
         setClass(this, CRefItem_48e7f4);
         this.lastSendTick = 0xffffec78 | 0;
         this.packet = pkt;
@@ -38,7 +38,7 @@ export class CRefItem_48e7f4 extends CRefItem {
         setClass(this, CRefItem_48e7f4);
         const pkt = this.packet;
         if (pkt !== 0) {
-            pkt.destroy(0x1);
+            pkt.destroy(1);
         }
         return this.destructRefItem();
     }

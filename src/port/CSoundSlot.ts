@@ -154,7 +154,7 @@ export class CSoundSlot {
         }
         hr = buffer.getStatus(status);
         if (hr === 0) {
-            if ((status.get() & 0x1) !== 0) {
+            if ((status.get() & 1) !== 0) {
                 this.stopSound();
                 this.setPlayPosition(0);
             }
@@ -239,7 +239,7 @@ export class CSoundSlot {
     /** Scalar-deleting destructor: releases the sound and frees memory when flag bit 0 is set. */
     destroySoundSlot(deleteFlags: any) {
         this.releaseSound();
-        if ((deleteFlags & 0x1) !== 0) {
+        if ((deleteFlags & 1) !== 0) {
             crtOperatorDelete(this);
         }
         return this;
@@ -279,9 +279,9 @@ export class CSoundSlot {
                             let haveExtra = false;
                             if (value !== 0x10) {
                                 result = 0xe102;
-                            } else if (rd16u(pcmFormat, 0) !== 0x1) {
+                            } else if (rd16u(pcmFormat, 0) !== 1) {
                                 value = mmioRead(hmmio, extraSize, 2);
-                                if (value === 0x2) {
+                                if (value === 2) {
                                     haveExtra = true;
                                 } else {
                                     result = 0xe102;

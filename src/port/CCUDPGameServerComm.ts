@@ -102,7 +102,7 @@ export class CCUDPGameServerComm {
         // (h_addr_list[0]); lea ecx, [edi+0x18]; push ecx; call sub_469380 (memcpy)
         // UNVERIFIED: HOSTENT is a host object (no W32_HOSTENT layout). Destination is a struct field, source a host
         // byte buffer: deserialized by the sub_469380 struct<->bytes rule.
-        memmove(fieldPtr(this.localAddress, 0x4), hostEnt.field_0xc[0], i16(hostEnt.field_0xa));
+        memmove(fieldPtr(this.localAddress, 4), hostEnt.field_0xc[0], i16(hostEnt.field_0xa));
         memmove(hostAddr, hostEnt.field_0xc[0], 4);
         let bound = 0;
         let portNum = 0x2a08;
@@ -176,7 +176,7 @@ export class CCUDPGameServerComm {
         // (h_addr_list[0]); lea eax, [ebx+0x28]; push eax; call sub_469380 (memcpy); add esp, 0xc
         // UNVERIFIED: HOSTENT is a host object (no W32_HOSTENT layout). Destination is a struct field, source a host
         // byte buffer: deserialized by the sub_469380 struct<->bytes rule.
-        memmove(fieldPtr(this.serverAddress, 0x4), result.field_0xc[0], i16(result.field_0xa));
+        memmove(fieldPtr(this.serverAddress, 4), result.field_0xc[0], i16(result.field_0xa));
       }
       if ((this.serverAddress.field_0x4 | 0) === -1) {
         return 3;
@@ -562,7 +562,7 @@ export class CCUDPGameServerComm {
     /** Deleting destructor; frees memory when flags bit 0 set. */
     destroy(flags: any) {
         this.destructCUDPGameServerComm();
-        if ((flags & 0x1) !== 0) {
+        if ((flags & 1) !== 0) {
           crtOperatorDelete(this);
         }
       return this;
@@ -579,7 +579,7 @@ export class CCUDPGameServerComm {
     // Vtable slot +0x4c (0x491780). ecx not read (Q1: takes ecx). No stack slots (plain ret).
     /** Stub that always returns 1. */
     isServerConnected() {
-      return 0x1;
+      return 1;
     }
 
     // Original: sub_465940 at 0x465940

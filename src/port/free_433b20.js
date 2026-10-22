@@ -53,7 +53,7 @@ export function createListenSocket(port) {
                 // struct with field_0xa = h_length (int16) and field_0xc = h_addr_list (JS Array of byte buffers).
                 // The h_length host bytes are deserialized into sin_addr (and on into sin_zero when h_length > 4) by the
                 // sub_469380 struct<->bytes rule.
-                memmove(fieldPtr(addr, 0x4), hostEnt.field_0xc[0], i16(hostEnt.field_0xa));
+                memmove(fieldPtr(addr, 4), hostEnt.field_0xc[0], i16(hostEnt.field_0xa));
                 // the copy into [ebp-0x14] is never read
                 memmove(addrCopy, hostEnt.field_0xc[0], 4);
                 addr.field_0x2 = Ordinal_WSOCK32_9(port) & 0xffff;
@@ -309,13 +309,13 @@ export function readNextToken(src, outToken) {
     let pos = 0;
     const len = strlen(src);
     if (len > pos) {
-        if ((ctypeByte49f45d(csbyte(src, 0)) & 0x8) !== 0) {
+        if ((ctypeByte49f45d(csbyte(src, 0)) & 8) !== 0) {
             let scan = 0;
             for (;;) {
                 scan = (scan + 1) | 0;
                 pos = (pos + 1) | 0;
                 if (pos >= len) break;
-                if ((ctypeByte49f45d(csbyte(src, scan)) & 0x8) === 0) break;
+                if ((ctypeByte49f45d(csbyte(src, scan)) & 8) === 0) break;
             }
         }
     }
@@ -326,7 +326,7 @@ export function readNextToken(src, outToken) {
     let doCopy = false;
     if (pos < len) {
         const ch = csbyte(src, pos);
-        if ((ctypeByte49f45d(ch) & 0x8) === 0) {
+        if ((ctypeByte49f45d(ch) & 8) === 0) {
             if ((ch & 0xff) !== 0x3b) {
                 doCopy = true;
             }
@@ -343,7 +343,7 @@ export function readNextToken(src, outToken) {
             tokenLen = (tokenLen + 1) | 0;
             if (pos >= len) break;
             const ch = csbyte(src, srcPos);
-            if ((ctypeByte49f45d(ch) & 0x8) !== 0) break;
+            if ((ctypeByte49f45d(ch) & 8) !== 0) break;
             if ((ch & 0xff) === 0x3b) break;
         }
     }

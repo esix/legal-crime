@@ -30,14 +30,14 @@ export class CObjList444920 {
     // Dtor. __fastcall (ecx = this), plain ret. Pops every item (deleting dtor on each), then CList destroy.
     /** Destructor: pops and deletes every item, then destroys the CList. */
     destroyObjList() {
-      let item = this.items.navigate(0x4);
+      let item = this.items.navigate(4);
       if (item !== 0) {
         do {
           this.items.removeCurrent();
           if (item !== 0) {
-            item.destroy(0x1);
+            item.destroy(1);
           }
-          item = this.items.navigate(0x4);
+          item = this.items.navigate(4);
         } while (item !== 0);
       }
       this.items.destroyList();
@@ -49,15 +49,15 @@ export class CObjList444920 {
     // eax at return = the last sub_41f3c2 result (0).
     /** Pops and deletes every item, keeping the list itself alive. */
     clearItems() {
-      let item = this.items.navigate(0x4);
+      let item = this.items.navigate(4);
       let result = item;
       if (item !== 0) {
         do {
           this.items.removeCurrent();
           if (item !== 0) {
-            item.destroy(0x1);
+            item.destroy(1);
           }
-          item = this.items.navigate(0x4);
+          item = this.items.navigate(4);
           result = item;
         } while (item !== 0);
       }
@@ -70,12 +70,12 @@ export class CObjList444920 {
     /** Returns the first item whose 16-bit id equals id, or 0. */
     findItemById(id: any) {
       const key = id & 0xffff;
-      let item = this.getFirstOrNextItem(0x1);
+      let item = this.getFirstOrNextItem(1);
       while (item !== 0) {
         if ((item.getPlayerId() & 0xffff) === key) {
           return item;
         }
-        item = this.getFirstOrNextItem(0x0);
+        item = this.getFirstOrNextItem(0);
       }
       return 0;
     }
@@ -85,9 +85,9 @@ export class CObjList444920 {
     /** Returns the first list item if fromStart is nonzero, else the next item. */
     getFirstOrNextItem(fromStart: any) {
       if (fromStart !== 0) {
-        return this.items.navigate(0x4);
+        return this.items.navigate(4);
       }
-      return this.items.navigate(0x5);
+      return this.items.navigate(5);
     }
 
     // Original: sub_444980 at 0x444980
@@ -95,10 +95,10 @@ export class CObjList444920 {
     // Returns the eax of the last call made.
     /** Appends the item to the list; deletes it if the insert fails. */
     appendItem(item: any) {
-      let result = this.items.insertItem(0x8, item);
-      if ((result & 0xffff) !== 0x1) {
+      let result = this.items.insertItem(8, item);
+      if ((result & 0xffff) !== 1) {
         if (item !== 0) {
-          result = item.destroy(0x1);
+          result = item.destroy(1);
         }
       }
       return result;
@@ -111,12 +111,12 @@ export class CObjList444920 {
     // Returns the eax of the last call made.
     /** Unlinks the first list item and deletes it, if the list is non-empty. */
     deleteFirstItem() {
-      let result = this.items.navigate(0x4);
+      let result = this.items.navigate(4);
       const item = result;
       if (item !== 0) {
         result = this.items.removeCurrent();
         if (item !== 0) {
-          result = item.destroy(0x1);
+          result = item.destroy(1);
         }
       }
       return result;
@@ -148,16 +148,16 @@ export class CObjList444920 {
       let item: any;
       b64: {
         res = msg.getControlMessageType();
-        if (res === 0x7) {
+        if (res === 7) {
           res = parseNoticeMessage(msg, nameBuf, textBuf, idRef);
           if (res === 0) {
             break b64;
           }
-          if (i16(idRef.get()) < 0x1) {
+          if (i16(idRef.get()) < 1) {
             break b64;
           }
         }
-        res = this.items.navigate(0x4);
+        res = this.items.navigate(4);
         item = res;
         for (;;) {
           if (item === 0) {
@@ -165,7 +165,7 @@ export class CObjList444920 {
               return res;
             }
             res = msg.getControlMessageType();
-            if (res === 0x7) {
+            if (res === 7) {
               break b64;
             }
             res = new CRefItem_48d8c4();
@@ -176,7 +176,7 @@ export class CObjList444920 {
             }
             if (item === 0) {
               if (msg !== 0) {
-                res = msg.destroy(0x1);
+                res = msg.destroy(1);
               }
               return res;
             }
@@ -184,24 +184,24 @@ export class CObjList444920 {
             if (i16(res) > 0) {
               res = G.data_477994.isAppActive();
               if (res !== 0) {
-                playGameSound(0x17, 0x0);
+                playGameSound(0x17, 0);
                 // eax not set by sub_408a92 (returns "none"): eax stays sub_43e560's result here.
               } else {
                 res = Beep(0x5dc, 0xfa);
               }
             }
-            res = this.items.insertItem(0x8, item);
-            if ((res & 0xffff) === 0x1) {
+            res = this.items.insertItem(8, item);
+            if ((res & 0xffff) === 1) {
               return res;
             }
             if (item === 0) {
               return res;
             }
-            res = item.destroy(0x1);
+            res = item.destroy(1);
             return res;
           }
           res = msg.getControlMessageType();
-          if (res !== 0x7) {
+          if (res !== 7) {
             res = item.updateFromPacket(msg);
             if (res !== 0) {
               msg = 0;
@@ -213,20 +213,20 @@ export class CObjList444920 {
             if ((res & 0xffff) === (idRef.get() & 0xffff)) {
               res = this.items.removeCurrent();
               if (item !== 0) {
-                res = item.destroy(0x1);
+                res = item.destroy(1);
               }
               if (msg !== 0) {
-                res = msg.destroy(0x1);
+                res = msg.destroy(1);
               }
               return res;
             }
           }
-          res = this.items.navigate(0x5);
+          res = this.items.navigate(5);
           item = res;
         }
       }
       if (msg !== 0) {
-        res = msg.destroy(0x1);
+        res = msg.destroy(1);
       }
       return res;
     }
@@ -243,14 +243,14 @@ export class CObjList444920 {
       if (i16(result) < allReady) {
         return 0;
       }
-      result = this.items.navigate(0x4);
+      result = this.items.navigate(4);
       let item = result;
       while (item !== 0) {
         result = item.getReadyFlag();
         if ((result & 0xffff) === 0) {
           allReady = 0;
         }
-        result = this.items.navigate(0x5);
+        result = this.items.navigate(5);
         item = result;
       }
       return allReady;

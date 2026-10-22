@@ -259,7 +259,7 @@ export class C408ea0 {
       }
       let entryPtr = 0x476990;                                 // +4 dword of button entry 0
       do {
-        eax = ro_i32(entryPtr - 0x4);
+        eax = ro_i32(entryPtr - 4);
         if (eax < my) {
           eax = my;
           if (eax < ro_i32(entryPtr)) {
@@ -296,7 +296,7 @@ export class C408ea0 {
         let i = 0;
         let entryPtr = 0x476990;                               // +4 dword of button entry 0
         do {
-          if (ro_i32(entryPtr - 0x4) < my && my < ro_i32(entryPtr)) {
+          if (ro_i32(entryPtr - 4) < my && my < ro_i32(entryPtr)) {
             hovered = i;
           }
           entryPtr = entryPtr + 8;

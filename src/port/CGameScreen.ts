@@ -231,13 +231,13 @@ export class CGameScreen {
       this.armedButtonIndex = -1;
       this.lastAnimTick = readTickCount() >>> 0;
       this.colorTable[0] = 0xf2;
-      this.colorTable[1] = 0x7;
+      this.colorTable[1] = 7;
       this.colorTable[2] = 0xf9;
       this.colorTable[3] = 0xfa;
       this.colorTable[4] = 0xfc;
       this.colorTable[5] = 0xf8;
       this.colorTable[6] = 0xfe;
-      this.colorTable[7] = 0x0;
+      this.colorTable[7] = 0;
       this.colorTable[8] = 0xfb;
       this.colorTable[9] = 0xfd;
       this.isMinimapTerrainReady = 0;
@@ -730,7 +730,7 @@ export class CGameScreen {
       // UNVERIFIED: the fields not written below are stack-uninitialised in the original (zero here).
       const surfDesc = zeroInit({}, 'W32_DDSURFACEDESC');
       surfDesc.field_0x0 = 0x6c;
-      surfDesc.field_0x4 = 0x7;
+      surfDesc.field_0x4 = 7;
       surfDesc.field_0x68 = 0x40;
       surfDesc.field_0x8 = 0xc8;
       surfDesc.field_0xc = 0xc8;
@@ -858,8 +858,8 @@ export class CGameScreen {
       let maxWidth;                                         // [ebp-0x24] int32 bar width
       do {
         barRect.field_0x0 = (ro_i32(tmp - 0xc) + 1) | 0;
-        barRect.field_0x4 = (ro_i32(tmp) + -0x3) | 0;
-        maxWidth = ((ro_i32(tmp - 0x4) - ro_i32(tmp - 0xc)) + -0x16) | 0;
+        barRect.field_0x4 = (ro_i32(tmp) + -3) | 0;
+        maxWidth = ((ro_i32(tmp - 4) - ro_i32(tmp - 0xc)) + -0x16) | 0;
         // returns the out-param pointer
         let r = localPlayer.getFavourPoints(favourOut, i);
         // DE F9: st1 = st1 / st0
@@ -888,9 +888,9 @@ export class CGameScreen {
         barRect.field_0xc = (ro_i32(tmp) - 1) | 0;
         FillRect(hdcRef.get(), barRect, brush);
         tmp = (tmp + 0x10) | 0;
-        scalePtr = (scalePtr + 0x8) | 0;
+        scalePtr = (scalePtr + 8) | 0;
         i = (i + 1) | 0;
-      } while (ult(i, 0x5));
+      } while (ult(i, 5));
       DeleteObject(brush);
       return backBuffer.releaseDC(hdcRef.get());
     }
@@ -936,7 +936,7 @@ export class CGameScreen {
             tmp = (0xc8 - tmp) | 0;                       // sub ecx(0xc8), ebx
           }
           // BltFast; result unused
-          backBuffer.bltFast((ro_i32(0x476bd8) + 0x2) | 0, (ro_i32(0x476bdc) + tmp) | 0, this.bloodSurface, srcRect, 0x11);
+          backBuffer.bltFast((ro_i32(0x476bd8) + 2) | 0, (ro_i32(0x476bdc) + tmp) | 0, this.bloodSurface, srcRect, 0x11);
           if (this.recruitIconSprite > -1 && this.recruitButtonSlot > -1) {
             this.isRecruitInProgress = 1;
             const iconOff = this.recruitButtonSlot << 3;
@@ -997,7 +997,7 @@ export class CGameScreen {
         k = k + 1;
       } while (k < 6);
       res = this.tooltipButtonIndex;
-      if (res > -1 && res < 0x6) {
+      if (res > -1 && res < 6) {
         res = this.hudButtons[res].hasCommand();
         if (res !== 0) {
           res = this.hudButtons[this.tooltipButtonIndex].drawTooltipText();
@@ -1042,7 +1042,7 @@ export class CGameScreen {
       const obj = this.selectionList.seek(4, 0);
       this.sprites.setClipRect(ro_i32(0x476bb8), ro_i32(0x476bbc), ro_i32(0x476bc0), ro_i32(0x476bc4));
       eax = this.selectionList.items.getCount();
-      if (lo16s(eax) > 0x1) {
+      if (lo16s(eax) > 1) {
         this.sprites.drawSprite(0xdba, 0x113, 0x1e8, -1);
         return obj.drawGroupPanel(this.sprites, ebx);
       }
@@ -1074,7 +1074,7 @@ export class CGameScreen {
       let r: any = 0;
       let d: any = 0;
       // (image: 0x40b07f, 0x40b0ab, 0x40b0d7, 0x40aa98, 0x40b07f)
-      let pc = ugt(ebx, 0x4) ? 0x40aa98 : ro_u32(0x476db0 + Math.imul(ebx, 4));
+      let pc = ugt(ebx, 4) ? 0x40aa98 : ro_u32(0x476db0 + Math.imul(ebx, 4));
       for (;;) {
         switch (pc) {
           case 0x40aa98:
@@ -1105,7 +1105,7 @@ export class CGameScreen {
               continue;
             }
             eax = obj.getKind();
-            if (eax !== 0x9) {
+            if (eax !== 9) {
               pc = 0x40ad3e;
               continue;
             }
@@ -1115,41 +1115,41 @@ export class CGameScreen {
               pc = 0x40acc8;
               continue;
             }
-            eax = G.data_4a0cc0.getString(0x5, 0x19);
+            eax = G.data_4a0cc0.getString(5, 0x19);
             drawShadowedText(hdc.get(), eax, 0x140, 0x1a3, 0xa5, 3, 0);
             r = localPlayer.getMarketShare(shareOut1, 1);
             d = toDouble(mul(fromDouble(r.get()), fromDouble(ro_f64(0x476d9c))));
-            fmt = G.data_4a0cc0.getString(0x5, 0x1b);
+            fmt = G.data_4a0cc0.getString(5, 0x1b);
             // call sub_46956c (sprintf: buf, fmt, double; the 4 slots of each
             // of the four sprintf calls are popped together by `add esp, 0x40` @0x40acc3)
             sprintf(textBuf, fmt, d);
             drawShadowedText(hdc.get(), textBuf, 0x140, 0x1b2, 0xa5, 1, 0);
             r = localPlayer.getMarketShare(shareOut2, 2);
             d = toDouble(mul(fromDouble(r.get()), fromDouble(ro_f64(0x476d9c))));
-            fmt = G.data_4a0cc0.getString(0x5, 0x1c);
+            fmt = G.data_4a0cc0.getString(5, 0x1c);
             sprintf(textBuf, fmt, d);
             drawShadowedText(hdc.get(), textBuf, 0x140, 0x1c1, 0xa5, 1, 0);
             r = localPlayer.getMarketShare(shareOut3, 3);
             d = toDouble(mul(fromDouble(r.get()), fromDouble(ro_f64(0x476d9c))));
-            fmt = G.data_4a0cc0.getString(0x5, 0x1d);
+            fmt = G.data_4a0cc0.getString(5, 0x1d);
             sprintf(textBuf, fmt, d);
             drawShadowedText(hdc.get(), textBuf, 0x140, 0x1d0, 0xa5, 1, 0);
             r = localPlayer.getMarketShare(shareOut4, 4);
             d = toDouble(mul(fromDouble(r.get()), fromDouble(ro_f64(0x476d9c))));
-            fmt = G.data_4a0cc0.getString(0x5, 0x1e);
+            fmt = G.data_4a0cc0.getString(5, 0x1e);
             sprintf(textBuf, fmt, d);
             drawShadowedText(hdc.get(), textBuf, 0x140, 0x1df, 0xa5, 1, 0);
             pc = 0x40ad3e;
             continue;
           case 0x40acc8:
             eax = obj.getRelation();
-            if (eax === 0x1) {
+            if (eax === 1) {
               // sub_467000(5, 0x1f)
-              eax = G.data_4a0cc0.getString(0x5, 0x1f);
+              eax = G.data_4a0cc0.getString(5, 0x1f);
               drawShadowedText(hdc.get(), eax, 0x140, 0x1a3, 0xa5, 3, 1);
-            } else if (eax === 0x2) {
+            } else if (eax === 2) {
               // sub_467000(5, 0x20)
-              eax = G.data_4a0cc0.getString(0x5, 0x20);
+              eax = G.data_4a0cc0.getString(5, 0x20);
               drawShadowedText(hdc.get(), eax, 0x140, 0x1a3, 0xa5, 3, 2);
             }
             pc = 0x40ad3e;
@@ -1190,7 +1190,7 @@ export class CGameScreen {
               continue;
             }
             eax = obj.getRelation();
-            if (eax === 0x5) {
+            if (eax === 5) {
               pc = 0x40af11;
               continue;
             }
@@ -1200,12 +1200,12 @@ export class CGameScreen {
               continue;
             }
             eax = ebx.getName();
-            fmt = G.data_4a0cc0.getString(0x5, 0x27);
+            fmt = G.data_4a0cc0.getString(5, 0x27);
             sprintf(textBuf, fmt, eax);
             // (stack sharing, _abi.md §8 proven: the `push ebx` @0x40aea3 is vt+0xe0's argument)
             ecx = this.world.getLocalPlayer();
             eax = ecx.getRelation(ebx);
-            if (eax === 0x2) {
+            if (eax === 2) {
               drawShadowedText(hdc.get(), textBuf, 0x140, 0x1b5, 0xa5, 1, 2);
             } else {
               drawShadowedText(hdc.get(), textBuf, 0x140, 0x1b5, 0xa5, 1, 1);
@@ -1256,12 +1256,12 @@ export class CGameScreen {
             boxRect.field_0x4 = 0x3f;
             boxRect.field_0x8 = crtFtol(mul(fromDouble(progress), fromDouble(ro_f32(0x476dac))));
             boxRect.field_0xc = 0x64;
-            return backBuf.bltFast((ro_i32(0x476bb8) + 0x3) | 0, (ro_i32(0x476bc4) + -0x2e) | 0,
+            return backBuf.bltFast((ro_i32(0x476bb8) + 3) | 0, (ro_i32(0x476bc4) + -0x2e) | 0,
               this.buttonSurface, boxRect, 0x11);
           }
           case 0x40b103:
             eax = obj.getKind();
-            if (eax === 0x5) {
+            if (eax === 5) {
               ebx = obj.getUnitType();
               // (image: 0x40b138, 0x40b15b, 0x40b17e, 0x40b1a1, 0x40b1c4, 0x40b20a, 0x40b2ad, 0x40b1e7, 0x40b22d,
               //  0x40b24d, 0x40b2ad, 0x40b26d, 0x40b28d)
@@ -1276,87 +1276,87 @@ export class CGameScreen {
             continue;
           case 0x40b138:
             // sprintf with the string as format, no arguments
-            fmt = G.data_4a0cc0.getString(0x5, 0x1);
+            fmt = G.data_4a0cc0.getString(5, 1);
             sprintf(textBuf, fmt);
             pc = 0x40b2cb;
             continue;
           case 0x40b15b:
-            fmt = G.data_4a0cc0.getString(0x5, 0x2);
+            fmt = G.data_4a0cc0.getString(5, 2);
             sprintf(textBuf, fmt);
             pc = 0x40b2cb;
             continue;
           case 0x40b17e:
-            fmt = G.data_4a0cc0.getString(0x5, 0x3);
+            fmt = G.data_4a0cc0.getString(5, 3);
             sprintf(textBuf, fmt);
             pc = 0x40b2cb;
             continue;
           case 0x40b1a1:
-            fmt = G.data_4a0cc0.getString(0x5, 0x4);
+            fmt = G.data_4a0cc0.getString(5, 4);
             sprintf(textBuf, fmt);
             pc = 0x40b2cb;
             continue;
           case 0x40b1c4:
-            fmt = G.data_4a0cc0.getString(0x5, 0x5);
+            fmt = G.data_4a0cc0.getString(5, 5);
             sprintf(textBuf, fmt);
             pc = 0x40b2cb;
             continue;
           case 0x40b1e7:
-            fmt = G.data_4a0cc0.getString(0x5, 0x6);
+            fmt = G.data_4a0cc0.getString(5, 6);
             sprintf(textBuf, fmt);
             pc = 0x40b2cb;
             continue;
           case 0x40b20a:
-            fmt = G.data_4a0cc0.getString(0x5, 0x7);
+            fmt = G.data_4a0cc0.getString(5, 7);
             sprintf(textBuf, fmt);
             pc = 0x40b2cb;
             continue;
           case 0x40b22d:
-            fmt = G.data_4a0cc0.getString(0x5, 0x8);
+            fmt = G.data_4a0cc0.getString(5, 8);
             sprintf(textBuf, fmt);
             pc = 0x40b2cb;
             continue;
           case 0x40b24d:
-            fmt = G.data_4a0cc0.getString(0x5, 0x9);
+            fmt = G.data_4a0cc0.getString(5, 9);
             sprintf(textBuf, fmt);
             pc = 0x40b2cb;
             continue;
           case 0x40b26d:
-            fmt = G.data_4a0cc0.getString(0x5, 0xa);
+            fmt = G.data_4a0cc0.getString(5, 0xa);
             sprintf(textBuf, fmt);
             pc = 0x40b2cb;
             continue;
           case 0x40b28d:
-            fmt = G.data_4a0cc0.getString(0x5, 0x57);
+            fmt = G.data_4a0cc0.getString(5, 0x57);
             sprintf(textBuf, fmt);
             pc = 0x40b2cb;
             continue;
           case 0x40b2ad:
-            fmt = G.data_4a0cc0.getString(0x5, 0xb);
+            fmt = G.data_4a0cc0.getString(5, 0xb);
             sprintf(textBuf, fmt);                      // 0x40b2bb..0x40b2c8 (falls into 0x40b2cb)
             pc = 0x40b2cb;
             continue;
           case 0x40b2cb:
             eax = obj.isDisguised();
             if (eax !== 0) {
-              eax = G.data_4a0cc0.getString(0x5, 0xc);
+              eax = G.data_4a0cc0.getString(5, 0xc);
               strcat(textBuf, eax);
             }
             pc = 0x40b337;
             continue;
           case 0x40b2f9:
-            fmt = G.data_4a0cc0.getString(0x5, 0xd);
+            fmt = G.data_4a0cc0.getString(5, 0xd);
             sprintf(textBuf, fmt);
             pc = 0x40b337;
             continue;
           case 0x40b319:
-            fmt = G.data_4a0cc0.getString(0x5, 0xe);
+            fmt = G.data_4a0cc0.getString(5, 0xe);
             sprintf(textBuf, fmt);                      // 0x40b327..0x40b334 (falls into 0x40b337)
             pc = 0x40b337;
             continue;
           case 0x40b337:
             ebx = obj.getRelation();
             // (image: 0x40b8e8, 0x40b680, 0x40b6ac, 0x40b34f, 0x40b8e8)
-            pc = ugt(ebx, 0x4) ? 0x40b34f : ro_u32(0x476df8 + Math.imul(ebx, 4));
+            pc = ugt(ebx, 4) ? 0x40b34f : ro_u32(0x476df8 + Math.imul(ebx, 4));
             continue;
           case 0x40b34f:
             drawShadowedText(hdc.get(), textBuf, 0x140, 0x1a3, 0xa5, 3, 3);
@@ -1369,10 +1369,10 @@ export class CGameScreen {
               continue;
             }
             eax = obj.getKind();
-            if (eax !== 0x9) {
+            if (eax !== 9) {
               eax = obj.computeIncome();
               eax = formatNumberWithSpaces(eax);
-              fmt = G.data_4a0cc0.getString(0x5, 0x22);
+              fmt = G.data_4a0cc0.getString(5, 0x22);
               sprintf(textBuf, fmt, eax);
               drawShadowedText(hdc.get(), textBuf, 0x140, 0x1b5, 0xa5, 1, 0);
             }
@@ -1386,14 +1386,14 @@ export class CGameScreen {
             }
             eax = obj.getAccumulatedIncome();
             eax = formatNumberWithSpaces(eax);
-            fmt = G.data_4a0cc0.getString(0x5, 0x23);
+            fmt = G.data_4a0cc0.getString(5, 0x23);
             sprintf(textBuf, fmt, eax);
             eax = obj.getIllegalKind();
-            if (eax !== 0x5) {
+            if (eax !== 5) {
               drawShadowedText(hdc.get(), textBuf, 0x140, 0x1c7, 0xa5, 1, 0);
             }
-            ebx = (obj.getIllegalKind() - 0x1) | 0;
-            if (ugt(ebx, 0x3)) {
+            ebx = (obj.getIllegalKind() - 1) | 0;
+            if (ugt(ebx, 3)) {
               pc = 0x40b4f0;
               continue;
             }
@@ -1403,19 +1403,19 @@ export class CGameScreen {
             eax = obj.getIllegalKind();
             r = localPlayer.getMarketShare(shareOut, eax);
             d = toDouble(mul(fromDouble(r.get()), fromDouble(ro_f64(0x476d9c))));
-            fmt = G.data_4a0cc0.getString(0x5, 0x24);
+            fmt = G.data_4a0cc0.getString(5, 0x24);
             sprintf(textBuf, fmt, d);
             drawShadowedText(hdc.get(), textBuf, 0x140, 0x1d6, 0xa5, 1, 0);
             pc = 0x40b4f0;
             continue;
           case 0x40b4f0:
             eax = obj.getKind();
-            if (eax === 0x5) {
+            if (eax === 5) {
               eax = obj.getUnitType();
-              if (eax === 0x7) {
+              if (eax === 7) {
                 eax = obj.getCarriedMoney();
                 eax = formatNumberWithSpaces(eax);
-                fmt = G.data_4a0cc0.getString(0x5, 0x25);
+                fmt = G.data_4a0cc0.getString(5, 0x25);
                 sprintf(textBuf, fmt, eax);
                 drawShadowedText(hdc.get(), textBuf, 0x140, 0x1c7, 0xa5, 1, 0);
               }
@@ -1424,7 +1424,7 @@ export class CGameScreen {
             continue;
           case 0x40b567:
             eax = obj.getKind();
-            if (eax !== 0x5) {
+            if (eax !== 5) {
               pc = 0x40af11;
               continue;
             }
@@ -1440,7 +1440,7 @@ export class CGameScreen {
             }
             eax = obj.getCarriedMoney();
             eax = formatNumberWithSpaces(eax);
-            fmt = G.data_4a0cc0.getString(0x5, 0x26);
+            fmt = G.data_4a0cc0.getString(5, 0x26);
             sprintf(textBuf, fmt, eax);
             drawShadowedText(hdc.get(), textBuf, 0x140, 0x1c7, 0xa5, 1, 0);
             pc = 0x40af11;
@@ -1452,17 +1452,17 @@ export class CGameScreen {
               continue;
             }
             eax = obj.getRelation();
-            if (eax === 0x4) {
+            if (eax === 4) {
               pc = 0x40b748;
               continue;
             }
             eax = obj.getRelation();
-            if (eax === 0x1) {
+            if (eax === 1) {
               pc = 0x40b748;
               continue;
             }
             eax = obj.getRelation();
-            if (eax === 0x3) {
+            if (eax === 3) {
               pc = 0x40b748;
               continue;
             }
@@ -1473,7 +1473,7 @@ export class CGameScreen {
           case 0x40b664:
             ebx = obj.getRelation();
             // (image: 0x40b8e8, 0x40b680, 0x40b6ac, 0x40b34f, 0x40b8e8, 0x40ad3e)
-            pc = ugt(ebx, 0x5) ? 0x40b34f : ro_u32(0x476e1c + Math.imul(ebx, 4));
+            pc = ugt(ebx, 5) ? 0x40b34f : ro_u32(0x476e1c + Math.imul(ebx, 4));
             continue;
           case 0x40b680:
             drawShadowedText(hdc.get(), textBuf, 0x140, 0x1a3, 0xa5, 3, 1);
@@ -1491,7 +1491,7 @@ export class CGameScreen {
             }
             eax = obj.getSalary();
             eax = formatNumberWithSpaces(eax);
-            fmt = G.data_4a0cc0.getString(0x5, 0x21);
+            fmt = G.data_4a0cc0.getString(5, 0x21);
             sprintf(textBuf, fmt, eax);
             drawShadowedText(hdc.get(), textBuf, 0x140, 0x1b5, 0xa5, 1, 0);
             pc = 0x40b3f1;
@@ -1499,53 +1499,53 @@ export class CGameScreen {
           case 0x40b748:
             ebx = obj.getIllegalKind();
             // (image: 0x40b764, 0x40b816, 0x40b839, 0x40b85c, 0x40b87f, 0x40b8a2)
-            pc = ugt(ebx, 0x5) ? 0x40b8c5 : ro_u32(0x476e34 + Math.imul(ebx, 4));
+            pc = ugt(ebx, 5) ? 0x40b8c5 : ro_u32(0x476e34 + Math.imul(ebx, 4));
             continue;
           case 0x40b764:
             ebx = obj.getParentBlock();
             eax = ebx.getDistrictClass();
             if (eax === 0) {
-              eax = G.data_4a0cc0.getString(0x5, 0xf);
+              eax = G.data_4a0cc0.getString(5, 0xf);
               strcpy(textBuf, eax);
-            } else if (eax === 0x1) {
-              eax = G.data_4a0cc0.getString(0x5, 0x10);
+            } else if (eax === 1) {
+              eax = G.data_4a0cc0.getString(5, 0x10);
               strcpy(textBuf, eax);
-            } else if (eax === 0x2) {
-              eax = G.data_4a0cc0.getString(0x5, 0x11);
+            } else if (eax === 2) {
+              eax = G.data_4a0cc0.getString(5, 0x11);
               strcpy(textBuf, eax);
             } else {
-              eax = G.data_4a0cc0.getString(0x5, 0x12);  // 0x40b7f3..0x40b7fc (0x40b788: jmp 0x40b7f3)
+              eax = G.data_4a0cc0.getString(5, 0x12);  // 0x40b7f3..0x40b7fc (0x40b788: jmp 0x40b7f3)
               strcpy(textBuf, eax);
             }
             pc = 0x40b664;
             continue;
           case 0x40b816:
-            eax = G.data_4a0cc0.getString(0x5, 0x13);
+            eax = G.data_4a0cc0.getString(5, 0x13);
             strcpy(textBuf, eax);                      // strcpy
             pc = 0x40b664;
             continue;
           case 0x40b839:
-            eax = G.data_4a0cc0.getString(0x5, 0x14);
+            eax = G.data_4a0cc0.getString(5, 0x14);
             strcpy(textBuf, eax);
             pc = 0x40b664;
             continue;
           case 0x40b85c:
-            eax = G.data_4a0cc0.getString(0x5, 0x15);
+            eax = G.data_4a0cc0.getString(5, 0x15);
             strcpy(textBuf, eax);
             pc = 0x40b664;
             continue;
           case 0x40b87f:
-            eax = G.data_4a0cc0.getString(0x5, 0x16);
+            eax = G.data_4a0cc0.getString(5, 0x16);
             strcpy(textBuf, eax);
             pc = 0x40b664;
             continue;
           case 0x40b8a2:
-            eax = G.data_4a0cc0.getString(0x5, 0x17);
+            eax = G.data_4a0cc0.getString(5, 0x17);
             strcpy(textBuf, eax);
             pc = 0x40b664;
             continue;
           case 0x40b8c5:
-            eax = G.data_4a0cc0.getString(0x5, 0x18);
+            eax = G.data_4a0cc0.getString(5, 0x18);
             strcpy(textBuf, eax);
             pc = 0x40b664;
             continue;
@@ -2169,8 +2169,8 @@ export class CGameScreen {
             // HUD value rectangles, 16-byte records {left, top, right, bottom}
             // ending at 0x476c04 + 0x10*(var_bc-5) (read-only table 0x476bf8.., UIObjectsBig.md/_globals.md)
             if (ro_i32(rectPtr - 0xc) < cursor.field_0x0 &&
-                ((ro_i32(rectPtr - 0x4) + 0x28) | 0) > cursor.field_0x0 &&
-                ro_i32(rectPtr - 0x8) < cursor.field_0x4 &&
+                ((ro_i32(rectPtr - 4) + 0x28) | 0) > cursor.field_0x0 &&
+                ro_i32(rectPtr - 8) < cursor.field_0x4 &&
                 ro_i32(rectPtr) > cursor.field_0x4) {
               const ebx = (category - 5) | 0;
               // jump table 0x476e78 = [0x40c3d0, 0x40c433, 0x40c512, 0x40c5f1, 0x40c6d0]
@@ -2803,7 +2803,7 @@ export class CGameScreen {
         i = (i + 1) | 0;
         rightEdge = (rect.field_0x8 + 2) | 0;
       } while (rightEdge > i);
-      return fieldPtr(rect, 0x8);                             // the caller ignores it
+      return fieldPtr(rect, 8);                             // the caller ignores it
     }
 
     // Original: sub_40ebd0 at 0x40ebd0
@@ -2981,7 +2981,7 @@ export class CGameScreen {
                 pixelOffset = (pixelOffset + 2) | 0;
                 edi2 = (edi2 + 1) | 0;
             } while (((rect.field_0x8 + 2) | 0) > edi2);
-            return fieldPtr(rect, 0x8);
+            return fieldPtr(rect, 8);
         }
         return surfaceDesc;
     }
@@ -3142,7 +3142,7 @@ export class CGameScreen {
             this.colorTable[4] = 0xff;
             this.colorTable[5] = 0x2080;
             this.colorTable[6] = 0x40bf;
-            this.colorTable[7] = 0x0;
+            this.colorTable[7] = 0;
             this.colorTable[8] = 0x2fc0;
             this.colorTable[9] = 0x2000;
         }
@@ -3929,7 +3929,7 @@ export class CGameScreen {
           let ebx = 0x476c04;                                             // slider table 0x476bf8 + 0xc
           for (;;) {
             // [ebx-0xc] > x | x > [ebx-0x4] | y < [ebx-0x8] | y > [ebx] -> 0x41259a (signed)
-            if (!(ro_i32(ebx - 0xc) > x) && !(x > ro_i32(ebx - 0x4)) && !(y < ro_i32(ebx - 0x8)) && !(y > ro_i32(ebx))) {
+            if (!(ro_i32(ebx - 0xc) > x) && !(x > ro_i32(ebx - 4)) && !(y < ro_i32(ebx - 8)) && !(y > ro_i32(ebx))) {
               const ecx = (ebx - 0x476c04) >>> 4;
               this.activeSlider = ecx;
               const edx2 = (x - ro_i32((ecx << 4) + 0x476bf8)) | 0;
@@ -4782,7 +4782,7 @@ export class CGameScreen {
       if ((retVal & 0x48) !== 0) {
         this.deselectObject(object);
         retVal = flags;
-        if ((retVal & 0x8) !== 0) {
+        if ((retVal & 8) !== 0) {
           let groupOffset = 0;                                  // byte offset into +0x948
           do {
             // same element, index var_c/0x14
@@ -5177,7 +5177,7 @@ export class CGameScreen {
         return retVal;
       }
       retVal = lo16s(keyCode);
-      if (retVal === 0x9) {
+      if (retVal === 9) {
         // case 0x9: 0x410b31: cmp dword [edi+0x93c], 0x0; jne 0x410eba
         if (this.textEntryWidget !== 0) {
           return retVal;
@@ -5237,7 +5237,7 @@ export class CGameScreen {
         obj.initLayout(0x5f, 0x64, (ro_i32(0x476bac) + -0x1e) | 0, 0x26c, 3, 0xa);
         this.textEntryWidget.setFocused(1);
         retVal = G.data_477994.setFocusedWidget(this.textEntryWidget);
-        this.textEntryMode = 0x9;
+        this.textEntryMode = 9;
         return retVal;
       } else if (retVal === 0xb) {
         // case 0xb: 0x410c63: cmp dword [edi+0x93c], 0x0; jne 0x410eba

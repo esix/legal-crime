@@ -184,7 +184,7 @@ export class CPreferencesScreen {
         logPal.field_0x2 = 0x100;
         const palObj = this.palette;
         // &esi->palPalEntry is an interior pointer into the struct (§12b fieldPtr).
-        palObj.getEntries(0, 0, 0x100, fieldPtr(logPal, 0x4));
+        palObj.getEntries(0, 0, 0x100, fieldPtr(logPal, 4));
         const hPal = CreatePalette(logPal);
         crtOperatorDelete(logPal);
         GetNearestPaletteIndex(hPal, 0x24a374f);
@@ -377,7 +377,7 @@ export class CPreferencesScreen {
       do {
         // cmp [edx-0xc] (left), eax; jg next; jg next
         //                     movzx ecx, bx; cmp ecx, [edx-0x8] (top); jl next; cmp ecx, [edx] (bottom); jg next (all signed)
-        if (!(ro_i32(rectPtr - 0xc) > px) && !(px > ro_i32(rectPtr - 0x4)) && !(py < ro_i32(rectPtr - 0x8)) &&
+        if (!(ro_i32(rectPtr - 0xc) > px) && !(px > ro_i32(rectPtr - 4)) && !(py < ro_i32(rectPtr - 8)) &&
           !(py > ro_i32(rectPtr))) {
           G.data_477994.setFocusedWidget(0);
           // edx survives the call: sub_4072c0 (0x4072c0..0x4072d6) never writes edx.
@@ -443,7 +443,7 @@ export class CPreferencesScreen {
         // jg next
         //                     (right); jg next; movzx eax, bx; cmp eax, [edx-0x8] (top); jl next; cmp eax, [edx] (bottom);
         //                     jg next (all signed)
-        if (!(ro_i32(rectPtr - 0xc) > px) && !(px > ro_i32(rectPtr - 0x4)) && !(py < ro_i32(rectPtr - 0x8)) &&
+        if (!(ro_i32(rectPtr - 0xc) > px) && !(px > ro_i32(rectPtr - 4)) && !(py < ro_i32(rectPtr - 8)) &&
           !(py > ro_i32(rectPtr))) {
           hovered = i;
         }

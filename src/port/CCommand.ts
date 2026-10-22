@@ -314,7 +314,7 @@ export class CCommand extends CFactoryObject {
     destroyCommand(flags: any) {
       if (this) {
         this.destructCommand();                     // CCommand dtor
-        if (flags & 0x1) {
+        if (flags & 1) {
           crtOperatorDelete(this);
         }
       }

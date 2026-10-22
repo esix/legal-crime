@@ -302,7 +302,7 @@ export class C45fd50 {
       let barEntry = 0x48e4ec;                               // bar table, stride 0x10
       let barIdx = 0;                                      // index into rankBarLengths (+0x8)
       do {
-        retVal = backBuffer.bltFast(ro_i32(barEntry), (ro_i32(barEntry + 0x4) + this.rankBarLengths[barIdx]) | 0, this.surface, srcRect, 0x11);
+        retVal = backBuffer.bltFast(ro_i32(barEntry), (ro_i32(barEntry + 4) + this.rankBarLengths[barIdx]) | 0, this.surface, srcRect, 0x11);
         barEntry = barEntry + 0x10;
         barIdx = barIdx + 1;
       } while (ult(barEntry, 0x48e53c));

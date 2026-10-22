@@ -156,7 +156,7 @@ export class CLicenceScreen {
         logPal.field_0x2 = 0x100;
         const palObj = this.palette;
         // &esi->palPalEntry is an interior pointer into the struct (§12b fieldPtr).
-        palObj.getEntries(0, 0, 0x100, fieldPtr(logPal, 0x4));
+        palObj.getEntries(0, 0, 0x100, fieldPtr(logPal, 4));
         const hPal = CreatePalette(logPal);
         crtOperatorDelete(logPal);
         GetNearestPaletteIndex(hPal, 0x24a374f);

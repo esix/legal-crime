@@ -9,7 +9,7 @@ export class CControl_Id03 extends CControl {
     // Original: sub_404622 at 0x404622
     // vtable slot +0x50 (type id). No register/stack inputs. Returns al only. ecx param per §7a Q1 (vtable slot; unused).
     getFactoryId() {
-      return 0x3;
+      return 3;
     }
 
     // Original: sub_404630 at 0x404630

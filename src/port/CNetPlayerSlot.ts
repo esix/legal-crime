@@ -456,14 +456,14 @@ export class CNetPlayerSlot extends CRefItem {
     /** Delete every packet in the archived turn list (+0x48). */
     clearTurnHistory() {
       const archive = this.archivedTurnList;
-      let packet = archive.navigate(0x4);
+      let packet = archive.navigate(4);
       if (packet !== 0) {
         do {
           archive.removeCurrent();
           if (packet !== 0) {
-            packet.destroy(0x1);
+            packet.destroy(1);
           }
-          packet = archive.navigate(0x4);
+          packet = archive.navigate(4);
         } while (packet !== 0);
       }
       return packet;
@@ -481,7 +481,7 @@ export class CNetPlayerSlot extends CRefItem {
         this.unackedList.destroyList();
         this.outgoingQueue.destroyList();
         this.destructRefItem();                                // CRefItem dtor
-        if ((flags & 0x1) !== 0) {
+        if ((flags & 1) !== 0) {
           crtOperatorDelete(this);
         }
       return this;
@@ -511,7 +511,7 @@ export class CNetPlayerSlot extends CRefItem {
         // original (JS returns the int16 value only). A caller using the upper bits would differ.
         return this.turnEndCount;
       }
-      return 0x1;
+      return 1;
     }
 
     // Original: sub_45b500 at 0x45b500

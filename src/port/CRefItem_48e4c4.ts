@@ -16,7 +16,7 @@ export class CRefItem_48e4c4 extends CRefItem {
     destroy(flags: any) {
             setClass(this, CRefItem_48e4c4);
             this.destructRefItem();
-            if ((flags & 0x1) !== 0) {
+            if ((flags & 1) !== 0) {
                 crtOperatorDelete(this);
             }
         return this;
@@ -30,9 +30,9 @@ export class CRefItem_48e4c4 extends CRefItem {
     initRefItem48e4c4(packet: any): any {
         this.initRefItem(0);                                 // CRefItem tag 0
         setClass(this, CRefItem_48e4c4);
-        this.presentMark = 0x1;
+        this.presentMark = 1;
         // string table group 2, index 0
-        const defaultName = G.data_4a0cc0.getString(0x2, 0);
+        const defaultName = G.data_4a0cc0.getString(2, 0);
         // add esp, 8 @0x45fa32
         // UNVERIFIED (X8): original can overflow nameText (+0x8) (char[0x14]) here; no length check.
         const nameBuf = this.nameText;
@@ -41,7 +41,7 @@ export class CRefItem_48e4c4 extends CRefItem {
         // record overwrites +0x68..+0x74 and past the object in the original, which the separate JS fields cannot reproduce.
         this.isValid = packet.readMsg3ePlayerInfo(ref(this, 'field_0x6c'), ref(this, 'field_0x68'), nameBuf, this.infoText) | 0;
         if (packet !== 0) {
-            packet.destroy(0x1);
+            packet.destroy(1);
         }
         return this;
     }

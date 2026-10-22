@@ -25,7 +25,7 @@ import { sprintf, strcpy, strlen } from "./crt.js";
 // cdecl; s0 = BITMAPINFOHEADER bytes. Returns 1 if biSize == 0x28 (BITMAPINFOHEADER) else 0.
 /** Returns 1 if the DIB header's size field is 0x28 (BITMAPINFOHEADER), else 0. */
 export function isBitmapInfoHeader(header) {
-    if (rd32(header, 0x0) === 0x28) {
+    if (rd32(header, 0) === 0x28) {
         return 1;
     }
     return 0;
@@ -44,11 +44,11 @@ export function getDibHeaderColorCount(header) {
         count = rd16u(header, 0xa);
     }
     const bitCount = count;
-    if (bitCount === 0x1) {
-        count = 0x2;
-    } else if (bitCount === 0x4) {
+    if (bitCount === 1) {
+        count = 2;
+    } else if (bitCount === 4) {
         count = 0x10;
-    } else if (bitCount === 0x8) {
+    } else if (bitCount === 8) {
         count = 0x100;
     } else {                                 // je / jmp 0x407eaf (both)
         count = 0;
@@ -106,11 +106,11 @@ export function stopGameSound(slotIndex) {
 /** Formats an integer with spaces between 3-digit groups into a static buffer. */
 export function formatNumberWithSpaces(value) {
     const digits = new Uint8Array(0x50);     // [ebp-0x54..ebp-0x5]: char[0x50] local (ghidra var_58h)
-    let first = 0x1;
+    let first = 1;
     // "%ld", _globals.md 0x476974
     sprintf(digits, 0x476974, value);
     const len = strlen(digits) | 0;
-    if (len < 0x4) {
+    if (len < 4) {
         strcpy(G.data_4a0dec, digits);
         return G.data_4a0dec;
     }
@@ -162,10 +162,10 @@ export function getAppTicksPerSecond() {
 /** Decrements the global countdown; on expiry reloads it from tick count % 100 and returns 1. */
 export function tickRandomCountdown() {
     G.data_4a0e4c = (G.data_4a0e4c - 1) | 0;
-    if (G.data_4a0e4c < 0x1) {
+    if (G.data_4a0e4c < 1) {
         const ticks = readTickCount() | 0;
         G.data_4a0e4c = (ticks % 0x64) | 0;
-        return 0x1;
+        return 1;
     }
     return 0;
 }
@@ -228,7 +228,7 @@ export function isNetPlayerStatusNegative(playerId) {
         const player = G.data_477994.findPlayerById(playerId);
         if (player !== 0) {
             if (isPlayerSlotStatusNegative(player) !== 0) {
-                return 0x1;
+                return 1;
             }
         }
     }
@@ -265,7 +265,7 @@ export function queryCommError() {
 // No direct call site. eax at return is the idiv quotient GetTickCount() / 100 (0x408d6a), returned as such.
 /** Initializes the string table and seeds the global countdown from the tick count. */
 export function initStringTableAndCountdown() {
-    G.data_4a0cc0.initStringTable(0x2);
+    G.data_4a0cc0.initStringTable(2);
     const ticks = readTickCount() | 0;
     G.data_4a0e4c = (ticks % 0x64) | 0;
     return (ticks / 0x64) | 0;                 // ret with eax = quotient of idiv 0x408d6a

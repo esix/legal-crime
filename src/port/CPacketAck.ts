@@ -26,7 +26,7 @@ export class CPacketAck extends CPacket {
     // The vtable stores are inside the non-deleting dtor sub_45a0b0.
     destroy(flags: any) {
             this.destructPacketAck();                                      // CPacketAck dtor
-            if ((flags & 0x1) !== 0) {
+            if ((flags & 1) !== 0) {
                 crtOperatorDelete(this);
             }
         return this;
@@ -237,7 +237,7 @@ export class CPacketAck extends CPacket {
     buildHostPlayerQuitMessage(playerId: any) {
         memset(this.payload, 0, 0x100);                     // memset(this+8, 0, 0x100)
         const body = this.payload.subarray(1);
-        sprintf(body, 0x48de84, 0x7, (playerId << 16) >> 16);
+        sprintf(body, 0x48de84, 7, (playerId << 16) >> 16);
         const bodyLen = strlen(body) & 0xff;
         this.payload[0] = bodyLen;
         const totalLen = ((bodyLen << 24) >> 24) + 1;
@@ -265,7 +265,7 @@ export class CPacketAck extends CPacket {
     buildTurnSequenceMessage(unused1: any, nextSequence: any) {
         memset(this.payload, 0, 0x100);                     // memset(this+8, 0, 0x100)
         const body = this.payload.subarray(1);
-        sprintf(body, 0x48de97, 0x5, (nextSequence << 24) >> 24);
+        sprintf(body, 0x48de97, 5, (nextSequence << 24) >> 24);
         const bodyLen = strlen(body) & 0xff;
         this.payload[0] = bodyLen;
         const totalLen = ((bodyLen << 24) >> 24) + 1;

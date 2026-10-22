@@ -26,16 +26,16 @@ export class CNetMsg_49140c extends CNetMsgBase {
         playerObj = objList.seek(5, 0);
       }
       if (aliveCount !== 0) {
-        if (aliveCount !== 0x1) {
+        if (aliveCount !== 1) {
           return 0;
         }
         // the CObList's embedded CList
         const count = objList.field_0x4.getCount();
-        if (lo16s(count) <= 0x1) {
+        if (lo16s(count) <= 1) {
           return 0;
         }
       }
-      return 0x1;
+      return 1;
     }
 
     // Original: sub_464010 at 0x464010
@@ -44,7 +44,7 @@ export class CNetMsg_49140c extends CNetMsgBase {
     isVictoryFor(player: any) {
       const alive = player.isAlive();
       // inc eax  -> (eax == 0) ? 0 : 1
-      return (alive >>> 0) < 0x1 ? 0 : 0x1;
+      return (alive >>> 0) < 1 ? 0 : 1;
     }
 
     // Original: sub_463f81 at 0x463f81

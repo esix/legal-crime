@@ -37,7 +37,7 @@ export function parseGameSetupPacket(packet, outNum0, outNum1, outName, outText,
   let count = 0;
   let tmp;
   let fieldLen;
-  if (packet.getControlMessageType() !== 0x3) {
+  if (packet.getControlMessageType() !== 3) {
     return 0;
   }
   if (packet.field_0x8[1] !== 0) {
@@ -48,12 +48,12 @@ export function parseGameSetupPacket(packet, outNum0, outNum1, outName, outText,
       }
       tmp = (tmp + 1) | 0;
       pos = (pos + 1) | 0;
-      if (uge(count, 0x2)) {
+      if (uge(count, 2)) {
         break;
       }
     } while (packet.field_0x8[tmp] !== 0);
   }
-  if (count !== 0x2) {
+  if (count !== 2) {
     return 0;
   }
   if (packet.field_0x8[pos] === 0) {
@@ -72,12 +72,12 @@ export function parseGameSetupPacket(packet, outNum0, outNum1, outName, outText,
       }
       tmp = (tmp + 1) | 0;
       pos = (pos + 1) | 0;
-      if (uge(count, 0x1)) {
+      if (uge(count, 1)) {
         break;
       }
     } while (packet.field_0x8[tmp] !== 0);
   }
-  if (count !== 0x1) {
+  if (count !== 1) {
     return 0;
   }
   if (packet.field_0x8[pos] === 0) {
@@ -96,12 +96,12 @@ export function parseGameSetupPacket(packet, outNum0, outNum1, outName, outText,
       }
       tmp = (tmp + 1) | 0;
       pos = (pos + 1) | 0;
-      if (uge(count, 0x1)) {
+      if (uge(count, 1)) {
         break;
       }
     } while (packet.field_0x8[tmp] !== 0);
   }
-  if (count !== 0x1) {
+  if (count !== 1) {
     return 0;
   }
   if (packet.field_0x8[pos] === 0) {
@@ -119,12 +119,12 @@ export function parseGameSetupPacket(packet, outNum0, outNum1, outName, outText,
       }
       tmp = (tmp + 1) | 0;
       pos = (pos + 1) | 0;
-      if (uge(count, 0x1)) {
+      if (uge(count, 1)) {
         break;
       }
     } while (packet.field_0x8[tmp] !== 0);
   }
-  if (count !== 0x1) {
+  if (count !== 1) {
     return 0;
   }
   if (packet.field_0x8[pos] === 0) {
@@ -162,12 +162,12 @@ export function parseGameSetupPacket(packet, outNum0, outNum1, outName, outText,
       }
       tmp = (tmp + 1) | 0;
       pos = (pos + 1) | 0;
-      if (uge(count, 0x1)) {
+      if (uge(count, 1)) {
         break;
       }
     } while (packet.field_0x8[tmp] !== 0);
   }
-  if (count !== 0x1) {
+  if (count !== 1) {
     return 0;
   }
   if (packet.field_0x8[pos] === 0) {
@@ -206,12 +206,12 @@ export function parseGameSetupPacket(packet, outNum0, outNum1, outName, outText,
       }
       tmp = (tmp + 1) | 0;
       pos = (pos + 1) | 0;
-      if (uge(count, 0x1)) {
+      if (uge(count, 1)) {
         break;
       }
     } while (packet.field_0x8[tmp] !== 0);
   }
-  if (count !== 0x1) {
+  if (count !== 1) {
     return 0;
   }
   if (packet.field_0x8[pos] === 0) {
@@ -238,7 +238,7 @@ export function parseChatPacket(packet, playerId, outSender, outText) {
   let tmp;
   let fieldLen;
   tmp = packet.getControlMessageType();
-  if (tmp !== 0x9) {
+  if (tmp !== 9) {
     return 0;
   }
   if (packet.field_0x8[1] !== 0) {
@@ -249,12 +249,12 @@ export function parseChatPacket(packet, playerId, outSender, outText) {
       }
       tmp = (tmp + 1) | 0;
       pos = (pos + 1) | 0;
-      if (uge(count, 0x2)) {
+      if (uge(count, 2)) {
         break;
       }
     } while (packet.field_0x8[tmp] !== 0);
   }
-  if (count !== 0x2) {
+  if (count !== 2) {
     return 0;
   }
   if (packet.field_0x8[pos] === 0) {
@@ -272,12 +272,12 @@ export function parseChatPacket(packet, playerId, outSender, outText) {
       }
       tmp = (tmp + 1) | 0;
       pos = (pos + 1) | 0;
-      if (uge(count, 0x1)) {
+      if (uge(count, 1)) {
         break;
       }
     } while (packet.field_0x8[tmp] !== 0);
   }
-  if (count !== 0x1) {
+  if (count !== 1) {
     return 0;
   }
   if (packet.field_0x8[pos] === 0) {
@@ -315,12 +315,12 @@ export function parseChatPacket(packet, playerId, outSender, outText) {
       }
       tmp = (tmp + 1) | 0;
       pos = (pos + 1) | 0;
-      if (uge(count, 0x1)) {
+      if (uge(count, 1)) {
         break;
       }
     } while (packet.field_0x8[tmp] !== 0);
   }
-  if (count !== 0x1) {
+  if (count !== 1) {
     return 0;
   }
   if (packet.field_0x8[pos] === 0) {
@@ -391,16 +391,16 @@ export function parseChatPacket(packet, playerId, outSender, outText) {
 // Returns the final sub_41f3c2 result (0).
 /** Deletes player items not marked present, then clears the present flag on the rest. */
 export function pruneStalePlayerItems(playerList) {
-  let result = playerList.field_0x0.navigate(0x4);
+  let result = playerList.field_0x0.navigate(4);
   let item = result;
   for (;;) {
     if (item === 0) {
-      result = playerList.field_0x0.navigate(0x4);
+      result = playerList.field_0x0.navigate(4);
       item = result;
       if (item !== 0) {
         do {
           item.clearPresent();
-          result = playerList.field_0x0.navigate(0x5);
+          result = playerList.field_0x0.navigate(5);
           item = result;
         } while (item !== 0);
       }
@@ -410,12 +410,12 @@ export function pruneStalePlayerItems(playerList) {
     if (result === 0) {
       playerList.field_0x0.removeCurrent();
       if (item !== 0) {
-        item.destroy(0x1);
+        item.destroy(1);
       }
-      result = playerList.field_0x0.navigate(0x4);
+      result = playerList.field_0x0.navigate(4);
       item = result;
     } else {
-      result = playerList.field_0x0.navigate(0x5);
+      result = playerList.field_0x0.navigate(5);
       item = result;
     }
   }
@@ -427,7 +427,7 @@ export function pruneStalePlayerItems(playerList) {
 // __fastcall (ecx = CObjList444920), plain ret. Pops the first item (not deleted) and returns it (0 if empty).
 /** Unlinks and returns the first item of the player list (not deleted), or 0. */
 export function popFirstPlayerItem(playerList) {
-  const item = playerList.field_0x0.navigate(0x4);
+  const item = playerList.field_0x0.navigate(4);
   playerList.field_0x0.removeCurrent();
   return item;
 }
@@ -441,7 +441,7 @@ export function initTcpServer(server) {
   server.field_0x0 = -1;
   server.field_0x24 = 0;
   G.data_48d8cc = 0;
-  server.field_0x28 = 0x1;
+  server.field_0x28 = 1;
   return server;
 }
 
@@ -453,27 +453,27 @@ export function initTcpServer(server) {
 export function destroyTcpServer(server) {
   let list;
   const firstList = server.field_0x4;
-  let item = firstList.navigate(0x4);
+  let item = firstList.navigate(4);
   if (item !== 0) {
     list = firstList;
     do {
       list.removeCurrent();
       if (item !== 0) {
-        item.destroy(0x1);
+        item.destroy(1);
       }
-      item = list.navigate(0x4);
+      item = list.navigate(4);
     } while (item !== 0);
   }
   const secondList = server.field_0x14;
-  item = secondList.navigate(0x4);
+  item = secondList.navigate(4);
   if (item !== 0) {
     list = secondList;
     do {
       list.removeCurrent();
       if (item !== 0) {
-        item.destroy(0x1);
+        item.destroy(1);
       }
-      item = list.navigate(0x4);
+      item = list.navigate(4);
     } while (item !== 0);
   }
   const sock = server.field_0x0;
@@ -527,12 +527,12 @@ export function acceptServerConnection(server) {
     retVal = Ordinal_WSOCK32_3(sock);
     return retVal;
   }
-  retVal = server.field_0x4.insertItem(0x8, conn);
-  if ((retVal & 0xffff) === 0x1) {
+  retVal = server.field_0x4.insertItem(8, conn);
+  if ((retVal & 0xffff) === 1) {
     return retVal;
   }
   if (conn !== 0) {
-    retVal = conn.destroy(0x1);
+    retVal = conn.destroy(1);
   }
   return retVal;
 }
@@ -543,7 +543,7 @@ export function acceptServerConnection(server) {
 /** Server thread entry: raises priority, runs the server loop, then ends the thread. */
 export function tcpServerThreadMain(server) {
   const thread = GetCurrentThread();
-  SetThreadPriority(thread, 0x2);
+  SetThreadPriority(thread, 2);
   runTcpServerLoop(server);
   crtEndThread();
   return; // eax not set: original returns caller's stale eax (no return path: sub_46cd58 does not return)

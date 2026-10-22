@@ -173,9 +173,9 @@ export class CMobileObject extends CMapObject {
       // [ebp-0x10..ebp-0x1]: local copy of the 4 read-only dwords at 0x48b758..0x48b764 (raw frame bytes, §12b);
       // byte offset k of `frame` is [ebp-0x10+k].
       const frame = new Uint8Array(0x10);
-      wr32(frame, 0x0, ro_u32(0x48b758));
-      wr32(frame, 0x4, ro_u32(0x48b75c));
-      wr32(frame, 0x8, ro_u32(0x48b760));
+      wr32(frame, 0, ro_u32(0x48b758));
+      wr32(frame, 4, ro_u32(0x48b75c));
+      wr32(frame, 8, ro_u32(0x48b760));
       wr32(frame, 0xc, ro_u32(0x48b764));
       // detach from host
       const host = this.hostObject;
@@ -183,9 +183,9 @@ export class CMobileObject extends CMapObject {
       const dirOffset = lo16s(direction) + lo16s(direction);
       // UNVERIFIED: for lo16s(s0) outside 0..3 the original reads past the local copy (saved registers / other
       // frame bytes); not representable — rd16s below throws on such an out-of-range offset.
-      const stepX = rd16s(frame, 0x8 + dirOffset);
+      const stepX = rd16s(frame, 8 + dirOffset);
       this.mobileCellPos = setLo16(this.mobileCellPos, lo16s(this.mobileCellPos) + stepX);
-      const stepY = rd16s(frame, 0x0 + dirOffset);
+      const stepY = rd16s(frame, 0 + dirOffset);
       this.mobileCellPos = setHi16(this.mobileCellPos, hi16s(this.mobileCellPos) + stepY);
       const cellObjectId = this.world.getCellObjectId(this.mobileCellPos);
       const world = this.world;
@@ -243,7 +243,7 @@ export class CMobileObject extends CMapObject {
       // The original's stack garbage is therefore never observed; the JS initial 0 is irrelevant.
       const offsetX = localRef(0);
       const offsetY = localRef(0);
-      const arg_y = (y + -0x8) | 0;
+      const arg_y = (y + -8) | 0;
       this.getDrawOffset(offsetX, offsetY, 0);
       const visible = this.isVisible();
       if (visible === 0) {

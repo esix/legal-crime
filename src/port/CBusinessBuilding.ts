@@ -135,7 +135,7 @@ export class CBusinessBuilding extends CStaticObject {
     // vtable slot +0x2c (timer event); thiscall (this, s0 = event id, read as word), ret 4 (0x42101c). Returns 1.
     onTimerEvent(eventCode: any) {
       const code = lo16s(eventCode);
-      if (code === 0x4) {
+      if (code === 4) {
         const nowTmp = new CPtr();  // [ebp-0x38] stack CPtr (decision X2 / X3)
         const intervalTmp = new CPtr();  // [ebp-0x34] stack CPtr (decision X2 / X3)
         const dueTmp = new CPtr();  // [ebp-0x30] stack CPtr (decision X2 / X3)
@@ -164,12 +164,12 @@ export class CBusinessBuilding extends CStaticObject {
         this.world.scheduleEvent(this, 4, due);
         return 1;
       }
-      if (code === 0x1) {
+      if (code === 1) {
         if (ro_i32(0x47ddc8 + Math.imul(this.businessType, 0x30)) !== 0) {
           return bizTimerEvent1_42101f(this);
         }
       }
-      if (code === 0x2) {
+      if (code === 2) {
         if (ro_i32(0x47ddc8 + Math.imul(this.businessType, 0x30)) !== 0) {
           const nowTmp2 = new CPtr();  // [ebp-0xc] stack CPtr (decision X2 / X3)
           const weekTmp = new CPtr();  // [ebp-0x8] stack CPtr (decision X2 / X3)

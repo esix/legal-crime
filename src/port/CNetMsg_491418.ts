@@ -30,7 +30,7 @@ export class CNetMsg_491418 extends CNetMsgBase {
         } while (unit !== 0);
       }
       if (this.countLimit > aliveCount) {
-        return 0x1;                                     // ret 0x4 with eax = 1
+        return 1;                                     // ret 0x4 with eax = 1
       }
       return 0;
     }
@@ -39,7 +39,7 @@ export class CNetMsg_491418 extends CNetMsgBase {
     // Vtable slot +0x4 (0x491418). __thiscall (ecx = this), 1 stack slot (ret 4). Returns this+0x4 == s0.
     isVictoryFor(player: any) {
       if (this.player === player) {
-        return 0x1;                                     // ret 0x4 with eax = 1
+        return 1;                                     // ret 0x4 with eax = 1
       }
       return 0;
     }

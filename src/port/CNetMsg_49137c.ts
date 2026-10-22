@@ -18,7 +18,7 @@ export class CNetMsg_49137c extends CNetMsgBase {
       // no NULL test on ebx in the original
       const netIncome = playerObj.getNetIncome();
       if ((netIncome | 0) > (this.netIncomeThreshold | 0)) {
-        return 0x1;                                     // ret 0x4 with eax = 1
+        return 1;                                     // ret 0x4 with eax = 1
       }
       return 0;
     }
@@ -26,7 +26,7 @@ export class CNetMsg_49137c extends CNetMsgBase {
     // Original: sub_463650 at 0x463650
     // Vtable slot +0x4 (0x49137c). ecx and s0 not read (Q1: takes ecx). 1 stack slot (ret 4).
     isVictoryFor(player: any) {
-      return 0x1;
+      return 1;
     }
 
     // Original: sub_4635e7 at 0x4635e7

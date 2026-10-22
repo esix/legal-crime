@@ -17,7 +17,7 @@ export class CRefItem_48d620 extends CRefItem {
     destroy(flags: any) {
         setClass(this, CRefItem_48d620);
         this.destructRefItem();
-        if ((flags & 0x1) !== 0) {
+        if ((flags & 1) !== 0) {
           crtOperatorDelete(this);
         }
       return this;
@@ -53,7 +53,7 @@ export class CRefItem_48d620 extends CRefItem {
         // Destination is &sin_addr (struct field) and source a host byte buffer: deserialized by the sub_469380
         // struct<->bytes rule. UNVERIFIED: the hostent shape comes from the WSOCK32 host stub
         // (same form as sub_440c90 @0x440dd3).
-        memmove(fieldPtr(this.address, 0x4), hostEnt.field_0xc[0], i16(hostEnt.field_0xa));
+        memmove(fieldPtr(this.address, 4), hostEnt.field_0xc[0], i16(hostEnt.field_0xa));
       } else {
         this.address.field_0x4 = Ordinal_WSOCK32_10(this.hostName) >>> 0;
       }

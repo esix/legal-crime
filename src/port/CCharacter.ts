@@ -1587,7 +1587,7 @@ export class CCharacter extends CMobileObject {
       const code = eventCode & 0xffff;               // only ax written
       let obj = sender;
       let res;
-      if (code === 0x3) {
+      if (code === 3) {
         res = this.currentCommand;
         if (res) {
           res = res.cancelCommand();
@@ -1612,13 +1612,13 @@ export class CCharacter extends CMobileObject {
         }
         let ok = 0;                           // 1 = reached 0x42c686
         let typeId = this.unitType;
-        if (typeId === 0 || typeId === 0x1) {
+        if (typeId === 0 || typeId === 1) {
           res = obj.spendFavoursFor(0x2c);
           if (res !== 0) ok = 1;
         }
         if (!ok) {
           typeId = this.unitType;
-          if (typeId === 0x8 || typeId === 0x3 || typeId === 0x2) {   // cmp 8 / 3 / 2
+          if (typeId === 8 || typeId === 3 || typeId === 2) {   // cmp 8 / 3 / 2
             res = obj.spendFavoursFor(0x31);
             if (res !== 0) ok = 1;
           }
@@ -1696,7 +1696,7 @@ export class CCharacter extends CMobileObject {
       if (target.getKind() !== 0) {
         // fallthrough to 0x42c7d0
       } else if (target.getOwner() === this.owner) {
-      } else if (target.getBusinessCategory() === 0x7) {
+      } else if (target.getBusinessCategory() === 7) {
       } else {
         const player = this.owner;
         if (!player) {
@@ -1710,20 +1710,20 @@ export class CCharacter extends CMobileObject {
         if (this.isEnemyAt(pos) !== 0) {
           if (modifier !== 0) {
             const pos1 = target.getPosition();
-            return this.issueCommandAtCell(0x6, pos1);
+            return this.issueCommandAtCell(6, pos1);
           }
           const pos2 = target.getPosition();
-          return this.issueCommandAtCell(0x1, pos2);
+          return this.issueCommandAtCell(1, pos2);
         }
         if (modifier !== 0) {
           const pos3 = target.getPosition();
-          return this.issueCommandAtCell(0x5, pos3);
+          return this.issueCommandAtCell(5, pos3);
         }
         const pos4 = target.getPosition();
-        return this.issueCommandAtCell(0x0, pos4);
+        return this.issueCommandAtCell(0, pos4);
       }
       const pos5 = target.getPosition();
-      return this.issueCommandAtCell(0x2, pos5);
+      return this.issueCommandAtCell(2, pos5);
     }
 
     // Original: sub_42c868 at 0x42c868
@@ -1740,8 +1740,8 @@ export class CCharacter extends CMobileObject {
       const readyPtr = new CPtr();     // [ebp-0x4] stack CPtr (decision X2 / X3)
       const nowPtr = new CPtr();     // [ebp-0x8] stack CPtr (decision X2 / X3)
       const delayPtr = new CPtr();     // [ebp-0xc] stack CPtr (decision X2 / X3)
-      if (target && target.getKind() === 0x5 && target.getUnitType() !== 0x5) {
-        if (this.getUnitType() === 0x9) {
+      if (target && target.getKind() === 5 && target.getUnitType() !== 5) {
+        if (this.getUnitType() === 9) {
           const now = this.world.copyGameTimeTo(nowPtr).value;
           const c1 = delayPtr.setValue(Math.imul(getBaseTimeInterval(), 0x1e)).value;
           const readyTime = addGameTime(this.lastShotTime.value, c1);
@@ -1764,8 +1764,8 @@ export class CCharacter extends CMobileObject {
       const readyTmp = new CPtr();     // [ebp-0x4] stack CPtr (decision X2 / X3)
       const nowTmp = new CPtr();     // [ebp-0x8] stack CPtr (decision X2 / X3)
       const cooldownTmp = new CPtr();     // [ebp-0xc] stack CPtr (decision X2 / X3)
-      if (target && target.getKind() === 0x5 && target.getUnitType() !== 0x5) {
-        if (this.getUnitType() === 0x9) {
+      if (target && target.getKind() === 5 && target.getUnitType() !== 5) {
+        if (this.getUnitType() === 9) {
           const now = this.world.copyGameTimeTo(nowTmp).value;
           const c1 = cooldownTmp.setValue(Math.imul(getBaseTimeInterval(), 0x1e)).value;
           const readyTime = addGameTime(this.lastShotTime.value, c1);
@@ -1786,7 +1786,7 @@ export class CCharacter extends CMobileObject {
     // vtable slot +0x114; thiscall (this, s0 unread), ret 4 (0x42ca73 / 0x42ca8a).
     getHitChance(distance: any) {
       const host = this.getHostObject();
-      if (host.getKind() === 0x5) {
+      if (host.getKind() === 5) {
         const tableOff = Math.imul(this.unitType, 0x34);
         const v = ro_i16(0x48403c + tableOff);
         // float32 0.2, _globals.md l.1269
@@ -1826,18 +1826,18 @@ export class CCharacter extends CMobileObject {
     canExecuteCommand(commandId: any) {
       const nowTmp = new CPtr();     // [ebp-0x4] stack CPtr (decision X2 / X3)
       const cmd = lo16s(commandId);
-      if (this.unitType === 0x7) return 0;
+      if (this.unitType === 7) return 0;
       if (this.isAlive() === 0) return 0;
       if (this.getHostObject() === 0) return 0;
       const h1 = this.getHostObject();
-      if (h1.getKind() === 0x5) return 0;
+      if (h1.getKind() === 5) return 0;
       const h2 = this.getHostObject();
       if (h2.getKind() === 0xc) return 0;
       if (this.world.getLocalPlayer() === this.owner) {
         if ((this.getMaxDamage(this) & 0xffff) === 0) {
-          if (cmd === 0x1 || cmd === 0x2 || cmd === 0x8) return 0;   // cmp si, 1 / 2 / 8
+          if (cmd === 1 || cmd === 2 || cmd === 8) return 0;   // cmp si, 1 / 2 / 8
         }
-        if (cmd === 0 || cmd === 0x1 || cmd === 0x5 || cmd === 0x3 || cmd === 0x6 || cmd === 0x4 || cmd === 0x2 || cmd === 0x8) {
+        if (cmd === 0 || cmd === 1 || cmd === 5 || cmd === 3 || cmd === 6 || cmd === 4 || cmd === 2 || cmd === 8) {
           return 1;
         }
         if (cmd !== 0xa) return 0;
@@ -1851,12 +1851,12 @@ export class CCharacter extends CMobileObject {
       }
       if (cmd === 0xb) {
         let value = this.unitType;
-        if (value === 0 || value === 0x1) {
+        if (value === 0 || value === 1) {
           const p0 = this.world.getLocalPlayer();
           if (p0.hasFavoursFor(0x2c) !== 0) return 1;
         }
         value = this.unitType;
-        if (value === 0x8 || value === 0x3 || value === 0x2) {   // cmp 8 / 3 / 2
+        if (value === 8 || value === 3 || value === 2) {   // cmp 8 / 3 / 2
           const p1 = this.world.getLocalPlayer();
           if (p1.hasFavoursFor(0x31) !== 0) return 1;
         }
@@ -1875,22 +1875,22 @@ export class CCharacter extends CMobileObject {
     hasCommandButton(commandId: any) {
       const nowPtr = new CPtr();     // [ebp-0x8] stack CPtr (decision X2 / X3)
       const cmd = lo16s(commandId);
-      if (this.unitType === 0x7) return 0;
+      if (this.unitType === 7) return 0;
       if (this.isAlive() === 0) return 0;
       if (this.getHostObject() === 0) return 0;
       const h1 = this.getHostObject();
-      if (h1.getKind() === 0x5) return 0;
+      if (h1.getKind() === 5) return 0;
       const h2 = this.getHostObject();
       if (h2.getKind() === 0xc) return 0;
       if (this.world.getLocalPlayer() === this.owner) {
         if ((this.getMaxDamage(this) & 0xffff) === 0) {
-          if (cmd === 0x1 || cmd === 0x2 || cmd === 0x8) return 0;   // cmp di, 1 / 2 / 8
+          if (cmd === 1 || cmd === 2 || cmd === 8) return 0;   // cmp di, 1 / 2 / 8
         }
-        if (cmd === 0x2) {
+        if (cmd === 2) {
           const pl = this.owner;
           if ((pl.isBribePanelEnabled() & 0xffff) === 0) return 0;
         }
-        if (cmd === 0 || cmd === 0x1 || cmd === 0x2 || cmd === 0x8) return 1;
+        if (cmd === 0 || cmd === 1 || cmd === 2 || cmd === 8) return 1;
         if (cmd !== 0xa) return 0;
         const pl2 = this.owner;
         if (pl2.hasFavoursFor(0x12) === 0) return 0;
@@ -1902,12 +1902,12 @@ export class CCharacter extends CMobileObject {
       }
       if (cmd === 0xb) {
         let value = this.unitType;
-        if (value === 0 || value === 0x1) {
+        if (value === 0 || value === 1) {
           const p0 = this.world.getLocalPlayer();
           if (p0.hasFavoursFor(0x2c) !== 0) return 1;
         }
         value = this.unitType;
-        if (value === 0x8 || value === 0x3 || value === 0x2) {   // cmp 8 / 3 / 2
+        if (value === 8 || value === 3 || value === 2) {   // cmp 8 / 3 / 2
           const p1 = this.world.getLocalPlayer();
           if (p1.hasFavoursFor(0x31) !== 0) return 1;
         }
@@ -1934,8 +1934,8 @@ export class CCharacter extends CMobileObject {
     playEventSound(eventId: any) {
       const evt = lo16s(eventId);
       let typeIdx;
-      if (evt === 0x1) {
-        if (this.world.getLocalPlayer() === this.owner && this.unitType !== 0x7 && this.isAlive() !== 0) {
+      if (evt === 1) {
+        if (this.world.getLocalPlayer() === this.owner && this.unitType !== 7 && this.isAlive() !== 0) {
           typeIdx = (this.unitType - 1) | 0;
           const tgt = ugt(typeIdx, 0xb) ? 0x42d23a : ro_u32(0x484740 + typeIdx * 4);
           switch (tgt) {
@@ -1956,7 +1956,7 @@ export class CCharacter extends CMobileObject {
           return;
         }
         const type = this.unitType;
-        if (type === 0x7) return type;
+        if (type === 7) return type;
         typeIdx = type;
         const tgt = ugt(typeIdx, 0xc) ? 0x42cfdf : ro_u32(0x4846a8 + typeIdx * 4);
         switch (tgt) {
@@ -1973,7 +1973,7 @@ export class CCharacter extends CMobileObject {
         // jmp 0x42d188. eax not set: original returns sub_408a92's leftover eax (sub_408a92 returns none)
         return;
       }
-      if (evt === 0x2) {
+      if (evt === 2) {
         const t = readTickCount();
         if ((t | 0) < ((this.lastVoiceTick + 0x3e8) | 0)) {
           typeIdx = this.unitType;
@@ -2024,7 +2024,7 @@ export class CCharacter extends CMobileObject {
       if (checkEnterable !== 0) {
         if (this.isCellFreeOfIdleUnits(cell) === 0) return 0;
       }
-      if (cell.getStructureKind() === 0x1) return 2;
+      if (cell.getStructureKind() === 1) return 2;
       return 0;
     }
 
@@ -2036,7 +2036,7 @@ export class CCharacter extends CMobileObject {
       if (this.world.getLocalPlayer() === this.owner) {
         if (this.hasCommandButton(0) !== 0) {
           if (shiftHeld !== 0) {
-            setGameHudButton(0x5, 0, ro_u32(0x4843e8 + this.unitType * 4), G.data_4a137c, ro_i8(0x4842d9));
+            setGameHudButton(5, 0, ro_u32(0x4843e8 + this.unitType * 4), G.data_4a137c, ro_i8(0x4842d9));
           } else {
             setGameHudButton(0, 0, ro_u32(0x4842e4 + this.unitType * 4), G.data_4a1368, ro_i8(0x4842d4));
           }
@@ -2045,30 +2045,30 @@ export class CCharacter extends CMobileObject {
         }
         if (this.hasCommandButton(1) !== 0) {
           if (shiftHeld !== 0) {
-            setGameHudButton(0x6, 0x1, ro_u32(0x48441c + this.unitType * 4), G.data_4a1380, ro_i8(0x4842da));
+            setGameHudButton(6, 1, ro_u32(0x48441c + this.unitType * 4), G.data_4a1380, ro_i8(0x4842da));
           } else {
-            setGameHudButton(0x1, 0x1, ro_u32(0x484318 + this.unitType * 4), G.data_4a136c, ro_i8(0x4842d5));
+            setGameHudButton(1, 1, ro_u32(0x484318 + this.unitType * 4), G.data_4a136c, ro_i8(0x4842d5));
           }
         } else {
           clearGameHudButton(1);
         }
         if (this.hasCommandButton(2) !== 0) {
-          setGameHudButton(0x2, 0x2, ro_u32(0x48434c + this.unitType * 4), G.data_4a1370, ro_i8(0x4842d6));
+          setGameHudButton(2, 2, ro_u32(0x48434c + this.unitType * 4), G.data_4a1370, ro_i8(0x4842d6));
         } else {
           clearGameHudButton(2);
         }
         if (this.hasCommandButton(3) !== 0) {
-          setGameHudButton(0x3, 0x3, ro_u32(0x484380 + this.unitType * 4), G.data_4a1374, ro_i8(0x4842d7));
+          setGameHudButton(3, 3, ro_u32(0x484380 + this.unitType * 4), G.data_4a1374, ro_i8(0x4842d7));
         } else {
           clearGameHudButton(3);
         }
         if (this.hasCommandButton(0xa) !== 0) {
-          setGameHudButton(0xa, 0x4, ro_u32(0x4844ec + this.unitType * 4), G.data_4a1390, ro_i8(0x4842de));
+          setGameHudButton(0xa, 4, ro_u32(0x4844ec + this.unitType * 4), G.data_4a1390, ro_i8(0x4842de));
         } else {
           clearGameHudButton(4);
         }
-        if (this.hasCommandButton(0x8) !== 0) {
-          setGameHudButton(0x8, 0x5, ro_u32(0x484484 + this.unitType * 4), G.data_4a1388, ro_i8(0x4842dc));
+        if (this.hasCommandButton(8) !== 0) {
+          setGameHudButton(8, 5, ro_u32(0x484484 + this.unitType * 4), G.data_4a1388, ro_i8(0x4842dc));
         } else {
           clearGameHudButton(5);
         }
@@ -2079,7 +2079,7 @@ export class CCharacter extends CMobileObject {
           clearGameHudButton(0);
         }
         if (this.hasCommandButton(0xc) !== 0) {
-          setGameHudButton(0xc, 0x1, ro_u32(0x4844ec + this.unitType * 4), G.data_4a1398, ro_i8(0x4842d9));
+          setGameHudButton(0xc, 1, ro_u32(0x4844ec + this.unitType * 4), G.data_4a1398, ro_i8(0x4842d9));
         } else {
           clearGameHudButton(1);
         }
@@ -2109,7 +2109,7 @@ export class CCharacter extends CMobileObject {
       if (this.world.getLocalPlayer() === this.owner) {
         if (this.hasCommandButton(0) !== 0) {
           if (shiftHeld !== 0) {
-            setGameHudButton(0x5, 0, ro_u32(0x4843e8 + this.unitType * 4), G.data_4a137c, ro_i8(0x4842d9));
+            setGameHudButton(5, 0, ro_u32(0x4843e8 + this.unitType * 4), G.data_4a137c, ro_i8(0x4842d9));
           } else {
             setGameHudButton(0, 0, ro_u32(0x4842e4 + this.unitType * 4), G.data_4a1368, ro_i8(0x4842d4));
           }
@@ -2118,30 +2118,30 @@ export class CCharacter extends CMobileObject {
         }
         if (this.hasCommandButton(1) !== 0) {
           if (shiftHeld !== 0) {
-            setGameHudButton(0x6, 0x1, ro_u32(0x48441c + this.unitType * 4), G.data_4a1380, ro_i8(0x4842da));
+            setGameHudButton(6, 1, ro_u32(0x48441c + this.unitType * 4), G.data_4a1380, ro_i8(0x4842da));
           } else {
-            setGameHudButton(0x1, 0x1, ro_u32(0x484318 + this.unitType * 4), G.data_4a136c, ro_i8(0x4842d5));
+            setGameHudButton(1, 1, ro_u32(0x484318 + this.unitType * 4), G.data_4a136c, ro_i8(0x4842d5));
           }
         } else {
           clearGameHudButton(1);
         }
         if (this.hasCommandButton(2) !== 0) {
-          setGameHudButton(0x2, 0x2, ro_u32(0x48434c + this.unitType * 4), G.data_4a1370, ro_i8(0x4842d6));
+          setGameHudButton(2, 2, ro_u32(0x48434c + this.unitType * 4), G.data_4a1370, ro_i8(0x4842d6));
         } else {
           clearGameHudButton(2);
         }
         if (this.hasCommandButton(3) !== 0) {
-          setGameHudButton(0x3, 0x3, ro_u32(0x484380 + this.unitType * 4), G.data_4a1374, ro_i8(0x4842d7));
+          setGameHudButton(3, 3, ro_u32(0x484380 + this.unitType * 4), G.data_4a1374, ro_i8(0x4842d7));
         } else {
           clearGameHudButton(3);
         }
         if (this.hasCommandButton(0xa) !== 0) {
-          setGameHudButton(0xa, 0x4, ro_u32(0x4844ec + this.unitType * 4), G.data_4a1390, ro_i8(0x4842de));
+          setGameHudButton(0xa, 4, ro_u32(0x4844ec + this.unitType * 4), G.data_4a1390, ro_i8(0x4842de));
         } else {
           clearGameHudButton(4);
         }
-        if (this.hasCommandButton(0x8) !== 0) {
-          setGameHudButton(0x8, 0x5, ro_u32(0x484484 + this.unitType * 4), G.data_4a1388, ro_i8(0x4842dc));
+        if (this.hasCommandButton(8) !== 0) {
+          setGameHudButton(8, 5, ro_u32(0x484484 + this.unitType * 4), G.data_4a1388, ro_i8(0x4842dc));
         } else {
           clearGameHudButton(5);
         }
@@ -2166,7 +2166,7 @@ export class CCharacter extends CMobileObject {
     isCommandEnabled(commandId: any) {
       if (this.canExecuteCommand(commandId) === 0) return 0;
       const cmd = lo16s(commandId);
-      if (ugt(cmd, 0x8)) return 0;
+      if (ugt(cmd, 8)) return 0;
       switch (ro_u32(0x484770 + cmd * 4)) {
         case 0x42d8c3: return 1;
         case 0x42d8ba: return 0;
@@ -2198,13 +2198,13 @@ export class CCharacter extends CMobileObject {
         switch (L) {
           // ---- entry jump table 0x484794 targets ----
           case 0x42e1ff:
-            sprite = 0x1;
+            sprite = 1;
             L = 0x42d907; continue;
           case 0x42e1f4:
-            sprite = 0x3;
+            sprite = 3;
             L = 0x42d907; continue;
           case 0x42d901:
-            sprite = 0x2;
+            sprite = 2;
             L = 0x42d907; continue;           // falls through to 0x42d907
           case 0x42e22c:
             res = (res + 1) | 0;
@@ -2213,15 +2213,15 @@ export class CCharacter extends CMobileObject {
             L = 0x42d907; continue;
           case 0x42e23a:
             sprite = (res << 16) >> 16;
-            altSet = 0x1;
+            altSet = 1;
             L = 0x42d907; continue;
           case 0x42e21b:
-            sprite = 0x3;
-            altSet = 0x1;
+            sprite = 3;
+            altSet = 1;
             L = 0x42d907; continue;
           case 0x42e20a:
-            sprite = 0x2;
-            altSet = 0x1;
+            sprite = 2;
+            altSet = 1;
             L = 0x42d907; continue;
           case 0x42e249:
             res = this.actionState;
@@ -2279,7 +2279,7 @@ export class CCharacter extends CMobileObject {
             // Stack-sharing (_abi.md §8, 0x42dd6b, proven): the push at 0x42dd5a is vt+0xe0's s0.
             const lp = this.world.getLocalPlayer();
             res = lp.getRelation(this.owner);
-            if (res !== 0x2) { L = 0x42dfcd; continue; }
+            if (res !== 2) { L = 0x42dfcd; continue; }
             idx = this.unitType;
             L = ugt(idx, 0xb) ? 0x42dfc2 : ro_u32(0x4848e4 + idx * 4);
             continue;
@@ -2453,7 +2453,7 @@ export class CCharacter extends CMobileObject {
             // Stack-sharing (_abi.md §8, 0x42da22, proven): the push at 0x42da11 is vt+0xe0's s0.
             const lp = this.world.getLocalPlayer();
             res = lp.getRelation(this.owner);
-            if (res !== 0x2) { L = 0x42da4a; continue; }
+            if (res !== 2) { L = 0x42da4a; continue; }
             idx = this.unitType;
             L = ugt(idx, 0xc) ? 0x42da3f : ro_u32(0x4847e8 + idx * 4);
             continue;
@@ -2583,8 +2583,8 @@ export class CCharacter extends CMobileObject {
             // Stack-sharing (_abi.md §8, 0x42e343, proven): the push at 0x42e332 is vt+0xe0's s0.
             const lp = this.world.getLocalPlayer();
             res = lp.getRelation(this.owner);
-            if (res === 0x2) {
-              isAlly = 0x1;
+            if (res === 2) {
+              isAlly = 1;
             }
             if (altSet !== 0) { L = 0x42db66; continue; }
             idx = this.unitType;
@@ -2742,7 +2742,7 @@ export class CCharacter extends CMobileObject {
     getVisionRadius() {
       let res = this.actionState;
       // cmp eax, 1/3/4 → je 0x42e3a7
-      if (res === 0x1 || res === 0x3 || res === 0x4 || res === 0x2) {
+      if (res === 1 || res === 3 || res === 4 || res === 2) {
         res = Math.imul(this.unitType, 0x34);
         // only ax written; upper half = upper half of type*0x34
         return (res & 0xffff0000) | ro_u16(0x48405c + res);
@@ -2764,7 +2764,7 @@ export class CCharacter extends CMobileObject {
       if (lo16s(radius) > 0) {
         return radius;
       }
-      return 0x1;
+      return 1;
     }
 
     // Original: sub_42e420 at 0x42e420
@@ -2792,8 +2792,8 @@ export class CCharacter extends CMobileObject {
       const nowPtr = new CPtr();     // [ebp-0x4] stack CPtr
       const state = this.actionState;
       // cmp eax, 5/6/7/8
-      if (state === 0x5 || state === 0x6 || state === 0x7 || state === 0x8) {
-        return 0x1;
+      if (state === 5 || state === 6 || state === 7 || state === 8) {
+        return 1;
       }
       const p_8 = intervalPtr.setValue(getBaseTimeInterval());
       const expireTime = addGameTime(this.lastHitTime.value, p_8.value);
@@ -2803,7 +2803,7 @@ export class CCharacter extends CMobileObject {
       if (ult(expireTime, now)) {
         return 0;
       }
-      return 0x1;
+      return 1;
     }
 
     // Original: sub_42e4c1 at 0x42e4c1
@@ -2815,7 +2815,7 @@ export class CCharacter extends CMobileObject {
       if (command) {
         command.cancelCommand();
       }
-      this.notifyChange(0x8);
+      this.notifyChange(8);
       return this.world.unregisterObject(this);
     }
 
@@ -2898,11 +2898,11 @@ export class CCharacter extends CMobileObject {
     // vtable slot +0x158 (movement/animation class of the state); thiscall (this), plain `ret`.
     getAnimationKind() {
       const state = this.actionState;
-      let tgt = ugt(state, 0x8) ? 0x42e633 : ro_u32(0x4849f8 + state * 4);
+      let tgt = ugt(state, 8) ? 0x42e633 : ro_u32(0x4849f8 + state * 4);
       if (tgt === 0x42e633) {
         const stateVal = this.actionState;
         if (stateVal >= 0xc && stateVal < 0x1b) {
-          return 0x3;
+          return 3;
         }
         if (this.currentCommand !== 0) {
           tgt = 0x42e626;
@@ -2914,9 +2914,9 @@ export class CCharacter extends CMobileObject {
         case 0x42e626:
           return 0;
         case 0x42e62b:
-          return 0x1;
+          return 1;
         case 0x42e654:
-          return 0x2;
+          return 2;
         default:
           throw new Error('sub_42e610: no block at 0x' + (tgt >>> 0).toString(16)); // dispatcher only
       }
@@ -2931,7 +2931,7 @@ export class CCharacter extends CMobileObject {
       }
       const spriteId = lo16s(this.getSpriteId());
       const animKind = lo16s(this.getAnimationKind());
-      let L = ugt(animKind, 0x3) ? 0x42e7bf : ro_u32(0x484a1c + animKind * 4);
+      let L = ugt(animKind, 3) ? 0x42e7bf : ro_u32(0x484a1c + animKind * 4);
       let value;
       let tmp;
       for (;;) {
@@ -2982,7 +2982,7 @@ export class CCharacter extends CMobileObject {
             if ((value & 0xffff) === 0) { L = 0x42e7bf; continue; }
             // pointer kept in [ebp-4], local only
             this.idleFidgetCount = ((this.idleFidgetCount + 1) << 16) >> 16;
-            this.animFrame = 0x1;
+            this.animFrame = 1;
             value = this.world.getLocalPlayer();
             if (value !== this.owner) { L = 0x42e7bf; continue; }
             if (this.idleFidgetCount <= 0xf) { L = 0x42e7bf; continue; }
@@ -2997,40 +2997,40 @@ export class CCharacter extends CMobileObject {
           // sub_408b87 is sub_408a92's s1.
           case 0x42e7a2:
             // base 0xc5
-            playGameSound((((readTickCount() | 0) % 0x5) + 0xc5) | 0, value);
+            playGameSound((((readTickCount() | 0) % 5) + 0xc5) | 0, value);
             L = 0x42e7bf; continue;
           case 0x42e7c8:
             // base 0x80
-            playGameSound((((readTickCount() | 0) % 0x5) + 0x80) | 0, value);
+            playGameSound((((readTickCount() | 0) % 5) + 0x80) | 0, value);
             L = 0x42e7bf; continue;
           case 0x42e7e7:
             // base 0x95
-            playGameSound((((readTickCount() | 0) % 0x5) + 0x95) | 0, value);
+            playGameSound((((readTickCount() | 0) % 5) + 0x95) | 0, value);
             L = 0x42e7bf; continue;
           case 0x42e806:
             // base 0xa1
-            playGameSound((((readTickCount() | 0) % 0x5) + 0xa1) | 0, value);
+            playGameSound((((readTickCount() | 0) % 5) + 0xa1) | 0, value);
             L = 0x42e7bf; continue;
           case 0x42e825:
             // base 0x60
-            playGameSound((((readTickCount() | 0) % 0x5) + 0x60) | 0, value);
+            playGameSound((((readTickCount() | 0) % 5) + 0x60) | 0, value);
             L = 0x42e7bf; continue;
           case 0x42e844:
             // base 0x74
-            playGameSound((((readTickCount() | 0) % 0x5) + 0x74) | 0, value);
+            playGameSound((((readTickCount() | 0) % 5) + 0x74) | 0, value);
             L = 0x42e7bf; continue;
           case 0x42e863:
             // base 0xb9
-            playGameSound((((readTickCount() | 0) % 0x5) + 0xb9) | 0, value);
+            playGameSound((((readTickCount() | 0) % 5) + 0xb9) | 0, value);
             L = 0x42e7bf; continue;
           case 0x42e885:
             // base 0xad
-            playGameSound((((readTickCount() | 0) % 0x5) + 0xad) | 0, value);
+            playGameSound((((readTickCount() | 0) % 5) + 0xad) | 0, value);
             L = 0x42e7bf; continue;
           case 0x42e8a7:
             this.idleFidgetCount = 0;
-            if (this.animFrame >= 0x4) {
-              this.animFrame = 0x4;
+            if (this.animFrame >= 4) {
+              this.animFrame = 4;
             } else {
               this.animFrame = (this.animFrame + 1) | 0;
             }
@@ -3053,10 +3053,10 @@ export class CCharacter extends CMobileObject {
     drawMobile(tileSet: any, x_: any, y_: any, animate: any) {
       let baseY = y_;
       let result = this.getAnimationKind();
-      if ((result & 0xffff) === 0x3) {
-        baseY = (baseY + -0x4) | 0;
+      if ((result & 0xffff) === 3) {
+        baseY = (baseY + -4) | 0;
       } else {
-        baseY = (baseY + -0x8) | 0;
+        baseY = (baseY + -8) | 0;
       }
       const offY = localRef(0);              // [ebp-0x4] (written by vt+0x154 on every path)
       const offX = localRef(0);              // [ebp-0x8]
@@ -3067,9 +3067,9 @@ export class CCharacter extends CMobileObject {
       }
       result = lo16s(this.getAnimationKind());
       let L;
-      if (result === 0x1) {
+      if (result === 1) {
         const unitKind = this.unitType;
-        L = ugt(unitKind, 0x9) ? 0x42eaea : ro_u32(0x48527c + unitKind * 4);
+        L = ugt(unitKind, 9) ? 0x42eaea : ro_u32(0x48527c + unitKind * 4);
       } else {
         L = 0x42eaa6;
       }
@@ -3077,28 +3077,28 @@ export class CCharacter extends CMobileObject {
       for (;;) {
         switch (L) {
           case 0x42e947:
-            if (this.animFrame > 0x9) {
+            if (this.animFrame > 9) {
               this.animFrame = 0;
             }
             result = getAppTicksPerSecond();
             frame = ro_i32((Math.imul(result, 0x28) + Math.imul(this.animFrame, 4) + 0x4849e4) | 0);
             L = 0x42eb06; continue;           // draw (0x42e968..0x42e981), then jmp 0x42eb0b
           case 0x42e98b:
-            if (this.animFrame > 0x9) {
+            if (this.animFrame > 9) {
               this.animFrame = 0;
             }
             result = getAppTicksPerSecond();
             frame = ro_i32((Math.imul(result, 0x28) + Math.imul(this.animFrame, 4) + 0x484b24) | 0);
             L = 0x42eb06; continue;           // draw (0x42e9ac..0x42e9c5), then jmp 0x42eb0b
           case 0x42e9cf:
-            if (this.animFrame > 0x9) {
+            if (this.animFrame > 9) {
               this.animFrame = 0;
             }
             result = getAppTicksPerSecond();
             frame = ro_i32((Math.imul(result, 0x28) + Math.imul(this.animFrame, 4) + 0x484c64) | 0);
             L = 0x42eb06; continue;           // draw (0x42e9f0..0x42ea09), then jmp 0x42eb0b
           case 0x42ea13:
-            if (this.animFrame > 0x9) {
+            if (this.animFrame > 9) {
               this.animFrame = 0;
             }
             if (this.shotEffectFrame > 0xb) {
@@ -3110,7 +3110,7 @@ export class CCharacter extends CMobileObject {
             frame = 0;
             L = 0x42eb06; continue;           // draw (0x42ea42..0x42ea5b), then jmp 0x42eb0b
           case 0x42ea65:
-            if (this.animFrame > 0x9) {
+            if (this.animFrame > 9) {
               this.animFrame = 0;
             }
             result = getAppTicksPerSecond();
@@ -3136,10 +3136,10 @@ export class CCharacter extends CMobileObject {
             return result;
           }
           case 0x42eb14:
-            if (this.animFrame > 0x9) {
+            if (this.animFrame > 9) {
               this.animFrame = 0;
             }
-            if (this.shotEffectFrame > 0x2) {
+            if (this.shotEffectFrame > 2) {
               this.shotEffectFrame = -1;
             }
             if (this.shotEffectFrame <= 0) { L = 0x42ea40; continue; }
@@ -3205,12 +3205,12 @@ export class CCharacter extends CMobileObject {
         const p_4 = this.world.copyGameTimeTo(laterPtr);
         value = p_4.getValue();
         if (ult(readyTime, value)) {
-          res = 0x1;
+          res = 1;
         } else {
           res = 0;
         }
       }
-      res = ult(res, 0x1) ? 0 : 0x1;
+      res = ult(res, 1) ? 0 : 1;
       return res;
     }
 
@@ -3223,7 +3223,7 @@ export class CCharacter extends CMobileObject {
       const now = p_4.getValue();
       const deadline = (this.exposedTime + 0x3d) | 0;
       if (now < deadline) {
-        return 0x1;
+        return 1;
       }
       return 0;
     }
@@ -3240,7 +3240,7 @@ export class CCharacter extends CMobileObject {
     // vtable slot +0x58; thiscall (this), plain `ret`.
     canBeDeleted() {
       if (this.isActive !== 0) {
-        return 0x1;
+        return 1;
       }
       this.hitPoints = 0;
       return 0;
@@ -3256,7 +3256,7 @@ export class CCharacter extends CMobileObject {
     // Original: sub_42f9f0 at 0x42f9f0
     // vtable slot +0x0 (GetKind); no inputs; Q1: vtable-slot target, takes ecx (arg1, unread).
     getKind() {
-      return 0x5;
+      return 5;
     }
 
     // Original: sub_42fa00 at 0x42fa00
@@ -3280,7 +3280,7 @@ export class CCharacter extends CMobileObject {
     // Original: sub_42fa50 at 0x42fa50
     // vtable slot +0xcc; no inputs; Q1: vtable-slot target, takes ecx (arg1, unread).
     handlesHotkeys() {
-      return 0x1;
+      return 1;
     }
 
     // Original: sub_42fa60 at 0x42fa60
@@ -3412,16 +3412,16 @@ export class CCharacter extends CMobileObject {
       this.lastShotTime.clearValue();           // CPtr init
       setClass(this, CCharacter);
       // string-table pointers, ecx = 0x4a0cc0, push id, push 0x1d
-      G.data_4a1368 = G.data_4a0cc0.getString(0x1d, 0x0);
-      G.data_4a136c = G.data_4a0cc0.getString(0x1d, 0x1);
-      G.data_4a1370 = G.data_4a0cc0.getString(0x1d, 0x3);
-      G.data_4a1374 = G.data_4a0cc0.getString(0x1d, 0x4);
-      G.data_4a1378 = G.data_4a0cc0.getString(0x1d, 0x5);
-      G.data_4a137c = G.data_4a0cc0.getString(0x1d, 0x6);
-      G.data_4a1380 = G.data_4a0cc0.getString(0x1d, 0x7);
+      G.data_4a1368 = G.data_4a0cc0.getString(0x1d, 0);
+      G.data_4a136c = G.data_4a0cc0.getString(0x1d, 1);
+      G.data_4a1370 = G.data_4a0cc0.getString(0x1d, 3);
+      G.data_4a1374 = G.data_4a0cc0.getString(0x1d, 4);
+      G.data_4a1378 = G.data_4a0cc0.getString(0x1d, 5);
+      G.data_4a137c = G.data_4a0cc0.getString(0x1d, 6);
+      G.data_4a1380 = G.data_4a0cc0.getString(0x1d, 7);
       G.data_4a1384 = 0x484588;                              // image address of ""
-      G.data_4a1388 = G.data_4a0cc0.getString(0x1d, 0x8);
-      G.data_4a138c = G.data_4a0cc0.getString(0x1d, 0x9);
+      G.data_4a1388 = G.data_4a0cc0.getString(0x1d, 8);
+      G.data_4a138c = G.data_4a0cc0.getString(0x1d, 9);
       G.data_4a1390 = G.data_4a0cc0.getString(0x1d, 0xa);
       G.data_4a1394 = G.data_4a0cc0.getString(0x1d, 0xb);
       G.data_4a1398 = G.data_4a0cc0.getString(0x1d, 0xc);

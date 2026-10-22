@@ -20,7 +20,7 @@ export class CRefItem_48e48c extends CRefItem {
     destroy(flags: any) {
             setClass(this, CRefItem_48e48c);
             this.destructRefItem();
-            if ((flags & 0x1) !== 0) {
+            if ((flags & 1) !== 0) {
                 crtOperatorDelete(this);
             }
         return this;
@@ -41,7 +41,7 @@ export class CRefItem_48e48c extends CRefItem {
         // copies 0x10 bytes and NUL-terminates at [0xf] (0x43f8e0..0x43f8f1), so bytes 0x10..0x13 are never reached.
         const hostBuf = new Int8Array(0x14);
         let hostEnt: any = 0;                        // edi: HOSTENT* (gethostbyname result); read only on the path that sets it
-        this.flagB0 = 0x1;
+        this.flagB0 = 1;
         // "No name given"
         const nameBuf = this.nameText;
         strcpy(nameBuf, 0x48e47e);
@@ -56,7 +56,7 @@ export class CRefItem_48e48c extends CRefItem {
         const eax2 = packet.readMsg7aHostPort(portRef, hostBuf);
         this.isValid = eax2 | 0;
         if (packet !== 0) {
-            packet.destroy(0x1);
+            packet.destroy(1);
         }
         let firstChar = csbyte(hostBuf, 0);
         if (firstChar < 0x30 || firstChar > 0x39) {
@@ -66,7 +66,7 @@ export class CRefItem_48e48c extends CRefItem {
                 return this;
             }
         }
-        this.address.field_0x0 = 0x2;
+        this.address.field_0x0 = 2;
         firstChar = csbyte(hostBuf, 0);
         if (firstChar < 0x30 || firstChar > 0x39) {
             // (h_addr_list[0]); lea ecx, [esi+0xc0]; push ecx; call sub_469380 (memmove); add esp, 0xc
@@ -74,7 +74,7 @@ export class CRefItem_48e48c extends CRefItem {
             // assumed to be a struct with field_0xa = h_length (int16) and field_0xc = h_addr_list (JS Array of byte buffers).
             // The h_length host bytes are deserialized into sin_addr (and on into sin_zero when h_length > 4) by the
             // sub_469380 struct<->bytes rule.
-            memmove(fieldPtr(this.address, 0x4), hostEnt.field_0xc[0], i16(hostEnt.field_0xa));
+            memmove(fieldPtr(this.address, 4), hostEnt.field_0xc[0], i16(hostEnt.field_0xa));
         } else {
             this.address.field_0x4 = Ordinal_WSOCK32_10(hostBuf) >>> 0;
         }

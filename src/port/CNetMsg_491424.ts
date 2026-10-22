@@ -16,11 +16,11 @@ export class CNetMsg_491424 extends CNetMsgBase {
       let alive = 0;
       if (localPlayer !== 0) {
         if (localPlayer.isAlive() !== 0) {
-          alive = 0x1;
+          alive = 1;
         }
       }
       // and eax, 1  -> (eax == 0) ? 1 : 0
-      return (alive) < 0x1 ? 0x1 : 0;
+      return (alive) < 1 ? 1 : 0;
     }
 
     // Original: sub_464140 at 0x464140
@@ -29,7 +29,7 @@ export class CNetMsg_491424 extends CNetMsgBase {
     isVictoryFor(player: any) {
       const alive = player.isAlive();
       // inc eax  -> (eax == 0) ? 0 : 1
-      return (alive >>> 0) < 0x1 ? 0 : 0x1;
+      return (alive >>> 0) < 1 ? 0 : 1;
     }
 
     // Original: sub_4640f0 at 0x4640f0

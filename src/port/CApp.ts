@@ -1272,7 +1272,7 @@ export class CApp {
                 this.primarySurface.setPalette(ebx);  // IDirectDrawSurface::SetPalette(0)
                 break dflt;
             }
-            if (msg === 0x1) {                               // WM_CREATE → 0x41bba9
+            if (msg === 1) {                               // WM_CREATE → 0x41bba9
                 break dflt;
             }
             if (msg === 0x20) {                              // WM_SETCURSOR → 0x41ae88
@@ -1424,7 +1424,7 @@ export class CApp {
                     this.focusedWidget.handleKey(keyCode, lParam);
                     break dflt;
                 }
-                if (keyCode !== 0x9) {
+                if (keyCode !== 9) {
                     break dflt;
                 }
                 if (this.hasGameStarted === ebx) {
@@ -1627,7 +1627,7 @@ export class CApp {
                     const c = this.gameScreen;
                     if (c) {
                         // 0x41b6aa push 9 / 0x41b6c1 push 0xb / 0x41b6d8 push 0xc; call 0x410ae5
-                        c.openPrivateChatEntry(keyCode === 0x78 ? 0x9 : (keyCode === 0x7a ? 0xb : 0xc));
+                        c.openPrivateChatEntry(keyCode === 0x78 ? 9 : (keyCode === 0x7a ? 0xb : 0xc));
                     }
                     break dflt;
                 }
@@ -2007,7 +2007,7 @@ export class CApp {
                 }
                 break dflt;
             }
-            if (msg === 0x2) {                               // WM_DESTROY → 0x41bac1
+            if (msg === 2) {                               // WM_DESTROY → 0x41bac1
                 G.data_477998 = ebx;
                 CCDAudio.prototype.stop.call(G.data_4a0e54);
                 this.loadSoundSlots(2);
@@ -2030,7 +2030,7 @@ export class CApp {
                 break dflt;
             }
             if (msg === 0x3b9) {                             // MM_MCINOTIFY → 0x41bb96
-                if (keyCode !== 0x1) {
+                if (keyCode !== 1) {
                     break dflt;
                 }
                 G.data_4a0e54.setMusicMode(1, 1);
@@ -3458,7 +3458,7 @@ export class CApp {
             let deletePacket = false;                            // true → 0x41dd52, false → 0x41dd67
             const msgType = pktRef.get().getMessageType();
             // compare chain on the packet type
-            if (msgType === 0x6) {
+            if (msgType === 6) {
                 pktRef.get().readMsg06TextAndPort(this.hostAddress, ref(this, 'field_0xd0'));
                 if (pktRef.get() !== 0) {
                     const pkt = pktRef.get();
@@ -3477,7 +3477,7 @@ export class CApp {
                         loc_41dee7();
                     }
                 }
-            } else if (msgType === 0x9) {
+            } else if (msgType === 9) {
                 if (this.infoWindow === 0) {
                     const win = newInfoWindow(0x2a);             // 0x41dab0..0x41dadb (string 9/0x2a)
                     if (win && win.openInfoWindow(this.directDraw) !== 0) {

@@ -108,7 +108,7 @@ export function loadChatSurfaces(chatScreen) {
     logPal.field_0x2 = 0x100;
     const srcPalette = chatScreen.field_0x8;
     // (GetEntries). &esi->palPalEntry is an interior pointer into the struct (§12b fieldPtr).
-    srcPalette.getEntries(0, 0, 0x100, fieldPtr(logPal, 0x4));
+    srcPalette.getEntries(0, 0, 0x100, fieldPtr(logPal, 4));
     const hPal = CreatePalette(logPal);
     crtOperatorDelete(logPal);
     GetNearestPaletteIndex(hPal, 0x24a374f);
@@ -167,7 +167,7 @@ export function sendChatLeaveMessage(chatScreen) {
   result = addPendingPacket(chatScreen.field_0x13c, packet, seq);
   if (result !== 0) {
     if (packet !== 0) {
-      result = packet.destroy(0x1);
+      result = packet.destroy(1);
     }
     return result;
   }
@@ -217,8 +217,8 @@ export function drawChatScreen(chatScreen) {
     }
   } else {
     const scrollBar0 = chatScreen.field_0x10;
-    scrollBar0.setMaxValue(0x0);
-    scrollBar0.setValue(0x0);
+    scrollBar0.setMaxValue(0);
+    scrollBar0.setValue(0);
   }
   chatScreen.field_0x10.autoRepeatPressedButton();
   result = 0;
@@ -270,28 +270,28 @@ export function drawChatScreen(chatScreen) {
     return result;
   }
   const lineList = chatScreen.field_0x108;
-  const totalLines = sumChatLineCounts(lineList, 0x0);
+  const totalLines = sumChatLineCounts(lineList, 0);
   row = 0;
   y = ro_i32(0x48e3bc);
   let line;
   let entry;
   if ((totalLines | 0) > 0x17) {
-    line = iterateChatLines(chatScreen.field_0x108, 0x1);
+    line = iterateChatLines(chatScreen.field_0x108, 1);
     result = getWrappedLineCount(line);
     row = (totalLines - 0x17) | 0;
     if ((result | 0) > row) {
       do {
         entry = getWrappedLineText(line, row);
         const textX = (ro_i32(0x48e3b8) + 0x14) | 0;
-        drawShadowedTextAligned(hdc.get(), entry, textX, y, (ro_i32(0x48e3c0) - textX) | 0, 0x1, 0x0);
+        drawShadowedTextAligned(hdc.get(), entry, textX, y, (ro_i32(0x48e3c0) - textX) | 0, 1, 0);
         row = (row + 1) | 0;
         y = (y + 0xf) | 0;
         result = getWrappedLineCount(line);
       } while ((result | 0) > row);
     }
-    line = iterateChatLines(chatScreen.field_0x108, 0x0);
+    line = iterateChatLines(chatScreen.field_0x108, 0);
   } else {
-    line = iterateChatLines(lineList, 0x1);
+    line = iterateChatLines(lineList, 1);
   }
   while (row < (totalLines | 0)) {
     let wrapIdx = 0;
@@ -301,9 +301,9 @@ export function drawChatScreen(chatScreen) {
         entry = getWrappedLineText(line, wrapIdx);
         if (wrapIdx !== 0) {
           const textX = (ro_i32(0x48e3b8) + 0x14) | 0;
-          drawShadowedTextAligned(hdc.get(), entry, textX, y, (ro_i32(0x48e3c0) - textX) | 0, 0x1, 0x0);
+          drawShadowedTextAligned(hdc.get(), entry, textX, y, (ro_i32(0x48e3c0) - textX) | 0, 1, 0);
         } else {
-          drawShadowedTextAligned(hdc.get(), entry, ro_i32(0x48e3b8), y, (ro_i32(0x48e3c0) - ro_i32(0x48e3b8)) | 0, 0x1, 0x0);
+          drawShadowedTextAligned(hdc.get(), entry, ro_i32(0x48e3b8), y, (ro_i32(0x48e3c0) - ro_i32(0x48e3b8)) | 0, 1, 0);
         }
         row = (row + 1) | 0;
         wrapIdx = (wrapIdx + 1) | 0;
@@ -311,17 +311,17 @@ export function drawChatScreen(chatScreen) {
         result = getWrappedLineCount(line);
       } while ((result | 0) > wrapIdx);
     }
-    line = iterateChatLines(chatScreen.field_0x108, 0x0);
+    line = iterateChatLines(chatScreen.field_0x108, 0);
   }
   const playerList = chatScreen.field_0x128;
-  entry = iteratePlayerList(playerList, 0x1);
+  entry = iteratePlayerList(playerList, 1);
   row = 0;
   const scrollBar2 = chatScreen.field_0x10;
   result = scrollBar2.getValue();
   if ((result | 0) > row && entry !== 0) {
     do {
       row = (row + 1) | 0;
-      entry = iteratePlayerList(playerList, 0x0);
+      entry = iteratePlayerList(playerList, 0);
       result = scrollBar2.getValue();
       if ((result | 0) <= row) break;
     } while (entry !== 0);
@@ -332,12 +332,12 @@ export function drawChatScreen(chatScreen) {
     for (;;) {
       const nameWidth = (ro_i32(0x48e3d0) - ((ro_i32(0x48e3c8) + 0x69) | 0)) | 0;
       const s_1 = entry.getName();
-      drawShadowedTextAligned(hdc.get(), s_1, ro_i32(0x48e3c8), y, nameWidth, 0x3, 0x0);
+      drawShadowedTextAligned(hdc.get(), s_1, ro_i32(0x48e3c8), y, nameWidth, 3, 0);
       const infoX = (ro_i32(0x48e3d0) + -0x64) | 0;
       const s_2 = getPlayerInfoText(entry);
-      drawShadowedTextAligned(hdc.get(), s_2, infoX, y, 0x64, 0x3, 0x0);
+      drawShadowedTextAligned(hdc.get(), s_2, infoX, y, 0x64, 3, 0);
       y = (y + 0xf) | 0;
-      entry = iteratePlayerList(players, 0x0);
+      entry = iteratePlayerList(players, 0);
       if (entry === 0) break;
       if (!(((ro_i32(0x48e3d4) + -0xe) | 0) > y)) break;
     }
@@ -359,12 +359,12 @@ export function handleChatMouseDown(chatScreen, x, y) {
   if (hit !== 0) {
     const focused = G.data_477994.getFocusedWidget();
     if (focused !== 0) {
-      focused.setFocused(0x0);
+      focused.setFocused(0);
     }
     const textWidget = chatScreen.field_0xb0;
     G.data_477994.setFocusedWidget(textWidget);
-    textWidget.setFocused(0x1);
-    G.data_477994.playSound(0x0, 0x0);
+    textWidget.setFocused(1);
+    G.data_477994.playSound(0, 0);
     return 0;
   }
   hit = chatScreen.field_0x10.handleMouseDown(mx, my);
@@ -377,9 +377,9 @@ export function handleChatMouseDown(chatScreen, x, y) {
       || my < ro_i32(0x48e3ac) || my > ro_i32(0x48e3b4)) {
     return 0;
   }
-  G.data_477994.playSound(0x0, 0x0);
+  G.data_477994.playSound(0, 0);
   const rect = zeroInit({}, 'W32_RECT');            // [ebp-0x20] RECT (stack-local SDK struct, §12d)
-  rect.field_0x0 = 0x0;
+  rect.field_0x0 = 0;
   rect.field_0x4 = 0x2a;
   rect.field_0x8 = 0xc8;
   rect.field_0xc = 0x54;
@@ -392,7 +392,7 @@ export function handleChatMouseDown(chatScreen, x, y) {
 // Mouse-button event at (s0, s1) for the +0x10 widget. ecx = this, ret 0x8. Returns sub_406c00's eax.
 /** Forwards a mouse release at (x, y) to the chat screen's scroll bar widget. */
 export function handleChatMouseUp(chatScreen, x, y) {
-  return chatScreen.field_0x10.dragThumb(x & 0xffff, y & 0xffff, 0x1);
+  return chatScreen.field_0x10.dragThumb(x & 0xffff, y & 0xffff, 1);
 }
 
 // Original: sub_45e894 at 0x45e894
@@ -409,11 +409,11 @@ export function handleChatMouseMove(chatScreen, x, y) {
   }
   if (hover !== -1) {
     if (chatScreen.field_0xc !== hover) {
-      G.data_477994.playSound(0x9, 0x0);
+      G.data_477994.playSound(9, 0);
     }
   }
   chatScreen.field_0xc = hover;
-  return chatScreen.field_0x10.dragThumb(mx, y & 0xffff, 0x0);
+  return chatScreen.field_0x10.dragThumb(mx, y & 0xffff, 0);
 }
 
 // Original: sub_45e906 at 0x45e906
@@ -434,7 +434,7 @@ export function handleChatNetMessage(chatScreen, message) {
       reply.setPeerAddress(chatScreen.field_0x118);
       if (listComm.queueOutgoingMessage(reply) === 0) {
         if (reply !== 0) {
-          reply.destroy(0x1);
+          reply.destroy(1);
         }
       }
     }
@@ -470,7 +470,7 @@ export function handleChatNetMessage(chatScreen, message) {
   }
   // other message types
   if (message !== 0) {
-    result = message.destroy(0x1);
+    result = message.destroy(1);
   }
   return result;
 }
@@ -503,11 +503,11 @@ export function updateChatPresence(chatScreen) {
       packet.setPeerAddress(chatScreen.field_0x118);
       result = addPendingPacket(chatScreen.field_0x13c, packet, seq);
     }
-    chatScreen.field_0xfc = 0x3;
-    chatScreen.field_0x104 = 0x0;
+    chatScreen.field_0xfc = 3;
+    chatScreen.field_0x104 = 0;
     return result;
   }
-  if ((chatScreen.field_0xfc | 0) > 0x2) {
+  if ((chatScreen.field_0xfc | 0) > 2) {
     chatScreen.field_0xfc = result;
     packet = new CBuffer256();
     result = packet;
@@ -527,8 +527,8 @@ export function updateChatPresence(chatScreen) {
   } else {
     chatScreen.field_0xfc = (chatScreen.field_0xfc + 1) | 0;
   }
-  if ((chatScreen.field_0x104 | 0) > 0x3) {
-    chatScreen.field_0x104 = 0x0;
+  if ((chatScreen.field_0x104 | 0) > 3) {
+    chatScreen.field_0x104 = 0;
     result = pruneAbsentPlayers(chatScreen.field_0x128);
     return result;
   }
@@ -543,7 +543,7 @@ export function updateChatPresence(chatScreen) {
 export function restoreChatSurfaces(chatScreen) {
   let result = G.data_477994.getPrimarySurface();
   if (result !== 0) {
-    result.setPalette(0x0);
+    result.setPalette(0);
   }
   const s_0 = chatScreen.field_0x0;
   result = s_0.restore();
@@ -583,14 +583,14 @@ export function initReliableMessageList(list) {
 // Dtor: pop every item (deleting dtor on each), then CList destroy. __fastcall (ecx = CList member), plain `ret`.
 /** Deletes every pending reliable message in the list, then destroys the list. */
 export function destroyReliableMessageList(list) {
-  let item = list.navigate(0x4);
+  let item = list.navigate(4);
   if (item !== 0) {
     do {
       list.removeCurrent();
       if (item !== 0) {
-        item.destroy(0x1);
+        item.destroy(1);
       }
-      item = list.navigate(0x4);
+      item = list.navigate(4);
     } while (item !== 0);
   }
   list.destroyList();

@@ -377,7 +377,7 @@ export class CNewGameScreen {
         logPal.field_0x2 = 0x100;
         const palObj = this.palette;
         // &esi->palPalEntry is an interior pointer into the struct (§12b fieldPtr).
-        palObj.getEntries(0, 0, 0x100, fieldPtr(logPal, 0x4));
+        palObj.getEntries(0, 0, 0x100, fieldPtr(logPal, 4));
         const hPal = CreatePalette(logPal);
         crtOperatorDelete(logPal);
         GetNearestPaletteIndex(hPal, 0x24a374f);
@@ -461,7 +461,7 @@ export class CNewGameScreen {
       }
 
       // X5: +0x480 is a CObjList444920; sub_419040 is CList-typed → backgroundSurface (+0x0)
-      let count = (getListCountSigned(this.playerEntries.field_0x0) + -0x8) | 0;
+      let count = (getListCountSigned(this.playerEntries.field_0x0) + -8) | 0;
       if (count > 0) {
         const playerBar = this.playerListScrollBar;
         playerBar.setMaxValue(count);
@@ -475,7 +475,7 @@ export class CNewGameScreen {
         playerBar0.setMaxValue(0);
         playerBar0.setValue(0);
       }
-      count = (this.mapList.getMapCount() + -0x8) | 0;
+      count = (this.mapList.getMapCount() + -8) | 0;
       if (count > 0) {
         const mapBar = this.mapListScrollBar;
         mapBar.setMaxValue(count);
@@ -633,7 +633,7 @@ export class CNewGameScreen {
             if (lo16u(item.getPlayerId()) === lo16u(this.localPlayerId)) {
               // its 2 slots are popped by the add esp, 0x8 @0x425743
               sprintf(textBuf, G.data_4a0cc0.getString(0xc, 5));
-              drawShadowedTextAligned(hdcRef.get(), textBuf, (ro_i32(0x480c84) + 0x3) | 0, ro_i32(0x480c80), 0x5e, 2, 2);
+              drawShadowedTextAligned(hdcRef.get(), textBuf, (ro_i32(0x480c84) + 3) | 0, ro_i32(0x480c80), 0x5e, 2, 2);
             } else {
               let textColor;
               if (isPlayerSlotStatusNegative(item) !== 0) {
@@ -671,11 +671,11 @@ export class CNewGameScreen {
                 sprintf(textBuf, 0x480e06, ping);
               }
               if ((ping | 0) <= 0x3e8) {
-                drawShadowedTextAligned(hdcRef.get(), textBuf, (ro_i32(0x480c84) + 0x3) | 0, rowY, 0x5e, 1, 0);
+                drawShadowedTextAligned(hdcRef.get(), textBuf, (ro_i32(0x480c84) + 3) | 0, rowY, 0x5e, 1, 0);
               } else if ((ping | 0) <= 0x5dc) {
-                drawShadowedTextAligned(hdcRef.get(), textBuf, (ro_i32(0x480c84) + 0x3) | 0, rowY, 0x5e, 1, 2);
+                drawShadowedTextAligned(hdcRef.get(), textBuf, (ro_i32(0x480c84) + 3) | 0, rowY, 0x5e, 1, 2);
               } else {
-                drawShadowedTextAligned(hdcRef.get(), textBuf, (ro_i32(0x480c84) + 0x3) | 0, rowY, 0x5e, 1, 1);
+                drawShadowedTextAligned(hdcRef.get(), textBuf, (ro_i32(0x480c84) + 3) | 0, rowY, 0x5e, 1, 1);
               }
               if (cbyte(getPlayerEntryInfoText(item), 0) !== 0) {
                 // its 3 slots are popped by the add esp, 0xc @0x4256f2
@@ -759,7 +759,7 @@ export class CNewGameScreen {
           srcRect.field_0x8 = 0xc8;
           srcRect.field_0xc = 0x17c;
           // BltFast; result unused
-          backBuf.bltFast((ro_i32(0x480d8c) + 0x4) | 0, ro_i32(0x480d90), this.buttonSurface, srcRect, 0x11);
+          backBuf.bltFast((ro_i32(0x480d8c) + 4) | 0, ro_i32(0x480d90), this.buttonSurface, srcRect, 0x11);
         }
       }
       const pruneEntries = this.playerEntries;
@@ -839,8 +839,8 @@ export class CNewGameScreen {
       for (;;) {
         hit: {
           if (ro_i32(rectPtr - 0xc) > xPos) break hit;
-          if (lo16u(x) > ro_i32(rectPtr - 0x4)) break hit;
-          if (clickY < ro_i32(rectPtr - 0x8)) break hit;
+          if (lo16u(x) > ro_i32(rectPtr - 4)) break hit;
+          if (clickY < ro_i32(rectPtr - 8)) break hit;
           if (clickY > ro_i32(rectPtr)) break hit;
           const index = ((rectPtr - 0x480c58) >>> 0) >>> 4;
           if (index === 1) {
@@ -1055,8 +1055,8 @@ export class CNewGameScreen {
       // (both only dereferenced for reads below, so the fields are read directly).
       let rectPtr = 0x480c58;
       do {
-        if (!(ro_i32(rectPtr - 0xc) > px) && !(px > ro_i32(rectPtr - 0x4)) &&
-            !(py < ro_i32(rectPtr - 0x8)) && !(py > ro_i32(rectPtr))) {
+        if (!(ro_i32(rectPtr - 0xc) > px) && !(px > ro_i32(rectPtr - 4)) &&
+            !(py < ro_i32(rectPtr - 8)) && !(py > ro_i32(rectPtr))) {
           if (i === 0) {
             if (this.hasSelectedPlayer !== 0) {
               hit = i;

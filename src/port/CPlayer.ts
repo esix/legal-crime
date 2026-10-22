@@ -73,7 +73,7 @@ export class CPlayer extends CGameObject {
             fromDouble(ro_f32(0x48879c)))));
           remaining = leftover;
           category = (category + 1) & 0xffff;
-        } while (category < 0x5);
+        } while (category < 5);
         arg = (arg - bribePool) | 0;
         arg = (arg + leftover) | 0;
       }
@@ -124,7 +124,7 @@ export class CPlayer extends CGameObject {
       }
       do {
         if (unit.getOwner() === this) {
-          if (unit.getUnitType() !== 0x7) {
+          if (unit.getUnitType() !== 7) {
             return 1;
           }
         }
@@ -274,7 +274,7 @@ export class CPlayer extends CGameObject {
         this.categoryIncome[i16(idx)] = 0;
         this.categoryBuildingCount[i16(idx)] = 0;
         idx = (idx + 1) & 0xffff;
-      } while (idx < 0x5);
+      } while (idx < 5);
       this.salaryExpenses = 0;
       this.grossIncome = 0;
       let list = this.world.getCategoryList(1);
@@ -328,7 +328,7 @@ export class CPlayer extends CGameObject {
       do {
         totals[i16(idx)] = 0;
         idx = (idx + 1) & 0xffff;
-      } while (idx < 0x5);
+      } while (idx < 5);
       const players = this.world.getCategoryList(2);
       item = players.seek(4, 0);
       if (item !== 0) {
@@ -338,7 +338,7 @@ export class CPlayer extends CGameObject {
             const cat = i16(idx);
             totals[cat] = (totals[cat] + item.getCategoryIncome(cat)) | 0;
             idx = (idx + 1) & 0xffff;
-          } while (idx < 0x5);
+          } while (idx < 5);
           item = players.seek(5, 0);
         } while (item !== 0);
       }
@@ -363,7 +363,7 @@ export class CPlayer extends CGameObject {
         // fld tbyte [ebp-0x28]
         this.categoryIncomeMultiplier[i] = toFloat32(mul(st0_b, st0_a));
         idx = (idx + 1) & 0xffff;
-      } while (idx < 0x5);
+      } while (idx < 5);
       this.categoryIncomeMultiplier[0] = toFloat32(fromInt32(1));
       this.categoryIncomeMultiplier[4] = toFloat32(fromInt32(1));
       idx = 1;
@@ -380,7 +380,7 @@ export class CPlayer extends CGameObject {
         level = i16(this.world.getCategoryLevel(catIdx));
         this.categoryIncomeMultiplier[catIdx] = toFloat32(mul(fromDouble(ro_f32(0x485b7c + (level << 2))), fromDouble(this.categoryIncomeMultiplier[catIdx])));
         idx = (idx + 1) & 0xffff;
-      } while (idx < 0x5);
+      } while (idx < 5);
       return level;
     }
 
@@ -515,14 +515,14 @@ export class CPlayer extends CGameObject {
     getRelation(otherPlayer: any) {
       let idx = 0;
       if (otherPlayer === 0) {
-        return 0x3;
+        return 3;
       }
       if (otherPlayer === this) {
         return 0;
       }
       const otherId = otherPlayer.getObjectId();
       if (lo16u(this.relationTable[0].field_0x0) === 0) {
-        return 0x1;
+        return 1;
       }
       for (;;) {
         if (lo16u(this.relationTable[i16(idx)].field_0x0) === lo16u(otherId)) {
@@ -534,10 +534,10 @@ export class CPlayer extends CGameObject {
         // 0x43123c cmp bx, 0x10; jb not taken; jmp 0x431201), so only the read itself is modelled.
         const w = (idx === 0x10) ? lo16u(this.skillEffectTimes[0].field_0x0) : lo16u(this.relationTable[i16(idx)].field_0x0);
         if (w === 0) {
-          return 0x1;
+          return 1;
         }
         if (!(idx < 0x10)) {
-          return 0x1;
+          return 1;
         }
       }
     }
@@ -1145,14 +1145,14 @@ export class CPlayer extends CGameObject {
       // then CWorld sub_43b297(world, p); jmp 0x4325c0 (eax = sub_43b297's result).
       let id;
       switch (ro_u32(0x48881c + 4 * slotIdx)) {
-        case 0x432439: id = 0x0; break;     // ---- 0x432439 (fragment sub_432439): 0x432449: push 0
-        case 0x432466: id = 0x1; break;     // ---- 0x432466 (fragment sub_432466): 0x432476: push 1
-        case 0x432493: id = 0x2; break;     // ---- 0x432493 (fragment sub_432493): 0x4324a3: push 2
-        case 0x4324c0: id = 0x3; break;     // ---- 0x4324c0 (fragment sub_4324c0): 0x4324d0: push 3
-        case 0x4324ed: id = 0x4; break;     // ---- 0x4324ed (fragment sub_4324ed): 0x4324fd: push 4
-        case 0x43251a: id = 0x8; break;     // ---- 0x43251a (fragment sub_43251a): 0x43252a: push 8
-        case 0x432544: id = 0x9; break;     // ---- 0x432544 (fragment sub_432544): 0x432554: push 9
-        case 0x43256e: id = 0x5; break;     // ---- 0x43256e (fragment sub_43256e): 0x43257e: push 5
+        case 0x432439: id = 0; break;     // ---- 0x432439 (fragment sub_432439): 0x432449: push 0
+        case 0x432466: id = 1; break;     // ---- 0x432466 (fragment sub_432466): 0x432476: push 1
+        case 0x432493: id = 2; break;     // ---- 0x432493 (fragment sub_432493): 0x4324a3: push 2
+        case 0x4324c0: id = 3; break;     // ---- 0x4324c0 (fragment sub_4324c0): 0x4324d0: push 3
+        case 0x4324ed: id = 4; break;     // ---- 0x4324ed (fragment sub_4324ed): 0x4324fd: push 4
+        case 0x43251a: id = 8; break;     // ---- 0x43251a (fragment sub_43251a): 0x43252a: push 8
+        case 0x432544: id = 9; break;     // ---- 0x432544 (fragment sub_432544): 0x432554: push 9
+        case 0x43256e: id = 5; break;     // ---- 0x43256e (fragment sub_43256e): 0x43257e: push 5
         case 0x432598: id = 0xb; break;     // ---- 0x432598 (fragment sub_432598): 0x4325a8: push 0xb
       }
       // (each fragment, e.g. 0x432439..0x432461:)
@@ -1574,7 +1574,7 @@ export class CPlayer extends CGameObject {
         this.bribeTotals[i16(i)] = 0;
         this.favourPoints[i16(i)] = toFloat32(fromInt32(0));
         i = (i + 1) & 0xffff;
-      } while (i < 0x5);
+      } while (i < 5);
       this.bribeShares[0] = toFloat32(fromDouble(ro_f32(0x48879c)));
       i = 0;
       do {
@@ -1588,7 +1588,7 @@ export class CPlayer extends CGameObject {
         const minusOne = initPtr.setValue(-1);
         this.skillEffectTimes[i16(i)].setValueAndCopyTo(outPtr, minusOne.value);
         i = (i + 1) & 0xffff;
-      } while (i < 0x8);
+      } while (i < 8);
       const baseInterval = getBaseTimeInterval();
       this.fbiRaidStartTime = ((-Math.imul(baseInterval, 0x1e)) - 1) | 0;
       const weekMinutes = getMinutesPerWeek();
@@ -1605,7 +1605,7 @@ export class CPlayer extends CGameObject {
         this.categoryIncome[i16(i)] = 0;
         this.categoryIncomeMultiplier[i16(i)] = toFloat32(fromInt32(0));
         i = (i + 1) & 0xffff;
-      } while (i < 0x5);
+      } while (i < 5);
       this.bribePanelEnabled = 1;
       return this;
     }

@@ -13,7 +13,7 @@ export class CRefItem_48e228 extends CRefItem {
     destroy(flags: any) {
         setClass(this, CRefItem_48e228);
         this.destructRefItem();
-        if ((flags & 0x1) !== 0) {
+        if ((flags & 1) !== 0) {
           crtOperatorDelete(this);
         }
       return this;
@@ -31,11 +31,11 @@ export class CRefItem_48e228 extends CRefItem {
       // call sub_43aef0. sub_43aef0 pops one slot
       // (ret 4); the leftover pushes 4, 0 (@0x45b746, @0x45b744) are the arguments of the next call (stack sharing,
       // _abi.md §8).
-      const list = this.world.getCategoryList(0x2);
-      let item = list.seek(0x4, 0x0);
+      const list = this.world.getCategoryList(2);
+      let item = list.seek(4, 0);
       if (item !== 0 && this.player !== item) {
         do {
-          item = list.seek(0x5, 0x0);
+          item = list.seek(5, 0);
         } while (item !== 0 && this.player !== item);
       }
       const owner = this.player;
@@ -72,7 +72,7 @@ export class CRefItem_48e228 extends CRefItem {
     // Ctor. __thiscall (ecx = this), 2 stack slots (ret 8): s0 -> +0x8, s1 -> +0xc.
     /** Constructor (CRefItem_48e228). */
     initRefItem48e228(playerObj: any, worldObj: any): any {
-      this.initRefItem(0x0);
+      this.initRefItem(0);
       setClass(this, CRefItem_48e228);
       // +0x8 = [ebp+0x8]; +0xc = [ebp+0xc]. Both are object pointers (sub_45b736 dereferences
       // them as `this` of sub_43aef0 and of a virtual call), kept as references.

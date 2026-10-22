@@ -54,7 +54,7 @@ export class CGameCommunication {
     /** Deleting destructor; frees memory when flags bit 0 set. */
     destroy(flags: any) {
         this.destructGameCommunication();
-        if ((flags & 0x1) !== 0) {
+        if ((flags & 1) !== 0) {
           crtOperatorDelete(this);
         }
       return this;

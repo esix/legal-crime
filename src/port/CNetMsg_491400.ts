@@ -16,7 +16,7 @@ export class CNetMsg_491400 extends CNetMsgBase {
       const objList = world.getCategoryList(1);
       let unit = objList.seek(4, 0);
       if (unit === 0) {
-        return 0x1;
+        return 1;
       }
       do {
         if (unit.getOwner() === this.player) {
@@ -24,14 +24,14 @@ export class CNetMsg_491400 extends CNetMsgBase {
         }
         unit = objList.seek(5, 0);
       } while (unit !== 0);
-      return 0x1;                                       // jmp 0x463f26 -> mov eax, 1
+      return 1;                                       // jmp 0x463f26 -> mov eax, 1
     }
 
     // Original: sub_463f62 at 0x463f62
     // Vtable slot +0x4 (0x491400). __thiscall (ecx = this), 1 stack slot (ret 4). Returns this+0x4 != s0.
     isVictoryFor(player: any) {
       if (this.player !== player) {
-        return 0x1;                                     // ret 0x4 with eax = 1
+        return 1;                                     // ret 0x4 with eax = 1
       }
       return 0;
     }

@@ -33,13 +33,13 @@ export class CCDAudio {
       }
       const playParms = new Uint8Array(0xc); // MCI_PLAY_PARMS at [ebp-0xc] (stack local, no W32 layout; raw bytes)
       let value = 0;
-      wr32(playParms, 0x4, value);
-      wr32(playParms, 0x8, value);
+      wr32(playParms, 4, value);
+      wr32(playParms, 8, value);
       value = byteN(this.currentTrack, 0);
-      wr32(playParms, 0x4, value);
+      wr32(playParms, 4, value);
       value = (byteN(this.currentTrack, 0) + 1) & 0xff;
-      wr32(playParms, 0x8, value);
-      wr32(playParms, 0x0, G.data_477998); // dwCallback = main HWND
+      wr32(playParms, 8, value);
+      wr32(playParms, 0, G.data_477998); // dwCallback = main HWND
       value = mciSendCommandA(this.deviceId, 0x806, 0xd, playParms);
       if (value === 0) {
         return 1;
@@ -92,27 +92,27 @@ export class CCDAudio {
       // in the original) and never read: the only flags pushed are 0x2000 (MCI_OPEN_TYPE, push @0x4608a4), without
       // MCI_NOTIFY (0x1), MCI_OPEN_ELEMENT (0x200) or MCI_OPEN_ALIAS (0x400) that would make MCI read them. Kept as 0.
       const openParms = new Uint8Array(0x14); // MCI_OPEN_PARMS at [ebp-0x34] (stack local, no W32 layout; raw bytes)
-      wr32(openParms, 0x8, 0x48e774);    // lpstrDeviceType = "cdaudio"
+      wr32(openParms, 8, 0x48e774);    // lpstrDeviceType = "cdaudio"
       let result = mciSendCommandA(0, 0x803, 0x2000, openParms);
       if (result !== 0) {
         return 0;
       }
-      result = rd32(openParms, 0x4);
+      result = rd32(openParms, 4);
       // pointer to this->+0x10, kept in [ebp-0x4] @0x4608e0
       this.deviceId = result >>> 0;
       // MCI_SET_PARMS.dwCallback (+0x0) and dwAudio (+0x8) are never written (stack garbage) and never read: flags 0x400
       // (MCI_SET_TIME_FORMAT, push @0x4608d4) only, no MCI_NOTIFY (0x1) or MCI_SET_AUDIO (0x800). Kept as 0.
       const setParms = new Uint8Array(0xc); // MCI_SET_PARMS at [ebp-0x20] (stack local, no W32 layout; raw bytes)
-      wr32(setParms, 0x4, 0xa);         // dwTimeFormat = MCI_FORMAT_TMSF
+      wr32(setParms, 4, 0xa);         // dwTimeFormat = MCI_FORMAT_TMSF
       result = mciSendCommandA(this.deviceId, 0x80d, 0x400, setParms);
       if (result === 0) {
         // MCI_STATUS_PARMS.dwCallback (+0x0) and dwTrack (+0xc) are never written (stack garbage) and never read: flags
         // 0x100 (MCI_STATUS_ITEM, push @0x4608f8) only, no MCI_NOTIFY (0x1) or MCI_TRACK (0x10). Kept as 0.
         const statusParms = new Uint8Array(0x10); // MCI_STATUS_PARMS at [ebp-0x14] (stack local, no W32 layout; raw bytes)
-        wr32(statusParms, 0x8, 0x3);
+        wr32(statusParms, 8, 3);
         result = mciSendCommandA(this.deviceId, 0x814, 0x100, statusParms);
         if (result === 0) {
-          result = rd32(statusParms, 0x4);
+          result = rd32(statusParms, 4);
           this.trackCount = result | 0;   // raw track count
           const maxTracks = 0x14;
           if (result >= maxTracks) {

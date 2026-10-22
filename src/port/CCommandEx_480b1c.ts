@@ -49,7 +49,7 @@ export class CCommandEx_480b1c extends CCommandEx {
         setClass(this, CCommandEx_480b1c);
         setClass(this, CCommandEx);              // CCommandEx, inlined
         this.destructCommand();                     // CCommand dtor
-        if (flags & 0x1) {
+        if (flags & 1) {
           crtOperatorDelete(this);
         }
       }

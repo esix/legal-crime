@@ -53,7 +53,7 @@ export function spreadVisibilityRadius3(visGrid, probeGrid) {
     visGrid[0x20] = acc;
     acc = visGrid[0x10];
     acc = acc & probeGrid[0x10];
-    visGrid[0x8] = acc;
+    visGrid[8] = acc;
     acc = visGrid[0x12];
     acc = acc & probeGrid[0x12];
     visGrid[0xc] = acc;
@@ -98,7 +98,7 @@ export function spreadVisibilityRadius3(visGrid, probeGrid) {
     term = visGrid[0x11];
     term = term & probeGrid[0x11];
     acc = acc | term;
-    visGrid[0x9] = acc;
+    visGrid[9] = acc;
     acc = visGrid[0x1e];
     acc = acc & probeGrid[0x1e];
     term2 = visGrid[0x1f];
@@ -124,9 +124,9 @@ export function spreadVisibilityRadius3(visGrid, probeGrid) {
     acc = acc | term2;
     visGrid[0x27] = acc;
     const zero = 0;
-    visGrid[0x0] = zero;
-    visGrid[0x6] = zero;
-    visGrid[0x7] = zero;
+    visGrid[0] = zero;
+    visGrid[6] = zero;
+    visGrid[7] = zero;
     visGrid[0xd] = zero;
     visGrid[0xe] = zero;
     visGrid[0x14] = zero;
@@ -138,15 +138,15 @@ export function spreadVisibilityRadius3(visGrid, probeGrid) {
     visGrid[0x29] = zero;
     visGrid[0x2a] = zero;
     visGrid[0x30] = zero;
-    visGrid[0x1] = zero;
+    visGrid[1] = zero;
     visGrid[0x2b] = zero;
-    visGrid[0x2] = zero;
+    visGrid[2] = zero;
     visGrid[0x2c] = zero;
-    visGrid[0x3] = zero;
+    visGrid[3] = zero;
     visGrid[0x2d] = zero;
-    visGrid[0x4] = zero;
+    visGrid[4] = zero;
     visGrid[0x2e] = zero;
-    visGrid[0x5] = zero;
+    visGrid[5] = zero;
     visGrid[0x2f] = zero;
     // pop edi/esi/ebx
     return zero;

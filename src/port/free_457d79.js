@@ -88,9 +88,9 @@ export function propagateVisibilityRadius4(visBuffer, seeThroughGrid) {
   visBuffer[0x44] = (visBuffer[0x3b] & seeThroughGrid[0x3b]) | (visBuffer[0x3a] & seeThroughGrid[0x3a]);
   visBuffer[0xf] = (visBuffer[0x18] & seeThroughGrid[0x18]) | (visBuffer[0x17] & seeThroughGrid[0x17]);
   visBuffer[0x45] = (visBuffer[0x3c] & seeThroughGrid[0x3c]) | (visBuffer[0x3b] & seeThroughGrid[0x3b]);
-  visBuffer[0x0] = 0;
-  visBuffer[0x8] = 0;
-  visBuffer[0x9] = 0;
+  visBuffer[0] = 0;
+  visBuffer[8] = 0;
+  visBuffer[9] = 0;
   visBuffer[0x11] = 0;
   visBuffer[0x12] = 0;
   visBuffer[0x1a] = 0;
@@ -106,19 +106,19 @@ export function propagateVisibilityRadius4(visBuffer, seeThroughGrid) {
   visBuffer[0x47] = 0;
   visBuffer[0x48] = 0;
   visBuffer[0x50] = 0;
-  visBuffer[0x1] = 0;
+  visBuffer[1] = 0;
   visBuffer[0x49] = 0;
-  visBuffer[0x2] = 0;
+  visBuffer[2] = 0;
   visBuffer[0x4a] = 0;
-  visBuffer[0x3] = 0;
+  visBuffer[3] = 0;
   visBuffer[0x4b] = 0;
-  visBuffer[0x4] = 0;
+  visBuffer[4] = 0;
   visBuffer[0x4c] = 0;
-  visBuffer[0x5] = 0;
+  visBuffer[5] = 0;
   visBuffer[0x4d] = 0;
-  visBuffer[0x6] = 0;
+  visBuffer[6] = 0;
   visBuffer[0x4e] = 0;
-  visBuffer[0x7] = 0;
+  visBuffer[7] = 0;
   visBuffer[0x4f] = 0;
   // UNVERIFIED: eax at ret is the pointer s0 + 0x3c (0x458166 mov eax,[ebp-0x24], [ebp-0x24] = s0 + 0x3c from 0x457eda)
   // with al replaced by the byte stored to s0[0x45] ((s0[0x3c] & s1[0x3c]) | (s0[0x3b] & s1[0x3b]), 0x458166..0x458176);
@@ -236,12 +236,12 @@ export function isImmediatePacketType(packet) {
   sscanf(packet.field_0x8.subarray(1), 0x48dea9, typeRef);
   const type = typeRef.get() & 0xffff;
   let result;
-  if (type === 0x1 ||
+  if (type === 1 ||
       type === 0x1f ||
       type === 0x20 ||
-      type === 0x2 ||
-      type === 0x3 ||
-      type === 0x7 ||
+      type === 2 ||
+      type === 3 ||
+      type === 7 ||
       type === 0x13 ||
       type === 0x32) {
     result = 1;
@@ -424,7 +424,7 @@ export function destroyLicenceTextWidgets(widgets) {
 export function destroyTextWidgetElement(widget, deleteFlags) {
   if (widget !== 0) {
     widget.destructTextBox();
-    if ((deleteFlags & 0x1) !== 0) {
+    if ((deleteFlags & 1) !== 0) {
       crtOperatorDelete(widget);
     }
   }

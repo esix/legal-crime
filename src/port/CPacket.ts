@@ -18,7 +18,7 @@ export class CPacket extends CRefItem {
     // CPacket deleting dtor (vtable 0x48d81c slot +0). __thiscall (ecx = this), ret 4: s0 = flags.
     destroy(flags: any) {
             this.destructPacket();                                // CPacket dtor
-            if ((flags & 0x1) !== 0) {
+            if ((flags & 1) !== 0) {
                 crtOperatorDelete(this);
             }
         return this;

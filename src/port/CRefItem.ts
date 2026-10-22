@@ -31,7 +31,7 @@ export class CRefItem {
     /** Scalar deleting destructor; frees memory when flags bit 0 set */
     destroy(flags: any) {
             this.destructRefItem();
-            if ((flags & 0x1) !== 0) {
+            if ((flags & 1) !== 0) {
                 // add esp, 4.
                 // ecx is still this here: sub_417710 does not modify ecx (it only spills it to [ebp-4]).
                 crtOperatorDelete(this);
@@ -135,9 +135,9 @@ export class CRefItem {
         this.field_0x8c,
         this.field_0x64);
       if (packet !== 0) {
-        packet.destroy(0x1);
+        packet.destroy(1);
       }
-      return 0x1;
+      return 1;
     }
 
     // Original: sub_43e080 at 0x43e080
@@ -185,7 +185,7 @@ export class CRefItem {
                 return 0;
             }
         }
-        addr.field_0x0 = 0x2;
+        addr.field_0x0 = 2;
         firstChar = csbyte(hostBuf, 0);
         if (firstChar < 0x30 || firstChar > 0x39) {
             // (h_addr_list[0]); lea eax, [ebp-0x28]; push eax; call sub_469380 (memmove); add esp, 0xc
@@ -193,7 +193,7 @@ export class CRefItem {
             // assumed to be a struct with field_0xa = h_length (int16) and field_0xc = h_addr_list (JS Array of byte buffers).
             // The h_length host bytes are deserialized into sin_addr (and on into sin_zero when h_length > 4) by the
             // sub_469380 struct<->bytes rule.
-            memmove(fieldPtr(addr, 0x4), hostEnt.field_0xc[0], i16(hostEnt.field_0xa));
+            memmove(fieldPtr(addr, 4), hostEnt.field_0xc[0], i16(hostEnt.field_0xa));
         } else {
             addr.field_0x4 = Ordinal_WSOCK32_10(hostBuf) >>> 0;
         }
@@ -232,7 +232,7 @@ export class CRefItem {
           return 0;
         }
       }
-      addr.field_0x0 = 0x2;
+      addr.field_0x0 = 2;
       firstChar = csbyte(hostBuf, 0);
       if (firstChar < 0x30 || firstChar > 0x39) {
         // (h_addr_list[0]); lea ecx, [ebp-0x24]; push ecx; call sub_469380 (memmove); add esp, 0xc
@@ -240,7 +240,7 @@ export class CRefItem {
         // to be a struct with field_0xa = h_length (int16) and field_0xc = h_addr_list (JS Array of byte buffers).
         // The h_length host bytes are deserialized into sin_addr (and on into sin_zero when h_length > 4) by the
         // sub_469380 struct<->bytes rule.
-        memmove(fieldPtr(addr, 0x4), hostEnt.field_0xc[0], i16(hostEnt.field_0xa));
+        memmove(fieldPtr(addr, 4), hostEnt.field_0xc[0], i16(hostEnt.field_0xa));
       } else {
         addr.field_0x4 = Ordinal_WSOCK32_10(hostBuf) >>> 0;
       }
@@ -259,7 +259,7 @@ export class CRefItem {
         this.field_0xac = i16(portRef.get());
       }
       if (packet !== 0) {
-        packet.destroy(0x1);
+        packet.destroy(1);
       }
       return this.field_0xb0;
     }
@@ -281,7 +281,7 @@ export class CRefItem {
         this.field_0xc.readMsg78to7fDword(pendingSeq);
         if (packet.readMsg78to7fDword(packetSeq) !== 0) {
             if (pendingSeq.get() === packetSeq.get()) {
-                return 0x1;
+                return 1;
             }
         }
         return 0;

@@ -116,11 +116,11 @@ export class CAppStats {
       if (world.getLocalPlayer() === 0) {
         return; // eax not set by this function on this path (eax = sub_43c184 result 0)
       }
-      const playerList = world.getCategoryList(0x2);
+      const playerList = world.getCategoryList(2);
       let playerObj;
       if (this.playerCount === 0) {
         const phase = world.getSyncPhase();
-        if (((phase << 24) >> 24) < 0x2) {
+        if (((phase << 24) >> 24) < 2) {
           return; // eax not set by this function on this path (eax = sub_414ba0 result)
         }
         this.playerCount = 1;
@@ -128,7 +128,7 @@ export class CAppStats {
         const ebx = world.getLocalPlayer();
         const name0 = ebx.getName();
         strcpy(this.playerNames[0], name0);
-        playerObj = playerList.seek(0x4, 0x0);
+        playerObj = playerList.seek(4, 0);
         if (playerObj !== 0) {
           do {
             if (this.players[0] !== playerObj) {
@@ -137,7 +137,7 @@ export class CAppStats {
               strcpy(this.playerNames[this.playerCount], name);
               this.playerCount = (this.playerCount + 1) | 0;
             }
-            playerObj = playerList.seek(0x5, 0x0);
+            playerObj = playerList.seek(5, 0);
           } while (playerObj !== 0);
         }
       }
@@ -188,26 +188,26 @@ export class CAppStats {
         let playerIdx = 0;                     // index into players (+0x1a4) (pointer [ebp-0x18], step 4)
         do {
           const r = (rowOff / 0x7c) | 0;    // row (var_1c = r*0x7c)
-          playerObj = playerList.seek(0x4, 0x0);
+          playerObj = playerList.seek(4, 0);
           if (playerObj !== 0 && this.players[playerIdx] !== playerObj) {
             for (;;) {
-              playerObj = playerList.seek(0x5, 0x0);
+              playerObj = playerList.seek(5, 0);
               if (playerObj === 0) break;
               if (this.players[playerIdx] === playerObj) break;
             }
           }
           let unitCount = 0;
-          const esi = world.getCategoryList(0x1);
+          const esi = world.getCategoryList(1);
           // stack-sharing: its args are the 4 and 0
           // pushed at 0x460ed9 / 0x460ed7 before the sub_43aef0 call
-          let ebx = esi.seek(0x4, 0x0);
+          let ebx = esi.seek(4, 0);
           while (ebx !== 0) {
             if (ebx.getOwner() === playerObj) {
-              if (ebx.getUnitType() !== 0x7) {
+              if (ebx.getUnitType() !== 7) {
                 unitCount = (unitCount + 1) | 0;
               }
             }
-            ebx = esi.seek(0x5, 0x0);
+            ebx = esi.seek(5, 0);
           }
           // UNVERIFIED: if the player search above ended with var_50 = 0, the original calls through a NULL
           // object below (0x460f04 / 0x460f43); ported literally (the JS access throws).

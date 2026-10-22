@@ -29,7 +29,7 @@ import { getBaseTimeInterval } from "./free_40f126.js";
 export function stepCellInDirection(packedCell, direction) {
     let v = packedCell;                                          // [ebp+0x8] (modified in place by the original)
     const dir = lo16s(direction);
-    if (!ugt(dir, 0x3)) {
+    if (!ugt(dir, 3)) {
         switch (ro_u32(0x4837e8 + (dir * 4))) {
             case 0x427c3c:
                 v = setLo16(v, lo16s(v) - 1);

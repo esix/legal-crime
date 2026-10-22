@@ -216,7 +216,7 @@ export function expandMidiStreamBlock(midiHeader, source) {
   let dstOffs = 0;                                       // [ebp-0x8] kept as a byte offset into dst
   let dstLeft = midiHeader.field_0x4 >>> 0;
   let srcLeft = source.field_0x8 >>> 0;
-  if ((srcLeft & 0x3) !== 0) {
+  if ((srcLeft & 3) !== 0) {
     return 0;
   }
   if (srcLeft !== 0) {

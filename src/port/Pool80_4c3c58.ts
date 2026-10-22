@@ -28,11 +28,11 @@ export class Pool80_4c3c58 {
     // thiscall on Pool80, ret 4: if state +0x74 is 0, attach to Pool8C s0 and set state 1.
     /** If free, binds the entry to a Pool8C transfer object and sets state 1. */
     attachToTransfer(transfer: any) {
-      if ((this.nodeState | 0) === 0x0) {
+      if ((this.nodeState | 0) === 0) {
         this.session = transfer;
-        this.ackedTurn = -0x1;
-        this.sentOffset = 0x0;
-        this.nodeState = 0x1;
+        this.ackedTurn = -1;
+        this.sentOffset = 0;
+        this.nodeState = 1;
       }
       return; // eax not set: original returns caller's stale eax (s0 when the branch ran)
     }

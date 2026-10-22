@@ -16,7 +16,7 @@ export class CRefItem_48e4a4 extends CRefItem {
     // Deleting dtor (vtable 0x48e4a4 slot +0). __thiscall (ecx = this), 1 stack slot (ret 0x4): s0 = flags.
     destroy(flags: any) {
             this.destructRefItem48e4a4();
-            if ((flags & 0x1) !== 0) {
+            if ((flags & 1) !== 0) {
                 crtOperatorDelete(this);
             }
         return this;
@@ -26,7 +26,7 @@ export class CRefItem_48e4a4 extends CRefItem {
     // Ctor. __thiscall (ecx = this), 2 stack slots (ret 0x8): s0 → +0xc, s1 → +0x10. Returns this.
     /** Constructor (CRefItem_48e4a4). */
     initRefItem48e4a4(pkt: any, id: any): any {
-        this.initRefItem(0x1);                               // CRefItem tag 1
+        this.initRefItem(1);                               // CRefItem tag 1
         setClass(this, CRefItem_48e4a4);
         this.lastSendTick = 0xffffec78 | 0;
         this.packet = pkt;
@@ -42,7 +42,7 @@ export class CRefItem_48e4a4 extends CRefItem {
         setClass(this, CRefItem_48e4a4);
         const pkt = this.packet;
         if (pkt !== 0) {
-            pkt.destroy(0x1);
+            pkt.destroy(1);
         }
         return this.destructRefItem();
     }
@@ -56,7 +56,7 @@ export class CRefItem_48e4a4 extends CRefItem {
         const ackRef = localRef(0);
         if (packet.readMsg40(ackRef) !== 0) {
             if (this.ackId === ackRef.get()) {
-                return 0x1;
+                return 1;
             }
         }
         return 0;
@@ -91,7 +91,7 @@ export class CRefItem_48e4a4 extends CRefItem {
         rc = commList.queueOutgoingMessage(outMsg);
         if (rc === 0) {
             if (outMsg !== 0) {
-                rc = outMsg.destroy(0x1);
+                rc = outMsg.destroy(1);
             }
             return rc;
         }

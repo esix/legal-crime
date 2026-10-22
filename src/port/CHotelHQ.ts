@@ -148,12 +148,12 @@ export class CHotelHQ extends CStaticObject {
           // ro float32, _globals.md B.1; ST0 -> int32, chop
           const n_4156ad = crtFtol(fromDouble(ro_f32(0x4773a0)));
           if (n_4156ad > 1) {
-            sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 0x3), n_4156ad);
+            sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 3), n_4156ad);
           } else {
-            sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 0x4));
+            sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 4));
           }
           // not read by sub_4383b0, _abi.json
-          setGameHudButton(0x19, 0x0, 0xdb7, lineBuf, 0x72);
+          setGameHudButton(0x19, 0, 0xdb7, lineBuf, 0x72);
         }
         // sub_43c184 pops nothing: the 0x1b pushed at 0x415731 is vt+0xb8's stack arg (_abi.md §8, proven).
         const plrCat1Lv0 = this.world.getLocalPlayer();
@@ -163,12 +163,12 @@ export class CHotelHQ extends CStaticObject {
             // ro float32, _globals.md B.1; ST0 -> int32, chop
             const n_415731 = crtFtol(fromDouble(ro_f32(0x4773d0)));
             if (n_415731 > 1) {
-              sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 0x5), n_415731);
+              sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 5), n_415731);
             } else {
-              sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 0x6));
+              sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 6));
             }
             // not read by sub_4383b0, _abi.json
-            setGameHudButton(0x1a, 0x1, 0xadc, lineBuf, 0x72);
+            setGameHudButton(0x1a, 1, 0xadc, lineBuf, 0x72);
           }
         }
         // sub_43c184 pops nothing: the 0x1e pushed at 0x4157c4 is vt+0xb8's stack arg (_abi.md §8, proven).
@@ -179,12 +179,12 @@ export class CHotelHQ extends CStaticObject {
             // ro float32, _globals.md B.1; ST0 -> int32, chop
             const n_4157c4 = crtFtol(fromDouble(ro_f32(0x4773f4)));
             if (n_4157c4 > 1) {
-              sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 0x7), n_4157c4);
+              sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 7), n_4157c4);
             } else {
-              sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 0x8));
+              sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 8));
             }
             // not read by sub_4383b0, _abi.json
-            setGameHudButton(0x1a, 0x1, 0xadc, lineBuf, 0x72);
+            setGameHudButton(0x1a, 1, 0xadc, lineBuf, 0x72);
           }
         }
         // sub_43c184 pops nothing: the 0x21 pushed at 0x415858 is vt+0xb8's stack arg (_abi.md §8, proven).
@@ -195,12 +195,12 @@ export class CHotelHQ extends CStaticObject {
             // ro float32, _globals.md B.1; ST0 -> int32, chop
             const n_415858 = crtFtol(fromDouble(ro_f32(0x477418)));
             if (n_415858 > 1) {
-              sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 0x9), n_415858);
+              sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 9), n_415858);
             } else {
               sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 0xa));
             }
             // not read by sub_4383b0, _abi.json
-            setGameHudButton(0x1a, 0x1, 0xadc, lineBuf, 0x72);
+            setGameHudButton(0x1a, 1, 0xadc, lineBuf, 0x72);
           }
         }
         // sub_43c184 pops nothing: the 0x1b pushed at 0x4158ec is vt+0xb8's stack arg (_abi.md §8, proven).
@@ -216,7 +216,7 @@ export class CHotelHQ extends CStaticObject {
               sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 0xc));
             }
             // not read by sub_4383b0, _abi.json
-            setGameHudButton(0x1b, 0x2, 0xae2, lineBuf, 0x72);
+            setGameHudButton(0x1b, 2, 0xae2, lineBuf, 0x72);
           }
         }
         // sub_43c184 pops nothing: the 0x1e pushed at 0x41597f is vt+0xb8's stack arg (_abi.md §8, proven).
@@ -232,7 +232,7 @@ export class CHotelHQ extends CStaticObject {
               sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 0xe));
             }
             // not read by sub_4383b0, _abi.json
-            setGameHudButton(0x1b, 0x2, 0xae2, lineBuf, 0x72);
+            setGameHudButton(0x1b, 2, 0xae2, lineBuf, 0x72);
           }
         }
         // sub_43c184 pops nothing: the 0x21 pushed at 0x415a13 is vt+0xb8's stack arg (_abi.md §8, proven).
@@ -248,7 +248,7 @@ export class CHotelHQ extends CStaticObject {
               sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 0x10));
             }
             // not read by sub_4383b0, _abi.json
-            setGameHudButton(0x1b, 0x2, 0xae2, lineBuf, 0x72);
+            setGameHudButton(0x1b, 2, 0xae2, lineBuf, 0x72);
           }
         }
         // sub_43c184 pops nothing: the 0x1b pushed at 0x415aa7 is vt+0xb8's stack arg (_abi.md §8, proven).
@@ -264,7 +264,7 @@ export class CHotelHQ extends CStaticObject {
               sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 0x12));
             }
             // not read by sub_4383b0, _abi.json
-            setGameHudButton(0x1c, 0x3, 0xae0, lineBuf, 0x72);
+            setGameHudButton(0x1c, 3, 0xae0, lineBuf, 0x72);
           }
         }
         // sub_43c184 pops nothing: the 0x1e pushed at 0x415b3a is vt+0xb8's stack arg (_abi.md §8, proven).
@@ -280,7 +280,7 @@ export class CHotelHQ extends CStaticObject {
               sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 0x14));
             }
             // not read by sub_4383b0, _abi.json
-            setGameHudButton(0x1c, 0x3, 0xae0, lineBuf, 0x72);
+            setGameHudButton(0x1c, 3, 0xae0, lineBuf, 0x72);
           }
         }
         // sub_43c184 pops nothing: the 0x21 pushed at 0x415bce is vt+0xb8's stack arg (_abi.md §8, proven).
@@ -296,7 +296,7 @@ export class CHotelHQ extends CStaticObject {
               sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 0x16));
             }
             // not read by sub_4383b0, _abi.json
-            setGameHudButton(0x1c, 0x3, 0xae0, lineBuf, 0x72);
+            setGameHudButton(0x1c, 3, 0xae0, lineBuf, 0x72);
           }
         }
         if (this.world.getLocalPlayer() === this.owner) {
@@ -341,7 +341,7 @@ export class CHotelHQ extends CStaticObject {
                 sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 0x1a));
               }
               // not read by sub_4383b0, _abi.json
-              setGameHudButton(0x14, 0x0, 0xdb5, lineBuf, 0x72);
+              setGameHudButton(0x14, 0, 0xdb5, lineBuf, 0x72);
             }
           }
           // sub_43c184 pops nothing: the 0x16 pushed at 0x4153d6 is vt+0xb8's stack arg (_abi.md §8, proven).
@@ -357,7 +357,7 @@ export class CHotelHQ extends CStaticObject {
                 sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 0x1c));
               }
               // not read by sub_4383b0, _abi.json
-              setGameHudButton(0x15, 0x1, 0xdb7, lineBuf, 0x72);
+              setGameHudButton(0x15, 1, 0xdb7, lineBuf, 0x72);
             }
           }
           // sub_43c184 pops nothing: the 0x1a pushed at 0x415469 is vt+0xb8's stack arg (_abi.md §8, proven).
@@ -373,7 +373,7 @@ export class CHotelHQ extends CStaticObject {
                 sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 0x1e));
               }
               // not read by sub_4383b0, _abi.json
-              setGameHudButton(0x16, 0x2, 0xdb7, lineBuf, 0x72);
+              setGameHudButton(0x16, 2, 0xdb7, lineBuf, 0x72);
             }
           }
           // sub_43c184 pops nothing: the 0x20 pushed at 0x4154fc is vt+0xb8's stack arg (_abi.md §8, proven).
@@ -387,7 +387,7 @@ export class CHotelHQ extends CStaticObject {
               sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 0x20));
             }
             // not read by sub_4383b0, _abi.json
-            setGameHudButton(0x17, 0x3, 0xdb7, lineBuf, 0x72);
+            setGameHudButton(0x17, 3, 0xdb7, lineBuf, 0x72);
           }
           // sub_43c184 pops nothing: the 0x22 pushed at 0x415580 is vt+0xb8's stack arg (_abi.md §8, proven).
           const plrFav22 = this.world.getLocalPlayer();
@@ -400,7 +400,7 @@ export class CHotelHQ extends CStaticObject {
               sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 0x22));
             }
             // not read by sub_4383b0, _abi.json
-            setGameHudButton(0x18, 0x4, 0xdb7, lineBuf, 0x72);
+            setGameHudButton(0x18, 4, 0xdb7, lineBuf, 0x72);
           }
           // sub_43c184 pops nothing: the 0xe pushed at 0x415604 is vt+0xb8's stack arg (_abi.md §8, proven).
           const plrFavE = this.world.getLocalPlayer();
@@ -413,7 +413,7 @@ export class CHotelHQ extends CStaticObject {
               sprintf(lineBuf, G.data_4a0cc0.getString(0x11, 0x24));
             }
             // not read by sub_4383b0, _abi.json
-            setGameHudButton(0x1d, 0x5, 0xdb5, lineBuf, 0x72);
+            setGameHudButton(0x1d, 5, 0xdb5, lineBuf, 0x72);
           }
         }
       }

@@ -28,14 +28,14 @@ export class CAppSub10834 {
     // Dtor. __fastcall (ecx = this), plain ret. Pops every item (deleting dtor on each), then CList destroy.
     /** Destructor: deletes every history entry, then destroys the list. */
     destroyMessageHistory() {
-      let entry = this.entries.navigate(0x4);
+      let entry = this.entries.navigate(4);
       if (entry !== 0) {
         do {
           this.entries.removeCurrent();
           if (entry !== 0) {
-            entry.destroy(0x1);
+            entry.destroy(1);
           }
-          entry = this.entries.navigate(0x4);
+          entry = this.entries.navigate(4);
         } while (entry !== 0);
       }
       this.entries.destroyList();
@@ -56,10 +56,10 @@ export class CAppSub10834 {
       entry = entry.initRefItem491440(sessionId, hostName, port);
       result = entry;
       if (entry !== 0) {
-        result = this.entries.insertItem(0x8, entry);
-        if ((result & 0xffff) !== 0x1) {
+        result = this.entries.insertItem(8, entry);
+        if ((result & 0xffff) !== 1) {
           if (entry !== 0) {
-            result = entry.destroy(0x1);
+            result = entry.destroy(1);
           }
         }
       }
@@ -71,7 +71,7 @@ export class CAppSub10834 {
     // Returns 1 if an item matches (sub_4643e0 == sub_4191a0, 16-bit sub_464400 == sub_4643a0, equal strings), else 0.
     /** Returns 1 if a history entry matches the message's id, sequence and text, else 0. */
     isDuplicateMessage(message: any) {
-      let entry = this.entries.navigate(0x4);
+      let entry = this.entries.navigate(4);
       while (entry !== 0) {
         const entryId = entry.getHistorySessionId();
         const msgId = getGameRecordId(message);
@@ -87,7 +87,7 @@ export class CAppSub10834 {
             }
           }
         }
-        entry = this.entries.navigate(0x5);
+        entry = this.entries.navigate(5);
       }
       return 0;
     }
@@ -97,7 +97,7 @@ export class CAppSub10834 {
     // (signed compare). Every return has eax = the last sub_41f3c2 result (0).
     /** Deletes history entries older than 600000 ms. */
     expireOldEntries() {
-      let entry = this.entries.navigate(0x4);
+      let entry = this.entries.navigate(4);
       let result = entry;
       while (entry !== 0) {
         const t = readTickCount();
@@ -105,12 +105,12 @@ export class CAppSub10834 {
         if ((t | 0) > expiry) {
           this.entries.removeCurrent();
           if (entry !== 0) {
-            entry.destroy(0x1);
+            entry.destroy(1);
           }
-          entry = this.entries.navigate(0x4);
+          entry = this.entries.navigate(4);
           result = entry;
         } else {
-          entry = this.entries.navigate(0x5);
+          entry = this.entries.navigate(5);
           result = entry;
         }
 

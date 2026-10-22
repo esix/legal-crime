@@ -13,7 +13,7 @@ export class CRefItem_491358 extends CRefItem {
     destroy(flags: any) {
             setClass(this, CRefItem_491358);
             this.destructRefItem();
-            if ((flags & 0x1) !== 0) {
+            if ((flags & 1) !== 0) {
                 crtOperatorDelete(this);
             }
         return this;
@@ -39,12 +39,12 @@ export class CRefItem_491358 extends CRefItem {
     // Ctor. __thiscall (ecx = this), 1 stack slot (ret 0x4): s0 → +0x8; +0xc = 0. Returns this.
     /** Constructor (CRefItem_491358). */
     initRefItem491358(playerObj: any): any {
-        this.initRefItem(0x0);               // CRefItem tag 0
+        this.initRefItem(0);               // CRefItem tag 0
         setClass(this, CRefItem_491358);
         // The value is an object pointer (sub_4629a6 0x462adb pushes the player esi; sub_462990 0x46299d loads its
         // vtable), so it is stored as the reference itself (layout lists the dword as i32; see spec_gaps).
         this.player = playerObj;
-        this.checked = 0x0;
+        this.checked = 0;
         return this;
     }
 }

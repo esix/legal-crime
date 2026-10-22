@@ -19,7 +19,7 @@ export class CRefItem_48d8d0 extends CRefItem {
     // Deleting dtor (vtable 0x48d8d0 slot +0). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flags.
     destroy(flags: any) {
         this.destructRefItem48d8d0();
-        if ((flags & 0x1) !== 0) {
+        if ((flags & 1) !== 0) {
           crtOperatorDelete(this);
         }
       return this;
@@ -29,7 +29,7 @@ export class CRefItem_48d8d0 extends CRefItem {
     // Ctor. __thiscall (ecx = this), 2 stack slots (ret 8): s0 = socket, s1 = owner (server object).
     /** Constructor (CRefItem_48d8d0). */
     initRefItem48d8d0(sock: any, serverObj: any): any {
-      this.initRefItem(0x0);
+      this.initRefItem(0);
       setClass(this, CRefItem_48d8d0);
       this.errorCode = 0;
       this.socket = sock | 0;
@@ -94,12 +94,12 @@ export class CRefItem_48d8d0 extends CRefItem {
         rc = esi.allocatePlayerId();
         playerId = rc & 0xffff;
         setPlayerNodeId(this.playerNode, rc);
-        setPlayerNodeStartOffset(this.playerNode, 0x0);
-        formatJoinReplyMessage(msgBuf, 0x0, pack16(playerId, sessionIdRef.get()));
+        setPlayerNodeStartOffset(this.playerNode, 0);
+        formatJoinReplyMessage(msgBuf, 0, pack16(playerId, sessionIdRef.get()));
         rc = sendLengthPrefixedMessage(this.socket, msgBuf);
         return rc;
       }
-      if ((esi & 0xffff) === 0x6) {
+      if ((esi & 0xffff) === 6) {
         rc = parseJoinRequest(msgBuf, sessionIdRef, startOffsetRef);
         if (lo16s(rc) < 0) {
           this.errorCode = 7;
@@ -127,7 +127,7 @@ export class CRefItem_48d8d0 extends CRefItem {
         setPlayerNodeStartOffset(this.playerNode, startOffsetRef.get());
         formatJoinReplyMessage(msgBuf, startOffsetRef.get(), pack16(playerId, sessionIdRef.get()));
         sendLengthPrefixedMessage(this.socket, msgBuf);
-        formatPlayerJoinRecord(msgBuf, pack16(playerId, sessionIdRef.get()), 0x0);
+        formatPlayerJoinRecord(msgBuf, pack16(playerId, sessionIdRef.get()), 0);
         rc = appendSessionRecord(esi, msgBuf);
         return rc;
       }
@@ -197,18 +197,18 @@ export class CRefItem_48d8d0 extends CRefItem {
         if (r === 0) {
           this.errorCode = 3;
           if (ebx !== 0) {
-            r = ebx.destroy(0x1);
+            r = ebx.destroy(1);
           }
           return r;
         }
         r = ebx.getControlMessageType();
         if (r === 0) {
           if (ebx !== 0) {
-            ebx.destroy(0x1);
+            ebx.destroy(1);
           }
-          return setServerStartFlag(this.server, 0x1);
+          return setServerStartFlag(this.server, 1);
         }
-        if (r === 0x1) {
+        if (r === 1) {
           // sub_445542 writes only ax (0x445550); the upper 16 bits of the pushed dword are the server object pointer's
           // high half, but sub_442c91 reads only `movsx eax, word [ebp+0x8]` (0x442ca8), so the 16-bit value is exact.
           ebx.writePlayerIdMessage(nextServerPlayerId(this.server));
@@ -216,25 +216,25 @@ export class CRefItem_48d8d0 extends CRefItem {
           const buf = ebx.getPayloadBuffer();
           r = sendSocketBytes(this.socket, buf, len);
           if (ebx !== 0) {
-            r = ebx.destroy(0x1);
+            r = ebx.destroy(1);
           }
           return r;
         }
 
-        r = broadcastList.insertItem(0x8, ebx);
-        if ((r & 0xffff) === 0x1) {
+        r = broadcastList.insertItem(8, ebx);
+        if ((r & 0xffff) === 1) {
           return r;
         }
         this.errorCode = 1;
         if (ebx !== 0) {
-          r = ebx.destroy(0x1);
+          r = ebx.destroy(1);
         }
         return r;
       }
-      if (curState === 0x1) {
+      if (curState === 1) {
         return this.receiveCommandMessage();
       }
-      if (curState !== 0x2) {
+      if (curState !== 2) {
         return curState;
       }
       let rc = recvWholeMessage(this.socket, recvBuf, 0x100);
@@ -247,7 +247,7 @@ export class CRefItem_48d8d0 extends CRefItem {
           rc = handlePlayerNodeMessage(this.playerNode, recvBuf);
           if (lo16s(rc) < -1) {
             const session = getPlayerNodeSession(this.playerNode);
-            dropSessionPlayer(session, this.playerNode, 0x1);
+            dropSessionPlayer(session, this.playerNode, 1);
             this.errorCode = 5;
           }
           rc = recvWholeMessage(this.socket, recvBuf, 0x100);
@@ -258,7 +258,7 @@ export class CRefItem_48d8d0 extends CRefItem {
         }
       }
       const ebx = getPlayerNodeSession(this.playerNode);
-      const dropResult = dropSessionPlayer(ebx, this.playerNode, 0x1);
+      const dropResult = dropSessionPlayer(ebx, this.playerNode, 1);
       this.errorCode = 4;
       // eax = sub_442593's ax-only result (_abi.json returns_detail: ax-only at 0x4451b1); no caller reads it.
       return dropResult;
@@ -279,14 +279,14 @@ export class CRefItem_48d8d0 extends CRefItem {
         // call sub_41f3c2; mov ebx, eax. sub_445930 takes no stack slot: the `push 4` @0x445316 is the argument
         // of sub_41f3c2 (stack sharing, _abi.md §8).
         const edi = getServerBroadcastList(this.server);
-        let ebx = edi.navigate(0x4);
+        let ebx = edi.navigate(4);
         if (ebx !== 0) {
           do {
             const len = ebx.getPayloadLength();
             // call sub_405250 with ecx still = ebx (sub_405230 @0x405234 only stores ecx to [ebp-4]).
             const buf = ebx.getPayloadBuffer();
             sendSocketBytes(this.socket, buf, len);
-            ebx = edi.navigate(0x5);
+            ebx = edi.navigate(5);
           } while (ebx !== 0);
         }
 
@@ -307,17 +307,17 @@ export class CRefItem_48d8d0 extends CRefItem {
         const buf = ebx.getPayloadBuffer();
         let result = sendSocketBytes(this.socket, buf, len);
         if (ebx !== 0) {
-          result = ebx.destroy(0x1);
+          result = ebx.destroy(1);
         }
         return result;
       }
-      if (curState === 0x1) {
+      if (curState === 1) {
         if (this.playerNode !== 0) {
           this.state = 2;
         }
         return curState;
       }
-      if (curState !== 0x2) {
+      if (curState !== 2) {
         return curState;
       }
       // every later `mov ecx, [ebp-4]; mov ecx, [ecx]`

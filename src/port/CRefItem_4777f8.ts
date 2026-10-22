@@ -12,7 +12,7 @@ export class CRefItem_4777f8 extends CRefItem {
     destroy(flags: any) {
             setClass(this, CRefItem_4777f8);
             this.destructRefItem();
-            if ((flags & 0x1) !== 0) {
+            if ((flags & 1) !== 0) {
                 crtOperatorDelete(this);
             }
         return this;

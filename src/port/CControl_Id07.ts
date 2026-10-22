@@ -11,7 +11,7 @@ export class CControl_Id07 extends CControl {
     // vtable slot +0x50 (type id). No register/stack inputs (ecx not read), plain `ret` (0x40492d). Returns al only.
     // Vtable-slot target: takes ecx first although the body never reads it.
     getFactoryId() {
-      return 0x7;
+      return 7;
     }
 
     // Original: sub_404930 at 0x404930

@@ -178,7 +178,7 @@ export class C4629a6 {
         let boxY = 0xbd;
         do {
           // BltFast; result unused
-          backBuffer.bltFast(0xda, (boxY + -0x3) | 0, this.surface, srcRect, 0x11);
+          backBuffer.bltFast(0xda, (boxY + -3) | 0, this.surface, srcRect, 0x11);
           if (item.isRecipientChecked() !== 0) {
             // BltFast; result unused
             backBuffer.bltFast(0xe0, boxY, this.surface, checkRect, 0x11);
@@ -350,12 +350,12 @@ export class C4629a6 {
         let esi = 0xd5;
         do {
           if ((esi - 0x18) < my && my < esi && lo16s(col2List.getCount()) > row2) {
-            esi = (row2 + -0x6) | 0;
+            esi = (row2 + -6) | 0;
             let edi = 0;
             const col2Scan = this.recipientItems;
             recipItem = col2Scan.navigate(4);
             // while (ebx && esi + 6 > edi) { ebx = sub_41f3c2(var_30, 5); edi++ } (0x463235..0x463242)
-            while (recipItem !== 0 && ((esi + 0x6) | 0) > edi) {
+            while (recipItem !== 0 && ((esi + 6) | 0) > edi) {
               recipItem = col2Scan.navigate(5);
               edi = (edi + 1) | 0;
             }

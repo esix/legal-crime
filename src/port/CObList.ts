@@ -77,7 +77,7 @@ export class CObList {
     destroyList(flags: any) {
         setClass(this, CObList);
         this.items.destroyList();     // CList destroy
-        if ((flags & 0x1) !== 0) {
+        if ((flags & 1) !== 0) {
             crtOperatorDelete(this);
         }
         return this;

@@ -132,7 +132,7 @@ export function waveCreateFile(fileName, outHmmio, waveFormat, chunkOut, riffChu
         chunkOut.field_0x4 = 0x10;
         status = mmioCreateChunk(outHmmio.get(), chunkOut, 0);
         if (status !== 0) return status;
-        if (rd16u(waveFormat, 0) === 0x1) {
+        if (rd16u(waveFormat, 0) === 1) {
             const eax1 = mmioWrite(outHmmio.get(), waveFormat, 0x10);
             if (eax1 !== 0x10) break fail;
         } else {
@@ -146,7 +146,7 @@ export function waveCreateFile(fileName, outHmmio, waveFormat, chunkOut, riffChu
         status = mmioCreateChunk(outHmmio.get(), factChunk, 0);
         if (status !== 0) return status;
         const eax2 = mmioWrite(outHmmio.get(), factData, 4);
-        if (eax2 !== 0x4) break fail;
+        if (eax2 !== 4) break fail;
         status = mmioAscend(outHmmio.get(), factChunk, 0);
         if (status === 0) return status;
         // a nonzero mmioAscend result falls through to 0x439bfa (0xe104), as in the original

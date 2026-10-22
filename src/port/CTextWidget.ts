@@ -166,7 +166,7 @@ export class CTextWidget extends CTextWidgetBase {
                 if (this.caretPos > 0) {
                     this.caretPos = (this.caretPos - 1) | 0;
                     if (this.caretPos <= this.scrollOffset) {
-                        this.scrollOffset = (this.scrollOffset + -0x5) | 0;
+                        this.scrollOffset = (this.scrollOffset + -5) | 0;
                         if (this.scrollOffset < 0) {
                             this.scrollOffset = 0;
                         }
@@ -265,7 +265,7 @@ export class CTextWidget extends CTextWidgetBase {
                 // strlen(buf); else fall to 0x4067a5
             }
             // -> 0x40662f
-        } else if ((keyCode & 0xffff) === 0x8) {
+        } else if ((keyCode & 0xffff) === 8) {
             const ecx = this.caretPos;
             if (ecx > 0) {
                 pos = ecx;
@@ -279,7 +279,7 @@ export class CTextWidget extends CTextWidgetBase {
                 this.textBuffer[(textLen - 1) | 0] = 0;
                 this.caretPos = (this.caretPos - 1) | 0;
                 if (this.caretPos <= this.scrollOffset) {
-                    this.scrollOffset = (this.scrollOffset + -0x5) | 0;
+                    this.scrollOffset = (this.scrollOffset + -5) | 0;
                     if (this.scrollOffset < 0) {
                         this.scrollOffset = 0;
                     }
@@ -308,7 +308,7 @@ export class CTextWidget extends CTextWidgetBase {
                 // strlen(buf); else fall to 0x40687b
             }
             // -> 0x40662f
-        } else if ((keyCode & 0xffff) === 0x9) {
+        } else if ((keyCode & 0xffff) === 9) {
             G.data_477994.setFocusedWidget(this.nextWidget);
             this.setFocused(0);
             this.nextWidget.setFocused(1);

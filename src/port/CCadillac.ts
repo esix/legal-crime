@@ -37,11 +37,11 @@ export class CCadillac extends CCharacter {
       if (passengerOwner !== myOwner) {
         return 0;
       }
-      if (passenger.getUnitType() === 0x5) {
+      if (passenger.getUnitType() === 5) {
         return 0;
       }
       // for (dx = 0; dx < 4 (jb); dx++) if (dword [ebx + 4*dx + 0xfc] == 0) return 1
-      for (let slot = 0; slot < 0x4; slot = (slot + 1) & 0xffff) {
+      for (let slot = 0; slot < 4; slot = (slot + 1) & 0xffff) {
         if (this.passengers[slot] === 0) {
           return 1;
         }
@@ -57,7 +57,7 @@ export class CCadillac extends CCharacter {
         return 0;
       }
       // for (bx = 0; bx < 4 (jb); bx++)
-      for (let slot = 0; slot < 0x4; slot = (slot + 1) & 0xffff) {
+      for (let slot = 0; slot < 4; slot = (slot + 1) & 0xffff) {
         if (this.passengers[slot] === 0) {
           // call [vt+0x12c] (GetHost, pops nothing: the pushed edi stays on
           // the stack as the argument of the following vt+0x84 call)
@@ -83,18 +83,18 @@ export class CCadillac extends CCharacter {
           clearGameHudButton(0);
         }
         if (lo16s(this.getPassengerCount()) !== 0) {
-          setGameHudButton(0x9, 0x1, ro_u32(0x4844b8 + this.unitType * 4), G.data_4a138c, ro_i8(0x4842dd));
+          setGameHudButton(9, 1, ro_u32(0x4844b8 + this.unitType * 4), G.data_4a138c, ro_i8(0x4842dd));
         } else {
-          clearGameHudButton(0x1);
+          clearGameHudButton(1);
         }
       } else {
         clearGameHudButton(0);
-        clearGameHudButton(0x1);
+        clearGameHudButton(1);
       }
-      clearGameHudButton(0x2);
-      clearGameHudButton(0x3);
-      clearGameHudButton(0x4);
-      clearGameHudButton(0x5);
+      clearGameHudButton(2);
+      clearGameHudButton(3);
+      clearGameHudButton(4);
+      clearGameHudButton(5);
       // Stack-sharing (_abi.md §8, 0x42efcd, proven): vt+0x128 (sub_42eb70) pops nothing, so the three pushes become
       // sub_437780's s1..s3.
       const sprite = this.getPortraitSprite();
@@ -112,18 +112,18 @@ export class CCadillac extends CCharacter {
           clearGameHudButton(0);
         }
         if (lo16s(this.getPassengerCount()) !== 0) {
-          setGameHudButton(0x9, 0x1, ro_u32(0x4844b8 + this.unitType * 4), G.data_4a138c, ro_i8(0x4842dd));
+          setGameHudButton(9, 1, ro_u32(0x4844b8 + this.unitType * 4), G.data_4a138c, ro_i8(0x4842dd));
         } else {
-          clearGameHudButton(0x1);
+          clearGameHudButton(1);
         }
       } else {
         clearGameHudButton(0);
-        clearGameHudButton(0x1);
+        clearGameHudButton(1);
       }
-      clearGameHudButton(0x2);
-      clearGameHudButton(0x3);
-      clearGameHudButton(0x4);
-      clearGameHudButton(0x5);
+      clearGameHudButton(2);
+      clearGameHudButton(3);
+      clearGameHudButton(4);
+      clearGameHudButton(5);
       return;                                 // eax not set: original returns caller's stale eax (0x42f0af..0x42f0b2: ret 8)
     }
 
@@ -139,7 +139,7 @@ export class CCadillac extends CCharacter {
       if (result === 0) {
         return result;
       }
-      if (ugt(cmd, 0x9)) {
+      if (ugt(cmd, 9)) {
         return result;
       }
       const tgt = ro_u32(0x4852d8 + 4 * cmd);
@@ -186,7 +186,7 @@ export class CCadillac extends CCharacter {
           count = (count & 0xffff0000) | ((count + 1) & 0xffff);
         }
         slot = (slot + 1) & 0xffff;
-      } while (slot < 0x4);
+      } while (slot < 4);
       return count;                             // eax upper half is 0 from 0x42f1b6
     }
 
@@ -201,7 +201,7 @@ export class CCadillac extends CCharacter {
         return 0;
       }
       if (lo16s(commandId) !== 0) {
-        if (lo16s(commandId) !== 0x9) {
+        if (lo16s(commandId) !== 9) {
           return 0;
         }
         if (lo16s(this.getPassengerCount()) === 0) {
@@ -222,7 +222,7 @@ export class CCadillac extends CCharacter {
         return 0;
       }
       if (lo16s(commandId) !== 0) {
-        if (lo16s(commandId) !== 0x9) {
+        if (lo16s(commandId) !== 9) {
           return 0;
         }
         if (lo16s(this.getPassengerCount()) === 0) {
@@ -243,26 +243,26 @@ export class CCadillac extends CCharacter {
       // esi is not NULL-checked here
       } else if (killer.isVisible() !== 0) {
         toC9 = true;
-      } else if (killer.getKind() === 0x5) {
+      } else if (killer.getKind() === 5) {
         const killerHost = killer.getHostObject();
         if (killerHost.isVisible() !== 0) {
           toC9 = true;
         }
       }
       if (toC9) {
-        playGameSound(0x1, 0);
+        playGameSound(1, 0);
       }
       const nowTmp = new CPtr();     // [ebp-0x8] stack CPtr (decision X2 / X3)
       const dueTmp = new CPtr();     // [ebp-0x4] stack CPtr
       const now = this.world.copyGameTimeTo(nowTmp).getValue();
       const due = dueTmp.setValue((now + 1) | 0).field_0x0;
-      this.world.scheduleEvent(this, 0x6, due);
+      this.world.scheduleEvent(this, 6, due);
       this.actionState = 0xc;
       this.animFrame = 0;
       let to3f = true;
       if (killer) {
-        if (killer.getKind() === 0x5) {
-          if (killer.getUnitType() === 0x3) {
+        if (killer.getKind() === 5) {
+          if (killer.getUnitType() === 3) {
             to3f = false;
           }
         }
@@ -298,7 +298,7 @@ export class CCadillac extends CCharacter {
       // word only (mov si, word [ebp+8] @0x438717). -(int16)s0 is passed.
       const delta = (-lo16s(amount)) | 0;
       // for (bx = 0; bx < 4 (jb); bx++)
-      for (let slot = 0; slot < 0x4; slot = (slot + 1) & 0xffff) {
+      for (let slot = 0; slot < 4; slot = (slot + 1) & 0xffff) {
         const occupant = this.passengers[slot];
         if (occupant) {
           const target = this.passengers[slot];
@@ -315,7 +315,7 @@ export class CCadillac extends CCharacter {
     /** Drops every live passenger at the car's host cell and clears seats. */
     unloadPassengers() {
       // for (di = 0; di < 4 (jb); di++)
-      for (let slot = 0; slot < 0x4; slot = (slot + 1) & 0xffff) {
+      for (let slot = 0; slot < 4; slot = (slot + 1) & 0xffff) {
         const passenger = this.passengers[slot];
         if (!passenger) continue;
         if (passenger.isAlive() === 0) continue;
@@ -340,7 +340,7 @@ export class CCadillac extends CCharacter {
     // vtable slot +0x98 (notification); thiscall (this, s0 = event id read as word, s1 unread), ret 8.
     // _abi.json returns "none". On event 9 it unloads the passengers (vt+0x200).
     handleNotification(eventCode: any, sender: any) {
-      if (lo16s(eventCode) === 0x9) {
+      if (lo16s(eventCode) === 9) {
         this.unloadPassengers();
       }
       return;                                 // eax not set: original returns caller's stale eax (0x42f48e..0x42f491: ret 8)
@@ -351,14 +351,14 @@ export class CCadillac extends CCharacter {
     // (clamped at 0), then returns vt[0x158]'s eax; if its low word is 0..3 the frame animFrame (+0x38) is reset first.
     advanceAnimation(tileSet: any, force: any) {
       if (this.stepCountdown > 0) {
-        this.stepCountdown = ((this.stepCountdown + -0x3) << 16) >> 16;
+        this.stepCountdown = ((this.stepCountdown + -3) << 16) >> 16;
         if (this.stepCountdown < 0) {
           this.stepCountdown = 0;
         }
       }
       const animKind = this.getAnimationKind();
       const kindIdx = lo16s(animKind);
-      if (ugt(kindIdx, 0x3)) {
+      if (ugt(kindIdx, 3)) {
         return animKind;
       }
       const tgt = ro_u32(0x485300 + 4 * kindIdx);
@@ -375,7 +375,7 @@ export class CCadillac extends CCharacter {
     // vtable slot +0x11c; fastcall (this), plain ret. Returns 1 if any live passenger's vt+0x11c is non-zero,
     // otherwise the CCharacter implementation sub_42e454(this).
     isUnderAttack() {
-      for (let slot = 0; slot < 0x4; slot = (slot + 1) & 0xffff) {
+      for (let slot = 0; slot < 4; slot = (slot + 1) & 0xffff) {
         const passenger = this.passengers[slot];
         if (!passenger) continue;
         if (passenger.isAlive() === 0) continue;
@@ -404,7 +404,7 @@ export class CCadillac extends CCharacter {
       // Divisor never 0: same sub_408b92 bound (3..10 or 0xa) as at 0x42f55f above.
       const offY = idiv32(t2, d2, 0x42f577);
       const stateIdx = (this.actionState - 1) | 0;
-      if (!ugt(stateIdx, 0x3)) {
+      if (!ugt(stateIdx, 3)) {
         const tgt = ro_u32(0x485310 + 4 * stateIdx);
         switch (tgt) {
           case 0x42f595: {                    // table entry 3 (actionState (+0xbc) == 4)
@@ -495,10 +495,10 @@ export class CCadillac extends CCharacter {
     // CCadillac ctor; thiscall (this, s0 = world, s1 = host, s2 = player), ret 0xc. Returns this.
     /** Constructor (CCadillac). */
     initCadillac(world: any, host: any, player: any): any {
-      this.initCharacter(world, host, 0x5, player);
+      this.initCharacter(world, host, 5, player);
       setClass(this, CCadillac);
       // for (bx = 0; bx < 4 (jb, unsigned 16-bit); bx++) dword [esi + 4*bx + 0xfc] = 0
-      for (let slot = 0; slot < 0x4; slot = (slot + 1) & 0xffff) {
+      for (let slot = 0; slot < 4; slot = (slot + 1) & 0xffff) {
         this.passengers[slot] = 0;
       }
       return this;

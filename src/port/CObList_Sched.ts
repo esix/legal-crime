@@ -113,7 +113,7 @@ export class CObList_Sched {
     destroySchedList(flags: any) {
         setClass(this, CObList_Sched);
         this.items.destroyList();     // CList destroy
-        if ((flags & 0x1) !== 0) {
+        if ((flags & 1) !== 0) {
             crtOperatorDelete(this);
         }
         return this;

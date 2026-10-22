@@ -716,7 +716,7 @@ export class CAIPlayer extends CPlayer {
     /** Overwrite AI tuning parameters according to the difficulty level. */
     applyDifficulty(level: any) {
       const difficulty = lo16u(level);
-      if (difficulty === 0x1) {
+      if (difficulty === 1) {
         this.setAiParam(5, 0x64);
         this.setAiParam(6, 0);
         this.setAiParam(7, 0);
@@ -727,7 +727,7 @@ export class CAIPlayer extends CPlayer {
         this.setAiParam(2, 0);
         return this.setAiParam(3, 0xa);
       }
-      if (difficulty === 0x2) {
+      if (difficulty === 2) {
         this.setAiParam(5, 0x46);
         this.setAiParam(6, 0x1e);
         this.setAiParam(7, 0);
@@ -738,7 +738,7 @@ export class CAIPlayer extends CPlayer {
         this.setAiParam(2, 0);
         return this.setAiParam(3, 0x14);
       }
-      if (difficulty === 0x3) {
+      if (difficulty === 3) {
         this.setAiParam(5, 0x46);
         this.setAiParam(6, 0x1e);
         this.setAiParam(7, 0);
@@ -749,10 +749,10 @@ export class CAIPlayer extends CPlayer {
         this.setAiParam(2, 1);
         return this.setAiParam(3, 0x19);
       }
-      if (difficulty === 0x5) {
+      if (difficulty === 5) {
         return this.setAiParam(0xb, -20000);
       }
-      if (difficulty !== 0x6) {
+      if (difficulty !== 6) {
         return;                                           // eax not set: original returns caller's stale eax
       }
       this.setAiParam(5, 0x46);

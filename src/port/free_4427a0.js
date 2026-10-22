@@ -47,7 +47,7 @@ export function getSessionLogLength(session) {
 /** Recounts session players whose turn byte equals the session's current turn. */
 export function recountSessionTurnDone(session) {
   let node = session.field_0x68;
-  session.field_0x74 = 0x0;
+  session.field_0x74 = 0;
   if (node) {
     // pointers to this's fields, read below
     do {
@@ -119,7 +119,7 @@ export function findFreePlayerNode() {
 // thiscall on Pool80: state +0x74 = 0. eax = this on return.
 /** Marks a player node free (state 0). */
 export function freePlayerNode(node) {
-  node.field_0x74 = 0x0;
+  node.field_0x74 = 0;
   return node;
 }
 
@@ -129,11 +129,11 @@ export function freePlayerNode(node) {
 /** Dispatches a player's message: start, turn-done ack, or append to the session log. */
 export function handlePlayerNodeMessage(node, message) {
   const code = (parseMessageCode(message) << 16) >> 16;
-  if (code === 0x3) {
+  if (code === 3) {
     markGameSessionClosing(node.field_0x64);
     appendSessionRecord(node.field_0x64, message);
-  } else if (code === 0x4) {
-    if ((node.field_0x74 | 0) === 0x2) {
+  } else if (code === 4) {
+    if ((node.field_0x74 | 0) === 2) {
       const turn = parseMessageThirdByte(message);
       if ((node.field_0x78 & 0xff) !== (turn & 0xff)) {
         node.field_0x78 = (turn << 24) >> 24;
@@ -172,14 +172,14 @@ export function updatePlayerSentOffset(node, offset) {
   const record = new Uint8Array(0x104);            // [ebp-0x104]: char[0x104] local (sub esp, 0x104 @0x442a33)
   let result = offset;
   node.field_0x68 = result;
-  if ((node.field_0x74 | 0) !== 0x1) {
+  if ((node.field_0x74 | 0) !== 1) {
     return result;
   }
   result = getSessionLogLength(node.field_0x64);
   if (result !== (node.field_0x68 | 0)) {
     return result;
   }
-  node.field_0x74 = 0x2;
+  node.field_0x74 = 2;
   // The dword pushed from +0x7a is read by sub_442380 as a word (movsx word [ebp+0x10] @0x442388), so only the
   // int16 field +0x7a is passed.
   formatPlayerCaughtUpRecord(record, node.field_0x7c, node.field_0x7a);
@@ -260,7 +260,7 @@ export function getSessionTurn(session) {
 // number after the second one (atoi) equals the low word of s0; else 0.
 /** True if the packet's third token parses to the given player number. */
 export function isPacketForPlayer(packet, playerNumber) {
-  let pos = 0x1;
+  let pos = 1;
   let spaces = 0;
   if (packet.field_0x8[1] !== 0) {
     let ecxIdx = 1;
@@ -272,15 +272,15 @@ export function isPacketForPlayer(packet, playerNumber) {
       }
       ecxIdx = ecxIdx + 1;
       pos = (pos + 1) | 0;
-      if (uge(spaces, 0x2)) break;
+      if (uge(spaces, 2)) break;
       if (packet.field_0x8[ecxIdx] === 0) break;
     }
   }
-  if (spaces === 0x2) {
+  if (spaces === 2) {
     if (packet.field_0x8[pos] !== 0) {
       const value = atoi(packet.field_0x8.subarray(pos));
       if ((value & 0xffff) === (playerNumber & 0xffff)) {
-        return 0x1;
+        return 1;
       }
     }
   }

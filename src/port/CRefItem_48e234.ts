@@ -13,7 +13,7 @@ export class CRefItem_48e234 extends CRefItem {
     destroy(flags: any) {
             setClass(this, CRefItem_48e234);
             this.destructRefItem();
-            if ((flags & 0x1) !== 0) {
+            if ((flags & 1) !== 0) {
                 crtOperatorDelete(this);
             }
         return this;
@@ -28,7 +28,7 @@ export class CRefItem_48e234 extends CRefItem {
         // (&this+0x8 = the char[0x100] array itself, _conventions.md §12b)
         packet.readMsg0bText(this.nameText);
         if (packet !== 0) {
-            packet.destroy(0x1);
+            packet.destroy(1);
         }
         return this;
     }

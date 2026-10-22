@@ -75,10 +75,10 @@ export class CDib {
                     if (fread(bc, isCore, 0xc, file) !== 0xc) {
                         fail = true;
                     } else {
-                        wr32(bi, 0x0, 0x28);
-                        wr32(bi, 0x4, rd16u(bc, 0x4));
-                        wr32(bi, 0x8, rd16u(bc, 0x6));
-                        wr16(bi, 0xc, rd16u(bc, 0x8));
+                        wr32(bi, 0, 0x28);
+                        wr32(bi, 4, rd16u(bc, 4));
+                        wr32(bi, 8, rd16u(bc, 6));
+                        wr16(bi, 0xc, rd16u(bc, 8));
                         wr16(bi, 0xe, rd16u(bc, 0xa));
                         wr32(bi, 0x10, 0);
                         wr32(bi, 0x14, 0);
@@ -95,7 +95,7 @@ export class CDib {
             colorCount = getDibHeaderColorCount(bi);
             wr32(bi, 0x20, 0x100);
             n = colorCount << 2;
-            bitsSize = (rd32(bf, 0x2) - rd32(bf, 0xa)) | 0;
+            bitsSize = (rd32(bf, 2) - rd32(bf, 0xa)) | 0;
             blobSize = (bitsSize + 0x428) | 0;
             newBlob = malloc(blobSize);
             if (newBlob === 0) {
@@ -135,7 +135,7 @@ export class CDib {
             fseek(file, rd32(bf, 0xa), 0);
             if (fread(newBlob.subarray(0x428), 1, bitsSize, file) !== bitsSize) {
                 fail = true;
-            } else if (rd16u(newBlob, 0xe) !== 0x8) {
+            } else if (rd16u(newBlob, 0xe) !== 8) {
                 fail = true;
             } else if (rd32(newBlob, 0x10) !== 0) {
                 fail = true;
@@ -195,11 +195,11 @@ export class CDib {
         if (blob === 0) {
             return 0;
         }
-        wr32(blob, 0x0, 0x28);
-        wr32(blob, 0x4, width);
-        wr32(blob, 0x8, height);
-        wr16(blob, 0xc, 0x1);
-        wr16(blob, 0xe, 0x8);
+        wr32(blob, 0, 0x28);
+        wr32(blob, 4, width);
+        wr32(blob, 8, height);
+        wr16(blob, 0xc, 1);
+        wr16(blob, 0xe, 8);
         wr32(blob, 0x10, 0);
         wr32(blob, 0x14, 0);
         wr32(blob, 0x18, 0);
@@ -444,7 +444,7 @@ export class CDib {
     readBiWidth() {
         // UNVERIFIED: with dibBlob (+0x4) == 0 (only after a failed malloc in sub_408240) the original faults on this
         // read; rd32 throws on a non-buffer instead.
-        return rd32(this.dibBlob, 0x4);
+        return rd32(this.dibBlob, 4);
     }
 
     // Original: sub_408510 at 0x408510
@@ -452,7 +452,7 @@ export class CDib {
     /** Returns biHeight from the DIB header. */
     readBiHeight() {
         // UNVERIFIED: with dibBlob (+0x4) == 0 the original faults on this read; rd32 throws instead (see sub_4084f0).
-        return rd32(this.dibBlob, 0x8);
+        return rd32(this.dibBlob, 8);
     }
 
     // Original: sub_408530 at 0x408530

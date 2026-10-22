@@ -33,7 +33,7 @@ export class CNetMsg_4913e8 extends CNetMsgBase {
               pass = 1;
             } else {
               if (obj.getIllegalKind() !== 0) {
-                if (this.illegalKind === 0x6) {
+                if (this.illegalKind === 6) {
                   pass = 1;
                 }
               }
@@ -45,7 +45,7 @@ export class CNetMsg_4913e8 extends CNetMsgBase {
                     if (!(hi16s(this.boxMax) < hi16s(pos))) {
                       count = ((count + 1) << 16) >> 16;
                       if (!(this.requiredCount > count)) {
-                        return 0x1;
+                        return 1;
                       }
                     }
                   }
@@ -63,7 +63,7 @@ export class CNetMsg_4913e8 extends CNetMsgBase {
     // Vtable slot +0x4 (0x4913e8). __thiscall (ecx = this), 1 stack slot (ret 4). Returns this+0x4 == s0.
     isVictoryFor(player: any) {
       if (this.player === player) {
-        return 0x1;                                     // ret 0x4 with eax = 1
+        return 1;                                     // ret 0x4 with eax = 1
       }
       return 0;
     }

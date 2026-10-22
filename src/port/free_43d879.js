@@ -41,15 +41,15 @@ export const sub_43d879 = unported('sub_43d879'); // fragment of sub_43ccd0 (jum
 // (each htonl'd to +0x12 + 4*i). Builds a type-0x14 packet; length 0x1e.
 /** Builds a type-0x14 message with version word, one dword and five dwords; length 0x1e. */
 export function buildMsg14Packet(packet, value, values5) {
-  memset(packet.field_0x8, 0x0, 0x100);
-  wr16(packet.field_0x8, 0x0, sub_472c6e(0x14));
-  wr16(packet.field_0x8, 0x2, sub_472c6e(0x0));
+  memset(packet.field_0x8, 0, 0x100);
+  wr16(packet.field_0x8, 0, sub_472c6e(0x14));
+  wr16(packet.field_0x8, 2, sub_472c6e(0));
   // X1 narrow read, see header
-  wr16(packet.field_0x8, 0x4, sub_472c6e(hi16u(G.data_476970)));
+  wr16(packet.field_0x8, 4, sub_472c6e(hi16u(G.data_476970)));
   let netValue = sub_472c2c(value);
-  wr32(packet.field_0x8, 0x6, netValue);
+  wr32(packet.field_0x8, 6, netValue);
   // loop 0x43e8b7..0x43e8d5: inc bx; cmp bx, 5; jb (unsigned 16-bit)
-  for (let i = 0; i < 0x5; i = (i + 1) & 0xffff) {
+  for (let i = 0; i < 5; i = (i + 1) & 0xffff) {
     const offset = lo16s(i) << 2;
     // edi is a pointer to dwords; element ecx/4.
     // UNVERIFIED: no direct call site, so the representation of s1 (int32 array) cannot be checked against a caller.
@@ -66,17 +66,17 @@ export function buildMsg14Packet(packet, value, values5) {
 // or 0xc7 if s9 has 100+ chars (then copied with strncpy 100 and terminated).
 /** Builds a type-2 message with dwords, names, words and text; returns length. */
 export function buildMsg02Packet(packet, value0, value1, playerName, word0, word1, unused1, locationName, word2, infoText, longText) {
-  memset(packet.field_0x8, 0x0, 0x100);
-  wr16(packet.field_0x8, 0x0, sub_472c6e(0x2));
-  wr32(packet.field_0x8, 0x2, sub_472c2c(value0));
-  wr32(packet.field_0x8, 0x6, sub_472c2c(value1));
+  memset(packet.field_0x8, 0, 0x100);
+  wr16(packet.field_0x8, 0, sub_472c6e(2));
+  wr32(packet.field_0x8, 2, sub_472c2c(value0));
+  wr32(packet.field_0x8, 6, sub_472c2c(value1));
   strcpy(packet.field_0x8.subarray(0xa), playerName);
   packet.field_0x8[0x1d] = 0;
   wr16(packet.field_0x8, 0x1e, sub_472c6e(word0));
   wr16(packet.field_0x8, 0x20, sub_472c6e(word1));
   strcpy(packet.field_0x8.subarray(0x22), ro_u32(0x47696c));
   packet.field_0x8[0x2b] = 0;
-  wr16(packet.field_0x8, 0x2c, sub_472c6e(0x0));
+  wr16(packet.field_0x8, 0x2c, sub_472c6e(0));
   strcpy(packet.field_0x8.subarray(0x2e), locationName);
   packet.field_0x8[0x37] = 0;
   wr16(packet.field_0x8, 0x38, sub_472c6e(word2));
@@ -100,12 +100,12 @@ export function buildMsg02Packet(packet, value0, value1, playerName, word0, word
 // __fastcall (ecx = this, Q10), plain ret. Builds a type-4 packet (words 4, 0, version word 0x476972); length 6.
 /** Builds a type-4 message holding the version word; length 6. */
 export function buildMsg04Packet(packet) {
-  memset(packet.field_0x8, 0x0, 0x100);
-  wr16(packet.field_0x8, 0x0, sub_472c6e(0x4));
-  wr16(packet.field_0x8, 0x2, sub_472c6e(0x0));
+  memset(packet.field_0x8, 0, 0x100);
+  wr16(packet.field_0x8, 0, sub_472c6e(4));
+  wr16(packet.field_0x8, 2, sub_472c6e(0));
   // X1 narrow read, see header
-  wr16(packet.field_0x8, 0x4, sub_472c6e(hi16u(G.data_476970)));
-  packet.field_0x108 = 0x6;
+  wr16(packet.field_0x8, 4, sub_472c6e(hi16u(G.data_476970)));
+  packet.field_0x108 = 6;
   return; // eax not set: original returns caller's stale eax (_abi.json returns "none"; eax holds the last htons result)
 }
 
@@ -114,18 +114,18 @@ export function buildMsg04Packet(packet) {
 // 0x476972, strings s0/s2/s4/s5, htons words 1/s1/0/s3; length 0x60 + strlen(s5) or 0xc3 if s5 has 100+ chars.
 /** Builds a type-0 message with version, names, words and text; returns length. */
 export function buildMsg00Packet(packet, playerName, word0, locationName, word1, infoText, longText) {
-  memset(packet.field_0x8, 0x0, 0x100);
-  wr16(packet.field_0x8, 0x0, sub_472c6e(0x0));
-  wr16(packet.field_0x8, 0x2, sub_472c6e(0x0));
+  memset(packet.field_0x8, 0, 0x100);
+  wr16(packet.field_0x8, 0, sub_472c6e(0));
+  wr16(packet.field_0x8, 2, sub_472c6e(0));
   // X1 narrow read, see header
-  wr16(packet.field_0x8, 0x4, sub_472c6e(hi16u(G.data_476970)));
-  strcpy(packet.field_0x8.subarray(0x6), playerName);
+  wr16(packet.field_0x8, 4, sub_472c6e(hi16u(G.data_476970)));
+  strcpy(packet.field_0x8.subarray(6), playerName);
   packet.field_0x8[0x19] = 0;
-  wr16(packet.field_0x8, 0x1a, sub_472c6e(0x1));
+  wr16(packet.field_0x8, 0x1a, sub_472c6e(1));
   wr16(packet.field_0x8, 0x1c, sub_472c6e(word0));
   strcpy(packet.field_0x8.subarray(0x1e), ro_u32(0x47696c));
   packet.field_0x8[0x27] = 0;
-  wr16(packet.field_0x8, 0x28, sub_472c6e(0x0));
+  wr16(packet.field_0x8, 0x28, sub_472c6e(0));
   strcpy(packet.field_0x8.subarray(0x2a), locationName);
   packet.field_0x8[0x33] = 0;
   wr16(packet.field_0x8, 0x34, sub_472c6e(word1));
@@ -148,9 +148,9 @@ export function buildMsg00Packet(packet, playerName, word0, locationName, word1,
 // __fastcall (ecx = this, Q10), plain ret. Builds a type-0x103 packet; length 2.
 /** Builds an empty type-0x103 message; length 2. */
 export function buildMsg103Packet(packet) {
-  memset(packet.field_0x8, 0x0, 0x100);
-  wr16(packet.field_0x8, 0x0, sub_472c6e(0x103));
-  packet.field_0x108 = 0x2;
+  memset(packet.field_0x8, 0, 0x100);
+  wr16(packet.field_0x8, 0, sub_472c6e(0x103));
+  packet.field_0x108 = 2;
   return; // eax not set: original returns caller's stale eax (_abi.json returns "none"; eax holds the htons result)
 }
 
@@ -158,10 +158,10 @@ export function buildMsg103Packet(packet) {
 // __thiscall (ecx = this, Q10), 2 stack slots (ret 8). Builds a type-3 packet with two htonl dwords; length 0xa.
 /** Builds a type-3 message holding two htonl dwords; length 0xa. */
 export function buildMsg03Packet(packet, value0, value1) {
-  memset(packet.field_0x8, 0x0, 0x100);
-  wr16(packet.field_0x8, 0x0, sub_472c6e(0x3));
-  wr32(packet.field_0x8, 0x2, sub_472c2c(value0));
-  wr32(packet.field_0x8, 0x6, sub_472c2c(value1));
+  memset(packet.field_0x8, 0, 0x100);
+  wr16(packet.field_0x8, 0, sub_472c6e(3));
+  wr32(packet.field_0x8, 2, sub_472c2c(value0));
+  wr32(packet.field_0x8, 6, sub_472c2c(value1));
   packet.field_0x108 = 0xa;
   return; // eax not set: original returns caller's stale eax (_abi.json returns "none"; eax holds the last htonl result)
 }
@@ -190,7 +190,7 @@ export function shiftBytesRightOneBit(bytes, length) {
     b = b >> 1;
     bytes[idx] = b & 0xff;
     if (i > 0) {
-      if ((cbyte(bytes, idx - 1) & 0x1) !== 0) {
+      if ((cbyte(bytes, idx - 1) & 1) !== 0) {
         bytes[idx] = (cbyte(bytes, idx) | 0x80) & 0xff;
       }
     }

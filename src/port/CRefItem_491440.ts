@@ -15,7 +15,7 @@ export class CRefItem_491440 extends CRefItem {
     destroy(flags: any) {
             setClass(this, CRefItem_491440);
             this.destructRefItem();
-            if ((flags & 0x1) !== 0) {
+            if ((flags & 1) !== 0) {
                 crtOperatorDelete(this);
             }
         return this;
@@ -26,11 +26,11 @@ export class CRefItem_491440 extends CRefItem {
     // +0xc, s2 = dword whose low word → word +0x1c. Returns this.
     /** Constructor (CRefItem_491440). */
     initRefItem491440(id: any, host: any, portNum: any): any {
-        this.initRefItem(0x0);               // CRefItem tag 0
+        this.initRefItem(0);               // CRefItem tag 0
         setClass(this, CRefItem_491440);
         this.sessionId = id | 0;
         const hostBuf = this.hostName;
-        memset(hostBuf, 0x0, 0x10);
+        memset(hostBuf, 0, 0x10);
         // UNVERIFIED: original can overflow hostName (+0xc) (char[0x10]) here (X8: unbounded strcpy of s1).
         strcpy(hostBuf, host);
         this.port = (portNum << 16) >> 16;

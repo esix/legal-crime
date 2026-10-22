@@ -33,14 +33,14 @@ export class CAppSub107d8 {
     // Dtor. __fastcall (ecx = this), plain ret. Drains the list (delete each item), then CList destroy.
     /** Destructor: deletes every pending packet, then destroys the list. */
     destroyPacketQueue() {
-      let entry = this.pendingPackets.navigate(0x4);
+      let entry = this.pendingPackets.navigate(4);
       if (entry !== 0) {
         do {
           this.pendingPackets.removeCurrent();
           if (entry !== 0) {
-            entry.destroy(0x1);
+            entry.destroy(1);
           }
-          entry = this.pendingPackets.navigate(0x4);
+          entry = this.pendingPackets.navigate(4);
         } while (entry !== 0);
       }
       this.pendingPackets.destroyList();
@@ -85,12 +85,12 @@ export class CAppSub107d8 {
         return 1;
       }
       packet.setPeerAddress(this.serverAddressBlock);
-      const status = this.pendingPackets.insertItem(0x8, entry);
-      if ((status & 0xffff) === 0x1) {
+      const status = this.pendingPackets.insertItem(8, entry);
+      if ((status & 0xffff) === 1) {
         return 0;
       }
       if (entry !== 0) {
-        entry.destroy(0x1);
+        entry.destroy(1);
       }
       return 2;
     }
@@ -106,27 +106,27 @@ export class CAppSub107d8 {
       const valueRef = localRef(0);
       let result = packet.getMessageType();
       if (result === 0x7e) {
-        let entry = this.pendingPackets.navigate(0x4);
+        let entry = this.pendingPackets.navigate(4);
         result = entry;
         while (entry !== 0) {
           result = entry.matchesPendingPacketSequence(packet);
           if (result !== 0) {
             if (packet !== 0) {
-              result = packet.destroy(0x1);
+              result = packet.destroy(1);
             }
             result = this.pendingPackets.removeCurrent();
             if (entry !== 0) {
-              result = entry.destroy(0x1);
+              result = entry.destroy(1);
             }
             return result;
           }
-          entry = this.pendingPackets.navigate(0x5);
+          entry = this.pendingPackets.navigate(5);
           result = entry;
         }
       } else if (result === 0x79) {
         result = packet.readMsg79(statusRef, valueRef);
         if (result !== 0) {
-          if ((statusRef.get() & 0xffff) === 0x1) {
+          if ((statusRef.get() & 0xffff) === 1) {
             this.hasServerReply = 1;
             result = readTickCount();
             this.replyTick = result | 0;
@@ -137,7 +137,7 @@ export class CAppSub107d8 {
       }
       // any other packet type
       if (packet !== 0) {
-        result = packet.destroy(0x1);
+        result = packet.destroy(1);
       }
       return result;
     }
@@ -150,14 +150,14 @@ export class CAppSub107d8 {
       let rc = G.data_477994.getListCommunication();
       let entry;
       if (rc === 0) {
-        entry = this.pendingPackets.navigate(0x4);
+        entry = this.pendingPackets.navigate(4);
         rc = entry;
         while (entry !== 0) {
           this.pendingPackets.removeCurrent();
           if (entry !== 0) {
-            entry.destroy(0x1);
+            entry.destroy(1);
           }
-          entry = this.pendingPackets.navigate(0x4);
+          entry = this.pendingPackets.navigate(4);
           rc = entry;
         }
         return rc;
@@ -167,7 +167,7 @@ export class CAppSub107d8 {
         if ((readTickCount() | 0) > ((this.lastKeepaliveTick + 0x7530) | 0)) {
           entry = new CBuffer256().initBuffer256(); // decision X2 (ctor sub_43e618 = CBuffer256)
           if (entry !== 0) {
-            entry.buildMsg79(0x1);
+            entry.buildMsg79(1);
             rc = this.enqueuePacket(entry);
             if (rc === 0) {
               this.lastKeepaliveTick = readTickCount() | 0;
@@ -175,35 +175,35 @@ export class CAppSub107d8 {
           }
         }
       }
-      entry = this.pendingPackets.navigate(0x4);
+      entry = this.pendingPackets.navigate(4);
       while (entry !== 0) {
         entry.resendPendingPacketIfDue();
-        entry = this.pendingPackets.navigate(0x5);
+        entry = this.pendingPackets.navigate(5);
       }
-      entry = this.pendingPackets.navigate(0x4);
+      entry = this.pendingPackets.navigate(4);
       rc = entry;
       if (entry === 0) {
         return rc;
       }
       for (;;) {
-        if (entry.getPendingResendCount() > 0x5) {
+        if (entry.getPendingResendCount() > 5) {
           this.hasServerReply = 0;
           this.pendingPackets.removeCurrent();
           if (entry !== 0) {
-            entry.destroy(0x1);
+            entry.destroy(1);
           }
-          entry = this.pendingPackets.navigate(0x4);
+          entry = this.pendingPackets.navigate(4);
           rc = entry;
           while (entry !== 0) {
             this.pendingPackets.removeCurrent();
             if (entry !== 0) {
-              entry.destroy(0x1);
+              entry.destroy(1);
             }
-            entry = this.pendingPackets.navigate(0x4);
+            entry = this.pendingPackets.navigate(4);
             rc = entry;
           }
         } else {
-          entry = this.pendingPackets.navigate(0x5);
+          entry = this.pendingPackets.navigate(5);
           rc = entry;
         }
 

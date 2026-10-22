@@ -223,7 +223,7 @@ export class CHudButton {
       // call 0x402047. sub_402047 never reads ecx (0x402047..0x40204b),
       // so _abi.json gives it no params; the ecx value is not passed.
       destructHudButtonBase();
-      if ((deleteFlags & 0x1) !== 0) {
+      if ((deleteFlags & 1) !== 0) {
         crtOperatorDelete(this);                             // operator delete(ebx)
       }
       return this;

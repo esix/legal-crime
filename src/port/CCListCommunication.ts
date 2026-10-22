@@ -310,7 +310,7 @@ export class CCListCommunication {
           // never written (Network.md CRefItem_48d6b0 notes) and are zero under X2, so a 16-byte struct copy throws in the
           // shim ("destination field field_0x8 of SOCKADDR_IN has no source field"); those 8 bytes land in sin_zero.
           // UNVERIFIED: in the original these heap bytes are whatever operator new left there (X2 models them as 0).
-          result = memmove(this.licenceServerAddress, fieldPtr(addrItem, 0x8), 0x8);
+          result = memmove(this.licenceServerAddress, fieldPtr(addrItem, 8), 8);
           this.licenceServerAddress.field_0x8.fill(0);              // item +0x10..+0x17 → sin_zero (+0x178..+0x17f)
         }
         G.data_476970 = setLo16(G.data_476970, 1);
@@ -328,7 +328,7 @@ export class CCListCommunication {
         //                     else var_40 += [esi] * 10 (lea ecx, [ecx+4*ecx]; add ecx, ecx); esi += 4; eax++; cmp eax, 5; jb
         let i = stage;                                      // eax indexes the dword at esi
         do {
-          if ((i & 0x1) === 1) {
+          if ((i & 1) === 1) {
             checksum = (checksum + licenceWords[i]) | 0;
           } else {
             checksum = (checksum + Math.imul(licenceWords[i], 10)) | 0;
@@ -412,7 +412,7 @@ export class CCListCommunication {
           case 0x4408bc:
             // Same split as at 0x44063d: item +0x8..+0xf field-wise, item +0x10..+0x17 (no layout field, 0 under X2) → sin_zero.
             // UNVERIFIED: in the original these heap bytes are whatever operator new left there (X2 models them as 0).
-            memmove(this.licenceServerAddress, fieldPtr(addrItem, 0x8), 0x8);
+            memmove(this.licenceServerAddress, fieldPtr(addrItem, 8), 8);
             this.licenceServerAddress.field_0x8.fill(0);            // item +0x10..+0x17 → sin_zero (+0x178..+0x17f)
             retryCount = 0;
             inQueue3 = this.incomingQueue;
@@ -581,7 +581,7 @@ export class CCListCommunication {
       }
       do {
         if (item.field_0x18 !== 0) {
-          return fieldPtr(item, 0x8);
+          return fieldPtr(item, 8);
         }
         item = list.navigate(5);
       } while (item !== 0);
@@ -669,7 +669,7 @@ export class CCListCommunication {
               // (h_addr_list[0]); lea eax, [ebx+0x10c]; push eax; call 0x469380 (memmove); add esp, 0xc
               // The h_length host bytes are deserialized into sin_addr (and on into sin_zero when h_length > 4) by the
               // sub_469380 struct<->bytes rule.
-              memmove(fieldPtr(this.serverAddress, 0x4), hostEnt.field_0xc[0], i16(hostEnt.field_0xa));
+              memmove(fieldPtr(this.serverAddress, 4), hostEnt.field_0xc[0], i16(hostEnt.field_0xa));
             } else {
               this.serverAddress.field_0x4 = Ordinal_WSOCK32_10(this.serverHostName) >>> 0;
             }
@@ -694,7 +694,7 @@ export class CCListCommunication {
             const ch = csbyte(edi, 0);
             if (ch < 0x30 || ch > 0x39) {
               // Struct-field destination / host byte buffer source: §12b struct<->bytes rule (see 0x440dd3).
-              memmove(fieldPtr(this.secondaryServerAddress, 0x4), hostEnt.field_0xc[0], i16(hostEnt.field_0xa));
+              memmove(fieldPtr(this.secondaryServerAddress, 4), hostEnt.field_0xc[0], i16(hostEnt.field_0xa));
             } else {
               this.secondaryServerAddress.field_0x4 = Ordinal_WSOCK32_10(edi) >>> 0;
             }
@@ -1006,7 +1006,7 @@ export class CCListCommunication {
               edi = Ordinal_WSOCK32_52(this.serverHostName);
               if (edi !== 0) {
                 // Struct-field destination / host byte buffer source: §12b struct<->bytes rule (see sub_440c90 @0x440dd3).
-                memmove(fieldPtr(this.serverAddress, 0x4), edi.field_0xc[0], i16(edi.field_0xa));
+                memmove(fieldPtr(this.serverAddress, 4), edi.field_0xc[0], i16(edi.field_0xa));
               }
             } else {
               this.serverAddress.field_0x4 = Ordinal_WSOCK32_10(this.serverHostName) >>> 0;
@@ -1116,7 +1116,7 @@ export class CCListCommunication {
       let result = message.getMessageType();
       let pc;
       // cmp eax, 1 / 2 / 3 / 0x3c / 0x3d / 0x3e / 0x3f / 0x40
-      if (result === 0x1 || result === 0x2 || result === 0x3 || result === 0x3c || result === 0x3d || result === 0x3e ||
+      if (result === 1 || result === 2 || result === 3 || result === 0x3c || result === 0x3d || result === 0x3e ||
           result === 0x3f || result === 0x40) {
         pc = 0x441b20;
       } else if (result === 0x66) {
@@ -1186,7 +1186,7 @@ export class CCListCommunication {
             const len = message.getPayloadLength();
             const buf = message.getPayloadBytes();
             // sendto(s, buf, len, 0, item + 8, 0x10)
-            result = Ordinal_WSOCK32_20(this.socket, buf, len, 0, fieldPtr(peer, 0x8), 0x10);
+            result = Ordinal_WSOCK32_20(this.socket, buf, len, 0, fieldPtr(peer, 8), 0x10);
             const ecx2 = message.getPayloadLength();
             if ((result | 0) === (ecx2 | 0)) { pc = 0x441c1b; break; }
             pc = 0x441c10;
@@ -1214,7 +1214,7 @@ export class CCListCommunication {
       const addr = zeroInit({}, 'SOCKADDR_IN');         // [ebp-0x10..ebp-0x1]: SOCKADDR_IN local
       let result = message.getMessageType();
       let pc;
-      if (result === 0x3) {
+      if (result === 3) {
         pc = 0x441c7c;
       // cmp eax, 0x3c / 0x3d / 0x3e / 0x3f / 0x40
       } else if (result === 0x3c || result === 0x3d || result === 0x3e || result === 0x3f || result === 0x40) {
@@ -1395,7 +1395,7 @@ export class CCListCommunication {
             result = this.sendToSecondaryServer(msgRef.get(), 0);
           } else {
             result = msgRef.get().getMessageType();
-            if (result === 0 || result === 0x2 || result === 0x3) {
+            if (result === 0 || result === 2 || result === 3) {
               result = this.sendToPeers(msgRef.get(), 1);
             } else {
               result = this.sendToPeers(msgRef.get(), 0);

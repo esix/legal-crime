@@ -38,10 +38,10 @@ export class CCommand_483dc0 extends CCommand_Id23 {
         const sw = fcomSW(st0, st1);
         if ((sw & 0x100) !== 0) {             // CF = C0: 1.0 < value, or unordered
           pc = 0x428f20;
-        } else if (this.destination.getKind() === 0x9) {
+        } else if (this.destination.getKind() === 9) {
           pc = 0x428fe6;
         } else if (this.destination.getKind() === 0 &&
-                   this.destination.getBusinessCategory() === 0x3) {
+                   this.destination.getBusinessCategory() === 3) {
           pc = 0x428fe6;
         } else if (this.destination.getKind() !== 0) {
           pc = 0x428ec2;
@@ -210,7 +210,7 @@ export class CCommand_483dc0 extends CCommand_Id23 {
         setClass(this, CCommand_Id23);
         setClass(this, CCommandEx);
         this.destructCommand();                     // CCommand dtor
-        if (flags & 0x1) {
+        if (flags & 1) {
           crtOperatorDelete(this);
         }
       }
@@ -287,10 +287,10 @@ export class CCommand_483dc0 extends CCommand_Id23 {
         const actorOwner = this.actor.getOwner();
         if (objOwner === actorOwner) {
           let match = false;
-          if (obj.getKind() === 0x9) {
+          if (obj.getKind() === 9) {
             match = true;
           } else if (obj.getKind() === 0) {
-            if (obj.getBusinessCategory() === 0x3) {
+            if (obj.getBusinessCategory() === 3) {
               match = true;
             }
           }

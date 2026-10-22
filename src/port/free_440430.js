@@ -70,12 +70,12 @@ export function modularExponentiate(base, exponentWords, modulus) {
   let nonZero = hasNonZeroByte(expBytes, 0x14);
   while ((nonZero & 0xffff) !== 0) {
     // last byte of the buffer = exponent LSB
-    if ((expBytes[0x13] & 0x1) !== 0) {
-      G.data_4a1878[opCount] = 0x1;
+    if ((expBytes[0x13] & 1) !== 0) {
+      G.data_4a1878[opCount] = 1;
       opCount = ((opCount + 1) << 16) >> 16;
       expBytes[0x13] = expBytes[0x13] & 0xfe;
     } else {
-      G.data_4a1878[opCount] = 0x2;
+      G.data_4a1878[opCount] = 2;
       opCount = ((opCount + 1) << 16) >> 16;
       shiftBytesRightOneBit(expBytes, 0x14);
     }
@@ -86,8 +86,8 @@ export function modularExponentiate(base, exponentWords, modulus) {
     nonZero = hasNonZeroByte(expBytes, 0x14);
   }
   // 64-bit locals result = 1, base = (uint32)s0, modulus = (uint32)s2
-  let resultLo = 0x1;
-  let resultHi = 0x0;
+  let resultLo = 1;
+  let resultHi = 0;
   const baseLo = base | 0;
   const baseHi = 0;
   const modLo = modulus | 0;
@@ -95,7 +95,7 @@ export function modularExponentiate(base, exponentWords, modulus) {
   i = ((opCount - 1) << 16) >> 16;
   if (i >= 0) {
     do {
-      if (G.data_4a1878[i] === 0x1) {
+      if (G.data_4a1878[i] === 1) {
         const m = crtLmul(baseHi, resultHi, resultLo, baseLo);
         resultLo = m[0];
         resultHi = m[1];
@@ -163,7 +163,7 @@ export function parseMessageCode(message) {
   // [ebp-0x108]), so this store is always inside the buffer.
   cadd(message, 0)[1 + len] = 0;
   const scanned = sscanf(text, 0x48d6c0, code);
-  if (scanned !== 0x1) {
+  if (scanned !== 1) {
     return 0;
   }
   return code.get() & 0xffff;
@@ -186,7 +186,7 @@ export function parseMessageThirdByte(message) {
   const value = localRef(0);
   // "%*d %*d %d"
   const scanned = sscanf(cadd(message, 1), 0x48d6c3, value);
-  if (scanned !== 0x1) {
+  if (scanned !== 1) {
     return 0;
   }
   return value.get() & 0xff;
@@ -199,7 +199,7 @@ export function parseMessageThirdByte(message) {
 export function formatJoinReplyMessage(buffer, value, playerId) {
   const text = cadd(buffer, 1);
   // "%d %ld %d\n"
-  sprintf(text, 0x48d6ce, 0x7, value, lo16s(playerId));
+  sprintf(text, 0x48d6ce, 7, value, lo16s(playerId));
   const len = strlen(text);
   buffer[0] = len & 0xff;
   return len;
@@ -212,7 +212,7 @@ export function formatJoinReplyMessage(buffer, value, playerId) {
 export function parseJoinRequest(message, outSessionIndex, outValue) {
   // "%*d %d %ld"
   const scanned = sscanf(cadd(message, 1), 0x48d6d9, outSessionIndex, outValue);
-  if (scanned !== 0x2) {
+  if (scanned !== 2) {
     return -1;
   }
   return 0;
@@ -225,7 +225,7 @@ export function parseJoinRequest(message, outSessionIndex, outValue) {
 export function formatTurnMessage(buffer, turn) {
   const turnValue = (turn << 24) >> 24;
   const text = cadd(buffer, 1);
-  sprintf(text, 0x48d6e4, 0x5, turnValue);
+  sprintf(text, 0x48d6e4, 5, turnValue);
   const len = strlen(text);
   buffer[0] = len & 0xff;
   return len;
@@ -238,7 +238,7 @@ export function formatTurnMessage(buffer, turn) {
 export function formatPlayerJoinRecord(buffer, playerId, value) {
   const text = cadd(buffer, 1);
   // "%d %d %d\n"
-  sprintf(text, 0x48d6eb, 0x2, lo16s(playerId), lo16s(value));
+  sprintf(text, 0x48d6eb, 2, lo16s(playerId), lo16s(value));
   const len = strlen(text);
   buffer[0] = len & 0xff;
   return len;
@@ -297,7 +297,7 @@ export function findFreeGameSession() {
 // +0x68 with sub_442538, closes the +0x64 stream. Returns 0.
 /** Frees a game session: unlinks all its players and closes its log file. */
 export function closeGameSession(session) {
-  session.field_0x88 = 0x0;
+  session.field_0x88 = 0;
   if (session.field_0x68) {
     do {
       unlinkSessionPlayer(session, session.field_0x68);
@@ -311,7 +311,7 @@ export function closeGameSession(session) {
 // thiscall (ecx = Pool8C element), plain ret. Sets +0x88 = 2; eax is left = this (0x442527).
 /** Sets a game session's +0x88 state to 2 and returns it. */
 export function markGameSessionClosing(session) {
-  session.field_0x88 = 0x2;
+  session.field_0x88 = 2;
   return session;
 }
 
@@ -344,11 +344,11 @@ export function unlinkSessionPlayer(session, player) {
 // (0x44519f, 0x4452a5).
 /** Removes or marks a session player gone; closes the session when none remain. */
 export function dropSessionPlayer(session, player, markDisconnected) {
-  if (markDisconnected !== 0x1) {
+  if (markDisconnected !== 1) {
     unlinkSessionPlayer(session, player);
     session.field_0x70 = ((session.field_0x70 - 1) << 16) >> 16;
   } else {
-    setPlayerNodeState(player, 0x3);
+    setPlayerNodeState(player, 3);
   }
   session.field_0x72 = ((session.field_0x72 - 1) << 16) >> 16;
   const connectedCount = session.field_0x72;
@@ -365,9 +365,9 @@ export function dropSessionPlayer(session, player, markDisconnected) {
 // offset +0x7c of the +0x64 stream and stores the new ftell position in +0x7c (returned).
 /** Writes a Pascal-style message at the session log's end offset and updates it. */
 export function appendSessionRecord(session, message) {
-  fseek(session.field_0x64, session.field_0x7c, 0x0);
+  fseek(session.field_0x64, session.field_0x7c, 0);
   const recordLen = (cbyte(message, 0) + 1) | 0;
-  fwrite(message, 0x1, recordLen, session.field_0x64);
+  fwrite(message, 1, recordLen, session.field_0x64);
   const filePos = ftell(session.field_0x64);
   session.field_0x7c = filePos;
   return filePos;
@@ -378,8 +378,8 @@ export function appendSessionRecord(session, message) {
 // fseek(+0x64, s2, SEEK_SET); returns fread(s0, 1, s1, +0x64).
 /** Reads bytes from a game session's log file at the given offset. */
 export function readSessionLog(session, buffer, byteCount, fileOffset) {
-  fseek(session.field_0x64, fileOffset, 0x0);
-  return fread(buffer, 0x1, byteCount, session.field_0x64);
+  fseek(session.field_0x64, fileOffset, 0);
+  return fread(buffer, 1, byteCount, session.field_0x64);
 }
 
 // Original: sub_442750 at 0x442750
@@ -394,7 +394,7 @@ export function advanceSessionTurn(session) {
   if (doneCount < session.field_0x72) {
     return doneCount;                                      // ax-only result
   }
-  session.field_0x74 = 0x0;
+  session.field_0x74 = 0;
   const nextTurn = (session.field_0x76 + 1) | 0;
   const turn = (nextTurn % 0x80) | 0;
   session.field_0x76 = (turn << 24) >> 24;

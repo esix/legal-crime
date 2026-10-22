@@ -33,7 +33,7 @@ export class Pool8C_4a1978 {
     /** Marks the entry in use, opens the next gam%05ld file and resets the player list and counters. */
     openGameSession() {
       const fileName = new Uint8Array(0x100);            // [ebp-0x100]: char[0x100] local (sub esp, 0x100 @0x442453)
-      let value = 0x1;
+      let value = 1;
       this.useState = value;
       G.data_48d6f8 = (G.data_48d6f8 + 1) | 0;
       sprintf(fileName, 0x48d700, G.data_48d6f8);
@@ -52,7 +52,7 @@ export class Pool8C_4a1978 {
       this.logLength = value;
       this.unknown80 = value;
       this.unknown84 = value;
-      this.lastPlayerId = 0x2;
+      this.lastPlayerId = 2;
       return value;
     }
 
@@ -63,13 +63,13 @@ export class Pool8C_4a1978 {
     findDisconnectedPlayer() {
       let node = this.firstPlayer;
       if (node) {
-        if (node.getState() !== 0x3) {
+        if (node.getState() !== 3) {
           do {
             node = getPlayerNodeNext(node);
             if (!node) {
               break;
             }
-          } while (node.getState() !== 0x3);
+          } while (node.getState() !== 3);
         }
       }
       return node;
@@ -81,8 +81,8 @@ export class Pool8C_4a1978 {
     /** Increments the active player count and sets the node back to state 1. */
     reactivatePlayer(node: any) {
       this.connectedPlayerCount = ((this.connectedPlayerCount + 1) << 16) >> 16;
-      setPlayerNodeState(node, 0x1);
-      return updatePlayerSentOffset(node, 0x0);
+      setPlayerNodeState(node, 1);
+      return updatePlayerSentOffset(node, 0);
     }
 
     // Original: sub_442660 at 0x442660
@@ -94,11 +94,11 @@ export class Pool8C_4a1978 {
       if (tail) {
         setPlayerNodeNext(tail, node);
         setPlayerNodePrev(node, this.lastPlayer);
-        setPlayerNodeNext(node, 0x0);
+        setPlayerNodeNext(node, 0);
         this.lastPlayer = node;
       } else {
-        setPlayerNodePrev(node, 0x0);
-        setPlayerNodeNext(node, 0x0);
+        setPlayerNodePrev(node, 0);
+        setPlayerNodeNext(node, 0);
         this.firstPlayer = node;
         this.lastPlayer = node;
       }

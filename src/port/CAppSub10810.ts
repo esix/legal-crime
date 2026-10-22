@@ -27,14 +27,14 @@ export class CAppSub10810 {
     // Dtor. __fastcall (ecx = this), plain ret. Pops every item (deleting dtor on each), then CList destroy.
     /** Destructor: deletes every record, then destroys the list. */
     destroySortedList() {
-      let record = this.records.navigate(0x4);
+      let record = this.records.navigate(4);
       if (record !== 0) {
         do {
           this.records.removeCurrent();
           if (record !== 0) {
-            record.destroy(0x1);
+            record.destroy(1);
           }
-          record = this.records.navigate(0x4);
+          record = this.records.navigate(4);
         } while (record !== 0);
       }
       this.records.destroyList();
@@ -49,7 +49,7 @@ export class CAppSub10810 {
       let atHead = 1;
       let result;
       let target;                           // insert site reached: 0x45efd7 (mode 8), 0x45f02d (mode 6), 0x45f0a0 (mode 4)
-      let cur = this.records.navigate(0x4);
+      let cur = this.records.navigate(4);
       if (cur === 0) {
         target = 0x45efd7;
       } else {
@@ -62,12 +62,12 @@ export class CAppSub10810 {
             const curKey = cur.getEntryName();
             result = strcmp(curKey, itemKey);
             greater = result > 0;
-          } else if (sortKind === 0x1) {
+          } else if (sortKind === 1) {
             const itemKey = item.getEntryComment();
             const curKey = cur.getEntryComment();
             result = strcmp(curKey, itemKey);
             greater = result > 0;
-          } else if (sortKind === 0x5) {
+          } else if (sortKind === 5) {
             const a = item.getEntryNumber();
             const c = cur.getEntryNumber();
             result = a;
@@ -80,7 +80,7 @@ export class CAppSub10810 {
             break;
           }
           atHead = 0;
-          cur = this.records.navigate(0x5);
+          cur = this.records.navigate(5);
           if (cur === 0) {
             target = 0x45efd7;
             break;
@@ -88,24 +88,24 @@ export class CAppSub10810 {
         }
       }
       if (target === 0x45efd7) {
-        result = this.records.insertItem(0x8, item);
-        if ((result & 0xffff) === 0x1) {
+        result = this.records.insertItem(8, item);
+        if ((result & 0xffff) === 1) {
           return result;
         }
       } else if (target === 0x45f02d) {
-        result = this.records.insertItem(0x6, item);
-        if ((result & 0xffff) === 0x1) {
+        result = this.records.insertItem(6, item);
+        if ((result & 0xffff) === 1) {
           return result;
         }
       } else {
-        result = this.records.insertItem(0x4, item);
-        if ((result & 0xffff) === 0x1) {
+        result = this.records.insertItem(4, item);
+        if ((result & 0xffff) === 1) {
           return result;
         }
 
       }
       if (item !== 0) {
-        result = item.destroy(0x1);
+        result = item.destroy(1);
       }
       return result;                           // 0x45f049 → 0x45efe7..0x45efed: ret 4
     }
@@ -119,28 +119,28 @@ export class CAppSub10810 {
       let record;
       const msgType = pkt.getMessageType();
       if (msgType !== 0x7a) {
-        record = this.records.navigate(0x4);
+        record = this.records.navigate(4);
         while (record !== 0) {
           if (record.isPacketFromHostAddress(pkt) !== 0) {
             this.records.removeCurrent();
             pkt = 0;
             if (record !== 0) {
-              record.destroy(0x1);
+              record.destroy(1);
             }
             record = 0;
           } else {
-            record = this.records.navigate(0x5);
+            record = this.records.navigate(5);
           }
         }
         return; // eax not set: original returns caller's stale eax
       }
-      record = this.records.navigate(0x4);
+      record = this.records.navigate(4);
       while (record !== 0) {
         if (record.refreshHostFromPacket(pkt) !== 0) {
           pkt = 0;
           record = 0;
         } else {
-          record = this.records.navigate(0x5);
+          record = this.records.navigate(5);
         }
 
       }
@@ -157,7 +157,7 @@ export class CAppSub10810 {
         return; // 0x45f1b2 → 0x45f135..0x45f139: ret 4 — eax not set: original returns caller's stale eax
       }
       if (pkt !== 0) {
-        pkt.destroy(0x1);
+        pkt.destroy(1);
       }
       return; // 0x45f182 → 0x45f135..0x45f139: ret 4 — eax not set: original returns caller's stale eax
     }
@@ -171,25 +171,25 @@ export class CAppSub10810 {
       tmpList.initList();
       if ((this.sortMode | 0) !== (mode | 0)) {
         this.sortMode = mode | 0;
-        let record = this.records.navigate(0x4);
+        let record = this.records.navigate(4);
         if (record !== 0) {
           do {
             this.records.removeCurrent();
-            const status = tmpList.insertItem(0x8, record);
-            if ((status & 0xffff) !== 0x1) {
+            const status = tmpList.insertItem(8, record);
+            if ((status & 0xffff) !== 1) {
               if (record !== 0) {
-                record.destroy(0x1);
+                record.destroy(1);
               }
             }
-            record = this.records.navigate(0x4);
+            record = this.records.navigate(4);
           } while (record !== 0);
         }
-        record = tmpList.navigate(0x4);
+        record = tmpList.navigate(4);
         if (record !== 0) {
           do {
             tmpList.removeCurrent();
             this.insertSorted(record);
-            record = tmpList.navigate(0x4);
+            record = tmpList.navigate(4);
           } while (record !== 0);
         }
       }
@@ -203,16 +203,16 @@ export class CAppSub10810 {
     /** Returns the first list entry when restart is nonzero, otherwise the next entry. */
     iterateEntries(restart: any) {
       if (restart !== 0) {
-        return this.records.navigate(0x4);
+        return this.records.navigate(4);
       }
-      return this.records.navigate(0x5);
+      return this.records.navigate(5);
     }
 
     // Original: sub_45f0e3 at 0x45f0e3
     // __thiscall (ecx = CAppSub10810, CList at records (+0x0) per X5), plain `ret`. Returns sub_41f3c2(list, 8).
     /** Moves the list cursor to the last entry and returns it. */
     getLastEntry() {
-      return this.records.navigate(0x8);
+      return this.records.navigate(8);
     }
 }
 

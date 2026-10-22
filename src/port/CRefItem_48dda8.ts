@@ -15,7 +15,7 @@ export class CRefItem_48dda8 extends CRefItem {
     destroy(flags: any) {
         setClass(this, CRefItem_48dda8);
         this.destructRefItem();
-        if ((flags & 0x1) !== 0) {
+        if ((flags & 1) !== 0) {
           crtOperatorDelete(this);
         }
       return this;
@@ -70,7 +70,7 @@ export class CRefItem_48dda8 extends CRefItem {
         crtOperatorDelete(mapCtl);
         return 0;
       }
-      if (lo16s(mapCtl.getStartPointCount()) < 0x2) {
+      if (lo16s(mapCtl.getStartPointCount()) < 2) {
         crtOperatorDelete(mapCtl);
         return 0;
       }
@@ -78,25 +78,25 @@ export class CRefItem_48dda8 extends CRefItem {
       const a2 = lo16s(mapCtl.getMapHeight());
       const a1 = lo16s(mapCtl.getMapWidth());
       // string table, group 0x24, index 0
-      const fmt = G.data_4a0cc0.getString(0x24, 0x0);
+      const fmt = G.data_4a0cc0.getString(0x24, 0);
       sprintf(textBuf, fmt, nameBuf, a1, a2, a3);
       this.playerCount = lo16s(mapCtl.getStartPointCount());
       crtOperatorDelete(mapCtl);
-      return 0x1;
+      return 1;
     }
 
     // Original: sub_448200 at 0x448200
     // Ctor. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = name (char*). Copies it into +0x8 and +0x108.
     /** Constructor (CRefItem_48dda8). */
     initRefItem48dda8(name: any): any {
-      this.initRefItem(0x1);
+      this.initRefItem(1);
       setClass(this, CRefItem_48dda8);
       // UNVERIFIED: original can overflow mapName (+0x8) here (unbounded strcpy, X8)
       strcpy(this.mapName, name);
       // UNVERIFIED: original can overflow displayText (+0x108) here (unbounded strcpy, X8)
       strcpy(this.displayText, name);
-      this.selected = 0x0;
-      this.playerCount = 0x2;
+      this.selected = 0;
+      this.playerCount = 2;
       return this;
     }
 

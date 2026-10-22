@@ -167,7 +167,7 @@ export class CJoinGameScreen {
         logPal.field_0x2 = 0x100;
         const palObj = this.palette;
         // &esi->palPalEntry is an interior pointer into the struct (§12b fieldPtr).
-        palObj.getEntries(0, 0, 0x100, fieldPtr(logPal, 0x4));
+        palObj.getEntries(0, 0, 0x100, fieldPtr(logPal, 4));
         const hPal = CreatePalette(logPal);
         crtOperatorDelete(logPal);
         GetNearestPaletteIndex(hPal, 0x24a374f);
@@ -217,7 +217,7 @@ export class CJoinGameScreen {
       const backBuffer = G.data_477994.getBackBuffer();
       const comm = G.data_477994.getCommObject();
       // X5: +0xfc is a CObjList444920 and sub_419040 is CList-typed (ecx straight to sub_414d80) → pass its backgroundSurface (+0x0)
-      let res = (getListCountSigned(this.playerList.field_0x0) + -0x8) | 0;
+      let res = (getListCountSigned(this.playerList.field_0x0) + -8) | 0;
       let count = res;
       if (res > 0) {
         const scrollBar = this.playerListScrollBar;
@@ -272,7 +272,7 @@ export class CJoinGameScreen {
         srcRect.field_0x8 = ro_i32(0x4778a8);
         srcRect.field_0xc = ro_i32(0x4778ac);
         // BltFast; result unused
-        backBuffer.bltFast((ro_i32(0x4778c0) + 0xc) | 0, (ro_i32(0x4778c4) + 0x4) | 0, this.buttonSurface, srcRect,
+        backBuffer.bltFast((ro_i32(0x4778c0) + 0xc) | 0, (ro_i32(0x4778c4) + 4) | 0, this.buttonSurface, srcRect,
           0x11);
       }
       if ((readTickCount() | 0) > ((this.blinkTick + 0xfa) | 0)) {
@@ -541,10 +541,10 @@ export class CJoinGameScreen {
       const history = G.data_477994.getMessageHistory();
       const peers = G.data_477994.getPeerList();
       let res: any = packet.getControlMessageType();
-      let obj: any = (res - 0x2) | 0;
+      let obj: any = (res - 2) | 0;
       let infoWin = 0;                                     // [ebp-0x10]; written before every read (0x418903 / 0x418a84)
       let target = 0x418af8;
-      if (!ugt(obj, 0x8)) {
+      if (!ugt(obj, 8)) {
         target = ro_u32(0x477960 + obj * 4);              // jump table 0x477960 (_globals.md B.2)
       }
       switch (target) {
@@ -682,7 +682,7 @@ export class CJoinGameScreen {
       res = G.data_477994.getPeerList();
       ptr = res;
       if (comm === 0) {
-        if (self.field_0x284 > 0x5) {
+        if (self.field_0x284 > 5) {
           res = G.data_477994.hasInfoWindow();
           if (res !== 0) {
             return res;

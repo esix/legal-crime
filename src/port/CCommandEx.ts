@@ -23,7 +23,7 @@ export class CCommandEx extends CCommand {
       if (this) {
         setClass(this, CCommandEx);
         this.destructCommand();                      // CCommand dtor
-        if (flags & 0x1) {
+        if (flags & 1) {
           crtOperatorDelete(this);
         }
       }
@@ -56,7 +56,7 @@ export class CCommandEx extends CCommand {
       step = this.world.chooseStepDirectionTowardGoal(this.actor, curPos, tmp, this.actorStartPos, step);
       let dir = (step << 16) >> 16;
       L_427b8b: {
-        if (((step << 16) >> 16) === 0x4) {
+        if (((step << 16) >> 16) === 4) {
           if (this.isDetouring === 0) {
             break L_427b8b;
           }
@@ -66,12 +66,12 @@ export class CCommandEx extends CCommand {
           step = this.world.chooseStepDirectionTowardGoal(this.actor, curPos, tmp, this.actorStartPos, step);
           dir = (step << 16) >> 16;
         }
-        if (dir === 0x5) {
+        if (dir === 5) {
           if (this.isDetouring !== 0) {
             break L_427b8b;
           }
           const visits = this.countPositionInHistory(curPos);
-          if (((visits << 16) >> 16) > 0x1) {
+          if (((visits << 16) >> 16) > 1) {
             break L_427b8b;
           }
           if (this.world.findDetourWaypoint(this.actor, curPos, tmp, ref(this, 'field_0x38'), this) === 0) {
@@ -92,7 +92,7 @@ export class CCommandEx extends CCommand {
         // (0x42a9d7) but also forwards the whole dword (`push dword [ebp+8]` 0x42aa4e).
         // UNVERIFIED: upper 16 bits of the pushed dword are stack garbage; passed here as the int16 value (X1).
         if (this.resumeStepPending !== 0) {
-          if (this.actor.getKind() === 0x5) {
+          if (this.actor.getKind() === 5) {
             tmp = this.actor.getStepDuration();
           } else {
             tmp = this.actor.stepInDirection(dir, 0);
@@ -141,7 +141,7 @@ export class CCommandEx extends CCommand {
         this.positionHistory[(i << 16) >> 16].field_0x0 = -1;
         this.positionHistory[(i << 16) >> 16].field_0x2 = -1;
         i = (i + 1) & 0xffff;
-      } while (i < 0x6);
+      } while (i < 6);
       return this;                             // 0x427914, not changed afterwards
     }
 
@@ -180,7 +180,7 @@ export class CCommandEx extends CCommand {
           }
         }
         i = (i + 1) & 0xffff;
-      } while (i < 0x6);
+      } while (i < 6);
       return count;
     }
 

@@ -18,7 +18,7 @@ export class CCop2 extends CMobileObject {
     // vtable slot +0x154 (draw offset for the facing direction); thiscall (this, s0 = int* dx, s1 = int* dy,
     // s2 = flag), ret 0xc. s0/s1 are refs (mem.js ref/localRef) written through .set.
     getDrawOffset(outDx: any, outDy: any, flag: any) {
-      this.animFrame = (0x1 - this.animFrame) | 0;
+      this.animFrame = (1 - this.animFrame) | 0;
       let result: any = Math.imul(this.stepCountdown, 0x14);
       let tmp = getAppTicksPerSecond();
       // The divisor is never 0: sub_408b92 returns 0xa (0x408bab) or sub_408d80(APP) = 0x3f3 / [APP+0xe89c] when that is
@@ -33,7 +33,7 @@ export class CCop2 extends CMobileObject {
       result = stepY;                             // eax still holds the quotient (used at 0x445b07)
       const dir = this.facing;
       // (image: 0x445afa, 0x445aca, 0x445a99, 0x445a6a)
-      const tgt = ugt(dir, 0x3) ? 0x445b1d : ro_u32(0x48d8ec + dir * 4);
+      const tgt = ugt(dir, 3) ? 0x445b1d : ro_u32(0x48d8ec + dir * 4);
       switch (tgt) {
         case 0x445a6a:
           outDx.set((stepX + -0xc) | 0);
@@ -127,7 +127,7 @@ export class CCop2 extends CMobileObject {
     getSpriteId() {
       const dir = this.facing;
       // (image: 0x445be2, 0x445bec, 0x445bd8, 0x445bce)
-      const tgt = ugt(dir, 0x3) ? 0x445bec : ro_u32(0x48d8fc + dir * 4);
+      const tgt = ugt(dir, 3) ? 0x445bec : ro_u32(0x48d8fc + dir * 4);
       switch (tgt) {
         case 0x445bce:
           return 0xace;
@@ -148,18 +148,18 @@ export class CCop2 extends CMobileObject {
     stepInDirection(direction: any, unused: any) {
       const dir = lo16s(direction);
       // (image: 0x445c0d, 0x445c1f, 0x445c31, 0x445c43)
-      const tgt = ugt(dir, 0x3) ? 0x445c55 : ro_u32(0x48d90c + dir * 4);
+      const tgt = ugt(dir, 3) ? 0x445c55 : ro_u32(0x48d90c + dir * 4);
       switch (tgt) {
         case 0x445c0d:
-          this.facing = 0x3;
+          this.facing = 3;
           this.stepCountdown = (getAppTicksPerSecond() << 16) >> 16;
           break;
         case 0x445c1f:
-          this.facing = 0x2;
+          this.facing = 2;
           this.stepCountdown = (getAppTicksPerSecond() << 16) >> 16;
           break;
         case 0x445c31:
-          this.facing = 0x1;
+          this.facing = 1;
           this.stepCountdown = (getAppTicksPerSecond() << 16) >> 16;
           break;
         case 0x445c43:
@@ -167,7 +167,7 @@ export class CCop2 extends CMobileObject {
           this.stepCountdown = (getAppTicksPerSecond() << 16) >> 16;
           break;
         case 0x445c55:
-          this.facing = 0x1;
+          this.facing = 1;
           this.stepCountdown = 0;
           break;
         default:
@@ -181,7 +181,7 @@ export class CCop2 extends CMobileObject {
     // vtable slot +0x150 (animation tick); thiscall (this, s0, s1 — both unread), ret 8 (0x445ca1).
     advanceAnimation(tileSet: any, force: any) {
       if (this.stepCountdown > 0) {
-        this.stepCountdown = ((this.stepCountdown + -0x3) << 16) >> 16;
+        this.stepCountdown = ((this.stepCountdown + -3) << 16) >> 16;
         if (this.stepCountdown < 0) {
           this.stepCountdown = 0;
         }

@@ -26,7 +26,7 @@ export class CCommand_Id22 extends CCommand {
         return 1;
       }
       const code = eventCode & 0xffff;
-      if (code === 0x1) {
+      if (code === 1) {
         // re-read through it below
         this.recruitSite = this.world.getObjectById(this.actorIds[0]);
         const player = this.getIssuingPlayer();
@@ -179,7 +179,7 @@ export class CCommand_Id22 extends CCommand {
       if (this) {
         setClass(this, CCommand_Id22);
         this.destructCommand();                     // CCommand dtor
-        if (flags & 0x1) {
+        if (flags & 1) {
           crtOperatorDelete(this);
         }
       }

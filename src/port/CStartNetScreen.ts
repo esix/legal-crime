@@ -152,8 +152,8 @@ export class CStartNetScreen {
       peerBar.setValue(0);
       peerBar.setStep(7);
       peerBar.setVertical(1);
-      peerBar.setBarRect((ro_i32(0x488a80) + 0x5) | 0, ro_i32(0x488a7c), (ro_i32(0x488a80) + 0x19) | 0,
-        (ro_i32(0x488a84) + 0x8) | 0, 1);
+      peerBar.setBarRect((ro_i32(0x488a80) + 5) | 0, ro_i32(0x488a7c), (ro_i32(0x488a80) + 0x19) | 0,
+        (ro_i32(0x488a84) + 8) | 0, 1);
       peerBar.setThumbSrcRect(0x122, 0, 0x136, 0x14);
       peerBar.setDecButtonSrcRects(0xfa, 0, 0x10e, 0x14, 0x14);
       peerBar.setIncButtonSrcRects(0x136, 0, 0x14a, 0x14, 0x14);
@@ -174,7 +174,7 @@ export class CStartNetScreen {
       serverBar.setValue(0);
       serverBar.setStep(7);
       serverBar.setVertical(1);
-      serverBar.setBarRect((ro_i32(0x488ba0) + 0x3) | 0, ro_i32(0x488b9c), (ro_i32(0x488ba0) + 0x17) | 0, ro_i32(0x488ba4),
+      serverBar.setBarRect((ro_i32(0x488ba0) + 3) | 0, ro_i32(0x488b9c), (ro_i32(0x488ba0) + 0x17) | 0, ro_i32(0x488ba4),
         1);
       serverBar.setThumbSrcRect(0x122, 0, 0x136, 0x14);
       serverBar.setDecButtonSrcRects(0xfa, 0, 0x10e, 0x14, 0x14);
@@ -325,7 +325,7 @@ export class CStartNetScreen {
         logPal.field_0x2 = 0x100;
         const ddPalette = this.palette;
         // &esi->palPalEntry is an interior pointer into the struct (§12b fieldPtr).
-        ddPalette.getEntries(0, 0, 0x100, fieldPtr(logPal, 0x4));
+        ddPalette.getEntries(0, 0, 0x100, fieldPtr(logPal, 4));
         const hPalette = CreatePalette(logPal);
         crtOperatorDelete(logPal);
         GetNearestPaletteIndex(hPalette, 0x24a374f);
@@ -441,7 +441,7 @@ export class CStartNetScreen {
 
       // ---- scroll bar #1 (+0x20) range from sub_436cb0(var_7c) ----
       if ((peerList.getItemCount() | 0) > 8) {
-        eax = (peerList.getItemCount() + -0x8) | 0;
+        eax = (peerList.getItemCount() + -8) | 0;
         n = eax;
         const peerBar = this.peerScrollBar;
         peerBar.setMaxValue(eax);
@@ -704,7 +704,7 @@ export class CStartNetScreen {
                 // pops both sprintf calls
               }
               sprintf(textBuf, 0x488c7b, item.getEntryComment());
-              drawShadowedTextAligned(hdc.get(), textBuf, (ro_i32(0x488b90) + 0x8) | 0, (ro_i32(0x488b8c) + 1) | 0, 0x190, 3, 0);
+              drawShadowedTextAligned(hdc.get(), textBuf, (ro_i32(0x488b90) + 8) | 0, (ro_i32(0x488b8c) + 1) | 0, 0x190, 3, 0);
               item = 0;
             } else {
               item = this.serverList.iterateEntries(0);
@@ -890,7 +890,7 @@ export class CStartNetScreen {
         const startX = this.tickerX;
         drawShadowedTextAligned(hdc.get(), cadd(G.data_4a13b4, this.tickerCharIndex), startX, ro_i32(0x488b4c), (0x320 - startX) | 0, 0,
           0);
-        this.tickerX = (this.tickerX + -0x3) | 0;
+        this.tickerX = (this.tickerX + -3) | 0;
         if (this.tickerX < 0) {
           esi = SelectObject(hdc.get(), G.data_477994.getFont(0));
           // [ebp-0x78] SIZE (8 bytes up to [ebp-0x70])
@@ -1172,7 +1172,7 @@ export class CStartNetScreen {
         // row pointer: {x, y, x2, y2} ends at edx
         let rowPtr = (index << 4) + 0x488a54;
         do {
-          if (!(ro_i32(rowPtr - 0xc) > mouseX) && !(lo16u(x) > ro_i32(rowPtr - 0x4)) && !(mouseY < ro_i32(rowPtr - 0x8)) &&
+          if (!(ro_i32(rowPtr - 0xc) > mouseX) && !(lo16u(x) > ro_i32(rowPtr - 4)) && !(mouseY < ro_i32(rowPtr - 8)) &&
               !(mouseY > ro_i32(rowPtr))) {
             let spriteRow = 9;
             if (i === 0) {
@@ -1269,7 +1269,7 @@ export class CStartNetScreen {
         // local alias of &this->hasServerReply (+0x14)
         let rowPtr = (firstButton << 4) + 0x488a54;
         do {
-          if (!(ro_i32(rowPtr - 0xc) > mouseX) && !(mouseX > ro_i32(rowPtr - 0x4)) && !(mouseY < ro_i32(rowPtr - 0x8)) &&
+          if (!(ro_i32(rowPtr - 0xc) > mouseX) && !(mouseX > ro_i32(rowPtr - 4)) && !(mouseY < ro_i32(rowPtr - 8)) &&
               !(mouseY > ro_i32(rowPtr))) {
             if (i !== 1 || this.hasServerReply !== 0) {
               hovered = i;

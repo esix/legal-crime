@@ -39,7 +39,7 @@ export class CCommand_Id20 extends CCommand {
       if (this) {
         setClass(this, CCommand_Id20);
         this.destructCommand();                     // CCommand dtor
-        if (flags & 0x1) {
+        if (flags & 1) {
           crtOperatorDelete(this);
         }
       }

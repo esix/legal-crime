@@ -17,7 +17,7 @@ export class CRefItem_48e4bc extends CRefItem {
     destroy(flags: any) {
             setClass(this, CRefItem_48e4bc);
             this.destructRefItem();
-            if ((flags & 0x1) !== 0) {
+            if ((flags & 1) !== 0) {
                 crtOperatorDelete(this);
             }
         return this;
@@ -30,7 +30,7 @@ export class CRefItem_48e4bc extends CRefItem {
     // +0x108[i]. Returns this.
     /** Constructor (CRefItem_48e4bc). */
     initRefItem48e4bc(srcText: any, hdc: any, msgId: any): any {
-        this.initRefItem(0x1);                               // CRefItem tag 1
+        this.initRefItem(1);                               // CRefItem tag 1
         setClass(this, CRefItem_48e4bc);
         const textLen = strlen(srcText);                      // add esp, 4 @0x45f5e8
         let lineEnd = -1;
@@ -46,12 +46,12 @@ export class CRefItem_48e4bc extends CRefItem {
         const endOff = 0x130;
         do {
             this.lineOffsets[(off - 0x108) >> 2] = 0;
-            off = (off + 0x4) | 0;
+            off = (off + 4) | 0;
         } while (endOff > off);                            // unsigned; both offsets small
         // add esp, 8 @0x45f626
         // UNVERIFIED (X8): original can overflow text (+0x8) (char[0x100]) here; no length check.
         strcpy(this.text, srcText);
-        const font = G.data_477994.getFont(0x1);
+        const font = G.data_477994.getFont(1);
         const oldFont = SelectObject(hdc, font);
         const eax = 0;
         this.lineCount = eax;
@@ -62,8 +62,8 @@ export class CRefItem_48e4bc extends CRefItem {
                 let lineLen = strlen(this.text.subarray(this.lineOffsets[this.lineCount]));
                 const initWidth = 0x258;
                 extent.field_0x0 = initWidth;
-                let firstPass = 0x1;
-                if (!(initWidth <= maxWidth) && (lineLen | 0) > 0x1) {
+                let firstPass = 1;
+                if (!(initWidth <= maxWidth) && (lineLen | 0) > 1) {
                     for (;;) {
                         if (firstPass === 0) {
                             for (;;) {
@@ -75,7 +75,7 @@ export class CRefItem_48e4bc extends CRefItem {
                         GetTextExtentPoint32A(hdc, this.text.subarray(this.lineOffsets[this.lineCount]), lineLen, extent);
                         firstPass = 0;
                         if (extent.field_0x0 <= maxWidth) break;
-                        if (!((lineLen | 0) > 0x1)) break;
+                        if (!((lineLen | 0) > 1)) break;
                     }
                 }
                 const breakPos = (this.lineOffsets[this.lineCount] + lineLen) | 0;
