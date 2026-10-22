@@ -1,16 +1,16 @@
-// CApp — top-level game/app object, size 0x10844, no vtable (docs/specs/structs/CApp.md §1).
+// CApp — top-level game/app object, size 0x10844, no vtable.
 // Part 1: accessors, ctor sub_419337, destroy sub_4194f5, timer tuning sub_4198a0, licence click sub_4199f0,
 // periodic tick sub_419a92, back-buffer clear / message sub_419c00.
 //
 // Representations used in this file:
 //  - Embedded sub-objects (+0x68, +0xd450, +0xe8b8, +0x107d8, +0x10810, +0x10824, +0x10834) are the nested
-//    objects created by zeroInit(…, 'CApp') (§4); `lea ecx,[this+off]` / `add eax, off` → `arg1.field_0xNN`.
+//    objects created by zeroInit(…, 'CApp'); `lea ecx,[this+off]` / `add eax, off` → `arg1.field_0xNN`.
 //  - DirectDraw COM objects (+0x0 IDirectDraw, +0x4/+0x8 surfaces, +0xe4 IDirectSound) are host objects called
-//    through `obj.vtable[off](obj, ...)` (§5), as in free_402000.js / C45fd50.js.
+//    through `obj.vtable[off](obj, ...)`, as in free_402000.js / C45fd50.js.
 //  - Win32 locals (SIZE, DDBLTFX) are zeroInit({}, 'W32_SIZE' / 'W32_DDBLTFX') objects with SDK-offset
-//    `field_0xNN` keys (_conventions.md §12d, _layouts_extra.json).
+//    `field_0xNN` keys.
 //
-// CApp — top-level game/app object, size 0x10844, no vtable (docs/specs/structs/CApp.md §1).
+// CApp — top-level game/app object, size 0x10844, no vtable.
 // Part 2: screen teardown sub_419d00, second-phase init sub_419f10 (window, fonts, DirectDraw),
 // DirectSound release/init sub_41a4d0/sub_41a4f0, menu-screen dispatch sub_41a7d6, game-screen message
 // sub_41ab30, back-buffer getter sub_41ab62, font getter sub_41ab73, net-screen dispatch sub_41abb0,
@@ -18,14 +18,14 @@
 //
 // Representations used in this file:
 //  - Embedded sub-objects (+0xd450 CAppConfig, +0x107d8, +0x10824) are the nested objects created by
-//    zeroInit(…, 'CApp') (§4); `lea ecx,[this+off]` → `arg1.field_0xNN`.
+//    zeroInit(…, 'CApp'); `lea ecx,[this+off]` → `arg1.field_0xNN`.
 //  - DirectDraw / DirectSound COM objects (+0x0 IDirectDraw, +0x4/+0x8 surfaces, +0xe4 IDirectSound,
-//    global 0x4a0f8c IDirectSoundBuffer) are host objects called through `obj.vtable[off](obj, ...)` (§12d).
-//  - Out-params `&this->field_0xN` / `&data_4a0f8c` handed to COM / Win32 creators are `ref(obj, key)` (§4).
+//    global 0x4a0f8c IDirectSoundBuffer) are host objects called through `obj.vtable[off](obj, ...)`.
+//  - Out-params `&this->field_0xN` / `&data_4a0f8c` handed to COM / Win32 creators are `ref(obj, key)`.
 //  - String literals and the window-proc code pointer are image VAs (numbers, §4).
 //  - Win32 imports are called by API name (crt-library.json kind "win32-thunk").
 //
-// CApp — top-level game/app object, size 0x10844, no vtable (docs/specs/structs/CApp.md §1).
+// CApp — top-level game/app object, size 0x10844, no vtable.
 // Part 3: the window-message handler sub_41adb0 (called from WndProc sub_4192b0 @0x4192d0 with ecx = app).
 //
 // The jump-table fragments sub_41b2f7, sub_41bd80, sub_41bf1c, sub_41c131, sub_41c1e7 (_abi.json "fragment_of":
@@ -40,19 +40,19 @@
 //
 // Representations used in this file:
 //  - Embedded sub-objects (+0xd450 CAppConfig, +0x10824 CObjList444920) and the embedded CSoundSlot[205] array at
-//    +0xe8 (stride 0x108) are the nested objects/arrays created by zeroInit(…, 'CApp') (§4).
+//    +0xe8 (stride 0x108) are the nested objects/arrays created by zeroInit(…, 'CApp').
 //  - +0x4 is the primary IDirectDrawSurface (host COM object, CApp.md:47); its slot 0x7c is SetPalette.
 //  - [ebp+0x16] (pushed as a dword to the mouse handlers) is the high word of lParam (s3) in its low 16 bits; its
 //    high 16 bits are the low word of the stack dword above the 4 argument slots (the caller's frame:
 //    sub_4192b0's saved ebx). See the note at `s3hi` below.
 //
-// CApp — top-level game/app object, size 0x10844, no vtable (docs/specs/structs/CApp.md §1).
+// CApp — top-level game/app object, size 0x10844, no vtable.
 // Part 4: network-session start sub_41c250, game-screen creation after world load sub_41c843, "server mode" test
 // sub_41c916, join-screen result handler sub_41c951, join-by-address sub_41c9c3, host/join start sub_41cd36.
 //
 // Representations used in this file:
 //  - Embedded sub-objects (+0x68 CAppSub68, +0xd450 CAppConfig, +0x10834 CAppSub10834) are the nested objects
-//    created by zeroInit(…, 'CApp') (§4); `lea ecx,[this+off]` → `arg1.field_0xNN`.
+//    created by zeroInit(…, 'CApp'); `lea ecx,[this+off]` → `arg1.field_0xNN`.
 //  - +0x80 is the char[0x50] host-address buffer (Int8Array, §11 Strings).
 //  - The word globals 0x476970 / 0x476972 are the low / high halves of the int32 property G.data_476970
 //    (_globals.md 0x476970: lo16 = word flag 0x476970, hi16 = word 0x476972).
@@ -60,10 +60,10 @@
 //    obj.vtable; their classes are deferred (network, decision 2026-10-12), so these calls reach throwing stubs.
 //  - String literals and code pointers are image VAs (numbers, §4). Win32 imports are called by API name:
 //    [0x401f14] = Sleep, [0x401fb8] = PostMessageA (crt-library.md import table).
-//  - Stack-sharing (§7a): `push 1; push n; push 9; mov ecx,0x4a0cc0; call sub_467000` leaves the first `push 1`
+//  - Stack-sharing: `push 1; push n; push 9; mov ecx,0x4a0cc0; call sub_467000` leaves the first `push 1`
 //    on the stack (sub_467000 pops 2 slots), and it becomes the last argument of the following call.
 //
-// CApp — top-level game/app object, size 0x10844, no vtable (docs/specs/structs/CApp.md §1).
+// CApp — top-level game/app object, size 0x10844, no vtable.
 // Part 5: licence-screen message sub_41d170, sound-effect table load/unload sub_41d255, info-window message
 // sub_41d3e0, new-game-screen message sub_41d5c0, play sound effect sub_41d670, comm-object packet pump
 // sub_41d700, CCListCommunication packet pump sub_41d8f0.
@@ -71,16 +71,16 @@
 // Representations used in this file:
 //  - The embedded CSoundSlot[0xcd] array at +0xe8 (stride 0x108) and the embedded sub-objects (+0x68 CAppSub68,
 //    +0xd450 CAppConfig, +0x107d8 CAppSub107d8, +0x10810 CAppSub10810) are the nested objects/arrays created by
-//    zeroInit(…, 'CApp') (§4). Element `this+0xe8+i*0x108` → `app.field_0xe8[i]`; `lea ecx,[this+off]` of an
+//    zeroInit(…, 'CApp'). Element `this+0xe8+i*0x108` → `app.field_0xe8[i]`; `lea ecx,[this+off]` of an
 //    embedded struct → `app.field_0xNN`.
 //  - `lea reg,[this+off]` of a scalar/pointer field kept in a register or stack temp ("local alias", CApp.md §1.3)
 //    is a plain field access in JS.
-//  - Stack char buffers are Uint8Arrays sized from the frame layout (§12c); string literals, string-table results
+//  - Stack char buffers are Uint8Arrays sized from the frame layout; string literals, string-table results
 //    (sub_467000) and the static name tables 0x478700 / 0x477a1c are image VAs (numbers, §4, §6).
-//  - Packet out-params (`lea eax,[ebp-N]; push eax` to a "get next packet" call) are localRef()s (§4).
+//  - Packet out-params (`lea eax,[ebp-N]; push eax` to a "get next packet" call) are localRef()s.
 //  - Win32 imports are called by API name: [0x401fb8] = PostMessageA.
 //
-// CApp — top-level game/app object, size 0x10844, no vtable (docs/specs/structs/CApp.md §1).
+// CApp — top-level game/app object, size 0x10844, no vtable.
 // Part 6: surface restore (sub_41e080), world/episode creation (sub_41e140, sub_41e590), dialog-result handlers
 // (sub_41e790, sub_41e893), cursor/sound/info-window setters, Flip loop (sub_41ea50) and small getters.
 //
@@ -89,10 +89,10 @@
 //    0x7c = SetPalette (DirectX 5 SDK IDirectDrawSurface slot order).
 //  - Embedded members (+0xe8 CSoundSlot[205] stride 0x108, +0xd450 CAppConfig, +0xd88c char[], +0x107d8
 //    CAppSub107d8, +0x10810 CAppSub10810, +0x10824 CObjList444920) are the nested objects/arrays created by
-//    zeroInit(…, 'CApp') (§4). `lea ecx, [this+off]` passed as `this` → this.field_0xNN.
+//    zeroInit(…, 'CApp'). `lea ecx, [this+off]` passed as `this` → this.field_0xNN.
 //  - 0x4a0cc0 (string table), 0x4a0e54 (CCDAudio static instance), 0x4a0e78 (char[0x100] map path buffer):
 //    the G.data_XXXXXX objects are passed where the original pushes / loads the address (as in CApp_part3.js).
-//  - 0x4192f5 is a code pointer (callback registered with CWorld::sub_43af34) → passed as its VA (§4).
+//  - 0x4192f5 is a code pointer (callback registered with CWorld::sub_43af34) → passed as its VA.
 //  - Imports 0x401fb8 = PostMessageA, 0x401fbc = SetCursor (CApp_part3.js).
 // <imports>
 import { G } from "../runtime/globals.js";
@@ -119,7 +119,7 @@ export class CApp {
     constructor() { initLayout(this, new.target); }
 
 
-    // Port of sub_4072c0 — PseudoC-result/sub_4072c0.c; ghidra fcn.004072c0.c; disasm 0x4072c0
+    // Original: sub_4072c0 at 0x4072c0
     // thiscall (this, s0), ret 4 (0x4072d6). Setter for +0xd874.
     /** Stores the focused text widget pointer (+0xd874) and returns it. */
     setFocusedWidget(widget: any): any {
@@ -127,21 +127,21 @@ export class CApp {
         return widget;                        // eax = s0 (0x4072c7), not changed afterwards
     }
 
-    // Port of sub_407800 — PseudoC-result/sub_407800.c; ghidra fcn.00407800.c; disasm 0x407800
+    // Original: sub_407800 at 0x407800
     // thiscall (this), ret (0x407810). Returns the primary surface pointer +0x4.
     /** Returns the DirectDraw primary surface (+0x4). */
     getPrimarySurface(): any {
         return this.primarySurface;              // 0x40780a: mov eax, [eax+0x4]
     }
 
-    // Port of sub_407820 — PseudoC-result/sub_407820.c; ghidra fcn.00407820.c; disasm 0x407820
+    // Original: sub_407820 at 0x407820
     // thiscall (this), ret (0x40782f). Returns the IDirectDraw pointer +0x0.
     /** Returns the IDirectDraw object (+0x0). */
     getDirectDraw(): any {
         return this.directDraw;              // 0x40782a: mov eax, [eax]
     }
 
-    // Port of sub_408d80 — PseudoC-result/sub_408d80.c; ghidra fcn.00408d80.c; disasm 0x408d80
+    // Original: sub_408d80 at 0x408d80
     // thiscall (this), ret (0x408dae). Returns 0x3f3 / +0xe89c when +0xe89c > 0, else 0xa.
     /** Returns 1011 / frame-timer period (+0xe89c), or 10 when the period is not positive. */
     getTicksPerSecond(): any {
@@ -152,35 +152,35 @@ export class CApp {
         return 0xa;                         // 0x408da6: mov eax, 0xa
     }
 
-    // Port of sub_408dd0 — PseudoC-result/sub_408dd0.c; ghidra fcn.00408dd0.c; disasm 0x408dd0
+    // Original: sub_408dd0 at 0x408dd0
     // thiscall (this), ret (0x408de0). Returns +0x4c (CGameScreen*).
     /** Returns the in-game CGameScreen (+0x4c). */
     getGameScreen(): any {
         return this.gameScreen;             // 0x408dda: mov eax, [eax+0x4c]
     }
 
-    // Port of sub_408e80 — PseudoC-result/sub_408e80.c; ghidra fcn.00408e80.c; disasm 0x408e80
+    // Original: sub_408e80 at 0x408e80
     // thiscall (this), ret (0x408e93). Returns +0xe0 (comm object pointer).
     /** Returns the network communication object (+0xe0). */
     getCommObject(): any {
         return this.gameComm;             // 0x408e8a: mov eax, [eax+0xe0]
     }
 
-    // Port of sub_414b20 — PseudoC-result/sub_414b20.c; ghidra fcn.00414b20.c; disasm 0x414b20
+    // Original: sub_414b20 at 0x414b20
     // thiscall (this), ret (0x414b33). Returns +0xd878 (CWorld*).
     /** Returns the CWorld (+0xd878). */
     getWorld(): any {
         return this.world;           // 0x414b2a: mov eax, [eax+0xd878]
     }
 
-    // Port of sub_414b40 — PseudoC-result/sub_414b40.c; ghidra fcn.00414b40.c; disasm 0x414b40
+    // Original: sub_414b40 at 0x414b40
     // thiscall (this), ret (0x414b52). Returns &this+0xd450 (embedded CAppConfig).
     /** Returns the embedded CAppConfig (+0xd450). */
     getConfig(): any {
         return this.config;           // 0x414b4a: add eax, 0xd450
     }
 
-    // Port of sub_414b80 — PseudoC-result/sub_414b80.c; ghidra fcn.00414b80.c; disasm 0x414b80
+    // Original: sub_414b80 at 0x414b80
     // thiscall (this), ret (0x414b98). Resets the embedded CAppStats (+0xe8b8) via sub_460b36.
     /** Resets the embedded CAppStats (+0xe8b8). */
     resetStats(): any {
@@ -188,14 +188,14 @@ export class CApp {
         return this.stats.resetStats(); // eax = result of sub_460b36, not changed afterwards
     }
 
-    // Port of sub_414e50 — PseudoC-result/sub_414e50.c; ghidra fcn.00414e50.c; disasm 0x414e50
+    // Original: sub_414e50 at 0x414e50
     // thiscall (this), ret (0x414e62). Returns &this+0xe8b8 (embedded CAppStats).
     /** Returns the embedded CAppStats (+0xe8b8). */
     getStats(): any {
         return this.stats;           // 0x414e5a: add eax, 0xe8b8
     }
 
-    // Port of sub_414e70 — PseudoC-result/sub_414e70.c; ghidra fcn.00414e70.c; disasm 0x414e70
+    // Original: sub_414e70 at 0x414e70
     // thiscall (this), ret (0x414e87). Returns 1 if +0xd884 (CInfoWindow*) is non-NULL, else 0.
     /** Returns 1 if an info window (+0xd884) is open, else 0. */
     hasInfoWindow(): any {
@@ -205,14 +205,14 @@ export class CApp {
         return ((-cf) + 1) | 0;
     }
 
-    // Port of sub_419020 — PseudoC-result/sub_419020.c; ghidra fcn.00419020.c; disasm 0x419020
+    // Original: sub_419020 at 0x419020
     // thiscall (this), ret (0x419033). Getter for +0xd874.
     /** Returns the focused text widget pointer (+0xd874). */
     getFocusedWidget(): any {
         return this.focusedWidget;           // 0x41902a: mov eax, [eax+0xd874]
     }
 
-    // Port of sub_4192f5 — PseudoC-result/sub_4192f5.c; ghidra (no fcn.004192f5.c); disasm 0x4192f5
+    // Original: sub_4192f5 at 0x4192f5
     // cdecl (3 slots). CWorld +0x17a notification callback `fn(ctx, a, b)` (WorldScheduler.md:167; stored at
     // 0x41c0b3 / 0x41e2c2 / 0x41e42d / 0x41e663). When the low word of s2 is 0x400, calls sub_41c843(ctx).
     /** World callback: on notification code 0x400 creates the game screen. */
@@ -224,7 +224,7 @@ export class CApp {
         return; // eax not set: original returns caller's stale eax (_abi.json returns "none"; eax = sub_41c843 result on the 0x400 path)
     }
 
-    // Port of sub_419310 — PseudoC-result/sub_419310.c; ghidra (no fcn.00419310.c); disasm 0x419310
+    // Original: sub_419310 at 0x419310
     // cdecl (3 slots). CWorld +0x17a notification callback (stored at 0x41c87f; WorldScheduler.md:167).
     // Unless the low word of s2 is 0x800, posts message 0x3e9 to the window G.data_477998 with
     // wParam = (int16)s2 sign-extended and lParam = s1.
@@ -242,7 +242,7 @@ export class CApp {
         return ax;                                               // 0x419335..0x419336: pop ebp; ret (ax = s2 low word)
     }
 
-    // Port of sub_419337 — PseudoC-result/sub_419337.c; ghidra fcn.00419337.c; disasm 0x419337
+    // Original: sub_419337 at 0x419337
     // CApp ctor: thiscall (this), plain ret (0x4194f4), returns this. Alloc site 0x41ec48 in sub_41ebd5
     // (sub_46a378(0x10844) + zeroInit there, decision X2).
     /** CApp constructor: builds embedded sub-objects and zeroes the fields; returns this. */
@@ -314,7 +314,7 @@ export class CApp {
         return this;                                         // 0x4194f0: mov eax, ebx
     }
 
-    // Port of sub_4194f5 — PseudoC-result/sub_4194f5.c; ghidra fcn.004194f5.c; disasm 0x4194f5
+    // Original: sub_4194f5 at 0x4194f5
     // CApp destroy (called by sub_419251 before operator delete): thiscall (this), plain ret (0x41989f).
     /** CApp destructor: deletes screens, world, comm, fonts, surfaces and sub-objects. */
     destroyApp(): any {
@@ -490,7 +490,7 @@ export class CApp {
         return this.peerList.destroySortedList();                  // 0x419893..0x419896: lea ecx, [ebx+0x68]; call 0x43e0d0 (eax kept)
     }
 
-    // Port of sub_4198a0 — PseudoC-result/sub_4198a0.c; ghidra fcn.004198a0.c; disasm 0x4198a0
+    // Original: sub_4198a0 at 0x4198a0
     // thiscall (this), plain ret (0x4199ee). Recomputes the frame timing (+0xe894/+0xe898/+0xe89c) from the sample
     // accumulators and re-arms timer 1 on the main window. Only caller sub_41adb0 @0x41b18c ignores eax.
     /** Recomputes frame timing from sampled durations and re-arms window timer 1. */
@@ -552,9 +552,9 @@ export class CApp {
         return SetTimer(G.data_477998, 1, this.timerPeriodMs, 0);
     }
 
-    // Port of sub_4199f0 — PseudoC-result/sub_4199f0.c; ghidra fcn.004199f0.c; disasm 0x4199f0
+    // Original: sub_4199f0 at 0x4199f0
     // thiscall (this, s0 = HWND, s1, s2), ret 0xc (0x419a87 / 0x419a8f). s1/s2 are passed on unchanged to
-    // sub_4076c0, which reads them as words (decision X1). Only caller sub_41adb0 @0x41b861.
+    // sub_4076c0, which reads them as words. Only caller sub_41adb0 @0x41b861.
     /** Forwards a click to the credits screen; on exit returns to the main menu. */
     handleCreditsClick(hwnd: any, x: any, y: any): any {
         // 0x4199f8..0x419a06: push [ebp+0x10]; push [ebp+0xc]; lea eax, [ebx+0x28]; mov ecx, [eax]; call 0x4076c0 (ret 8)
@@ -584,13 +584,13 @@ export class CApp {
         return PostMessageA(hwnd, 0x10, 0, 0);              // 0x419a82..0x419a87: ret 0xc
     }
 
-    // Port of sub_419c00 — PseudoC-result/sub_419c00.c; ghidra fcn.00419c00.c; disasm 0x419c00
+    // Original: sub_419c00 at 0x419c00
     // thiscall (this, s0 = present flag, s1 = text (char*) or 0, s2 = sleep flag), ret 0xc (0x419cfb).
     // Clears the back buffer (+0x8) with a colour-fill Blt; if s0, optionally draws s1 centred, flips (sub_41ea50),
     // clears again and optionally sleeps 1 s.
     /** Clears the back buffer; optionally draws a centred message, flips and sleeps 1 s. */
     clearScreen(present: any, message: any, pause: any): any {
-        // [ebp-0x70] DDBLTFX local (0x64 bytes): dwSize at +0x0, dwFillColor at +0x50 ([ebp-0x20]) (§12d).
+        // [ebp-0x70] DDBLTFX local (0x64 bytes): dwSize at +0x0, dwFillColor at +0x50 ([ebp-0x20]).
         // UNVERIFIED: the other DDBLTFX members are uninitialised stack in the original (never written here);
         // they are 0 in the port (§12d: keep the zero).
         const var_70 = zeroInit({}, 'W32_DDBLTFX');
@@ -611,7 +611,7 @@ export class CApp {
                 // 0x419c53..0x419c5b: push 2; mov ecx, [0x477994]; call 0x41ab73 (ret 4)
                 eax = G.data_477994.getFont(2);
                 const edi = SelectObject(var_c.get(), eax); // 0x419c60..0x419c6a: push eax; push [ebp-0xc]; call [0x401f70] SelectObject; mov edi, eax
-                // [ebp-0x8],[ebp-0x4]: SIZE local for GetTextExtentPoint32A (cx at +0x0, cy at +0x4) (§12d).
+                // [ebp-0x8],[ebp-0x4]: SIZE local for GetTextExtentPoint32A (cx at +0x0, cy at +0x4).
                 // Uninitialised stack in the original; GetTextExtentPoint32A writes it before the read at 0x419c92.
                 const var_8 = zeroInit({}, 'W32_SIZE');
                 // 0x419c6c..0x419c76: lea ecx, [ebp-8]; push ecx; push esi; call strlen; add esp, 4
@@ -642,7 +642,7 @@ export class CApp {
         return Sleep(0x3e8);                                // 0x419cea..0x419cef: push 0x3e8; call [0x401f14] Sleep
     }
 
-    // Port of sub_419d00 — PseudoC-result/sub_419d00.c; ghidra fcn.00419d00.c; disasm 0x419d00
+    // Original: sub_419d00 at 0x419d00
     // thiscall (this, s0), ret 4. Tears down the current game/net screens and the world; returns 0, or 1 when the
     // CBuffer256 allocation fails.
     /** Deletes game/net screens and the world (and the comm object unless keepComm). */
@@ -734,7 +734,7 @@ export class CApp {
         return eax;                                         // 0x419f0d: ret 4 (eax = 0)
     }
 
-    // Port of sub_419f10 — PseudoC-result/sub_419f10.c; ghidra fcn.00419f10.c; disasm 0x419f10
+    // Original: sub_419f10 at 0x419f10
     // thiscall (this, s0 = hInstance, s1 = nCmdShow, s2 = host flag, s3 = arg of sub_41cd36), ret 0x10.
     // Second-phase CApp init (caller sub_41ebd5 @0x41ec86): cursors, config load, CD audio, window class + window,
     // five fonts, DirectDraw (cooperative level, display mode, flipping primary + back buffer), then either the
@@ -885,7 +885,7 @@ export class CApp {
         return 1;                                           // 0x41a324: mov eax, 1; ret 0x10
     }
 
-    // Port of sub_41a4d0 — PseudoC-result/sub_41a4d0.c; ghidra fcn.0041a4d0.c; disasm 0x41a4d0
+    // Original: sub_41a4d0 at 0x41a4d0
     // thiscall (this), plain ret. Releases the IDirectSound object (+0xe4) without a NULL test.
     /** Releases the IDirectSound object (+0xe4). */
     releaseDirectSound(): any {
@@ -895,7 +895,7 @@ export class CApp {
         return eax_2;                                       // 0x41a4ee: ret (eax = Release result)
     }
 
-    // Port of sub_41a4f0 — PseudoC-result/sub_41a4f0.c; ghidra fcn.0041a4f0.c; disasm 0x41a4f0
+    // Original: sub_41a4f0 at 0x41a4f0
     // thiscall (this), plain ret. DirectSound init: WAVEFORMATEX 0x4a0f78 (PCM, 2 ch, 22050 Hz, 16 bit), primary
     // buffer DSBUFFERDESC 0x4a0f90 → IDirectSoundBuffer* 0x4a0f8c, then sub_41d255(0) loads the sound slots.
     // Every return leaves eax from the last call (callers 0x41b770/0x41bb23/0x41bc2f ignore it).
@@ -1108,7 +1108,7 @@ export class CApp {
         return eax;                                         // 0x41aab9: jmp 0x41ab09; ret 0xc
     }
 
-    // Port of sub_41ab30 — PseudoC-result/sub_41ab30.c; ghidra fcn.0041ab30.c; disasm 0x41ab30
+    // Original: sub_41ab30 at 0x41ab30
     // thiscall (this, s0 = hwnd, s1, s2), ret 0xc. Passes (s1, s2) to the game screen +0x4c (sub_411f84); on result 1
     // posts WM_CLOSE to s0.
     /** Forwards a click to the game screen; posts WM_CLOSE when it returns 1. */
@@ -1121,14 +1121,14 @@ export class CApp {
         return eax;                                         // 0x41ab5c..0x41ab5f: ret 0xc
     }
 
-    // Port of sub_41ab62 — PseudoC-result/sub_41ab62.c; ghidra fcn.0041ab62.c; disasm 0x41ab62
+    // Original: sub_41ab62 at 0x41ab62
     // thiscall (this), plain ret (0x41ab72). Returns the back-buffer surface pointer +0x8.
     /** Returns the back-buffer surface (+0x8). */
     getBackBuffer(): any {
         return this.backBuffer;                             // 0x41ab69..0x41ab6c: mov eax, [ebp-4]; mov eax, [eax+0x8]
     }
 
-    // Port of sub_41ab73 — PseudoC-result/sub_41ab73.c; ghidra fcn.0041ab73.c; disasm 0x41ab73
+    // Original: sub_41ab73 at 0x41ab73
     // thiscall (this, s0), ret 4. Font getter: jump table 0x478d10 on s0 (0..4), default (s0 >u 4) → +0x54.
     /** Returns font handle 0..4 (+0x50..+0x60); out-of-range indices give font 1. */
     getFont(fontIndex: any): any {
@@ -1145,7 +1145,7 @@ export class CApp {
         }
     }
 
-    // Port of sub_41abb0 — PseudoC-result/sub_41abb0.c; ghidra fcn.0041abb0.c; disasm 0x41abb0
+    // Original: sub_41abb0 at 0x41abb0
     // thiscall (this, s0 = hwnd, s1, s2), ret 0xc. Passes (s1, s2) to the net-lobby object +0x3c (sub_43db50); on
     // result 1: if a comm object exists it sends a CPacket, stops and deletes the comm object; deletes +0x3c; then
     // opens either the start-net screen (+0x38, after the comm path) or the C4644a1 screen (+0x40). Posts WM_CLOSE
@@ -1232,7 +1232,7 @@ export class CApp {
         return eax;                                         // 0x41ad34..0x41ad39: ret 0xc
     }
 
-    // Port of sub_41ad91 — PseudoC-result/sub_41ad91.c; ghidra fcn.0041ad91.c; disasm 0x41ad91
+    // Original: sub_41ad91 at 0x41ad91
     // thiscall (this, s0), ret 4. Lookup in the embedded object list +0x10824 (sub_444a21).
     /** Looks up an entry by id in the embedded player list (+0x10824). */
     findPlayerById(playerId: any): any {
@@ -1240,7 +1240,7 @@ export class CApp {
         return this.playerList.findItemById(playerId);       // eax = result of sub_444a21, not changed afterwards
     }
 
-    // Port of sub_41adb0 — PseudoC-result/sub_41adb0.c; ghidra fcn.0041adb0.c; disasm 0x41adb0
+    // Original: sub_41adb0 at 0x41adb0
     // thiscall (this = app, s0 = hWnd, s1 = msg, s2 = wParam, s3 = lParam), ret 0x10 (0x41aeab / 0x41bbbf).
     /** Main window procedure: timer ticks, input, screen dispatch and app messages. */
     windowProc(hwnd: any, msg: any, wParam: any, lParam: any): any {
@@ -2182,7 +2182,7 @@ export class CApp {
         return DefWindowProcA(hwnd, msg, edi, lParam);             // 0x41bbb9..0x41bbbf: ret 0x10
     }
 
-    // Port of sub_41c250 — PseudoC-result/sub_41c250.c; ghidra fcn.0041c250.c; disasm 0x41c250
+    // Original: sub_41c250 at 0x41c250
     // thiscall (ecx = app, s0 = host flag), ret 4. s0 != 0: create the comm object at +0xe0 (server or client, per
     // sub_41c916), start it, then the new-game screen at +0x30. s0 == 0: pick a received packet from the +0x68 list,
     // check its version against the words 0x476972 / 0x476970, then join (CBuffer256 packet + CJoinGameScreen at +0x34)
@@ -2398,7 +2398,7 @@ export class CApp {
         return 0;                                           // 0x41c5f9..0x41c601: xor eax, eax; ret 4
     }
 
-    // Port of sub_41c843 — PseudoC-result/sub_41c843.c; ghidra fcn.0041c843.c; disasm 0x41c843
+    // Original: sub_41c843 at 0x41c843
     // thiscall (ecx = app), plain ret. Called from the world callback sub_4192f5 (code 0x400) @0x419303: passes the
     // player name to the world's +0x162 object, registers sub_419310 as world callback, creates the CGameScreen at
     // +0x4c (plus a CControl_Id03 added to the world when +0xd87c is set) and sets +0x48; on failure posts WM_CLOSE.
@@ -2422,7 +2422,7 @@ export class CApp {
                     esi = crtOperatorNew(0x10);                 // 0x41c8c7..0x41c8d1: push 0x10; call 0x46a378; add esp, 4; mov esi, eax
                     eax = esi;
                     if (esi) {                              // 0x41c8d3..0x41c8d5: test esi, esi; je 0x41c8e0
-                        zeroInit(esi, 'CControl_Id03');     // decision X2: new memory is zero-filled (ctor sub_404660)
+                        zeroInit(esi, 'CControl_Id03');     // new memory is zero-filled (ctor sub_404660)
                         esi = esi.initControlId03();              // 0x41c8d7..0x41c8de: mov ecx, esi; call 0x404660; mov esi, eax
                         eax = esi;
                     }
@@ -2441,7 +2441,7 @@ export class CApp {
         return PostMessageA(G.data_477998, 0x10, 0, 0);     // 0x41c90f..0x41c915: ret (eax = PostMessageA result)
     }
 
-    // Port of sub_41c951 — PseudoC-result/sub_41c951.c; ghidra fcn.0041c951.c; disasm 0x41c951
+    // Original: sub_41c951 at 0x41c951
     // thiscall (ecx = app, s0 = hWnd, s1, s2), ret 0xc. Forwards (s1, s2) to the join screen (+0x34) sub_418500; on
     // result 1 tears the screens down (sub_419d00(0)) and creates the CStartNetScreen at +0x38; on failure posts
     // WM_CLOSE to s0. Returns eax as left by the last call.
@@ -2467,7 +2467,7 @@ export class CApp {
         return PostMessageA(hwnd, 0x10, 0, 0);                // 0x41c9b7..0x41c9ba: ret 0xc (eax = PostMessageA result)
     }
 
-    // Port of sub_41c9c3 — PseudoC-result/sub_41c9c3.c; ghidra fcn.0041c9c3.c; disasm 0x41c9c3
+    // Original: sub_41c9c3 at 0x41c9c3
     // thiscall (ecx = app), plain ret. Join by address: if the +0x80 host string is set, drop everything up to and
     // including its first '/', create the client comm object at +0xe0 and connect to (+0x80, +0xd0); on connect
     // failure, or when the retry counter +0xdc exceeds 3, show a CInfoWindow. Returns eax as left on each path
@@ -2566,7 +2566,7 @@ export class CApp {
                 esi = crtOperatorNew(0x6c4);                    // 0x41cc1a..0x41cc27: push 0x6c4; call 0x46a378; add esp, 4; mov esi, eax
                 eax = esi;
                 if (esi) {                                  // 0x41cc29..0x41cc2b: test esi, esi; je 0x41cc47
-                    zeroInit(esi, 'CInfoWindow');           // decision X2: new memory is zero-filled (ctor sub_447a41)
+                    zeroInit(esi, 'CInfoWindow');           // new memory is zero-filled (ctor sub_447a41)
                     // 0x41cc2d..0x41cc38: push 1; push 0x15; push 9; mov ecx, 0x4a0cc0; call 0x467000 (pops 2 slots)
                     const str = G.data_4a0cc0.getString(9, 0x15);
                     // 0x41cc3d..0x41cc45: push eax; mov ecx, esi; call 0x447a41 (2nd slot = the leftover push 1 @0x41cc2d); mov esi, eax
@@ -2604,7 +2604,7 @@ export class CApp {
         esi = crtOperatorNew(0x6c4);                            // 0x41cb71..0x41cb7e: push 0x6c4; call 0x46a378; add esp, 4; mov esi, eax
         eax = esi;
         if (esi) {                                          // 0x41cb80..0x41cb82: test esi, esi; je 0x41cb9e
-            zeroInit(esi, 'CInfoWindow');                   // decision X2: new memory is zero-filled (ctor sub_447a41)
+            zeroInit(esi, 'CInfoWindow');                   // new memory is zero-filled (ctor sub_447a41)
             // 0x41cb84..0x41cb8f: push 1; push 0x18; push 9; mov ecx, 0x4a0cc0; call 0x467000 (pops 2 slots)
             const str = G.data_4a0cc0.getString(9, 0x18);
             // 0x41cb94..0x41cb9c: push eax; mov ecx, esi; call 0x447a41 (2nd slot = the leftover push 1 @0x41cb84); mov esi, eax
@@ -2627,7 +2627,7 @@ export class CApp {
         return eax;                                         // 0x41cbbd..0x41cbc3: ret
     }
 
-    // Port of sub_41cd36 — PseudoC-result/sub_41cd36.c; ghidra fcn.0041cd36.c; disasm 0x41cd36
+    // Original: sub_41cd36 at 0x41cd36
     // thiscall (ecx = app, s0 = host address (char*) or 0), ret 4. Called from sub_419f10 @0x41a285.
     // Creates the CCListCommunication at +0x64 if missing. s0 == 0 (+0xd87c = 1, host): client comm object at +0xe0
     // configured from CAppConfig, started, then the new-game screen at +0x30. s0 != 0 (+0xd87c = 0, join): join screen
@@ -2780,7 +2780,7 @@ export class CApp {
         return 0;                                           // 0x41d105..0x41d10c: xor eax, eax; ret 4
     }
 
-    // Port of sub_41d170 — PseudoC-result/sub_41d170.c; ghidra fcn.0041d170.c; disasm 0x41d170
+    // Original: sub_41d170 at 0x41d170
     // thiscall (this = app, s0 = hWnd, s1/s2 = message words passed on to the licence screen), ret 0xc.
     /** Forwards a click to the licence screen; on accept opens the start-net screen. */
     handleLicenceScreenClick(hwnd: any, x: any, y: any): any {
@@ -2823,7 +2823,7 @@ export class CApp {
         return PostMessageA(hwnd, 0x10, 0, 0);                     // 0x41d245..0x41d24a: ret 0xc (eax = PostMessageA result)
     }
 
-    // Port of sub_41d255 — PseudoC-result/sub_41d255.c; ghidra fcn.0041d255.c; disasm 0x41d255
+    // Original: sub_41d255 at 0x41d255
     // thiscall (this = app, s0 = mode, read as `movsx eax, word [ebp+8]`), ret 4.
     // Mode 1: (re)load every slot from the name table 0x478700; mode 2: release every slot; any other mode: load
     // from the name table 0x477a1c (slots whose name pointer is 0 are released instead).
@@ -2904,7 +2904,7 @@ export class CApp {
         return;                                                  // 0x41d383..0x41d389: ret 4 — eax not set by a final store: original returns stale eax
     }
 
-    // Port of sub_41d3e0 — PseudoC-result/sub_41d3e0.c; ghidra fcn.0041d3e0.c; disasm 0x41d3e0
+    // Original: sub_41d3e0 at 0x41d3e0
     // thiscall (this = app, s0 = mode, s1 = char* message text, s2 = passed on to CGameScreen sub_40ffd0), ret 0xc.
     // Modes 2/3 open the info window at +0xd884 (if none is open) and fill up to 10 lines from s1.
     /** Opens an info window for kinds 2/3 and appends the message to the game screen log. */
@@ -2923,7 +2923,7 @@ export class CApp {
             this.gameEndMessage[1] = 0;                         // 0x41d44d: mov byte [ecx+0xd88d], 0
             let ebx: any = new CInfoWindow();                         // 0x41d454..0x41d461: push 0x6c4; call 0x46a378 (operator new); mov ebx, eax
             const str = G.data_4a0cc0.getString(9, 0x25);
-            // 0x41d477..0x41d47a: push eax; mov ecx, ebx; call 0x447a41 — stack sharing (§7a): the `push 1` @0x41d467
+            // 0x41d477..0x41d47a: push eax; mov ecx, ebx; call 0x447a41 — stack sharing: the `push 1` @0x41d467
             // left by sub_467000 is the second argument of sub_447a41
             ebx = ebx.initInfoWindow(str, 1);                   // 0x41d47f: mov ebx, eax
             this.infoWindow = ebx;                          // 0x41d481..0x41d487: mov ecx, [ebp-0x110]; mov [ecx+0xd884], ebx
@@ -2945,7 +2945,7 @@ export class CApp {
                         for (;;) {
                             var_10c[0] = 0;                      // 0x41d55b: mov byte [ebp-0x10c], 0
                             // 0x41d562..0x41d564: mov ecx, ebx; add ecx, esi (char* s1 + ebx)
-                            // s1 is an image VA (e.g. a sub_467000 string) or a byte view (a caller's buffer): cadd (§12b).
+                            // s1 is an image VA (e.g. a sub_467000 string) or a byte view (a caller's buffer): cadd.
                             const src = cadd(text, ebx);
                             // 0x41d566..0x41d56e: push ecx; lea ecx, [ebp-0x10c]; push ecx; call 0x419210
                             const n = copyTextLineAlt(var_10c, src);
@@ -2989,7 +2989,7 @@ export class CApp {
         return eax;                                              // 0x41d543..0x41d549: ret 0xc
     }
 
-    // Port of sub_41d5c0 — PseudoC-result/sub_41d5c0.c; ghidra fcn.0041d5c0.c; disasm 0x41d5c0
+    // Original: sub_41d5c0 at 0x41d5c0
     // thiscall (this = app, s0 = hWnd, s1/s2 = message words passed on to the new-game screen +0x30), ret 0xc.
     /** Forwards a click to the new-game screen; starts the net game or goes back. */
     handleNewGameScreenClick(hwnd: any, x: any, y: any): any {
@@ -3026,7 +3026,7 @@ export class CApp {
         return PostMessageA(G.data_477998, 0x10, 0, 0);          // 0x41d664..0x41d667: ret 0xc
     }
 
-    // Port of sub_41d670 — PseudoC-result/sub_41d670.c; ghidra fcn.0041d670.c; disasm 0x41d670
+    // Original: sub_41d670 at 0x41d670
     // thiscall (this = app, s0 = sound slot index, s1 = passed to CSoundSlot::sub_408780), ret 8.
     // Plays slot s0 (index >= 0xcd → 0); if that fails, restores the slots one by one until one succeeds.
     /** Plays a sound slot; if that fails, restores slots until one succeeds. */
@@ -3069,7 +3069,7 @@ export class CApp {
         return eax;                                              // 0x41d6f1..0x41d6f7: ret 8
     }
 
-    // Port of sub_41d700 — PseudoC-result/sub_41d700.c; ghidra fcn.0041d700.c; disasm 0x41d700
+    // Original: sub_41d700 at 0x41d700
     // thiscall (this = app), plain ret. Drains the packets of the comm object at +0xe0 (its vt+0x20 "get next")
     // and dispatches them on sub_443fd0(packet) through the jump table 0x478e98.
     /** Drains received packets from the comm object and dispatches them by packet type. */
@@ -3079,7 +3079,7 @@ export class CApp {
         const var_120 = new Uint8Array(0x68);                    // [ebp-0x120..ebp-0xb9]: string out-param of sub_443946 (frame layout)
         const var_b8 = new Uint8Array(0x96);                     // [ebp-0xb8..ebp-0x23]: sprintf buffer (frame layout)
         // [ebp-0x22..ebp-0x1d]: the sscanf "%d %d" targets of sub_443230 — `lea ecx,[ebp-0x20]` and `lea ecx,[ebp-0x22]`
-        // overlap (each %d stores a dword, the first one into -0x22..-0x1f). Kept as one raw 6-byte stack area (§12b/§12c)
+        // overlap (each %d stores a dword, the first one into -0x22..-0x1f). Kept as one raw 6-byte stack area
         // with dword refs at offsets 0 and 2, so the overlapping stores land exactly as in the original.
         // UNVERIFIED: the stack bytes are uninitialised in the original (stale if sscanf assigns fewer than 2); zero here.
         const var_22 = new Uint8Array(6);
@@ -3179,7 +3179,7 @@ export class CApp {
         return eax;                                              // 0x41d7b4..0x41d7ba: ret
     }
 
-    // Port of sub_41e140 — PseudoC-result/sub_41e140.c; ghidra fcn.0041e140.c; disasm 0x41e140
+    // Original: sub_41e140 at 0x41e140
     // fastcall (ecx = app); returns 0 ok, 1/2/3/5/6 error codes. Plain ret.
     /** Creates the CWorld and players for a hosted or joined game; returns 0 or an error code. */
     createNetworkGameWorld(): any {
@@ -3326,7 +3326,7 @@ export class CApp {
         return 0;                                           // 0x41e3cc: jmp 0x41e49e; 0x41e49e: xor eax, eax
     }
 
-    // Port of sub_41e590 — PseudoC-result/sub_41e590.c; ghidra fcn.0041e590.c; disasm 0x41e590
+    // Original: sub_41e590 at 0x41e590
     // thiscall (ecx = app, s0 = hWnd, s1/s2 = forwarded to sub_464e46), ret 0xc. Called from sub_41adb0 @0x41b823.
     /** Forwards a click to the scenario screen; loads the chosen episode or returns to the menu. */
     handleScenarioScreenClick(hwnd: any, x: any, y: any): any {
@@ -3408,7 +3408,7 @@ export class CApp {
         return eax;                                         // 0x41e5bf: jmp 0x41e6cc; ret 0xc (eax = sub_464e46 result)
     }
 
-    // Port of sub_41e790 — PseudoC-result/sub_41e790.c; ghidra fcn.0041e790.c; disasm 0x41e790
+    // Original: sub_41e790 at 0x41e790
     // thiscall (ecx = app, s0 = hWnd, s1/s2 = forwarded to sub_433705), ret 0xc. Called from sub_41adb0 @0x41b880.
     /** Forwards a click to preferences; on exit applies volumes and returns to the main menu. */
     handlePreferencesScreenClick(hwnd: any, x: any, y: any): any {
@@ -3448,7 +3448,7 @@ export class CApp {
         return eax;                                         // 0x41e88b..0x41e890: ret 0xc
     }
 
-    // Port of sub_41e893 — PseudoC-result/sub_41e893.c; ghidra fcn.0041e893.c; disasm 0x41e893
+    // Original: sub_41e893 at 0x41e893
     // fastcall (ecx = app); called from sub_41adb0 @0x41b163. Plain ret.
     /** Polls the start-net screen: joins, hosts or returns to the main menu. */
     pollStartNetScreen(): any {
@@ -3494,7 +3494,7 @@ export class CApp {
         return eax;                                         // 0x41e8b7: jmp 0x41e8c6; ret (eax = sub_434720 result)
     }
 
-    // Port of sub_41e970 — PseudoC-result/sub_41e970.c; ghidra fcn.0041e970.c; disasm 0x41e970
+    // Original: sub_41e970 at 0x41e970
     // thiscall (ecx = app, s0 = cursor index 0..3), ret 4. Returns SetCursor's result.
     /** Records the cursor index (+0x20) and sets cursor 0..3 (arrow/goto/attack/protect). */
     setCursor(cursorIndex: any): any {
@@ -3515,7 +3515,7 @@ export class CApp {
         }
     }
 
-    // Port of sub_41e9c0 — PseudoC-result/sub_41e9c0.c; ghidra fcn.0041e9c0.c; disasm 0x41e9c0
+    // Original: sub_41e9c0 at 0x41e9c0
     // thiscall (ecx = app, s0 = volume level), ret 4: apply s0 to every CSoundSlot of the array at +0xe8
     // (stride 0x108) by a pointer loop ending at this+0xd450 (CApp.md §5 +0xe8).
     /** Applies a volume level to every sound slot. */
@@ -3530,7 +3530,7 @@ export class CApp {
         return;                                             // eax not set: original returns caller's stale eax
     }
 
-    // Port of sub_41ea00 — PseudoC-result/sub_41ea00.c; ghidra fcn.0041ea00.c; disasm 0x41ea00
+    // Original: sub_41ea00 at 0x41ea00
     // thiscall (ecx = app, s0 = new info window, s1 = mode), ret 8. Returns s1.
     /** Deletes the current info window and stores the new one and its mode; returns mode. */
     replaceInfoWindow(infoWindow: any, mode: any): any {
@@ -3548,7 +3548,7 @@ export class CApp {
         return mode;                                          // eax = [ebp+0xc]; ret 8
     }
 
-    // Port of sub_41ea50 — PseudoC-result/sub_41ea50.c; ghidra fcn.0041ea50.c; disasm 0x41ea50
+    // Original: sub_41ea50 at 0x41ea50
     // fastcall (ecx = app): Flip the primary surface, restoring it on DDERR_SURFACELOST and retrying while
     // DDERR_WASSTILLDRAWING. Plain ret.
     /** Flips the primary surface, restoring on surface loss and retrying while still drawing. */
@@ -3577,7 +3577,7 @@ export class CApp {
         }
     }
 
-    // Port of sub_41eaa0 — PseudoC-result/sub_41eaa0.c; ghidra fcn.0041eaa0.c; disasm 0x41eaa0
+    // Original: sub_41eaa0 at 0x41eaa0
     // thiscall (ecx = app, s0 = sound slot index), ret 4.
     /** Stops a sound slot and rewinds it to position 0. */
     stopSound(slotIndex: any): any {
@@ -3596,14 +3596,14 @@ export class CApp {
         return;                                             // eax not set: original returns caller's stale eax
     }
 
-    // Port of sub_43dd70 — PseudoC-result/sub_43dd70.c; ghidra fcn.0043dd70.c; disasm 0x43dd70
+    // Original: sub_43dd70 at 0x43dd70
     // fastcall (ecx = app): getter of +0xe890. Plain ret.
     /** Returns the game-won flag (+0xe890). */
     isGameWon(): any {
         return this.hasWon;                          // 0x43dd77..0x43dd7a: mov eax, [ebp-4]; mov eax, [eax+0xe890]
     }
 
-    // Port of sub_43ddd0 — PseudoC-result/sub_43ddd0.c; ghidra fcn.0043ddd0.c; disasm 0x43ddd0
+    // Original: sub_43ddd0 at 0x43ddd0
     // fastcall (ecx = app): getter of &this->+0xd88c (char buffer; the array object itself is the pointer to its
     // first byte). Plain ret.
     /** Returns the game-end message text buffer (+0xd88c). */
@@ -3611,28 +3611,28 @@ export class CApp {
         return this.gameEndMessage;                          // 0x43ddd7..0x43ddda: mov eax, [ebp-4]; add eax, 0xd88c
     }
 
-    // Port of sub_419100 — PseudoC-result/sub_419100.c; ghidra fcn.00419100.c; disasm 0x419100
+    // Original: sub_419100 at 0x419100
     // thiscall (this), ret (0x419112). Returns &this+0x10834 (embedded CAppSub10834).
     /** Returns the embedded network message-history list at +0x10834 (CAppSub10834). */
     getMessageHistory(): any {
         return this.messageHistory;          // 0x41910a: add eax, 0x10834
     }
 
-    // Port of sub_419120 — PseudoC-result/sub_419120.c; ghidra fcn.00419120.c; disasm 0x419120
+    // Original: sub_419120 at 0x419120
     // thiscall (this), ret (0x419130). Returns &this+0x68 (embedded CAppSub68).
     /** Returns the embedded sorted peer/announcement record list at +0x68 (CAppSub68). */
     getPeerList(): any {
         return this.peerList;             // 0x41912a: add eax, 0x68
     }
 
-    // Port of sub_419160 — PseudoC-result/sub_419160.c; ghidra fcn.00419160.c; disasm 0x419160
+    // Original: sub_419160 at 0x419160
     // thiscall (this), ret (0x419170). Returns +0x64 (CCListCommunication*).
     /** Returns the CCListCommunication object stored at +0x64. */
     getListCommunication(): any {
         return this.listCommunication;             // 0x41916a: mov eax, [eax+0x64]
     }
 
-    // Port of sub_419a92 — PseudoC-result/sub_419a92.c; ghidra fcn.00419a92.c; disasm 0x419a92
+    // Original: sub_419a92 at 0x419a92
     // thiscall (this), plain ret (0x419bf9). Per-tick update of the menu screens and the comm keep-alive / 5-second work.
     /** Per-tick update of menu screens, server announce/keep-alive and the 5-second housekeeping. */
     tickMenusAndNetwork(): any {
@@ -3700,7 +3700,7 @@ export class CApp {
         return eax;                                         // eax = 0 (+0x38 NULL)
     }
 
-    // Port of sub_41c916 — PseudoC-result/sub_41c916.c; ghidra fcn.0041c916.c; disasm 0x41c916
+    // Original: sub_41c916 at 0x41c916
     // thiscall (ecx = app), plain ret. Returns 0 when the word flag 0x476970 is set; otherwise +0xd8 if +0xd4 is set,
     // else 1 when the configured host string (CAppConfig +0x3c0) is non-empty.
     /** Returns nonzero when a server comm should be used (joined flag or configured host string). */
@@ -3718,7 +3718,7 @@ export class CApp {
         return 0;                                           // 0x41c94d..0x41c950: xor eax, eax; ret
     }
 
-    // Port of sub_41d8f0 — PseudoC-result/sub_41d8f0.c; ghidra fcn.0041d8f0.c; disasm 0x41d8f0
+    // Original: sub_41d8f0 at 0x41d8f0
     // thiscall (this = app), plain ret. Drains the packets of the CCListCommunication at +0x64 (sub_440fe0
     // "get next") and dispatches them on the packet type sub_41f040(packet); finally calls sub_419a92(this).
     /** Drains list-comm packets, dispatching each by type to screens, lists and info windows. */
@@ -3758,7 +3758,7 @@ export class CApp {
         };
 
         // new CInfoWindow(sub_467000(9, strId), 1) — push 1; push strId; push 9; mov ecx, 0x4a0cc0; call 0x467000;
-        // push eax; mov ecx, esi; call 0x447a41. Stack sharing (§7a): the `push 1` left by sub_467000 (ret 8) is the
+        // push eax; mov ecx, esi; call 0x447a41. Stack sharing: the `push 1` left by sub_467000 (ret 8) is the
         // second argument of sub_447a41.
         const newInfoWindow = (strId: any) => {
             let esi: any = new CInfoWindow();                         // push 0x6c4; call 0x46a378 (operator new); mov esi, eax
@@ -3963,7 +3963,7 @@ export class CApp {
         return this.tickMenusAndNetwork();                                  // 0x41d918..0x41d91e: ret (eax = sub_419a92 result)
     }
 
-    // Port of sub_41e080 — PseudoC-result/sub_41e080.c; ghidra fcn.0041e080.c; disasm 0x41e080
+    // Original: sub_41e080 at 0x41e080
     // fastcall (ecx = app); called only from sub_419290 @0x4192a2. Plain ret.
     /** Restores the primary surface and asks the active screens and info window to restore theirs. */
     restoreSurfaces(): any {
@@ -4024,7 +4024,7 @@ export class CApp {
         return esi;                                         // 0x41e137: mov eax, esi; ret
     }
 
-    // Port of sub_41ef30 — PseudoC-result/sub_41ef30.c; ghidra fcn.0041ef30.c; disasm 0x41ef30
+    // Original: sub_41ef30 at 0x41ef30
     // fastcall (ecx = app). Plain ret; returns sub_41ee70's eax.
     /** Returns the packet queue's server-reply flag (set by a 0x79 reply). */
     hasServerReply(): any {
@@ -4032,35 +4032,35 @@ export class CApp {
         return this.packetQueue.isConnected();
     }
 
-    // Port of sub_426a50 — PseudoC-result/sub_426a50.c; ghidra fcn.00426a50.c; disasm 0x426a50
+    // Original: sub_426a50 at 0x426a50
     // fastcall (ecx = app): getter of &this->+0x107d8 (embedded CAppSub107d8). Plain ret.
     /** Returns the embedded pending-packet queue at +0x107d8 (CAppSub107d8). */
     getPacketQueue(): any {
         return this.packetQueue;                         // 0x426a57..0x426a5a: mov eax, [ebp-4]; add eax, 0x107d8
     }
 
-    // Port of sub_436c30 — PseudoC-result/sub_436c30.c; ghidra fcn.00436c30.c; disasm 0x436c30
+    // Original: sub_436c30 at 0x436c30
     // fastcall (ecx = app): getter of &this->+0x10810 (embedded CAppSub10810). Plain ret.
     /** Returns the embedded sorted session record list at +0x10810 (CAppSub10810). */
     getSessionList(): any {
         return this.sessionList;                         // 0x436c37..0x436c3a: mov eax, [ebp-4]; add eax, 0x10810
     }
 
-    // Port of sub_43e540 — PseudoC-result/sub_43e540.c; ghidra fcn.0043e540.c; disasm 0x43e540
+    // Original: sub_43e540 at 0x43e540
     // fastcall (ecx = app): getter of +0x48. Plain ret.
     /** Returns the flag at +0x48 that is set while the in-game screen is running. */
     isGameScreenActive(): any {
         return this.isInGame;                            // 0x43e547..0x43e54a: mov eax, [ebp-4]; mov eax, [eax+0x48]
     }
 
-    // Port of sub_43e560 — PseudoC-result/sub_43e560.c; ghidra fcn.0043e560.c; disasm 0x43e560
+    // Original: sub_43e560 at 0x43e560
     // fastcall (ecx = app): getter of +0xc (WM_ACTIVATEAPP wParam). Plain ret.
     /** Returns the last WM_ACTIVATEAPP wParam stored at +0xc. */
     isAppActive(): any {
         return this.isActive;                             // 0x43e567..0x43e56a: mov eax, [ebp-4]; mov eax, [eax+0xc]
     }
 
-    // Port of sub_468dc0 — PseudoC-result/sub_468dc0.c; ghidra fcn.00468dc0.c; disasm 0x468dc0
+    // Original: sub_468dc0 at 0x468dc0
     // fastcall (ecx = app): getter of +0xe4 (IDirectSound). Plain ret.
     /** Returns the IDirectSound interface stored at +0xe4. */
     getDirectSound(): any {

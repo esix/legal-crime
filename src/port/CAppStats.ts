@@ -1,6 +1,5 @@
 // CAppStats — embedded struct at CApp+0xe8b8, size 0x1f18, no vtable (CApp.md §5).
 // Per-player history graphs: player names, player pointers and three int32[20][31] sample tables.
-// Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { G } from "../runtime/globals.js";
 import { initLayout } from "../runtime/layouts.js";
@@ -16,7 +15,7 @@ export class CAppStats {
     constructor() { initLayout(this, new.target); }
 
 
-    // Port of sub_43ddf0 — PseudoC-result/sub_43ddf0.c; ghidra fcn.0043ddf0.c; disasm 0x43ddf0
+    // Original: sub_43ddf0 at 0x43ddf0
     // __thiscall (ecx = this), 1 stack slot (ret 4). Returns dword [this + 4*k + 0x1f04] (no bound check).
     // The dword sequence at +0x1f04 is field_0x1f04, field_0x1f08, field_0x1f0c, field_0x1f10, field_0x1f14
     // (CApp.md §5.1). All callers (sub_43ccd0 @0x43d2c6, 0x43d4ff, 0x43d5fb, 0x43d6c5, 0x43d6d7, 0x43d98c,
@@ -38,7 +37,7 @@ export class CAppStats {
       }
     }
 
-    // Port of sub_43de10 — PseudoC-result/sub_43de10.c; ghidra fcn.0043de10.c; disasm 0x43de10
+    // Original: sub_43de10 at 0x43de10
     // __thiscall (ecx = this), 2 stack slots (ret 8): s0 = row i, s1 = column j. Returns +0xba4[i][j].
     /** Returns the recorded net-income sample for a player at a history column. */
     getIncomeSample(playerIndex: any, sampleIndex: any): any {
@@ -46,7 +45,7 @@ export class CAppStats {
       return this.incomeHistory[playerIndex][sampleIndex];  // 0x43de26: mov eax, [eax + ecx + 0xba4]
     }
 
-    // Port of sub_43de40 — PseudoC-result/sub_43de40.c; ghidra fcn.0043de40.c; disasm 0x43de40
+    // Original: sub_43de40 at 0x43de40
     // __thiscall (ecx = this), 2 stack slots (ret 8): s0 = row i, s1 = column j. Returns +0x1f4[i][j].
     /** Returns the recorded cash sample for a player at a history column. */
     getCashSample(playerIndex: any, sampleIndex: any): any {
@@ -54,7 +53,7 @@ export class CAppStats {
       return this.cashHistory[playerIndex][sampleIndex];  // 0x43de56: mov eax, [eax + ecx + 0x1f4]
     }
 
-    // Port of sub_43de70 — PseudoC-result/sub_43de70.c; ghidra fcn.0043de70.c; disasm 0x43de70
+    // Original: sub_43de70 at 0x43de70
     // __thiscall (ecx = this), 2 stack slots (ret 8): s0 = row i, s1 = column j. Returns +0x1554[i][j].
     /** Returns the recorded unit-count sample for a player at a history column. */
     getUnitCountSample(playerIndex: any, sampleIndex: any): any {
@@ -62,7 +61,7 @@ export class CAppStats {
       return this.unitCountHistory[playerIndex][sampleIndex]; // 0x43de86: mov eax, [eax + ecx + 0x1554]
     }
 
-    // Port of sub_43dea0 — PseudoC-result/sub_43dea0.c; ghidra fcn.0043dea0.c; disasm 0x43dea0
+    // Original: sub_43dea0 at 0x43dea0
     // __thiscall (ecx = this), 1 stack slot (ret 4). Returns this + 0x15*i = &name[i] (char[0x15] row).
     /** Returns the stored name buffer of a tracked player. */
     getPlayerName(playerIndex: any): any {
@@ -70,7 +69,7 @@ export class CAppStats {
       return this.playerNames[playerIndex];
     }
 
-    // Port of sub_460b20 — PseudoC-result/sub_460b20.c; ghidra fcn.00460b20.c; disasm 0x460b20
+    // Original: sub_460b20 at 0x460b20
     // Ctor. __fastcall (ecx = this), plain ret. Returns this.
     /** Constructor: resets all history tables; returns this. */
     initStats(): any {
@@ -78,7 +77,7 @@ export class CAppStats {
       return this;                          // 0x460b2f: mov eax, [ebp-4]
     }
 
-    // Port of sub_460b36 — PseudoC-result/sub_460b36.c; ghidra fcn.00460b36.c; disasm 0x460b36
+    // Original: sub_460b36 at 0x460b36
     // Reset. __fastcall (ecx = this), plain ret. eax at return = the GetTickCount value (0x460b76).
     /** Clears all sample tables, players and names, resets counters and the sample timer. */
     resetStats(): any {
@@ -117,7 +116,7 @@ export class CAppStats {
       return tick;                          // 0x460b87: ret (eax = GetTickCount result)
     }
 
-    // Port of sub_460be4 — PseudoC-result/sub_460be4.c; ghidra fcn.00460be4.c; disasm 0x460be4
+    // Original: sub_460be4 at 0x460be4
     // Update. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = world (CWorld). _abi.json returns "none".
     /** Registers players once, then every 30 s samples cash, income and units, compacting when full. */
     recordSamples(world: any): any {
@@ -230,7 +229,7 @@ export class CAppStats {
           let var_48: any = 0;                   // 0x460ed0: mov dword [ebp-0x48], 0
           // 0x460ed7..0x460ee0: push 0; push 4; push 1; mov ecx, [ebp+8]; call sub_43aef0 (ret 4 pops only the 1)
           const esi = world.getCategoryList(0x1); // 0x460ee5: mov esi, eax
-          // 0x460ee7..0x460eeb: mov ecx, esi; call [vt+0] — stack-sharing (§7a): its args are the 4 and 0
+          // 0x460ee7..0x460eeb: mov ecx, esi; call [vt+0] — stack-sharing: its args are the 4 and 0
           // pushed at 0x460ed9 / 0x460ed7 before the sub_43aef0 call
           let ebx: any = esi.seek(0x4, 0x0);
           // 0x460eed..0x460ef1: mov ebx, eax; test ebx, ebx; jne 0x460ff6
@@ -297,7 +296,7 @@ export class CAppStats {
       return; // eax not set: original returns caller's stale eax (0x460d5e..0x460d64: ret 4)
     }
 
-    // Port of sub_43dec0 — PseudoC-result/sub_43dec0.c; ghidra fcn.0043dec0.c; disasm 0x43dec0
+    // Original: sub_43dec0 at 0x43dec0
     // __thiscall (ecx = this), 1 stack slot (ret 4). Returns the player pointer +0x1a4[i].
     /** Returns the player pointer at slot index of the +0x1a4 array. */
     getPlayer(index: any): any {

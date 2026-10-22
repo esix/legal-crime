@@ -7,7 +7,7 @@ import { crtOperatorDelete } from "./crt.js";
 
 // vtable 0x47cf20
 export class CRefItem_47cf20 extends CRefItem {
-    // Port of sub_420ae0 — PseudoC-result/sub_420ae0.c; ghidra (absent); disasm 0x420ae0
+    // Original: sub_420ae0 at 0x420ae0
     // Deleting dtor (vtable 0x47cf20 slot +0). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flags.
     destroy(flags: any): any {
             setClass(this, CRefItem_47cf20);        // 0x420aea: mov dword [ebx], 0x47cf20
@@ -18,7 +18,7 @@ export class CRefItem_47cf20 extends CRefItem {
         return this;                        // 0x420b06: mov eax, ebx
     }
 
-    // Port of sub_420ab0 — PseudoC-result/sub_420ab0.c; ghidra fcn.00420ab0.c; disasm 0x420ab0
+    // Original: sub_420ab0 at 0x420ab0
     // Ctor. __thiscall (ecx = this), no stack slots (plain ret).
     /** Constructor (CRefItem_47cf20). */
     initRefItem47cf20(): any {

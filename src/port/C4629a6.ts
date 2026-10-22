@@ -1,7 +1,6 @@
 // C4629a6 "CMoneyWin" — no vtable, no base, size 0xbc (UIObjectsSmall.md §1).
 // Money-transfer window: loads Pics\MoneyWin.bmp, holds a CTextWidget2 amount slider at +0xc and a CList of
 // recipient entries (CRefItem_491358) at +0xac.
-// Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
@@ -20,7 +19,7 @@ export class C4629a6 {
     constructor() { initLayout(this, new.target); }
 
 
-    // Port of sub_4629a6 — PseudoC-result/sub_4629a6.c; ghidra fcn.004629a6.c; disasm 0x4629a6
+    // Original: sub_4629a6 at 0x4629a6
     // ctor. __thiscall (ecx = this, spilled [ebp-0x10] @0x4629af), one stack slot s0 = CWorld* (ret 4 @0x462b0f/0x462b2b).
     // Returns this.
     /** Constructor: sets up the amount slider and the recipient list from other players; returns this. */
@@ -76,7 +75,7 @@ export class C4629a6 {
       return this;                                      // 0x462b22: mov eax, [ebp-0x10]
     }
 
-    // Port of sub_462b30 — PseudoC-result/sub_462b30.c; ghidra fcn.00462b30.c; disasm 0x462b30
+    // Original: sub_462b30 at 0x462b30
     // Cleanup (non-virtual dtor). __thiscall (ecx = this), plain ret (0x462b5d). Returns sub_406a34's eax.
     /** Releases the surface, destroys the recipient list and the amount slider. */
     destroyMoneyWin(): any {
@@ -89,7 +88,7 @@ export class C4629a6 {
       return this.amountSlider.destructSlider();                   // 0x462b53..0x462b56: lea ecx, [ebx+0xc]; call sub_406a34 (CTextWidget2 dtor)
     }
 
-    // Port of sub_462b60 — PseudoC-result/sub_462b60.c; ghidra fcn.00462b60.c; disasm 0x462b60
+    // Original: sub_462b60 at 0x462b60
     // __thiscall (ecx = this, spilled [ebp-0x4] @0x462b64), one stack slot s0 that is never read (ret 4 @0x462b83).
     // Returns 1 if sub_462b86 succeeded, else 0.
     /** Prepares the window by loading its bitmap; returns 1 on success, 0 on failure. */
@@ -100,7 +99,7 @@ export class C4629a6 {
       return ult(eax, 1) ? 0 : 1;
     }
 
-    // Port of sub_462b86 — PseudoC-result/sub_462b86.c; ghidra fcn.00462b86.c; disasm 0x462b86
+    // Original: sub_462b86 at 0x462b86
     // Load surface. __thiscall (ecx = this), plain ret (0x462bd7/0x462c12). Loads Pics\MoneyWin.bmp into +0x0, sets its
     // colour key from pixel (0x16f, 0x138) and hands it to the slider (sub_406f74). Returns 1, or 0 on failure.
     /** Loads Pics\MoneyWin.bmp, sets its colour key and gives it to the slider; returns 1 or 0. */
@@ -128,7 +127,7 @@ export class C4629a6 {
       return 1;                                           // 0x462c09: mov eax, 0x1
     }
 
-    // Port of sub_462c13 — PseudoC-result/sub_462c13.c; ghidra fcn.00462c13.c; disasm 0x462c13
+    // Original: sub_462c13 at 0x462c13
     // Draw. __thiscall (ecx = this, held in edi @0x462c1c), plain ret (0x462fba).
     // Blits the window, the hovered button, the slider and up to 3 columns of recipient check boxes, then draws the
     // recipient names and the formatted amount through the surface DC.
@@ -136,7 +135,7 @@ export class C4629a6 {
     drawWindow(): any {
       const esi = G.data_477994.getBackBuffer();              // 0x462c1e..0x462c29: ecx = [0x477994]; call sub_41ab62; mov esi, eax
       // [ebp-0x60] RECT: +0x0 [ebp-0x60], +0x4 [ebp-0x5c], +0x8 [ebp-0x58], +0xc [ebp-0x54]
-      const var_60 = zeroInit({}, 'W32_RECT');            // stack-local SDK struct (§12d)
+      const var_60 = zeroInit({}, 'W32_RECT');            // stack-local SDK struct
       var_60.field_0x0 = 0;                               // 0x462c2b..0x462c2d: xor ecx, ecx; mov [ebp-0x60], ecx
       var_60.field_0x4 = 0;                               // 0x462c30: mov [ebp-0x5c], ecx
       var_60.field_0x8 = 0x190;                           // 0x462c33: mov dword [ebp-0x58], 0x190
@@ -187,7 +186,7 @@ export class C4629a6 {
       var_60.field_0x8 = 0x151;                           // 0x462d1b: mov dword [ebp-0x58], 0x151
       var_60.field_0xc = 0x145;                           // 0x462d22: mov dword [ebp-0x54], 0x145
       // [ebp-0x50] RECT: +0x0 [ebp-0x50], +0x4 [ebp-0x4c], +0x8 [ebp-0x48], +0xc [ebp-0x44]
-      const var_50 = zeroInit({}, 'W32_RECT');            // stack-local SDK struct (§12d); fully written before use
+      const var_50 = zeroInit({}, 'W32_RECT');            // stack-local SDK struct; fully written before use
       var_50.field_0x0 = 0x12c;                           // 0x462d29: mov [ebp-0x50], edx
       var_50.field_0x4 = 0x12c;                           // 0x462d2c: mov [ebp-0x4c], edx
       var_50.field_0x8 = 0x138;                           // 0x462d2f: mov [ebp-0x48], ecx
@@ -324,7 +323,7 @@ export class C4629a6 {
       return esi.releaseDC(var_40.get());         // 0x462fb4: eax = ReleaseDC result
     }
 
-    // Port of sub_4630a8 — PseudoC-result/sub_4630a8.c; ghidra fcn.004630a8.c; disasm 0x4630a8
+    // Original: sub_4630a8 at 0x4630a8
     // Click. __thiscall (ecx = this, spilled [ebp-0x40] @0x4630b1), two stack slots s0 = x, s1 = y (each read as a word;
     // unsigned 16-bit compares; ret 8). Returns 1 (OK button: sends a transfer command per checked recipient),
     // 2 (Cancel button), else 0 (toggles a recipient check box when one was hit).
@@ -487,7 +486,7 @@ export class C4629a6 {
       return 0;                                           // 0x46340c: jmp 0x4631af → xor eax, eax
     }
 
-    // Port of sub_463426 — PseudoC-result/sub_463426.c; ghidra fcn.00463426.c; disasm 0x463426
+    // Original: sub_463426 at 0x463426
     // __thiscall (ecx = this, spilled [ebp-0x4] @0x46342a), two stack slots s0 = x, s1 = y (each read as movzx word;
     // ret 8 @0x463447). Forwards to the slider (sub_406c00 with flag 1); returns its eax.
     /** Forwards the release to the amount slider (drag with release flag); returns its result. */
@@ -496,7 +495,7 @@ export class C4629a6 {
       return this.amountSlider.dragThumb(lo16u(x), lo16u(y), 1);
     }
 
-    // Port of sub_463450 — PseudoC-result/sub_463450.c; ghidra fcn.00463450.c; disasm 0x463450
+    // Original: sub_463450 at 0x463450
     // Mouse move. __thiscall (ecx = this, held in ebx @0x463459), two stack slots s0 = x, s1 = y (each read as a word;
     // unsigned 16-bit compares; ret 8 @0x4634f0). Updates the hovered button (+0x4: 0 none, 1, 2) and plays sound 9 when
     // a button becomes hovered. Returns eax: the new +0x4 value, or sub_41d670's eax when it was called.
@@ -526,7 +525,7 @@ export class C4629a6 {
       return eax;                                         // 0x4634ea..0x4634f0
     }
 
-    // Port of sub_4634f3 — PseudoC-result/sub_4634f3.c; ghidra fcn.004634f3.c; disasm 0x4634f3
+    // Original: sub_4634f3 at 0x4634f3
     // Restore surfaces. __thiscall (ecx = this, held in ebx @0x4634f8), plain ret (0x463514). Calls Restore on the
     // surface; if it succeeds (0) reloads the bitmap (sub_462b86). Returns the Restore result.
     /** Restores the window surface and reloads its bitmap on success. */

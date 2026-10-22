@@ -1,7 +1,6 @@
 // CCommand_Id30 — vtable 0x483c98, base CCommand 0x483830, size 0x30, factory id 0x1e
 // (ControlsCommands.md §3.15 / §3.1.1). Own fields: +0x28 / +0x2c CPtr timestamps (nested { field_0x0 }, X3).
 // Heap buffer (sub_4289a0): +0x14 int16[1] = object id.
-// Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { div, fromInt32, toFloat32 } from "../runtime/x87.js";
 import { CCommand, CPtr, setClass } from "./classes.ts";
@@ -12,7 +11,7 @@ import { getBaseTimeInterval } from "./free_40f126.js";
 
 // vtable 0x483c98
 export class CCommand_Id30 extends CCommand {
-    // Port of sub_4289e8 — PseudoC-result/sub_4289e8.c; ghidra fcn.004289e8.c (absent); disasm 0x4289e8
+    // Original: sub_4289e8 at 0x4289e8
     // vtable slot +0x2c (Execute); thiscall (this, event), ret 4 (0x428a1e / 0x428b3c / 0x428b60).
     onTimerEvent(eventCode: any): any {
       const var_24 = new CPtr();    // [ebp-0x24] stack CPtr (decision X2 / X3)
@@ -85,9 +84,9 @@ export class CCommand_Id30 extends CCommand {
       return 1;                               // 0x428b31: mov eax, 1
     }
 
-    // Port of sub_428b63 — PseudoC-result/sub_428b63.c; ghidra fcn.00428b63.c (absent); disasm 0x428b63
+    // Original: sub_428b63 at 0x428b63
     // vtable slot +0x80; thiscall (this, float *out), ret 4 (0x428bc5).
-    // *out = (float)((now - +0x28) / (+0x2c - +0x28)) computed on the x87 stack (§12a); returns out.
+    // *out = (float)((now - +0x28) / (+0x2c - +0x28)) computed on the x87 stack; returns out.
     getProgress(outProgress: any): any {
       const var_14 = new CPtr();    // [ebp-0x14] stack CPtr (decision X2 / X3)
       // 0x428b6c..0x428b73: lea eax,[ebp-0x14]; push eax; ecx = [ebx+8] (world); call sub_43c150 (ret 4)
@@ -112,14 +111,14 @@ export class CCommand_Id30 extends CCommand {
       return outProgress;                            // eax = [ebp+8] (0x428bbc) at ret
     }
 
-    // Port of sub_429a10 — PseudoC-result/sub_429a10.c; ghidra fcn.00429a10.c (absent); disasm 0x429a10
+    // Original: sub_429a10 at 0x429a10
     // vtable slot +0x50 (type id). No stack inputs; ecx (arg1) not read (Q1: vtable-slot target takes ecx).
     // Returns al only.
     getFactoryId(): any {
       return 0x1e;                            // 0x429a13: mov al, 0x1e
     }
 
-    // Port of sub_429a20 — PseudoC-result/sub_429a20.c; ghidra fcn.00429a20.c (absent); disasm 0x429a20
+    // Original: sub_429a20 at 0x429a20
     // vtable slot +0x74 (deleting dtor); thiscall (this, flags), ret 4 (0x429a4a).
     destroyCommand(flags: any): any {
       if (this) {                              // 0x429a26..0x429a28: test ebx, ebx; je 0x429a46
@@ -132,7 +131,7 @@ export class CCommand_Id30 extends CCommand {
       return this;                             // 0x429a46: mov eax, ebx
     }
 
-    // Port of sub_4289a0 — PseudoC-result/sub_4289a0.c; ghidra fcn.004289a0.c; disasm 0x4289a0
+    // Original: sub_4289a0 at 0x4289a0
     // ctor: thiscall (this, world, obj), ret 8 (0x4289e5).
     /** Constructor (CCommand_Id30). */
     initCommandId30(world: any, obj: any): any {
@@ -147,7 +146,7 @@ export class CCommand_Id30 extends CCommand {
       return this;                             // 0x4289e1: mov eax, ebx
     }
 
-    // Port of sub_4303a0 — PseudoC-result/sub_4303a0.c; ghidra fcn.004303a0.c; disasm 0x4303a0
+    // Original: sub_4303a0 at 0x4303a0
     // factory default ctor (fastcall, ecx = this), plain ret (0x4303c9).
     /** Default constructor (CCommand_Id30). */
     initCommandId30Default(): any {

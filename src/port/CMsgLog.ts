@@ -20,7 +20,7 @@ export class CMsgLog {
     constructor() { initLayout(this, new.target); }
 
 
-    // Port of sub_43c505 — PseudoC-result/sub_43c505.c; ghidra fcn.0043c505.c; disasm 0x43c505
+    // Original: sub_43c505 at 0x43c505
     // ABI: ecx = this; plain `ret`; returns this (0x43c514: mov eax, [ebp-4]).
     /** Constructs the embedded empty message list; returns this. */
     initMsgLog(): any {
@@ -28,7 +28,7 @@ export class CMsgLog {
       return this;                     // 0x43c514: mov eax, [ebp-4]
     }
 
-    // Port of sub_43c520 — PseudoC-result/sub_43c520.c; ghidra fcn.0043c520.c; disasm 0x43c520
+    // Original: sub_43c520 at 0x43c520
     // ABI: ecx = this; plain `ret`. Removes and deletes every item, then clears the list.
     /** Removes and deletes every message, then resets the list. */
     clearMessages(): any {
@@ -45,7 +45,7 @@ export class CMsgLog {
       return this.messages.destroyList(); // 0x43c558..0x43c55a: mov ecx, esi; call 0x41f2c7 (eax = its result)
     }
 
-    // Port of sub_43c563 — PseudoC-result/sub_43c563.c; ghidra fcn.0043c563.c; disasm 0x43c563
+    // Original: sub_43c563 at 0x43c563
     // ABI: ecx = this; s0 = text (char*); s1 = packed dword (forwarded to the item ctor, which stores its
     // two words at +0x10c/+0x10e); s2 = dword (item +0x110); ret 0xc.
     // Returns 0 (ok / empty text), 1 (allocation failed), 2 (append failed).
@@ -54,7 +54,7 @@ export class CMsgLog {
       if (text === 0) {                 // 0x43c56a: cmp dword [ebp+8], 0; je 0x43c613
         return 0;                       // 0x43c613: xor eax, eax
       }
-      // arg2 is an image VA or a byte view: read through cbyte (§12b)
+      // arg2 is an image VA or a byte view: read through cbyte
       if (cbyte(text, 0) === 0) {       // 0x43c574..0x43c577: mov eax, [ebp+8]; cmp byte [eax], 0; je 0x43c613
         return 0;                       // 0x43c613: xor eax, eax
       }
@@ -83,7 +83,7 @@ export class CMsgLog {
       return 0;                         // 0x43c613: xor eax, eax; 0x43c618: ret 0xc
     }
 
-    // Port of sub_43c688 — PseudoC-result/sub_43c688.c; ghidra fcn.0043c688.c; disasm 0x43c688
+    // Original: sub_43c688 at 0x43c688
     // ABI: ecx = this; s0 = out-param (int32*, a ref per §4); s1 = first flag; ret 0x8.
     // Returns the item's text (sub_43c7b0 = item+8) and writes item+0x110 (sub_43c790) through s0, or 0.
     /** Returns the first/next message text and writes its kind to outKind, or 0 when none. */
@@ -106,7 +106,7 @@ export class CMsgLog {
       return ebx.getMessageText();           // 0x43c6cf..0x43c6d1: mov ecx, ebx; call 0x43c7b0
     }
 
-    // Port of sub_43c6e0 — PseudoC-result/sub_43c6e0.c; ghidra fcn.0043c6e0.c; disasm 0x43c6e0
+    // Original: sub_43c6e0 at 0x43c6e0
     // ABI: ecx = this; plain `ret`. Drops leading items whose tick (sub_43c7d0 = item+0x108) + 0x3a98
     // (15000 ms) is below the current tick (sub_408b87).
     /** Drops leading messages older than 15 seconds. */
@@ -129,7 +129,7 @@ export class CMsgLog {
       return eax;                       // 0x43c734: ret (eax = last sub_41f3c2 result or tick+0x3a98)
     }
 
-    // Port of sub_43c620 — PseudoC-result/sub_43c620.c; ghidra fcn.0043c620.c; disasm 0x43c620
+    // Original: sub_43c620 at 0x43c620
     // ABI: ecx = this; s0 = n ([ebp+8]); ret 0x4. Returns dword +0x10c of item n (sub_43c770), or -1.
     /** Returns the map cell stored with the index-th message, or -1 if none. */
     getMessageCell(index: any): any {

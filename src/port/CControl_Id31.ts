@@ -1,7 +1,7 @@
-// CControl_Id31 — vtable 0x475ff8, size 0x8c, base CControl 0x475ec4 (docs/specs/structs/ControlsCommands.md §2.2).
+// CControl_Id31 — vtable 0x475ff8, size 0x8c, base CControl 0x475ec4.
 // Chunk of <=20 block records {field_0x0, field_0x2, field_0x4} (int16 each) in field_0x10, count in field_0x88 (int16).
 //
-// Pointer representation used in this file (_conventions.md §12b):
+// Pointer representation used in this file:
 //   C `this + 0x10` used as a memory block -> `fieldPtr(arg1, 0x10)`.
 //   C `this + 0x10 + 6*i + k` (scalar out-param: address of int16 member k of element i) -> `ref(arg1.field_0x10[i], 'field_0xk')`.
 // <imports>
@@ -13,7 +13,7 @@ import { memmove } from "./crt.js";
 
 // vtable 0x475ff8
 export class CControl_Id31 extends CControl {
-    // Port of sub_403e10 — PseudoC-result/sub_403e10.c; ghidra fcn.00403e10.c (absent); disasm 0x403e10
+    // Original: sub_403e10 at 0x403e10
     // vtable slot +0x48 (Read). thiscall: ecx = this; s0 = stream (CGameInput*) [ebp+8]; ret 4 (0x403e83).
     // Stream slot +0x10 = read int16 into an int16* (ControlsCommands.md "Stream interfaces"; ret 4).
     // Returns eax of the last stream call (eax is not set after it).
@@ -26,7 +26,7 @@ export class CControl_Id31 extends CControl {
             do {
                 // 0x403e3c..0x403e46: movsx ecx, si; ecx = ecx*6 + edi; [ebp-4] = ecx  -> element i of field_0x10
                 // UNVERIFIED: original reads past the end of field_0x10 here when field_0x88 > 20 (stream-supplied
-                // count, no clamp; element 20 aliases field_0x88 itself, later ones lie past the 0x8c-byte object) (§7b).
+                // count, no clamp; element 20 aliases field_0x88 itself, later ones lie past the 0x8c-byte object).
                 const ecx = this.blockRecords[i16(esi)];
                 stream.readInt16(ref(ecx, 'field_0x0'));        // 0x403e49..0x403e51: push ecx+0x10; call [edx+0x10]
                 stream.readInt16(ref(ecx, 'field_0x2'));        // 0x403e54..0x403e5f: push [ebp-4]+0x12; call [edx+0x10]
@@ -38,10 +38,10 @@ export class CControl_Id31 extends CControl {
         return eax;                                     // 0x403e7d..0x403e83: eax = last stream call's result
     }
 
-    // Port of sub_403e86 — PseudoC-result/sub_403e86.c; ghidra fcn.00403e86.c (absent); disasm 0x403e86
+    // Original: sub_403e86 at 0x403e86
     // vtable slot +0x4c (Write). thiscall: ecx = this; s0 = stream (CGameOutput*) [ebp+8]; ret 4 (0x403ef7).
     // Stream slot +0x0c = write int16 (reads movsx word [ebp+8], sub_405450 @0x405457; ret 4).
-    // The `push dword` reads below are argument-widening reads (decision X1): the callee uses the low 16 bits only,
+    // The `push dword` reads below are argument-widening reads: the callee uses the low 16 bits only,
     // so each is ported as the int16 field it starts at.
     // Returns eax of the last stream call (eax is not set after it).
     writeToStream(stream: any): any {
@@ -52,7 +52,7 @@ export class CControl_Id31 extends CControl {
         if (i16(this.blockRecordCount) > i16(esi)) {
             do {
                 // 0x403eb3..0x403ebb: movsx ecx, si; ecx = ecx*6 + edi  -> element i of field_0x10
-                // UNVERIFIED: original reads past the end of field_0x10 here when field_0x88 > 20 (§7b).
+                // UNVERIFIED: original reads past the end of field_0x10 here when field_0x88 > 20.
                 const ecx = this.blockRecords[i16(esi)];
                 stream.writeInt16(ecx.field_0x0);           // 0x403ebd..0x403ec7: push dword [ecx+0x10]; call [edx+0xc]
                 stream.writeInt16(ecx.field_0x2);           // 0x403eca..0x403ed4: push dword [ecx+0x12]; call [edx+0xc]
@@ -64,7 +64,7 @@ export class CControl_Id31 extends CControl {
         return eax;                                     // 0x403ef1..0x403ef7: eax = last stream call's result
     }
 
-    // Port of sub_403f00 — PseudoC-result/sub_403f00.c; ghidra fcn.00403f00.c (absent); disasm 0x403f00
+    // Original: sub_403f00 at 0x403f00
     // vtable slot +0x2c (Execute). thiscall: ecx = this; s0 = [ebp+8] never read (ret 4 @0x403f27). Returns 1.
     // (`push eax` @0x403f03 only reserves the local [ebp-4]; eax is not a parameter.)
     onTimerEvent(eventCode: any): any {
@@ -76,14 +76,14 @@ export class CControl_Id31 extends CControl {
         return 1;                                       // 0x403f1f: mov eax, 0x1
     }
 
-    // Port of sub_404be0 — PseudoC-result/sub_404be0.c; ghidra fcn.00404be0.c (absent); disasm 0x404be0
+    // Original: sub_404be0 at 0x404be0
     // vtable slot +0x50 (type id). ecx not read (taken first per §7a Q1); no stack input; plain ret (0x404be6).
     getFactoryId(): any {
-        // 0x404be3: mov al, 0x1f — al-only; upper 24 bits of eax are the caller's stale eax (§7a).
+        // 0x404be3: mov al, 0x1f — al-only; upper 24 bits of eax are the caller's stale eax.
         return 0x1f;
     }
 
-    // Port of sub_403da1 — PseudoC-result/sub_403da1.c; ghidra fcn.00403da1.c; disasm 0x403da1
+    // Original: sub_403da1 at 0x403da1
     // ctor (thiscall: ecx = this; s0 = src pointer [ebp+8]; s1 = n, read as word [ebp+0xc]); ret 8 (0x403de2). Returns this.
     /** Constructor (CControl_Id31). */
     initControlId31(arg2: any, arg3: any): any {
@@ -94,15 +94,15 @@ export class CControl_Id31 extends CControl {
         const eax = Math.imul(i16(arg3), 6);
         // 0x403dc3..0x403dcb: push eax; push [ebp+8]; push (ebx+0x10); call sub_469380 (memmove, cdecl; add esp,0xc @0x403ddb)
         // arg2 points into another object's struct array (sub_403480 passes CControl_Id01 `this + 0x1e + 6*i`,
-        // ControlsCommands.md §2.1), i.e. an ElemPtr (§12b). Destination this+0x10 is a FieldPtr (§12b).
+        // ControlsCommands.md §2.1), i.e. an ElemPtr. Destination this+0x10 is a FieldPtr.
         // UNVERIFIED: original can overflow field_0x10 here (no clamp: n > 20 overwrites field_0x88 / past the object) (X8).
         memmove(fieldPtr(this, 0x10), arg2, eax);
         this.blockRecordCount = i16(arg3);                     // 0x403dd0..0x403dd4: mov ax, word [ebp+0xc]; mov word [ebx+0x88], ax
         return this;                                     // 0x403dde: mov eax, ebx
     }
 
-    // Port of sub_403de5 — PseudoC-result/sub_403de5.c; ghidra fcn.00403de5.c; disasm 0x403de5
-    // default ctor (fastcall: ecx = this); plain ret (0x403e0b). Returns this. field_0x10 is not initialised (Q4).
+    // Original: sub_403de5 at 0x403de5
+    // default ctor (fastcall: ecx = this); plain ret (0x403e0b). Returns this. field_0x10 is not initialised.
     /** Default constructor (CControl_Id31). */
     initControlId31Default(): any {
         this.initFactoryObject();                                // 0x403deb..0x403ded: ecx = ebx; call sub_404ba0 (base ctor)

@@ -1,18 +1,17 @@
-// CCityBlock — vtable 0x47cf28, base CBlockBase, size 0x68 (docs/specs/structs/StaticBuildings.md "CCityBlock").
+// CCityBlock — vtable 0x47cf28, base CBlockBase, size 0x68.
 // field_0x64 = int16 block type (index into the static block table 0x47c830, stride 0x10);
 // field_0x66 = int16 (only written, = 0). Inherited CBlockBase: field_0x44 / field_0x48 are int32
 // containers of two int16 halves (overlap groups A/B), field_0x4c = CObList_Block, field_0x60 = CPtr.
 // Static tables read here are all read-only (_globals.json mutable: false) → ro_* image reads:
 //   0x4796c0 / 0x4796c4 / 0x4796d8 (business pool, stride 0x30), 0x47c830 / 0x47c832 (word w/h),
 //   0x47c834 / 0x47c838 (dword), 0x47c83c (ptr → row-pointer array, file fixup) — stride 0x10.
-// Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { ro_i16, ro_i32, ro_u16, ro_u32, ro_u8 } from "../runtime/image.js";
 import { hi16s, hi16u, i16, lo16s, pack16, setHi16, setLo16 } from "../runtime/mem.js";
 import { CBlockBase, CBusinessBuilding, CEmptyLot, CEmptyLot_G, CEmptyLot_I, CPoliceStation, CPtr, CResidentialBuilding2, CRoad, CRoad_S, randomBelow, setClass } from "./classes.ts";
 // </imports>
 
-// Port of sub_420312 — PseudoC-result/sub_420312.c; ghidra fcn.00420312.c; disasm 0x420312
+// Original: sub_420312 at 0x420312
 // Ctor, __thiscall (ecx = this), 3 stack slots (ret 0xc): s0 = world, s1 = packed pos {int16 x (lo),
 // int16 y (hi)}, s2 = block type (low word read). Builds the CBlockBase part (sub_420b30), sets the
 // CCityBlock vtable, the bounds (overlap groups A/B), then creates one static object per cell from the
@@ -85,16 +84,16 @@ export function initCityBlock(block: any, world: any, packedPos: any, blockType:
                         edi = new CRoad().initRoad(var_30.field_0x8, var_20);  // decision X2 (ctor sub_420b70 = CRoad)
                         var_1c = edi;           // 0x420507: mov [ebp-0x1c], edi; jmp 0x420499
                     } else if (cl === 0x53) {   // 0x42041e..0x420421: cmp cl, 0x53 ('S'); je 0x42050c
-                        edi = new CRoad_S().initRoadS(var_30.field_0x8, var_20);    // 0x42050c..0x420516: operator new(0x44); decision X2 (ctor sub_420b90 = CRoad_S)
+                        edi = new CRoad_S().initRoadS(var_30.field_0x8, var_20);    // 0x42050c..0x420516: operator new(0x44) (ctor sub_420b90 = CRoad_S)
                         var_1c = edi;           // 0x42052e: mov [ebp-0x1c], edi; jmp 0x420499
                     } else if (cl === 0x46) {   // 0x420427..0x42042a: cmp cl, 0x46 ('F'); je 0x420536
-                        edi = new CEmptyLot().initEmptyLot(var_30.field_0x8, var_20);  // 0x420536..0x420540: operator new(0x44); decision X2 (ctor sub_420940 = CEmptyLot)
+                        edi = new CEmptyLot().initEmptyLot(var_30.field_0x8, var_20);  // 0x420536..0x420540: operator new(0x44) (ctor sub_420940 = CEmptyLot)
                         var_1c = edi;           // 0x420558: mov [ebp-0x1c], edi; jmp 0x420499
                     } else if (cl === 0x42) {   // 0x420430..0x420433: cmp cl, 0x42 ('B'); je 0x420560
                         // 0x420560..0x420567: push 4; mov ecx, [ebp-0x10]; mov ecx, [ecx] (world; not read); call sub_43b187
                         // 0x42056c..0x42056f: test ax, ax; je 0x4205b4
                         if ((randomBelow(4) & 0xffff) !== 0) {
-                            edi = new CBusinessBuilding();  // 0x420571..0x42057e: operator new(0xd8); decision X2 (ctor sub_420c90 = CBusinessBuilding)
+                            edi = new CBusinessBuilding();  // 0x420571..0x42057e: operator new(0xd8) (ctor sub_420c90 = CBusinessBuilding)
                             const eax_2 = CCityBlock.prototype.getDistrictClass.call(var_30);
                             // 0x42058e..0x420592: push eax; mov ecx, [ebp-0x30]; call sub_4202a0 (ret 8 pops eax and 1)
                             const eax_3 = var_30.pickRandomBusinessType(eax_2, 1);   // s1 = push 1 @0x420584
@@ -102,14 +101,14 @@ export function initCityBlock(block: any, world: any, packedPos: any, blockType:
                             edi = edi.initBusinessBuilding(var_30.field_0x8, var_20, 0, eax_3); // 0x4205aa: mov edi, eax
                             var_1c = edi;       // 0x4205ac: mov [ebp-0x1c], edi; jmp 0x420499
                         } else {
-                            edi = new CResidentialBuilding2().initResidentialBuilding2(var_30.field_0x8, var_20, 3);  // 0x4205b4..0x4205be: operator new(0x48); decision X2 (ctor sub_402753 = CResidentialBuilding2)
+                            edi = new CResidentialBuilding2().initResidentialBuilding2(var_30.field_0x8, var_20, 3);  // 0x4205b4..0x4205be: operator new(0x48) (ctor sub_402753 = CResidentialBuilding2)
                             var_1c = edi;       // 0x4205d8: mov [ebp-0x1c], edi; jmp 0x420499
                         }
                     } else if (cl === 0x43) {   // 0x420439..0x42043c: cmp cl, 0x43 ('C'); je 0x4205e0
                         // 0x4205e0..0x4205e7: push 4; mov ecx, [ebp-0x10]; mov ecx, [ecx] (world; not read); call sub_43b187
                         // 0x4205ec..0x4205ef: test ax, ax; je 0x420634
                         if ((randomBelow(4) & 0xffff) !== 0) {
-                            edi = new CBusinessBuilding();  // 0x4205f1..0x4205fe: operator new(0xd8); decision X2
+                            edi = new CBusinessBuilding();  // 0x4205f1..0x4205fe: operator new(0xd8)
                             const eax_2 = CCityBlock.prototype.getDistrictClass.call(var_30);
                             // 0x42060e..0x420612: push eax; mov ecx, [ebp-0x30]; call sub_4202a0
                             const eax_3 = var_30.pickRandomBusinessType(eax_2, 2);   // s1 = push 2 @0x420604
@@ -117,14 +116,14 @@ export function initCityBlock(block: any, world: any, packedPos: any, blockType:
                             edi = edi.initBusinessBuilding(var_30.field_0x8, var_20, 0, eax_3); // 0x42062a: mov edi, eax
                             var_1c = edi;       // 0x42062c: mov [ebp-0x1c], edi; jmp 0x420499
                         } else {
-                            edi = new CResidentialBuilding2().initResidentialBuilding2(var_30.field_0x8, var_20, 3);  // 0x420634..0x42063e: operator new(0x48); decision X2
+                            edi = new CResidentialBuilding2().initResidentialBuilding2(var_30.field_0x8, var_20, 3);  // 0x420634..0x42063e: operator new(0x48)
                             var_1c = edi;       // 0x420658: mov [ebp-0x1c], edi; jmp 0x420499
                         }
                     } else if (cl === 0x50) {   // 0x420442..0x420445: cmp cl, 0x50 ('P'); je 0x420660
-                        edi = new CPoliceStation().initPoliceStation(var_30.field_0x8, var_20);     // 0x420660..0x42066a: operator new(0x48); decision X2 (ctor sub_420910 = CPoliceStation)
+                        edi = new CPoliceStation().initPoliceStation(var_30.field_0x8, var_20);     // 0x420660..0x42066a: operator new(0x48) (ctor sub_420910 = CPoliceStation)
                         var_1c = edi;           // 0x420682: mov [ebp-0x1c], edi; jmp 0x420499
                     } else if (cl === 0x4d) {   // 0x42044b..0x42044e: cmp cl, 0x4d ('M'); je 0x42068a
-                        edi = new CBusinessBuilding();  // 0x42068a..0x420697: operator new(0xd8); decision X2
+                        edi = new CBusinessBuilding();  // 0x42068a..0x420697: operator new(0xd8)
                         const eax_2 = CCityBlock.prototype.getDistrictClass.call(var_30);
                         // 0x4206a7..0x4206ab: push eax; mov ecx, [ebp-0x30]; call sub_4202a0
                         const eax_3 = var_30.pickRandomBusinessType(eax_2, 3);   // s1 = push 3 @0x42069d
@@ -132,7 +131,7 @@ export function initCityBlock(block: any, world: any, packedPos: any, blockType:
                         edi = edi.initBusinessBuilding(var_30.field_0x8, var_20, 0, eax_3); // 0x4206c3: mov edi, eax
                         var_1c = edi;           // 0x4206c5: mov [ebp-0x1c], edi; jmp 0x420499
                     } else if (cl === 0x48) {   // 0x420454..0x420457: cmp cl, 0x48 ('H'); je 0x4206cd
-                        edi = new CBusinessBuilding();  // 0x4206cd..0x4206da: operator new(0xd8); decision X2
+                        edi = new CBusinessBuilding();  // 0x4206cd..0x4206da: operator new(0xd8)
                         const eax_2 = CCityBlock.prototype.getDistrictClass.call(var_30);
                         // 0x4206ea..0x4206ee: push eax; mov ecx, [ebp-0x30]; call sub_4202a0
                         const eax_3 = var_30.pickRandomBusinessType(eax_2, 3);   // s1 = push 3 @0x4206e0
@@ -140,13 +139,13 @@ export function initCityBlock(block: any, world: any, packedPos: any, blockType:
                         edi = edi.initBusinessBuilding(var_30.field_0x8, var_20, 0, eax_3); // 0x420706: mov edi, eax
                         var_1c = edi;           // 0x420708: mov [ebp-0x1c], edi; jmp 0x420499
                     } else if (cl === 0x44) {   // 0x42045d..0x420460: cmp cl, 0x44 ('D'); je 0x420710
-                        edi = new CResidentialBuilding2().initResidentialBuilding2(var_30.field_0x8, var_20, 3);  // 0x420710..0x42071a: operator new(0x48); decision X2
+                        edi = new CResidentialBuilding2().initResidentialBuilding2(var_30.field_0x8, var_20, 3);  // 0x420710..0x42071a: operator new(0x48)
                         var_1c = edi;           // 0x420734: mov [ebp-0x1c], edi; jmp 0x420499
                     } else if (cl === 0x47) {   // 0x420466..0x420469: cmp cl, 0x47 ('G'); je 0x42073c
-                        edi = new CEmptyLot_G().initEmptyLotG(var_30.field_0x8, var_20);    // 0x42073c..0x420746: operator new(0x44); decision X2 (ctor sub_420bb0 = CEmptyLot_G)
+                        edi = new CEmptyLot_G().initEmptyLotG(var_30.field_0x8, var_20);    // 0x42073c..0x420746: operator new(0x44) (ctor sub_420bb0 = CEmptyLot_G)
                         var_1c = edi;           // 0x42075e: mov [ebp-0x1c], edi; jmp 0x420499
                     } else if (cl === 0x49) {   // 0x42046f..0x420472: cmp cl, 0x49 ('I'); jne 0x420499
-                        edi = new CEmptyLot_I().initEmptyLotI(var_30.field_0x8, var_20);    // 0x420474..0x42047e: operator new(0x44); decision X2 (ctor sub_420bd0 = CEmptyLot_I)
+                        edi = new CEmptyLot_I().initEmptyLotI(var_30.field_0x8, var_20);    // 0x420474..0x42047e: operator new(0x44) (ctor sub_420bd0 = CEmptyLot_I)
                         var_1c = edi;           // 0x420496: mov [ebp-0x1c], edi
                     }
                     // (any other character: 0x420472 jne 0x420499 — var_1c keeps its previous value)
@@ -167,7 +166,7 @@ export function initCityBlock(block: any, world: any, packedPos: any, blockType:
 
 // vtable 0x47cf28
 export class CCityBlock extends CBlockBase {
-    // Port of sub_420790 — PseudoC-result/sub_420790.c; ghidra (absent); disasm 0x420790
+    // Original: sub_420790 at 0x420790
     // Slot +0x174. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = packed cell {int16 x (lo), int16 y (hi)}.
     // eax = (x - field_0x44) * h + data_47c834[type] + h - (y - field_0x48) + 0xffff (sprite index of the cell).
     getCellSpriteIndex(packedCell: any): any {
@@ -190,7 +189,7 @@ export class CCityBlock extends CBlockBase {
         return eax;                         // 0x4207c4..0x4207c7: ret 4
     }
 
-    // Port of sub_4208d0 — PseudoC-result/sub_4208d0.c; ghidra fcn.004208d0.c; disasm 0x4208d0
+    // Original: sub_4208d0 at 0x4208d0
     // Slot +0x16c. __thiscall (ecx = this), plain ret. Returns dword data_47c838[type * 0x10].
     getDistrictClass(): any {
         // 0x4208d7..0x4208de: mov eax, [ebp-4]; movsx eax, word [eax+0x64]; shl eax, 4
@@ -198,7 +197,7 @@ export class CCityBlock extends CBlockBase {
         return ro_i32((eax + 0x47c838) | 0);    // 0x4208e1: mov eax, dword [eax+0x47c838]; ret
     }
 
-    // Port of sub_420bf0 — PseudoC-result/sub_420bf0.c; ghidra fcn.00420bf0.c; disasm 0x420bf0
+    // Original: sub_420bf0 at 0x420bf0
     // Slot +0x190. __thiscall (ecx = this), plain ret. Returns the block type (field_0x64).
     getBlockType(): any {
         // 0x420bf7..0x420bfa: mov eax, [ebp-4]; mov ax, word [eax+0x64]; ret
@@ -207,7 +206,7 @@ export class CCityBlock extends CBlockBase {
         return this.blockType;
     }
 
-    // Port of sub_4202a0 — PseudoC-result/sub_4202a0.c; ghidra fcn.004202a0.c; disasm 0x4202a0
+    // Original: sub_4202a0 at 0x4202a0
     // Non-slot method, __thiscall (ecx = this), 2 stack slots (ret 8): s0 = key compared with pool dword
     // +0x18 (callers pass sub_4208d0 = data_47c838[type]), s1 = key compared with pool dword +0x0 (1/2/3). Draws random pool entries
     // (sub_43b187(0xa1)) until one matches and has pool dword +0x4 == 0; returns its index (sign-extended).

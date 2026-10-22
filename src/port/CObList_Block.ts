@@ -1,7 +1,6 @@
-// CObList_Block — vtable 0x47ca98, size 0x14 (docs/specs/structs/StaticBuildings.md "CObList_Block").
+// CObList_Block — vtable 0x47ca98, size 0x14.
 // Embedded at CBlockBase+0x4c; built inline by sub_420b30 (no ctor function). field_0x4 = embedded
 // CList (nested object). Elements are CRefItem_47cf20 records (StaticBuildings.md, list elements note).
-// Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { initLayout } from "../runtime/layouts.js";
 // </imports>
@@ -12,7 +11,7 @@ export class CObList_Block {
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
-    // Port of sub_41f8b0 — PseudoC-result/sub_41f8b0.c; ghidra fcn.0041f8b0.c; disasm 0x41f8b0
+    // Original: sub_41f8b0 at 0x41f8b0
     // Slot +0x0 (iterate). __thiscall (ecx = this), 2 stack slots (ret 8): s0 = CList op; s1 is popped
     // but never read. Returns the sub_41f3c2 result (item or 0).
     /** Move cursor by CList op (3 current, 4 first, 5 next); return item or 0 */
@@ -21,7 +20,7 @@ export class CObList_Block {
         return this.items.navigate(op);   // 0x41f8c5..0x41f8c8: eax = result; ret 8
     }
 
-    // Port of sub_41f8d0 — PseudoC-result/sub_41f8d0.c; ghidra fcn.0041f8d0.c; disasm 0x41f8d0
+    // Original: sub_41f8d0 at 0x41f8d0
     // Slot +0x4 (insert). __thiscall (ecx = this), 2 stack slots (ret 8): s0 = mode, s1 = item.
     // Returns the sub_41f3e0 result.
     /** Insert item into the embedded list with the given mode */
@@ -30,7 +29,7 @@ export class CObList_Block {
         return this.items.insertItem(mode, item); // 0x41f8e8..0x41f8eb: eax = result; ret 8
     }
 
-    // Port of sub_41f8f0 — PseudoC-result/sub_41f8f0.c; ghidra fcn.0041f8f0.c; disasm 0x41f8f0
+    // Original: sub_41f8f0 at 0x41f8f0
     // Slot +0x8 (remove cursor item). __thiscall (ecx = this), plain ret. Returns the sub_41f670 eax.
     /** Unlink and delete the list node at the cursor */
     removeCurrent(): any {
@@ -40,7 +39,7 @@ export class CObList_Block {
         return this.items.removeCurrent(); // 0x41f902..0x41f905: eax = result; ret
     }
 
-    // Port of sub_41f906 — PseudoC-result/sub_41f906.c; ghidra fcn.0041f906.c; disasm 0x41f906
+    // Original: sub_41f906 at 0x41f906
     // Slot +0xc (contains key). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = key (low word read,
     // 0x41f90e: mov di, word [ebp+8]). Iterates with own slot 0 (ops 4 = first, 5 = next) and compares
     // the item's word +0x8 with the key (16-bit equality). Returns 1 if found, else 0.

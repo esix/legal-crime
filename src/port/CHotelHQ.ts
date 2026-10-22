@@ -1,16 +1,13 @@
 // CHotelHQ (part 1) — vtable 0x477644, base CStaticObject, size 0x50 (StaticBuildings.md "CHotelHQ").
-// Batch B_415090. Strict port of: sub_415090, sub_4150d2, sub_415150, sub_415160, sub_4151c5, sub_415258,
+// Strict port of: sub_415090, sub_4150d2, sub_415150, sub_415160, sub_4151c5, sub_415258,
 // sub_4152b8, sub_4152f0, sub_415d24, sub_415de0, sub_415e07, sub_415ed7, sub_415f20, sub_415fd0.
-// Faithful port; see docs/specs/structs/_conventions.md.
-// No class derives from vtable 0x477644 (_vtables.json), so `this->vtable` slots below are the
+// No class derives from vtable 0x477644, so `this->vtable` slots below are the
 // CHotelHQ targets listed in StaticBuildings.md (e.g. +0x68 = sub_415258, +0x78 = sub_402950).
 //
 // CHotelHQ — vtable 0x477644, base CStaticObject, size 0x50 (StaticBuildings.md "CHotelHQ"). Batch B_415ff0.
-// Faithful port; see docs/specs/structs/_conventions.md.
 // No ghidra fcn file exists for these addresses; the disassembly (docs/disasm/capone_text.dis) is primary.
 //
 // CHotelHQ — extra vtable method (vtable 0x477644). Batch B_extra.
-// Faithful port; see docs/specs/structs/_conventions.md.
 // No PseudoC sub_ file or ghidra fcn file (_func_owner.json note); the disassembly
 // (docs/disasm/capone_text.dis) is the only evidence.
 // <imports>
@@ -28,7 +25,7 @@ import { clearGameHudButton, setGameHudButton } from "./free_433b20.js";
 
 // vtable 0x477644
 export class CHotelHQ extends CStaticObject {
-    // Port of sub_4150d2 — PseudoC-result/sub_4150d2.c; ghidra fcn.004150d2.c (absent); disasm 0x4150d2
+    // Original: sub_4150d2 at 0x4150d2
     // vtable slot +0x24; fastcall (this), plain ret (0x41514e).
     onAddedToWorld(): any {
       const var_8 = new CPtr();   // [ebp-0x8] stack CPtr (decision X2 / X3)
@@ -53,13 +50,13 @@ export class CHotelHQ extends CStaticObject {
       return this.updateRelation();       // 0x415140..0x415144: ecx = ebx; call [vt+0xe0]; eax = its result
     }
 
-    // Port of sub_415150 — PseudoC-result/sub_415150.c; ghidra fcn.00415150.c (absent); disasm 0x415150
+    // Original: sub_415150 at 0x415150
     // vtable slot +0xe8; Q1: vtable-slot target, takes ecx (unread).
     getVisionRadius(): any {
       return 4;                             // 0x415153: mov eax, 0x4
     }
 
-    // Port of sub_415160 — PseudoC-result/sub_415160.c; ghidra fcn.00415160.c (absent); disasm 0x415160
+    // Original: sub_415160 at 0x415160
     // vtable slot +0x2c; thiscall (this, s0), ret 4 (0x4151c2); the stack arg is not read.
     onTimerEvent(eventCode: any): any {
       const var_4 = new CPtr();   // [ebp-0x4] stack CPtr (decision X2 / X3)
@@ -84,7 +81,7 @@ export class CHotelHQ extends CStaticObject {
       return 1;                             // 0x4151b9: mov eax, 1
     }
 
-    // Port of sub_4151c5 — PseudoC-result/sub_4151c5.c; ghidra fcn.004151c5.c (absent); disasm 0x4151c5
+    // Original: sub_4151c5 at 0x4151c5
     // vtable slot +0x74 (SetOwner); thiscall (this, newOwner), ret 4 (0x415255).
     setOwner(owner: any): any {
       const eax = this.owner;          // 0x4151d1: mov eax, [ebx+0x14]
@@ -99,7 +96,7 @@ export class CHotelHQ extends CStaticObject {
         postGameMessage(1, this.cellPos, eax_2);
       } else {
         // 0x415204..0x415209: ecx = [ebx+0x14] (old owner); call [vt+0x74]. The player's slot pops nothing
-        // (add esp, 0x18 at 0x415243 balances 3 + 3 pushes); 0x41520c: push eax stays as sprintf's 3rd arg (_abi.md §8).
+        // (add esp, 0x18 at 0x415243 balances 3 + 3 pushes); 0x41520c: push eax stays as sprintf's 3rd arg.
         const eax_3 = this.owner.getName();
         // 0x41520d..0x415216: push 1; push 0x11; ecx = 0x4a0cc0; call sub_467000
         const eax_4 = G.data_4a0cc0.getString(0x11, 1);
@@ -116,7 +113,7 @@ export class CHotelHQ extends CStaticObject {
       return this.world.eliminatePlayerWithMessage(this.owner);   // eax = its result at 0x415251
     }
 
-    // Port of sub_415258 — PseudoC-result/sub_415258.c; ghidra fcn.00415258.c (absent); disasm 0x415258
+    // Original: sub_415258 at 0x415258
     // vtable slot +0x68 (sprite id); fastcall (this), plain ret.
     getSpriteId(): any {
       const eax = this.localRelation;          // 0x41525e: mov eax, [ebx+0x18]
@@ -140,7 +137,7 @@ export class CHotelHQ extends CStaticObject {
       return 0xc19;                         // 0x4152b0: mov eax, 0xc19
     }
 
-    // Port of sub_4152b8 — PseudoC-result/sub_4152b8.c; ghidra fcn.004152b8.c (absent); disasm 0x4152b8
+    // Original: sub_4152b8 at 0x4152b8
     // vtable slot +0x18 (GetName); fastcall (this), plain ret. Returns a char* (image VA, §4).
     getTypeName(): any {
       if (this.isNameRevealed !== 0) {          // 0x4152c2..0x4152c6: cmp dword [eax+0x44], 0; je 0x4152d7
@@ -152,7 +149,7 @@ export class CHotelHQ extends CStaticObject {
       return G.data_4a0cc0.getString(0x11, 2);
     }
 
-    // Port of sub_4152f0 — PseudoC-result/sub_4152f0.c; ghidra fcn.004152f0.c (absent); disasm 0x4152f0
+    // Original: sub_4152f0 at 0x4152f0
     // vtable slot +0x10 (draw info panel); thiscall (this, panel, s1), ret 8 (0x4156aa); [ebp+0xc] is not read.
     // ebx = this, edi = [ebp+8] (panel). The 0x200-byte frame holds two char[0x100] buffers:
     // [ebp-0x200] (sprintf target of the bonus lines) and [ebp-0x100] (used at 0x415c9a).
@@ -388,7 +385,7 @@ export class CHotelHQ extends CStaticObject {
           }
           if (showMsg) {
             // 0x415cfe..0x415d09: push 0x70; push 0x18; push 0x11; ecx = 0x4a0cc0; call sub_467000 (ret 8).
-            // The 0x70 pushed at 0x415cfe survives sub_467000 and is sub_4383b0's 5th arg (_abi.md §8).
+            // The 0x70 pushed at 0x415cfe survives sub_467000 and is sub_4383b0's 5th arg.
             const eax_s = G.data_4a0cc0.getString(0x11, 0x18);
             // 0x415d0e..0x415d1a: push eax; push 0xd45; push 4; push 0xc; ecx = edi (not read); call sub_4383b0
             setGameHudButton(0xc, 4, 0xd45, eax_s, 0x70);
@@ -516,7 +513,7 @@ export class CHotelHQ extends CStaticObject {
       return surface.drawSprite((eax_68 << 16) >> 16, 0x113, 0x1e8, -1);
     }
 
-    // Port of sub_415d24 — PseudoC-result/sub_415d24.c; ghidra fcn.00415d24.c (absent); disasm 0x415d24
+    // Original: sub_415d24 at 0x415d24
     // vtable slot +0xbc (command request); thiscall (this, s0 = command id, read as word), ret 4 (0x415ddb).
     issueCommand(commandId: any): any {
       let eax: any = this.owner;            // 0x415d2b: mov eax, [ebx+0x14]
@@ -545,17 +542,17 @@ export class CHotelHQ extends CStaticObject {
       return eax;                           // 0x415d85: jmp 0x415dd8; eax = movsx(word [ebp+8])
     }
 
-    // Port of sub_415de0 — PseudoC-result/sub_415de0.c; ghidra fcn.00415de0.c (absent); disasm 0x415de0
+    // Original: sub_415de0 at 0x415de0
     // vtable slot +0xa8; thiscall (this, panel, s1, s2), ret 0xc (0x415e04).
     drawSprite(tileDrawer: any, x: any, y: any): any {
       // 0x415de7..0x415df4: push -1; push [ebp+0x10]; push [ebp+0xc]; ecx = [ebp-4] (= this); call [vt+0x68].
-      // vt+0x68 = sub_415258 pops nothing; the three dwords become sub_437780's stack args 2..4 (_abi.md §8).
+      // vt+0x68 = sub_415258 pops nothing; the three dwords become sub_437780's stack args 2..4.
       const eax = this.getSpriteId();
       // 0x415df7..0x415dfc: cwde; push eax; ecx = [ebp+8]; call sub_437780
       return tileDrawer.drawSprite((eax << 16) >> 16, x, y, -1);
     }
 
-    // Port of sub_415e07 — PseudoC-result/sub_415e07.c; ghidra fcn.00415e07.c (absent); disasm 0x415e07
+    // Original: sub_415e07 at 0x415e07
     // vtable slot +0xa4 (Draw); thiscall (this, surface, x, y, s3, s4), ret 0x14 (0x415ead); [ebp+0x18] is not read.
     // esi = [ebp+8], edi = [ebp+0xc].
     draw(tileDrawer: any, x: any, y: any, blockSpriteArg: any, animate: any): any {
@@ -597,7 +594,7 @@ export class CHotelHQ extends CStaticObject {
       return tileDrawer.drawSprite(0xdcc, x, (y + -0x1e) | 0, -1);
     }
 
-    // Port of sub_415ed7 — PseudoC-result/sub_415ed7.c; ghidra fcn.00415ed7.c (absent); disasm 0x415ed7
+    // Original: sub_415ed7 at 0x415ed7
     // vtable slot +0x7c; thiscall (this, s0 = packed map position), ret 4 (0x415f1b).
     // PseudoC's "arg2 @ eax" is only the `push eax` that reserves the local [ebp-0x4] (0x415eda).
     isDistantFromCell(cellPos: any): any {
@@ -623,7 +620,7 @@ export class CHotelHQ extends CStaticObject {
       return eax;                           // 0x415f17
     }
 
-    // Port of sub_415f20 — PseudoC-result/sub_415f20.c; ghidra fcn.00415f20.c (absent); disasm 0x415f20
+    // Original: sub_415f20 at 0x415f20
     // vtable slot +0xfc; thiscall (this, s0), ret 4 (0x415fcc); the stack arg is not read.
     onDestroyed(killer: any): any {
       playGameSound(1, 0);                     // 0x415f2d..0x415f36: push 0; push 1; call sub_408a92; add esp, 8
@@ -640,7 +637,7 @@ export class CHotelHQ extends CStaticObject {
         // 0x415f6e..0x415f72: ecx = ebx; call [vt+0x78]; mov esi, eax
         const esi = this.getOwner();
         // 0x415f77..0x415f7b: ecx = esi; call [vt+0x74]. The player's slot pops nothing (add esp, 0x18 at
-        // 0x415fab balances 3 + 3 pushes); 0x415f7e: push eax stays as sprintf's 3rd arg (_abi.md §8).
+        // 0x415fab balances 3 + 3 pushes); 0x415f7e: push eax stays as sprintf's 3rd arg.
         const eax_5 = esi.getName();
         // 0x415f7f..0x415f88: push 0x26; push 0x11; ecx = 0x4a0cc0; call sub_467000
         const eax_6 = G.data_4a0cc0.getString(0x11, 0x26);
@@ -658,7 +655,7 @@ export class CHotelHQ extends CStaticObject {
       return this.world.replaceBuildingWithEmptyLots(this);
     }
 
-    // Port of sub_415fd0 — PseudoC-result/sub_415fd0.c; ghidra fcn.00415fd0.c (absent); disasm 0x415fd0
+    // Original: sub_415fd0 at 0x415fd0
     // vtable slot +0xb8; fastcall (this), plain ret.
     getPickHeight(): any {
       let eax: any = 0;                          // 0x415fde: mov eax, 0
@@ -668,7 +665,7 @@ export class CHotelHQ extends CStaticObject {
       return eax;
     }
 
-    // Port of sub_415ff0 — PseudoC-result/sub_415ff0.c; ghidra fcn.00415ff0.c (absent); disasm 0x415ff0
+    // Original: sub_415ff0 at 0x415ff0
     // Vtable slot +0x98 of 0x477644. thiscall (ecx, s0, s1), ret 8 (0x416039). s0 is read as a word
     // (0x415ffb: mov di, word ptr [ebp+0x8]); s1 is an object pointer (0x415fff: mov ebx, [ebp+0xc]).
     // _abi.json returns "eax", but most paths leave whatever the last call put in eax; the local `eax`
@@ -903,7 +900,7 @@ export class CHotelHQ extends CStaticObject {
       }                                                        // 0x4164c2: jmp 0x416476
     }
 
-    // Port of sub_416660 — PseudoC-result/sub_416660.c; ghidra fcn.00416660.c (absent); disasm 0x416660
+    // Original: sub_416660 at 0x416660
     // Vtable slot +0x70 of 0x477644. thiscall (ecx, s0), ret 4 (0x41669f). _abi.json returns "none".
     setSelected(selected: any): any {
       this.selected = selected | 0;                                 // 0x416666..0x416669: mov ecx, [ebp+0x8]; mov [ebx+0x10], ecx
@@ -916,71 +913,71 @@ export class CHotelHQ extends CStaticObject {
       return;                                                  // 0x41669f: ret 0x4 — eax not set: original returns caller's stale eax
     }
 
-    // Port of sub_4166b0 — PseudoC-result/sub_4166b0.c; ghidra fcn.004166b0.c (absent); disasm 0x4166b0
+    // Original: sub_4166b0 at 0x4166b0
     // Vtable slot +0x0 of 0x477644. No stack args (plain ret 0x4166b9); ecx not read (Q1 param).
     getKind(): any {
       return 9;                                                // 0x4166b3: mov eax, 0x9
     }
 
-    // Port of sub_4166c0 — PseudoC-result/sub_4166c0.c; ghidra fcn.004166c0.c (absent); disasm 0x4166c0
+    // Original: sub_4166c0 at 0x4166c0
     // Vtable slot +0x14 of 0x477644. No stack args (plain ret 0x4166d2); ecx not read (Q1 param).
     getDescription(): any {
       // 0x4166c3..0x4166cc: push 0; push 0x11; ecx = 0x4a0cc0; call sub_467000 (eax returned unchanged)
       return G.data_4a0cc0.getString(0x11, 0);
     }
 
-    // Port of sub_4166e0 — PseudoC-result/sub_4166e0.c; ghidra fcn.004166e0.c (absent); disasm 0x4166e0
+    // Original: sub_4166e0 at 0x4166e0
     // Vtable slot +0x64 of 0x477644. No stack args (plain ret 0x4166e9); ecx not read (Q1 param).
     getFootprintSize(): any {
       return 1;                                                // 0x4166e3: mov eax, 0x1
     }
 
-    // Port of sub_4166f0 — PseudoC-result/sub_4166f0.c; ghidra fcn.004166f0.c (absent); disasm 0x4166f0
+    // Original: sub_4166f0 at 0x4166f0
     // Vtable slot +0x9c of 0x477644. thiscall (ecx, s0), ret 4 (0x416703).
     setCurrentCommand(command: any): any {
       this.currentCommand = command;                                    // 0x4166fa..0x4166fd: mov ecx, [ebp-0x4]; mov [ecx+0x48], eax
       return command;                                              // 0x416703: ret 0x4 (eax = s0)
     }
 
-    // Port of sub_416710 — PseudoC-result/sub_416710.c; ghidra fcn.00416710.c (absent); disasm 0x416710
+    // Original: sub_416710 at 0x416710
     // Vtable slot +0xa0 of 0x477644. No stack args (plain ret 0x416720).
     getCurrentCommand(): any {
       return this.currentCommand;                                   // 0x416717..0x41671a: mov eax, [ebp-0x4]; mov eax, [eax+0x48]
     }
 
-    // Port of sub_416730 — PseudoC-result/sub_416730.c; ghidra fcn.00416730.c (absent); disasm 0x416730
+    // Original: sub_416730 at 0x416730
     // Vtable slot +0xe0 of 0x477644. No stack args (plain ret 0x41674b).
     updateRelation(): any {
       this.isNameRevealed = 1;                                      // 0x41673a: mov dword ptr [eax+0x44], 0x1
       return super.updateRelation();                                  // 0x416741..0x416743: mov ecx, eax; call sub_4386d0 (eax returned unchanged)
     }
 
-    // Port of sub_416750 — PseudoC-result/sub_416750.c; ghidra fcn.00416750.c (absent); disasm 0x416750
+    // Original: sub_416750 at 0x416750
     // Vtable slot +0xf8 of 0x477644. No stack args (plain ret 0x416759); ecx not read (Q1 param).
     getMaxHitPoints(): any {
       return 0x514;                                            // 0x416753: mov eax, 0x514
     }
 
-    // Port of sub_416770 — PseudoC-result/sub_416770.c; ghidra fcn.00416770.c (absent); disasm 0x416770
+    // Original: sub_416770 at 0x416770
     // Vtable slot +0x158 of 0x477644. No stack args (plain ret 0x416779); ecx not read (Q1 param).
     getStructureKind(): any {
       return 3;                                                // 0x416773: mov eax, 0x3
     }
 
-    // Port of sub_416780 — PseudoC-result/sub_416780.c; ghidra fcn.00416780.c (absent); disasm 0x416780
+    // Original: sub_416780 at 0x416780
     // Vtable slot +0x168 of 0x477644. No stack args (plain ret 0x416786); ecx not read (Q1 param).
     isSeeThrough(): any {
       return 0;                                                // 0x416783: xor eax, eax
     }
 
-    // Port of sub_416760 — PseudoC-result/sub_416760.c (absent); ghidra fcn.00416760.c (absent); disasm 0x416760
+    // Original: sub_416760 at 0x416760
     // Vtable slot +0x138 of 0x477644. No stack args (ret at 0x416769); ecx not read.
-    // _abi.json: params [ecx] (Q1).
+    // _abi.json: params [ecx].
     getStructureClass(): any {
       return 2; // 0x416763: mov eax, 0x2; 0x416769: ret
     }
 
-    // Port of sub_415090 — PseudoC-result/sub_415090.c; ghidra fcn.00415090.c; disasm 0x415090
+    // Original: sub_415090 at 0x415090
     // ctor: thiscall (this, world, packedPos, ownerPlayer), ret 0xc (0x4150cf). _abi.json: (ecx, s0, s1, s2).
     /** Constructor (CHotelHQ). */
     initHotelHQ(world: any, packedPos: any, ownerPlayer: any): any {

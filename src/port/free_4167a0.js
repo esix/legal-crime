@@ -19,7 +19,7 @@
 //      table = [0x41bd80, 0x41bdf0, 0x41c1e7, 0x41be41, 0x41be58, 0x41bf1c, 0x41bf7c, 0x41c046, 0x41bba9 ×3, 0x41c131]
 //      → sub_41bd80 = entry 0.
 //
-// Representations (_conventions.md §4 / §12b):
+// Representations:
 //  - `return this + N` of an embedded member (char array or nested struct) → the member itself (`arg1.field_0xN`).
 // <imports>
 import { G } from "../runtime/globals.js";
@@ -29,7 +29,7 @@ import { DestroyWindow, GetTextExtentPoint32A, SelectObject, SetBkMode, SetTextA
 import { crtOperatorDelete, strlen } from "./crt.js";
 // </imports>
 
-// Port of sub_4167a0 — PseudoC-result/sub_4167a0.c; ghidra (no fcn.004167a0.c); disasm 0x4167a0
+// Original: sub_4167a0 at 0x4167a0
 // __thiscall, ret 8 (2 slots). _abi.json params [ecx, s0, s1] (Q10: no direct call site, ecx read before write).
 // s1 is never read. Unreferenced in the binary (no call, no address reference; WorldScheduler.md §"Not refined").
 // `this` has an embedded CList at +4; its class is unproven.
@@ -44,22 +44,22 @@ export function invokeListItemSlot8(owner, position, unused1) {
     return ebx.vt8();                             // 0x4167bf..0x4167c3: ret 0x8 (eax = virtual call result)
 }
 
-// Port of sub_41883c — PseudoC-result/sub_41883c.c; disasm 0x41883c
+// Original: sub_41883c at 0x41883c
 // Not a function: _abi.json "fragment_of": ["sub_4187d7"]; entries 2 and 5 of the jump table at 0x477960
 // (dispatch 0x418821). Its code belongs to sub_4187d7. Kept as a throwing stub.
 export const sub_41883c = unported('sub_41883c'); // fragment of sub_4187d7 (jump-table case), not an entry point
 
-// Port of sub_418853 — PseudoC-result/sub_418853.c; disasm 0x418853
+// Original: sub_418853 at 0x418853
 // Not a function: _abi.json "fragment_of": ["sub_4187d7"]; entry 1 of the jump table at 0x477960
 // (dispatch 0x418821). Its code belongs to sub_4187d7. Kept as a throwing stub.
 export const sub_418853 = unported('sub_418853'); // fragment of sub_4187d7 (jump-table case), not an entry point
 
-// Port of sub_418a57 — PseudoC-result/sub_418a57.c; disasm 0x418a57
+// Original: sub_418a57 at 0x418a57
 // Not a function: _abi.json "fragment_of": ["sub_4187d7"]; entry 8 of the jump table at 0x477960
 // (dispatch 0x418821). Its code belongs to sub_4187d7. Kept as a throwing stub.
 export const sub_418a57 = unported('sub_418a57'); // fragment of sub_4187d7 (jump-table case), not an entry point
 
-// Port of sub_419040 — PseudoC-result/sub_419040.c; ghidra fcn.00419040.c; disasm 0x419040
+// Original: sub_419040 at 0x419040
 // __thiscall (ecx = a CList), plain ret. Returns the sign-extended count.
 // X5 choice: CList-typed. ecx goes unchanged to the CList count getter sub_414d80. Every caller passes the address of a
 // CObjList444920 (CJoinGameScreen+0xfc @0x417cc3; CNewGameScreen+0x480 @0x424a7d/0x424a89/0x424cba/0x424d5a/0x425dc0;
@@ -72,7 +72,7 @@ export function getListCountSigned(list) {
     return (eax << 16) >> 16;                                // 0x41904f: cwde
 }
 
-// Port of sub_4190a0 — PseudoC-result/sub_4190a0.c; ghidra fcn.004190a0.c; disasm 0x4190a0
+// Original: sub_4190a0 at 0x4190a0
 // __thiscall, plain ret. Returns this + 0xc (callers use it as char*: `cmp byte [eax],0` @0x41829a/0x425552;
 // CRefItem_48d8c4 +0xc is char[20], Network.md:1406).
 /** Returns the name string of a network player list entry. */
@@ -81,7 +81,7 @@ export function getPlayerEntryName(playerEntry) {
     return playerEntry.field_0xc;
 }
 
-// Port of sub_4190c0 — PseudoC-result/sub_4190c0.c; ghidra fcn.004190c0.c; disasm 0x4190c0
+// Original: sub_4190c0 at 0x4190c0
 // __thiscall, plain ret. Returns this + 0x24 (callers use it as char*: `cmp byte [eax],0` @0x4183c4/0x4256ac;
 // CRefItem_48d8c4 +0x24 is char[60], Network.md:1408).
 /** Returns the 60-char info string of a network player list entry. */
@@ -90,7 +90,7 @@ export function getPlayerEntryInfoText(playerEntry) {
     return playerEntry.field_0x24;
 }
 
-// Port of sub_4191a0 — PseudoC-result/sub_4191a0.c; ghidra fcn.004191a0.c; disasm 0x4191a0
+// Original: sub_4191a0 at 0x4191a0
 // __thiscall, plain ret. Getter of dword +0x8.
 /** Returns the game id of a network game record. */
 export function getGameRecordId(gameRecord) {
@@ -98,7 +98,7 @@ export function getGameRecordId(gameRecord) {
     return gameRecord.field_0x8;
 }
 
-// Port of sub_4191c0 — PseudoC-result/sub_4191c0.c; ghidra fcn.004191c0.c; disasm 0x4191c0
+// Original: sub_4191c0 at 0x4191c0
 // __thiscall, plain ret. Returns this + 0xf8 (CRefItem_48d620 +0xf8 is an embedded SOCKADDR_IN, Network.md:1228).
 /** Returns the host socket address embedded in a network game record. */
 export function getGameRecordAddress(gameRecord) {
@@ -106,7 +106,7 @@ export function getGameRecordAddress(gameRecord) {
     return gameRecord.field_0xf8;
 }
 
-// Port of sub_419210 — PseudoC-result/sub_419210.c; ghidra fcn.00419210.c; disasm 0x419210
+// Original: sub_419210 at 0x419210
 // cdecl (2 slots): s0 = destination char buffer, s1 = source char*. Copies characters up to (not including)
 // the first NUL or '\n', writes a terminating NUL and returns the number of characters copied.
 /** Copies src up to the first NUL or newline into dest, NUL-terminates, returns length. */
@@ -132,7 +132,7 @@ export function copyTextLineAlt(dest, src) {
     return edi;                                              // 0x41922d: mov eax, edi
 }
 
-// Port of sub_419251 — PseudoC-result/sub_419251.c; ghidra fcn.00419251.c; disasm 0x419251
+// Original: sub_419251 at 0x419251
 // cdecl, no params. Destroys and frees the game object G.data_477994, then clears the pointer.
 /** Destroys and frees the global app object and clears its pointer. */
 export function destroyGlobalApp() {
@@ -147,7 +147,7 @@ export function destroyGlobalApp() {
     return; // eax not set: original returns caller's stale eax (eax = sub_46af0c result / [0x477994] on some paths)
 }
 
-// Port of sub_419290 — PseudoC-result/sub_419290.c; ghidra fcn.00419290.c; disasm 0x419290
+// Original: sub_419290 at 0x419290
 // cdecl, no params. Returns sub_41e080(G.data_477994), or 0 when there is no game object.
 /** Restores the global app's DirectDraw surfaces; returns 0 when there is no app. */
 export function restoreAppSurfaces() {
@@ -157,7 +157,7 @@ export function restoreAppSurfaces() {
     return 0;                                                // 0x4192a9: xor eax, eax
 }
 
-// Port of sub_4192b0 — PseudoC-result/sub_4192b0.c; ghidra (no fcn.004192b0.c); disasm 0x4192b0
+// Original: sub_4192b0 at 0x4192b0
 // __stdcall, ret 0x10 (4 slots). Window procedure (its address is loaded at 0x419fe4: mov ecx, 0x4192b0).
 // Forwards the 4 arguments to sub_41adb0(G.data_477994, ...) when the game object exists, else returns 0.
 /** Main window procedure: forwards messages to the global app, else returns 0. */
@@ -170,7 +170,7 @@ export function mainWindowProc(hwnd, msg, wParam, lParam) {
     return ebx;                                              // 0x4192d7..0x4192db: mov eax, ebx; ret 0x10
 }
 
-// Port of sub_4192e0 — PseudoC-result/sub_4192e0.c; ghidra fcn.004192e0.c; disasm 0x4192e0
+// Original: sub_4192e0 at 0x4192e0
 // cdecl (1 slot): s0 = HWND. Frees the game object, destroys the window, returns 0.
 // Import [0x401f88] = DestroyWindow (IAT hint/name RVA 0x1b72 read from the image).
 /** Frees the global app, destroys the window and returns 0. */
@@ -180,7 +180,7 @@ export function shutdownAppWindow(hwnd) {
     return 0;                                                // 0x4192f1: xor eax, eax
 }
 
-// Port of sub_41a648 — PseudoC-result/sub_41a648.c; ghidra fcn.0041a648.c; disasm 0x41a648
+// Original: sub_41a648 at 0x41a648
 // __stdcall, ret 0x1c (7 slots): s0 = HDC, s1 = char* text, s2 = x, s3 = y, s4 = max text width,
 // s5 = font index (+100 → TA_CENTER, +200 → TA_RIGHT), s6 = colour index (5 → no shadow).
 // Draws text with a 2-pixel shadow (colour 0x2101010, skipped when s6 == 5) and then in the colour picked by s6.
@@ -265,37 +265,37 @@ export function drawShadowedTextAligned(hdc, text, x, y, maxWidth, fontIndex, co
     return; // eax not set: original returns caller's stale eax (_abi.json returns "none"; eax = SelectObject result here)
 }
 
-// Port of sub_41a803 — PseudoC-result/sub_41a803.c; disasm 0x41a803
+// Original: sub_41a803 at 0x41a803
 // Not a function: _abi.json "fragment_of": ["sub_41a7d6"]; entry 1 of the jump table at 0x478cfc
 // (dispatch 0x41a7fc). Its code belongs to sub_41a7d6. Kept as a throwing stub.
 export const sub_41a803 = unported('sub_41a803'); // fragment of sub_41a7d6 (jump-table case), not an entry point
 
-// Port of sub_41a96c — PseudoC-result/sub_41a96c.c; disasm 0x41a96c
+// Original: sub_41a96c at 0x41a96c
 // Not a function: _abi.json "fragment_of": ["sub_41a7d6"]; entry 0 of the jump table at 0x478cfc
 // (dispatch 0x41a7fc). Its code belongs to sub_41a7d6. Kept as a throwing stub.
 export const sub_41a96c = unported('sub_41a96c'); // fragment of sub_41a7d6 (jump-table case), not an entry point
 
-// Port of sub_41a9db — PseudoC-result/sub_41a9db.c; disasm 0x41a9db
+// Original: sub_41a9db at 0x41a9db
 // Not a function: _abi.json "fragment_of": ["sub_41a7d6"]; entry 2 of the jump table at 0x478cfc
 // (dispatch 0x41a7fc). Its code belongs to sub_41a7d6. Kept as a throwing stub.
 export const sub_41a9db = unported('sub_41a9db'); // fragment of sub_41a7d6 (jump-table case), not an entry point
 
-// Port of sub_41aa47 — PseudoC-result/sub_41aa47.c; disasm 0x41aa47
+// Original: sub_41aa47 at 0x41aa47
 // Not a function: _abi.json "fragment_of": ["sub_41a7d6"]; entry 3 of the jump table at 0x478cfc
 // (dispatch 0x41a7fc). Its code belongs to sub_41a7d6. Kept as a throwing stub.
 export const sub_41aa47 = unported('sub_41aa47'); // fragment of sub_41a7d6 (jump-table case), not an entry point
 
-// Port of sub_41aabb — PseudoC-result/sub_41aabb.c; disasm 0x41aabb
+// Original: sub_41aabb at 0x41aabb
 // Not a function: _abi.json "fragment_of": ["sub_41a7d6"]; entry 4 of the jump table at 0x478cfc
 // (dispatch 0x41a7fc). Its code belongs to sub_41a7d6. Kept as a throwing stub.
 export const sub_41aabb = unported('sub_41aabb'); // fragment of sub_41a7d6 (jump-table case), not an entry point
 
-// Port of sub_41b2f7 — PseudoC-result/sub_41b2f7.c; disasm 0x41b2f7
+// Original: sub_41b2f7 at 0x41b2f7
 // Not a function: _abi.json "fragment_of": ["sub_41adb0"]; entries 0..3 of the jump table at 0x478db4
 // (dispatch 0x41b294). Its code belongs to sub_41adb0. Kept as a throwing stub.
 export const sub_41b2f7 = unported('sub_41b2f7'); // fragment of sub_41adb0 (jump-table case), not an entry point
 
-// Port of sub_41bd80 — PseudoC-result/sub_41bd80.c; disasm 0x41bd80
+// Original: sub_41bd80 at 0x41bd80
 // Not a function: _abi.json "fragment_of": ["sub_41adb0"]; entry 0 of the jump table at 0x478df4
 // (dispatch 0x41bd79). Its code belongs to sub_41adb0. Kept as a throwing stub.
 export const sub_41bd80 = unported('sub_41bd80'); // fragment of sub_41adb0 (jump-table case), not an entry point

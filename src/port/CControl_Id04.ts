@@ -1,6 +1,5 @@
 // CControl_Id04 — vtable 0x476218, base CControl 0x475ec4, size 0x14, factory id 4
 // (ControlsCommands.md §2.7 / §0). Fields: +0x10 int16, +0x12 int8.
-// Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { ref } from "../runtime/mem.js";
 import { CControl, setClass } from "./classes.ts";
@@ -8,25 +7,25 @@ import { CControl, setClass } from "./classes.ts";
 
 // vtable 0x476218
 export class CControl_Id04 extends CControl {
-    // Port of sub_404680 — PseudoC-result/sub_404680.c; ghidra fcn.00404680.c (absent); disasm 0x404680
+    // Original: sub_404680 at 0x404680
     // vtable slot +0x50 (type id). No stack inputs, plain `ret`. ecx is not read but is the first param
     // (vtable-slot target, _conventions.md §7a Q1). Returns al only.
     getFactoryId(): any {
       return 0x4;                             // 0x404683: mov al, 0x4
     }
 
-    // Port of sub_404687 — PseudoC-result/sub_404687.c; ghidra fcn.00404687.c (absent); disasm 0x404687
+    // Original: sub_404687 at 0x404687
     // vtable slot +0x2c (Execute); thiscall (this, s0), ret 4 (0x4046a2). s0 is never read.
     onTimerEvent(eventCode: any): any {
       // 0x40468d: push dword [ebx+0x12] (int8 field, widened push reading +0x12..+0x15, 2 bytes past the
-      //           0x14-byte object; sub_43b3e1 reads only byte [ebp+0xc] @0x43b3f8 — decision X1: narrow read)
+      //           0x14-byte object; sub_43b3e1 reads only byte [ebp+0xc] @0x43b3f8 — narrow read)
       // 0x404690: push dword [ebx+0x10] (int16 field, widened push; sub_43b3e1 never reads [ebp+0x8])
       // 0x404693..0x404696: ecx = [ebx+0x8] (world); call sub_43b3e1 (ret 8)
       this.world.acknowledgeSyncPhase(this.senderPlayerNumber, this.syncPhase);
       return 1;                               // 0x40469b: mov eax, 0x1
     }
 
-    // Port of sub_4046a5 — PseudoC-result/sub_4046a5.c; ghidra fcn.004046a5.c (absent); disasm 0x4046a5
+    // Original: sub_4046a5 at 0x4046a5
     // vtable slot +0x4c (Write); thiscall (this, stream), ret 4 (0x4046ce).
     // The `push eax` @0x4046a8 only reserves the local [ebp-0x4] (= this spill @0x4046aa); eax is not a param.
     writeToStream(stream: any): any {
@@ -38,7 +37,7 @@ export class CControl_Id04 extends CControl {
       return stream.writeInt8(this.syncPhase); // eax = result of the last call (0x4046ca..0x4046ce: no eax write)
     }
 
-    // Port of sub_4046d1 — PseudoC-result/sub_4046d1.c; ghidra fcn.004046d1.c (absent); disasm 0x4046d1
+    // Original: sub_4046d1 at 0x4046d1
     // vtable slot +0x48 (Read); thiscall (this, stream), ret 4 (0x4046fc).
     readFromStream(stream: any): any {
       // 0x4046dc..0x4046e7: push this+0x10 (&int16 field); ecx = ebx; call [vt+0x10] (stream reads int16*)
@@ -47,7 +46,7 @@ export class CControl_Id04 extends CControl {
       return stream.readInt8(ref(this, 'field_0x12')); // eax = result of the last call (0x4046f8..0x4046fc)
     }
 
-    // Port of sub_404700 — PseudoC-result/sub_404700.c; ghidra fcn.00404700.c (absent); disasm 0x404700
+    // Original: sub_404700 at 0x404700
     // default ctor (factory id 4, sub_42fea2): ecx = this, plain `ret` (0x404727).
     /** Default constructor (CControl_Id04). */
     initControlId04Default(): any {
@@ -59,7 +58,7 @@ export class CControl_Id04 extends CControl {
       return this;                            // 0x404723: mov eax, ebx
     }
 
-    // Port of sub_404728 — PseudoC-result/sub_404728.c; ghidra fcn.00404728.c (absent); disasm 0x404728
+    // Original: sub_404728 at 0x404728
     // ctor: thiscall (this, a, b), ret 8 (0x404753).
     /** Constructor (CControl_Id04). */
     initControlId04(arg2: any, arg3: any): any {

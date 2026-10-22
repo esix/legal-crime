@@ -66,7 +66,7 @@ export function GlobalAlloc(uFlags, dwBytes) {
 }
 
 // GlobalFree — IAT 0x401ef4; 19 live sites (CSoundSlot, sub_439830, sub_439fa0); result ignored except as stale
-// eax. §10: no-op (decision X7); return 0 (NULL = success).
+// eax. §10: no-op; return 0 (NULL = success).
 export function GlobalFree(hMem) {
     return 0;
 }

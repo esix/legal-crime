@@ -5,7 +5,7 @@
 //
 // Layout note: _layouts.json makes +0x24 one char[0x3c] block (+0x24..+0x5f), but the original also accesses the
 // dwords +0x58 (sub_444860, sub_4448c0, sub_444d50, sub_444d70) and +0x5c (sub_444860) inside that range. Those
-// dword accesses are ported as rd32/wr32 on field_0x24 at offsets 0x34 / 0x38 (§12b), so they alias the bytes
+// dword accesses are ported as rd32/wr32 on field_0x24 at offsets 0x34 / 0x38, so they alias the bytes
 // exactly as in the original. UNVERIFIED: spec gap reported (the string at +0x24 is copied with a length taken
 // from the packet, so its real capacity is not determinable from sub_443271).
 // <imports>
@@ -18,7 +18,7 @@ import { parsePlayerInfoMessage } from "./free_4431c0.js";
 
 // vtable 0x48d8c4
 export class CRefItem_48d8c4 extends CRefItem {
-    // Port of sub_444d20 — PseudoC-result/sub_444d20.c; ghidra (absent); disasm 0x444d20
+    // Original: sub_444d20 at 0x444d20
     // Deleting dtor (vtable 0x48d8c4 slot +0). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flags.
     destroy(flags: any): any {
         setClass(this, CRefItem_48d8c4);                         // 0x444d2a: mov dword [ebx], 0x48d8c4
@@ -29,7 +29,7 @@ export class CRefItem_48d8c4 extends CRefItem {
       return this;                                       // 0x444d46: mov eax, ebx; 0x444d4a: ret 0x4
     }
 
-    // Port of sub_444860 — PseudoC-result/sub_444860.c; ghidra fcn.00444860.c; disasm 0x444860
+    // Original: sub_444860 at 0x444860
     // Ctor. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = CPacket (esi), parsed by sub_443271 and then deleted.
     /** Constructor (CRefItem_48d8c4). */
     initRefItem48d8c4(s0: any): any {
@@ -47,7 +47,7 @@ export class CRefItem_48d8c4 extends CRefItem {
       return this;                                       // 0x4448b2: mov eax, ebx; 0x4448b7: ret 0x4
     }
 
-    // Port of sub_419080 — PseudoC-result/sub_419080.c; ghidra fcn.00419080.c; disasm 0x419080
+    // Original: sub_419080 at 0x419080
     // Shared accessor. __thiscall (ecx = this), no stack slots (plain ret). Returns the int16 at +0x8 in ax.
     /** Returns the player id word at +0x8. */
     getPlayerId(): any {
@@ -57,7 +57,7 @@ export class CRefItem_48d8c4 extends CRefItem {
       return this.playerId;
     }
 
-    // Port of sub_4190e0 — PseudoC-result/sub_4190e0.c; ghidra fcn.004190e0.c; disasm 0x4190e0
+    // Original: sub_4190e0 at 0x4190e0
     // Shared accessor. __thiscall (ecx = this), no stack slots (plain ret). Returns the int16 at +0xa in ax.
     /** Returns the ready flag word at +0xa. */
     getReadyFlag(): any {
@@ -66,7 +66,7 @@ export class CRefItem_48d8c4 extends CRefItem {
       return this.readyFlag;
     }
 
-    // Port of sub_4448c0 — PseudoC-result/sub_4448c0.c; ghidra fcn.004448c0.c; disasm 0x4448c0
+    // Original: sub_4448c0 at 0x4448c0
     // __thiscall (ecx = this), 1 stack slot (ret 4): s0 = CPacket (esi). If the packet's number field matches the word
     // at +0x8 (sub_442c32), sets +0x58 = 1, re-parses the packet into the fields, deletes it and returns 1; else 0.
     /** If the packet is for this player, marks it present, re-parses its fields and deletes the packet. */
@@ -89,14 +89,14 @@ export class CRefItem_48d8c4 extends CRefItem {
       return 1;                                         // 0x44490b: mov eax, 0x1; 0x444913: ret 0x4
     }
 
-    // Port of sub_444d50 — PseudoC-result/sub_444d50.c; ghidra fcn.00444d50.c; disasm 0x444d50
+    // Original: sub_444d50 at 0x444d50
     // __thiscall (ecx = this), no stack slots (plain ret). Returns the dword at +0x58.
     /** Returns the presence flag at +0x58 (set when refreshed by a packet). */
     isPresent(): any {
       return rd32(this.infoText, 0x34);                // 0x444d5a: mov eax, dword [eax+0x58] (inside the +0x24 block, see header)
     }
 
-    // Port of sub_444d70 — PseudoC-result/sub_444d70.c; ghidra fcn.00444d70.c; disasm 0x444d70
+    // Original: sub_444d70 at 0x444d70
     // __thiscall (ecx = this), no stack slots (plain ret). Clears the dword at +0x58.
     /** Clears the presence flag at +0x58. */
     clearPresent(): any {

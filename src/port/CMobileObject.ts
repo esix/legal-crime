@@ -4,7 +4,6 @@
 // Strict port of: sub_423f80, sub_423fd0, sub_424040, sub_424080, sub_4240b0, sub_424100, sub_424120,
 // sub_424140, sub_424180, sub_4241a0, sub_4241c0, sub_4241d0, sub_4241f0, sub_424210, sub_424230,
 // sub_424250, sub_4395c0, sub_439620, sub_439690, sub_439710, sub_439764, sub_4397b4.
-// Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { ro_u32 } from "../runtime/image.js";
 import { hi16s, idiv32, irem32, lo16s, lo16u, localRef, rd16s, setHi16, setLo16, wr32 } from "../runtime/mem.js";
@@ -15,45 +14,45 @@ import { getBaseTimeInterval } from "./free_40f126.js";
 
 // vtable 0x4809c0
 export class CMobileObject extends CMapObject {
-    // Port of sub_423fd0 — PseudoC-result/sub_423fd0.c; ghidra fcn.00423fd0.c; disasm 0x423fd0
+    // Original: sub_423fd0 at 0x423fd0
     // vtable slot +0xc. ecx param per §7a Q1 (unread). Returns 2.
     getPlacementKind(): any {
       return 2;                                       // 0x423fd3: mov eax, 0x2; 0x423fd9: ret
     }
 
-    // Port of sub_424040 — PseudoC-result/sub_424040.c; ghidra fcn.00424040.c; disasm 0x424040
+    // Original: sub_424040 at 0x424040
     // vtable slot +0x7c. ecx param per §7a Q1 (unread); s0 unread; ret 4. Returns 0.
     isDistantFromCell(cellPos: any): any {
       return 0;                                       // 0x424043: xor eax, eax; 0x424046: ret 0x4
     }
 
-    // Port of sub_424080 — PseudoC-result/sub_424080.c; ghidra fcn.00424080.c; disasm 0x424080
+    // Original: sub_424080 at 0x424080
     // vtable slot +0x8c. Forwards to the host's slot +0x8c and returns its eax.
     getParentBlock(): any {
       const ecx = this.hostObject;                    // 0x424087..0x42408a: mov eax, [ebp-4]; mov ecx, [eax+0x28]
       return ecx.getParentBlock();                   // 0x42408d..0x42408f: mov eax, [ecx]; call [eax+0x8c]; 0x424098: ret
     }
 
-    // Port of sub_4240b0 — PseudoC-result/sub_4240b0.c; ghidra fcn.004240b0.c; disasm 0x4240b0
+    // Original: sub_4240b0 at 0x4240b0
     // vtable slot +0x94. ecx param per §7a Q1 (unread). Returns 1.
     isMobileObject(): any {
       return 1;                                       // 0x4240b3: mov eax, 0x1; 0x4240b9: ret
     }
 
-    // Port of sub_424100 — PseudoC-result/sub_424100.c; ghidra fcn.00424100.c; disasm 0x424100
+    // Original: sub_424100 at 0x424100
     // vtable slot +0xd4. Calls this->vt[0x11c]() and returns its eax.
     shouldFlashOnMinimap(): any {
       return this.isUnderAttack();                  // 0x42410a..0x42410c: mov eax, [ecx]; call [eax+0x11c]; 0x424115: ret
     }
 
-    // Port of sub_424120 — PseudoC-result/sub_424120.c; ghidra fcn.00424120.c; disasm 0x424120
+    // Original: sub_424120 at 0x424120
     // vtable slot +0x12c (GetHost). Returns field_0x28.
     /** Returns the map object the mobile currently stands in or rides in (+0x28). */
     getHostObject(): any {
       return this.hostObject;                         // 0x424127..0x42412a: mov eax, [ebp-4]; mov eax, [eax+0x28]; 0x424130: ret
     }
 
-    // Port of sub_424140 — PseudoC-result/sub_424140.c; ghidra fcn.00424140.c; disasm 0x424140
+    // Original: sub_424140 at 0x424140
     // vtable slot +0x130 (SetHost). ecx = this, s0 = host; ret 4. eax = s0 at return.
     /** Sets the map object the mobile stands in or rides in (+0x28). */
     setHostObject(host: any): any {
@@ -61,7 +60,7 @@ export class CMobileObject extends CMapObject {
       return host;                                     // 0x424150..0x424153: ret 0x4 (eax unchanged)
     }
 
-    // Port of sub_424180 — PseudoC-result/sub_424180.c; ghidra fcn.00424180.c; disasm 0x424180
+    // Original: sub_424180 at 0x424180
     // vtable slot +0x138. ecx = this, s0 = value; ret 4. Stores the dword field_0x30 (G3 widest access); eax = s0.
     /** Setter for the unknown dword field +0x30; no known callers. */
     setAuxValue30(value: any): any {
@@ -70,21 +69,21 @@ export class CMobileObject extends CMapObject {
       return eax;                                     // 0x424190..0x424193: ret 0x4 (eax unchanged)
     }
 
-    // Port of sub_4241a0 — PseudoC-result/sub_4241a0.c; ghidra fcn.004241a0.c; disasm 0x4241a0
+    // Original: sub_4241a0 at 0x4241a0
     // vtable slot +0x13c. Returns the dword field_0x30.
     /** Getter for the unknown dword field +0x30; no known callers. */
     getAuxValue30(): any {
       return this.auxValue;                         // 0x4241a7..0x4241aa: mov eax, [ebp-4]; mov eax, [eax+0x30]; 0x4241b0: ret
     }
 
-    // Port of sub_4241c0 — PseudoC-result/sub_4241c0.c; ghidra fcn.004241c0.c; disasm 0x4241c0
+    // Original: sub_4241c0 at 0x4241c0
     // vtable slot +0x144. ecx param per §7a Q1 (unread); s0, s1 unread; ret 8. Returns 2.
     /** Classifies a cell for movement: 1 target reachable, 2 road, 0 blocked (base returns 2). */
     classifyMoveTarget(cell: any, checkEnterable: any): any {
       return 2;                                       // 0x4241c3: mov eax, 0x2; 0x4241c9: ret 0x8
     }
 
-    // Port of sub_4241d0 — PseudoC-result/sub_4241d0.c; ghidra fcn.004241d0.c; disasm 0x4241d0
+    // Original: sub_4241d0 at 0x4241d0
     // vtable slot +0x14c. Loads only ax = word field_0x34.
     /** Returns the movement step countdown (+0x34). */
     getStepCountdown(): any {
@@ -94,7 +93,7 @@ export class CMobileObject extends CMapObject {
       return this.stepCountdown;                         // 0x4241e1: ret
     }
 
-    // Port of sub_4241f0 — PseudoC-result/sub_4241f0.c; ghidra fcn.004241f0.c; disasm 0x4241f0
+    // Original: sub_4241f0 at 0x4241f0
     // vtable slot +0x154. ecx param per §7a Q1 (unread); s0, s1 = int32* out-params (refs, §4); s2 unread; ret 0xc.
     /** Writes the pixel offset of the in-progress step into outDx/outDy. */
     getDrawOffset(outDx: any, outDy: any, flag: any): any {
@@ -104,20 +103,20 @@ export class CMobileObject extends CMapObject {
       return eax;                                     // 0x424200: ret 0xc
     }
 
-    // Port of sub_424210 — PseudoC-result/sub_424210.c; ghidra fcn.00424210.c; disasm 0x424210
+    // Original: sub_424210 at 0x424210
     // vtable slot +0x158. ecx param per §7a Q1 (unread). Returns 0.
     /** Animation class of the current state (e.g. 1 walking, 3 dying); base returns 0. */
     getAnimationKind(): any {
       return 0;                                       // 0x424213: xor eax, eax; 0x424216: ret
     }
 
-    // Port of sub_424230 — PseudoC-result/sub_424230.c; ghidra fcn.00424230.c; disasm 0x424230
+    // Original: sub_424230 at 0x424230
     // vtable slot +0x60 (GetPos). Returns the packed dword field_0x2c.
     getPosition(): any {
       return this.mobileCellPos;                         // 0x424237..0x42423a: mov eax, [ebp-4]; mov eax, [eax+0x2c]; 0x424240: ret
     }
 
-    // Port of sub_424250 — PseudoC-result/sub_424250.c; ghidra fcn.00424250.c; disasm 0x424250
+    // Original: sub_424250 at 0x424250
     // vtable slot +0x134 (SetPos). ecx = this, s0 = packed pos; ret 4. eax = s0 at return.
     /** Stores the packed {x,y} map cell position (+0x2c). */
     setCellPosition(packedPos: any): any {
@@ -126,7 +125,7 @@ export class CMobileObject extends CMapObject {
       return eax;                                     // 0x424260..0x424263: ret 0x4 (eax unchanged)
     }
 
-    // Port of sub_4395c0 — PseudoC-result/sub_4395c0.c; ghidra fcn.004395c0.c; disasm 0x4395c0
+    // Original: sub_4395c0 at 0x4395c0
     // vtable slot +0x24. ecx = this; plain ret. Schedules this object (sub_43af10 code 5) at world time
     // + (int16)sub_43b187(0x3c). Returns sub_43af10's eax.
     onAddedToWorld(): any {
@@ -149,7 +148,7 @@ export class CMobileObject extends CMapObject {
       return this.world.scheduleEvent(this, 5, s2);   // 0x439619..0x43961d: eax = its result; ret
     }
 
-    // Port of sub_439620 — PseudoC-result/sub_439620.c; ghidra fcn.00439620.c; disasm 0x439620
+    // Original: sub_439620 at 0x439620
     // vtable slot +0x2c. ecx = this, s0 = code (read as a word); ret 4. Returns 1.
     onTimerEvent(eventCode: any): any {
       const var_c = new CPtr();             // [ebp-0xc] stack CPtr (decision X2 / X3)
@@ -177,7 +176,7 @@ export class CMobileObject extends CMapObject {
       return 1;                                       // 0x439682: mov eax, 0x1; 0x43968b: ret 0x4
     }
 
-    // Port of sub_439690 — PseudoC-result/sub_439690.c; ghidra fcn.00439690.c; disasm 0x439690
+    // Original: sub_439690 at 0x439690
     // vtable slot +0x140. ecx = this, s0 = direction (read as movsx word), s1 unread; ret 8.
     // Detaches from the host, steps field_0x2c by the direction table, attaches to the map object at the new
     // position. Returns 0x3c.
@@ -213,7 +212,7 @@ export class CMobileObject extends CMapObject {
       return 0x3c;                                    // 0x439701: mov eax, 0x3c; 0x43970a: ret 0x8
     }
 
-    // Port of sub_439710 — PseudoC-result/sub_439710.c; ghidra fcn.00439710.c; disasm 0x439710
+    // Original: sub_439710 at 0x439710
     // vtable slot +0xb4. ecx = this, s0 = CTile set (ecx of sub_437780/sub_437910), s1 = x, s2 = y, s3 unread; ret 0x10.
     // Draws sprite 0xad2 with frame field_0x24 and advances the frame until the last one.
     drawSelectionMarker(tileDrawer: any, x: any, y: any, unused: any): any {
@@ -235,7 +234,7 @@ export class CMobileObject extends CMapObject {
       return; // eax not set: original returns caller's stale eax
     }
 
-    // Port of sub_439764 — PseudoC-result/sub_439764.c; ghidra fcn.00439764.c; disasm 0x439764
+    // Original: sub_439764 at 0x439764
     // vtable slot +0x150 (tick). ecx = this, s0 = CTile set (ecx of sub_437910), s1 = force flag; ret 8.
     // Decrements the countdown field_0x34 while > 0 and advances the animation frame field_0x38.
     /** Per-tick update: decrements step countdown and advances the animation frame. */
@@ -259,7 +258,7 @@ export class CMobileObject extends CMapObject {
       return eax;                                     // 0x4397ae..0x4397b1: pop esi; pop ebx; pop ebp; ret 0x8
     }
 
-    // Port of sub_4397b4 — PseudoC-result/sub_4397b4.c; ghidra fcn.004397b4.c; disasm 0x4397b4
+    // Original: sub_4397b4 at 0x4397b4
     // vtable slot +0x148 (draw). ecx = this, s0 = CTile set (ecx of sub_437780), s1 = x, s2 = y, s3 unread; ret 0x10.
     // Stack sharing (_abi.md §8, call 0x439800): the pushes at 0x4397e3/0x4397ec/0x4397f3 stay on the stack across
     // the vt[0x68] call (no stack slots) and become sub_437780's s3/s2/s1; the cwde'd vt[0x68] result is its s0.
@@ -289,7 +288,7 @@ export class CMobileObject extends CMapObject {
       return tileSet.drawSprite(p0, p1, p2, p3);          // 0x439805..0x439809: eax = its result; ret 0x10
     }
 
-    // Port of sub_423f80 — PseudoC-result/sub_423f80.c; ghidra fcn.00423f80.c; disasm 0x423f80
+    // Original: sub_423f80 at 0x423f80
     // CMobileObject ctor. ABI: ecx = this, s0 = world (to CMapObject ctor), s1 = host; ret 8; returns this.
     /** Constructor (CMobileObject). */
     initMobileObject(s0: any, s1: any): any {

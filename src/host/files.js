@@ -3,14 +3,14 @@
 //
 // The store is crt.js CRT_FILES (key = path relative to the game directory with '\' separators and the on-disk
 // case of js-port/assets, value = Uint8Array). The CRT shims (fopen & co.) and the Win32 shims below
-// (FindFirstFileA, and mmioOpenA in the audio module) use this same table (§9).
+// (FindFirstFileA, and mmioOpenA in the audio module) use this same table.
 // Lookup is case-insensitive with '/' == '\' (the rule of crt.js crtFileKey).
 //
 // Owns the H key (src/host/state.js) `files` (= CRT_FILES). Sets the thread last-error value only where §10 says
 // the shim does (FindNextFileA end = 18), through core's setLastError (kernel32.js);
 // GetLastError (kernel32.js) returns it.
 //
-// Imports implemented here (§10): CloseHandle (throws: only network handles reach it), FindFirstFileA,
+// Imports implemented here: CloseHandle (throws: only network handles reach it), FindFirstFileA,
 // FindNextFileA, FindClose. Game pictures are not in this store: see pictures.ts.
 // Not implemented (stay throwing stubs, §10/§11): GetFileSize, _lopen, _lread, _lclose (dead, X6 / unreferenced
 // sub_407a35, sub_4467a0); SetFilePointer, WriteFile, DeleteFileA, GetFileType (CRT-internal: crt.js implements

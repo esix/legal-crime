@@ -1,7 +1,6 @@
 // CGameObject_Kind8 — vtable 0x488cbc, base CGameObject (0x475f9c), size 0x20 (Players.md §4; _layouts.json
 // "CGameObject_Kind8"). Fields: +0x8 CWorld* (inherited), +0x10 int32 GetTickCount stamp, +0x14 int32 timeout flag,
 // +0x18 int32 "local-player notice created" flag, +0x1c int8 snapshot of CWorld byte +0x1a6 (sub_414ba0).
-// Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { lo16s } from "../runtime/mem.js";
 import { CControl_Id04, CGameObject, CPtr, setClass } from "./classes.ts";
@@ -11,7 +10,7 @@ import { queryCommStatus, readTickCount } from "./free_407e51.js";
 
 // vtable 0x488cbc
 export class CGameObject_Kind8 extends CGameObject {
-    // Port of sub_436fa7 — PseudoC-result/sub_436fa7.c; ghidra fcn.00436fa7.c (absent); disasm 0x436fa7
+    // Original: sub_436fa7 at 0x436fa7
     // vtable slot +0x24 (on add-to-world). __thiscall: ecx = this (0x436fae: mov ebx, ecx), no stack slots (plain ret
     // @0x436ffd). Returns sub_43af10's eax (0x436ff4 is the last call; eax is untouched until ret).
     onAddedToWorld(): any {
@@ -34,7 +33,7 @@ export class CGameObject_Kind8 extends CGameObject {
       return this.world.scheduleEvent(this, 2, var_c.value);
     }
 
-    // Port of sub_437000 — PseudoC-result/sub_437000.c; ghidra fcn.00437000.c (absent); disasm 0x437000
+    // Original: sub_437000 at 0x437000
     // vtable slot +0x2c (event handler). __thiscall: ecx = this (0x437009: mov ebx, ecx), s0 = event code read as a
     // signed word (0x437012: movsx eax, word ptr [ebp+0x8]); ret 4 (@0x437234 / 0x437247).
     // Code 2: per-tick update; code 1: sub_43b354 then return sub_43b340. Other codes return 0.
@@ -150,13 +149,13 @@ export class CGameObject_Kind8 extends CGameObject {
       return var_18;                          // 0x43722b: mov eax, [ebp-0x18]; ret 0x4 (0x437234)
     }
 
-    // Port of sub_437250 — PseudoC-result/sub_437250.c; ghidra fcn.00437250.c (absent); disasm 0x437250
+    // Original: sub_437250 at 0x437250
     // vtable slot +0x00 (GetKind). ecx unread (Q1: vtable-slot targets take ecx); plain ret @0x437259.
     getKind(): any {
       return 8;                               // 0x437253: mov eax, 0x8
     }
 
-    // Port of sub_436f80 — PseudoC-result/sub_436f80.c; ghidra fcn.00436f80.c; disasm 0x436f80
+    // Original: sub_436f80 at 0x436f80
     // ctor. __thiscall: ecx = this (0x436f84: mov ebx, ecx), s0 = CWorld* (ret 4 @0x436fa4). Returns this.
     /** Constructor (CGameObject_Kind8). */
     initGameObjectKind8(s0: any): any {

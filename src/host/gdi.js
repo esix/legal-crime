@@ -5,9 +5,9 @@
 // _conventions.md §4 (NULL = 0, refs), §11 "Strings" (char* = image VA or cp1251 byte view, decoded only in the
 // host text shim), §12b (cbyte, rd32/rd16u on byte buffers), §12d (W32_* structs).
 //
-// Handles are host objects from ./dc.js, compared with === (§5.1). Invalid handle values the game can pass: 0, -1.
+// Handles are host objects from ./dc.js, compared with ===. Invalid handle values the game can pass: 0, -1.
 // All drawing goes into the 16-bit pixels of the DC's surface (dc.surf.px, read at call time so Flip's swap is
-// honoured), clipped to the surface (§5.3 "output clipped to the surface").
+// honoured), clipped to the surface.
 import { cbyte, rd32, rd16u } from '../runtime/mem.js';
 import { pixelFromColorref, colorrefFromPixel, pixelFromBGR } from './color16.js';
 import { findPicture } from './pictures.ts';
@@ -21,7 +21,7 @@ const SRCCOPY = 0xcc0020;                  // wingdi.h; StretchBlt @0x4079ea, St
 const DIB_RGB_COLORS = 0;                  // wingdi.h; sub_468ed0 0x46901e, sub_408382 0x40838d
 const CLR_INVALID = 0xffffffff | 0;        // wingdi.h; §10 GetPixel out of bounds
 const OPAQUE = 2;                          // wingdi.h; §5.5 default background mode
-const TRANSPARENT = 1;                     // wingdi.h; SetBkMode(1) before all text (§5.2)
+const TRANSPARENT = 1;                     // wingdi.h; SetBkMode(1) before all text
 const TA_RIGHT = 2;                        // wingdi.h; sub_41a648 0x41a78b
 const TA_CENTER = 6;                       // wingdi.h; sub_41a648 0x41a7a0, sub_40f126 0x40f25a
 const PS_SOLID = 0, PS_DASH = 1, PS_DOT = 2; // wingdi.h; sub_43d879 pen styles (§10 CreatePen)
@@ -62,7 +62,7 @@ function cstrBytes(p) {
     return out;
 }
 
-// cp1251 decoding, done only here (_conventions.md §11 "Strings"). One character per byte (single-byte charset).
+// cp1251 decoding, done only here. One character per byte (single-byte charset).
 const CP1251 = (() => {
     const all = new Uint8Array(256);
     for (let i = 0; i < 256; i++) all[i] = i;
@@ -344,7 +344,7 @@ export function LineTo(hdc, x, y) {
 
 // FillRect — USER32 IAT 0x401fdc; §10: FillRect(hdc, W32_RECT, hbrush) at CTextWidget (0x4062b7, 0x4063ba),
 // CGameScreen sub_40a245 / sub_40a997, CNewGameScreen sub_424c51 (2), CStartNetScreen sub_434720.
-// Fill [left,right) x [top,bottom) clipped to the surface with the brush colour (§4.3). Return 1.
+// Fill [left,right) x [top,bottom) clipped to the surface with the brush colour. Return 1.
 export function FillRect(hdc, lprc, hbr) {
     const surf = dcSurface(hdc, 'FillRect');
     if (!isGdi(hbr, 'brush')) {
@@ -446,7 +446,7 @@ export function StretchDIBits(hdc, xDest, yDest, wDest, hDest, xSrc, ySrc, wSrc,
     if (wDest <= 0 || hDest <= 0 || wSrc <= 0 || hSrc <= 0) {
         throw new Error('StretchDIBits: non-positive extents are not used by the game (UNVERIFIED)');
     }
-    // RGBQUAD table at lpbmi + biSize (B, G, R, reserved) → 16-bit pixels (§4.3).
+    // RGBQUAD table at lpbmi + biSize (B, G, R, reserved) → 16-bit pixels.
     const lut = new Uint16Array(256);
     for (let i = 0; i < 256; i++) {
         const o = biSize + i * 4;
@@ -499,7 +499,7 @@ export function GetTextExtentPoint32A(hdc, lpString, c, psizl) {
 // TextOutA — IAT 0x401f60; §10/§5.2: CHudButton sub_4020b2 (4), CTextWidget sub_406133 (2), sub_40f126 (2),
 // sub_41a648 (2): TextOutA(hdc, x, y, char* (image VA or Int8Array view), count), always after SetBkMode(TRANSPARENT)
 // and SetTextAlign(0 / 2 TA_RIGHT / 6 TA_CENTER). Decode count cp1251 bytes, render with the selected font in the DC
-// text colour (§4.3), alignment TA_LEFT/TA_RIGHT/TA_CENTER horizontally and TA_TOP vertically (y = top of the
+// text colour, alignment TA_LEFT/TA_RIGHT/TA_CENTER horizontally and TA_TOP vertically (y = top of the
 // character cell). Return 1.
 export function TextOutA(hdc, x, y, lpString, c) {
     const surf = dcSurface(hdc, 'TextOutA');
@@ -522,7 +522,7 @@ export function TextOutA(hdc, x, y, lpString, c) {
     const y0 = y | 0;
 
     // OPAQUE background (§5.5 default): GDI fills the text cell with the background colour. The game always sets
-    // TRANSPARENT first (§5.2), so this branch is not reached by live code.
+    // TRANSPARENT first, so this branch is not reached by live code.
     if (hdc.bkMode !== TRANSPARENT) {
         fillPixels(surf, x0, y0, x0 + cx, y0 + font.cellH, pixelFromColorref(hdc.bkColor));
     }

@@ -1,29 +1,27 @@
 // CMapObject (part 1) — vtable 0x48b768, base CGameObject, size 0x28
-// (docs/specs/structs/GameObjectBase.md §3; _layouts.json "CMapObject"; _vtables.json "0x48b768").
+//.
 // Fields used here: +0x10 i32 (selection flag), +0x14 ptr (owner), +0x18 i32 (relation).
 //
-// ABI note (_conventions.md §7a, _abi.md Q1): every function here is a vtable-slot target, so it
+// ABI note: every function here is a vtable-slot target, so it
 // takes ecx (`arg1`) first even when the body never reads it, matching the virtual call form
 // obj.vtable[off](obj, ...). Stack slots are named s0, s1, ... and the count comes from `ret N` (N / 4).
 //
 // CMapObject (part 2) — vtable 0x48b768, base CGameObject, size 0x28
-// (docs/specs/structs/GameObjectBase.md §3; _layouts.json "CMapObject"; _vtables.json "0x48b768").
+//.
 // Fields: +0x08 world ptr (CGameObject), +0x10 i32 selection flag, +0x14 ptr owner, +0x18 i32 relation,
 // +0x1c i32 timestamp, +0x20 u16 HP (mixed signedness, G1: each read site extends as its instruction does),
 // +0x24 i32 marker frame.
 //
-// ABI (_conventions.md §7a, _abi.json): JS params = _abi.json "params"; vtable-slot targets take ecx first
-// (Q1) even when the body never reads it. Stack slots are s0, s1, ... (count from `ret N`).
+// even when the body never reads it. Stack slots are s0, s1, ... (count from `ret N`).
 //
 // CMapObject (part 3) — vtable 0x48b768, base CGameObject, size 0x28
-// (docs/specs/structs/GameObjectBase.md §3; _layouts.json "CMapObject"; _vtables.json "0x48b768").
+//.
 // Fields used here: +0x08 world ptr (CGameObject base), +0x14 ptr (owner), +0x1c i32 (timestamp).
 //
-// ABI (_conventions.md §7a, _abi.json): JS params = _abi.json "params"; vtable-slot targets take ecx first
-// (Q1) even when the body never reads it. Stack slots are s0, s1, ... (count from `ret N`).
+// even when the body never reads it. Stack slots are s0, s1, ... (count from `ret N`).
 //
 // CMapObject — extra vtable methods (vtable 0x48b768; slots shared by many derived vtables, see _vtables.json).
-// Batch B_extra. Faithful port; see docs/specs/structs/_conventions.md.
+// Faithful port; see docs/specs/structs/_conventions.md.
 // Neither method has a PseudoC sub_ file or a ghidra fcn file (_func_owner.json note); the disassembly
 // (docs/disasm/capone_text.dis) is the only evidence.
 // <imports>
@@ -37,7 +35,7 @@ import { clearGameHudButton } from "./free_433b20.js";
 
 // vtable 0x48b768
 export class CMapObject extends CGameObject {
-    // Port of sub_402930 — PseudoC-result/sub_402930.c; ghidra fcn.00402930.c; disasm 0x402930
+    // Original: sub_402930 at 0x402930
     // CMapObject slot +0x6c: getter of +0x10 (int32). fastcall (ecx = this), plain ret.
     /** Returns the selection flag (+0x10). */
     isSelected(): any {
@@ -45,7 +43,7 @@ export class CMapObject extends CGameObject {
         return this.selected;             // 0x40293a: mov eax, dword ptr [eax+0x10]; 0x402940: ret
     }
 
-    // Port of sub_402950 — PseudoC-result/sub_402950.c; ghidra fcn.00402950.c; disasm 0x402950
+    // Original: sub_402950 at 0x402950
     // CMapObject slot +0x78: getter of +0x14 (owner ptr). fastcall (ecx = this), plain ret.
     /** Returns the owning player (+0x14). */
     getOwner(): any {
@@ -53,14 +51,14 @@ export class CMapObject extends CGameObject {
         return this.owner;             // 0x40295a: mov eax, dword ptr [eax+0x14]; 0x402960: ret
     }
 
-    // Port of sub_4029d0 — PseudoC-result/sub_4029d0.c; ghidra fcn.004029d0.c; disasm 0x4029d0
+    // Original: sub_4029d0 at 0x4029d0
     // CMapObject slot +0x94: returns 0. No inputs, plain ret. ecx param per §7a Q1 (vtable slot; unused).
     /** Returns 1 for mobile map objects (units, vehicles), 0 otherwise. */
     isMobileObject(): any {
         return 0;                           // 0x4029d3: xor eax, eax; 0x4029d6: ret
     }
 
-    // Port of sub_4029e0 — PseudoC-result/sub_4029e0.c; ghidra fcn.004029e0.c; disasm 0x4029e0
+    // Original: sub_4029e0 at 0x4029e0
     // CMapObject slot +0x98: empty, ret 8 (two stack slots s0, s1, never read). ecx not read. ecx param per §7a Q1 (vtable slot; unused).
     /** Reacts to a notification event code sent by another object or player. */
     handleNotification(eventCode: any, sender: any): any {
@@ -68,7 +66,7 @@ export class CMapObject extends CGameObject {
         return; // eax not set: original returns caller's stale eax   (0x4029e4: ret 8)
     }
 
-    // Port of sub_4029f0 — PseudoC-result/sub_4029f0.c; ghidra fcn.004029f0.c; disasm 0x4029f0
+    // Original: sub_4029f0 at 0x4029f0
     // CMapObject slot +0x9c: empty, ret 4 (one stack slot s0, never read). ecx not read. ecx param per §7a Q1 (vtable slot; unused).
     /** Stores the command currently assigned to or targeting this object. */
     setCurrentCommand(command: any): any {
@@ -76,21 +74,21 @@ export class CMapObject extends CGameObject {
         return; // eax not set: original returns caller's stale eax   (0x4029f4: ret 4)
     }
 
-    // Port of sub_402a00 — PseudoC-result/sub_402a00.c; ghidra fcn.00402a00.c; disasm 0x402a00
+    // Original: sub_402a00 at 0x402a00
     // CMapObject slot +0xa0: returns 0. No inputs, plain ret. ecx param per §7a Q1 (vtable slot; unused).
     /** Returns the command currently assigned to or targeting this object. */
     getCurrentCommand(): any {
         return 0;                           // 0x402a03: xor eax, eax; 0x402a06: ret
     }
 
-    // Port of sub_402a10 — PseudoC-result/sub_402a10.c; ghidra fcn.00402a10.c; disasm 0x402a10
+    // Original: sub_402a10 at 0x402a10
     // CMapObject slot +0xac: returns 0. ret 4 (one stack slot s0, never read). ecx not read. ecx param per §7a Q1 (vtable slot; unused).
     /** Returns whether the given command button is available. */
     isCommandEnabled(commandId: any): any {
         return 0;                           // 0x402a13: xor eax, eax; 0x402a16: ret 4
     }
 
-    // Port of sub_402a20 — PseudoC-result/sub_402a20.c; ghidra fcn.00402a20.c; disasm 0x402a20
+    // Original: sub_402a20 at 0x402a20
     // CMapObject slot +0xb0: empty, ret 8 (two stack slots s0, s1, never read). ecx not read. ecx param per §7a Q1 (vtable slot; unused).
     /** Draws the command panel for a multi-object selection (no portrait). */
     drawGroupPanel(surface: any, shiftHeld: any): any {
@@ -98,14 +96,14 @@ export class CMapObject extends CGameObject {
         return; // eax not set: original returns caller's stale eax   (0x402a24: ret 8)
     }
 
-    // Port of sub_402a30 — PseudoC-result/sub_402a30.c; ghidra fcn.00402a30.c; disasm 0x402a30
+    // Original: sub_402a30 at 0x402a30
     // CMapObject slot +0xb8: returns 0. No inputs, plain ret. ecx param per §7a Q1 (vtable slot; unused).
     /** Returns the screen-space height used for mouse hit-testing. */
     getPickHeight(): any {
         return 0;                           // 0x402a33: xor eax, eax; 0x402a36: ret
     }
 
-    // Port of sub_402a40 — PseudoC-result/sub_402a40.c; ghidra fcn.00402a40.c; disasm 0x402a40
+    // Original: sub_402a40 at 0x402a40
     // CMapObject slot +0xbc: empty, ret 4 (one stack slot s0, never read). ecx not read. ecx param per §7a Q1 (vtable slot; unused).
     /** Executes a command-button request, creating and issuing a command object. */
     issueCommand(commandId: any): any {
@@ -113,7 +111,7 @@ export class CMapObject extends CGameObject {
         return; // eax not set: original returns caller's stale eax   (0x402a44: ret 4)
     }
 
-    // Port of sub_402a50 — PseudoC-result/sub_402a50.c; ghidra fcn.00402a50.c; disasm 0x402a50
+    // Original: sub_402a50 at 0x402a50
     // CMapObject slot +0xc0: empty, ret 8 (two stack slots s0, s1, never read). ecx not read. ecx param per §7a Q1 (vtable slot; unused).
     /** Executes a command targeting a map cell. */
     issueCommandAtCell(commandId: any, cellPos: any): any {
@@ -121,14 +119,14 @@ export class CMapObject extends CGameObject {
         return; // eax not set: original returns caller's stale eax   (0x402a54: ret 8)
     }
 
-    // Port of sub_402a60 — PseudoC-result/sub_402a60.c; ghidra fcn.00402a60.c; disasm 0x402a60
+    // Original: sub_402a60 at 0x402a60
     // CMapObject slot +0xc4: returns 0. ret 0x10 (four stack slots s0..s3, never read). ecx not read. ecx param per §7a Q1 (vtable slot; unused).
     /** Maps a keyboard hotkey to a command request; returns 1 if handled. */
     handleHotkey(keyChar: any, unused1: any, unused2: any, unused3: any): any {
         return 0;                           // 0x402a63: xor eax, eax; 0x402a66: ret 0x10
     }
 
-    // Port of sub_402a70 — PseudoC-result/sub_402a70.c; ghidra fcn.00402a70.c; disasm 0x402a70
+    // Original: sub_402a70 at 0x402a70
     // CMapObject slot +0xc8: empty, ret 8 (two stack slots s0, s1, never read). ecx not read. ecx param per §7a Q1 (vtable slot; unused).
     /** Issues the default right-click order against a target object. */
     issueOrderOnTarget(target: any, modifier: any): any {
@@ -136,21 +134,21 @@ export class CMapObject extends CGameObject {
         return; // eax not set: original returns caller's stale eax   (0x402a74: ret 8)
     }
 
-    // Port of sub_402a80 — PseudoC-result/sub_402a80.c; ghidra fcn.00402a80.c; disasm 0x402a80
+    // Original: sub_402a80 at 0x402a80
     // CMapObject slot +0xcc: returns 0. No inputs, plain ret. ecx param per §7a Q1 (vtable slot; unused).
     /** Returns 1 if the object responds to hotkeys/orders (characters). */
     handlesHotkeys(): any {
         return 0;                           // 0x402a83: xor eax, eax; 0x402a86: ret
     }
 
-    // Port of sub_402a90 — PseudoC-result/sub_402a90.c; ghidra fcn.00402a90.c; disasm 0x402a90
+    // Original: sub_402a90 at 0x402a90
     // CMapObject slot +0xd4: returns 0. No inputs, plain ret. ecx param per §7a Q1 (vtable slot; unused).
     /** Returns nonzero when the minimap marker should flash (e.g. under attack). */
     shouldFlashOnMinimap(): any {
         return 0;                           // 0x402a93: xor eax, eax; 0x402a96: ret
     }
 
-    // Port of sub_402aa0 — PseudoC-result/sub_402aa0.c; ghidra fcn.00402aa0.c; disasm 0x402aa0
+    // Original: sub_402aa0 at 0x402aa0
     // CMapObject slot +0xe4: getter of +0x18 (int32). fastcall (ecx = this), plain ret.
     /** Returns the cached relation of the local player to the owner (+0x18). */
     getRelation(): any {
@@ -158,56 +156,56 @@ export class CMapObject extends CGameObject {
         return this.localRelation;             // 0x402aaa: mov eax, dword ptr [eax+0x18]; 0x402ab0: ret
     }
 
-    // Port of sub_402ac0 — PseudoC-result/sub_402ac0.c; ghidra fcn.00402ac0.c; disasm 0x402ac0
+    // Original: sub_402ac0 at 0x402ac0
     // CMapObject slot +0xe8: returns 0. No inputs, plain ret. ecx param per §7a Q1 (vtable slot; unused).
     /** Returns the sight radius in cells used for revealing. */
     getVisionRadius(): any {
         return 0;                           // 0x402ac3: xor eax, eax; 0x402ac6: ret
     }
 
-    // Port of sub_402ad0 — PseudoC-result/sub_402ad0.c; ghidra fcn.00402ad0.c; disasm 0x402ad0
+    // Original: sub_402ad0 at 0x402ad0
     // CMapObject slot +0x108: returns 0. No inputs, plain ret. ecx param per §7a Q1 (vtable slot; unused).
     /** Returns how many damage rolls one attack performs. */
     getShotsPerAttack(): any {
         return 0;                           // 0x402ad3: xor eax, eax; 0x402ad6: ret
     }
 
-    // Port of sub_402ae0 — PseudoC-result/sub_402ae0.c; ghidra fcn.00402ae0.c; disasm 0x402ae0
+    // Original: sub_402ae0 at 0x402ae0
     // CMapObject slot +0x10c: returns 0. ret 4 (one stack slot s0, never read). ecx not read. ecx param per §7a Q1 (vtable slot; unused).
     /** Returns the minimum damage dealt to the given target. */
     getMinDamage(target: any): any {
         return 0;                           // 0x402ae3: xor eax, eax; 0x402ae6: ret 4
     }
 
-    // Port of sub_402af0 — PseudoC-result/sub_402af0.c; ghidra fcn.00402af0.c; disasm 0x402af0
+    // Original: sub_402af0 at 0x402af0
     // CMapObject slot +0x110: returns 0. ret 4 (one stack slot s0, never read). ecx not read. ecx param per §7a Q1 (vtable slot; unused).
     /** Returns the maximum damage dealt to the given target. */
     getMaxDamage(target: any): any {
         return 0;                           // 0x402af3: xor eax, eax; 0x402af6: ret 4
     }
 
-    // Port of sub_402b10 — PseudoC-result/sub_402b10.c; ghidra fcn.00402b10.c; disasm 0x402b10
+    // Original: sub_402b10 at 0x402b10
     // CMapObject slot +0x11c: returns 0. No inputs, plain ret. ecx param per §7a Q1 (vtable slot; unused).
     /** Returns 1 if recently hit or currently fighting. */
     isUnderAttack(): any {
         return 0;                           // 0x402b13: xor eax, eax; 0x402b16: ret
     }
 
-    // Port of sub_402b20 — PseudoC-result/sub_402b20.c; ghidra fcn.00402b20.c; disasm 0x402b20
+    // Original: sub_402b20 at 0x402b20
     // CMapObject slot +0x120: returns 1. No inputs, plain ret. ecx param per §7a Q1 (vtable slot; unused).
     /** Returns the area-of-effect radius in cells for attacks. */
     getAttackRadius(): any {
         return 1;                           // 0x402b23: mov eax, 0x1; 0x402b29: ret
     }
 
-    // Port of sub_402b30 — PseudoC-result/sub_402b30.c; ghidra fcn.00402b30.c; disasm 0x402b30
+    // Original: sub_402b30 at 0x402b30
     // CMapObject slot +0x124: returns 0. No inputs, plain ret. ecx param per §7a Q1 (vtable slot; unused).
     /** Returns percent chance a shot lands on a random nearby cell. */
     getScatterChance(): any {
         return 0;                           // 0x402b33: xor eax, eax; 0x402b36: ret
     }
 
-    // Port of sub_402b40 — PseudoC-result/sub_402b40.c; ghidra fcn.00402b40.c; disasm 0x402b40
+    // Original: sub_402b40 at 0x402b40
     // CMapObject slot +0x128: forwards to this->vt[+0x68](). fastcall (ecx = this), plain ret.
     /** Returns the portrait/icon sprite index; defaults to getSpriteId. */
     getPortraitSprite(): any {
@@ -217,7 +215,7 @@ export class CMapObject extends CGameObject {
         // 0x402b4f: mov esp, ebp; 0x402b51: pop ebp; 0x402b52: ret
     }
 
-    // Port of sub_424050 — PseudoC-result/sub_424050.c; ghidra fcn.00424050.c; disasm 0x424050
+    // Original: sub_424050 at 0x424050
     // CMapObject slot +0x80: empty, ret 4 (one stack slot s0, never read). ecx not read. ecx param per §7a Q1 (vtable slot; unused).
     /** Adds a unit to this static object's occupant list. */
     addOccupant(occupant: any): any {
@@ -225,7 +223,7 @@ export class CMapObject extends CGameObject {
         return; // eax not set: original returns caller's stale eax   (0x424054: ret 4)
     }
 
-    // Port of sub_424060 — PseudoC-result/sub_424060.c; ghidra fcn.00424060.c (absent); disasm 0x424060
+    // Original: sub_424060 at 0x424060
     // Vtable slot +0x84 (CMapObject/CMobileObject/CCop/...). Empty, ret 4 (one stack slot s0, never read).
     // ecx param per §7a Q1 (vtable slot; unused).
     /** Removes a unit from this static object's occupant list. */
@@ -234,21 +232,21 @@ export class CMapObject extends CGameObject {
       return; // eax not set: original returns caller's stale eax   (0x424064: ret 4)
     }
 
-    // Port of sub_424070 — PseudoC-result/sub_424070.c; ghidra fcn.00424070.c (absent); disasm 0x424070
+    // Original: sub_424070 at 0x424070
     // Vtable slot +0x88. Returns 0. No inputs, plain ret. ecx param per §7a Q1 (vtable slot; unused).
     /** Returns the embedded list of occupants (static objects), else null. */
     getOccupantList(): any {
       return 0;                             // 0x424073: xor eax, eax; 0x424076: ret
     }
 
-    // Port of sub_4240a0 — PseudoC-result/sub_4240a0.c; ghidra fcn.004240a0.c (absent); disasm 0x4240a0
+    // Original: sub_4240a0 at 0x4240a0
     // Vtable slot +0x90. Returns 0. No inputs, plain ret. ecx param per §7a Q1 (vtable slot; unused).
     /** Returns 1 for static map objects (buildings, lots), 0 otherwise. */
     isStaticObject(): any {
       return 0;                             // 0x4240a3: xor eax, eax; 0x4240a6: ret
     }
 
-    // Port of sub_4240e0 — PseudoC-result/sub_4240e0.c; ghidra fcn.004240e0.c (absent); disasm 0x4240e0
+    // Original: sub_4240e0 at 0x4240e0
     // Vtable slot +0xa4 (Draw in the base). Empty, ret 0x14 (five stack slots s0..s4, never read).
     // ecx param per §7a Q1 (vtable slot; unused).
     /** Draws the object on the map view at screen x, y. */
@@ -257,7 +255,7 @@ export class CMapObject extends CGameObject {
       return; // eax not set: original returns caller's stale eax   (0x4240e4: ret 0x14)
     }
 
-    // Port of sub_4240f0 — PseudoC-result/sub_4240f0.c; ghidra fcn.004240f0.c (absent); disasm 0x4240f0
+    // Original: sub_4240f0 at 0x4240f0
     // Vtable slot +0xa8. Empty, ret 0xc (three stack slots s0..s2, never read).
     // ecx param per §7a Q1 (vtable slot; unused).
     /** Draws just the current sprite (and first occupant) if visible. */
@@ -266,7 +264,7 @@ export class CMapObject extends CGameObject {
       return; // eax not set: original returns caller's stale eax   (0x4240f4: ret 0xc)
     }
 
-    // Port of sub_424220 — PseudoC-result/sub_424220.c; ghidra fcn.00424220.c (absent); disasm 0x424220
+    // Original: sub_424220 at 0x424220
     // Vtable slot +0x5c (CMapObject/CMobileObject). Empty, plain ret. ecx param per §7a Q1 (vtable slot; unused).
     /** Periodic scan of nearby cells: reveals/marks seen objects and finds targets. */
     scanSurroundings(): any {
@@ -274,7 +272,7 @@ export class CMapObject extends CGameObject {
       return; // eax not set: original returns caller's stale eax   (0x424224: ret)
     }
 
-    // Port of sub_4385d5 — PseudoC-result/sub_4385d5.c; ghidra fcn.004385d5.c (absent); disasm 0x4385d5
+    // Original: sub_4385d5 at 0x4385d5
     // CMapObject slot +0x70: set selection flag +0x10. thiscall (this, s0), ret 4 (0x438602).
     // If s0 != 0 and +0x10 == 0 it first calls this->vt[+0xd0](1). Returns s0 (eax = [ebp+8] @0x4385f3).
     /** Sets the selection flag, playing the select sound and resetting the marker frame. */
@@ -292,7 +290,7 @@ export class CMapObject extends CGameObject {
       return selected;                           // 0x438602: ret 4
     }
 
-    // Port of sub_438605 — PseudoC-result/sub_438605.c; ghidra fcn.00438605.c; disasm 0x438605
+    // Original: sub_438605 at 0x438605
     // CMapObject slot +0xd0: if (int16)s0 == 1, calls sub_408a92(9, 0) (cdecl, caller pops 8). ret 4 (0x438620).
     // ecx is not read (§7a Q1 param).
     /** Plays the selection/acknowledgement sound for an event. */
@@ -313,14 +311,14 @@ export class CMapObject extends CGameObject {
       return eax;                           // 0x43861f..0x438620: pop ebp; ret 4 (eax = movsx word s0)
     }
 
-    // Port of sub_438623 — PseudoC-result/sub_438623.c; ghidra fcn.00438623.c (absent); disasm 0x438623
+    // Original: sub_438623 at 0x438623
     // Vtable slot +0x68. Returns 0. No inputs, plain ret. ecx param per §7a Q1 (vtable slot; unused).
     /** Returns the Chicago.tile sprite index for the current state. */
     getSpriteId(): any {
       return 0;                             // 0x438626: xor eax, eax; 0x438629: ret
     }
 
-    // Port of sub_438630 — PseudoC-result/sub_438630.c; ghidra fcn.00438630.c; disasm 0x438630
+    // Original: sub_438630 at 0x438630
     // CMapObject slot +0x24: recompute relation +0x18. fastcall (ecx = this), plain ret.
     // +0x18 = 0 when GetKind() == 5 and the owner (+0x14) is the local player (sub_43c184(world)), else 5.
     // eax at return is the last value computed (GetKind() result, or the sub_43c184 result).
@@ -341,7 +339,7 @@ export class CMapObject extends CGameObject {
       return eax;                           // 0x43865e..0x438660: pop ebx; pop ebp; ret
     }
 
-    // Port of sub_438661 — PseudoC-result/sub_438661.c; ghidra fcn.00438661.c (absent); disasm 0x438661
+    // Original: sub_438661 at 0x438661
     // CMapObject slot +0x28: sub_414f55(this) (remove from world lists 0..14); then, if this->vt[+0x6c]()
     // (selection flag) is non-zero, sub_43b271(world, 0, 0x800). fastcall, plain ret.
     onRemovedFromWorld(): any {
@@ -357,7 +355,7 @@ export class CMapObject extends CGameObject {
       return eax;                           // 0x438688..0x43868a: pop ebx; pop ebp; ret
     }
 
-    // Port of sub_438690 — PseudoC-result/sub_438690.c; ghidra fcn.00438690.c (absent); disasm 0x438690
+    // Original: sub_438690 at 0x438690
     // CMapObject slot +0x74: SetOwner. thiscall (this, s0 = new owner ptr), ret 4 (0x4386c6).
     // When the owner changes and the new owner is the local player (sub_43c184(world)), calls this->vt[+0xe0]().
     /** Changes the owning player and refreshes relation/notifications. */
@@ -380,7 +378,7 @@ export class CMapObject extends CGameObject {
       return eax;                           // 0x4386c2..0x4386c6: ret 4
     }
 
-    // Port of sub_4386d0 — PseudoC-result/sub_4386d0.c; ghidra fcn.004386d0.c; disasm 0x4386d0
+    // Original: sub_4386d0 at 0x4386d0
     // CMapObject slot +0xe0: +0x18 = localPlayer->vt[+0xe0](+0x14). fastcall, plain ret. Returns that value.
     /** Recomputes the local player's relation to the owner (+0x18). */
     updateRelation(): any {
@@ -393,7 +391,7 @@ export class CMapObject extends CGameObject {
       return eax;                           // 0x4386f1..0x4386f4: pop esi; pop ebx; pop ebp; ret
     }
 
-    // Port of sub_4386f5 — PseudoC-result/sub_4386f5.c; ghidra fcn.004386f5.c (absent); disasm 0x4386f5
+    // Original: sub_4386f5 at 0x4386f5
     // CMapObject slot +0x30: forwards to sub_414f80(this, s0). thiscall, ret 4 (0x43870a).
     notifyChange(changeFlags: any): any {
       // 0x4386f8..0x4386f9: push eax (scratch); [ebp-4] = ecx
@@ -401,7 +399,7 @@ export class CMapObject extends CGameObject {
       return super.notifyChange(changeFlags);
     }
 
-    // Port of sub_438710 — PseudoC-result/sub_438710.c; ghidra fcn.00438710.c; disasm 0x438710
+    // Original: sub_438710 at 0x438710
     // CMapObject slot +0xec: adjust HP (+0x20) by the int16 delta s0 and clamp to [0, this->vt[+0xf8]()].
     // If HP was non-zero and becomes 0, calls this->vt[+0xfc](s1). thiscall, ret 8 (0x43877c); eax not set.
     // G1: this function reads +0x20 signed (movsx) and tests it with 16-bit cmp.
@@ -441,7 +439,7 @@ export class CMapObject extends CGameObject {
       return; // eax not set: original returns caller's stale eax   (0x438779..0x43877c: ret 8)
     }
 
-    // Port of sub_438780 — PseudoC-result/sub_438780.c; ghidra fcn.00438780.c (absent); disasm 0x438780
+    // Original: sub_438780 at 0x438780
     // CMapObject slot +0xf0: returns 1 if this->vt[+0xf8]() (max HP) > (uint16)+0x20 (unsigned ja), else 0.
     /** Returns whether current HP is below maximum HP. */
     isDamaged(): any {
@@ -452,7 +450,7 @@ export class CMapObject extends CGameObject {
       return ugt(eax, ecx) ? 1 : 0;
     }
 
-    // Port of sub_4387a2 — PseudoC-result/sub_4387a2.c; ghidra fcn.004387a2.c (absent); disasm 0x4387a2
+    // Original: sub_4387a2 at 0x4387a2
     // CMapObject slot +0x54: returns (+0x20 != 0) as 0/1. fastcall, plain ret.
     isAlive(): any {
       // 0x4387a5..0x4387a9: push eax (scratch); [ebp-4] = ecx; eax = [ebp-4]
@@ -461,7 +459,7 @@ export class CMapObject extends CGameObject {
       return ax !== 0 ? 1 : 0;
     }
 
-    // Port of sub_4387c0 — PseudoC-result/sub_4387c0.c; ghidra fcn.004387c0.c (absent); disasm 0x4387c0
+    // Original: sub_4387c0 at 0x4387c0
     // CMapObject slot +0xf4: returns (uint16)+0x20 (current HP). fastcall, plain ret.
     /** Returns current hit points (+0x20). */
     getHitPoints(): any {
@@ -469,14 +467,14 @@ export class CMapObject extends CGameObject {
       return u16(this.hitPoints);          // 0x4387ca: movzx eax, word [eax+0x20]; 0x4387d1: ret
     }
 
-    // Port of sub_4387d2 — PseudoC-result/sub_4387d2.c; ghidra fcn.004387d2.c (absent); disasm 0x4387d2
+    // Original: sub_4387d2 at 0x4387d2
     // CMapObject slot +0xf8: max HP in the base class = 0. No inputs, plain ret. ecx param per §7a Q1 (unused).
     /** Returns maximum hit points. */
     getMaxHitPoints(): any {
       return 0;                             // 0x4387d5: xor eax, eax; 0x4387d8: ret
     }
 
-    // Port of sub_4387e0 — PseudoC-result/sub_4387e0.c; ghidra fcn.004387e0.c (absent); disasm 0x4387e0
+    // Original: sub_4387e0 at 0x4387e0
     // CMapObject slot +0xfc: +0x20 = 1. thiscall, ret 4 (0x4387f3); s0 is not read. Returns this (eax = [ebp-4]).
     /** Handles death/destruction when HP reaches zero. */
     onDestroyed(killer: any): any {
@@ -485,11 +483,11 @@ export class CMapObject extends CGameObject {
       return this;                          // 0x4387f0..0x4387f3: mov esp, ebp; pop ebp; ret 4 (eax = this)
     }
 
-    // Port of sub_4387f6 — PseudoC-result/sub_4387f6.c; ghidra fcn.004387f6.c (absent); disasm 0x4387f6
+    // Original: sub_4387f6 at 0x4387f6
     // CMapObject slot +0x100: distance between this and s1 (map positions via vt[+0x60], packed int16 {x, y}).
     // thiscall (this, s0 = float* out, s1 = other object), ret 8 (0x438870). Writes
     // *(float*)s0 = sqrt(pow(dx, 2) + pow(dy, 2)) (x87, §11 pow / §12a) and returns s0 (eax = [ebp+8]).
-    // s0 is a scalar out-param ref (§4): the callers pass localRef(..) and read it back with .get().
+    // s0 is a scalar out-param ref: the callers pass localRef(..) and read it back with .get().
     /** Writes the float cell distance to another object; returns the out pointer. */
     getDistanceTo(outDistance: any, other: any): any {
       // 0x4387fc: [ebp-0x18] = ecx (this)
@@ -517,7 +515,7 @@ export class CMapObject extends CGameObject {
       return outDistance;                            // 0x43886d..0x438870: mov esp, ebp; pop ebp; ret 8 (eax = [ebp+8])
     }
 
-    // Port of sub_438873 — PseudoC-result/sub_438873.c; ghidra fcn.00438873.c; disasm 0x438873
+    // Original: sub_438873 at 0x438873
     // CMapObject slot +0x104 (attack the area around target s0). thiscall (this, s0 = target object), ret 4.
     // Repeats max(1, (int16)vt[+0x108]()) times: for every offset (dx, dy) in [1-r, r-1]^2 with
     // r = vt[+0x120](), takes the cell at target position + (dx, dy). If the cell is on the map, its object
@@ -691,14 +689,14 @@ export class CMapObject extends CGameObject {
       return 0;
     }
 
-    // Port of sub_438af7 — PseudoC-result/sub_438af7.c; ghidra fcn.00438af7.c (absent); disasm 0x438af7
+    // Original: sub_438af7 at 0x438af7
     // Vtable slot +0x118. Returns 0. ret 4 (one stack slot s0, never read). ecx param per §7a Q1 (unused).
     /** Returns 1 if the target is visible, alive and within attack range. */
     isTargetInRange(target: any): any {
       return 0;                             // 0x438afa: xor eax, eax; 0x438afd: ret 4
     }
 
-    // Port of sub_438b00 — PseudoC-result/sub_438b00.c; ghidra fcn.00438b00.c (absent); disasm 0x438b00
+    // Original: sub_438b00 at 0x438b00
     // Vtable slot +0x10 (0x475920/0x475c48/0x47caa8/0x47cf28/0x47d0bc/0x47d230/0x4809c0/0x48b768). thiscall, ret 8:
     // s0 = draw target (passed as ecx to sub_437780), s1 never read.
     // Stack sharing (§7a; _abi.md §8 proven, sub_438b00 @0x438b28): the pushes @0x438b10 (-1), @0x438b12 (0x1e8) and
@@ -719,7 +717,7 @@ export class CMapObject extends CGameObject {
       return surface.drawSprite(lo16s(eax), 0x113, 0x1e8, -1);   // 0x438b2d..0x438b32: eax = its result; ret 8
     }
 
-    // Port of sub_438b50 — PseudoC-result/sub_438b50.c; ghidra fcn.00438b50.c (absent); disasm 0x438b50
+    // Original: sub_438b50 at 0x438b50
     // Vtable slot +0xd8. fastcall (ecx = this), plain ret. Stores the world's current CPtr value (+0x166) into +0x1c.
     /** Records the current world tick as last-seen time (+0x1c). */
     markSeen(): any {
@@ -732,7 +730,7 @@ export class CMapObject extends CGameObject {
       return eax;                           // 0x438b75..0x438b78: eax unchanged; ret
     }
 
-    // Port of sub_438b80 — PseudoC-result/sub_438b80.c; ghidra fcn.00438b80.c (absent); disasm 0x438b80
+    // Original: sub_438b80 at 0x438b80
     // Vtable slot +0xdc. fastcall (ecx = this), plain ret. Returns 1 while world tick (+0x166) < this+0x1c + 0x3d
     // or the world's current player (+0x162) is this object's owner (+0x14); else 0.
     /** True if seen within the last 0x3d ticks or owned by the local player. */
@@ -751,14 +749,14 @@ export class CMapObject extends CGameObject {
       return 0;                             // 0x438ba5..0x438ba7: xor eax, eax; jmp 0x438bae
     }
 
-    // Port of sub_439810 — PseudoC-result/sub_439810.c; ghidra fcn.00439810.c (absent); disasm 0x439810
+    // Original: sub_439810 at 0x439810
     // Vtable slot +0x8c (0x48b768). Returns 0. No inputs, plain ret. ecx param per §7a Q1 (vtable slot; unused).
     /** Returns the city block containing this object (mobiles ask their host). */
     getParentBlock(): any {
       return 0;                             // 0x439813: xor eax, eax; 0x439816: ret
     }
 
-    // Port of sub_439820 — PseudoC-result/sub_439820.c; ghidra fcn.00439820.c (absent); disasm 0x439820
+    // Original: sub_439820 at 0x439820
     // Vtable slot +0xb4 (0x48b768): empty, ret 0x10 (four stack slots s0..s3, never read). ecx param per §7a Q1
     // (vtable slot; unused).
     /** Draws and animates the selection marker sprite 0xad2 when selected. */
@@ -767,23 +765,23 @@ export class CMapObject extends CGameObject {
       return; // eax not set: original returns caller's stale eax   (0x439824: ret 0x10)
     }
 
-    // Port of sub_402970 — PseudoC-result/sub_402970.c (absent); ghidra fcn.00402970.c (absent); disasm 0x402970
+    // Original: sub_402970 at 0x402970
     // Vtable slot +0x7c. thiscall, ret 4 (0x402979); neither ecx nor [ebp+8] is read.
-    // _abi.json: params [ecx, s0] (Q1).
+    // _abi.json: params [ecx, s0].
     /** Tests whether the object at a cell is far enough away (HQ: distance >= 2.1). */
     isDistantFromCell(cellPos: any): any {
       return 1; // 0x402973: mov eax, 0x1; 0x402979: ret 0x4
     }
 
-    // Port of sub_402b00 — PseudoC-result/sub_402b00.c (absent); ghidra fcn.00402b00.c (absent); disasm 0x402b00
+    // Original: sub_402b00 at 0x402b00
     // Vtable slot +0x114. thiscall, ret 4 (0x402b09); neither ecx nor [ebp+8] is read.
-    // _abi.json: params [ecx, s0] (Q1). eax = 0xffffffff → int32 -1.
+    // _abi.json: params [ecx, s0]. eax = 0xffffffff → int32 -1.
     /** Returns hit chance percent at the given distance. */
     getHitChance(distance: any): any {
       return -1; // 0x402b03: mov eax, 0xffffffff; 0x402b09: ret 0x4
     }
 
-    // Port of sub_438560 — PseudoC-result/sub_438560.c; ghidra fcn.00438560.c; disasm 0x438560
+    // Original: sub_438560 at 0x438560
     // CMapObject ctor (this, world): thiscall, ret 4 (0x438597). Returns this.
     // GameObjectBase.md §3: store order vtable, +0x10, +0x14, +0x18, +0x20, +0x1c, +0x24.
     /** Constructor (CMapObject). */
@@ -801,7 +799,7 @@ export class CMapObject extends CGameObject {
       return this;                          // 0x438593: mov eax, ebx; 0x438597: ret 4
     }
 
-    // Port of sub_4385a0 — PseudoC-result/sub_4385a0.c; ghidra fcn.004385a0.c; disasm 0x4385a0
+    // Original: sub_4385a0 at 0x4385a0
     // CMapObject default ctor (deserialisation path): fastcall (ecx = this), plain ret. Returns this.
     // It goes through sub_404bc0, so +0x08/+0x0c stay as allocated (GameObjectBase.md §3).
     /** Default constructor (CMapObject). */

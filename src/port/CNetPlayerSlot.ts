@@ -3,11 +3,9 @@
 // Fields: CList +0x8/+0x18/+0x28/+0x38/+0x48 (nested, X5/§4), +0x58 out seq, +0x5c last acked seq, +0x60/+0x64 ticks,
 // i16 +0x68..+0x6e, i8 +0x70/+0x71, SOCKADDR_IN +0x78 (nested, X4), i8 +0x88 id, i8 +0x89, i32[10] +0x8c / +0xb4,
 // +0xdc ring index.
-// Faithful port; see docs/specs/structs/_conventions.md.
 //
 // CNetPlayerSlot (part 2) — vtable 0x48df50, base CRefItem, size 0xe0 (docs/specs/structs/Network.md §CNetPlayerSlot;
 // _layouts.json "CNetPlayerSlot"). Virtual getters/setters and list helpers 0x45b218..0x45b5a0.
-// Faithful port; see docs/specs/structs/_conventions.md.
 //
 // CNetPlayerSlot_part3.js — CNetPlayerSlot (vtable 0x48df50, size 0xe0, Network.md §CNetPlayerSlot), batch N_45b5c0.
 // Strict port of: sub_45b5c0, sub_45b5e0, sub_45b600, sub_45b620, sub_45b640, sub_45b660, sub_45b680, sub_45b6a0,
@@ -28,7 +26,7 @@ import { isTurnEndPacket, readPacketAckHeader } from "./free_457d79.js";
 
 // vtable 0x48df50
 export class CNetPlayerSlot extends CRefItem {
-    // Port of sub_45ac41 — PseudoC-result/sub_45ac41.c; ghidra fcn.0045ac41.c; disasm 0x45ac41
+    // Original: sub_45ac41 at 0x45ac41
     // vt+0x4c. __thiscall (ecx = this), 1 stack slot (ret 4). Sets +0x5c (last acknowledged sequence); returns s0.
     /** Set last in-order received sequence (+0x5c). */
     setAckSequence(seq: any): any {
@@ -36,7 +34,7 @@ export class CNetPlayerSlot extends CRefItem {
       return seq;                                       // 0x45ac54: ret 0x4
     }
 
-    // Port of sub_45ac57 — PseudoC-result/sub_45ac57.c; ghidra fcn.0045ac57.c; disasm 0x45ac57
+    // Original: sub_45ac57 at 0x45ac57
     // vt+0x08 (send). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = CPacketAck to send. Stamps it with
     // (+0x58 seq, +0x89 byte, +0x5c ack), queues it in the unacknowledged list +0x8, advances +0x58 modulo 0xffffffff, and
     // for message types 0xb / 0xc forwards it to the comm object data_4e3a04 (sub_459c60).
@@ -65,7 +63,7 @@ export class CNetPlayerSlot extends CRefItem {
       return G.data_4e3a04.transmitPacketToSlot(packet, this);       // 0x45acc3: ret 0x4
     }
 
-    // Port of sub_45acc6 — PseudoC-result/sub_45acc6.c; ghidra fcn.0045acc6.c; disasm 0x45acc6
+    // Original: sub_45acc6 at 0x45acc6
     // vt+0x10. __thiscall (ecx = this), plain ret. Returns op 4 (first item) of the unacknowledged list +0x8.
     /** Return first packet of the outgoing queue (+0x8). */
     peekOutgoingPacket(): any {
@@ -73,7 +71,7 @@ export class CNetPlayerSlot extends CRefItem {
       return this.outgoingQueue.navigate(4);            // 0x45acdd: ret
     }
 
-    // Port of sub_45ace0 — PseudoC-result/sub_45ace0.c; ghidra fcn.0045ace0.c; disasm 0x45ace0
+    // Original: sub_45ace0 at 0x45ace0
     // vt+0x28. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = object whose vt+0x58 (1 slot: byte) gives a
     // timeout and vt+0x5c (no slot) a count. Walks list +0x18 while sub_408b87() <= item+0x12c + s0->vt58(item+0x118);
     // returns the last item reached if s0->vt5c() > number of items walked, else 0.
@@ -128,7 +126,7 @@ export class CNetPlayerSlot extends CRefItem {
       return esi;                                       // 0x45ad98: mov eax, esi; 0x45ada4: ret 0x4
     }
 
-    // Port of sub_45ada7 — PseudoC-result/sub_45ada7.c; ghidra fcn.0045ada7.c; disasm 0x45ada7
+    // Original: sub_45ada7 at 0x45ada7
     // vt+0x2c. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = acknowledged sequence number. Pops and deletes every
     // item at the head of list +0x18 whose id (+0x10c) satisfies this->vt90(id, s0) (sub_45b170: id <= s0 unsigned),
     // formatting the debug text "Msg %ld (player %d) acknowledged." (0x48dec0) into a stack buffer for each.
@@ -172,7 +170,7 @@ export class CNetPlayerSlot extends CRefItem {
       }
     }
 
-    // Port of sub_45ae60 — PseudoC-result/sub_45ae60.c; ghidra fcn.0045ae60.c; disasm 0x45ae60
+    // Original: sub_45ae60 at 0x45ae60
     // vt+0x0c (receive). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = received CPacketAck. Records the receive
     // tick, acknowledges up to its ack field (vt+0x2c), and if it is not already delivered (vt+0x90 against +0x5c)
     // inserts it in order into list +0x28, then advances +0x5c over the in-order run (vt+0x98). Message type 0xb is
@@ -277,7 +275,7 @@ export class CNetPlayerSlot extends CRefItem {
       return eax;                                       // 0x45af95..0x45af9b: ret 0x4
     }
 
-    // Port of sub_45b030 — PseudoC-result/sub_45b030.c; ghidra fcn.0045b030.c; disasm 0x45b030
+    // Original: sub_45b030 at 0x45b030
     // vt+0x1c. __thiscall (ecx = this), plain ret. Pops the head of list +0x28 if this->vt90(head id, +0x5c) holds
     // (sub_45b170: id <= +0x5c unsigned) and returns it; else 0.
     /** Pop head of received list if in sequence, else 0. */
@@ -297,7 +295,7 @@ export class CNetPlayerSlot extends CRefItem {
       return esi;                                       // 0x45b06d: mov eax, esi; 0x45b074: ret
     }
 
-    // Port of sub_45b080 — PseudoC-result/sub_45b080.c; ghidra fcn.0045b080.c; disasm 0x45b080
+    // Original: sub_45b080 at 0x45b080
     // vt+0x20. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = packet. Inserts it in list +0x38 and counts it in
     // +0x68 when sub_45a560 (payload type field == 4) is true.
     /** Append to turn packet list, counting end-of-turn packets. */
@@ -313,7 +311,7 @@ export class CNetPlayerSlot extends CRefItem {
       return this;                                     // 0x45b0ad: ret 0x4 (eax = this, from 0x45b0a3)
     }
 
-    // Port of sub_45b0b0 — PseudoC-result/sub_45b0b0.c; ghidra fcn.0045b0b0.c; disasm 0x45b0b0
+    // Original: sub_45b0b0 at 0x45b0b0
     // vt+0x34. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = argument of sub_45a956. Builds a new CPacketAck
     // (sub_45a000), fills it with sub_45a956(s0) and inserts it in list +0x48.
     /** Store a copy of the packet in the archived turn list (+0x48). */
@@ -324,7 +322,7 @@ export class CNetPlayerSlot extends CRefItem {
       return this.archivedTurnList.insertItem(8, ebx);      // 0x45b0f0: ret 0x4
     }
 
-    // Port of sub_45b0f3 — PseudoC-result/sub_45b0f3.c; ghidra fcn.0045b0f3.c; disasm 0x45b0f3
+    // Original: sub_45b0f3 at 0x45b0f3
     // vt+0x24. __thiscall (ecx = this), plain ret. Pops the head of list +0x38 (uncounting it from +0x68 when
     // sub_45a560 is true) and returns it; 0 if the list is empty.
     /** Pop head of turn packet list, uncounting end-of-turn packets. */
@@ -341,7 +339,7 @@ export class CNetPlayerSlot extends CRefItem {
       return esi;                                       // 0x45b127: mov eax, esi; 0x45b12c: ret
     }
 
-    // Port of sub_45b130 — PseudoC-result/sub_45b130.c; ghidra fcn.0045b130.c; disasm 0x45b130
+    // Original: sub_45b130 at 0x45b130
     // vt+0x7c. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flag (word compare). Returns op 4 (first) of list
     // +0x48 if the low word of s0 is nonzero, else op 5 (next); 0 if none.
     /** Iterate archived turn list: first if restart nonzero, else next. */
@@ -358,7 +356,7 @@ export class CNetPlayerSlot extends CRefItem {
       return ebx;                                       // 0x45b167: mov eax, ebx; 0x45b16d: ret 0x4
     }
 
-    // Port of sub_45b170 — PseudoC-result/sub_45b170.c; ghidra fcn.0045b170.c; disasm 0x45b170
+    // Original: sub_45b170 at 0x45b170
     // vt+0x90. 2 stack slots (ret 8); ecx unread (Q1: vtable-slot target takes ecx). Returns 1 if s0 <= s1 (unsigned).
     /** Returns 1 if seq <= ref (unsigned). */
     isSeqAtOrBefore(seq: any, ref: any): any {
@@ -369,16 +367,16 @@ export class CNetPlayerSlot extends CRefItem {
       return 0;                                         // 0x45b180: xor eax, eax; 0x45b183: ret 0x8
     }
 
-    // Port of sub_45b186 — PseudoC-result/sub_45b186.c; ghidra fcn.0045b186.c; disasm 0x45b186
-    // vt+0x94. 2 stack slots (ret 8); ecx unread (Q1). Returns 1 if s0 < s1 (unsigned), else 0.
+    // Original: sub_45b186 at 0x45b186
+    // vt+0x94. 2 stack slots (ret 8); ecx unread. Returns 1 if s0 < s1 (unsigned), else 0.
     /** Returns 1 if seq < ref (unsigned). */
     isSeqBefore(seq: any, ref: any): any {
       // 0x45b189..0x45b191: mov eax, [ebp+0x8]; cmp eax, [ebp+0xc]; sbb eax, eax; and eax, 0x1 (eax = CF)
       return ult(seq, ref) ? 1 : 0;                       // 0x45b197: ret 0x8
     }
 
-    // Port of sub_45b1a0 — PseudoC-result/sub_45b1a0.c; ghidra fcn.0045b1a0.c; disasm 0x45b1a0
-    // vt+0x98. 2 stack slots (ret 8); ecx unread (Q1). Returns 1 if s0 is the successor of s1 (s0 == s1 + 1, or the
+    // Original: sub_45b1a0 at 0x45b1a0
+    // vt+0x98. 2 stack slots (ret 8); ecx unread. Returns 1 if s0 is the successor of s1 (s0 == s1 + 1, or the
     // wrap case s0 == 0 && s1 == -2), else 0.
     /** Returns 1 if seq is the successor of ref (with wrap). */
     isNextSeq(seq: any, ref: any): any {
@@ -393,7 +391,7 @@ export class CNetPlayerSlot extends CRefItem {
       return 0;                                         // 0x45b1c1..0x45b1c4: xor eax, eax; ret 0x8
     }
 
-    // Port of sub_45b1c7 — PseudoC-result/sub_45b1c7.c; ghidra fcn.0045b1c7.c; disasm 0x45b1c7
+    // Original: sub_45b1c7 at 0x45b1c7
     // vt+0x18. __thiscall (ecx = this), plain ret. Stores sub_408b87() at +0x64 and returns it.
     /** Store current tick as last send time (+0x64). */
     touchSendTime(): any {
@@ -402,7 +400,7 @@ export class CNetPlayerSlot extends CRefItem {
       return eax;                                       // 0x45b1dc: ret
     }
 
-    // Port of sub_45b1e0 — PseudoC-result/sub_45b1e0.c; ghidra fcn.0045b1e0.c; disasm 0x45b1e0
+    // Original: sub_45b1e0 at 0x45b1e0
     // vt+0x14. __thiscall (ecx = this), plain ret. Moves the head of list +0x8 to list +0x18 (no NULL check on the
     // popped item, as in the original) and stores sub_408b87() at +0x64; returns it.
     /** Move head of outgoing queue to awaiting-ack list and stamp send time. */
@@ -417,14 +415,14 @@ export class CNetPlayerSlot extends CRefItem {
       return eax;                                       // 0x45b217: ret
     }
 
-    // Port of sub_45b218 — PseudoC-result/sub_45b218.c; ghidra fcn.0045b218.c; disasm 0x45b218
+    // Original: sub_45b218 at 0x45b218
     // Vtable slot +0x3c (0x48df50). __fastcall (ecx = this), plain ret. Returns &this->field_0x78 (embedded SOCKADDR_IN).
     /** Return pointer to the slot's SOCKADDR_IN (+0x78). */
     getAddress(): any {
       return this.peerAddress;                          // 0x45b21f..0x45b222: mov eax, [ebp-0x4]; add eax, 0x78 (embedded struct, §4)
     }
 
-    // Port of sub_45b230 — PseudoC-result/sub_45b230.c; ghidra fcn.0045b230.c; disasm 0x45b230
+    // Original: sub_45b230 at 0x45b230
     // Vtable slot +0x40 (0x48df50). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = byte stored to +0x89.
     // al-only return (al = byte s0; the upper 24 bits of eax are the caller's stale eax).
     /** Set own player id byte stamped into packets sent to this slot. */
@@ -434,7 +432,7 @@ export class CNetPlayerSlot extends CRefItem {
       return al;                                        // 0x45b246: ret 0x4 — al-only result
     }
 
-    // Port of sub_45b250 — PseudoC-result/sub_45b250.c; ghidra fcn.0045b250.c; disasm 0x45b250
+    // Original: sub_45b250 at 0x45b250
     // Vtable slot +0x44 (0x48df50). __fastcall (ecx = this), plain ret. Getter of byte +0x88 (player id).
     // _abi.json says returns eax, but only al is written: bits 8..31 of eax are the upper bytes of the `this` pointer
     // (mov eax, [ebp-0x4] @0x45b257). JS returns the byte only.
@@ -444,14 +442,14 @@ export class CNetPlayerSlot extends CRefItem {
       return this.playerId & 0xff;                     // 0x45b25a: mov al, byte [eax+0x88]; 0x45b263: ret
     }
 
-    // Port of sub_45b264 — PseudoC-result/sub_45b264.c; ghidra fcn.0045b264.c; disasm 0x45b264
+    // Original: sub_45b264 at 0x45b264
     // Vtable slot +0x88 (0x48df50). __fastcall (ecx = this), plain ret. Getter of dword +0x60 (tick of last receive).
     /** Return tick of the last received packet (+0x60). */
     getLastReceiveTime(): any {
       return this.lastReceiveTick;                            // 0x45b26e: mov eax, [eax+0x60]; 0x45b274: ret
     }
 
-    // Port of sub_45b275 — PseudoC-result/sub_45b275.c; ghidra fcn.0045b275.c; disasm 0x45b275
+    // Original: sub_45b275 at 0x45b275
     // Vtable slot +0xac (0x48df50). __fastcall (ecx = this), plain ret.
     // Sums the 10 dwords of the array +0x8c (+0x8c..+0xb3) and returns sum / 10 (signed idiv).
     /** Average of the 10 round-trip time samples. */
@@ -467,7 +465,7 @@ export class CNetPlayerSlot extends CRefItem {
       return (ebx / 0xa) | 0;
     }
 
-    // Port of sub_45b2b0 — PseudoC-result/sub_45b2b0.c; ghidra fcn.0045b2b0.c; disasm 0x45b2b0
+    // Original: sub_45b2b0 at 0x45b2b0
     // Vtable slot +0xa4 (0x48df50). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = value.
     // Stores s0 into the ring +0xb4 at index +0xdc, then +0xdc = (+0xdc + 1) % 10.
     // Returns eax = the idiv quotient ((+0xdc + 1) / 10).
@@ -487,7 +485,7 @@ export class CNetPlayerSlot extends CRefItem {
       return quot;                                      // 0x45b2da: ret 0x4 (eax = quotient)
     }
 
-    // Port of sub_45b2e0 — PseudoC-result/sub_45b2e0.c; ghidra fcn.0045b2e0.c; disasm 0x45b2e0
+    // Original: sub_45b2e0 at 0x45b2e0
     // Vtable slot +0xa8 (0x48df50). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = value to match.
     // Finds the first slot of +0xb4 equal to s0; stores (sub_408b87() - slot) into the same index of +0x8c and resets
     // the slot to -1000. Returns that difference; if nothing matches, eax = the last slot read (field_0xb4[9]).
@@ -515,7 +513,7 @@ export class CNetPlayerSlot extends CRefItem {
       return eax;                                       // 0x45b341..0x45b347: ret 0x4 (eax = last [ebx] loaded @0x45b2fb)
     }
 
-    // Port of sub_45b350 — PseudoC-result/sub_45b350.c; ghidra fcn.0045b350.c; disasm 0x45b350
+    // Original: sub_45b350 at 0x45b350
     // Vtable slot +0x30 (0x48df50). __fastcall (ecx = this), plain ret.
     // Drains the CList +0x48: repeatedly takes op 4 (sub_41f3c2), removes the cursor node (sub_41f670) and deletes the
     // item through its vtable slot +0x0 (deleting dtor, flag 1). Returns eax = 0 (the final sub_41f3c2 result).
@@ -537,7 +535,7 @@ export class CNetPlayerSlot extends CRefItem {
       return ebx;                                       // 0x45b396..0x45b39b: ret (eax = last sub_41f3c2 result = 0)
     }
 
-    // Port of sub_45b440 — PseudoC-result/sub_45b440.c; ghidra fcn.0045b440.c; disasm 0x45b440
+    // Original: sub_45b440 at 0x45b440
     // Vtable slot +0x0 (0x48df50): deleting destructor. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flags.
     // Destroys the five embedded CLists (+0x48, +0x38, +0x28, +0x18, +0x8), then the CRefItem base (sub_417710);
     // operator delete if (flags & 1). Returns this.
@@ -556,7 +554,7 @@ export class CNetPlayerSlot extends CRefItem {
       return this;                                       // 0x45b48e: mov eax, ebx; 0x45b492: ret 0x4
     }
 
-    // Port of sub_45b4a0 — PseudoC-result/sub_45b4a0.c; ghidra fcn.0045b4a0.c; disasm 0x45b4a0
+    // Original: sub_45b4a0 at 0x45b4a0
     // Vtable slot +0x38 (0x48df50). __fastcall (ecx = this), plain ret. Forwards to sub_414d80 on the CList +0x18;
     // eax = its result.
     /** Return number of packets awaiting acknowledgement. */
@@ -564,14 +562,14 @@ export class CNetPlayerSlot extends CRefItem {
       return this.unackedList.getCount();              // 0x45b4a7..0x45b4ad: mov ecx, [ebp-0x4]; add ecx, 0x18; call sub_414d80
     }
 
-    // Port of sub_45b4c0 — PseudoC-result/sub_45b4c0.c; ghidra fcn.0045b4c0.c; disasm 0x45b4c0
+    // Original: sub_45b4c0 at 0x45b4c0
     // Vtable slot +0x48 (0x48df50). __fastcall (ecx = this), plain ret. Getter of dword +0x5c (last acknowledged sequence).
     /** Return last in-order received sequence (+0x5c), sent as ack. */
     getAckSequence(): any {
       return this.lastInOrderSeq;                            // 0x45b4ca: mov eax, [eax+0x5c]; 0x45b4d0: ret
     }
 
-    // Port of sub_45b4e0 — PseudoC-result/sub_45b4e0.c; ghidra fcn.0045b4e0.c; disasm 0x45b4e0
+    // Original: sub_45b4e0 at 0x45b4e0
     // Vtable slot +0x50 (0x48df50). __fastcall (ecx = this), plain ret.
     // If word +0x6a != 0 returns word +0x68 (ax only), else eax = 1.
     /** If in game, return count of queued end-of-turn packets; else 1. */
@@ -585,7 +583,7 @@ export class CNetPlayerSlot extends CRefItem {
       return 0x1;                                       // 0x45b4f7: mov eax, 0x1; 0x45b4ff: ret
     }
 
-    // Port of sub_45b500 — PseudoC-result/sub_45b500.c; ghidra fcn.0045b500.c; disasm 0x45b500
+    // Original: sub_45b500 at 0x45b500
     // Vtable slot +0x54 (0x48df50). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = word stored to +0x6a.
     // ax-only return (ax = word s0; the upper 16 bits of eax are the caller's stale eax).
     /** Set the in-game flag word (+0x6a). */
@@ -595,7 +593,7 @@ export class CNetPlayerSlot extends CRefItem {
       return ax;                                        // 0x45b515: ret 0x4 — ax-only result
     }
 
-    // Port of sub_45b520 — PseudoC-result/sub_45b520.c; ghidra fcn.0045b520.c; disasm 0x45b520
+    // Original: sub_45b520 at 0x45b520
     // Vtable slot +0x58 (0x48df50). __fastcall (ecx = this), plain ret. Getter of word +0x6a.
     // _abi.json says returns eax, but only ax is written: bits 16..31 of eax are the upper half of the `this` pointer.
     // UNVERIFIED: JS returns the int16 value only; a caller using the upper bits would differ.
@@ -604,7 +602,7 @@ export class CNetPlayerSlot extends CRefItem {
       return this.inGameFlag;                            // 0x45b52a: mov ax, word [eax+0x6a]; 0x45b531: ret
     }
 
-    // Port of sub_45b540 — PseudoC-result/sub_45b540.c; ghidra fcn.0045b540.c; disasm 0x45b540
+    // Original: sub_45b540 at 0x45b540
     // Vtable slot +0x5c (0x48df50). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = word stored to +0x6c.
     // ax-only return (ax = word s0; the upper 16 bits of eax are the caller's stale eax).
     /** Set the connected flag word (+0x6c); cleared on drop. */
@@ -614,7 +612,7 @@ export class CNetPlayerSlot extends CRefItem {
       return ax;                                        // 0x45b555: ret 0x4 — ax-only result
     }
 
-    // Port of sub_45b560 — PseudoC-result/sub_45b560.c; ghidra fcn.0045b560.c; disasm 0x45b560
+    // Original: sub_45b560 at 0x45b560
     // Vtable slot +0x60 (0x48df50). __fastcall (ecx = this), plain ret. Getter of word +0x6c.
     // _abi.json says returns eax, but only ax is written: bits 16..31 of eax are the upper half of the `this` pointer.
     // UNVERIFIED: JS returns the int16 value only; a caller using the upper bits would differ.
@@ -623,7 +621,7 @@ export class CNetPlayerSlot extends CRefItem {
       return this.connectedFlag;                            // 0x45b56a: mov ax, word [eax+0x6c]; 0x45b571: ret
     }
 
-    // Port of sub_45b580 — PseudoC-result/sub_45b580.c; ghidra fcn.0045b580.c; disasm 0x45b580
+    // Original: sub_45b580 at 0x45b580
     // Vtable slot +0x64 (0x48df50). __fastcall (ecx = this), plain ret. Returns byte +0x70 zero-extended.
     /** Return turn sequence byte recorded when the player dropped (+0x70). */
     getDropTurn(): any {
@@ -631,7 +629,7 @@ export class CNetPlayerSlot extends CRefItem {
       return this.dropTurn & 0xff;                   // 0x45b592: ret
     }
 
-    // Port of sub_45b5a0 — PseudoC-result/sub_45b5a0.c; ghidra fcn.0045b5a0.c; disasm 0x45b5a0
+    // Original: sub_45b5a0 at 0x45b5a0
     // Vtable slot +0x68 (0x48df50). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = byte stored to +0x70.
     // al-only return (al = byte s0; the upper 24 bits of eax are the caller's stale eax).
     /** Record turn sequence byte at which the player dropped (+0x70). */
@@ -641,7 +639,7 @@ export class CNetPlayerSlot extends CRefItem {
       return al;                                        // 0x45b5b3: ret 0x4 — al-only result
     }
 
-    // Port of sub_45b5c0 — PseudoC-result/sub_45b5c0.c; ghidra (absent); disasm 0x45b5c0
+    // Original: sub_45b5c0 at 0x45b5c0
     // Slot 0x48df50+0x6c. thiscall: returns the word at +0x6e.
     /** Return number of drop notices received for this player (+0x6e). */
     getDropNoticeCount(): any {
@@ -651,7 +649,7 @@ export class CNetPlayerSlot extends CRefItem {
       return this.dropNoticeCount;
     }
 
-    // Port of sub_45b5e0 — PseudoC-result/sub_45b5e0.c; ghidra (absent); disasm 0x45b5e0
+    // Original: sub_45b5e0 at 0x45b5e0
     // Slot 0x48df50+0x70. thiscall: ++(int16)+0x6e. eax still holds `this` on return (PseudoC: return arg1).
     /** Increment drop notice counter word (+0x6e). */
     incrementDropNoticeCount(): any {
@@ -659,7 +657,7 @@ export class CNetPlayerSlot extends CRefItem {
       return this;                                       // 0x45b5ee..0x45b5f1: ret (eax = this)
     }
 
-    // Port of sub_45b600 — PseudoC-result/sub_45b600.c; ghidra (absent); disasm 0x45b600
+    // Original: sub_45b600 at 0x45b600
     // Slot 0x48df50+0x74. thiscall, ret 4: (int8)+0x71 = low byte of s0. Returns al-only (the stored byte); the
     // upper 24 bits of eax are the caller's stale eax (0x45b603 push eax does not change it).
     /** Set id of peer chosen to resupply this dropped player's turns (+0x71). */
@@ -669,7 +667,7 @@ export class CNetPlayerSlot extends CRefItem {
       return al;                                        // 0x45b613: ret 4
     }
 
-    // Port of sub_45b620 — PseudoC-result/sub_45b620.c; ghidra (absent); disasm 0x45b620
+    // Original: sub_45b620 at 0x45b620
     // Slot 0x48df50+0x78. thiscall: returns the byte at +0x71.
     /** Return id of peer resupplying this dropped player's turns (+0x71). */
     getRecoveryPeerId(): any {
@@ -679,7 +677,7 @@ export class CNetPlayerSlot extends CRefItem {
       return this.recoveryPeerId;
     }
 
-    // Port of sub_45b640 — PseudoC-result/sub_45b640.c; ghidra (absent); disasm 0x45b640
+    // Original: sub_45b640 at 0x45b640
     // Slot 0x48df50+0x80. thiscall: returns the word at +0x72.
     /** Return drop reason word (+0x72). */
     getDropReason(): any {
@@ -688,7 +686,7 @@ export class CNetPlayerSlot extends CRefItem {
       return this.dropReason;
     }
 
-    // Port of sub_45b660 — PseudoC-result/sub_45b660.c; ghidra (absent); disasm 0x45b660
+    // Original: sub_45b660 at 0x45b660
     // Slot 0x48df50+0x84. thiscall, ret 4: (int16)+0x72 = low word of s0. Returns ax-only (the stored word); the
     // upper 16 bits of eax are the caller's stale eax.
     /** Store drop reason word (+0x72). */
@@ -698,14 +696,14 @@ export class CNetPlayerSlot extends CRefItem {
       return ax;                                        // 0x45b675: ret 4
     }
 
-    // Port of sub_45b680 — PseudoC-result/sub_45b680.c; ghidra (absent); disasm 0x45b680
+    // Original: sub_45b680 at 0x45b680
     // Slot 0x48df50+0x8c. thiscall: returns the dword at +0x64.
     /** Return tick of the last send (+0x64). */
     getLastSendTime(): any {
       return this.lastSendTick | 0;                        // 0x45b68a: mov eax, dword [eax+0x64]
     }
 
-    // Port of sub_45b6a0 — PseudoC-result/sub_45b6a0.c; ghidra (absent); disasm 0x45b6a0
+    // Original: sub_45b6a0 at 0x45b6a0
     // Slot 0x48df50+0x9c. thiscall: returns the word at +0x74.
     /** Return mark word set while rebuilding from the player table (+0x74). */
     isListed(): any {
@@ -714,7 +712,7 @@ export class CNetPlayerSlot extends CRefItem {
       return this.listedMark;
     }
 
-    // Port of sub_45b6c0 — PseudoC-result/sub_45b6c0.c; ghidra (absent); disasm 0x45b6c0
+    // Original: sub_45b6c0 at 0x45b6c0
     // Slot 0x48df50+0xa0. thiscall, ret 4: (int16)+0x74 = low word of s0. Returns ax-only (the stored word); the
     // upper 16 bits of eax are the caller's stale eax.
     /** Set player-table mark word (+0x74); unmarked slots get deleted. */
@@ -724,7 +722,7 @@ export class CNetPlayerSlot extends CRefItem {
       return ax;                                        // 0x45b6d5: ret 4
     }
 
-    // Port of sub_45aa34 — PseudoC-result/sub_45aa34.c; ghidra fcn.0045aa34.c; disasm 0x45aa34
+    // Original: sub_45aa34 at 0x45aa34
     // Ctor. __thiscall (ecx = this), 4 stack slots (ret 0x10): s0 = id (byte), s1 = host string (char*, inet_addr),
     // s2 = port (dword push, htons reads the low word), s3 = byte stored at +0x89.
     /** Constructor (CNetPlayerSlot). */
@@ -767,7 +765,7 @@ export class CNetPlayerSlot extends CRefItem {
       return this;                                       // 0x45ab0d: mov eax, esi; 0x45ab15: ret 0x10
     }
 
-    // Port of sub_45ab40 — PseudoC-result/sub_45ab40.c; ghidra fcn.0045ab40.c; disasm 0x45ab40
+    // Original: sub_45ab40 at 0x45ab40
     // Ctor. __thiscall (ecx = this), 6 stack slots (ret 0x18): s0 = id (byte), s1..s4 = SOCKADDR_IN by value (4 dwords:
     // s1 = sin_family | sin_port << 16, s2 = sin_addr, s3/s4 = sin_zero[0..3]/[4..7]), s5 = byte stored at +0x89.
     /** Constructor (CNetPlayerSlot). */

@@ -15,7 +15,7 @@ export class CStringTable {
     constructor() { initLayout(this, new.target); }
 
 
-    // Port of sub_466db0 — PseudoC-result/sub_466db0.c; ghidra fcn.00466db0.c; disasm 0x466db0
+    // Original: sub_466db0 at 0x466db0
     // ABI: ecx = this; s0 = lang ([ebp+8]); ret 0x4; returns this (0x466ff5: mov eax, esi).
     /** Constructor: sets the language column and the 37 string group tables and counts. */
     initStringTable(language: any): any {
@@ -100,9 +100,9 @@ export class CStringTable {
       return this;                       // 0x466ff5: mov eax, esi; 0x466ff9: ret 0x4
     }
 
-    // Port of sub_467000 — PseudoC-result/sub_467000.c; ghidra fcn.00467000.c; disasm 0x467000
+    // Original: sub_467000 at 0x467000
     // ABI: ecx = this; s0 = group ([ebp+8]); s1 = idx ([ebp+0xc]); ret 0x8.
-    // Returns a char* image VA (§4): the entry, or 0x49ebd8 ("** Error: No text defined! **").
+    // Returns a char* image VA: the entry, or 0x49ebd8 ("** Error: No text defined! **").
     /** Returns the localized string for group/index, or the 'No text defined' error string. */
     getString(group: any, index: any): any {
       if (group >= 0x25) {                // 0x46700a: cmp esi, 0x25; jge 0x467037 (signed)
@@ -110,7 +110,7 @@ export class CStringTable {
       }
       // 0x46700f: lea ecx, [ebx+4*esi]
       // UNVERIFIED: a negative group passes the signed check above; the original then reads before the
-      // struct ([ebx+4*esi+0x94]). Ported literally as an out-of-range array index (§7b).
+      // struct ([ebx+4*esi+0x94]). Ported literally as an out-of-range array index.
       const edx = this.groupCounts[group];  // 0x467012: mov edx, [ecx+0x94]
       if (edx <= index) {                // 0x467018: cmp edx, [ebp+0xc]; jle 0x467037 (signed)
         return 0x49ebd8;                // 0x467037: mov eax, 0x49ebd8

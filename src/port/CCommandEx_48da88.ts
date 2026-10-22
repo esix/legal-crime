@@ -1,7 +1,6 @@
 // CCommandEx_48da88 — vtable 0x48da88, base CCommandEx 0x480bac, size 0x78 (ControlsCommands.md §3.11).
 // Not created by the factory. +0x5c source object (character), +0x60 CCop2 created in Execute(1),
 // +0x64 nearest map object (slot +0x90), +0x68 ctor arg, +0x6c flag, +0x70 state word (0xa/0xb/0xc), +0x74 timestamp.
-// Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_f32 } from "../runtime/image.js";
@@ -15,7 +14,7 @@ import { getBaseTimeInterval } from "./free_40f126.js";
 
 // vtable 0x48da88
 export class CCommandEx_48da88 extends CCommandEx {
-    // Port of sub_446123 — PseudoC-result/sub_446123.c; ghidra fcn.00446123.c (absent); disasm 0x446123
+    // Original: sub_446123 at 0x446123
     // vtable slot +0x90; fastcall (ecx = this), plain ret (0x446164). Iterates the world's objects of kind 0xd and
     // returns the one with the smallest +0x2c->vt[+0x100] distance below 10000.0 (0 if none).
     /** Returns the police station (world list 0xd) nearest the target, within 10000. */
@@ -59,7 +58,7 @@ export class CCommandEx_48da88 extends CCommandEx {
       return var_10;                          // 0x4461a2: jmp 0x44615b (eax = [ebp-0x10])
     }
 
-    // Port of sub_4461a4 — PseudoC-result/sub_4461a4.c; ghidra fcn.004461a4.c (absent); disasm 0x4461a4
+    // Original: sub_4461a4 at 0x4461a4
     // vtable slot +0x2c (Execute(int16 event)); thiscall (this, event), ret 4 (0x446244 / 0x4462a0 / 0x4462b1).
     onTimerEvent(eventCode: any): any {
       const var_c = localRef(0);              // [ebp-0xc] float local written by the callee (sub_4387f6) before it is read
@@ -117,7 +116,7 @@ export class CCommandEx_48da88 extends CCommandEx {
       return super.onTimerEvent(si);
     }
 
-    // Port of sub_4462b4 — PseudoC-result/sub_4462b4.c; ghidra fcn.004462b4.c (absent); disasm 0x4462b4
+    // Original: sub_4462b4 at 0x4462b4
     // vtable slot +0x88; fastcall (ecx = this), plain ret (0x4465fb). State machine on +0x70: 0xa → approach,
     // 0xb → arrival / transfer of the source object to the CCop2, else → finish (cleanup of the CCop2).
     finishCommand(): any {
@@ -291,14 +290,14 @@ export class CCommandEx_48da88 extends CCommandEx {
       return this.world.addToCategoryList(this.policeCar, 0xf);
     }
 
-    // Port of sub_4466d0 — PseudoC-result/sub_4466d0.c; ghidra fcn.004466d0.c (absent); disasm 0x4466d0
+    // Original: sub_4466d0 at 0x4466d0
     // vtable slot +0x50 (type id). No stack inputs; ecx (arg1) not read (Q1: vtable-slot target takes ecx).
     // Returns al only.
     getFactoryId(): any {
       return 0x21;                            // 0x4466d3: mov al, 0x21
     }
 
-    // Port of sub_4466e0 — PseudoC-result/sub_4466e0.c; ghidra fcn.004466e0.c (absent); disasm 0x4466e0
+    // Original: sub_4466e0 at 0x4466e0
     // vtable slot +0x74 (deleting dtor); thiscall (this, flags), ret 4 (0x446710).
     destroyCommand(flags: any): any {
       if (this) {                              // 0x4466e6..0x4466e8: test ebx, ebx; je 0x44670c
@@ -312,7 +311,7 @@ export class CCommandEx_48da88 extends CCommandEx {
       return this;                             // 0x44670c: mov eax, ebx
     }
 
-    // Port of sub_4460c5 — PseudoC-result/sub_4460c5.c; ghidra fcn.004460c5.c; disasm 0x4460c5
+    // Original: sub_4460c5 at 0x4460c5
     // ctor; thiscall (this, world, obj, a3), ret 0xc (0x446120).
     /** Constructor (CCommandEx_48da88). */
     initCommandEx48da88(world: any, obj: any, a3: any): any {

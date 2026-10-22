@@ -1,6 +1,5 @@
 // CControl_Id19 — vtable 0x485964, base CControl_Id07 0x47635c, size 0x18, factory id 0x13
 // (ControlsCommands.md §2.11). No own fields: +0x10 int32, +0x14 int16 inherited from CControl_Id07.
-// Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { lo16u } from "../runtime/mem.js";
 import { CControl_Id07, setClass } from "./classes.ts";
@@ -8,14 +7,14 @@ import { CControl_Id07, setClass } from "./classes.ts";
 
 // vtable 0x485964
 export class CControl_Id19 extends CControl_Id07 {
-    // Port of sub_404a10 — PseudoC-result/sub_404a10.c; ghidra fcn.00404a10.c (absent); disasm 0x404a10
+    // Original: sub_404a10 at 0x404a10
     // vtable slot +0x50 (type id). No stack inputs; ecx is not read but is the first param (vtable-slot
     // target, _conventions.md §7a Q1). Returns al only.
     getFactoryId(): any {
       return 0x13;                            // 0x404a13: mov al, 0x13
     }
 
-    // Port of sub_404a17 — PseudoC-result/sub_404a17.c; ghidra fcn.00404a17.c (absent); disasm 0x404a17
+    // Original: sub_404a17 at 0x404a17
     // vtable slot +0x2c (Execute); thiscall (this, event), ret 4 (0x404a53). s0 is never read.
     // [ebp-4] = &this->+0x08; the world pointer is re-loaded from it before every call.
     onTimerEvent(eventCode: any): any {
@@ -30,7 +29,7 @@ export class CControl_Id19 extends CControl_Id07 {
       return 1;                                                     // 0x404a4a: mov eax, 0x1
     }
 
-    // Port of sub_4302a0 — PseudoC-result/sub_4302a0.c; ghidra fcn.004302a0.c; disasm 0x4302a0
+    // Original: sub_4302a0 at 0x4302a0
     // factory default ctor (fastcall, ecx = this), plain `ret` (0x4302b7).
     /** Default constructor (CControl_Id19). */
     initControlId19Default(): any {
@@ -39,7 +38,7 @@ export class CControl_Id19 extends CControl_Id07 {
       return this;                            // 0x4302b3: mov eax, ebx
     }
 
-    // Port of sub_43c340 — PseudoC-result/sub_43c340.c; ghidra fcn.0043c340.c; disasm 0x43c340
+    // Original: sub_43c340 at 0x43c340
     // ctor: thiscall (this, a, b), ret 8 (0x43c35d). Both stack slots are forwarded unchanged.
     /** Constructor (CControl_Id19). */
     initControlId19(arg2: any, arg3: any): any {

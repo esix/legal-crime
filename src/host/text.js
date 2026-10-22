@@ -1,6 +1,6 @@
 // text.js — host-side cp1251 helpers for shims that decode game strings (_conventions.md §11 "Strings":
 // decoding to a JS string happens only inside host shims). Game `char*` arguments are image VAs (numbers) or
-// byte views (§4, §12b); both are read through mem.js cbyte. New helpers (not original functions).
+// byte views; both are read through mem.js cbyte. New helpers (not original functions).
 import { cbyte } from '../runtime/mem.js';
 
 const DEC = new TextDecoder('windows-1251');

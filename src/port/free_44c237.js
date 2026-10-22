@@ -1,7 +1,7 @@
 // free_44c237.js — free function (no owning class per _owners_final.json), batch B_44c237.
 // Strict port of: sub_44c237.
 //
-// Representation (_conventions.md §12b): both arguments are byte grids (uint8 buffers). The only caller,
+// Representation: both arguments are byte grids (uint8 buffers). The only caller,
 // sub_447870 @0x44789a, passes its own arg2 (a uint8[31*31] grid such as G.data_4a0fa4) as s0 and the
 // scratch grid 0x4e3058 (G.data_4e3058, _globals.md "uint8[31*31] scratch grid") as s1. Both are Uint8Array
 // views; `s0[k]` is C `*(uint8_t*)(arg1 + k)`. Every original access is a byte access (mov/and/or on al/bl/cl/dl),
@@ -9,7 +9,7 @@
 // <imports>
 // </imports>
 
-// Port of sub_44c237 — PseudoC-result/sub_44c237.c; ghidra fcn.0044c237.c; disasm 0x44c237
+// Original: sub_44c237 at 0x44c237
 // cdecl, 2 stack slots (_abi.json: params [s0, s1], returns eax). Frame: enter 0x35c,0 / push ebx,esi,edi.
 // The body is straight-line code (0x44c237..0x44e2eb, no branches, no calls): 289 byte stores into s0.
 // The 0x35c-byte frame only holds spilled `s0 + k` / `s1 + k` pointers (compiler temporaries, no semantic

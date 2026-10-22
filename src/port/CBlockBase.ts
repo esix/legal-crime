@@ -4,7 +4,6 @@
 // Strict port of: sub_41fba0, sub_41fc15, sub_41fd70, sub_41fda0, sub_41fe20, sub_41fe80, sub_41fef0,
 // sub_41ff60, sub_420112, sub_420150, sub_420960, sub_420970, sub_420980, sub_420990, sub_4209a0,
 // sub_4209c0, sub_4209d0, sub_4209f0, sub_420a00, sub_420b30.
-// Faithful port; see docs/specs/structs/_conventions.md.
 // Helper (not an original function): the two dwords of a double stored with `fstp qword [ebp-0x38]`
 // and reloaded as `mov edx,[ebp-0x34]; mov eax,[ebp-0x38]` (returns [lo, hi]).
 // <imports>
@@ -26,7 +25,7 @@ function qwordHalves(x: any) {
 
 // vtable 0x47caa8
 export class CBlockBase extends CStaticObject {
-    // Port of sub_41fba0 — PseudoC-result/sub_41fba0.c; ghidra fcn.0041fba0.c (absent); disasm 0x41fba0
+    // Original: sub_41fba0 at 0x41fba0
     // vtable slot +0x24 (0x47caa8 / 0x47cf28). __thiscall (ecx = this), plain `ret` (0x41fc14), no stack slots.
     onAddedToWorld(): any {
       const var_18 = new CPtr();    // [ebp-0x18] stack CPtr (decision X2 / X3)
@@ -55,7 +54,7 @@ export class CBlockBase extends CStaticObject {
       return this.favourCooldownUntil.setValueAndCopyTo(var_8, s1b);   // 0x41fc10..0x41fc14: eax = its result; ret
     }
 
-    // Port of sub_41fc15 — PseudoC-result/sub_41fc15.c; ghidra fcn.0041fc15.c (absent); disasm 0x41fc15
+    // Original: sub_41fc15 at 0x41fc15
     // vtable slot +0x178. __thiscall (ecx = this), 1 stack slot (ret 4 @0x41fd6c): s0 = object (esi).
     /** Registers the building owner's money collector, spawning a type-7 unit from HQ if absent. */
     ensureCollectorFor(building: any): any {
@@ -112,7 +111,7 @@ export class CBlockBase extends CStaticObject {
       return var_8.insert(8, edi);   // 0x41fd66..0x41fd6c: eax = its result; ret 4
     }
 
-    // Port of sub_41fd70 — PseudoC-result/sub_41fd70.c; ghidra fcn.0041fd70.c (absent); disasm 0x41fd70
+    // Original: sub_41fd70 at 0x41fd70
     // vtable slot +0x17c. __thiscall (ecx = this), 1 stack slot (ret 4 @0x41fd9b): s0 = object.
     /** Removes the player's collector record from the block's list. */
     removeCollectorEntry(player: any): any {
@@ -125,7 +124,7 @@ export class CBlockBase extends CStaticObject {
       return eax;                             // 0x41fd97..0x41fd9b: ret 4
     }
 
-    // Port of sub_41fda0 — PseudoC-result/sub_41fda0.c; ghidra fcn.0041fda0.c (absent); disasm 0x41fda0
+    // Original: sub_41fda0 at 0x41fda0
     // vtable slot +0x180. __thiscall (ecx = this), 1 stack slot (ret 4 @0x41fdec / 0x41fe19): s0 = object (edi).
     /** Marks the collector record inactive and stamps the time, starting its respawn delay. */
     onCollectorLost(collector: any): any {
@@ -159,7 +158,7 @@ export class CBlockBase extends CStaticObject {
       return ebx.field_0x10.setValueAndCopyTo(var_8, s1);   // 0x41fe13..0x41fe19: eax = its result; ret 4
     }
 
-    // Port of sub_41fe20 — PseudoC-result/sub_41fe20.c; ghidra fcn.0041fe20.c (absent); disasm 0x41fe20
+    // Original: sub_41fe20 at 0x41fe20
     // vtable slot +0x184. __thiscall (ecx = this), 1 stack slot (ret 4 @0x41fe6c / 0x41fe7c): s0 = object (edi).
     /** Marks the record of this collector unit active (flag = 1). */
     onCollectorStarted(collector: any): any {
@@ -187,7 +186,7 @@ export class CBlockBase extends CStaticObject {
       return eax;                             // 0x41fe76..0x41fe7c: eax = edi's [vt+0x8] result (unchanged); ret 4
     }
 
-    // Port of sub_41fe80 — PseudoC-result/sub_41fe80.c; ghidra fcn.0041fe80.c (absent); disasm 0x41fe80
+    // Original: sub_41fe80 at 0x41fe80
     // vtable slot +0x188. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = object.
     /** Collector-active flag for the building owner's record (1 when none). */
     getCollectorStatusFor(building: any): any {
@@ -216,7 +215,7 @@ export class CBlockBase extends CStaticObject {
       }
     }
 
-    // Port of sub_41ff60 — PseudoC-result/sub_41ff60.c; ghidra fcn.0041ff60.c (absent); disasm 0x41ff60
+    // Original: sub_41ff60 at 0x41ff60
     // vtable slot +0x2c. __thiscall (ecx = this), 1 stack slot (ret 4 @0x41ffc7); s0 is never read.
     onTimerEvent(eventCode: any): any {
       const var_28 = new CPtr();    // [ebp-0x28] stack CPtr (decision X2 / X3)
@@ -304,7 +303,7 @@ export class CBlockBase extends CStaticObject {
       return 1;                               // 0x41ffbc..0x41ffc7: mov eax, 1; ret 4
     }
 
-    // Port of sub_420112 — PseudoC-result/sub_420112.c; ghidra fcn.00420112.c (absent); disasm 0x420112
+    // Original: sub_420112 at 0x420112
     // vtable slot +0x18c. __thiscall (ecx = this), plain `ret` (0x42014e). Returns 1 if this->field_0x60 <= now (unsigned).
     /** True when the block's game-time deadline (+0x60) has passed. */
     isBlockTimerExpired(): any {
@@ -321,7 +320,7 @@ export class CBlockBase extends CStaticObject {
       return 0;
     }
 
-    // Port of sub_420150 — PseudoC-result/sub_420150.c; ghidra fcn.00420150.c (absent); disasm 0x420150
+    // Original: sub_420150 at 0x420150
     // vtable slot +0x98. __thiscall (ecx = this), 2 stack slots (ret 8 @0x420298): s0 = event code (read as int16),
     // s1 = object (esi). _abi.json returns: none (every path ends at 0x420293 without a final eax write of its own).
     handleNotification(eventCode: any, sender: any): any {
@@ -400,46 +399,46 @@ export class CBlockBase extends CStaticObject {
       return;                                 // 0x420293..0x420298: ret 8 (_abi.json returns none: eax = last callee's result)
     }
 
-    // Port of sub_420960 — PseudoC-result/sub_420960.c; ghidra fcn.00420960.c (absent); disasm 0x420960
+    // Original: sub_420960 at 0x420960
     // vtable slot +0x0 (GetKind); no inputs; plain `ret`; Q1: vtable-slot target, takes ecx (arg1, unread).
     getKind(): any {
       return 3;                               // 0x420963: mov eax, 0x3
     }
 
-    // Port of sub_420970 — PseudoC-result/sub_420970.c; ghidra fcn.00420970.c (absent); disasm 0x420970
+    // Original: sub_420970 at 0x420970
     // vtable slot +0xc; no inputs; plain `ret`; Q1: vtable-slot target, takes ecx (arg1, unread).
     getPlacementKind(): any {
       return 0;                               // 0x420973: xor eax, eax
     }
 
-    // Port of sub_420980 — PseudoC-result/sub_420980.c; ghidra fcn.00420980.c (absent); disasm 0x420980
+    // Original: sub_420980 at 0x420980
     // vtable slot +0x64; no inputs; plain `ret`; Q1: vtable-slot target, takes ecx (arg1, unread).
     getFootprintSize(): any {
       return 0;                               // 0x420983: xor eax, eax
     }
 
-    // Port of sub_420990 — PseudoC-result/sub_420990.c; ghidra fcn.00420990.c (absent); disasm 0x420990
+    // Original: sub_420990 at 0x420990
     // vtable slot +0x68; no inputs; plain `ret`; Q1: vtable-slot target, takes ecx (arg1, unread).
     getSpriteId(): any {
       return 0;                               // 0x420993: xor eax, eax
     }
 
-    // Port of sub_4209a0 — PseudoC-result/sub_4209a0.c; ghidra fcn.004209a0.c (absent); disasm 0x4209a0
+    // Original: sub_4209a0 at 0x4209a0
     // vtable slot +0x74. __thiscall (ecx = this), 1 stack slot (ret 4 @0x4209b3). this->field_0x14 = s0.
     setOwner(owner: any): any {
       this.owner = owner;                 // 0x4209aa..0x4209ad: ecx = [ebp-4]; mov dword [ecx+0x14], eax (ptr field)
       return owner;                             // 0x4209b0..0x4209b3: eax = s0; ret 4
     }
 
-    // Port of sub_4209c0 — PseudoC-result/sub_4209c0.c; ghidra fcn.004209c0.c (absent); disasm 0x4209c0
+    // Original: sub_4209c0 at 0x4209c0
     // vtable slot +0x16c; no inputs; plain `ret`; Q1: vtable-slot target, takes ecx (arg1, unread).
     getDistrictClass(): any {
       return 1;                               // 0x4209c3: mov eax, 0x1
     }
 
-    // Port of sub_4209d0 — PseudoC-result/sub_4209d0.c; ghidra fcn.004209d0.c (absent); disasm 0x4209d0
+    // Original: sub_4209d0 at 0x4209d0
     // vtable slot +0x170 (0x47caa8, 0x47cf28). __thiscall (ecx = this), plain `ret` (0x4209e3). _abi.json returns
-    // edx:eax → [eax, edx] (§7a): edx = [this+0x48] (0x4209da), eax = [this+0x44] (0x4209dd), rect {x0,x1,y0,y1}.
+    // edx:eax → [eax, edx]: edx = [this+0x48] (0x4209da), eax = [this+0x44] (0x4209dd), rect {x0,x1,y0,y1}.
     // vt+0x170 sites that reach it (receiver always a CCityBlock; proofs there) read both halves: sub_429146 @0x42915a,
     // sub_42d8d0 @0x42d99c/0x42ddd8/0x42de91/0x42e036/0x42e11a/0x42e2e9, sub_42f540 @0x42f659, sub_445a10 @0x445b2e.
     // No other vt+0x170 site can reach a CBlockBase/CCityBlock: 0x4024a9 (this = CResidentialBuilding, sub_402490 is
@@ -456,27 +455,27 @@ export class CBlockBase extends CStaticObject {
       return [eax, edx];                      // 0x4209e3: ret (edx:eax)
     }
 
-    // Port of sub_4209f0 — PseudoC-result/sub_4209f0.c; ghidra fcn.004209f0.c (absent); disasm 0x4209f0
+    // Original: sub_4209f0 at 0x4209f0
     // vtable slot +0x174; 1 stack slot (ret 4 @0x4209f6), unread; Q1: vtable-slot target, takes ecx (arg1, unread).
     /** Ground sprite index for a cell of this block from the block-type table. */
     getCellSpriteIndex(packedCell: any): any {
       return 0;                               // 0x4209f3: xor eax, eax
     }
 
-    // Port of sub_420a00 — PseudoC-result/sub_420a00.c; ghidra fcn.00420a00.c (absent); disasm 0x420a00
+    // Original: sub_420a00 at 0x420a00
     // vtable slot +0x190; no inputs; plain `ret`; Q1: vtable-slot target, takes ecx (arg1, unread).
     /** Returns the city block type index 0..37 (0 for the base class). */
     getBlockType(): any {
       return 0;                               // 0x420a03: xor eax, eax
     }
 
-    // Port of sub_41fef0 — PseudoC-result/sub_41fef0.c; ghidra fcn.0041fef0.c; disasm 0x41fef0
+    // Original: sub_41fef0 at 0x41fef0
     // Non-slot method (thiscall-inferred). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = owner (edi).
     // Returns the first world object of kind 9 whose [vt+0x78] equals s0, else 0.
     /** Returns the first world object of kind 9 (HQ) owned by owner, else 0. */
     findHeadquartersOfOwner(owner: any): any {
       // 0x41fefd..0x41ff09: push 0; push 4; push 0; ecx = [this+8] (world); call sub_43aef0 (ret 4: consumes only the
-      // last push 0). Stack sharing (§7a): the push 4 (0x41feff) and push 0 (0x41fefd) stay on the stack and become
+      // last push 0). Stack sharing: the push 4 (0x41feff) and push 0 (0x41fefd) stay on the stack and become
       // the two slots of the [vt+0x0] call at 0x41ff14.
       const esi = this.world.getCategoryList(0);   // 0x41ff0e: mov esi, eax
       let ebx: any = esi.seek(4, 0);   // 0x41ff10..0x41ff14: ecx = esi; call [vt+0x0] (iterate, op 4 = first)
@@ -499,7 +498,7 @@ export class CBlockBase extends CStaticObject {
       }
     }
 
-    // Port of sub_420b30 — PseudoC-result/sub_420b30.c; ghidra fcn.00420b30.c; disasm 0x420b30
+    // Original: sub_420b30 at 0x420b30
     // Ctor (world, packedPos). __thiscall (ecx = this), 2 stack slots (ret 8 @0x420b6a).
     // Does not initialise field_0x44 / field_0x48 (StaticBuildings.md; set by the CCityBlock ctor sub_420312).
     /** Constructor (CBlockBase). */

@@ -1,7 +1,6 @@
 // CRefItem_48e234 — vtable 0x48e234, size 0x108 (docs/specs/structs/Network.md §CRefItem_48e234).
 // Base CRefItem (tag 0); field_0x8 = embedded char[0x100] (Int8Array(256) per _layouts.json), filled from a
 // CBuffer256 record (type 0xb) by sub_43f5f0.
-// Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
@@ -9,7 +8,7 @@ import { crtOperatorDelete } from "./crt.js";
 
 // vtable 0x48e234
 export class CRefItem_48e234 extends CRefItem {
-    // Port of sub_45c590 — PseudoC-result/sub_45c590.c; ghidra fcn.0045c590.c; disasm 0x45c590
+    // Original: sub_45c590 at 0x45c590
     // Deleting dtor (vtable 0x48e234 slot +0). __thiscall (ecx = this), 1 stack slot (ret 0x4): s0 = flags.
     destroy(flags: any): any {
             setClass(this, CRefItem_48e234);         // 0x45c59a: mov dword [ebx], 0x48e234
@@ -20,7 +19,7 @@ export class CRefItem_48e234 extends CRefItem {
         return this;                         // 0x45c5b6: mov eax, ebx; 0x45c5ba: ret 0x4
     }
 
-    // Port of sub_45c2c0 — PseudoC-result/sub_45c2c0.c; ghidra fcn.0045c2c0.c; disasm 0x45c2c0
+    // Original: sub_45c2c0 at 0x45c2c0
     // Ctor. __thiscall (ecx = this), 1 stack slot (ret 0x4): s0 = CBuffer256* (deleted here).
     /** Constructor (CRefItem_48e234). */
     initRefItem48e234(s0: any): any {
@@ -35,7 +34,7 @@ export class CRefItem_48e234 extends CRefItem {
         return this;                         // 0x45c2f0: mov eax, ebx; 0x45c2f5: ret 0x4
     }
 
-    // Port of sub_45c5c0 — PseudoC-result/sub_45c5c0.c; ghidra fcn.0045c5c0.c; disasm 0x45c5c0
+    // Original: sub_45c5c0 at 0x45c5c0
     // Getter. __thiscall (ecx = this), plain `ret`. Returns &this+0x8 (the char[0x100] array itself, §12b).
     /** Returns the embedded name string at +0x8. */
     getName(): any {

@@ -1,7 +1,7 @@
 // free_4565be.js — free functions (no owning class per _owners_final.json), batch B_4565be.
 // Strict port of: sub_4565be, sub_456d98.
 //
-// Representations used in this file (_conventions.md §12):
+// Representations used in this file:
 //  - The byte grids are the buffers the caller passes. sub_447870 @0x4478ea: `mov ecx, 0x4e3058; push ecx`
 //    → G.data_4e3058, a Uint8Array (_globals.md 0x4e3058, uint8[31*31] scratch grid). sub_4565be writes the
 //    7x7 window (row stride 7, bytes 0x0..0x30) at its start; sub_456d98 combines it into the caller's grid
@@ -32,7 +32,7 @@ export function cellTest_4565be(world, xy) {
     return 0;                                     // xor eax, eax
 }
 
-// Port of sub_456d98 — PseudoC-result/sub_456d98.c; ghidra fcn.00456d98.c; disasm 0x456d98..0x456f8b
+// Original: sub_456d98 at 0x456d98..0x456f8b
 // cdecl (caller cleans: sub_447870 0x447902 add esp, 0x14). s0 = destination byte grid ([ebp+0x8]),
 // s1 = 7x7 source grid ([ebp+0xc], G.data_4e3058 filled by sub_4565be). Both are byte buffers (row stride 7).
 // The original keeps interior pointers in registers/locals (ecx/edx/ebx/esi/edi, [ebp-0x2c..-0x4]); each is

@@ -1,24 +1,20 @@
-// CStaticObject — vtable 0x475920, base CMapObject, size 0x44 (docs/specs/structs/GameObjectBase.md §4).
+// CStaticObject — vtable 0x475920, base CMapObject, size 0x44.
 // Part 1: ctors and the vtable slots owned by CStaticObject (plus their shared trivial stubs).
-// Faithful port; see docs/specs/structs/_conventions.md.
 //
-// Layout used (_layouts.json "CStaticObject"): field_0x28 packed int16 pair {x = lo16, y = hi16} (G2),
+// Layout used: field_0x28 packed int16 pair {x = lo16, y = hi16} (G2),
 // field_0x2c embedded CObList (its own `vtable` at +0x0 and its CList as `field_0x4`), field_0x40 parent ptr.
-// CObList vtable 0x475910 (_vtables.json): +0x0 sub_4169b0 (s0 key, s1 unused; ret 8),
+// CObList vtable 0x475910: +0x0 sub_4169b0 (s0 key, s1 unused; ret 8),
 // +0x4 sub_4169e4 (s0 key, s1 obj; ret 8), +0x8 sub_416a20 (s0 obj; ret 4).
-// ABI: docs/specs/structs/_abi.json (_conventions.md §7a); vtable-slot targets take ecx first (Q1) even if unread.
 //
-// CStaticObject — vtable 0x475920, base CMapObject, size 0x44 (docs/specs/structs/GameObjectBase.md §4).
+// CStaticObject — vtable 0x475920, base CMapObject, size 0x44.
 // Part 2: vtable slots +0x5c (sub_4393c6), +0x134 (sub_439550), +0x16c (sub_4395a0).
-// Faithful port; see docs/specs/structs/_conventions.md.
 //
-// Layout used (_layouts.json "CStaticObject"): field_0x28 packed int16 pair {x = lo16, y = hi16} (G2/G3),
+// Layout used: field_0x28 packed int16 pair {x = lo16, y = hi16} (G2/G3),
 // field_0x2c embedded CObList (its own `vtable`; vt+0x0 = sub_4169b0 (s0 key, s1 unused; ret 8)),
 // field_0x40 parent ptr. Inherited: field_0x8 (world ptr, CGameObject).
-// ABI: docs/specs/structs/_abi.json (_conventions.md §7a); vtable-slot targets take ecx first (Q1).
 //
 // CStaticObject — extra vtable methods (vtable 0x475920; slots shared by many derived vtables, see _vtables.json).
-// Batch B_extra. Faithful port; see docs/specs/structs/_conventions.md.
+// Faithful port; see docs/specs/structs/_conventions.md.
 // Neither method has a PseudoC sub_ file or a ghidra fcn file (_func_owner.json note); the disassembly
 // (docs/disasm/capone_text.dis) is the only evidence.
 // <imports>
@@ -29,25 +25,25 @@ import { CMapObject, CObList, setClass } from "./classes.ts";
 
 // vtable 0x475920
 export class CStaticObject extends CMapObject {
-    // Port of sub_402910 — PseudoC-result/sub_402910.c; ghidra fcn.00402910.c (absent); disasm 0x402910
+    // Original: sub_402910 at 0x402910
     // vtable slot +0x60: Get(+0x28). fastcall (this), ret (0x402920).
     getPosition(): any {
       return this.cellPos;                // 0x402917..0x40291a: mov eax, dword [eax+0x28]
     }
 
-    // Port of sub_402980 — PseudoC-result/sub_402980.c; ghidra fcn.00402980.c (absent); disasm 0x402980
+    // Original: sub_402980 at 0x402980
     // vtable slot +0x88: returns &this->+0x2c (the embedded CObList). fastcall (this), ret (0x402990).
     getOccupantList(): any {
       return this.occupants;                // 0x402987..0x40298a: mov eax, this; add eax, 0x2c
     }
 
-    // Port of sub_4029a0 — PseudoC-result/sub_4029a0.c; ghidra fcn.004029a0.c (absent); disasm 0x4029a0
+    // Original: sub_4029a0 at 0x4029a0
     // vtable slot +0x8c: Get(+0x40). fastcall (this), ret (0x4029b0).
     getParentBlock(): any {
       return this.parentBlock;                // 0x4029a7..0x4029aa: mov eax, dword [eax+0x40]
     }
 
-    // Port of sub_402b60 — PseudoC-result/sub_402b60.c; ghidra fcn.00402b60.c (absent); disasm 0x402b60
+    // Original: sub_402b60 at 0x402b60
     // vtable slot +0x130: first child of key 4. fastcall (this), ret (0x402b7c).
     /** Returns the first object in the child/occupant list, or 0. */
     getFirstOccupant(): any {
@@ -56,7 +52,7 @@ export class CStaticObject extends CMapObject {
       return ecx.seek(4, 0);
     }
 
-    // Port of sub_402b90 — PseudoC-result/sub_402b90.c; ghidra fcn.00402b90.c (absent); disasm 0x402b90
+    // Original: sub_402b90 at 0x402b90
     // vtable slot +0x13c: Set(+0x40). thiscall (this, parent), ret 4 (0x402ba3).
     /** Stores the containing city block pointer (+0x40). */
     setParentBlock(block: any): any {
@@ -64,84 +60,84 @@ export class CStaticObject extends CMapObject {
       return block;                            // eax = arg at ret (0x402ba3)
     }
 
-    // Port of sub_402bb0 — PseudoC-result/sub_402bb0.c; ghidra fcn.00402bb0.c (absent); disasm 0x402bb0
+    // Original: sub_402bb0 at 0x402bb0
     // ecx not read (arg1 per Q1: vtable-slot target, _conventions.md §7a); no stack reads; ret (0x402bb6).
     /** Stub returning 0; never overridden or called. */
     unusedQuery140(): any {
       return 0;                              // 0x402bb3: xor eax, eax
     }
 
-    // Port of sub_402bc0 — PseudoC-result/sub_402bc0.c; ghidra fcn.00402bc0.c (absent); disasm 0x402bc0
+    // Original: sub_402bc0 at 0x402bc0
     // ecx not read (arg1 per Q1: vtable-slot target, _conventions.md §7a); no stack reads; ret (0x402bc6).
     /** Stub returning 0; never overridden or called. */
     unusedQuery144(): any {
       return 0;                              // 0x402bc3: xor eax, eax
     }
 
-    // Port of sub_402bd0 — PseudoC-result/sub_402bd0.c; ghidra fcn.00402bd0.c (absent); disasm 0x402bd0
+    // Original: sub_402bd0 at 0x402bd0
     // Empty body; ecx not read (arg1 per Q1, §7a); ret 4 (0x402bd4) → one stack slot (unused).
     /** Empty stub taking one argument; never overridden or called. */
     unusedNotify148(value: any): any {
       return; // eax not set: original returns caller's stale eax
     }
 
-    // Port of sub_402be0 — PseudoC-result/sub_402be0.c; ghidra fcn.00402be0.c (absent); disasm 0x402be0
+    // Original: sub_402be0 at 0x402be0
     // Empty body; ecx not read (arg1 per Q1, §7a); ret 4 (0x402be4) → one stack slot (unused).
     /** Empty stub taking one argument; never overridden or called. */
     unusedNotify14c(value: any): any {
       return; // eax not set: original returns caller's stale eax
     }
 
-    // Port of sub_402bf0 — PseudoC-result/sub_402bf0.c; ghidra fcn.00402bf0.c (absent); disasm 0x402bf0
+    // Original: sub_402bf0 at 0x402bf0
     // ecx not read (arg1 per Q1: vtable-slot target, _conventions.md §7a); no stack reads; ret (0x402bf6).
     /** Stub returning 0; never overridden or called. */
     unusedQuery150(): any {
       return 0;                              // 0x402bf3: xor eax, eax
     }
 
-    // Port of sub_402c00 — PseudoC-result/sub_402c00.c; ghidra fcn.00402c00.c (absent); disasm 0x402c00
+    // Original: sub_402c00 at 0x402c00
     // ecx not read (arg1 per Q1: vtable-slot target, _conventions.md §7a); no stack reads; ret (0x402c06).
     /** Structure kind: 0 generic, 1 road, 2 residential, 3 hotel/HQ, 4 business, 5 police. */
     getStructureKind(): any {
       return 0;                              // 0x402c03: xor eax, eax
     }
 
-    // Port of sub_402c10 — PseudoC-result/sub_402c10.c; ghidra fcn.00402c10.c (absent); disasm 0x402c10
+    // Original: sub_402c10 at 0x402c10
     // ecx not read (arg1 per Q1, §7a); ret 4 (0x402c16) → one stack slot (unused).
     /** Whether a mobile may be placed/enter this cell (roads: no blocking live occupant). */
     canBeEnteredBy(mobile: any): any {
       return 0;                              // 0x402c13: xor eax, eax
     }
 
-    // Port of sub_402c20 — PseudoC-result/sub_402c20.c; ghidra fcn.00402c20.c (absent); disasm 0x402c20
+    // Original: sub_402c20 at 0x402c20
     // ecx not read (arg1 per Q1: vtable-slot target, _conventions.md §7a); no stack reads; ret (0x402c26).
     /** Repair cost unit: business price / max HP * 0.5 (0 for others). */
     getRepairCost(): any {
       return 0;                              // 0x402c23: xor eax, eax
     }
 
-    // Port of sub_402c30 — PseudoC-result/sub_402c30.c; ghidra fcn.00402c30.c (absent); disasm 0x402c30
+    // Original: sub_402c30 at 0x402c30
     // ecx not read (arg1 per Q1, §7a); ret 8 (0x402c39) → two stack slots (unused).
     /** One capture attempt by a unit; returns 1 when done (captured or not capturable). */
     attemptCapture(attacker: any, attemptCount: any): any {
       return 1;                              // 0x402c33: mov eax, 1
     }
 
-    // Port of sub_402c80 — PseudoC-result/sub_402c80.c; ghidra fcn.00402c80.c (absent); disasm 0x402c80
+    // Original: sub_402c80 at 0x402c80
     // ecx not read (arg1 per Q1: vtable-slot target, _conventions.md §7a); no stack reads; ret (0x402c86).
     /** Constant per-class code: 0 default, 4 residential, 2 hotel/HQ; no known callers. */
     getStructureClass(): any {
       return 0;                              // 0x402c83: xor eax, eax
     }
 
-    // Port of sub_402c90 — PseudoC-result/sub_402c90.c; ghidra fcn.00402c90.c (absent); disasm 0x402c90
+    // Original: sub_402c90 at 0x402c90
     // ecx not read (arg1 per Q1: vtable-slot target, _conventions.md §7a); no stack reads; ret (0x402c99).
     /** Whether the cell does not block line of sight (1 default, 0 for buildings). */
     isSeeThrough(): any {
       return 1;                              // 0x402c93: mov eax, 1
     }
 
-    // Port of sub_438bb1 — PseudoC-result/sub_438bb1.c; ghidra fcn.00438bb1.c (absent); disasm 0x438bb1
+    // Original: sub_438bb1 at 0x438bb1
     // vtable slot +0xa8: thiscall (this, ctile, x, y), ret 0xc (0x438c1b).
     drawSprite(tileDrawer: any, x: any, y: any): any {
       let eax: any = this.isVisible();     // 0x438bb8..0x438bbc: ecx = this; call [vt+0xdc]
@@ -172,7 +168,7 @@ export class CStaticObject extends CMapObject {
       return eax;                            // 0x438c18..0x438c1b
     }
 
-    // Port of sub_438c20 — PseudoC-result/sub_438c20.c; ghidra fcn.00438c20.c (absent); disasm 0x438c20
+    // Original: sub_438c20 at 0x438c20
     // vtable slot +0xa4 (Draw): thiscall (this, ctile [ebp+8], x [ebp+0xc], y [ebp+0x10],
     // packedPos [ebp+0x14] (lo16 [ebp+0x14], hi16 [ebp+0x16]), s4 [ebp+0x18]), ret 0x14 (0x439285).
     // PseudoC's "arg2 @ edi" is phantom (edi saved at 0x438c28 then set to ecx at 0x438c29).
@@ -192,7 +188,7 @@ export class CStaticObject extends CMapObject {
       let ebx: any = list.seek(8, 0);
       // 0x438c39..0x438c41: push -1; push [ebp+0x10]; push [ebp+0xc]; push [ebp+0x14]
       // 0x438c44..0x438c49: ecx = [this+0x40]; call [vt+0x174]
-      // Stack sharing (§7a): the parent is always a CCityBlock (vtable 0x47cf28), whose vt+0x174 is sub_420790
+      // Stack sharing: the parent is always a CCityBlock (vtable 0x47cf28), whose vt+0x174 is sub_420790
       // (ret 4 @0x4207c7). It pops 1 slot ([ebp+0x14]) and leaves (-1, [ebp+0x10], [ebp+0xc]) as args 4,3,2 of
       // sub_437780. Proof that +0x40 of an object whose Draw (vt+0xa4) is sub_438c20 holds only a CCityBlock or 0:
       //  - The only stores to [reg+0x40] in these classes are the ctor sub_4027e0 (0 @0x40280a) and the setter
@@ -419,7 +415,7 @@ export class CStaticObject extends CMapObject {
       return eax;                            // 0x43927f..0x439285: eax = 0 here; ret 0x14
     }
 
-    // Port of sub_4392f0 — PseudoC-result/sub_4392f0.c; ghidra fcn.004392f0.c; disasm 0x4392f0
+    // Original: sub_4392f0 at 0x4392f0
     // vtable slot +0x80: remove child from the +0x2c list, then add it with key 4. thiscall (this, child), ret 4 (0x439316).
     addOccupant(occupant: any): any {
       const ecx = this.occupants;           // 0x4392fa..0x4392ff: lea ecx,[ebx+0x2c]; [ebp-4] = ecx
@@ -428,7 +424,7 @@ export class CStaticObject extends CMapObject {
       return ecx.insert(4, occupant);
     }
 
-    // Port of sub_439320 — PseudoC-result/sub_439320.c; ghidra fcn.00439320.c (absent); disasm 0x439320
+    // Original: sub_439320 at 0x439320
     // vtable slot +0x12c: remove child from the +0x2c list, then add it with key 8. thiscall (this, child), ret 4 (0x439346).
     /** Removes occupant from the child list and re-inserts it at the back (mode 8). */
     moveOccupantToBack(occupant: any): any {
@@ -438,7 +434,7 @@ export class CStaticObject extends CMapObject {
       return ecx.insert(8, occupant);
     }
 
-    // Port of sub_439350 — PseudoC-result/sub_439350.c; ghidra fcn.00439350.c (absent); disasm 0x439350
+    // Original: sub_439350 at 0x439350
     // vtable slot +0x84: remove child from the +0x2c list. thiscall (this, child), ret 4 (0x43936c).
     removeOccupant(occupant: any): any {
       // 0x439357..0x439366: push [ebp+8]; ecx = this+0x2c; eax = [this+0x2c]; call [eax+8]
@@ -446,7 +442,7 @@ export class CStaticObject extends CMapObject {
       return ecx.removeAll(occupant);
     }
 
-    // Port of sub_439370 — PseudoC-result/sub_439370.c; ghidra fcn.00439370.c (absent); disasm 0x439370
+    // Original: sub_439370 at 0x439370
     // vtable slot +0x154 (CStaticObject): ecx not read (arg1 per Q1, §7a); ret 4 (0x439376) → one stack slot (unused).
     // Note: callers push 3 args (sub_438c20 0x43928b..0x439299); the 2 extra slots are left on the caller's stack.
     /** Income of a business-table entry, scaled by condition, district and owner bonuses (0 default). */
@@ -454,7 +450,7 @@ export class CStaticObject extends CMapObject {
       return 0;                              // 0x439373: xor eax, eax
     }
 
-    // Port of sub_439380 — PseudoC-result/sub_439380.c; ghidra fcn.00439380.c (absent); disasm 0x439380
+    // Original: sub_439380 at 0x439380
     // vtable slot +0xb4: selection marker draw. thiscall (this, ctile, x, y, s3 unused), ret 0x10 (0x4393c3).
     drawSelectionMarker(tileDrawer: any, x: any, y: any, unused: any): any {
       if (this.selected === 0) {           // 0x439387..0x43938b: cmp dword [ebx+0x10], 0; je 0x4393bf
@@ -471,7 +467,7 @@ export class CStaticObject extends CMapObject {
       return eax;                            // 0x4393bf..0x4393c3: eax = frameCount - 1
     }
 
-    // Port of sub_4393c6 — PseudoC-result/sub_4393c6.c; ghidra fcn.004393c6.c; disasm 0x4393c6
+    // Original: sub_4393c6 at 0x4393c6
     // vtable slot +0x5c. fastcall (this), plain ret (0x439549). Fills the 31*31 scratch grid 0x4a14b4 around this
     // object's cell via sub_447870, then for every marked world cell in the square calls vt+0xd8/+0xe0 on the cell
     // object and on its first child (vt+0x130).
@@ -552,7 +548,7 @@ export class CStaticObject extends CMapObject {
       return eax_end;                        // 0x439543..0x439549: eax = movsx(lo16 +0x28) + [ebp-0x18] at ret
     }
 
-    // Port of sub_439550 — PseudoC-result/sub_439550.c; ghidra fcn.00439550.c (absent); disasm 0x439550
+    // Original: sub_439550 at 0x439550
     // vtable slot +0x134: number of children (this+0x2c list, key 4 = first, key 5 = next) whose vt+0x54 is
     // nonzero. fastcall (this), plain ret (0x43957c). The counter is edi, incremented with `inc di` (16-bit).
     /** Counts occupants in the child list whose isAlive slot (vt54) is true. */
@@ -578,7 +574,7 @@ export class CStaticObject extends CMapObject {
       return edi;                            // 0x43959d: jmp 0x439574 (mov eax, edi; ret)
     }
 
-    // Port of sub_4395a0 — PseudoC-result/sub_4395a0.c; ghidra fcn.004395a0.c (absent); disasm 0x4395a0
+    // Original: sub_4395a0 at 0x4395a0
     // vtable slot +0x16c: forwards to the parent's slot +0x16c. fastcall (this), plain ret (0x4395b8).
     // The `push eax` at 0x4395a3 only reserves the local [ebp-4] (which then holds this); no argument is pushed for
     // the call, and every slot +0x16c target reads no stack slot (_abi.json: sub_4208d0/sub_4209c0/sub_42fa60/
@@ -590,21 +586,21 @@ export class CStaticObject extends CMapObject {
       return ecx.getDistrictClass();         // eax = callee's result at ret (0x4395b5..0x4395b8)
     }
 
-    // Port of sub_402870 — PseudoC-result/sub_402870.c (absent); ghidra fcn.00402870.c (absent); disasm 0x402870
+    // Original: sub_402870 at 0x402870
     // Vtable slot +0xc (0x475920 and derived). No stack args (ret at 0x402879); ecx not read.
-    // _abi.json: params [ecx] (Q1).
+    // _abi.json: params [ecx].
     getPlacementKind(): any {
       return 1; // 0x402873: mov eax, 0x1; 0x402879: ret
     }
 
-    // Port of sub_4029c0 — PseudoC-result/sub_4029c0.c (absent); ghidra fcn.004029c0.c (absent); disasm 0x4029c0
+    // Original: sub_4029c0 at 0x4029c0
     // Vtable slot +0x90 (0x475920 and derived). No stack args (ret at 0x4029c9); ecx not read.
-    // _abi.json: params [ecx] (Q1).
+    // _abi.json: params [ecx].
     isStaticObject(): any {
       return 1; // 0x4029c3: mov eax, 0x1; 0x4029c9: ret
     }
 
-    // Port of sub_4027e0 — PseudoC-result/sub_4027e0.c; ghidra fcn.004027e0.c; disasm 0x4027e0
+    // Original: sub_4027e0 at 0x4027e0
     // CStaticObject ctor: thiscall (this, world, packedPos), ret 8 (0x402829). Returns this.
     /** Constructor (CStaticObject). */
     initStaticObject(world: any, packedPos: any): any {
@@ -620,7 +616,7 @@ export class CStaticObject extends CMapObject {
       return this;                           // 0x402824: mov eax, ebx
     }
 
-    // Port of sub_430220 — PseudoC-result/sub_430220.c; ghidra fcn.00430220.c; disasm 0x430220
+    // Original: sub_430220 at 0x430220
     // CStaticObject default (deserialisation) ctor: fastcall (this), ret (0x430253). Returns this.
     // Does not set +0x28 / +0x40 and leaves +0x20 = 0 from sub_4385a0 (GameObjectBase.md §4).
     /** Default constructor (CStaticObject). */

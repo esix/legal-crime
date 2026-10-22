@@ -1,5 +1,4 @@
 // CRoad — vtable 0x47d0bc, base CStaticObject, size 0x44 (StaticBuildings.md; cell 'R').
-// Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { G } from "../runtime/globals.js";
 import { CStaticObject, setClass } from "./classes.ts";
@@ -7,52 +6,52 @@ import { CStaticObject, setClass } from "./classes.ts";
 
 // vtable 0x47d0bc
 export class CRoad extends CStaticObject {
-    // Port of sub_420c10 — PseudoC-result/sub_420c10.c; ghidra fcn.00420c10.c (absent); disasm 0x420c10
+    // Original: sub_420c10 at 0x420c10
     // vtable slot +0x18 (GetName); plain ret (0x420c22). ecx param per §7a Q1 (vtable slot; unused).
     getTypeName(): any {
       // 0x420c13..0x420c1c: push 0; push 0x17; ecx = 0x4a0cc0 (CStringTable, bss); call sub_467000
       return G.data_4a0cc0.getString(0x17, 0);
     }
 
-    // Port of sub_420c30 — PseudoC-result/sub_420c30.c; ghidra fcn.00420c30.c (absent); disasm 0x420c30
+    // Original: sub_420c30 at 0x420c30
     // vtable slot +0x64; plain ret (0x420c39). ecx param per §7a Q1 (vtable slot; unused).
     getFootprintSize(): any {
       return 1;                       // 0x420c33: mov eax, 0x1
     }
 
-    // Port of sub_420c40 — PseudoC-result/sub_420c40.c; ghidra fcn.00420c40.c (absent); disasm 0x420c40
+    // Original: sub_420c40 at 0x420c40
     // vtable slot +0x158; plain ret (0x420c49). ecx param per §7a Q1 (vtable slot; unused).
     getStructureKind(): any {
       return 1;                       // 0x420c43: mov eax, 0x1
     }
 
-    // Port of sub_420c50 — PseudoC-result/sub_420c50.c; ghidra fcn.00420c50.c (absent); disasm 0x420c50
+    // Original: sub_420c50 at 0x420c50
     // vtable slot +0x170; plain ret (0x420c56). ecx param per §7a Q1 (vtable slot; unused).
     /** 1 for S-type road cells (excluded from unit spawning, no cars), 0 for normal roads. */
     isRestrictedRoad(): any {
       return 0;                       // 0x420c53: xor eax, eax
     }
 
-    // Port of sub_432de0 — PseudoC-result/sub_432de0.c; ghidra fcn.00432de0.c (absent); disasm 0x432de0
+    // Original: sub_432de0 at 0x432de0
     // vtable slot +0x0 (GetKind); plain ret (0x432de9). ecx param per §7a Q1 (vtable slot; unused).
     getKind(): any {
       return 2;                       // 0x432de3: mov eax, 0x2
     }
 
-    // Port of sub_432df0 — PseudoC-result/sub_432df0.c; ghidra fcn.00432df0.c (absent); disasm 0x432df0
+    // Original: sub_432df0 at 0x432df0
     // vtable slot +0x68; plain ret (0x432df9): pops no stack args. ecx param per §7a Q1 (vtable slot; unused).
     getSpriteId(): any {
       return 0xc1f;                   // 0x432df3: mov eax, 0xc1f
     }
 
-    // Port of sub_432e00 — PseudoC-result/sub_432e00.c; ghidra fcn.00432e00.c (absent); disasm 0x432e00
+    // Original: sub_432e00 at 0x432e00
     // vtable slot +0x14; plain ret (0x432e12). ecx param per §7a Q1 (vtable slot; unused).
     getDescription(): any {
       // 0x432e03..0x432e0c: push 0; push 0x12; ecx = 0x4a0cc0 (CStringTable, bss); call sub_467000
       return G.data_4a0cc0.getString(0x12, 0);
     }
 
-    // Port of sub_432e13 — PseudoC-result/sub_432e13.c; ghidra fcn.00432e13.c; disasm 0x432e13
+    // Original: sub_432e13 at 0x432e13
     // vtable slot +0x15c; thiscall (this, s0), ret 4 (0x432e43 / 0x432e66); s0 = [ebp+8] is never read.
     canBeEnteredBy(mobile: any): any {
       // 0x432e1c..0x432e25: push 0; push 4; ecx = this; call [vt+0x88].
@@ -82,7 +81,7 @@ export class CRoad extends CStaticObject {
       }
     }
 
-    // Port of sub_420b70 — PseudoC-result/sub_420b70.c; ghidra fcn.00420b70.c; disasm 0x420b70
+    // Original: sub_420b70 at 0x420b70
     // ctor: thiscall (this, s0, s1), ret 8 (0x420b8d).
     /** Constructor (CRoad). */
     initRoad(arg2: any, arg3: any): any {
@@ -92,7 +91,7 @@ export class CRoad extends CStaticObject {
       return this;                    // 0x420b89: mov eax, ebx
     }
 
-    // Port of sub_430260 — PseudoC-result/sub_430260.c; ghidra fcn.00430260.c; disasm 0x430260
+    // Original: sub_430260 at 0x430260
     // ctor: fastcall (this), plain ret (0x430277).
     /** Constructor (CRoad). */
     initRoadDefault(): any {

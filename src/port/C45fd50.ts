@@ -1,10 +1,9 @@
 // C45fd50 "CGameRank" — no vtable, size 0x1c (UIObjectsSmall.md §9; _layouts.json "C45fd50").
 // Fields: +0x0 ptr surface (Pics\GameRank.bmp), +0x4 int32 hovered button, +0x8 int32[5] rank bar lengths.
-// DirectDraw COM objects are host objects called through `obj.vtable[off](obj, ...)` (§5), as in free_402000.js.
+// DirectDraw COM objects are host objects called through `obj.vtable[off](obj, ...)`, as in free_402000.js.
 // Read-only image data used here (_globals.json "mutable": false): 0x48e4dc..0x48e4e8 (hover box), the
 // 5 × 0x10-byte bar table 0x48e4ec..0x48e53b ({x, y, ?, ?}; 0x48e4f0 = entry0 +4, 0x48e4f8 = entry0 +0xc), and the
 // sub_45fd50 jump table 0x48e53c (reko Capone_CRT_XIA_0000.asm l.6983-6984).
-// Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_i32 } from "../runtime/image.js";
@@ -25,7 +24,7 @@ export class C45fd50 {
     constructor() { initLayout(this, new.target); }
 
 
-    // Port of sub_45fd50 — PseudoC-result/sub_45fd50.c; ghidra fcn.0045fd50.c; disasm 0x45fd50
+    // Original: sub_45fd50 at 0x45fd50
     // ctor. __thiscall: ecx = this (spilled [ebp-0x68] @0x45fd59), one stack slot s0 = CWorld* (ret 4 @0x45ff73).
     // s0 is only used here (not stored). Returns this.
     // Phase 1 scans every active player (CWorld list 2, slot +0x54 != 0) and records, in the local min/max pairs
@@ -148,7 +147,7 @@ export class C45fd50 {
       //   → field_0x8[4], field_0x8[3], field_0x8[2] (stores below index field_0x8 directly)
       // 0x45fdc6..0x45fdd2: mov ecx, [0x48e4f8]; sub ecx, [0x48e4f0]; mov [ebp-0x2c], ecx
       const var_2c = (ro_i32(0x48e4f8) - ro_i32(0x48e4f0)) | 0;
-      // 0x45fdd5..0x45fddb: mov [ebp-0x70], ecx; fild dword [ebp-0x70]; fstp qword [ebp-0x18] (§12a)
+      // 0x45fdd5..0x45fddb: mov [ebp-0x70], ecx; fild dword [ebp-0x70]; fstp qword [ebp-0x18]
       const var_18 = toDouble(fromInt32(var_2c));
       // 0x45fdde..0x45fded: [ebp-0x10] = this+0xc (field_0x8[1]), [ebp-0xc] = this+0x8 (field_0x8[0])
       let var_8: any = 0;                                      // 0x45fdf0: mov [ebp-0x8], eax (byte offset into field_0x8; kept as element index)
@@ -167,7 +166,7 @@ export class C45fd50 {
               //           args, it is called without pushes @0x45ffdb)
               // 0x45fe25..0x45fe2a: ecx = [ebp-0x5c]; call [vt+0x60]
               const var_70 = var_5c.getCash() | 0;   // 0x45fe2d: mov [ebp-0x70], eax
-              // 0x45fe30..0x45fe39: fild [ebp-0x70]; fisub [ebp-0x58]; fmul qword [ebp-0x18]; fidiv [ebp-0x28] (§12a)
+              // 0x45fe30..0x45fe39: fild [ebp-0x70]; fisub [ebp-0x58]; fmul qword [ebp-0x18]; fidiv [ebp-0x28]
               // 0x45fe3c: call sub_469efb (ST0 → int32, truncating)
               ecx = crtFtol(div(mul(sub(fromInt32(var_70), fromInt32(mm[0])), fromDouble(var_18)), fromInt32(var_28)));
               // 0x45fe41..0x45fe49: mov ecx, eax; pop eax; sub eax, ecx; ecx = [ebp-0xc]; mov [ecx], eax
@@ -177,7 +176,7 @@ export class C45fd50 {
             case 1: {
               // 0x45fe50..0x45fe59: push [ebp-0x2c] (register save); ecx = [ebp-0x5c]; call [vt+0x64]
               const var_70 = var_5c.getNetIncome() | 0;   // 0x45fe5c: mov [ebp-0x70], eax
-              // 0x45fe5f..0x45fe68: fild [ebp-0x70]; fisub [ebp-0x50]; fmul qword [ebp-0x18]; fidiv [ebp-0x28] (§12a)
+              // 0x45fe5f..0x45fe68: fild [ebp-0x70]; fisub [ebp-0x50]; fmul qword [ebp-0x18]; fidiv [ebp-0x28]
               // 0x45fe6b: call sub_469efb (ST0 → int32, truncating)
               ecx = crtFtol(div(mul(sub(fromInt32(var_70), fromInt32(mm[2])), fromDouble(var_18)), fromInt32(var_28)));
               // 0x45fe70..0x45fe78: mov ecx, eax; pop eax; sub eax, ecx; ecx = [ebp-0x10]; mov [ecx], eax
@@ -270,7 +269,7 @@ export class C45fd50 {
       return this;                                      // 0x45ff6a: mov eax, [ebp-0x68]; ret 4
     }
 
-    // Port of sub_4601c5 — PseudoC-result/sub_4601c5.c; ghidra fcn.004601c5.c; disasm 0x4601c5
+    // Original: sub_4601c5 at 0x4601c5
     // Cleanup. __thiscall: ecx = this (@0x4601c9), plain `ret` (0x4601df). Releases the surface.
     /** Releases the GameRank.bmp surface. */
     releaseSurface(): any {
@@ -283,7 +282,7 @@ export class C45fd50 {
       return eax;                                         // 0x4601dd..0x4601df: eax = 0 or the Release result
     }
 
-    // Port of sub_4601e0 — PseudoC-result/sub_4601e0.c; ghidra fcn.004601e0.c; disasm 0x4601e0
+    // Original: sub_4601e0 at 0x4601e0
     // __thiscall: ecx = this (spilled @0x4601e4), one stack slot s0 (ret 4 @0x460203), never read.
     // The `push eax` @0x4601e3 only reserves the local [ebp-0x4]; eax is not a param.
     /** Loads the rank bitmap; returns 1 on success, 0 on failure. */
@@ -294,7 +293,7 @@ export class C45fd50 {
       return ult(eax, 1) ? 0 : 1;
     }
 
-    // Port of sub_460206 — PseudoC-result/sub_460206.c; ghidra fcn.00460206.c; disasm 0x460206
+    // Original: sub_460206 at 0x460206
     // __thiscall: ecx = this (@0x46020d), plain `ret` (0x460257/0x460288). Loads Pics\GameRank.bmp into +0x0 and
     // sets its colour key from pixel (0xef, 0x1a5). Returns 1, or 0 if the surface could not be loaded.
     /** Loads GameRank.bmp and sets its colour key; returns 1 or 0. */
@@ -304,7 +303,7 @@ export class C45fd50 {
       // 0x460217..0x46022c: push 0; push 0; push 0x48e550 ("Pics\GameRank.bmp", _globals.md); ecx = [0x477994];
       //                     call sub_407820; push eax; call sub_407830; add esp, 0x10.
       // The caller pushes 4 slots (_abi.json params s0..s3); sub_407830 reads only [ebp+0x8] and [ebp+0xc]
-      // (0x40783a, 0x407899/0x40789c). All pushed values are passed literally (§7a).
+      // (0x40783a, 0x407899/0x40789c). All pushed values are passed literally.
       const eax = ddLoadBitmap(G.data_477994.getDirectDraw(), 0x48e550, 0, 0);
       this.surface = eax;                                // 0x460234: mov [ebx], eax
       if (eax === 0) {                                    // 0x460236..0x460238: test eax, eax; jne 0x460258
@@ -323,14 +322,14 @@ export class C45fd50 {
       return 1;                                           // 0x46027f: mov eax, 0x1
     }
 
-    // Port of sub_460290 — PseudoC-result/sub_460290.c; ghidra fcn.00460290.c; disasm 0x460290
+    // Original: sub_460290 at 0x460290
     // Draw. __thiscall: ecx = this (@0x460299), plain `ret` (0x460390). Returns the final eax (see return sites).
     /** Blits the rank panel and the five rank bars. */
     drawScreen(): any {
       // 0x46029b..0x4602a6: ecx = [0x477994]; call sub_41ab62; mov ebx, eax (back-buffer surface)
       const ebx = G.data_477994.getBackBuffer();
       // [ebp-0x14] RECT: +0x0 left [ebp-0x14], +0x4 top [ebp-0x10], +0x8 right [ebp-0xc], +0xc bottom [ebp-0x8]
-      // Stack-local Win32 RECT (§12d), passed by reference to BltFast.
+      // Stack-local Win32 RECT, passed by reference to BltFast.
       const var_14 = zeroInit({}, 'W32_RECT');
       var_14.field_0x0 = 0;                               // 0x4602a8..0x4602aa: xor ecx, ecx; mov [ebp-0x14], ecx
       var_14.field_0x4 = 0;                               // 0x4602ad: mov [ebp-0x10], ecx
@@ -382,7 +381,7 @@ export class C45fd50 {
       return eax;                                         // 0x46038a: eax = result of the last BltFast
     }
 
-    // Port of sub_4603f0 — PseudoC-result/sub_4603f0.c; ghidra fcn.004603f0.c; disasm 0x4603f0
+    // Original: sub_4603f0 at 0x4603f0
     // Hover. __thiscall: ecx = this (@0x4603f4), two stack slots s0 = x, s1 = y (each read as movzx word; ret 8 @0x46044c).
     /** Updates the hover state over the close box, playing a sound when entering it. */
     handleMouseMove(x: any, y: any): any {
@@ -407,7 +406,7 @@ export class C45fd50 {
       return eax;                                         // 0x46044a..0x46044c: eax = [edx+0x4]
     }
 
-    // Port of sub_460450 — PseudoC-result/sub_460450.c; ghidra fcn.00460450.c; disasm 0x460450
+    // Original: sub_460450 at 0x460450
     // Restore surfaces. __thiscall: ecx = this (@0x460455), plain `ret` (0x460471).
     /** Restores the screen surface and reloads its bitmap on success. */
     restoreSurface(): any {

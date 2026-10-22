@@ -1,7 +1,7 @@
 // input.js — DOM input capture → USER32 input queue (docs/specs/host-layer.md §7, §3.3 step 1, §2.3).
 //
 // Mouse: client coordinates of the 800x600 popup at (0,0) = screen coordinates. x = floor(cssX * 800 / cssWidth),
-// y likewise, clamped to 0..799 / 0..599 (§7). mousedown 0 → WM_LBUTTONDOWN, mouseup 0 → WM_LBUTTONUP,
+// y likewise, clamped to 0..799 / 0..599. mousedown 0 → WM_LBUTTONDOWN, mouseup 0 → WM_LBUTTONUP,
 // mousedown 2 → WM_RBUTTONDOWN, mousemove → WM_MOUSEMOVE (coalesced in msgqueue.enqueueInput); lParam = x | y << 16;
 // wParam = MK_ flags (unused by the game). Right button up / middle / wheel: not generated. contextmenu suppressed.
 // Keyboard: WM_KEYDOWN / WM_KEYUP (WM_SYSKEYDOWN / WM_SYSKEYUP for F10 and Alt combinations); wParam = VK from
@@ -78,7 +78,7 @@ export function keyLParam(sc, ext, altCtx, prevDown, up) {
     return (1 | (sc << 16) | (ext ? 1 << 24 : 0) | (altCtx ? 1 << 29 : 0) | (prevDown ? 1 << 30 : 0) | (up ? 1 << 31 : 0)) | 0;
 }
 
-// Mouse coordinates in 800x600 surface space accounting for CSS scaling (§7), clamped.
+// Mouse coordinates in 800x600 surface space accounting for CSS scaling, clamped.
 function surfacePos(canvas, e) {
     const r = canvas.getBoundingClientRect();
     let x = Math.floor((e.clientX - r.left) * SCREEN_W / r.width);
@@ -126,7 +126,7 @@ export function installInput(canvas) {
     canvas.addEventListener('mousedown', (e) => {
         if (e.button === 0) mouseRecord(WM_LBUTTONDOWN, canvas, e);
         else if (e.button === 2) mouseRecord(WM_RBUTTONDOWN, canvas, e);
-        else return;                                   // middle button: no handled message (§7)
+        else return;                                   // middle button: no handled message
         e.preventDefault();
     });
     window.addEventListener('mouseup', (e) => {
@@ -138,7 +138,7 @@ export function installInput(canvas) {
     const onKey = (e, up) => {
         const k = mapKey(e.code, e.key);
         if (!k) return;
-        e.preventDefault();                            // the game receives F1..F12, Tab, Backspace, ... (§2.3)
+        e.preventDefault();                            // the game receives F1..F12, Tab, Backspace, ...
         if (!windowReady()) return;
         if (!up) resyncModifiers(e);                   // keydown only: a modifier's own keyup reports it released
         const alt = e.altKey;

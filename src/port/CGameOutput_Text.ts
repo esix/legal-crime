@@ -1,8 +1,7 @@
 // CGameOutput_Text — vtable 0x476564, base CGameOutput 0x47654c, size 0x110 (UIObjectsSmall.md §17.2;
 // _layouts.json "CGameOutput_Text"). Fields: +0x4 ptr comm object (CApp+0xe0), +0x8 int8[0x104] packet text
 // ([0] = length byte, text from +0x9), +0x10c int32 write cursor (byte index into +0x8).
-// Pointers into byte arrays are typed-array views starting at the pointed-to byte (`arr.subarray(off)`) (§4).
-// Faithful port; see docs/specs/structs/_conventions.md.
+// Pointers into byte arrays are typed-array views starting at the pointed-to byte (`arr.subarray(off)`).
 // <imports>
 import { zeroInit } from "../runtime/layouts.js";
 import { CGameOutput, setClass } from "./classes.ts";
@@ -11,7 +10,7 @@ import { crtOperatorNew, sprintf, strlen } from "./crt.js";
 
 // vtable 0x476564
 export class CGameOutput_Text extends CGameOutput {
-    // Port of sub_405400 — PseudoC-result/sub_405400.c; ghidra fcn.00405400.c (absent); disasm 0x405400
+    // Original: sub_405400 at 0x405400
     // vtable 0x476564 slot +0x8 (write byte). __thiscall (ecx = this), ret 4: s0 = char value (movsx byte @0x405407).
     // Returns the new cursor (eax = strlen + cursor, stored @0x40543d).
     writeInt8(value: any): any {
@@ -27,7 +26,7 @@ export class CGameOutput_Text extends CGameOutput {
         return eax_3;
     }
 
-    // Port of sub_405450 — PseudoC-result/sub_405450.c; ghidra fcn.00405450.c (absent); disasm 0x405450
+    // Original: sub_405450 at 0x405450
     // vtable 0x476564 slot +0xc (write int16). __thiscall (ecx = this), ret 4: s0 = int16 value (movsx word @0x405457).
     // Returns the new cursor.
     writeInt16(value: any): any {
@@ -43,7 +42,7 @@ export class CGameOutput_Text extends CGameOutput {
         return eax_3;
     }
 
-    // Port of sub_405498 — PseudoC-result/sub_405498.c; ghidra fcn.00405498.c (absent); disasm 0x405498
+    // Original: sub_405498 at 0x405498
     // vtable 0x476564 slot +0x10 (write int32). __thiscall (ecx = this), ret 4: s0 = int32 value (push dword @0x40549f).
     // Returns the new cursor.
     writeInt32(value: any): any {
@@ -58,7 +57,7 @@ export class CGameOutput_Text extends CGameOutput {
         return eax_3;
     }
 
-    // Port of sub_4054e0 — PseudoC-result/sub_4054e0.c; ghidra fcn.004054e0.c (absent); disasm 0x4054e0
+    // Original: sub_4054e0 at 0x4054e0
     // vtable 0x476564 slot +0x4 (write length-prefixed string). __thiscall (ecx = this), ret 4: s0 = char* string.
     // Stores strlen(s0) as a byte at field_0x8[cursor], cursor++, sprintf("%s") at the cursor, cursor += strlen.
     // Returns the new cursor.
@@ -80,7 +79,7 @@ export class CGameOutput_Text extends CGameOutput {
         return eax_3;
     }
 
-    // Port of sub_405536 — PseudoC-result/sub_405536.c; ghidra fcn.00405536.c (absent); disasm 0x405536
+    // Original: sub_405536 at 0x405536
     // vtable 0x476564 slot +0x14 (finalise + send). __thiscall (ecx = this), plain `ret`.
     // Appends "\n", sets the length byte, wraps field_0x8 in a new CPacket (0x10c, ctor sub_442b70) and sends it
     // through field_0x4->vtable[0x28]; deletes the packet if the send returns 0.
@@ -102,7 +101,7 @@ export class CGameOutput_Text extends CGameOutput {
         // 0x40557c: add esp, 0x4
         let ebx: any = eax;                                      // 0x40557f: mov ebx, eax
         if (ebx !== 0) {                                    // 0x405581..0x405583: test ebx,ebx; je 0x40558e
-            zeroInit(ebx, 'CPacket');                       // decision X2: new memory is zero-filled (ctor sub_442b70 = CPacket)
+            zeroInit(ebx, 'CPacket');                       // new memory is zero-filled (ctor sub_442b70 = CPacket)
             eax = ebx.initPacket();                          // 0x405585..0x405587: mov ecx, ebx; call sub_442b70
             ebx = eax;                                      // 0x40558c: mov ebx, eax
         }
@@ -124,7 +123,7 @@ export class CGameOutput_Text extends CGameOutput {
         return eax;                                         // 0x4055bf..0x4055c5
     }
 
-    // Port of sub_4055c6 — PseudoC-result/sub_4055c6.c; ghidra fcn.004055c6.c (absent); disasm 0x4055c6
+    // Original: sub_4055c6 at 0x4055c6
     // vtable 0x476564 slot +0x0 (reset). __thiscall (ecx = this, spilled to [ebp-4]), plain `ret`.
     // Returns this (eax = [ebp-4] loaded @0x4055cd, not overwritten).
     beginWrite(): any {
@@ -132,7 +131,7 @@ export class CGameOutput_Text extends CGameOutput {
         return this;                                       // eax = this
     }
 
-    // Port of sub_4053d4 — PseudoC-result/sub_4053d4.c; ghidra fcn.004053d4.c (absent); disasm 0x4053d4
+    // Original: sub_4053d4 at 0x4053d4
     // ctor. __thiscall (ecx = this), ret 4: s0 = comm object (+0x4). Returns ecx after sub_405297, which leaves
     // ecx = this (sub_405297 only spills ecx and uses eax, 0x40529b..0x4052a1).
     /** Constructor (CGameOutput_Text). */
@@ -144,7 +143,7 @@ export class CGameOutput_Text extends CGameOutput {
         return this;                                        // 0x4053f6: mov eax, ecx (ecx = this, unchanged by sub_405297)
     }
 
-    // Port of sub_415044 — PseudoC-result/sub_415044.c; ghidra fcn.00415044.c; disasm 0x415044
+    // Original: sub_415044 at 0x415044
     // cdecl (caller cleanup, 2 slots): s0 = output stream (CGameOutput*: CWorld+0x4ce at the only call site 0x43b2bb),
     // s1 = command object (CCommand*, the arg of sub_43b297). Writes the command type and the command to the stream
     // if the command's slot +0x50 (type byte) is nonzero. Returns s0 (eax = ebx @0x41507e).

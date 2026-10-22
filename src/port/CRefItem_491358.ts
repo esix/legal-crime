@@ -1,7 +1,6 @@
-// CRefItem_491358 — vtable 0x491358, size 0x10, base CRefItem (docs/specs/structs/Network.md "CRefItem_491358").
+// CRefItem_491358 — vtable 0x491358, size 0x10, base CRefItem.
 // List item built by sub_4629a6 (operator new(0x10) at 0x462acd + ctor sub_462960) for each player found in
 // world list 2; field_0x8 = that player object (its vtable +0x74 is called by sub_462990), field_0xc = int32 flag.
-// Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
@@ -9,7 +8,7 @@ import { crtOperatorDelete } from "./crt.js";
 
 // vtable 0x491358
 export class CRefItem_491358 extends CRefItem {
-    // Port of sub_463520 — PseudoC-result/sub_463520.c; ghidra: no fcn.00463520.c; disasm 0x463520
+    // Original: sub_463520 at 0x463520
     // Deleting dtor (vtable 0x491358 slot +0). __thiscall (ecx = this), 1 stack slot (ret 0x4): s0 = flags.
     destroy(flags: any): any {
             setClass(this, CRefItem_491358);         // 0x46352a: mov dword [ebx], 0x491358
@@ -20,7 +19,7 @@ export class CRefItem_491358 extends CRefItem {
         return this;                         // 0x463546: mov eax, ebx; 0x46354a: ret 0x4
     }
 
-    // Port of sub_462990 — PseudoC-result/sub_462990.c; ghidra fcn.00462990.c; disasm 0x462990
+    // Original: sub_462990 at 0x462990
     // __thiscall (ecx = this), plain `ret`. Returns the virtual +0x74 result of the object at +0x8.
     /** Returns the name of the recipient player (+0x8). */
     getPlayerName(): any {
@@ -29,14 +28,14 @@ export class CRefItem_491358 extends CRefItem {
         return ecx2.getName();     // 0x4629a2..0x4629a5: ret (eax = callee result)
     }
 
-    // Port of sub_463550 — PseudoC-result/sub_463550.c; ghidra fcn.00463550.c; disasm 0x463550
+    // Original: sub_463550 at 0x463550
     // Getter. __thiscall (ecx = this), plain `ret`. Returns +0xc.
     /** Returns the recipient's checked flag (+0xc) in the money-transfer window. */
     isRecipientChecked(): any {
         return this.checked;             // 0x463557..0x46355a: mov eax, [ebp-0x4]; mov eax, [eax+0xc]; 0x463560: ret
     }
 
-    // Port of sub_462960 — PseudoC-result/sub_462960.c; ghidra fcn.00462960.c; disasm 0x462960
+    // Original: sub_462960 at 0x462960
     // Ctor. __thiscall (ecx = this), 1 stack slot (ret 0x4): s0 → +0x8; +0xc = 0. Returns this.
     /** Constructor (CRefItem_491358). */
     initRefItem491358(s0: any): any {

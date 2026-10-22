@@ -1,7 +1,6 @@
 // CCommand_Id24 — vtable 0x483af4, base CCommand 0x483830, size 0x28, factory id 0x18
 // (ControlsCommands.md §3.12 / §3.1.1). No own fields; parameters live in the CCommand heap buffers:
 // +0x18 int16[1] = target object id, +0x1c int32[1] = (int16) value sign-extended.
-// Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { CCommand, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
@@ -9,7 +8,7 @@ import { crtOperatorDelete } from "./crt.js";
 
 // vtable 0x483af4
 export class CCommand_Id24 extends CCommand {
-    // Port of sub_428793 — PseudoC-result/sub_428793.c; ghidra fcn.00428793.c (absent); disasm 0x428793
+    // Original: sub_428793 at 0x428793
     // vtable slot +0x2c (Execute); thiscall (this, event), ret 4 (0x4287b5 / 0x4287e1). s0 is never read.
     // PseudoC renders it as fastcall with no stack argument; the asm `ret 0x4` gives one stack slot.
     onTimerEvent(eventCode: any): any {
@@ -26,21 +25,21 @@ export class CCommand_Id24 extends CCommand {
       return 1;                               // 0x4287d9: mov eax, 1
     }
 
-    // Port of sub_4287e4 — PseudoC-result/sub_4287e4.c; ghidra fcn.004287e4.c (absent); disasm 0x4287e4
+    // Original: sub_4287e4 at 0x4287e4
     // vtable slot +0x60; empty body (push ebp; mov ebp, esp; pop ebp; ret @0x4287e8). ecx (arg1) not read
     // (Q1: vtable-slot target takes ecx).
     onBeforeIssue(): any {
       return; // eax not set: original returns caller's stale eax
     }
 
-    // Port of sub_429950 — PseudoC-result/sub_429950.c; ghidra fcn.00429950.c (absent); disasm 0x429950
+    // Original: sub_429950 at 0x429950
     // vtable slot +0x50 (type id). No stack inputs; ecx (arg1) not read (Q1: vtable-slot target takes ecx).
     // Returns al only.
     getFactoryId(): any {
       return 0x18;                            // 0x429953: mov al, 0x18
     }
 
-    // Port of sub_429960 — PseudoC-result/sub_429960.c; ghidra fcn.00429960.c (absent); disasm 0x429960
+    // Original: sub_429960 at 0x429960
     // vtable slot +0x74 (deleting dtor); thiscall (this, flags), ret 4 (0x42998a).
     destroyCommand(flags: any): any {
       if (this) {                             // 0x429966..0x429968: test ebx, ebx; je 0x429986
@@ -53,7 +52,7 @@ export class CCommand_Id24 extends CCommand {
       return this;                            // 0x429986: mov eax, ebx
     }
 
-    // Port of sub_428752 — PseudoC-result/sub_428752.c; ghidra fcn.00428752.c; disasm 0x428752
+    // Original: sub_428752 at 0x428752
     // ctor: thiscall (this, world, target, value), ret 0xc (0x428790).
     /** Constructor (CCommand_Id24). */
     initCommandId24(world: any, target: any, arg4: any): any {
@@ -66,7 +65,7 @@ export class CCommand_Id24 extends CCommand {
       return this;                            // 0x42878c: mov eax, ebx
     }
 
-    // Port of sub_430340 — PseudoC-result/sub_430340.c; ghidra fcn.00430340.c; disasm 0x430340
+    // Original: sub_430340 at 0x430340
     // factory default ctor (fastcall, ecx = this), plain `ret` (0x430359).
     /** Default constructor (CCommand_Id24). */
     initCommandId24Default(): any {

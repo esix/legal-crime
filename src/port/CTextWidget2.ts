@@ -4,7 +4,6 @@
 // +0x2c track length, +0x30..+0x3c bar rect, +0x40/+0x50/+0x60/+0x70/+0x80 embedded RECTs
 // (nested objects, members field_0x0..field_0xc), +0x90 source surface, +0x94 tick, +0x98 pressed part,
 // +0x9c step mode.
-// Faithful port; see docs/specs/structs/_conventions.md.
 // Helper (not in the original): one iteration body of the ctor zeroing loop 0x406a15..0x406a26.
 // `off` is the byte offset (relative to this) of the 16-byte group written by
 // `mov [edx+0x30],0; mov [edx+0x34],0; mov [edx+0x38],0; mov [ebx],0` with edx = this + (ebx - edi).
@@ -33,7 +32,7 @@ function ctorZeroGroup16(obj: any, off: any) {
 
 // vtable 0x476658
 export class CTextWidget2 extends CTextWidgetBase {
-    // Port of sub_406a95 — PseudoC-result/sub_406a95.c; ghidra fcn.00406a95.c; disasm 0x406a95
+    // Original: sub_406a95 at 0x406a95
     // vtable 0x476658 slot +0x0 (draw). __thiscall: ecx = this (mov edi, ecx @0x406a9b), plain `ret` (0x406bf8).
     // Blits the buttons, thumb and pressed-button rects from surface +0x90 onto the back surface
     // (APP+8, sub_41ab62) through the COM method vt+0x1c (BltFast(this, x, y, src, rect*, 0x10)).
@@ -141,7 +140,7 @@ export class CTextWidget2 extends CTextWidgetBase {
       return eax;                             // 0x406bf4..0x406bf8
     }
 
-    // Port of sub_406a34 — PseudoC-result/sub_406a34.c; ghidra fcn.00406a34.c; disasm 0x406a34
+    // Original: sub_406a34 at 0x406a34
     // Non-virtual dtor body. __thiscall: ecx = this (spilled @0x406a38), plain `ret` (0x406a47). Returns this (eax).
     // The `push eax` @0x406a37 only reserves the local [ebp-0x4]; eax is not a param.
     /** Non-virtual dtor body: restores the slider vtable and returns this. */
@@ -150,7 +149,7 @@ export class CTextWidget2 extends CTextWidgetBase {
       return this;                             // eax = this at 0x406a47
     }
 
-    // Port of sub_406a48 — PseudoC-result/sub_406a48.c; ghidra fcn.00406a48.c; disasm 0x406a48
+    // Original: sub_406a48 at 0x406a48
     // Auto-repeat step up (pressed part 3). __thiscall: ecx = this (mov ebx, ecx @0x406a4d), plain `ret` (0x406a94).
     // Returns eax = the GetTickCount value (eax is not changed after the call @0x406a4f).
     /** Every 250 ms increments value by 1 or step, clamped to the maximum. */
@@ -178,7 +177,7 @@ export class CTextWidget2 extends CTextWidgetBase {
       return eax;                             // 0x406a91..0x406a94
     }
 
-    // Port of sub_406c00 — PseudoC-result/sub_406c00.c; ghidra fcn.00406c00.c; disasm 0x406c00
+    // Original: sub_406c00 at 0x406c00
     // Mouse move/drag on the thumb. __thiscall: ecx = this (mov esi, ecx @0x406c09), three stack slots
     // s0 = x ([ebp+0x8]), s1 = y ([ebp+0xc]), s2 = release flag ([ebp+0x10]); `ret 0xc` (0x406d0f).
     // Returns eax: 0 when +0x98 == 0, the old +0x98 when it is > 1, otherwise +0x1c as read @0x406cf9.
@@ -279,7 +278,7 @@ export class CTextWidget2 extends CTextWidgetBase {
       return eax;                             // 0x406d09..0x406d0f
     }
 
-    // Port of sub_406d24 — PseudoC-result/sub_406d24.c; ghidra fcn.00406d24.c; disasm 0x406d24
+    // Original: sub_406d24 at 0x406d24
     // Set bar rect + step mode. __thiscall: ecx = this (mov edx, ecx @0x406d27), five stack slots
     // s0..s3 = bar rect left/top/right/bottom, s4 = step mode; `ret 0x14` (0x406dac).
     // Returns eax: the last rect-60 extent computed (0x406d6c / 0x406d97).
@@ -320,7 +319,7 @@ export class CTextWidget2 extends CTextWidgetBase {
       return eax;                             // 0x406dab..0x406dac
     }
 
-    // Port of sub_406db0 — PseudoC-result/sub_406db0.c; ghidra fcn.00406db0.c; disasm 0x406db0
+    // Original: sub_406db0 at 0x406db0
     // Set thumb source rect (+0x60). __thiscall: ecx = this (mov edx, ecx @0x406db3), four stack slots
     // s0..s3 = left/top/right/bottom; `ret 0x10` (0x406e2f). Returns eax: the last rect-60 extent computed.
     /** Sets the thumb source rect (+0x60) and recomputes track origin and length. */
@@ -359,7 +358,7 @@ export class CTextWidget2 extends CTextWidgetBase {
       return eax;                             // 0x406e2e..0x406e2f
     }
 
-    // Port of sub_406e32 — PseudoC-result/sub_406e32.c; ghidra fcn.00406e32.c; disasm 0x406e32
+    // Original: sub_406e32 at 0x406e32
     // Set button-1 source rects (+0x40 normal, +0x70 pressed = +0x40 shifted right by s4). __thiscall: ecx = this
     // (mov edi, ecx @0x406e37), five stack slots s0..s3 = left/top/right/bottom, s4 = pressed x shift;
     // `ret 0x14` (0x406ec7). Returns eax: the last rect-60 extent computed.
@@ -407,7 +406,7 @@ export class CTextWidget2 extends CTextWidgetBase {
       return eax;                             // 0x406ec4..0x406ec7
     }
 
-    // Port of sub_406ed0 — PseudoC-result/sub_406ed0.c; ghidra fcn.00406ed0.c; disasm 0x406ed0
+    // Original: sub_406ed0 at 0x406ed0
     // Set button-2 source rects (+0x50 normal, +0x80 pressed = +0x50 shifted right by s4). __thiscall: ecx = this
     // (mov edi, ecx @0x406ed5), five stack slots s0..s3 = left/top/right/bottom, s4 = pressed x shift;
     // `ret 0x14` (0x406f71). Returns eax: the last rect-60 extent computed.
@@ -455,7 +454,7 @@ export class CTextWidget2 extends CTextWidgetBase {
       return eax;                             // 0x406f6e..0x406f71
     }
 
-    // Port of sub_406f74 — PseudoC-result/sub_406f74.c; ghidra fcn.00406f74.c; disasm 0x406f74
+    // Original: sub_406f74 at 0x406f74
     // Set source surface. __thiscall: ecx = this (spilled @0x406f78), one stack slot s0 = surface; `ret 4` (0x406f8a).
     // Returns eax = s0 (0x406f7b). The `push eax` @0x406f77 only reserves the local [ebp-0x4].
     /** Sets the surface the slider parts are blitted from (+0x90). */
@@ -464,7 +463,7 @@ export class CTextWidget2 extends CTextWidgetBase {
       return surface;
     }
 
-    // Port of sub_406f90 — PseudoC-result/sub_406f90.c; ghidra fcn.00406f90.c; disasm 0x406f90
+    // Original: sub_406f90 at 0x406f90
     // Mouse button down. __thiscall: ecx = this (mov esi, ecx @0x406f99), two stack slots s0 = x ([ebp+0x8]),
     // s1 = y ([ebp+0xc]); `ret 8` (0x406fcc / 0x4070ff / 0x407138 / 0x407174).
     // Returns 0 when the point is outside the bar (or min == max), 2 = button 1, 3 = button 2,
@@ -661,7 +660,7 @@ export class CTextWidget2 extends CTextWidgetBase {
       return this.pressedPart;                  // 0x4070f3: mov eax, [esi+0x98]; ret 8
     }
 
-    // Port of sub_407228 — PseudoC-result/sub_407228.c; ghidra fcn.00407228.c; disasm 0x407228
+    // Original: sub_407228 at 0x407228
     // Auto-repeat dispatcher. __thiscall: ecx = this (mov ebx, ecx @0x40722c), plain `ret` (0x407252).
     // Returns eax: the callee's result when +0x98 is 2 or 3, otherwise +0x98.
     /** While a button is held (part 2 or 3), runs its auto-repeat step. */
@@ -675,7 +674,7 @@ export class CTextWidget2 extends CTextWidgetBase {
       return eax;                             // 0x407250..0x407252
     }
 
-    // Port of sub_407253 — PseudoC-result/sub_407253.c; ghidra fcn.00407253.c; disasm 0x407253
+    // Original: sub_407253 at 0x407253
     // Auto-repeat step down (pressed part 2). __thiscall: ecx = this (mov ebx, ecx @0x407258), plain `ret` (0x40729f).
     // Returns eax = the GetTickCount value (eax is not changed after the call @0x40725a).
     /** Every 250 ms decrements value by 1 or step, clamped to the minimum. */
@@ -703,7 +702,7 @@ export class CTextWidget2 extends CTextWidgetBase {
       return eax;                             // 0x40729c..0x40729f
     }
 
-    // Port of sub_418f40 — PseudoC-result/sub_418f40.c; ghidra fcn.00418f40.c; disasm 0x418f40
+    // Original: sub_418f40 at 0x418f40
     // Set maximum (+0x18). __thiscall: ecx = this (spilled @0x418f44), one stack slot s0; `ret 4` (0x418f53).
     // Returns eax = s0 (0x418f47). The `push eax` @0x418f43 only reserves the local [ebp-0x4].
     /** Sets the slider maximum (+0x18). */
@@ -712,7 +711,7 @@ export class CTextWidget2 extends CTextWidgetBase {
       return maxValue;
     }
 
-    // Port of sub_418f60 — PseudoC-result/sub_418f60.c; ghidra fcn.00418f60.c; disasm 0x418f60
+    // Original: sub_418f60 at 0x418f60
     // Set current value (+0x1c). __thiscall: ecx = this (spilled @0x418f64), one stack slot s0; `ret 4` (0x418f73).
     // Returns eax = s0 (0x418f67).
     /** Sets the current slider value (+0x1c). */
@@ -721,7 +720,7 @@ export class CTextWidget2 extends CTextWidgetBase {
       return value;
     }
 
-    // Port of sub_418f80 — PseudoC-result/sub_418f80.c; ghidra fcn.00418f80.c; disasm 0x418f80
+    // Original: sub_418f80 at 0x418f80
     // Set step (+0x20). __thiscall: ecx = this (spilled @0x418f84), one stack slot s0; `ret 4` (0x418f93).
     // Returns eax = s0 (0x418f87).
     /** Sets the slider step size (+0x20). */
@@ -730,7 +729,7 @@ export class CTextWidget2 extends CTextWidgetBase {
       return step;
     }
 
-    // Port of sub_418fa0 — PseudoC-result/sub_418fa0.c; ghidra fcn.00418fa0.c; disasm 0x418fa0
+    // Original: sub_418fa0 at 0x418fa0
     // Set orientation (+0x24). __thiscall: ecx = this (spilled @0x418fa4), one stack slot s0; `ret 4` (0x418fb3).
     // Returns eax = s0 (0x418fa7).
     /** Sets the orientation flag (+0x24; nonzero = vertical). */
@@ -739,14 +738,14 @@ export class CTextWidget2 extends CTextWidgetBase {
       return vertical;
     }
 
-    // Port of sub_419060 — PseudoC-result/sub_419060.c; ghidra fcn.00419060.c; disasm 0x419060
+    // Original: sub_419060 at 0x419060
     // Get current value (+0x1c). __thiscall: ecx = this (spilled @0x419064), plain `ret` (0x419070).
     /** Returns the current slider value (+0x1c). */
     getValue(): any {
       return this.currentValue;                  // 0x41906a: mov eax, [eax+0x1c]
     }
 
-    // Port of sub_406996 — PseudoC-result/sub_406996.c; ghidra fcn.00406996.c; disasm 0x406996
+    // Original: sub_406996 at 0x406996
     // ctor. __thiscall: ecx = this (mov esi, ecx @0x40699f), plain `ret` (0x406a14), no stack params. Returns this.
     /** Constructor (CTextWidget2). */
     initTextWidget2(): any {
@@ -779,7 +778,7 @@ export class CTextWidget2 extends CTextWidgetBase {
       return this;                             // 0x406a0c: mov eax, esi
     }
 
-    // Port of sub_4268f0 — PseudoC-result/sub_4268f0.c; ghidra fcn.004268f0.c; disasm 0x4268f0
+    // Original: sub_4268f0 at 0x4268f0
     // Set minimum (+0x14). __thiscall: ecx = this (spilled @0x4268f4), one stack slot s0; `ret 4` (0x426903).
     // Returns eax = s0 (0x4268f7).
     /** Sets the slider minimum value (+0x14). */
@@ -788,14 +787,14 @@ export class CTextWidget2 extends CTextWidgetBase {
       return minValue;
     }
 
-    // Port of sub_426970 — PseudoC-result/sub_426970.c; ghidra fcn.00426970.c; disasm 0x426970
+    // Original: sub_426970 at 0x426970
     // Get minimum (+0x14). __thiscall: ecx = this (spilled @0x426974), plain `ret` (0x426980).
     /** Returns the slider minimum value (+0x14). */
     getMinValue(): any {
       return this.minValue;                  // 0x42697a: mov eax, [eax+0x14]
     }
 
-    // Port of sub_4269f0 — PseudoC-result/sub_4269f0.c; ghidra fcn.004269f0.c; disasm 0x4269f0
+    // Original: sub_4269f0 at 0x4269f0
     // Get maximum (+0x18). __thiscall: ecx = this (spilled @0x4269f4), plain `ret` (0x426a00).
     /** Returns the slider maximum value (+0x18). */
     getMaxValue(): any {

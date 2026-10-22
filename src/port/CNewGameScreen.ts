@@ -3,34 +3,33 @@
 // Strict port of: sub_41eef0, sub_41ef10, sub_41f0e0, sub_41f100, sub_41f120, sub_424360, sub_424880,
 // sub_424950, sub_4249a0, sub_4249e7, sub_424a68, sub_424aa0, sub_424ab6.
 //
-// Representations used in this file (_conventions.md §4, §11, §12):
+// Representations used in this file:
 //  - +0x10, +0xb0, +0x150, +0x1f0, +0x2d8 are nested CTextWidget2 objects, +0x290 and +0x4c0 nested CTextWidget
 //    objects, +0x480 and +0x49c nested CList objects (zeroInit'ed by the allocation site, X2).
 //    `lea ecx,[this+off]` → `this.field_0xoff`.
 //  - +0x37c (char[0x100]) is an Int8Array (strings rule §11). +0x47c is an int16 field (X1).
-//  - DirectDraw COM objects are host objects called through obj.vtable[off](obj, ...) (§12d). IDirectDrawSurface
+//  - DirectDraw COM objects are host objects called through obj.vtable[off](obj, ...). IDirectDrawSurface
 //    slots (DirectX 5 SDK order): +0x8 Release, +0x7c SetPalette. IDirectDrawPalette: +0x8 Release, +0x10 GetEntries.
 //  - APP = G.data_477994 (mutable global ptr, _globals.md 0x477994); string table = G.data_4a0cc0 (_globals.md
 //    0x4a0cc0); G.data_476970 is an int32 property whose lo16 is the word flag tested here (_globals.json 0x476970);
 //    G.data_4779b0 int32 flag (_globals.json 0x4779b0).
 //  - Read-only image data (_globals.md 0x480c9c..0x480d88 numeric scalars, strings 0x480d9c..0x480de4) is read with
 //    ro_i32 / passed as its VA.
-//  - Win32 imports are host shims named after the import (§8): IAT 0x401f50 CreatePalette, 0x401f54
+//  - Win32 imports are host shims named after the import: IAT 0x401f50 CreatePalette, 0x401f54
 //    GetNearestPaletteIndex, 0x401f5c DeleteObject (crt-library.md import table).
-// Faithful port; see docs/specs/structs/_conventions.md.
 //
 // CNewGameScreen_part2.js — CNewGameScreen (no vtable, 0x510 bytes; ctor sub_424360), batch B_424c51.
 // Layout: docs/specs/structs/_layouts.json "CNewGameScreen"; spec UIObjectsBig.md §CNewGameScreen (lines 371-469).
 // Strict port of: sub_424c51, sub_425983.
 //
-// Representations used in this file (_conventions.md §4, §11, §12):
+// Representations used in this file:
 //  - +0x10, +0xb0, +0x150, +0x1f0, +0x2d8 are nested CTextWidget2 objects, +0x290 and +0x4c0 nested CTextWidget
 //    objects, +0x480 and +0x49c nested CList objects (zeroInit'ed by the allocation site, X2).
 //    `lea ecx,[this+off]` → `this.field_0xoff`. A saved `lea ecx,[this+0x47c]` / `[this+0x4]` / `[this+0x4ac]`
 //    (pointer to a scalar field, dereferenced later) is kept as the object itself and the field is read/written
 //    through it at the dereference site.
 //  - +0x47c is an int16 field (X1); every access here is a 16-bit `cmp ax, word [..]` (equality only).
-//  - DirectDraw COM objects are host objects called through obj.vtable[off](obj, ...) (§12d). IDirectDrawSurface
+//  - DirectDraw COM objects are host objects called through obj.vtable[off](obj, ...). IDirectDrawSurface
 //    slots (DirectX 5 SDK order): +0x1c BltFast, +0x44 GetDC, +0x68 ReleaseDC.
 //  - APP = G.data_477994 (mutable global ptr, _globals.md 0x477994); string table = G.data_4a0cc0 (_globals.md
 //    0x4a0cc0); G.data_476970 is an int32 property whose lo16 is the word flag tested here (_globals.json 0x476970);
@@ -38,27 +37,25 @@
 //  - Read-only image data (_globals.md §B.1 tables 0x480c4c..0x480d98: RECT-shaped tables {left, top, right, bottom};
 //    0x4779ac = pointer constant 0x47799c; strings 0x480e03 "%s", 0x480e06 "%ld") is read with ro_i32 / ro_u32 or
 //    passed as its VA.
-//  - Win32 imports are host shims named after the import (§8): IAT 0x401f14 Sleep, 0x401f58 CreateSolidBrush,
+//  - Win32 imports are host shims named after the import: IAT 0x401f14 Sleep, 0x401f58 CreateSolidBrush,
 //    0x401f5c DeleteObject, 0x401fdc FillRect (crt-library.md import table).
-// Faithful port; see docs/specs/structs/_conventions.md.
 //
 // CNewGameScreen_part3.js — CNewGameScreen (no vtable, 0x510 bytes; ctor sub_424360), batch B_4260b8.
 // Layout: docs/specs/structs/_layouts.json "CNewGameScreen"; spec UIObjectsBig.md §CNewGameScreen (lines 371-469).
 // Strict port of: sub_4260b8, sub_426150, sub_426280, sub_4262e0, sub_426325, sub_426894.
 //
-// Representations used in this file (_conventions.md §4, §11, §12):
+// Representations used in this file:
 //  - +0x10, +0xb0, +0x150, +0x1f0, +0x2d8 are nested CTextWidget2 objects, +0x290 and +0x4c0 nested CTextWidget
 //    objects, +0x480 and +0x49c nested CList objects. `lea ecx,[this+off]` → `this.field_0xoff`.
 //  - +0x37c (char[0x100]) is an Int8Array (strings rule §11). +0x47c is an int16 field (X1).
-//  - Out-pointers to scalar fields (&this->field_0x47c, &this->field_0x494, &this->field_0x498) are refs (§4).
+//  - Out-pointers to scalar fields (&this->field_0x47c, &this->field_0x494, &this->field_0x498) are refs.
 //  - APP = G.data_477994 (_globals.md 0x477994); string table = G.data_4a0cc0 (_globals.md 0x4a0cc0);
 //    G.data_476970 is an int32 property whose lo16 is the word flag tested here (_globals.json 0x476970);
 //    G.data_4779b0 int32 flag (_globals.json 0x4779b0).
 //  - The hit-rectangle table at 0x480c4c (3 entries × 16 bytes, read-only, _globals.json 0x480c4c/0x480c58) is read
 //    with ro_i32 at the addresses the original computes from edx = 0x480c58.
-//  - DirectDraw COM objects are host objects called through obj.vtable[off](obj, ...) (§12d). IDirectDrawSurface
+//  - DirectDraw COM objects are host objects called through obj.vtable[off](obj, ...). IDirectDrawSurface
 //    slot +0x6c (DirectX 5 SDK order) = Restore.
-// Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_i32, ro_u32 } from "../runtime/image.js";
@@ -83,21 +80,21 @@ export class CNewGameScreen {
     constructor() { initLayout(this, new.target); }
 
 
-    // Port of sub_41eef0 — PseudoC-result/sub_41eef0.c; ghidra fcn.0041eef0.c; disasm 0x41eef0
+    // Original: sub_41eef0 at 0x41eef0
     // Getter. __thiscall: ecx = this (spilled @0x41eef4), plain `ret` (0x41ef03).
     /** Returns +0x498, the second value from server message 0x7c (-1 until received). */
     getRegisteredGameKey(): any {
       return this.registeredGameKey;                           // 0x41eef7..0x41eefa: mov eax, [eax+0x498]
     }
 
-    // Port of sub_41ef10 — PseudoC-result/sub_41ef10.c; ghidra fcn.0041ef10.c; disasm 0x41ef10
+    // Original: sub_41ef10 at 0x41ef10
     // Getter. __thiscall: ecx = this (spilled @0x41ef14), plain `ret` (0x41ef23).
     /** Returns +0x494, the peer id from server message 0x7c (-1 until received). */
     getRegisteredPeerId(): any {
       return this.registeredPeerId;                           // 0x41ef17..0x41ef1a: mov eax, [eax+0x494]
     }
 
-    // Port of sub_41f0e0 — PseudoC-result/sub_41f0e0.c; ghidra fcn.0041f0e0.c; disasm 0x41f0e0
+    // Original: sub_41f0e0 at 0x41f0e0
     // __thiscall: ecx = this (spilled @0x41f0e4), plain `ret` (0x41f0f2). Returns the address of the embedded CObjList444920 +0x480
     // (the wrapper object; its CList is field_0x0, decision X5).
     /** Returns the embedded joined-player list object at +0x480. */
@@ -105,14 +102,14 @@ export class CNewGameScreen {
       return this.playerEntries;                           // 0x41f0e7..0x41f0ea: mov eax, [ebp-0x4]; add eax, 0x480
     }
 
-    // Port of sub_41f100 — PseudoC-result/sub_41f100.c; ghidra fcn.0041f100.c; disasm 0x41f100
+    // Original: sub_41f100 at 0x41f100
     // Getter. __thiscall: ecx = this (spilled @0x41f104), plain `ret` (0x41f113).
     /** Returns the +0x378 tick-box toggle state. */
     isTickBoxChecked(): any {
       return this.tickBoxState;                           // 0x41f107..0x41f10a: mov eax, [eax+0x378]
     }
 
-    // Port of sub_41f120 — PseudoC-result/sub_41f120.c; ghidra fcn.0041f120.c; disasm 0x41f120
+    // Original: sub_41f120 at 0x41f120
     // __thiscall: ecx = this (spilled @0x41f124), plain `ret` (0x41f13e). Returns spinner #4's value × 50000.
     /** Returns spinner #4's value multiplied by 50000. */
     getStartingMoney(): any {
@@ -120,7 +117,7 @@ export class CNewGameScreen {
       return Math.imul(eax, 0xc350);                      // 0x41f135: imul eax, eax, 0xc350
     }
 
-    // Port of sub_424360 — PseudoC-result/sub_424360.c; ghidra fcn.00424360.c; disasm 0x424360
+    // Original: sub_424360 at 0x424360
     // ctor. __thiscall/fastcall: ecx = this (@0x424367), plain `ret` (0x42487b). Returns this (0x424875).
     /** Constructor: builds the widgets and lists and initializes all screen fields. */
     initNewGameScreen(): any {
@@ -262,7 +259,7 @@ export class CNewGameScreen {
       return this;                                         // 0x424875: mov eax, esi
     }
 
-    // Port of sub_424880 — PseudoC-result/sub_424880.c; ghidra fcn.00424880.c; disasm 0x424880
+    // Original: sub_424880 at 0x424880
     // Cleanup ("dtor"). __thiscall: ecx = this (@0x424885), plain `ret` (0x42494c). Clears the focus, releases both
     // surfaces and the palette, then destroys the embedded widgets and lists. Returns sub_406a34's eax.
     /** Destructor: clears focus, releases surfaces/palette, destroys widgets and lists. */
@@ -298,7 +295,7 @@ export class CNewGameScreen {
       return this.maxPlayersSpinner.destructSlider();                  // 0x424941..0x424944: lea ecx, [ebx+0x10]; call sub_406a34
     }
 
-    // Port of sub_424950 — PseudoC-result/sub_424950.c; ghidra fcn.00424950.c; disasm 0x424950
+    // Original: sub_424950 at 0x424950
     // Init. __thiscall: ecx = this (spilled @0x424954), one stack slot s0 (ret 4 @0x424988/0x42499c), never read.
     // The `push eax` @0x424953 only reserves the local [ebp-0x4]; eax is not a param.
     // Loads the game map list (+0x49c); on failure shows "Game map list loading failed!" and returns 0. Otherwise runs
@@ -318,7 +315,7 @@ export class CNewGameScreen {
       return ult(eax_1, 1) ? 0 : 1;
     }
 
-    // Port of sub_4249a0 — PseudoC-result/sub_4249a0.c; ghidra fcn.004249a0.c; disasm 0x4249a0
+    // Original: sub_4249a0 at 0x4249a0
     // __thiscall: ecx = this (@0x4249a4), plain `ret` (0x4249e6). Clears the text of whichever of the two text inputs
     // (+0x290, +0x4c0) is focused. Returns the last sub_419020 result, or sub_406960's result when +0x4c0 is cleared.
     /** Clears the text of whichever of the two text inputs currently has focus. */
@@ -336,7 +333,7 @@ export class CNewGameScreen {
       return eax;                                         // 0x4249e4..0x4249e6: pop ebx; pop ebp; ret
     }
 
-    // Port of sub_4249e7 — PseudoC-result/sub_4249e7.c; ghidra fcn.004249e7.c; disasm 0x4249e7
+    // Original: sub_4249e7 at 0x4249e7
     // __thiscall: ecx = this (spilled @0x4249ef), one stack slot s0 (ret 4). Walks the game map list (+0x49c) from the
     // start to the first entry for which sub_426910 returns nonzero. None → "Panic" (VA 0x480dbb). Otherwise returns
     // sub_426930(entry) when s0 != 0, else sub_426950(entry).
@@ -362,7 +359,7 @@ export class CNewGameScreen {
       return ebx.getMapName();                             // 0x424a59..0x424a5b: mov ecx, ebx; call sub_426950
     }
 
-    // Port of sub_424a68 — PseudoC-result/sub_424a68.c; ghidra fcn.00424a68.c; disasm 0x424a68
+    // Original: sub_424a68 at 0x424a68
     // __thiscall: ecx = this (spilled @0x424a6e), plain `ret`. Returns the count of list +0x480, or 1 when it is 0.
     /** Returns the number of entries in the player list +0x480, or 1 when it is empty. */
     getPlayerEntryCount(): any {
@@ -375,14 +372,14 @@ export class CNewGameScreen {
       return 1;                                           // 0x424a92: mov eax, 0x1
     }
 
-    // Port of sub_424aa0 — PseudoC-result/sub_424aa0.c; ghidra fcn.00424aa0.c; disasm 0x424aa0
+    // Original: sub_424aa0 at 0x424aa0
     // __thiscall: ecx = this (spilled @0x424aa4), plain `ret` (0x424ab5). Returns spinner #0's value.
     /** Returns the current value of spinner widget #0 (+0x10). */
     getFirstSpinnerValue(): any {
       return this.maxPlayersSpinner.getValue();                // 0x424aa7..0x424aad: ecx = [ebp-0x4]; add ecx, 0x10; call sub_419060
     }
 
-    // Port of sub_424ab6 — PseudoC-result/sub_424ab6.c; ghidra fcn.00424ab6.c; disasm 0x424ab6
+    // Original: sub_424ab6 at 0x424ab6
     // Loader. __thiscall: ecx = this (@0x424abe), plain `ret` (0x424b2d/0x424c29/0x424c50).
     // If a palette is held (+0x8; never set, UIObjectsBig.md "dead branch"), sets it on the primary surface and reads its
     // entries into a LOGPALETTE to build/delete a GDI palette. Then loads Pics\NewGame.bmp into +0x0 and
@@ -452,7 +449,7 @@ export class CNewGameScreen {
       return 0;                                           // 0x424c49: xor eax, eax
     }
 
-    // Port of sub_424c51 — PseudoC-result/sub_424c51.c; ghidra fcn.00424c51.c; disasm 0x424c51
+    // Original: sub_424c51 at 0x424c51
     // Draw. __thiscall/fastcall: ecx = this (@0x424c5d), plain `ret` (0x424f15). Updates the "start"/"ready" button
     // flags (+0x4b0/+0x4b4), clamps the two scroll bars and spinner #0, blits the background, the enabled/hovered
     // buttons, draws the widgets, then (inside GetDC/ReleaseDC) the texts and the visible rows of both lists; after
@@ -571,7 +568,7 @@ export class CNewGameScreen {
       this.playerListScrollBar.autoRepeatPressedButton();                        // 0x424ec6..0x424ecc: lea ecx, [edi+0x150]; call sub_407228
       this.startingMoneySpinner.autoRepeatPressedButton();                        // 0x424ed1..0x424ed7: lea ecx, [edi+0x2d8]; call sub_407228
       // [ebp-0x100] RECT: +0x0 left [ebp-0x100], +0x4 top [ebp-0xfc], +0x8 right [ebp-0xf8], +0xc bottom [ebp-0xf4]
-      const var_100 = zeroInit({}, 'W32_RECT');           // stack-local SDK struct (§12d)
+      const var_100 = zeroInit({}, 'W32_RECT');           // stack-local SDK struct
       var_100.field_0x0 = 0;                              // 0x424edc..0x424ede: xor eax, eax; mov [ebp-0x100], eax
       var_100.field_0x4 = 0;                              // 0x424ee4: mov [ebp-0xfc], eax
       var_100.field_0x8 = 0x320;                          // 0x424eea: mov dword [ebp-0xf8], 0x320
@@ -746,14 +743,14 @@ export class CNewGameScreen {
                 if (isPlayerSlotStatusNegative(ebx) !== 0) {
                   // 0x425937..0x42595a: mov ecx, ebx; call sub_4190a0; push eax; push 2; push 0xc; ecx = 0x4a0cc0;
                   //                     call sub_467000 (pops 2); push eax; push &buf; call sub_46956c; add esp, 0xc
-                  // UNVERIFIED: original can overflow the 0x54-byte stack buffer [ebp-0xe8] here (decision X8:
+                  // UNVERIFIED: original can overflow the 0x54-byte stack buffer [ebp-0xe8] here (
                   // unbounded sprintf of an entry string)
                   const eax_q = getPlayerEntryName(ebx);
                   sprintf(var_e8, G.data_4a0cc0.getString(0xc, 2), eax_q);
                 } else {
                   // 0x425962..0x42597b: mov ecx, ebx; call sub_4190a0; push eax; push 0x480e03 ("%s"); push &buf;
                   //                     call sub_46956c; add esp, 0xc
-                  // UNVERIFIED: original can overflow the 0x54-byte stack buffer [ebp-0xe8] here (decision X8)
+                  // UNVERIFIED: original can overflow the 0x54-byte stack buffer [ebp-0xe8] here
                   sprintf(var_e8, 0x480e03, getPlayerEntryName(ebx));
                 }
                 // 0x42595d / 0x42597e: jmp 0x425579
@@ -794,7 +791,7 @@ export class CNewGameScreen {
               if (cbyte(getPlayerEntryInfoText(ebx), 0) !== 0) {
                 // 0x4256b1..0x4256c5: mov ecx, ebx; call sub_4190c0; push eax; push 0x480e03 ("%s"); push &buf;
                 //                     call sub_46956c (its 3 slots are popped by the add esp, 0xc @0x4256f2)
-                // UNVERIFIED: original can overflow the 0x54-byte stack buffer [ebp-0xe8] here (decision X8)
+                // UNVERIFIED: original can overflow the 0x54-byte stack buffer [ebp-0xe8] here
                 sprintf(var_e8, 0x480e03, getPlayerEntryInfoText(ebx));
                 // 0x4256ca..0x4256ed: push 2; push 1; push 0x154; push esi; push [0x480cac]; push &buf;
                 //                     push [ebp-0xec]; ecx = [0x477994]; call sub_41a648
@@ -944,7 +941,7 @@ export class CNewGameScreen {
       }
     }
 
-    // Port of sub_425983 — PseudoC-result/sub_425983.c; ghidra fcn.00425983.c; disasm 0x425983
+    // Original: sub_425983 at 0x425983
     // Click. __thiscall: ecx = this (spilled @0x42598c), two stack slots s0 = x, s1 = y (each read as a word @0x42598f /
     // 0x4259b2 and zero-extended with movzx; compares against the int32 tables are signed jl/jg; ret 8).
     // Returns 0, or (button index + 1) for the buttons 1 and 2 of the 3-entry RECT table 0x480c4c.
@@ -1024,7 +1021,7 @@ export class CNewGameScreen {
           }
           G.data_477994.playSound(0, 0);                // 0x425aea..0x425af4: push 0; push 0; ecx = [0x477994]; call sub_41d670
           // [ebp-0x60] RECT: +0x0 left [ebp-0x60], +0x4 top [ebp-0x5c], +0x8 right [ebp-0x58], +0xc bottom [ebp-0x54]
-          const var_60 = zeroInit({}, 'W32_RECT');        // stack-local SDK struct (§12d)
+          const var_60 = zeroInit({}, 'W32_RECT');        // stack-local SDK struct
           if ((var_64 | 0) <= 0) {                        // 0x425af9..0x425afd: cmp dword [ebp-0x64], 0x0; jle 0x425ebc (signed)
             // 0x425ebc
             const var_24 = this.playerEntries;            // 0x425ebe..0x425ec7: ecx = [ebp-0x68] + 0x480; mov [ebp-0x24], ecx
@@ -1239,7 +1236,7 @@ export class CNewGameScreen {
       return 0;                                           // 0x425c3c: xor eax, eax
     }
 
-    // Port of sub_4260b8 — PseudoC-result/sub_4260b8.c; ghidra fcn.004260b8.c; disasm 0x4260b8
+    // Original: sub_4260b8 at 0x4260b8
     // __thiscall: ecx = this (@0x4260c1), two stack slots (ret 8 @0x426147); only the low words are read
     // (mov bx, [ebp+0x8] @0x4260c3; mov di, [ebp+0xc] @0x4260c7). Sets +0x4ac = 1 and forwards the point (movzx) with
     // flag 1 to sub_406c00 of the five CTextWidget2 widgets. Returns the last sub_406c00 result.
@@ -1263,7 +1260,7 @@ export class CNewGameScreen {
       return this.startingMoneySpinner.dragThumb(var_8, var_4, 1); // 0x426141..0x426147: eax = last sub_406c00 result; ret 0x8
     }
 
-    // Port of sub_426150 — PseudoC-result/sub_426150.c; ghidra fcn.00426150.c; disasm 0x426150
+    // Original: sub_426150 at 0x426150
     // __thiscall: ecx = this (spilled @0x426159), two stack slots (ret 8 @0x426233); only the low words are read
     // (mov si, [ebp+0x8] @0x42615c; mov bx, [ebp+0xc] @0x426160). Hit-tests the point against the three rectangles
     // at 0x480c4c (x0,y0,x1,y1 per 16-byte entry): entry 0 counts only when +0x4b4 != 0, entry 1 only when +0x4b0 != 0,
@@ -1324,7 +1321,7 @@ export class CNewGameScreen {
       return this.startingMoneySpinner.dragThumb(var_8, var_4, 0); // 0x42622d..0x426233: eax = last sub_406c00 result; ret 0x8
     }
 
-    // Port of sub_426280 — PseudoC-result/sub_426280.c; ghidra fcn.00426280.c; disasm 0x426280
+    // Original: sub_426280 at 0x426280
     // Network message handler. __thiscall: ecx = this (spilled @0x426285), one stack slot s0 = message (ret 4).
     // The `push eax` @0x426283 only reserves the local [ebp-0x4]; eax is not a param.
     // Type 2 → sub_4431c0(msg, &this->field_0x47c), then the message is deleted. Types 7/4 → the message is added to
@@ -1347,7 +1344,7 @@ export class CNewGameScreen {
       return eax;                                         // 0x4262bf..0x4262c3: pop ebx; ret 0x4
     }
 
-    // Port of sub_426325 — PseudoC-result/sub_426325.c; ghidra fcn.00426325.c; disasm 0x426325
+    // Original: sub_426325 at 0x426325
     // Periodic update. __thiscall/fastcall: ecx = this (@0x42632e), plain `ret` (0x426406). Returns the last eax.
     // Without a connection (sub_41ef30 == 0) and data_4779b0 == 0: unless sub_414e70(APP) is set, opens a CInfoWindow
     // (string table 0xc / 7, 8, 9) and returns. Otherwise: re-sends the game announcement packet (CBuffer256) when the
@@ -1369,7 +1366,7 @@ export class CNewGameScreen {
           return eax;                                     // 0x426400..0x426406: ret
         }
         // 0x4263a4..0x4263b1: push 0x6c4; call sub_46a378 (operator new); add esp, 0x4; mov ebx, eax (this is overwritten)
-        let ebx_1: any = new CInfoWindow(); // decision X2: new memory is zero-filled
+        let ebx_1: any = new CInfoWindow(); // new memory is zero-filled
         const eax_1 = G.data_4a0cc0.getString(0xc, 7);
         // 0x4263c7..0x4263ca: push eax; mov ecx, ebx; call sub_447a41 — s1 = the 1 pushed @0x4263b7 (stack-sharing,
         // _abi.md §8 sub_426325 @0x4263ca)
@@ -1415,7 +1412,7 @@ export class CNewGameScreen {
       if ((this.isAnnounceDirty !== 0 && ((eax = readTickCount()) | 0) > ((this.lastAnnounceTick + 0x1388) | 0)) ||
           ((eax = readTickCount()) | 0) > ((this.lastAnnounceTick + 0x7530) | 0)) {
         // 0x42650c..0x426519: push 0x11c; call sub_46a378 (operator new); add esp, 0x4; mov edi, eax
-        let edi: any = new CBuffer256().initBuffer256(); // decision X2: new memory is zero-filled
+        let edi: any = new CBuffer256().initBuffer256(); // new memory is zero-filled
         if (edi === 0) {                                  // 0x426528..0x42652a: test edi, edi; je 0x426400
           return 0;                                       // eax = edi = 0; ret
         }
@@ -1477,7 +1474,7 @@ export class CNewGameScreen {
       }
       this.lastStatusTick = readTickCount() | 0;                 // 0x42669b..0x4266a0: call sub_408b87; mov [ebx+0x4bc], eax
       // 0x4266a6..0x4266b3: push 0x10c; call sub_46a378 (operator new); add esp, 0x4; mov esi, eax
-      esi = new CPacket().initPacket();       // decision X2: new memory is zero-filled
+      esi = new CPacket().initPacket();       // new memory is zero-filled
       if (esi === 0) {                                    // 0x4266c2..0x4266c4: test esi, esi; je 0x426400
         return 0;                                         // eax = esi = 0; ret
       }
@@ -1515,7 +1512,7 @@ export class CNewGameScreen {
           }
         }
         // 0x42673e..0x42674b: push 0x10c; call sub_46a378 (operator new); add esp, 0x4; mov esi, eax
-        esi = new CPacket().initPacket();     // decision X2: new memory is zero-filled
+        esi = new CPacket().initPacket();     // new memory is zero-filled
         if (esi === 0) {                                  // 0x42675a..0x42675c: test esi, esi; je 0x426400
           return 0;                                       // eax = esi = 0; ret
         }
@@ -1581,7 +1578,7 @@ export class CNewGameScreen {
       return 0;                                           // eax = esi = 0; 0x426400..0x426406: ret
     }
 
-    // Port of sub_426894 — PseudoC-result/sub_426894.c; ghidra fcn.00426894.c; disasm 0x426894
+    // Original: sub_426894 at 0x426894
     // Restore surfaces. __thiscall/fastcall: ecx = this (@0x426899), plain `ret` (0x4268c4). Calls Restore on surface
     // +0x0; if it returns 0 (DD_OK), calls Restore on +0x4; if that also returns 0, reloads the bitmaps (sub_424ab6).
     // Returns the last Restore result. No NULL checks on the surfaces.
@@ -1602,7 +1599,7 @@ export class CNewGameScreen {
     }
 }
 
-// Port of sub_4262e0 — PseudoC-result/sub_4262e0.c; ghidra fcn.004262e0.c; disasm 0x4262e0
+// Original: sub_4262e0 at 0x4262e0
 // Network message handler. __thiscall: ecx = this (spilled @0x4262e5), one stack slot s0 = message (ret 4).
 // The `push eax` @0x4262e3 only reserves the local [ebp-0x4]; eax is not a param.
 // Message 0x7c → sub_43fe85(msg, &this->field_0x494, &this->field_0x498). The message is always deleted.

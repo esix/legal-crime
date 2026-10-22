@@ -2,11 +2,11 @@
 // Strict port of: sub_443ae4, sub_443dc2, sub_4449f0, sub_444aa0, sub_444c20, sub_444c75, sub_444cf0,
 // sub_445470, sub_4454a1, sub_445542, sub_445558, sub_4455f2.
 //
-// Representations used in this file (_conventions.md §12):
+// Representations used in this file:
 //  - CPacket (Network.md:491): the text body at +0x8 is the u8[256] array `field_0x8`; C `*(pkt + i + 8)` is
-//    `pkt.field_0x8[i]` and the pointer `pkt + i + 8` is `pkt.field_0x8.subarray(i)` (§12b).
+//    `pkt.field_0x8[i]` and the pointer `pkt + i + 8` is `pkt.field_0x8.subarray(i)`.
 //  - `char*` out-buffers are typed arrays (Int8Array members of the caller, or local Uint8Array stack buffers).
-//  - Scalar out-params (`push &local` / `push &obj->field`) are ref()/localRef() objects written with .set() (§4).
+//  - Scalar out-params (`push &local` / `push &obj->field`) are ref()/localRef() objects written with .set().
 //  - CObjList444920 (CApp.md §8, X5): its CList is `field_0x0`; CList methods get `list.field_0x0`.
 //  - The TCP server object of sub_445470/sub_4454a1/sub_445558 has no layout entry (spec gap): its fields are
 //    accessed as field_0xNN at the byte offsets the instructions use (+0x0 socket, +0x4/+0x14 embedded CLists,
@@ -24,13 +24,13 @@ import { setSocketNonBlocking } from "./free_42ff42.js";
 import { runTcpServerLoop } from "./free_445613.js";
 // </imports>
 
-// Port of sub_443ae4 — PseudoC-result/sub_443ae4.c; ghidra fcn.00443ae4.c; disasm 0x443ae4
+// Original: sub_443ae4 at 0x443ae4
 // __thiscall (ecx = CPacket), 6 stack slots (ret 0x18). Parses a type-3 packet body
 // "<x> <y> <n1> <str1> <n2> <str2> <a> <b>": skips two space-separated words, then
 // s0 = atoi, s1 = atoi, s2 = n1 bytes copied + NUL, s3 = n2 bytes copied + NUL, s4 = atol, s5 = atol.
 // Returns 1 on success, 0 on any parse failure.
 // UNVERIFIED: indices are never bounded; the original can read past field_0x8[255] into +0x108 here.
-// UNVERIFIED: s2/s3 copies are unbounded (decision X8: original can overflow the caller's buffers).
+// UNVERIFIED: s2/s3 copies are unbounded (original can overflow the caller's buffers).
 /** Parses a type-3 text packet into two ints, two strings and two longs; returns 1 or 0. */
 export function parseGameSetupPacket(packet, outNum0, outNum1, outName, outText, outValue0, outValue1) {
   const var_24 = packet;                                  // 0x443aed: mov [ebp-0x24], ecx
@@ -147,7 +147,7 @@ export function parseGameSetupPacket(packet, outNum0, outNum1, outName, outText,
   outName[ebx] = 0;                                          // 0x443c0b..0x443c0e: mov ecx, [ebp+0x10]; mov byte [ecx+ebx], 0
   esi = (esi + ((var_20 + 1) | 0)) | 0;                 // 0x443c12..0x443c16: ecx = [ebp-0x20] + 1; add esi, ecx
   // A negative n1 can move esi before the start of field_0x8 (into the CPacket header); a byte view cannot
-  // represent that pointer (§12b).
+  // represent that pointer.
   if (esi < 0) {
     throw new Error('sub_443ae4: pointer before the start of field_0x8 (UNVERIFIED, §12b)');
   }
@@ -190,7 +190,7 @@ export function parseGameSetupPacket(packet, outNum0, outNum1, outName, outText,
   outText[ebx] = 0;                                          // 0x443c7e..0x443c81: mov ecx, [ebp+0x14]; mov byte [ecx+ebx], 0
   esi = (esi + ((var_20 + 1) | 0)) | 0;                 // 0x443c85..0x443c89: ecx = [ebp-0x20] + 1; add esi, ecx
   // A negative n2 can move esi before the start of field_0x8 (into the CPacket header); a byte view cannot
-  // represent that pointer (§12b).
+  // represent that pointer.
   if (esi < 0) {
     throw new Error('sub_443ae4: pointer before the start of field_0x8 (UNVERIFIED, §12b)');
   }
@@ -225,13 +225,13 @@ export function parseGameSetupPacket(packet, outNum0, outNum1, outName, outText,
   return 1;                                             // 0x443cda..0x443ce5: mov eax, 1; ret 0x18
 }
 
-// Port of sub_443dc2 — PseudoC-result/sub_443dc2.c; ghidra fcn.00443dc2.c; disasm 0x443dc2
+// Original: sub_443dc2 at 0x443dc2
 // __thiscall (ecx = CPacket), 3 stack slots (ret 0xc): s0 = id (only the low word is compared), s1/s2 = char*.
 // Parses a type-9 packet body "<x> <y> <n1> <str1> <n2> <str2> <id> <id> ...": skips two words, copies
 // n1 bytes to s1 and n2 bytes to s2 (each NUL-terminated), then scans the remaining words and returns 1 if
 // any word's atoi low word equals s0's low word, else 0.
 // UNVERIFIED: indices are never bounded; the original can read past field_0x8[255] into +0x108 here.
-// UNVERIFIED: s1/s2 copies are unbounded (decision X8: original can overflow the caller's buffers).
+// UNVERIFIED: s1/s2 copies are unbounded (original can overflow the caller's buffers).
 /** Parses a type-9 chat packet into sender and text; returns 1 if playerId is a recipient. */
 export function parseChatPacket(packet, playerId, outSender, outText) {
   const edi = packet;                                     // 0x443dcb: mov edi, ecx
@@ -301,7 +301,7 @@ export function parseChatPacket(packet, playerId, outSender, outText) {
   outSender[esi] = 0;                                          // 0x443e6e..0x443e71: mov ecx, [ebp+0xc]; mov byte [ecx+esi], 0
   ebx = (ebx + ((var_1c + 1) | 0)) | 0;                 // 0x443e75..0x443e79: ecx = [ebp-0x1c] + 1; add ebx, ecx
   // A negative n1 can move ebx before the start of field_0x8 (into the CPacket header); a byte view cannot
-  // represent that pointer (§12b).
+  // represent that pointer.
   if (ebx < 0) {
     throw new Error('sub_443dc2: pointer before the start of field_0x8 (UNVERIFIED, §12b)');
   }
@@ -387,7 +387,7 @@ export function parseChatPacket(packet, playerId, outSender, outText) {
   }
 }
 
-// Port of sub_444c75 — PseudoC-result/sub_444c75.c; ghidra fcn.00444c75.c; disasm 0x444c75
+// Original: sub_444c75 at 0x444c75
 // X5 choice: wrapper-typed (uses ecx.field_0x0 for the CList). Every caller passes a CObjList444920 (CJoinGameScreen
 // +0xfc / CNewGameScreen +0x480): 0x418ed8 (+0xfc), 0x426481 (+0x480).
 // __fastcall (ecx = CObjList444920), plain ret. Removes and deletes every item whose sub_444d50 returns 0
@@ -428,7 +428,7 @@ export function pruneStalePlayerItems(playerList) {
   }                                                     // 0x444cea..0x444cee: test ebx, ebx; jne 0x444cb4; jmp 0x444c8b
 }
 
-// Port of sub_444cf0 — PseudoC-result/sub_444cf0.c; ghidra fcn.00444cf0.c; disasm 0x444cf0
+// Original: sub_444cf0 at 0x444cf0
 // X5 choice: wrapper-typed (uses ecx.field_0x0 for the CList). Every caller passes a CObjList444920 (CJoinGameScreen
 // +0xfc / CNewGameScreen +0x480): 0x41e38e, 0x41e459, 0x41e546, 0x41e57c (sub_41f0e0 / sub_41f160 results).
 // __fastcall (ecx = CObjList444920), plain ret. Pops the first item (not deleted) and returns it (0 if empty).
@@ -440,7 +440,7 @@ export function popFirstPlayerItem(playerList) {
   return ebx;                                           // 0x444d0c..0x444d12: mov eax, ebx; ret
 }
 
-// Port of sub_445470 — PseudoC-result/sub_445470.c; ghidra fcn.00445470.c; disasm 0x445470
+// Original: sub_445470 at 0x445470
 // Ctor of the TCP server object (no direct caller; ecx per _abi.md Q10). __fastcall, plain ret. Returns this.
 /** TCP server ctor: inits both CLists, socket = -1, flags cleared, next player id = 1. */
 export function initTcpServer(server) {
@@ -454,7 +454,7 @@ export function initTcpServer(server) {
   return ebx;                                           // 0x44549c..0x4454a0: mov eax, ebx; ret
 }
 
-// Port of sub_4454a1 — PseudoC-result/sub_4454a1.c; ghidra fcn.004454a1.c; disasm 0x4454a1
+// Original: sub_4454a1 at 0x4454a1
 // Dtor of the TCP server object (no direct caller; ecx per _abi.md Q10). __fastcall, plain ret.
 // Pops and deletes every item of the CLists at +0x4 and +0x14, closes the socket at +0x0 if not -1,
 // then destroys both CLists.
@@ -495,7 +495,7 @@ export function destroyTcpServer(server) {
   return; // eax not set: original returns caller's stale eax (sub_41f2c7 returns "none")
 }
 
-// Port of sub_445542 — PseudoC-result/sub_445542.c; ghidra fcn.00445542.c; disasm 0x445542
+// Original: sub_445542 at 0x445542
 // __fastcall (ecx = TCP server object), plain ret. Pre-increments the int16 at +0x28 and returns it in ax.
 // UNVERIFIED: only ax is written; eax's upper 16 bits are the upper half of the object pointer in the original
 // (mov ax, [eax+0x28] with eax = this). The 16-bit value is returned here.
@@ -507,7 +507,7 @@ export function nextServerPlayerId(server) {
   return eax.field_0x28 & 0xffff;                       // 0x445550..0x445557: mov ax, word [eax+0x28]; ret
 }
 
-// Port of sub_445558 — PseudoC-result/sub_445558.c; ghidra fcn.00445558.c; disasm 0x445558
+// Original: sub_445558 at 0x445558
 // __fastcall (ecx = TCP server object), plain ret. Accepts one connection on the listening socket at +0x0,
 // makes it non-blocking (sub_433af0), wraps it in a new CRefItem_48d8d0 and appends it to the CList at +0x4.
 // Returns -1 if accept or sub_433af0 fails; otherwise the eax of the last call made.
@@ -515,7 +515,7 @@ export function nextServerPlayerId(server) {
 export function acceptServerConnection(server) {
   const var_18 = server;                                  // 0x445560: mov [ebp-0x18], ecx
   const var_4 = localRef(0x10);                         // 0x445563: mov dword [ebp-0x4], 0x10 (addrlen)
-  const var_14 = zeroInit({}, 'SOCKADDR_IN');           // [ebp-0x14..ebp-0x5]: local SOCKADDR_IN (decision X4)
+  const var_14 = zeroInit({}, 'SOCKADDR_IN');           // [ebp-0x14..ebp-0x5]: local SOCKADDR_IN
   // 0x44556a..0x445577: push &[ebp-0x4]; push &[ebp-0x14]; push [this+0x0]; call sub_472c14 (thunk → WSOCK32 #1 accept)
   let eax = Ordinal_WSOCK32_1(var_18.field_0x0, var_14, var_4);
   const esi = eax;                                      // 0x44557c: mov esi, eax
@@ -552,7 +552,7 @@ export function acceptServerConnection(server) {
   return eax;                                           // 0x4455da..0x4455df: ret
 }
 
-// Port of sub_4455f2 — PseudoC-result/sub_4455f2.c; ghidra fcn.004455f2.c; disasm 0x4455f2
+// Original: sub_4455f2 at 0x4455f2
 // cdecl thread start routine (address pushed at 0x445892): s0 = TCP server object. Raises the thread
 // priority, runs the server loop sub_445613(s0), then ends the thread (sub_46cd58, _endthread). No return.
 /** Server thread entry: raises priority, runs the server loop, then ends the thread. */

@@ -9,7 +9,7 @@ import { crtOperatorDelete } from "./crt.js";
 
 // vtable 0x4777f0
 export class CRefItem_4777f0 extends CRefItem_4777f8 {
-    // Port of sub_417680 — PseudoC-result/sub_417680.c; ghidra (absent); disasm 0x417680
+    // Original: sub_417680 at 0x417680
     // Deleting dtor (vtable 0x4777f0 slot +0). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flags.
     // The intermediate CRefItem_4777f8 dtor is inlined: two consecutive vtable stores.
     destroy(flags: any): any {
@@ -22,7 +22,7 @@ export class CRefItem_4777f0 extends CRefItem_4777f8 {
         return this;                        // 0x4176ac: mov eax, ebx
     }
 
-    // Port of sub_4175e0 — PseudoC-result/sub_4175e0.c; ghidra fcn.004175e0.c; disasm 0x4175e0
+    // Original: sub_4175e0 at 0x4175e0
     // __thiscall (ecx = this), 1 stack slot (ret 4): s0 = out CPtr. *out = this->+0xc; returns out.
     /** Copies the event's scheduled time (+0xc) into outTime and returns it. */
     getEventTime(outTime: any): any {
@@ -31,7 +31,7 @@ export class CRefItem_4777f0 extends CRefItem_4777f8 {
         return outTime;                        // 0x4175f2: mov eax, ecx
     }
 
-    // Port of sub_417600 — PseudoC-result/sub_417600.c; ghidra fcn.00417600.c; disasm 0x417600
+    // Original: sub_417600 at 0x417600
     // __thiscall (ecx = this), no stack slots (plain ret). Returns word +0x10 in ax only
     // (0x41760a: mov ax, word [eax+0x10]; upper 16 bits of eax = high half of `this`, never meaningful).
     /** Returns the event code (+0x10). */
@@ -39,7 +39,7 @@ export class CRefItem_4777f0 extends CRefItem_4777f8 {
         return this.eventCode;             // 0x41760a: mov ax, word [eax+0x10] (ax-only return)
     }
 
-    // Port of sub_417620 — PseudoC-result/sub_417620.c; ghidra fcn.00417620.c; disasm 0x417620
+    // Original: sub_417620 at 0x417620
     // Ctor. __thiscall (ecx = this), 3 stack slots (ret 0xc): s0 = target, s1 = code (low word read), s2 = time.
     /** Constructor (CRefItem_4777f0). */
     initRefItem4777f0(arg2: any, arg3: any, arg4: any): any {

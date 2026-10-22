@@ -3,27 +3,25 @@
 // Strict port of: sub_417860, sub_417a32, sub_417ac0, sub_417ae6, sub_417b13, sub_417c90, sub_418500,
 // sub_418741, sub_418765, sub_4187d7.
 //
-// Representations used in this file (_conventions.md §4, §11, §12):
+// Representations used in this file:
 //  - +0x10 is a nested CTextWidget2 object, +0xb0 a nested CTextWidget object, +0xfc a nested CList object
 //    (zeroInit'ed by the allocation site, X2). `lea ecx,[this+off]` → `this.field_0xoff`.
 //  - +0x110 (char[0x32]) and +0x174 (char[0x100]) are Int8Array (strings rule §11).
 //  - +0xf8 and +0x27c are int16 fields (X1: their dword pushes / the dword `sub` are narrow uses).
-//  - DirectDraw COM objects are host objects called through obj.vtable[off](obj, ...) (§12d). IDirectDrawSurface
+//  - DirectDraw COM objects are host objects called through obj.vtable[off](obj, ...). IDirectDrawSurface
 //    slots (DirectX 5 SDK order): +0x8 Release, +0x1c BltFast, +0x44 GetDC, +0x68 ReleaseDC, +0x7c SetPalette.
 //    IDirectDrawPalette: +0x8 Release, +0x10 GetEntries.
 //  - APP = G.data_477994 (mutable global ptr, _globals.md 0x477994); string table = G.data_4a0cc0 (_globals.md
 //    0x4a0cc0); G.data_488c10 = char*[6] (_globals.md 0x488c10, written by sub_433db0).
 //  - Read-only image data (_globals.md §B.1 numeric tables 0x477890..0x4778ec, §B.4 strings) is read with ro_i32 /
 //    passed as its VA. The 0x477890 table is RECT[5] (left, top, right, bottom; stride 16).
-//  - Win32 imports are host shims named after the import (§8): IAT 0x401f50 CreatePalette, 0x401f54
+//  - Win32 imports are host shims named after the import: IAT 0x401f50 CreatePalette, 0x401f54
 //    GetNearestPaletteIndex, 0x401f5c DeleteObject, 0x401f14 Sleep (crt-library.md import table).
-// Faithful port; see docs/specs/structs/_conventions.md.
 //
 // CJoinGameScreen (part 2) — no vtable, size 0x29c (UIObjectsBig.md "CJoinGameScreen"; _layouts.json "CJoinGameScreen").
 // Fields used here: +0x0/+0x4 ptr IDirectDrawSurface (COM), +0xb0 embedded CTextWidget, +0xf8 int16,
 // +0xfc embedded CList, +0x10c int32, +0x27c int16, +0x280 uint32 tick, +0x284 int32, +0x298 int32.
-// DirectDraw COM objects are host objects called through `obj.vtable[off](obj, ...)` (§12d).
-// Faithful port; see docs/specs/structs/_conventions.md.
+// DirectDraw COM objects are host objects called through `obj.vtable[off](obj, ...)`.
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_i32, ro_u32 } from "../runtime/image.js";
@@ -47,7 +45,7 @@ export class CJoinGameScreen {
     constructor() { initLayout(this, new.target); }
 
 
-    // Port of sub_417860 — PseudoC-result/sub_417860.c; ghidra fcn.00417860.c; disasm 0x417860
+    // Original: sub_417860 at 0x417860
     // ctor. __thiscall/fastcall: ecx = this (@0x417867), plain `ret` (0x417a31). Returns this (0x417a2b).
     /** Ctor: builds scroll bar, chat input and player list; resets game info and timers. */
     initJoinGameScreen(): any {
@@ -102,7 +100,7 @@ export class CJoinGameScreen {
       return this;                                         // 0x417a2b: mov eax, ebx
     }
 
-    // Port of sub_417a32 — PseudoC-result/sub_417a32.c; ghidra fcn.00417a32.c; disasm 0x417a32
+    // Original: sub_417a32 at 0x417a32
     // Cleanup ("dtor"). __thiscall: ecx = this (@0x417a37), plain `ret` (0x417abc). Releases both surfaces and the
     // palette, then destroys the embedded list and widgets. Returns sub_406a34's eax.
     /** Dtor: releases surfaces and palette, destroys the player list and both widgets. */
@@ -132,7 +130,7 @@ export class CJoinGameScreen {
       return this.playerListScrollBar.destructSlider();                  // 0x417ab1..0x417ab4: lea ecx, [ebx+0x10]; call sub_406a34 (CTextWidget2 dtor)
     }
 
-    // Port of sub_417ae6 — PseudoC-result/sub_417ae6.c; ghidra fcn.00417ae6.c; disasm 0x417ae6
+    // Original: sub_417ae6 at 0x417ae6
     // __thiscall: ecx = this (spilled @0x417aea), plain `ret` (0x417b12). If the focused widget is this+0xb0, clears
     // its text. Returns sub_419020's result, or sub_406960's result when the text is cleared.
     /** Clears the chat input (+0xb0) if it currently has keyboard focus. */
@@ -145,7 +143,7 @@ export class CJoinGameScreen {
       return eax;                                         // 0x417b0f: eax = sub_419020 result
     }
 
-    // Port of sub_417b13 — PseudoC-result/sub_417b13.c; ghidra fcn.00417b13.c; disasm 0x417b13
+    // Original: sub_417b13 at 0x417b13
     // Loader. __thiscall: ecx = this (@0x417b1b), plain `ret` (0x417b8a/0x417c3b/0x417c62/0x417c89).
     // If a palette is held (+0x8; never set, UIObjectsBig.md "dead branch"), sets it on the primary surface and reads its
     // entries into a LOGPALETTE to build/delete a GDI palette. Then loads Pics\JoinGame.bmp into +0x0 and
@@ -216,7 +214,7 @@ export class CJoinGameScreen {
       return 1;                                           // 0x417c31: mov eax, 0x1
     }
 
-    // Port of sub_417c90 — PseudoC-result/sub_417c90.c; ghidra fcn.00417c90.c; disasm 0x417c90
+    // Original: sub_417c90 at 0x417c90
     // Draw. __thiscall: ecx = this (@0x417c9c), plain `ret` (0x417d50, the only exit; eax = 0 on every path to it).
     // Updates the scroll range from the list count, blits the background, the hovered button (only when +0xc == 0),
     // the blinking button, draws both widgets, then (inside a GetDC/ReleaseDC pair) the game info texts and the visible
@@ -244,7 +242,7 @@ export class CJoinGameScreen {
       }
       this.playerListScrollBar.autoRepeatPressedButton();                         // 0x417d0f..0x417d12: lea ecx, [edi+0x10]; call sub_407228
       // [ebp-0xb0] RECT: +0x0 left [ebp-0xb0], +0x4 top [ebp-0xac], +0x8 right [ebp-0xa8], +0xc bottom [ebp-0xa4]
-      const var_b0 = zeroInit({}, 'W32_RECT');            // stack-local SDK struct (§12d)
+      const var_b0 = zeroInit({}, 'W32_RECT');            // stack-local SDK struct
       var_b0.field_0x0 = 0;                               // 0x417d17..0x417d19: xor eax, eax; mov [ebp-0xb0], eax
       var_b0.field_0x4 = 0;                               // 0x417d1f: mov [ebp-0xac], eax
       var_b0.field_0x8 = 0x320;                           // 0x417d25: mov dword [ebp-0xa8], 0x320
@@ -385,14 +383,14 @@ export class CJoinGameScreen {
                 if (isPlayerSlotStatusNegative(ebx) !== 0) {
                   // 0x4184b1..0x4184d4: mov ecx, ebx; call sub_4190a0; push eax; push 2; push 8; ecx = 0x4a0cc0;
                   //                     call sub_467000 (pops 2); push eax; push &buf; call sub_46956c; add esp, 0xc
-                  // UNVERIFIED: original can overflow the 0x54-byte stack buffer [ebp-0x98] here (decision X8:
+                  // UNVERIFIED: original can overflow the 0x54-byte stack buffer [ebp-0x98] here (
                   // unbounded sprintf of a packet string)
                   const eax_p = getPlayerEntryName(ebx);
                   sprintf(var_98, G.data_4a0cc0.getString(8, 2), eax_p);
                 } else {
                   // 0x4184dc..0x4184f5: mov ecx, ebx; call sub_4190a0; push eax; push 0x47795b ("%s", _globals.md B.4);
                   //                     push &buf; call sub_46956c; add esp, 0xc
-                  // UNVERIFIED: original can overflow the 0x54-byte stack buffer [ebp-0x98] here (decision X8)
+                  // UNVERIFIED: original can overflow the 0x54-byte stack buffer [ebp-0x98] here
                   sprintf(var_98, 0x47795b, getPlayerEntryName(ebx));
                 }
                 // 0x4184d7 / 0x4184f8: jmp 0x4182c1
@@ -433,7 +431,7 @@ export class CJoinGameScreen {
               if (cbyte(getPlayerEntryInfoText(ebx), 0) !== 0) {
                 // 0x4183c9..0x4183dd: mov ecx, ebx; call sub_4190c0; push eax; push 0x47795b ("%s"); push &buf;
                 //                     call sub_46956c (its 3 slots are popped by the add esp, 0xc @0x418412)
-                // UNVERIFIED: original can overflow the 0x54-byte stack buffer [ebp-0x98] here (decision X8)
+                // UNVERIFIED: original can overflow the 0x54-byte stack buffer [ebp-0x98] here
                 sprintf(var_98, 0x47795b, getPlayerEntryInfoText(ebx));
                 // 0x4183e2..0x41840d: push 2; push 1; push ([0x4778d8] - [0x4778d0]); push esi; push [0x4778d0];
                 //                     push &buf; push [ebp-0x9c]; call sub_41a648
@@ -521,7 +519,7 @@ export class CJoinGameScreen {
       }
     }
 
-    // Port of sub_418500 — PseudoC-result/sub_418500.c; ghidra fcn.00418500.c; disasm 0x418500
+    // Original: sub_418500 at 0x418500
     // Click. __thiscall: ecx = this (@0x418509), two stack slots s0 = x, s1 = y (each read as a word @0x41850b /
     // 0x41850f and zero-extended with movzx; compares against the int32 RECT table are signed jl/jg; ret 8).
     // Returns 0, or 1 after the "join" button (RECT 0x477890) was pressed.
@@ -557,7 +555,7 @@ export class CJoinGameScreen {
         // 0x41860b
         G.data_477994.playSound(0, 0);                  // 0x41860b..0x418615: push 0; push 0; ecx = [0x477994]; call sub_41d670
         // [ebp-0x24] RECT: +0x0 left [ebp-0x24], +0x4 top [ebp-0x20], +0x8 right [ebp-0x1c], +0xc bottom [ebp-0x18]
-        const var_24 = zeroInit({}, 'W32_RECT');          // stack-local SDK struct (§12d)
+        const var_24 = zeroInit({}, 'W32_RECT');          // stack-local SDK struct
         var_24.field_0x0 = 0;                             // 0x41861a: mov dword [ebp-0x24], 0x0
         var_24.field_0x4 = 0x2a;                          // 0x418621: mov dword [ebp-0x20], 0x2a
         var_24.field_0x8 = 0xc8;                          // 0x418628: mov dword [ebp-0x1c], 0xc8
@@ -612,7 +610,7 @@ export class CJoinGameScreen {
       return 0;                                           // 0x418600: xor eax, eax
     }
 
-    // Port of sub_418741 — PseudoC-result/sub_418741.c; ghidra fcn.00418741.c; disasm 0x418741
+    // Original: sub_418741 at 0x418741
     // __thiscall: ecx = this (spilled @0x418745), s0 = x, s1 = y (words, movzx), ret 8. The `push eax` @0x418744 only
     // reserves the local. Forwards to the scroll widget with mode 1; returns its eax.
     /** Mouse release: forwards (x, y, released) to the scroll bar widget. */
@@ -622,7 +620,7 @@ export class CJoinGameScreen {
       return this.playerListScrollBar.dragThumb(lo16u(x), lo16u(y), 1);
     }
 
-    // Port of sub_418765 — PseudoC-result/sub_418765.c; ghidra fcn.00418765.c; disasm 0x418765
+    // Original: sub_418765 at 0x418765
     // Mouse move. __thiscall: ecx = this (@0x41876b), s0 = x, s1 = y (words, movzx), ret 8. Sets the hovered button
     // (+0xc: 0 inside RECT 0x477890, else -1; plays sound 9 on entering), then forwards to the scroll widget with
     // mode 0 and returns its eax.
@@ -647,7 +645,7 @@ export class CJoinGameScreen {
       return this.playerListScrollBar.dragThumb(di, lo16u(y), 0);
     }
 
-    // Port of sub_4187d7 — PseudoC-result/sub_4187d7.c (fragmentary: only the 0x418853 case); ghidra fcn.004187d7.c;
+    // Original: sub_4187d7
     // disasm 0x4187d7
     // Network message handler. __thiscall: ecx = this (@0x4187e0), s0 = message (CPacket*), ret 4.
     // Dispatches on sub_443fd0(msg) through the jump table at 0x477960 (9 entries, index = type - 2; _globals.md B.2:
@@ -813,7 +811,7 @@ export class CJoinGameScreen {
       return eax;                                         // 0x418b07..0x418b0d: ret 4 (eax = last value; no caller reads it)
     }
 
-    // Port of sub_418b30 — PseudoC-result/sub_418b30.c; ghidra fcn.00418b30.c; disasm 0x418b30
+    // Original: sub_418b30 at 0x418b30
     // Join-game poll step. __thiscall: ecx = this (@0x418b39 mov esi, ecx), plain `ret` (0x418d4a / 0x418f06).
     // Returns eax (the last value left in eax on each path; _abi.json returns "eax", the one caller 0x419ab7 ignores it).
     /** Polls joining: resends connect/join requests on timers, shows timeout info windows. */
@@ -1009,7 +1007,7 @@ export class CJoinGameScreen {
       return eax;                                           // 0x418ce3: jmp 0x418d44
     }
 
-    // Port of sub_418f07 — PseudoC-result/sub_418f07.c; ghidra fcn.00418f07.c; disasm 0x418f07
+    // Original: sub_418f07 at 0x418f07
     // Restore surfaces. __thiscall: ecx = this (@0x418f0c mov ebx, ecx), plain `ret` (0x418f37). No NULL checks on the surfaces.
     /** Restores both lost DirectDraw surfaces and reloads their bitmaps when both succeed. */
     restoreSurfaces(): any {
@@ -1026,7 +1024,7 @@ export class CJoinGameScreen {
       return esi;                                           // 0x418f32: mov eax, esi
     }
 
-    // Port of sub_41f160 — PseudoC-result/sub_41f160.c; ghidra fcn.0041f160.c; disasm 0x41f160
+    // Original: sub_41f160 at 0x41f160
     // __thiscall: ecx = this (@0x41f164), plain `ret` (0x41f172). Returns &this->+0xfc (embedded CObjList444920,
     // §4: the nested wrapper object; its CList is field_0x0, decision X5).
     /** Returns the embedded player list object (+0xfc). */
@@ -1034,7 +1032,7 @@ export class CJoinGameScreen {
       return this.playerList;                              // 0x41f167..0x41f16a: mov eax, [ebp-0x4]; add eax, 0xfc
     }
 
-    // Port of sub_417ac0 — PseudoC-result/sub_417ac0.c; ghidra fcn.00417ac0.c; disasm 0x417ac0
+    // Original: sub_417ac0 at 0x417ac0
     // __thiscall: ecx = this (spilled @0x417ac4), one stack slot s0 (ret 4 @0x417ae3), never read.
     // The `push eax` @0x417ac3 only reserves the local [ebp-0x4]; eax is not a param.
     /** Touches the primary surface and loads screen surfaces; returns 1 on success, else 0. */

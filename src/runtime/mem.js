@@ -6,7 +6,7 @@
 import { slotKey } from './layouts.js';
 import { ro_u8, ro_i8 } from './image.js';
 
-// ---- truncation to C types (§2) ----
+// ---- truncation to C types ----
 export const i32 = (v) => v | 0;
 export const u32 = (v) => v >>> 0;
 export const i16 = (v) => (v << 16) >> 16;
@@ -15,7 +15,7 @@ export const i8  = (v) => (v << 24) >> 24;
 export const u8  = (v) => v & 0xff;
 export const f32 = (v) => Math.fround(v);
 
-// ---- sub-word reads of a 32-bit field value (§3) ----
+// ---- sub-word reads of a 32-bit field value ----
 export const lo16s = (v) => (v << 16) >> 16;
 export const lo16u = (v) => v & 0xffff;
 export const hi16s = (v) => v >> 16;
@@ -24,15 +24,15 @@ export const hi16u = (v) => (v >>> 16) & 0xffff;
 export const byteN  = (v, n) => (v >>> (n * 8)) & 0xff;
 export const sbyteN = (v, n) => ((v >>> (n * 8)) << 24) >> 24;
 
-// ---- sub-word writes: return the new 32-bit field value (§3) ----
+// ---- sub-word writes: return the new 32-bit field value ----
 export const setLo16 = (v, x) => ((v & 0xffff0000) | (x & 0xffff)) | 0;
 export const setHi16 = (v, x) => ((v & 0x0000ffff) | ((x & 0xffff) << 16)) | 0;
 export const setByteN = (v, n, x) => ((v & ~(0xff << (n * 8))) | ((x & 0xff) << (n * 8))) | 0;
 
-// ---- packed 16-bit pair in one 32-bit stack slot (_conventions.md §7a) ----
+// ---- packed 16-bit pair in one 32-bit stack slot ----
 export const pack16 = (lo, hi) => ((lo & 0xffff) | ((hi & 0xffff) << 16)) | 0;
 
-// ---- pointers to scalars used as out-params (§4) ----
+// ---- pointers to scalars used as out-params ----
 export function ref(obj, key) {
     key = slotKey(obj, key);
     return { get: () => obj[key], set: (v) => { obj[key] = v; } };
@@ -42,18 +42,18 @@ export function localRef(initial) {
     return { get: () => cell, set: (v) => { cell = v; } };
 }
 
-// ---- unsigned compare helpers for jb/ja/jae/jbe (§2) ----
+// ---- unsigned compare helpers for jb/ja/jae/jbe ----
 export const ult = (a, b) => (a >>> 0) < (b >>> 0);
 export const ule = (a, b) => (a >>> 0) <= (b >>> 0);
 export const ugt = (a, b) => (a >>> 0) > (b >>> 0);
 export const uge = (a, b) => (a >>> 0) >= (b >>> 0);
 
-// ---- unported-callee stub (§5, §7) ----
+// ---- unported-callee stub ----
 export function unported(name) {
     return function (..._args) { throw new Error('unported ' + name); };
 }
 
-// ---- interior pointers (_conventions.md §12b) ----
+// ---- interior pointers ----
 // Pointer into a JS Array (array of structs, or a scalar array stored as an Array): element k of
 // the pointed-to block is p.arr[p.i + k]; `size` is the C element stride in bytes (used by the CRT
 // block shims to turn a byte count into an element count). Never slice(): it copies.
@@ -67,7 +67,7 @@ export function elemPtr(arr, i, elemSize) {
 
 // Pointer to byte offset `off` inside a struct object (&obj->field_0xNN used as a block, not as a
 // scalar out-param). The object's layout comes from obj.__cls (set by zeroInit) via LAYOUT_FIELDS.
-// A pointer to offset 0 of a struct is the object itself (§12b), so fieldPtr(obj, 0) returns obj.
+// A pointer to offset 0 of a struct is the object itself, so fieldPtr(obj, 0) returns obj.
 export class FieldPtr {
     constructor(obj, off) { this.obj = obj; this.off = off; }
 }
@@ -77,7 +77,7 @@ export function fieldPtr(obj, off) {
     return new FieldPtr(obj, off);
 }
 
-// ---- char* reads: image VA (number) or byte view (§12b) ----
+// ---- char* reads: image VA (number) or byte view ----
 function byteView(p) {
     if (p instanceof Uint8Array || p instanceof Int8Array) return p;
     if (ArrayBuffer.isView(p)) return new Uint8Array(p.buffer, p.byteOffset, p.byteLength);
@@ -91,7 +91,7 @@ export function cbyte(p, i) {
     if (i < 0 || i >= b.length) throw new Error('cbyte: read outside the buffer (index ' + i + ')');
     return b[i] & 0xff;
 }
-// char* + n (§12b): image VA → VA + n; byte view → subarray(n) (aliases). Negative n before a view's start throws.
+// char* + n: image VA → VA + n; byte view → subarray(n) (aliases). Negative n before a view's start throws.
 export function cadd(p, n) {
     if (typeof p === 'number') return (p + n) | 0;
     if (n < 0) throw new Error('cadd: pointer before the start of a byte view (UNVERIFIED)');
@@ -106,7 +106,7 @@ export function csbyte(p, i) {
     return (b[i] << 24) >> 24;
 }
 
-// ---- little-endian mixed-width access to a raw byte buffer (§12b) ----
+// ---- little-endian mixed-width access to a raw byte buffer ----
 // buf is a Uint8Array or Int8Array (or a subarray of one); off is a byte offset.
 function rawBytes(buf, off, n) {
     if (!(buf instanceof Uint8Array || buf instanceof Int8Array)) {
@@ -150,7 +150,7 @@ export function wrf32(buf, off, v) {
     new DataView(b.buffer, b.byteOffset, b.byteLength).setFloat32(off, v, true);
 }
 
-// ---- pointer to a scalar inside a raw byte buffer, used as an out-param (§4, §12b) ----
+// ---- pointer to a scalar inside a raw byte buffer, used as an out-param ----
 // width: 4 = int32 (rd32/wr32), 2 = int16 (rd16s/wr16), 1 = signed byte, 'f32' = float32 (rdf32/wrf32).
 // Replaces per-file {get,set} helpers over a stack frame / local char buffer (stackDwordRef, bufDwordRef, ...).
 export function bufRef(buf, off, width) {

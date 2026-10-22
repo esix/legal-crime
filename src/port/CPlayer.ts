@@ -1,4 +1,4 @@
-// CPlayer — vtable 0x488858, size 0x1d4, base CGameObject (docs/specs/structs/Players.md §1).
+// CPlayer — vtable 0x488858, size 0x1d4, base CGameObject.
 // Part 1: ctor, finances, scheduled events, recompute, requirement tables, relation table
 // (sub_4305a0 .. sub_4311c3). Faithful port; see docs/specs/structs/_conventions.md.
 //
@@ -7,14 +7,13 @@
 // pops only N (ret 4); the dwords 4 and 0 stay on the stack and are the stack args of the list call
 // [vt+0] that follows (_abi.md §8 proven: sub_4308f0 0x43090c). Ported as it.vtable[0x0](it, 4, 0).
 //
-// CPlayer (part 2) — vtable 0x488858, base CGameObject, size 0x1d4 (docs/specs/structs/Players.md §1).
-// Batch B_431244. Strict port of: sub_431244, sub_4313c6, sub_431542, sub_431df3, sub_431e63, sub_431fb4,
+// CPlayer (part 2) — vtable 0x488858, base CGameObject, size 0x1d4.
+// Strict port of: sub_431244, sub_4313c6, sub_431542, sub_431df3, sub_431e63, sub_431fb4,
 // sub_431fd3, sub_432384, sub_4323f0 (with its jump-table fragments sub_432439, sub_432466, sub_432493,
 // sub_4324c0, sub_4324ed, sub_43251a, sub_432544, sub_43256e, sub_432598 ported inline), sub_4325c7,
 // sub_432608, sub_432650, sub_432691, sub_432723.
-// Faithful port; see docs/specs/structs/_conventions.md.
 //
-// Layout used (_layouts.json "CPlayer"): field_0x8 world (CWorld), field_0xce u16 cached HQ id,
+// Layout used: field_0x8 world (CWorld), field_0xce u16 cached HQ id,
 // field_0x120 / field_0x124 / field_0x128 i32 game-time stamps, field_0x1b0 CPtr[8] ({ field_0x0 }, X3).
 // Read-only image data (_globals.md, mutable: false), verified against Capone.EXE:
 //   0x4862c8 / 0x4862dc  business table, stride 0x30 (dwords at +0x0 and +0x14 of each entry)
@@ -30,11 +29,9 @@
 // sub_43aef0(world, n) returns the CObList world+0x1a+n*0x14; its slot 0 is the list walk (4 = first,
 // 5 = next). Its callers push 0 and 4 before the list index; sub_43aef0 pops only the index, so 4 and 0
 // are the stack args of the following `call [edx]` (§7a stack-sharing, _abi.md §8).
-// ABI: docs/specs/structs/_abi.json (_conventions.md §7a); vtable-slot targets take ecx first (Q1) even if unread.
 //
 // CPlayer — vtable 0x488858, base CGameObject, size 0x1d4 (Players.md §1 "CPlayer"), part 3:
 // slots 0x10c..0x11c and the small getters/setters 0x432b50..0x432da0.
-// Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_f32, ro_f64, ro_i16, ro_i32, ro_u32 } from "../runtime/image.js";
@@ -53,7 +50,7 @@ import { clearGameHudButton, setGameHudButton } from "./free_433b20.js";
 
 // vtable 0x488858
 export class CPlayer extends CGameObject {
-    // Port of sub_430790 — PseudoC-result/sub_430790.c; ghidra fcn.00430790.c (absent); disasm 0x430790
+    // Original: sub_430790 at 0x430790
     // vtable slot +0x68 (add income): thiscall (this, s0 = amount), ret 4 (0x430859). Returns the adjusted amount.
     /** Add income to cash after diverting bribe shares into per-body bribe totals and favour points. */
     addIncome(amount: any): any {
@@ -98,7 +95,7 @@ export class CPlayer extends CGameObject {
       return arg;                                         // eax = [ebp+8]; 0x430859: ret 4
     }
 
-    // Port of sub_430860 — PseudoC-result/sub_430860.c; ghidra fcn.00430860.c (absent); disasm 0x430860
+    // Original: sub_430860 at 0x430860
     // vtable slot +0x6c (spend): thiscall (this, s0 = amount), ret 4 (0x4308e8). Returns old cash - new cash.
     /** Deduct money from cash; triggers bankruptcy elimination when unaffordable; returns amount spent. */
     spendMoney(amount: any): any {
@@ -132,7 +129,7 @@ export class CPlayer extends CGameObject {
       return (esi - this.cash) | 0;                  // 0x4308df..0x4308e1: mov eax, esi; sub eax, [ebx+0x10]
     }
 
-    // Port of sub_4308f0 — PseudoC-result/sub_4308f0.c; ghidra fcn.004308f0.c (absent); disasm 0x4308f0
+    // Original: sub_4308f0 at 0x4308f0
     // vtable slot +0xd8: fastcall (this), plain ret. 1 if the player owns a list-1 object whose vt+0x18c != 7.
     /** True if the player owns any unit that is not a Cadillac (type 7). */
     hasGangsters(): any {
@@ -155,7 +152,7 @@ export class CPlayer extends CGameObject {
       return 0;                                           // 0x43094f: jmp 0x430914 (xor eax, eax)
     }
 
-    // Port of sub_430951 — PseudoC-result/sub_430951.c; ghidra fcn.00430951.c (absent); disasm 0x430951
+    // Original: sub_430951 at 0x430951
     // vtable slot +0x70 (can-afford): thiscall (this, s0 = amount), ret 4. (cash - amount) >= -200000.
     /** True if cash minus amount stays at or above -200000. */
     canAfford(amount: any): any {
@@ -170,7 +167,7 @@ export class CPlayer extends CGameObject {
       return 1;                                           // 0x430971: inc eax
     }
 
-    // Port of sub_430980 — PseudoC-result/sub_430980.c; ghidra fcn.00430980.c; disasm 0x430980
+    // Original: sub_430980 at 0x430980
     // vtable slot +0x24 (on add-to-world): fastcall (this), plain ret. Schedules events 0x64, 0x66, 0x67.
     onAddedToWorld(): any {
       // 0x430989..0x430994: push 2; push ebx; lea eax, [ebx+8] ([ebp-4], register-local &field_0x8); ecx = [eax];
@@ -211,14 +208,14 @@ export class CPlayer extends CGameObject {
       return this.world.scheduleEvent(this, 0x67, eax_9.value);   // eax of sub_43af10 is returned (0x430a3c: ret)
     }
 
-    // Port of sub_430a40 — PseudoC-result/sub_430a40.c; ghidra fcn.00430a40.c (absent); disasm 0x430a40
+    // Original: sub_430a40 at 0x430a40
     // vtable slot +0x28: fastcall (this), plain ret. +0x88 = 0.
     onRemovedFromWorld(): any {
       this.alive = 0;                                 // 0x430a4a: mov dword [eax+0x88], 0
       return this;                                         // eax = this at 0x430a57: ret
     }
 
-    // Port of sub_430a58 — PseudoC-result/sub_430a58.c; ghidra fcn.00430a58.c; disasm 0x430a58
+    // Original: sub_430a58 at 0x430a58
     // vtable slot +0x2c (scheduled-event handler): thiscall (this, s0 = event code (word)), ret 4. Returns 1.
     onTimerEvent(eventCode: any): any {
       const dx = lo16u(eventCode);                               // 0x430a61: mov dx, word [ebp+8]
@@ -297,7 +294,7 @@ export class CPlayer extends CGameObject {
       return 1;                                           // 0x430b3f: mov eax, 1; 0x430b48: ret 4
     }
 
-    // Port of sub_430bd0 — PseudoC-result/sub_430bd0.c; ghidra fcn.00430bd0.c (absent); disasm 0x430bd0
+    // Original: sub_430bd0 at 0x430bd0
     // vtable slot +0x80: no-op, ret 0xc (0x430bd4). ecx is never read; as a vtable-slot target it takes ecx
     // first (§7a Q1; _abi.json vslot_ecx_added). s0..s2 are not read.
     /** Owner hook from a unit; local player refreshes target's relation cache for codes 1/2. */
@@ -305,14 +302,14 @@ export class CPlayer extends CGameObject {
       return; // eax not set: original returns caller's stale eax (0x430bd4: ret 0xc; _abi.json returns "none")
     }
 
-    // Port of sub_430bd7 — PseudoC-result/sub_430bd7.c; ghidra fcn.00430bd7.c (absent); disasm 0x430bd7
+    // Original: sub_430bd7 at 0x430bd7
     // vtable slot +0x64: fastcall (this), plain ret. Returns +0x14 (net income of the last recompute).
     /** Return net income computed by the last economy recompute (+0x14). */
     getNetIncome(): any {
       return this.netIncome;                             // 0x430bde..0x430be1: eax = [ebp-4]; mov eax, [eax+0x14]
     }
 
-    // Port of sub_430c30 — PseudoC-result/sub_430c30.c; ghidra fcn.00430c30.c (absent); disasm 0x430c30
+    // Original: sub_430c30 at 0x430c30
     // vtable slot +0x5c (recompute finances and stats): fastcall (this), plain ret (0x430e43).
     // eax at return = cwde of the last sub_43c113 result (0x430e1c); nothing writes eax after it.
     /** Recompute income, salaries, net cash flow, per-category income, market share and multipliers. */
@@ -468,7 +465,7 @@ export class CPlayer extends CGameObject {
       return eax_6;                                       // 0x430e43: ret (eax = cwde of last sub_43c113 result)
     }
 
-    // Port of sub_430fc6 — PseudoC-result/sub_430fc6.c; ghidra fcn.00430fc6.c (absent); disasm 0x430fc6
+    // Original: sub_430fc6 at 0x430fc6
     // vtable slot +0xb0: thiscall (this, s0 = float* out, s1 = float* out), ret 8 (0x431096). Two piecewise
     // lookups: table 0x48814c (8-byte {int32, float}) on +0x18, table 0x48817c on +0xa4[4] (+0xb4).
     // s0 / s1 are scalar out-params (mem.js ref/localRef, written with .set). Returns eax = [ecx+0x48817c] (0x431064).
@@ -515,7 +512,7 @@ export class CPlayer extends CGameObject {
       return eax;                                         // 0x431096: ret 8 (eax = [ecx+0x48817c] from 0x431064)
     }
 
-    // Port of sub_4310a0 — PseudoC-result/sub_4310a0.c; ghidra fcn.004310a0.c (absent); disasm 0x4310a0
+    // Original: sub_4310a0 at 0x4310a0
     // vtable slot +0xb8 (requirement check): thiscall (this, s0 = requirement index), ret 4 (0x4310f3).
     // Table 0x488268: 12-byte entries {+0 int16 category, +4 int32 min level, +8 float min points}.
     /** True if bribe total and favour points for the action's body meet table 0x488268. */
@@ -546,7 +543,7 @@ export class CPlayer extends CGameObject {
       return eax;                                         // 0x4310f3: ret 4
     }
 
-    // Port of sub_4310f6 — PseudoC-result/sub_4310f6.c; ghidra fcn.004310f6.c (absent); disasm 0x4310f6
+    // Original: sub_4310f6 at 0x4310f6
     // vtable slot +0xbc: thiscall (this, s0 = requirement index), ret 4. If vt+0xb8 passes, subtract the table's
     // points from +0xb8[category] and return 1; else 0.
     /** If requirements met, subtract the action's favour-point cost and return 1; else 0. */
@@ -565,7 +562,7 @@ export class CPlayer extends CGameObject {
       return 0;                                           // 0x43113a: xor eax, eax
     }
 
-    // Port of sub_431142 — PseudoC-result/sub_431142.c; ghidra fcn.00431142.c (absent); disasm 0x431142
+    // Original: sub_431142 at 0x431142
     // vtable slot +0xdc (set relation): thiscall (this, s0 = other player, s1 = value), ret 8.
     // Table +0x130: 16 entries {+0 int16 id, +4 int32 value}, keyed by the other player's vt+8 id.
     // Return: on the NULL path eax is never written (stale); on every other path eax = the vt+8 result
@@ -605,7 +602,7 @@ export class CPlayer extends CGameObject {
       return edi;                                         // 0x431184: ret 8 (eax = vt+8 result on this path)
     }
 
-    // Port of sub_4311c3 — PseudoC-result/sub_4311c3.c; ghidra fcn.004311c3.c (absent); disasm 0x4311c3
+    // Original: sub_4311c3 at 0x4311c3
     // vtable slot +0xe0 (get relation): thiscall (this, s0 = other player), ret 4.
     // Returns 3 for NULL, 0 for self, the stored value if present, 1 if absent.
     /** Return relation toward another player: 3 for none, 0 for self, stored or 1. */
@@ -642,7 +639,7 @@ export class CPlayer extends CGameObject {
       }
     }
 
-    // Port of sub_431244 — PseudoC-result/sub_431244.c; ghidra fcn.00431244.c (absent); disasm 0x431244
+    // Original: sub_431244 at 0x431244
     // vtable slot +0xcc (business-type availability test); thiscall (this, s0 = business index), ret 4 (0x4313c3).
     /** True if the player's favours allow opening this business type at its wealth level. */
     canOpenBusiness(businessType: any): any {
@@ -683,7 +680,7 @@ export class CPlayer extends CGameObject {
       return ult(ecx, 1) ? 0 : 1;
     }
 
-    // Port of sub_4313c6 — PseudoC-result/sub_4313c6.c; ghidra fcn.004313c6.c (absent); disasm 0x4313c6
+    // Original: sub_4313c6 at 0x4313c6
     // vtable slot +0xd0 (per business type constant); ecx is never read but taken first (§7a Q1;
     // _abi.json vslot_ecx_added); s0 = business index; ret 4.
     /** Return the favour-point constant required for a business type and level. */
@@ -725,12 +722,12 @@ export class CPlayer extends CGameObject {
       return 0;                             // 0x43153b: xor eax, eax
     }
 
-    // Port of sub_431542 — PseudoC-result/sub_431542.c (jump table unresolved); ghidra fcn.00431542.c (absent);
+    // Original: sub_431542
     // disasm 0x431542..0x431df2. vtable slot +0xd4 (timed events, Players.md §1 slot map); fastcall (this),
     // plain ret. _abi.json returns "none". The jump-table case bodies (table 0x4887f4) are ported inline.
     /** Fire periodic favour-unlocked effects (intel reports, conversions) whose intervals have elapsed. */
     runTimedSkillEffects(): any {
-      // Stack temporaries (decision X2 / X3: CPtr locals are nested { field_0x0 } objects)
+      // Stack temporaries (CPtr locals are nested { field_0x0 } objects)
       const var_674 = new CPtr(); // [ebp-0x674]
       const var_670 = new CPtr(); // [ebp-0x670]
       const var_66c = new CPtr(); // [ebp-0x66c]
@@ -1178,7 +1175,7 @@ export class CPlayer extends CGameObject {
       return;                               // 0x431c00..0x431c06; eax not set: original returns caller's stale eax
     }
 
-    // Port of sub_431df3 — PseudoC-result/sub_431df3.c; ghidra fcn.00431df3.c (absent); disasm 0x431df3
+    // Original: sub_431df3 at 0x431df3
     // vtable slot +0x84; fastcall (this), plain ret. Returns 1 + the number of owned list-0 objects with
     // GetKind 0 and vt+0x1a8 == 4 (16-bit `inc di`).
     /** Return 1 plus number of owned buildings of business kind 4 (HQ-capable). */
@@ -1202,12 +1199,12 @@ export class CPlayer extends CGameObject {
       return edi;                           // 0x431e21: mov eax, edi
     }
 
-    // Port of sub_431e63 — PseudoC-result/sub_431e63.c; ghidra fcn.00431e63.c (absent); disasm 0x431e63
+    // Original: sub_431e63 at 0x431e63
     // vtable slot +0x8c (find HQ object, cached id in field_0xce); fastcall (this), plain ret.
     /** Return the player's HQ building, using and refreshing the cached HQ id. */
     findHeadquarters(): any {
       // 0x431e6b: push dword [edi+0xce] — a 32-bit push of the u16 field; the callee CWorld vt+0x4 (sub_43ab22)
-      // reads only the low word (Players.md Q1; _layouts.json overlap "i32-arg16"; decision X1: narrow read)
+      // reads only the low word (Players.md Q1; _layouts.json overlap "i32-arg16": narrow read)
       // 0x431e71..0x431e76: ecx = [edi+8]; call [vt+0x4]
       const world = this.world;
       let ebx: any = world.getObjectById(this.cachedHqId);
@@ -1274,7 +1271,7 @@ export class CPlayer extends CGameObject {
       return ebx;                           // 0x431fad: mov eax, ebx
     }
 
-    // Port of sub_431fb4 — PseudoC-result/sub_431fb4.c; ghidra fcn.00431fb4.c (absent); disasm 0x431fb4
+    // Original: sub_431fb4 at 0x431fb4
     // vtable slot +0x90; thiscall (this, s0 = object), ret 4. field_0xce = object id; returns vt+0x8's eax.
     /** Cache the given building's id as the player's HQ. */
     setHeadquarters(building: any): any {
@@ -1284,9 +1281,9 @@ export class CPlayer extends CGameObject {
       return eax;                           // 0x431fcd..0x431fd0: eax unchanged; ret 4
     }
 
-    // Port of sub_431fd3 — PseudoC-result/sub_431fd3.c; ghidra fcn.00431fd3.c (absent); disasm 0x431fd3
+    // Original: sub_431fd3 at 0x431fd3
     // vtable slot +0xec (UI report); thiscall (this, s0 = report object, s1 unused), ret 8 (0x432381).
-    // _abi.json returns "none". sub_437760 / sub_4383b0 do not read ecx (_abi.json), though the caller sets
+    // _abi.json returns "none". sub_437760 / sub_4383b0 do not read ecx, though the caller sets
     // ecx = s0 before each call.
     /** Populate HQ recruit buttons with affordable unit types and price labels. */
     fillRecruitMenu(menu: any, reserved: any): any {
@@ -1399,7 +1396,7 @@ export class CPlayer extends CGameObject {
       return;                               // 0x43237b..0x432381: ret 8; eax not set: original returns caller's stale eax
     }
 
-    // Port of sub_432384 — PseudoC-result/sub_432384.c; ghidra fcn.00432384.c (absent); disasm 0x432384
+    // Original: sub_432384 at 0x432384
     // vtable slot +0xf0; thiscall (this, s0 = float out-param), ret 4. *s0 = HQ business's vt+0x80 value,
     // or -1.0f (data_488818); returns s0.
     /** Write HQ's current recruit command progress to out, or -1 if none; return out. */
@@ -1425,7 +1422,7 @@ export class CPlayer extends CGameObject {
       return out;                           // 0x4323c7: mov eax, esi
     }
 
-    // Port of sub_4323f0 — PseudoC-result/sub_4323f0.c (garbled: renders only case 0x432598); ghidra
+    // Original: sub_4323f0
     // fcn.004323f0.c (absent); disasm 0x4323f0..0x4325c4. vtable slot +0xf4; thiscall (this, s0 = case index,
     // read as a word), ret 4. The jump-table fragments sub_432439, sub_432466, sub_432493, sub_4324c0, sub_4324ed,
     // sub_43251a, sub_432544, sub_43256e, sub_432598 (Players.md §5) are its case bodies, ported inline here.
@@ -1470,7 +1467,7 @@ export class CPlayer extends CGameObject {
 
     // fragment of sub_4323f0 (jump-table case 8), not an entry point
 
-    // Port of sub_4325c7 — PseudoC-result/sub_4325c7.c; ghidra fcn.004325c7.c (absent); disasm 0x4325c7
+    // Original: sub_4325c7 at 0x4325c7
     // vtable slot +0xfc; fastcall (this), plain ret. Returns now < field_0x128 + 2*sub_402cd0() (signed).
     /** True while the blackmail rumour (income x0.7) is within its duration. */
     isRumourActive(): any {
@@ -1485,7 +1482,7 @@ export class CPlayer extends CGameObject {
       return ((now | 0) < ecx) ? 1 : 0;
     }
 
-    // Port of sub_432608 — PseudoC-result/sub_432608.c; ghidra fcn.00432608.c (absent); disasm 0x432608
+    // Original: sub_432608 at 0x432608
     // vtable slot +0x100; fastcall (this), plain ret. Returns now < field_0x124 + 2*sub_402cd0() (signed).
     /** True while the mayor's investigation (income x0.85) is within its duration. */
     isInvestigationActive(): any {
@@ -1500,7 +1497,7 @@ export class CPlayer extends CGameObject {
       return ((now | 0) < ecx) ? 1 : 0;
     }
 
-    // Port of sub_432650 — PseudoC-result/sub_432650.c; ghidra fcn.00432650.c (absent); disasm 0x432650
+    // Original: sub_432650 at 0x432650
     // vtable slot +0x104; fastcall (this), plain ret. Returns now < field_0x120 + sub_416790()*0x1e (signed).
     /** True while the FBI raid period (1800 ticks) has not expired. */
     isFbiRaidActive(): any {
@@ -1515,7 +1512,7 @@ export class CPlayer extends CGameObject {
       return ((now | 0) < ecx) ? 1 : 0;
     }
 
-    // Port of sub_432691 — PseudoC-result/sub_432691.c; ghidra fcn.00432691.c (absent); disasm 0x432691
+    // Original: sub_432691 at 0x432691
     // vtable slot +0xf8; thiscall (this, s0 = double out-param), ret 4.
     // *s0 = clamp((double)(uint32)(now - field_0x120) / (double)(uint32)(sub_416790()*0x1e), 0, 1); returns s0.
     /** Write fraction (0..1) of the FBI raid period elapsed to out; return out. */
@@ -1553,7 +1550,7 @@ export class CPlayer extends CGameObject {
       return out;                           // 0x43271a: mov eax, ebx
     }
 
-    // Port of sub_432723 — PseudoC-result/sub_432723.c; ghidra fcn.00432723.c (absent); disasm 0x432723
+    // Original: sub_432723 at 0x432723
     // vtable slot +0x108; fastcall (this), plain ret. Shows a message, then field_0x128 = now; returns now.
     /** Announce blackmail rumour about this player and timestamp its start. */
     startBlackmailRumour(): any {
@@ -1579,7 +1576,7 @@ export class CPlayer extends CGameObject {
       return eax;                           // 0x43278a..0x432792: eax = sub_403430's result
     }
 
-    // Port of sub_432793 — PseudoC-result/sub_432793.c; ghidra fcn.00432793.c (absent); disasm 0x432793
+    // Original: sub_432793 at 0x432793
     // vtable slot +0x10c; fastcall (ecx = this), plain ret (0x4327f9). Posts message 0x14/0x1b, then +0x124 = now.
     /** Announce mayor's investigation of this player and timestamp its start. */
     startInvestigation(): any {
@@ -1600,7 +1597,7 @@ export class CPlayer extends CGameObject {
       return eax_2;                           // 0x4327f1..0x4327f9: add esp, 0x18 (both cdecl calls); eax kept
     }
 
-    // Port of sub_432800 — PseudoC-result/sub_432800.c; ghidra fcn.00432800.c (absent); disasm 0x432800
+    // Original: sub_432800 at 0x432800
     // vtable slot +0x110; fastcall (ecx = this), plain ret (0x4328e6). Posts message 0x14/0x1c, then for every
     // list-1 object that is active (vt+0x54), vt+0x18c != 7 and owned by this player (vt+0x78), a 30% roll
     // (sub_43b187(100) < 30) calls its vt+0x74(0); if this is the local player, sub_408a92(0x2c, 0) first.
@@ -1643,7 +1640,7 @@ export class CPlayer extends CGameObject {
       return ebx;                             // 0x4328e0..0x4328e6: eax = last list result (0)
     }
 
-    // Port of sub_4328e7 — PseudoC-result/sub_4328e7.c; ghidra fcn.004328e7.c (absent); disasm 0x4328e7
+    // Original: sub_4328e7 at 0x4328e7
     // vtable slot +0x114; fastcall (ecx = this), plain ret (0x4329bf). Posts message 0x14/0x1d. List 1: like
     // sub_432800 with a 50% roll (< 0x32) and sound 0x2d. List 0: for every object whose vt+0 returns 0 and that is
     // owned by this player (vt+0x78), a 25% roll (< 0x19) calls its vt+0x74(0).
@@ -1704,7 +1701,7 @@ export class CPlayer extends CGameObject {
       return ebx;                             // 0x4329b9..0x4329bf: eax = last list result (0)
     }
 
-    // Port of sub_432a35 — PseudoC-result/sub_432a35.c; ghidra fcn.00432a35.c (absent); disasm 0x432a35
+    // Original: sub_432a35 at 0x432a35
     // vtable slot +0x118; fastcall (ecx = this), plain ret (0x432a60). +0x120 = now.
     /** Timestamp the start of an FBI raid on this player. */
     startFbiRaid(): any {
@@ -1716,7 +1713,7 @@ export class CPlayer extends CGameObject {
       return eax_2;                           // 0x432a5d..0x432a60: eax kept
     }
 
-    // Port of sub_432a61 — PseudoC-result/sub_432a61.c; ghidra fcn.00432a61.c (absent); disasm 0x432a61
+    // Original: sub_432a61 at 0x432a61
     // vtable slot +0x11c; fastcall (ecx = this), plain ret (0x432a9d). +0xa4[i] = ftol(+0xa4[i] * 0.75), i = 0..4, i != 3.
     /** Reduce cumulative bribe totals by 25% for every body except the senate. */
     cutBribeTotals(): any {
@@ -1738,33 +1735,33 @@ export class CPlayer extends CGameObject {
       return eax;
     }
 
-    // Port of sub_432b50 — PseudoC-result/sub_432b50.c; ghidra fcn.00432b50.c (absent); disasm 0x432b50
-    // vtable slot +0x0 (GetKind). ecx is never read; it is a param only for the uniform virtual call (§7a Q1).
+    // Original: sub_432b50 at 0x432b50
+    // vtable slot +0x0 (GetKind). ecx is never read; it is a param only for the uniform virtual call.
     getKind(): any {
       return 6;                               // 0x432b53: mov eax, 0x6
     }
 
-    // Port of sub_432b60 — PseudoC-result/sub_432b60.c; ghidra fcn.00432b60.c (absent); disasm 0x432b60
+    // Original: sub_432b60 at 0x432b60
     // vtable slot +0x54; fastcall (ecx = this). Returns +0x88.
     isAlive(): any {
       return this.alive;                 // 0x432b64..0x432b6a: [ebp-4] = ecx; mov eax, dword [eax+0x88]
     }
 
-    // Port of sub_432b80 — PseudoC-result/sub_432b80.c; ghidra fcn.00432b80.c (absent); disasm 0x432b80
+    // Original: sub_432b80 at 0x432b80
     // vtable slot +0x60; fastcall (ecx = this). Returns +0x10 (cash).
     /** Return the player's cash (+0x10). */
     getCash(): any {
       return this.cash;                 // 0x432b84..0x432b8a: [ebp-4] = ecx; mov eax, dword [eax+0x10]
     }
 
-    // Port of sub_432ba0 — PseudoC-result/sub_432ba0.c; ghidra fcn.00432ba0.c (absent); disasm 0x432ba0
+    // Original: sub_432ba0 at 0x432ba0
     // vtable slot +0x74; fastcall (ecx = this). Returns the name pointer this+0x20 (char[0x64]).
     /** Return pointer to the player's name string. */
     getName(): any {
       return this.playerName;                 // 0x432ba4..0x432baa: [ebp-4] = ecx; eax = this; add eax, 0x20
     }
 
-    // Port of sub_432bc0 — PseudoC-result/sub_432bc0.c; ghidra fcn.00432bc0.c (absent); disasm 0x432bc0
+    // Original: sub_432bc0 at 0x432bc0
     // vtable slot +0x78; thiscall (ecx = this, s0 = src), ret 4 (0x432bde). strncpy(this+0x20, src, 0x64).
     /** Copy up to 100 chars into the player's name. */
     setName(name: any): any {
@@ -1773,14 +1770,14 @@ export class CPlayer extends CGameObject {
       return eax;                             // 0x432bd8..0x432bde: add esp, 0xc; eax = dst from sub_469170
     }
 
-    // Port of sub_432bf0 — PseudoC-result/sub_432bf0.c; ghidra fcn.00432bf0.c (absent); disasm 0x432bf0
-    // vtable slot +0x7c. ecx is never read; it is a param only for the uniform virtual call (§7a Q1).
+    // Original: sub_432bf0 at 0x432bf0
+    // vtable slot +0x7c. ecx is never read; it is a param only for the uniform virtual call.
     /** Always returns 1. */
     isPlayer(): any {
       return 1;                               // 0x432bf3: mov eax, 0x1
     }
 
-    // Port of sub_432c00 — PseudoC-result/sub_432c00.c; ghidra fcn.00432c00.c (absent); disasm 0x432c00
+    // Original: sub_432c00 at 0x432c00
     // vtable slot +0x88; fastcall (ecx = this). Returns int16 +0xcc (player index).
     /** Return the player's setup index (AI returns index + 1). */
     getPlayerNumber(): any {
@@ -1790,16 +1787,16 @@ export class CPlayer extends CGameObject {
       return this.playerIndex;
     }
 
-    // Port of sub_432c20 — PseudoC-result/sub_432c20.c; ghidra fcn.00432c20.c (absent); disasm 0x432c20
+    // Original: sub_432c20 at 0x432c20
     // vtable slot +0x94; thiscall (ecx = this, s0), ret 4 (0x432c38). Sets int16 +0x12c.
     /** Store the episode-file player id (+0x12c) used to look players up. */
     setEpisodeId(id: any): any {
       const ax = lo16s(id);                 // 0x432c27: mov ax, word [ebp+8]
       this.episodePlayerId = ax;                  // 0x432c2b..0x432c2e: ecx = [ebp-4]; mov word [ecx+0x12c], ax
-      return ax;                              // ax-only result (_abi.json); upper eax bits are the caller's stale eax
+      return ax;                              // ax-only result; upper eax bits are the caller's stale eax
     }
 
-    // Port of sub_432c40 — PseudoC-result/sub_432c40.c; ghidra fcn.00432c40.c (absent); disasm 0x432c40
+    // Original: sub_432c40 at 0x432c40
     // vtable slot +0x98; fastcall (ecx = this). Returns int16 +0x12c.
     /** Return the episode-file player id (+0x12c). */
     getEpisodeId(): any {
@@ -1809,16 +1806,16 @@ export class CPlayer extends CGameObject {
       return this.episodePlayerId;
     }
 
-    // Port of sub_432c60 — PseudoC-result/sub_432c60.c; ghidra fcn.00432c60.c (absent); disasm 0x432c60
+    // Original: sub_432c60 at 0x432c60
     // vtable slot +0x9c; thiscall (ecx = this, s0), ret 4 (0x432c78). Sets int16 +0x1d2.
     /** Set flag (+0x1d2) that enables the bribery allocation panel; cleared when episode gives no HQ. */
     setBribePanelEnabled(enabled: any): any {
       const ax = lo16s(enabled);                 // 0x432c67: mov ax, word [ebp+8]
       this.bribePanelEnabled = ax;                  // 0x432c6b..0x432c6e: ecx = [ebp-4]; mov word [ecx+0x1d2], ax
-      return ax;                              // ax-only result (_abi.json); upper eax bits are the caller's stale eax
+      return ax;                              // ax-only result; upper eax bits are the caller's stale eax
     }
 
-    // Port of sub_432c80 — PseudoC-result/sub_432c80.c; ghidra fcn.00432c80.c (absent); disasm 0x432c80
+    // Original: sub_432c80 at 0x432c80
     // vtable slot +0xa0; fastcall (ecx = this). Returns int16 +0x1d2.
     /** Return flag (+0x1d2) deciding whether the bribery allocation panel is drawn. */
     isBribePanelEnabled(): any {
@@ -1828,7 +1825,7 @@ export class CPlayer extends CGameObject {
       return this.bribePanelEnabled;
     }
 
-    // Port of sub_432ca0 — PseudoC-result/sub_432ca0.c; ghidra fcn.00432ca0.c (absent); disasm 0x432ca0
+    // Original: sub_432ca0 at 0x432ca0
     // vtable slot +0xa4; thiscall (ecx = this, s0 = float* out, s1 = index), ret 8 (0x432cbc). *out = +0xf8[i].
     /** Write the player's market share for a business category to out; return out. */
     getMarketShare(out: any, category: any): any {
@@ -1837,14 +1834,14 @@ export class CPlayer extends CGameObject {
       return out;                            // eax = [ebp+8] (the out pointer) at ret
     }
 
-    // Port of sub_432cc0 — PseudoC-result/sub_432cc0.c; ghidra fcn.00432cc0.c (absent); disasm 0x432cc0
+    // Original: sub_432cc0 at 0x432cc0
     // vtable slot +0xa8; thiscall (ecx = this, s0 = index), ret 4 (0x432cd7). Returns +0xd0[i].
     /** Return the player's income for a business category. */
     getCategoryIncome(category: any): any {
       return this.categoryIncome[category];            // 0x432cca..0x432ccd: mov eax, dword [ecx+4*eax+0xd0]
     }
 
-    // Port of sub_432ce0 — PseudoC-result/sub_432ce0.c; ghidra fcn.00432ce0.c (absent); disasm 0x432ce0
+    // Original: sub_432ce0 at 0x432ce0
     // vtable slot +0xac; thiscall (ecx = this, s0 = float* out, s1 = index), ret 8 (0x432cfc). *out = +0x10c[i].
     /** Write the income multiplier for a business category to out; return out. */
     getCategoryMultiplier(out: any, category: any): any {
@@ -1853,7 +1850,7 @@ export class CPlayer extends CGameObject {
       return out;                            // eax = [ebp+8] (the out pointer) at ret
     }
 
-    // Port of sub_432d00 — PseudoC-result/sub_432d00.c; ghidra fcn.00432d00.c; disasm 0x432d00
+    // Original: sub_432d00 at 0x432d00
     // vtable slot +0xb4; thiscall (ecx = this, s0 = index (word), s1 = float32 value), ret 8 (0x432d1b). +0x90[i] = f.
     /** Set the percentage of income allocated to bribing a body (army/FBI/senate/police). */
     setBribeShare(body: any, percent: any): any {
@@ -1863,7 +1860,7 @@ export class CPlayer extends CGameObject {
       return eax;                             // eax = movsx index at ret (0x432d1b)
     }
 
-    // Port of sub_432d20 — PseudoC-result/sub_432d20.c; ghidra fcn.00432d20.c (absent); disasm 0x432d20
+    // Original: sub_432d20 at 0x432d20
     // vtable slot +0xc0; thiscall (ecx = this, s0 = float* out, s1 = index), ret 8 (0x432d3c). *out = +0xb8[i].
     /** Write the favour points accumulated with a body to out; return out. */
     getFavourPoints(out: any, body: any): any {
@@ -1872,7 +1869,7 @@ export class CPlayer extends CGameObject {
       return out;                            // eax = [ebp+8] (the out pointer) at ret
     }
 
-    // Port of sub_432d40 — PseudoC-result/sub_432d40.c; ghidra fcn.00432d40.c (absent); disasm 0x432d40
+    // Original: sub_432d40 at 0x432d40
     // vtable slot +0xc4; thiscall (ecx = this, s0 = index, s1 = float32 value), ret 8 (0x432d5a). +0xb8[i] = f.
     /** Set the favour points accumulated with a body. */
     setFavourPoints(body: any, points: any): any {
@@ -1881,7 +1878,7 @@ export class CPlayer extends CGameObject {
       return body;                             // eax = s0 at ret (0x432d5a)
     }
 
-    // Port of sub_432d60 — PseudoC-result/sub_432d60.c; ghidra fcn.00432d60.c (absent); disasm 0x432d60
+    // Original: sub_432d60 at 0x432d60
     // vtable slot +0xc8; thiscall (ecx = this, s0 = index, s1 = value), ret 8 (0x432d7a). +0xa4[i] = v.
     /** Set the cumulative money bribed to a body. */
     setBribeTotal(body: any, amount: any): any {
@@ -1889,7 +1886,7 @@ export class CPlayer extends CGameObject {
       return amount;                             // eax = s1 at ret (0x432d7a)
     }
 
-    // Port of sub_432d80 — PseudoC-result/sub_432d80.c; ghidra fcn.00432d80.c (absent); disasm 0x432d80
+    // Original: sub_432d80 at 0x432d80
     // vtable slot +0xe4; fastcall (ecx = this). Returns int16 +0x1d0.
     /** Return the MessSend dialog drop-zone index (0..3) assigned to this player. */
     getMessageGroup(): any {
@@ -1899,16 +1896,16 @@ export class CPlayer extends CGameObject {
       return this.messageGroup;
     }
 
-    // Port of sub_432da0 — PseudoC-result/sub_432da0.c; ghidra fcn.00432da0.c (absent); disasm 0x432da0
+    // Original: sub_432da0 at 0x432da0
     // vtable slot +0xe8; thiscall (ecx = this, s0), ret 4 (0x432db8). Sets int16 +0x1d0.
     /** Set the MessSend dialog drop-zone index (0..3) for this player. */
     setMessageGroup(group: any): any {
       const ax = lo16s(group);                 // 0x432da7: mov ax, word [ebp+8]
       this.messageGroup = ax;                  // 0x432dab..0x432dae: ecx = [ebp-4]; mov word [ecx+0x1d0], ax
-      return ax;                              // ax-only result (_abi.json); upper eax bits are the caller's stale eax
+      return ax;                              // ax-only result; upper eax bits are the caller's stale eax
     }
 
-    // Port of sub_4305a0 — PseudoC-result/sub_4305a0.c; ghidra fcn.004305a0.c; disasm 0x4305a0
+    // Original: sub_4305a0 at 0x4305a0
     // CPlayer ctor: thiscall (this, s0 = cash, s1 = CWorld*, s2 = index (word)), ret 0xc (0x43075f).
     /** Constructor (CPlayer). */
     initPlayer(cash: any, CWorld: any, index: any): any {
@@ -2012,39 +2009,39 @@ export class CPlayer extends CGameObject {
 
 }
 
-// Port of sub_432439 — PseudoC-result/sub_432439.c; disasm 0x432439
+// Original: sub_432439 at 0x432439
 // Not a function: _abi.json "fragment_of": ["sub_4323f0"]; entry 0 of the jump table at 0x48881c
 // (dispatch 0x432432 `jmp dword [4*ebx + 0x48881c]`). Its code is ported inline in sub_4323f0 above.
 export const sub_432439 = unported('sub_432439'); // fragment of sub_4323f0 (jump-table case 0), not an entry point
 
-// Port of sub_432466 — PseudoC-result/sub_432466.c; disasm 0x432466
+// Original: sub_432466 at 0x432466
 // Not a function: _abi.json "fragment_of": ["sub_4323f0"]; entry 1 of the jump table at 0x48881c.
 export const sub_432466 = unported('sub_432466'); // fragment of sub_4323f0 (jump-table case 1), not an entry point
 
-// Port of sub_432493 — PseudoC-result/sub_432493.c; disasm 0x432493
+// Original: sub_432493 at 0x432493
 // Not a function: _abi.json "fragment_of": ["sub_4323f0"]; entry 2 of the jump table at 0x48881c.
 export const sub_432493 = unported('sub_432493'); // fragment of sub_4323f0 (jump-table case 2), not an entry point
 
-// Port of sub_4324c0 — PseudoC-result/sub_4324c0.c; disasm 0x4324c0
+// Original: sub_4324c0 at 0x4324c0
 // Not a function: _abi.json "fragment_of": ["sub_4323f0"]; entry 3 of the jump table at 0x48881c.
 export const sub_4324c0 = unported('sub_4324c0'); // fragment of sub_4323f0 (jump-table case 3), not an entry point
 
-// Port of sub_4324ed — PseudoC-result/sub_4324ed.c; disasm 0x4324ed
+// Original: sub_4324ed at 0x4324ed
 // Not a function: _abi.json "fragment_of": ["sub_4323f0"]; entry 4 of the jump table at 0x48881c.
 export const sub_4324ed = unported('sub_4324ed'); // fragment of sub_4323f0 (jump-table case 4), not an entry point
 
-// Port of sub_43251a — PseudoC-result/sub_43251a.c; disasm 0x43251a
+// Original: sub_43251a at 0x43251a
 // Not a function: _abi.json "fragment_of": ["sub_4323f0"]; entry 5 of the jump table at 0x48881c.
 export const sub_43251a = unported('sub_43251a'); // fragment of sub_4323f0 (jump-table case 5), not an entry point
 
-// Port of sub_432544 — PseudoC-result/sub_432544.c; disasm 0x432544
+// Original: sub_432544 at 0x432544
 // Not a function: _abi.json "fragment_of": ["sub_4323f0"]; entry 6 of the jump table at 0x48881c.
 export const sub_432544 = unported('sub_432544'); // fragment of sub_4323f0 (jump-table case 6), not an entry point
 
-// Port of sub_43256e — PseudoC-result/sub_43256e.c; disasm 0x43256e
+// Original: sub_43256e at 0x43256e
 // Not a function: _abi.json "fragment_of": ["sub_4323f0"]; entry 7 of the jump table at 0x48881c.
 export const sub_43256e = unported('sub_43256e'); // fragment of sub_4323f0 (jump-table case 7), not an entry point
 
-// Port of sub_432598 — PseudoC-result/sub_432598.c; disasm 0x432598
+// Original: sub_432598 at 0x432598
 // Not a function: _abi.json "fragment_of": ["sub_4323f0"]; entry 8 of the jump table at 0x48881c.
 export const sub_432598 = unported('sub_432598');

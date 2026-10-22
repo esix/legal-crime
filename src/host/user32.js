@@ -47,7 +47,7 @@ export function RegisterClassA(wc) {
         hCursor: wc.field_0x18,
         hbrBackground: wc.field_0x1c,
     };
-    H.wndProcVA = wc.field_0x4;                            // dispatch = callAddr(0x4192b0, ...) (§2.2)
+    H.wndProcVA = wc.field_0x4;                            // dispatch = callAddr(0x4192b0, ...)
     // UNVERIFIED: ATOM value; registered class atoms lie in 0xC000..0xFFFF (Win32 RegisterClass). Never read.
     return 0xc000;
 }
@@ -203,14 +203,14 @@ export function PostQuitMessage(nExitCode) {
 
 // SendMessageA — IAT 0x401f84; only sub_468215 (C4681e0.js:97) SendMessageA(mciHwnd, 0x806 MCIWndPlay, 0, 0).
 // Synchronous send: main window → window procedure; child (MCIWnd) → its host procedure owned by the video
-// module (§10 "Start playback of the overlay video; return 0 or an MCI error"). Invalid window → 0.
+// module. Invalid window → 0.
 export function SendMessageA(hWnd, Msg, wParam, lParam) {
     return hostSend(hWnd, Msg, wParam, lParam);
 }
 
 // SetTimer — IAT 0x401fac; sub_419f10 @0x41a316 SetTimer(hwnd, 1, CApp+0xe89c, NULL) (initial 0x7e) and
 // sub_4198a0 (CApp_part1.js:456) after KillTimer. §10: create/replace timer id for hwnd: period ms, next due =
-// now + period; WM_TIMER (wParam = id, lParam = 0) is synthesised by the message retrieval (§3.3). Returns 1.
+// now + period; WM_TIMER (wParam = id, lParam = 0) is synthesised by the message retrieval. Returns 1.
 export function SetTimer(hWnd, nIDEvent, uElapse, lpTimerFunc) {
     if (hWnd !== 0 && hWnd.destroyed) return 0;
     timerSet(hWnd, nIDEvent, uElapse, lpTimerFunc);

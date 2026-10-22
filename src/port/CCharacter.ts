@@ -1,9 +1,8 @@
-// CCharacter (part 1) — vtable 0x485320, base CMobileObject, size 0xfc (docs/specs/structs/Mobiles.md §5).
-// Batch B_42a150. Strict port of: sub_42a150 (ctor), sub_42a438, sub_42a460, sub_42a477, sub_42a535 (with its
+// CCharacter (part 1) — vtable 0x485320, base CMobileObject, size 0xfc.
+// Strict port of: sub_42a150 (ctor), sub_42a438, sub_42a460, sub_42a477, sub_42a535 (with its
 // jump-table fragments sub_42a5ce, sub_42a6de, sub_42a7e7, sub_42a7fb, sub_42a80f, sub_42a823, sub_42a834,
 // sub_42a845, sub_42a859 ported inline), sub_42a884, sub_42a890, sub_42a8c0, sub_42a8e1, sub_42a9d0, sub_42aa68,
 // sub_42aa86.
-// Faithful port; see docs/specs/structs/_conventions.md.
 //
 // Layout used (_layouts.json "CCharacter" + CMobileObject/CMapObject/CGameObject): field_0x8 world (CWorld),
 // field_0xc i32, field_0x14 owner player, field_0x20 u16 (HP; read sites extend per instruction), field_0x28 host,
@@ -17,14 +16,12 @@
 //   0x4845d8 (sub_42a9d0, index = (int16)s0, 4 entries) = [0x42a9e7, 0x42a9fc, 0x42aa11, 0x42aa26]
 //   0x4845f0 (sub_42aa86, index = field_0xa8->vt[0x90](), 5 entries) = [0x42af59, 0x42af70, 0x42afc4, 0x42b014, 0x42b0ed]
 // Float constants (image): 0x48458c = 0.1f (0x3dcccccd), 0x4845e8 = 10000.0f (0x461c4000), 0x4845ec = 5.0f (0x40a00000).
-// ABI: docs/specs/structs/_abi.json (_conventions.md §7a); vtable-slot targets take ecx first (Q1) even if unread.
 //
 // CCharacter (part 2) — vtable 0x485320 (CCadillac 0x48563c shares these slots), base CMobileObject, size 0xfc
-// (docs/specs/structs/Mobiles.md §5). Batch B_42b3c0. Strict port of: sub_42b3c0, sub_42b490, sub_42b500,
+//. Batch B_42b3c0. Strict port of: sub_42b3c0, sub_42b490, sub_42b500,
 // sub_42b6f0, sub_42b750, sub_42b880, sub_42b8a3, sub_42bbb0, sub_42bc00, sub_42bcf7, sub_42bd15, sub_42c0a0,
 // sub_42c0c0 (with its jump-table fragments sub_42c0f2, sub_42c11b, sub_42c144 ported inline), sub_42c172,
 // sub_42c1f6 (with its jump-table fragments sub_42c3be, sub_42c3ec, sub_42c41a, 0x42c445, 0x42c470 ported inline).
-// Faithful port; see docs/specs/structs/_conventions.md.
 //
 // Layout used (_layouts.json "CCharacter" + bases): field_0x8 world (CWorld*), field_0x14 owner player,
 // field_0x20 u16 HP (CMapObject), field_0x28 host, field_0x2c i32 packed pos (lo16 x / hi16 y, G1), field_0x38 i32,
@@ -40,20 +37,18 @@
 //            0x42c144, 0x42c144]
 //   0x48467c (sub_42c1f6, index = (int16)s0, 9 entries) = [0x42c258, 0x42c357, 0x42c445, 0x42c4a4, 0x42c41a,
 //            0x42c3be, 0x42c3ec, 0x42c4a4, 0x42c470]
-// ABI: docs/specs/structs/_abi.json (_conventions.md §7a); vtable-slot targets take ecx first (Q1).
 //
-// CCharacter (part 3) — vtable 0x485320, base CMobileObject, size 0xfc (docs/specs/structs/Mobiles.md §5).
-// Batch B_42c445. Strict port of: sub_42c445, sub_42c470 (jump-table fragments of sub_42c1f6, throwing stubs),
+// CCharacter (part 3) — vtable 0x485320, base CMobileObject, size 0xfc.
+// Strict port of: sub_42c445, sub_42c470 (jump-table fragments of sub_42c1f6, throwing stubs),
 // sub_42c503, sub_42c6c6, sub_42c760, sub_42c868, sub_42c890, sub_42c960, sub_42ca30, sub_42ca90, sub_42cab0,
 // sub_42cad0, sub_42caf0, sub_42cce5, sub_42ced7, sub_42cef8, sub_42d250, sub_42d2c1, sub_42d5e8, sub_42d890.
-// Faithful port; see docs/specs/structs/_conventions.md.
 //
-// Layout used (_layouts.json "CCharacter"): field_0x8 world (CGameObject), field_0x14 owner player,
+// Layout used: field_0x8 world (CGameObject), field_0x14 owner player,
 // field_0xa8 ptr, field_0xb0 i32 unit type, field_0xb4 i32, field_0xb8 ptr, field_0xbc i32, field_0xd0 CPtr
 // {field_0x0}, field_0xd4 i32, field_0xd8 i32, field_0xe0 i32.
 // Unit-type table 0x484030 (stride 0x34, read-only, _globals.md l.1226..1241) is read with ro_*.
 // Command-panel tables 0x4842e4/0x484318/0x48434c/0x484380/0x4843e8/0x48441c/0x484484/0x4844ec (dword per type)
-// and the hotkey chars 0x4842d4..0x4842de are read-only (_globals.md l.1242..1259).
+// and the hotkey chars 0x4842d4..0x4842de are read-only.
 // Jump tables (image dwords, verified against Capone.EXE and _globals.md l.1680..1684):
 //   0x4846a8 (sub_42cef8, index = type, 13) = [42cfdf 42cf5c 42cf95 42cfa9 42cf81 42cfdf 42cfdf 42cfdf 42cf6d 42cfa9
 //            42cfdf 42cfcb 42cfba]
@@ -64,15 +59,13 @@
 //   0x484740 (sub_42cef8, index = type-1, 12) = [42d1b5 42d1f3 42d1a7 42d1d4 42d204 42d23a 42d23a 42d1c3 42d1e5
 //            42d23a 42d226 42d215]
 //   0x484770 (sub_42d890, index = (int16)s0, 9) = [42d8c3 42d8c3 42d8c3 42d8ba 42d8c3 42d8c3 42d8c3 42d8ba 42d8c3]
-// ABI: docs/specs/structs/_abi.json (_conventions.md §7a); vtable-slot targets take ecx first (Q1) even if unread.
 //
 // CCharacter (part 4) — vtable 0x485320 (CCadillac 0x48563c shares most of these slots), base CMobileObject,
-// size 0xfc (docs/specs/structs/Mobiles.md §5).
-// Batch B_42d8d0. Strict port of: sub_42d8d0, sub_42e385, sub_42e420, sub_42e454, sub_42e4c1, sub_42e4f3, sub_42e511,
+// size 0xfc.
+// Strict port of: sub_42d8d0, sub_42e385, sub_42e420, sub_42e454, sub_42e4c1, sub_42e4f3, sub_42e511,
 // sub_42e600, sub_42e610, sub_42e660, sub_42e712 (jump-table fragment of sub_42e660, throwing stub), sub_42e8d0,
 // sub_42eb70, sub_42ec08, sub_42ec88, sub_42ecc2, sub_42ece0, sub_42f9c0, sub_42f9f0, sub_42fa00, sub_42fa20,
 // sub_42fa30, sub_42fa50, sub_42fa60, sub_42fa80.
-// Faithful port; see docs/specs/structs/_conventions.md.
 //
 // Layout used (_layouts.json "CCharacter" + bases): field_0x8 world, field_0x14 owner player, field_0x20 u16 (CMapObject),
 // field_0x28 host (CMobileObject), field_0x2c packed pos {x lo16, y hi16} (G1), field_0x34 i16, field_0x38 i32,
@@ -103,19 +96,16 @@
 //   0x48527c (sub_42e8d0, idx = type, 10) = [42e947 42e98b 42e9cf 42eaea 42ea13 42eaea 42eaea 42eaea 42eb14 42ea65]
 //   0x4852a4 (sub_42eb70, idx = type, 13) = [42eb8d 42ebbf 42ebc9 42eb97 42ebd3 42ebab 42ebfb 42ebe7 42ebb5 42ebdd
 //            42ebfb 42eba1 42ebf1]
-// ABI: docs/specs/structs/_abi.json (_conventions.md §7a); vtable-slot targets take ecx first (Q1) even if unread.
 //
-// CCharacter (part 5) — vtable 0x485320, base CMobileObject, size 0xfc (docs/specs/structs/Mobiles.md §5).
-// Batch B_42faa0. Strict port of the accessor slots: sub_42faa0, sub_42fac0, sub_42fae0, sub_42fb00, sub_42fb20,
+// CCharacter (part 5) — vtable 0x485320, base CMobileObject, size 0xfc.
+// Strict port of the accessor slots: sub_42faa0, sub_42fac0, sub_42fae0, sub_42fb00, sub_42fb20,
 // sub_42fb40, sub_42fb60, sub_42fb80, sub_42fba0, sub_42fbc0, sub_42fbe0, sub_42fc00.
-// Faithful port; see docs/specs/structs/_conventions.md.
 //
-// Layout used (_layouts.json "CCharacter"): field_0xa0 i32, field_0xa4 i32, field_0xb0 i32 (unit type),
+// Layout used: field_0xa0 i32, field_0xa4 i32, field_0xb0 i32 (unit type),
 // field_0xb8 ptr, field_0xbc i32, field_0xc0 i32, field_0xf0 i32, field_0xf8 i16; CMapObject field_0x20 u16 (HP).
 // None of these functions has a ghidra fcn file (ghidra_decompiled/fcn.0042faa0.c .. fcn.0042fc00.c are absent);
 // the disassembly (docs/disasm/capone_text.dis) is the primary evidence.
-// ABI: docs/specs/structs/_abi.json (_conventions.md §7a). All twelve are vtable-slot targets of 0x485320 and
-// 0x48563c (CCadillac), so they take ecx first (Q1).
+// 0x48563c (CCadillac), so they take ecx first.
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_f32, ro_i16, ro_i32, ro_i8, ro_u16, ro_u32 } from "../runtime/image.js";
@@ -134,7 +124,7 @@ import { clearGameHudButton, setGameHudButton } from "./free_433b20.js";
 
 // vtable 0x485320
 export class CCharacter extends CMobileObject {
-    // Port of sub_42a438 — PseudoC-result/sub_42a438.c; ghidra fcn.0042a438.c; disasm 0x42a438
+    // Original: sub_42a438 at 0x42a438
     // vtable slot +0x1b0; thiscall (this), plain ret. Returns 3 if type (field_0xb0) == 3, else 1.
     /** Returns default order mode: 3 for unit type 3, else 1. */
     getDefaultOrderMode(): any {
@@ -146,7 +136,7 @@ export class CCharacter extends CMobileObject {
       return eax;                           // 0x42a456..0x42a459: ret
     }
 
-    // Port of sub_42a460 — PseudoC-result/sub_42a460.c; ghidra fcn.0042a460.c (absent); disasm 0x42a460
+    // Original: sub_42a460 at 0x42a460
     // vtable slot +0x17c; thiscall (this), plain ret. Returns (uint16)field_0x20 * 6.
     /** Returns current HP (+0x20, unsigned) multiplied by six. */
     getHealthScore(): any {
@@ -154,7 +144,7 @@ export class CCharacter extends CMobileObject {
       return (eax + 2 * eax) * 2;           // 0x42a46e..0x42a471: lea eax,[eax+2*eax]; add eax, eax (<= 0x5fffa, no wrap)
     }
 
-    // Port of sub_42a477 — PseudoC-result/sub_42a477.c; ghidra fcn.0042a477.c (absent); disasm 0x42a477
+    // Original: sub_42a477 at 0x42a477
     // vtable slot +0x24; thiscall (this), plain ret (0x42a534).
     onAddedToWorld(): any {
       const var_14 = new CPtr();  // [ebp-0x14] stack CPtr (decision X2 / X3)
@@ -194,7 +184,7 @@ export class CCharacter extends CMobileObject {
       return eax;                           // 0x42a530..0x42a534: ret (eax = last call result)
     }
 
-    // Port of sub_42a535 — PseudoC-result/sub_42a535.c (unresolved jump); ghidra fcn.0042a535.c (absent);
+    // Original: sub_42a535
     // disasm 0x42a535..0x42a883. vtable slot +0x2c (timer/event handler); thiscall (this, s0 = event id read as word),
     // ret 4. Always returns 1 (0x42a781). The jump-table fragments sub_42a5ce, sub_42a6de, sub_42a7e7, sub_42a7fb,
     // sub_42a80f, sub_42a823, sub_42a834, sub_42a845, sub_42a859 (and 0x42a556, 0x42a5bf, 0x42a5d9, 0x42a616, 0x42a69d,
@@ -415,7 +405,7 @@ export class CCharacter extends CMobileObject {
 
     // fragment of sub_42a535 (jump-table 0x4845a8 case 11), not an entry point
 
-    // Port of sub_42a884 — PseudoC-result/sub_42a884.c; ghidra fcn.0042a884.c (absent); disasm 0x42a884
+    // Original: sub_42a884 at 0x42a884
     // vtable slot +0x184; empty body, ret 4. ecx (unread) per Q1; s0 unread.
     /** Empty stub; ignores its argument. */
     handleUnusedEvent(arg: any): any {
@@ -423,7 +413,7 @@ export class CCharacter extends CMobileObject {
       return; // eax not set: original returns caller's stale eax
     }
 
-    // Port of sub_42a890 — PseudoC-result/sub_42a890.c; ghidra fcn.0042a890.c (absent); disasm 0x42a890
+    // Original: sub_42a890 at 0x42a890
     // vtable slot +0x9c (assign order target); thiscall (this, s0 = object), ret 4. Returns s0 (eax = [ebp+8]).
     setCurrentCommand(command: any): any {
       this.currentCommand = command;                 // 0x42a898: mov [edx+0xa8], eax
@@ -434,7 +424,7 @@ export class CCharacter extends CMobileObject {
       return command;                           // 0x42a8bb..0x42a8bc: ret 4
     }
 
-    // Port of sub_42a8c0 — PseudoC-result/sub_42a8c0.c; ghidra fcn.0042a8c0.c (absent); disasm 0x42a8c0
+    // Original: sub_42a8c0 at 0x42a8c0
     // vtable slot +0x28; thiscall (this), plain ret.
     onRemovedFromWorld(): any {
       CGameObject.prototype.onRemovedFromWorld.call(this);                      // 0x42a8c6..0x42a8c8: ecx = ebx; call sub_414f55
@@ -445,7 +435,7 @@ export class CCharacter extends CMobileObject {
       return eax;                           // 0x42a8de..0x42a8e0: ret
     }
 
-    // Port of sub_42a8e1 — PseudoC-result/sub_42a8e1.c; ghidra fcn.0042a8e1.c (absent); disasm 0x42a8e1
+    // Original: sub_42a8e1 at 0x42a8e1
     // vtable slot +0x164; thiscall (this, s0 = target object), ret 4 (0x42a9c8).
     /** If target in range, schedules a CCommand_Id23 attack (mode 3) order on it. */
     issueAttackOrder(target: any): any {
@@ -491,7 +481,7 @@ export class CCharacter extends CMobileObject {
       return this.world.scheduleEvent(var_c, 1, s2_1); // 0x42a9c2..0x42a9c8: ret 4 (eax = sub_43af10 result)
     }
 
-    // Port of sub_42a9d0 — PseudoC-result/sub_42a9d0.c; ghidra fcn.0042a9d0.c (absent); disasm 0x42a9d0
+    // Original: sub_42a9d0 at 0x42a9d0
     // vtable slot +0x140 (move one step); thiscall (this, s0 = direction read as word, s1), ret 8 (0x42aa65).
     stepInDirection(direction: any, unused: any): any {
       const ebx = lo16s(direction);              // 0x42a9d7: movsx ebx, word [ebp+8]
@@ -526,7 +516,7 @@ export class CCharacter extends CMobileObject {
       return this.getStepDuration();        // 0x42aa62..0x42aa65: ret 8 (eax = vt+0x198 result)
     }
 
-    // Port of sub_42aa68 — PseudoC-result/sub_42aa68.c; ghidra fcn.0042aa68.c (absent); disasm 0x42aa68
+    // Original: sub_42aa68 at 0x42aa68
     // vtable slot +0x198; thiscall (this), plain ret. Returns the 16-bit unit-type value word[type*0x34 + 0x484048].
     /** Returns per-type movement step delay (word 0x484048 + type*0x34). */
     getStepDuration(): any {
@@ -536,7 +526,7 @@ export class CCharacter extends CMobileObject {
       return ((eax & 0xffff0000) | ro_u16((eax + 0x484048) | 0)) | 0;
     }
 
-    // Port of sub_42aa86 — PseudoC-result/sub_42aa86.c; ghidra fcn.0042aa86.c (absent); disasm 0x42aa86..0x42b3bd
+    // Original: sub_42aa86 at 0x42aa86..0x42b3bd
     // vtable slot +0x5c (per-tick vision / target scan); thiscall (this), plain ret. Returns eax of the exit path.
     scanSurroundings(): any {
       let var_8c: any = 0;                       // 0x42aa94..0x42aa96: xor ecx, ecx; mov [ebp-0x8c], ecx (best target, non-0x11c)
@@ -1058,7 +1048,7 @@ export class CCharacter extends CMobileObject {
       return eax_15c;                       // 0x42b2f4..0x42b2fa: ret (eax = vt+0x15c result)
     }
 
-    // Port of sub_42b3c0 — PseudoC-result/sub_42b3c0.c; ghidra fcn.0042b3c0.c; disasm 0x42b3c0
+    // Original: sub_42b3c0 at 0x42b3c0
     // vtable slot +0x19c; thiscall (this, s0 unread), ret 4. Returns 1/0 (timer check on field_0xd0 / field_0xd4).
     /** 1 unless disguised (killer: unless fired recently); observer is unused. */
     isVisibleTo(observer: any): any {
@@ -1107,7 +1097,7 @@ export class CCharacter extends CMobileObject {
       return 0;                               // 0x42b487: xor eax, eax; ret 4
     }
 
-    // Port of sub_42b490 — PseudoC-result/sub_42b490.c; ghidra fcn.0042b490.c; disasm 0x42b490
+    // Original: sub_42b490 at 0x42b490
     // vtable slot +0x160; thiscall (this, s0 = map object), ret 4. Iterates s0's object list (s0->vt[0x88]) and
     // returns 0 if any other object o (o != this) has o->vt[0xa0]() == 0 and o->vt[0x54]() != 0, else 1.
     /** Returns 1 unless another live idle unit (no current command) stands in the cell. */
@@ -1136,7 +1126,7 @@ export class CCharacter extends CMobileObject {
       return edi;                             // 0x42b4f7: jmp 0x42b4bc; mov eax, edi; ret 4
     }
 
-    // Port of sub_42b500 — PseudoC-result/sub_42b500.c; ghidra fcn.0042b500.c; disasm 0x42b500
+    // Original: sub_42b500 at 0x42b500
     // vtable slot +0x15c; fastcall (this), plain ret. If idle (field_0xa8 == 0) and standing in a host that is not a
     // car and is blocked (vt[0x160](host) == 0), tries the 4 neighbouring cells starting at a random direction and
     // calls this->vt[0x140](dir, 0) for the first suitable one. Returns the last eax (see the per-path comments).
@@ -1250,7 +1240,7 @@ export class CCharacter extends CMobileObject {
       return this.stepInDirection(ebx, 0);   // 0x42b6d2..0x42b6d8: ret (eax = its result)
     }
 
-    // Port of sub_42b6f0 — PseudoC-result/sub_42b6f0.c; ghidra fcn.0042b6f0.c; disasm 0x42b6f0
+    // Original: sub_42b6f0 at 0x42b6f0
     // vtable slot +0x168; thiscall (this, s0 = map object), ret 4. Returns 1 if any object o != this in s0's object
     // list has o->vt[0x11c]() != 0, else 0.
     /** Returns 1 if another object in the cell is in combat (vt11c). */
@@ -1275,7 +1265,7 @@ export class CCharacter extends CMobileObject {
       return 0;                               // 0x42b74c: jmp 0x42b715; xor eax, eax; ret 4
     }
 
-    // Port of sub_42b750 — PseudoC-result/sub_42b750.c; ghidra fcn.0042b750.c; disasm 0x42b750
+    // Original: sub_42b750 at 0x42b750
     // vtable slot +0x118 (can see / reach target); thiscall (this, s0 = target), ret 4. Returns 1 if the target lies
     // inside the vision buffer (field_0xe4, centred on field_0xe8/field_0xea, radius field_0xec), is within range
     // (float32 at 0x484044 + type*0x34) and target->vt[0x54]() != 0; else 0.
@@ -1320,7 +1310,7 @@ export class CCharacter extends CMobileObject {
       // UNVERIFIED: original reads past the end of the vision buffer field_0xe4 here. The bound checks use R = vt[0x1ac]()
       // (sub_42e420, max radius; the ctor sizes the buffer (2R+1)^2 at 0x42a336..0x42a356) and accept var_8/var_6 up to
       // 2R+1 inclusive (jl), while the row stride uses r = field_0xec (vt[0xe8] radius cached at 0x42ab96, r <= R), so idx
-      // can reach (2r+2)(2R+1), past the buffer when r = R. Ported literally (§7b): the JS read yields undefined (nonzero).
+      // can reach (2r+2)(2R+1), past the buffer when r = R. Ported literally: the JS read yields undefined (nonzero).
       const idx = (Math.imul((2 * this.visionMaskRadius + 1) | 0, var_6) + var_8) | 0;
       if (this.visionMask[idx] === 0) {
         return 0;
@@ -1344,7 +1334,7 @@ export class CCharacter extends CMobileObject {
       return 1;                               // 0x42b863: mov eax, 1; ret 4
     }
 
-    // Port of sub_42b880 — PseudoC-result/sub_42b880.c; ghidra fcn.0042b880.c; disasm 0x42b880
+    // Original: sub_42b880 at 0x42b880
     // vtable slot +0x180; thiscall (this, s0, s1), ret 8. Forwards to owner->vt[0x80](this, s0, s1) if there is an
     // owner; returns its eax, or 0 (the owner value) when field_0x14 is NULL.
     /** Forwards (this, a, b) to the owning player's slot +0x80 if owned. */
@@ -1359,7 +1349,7 @@ export class CCharacter extends CMobileObject {
       return eax;                             // 0x42b89e..0x42b8a0: ret 8 (eax = 0)
     }
 
-    // Port of sub_42b8a3 — PseudoC-result/sub_42b8a3.c; ghidra fcn.0042b8a3.c; disasm 0x42b8a3
+    // Original: sub_42b8a3 at 0x42b8a3
     // vtable slot +0xfc (death); thiscall (this, s0 = killer or 0), ret 4. Plays the death sound, transfers the bounty
     // (field_0xa4) to the killer's owner with a message, schedules removal (world event 6) and detaches from the host.
     onDestroyed(killer: any): any {
@@ -1502,7 +1492,7 @@ export class CCharacter extends CMobileObject {
       return eax;                             // 0x42bac1..0x42bac7: ret 4 (eax = 5 or the vt[0x12c] result)
     }
 
-    // Port of sub_42bbb0 — PseudoC-result/sub_42bbb0.c; ghidra fcn.0042bbb0.c; disasm 0x42bbb0
+    // Original: sub_42bbb0 at 0x42bbb0
     // vtable slot +0x1b4; fastcall (this), plain ret. f = float32 [0x484030 + type*0x34]:
     // returns 1 if !(1.0 > f) (ordered), else (uint16-truncated) 1.0 / f via sub_469eda.
     /** Ticks between shots: 1 if fire rate >= 1, else 1/fireRate. */
@@ -1520,7 +1510,7 @@ export class CCharacter extends CMobileObject {
       return crtFtoUint16(st_q);                // 0x42bbf1: call sub_469eda; 0x42bbf6..0x42bbf9: ret (eax = its result)
     }
 
-    // Port of sub_42bc00 — PseudoC-result/sub_42bc00.c; ghidra fcn.0042bc00.c; disasm 0x42bc00
+    // Original: sub_42bc00 at 0x42bc00
     // vtable slot +0xec (take damage); thiscall (this, s0, s1), ret 8. Calls the CMapObject handler sub_438710, resets
     // the hit counters, plays a "hurt" voice for the local player's type-7 unit when HP crosses half of vt[0xf8](),
     // and stores the current world time in field_0xcc. Returns sub_420a90's eax.
@@ -1564,7 +1554,7 @@ export class CCharacter extends CMobileObject {
       return this.lastHitTime.setValueAndCopyTo(var_4, s1_t);   // 0x42bcef..0x42bcf4: ret 8 (eax = its result)
     }
 
-    // Port of sub_42bcf7 — PseudoC-result/sub_42bcf7.c; ghidra fcn.0042bcf7.c; disasm 0x42bcf7
+    // Original: sub_42bcf7 at 0x42bcf7
     // vtable slot +0x1b8; fastcall (this), plain ret. Returns word [0x48405e + type*0x34] in ax; the upper 16 bits of
     // eax are those of type*0x34 (0x42bd07 imul; 0x42bd0a writes only ax).
     /** Returns per-type game-time delay between shots (word 0x48405e). */
@@ -1574,7 +1564,7 @@ export class CCharacter extends CMobileObject {
       return setLo16(eax, ro_u16(0x48405e + eax));
     }
 
-    // Port of sub_42bd15 — PseudoC-result/sub_42bd15.c; ghidra fcn.0042bd15.c; disasm 0x42bd15
+    // Original: sub_42bd15 at 0x42bd15
     // vtable slot +0x104 (attack target); thiscall (this, s0 = target), ret 4. Counts attack ticks (field_0xc8,
     // field_0xca), fires via sub_438873 when the reload time has passed, then faces the target (field_0xbc = 5..8).
     // _abi.json: the ebp "read" at 0x42bf98 is the high word of the local [ebp-4] plus saved-ebp bytes (dword read of
@@ -1742,7 +1732,7 @@ export class CCharacter extends CMobileObject {
       return eax;                             // 0x42c02d..0x42c033: ret 4
     }
 
-    // Port of sub_42c0a0 — PseudoC-result/sub_42c0a0.c; ghidra fcn.0042c0a0.c; disasm 0x42c0a0
+    // Original: sub_42c0a0 at 0x42c0a0
     // vtable slot +0x188; fastcall (this), plain ret. Returns sub_43ab50(world, this).
     /** Removes this unit from the world object table and scheduler. */
     removeFromWorld(): any {
@@ -1750,7 +1740,7 @@ export class CCharacter extends CMobileObject {
       return this.world.unregisterObject(this);
     }
 
-    // Port of sub_42c0c0 — PseudoC-result/sub_42c0c0.c; ghidra fcn.0042c0c0.c (absent); disasm 0x42c0c0..0x42c16f
+    // Original: sub_42c0c0 at 0x42c0c0..0x42c16f
     // vtable slot +0xbc (command request); thiscall (this, s0 = command id, read as word), ret 4. The jump-table
     // fragments sub_42c0f2, sub_42c11b, sub_42c144 are its case bodies and are ported inline here.
     // `push edi` (0x42c0cc, 0x42c102, 0x42c12b, 0x42c154) pushes edi whose low word is [ebp+8] (0x42c0c8: mov di,
@@ -1789,7 +1779,7 @@ export class CCharacter extends CMobileObject {
 
     // fragment of sub_42c0c0 (jump-table cases 11/12), not an entry point
 
-    // Port of sub_42c172 — PseudoC-result/sub_42c172.c; ghidra fcn.0042c172.c; disasm 0x42c172
+    // Original: sub_42c172 at 0x42c172
     // vtable slot +0x190; thiscall (this, s0 = packed cell position), ret 4. Returns 1 if the cell is a hostile
     // building (vt[0x158]() is 4 or 3 and owned by another player) or holds a car (kind 5) of another player; else 0.
     /** 1 if the cell holds a hostile-owned building (class 3/4) or enemy car. */
@@ -1825,7 +1815,7 @@ export class CCharacter extends CMobileObject {
       return 1;                               // 0x42c1e1: mov eax, 1; ret 4
     }
 
-    // Port of sub_42c1f6 — PseudoC-result/sub_42c1f6.c; ghidra fcn.0042c1f6.c (absent); disasm 0x42c1f6..0x42c501
+    // Original: sub_42c1f6 at 0x42c1f6..0x42c501
     // vtable slot +0xc0 (command on a target cell); thiscall (this, s0 = command id, read as word, s1 = packed cell
     // position), ret 8. The jump-table fragments sub_42c3be, sub_42c3ec, sub_42c41a (and 0x42c258, 0x42c357, 0x42c445,
     // 0x42c470, 0x42c4ad, 0x42c4d8) are its case bodies and are ported inline here.
@@ -1963,7 +1953,7 @@ export class CCharacter extends CMobileObject {
 
     // fragment of sub_42c1f6 (jump-table case), not an entry point
 
-    // Port of sub_42c503 — PseudoC-result/sub_42c503.c; ghidra fcn.0042c503.c; disasm 0x42c503
+    // Original: sub_42c503 at 0x42c503
     // vtable slot +0x98 (notification); thiscall (this, s0 = event id read as word, s1 = object), ret 8 (0x42c5f2).
     handleNotification(eventCode: any, sender: any): any {
       const var_100 = new Int8Array(0x100);   // [ebp-0x100] stack char[0x100]
@@ -2061,7 +2051,7 @@ export class CCharacter extends CMobileObject {
       return esi.spendMoney(0x30d40);
     }
 
-    // Port of sub_42c6c6 — PseudoC-result/sub_42c6c6.c; ghidra fcn.0042c6c6.c; disasm 0x42c6c6
+    // Original: sub_42c6c6 at 0x42c6c6
     // vtable slot +0xc4 (hotkey); thiscall (this, s0 = key char, s1..s3 unread), ret 0x10 (0x42c758). Returns 1.
     handleHotkey(keyChar: any, unused1: any, unused2: any, unused3: any): any {
       if (keyChar === 0x47 || keyChar === 0x67) {     // 0x42c6cf..0x42c6d7: 'G' / 'g' -> 0x42c70d
@@ -2080,7 +2070,7 @@ export class CCharacter extends CMobileObject {
       return 1;                               // 0x42c751: mov eax, 1
     }
 
-    // Port of sub_42c760 — PseudoC-result/sub_42c760.c; ghidra fcn.0042c760.c (absent); disasm 0x42c760
+    // Original: sub_42c760 at 0x42c760
     // vtable slot +0xc8 (order on a clicked object); thiscall (this, s0 = target object, s1 = flag), ret 8.
     issueOrderOnTarget(target: any, modifier: any): any {
       // 0x42c76a..0x42c777: ecx = ebx; call [vt+0x18c]; cmp eax, 0xb; jne 0x42c793
@@ -2127,7 +2117,7 @@ export class CCharacter extends CMobileObject {
       return this.issueCommandAtCell(0x2, pos5);       // 0x42c856..0x42c85c: push 2; ecx = ebx; call [vt+0xc0]; ret 8
     }
 
-    // Port of sub_42c868 — PseudoC-result/sub_42c868.c; ghidra fcn.0042c868.c; disasm 0x42c868
+    // Original: sub_42c868 at 0x42c868
     // vtable slot +0x108; thiscall (this), plain ret. Returns (u16) chop(float32 [0x484030 + type*0x34]).
     getShotsPerAttack(): any {
       const eax = Math.imul(this.unitType, 0x34);  // 0x42c86f..0x42c878: mov eax, [eax+0xb0]; imul eax, eax, 0x34
@@ -2135,7 +2125,7 @@ export class CCharacter extends CMobileObject {
       return crtFtoUint16(fromDouble(ro_f32(0x484030 + eax)));
     }
 
-    // Port of sub_42c890 — PseudoC-result/sub_42c890.c; ghidra fcn.0042c890.c; disasm 0x42c890
+    // Original: sub_42c890 at 0x42c890
     // vtable slot +0x10c; thiscall (this, s0 = other object), ret 4 (0x42c92a / 0x42c942 / 0x42c95a).
     getMinDamage(target: any): any {
       const var_4 = new CPtr();     // [ebp-0x4] stack CPtr (decision X2 / X3)
@@ -2168,7 +2158,7 @@ export class CCharacter extends CMobileObject {
       return (eax_2 & 0xffff0000) | ro_u16(0x484038 + eax_2);     // _globals.md l.1229
     }
 
-    // Port of sub_42c960 — PseudoC-result/sub_42c960.c; ghidra fcn.0042c960.c; disasm 0x42c960
+    // Original: sub_42c960 at 0x42c960
     // vtable slot +0x110; thiscall (this, s0 = other object), ret 4 (0x42c9fa / 0x42ca12 / 0x42ca2a).
     getMaxDamage(target: any): any {
       const var_4 = new CPtr();     // [ebp-0x4] stack CPtr (decision X2 / X3)
@@ -2201,14 +2191,14 @@ export class CCharacter extends CMobileObject {
       return (eax_2 & 0xffff0000) | ro_u16(0x48403a + eax_2);     // _globals.md l.1230
     }
 
-    // Port of sub_42ca30 — PseudoC-result/sub_42ca30.c; ghidra fcn.0042ca30.c; disasm 0x42ca30
+    // Original: sub_42ca30 at 0x42ca30
     // vtable slot +0x114; thiscall (this, s0 unread), ret 4 (0x42ca73 / 0x42ca8a).
     getHitChance(distance: any): any {
       const host = this.getHostObject();    // 0x42ca39..0x42ca3d: ecx = ebx; call [vt+0x12c]
       // 0x42ca43..0x42ca4c: ecx = eax; call [vt]; cmp eax, 5; jne 0x42ca76
       if (host.getKind() === 0x5) {
         const eax = Math.imul(this.unitType, 0x34);   // 0x42ca4e..0x42ca54: mov eax, [ebx+0xb0]; imul eax, eax, 0x34
-        const v = ro_i16(0x48403c + eax);     // 0x42ca57: movsx eax, word [eax+0x48403c] (_globals.md l.1231)
+        const v = ro_i16(0x48403c + eax);     // 0x42ca57: movsx eax, word [eax+0x48403c]
         // 0x42ca5e..0x42ca61: mov [ebp-8], eax; fild dword [ebp-8]
         // 0x42ca64: fmul dword [0x4846a4] (float32 0.2, _globals.md l.1269); 0x42ca6a: call sub_469eda
         return crtFtoUint16(mul(fromInt32(v), fromDouble(ro_f32(0x4846a4))));
@@ -2218,30 +2208,30 @@ export class CCharacter extends CMobileObject {
       return (eax_1 & 0xffff0000) | ro_u16(0x48403c + eax_1);
     }
 
-    // Port of sub_42ca90 — PseudoC-result/sub_42ca90.c; ghidra fcn.0042ca90.c; disasm 0x42ca90
+    // Original: sub_42ca90 at 0x42ca90
     // vtable slot +0xf8; thiscall (this), plain ret. Returns movsx word [0x48403e + type*0x34] (max HP).
     getMaxHitPoints(): any {
       const eax = Math.imul(this.unitType, 0x34);  // 0x42ca97..0x42caa0: mov eax, [eax+0xb0]; imul eax, eax, 0x34
-      return ro_i16(0x48403e + eax);          // 0x42caa3: movsx eax, word [eax+0x48403e] (_globals.md l.1232)
+      return ro_i16(0x48403e + eax);          // 0x42caa3: movsx eax, word [eax+0x48403e]
     }
 
-    // Port of sub_42cab0 — PseudoC-result/sub_42cab0.c; ghidra fcn.0042cab0.c; disasm 0x42cab0
+    // Original: sub_42cab0 at 0x42cab0
     // vtable slot +0x120; thiscall (this), plain ret.
     getAttackRadius(): any {
       const eax = Math.imul(this.unitType, 0x34);  // 0x42cab7..0x42cac0: mov eax, [eax+0xb0]; imul eax, eax, 0x34
-      // 0x42cac3: mov ax, word [eax+0x484056] (_globals.md l.1236); upper 16 bits of eax keep the imul result
+      // 0x42cac3: mov ax, word [eax+0x484056]; upper 16 bits of eax keep the imul result
       return (eax & 0xffff0000) | ro_u16(0x484056 + eax);
     }
 
-    // Port of sub_42cad0 — PseudoC-result/sub_42cad0.c; ghidra fcn.0042cad0.c; disasm 0x42cad0
+    // Original: sub_42cad0 at 0x42cad0
     // vtable slot +0x124; thiscall (this), plain ret.
     getScatterChance(): any {
       const eax = Math.imul(this.unitType, 0x34);  // 0x42cad7..0x42cae0: mov eax, [eax+0xb0]; imul eax, eax, 0x34
-      // 0x42cae3: mov ax, word [eax+0x484058] (_globals.md l.1237); upper 16 bits of eax keep the imul result
+      // 0x42cae3: mov ax, word [eax+0x484058]; upper 16 bits of eax keep the imul result
       return (eax & 0xffff0000) | ro_u16(0x484058 + eax);
     }
 
-    // Port of sub_42caf0 — PseudoC-result/sub_42caf0.c; ghidra fcn.0042caf0.c; disasm 0x42caf0
+    // Original: sub_42caf0 at 0x42caf0
     // vtable slot +0x1c0 (command available?); thiscall (this, s0 = command id read as word), ret 4. Returns 0/1.
     /** Returns 1 if the given command id may be executed by this unit now. */
     canExecuteCommand(commandId: any): any {
@@ -2298,7 +2288,7 @@ export class CCharacter extends CMobileObject {
       return 1;                               // 0x42ccd8: mov eax, 1
     }
 
-    // Port of sub_42cce5 — PseudoC-result/sub_42cce5.c; ghidra fcn.0042cce5.c; disasm 0x42cce5
+    // Original: sub_42cce5 at 0x42cce5
     // vtable slot +0x1c4 (command enabled?); thiscall (this, s0 = command id read as word), ret 4. Returns 0/1.
     /** Returns 1 if the command panel shows the button for this command id. */
     hasCommandButton(commandId: any): any {
@@ -2359,7 +2349,7 @@ export class CCharacter extends CMobileObject {
       return 1;                               // 0x42ceca: mov eax, 1
     }
 
-    // Port of sub_42ced7 — PseudoC-result/sub_42ced7.c; ghidra fcn.0042ced7.c; disasm 0x42ced7
+    // Original: sub_42ced7 at 0x42ced7
     // vtable slot +0x1e4; thiscall (this), plain ret. Returns field_0xd8 == 2000000 (sentinel, Mobiles.md §5 0xd8).
     /** Returns 1 if the exposure time is the 2000000 informant sentinel. */
     isInformant(): any {
@@ -2368,7 +2358,7 @@ export class CCharacter extends CMobileObject {
       return 0;
     }
 
-    // Port of sub_42cef8 — PseudoC-result/sub_42cef8.c; ghidra fcn.0042cef8.c; disasm 0x42cef8..0x42d24d
+    // Original: sub_42cef8 at 0x42cef8..0x42d24d
     // vtable slot +0xd0 (selection / order acknowledgement sound); thiscall (this, s0 = event read as word), ret 4.
     // Jump tables 0x4846a8, 0x4846dc, 0x48470c, 0x484740 are dispatched on the target read from the image (§ header).
     playEventSound(eventId: any): any {
@@ -2464,7 +2454,7 @@ export class CCharacter extends CMobileObject {
       return super.playEventSound(eventId);
     }
 
-    // Port of sub_42d250 — PseudoC-result/sub_42d250.c; ghidra fcn.0042d250.c; disasm 0x42d250
+    // Original: sub_42d250 at 0x42d250
     // vtable slot +0x144; thiscall (this, s0 = object, s1 = flag), ret 8. Returns 0 / 1 / 2.
     classifyMoveTarget(cell: any, checkEnterable: any): any {
       const eax = this.orderTarget;             // 0x42d256: mov eax, [ebx+0xb8]
@@ -2483,9 +2473,9 @@ export class CCharacter extends CMobileObject {
       return 0;                               // 0x42d2b0: xor eax, eax
     }
 
-    // Port of sub_42d2c1 — PseudoC-result/sub_42d2c1.c; ghidra fcn.0042d2c1.c; disasm 0x42d2c1..0x42d5e3
+    // Original: sub_42d2c1 at 0x42d2c1..0x42d5e3
     // vtable slot +0x10 (command panel + portrait); thiscall (this, s0 = panel object, s1 = alt flag), ret 8.
-    // sub_437760 / sub_4383b0 do not read ecx (_abi.json); the original loads ecx = s0 before each call.
+    // sub_437760 / sub_4383b0 do not read ecx; the original loads ecx = s0 before each call.
     drawInfoPanel(surface: any, shiftHeld: any): any {
       // Dword tables indexed [4*ecx + table] with ecx = [ebx+0xb0] (read-only, _globals.md l.1251..1259).
       // 0x42d2cb..0x42d2d6: ecx = [ebx+8]; call sub_43c184; cmp eax, [ebx+0x14]; jne 0x42d3b0
@@ -2580,9 +2570,9 @@ export class CCharacter extends CMobileObject {
       return surface.drawSprite(lo16s(eax_1), 0x113, 0x1e8, -1);
     }
 
-    // Port of sub_42d5e8 — PseudoC-result/sub_42d5e8.c; ghidra fcn.0042d5e8.c; disasm 0x42d5e8..0x42d886
+    // Original: sub_42d5e8 at 0x42d5e8..0x42d886
     // vtable slot +0xb0 (command panel); thiscall (this, s0 = panel object, s1 = alt flag), ret 8; returns none.
-    // sub_437760 / sub_4383b0 do not read ecx (_abi.json); the original loads ecx = s0 before each call.
+    // sub_437760 / sub_4383b0 do not read ecx; the original loads ecx = s0 before each call.
     drawGroupPanel(surface: any, shiftHeld: any): any {
       // 0x42d5ef: mov esi, [ebp+8] (s0 is only loaded into ecx for sub_437760 / sub_4383b0, which do not read it)
       // Dword tables indexed [4*ecx + table] with ecx = [ebx+0xb0] (read-only, _globals.md l.1251..1259).
@@ -2660,7 +2650,7 @@ export class CCharacter extends CMobileObject {
       return;
     }
 
-    // Port of sub_42d890 — PseudoC-result/sub_42d890.c; ghidra fcn.0042d890.c; disasm 0x42d890
+    // Original: sub_42d890 at 0x42d890
     // vtable slot +0xac; thiscall (this, s0 = command id), ret 4. Returns 0/1.
     isCommandEnabled(commandId: any): any {
       // 0x42d898..0x42d8a8: push dword [ebp+8]; call [vt+0x1c0]; test eax, eax; je 0x42d8ba
@@ -2675,7 +2665,7 @@ export class CCharacter extends CMobileObject {
       }
     }
 
-    // Port of sub_42d8d0 — PseudoC-result/sub_42d8d0.c; ghidra fcn.0042d8d0.c (absent); disasm 0x42d8d0..0x42e380
+    // Original: sub_42d8d0 at 0x42d8d0..0x42e380
     // vtable slot +0x68 (sprite index for the current state); thiscall (this), plain `ret`, caller cleanup.
     // The original is a web of jump tables and shared tails; it is mirrored as a block dispatcher: `L` holds the address
     // of the next basic block (jump-table targets are read from the image with ro_u32), each `case` is one block.
@@ -3286,7 +3276,7 @@ export class CCharacter extends CMobileObject {
       }
     }
 
-    // Port of sub_42e385 — PseudoC-result/sub_42e385.c; ghidra fcn.0042e385.c (absent); disasm 0x42e385
+    // Original: sub_42e385 at 0x42e385
     // vtable slot +0xe8 (vision radius); thiscall (this in edx after 0x42e38b), plain `ret`.
     getVisionRadius(): any {
       let eax: any = this.actionState;               // 0x42e38d: mov eax, [edx+0xbc]
@@ -3316,7 +3306,7 @@ export class CCharacter extends CMobileObject {
       return 0x1;                             // 0x42e414: mov eax, 1
     }
 
-    // Port of sub_42e420 — PseudoC-result/sub_42e420.c; ghidra fcn.0042e420.c; disasm 0x42e420
+    // Original: sub_42e420 at 0x42e420
     // vtable slot +0x1ac (max of the two radii); thiscall (this in edx after 0x42e423), plain `ret`.
     // _abi.json caller_use: ax (both direct callers in sub_42a150 cwde the result).
     /** Returns the larger of the two per-type vision radii (0x48405a/0x48405c). */
@@ -3334,7 +3324,7 @@ export class CCharacter extends CMobileObject {
       return ((eax & 0xffff0000) | ro_u16(0x48405a + eax)) | 0;
     }
 
-    // Port of sub_42e454 — PseudoC-result/sub_42e454.c; ghidra fcn.0042e454.c; disasm 0x42e454
+    // Original: sub_42e454 at 0x42e454
     // vtable slot +0x11c; thiscall (this), plain `ret`. 1 if state is 5..8 or the last hit (+0xcc) is at least
     // sub_416790() ticks old, else 0.
     isUnderAttack(): any {
@@ -3360,7 +3350,7 @@ export class CCharacter extends CMobileObject {
       return 0x1;                             // 0x42e4b0: mov eax, 1
     }
 
-    // Port of sub_42e4c1 — PseudoC-result/sub_42e4c1.c; ghidra fcn.0042e4c1.c (absent); disasm 0x42e4c1
+    // Original: sub_42e4c1 at 0x42e4c1
     // vtable slot +0x1a0 (die/remove); thiscall (this), plain `ret`; returns sub_43ab50's eax.
     /** Zeroes HP, notifies current command, posts event 8, removes unit from world. */
     arrest(): any {
@@ -3373,7 +3363,7 @@ export class CCharacter extends CMobileObject {
       return this.world.unregisterObject(this);  // 0x42e4e7..0x42e4eb: push ebx; ecx = [ebx+8]; call sub_43ab50 (ret 4)
     }
 
-    // Port of sub_42e4f3 — PseudoC-result/sub_42e4f3.c; ghidra fcn.0042e4f3.c (absent); disasm 0x42e4f3
+    // Original: sub_42e4f3 at 0x42e4f3
     // vtable slot +0x1bc; thiscall (this), plain `ret`.
     /** Per-type flag (word 0x484060); gates attacking while riding in a car. */
     canFireFromCar(): any {
@@ -3383,7 +3373,7 @@ export class CCharacter extends CMobileObject {
       return ((eax & 0xffff0000) | ro_u16(0x484060 + eax)) | 0;
     }
 
-    // Port of sub_42e511 — PseudoC-result/sub_42e511.c; ghidra fcn.0042e511.c (absent); disasm 0x42e511
+    // Original: sub_42e511 at 0x42e511
     // vtable slot +0x154 (draw offset for the walk direction); thiscall (this, s0 = int* dx, s1 = int* dy, s2 = flag),
     // ret 0xc. s0/s1 are refs (mem.js ref/localRef) written through .set.
     getDrawOffset(outDx: any, outDy: any, flag: any): any {
@@ -3448,13 +3438,13 @@ export class CCharacter extends CMobileObject {
       return eax;
     }
 
-    // Port of sub_42e600 — PseudoC-result/sub_42e600.c; ghidra fcn.0042e600.c (absent); disasm 0x42e600
+    // Original: sub_42e600 at 0x42e600
     // vtable slot +0xb8; no inputs; plain `ret`; Q1: vtable-slot target, takes ecx (arg1, unread).
     getPickHeight(): any {
       return 0x1e;                            // 0x42e603: mov eax, 0x1e
     }
 
-    // Port of sub_42e610 — PseudoC-result/sub_42e610.c; ghidra fcn.0042e610.c (absent); disasm 0x42e610
+    // Original: sub_42e610 at 0x42e610
     // vtable slot +0x158 (movement/animation class of the state); thiscall (this), plain `ret`.
     getAnimationKind(): any {
       const ebx = this.actionState;             // 0x42e614: mov ebx, [ecx+0xbc]
@@ -3485,7 +3475,7 @@ export class CCharacter extends CMobileObject {
       }
     }
 
-    // Port of sub_42e660 — PseudoC-result/sub_42e660.c; ghidra fcn.0042e660.c (absent); disasm 0x42e660..0x42e8c5
+    // Original: sub_42e660 at 0x42e660..0x42e8c5
     // vtable slot +0x150 (animation tick); thiscall (this, s0 = tile set object (ecx of sub_437910), s1 = flag), ret 8.
     // Includes the jump-table case body 0x42e712 (PseudoC fragment sub_42e712). _abi.json returns: none.
     advanceAnimation(tileSet: any, force: any): any {
@@ -3615,7 +3605,7 @@ export class CCharacter extends CMobileObject {
 
     // fragment of sub_42e660 (jump-table case), not an entry point
 
-    // Port of sub_42e8d0 — PseudoC-result/sub_42e8d0.c; ghidra fcn.0042e8d0.c (absent); disasm 0x42e8d0..0x42eb6b
+    // Original: sub_42e8d0 at 0x42e8d0..0x42eb6b
     // vtable slot +0x148 (draw); thiscall (this, s0 = tile set (ecx of sub_437780), s1 = x, s2 = y, s3 unread), ret 0x10.
     // Each draw is: push frame; push y; push x; call [vt+0x68] (sub_42d8d0, pops nothing); cwde; push eax;
     // ecx = s0; call sub_437780 (ret 0x10). Stack-sharing (_abi.md §8, proven, 0x42e981..0x42eb60): the three pushes are
@@ -3743,7 +3733,7 @@ export class CCharacter extends CMobileObject {
       }
     }
 
-    // Port of sub_42eb70 — PseudoC-result/sub_42eb70.c; ghidra fcn.0042eb70.c (absent); disasm 0x42eb70
+    // Original: sub_42eb70 at 0x42eb70
     // vtable slot +0x128 (portrait/icon sprite per type); thiscall (this), plain `ret`.
     getPortraitSprite(): any {
       const ebx = this.unitType;           // 0x42eb78..0x42eb7b: mov eax, [ebp-4]; mov ebx, [eax+0xb0]
@@ -3769,7 +3759,7 @@ export class CCharacter extends CMobileObject {
       }
     }
 
-    // Port of sub_42ec08 — PseudoC-result/sub_42ec08.c; ghidra fcn.0042ec08.c (absent); disasm 0x42ec08
+    // Original: sub_42ec08 at 0x42ec08
     // vtable slot +0x1d8; thiscall (this), plain `ret`.
     /** 1 if disguised within the last 60 hours and not fired in last 30. */
     isDisguised(): any {
@@ -3806,7 +3796,7 @@ export class CCharacter extends CMobileObject {
       return eax;
     }
 
-    // Port of sub_42ec88 — PseudoC-result/sub_42ec88.c; ghidra fcn.0042ec88.c (absent); disasm 0x42ec88
+    // Original: sub_42ec88 at 0x42ec88
     // vtable slot +0x1dc; thiscall (this), plain `ret`. 1 while now < [+0xd8] + 0x3d.
     /** 1 while now < exposure time (+0xd8) + 61, i.e. location revealed. */
     isExposed(): any {
@@ -3822,7 +3812,7 @@ export class CCharacter extends CMobileObject {
       return 0;
     }
 
-    // Port of sub_42ecc2 — PseudoC-result/sub_42ecc2.c; ghidra fcn.0042ecc2.c (absent); disasm 0x42ecc2
+    // Original: sub_42ecc2 at 0x42ecc2
     // vtable slot +0x1e0; thiscall (this, s0), ret 4. Sets [+0xd8]; eax = s0 at return.
     /** Sets the exposure timestamp (+0xd8); 2000000 marks a permanent informant. */
     setExposedTime(time: any): any {
@@ -3830,7 +3820,7 @@ export class CCharacter extends CMobileObject {
       return time;                             // 0x42ecd8: ret 4
     }
 
-    // Port of sub_42ece0 — PseudoC-result/sub_42ece0.c; ghidra fcn.0042ece0.c (absent); disasm 0x42ece0
+    // Original: sub_42ece0 at 0x42ece0
     // vtable slot +0x58; thiscall (this), plain `ret`.
     canBeDeleted(): any {
       if (this.isActive !== 0) {           // 0x42ece7..0x42ecf1: cmp dword [eax+0xf0], 0; je 0x42ecfc
@@ -3840,7 +3830,7 @@ export class CCharacter extends CMobileObject {
       return 0;                               // 0x42ed05: xor eax, eax
     }
 
-    // Port of sub_42f9c0 — PseudoC-result/sub_42f9c0.c; ghidra fcn.0042f9c0.c; disasm 0x42f9c0
+    // Original: sub_42f9c0 at 0x42f9c0
     // vtable slot +0x178 (SetName); thiscall (this, s0 = char* name), ret 4. Returns strncpy's eax (dest).
     /** Copies up to 100 chars into the display-name buffer (+0x3c). */
     setUnitName(name: any): any {
@@ -3848,37 +3838,37 @@ export class CCharacter extends CMobileObject {
       return strncpy(this.unitName, name, 0x64);
     }
 
-    // Port of sub_42f9f0 — PseudoC-result/sub_42f9f0.c; ghidra fcn.0042f9f0.c (absent); disasm 0x42f9f0
+    // Original: sub_42f9f0 at 0x42f9f0
     // vtable slot +0x0 (GetKind); no inputs; Q1: vtable-slot target, takes ecx (arg1, unread).
     getKind(): any {
       return 0x5;                             // 0x42f9f3: mov eax, 5
     }
 
-    // Port of sub_42fa00 — PseudoC-result/sub_42fa00.c; ghidra fcn.0042fa00.c (absent); disasm 0x42fa00
+    // Original: sub_42fa00 at 0x42fa00
     // vtable slot +0x18 (GetName); returns this + 0x3c, i.e. the char[100] member (Mobiles.md §8).
     getTypeName(): any {
       return this.unitName;                // 0x42fa07..0x42fa0a: mov eax, [ebp-4]; add eax, 0x3c
     }
 
-    // Port of sub_42fa20 — PseudoC-result/sub_42fa20.c; ghidra fcn.0042fa20.c (absent); disasm 0x42fa20
+    // Original: sub_42fa20 at 0x42fa20
     // vtable slot +0x64; no inputs; Q1: vtable-slot target, takes ecx (arg1, unread).
     getFootprintSize(): any {
       return 0;                               // 0x42fa23: xor eax, eax
     }
 
-    // Port of sub_42fa30 — PseudoC-result/sub_42fa30.c; ghidra fcn.0042fa30.c (absent); disasm 0x42fa30
+    // Original: sub_42fa30 at 0x42fa30
     // vtable slot +0xa0; returns [+0xa8].
     getCurrentCommand(): any {
       return this.currentCommand;                // 0x42fa37..0x42fa3a: mov eax, [ebp-4]; mov eax, [eax+0xa8]
     }
 
-    // Port of sub_42fa50 — PseudoC-result/sub_42fa50.c; ghidra fcn.0042fa50.c (absent); disasm 0x42fa50
+    // Original: sub_42fa50 at 0x42fa50
     // vtable slot +0xcc; no inputs; Q1: vtable-slot target, takes ecx (arg1, unread).
     handlesHotkeys(): any {
       return 0x1;                             // 0x42fa53: mov eax, 1
     }
 
-    // Port of sub_42fa60 — PseudoC-result/sub_42fa60.c; ghidra fcn.0042fa60.c (absent); disasm 0x42fa60
+    // Original: sub_42fa60 at 0x42fa60
     // vtable slot +0x16c; returns word [+0xac] in ax.
     /** Returns word +0xac, incremented every four game weeks by the timer handler. */
     getMonthsServed(): any {
@@ -3887,14 +3877,14 @@ export class CCharacter extends CMobileObject {
       return this.monthsServed & 0xffff;
     }
 
-    // Port of sub_42fa80 — PseudoC-result/sub_42fa80.c; ghidra fcn.0042fa80.c (absent); disasm 0x42fa80
+    // Original: sub_42fa80 at 0x42fa80
     // vtable slot +0x170 (GetSalary); returns [+0xa0].
     /** Returns the unit's salary (+0xa0). */
     getSalary(): any {
       return this.salary;                // 0x42fa87..0x42fa8a: mov eax, [ebp-4]; mov eax, [eax+0xa0]
     }
 
-    // Port of sub_42faa0 — PseudoC-result/sub_42faa0.c; ghidra fcn.0042faa0.c (absent); disasm 0x42faa0
+    // Original: sub_42faa0 at 0x42faa0
     // vtable slot +0x174 (salary setter); thiscall (this, s0), `ret 4` (0x42fab6).
     /** Sets the unit's salary (+0xa0). */
     setSalary(salary: any): any {
@@ -3902,14 +3892,14 @@ export class CCharacter extends CMobileObject {
       return salary;                             // 0x42fab6: ret 4 (eax = s0)
     }
 
-    // Port of sub_42fac0 — PseudoC-result/sub_42fac0.c; ghidra fcn.0042fac0.c (absent); disasm 0x42fac0
+    // Original: sub_42fac0 at 0x42fac0
     // vtable slot +0x18c (unit type getter); thiscall (this), `ret` (0x42fad3).
     /** Returns the unit type index (+0xb0) into the unit stats table. */
     getUnitType(): any {
       return this.unitType;                 // 0x42fac7..0x42faca: eax = this; mov eax, [eax+0xb0]
     }
 
-    // Port of sub_42fae0 — PseudoC-result/sub_42fae0.c; ghidra fcn.0042fae0.c (absent); disasm 0x42fae0
+    // Original: sub_42fae0 at 0x42fae0
     // vtable slot +0x194; thiscall (this, s0), `ret 4` (0x42faf6).
     /** Sets the behaviour/order mode (+0xc0) used by the vision/target scan. */
     setOrderMode(mode: any): any {
@@ -3917,7 +3907,7 @@ export class CCharacter extends CMobileObject {
       return mode;                             // 0x42faf6: ret 4 (eax = s0)
     }
 
-    // Port of sub_42fb00 — PseudoC-result/sub_42fb00.c; ghidra fcn.0042fb00.c (absent); disasm 0x42fb00
+    // Original: sub_42fb00 at 0x42fb00
     // vtable slot +0x1a4; thiscall (this, s0 = object pointer), `ret 4` (0x42fb16).
     /** Sets the order/attack target object (+0xb8). */
     setOrderTarget(target: any): any {
@@ -3925,7 +3915,7 @@ export class CCharacter extends CMobileObject {
       return target;                             // 0x42fb16: ret 4 (eax = s0)
     }
 
-    // Port of sub_42fb20 — PseudoC-result/sub_42fb20.c; ghidra fcn.0042fb20.c (absent); disasm 0x42fb20
+    // Original: sub_42fb20 at 0x42fb20
     // vtable slot +0x1a8 (HP setter); thiscall (this, s0 read as word), `ret 4` (0x42fb35).
     // Returns ax only (the word argument); the upper 16 bits of eax are the caller's stale eax
     // (0x42fb23 `push eax` does not change it) — a caller that uses them needs an UNVERIFIED note there.
@@ -3936,21 +3926,21 @@ export class CCharacter extends CMobileObject {
       return ax;                              // ax-only result
     }
 
-    // Port of sub_42fb40 — PseudoC-result/sub_42fb40.c; ghidra fcn.0042fb40.c (absent); disasm 0x42fb40
+    // Original: sub_42fb40 at 0x42fb40
     // vtable slot +0x1c8 (action/animation state getter); thiscall (this), `ret` (0x42fb53).
     /** Returns the action/animation state (+0xbc): walk dirs, fire dirs, dying. */
     getActionState(): any {
       return this.actionState;                 // 0x42fb47..0x42fb4a: eax = this; mov eax, [eax+0xbc]
     }
 
-    // Port of sub_42fb60 — PseudoC-result/sub_42fb60.c; ghidra fcn.0042fb60.c (absent); disasm 0x42fb60
+    // Original: sub_42fb60 at 0x42fb60
     // vtable slot +0x1cc (accumulator getter); thiscall (this), `ret` (0x42fb73).
     /** Returns money the unit is carrying (+0xa4). */
     getCarriedMoney(): any {
       return this.carriedMoney;                 // 0x42fb67..0x42fb6a: eax = this; mov eax, [eax+0xa4]
     }
 
-    // Port of sub_42fb80 — PseudoC-result/sub_42fb80.c; ghidra fcn.0042fb80.c (absent); disasm 0x42fb80
+    // Original: sub_42fb80 at 0x42fb80
     // vtable slot +0x1d0 (accumulator add); thiscall (this, s0), `ret 4` (0x42fb96).
     /** Adds amount to the carried money (+0xa4). */
     addCarriedMoney(amount: any): any {
@@ -3958,7 +3948,7 @@ export class CCharacter extends CMobileObject {
       return amount;                             // 0x42fb96: ret 4 (eax = s0)
     }
 
-    // Port of sub_42fba0 — PseudoC-result/sub_42fba0.c; ghidra fcn.0042fba0.c (absent); disasm 0x42fba0
+    // Original: sub_42fba0 at 0x42fba0
     // vtable slot +0x1d4 (accumulator clear); thiscall (this), `ret` (0x42fbb7).
     /** Resets carried money (+0xa4) to zero. */
     clearCarriedMoney(): any {
@@ -3966,7 +3956,7 @@ export class CCharacter extends CMobileObject {
       return this;                             // 0x42fbb7: ret (eax = this)
     }
 
-    // Port of sub_42fbc0 — PseudoC-result/sub_42fbc0.c; ghidra fcn.0042fbc0.c (absent); disasm 0x42fbc0
+    // Original: sub_42fbc0 at 0x42fbc0
     // vtable slot +0x1e8 (clears the alive/valid flag); thiscall (this), `ret` (0x42fbd7).
     /** Clears the alive/valid flag (+0xf0) so the unit gets removed. */
     markForRemoval(): any {
@@ -3974,7 +3964,7 @@ export class CCharacter extends CMobileObject {
       return this;                             // 0x42fbd7: ret (eax = this)
     }
 
-    // Port of sub_42fbe0 — PseudoC-result/sub_42fbe0.c; ghidra fcn.0042fbe0.c (absent); disasm 0x42fbe0
+    // Original: sub_42fbe0 at 0x42fbe0
     // vtable slot +0x1ec; thiscall (this, s0 read as word), `ret 4` (0x42fbf8).
     // Returns ax only (the word argument); the upper 16 bits of eax are the caller's stale eax
     // (0x42fbe3 `push eax` does not change it) — a caller that uses them needs an UNVERIFIED note there.
@@ -3985,7 +3975,7 @@ export class CCharacter extends CMobileObject {
       return ax;                              // ax-only result
     }
 
-    // Port of sub_42fc00 — PseudoC-result/sub_42fc00.c; ghidra fcn.0042fc00.c (absent); disasm 0x42fc00
+    // Original: sub_42fc00 at 0x42fc00
     // vtable slot +0x1f0; thiscall (this), `ret` (0x42fc14). Loads only ax = word field_0xf8.
     /** Returns word +0xf8; AI gives no orders to units with it set. */
     isAiControlDisabled(): any {
@@ -3995,7 +3985,7 @@ export class CCharacter extends CMobileObject {
       return this.aiControlDisabled;                 // 0x42fc14: ret
     }
 
-    // Port of sub_42a150 — PseudoC-result/sub_42a150.c; ghidra fcn.0042a150.c; disasm 0x42a150
+    // Original: sub_42a150 at 0x42a150
     // ctor: thiscall (this, world, host, type, player), ret 0x10 (0x42a413). Returns this.
     /** Constructor (CCharacter). */
     initCharacter(world: any, host: any, type: any, player: any): any {
@@ -4016,7 +4006,7 @@ export class CCharacter extends CMobileObject {
       G.data_4a1378 = G.data_4a0cc0.getString(0x1d, 0x5);  // 0x42a1dc
       G.data_4a137c = G.data_4a0cc0.getString(0x1d, 0x6);  // 0x42a1ef
       G.data_4a1380 = G.data_4a0cc0.getString(0x1d, 0x7);  // 0x42a202
-      G.data_4a1384 = 0x484588;                              // 0x42a207: image address of "" (_globals.md l.91)
+      G.data_4a1384 = 0x484588;                              // 0x42a207: image address of ""
       G.data_4a1388 = G.data_4a0cc0.getString(0x1d, 0x8);  // 0x42a21f
       G.data_4a138c = G.data_4a0cc0.getString(0x1d, 0x9);  // 0x42a232
       G.data_4a1390 = G.data_4a0cc0.getString(0x1d, 0xa);  // 0x42a245
@@ -4057,7 +4047,7 @@ export class CCharacter extends CMobileObject {
       // 0x42a355..0x42a356: pop eax; mul ecx (unsigned; low 32 bits used)
       const n = Math.imul(eax_1, ecx_1) >>> 0;
       // 0x42a358..0x42a35e: push eax; call sub_46a378; mov [ebx+0xe4], eax
-      // operator new(n) @0x42a359: raw buffer (§12c) — the vision mask, read as bytes (0x42ac95, sub_42b750)
+      // operator new(n) @0x42a359: raw buffer — the vision mask, read as bytes (0x42ac95, sub_42b750)
       this.visionMask = new Uint8Array(n);
       this.visionCenterX = -1;                  // 0x42a364..0x42a369: eax = 0xffffffff; mov word [ebx+0xe8], ax
       this.visionCenterY = -1;                  // 0x42a370: mov word [ebx+0xea], ax
@@ -4095,92 +4085,92 @@ export class CCharacter extends CMobileObject {
 
 }
 
-// Port of sub_42a5ce — PseudoC-result/sub_42a5ce.c (titled sub_42a535); disasm 0x42a5ce
+// Original: sub_42a5ce at 0x42a5ce
 // Not a function: _abi.json "fragment_of": ["sub_42a535"]; reached by the fall-through at 0x42a5cb, the jne at
 // 0x42a5ab and the tail jumps of the 0x4845a8 cases. Its code is ported inline in sub_42a535 above.
 export const sub_42a5ce = unported('sub_42a5ce'); // fragment of sub_42a535, not an entry point
 
-// Port of sub_42a6de — PseudoC-result/sub_42a6de.c; disasm 0x42a6de
+// Original: sub_42a6de at 0x42a6de
 // Not a function: _abi.json "fragment_of": ["sub_42a535"]; entry 5 of the jump table at 0x484590.
 // Its code is ported inline in sub_42a535 above.
 export const sub_42a6de = unported('sub_42a6de'); // fragment of sub_42a535 (jump-table 0x484590 case 5), not an entry point
 
-// Port of sub_42a7e7 — PseudoC-result/sub_42a7e7.c; disasm 0x42a7e7
+// Original: sub_42a7e7 at 0x42a7e7
 // Not a function: _abi.json "fragment_of": ["sub_42a535"]; entry 1 of the jump table at 0x4845a8.
 // Its code is ported inline in sub_42a535 above.
 export const sub_42a7e7 = unported('sub_42a7e7'); // fragment of sub_42a535 (jump-table 0x4845a8 case 1), not an entry point
 
-// Port of sub_42a7fb — PseudoC-result/sub_42a7fb.c; disasm 0x42a7fb
+// Original: sub_42a7fb at 0x42a7fb
 // Not a function: _abi.json "fragment_of": ["sub_42a535"]; entry 8 of the jump table at 0x4845a8.
 // Its code is ported inline in sub_42a535 above.
 export const sub_42a7fb = unported('sub_42a7fb'); // fragment of sub_42a535 (jump-table 0x4845a8 case 8), not an entry point
 
-// Port of sub_42a80f — PseudoC-result/sub_42a80f.c; disasm 0x42a80f
+// Original: sub_42a80f at 0x42a80f
 // Not a function: _abi.json "fragment_of": ["sub_42a535"]; entry 4 of the jump table at 0x4845a8.
 // Its code is ported inline in sub_42a535 above.
 export const sub_42a80f = unported('sub_42a80f'); // fragment of sub_42a535 (jump-table 0x4845a8 case 4), not an entry point
 
-// Port of sub_42a823 — PseudoC-result/sub_42a823.c; disasm 0x42a823
+// Original: sub_42a823 at 0x42a823
 // Not a function: _abi.json "fragment_of": ["sub_42a535"]; entry 9 of the jump table at 0x4845a8.
 // Its code is ported inline in sub_42a535 above.
 export const sub_42a823 = unported('sub_42a823'); // fragment of sub_42a535 (jump-table 0x4845a8 case 9), not an entry point
 
-// Port of sub_42a834 — PseudoC-result/sub_42a834.c; disasm 0x42a834
+// Original: sub_42a834 at 0x42a834
 // Not a function: _abi.json "fragment_of": ["sub_42a535"]; entry 3 of the jump table at 0x4845a8.
 // Its code is ported inline in sub_42a535 above.
 export const sub_42a834 = unported('sub_42a834'); // fragment of sub_42a535 (jump-table 0x4845a8 case 3), not an entry point
 
-// Port of sub_42a845 — PseudoC-result/sub_42a845.c; disasm 0x42a845
+// Original: sub_42a845 at 0x42a845
 // Not a function: _abi.json "fragment_of": ["sub_42a535"]; entry 2 of the jump table at 0x4845a8.
 // Its code is ported inline in sub_42a535 above.
 export const sub_42a845 = unported('sub_42a845'); // fragment of sub_42a535 (jump-table 0x4845a8 case 2), not an entry point
 
-// Port of sub_42a859 — PseudoC-result/sub_42a859.c; disasm 0x42a859
+// Original: sub_42a859 at 0x42a859
 // Not a function: _abi.json "fragment_of": ["sub_42a535"]; entry 11 of the jump table at 0x4845a8.
 // Its code is ported inline in sub_42a535 above.
 export const sub_42a859 = unported('sub_42a859');
 
-// Port of sub_42c0f2 — PseudoC-result/sub_42c0f2.c; disasm 0x42c0f2
+// Original: sub_42c0f2 at 0x42c0f2
 // Not a function: _abi.json "fragment_of": ["sub_42c0c0"]; entry 3 of the jump table at 0x484648
 // (dispatch 0x42c0eb `jmp dword [4*ebx + 0x484648]`). Its code is ported inline in sub_42c0c0 above.
 export const sub_42c0f2 = unported('sub_42c0f2'); // fragment of sub_42c0c0 (jump-table case 3), not an entry point
 
-// Port of sub_42c11b — PseudoC-result/sub_42c11b.c; disasm 0x42c11b
+// Original: sub_42c11b at 0x42c11b
 // Not a function: _abi.json "fragment_of": ["sub_42c0c0"]; entry 10 of the jump table at 0x484648.
 // Its code is ported inline in sub_42c0c0 above.
 export const sub_42c11b = unported('sub_42c11b'); // fragment of sub_42c0c0 (jump-table case 10), not an entry point
 
-// Port of sub_42c144 — PseudoC-result/sub_42c144.c; disasm 0x42c144
+// Original: sub_42c144 at 0x42c144
 // Not a function: _abi.json "fragment_of": ["sub_42c0c0"]; entries 11, 12 of the jump table at 0x484648.
 // Its code is ported inline in sub_42c0c0 above.
 export const sub_42c144 = unported('sub_42c144');
 
-// Port of sub_42c3be — PseudoC-result/sub_42c3be.c; disasm 0x42c3be
+// Original: sub_42c3be at 0x42c3be
 // Not a function: _abi.json "fragment_of": ["sub_42c1f6"]; entry 5 of the jump table at 0x48467c
 // (dispatch 0x42c251 `jmp dword [4*ebx + 0x48467c]`). Its code is ported inline in sub_42c1f6 above.
 export const sub_42c3be = unported('sub_42c3be'); // fragment of sub_42c1f6 (jump-table case 5), not an entry point
 
-// Port of sub_42c3ec — PseudoC-result/sub_42c3ec.c; disasm 0x42c3ec
+// Original: sub_42c3ec at 0x42c3ec
 // Not a function: _abi.json "fragment_of": ["sub_42c1f6"]; entry 6 of the jump table at 0x48467c.
 // Its code is ported inline in sub_42c1f6 above.
 export const sub_42c3ec = unported('sub_42c3ec'); // fragment of sub_42c1f6 (jump-table case 6), not an entry point
 
-// Port of sub_42c41a — PseudoC-result/sub_42c41a.c; disasm 0x42c41a
+// Original: sub_42c41a at 0x42c41a
 // Not a function: _abi.json "fragment_of": ["sub_42c1f6"]; entry 4 of the jump table at 0x48467c.
 // Its code is ported inline in sub_42c1f6 above.
 export const sub_42c41a = unported('sub_42c41a'); // fragment of sub_42c1f6 (jump-table case 4), not an entry point
 
-// Port of sub_42c445 — PseudoC-result/sub_42c445.c; disasm 0x42c445
+// Original: sub_42c445 at 0x42c445
 // Not a function: _abi.json "fragment_of": ["sub_42c1f6"] (Mobiles.md §9); a jump-table case body of
 // sub_42c1f6 (CCharacter slot +0xc0, ported in CCharacter_part2.js) that uses its esi/[ebp-0x14] frame.
 export const sub_42c445 = unported('sub_42c445'); // fragment of sub_42c1f6 (jump-table case), not an entry point
 
-// Port of sub_42c470 — PseudoC-result/sub_42c470.c; disasm 0x42c470
+// Original: sub_42c470 at 0x42c470
 // Not a function: _abi.json "fragment_of": ["sub_42c1f6"] (Mobiles.md §9); a jump-table case body of
 // sub_42c1f6 (ported in CCharacter_part2.js); it ends in sub_42c1f6's epilogue 0x42c4a4 (ret 8).
 export const sub_42c470 = unported('sub_42c470');
 
-// Port of sub_42e712 — PseudoC-result/sub_42e712.c; disasm 0x42e712
+// Original: sub_42e712 at 0x42e712
 // Not a function: _abi.json "fragment_of": ["sub_42e660"] (Mobiles.md §9); jump-table 0x484a1c case 2 of
 // sub_42e660 (ported inline above), using its esi/edi/[ebp+8] frame.
 export const sub_42e712 = unported('sub_42e712');

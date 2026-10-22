@@ -10,7 +10,7 @@ import { crtOperatorDelete, sprintf, strcpy } from "./crt.js";
 
 // vtable 0x48dda8
 export class CRefItem_48dda8 extends CRefItem {
-    // Port of sub_448610 — PseudoC-result/sub_448610.c; ghidra (absent); disasm 0x448610
+    // Original: sub_448610 at 0x448610
     // Deleting dtor (vtable 0x48dda8 slot +0). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flags.
     destroy(flags: any): any {
         setClass(this, CRefItem_48dda8);                           // 0x44861a: mov dword [ebx], 0x48dda8
@@ -21,7 +21,7 @@ export class CRefItem_48dda8 extends CRefItem {
       return this;                                         // 0x448636: mov eax, ebx
     }
 
-    // Port of sub_426910 — PseudoC-result/sub_426910.c; ghidra fcn.00426910.c; disasm 0x426910
+    // Original: sub_426910 at 0x426910
     // __thiscall (ecx = map-list item CRefItem_48dda8, iterated via sub_448393 in sub_4249e7), plain ret.
     // Returns the dword at +0x208.
     /** Returns the map entry's selected flag (+0x208). */
@@ -29,7 +29,7 @@ export class CRefItem_48dda8 extends CRefItem {
         return this.selected;                           // 0x426917..0x42691a: mov eax,[ebp-0x4]; mov eax,[eax+0x208]
     }
 
-    // Port of sub_426930 — PseudoC-result/sub_426930.c; ghidra fcn.00426930.c; disasm 0x426930
+    // Original: sub_426930 at 0x426930
     // __thiscall (ecx = this), plain ret. Returns &this->+0x108 (the char[0x100] block; a pointer to the start of an
     // embedded array is the array itself, §12b).
     /** Returns the map entry's display text buffer (+0x108). */
@@ -37,7 +37,7 @@ export class CRefItem_48dda8 extends CRefItem {
       return this.displayText;                           // 0x426937..0x42693a: mov eax, [ebp-0x4]; add eax, 0x108
     }
 
-    // Port of sub_426950 — PseudoC-result/sub_426950.c; ghidra fcn.00426950.c; disasm 0x426950
+    // Original: sub_426950 at 0x426950
     // __thiscall (ecx = map-list item CRefItem_48dda8, callers 0x424a5b / 0x464989), plain ret.
     // Returns &this+0x8 (the embedded char[0x100] name buffer).
     /** Returns the map entry's name buffer (+0x8). */
@@ -45,7 +45,7 @@ export class CRefItem_48dda8 extends CRefItem {
         return this.mapName;                             // 0x426957..0x42695a: mov eax,[ebp-0x4]; add eax, 0x8
     }
 
-    // Port of sub_426a30 — PseudoC-result/sub_426a30.c; ghidra fcn.00426a30.c; disasm 0x426a30
+    // Original: sub_426a30 at 0x426a30
     // __thiscall (ecx = this), 1 stack slot (ret 4): +0x208 = s0. eax = s0 on return.
     /** Sets the map entry's selected flag (+0x208); returns the value. */
     setSelected(selected: any): any {
@@ -53,7 +53,7 @@ export class CRefItem_48dda8 extends CRefItem {
       return selected;                                         // 0x426a46: ret 4 (eax = s0)
     }
 
-    // Port of sub_448250 — PseudoC-result/sub_448250.c; ghidra fcn.00448250.c; disasm 0x448250
+    // Original: sub_448250 at 0x448250
     // __thiscall (ecx = this), plain ret. Loads "Maps\<name>.map" into a temporary CControl_Id01 (0x7878 bytes).
     // If it loads and has at least 2 players (vtable +0x84), formats the string-table text (group 0x24, index 0)
     // into +0x108 and stores the player count in +0x20c. Returns 1 on success, else 0.
@@ -91,7 +91,7 @@ export class CRefItem_48dda8 extends CRefItem {
       return 0x1;                                         // 0x448312: mov eax, 1
     }
 
-    // Port of sub_448200 — PseudoC-result/sub_448200.c; ghidra fcn.00448200.c; disasm 0x448200
+    // Original: sub_448200 at 0x448200
     // Ctor. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = name (char*). Copies it into +0x8 and +0x108.
     /** Constructor (CRefItem_48dda8). */
     initRefItem48dda8(s0: any): any {
@@ -106,7 +106,7 @@ export class CRefItem_48dda8 extends CRefItem {
       return this;                                         // 0x448244..0x448247: add esp, 0x10; mov eax, ebx
     }
 
-    // Port of sub_4269d0 — PseudoC-result/sub_4269d0.c; ghidra fcn.004269d0.c; disasm 0x4269d0
+    // Original: sub_4269d0 at 0x4269d0
     // __thiscall (ecx = map-list item CRefItem_48dda8, callers 0x424e54 / 0x425f7e), plain ret.
     // Returns the dword at +0x20c (player count of the map).
     /** Returns the map's player count stored at +0x20c. */

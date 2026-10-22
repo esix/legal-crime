@@ -1,17 +1,17 @@
 // CGameObject — abstract root class, vtable 0x475f9c, size 0x10
 // (docs/specs/structs/GameObjectBase.md §1, ControlsCommands.md §0; _layouts.json "CGameObject").
 // Fields: +0x0 vtable, +0x4 i16 (world object-table id), +0x8 ptr (CWorld context), +0xc i32.
-// Vtable 0x475f9c slots (_vtables.json): +0x00 NULL (pure), +0x04 sub_402830, +0x08 sub_402850,
+// Vtable 0x475f9c slots: +0x00 NULL (pure), +0x04 sub_402830, +0x08 sub_402850,
 // +0x0c sub_404ab0, +0x10 sub_404ac0, +0x14 sub_414f14, +0x18 sub_402c70, +0x1c sub_4028a0,
 // +0x20 sub_4028c0, +0x24 sub_414f50, +0x28 sub_414f55, +0x2c sub_414f40, +0x30 sub_414f80,
 // +0x34 sub_414fa0, +0x38 sub_4028e0, +0x3c sub_414f27, +0x40 sub_414f33, +0x44 sub_414f20,
 // +0x48 sub_414fc0, +0x4c sub_414fb6, +0x50 sub_414fc7, +0x54 sub_404ae0, +0x58 sub_402900.
 //
-// ABI note (_conventions.md §7a, _abi.md Q1): vtable-slot targets always take ecx first (arg1), even
+// ABI note: vtable-slot targets always take ecx first (arg1), even
 // when the body never reads it, because every virtual call site passes the object first.
 //
 // CGameObject — extra vtable method (vtable 0x475f9c; slot +0x58 is shared by most game-object vtables).
-// Batch B_extra. Faithful port; see docs/specs/structs/_conventions.md.
+// Faithful port; see docs/specs/structs/_conventions.md.
 // No PseudoC sub_ file or ghidra fcn file (_func_owner.json note); the disassembly
 // (docs/disasm/capone_text.dis) is the only evidence.
 // <imports>
@@ -26,7 +26,7 @@ export class CGameObject {
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
-    // Port of sub_402830 — PseudoC-result/sub_402830.c; ghidra fcn.00402830.c; disasm 0x402830
+    // Original: sub_402830 at 0x402830
     // Slot +0x04: Set CGameObject +0x04 (int16). thiscall, ret 4. params: ecx=arg1, s0=arg2.
     /** Stores the int16 world object-table index (+0x04). */
     setObjectId(objectId: any): any {
@@ -38,7 +38,7 @@ export class CGameObject {
         return ax;
     }
 
-    // Port of sub_402850 — PseudoC-result/sub_402850.c; ghidra fcn.00402850.c; disasm 0x402850
+    // Original: sub_402850 at 0x402850
     // Slot +0x08: Get CGameObject +0x04 (int16). fastcall (ecx = this). Returns ax only.
     /** Returns the int16 world object-table index (+0x04). */
     getObjectId(): any {
@@ -50,7 +50,7 @@ export class CGameObject {
         // 0x402861: ret
     }
 
-    // Port of sub_4028a0 — PseudoC-result/sub_4028a0.c; ghidra fcn.004028a0.c; disasm 0x4028a0
+    // Original: sub_4028a0 at 0x4028a0
     // Slot +0x1c: forwards to this->vt[+0x18](). fastcall (ecx = this).
     /** Returns the display name; defaults to getName, businesses return their own name. */
     getDisplayName(): any {
@@ -59,7 +59,7 @@ export class CGameObject {
         // 0x4028b2: ret
     }
 
-    // Port of sub_4028c0 — PseudoC-result/sub_4028c0.c; ghidra fcn.004028c0.c; disasm 0x4028c0
+    // Original: sub_4028c0 at 0x4028c0
     // Slot +0x20: Set CGameObject +0x08 (context ptr). thiscall, ret 4. params: ecx=arg1, s0=arg2.
     /** Stores the CWorld context pointer (+0x08). */
     setWorld(world: any): any {
@@ -68,7 +68,7 @@ export class CGameObject {
         return world;                         // 0x4028d3: ret 4 (eax = s0)
     }
 
-    // Port of sub_4028e0 — PseudoC-result/sub_4028e0.c; ghidra fcn.004028e0.c; disasm 0x4028e0
+    // Original: sub_4028e0 at 0x4028e0
     // Slot +0x38: Get CGameObject +0x0c (int32). fastcall (ecx = this).
     /** Returns the int32 flag at +0x0c. */
     getAuxFlag(): any {
@@ -76,79 +76,79 @@ export class CGameObject {
         return this.auxFlag;              // 0x4028ea: mov eax, dword ptr [eax+0xc]; 0x4028f0: ret
     }
 
-    // Port of sub_402c70 — PseudoC-result/sub_402c70.c; ghidra fcn.00402c70.c; disasm 0x402c70
+    // Original: sub_402c70 at 0x402c70
     // Slot +0x18: returns image address 0x475768 (_globals.md: "address only"; _vtables.json: GetName,
-    // empty string). No register/stack inputs; ecx (arg1) not read (Q1).
+    // empty string). No register/stack inputs; ecx (arg1) not read.
     /** Returns the object's type name string. */
     getTypeName(): any {
         return 0x475768;                    // 0x402c73: mov eax, 0x475768; 0x402c79: ret
     }
 
-    // Port of sub_404ab0 — PseudoC-result/sub_404ab0.c; ghidra fcn.00404ab0.c; disasm 0x404ab0
-    // Slot +0x0c: returns 0. No inputs; ecx (arg1) not read (Q1).
+    // Original: sub_404ab0 at 0x404ab0
+    // Slot +0x0c: returns 0. No inputs; ecx (arg1) not read.
     /** Map placement category: 0 none, 1 static (occupies cells), 2 mobile. */
     getPlacementKind(): any {
         return 0;                           // 0x404ab3: xor eax, eax; 0x404ab6: ret
     }
 
-    // Port of sub_404ac0 — PseudoC-result/sub_404ac0.c; ghidra fcn.00404ac0.c; disasm 0x404ac0
-    // Slot +0x10: empty, ret 8 (two stack slots s0 = arg2, s1 = arg3, never read). ecx (arg1) not read (Q1).
+    // Original: sub_404ac0 at 0x404ac0
+    // Slot +0x10: empty, ret 8 (two stack slots s0 = arg2, s1 = arg3, never read). ecx (arg1) not read.
     /** Draws the single-selection HUD panel: clears buttons, draws portrait/info and commands. */
     drawInfoPanel(surface: any, shiftHeld: any): any {
         // 0x404ac0..0x404ac3: push ebp; mov ebp, esp; pop ebp
         return; // eax not set: original returns caller's stale eax   (0x404ac4: ret 8)
     }
 
-    // Port of sub_404ae0 — PseudoC-result/sub_404ae0.c; ghidra fcn.00404ae0.c; disasm 0x404ae0
-    // Slot +0x54: returns 1. No inputs; ecx (arg1) not read (Q1).
+    // Original: sub_404ae0 at 0x404ae0
+    // Slot +0x54: returns 1. No inputs; ecx (arg1) not read.
     /** Returns nonzero while the object is alive/active (map objects: HP > 0). */
     isAlive(): any {
         return 1;                           // 0x404ae3: mov eax, 0x1; 0x404ae9: ret
     }
 
-    // Port of sub_414f14 — PseudoC-result/sub_414f14.c; ghidra fcn.00414f14.c; disasm 0x414f14
-    // Slot +0x14: returns image address 0x477252 (_globals.md: string "Kokeilu\nKok", 11 bytes). No inputs; ecx (arg1) not read (Q1).
+    // Original: sub_414f14 at 0x414f14
+    // Slot +0x14: returns image address 0x477252 (_globals.md: string "Kokeilu\nKok", 11 bytes). No inputs; ecx (arg1) not read.
     /** Returns the multi-line description text for the object. */
     getDescription(): any {
         return 0x477252;                    // 0x414f17: mov eax, 0x477252; 0x414f1d: ret
     }
 
-    // Port of sub_414f20 — PseudoC-result/sub_414f20.c; ghidra fcn.00414f20.c; disasm 0x414f20
-    // Slot +0x44: returns 0. No inputs; ecx (arg1) not read (Q1).
+    // Original: sub_414f20 at 0x414f20
+    // Slot +0x44: returns 0. No inputs; ecx (arg1) not read.
     /** Returns the four-character save-file class tag (e.g. 'BUIL', 'FRPL'). */
     getSaveTag(): any {
         return 0;                           // 0x414f23: xor eax, eax; 0x414f26: ret
     }
 
-    // Port of sub_414f27 — PseudoC-result/sub_414f27.c; ghidra fcn.00414f27.c; disasm 0x414f27
-    // Slot +0x3c: returns 4. ret 4 (one stack slot s0 = arg2, never read). ecx (arg1) not read (Q1).
+    // Original: sub_414f27 at 0x414f27
+    // Slot +0x3c: returns 4. ret 4 (one stack slot s0 = arg2, never read). ecx (arg1) not read.
     /** Serialises object state into a save buffer; returns bytes written. */
     saveToBuffer(buffer: any): any {
         return 4;                           // 0x414f2a: mov eax, 0x4; 0x414f30: ret 4
     }
 
-    // Port of sub_414f33 — PseudoC-result/sub_414f33.c; ghidra fcn.00414f33.c; disasm 0x414f33
-    // Slot +0x40: returns 4. ret 4 (one stack slot s0 = arg2, never read). ecx (arg1) not read (Q1).
+    // Original: sub_414f33 at 0x414f33
+    // Slot +0x40: returns 4. ret 4 (one stack slot s0 = arg2, never read). ecx (arg1) not read.
     /** Restores object state from a save buffer; returns bytes read. */
     loadFromBuffer(buffer: any): any {
         return 4;                           // 0x414f36: mov eax, 0x4; 0x414f3c: ret 4
     }
 
-    // Port of sub_414f40 — PseudoC-result/sub_414f40.c; ghidra fcn.00414f40.c; disasm 0x414f40
-    // Slot +0x2c: returns 1. ret 4 (one stack slot s0 = arg2, never read). ecx (arg1) not read (Q1).
+    // Original: sub_414f40 at 0x414f40
+    // Slot +0x2c: returns 1. ret 4 (one stack slot s0 = arg2, never read). ecx (arg1) not read.
     /** Handles a scheduled world event (commands: execute); nonzero result removes the event. */
     onTimerEvent(eventCode: any): any {
         return 1;                           // 0x414f43: mov eax, 0x1; 0x414f49: ret 4
     }
 
-    // Port of sub_414f50 — PseudoC-result/sub_414f50.c; ghidra fcn.00414f50.c; disasm 0x414f50
-    // Slot +0x24: empty, plain ret. No inputs; ecx (arg1) not read (Q1).
+    // Original: sub_414f50 at 0x414f50
+    // Slot +0x24: empty, plain ret. No inputs; ecx (arg1) not read.
     /** Called after insertion into the world; schedules initial timer events. */
     onAddedToWorld(): any {
         return; // eax not set: original returns caller's stale eax   (0x414f54: ret)
     }
 
-    // Port of sub_414f55 — PseudoC-result/sub_414f55.c; ghidra fcn.00414f55.c; disasm 0x414f55
+    // Original: sub_414f55 at 0x414f55
     // Slot +0x28: for i = 0..14 call sub_43ae84(ecx = this->+0x08 (CWorld), this, i). fastcall (ecx = this).
     // sub_43ae84 ABI: ecx + 2 stack slots (ret 8 @0x43aeed; reads [ebp+8], [ebp+0xc]).
     /** Called on removal; unregisters from world lists 0..14 and releases references. */
@@ -166,7 +166,7 @@ export class CGameObject {
         return eax;
     }
 
-    // Port of sub_414f80 — PseudoC-result/sub_414f80.c; ghidra fcn.00414f80.c; disasm 0x414f80
+    // Original: sub_414f80 at 0x414f80
     // Slot +0x30: sub_43b271(ecx = this->+0x08 (CWorld), this, arg2). thiscall, ret 4. params: ecx=arg1, s0=arg2.
     // sub_43b271 ABI: ecx + 2 stack slots (ret 8 @0x43b294; pushes [ebp+0xc], [ebp+8]).
     /** Forwards a change notification with flags to the world's UI callback. */
@@ -178,7 +178,7 @@ export class CGameObject {
         // 0x414f9b: ret 4
     }
 
-    // Port of sub_414fa0 — PseudoC-result/sub_414fa0.c; ghidra fcn.00414fa0.c; disasm 0x414fa0
+    // Original: sub_414fa0 at 0x414fa0
     // Slot +0x34: Set CGameObject +0x0c (int32). thiscall, ret 4. params: ecx=arg1, s0=arg2.
     /** Sets the int32 flag at +0x0c (set to 1 for local-player-related objects). */
     setAuxFlag(value: any): any {
@@ -187,36 +187,36 @@ export class CGameObject {
         return value;                         // 0x414fb3: ret 4 (eax = s0)
     }
 
-    // Port of sub_414fb6 — PseudoC-result/sub_414fb6.c; ghidra fcn.00414fb6.c; disasm 0x414fb6
-    // Slot +0x4c: empty, ret 4 (one stack slot s0 = arg2, never read). ecx (arg1) not read (Q1).
+    // Original: sub_414fb6 at 0x414fb6
+    // Slot +0x4c: empty, ret 4 (one stack slot s0 = arg2, never read). ecx (arg1) not read.
     /** Writes network/command payload fields to an output stream. */
     writeToStream(stream: any): any {
         return; // eax not set: original returns caller's stale eax   (0x414fba: ret 4)
     }
 
-    // Port of sub_414fc0 — PseudoC-result/sub_414fc0.c; ghidra fcn.00414fc0.c; disasm 0x414fc0
-    // Slot +0x48: empty, ret 4 (one stack slot s0 = arg2, never read). ecx (arg1) not read (Q1).
+    // Original: sub_414fc0 at 0x414fc0
+    // Slot +0x48: empty, ret 4 (one stack slot s0 = arg2, never read). ecx (arg1) not read.
     /** Reads network/command payload fields from an input stream. */
     readFromStream(stream: any): any {
         return; // eax not set: original returns caller's stale eax   (0x414fc4: ret 4)
     }
 
-    // Port of sub_414fc7 — PseudoC-result/sub_414fc7.c; ghidra fcn.00414fc7.c; disasm 0x414fc7
-    // Slot +0x50: type id, returns 0 (ControlsCommands.md §0). No inputs; ecx (arg1) not read (Q1).
+    // Original: sub_414fc7 at 0x414fc7
+    // Slot +0x50: type id, returns 0 (ControlsCommands.md §0). No inputs; ecx (arg1) not read.
     /** Returns the object-factory type id used to recreate it from a stream. */
     getFactoryId(): any {
         return 0;                           // 0x414fca: xor eax, eax; 0x414fcd: ret
     }
 
-    // Port of sub_402900 — PseudoC-result/sub_402900.c (absent); ghidra fcn.00402900.c (absent); disasm 0x402900
+    // Original: sub_402900 at 0x402900
     // Vtable slot +0x58. No stack args (ret at 0x402909); ecx not read.
-    // _abi.json: params [ecx] (Q1).
+    // _abi.json: params [ecx].
     /** Asked before freeing a purged object; nonzero allows deletion. */
     canBeDeleted(): any {
       return 1; // 0x402903: mov eax, 0x1; 0x402909: ret
     }
 
-    // Port of sub_404bc0 — PseudoC-result/sub_404bc0.c; ghidra fcn.00404bc0.c; disasm 0x404bc0
+    // Original: sub_404bc0 at 0x404bc0
     // CGameObject default ctor (fastcall, ecx = this). Does NOT touch +0x08 / +0x0c (GameObjectBase.md §1).
     /** Default constructor (CGameObject). */
     initGameObjectDefault(): any {
@@ -225,7 +225,7 @@ export class CGameObject {
         return this;                         // 0x404bd2: ret (eax = this)
     }
 
-    // Port of sub_414ef0 — PseudoC-result/sub_414ef0.c; ghidra fcn.00414ef0.c; disasm 0x414ef0
+    // Original: sub_414ef0 at 0x414ef0
     // CGameObject ctor(world) (thiscall, ret 4). params: ecx=arg1, s0=arg2.
     /** Constructor (CGameObject). */
     initGameObject(arg2: any): any {

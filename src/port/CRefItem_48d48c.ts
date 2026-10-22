@@ -1,9 +1,8 @@
-// CRefItem_48d48c — vtable 0x48d48c, size 0x114, base CRefItem (docs/specs/structs/Network.md "CRefItem_48d48c").
+// CRefItem_48d48c — vtable 0x48d48c, size 0x114, base CRefItem.
 // List item of the CApp-owned message lists managed by sub_43c505..sub_43c6e0 (CRefItem tag 1).
-// Fields (_layouts.json "CRefItem_48d48c"): field_0x8 = char[0x100] (Int8Array), field_0x108 = GetTickCount at
+// Fields: field_0x8 = char[0x100] (Int8Array), field_0x108 = GetTickCount at
 // construction, field_0x10c = int32 written as two words by the ctor (setLo16/setHi16, overlap group
 // +0x10c..+0x10f), field_0x110 = int32.
-// Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { hi16s, lo16s, setHi16, setLo16 } from "../runtime/mem.js";
 import { CRefItem, setClass } from "./classes.ts";
@@ -13,7 +12,7 @@ import { readTickCount } from "./free_407e51.js";
 
 // vtable 0x48d48c
 export class CRefItem_48d48c extends CRefItem {
-    // Port of sub_43c740 — PseudoC-result/sub_43c740.c; ghidra fcn.0043c740.c; disasm 0x43c740
+    // Original: sub_43c740 at 0x43c740
     // Deleting dtor (vtable 0x48d48c slot +0). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flags.
     destroy(flags: any): any {
             setClass(this, CRefItem_48d48c);                               // 0x43c74a: mov dword [ebx], 0x48d48c
@@ -24,14 +23,14 @@ export class CRefItem_48d48c extends CRefItem {
         return this;                                               // 0x43c766: mov eax, ebx
     }
 
-    // Port of sub_43c790 — PseudoC-result/sub_43c790.c; ghidra fcn.0043c790.c; disasm 0x43c790
+    // Original: sub_43c790 at 0x43c790
     // __thiscall (ecx = this), plain ret. Returns dword +0x110.
     /** Returns the message kind/category (+0x110) used to pick its color. */
     getMessageKind(): any {
         return this.messageKind;                                 // 0x43c797..0x43c79a: mov eax, [ebp-4]; mov eax, dword [eax+0x110]
     }
 
-    // Port of sub_43c7b0 — PseudoC-result/sub_43c7b0.c; ghidra fcn.0043c7b0.c; disasm 0x43c7b0
+    // Original: sub_43c7b0 at 0x43c7b0
     // __thiscall (ecx = this), plain ret. Returns &this+8 = the embedded char[0x100] (field_0x8 byte array, §12b:
     // a pointer to the start of the array is the array itself).
     /** Returns the message text buffer (+0x8). */
@@ -39,14 +38,14 @@ export class CRefItem_48d48c extends CRefItem {
         return this.text;                                   // 0x43c7b7..0x43c7ba: mov eax, [ebp-4]; add eax, 8
     }
 
-    // Port of sub_43c7d0 — PseudoC-result/sub_43c7d0.c; ghidra fcn.0043c7d0.c; disasm 0x43c7d0
+    // Original: sub_43c7d0 at 0x43c7d0
     // __thiscall (ecx = this), plain ret. Returns dword +0x108 (tick count stored by the ctor).
     /** Returns the GetTickCount value recorded when the message was created (+0x108). */
     getCreationTick(): any {
         return this.creationTick;                                 // 0x43c7d7..0x43c7da: mov eax, [ebp-4]; mov eax, dword [eax+0x108]
     }
 
-    // Port of sub_43c4b0 — PseudoC-result/sub_43c4b0.c; ghidra fcn.0043c4b0.c; disasm 0x43c4b0
+    // Original: sub_43c4b0 at 0x43c4b0
     // Ctor. __thiscall (ecx = this), 3 stack slots (ret 0xc): s0 = source string (char*), s1 = packed dword
     // (low word → word +0x10c, high word → word +0x10e; _abi.json packed_slots [1]), s2 = int32 → +0x110.
     // Returns this.
@@ -55,7 +54,7 @@ export class CRefItem_48d48c extends CRefItem {
         this.initRefItem(1);                                       // 0x43c4b6..0x43c4ba: push 1; mov ecx, ebx; call sub_4176c0 (CRefItem ctor, tag 1)
         setClass(this, CRefItem_48d48c);                                   // 0x43c4bf: mov dword [ebx], 0x48d48c
         // 0x43c4c5..0x43c4cc: push [ebp+0x8]; lea eax, [ebx+0x8]; push eax; call sub_469210 (strcpy; cleaned @0x43c4fb)
-        // UNVERIFIED: original can overflow field_0x8 (char[0x100]) here (decision X8: unbounded strcpy)
+        // UNVERIFIED: original can overflow field_0x8 (char[0x100]) here (unbounded strcpy)
         strcpy(this.text, s0);
         // 0x43c4d1..0x43c4d5: mov ax, word [ebp+0xc]; mov word [ebx+0x10c], ax
         this.location = setLo16(this.location, lo16s(s1));

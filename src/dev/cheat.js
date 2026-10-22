@@ -157,11 +157,11 @@ function addTroop(type, count = 1) {
     for (let i = 0; i < count; i++) {
         let unit;
         if (t !== 5) {                                       // 0x4275c8: cmp type, 5
-            unit = new CCharacter(); // 0x4275d0: operator new(0xfc); decision X2
+            unit = new CCharacter(); // 0x4275d0: operator new(0xfc)
             const host = world.findFreeRoadCellNearObject(anchor.obj);      // 0x4275f1..0x4275fc: free road cell near the anchor
             unit = unit.initCharacter(world, host, t, local);  // 0x427601..0x427609: CCharacter ctor
         } else {
-            unit = new CCadillac(); // 0x427614: operator new(0x10c); decision X2
+            unit = new CCadillac(); // 0x427614: operator new(0x10c)
             const host = world.findFreeUnrestrictedRoadCellNearObject(anchor.obj);      // 0x427630..0x427639: free road cell (car variant)
             unit = unit.initCadillac(world, host, local);     // 0x42763e..0x427647: CCadillac ctor
         }

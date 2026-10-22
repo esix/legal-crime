@@ -1,7 +1,6 @@
 // CAppSub10834 — embedded struct at CApp+0x10834, size 0x10, no vtable (CApp.md §9).
 // Holds a CList (field_0x0, composition per X5) of CRefItem_491440 records (new(0x24) + sub_464160): a message
 // history used for duplicate detection (sub_464280) and expired after 0x927c0 ms (sub_464307).
-// Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { initLayout } from "../runtime/layouts.js";
 import { CRefItem_491440 } from "./classes.ts";
@@ -17,7 +16,7 @@ export class CAppSub10834 {
     constructor() { initLayout(this, new.target); }
 
 
-    // Port of sub_4641b4 — PseudoC-result/sub_4641b4.c; ghidra fcn.004641b4.c; disasm 0x4641b4
+    // Original: sub_4641b4 at 0x4641b4
     // Ctor. __fastcall (ecx = this), plain ret. Returns this.
     /** Constructor: initializes the message history list; returns this. */
     initMessageHistory(): any {
@@ -25,7 +24,7 @@ export class CAppSub10834 {
       return this;                         // 0x4641c3: mov eax, [ebp-4]
     }
 
-    // Port of sub_4641d0 — PseudoC-result/sub_4641d0.c; ghidra fcn.004641d0.c; disasm 0x4641d0
+    // Original: sub_4641d0 at 0x4641d0
     // Dtor. __fastcall (ecx = this), plain ret. Pops every item (deleting dtor on each), then CList destroy.
     /** Destructor: deletes every history entry, then destroys the list. */
     destroyMessageHistory(): any {
@@ -43,7 +42,7 @@ export class CAppSub10834 {
       return; // eax not set: original returns caller's stale eax (sub_41f2c7 returns "none")
     }
 
-    // Port of sub_464213 — PseudoC-result/sub_464213.c; ghidra fcn.00464213.c; disasm 0x464213
+    // Original: sub_464213 at 0x464213
     // Append. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = message object.
     // Returns the eax of the last call made (0 when the record could not be built).
     /** Appends a history entry built from the message's id, sequence and text. */
@@ -69,7 +68,7 @@ export class CAppSub10834 {
       return eax;                           // 0x464271..0x464276: ret 4
     }
 
-    // Port of sub_464280 — PseudoC-result/sub_464280.c; ghidra fcn.00464280.c; disasm 0x464280
+    // Original: sub_464280 at 0x464280
     // Find duplicate. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = message object.
     // Returns 1 if an item matches (sub_4643e0 == sub_4191a0, 16-bit sub_464400 == sub_4643a0, equal strings), else 0.
     /** Returns 1 if a history entry matches the message's id, sequence and text, else 0. */
@@ -102,7 +101,7 @@ export class CAppSub10834 {
       return 0;                             // 0x46429a..0x4642a0: xor eax, eax; ret 4
     }
 
-    // Port of sub_464307 — PseudoC-result/sub_464307.c; ghidra fcn.00464307.c; disasm 0x464307
+    // Original: sub_464307 at 0x464307
     // Expire. __fastcall (ecx = this), plain ret. Deletes every item whose sub_464440 time + 0x927c0 < GetTickCount
     // (signed compare). Every return has eax = the last sub_41f3c2 result (0).
     /** Deletes history entries older than 600000 ms. */

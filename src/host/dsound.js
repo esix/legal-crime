@@ -4,7 +4,7 @@
 // §6.1 host-model table and the "main thread" renderer are the same module. The state machine (position,
 // playing, looping, volume) is authoritative for every return value; WebAudio only renders it.
 //
-// COM objects (_conventions.md §5, §12d): host objects { vtable, ... }; vtable = frozen object keyed by byte
+// COM objects: host objects { vtable, ... }; vtable = frozen object keyed by byte
 // offset (DirectX 5 SDK dsound.h order, host-layer.md §1 COM table). Slot functions take the interface object
 // first: obj.vtable[0xNN](obj, ...). Slots the game never calls are bound to throwing stubs (§1 last paragraph).
 //
@@ -35,7 +35,7 @@ const WAVE_FORMAT_PCM = 1;                   // WAVEFORMATEX.wFormatTag, sub_41a
 // AudioContext management (Q-AUD-4)
 // ---------------------------------------------------------------------------------------------
 
-let masterGain = null;      // GainNode: primary buffer volume (§6.1 "Primary volume = master gain")
+let masterGain = null;      // GainNode: primary buffer volume
 let masterVolume = 0;       // primary IDirectSoundBuffer::SetVolume value (hundredths of dB); 0 = full
 
 // DirectSound volume (hundredths of a dB, -10000 = silence) → linear gain (§6.1 host table: 10^(v/2000)).
@@ -97,7 +97,7 @@ function parseWaveFormat(w) {
         };
     }
     if (w && typeof w === 'object' && !ArrayBuffer.isView(w)) {
-        // 'WAVEFORMATEX' layout (_layouts.json): field_0x0 wFormatTag, field_0x2 nChannels, field_0x4
+        // 'WAVEFORMATEX' layout: field_0x0 wFormatTag, field_0x2 nChannels, field_0x4
         // nSamplesPerSec, field_0x8 nAvgBytesPerSec, field_0xc nBlockAlign, field_0xe wBitsPerSample.
         return {
             tag: w.field_0x0 & 0xffff, channels: w.field_0x2 & 0xffff, rate: w.field_0x4 >>> 0,
@@ -116,7 +116,7 @@ function slotStub(iface, name) {
 
 // ---------------------------------------------------------------------------------------------
 // IDirectSoundBuffer — secondary (static) buffers: CSoundSlot sub_4085f6 / sub_408780 / sub_408810 /
-// sub_408980 / sub_4089a0 / sub_408a40 (§6.1).
+// sub_408980 / sub_4089a0 / sub_408a40.
 // ---------------------------------------------------------------------------------------------
 
 // Byte rate of the buffer's format (frequency is never changed: SetFrequency 0x44 has no call site, §1).
@@ -222,7 +222,7 @@ function DSB_GetStatus(self, pdwStatus) {
 }
 
 // IDirectSoundBuffer::Lock (0x2c) — sub_4085f6 @0x4086c1 / sub_408810 @0x4088be:
-// Lock(buf, 0, n, &p1, &b1, 0, 0, 0). p1 receives a byte view of the buffer memory (§12b) which the game fills
+// Lock(buf, 0, n, &p1, &b1, 0, 0, 0). p1 receives a byte view of the buffer memory which the game fills
 // with memcpy (sub_469380 @0x4086c8) and passes back to Unlock.
 function DSB_Lock(self, dwWriteCursor, dwWriteBytes, ppvAudioPtr1, pdwAudioBytes1, ppvAudioPtr2, pdwAudioBytes2, dwFlags) {
     // UNVERIFIED: DSBLOCK_FROMWRITECURSOR / DSBLOCK_ENTIREBUFFER have no call site (every site passes 0).
@@ -343,7 +343,7 @@ function DSP_SetFormat(self, pcfxFormat) {
     return DS_OK;
 }
 
-// IDirectSoundBuffer::SetVolume (0x3c) on the primary — sub_41a4f0 @0x41a5fb (SetVolume(0)). Master gain (§6.1).
+// IDirectSoundBuffer::SetVolume (0x3c) on the primary — sub_41a4f0 @0x41a5fb (SetVolume(0)). Master gain.
 function DSP_SetVolume(self, lVolume) {
     masterVolume = lVolume | 0;
     if (masterGain) masterGain.gain.value = dbToGain(masterVolume);

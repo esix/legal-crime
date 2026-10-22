@@ -1,7 +1,6 @@
 // CCommand_Id20 — vtable 0x4838bc, base CCommand 0x483830, size 0x28, factory id 0x14
 // (ControlsCommands.md §3.12 / §3.1.1). No own fields; parameters live in the CCommand heap buffers:
 // +0x18 int16[1] = target object id.
-// Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { CCommand, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
@@ -9,7 +8,7 @@ import { crtOperatorDelete } from "./crt.js";
 
 // vtable 0x4838bc
 export class CCommand_Id20 extends CCommand {
-    // Port of sub_426f98 — PseudoC-result/sub_426f98.c; ghidra fcn.00426f98.c (absent); disasm 0x426f98
+    // Original: sub_426f98 at 0x426f98
     // vtable slot +0x2c (Execute); thiscall (this, event), ret 4 (0x426ffb). s0 is never read.
     // PseudoC renders it as fastcall with no stack argument; the asm `ret 0x4` gives one stack slot.
     onTimerEvent(eventCode: any): any {
@@ -29,14 +28,14 @@ export class CCommand_Id20 extends CCommand {
       return 1;                               // 0x426ff2: mov eax, 1
     }
 
-    // Port of sub_4297b0 — PseudoC-result/sub_4297b0.c; ghidra fcn.004297b0.c (absent); disasm 0x4297b0
+    // Original: sub_4297b0 at 0x4297b0
     // vtable slot +0x50 (type id). No stack inputs; ecx (arg1) not read (Q1: vtable-slot target takes ecx).
     // Returns al only.
     getFactoryId(): any {
       return 0x14;                            // 0x4297b3: mov al, 0x14
     }
 
-    // Port of sub_4297c0 — PseudoC-result/sub_4297c0.c; ghidra fcn.004297c0.c (absent); disasm 0x4297c0
+    // Original: sub_4297c0 at 0x4297c0
     // vtable slot +0x74 (deleting dtor); thiscall (this, flags), ret 4 (0x4297ea).
     destroyCommand(flags: any): any {
       if (this) {                             // 0x4297c6..0x4297c8: test ebx, ebx; je 0x4297e6
@@ -49,8 +48,8 @@ export class CCommand_Id20 extends CCommand {
       return this;                            // 0x4297e6: mov eax, ebx
     }
 
-    // Port of sub_426f60 — PseudoC-result/sub_426f60.c; ghidra fcn.00426f60.c (absent); disasm 0x426f60
-    // ctor: thiscall (this, world, target), ret 8 (0x426f95). ecx is taken per _abi.json (Q10).
+    // Original: sub_426f60 at 0x426f60
+    // ctor: thiscall (this, world, target), ret 8 (0x426f95). ecx is taken per _abi.json.
     /** Constructor (CCommand_Id20). */
     initCommandId20(world: any, target: any): any {
       this.initCommand(world);                 // 0x426f66..0x426f6b: push [ebp+8]; ecx = ebx; CCommand ctor(world)
@@ -61,7 +60,7 @@ export class CCommand_Id20 extends CCommand {
       return this;                            // 0x426f91: mov eax, ebx
     }
 
-    // Port of sub_4302c0 — PseudoC-result/sub_4302c0.c; ghidra fcn.004302c0.c; disasm 0x4302c0
+    // Original: sub_4302c0 at 0x4302c0
     // factory default ctor (fastcall, ecx = this), plain `ret` (0x4302d9).
     /** Default constructor (CCommand_Id20). */
     initCommandId20Default(): any {

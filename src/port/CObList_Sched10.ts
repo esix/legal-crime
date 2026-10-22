@@ -13,7 +13,7 @@ export class CObList_Sched10 {
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
-    // Port of sub_4173b8 — PseudoC-result/sub_4173b8.c; ghidra (absent); disasm 0x4173b8
+    // Original: sub_4173b8 at 0x4173b8
     // Slot +0x08. __thiscall (ecx = this), 2 stack slots (ret 8): s0 = CList op; s1 is popped but never
     // read (callers push it, e.g. 0x4174ca push edi(0)). Returns the event target (event+8) or 0.
     /** Move cursor by CList op; return the event's target object or 0 */
@@ -27,7 +27,7 @@ export class CObList_Sched10 {
         return var_4.getWrappedObject();           // 0x4173de..0x4173e1: mov ecx, [ebp-4]; call sub_4175c0; ret 8
     }
 
-    // Port of sub_4173f0 — PseudoC-result/sub_4173f0.c; ghidra (absent); disasm 0x4173f0
+    // Original: sub_4173f0 at 0x4173f0
     // Slot +0x00. __thiscall (ecx = this), 3 stack slots (ret 0xc): s0 = out CPtr, s1 = CList op; s2 is
     // popped but never read. *out = event time (sub_4175e0) or 0 (sub_402cb0); returns out.
     /** Move cursor by CList op; write event time (or 0) to out param */
@@ -41,7 +41,7 @@ export class CObList_Sched10 {
         return var_4.getEventTime(outTime);     // 0x41741e..0x417424: push dword [ebp+8]; mov ecx, [ebp-4]; call sub_4175e0; ret 0xc
     }
 
-    // Port of sub_417430 — PseudoC-result/sub_417430.c; ghidra (absent); disasm 0x417430
+    // Original: sub_417430 at 0x417430
     // Slot +0x04. __thiscall (ecx = this), 2 stack slots (ret 8): s0 = CList op; s1 is popped but never
     // read. Returns the event code (sub_417600) or 0.
     /** Move cursor by CList op; return the event's code or 0 */
@@ -58,7 +58,7 @@ export class CObList_Sched10 {
         return var_4.getEventCode();
     }
 
-    // Port of sub_417464 — PseudoC-result/sub_417464.c; ghidra (absent); disasm 0x417464
+    // Original: sub_417464 at 0x417464
     // Slot +0x0c. __thiscall (ecx = this), 2 stack slots (ret 8): s0 = CList op; s1 is popped but never
     // read. Returns the raw CList item (the event record) of the op.
     /** Move cursor by CList op; return the raw event record */
@@ -67,18 +67,18 @@ export class CObList_Sched10 {
         return this.items.navigate(op);
     }
 
-    // Port of sub_417480 — PseudoC-result/sub_417480.c; ghidra (absent); disasm 0x417480
+    // Original: sub_417480 at 0x417480
     // Slot +0x10. __thiscall (ecx = this), 3 stack slots (ret 0xc): s0 = target, s1 = code (low word read by
     // sub_417620), s2 = time (passed directly, no CPtr temporary). Appends a new event record (insert mode 8).
     // Returns the sub_41f3e0 result.
     /** Append a new scheduled event record (target, code, time) to this bucket */
     addEvent(target: any, code: any, time: any): any {
-        let ebx: any = new CRefItem_4777f0().initRefItem4777f0(target, code, time);  // 0x417488..0x417492: push 0x14; call operator new; add esp, 4; mov ebx, eax; decision X2 (ctor sub_417620 = CRefItem_4777f0)
+        let ebx: any = new CRefItem_4777f0().initRefItem4777f0(target, code, time);  // 0x417488..0x417492: push 0x14; call operator new; add esp, 4; mov ebx, eax (ctor sub_417620 = CRefItem_4777f0)
         // 0x4174aa..0x4174b3: push ebx; push 8; ecx = [ebp-4] + 4; call sub_41f3e0
         return this.items.insertItem(8, ebx);
     }
 
-    // Port of sub_4174c0 — PseudoC-result/sub_4174c0.c; ghidra (absent); disasm 0x4174c0
+    // Original: sub_4174c0 at 0x4174c0
     // Slot +0x14. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = target.
     // Iterates with slot +0x8 and removes every event of target with slot +0x18. Returns the count
     // (16-bit counter di, edi zeroed at 0x4174c8, so the upper half of eax is 0).
@@ -99,7 +99,7 @@ export class CObList_Sched10 {
         return edi;                         // 0x4174da: mov eax, edi; ret 4
     }
 
-    // Port of sub_417504 — PseudoC-result/sub_417504.c; ghidra (absent); disasm 0x417504
+    // Original: sub_417504 at 0x417504
     // Slot +0x18. __thiscall (ecx = this), plain ret. Removes the cursor node and deletes its event record.
     // Returns eax as left by the last call (sub_41f670, or the record's deleting dtor).
     /** Unlink the cursor event and delete its record */
@@ -117,7 +117,7 @@ export class CObList_Sched10 {
         return eax;                         // 0x41752f: ret (eax from the last call)
     }
 
-    // Port of sub_417810 — PseudoC-result/sub_417810.c; ghidra (absent); disasm 0x417810
+    // Original: sub_417810 at 0x417810
     // Deleting dtor (vector-dtor callback of sub_4177e0). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flags.
     /** Destructor (CObList_Sched10); does not free the object. */
     destructObListSched10(arg2: any): any {
@@ -129,7 +129,7 @@ export class CObList_Sched10 {
         return this;                        // 0x417837: mov eax, ebx
     }
 
-    // Port of sub_417840 — PseudoC-result/sub_417840.c; ghidra (absent); disasm 0x417840
+    // Original: sub_417840 at 0x417840
     // Ctor (vector-ctor callback of sub_4172d7). fastcall (ecx = this), plain ret. Returns this.
     /** Constructor (CObList_Sched10). */
     initObListSched10(): any {

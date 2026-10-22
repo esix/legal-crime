@@ -12,9 +12,9 @@
 // ("not a function, no ABI"). Their code is ported inline in sub_410ec3 (CGameScreen_part7.js, wave 0 batch 12).
 // They are exported here only as throwing stubs so that no "not yet ported" stub is generated for them.
 //
-// Representations (_conventions.md §12):
-//  - [ebp-0x8]/[ebp-0x4] in sub_40f126 is a Win32 SIZE local passed to GetTextExtentPoint32A → zeroInit({}, 'W32_SIZE') (§12d).
-//  - The out-param [ebp-0x4] of sub_414fd0 is a localRef (§4); sub_414fd0's s1 is a ref (int32* out-param).
+// Representations:
+//  - [ebp-0x8]/[ebp-0x4] in sub_40f126 is a Win32 SIZE local passed to GetTextExtentPoint32A → zeroInit({}, 'W32_SIZE').
+//  - The out-param [ebp-0x4] of sub_414fd0 is a localRef; sub_414fd0's s1 is a ref (int32* out-param).
 // <imports>
 import { G } from "../runtime/globals.js";
 import { zeroInit } from "../runtime/layouts.js";
@@ -23,7 +23,7 @@ import { GetTextExtentPoint32A, SelectObject, SetBkMode, SetTextAlign, SetTextCo
 import { strlen } from "./crt.js";
 // </imports>
 
-// Port of sub_40f126 — PseudoC-result/sub_40f126.c; ghidra fcn.0040f126.c; disasm 0x40f126
+// Original: sub_40f126 at 0x40f126
 // __stdcall, ret 0x1c (7 slots): s0 = HDC, s1 = char* text, s2 = x, s3 = y, s4 = max text width,
 // s5 = font index (sub_41ab73), s6 = colour index (+100 → TA_CENTER).
 // Draws text with a 2-pixel shadow (colour 0x2101010) and then in the colour picked by s6.
@@ -98,37 +98,37 @@ export function drawShadowedText(hdc, text, x, y, maxWidth, fontIndex, colorInde
     return; // eax not set: original returns caller's stale eax (_abi.json returns "none"; eax = SelectObject result here)
 }
 
-// Port of sub_410f60 — PseudoC-result/sub_410f60.c; disasm 0x410f60
+// Original: sub_410f60 at 0x410f60
 // Not a function: _abi.json "fragment_of": ["sub_410ec3"]; entries 24/56 ('H'/'h') of the jump table at 0x4770d4
 // (dispatch 0x410f59). Its code belongs to sub_410ec3. Kept as a throwing stub.
 export const sub_410f60 = unported('sub_410f60'); // fragment of sub_410ec3 (jump-table case), not an entry point
 
-// Port of sub_4110e9 — PseudoC-result/sub_4110e9.c; disasm 0x4110e9
+// Original: sub_4110e9 at 0x4110e9
 // Not a function: _abi.json "fragment_of": ["sub_410ec3"]; entries 29/61 ('M'/'m') of the jump table at 0x4770d4
 // (dispatch 0x410f59). Its code belongs to sub_410ec3. Kept as a throwing stub.
 export const sub_4110e9 = unported('sub_4110e9'); // fragment of sub_410ec3 (jump-table case), not an entry point
 
-// Port of sub_41142e — PseudoC-result/sub_41142e.c; disasm 0x41142e
+// Original: sub_41142e at 0x41142e
 // Not a function: _abi.json "fragment_of": ["sub_410ec3"]; entries 25/57 ('I'/'i') of the jump table at 0x4770d4
 // (dispatch 0x410f59). Its code belongs to sub_410ec3. Kept as a throwing stub.
 export const sub_41142e = unported('sub_41142e'); // fragment of sub_410ec3 (jump-table case), not an entry point
 
-// Port of sub_4114cb — PseudoC-result/sub_4114cb.c; disasm 0x4114cb
+// Original: sub_4114cb at 0x4114cb
 // Not a function: _abi.json "fragment_of": ["sub_410ec3"]; entries 23/55 ('G'/'g') of the jump table at 0x4770d4
 // (dispatch 0x410f59). Its code belongs to sub_410ec3. Kept as a throwing stub.
 export const sub_4114cb = unported('sub_4114cb'); // fragment of sub_410ec3 (jump-table case), not an entry point
 
-// Port of sub_411594 — PseudoC-result/sub_411594.c; disasm 0x411594
+// Original: sub_411594 at 0x411594
 // Not a function: _abi.json "fragment_of": ["sub_410ec3"]; entries 17/49 ('A'/'a') of the jump table at 0x4770d4
 // (dispatch 0x410f59). Its code belongs to sub_410ec3. Kept as a throwing stub.
 export const sub_411594 = unported('sub_411594'); // fragment of sub_410ec3 (jump-table case), not an entry point
 
-// Port of sub_41194a — PseudoC-result/sub_41194a.c; disasm 0x41194a
+// Original: sub_41194a at 0x41194a
 // Not a function: _abi.json "fragment_of": ["sub_410ec3"]; entries 0..9 ('0'..'9') of the jump table at 0x4770d4
 // (dispatch 0x410f59). Its code belongs to sub_410ec3. Kept as a throwing stub.
 export const sub_41194a = unported('sub_41194a'); // fragment of sub_410ec3 (jump-table case), not an entry point
 
-// Port of sub_416790 — PseudoC-result/sub_416790.c; ghidra fcn.00416790.c; disasm 0x416790
+// Original: sub_416790 at 0x416790
 // No register or stack inputs (_abi.json params []). Returns the constant 0x3c.
 /** Returns the constant time interval 0x3c (60). */
 export function getBaseTimeInterval() {

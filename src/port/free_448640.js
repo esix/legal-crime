@@ -1,7 +1,7 @@
 // free_448640.js — free function (no owning class per _owners_final.json), batch B_448640.
 // Strict port of: sub_448640.
 //
-// Representations used in this file (_conventions.md §12):
+// Representations used in this file:
 //  - s1 is the byte grid the caller passes (sub_447870 @0x447887: `mov ecx, 0x4e3058; push ecx` → G.data_4e3058,
 //    a Uint8Array, _globals.md 0x4e3058). sub_448640 writes the 17x17 window (row stride 0x11) at its start.
 //  - The 16-bit registers ax/bx/cx/dx and the stack locals are JS numbers holding the sign-extended low word

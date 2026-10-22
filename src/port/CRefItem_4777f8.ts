@@ -7,7 +7,7 @@ import { crtOperatorDelete } from "./crt.js";
 
 // vtable 0x4777f8
 export class CRefItem_4777f8 extends CRefItem {
-    // Port of sub_4176e0 — PseudoC-result/sub_4176e0.c; ghidra (absent); disasm 0x4176e0
+    // Original: sub_4176e0 at 0x4176e0
     // Deleting dtor (vtable 0x4777f8 slot +0). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flags.
     destroy(flags: any): any {
             setClass(this, CRefItem_4777f8);        // 0x4176ea: mov dword [ebx], 0x4777f8
@@ -18,21 +18,21 @@ export class CRefItem_4777f8 extends CRefItem {
         return this;                        // 0x417706: mov eax, ebx
     }
 
-    // Port of sub_4175c0 — PseudoC-result/sub_4175c0.c; ghidra fcn.004175c0.c; disasm 0x4175c0
+    // Original: sub_4175c0 at 0x4175c0
     // __thiscall (ecx = this), no stack slots (plain ret). Returns field_0x8.
     /** Returns the wrapped object pointer (+0x8). */
     getWrappedObject(): any {
         return this.target;              // 0x4175c7..0x4175ca: mov eax, [eax+8]
     }
 
-    // Port of sub_43c320 — PseudoC-result/sub_43c320.c; ghidra fcn.0043c320.c; disasm 0x43c320
+    // Original: sub_43c320 at 0x43c320
     // __thiscall (ecx = this), no stack slots (plain ret). Returns field_0x8 (same body as sub_4175c0).
     /** Returns the wrapped object (+0x8) as the event target (same as getWrappedObject). */
     getEventTarget(): any {
         return this.target;              // 0x43c327..0x43c32a: mov eax, [eax+8]
     }
 
-    // Port of sub_417650 — PseudoC-result/sub_417650.c; ghidra fcn.00417650.c; disasm 0x417650
+    // Original: sub_417650 at 0x417650
     // Ctor. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = wrapped pointer.
     /** Constructor (CRefItem_4777f8). */
     initRefItem4777f8(arg2: any): any {

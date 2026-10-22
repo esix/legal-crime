@@ -13,7 +13,7 @@ import { ro_u8 } from '../runtime/image.js';
 import { H } from './state.js';
 
 // Static host registry: full key path (root name + '\' + subkey, compared case-insensitively) ->
-// { values: { NAME: { type, data: Uint8Array } } }. Empty by decision (§8, §3.6).
+// { values: { NAME: { type, data: Uint8Array } } }. Empty by decision.
 const HOST_REGISTRY = {};
 H.registry = HOST_REGISTRY;                            // state.js "registry" (files module)
 

@@ -1,8 +1,7 @@
 // C4681e0 "CVideoPlayer" — no vtable, size 0x8 (UIObjectsSmall.md §11; _layouts.json "C4681e0").
 // Fields: +0x0 HWND (MCI window), +0x4 ptr→char video file name (image VA, e.g. 0x478ab2 "Welcome.avi").
-// Win32 imports are host shims named after the import (§8). MCIWndCreateA is reached through the import
+// Win32 imports are host shims named after the import. MCIWndCreateA is reached through the import
 // thunk sub_472c9e (`jmp [0x401e10]`, crt-library.md §6 table); the thunk has no owner and is called by import name.
-// Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { lo16s, localRef } from "../runtime/mem.js";
@@ -18,7 +17,7 @@ export class C4681e0 {
     constructor() { initLayout(this, new.target); }
 
 
-    // Port of sub_4681e0 — PseudoC-result/sub_4681e0.c; ghidra fcn.004681e0.c; disasm 0x4681e0
+    // Original: sub_4681e0 at 0x4681e0
     // ctor. __thiscall: ecx = this (spilled @0x4681e4), one stack slot s0 = file name (ret 4 @0x4681f5). Returns this.
     // The `push eax` @0x4681e3 only reserves the local [ebp-0x4]; eax is not a param.
     /** Constructor: stores the video file name pointer; returns this. */
@@ -27,7 +26,7 @@ export class C4681e0 {
       return this;                             // 0x4681f0: mov eax, ecx
     }
 
-    // Port of sub_4681f8 — PseudoC-result/sub_4681f8.c; ghidra fcn.004681f8.c; disasm 0x4681f8
+    // Original: sub_4681f8 at 0x4681f8
     // __thiscall: ecx = this (spilled @0x4681fc), plain `ret` (0x46820d). Returns eax of DestroyWindow.
     /** Destroys the MCI video window; returns the DestroyWindow result. */
     destroyVideoWindow(): any {
@@ -35,7 +34,7 @@ export class C4681e0 {
       return DestroyWindow(this.hwnd);
     }
 
-    // Port of sub_468215 — PseudoC-result/sub_468215.c; ghidra fcn.00468215.c; disasm 0x468215
+    // Original: sub_468215 at 0x468215
     // __thiscall: ecx = this (@0x46821f), two stack slots s0 = parent HWND, s1 = HINSTANCE (ret 8 @0x46834c/0x468369).
     // Reads the video directory from HKLM\SOFTWARE\Byte Enchanters Oy Inc.\Legal Crime\VIDEOLOC, creates the MCI
     // window for "<dir><file>", centres it on (0x190, 0x12c) and sends message 0x806. Returns 1 / 0.

@@ -1,10 +1,9 @@
 // CTextWidget — text edit box. vtable 0x476650 (slot +0x0 sub_406133 draw, +0x4 sub_406470 key input),
 // base CTextWidgetBase (vtable 0x476648, packed: +0x7 i32, +0xb ptr next, +0xf ptr prev, +0x13 u8 focus),
 // size 0x48 (UIObjectsSmall.md §12/§13; _layouts.json "CTextWidget", "CTextWidgetBase").
-// +0x14 is a heap char buffer (operator new(cap+1)); raw byte buffers are typed arrays (§12c), here Int8Array
-// (char, §11 "Strings"). A pointer into it (buf + n) is `buf.subarray(n)` (§12b).
-// Stack SIZE locals (cx at +0x0, cy at +0x4) are zeroInit({}, 'W32_SIZE') and RECT locals 'W32_RECT' (§12d).
-// Faithful port; see docs/specs/structs/_conventions.md.
+// +0x14 is a heap char buffer (operator new(cap+1)); raw byte buffers are typed arrays, here Int8Array
+// (char, §11 "Strings"). A pointer into it (buf + n) is `buf.subarray(n)`.
+// Stack SIZE locals (cx at +0x0, cy at +0x4) are zeroInit({}, 'W32_SIZE') and RECT locals 'W32_RECT'.
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_u8 } from "../runtime/image.js";
@@ -18,7 +17,7 @@ import { readTickCount } from "./free_407e51.js";
 
 // vtable 0x476650
 export class CTextWidget extends CTextWidgetBase {
-    // Port of sub_406133 — PseudoC-result/sub_406133.c; ghidra fcn.00406133.c (absent); disasm 0x406133
+    // Original: sub_406133 at 0x406133
     // vtable 0x476650 slot +0x0 (draw). __thiscall (ecx = this), plain `ret`, no stack params.
     // Draws the text (shadow + coloured), the caret rectangle (FillRect, blinking), with GDI on the surface DC.
     draw(): any {
@@ -45,9 +44,9 @@ export class CTextWidget extends CTextWidgetBase {
             eax = G.data_477994.getFont(this.fontIndex);
             const var_34 = SelectObject(hdcRef.get(), eax);         // 0x4061b6..0x4061c0: push eax; push hdc; call [0x401f70]
             // [ebp-0x30] / [ebp-0x2c]: SIZE (cx, cy)
-            const size = zeroInit({}, 'W32_SIZE');          // stack-local SDK struct (§12d)
+            const size = zeroInit({}, 'W32_SIZE');          // stack-local SDK struct
             // [ebp-0x28]..[ebp-0x1c]: RECT (left +0x0, top +0x4, right +0x8, bottom +0xc); every field is written before FillRect
-            const rect = zeroInit({}, 'W32_RECT');          // stack-local SDK struct (§12d)
+            const rect = zeroInit({}, 'W32_RECT');          // stack-local SDK struct
             // 0x4061c3..0x4061d1: GetTextExtentPoint32A(hdc, "A" @0x476644, 1, &size)
             GetTextExtentPoint32A(hdcRef.get(), 0x476644, 1, size);
             // 0x4061d7..0x4061e0: eax = [esi+0x28] - cy; cdq; sub eax, edx; sar eax  (signed /2, truncating)
@@ -152,7 +151,7 @@ export class CTextWidget extends CTextWidgetBase {
         return eax;                                         // 0x40642a
     }
 
-    // Port of sub_406470 — PseudoC-result/sub_406470.c; ghidra fcn.00406470.c (absent); disasm 0x406470
+    // Original: sub_406470 at 0x406470
     // vtable 0x476650 slot +0x4 (key input). __thiscall (ecx = this), ret 8:
     //   s0 = key (word read @0x4064e1 movzx / byte read @0x406705), s1 = flags dword (test 0x1000000 @0x4064d4).
     // Returns 1 after an extended (arrow) key, else 0.
@@ -173,7 +172,7 @@ export class CTextWidget extends CTextWidgetBase {
         const eax0 = G.data_477994.getFont(this.fontIndex);
         const var_c = SelectObject(hdcRef.get(), eax0);     // 0x4064c7..0x4064d1: push eax; push hdc; call [0x401f70]
         // [ebp-0x8] / [ebp-0x4]: SIZE (cx, cy)
-        const size = zeroInit({}, 'W32_SIZE');              // stack-local SDK struct (§12d)
+        const size = zeroInit({}, 'W32_SIZE');              // stack-local SDK struct
         let ebx: any;
         if ((keyFlags & 0x1000000) !== 0) {                     // 0x4064d4: test dword [ebp+0xc], 0x1000000; je 0x4065c8
             const eax = keyCode & 0xffff;                      // 0x4064e1: movzx eax, word [ebp+8]
@@ -367,7 +366,7 @@ export class CTextWidget extends CTextWidgetBase {
         return 0;                                           // 0x406655: xor eax, eax; ret 8
     }
 
-    // Port of sub_406114 — PseudoC-result/sub_406114.c; ghidra fcn.00406114.c; disasm 0x406114
+    // Original: sub_406114 at 0x406114
     // Non-virtual dtor. __thiscall (ecx = this), plain `ret`, no stack params. Frees the +0x14 buffer.
     /** Non-virtual dtor: restores the vtable and frees the text buffer. */
     destructTextBox(): any {
@@ -383,7 +382,7 @@ export class CTextWidget extends CTextWidgetBase {
         return eax;                                         // 0x406130: eax = [ebx+0x14] = 0
     }
 
-    // Port of sub_4068a6 — PseudoC-result/sub_4068a6.c; ghidra fcn.004068a6.c; disasm 0x4068a6
+    // Original: sub_4068a6 at 0x4068a6
     // Init geometry/buffer. __thiscall (ecx = this), ret 0x18:
     //   s0 = capacity ([ebp+8]), s1 = x ([ebp+0xc]), s2 = y ([ebp+0x10]), s3 = width ([ebp+0x14]),
     //   s4 = font index ([ebp+0x18]; > 0x63 selects alternate colour and subtracts 0x64), s5 = height ([ebp+0x1c]).
@@ -409,7 +408,7 @@ export class CTextWidget extends CTextWidgetBase {
         this.capacity = eax;                               // 0x4068f1: mov [ebx+0x18], eax
         eax = (eax + 1) | 0;                                // 0x4068f4: inc eax
         // 0x4068f5..0x4068fb: push eax; call sub_46a378 (operator new); add esp, 4
-        // operator new(n) @0x4068f6: raw buffer (§12c) — char buffer, Int8Array (§11 "Strings").
+        // operator new(n) @0x4068f6: raw buffer — char buffer, Int8Array.
         // UNVERIFIED: a negative/huge size (operator new failing with NULL) is not reproduced; the NULL check is kept (X9).
         eax = new Int8Array(eax >>> 0);
         this.textBuffer = eax;                               // 0x4068fe: mov [ebx+0x14], eax
@@ -421,7 +420,7 @@ export class CTextWidget extends CTextWidgetBase {
         return 0;                                           // 0x406921: xor eax, eax; ret 0x18
     }
 
-    // Port of sub_406928 — PseudoC-result/sub_406928.c; ghidra fcn.00406928.c; disasm 0x406928
+    // Original: sub_406928 at 0x406928
     // Hit test. __thiscall (ecx = this), ret 8: s0 = x, s1 = y. Signed compares. Returns 1 if inside, else 0.
     /** Returns 1 if (x, y) lies within the widget rect, else 0. */
     containsPoint(x: any, y: any): any {
@@ -443,10 +442,10 @@ export class CTextWidget extends CTextWidgetBase {
         return eax;                                         // 0x40695d: ret 8
     }
 
-    // Port of sub_406960 — PseudoC-result/sub_406960.c; ghidra fcn.00406960.c; disasm 0x406960
+    // Original: sub_406960 at 0x406960
     // Set text. __thiscall (ecx = this), ret 4: s0 = source char* (strcpy source).
     // Returns eax: 0 when the buffer is NULL, the buffer pointer when s0 is NULL, else strlen of the new text.
-    // s0 is a char* (§12b): an image VA at most call sites (e.g. 0x41795b push 0x4778f2, 0x424723 push 0x480d9c) or a
+    // s0 is a char*: an image VA at most call sites (e.g. 0x41795b push 0x4778f2, 0x424723 push 0x480d9c) or a
     // byte view of a stack buffer (CLicenceScreen 0x45c685: lea eax,[ebp-0x30]); the sub_469210 shim accepts both.
     /** Copies text into the buffer, updates length and resets cursor; returns new length. */
     setText(text: any): any {
@@ -466,7 +465,7 @@ export class CTextWidget extends CTextWidgetBase {
         return eax2;                                        // 0x406991: ret 4
     }
 
-    // Port of sub_4072e0 — PseudoC-result/sub_4072e0.c; ghidra fcn.004072e0.c; disasm 0x4072e0
+    // Original: sub_4072e0 at 0x4072e0
     // Set focus byte (+0x13, CTextWidgetBase field). __thiscall (ecx = this), ret 4: s0 = value (byte read @0x4072e7).
     // Returns al = the byte (upper eax bits are the caller's stale eax; no caller uses the result).
     /** Sets the focus byte (+0x13). */
@@ -476,14 +475,14 @@ export class CTextWidget extends CTextWidgetBase {
         return al;                                          // 0x4072f3: ret 4
     }
 
-    // Port of sub_414e00 — PseudoC-result/sub_414e00.c; ghidra fcn.00414e00.c; disasm 0x414e00
+    // Original: sub_414e00 at 0x414e00
     // Get text buffer. __thiscall (ecx = this), plain `ret`. Returns [this+0x14].
     /** Returns the text buffer (+0x14). */
     getText(): any {
         return this.textBuffer;                             // 0x414e07..0x414e0a: mov eax,[ebp-4]; mov eax,[eax+0x14]
     }
 
-    // Port of sub_418fe0 — PseudoC-result/sub_418fe0.c; ghidra fcn.00418fe0.c; disasm 0x418fe0
+    // Original: sub_418fe0 at 0x418fe0
     // Set next widget in focus chain (+0xb, CTextWidgetBase field). __thiscall (ecx = this), ret 4: s0 = widget ptr.
     // Returns s0 (eax).
     /** Sets the next widget in the focus chain (+0xb). */
@@ -492,7 +491,7 @@ export class CTextWidget extends CTextWidgetBase {
         return nextWidget;                                         // 0x418ff3: ret 4
     }
 
-    // Port of sub_419000 — PseudoC-result/sub_419000.c; ghidra fcn.00419000.c; disasm 0x419000
+    // Original: sub_419000 at 0x419000
     // Set previous widget in focus chain (+0xf, CTextWidgetBase field). __thiscall (ecx = this), ret 4: s0 = widget ptr.
     // Returns s0 (eax).
     /** Sets the previous widget in the focus chain (+0xf). */
@@ -501,7 +500,7 @@ export class CTextWidget extends CTextWidgetBase {
         return prevWidget;                                         // 0x419013: ret 4
     }
 
-    // Port of sub_41ef90 — PseudoC-result/sub_41ef90.c; ghidra fcn.0041ef90.c; disasm 0x41ef90
+    // Original: sub_41ef90 at 0x41ef90
     // __thiscall (ecx = the focused CTextWidgetBase* from CApp+0xd874, callers 0x41b1b3 / 0x41b247), plain ret.
     // Returns the unaligned dword at +0x7 (CTextWidgetBase widget kind tag).
     /** Returns the widget kind tag stored at +0x7. */
@@ -509,7 +508,7 @@ export class CTextWidget extends CTextWidgetBase {
         return this.widgetKind;                             // 0x41ef97..0x41ef9a: mov eax,[ebp-0x4]; mov eax,[eax+0x7]
     }
 
-    // Port of sub_4060a1 — PseudoC-result/sub_4060a1.c; ghidra fcn.004060a1.c; disasm 0x4060a1
+    // Original: sub_4060a1 at 0x4060a1
     // ctor. __thiscall (ecx = this), plain `ret`, no stack params. Returns this (0x40610f: mov eax, ebx).
     /** Constructor (CTextWidget). */
     initTextWidget(): any {
@@ -532,7 +531,7 @@ export class CTextWidget extends CTextWidgetBase {
         return this;                                         // 0x40610f: mov eax, ebx
     }
 
-    // Port of sub_418fc0 — PseudoC-result/sub_418fc0.c; ghidra fcn.00418fc0.c; disasm 0x418fc0
+    // Original: sub_418fc0 at 0x418fc0
     // Set input-mode flag (+0x3c). __thiscall (ecx = this), ret 4: s0 = value. Returns s0 (eax).
     /** Sets +0x3c: when 1, typing into a full buffer drops the first character. */
     setScrollWhenFull(enabled: any): any {

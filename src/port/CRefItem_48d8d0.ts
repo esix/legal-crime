@@ -15,7 +15,7 @@ import { getServerBroadcastList, getServerStartFlag, setServerStartFlag } from "
 
 // vtable 0x48d8d0
 export class CRefItem_48d8d0 extends CRefItem {
-    // Port of sub_445900 — PseudoC-result/sub_445900.c; ghidra (absent); disasm 0x445900
+    // Original: sub_445900 at 0x445900
     // Deleting dtor (vtable 0x48d8d0 slot +0). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flags.
     destroy(flags: any): any {
         this.destructRefItem48d8d0();                                  // 0x44590a..0x44590c: mov ecx, ebx; call sub_444dc3
@@ -25,7 +25,7 @@ export class CRefItem_48d8d0 extends CRefItem {
       return this;                                         // 0x445920: mov eax, ebx
     }
 
-    // Port of sub_444d90 — PseudoC-result/sub_444d90.c; ghidra fcn.00444d90.c; disasm 0x444d90
+    // Original: sub_444d90 at 0x444d90
     // Ctor. __thiscall (ecx = this), 2 stack slots (ret 8): s0 = socket, s1 = owner (server object).
     /** Constructor (CRefItem_48d8d0). */
     initRefItem48d8d0(s0: any, s1: any): any {
@@ -41,7 +41,7 @@ export class CRefItem_48d8d0 extends CRefItem {
       return this;                                         // 0x444dbc: mov eax, ebx
     }
 
-    // Port of sub_444dc3 — PseudoC-result/sub_444dc3.c; ghidra fcn.00444dc3.c; disasm 0x444dc3
+    // Original: sub_444dc3 at 0x444dc3
     // Dtor (non-deleting). __thiscall (ecx = this), plain ret. Closes the socket +0xc unless it is -1.
     /** Destructor (CRefItem_48d8d0); does not free the object. */
     destructRefItem48d8d0(): any {
@@ -53,7 +53,7 @@ export class CRefItem_48d8d0 extends CRefItem {
       return this.destructRefItem();                             // 0x444ddd..0x444ddf: mov ecx, ebx; call sub_417710 (eax = its result)
     }
 
-    // Port of sub_444de7 — PseudoC-result/sub_444de7.c; ghidra fcn.00444de7.c; disasm 0x444de7
+    // Original: sub_444de7 at 0x444de7
     // __thiscall (ecx = this), plain ret. State-1 handler: receives one message and dispatches on its code
     // (0x32 / 6 / 0x12, parsed by sub_442210). Errors go to +0x8. eax on return = the last value left in eax.
     /** Receives one control message from the socket and dispatches on its code (0x32/6/0x12). */
@@ -181,7 +181,7 @@ export class CRefItem_48d8d0 extends CRefItem {
       return eax;                                         // 0x444f02..0x444f07: ret
     }
 
-    // Port of sub_445098 — PseudoC-result/sub_445098.c; ghidra fcn.00445098.c; disasm 0x445098
+    // Original: sub_445098 at 0x445098
     // __thiscall (ecx = this), plain ret. Receive state machine on +0x18 (0 = handshake packet, 1 = sub_444de7,
     // 2 = stream data into the Pool80 element +0x10). Error codes go to +0x8. No caller reads eax.
     /** Runs the receive state machine: handshake, command messages, or file data streaming. */
@@ -293,7 +293,7 @@ export class CRefItem_48d8d0 extends CRefItem {
       return ax;                                          // 0x4451b1: ret
     }
 
-    // Port of sub_4452e0 — PseudoC-result/sub_4452e0.c; ghidra fcn.004452e0.c; disasm 0x4452e0
+    // Original: sub_4452e0 at 0x4452e0
     // __thiscall (ecx = this), plain ret. Send state machine on +0x18 (0 = flush the server's queued packets, then
     // send a handshake packet; 1 = wait for +0x10; 2 = stream the Pool8C file through the Pool80 element +0x10).
     // No caller reads eax.

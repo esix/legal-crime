@@ -1,13 +1,11 @@
 // CPacket — vtable 0x48d81c, base CRefItem 0x477800, size 0x10c (Network.md §CPacket; _layouts.json "CPacket").
 // Fields: +0x8 u8[0x100] payload (byte +0x8 = text length, text from +0x9), +0x108 i32 payload length.
-// The payload is a Uint8Array(256) (zeroInit); `this + 8 + k` is field_0x8.subarray(k) (§12b).
+// The payload is a Uint8Array(256) (zeroInit); `this + 8 + k` is field_0x8.subarray(k).
 // Text builders all follow one shape: memset(this+8, 0, 0x100); sprintf(this+9, fmt, ...);
 // byte +0x8 = strlen(this+9); +0x108 = strlen + 1 (Network.md §CPacket notes).
-// Faithful port; see docs/specs/structs/_conventions.md.
 //
 // CPacket (part 2) — vtable 0x48d81c, base CRefItem 0x477800, size 0x10c (Network.md §CPacket; _layouts.json "CPacket").
-// Payload +0x8 is a Uint8Array(256); `this + 0xc` is field_0x8.subarray(4) (§12b).
-// Faithful port; see docs/specs/structs/_conventions.md.
+// Payload +0x8 is a Uint8Array(256); `this + 0xc` is field_0x8.subarray(4).
 // <imports>
 import { lo16s } from "../runtime/mem.js";
 import { CRefItem, setClass } from "./classes.ts";
@@ -16,7 +14,7 @@ import { atol, crtOperatorDelete, memmove, memset, sprintf, strlen } from "./crt
 
 // vtable 0x48d81c
 export class CPacket extends CRefItem {
-    // Port of sub_444740 — PseudoC-result/sub_444740.c; ghidra fcn.00444740.c (absent); disasm 0x444740
+    // Original: sub_444740 at 0x444740
     // CPacket deleting dtor (vtable 0x48d81c slot +0). __thiscall (ecx = this), ret 4: s0 = flags.
     destroy(flags: any): any {
             this.destructPacket();                                // 0x44474a..0x44474c: mov ecx, ebx; call sub_442ba4 (CPacket dtor)
@@ -26,7 +24,7 @@ export class CPacket extends CRefItem {
         return this;                                         // 0x444760: mov eax, ebx
     }
 
-    // Port of sub_442b70 — PseudoC-result/sub_442b70.c; ghidra fcn.00442b70.c; disasm 0x442b70
+    // Original: sub_442b70 at 0x442b70
     // CPacket ctor. __thiscall (ecx = this), plain ret; returns this.
     /** Constructor (CPacket). */
     initPacket(): any {
@@ -38,7 +36,7 @@ export class CPacket extends CRefItem {
         return this;                                         // 0x442b9f: mov eax, ebx
     }
 
-    // Port of sub_442ba4 — PseudoC-result/sub_442ba4.c; ghidra fcn.00442ba4.c; disasm 0x442ba4
+    // Original: sub_442ba4 at 0x442ba4
     // CPacket dtor (non-deleting). __thiscall (ecx = this), plain ret; eax = sub_417710's result.
     /** Destructor (CPacket); does not free the object. */
     destructPacket(): any {
@@ -46,21 +44,21 @@ export class CPacket extends CRefItem {
         return this.destructRefItem();                             // 0x442bb4..0x442bb6: mov ecx,eax; call sub_417710 (CRefItem dtor)
     }
 
-    // Port of sub_405230 — PseudoC-result/sub_405230.c; ghidra fcn.00405230.c; disasm 0x405230
+    // Original: sub_405230 at 0x405230
     // Getter of +0x108 (payload length). __thiscall (ecx = this), plain ret.
     /** Returns the packet payload length (+0x108). */
     getPayloadLength(): any {
         return this.payloadLength;                            // 0x405237..0x40523a: mov eax,[ebp-4]; mov eax,[eax+0x108]
     }
 
-    // Port of sub_405250 — PseudoC-result/sub_405250.c; ghidra fcn.00405250.c; disasm 0x405250
+    // Original: sub_405250 at 0x405250
     // Returns &this+8 (payload). __thiscall (ecx = this), plain ret.
     /** Returns the packet payload byte buffer (+0x8). */
     getPayloadBuffer(): any {
         return this.payload;                              // 0x405257..0x40525a: mov eax,[ebp-4]; add eax, 0x8
     }
 
-    // Port of sub_442bc0 — PseudoC-result/sub_442bc0.c; ghidra fcn.00442bc0.c; disasm 0x442bc0
+    // Original: sub_442bc0 at 0x442bc0
     // Append " %d" to a type-9 text packet. __thiscall (ecx = this), ret 4: s0 (callee reads the low word, movsx).
     /** Appends " %d" recipient id to a type-9 chat message if it fits; returns 1 on success. */
     appendChatRecipientId(recipientId: any): any {
@@ -79,7 +77,7 @@ export class CPacket extends CRefItem {
         // 0x442bf9..0x442bfe: add eax, esi; add eax, 0x8; push eax  (= this + 8 + len)
         if (len < 0) {
             // UNVERIFIED: +0x108 < 0 makes the original write before the payload buffer (this + 8 + len);
-            // a pointer before the start of a buffer cannot be represented (§12b).
+            // a pointer before the start of a buffer cannot be represented.
             throw new Error('UNVERIFIED sub_442bc0: negative packet length ' + len);
         }
 
@@ -92,7 +90,7 @@ export class CPacket extends CRefItem {
         return 1;                                           // 0x442c26: mov eax, 0x1; ret 4
     }
 
-    // Port of sub_442c91 — PseudoC-result/sub_442c91.c; ghidra fcn.00442c91.c; disasm 0x442c91
+    // Original: sub_442c91 at 0x442c91
     // Build "-1 2 <s0> \n". __thiscall (ecx = this), ret 4: s0 (low word, movsx). Returns the new +0x108.
     /** Fills the payload with control message "-1 2 <id> \n"; returns the new length. */
     writePlayerIdMessage(playerId: any): any {
@@ -109,7 +107,7 @@ export class CPacket extends CRefItem {
         return eax;                                         // eax at ret 4
     }
 
-    // Port of sub_442ce0 — PseudoC-result/sub_442ce0.c; ghidra fcn.00442ce0.c; disasm 0x442ce0
+    // Original: sub_442ce0 at 0x442ce0
     // Build "-1 4 ..." (fmt 0x48d72c). __thiscall (ecx = this), ret 0x18: s0 (low word, movsx), s1 (char*), s2,
     // s3 (char*), s4 (low word, movsx), s5. Returns strlen+1 (= the new +0x108).
     /** Fills the payload with type-4 player-info control message; returns the new length. */
@@ -135,7 +133,7 @@ export class CPacket extends CRefItem {
         return eax;                                         // eax at ret 0x18
     }
 
-    // Port of sub_442d60 — PseudoC-result/sub_442d60.c; ghidra fcn.00442d60.c; disasm 0x442d60
+    // Original: sub_442d60 at 0x442d60
     // Build "-1 7 ..." (fmt 0x48d751). __thiscall (ecx = this), ret 0xc: s0 (char*), s1 (char*), s2 (low word, movsx).
     // Returns strlen+1 (= the new +0x108).
     /** Fills the payload with type-7 control message (name, text, value); returns new length. */
@@ -158,7 +156,7 @@ export class CPacket extends CRefItem {
         return eax;                                         // eax at ret 0xc
     }
 
-    // Port of sub_442e77 — PseudoC-result/sub_442e77.c; ghidra fcn.00442e77.c; disasm 0x442e77
+    // Original: sub_442e77 at 0x442e77
     // Build "-1 6 <s0> \n". __thiscall (ecx = this), ret 4: s0 (low word, movsx). Returns the new +0x108.
     /** Fills the payload with control message "-1 6 <id> \n"; returns the new length. */
     writeKickPlayerMessage(playerId: any): any {
@@ -175,7 +173,7 @@ export class CPacket extends CRefItem {
         return eax;                                         // eax at ret 4
     }
 
-    // Port of sub_442ec6 — PseudoC-result/sub_442ec6.c; ghidra fcn.00442ec6.c; disasm 0x442ec6
+    // Original: sub_442ec6 at 0x442ec6
     // Build "-1 5 ..." (fmt 0x48d779). __thiscall (ecx = this), ret 8: s0 (char*), s1 (char*).
     // Returns strlen+1 (= the new +0x108).
     /** Fills the payload with type-5 chat control message (sender, text); returns new length. */
@@ -197,7 +195,7 @@ export class CPacket extends CRefItem {
         return eax;                                         // eax at ret 8
     }
 
-    // Port of sub_442f34 — PseudoC-result/sub_442f34.c; ghidra fcn.00442f34.c; disasm 0x442f34
+    // Original: sub_442f34 at 0x442f34
     // Build "-1 3 ..." (fmt 0x48d790). __thiscall (ecx = this), ret 0x18: s0, s1, s2 (char*), s3 (char*), s4, s5
     // (all pushed as full dwords). Returns strlen+1 (= the new +0x108).
     /** Fills the payload with type-3 game-settings control message; returns the new length. */
@@ -223,7 +221,7 @@ export class CPacket extends CRefItem {
         return eax;                                         // eax at ret 0x18
     }
 
-    // Port of sub_442fb0 — PseudoC-result/sub_442fb0.c; ghidra fcn.00442fb0.c; disasm 0x442fb0
+    // Original: sub_442fb0 at 0x442fb0
     // Build "-1 9 ..." (fmt 0x48d7b6). __thiscall (ecx = this), ret 8: s0 (char*), s1 (char*).
     // Returns strlen+1 (= the new +0x108).
     /** Fills the payload with type-9 chat header (sender, text) awaiting recipient ids. */
@@ -245,7 +243,7 @@ export class CPacket extends CRefItem {
         return eax;                                         // eax at ret 8
     }
 
-    // Port of sub_443020 — PseudoC-result/sub_443020.c; ghidra fcn.00443020.c; disasm 0x443020
+    // Original: sub_443020 at 0x443020
     // Build "-1 10 \n". __thiscall (ecx = this), plain ret. Returns the new +0x108.
     /** Fills the payload with argument-less control message "-1 10 \n"; returns new length. */
     writeControlMessage10(): any {
@@ -261,7 +259,7 @@ export class CPacket extends CRefItem {
         return eax;                                         // eax at ret
     }
 
-    // Port of sub_443068 — PseudoC-result/sub_443068.c; ghidra fcn.00443068.c; disasm 0x443068
+    // Original: sub_443068 at 0x443068
     // Build "-1 1 \n". __thiscall (ecx = this), plain ret. Returns the new +0x108.
     /** Fills the payload with control message "-1 1 \n" (join request); returns new length. */
     writeJoinRequestMessage(): any {
@@ -277,7 +275,7 @@ export class CPacket extends CRefItem {
         return eax;                                         // eax at ret
     }
 
-    // Port of sub_4430b0 — PseudoC-result/sub_4430b0.c; ghidra fcn.004430b0.c; disasm 0x4430b0
+    // Original: sub_4430b0 at 0x4430b0
     // Build "-1 0 \n". __thiscall (ecx = this), plain ret. Returns the new +0x108.
     /** Fills the payload with control message "-1 0 \n" (leave game); returns new length. */
     writeQuitMessage(): any {
@@ -293,7 +291,7 @@ export class CPacket extends CRefItem {
         return eax;                                         // eax at ret
     }
 
-    // Port of sub_4430f8 — PseudoC-result/sub_4430f8.c; ghidra fcn.004430f8.c; disasm 0x4430f8
+    // Original: sub_4430f8 at 0x4430f8
     // Build "-1 8 <s0> <s1>\n". __thiscall (ecx = this), ret 8: s0, s1 (low words, movsx). Returns the new +0x108.
     /** Fills the payload with control message "-1 8 <a> <b>\n"; returns the new length. */
     writeValuePairMessage(firstValue: any, secondValue: any): any {
@@ -311,7 +309,7 @@ export class CPacket extends CRefItem {
         return eax;                                         // eax at ret 8
     }
 
-    // Port of sub_443150 — PseudoC-result/sub_443150.c; ghidra fcn.00443150.c; disasm 0x443150
+    // Original: sub_443150 at 0x443150
     // Raw payload copy. __thiscall (ecx = this), ret 8: s0 = src bytes, s1 = length (int32).
     // Returns memcpy's result (eax = this+8).
     /** Clears the payload, copies up to 256 bytes into it and sets the length. */
@@ -333,7 +331,7 @@ export class CPacket extends CRefItem {
         return eax;                                         // eax = memmove result at ret 8
     }
 
-    // Port of sub_443197 — PseudoC-result/sub_443197.c; ghidra fcn.00443197.c; disasm 0x443197
+    // Original: sub_443197 at 0x443197
     // Validity test of a "-1 ..." text packet. __thiscall (ecx = this), plain ret.
     /** Returns 1 if the payload is a "-1 ..." text control message of length >= 6. */
     isTextControlMessage(): any {
@@ -349,7 +347,7 @@ export class CPacket extends CRefItem {
         return 1;                                           // 0x4431af: mov eax, 0x1
     }
 
-    // Port of sub_443fd0 — PseudoC-result/sub_443fd0.c; ghidra fcn.00443fd0.c; disasm 0x443fd0
+    // Original: sub_443fd0 at 0x443fd0
     // Message type = atoi(this+0xc) (the number after "-1 "). __thiscall (ecx = this), plain ret.
     /** Returns the control message type parsed (atoi) after the "-1 " prefix. */
     getControlMessageType(): any {

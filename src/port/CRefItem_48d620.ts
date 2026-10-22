@@ -12,7 +12,7 @@ import { crtOperatorDelete, memmove } from "./crt.js";
 
 // vtable 0x48d620
 export class CRefItem_48d620 extends CRefItem {
-    // Port of sub_43e510 — PseudoC-result/sub_43e510.c; ghidra (absent); disasm 0x43e510
+    // Original: sub_43e510 at 0x43e510
     // Deleting dtor (vtable 0x48d620 slot +0). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flags.
     destroy(flags: any): any {
         setClass(this, CRefItem_48d620);                         // 0x43e51a: mov dword [ebx], 0x48d620
@@ -23,7 +23,7 @@ export class CRefItem_48d620 extends CRefItem {
       return this;                                       // 0x43e536: mov eax, ebx; 0x43e53a: ret 0x4
     }
 
-    // Port of sub_43dee0 — PseudoC-result/sub_43dee0.c; ghidra fcn.0043dee0.c; disasm 0x43dee0
+    // Original: sub_43dee0 at 0x43dee0
     // Ctor. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = received CBuffer256 (esi). Parses the record into the
     // fields (sub_43fc66), resolves the host string at +0x108 into the SOCKADDR_IN at +0xf8, deletes the buffer.
     /** Constructor (CRefItem_48d620). */
@@ -55,7 +55,7 @@ export class CRefItem_48d620 extends CRefItem {
         // 0x43dfd6..0x43dfec: movsx ecx, word [edi+0xa] (h_length); push ecx; mov ecx, [edi+0xc]; push dword [ecx]
         // (h_addr_list[0]); lea ecx, [ebx+0xfc]; push ecx; call sub_469380 (memmove); add esp, 0xc; jmp 0x43dfa3
         // Destination is &sin_addr (struct field) and source a host byte buffer: deserialized by the sub_469380
-        // struct<->bytes rule (_conventions.md §12b). UNVERIFIED: the hostent shape comes from the WSOCK32 host stub
+        // struct<->bytes rule. UNVERIFIED: the hostent shape comes from the WSOCK32 host stub
         // (same form as sub_440c90 @0x440dd3).
         memmove(fieldPtr(this.address, 0x4), edi.field_0xc[0], i16(edi.field_0xa));
       } else {

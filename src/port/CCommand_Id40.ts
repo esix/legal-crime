@@ -1,7 +1,6 @@
 // CCommand_Id40 — vtable 0x4855a8, base CCommand_Id23 0x483a60, size 0x60, factory id 0x28
 // (ControlsCommands.md §3.9). No own fields (size 0x60 = CCommand_Id23). Execute (+0x2c) is the inherited
 // sub_428500; its own slot +0x88 (sub_42f6e0) reads only +0x28 (actor) and +0x2c (target).
-// Faithful port; see docs/specs/structs/_conventions.md.
 // sub_42f6e0 notes:
 // [ebp-0x10] = &this->field_0x28 and [ebp-0x8] / [ebp-0x4] = &this->field_0x2c / &this->field_0x28: only
 // dereferenced (field_0x28 = actor, field_0x2c = target below). Locals: [ebp-0x314] float (distance out-param),
@@ -26,7 +25,7 @@ import { formatNumberWithSpaces, playGameSound, postGameMessage } from "./free_4
 
 // vtable 0x4855a8
 export class CCommand_Id40 extends CCommand_Id23 {
-    // Port of sub_42f6e0 — PseudoC-result/sub_42f6e0.c; ghidra fcn.0042f6e0.c (absent); disasm 0x42f6e0
+    // Original: sub_42f6e0 at 0x42f6e0
     // vtable slot +0x88; fastcall (ecx = this), plain `ret` (0x42f856), no stack slots.
     finishCommand(): any {
       end: {
@@ -190,14 +189,14 @@ export class CCommand_Id40 extends CCommand_Id23 {
       return super.finishCommand();                 // 0x42f849..0x42f84b: ecx = ebx; call sub_4286f0 (eax = its result)
     }
 
-    // Port of sub_42fce0 — PseudoC-result/sub_42fce0.c; ghidra fcn.0042fce0.c (absent); disasm 0x42fce0
+    // Original: sub_42fce0 at 0x42fce0
     // vtable slot +0x50 (type id). No stack inputs; ecx (arg1) not read (Q1: vtable-slot target takes ecx).
     // Returns al only.
     getFactoryId(): any {
       return 0x28;                            // 0x42fce3: mov al, 0x28
     }
 
-    // Port of sub_42fcf0 — PseudoC-result/sub_42fcf0.c; ghidra fcn.0042fcf0.c (absent); disasm 0x42fcf0
+    // Original: sub_42fcf0 at 0x42fcf0
     // vtable slot +0x74 (deleting dtor); thiscall (this, flags), ret 4 (0x42fd26).
     destroyCommand(flags: any): any {
       if (this) {                              // 0x42fcf6..0x42fcf8: test ebx, ebx; je 0x42fd22
@@ -212,7 +211,7 @@ export class CCommand_Id40 extends CCommand_Id23 {
       return this;                             // 0x42fd22: mov eax, ebx
     }
 
-    // Port of sub_42fc60 — PseudoC-result/sub_42fc60.c; ghidra fcn.0042fc60.c; disasm 0x42fc60
+    // Original: sub_42fc60 at 0x42fc60
     // ctor: thiscall (this, world, target, actor, s3), ret 0x10 (0x42fc82). The 4th stack slot (s3, [ebp+0x14])
     // is popped but never read (_abi.json: 4 slots; ghidra/PseudoC show 3).
     /** Constructor (CCommand_Id40). */
@@ -224,7 +223,7 @@ export class CCommand_Id40 extends CCommand_Id23 {
       return this;                             // 0x42fc7e: mov eax, ebx
     }
 
-    // Port of sub_430470 — PseudoC-result/sub_430470.c; ghidra fcn.00430470.c; disasm 0x430470
+    // Original: sub_430470 at 0x430470
     // factory default ctor (fastcall, ecx = this), plain `ret` (0x430487).
     /** Default constructor (CCommand_Id40). */
     initCommandId40Default(): any {

@@ -1,7 +1,7 @@
 // free_4670a5.js — free functions (no owning class per _owners_final.json), batch B_4670a5.
 // Strict port of: sub_4670a5, sub_468006, sub_468120, sub_468210, sub_468370.
 //
-// Representations used in this file (_conventions.md §4, §12b):
+// Representations used in this file:
 //  - sub_4670a5 (episode-file loader) keeps its whole 0x48c-byte stack frame [ebp-0x48c .. ebp-1] as ONE raw
 //    byte area `frame` (index = 0x48c - k for [ebp-k], see FR below). Its fscanf targets are word locals that sit
 //    2 bytes apart while "%d"/"%ld"/"%f" store a full dword, so each store overwrites the following word, and the
@@ -38,7 +38,7 @@ export function stackFloatRef(frame, off) {
     };
 }
 
-// Port of sub_468006 — PseudoC-result/sub_468006.c; ghidra fcn.00468006.c; disasm 0x468006
+// Original: sub_468006 at 0x468006
 // cdecl (plain ret): s0 = section name (char*), s1 = file name (char*), s2 = output buffer (char*, edi),
 // s3 = buffer size (word, movsx [ebp+0x14]). Finds the token s0 in the file, skips " {", and copies the following
 // characters up to '}' / EOF / s3-1 chars into s2 (NUL-terminated). Returns 1 on success, 0 otherwise.
@@ -90,7 +90,7 @@ export function readEpisodeSection(sectionName, fileName, outBuffer, bufferSize)
     return 1;                                                        // 0x4680cf: mov eax, 1
 }
 
-// Port of sub_468120 — PseudoC-result/sub_468120.c; ghidra fcn.00468120.c; disasm 0x468120
+// Original: sub_468120 at 0x468120
 // cdecl (plain ret): s0 = file name (char*), s1 = output buffer (char*). s2 is the orphan slot the only caller
 // pushes (0x4646df, _abi.json notes); it is never read. Finds the "MAP" token and reads the next token into s1.
 // Returns 1 on success, 0 otherwise.
@@ -124,7 +124,7 @@ export function readEpisodeMapName(fileName, outMapName, unused1) {
     return 1;                                                        // 0x4681b7: mov eax, 1
 }
 
-// Port of sub_468210 — PseudoC-result/sub_468210.c; ghidra fcn.00468210.c; disasm 0x468210
+// Original: sub_468210 at 0x468210
 // Empty body (push ebp / mov ebp,esp / pop ebp / ret); no inputs read.
 /** Empty function; does nothing. */
 export function emptyProcedure() {
@@ -132,7 +132,7 @@ export function emptyProcedure() {
     return; // eax not set: original returns caller's stale eax
 }
 
-// Port of sub_468370 — PseudoC-result/sub_468370.c; ghidra fcn.00468370.c; disasm 0x468370
+// Original: sub_468370 at 0x468370
 // cdecl (plain ret): s0 = character code. For 0x20..0x7e returns the dword at 0x49ef10 + 4*s0 (read-only table,
 // _globals.json 0x49ef10 "mutable": false), otherwise returns s0 unchanged.
 /** Maps a printable character code through the 0x49ef10 table; others pass through. */

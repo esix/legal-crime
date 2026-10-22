@@ -1,7 +1,6 @@
 // CCop2.js — CCop2 (vtable 0x48d928, size 0x44; Mobiles.md §4). Batch B_4459d0.
 // Strict port of: sub_4459d0, sub_445a10, sub_445bb4, sub_445bf6, sub_445c80, sub_446650, sub_446660,
 // sub_446680, sub_446690, sub_4466b0.
-// Faithful port; see docs/specs/structs/_conventions.md.
 // Fields (_layouts.json "CCop2" + bases CMobileObject / CMapObject / CGameObject): field_0x28 (host ptr),
 // field_0x2c (packed int16 x @+0x2c / y @+0x2e, G1), field_0x34 (i16 countdown), field_0x38 (i32 frame),
 // field_0x3c (i32, get/set only), field_0x40 (i32 facing 0..3).
@@ -15,7 +14,7 @@ import { getAppTicksPerSecond } from "./free_407e51.js";
 
 // vtable 0x48d928
 export class CCop2 extends CMobileObject {
-    // Port of sub_445a10 — PseudoC-result/sub_445a10.c; ghidra fcn.00445a10.c (absent); disasm 0x445a10..0x445bb2
+    // Original: sub_445a10 at 0x445a10..0x445bb2
     // vtable slot +0x154 (draw offset for the facing direction); thiscall (this, s0 = int* dx, s1 = int* dy,
     // s2 = flag), ret 0xc. s0/s1 are refs (mem.js ref/localRef) written through .set.
     getDrawOffset(outDx: any, outDy: any, flag: any): any {
@@ -139,7 +138,7 @@ export class CCop2 extends CMobileObject {
       }
     }
 
-    // Port of sub_445bb4 — PseudoC-result/sub_445bb4.c; ghidra fcn.00445bb4.c (absent); disasm 0x445bb4
+    // Original: sub_445bb4 at 0x445bb4
     // vtable slot +0x68 (sprite base for the facing direction); thiscall (this), plain `ret`.
     getSpriteId(): any {
       const ebx = this.facing;             // 0x445bbc..0x445bbf: mov eax, [ebp-4]; mov ebx, [eax+0x40]
@@ -160,7 +159,7 @@ export class CCop2 extends CMobileObject {
       }
     }
 
-    // Port of sub_445bf6 — PseudoC-result/sub_445bf6.c; ghidra fcn.00445bf6.c (absent); disasm 0x445bf6
+    // Original: sub_445bf6 at 0x445bf6
     // vtable slot +0x140 (move one step in a direction); thiscall (this, s0 = direction (low word read signed),
     // s1), ret 8.
     stepInDirection(direction: any, unused: any): any {
@@ -201,7 +200,7 @@ export class CCop2 extends CMobileObject {
       return 0x14;                              // 0x445c6f: mov eax, 0x14; 0x445c77: ret 8
     }
 
-    // Port of sub_445c80 — PseudoC-result/sub_445c80.c; ghidra fcn.00445c80.c (absent); disasm 0x445c80
+    // Original: sub_445c80 at 0x445c80
     // vtable slot +0x150 (animation tick); thiscall (this, s0, s1 — both unread), ret 8 (0x445ca1).
     advanceAnimation(tileSet: any, force: any): any {
       // 0x445c86: lea eax, [ebx+0x34]; 0x445c89: xor ecx, ecx
@@ -219,32 +218,32 @@ export class CCop2 extends CMobileObject {
       return fieldPtr(this, 0x34);
     }
 
-    // Port of sub_446650 — PseudoC-result/sub_446650.c; ghidra fcn.00446650.c (absent); disasm 0x446650
+    // Original: sub_446650 at 0x446650
     // vtable slot +0x0 (GetKind); plain `ret`; Q1: vtable-slot target, takes ecx (arg1, unread).
     getKind(): any {
       return 0xc;                               // 0x446653: mov eax, 0xc
     }
 
-    // Port of sub_446660 — PseudoC-result/sub_446660.c; ghidra fcn.00446660.c (absent); disasm 0x446660
+    // Original: sub_446660 at 0x446660
     // vtable slot +0x18 (GetName); plain `ret`; Q1: vtable-slot target, takes ecx (arg1, unread).
     getTypeName(): any {
       // 0x446663..0x44666c: push 0; push 0x22; mov ecx, 0x4a0cc0; call sub_467000 (ret 8); eax passed through
       return G.data_4a0cc0.getString(0x22, 0);
     }
 
-    // Port of sub_446680 — PseudoC-result/sub_446680.c; ghidra fcn.00446680.c (absent); disasm 0x446680
+    // Original: sub_446680 at 0x446680
     // vtable slot +0x64; plain `ret`; Q1: vtable-slot target, takes ecx (arg1, unread).
     getFootprintSize(): any {
       return 0;                                 // 0x446683: xor eax, eax
     }
 
-    // Port of sub_446690 — PseudoC-result/sub_446690.c; ghidra fcn.00446690.c (absent); disasm 0x446690
+    // Original: sub_446690 at 0x446690
     // vtable slot +0xd4 (getter of +0x3c); thiscall (this), plain `ret`.
     shouldFlashOnMinimap(): any {
       return this.isMinimapFlashing;                  // 0x446697..0x44669a: mov eax, [ebp-4]; mov eax, [eax+0x3c]
     }
 
-    // Port of sub_4466b0 — PseudoC-result/sub_4466b0.c; ghidra fcn.004466b0.c (absent); disasm 0x4466b0
+    // Original: sub_4466b0 at 0x4466b0
     // vtable slot +0x15c (setter of +0x3c); thiscall (this, s0), ret 4 (0x4466c3).
     /** Sets +0x3c; when nonzero the minimap draws this vehicle blinking. */
     setMinimapFlash(flag: any): any {
@@ -252,7 +251,7 @@ export class CCop2 extends CMobileObject {
       return flag;                               // 0x4466c3: ret 4 (eax = s0)
     }
 
-    // Port of sub_4459d0 — PseudoC-result/sub_4459d0.c; ghidra fcn.004459d0.c; disasm 0x4459d0
+    // Original: sub_4459d0 at 0x4459d0
     // CCop2 ctor (this, world, host); `ret 8` (0x445a0c). _abi.json: params [ecx, s0, s1].
     /** Constructor (CCop2). */
     initCop2(world: any, host: any): any {

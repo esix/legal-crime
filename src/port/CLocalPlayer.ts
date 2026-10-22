@@ -1,5 +1,4 @@
 // CLocalPlayer — vtable 0x488f5c, base CPlayer, size 0x1d4 (Players.md §2 "CLocalPlayer").
-// Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { i16, urem32 } from "../runtime/mem.js";
 import { CCommand_Id26, CPlayer, CPtr, setClass } from "./classes.ts";
@@ -9,7 +8,7 @@ import { getBaseTimeInterval } from "./free_40f126.js";
 
 // vtable 0x488f5c
 export class CLocalPlayer extends CPlayer {
-    // Port of sub_438410 — PseudoC-result/sub_438410.c; ghidra fcn.00438410.c (absent); disasm 0x438410
+    // Original: sub_438410 at 0x438410
     // vtable slot +0x80; ret 0xc (0x438434): 3 stack slots. ecx is never read (Players.md §2), but as a
     // vtable-slot target it takes ecx first (§7a Q1; _abi.json vslot_ecx_added): arg1 = ecx (unused),
     // s0 = [ebp+8] (unused), s1 = [ebp+0xc] (read as int16), s2 = [ebp+0x10] (object).
@@ -28,7 +27,7 @@ export class CLocalPlayer extends CPlayer {
       return eax;                     // 0x438426: jmp 0x438433; eax = movsx(s1) is returned
     }
 
-    // Port of sub_438437 — PseudoC-result/sub_438437.c; ghidra fcn.00438437.c (absent); disasm 0x438437
+    // Original: sub_438437 at 0x438437
     // vtable slot +0x24; fastcall (this), plain ret (0x438488).
     onAddedToWorld(): any {
       const var_8 = new CPtr();   // [ebp-0x8] stack CPtr (decision X2 / X3)
@@ -53,7 +52,7 @@ export class CLocalPlayer extends CPlayer {
       return super.onAddedToWorld();              // 0x43847d..0x43847f: ecx = ebx; call sub_430980 (its eax is returned)
     }
 
-    // Port of sub_438490 — PseudoC-result/sub_438490.c; ghidra fcn.00438490.c (absent); disasm 0x438490
+    // Original: sub_438490 at 0x438490
     // vtable slot +0x2c; thiscall (this, s0), ret 4 (0x438529 / 0x43853b). s0 is compared as a word.
     onTimerEvent(eventCode: any): any {
       // 0x43849a..0x4384a3: mov eax, 0x65; cmp word [ebp+8], ax; jne 0x43852c
@@ -88,7 +87,7 @@ export class CLocalPlayer extends CPlayer {
       return 1;                             // 0x43851f: mov eax, 0x1
     }
 
-    // Port of sub_4383e0 — PseudoC-result/sub_4383e0.c; ghidra fcn.004383e0.c; disasm 0x4383e0
+    // Original: sub_4383e0 at 0x4383e0
     // ctor: thiscall (this, s0, s1, s2), ret 0xc (0x438407).
     /** Constructor (CLocalPlayer). */
     initLocalPlayer(arg2: any, arg3: any, arg4: any): any {

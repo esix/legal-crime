@@ -1,6 +1,5 @@
 // CMmio — 4-byte HMMIO wrapper (stack-only, ecx = &local HMMIO [ebp-0x2c] / [ebp-0x80] in CMidiStream::sub_446ad0 /
 // sub_446b70) (docs/specs/structs/Audio.md §7.1; _layouts.json "CMmio": +0x0 HMMIO). No dtor and no mmioClose.
-// Faithful port; see docs/specs/structs/_conventions.md.
 // Win32 imports (reko Capone_idata.asm): 0x401d80 mmioOpenA (l.384), 0x401d94 mmioDescend (l.394),
 // 0x401d9c mmioRead (l.398), 0x401da4 mmioAscend (l.402).
 // <imports>
@@ -15,7 +14,7 @@ export class CMmio {
     constructor() { initLayout(this, new.target); }
 
 
-    // Port of sub_446f90 — PseudoC-result/sub_446f90.c; ghidra fcn.00446f90.c; disasm 0x446f90
+    // Original: sub_446f90 at 0x446f90
     // __thiscall (ecx = this), 2 stack slots (ret 8 @0x446fad): s0 = MMCKINFO* ck, s1 = flags.
     // Returns mmioDescend(*this, ck, NULL, flags).
     /** Descends into a RIFF chunk via mmioDescend with no parent chunk. */
@@ -24,7 +23,7 @@ export class CMmio {
         return mmioDescend(this.hmmio, chunkInfo, 0, flags);
     }
 
-    // Port of sub_446ff0 — PseudoC-result/sub_446ff0.c; ghidra fcn.00446ff0.c; disasm 0x446ff0
+    // Original: sub_446ff0 at 0x446ff0
     // __thiscall (ecx = this), 3 stack slots (ret 0xc @0x44700e): s0 = MMCKINFO* ck, s1 = MMCKINFO* parent,
     // s2 = flags. Returns mmioDescend(*this, ck, parent, flags).
     /** Descends into a RIFF chunk within a parent chunk via mmioDescend. */
@@ -33,7 +32,7 @@ export class CMmio {
         return mmioDescend(this.hmmio, chunkInfo, parentChunkInfo, flags);
     }
 
-    // Port of sub_447020 — PseudoC-result/sub_447020.c; ghidra fcn.00447020.c; disasm 0x447020
+    // Original: sub_447020 at 0x447020
     // __thiscall (ecx = this), 2 stack slots (ret 8 @0x44703b): s0 = buffer, s1 = byte count.
     // Returns mmioRead(*this, buf, n).
     /** Reads byteCount bytes from the open file into buffer via mmioRead. */
@@ -42,7 +41,7 @@ export class CMmio {
         return mmioRead(this.hmmio, buffer, byteCount);
     }
 
-    // Port of sub_447040 — PseudoC-result/sub_447040.c; ghidra fcn.00447040.c; disasm 0x447040
+    // Original: sub_447040 at 0x447040
     // __thiscall (ecx = this), 2 stack slots (ret 8 @0x44705b): s0 = MMCKINFO* ck, s1 = flags.
     // Returns mmioAscend(*this, ck, flags).
     /** Ascends out of a RIFF chunk via mmioAscend. */
@@ -51,7 +50,7 @@ export class CMmio {
         return mmioAscend(this.hmmio, chunkInfo, flags);
     }
 
-    // Port of sub_447090 — PseudoC-result/sub_447090.c; ghidra fcn.00447090.c; disasm 0x447090
+    // Original: sub_447090 at 0x447090
     // Alternative ctor, __thiscall (ecx = this, _abi.json Q10), 2 stack slots (ret 8 @0x4470ad): s0 = file name,
     // s1 = open flags. No callers (Audio.md §7.1). *this = mmioOpenA(name, NULL, flags); returns that HMMIO (eax).
     /** Alternative ctor: opens fileName with mmioOpenA and stores the HMMIO; returns it. */
@@ -62,7 +61,7 @@ export class CMmio {
         return eax;                               // eax = HMMIO at ret (0x4470ad)
     }
 
-    // Port of sub_4470b0 — PseudoC-result/sub_4470b0.c; ghidra fcn.004470b0.c; disasm 0x4470b0
+    // Original: sub_4470b0 at 0x4470b0
     // __thiscall (ecx = this), 1 stack slot (ret 4 @0x4470cc): s0 = MMIOINFO* (CMmioInfo).
     // *this = mmioOpenA(NULL, info, 2 /* MMIO_READWRITE */); returns that HMMIO (eax).
     /** Opens via mmioOpenA(NULL, info, MMIO_READWRITE) and stores the HMMIO; returns it. */
@@ -74,7 +73,7 @@ export class CMmio {
     }
 }
 
-// Port of sub_446f30 — PseudoC-result/sub_446f30.c; ghidra fcn.00446f30.c; disasm 0x446f30
+// Original: sub_446f30 at 0x446f30
 // Ctor, __thiscall (ecx = this), 1 stack slot (ret 4 @0x446f48): s0 = MMIOINFO* (CMmioInfo). Returns this.
 /** Constructs an MMIO object and opens it from an MMIOINFO; returns it. */
 export function initMmioFromInfo(mmio: any, arg2: any) {

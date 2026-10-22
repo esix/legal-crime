@@ -1,6 +1,5 @@
 // CControl_Id01 — vtable 0x475e3c, base CControl (0x475ec4), size 0x7878 (ControlsCommands.md §2.1).
 // Map / city-layout control: parses the map text file, builds the city blocks and start points.
-// Faithful port; see docs/specs/structs/_conventions.md.
 // Helper (not an original function): a pointer to a 4-byte slot inside a stack-local byte area,
 // used as an fscanf "%d" out-param (_conventions.md §4 ref semantics). The original passes
 // &word locals [ebp-0x36]/[ebp-0x34]/[ebp-0x32] that sit 2 bytes apart, and "%d" stores a full
@@ -23,13 +22,13 @@ function stackDwordRef(frame: any, off: any) {
 
 // vtable 0x475e3c
 export class CControl_Id01 extends CControl {
-    // Port of sub_403450 — PseudoC-result/sub_403450.c; ghidra fcn.00403450.c (absent); disasm 0x403450
+    // Original: sub_403450 at 0x403450
     // vtable slot +0x50 (type id). No register/stack inputs; plain ret (0x403456). ecx param per §7a Q1 (vtable slot; unused).
     getFactoryId(): any {
       return 1;                       // 0x403453: mov al, 0x1 — al-only return (upper eax bits are the caller's)
     }
 
-    // Port of sub_403457 — PseudoC-result/sub_403457.c; ghidra fcn.00403457.c (absent); disasm 0x403457
+    // Original: sub_403457 at 0x403457
     // vtable slot +0x2c (Execute); thiscall (this, s0), ret 4 (0x40347b). s0 is never read.
     onTimerEvent(eventCode: any): any {
       // 0x40345e..0x403466: movsx eax, word [this+0x14]; push eax; call sub_46afdc (srand)
@@ -38,7 +37,7 @@ export class CControl_Id01 extends CControl {
       return 0;                       // 0x403476: xor eax, eax
     }
 
-    // Port of sub_403480 — PseudoC-result/sub_403480.c; ghidra fcn.00403480.c (absent); disasm 0x403480
+    // Original: sub_403480 at 0x403480
     // thiscall (this) only; plain ret (0x403554). Splits the block records (+0x1e) into CControl_Id31
     // chunks of <= 0x14 and the start points (+0x754e) into CControl_Id32 chunks of <= 0x1e, and hands
     // each chunk to the world (sub_43b297).
@@ -93,7 +92,7 @@ export class CControl_Id01 extends CControl {
       return;                         // 0x40354e..0x403554 — eax not set here: original returns stale eax (last call's result)
     }
 
-    // Port of sub_403607 — PseudoC-result/sub_403607.c; ghidra fcn.00403607.c (absent); disasm 0x403607
+    // Original: sub_403607 at 0x403607
     // vtable slot +0x74 (append block records); thiscall (this, s0 = src records, s1 = count read as word), ret 8 (0x40363b).
     /** Appends 6-byte block records to the block array and advances the cursor. */
     appendBlockRecords(records: any, count: any): any {
@@ -101,7 +100,7 @@ export class CControl_Id01 extends CControl {
       // 0x403617: push [ebp+8] (src)
       // 0x40361a..0x403628: push movsx(word [this+0x18])*6 + this + 0x1e (dst)
       // 0x403629: call sub_469380 (memmove)
-      // dst = pointer to element [this+0x18] of the +0x1e record array (stride 6 @0x40361e..0x403621) → ElemPtr (§12b).
+      // dst = pointer to element [this+0x18] of the +0x1e record array (stride 6 @0x40361e..0x403621) → ElemPtr.
       // UNVERIFIED: original can overflow field_0x1e here (no bound check against 5000 elements; X8).
       memmove(elemPtr(this.blockRecords, this.blockRecordCursor, 6), records, Math.imul(lo16s(count), 6));
       // 0x40362e..0x403632: mov ax, word [ebp+0xc]; add word [ebx+0x18], ax
@@ -112,7 +111,7 @@ export class CControl_Id01 extends CControl {
       return;
     }
 
-    // Port of sub_403640 — PseudoC-result/sub_403640.c; ghidra fcn.00403640.c (absent); disasm 0x403640
+    // Original: sub_403640 at 0x403640
     // vtable slot +0x78 (append start points); thiscall (this, s0 = src points, s1 = count read as word), ret 8 (0x40368c).
     /** Appends start points; when all received, builds city and queues itself for deletion. */
     appendStartPoints(points: any, count: any): any {
@@ -120,7 +119,7 @@ export class CControl_Id01 extends CControl {
       // 0x40364e: push [ebp+8] (src)
       // 0x403651..0x40365d: push this + 4*movsx(word [this+0x1c]) + 0x754e (dst)
       // 0x40365e: call sub_469380 (memmove)
-      // dst = pointer to element [this+0x1c] of the +0x754e start-point array (stride 4 @0x403655) → ElemPtr (§12b).
+      // dst = pointer to element [this+0x1c] of the +0x754e start-point array (stride 4 @0x403655) → ElemPtr.
       // UNVERIFIED: original can overflow field_0x754e here (no bound check against 200 elements; X8).
       memmove(elemPtr(this.startPoints, this.startPointCursor, 4), points, lo16s(count) << 2);
       // 0x403663..0x403667: mov ax, word [ebp+0xc]; add word [ebx+0x1c], ax
@@ -135,7 +134,7 @@ export class CControl_Id01 extends CControl {
       return;
     }
 
-    // Port of sub_403690 — PseudoC-result/sub_403690.c; ghidra fcn.00403690.c (absent); disasm 0x403690
+    // Original: sub_403690 at 0x403690
     // vtable slot +0x6c (build the city from the records); thiscall (this) only; plain ret (0x403707).
     /** Allocates the map grid, places start points and creates all city blocks. */
     buildCity(): any {
@@ -144,7 +143,7 @@ export class CControl_Id01 extends CControl {
       this.world.initMapGrid(this.mapWidth, this.mapHeight);
       // 0x4036ae..0x4036bd: push dword [ebx+0x1a]; push &this->+0x754e; ecx = world; call sub_43bd80
       // (sub_43bd80 reads the count as movsx word [ebp+0xc] — X1 narrow). &this->+0x754e = pointer to element 0 of
-      // the embedded 4-byte record array: elemPtr (§12b).
+      // the embedded 4-byte record array: elemPtr.
       this.world.setStartPositions(elemPtr(this.startPoints, 0, 4), this.startPointCount);
       let si: any = 0;                     // 0x4036c2: xor esi, esi
       // 0x4036c4: cmp word [ebx+0x16], si; jg 0x403708 (signed 16)
@@ -184,7 +183,7 @@ export class CControl_Id01 extends CControl {
       return;
     }
 
-    // Port of sub_4037b6 — PseudoC-result/sub_4037b6.c; ghidra fcn.004037b6.c (absent); disasm 0x4037b6
+    // Original: sub_4037b6 at 0x4037b6
     // vtable slot +0x70 (parse the map text file); thiscall (this, s0 = file name), ret 4 (0x403a54 / 0x403c1a).
     // Returns 1 on success, 0 on any failure (failure paths leave the file open and the grid unfreed, as the original).
     /** Parses the map text file (XDIM/YDIM, blocks, start points); returns 1 on success. */
@@ -194,7 +193,7 @@ export class CControl_Id01 extends CControl {
       // Stack bytes [ebp-0x36]..[ebp-0x2f]: words [ebp-0x36] (off 0), [ebp-0x34] (off 2), [ebp-0x32] (off 4),
       // and the low half of dword local [ebp-0x30] (off 6), which "%d" into [ebp-0x32] overwrites.
       // UNVERIFIED: initial stack contents are unknown (taken as 0); they matter only if a "%d" conversion fails.
-      const frame = new Uint8Array(8);  // stack bytes [ebp-0x36]..[ebp-0x2f]; words read with rd16s (§12b)
+      const frame = new Uint8Array(8);  // stack bytes [ebp-0x36]..[ebp-0x2f]; words read with rd16s
       const ref_36 = stackDwordRef(frame, 0); // lea eax, [ebp-0x36]
       const ref_34 = stackDwordRef(frame, 2); // lea eax, [ebp-0x34]
       const ref_32 = stackDwordRef(frame, 4); // lea ecx, [ebp-0x32]
@@ -245,7 +244,7 @@ export class CControl_Id01 extends CControl {
         return 0;
       }
       // 0x4038d8..0x4038e7: eax = movsx [+0x10] * movsx [+0x12] (mul edi, low 32 bits); push eax; call sub_46a378
-      // operator new(n) @0x4038e7: raw buffer (§12c). The original has no NULL check after it (0x4038ec: mov esi, eax).
+      // operator new(n) @0x4038e7: raw buffer. The original has no NULL check after it (0x4038ec: mov esi, eax).
       const esi = new Uint8Array(Math.imul(this.mapHeight, this.mapWidth) >>> 0);
       let ebx: any = 0;                    // 0x4038ee: xor ebx, ebx
       // 0x4038f3..0x403903: eax = movsx [+0x12] * movsx [+0x10] (imul); cmp eax, ebx; jle 0x403927 (signed)
@@ -425,7 +424,7 @@ export class CControl_Id01 extends CControl {
       return 1;                       // 0x403a49: mov eax, 0x1
     }
 
-    // Port of sub_403c20 — PseudoC-result/sub_403c20.c; ghidra fcn.00403c20.c (absent); disasm 0x403c20
+    // Original: sub_403c20 at 0x403c20
     // vtable slot +0x4c (Write); thiscall (this, s0 = stream), ret 4 (0x403c79).
     // Stream slot +0x0c writes an int16, slot +0x10 an int32 (ControlsCommands.md §2.1 +0x7870/+0x7874).
     writeToStream(stream: any): any {
@@ -441,7 +440,7 @@ export class CControl_Id01 extends CControl {
       return;
     }
 
-    // Port of sub_403c80 — PseudoC-result/sub_403c80.c; ghidra fcn.00403c80.c (absent); disasm 0x403c80
+    // Original: sub_403c80 at 0x403c80
     // vtable slot +0x48 (Read); thiscall (this, s0 = stream), ret 4 (0x403cea).
     // Stream slot +0x10 reads an int16 into *ptr, slot +0x14 an int32 (ControlsCommands.md §2.1).
     readFromStream(stream: any): any {
@@ -460,28 +459,28 @@ export class CControl_Id01 extends CControl {
       return;
     }
 
-    // Port of sub_404af0 — PseudoC-result/sub_404af0.c; ghidra fcn.00404af0.c (absent); disasm 0x404af0
+    // Original: sub_404af0 at 0x404af0
     // vtable slot +0x7c; thiscall (this) only; plain ret (0x404b01).
     /** Returns the map YDIM (+0x10). */
     getMapHeight(): any {
       return this.mapHeight;         // 0x404afa: mov ax, word [eax+0x10] — ax-only return (upper eax = this's upper half)
     }
 
-    // Port of sub_404b10 — PseudoC-result/sub_404b10.c; ghidra fcn.00404b10.c (absent); disasm 0x404b10
+    // Original: sub_404b10 at 0x404b10
     // vtable slot +0x80; thiscall (this) only; plain ret (0x404b21).
     /** Returns the map XDIM (+0x12). */
     getMapWidth(): any {
       return this.mapWidth;         // 0x404b1a: mov ax, word [eax+0x12] — ax-only return
     }
 
-    // Port of sub_404b30 — PseudoC-result/sub_404b30.c; ghidra fcn.00404b30.c (absent); disasm 0x404b30
+    // Original: sub_404b30 at 0x404b30
     // vtable slot +0x84; thiscall (this) only; plain ret (0x404b41).
     /** Returns the number of start points (+0x1a). */
     getStartPointCount(): any {
       return this.startPointCount;         // 0x404b3a: mov ax, word [eax+0x1a] — ax-only return
     }
 
-    // Port of sub_403cf0 — PseudoC-result/sub_403cf0.c; ghidra fcn.00403cf0.c; disasm 0x403cf0
+    // Original: sub_403cf0 at 0x403cf0
     // default ctor (factory); thiscall (this) only; plain ret (0x403d45).
     /** Default constructor (CControl_Id01). */
     initControlId01Default(): any {
@@ -500,7 +499,7 @@ export class CControl_Id01 extends CControl {
       return this;                     // 0x403d41: mov eax, ebx
     }
 
-    // Port of sub_403d46 — PseudoC-result/sub_403d46.c; ghidra fcn.00403d46.c; disasm 0x403d46
+    // Original: sub_403d46 at 0x403d46
     // ctor; thiscall (this, s0 = world, s1 = -> +0x7874, s2 = -> +0x7870), ret 0xc (0x403d9e).
     /** Constructor (CControl_Id01). */
     initControlId01(world: any, x7874: any, x7870: any): any {

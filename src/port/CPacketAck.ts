@@ -1,18 +1,16 @@
 // CPacketAck — vtable 0x48df48, base CPacket 0x48d81c, size 0x134 (Network.md "CPacketAck"; _layouts.json
 // "CPacketAck"), plus two CPacket message builders owned by CPacketAck callers (sub_442dd3, sub_442e25).
 // Fields used here: CPacket +0x8 u8[0x100] payload ([0] = length byte, text from +0x9), +0x108 int32 length;
-// CPacketAck +0x10c/+0x110/+0x114/+0x118, +0x11c nested SOCKADDR_IN (decision X4), +0x12c tick, +0x130 tick.
+// CPacketAck +0x10c/+0x110/+0x114/+0x118, +0x11c nested SOCKADDR_IN, +0x12c tick, +0x130 tick.
 // `&this+0x9` → `this.field_0x8.subarray(1)` (§12b interior pointer into the byte buffer).
-// Faithful port; see docs/specs/structs/_conventions.md.
 //
-// CPacketAck (part 2) — vtable 0x48df48, size 0x134, base CPacket (docs/specs/structs/Network.md "CPacketAck").
-// Fields (_layouts.json "CPacketAck"): inherited CPacket field_0x8 (u8[0x100] payload), field_0x108 (int32 length);
+// CPacketAck (part 2) — vtable 0x48df48, size 0x134, base CPacket.
+// Fields: inherited CPacket field_0x8 (u8[0x100] payload), field_0x108 (int32 length);
 // own field_0x10c (int32 sequence), field_0x110 (int8 player id), field_0x114 (int32 ack), field_0x118 (int8 resend
-// counter), field_0x11c (embedded SOCKADDR_IN, nested struct per decision X4: field_0x0 u16 family, field_0x2 u16 port,
+// counter), field_0x11c (embedded SOCKADDR_IN, nested struct per field_0x0 u16 family, field_0x2 u16 port,
 // field_0x4 u32 address, field_0x8 u8[8]), field_0x12c, field_0x130.
 // The original copies the 16-byte SOCKADDR_IN with four inline `movsd` (dword 0 = family+port words, dword 1 =
 // address, dwords 2..3 = the 8 zero bytes); here that is a field-by-field copy of the nested struct.
-// Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { zeroInit } from "../runtime/layouts.js";
 import { hi16u, lo16u, localRef, wr16, wr32 } from "../runtime/mem.js";
@@ -23,7 +21,7 @@ import { readTickCount } from "./free_407e51.js";
 
 // vtable 0x48df48
 export class CPacketAck extends CPacket {
-    // Port of sub_45b410 — PseudoC-result/sub_45b410.c; ghidra fcn.0045b410.c; disasm 0x45b410
+    // Original: sub_45b410 at 0x45b410
     // Deleting dtor (vtable 0x48df48 slot +0). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flags.
     // The vtable stores are inside the non-deleting dtor sub_45a0b0.
     destroy(flags: any): any {
@@ -34,7 +32,7 @@ export class CPacketAck extends CPacket {
         return this;                                               // 0x45b430: mov eax, ebx
     }
 
-    // Port of sub_45a000 — PseudoC-result/sub_45a000.c; ghidra fcn.0045a000.c; disasm 0x45a000
+    // Original: sub_45a000 at 0x45a000
     // CPacketAck ctor (no args, plain ret). +0x11c..+0x12b is left as it is (Network.md: uninitialised).
     /** Constructor (CPacketAck). */
     initPacketAck(): any {
@@ -50,7 +48,7 @@ export class CPacketAck extends CPacket {
         return this;                                              // 0x45a045: mov eax, ebx
     }
 
-    // Port of sub_45a050 — PseudoC-result/sub_45a050.c; ghidra fcn.0045a050.c; disasm 0x45a050
+    // Original: sub_45a050 at 0x45a050
     // CPacketAck ctor taking a SOCKADDR_IN by value (ret 0x10): s0..s3 are its four dwords [ebp+8..ebp+0x14]
     // (s0 = sin_family | sin_port << 16, s1 = sin_addr, s2/s3 = sin_zero[0..3]/[4..7]).
     /** Constructor (CPacketAck). */
@@ -74,7 +72,7 @@ export class CPacketAck extends CPacket {
         return this;                                              // 0x45a0a4: mov eax, ebx
     }
 
-    // Port of sub_45a0b0 — PseudoC-result/sub_45a0b0.c; ghidra fcn.0045a0b0.c; disasm 0x45a0b0
+    // Original: sub_45a0b0 at 0x45a0b0
     // CPacketAck dtor (non-deleting): vtable store, then the CPacket dtor. Returns sub_442ba4's eax.
     /** Destructor (CPacketAck); does not free the object. */
     destructPacketAck(): any {
@@ -82,7 +80,7 @@ export class CPacketAck extends CPacket {
         return this.destructPacket();                                  // 0x45a0c0..0x45a0c2: mov ecx, eax; call sub_442ba4
     }
 
-    // Port of sub_442dd3 — PseudoC-result/sub_442dd3.c; ghidra fcn.00442dd3.c; disasm 0x442dd3
+    // Original: sub_442dd3 at 0x442dd3
     // __thiscall, ret 8. Builds "-1 %ld %d %ld\n" (0x48d76a) with type 0xb, (short)s0, s1.
     /** Formats a "-1" type-11 ping message with player id and send tick into the payload. */
     buildPingRequest(playerId: any, sendTick: any): any {
@@ -99,7 +97,7 @@ export class CPacketAck extends CPacket {
         return eax;
     }
 
-    // Port of sub_442e25 — PseudoC-result/sub_442e25.c; ghidra fcn.00442e25.c; disasm 0x442e25
+    // Original: sub_442e25 at 0x442e25
     // __thiscall, ret 8. Builds "-1 %ld %d %ld\n" (0x48d76a) with type 0xc, (short)s0, s1.
     /** Formats a "-1" type-12 ping reply echoing the received tick into the payload. */
     buildPingReply(playerId: any, echoedTick: any): any {
@@ -116,7 +114,7 @@ export class CPacketAck extends CPacket {
         return eax;
     }
 
-    // Port of sub_45a0d0 — PseudoC-result/sub_45a0d0.c; ghidra fcn.0045a0d0.c; disasm 0x45a0d0
+    // Original: sub_45a0d0 at 0x45a0d0
     // Refreshes +0x12c with the tick; sets +0x130 only while it is <= 0 (signed jg @0x45a0e8). Returns the last tick read.
     /** Records the current tick as last-send time and as first-send time if not yet set. */
     stampSendTimes(): any {
@@ -129,14 +127,14 @@ export class CPacketAck extends CPacket {
         return eax;                                              // 0x45a0f5..0x45a0f7: pop ebx; pop ebp; ret
     }
 
-    // Port of sub_45a0f8 — PseudoC-result/sub_45a0f8.c; ghidra fcn.0045a0f8.c; disasm 0x45a0f8
+    // Original: sub_45a0f8 at 0x45a0f8
     // Getter of +0x12c.
     /** Returns the last-send tick stored at +0x12c. */
     getLastSendTick(): any {
         return this.lastSendTick;                                  // 0x45a102: mov eax, [eax+0x12c]
     }
 
-    // Port of sub_45a110 — PseudoC-result/sub_45a110.c; ghidra fcn.0045a110.c; disasm 0x45a110
+    // Original: sub_45a110 at 0x45a110
     // Validity test: length >= 6 (signed jl) and text starts with "-2".
     /** Returns 1 if the payload is at least 6 bytes and starts with the "-2" control prefix. */
     isAckControlMessage(): any {
@@ -150,7 +148,7 @@ export class CPacketAck extends CPacket {
         return 0;                                                // 0x45a12f: xor eax, eax
     }
 
-    // Port of sub_45a133 — PseudoC-result/sub_45a133.c; ghidra fcn.0045a133.c; disasm 0x45a133
+    // Original: sub_45a133 at 0x45a133
     // __thiscall, plain ret. Builds "-2 %ld\n" (0x48de31) with type 0xa.
     /** Formats a "-2" type-10 join request control message into the payload. */
     buildJoinRequest(): any {
@@ -166,7 +164,7 @@ export class CPacketAck extends CPacket {
         return eax;
     }
 
-    // Port of sub_45a180 — PseudoC-result/sub_45a180.c; ghidra fcn.0045a180.c; disasm 0x45a180
+    // Original: sub_45a180 at 0x45a180
     // __thiscall, ret 4. Builds "-2 %ld %u\n" (0x48de39) with type 0xb, (unsigned char)s0.
     /** Formats a "-2" type-11 join-accepted control message carrying the assigned player id. */
     buildJoinAccepted(assignedPlayerId: any): any {
@@ -183,7 +181,7 @@ export class CPacketAck extends CPacket {
         return eax;
     }
 
-    // Port of sub_45a1d0 — PseudoC-result/sub_45a1d0.c; ghidra fcn.0045a1d0.c; disasm 0x45a1d0
+    // Original: sub_45a1d0 at 0x45a1d0
     // __thiscall, ret 0xc. Builds "-2 %ld %u %u %d\n" (0x48de44) with type 0xe, (uchar)s0, (schar)s1, (short)s2.
     /** Formats a "-2" type-14 control message announcing a dropped player and the reason. */
     buildPlayerDroppedNotice(droppedPlayerId: any, turnSequence: any, reason: any): any {
@@ -201,7 +199,7 @@ export class CPacketAck extends CPacket {
         return eax;
     }
 
-    // Port of sub_45a280 — PseudoC-result/sub_45a280.c; ghidra fcn.0045a280.c; disasm 0x45a280
+    // Original: sub_45a280 at 0x45a280
     // __thiscall, ret 0xc. Builds "-2 %ld %u %u\n" (0x48de67) with type 0xf, (uchar)s0, (uchar)s1, then appends
     // after the text's NUL a length byte and the payload of packet s2 (sub_405230 = its +0x108, sub_405250 = &its+8).
     /** Formats a "-2" type-15 message and appends another packet's length and payload after it. */
@@ -234,7 +232,7 @@ export class CPacketAck extends CPacket {
         return eax;
     }
 
-    // Port of sub_45a3a4 — PseudoC-result/sub_45a3a4.c; ghidra fcn.0045a3a4.c; disasm 0x45a3a4
+    // Original: sub_45a3a4 at 0x45a3a4
     // __thiscall, plain ret. Builds "-2 %ld\n" (0x48de31) with type 0xd.
     /** Formats a "-2" type-13 reply telling a joining client the game is full. */
     buildGameFullReply(): any {
@@ -250,7 +248,7 @@ export class CPacketAck extends CPacket {
         return eax;
     }
 
-    // Port of sub_45a3f0 — PseudoC-result/sub_45a3f0.c; ghidra fcn.0045a3f0.c; disasm 0x45a3f0
+    // Original: sub_45a3f0 at 0x45a3f0
     // __thiscall, ret 4. Builds "%d 0 %d\n" (0x48de84) with 7, (short)s0.
     /** Formats a host "%d 0 %d" type-7 player-quit message for the given player id. */
     buildHostPlayerQuitMessage(playerId: any): any {
@@ -267,7 +265,7 @@ export class CPacketAck extends CPacket {
         return eax;
     }
 
-    // Port of sub_45a490 — PseudoC-result/sub_45a490.c; ghidra fcn.0045a490.c; disasm 0x45a490
+    // Original: sub_45a490 at 0x45a490
     // __thiscall, ret 4. Builds "%d 0 %d\n" (0x48de84) with 0x13, (short)s0.
     /** Formats a host "%d 0 %d" type-19 message for the given player id. */
     buildHostType19Message(playerId: any): any {
@@ -284,7 +282,7 @@ export class CPacketAck extends CPacket {
         return eax;
     }
 
-    // Port of sub_45a4e0 — PseudoC-result/sub_45a4e0.c; ghidra fcn.0045a4e0.c; disasm 0x45a4e0
+    // Original: sub_45a4e0 at 0x45a4e0
     // __thiscall, ret 8. s0 ([ebp+8]) is never read. Builds "%d %d\n" (0x48de97) with 5, (signed char)s1.
     /** Formats a type-5 "%d %d" message carrying the next turn sequence byte. */
     buildTurnSequenceMessage(unused1: any, nextSequence: any): any {
@@ -301,7 +299,7 @@ export class CPacketAck extends CPacket {
         return eax;
     }
 
-    // Port of sub_45a600 — PseudoC-result/sub_45a600.c; ghidra fcn.0045a600.c; disasm 0x45a600
+    // Original: sub_45a600 at 0x45a600
     // __thiscall, ret 8. s0 ([ebp+8]) is never read; s1 is a CList of CNetPlayerSlot items (caller sub_458ce0 @0x458e2b).
     // Builds "-2 %ld\n" (0x48de31) with type 0xc, then after the text's NUL a word (sub_414d80(s1) = list word +0xc)
     // and for each list item (sub_41f3c2 op 4 = first, op 5 = next) its id byte (vt+0x44 = sub_45b250) and its
@@ -334,7 +332,7 @@ export class CPacketAck extends CPacket {
             eax = esi.getAddress();                         // 0x45a686..0x45a68a: mov ecx, esi; mov edx, [esi]; call [edx+0x3c]
             // 0x45a68d: push eax (src); 0x45a68e..0x45a696: movsx ecx, bx; add ecx, edi; add ecx, 8; push ecx (dst)
             // src is the item's nested SOCKADDR_IN struct object (&item+0x78) and dst a byte view: the sub_469380
-            // struct<->bytes rule serializes its 16 bytes little-endian (_conventions.md §12b).
+            // struct<->bytes rule serializes its 16 bytes little-endian.
             memmove(this.payload.subarray((bx << 16) >> 16), eax, 0x10); // 0x45a697: call sub_469380 (memcpy)
             bx = (bx + 0x10) & 0xffff;                           // 0x45a69c: add bx, 0x10
             // 0x45a6a0: add esp, 0xc
@@ -348,7 +346,7 @@ export class CPacketAck extends CPacket {
         return eax;                                              // 0x45a66b..0x45a671: eax = last sub_41f3c2 result (0)
     }
 
-    // Port of sub_45a6b5 — PseudoC-result/sub_45a6b5.c; ghidra fcn.0045a6b5.c; disasm 0x45a6b5
+    // Original: sub_45a6b5 at 0x45a6b5
     // sscanf(this+9, "%*d %ld" (0x48deac), &local) and returns local (the second number of the text).
     /** Parses and returns the second number of the payload text (the control message type). */
     parseControlType(): any {
@@ -360,7 +358,7 @@ export class CPacketAck extends CPacket {
         return var_4.get();                                      // 0x45a6d6: mov eax, [ebp-4]
     }
 
-    // Port of sub_45a8a1 — PseudoC-result/sub_45a8a1.c; ghidra fcn.0045a8a1.c; disasm 0x45a8a1
+    // Original: sub_45a8a1 at 0x45a8a1
     // __thiscall (ecx = this), plain ret. Returns byte +0x110 in al only (0x45a8a8: eax = this, then
     // 0x45a8ab: mov al, byte [eax+0x110]; the upper 24 bits of eax are the upper bits of `this`, never meaningful).
     /** Returns the player id byte stored at +0x110. */
@@ -368,21 +366,21 @@ export class CPacketAck extends CPacket {
         return this.playerId;                                 // 0x45a8a8..0x45a8ab: mov eax, [ebp-4]; mov al, byte [eax+0x110] (al-only)
     }
 
-    // Port of sub_45a8b5 — PseudoC-result/sub_45a8b5.c; ghidra fcn.0045a8b5.c; disasm 0x45a8b5
+    // Original: sub_45a8b5 at 0x45a8b5
     // __thiscall (ecx = this), plain ret. Returns dword +0x10c (sequence number).
     /** Returns the sequence number stored at +0x10c. */
     getSequence(): any {
         return this.sequence;                                 // 0x45a8bc..0x45a8bf: mov eax, [ebp-4]; mov eax, dword [eax+0x10c]
     }
 
-    // Port of sub_45a8d0 — PseudoC-result/sub_45a8d0.c; ghidra fcn.0045a8d0.c; disasm 0x45a8d0
+    // Original: sub_45a8d0 at 0x45a8d0
     // __thiscall (ecx = this), plain ret. Returns dword +0x114 (ack number).
     /** Returns the acknowledgement number stored at +0x114. */
     getAckNumber(): any {
         return this.ackNumber;                                 // 0x45a8d7..0x45a8da: mov eax, [ebp-4]; mov eax, dword [eax+0x114]
     }
 
-    // Port of sub_45a8e4 — PseudoC-result/sub_45a8e4.c; ghidra fcn.0045a8e4.c; disasm 0x45a8e4
+    // Original: sub_45a8e4 at 0x45a8e4
     // __thiscall (ecx = this), 3 stack slots (ret 0xc): s0 = sequence (dword), s1 = id (low byte read),
     // s2 = ack (dword). eax at return = s2 (last `mov eax, [ebp+0x10]`).
     /** Sets the sequence number, player id byte and ack number fields. */
@@ -393,7 +391,7 @@ export class CPacketAck extends CPacket {
         return ackNumber;                                                // 0x45a904..0x45a905: pop ebp; ret 0xc (eax = [ebp+0x10])
     }
 
-    // Port of sub_45a932 — PseudoC-result/sub_45a932.c; ghidra fcn.0045a932.c; disasm 0x45a932
+    // Original: sub_45a932 at 0x45a932
     // __thiscall (ecx = this), 1 stack slot (ret 4): s0 = destination SOCKADDR_IN (16 bytes). Copies the embedded
     // address +0x11c..+0x12b into *s0 and returns s0.
     /** Copies the embedded peer SOCKADDR_IN into outAddr and returns outAddr. */
@@ -406,7 +404,7 @@ export class CPacketAck extends CPacket {
         return outAddr;                                                // 0x45a94b: mov eax, [ebp+0x8]
     }
 
-    // Port of sub_45a956 — PseudoC-result/sub_45a956.c; ghidra fcn.0045a956.c; disasm 0x45a956
+    // Original: sub_45a956 at 0x45a956
     // __thiscall (ecx = this), 1 stack slot (ret 4): s0 = source CPacketAck. Copy-assigns the payload (sub_443150),
     // length +0x108, +0x10c, byte +0x110, +0x114 and the SOCKADDR_IN +0x11c from s0. Returns eax = the address of the
     // stack local [ebp-0x10] (result of sub_45a932).
@@ -428,7 +426,7 @@ export class CPacketAck extends CPacket {
         this.playerId = (eax << 24) >> 24;                      // 0x45a99b: mov byte [edx+0x110], al
         eax = source.getAckNumber();                                    // 0x45a9a1: call sub_45a8d0 (ecx = ebx)
         this.ackNumber = eax | 0;                                // 0x45a9a6: mov [edx+0x114], eax
-        const var_10 = zeroInit({}, 'SOCKADDR_IN');               // [ebp-0x10..ebp-0x1]: local SOCKADDR_IN (decision X4), filled by sub_45a932
+        const var_10 = zeroInit({}, 'SOCKADDR_IN');               // [ebp-0x10..ebp-0x1]: local SOCKADDR_IN, filled by sub_45a932
         eax = source.copyAddressTo(var_10);                            // 0x45a9ac..0x45a9b0: lea eax, [ebp-0x10]; push eax; call sub_45a932 (ecx = ebx)
         const esi = eax;                                          // 0x45a9b5: mov esi, eax
         const edi = this.peerAddress;                              // 0x45a9b7..0x45a9b9: mov edi, edx; add edi, 0x11c
@@ -439,7 +437,7 @@ export class CPacketAck extends CPacket {
         return eax;                                               // 0x45a9c3..0x45a9c9: ret 4 (eax = &[ebp-0x10], a dead stack address)
     }
 
-    // Port of sub_45a9d0 — PseudoC-result/sub_45a9d0.c; ghidra fcn.0045a9d0.c; disasm 0x45a9d0
+    // Original: sub_45a9d0 at 0x45a9d0
     // __thiscall (ecx = this), 1 stack slot (ret 4): s0 = source packet. Copies the payload (sub_443150) and the
     // length +0x108 from s0. Returns eax = the length (last sub_405230 result).
     /** Copies only the payload bytes and length from another packet. */
@@ -454,7 +452,7 @@ export class CPacketAck extends CPacket {
         return eax;                                               // 0x45aa01..0x45aa05: ret 4
     }
 
-    // Port of sub_45b3d0 — PseudoC-result/sub_45b3d0.c; ghidra fcn.0045b3d0.c; disasm 0x45b3d0
+    // Original: sub_45b3d0 at 0x45b3d0
     // __thiscall (ecx = this), 1 stack slot (ret 4): s0 = ack number → +0x114. eax at return = s0.
     /** Stores the acknowledgement number at +0x114. */
     setAckNumber(ackNumber: any): any {
@@ -462,7 +460,7 @@ export class CPacketAck extends CPacket {
         return ackNumber;                                               // 0x45b3e3..0x45b3e6: ret 4
     }
 
-    // Port of sub_45b3f0 — PseudoC-result/sub_45b3f0.c; ghidra fcn.0045b3f0.c; disasm 0x45b3f0
+    // Original: sub_45b3f0 at 0x45b3f0
     // __thiscall (ecx = this), plain ret. Increments the resend counter byte +0x118. eax at return = this.
     /** Increments the resend counter byte at +0x118. */
     incrementResendCount(): any {
@@ -470,7 +468,7 @@ export class CPacketAck extends CPacket {
         return this;                                               // 0x45b400..0x45b403: ret (eax = this)
     }
 
-    // Port of sub_45b6e0 — PseudoC-result/sub_45b6e0.c; ghidra fcn.0045b6e0.c; disasm 0x45b6e0
+    // Original: sub_45b6e0 at 0x45b6e0
     // __thiscall (ecx = this), plain ret. Returns the resend counter byte +0x118 in al only (0x45b6e7: eax = this,
     // then 0x45b6ea: mov al, byte [eax+0x118]; upper 24 bits of eax = upper bits of `this`, never meaningful).
     /** Returns the resend counter byte at +0x118. */

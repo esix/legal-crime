@@ -1,8 +1,7 @@
 // CNetMsg_491418 — vtable 0x491418, base CNetMsgBase (0x491370), size 0x10 (docs/specs/structs/Network.md
 // §CNetMsg_491418; _layouts.json "CNetMsg_491418"). Built by the episode loader sub_4670a5
 // (operator new(0x10) @0x46748d -> sub_464025 @0x4674bb).
-// Slots +0x0 sub_464051, +0x4 sub_4640d0, +0x8 sub_4635e0 (_vtables.json).
-// Faithful port; see docs/specs/structs/_conventions.md.
+// Slots +0x0 sub_464051, +0x4 sub_4640d0, +0x8 sub_4635e0.
 // <imports>
 import { lo16s } from "../runtime/mem.js";
 import { CNetMsgBase, setClass } from "./classes.ts";
@@ -10,7 +9,7 @@ import { CNetMsgBase, setClass } from "./classes.ts";
 
 // vtable 0x491418
 export class CNetMsg_491418 extends CNetMsgBase {
-    // Port of sub_464051 — PseudoC-result/sub_464051.c; (no ghidra file); disasm 0x464051
+    // Original: sub_464051 at 0x464051
     // Vtable slot +0x0 (0x491418). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = world.
     // Counts (int16, di) the objects of world list 1 with vt+0x18c == this+0x8 and vt+0x54 != 0.
     // Returns 1 if word +0xc > count (signed), else 0.
@@ -43,7 +42,7 @@ export class CNetMsg_491418 extends CNetMsgBase {
       return 0;                                         // 0x46408b: xor eax, eax; ret 0x4
     }
 
-    // Port of sub_4640d0 — PseudoC-result/sub_4640d0.c; (no ghidra file); disasm 0x4640d0
+    // Original: sub_4640d0 at 0x4640d0
     // Vtable slot +0x4 (0x491418). __thiscall (ecx = this), 1 stack slot (ret 4). Returns this+0x4 == s0.
     isVictoryFor(player: any): any {
       // 0x4640d7..0x4640dd: mov eax, [ebp-0x4]; mov eax, [eax+0x4]; cmp eax, [ebp+0x8]; 0x4640e0: mov eax, 1; je 0x4640e9
@@ -53,7 +52,7 @@ export class CNetMsg_491418 extends CNetMsgBase {
       return 0;                                         // 0x4640e7: xor eax, eax; ret 0x4
     }
 
-    // Port of sub_464025 — PseudoC-result/sub_464025.c; ghidra fcn.00464025.c; disasm 0x464025
+    // Original: sub_464025 at 0x464025
     // Ctor. __thiscall (ecx = this), 3 stack slots (ret 0xc): s0 -> +0x4, s1 -> +0x8, low word of s2 -> +0xc.
     /** Constructor (CNetMsg_491418). */
     initNetMsg491418(s0: any, s1: any, s2: any): any {

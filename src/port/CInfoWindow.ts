@@ -1,10 +1,9 @@
 // CInfoWindow — no vtable, no base, size 0x6c4 (UIObjectsBig.md §CInfoWindow; _layouts.json "CInfoWindow").
 // Fields: +0x0 ptr IDirectDrawSurface (Pics\InfoWin.bmp), +0x4 int32 button layout (1 = OK, 2 = two buttons),
 // +0x8 char[0x100] title, +0x108 char[10][0x51] body lines, +0x6bc int32 hovered button, +0x6c0 int32 tip index.
-// DirectDraw COM objects are host objects called through `obj.vtable[off](obj, ...)` (§5, §12d).
+// DirectDraw COM objects are host objects called through `obj.vtable[off](obj, ...)`.
 // The TIPTEXT table G.data_4e341c is char*[21][18] (_globals.md 0x4e341c); row r, column j is
 // G.data_4e341c[r][j], i.e. C address 0x4e341c + r*0x48 + j*4.
-// Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
@@ -26,7 +25,7 @@ export class CInfoWindow {
     constructor() { initLayout(this, new.target); }
 
 
-    // Port of sub_447a41 — PseudoC-result/sub_447a41.c; ghidra fcn.00447a41.c; disasm 0x447a41
+    // Original: sub_447a41 at 0x447a41
     // ctor. __thiscall: ecx = this (edi @0x447a47), s0 = title char* ([ebp+0x8]), s1 = mode ([ebp+0xc]); ret 8.
     // Returns this.
     /** Constructor: sets title and button layout, clears body lines, no tip; returns this. */
@@ -48,7 +47,7 @@ export class CInfoWindow {
       return this;                                         // 0x447a8e: mov eax, edi
     }
 
-    // Port of sub_447a97 — PseudoC-result/sub_447a97.c; ghidra fcn.00447a97.c; disasm 0x447a97
+    // Original: sub_447a97 at 0x447a97
     // ctor with tip. __thiscall: ecx = this (spilled [ebp-0x1018] @0x447aa7), s0 = title char* ([ebp+0x8]),
     // s1 = mode ([ebp+0xc]), s2 = tip index ([ebp+0x10]); ret 0xc. Returns this.
     // Does NOT clear the +0x108 line buffers (UIObjectsBig.md quirk). On first use (int16 guard G.data_48dd4c) it
@@ -76,7 +75,7 @@ export class CInfoWindow {
           let ebx: any = 0;                                    // 0x447b03: xor ebx, ebx
           do {
             // 0x447b05..0x447b0a: push 0x100; call sub_46a378 (operator new)
-            const eax_1 = new Uint8Array(0x100);          // operator new(0x100) @0x447b0a: raw buffer (§12c)
+            const eax_1 = new Uint8Array(0x100);          // operator new(0x100) @0x447b0a: raw buffer
             // 0x447b0f..0x447b13: ecx = esi + ebx; mov [ecx+0x4e341c], eax
             G.data_4e341c[(esi + ebx) / 0x48 | 0][((esi + ebx) % 0x48) >> 2] = eax_1;
             eax_1[0] = 0;                                 // 0x447b19..0x447b1b: xor ecx, ecx; mov byte [eax], cl
@@ -121,7 +120,7 @@ export class CInfoWindow {
       return this;                                    // 0x447be5: mov eax, [ebp-0x1018]
     }
 
-    // Port of sub_447bf4 — PseudoC-result/sub_447bf4.c; ghidra fcn.00447bf4.c; disasm 0x447bf4
+    // Original: sub_447bf4 at 0x447bf4
     // Cleanup. __thiscall: ecx = this (ebx @0x447bf8), plain `ret`. Releases the surface at +0x0 and zeroes it.
     /** Releases the window's bitmap surface and clears it. */
     releaseSurface(): any {
@@ -133,7 +132,7 @@ export class CInfoWindow {
       return eax;                                         // 0x447c0c: eax = 0 or Release result
     }
 
-    // Port of sub_447c10 — PseudoC-result/sub_447c10.c; ghidra fcn.00447c10.c; disasm 0x447c10
+    // Original: sub_447c10 at 0x447c10
     // __thiscall: ecx = this (spilled [ebp-0x4] @0x447c14), s0 = one stack slot never read (ret 4 @0x447c33).
     // Loads the bitmap (sub_447c36) and returns 1 on success, 0 on failure.
     /** Loads the window bitmap; returns 1 on success, 0 on failure. */
@@ -145,7 +144,7 @@ export class CInfoWindow {
       return eax;
     }
 
-    // Port of sub_447c36 — PseudoC-result/sub_447c36.c; ghidra fcn.00447c36.c; disasm 0x447c36
+    // Original: sub_447c36 at 0x447c36
     // Load Pics\InfoWin.bmp. __thiscall: ecx = this (spilled [ebp-0xc] @0x447c3c), plain `ret`. Returns 1 / 0.
     /** Loads Pics\InfoWin.bmp into a surface with a colour key; returns 1 or 0. */
     loadWindowBitmap(): any {
@@ -171,7 +170,7 @@ export class CInfoWindow {
       return 1;                                           // 0x447ca1: mov eax, 0x1
     }
 
-    // Port of sub_447cb0 — PseudoC-result/sub_447cb0.c; ghidra fcn.00447cb0.c; disasm 0x447cb0
+    // Original: sub_447cb0 at 0x447cb0
     // Draw. __thiscall: ecx = this (esi @0x447cb9), plain `ret`.
     // Blits the window, the button strip (by +0x4) and the hovered button (by +0x6bc), then draws the title,
     // the button labels (string table section 7) and either the 10 body lines (+0x6c0 == -1) or the 17 tip lines
@@ -181,7 +180,7 @@ export class CInfoWindow {
       // 0x447cbb..0x447cc6: ecx = [0x477994]; call sub_41ab62; mov edi, eax (back-buffer surface)
       const edi = G.data_477994.getBackBuffer();
       // [ebp-0x24] RECT: +0x0 left [ebp-0x24], +0x4 top [ebp-0x20], +0x8 right [ebp-0x1c], +0xc bottom [ebp-0x18]
-      const var_24 = zeroInit({}, 'W32_RECT');            // stack-local SDK struct (§12d)
+      const var_24 = zeroInit({}, 'W32_RECT');            // stack-local SDK struct
       var_24.field_0x0 = 0;                               // 0x447cc8..0x447cca: xor ecx, ecx; mov [ebp-0x24], ecx
       var_24.field_0x4 = 0;                               // 0x447ccd: mov [ebp-0x20], ecx
       var_24.field_0x8 = 0x190;                           // 0x447cd0: mov dword [ebp-0x1c], 0x190
@@ -322,7 +321,7 @@ export class CInfoWindow {
       return edi.releaseDC(var_14.get());         // 0x447ff3: eax = ReleaseDC result
     }
 
-    // Port of sub_448010 — PseudoC-result/sub_448010.c; ghidra fcn.00448010.c; disasm 0x448010
+    // Original: sub_448010 at 0x448010
     // Click. __thiscall: ecx = this (spilled [ebp-0x4] @0x448014), s0 = x, s1 = y (each read as `mov r16, word`;
     // unsigned 16-bit compares jbe/jae/jb; ret 8). Returns 1 (OK / first button), 2 (second button) or 0.
     // Plays sound 0 on a hit.
@@ -358,7 +357,7 @@ export class CInfoWindow {
       return 0;                                           // 0x44802f: jmp 0x44804d; xor eax, eax
     }
 
-    // Port of sub_4480c1 — PseudoC-result/sub_4480c1.c; ghidra fcn.004480c1.c; disasm 0x4480c1
+    // Original: sub_4480c1 at 0x4480c1
     // Hover. __thiscall: ecx = this (edx @0x4480c7), s0 = x, s1 = y (each read as `mov r16, word`; unsigned 16-bit
     // compares; ret 8). Sets +0x6bc to the hovered button (0..3); plays sound 9 when it becomes a different
     // non-zero value. Returns eax: sub_41d670's result when the sound is played, else +0x6bc.
@@ -395,7 +394,7 @@ export class CInfoWindow {
       return eax_1;                                       // 0x44817c: eax = field_0x6bc
     }
 
-    // Port of sub_4481a5 — PseudoC-result/sub_4481a5.c; ghidra fcn.004481a5.c; disasm 0x4481a5
+    // Original: sub_4481a5 at 0x4481a5
     // Set body line. __thiscall: ecx = this (spilled [ebp-0x4] @0x4481a9), s0 = line index (int32, signed jge),
     // s1 = text char*; ret 8. Returns eax: strcpy's dst when copied, else s0.
     /** Copies text into body line lineIndex if it is below 10. */
@@ -412,7 +411,7 @@ export class CInfoWindow {
       return eax;                                         // 0x4481cb: eax = s0
     }
 
-    // Port of sub_448183 — PseudoC-result/sub_448183.c; ghidra fcn.00448183.c; disasm 0x448183
+    // Original: sub_448183 at 0x448183
     // Restore surface. __thiscall: ecx = this (ebx @0x448188), plain `ret`. No NULL check on +0x0.
     /** Restores the window surface and reloads its bitmap on success. */
     restoreSurface(): any {

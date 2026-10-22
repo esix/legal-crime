@@ -2,9 +2,9 @@
 // Strict port of the 1-minute time-wheel scheduler.
 //
 // Representation of the raw buffers (WorldScheduler.md §E; not classes in _layouts.json):
-//   field_0x4            -> page array (E.1): operator new(0x14) raw pointer buffer (§12c) = JS Array of 5
+//   field_0x4            -> page array (E.1): operator new(0x14) raw pointer buffer = JS Array of 5
 //                           pointers (a typed array cannot hold object pointers), each value a page.
-//   page                 -> (E.2): operator new(0x5d0) raw pointer buffer (§12c) = JS Array of 0x174 pointers,
+//   page                 -> (E.2): operator new(0x5d0) raw pointer buffer = JS Array of 0x174 pointers,
 //                           each value a day array or 0.
 //   day array            -> (E.3a): operator new(0x7080) + __vec_ctor sub_46b8e8 = JS Array of 0x5a0 zeroInit'ed
 //                           CObList_Sched (stride 0x14, §7b). The C address `idx*0x14 + day` is `day[idx]`,
@@ -24,7 +24,7 @@ export class CScheduler {
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
-    // Port of sub_416b30 — PseudoC-result/sub_416b30.c; ghidra fcn.00416b30.c (absent); reko 0x416b30
+    // Original: sub_416b30 at 0x416b30
     // Slot +0x08: current bucket ->vt[0xc](4, 0) = first event record of the current bucket.
     /** Return the first event record of the current bucket */
     getCurrentEvent(): any {
@@ -36,7 +36,7 @@ export class CScheduler {
         return ecx.seekRecord(4, 0);
     }
 
-    // Port of sub_416b60 — PseudoC-result/sub_416b60.c; ghidra fcn.00416b60.c (absent); reko 0x416b60
+    // Original: sub_416b60 at 0x416b60
     // Slot +0x0c: number of pending events from the cursor (+0x18 page, +0x1c day, +0x20 hour,
     // +0x24 minute) to minute 59 of that hour.
     /** Count queued events from the cursor to the end of the cursor hour */
@@ -63,7 +63,7 @@ export class CScheduler {
         return result;                                  // 0x416b87: eax = [ebp-0x14]
     }
 
-    // Port of sub_416be4 — PseudoC-result/sub_416be4.c; ghidra fcn.00416be4.c (absent); reko 0x416be4
+    // Original: sub_416be4 at 0x416be4
     // Slot +0x10: advance the cursor hour (+0x20), wrapping into day (+0x1c) and page (+0x18); minute (+0x24) = 0.
     /** Step the counting cursor one hour forward, wrapping day/page; reset minute */
     advanceCursorHour(): any {
@@ -83,7 +83,7 @@ export class CScheduler {
         return result;                                  // eax at 0x416c15
     }
 
-    // Port of sub_416c16 — PseudoC-result/sub_416c16.c; ghidra fcn.00416c16.c (absent); reko 0x416c16
+    // Original: sub_416c16 at 0x416c16
     // Slot +0x00: advance (minute +0x14, hour +0x10, day +0xc) to the next non-empty bucket of page 0.
     /** Advance day/hour/minute to the next non-empty bucket, freeing finished days */
     advanceToNextEvent(): any {
@@ -135,7 +135,7 @@ export class CScheduler {
         return result;                                  // 0x416d5b: eax from sub_414d80
     }
 
-    // Port of sub_416d62 — PseudoC-result/sub_416d62.c; ghidra fcn.00416d62.c (absent); reko 0x416d62
+    // Original: sub_416d62 at 0x416d62
     // Slot +0x14: delete the current event of the current bucket, then this->vt[0]().
     /** Delete the current bucket's first event, then advance to the next event */
     removeCurrentEvent(): any {
@@ -149,7 +149,7 @@ export class CScheduler {
         return this.advanceToNextEvent();                  // 0x416d96..0x416d9a: call [vt+0]
     }
 
-    // Port of sub_416da0 — PseudoC-result/sub_416da0.c; ghidra fcn.00416da0.c (absent); reko 0x416da0
+    // Original: sub_416da0 at 0x416da0
     // Slot +0x18 (thiscall, ret 4): remove every event of arg2 from every bucket of every page, then this->vt[0]().
     /** Remove all events of target from every bucket, then advance to next event */
     removeEventsFor(target: any): any {
@@ -175,7 +175,7 @@ export class CScheduler {
         return this.advanceToNextEvent();                  // 0x416e25..0x416e2a: call [vt+0]
     }
 
-    // Port of sub_416e35 — PseudoC-result/sub_416e35.c; ghidra fcn.00416e35.c (absent); reko 0x416e35
+    // Original: sub_416e35 at 0x416e35
     // Slot +0x1c (thiscall, ret 0xc): schedule (target arg2, int16 code arg3, uint32 minute time arg4).
     /** Queue an event (target, code) at the given minute time, creating day storage */
     scheduleEvent(target: any, code: any, time: any): any {
@@ -188,12 +188,12 @@ export class CScheduler {
             crtAssert(0x4777c5, 0x4777cf, 0x149);      // noreturn assert
         }
         // 0x416e71..0x416e79: mov cx, word [edi+0x1c] (tm_yday read as word); [ebp-8] = cx; movsx
-        // sub_46bfbc returns a CRT_tm record (_layouts_extra.json): +0x1c tm_yday, +0x8 tm_hour.
+        // sub_46bfbc returns a CRT_tm record: +0x1c tm_yday, +0x8 tm_hour.
         const ecx_2 = lo16s(eax.field_0x1c);
         // 0x416e7c..0x416e85: cmp dword [(*(this+4))[0] + 4*ecx_2], 0; jne 0x416ec1
         if (!this.pages[0][ecx_2]) {
             // operator new(0x7080) @0x416e8c (= 0x5a0 * 0x14): new[] of 0x5a0 CObList_Sched built by the vector-ctor
-            // iterator below (WorldScheduler.md §E.3a) -> JS Array of 0x5a0 zeroInit'ed elements (§7b, decision X2).
+            // iterator below (WorldScheduler.md §E.3a) -> JS Array of 0x5a0 zeroInit'ed elements.
             const eax_1 = Array.from({ length: 0x5a0 }, () => new CObList_Sched());
             if (eax_1) {                                // 0x416e94..0x416e99: test eax, eax; je 0x416eb2 (X9: ported literally)
                 // 0x416e9b..0x416eaa: push 0; push 0x4177c0; push 0x5a0; push 0x14; push eax; call sub_46b8e8 (add esp,0x14)
@@ -209,14 +209,14 @@ export class CScheduler {
         return ecx.addEvent(target, code, time);
     }
 
-    // Port of sub_416ef8 — PseudoC-result/sub_416ef8.c; ghidra fcn.00416ef8.c (absent); reko 0x416ef8
+    // Original: sub_416ef8 at 0x416ef8
     // Slot +0x04: this->vt[0]().
     /** Wrapper calling advanceToNextEvent; used at world init and reset */
     seekFirstEvent(): any {
         return this.advanceToNextEvent();                  // 0x416eff..0x416f04: call [vt+0]
     }
 
-    // Port of sub_416a97 — PseudoC-result/sub_416a97.c; ghidra fcn.00416a97.c; reko 0x416a97
+    // Original: sub_416a97 at 0x416a97
     // CScheduler ctor (fastcall, ecx = this). Returns this.
     /** Constructor (CScheduler). */
     initScheduler(): any {
@@ -229,12 +229,12 @@ export class CScheduler {
         this.cursorDay = 0;                // 0x416abd
         this.cursorHour = 0;                // 0x416ac0
         this.cursorMinute = 0;                // 0x416ac3
-        // operator new(0x14) @0x416ac8: raw buffer (§12c) of 5 page pointers; 0x416acd..0x416ad3: mov [this+4], eax.
+        // operator new(0x14) @0x416ac8: raw buffer of 5 page pointers; 0x416acd..0x416ad3: mov [this+4], eax.
         // No NULL check in the original. Zero-filled (X2); every entry is written by the loop below before any read.
         this.pages = new Array(5).fill(0);
         let i: any = 0;                          // 0x416ad5: mov word [ebp-8], 0 (int16 counter)
         do {
-            // operator new(0x5d0) @0x416ae8: raw buffer (§12c) of 0x174 day-array pointers (no NULL check).
+            // operator new(0x5d0) @0x416ae8: raw buffer of 0x174 day-array pointers (no NULL check).
             const eax = new Array(0x174).fill(0);
             this.pages[i] = eax;        // 0x416aed..0x416af9: movsx ecx, word [ebp-8]; [ecx*4 + *(this+4)] = eax
             let j: any = 0;                      // 0x416afc: xor ebx, ebx (int16 counter bx)
@@ -259,7 +259,7 @@ export class CScheduler {
 
 }
 
-// Port of sub_417760 — PseudoC-result/sub_417760.c; ghidra fcn.00417760.c; reko 0x417760
+// Original: sub_417760 at 0x417760
 // Destroy an E.3a day array: vector dtor iterator over 0x5a0 CObList_Sched (dtor sub_417790).
 /** Destroys the scheduler's 0x5a0 per-slot event lists. */
 export function destroySchedulerDayLists(dayLists: any) {

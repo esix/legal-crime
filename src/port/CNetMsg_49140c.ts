@@ -1,8 +1,7 @@
 // CNetMsg_49140c — vtable 0x49140c, base CNetMsgBase (0x491370), size 0x4 (docs/specs/structs/Network.md
 // §CNetMsg_49140c; _layouts.json "CNetMsg_49140c"). Built by the episode loader sub_4670a5
 // (operator new(0x4) @0x4677aa -> sub_463f81). No fields beyond the vtable.
-// Slots +0x0 sub_463f97, +0x4 sub_464010, +0x8 sub_4635e0 (_vtables.json).
-// Faithful port; see docs/specs/structs/_conventions.md.
+// Slots +0x0 sub_463f97, +0x4 sub_464010, +0x8 sub_4635e0.
 // <imports>
 import { lo16s } from "../runtime/mem.js";
 import { CNetMsgBase, setClass } from "./classes.ts";
@@ -10,7 +9,7 @@ import { CNetMsgBase, setClass } from "./classes.ts";
 
 // vtable 0x49140c
 export class CNetMsg_49140c extends CNetMsgBase {
-    // Port of sub_463f97 — PseudoC-result/sub_463f97.c; (no ghidra file); disasm 0x463f97
+    // Original: sub_463f97 at 0x463f97
     // Vtable slot +0x0 (0x49140c). ecx not read (Q1: takes ecx). 1 stack slot (ret 4): s0 = world.
     // Counts (int16, di) the objects of world list 2 with vt+0x54 != 0. Returns 1 if the count is 0, or if it is
     // 1 and the list's CList count (sub_414d80) is > 1 (signed word); else 0.
@@ -47,7 +46,7 @@ export class CNetMsg_49140c extends CNetMsgBase {
       return 0x1;                                       // 0x463fdb..0x463fe4: mov eax, 1; ret 0x4
     }
 
-    // Port of sub_464010 — PseudoC-result/sub_464010.c; (no ghidra file); disasm 0x464010
+    // Original: sub_464010 at 0x464010
     // Vtable slot +0x4 (0x49140c). ecx not read (Q1: takes ecx). 1 stack slot (ret 4): s0 = object.
     // Returns 1 if s0->vt[+0x54]() != 0, else 0.
     isVictoryFor(player: any): any {
@@ -57,7 +56,7 @@ export class CNetMsg_49140c extends CNetMsgBase {
       return (eax >>> 0) < 0x1 ? 0 : 0x1;               // 0x464022: ret 0x4
     }
 
-    // Port of sub_463f81 — PseudoC-result/sub_463f81.c; ghidra fcn.00463f81.c; disasm 0x463f81
+    // Original: sub_463f81 at 0x463f81
     // Ctor. __thiscall (ecx = this), no stack slots (plain ret).
     /** Constructor (CNetMsg_49140c). */
     initNetMsg49140c(): any {

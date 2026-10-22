@@ -30,7 +30,7 @@ export class CAppConfig {
     constructor() { initLayout(this, new.target); }
 
 
-    // Port of sub_405610 — PseudoC-result/sub_405610.c; ghidra fcn.00405610.c; disasm 0x405610
+    // Original: sub_405610 at 0x405610
     // CAppConfig ctor. __thiscall (ecx = this), no stack slots (plain ret 0x405765). Returns this.
     /** Ctor: sets config defaults (name, server IPs, location, volumes, net params). */
     initAppConfig(): any {
@@ -78,7 +78,7 @@ export class CAppConfig {
       return this;                          // 0x40575d: mov eax, esi
     }
 
-    // Port of sub_405770 — PseudoC-result/sub_405770.c; ghidra fcn.00405770.c; disasm 0x405770
+    // Original: sub_405770 at 0x405770
     // __thiscall (ecx = this), 1 stack slot (ret 4): arg2 = char* line (sub_405850's local buffer).
     // Splits the line on spaces; the token that follows a "LOCAL" token (both longer than 4 chars) is copied
     // to this+0x368. Returns 1 if the last >4-char token was "LOCAL", else 0.
@@ -135,7 +135,7 @@ export class CAppConfig {
       return ult(var_58, 1) ? 0 : 1;
     }
 
-    // Port of sub_405850 — PseudoC-result/sub_405850.c; ghidra fcn.00405850.c; disasm 0x405850
+    // Original: sub_405850 at 0x405850
     // __thiscall (ecx = this), 1 stack slot (ret 4): arg2 = path (char*). The only caller (sub_419f10 @0x419f70)
     // passes ro_u32(0x4779ac) = 0x47799c "Capone.config", an image string → byte read via ro_u8.
     // Loads the config text file line by line; on a missing file / early EOF it rewrites it via sub_405d95.
@@ -342,7 +342,7 @@ export class CAppConfig {
       return 0;                             // 0x405d3c: xor eax, eax
     }
 
-    // Port of sub_405d95 — PseudoC-result/sub_405d95.c; ghidra fcn.00405d95.c; disasm 0x405d95
+    // Original: sub_405d95 at 0x405d95
     // __thiscall (ecx = this), 1 stack slot (ret 4): arg2 = path (char*). All callers (sub_405850, sub_406030,
     // sub_424c51 @0x425184, sub_433705 @0x433872) pass ro_u32(0x4779ac) or sub_405850's own path → image string.
     // Writes the config file. Returns 1 (null/empty path), 2 (fopen failed), 0 (written).
@@ -382,7 +382,7 @@ export class CAppConfig {
       return 0;                             // 0x405ee2: xor eax, eax
     }
 
-    // Port of sub_405f12 — PseudoC-result/sub_405f12.c; ghidra fcn.00405f12.c; disasm 0x405f12
+    // Original: sub_405f12 at 0x405f12
     // __thiscall (ecx = this), 1 stack slot (ret 4): arg2 = char* (byte array). Setter of field_0x340 char[0xc].
     /** Copies a non-empty location string (default "Earth") into the 9-char field. */
     setLocationName(name: any): any {
@@ -401,7 +401,7 @@ export class CAppConfig {
       return strcpy(this.locationName, name);   // eax = strcpy result (dst)
     }
 
-    // Port of sub_405fc7 — PseudoC-result/sub_405fc7.c; ghidra fcn.00405fc7.c; disasm 0x405fc7
+    // Original: sub_405fc7 at 0x405fc7
     // __thiscall (ecx = this), 1 stack slot (ret 4): arg2 = char* (byte array). Setter of field_0x0 char[0x14]
     // (the name buffer is at offset 0, so the original's dst pointer `this` is field_0x0).
     /** Copies a non-empty player name into the 19-char name buffer. */
@@ -421,7 +421,7 @@ export class CAppConfig {
       return strcpy(this.playerName, name);     // eax = strcpy result (dst)
     }
 
-    // Port of sub_406010 — PseudoC-result/sub_406010.c; ghidra fcn.00406010.c; disasm 0x406010
+    // Original: sub_406010 at 0x406010
     // __thiscall (ecx = this), 1 stack slot (ret 4). Setter of field_0x3b8, accepted if < 0x15 (signed; no lower bound).
     /** Stores the current episode index if it is below 0x15; returns the argument. */
     setCurrentEpisode(episode: any): any {
@@ -431,14 +431,14 @@ export class CAppConfig {
       return episode;                           // eax = [ebp+8] on both paths
     }
 
-    // Port of sub_414b60 — PseudoC-result/sub_414b60.c; ghidra fcn.00414b60.c; disasm 0x414b60
+    // Original: sub_414b60 at 0x414b60
     // __thiscall (ecx = this), plain ret. Getter of field_0x18.
     /** Returns the game view border inset (0..200) set by the preferences slider. */
     getViewInset(): any {
       return this.viewInset;               // 0x414b67..0x414b6a: eax = this; mov eax, [eax+0x18]
     }
 
-    // Port of sub_414e20 — PseudoC-result/sub_414e20.c; ghidra fcn.00414e20.c; disasm 0x414e20
+    // Original: sub_414e20 at 0x414e20
     // __thiscall (ecx = this), plain ret. Returns `this`, used by every caller as char* (the name at offset 0,
     // e.g. 0x40f3f5 push eax → sub_442ec6), so the JS value is the char[0x14] array field_0x0.
     /** Returns the player name char buffer. */
@@ -446,42 +446,42 @@ export class CAppConfig {
       return this.playerName;                // 0x414e27: mov eax, [ebp-4] (= this = &this->field_0x0)
     }
 
-    // Port of sub_414eb0 — PseudoC-result/sub_414eb0.c; ghidra fcn.00414eb0.c; disasm 0x414eb0
+    // Original: sub_414eb0 at 0x414eb0
     // __thiscall (ecx = this), plain ret. Getter of field_0x3b8.
     /** Returns the current episode index (0..20). */
     getCurrentEpisode(): any {
       return this.currentEpisode;              // 0x414eb7..0x414eba: mov eax, [eax+0x3b8]
     }
 
-    // Port of sub_41eeb0 — PseudoC-result/sub_41eeb0.c; ghidra fcn.0041eeb0.c; disasm 0x41eeb0
+    // Original: sub_41eeb0 at 0x41eeb0
     // __thiscall (ecx = this), plain ret. Returns &this->field_0x340 (char[0xc]).
     /** Returns the location name char buffer (default "Earth"). */
     getLocationName(): any {
       return this.locationName;              // 0x41eeb7..0x41eeba: eax = this; add eax, 0x340
     }
 
-    // Port of sub_41ef50 — PseudoC-result/sub_41ef50.c; ghidra fcn.0041ef50.c; disasm 0x41ef50
+    // Original: sub_41ef50 at 0x41ef50
     // __thiscall (ecx = this), plain ret. Getter of field_0x350.
     /** Returns the saved music volume level (0..15). */
     getMusicVolume(): any {
       return this.musicVolume;              // 0x41ef57..0x41ef5a: mov eax, [eax+0x350]
     }
 
-    // Port of sub_41ef70 — PseudoC-result/sub_41ef70.c; ghidra fcn.0041ef70.c; disasm 0x41ef70
+    // Original: sub_41ef70 at 0x41ef70
     // __thiscall (ecx = this), plain ret. Getter of field_0x34c.
     /** Returns the saved sound-effects volume level (0..15). */
     getSoundVolume(): any {
       return this.soundVolume;              // 0x41ef77..0x41ef7a: mov eax, [eax+0x34c]
     }
 
-    // Port of sub_43dd90 — PseudoC-result/sub_43dd90.c; ghidra fcn.0043dd90.c; disasm 0x43dd90
+    // Original: sub_43dd90 at 0x43dd90
     // __thiscall (ecx = this), plain ret. Getter of field_0x3bc.
     /** Returns the highest unlocked episode index. */
     getHighestEpisode(): any {
       return this.highestEpisode;              // 0x43dd97..0x43dd9a: mov eax, [eax+0x3bc]
     }
 
-    // Port of sub_43ddb0 — PseudoC-result/sub_43ddb0.c; ghidra fcn.0043ddb0.c; disasm 0x43ddb0
+    // Original: sub_43ddb0 at 0x43ddb0
     // __thiscall (ecx = this), 1 stack slot (ret 4). Setter of field_0x3bc (no range check).
     /** Stores the highest unlocked episode index (no range check); returns it. */
     setHighestEpisode(episode: any): any {
@@ -489,7 +489,7 @@ export class CAppConfig {
       return episode;                           // eax = [ebp+8]
     }
 
-    // Port of sub_405ef0 — PseudoC-result/sub_405ef0.c; ghidra fcn.00405ef0.c; disasm 0x405ef0
+    // Original: sub_405ef0 at 0x405ef0
     // __thiscall (ecx = this), 1 stack slot (ret 4). Setter of field_0x34c, accepted range 0..0xf.
     /** Sets the sound volume (+0x34c) if it is within 0..15. */
     setSoundVolume(volume: any): any {
@@ -501,7 +501,7 @@ export class CAppConfig {
       return this;                          // eax = this (0x405f03)
     }
 
-    // Port of sub_405f64 — PseudoC-result/sub_405f64.c; ghidra fcn.00405f64.c; disasm 0x405f64
+    // Original: sub_405f64 at 0x405f64
     // __thiscall (ecx = this), 1 stack slot (ret 4). Setter of field_0x18, accepted range 0..0xc8.
     /** Sets the view inset value (+0x18) if it is within 0..200. */
     setViewInset(inset: any): any {
@@ -513,7 +513,7 @@ export class CAppConfig {
       return this;                          // eax = this (0x405f7a)
     }
 
-    // Port of sub_405f86 — PseudoC-result/sub_405f86.c; ghidra fcn.00405f86.c; disasm 0x405f86
+    // Original: sub_405f86 at 0x405f86
     // __thiscall (ecx = this), 1 stack slot (ret 4). Setter of field_0x350, accepted range 0..0xf.
     /** Sets the music volume (+0x350) if it is within 0..15. */
     setMusicVolume(volume: any): any {
@@ -525,7 +525,7 @@ export class CAppConfig {
       return this;                          // eax = this (0x405f99)
     }
 
-    // Port of sub_405fa8 — PseudoC-result/sub_405fa8.c; ghidra fcn.00405fa8.c; disasm 0x405fa8
+    // Original: sub_405fa8 at 0x405fa8
     // __thiscall (ecx = this), 1 stack slot (ret 4). Setter of field_0x14, accepted range 1..4.
     /** Sets the saved new-game slider option (+0x14) if it is within 1..4. */
     setNewGameOption(value: any): any {
@@ -537,7 +537,7 @@ export class CAppConfig {
       return this;                          // eax = this (0x405fbb)
     }
 
-    // Port of sub_41efb0 — PseudoC-result/sub_41efb0.c; ghidra fcn.0041efb0.c; disasm 0x41efb0
+    // Original: sub_41efb0 at 0x41efb0
     // __thiscall (ecx = this), plain ret. ax-only return: mov ax, word [this+0x410] (upper eax bits = upper
     // bits of `this`; no extension in the callee).
     /** Returns the 16-bit server port word at +0x410 (default 0x31d9). */
@@ -545,14 +545,14 @@ export class CAppConfig {
       return this.serverPort;              // 0x41efb7..0x41efba: eax = this; mov ax, word [eax+0x410]
     }
 
-    // Port of sub_41efd0 — PseudoC-result/sub_41efd0.c; ghidra fcn.0041efd0.c; disasm 0x41efd0
+    // Original: sub_41efd0 at 0x41efd0
     // __thiscall (ecx = this), plain ret. Returns &this->field_0x3c0 (char[0x50]).
     /** Returns the configured host address string buffer at +0x3c0. */
     getHostAddress(): any {
       return this.hostAddress;              // 0x41efd7..0x41efda: eax = this; add eax, 0x3c0
     }
 
-    // Port of sub_41f010 — PseudoC-result/sub_41f010.c; ghidra fcn.0041f010.c; disasm 0x41f010
+    // Original: sub_41f010 at 0x41f010
     // __thiscall (ecx = this), 1 stack slot (ret 4): arg2 = index. Returns dword [this+0x354+4*i] (i > 5 → i = 0).
     /** Returns comm tuning value index (0..5, >5 -> 0) from the int array at +0x354. */
     getCommSetting(index: any): any {
@@ -562,7 +562,7 @@ export class CAppConfig {
       }
       // 0x41f021..0x41f024: eax = this; mov eax, dword [eax+4*edx+0x354]
       if (edx === 5) {
-        // CApp.md §4.1 overlap: i = 5 reads bytes +0x368..+0x36b (field_0x368[0..3]) as a little-endian dword (§12b).
+        // CApp.md §4.1 overlap: i = 5 reads bytes +0x368..+0x36b (field_0x368[0..3]) as a little-endian dword.
         return rd32(this.localAddress, 0);
       }
       // UNVERIFIED: a negative index reads before field_0x354 (fields +0x350, +0x34c, ...); ported literally as
@@ -570,21 +570,21 @@ export class CAppConfig {
       return this.commSettings[edx];
     }
 
-    // Port of sub_4268d0 — PseudoC-result/sub_4268d0.c; ghidra fcn.004268d0.c; disasm 0x4268d0
+    // Original: sub_4268d0 at 0x4268d0
     // __thiscall (ecx = this), plain ret. Getter of field_0x14.
     /** Returns the saved new-game slider option at +0x14 (1..4). */
     getNewGameOption(): any {
       return this.newGameOption;               // 0x4268d7..0x4268da: mov eax, [eax+0x14]
     }
 
-    // Port of sub_436c50 — PseudoC-result/sub_436c50.c; ghidra fcn.00436c50.c; disasm 0x436c50
+    // Original: sub_436c50 at 0x436c50
     // __thiscall (ecx = this), plain ret. Returns &this->field_0x368 (char[0x50]).
     /** Returns the LOCAL address string buffer at +0x368. */
     getLocalAddress(): any {
       return this.localAddress;              // 0x436c57..0x436c5a: eax = this; add eax, 0x368
     }
 
-    // Port of sub_442170 — PseudoC-result/sub_442170.c; ghidra fcn.00442170.c; disasm 0x442170
+    // Original: sub_442170 at 0x442170
     // __thiscall (ecx = this), 1 stack slot (ret 4): arg2 = index. ax-only return: mov ax, word [this+2*i+0x412]
     // (upper eax bits = upper bits of the index; the callers @0x43f53d..0x43f576 use only ax via sub_472c6e).
     /** Returns the 16-bit usage counter at +0x412 for the given index (no bound check). */
@@ -594,7 +594,7 @@ export class CAppConfig {
       return this.usageCounters[index];        // 0x442177..0x44217d: eax = i; ecx = this; mov ax, word [ecx+2*eax+0x412]
     }
 
-    // Port of sub_442190 — PseudoC-result/sub_442190.c; ghidra fcn.00442190.c; disasm 0x442190
+    // Original: sub_442190 at 0x442190
     // Getter of field_0x33c (count of initialised server-address rows, CApp.md §4). __thiscall (ecx = this),
     // no stack slots (plain ret 0x4421a3). _abi.json: params [ecx], returns eax.
     /** Returns the number of initialised server address rows (+0x33c). */
@@ -604,7 +604,7 @@ export class CAppConfig {
       return this.serverAddressCount;               // 0x4421a0..0x4421a3: mov esp, ebp; pop ebp; ret
     }
 
-    // Port of sub_4421b0 — PseudoC-result/sub_4421b0.c; ghidra fcn.004421b0.c; disasm 0x4421b0
+    // Original: sub_4421b0 at 0x4421b0
     // Returns &this->field_0x1c[s0] (char[0x50] row; no bound check). __thiscall (ecx = this), one stack slot
     // (ret 0x4 @0x4421c6). _abi.json: params [ecx, s0], returns eax.
     /** Returns the server address string row at the given index of the +0x1c table. */

@@ -1,19 +1,17 @@
-// CAIPlayer — vtable 0x4911bc, base CPlayer, size 0x244 (docs/specs/structs/Players.md §3), part 1:
+// CAIPlayer — vtable 0x4911bc, base CPlayer, size 0x244, part 1:
 // ctor sub_461510 and the AI slots sub_461690 .. sub_462028 (address order).
-// Faithful port; see docs/specs/structs/_conventions.md.
 //
 // Iterator idiom (§7a stack-sharing): `push 0; push 4; push N; ecx = world; call sub_43aef0` — sub_43aef0
 // pops only N (ret 4); the dwords 4 and 0 stay on the stack and are the stack args of the list call
 // [vt+0] that follows. Ported as it.vtable[0x0](it, 4, 0); the "next" call is `push 0; push 5; call [edx]`.
 //
 // Command allocation idiom: `push size; call sub_46a378; add esp,4; test p,p; je skip; ...; call ctor`
-// → zeroInit(sub_46a378(size), 'Class') (decision X2), then the NULL test and ctor exactly as the original.
+// → zeroInit(sub_46a378(size), 'Class'), then the NULL test and ctor exactly as the original.
 //
 // CAIPlayer (part 2) — vtable 0x4911bc, base CPlayer, size 0x244 (Players.md §3 "CAIPlayer").
 // Own fields used here: field_0x1d4..field_0x1ec (i32 flags), field_0x1f0 (ptr CPlayer), field_0x1f4 (ptr),
 // field_0x210 (int32[13] AI parameters; element k = byte offset 0x210 + 4k).
 // Strict port of: sub_4620d7, sub_4623e4, sub_462460, sub_462480, sub_462590, sub_4626b5, sub_462940.
-// Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_f32, ro_i16, ro_i32 } from "../runtime/image.js";
@@ -27,7 +25,7 @@ import { aiRand } from "./free_45f460.js";
 
 // vtable 0x4911bc
 export class CAIPlayer extends CPlayer {
-    // Port of sub_461690 — PseudoC-result/sub_461690.c; ghidra fcn.00461690.c (absent); disasm 0x461690
+    // Original: sub_461690 at 0x461690
     // vtable slot +0x150; thiscall (ecx = this, s0 = packed cell (x | y<<16), s1 = unit), ret 8 (0x461773/0x46177e).
     // If the cell holds a business (vt+0 == 0) owned by another player who is not an ally (relation != 2), a 50%
     // AI roll (sub_461660) and the building's vt+0x16c != 2: posts a CCommand_Id34 (sub_428bc8) and returns 1.
@@ -75,7 +73,7 @@ export class CAIPlayer extends CPlayer {
       return 1;                                 // 0x461768: mov eax, 1; ret 8
     }
 
-    // Port of sub_461781 — PseudoC-result/sub_461781.c; ghidra fcn.00461781.c (absent); disasm 0x461781
+    // Original: sub_461781 at 0x461781
     // vtable slot +0x120; thiscall (ecx = this, s0 = unit), ret 4 (0x4617df). Searches square rings of growing
     // radius around the unit's cell (vt+0x60 = packed x | y<<16) and calls this->vt+0x150 (sub_461690) on each
     // cell of the ring border until one returns nonzero, for at most 0x1f4 rings.
@@ -144,7 +142,7 @@ export class CAIPlayer extends CPlayer {
       }
     }
 
-    // Port of sub_4618d0 — PseudoC-result/sub_4618d0.c; ghidra fcn.004618d0.c (absent); disasm 0x4618d0
+    // Original: sub_4618d0 at 0x4618d0
     // vtable slot +0x140; thiscall (ecx = this, s0 = own unit), ret 4 (0x4619ff). Gives an idle AI unit an order:
     // attack target unit (+0x1e4 → +0x1f4), attack the local player's HQ (+0x1ec), attack the target player's HQ
     // (+0x1e8 → +0x1f0) — all CCommand_Id23 mode 3 — or else, by income vs param +0x220, either this->vt+0x120
@@ -245,7 +243,7 @@ export class CAIPlayer extends CPlayer {
       return this.world.issueCommand(edi);    // 0x4619f0..0x4619f4: push edi; ecx = [ebx+8]; call sub_43b297; → 0x4619f9
     }
 
-    // Port of sub_461b05 — PseudoC-result/sub_461b05.c; ghidra fcn.00461b05.c (absent); disasm 0x461b05
+    // Original: sub_461b05 at 0x461b05
     // vtable slot +0x124; fastcall (ecx = this), plain ret. Returns the first list-1 object that is active (vt+0x54),
     // vt+0x18c != 7, owned by this player (vt+0x78) and whose vt+0xa0 is 0; else 0.
     /** Return first owned active non-Cadillac unit with no current command. */
@@ -270,7 +268,7 @@ export class CAIPlayer extends CPlayer {
       return 0;                                 // 0x461b7a: jmp 0x461b29 (xor eax, eax)
     }
 
-    // Port of sub_461b80 — PseudoC-result/sub_461b80.c; ghidra fcn.00461b80.c (absent); disasm 0x461b80
+    // Original: sub_461b80 at 0x461b80
     // vtable slot +0x128; fastcall (ecx = this), plain ret. If the player has an HQ (vt+0x8c), posts a
     // CCommand_Id22 (sub_4274b5) with id 0 on it.
     /** Post a recruit command for unit type 0 (thug) on the HQ. */
@@ -286,7 +284,7 @@ export class CAIPlayer extends CPlayer {
       return this.world.issueCommand(esi);    // 0x461bc9..0x461bcd: push esi; ecx = [ebx+8]; call sub_43b297; ret
     }
 
-    // Port of sub_461bd7 — PseudoC-result/sub_461bd7.c; ghidra fcn.00461bd7.c (absent); disasm 0x461bd7
+    // Original: sub_461bd7 at 0x461bd7
     // vtable slot +0x158; fastcall (ecx = this), plain ret. Picks a CCommand_Id22 id from the requirement checks
     // vt+0xb8 (sub_4310a0): cat 6 → 2, cat 3 → 9, cat 2 → 8, else (vt+0xb8(0) != 0).
     /** Choose the best recruitable unit type available from current favours. */
@@ -308,7 +306,7 @@ export class CAIPlayer extends CPlayer {
       return eax_1 === 0 ? 0 : 1;
     }
 
-    // Port of sub_461c40 — PseudoC-result/sub_461c40.c; ghidra fcn.00461c40.c (absent); disasm 0x461c40
+    // Original: sub_461c40 at 0x461c40
     // vtable slot +0x12c; fastcall (ecx = this), plain ret. If the player has an HQ (vt+0x8c), posts a
     // CCommand_Id22 on it with the id chosen by vt+0x158 (sub_461bd7).
     /** Post a recruit command on the HQ for the type chosen by chooseRecruitType. */
@@ -325,7 +323,7 @@ export class CAIPlayer extends CPlayer {
       return this.world.issueCommand(esi);    // 0x461c98..0x461c9c: push esi; ecx = [ebx+8]; call sub_43b297; ret
     }
 
-    // Port of sub_461ca8 — PseudoC-result/sub_461ca8.c; ghidra fcn.00461ca8.c (absent); disasm 0x461ca8
+    // Original: sub_461ca8 at 0x461ca8
     // vtable slot +0x130; fastcall (ecx = this), plain ret. For every list-1 object that is active (vt+0x54),
     // vt+0x18c != 7 and != AI param +0x240, owned by this player (vt+0x78), vt+0xa0 == 0 and vt+0x11c == 0,
     // calls this->vt+0x140 (sub_4618d0) on it.
@@ -353,7 +351,7 @@ export class CAIPlayer extends CPlayer {
       return ebx;                               // 0x461d3a..0x461d3e: eax = last list result (0); ret
     }
 
-    // Port of sub_461d40 — PseudoC-result/sub_461d40.c; ghidra fcn.00461d40.c (absent); disasm 0x461d40
+    // Original: sub_461d40 at 0x461d40
     // vtable slot +0x144; thiscall (ecx = this, s0 = building), ret 4 (0x461d74). Scans the 0xa1-entry, 0x30-stride
     // read-only table at 0x48ef3c and returns the index of the most expensive entry (+0x0) that matches the
     // building (+0x20 == 3 or == building vt+0x16c; +0x8 equal to the building's entry +0x8), this AI's personality
@@ -399,7 +397,7 @@ export class CAIPlayer extends CPlayer {
       return var_8;                             // 0x461e09 → 0x461d6b: eax = [ebp-8]; ret 4
     }
 
-    // Port of sub_461e10 — PseudoC-result/sub_461e10.c; ghidra fcn.00461e10.c (absent); disasm 0x461e10
+    // Original: sub_461e10 at 0x461e10
     // vtable slot +0x13c; fastcall (ecx = this), plain ret. Among this player's list-0 buildings with vt+0 == 0,
     // vt+0x190 == 0 and vt+0xa0 == 0, picks the one nearest to the HQ (HQ vt+0x100 distance, start 10000000.0f) for
     // which vt+0x144 (sub_461d40) returns nonzero, and posts a CCommand_Id21 (sub_427000) on it with that index.
@@ -456,7 +454,7 @@ export class CAIPlayer extends CPlayer {
       return this.world.issueCommand(p);      // 0x461e93..0x461e97: push ebx; ecx = [esi+8]; call sub_43b297; ret
     }
 
-    // Port of sub_461f24 — PseudoC-result/sub_461f24.c; ghidra fcn.00461f24.c (absent); disasm 0x461f24
+    // Original: sub_461f24 at 0x461f24
     // vtable slot +0x134; fastcall (ecx = this), plain ret (0x461f87). Executes the plan flags set by sub_4620d7:
     // with an HQ whose vt+0xa0 is 0, +0x1d4 → vt+0x12c, else +0x1d8 → vt+0x128; then +0x1dc → vt+0x13c.
     /** Carry out plan flags: recruit best/thug if HQ idle, then open a business. */
@@ -479,7 +477,7 @@ export class CAIPlayer extends CPlayer {
       return eax;                               // 0x461f84..0x461f87: eax = last call result; ret
     }
 
-    // Port of sub_461f88 — PseudoC-result/sub_461f88.c; ghidra fcn.00461f88.c (absent); disasm 0x461f88
+    // Original: sub_461f88 at 0x461f88
     // vtable slot +0x14c; thiscall (ecx = this, s0 = player, s1 = int16* count out, s2 = int32* sum out), ret 0xc.
     // Over list-1 objects that are active (vt+0x54) and owned by s0 (vt+0x78): returns the sum of the read-only
     // int16 table 0x491188[vt+0x18c]; *s2 += vt+0x170; *s1 counts those with vt+0x18c == 0.
@@ -510,7 +508,7 @@ export class CAIPlayer extends CPlayer {
       return edi;                               // 0x461fbd: mov eax, edi; ret 0xc
     }
 
-    // Port of sub_462028 — PseudoC-result/sub_462028.c; ghidra fcn.00462028.c (absent); disasm 0x462028
+    // Original: sub_462028 at 0x462028
     // vtable slot +0x154; fastcall (ecx = this), plain ret. With an HQ (vt+0x8c), returns the last list-1 object
     // that is active (vt+0x54), not owned by this player (vt+0x78), vt+0x18c != 7 and nearer than 30.0f to the HQ
     // (HQ vt+0x100); else 0.
@@ -546,7 +544,7 @@ export class CAIPlayer extends CPlayer {
       return var_8;                             // 0x462074: eax = [ebp-8]; ret
     }
 
-    // Port of sub_4620d7 — PseudoC-result/sub_4620d7.c; ghidra fcn.004620d7.c; disasm 0x4620d7
+    // Original: sub_4620d7 at 0x4620d7
     // vtable slot +0x138 (0x4911bc). __thiscall (ecx = this), plain `ret` (0x462331), no stack slots.
     // Recomputes the AI plan flags 0x1d4..0x1ec and the targets 0x1f0 / 0x1f4.
     /** Recompute AI plan flags and target unit/player from strength, cash and income. */
@@ -701,7 +699,7 @@ export class CAIPlayer extends CPlayer {
       return eax;
     }
 
-    // Port of sub_4623e4 — PseudoC-result/sub_4623e4.c; ghidra fcn.004623e4.c; disasm 0x4623e4
+    // Original: sub_4623e4 at 0x4623e4
     // vtable slot +0x148 (0x4911bc). __thiscall (ecx = this), plain `ret` (0x46245b), no stack slots.
     // Builds a CCommand_Id26 from AI params 5..9 (as float[5]) and posts it to the world.
     /** Post a command setting bribe shares from AI parameters 5..9. */
@@ -722,7 +720,7 @@ export class CAIPlayer extends CPlayer {
       return this.world.issueCommand(esi);
     }
 
-    // Port of sub_462460 — PseudoC-result/sub_462460.c; ghidra fcn.00462460.c; disasm 0x462460
+    // Original: sub_462460 at 0x462460
     // vtable slot +0x15c (0x4911bc). __thiscall (ecx = this, s0 = index, s1 = value), ret 8 (0x46247a).
     /** Set an AI tuning parameter (+0x210[index]). */
     setAiParam(index: any, value: any): any {
@@ -732,7 +730,7 @@ export class CAIPlayer extends CPlayer {
       return value;                                         // eax = s1 at ret 0x46247a
     }
 
-    // Port of sub_462480 — PseudoC-result/sub_462480.c; ghidra fcn.00462480.c; disasm 0x462480
+    // Original: sub_462480 at 0x462480
     // vtable slot +0x24 (0x4911bc). __thiscall (ecx = this), plain `ret` (0x46258a), no stack slots.
     // Calls the CPlayer slot-0x24 base, then schedules events 0x44d..0x450 at world time + 60/120/180/180.
     onAddedToWorld(): any {
@@ -786,7 +784,7 @@ export class CAIPlayer extends CPlayer {
       return this.world.scheduleEvent(this, 0x450, s2);
     }
 
-    // Port of sub_462590 — PseudoC-result/sub_462590.c; ghidra fcn.00462590.c; disasm 0x462590
+    // Original: sub_462590 at 0x462590
     // vtable slot +0x2c (0x4911bc, event handler). __thiscall (ecx = this, s0 = event code), ret 4.
     // Events 0x44d..0x450 run AI slots 0x130/0x134/0x138/0x148 (the first three reschedule themselves);
     // other codes go to the CPlayer base handler sub_430a58.
@@ -863,7 +861,7 @@ export class CAIPlayer extends CPlayer {
       return 1;                                           // 0x4625f8: mov eax, 0x1; ret 0x4 (0x462602)
     }
 
-    // Port of sub_4626b5 — PseudoC-result/sub_4626b5.c; ghidra fcn.004626b5.c; disasm 0x4626b5
+    // Original: sub_4626b5 at 0x4626b5
     // vtable slot +0x160 (0x4911bc). __thiscall (ecx = this, s0 = difficulty, low word read), ret 4 (0x462813).
     // Overwrites AI parameters through slot 0x15c (vt+0x15c(index, value)).
     /** Overwrite AI tuning parameters according to the difficulty level. */
@@ -931,7 +929,7 @@ export class CAIPlayer extends CPlayer {
       return this.setAiParam(0xb, -20000);
     }
 
-    // Port of sub_462940 — PseudoC-result/sub_462940.c; ghidra fcn.00462940.c; disasm 0x462940
+    // Original: sub_462940 at 0x462940
     // vtable slot +0x88 (0x4911bc). __thiscall (ecx = this), plain `ret` (0x462956). Returns player index + 1.
     getPlayerNumber(): any {
       // 0x462944..0x46294a: [ebp-4] = ecx; eax = [ebp-4]; mov ax, word [eax+0xcc]; 0x462951: inc ax (16-bit)
@@ -940,7 +938,7 @@ export class CAIPlayer extends CPlayer {
       return ((this.playerIndex + 1) << 16) >> 16;
     }
 
-    // Port of sub_461510 — PseudoC-result/sub_461510.c; ghidra fcn.00461510.c; disasm 0x461510
+    // Original: sub_461510 at 0x461510
     // CAIPlayer ctor: thiscall (ecx = this, s0..s2 forwarded to the CPlayer ctor sub_4305a0), ret 0xc (0x461657).
     /** Constructor (CAIPlayer). */
     initAIPlayer(arg2: any, arg3: any, arg4: any): any {

@@ -12,7 +12,7 @@ export class CTextWidgetBase {
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
-    // Port of sub_4072a0 — PseudoC-result/sub_4072a0.c; ghidra fcn.004072a0.c; disasm 0x4072a0
+    // Original: sub_4072a0 at 0x4072a0
     // ABI: no register or stack slot is read; plain `ret` (0x4072a4). Vtable 0x476648 slot +0x0, so it takes
     // ecx first although the body never reads it (_conventions.md §7a Q1; _abi.json vslot_ecx_added).
     /** Draws the widget (text box with caret, or scroll bar). */
@@ -21,7 +21,7 @@ export class CTextWidgetBase {
       return; // eax not set: original returns caller's stale eax
     }
 
-    // Port of sub_4072b0 — PseudoC-result/sub_4072b0.c; ghidra fcn.004072b0.c; disasm 0x4072b0
+    // Original: sub_4072b0 at 0x4072b0
     // ABI: ecx not read; two stack slots (ret 0x8 @0x4072b6), neither read. Vtable 0x476648/0x476658 slot +0x4,
     // so it takes ecx first although the body never reads it (_conventions.md §7a Q1; _abi.json vslot_ecx_added).
     /** Handles a keyboard key (edit/caret movement); returns 1 after an extended key. */
@@ -29,7 +29,7 @@ export class CTextWidgetBase {
       return 0;                         // 0x4072b3: xor eax, eax; 0x4072b6: ret 0x8
     }
 
-    // Port of sub_406080 — PseudoC-result/sub_406080.c; ghidra fcn.00406080.c; disasm 0x406080
+    // Original: sub_406080 at 0x406080
     // ABI: ecx = this; s0 = kind ([ebp+8]); ret 0x4; returns this (0x406095: mov eax, edx).
     /** Constructor (CTextWidgetBase). */
     initTextWidgetBase(arg2: any): any {

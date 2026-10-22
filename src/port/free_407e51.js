@@ -4,16 +4,16 @@
 // sub_408ca0, sub_408cd4, sub_408d10, sub_408d50, sub_408e40, sub_408e60, sub_40c433, sub_40c512,
 // sub_40c5f1, sub_40c6d0.
 //
-// Representations used in this file (_conventions.md §12):
+// Representations used in this file:
 //  - A BITMAPINFOHEADER / BITMAPCOREHEADER pointer (sub_407e51, sub_407e65) is a raw byte buffer
 //    (Uint8Array): its callers pass the fread-filled stack local `bi` of sub_407ed0 (CDib.js, 0x407fbb) or
 //    the CDib heap DIB blob field_0x4 (sub_408226 0x408230), both kept as bytes (CDib.js header, §12b).
 //    Multi-byte reads go through rd32 / rd16u from mem.js.
 //  - G.data_477994 is the game/app object pointer (_globals.md 0x477994); G.data_4a0e54 is the embedded
-//    CCDAudio object and G.data_4a0cc0 the embedded CStringTable object (_globals.md); G.data_4a0dec is the
+//    CCDAudio object and G.data_4a0cc0 the embedded CStringTable object; G.data_4a0dec is the
 //    char[0x60] formatted-number buffer (Uint8Array(96), _globals.md 0x4a0dec), returned by sub_408ad0 as
 //    the pointer to its first byte.
-//  - Image addresses (format string 0x476974 "%ld") are VAs as numbers (§4).
+//  - Image addresses (format string 0x476974 "%ld") are VAs as numbers.
 // <imports>
 import { G } from "../runtime/globals.js";
 import { lo16s, rd16u, rd32, unported } from "../runtime/mem.js";
@@ -21,7 +21,7 @@ import { GetTickCount } from "../runtime/win32.js";
 import { sprintf, strcpy, strlen } from "./crt.js";
 // </imports>
 
-// Port of sub_407e51 — PseudoC-result/sub_407e51.c; ghidra fcn.00407e51.c; disasm 0x407e51
+// Original: sub_407e51 at 0x407e51
 // cdecl; s0 = BITMAPINFOHEADER bytes. Returns 1 if biSize == 0x28 (BITMAPINFOHEADER) else 0.
 /** Returns 1 if the DIB header's size field is 0x28 (BITMAPINFOHEADER), else 0. */
 export function isBitmapInfoHeader(header) {
@@ -34,7 +34,7 @@ export function isBitmapInfoHeader(header) {
     return 0;
 }
 
-// Port of sub_407e65 — PseudoC-result/sub_407e65.c; ghidra fcn.00407e65.c; disasm 0x407e65
+// Original: sub_407e65 at 0x407e65
 // cdecl; s0 = BITMAPINFOHEADER (biSize 0x28) or BITMAPCOREHEADER bytes. Returns the palette entry count:
 // bit count 1/4/8 → 2/0x10/0x100, anything else → 0; then, for a BITMAPINFOHEADER with biClrUsed != 0,
 // biClrUsed.
@@ -67,7 +67,7 @@ export function getDibHeaderColorCount(header) {
     return edx;                              // 0x407ec7: mov eax, edx
 }
 
-// Port of sub_408226 — PseudoC-result/sub_408226.c; ghidra fcn.00408226.c; disasm 0x408226
+// Original: sub_408226 at 0x408226
 // CDib method with no direct call site (_abi.json Q10: ecx taken as param). Returns the palette entry
 // count of the DIB blob's header.
 /** Returns the palette entry count of a CDib's header blob. */
@@ -77,7 +77,7 @@ export function getDibColorCount(dib) {
     return getDibHeaderColorCount(var_4.field_0x4);      // 0x408238: add esp,4; eax passed through
 }
 
-// Port of sub_408a70 — PseudoC-result/sub_408a70.c; ghidra fcn.00408a70.c; disasm 0x408a70
+// Original: sub_408a70 at 0x408a70
 // cdecl, caller cleanup. _abi.json: 9 params (callers push/clean up to 9 slots); the body reads s0..s2 only.
 /** Forwards a message of the given kind to the app's game-message display, if the app exists. */
 export function postGameMessage(kind, position, text, unused1, unused2, unused3, unused4, unused5, unused6) {
@@ -89,7 +89,7 @@ export function postGameMessage(kind, position, text, unused1, unused2, unused3,
     return; // eax not set: original returns caller's stale eax (0x408a90; _abi.json returns "none")
 }
 
-// Port of sub_408a92 — PseudoC-result/sub_408a92.c; ghidra fcn.00408a92.c; disasm 0x408a92
+// Original: sub_408a92 at 0x408a92
 // cdecl; s1 is read as a signed word.
 /** Plays the app sound slot (loop read as int16), if the app exists. */
 export function playGameSound(slotIndex, loop) {
@@ -101,7 +101,7 @@ export function playGameSound(slotIndex, loop) {
     return; // eax not set: original returns caller's stale eax (0x408ab1; _abi.json returns "none")
 }
 
-// Port of sub_408ab3 — PseudoC-result/sub_408ab3.c; ghidra fcn.00408ab3.c; disasm 0x408ab3
+// Original: sub_408ab3 at 0x408ab3
 /** Stops the app sound slot, if the app exists. */
 export function stopGameSound(slotIndex) {
     if (G.data_477994 !== 0) {               // 0x408ab6..0x408abd: cmp dword [0x477994], 0; je 0x408acd
@@ -111,7 +111,7 @@ export function stopGameSound(slotIndex) {
     return; // eax not set: original returns caller's stale eax (0x408acd; _abi.json returns "none")
 }
 
-// Port of sub_408ad0 — PseudoC-result/sub_408ad0.c; ghidra fcn.00408ad0.c; disasm 0x408ad0
+// Original: sub_408ad0 at 0x408ad0
 // cdecl; formats s0 with "%ld" and, for 4+ characters, inserts a space (0x20) before every group of three
 // digits counted from the end (never before the first digit). Result in the static buffer 0x4a0dec.
 /** Formats an integer with spaces between 3-digit groups into a static buffer. */
@@ -154,14 +154,14 @@ export function formatNumberWithSpaces(value) {
     return G.data_4a0dec;                    // 0x408b44: mov eax, 0x4a0dec
 }
 
-// Port of sub_408b87 — PseudoC-result/sub_408b87.c; ghidra fcn.00408b87.c; disasm 0x408b87
+// Original: sub_408b87 at 0x408b87
 /** Returns GetTickCount(). */
 export function readTickCount() {
     // 0x408b8a: call dword [0x401ef0] (KERNEL32 GetTickCount, reko Capone_idata.asm "__imp__GetTickCount ; 00401EF0")
     return GetTickCount();
 }
 
-// Port of sub_408b92 — PseudoC-result/sub_408b92.c; ghidra fcn.00408b92.c; disasm 0x408b92
+// Original: sub_408b92 at 0x408b92
 /** Returns the app's ticks-per-second value, or 10 when there is no app. */
 export function getAppTicksPerSecond() {
     if (G.data_477994 !== 0) {               // 0x408b95..0x408b9c: cmp dword [0x477994], 0; je 0x408bab
@@ -171,7 +171,7 @@ export function getAppTicksPerSecond() {
     return 0xa;                              // 0x408bab: mov eax, 0xa
 }
 
-// Port of sub_408bb2 — PseudoC-result/sub_408bb2.c; ghidra fcn.00408bb2.c; disasm 0x408bb2
+// Original: sub_408bb2 at 0x408bb2
 // Countdown 0x4a0e4c: decrement; when it drops below 1, reload it with GetTickCount() % 100 and return 1.
 /** Decrements the global countdown; on expiry reloads it from tick count % 100 and returns 1. */
 export function tickRandomCountdown() {
@@ -185,7 +185,7 @@ export function tickRandomCountdown() {
     return 0;                                // 0x408bde: xor eax, eax
 }
 
-// Port of sub_408be2 — PseudoC-result/sub_408be2.c; ghidra fcn.00408be2.c; disasm 0x408be2
+// Original: sub_408be2 at 0x408be2
 // cdecl; s1 is read as a signed word.
 /** Sets the CD audio music mode (restart read as int16). */
 export function setCdMusicMode(mode, restart) {
@@ -194,14 +194,14 @@ export function setCdMusicMode(mode, restart) {
     return G.data_4a0e54.setMusicMode(mode, eax); // eax passed through
 }
 
-// Port of sub_408c00 — PseudoC-result/sub_408c00.c; ghidra fcn.00408c00.c; disasm 0x408c00
+// Original: sub_408c00 at 0x408c00
 /** Returns the CD audio music mode. */
 export function getCdMusicMode() {
     // 0x408c03..0x408c08: mov ecx, 0x4a0e54 (CCDAudio); call sub_408db0; eax passed through
     return G.data_4a0e54.getMusicMode();
 }
 
-// Port of sub_408c10 — PseudoC-result/sub_408c10.c; ghidra fcn.00408c10.c; disasm 0x408c10
+// Original: sub_408c10 at 0x408c10
 /** Sets the game screen's banner text, if the app and game screen exist. */
 export function showBannerText(text) {
     if (G.data_477994 !== 0) {               // 0x408c13..0x408c1a: cmp dword [0x477994], 0; je 0x408c40
@@ -215,7 +215,7 @@ export function showBannerText(text) {
     return; // eax not set: original returns caller's stale eax (0x408c40; _abi.json returns "none")
 }
 
-// Port of sub_408c42 — PseudoC-result/sub_408c42.c; ghidra fcn.00408c42.c; disasm 0x408c42
+// Original: sub_408c42 at 0x408c42
 /** Hides the game screen's banner, if the app and game screen exist. */
 export function hideBannerText() {
     if (G.data_477994 !== 0) {               // 0x408c45..0x408c4c: cmp dword [0x477994], 0; je 0x408c6f
@@ -228,7 +228,7 @@ export function hideBannerText() {
     return; // eax not set: original returns caller's stale eax (0x408c6f; _abi.json returns "none")
 }
 
-// Port of sub_408c71 — PseudoC-result/sub_408c71.c; ghidra fcn.00408c71.c; disasm 0x408c71
+// Original: sub_408c71 at 0x408c71
 /** Returns the +0x60 status of the network player slot with this id, or -1. */
 export function getNetPlayerStatus(playerId) {
     if (G.data_477994 !== 0) {               // 0x408c74..0x408c7b: cmp dword [0x477994], 0; je 0x408c98
@@ -241,7 +241,7 @@ export function getNetPlayerStatus(playerId) {
     return -1;                               // 0x408c98: mov eax, 0xffffffff
 }
 
-// Port of sub_408ca0 — PseudoC-result/sub_408ca0.c; ghidra fcn.00408ca0.c; disasm 0x408ca0
+// Original: sub_408ca0 at 0x408ca0
 /** Returns 1 if the network player slot with this id has a negative +0x60 status. */
 export function isNetPlayerStatusNegative(playerId) {
     if (G.data_477994 !== 0) {               // 0x408ca3..0x408caa: cmp dword [0x477994], 0; je 0x408cd0
@@ -257,7 +257,7 @@ export function isNetPlayerStatusNegative(playerId) {
     return 0;                                // 0x408cd0: xor eax, eax
 }
 
-// Port of sub_408cd4 — PseudoC-result/sub_408cd4.c; ghidra fcn.00408cd4.c; disasm 0x408cd4
+// Original: sub_408cd4 at 0x408cd4
 /** Returns the app comm object's vtable +0x40 result, or 0 without app/comm. */
 export function queryCommStatus() {
     let ebx = 0;                             // 0x408cd9: xor ebx, ebx
@@ -272,7 +272,7 @@ export function queryCommStatus() {
     return ebx;                              // 0x408d08: mov eax, ebx
 }
 
-// Port of sub_408d10 — PseudoC-result/sub_408d10.c; ghidra fcn.00408d10.c; disasm 0x408d10
+// Original: sub_408d10 at 0x408d10
 /** Returns the app comm object's vtable +0x44 result, or 0 without app/comm. */
 export function queryCommError() {
     let ebx = 0;                             // 0x408d15: xor ebx, ebx
@@ -287,7 +287,7 @@ export function queryCommError() {
     return ebx;                              // 0x408d44: mov eax, ebx
 }
 
-// Port of sub_408d50 — PseudoC-result/sub_408d50.c; ghidra fcn.00408d50.c; disasm 0x408d50
+// Original: sub_408d50 at 0x408d50
 // No direct call site. eax at return is the idiv quotient GetTickCount() / 100 (0x408d6a), returned as such.
 /** Initializes the string table and seeds the global countdown from the tick count. */
 export function initStringTableAndCountdown() {
@@ -299,7 +299,7 @@ export function initStringTableAndCountdown() {
     return (eax / 0x64) | 0;                 // 0x408d72: ret with eax = quotient of idiv 0x408d6a
 }
 
-// Port of sub_408e40 — PseudoC-result/sub_408e40.c; ghidra fcn.00408e40.c; disasm 0x408e40
+// Original: sub_408e40 at 0x408e40
 // __thiscall getter on the object returned by sub_41ad91 (sub_408c71 0x408c91).
 /** Returns the dword at +0x60 of a network player slot. */
 export function getPlayerSlotStatus(slot) {
@@ -307,7 +307,7 @@ export function getPlayerSlotStatus(slot) {
     return var_4.field_0x60;                 // 0x408e47..0x408e4a: mov eax,[ebp-0x4]; mov eax, [eax+0x60]
 }
 
-// Port of sub_408e60 — PseudoC-result/sub_408e60.c; ghidra fcn.00408e60.c; disasm 0x408e60
+// Original: sub_408e60 at 0x408e60
 // __thiscall; returns the sign bit of the dword at +0x60.
 /** Returns the sign bit of a network player slot's +0x60 dword. */
 export function isPlayerSlotStatusNegative(slot) {
@@ -316,24 +316,24 @@ export function isPlayerSlotStatusNegative(slot) {
     return var_4.field_0x60 >>> 31;
 }
 
-// Port of sub_40c433 — PseudoC-result/sub_40c433.c; disasm 0x40c433
+// Original: sub_40c433 at 0x40c433
 // Not a function: _abi.json "fragment_of": ["sub_40c2c2"]. 0x40c433 is entry 1 of the jump table at
 // 0x476e78 (image dwords: 0x40c3d0, 0x40c433, 0x40c512, 0x40c5f1, 0x40c6d0, 0x40c989) used by
 // `jmp dword [4*ebx + 0x476e78]` at 0x40c3c9 inside sub_40c2c2; no call, vtable slot or code pointer refers
 // to it. Its code belongs to sub_40c2c2 (assigned to CGameScreen_part3.js, wave 0 batch 6). Kept as a throwing stub.
 export const sub_40c433 = unported('sub_40c433'); // fragment of sub_40c2c2 (jump-table case 1), not an entry point
 
-// Port of sub_40c512 — PseudoC-result/sub_40c512.c; disasm 0x40c512
+// Original: sub_40c512 at 0x40c512
 // Not a function: _abi.json "fragment_of": ["sub_40c2c2"]; entry 2 of the jump table at 0x476e78
 // (dispatch 0x40c3c9). Its code belongs to sub_40c2c2. Kept as a throwing stub.
 export const sub_40c512 = unported('sub_40c512'); // fragment of sub_40c2c2 (jump-table case 2), not an entry point
 
-// Port of sub_40c5f1 — PseudoC-result/sub_40c5f1.c; disasm 0x40c5f1
+// Original: sub_40c5f1 at 0x40c5f1
 // Not a function: _abi.json "fragment_of": ["sub_40c2c2"]; entry 3 of the jump table at 0x476e78
 // (dispatch 0x40c3c9). Its code belongs to sub_40c2c2. Kept as a throwing stub.
 export const sub_40c5f1 = unported('sub_40c5f1'); // fragment of sub_40c2c2 (jump-table case 3), not an entry point
 
-// Port of sub_40c6d0 — PseudoC-result/sub_40c6d0.c; disasm 0x40c6d0
+// Original: sub_40c6d0 at 0x40c6d0
 // Not a function: _abi.json "fragment_of": ["sub_40c2c2"]; entry 4 of the jump table at 0x476e78
 // (dispatch 0x40c3c9). Its code belongs to sub_40c2c2. Kept as a throwing stub.
 export const sub_40c6d0 = unported('sub_40c6d0'); // fragment of sub_40c2c2 (jump-table case 4), not an entry point

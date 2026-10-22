@@ -1,8 +1,7 @@
-// CRefItem_48e4c4 — vtable 0x48e4c4, size 0x88, base CRefItem (docs/specs/structs/Network.md "CRefItem_48e4c4").
-// CRefItem tag 0. Fields (_layouts.json "CRefItem_48e4c4"): field_0x8 = char[0x14] (Int8Array), field_0x59 =
+// CRefItem_48e4c4 — vtable 0x48e4c4, size 0x88, base CRefItem.
+// CRefItem tag 0. Fields: field_0x8 = char[0x14] (Int8Array), field_0x59 =
 // char[0xf] (Int8Array), field_0x68 / field_0x6c = int32 (filled by sub_43f643), field_0x70 = flag (init 1),
 // field_0x74 = sub_43f643 result.
-// Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ref } from "../runtime/mem.js";
@@ -12,7 +11,7 @@ import { crtOperatorDelete, strcpy } from "./crt.js";
 
 // vtable 0x48e4c4
 export class CRefItem_48e4c4 extends CRefItem {
-    // Port of sub_45fce0 — PseudoC-result/sub_45fce0.c; ghidra fcn.0045fce0.c; disasm 0x45fce0
+    // Original: sub_45fce0 at 0x45fce0
     // Deleting dtor (vtable 0x48e4c4 slot +0). __thiscall (ecx = this), 1 stack slot (ret 0x4): s0 = flags.
     destroy(flags: any): any {
             setClass(this, CRefItem_48e4c4);                         // 0x45fcea: mov dword [ebx], 0x48e4c4
@@ -23,7 +22,7 @@ export class CRefItem_48e4c4 extends CRefItem {
         return this;                                         // 0x45fd06: mov eax, ebx; 0x45fd0a: ret 0x4
     }
 
-    // Port of sub_45f9d0 — PseudoC-result/sub_45f9d0.c; ghidra fcn.0045f9d0.c; disasm 0x45f9d0
+    // Original: sub_45f9d0 at 0x45f9d0
     // Ctor. __thiscall (ecx = this), 1 stack slot (ret 0x4): s0 = CBuffer256 packet (deleted here).
     // +0x70 = 1; strcpy(string table group 2 index 0) → +0x8; then sub_43f643 (record type 0x3e) fills +0x6c, +0x68,
     // +0x8, +0x59 and its result goes to +0x74. Returns this.
@@ -49,7 +48,7 @@ export class CRefItem_48e4c4 extends CRefItem {
         return this;                                         // 0x45fa35: mov eax, ebx; 0x45fa3c: ret 0x4
     }
 
-    // Port of sub_436db0 — PseudoC-result/sub_436db0.c; ghidra fcn.00436db0.c; disasm 0x436db0
+    // Original: sub_436db0 at 0x436db0
     // Getter. __thiscall (ecx = this), plain ret. Returns &this+0x8 (the embedded char array itself, §12b).
     // Shared accessor (Network.md open question 6): proven on CRefItem_48e4c4 at 0x45fb50/0x45fb58; the call sites
     // 0x4356a5 and 0x45e5f1 use the result as a char*.
@@ -58,14 +57,14 @@ export class CRefItem_48e4c4 extends CRefItem {
         return this.nameText;                             // 0x436db7..0x436dba: mov eax, [ebp-0x4]; add eax, 0x8; 0x436dc0: ret
     }
 
-    // Port of sub_45fd10 — PseudoC-result/sub_45fd10.c; ghidra fcn.0045fd10.c; disasm 0x45fd10
+    // Original: sub_45fd10 at 0x45fd10
     // Getter. __thiscall (ecx = this), plain ret. Returns the dword at +0x70.
     /** Returns the presence flag at +0x70 used by the mark-and-sweep list refresh. */
     isMarkedPresent(): any {
         return this.presentMark;                            // 0x45fd17..0x45fd1a: mov eax, [ebp-0x4]; mov eax, [eax+0x70]; 0x45fd20: ret
     }
 
-    // Port of sub_45fd30 — PseudoC-result/sub_45fd30.c; ghidra fcn.0045fd30.c; disasm 0x45fd30
+    // Original: sub_45fd30 at 0x45fd30
     // __thiscall (ecx = this), plain ret. Clears the dword at +0x70. Returns this (eax = [ebp-0x4] at 0x45fd37).
     /** Clears the presence flag at +0x70; returns this. */
     clearPresentMark(): any {

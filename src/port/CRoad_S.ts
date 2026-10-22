@@ -1,19 +1,18 @@
 // CRoad_S — vtable 0x47d230, base CRoad, size 0x44 (StaticBuildings.md; cell 'S').
-// Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { CRoad, setClass } from "./classes.ts";
 // </imports>
 
 // vtable 0x47d230
 export class CRoad_S extends CRoad {
-    // Port of sub_420c60 — PseudoC-result/sub_420c60.c; ghidra fcn.00420c60.c (absent); disasm 0x420c60
+    // Original: sub_420c60 at 0x420c60
     // vtable slot +0x170; plain ret (0x420c69). ecx is not read, but as a vtable-slot target it takes ecx first
     // (_conventions.md §7a Q1; _abi.json vslot_ecx_added).
     isRestrictedRoad(): any {
       return 1;                       // 0x420c63: mov eax, 0x1
     }
 
-    // Port of sub_432e80 — PseudoC-result/sub_432e80.c; ghidra fcn.00432e80.c (absent); disasm 0x432e80
+    // Original: sub_432e80 at 0x432e80
     // vtable slot +0x15c; thiscall (this, s0), ret 4 (0x432ebe / 0x432ece). s0 is an object.
     canBeEnteredBy(mobile: any): any {
       // 0x432e8b..0x432e98: ecx = ebx; call [vt+0x0]; mov ecx, 5; cmp eax, ecx; jne 0x432ead
@@ -31,7 +30,7 @@ export class CRoad_S extends CRoad {
       return super.canBeEnteredBy(mobile);
     }
 
-    // Port of sub_420b90 — PseudoC-result/sub_420b90.c; ghidra fcn.00420b90.c; disasm 0x420b90
+    // Original: sub_420b90 at 0x420b90
     // ctor: thiscall (this, s0, s1), ret 8 (0x420bad).
     /** Constructor (CRoad_S). */
     initRoadS(arg2: any, arg3: any): any {

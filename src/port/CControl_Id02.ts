@@ -1,7 +1,6 @@
 // CControl_Id02 — vtable 0x4760d0, base CControl 0x475ec4, size 0x78, factory id 2 (create player)
 // (ControlsCommands.md §2.4). Fields: +0x10 int16 player id, +0x12 int8 player kind,
 // +0x13 char[0x65] player name (Int8Array(101), NUL-terminated).
-// Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { localRef, ref } from "../runtime/mem.js";
 import { CAIPlayer, CCharacter, CControl, CHotelHQ, CLocalPlayer, CPlayer, setClass } from "./classes.ts";
@@ -11,14 +10,14 @@ import { isNetPlayerStatusNegative } from "./free_407e51.js";
 
 // vtable 0x4760d0
 export class CControl_Id02 extends CControl {
-    // Port of sub_404091 — PseudoC-result/sub_404091.c; ghidra fcn.00404091.c (absent); disasm 0x404091
+    // Original: sub_404091 at 0x404091
     // vtable slot +0x50 (type id). ecx not read (arg1 per Q1: vtable-slot target, _conventions.md §7a); no stack
     // inputs. Returns al only.
     getFactoryId(): any {
       return 0x2;                             // 0x404094: mov al, 0x2
     }
 
-    // Port of sub_404098 — PseudoC-result/sub_404098.c; ghidra fcn.00404098.c (absent); disasm 0x404098
+    // Original: sub_404098 at 0x404098
     // vtable slot +0x2c (Execute); thiscall (this, event), ret 4 (0x404221). s0 is never read.
     // [ebp-8] = &this->field_0x8 (0x4040a7..0x4040aa) and [ebp-4] = &this->field_0x8 (0x404179..0x40417c):
     // the world pointer is re-read through them at every use.
@@ -104,7 +103,7 @@ export class CControl_Id02 extends CControl {
       return 1;                               // 0x404216..0x404221: mov eax, 1; ret 4
     }
 
-    // Port of sub_4042c6 — PseudoC-result/sub_4042c6.c; ghidra fcn.004042c6.c (absent); disasm 0x4042c6
+    // Original: sub_4042c6 at 0x4042c6
     // vtable slot +0x4c (Write); thiscall (this, stream), ret 4 (0x4042f2).
     writeToStream(stream: any): any {
       // 0x4042d0..0x4042d7: push dword [esi+0x10] (int16 widened push; stream +0x0c reads `movsx word [ebp+8]`
@@ -117,7 +116,7 @@ export class CControl_Id02 extends CControl {
       return stream.writeString(this.createdPlayerName);   // eax = its result at 0x4042f2
     }
 
-    // Port of sub_4042f5 — PseudoC-result/sub_4042f5.c; ghidra fcn.004042f5.c (absent); disasm 0x4042f5
+    // Original: sub_4042f5 at 0x4042f5
     // vtable slot +0x48 (Read); thiscall (this, stream), ret 4 (0x404323).
     readFromStream(stream: any): any {
       // 0x4042ff..0x404307: lea ecx,[esi+0x10]; push ecx; ecx = ebx; call [vt+0x10] (int16* out-param)
@@ -128,7 +127,7 @@ export class CControl_Id02 extends CControl {
       return stream.readString(this.createdPlayerName);   // eax = its result at 0x404323
     }
 
-    // Port of sub_404326 — PseudoC-result/sub_404326.c; ghidra fcn.00404326.c; disasm 0x404326
+    // Original: sub_404326 at 0x404326
     // factory default ctor (fastcall, ecx = this), plain `ret` (0x404351).
     /** Default constructor (CControl_Id02). */
     initControlId02Default(): any {
@@ -142,7 +141,7 @@ export class CControl_Id02 extends CControl {
       return this;                            // 0x40434d: mov eax, ebx
     }
 
-    // Port of sub_404352 — PseudoC-result/sub_404352.c; ghidra fcn.00404352.c; disasm 0x404352
+    // Original: sub_404352 at 0x404352
     // ctor: thiscall (this, id, kind, name), ret 0xc (0x40438c).
     /** Constructor (CControl_Id02). */
     initControlId02(id: any, kind: any, name: any): any {

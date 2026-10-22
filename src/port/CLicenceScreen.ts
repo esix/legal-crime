@@ -2,12 +2,12 @@
 // Layout: docs/specs/structs/_layouts.json "CLicenceScreen"; spec UIObjectsBig.md §CLicenceScreen (lines 776-833).
 // Strict port of: sub_45c600, sub_45c8b1, sub_45c920, sub_45c946, sub_45cab2, sub_45cd91, sub_45cfb0, sub_45d020.
 //
-// Representations used in this file (_conventions.md §4, §7b, §11, §12):
+// Representations used in this file:
 //  - +0x14 is an Int32 array of 7 (field_0x14[i] = C `*(this+0x14+4*i)`); +0x30 is a JS Array of 7 nested CTextWidget
 //    objects (stride 0x48, zeroInit'ed by the allocation site, X2). `lea ecx,[this+0x30+0x48*i]` → `this.field_0x30[i]`.
 //    The original walks both arrays with loop-carried pointers (UIObjectsBig.md "Loop-carried pointers"); the port
 //    walks them with the element index i and cites the pointer arithmetic.
-//  - DirectDraw COM objects are host objects called through obj.vtable[off](obj, ...) (§12d). IDirectDrawSurface
+//  - DirectDraw COM objects are host objects called through obj.vtable[off](obj, ...). IDirectDrawSurface
 //    slots (DirectX 5 SDK order): +0x8 Release, +0x1c BltFast, +0x44 GetDC, +0x68 ReleaseDC, +0x6c Restore,
 //    +0x7c SetPalette. IDirectDrawPalette: +0x8 Release, +0x10 GetEntries.
 //  - APP = G.data_477994 (mutable global ptr, _globals.md 0x477994); string table = G.data_4a0cc0 (_globals.md
@@ -15,9 +15,8 @@
 //  - Image strings (_globals.md lines 1995-2003): 0x48e24c "", 0x48e24e "Pics\Licence.bmp", 0x48e25f
 //    "Pics\LicencB.bmp", 0x48e270 "Couldn't load surface Pics\Licence.bmp", 0x48e297 "Couldn't load surface
 //    Pics\LicencB.bmp", 0x48e2be "%ld", 0x48e2c2 "LCData.bin", 0x48e2cd "w", 0x48e2cf "%ld %ld %ld %ld %ld %ld %ld\n".
-//  - Win32 imports are host shims named after the import (§8): IAT 0x401f50 CreatePalette, 0x401f54
+//  - Win32 imports are host shims named after the import: IAT 0x401f50 CreatePalette, 0x401f54
 //    GetNearestPaletteIndex, 0x401f5c DeleteObject, 0x401f14 Sleep (crt-library.md import table).
-// Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
@@ -38,7 +37,7 @@ export class CLicenceScreen {
     constructor() { initLayout(this, new.target); }
 
 
-    // Port of sub_45c600 — PseudoC-result/sub_45c600.c; ghidra fcn.0045c600.c; disasm 0x45c600
+    // Original: sub_45c600 at 0x45c600
     // ctor. __fastcall: ecx = this (@0x45c609), plain `ret` (0x45c8b0). Builds the 7 CTextWidget input fields (vector
     // ctor), clears the surfaces/palette/hover/valid flag and the 7 licence numbers, places each field at x 0x194 with
     // y 0xb6 + 0x2c*i, links them into a ring 0→1→…→6→0, focuses element 0. Returns this (0x45c8a8).
@@ -126,7 +125,7 @@ export class CLicenceScreen {
       return this;                                         // 0x45c8a8: mov eax, ebx
     }
 
-    // Port of sub_45c920 — PseudoC-result/sub_45c920.c; ghidra fcn.0045c920.c; disasm 0x45c920
+    // Original: sub_45c920 at 0x45c920
     // __thiscall: ecx = this (spilled @0x45c924), one stack slot s0 (ret 4 @0x45c943), never read.
     // The `push eax` @0x45c923 only reserves the local [ebp-0x4]; eax is not a param.
     /** Loads the licence screen surfaces; returns 1 on success, 0 on failure. */
@@ -137,7 +136,7 @@ export class CLicenceScreen {
       return ult(eax, 1) ? 0 : 1;
     }
 
-    // Port of sub_45c946 — PseudoC-result/sub_45c946.c; ghidra fcn.0045c946.c; disasm 0x45c946
+    // Original: sub_45c946 at 0x45c946
     // Loader. __thiscall: ecx = this (@0x45c94e), plain `ret` (0x45c9bd/0x45ca63/0x45ca8a/0x45cab1).
     // If a palette is held (+0x8; never set, UIObjectsBig.md "dead branch"), sets it on the primary surface and reads its
     // entries into a LOGPALETTE to build/delete a GDI palette. Then loads Pics\Licence.bmp into +0x0 and
@@ -208,7 +207,7 @@ export class CLicenceScreen {
       return 1;                                           // 0x45ca59: mov eax, 0x1
     }
 
-    // Port of sub_45cab2 — PseudoC-result/sub_45cab2.c; ghidra fcn.0045cab2.c; disasm 0x45cab2
+    // Original: sub_45cab2 at 0x45cab2
     // Draw. __thiscall: ecx = this (spilled to [ebp-0x4c] @0x45cabb), plain `ret` (0x45ccfb, the only exit). Blits the
     // background; for each of the 7 fields parses its text with atol into +0x14[i], re-formats it with "%ld" and writes
     // the result back into the field when it differs (unless both the number is 0 and the text is empty), and draws the
@@ -220,7 +219,7 @@ export class CLicenceScreen {
       const edi = G.data_477994.getBackBuffer();              // 0x45cabe..0x45cac9: ecx = [0x477994]; call sub_41ab62; mov edi, eax (back buffer)
       let eax: any = 0;                                        // 0x45cacb: xor eax, eax
       // [ebp-0x48] RECT: +0x0 left [ebp-0x48], +0x4 top [ebp-0x44], +0x8 right [ebp-0x40], +0xc bottom [ebp-0x3c]
-      const var_48 = zeroInit({}, 'W32_RECT');            // stack-local SDK struct (§12d)
+      const var_48 = zeroInit({}, 'W32_RECT');            // stack-local SDK struct
       var_48.field_0x0 = 0;                               // 0x45cacd: mov [ebp-0x48], eax
       var_48.field_0x4 = 0;                               // 0x45cad0: mov [ebp-0x44], eax
       var_48.field_0x8 = 0x320;                           // 0x45cad3: mov dword [ebp-0x40], 0x320
@@ -348,7 +347,7 @@ export class CLicenceScreen {
       // 0x45ccae..0x45ccb5: lea eax, [ebp-0x20]; push eax; push edi; call [[edi]+0x44] (GetDC)
       eax = edi.getDC(var_20);
       if (eax === 0) {                                    // 0x45ccb8..0x45ccba: test eax, eax; jne 0x45ccf5
-        // Stack sharing (§7a): 0x45ccbc..0x45ccd1 push 2; push 0x67; push 0x30c; push 0x244; push 0x190; push 0; push 0xa.
+        // Stack sharing: 0x45ccbc..0x45ccd1 push 2; push 0x67; push 0x30c; push 0x244; push 0x190; push 0; push 0xa.
         // sub_467000 (ret 8) pops only 0xa and 0; the remaining 0x190, 0x244, 0x30c, 0x67, 2 become slots s2..s6 of sub_41a648.
         const str = G.data_4a0cc0.getString(0xa, 0);    // 0x45ccd3..0x45ccd8: mov ecx, 0x4a0cc0; call sub_467000
         // 0x45ccdd..0x45cce7: push eax; push [ebp-0x20]; ecx = [0x477994] (not read: _abi.json has no ecx); call sub_41a648
@@ -360,7 +359,7 @@ export class CLicenceScreen {
       return eax;                                         // 0x45ccf5: eax as left by the last call on the path
     }
 
-    // Port of sub_45c8b1 — PseudoC-result/sub_45c8b1.c; ghidra fcn.0045c8b1.c; disasm 0x45c8b1
+    // Original: sub_45c8b1 at 0x45c8b1
     // Cleanup ("dtor"). __thiscall: ecx = this (@0x45c8b6), plain `ret` (0x45c918). Releases both surfaces and the
     // palette (detaching it from the primary surface first), then destroys the 7 embedded widgets via sub_45d060.
     /** Releases both surfaces and the palette, then destroys the seven input widgets. */
@@ -388,7 +387,7 @@ export class CLicenceScreen {
       return; // eax not set: original returns caller's stale eax (sub_45d060 returns none, _abi.json)
     }
 
-    // Port of sub_45cd91 — PseudoC-result/sub_45cd91.c; ghidra fcn.0045cd91.c; disasm 0x45cd91
+    // Original: sub_45cd91 at 0x45cd91
     // Click. __thiscall: ecx = this (@0x45cd9a), two stack slots s0 = x, s1 = y (each read as a word @0x45cdae /
     // 0x45cdb2 / 0x45cdcc / 0x45cdea / 0x45cdfe; button tests are unsigned 16-bit jbe/jae/jb; ret 8).
     // A click on one of the 7 fields moves the focus to it (returns 0). Otherwise, inside y∈(0x217,0x241): button 0
@@ -439,7 +438,7 @@ export class CLicenceScreen {
           // 0x45cf0a
           G.data_477994.playSound(0, 0);                // 0x45cf0a..0x45cf14: push 0; push 0; ecx = [0x477994]; call sub_41d670
           // [ebp-0x24] RECT: +0x0 left [ebp-0x24], +0x4 top [ebp-0x20], +0x8 right [ebp-0x1c], +0xc bottom [ebp-0x18]
-          const var_24 = zeroInit({}, 'W32_RECT');        // stack-local SDK struct (§12d)
+          const var_24 = zeroInit({}, 'W32_RECT');        // stack-local SDK struct
           var_24.field_0x0 = 0;                           // 0x45cf19: mov dword [ebp-0x24], 0x0
           var_24.field_0x4 = 0x7e;                        // 0x45cf20: mov dword [ebp-0x20], 0x7e
           var_24.field_0x8 = 0xc6;                        // 0x45cf27: mov dword [ebp-0x1c], 0xc6
@@ -474,7 +473,7 @@ export class CLicenceScreen {
       G.data_476970 = setLo16(G.data_476970, 1);          // 0x45ce0e: mov word [0x476970], 0x1 (lo16 of G.data_476970)
       G.data_477994.playSound(0, 0);                    // 0x45ce17..0x45ce21: push 0; push 0; ecx = [0x477994]; call sub_41d670
       // [ebp-0x24] RECT: +0x0 left [ebp-0x24], +0x4 top [ebp-0x20], +0x8 right [ebp-0x1c], +0xc bottom [ebp-0x18]
-      const var_24 = zeroInit({}, 'W32_RECT');            // stack-local SDK struct (§12d)
+      const var_24 = zeroInit({}, 'W32_RECT');            // stack-local SDK struct
       var_24.field_0x0 = 0;                               // 0x45ce26: mov dword [ebp-0x24], 0x0
       var_24.field_0x4 = 0xa8;                            // 0x45ce2d: mov dword [ebp-0x20], 0xa8
       var_24.field_0x8 = 0xc6;                            // 0x45ce34: mov dword [ebp-0x1c], 0xc6
@@ -486,7 +485,7 @@ export class CLicenceScreen {
       return 2;                                           // 0x45ce6b: mov eax, 0x2
     }
 
-    // Port of sub_45cfb0 — PseudoC-result/sub_45cfb0.c; ghidra fcn.0045cfb0.c; disasm 0x45cfb0
+    // Original: sub_45cfb0 at 0x45cfb0
     // Mouse move. __thiscall: ecx = this (@0x45cfb5), two stack slots s0 = x, s1 = y (each read as a word @0x45cfb7 /
     // 0x45cfc0; compares are unsigned 16-bit jbe/jae; ret 8). Hit-tests the two buttons inside y∈(0x217,0x241): button 0
     // x∈(0x66,0x12c) only when +0x10 is set, button 1 x∈(0x1f6,0x2bc) (tested after button 0, so it wins). Plays sound 9
@@ -517,7 +516,7 @@ export class CLicenceScreen {
       return; // eax not set: original returns caller's stale eax (_abi.json returns none)
     }
 
-    // Port of sub_45d020 — PseudoC-result/sub_45d020.c; ghidra fcn.0045d020.c; disasm 0x45d020
+    // Original: sub_45d020 at 0x45d020
     // Restore. __thiscall: ecx = this (@0x45d025), plain `ret` (0x45d050). Calls Restore (IDirectDrawSurface slot 0x6c)
     // on both surfaces; when both succeed (return 0) it reloads the bitmaps via sub_45c946 (result discarded).
     // Returns the last Restore result (esi).

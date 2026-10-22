@@ -1,37 +1,35 @@
 // CBuffer256 (part 1) — vtable 0x48d6b8, base CRefItem (0x477800), size 0x11c (Network.md "CBuffer256";
 // _layouts.json "CBuffer256"). Fields: +0x8 u8[0x100] message payload (network byte order, union per message
 // type, Network.md open question 1 → byte array), +0x108 i32 payload length, +0x10c i8[0x10] address copy.
-// Payload accesses go through rd16u/rd32/wr16/wr32 on field_0x8 at (original offset - 8) (§12b).
+// Payload accesses go through rd16u/rd32/wr16/wr32 on field_0x8 at (original offset - 8).
 // WSOCK32 import thunks are called by import name (_abi.json notes on the thunks, as CCListCommunication_part3.js):
 // sub_472c98 = WSOCK32 #15 ntohs, sub_472c26 = #14 ntohl, sub_472c6e = #9 htons, sub_472c2c = #8 htonl.
-// A `push dword` whose low 16 bits are the only part ntohs/htons uses is ported as the 16-bit read (decision X1).
+// A `push dword` whose low 16 bits are the only part ntohs/htons uses is ported as the 16-bit read.
 // The word at 0x476972 is the high half of the int32 property G.data_476970 (_globals.md 0x476970).
-// Faithful port; see docs/specs/structs/_conventions.md.
 //
 // CBuffer256_part2.js — CBuffer256 (vtable 0x48d6b8) message builders / readers, batch N_43edc7.
 // Strict port of: sub_43edc7, sub_43ee10, sub_43ee63, sub_43efd4, sub_43f020, sub_43f2f4, sub_43f328, sub_43f386,
 // sub_43f420, sub_43f460, sub_43f4f0, sub_43f5a5, sub_43f5f0, sub_43f643, sub_43f6c6, sub_43f720, sub_43f770,
 // sub_43f7b0.
-// Faithful port; see docs/specs/structs/_conventions.md.
 //
 // Representations used in this file (Network.md §CBuffer256; _layouts.json CBuffer256):
 //  - `this` (ecx) is a CBuffer256: field_0x8 = u8[0x100] payload block (Uint8Array), field_0x108 = int32 payload
 //    length. Every access at this+N with 8 <= N < 0x108 is the byte offset N-8 of field_0x8; word/dword stores and
-//    loads go through wr16/wr32/rd32 (§12b). `lea r, [this+N]` passed as a char* is field_0x8.subarray(N-8).
+//    loads go through wr16/wr32/rd32. `lea r, [this+N]` passed as a char* is field_0x8.subarray(N-8).
 //  - sub_472c6e = WSOCK32 ordinal 9 (htons), sub_472c2c = ordinal 8 (htonl), sub_472c26 = ordinal 14 (ntohl),
 //    sub_472c98 = ordinal 15 (ntohs): import thunks (_abi.json notes), stdcall, 1 slot each. htons/ntohs results
 //    are stored as words (only ax used).
 //  - `push dword ptr [0x476972]` (htons argument) is the high word of the int32 global G.data_476970
-//    (_globals.md 0x476970: hi16 = word 0x476972). htons reads only the low 16 bits of its slot (decision X1), so
+//    (_globals.md 0x476970: hi16 = word 0x476972). htons reads only the low 16 bits of its slot, so
 //    the slot is passed as hi16u(G.data_476970); the upper 16 bits of the original slot are bytes 0x476974..0x476975
 //    of the read-only string "%ld" and do not influence the result (same as free_43d879.js).
 //  - `push dword ptr [0x47696c]` is a read-only pointer (file fixup → 0x47695d, _globals.md 0x47696c), passed as
-//    the image VA ro_u32(0x47696c) (§4).
+//    the image VA ro_u32(0x47696c).
 //  - `mov ecx, 0x4a0cc0; call sub_467000` = the string-table object G.data_4a0cc0 (_globals.md 0x4a0cc0).
 //  - Payload dwords pushed to ntohl (`push dword ptr [ebx+N]`) are read literally as rd32(field_0x8, N-8). A dword
-//    pushed to ntohs is read as rd16u(field_0x8, N-8): ntohs reads only the low 16 bits (decision X1), as in
+//    pushed to ntohs is read as rd16u(field_0x8, N-8): ntohs reads only the low 16 bits, as in
 //    CBuffer256_part1.js / CBuffer256_part3.js.
-//  - Scalar out-params written by the readers (`mov ecx, [ebp+K]; mov dword/word [ecx], eax`) are refs (§4); the
+//  - Scalar out-params written by the readers (`mov ecx, [ebp+K]; mov dword/word [ecx], eax`) are refs; the
 //    char* out-params are byte arrays indexed directly.
 //  - X8: strcpy into the 0x100-byte payload block or into the caller's buffers is unbounded in the original; an
 //    overflow past the end of the JS byte array cannot reproduce the corruption of the neighbouring memory.
@@ -39,18 +37,17 @@
 // CBuffer256 (part 3) — vtable 0x48d6b8, base CRefItem (0x477800), size 0x11c (Network.md §CBuffer256).
 // Message-payload readers: each checks the payload length (+0x108, signed jl) and the message type
 // (sub_41f040 = ntohs of word +0x8), then copies the record fields out through pointer params.
-// Faithful port; see docs/specs/structs/_conventions.md.
 //
 // Representation notes (apply to every function in this file):
 //  - The payload +0x8..+0x107 is field_0x8, a 256-byte array (Network.md "embedded byte[0x100]");
 //    `this + X` inside it is byte offset X-8 of field_0x8. Narrow/dword reads go through rd16u/rd32
-//    (§12b); `lea r, [this+X]` passed to a CRT block shim is field_0x8.subarray(X-8) (§12b, aliases).
+//; `lea r, [this+X]` passed to a CRT block shim is field_0x8.subarray(X-8) (§12b, aliases).
 //  - WSOCK32 import thunks are called by API name, as in free_443ae4.js / CCListCommunication_part1.js:
 //    `call sub_472c98` (thunk 0x472c98: jmp [0x401e08]) → Ordinal_WSOCK32_15 ntohs, `call sub_472c26` (thunk
 //    0x472c26: jmp [0x401dbc]) → Ordinal_WSOCK32_14 ntohl (host-layer.md IAT table; host/wsock.js).
 //    `push dword [this+X]; call sub_472c98`: ntohs reads only the low 16 bits of the pushed dword, so the
-//    argument is the 16-bit read rd16u (decision X1). ntohl gets the full dword (rd32).
-//  - Out-params written with `mov word [ecx], ax` are refs (§4) and receive the int16 value (PseudoC types them
+//    argument is the 16-bit read rd16u. ntohl gets the full dword (rd32).
+//  - Out-params written with `mov word [ecx], ax` are refs and receive the int16 value (PseudoC types them
 //    int16_t*); `mov dword [ecx], eax` refs receive the int32 value. char* destinations are byte views
 //    (Int8Array/Uint8Array or subarray of one), written by index (`mov byte [p+n], 0` → p[n] = 0).
 //
@@ -63,7 +60,6 @@
 // (§12b raw buffers). WSOCK32 import thunks are called by import name (as CCListCommunication_part3.js does):
 // sub_472c26 = jmp [0x401dbc] WSOCK32 #14 ntohl; sub_472c2c = jmp [0x401dc0] WSOCK32 #8 htonl (_abi.json notes
 // on those thunks; ghidra names them sub.WSOCK32.DLL_ntohl / sub.WSOCK32.DLL_htonl).
-// Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
@@ -76,7 +72,7 @@ import { crtOperatorDelete, memmove, memset, strcmp, strcpy, strlen, strncpy } f
 
 // vtable 0x48d6b8
 export class CBuffer256 extends CRefItem {
-    // Port of sub_442140 — PseudoC-result/sub_442140.c; ghidra (absent); disasm 0x442140
+    // Original: sub_442140 at 0x442140
     // CBuffer256 deleting dtor (vtable 0x48d6b8 slot +0x0). __thiscall (ecx = this, @0x442144), 1 stack slot (ret 4):
     // s0 = flags.
     destroy(flags: any): any {
@@ -87,7 +83,7 @@ export class CBuffer256 extends CRefItem {
       return this;                                         // 0x442160: mov eax, ebx; ret 4
     }
 
-    // Port of sub_43e618 — PseudoC-result/sub_43e618.c; ghidra fcn.0043e618.c; disasm 0x43e618
+    // Original: sub_43e618 at 0x43e618
     // Ctor. __thiscall, no stack params. CRefItem ctor (tag 0), vtable 0x48d6b8, length = 0, payload zeroed. Returns this.
     /** Constructor (CBuffer256). */
     initBuffer256(): any {
@@ -98,7 +94,7 @@ export class CBuffer256 extends CRefItem {
       return this;                                         // 0x43e647: mov eax, ebx
     }
 
-    // Port of sub_43e650 — PseudoC-result/sub_43e650.c; ghidra fcn.0043e650.c; disasm 0x43e650
+    // Original: sub_43e650 at 0x43e650
     // Dtor (non-deleting). __thiscall, no stack params. Restores vtable 0x48d6b8, then the CRefItem dtor; returns its eax.
     /** Destructor (CBuffer256); does not free the object. */
     destructBuffer256(): any {
@@ -106,7 +102,7 @@ export class CBuffer256 extends CRefItem {
       return this.destructRefItem();                             // 0x43e660..0x43e662: mov ecx, eax; call sub_417710
     }
 
-    // Port of sub_4191e0 — PseudoC-result/sub_4191e0.c; ghidra fcn.004191e0.c; disasm 0x4191e0
+    // Original: sub_4191e0 at 0x4191e0
     // __thiscall (ecx = this), 1 stack slot (ret 4): s0 = 16-byte source. memmove(this+0x10c, s0, 0x10); returns the
     // memmove result (dst = this+0x10c).
     /** Copies a 16-byte peer address (SOCKADDR_IN) into +0x10c. */
@@ -116,7 +112,7 @@ export class CBuffer256 extends CRefItem {
       return eax;                                         // 0x4191fa..0x419200: add esp, 0xc; ret 4 (eax = dst)
     }
 
-    // Port of sub_41f040 — PseudoC-result/sub_41f040.c; ghidra fcn.0041f040.c; disasm 0x41f040
+    // Original: sub_41f040 at 0x41f040
     // __thiscall, no stack params. Message type: length +0x108 == 0 → -1, else ntohs(word +0x8) & 0xffff.
     /** Returns ntohs of the payload type word, or -1 when the payload is empty. */
     getMessageType(): any {
@@ -128,7 +124,7 @@ export class CBuffer256 extends CRefItem {
       return r & 0xffff;                                  // 0x41f062: and eax, 0xffff
     }
 
-    // Port of sub_43e670 — PseudoC-result/sub_43e670.c; ghidra fcn.0043e670.c; disasm 0x43e670
+    // Original: sub_43e670 at 0x43e670
     // __thiscall, 3 stack slots (ret 0xc): s0 = int32 id, s1 = char* name, s2 = int16 port (low word read with movsx).
     // Returns 1 when the message is type 0x7a/0x7b, length >= 0x1e, ntohl(+0x10) == s0, the 16 name bytes (type 0x7a:
     // +0x16, type 0x7b: +0x18) compare equal to s1 and ntohs(type 0x7a: +0x26, 0x7b: +0x28) == s2; else 0.
@@ -193,7 +189,7 @@ export class CBuffer256 extends CRefItem {
       return 0;                                           // 0x43e756..0x43e75c: xor eax, eax; ret 0xc
     }
 
-    // Port of sub_43e760 — PseudoC-result/sub_43e760.c; ghidra: no fcn.0043e760.c (not decompiled); disasm 0x43e760
+    // Original: sub_43e760 at 0x43e760
     // __thiscall (ecx per _abi.json Q10), 1 stack slot (ret 4): s0 = int32 id. Returns 1 when length >= 0x5c, the type
     // is 8 and ntohl(+0xa) == s0; else 0.
     /** Returns 1 if this is a type-8 message (len >= 0x5c) whose dword +0xa equals id. */
@@ -213,7 +209,7 @@ export class CBuffer256 extends CRefItem {
       return 0;                                           // 0x43e788..0x43e78c: xor eax, eax; ret 4
     }
 
-    // Port of sub_43e7a0 — PseudoC-result/sub_43e7a0.c; ghidra fcn.0043e7a0.c; disasm 0x43e7a0
+    // Original: sub_43e7a0 at 0x43e7a0
     // Builder, type 0x7e. __thiscall, 1 stack slot (ret 4): s0 = int32 → htonl at +0xa. Length 6.
     /** Builds a type-0x7e message holding one htonl dword; length 6. */
     buildMsg7e(value: any): any {
@@ -225,7 +221,7 @@ export class CBuffer256 extends CRefItem {
       return;                                             // 0x43e7d6..0x43e7db: add esp, 0xc; ret 4
     }
 
-    // Port of sub_43e7e0 — PseudoC-result/sub_43e7e0.c; ghidra fcn.0043e7e0.c; disasm 0x43e7e0
+    // Original: sub_43e7e0 at 0x43e7e0
     // Builder, type 0x80. __thiscall, 3 stack slots (ret 0xc): s0/s1/s2 = int32 → htonl at +0xe/+0x12/+0x16. Length 0x12.
     /** Builds a type-0x80 message with the version word and three htonl dwords; length 0x12. */
     buildMsg80(value0: any, value1: any, value2: any): any {
@@ -242,7 +238,7 @@ export class CBuffer256 extends CRefItem {
       return;                                             // 0x43e849..0x43e84e: add esp, 0xc; ret 0xc
     }
 
-    // Port of sub_43e9e6 — PseudoC-result/sub_43e9e6.c; ghidra fcn.0043e9e6.c; disasm 0x43e9e6
+    // Original: sub_43e9e6 at 0x43e9e6
     // Builder, type 0x3e. __thiscall, 4 stack slots (ret 0x10): s0 = int32 (+0xa), s1 = int32 (+0x12), s2 = char* copied
     // to +0x16 (terminator forced at +0x29), s3 = char* copied to +0x2a (terminator forced at +0x33).
     // Length = strlen(+0x2a) + 0x22, also returned.
@@ -267,7 +263,7 @@ export class CBuffer256 extends CRefItem {
       return eax;                                         // 0x43ea5e..0x43ea65: add esp, 0x20; ret 0x10
     }
 
-    // Port of sub_43ea68 — PseudoC-result/sub_43ea68.c; ghidra fcn.0043ea68.c; disasm 0x43ea68
+    // Original: sub_43ea68 at 0x43ea68
     // Builder, type 0x102. __thiscall, no stack params. Length 2.
     /** Builds an empty type-0x102 message; length 2. */
     buildMsg102(): any {
@@ -278,7 +274,7 @@ export class CBuffer256 extends CRefItem {
       return;                                             // 0x43ea96..0x43ea9b: add esp, 0xc; ret
     }
 
-    // Port of sub_43eaa0 — PseudoC-result/sub_43eaa0.c; ghidra fcn.0043eaa0.c; disasm 0x43eaa0
+    // Original: sub_43eaa0 at 0x43eaa0
     // Builder, type 0x40. __thiscall, 1 stack slot (ret 4): s0 = int32 → htonl at +0xa. Length 6.
     /** Builds a type-0x40 message holding one htonl dword; length 6. */
     buildMsg40(playerId: any): any {
@@ -290,7 +286,7 @@ export class CBuffer256 extends CRefItem {
       return;                                             // 0x43ead6..0x43eadb: add esp, 0xc; ret 4
     }
 
-    // Port of sub_43eae0 — PseudoC-result/sub_43eae0.c; ghidra fcn.0043eae0.c; disasm 0x43eae0
+    // Original: sub_43eae0 at 0x43eae0
     // Builder, type 0x3f. __thiscall, 5 stack slots (ret 0x14): s0 = int32 (+0xa), s1 = int32 (+0x12), s2 = char* → +0x16
     // (terminator forced at +0x29), s3 = char* → +0x2a (terminator at +0x33), s4 = char* → +0x34 (terminator at +0x83).
     // Length = strlen(+0x34) + 0x2c, also returned.
@@ -319,7 +315,7 @@ export class CBuffer256 extends CRefItem {
       return eax;                                         // 0x43eb6b..0x43eb72: add esp, 0x28; ret 0x14
     }
 
-    // Port of sub_43eb75 — PseudoC-result/sub_43eb75.c; ghidra fcn.0043eb75.c; disasm 0x43eb75
+    // Original: sub_43eb75 at 0x43eb75
     // Builder, type 0x104. __thiscall, no stack params. Length 2.
     /** Builds an empty type-0x104 message; length 2. */
     buildMsg104(): any {
@@ -330,7 +326,7 @@ export class CBuffer256 extends CRefItem {
       return;                                             // 0x43eba3..0x43eba8: add esp, 0xc; ret
     }
 
-    // Port of sub_43ebb0 — PseudoC-result/sub_43ebb0.c; ghidra fcn.0043ebb0.c; disasm 0x43ebb0
+    // Original: sub_43ebb0 at 0x43ebb0
     // Builder, type 0x18. __thiscall, 2 stack slots (ret 8): s0/s1 = int32 → htonl at +0xa/+0xe. Length 0xa.
     /** Builds a type-0x18 message holding two htonl dwords; length 0xa. */
     buildMsg18(value0: any, value1: any): any {
@@ -343,7 +339,7 @@ export class CBuffer256 extends CRefItem {
       return;                                             // 0x43ebf1..0x43ebf6: add esp, 0xc; ret 8
     }
 
-    // Port of sub_43ec00 — PseudoC-result/sub_43ec00.c; ghidra fcn.0043ec00.c; disasm 0x43ec00
+    // Original: sub_43ec00 at 0x43ec00
     // Builder, type 0x85. __thiscall, 1 stack slot (ret 4): s0 = int32 → htonl at +0xe. Length 0xa.
     /** Builds a type-0x85 message with the version word and one htonl dword; length 0xa. */
     buildMsg85(value: any): any {
@@ -358,7 +354,7 @@ export class CBuffer256 extends CRefItem {
       return;                                             // 0x43ec53..0x43ec58: add esp, 0xc; ret 4
     }
 
-    // Port of sub_43ec60 — PseudoC-result/sub_43ec60.c; ghidra fcn.0043ec60.c; disasm 0x43ec60
+    // Original: sub_43ec60 at 0x43ec60
     // Builder, type 0x66. __thiscall, 1 stack slot (ret 4): s0 = dword pushed to htons → word +0xc. Length 6.
     /** Builds a type-0x66 message holding one htons word at +0xc; length 6. */
     buildMsg66(word: any): any {
@@ -371,7 +367,7 @@ export class CBuffer256 extends CRefItem {
       return;                                             // 0x43eca2..0x43eca7: add esp, 0xc; ret 4
     }
 
-    // Port of sub_43ed00 — PseudoC-result/sub_43ed00.c; ghidra fcn.0043ed00.c; disasm 0x43ed00
+    // Original: sub_43ed00 at 0x43ed00
     // Builder, type 0x17. __thiscall, 2 stack slots (ret 8): s0 = dword pushed to htons → word +0xa, s1 = int32 → htonl
     // at +0xc. Length 8.
     /** Builds a type-0x17 message with one htons word and one htonl dword; length 8. */
@@ -385,7 +381,7 @@ export class CBuffer256 extends CRefItem {
       return;                                             // 0x43ed42..0x43ed47: add esp, 0xc; ret 8
     }
 
-    // Port of sub_43ed50 — PseudoC-result/sub_43ed50.c; ghidra fcn.0043ed50.c; disasm 0x43ed50
+    // Original: sub_43ed50 at 0x43ed50
     // Builder, type 0x3c. __thiscall, 3 stack slots (ret 0xc): s0 = int32 (+0xa), s1 = char* → +0x12 (terminator forced
     // at +0x25), s2 = char* → +0x26 (terminator forced at +0x2f). Length = strlen(+0x26) + 0x1e, also returned.
     /** Builds a type-0x3c message with id, player name and location; returns length. */
@@ -408,7 +404,7 @@ export class CBuffer256 extends CRefItem {
       return eax;                                         // 0x43edbd..0x43edc4: add esp, 0x20; ret 0xc
     }
 
-    // Port of sub_43edc7 — PseudoC-result/sub_43edc7.c; ghidra fcn.0043edc7.c; disasm 0x43edc7
+    // Original: sub_43edc7 at 0x43edc7
     // __thiscall (ecx = CBuffer256 this), 2 stack slots (ret 8). Builds a type-1 packet with two htonl dwords; length 0xa.
     /** Builds a type-1 message holding two htonl dwords; length 0xa. */
     buildMsg01(value0: any, value1: any): any {
@@ -421,7 +417,7 @@ export class CBuffer256 extends CRefItem {
       return; // eax not set: original returns caller's stale eax (_abi.json returns "none"; eax holds the last htonl result)
     }
 
-    // Port of sub_43ee10 — PseudoC-result/sub_43ee10.c; ghidra fcn.0043ee10.c; disasm 0x43ee10
+    // Original: sub_43ee10 at 0x43ee10
     // __thiscall (ecx = CBuffer256 this), 2 stack slots (ret 8). Builds a type-0x3d packet with three htonl dwords
     // (s0, 0, s1); length 0xe.
     /** Builds a type-0x3d message with dwords (id, 0, value); length 0xe. */
@@ -436,7 +432,7 @@ export class CBuffer256 extends CRefItem {
       return; // eax not set: original returns caller's stale eax (_abi.json returns "none"; eax holds the last htonl result)
     }
 
-    // Port of sub_43ee63 — PseudoC-result/sub_43ee63.c; ghidra fcn.0043ee63.c; disasm 0x43ee63
+    // Original: sub_43ee63 at 0x43ee63
     // __thiscall (ecx = CBuffer256 this), 10 stack slots (ret 0x28). Builds a type-0x7d packet: htonl 0, htons 0,
     // htonl s0/s1/s2, htons version word 0x476972, string-table string (0xb, 0), strings s3/s6, version string
     // 0x47696c, htons words s4/s5/s7, s8 (max 0x36 chars) and s9 (max 0x26 chars). Length = strlen(copied s9) + 0xa5.
@@ -496,7 +492,7 @@ export class CBuffer256 extends CRefItem {
       return eax;                             // 0x43efaf..0x43efb6: add esp, 4; pop edi; pop esi; pop ebx; pop ebp; ret 0x28
     }
 
-    // Port of sub_43efd4 — PseudoC-result/sub_43efd4.c; ghidra fcn.0043efd4.c; disasm 0x43efd4
+    // Original: sub_43efd4 at 0x43efd4
     // __thiscall (ecx = CBuffer256 this), 1 stack slot (ret 4). Builds a type-0x79 packet: htonl 0, htons s0; length 8.
     /** Builds a type-0x79 message with a zero dword and one htons word; length 8. */
     buildMsg79(word: any): any {
@@ -509,7 +505,7 @@ export class CBuffer256 extends CRefItem {
       return; // eax not set: original returns caller's stale eax (_abi.json returns "none"; eax holds the htons result)
     }
 
-    // Port of sub_43f020 — PseudoC-result/sub_43f020.c; ghidra fcn.0043f020.c; disasm 0x43f020
+    // Original: sub_43f020 at 0x43f020
     // __thiscall (ecx = CBuffer256 this), 12 stack slots (ret 0x30). Builds a type-0x7f packet: htonl 0, htons 0,
     // htonl s0/s1/s2, htons (version word 0x476972 + 1), string s10, htons s11, string-table string (0xb, 0), strings
     // s3/s6, version string 0x47696c, htons words s4/s5/s7, s8 (max 0x36 chars) and s9 (max 0x26 chars).
@@ -579,7 +575,7 @@ export class CBuffer256 extends CRefItem {
       return eax;                             // 0x43f191..0x43f198: add esp, 4; pop edi; pop esi; pop ebx; pop ebp; ret 0x30
     }
 
-    // Port of sub_43f2f4 — PseudoC-result/sub_43f2f4.c; ghidra fcn.0043f2f4.c; disasm 0x43f2f4
+    // Original: sub_43f2f4 at 0x43f2f4
     // __fastcall (ecx = CBuffer256 this), plain ret. Builds a type-0x101 packet; length 2.
     /** Builds an empty type-0x101 message; length 2. */
     buildMsg101(): any {
@@ -590,7 +586,7 @@ export class CBuffer256 extends CRefItem {
       return; // eax not set: original returns caller's stale eax (_abi.json returns "none"; eax holds the htons result)
     }
 
-    // Port of sub_43f328 — PseudoC-result/sub_43f328.c; ghidra fcn.0043f328.c; disasm 0x43f328
+    // Original: sub_43f328 at 0x43f328
     // __thiscall (ecx = CBuffer256 this), 2 stack slots (ret 8). Builds a type-0x7b packet: htonl 0, htons 0,
     // htonl s0/s1; length 0x22.
     /** Builds a type-0x7b message with two htonl dwords; length 0x22. */
@@ -606,7 +602,7 @@ export class CBuffer256 extends CRefItem {
       return; // eax not set: original returns caller's stale eax (_abi.json returns "none"; eax holds the last htonl result)
     }
 
-    // Port of sub_43f386 — PseudoC-result/sub_43f386.c; ghidra fcn.0043f386.c; disasm 0x43f386
+    // Original: sub_43f386 at 0x43f386
     // __thiscall (ecx = CBuffer256 this), 4 stack slots (ret 0x10). Builds a type-0x78 packet: htonl 0, htons version
     // word 0x476972, htonl s0/s1, htons 0, strings s2/s3, htons 1; length 0x32.
     /** Builds a type-0x78 message with version, two dwords, player name and location; length 0x32. */
@@ -633,7 +629,7 @@ export class CBuffer256 extends CRefItem {
       return; // eax not set: original returns caller's stale eax (_abi.json returns "none"; eax holds the htons result)
     }
 
-    // Port of sub_43f420 — PseudoC-result/sub_43f420.c; ghidra fcn.0043f420.c; disasm 0x43f420
+    // Original: sub_43f420 at 0x43f420
     // __fastcall (ecx = CBuffer256 this), plain ret. Builds a type-0x64 packet with htons word 1; length 4.
     /** Builds a type-0x64 message holding htons word 1; length 4. */
     buildMsg64(): any {
@@ -645,7 +641,7 @@ export class CBuffer256 extends CRefItem {
       return; // eax not set: original returns caller's stale eax (_abi.json returns "none"; eax holds the htons result)
     }
 
-    // Port of sub_43f460 — PseudoC-result/sub_43f460.c; ghidra fcn.0043f460.c; disasm 0x43f460
+    // Original: sub_43f460 at 0x43f460
     // __thiscall (ecx = CBuffer256 this), 1 stack slot (ret 4). Builds a type-0x100 packet with htons word s0; length 4.
     /** Builds a type-0x100 message holding one htons word; length 4. */
     buildMsg100(word: any): any {
@@ -657,7 +653,7 @@ export class CBuffer256 extends CRefItem {
       return; // eax not set: original returns caller's stale eax (_abi.json returns "none"; eax holds the htons result)
     }
 
-    // Port of sub_43f4f0 — PseudoC-result/sub_43f4f0.c; ghidra fcn.0043f4f0.c; disasm 0x43f4f0
+    // Original: sub_43f4f0 at 0x43f4f0
     // __fastcall (ecx = CBuffer256 this), plain ret. Builds a type-0x28 packet: htons 0, version word 0x476972, the four
     // words sub_442170(obj, 0..3) of the object returned by sub_414b40(app), and the low word of G.data_476970; length 0x10.
     /** Builds a type-0x28 message with version and four words from the app's object; length 0x10. */
@@ -667,7 +663,7 @@ export class CBuffer256 extends CRefItem {
       wr16(this.payload, 0x2, sub_472c6e(0x0));    // 0x43f512..0x43f519: push 0; call htons; mov word [ebx+0xa], ax
       // 0x43f51d..0x43f528: push dword [0x476972]; call htons; mov word [ebx+0xc], ax (X1 narrow read, see header)
       wr16(this.payload, 0x4, sub_472c6e(hi16u(G.data_476970)));
-      // Stack sharing (§7a): 0x43f52c `push 0` is not consumed by sub_414b40 (0 stack slots, _abi.json); it stays on
+      // Stack sharing: 0x43f52c `push 0` is not consumed by sub_414b40 (0 stack slots, _abi.json); it stays on
       // the stack and is popped by the first sub_442170 call (ret 4) as its s0.
       // 0x43f52e..0x43f534: mov ecx, [0x477994]; call sub_414b40
       const esi = G.data_477994.getConfig();  // 0x43f539: mov esi, eax
@@ -687,7 +683,7 @@ export class CBuffer256 extends CRefItem {
       return; // eax not set: original returns caller's stale eax (_abi.json returns "none"; eax holds the htons result)
     }
 
-    // Port of sub_43f5a5 — PseudoC-result/sub_43f5a5.c; ghidra fcn.0043f5a5.c; disasm 0x43f5a5
+    // Original: sub_43f5a5 at 0x43f5a5
     // __thiscall (ecx = CBuffer256 this), 2 stack slots (ret 8): s0 = source bytes, s1 = length. Clears the payload,
     // copies min(s1, 0x100) bytes (signed compare) of s0 into it and stores s1 (unclamped) as the payload length.
     // Returns the memcpy result (eax = dst).
@@ -705,7 +701,7 @@ export class CBuffer256 extends CRefItem {
       return eax;                             // 0x43f5e1..0x43f5e9: add esp, 0x18; pop esi; pop ebx; mov esp, ebp; pop ebp; ret 8
     }
 
-    // Port of sub_43f5f0 — PseudoC-result/sub_43f5f0.c; ghidra fcn.0043f5f0.c; disasm 0x43f5f0
+    // Original: sub_43f5f0 at 0x43f5f0
     // __thiscall (ecx = CBuffer256 this), 1 stack slot (ret 4): s0 = destination byte buffer. Reader for type 0xb:
     // if length >= 5 and type == 0xb, copies the length-2 bytes after the type word into s0, terminates it and returns 1;
     // otherwise returns 0.
@@ -723,7 +719,7 @@ export class CBuffer256 extends CRefItem {
       return 0x1;                             // 0x43f636..0x43f640: add esp, 0xc; mov eax, 1; pop ebx; pop ebp; ret 4
     }
 
-    // Port of sub_43f643 — PseudoC-result/sub_43f643.c; ghidra fcn.0043f643.c; disasm 0x43f643
+    // Original: sub_43f643 at 0x43f643
     // __thiscall (ecx = CBuffer256 this), 4 stack slots (ret 0x10): s0/s1 = int32 out-params (refs), s2/s3 = byte
     // buffers. Reader for type 0x3e (length >= 0xa): two ntohl dwords, a 0x14-byte block (terminated at [0x13]) and the
     // remaining length-0x1e bytes (terminated). Returns 1, or 0 if the packet does not match.
@@ -749,7 +745,7 @@ export class CBuffer256 extends CRefItem {
       return 0x1;                             // 0x43f6b9..0x43f6c3: add esp, 0x18; mov eax, 1; pop ebx; pop ebp; ret 0x10
     }
 
-    // Port of sub_43f6c6 — PseudoC-result/sub_43f6c6.c; ghidra fcn.0043f6c6.c; disasm 0x43f6c6
+    // Original: sub_43f6c6 at 0x43f6c6
     // __thiscall (ecx = CBuffer256 this), 3 stack slots (ret 0xc): s0 = int16 out-param (ref), s1/s2 = int32
     // out-params (refs). Reader for type 0x15 (length >= 0xb): ntohs word, two ntohl dwords. Returns 1 or 0.
     /** Reads a type-0x15 message: one word and two dwords; returns 1 or 0. */
@@ -760,7 +756,7 @@ export class CBuffer256 extends CRefItem {
         return 0;                             // 0x43f6e1..0x43f6e5: xor eax, eax; pop ebx; pop ebp; ret 0xc
       }
       // 0x43f6e8..0x43f6f3: push dword [ebx+0xa]; call ntohs; mov ecx, [ebp+8]; mov word [ecx], ax (16-bit store)
-      // ntohs reads only the low 16 bits of its dword slot (decision X1), so the slot is the word [ebx+0xa].
+      // ntohs reads only the low 16 bits of its dword slot, so the slot is the word [ebx+0xa].
       outWord.set(sub_472c98(rd16u(this.payload, 0x2)) & 0xffff);
       // 0x43f6f6..0x43f701: push dword [ebx+0xc]; call ntohl; mov ecx, [ebp+0xc]; mov dword [ecx], eax
       outValue0.set(sub_472c26(rd32(this.payload, 0x4)));
@@ -769,7 +765,7 @@ export class CBuffer256 extends CRefItem {
       return 0x1;                             // 0x43f710..0x43f717: mov eax, 1; pop ebx; pop ebp; ret 0xc
     }
 
-    // Port of sub_43f720 — PseudoC-result/sub_43f720.c; ghidra fcn.0043f720.c; disasm 0x43f720
+    // Original: sub_43f720 at 0x43f720
     // __thiscall (ecx = CBuffer256 this), 2 stack slots (ret 8): s0 = int16 out-param (ref), s1 = int32 out-param (ref).
     // Reader for type 0x86 (length >= 8): ntohs word, ntohl dword. Returns 1 or 0.
     /** Reads a type-0x86 message: one word and one dword; returns 1 or 0. */
@@ -780,14 +776,14 @@ export class CBuffer256 extends CRefItem {
         return 0;                             // 0x43f73d..0x43f741: xor eax, eax; pop ebx; pop ebp; ret 8
       }
       // 0x43f744..0x43f74f: push dword [ebx+0xa]; call ntohs; mov ecx, [ebp+8]; mov word [ecx], ax (16-bit store)
-      // ntohs reads only the low 16 bits of its dword slot (decision X1), so the slot is the word [ebx+0xa].
+      // ntohs reads only the low 16 bits of its dword slot, so the slot is the word [ebx+0xa].
       outWord.set(sub_472c98(rd16u(this.payload, 0x2)) & 0xffff);
       // 0x43f752..0x43f75d: push dword [ebx+0xc]; call ntohl; mov ecx, [ebp+0xc]; mov dword [ecx], eax
       outValue.set(sub_472c26(rd32(this.payload, 0x4)));
       return 0x1;                             // 0x43f75f..0x43f766: mov eax, 1; pop ebx; pop ebp; ret 8
     }
 
-    // Port of sub_43f770 — PseudoC-result/sub_43f770.c; ghidra fcn.0043f770.c; disasm 0x43f770
+    // Original: sub_43f770 at 0x43f770
     // __thiscall (ecx = CBuffer256 this), 1 stack slot (ret 4): s0 = int32 out-param (ref). Reader for type 0x40
     // (length >= 6): one ntohl dword. Returns 1 or 0.
     /** Reads a type-0x40 message's dword; returns 1 or 0. */
@@ -802,7 +798,7 @@ export class CBuffer256 extends CRefItem {
       return 0x1;                             // 0x43f79f..0x43f7a6: mov eax, 1; pop ebx; pop ebp; ret 4
     }
 
-    // Port of sub_43f7b0 — PseudoC-result/sub_43f7b0.c; ghidra fcn.0043f7b0.c; disasm 0x43f7b0
+    // Original: sub_43f7b0 at 0x43f7b0
     // __thiscall (ecx = CBuffer256 this), 5 stack slots (ret 0x14): s0/s1 = int32 out-params (refs), s2/s3/s4 = byte
     // buffers. Reader for type 0x3f (length >= 0x1e): two ntohl dwords and three strings (terminated at [0x13], [9],
     // [0x4f]). Returns 1 or 0.
@@ -832,7 +828,7 @@ export class CBuffer256 extends CRefItem {
       return 0x1;                             // 0x43f826..0x43f830: add esp, 0x18; mov eax, 1; pop ebx; pop ebp; ret 0x14
     }
 
-    // Port of sub_43f833 — PseudoC-result/sub_43f833.c; ghidra fcn.0043f833.c; disasm 0x43f833
+    // Original: sub_43f833 at 0x43f833
     // thiscall (ecx = this, s0 = char* dst 0x26, s1 = int16* out, s2 = char* dst 0x50), ret 0xc (0x43f860/0x43f8a6).
     /** Reads two strings and a word from a type-0x7a message with sub-word 1; returns 1 or 0. */
     readMsg7aTexts(outText26: any, outWord: any, outText50: any): any {
@@ -849,7 +845,7 @@ export class CBuffer256 extends CRefItem {
       return 1;                                                   // 0x43f89f: mov eax, 0x1; 0x43f8a6: ret 0xc
     }
 
-    // Port of sub_43f8b0 — PseudoC-result/sub_43f8b0.c; ghidra fcn.0043f8b0.c; disasm 0x43f8b0
+    // Original: sub_43f8b0 at 0x43f8b0
     // thiscall (ecx = this, s0 = int16* out, s1 = char* dst 0x10), ret 0x8 (0x43f8dd/0x43f90d).
     /** Reads port and 16-byte host name from a type-0x7a message with sub-word 1; returns 1/0. */
     readMsg7aHostPort(outPort: any, outHostName: any): any {
@@ -864,7 +860,7 @@ export class CBuffer256 extends CRefItem {
       return 1;                                                   // 0x43f906: mov eax, 0x1; 0x43f90d: ret 0x8
     }
 
-    // Port of sub_43f910 — PseudoC-result/sub_43f910.c; ghidra fcn.0043f910.c; disasm 0x43f910
+    // Original: sub_43f910 at 0x43f910
     // thiscall (ecx = this per _abi.json Q10; s0..s9 out-params), ret 0x28 (0x43f93c/0x43f9ca). No direct call site.
     /** Reads a type-8 record (sub-word 0): id, words and five strings; returns 1 or 0. */
     readMsg08Record(outId: any, outWord0: any, outText0: any, outWord1: any, outWord2: any, outText1: any, outText2: any, outWord3: any, outText3: any, outText4: any): any {
@@ -887,7 +883,7 @@ export class CBuffer256 extends CRefItem {
       return 1;                                                   // 0x43f9c3: mov eax, 0x1; 0x43f9ca: ret 0x28
     }
 
-    // Port of sub_43f9d0 — PseudoC-result/sub_43f9d0.c; ghidra fcn.0043f9d0.c; disasm 0x43f9d0
+    // Original: sub_43f9d0 at 0x43f9d0
     // thiscall (ecx = this per _abi.json Q10; s0, s1 = int16* out), ret 0x8 (0x43f9f7/0x43fa2a). No direct call site.
     /** Reads a type-7 message word, plus a second word when the flag dword is 1; returns 1/0. */
     readMsg07Words(outWord: any, outOptionalWord: any): any {
@@ -903,7 +899,7 @@ export class CBuffer256 extends CRefItem {
       return 1;                                                   // 0x43fa23: mov eax, 0x1; 0x43fa2a: ret 0x8
     }
 
-    // Port of sub_43fa30 — PseudoC-result/sub_43fa30.c; ghidra fcn.0043fa30.c; disasm 0x43fa30
+    // Original: sub_43fa30 at 0x43fa30
     // thiscall (ecx = this per _abi.json Q10; s0 = int16* out), ret 0x4 (0x43fa4f/0x43fa67). No direct call site.
     /** Reads the word at +0x30 of a type-8 message; returns 1 or 0. */
     readMsg08Word(outWord: any): any {
@@ -914,7 +910,7 @@ export class CBuffer256 extends CRefItem {
       return 1;                                                   // 0x43fa60: mov eax, 0x1; 0x43fa67: ret 0x4
     }
 
-    // Port of sub_43fa70 — PseudoC-result/sub_43fa70.c; ghidra fcn.0043fa70.c; disasm 0x43fa70
+    // Original: sub_43fa70 at 0x43fa70
     // thiscall (ecx = this, s0 = int16* out), ret 0x4 (0x43fa8f/0x43faa7).
     /** Reads the word of a type-0x16 message; returns 1 or 0. */
     readMsg16Word(outWord: any): any {
@@ -925,7 +921,7 @@ export class CBuffer256 extends CRefItem {
       return 1;                                                   // 0x43faa0: mov eax, 0x1; 0x43faa7: ret 0x4
     }
 
-    // Port of sub_43fab0 — PseudoC-result/sub_43fab0.c; ghidra fcn.0043fab0.c; disasm 0x43fab0
+    // Original: sub_43fab0 at 0x43fab0
     // thiscall (ecx = this, s0 = char* dst, s1 = int16* out), ret 0x8 (0x43fad7/0x43fb0f).
     /** Reads a type-6 message's string and optional word (default 0x2a08); returns 1 or 0. */
     readMsg06TextAndPort(outText: any, outPort: any): any {
@@ -941,7 +937,7 @@ export class CBuffer256 extends CRefItem {
       return 1;                                                   // 0x43fb08: mov eax, 0x1; 0x43fb0f: ret 0x8
     }
 
-    // Port of sub_43fb12 — PseudoC-result/sub_43fb12.c; ghidra fcn.0043fb12.c; disasm 0x43fb12
+    // Original: sub_43fb12 at 0x43fb12
     // thiscall (ecx = this, s0 = char* dst (0x11 bytes written), s1 = int32* out), ret 0x8 (0x43fb31/0x43fb65).
     /** Reads a type-0x2b message: 16-char string and a word; returns 1 or 0. */
     readMsg2b(outText: any, outWord: any): any {
@@ -955,7 +951,7 @@ export class CBuffer256 extends CRefItem {
       return 1;                                                   // 0x43fb5e: mov eax, 0x1; 0x43fb65: ret 0x8
     }
 
-    // Port of sub_43fb68 — PseudoC-result/sub_43fb68.c; ghidra fcn.0043fb68.c; disasm 0x43fb68
+    // Original: sub_43fb68 at 0x43fb68
     // thiscall (ecx = this, s0 = char* dst (0x32 bytes written), s1 = char* dst (0x11 bytes written), s2 = int32* out),
     // ret 0xc (0x43fb87/0x43fbd1).
     /** Reads a type-0x2a message: two strings and a word; returns 1 or 0. */
@@ -972,7 +968,7 @@ export class CBuffer256 extends CRefItem {
       return 1;                                                   // 0x43fbca: mov eax, 0x1; 0x43fbd1: ret 0xc
     }
 
-    // Port of sub_43fbd4 — PseudoC-result/sub_43fbd4.c; ghidra fcn.0043fbd4.c; disasm 0x43fbd4
+    // Original: sub_43fbd4 at 0x43fbd4
     // thiscall (ecx = this, s0 = int16* out, s1 = int32* out), ret 0x8 (0x43fbf3/0x43fc18).
     /** Reads a type-0x79 message: one word and one dword; returns 1 or 0. */
     readMsg79(outWord: any, outValue: any): any {
@@ -984,7 +980,7 @@ export class CBuffer256 extends CRefItem {
       return 1;                                                   // 0x43fc11: mov eax, 0x1; 0x43fc18: ret 0x8
     }
 
-    // Port of sub_43fc20 — PseudoC-result/sub_43fc20.c; ghidra fcn.0043fc20.c; disasm 0x43fc20
+    // Original: sub_43fc20 at 0x43fc20
     // thiscall (ecx = this per _abi.json Q10; s0, s1 = int32* out), ret 0x8 (0x43fc3f/0x43fc63). No direct call site.
     /** Reads a type-5 message's two dwords (+0xe then +0xa); returns 1 or 0. */
     readMsg05(outValueE: any, outValueA: any): any {
@@ -996,7 +992,7 @@ export class CBuffer256 extends CRefItem {
       return 1;                                                   // 0x43fc5c: mov eax, 0x1; 0x43fc63: ret 0x8
     }
 
-    // Port of sub_43fc66 — PseudoC-result/sub_43fc66.c; ghidra fcn.0043fc66.c; disasm 0x43fc66
+    // Original: sub_43fc66 at 0x43fc66
     // thiscall (ecx = this; s0 = int32* out, s1/s3/s6/s7/s9 = int16* out, s2/s4/s5/s8/s10/s11/s12 = char* dst),
     // ret 0x34 (0x43fc8f/0x43fd92).
     /** Reads a full type-0x7a game record into thirteen out-params; returns 1 or 0. */
@@ -1033,7 +1029,7 @@ export class CBuffer256 extends CRefItem {
       return 1;                                                   // 0x43fd89: mov eax, 0x1; 0x43fd92: ret 0x34
     }
 
-    // Port of sub_43fd95 — PseudoC-result/sub_43fd95.c; ghidra fcn.0043fd95.c; disasm 0x43fd95
+    // Original: sub_43fd95 at 0x43fd95
     // thiscall (ecx = this, s0 = int16* out), ret 0x4 (0x43fdc0/0x43fdd8).
     /** Reads the word at +0xe of a type-0x7a/0x7b message; returns 1 or 0. */
     readMsg7aOr7bSubWord(outWord: any): any {
@@ -1046,7 +1042,7 @@ export class CBuffer256 extends CRefItem {
       return 1;                                                   // 0x43fdd1: mov eax, 0x1; 0x43fdd8: ret 0x4
     }
 
-    // Port of sub_43fde0 — PseudoC-result/sub_43fde0.c; ghidra fcn.0043fde0.c; disasm 0x43fde0
+    // Original: sub_43fde0 at 0x43fde0
     // thiscall (ecx = this, s0 = int32* out, s1 = char* dst 0x10, s2 = int16* out), ret 0xc (0x43fdff/0x43fe3c).
     /** Reads game id, 16-byte host name and port from a type-0x7b message; returns 1 or 0. */
     readMsg7bHostKey(outGameId: any, outHostName: any, outPort: any): any {
@@ -1060,7 +1056,7 @@ export class CBuffer256 extends CRefItem {
       return 1;                                                   // 0x43fe35: mov eax, 0x1; 0x43fe3c: ret 0xc
     }
 
-    // Port of sub_43fe40 — PseudoC-result/sub_43fe40.c; ghidra fcn.0043fe40.c; disasm 0x43fe40
+    // Original: sub_43fe40 at 0x43fe40
     // thiscall (ecx = this, s0 = int32* out), ret 0x4 (0x43fe6b/0x43fe82).
     /** Reads the dword at +0xa of a message typed 0x78..0x7f; returns 1 or 0. */
     readMsg78to7fDword(outValue: any): any {
@@ -1072,7 +1068,7 @@ export class CBuffer256 extends CRefItem {
       return 1;                                                   // 0x43fe7b: mov eax, 0x1; 0x43fe82: ret 0x4
     }
 
-    // Port of sub_43fe85 — PseudoC-result/sub_43fe85.c; ghidra fcn.0043fe85.c; disasm 0x43fe85
+    // Original: sub_43fe85 at 0x43fe85
     // thiscall (ecx = this, s0, s1 = int32* out), ret 0x8 (0x43fea4/0x43fec8).
     /** Reads a type-0x7c message's two dwords; returns 1 or 0. */
     readMsg7c(outValue0: any, outValue1: any): any {
@@ -1084,7 +1080,7 @@ export class CBuffer256 extends CRefItem {
       return 1;                                                   // 0x43fec1: mov eax, 0x1; 0x43fec8: ret 0x8
     }
 
-    // Port of sub_43fed0 — PseudoC-result/sub_43fed0.c; ghidra fcn.0043fed0.c; disasm 0x43fed0
+    // Original: sub_43fed0 at 0x43fed0
     // thiscall (ecx = this, s0, s1 = int16* out), ret 0x8 (0x43feef/0x43ff15).
     /** Reads a type-0x65 message's two words; returns 1 or 0. */
     readMsg65Words(outWord0: any, outWord1: any): any {
@@ -1096,7 +1092,7 @@ export class CBuffer256 extends CRefItem {
       return 1;                                                   // 0x43ff0e: mov eax, 0x1; 0x43ff15: ret 0x8
     }
 
-    // Port of sub_43ff18 — PseudoC-result/sub_43ff18.c; ghidra fcn.0043ff18.c; disasm 0x43ff18
+    // Original: sub_43ff18 at 0x43ff18
     // thiscall (ecx = this, s0 = int16* out), ret 0x4 (0x43ff39/0x43ff51).
     /** Reads the word of a type-0x100 message; returns 1 or 0. */
     readMsg100Word(outWord: any): any {
@@ -1107,7 +1103,7 @@ export class CBuffer256 extends CRefItem {
       return 1;                                                   // 0x43ff4a: mov eax, 0x1; 0x43ff51: ret 0x4
     }
 
-    // Port of sub_43ff54 — PseudoC-result/sub_43ff54.c; ghidra fcn.0043ff54.c; disasm 0x43ff54
+    // Original: sub_43ff54 at 0x43ff54
     // __thiscall (ecx = this, @0x43ff58), 1 stack slot (ret 4): s0 = int32 out-param.
     // If length >= 4 and the message type (sub_41f040) is in 0x3c..0x40, stores ntohl(dword +0xa) to *s0 and returns 1;
     // otherwise returns 0.
@@ -1131,7 +1127,7 @@ export class CBuffer256 extends CRefItem {
       return 1;                                           // 0x43ff8f: mov eax, 1; ret 4
     }
 
-    // Port of sub_43ffa0 — PseudoC-result/sub_43ffa0.c; ghidra fcn.0043ffa0.c; disasm 0x43ffa0
+    // Original: sub_43ffa0 at 0x43ffa0
     // __thiscall (ecx = this, @0x43ffa4), 2 stack slots (ret 8): s0, s1 = int32 out-params.
     // If length >= 0xa and the message type (sub_41f040) is 0x29, stores ntohl(dword +0xa) to *s0 and
     // ntohl(dword +0xe) to *s1 and returns 1; otherwise returns 0.
@@ -1154,7 +1150,7 @@ export class CBuffer256 extends CRefItem {
       return 1;                                           // 0x43ffdc: mov eax, 1; ret 8
     }
 
-    // Port of sub_43ffe6 — PseudoC-result/sub_43ffe6.c; ghidra fcn.0043ffe6.c; disasm 0x43ffe6
+    // Original: sub_43ffe6 at 0x43ffe6
     // __thiscall (ecx = this, spilled to [ebp-4] @0x43ffea), 1 stack slot (ret 4): s0 = host-order int32.
     // Stores htonl(s0) as the dword at +0xa of the payload.
     /** Overwrites the payload dword at +0xa with htonl(value). */
@@ -1166,14 +1162,14 @@ export class CBuffer256 extends CRefItem {
       return;                                             // eax not set: original returns caller's stale eax
     }
 
-    // Port of sub_4421d0 — PseudoC-result/sub_4421d0.c; ghidra fcn.004421d0.c; disasm 0x4421d0
+    // Original: sub_4421d0 at 0x4421d0
     // __thiscall (ecx = this, spilled to [ebp-4] @0x4421d4), no stack slots (plain ret). Returns the length +0x108.
     /** Returns the payload length at +0x108. */
     getPayloadLength(): any {
       return this.payloadLength;                           // 0x4421d7..0x4421da: mov eax, [ebp-4]; mov eax, [eax+0x108]
     }
 
-    // Port of sub_4421f0 — PseudoC-result/sub_4421f0.c; ghidra fcn.004421f0.c; disasm 0x4421f0
+    // Original: sub_4421f0 at 0x4421f0
     // __thiscall (ecx = this, spilled to [ebp-4] @0x4421f4), no stack slots (plain ret). Returns this+0x8, the start
     // of the payload byte buffer (§12b: a pointer to the start of a byte buffer is the Uint8Array itself).
     /** Returns the payload byte buffer (+0x8). */

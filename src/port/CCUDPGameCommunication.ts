@@ -6,15 +6,14 @@
 //    #23 socket (0x472c5c), #57 gethostname (0x472c62), #52 gethostbyname (0x472c68), #9 htons (0x472c6e),
 //    #2 bind (0x472c74), #3 closesocket (0x472c80), #15 ntohs (0x472c98).
 //    KERNEL32: 0x401ec8 CreateMutexA, 0x401ecc CloseHandle, 0x401ed0 ReleaseMutex, 0x401ed4 WaitForSingleObject.
-//  - Embedded / local SOCKADDR_IN are struct objects (decision X4): +0x0 family, +0x2 port, +0x4 addr, +0x8 zero[8].
+//  - Embedded / local SOCKADDR_IN are struct objects: +0x0 family, +0x2 port, +0x4 addr, +0x8 zero[8].
 //    A SOCKADDR_IN passed by value (4 dword stack slots) is passed as pack16(family, port), addr, and the two
 //    sin_zero dwords (rd32), as in free_457d79.js sub_45a710.
 //  - HOSTENT results: as in free_433b20.js / CCListCommunication_part2.js, field_0xa = h_length (int16),
-//    field_0xc = h_addr_list (Array of buffers). WSADATA has no W32_ layout: raw buffer (§12c).
-//  - Out-params (`CPacket**`, byte/word locals passed by address) are refs from mem.js (§4).
+//    field_0xc = h_addr_list (Array of buffers). WSADATA has no W32_ layout: raw buffer.
+//  - Out-params (`CPacket**`, byte/word locals passed by address) are refs from mem.js.
 //  - `push dword [byte field]` arguments whose callee reads only the low byte/word are passed as the narrow value
-//    (decision X1).
-// Faithful port; see docs/specs/structs/_conventions.md.
+//.
 //
 // CCUDPGameCommunication (part 2) — vtable 0x48dee4, size 0x2c8, base CGameCommunication (Network.md
 // "CCUDPGameCommunication"; _layouts.json "CCUDPGameCommunication"). Methods 0x459340..0x459fc8: broadcast to every
@@ -28,11 +27,9 @@
 // import name (crt-library.md import table), as CCListCommunication_part3.js does.
 // Win32 imports through the IAT (crt-library.md import table): 0x401ed4 WaitForSingleObject, 0x401ed8 GetLastError,
 // 0x401f14 Sleep.
-// Faithful port; see docs/specs/structs/_conventions.md.
 //
 // CCUDPGameCommunication (part 3) — vtable 0x48dee4, size 0x2c8, base CGameCommunication (Network.md
 // "CCUDPGameCommunication"; _layouts.json "CCUDPGameCommunication"). Deleting destructor (vt+0x00).
-// Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
@@ -47,7 +44,7 @@ import { appendErrorLog } from "./free_433b20.js";
 import { isImmediatePacketType, isTurnEndPacket, parseDropNoticePacket, parsePacketPlayerId, parseTurnEndSequence, syncPlayerSlotsFromTable, unwrapRelayedPacket } from "./free_457d79.js";
 // </imports>
 
-// Port of sub_4584a0 — PseudoC-result/sub_4584a0.c; ghidra fcn.004584a0.c; disasm 0x4584a0
+// Original: sub_4584a0 at 0x4584a0
 // Receive-thread procedure (start address pushed by sub_4586a8 @0x45884b for _beginthread, s0 = the
 // CCUDPGameCommunication). Runs this->vt[0x18] (sub_4595d0, the receive loop) and ends the thread (_endthread,
 // noreturn).
@@ -62,18 +59,18 @@ export function runUdpCommReceiveThread(comm: any) {
 
 // vtable 0x48dee4
 export class CCUDPGameCommunication extends CGameCommunication {
-    // Port of sub_4584b2 — PseudoC-result/sub_4584b2.c; ghidra fcn.004584b2.c; disasm 0x4584b2
+    // Original: sub_4584b2 at 0x4584b2
     // vt+0x0c. __thiscall (ecx = this, spilled to [ebp-0x2b0] @0x4584be), plain ret. Start as client-side endpoint:
     // WSAStartup(1.1), creates the UDP socket (+0x4), stores the local host address into the SOCKADDR_IN +0x2ac,
     // binds the socket to the first free local port in [0x2a08, 0x2a09) and stores that port in +0x2ae.
     // Returns 0 on success (or when the socket already exists), 1/2/3 at the failure points.
     openSocket(): any {
-      // [ebp-0x2ac..ebp-0x11d]: WSADATA (0x190 bytes). No W32_WSADATA layout exists (spec gap): raw buffer (§12c).
+      // [ebp-0x2ac..ebp-0x11d]: WSADATA (0x190 bytes). No W32_WSADATA layout exists (spec gap): raw buffer.
       const var_2ac = new Uint8Array(0x190);
-      const var_118 = new Uint8Array(0x100);              // [ebp-0x118..ebp-0x19]: host name buffer (§12c)
+      const var_118 = new Uint8Array(0x100);              // [ebp-0x118..ebp-0x19]: host name buffer
       let var_11c: any = 0;                                    // [ebp-0x11c]: HOSTENT* (gethostbyname result)
-      const var_18 = new Uint8Array(4);                   // [ebp-0x18..ebp-0x15]: 4-byte local, written once, never read (§12c)
-      const var_14 = zeroInit({}, 'SOCKADDR_IN');         // [ebp-0x14..ebp-0x5]: bind address SOCKADDR_IN (decision X4)
+      const var_18 = new Uint8Array(4);                   // [ebp-0x18..ebp-0x15]: 4-byte local, written once, never read
+      const var_14 = zeroInit({}, 'SOCKADDR_IN');         // [ebp-0x14..ebp-0x5]: bind address SOCKADDR_IN
       // 0x4584c4..0x4584ce: mov eax, [ebp-0x2b0]; cmp dword [eax+0x4], -1; je 0x4584d9
       if ((this.socket | 0) !== -1) {
         return 0;                                         // 0x4584d0: xor eax, eax; 0x4584d8: ret
@@ -113,11 +110,11 @@ export class CCUDPGameCommunication extends CGameCommunication {
         // 0x458577..0x458588: movsx ebx, word [eax+0xa] (h_length); push ebx; mov ebx, [eax+0xc]; push dword [ebx]
         // (h_addr_list[0]); add edx, 0x2b0; push edx; call 0x469380 (memmove)
         // The h_length host bytes are deserialized into sin_addr (and on into sin_zero when h_length > 4) by the
-        // sub_469380 struct<->bytes rule (_conventions.md §12b).
+        // sub_469380 struct<->bytes rule.
         memmove(fieldPtr(this.localAddress, 0x4), eax.field_0xc[0], i16(eax.field_0xa));
         var_14.field_0x0 = 2;                             // 0x45858d: mov word [ebp-0x14], 0x2 (sin_family)
         var_14.field_0x4 = 0;                             // 0x458593: mov dword [ebp-0x10], 0x0 (sin_addr)
-        // UNVERIFIED: sin_zero [ebp-0xc..ebp-0x5] is never written (stack garbage); it stays 0 from zeroInit (§12d).
+        // UNVERIFIED: sin_zero [ebp-0xc..ebp-0x5] is never written (stack garbage); it stays 0 from zeroInit.
         // 0x45859a..0x4585ab: push 4; mov ecx, [ebp-0x11c]; mov ecx, [ecx+0xc]; push dword [ecx] (h_addr_list[0]);
         // lea ecx, [ebp-0x18]; push ecx; call 0x469380 (memmove)
         memmove(var_18, var_11c.field_0xc[0], 4);
@@ -139,7 +136,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
         } while ((esi & 0xffff) < 0x2a09);                // 0x4585f0..0x4585f5: cmp si, 0x2a09; jb 0x4585c6 (unsigned)
         if ((edi & 0xffff) !== 0) {                       // 0x4585f7..0x4585fa: test di, di; je 0x45866d
           // 0x4585fc..0x4585ff: push dword [ebp-0x12]; call 0x472c98 (ntohs). The dword is sin_port plus the low word
-          // of sin_addr; ntohs reads only the low word, so the port word is passed (decision X1).
+          // of sin_addr; ntohs reads only the low word, so the port word is passed.
           eax = Ordinal_WSOCK32_15(var_14.field_0x2);
           if ((eax & 0xffff) > 0x2a08) {                  // 0x458604..0x458608: cmp ax, 0x2a08; jbe 0x458625 (unsigned)
             // 0x45860a..0x458612: push dword [ebp-0x12]; call 0x472c98 (ntohs); and eax, 0xffff
@@ -158,7 +155,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
       return 3;                                           // 0x458680: mov eax, 0x3; 0x45868b: ret
     }
 
-    // Port of sub_458690 — PseudoC-result/sub_458690.c; ghidra fcn.00458690.c; disasm 0x458690
+    // Original: sub_458690 at 0x458690
     // vt+0x10. __thiscall (ecx = this), plain ret. Returns 1 if the mutex handle +0x10c is nonzero, else 0.
     isOpen(): any {
       // 0x45869a..0x4586a3: cmp dword [eax+0x10c], 0x1; sbb eax, eax; inc eax → 0 if +0x10c == 0, else 1
@@ -167,18 +164,18 @@ export class CCUDPGameCommunication extends CGameCommunication {
       return eax;                                         // 0x4586a4..0x4586a7: ret
     }
 
-    // Port of sub_4586a8 — PseudoC-result/sub_4586a8.c; ghidra fcn.004586a8.c; disasm 0x4586a8
+    // Original: sub_4586a8 at 0x4586a8
     // vt+0x14. __thiscall (ecx = this, @0x4586b2), 2 stack slots (ret 8): s0 = host name (char*, NULL = host the game),
     // s1 = port. Copies the host name into +0x8, stores the port in +0x108, builds the server SOCKADDR_IN (local host
     // address when s0 is NULL, else inet_addr(+0x8)), creates the player slot for the server (CNetPlayerSlot, id 1)
     // in list +0x188 and queues its first packet, makes the socket non-blocking (sub_433af0) and starts the receive
     // thread sub_4584a0. Returns 0 on success, 1..6 at the failure points.
     start(hostName: any, port: any): any {
-      const var_120 = zeroInit({}, 'SOCKADDR_IN');        // [ebp-0x120..ebp-0x111]: server SOCKADDR_IN (decision X4)
-      const var_110 = new Uint8Array(0x100);              // [ebp-0x110..ebp-0x11]: host name buffer (§12c)
+      const var_120 = zeroInit({}, 'SOCKADDR_IN');        // [ebp-0x120..ebp-0x111]: server SOCKADDR_IN
+      const var_110 = new Uint8Array(0x100);              // [ebp-0x110..ebp-0x11]: host name buffer
       if (hostName !== 0) {                                     // 0x4586b4..0x4586b8: cmp dword [ebp+0x8], 0x0; je 0x4586c9
         // 0x4586ba..0x4586c6: push [ebp+0x8]; lea eax, [ebx+0x8]; push eax; call sub_469210 (strcpy); add esp, 8
-        // UNVERIFIED: original can overflow field_0x8 (char[0x100]) here (decision X8).
+        // UNVERIFIED: original can overflow field_0x8 (char[0x100]) here.
         strcpy(this.hostName, hostName);
       }
       this.port = port | 0;                           // 0x4586c9..0x4586cc: mov eax, [ebp+0xc]; mov [ebx+0x108], eax
@@ -204,7 +201,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
         // 0x458892..0x4588a8: movsx ecx, word [eax+0xa] (h_length); push ecx; mov eax, [eax+0xc]; push dword [eax]
         // (h_addr_list[0]); lea eax, [ebp-0x11c]; push eax; call 0x469380 (memmove); add esp, 0xc
         // The h_length host bytes are deserialized into sin_addr (and on into sin_zero when h_length > 4) by the
-        // sub_469380 struct<->bytes rule (_conventions.md §12b).
+        // sub_469380 struct<->bytes rule.
         memmove(fieldPtr(var_120, 0x4), eax.field_0xc[0], i16(eax.field_0xa));
         // 0x4588ab: jmp 0x458719
       } else {
@@ -265,7 +262,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
       return 0;                                           // 0x458863: xor eax, eax; 0x458869: ret 0x8
     }
 
-    // Port of sub_458900 — PseudoC-result/sub_458900.c; ghidra fcn.00458900.c; disasm 0x458900
+    // Original: sub_458900 at 0x458900
     // vt+0x1c. __thiscall (ecx = this, @0x458907), 1 stack slot (ret 4): s0 = CPacket** out-param (ref). Under the
     // mutex, takes the first item of list +0x168, copies its payload into a new CPacket (*s0) and deletes the item.
     // Returns 1 when a packet was produced, else 0.
@@ -295,7 +292,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
       return 1;                                           // 0x458980: mov eax, 0x1; 0x45898b: ret 0x4
     }
 
-    // Port of sub_4589b0 — PseudoC-result/sub_4589b0.c; ghidra fcn.004589b0.c; disasm 0x4589b0
+    // Original: sub_4589b0 at 0x4589b0
     // vt+0x20. __thiscall (ecx = this, @0x4589b7), 1 stack slot (ret 4): s0 = CPacket** out-param (ref). Same as
     // sub_458900 for list +0x178.
     receiveMessagePacket(outPacket: any): any {
@@ -326,7 +323,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
       return 1;                                           // 0x458a2e: mov eax, 0x1; 0x458a39: ret 0x4
     }
 
-    // Port of sub_458b83 — PseudoC-result/sub_458b83.c; ghidra fcn.00458b83.c; disasm 0x458b83
+    // Original: sub_458b83 at 0x458b83
     // vt+0x3c. __thiscall (ecx = this, @0x458b8c), 1 stack slot (ret 4): s0 read as int16 (movsx word). Spins until
     // the mutex is taken, then for every player slot of list +0x188 whose id (slot vt+0x44, byte) equals s0 calls
     // slot vt+0x54(0); unlocks. Returns the sub_458b36 (ReleaseMutex) result.
@@ -354,7 +351,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
       return eax;                                         // 0x458bb6..0x458bbc: ret 0x4
     }
 
-    // Port of sub_458bf2 — PseudoC-result/sub_458bf2.c; ghidra fcn.00458bf2.c; disasm 0x458bf2
+    // Original: sub_458bf2 at 0x458bf2
     // vt+0x4c. __thiscall (ecx = this, spilled to [ebp-0x10] @0x458bfb), 1 stack slot (ret 4): s0 = SOCKADDR_IN*.
     // Returns the player slot of list +0x188 whose address (slot vt+0x3c = &slot+0x78) has the same sin_addr and
     // sin_port as s0, else 0.
@@ -380,7 +377,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
       return 0;                                           // 0x458c69: jmp 0x458c1a; 0x458c1a: xor eax, eax; ret 0x4
     }
 
-    // Port of sub_458c70 — PseudoC-result/sub_458c70.c; ghidra fcn.00458c70.c; disasm 0x458c70
+    // Original: sub_458c70 at 0x458c70
     // vt+0x50. __thiscall (ecx = this, spilled to [ebp-0x8] @0x458c78), 1 stack slot (ret 4): s0 read as a byte
     // (`cmp al, byte [ebp+8]`). Returns the player slot of list +0x188 whose id (slot vt+0x44) equals s0, else 0.
     /** Return player slot with the given id byte, else 0. */
@@ -401,14 +398,14 @@ export class CCUDPGameCommunication extends CGameCommunication {
       return 0;                                           // 0x458cc6: jmp 0x458c94; 0x458c94: xor eax, eax; ret 0x4
     }
 
-    // Port of sub_458cc8 — PseudoC-result/sub_458cc8.c; ghidra fcn.00458cc8.c; disasm 0x458cc8
+    // Original: sub_458cc8 at 0x458cc8
     // vt+0x54. __thiscall (ecx = this), plain ret. Returns &this+0x188 (the player-slot CList).
     /** Return the embedded player-slot CList (+0x188). */
     getSlotList(): any {
       return this.playerSlots;                           // 0x458ccf..0x458cda: mov eax, [ebp-0x4]; add eax, 0x188; ret
     }
 
-    // Port of sub_4595d0 — PseudoC-result/sub_4595d0.c; ghidra fcn.004595d0.c; disasm 0x4595d0
+    // Original: sub_4595d0 at 0x4595d0
     // vt+0x18. __thiscall (ecx = this, @0x4595d9), plain ret. The receive/ack thread loop (thread proc sub_4584a0 calls
     // it). Sets +0x1a0 = 1 and loops while +0x1a0 != 0: under the mutex (sub_458b50 / sub_458b36) it sends the periodic
     // ping (every 1000 ms when +0x2c0 and more than one slot), dispatches received datagrams (sub_458a60), drains every
@@ -427,8 +424,8 @@ export class CCUDPGameCommunication extends CGameCommunication {
       // as the scalar field, so the port reads/writes the field directly.
       const var_68 = localRef(0);                         // [ebp-0x68]: out-param of sub_458a60 and packet temp
       let var_64: any = 0;                                     // [ebp-0x64]: ping packet
-      const var_60 = zeroInit({}, 'SOCKADDR_IN');         // [ebp-0x60..ebp-0x51]: SOCKADDR_IN local (decision X4)
-      const var_50 = zeroInit({}, 'SOCKADDR_IN');         // [ebp-0x50..ebp-0x41]: SOCKADDR_IN local (decision X4)
+      const var_60 = zeroInit({}, 'SOCKADDR_IN');         // [ebp-0x60..ebp-0x51]: SOCKADDR_IN local
+      const var_50 = zeroInit({}, 'SOCKADDR_IN');         // [ebp-0x50..ebp-0x41]: SOCKADDR_IN local
       let var_40: any = 0;                                     // [ebp-0x40]: int16 count (always set @0x459aa0 before use)
       let var_24: any = 0;                                     // [ebp-0x24]
       let ebx: any = 0;
@@ -578,7 +575,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
                 var_68.set(esi);                          // 0x459867: mov [ebp-0x68], esi
                 eax = ebx.getAckSequence();              // 0x45986a..0x45986e: mov ecx, ebx; call [vt+0x48] (sub_45b4c0)
                 // 0x459871..0x45987c: push eax; mov ecx, [ebp-0x30]; push dword [ecx]; push 0; mov ecx, [ebp-0x68];
-                // call sub_45a8e4. The dword push of +0x2a8 is a char argument (callee reads the low byte; decision X1).
+                // call sub_45a8e4. The dword push of +0x2a8 is a char argument (callee reads the low byte).
                 var_68.get().setHeader(0, this.localPlayerId, eax);
                 // 0x459881..0x45988d: mov ecx, ebx; call [vt+0x44] (sub_45b250); mov ecx, [ebp-0x30]; cmp al, byte [ecx]; je 0x459894
                 if ((ebx.getPlayerId() & 0xff) !== u8(this.localPlayerId)) {
@@ -610,7 +607,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
                 const lim = (ebx.getLastReceiveTime() + 0xea60) | 0;
                 if ((t | 0) > lim) {
                   // 0x459a79..0x459a82: mov ecx, [ebp-0x1c]; push dword [ecx]; mov ecx, ebx; call [vt+0x68] (sub_45b5a0).
-                  // The dword push of +0x2a9 also covers +0x2aa..+0x2ac; the callee reads the low byte (decision X1).
+                  // The dword push of +0x2a9 also covers +0x2aa..+0x2ac; the callee reads the low byte.
                   ebx.setDropTurn(this.turnSequence);
                   // 0x459a85..0x459a8d: push 0; push ebx; mov ecx, [ebp-0x6c]; call [vt+0x48] (sub_459bb0)
                   this.dropPlayer(ebx, 0);
@@ -652,7 +649,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
       return fieldPtr(this, 0x1a0);                     // eax = &this->field_0x1a0; 0x459b0e..0x459b14: ret
     }
 
-    // Port of sub_459bb0 — PseudoC-result/sub_459bb0.c; ghidra fcn.00459bb0.c; disasm 0x459bb0
+    // Original: sub_459bb0 at 0x459bb0
     // vt+0x48. __thiscall (ecx = this, @0x459bb6), 2 stack slots (ret 8): s0 = CNetPlayerSlot, s1 = value for the
     // slot's vt+0x84. Marks the slot (vt+0x5c(0), vt+0x84(s1)); if this player's own slot (vt+0x50 sub_458c70 with id
     // +0x2a8) is ready (vt+0x58), broadcasts a CPacketAck built by sub_45a1d0(slot id, +0x2a9, s1). Then deletes every
@@ -663,7 +660,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
       slot.setConnected(0);                           // 0x459bbb..0x459bc1: push 0; mov ecx, esi; call [vt+0x5c] (sub_45b540)
       slot.setDropReason(reason);                          // 0x459bc4..0x459bcb: push dword [ebp+0xc]; mov ecx, esi; call [vt+0x84] (sub_45b660)
       // 0x459bd1..0x459bdb: push dword [ebx+0x2a8]; mov ecx, ebx; call [vt+0x50] (sub_458c70). The dword push of +0x2a8
-      // is a char argument (decision X1).
+      // is a char argument.
       let edi: any = ebx.findSlotById(ebx.field_0x2a8);   // 0x459bde: mov edi, eax
       // 0x459be0..0x459be2: test edi, edi; je 0x459c2c
       // 0x459be4..0x459bee: mov ecx, edi; call [vt+0x58] (sub_45b520); test ax, ax; je 0x459c2c
@@ -671,7 +668,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
         edi = new CPacketAck().initPacketAck();                          // 0x459bf0..0x459bfd: push 0x134; call operator new; mov edi, eax
         // 0x459c0c..0x459c0f: push dword [ebp+0xc]; push dword [ebx+0x2a9] — left on the stack across the vt+0x44 call
         // (sub_45b250 takes no stack slot) and consumed by sub_45a1d0 as s1/s2 (§7a stack sharing). The dword push of
-        // +0x2a9 also covers +0x2aa..+0x2ac; sub_45a1d0 reads its low byte (movsx byte [ebp+0xc] @0x45a1ec; decision X1).
+        // +0x2a9 also covers +0x2aa..+0x2ac; sub_45a1d0 reads its low byte (movsx byte [ebp+0xc] @0x45a1ec).
         const eax = slot.getPlayerId();                // 0x459c15..0x459c19: mov ecx, esi; call [vt+0x44] (sub_45b250)
         edi.buildPlayerDroppedNotice(eax, ebx.field_0x2a9, reason);        // 0x459c1c..0x459c1f: push eax; mov ecx, edi; call sub_45a1d0
         ebx.broadcastPacket(edi);                             // 0x459c24..0x459c27: push edi; mov ecx, ebx; call sub_459340
@@ -688,7 +685,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
       return eax;                                         // 0x459c52..0x459c56: ret 0x8
     }
 
-    // Port of sub_459dc0 — PseudoC-result/sub_459dc0.c; ghidra fcn.00459dc0.c; disasm 0x459dc0
+    // Original: sub_459dc0 at 0x459dc0
     // vt+0x24 (Stop). __thiscall (ecx = this, @0x459dc4), plain ret. If the thread loop runs (+0x1a0), clears the flag
     // and waits 5000 ms for the thread handle +0x110; on WAIT_FAILED logs "CCUDPGameCommunication::Stop wait failed"
     // (0x48de08) with GetLastError via sub_437280.
@@ -702,10 +699,10 @@ export class CCUDPGameCommunication extends CGameCommunication {
           appendErrorLog(0x48de08, GetLastError());
         }
       }
-      return;                                             // eax not set: original returns caller's stale eax (_abi.json "none")
+      return;                                             // eax not set: original returns caller's stale eax
     }
 
-    // Port of sub_459e06 — PseudoC-result/sub_459e06.c; ghidra fcn.00459e06.c; disasm 0x459e06
+    // Original: sub_459e06 at 0x459e06
     // vt+0x28 (send). __thiscall (ecx = this, @0x459e0b), 1 stack slot (ret 4): s0 = packet. Under the mutex, wraps s0
     // in a new CPacketAck (sub_45a9d0) and broadcasts it (sub_459340). Returns 1, or 0 if the lock failed.
     sendPacket(packet: any): any {
@@ -720,7 +717,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
       return 1;                                           // 0x459e4d: mov eax, 0x1; 0x459e55: ret 0x4
     }
 
-    // Port of sub_459e60 — PseudoC-result/sub_459e60.c; ghidra fcn.00459e60.c; disasm 0x459e60
+    // Original: sub_459e60 at 0x459e60
     // vt+0x2c. __thiscall (ecx = this, @0x459e64), 2 stack slots (ret 8): s0 = index (low word, signed), s1 = value.
     // Stores s1 into the int32[3] array +0x118 when index < 3 (signed 16-bit compare). _abi.json returns "ax-only".
     setRetryTimeout(index: any, ms: any): any {
@@ -737,7 +734,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
       return ax & 0xffff;                                 // ax = low word of s0; 0x459e81..0x459e84: ret 0x8
     }
 
-    // Port of sub_459e87 — PseudoC-result/sub_459e87.c; ghidra fcn.00459e87.c; disasm 0x459e87
+    // Original: sub_459e87 at 0x459e87
     // vt+0x58. __thiscall (ecx = this, @0x459e8b), 1 stack slot (ret 4): s0 = index (low word, signed). Returns
     // element [index] of the int32[3] array +0x118 when index < 2 (signed 16-bit compare), else element [2] (+0x120).
     /** Return resend timeout for retry index, clamped to entry 2. */
@@ -752,7 +749,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
       return this.retryTimeouts[2];                        // 0x459eab..0x459eae: mov eax, [eax+0x120]; 0x459eb7: ret 0x4
     }
 
-    // Port of sub_459ec0 — PseudoC-result/sub_459ec0.c; ghidra fcn.00459ec0.c; disasm 0x459ec0
+    // Original: sub_459ec0 at 0x459ec0
     // vt+0x60. __thiscall (ecx = this, @0x459ec4), plain ret. Resets the statistics: +0x128 = GetTickCount, +0x12c..+0x144,
     // +0x14c, +0x154 = 0; state +0x150 1 → 2. Returns eax = 0.
     /** Reset traffic statistics and start time; state 1 becomes 2. */
@@ -774,28 +771,28 @@ export class CCUDPGameCommunication extends CGameCommunication {
       return eax;                                         // 0x459f1c..0x459f1e: ret
     }
 
-    // Port of sub_459f20 — PseudoC-result/sub_459f20.c; ghidra fcn.00459f20.c; disasm 0x459f20
+    // Original: sub_459f20 at 0x459f20
     // vt+0x30. __thiscall (ecx = this, @0x459f24), 1 stack slot (ret 4): s0 → +0x114. eax at return = s0.
     setKeepAliveInterval(ms: any): any {
       this.keepAliveInterval = ms | 0;                         // 0x459f27..0x459f2d: mov eax, [ebp+0x8]; mov ecx, [ebp-0x4]; mov [ecx+0x114], eax
       return ms;                                          // 0x459f33..0x459f36: ret 0x4
     }
 
-    // Port of sub_459f40 — PseudoC-result/sub_459f40.c; ghidra fcn.00459f40.c; disasm 0x459f40
+    // Original: sub_459f40 at 0x459f40
     // vt+0x38. __thiscall (ecx = this, @0x459f44), 1 stack slot (ret 4): s0 → +0x124. eax at return = s0.
     setSendWindow(count: any): any {
       this.sendWindow = count | 0;                         // 0x459f47..0x459f4d: mov eax, [ebp+0x8]; mov ecx, [ebp-0x4]; mov [ecx+0x124], eax
       return count;                                          // 0x459f53..0x459f56: ret 0x4
     }
 
-    // Port of sub_459f60 — PseudoC-result/sub_459f60.c; ghidra fcn.00459f60.c; disasm 0x459f60
+    // Original: sub_459f60 at 0x459f60
     // vt+0x5c. __thiscall (ecx = this, @0x459f64), plain ret. Returns +0x124.
     /** Return max unacknowledged packets in flight (+0x124). */
     getSendWindow(): any {
       return this.sendWindow;                           // 0x459f67..0x459f6a: mov eax, [ebp-0x4]; mov eax, [eax+0x124]
     }
 
-    // Port of sub_459f74 — PseudoC-result/sub_459f74.c; ghidra fcn.00459f74.c; disasm 0x459f74
+    // Original: sub_459f74 at 0x459f74
     // vt+0x04. __thiscall (ecx = this, @0x459f79), plain ret. Returns the max-player word +0x2bc read under the mutex
     // (zero-extended into esi = 2's upper half), or 2 if the lock failed.
     getMaxPlayers(): any {
@@ -808,7 +805,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
       return esi;                                         // 0x459f99: mov eax, esi; 0x459f9e: ret
     }
 
-    // Port of sub_459fa0 — PseudoC-result/sub_459fa0.c; ghidra fcn.00459fa0.c; disasm 0x459fa0
+    // Original: sub_459fa0 at 0x459fa0
     // vt+0x34. __thiscall (ecx = this, @0x459fa4), 1 stack slot (ret 4): s0 = max players (low word) → word +0x2bc,
     // stored under the mutex. Returns eax: 0 if the lock failed, else sub_458b36's result.
     setMaxPlayers(count: any): any {
@@ -820,7 +817,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
       return eax;                                         // 0x459fc3..0x459fc5: ret 0x4
     }
 
-    // Port of sub_459fc8 — PseudoC-result/sub_459fc8.c; ghidra fcn.00459fc8.c; disasm 0x459fc8
+    // Original: sub_459fc8 at 0x459fc8
     // vt+0x08. __thiscall (ecx = this, @0x459fcd), 1 stack slot (ret 4): s0 = player id. Looks up the slot through
     // vt+0x50 (sub_458c70); returns 0 if none, else the slot's vt+0xac (sub_45b275, average round-trip).
     getPlayerPing(playerId: any): any {
@@ -832,7 +829,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
       return ebx.getAverageRoundTrip();                       // 0x459fea..0x459fee: mov ecx, ebx; call [eax+0xac]; 0x459ff8: ret 0x4
     }
 
-    // Port of sub_45b3a0 — PseudoC-result/sub_45b3a0.c; ghidra fcn.0045b3a0.c; disasm 0x45b3a0
+    // Original: sub_45b3a0 at 0x45b3a0
     // vt+0x00 (deleting dtor). __thiscall (ecx = this, @0x45b3a4), 1 stack slot (ret 4): s0 = flags (bit 0 = free).
     // Runs the dtor sub_458364 and, if (s0 & 1), operator delete. Returns this.
     destroy(flags: any): any {
@@ -843,7 +840,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
       return this;                                         // 0x45b3c0: mov eax, ebx; 0x45b3c4: ret 0x4
     }
 
-    // Port of sub_458a60 — PseudoC-result/sub_458a60.c; ghidra fcn.00458a60.c; disasm 0x458a60
+    // Original: sub_458a60 at 0x458a60
     // __thiscall (ecx = this, @0x458a6c), 1 stack slot (ret 4): s0 = CPacketAck** out-param (ref). Callers:
     // sub_4595d0 (2 sites). recvfrom() one datagram (up to 0x10a bytes) into a new CPacketAck (*s0) tagged with the
     // sender address; header = dword [0..3], byte [4], dword [5..8] (sub_45a8e4), payload from byte 9. Datagrams
@@ -852,8 +849,8 @@ export class CCUDPGameCommunication extends CGameCommunication {
     /** recvfrom one datagram into a new CPacketAck (*outPacket), updating receive stats; returns 1/0. */
     receiveDatagram(outPacket: any): any {
       const var_8 = localRef(0x10);                       // 0x458a6e: mov dword [ebp-0x8], 0x10 (fromlen)
-      const var_18 = zeroInit({}, 'SOCKADDR_IN');         // [ebp-0x18..ebp-0x9]: sender SOCKADDR_IN (decision X4)
-      const var_124 = new Uint8Array(0x10a);              // [ebp-0x124..ebp-0x1b]: receive buffer (§12c)
+      const var_18 = zeroInit({}, 'SOCKADDR_IN');         // [ebp-0x18..ebp-0x9]: sender SOCKADDR_IN
+      const var_124 = new Uint8Array(0x10a);              // [ebp-0x124..ebp-0x1b]: receive buffer
       // 0x458a75..0x458a8e: lea ecx, [ebp-0x8]; push ecx; lea ecx, [ebp-0x18]; push ecx; push 0; push 0x10a;
       // lea ecx, [ebp-0x124]; push ecx; push [ebx+0x4]; call 0x472c3e (recvfrom)
       let eax: any = Ordinal_WSOCK32_17(this.socket, var_124, 0x10a, 0, var_18, var_8);
@@ -872,7 +869,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
       const var_4 = dl;                                   // 0x458add: mov byte [ebp-0x4], dl
       // 0x458ae0..0x458aef: push dword [ebp-0x11f]; push edx; push dword [ebp-0x124]; mov ecx, edi; call sub_45a8e4.
       // s1 is edx with dl = byte [4]; its upper bytes are whatever sub_45a050 left in edx, and sub_45a8e4 reads only
-      // the low byte (0x45a8f2 `mov al, byte [ebp+0xc]`), so the byte is passed (decision X1).
+      // the low byte (0x45a8f2 `mov al, byte [ebp+0xc]`), so the byte is passed.
       edi.setHeader(rd32(var_124, 0), dl, rd32(var_124, 5));
       if (esi > 9) {                                      // 0x458af4..0x458af7: cmp esi, 0x9; jle 0x458b0e (signed)
         // 0x458af9..0x458b09: lea ecx, [esi-0x9]; push ecx; lea ecx, [ebp-0x11b]; push ecx; mov ecx, [ebp+0x8];
@@ -887,7 +884,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
       return 1;                                           // 0x458b28: mov eax, 0x1; 0x458b33: ret 0x4
     }
 
-    // Port of sub_458b36 — PseudoC-result/sub_458b36.c; ghidra fcn.00458b36.c; disasm 0x458b36
+    // Original: sub_458b36 at 0x458b36
     // __thiscall (ecx = this), plain ret. Unlock: ReleaseMutex(+0x10c); returns its result.
     /** Releases the comm mutex (+0x10c); returns ReleaseMutex's result. */
     unlock(): any {
@@ -896,7 +893,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
       return eax;                                         // 0x458b4c..0x458b4f: ret
     }
 
-    // Port of sub_458b50 — PseudoC-result/sub_458b50.c; ghidra fcn.00458b50.c; disasm 0x458b50
+    // Original: sub_458b50 at 0x458b50
     // __thiscall (ecx = this), plain ret. Lock: returns 1 if the mutex +0x10c exists and WaitForSingleObject(+0x10c,
     // 0x9c4 ms) returned WAIT_OBJECT_0 (0), else 0.
     /** Waits up to 2500 ms for the comm mutex (+0x10c); returns 1 if acquired, else 0. */
@@ -912,7 +909,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
       return 0;                                           // 0x458b7d: xor eax, eax; 0x458b82: ret
     }
 
-    // Port of sub_458ce0 — PseudoC-result/sub_458ce0.c; ghidra fcn.00458ce0.c; disasm 0x458ce0
+    // Original: sub_458ce0 at 0x458ce0
     // __thiscall (ecx = this, @0x458ce9), 1 stack slot (ret 4): s0 = received CPacketAck (deleted at the end).
     // Callers: sub_4595d0 @0x4599fc, @0x459b6b. Dispatches on the message type (sub_45a6b5) - 10 through jump table
     // 0x48ddf0 (6 entries: 0x458d08, 0x458e4f, 0x458ec8, 0x458edc, 0x458f34, 0x45906c):
@@ -929,7 +926,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
         switch (ro_u32(0x48ddf0 + ebx * 4)) {
           case 0x458d08: {
             // ---- message 10
-            const var_68 = zeroInit({}, 'SOCKADDR_IN');   // [ebp-0x68..ebp-0x59]: SOCKADDR_IN out-param (decision X4)
+            const var_68 = zeroInit({}, 'SOCKADDR_IN');   // [ebp-0x68..ebp-0x59]: SOCKADDR_IN out-param
             // 0x458d08..0x458d0f: lea eax, [ebp-0x68]; push eax; mov ecx, [ebp+0x8]; call sub_45a932 (returns s0)
             eax = packet.copyAddressTo(var_68);
             // 0x458d14..0x458d19: push eax; mov ecx, esi; mov eax, [esi]; call [eax+0x4c] (find slot by address)
@@ -956,7 +953,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
             // 0x458d3f..0x458d49: push 0xe0; call sub_46a378 (operator new); add esp, 4; mov edi, eax
             edi = new CNetPlayerSlot();
             const s5 = this.localPlayerId;
-            const var_58 = zeroInit({}, 'SOCKADDR_IN'); // [ebp-0x58..ebp-0x49]: SOCKADDR_IN out-param (decision X4)
+            const var_58 = zeroInit({}, 'SOCKADDR_IN'); // [ebp-0x58..ebp-0x49]: SOCKADDR_IN out-param
             // 0x458d58..0x458d64: lea ecx, [ebp-0x58]; push ecx; mov ecx, [ebp+0x8]; call sub_45a932; mov ebx, eax
             ebx = packet.copyAddressTo(var_58);
             // 0x458d66..0x458d79: push [ebx+0xc]; push [ebx+0x8]; push [ebx+0x4]; push [ebx]; push [esi+0x198];
@@ -998,17 +995,17 @@ export class CCUDPGameCommunication extends CGameCommunication {
             const var_c = this.playerSlots;                // 0x458e5d..0x458e63: lea ecx, [esi+0x188]; mov [ebp-0xc], ecx
             eax = var_c.navigate(4);                   // 0x458e5b, 0x458e66: push 4; call sub_41f3c2 (first slot)
             // 0x458e6b..0x458e72: push dword [ebp-0x3c]; mov ecx, eax; mov edx, [eax]; call [edx+0x40]. The callee reads
-            // only the low byte (sub_45b230 `mov al, byte [ebp+8]`); the byte is passed (decision X1). Called on the
+            // only the low byte (sub_45b230 `mov al, byte [ebp+8]`); the byte is passed. Called on the
             // first list item even when the list is empty (NULL), as in the original.
             eax.setSenderId(var_3c.get());
             // 0x458e75..0x458e7f: push 0xe0; call sub_46a378 (operator new); add esp, 4; mov edi, eax
             edi = new CNetPlayerSlot();
             const s5 = var_3c.get();
-            const var_38 = zeroInit({}, 'SOCKADDR_IN'); // [ebp-0x38..ebp-0x29]: SOCKADDR_IN out-param (decision X4)
+            const var_38 = zeroInit({}, 'SOCKADDR_IN'); // [ebp-0x38..ebp-0x29]: SOCKADDR_IN out-param
             // 0x458e8b..0x458e96: lea ecx, [ebp-0x38]; push ecx; mov ecx, esi; call sub_4593c1; mov ebx, eax
             ebx = this.copyLocalAddress(var_38);
             // 0x458e98..0x458ea8: push [ebx+0xc]; push [ebx+0x8]; push [ebx+0x4]; push [ebx]; push dword [ebp-0x3c];
-            // mov ecx, edi; call sub_45ab40 (ret 0x18). s0 = the id byte (decision X1); s1..s4 = SOCKADDR_IN by value.
+            // mov ecx, edi; call sub_45ab40 (ret 0x18). s0 = the id byte; s1..s4 = SOCKADDR_IN by value.
             edi = edi.initNetPlayerSlot(var_3c.get(), pack16(ebx.field_0x0, ebx.field_0x2), ebx.field_0x4 | 0,
               rd32(ebx.field_0x8, 0), rd32(ebx.field_0x8, 4), s5);
             eax = var_c.insertItem(8, edi);              // 0x458eaf..0x458eb5: push edi; push 8; mov ecx, [ebp-0xc]; call sub_41f3e0
@@ -1018,7 +1015,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
           case 0x458ec8:
             // ---- message 12
             // 0x458ec8..0x458ed2: push dword [esi+0x2a8]; push esi; mov ecx, [ebp+0x8]; call sub_45a710
-            // (s1 = the byte +0x2a8 pushed as a dword; decision X1)
+            // (s1 = the byte +0x2a8 pushed as a dword)
             eax = syncPlayerSlotsFromTable(packet, this, this.localPlayerId);
             break;                                        // 0x458ed7: jmp 0x4590ea
           case 0x458edc:
@@ -1046,14 +1043,14 @@ export class CCUDPGameCommunication extends CGameCommunication {
             // push ecx; mov ecx, [ebp+0x8]; call sub_45a230
             parseDropNoticePacket(packet, var_28, var_27, var_26);
             // 0x458f48..0x458f52: push dword [ebp-0x28]; mov ecx, esi; call [vt+0x50]; mov edi, eax. The dword is
-            // bytes [ebp-0x28..ebp-0x25]; sub_458c70 reads only the low byte (decision X1).
+            // bytes [ebp-0x28..ebp-0x25]; sub_458c70 reads only the low byte.
             edi = this.findSlotById(var_28.get());
             // 0x458f54..0x458f61: push dword [esi+0x2a8]; mov ecx, esi; call [vt+0x50]; mov ebx, eax (byte read, X1)
             ebx = this.findSlotById(this.localPlayerId);
             // 0x458f63..0x458f66: mov ecx, [ebp+0x8]; call sub_45a8a1 (al = byte +0x110 of s0)
             eax = packet.getPlayerId();
             // 0x458f6b..0x458f73: push eax; mov ecx, esi; call [vt+0x50]; mov [ebp-0x24], eax. sub_45a8a1 sets only al
-            // (0x45a8ab); sub_458c70 reads only the low byte, so the byte is passed (decision X1).
+            // (0x45a8ab); sub_458c70 reads only the low byte, so the byte is passed.
             const var_24 = this.findSlotById(eax & 0xff);
             eax = packet.getPlayerId();                         // 0x458f76..0x458f79: mov ecx, [ebp+0x8]; call sub_45a8a1
             if ((eax & 0xff) === (this.localPlayerId & 0xff)) break; // 0x458f7e..0x458f84: cmp al, byte [esi+0x2a8]; je 0x4590ea
@@ -1098,7 +1095,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
                 ebx = new CPacketAck().initPacketAck(); // 0x459026..0x45902d: mov ecx, ebx; call sub_45a000; mov ebx, eax
                 // 0x45902f..0x45903c: push [ebp-0x20]; push dword [ebp-0x28]; mov ecx, [ebp-0x14]; push dword [ecx];
                 // mov ecx, ebx; call sub_45a280. s0 = dword at +0x2a8, s1 = dword [ebp-0x28]; sub_45a280 reads only their
-                // low bytes (0x45a2a4 / 0x45a29e `mov cl, byte [ebp+8 / +0xc]`), so the bytes are passed (decision X1).
+                // low bytes (0x45a2a4 / 0x45a29e `mov cl, byte [ebp+8 / +0xc]`), so the bytes are passed.
                 ebx.buildRelayedPacket(this.localPlayerId, var_28.get(), var_20);
                 // 0x459041..0x459047: push ebx; mov ecx, [ebp-0x24]; mov edx, [ecx]; call [edx+0x8]
                 var_24.sendPacket(ebx);
@@ -1154,7 +1151,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
       return eax;                                         // 0x4590f9..0x4590ff: ret 0x4
     }
 
-    // Port of sub_459154 — PseudoC-result/sub_459154.c; ghidra fcn.00459154.c; disasm 0x459154
+    // Original: sub_459154 at 0x459154
     // __thiscall (ecx = this, spilled to [ebp-0x2c] @0x45915d), 1 stack slot (ret 4): s0 = outgoing CPacket.
     // Only caller: sub_4595d0 @0x459b84. Message types (sub_443fd0) 11 and 12 are dropped. Type 0 clears +0x2c0; on
     // the host (+0x2a8 == 1) type 0 instead queues two CPacketAck per player slot (sub_45a3f0 / sub_45a490) and drops
@@ -1215,8 +1212,8 @@ export class CCUDPGameCommunication extends CGameCommunication {
         // ---- 0x4591b7
         eax = packet.getControlMessageType();                             // 0x4591b7..0x4591ba: mov ecx, [ebp+0x8]; call sub_443fd0
         if (eax === 7) {                                  // 0x4591bf..0x4591c2: cmp eax, 0x7; jne 0x459212
-          const var_18 = zeroInit({}, 'SOCKADDR_IN');     // [ebp-0x18..ebp-0x9]: SOCKADDR_IN out-param (decision X4)
-          const var_28 = zeroInit({}, 'SOCKADDR_IN');     // [ebp-0x28..ebp-0x19]: copy of it (decision X4)
+          const var_18 = zeroInit({}, 'SOCKADDR_IN');     // [ebp-0x18..ebp-0x9]: SOCKADDR_IN out-param
+          const var_28 = zeroInit({}, 'SOCKADDR_IN');     // [ebp-0x28..ebp-0x19]: copy of it
           // 0x4591c4..0x4591d0: lea eax, [ebp-0x18]; push eax; mov ecx, [ebp+0x8]; call sub_45a932; mov esi, eax
           const esi = packet.copyAddressTo(var_18);
           // 0x4591d2..0x4591d8: lea edi, [ebp-0x28]; movsd ×4 (16-byte copy [esi] → [ebp-0x28])
@@ -1251,7 +1248,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
       return eax;                                         // 0x45923a..0x459240: ret 0x4
     }
 
-    // Port of sub_459300 — PseudoC-result/sub_459300.c; ghidra fcn.00459300.c; disasm 0x459300
+    // Original: sub_459300 at 0x459300
     // __thiscall (ecx = this, spilled to [ebp-0x4] @0x459305), 2 stack slots (ret 8): s0 = player slot, s1 = CPacket.
     // Only caller: sub_4595d0 @0x459b92. Packets of the types accepted by sub_45a593 go to list +0x168, the others to
     // the slot (s0 vt+0x20).
@@ -1268,7 +1265,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
       return eax;                                         // 0x459337..0x45933b: ret 0x8
     }
 
-    // Port of sub_4593c1 — PseudoC-result/sub_4593c1.c; ghidra fcn.004593c1.c; disasm 0x4593c1
+    // Original: sub_4593c1 at 0x4593c1
     // __thiscall (ecx = this, @0x4593c7), 1 stack slot (ret 4): s0 = destination SOCKADDR_IN. Copies the embedded
     // address +0x2ac..+0x2bb into *s0 (4 x movsd) and returns s0.
     /** Copies the stored SOCKADDR_IN (+0x2ac) into outAddress and returns it. */
@@ -1281,7 +1278,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
       return outAddress;                                          // 0x4593da: mov eax, [ebp+0x8]; 0x4593e2: ret 0x4
     }
 
-    // Port of sub_4593e5 — PseudoC-result/sub_4593e5.c; ghidra fcn.004593e5.c; disasm 0x4593e5
+    // Original: sub_4593e5 at 0x4593e5
     // __thiscall (ecx = this, @0x4593ee), plain ret, no stack params. If every player slot reports vt+0x50 != 0
     // (sub_45b4e0), runs vt+0x30 (sub_45b350) on every slot, then drains each ready slot's (vt+0x58 sub_45b520) delivered
     // packets (vt+0x24 sub_45b0f3): non-ack packets go to list +0x168, the first ack packet (sub_45a560) gives the new
@@ -1369,7 +1366,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
       return this;                                      // eax = this (@0x4594e3); 0x4594f9..0x4594ff: ret
     }
 
-    // Port of sub_459d30 — PseudoC-result/sub_459d30.c; ghidra fcn.00459d30.c; disasm 0x459d30
+    // Original: sub_459d30 at 0x459d30
     // __thiscall (ecx = this, @0x459d3a), 2 stack slots (ret 8): s0 = packet, s1 = CPacketAck whose address +0x11c is the
     // destination. Sends [dword 1][byte 2][dword 0][payload of s0] with sendto. Returns 1 if sendto returned a positive
     // count, else 0 (`neg eax; sbb eax, 0; shr eax, 0x1f`).
@@ -1386,7 +1383,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
       // 0x459d6c..0x459d78: lea eax, [ebp-0x113]; push eax; call sub_469380 (memmove); add esp, 0xc
       // UNVERIFIED: original can overflow the 0x103-byte payload area of the stack buffer here when len > 0x103 (X8).
       memmove(var_11c.subarray(0x9), src, len);
-      // [ebp-0x10..ebp-0x1]: SOCKADDR_IN local (decision X4)
+      // [ebp-0x10..ebp-0x1]: SOCKADDR_IN local
       const var_10 = zeroInit({}, 'SOCKADDR_IN');
       // 0x459d7b: push 0x10 (tolen of sendto, left on the stack across sub_45a932: §7a stack sharing)
       // 0x459d7d..0x459d84: lea eax, [ebp-0x10]; push eax; mov ecx, [ebp+0xc]; call sub_45a932; push eax
@@ -1400,7 +1397,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
       return ((((-(eax | 0)) | 0) - cf) >>> 31);         // 0x459db8: ret 0x8
     }
 
-    // Port of sub_458200 — PseudoC-result/sub_458200.c; ghidra fcn.00458200.c; disasm 0x458200
+    // Original: sub_458200 at 0x458200
     // CCUDPGameCommunication ctor. __thiscall (ecx = this, @0x458204), plain ret; returns this.
     /** Constructor (CCUDPGameCommunication). */
     initCUDPGameCommunication(): any {
@@ -1448,11 +1445,11 @@ export class CCUDPGameCommunication extends CGameCommunication {
       this.lastPingTick = -1000;                            // 0x45834f: mov dword [ebx+0x2c4], 0xfffffc18
       G.data_4e3a04 = this;                                // 0x458359: mov [0x4e3a04], ebx
       // UNVERIFIED: +0x19c is never written by any instruction (Network.md: read-only field; operator new does not
-      // zero memory, so the original reads heap garbage there); it stays 0 from zeroInit (decision X2).
+      // zero memory, so the original reads heap garbage there); it stays 0 from zeroInit.
       return this;                                         // 0x45835f..0x458363: mov eax, ebx; ret
     }
 
-    // Port of sub_458364 — PseudoC-result/sub_458364.c; ghidra fcn.00458364.c; disasm 0x458364
+    // Original: sub_458364 at 0x458364
     // CCUDPGameCommunication dtor (non-deleting). __thiscall (ecx = this, @0x45836d), plain ret. Stops the thread
     // (sub_459dc0), drains and deletes the items of lists +0x158, +0x168, +0x178, closes the socket and the mutex,
     // destroys the four CLists and calls the base dtor sub_444840 (its eax is the return value).
@@ -1520,7 +1517,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
       return eax;                                         // 0x45846f..0x458475: ret (eax = sub_444840 result)
     }
 
-    // Port of sub_459340 — PseudoC-result/sub_459340.c; ghidra fcn.00459340.c; disasm 0x459340
+    // Original: sub_459340 at 0x459340
     // __thiscall (ecx = this, @0x459349), 1 stack slot (ret 4): s0 = packet (CPacketAck) to send. For every
     // CNetPlayerSlot in list +0x188 a copy (new 0x134 + sub_45a000, copy-assigned by sub_45a956) is handed to the slot's
     // vt+0x08 (sub_45ac57). Then s0 is deleted (vt[0](1)) if non-NULL.
@@ -1547,7 +1544,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
       return eax;                                         // 0x459374..0x45937a: ret 0x4
     }
 
-    // Port of sub_459c60 — PseudoC-result/sub_459c60.c; ghidra fcn.00459c60.c; disasm 0x459c60
+    // Original: sub_459c60 at 0x459c60
     // __thiscall (ecx = this, @0x459c6c), 2 stack slots (ret 8): s0 = CPacketAck, s1 = CNetPlayerSlot. Builds the
     // datagram [dword seq +0x10c][byte +0x110][dword ack +0x114][payload] in a stack buffer and sends it with sendto to the
     // slot's address (vt+0x3c sub_45b218). Returns 0 if sendto returned <= 0, else counts the bytes (+0x130 += len + 0x1d,

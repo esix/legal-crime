@@ -1,8 +1,7 @@
-// CRefItem_48e4bc — vtable 0x48e4bc, size 0x138, base CRefItem (docs/specs/structs/Network.md "CRefItem_48e4bc").
-// Word-wrapped text line item (CRefItem tag 1). Fields (_layouts.json "CRefItem_48e4bc"): field_0x8 = char[0x100]
+// CRefItem_48e4bc — vtable 0x48e4bc, size 0x138, base CRefItem.
+// Word-wrapped text line item (CRefItem tag 1). Fields: field_0x8 = char[0x100]
 // (Int8Array), field_0x108 = line start offsets (dword[10], +0x108..+0x12f; _layouts.json int32[10]),
 // field_0x130 = line count, field_0x134 = int32 from the ctor's third argument.
-// Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { G } from "../runtime/globals.js";
 import { zeroInit } from "../runtime/layouts.js";
@@ -13,7 +12,7 @@ import { crtOperatorDelete, strcpy, strlen } from "./crt.js";
 
 // vtable 0x48e4bc
 export class CRefItem_48e4bc extends CRefItem {
-    // Port of sub_45f980 — PseudoC-result/sub_45f980.c; ghidra fcn.0045f980.c; disasm 0x45f980
+    // Original: sub_45f980 at 0x45f980
     // Deleting dtor (vtable 0x48e4bc slot +0). __thiscall (ecx = this), 1 stack slot (ret 0x4): s0 = flags.
     destroy(flags: any): any {
             setClass(this, CRefItem_48e4bc);                         // 0x45f98a: mov dword [ebx], 0x48e4bc
@@ -24,7 +23,7 @@ export class CRefItem_48e4bc extends CRefItem {
         return this;                                         // 0x45f9a6: mov eax, ebx; 0x45f9aa: ret 0x4
     }
 
-    // Port of sub_45f5a0 — PseudoC-result/sub_45f5a0.c; ghidra fcn.0045f5a0.c; disasm 0x45f5a0
+    // Original: sub_45f5a0 at 0x45f5a0
     // Ctor. __thiscall (ecx = this), 3 stack slots (ret 0xc): s0 = char* text, s1 = HDC, s2 = int32 → +0x134.
     // Copies the text to +0x8 and word-wraps it with the font sub_41ab73(app, 1) selected into s1: first line max width
     // 0x209, following lines 0x1f5, at most 10 lines. Each line is terminated in place; its start offset goes to

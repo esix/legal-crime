@@ -23,7 +23,7 @@ export class CCDAudio {
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
-    // Port of sub_460990 — PseudoC-result/sub_460990.c; ghidra fcn.00460990.c (absent); disasm 0x460990
+    // Original: sub_460990 at 0x460990
     // vtable slot +0x0 (Play the track at +0x18). thiscall (this, s0), ret 4; s0 is never read.
     // Returns 1 if MCI_PLAY succeeded, else 0 (and closes the device on failure).
     /** MCI-play the current CD track; close device on failure */
@@ -51,7 +51,7 @@ export class CCDAudio {
       return 0;                       // 0x460a00: xor eax, eax
     }
 
-    // Port of sub_460a91 — PseudoC-result/sub_460a91.c; ghidra fcn.00460a91.c; disasm 0x460a91
+    // Original: sub_460a91 at 0x460a91
     // vtable slot +0x4 (Stop). thiscall (this), plain ret. Returns 1 if MCI_STOP succeeded; on failure it
     // closes the device and returns 0. Returns 0 if the device was never opened.
     /** MCI-stop CD playback; close device on failure */
@@ -69,7 +69,7 @@ export class CCDAudio {
       return 0;                       // 0x460ade: xor eax, eax
     }
 
-    // Port of sub_460ae4 — PseudoC-result/sub_460ae4.c; ghidra fcn.00460ae4.c (absent); disasm 0x460ae4
+    // Original: sub_460ae4 at 0x460ae4
     // vtable slot +0x8: empty body, ret 0x10 (4 stack slots, none read). ecx param per §7a Q1 (unused).
     // No caller found (Audio.md Q3).
     /** Empty 4-argument handler, no callers found (likely device notify callback) */
@@ -77,7 +77,7 @@ export class CCDAudio {
       return;                         // eax not set: original returns caller's stale eax
     }
 
-    // Port of sub_460868 — PseudoC-result/sub_460868.c; ghidra fcn.00460868.c; disasm 0x460868
+    // Original: sub_460868 at 0x460868
     // Dtor (thiscall; called by sub_41ede4 @0x41edec). _abi.json returns "none". Plain ret (0x46088e).
     /** Destructor: closes the MCI CD device if it was opened. */
     destroy(): any {
@@ -89,7 +89,7 @@ export class CCDAudio {
       return;                         // eax not set: original returns caller's stale eax
     }
 
-    // Port of sub_460890 — PseudoC-result/sub_460890.c; ghidra fcn.00460890.c; disasm 0x460890
+    // Original: sub_460890 at 0x460890
     // Open (thiscall; called @0x419fb4 with ecx = 0x4a0e54). Plain ret. Returns 1 on success, 0 on failure.
     // Frame: MCI_OPEN_PARMS [ebp-0x34..-0x20), MCI_SET_PARMS [ebp-0x20..-0x14), MCI_STATUS_PARMS [ebp-0x14..-0x4),
     // [ebp-0x4] = &this->+0x10.
@@ -140,7 +140,7 @@ export class CCDAudio {
       return 0;                       // 0x460946: xor eax, eax
     }
 
-    // Port of sub_460950 — PseudoC-result/sub_460950.c; ghidra fcn.00460950.c; disasm 0x460950
+    // Original: sub_460950 at 0x460950
     // Pick the next track (thiscall; called @0x460a32 from sub_460a10). Plain ret; returns 0.
     /** Chooses the track: 2 in mode 0, else 1 or a random track in 1..trackCount-1. */
     pickNextTrack(): any {
@@ -158,7 +158,7 @@ export class CCDAudio {
       return 0;                       // 0x460987: xor eax, eax
     }
 
-    // Port of sub_460a10 — PseudoC-result/sub_460a10.c; ghidra fcn.00460a10.c; disasm 0x460a10
+    // Original: sub_460a10 at 0x460a10
     // thiscall (this, mode, restart), ret 8 (0x460a41). eax at exit: mode (restart == 0), 0 (level <= 0),
     // or the result of vtable[0] (Play).
     /** Stores the music mode; if restart, stops and plays a newly picked track when music is on. */
@@ -177,7 +177,7 @@ export class CCDAudio {
       return eax;
     }
 
-    // Port of sub_460a44 — PseudoC-result/sub_460a44.c; ghidra fcn.00460a44.c; disasm 0x460a44
+    // Original: sub_460a44 at 0x460a44
     // Set CD music level (thiscall (this, level), ret 4 at 0x460a8e). Level 0 stops, 0 -> nonzero plays,
     // nonzero -> other nonzero goes through the 15-way jump table 0x48e77c whose targets are all 0x460a8a (exit).
     /** Sets the CD music level: 0 stops playback, off-to-on starts playing the current track. */
@@ -211,7 +211,7 @@ export class CCDAudio {
       }
     }
 
-    // Port of sub_460846 — PseudoC-result/sub_460846.c; ghidra fcn.00460846.c; disasm 0x460846
+    // Original: sub_460846 at 0x460846
     // Ctor (fastcall, ecx = this; called from CRT initializer sub_41edf3 @0x41edfb with ecx = 0x4a0e54).
     // Returns this (0x460849: mov eax, ecx). Plain ret (0x460867).
     /** Constructor (CCDAudio). */
@@ -223,7 +223,7 @@ export class CCDAudio {
       return this;
     }
 
-    // Port of sub_408db0 — PseudoC-result/sub_408db0.c; ghidra fcn.00408db0.c; disasm 0x408db0
+    // Original: sub_408db0 at 0x408db0
     // thiscall getter: returns this->+0x4 (music mode). Plain ret (0x408dc0).
     /** Returns the current music mode (+0x4). */
     getMusicMode(): any {

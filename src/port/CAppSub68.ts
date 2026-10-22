@@ -1,7 +1,6 @@
 // CAppSub68 — embedded struct at CApp+0x68, size 0x14, no vtable (CApp.md §2).
 // Holds a CList (field_0x0, composition per X5) of CRefItem_48d620 records (new(0x11c) + sub_43dee0), kept sorted
 // by the mode in field_0x10 (0..5, dispatched through the jump table at image 0x48d608 in sub_43e113).
-// Faithful port; see docs/specs/structs/_conventions.md.
 //
 // Representations used in this file:
 //  - G.data_477994 is the CApp pointer (ecx of CApp::sub_43e540 / sub_43e560).
@@ -25,7 +24,7 @@ export class CAppSub68 {
     constructor() { initLayout(this, new.target); }
 
 
-    // Port of sub_43e0b0 — PseudoC-result/sub_43e0b0.c; ghidra fcn.0043e0b0.c; disasm 0x43e0b0
+    // Original: sub_43e0b0 at 0x43e0b0
     // Ctor. __fastcall (ecx = this), plain ret. Returns this.
     /** Constructor: initializes the record list and sets sort mode to 0. */
     initSortedList(): any {
@@ -34,7 +33,7 @@ export class CAppSub68 {
       return this;                           // 0x43e0c4: mov eax, ebx
     }
 
-    // Port of sub_43e0d0 — PseudoC-result/sub_43e0d0.c; ghidra fcn.0043e0d0.c; disasm 0x43e0d0
+    // Original: sub_43e0d0 at 0x43e0d0
     // Dtor. __fastcall (ecx = this), plain ret. Pops every item (deleting dtor on each), then CList destroy.
     /** Destructor: deletes every record, then destroys the list. */
     destroySortedList(): any {
@@ -52,7 +51,7 @@ export class CAppSub68 {
       return; // eax not set: original returns caller's stale eax (sub_41f2c7 returns "none")
     }
 
-    // Port of sub_436cb0 — PseudoC-result/sub_436cb0.c; ghidra fcn.00436cb0.c; disasm 0x436cb0
+    // Original: sub_436cb0 at 0x436cb0
     // Item count. __fastcall (ecx = this), plain ret. Returns the CList int16 count sign-extended (cwde).
     /** Returns the number of game records in the list (int16, sign-extended). */
     getItemCount(): any {
@@ -60,14 +59,14 @@ export class CAppSub68 {
       return lo16s(ax);                     // 0x436cbf: cwde
     }
 
-    // Port of sub_436e20 — PseudoC-result/sub_436e20.c; ghidra fcn.00436e20.c; disasm 0x436e20
+    // Original: sub_436e20 at 0x436e20
     // __fastcall (ecx = this), plain ret. Returns field_0x10 (sort mode).
     /** Returns the current sort mode (field_0x10). */
     getSortMode(): any {
       return this.sortMode;              // 0x436e27..0x436e2a: mov eax, [ebp-4]; mov eax, [eax+0x10]
     }
 
-    // Port of sub_43e113 — PseudoC-result/sub_43e113.c; ghidra fcn.0043e113.c; disasm 0x43e113
+    // Original: sub_43e113 at 0x43e113
     // Sorted insert by mode. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = item (CRefItem_48d620).
     // Returns the eax of the last call made (sub_41f3e0 result or the item's deleting-dtor result).
     /** Inserts a game record at its position for the current sort mode; deletes it if insert fails. */
@@ -199,14 +198,14 @@ export class CAppSub68 {
       return eax;                           // 0x43e1d4 → 0x43e14a..0x43e150: ret 4
     }
 
-    // Port of sub_43e2f2 — PseudoC-result/sub_43e2f2.c; ghidra fcn.0043e2f2.c; disasm 0x43e2f2
+    // Original: sub_43e2f2 at 0x43e2f2
     // Remove the item at the cursor. __fastcall (ecx = this), plain ret. Returns sub_41f670's eax.
     /** Removes the record at the list cursor. */
     removeCurrentItem(): any {
       return this.gameRecords.removeCurrent();   // 0x43e2f9..0x43e2fc: mov ecx, [ebp-4]; call sub_41f670
     }
 
-    // Port of sub_43e305 — PseudoC-result/sub_43e305.c; ghidra fcn.0043e305.c; disasm 0x43e305
+    // Original: sub_43e305 at 0x43e305
     // First/next. __thiscall (ecx = this), 1 stack slot (ret 4): s0 != 0 → first item (mode 4), else next (mode 5).
     /** Returns the first record when first is nonzero, otherwise the next record. */
     getFirstOrNextItem(first: any): any {
@@ -216,7 +215,7 @@ export class CAppSub68 {
       return this.gameRecords.navigate(0x5); // 0x43e322..0x43e32f: push 5; mov ecx, [ebp-4]; call sub_41f3c2; ret 4
     }
 
-    // Port of sub_43e332 — PseudoC-result/sub_43e332.c; ghidra fcn.0043e332.c; disasm 0x43e332
+    // Original: sub_43e332 at 0x43e332
     // Handle a message object. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = packet (CBuffer256).
     // Type 0x7a: update matching items or insert a new CRefItem_48d620 (with a sound / Beep); type 0x7b: remove
     // matching items; the packet is deleted unless it was consumed. Returns the eax of the last call made.
@@ -246,7 +245,7 @@ export class CAppSub68 {
           eax = this.sortMode;             // 0x43e363: mov eax, [esi+0x10]
           if (eax > 0x2) {                  // 0x43e366..0x43e369: cmp eax, 2; jle 0x43e394 (signed)
             this.setSortMode(eax);           // 0x43e36b..0x43e36e: push eax; mov ecx, esi; call sub_43e465
-            // UNVERIFIED: sub_43e465 returns "none" (_abi.json), so eax here is its stale eax; not representable.
+            // UNVERIFIED: sub_43e465 returns "none", so eax here is its stale eax; not representable.
             return;                         // 0x43e373 → 0x43e394..0x43e398: ret 4
           }
           return eax;                       // 0x43e394..0x43e398: ret 4
@@ -297,12 +296,12 @@ export class CAppSub68 {
       return eax;                           // 0x43e394..0x43e398: ret 4
     }
 
-    // Port of sub_43e465 — PseudoC-result/sub_43e465.c; ghidra fcn.0043e465.c; disasm 0x43e465
+    // Original: sub_43e465 at 0x43e465
     // Set sort mode and re-sort. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = new mode.
     // Moves every item into a stack-local CList ([ebp-0x10]), then re-inserts each through sub_43e113.
     /** Changes the sort mode and re-inserts every record in the new order. */
     setSortMode(mode: any): any {
-      const var_10 = new CList(); // [ebp-0x10]: stack-local CList (decision X2)
+      const var_10 = new CList(); // [ebp-0x10]: stack-local CList
       var_10.initList();                   // 0x43e46f..0x43e472: lea ecx, [ebp-0x10]; call sub_41f2b0
       // 0x43e477..0x43e47d: mov eax, [esi+0x10]; cmp eax, [ebp+8]; je 0x43e4f7
       if ((this.sortMode | 0) !== (mode | 0)) {

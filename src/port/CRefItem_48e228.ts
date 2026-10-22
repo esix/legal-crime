@@ -8,7 +8,7 @@ import { crtOperatorDelete } from "./crt.js";
 
 // vtable 0x48e228
 export class CRefItem_48e228 extends CRefItem {
-    // Port of sub_45c210 — PseudoC-result/sub_45c210.c; ghidra (absent); disasm 0x45c210
+    // Original: sub_45c210 at 0x45c210
     // Deleting dtor (vtable 0x48e228 slot +0). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flags.
     destroy(flags: any): any {
         setClass(this, CRefItem_48e228);                           // 0x45c21a: mov dword [ebx], 0x48e228
@@ -19,7 +19,7 @@ export class CRefItem_48e228 extends CRefItem {
       return this;                                         // 0x45c236: mov eax, ebx
     }
 
-    // Port of sub_45b736 — PseudoC-result/sub_45b736.c; ghidra fcn.0045b736.c; disasm 0x45b736
+    // Original: sub_45b736 at 0x45b736
     // __thiscall (ecx = this), plain ret. Iterates the collection returned by sub_43aef0(+0xc, 2) (iterator vtable
     // slot 0: first with (4, 0), next with (5, 0)) looking for the object +0x8; if found returns its vtable +0x74
     // result, else 0.
@@ -45,7 +45,7 @@ export class CRefItem_48e228 extends CRefItem {
       return ecx_1.getName();                   // 0x45b785..0x45b787: mov eax, [ecx]; call [eax+0x74]
     }
 
-    // Port of sub_45c240 — PseudoC-result/sub_45c240.c; ghidra fcn.0045c240.c; disasm 0x45c240
+    // Original: sub_45c240 at 0x45c240
     // __thiscall (ecx = this), 2 stack slots (ret 8): +0x10 = s0, +0x14 = s1. eax = s1 on return.
     /** Sets the alliance-window icon position (+0x10 x, +0x14 y); returns y. */
     setIconPosition(x: any, y: any): any {
@@ -54,21 +54,21 @@ export class CRefItem_48e228 extends CRefItem {
       return y;                                         // 0x45c259: ret 8
     }
 
-    // Port of sub_45c260 — PseudoC-result/sub_45c260.c; ghidra fcn.0045c260.c; disasm 0x45c260
+    // Original: sub_45c260 at 0x45c260
     // __thiscall (ecx = this), plain ret. Returns +0x14.
     /** Returns the icon's y position (+0x14). */
     getIconY(): any {
       return this.iconY;                            // 0x45c267..0x45c26a: mov eax, [ebp-0x4]; mov eax, [eax+0x14]
     }
 
-    // Port of sub_45c280 — PseudoC-result/sub_45c280.c; ghidra fcn.0045c280.c; disasm 0x45c280
+    // Original: sub_45c280 at 0x45c280
     // __thiscall (ecx = this), plain ret. Returns +0x10.
     /** Returns the icon's x position (+0x10). */
     getIconX(): any {
       return this.iconX;                            // 0x45c287..0x45c28a: mov eax, [ebp-0x4]; mov eax, [eax+0x10]
     }
 
-    // Port of sub_45b700 — PseudoC-result/sub_45b700.c; ghidra fcn.0045b700.c; disasm 0x45b700
+    // Original: sub_45b700 at 0x45b700
     // Ctor. __thiscall (ecx = this), 2 stack slots (ret 8): s0 -> +0x8, s1 -> +0xc.
     /** Constructor (CRefItem_48e228). */
     initRefItem48e228(s0: any, s1: any): any {

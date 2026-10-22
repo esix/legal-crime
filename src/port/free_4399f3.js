@@ -1,7 +1,7 @@
 // free_4399f3.js — free functions (no owning class per _owners_final.json), batch B_4399f3.
 // Strict port of: sub_4399f3, sub_439ab0, sub_439af0, sub_439c08, sub_439c46, sub_439cc0, sub_439dc2,
 // sub_439ec3, sub_439fa0, sub_43a077, sub_43af56, sub_43afa5, sub_43c2e3.
-// Dead-code stubs (decision X6): sub_43ad95, sub_43ade0, sub_43ade5, sub_43ae58.
+// Dead-code stubs: sub_43ad95, sub_43ade0, sub_43ade5, sub_43ae58.
 //
 // Win32 imports (crt-library.json thunks / IAT): 0x401d80 mmioOpenA, 0x401d84 mmioGetInfo, 0x401d88 mmioAdvance,
 // 0x401d8c mmioSetInfo, 0x401d90 mmioSeek, 0x401d94 mmioDescend, 0x401d98 mmioCreateChunk, 0x401d9c mmioRead,
@@ -10,7 +10,7 @@
 //
 // Representations used in this file (_conventions.md §4, §12; same choices as free_433b20.js, which ports the
 // neighbouring WaveOpenFile sub_439830 / WaveStartDataRead sub_4399b0):
-//  - Scalar out-params (HMMIO*, WAVEFORMATEX**, BYTE**, UINT*) are refs from mem.js (§4): .get() / .set(v).
+//  - Scalar out-params (HMMIO*, WAVEFORMATEX**, BYTE**, UINT*) are refs from mem.js: .get() / .set(v).
 //  - MMCKINFO pointers are struct objects with the 'MMCKINFO' layout; a local one is zeroInit({}, 'MMCKINFO').
 //  - MMIOINFO (0x48 bytes) is a struct object with the 'CMmioInfo' layout (Audio.md §7.1, "size_note: MMIOINFO").
 //    That layout lists only +0x4/+0x8/+0x14/+0x18/+0x30; the MMIOINFO (mmsystem.h) fields used here — +0x0 dwFlags,
@@ -24,7 +24,7 @@
 //    sub_439830; src/host/kernel32.js GlobalAlloc / GlobalLock); their 16-bit fields are read with rd16u.
 //  - A byte pointer that the original advances through a caller buffer (`ebx++`, `esi++`) is kept as an integer
 //    offset from the buffer start; the original's unsigned end-pointer compare becomes ugt(endOffset, offset).
-//  - COM-free game objects are called through their vtables: obj.vtable[off](obj, ...) (§5).
+//  - COM-free game objects are called through their vtables: obj.vtable[off](obj, ...).
 // Byte-pointer equality for two byte views (C `p == q` on char* into the same block). Helper, not in the original.
 // <imports>
 import { zeroInit } from "../runtime/layouts.js";
@@ -41,7 +41,7 @@ function bytePtrEq(a, b) {
 // RIFF/WAVE file helpers (DirectX SDK wave.c style), 0x4399f3..0x43a0fe
 // ===================================================================================
 
-// Port of sub_4399f3 — PseudoC-result/sub_4399f3.c; ghidra fcn.004399f3.c; disasm 0x4399f3
+// Original: sub_4399f3 at 0x4399f3
 // cdecl (plain ret): s0 = HMMIO, s1 = cbRead, s2 = pbDest (byte buffer), s3 = MMCKINFO* (data chunk; its cksize
 // is decremented), s4 = UINT* cbActualRead (ref, out). WaveReadFile: copies min(cbRead, cksize) bytes through
 // the MMIO buffer (mmioGetInfo / mmioAdvance / mmioSetInfo).
@@ -102,7 +102,7 @@ export function waveReadFile(hmmio, bytesToRead, destBuffer, dataChunk, outBytes
     return esi;                                         // 0x439a60: jmp 0x439a22: mov eax, esi; ret
 }
 
-// Port of sub_439ab0 — PseudoC-result/sub_439ab0.c; ghidra fcn.00439ab0.c; disasm 0x439ab0
+// Original: sub_439ab0 at 0x439ab0
 // cdecl (plain ret): s0 = HMMIO* (ref), s1 = WAVEFORMATEX** (ref). WaveCloseReadFile: frees the format block
 // and closes the file, clearing both. Returns 0.
 /** WaveCloseReadFile: frees the format block, closes the file and clears both refs. */
@@ -122,14 +122,14 @@ export function waveCloseReadFile(hmmioRef, waveFormatRef) {
     return 0;                                           // 0x439ae3: xor eax, eax
 }
 
-// Port of sub_439af0 — PseudoC-result/sub_439af0.c; ghidra fcn.00439af0.c; disasm 0x439af0
+// Original: sub_439af0 at 0x439af0
 // cdecl (plain ret): s0 = file name, s1 = HMMIO* (ref, out), s2 = WAVEFORMATEX* (byte buffer), s3 = MMCKINFO* ckOut,
 // s4 = MMCKINFO* ckOutRIFF. WaveCreateFile: creates the file, the RIFF/WAVE chunk, writes the 'fmt ' chunk and a
 // 'fact' chunk holding -1. Returns 0, an MMIO error, or 0xe104.
 /** WaveCreateFile: creates a RIFF/WAVE file with 'fmt ' and 'fact' chunks. */
 export function waveCreateFile(fileName, outHmmio, waveFormat, chunkOut, riffChunkOut) {
     const var_14 = zeroInit({}, 'MMCKINFO');            // [ebp-0x14] 'fact' MMCKINFO (0x14 bytes, -0x14..-0x1)
-    const var_18 = new Uint8Array(4);                   // [ebp-0x18] dword dwFactChunk (written by mmioWrite) (§12c)
+    const var_18 = new Uint8Array(4);                   // [ebp-0x18] dword dwFactChunk (written by mmioWrite)
     const ebx = outHmmio;                                     // 0x439af9: mov ebx, dword [ebp+0xc]
     const edi = waveFormat;                                     // 0x439afc: mov edi, dword [ebp+0x10]
     wr32(var_18, 0, 0xffffffff);                        // 0x439aff: mov dword [ebp-0x18], 0xffffffff
@@ -183,7 +183,7 @@ export function waveCreateFile(fileName, outHmmio, waveFormat, chunkOut, riffChu
     return esi;                                         // 0x439bff: mov eax, esi; ret
 }
 
-// Port of sub_439c08 — PseudoC-result/sub_439c08.c; ghidra fcn.00439c08.c; disasm 0x439c08
+// Original: sub_439c08 at 0x439c08
 // cdecl (plain ret): s0 = HMMIO* (ref), s1 = MMCKINFO* ckOut, s2 = MMIOINFO* (CMmioInfo). WaveStartDataWrite:
 // creates the 'data' chunk and fetches the MMIO buffer info. Returns 0 or an MMIO error.
 /** WaveStartDataWrite: creates the 'data' chunk and fetches the MMIO buffer info. */
@@ -200,7 +200,7 @@ export function waveStartDataWrite(hmmioRef, chunkOut, mmioInfo) {
     return esi;                                         // 0x439c40: mov eax, esi
 }
 
-// Port of sub_439c46 — PseudoC-result/sub_439c46.c; ghidra fcn.00439c46.c; disasm 0x439c46
+// Original: sub_439c46 at 0x439c46
 // cdecl (plain ret): s0 = HMMIO, s1 = cbWrite, s2 = pbSrc (char*), s3 = MMCKINFO* (not read), s4 = UINT*
 // cbActualWrite (ref, out), s5 = MMIOINFO* (CMmioInfo). WaveWriteFile: copies s1 bytes into the MMIO buffer,
 // flushing it with mmioAdvance(MMIO_WRITE) when full. Returns 0 or the mmioAdvance error.
@@ -232,7 +232,7 @@ export function waveWriteFile(hmmio, bytesToWrite, srcBuffer, unused1, outBytesW
     return var_c;                                       // 0x439cb4: mov eax, [ebp-0xc]
 }
 
-// Port of sub_439cc0 — PseudoC-result/sub_439cc0.c; ghidra fcn.00439cc0.c; disasm 0x439cc0
+// Original: sub_439cc0 at 0x439cc0
 // cdecl (plain ret), variadic per _abi.json (it takes the address of its 5th slot): s0 = HMMIO* (ref),
 // s1 = MMCKINFO* ckOut, s2 = MMCKINFO* ckOutRIFF, s3 = MMIOINFO* (CMmioInfo), s4 = cSamples (the slot at [ebp+0x18],
 // pushed by the only caller 0x43a0db; written to the file through its address @0x439d6d).
@@ -269,7 +269,7 @@ export function waveCloseWriteFile(hmmioRef, chunkOut, riffChunkOut, mmioInfo, s
             break done;
         }
         // 0x439d6b..0x439d76: push 4; lea eax, [ebp+0x18]; push eax; push dword [*s0]; call [0x401da0] (mmioWrite)
-        const slot_18 = new Uint8Array(4);              // the 4 bytes of the stack slot [ebp+0x18] (§12c)
+        const slot_18 = new Uint8Array(4);              // the 4 bytes of the stack slot [ebp+0x18]
         wr32(slot_18, 0, sampleCount);
         mmioWrite(hmmioRef.get(), slot_18, 4);                // result unused
         // 0x439d7c..0x439d86: push 0; push [ebp+0xc]; push dword [*s0]; call [0x401da4] (mmioAscend); result unused
@@ -285,7 +285,7 @@ export function waveCloseWriteFile(hmmioRef, chunkOut, riffChunkOut, mmioInfo, s
     return ebx;                                         // 0x439db9: mov eax, ebx
 }
 
-// Port of sub_439dc2 — PseudoC-result/sub_439dc2.c; ghidra fcn.00439dc2.c; disasm 0x439dc2
+// Original: sub_439dc2 at 0x439dc2
 // cdecl (plain ret), no direct caller: s0 = HMMIO* (ref, source file), s1 = MMCKINFO* (child chunk), s2 = MMCKINFO*
 // (parent chunk), s3 = HMMIO* (ref, destination file). Walks the parent's sub-chunks and copies every 'plst' and
 // 'DISP' chunk to the destination (sub_439ec3); then seeks the source back to the parent's data offset + 4.
@@ -339,7 +339,7 @@ export function waveCopyUselessChunks(srcHmmioRef, childChunk, parentChunk, dest
     return var_14;                                      // 0x439e02: mov eax, [ebp-0x14]
 }
 
-// Port of sub_439ec3 — PseudoC-result/sub_439ec3.c; ghidra fcn.00439ec3.c; disasm 0x439ec3
+// Original: sub_439ec3 at 0x439ec3
 // cdecl (plain ret): s0 = HMMIO (source), s1 = HMMIO (destination), s2 = MMCKINFO* (source chunk).
 // Copies the chunk's data into a new chunk with the same ckid/cksize in the destination, through a
 // GlobalAlloc(GMEM_MOVEABLE|GMEM_ZEROINIT) block. Returns 1 on success, 0 on failure.
@@ -386,7 +386,7 @@ export function riffCopyChunk(srcHmmio, destHmmio, srcChunk) {
     return 0;                                           // 0x439f96: xor eax, eax
 }
 
-// Port of sub_43a077 — PseudoC-result/sub_43a077.c; ghidra fcn.0043a077.c; disasm 0x43a077
+// Original: sub_43a077 at 0x43a077
 // cdecl (plain ret), no direct caller: s0 = file name, s1 = cbSize, s2 = cSamples, s3 = WAVEFORMATEX* (byte buffer),
 // s4 = pbData (char*). WaveSaveFile: WaveCreateFile → WaveStartDataWrite → WaveWriteFile → WaveCloseWriteFile.
 // Returns the first nonzero result, else WaveCloseWriteFile's result.
@@ -419,7 +419,7 @@ export function waveSaveFile(fileName, dataSize, sampleCount, waveFormat, data) 
 // Misc free functions, 0x43ad95..0x43afff
 // ===================================================================================
 
-// sub_43ad95, sub_43ade0, sub_43ade5, sub_43ae58: dead code (decision X6, _conventions.md). None of the four has a
+// sub_43ad95, sub_43ade0, sub_43ade5, sub_43ae58: dead code. None of the four has a
 // `call`/`jmp` to its address in docs/disasm/capone_text.dis, none is a slot in _vtables.json, and none of the VAs
 // 0x43ad95 / 0x43ade0 / 0x43ade5 / 0x43ae58 occurs as a little-endian dword anywhere in Capone.EXE (no data pointer).
 export const sub_43ad95 = unported('sub_43ad95'); // dead code (X6)

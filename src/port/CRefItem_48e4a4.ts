@@ -1,7 +1,6 @@
-// CRefItem_48e4a4 — vtable 0x48e4a4, size 0x14, base CRefItem (docs/specs/structs/Network.md "CRefItem_48e4a4").
-// CRefItem tag 1. Fields (_layouts.json "CRefItem_48e4a4"): field_0x8 = timestamp (init -5000), field_0xc = owned
+// CRefItem_48e4a4 — vtable 0x48e4a4, size 0x14, base CRefItem.
+// CRefItem tag 1. Fields: field_0x8 = timestamp (init -5000), field_0xc = owned
 // object (deleted by the dtor), field_0x10 = int32 compared by sub_45f315.
-// Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { G } from "../runtime/globals.js";
 import { localRef } from "../runtime/mem.js";
@@ -13,7 +12,7 @@ import { copyPacketPeerAddress } from "./free_41bf1c.js";
 
 // vtable 0x48e4a4
 export class CRefItem_48e4a4 extends CRefItem {
-    // Port of sub_45f570 — PseudoC-result/sub_45f570.c; ghidra fcn.0045f570.c; disasm 0x45f570
+    // Original: sub_45f570 at 0x45f570
     // Deleting dtor (vtable 0x48e4a4 slot +0). __thiscall (ecx = this), 1 stack slot (ret 0x4): s0 = flags.
     destroy(flags: any): any {
             this.destructRefItem48e4a4();                                // 0x45f57a..0x45f57c: mov ecx, ebx; call sub_45f2f0
@@ -23,7 +22,7 @@ export class CRefItem_48e4a4 extends CRefItem {
         return this;                                         // 0x45f590: mov eax, ebx; 0x45f594: ret 0x4
     }
 
-    // Port of sub_45f2c0 — PseudoC-result/sub_45f2c0.c; ghidra fcn.0045f2c0.c; disasm 0x45f2c0
+    // Original: sub_45f2c0 at 0x45f2c0
     // Ctor. __thiscall (ecx = this), 2 stack slots (ret 0x8): s0 → +0xc, s1 → +0x10. Returns this.
     /** Constructor (CRefItem_48e4a4). */
     initRefItem48e4a4(s0: any, s1: any): any {
@@ -35,7 +34,7 @@ export class CRefItem_48e4a4 extends CRefItem {
         return this;                                         // 0x45f2e8: mov eax, ebx; 0x45f2ec: ret 0x8
     }
 
-    // Port of sub_45f2f0 — PseudoC-result/sub_45f2f0.c; ghidra fcn.0045f2f0.c; disasm 0x45f2f0
+    // Original: sub_45f2f0 at 0x45f2f0
     // Dtor (non-deleting). __thiscall (ecx = this), plain ret. Deletes the object at +0xc, then the CRefItem base dtor.
     // Returns the base dtor's eax.
     /** Destructor (CRefItem_48e4a4); does not free the object. */
@@ -48,7 +47,7 @@ export class CRefItem_48e4a4 extends CRefItem {
         return this.destructRefItem();                             // 0x45f30b..0x45f30d: mov ecx, ebx; call sub_417710; 0x45f314: ret
     }
 
-    // Port of sub_45f315 — PseudoC-result/sub_45f315.c; ghidra fcn.0045f315.c; disasm 0x45f315
+    // Original: sub_45f315 at 0x45f315
     // __thiscall (ecx = this), 1 stack slot (ret 0x4): s0 = CBuffer256 packet. Returns 1 if the packet is a type-0x40
     // record (sub_43f770) whose dword equals +0x10, else 0.
     /** Returns 1 if the packet is a type-0x40 record whose id equals this item's id. */
@@ -65,14 +64,14 @@ export class CRefItem_48e4a4 extends CRefItem {
         return 0;                                           // 0x45f344: xor eax, eax; 0x45f349: ret 0x4
     }
 
-    // Port of sub_45f350 — PseudoC-result/sub_45f350.c; ghidra fcn.0045f350.c; disasm 0x45f350
+    // Original: sub_45f350 at 0x45f350
     // __thiscall (ecx = this), plain ret. When more than 5000 ms (0x1388) have passed since +0x8, builds a CBuffer256 copy
     // of the packet at +0xc (payload and 16-byte address block) and hands it to the communication object returned by
     // sub_419160(app); on success +0x8 = current time.
     /** Resends a copy of the stored packet when 5000 ms have passed since the last send. */
     resendIfDue(): any {
         // [ebp-0x14..ebp-0x5]: 16-byte local copied from/to CBuffer256 +0x10c (sub_41f0b0 / sub_4191e0, memcpy 0x10).
-        // Held as bytes because both copies are byte copies of the CBuffer256 Int8Array(16) field (_layouts.json).
+        // Held as bytes because both copies are byte copies of the CBuffer256 Int8Array(16) field.
         const var_14 = new Int8Array(0x10);
         const edi = G.data_477994.getListCommunication();              // 0x45f35b..0x45f366: mov ecx, [0x477994]; call sub_419160; mov edi, eax
         let eax: any = readTickCount();                             // 0x45f368: call sub_408b87

@@ -68,7 +68,7 @@ function rdU32(data, off) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// mmio (WINMM) — live chain sub_439fa0 → sub_439830 / sub_4399b0 / sub_4399f3 (§6.4)
+// mmio (WINMM) — live chain sub_439fa0 → sub_439830 / sub_4399b0 / sub_4399f3
 // ---------------------------------------------------------------------------------------------
 
 const MMIO_READ = 0x0;                        // mmsystem.h
@@ -87,7 +87,7 @@ const FOURCC_DOS = 0x20534f44;                // 'DOS ' (mmsystem.h; default I/O
 function makeHmmio(key, data, flags) {
     return {
         kind: 'HMMIO',
-        key,                                  // file-store key (§9)
+        key,                                  // file-store key
         data,                                 // file bytes (Uint8Array, read-only here)
         flags,                                // open flags (MMIOINFO.dwFlags)
         buf: new Uint8Array(MMIO_DEFAULTBUFFER),   // MMIO_ALLOCBUF buffer (pchBuffer / cchBuffer)
@@ -137,7 +137,7 @@ function fillInfo(h, info) {
 // tested for 0 (→ 0xe100). §10: open from the virtual file store read-only; miss → 0; HMMIO with an 8 KB buffer.
 export function mmioOpenA(szFilename, lpmmioinfo, dwOpenFlags) {
     // UNVERIFIED: the other forms (0x11002 create/write in sub_439af0, memory files / MMIO_READWRITE through an
-    // MMIOINFO in CMmio sub_447090/sub_4470b0) are reached only from dead code (§1, §10) and are not modelled.
+    // MMIOINFO in CMmio sub_447090/sub_4470b0) are reached only from dead code and are not modelled.
     if (lpmmioinfo !== 0 || (dwOpenFlags >>> 0) !== (MMIO_ALLOCBUF | MMIO_READ)) {
         throw new Error('mmioOpenA: open form (info ' + (lpmmioinfo !== 0) + ', flags 0x' +
             (dwOpenFlags >>> 0).toString(16) + ') has no live call site');
@@ -234,7 +234,7 @@ export function mmioDescend(hmmio, lpck, lpckParent, wFlags) {
 // mmioAscend — IAT 0x401da4. Live: sub_439830 @0x439967 mmioAscend(h, &ckIn 'fmt ', 0). §10: seek to
 // ck.dwDataOffset + cksize rounded up to even; return 0.
 export function mmioAscend(hmmio, lpck, wFlags) {
-    // UNVERIFIED: the MMIO_DIRTY (written chunk) size fix-up applies only to write paths, which are dead (§1).
+    // UNVERIFIED: the MMIO_DIRTY (written chunk) size fix-up applies only to write paths, which are dead.
     mmSetPos(hmmio, (lpck.field_0xc >>> 0) + (((lpck.field_0x4 >>> 0) + 1) & ~1));
     return 0;
 }
@@ -250,7 +250,7 @@ export function mmioGetInfo(hmmio, lpmmioinfo, wFlags) {
 // still equal afterwards → 0xe103 (EOF). §10: commit pchNext, refill the buffer from the file (up to 8192 bytes),
 // pchNext = buffer start, pchEndRead = start + bytes read; return 0.
 export function mmioAdvance(hmmio, lpmmioinfo, wFlags) {
-    // UNVERIFIED: MMIO_WRITE (1) is used only by the dead sub_439c46 (§10) and is not modelled.
+    // UNVERIFIED: MMIO_WRITE (1) is used only by the dead sub_439c46 and is not modelled.
     if (wFlags !== MMIO_READ) throw new Error('mmioAdvance: flags ' + wFlags + ' have no live call site');
     const h = hmmio;
     const np = h.bufOffset + viewOffset(h, lpmmioinfo.field_0x1c);
@@ -277,7 +277,7 @@ export function mmioSetInfo(hmmio, lpmmioinfo, wFlags) {
 const MCI_OPEN = 0x803;                       // CCDAudio.js:59 (sub_460890 @0x4608b0)
 const MCI_OPEN_TYPE = 0x2000;                 // mmsystem.h; flags at sub_460890 @0x4608a0
 const MCI_OPEN_TYPE_ID = 0x1000;              // mmsystem.h
-// UNVERIFIED (§10 "which code"): the exact MCIERR returned by Windows for "cdaudio" without a CD drive is not
+// UNVERIFIED: the exact MCIERR returned by Windows for "cdaudio" without a CD drive is not
 // recorded; any nonzero value is equivalent for the game (every result is only tested for 0).
 // MCIERR_INVALID_DEVICE_NAME = MCIERR_BASE (256) + 7 is used.
 const MCIERR_INVALID_DEVICE_NAME = 263;
@@ -323,7 +323,7 @@ export function MCIWndCreateA(hwndParent, hInstance, dwStyle, szFile) {
         kind: 'MCIWnd',
         parent: hwndParent,
         hInstance,
-        style: dwStyle >>> 0,                 // 0x10a = NOPLAYBAR 2 | NOMENU 8 | NOTIFYMODE 0x100 (§10)
+        style: dwStyle >>> 0,                 // 0x10a = NOPLAYBAR 2 | NOMENU 8 | NOTIFYMODE 0x100
         file: charPtrName(szFile),
         mode: MCI_MODE_NOT_READY,
         // Window rectangle in parent client (= screen, popup at (0,0), §2.2) coordinates.

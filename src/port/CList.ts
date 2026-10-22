@@ -19,7 +19,7 @@ export class CList {
     constructor() { initLayout(this, new.target); }
 
 
-    // Port of sub_414d80 — PseudoC-result/sub_414d80.c; ghidra fcn.00414d80.c; disasm 0x414d80
+    // Original: sub_414d80 at 0x414d80
     // Count getter. __thiscall (ecx = this), plain ret.
     /** Returns the 16-bit node count. */
     getCount(): any {
@@ -30,7 +30,7 @@ export class CList {
         return this.itemCount;
     }
 
-    // Port of sub_41f2b0 — PseudoC-result/sub_41f2b0.c; ghidra fcn.0041f2b0.c; disasm 0x41f2b0
+    // Original: sub_41f2b0 at 0x41f2b0
     // CList init. __fastcall (ecx = this), plain ret. Returns this.
     /** Ctor: clears head, tail, cursor and count; returns this. */
     initList(): any {
@@ -42,7 +42,7 @@ export class CList {
         return this;                        // 0x41f2c3: mov eax, edx
     }
 
-    // Port of sub_41f2c7 — PseudoC-result/sub_41f2c7.c; ghidra fcn.0041f2c7.c; disasm 0x41f2c7
+    // Original: sub_41f2c7 at 0x41f2c7
     // CList destroy: walk from head, unlink and delete each node. __fastcall (ecx = this), plain ret.
     /** Unlinks and deletes every node starting from the head. */
     destroyList(): any {
@@ -63,7 +63,7 @@ export class CList {
         return;                             // eax not set: original returns caller's stale eax
     }
 
-    // Port of sub_41f300 — PseudoC-result/sub_41f300.c; ghidra (absent); disasm 0x41f300
+    // Original: sub_41f300 at 0x41f300
     // Table 0x478f30 op 3: item at cursor. cdecl, s0 = list.
     /** Returns the item at the cursor, or 0 if the list is empty. */
     getCurrentItem(): any {
@@ -74,7 +74,7 @@ export class CList {
         return this.cursor.getItem();
     }
 
-    // Port of sub_41f320 — PseudoC-result/sub_41f320.c; ghidra (absent); disasm 0x41f320
+    // Original: sub_41f320 at 0x41f320
     // Table 0x478f30 op 4: cursor = head; item. cdecl, s0 = list.
     /** Moves the cursor to the head and returns its item, or 0 if empty. */
     moveFirst(): any {
@@ -85,7 +85,7 @@ export class CList {
         return this.head.getItem();  // 0x41f336..0x41f338: mov ecx, [edx]; call sub_41f870 (getItem)
     }
 
-    // Port of sub_41f340 — PseudoC-result/sub_41f340.c; ghidra (absent); disasm 0x41f340
+    // Original: sub_41f340 at 0x41f340
     // Table 0x478f30 op 5: cursor = cursor.next; item, or 0 at the end (cursor unchanged). cdecl, s0 = list.
     /** Advances the cursor and returns its item, or 0 at the end (cursor unchanged). */
     moveNext(): any {
@@ -99,7 +99,7 @@ export class CList {
         return 0;                           // 0x41f35c: xor eax, eax
     }
 
-    // Port of sub_41f370 — PseudoC-result/sub_41f370.c; ghidra (absent); disasm 0x41f370
+    // Original: sub_41f370 at 0x41f370
     // Table 0x478f30 op 8: cursor = tail; item. cdecl, s0 = list.
     /** Moves the cursor to the tail and returns its item, or 0 if empty. */
     moveLast(): any {
@@ -110,7 +110,7 @@ export class CList {
         return this.tail.getItem();  // 0x41f387..0x41f38a: mov ecx, [edx+4]; call sub_41f870 (getItem)
     }
 
-    // Port of sub_41f391 — PseudoC-result/sub_41f391.c; ghidra (absent); disasm 0x41f391
+    // Original: sub_41f391 at 0x41f391
     // Table 0x478f30 op 6: cursor = cursor.prev; item, or 0 at the start (cursor unchanged). cdecl, s0 = list.
     /** Steps the cursor back and returns its item, or 0 at the start (cursor unchanged). */
     movePrev(): any {
@@ -124,7 +124,7 @@ export class CList {
         return 0;                           // 0x41f3ae: xor eax, eax
     }
 
-    // Port of sub_41f3c2 — PseudoC-result/sub_41f3c2.c; ghidra fcn.0041f3c2.c; disasm 0x41f3c2
+    // Original: sub_41f3c2 at 0x41f3c2
     // Op dispatch. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = op (callee reads the low word, movzx).
     // No bounds check; a 0 table entry is a call to NULL (callAddr throws for it).
     /** Dispatches a cursor op (3 current, 4 first, 5 next, 6 prev, 8 last) via table 0x478f30. */
@@ -135,7 +135,7 @@ export class CList {
         return callAddr(ro_u32(0x478f30 + eax * 4), this);
     }
 
-    // Port of sub_41f3e0 — PseudoC-result/sub_41f3e0.c; ghidra fcn.0041f3e0.c; disasm 0x41f3e0
+    // Original: sub_41f3e0 at 0x41f3e0
     // Insert. __thiscall (ecx = this), 2 stack slots (ret 8): s0 = mode (low word, movzx), s1 = item (CRefItem).
     // Returns 0xa if the node allocation fails, else 1.
     /** Wraps item in a new node and links it (4 front, 5 after, 6 before cursor, 7 sorted, 8 back). */
@@ -262,7 +262,7 @@ export class CList {
         return 1;                           // 0x41f642: mov eax, 1
     }
 
-    // Port of sub_41f670 — PseudoC-result/sub_41f670.c; ghidra fcn.0041f670.c; disasm 0x41f670
+    // Original: sub_41f670 at 0x41f670
     // Remove cursor node and delete it. __fastcall (ecx = this), plain ret.
     /** Unlinks and deletes the cursor node, moving the cursor to a neighbor. */
     removeCurrent(): any {
@@ -325,7 +325,7 @@ export class CList {
         return 0;                           // 0x41f792: ret (eax = 0)
     }
 
-    // Port of sub_436cd0 — PseudoC-result/sub_436cd0.c; ghidra fcn.00436cd0.c; disasm 0x436cd0
+    // Original: sub_436cd0 at 0x436cd0
     // Same body as sub_436c90 (ecx = CList; callers 0x4347ca/0x4347da/0x436037 pass [CStartNetScreen+0xe4] = &CApp+0x10810).
     // X5 choice: CList-typed (ecx goes unchanged to sub_414d80). The pointee is a CAppSub10810 whose CList sits at +0 and
     // is held as field_0x0, so every JS caller passes `field_0xe4.field_0x0`.
@@ -335,9 +335,9 @@ export class CList {
         return i16(this.getCount());                        // 0x436cdf: cwde; 0x436ce3: ret
     }
 
-    // Port of sub_45c443 — PseudoC-result/sub_45c443.c; ghidra fcn.0045c443.c; disasm 0x45c443
+    // Original: sub_45c443 at 0x45c443
     // __thiscall, 1 stack slot (ret 4). ecx is handed unchanged to the CList routine sub_41f3e0, so it is the CList at
-    // CNameList_45c350 +0 (decision X5: `field_0x0`); the only caller sub_45c4e4 @0x45c552 passes `edi.field_0x0`.
+    // CNameList_45c350 +0 (`field_0x0`); the only caller sub_45c4e4 @0x45c552 passes `edi.field_0x0`.
     // Appends item s0 (sub_41f3e0 mode 8); if that does not return 1, deletes the item (vt+0(1)).
     /** Appends item at the tail (mode 8); deletes the item if insertion fails. */
     appendOrDeleteItem(item: any): any {
@@ -350,7 +350,7 @@ export class CList {
       return eax;                                        // 0x45c46b..0x45c46f: ret 0x4 (eax = last callee result)
     }
 
-    // Port of sub_45c5e0 — PseudoC-result/sub_45c5e0.c; ghidra fcn.0045c5e0.c; disasm 0x45c5e0
+    // Original: sub_45c5e0 at 0x45c5e0
     // __fastcall, plain `ret`. ecx goes straight to the CList count getter sub_414d80, so it is the CList at
     // CNameList_45c350 +0 (decision X5; the only caller sub_45c563 @0x45c574 passes `ebx.field_0x0`).
     // Returns the sign-extended word count.
@@ -360,7 +360,7 @@ export class CList {
       return (eax << 16) >> 16;                          // 0x45c5ef: cwde; 0x45c5f3: ret
     }
 
-    // Port of sub_45f8b8 — PseudoC-result/sub_45f8b8.c; ghidra fcn.0045f8b8.c; disasm 0x45f8b8
+    // Original: sub_45f8b8 at 0x45f8b8
     // __fastcall (ecx = CList, +0x288 list): unlink and delete every head node. Plain ret.
     /** Repeatedly unlinks the head node and deletes its item until the list is empty. */
     deleteAllItems(): any {

@@ -19,7 +19,7 @@ import { appendErrorLog } from "./free_433b20.js";
 
 // vtable 0x477844
 export class CScheduler10 extends CScheduler {
-    // Port of sub_416fc8 — PseudoC-result/sub_416fc8.c; ghidra fcn.00416fc8.c (absent); reko 0x416fc8
+    // Original: sub_416fc8 at 0x416fc8
     // Slot +0x08: current bucket ->vt[0xc](4, 0).
     getCurrentEvent(): any {
         // 0x416fd2..0x416fdd: ecx = (field_0x10*6 + field_0x2c) * 0x14   (lea eax,[eax+2*eax]; add eax,eax)
@@ -30,7 +30,7 @@ export class CScheduler10 extends CScheduler {
         return ecx.seekRecord(4, 0);
     }
 
-    // Port of sub_416ff3 — PseudoC-result/sub_416ff3.c; ghidra fcn.00416ff3.c (absent); reko 0x416ff3
+    // Original: sub_416ff3 at 0x416ff3
     // Slot +0x0c: pending-event count from the cursor to slot 5 of the cursor hour.
     countPendingEventsInHour(): any {
         let result: any = 0;                                 // 0x416ffe: [ebp-0x14] = 0
@@ -61,7 +61,7 @@ export class CScheduler10 extends CScheduler {
         return result;                                  // 0x41701a: eax = [ebp-0x14]
     }
 
-    // Port of sub_417080 — PseudoC-result/sub_417080.c; ghidra fcn.00417080.c (absent); reko 0x417080
+    // Original: sub_417080 at 0x417080
     // Slot +0x10: advance cursor hour (+0x20) / day (+0x1c) / page (+0x18); minute (+0x24) = 0.
     advanceCursorHour(): any {
         this.cursorHour = (this.cursorHour + 1) >>> 0; // 0x417085: inc dword [edx+0x20]
@@ -80,7 +80,7 @@ export class CScheduler10 extends CScheduler {
         return result;                                  // eax at 0x4170b1
     }
 
-    // Port of sub_4170b2 — PseudoC-result/sub_4170b2.c; ghidra fcn.004170b2.c (absent); reko 0x4170b2
+    // Original: sub_4170b2 at 0x4170b2
     // Slot +0x00: advance (slot +0x2c 0..5, hour +0x10, day +0xc) to the next non-empty bucket of page 0.
     advanceToNextEvent(): any {
         let result: any;
@@ -131,7 +131,7 @@ export class CScheduler10 extends CScheduler {
         return result;                                  // 0x4171fb: eax from sub_414d80
     }
 
-    // Port of sub_417202 — PseudoC-result/sub_417202.c; ghidra fcn.00417202.c (absent); reko 0x417202
+    // Original: sub_417202 at 0x417202
     // Slot +0x14: delete the current event of the current bucket, then this->vt[0]().
     removeCurrentEvent(): any {
         // 0x41720d..0x417223: esi = (field_0x10*6 + field_0x2c)*0x14 + (*(this+0x28))[0][field_0xc]
@@ -144,7 +144,7 @@ export class CScheduler10 extends CScheduler {
         return this.advanceToNextEvent();                  // 0x417238..0x41723c: call [vt+0]
     }
 
-    // Port of sub_417242 — PseudoC-result/sub_417242.c; ghidra fcn.00417242.c (absent); reko 0x417242
+    // Original: sub_417242 at 0x417242
     // Slot +0x18 (thiscall, ret 4): remove every event of arg2 from every bucket of every page, then this->vt[0]().
     removeEventsFor(target: any): any {
         let i: any = 0;                                      // 0x41724e: mov word [ebp-0x10], 0
@@ -169,7 +169,7 @@ export class CScheduler10 extends CScheduler {
         return this.advanceToNextEvent();                  // 0x4172c7..0x4172cc: call [vt+0]
     }
 
-    // Port of sub_4172d7 — PseudoC-result/sub_4172d7.c; ghidra fcn.004172d7.c (absent); reko 0x4172d7
+    // Original: sub_4172d7 at 0x4172d7
     // Slot +0x1c (thiscall, ret 0xc): schedule (target arg2, int16 code arg3, uint32 minute time arg4),
     // stored time rounded down to a multiple of 10.
     scheduleEvent(target: any, code: any, time: any): any {
@@ -180,14 +180,14 @@ export class CScheduler10 extends CScheduler {
         // Note: unlike sub_416e35 there is no NULL check here (0x4172f6..0x4172f9 dereferences directly).
         const var_18 = gmtime(var_10);
         // 0x4172f9: mov si, word [eax+0x1c] (tm_yday read as word)
-        // struct tm = CRT_tm (_layouts_extra.json): +0x1c tm_yday, +0x8 tm_hour, as written by the sub_46bfbc shim
+        // struct tm = CRT_tm: +0x1c tm_yday, +0x8 tm_hour, as written by the sub_46bfbc shim
         // (crt.js; crt-library.md §3.6).
         const si = lo16s(var_18.field_0x1c);
         // 0x417300..0x417312: cmp dword [movsx(si)*4 + (*(this+0x28))[0]], 0; jne 0x41734d
         if (!this.slotPages[0][si]) {
             // 0x417314..0x417319: operator new(0xb40) = 0x90 * 0x14 @0x417319, then built by the vector ctor
             // iterator sub_46b8e8: a JS Array of 0x90 CObList_Sched10 elements (§7b; WorldScheduler.md §E.3b).
-            // decision X2: new memory is zero-filled, so each element is zeroInit'ed.
+            // new memory is zero-filled, so each element is zeroInit'ed.
             const eax_1 = [];
             for (let n: any = 0; n < 0x90; n++) {
                 eax_1[n] = new CObList_Sched10();
@@ -204,7 +204,7 @@ export class CScheduler10 extends CScheduler {
         // 0x417363..0x417369: edx = ebx % 10 (div, unsigned); sub ebx, edx
         ebx = (ebx - ((ebx >>> 0) % 10)) | 0;
         // 0x41736b..0x41736f: push ebx; lea ecx, [ebp-8]; call sub_402cb0 (CPtr set, returns this)
-        const var_8 = new CPtr();             // decision X2: stack-local struct
+        const var_8 = new CPtr();             // stack-local struct
         const eax_2 = var_8.setValue(ebx);
         // 0x41737c..0x41738a: ecx = (tm.field_0x8*6 + var_14) * 0x14
         const idx = (Math.imul(var_18.field_0x8, 6) + var_14) | 0;
@@ -214,13 +214,13 @@ export class CScheduler10 extends CScheduler {
         return ecx.addEvent(target, code, eax_2.field_0x0);
     }
 
-    // Port of sub_4173a6 — PseudoC-result/sub_4173a6.c; ghidra fcn.004173a6.c (absent); reko 0x4173a6
+    // Original: sub_4173a6 at 0x4173a6
     // Slot +0x04: this->vt[0]().
     seekFirstEvent(): any {
         return this.advanceToNextEvent();                  // 0x4173ad..0x4173b2: call [vt+0]
     }
 
-    // Port of sub_416f10 — PseudoC-result/sub_416f10.c; ghidra fcn.00416f10.c; reko 0x416f10
+    // Original: sub_416f10 at 0x416f10
     // CScheduler10 ctor (fastcall, ecx = this). Returns this.
     /** Constructor (CScheduler10). */
     initScheduler10(): any {
@@ -230,17 +230,17 @@ export class CScheduler10 extends CScheduler {
         do {
             // 0x416f38..0x416f41: push (*(this+4))[movsx i]; call sub_46af0c (operator delete)
             // UNVERIFIED: WorldScheduler.md Open question #2 — field_0x4 is left pointing at the freed pages
-            // (decision X7: the pointer stays as it is); sub_416ff3 still reads them.
+            // (the pointer stays as it is); sub_416ff3 still reads them.
             crtOperatorDelete(this.pages[i]);
             i = i16(i + 1);                 // 0x416f46: inc word [ebp-8]
         } while (u16(i) < 5);               // 0x416f4d..0x416f52: cmp word [ebp-8], 5; jb
         this.currentSlot = 0;                // 0x416f57
-        // 0x416f5e..0x416f6b: operator new(0x14) @0x416f60: raw buffer of 5 page pointers (§12c), see the file header.
+        // 0x416f5e..0x416f6b: operator new(0x14) @0x416f60: raw buffer of 5 page pointers, see the file header.
         // Its entries are all written by the loop below before any read.
         this.slotPages = new Array(5).fill(0);
         i = 0;                              // 0x416f6d: mov word [ebp-8], 0
         do {
-            // 0x416f7b..0x416f80: operator new(0x5d0) @0x416f80: raw buffer of 0x174 pointers (§12c), see the file header
+            // 0x416f7b..0x416f80: operator new(0x5d0) @0x416f80: raw buffer of 0x174 pointers, see the file header
             const eax = new Array(0x174).fill(0);
             this.slotPages[i] = eax;       // 0x416f85..0x416f91
             let j: any = 0;                      // 0x416f94: xor ebx, ebx
@@ -254,7 +254,7 @@ export class CScheduler10 extends CScheduler {
     }
 }
 
-// Port of sub_4177e0 — PseudoC-result/sub_4177e0.c; ghidra fcn.004177e0.c; reko 0x4177e0
+// Original: sub_4177e0 at 0x4177e0
 // Destroy an E.3b day array: vector dtor iterator over 0x90 CObList_Sched10 (dtor sub_417810).
 /** Destroys the 0x90 per-slot event lists of the coarse scheduler. */
 export function destroyScheduler10DayLists(dayLists: any) {

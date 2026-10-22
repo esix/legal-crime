@@ -2,7 +2,6 @@
 // Movement / path-following command base: +0x28 actor, +0x2c destination, +0x30 captured actor position,
 // +0x34 detour flag, +0x38 detour waypoint, +0x3c 6-entry position history, +0x54 CPtr timestamp, +0x58 one-shot flag.
 // Also holds the free cdecl helper sub_428244 (ControlsCommands.md §4: CCommandEx static helper).
-// Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { hi16s, hi16u, lo16s, ref } from "../runtime/mem.js";
 import { CCommand, CPtr, setClass } from "./classes.ts";
@@ -11,14 +10,14 @@ import { crtOperatorDelete } from "./crt.js";
 
 // vtable 0x480bac
 export class CCommandEx extends CCommand {
-    // Port of sub_424310 — PseudoC-result/sub_424310.c; ghidra fcn.00424310.c (absent); disasm 0x424310
+    // Original: sub_424310 at 0x424310
     // vtable slot +0x8c; fastcall (ecx = this), plain ret (0x424320). Returns +0x2c (destination).
     /** Returns the destination/target object pointer (+0x2c). */
     getTargetObject(): any {
       return this.destination;                 // 0x424314..0x42431a: [ebp-4] = ecx; eax = [eax+0x2c]
     }
 
-    // Port of sub_424330 — PseudoC-result/sub_424330.c; ghidra fcn.00424330.c (absent); disasm 0x424330
+    // Original: sub_424330 at 0x424330
     // vtable slot +0x74 (deleting dtor); thiscall (this, flags), ret 4 (0x42435a).
     destroyCommand(flags: any): any {
       if (this) {                              // 0x424336..0x424338: test ebx, ebx; je 0x424356
@@ -31,7 +30,7 @@ export class CCommandEx extends CCommand {
       return this;                             // 0x424356: mov eax, ebx
     }
 
-    // Port of sub_4279e7 — PseudoC-result/sub_4279e7.c; ghidra fcn.004279e7.c; disasm 0x4279e7
+    // Original: sub_4279e7 at 0x4279e7
     // vtable slot +0x2c (Execute(int16 event)); thiscall (this, event), ret 4 (0x427b88 / 0x427ba7).
     // Path-following step: asks sub_427ef5 for the move direction toward the destination, uses the detour helper
     // sub_428244 when blocked, then issues the move to the actor (vt+0x140 / +0x198) and reschedules itself.
@@ -147,21 +146,21 @@ export class CCommandEx extends CCommand {
       return 1;                               // 0x427b9c: mov eax, 1
     }
 
-    // Port of sub_428470 — PseudoC-result/sub_428470.c; ghidra fcn.00428470.c (absent); disasm 0x428470
+    // Original: sub_428470 at 0x428470
     // vtable slot +0x7c; fastcall (ecx = this), plain ret (0x42848b).
     cancelCommand(): any {
       this.world.unregisterObject(this);         // 0x428476..0x42847a: push ebx; ecx = [ebx+8] (world); call sub_43ab50 (ret 4)
       return this.finishCommand();           // 0x42847f..0x428483: ecx = ebx; call [vt+0x88]; eax = its result
     }
 
-    // Port of sub_428490 — PseudoC-result/sub_428490.c; ghidra fcn.00428490.c; disasm 0x428490
+    // Original: sub_428490 at 0x428490
     // vtable slot +0x88; fastcall (ecx = this), plain ret (0x4284aa).
     finishCommand(): any {
       // 0x428497..0x4284a2: push 0xf; push this; ecx = [this+8] (world); call sub_43ae61 (ret 8); eax = its result
       return this.world.addToCategoryList(this, 0xf);
     }
 
-    // Port of sub_427910 — PseudoC-result/sub_427910.c; ghidra fcn.00427910.c; disasm 0x427910
+    // Original: sub_427910 at 0x427910
     // fastcall (ecx = this), plain ret (0x42793d). Clears +0x58/+0x34 and fills the +0x3c history with 0xffff.
     /** Clears the detour/one-shot flags and fills the 6-entry position history with -1. */
     resetPositionHistory(): any {
@@ -177,7 +176,7 @@ export class CCommandEx extends CCommand {
       return this;                             // eax = this at ret (0x427914, not changed afterwards)
     }
 
-    // Port of sub_427940 — PseudoC-result/sub_427940.c; ghidra fcn.00427940.c; disasm 0x427940
+    // Original: sub_427940 at 0x427940
     // thiscall (this, packed point s0 = x | y<<16), ret 4 (0x4279a6). Shifts history entries 0..4 to 1..5 and
     // stores the new point in entry 0. Returns ax-only (last value loaded into ax = y word @0x42799d).
     /** Shifts the position history down and stores the new packed position at entry 0. */
@@ -198,7 +197,7 @@ export class CCommandEx extends CCommand {
       return hi16u(packedPos);                     // ax-only: ax = word [ebp+0xa] (upper eax bits are stale)
     }
 
-    // Port of sub_4279b0 — PseudoC-result/sub_4279b0.c; ghidra fcn.004279b0.c; disasm 0x4279b0
+    // Original: sub_4279b0 at 0x4279b0
     // thiscall (this, packed point s0 = x | y<<16), ret 4 (0x4279e4). Counts history entries equal to the point.
     /** Counts how many position-history entries equal the given packed position. */
     countPositionInHistory(packedPos: any): any {
@@ -219,7 +218,7 @@ export class CCommandEx extends CCommand {
       return esi;                             // 0x4279df: mov eax, esi
     }
 
-    // Port of sub_4278b5 — PseudoC-result/sub_4278b5.c; ghidra fcn.004278b5.c; disasm 0x4278b5
+    // Original: sub_4278b5 at 0x4278b5
     // ctor (world = 0); fastcall (ecx = this), plain ret (0x4278dd).
     /** Constructor (CCommandEx). */
     initCommandExDefault(): any {
@@ -230,7 +229,7 @@ export class CCommandEx extends CCommand {
       return this;                             // 0x4278d9: mov eax, ebx
     }
 
-    // Port of sub_4278e0 — PseudoC-result/sub_4278e0.c; ghidra fcn.004278e0.c; disasm 0x4278e0
+    // Original: sub_4278e0 at 0x4278e0
     // ctor; thiscall (this, world), ret 4 (0x427909).
     /** Constructor (CCommandEx). */
     initCommandEx(world: any): any {

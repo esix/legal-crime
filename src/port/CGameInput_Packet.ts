@@ -2,8 +2,7 @@
 // _layouts.json "CGameInput_Packet"). Fields: +0x8 ptr comm object (CApp+0xe0), +0xc int8[0x104] packet data,
 // +0x110 int32 read cursor.
 // Pointers into byte arrays are typed-array views starting at the pointed-to byte (`arr.subarray(off)`),
-// as in free_402000.js sub_404fd8; scalar out-params are refs (`.set`) (§4).
-// Faithful port; see docs/specs/structs/_conventions.md.
+// as in free_402000.js sub_404fd8; scalar out-params are refs (`.set`).
 // <imports>
 import { localRef } from "../runtime/mem.js";
 import { CGameInput, setClass } from "./classes.ts";
@@ -15,7 +14,7 @@ import { appendErrorLog } from "./free_433b20.js";
 
 // vtable 0x476514
 export class CGameInput_Packet extends CGameInput {
-    // Port of sub_404f58 — PseudoC-result/sub_404f58.c; ghidra fcn.00404f58.c (absent); disasm 0x404f58
+    // Original: sub_404f58 at 0x404f58
     // vtable 0x476514 slot +0x8 (fetch packet). __thiscall (ecx = this), plain `ret` (0 stack slots).
     // The `push eax` @0x404f5b only reserves the local [ebp-4] (out-param of the receive call); it is not a param.
     beginRead(): any {
@@ -51,15 +50,15 @@ export class CGameInput_Packet extends CGameInput {
         return 1;                                           // 0x404fc8: mov eax, 0x1
     }
 
-    // Port of sub_404fd3 — PseudoC-result/sub_404fd3.c; ghidra fcn.00404fd3.c (absent); disasm 0x404fd3
+    // Original: sub_404fd3 at 0x404fd3
     // vtable 0x476514 slot +0x4: empty, plain `ret`. No register/stack inputs (ecx not read).
-    // Vtable-slot target: takes ecx first although the body never reads it (_conventions.md §7a Q1).
+    // Vtable-slot target: takes ecx first although the body never reads it.
     endRead(): any {
         // 0x404fd6..0x404fd7: pop ebp; ret
         return; // eax not set: original returns caller's stale eax
     }
 
-    // Port of sub_405012 — PseudoC-result/sub_405012.c; ghidra fcn.00405012.c (absent); disasm 0x405012
+    // Original: sub_405012 at 0x405012
     // vtable 0x476514 slot +0x18 (read byte). __thiscall (ecx = this), ret 4: s0 = char* out (byte store @0x405040).
     // Returns the token length from sub_404fd8 (eax after `add [ecx], eax` @0x405055).
     readInt8(out: any): any {
@@ -77,7 +76,7 @@ export class CGameInput_Packet extends CGameInput {
         return eax;                                         // eax = sub_404fd8 result
     }
 
-    // Port of sub_405061 — PseudoC-result/sub_405061.c; ghidra fcn.00405061.c (absent); disasm 0x405061
+    // Original: sub_405061 at 0x405061
     // vtable 0x476514 slot +0x10 (read int16). __thiscall (ecx = this), ret 4: s0 = int16* out (word store @0x405090).
     // Returns the token length from sub_404fd8.
     readInt16(out: any): any {
@@ -95,7 +94,7 @@ export class CGameInput_Packet extends CGameInput {
         return eax;                                         // eax = sub_404fd8 result
     }
 
-    // Port of sub_4050b2 — PseudoC-result/sub_4050b2.c; ghidra fcn.004050b2.c (absent); disasm 0x4050b2
+    // Original: sub_4050b2 at 0x4050b2
     // vtable 0x476514 slot +0x14 (read int32). __thiscall (ecx = this), ret 4: s0 = int32* out (dword store @0x4050e0).
     // Returns the token length from sub_404fd8.
     readInt32(out: any): any {
@@ -113,7 +112,7 @@ export class CGameInput_Packet extends CGameInput {
         return eax;                                         // eax = sub_404fd8 result
     }
 
-    // Port of sub_405101 — PseudoC-result/sub_405101.c; ghidra fcn.00405101.c (absent); disasm 0x405101
+    // Original: sub_405101 at 0x405101
     // vtable 0x476514 slot +0xc (read length-prefixed string). __thiscall (ecx = this), ret 4: s0 = char* dst buffer
     // (byte view). Skips spaces (cursor < 0xff, signed), copies field_0xc[cur] bytes from field_0xc[cur+1..] to dst,
     // NUL-terminates dst. Returns the sign-extended length byte (eax from movsx @0x405160).
@@ -143,7 +142,7 @@ export class CGameInput_Packet extends CGameInput {
         return eax_2;                                       // eax = movsx length byte
     }
 
-    // Port of sub_4051a7 — PseudoC-result/sub_4051a7.c; ghidra fcn.004051a7.c (absent); disasm 0x4051a7
+    // Original: sub_4051a7 at 0x4051a7
     // vtable 0x476514 slot +0x20 (debug dump). __thiscall (ecx = this, spilled to [ebp-0x404]), plain `ret`.
     // Returns the second sub_437280 call's eax (no eax write after it; add esp @0x405210).
     dumpDebug(): any {
@@ -161,7 +160,7 @@ export class CGameInput_Packet extends CGameInput {
         return eax_2;
     }
 
-    // Port of sub_405176 — PseudoC-result/sub_405176.c; ghidra fcn.00405176.c; disasm 0x405176
+    // Original: sub_405176 at 0x405176
     // ctor. __thiscall (ecx = this), ret 8: s0 = CWorld* (pushed to sub_404ca0), s1 = comm object (+0x8).
     // Returns ecx after sub_404ca0, which leaves ecx = this (sub_404ca0 only uses edx/eax, 0x404ca3..0x404cb1).
     /** Constructor (CGameInput_Packet). */
@@ -172,7 +171,7 @@ export class CGameInput_Packet extends CGameInput {
         return this;                                        // 0x405192: mov eax, ecx (ecx = this, unchanged by sub_404ca0)
     }
 
-    // Port of sub_414fd0 — PseudoC-result/sub_414fd0.c; ghidra fcn.00414fd0.c; disasm 0x414fd0
+    // Original: sub_414fd0 at 0x414fd0
     // cdecl (caller cleanup, 2 slots): s0 = input stream (CGameInput*: CWorld+0x4d2 at the only call site 0x43b376),
     // s1 = ref to a CCommand* out-param ([ebp-0xc] of sub_43b354). Reads a command type byte from the stream, creates
     // the command with sub_42fe20, loads it from the stream, and deletes it again if its slot +0x5c returns 0.

@@ -1,15 +1,14 @@
 // CNetMsg_491424 — vtable 0x491424, base CNetMsgBase (0x491370), size 0x4 (docs/specs/structs/Network.md
 // §CNetMsg_491424; _layouts.json "CNetMsg_491424"). Built by the episode loader sub_4670a5
 // (operator new(0x4) @0x4677cb -> sub_4640f0). No fields beyond the vtable.
-// Slots +0x0 sub_464106, +0x4 sub_464140, +0x8 sub_4635e0 (_vtables.json).
-// Faithful port; see docs/specs/structs/_conventions.md.
+// Slots +0x0 sub_464106, +0x4 sub_464140, +0x8 sub_4635e0.
 // <imports>
 import { CNetMsgBase, setClass } from "./classes.ts";
 // </imports>
 
 // vtable 0x491424
 export class CNetMsg_491424 extends CNetMsgBase {
-    // Port of sub_464106 — PseudoC-result/sub_464106.c; (no ghidra file); disasm 0x464106
+    // Original: sub_464106 at 0x464106
     // Vtable slot +0x0 (0x491424). ecx not read (Q1: takes ecx). 1 stack slot (ret 4): s0 = world.
     // Returns 1 unless world+0x162 (sub_43c184) is non-NULL and its vt[+0x54]() != 0, in which case 0.
     isEpisodeEndMet(world: any): any {
@@ -27,7 +26,7 @@ export class CNetMsg_491424 extends CNetMsgBase {
       return (eax >>> 0) < 0x1 ? 0x1 : 0;               // 0x464138: ret 0x4
     }
 
-    // Port of sub_464140 — PseudoC-result/sub_464140.c; (no ghidra file); disasm 0x464140
+    // Original: sub_464140 at 0x464140
     // Vtable slot +0x4 (0x491424). ecx not read (Q1: takes ecx). 1 stack slot (ret 4): s0 = object.
     // Returns 1 if s0->vt[+0x54]() != 0, else 0.
     isVictoryFor(player: any): any {
@@ -37,7 +36,7 @@ export class CNetMsg_491424 extends CNetMsgBase {
       return (eax >>> 0) < 0x1 ? 0 : 0x1;               // 0x464152: ret 0x4
     }
 
-    // Port of sub_4640f0 — PseudoC-result/sub_4640f0.c; ghidra fcn.004640f0.c; disasm 0x4640f0
+    // Original: sub_4640f0 at 0x4640f0
     // Ctor. __thiscall (ecx = this), no stack slots (plain ret).
     /** Constructor (CNetMsg_491424). */
     initNetMsg491424(): any {

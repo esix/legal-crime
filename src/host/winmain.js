@@ -1,4 +1,4 @@
-// winmain.js — host bootstrap and inverted WinMain message loop (docs/specs/host-layer.md §2.1, §3.5).
+// winmain.js — host bootstrap and inverted WinMain message loop.
 //
 // §3.5 (user decision 2026-10-13): the game runs on the browser main thread. The ported sub_41ebd5
 // (src/port/free_41bf1c.js) stays unchanged but is NOT called; this file mirrors it statement for statement,
@@ -55,7 +55,7 @@ let winMainResult = 0;
 export function winMainBegin(s0, s1, s2, s3) {
     let ebx;
     F.var_11c = zeroInit({}, 'W32_MSG');                // [ebp-0x11c]: MSG
-    F.var_fc = new Uint8Array(0xfc);                    // [ebp-0xfc] (§12b)
+    F.var_fc = new Uint8Array(0xfc);                    // [ebp-0xfc]
     let eax = 0;                                        // 0x41ebdf: xor eax, eax
     F.var_100 = eax;                                    // 0x41ebe1: mov [ebp-0x100], eax
     G.data_4e49d0 = s0;                                 // 0x41ebe7..0x41ebea: mov [0x4e49d0], hInstance
@@ -116,7 +116,7 @@ export function winMainBegin(s0, s1, s2, s3) {
     // 0x41ec43..0x41ec50: push 0x10844; call operator new; add esp,4; mov ebx, eax
     ebx = crtOperatorNew(0x10844);
     if (ebx !== 0) {                                    // 0x41ec52: test ebx,ebx; je 0x41ec5f
-        zeroInit(ebx, 'CApp');                          // decision X2: new memory is zero-filled
+        zeroInit(ebx, 'CApp');                          // new memory is zero-filled
         ebx = ebx.initApp();                          // 0x41ec56..0x41ec5d: mov ecx, ebx; call 0x419337; mov ebx, eax
     }
     G.data_477994 = ebx;                                // 0x41ec61: mov [0x477994], ebx
@@ -137,7 +137,7 @@ export function winMainBegin(s0, s1, s2, s3) {
 // GetMessageA), PUMP_DONE (GetMessageA returned 0; winMainEnd ran) or the dispatched message number.
 export function winMainPump() {
     // 0x41ecb6..0x41ecc3 (first) / 0x41ecf9..0x41ed06 (later): push 0; push 0; push 0; lea eax,[ebp-0x11c];
-    // push eax; call [0x401fc8] GetMessageA — non-blocking host form (§3.5)
+    // push eax; call [0x401fc8] GetMessageA — non-blocking host form
     const r = hostGetMessage(F.var_11c);
     if (r < 0) return PUMP_IDLE;
     if (r === 0) {                                      // 0x41ecc9 / 0x41ed0c: test eax,eax; jne 0x41ecdf not taken
@@ -158,7 +158,7 @@ export function winMainEnd(msg) {
 
 // ---- CRT pieces of the startup that have no JS port (crt-library.md §2.3) ----
 
-// Port of sub_46a398 — _cinit initializer (table 0x4a0bac..0x4a0b98): disasm 0x46a398
+// Original: sub_46a398 at 0x46a398
 // `call 0x46a388; mov [0x4e469c], eax; ret` — the clock() base = GetTickCount() - [0x4e469c] with [0x4e469c] = 0
 // (initGlobals), i.e. the tick at startup, so that clock() (crt.js sub_46a388) counts from the CRT start.
 // UNVERIFIED (spec wording): §2.1 step 3 says "G.data_4e469c = 0 with hostTickMs() starting at 0"; hostTickMs()
@@ -167,7 +167,7 @@ function sub_46a398() {
     G.data_4e469c = clock();                       // 0x46a398..0x46a39d
 }
 
-// ---- scheduler (§3.5) ----
+// ---- scheduler ----
 let stopped = false;
 let scheduled = false;
 let running = false;
@@ -222,7 +222,7 @@ function runPump() {
     else armTimer();
 }
 
-// Top level: only HostExit is caught (§12e); the canvas keeps its last frame (Q-UI-5). Any other error stops the
+// Top level: only HostExit is caught; the canvas keeps its last frame (Q-UI-5). Any other error stops the
 // pump and propagates.
 function topLevelCatch(e) {
     stopped = true;
@@ -235,13 +235,13 @@ function topLevelCatch(e) {
 // Host bootstrap (§2.1 steps adapted per §3.5).
 export async function boot(canvas) {
     H.canvas = canvas;
-    // Step 1: image, globals (_conventions.md §6), vtables + VA registry (registry.js initRegistry).
+    // Step 1: image, globals, vtables + VA registry (registry.js initRegistry).
     const resp = await fetch(IMAGE_URL);
     if (!resp.ok) throw new Error('boot: ' + IMAGE_URL + ' -> HTTP ' + resp.status);   // load error (shown by port_main.js)
     initImage(await resp.arrayBuffer());
     initGlobals();
     initRegistry();
-    // Step 2: virtual file store (§9) — every listed asset is preloaded before the static ctors (§3.5, Q-FS-1).
+    // Step 2: virtual file store — every listed asset is preloaded before the static ctors (§3.5, Q-FS-1).
     await preloadAssets();
     await preloadPictures();
     // hInstance = host module object (non-zero; resource module for LoadCursorA / LoadIconA, §2.1 step 5).
@@ -256,7 +256,7 @@ export async function boot(canvas) {
         sub_46a398();
         // Step 4: game static constructors in table order (crt-library.md §2.3 step 8). sub_470b60 (FPU init,
         // control word 0x13BF) precedes them in the table; the x87 emulation (src/runtime/x87.js) always runs at
-        // PC=64 (§12a), so it has no host counterpart.
+        // PC=64, so it has no host counterpart.
         initPlayerNodePool();
         initGameSessionPool();
         initMapObjectTagTable();

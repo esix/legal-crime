@@ -1,11 +1,10 @@
 // C45d146 "CMessSend" — no vtable, size 0x20 (UIObjectsSmall.md §8; _layouts.json "C45d146").
 // Fields: +0x0 ptr surface (Pics\MessSend.bmp), +0x4 int32 hovered button, +0x8 ptr CWorld, +0xc ptr dragged item
 // (CRefItem_48e390, ctor sub_45d0b0), +0x10 embedded CList (nested object, §4).
-// DirectDraw COM objects are host objects called through `obj.vtable[off](obj, ...)` (§5, §12d), as in C45fd50.js.
+// DirectDraw COM objects are host objects called through `obj.vtable[off](obj, ...)`, as in C45fd50.js.
 // Read-only image data used here (_globals.json "mutable": false): button boxes 0x48e2fc..0x48e314, the 16-byte-stride
 // slot table 0x48e31c/0x48e320 (indexed by the player's slot +0xe4 value), the drop-zone bounds 0x48e324..0x48e354,
 // strings 0x48e35c "Pics\MessSend.bmp" and 0x48e36e "Couldn't load Pics\MessSend.bmp" (_globals.md l.2004-2005).
-// Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_i32, ro_u16 } from "../runtime/image.js";
@@ -24,7 +23,7 @@ export class C45d146 {
     constructor() { initLayout(this, new.target); }
 
 
-    // Port of sub_45d146 — PseudoC-result/sub_45d146.c; ghidra fcn.0045d146.c; disasm 0x45d146
+    // Original: sub_45d146 at 0x45d146
     // ctor. __thiscall: ecx = this (spilled [ebp-0x1c] @0x45d14f), one stack slot s0 = CWorld* (ret 4 @0x45d224).
     // For every player of CWorld list 2 except the local one (sub_43c184) whose slot +0x54 is nonzero, creates a
     // CRefItem_48e390 (new 0x18 + sub_45d0b0), inserts it into the CList at +0x10 (sub_41f3e0 mode 8) and positions it
@@ -112,7 +111,7 @@ export class C45d146 {
       return this;                                      // 0x45d21b: mov eax, [ebp-0x1c]; ret 0x4
     }
 
-    // Port of sub_45d2c8 — PseudoC-result/sub_45d2c8.c; ghidra fcn.0045d2c8.c; disasm 0x45d2c8
+    // Original: sub_45d2c8 at 0x45d2c8
     // Cleanup. __thiscall: ecx = this (@0x45d2cf), plain `ret` (0x45d304). Deletes every list item, releases the
     // surface, then destroys the CList (sub_41f2c7).
     /** Deletes all player icon items, releases the surface and destroys the item list. */
@@ -141,7 +140,7 @@ export class C45d146 {
       // eax not set: original returns caller's stale eax (_abi.json sub_45d2c8 returns "none")
     }
 
-    // Port of sub_45d330 — PseudoC-result/sub_45d330.c; ghidra fcn.0045d330.c; disasm 0x45d330
+    // Original: sub_45d330 at 0x45d330
     // __thiscall: ecx = this (spilled @0x45d334), one stack slot s0 (ret 4 @0x45d353), never read.
     // The `push eax` @0x45d333 only reserves the local [ebp-0x4]; eax is not a param.
     /** Prepares the window by loading its bitmap; returns 1 on success, 0 on failure. */
@@ -152,7 +151,7 @@ export class C45d146 {
       return ult(eax, 1) ? 0 : 1;
     }
 
-    // Port of sub_45d356 — PseudoC-result/sub_45d356.c; ghidra fcn.0045d356.c; disasm 0x45d356
+    // Original: sub_45d356 at 0x45d356
     // __thiscall: ecx = this (@0x45d35d), plain `ret` (0x45d3a7/0x45d3d8). Loads Pics\MessSend.bmp into +0x0 and
     // sets its colour key from pixel (0xea, 0x1a4). Returns 1, or 0 if the surface could not be loaded.
     /** Loads Pics\MessSend.bmp and sets its colour key; returns 1, or 0 on failure. */
@@ -162,7 +161,7 @@ export class C45d146 {
       // 0x45d367..0x45d381: push 0; push 0; push 0x48e35c ("Pics\MessSend.bmp", _globals.md l.2004); ecx = [0x477994];
       //                     call sub_407820; push eax; call sub_407830; add esp, 0x10.
       // The caller pushes 4 slots (_abi.json params s0..s3; _abi.md §8 proven: sub_45d356 0x45d37c). All pushed
-      // values are passed literally (§7a).
+      // values are passed literally.
       const eax = ddLoadBitmap(G.data_477994.getDirectDraw(), 0x48e35c, 0, 0);
       this.surface = eax;                                // 0x45d384: mov [ebx], eax
       if (eax === 0) {                                    // 0x45d386..0x45d388: test eax, eax; jne 0x45d3a8
@@ -181,7 +180,7 @@ export class C45d146 {
       return 1;                                           // 0x45d3cf: mov eax, 0x1
     }
 
-    // Port of sub_45d3e0 — PseudoC-result/sub_45d3e0.c; ghidra fcn.0045d3e0.c; disasm 0x45d3e0
+    // Original: sub_45d3e0 at 0x45d3e0
     // Draw. __thiscall: ecx = this (@0x45d3e9), plain `ret` (0x45d53f). Returns the final eax (see return sites).
     // Pass A drops list items whose sub_45d0e6 is 0; pass B blits each item's icon (the dragged one, +0xc, with the
     // alternate source rect); pass C draws each item's text (sub_41a648) inside GetDC/ReleaseDC.
@@ -191,7 +190,7 @@ export class C45d146 {
       // 0x45d3eb..0x45d3f6: ecx = [0x477994]; call sub_41ab62; mov esi, eax (back-buffer surface)
       const esi = G.data_477994.getBackBuffer();
       // [ebp-0x30] RECT: +0x0 left [ebp-0x30], +0x4 top [ebp-0x2c], +0x8 right [ebp-0x28], +0xc bottom [ebp-0x24]
-      // Stack-local Win32 RECT (§12d), passed by reference to BltFast.
+      // Stack-local Win32 RECT, passed by reference to BltFast.
       const var_30 = zeroInit({}, 'W32_RECT');
       var_30.field_0x0 = 0;                               // 0x45d3f8..0x45d3fa: xor ecx, ecx; mov [ebp-0x30], ecx
       var_30.field_0x4 = 0;                               // 0x45d3fd: mov [ebp-0x2c], ecx
@@ -320,7 +319,7 @@ export class C45d146 {
       return esi.releaseDC(var_20.get());         // 0x45d539: eax = ReleaseDC result
     }
 
-    // Port of sub_45d686 — PseudoC-result/sub_45d686.c; ghidra fcn.0045d686.c; disasm 0x45d686
+    // Original: sub_45d686 at 0x45d686
     // Mouse down. __thiscall: ecx = this (spilled [ebp-0x1c] @0x45d68f), two stack slots s0 = x, s1 = y (each read as a
     // word: di = [ebp+0x8], si = [ebp+0xc]; ret 8). Returns 2 (button 2 box), 1 (button 1 box: every list item's player
     // gets slot +0xe8 with its zone 0..3), or 0 (an item under the cursor becomes the dragged item +0xc, or none).
@@ -412,7 +411,7 @@ export class C45d146 {
       return 0;                                           // 0x45d703: xor eax, eax; ret 0x8
     }
 
-    // Port of sub_45d840 — PseudoC-result/sub_45d840.c; ghidra fcn.0045d840.c; disasm 0x45d840
+    // Original: sub_45d840 at 0x45d840
     // Mouse up. __thiscall: ecx = this (@0x45d845), two stack slots s0 = x, s1 = y (each read as a word: dx = [ebp+0x8],
     // bx = [ebp+0xc]; ret 8). If an item is being dragged (+0xc), clamps (x-0xf, y-0xf) into the drop zone that x falls
     // in, moves the item there (sub_45dcd0) and clears +0xc.
@@ -503,7 +502,7 @@ export class C45d146 {
       // eax not set: original returns caller's stale eax (_abi.json sub_45d840 returns "none")
     }
 
-    // Port of sub_45da20 — PseudoC-result/sub_45da20.c; ghidra fcn.0045da20.c; disasm 0x45da20
+    // Original: sub_45da20 at 0x45da20
     // Mouse move. __thiscall: ecx = this (@0x45da26), two stack slots s0 = x, s1 = y (each read as a word: dx = [ebp+0x8],
     // bx = [ebp+0xc]; ret 8). Dragging (+0xc set): clamps (x-0xf, y-0xf) into the zone of x and moves the item
     // (sub_45dcd0). Otherwise updates the hovered button +0x4 and plays sound 9 when it changes to a button.
@@ -613,7 +612,7 @@ export class C45d146 {
       return eax;                                         // 0x45dba6..0x45dbab: eax = [esi+0x4]; ret 0x8
     }
 
-    // Port of sub_45dc74 — PseudoC-result/sub_45dc74.c; ghidra fcn.0045dc74.c; disasm 0x45dc74
+    // Original: sub_45dc74 at 0x45dc74
     // Restore surfaces. __thiscall: ecx = this (@0x45dc79), plain `ret` (0x45dc95).
     /** Restores the window surface and reloads its bitmap on success. */
     restoreSurface(): any {

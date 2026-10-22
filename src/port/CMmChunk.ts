@@ -1,6 +1,5 @@
 // CMmChunk — 0x14-byte MMCKINFO wrapper (stack-only, used by CMidiStream::sub_446ad0 / sub_446b70)
 // (docs/specs/structs/Audio.md §7.1; _layouts.json "CMmChunk": +0x0 ckid, +0x4 cksize, +0x8 fccType, all u32).
-// Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { initLayout } from "../runtime/layouts.js";
 // </imports>
@@ -12,7 +11,7 @@ export class CMmChunk {
     constructor() { initLayout(this, new.target); }
 
 
-    // Port of sub_446f50 — PseudoC-result/sub_446f50.c; ghidra fcn.00446f50.c; disasm 0x446f50
+    // Original: sub_446f50 at 0x446f50
     // __thiscall (ecx = this), 4 stack slots (ret 0x10 @0x446f87). Calls the base ctor sub_447080, then
     // sets +0x8 (fccType) = FOURCC(s0, s1, s2, s3) from the low byte of each slot. Returns this.
     /** Constructor that sets fccType to a FOURCC built from four characters. */
@@ -29,7 +28,7 @@ export class CMmChunk {
         return this;                               // 0x446f83: mov eax, ebx
     }
 
-    // Port of sub_446fb0 — PseudoC-result/sub_446fb0.c; ghidra fcn.00446fb0.c; disasm 0x446fb0
+    // Original: sub_446fb0 at 0x446fb0
     // __thiscall (ecx = this), 4 stack slots (ret 0x10 @0x446fe6). Calls the base ctor sub_447080, then
     // sets +0x0 (ckid) = FOURCC(s0, s1, s2, s3) from the low byte of each slot. Returns this.
     /** Constructor that sets ckid to a FOURCC built from four characters. */
@@ -47,7 +46,7 @@ export class CMmChunk {
     }
 }
 
-// Port of sub_447080 — PseudoC-result/sub_447080.c; ghidra fcn.00447080.c; disasm 0x447080
+// Original: sub_447080 at 0x447080
 // Base ctor, __thiscall (ecx = this), plain ret (0x44708d). No-op: returns this.
 /** No-op base constructor of an MMIO chunk; returns it. */
 export function initMmChunk(chunk: any) {

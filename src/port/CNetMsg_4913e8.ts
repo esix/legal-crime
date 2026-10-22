@@ -1,8 +1,7 @@
 // CNetMsg_4913e8 — vtable 0x4913e8, base CNetMsgBase (0x491370), size 0x18 (docs/specs/structs/Network.md
 // §CNetMsg_4913e8; _layouts.json "CNetMsg_4913e8"). Built by the episode loader sub_4670a5 (ctor call @0x467cbb).
-// Slots +0x0 sub_463cd8, +0x4 sub_463db8, +0x8 sub_4635e0 (_vtables.json).
+// Slots +0x0 sub_463cd8, +0x4 sub_463db8, +0x8 sub_4635e0.
 // Overlap groups (Network.md): +0x8 dword = {lo16 +0x8, hi16 +0xa}; +0xc dword = {lo16 +0xc, hi16 +0xe}.
-// Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { hi16s, lo16s } from "../runtime/mem.js";
 import { CNetMsgBase, setClass } from "./classes.ts";
@@ -10,7 +9,7 @@ import { CNetMsgBase, setClass } from "./classes.ts";
 
 // vtable 0x4913e8
 export class CNetMsg_4913e8 extends CNetMsgBase {
-    // Port of sub_463cd8 — PseudoC-result/sub_463cd8.c; (no ghidra file); disasm 0x463cd8
+    // Original: sub_463cd8 at 0x463cd8
     // Vtable slot +0x0 (0x4913e8). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = world.
     // Walks world list 0; counts objects with vt+0x0 == 0, vt+0x78 == this+0x4, vt+0x190 == this+0x10 (or
     // vt+0x190 != 0 and this+0x10 == 6) whose packed vt+0x60 position lies inside the box
@@ -73,7 +72,7 @@ export class CNetMsg_4913e8 extends CNetMsgBase {
       return 0;                                         // 0x463db3: jmp 0x463d05 -> xor eax, eax; ret 0x4
     }
 
-    // Port of sub_463db8 — PseudoC-result/sub_463db8.c; (no ghidra file); disasm 0x463db8
+    // Original: sub_463db8 at 0x463db8
     // Vtable slot +0x4 (0x4913e8). __thiscall (ecx = this), 1 stack slot (ret 4). Returns this+0x4 == s0.
     isVictoryFor(player: any): any {
       // 0x463dbf..0x463dc5: mov eax, [ebp-0x4]; mov eax, [eax+0x4]; cmp eax, [ebp+0x8]; 0x463dc8: mov eax, 1; je 0x463dd1
@@ -83,7 +82,7 @@ export class CNetMsg_4913e8 extends CNetMsgBase {
       return 0;                                         // 0x463dcf: xor eax, eax; ret 0x4
     }
 
-    // Port of sub_463ca0 — PseudoC-result/sub_463ca0.c; ghidra fcn.00463ca0.c; disasm 0x463ca0
+    // Original: sub_463ca0 at 0x463ca0
     // Ctor. __thiscall (ecx = this), 5 stack slots (ret 0x14): s0 -> +0x4, s1 -> +0x8, s2 -> +0xc, s3 -> +0x10,
     // low word of s4 -> +0x14.
     /** Constructor (CNetMsg_4913e8). */

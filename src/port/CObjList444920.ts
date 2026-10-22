@@ -1,7 +1,6 @@
 // CObjList444920 — CList wrapper with its own method family, size 0x10, no vtable (CApp.md §8).
 // The CList is field_0x0 (composition per X5). Instances: CApp+0x10824, obj(sub_417860)+0xfc,
 // obj(sub_424360)+0x480.
-// Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { G } from "../runtime/globals.js";
 import { initLayout } from "../runtime/layouts.js";
@@ -19,7 +18,7 @@ export class CObjList444920 {
     constructor() { initLayout(this, new.target); }
 
 
-    // Port of sub_444920 — PseudoC-result/sub_444920.c; ghidra fcn.00444920.c; disasm 0x444920
+    // Original: sub_444920 at 0x444920
     // Ctor. __fastcall (ecx = this), plain ret. Returns this.
     /** Constructor: initializes the embedded CList; returns this. */
     initObjList(): any {
@@ -27,7 +26,7 @@ export class CObjList444920 {
       return this;                         // 0x44492f: mov eax, [ebp-4]
     }
 
-    // Port of sub_444936 — PseudoC-result/sub_444936.c; ghidra fcn.00444936.c; disasm 0x444936
+    // Original: sub_444936 at 0x444936
     // Dtor. __fastcall (ecx = this), plain ret. Pops every item (deleting dtor on each), then CList destroy.
     /** Destructor: pops and deletes every item, then destroys the CList. */
     destroyObjList(): any {
@@ -45,7 +44,7 @@ export class CObjList444920 {
       return; // eax not set: original returns caller's stale eax (sub_41f2c7 returns "none")
     }
 
-    // Port of sub_4449b0 — PseudoC-result/sub_4449b0.c; ghidra fcn.004449b0.c; disasm 0x4449b0
+    // Original: sub_4449b0 at 0x4449b0
     // Clear. __fastcall (ecx = this), plain ret. Pops every item (deleting dtor on each); the CList stays alive.
     // eax at return = the last sub_41f3c2 result (0).
     /** Pops and deletes every item, keeping the list itself alive. */
@@ -65,7 +64,7 @@ export class CObjList444920 {
       return eax;                           // 0x4449e8..0x4449eb: ret
     }
 
-    // Port of sub_444a21 — PseudoC-result/sub_444a21.c; ghidra fcn.00444a21.c; disasm 0x444a21
+    // Original: sub_444a21 at 0x444a21
     // Find by id. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = id (only the low word is read).
     // Returns the first item whose sub_419080 low word equals id, else 0.
     /** Returns the first item whose 16-bit id equals id, or 0. */
@@ -84,7 +83,7 @@ export class CObjList444920 {
       return 0;                             // 0x444a3c..0x444a42: xor eax, eax; ret 4
     }
 
-    // Port of sub_444a70 — PseudoC-result/sub_444a70.c; ghidra fcn.00444a70.c; disasm 0x444a70
+    // Original: sub_444a70 at 0x444a70
     // First/next. __thiscall (ecx = this), 1 stack slot (ret 4): s0 != 0 → first item (mode 4), else next (mode 5).
     /** Returns the first list item if fromStart is nonzero, else the next item. */
     getFirstOrNextItem(fromStart: any): any {
@@ -94,7 +93,7 @@ export class CObjList444920 {
       return this.items.navigate(0x5); // 0x444a8d..0x444a9a: push 5; mov ecx, [ebp-4]; call sub_41f3c2; ret 4
     }
 
-    // Port of sub_444980 — PseudoC-result/sub_444980.c; ghidra fcn.00444980.c; disasm 0x444980
+    // Original: sub_444980 at 0x444980
     // Append. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = item. If the insert fails the item is deleted.
     // Returns the eax of the last call made.
     /** Appends the item to the list; deletes it if the insert fails. */
@@ -109,7 +108,7 @@ export class CObjList444920 {
       return eax;                           // 0x4449a8..0x4449ac: ret 4
     }
 
-    // Port of sub_4449f0 — PseudoC-result/sub_4449f0.c; ghidra fcn.004449f0.c; disasm 0x4449f0
+    // Original: sub_4449f0 at 0x4449f0
     // X5 choice: wrapper-typed (uses ecx.field_0x0 for the CList). Every caller passes a CObjList444920 (CJoinGameScreen
     // +0xfc / CNewGameScreen +0x480): 0x418489, 0x42590f.
     // __fastcall (ecx = CObjList444920), plain ret. Pops the first item (CList mode 4 + sub_41f670) and deletes it.
@@ -127,7 +126,7 @@ export class CObjList444920 {
       return eax;                                           // 0x444a1c..0x444a20: ret
     }
 
-    // Port of sub_444aa0 — PseudoC-result/sub_444aa0.c; ghidra fcn.00444aa0.c; disasm 0x444aa0
+    // Original: sub_444aa0 at 0x444aa0
     // X5 choice: wrapper-typed (uses ecx.field_0x0 for the CList). Every caller passes a CObjList444920 (CJoinGameScreen
     // +0xfc / CNewGameScreen +0x480): 0x418845 (+0xfc), 0x4262d0 (+0x480).
     // __thiscall (ecx = CObjList444920), 1 stack slot (ret 4): s0 = CPacket (ownership passes to this function).
@@ -141,8 +140,8 @@ export class CObjList444920 {
       let esi: any = packet;                                         // 0x444aab: mov esi, [ebp+0x8]
       // Stack locals passed to sub_443550: [ebp-0x70] char buffer up to [ebp-0x54] (0x1c bytes),
       // [ebp-0x54] char buffer up to [ebp-0x2] (0x52 bytes), [ebp-0x2] int16 out-param.
-      const var_70 = new Uint8Array(0x1c);                  // raw stack buffer (§12b)
-      const var_54 = new Uint8Array(0x52);                  // raw stack buffer (§12b)
+      const var_70 = new Uint8Array(0x1c);                  // raw stack buffer
+      const var_54 = new Uint8Array(0x52);                  // raw stack buffer
       // UNVERIFIED: [ebp-0x2] is never written in the original. sub_443550 overwrites its own third argument slot
       // with 0 (@0x44367b) and stores its trailing atoi result through that NULL pointer (@0x4436ab), so the
       // address pushed at 0x444aba is never used. Both reads of the word (cmp @0x444ad5 and cmp ax @0x444b49)
@@ -244,7 +243,7 @@ export class CObjList444920 {
       return eax;                                           // 0x444b70..0x444b76: ret 4
     }
 
-    // Port of sub_444c20 — PseudoC-result/sub_444c20.c; ghidra fcn.00444c20.c; disasm 0x444c20
+    // Original: sub_444c20 at 0x444c20
     // X5 choice: wrapper-typed (uses ecx.field_0x0 for the CList). Every caller passes a CObjList444920 (CJoinGameScreen
     // +0xfc / CNewGameScreen +0x480): 0x424c9b (+0x480).
     // __fastcall (ecx = CObjList444920), plain ret. Returns 0 if the list count (low word, signed) is < 1;

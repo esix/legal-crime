@@ -1,7 +1,6 @@
-// CRefItem_48e7f4 — vtable 0x48e7f4, size 0x14, base CRefItem (docs/specs/structs/Network.md "CRefItem_48e7f4").
-// CRefItem tag 1. Fields (_layouts.json "CRefItem_48e7f4"): field_0x8 = int32 (init -5000), field_0xc = owned
+// CRefItem_48e7f4 — vtable 0x48e7f4, size 0x14, base CRefItem.
+// CRefItem tag 1. Fields: field_0x8 = int32 (init -5000), field_0xc = owned
 // CBuffer256 packet (deleted by the dtor), field_0x10 = int32 (init 0).
-// Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
@@ -9,7 +8,7 @@ import { crtOperatorDelete } from "./crt.js";
 
 // vtable 0x48e7f4
 export class CRefItem_48e7f4 extends CRefItem {
-    // Port of sub_4614c0 — PseudoC-result/sub_4614c0.c; ghidra fcn.004614c0.c; disasm 0x4614c0
+    // Original: sub_4614c0 at 0x4614c0
     // Deleting dtor (vtable 0x48e7f4 slot +0). __thiscall (ecx = this), 1 stack slot (ret 0x4): s0 = flags.
     destroy(flags: any): any {
             this.destructRefItem48e7f4();                                // 0x4614ca..0x4614cc: mov ecx, ebx; call sub_461060
@@ -19,7 +18,7 @@ export class CRefItem_48e7f4 extends CRefItem {
         return this;                                         // 0x4614e0: mov eax, ebx; 0x4614e4: ret 0x4
     }
 
-    // Port of sub_461030 — PseudoC-result/sub_461030.c; ghidra fcn.00461030.c; disasm 0x461030
+    // Original: sub_461030 at 0x461030
     // Ctor. __thiscall (ecx = this), 1 stack slot (ret 0x4): s0 → +0xc. Returns this.
     /** Constructor (CRefItem_48e7f4). */
     initRefItem48e7f4(s0: any): any {
@@ -31,7 +30,7 @@ export class CRefItem_48e7f4 extends CRefItem {
         return this;                                         // 0x461059: mov eax, ebx; 0x46105d: ret 0x4
     }
 
-    // Port of sub_461060 — PseudoC-result/sub_461060.c; ghidra fcn.00461060.c; disasm 0x461060
+    // Original: sub_461060 at 0x461060
     // Dtor (non-deleting). __thiscall (ecx = this), plain ret. Deletes the object at +0xc, then the CRefItem base dtor.
     // Returns the base dtor's eax.
     /** Destructor (CRefItem_48e7f4); does not free the object. */

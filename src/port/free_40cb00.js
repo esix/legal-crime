@@ -16,11 +16,11 @@
 // ecx as `this` (CGameScreen-shaped: +0x8ac/+0x8b0 scroll, +0x8b4 CWorld*, +0x900..+0x90c view rect,
 // +0x924/+0x928 scroll direction, +0xae8/+0xaec scroll timing/speed) → ecx param per _abi.md Q10.
 //
-// Representations (_conventions.md §12):
-//  - [ebp-0x98..-0x8c] is a stack RECT passed to IDirectDrawSurface::BltFast → zeroInit({}, 'W32_RECT') (§12d).
+// Representations:
+//  - [ebp-0x98..-0x8c] is a stack RECT passed to IDirectDrawSurface::BltFast → zeroInit({}, 'W32_RECT').
 //  - [ebp-0xb4] / [ebp-0xb8] are 32-bit locals holding a packed pair of 16-bit cell coordinates; word
-//    accesses go through lo16s/hi16s/setLo16/setHi16 (§3). [ebp-0xb4] is an out-param of sub_414a94 → localRef.
-//  - [ebp-0xa0] / [ebp-0xa4] are out-params of sub_414a30 → localRef (§4).
+//    accesses go through lo16s/hi16s/setLo16/setHi16. [ebp-0xb4] is an out-param of sub_414a94 → localRef.
+//  - [ebp-0xa0] / [ebp-0xa4] are out-params of sub_414a30 → localRef.
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_i32 } from "../runtime/image.js";
@@ -29,23 +29,23 @@ import { byteN, hi16s, irem32, lo16s, localRef, setByteN, setHi16, setLo16, unpo
 import { readTickCount } from "./free_407e51.js";
 // </imports>
 
-// Port of sub_40cb00 — PseudoC-result/sub_40cb00.c; ghidra (absent, inside fcn.0040c2c2.c); disasm 0x40cb00
+// Original: sub_40cb00 at 0x40cb00
 // Jump-table case body of sub_40c2c2 (table 0x476e9c index 1); not a function (_abi.json fragment_of sub_40c2c2).
 export const sub_40cb00 = unported('sub_40cb00'); // not a function: case body of sub_40c2c2, ported inline there
 
-// Port of sub_40cbbb — PseudoC-result/sub_40cbbb.c; ghidra (absent, inside fcn.0040c2c2.c); disasm 0x40cbbb
+// Original: sub_40cbbb at 0x40cbbb
 // Jump-table case body of sub_40c2c2 (table 0x476e9c index 2); not a function (_abi.json fragment_of sub_40c2c2).
 export const sub_40cbbb = unported('sub_40cbbb'); // not a function: case body of sub_40c2c2, ported inline there
 
-// Port of sub_40ce4a — PseudoC-result/sub_40ce4a.c; ghidra (absent, inside fcn.0040c2c2.c); disasm 0x40ce4a
+// Original: sub_40ce4a at 0x40ce4a
 // Jump-table case body of sub_40c2c2 (table 0x476f04 index 1); not a function (_abi.json fragment_of sub_40c2c2).
 export const sub_40ce4a = unported('sub_40ce4a'); // not a function: case body of sub_40c2c2, ported inline there
 
-// Port of sub_40cf3d — PseudoC-result/sub_40cf3d.c; ghidra (absent, inside fcn.0040c2c2.c); disasm 0x40cf3d
+// Original: sub_40cf3d at 0x40cf3d
 // Jump-table case body of sub_40c2c2 (table 0x476f04 index 2); not a function (_abi.json fragment_of sub_40c2c2).
 export const sub_40cf3d = unported('sub_40cf3d'); // not a function: case body of sub_40c2c2, ported inline there
 
-// Port of sub_40d3a4 — PseudoC-result/sub_40d3a4.c; ghidra fcn.0040d3a4.c (absent); disasm 0x40d3a4
+// Original: sub_40d3a4 at 0x40d3a4
 // arg1 = ecx (this, [ebp-0xc0]). Scroll step: adjusts scroll speed +0xaec from the tick delta, shifts the
 // back buffer by BltFast, moves the scroll origin +0x8ac/+0x8b0 and redraws the exposed strips.
 // Returns eax of sub_41ea50 (tail at 0x40dc0f).
@@ -70,7 +70,7 @@ export function scrollMapViewStep(screen) {
         }
     }
     screen.field_0xae8 = readTickCount() | 0;                   // 0x40d43d..0x40d448 (i32 field, §2 truncation)
-    // [ebp-0x98] RECT (§12d)
+    // [ebp-0x98] RECT
     const var_98 = zeroInit({}, 'W32_RECT');
     var_98.field_0x0 = edi;                                // 0x40d44e: left = 0
     edx = 0x17c;                                           // 0x40d454

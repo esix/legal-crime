@@ -18,7 +18,7 @@ export class Pool8C_4a1978 {
     constructor() { initLayout(this, new.target); }
 
 
-    // Port of sub_442432 — PseudoC-result/sub_442432.c; ghidra fcn.00442432.c (absent); disasm 0x442432
+    // Original: sub_442432 at 0x442432
     // Element ctor: sub_442840 calls sub_46b8e8(0x4a1978, 0x8c, 0x3e8, sub_442432) (_globals.md line 2175).
     // __fastcall/thiscall, no stack slots; eax = this on return (0x442439: mov eax, [ebp-4]).
     /** Element constructor: clears the in-use flag at +0x88; returns this. */
@@ -30,7 +30,7 @@ export class Pool8C_4a1978 {
         return this;
     }
 
-    // Port of sub_442450 — PseudoC-result/sub_442450.c; ghidra fcn.00442450.c; disasm 0x442450
+    // Original: sub_442450 at 0x442450
     // thiscall (ecx = Pool8C element), plain ret. Marks the element in use, opens the next "gam%05ld" file with
     // mode "wb+" into +0x64 and resets the list/counter fields. Returns -1 if fopen fails, else 0.
     /** Marks the entry in use, opens the next gam%05ld file and resets the player list and counters. */
@@ -61,7 +61,7 @@ export class Pool8C_4a1978 {
       return eax;                                       // 0x4424d8..0x4424dc: eax = 0
     }
 
-    // Port of sub_4425f6 — PseudoC-result/sub_4425f6.c; ghidra fcn.004425f6.c; disasm 0x4425f6
+    // Original: sub_4425f6 at 0x4425f6
     // thiscall (ecx = Pool8C element), plain ret. Returns the first node from the head +0x68 whose sub_442a90
     // value is 3, or 0.
     /** Returns the first player node whose state is 3 (disconnected), or 0. */
@@ -80,7 +80,7 @@ export class Pool8C_4a1978 {
       return ebx;                                       // 0x44262d: mov eax, ebx
     }
 
-    // Port of sub_442634 — PseudoC-result/sub_442634.c; ghidra fcn.00442634.c; disasm 0x442634
+    // Original: sub_442634 at 0x442634
     // thiscall (ecx = Pool8C element, s0 = Pool80 node), `ret 4`. Returns ax-only per _abi.json: eax at the ret is
     // sub_442a30's eax.
     /** Increments the active player count and sets the node back to state 1. */
@@ -90,7 +90,7 @@ export class Pool8C_4a1978 {
       return updatePlayerSentOffset(node, 0x0);                       // 0x44264c..0x442651: push 0; mov ecx, [ebp+8]; call sub_442a30
     }
 
-    // Port of sub_442660 — PseudoC-result/sub_442660.c; ghidra fcn.00442660.c; disasm 0x442660
+    // Original: sub_442660 at 0x442660
     // thiscall (ecx = Pool8C element, s0 = Pool80 node), `ret 4`. Appends node s0 at the tail +0x6c (or makes it
     // the only node), calls sub_4429e0(node, this), increments the word counters +0x70 and +0x72.
     /** Appends a player node to the list tail, links it to this session and bumps both counters. */
@@ -114,7 +114,7 @@ export class Pool8C_4a1978 {
       return; // eax not set: original returns caller's stale eax
     }
 
-    // Port of sub_4427c0 — PseudoC-result/sub_4427c0.c; ghidra fcn.004427c0.c; disasm 0x4427c0
+    // Original: sub_4427c0 at 0x4427c0
     // thiscall on Pool8C: ++(int16)+0x78 and return it in ax.
     /** Increments and returns the next player id counter at +0x78. */
     allocatePlayerId(): any {
@@ -124,7 +124,7 @@ export class Pool8C_4a1978 {
       return this.lastPlayerId;
     }
 
-    // Port of sub_4427e7 — PseudoC-result/sub_4427e7.c; ghidra fcn.004427e7.c; disasm 0x4427e7
+    // Original: sub_4427e7 at 0x4427e7
     // Returns the dword at +0x88 (sub_4423c0 0x4423e3 loops i < 0x3e8 and picks the first element returning 0).
     /** Returns the in-use state at +0x88 (0 = free). */
     getUseState(): any {

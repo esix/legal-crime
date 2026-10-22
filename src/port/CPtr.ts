@@ -15,7 +15,7 @@ export class CPtr {
     constructor() { initLayout(this, new.target); }
 
 
-    // Port of sub_402cb0 — PseudoC-result/sub_402cb0.c; ghidra fcn.00402cb0.c; disasm 0x402cb0
+    // Original: sub_402cb0 at 0x402cb0
     // __thiscall (ecx = this), 1 stack slot (ret 4). *this = v; returns this.
     /** Stores value as an unsigned 32-bit value; returns this. */
     setValue(value: any): any {
@@ -23,14 +23,14 @@ export class CPtr {
         return this;                        // 0x402cbf: mov eax, ecx
     }
 
-    // Port of sub_403430 — PseudoC-result/sub_403430.c; ghidra fcn.00403430.c; disasm 0x403430
+    // Original: sub_403430 at 0x403430
     // __thiscall (ecx = this), no stack slots (plain ret). Returns *this.
     /** Returns the stored 32-bit value. */
     getValue(): any {
         return this.value;              // 0x403437..0x40343a: mov eax, [this]
     }
 
-    // Port of sub_4208f0 — PseudoC-result/sub_4208f0.c; ghidra fcn.004208f0.c; disasm 0x4208f0
+    // Original: sub_4208f0 at 0x4208f0
     // __thiscall (ecx = this), no stack slots (plain ret). *this = 0.
     /** Sets the stored value to 0; returns this. */
     clearValue(): any {
@@ -38,7 +38,7 @@ export class CPtr {
         return this;                        // eax = this (0x4208f7: mov eax, [ebp-4]) at ret
     }
 
-    // Port of sub_420a90 — PseudoC-result/sub_420a90.c; ghidra fcn.00420a90.c; disasm 0x420a90
+    // Original: sub_420a90 at 0x420a90
     // __thiscall (ecx = this), 2 stack slots (ret 8): s0 = out CPtr ([ebp+8]), s1 = value ([ebp+0xc]).
     // *this = v; sub_402cb0(out, v); returns sub_402cb0's eax (= out).
     /** Stores value in this and in outPtr; returns outPtr. */
@@ -48,7 +48,7 @@ export class CPtr {
         return outPtr.setValue(value);      // 0x420aa8: eax = sub_402cb0 result
     }
 
-    // Port of sub_429870 — PseudoC-result/sub_429870.c; ghidra fcn.00429870.c; disasm 0x429870
+    // Original: sub_429870 at 0x429870
     // __thiscall (ecx = this), 1 stack slot (ret 4): s0 = out CPtr.
     // *out = sub_4298d0() * ((uint32)*this / sub_4298d0() + 1)   (sub_4298d0 -> sub_416790 returns 0x3c)
     /** Writes to outPtr the next multiple of 60 strictly above this value; returns outPtr. */
@@ -65,7 +65,7 @@ export class CPtr {
         return outPtr.setValue(eax_3);     // 0x42989e: eax = sub_402cb0 result (= out)
     }
 
-    // Port of sub_402ce0 — PseudoC-result/sub_402ce0.c; ghidra fcn.00402ce0.c; disasm 0x402ce0
+    // Original: sub_402ce0 at 0x402ce0
     // __thiscall, ret 4: arg1 = ecx (CPtr, field_0x0 u32 game time), s0 = out CPtr ([ebp+8], becomes ecx of sub_402cb0).
     // out = (this / P) * P with P = sub_402ca0(), unsigned (div/mul).
     /** Writes this time rounded down to a multiple of 10080 minutes into outPtr. */
@@ -78,7 +78,7 @@ export class CPtr {
         return outPtr.setValue(prod);             // 0x402d04..0x402d08: push eax; mov ecx,[ebp+8]; call 0x402cb0 (returns its eax)
     }
 
-    // Port of sub_402d30 — PseudoC-result/sub_402d30.c; ghidra fcn.00402d30.c; disasm 0x402d30
+    // Original: sub_402d30 at 0x402d30
     // __thiscall, ret 4: as sub_402ce0 but out = (this / P + 1) * P.
     /** Writes the next multiple of 10080 minutes strictly above this time into outPtr. */
     roundUpToNextWeek(outPtr: any): any {

@@ -6,20 +6,20 @@
 // passes a packet, and the first instruction after the prologue is `call sub_443fd0` = atoi(this+0xc), the
 // message type). The packet payload is CPacket.field_0x8 (embedded byte[0x100], Uint8Array per zeroInit):
 // C `this + 8 + i` is field_0x8 index i, so `this + 9` is index 1 and `this + esi + 8` is index esi.
-// Representations (_conventions.md §4/§12b):
+// Representations:
 //  - The "current position" pointers of the original (`ecx`/`eax` = this+esi+8) are kept as indices into
 //    field_0x8. Byte reads go through cbyte: every byte test is `cmp byte ptr [..], imm/bl` followed by
 //    je/jne, an equality test, so the byte is compared as its 0..255 value.
 //  - Pointer arguments handed to atoi/atol (sub_46c9dc/sub_46b340) and sscanf (sub_46a404) are byte views
 //    cadd(field_0x8, n).
-//  - int16/int32 out-params (`mov word ptr [ecx], ax` / `mov dword ptr [ecx], eax`) are refs (§4), written
+//  - int16/int32 out-params (`mov word ptr [ecx], ax` / `mov dword ptr [ecx], eax`) are refs, written
 //    with .set(). char* out-buffers are typed-array views written by index.
 // <imports>
 import { cadd, cbyte, uge } from "../runtime/mem.js";
 import { atoi, atol, sscanf } from "./crt.js";
 // </imports>
 
-// Port of sub_4431c0 — PseudoC-result/sub_4431c0.c; ghidra fcn.004431c0.c; disasm 0x4431c0
+// Original: sub_4431c0 at 0x4431c0
 // __thiscall (ecx = CPacket, s0 = int16 out-param). For a type-2 message: skip past the second space of the
 // text at field_0x8[1..] and store atoi of the rest into *s0; returns 1, else 0.
 /** Parses a "-1 2 <id>" control packet into an int16 player id; returns 1 on success. */
@@ -58,7 +58,7 @@ export function parsePlayerIdMessage(packet, outPlayerId) {
   return 0;                                         // 0x4431ee: xor eax, eax; ret 0x4
 }
 
-// Port of sub_443230 — PseudoC-result/sub_443230.c; ghidra fcn.00443230.c; disasm 0x443230
+// Original: sub_443230 at 0x443230
 // __thiscall (ecx = CPacket, s0/s1 = int out-params). For a type-8 message:
 // sscanf(this+9, "%*d %*ld %d %d\n", s0, s1); returns 1, else 0.
 /** Parses a type-8 "-1 8 <a> <b>" control packet into two ints; returns 1 on success. */
@@ -75,7 +75,7 @@ export function parseValuePairMessage(packet, outFirstValue, outSecondValue) {
   return 1;                                         // 0x443266: mov eax, 0x1; ret 0x8
 }
 
-// Port of sub_443271 — PseudoC-result/sub_443271.c; ghidra fcn.00443271.c; disasm 0x443271
+// Original: sub_443271 at 0x443271
 // __thiscall (ecx = CPacket; s0, s1 = int16 out-params; s2 = char* out-buffer; s3 = int32 out-param;
 // s4 = char* out-buffer; s5 = int32 out-param). Parses a type-4 message "<x> <x> <s0> <s1> <len> <s2 bytes>
 // <s3> <len> <s4 bytes> <s5>" (fields after the second space, separated by single spaces; the two strings are
@@ -246,7 +246,7 @@ export function parsePlayerInfoMessage(packet, outPlayerSlot, outShortValue, out
   return 1;                                         // 0x443465: mov eax, 0x1; ret 0x18
 }
 
-// Port of sub_443550 — PseudoC-result/sub_443550.c; ghidra fcn.00443550.c; disasm 0x443550
+// Original: sub_443550 at 0x443550
 // __thiscall (ecx = CPacket; s0, s1 = char* out-buffers; s2 = the third stack slot, see below). Parses a
 // type-7 message "<x> <x> <len> <s0 bytes> <len> <s1 bytes> [<int>]". Returns 1 once both strings are copied,
 // 0 on a malformed message.
@@ -380,7 +380,7 @@ export function parseNoticeMessage(packet, outSenderName, outText, unusedValueSl
   return 1;                                         // 0x4436b1: mov eax, 0x1; ret 0xc
 }
 
-// Port of sub_443752 — PseudoC-result/sub_443752.c; ghidra fcn.00443752.c; disasm 0x443752
+// Original: sub_443752 at 0x443752
 // __thiscall (ecx = CPacket, s0 = int16 out-param, s1 = int32 out-param). Parses a type-11 message
 // "<x> <x> <int16> <int32>". Returns 1 on success, else 0.
 /** Parses a type-11 ping control packet into player id and send tick. */
@@ -432,7 +432,7 @@ export function parsePingMessage(packet, outPlayerId, outSendTick) {
   return 1;                                         // 0x4437c6: mov eax, 0x1; ret 0x8
 }
 
-// Port of sub_443814 — PseudoC-result/sub_443814.c; ghidra fcn.00443814.c; disasm 0x443814
+// Original: sub_443814 at 0x443814
 // __thiscall (ecx = CPacket, s0 = int16 out-param, s1 = int32 out-param). Same as sub_443752 for a type-12
 // message "<x> <x> <int16> <int32>". Returns 1 on success, else 0.
 /** Parses a type-12 ping reply control packet into player id and echoed tick. */
@@ -484,7 +484,7 @@ export function parsePingReplyMessage(packet, outPlayerId, outEchoedTick) {
   return 1;                                         // 0x443888: mov eax, 0x1; ret 0x8
 }
 
-// Port of sub_4438d6 — PseudoC-result/sub_4438d6.c; ghidra fcn.004438d6.c; disasm 0x4438d6
+// Original: sub_4438d6 at 0x4438d6
 // __thiscall (ecx = CPacket, s0 = int16 out-param). Same as sub_4431c0 for a type-6 message: skip past the
 // second space and store atoi of the rest into *s0; returns 1, else 0.
 /** Parses a "-1 6 <id>" kick-player control packet into an int16 player id. */
@@ -523,7 +523,7 @@ export function parseKickPlayerMessage(packet, outPlayerId) {
   return 0;                                         // 0x443904: xor eax, eax; ret 0x4
 }
 
-// Port of sub_443946 — PseudoC-result/sub_443946.c; ghidra fcn.00443946.c; disasm 0x443946
+// Original: sub_443946 at 0x443946
 // __thiscall (ecx = CPacket; s0, s1 = char* out-buffers). Parses a type-5 message
 // "<x> <x> <len> <s0 bytes> <len> <s1 bytes>" (both strings copied byte by byte and NUL-terminated).
 // Returns 1 on success, else 0.

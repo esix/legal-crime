@@ -1,7 +1,7 @@
 // free_453bf1.js — free functions (no owning class per _owners_final.json), batch B_453bf1.
 // Strict port of: sub_453bf1.
 //
-// Representations used in this file (_conventions.md §12b):
+// Representations used in this file:
 //  - s0 and s1 are uint8 grids passed as byte typed arrays (Uint8Array or a subarray of one); `p[k]` is C `p[k]`.
 //    Only caller: sub_447870 @0x44791b (push esi; push 0x4e3058), so s0 = sub_447870's arg2 grid (esi) and
 //    s1 = G.data_4e3058 (_globals.md 0x4e3058: uint8[31*31] scratch grid). The function touches s0[0..0x168]
@@ -9,7 +9,7 @@
 // <imports>
 // </imports>
 
-// Port of sub_453bf1 — PseudoC-result/sub_453bf1.c; ghidra fcn.00453bf1.c; disasm 0x453bf1
+// Original: sub_453bf1 at 0x453bf1
 // cdecl (caller cleanup, 2 slots; _abi.json params [s0, s1]): s0 = dst grid ([ebp+8]), s1 = mask grid ([ebp+0xc]).
 // Straight-line code, no branches: 361 byte stores into s0, each `s0[k] = <and/or of bytes of s0 and s1>` or a
 // constant. The `enter 0x3f4` frame only holds cached element pointers (s0 + off / s1 + off) that the code reloads

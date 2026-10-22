@@ -3,10 +3,10 @@
 // Strict port of: sub_432ee0, sub_433250, sub_4332f0, sub_433316, sub_4334b7, sub_433705, sub_433986, sub_4339e7,
 // sub_433ab3.
 //
-// Representations used in this file (_conventions.md §4, §11, §12):
+// Representations used in this file:
 //  - +0x10 / +0x58 are nested CTextWidget objects, +0xa0 / +0x140 / +0x1e0 nested CTextWidget2 objects (zeroInit'ed
 //    by the allocation site, X2). `lea ecx,[this+off]` → `this.field_0xoff`.
-//  - DirectDraw COM objects are host objects called through obj.vtable[off](obj, ...) (§12d). IDirectDrawSurface
+//  - DirectDraw COM objects are host objects called through obj.vtable[off](obj, ...). IDirectDrawSurface
 //    slots (DirectX 5 SDK order): +0x8 Release, +0x1c BltFast, +0x44 GetDC, +0x68 ReleaseDC, +0x6c Restore,
 //    +0x7c SetPalette. IDirectDrawPalette: +0x8 Release, +0x10 GetEntries.
 //  - APP = G.data_477994 (mutable global ptr, _globals.md 0x477994); string table = G.data_4a0cc0 (_globals.md
@@ -15,9 +15,8 @@
 //  - Read-only image data (_globals.md §B.1): 0x4889a4 is RECT[2] (left, top, right, bottom; stride 0x10) of the two
 //    buttons; the hit-test loops walk it with a pointer to the `bottom` member (start 0x4889b0, end bound 0x4889d0).
 //    0x4779ac is a read-only char* (→ 0x47799c "Capone.config"), passed as its value (ro_u32).
-//  - Win32 imports are host shims named after the import (§8): IAT 0x401f50 CreatePalette, 0x401f54
+//  - Win32 imports are host shims named after the import: IAT 0x401f50 CreatePalette, 0x401f54
 //    GetNearestPaletteIndex, 0x401f5c DeleteObject, 0x401f14 Sleep (crt-library.md import table).
-// Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_i32, ro_u32 } from "../runtime/image.js";
@@ -38,7 +37,7 @@ export class CPreferencesScreen {
     constructor() { initLayout(this, new.target); }
 
 
-    // Port of sub_432ee0 — PseudoC-result/sub_432ee0.c; ghidra fcn.00432ee0.c; disasm 0x432ee0
+    // Original: sub_432ee0 at 0x432ee0
     // ctor. __thiscall/fastcall: ecx = this (@0x432ee7), plain `ret` (0x43324c). Returns this (0x433246).
     /** Constructs the two name text boxes and three volume/speed sliders from the app config. */
     initPreferencesScreen(): any {
@@ -137,7 +136,7 @@ export class CPreferencesScreen {
       return this;                                         // 0x433246: mov eax, ebx
     }
 
-    // Port of sub_433250 — PseudoC-result/sub_433250.c; ghidra fcn.00433250.c; disasm 0x433250
+    // Original: sub_433250 at 0x433250
     // Cleanup ("dtor"). __thiscall: ecx = this (@0x433255), plain `ret` (0x4332ed). Clears the app's focused widget,
     // releases both surfaces and the palette, then destroys the embedded widgets. Returns sub_406114's eax.
     /** Clears app focus, releases surfaces and palette, and destroys the embedded widgets. */
@@ -169,7 +168,7 @@ export class CPreferencesScreen {
       return this.playerNameInput.destructTextBox();                  // 0x4332e2..0x4332e5: lea ecx, [ebx+0x10]; call sub_406114 (CTextWidget dtor)
     }
 
-    // Port of sub_4332f0 — PseudoC-result/sub_4332f0.c; ghidra fcn.004332f0.c; disasm 0x4332f0
+    // Original: sub_4332f0 at 0x4332f0
     // __thiscall: ecx = this (spilled @0x4332f4), one stack slot s0 (ret 4 @0x433313), never read.
     // The `push eax` @0x4332f3 only reserves the local [ebp-0x4]; eax is not a param.
     /** Loads the screen's bitmaps; returns 1 on success, 0 on failure. */
@@ -180,7 +179,7 @@ export class CPreferencesScreen {
       return ult(eax, 1) ? 0 : 1;
     }
 
-    // Port of sub_433316 — PseudoC-result/sub_433316.c; ghidra fcn.00433316.c; disasm 0x433316
+    // Original: sub_433316 at 0x433316
     // Loader. __thiscall: ecx = this (@0x43331e), plain `ret` (0x43338d/0x433468/0x43348f/0x4334b6).
     // If a palette is held (+0x8; never set, UIObjectsBig.md "dead branch"), sets it on the primary surface and reads its
     // entries into a LOGPALETTE to build/delete a GDI palette. Then loads Pics\Preferen.bmp into +0x0 and
@@ -257,7 +256,7 @@ export class CPreferencesScreen {
       return 1;                                           // 0x43345e: mov eax, 0x1
     }
 
-    // Port of sub_4334b7 — PseudoC-result/sub_4334b7.c; ghidra fcn.004334b7.c; disasm 0x4334b7
+    // Original: sub_4334b7 at 0x4334b7
     // Draw. __thiscall: ecx = this (@0x4334c0), plain `ret` (0x4336f3, the only exit). Updates the three sliders, blits
     // the background and the hovered button, draws the five widgets, pushes changed slider #2 / #3 values to the app
     // (sub_41e9c0 + sound 9) and the CD audio (sub_460a44), and with the "-name" flag draws string-table text 0xd/0
@@ -269,7 +268,7 @@ export class CPreferencesScreen {
       this.soundVolumeSlider.autoRepeatPressedButton();                        // 0x4334da..0x4334e0: lea ecx, [edi+0x140]; call sub_407228
       let eax: any = this.musicVolumeSlider.autoRepeatPressedButton();              // 0x4334e5..0x4334eb: lea ecx, [edi+0x1e0]; call sub_407228
       // [ebp-0x28] RECT: +0x0 left [ebp-0x28], +0x4 top [ebp-0x24], +0x8 right [ebp-0x20], +0xc bottom [ebp-0x1c]
-      const var_28 = zeroInit({}, 'W32_RECT');            // stack-local SDK struct (§12d)
+      const var_28 = zeroInit({}, 'W32_RECT');            // stack-local SDK struct
       var_28.field_0x0 = 0;                               // 0x4334f0..0x4334f2: xor ecx, ecx; mov [ebp-0x28], ecx
       var_28.field_0x4 = 0;                               // 0x4334f5: mov [ebp-0x24], ecx
       var_28.field_0x8 = 0x320;                           // 0x4334f8: mov dword [ebp-0x20], 0x320
@@ -368,7 +367,7 @@ export class CPreferencesScreen {
         // 0x4336a9..0x4336b0: lea eax, [ebp-0x18]; push eax; push esi; call [[esi]+0x44] (GetDC)
         eax = esi.getDC(var_18);
         if (eax === 0) {                                  // 0x4336b3..0x4336b5: test eax, eax; jne 0x4336ed
-          // Stack sharing (§7a): 0x4336b7..0x4336c9 push 2; push 3; push 0x32; push 0x91; push 0x2d0; push 0; push 0xd.
+          // Stack sharing: 0x4336b7..0x4336c9 push 2; push 3; push 0x32; push 0x91; push 0x2d0; push 0; push 0xd.
           // sub_467000 (ret 8) pops only 0xd and 0; the remaining 0x2d0, 0x91, 0x32, 3, 2 become slots s2..s6 of sub_41a648.
           const str = G.data_4a0cc0.getString(0xd, 0);  // 0x4336cb..0x4336d0: mov ecx, 0x4a0cc0; call sub_467000
           // 0x4336d5..0x4336df: push eax; push [ebp-0x18]; ecx = [0x477994] (not read: _abi.json has no ecx); call sub_41a648
@@ -381,7 +380,7 @@ export class CPreferencesScreen {
       return eax;                                         // 0x4336ed: eax as left by the last call on the path
     }
 
-    // Port of sub_433705 — PseudoC-result/sub_433705.c; ghidra fcn.00433705.c; disasm 0x433705
+    // Original: sub_433705 at 0x433705
     // Click. __thiscall: ecx = this (@0x43370e), two stack slots s0 = x, s1 = y (each read as a word @0x433710 /
     // 0x433714 and zero-extended with movzx; compares against the int32 RECT table 0x4889a4 are signed jl/jg; ret 8).
     // Returns 0, or 1 after one of the two buttons was pressed (button 0 first writes the settings back to the profile
@@ -448,7 +447,7 @@ export class CPreferencesScreen {
           }
           // 0x433877
           // [ebp-0x2c] RECT: +0x0 left [ebp-0x2c], +0x4 top [ebp-0x28], +0x8 right [ebp-0x24], +0xc bottom [ebp-0x20]
-          const var_2c = zeroInit({}, 'W32_RECT');        // stack-local SDK struct (§12d)
+          const var_2c = zeroInit({}, 'W32_RECT');        // stack-local SDK struct
           var_2c.field_0x0 = 0;                           // 0x433877: mov dword [ebp-0x2c], 0x0
           // 0x43387e..0x433886: mov ecx, esi; imul edx, ecx, 0x54; add edx, 0x2a; mov [ebp-0x28], edx
           var_2c.field_0x4 = (Math.imul(esi, 0x54) + 0x2a) | 0;
@@ -477,7 +476,7 @@ export class CPreferencesScreen {
       return 0;                                           // 0x43392b: xor eax, eax
     }
 
-    // Port of sub_433986 — PseudoC-result/sub_433986.c; ghidra fcn.00433986.c; disasm 0x433986
+    // Original: sub_433986 at 0x433986
     // Mouse button down. __thiscall: ecx = this (@0x43398f), two stack slots s0 = x, s1 = y (each read as a word
     // @0x433991 / 0x433995, zero-extended with movzx; ret 8). Forwards (x, y, 1) to the three sliders. Returns the last
     // sub_406c00's eax.
@@ -495,7 +494,7 @@ export class CPreferencesScreen {
       return this.musicVolumeSlider.dragThumb(var_4, var_8, 1);
     }
 
-    // Port of sub_4339e7 — PseudoC-result/sub_4339e7.c; ghidra fcn.004339e7.c; disasm 0x4339e7
+    // Original: sub_4339e7 at 0x4339e7
     // Mouse move. __thiscall: ecx = this (spilled @0x4339f0), two stack slots s0 = x, s1 = y (each read as a word
     // @0x4339f3 / 0x4339f7, zero-extended with movzx; ret 8). Hit-tests the 2 button RECTs at 0x4889a4 (the last hit
     // wins), plays sound 9 when the hovered button changes to another button, stores it in +0xc and forwards (x, y, 0)
@@ -535,7 +534,7 @@ export class CPreferencesScreen {
       return this.musicVolumeSlider.dragThumb(var_8, var_4, 0);
     }
 
-    // Port of sub_433ab3 — PseudoC-result/sub_433ab3.c; ghidra fcn.00433ab3.c; disasm 0x433ab3
+    // Original: sub_433ab3 at 0x433ab3
     // Restore. __thiscall: ecx = this (@0x433ab8), plain `ret` (0x433ae3). Calls Restore (IDirectDrawSurface slot 0x6c)
     // on both surfaces; when both succeed (return 0) it reloads the bitmaps via sub_433316 (result discarded).
     // Returns the last Restore result (esi).

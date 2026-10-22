@@ -9,7 +9,7 @@ import { crtOperatorDelete } from "./crt.js";
 
 // vtable 0x478f70
 export class CListNode extends CRefItem {
-    // Port of sub_41f7c0 — PseudoC-result/sub_41f7c0.c; ghidra (absent); disasm 0x41f7c0
+    // Original: sub_41f7c0 at 0x41f7c0
     // Deleting dtor (vtable 0x478f70 slot +0). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flags.
     destroy(flags: any): any {
             this.destructNode();                // 0x41f7ca..0x41f7cc: mov ecx, ebx; call sub_41f1e0
@@ -19,7 +19,7 @@ export class CListNode extends CRefItem {
         return this;                         // 0x41f7e0: mov eax, ebx
     }
 
-    // Port of sub_41f1e0 — PseudoC-result/sub_41f1e0.c; ghidra fcn.0041f1e0.c; disasm 0x41f1e0
+    // Original: sub_41f1e0 at 0x41f1e0
     // Dtor. __thiscall (ecx = this), plain ret. Returns sub_417710's eax (= this).
     /** Non-virtual dtor: releases the held item and runs the CRefItem dtor. */
     destructNode(): any {
@@ -28,7 +28,7 @@ export class CListNode extends CRefItem {
         return this.destructRefItem();             // 0x41f1f4..0x41f1f6: mov ecx, ebx; call sub_417710 (CRefItem dtor)
     }
 
-    // Port of sub_41f810 — PseudoC-result/sub_41f810.c; ghidra fcn.0041f810.c; disasm 0x41f810
+    // Original: sub_41f810 at 0x41f810
     // setPrev. __thiscall (ecx = this), 1 stack slot (ret 4). Returns the value stored (eax = [ebp+8]).
     /** Sets the previous-node link (+0xc). */
     setPrev(prevNode: any): any {
@@ -37,7 +37,7 @@ export class CListNode extends CRefItem {
         return prevNode;
     }
 
-    // Port of sub_41f830 — PseudoC-result/sub_41f830.c; ghidra fcn.0041f830.c; disasm 0x41f830
+    // Original: sub_41f830 at 0x41f830
     // setNext. __thiscall (ecx = this), 1 stack slot (ret 4). Returns the value stored (eax = [ebp+8]).
     /** Sets the next-node link (+0x8). */
     setNext(nextNode: any): any {
@@ -46,28 +46,28 @@ export class CListNode extends CRefItem {
         return nextNode;
     }
 
-    // Port of sub_41f850 — PseudoC-result/sub_41f850.c; ghidra fcn.0041f850.c; disasm 0x41f850
+    // Original: sub_41f850 at 0x41f850
     // getNext. __thiscall (ecx = this), plain ret.
     /** Returns the next node (+0x8). */
     getNext(): any {
         return this.next;              // 0x41f857..0x41f85a: eax = [ebp-4]; mov eax, [eax+8]
     }
 
-    // Port of sub_41f870 — PseudoC-result/sub_41f870.c; ghidra fcn.0041f870.c; disasm 0x41f870
+    // Original: sub_41f870 at 0x41f870
     // getItem. __thiscall (ecx = this), plain ret.
     /** Returns the held CRefItem (+0x10). */
     getItem(): any {
         return this.item;             // 0x41f877..0x41f87a: eax = [ebp-4]; mov eax, [eax+0x10]
     }
 
-    // Port of sub_41f890 — PseudoC-result/sub_41f890.c; ghidra fcn.0041f890.c; disasm 0x41f890
+    // Original: sub_41f890 at 0x41f890
     // getPrev. __thiscall (ecx = this), plain ret.
     /** Returns the previous node (+0xc). */
     getPrev(): any {
         return this.prev;              // 0x41f897..0x41f89a: eax = [ebp-4]; mov eax, [eax+0xc]
     }
 
-    // Port of sub_41f1a0 — PseudoC-result/sub_41f1a0.c; ghidra fcn.0041f1a0.c; disasm 0x41f1a0
+    // Original: sub_41f1a0 at 0x41f1a0
     // Ctor. __thiscall (ecx = this), 3 stack slots (ret 0xc): s0 = tag, s1 = item, s2 = key. Returns this.
     /** Constructor (CListNode). */
     initListNode(arg2: any, arg3: any, arg4: any): any {
@@ -81,7 +81,7 @@ export class CListNode extends CRefItem {
         return this;                         // 0x41f1d2: mov eax, ebx
     }
 
-    // Port of sub_41f200 — PseudoC-result/sub_41f200.c; ghidra (absent); disasm 0x41f200
+    // Original: sub_41f200 at 0x41f200
     // insertAfter (no callers or address references; WorldScheduler.md §N "Dead code"). __thiscall per
     // _abi.json Q10 (ecx = this), 1 stack slot (ret 4): s0 = node. Returns 0 or 1.
     /** Links node directly after this one; returns 0 if this was the tail, else 1. */
@@ -100,7 +100,7 @@ export class CListNode extends CRefItem {
         return 1;                           // 0x41f24c: mov eax, 1
     }
 
-    // Port of sub_41f258 — PseudoC-result/sub_41f258.c; ghidra (absent); disasm 0x41f258
+    // Original: sub_41f258 at 0x41f258
     // insertBefore (no callers or address references; WorldScheduler.md §N "Dead code"). __thiscall per
     // _abi.json Q10 (ecx = this), 1 stack slot (ret 4): s0 = node. Returns 2 or 1.
     /** Links node directly before this one; returns 2 if this was the head, else 1. */

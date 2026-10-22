@@ -1,7 +1,6 @@
 // CNetMsgBase — vtable 0x491370, size 0x4 (docs/specs/structs/Network.md §CNetMsgBase; _layouts.json
 // "CNetMsgBase"). Abstract root of the 15 CNetMsg_* episode goal/condition classes: vtable only.
-// Slots +0x0 sub_4635c4, +0x4 sub_4635d0, +0x8 sub_4635e0 (_vtables.json). No dtor exists.
-// Faithful port; see docs/specs/structs/_conventions.md.
+// Slots +0x0 sub_4635c4, +0x4 sub_4635d0, +0x8 sub_4635e0. No dtor exists.
 // <imports>
 import { initLayout } from "../runtime/layouts.js";
 import { setClass } from "./classes.ts";
@@ -13,28 +12,28 @@ export class CNetMsgBase {
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
-    // Port of sub_4635c4 — PseudoC-result/sub_4635c4.c; ghidra fcn.004635c4.c; disasm 0x4635c4
+    // Original: sub_4635c4 at 0x4635c4
     // Vtable slot +0x0 (0x491370). ecx and s0 not read (Q1: takes ecx). 1 stack slot (ret 4).
     /** Episode end condition: returns 1 when this goal/condition is satisfied in the world. */
     isEpisodeEndMet(world: any): any {
       return 0;                                         // 0x4635c7: xor eax, eax; 0x4635ca: ret 0x4
     }
 
-    // Port of sub_4635d0 — PseudoC-result/sub_4635d0.c; ghidra fcn.004635d0.c; disasm 0x4635d0
+    // Original: sub_4635d0 at 0x4635d0
     // Vtable slot +0x4 (0x491370). ecx and s0 not read (Q1: takes ecx). 1 stack slot (ret 4).
     /** Given the local player, nonzero selects SUCCESSTEXT, zero selects FAILURETEXT. */
     isVictoryFor(player: any): any {
       return 0;                                         // 0x4635d3: xor eax, eax; 0x4635d6: ret 0x4
     }
 
-    // Port of sub_4635e0 — PseudoC-result/sub_4635e0.c; ghidra fcn.004635e0.c; disasm 0x4635e0
+    // Original: sub_4635e0 at 0x4635e0
     // Vtable slot +0x8 (0x491370 and every CNetMsg_* subclass). ecx not read (Q1: takes ecx). No stack slots (plain ret).
     /** Unused condition query; every implementation returns 0. */
     getConditionFlag(): any {
       return 0;                                         // 0x4635e3: xor eax, eax; 0x4635e6: ret
     }
 
-    // Port of sub_4635b0 — PseudoC-result/sub_4635b0.c; ghidra fcn.004635b0.c; disasm 0x4635b0
+    // Original: sub_4635b0 at 0x4635b0
     // Ctor. __thiscall (ecx = this), no stack slots (plain ret). Stores the vtable only; preserves ecx and edx
     // (the subclass ctors rely on edx, Network.md §CNetMsgBase notes).
     /** Constructor (CNetMsgBase). */

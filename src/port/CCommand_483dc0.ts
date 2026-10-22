@@ -2,7 +2,6 @@
 // size 0x70, not created by the factory; slot +0x50 reports 0x17 (ControlsCommands.md §3.6).
 // Own fields: +0x60 ptr (search area, a CBlockBase-derived block), +0x64 int16 scan index, +0x68 embedded CPtr
 // (timestamp), +0x6c int16 state. Inherited CCommandEx +0x28 actor, +0x2c current target.
-// Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { ro_f32, ro_i32 } from "../runtime/image.js";
 import { hi16s, idiv32, irem32, lo16s, localRef, pack16 } from "../runtime/mem.js";
@@ -17,7 +16,7 @@ import { isUnsignedGreater } from "./free_427c28.js";
 
 // vtable 0x483dc0
 export class CCommand_483dc0 extends CCommand_Id23 {
-    // Port of sub_428d62 — PseudoC-result/sub_428d62.c; ghidra fcn.00428d62.c (absent); disasm 0x428d62
+    // Original: sub_428d62 at 0x428d62
     // vtable slot +0x88; fastcall (ecx = this), plain `ret` at every exit, no stack slots. Returns the eax of the
     // last call on each path. Control flow follows the asm block addresses (pc = next block).
     // [ebp-0x14] / [ebp-0x10] / [ebp-4] / [ebp-8] = &this->field_0x28 / &this->field_0x2c (re-read at each use).
@@ -234,14 +233,14 @@ export class CCommand_483dc0 extends CCommand_Id23 {
       }
     }
 
-    // Port of sub_429b00 — PseudoC-result/sub_429b00.c; ghidra fcn.00429b00.c (absent); disasm 0x429b00
+    // Original: sub_429b00 at 0x429b00
     // vtable slot +0x50 (type id). No stack inputs; ecx (arg1) not read (Q1: vtable-slot target takes ecx).
     // Returns al only.
     getFactoryId(): any {
       return 0x17;                            // 0x429b03: mov al, 0x17
     }
 
-    // Port of sub_429b10 — PseudoC-result/sub_429b10.c; ghidra fcn.00429b10.c (absent); disasm 0x429b10
+    // Original: sub_429b10 at 0x429b10
     // vtable slot +0x74 (deleting dtor); thiscall (this, flags), ret 4 (0x429b46).
     // The inlined dtor chain stores the CCommand_483dc0, CCommand_Id23 and CCommandEx vtables in turn.
     destroyCommand(flags: any): any {
@@ -257,7 +256,7 @@ export class CCommand_483dc0 extends CCommand_Id23 {
       return this;                            // 0x429b42: mov eax, ebx
     }
 
-    // Port of sub_429146 — PseudoC-result/sub_429146.c; ghidra fcn.00429146.c; disasm 0x429146
+    // Original: sub_429146 at 0x429146
     // non-virtual thiscall (ecx = this), plain `ret`, no stack slots. Scans the area's cells starting at
     // this->field_0x64 for an object whose kind (vt+0) is 0, owned by the actor's owner (vt+0x78), and whose
     // vt+0x194 row of the table at 0x4817f4 (stride 0x30) is non-zero. Returns that object or 0.
@@ -317,7 +316,7 @@ export class CCommand_483dc0 extends CCommand_Id23 {
       }
     }
 
-    // Port of sub_429221 — PseudoC-result/sub_429221.c; ghidra fcn.00429221.c; disasm 0x429221
+    // Original: sub_429221 at 0x429221
     // non-virtual thiscall (ecx = this), plain `ret`, no stack slots. Iterates world list 0 and returns the object
     // nearest to the actor (distance from actor vt+0x100) among those owned by the actor's owner whose kind is 9,
     // or kind 0 with vt+0x1a8 == 3. Returns 0 if none is nearer than the float at 0x483820 (10000.0).
@@ -370,7 +369,7 @@ export class CCommand_483dc0 extends CCommand_Id23 {
       return var_8;                           // 0x4292d9: jmp 0x429258; mov eax, [ebp-8]
     }
 
-    // Port of sub_428cf0 — PseudoC-result/sub_428cf0.c; ghidra fcn.00428cf0.c; disasm 0x428cf0
+    // Original: sub_428cf0 at 0x428cf0
     // ctor: thiscall (this, world, area, actor), ret 0xc (0x428d5f).
     /** Constructor (CCommand_483dc0). */
     initCommand483dc0(world: any, area: any, actor: any): any {

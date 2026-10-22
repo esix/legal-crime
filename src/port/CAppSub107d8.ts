@@ -1,7 +1,6 @@
 // CAppSub107d8 — embedded struct at CApp+0x107d8, size 0x30, no vtable (CApp.md §6).
 // Holds a CList (field_0x0, composition per X5) of pending CRefItem_48e7f4 packet records, a sequence
 // counter, a periodic-send timestamp/flag pair and a 16-byte opaque block (field_0x20).
-// Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { G } from "../runtime/globals.js";
 import { initLayout } from "../runtime/layouts.js";
@@ -18,7 +17,7 @@ export class CAppSub107d8 {
     constructor() { initLayout(this, new.target); }
 
 
-    // Port of sub_461180 — PseudoC-result/sub_461180.c; ghidra fcn.00461180.c; disasm 0x461180
+    // Original: sub_461180 at 0x461180
     // Ctor. __fastcall (ecx = this), plain ret. Returns this. field_0x1c is not written (CApp.md §6).
     /** Constructor: inits the pending-packet list, sequence counter, timers and data block. */
     initPacketQueue(): any {
@@ -32,7 +31,7 @@ export class CAppSub107d8 {
       return this;                           // 0x4611ab: mov eax, ebx
     }
 
-    // Port of sub_4611b0 — PseudoC-result/sub_4611b0.c; ghidra fcn.004611b0.c; disasm 0x4611b0
+    // Original: sub_4611b0 at 0x4611b0
     // Dtor. __fastcall (ecx = this), plain ret. Drains the list (delete each item), then CList destroy.
     /** Destructor: deletes every pending packet, then destroys the list. */
     destroyPacketQueue(): any {
@@ -50,21 +49,21 @@ export class CAppSub107d8 {
       return; // eax not set: original returns caller's stale eax (sub_41f2c7 returns "none")
     }
 
-    // Port of sub_41ee70 — PseudoC-result/sub_41ee70.c; ghidra fcn.0041ee70.c; disasm 0x41ee70
+    // Original: sub_41ee70 at 0x41ee70
     // __fastcall (ecx = this), plain ret. Returns field_0x18.
     /** Returns the connected flag field_0x18. */
     isConnected(): any {
       return this.hasServerReply;               // 0x41ee77..0x41ee7a: mov eax, [ebp-4]; mov eax, [eax+0x18]
     }
 
-    // Port of sub_41ee90 — PseudoC-result/sub_41ee90.c; ghidra fcn.0041ee90.c; disasm 0x41ee90
+    // Original: sub_41ee90 at 0x41ee90
     // __fastcall (ecx = this), plain ret. Returns this+0x20 (the 16-byte block field_0x20).
     /** Returns the 16-byte server address block at +0x20. */
     getServerAddress(): any {
       return this.serverAddressBlock;               // 0x41ee97..0x41ee9a: mov eax, [ebp-4]; add eax, 0x20
     }
 
-    // Port of sub_41f090 — PseudoC-result/sub_41f090.c; ghidra fcn.0041f090.c; disasm 0x41f090
+    // Original: sub_41f090 at 0x41f090
     // __fastcall (ecx = this), plain ret. eax at return = this (0x41f097).
     /** Sets the connected flag and zeroes the keepalive timestamp so a ping is sent at once. */
     markConnected(): any {
@@ -73,7 +72,7 @@ export class CAppSub107d8 {
       return this;                           // 0x41f0ab: ret
     }
 
-    // Port of sub_4611f3 — PseudoC-result/sub_4611f3.c; ghidra fcn.004611f3.c; disasm 0x4611f3
+    // Original: sub_4611f3 at 0x4611f3
     // __thiscall (ecx = this), 1 stack slot (ret 4): s0 = packet (CBuffer256).
     // Returns 1 (record allocation failed), 0 (queued) or 2 (insert failed; record deleted).
     /** Stamps a packet with the next sequence number and server address and queues it for resend. */
@@ -103,7 +102,7 @@ export class CAppSub107d8 {
       return 2;                             // 0x46127b: mov eax, 2
     }
 
-    // Port of sub_461288 — PseudoC-result/sub_461288.c; ghidra fcn.00461288.c; disasm 0x461288
+    // Original: sub_461288 at 0x461288
     // __thiscall (ecx = this), 1 stack slot (ret 4): s0 = received packet (CBuffer256, deleted here).
     // Returns the eax left by the last call on the taken path (no constant return value).
     /** Handles ack 0x7e (drops matching queued packet) and 0x79 (sets connected state); frees packet. */
@@ -155,7 +154,7 @@ export class CAppSub107d8 {
       return eax;                           // 0x4612ca..0x4612d0: ret 4
     }
 
-    // Port of sub_461350 — PseudoC-result/sub_461350.c; ghidra fcn.00461350.c; disasm 0x461350
+    // Original: sub_461350 at 0x461350
     // Periodic update. __fastcall (ecx = this), plain ret. Every return path has eax = 0 (the last
     // sub_41f3c2 result, tested zero before returning).
     /** Periodic tick: sends keepalives, resends queued packets and drops all after too many retries. */

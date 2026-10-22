@@ -26,7 +26,7 @@ export class CMapList {
     constructor() { initLayout(this, new.target); }
 
 
-    // Port of sub_4269b0 — PseudoC-result/sub_4269b0.c; ghidra fcn.004269b0.c; disasm 0x4269b0
+    // Original: sub_4269b0 at 0x4269b0
     // ABI: ecx = this; plain `ret`. Returns the CList count sign-extended (cwde @0x4269bf).
     /** Returns the number of maps in the list. */
     getMapCount(): any {
@@ -34,7 +34,7 @@ export class CMapList {
       return lo16s(this.maps.getCount());
     }
 
-    // Port of sub_448336 — PseudoC-result/sub_448336.c; ghidra fcn.00448336.c; disasm 0x448336
+    // Original: sub_448336 at 0x448336
     // ABI: ecx = this; plain `ret`; returns this (0x448345: mov eax, [ebp-4]).
     /** Constructs the embedded empty list; returns this. */
     initMapList(): any {
@@ -42,7 +42,7 @@ export class CMapList {
       return this;                     // 0x448345: mov eax, [ebp-4]
     }
 
-    // Port of sub_448350 — PseudoC-result/sub_448350.c; ghidra fcn.00448350.c; disasm 0x448350
+    // Original: sub_448350 at 0x448350
     // ABI: ecx = this; plain `ret`. Removes and deletes every item, then clears the list.
     /** Removes and deletes every map item, then resets the list. */
     clearMaps(): any {
@@ -59,7 +59,7 @@ export class CMapList {
       return this.maps.destroyList(); // 0x448388..0x44838a: mov ecx, esi; call 0x41f2c7 (eax = its result)
     }
 
-    // Port of sub_448393 — PseudoC-result/sub_448393.c; ghidra fcn.00448393.c; disasm 0x448393
+    // Original: sub_448393 at 0x448393
     // ABI: ecx = this; s0 = first flag ([ebp+8]); ret 0x4. Returns first/next item, or 0 when empty.
     /** Returns the first (fromFirst != 0) or next map item, or 0 when the list is empty. */
     iterateMaps(fromFirst: any): any {
@@ -76,14 +76,14 @@ export class CMapList {
       return esi;                       // 0x4483cc: mov eax, esi; 0x4483d1: ret 0x4
     }
 
-    // Port of sub_4483d4 — PseudoC-result/sub_4483d4.c; ghidra fcn.004483d4.c; disasm 0x4483d4
+    // Original: sub_4483d4 at 0x4483d4
     // ABI: ecx = this; plain `ret`. Enumerates "Maps\*.map" (string @0x48dd9c), builds one item per
     // file (name without directory and without the last 4 chars), keeps the list sorted by the
     // item's +0x108 name (strcmp), and finally calls sub_426a30(first, 1). Returns 1 if the list
     // is non-empty, else 0.
     /** Enumerates Maps\*.map into a name-sorted item list; returns 1 if any were found. */
     scanMapFiles(): any {
-      // WIN32_FIND_DATAA at [ebp-0x250] (0x140 bytes, up to [ebp-0x110]) → W32_WIN32_FIND_DATAA (§12d),
+      // WIN32_FIND_DATAA at [ebp-0x250] (0x140 bytes, up to [ebp-0x110]) → W32_WIN32_FIND_DATAA,
       // filled by the FindFirstFileA/FindNextFileA shims. Only cFileName (+0x2c, char[260]) is read here.
       const var_250 = zeroInit({}, 'W32_WIN32_FIND_DATAA');
       const cFileName = var_250.field_0x2c; // [ebp-0x224] = [ebp-0x250] + 0x2c (lea ecx, [ebp-0x224] @0x448407)

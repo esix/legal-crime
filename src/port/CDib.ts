@@ -3,22 +3,22 @@
 // sub_4081b1, sub_408203, sub_408240, sub_408342, sub_408358, sub_408382, sub_4083d0, sub_4084b0,
 // sub_4084d0, sub_4084f0, sub_408510, sub_408530.
 //
-// Fields (_layouts.json "CDib"): vtable (+0x0), field_0x4 (+0x4, ptr → heap DIB blob).
+// Fields: vtable (+0x0), field_0x4 (+0x4, ptr → heap DIB blob).
 //
 // Representations used in this file (UIObjectsSmall.md §15 says the blob is "an external byte buffer and
 // not a struct field"; same choices as free_402000.js, which ports the neighbouring sub_407df3):
 //  - The heap DIB blob (malloc sub_46b418 result) is a Uint8Array: BITMAPINFOHEADER at +0 (biSize +0,
 //    biWidth +4, biHeight +8, word biPlanes +0xc, word biBitCount +0xe, biCompression +0x10, ...,
 //    biClrUsed +0x20), RGBQUAD[256] at +0x28, pixel bits at +0x428 (sub_408240 0x408262..0x4082da).
-//    Multi-byte accesses are little-endian through rd16u / rd32 / wr16 / wr32 from mem.js (§12b).
+//    Multi-byte accesses are little-endian through rd16u / rd32 / wr16 / wr32 from mem.js.
 //  - A byte pointer INTO the blob (blob+0x28, blob+0x428, pixel address) is a typed-array view starting at
 //    that byte (`blob.subarray(off)`); C `p[k]` is `p[k]`. Pointer increments are kept as an integer
 //    offset into that view.
 //  - Stack-local raw structs read with fread (BITMAPFILEHEADER, BITMAPINFOHEADER, BITMAPCOREHEADER,
 //    RGBTRIPLE) are Uint8Arrays of their byte size. The BITMAPINFOHEADER local is kept as bytes rather than
-//    a W32_BITMAPINFOHEADER (§12d) because it is filled by fread (sub_46b614) and memmoved into the byte blob
+//    a W32_BITMAPINFOHEADER because it is filled by fread (sub_46b614) and memmoved into the byte blob
 //    (sub_469380); this choice predates the §12b struct<->bytes rule, under which a W32_BITMAPINFOHEADER would also work.
-//  - The RECT out-param of sub_408358 is the caller's W32_RECT (§12d): left +0x0, top +0x4, right +0x8,
+//  - The RECT out-param of sub_408358 is the caller's W32_RECT: left +0x0, top +0x4, right +0x8,
 //    bottom +0xc (SDK offsets).
 // <imports>
 import { initLayout } from "../runtime/layouts.js";
@@ -35,7 +35,7 @@ export class CDib {
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
-    // Port of sub_407ed0 — PseudoC-result/sub_407ed0.c; ghidra fcn.00407ed0.c; disasm 0x407ed0
+    // Original: sub_407ed0 at 0x407ed0
     // CDib vtable +0x14: load an 8-bit uncompressed .bmp file. __thiscall, ret 4: arg1 = ecx (this),
     // s0 = file name (char*). Returns 1 on success, 0 on failure.
     /** Load an 8-bit uncompressed .bmp file; return 1 on success */
@@ -167,7 +167,7 @@ export class CDib {
         return 1;                                // 0x408105: mov eax, 1; ret 4
     }
 
-    // Port of sub_4081b1 — PseudoC-result/sub_4081b1.c; ghidra (absent); disasm 0x4081b1
+    // Original: sub_4081b1 at 0x4081b1
     // CDib vtable +0x8: pixel colour. __thiscall, ret 8: arg1 = ecx (this), s0 = x, s1 = y.
     // Returns the palette RGBQUAD as COLORREF: rgbBlue<<16 | rgbGreen<<8 | rgbRed.
     /** Return the palette colour (COLORREF) of the pixel at x,y */
@@ -188,7 +188,7 @@ export class CDib {
         return eax;                              // 0x408200: ret 8
     }
 
-    // Port of sub_408240 — PseudoC-result/sub_408240.c; ghidra fcn.00408240.c; disasm 0x408240
+    // Original: sub_408240 at 0x408240
     // CDib vtable +0x10: create a w×h 8-bit DIB with a grey-ramp palette and a vertical gradient.
     // __thiscall, ret 8: arg1 = ecx (this), s0 = width, s1 = height. Returns 1, or 0 when malloc fails.
     /** Allocate an 8-bit DIB with grey palette and vertical gradient fill */
@@ -253,7 +253,7 @@ export class CDib {
         return 1;                                // 0x4082e6 (via jmp 0x408340): mov eax, 1; ret 8
     }
 
-    // Port of sub_408358 — PseudoC-result/sub_408358.c; ghidra (absent); disasm 0x408358
+    // Original: sub_408358 at 0x408358
     // CDib vtable +0xc: fill a RECT {0, 0, width, height}. __thiscall, ret 4: arg1 = ecx (this), s0 = RECT*.
     // Returns eax = width (result of the last call).
     /** Fill rect with {0, 0, width, height} */
@@ -266,7 +266,7 @@ export class CDib {
         return eax;                              // 0x40837f: ret 4
     }
 
-    // Port of sub_408382 — PseudoC-result/sub_408382.c; ghidra fcn.00408382.c; disasm 0x408382
+    // Original: sub_408382 at 0x408382
     // CDib vtable +0x18: StretchDIBits the whole DIB to a DC. __thiscall, ret 0x14: arg1 = ecx (this),
     // s0 = hdc, s1 = xDest, s2 = yDest, s3 = DestWidth, s4 = DestHeight. Returns StretchDIBits' result.
     /** StretchDIBits the whole image onto a device context */
@@ -282,7 +282,7 @@ export class CDib {
         return StretchDIBits(hdc, destX, destY, destWidth, destHeight, 0, 0, srcW, srcH, lpBits, lpbmi, 0, 0xcc0020);
     }
 
-    // Port of sub_4083d0 — PseudoC-result/sub_4083d0.c; ghidra (absent); disasm 0x4083d0
+    // Original: sub_4083d0 at 0x4083d0
     // CDib vtable +0x1c: copy a rectangle of pixels from this DIB into another, optionally with a transparent
     // colour key. __thiscall, ret 0x20: arg1 = ecx (this, source), s0 = destination CDib, s1 = dest x, s2 = dest y,
     // s3 = width in bytes, s4 = rows, s5 = source x, s6 = source y, s7 = key (-1 = opaque copy; else low byte
@@ -359,21 +359,21 @@ export class CDib {
         return eax;                              // 0x408488..0x40848e: ret 0x20
     }
 
-    // Port of sub_4084b0 — PseudoC-result/sub_4084b0.c; ghidra fcn.004084b0.c; disasm 0x4084b0
+    // Original: sub_4084b0 at 0x4084b0
     // CDib vtable +0x0: width. __thiscall (ecx = this), plain `ret`.
     /** Return the DIB width */
     getWidth(): any {
         return this.readBiWidth();                 // 0x4084b4..0x4084ba: [ebp-4]=ecx; mov ecx,[ebp-4]; call sub_4084f0
     }
 
-    // Port of sub_4084d0 — PseudoC-result/sub_4084d0.c; ghidra fcn.004084d0.c; disasm 0x4084d0
+    // Original: sub_4084d0 at 0x4084d0
     // CDib vtable +0x4: height. __thiscall (ecx = this), plain `ret`.
     /** Return the DIB height */
     getHeight(): any {
         return this.readBiHeight();                 // 0x4084d4..0x4084da: [ebp-4]=ecx; mov ecx,[ebp-4]; call sub_408510
     }
 
-    // Port of sub_407d73 — PseudoC-result/sub_407d73.c; ghidra fcn.00407d73.c; disasm 0x407d73
+    // Original: sub_407d73 at 0x407d73
     // CDib dtor. __thiscall (ecx = this), plain `ret`. eax = blob (0 when none) or free's eax.
     /** Non-virtual dtor: restores the vtable and frees the DIB blob. */
     destructDib(): any {
@@ -386,7 +386,7 @@ export class CDib {
         return eax;                              // 0x407d8f..0x407d91: ret
     }
 
-    // Port of sub_408113 — PseudoC-result/sub_408113.c; ghidra fcn.00408113.c; disasm 0x408113
+    // Original: sub_408113 at 0x408113
     // Pixel address. __thiscall, ret 8: arg1 = ecx (this), s0 = x, s1 = y. Returns a byte pointer into the blob
     // bits (bottom-up DIB rows) or 0 when x >= width or y >= height (signed compares; negative x/y not tested).
     /** Returns a pointer to pixel (x, y) in the bottom-up bits, or 0 if out of range. */
@@ -414,7 +414,7 @@ export class CDib {
         return this.dibBlob.subarray(eax);
     }
 
-    // Port of sub_408164 — PseudoC-result/sub_408164.c; ghidra fcn.00408164.c; disasm 0x408164
+    // Original: sub_408164 at 0x408164
     // Row stride. __thiscall (ecx = this), plain `ret`. Returns (width + 3) with the low two bits cleared.
     /** Returns the row stride: width rounded up to a multiple of 4. */
     getRowStride(): any {
@@ -424,7 +424,7 @@ export class CDib {
         return eax;
     }
 
-    // Port of sub_408180 — PseudoC-result/sub_408180.c; ghidra fcn.00408180.c; disasm 0x408180
+    // Original: sub_408180 at 0x408180
     // Pixel byte. __thiscall, ret 8: arg1 = ecx (this), s0 = x, s1 = y. Returns al = pixel index, or 0.
     /** Returns the palette index of pixel (x, y), or 0 if out of range. */
     getPixelIndex(x: any, y: any): any {
@@ -439,7 +439,7 @@ export class CDib {
         return var_4[0];
     }
 
-    // Port of sub_408203 — PseudoC-result/sub_408203.c; ghidra fcn.00408203.c; disasm 0x408203
+    // Original: sub_408203 at 0x408203
     // Palette pointer. __thiscall (ecx = this), plain `ret`. Returns blob+0x28 (RGBQUAD[256]) or 0 without a blob.
     /** Returns the RGBQUAD palette (blob+0x28), or 0 without a blob. */
     getPalette(): any {
@@ -449,7 +449,7 @@ export class CDib {
         return this.dibBlob.subarray(0x28);   // 0x408219..0x40821f: mov eax,[eax+0x4]; add eax, 0x28
     }
 
-    // Port of sub_408342 — PseudoC-result/sub_408342.c; ghidra fcn.00408342.c; disasm 0x408342
+    // Original: sub_408342 at 0x408342
     // Bits pointer. __thiscall (ecx = this), plain `ret`. Returns blob+0x428 (no null test in the original).
     /** Returns a pointer to the pixel bits (blob+0x428). */
     getBits(): any {
@@ -458,7 +458,7 @@ export class CDib {
         return this.dibBlob.subarray(0x428);
     }
 
-    // Port of sub_4084f0 — PseudoC-result/sub_4084f0.c; ghidra fcn.004084f0.c; disasm 0x4084f0
+    // Original: sub_4084f0 at 0x4084f0
     // biWidth of the blob. __thiscall (ecx = this), plain `ret`.
     /** Returns biWidth from the DIB header. */
     readBiWidth(): any {
@@ -467,7 +467,7 @@ export class CDib {
         return rd32(this.dibBlob, 0x4);       // 0x4084f7..0x4084fd: mov eax,[eax+0x4]; mov eax,[eax+0x4]
     }
 
-    // Port of sub_408510 — PseudoC-result/sub_408510.c; ghidra fcn.00408510.c; disasm 0x408510
+    // Original: sub_408510 at 0x408510
     // biHeight of the blob. __thiscall (ecx = this), plain `ret`.
     /** Returns biHeight from the DIB header. */
     readBiHeight(): any {
@@ -475,14 +475,14 @@ export class CDib {
         return rd32(this.dibBlob, 0x8);       // 0x408517..0x40851d: mov eax,[eax+0x4]; mov eax,[eax+0x8]
     }
 
-    // Port of sub_408530 — PseudoC-result/sub_408530.c; ghidra fcn.00408530.c; disasm 0x408530
+    // Original: sub_408530 at 0x408530
     // Blob pointer (BITMAPINFO*). __thiscall (ecx = this), plain `ret`.
     /** Returns the DIB blob (BITMAPINFO header + palette + bits). */
     getBitmapInfo(): any {
         return this.dibBlob;                  // 0x408537..0x40853a: mov eax,[eax+0x4]
     }
 
-    // Port of sub_407d50 — PseudoC-result/sub_407d50.c; ghidra fcn.00407d50.c; disasm 0x407d50
+    // Original: sub_407d50 at 0x407d50
     // CDib ctor. __thiscall (ecx = this), plain `ret` → no stack params. Returns this.
     /** Constructor (CDib). */
     initDib(): any {
@@ -492,7 +492,7 @@ export class CDib {
         return this;                              // 0x407d6e: mov eax, ebx
     }
 
-    // Port of sub_407d92 — PseudoC-result/sub_407d92.c; ghidra (absent); disasm 0x407d92
+    // Original: sub_407d92 at 0x407d92
     // CDib copy-ctor. __thiscall, ret 4: arg1 = ecx (this), s0 = source CDib. Returns this.
     // No `call 0x407d92` exists in capone_text.dis (only reachable if referenced indirectly).
     /** Constructor (CDib). */

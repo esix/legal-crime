@@ -15,7 +15,7 @@ export class Pool80_4c3c58 {
     constructor() { initLayout(this, new.target); }
 
 
-    // Port of sub_442930 — PseudoC-result/sub_442930.c; ghidra fcn.00442930.c (absent); disasm 0x442930
+    // Original: sub_442930 at 0x442930
     // Element ctor: sub_442b26 calls sub_46b8e8(0x4c3c58, 0x80, 0x3e8, sub_442930) (_globals.md line 2177).
     // __fastcall/thiscall, no stack slots; eax = this on return (0x442937: mov eax, [ebp-4]).
     /** Element constructor: clears the in-use flag at +0x74; returns this. */
@@ -27,7 +27,7 @@ export class Pool80_4c3c58 {
         return this;
     }
 
-    // Port of sub_4429e0 — PseudoC-result/sub_4429e0.c; ghidra fcn.004429e0.c; disasm 0x4429e0
+    // Original: sub_4429e0 at 0x4429e0
     // thiscall on Pool80, ret 4: if state +0x74 is 0, attach to Pool8C s0 and set state 1.
     /** If free, binds the entry to a Pool8C transfer object and sets state 1. */
     attachToTransfer(transfer: any): any {
@@ -40,7 +40,7 @@ export class Pool80_4c3c58 {
       return; // eax not set: original returns caller's stale eax (s0 when the branch ran)
     }
 
-    // Port of sub_442a90 — PseudoC-result/sub_442a90.c; ghidra fcn.00442a90.c; disasm 0x442a90
+    // Original: sub_442a90 at 0x442a90
     // Returns the dword at +0x74 (sub_4428f0 0x44290f loops i < 0x3e8 and picks the first element returning 0).
     /** Returns the entry state dword at +0x74 (0 = free). */
     getState(): any {

@@ -1,12 +1,11 @@
 // CRefItem_48e48c — vtable 0x48e48c, size 0xcc (docs/specs/structs/Network.md §CRefItem_48e48c).
 // Base CRefItem (tag 0). field_0x8 = char[0x26] (Int8Array), field_0x59 = char[0x50] (Int8Array), int32 +0xac/+0xb0/
-// +0xb4/+0xb8, field_0xbc = embedded SOCKADDR_IN (decision X4): +0xbe = field_0xbc.field_0x2 (sin_port),
+// +0xb4/+0xb8, field_0xbc = embedded SOCKADDR_IN: +0xbe = field_0xbc.field_0x2 (sin_port),
 // +0xc0 = field_0xbc.field_0x4 (sin_addr).
 // sub_436d30 / sub_436d50 / sub_436d70 are shared accessors (Network.md open question 6): typed callers pass a
 // CRefItem_48e48c (0x45f00d.., in sub_45efb3); the untyped callers in sub_434720 are ported against the same layout.
 // WSOCK32 imports are called by their import names (crt-library.md import table): thunk 0x472c68 = #52 gethostbyname,
 // 0x472c50 = #10 inet_addr, 0x472c6e = #9 htons.
-// Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { csbyte, fieldPtr, i16, localRef } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_10, Ordinal_WSOCK32_52, Ordinal_WSOCK32_9 } from "../runtime/win32.js";
@@ -16,7 +15,7 @@ import { crtOperatorDelete, memmove, strcpy } from "./crt.js";
 
 // vtable 0x48e48c
 export class CRefItem_48e48c extends CRefItem {
-    // Port of sub_45f290 — PseudoC-result/sub_45f290.c; ghidra fcn.0045f290.c; disasm 0x45f290
+    // Original: sub_45f290 at 0x45f290
     // Deleting dtor (vtable 0x48e48c slot +0). __thiscall (ecx = this), 1 stack slot (ret 0x4): s0 = flags.
     destroy(flags: any): any {
             setClass(this, CRefItem_48e48c);         // 0x45f29a: mov dword [ebx], 0x48e48c
@@ -27,7 +26,7 @@ export class CRefItem_48e48c extends CRefItem {
         return this;                         // 0x45f2b6: mov eax, ebx; 0x45f2ba: ret 0x4
     }
 
-    // Port of sub_45ec80 — PseudoC-result/sub_45ec80.c; ghidra fcn.0045ec80.c; disasm 0x45ec80
+    // Original: sub_45ec80 at 0x45ec80
     // Ctor. __thiscall (ecx = this), 1 stack slot (ret 0x4): s0 = CBuffer256* (record type 0x7a). The buffer is
     // deleted only when sub_43f833 succeeds (the early-out at 0x45ecf2 keeps it).
     /** Constructor (CRefItem_48e48c). */
@@ -81,7 +80,7 @@ export class CRefItem_48e48c extends CRefItem {
             // UNVERIFIED: no W32_HOSTENT layout exists; as in free_433b20.js the gethostbyname host shim's HOSTENT is
             // assumed to be a struct with field_0xa = h_length (int16) and field_0xc = h_addr_list (JS Array of byte buffers).
             // The h_length host bytes are deserialized into sin_addr (and on into sin_zero when h_length > 4) by the
-            // sub_469380 struct<->bytes rule (_conventions.md §12b).
+            // sub_469380 struct<->bytes rule.
             memmove(fieldPtr(this.address, 0x4), edi.field_0xc[0], i16(edi.field_0xa));
             // 0x45edb4: jmp 0x45ed77
         } else {
@@ -95,21 +94,21 @@ export class CRefItem_48e48c extends CRefItem {
         return this;                         // 0x45ed90: mov eax, esi; 0x45ed98: ret 0x4
     }
 
-    // Port of sub_436d30 — PseudoC-result/sub_436d30.c; ghidra fcn.00436d30.c; disasm 0x436d30
+    // Original: sub_436d30 at 0x436d30
     // Getter. __thiscall (ecx = this), plain `ret`. Returns &this+0x8 (the char[0x26] array itself, §12b).
     /** Returns the entry's name text buffer at +0x8 (default "No name given"). */
     getEntryName(): any {
         return this.nameText;             // 0x436d37..0x436d3a: mov eax, [ebp-0x4]; add eax, 0x8
     }
 
-    // Port of sub_436d50 — PseudoC-result/sub_436d50.c; ghidra fcn.00436d50.c; disasm 0x436d50
+    // Original: sub_436d50 at 0x436d50
     // Getter. __thiscall (ecx = this), plain `ret`. Returns the int32 at +0xac.
     /** Returns the int16 value from the type-0x7a record stored at +0xac (shown as %ld). */
     getEntryNumber(): any {
         return this.entryNumber;            // 0x436d57..0x436d5a: mov eax, [ebp-0x4]; mov eax, [eax+0xac]
     }
 
-    // Port of sub_436d70 — PseudoC-result/sub_436d70.c; ghidra fcn.00436d70.c; disasm 0x436d70
+    // Original: sub_436d70 at 0x436d70
     // Getter. __thiscall (ecx = this), plain `ret`. Returns &this+0x59 (the char[0x50] array itself, §12b).
     /** Returns the entry's comment text buffer at +0x59 (default "Have fun!"). */
     getEntryComment(): any {

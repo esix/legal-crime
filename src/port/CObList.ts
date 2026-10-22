@@ -13,7 +13,7 @@ export class CObList {
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
-    // Port of sub_4169b0 — PseudoC-result/sub_4169b0.c; ghidra (absent); disasm 0x4169b0
+    // Original: sub_4169b0 at 0x4169b0
     // Slot +0x00. __thiscall (ecx = this), 2 stack slots (ret 8): s0 = CList op; s1 is popped but never
     // read (callers push it, e.g. 0x416a2a push edi(0)). Returns the wrapped pointer (wrapper+8) or 0.
     /** Move cursor by CList op (3 current, 4 first, 5 next); return wrapped pointer or 0 */
@@ -27,17 +27,17 @@ export class CObList {
         return var_4.getWrappedObject();           // 0x4169d6..0x4169d9: mov ecx, [ebp-4]; call sub_4175c0; ret 8
     }
 
-    // Port of sub_4169e4 — PseudoC-result/sub_4169e4.c; ghidra (absent); disasm 0x4169e4
+    // Original: sub_4169e4 at 0x4169e4
     // Slot +0x04. __thiscall (ecx = this), 2 stack slots (ret 8): s0 = insert mode, s1 = pointer to wrap.
     // Returns the sub_41f3e0 result.
     /** Wrap pointer in a new list element and insert it with the given mode */
     insert(mode: any, item: any): any {
-        let ebx: any = new CRefItem_4777f8().initRefItem4777f8(item);  // 0x4169ec..0x4169f6: push 0xc; call operator new; add esp, 4; mov ebx, eax; decision X2 (ctor sub_417650 = CRefItem_4777f8)
+        let ebx: any = new CRefItem_4777f8().initRefItem4777f8(item);  // 0x4169ec..0x4169f6: push 0xc; call operator new; add esp, 4; mov ebx, eax (ctor sub_417650 = CRefItem_4777f8)
         // 0x416a08..0x416a12: push ebx; push dword [ebp+8]; ecx = [ebp-4] + 4; call sub_41f3e0
         return this.items.insertItem(mode, ebx);
     }
 
-    // Port of sub_416a20 — PseudoC-result/sub_416a20.c; ghidra (absent); disasm 0x416a20
+    // Original: sub_416a20 at 0x416a20
     // Slot +0x08. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = pointer to remove.
     // Iterates with slot +0 and removes every match with slot +0xc. Returns the count (16-bit counter di,
     // edi zeroed at 0x416a28, so the upper half of eax is 0).
@@ -58,7 +58,7 @@ export class CObList {
         return edi;                         // 0x416a39: mov eax, edi; ret 4
     }
 
-    // Port of sub_416a62 — PseudoC-result/sub_416a62.c; ghidra (absent); disasm 0x416a62
+    // Original: sub_416a62 at 0x416a62
     // Slot +0x0c. __thiscall (ecx = this), plain ret. Removes the cursor node and deletes its wrapper.
     // Returns eax as left by the last call (sub_41f670, or the wrapper's deleting dtor).
     /** Unlink the cursor element and delete its wrapper */
@@ -75,7 +75,7 @@ export class CObList {
         return eax;                         // 0x416a96: ret (eax from the last call)
     }
 
-    // Port of sub_414c40 — PseudoC-result/sub_414c40.c; ghidra (absent); disasm 0x414c40
+    // Original: sub_414c40 at 0x414c40
     // Deleting dtor. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flags.
     /** Deleting destructor: frees the embedded list and deletes this if flags bit 0 set. */
     destroyList(flags: any): any {
@@ -87,7 +87,7 @@ export class CObList {
         return this;                        // 0x414c67: mov eax, ebx
     }
 
-    // Port of sub_43afa5 — PseudoC-result/sub_43afa5.c; ghidra fcn.0043afa5.c; disasm 0x43afa5
+    // Original: sub_43afa5 at 0x43afa5
     // cdecl (plain ret): s0 = CObList* (CWorld+0x1a+k*0x14, from sub_43aef0), s1 = name (char*), s2 = value.
     // Iterates the list (slot 0 with mode 4 = first, 5 = next) and returns 1 if any element has slot +0x78 == s2
     // and slot +0x1c name equal to s1 (strcmp), else 0.
@@ -113,7 +113,7 @@ export class CObList {
         return edi;                                         // 0x43afbf: mov eax, edi
     }
 
-    // Port of sub_414bc0 — PseudoC-result/sub_414bc0.c; ghidra (absent); disasm 0x414bc0
+    // Original: sub_414bc0 at 0x414bc0
     // Ctor (fastcall, ecx = this), plain ret. Returns this.
     /** Constructor (CObList). */
     initObList(): any {
@@ -122,7 +122,7 @@ export class CObList {
         return this;                        // 0x414bd4: mov eax, ebx
     }
 
-    // Port of sub_43af56 — PseudoC-result/sub_43af56.c; ghidra fcn.0043af56.c; disasm 0x43af56
+    // Original: sub_43af56 at 0x43af56
     // cdecl (plain ret): s0 = CObList* (CWorld+0x1a+k*0x14, from sub_43aef0 @0x43b16a), s1 = name (char*).
     // Iterates the list (slot 0 with mode 4 = first, 5 = next) and returns 1 if any element's slot +0x18 name
     // equals s1 (strcmp), else 0.

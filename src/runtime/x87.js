@@ -1,6 +1,6 @@
 // x87.js — 80-bit extended-precision soft-float for the faithful Capone port.
 //
-// Why this exists (docs/specs/crt-library.md §3.5; _conventions.md §11 "pow"):
+// Why this exists:
 //   The original computes pow(x,2) and the distance expression
 //     dist = sqrt(pow(dx,2) + pow(dy,2))
 //   entirely on the x87 FPU in 80-bit extended precision (64-bit significand, PC=64,
@@ -310,7 +310,7 @@ export function abs(a) {
     return new X87(a.k, 0, a.m, a.e);
 }
 
-// fcom family + fnstsw ax: condition bits C3/C2/C0 (§12a). +0 and -0 compare equal.
+// fcom family + fnstsw ax: condition bits C3/C2/C0. +0 and -0 compare equal.
 export function fcomSW(a, b) {
     if (a.k === 3 || b.k === 3) return 0x4500;         // unordered: C3=C2=C0=1
     const c = cmpX87(a, b);

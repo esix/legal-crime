@@ -1,8 +1,8 @@
 // free_447a00.js — free functions (no owning class per _owners_final.json), batch B_447a00.
 // Strict port of: sub_447a00, sub_4481d1.
 //
-// Representations used in this file (_conventions.md §12):
-//  - A `char*` source that may be an image VA or a byte view is read with cbyte() (§12b).
+// Representations used in this file:
+//  - A `char*` source that may be an image VA or a byte view is read with cbyte().
 //  - A writable `char*` destination is a byte typed array (Uint8Array/Int8Array or a subarray of one);
 //    `p[k] = v` is C `p[k] = v`.
 // <imports>
@@ -10,7 +10,7 @@ import { cbyte } from "../runtime/mem.js";
 import { strcpy } from "./crt.js";
 // </imports>
 
-// Port of sub_447a00 — PseudoC-result/sub_447a00.c; ghidra fcn.00447a00.c; disasm 0x447a00
+// Original: sub_447a00 at 0x447a00
 // cdecl (caller cleanup, 2 slots): s0 = dst char* ([ebp+8]), s1 = src char* ([ebp+0xc]).
 // Copies src into dst up to (not including) the first '\0' or '\n' (0xa), NUL-terminates dst,
 // returns the number of bytes copied. Only caller: 0x447b6b (sub_447a97).
@@ -39,7 +39,7 @@ export function copyLine(dst, src) {
     return edi;                                   // 0x447a1d: mov eax, edi
 }
 
-// Port of sub_4481d1 — PseudoC-result/sub_4481d1.c; ghidra fcn.004481d1.c (absent); disasm 0x4481d1
+// Original: sub_4481d1 at 0x4481d1
 // __thiscall, ret 8: ecx = this ([ebp-4]), s0 = src char* ([ebp+8]), s1 = int32 ([ebp+0xc]).
 // No direct call site (Q10 ecx param). Offsets +0x4 (i32) and +0x8 (char[256]) match the CInfoWindow layout
 // (_layouts.json, UIObjectsBig.md:498-499) but _owners_final.json lists this function as "free".

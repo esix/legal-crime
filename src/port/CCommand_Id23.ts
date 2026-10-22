@@ -1,7 +1,6 @@
 // CCommand_Id23 — vtable 0x483a60, base CCommandEx 0x480bac, size 0x60, factory id 0x17
 // (ControlsCommands.md §3.4 / §3.1.1). Own field: +0x5c int32 = mode (copied from +0x1c[0] in Execute(1)).
 // Heap buffers (sub_4284b0): +0x14 int16[1] = actor id, +0x18 int16[1] = target id, +0x1c int32[1] = mode.
-// Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { ugt } from "../runtime/mem.js";
 import { CCommand, CCommandEx, setClass } from "./classes.ts";
@@ -10,7 +9,7 @@ import { crtOperatorDelete } from "./crt.js";
 
 // vtable 0x483a60
 export class CCommand_Id23 extends CCommandEx {
-    // Port of sub_428500 — PseudoC-result/sub_428500.c (fragment sub_428686 only); ghidra fcn.00428500.c; disasm 0x428500
+    // Original: sub_428500 at 0x428500
     // vtable slot +0x2c (Execute); thiscall (this, event), ret 4 (0x428598 / 0x4286d2 / 0x4286e9).
     // Jump table 0x483808 (reko Capone_CRT_XIA_0000.asm l.4212-4213): 0x42864d, 0x428630, 0x42864d, 0x428669, 0x428686.
     onTimerEvent(eventCode: any): any {
@@ -111,7 +110,7 @@ export class CCommand_Id23 extends CCommandEx {
       return 1;                               // 0x4286df: mov eax, 1
     }
 
-    // Port of sub_4286f0 — PseudoC-result/sub_4286f0.c; ghidra fcn.004286f0.c; disasm 0x4286f0
+    // Original: sub_4286f0 at 0x4286f0
     // vtable slot +0x88; fastcall (ecx = this), plain ret (0x428710).
     finishCommand(): any {
       // 0x4286f6..0x4286fc: push 0xf; push ebx; ecx = [ebx+8] (world); call sub_43ae61 (ret 8)
@@ -120,7 +119,7 @@ export class CCommand_Id23 extends CCommandEx {
       return this.actor.setCurrentCommand(0);   // 0x42870e..0x428710: eax = its result
     }
 
-    // Port of sub_428711 — PseudoC-result/sub_428711.c; ghidra fcn.00428711.c (absent); disasm 0x428711
+    // Original: sub_428711 at 0x428711
     // vtable slot +0x60; fastcall (ecx = this), plain ret (0x428751).
     onBeforeIssue(): any {
       // 0x428718..0x428722: ecx = [esi+0x14]; push dword [ecx] (int16 element, argument-widening read);
@@ -139,14 +138,14 @@ export class CCommand_Id23 extends CCommandEx {
       return ebx.playEventSound(2);        // 0x42874e..0x428751: eax = its result
     }
 
-    // Port of sub_4298e0 — PseudoC-result/sub_4298e0.c; ghidra fcn.004298e0.c (absent); disasm 0x4298e0
+    // Original: sub_4298e0 at 0x4298e0
     // vtable slot +0x50 (type id). No stack inputs; ecx (arg1) not read (Q1: vtable-slot target takes ecx).
     // Returns al only.
     getFactoryId(): any {
       return 0x17;                            // 0x4298e3: mov al, 0x17
     }
 
-    // Port of sub_4298f0 — PseudoC-result/sub_4298f0.c; ghidra fcn.004298f0.c (absent); disasm 0x4298f0
+    // Original: sub_4298f0 at 0x4298f0
     // vtable slot +0x74 (deleting dtor); thiscall (this, flags), ret 4 (0x429920).
     destroyCommand(flags: any): any {
       if (this) {                              // 0x4298f6..0x4298f8: test ebx, ebx; je 0x42991c
@@ -160,14 +159,14 @@ export class CCommand_Id23 extends CCommandEx {
       return this;                             // 0x42991c: mov eax, ebx
     }
 
-    // Port of sub_429930 — PseudoC-result/sub_429930.c; ghidra fcn.00429930.c (absent); disasm 0x429930
+    // Original: sub_429930 at 0x429930
     // vtable slot +0x90; fastcall (ecx = this), plain ret (0x429940). Returns +0x5c (mode).
     /** Returns the action mode (+0x5c) copied from the param list at execute. */
     getActionMode(): any {
       return this.actionMode;                 // 0x429934..0x42993a: [ebp-4] = ecx; eax = [[ebp-4]+0x5c]
     }
 
-    // Port of sub_4298b0 — PseudoC-result/sub_4298b0.c; ghidra fcn.004298b0.c; disasm 0x4298b0
+    // Original: sub_4298b0 at 0x4298b0
     // __thiscall (ecx = this, a CCommandEx-derived object; field_0x54 is a CPtr), ret 4: s0 = out CPtr.
     // *out = this->field_0x54; returns out.
     /** Copies the command's timestamp CPtr (+0x54) into outTime and returns it. */
@@ -177,7 +176,7 @@ export class CCommand_Id23 extends CCommandEx {
         return outTime;                                           // 0x4298c2: mov eax, ecx
     }
 
-    // Port of sub_4284b0 — PseudoC-result/sub_4284b0.c; ghidra fcn.004284b0.c; disasm 0x4284b0
+    // Original: sub_4284b0 at 0x4284b0
     // ctor: thiscall (this, world, target, actor, mode), ret 0x10 (0x4284fb).
     /** Constructor (CCommand_Id23). */
     initCommandId23(world: any, target: any, actor: any, mode: any): any {
@@ -194,7 +193,7 @@ export class CCommand_Id23 extends CCommandEx {
       return this;                             // 0x4284f7: mov eax, ebx
     }
 
-    // Port of sub_429ae0 — PseudoC-result/sub_429ae0.c; ghidra fcn.00429ae0.c; disasm 0x429ae0
+    // Original: sub_429ae0 at 0x429ae0
     // factory default ctor (fastcall, ecx = this), plain ret (0x429af7).
     /** Default constructor (CCommand_Id23). */
     initCommandId23Default(): any {

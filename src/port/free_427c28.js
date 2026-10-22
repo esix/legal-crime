@@ -4,12 +4,12 @@
 // sub_42fd94, sub_42fdb6, sub_42fe20, and the sub_42fe20 jump-table fragments sub_42fe3f, sub_42fe62,
 // sub_42fe82, sub_42fea2, sub_42fec2, sub_42fee2, sub_42ff02, sub_42ff22 (stubs; their code is inlined in sub_42fe20).
 //
-// Representations used in this file (_conventions.md §7a / §12):
+// Representations used in this file:
 //  - A packed cell position (x | y<<16 in one stack slot) is one JS int32; x = lo16s(v), y = hi16s(v).
 //  - The 4-word stack array [ebp-0x20..ebp-0x1a] of sub_427ef5 is an Int16Array(4) (w[0] = [ebp-0x20]).
 //    A `push dword ptr [ebp-0x20+2*i]` pushes w[i] | w[i+1]<<16, ported as pack16(w[i], w[i+1]).
 //  - Stack CPtr locals are zeroInit({}, 'CPtr') (decision X2 / X3).
-//  - x87 values are X87 objects (§12a).
+//  - x87 values are X87 objects.
 // <imports>
 import { callAddr } from "../runtime/fnreg.js";
 import { G } from "../runtime/globals.js";
@@ -22,7 +22,7 @@ import { getMinutesPerWeek } from "./free_402000.js";
 import { getBaseTimeInterval } from "./free_40f126.js";
 // </imports>
 
-// Port of sub_427c28 — PseudoC-result/sub_427c28.c; ghidra fcn.00427c28.c; disasm 0x427c28
+// Original: sub_427c28 at 0x427c28
 // cdecl (s0 = packed cell x | y<<16, s1 = direction (read as word)), plain ret. Steps the cell one square in
 // direction s1 and returns the modified packed dword. Jump table 0x4837e8 (4 entries, read from the image):
 // [0]=0x427c3c (x-1), [1]=0x427c48 (y+1), [2]=0x427c42 (x+1), [3]=0x427c4e (y-1).
@@ -52,7 +52,7 @@ export function stepCellInDirection(packedCell, direction) {
     return v;                                            // 0x427c52: mov eax, dword [ebp+0x8]
 }
 
-// Port of sub_427c82 — PseudoC-result/sub_427c82.c; ghidra fcn.00427c82.c (absent); disasm 0x427c82
+// Original: sub_427c82 at 0x427c82
 // cdecl (s0 = packed cell, s1 = packed cell, s2 = direction), plain ret. No reference to 0x427c82 exists in
 // the binary (no call, no code pointer); it is not listed in _open_questions.md §X6, so it is ported.
 // Returns 1 if stepping s0 in direction s2 gives s1, else 0.
@@ -73,10 +73,10 @@ export function isCellStepInDirection(packedFrom, packedTo, direction) {
     return eax;
 }
 
-// Port of sub_428116 — PseudoC-result/sub_428116.c; ghidra fcn.00428116.c; disasm 0x428116
+// Original: sub_428116 at 0x428116
 // cdecl (s0 = packed (a, b), s1 = packed (c, d), s2 = packed (e, f); all words signed), plain ret.
 // Returns st0 (X87): the distance from point (e, f) to the line through (a, b) and (c, d) (|c-e| / |d-f| for
-// the axis-parallel cases). Every intermediate x87 step is one X87 operation (§12a); float32 locals are
+// the axis-parallel cases). Every intermediate x87 step is one X87 operation; float32 locals are
 // stored with toFloat32 and reloaded exactly.
 /** Returns (X87) the distance from a point to the line through two packed points. */
 export function pointToLineDistance(packedLineA, packedLineB, packedPoint) {
@@ -146,19 +146,19 @@ export function pointToLineDistance(packedLineA, packedLineB, packedPoint) {
     return sqrt(add(st0_2, var_18));
 }
 
-// Port of sub_428686 — PseudoC-result/sub_428686.c; ghidra fcn.00428686.c (absent); disasm 0x428686
+// Original: sub_428686 at 0x428686
 // Not a function: _abi.json "fragment_of": ["sub_428500"] (reached only by jumps / the jump table inside
 // sub_428500). Its code belongs to sub_428500's port; kept as a throwing stub (not an entry point).
 export const sub_428686 = unported('sub_428686'); // fragment of sub_428500, not an entry point
 
-// Port of sub_4298d0 — PseudoC-result/sub_4298d0.c; ghidra fcn.004298d0.c; disasm 0x4298d0
+// Original: sub_4298d0 at 0x4298d0
 // No params; returns sub_416790()'s eax.
 /** Returns sub_416790()'s constant 0x3c (60). */
 export function getConst60Indirect() {
     return getBaseTimeInterval();                                 // 0x4298d3: call 0x416790; eax passed through
 }
 
-// Port of sub_429b50 — PseudoC-result/sub_429b50.c; ghidra fcn.00429b50.c; disasm 0x429b50
+// Original: sub_429b50 at 0x429b50
 // cdecl (s0, s1), plain ret. Returns 1 if s0 > s1 (unsigned), else 0.
 /** Returns 1 if a > b as unsigned 32-bit values, else 0. */
 export function isUnsignedGreater(s0, s1) {
@@ -169,14 +169,14 @@ export function isUnsignedGreater(s0, s1) {
     return 0;                                            // 0x429b60: xor eax, eax
 }
 
-// Port of sub_42fc20 — PseudoC-result/sub_42fc20.c; ghidra fcn.0042fc20.c; disasm 0x42fc20
+// Original: sub_42fc20 at 0x42fc20
 // No params; returns sub_402cd0()'s eax.
 /** Returns sub_402cd0()'s constant 0x2760 (10080). */
 export function getConst10080Indirect() {
     return getMinutesPerWeek();                                 // 0x42fc23: call 0x402cd0; eax passed through
 }
 
-// Port of sub_42fd50 — PseudoC-result/sub_42fd50.c; ghidra fcn.0042fd50.c (absent); disasm 0x42fd50
+// Original: sub_42fd50 at 0x42fd50
 // No params. Factory entry 0 of the table 0x485858 (+4 code pointer 0x42fd50 in the file): new CResidentialBuilding.
 /** Factory: allocates and default-constructs a CResidentialBuilding (tag table entry 0). */
 export function createResidentialBuilding() {
@@ -185,7 +185,7 @@ export function createResidentialBuilding() {
     return ebx;                                          // 0x42fd6d: mov eax, ebx
 }
 
-// Port of sub_42fd72 — PseudoC-result/sub_42fd72.c; ghidra fcn.0042fd72.c (absent); disasm 0x42fd72
+// Original: sub_42fd72 at 0x42fd72
 // No params. Factory entry 1 of the table 0x485858 (+4 code pointer 0x42fd72 in the file): new CRoad.
 /** Factory: allocates and default-constructs a CRoad (tag table entry 1). */
 export function createRoad() {
@@ -194,7 +194,7 @@ export function createRoad() {
     return ebx;                                          // 0x42fd8f: mov eax, ebx
 }
 
-// Port of sub_42fd94 — PseudoC-result/sub_42fd94.c; ghidra fcn.0042fd94.c (absent); disasm 0x42fd94
+// Original: sub_42fd94 at 0x42fd94
 // No params. Factory entry 2 of the table 0x485858 (+4 code pointer 0x42fd94 in the file): new CEmptyLot.
 /** Factory: allocates and default-constructs a CEmptyLot (tag table entry 2). */
 export function createEmptyLot() {
@@ -203,7 +203,7 @@ export function createEmptyLot() {
     return ebx;                                          // 0x42fdb1: mov eax, ebx
 }
 
-// Port of sub_42fdb6 — PseudoC-result/sub_42fdb6.c; ghidra fcn.0042fdb6.c; disasm 0x42fdb6
+// Original: sub_42fdb6 at 0x42fdb6
 // cdecl (s0 = char* tag), plain ret. Looks s0 up in the {char* tag; code ptr} table 0x485858 (G.data_485858,
 // _globals.md: tags patched by sub_4301d6, terminator {0,0}) with strcmp and calls the matching factory
 // (no arguments); returns its eax, or 0 if no tag matches.
@@ -237,7 +237,7 @@ export function createCityObjectByTag(tag) {
     return callAddr(G.data_485858[lo16s(bx)].field_0x4);
 }
 
-// Port of sub_42fe20 — PseudoC-result/sub_42fe20.c; ghidra fcn.0042fe20.c; disasm 0x42fe20
+// Original: sub_42fe20 at 0x42fe20
 // cdecl (s0 = object type id, read as byte), plain ret. Object factory (World\OBJCREAT.CPP): allocates and
 // constructs the control/command class for the id via the jump table 0x485890 (50 entries, index id-1, read
 // from the image). Unknown ids hit __assert("0", "World\\OBJCREAT.CPP", 0x103). The jump-table cases
@@ -376,35 +376,35 @@ export function createObjectByTypeId(typeId) {
     return esi;                                          // 0x4301d0: mov eax, esi
 }
 
-// Port of sub_42fe3f — PseudoC-result/sub_42fe3f.c; ghidra fcn.0042fe3f.c (absent); disasm 0x42fe3f
+// Original: sub_42fe3f at 0x42fe3f
 // Not a function: _abi.json "fragment_of": ["sub_42fe20"]; entry 0 of the jump table at 0x485890 (id 1).
 // Its code is ported inline in sub_42fe20.
 export const sub_42fe3f = unported('sub_42fe3f'); // fragment of sub_42fe20 (jump-table case 0), not an entry point
 
-// Port of sub_42fe62 — PseudoC-result/sub_42fe62.c; ghidra fcn.0042fe62.c (absent); disasm 0x42fe62
+// Original: sub_42fe62 at 0x42fe62
 // Not a function: _abi.json "fragment_of": ["sub_42fe20"]; entry 1 of the jump table at 0x485890 (id 2).
 export const sub_42fe62 = unported('sub_42fe62'); // fragment of sub_42fe20 (jump-table case 1), not an entry point
 
-// Port of sub_42fe82 — PseudoC-result/sub_42fe82.c; ghidra fcn.0042fe82.c (absent); disasm 0x42fe82
+// Original: sub_42fe82 at 0x42fe82
 // Not a function: _abi.json "fragment_of": ["sub_42fe20"]; entry 2 of the jump table at 0x485890 (id 3).
 export const sub_42fe82 = unported('sub_42fe82'); // fragment of sub_42fe20 (jump-table case 2), not an entry point
 
-// Port of sub_42fea2 — PseudoC-result/sub_42fea2.c; ghidra fcn.0042fea2.c (absent); disasm 0x42fea2
+// Original: sub_42fea2 at 0x42fea2
 // Not a function: _abi.json "fragment_of": ["sub_42fe20"]; entry 3 of the jump table at 0x485890 (id 4).
 export const sub_42fea2 = unported('sub_42fea2'); // fragment of sub_42fe20 (jump-table case 3), not an entry point
 
-// Port of sub_42fec2 — PseudoC-result/sub_42fec2.c; ghidra fcn.0042fec2.c (absent); disasm 0x42fec2
+// Original: sub_42fec2 at 0x42fec2
 // Not a function: _abi.json "fragment_of": ["sub_42fe20"]; entry 4 of the jump table at 0x485890 (id 5).
 export const sub_42fec2 = unported('sub_42fec2'); // fragment of sub_42fe20 (jump-table case 4), not an entry point
 
-// Port of sub_42fee2 — PseudoC-result/sub_42fee2.c; ghidra fcn.0042fee2.c (absent); disasm 0x42fee2
+// Original: sub_42fee2 at 0x42fee2
 // Not a function: _abi.json "fragment_of": ["sub_42fe20"]; entry 5 of the jump table at 0x485890 (id 6).
 export const sub_42fee2 = unported('sub_42fee2'); // fragment of sub_42fe20 (jump-table case 5), not an entry point
 
-// Port of sub_42ff02 — PseudoC-result/sub_42ff02.c; ghidra fcn.0042ff02.c (absent); disasm 0x42ff02
+// Original: sub_42ff02 at 0x42ff02
 // Not a function: _abi.json "fragment_of": ["sub_42fe20"]; entry 6 of the jump table at 0x485890 (id 7).
 export const sub_42ff02 = unported('sub_42ff02'); // fragment of sub_42fe20 (jump-table case 6), not an entry point
 
-// Port of sub_42ff22 — PseudoC-result/sub_42ff22.c; ghidra fcn.0042ff22.c (absent); disasm 0x42ff22
+// Original: sub_42ff22 at 0x42ff22
 // Not a function: _abi.json "fragment_of": ["sub_42fe20"]; entry 18 of the jump table at 0x485890 (id 19).
 export const sub_42ff22 = unported('sub_42ff22'); // fragment of sub_42fe20 (jump-table case 18), not an entry point

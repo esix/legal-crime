@@ -4,12 +4,11 @@
 // button (-1), +0x14 int32 animation frame, +0x18 int32 animation id (-1), +0x1c uint32 last animation tick,
 // +0x20 embedded CTextWidget (0x48), +0x68 embedded CMsgLog (0x10), +0x78 int32 graph mode, +0x7c int32 graph max.
 // Strict port of: sub_43c7f0, sub_43c891, sub_43c930, sub_43ca14, sub_43cab5, sub_43ccb0.
-// Read-only image data (_globals.md): 0x4779ac dword (ptr → 0x47799c, config file name; mutable false),
+// Read-only image data: 0x4779ac dword (ptr → 0x47799c, config file name; mutable false),
 // 0x48d504 empty string (first byte 0), 0x48d505.. 0x48d570 bitmap names / error text (_globals.md l.1935–1941).
-// DirectDraw COM objects are host objects called through `obj.vtable[off](obj, ...)` (§5, §12d).
-// Win32 imports are host shims named after the import (§8): IAT 0x401f50 CreatePalette, 0x401f54
+// DirectDraw COM objects are host objects called through `obj.vtable[off](obj, ...)`.
+// Win32 imports are host shims named after the import: IAT 0x401f50 CreatePalette, 0x401f54
 // GetNearestPaletteIndex, 0x401f5c DeleteObject.
-// Faithful port; see docs/specs/structs/_conventions.md.
 //
 // C43c7f0 "CGameEndScreen" (part 2) — no vtable, size 0x80 (UIObjectsSmall.md §3; _layouts.json "C43c7f0").
 // Fields: +0x0 ptr surface (background), +0x4 ptr surface (buttons), +0x8 ptr surface (animation strip),
@@ -22,10 +21,9 @@
 // 0x48d594 280.0, 0x48d59c 465.0, 0x48d5a4 -90000.0, 0x48d5ac 2.0, 0x48d5b4 185.0; strings 0x48d585 "%ld",
 // 0x48d589 "0"; jump tables 0x48d5bc (4 entries: 43d57d 43d57d 43d558 43d57d) and 0x48d5cc (11 entries:
 // 43d795 43d7b0 43d7cb 43d7e6 43d801 43d819 43d879 43d831 43d849 43d861 43d879) (_globals.md B, jump tables).
-// DirectDraw COM objects are host objects called through `obj.vtable[off](obj, ...)` (§12d).
+// DirectDraw COM objects are host objects called through `obj.vtable[off](obj, ...)`.
 // Win32 imports (crt-library.md import table): 0x401f14 Sleep, 0x401f20 CreatePen, 0x401f24 MoveToEx,
 // 0x401f28 LineTo, 0x401f5c DeleteObject, 0x401f70 SelectObject.
-// Faithful port; see docs/specs/structs/_conventions.md.
 // DirectDraw HRESULTs compared in the BltFast retry loop (sub_43ccd0 @0x43cdd6 / @0x43d52f).
 // <imports>
 import { G } from "../runtime/globals.js";
@@ -49,7 +47,7 @@ export class C43c7f0 {
     constructor() { initLayout(this, new.target); }
 
 
-    // Port of sub_43c7f0 — PseudoC-result/sub_43c7f0.c; ghidra fcn.0043c7f0.c; disasm 0x43c7f0
+    // Original: sub_43c7f0 at 0x43c7f0
     // ctor. __thiscall: ecx = this (@0x43c7f5), one stack slot s0 (ret 4 @0x43c88e) → +0x7c. The `push eax` @0x43c7f3
     // only reserves the local [ebp-0x4]; eax is not a param. Returns this.
     /** Constructs the chat text box and message log; stores starting money as money-graph maximum. */
@@ -82,7 +80,7 @@ export class C43c7f0 {
       return this;                                         // 0x43c888: mov eax, ebx
     }
 
-    // Port of sub_43c891 — PseudoC-result/sub_43c891.c; ghidra fcn.0043c891.c; disasm 0x43c891
+    // Original: sub_43c891 at 0x43c891
     // Cleanup. __thiscall: ecx = this (@0x43c896), plain `ret` (0x43c92d). Clears the APP focus pointer, releases the
     // three surfaces and the palette (detaching it from the primary surface first), then sub_408be2(1, 1), empties the
     // message log and destroys the text widget. Returns sub_406114's eax.
@@ -120,7 +118,7 @@ export class C43c7f0 {
       return eax_1;                                       // 0x43c92a..0x43c92d: eax = sub_406114 result
     }
 
-    // Port of sub_43c930 — PseudoC-result/sub_43c930.c; ghidra fcn.0043c930.c; disasm 0x43c930
+    // Original: sub_43c930 at 0x43c930
     // Open. __thiscall: ecx = this (spilled @0x43c935), one stack slot s0 (ret 4 @0x43ca08/0x43ca11), never read.
     // The `push eax` @0x43c933 only reserves the local [ebp-0x4]; eax is not a param.
     // On a win (sub_43dd70) plays sub_408be2(0, 1) and, in single player, raises the config's +0x3b8 counter (and the
@@ -164,7 +162,7 @@ export class C43c7f0 {
       return 1;                                           // 0x43c9ff: mov eax, 0x1
     }
 
-    // Port of sub_43cab5 — PseudoC-result/sub_43cab5.c; ghidra fcn.0043cab5.c; disasm 0x43cab5
+    // Original: sub_43cab5 at 0x43cab5
     // Load surfaces. __thiscall: ecx = this (@0x43cabe), plain `ret` (0x43cb3d/0x43cc7a/0x43ccaa).
     // If a palette is held (+0xc), sets it on the primary surface and reads its entries into a LOGPALETTE to
     // build/delete a GDI palette (GetNearestPaletteIndex result unused). Then loads the win (sub_43dd70 != 0) or loss
@@ -183,7 +181,7 @@ export class C43c7f0 {
       if (ecx !== 0) {                                    // 0x43caf6..0x43caf8: test ecx, ecx; je 0x43cb89
         var_8.setPalette(ecx);                   // 0x43cafe..0x43cb07: push ecx; push [ebp-0x8]; call [[ecx]+0x7c] (SetPalette)
         // 0x43cb0a..0x43cb17: push 0x408; call sub_46a378 (operator new); add esp, 4; mov edi, eax
-        // Heap LOGPALETTE (§12d): W32_LOGPALETTE (palVersion +0x0, palNumEntries +0x2, PALETTEENTRY[256] +0x4).
+        // Heap LOGPALETTE: W32_LOGPALETTE (palVersion +0x0, palNumEntries +0x2, PALETTEENTRY[256] +0x4).
         // The 4 bytes 0x404..0x407 of the 0x408-byte block have no SDK field and are never accessed here.
         const edi = zeroInit(crtOperatorNew(0x408), 'W32_LOGPALETTE');
         if (edi === 0) {                                  // 0x43cb19..0x43cb1b: test edi, edi; jne 0x43cb3e
@@ -205,7 +203,7 @@ export class C43c7f0 {
         // 0x43cb86: add esp, 0x4 (pops the sub_46af0c argument)
       }
       // Each sub_407830 call: the caller pushes 4 slots (sub_407830 reads only the first two) and pops 0x10;
-      // all pushed values are passed (§7a, _abi.json).
+      // all pushed values are passed.
       // 0x43cb89..0x43cb96: ecx = [0x477994]; call sub_43dd70; test eax, eax; je 0x43cbae
       if (G.data_477994.isGameWon() !== 0) {
         // 0x43cb98..0x43cba9: push 0; push 0; push 0x48d505 ("Pics\GameWin.bmp"); push esi; call sub_407830; mov [ebx], eax
@@ -262,7 +260,7 @@ export class C43c7f0 {
       return 0;                                           // 0x43cca2: xor eax, eax
     }
 
-    // Port of sub_43ccd0 — PseudoC-result/sub_43ccd0.c; ghidra fcn.0043ccd0.c; disasm 0x43ccd0
+    // Original: sub_43ccd0 at 0x43ccd0
     // Draw. __thiscall: ecx = this (spilled [ebp-0xbc] @0x43ccdc), plain `ret` (0x43d52e).
     // Drains the comm object's pending items, blits the background, the hovered button, the animation, the
     // graph-mode tab and the text widget, then on the back buffer's DC draws the message log, the labels, the
@@ -300,7 +298,7 @@ export class C43c7f0 {
         }
       }
       // [ebp-0xb8] RECT: +0x0 left [ebp-0xb8], +0x4 top [ebp-0xb4], +0x8 right [ebp-0xb0], +0xc bottom [ebp-0xac]
-      const var_b8 = zeroInit({}, 'W32_RECT');            // stack-local SDK struct (§12d)
+      const var_b8 = zeroInit({}, 'W32_RECT');            // stack-local SDK struct
       var_b8.field_0x0 = 0;                               // 0x43cd63..0x43cd65: xor eax, eax; mov [ebp-0xb8], eax
       var_b8.field_0x4 = 0;                               // 0x43cd6b: mov [ebp-0xb4], eax
       var_b8.field_0x8 = 0x320;                           // 0x43cd71: mov dword [ebp-0xb0], 0x320
@@ -736,7 +734,7 @@ export class C43c7f0 {
               if (ecx_4 === 0 || ecx_4 === 1 || ecx_4 === 2) {
                 // 0x43da2f / 0x43da7b / 0x43dabc: fld [0x48d59c] (465.0); push ebx; push edi; ecx = esi;
                 //   fstp tbyte [ebp-0x14]; call sub_43de10 / sub_43de40 / sub_43de70 (s0 = row edi, s1 = column ebx)
-                const var_14 = fromDouble(ro_f64(0x48d59c));  // [ebp-0x14] tbyte: kept as the X87 object (§12a)
+                const var_14 = fromDouble(ro_f64(0x48d59c));  // [ebp-0x14] tbyte: kept as the X87 object
                 let var_c4: any;                               // [ebp-0xc4]: mov [ebp-0xc4], eax
                 if (ecx_4 === 0) {                        // 0x43da18..0x43da1a: test ecx, ecx; je 0x43da2f
                   var_c4 = esi.getIncomeSample(edi, ebx);     // 0x43da3c..0x43da41
@@ -793,7 +791,7 @@ export class C43c7f0 {
       return var_a8.releaseDC(var_a4.get());   // 0x43d528: eax = ReleaseDC result
     }
 
-    // Port of sub_43db50 — PseudoC-result/sub_43db50.c; ghidra fcn.0043db50.c; disasm 0x43db50
+    // Original: sub_43db50 at 0x43db50
     // Click. __thiscall: ecx = this (esi @0x43db59), two stack slots s0 = x, s1 = y (each read as a word; ret 8).
     // On the button (table 0x48d4a4, compared with movzx + signed jl/jg): plays sound 0, blits the pressed
     // button, sleeps 250 ms and returns 1. Otherwise, inside the tab strip (0x90 < y < 0xaa, unsigned word
@@ -810,7 +808,7 @@ export class C43c7f0 {
       if (bx >= ro_i32(0x48d4a4) && bx <= ro_i32(0x48d4ac) && dx >= ro_i32(0x48d4a8) && dx <= ro_i32(0x48d4b0)) {
         G.data_477994.playSound(0, 0);                  // 0x43dba0..0x43dbaa: push 0x0; push 0x0; ecx = [0x477994]; call sub_41d670
         // [ebp-0x14] RECT: +0x0 left [ebp-0x14], +0x4 top [ebp-0x10], +0x8 right [ebp-0xc], +0xc bottom [ebp-0x8]
-        const var_14 = zeroInit({}, 'W32_RECT');          // stack-local SDK struct (§12d)
+        const var_14 = zeroInit({}, 'W32_RECT');          // stack-local SDK struct
         var_14.field_0x0 = 0;                             // 0x43dbaf: mov dword [ebp-0x14], 0x0
         var_14.field_0x4 = 0x2a;                          // 0x43dbb6..0x43dbbb: mov ecx, 0x2a; mov [ebp-0x10], ecx
         var_14.field_0x8 = 0x11b;                         // 0x43dbbe: mov dword [ebp-0xc], 0x11b
@@ -862,7 +860,7 @@ export class C43c7f0 {
       return 0;                                           // 0x43dc15: xor eax, eax; ret 0x8
     }
 
-    // Port of sub_43dcc0 — PseudoC-result/sub_43dcc0.c; ghidra fcn.0043dcc0.c; disasm 0x43dcc0
+    // Original: sub_43dcc0 at 0x43dcc0
     // Hover. __thiscall: ecx = this (spilled [ebp-0x4] @0x43dcc5), two stack slots s0 = x, s1 = y (each read as a
     // word with movzx; compares against the int32 table 0x48d4a4 are signed jl/jg; ret 8 @0x43dd1f).
     // Sets +0x10 to 0 over the button, else -1; plays sound 9 when entering the button. Returns this.
@@ -889,7 +887,7 @@ export class C43c7f0 {
       return this;                                       // 0x43dd1f: ret 0x8 (eax = this)
     }
 
-    // Port of sub_43ca14 — PseudoC-result/sub_43ca14.c; ghidra fcn.0043ca14.c; disasm 0x43ca14
+    // Original: sub_43ca14 at 0x43ca14
     // __thiscall: ecx = this (@0x43ca1b), one stack slot s0 (ret 4 @0x43cab2). The `push eax` @0x43ca17 only reserves
     // the local [ebp-0x4]. When s0 == 0, the text box holds non-empty text and a comm object exists, builds a CPacket
     // (new(0x10c) + sub_442b70, filled by sub_442ec6 with the player name and the text) and sends it through comm
@@ -924,7 +922,7 @@ export class C43c7f0 {
       return this.chatInput.setText(0x48d504);
     }
 
-    // Port of sub_43ccb0 — PseudoC-result/sub_43ccb0.c; ghidra fcn.0043ccb0.c; disasm 0x43ccb0
+    // Original: sub_43ccb0 at 0x43ccb0
     // Add a message to the log. __thiscall: ecx = this (spilled @0x43ccb4), two stack slots (ret 8 @0x43cccd).
     // The `push eax` @0x43ccb3 only reserves the local [ebp-0x4]. Forwards to CMsgLog sub_43c563 with s2 = 4.
     // Returns sub_43c563's eax.
@@ -934,7 +932,7 @@ export class C43c7f0 {
       return this.chatLog.addMessage(text, location, 4);
     }
 
-    // Port of sub_43dd22 — PseudoC-result/sub_43dd22.c; ghidra fcn.0043dd22.c; disasm 0x43dd22
+    // Original: sub_43dd22 at 0x43dd22
     // Restore. __thiscall: ecx = this (ebx @0x43dd27), plain `ret` (0x43dd61). Calls IDirectDrawSurface::Restore
     // (vtable +0x6c) on the three surfaces in order; if all return DD_OK (0), reloads the surfaces via sub_43cab5.
     // Returns the first non-zero Restore result, or 0.

@@ -2,13 +2,11 @@
 // Strict port of: sub_423aa0, sub_423af1, sub_423b04, sub_423b22, sub_423b40, sub_423c50, sub_423c70,
 // sub_423e20, sub_423e61, sub_423e74, sub_423e80, sub_423e90, sub_423fc0, sub_423fe0, sub_424000,
 // sub_424020, sub_424030, sub_4240c0, sub_424160.
-// Faithful port; see docs/specs/structs/_conventions.md.
 // Fields (_layouts.json "CCop" + bases CMobileObject / CMapObject / CGameObject): field_0x8 (CWorld*),
 // field_0x20 (u16), field_0x28 (host ptr), field_0x2c (packed int16 x @+0x2c / y @+0x2e, G1),
 // field_0x3c (assigned object ptr), field_0x40 (CPoliceStation*), field_0x44 (i32 state).
 //
 // CCop — extra vtable method (vtable 0x480858). Batch B_extra.
-// Faithful port; see docs/specs/structs/_conventions.md.
 // No PseudoC sub_ file or ghidra fcn file (_func_owner.json note); the disassembly
 // (docs/disasm/capone_text.dis) is the only evidence.
 // <imports>
@@ -22,14 +20,14 @@ import { clearGameHudButton } from "./free_433b20.js";
 
 // vtable 0x480858
 export class CCop extends CMobileObject {
-    // Port of sub_423af1 — PseudoC-result/sub_423af1.c; ghidra fcn.00423af1.c (absent); disasm 0x423af1
+    // Original: sub_423af1 at 0x423af1
     // Vtable slot +0x24 of 0x480858; plain `ret` (0x423b03). _abi.json: params [ecx].
     onAddedToWorld(): any {
       // 0x423af5..0x423afb: [ebp-4] = ecx; ecx = [ebp-4]; call sub_4395c0 (eax = its result)
       return super.onAddedToWorld();
     }
 
-    // Port of sub_423b04 — PseudoC-result/sub_423b04.c; ghidra fcn.00423b04.c (absent); disasm 0x423b04
+    // Original: sub_423b04 at 0x423b04
     // Vtable slot +0x15c of 0x480858; `ret 4` (0x423b1f). _abi.json: params [ecx (Q1, unread), s0].
     /** Plays police sound 0x1a and triggers the building's raid handler (vt1b0). */
     raidBuilding(building: any): any {
@@ -37,11 +35,11 @@ export class CCop extends CMobileObject {
       playGameSound(0x1a, 0);
       // 0x423b10..0x423b15: ecx = [ebp+8]; call [vt+0x1b0]. The two sub_408a92 slots are still on the stack;
       // the known slot +0x1b0 targets (CCharacter/CCadillac sub_42a438, CBusinessBuilding sub_422d82) take no
-      // stack params (_abi.json), so they are not passed.
+      // stack params, so they are not passed.
       return building.rerollBusinessType();          // eax = its result; 0x423b1b: add esp, 8; ret 4
     }
 
-    // Port of sub_423b22 — PseudoC-result/sub_423b22.c; ghidra fcn.00423b22.c (absent); disasm 0x423b22
+    // Original: sub_423b22 at 0x423b22
     // Vtable slot +0x160 of 0x480858; `ret 4` (0x423b3d). _abi.json: params [ecx (Q1, unread), s0].
     /** Plays police sound 0x1b and calls the target's arrest slot (vt1a0). */
     arrestTarget(target: any): any {
@@ -59,7 +57,7 @@ export class CCop extends CMobileObject {
       return target.vt1a0(0x1b);    // eax = its result; 0x423b39: add esp, 8; ret 4
     }
 
-    // Port of sub_423b40 — PseudoC-result/sub_423b40.c; ghidra fcn.00423b40.c (absent); disasm 0x423b40
+    // Original: sub_423b40 at 0x423b40
     // Vtable slot +0x9c of 0x480858 (set assigned object); `ret 4` (0x423c15). _abi.json: params [ecx, s0].
     setCurrentCommand(command: any): any {
       if (command === 0) {                         // 0x423b48..0x423b4c: cmp dword [ebp+8], 0; jne 0x423c0a
@@ -128,7 +126,7 @@ export class CCop extends CMobileObject {
       return command;                              // 0x423c15: ret 4 (eax = [ebp+8])
     }
 
-    // Port of sub_423c50 — PseudoC-result/sub_423c50.c; ghidra fcn.00423c50.c (absent); disasm 0x423c50
+    // Original: sub_423c50 at 0x423c50
     // Vtable slot +0x28 of 0x480858; plain `ret` (0x423c6d). _abi.json: params [ecx].
     onRemovedFromWorld(): any {
       CGameObject.prototype.onRemovedFromWorld.call(this);                          // 0x423c56..0x423c58: ecx = ebx; call sub_414f55
@@ -140,7 +138,7 @@ export class CCop extends CMobileObject {
       return eax.cancelCommand();
     }
 
-    // Port of sub_423c70 — PseudoC-result/sub_423c70.c; ghidra fcn.00423c70.c (absent); disasm 0x423c70
+    // Original: sub_423c70 at 0x423c70
     // Vtable slot +0x5c of 0x480858 (scan the 25x25 cells around the cop); plain `ret`. _abi.json: params [ecx].
     // Locals: [ebp-0x20] word = x iterator, [ebp-0x1e] word = y iterator; the dword at [ebp-0x20] (both words)
     // is pushed as one packed position argument (0x423d01, 0x423d13).
@@ -219,7 +217,7 @@ export class CCop extends CMobileObject {
       return eax_end;                           // 0x423ded..0x423df3: ret (eax = movsx [this+0x2c] + 0xc)
     }
 
-    // Port of sub_423e20 — PseudoC-result/sub_423e20.c; ghidra fcn.00423e20.c (absent); disasm 0x423e20
+    // Original: sub_423e20 at 0x423e20
     // Vtable slot +0x10 of 0x480858; `ret 8` (0x423e5e). _abi.json: params [ecx, s0, s1] (s1 never read).
     drawInfoPanel(surface: any, shiftHeld: any): any {
       let ebx: any = 0;                              // 0x423e2c: xor ebx, ebx
@@ -235,7 +233,7 @@ export class CCop extends CMobileObject {
       return surface.drawSprite(lo16s(eax_1), 0x113, 0x1e8, -1);
     }
 
-    // Port of sub_423e61 — PseudoC-result/sub_423e61.c; ghidra fcn.00423e61.c (absent); disasm 0x423e61
+    // Original: sub_423e61 at 0x423e61
     // Vtable slot +0xfc of 0x480858; `ret 4` (0x423e71). _abi.json: params [ecx (Q1, unread), s0 (unread)];
     // returns none.
     onDestroyed(killer: any): any {
@@ -244,63 +242,63 @@ export class CCop extends CMobileObject {
       return;                                   // eax not set: original returns caller's stale eax
     }
 
-    // Port of sub_423e74 — PseudoC-result/sub_423e74.c; ghidra fcn.00423e74.c (absent); disasm 0x423e74
+    // Original: sub_423e74 at 0x423e74
     // Vtable slot +0x108 of 0x480858; plain `ret`. _abi.json: params [ecx (Q1, unread)].
     getShotsPerAttack(): any {
       return 3;                                 // 0x423e77: mov eax, 3; 0x423e7d: ret
     }
 
-    // Port of sub_423e80 — PseudoC-result/sub_423e80.c; ghidra fcn.00423e80.c (absent); disasm 0x423e80
+    // Original: sub_423e80 at 0x423e80
     // Vtable slot +0x164 of 0x480858; plain `ret`. _abi.json: params [ecx (Q1, unread)].
     /** Constant stub returning 5. */
     getCopTypeCode(): any {
       return 5;                                 // 0x423e83: mov eax, 5; 0x423e89: ret
     }
 
-    // Port of sub_423e90 — PseudoC-result/sub_423e90.c; ghidra fcn.00423e90.c (absent); disasm 0x423e90
+    // Original: sub_423e90 at 0x423e90
     // Vtable slot +0x114 of 0x480858; `ret 4` (0x423e99). _abi.json: params [ecx (Q1, unread), s0 (unread)].
     getHitChance(distance: any): any {
       return 0x32;                              // 0x423e93: mov eax, 0x32; 0x423e99: ret 4
     }
 
-    // Port of sub_423fc0 — PseudoC-result/sub_423fc0.c; ghidra fcn.00423fc0.c (absent); disasm 0x423fc0
+    // Original: sub_423fc0 at 0x423fc0
     // Vtable slot +0x0 of 0x480858 (GetKind); plain `ret`. _abi.json: params [ecx (Q1, unread)].
     getKind(): any {
       return 0xc;                               // 0x423fc3: mov eax, 0xc; 0x423fc9: ret
     }
 
-    // Port of sub_423fe0 — PseudoC-result/sub_423fe0.c; ghidra fcn.00423fe0.c (absent); disasm 0x423fe0
+    // Original: sub_423fe0 at 0x423fe0
     // Vtable slot +0x18 of 0x480858 (GetName); plain `ret`. _abi.json: params [ecx (Q1, unread)].
     getTypeName(): any {
       // 0x423fe3..0x423fec: push 0; push 0x20; ecx = 0x4a0cc0 (string table); call sub_467000 (ret 8)
       return G.data_4a0cc0.getString(0x20, 0);   // eax = its result; 0x423ff2: ret
     }
 
-    // Port of sub_424000 — PseudoC-result/sub_424000.c; ghidra fcn.00424000.c (absent); disasm 0x424000
+    // Original: sub_424000 at 0x424000
     // Vtable slot +0x60 of 0x480858 (GetPos); plain `ret`. _abi.json: params [ecx].
     getPosition(): any {
       return this.mobileCellPos;                   // 0x424004..0x42400a: eax = [ecx+0x2c] (32-bit); 0x424010: ret
     }
 
-    // Port of sub_424020 — PseudoC-result/sub_424020.c; ghidra fcn.00424020.c (absent); disasm 0x424020
+    // Original: sub_424020 at 0x424020
     // Vtable slot +0x64 of 0x480858; plain `ret`. _abi.json: params [ecx (Q1, unread)].
     getFootprintSize(): any {
       return 0;                                 // 0x424023: xor eax, eax; 0x424026: ret
     }
 
-    // Port of sub_424030 — PseudoC-result/sub_424030.c; ghidra fcn.00424030.c (absent); disasm 0x424030
+    // Original: sub_424030 at 0x424030
     // Vtable slot +0x68 of 0x480858 (sprite index); plain `ret`. _abi.json: params [ecx (Q1, unread)].
     getSpriteId(): any {
       return 0x9dc;                             // 0x424033: mov eax, 0x9dc; 0x424039: ret
     }
 
-    // Port of sub_4240c0 — PseudoC-result/sub_4240c0.c; ghidra fcn.004240c0.c (absent); disasm 0x4240c0
+    // Original: sub_4240c0 at 0x4240c0
     // Vtable slot +0xa0 of 0x480858 (get assigned object); plain `ret`. _abi.json: params [ecx].
     getCurrentCommand(): any {
       return this.assignedCommand;                   // 0x4240c4..0x4240ca: eax = [ecx+0x3c]; 0x4240d0: ret
     }
 
-    // Port of sub_424160 — PseudoC-result/sub_424160.c; ghidra fcn.00424160.c (absent); disasm 0x424160
+    // Original: sub_424160 at 0x424160
     // Vtable slot +0x134 of 0x480858 (SetPos); `ret 4` (0x424173). _abi.json: params [ecx, s0].
     setCellPosition(packedPos: any): any {
       // 0x424167..0x42416d: eax = [ebp+8]; ecx = [ebp-4]; mov [ecx+0x2c], eax
@@ -308,14 +306,14 @@ export class CCop extends CMobileObject {
       return packedPos;                              // 0x424173: ret 4 (eax = [ebp+8])
     }
 
-    // Port of sub_423ea0 — PseudoC-result/sub_423ea0.c (absent); ghidra fcn.00423ea0.c (absent); disasm 0x423ea0
+    // Original: sub_423ea0 at 0x423ea0
     // Vtable slot +0xf8 of 0x480858. No stack args (ret at 0x423ea9); ecx not read.
-    // _abi.json: params [ecx] (Q1).
+    // _abi.json: params [ecx].
     getMaxHitPoints(): any {
       return 0xa; // 0x423ea3: mov eax, 0xa; 0x423ea9: ret
     }
 
-    // Port of sub_423aa0 — PseudoC-result/sub_423aa0.c; ghidra fcn.00423aa0.c; disasm 0x423aa0
+    // Original: sub_423aa0 at 0x423aa0
     // CCop ctor (this, world, host, station); `ret 0xc` (0x423aee). _abi.json: params [ecx, s0, s1, s2].
     /** Constructor (CCop). */
     initCop(world: any, host: any, station: any): any {

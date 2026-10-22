@@ -128,7 +128,7 @@ function decodeCursor(res) {
 const cursorCache = new Map();                         // LoadCursor returns the same shared handle per resource
 const iconCache = new Map();
 
-// Host behaviour of LoadCursorA (§10): sub_419f10 calls LoadCursorA(hInst, "ArrowCur" 0x478a53 / "GotoCur"
+// Host behaviour of LoadCursorA: sub_419f10 calls LoadCursorA(hInst, "ArrowCur" 0x478a53 / "GotoCur"
 // 0x478a4b / "AttackCu" 0x478a42 / "ProtectCu" 0x478a38) -> CApp+0x10..+0x1c, and LoadCursorA(NULL, "ARRORCUR"
 // 0x478a86) for the class cursor.
 //   hInst = game module: case-insensitive RT_GROUP_CURSOR lookup -> cursor object
@@ -156,7 +156,7 @@ export function rsrcLoadCursor(hInstance, lpCursorName) {
     return obj;
 }
 
-// Host behaviour of LoadIconA (§10): sub_419f10 LoadIconA(hInst, "LCICON" 0x478a8f) for WNDCLASSA.hIcon only
+// Host behaviour of LoadIconA: sub_419f10 LoadIconA(hInst, "LCICON" 0x478a8f) for WNDCLASSA.hIcon only
 // ("no visible use in a fullscreen popup"). Returns { kind: 'icon', name, id, bytes } (RT_ICON #3 raw DIB) or 0.
 export function rsrcLoadIcon(hInstance, lpIconName) {
     const name = resName(lpIconName);

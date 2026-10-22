@@ -1,4 +1,4 @@
-// hosttime.js — the only sanctioned wall-clock source (_conventions.md §8).
+// hosttime.js — the only sanctioned wall-clock source.
 // Used solely by host shims of time APIs (CRT clock(), Win32 GetTickCount/timeGetTime).
 const T0 = performance.now();
 

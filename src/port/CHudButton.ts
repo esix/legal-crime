@@ -21,7 +21,7 @@ export class CHudButton {
     constructor() { initLayout(this, new.target); }
 
 
-    // Port of sub_402010 — PseudoC-result/sub_402000.c (merged); ghidra fcn.00402010.c (absent); disasm 0x402010
+    // Original: sub_402010 at 0x402010
     // thiscall (this), plain ret (0x402046), returns this.
     /** Ctor: zeroes id/command, sets 30x30 rect, sprite -1, empty text and hotkeys; returns this. */
     initHudButton(): any {
@@ -41,7 +41,7 @@ export class CHudButton {
       return this;                      // 0x402043: mov eax, edx; ret
     }
 
-    // Port of sub_402050 — PseudoC-result/sub_402050.c; ghidra fcn.00402050.c; disasm 0x402050
+    // Original: sub_402050 at 0x402050
     // ABI: ecx = this (thiscall, plain `ret`, no stack params).
     /** Clears the button: sprite -1, empty tooltip text, no hotkeys; returns 0. */
     clearCommand(): any {
@@ -53,7 +53,7 @@ export class CHudButton {
       return eax;                      // 0x40206b: ret (eax = 0)
     }
 
-    // Port of sub_402070 — PseudoC-result/sub_402070.c; ghidra fcn.00402070.c; disasm 0x402070
+    // Original: sub_402070 at 0x402070
     // ABI: ecx = this, s0 = sprite drawer object (passed as ecx to sub_437780); ret 0x4.
     /** Draws the command sprite (next frame if pressed) bottom-centered in the button rect. */
     drawIcon(spriteDrawer: any): any {
@@ -74,7 +74,7 @@ export class CHudButton {
       return spriteDrawer.drawSprite(esi, eax, ecx, -1);                     // 0x4020a5: call 0x437780 (ret 0x10)
     }
 
-    // Port of sub_4020b2 — PseudoC-result/sub_4020b2.c; ghidra fcn.004020b2.c; disasm 0x4020b2
+    // Original: sub_4020b2 at 0x4020b2
     // ABI: ecx = this; plain `ret`, no stack params.
     // Draws the word-wrapped tooltip text (+0x10) into the HUD with GDI.
     /** Word-wraps the tooltip text into up to two lines and draws it shadowed on the HUD via GDI. */
@@ -96,7 +96,7 @@ export class CHudButton {
       // 0x402116: push esi; mov ecx,[0x477994]; call 0x41ab73 (ret 0x4)
       eax = G.data_477994.getFont(esi);
       const var_18 = SelectObject(hdcRef.get(), eax);                 // 0x402122..0x40212c
-      // [ebp-0x10],[ebp-0xc]: Win32 SIZE local for GetTextExtentPoint32A (cx at +0x0, cy at +0x4) (§12d)
+      // [ebp-0x10],[ebp-0xc]: Win32 SIZE local for GetTextExtentPoint32A (cx at +0x0, cy at +0x4)
       const psizl = zeroInit({}, 'W32_SIZE');
       const var_8 = this.tooltipText;                                // 0x40212f..0x402136: this+0x10 -> [ebp-0x8]
       let ebx: any = strlen(var_8);                                    // 0x402139..0x40213e: strlen(this+0x10)
@@ -168,7 +168,7 @@ export class CHudButton {
       return var_2c.releaseDC(hdcRef.get());
     }
 
-    // Port of sub_4022e0 — PseudoC-result/sub_4022e0.c; ghidra fcn.004022e0.c; disasm 0x4022e0
+    // Original: sub_4022e0 at 0x4022e0
     // ABI: ecx = this, s0..s4 = id, x, y, w, h; ret 0x14.
     /** Sets the button id and its screen rectangle; returns height. */
     setIdAndRect(id: any, x: any, y: any, width: any, height: any): any {
@@ -180,7 +180,7 @@ export class CHudButton {
       return height;                     // 0x402303: ret 0x14 (eax = [ebp+0x18])
     }
 
-    // Port of sub_402306 — PseudoC-result/sub_402306.c; ghidra fcn.00402306.c; disasm 0x402306
+    // Original: sub_402306 at 0x402306
     // ABI: ecx = this, s0 (unread), s1 = x, s2 = y, s3 = force flag; ret 0x10.
     /** Returns 1 if (x,y) is inside the rect and the button has a command (or ignoreEmpty set). */
     containsPoint(unused1: any, x: any, y: any, ignoreEmpty: any): any {
@@ -201,7 +201,7 @@ export class CHudButton {
       return 1;                                        // 0x402337: mov eax,1; ret 0x10
     }
 
-    // Port of sub_402374 — PseudoC-result/sub_402374.c; ghidra fcn.00402374.c; disasm 0x402374
+    // Original: sub_402374 at 0x402374
     // ABI: ecx = this, s0 = command code (low word used), s1 = sprite index, s2 = text ptr (or 0),
     // s3 = hotkey (low word used, movzx); ret 0x10.
     /** Assigns command code, sprite, tooltip text and lower/upper-case hotkey. */
@@ -222,7 +222,7 @@ export class CHudButton {
       return eax;                                      // 0x4023cb: ret 0x10 (eax = toupper result)
     }
 
-    // Port of sub_414c70 — PseudoC-result/sub_414c70.c; ghidra fcn.00414c70.c; disasm 0x414c70
+    // Original: sub_414c70 at 0x414c70
     // ABI: ecx = this, s0 = delete flags (byte test & 1); ret 0x4. Element dtor used by
     // __vec_dtor sub_46b7c4 (sub_414c00 / sub_414c20).
     /** Element dtor: runs cleanup and frees the button when flag bit 0 is set; returns this. */
@@ -236,7 +236,7 @@ export class CHudButton {
       return this;                                      // 0x414c90: mov eax, ebx
     }
 
-    // Port of sub_414d40 — PseudoC-result/sub_414d40.c; ghidra fcn.00414d40.c; disasm 0x414d40
+    // Original: sub_414d40 at 0x414d40
     // ABI: ecx = this; plain `ret`.
     /** Returns 1 if a command sprite is assigned (sprite index >= 0), else 0. */
     hasCommand(): any {
@@ -245,7 +245,7 @@ export class CHudButton {
       return ((0 - cf) + 1) | 0;                       // 0x414d4f: sbb eax,eax; 0x414d51: inc eax  (1 if +0x8 >= 0, else 0)
     }
 
-    // Port of sub_414d60 — PseudoC-result/sub_414d60.c; ghidra fcn.00414d60.c; disasm 0x414d60
+    // Original: sub_414d60 at 0x414d60
     // ABI: ecx = this, s0 = pressed state; ret 0x4.
     /** Sets the pressed-state flag; returns it. */
     setPressed(pressed: any): any {
@@ -253,7 +253,7 @@ export class CHudButton {
       return pressed;                                      // 0x414d73: ret 0x4 (eax = arg)
     }
 
-    // Port of sub_414dc0 — PseudoC-result/sub_414dc0.c; ghidra fcn.00414dc0.c; disasm 0x414dc0
+    // Original: sub_414dc0 at 0x414dc0
     // ABI: ecx = this; plain `ret`; returns ax only.
     /** Returns the 16-bit command code assigned to the button. */
     getCommandCode(): any {
@@ -262,7 +262,7 @@ export class CHudButton {
       return this.commandCode;
     }
 
-    // Port of sub_414e90 — PseudoC-result/sub_414e90.c; ghidra fcn.00414e90.c; disasm 0x414e90
+    // Original: sub_414e90 at 0x414e90
     // ABI: ecx = this; plain `ret`.
     /** Returns the button's icon sprite index (+0x8). */
     getSpriteIndex(): any {

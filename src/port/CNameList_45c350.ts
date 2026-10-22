@@ -1,6 +1,6 @@
 // CNameList_45c350.js — player-name pool embedded at CStartNetScreen+0xc8 (0x14 bytes).
 // Layout: docs/specs/structs/_layouts.json "CNameList_45c350" (CList at +0x0, int32 at +0x10);
-// spec UIObjectsBig.md:565, :597; decision X5 (CList held as field_0x0).
+// spec UIObjectsBig.md:565, :597 (CList held as field_0x0).
 // The CList sits at offset 0, so every `ecx = this` handed to a CList routine is arg1.field_0x0.
 // <imports>
 import { G } from "../runtime/globals.js";
@@ -16,7 +16,7 @@ export class CNameList_45c350 {
     constructor() { initLayout(this, new.target); }
 
 
-    // Port of sub_45c350 — PseudoC-result/sub_45c350.c; ghidra fcn.0045c350.c; disasm 0x45c350
+    // Original: sub_45c350 at 0x45c350
     // ABI: ecx = this; plain `ret`; returns this.
     /** Constructs the list and loads the 8 default player-name strings into the global table. */
     initNameList(): any {
@@ -35,7 +35,7 @@ export class CNameList_45c350 {
       return this;                                        // 0x45c3f8: mov eax, ebx
     }
 
-    // Port of sub_45c400 — PseudoC-result/sub_45c400.c; ghidra fcn.0045c400.c; disasm 0x45c400
+    // Original: sub_45c400 at 0x45c400
     // ABI: ecx = this; plain `ret`. Destroys every item, then the list.
     /** Destructor: deletes every item in the list, then destroys the list. */
     destroyNameList(): any {
@@ -52,7 +52,7 @@ export class CNameList_45c350 {
       return this.names.destroyList();                  // 0x45c438..0x45c43a: call 0x41f2c7 (eax = its result)
     }
 
-    // Port of sub_45c472 — PseudoC-result/sub_45c472.c; ghidra fcn.0045c472.c; disasm 0x45c472
+    // Original: sub_45c472 at 0x45c472
     // ABI: ecx = this; plain `ret`. Returns the name of entry #(+0x10), or a round-robin default name.
     /** Returns the selected entry name, or a round-robin default name if none. */
     getCurrentName(): any {
@@ -77,7 +77,7 @@ export class CNameList_45c350 {
       return G.data_4e3a08[ebx];                         // 0x45c4d8: mov eax, [4*ebx + 0x4e3a08]
     }
 
-    // Port of sub_45c4e4 — PseudoC-result/sub_45c4e4.c; ghidra fcn.0045c4e4.c; disasm 0x45c4e4
+    // Original: sub_45c4e4 at 0x45c4e4
     // ABI: ecx = this, s0 = item (vtable object; deleted via slot 0 if not inserted); ret 0x4.
     /** Appends a new ref item for the item unless a duplicate exists, else deletes it. */
     addItemIfAbsent(item: any): any {
@@ -106,7 +106,7 @@ export class CNameList_45c350 {
         eax = crtOperatorNew(0x108);                         // 0x45c502..0x45c507: operator new(0x108)
         ebx = eax;                                       // 0x45c50f: mov ebx, eax
         if (ebx !== 0) {                                 // 0x45c511: test ebx,ebx; je 0x45c51f
-          zeroInit(ebx, 'CRefItem_48e234');              // decision X2: new memory is zero-filled
+          zeroInit(ebx, 'CRefItem_48e234');              // new memory is zero-filled
           eax = ebx.initRefItem48e234(esi);                    // 0x45c515..0x45c518: push esi; ecx = ebx; call 0x45c2c0
           ebx = eax;                                     // 0x45c51d: mov ebx, eax
         }
@@ -123,7 +123,7 @@ export class CNameList_45c350 {
       }
     }
 
-    // Port of sub_45c563 — PseudoC-result/sub_45c563.c; ghidra fcn.0045c563.c; disasm 0x45c563
+    // Original: sub_45c563 at 0x45c563
     // ABI: ecx = this; plain `ret`. Advances the selected index (+0x10), wrapping past the item count.
     /** Increments the selected index, wrapping to 0 when past the item count. */
     advanceSelection(): any {

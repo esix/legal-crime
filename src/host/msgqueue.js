@@ -1,7 +1,7 @@
 // msgqueue.js — USER32 message queue and timers for the main-thread host
 // (docs/specs/host-layer.md §3.3, §3.5; host-layer.json imports GetMessageA / SetTimer / PostMessageA).
 //
-// The original GetMessageA blocks; per the user decision of 2026-10-13 (§3.5) the game runs on the
+// The original GetMessageA blocks; per the user decision of 2026-10-13 the game runs on the
 // browser main thread and WinMain's loop is inverted (src/host/winmain.js). This module provides the
 // non-blocking retrieval `hostGetMessage(msg)` (= §3.3 steps 1..6; step 7 "wait" is replaced by the
 // scheduler in winmain.js yielding to the browser), plus `hostPeekMessage()` and `hostNextTimerDelay()`
@@ -38,7 +38,7 @@ export const HTCLIENT = 1;             // §3.3 step 5: WM_SETCURSOR lParam low 
 
 // ---- window send (SendMessage semantics, §3.3 last paragraph) ----
 // Main game window: the registered window procedure (VA 0x4192b0 from RegisterClassA @0x419fe4) called
-// synchronously with callAddr (§2.2). Child host windows (the MCIWnd video window owned by the video module)
+// synchronously with callAddr. Child host windows (the MCIWnd video window owned by the video module)
 // carry their own host procedure `hostWndProc(hwnd, msg, wParam, lParam)` (contract documented in state.js).
 // Anything else (0, destroyed window) → 0 without a call, as SendMessage to an invalid window fails.
 export function hostSend(hwnd, message, wParam, lParam) {
@@ -100,7 +100,7 @@ export function timersKillWindow(hwnd) {
     for (const [k, t] of H.timers) if (t.hwnd === hwnd) H.timers.delete(k);
 }
 // §3.3 step 2: for each timer with now >= nextDue: ready = true; nextDue = now + period (one pending WM_TIMER at
-// most; expirations during a long handler/Sleep coalesce). UNVERIFIED approximation of USER32 internals (§3.3).
+// most; expirations during a long handler/Sleep coalesce). UNVERIFIED approximation of USER32 internals.
 function updateTimers(now) {
     for (const t of H.timers.values()) {
         if (((now - t.nextDue) | 0) >= 0) {                   // wrap-safe now >= nextDue on the 32-bit tick
@@ -180,7 +180,7 @@ export function hostGetMessage(msg) {
             return 1;
         }
     }
-    return -1;                                                // step 7 replaced by the scheduler (§3.5)
+    return -1;                                                // step 7 replaced by the scheduler
 }
 
 // True when hostGetMessage would return a message now (§3.5 "while hostPeekMessage has a message or a due

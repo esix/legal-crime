@@ -3,7 +3,7 @@
 // Strict port of: sub_408550, sub_408570, sub_4085b3, sub_4085f6, sub_408780, sub_408810, sub_408980,
 // sub_4089a0, sub_408a40, sub_41ee10, sub_41ee40.
 //
-// Fields (_layouts.json "CSoundSlot"): field_0x0 (+0x0, i8[0x100] wave path, C string),
+// Fields: field_0x0 (+0x0, i8[0x100] wave path, C string),
 // field_0x100 (+0x100, ptr → WAVEFORMATEX HGLOBAL block from sub_439fa0), field_0x104 (+0x104, ptr →
 // IDirectSoundBuffer COM host object).
 //
@@ -13,7 +13,7 @@
 //    to the char[] member field_0x0).
 //  - `&this->field_0x100` / `&this->field_0x104` out-params are `ref(this, 'field_0x100'/'field_0x104')`
 //    (§4, Audio.md §5 "Pointer-to-field uses").
-//  - Stack-local DWORD out-params ([ebp-N]) are `localRef(0)` (§4).
+//  - Stack-local DWORD out-params ([ebp-N]) are `localRef(0)`.
 //  - The stack-local DSBUFFERDESC ([ebp-0x1c], 0x14 bytes) is `zeroInit({}, 'DSBUFFERDESC')`
 //    (_layouts.json "DSBUFFERDESC": dwSize +0x0, dwFlags +0x4, dwBufferBytes +0x8, dwReserved +0xc,
 //    lpwfxFormat +0x10), then memset by the original exactly as written.
@@ -37,7 +37,7 @@ export class CSoundSlot {
     constructor() { initLayout(this, new.target); }
 
 
-    // Port of sub_408550 — PseudoC-result/sub_408550.c; ghidra (absent); disasm 0x408550
+    // Original: sub_408550 at 0x408550
     // CSoundSlot ctor (vector-ctor callback, pushed @0x419347). ecx = this, plain `ret`. Returns this.
     /** Constructor: clears the wave path and nulls the format block and sound buffer; returns this. */
     initSoundSlot(): any {
@@ -47,7 +47,7 @@ export class CSoundSlot {
         return this;                              // 0x408566: mov eax, edx
     }
 
-    // Port of sub_408570 — PseudoC-result/sub_408570.c; ghidra fcn.00408570.c; disasm 0x408570
+    // Original: sub_408570 at 0x408570
     // Release: Stop, Release the buffer, free the format block. Byte-identical body to sub_4085b3
     // (Audio.md §5). ecx = this, plain `ret`.
     /** Stops and releases the DirectSound buffer and frees the WAVEFORMATEX block. */
@@ -67,7 +67,7 @@ export class CSoundSlot {
         return eax;                              // 0x4085b0..0x4085b2: eax = 0 or GlobalFree's result
     }
 
-    // Port of sub_4085b3 — PseudoC-result/sub_4085b3.c; ghidra fcn.004085b3.c; disasm 0x4085b3
+    // Original: sub_4085b3 at 0x4085b3
     // Second copy of the Release body (Audio.md §5). ecx = this, plain `ret`.
     /** Duplicate of releaseSound: stops/releases the buffer and frees the format block. */
     unloadSound(): any {
@@ -86,7 +86,7 @@ export class CSoundSlot {
         return eax;                              // 0x4085f3..0x4085f5: eax = 0 or GlobalFree's result
     }
 
-    // Port of sub_4085f6 — PseudoC-result/sub_4085f6.c; ghidra fcn.004085f6.c; disasm 0x4085f6
+    // Original: sub_4085f6 at 0x4085f6
     // Load(name, IDirectSound*). ecx = this, s0 = name (char*), s1 = IDirectSound*; `ret 8`.
     // Returns 0 on success, 1..5 on error (Audio.md §5 notes).
     /** Loads Sound\<name> wave into a new DirectSound buffer; returns 0 or error code 1..5. */
@@ -95,7 +95,7 @@ export class CSoundSlot {
             return 1;                            // 0x40860b: mov eax, 1; ret 8
         }
         // 0x408617..0x408625: push [ebp+8]; push 0x4768f8 ("Sound\\%s"); push ebx; call sub_46956c; add esp,0xc.
-        // ebx = this = &this->field_0x0 (char[0x100] at offset 0, used as char*): the member array is passed (§12b).
+        // ebx = this = &this->field_0x0 (char[0x100] at offset 0, used as char*): the member array is passed.
         sprintf(this.wavePath, 0x4768f8, fileName);
         const var_2c = localRef(0);              // [ebp-0x2c] wave data HGLOBAL (out, s4 of sub_439fa0)
         const var_20 = localRef(0);              // [ebp-0x20] s2 of sub_439fa0: forwarded @0x43a0db to sub_439cc0, which only takes its slot address (lea [ebp+0x18] @0x439d6d); the pointee is never accessed
@@ -148,7 +148,7 @@ export class CSoundSlot {
         return 0;                                // 0x4086fb: xor eax, eax; ret 8
     }
 
-    // Port of sub_408780 — PseudoC-result/sub_408780.c; ghidra fcn.00408780.c; disasm 0x408780
+    // Original: sub_408780 at 0x408780
     // Play(loop). ecx = this, s0 = loop flag; `ret 4`. Returns 0 only for DSERR_BUFFERLOST (0x88780096),
     // otherwise 1 (Audio.md §5 notes; PseudoC's `arg2 @ eax` is the frame-slot push @0x408783).
     /** Rewinds if playing, then plays the buffer (looping optional); returns 0 only on buffer lost. */
@@ -187,7 +187,7 @@ export class CSoundSlot {
         return 0;                                // 0x408801: xor eax, eax; ret 4
     }
 
-    // Port of sub_408980 — PseudoC-result/sub_408980.c; ghidra fcn.00408980.c; disasm 0x408980
+    // Original: sub_408980 at 0x408980
     // SetCurrentPosition(pos). ecx = this, s0 = position; `ret 4`. eax = 0 (no buffer) or the HRESULT.
     /** Sets the buffer's current play position; returns the HRESULT or 0 when no buffer. */
     setPlayPosition(position: any): any {
@@ -199,7 +199,7 @@ export class CSoundSlot {
         return eax;                              // 0x408999..0x40899b: ret 4
     }
 
-    // Port of sub_4089a0 — PseudoC-result/sub_4089a0.c; ghidra fcn.004089a0.c; disasm 0x4089a0
+    // Original: sub_4089a0 at 0x4089a0
     // SetVolume(level). ecx = this, s0 = level 0..14; `ret 4`. Jump table at 0x476904 (15 dwords,
     // reko Capone_CRT_XIA_0000.asm l.910..924: 0x4089c5, 0x4089cc, ..., 0x408a27); any other level (unsigned > 0xe) → 0.
     /** Maps volume level 0..14 to a DirectSound attenuation and applies it to the buffer. */
@@ -238,7 +238,7 @@ export class CSoundSlot {
         return; // eax not set: original returns caller's stale eax
     }
 
-    // Port of sub_408a40 — PseudoC-result/sub_408a40.c; ghidra fcn.00408a40.c; disasm 0x408a40
+    // Original: sub_408a40 at 0x408a40
     // Stop. ecx = this, plain `ret`. eax = 0 (no buffer) or the HRESULT.
     /** Stops the sound buffer if present; returns the HRESULT or 0. */
     stopSound(): any {
@@ -249,7 +249,7 @@ export class CSoundSlot {
         return eax;                              // 0x408a56..0x408a58: ret
     }
 
-    // Port of sub_41ee40 — PseudoC-result/sub_41ee40.c; ghidra (absent); disasm 0x41ee40
+    // Original: sub_41ee40 at 0x41ee40
     // CSoundSlot scalar-deleting dtor (vector-dtor callback, pushed @0x41ee17). ecx = this, s0 = flags; `ret 4`.
     /** Scalar-deleting destructor: releases the sound and frees memory when flag bit 0 is set. */
     destroySoundSlot(deleteFlags: any): any {
@@ -260,7 +260,7 @@ export class CSoundSlot {
         return this;                              // 0x41ee60: mov eax, ebx
     }
 
-    // Port of sub_439830 — PseudoC-result/sub_439830.c; ghidra fcn.00439830.c; disasm 0x439830
+    // Original: sub_439830 at 0x439830
     // cdecl (plain ret): s0 = file name, s1 = HMMIO* (ref, out), s2 = WAVEFORMATEX** (ref, out), s3 = MMCKINFO* (RIFF
     // parent chunk, filled by mmioDescend). WaveOpenFile: opens the file, checks RIFF/WAVE, reads the 'fmt ' chunk
     // into a GlobalAlloc'd WAVEFORMATEX (cbExtra + 0x12 bytes) and ascends out of it.
@@ -269,8 +269,8 @@ export class CSoundSlot {
     /** Opens a RIFF/WAVE file and reads its 'fmt ' chunk into a new WAVEFORMATEX; returns error code. */
     openWaveFile(outMmio: any, outWaveFormat: any, riffChunk: any): any {
         const var_28 = zeroInit({}, 'MMCKINFO');            // [ebp-0x28] ckIn MMCKINFO (0x14 bytes, -0x28..-0x15)
-        const var_14 = new Uint8Array(0x10);                // [ebp-0x14] PCMWAVEFORMAT (0x10 bytes, filled by mmioRead) (§12c)
-        const var_4 = new Uint8Array(2);                    // [ebp-0x4] word cbExtraAlloc (filled by mmioRead @0x43998d) (§12c)
+        const var_14 = new Uint8Array(0x10);                // [ebp-0x14] PCMWAVEFORMAT (0x10 bytes, filled by mmioRead)
+        const var_4 = new Uint8Array(2);                    // [ebp-0x4] word cbExtraAlloc (filled by mmioRead @0x43998d)
         outWaveFormat.set(0);                                         // 0x43983c..0x43983e: xor ecx, ecx; mov [esi], ecx
         // 0x439840..0x439849: push 0x10000 (MMIO_ALLOCBUF); push ecx (0); push dword [ebp+8]; call [0x401d80] (mmioOpenA)
         let ebx: any = mmioOpenA(this, 0, 0x10000);
@@ -370,7 +370,7 @@ export class CSoundSlot {
         return edi;                                         // 0x439881: mov eax, edi; 0x439889: ret
     }
 
-    // Port of sub_439fa0 — PseudoC-result/sub_439fa0.c; ghidra fcn.00439fa0.c; disasm 0x439fa0
+    // Original: sub_439fa0 at 0x439fa0
     // cdecl (plain ret): s0 = file name, s1 = UINT* cbSize (ref, out), s2 = not read (callers pass a ref, CSoundSlot.js),
     // s3 = WAVEFORMATEX** (ref, out), s4 = BYTE** (ref, out; GlobalAlloc'd wave data). WaveLoadFile: opens the file
     // (sub_439830), descends into 'data' (sub_4399b0), allocates cksize bytes and reads them (sub_4399f3).
@@ -429,7 +429,7 @@ export class CSoundSlot {
         return var_8;                                       // 0x43a00c: mov eax, [ebp-0x8]
     }
 
-    // Port of sub_408810 — PseudoC-result/sub_408810.c; ghidra fcn.00408810.c; disasm 0x408810
+    // Original: sub_408810 at 0x408810
     // Restore/reload(IDirectSound*). ecx = this, s0 = IDirectSound* (only tested for 0); `ret 4`.
     // Returns 1 when s0 == 0, 0 on success or when path/buffer is missing, 2..5 on error (Audio.md §5 notes).
     /** Reloads the wave file and refills the restored DirectSound buffer; returns 0 or an error code. */
@@ -495,7 +495,7 @@ export class CSoundSlot {
     }
 }
 
-// Port of sub_41ee10 — PseudoC-result/sub_41ee10.c; ghidra fcn.0041ee10.c; disasm 0x41ee10
+// Original: sub_41ee10 at 0x41ee10
 // CSoundSlot[0xcd] array destructor (called from sub_4194f5 @0x41988e with ecx = &CApp+0xe8).
 // ecx = the slot array (JS Array of 0xcd CSoundSlot, §7b), plain `ret`.
 /** Destroys the application's 0xcd sound slots. */

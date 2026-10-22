@@ -1,7 +1,6 @@
 // CCommand_Id38 — vtable 0x485514, base CCommand_Id23 0x483a60, size 0x60, factory id 0x26
 // (ControlsCommands.md §3.8). No own fields (size 0x60 = CCommand_Id23). Execute (+0x2c) is the inherited
 // sub_428500; its own slot +0x88 (sub_42ed10) reads only +0x28 (actor).
-// Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { lo16u } from "../runtime/mem.js";
 import { CCommandEx, CCommand_Id23, setClass } from "./classes.ts";
@@ -10,7 +9,7 @@ import { crtOperatorDelete } from "./crt.js";
 
 // vtable 0x485514
 export class CCommand_Id38 extends CCommand_Id23 {
-    // Port of sub_42ed10 — PseudoC-result/sub_42ed10.c; ghidra fcn.0042ed10.c (absent); disasm 0x42ed10
+    // Original: sub_42ed10 at 0x42ed10
     // vtable slot +0x88; fastcall (ecx = this), plain `ret` (0x42ede8), no stack slots.
     // [ebp-8] = this; [ebp-4] = &this->field_0x28 (only dereferenced: field_0x28 below).
     // Actor slots: CCharacter/CCadillac +0x12c = sub_424120 (returns +0x28 host, plain `ret`); the host's +0x88 =
@@ -40,7 +39,7 @@ export class CCommand_Id38 extends CCommand_Id23 {
                       // 0x42edac..0x42edb6: ecx = [ebp-8]; push dword [ecx+0x28]; ecx = ebx; call [vt+0x1fc]
                       // Slot +0x1fc exists only in the CCadillac vtable 0x48563c (sub_42ee90, ret 4); +0x18c is
                       // sub_42fac0 = unit type (+0xb0). Only CCadillac reaches here: of the vtables with a slot +0x18c
-                      // (_vtables.json), slot +0 returns 5 only for CCharacter / CCadillac (sub_42f9f0 @0x42f9f3: mov eax, 5;
+                      //, slot +0 returns 5 only for CCharacter / CCadillac (sub_42f9f0 @0x42f9f3: mov eax, 5;
                       // CFootprintObject / CBlockBase / CCityBlock return 3, CBusinessBuilding 0), and a CCharacter's +0xb0
                       // is the type its ctor sub_42a150 stores @0x42a2a6 (the other +0xb0 stores, 0x420cf2 CBusinessBuilding
                       // ctor, 0x45eca3 = 1, 0x45eef6 net peer, 0x466e3a = 3, byte 0/1 @0x449c11 / 0x44f813, never make it 5),
@@ -66,14 +65,14 @@ export class CCommand_Id38 extends CCommand_Id23 {
       return super.finishCommand();               // 0x42edda..0x42eddd: ecx = [ebp-8]; call sub_4286f0 (eax = its result)
     }
 
-    // Port of sub_42fc90 — PseudoC-result/sub_42fc90.c; ghidra fcn.0042fc90.c (absent); disasm 0x42fc90
+    // Original: sub_42fc90 at 0x42fc90
     // vtable slot +0x50 (type id). No stack inputs; ecx (arg1) not read (Q1: vtable-slot target takes ecx).
     // Returns al only.
     getFactoryId(): any {
       return 0x26;                            // 0x42fc93: mov al, 0x26
     }
 
-    // Port of sub_42fca0 — PseudoC-result/sub_42fca0.c; ghidra fcn.0042fca0.c (absent); disasm 0x42fca0
+    // Original: sub_42fca0 at 0x42fca0
     // vtable slot +0x74 (deleting dtor); thiscall (this, flags), ret 4 (0x42fcd6).
     destroyCommand(flags: any): any {
       if (this) {                              // 0x42fca6..0x42fca8: test ebx, ebx; je 0x42fcd2
@@ -88,7 +87,7 @@ export class CCommand_Id38 extends CCommand_Id23 {
       return this;                             // 0x42fcd2: mov eax, ebx
     }
 
-    // Port of sub_42fc30 — PseudoC-result/sub_42fc30.c; ghidra fcn.0042fc30.c; disasm 0x42fc30
+    // Original: sub_42fc30 at 0x42fc30
     // ctor: thiscall (this, world, target, actor, mode), ret 0x10 (0x42fc53).
     /** Constructor (CCommand_Id38). */
     initCommandId38(world: any, target: any, actor: any, mode: any): any {
@@ -99,7 +98,7 @@ export class CCommand_Id38 extends CCommand_Id23 {
       return this;                             // 0x42fc4f: mov eax, ebx
     }
 
-    // Port of sub_430430 — PseudoC-result/sub_430430.c; ghidra fcn.00430430.c; disasm 0x430430
+    // Original: sub_430430 at 0x430430
     // factory default ctor (fastcall, ecx = this), plain `ret` (0x430447).
     /** Default constructor (CCommand_Id38). */
     initCommandId38Default(): any {

@@ -1,14 +1,13 @@
 // CNetMsg_491394 — vtable 0x491394, base CNetMsgBase (0x491370), size 0xc (docs/specs/structs/Network.md
 // §CNetMsg_491394). Episode goal condition (VCOND 4, created by sub_4670a5 @0x467a32).
 // Slots: +0x0 sub_463774, +0x4 sub_4637e0, +0x8 sub_4635e0 (inherited).
-// Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { CNetMsgBase, setClass } from "./classes.ts";
 // </imports>
 
 // vtable 0x491394
 export class CNetMsg_491394 extends CNetMsgBase {
-    // Port of sub_463774 — PseudoC-result/sub_463774.c; ghidra (absent); disasm 0x463774
+    // Original: sub_463774 at 0x463774
     // vtable 0x491394 slot +0x0. __thiscall (ecx = this, spilled [ebp-0x4] @0x46377b), 1 stack slot (ret 4): s0 = CWorld*.
     // Walks world list 1; returns 1 as soon as an object's vt+0x18c equals this->+0x8, else 0.
     isEpisodeEndMet(world: any): any {
@@ -30,13 +29,13 @@ export class CNetMsg_491394 extends CNetMsgBase {
       return 0;                                           // 0x4637d7: jmp 0x46379a (xor eax, eax)
     }
 
-    // Port of sub_4637e0 — PseudoC-result/sub_4637e0.c; ghidra (absent); disasm 0x4637e0
+    // Original: sub_4637e0 at 0x4637e0
     // vtable 0x491394 slot +0x4. ecx unread (Q1: vtable-slot target takes ecx), 1 stack slot never read (ret 4 @0x4637e9).
     isVictoryFor(player: any): any {
       return 1;                                           // 0x4637e3: mov eax, 0x1
     }
 
-    // Port of sub_463750 — PseudoC-result/sub_463750.c; ghidra fcn.00463750.c; disasm 0x463750
+    // Original: sub_463750 at 0x463750
     // Ctor. __thiscall (ecx = this, kept in edx), 2 stack slots (ret 8 @0x463771): s0 -> +0x4, s1 -> +0x8.
     // Returns this (0x46376e: mov eax, ecx — sub_4635b0 leaves ecx unchanged, disasm 0x4635b0..0x4635c3).
     /** Constructor (CNetMsg_491394). */

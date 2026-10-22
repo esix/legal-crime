@@ -23,7 +23,7 @@ export function isGdiObject(h) {
 // ---- fonts (§5.2; Q-GDI-1 decision 2026-10-13: canvas fillText/measureText, UNVERIFIED widths) ----
 // UNVERIFIED (Q-GDI-1): the cell → em conversion uses Arial's OS/2 metrics (unitsPerEm 2048, usWinAscent 1854,
 // usWinDescent 434; cell = 2288/2048 em), which are font-file facts, not values from Capone.EXE. GDI maps a positive
-// lfHeight to the character cell height (§5.2 "Positive height = character cell height"), so the canvas em size is
+// lfHeight to the character cell height, so the canvas em size is
 // cellH * 2048 / 2288 and the baseline is round(cellH * 1854 / 2288) below the cell top. The same ratios are used
 // for every face (only "Arial" is created by the game, sub_419f10 0x41a0ae..0x41a1b1, face VA 0x478a96).
 const ARIAL_EM_UNITS = 2048;               // UNVERIFIED: Arial unitsPerEm (font file, not the binary)
@@ -58,7 +58,7 @@ export const STOCK_WHITE_BRUSH = makeBrush(0xffffff);     // WHITE_BRUSH 0; §5.
 export const STOCK_BLACK_BRUSH = makeBrush(0x000000);     // BLACK_BRUSH 4; §10 GetStockObject(4) @0x41a02b
 export const STOCK_BLACK_PEN = makePen(0, 0, 0x000000);   // BLACK_PEN 7; §5.5 default pen
 // SYSTEM_FONT 13; §5.5 default font. UNVERIFIED: the "System" raster font's metrics (cell 16, bold) are not
-// derivable from the binary; the game always selects one of its Arial fonts before drawing text (§5.2).
+// derivable from the binary; the game always selects one of its Arial fonts before drawing text.
 export const STOCK_SYSTEM_FONT = makeFont(16, 700, 0, 'System');
 // Default bitmap of a memory DC (§10 CreateCompatibleDC: "default selected 1x1 mono bitmap").
 export const STOCK_MONO_BITMAP = { gdi: 'bitmap', w: 1, h: 1, bottomUp: false, bpp: 1, stride: 2, bits: new Uint8Array(2) };
@@ -82,11 +82,11 @@ function makeDC(surf, bitmap) {
     };
 }
 
-// §4.4 GetDC: "Create an HDC bound to the surface with default DC state (§5.5)". Each GetDC returns a fresh DC.
+// §4.4 GetDC: "Create an HDC bound to the surface with default DC state". Each GetDC returns a fresh DC.
 export function createSurfaceDC(surf) {
     return makeDC(surf, 0);
 }
-// §10 CreateCompatibleDC: memory DC, default selected 1x1 mono bitmap, default DC state (§5.5).
+// §10 CreateCompatibleDC: memory DC, default selected 1x1 mono bitmap, default DC state.
 export function createMemoryDC() {
     return makeDC(0, STOCK_MONO_BITMAP);
 }

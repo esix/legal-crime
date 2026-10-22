@@ -2,10 +2,9 @@
 // "CCListCommunication"). Fields: +0x0 SOCKET, +0x4 char[0x100] host, +0x104 port, +0x108 SOCKADDR_IN,
 // +0x118 mutex HANDLE, +0x11c/+0x12c/+0x140/+0x150 embedded CLists, +0x13c running flag, +0x160 thread
 // HANDLE, +0x164/+0x168/+0x16c int32, +0x170/+0x180 SOCKADDR_IN, +0x190 int16.
-// Win32 imports are host shims named after the import (§8): IAT 0x401ec8 CreateMutexA, 0x401ecc CloseHandle,
+// Win32 imports are host shims named after the import: IAT 0x401ec8 CreateMutexA, 0x401ecc CloseHandle,
 // 0x401f14 Sleep (crt-library.md import table). The WSOCK32 import thunk sub_472c80 (`jmp [0x401df8]`,
 // WSOCK32 #3 closesocket) has no owner and is called by import name (as C4681e0.js does for its thunk).
-// Faithful port; see docs/specs/structs/_conventions.md.
 //
 // CCListCommunication (part 2) — no vtable, size 0x194 (UIObjectsBig.md "CCListCommunication"; _layouts.json
 // "CCListCommunication"). Batch B_440c90: sub_440c90, sub_440fe0, sub_441040, sub_441290, sub_4412b0, sub_4412e3.
@@ -14,10 +13,9 @@
 //    #115 WSAStartup, #116 WSACleanup, #17 recvfrom, #20 sendto, #10 inet_addr, #23 socket, #57 gethostname,
 //    #52 gethostbyname, #9 htons, #2 bind, #3 closesocket, #15 ntohs. KERNEL32: 0x401ed0 ReleaseMutex,
 //    0x401ed4 WaitForSingleObject, 0x401f14 Sleep.
-//  - Embedded / local SOCKADDR_IN are struct objects (decision X4): +0x0 family, +0x2 port, +0x4 addr, +0x8 zero[8].
+//  - Embedded / local SOCKADDR_IN are struct objects: +0x0 family, +0x2 port, +0x4 addr, +0x8 zero[8].
 //  - HOSTENT results: as in free_433b20.js, field_0xa = h_length (int16), field_0xc = h_addr_list (Array of buffers).
-//  - Out-params (`int*`, `CBuffer256**`) are refs from mem.js (§4).
-// Faithful port; see docs/specs/structs/_conventions.md.
+//  - Out-params (`int*`, `CBuffer256**`) are refs from mem.js.
 //
 // CCListCommunication (part 3) — no vtable, size 0x194 (UIObjectsBig.md "CCListCommunication"; _layouts.json
 // "CCListCommunication"). Send helpers (sub_441ab6 / sub_441c40 / sub_441d74), Stop (sub_441e32) and the locked
@@ -29,7 +27,6 @@
 // sub_472c6e = WSOCK32 #9 htons (_abi.json notes on those thunks).
 // Win32 imports through the IAT (crt-library.md import table): 0x401ed4 WaitForSingleObject,
 // 0x401ed8 GetLastError, 0x401f14 Sleep.
-// Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
@@ -51,7 +48,7 @@ export class CCListCommunication {
     constructor() { initLayout(this, new.target); }
 
 
-    // Port of sub_419180 — PseudoC-result/sub_419180.c; ghidra fcn.00419180.c; disasm 0x419180
+    // Original: sub_419180 at 0x419180
     // Getter. __thiscall (ecx = this), plain ret. Returns +0x164.
     /** Returns +0x164, the client id assigned by the server in message 0x15. */
     getClientId(): any {
@@ -59,7 +56,7 @@ export class CCListCommunication {
       return this.clientId;
     }
 
-    // Port of sub_41eed0 — PseudoC-result/sub_41eed0.c; ghidra fcn.0041eed0.c; disasm 0x41eed0
+    // Original: sub_41eed0 at 0x41eed0
     // Getter. __thiscall (ecx = this), plain ret. Returns +0x16c.
     /** Returns +0x16c, the licence id read from LCData.bin. */
     getLicenceId(): any {
@@ -67,7 +64,7 @@ export class CCListCommunication {
       return this.licenceId;
     }
 
-    // Port of sub_440001 — PseudoC-result/sub_440001.c; ghidra fcn.00440001.c; disasm 0x440001
+    // Original: sub_440001 at 0x440001
     // ctor. __thiscall (ecx = this, @0x440006), 1 stack slot (ret 4): s0 = port (0x31de at every allocation).
     // Returns this.
     /** Constructor: inits queues, picks a random server host, stores port, creates the mutex. */
@@ -85,7 +82,7 @@ export class CCListCommunication {
       // 0x44005a..0x440068: push esi; ecx = [0x477994]; call sub_414b40; mov ecx, eax; call sub_4421b0
       const eax = G.data_477994.getConfig().getServerAddress(esi);
       // 0x44006d..0x440072: push eax; lea ecx, [ebx+0x4]; push ecx; call sub_469210 (strcpy)
-      // UNVERIFIED: original can overflow field_0x4 (char[0x100]) here (decision X8).
+      // UNVERIFIED: original can overflow field_0x4 (char[0x100]) here.
       strcpy(this.serverHostName, eax);
       this.serverPort = port | 0;                         // 0x440077..0x44007a: mov ecx, [ebp+8]; mov [ebx+0x104], ecx
       this.queueMutex = 0;                                // 0x440080..0x440082: xor ecx, ecx; mov [ebx+0x118], ecx
@@ -102,7 +99,7 @@ export class CCListCommunication {
       return this;                                         // 0x4400ee: mov eax, ebx; 0x4400f3: ret 4
     }
 
-    // Port of sub_4400f6 — PseudoC-result/sub_4400f6.c; ghidra fcn.004400f6.c; disasm 0x4400f6
+    // Original: sub_4400f6 at 0x4400f6
     // Cleanup. __thiscall (ecx = this, @0x4400ff), plain ret. Drains the +0x11c and +0x12c queues (deleting
     // each item through vt[0](1)), closes the socket and the mutex, then runs sub_41f2c7 on the four CLists.
     /** Destructor: drains queues, closes socket and mutex, destroys the four lists. */
@@ -152,7 +149,7 @@ export class CCListCommunication {
       // eax not set: original returns caller's stale eax (sub_41f2c7 leaves it; _abi.json returns "none")
     }
 
-    // Port of sub_4401e1 — PseudoC-result/sub_4401e1.c; ghidra fcn.004401e1.c; disasm 0x4401e1
+    // Original: sub_4401e1 at 0x4401e1
     // __thiscall (ecx = this, saved at [ebp-0x28] @0x4401ea), 1 stack slot (ret 4): s0 = CBuffer256 message.
     // Parses a (host, port) pair out of the message (sub_43fb12), builds a CRefItem_48d6b0 address item for it and
     // appends it to list +0x150 unless an item with the same address (+0xc) and port (+0xa) is already there.
@@ -231,7 +228,7 @@ export class CCListCommunication {
       }
     }
 
-    // Port of sub_4402e0 — PseudoC-result/sub_4402e0.c; ghidra fcn.004402e0.c; disasm 0x4402e0
+    // Original: sub_4402e0 at 0x4402e0
     // __thiscall (ecx = this, saved at [ebp-0x78] @0x4402e9), 1 stack slot (ret 4): s0 = CBuffer256 message.
     // Same as sub_4401e1, but parses with sub_43fb68 (name, host, port) and appends to list +0x140.
     // The message is always deleted (vt[0](1)) on exit. Returns the last eax (tracked below; no caller reads it).
@@ -311,7 +308,7 @@ export class CCListCommunication {
       }
     }
 
-    // Port of sub_4405f8 — PseudoC-result/sub_4405f8.c; ghidra fcn.004405f8.c; disasm 0x4405f8
+    // Original: sub_4405f8 at 0x4405f8
     // __thiscall (ecx = this, @0x440601), plain ret. Called once (0x441358, receive thread sub_4412e3).
     // Reads "LCData.bin" (0x48d649, mode "r" 0x48d654) with fscanf format 0x48d656
     // "%ld \n %lu \n %lu \n %lu \n %lu \n %lu \n %lu" into +0x16c and six local dwords, then runs the licence
@@ -645,7 +642,7 @@ export class CCListCommunication {
       }
     }
 
-    // Port of sub_440c40 — PseudoC-result/sub_440c40.c; ghidra fcn.00440c40.c; disasm 0x440c40
+    // Original: sub_440c40 at 0x440c40
     // __thiscall (ecx = this, saved at [ebp-8] @0x440c48), plain ret. Walks list +0x140 and returns the address
     // (item + 8, the item's SOCKADDR_IN part) of the first CRefItem_48d6b0 whose +0x18 is nonzero, else 0.
     /** Returns the socket address of the first flagged peer in list +0x140, else 0. */
@@ -666,7 +663,7 @@ export class CCListCommunication {
       return 0;                                           // 0x440c8d: jmp 0x440c64 (xor eax, eax)
     }
 
-    // Port of sub_440c90 — PseudoC-result/sub_440c90.c; ghidra fcn.00440c90.c; disasm 0x440c90
+    // Original: sub_440c90 at 0x440c90
     // __thiscall (ecx = this, @0x440c9c), plain ret. Start: WSAStartup(1.1), creates the UDP socket (+0x0), binds it
     // to local port htons(0x29fe), resolves the server address (+0x108 from +0x4 / port +0x104) and the secondary
     // address (+0x180 from sub_436c50(profile) / port 0x31dc, also appended to list +0x140 as a CRefItem_48d6b0),
@@ -675,11 +672,11 @@ export class CCListCommunication {
     /** Starts Winsock, binds the UDP socket, resolves server addresses, starts receive thread. */
     start(): any {
       let edi: any = 0;                                        // 0x440c9e: xor edi, edi
-      // [ebp-0x2a4..ebp-0x115]: WSADATA (0x190 bytes). No W32_WSADATA layout exists (spec gap): raw buffer (§12c).
+      // [ebp-0x2a4..ebp-0x115]: WSADATA (0x190 bytes). No W32_WSADATA layout exists (spec gap): raw buffer.
       const var_2a4 = new Uint8Array(0x190);
       let var_114: any = 0;                                    // [ebp-0x114]: HOSTENT* (gethostbyname result)
-      const var_110 = zeroInit({}, 'SOCKADDR_IN');        // [ebp-0x110..ebp-0x101]: local SOCKADDR_IN (decision X4)
-      const var_100 = new Uint8Array(0x100);              // [ebp-0x100..ebp-0x1]: host name buffer (§12c)
+      const var_110 = zeroInit({}, 'SOCKADDR_IN');        // [ebp-0x110..ebp-0x101]: local SOCKADDR_IN
+      const var_100 = new Uint8Array(0x100);              // [ebp-0x100..ebp-0x1]: host name buffer
       // 0x440ca0..0x440ca7: mov ecx, 0xffffffff; cmp dword [ebx], ecx; jne 0x440f1e
       if ((this.socket | 0) !== -1) {
         return 0;                                         // 0x440f1e: xor eax, eax; 0x440f26: ret
@@ -720,7 +717,7 @@ export class CCListCommunication {
         return 3;                                         // 0x440f61: mov eax, 0x3; 0x440f6c: ret
       }
       var_110.field_0x4 = edi >>> 0;                      // 0x440d38: mov [ebp-0x10c], edi (sin_addr = 0)
-      // UNVERIFIED: sin_zero [ebp-0x108..ebp-0x101] is never written (stack garbage); it stays 0 from zeroInit (§12d).
+      // UNVERIFIED: sin_zero [ebp-0x108..ebp-0x101] is never written (stack garbage); it stays 0 from zeroInit.
       let esi: any = 0x29fe;                                   // 0x440d3e: mov esi, 0x29fe
       do {
         // 0x440d43..0x440d49: push esi; call 0x472c6e (htons); mov word [ebp-0x10e], ax
@@ -756,7 +753,7 @@ export class CCListCommunication {
               // 0x440db6..0x440dd8: movsx eax, word [hostent+0xa] (h_length); push eax; push dword [[hostent+0xc]]
               // (h_addr_list[0]); lea eax, [ebx+0x10c]; push eax; call 0x469380 (memmove); add esp, 0xc
               // The h_length host bytes are deserialized into sin_addr (and on into sin_zero when h_length > 4) by the
-              // sub_469380 struct<->bytes rule (_conventions.md §12b).
+              // sub_469380 struct<->bytes rule.
               memmove(fieldPtr(this.serverAddress, 0x4), var_114.field_0xc[0], i16(var_114.field_0xa));
             } else {
               // 0x440ddd..0x440de6: lea eax, [ebx+4]; push eax; call 0x472c50 (inet_addr); mov [ebx+0x10c], eax
@@ -834,7 +831,7 @@ export class CCListCommunication {
       }
     }
 
-    // Port of sub_440fe0 — PseudoC-result/sub_440fe0.c; ghidra fcn.00440fe0.c; disasm 0x440fe0
+    // Original: sub_440fe0 at 0x440fe0
     // __thiscall (ecx = this, @0x440fe5), 1 stack slot (ret 4): s0 = CBuffer256** out-param (ref).
     // Pops the first message of the incoming queue +0x12c under the mutex. Returns 1 if one was taken, else 0
     // (*s0 is written only when the mutex was acquired).
@@ -857,7 +854,7 @@ export class CCListCommunication {
       return 1;                                           // 0x44101a: mov eax, 0x1; 0x441023: ret 4
     }
 
-    // Port of sub_441290 — PseudoC-result/sub_441290.c; ghidra fcn.00441290.c; disasm 0x441290
+    // Original: sub_441290 at 0x441290
     // __thiscall (ecx = this), plain ret. Unlock: ReleaseMutex(+0x118); returns its result.
     /** Releases the queue mutex +0x118. */
     unlockQueues(): any {
@@ -865,7 +862,7 @@ export class CCListCommunication {
       return ReleaseMutex(this.queueMutex);
     }
 
-    // Port of sub_4412b0 — PseudoC-result/sub_4412b0.c; ghidra fcn.004412b0.c; disasm 0x4412b0
+    // Original: sub_4412b0 at 0x4412b0
     // __thiscall (ecx = this), plain ret. Lock: WaitForSingleObject(+0x118, 0x9c4); returns 1 when the wait returned
     // WAIT_OBJECT_0 (0), else 0 (also when the mutex handle is 0).
     /** Waits up to 2500 ms for the queue mutex; returns 1 when acquired. */
@@ -880,7 +877,7 @@ export class CCListCommunication {
       return 0;                                           // 0x4412dd: xor eax, eax; 0x4412e2: ret
     }
 
-    // Port of sub_4412e3 — PseudoC-result/sub_4412e3.c; ghidra fcn.004412e3.c; disasm 0x4412e3
+    // Original: sub_4412e3 at 0x4412e3
     // __thiscall (ecx = this, @0x4412ec), plain ret. Body of the receive thread (called by sub_4403e0 @0x4403e6).
     // Phase 1 (0x4415a0 loop, up to 0x5dc ticks of Sleep(100)): polls messages (sub_441040), handles types
     // 0x29 (peer counts → [ebp-0x5c]), 0x2a (sub_4402e0), 0x2b (sub_4401e1), forwards the rest to the incoming
@@ -1152,7 +1149,7 @@ export class CCListCommunication {
             }
             // 0x441840..0x441857: push edi; ecx = [0x477994]; call sub_414b40; mov ecx, eax; call sub_4421b0; push eax;
             //                     push [ebp-0x40] (&+0x4); call sub_469210 (strcpy); add esp, 8
-            // UNVERIFIED: original can overflow field_0x4 (char[0x100]) here (decision X8).
+            // UNVERIFIED: original can overflow field_0x4 (char[0x100]) here.
             strcpy(this.serverHostName, G.data_477994.getConfig().getServerAddress(edi));
             // 0x44185f..0x44186b: mov ecx, [ebp-0x40]; cmp byte [ecx], 0x30; jl 0x44186d; cmp byte [ebx+4], 0x39; jle 0x441890
             if (this.serverHostName[0] < 0x30 || this.serverHostName[0] > 0x39) {
@@ -1268,7 +1265,7 @@ export class CCListCommunication {
       }
     }
 
-    // Port of sub_441ab6 — PseudoC-result/sub_441ab6.c; ghidra fcn.00441ab6.c; disasm 0x441ab6
+    // Original: sub_441ab6 at 0x441ab6
     // __thiscall (ecx = this, @0x441abf), 2 stack slots (ret 8): s0 = CBuffer256 message, s1 = "send to first peer only"
     // flag (read at 0x441c1b). Sends the message with sendto on socket +0x0 to an address chosen by the message type
     // (sub_41f040): types 1/2/3/0x3c..0x40 and 0x78..0x7e go to the address stored in the message (+0x10c) when its port
@@ -1277,7 +1274,7 @@ export class CCListCommunication {
     // nothing was sent), else 0.
     /** Sends a message to its stored address, last sender, or every (or first) peer by type. */
     sendToPeers(message: any, firstPeerOnly: any): any {
-      const var_18 = zeroInit({}, 'SOCKADDR_IN');         // [ebp-0x18..ebp-0x9]: SOCKADDR_IN local (decision X4)
+      const var_18 = zeroInit({}, 'SOCKADDR_IN');         // [ebp-0x18..ebp-0x9]: SOCKADDR_IN local
       let var_4: any = 0;                                      // [ebp-0x4]: &this->field_0x140
       let var_8: any = 0;                                      // [ebp-0x8]: copy of [ebp-0x4]
       let esi: any = 0;
@@ -1302,7 +1299,7 @@ export class CCListCommunication {
             // 0x441b20..0x441b26: lea ecx, [ebp-0x18]; push ecx; mov ecx, ebx; call sub_41f0b0 (copy msg +0x10c → local)
             copyPacketPeerAddress(message, var_18);
             // 0x441b2b..0x441b2e: push dword [ebp-0x16]; call sub_472c98 (ntohs). The dword push covers sin_port and the
-            // low half of sin_addr; ntohs reads only the low 16 bits (sin_port) (decision X1).
+            // low half of sin_addr; ntohs reads only the low 16 bits (sin_port).
             eax = Ordinal_WSOCK32_15(var_18.field_0x2);
             if ((eax & 0xffff) !== 0) { pc = 0x441b92; break; } // 0x441b33..0x441b36: test ax, ax; jne 0x441b92
             pc = 0x441b38;
@@ -1378,14 +1375,14 @@ export class CCListCommunication {
       }
     }
 
-    // Port of sub_441c40 — PseudoC-result/sub_441c40.c; ghidra fcn.00441c40.c; disasm 0x441c40
+    // Original: sub_441c40 at 0x441c40
     // __thiscall (ecx = this, @0x441c48), 2 stack slots (ret 8): s0 = CBuffer256 message, s1 = never read (the only
     // caller in this file pushes 0 @0x441f37). Sends the message with sendto on socket +0x0, chosen by type (sub_41f040):
     // type 3 → +0x180 if its port is nonzero; 0x3c..0x40 → a copy of +0x180 with port htons(0x31df); 0x66 → +0x170;
     // anything else → +0x180 if its port is nonzero. Returns 1 when the whole message was sent (or nothing was sent), else 0.
     /** Sends a message to the secondary server address +0x180 (or last sender) by type. */
     sendToSecondaryServer(message: any, unused1: any): any {
-      const var_10 = zeroInit({}, 'SOCKADDR_IN');         // [ebp-0x10..ebp-0x1]: SOCKADDR_IN local (decision X4)
+      const var_10 = zeroInit({}, 'SOCKADDR_IN');         // [ebp-0x10..ebp-0x1]: SOCKADDR_IN local
       let eax: any = message.getMessageType();                          // 0x441c4d..0x441c4f: mov ecx, ebx; call sub_41f040
       let pc: any;
       if (eax === 0x3) {                                  // 0x441c54..0x441c57: cmp eax, 3; je 0x441c7c
@@ -1465,13 +1462,13 @@ export class CCListCommunication {
       }
     }
 
-    // Port of sub_441d74 — PseudoC-result/sub_441d74.c; ghidra fcn.00441d74.c; disasm 0x441d74
+    // Original: sub_441d74 at 0x441d74
     // __thiscall (ecx = this, @0x441d7c), 1 stack slot (ret 4): s0 = CBuffer256 message. Message types 0x14..0x19 and
     // 0x80..0x86 (signed compares on sub_41f040's result) are sent to the address stored in the message (+0x10c); every
     // other type is sent to the server address +0x108. Returns 1 when sendto sent the whole message, else 0.
     /** Sends a message to the server address +0x108 or the message's stored address by type. */
     sendToServer(message: any): any {
-      const var_10 = zeroInit({}, 'SOCKADDR_IN');         // [ebp-0x10..ebp-0x1]: SOCKADDR_IN local (decision X4)
+      const var_10 = zeroInit({}, 'SOCKADDR_IN');         // [ebp-0x10..ebp-0x1]: SOCKADDR_IN local
       let eax: any;
       let pc: any;
       eax = message.getMessageType();                              // 0x441d81..0x441d83: mov ecx, ebx; call sub_41f040
@@ -1520,7 +1517,7 @@ export class CCListCommunication {
       return 0;                                           // 0x441e28: xor eax, eax; 0x441e2f: ret 0x4
     }
 
-    // Port of sub_441e32 — PseudoC-result/sub_441e32.c; ghidra fcn.00441e32.c; disasm 0x441e32
+    // Original: sub_441e32 at 0x441e32
     // Stop. __thiscall (ecx = this, @0x441e3b), plain ret. If the receive thread is running (+0x13c): optionally posts a
     // CBuffer256 to the sub_426a50 object (when sub_41ee70 says so), clears +0x13c, waits up to 5000 ms for the thread
     // (+0x160) and logs "CCListCommunication::Stop wait failed" on WAIT_FAILED. Then, if +0x168 > -1, runs up to 6 rounds:
@@ -1549,7 +1546,7 @@ export class CCListCommunication {
         var_24.set(esi);                                  // 0x441e86: mov [ebp-0x24], esi
         if (esi !== 0) {                                  // 0x441e89..0x441e8b: test esi, esi; je 0x441ea9
           esi.buildMsg79(0);                             // 0x441e8d..0x441e91: push 0; mov ecx, esi; call sub_43efd4
-          // sub_43efd4 returns "none" (_abi.json): eax is not tracked across it; it is overwritten below.
+          // sub_43efd4 returns "none": eax is not tracked across it; it is overwritten below.
           eax = var_1c.enqueuePacket(var_24.get());         // 0x441e96..0x441e9c: push [ebp-0x24]; mov ecx, [ebp-0x1c]; call sub_4611f3
           eax = var_1c.updateQueue();                       // 0x441ea1..0x441ea4: mov ecx, [ebp-0x1c]; call sub_461350
         }
@@ -1576,7 +1573,7 @@ export class CCListCommunication {
         var_24.set(eax);
         if (eax !== 0) {                                  // 0x441f24..0x441f26: test eax, eax; je 0x441f86
           // 0x441f28..0x441f2d: mov ecx, [ebp-0x14]; push dword [ecx]; call sub_472c98 (ntohs). The dword at +0x182 covers
-          // sin_port of +0x180 and the low half of sin_addr; ntohs reads only the low 16 bits (decision X1).
+          // sin_port of +0x180 and the low half of sin_addr; ntohs reads only the low 16 bits.
           eax = Ordinal_WSOCK32_15(this.secondaryServerAddress.field_0x2);
           if ((eax & 0xffff) !== 0) {                     // 0x441f32..0x441f35: test ax, ax; je 0x441f49
             eax = this.sendToSecondaryServer(var_24.get(), 0);       // 0x441f37..0x441f3e: push 0; push [ebp-0x24]; mov ecx, edi; call sub_441c40
@@ -1612,7 +1609,7 @@ export class CCListCommunication {
             // 0x441fe6..0x441ff2: mov ecx, [ebp-0x10]; push dword [ecx] (+0x168); mov ecx, [ebp-0xc]; push dword [ecx]
             // (+0x16c); mov ecx, esi; call sub_43ebb0 → s0 = +0x16c, s1 = +0x168
             esi.buildMsg18(this.licenceId, this.sessionId);
-            // sub_43ebb0 returns "none" (_abi.json): eax is not tracked across it; it is overwritten below.
+            // sub_43ebb0 returns "none": eax is not tracked across it; it is overwritten below.
             eax = var_24.get().setPeerAddress(var_8);        // 0x441ff7..0x441ffd: push [ebp-0x8]; mov ecx, [ebp-0x24]; call sub_4191e0
             eax = this.sendToServer(var_24.get());          // 0x442002..0x442007: push [ebp-0x24]; mov ecx, edi; call sub_441d74
             if (var_24.get() !== 0) {                     // 0x44200c..0x442010: cmp dword [ebp-0x24], 0; je 0x441fb2
@@ -1671,7 +1668,7 @@ export class CCListCommunication {
       return eax;                                         // 0x441fcd..0x441fd3: ret
     }
 
-    // Port of sub_4420a5 — PseudoC-result/sub_4420a5.c; ghidra fcn.004420a5.c; disasm 0x4420a5
+    // Original: sub_4420a5 at 0x4420a5
     // __thiscall (ecx = this, @0x4420a9), 1 stack slot (ret 4): s0 = item to queue. Takes the list lock (sub_4412b0),
     // inserts s0 into the outgoing queue +0x11c with sub_41f3e0 mode 8, releases the lock (sub_441290). Returns 1 when
     // the insert returned 1 (16-bit compare), else 0; 0 without inserting if the lock could not be taken.
@@ -1691,7 +1688,7 @@ export class CCListCommunication {
       return 1;                                           // 0x4420d3: mov eax, 0x1; 0x4420da: ret 0x4
     }
 
-    // Port of sub_441040 — PseudoC-result/sub_441040.c; ghidra fcn.00441040.c; disasm 0x441040
+    // Original: sub_441040 at 0x441040
     // __thiscall (ecx = this, saved at [ebp-0x130] @0x44104c), 1 stack slot (ret 4): s0 = CBuffer256** out-param (ref).
     // recvfrom() one datagram (up to 0xff bytes) into a new CBuffer256 (*s0), tagged with the sender address.
     // Message types 0x78..0x7f except 0x7e are acknowledged with a CBuffer256 built by sub_43e7a0 and sent back
@@ -1702,8 +1699,8 @@ export class CCListCommunication {
       const var_11c = localRef(0x10);                     // 0x441055..0x44105a: mov eax, 0x10; mov [ebp-0x11c], eax (fromlen)
       const var_14 = localRef(0);                         // 0x441060: mov word [ebp-0x14], 0x0 (int16 out-param)
       const var_12 = localRef(0x7530);                    // 0x441066: mov word [ebp-0x12], 0x7530 (int16 out-param)
-      const var_12c = zeroInit({}, 'SOCKADDR_IN');        // [ebp-0x12c..ebp-0x11d]: sender SOCKADDR_IN (decision X4)
-      const var_114 = new Uint8Array(0x100);              // [ebp-0x114..ebp-0x15]: receive buffer (§12c)
+      const var_12c = zeroInit({}, 'SOCKADDR_IN');        // [ebp-0x12c..ebp-0x11d]: sender SOCKADDR_IN
+      const var_114 = new Uint8Array(0x100);              // [ebp-0x114..ebp-0x15]: receive buffer
       // [ebp-0x10]: int32 out-param of sub_43fe40.
       // UNVERIFIED: sub_43fe40 returns without writing it when its +0x108 length is < 6 (0x43fe46..0x43fe4d); the
       // original then pushes stack garbage at 0x44114f, the port pushes 0.

@@ -1,12 +1,11 @@
 // C45b796 "CAllyWin" — no vtable, size 0x20 (UIObjectsSmall.md §7; _layouts.json "C45b796").
 // Fields: +0x0 ptr surface (Pics\AllyWin.bmp), +0x4 int32 hovered button (-1/0/1), +0x8 CWorld*,
 // +0xc ptr dragged list item (CRefItem_48e228), +0x10 embedded CList of CRefItem_48e228 items (new(0x18) + sub_45b700).
-// DirectDraw COM objects are host objects called through `obj.vtable[off](obj, ...)` (§5, §12d).
+// DirectDraw COM objects are host objects called through `obj.vtable[off](obj, ...)`.
 // IDirectDrawSurface slots used: +0x8 Release, +0x1c BltFast, +0x44 GetDC, +0x68 ReleaseDC, +0x6c Restore.
 // Read-only image data used here (_globals.json "mutable": false): four {x, y} start-position tables of 13 entries
 // at 0x48e010 / 0x48e078 / 0x48e0e0 / 0x48e148 (stride 8; _globals.md l.1433-1440), the drop-zone bounds
 // 0x48e1e8..0x48e224 (_globals.md Groups 3..14), strings 0x48e1b0 / 0x48e1c1 (_globals.md l.1993-1994).
-// Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_i32, ro_u16 } from "../runtime/image.js";
@@ -25,7 +24,7 @@ export class C45b796 {
     constructor() { initLayout(this, new.target); }
 
 
-    // Port of sub_45b796 — PseudoC-result/sub_45b796.c; ghidra fcn.0045b796.c; disasm 0x45b796
+    // Original: sub_45b796 at 0x45b796
     // ctor. __thiscall: ecx = this (spilled [ebp-0x1c] @0x45b79f), one stack slot s0 = CWorld* (ret 4 @0x45b874).
     // Builds one list item per CWorld list-2 entry that is not the local player (sub_43c184) and whose slot +0x54 is
     // nonzero; each item gets a start position from one of four 13-entry tables chosen by the two mutual slot +0xe0
@@ -112,7 +111,7 @@ export class C45b796 {
       return this;                                      // 0x45b86b..0x45b874: mov eax, [ebp-0x1c]; ret 4
     }
 
-    // Port of sub_45b970 — PseudoC-result/sub_45b970.c; ghidra fcn.0045b970.c; disasm 0x45b970
+    // Original: sub_45b970 at 0x45b970
     // Cleanup. __thiscall: ecx = this (@0x45b977), plain `ret` (0x45b9ac). Removes and deletes every list item,
     // releases the surface, then calls sub_41f2c7 on the list. The `push eax` @0x45b973 only reserves [ebp-0x4].
     /** Deletes all player icon items, releases the surface and destroys the item list. */
@@ -141,7 +140,7 @@ export class C45b796 {
       return;                                             // 0x45b9a6..0x45b9ac
     }
 
-    // Port of sub_45b9d4 — PseudoC-result/sub_45b9d4.c; ghidra fcn.0045b9d4.c; disasm 0x45b9d4
+    // Original: sub_45b9d4 at 0x45b9d4
     // __thiscall: ecx = this (spilled @0x45b9d8), one stack slot s0 (ret 4 @0x45b9f7), never read.
     // The `push eax` @0x45b9d7 only reserves the local [ebp-0x4]; eax is not a param.
     /** Prepares the window by loading its bitmap; returns 1 on success, 0 on failure. */
@@ -152,7 +151,7 @@ export class C45b796 {
       return ult(eax, 1) ? 0 : 1;
     }
 
-    // Port of sub_45ba00 — PseudoC-result/sub_45ba00.c; ghidra fcn.0045ba00.c; disasm 0x45ba00
+    // Original: sub_45ba00 at 0x45ba00
     // __thiscall: ecx = this (@0x45ba07), plain `ret` (0x45ba51/0x45ba82). Loads Pics\AllyWin.bmp into +0x0 and
     // sets its colour key from pixel (0x15d, 0x18d). Returns 1, or 0 if the surface could not be loaded.
     /** Loads Pics\AllyWin.bmp and sets its colour key; returns 1, or 0 on failure. */
@@ -161,7 +160,7 @@ export class C45b796 {
       var_8.initDib();                                  // 0x45ba09..0x45ba0c: lea ecx, [ebp-0x8]; call sub_407d50 (CDib ctor)
       // 0x45ba11..0x45ba2b: push 0; push 0; push 0x48e1b0 ("Pics\AllyWin.bmp", _globals.md l.1993); ecx = [0x477994];
       //                     call sub_407820; push eax; call sub_407830; add esp, 0x10.
-      // The caller pushes 4 slots (_abi.json params s0..s3; _abi.md §8 row sub_45ba00 0x45ba26). All passed (§7a).
+      // The caller pushes 4 slots (_abi.json params s0..s3; _abi.md §8 row sub_45ba00 0x45ba26). All passed.
       const eax = ddLoadBitmap(G.data_477994.getDirectDraw(), 0x48e1b0, 0, 0);
       this.surface = eax;                                // 0x45ba2e: mov [ebx], eax
       if (eax === 0) {                                    // 0x45ba30..0x45ba32: test eax, eax; jne 0x45ba52
@@ -180,7 +179,7 @@ export class C45b796 {
       return 1;                                           // 0x45ba79: mov eax, 0x1
     }
 
-    // Port of sub_45ba83 — PseudoC-result/sub_45ba83.c; ghidra fcn.0045ba83.c; disasm 0x45ba83
+    // Original: sub_45ba83 at 0x45ba83
     // Draw. __thiscall: ecx = this (@0x45ba8c), plain `ret` (0x45bbe8). Blits the AllyWin background, the hovered
     // button (+0x4), removes and deletes every item whose sub_45b736 is 0, blits each item's icon (the dragged item
     // +0xc with a different source rect), then draws each item's text through sub_41a648 on the back buffer's DC.
@@ -191,7 +190,7 @@ export class C45b796 {
       // 0x45ba8e..0x45ba99: ecx = [0x477994]; call sub_41ab62; mov esi, eax (back-buffer surface)
       const esi = G.data_477994.getBackBuffer();
       // [ebp-0x30] RECT: +0x0 left [ebp-0x30], +0x4 top [ebp-0x2c], +0x8 right [ebp-0x28], +0xc bottom [ebp-0x24]
-      const var_30 = zeroInit({}, 'W32_RECT');            // stack-local SDK struct (§12d)
+      const var_30 = zeroInit({}, 'W32_RECT');            // stack-local SDK struct
       var_30.field_0x0 = 0;                               // 0x45ba9b..0x45ba9d: xor ecx, ecx; mov [ebp-0x30], ecx
       var_30.field_0x4 = 0;                               // 0x45baa0: mov [ebp-0x2c], ecx
       var_30.field_0x8 = 0x190;                           // 0x45baa3: mov dword [ebp-0x28], 0x190
@@ -326,7 +325,7 @@ export class C45b796 {
       return esi.releaseDC(var_20.get());         // 0x45bbe2: eax = ReleaseDC result
     }
 
-    // Port of sub_45bd30 — PseudoC-result/sub_45bd30.c; ghidra fcn.0045bd30.c; disasm 0x45bd30
+    // Original: sub_45bd30 at 0x45bd30
     // Mouse down. __thiscall: ecx = this (spilled [ebp-0x20] @0x45bd39), two stack slots s0 = x, s1 = y (each read
     // as a word: `mov di, word [ebp+0x8]`, `mov si, word [ebp+0xc]`; ret 8). Button 1 (x in (0xfa,0x15e)) plays sound 0
     // and issues a CCommand_Id37 per item (arg 1 if the item's x < split, else 2) to CWorld; returns 1. Button 2 plays
@@ -415,7 +414,7 @@ export class C45b796 {
       return 0;                                           // 0x45be51 → 0x45bdc0: xor eax, eax; ret 8
     }
 
-    // Port of sub_45bf06 — PseudoC-result/sub_45bf06.c; ghidra fcn.0045bf06.c; disasm 0x45bf06
+    // Original: sub_45bf06 at 0x45bf06
     // Mouse up. __thiscall: ecx = this (@0x45bf0f), two stack slots s0 = x, s1 = y (each read as a word:
     // `mov bx, word [ebp+0x8]`, `mov si, word [ebp+0xc]`; ret 8). Drops the dragged item (+0xc) at (x-15, y-15) clamped
     // into one of four zones (chosen by the item's current position against the zone split lines), then clears +0xc.
@@ -508,7 +507,7 @@ export class C45b796 {
       return eax;                                         // 0x45c095..0x45c09b: eax = sub_45c240 result; ret 8
     }
 
-    // Port of sub_45c0a0 — PseudoC-result/sub_45c0a0.c; ghidra fcn.0045c0a0.c; disasm 0x45c0a0
+    // Original: sub_45c0a0 at 0x45c0a0
     // Mouse move. __thiscall: ecx = this (@0x45c0a9), two stack slots s0 = x, s1 = y (each read as a word:
     // `mov si, word [ebp+0x8]`, `mov bx, word [ebp+0xc]`; ret 8). Resets the hovered button (+0x4) to -1. While dragging
     // (+0xc), moves the item to (x-15, y-15) clamped to the window; otherwise sets +0x4 to the button under the cursor
@@ -580,7 +579,7 @@ export class C45b796 {
       return eax;                                         // 0x45c1da..0x45c1e0: ret 8
     }
 
-    // Port of sub_45c1e3 — PseudoC-result/sub_45c1e3.c; ghidra fcn.0045c1e3.c; disasm 0x45c1e3
+    // Original: sub_45c1e3 at 0x45c1e3
     // __thiscall: ecx = this (@0x45c1e8), plain `ret` (0x45c204). Restores the surface; if Restore succeeded (0),
     // reloads the bitmap via sub_45ba00. Returns the Restore result.
     /** Restores the window surface and reloads its bitmap on success. */

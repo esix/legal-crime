@@ -2,7 +2,7 @@
 // Layout: docs/specs/structs/_layouts.json "CTile"; spec UIObjectsSmall.md §6.
 // field_0x0 width, field_0x4 height, field_0x8 frame count, field_0xc image index,
 // field_0x10 / field_0x14 = heap int32[frames] (per-frame source X / Y) — raw scalar buffers
-// from operator new, held as Int32Array (§7b).
+// from operator new, held as Int32Array.
 // <imports>
 import { initLayout } from "../runtime/layouts.js";
 import { irem32 } from "../runtime/mem.js";
@@ -17,7 +17,7 @@ export class CTile {
     constructor() { initLayout(this, new.target); }
 
 
-    // Port of sub_4372c0 — PseudoC-result/sub_4372c0.c; ghidra fcn.004372c0.c; disasm 0x4372c0
+    // Original: sub_4372c0 at 0x4372c0
     // ABI: ecx = this; plain `ret`; returns this (0x4372d8: mov eax, edx).
     /** Constructor: zeroes size, frame count, image index and frame arrays; returns this. */
     initTile(): any {
@@ -31,7 +31,7 @@ export class CTile {
       return this;                       // 0x4372d8: mov eax, edx; 0x4372db: ret
     }
 
-    // Port of sub_4372e0 — PseudoC-result/sub_4372e0.c; ghidra fcn.004372e0.c; disasm 0x4372e0
+    // Original: sub_4372e0 at 0x4372e0
     // ABI: ecx = this; plain `ret`. Frees the two per-frame arrays (X7: operator delete is a no-op shim;
     // the pointers stay dangling, as in the original).
     /** Frees the per-frame X and Y offset arrays. */
@@ -48,35 +48,35 @@ export class CTile {
       return eax;                       // 0x437308: ret
     }
 
-    // Port of sub_437310 — PseudoC-result/sub_437310.c; ghidra fcn.00437310.c; disasm 0x437310
+    // Original: sub_437310 at 0x437310
     // ABI: ecx = this; plain `ret`.
     /** Returns the sprite width. */
     getWidth(): any {
       return this.width;            // 0x437317..0x43731a: mov eax, [ebp-4]; mov eax, [eax]
     }
 
-    // Port of sub_437320 — PseudoC-result/sub_437320.c; ghidra fcn.00437320.c; disasm 0x437320
+    // Original: sub_437320 at 0x437320
     // ABI: ecx = this; plain `ret`.
     /** Returns the sprite height. */
     getHeight(): any {
       return this.height;            // 0x43732a: mov eax, [eax+0x4]
     }
 
-    // Port of sub_437331 — PseudoC-result/sub_437331.c; ghidra fcn.00437331.c; disasm 0x437331
+    // Original: sub_437331 at 0x437331
     // ABI: ecx = this; plain `ret`.
     /** Returns the source image index. */
     getImageIndex(): any {
       return this.imageIndex;            // 0x43733b: mov eax, [eax+0xc]
     }
 
-    // Port of sub_437342 — PseudoC-result/sub_437342.c; ghidra fcn.00437342.c; disasm 0x437342
+    // Original: sub_437342 at 0x437342
     // ABI: ecx = this; plain `ret`.
     /** Returns the number of animation frames. */
     getFrameCount(): any {
       return this.frameCount;            // 0x43734c: mov eax, [eax+0x8]
     }
 
-    // Port of sub_437353 — PseudoC-result/sub_437353.c; ghidra fcn.00437353.c; disasm 0x437353
+    // Original: sub_437353 at 0x437353
     // ABI: ecx = this; s0 = frame ([ebp+8]); ret 0x4.
     /** Returns the source X of frame (frame modulo frame count). */
     getFrameX(frame: any): any {
@@ -87,7 +87,7 @@ export class CTile {
       return eax[edx];                  // 0x437367: mov eax, [eax+4*edx]
     }
 
-    // Port of sub_437370 — PseudoC-result/sub_437370.c; ghidra fcn.00437370.c; disasm 0x437370
+    // Original: sub_437370 at 0x437370
     // ABI: ecx = this; s0 = frame ([ebp+8]); ret 0x4.
     /** Returns the source Y of frame (frame modulo frame count). */
     getFrameY(frame: any): any {
@@ -97,7 +97,7 @@ export class CTile {
       return eax[edx];                  // 0x437384: mov eax, [eax+4*edx]
     }
 
-    // Port of sub_437450 — PseudoC-result/sub_437450.c; ghidra fcn.00437450.c; disasm 0x437450
+    // Original: sub_437450 at 0x437450
     // ABI: ecx = this; s0 = line (char*, [ebp+8]); ret 0x4.
     // Parses "imageIdx width height frames x0 y0 x1 y1 ..." with the tokenizer sub_437390(src, dst)
     // (cdecl, returns the advanced src pointer or 0) and atoi (sub_46c9dc).
@@ -134,13 +134,13 @@ export class CTile {
         return 4;                       // 0x43755a: mov eax, 4
       }
       // 0x437568..0x437583: push ([eax+0x8] << 2); call 0x46a378 (operator new); mov [ecx+0x10], eax
-      // operator new(n) @0x437575: raw buffer (§12c), only accessed as dwords -> Int32Array(n >> 2).
+      // operator new(n) @0x437575: raw buffer, only accessed as dwords -> Int32Array(n >> 2).
       this.frameX = new Int32Array(((this.frameCount << 2) >>> 0) >>> 2);
       if (!this.frameX) {        // 0x437586: test eax, eax; jne 0x437598
         return 5;                       // 0x43758a: mov eax, 5
       }
       // 0x437598..0x4375b3: push ([eax+0x8] << 2); call 0x46a378 (operator new); mov [ecx+0x14], eax
-      // operator new(n) @0x4375a5: raw buffer (§12c), only accessed as dwords -> Int32Array(n >> 2).
+      // operator new(n) @0x4375a5: raw buffer, only accessed as dwords -> Int32Array(n >> 2).
       this.frameY = new Int32Array(((this.frameCount << 2) >>> 0) >>> 2);
       if (!this.frameY) {        // 0x4375b6: test eax, eax; jne 0x4375c8
         return 6;                       // 0x4375ba: mov eax, 6

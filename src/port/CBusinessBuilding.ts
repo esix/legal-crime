@@ -1,10 +1,9 @@
-// CBusinessBuilding (part 1) — vtable 0x4803cc, base CStaticObject, size 0xd8 (docs/specs/structs/CBusinessBuilding.md).
-// Batch B_420c90. Strict port of: sub_420c90, sub_420d80, sub_420e50, sub_420e70, sub_420ec7, sub_420ed5,
+// CBusinessBuilding (part 1) — vtable 0x4803cc, base CStaticObject, size 0xd8.
+// Strict port of: sub_420c90, sub_420d80, sub_420e50, sub_420e70, sub_420ec7, sub_420ed5,
 // sub_4211f0, sub_421370, sub_421c53, sub_421c60, sub_421c80, sub_421ca0, sub_421cc0, sub_421cf5 (with its
 // jump-table fragments sub_421d17, sub_421d42, sub_421d9b, sub_421dcf ported inline), sub_421e40, sub_422056.
-// Faithful port; see docs/specs/structs/_conventions.md.
 //
-// Layout used (_layouts.json "CBusinessBuilding"): field_0x44 char[100] (Int8Array), field_0xa8 i32,
+// Layout used: field_0x44 char[100] (Int8Array), field_0xa8 i32,
 // field_0xac i8, field_0xb0 i32, field_0xb4 i32 business index, field_0xb8 CPtr {field_0x0}, field_0xbc i16,
 // field_0xc0 f32, field_0xc4 ptr, field_0xc8 i32, field_0xcc i32, field_0xd0 CPtr {field_0x0}, field_0xd4 i32.
 // Business table 0x47ddc0 (161 x 0x30, read-only, CBusinessBuilding.md §7) is read with ro_i32/ro_u32.
@@ -14,14 +13,12 @@
 //   0x4802f4 (sub_421e40, index = (int16)s0 - 0xb, 4 entries) = [0x421e65, 0x421edc, 0x422004, 0x421f0a]
 // Vtable slots called on `this` resolve through 0x4803cc (CBusinessBuilding.md §1). `field_0x40` is the city
 // block (CCityBlock 0x47cf28), `field_0x14` the owner player (CPlayer 0x488858 family).
-// ABI: docs/specs/structs/_abi.json (_conventions.md §7a); vtable-slot targets take ecx first (Q1) even if unread.
 //
-// CBusinessBuilding — vtable 0x4803cc, base CStaticObject, size 0xd8 (docs/specs/structs/CBusinessBuilding.md).
+// CBusinessBuilding — vtable 0x4803cc, base CStaticObject, size 0xd8.
 // Part 2: functions at 0x422070..0x423330.
 // Strict port of: sub_422070, sub_422158, sub_422224, sub_422244, sub_422276, sub_422af4, sub_422bc5,
 // sub_422c60, sub_422c80, sub_422d82, sub_422de0, sub_422e10, sub_422e50, sub_422e57, sub_422e60,
 // sub_422f13, sub_422f50, sub_422fb4, sub_4232c1, sub_423330.
-// Faithful port; see docs/specs/structs/_conventions.md.
 //
 // Layout used (_layouts.json "CBusinessBuilding" + CStaticObject/CMapObject/CGameObject):
 // field_0x8 world (CWorld), field_0x10 int32, field_0x14 owner ptr (CPlayer family), field_0x18 int32,
@@ -33,22 +30,19 @@
 // 0x48036c f64 0.25, 0x480374 f32 0.5, 0x4803a0 f64 0.15, table 0x47fcac..0x47fcc8 (sub_423330).
 // Mutable global: 0x48029c (G.data_48029c, "menu-selected building"); 0x4a0cc0 = the CStringTable object.
 // Jump tables are read from the EXE (file offset = VA - 0x400C00) and cited at each switch.
-// ABI: docs/specs/structs/_abi.json (§7a); vtable-slot targets take ecx first (Q1) even if unread.
 //
-// CBusinessBuilding — vtable 0x4803cc, base CStaticObject, size 0xd8 (docs/specs/structs/CBusinessBuilding.md).
+// CBusinessBuilding — vtable 0x4803cc, base CStaticObject, size 0xd8.
 // Part 3: vtable slots at 0x4234a3..0x423a80.
 // Strict port of: sub_4234a3, sub_4234c0, sub_4234d0, sub_423500, sub_4237b0, sub_423800, sub_423840,
 // sub_423861, sub_423880, sub_4238b0, sub_4238d8, sub_423900, sub_423930, sub_423960, sub_423980,
 // sub_423990, sub_4239a0, sub_4239c0, sub_4239e0, sub_423a00, sub_423a10, sub_423a20, sub_423a40,
 // sub_423a60, sub_423a80.
-// Faithful port; see docs/specs/structs/_conventions.md.
 //
 // Layout used (_layouts.json "CBusinessBuilding" + CStaticObject/CMapObject/CGameObject):
 // field_0x8 world (CWorld), field_0x14 owner ptr, field_0x18 int32, field_0x28 packed int16 pair
 // {x = lo16, y = hi16} (GameObjectBase.md G2/G3), field_0x44 char[100] (Int8Array), field_0xa8 int32,
 // field_0xb4 int32 business-table index, field_0xc4 ptr, field_0xcc int32, field_0xd0 CPtr { field_0x0 }.
 // Business table 0x47ddc0, stride 0x30, 161 entries (CBusinessBuilding.md §7) is read-only → ro_* reads.
-// ABI: docs/specs/structs/_abi.json (§7a); vtable-slot targets take ecx first (Q1) even if unread.
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_f32, ro_f64, ro_i16, ro_i32, ro_u16, ro_u32 } from "../runtime/image.js";
@@ -66,7 +60,7 @@ import { clearGameHudButton, setGameHudButton } from "./free_433b20.js";
 
 // vtable 0x4803cc
 export class CBusinessBuilding extends CStaticObject {
-    // Port of sub_420d80 — PseudoC-result/sub_420d80.c; ghidra fcn.00420d80.c (absent); disasm 0x420d80
+    // Original: sub_420d80 at 0x420d80
     // vtable slot +0x24 (placed on map: schedule timers); fastcall (this), plain ret (0x420e4a).
     onAddedToWorld(): any {
       const var_18 = new CPtr();  // [ebp-0x18] stack CPtr (decision X2 / X3)
@@ -109,7 +103,7 @@ export class CBusinessBuilding extends CStaticObject {
       return this.updateRelation();       // 0x420e3c..0x420e40: ecx = ebx; call [vt+0xe0]; eax = its result
     }
 
-    // Port of sub_420e50 — PseudoC-result/sub_420e50.c; ghidra fcn.00420e50.c (absent); disasm 0x420e50
+    // Original: sub_420e50 at 0x420e50
     // vtable slot +0xe0; fastcall (this), plain ret (0x420e6b). Base call, then +0xd4 = +0xb4.
     updateRelation(): any {
       super.updateRelation();                     // 0x420e56..0x420e58: ecx = ebx; call sub_4386d0
@@ -118,8 +112,8 @@ export class CBusinessBuilding extends CStaticObject {
       return eax;                           // eax = field_0xb4 at ret
     }
 
-    // Port of sub_420e70 — PseudoC-result/sub_420e70.c; ghidra fcn.00420e70.c (absent); disasm 0x420e70
-    // vtable slot +0x1a0; thiscall (this, s0 = float* out), ret 4. s0 is a ref (_conventions.md §4); returns s0.
+    // Original: sub_420e70 at 0x420e70
+    // vtable slot +0x1a0; thiscall (this, s0 = float* out), ret 4. s0 is a ref; returns s0.
     /** Writes the district multiplier (1.0, 1.25, ...) into outFactor and returns it. */
     getDistrictIncomeFactor(outFactor: any): any {
       // 0x420e7d..0x420e85: eax = [ebp-8] (= this); ecx = [eax+0x40] (block); call [vt+0x16c]
@@ -139,7 +133,7 @@ export class CBusinessBuilding extends CStaticObject {
       return outFactor;                           // 0x420ebe: mov eax, ebx; ret 4
     }
 
-    // Port of sub_420ec7 — PseudoC-result/sub_420ec7.c; ghidra fcn.00420ec7.c (absent); disasm 0x420ec7
+    // Original: sub_420ec7 at 0x420ec7
     // vtable slot +0x1a4; ecx not read (arg1 per Q1, §7a); s0 = float* out (ref, §4), ret 4 (0x420ed2). Returns s0.
     /** Writes constant 1.0 into outFactor; multiplier applied to table +0x18. */
     getRiskFactor(outFactor: any): any {
@@ -148,7 +142,7 @@ export class CBusinessBuilding extends CStaticObject {
       return outFactor;                           // eax = s0 at ret
     }
 
-    // Port of sub_420ed5 — PseudoC-result/sub_420ed5.c; ghidra fcn.00420ed5.c (absent); disasm 0x420ed5
+    // Original: sub_420ed5 at 0x420ed5
     // vtable slot +0x2c (timer event); thiscall (this, s0 = event id, read as word), ret 4 (0x42101c). Returns 1.
     onTimerEvent(eventCode: any): any {
       const dx = lo16s(eventCode);               // 0x420ee0: mov dx, word [ebp+8]
@@ -223,7 +217,7 @@ export class CBusinessBuilding extends CStaticObject {
       return 1;                             // 0x421011: mov eax, 1
     }
 
-    // Port of sub_4211f0 — PseudoC-result/sub_4211f0.c; ghidra fcn.004211f0.c (absent); disasm 0x4211f0
+    // Original: sub_4211f0 at 0x4211f0
     // vtable slot +0x74 (SetOwner); thiscall (this, newOwner), ret 4 (0x4212bf).
     setOwner(owner: any): any {
       const ecx = this.owner;           // 0x421201: mov ecx, [ebx+0x14]
@@ -276,7 +270,7 @@ export class CBusinessBuilding extends CStaticObject {
       return blk.ensureCollectorFor(this);   // eax = its result at ret 4 (0x4212bf)
     }
 
-    // Port of sub_421370 — PseudoC-result/sub_421370.c; ghidra fcn.00421370.c (absent); disasm 0x421370
+    // Original: sub_421370 at 0x421370
     // vtable slot +0x10 (draw info panel); thiscall (this, panel, s1), ret 8 (0x421825); [ebp+0xc] is not read.
     // edi = this. [ebp-0x11c..ebp-0x1d] is a char[0x100] sprintf buffer; [ebp-0x1c] a word counter.
     drawInfoPanel(surface: any, shiftHeld: any): any {
@@ -494,7 +488,7 @@ export class CBusinessBuilding extends CStaticObject {
               if (this.getDistrictClass() === 0) {              // 0x4213ef..0x4213fb: call [vt+0x16c]; test; jne 0x42142f
                 if (getBusinessValueTier(this.businessType) === 0) {        // 0x4213fd..0x42140d: push [edi+0xb4]; call sub_4212c2; add esp,4; test; jne
                   // 0x42140f..0x421421: push 0x26; ecx = *[ebp-0x14]; call sub_43c184 (pops nothing); mov ebx, eax;
-                  // ecx = ebx; call [vt+0xb8] (CPlayer sub_4310a0, ret 4): the 0x26 is its stack arg (_abi.md §8)
+                  // ecx = ebx; call [vt+0xb8] (CPlayer sub_4310a0, ret 4): the 0x26 is its stack arg
                   const ebx_p = this.world.getLocalPlayer();
                   if (ebx_p.hasFavoursFor(0x26) !== 0) { // 0x421427..0x421429: test eax, eax; jne 0x421532
                     break L421532;
@@ -688,13 +682,13 @@ export class CBusinessBuilding extends CStaticObject {
       return surface.drawSprite(lo16s(eax_68), 0x113, 0x1e8, -1);
     }
 
-    // Port of sub_421c53 — PseudoC-result/sub_421c53.c; ghidra fcn.00421c53.c (absent); disasm 0x421c53
+    // Original: sub_421c53 at 0x421c53
     // vtable slot +0x0 (GetKind); ecx not read (arg1 per Q1, §7a); plain ret (0x421c59).
     getKind(): any {
       return 0;                             // 0x421c56: xor eax, eax
     }
 
-    // Port of sub_421c60 — PseudoC-result/sub_421c60.c; ghidra fcn.00421c60.c (absent); disasm 0x421c60
+    // Original: sub_421c60 at 0x421c60
     // vtable slot +0x19c; fastcall (this), plain ret (0x421c7c). Returns table[+0xb4].+0x0c.
     /** Tier/class value (table +0x0c, 1..4) of the business type. */
     getBusinessTier(): any {
@@ -702,7 +696,7 @@ export class CBusinessBuilding extends CStaticObject {
       return ro_i32(0x47ddcc + Math.imul(this.businessType, 0x30));
     }
 
-    // Port of sub_421c80 — PseudoC-result/sub_421c80.c; ghidra fcn.00421c80.c (absent); disasm 0x421c80
+    // Original: sub_421c80 at 0x421c80
     // vtable slot +0x174; fastcall (this), plain ret (0x421c9c). Returns table[+0xb4].+0x04.
     /** Price (table +0x04) of the current business type. */
     getBusinessPrice(): any {
@@ -710,7 +704,7 @@ export class CBusinessBuilding extends CStaticObject {
       return ro_i32(0x47ddc4 + Math.imul(this.businessType, 0x30));
     }
 
-    // Port of sub_421ca0 — PseudoC-result/sub_421ca0.c; ghidra fcn.00421ca0.c (absent); disasm 0x421ca0
+    // Original: sub_421ca0 at 0x421ca0
     // vtable slot +0x178; fastcall (this), plain ret (0x421cbc). Returns table[+0xb4].+0x04 (same code as sub_421c80).
     /** Price (table +0x04) of the current business type; used for asset totals. */
     getPropertyValue(): any {
@@ -718,7 +712,7 @@ export class CBusinessBuilding extends CStaticObject {
       return ro_i32(0x47ddc4 + Math.imul(this.businessType, 0x30));
     }
 
-    // Port of sub_421cc0 — PseudoC-result/sub_421cc0.c; ghidra fcn.00421cc0.c (absent); disasm 0x421cc0
+    // Original: sub_421cc0 at 0x421cc0
     // vtable slot +0x18 (GetName); fastcall (this), plain ret. Returns a char* (image VA, §4).
     getTypeName(): any {
       if (this.localRelation !== 5) {          // 0x421cca..0x421cce: cmp dword [eax+0x18], 5; je 0x421ce3
@@ -729,7 +723,7 @@ export class CBusinessBuilding extends CStaticObject {
       return G.data_4a0cc0.getString(0x1e, 0x13);
     }
 
-    // Port of sub_421cf5 — PseudoC-result/sub_421cf5.c (decompiles only case 0x421d17); ghidra fcn.00421cf5.c (absent);
+    // Original: sub_421cf5
     // disasm 0x421cf5..0x421e38. vtable slot +0xbc (command request); thiscall (this, s0 = command id, read as word),
     // ret 4. The jump-table fragments sub_421d17, sub_421d42, sub_421d9b, sub_421dcf (and 0x421d6f, 0x421d87, 0x421df8)
     // are its case bodies and are ported inline here.
@@ -807,7 +801,7 @@ export class CBusinessBuilding extends CStaticObject {
 
     // fragment of sub_421cf5 (jump-table cases 10/11/13), not an entry point
 
-    // Port of sub_421e40 — PseudoC-result/sub_421e40.c (unresolved jump); ghidra fcn.00421e40.c (absent); disasm 0x421e40
+    // Original: sub_421e40 at 0x421e40
     // vtable slot +0x98 (notification); thiscall (this, s0 = event id read as word, s1 = player), ret 8 (0x422035).
     // _abi.json returns "none".
     handleNotification(eventCode: any, sender: any): any {
@@ -941,7 +935,7 @@ export class CBusinessBuilding extends CStaticObject {
       }
     }
 
-    // Port of sub_422056 — PseudoC-result/sub_422056.c; ghidra fcn.00422056.c (absent); disasm 0x422056
+    // Original: sub_422056 at 0x422056
     // vtable slot +0x180; ecx not read (arg1 per Q1, §7a); s0 = business index, ret 4 (0x422066).
     // Returns table[s0].+0x04.
     /** Price (table +0x04) of an arbitrary business type. */
@@ -950,7 +944,7 @@ export class CBusinessBuilding extends CStaticObject {
       return ro_i32(0x47ddc4 + Math.imul(businessType, 0x30));
     }
 
-    // Port of sub_422070 — PseudoC-result/sub_422070.c; ghidra fcn.00422070.c; disasm 0x422070
+    // Original: sub_422070 at 0x422070
     // vtable slot +0x17c. thiscall (this, s0 = new business index), ret 4 (0x422149). Returns table[s0].+0x04.
     /** Converts to a new business type, adjusts HP and notifies; returns its price. */
     setBusinessType(businessType: any): any {
@@ -1001,7 +995,7 @@ export class CBusinessBuilding extends CStaticObject {
       return ro_i32(0x47ddc4 + Math.imul(businessType, 0x30));
     }
 
-    // Port of sub_422158 — PseudoC-result/sub_422158.c; ghidra fcn.00422158.c; disasm 0x422158
+    // Original: sub_422158 at 0x422158
     // vtable slot +0x68. fastcall (this), plain ret. Returns a sprite id chosen from the block's kind (+0x40 vt+0x16c),
     // field_0x18 and table[+0xb4].+0x0c.
     getSpriteId(): any {
@@ -1038,7 +1032,7 @@ export class CBusinessBuilding extends CStaticObject {
       return 0xc14;                                       // 0x422181: jmp 0x4221b0; 0x4221b0: mov eax, 0xc14
     }
 
-    // Port of sub_422224 — PseudoC-result/sub_422224.c; ghidra fcn.00422224.c; disasm 0x422224
+    // Original: sub_422224 at 0x422224
     // vtable slot +0x184. fastcall (this), plain ret. Returns +0xa8 and clears it.
     /** Returns the accumulated income and resets it to 0. */
     collectIncome(): any {
@@ -1047,7 +1041,7 @@ export class CBusinessBuilding extends CStaticObject {
       return edx;                                         // 0x42223e: mov eax, edx
     }
 
-    // Port of sub_422244 — PseudoC-result/sub_422244.c; ghidra fcn.00422244.c; disasm 0x422244
+    // Original: sub_422244 at 0x422244
     // vtable slot +0xa8. thiscall (this, s0 = tile drawer, s1 = x, s2 = y), ret 0xc (0x422273).
     drawSprite(tileDrawer: any, x: any, y: any): any {
       let eax: any = this.isVisible();                    // 0x42224a..0x42224e: ecx = ebx; call [vt+0xdc]
@@ -1062,7 +1056,7 @@ export class CBusinessBuilding extends CStaticObject {
       return eax;                                         // 0x422271..0x422273: eax = last result
     }
 
-    // Port of sub_422276 — PseudoC-result/sub_422276.c; ghidra fcn.00422276.c; disasm 0x422276
+    // Original: sub_422276 at 0x422276
     // vtable slot +0xa4 (Draw). thiscall (this, s0 = tile drawer, s1 = x, s2 = y, s3 = block-sprite arg, s4 = animate flag),
     // ret 0x14 (0x422440). Every exit goes through 0x42243c and returns the eax of the last sub_437780 call.
     draw(tileDrawer: any, x: any, y: any, blockSpriteArg: any, animate: any): any {
@@ -1272,7 +1266,7 @@ export class CBusinessBuilding extends CStaticObject {
       }
     }
 
-    // Port of sub_422af4 — PseudoC-result/sub_422af4.c; ghidra fcn.00422af4.c; disasm 0x422af4
+    // Original: sub_422af4 at 0x422af4
     // vtable slot +0x154. thiscall (this, s0 = business index), ret 4 (0x422bc2). Income of business s0 scaled by
     // +0xbc/100 and the multipliers of vt+0x198, vt+0x1a0 (only when table.+0x10 == 0) and the owner's vt+0xac.
     computeIncomeForType(businessType: any): any {
@@ -1317,7 +1311,7 @@ export class CBusinessBuilding extends CStaticObject {
       return var_24;                                      // 0x422bba: mov eax, [ebp-0x24]
     }
 
-    // Port of sub_422bc5 — PseudoC-result/sub_422bc5.c; ghidra fcn.00422bc5.c; disasm 0x422bc5
+    // Original: sub_422bc5 at 0x422bc5
     // vtable slot +0x18c. fastcall (this), plain ret. Income of the own business (+0xb4) scaled by +0xbc/100,
     // vt+0x198 and (only when table.+0x10 == 0) vt+0x1a0.
     /** Current income scaled by condition and district but without owner multiplier. */
@@ -1351,7 +1345,7 @@ export class CBusinessBuilding extends CStaticObject {
       return var_18;                                      // 0x422c58: mov eax, [ebp-0x18]
     }
 
-    // Port of sub_422c60 — PseudoC-result/sub_422c60.c; ghidra fcn.00422c60.c; disasm 0x422c60
+    // Original: sub_422c60 at 0x422c60
     // vtable slot +0x190. fastcall (this), plain ret. Returns table[+0xb4].+0x10.
     /** Illegal-activity kind of the business type (table +0x10; 0 = legal). */
     getIllegalKind(): any {
@@ -1359,7 +1353,7 @@ export class CBusinessBuilding extends CStaticObject {
       return ro_i32(0x47ddd0 + Math.imul(this.businessType, 0x30));
     }
 
-    // Port of sub_422c80 — PseudoC-result/sub_422c80.c; ghidra fcn.00422c80.c; disasm 0x422c80
+    // Original: sub_422c80 at 0x422c80
     // vtable slot +0x70 (select / deselect). thiscall (this, s0), ret 4 (0x422ceb). _abi.json returns "none".
     setSelected(selected: any): any {
       this.selected = selected | 0;                           // 0x422c8b: mov [esi+0x10], edi
@@ -1401,7 +1395,7 @@ export class CBusinessBuilding extends CStaticObject {
       return; // eax not set: original returns caller's stale eax (0x422ceb; _abi.json returns "none")
     }
 
-    // Port of sub_422d82 — PseudoC-result/sub_422d82.c; ghidra fcn.00422d82.c; disasm 0x422d82
+    // Original: sub_422d82 at 0x422d82
     // vtable slot +0x1b0. fastcall (this), plain ret (0x422ddf). Re-rolls the business type from the block's
     // picker and resets the owner. Returns the eax of the final vt+0x74 call.
     /** Picks a new random business type from the block, resets income and owner. */
@@ -1422,7 +1416,7 @@ export class CBusinessBuilding extends CStaticObject {
       return this.setOwner(0);                    // 0x422dd4..0x422dda: push 0; ecx = ebx; call [vt+0x74]
     }
 
-    // Port of sub_422de0 — PseudoC-result/sub_422de0.c; ghidra fcn.00422de0.c; disasm 0x422de0
+    // Original: sub_422de0 at 0x422de0
     // vtable slot +0xfc. thiscall (this, s0 unused), ret 4 (0x422e06).
     onDestroyed(killer: any): any {
       playGameSound(1, 0);                                   // 0x422de6..0x422dea: push 0; push 1; call sub_408a92 (cleaned at 0x422e01)
@@ -1431,7 +1425,7 @@ export class CBusinessBuilding extends CStaticObject {
       return this.world.replaceBuildingWithEmptyLots(this);
     }
 
-    // Port of sub_422e10 — PseudoC-result/sub_422e10.c; ghidra fcn.00422e10.c; disasm 0x422e10
+    // Original: sub_422e10 at 0x422e10
     // vtable slot +0x1b4. fastcall (this), plain ret. Returns (uint16)trunc(table[+0xb4].+0x18 * *vt+0x1a4()).
     /** Table +0x18 value of the business type times getRiskFactor, as uint16. */
     getRiskLevel(): any {
@@ -1445,20 +1439,20 @@ export class CBusinessBuilding extends CStaticObject {
       return crtFtoUint16(st0);                             // 0x422e40: call sub_469eda (eax = movzx result)
     }
 
-    // Port of sub_422e50 — PseudoC-result/sub_422e50.c; ghidra fcn.00422e50.c; disasm 0x422e50
-    // vtable slot +0x1b8. ecx unread (Q1). Returns 0.
+    // Original: sub_422e50 at 0x422e50
+    // vtable slot +0x1b8. ecx unread. Returns 0.
     /** Stub returning 0; no known callers. */
     unusedQuery1b8(): any {
       return 0;                                           // 0x422e53: xor eax, eax
     }
 
-    // Port of sub_422e57 — PseudoC-result/sub_422e57.c; ghidra fcn.00422e57.c; disasm 0x422e57
-    // vtable slot +0x15c. ecx unread (Q1); one stack slot, unread; ret 4 (0x422e5d). Returns 0.
+    // Original: sub_422e57 at 0x422e57
+    // vtable slot +0x15c. ecx unread; one stack slot, unread; ret 4 (0x422e5d). Returns 0.
     canBeEnteredBy(mobile: any): any {
       return 0;                                           // 0x422e5a: xor eax, eax
     }
 
-    // Port of sub_422e60 — PseudoC-result/sub_422e60.c; ghidra fcn.00422e60.c; disasm 0x422e60
+    // Original: sub_422e60 at 0x422e60
     // vtable slot +0x198. thiscall (this, s0 = float* out), ret 4. Writes the HP-ratio multiplier into *s0 and returns s0
     // (s0 is a ref, _conventions.md §4).
     /** Writes the HP-ratio income multiplier into outFactor and returns it. */
@@ -1502,7 +1496,7 @@ export class CBusinessBuilding extends CStaticObject {
       return outFactor;                                         // 0x422efb: mov eax, esi
     }
 
-    // Port of sub_422f13 — PseudoC-result/sub_422f13.c; ghidra fcn.00422f13.c; disasm 0x422f13
+    // Original: sub_422f13 at 0x422f13
     // vtable slot +0x160. fastcall (this), plain ret. Returns trunc((double)((u32)vt+0x178() / (u32)vt+0xf8()) * 0.5f).
     getRepairCost(): any {
       const eax = this.getPropertyValue();                 // 0x422f19..0x422f1d: ecx = ebx; call [vt+0x178]; 0x422f23: push eax
@@ -1517,7 +1511,7 @@ export class CBusinessBuilding extends CStaticObject {
       return crtFtol(st0);                             // 0x422f45: call sub_469efb
     }
 
-    // Port of sub_422f50 — PseudoC-result/sub_422f50.c; ghidra fcn.00422f50.c; disasm 0x422f50
+    // Original: sub_422f50 at 0x422f50
     // vtable slot +0x1c0. thiscall (this, s0), ret 4 (0x422fad). Base by the block kind (0 → 10, 1 → 5, else 0) plus a
     // bonus from jump table 0x480378 on s0; negative (as int16) → 0.
     /** Attempt count (by district and unit type) at which a capture raises an alarm. */
@@ -1551,7 +1545,7 @@ export class CBusinessBuilding extends CStaticObject {
       return eax;                                         // 0x422fa9..0x422fad
     }
 
-    // Port of sub_422fb4 — PseudoC-result/sub_422fb4.c; ghidra fcn.00422fb4.c; disasm 0x422fb4
+    // Original: sub_422fb4 at 0x422fb4
     // vtable slot +0x164. thiscall (this, s0 = attacking object, s1 = int16 in the low word), ret 8.
     // Returns 1 (not captured / captured by the attacker) or 0.
     attemptCapture(attacker: any, attemptCount: any): any {
@@ -1686,8 +1680,8 @@ export class CBusinessBuilding extends CStaticObject {
       return 0;                                           // 0x4231f3: xor eax, eax
     }
 
-    // Port of sub_4232c1 — PseudoC-result/sub_4232c1.c; ghidra fcn.004232c1.c; disasm 0x4232c1
-    // vtable slot +0x1c4. ecx unread (Q1); thiscall (this, s0 = object), ret 4. Value of s0 by its vt+0x18c kind when
+    // Original: sub_4232c1 at 0x4232c1
+    // vtable slot +0x1c4. ecx unread; thiscall (this, s0 = object), ret 4. Value of s0 by its vt+0x18c kind when
     // its vt+0x0 kind is 5.
     /** Capture-chance weight of a character by its unit type (0 if not a character). */
     getUnitCaptureInfluence(unit: any): any {
@@ -1711,7 +1705,7 @@ export class CBusinessBuilding extends CStaticObject {
       return 0;                                           // 0x423323: xor eax, eax
     }
 
-    // Port of sub_423330 — PseudoC-result/sub_423330.c; ghidra fcn.00423330.c; disasm 0x423330
+    // Original: sub_423330 at 0x423330
     // vtable slot +0x1bc. thiscall (this, s0 = object), ret 4 (0x4234a0). Base value interpolated from the read-only
     // table 0x47fcb0 (8-byte entries {int16 value @+0, int32 threshold @+4}; 0x47fcac = threshold before entry 0) by
     // vt+0x188, then adjusted by sub_4232c1-style values (vt+0x1c4) of the objects in the 9×9 cell square around +0x28:
@@ -1799,20 +1793,20 @@ export class CBusinessBuilding extends CStaticObject {
       return setLo16(eax, var_2a) | 0;                    // 0x423496: mov ax, word [ebp-0x2a] (upper half of eax kept)
     }
 
-    // Port of sub_4234a3 — PseudoC-result/sub_4234a3.c; ghidra fcn.004234a3.c; disasm 0x4234a3
+    // Original: sub_4234a3 at 0x4234a3
     // vtable slot +0xf8. fastcall (this), plain ret (0x4234bf). Returns table[+0xb4].+0x14.
     getMaxHitPoints(): any {
       // 0x4234aa..0x4234b6: eax = [this+0xb4]; imul eax, eax, 0x30; mov eax, dword [eax+0x47ddd4]
       return ro_i32(0x47ddd4 + Math.imul(this.businessType, 0x30));
     }
 
-    // Port of sub_4234c0 — PseudoC-result/sub_4234c0.c; ghidra fcn.004234c0.c (absent); disasm 0x4234c0
-    // vtable slot +0xe8. ecx unread (Q1). Returns 4.
+    // Original: sub_4234c0 at 0x4234c0
+    // vtable slot +0xe8. ecx unread. Returns 4.
     getVisionRadius(): any {
       return 4;                              // 0x4234c3: mov eax, 0x4
     }
 
-    // Port of sub_4234d0 — PseudoC-result/sub_4234d0.c; ghidra fcn.004234d0.c (absent); disasm 0x4234d0
+    // Original: sub_4234d0 at 0x4234d0
     // vtable slot +0xb8. fastcall (this), plain ret.
     getPickHeight(): any {
       if (this.localRelation === 5) {           // 0x4234d7..0x4234de: cmp dword [eax+0x18], 0x5; jne 0x4234e6
@@ -1825,7 +1819,7 @@ export class CBusinessBuilding extends CStaticObject {
       return eax;
     }
 
-    // Port of sub_423500 — PseudoC-result/sub_423500.c; ghidra fcn.00423500.c (absent); disasm 0x423500
+    // Original: sub_423500 at 0x423500
     // vtable slot +0x5c. fastcall (this), plain ret (0x4237ab). PseudoC's "arg2 @ edi" is not an input
     // (_abi.json psc_mismatch; edi is written at 0x4235ec before any read).
     // Locals: var_38 = word [ebp-0x38] (radius from vt+0xe8), var_3c = word [ebp-0x3c] (x),
@@ -1849,7 +1843,7 @@ export class CBusinessBuilding extends CStaticObject {
       const eax_6 = this.getVisionRadius(); // 0x423554..0x423559: call [vt+0xe8]
       const var_38 = lo16s(eax_6);           // 0x42355f: mov word [ebp-0x38], ax
       // 0x423563..0x42357f: push eax (full eax_6); push dword [this+0x28]; push 0x4a0fa4; push dword [this+8];
-      // call sub_447870; add esp, 0x10 (cdecl, 4 slots). 0x4a0fa4 = uint8[31*31] scratch grid (_globals.md).
+      // call sub_447870; add esp, 0x10 (cdecl, 4 slots). 0x4a0fa4 = uint8[31*31] scratch grid.
       this.world.computeVisibilityArea(G.data_4a0fa4, this.cellPos, eax_6);
       // 0x423582..0x42358b: eax = this+0x28; mov cx, word [eax]; movsx ecx, cx. (The upper half of ecx stored to
       // [ebp-0xc] at 0x423588 is never used: only bx of [ebp-0xc]-[ebp-0x38] is kept, 0x42359a.)
@@ -1972,7 +1966,7 @@ export class CBusinessBuilding extends CStaticObject {
       }
       // 0x423799..0x4237a2: push 0x0; push 0x5; call sub_408a92; add esp, 0x8
       playGameSound(5, 0);
-      // UNVERIFIED: sub_408a92 returns "none" (_abi.json); the original returns whatever eax sub_408a92 leaves: the
+      // UNVERIFIED: sub_408a92 returns "none"; the original returns whatever eax sub_408a92 leaves: the
       // nonzero vt+0xdc result that led to 0x423799 when [0x477994] == 0, else sub_41d670's eax (which may be the CApp
       // pointer, 0x41d6f1). Never consumed: sub_423500 is reached only as slot +0x5c of 0x4803cc (no direct call), and
       // the vt+0x5c sites that use eax never hold a CBusinessBuilding: 0x415028 tests a sub_42fe20 command/control
@@ -1981,7 +1975,7 @@ export class CBusinessBuilding extends CStaticObject {
       return; // eax not set: original returns caller's stale eax
     }
 
-    // Port of sub_4237b0 — PseudoC-result/sub_4237b0.c; ghidra fcn.004237b0.c (absent); disasm 0x4237b0
+    // Original: sub_4237b0 at 0x4237b0
     // vtable slot +0x11c. fastcall (this), plain ret (0x4237fc). PseudoC is wrong here (CBusinessBuilding.md);
     // the stack trace below is from the disassembly. Returns 1 iff (u32)(this+0xd0 + sub_416790()) >= (u32)now.
     isUnderAttack(): any {
@@ -2001,7 +1995,7 @@ export class CBusinessBuilding extends CStaticObject {
       return uge(eax_3, ecx_1) ? 1 : 0;
     }
 
-    // Port of sub_423800 — PseudoC-result/sub_423800.c; ghidra fcn.00423800.c (absent); disasm 0x423800
+    // Original: sub_423800 at 0x423800
     // vtable slot +0xec (TakeDamage override). thiscall (this, s0, s1), ret 8 (0x423837).
     adjustHitPoints(delta: any, source: any): any {
       const var_8 = new CPtr();    // [ebp-0x8] stack CPtr (decision X2 / X3)
@@ -2014,7 +2008,7 @@ export class CBusinessBuilding extends CStaticObject {
       return this.lastDamageTime.setValueAndCopyTo(var_4, eax_1.value);
     }
 
-    // Port of sub_423840 — PseudoC-result/sub_423840.c; ghidra fcn.00423840.c (absent); disasm 0x423840
+    // Original: sub_423840 at 0x423840
     // vtable slot +0x1cc. fastcall (this), plain ret (0x423860). PseudoC is wrong here (CBusinessBuilding.md).
     /** True when the business type's illegal kind (table +0x10) is nonzero. */
     isIllegal(): any {
@@ -2023,7 +2017,7 @@ export class CBusinessBuilding extends CStaticObject {
       return uge(ro_u32(0x47ddd0 + Math.imul(this.businessType, 0x30)), 1) ? 1 : 0;
     }
 
-    // Port of sub_423861 — PseudoC-result/sub_423861.c; ghidra fcn.00423861.c (absent); disasm 0x423861
+    // Original: sub_423861 at 0x423861
     // vtable slot +0x1a8. fastcall (this), plain ret (0x42387d). Returns table[+0xb4].+0x28.
     /** Category code (table +0x28: 0 legal, 2 illegal, 3/4/7 special). */
     getBusinessCategory(): any {
@@ -2031,7 +2025,7 @@ export class CBusinessBuilding extends CStaticObject {
       return ro_i32(0x47dde8 + Math.imul(this.businessType, 0x30));
     }
 
-    // Port of sub_423880 — PseudoC-result/sub_423880.c; ghidra fcn.00423880.c (absent); disasm 0x423880
+    // Original: sub_423880 at 0x423880
     // vtable slot +0x108. fastcall (this), plain ret.
     getShotsPerAttack(): any {
       // 0x423887..0x423895: call [vt+0x1a8]; cmp eax, 0x7; je 0x42389d
@@ -2042,7 +2036,7 @@ export class CBusinessBuilding extends CStaticObject {
       return crtFtoUint16(fromDouble(ro_f32(0x47fd90)));
     }
 
-    // Port of sub_4238b0 — PseudoC-result/sub_4238b0.c; ghidra fcn.004238b0.c (absent); disasm 0x4238b0
+    // Original: sub_4238b0 at 0x4238b0
     // vtable slot +0x10c. thiscall (this, s0 unread), ret 4 (0x4238d5).
     getMinDamage(target: any): any {
       // 0x4238b7..0x4238bc: call [vt+0x1a8]
@@ -2054,7 +2048,7 @@ export class CBusinessBuilding extends CStaticObject {
       return eax;
     }
 
-    // Port of sub_4238d8 — PseudoC-result/sub_4238d8.c; ghidra fcn.004238d8.c (absent); disasm 0x4238d8
+    // Original: sub_4238d8 at 0x4238d8
     // vtable slot +0x110. thiscall (this, s0 unread), ret 4 (0x4238fd).
     getMaxDamage(target: any): any {
       // 0x4238df..0x4238e4: call [vt+0x1a8]
@@ -2066,7 +2060,7 @@ export class CBusinessBuilding extends CStaticObject {
       return eax;
     }
 
-    // Port of sub_423900 — PseudoC-result/sub_423900.c; ghidra fcn.00423900.c (absent); disasm 0x423900
+    // Original: sub_423900 at 0x423900
     // vtable slot +0x114. thiscall (this, s0 unread), ret 4 (0x423925).
     getHitChance(distance: any): any {
       // 0x423907..0x42390c: call [vt+0x1a8]
@@ -2079,7 +2073,7 @@ export class CBusinessBuilding extends CStaticObject {
       return eax;
     }
 
-    // Port of sub_423930 — PseudoC-result/sub_423930.c; ghidra fcn.00423930.c; disasm 0x423930
+    // Original: sub_423930 at 0x423930
     // vtable slot +0x170 (also called directly by the ctor at 0x420cdf). thiscall (this, s0 = src), ret 4.
     /** Copies up to 100 chars of name into the business name buffer. */
     setBusinessName(name: any): any {
@@ -2088,25 +2082,25 @@ export class CBusinessBuilding extends CStaticObject {
       return strncpy(this.businessName, name, 0x64);
     }
 
-    // Port of sub_423960 — PseudoC-result/sub_423960.c; ghidra fcn.00423960.c (absent); disasm 0x423960
+    // Original: sub_423960 at 0x423960
     // vtable slot +0x1c. fastcall (this), plain ret (0x423970). Returns &this->+0x44 (char[100]).
     getDisplayName(): any {
       return this.businessName;                // 0x423967..0x42396a: eax = this; add eax, 0x44
     }
 
-    // Port of sub_423980 — PseudoC-result/sub_423980.c; ghidra fcn.00423980.c (absent); disasm 0x423980
-    // vtable slot +0x64. ecx unread (Q1). Returns 1.
+    // Original: sub_423980 at 0x423980
+    // vtable slot +0x64. ecx unread. Returns 1.
     getFootprintSize(): any {
       return 1;                              // 0x423983: mov eax, 0x1
     }
 
-    // Port of sub_423990 — PseudoC-result/sub_423990.c; ghidra fcn.00423990.c (absent); disasm 0x423990
-    // vtable slot +0x7c. ecx unread (Q1), s0 unread, ret 4 (0x423999). Returns 1.
+    // Original: sub_423990 at 0x423990
+    // vtable slot +0x7c. ecx unread, s0 unread, ret 4 (0x423999). Returns 1.
     isDistantFromCell(cellPos: any): any {
       return 1;                              // 0x423993: mov eax, 0x1
     }
 
-    // Port of sub_4239a0 — PseudoC-result/sub_4239a0.c; ghidra fcn.004239a0.c (absent); disasm 0x4239a0
+    // Original: sub_4239a0 at 0x4239a0
     // vtable slot +0x9c: Set(+0xc4). thiscall (this, s0), ret 4 (0x4239b6).
     setCurrentCommand(command: any): any {
       // 0x4239a7..0x4239ad: eax = [ebp+8]; ecx = this; mov dword [ecx+0xc4], eax (ptr)
@@ -2114,32 +2108,32 @@ export class CBusinessBuilding extends CStaticObject {
       return command;                           // eax = [ebp+8] at ret
     }
 
-    // Port of sub_4239c0 — PseudoC-result/sub_4239c0.c; ghidra fcn.004239c0.c (absent); disasm 0x4239c0
+    // Original: sub_4239c0 at 0x4239c0
     // vtable slot +0xa0: Get(+0xc4). fastcall (this), plain ret (0x4239d3).
     getCurrentCommand(): any {
       return this.currentCommand;                // 0x4239c7..0x4239ca: mov eax, dword [eax+0xc4]
     }
 
-    // Port of sub_4239e0 — PseudoC-result/sub_4239e0.c; ghidra fcn.004239e0.c (absent); disasm 0x4239e0
+    // Original: sub_4239e0 at 0x4239e0
     // vtable slot +0xd4. fastcall (this), plain ret (0x4239f5). Forwards to this->vt[0x11c].
     shouldFlashOnMinimap(): any {
       // 0x4239e7..0x4239ec: ecx = this; eax = [ecx]; call [eax+0x11c]; eax = its result at ret
       return this.isUnderAttack();
     }
 
-    // Port of sub_423a00 — PseudoC-result/sub_423a00.c; ghidra fcn.00423a00.c (absent); disasm 0x423a00
-    // vtable slot +0x158. ecx unread (Q1). Returns 4.
+    // Original: sub_423a00 at 0x423a00
+    // vtable slot +0x158. ecx unread. Returns 4.
     getStructureKind(): any {
       return 4;                              // 0x423a03: mov eax, 0x4
     }
 
-    // Port of sub_423a10 — PseudoC-result/sub_423a10.c; ghidra fcn.00423a10.c (absent); disasm 0x423a10
-    // vtable slot +0x168. ecx unread (Q1). Returns 0.
+    // Original: sub_423a10 at 0x423a10
+    // vtable slot +0x168. ecx unread. Returns 0.
     isSeeThrough(): any {
       return 0;                              // 0x423a13: xor eax, eax
     }
 
-    // Port of sub_423a20 — PseudoC-result/sub_423a20.c; ghidra fcn.00423a20.c (absent); disasm 0x423a20
+    // Original: sub_423a20 at 0x423a20
     // vtable slot +0x188. fastcall (this), plain ret (0x423a38). Forwards to this->vt[0x154](this->+0xb4).
     /** Income of the current business type including all bonuses. */
     computeIncome(): any {
@@ -2147,28 +2141,28 @@ export class CBusinessBuilding extends CStaticObject {
       return this.computeIncomeForType(this.businessType);
     }
 
-    // Port of sub_423a40 — PseudoC-result/sub_423a40.c; ghidra fcn.00423a40.c (absent); disasm 0x423a40
+    // Original: sub_423a40 at 0x423a40
     // vtable slot +0x194: Get(+0xb4). fastcall (this), plain ret (0x423a53).
     /** Returns the business type index (+0xb4). */
     getBusinessType(): any {
       return this.businessType;                // 0x423a47..0x423a4a: mov eax, dword [eax+0xb4]
     }
 
-    // Port of sub_423a60 — PseudoC-result/sub_423a60.c; ghidra fcn.00423a60.c (absent); disasm 0x423a60
+    // Original: sub_423a60 at 0x423a60
     // vtable slot +0x1ac: Get(+0xcc). fastcall (this), plain ret (0x423a73).
     /** Returns the cached collector-active flag (+0xcc) taken from the block. */
     getCollectorStatus(): any {
       return this.collectorActive;                // 0x423a67..0x423a6a: mov eax, dword [eax+0xcc]
     }
 
-    // Port of sub_423a80 — PseudoC-result/sub_423a80.c; ghidra fcn.00423a80.c (absent); disasm 0x423a80
+    // Original: sub_423a80 at 0x423a80
     // vtable slot +0x1c8: Get(+0xa8). fastcall (this), plain ret.
     /** Returns the accumulated, not yet collected income (+0xa8). */
     getAccumulatedIncome(): any {
       return this.accumulatedIncome;                // 0x423a87..0x423a8a: mov eax, dword [eax+0xa8]
     }
 
-    // Port of sub_420c90 — PseudoC-result/sub_420c90.c; ghidra fcn.00420c90.c; disasm 0x420c90
+    // Original: sub_420c90 at 0x420c90
     // ctor: thiscall (this, world, packedPos, owner, businessIdx), ret 0x10 (0x420d7b). Returns this.
     /** Constructor (CBusinessBuilding). */
     initBusinessBuilding(world: any, packedPos: any, owner: any, businessIdx: any): any {
@@ -2324,22 +2318,22 @@ function bizTimerEvent1_42101f(esi: any) {
   return 1;                             // 0x4211e7: jmp 0x421011; mov eax, 1
 }
 
-// Port of sub_421d17 — PseudoC-result/sub_421d17.c; disasm 0x421d17
+// Original: sub_421d17 at 0x421d17
 // Not a function: _abi.json "fragment_of": ["sub_421cf5"]; entry 0 of the jump table at 0x4802bc
 // (dispatch 0x421d10 `jmp dword [4*ebx + 0x4802bc]`). Its code is ported inline in sub_421cf5 above.
 export const sub_421d17 = unported('sub_421d17'); // fragment of sub_421cf5 (jump-table case 0), not an entry point
 
-// Port of sub_421d42 — PseudoC-result/sub_421d42.c; disasm 0x421d42
+// Original: sub_421d42 at 0x421d42
 // Not a function: _abi.json "fragment_of": ["sub_421cf5"]; entry 1 of the jump table at 0x4802bc.
 // Its code is ported inline in sub_421cf5 above.
 export const sub_421d42 = unported('sub_421d42'); // fragment of sub_421cf5 (jump-table case 1), not an entry point
 
-// Port of sub_421d9b — PseudoC-result/sub_421d9b.c; disasm 0x421d9b
+// Original: sub_421d9b at 0x421d9b
 // Not a function: _abi.json "fragment_of": ["sub_421cf5"]; entry 8 of the jump table at 0x4802bc.
 // Its code is ported inline in sub_421cf5 above.
 export const sub_421d9b = unported('sub_421d9b'); // fragment of sub_421cf5 (jump-table case 8), not an entry point
 
-// Port of sub_421dcf — PseudoC-result/sub_421dcf.c; disasm 0x421dcf
+// Original: sub_421dcf at 0x421dcf
 // Not a function: _abi.json "fragment_of": ["sub_421cf5"]; entries 10, 11, 13 of the jump table at 0x4802bc.
 // Its code is ported inline in sub_421cf5 above.
 export const sub_421dcf = unported('sub_421dcf');

@@ -1,9 +1,8 @@
-// CCadillac — vtable 0x48563c, base CCharacter (0x485320), size 0x10c (docs/specs/structs/Mobiles.md §1, §6).
-// Batch B_42edf0. Strict port of: sub_42edf0 (ctor), sub_42ee30, sub_42ee90, sub_42ef07, sub_42f003, sub_42f0e0
+// CCadillac — vtable 0x48563c, base CCharacter (0x485320), size 0x10c.
+// Strict port of: sub_42edf0 (ctor), sub_42ee30, sub_42ee90, sub_42ef07, sub_42f003, sub_42f0e0
 // (with its jump-table fragment sub_42f10a ported inline), sub_42f10a (fragment, throwing stub), sub_42f138,
 // sub_42f1b0, sub_42f1d3, sub_42f220, sub_42f270, sub_42f370, sub_42f3c2, sub_42f475, sub_42f494, sub_42f4e0,
 // sub_42f540, sub_42fd30.
-// Faithful port; see docs/specs/structs/_conventions.md.
 //
 // Layout used (_layouts.json "CCadillac" + bases): field_0xfc = Array(4) of passenger pointers (own field,
 // Mobiles.md §6); inherited field_0x8 world, field_0x14 owner player, field_0x28 host, field_0x2c packed x | y<<16
@@ -17,7 +16,6 @@
 //            42f10a]
 //   0x485300 (sub_42f494, index = (int16)vt[0x158](), 4) = [42f4cf 42f4cf 42f4cf 42f4cf]
 //   0x485310 (sub_42f540, index = field_0xbc - 1, 4) = [42f625 42f5f5 42f5c4 42f595]
-// ABI: docs/specs/structs/_abi.json (_conventions.md §7a); vtable-slot targets take ecx first (Q1) even if unread.
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_i8, ro_u32 } from "../runtime/image.js";
@@ -29,7 +27,7 @@ import { clearGameHudButton, setGameHudButton } from "./free_433b20.js";
 
 // vtable 0x48563c
 export class CCadillac extends CCharacter {
-    // Port of sub_42ee30 — PseudoC-result/sub_42ee30.c; ghidra fcn.0042ee30.c; disasm 0x42ee30..0x42ee86
+    // Original: sub_42ee30 at 0x42ee30..0x42ee86
     // vtable slot +0x1f8 (can board); thiscall (this, s0 = candidate passenger), ret 4. Returns 1 if the candidate has
     // the same owner (vt+0x78), is not unit type 5 (vt+0x18c), and a passenger slot is free; else 0.
     /** 1 if candidate has same owner, is not a car, and a seat is free. */
@@ -52,7 +50,7 @@ export class CCadillac extends CCharacter {
       return 0;                               // 0x42ee81: xor eax, eax; ret 4
     }
 
-    // Port of sub_42ee90 — PseudoC-result/sub_42ee90.c; ghidra fcn.0042ee90.c; disasm 0x42ee90..0x42ef04
+    // Original: sub_42ee90 at 0x42ee90..0x42ef04
     // vtable slot +0x1fc (board); thiscall (this, s0 = passenger), ret 4. Returns 1 if the passenger was taken in.
     /** Detaches passenger from its host and seats it in the car. */
     boardPassenger(passenger: any): any {
@@ -76,9 +74,9 @@ export class CCadillac extends CCharacter {
       return 0;                               // 0x42eefc: xor eax, eax; ret 4
     }
 
-    // Port of sub_42ef07 — PseudoC-result/sub_42ef07.c; ghidra fcn.0042ef07.c; disasm 0x42ef07..0x42f001
+    // Original: sub_42ef07 at 0x42ef07..0x42f001
     // vtable slot +0x10 (command panel + portrait); thiscall (this, s0 = panel object, s1 unread), ret 8.
-    // sub_437760 / sub_4383b0 do not read ecx (_abi.json); the original loads ecx = s0 before each call.
+    // sub_437760 / sub_4383b0 do not read ecx; the original loads ecx = s0 before each call.
     // Returns sub_437780's eax.
     drawInfoPanel(surface: any, shiftHeld: any): any {
       // 0x42ef11..0x42ef1c: ecx = [esi+8]; call sub_43c184; cmp eax, [esi+0x14]; jne 0x42ef7d
@@ -116,7 +114,7 @@ export class CCadillac extends CCharacter {
       return surface.drawSprite(lo16s(eax), 0x113, 0x1e8, -1);   // 0x42efd2..0x42efd5: ret 8 (eax = its result)
     }
 
-    // Port of sub_42f003 — PseudoC-result/sub_42f003.c; ghidra fcn.0042f003.c; disasm 0x42f003..0x42f0db
+    // Original: sub_42f003 at 0x42f003..0x42f0db
     // vtable slot +0xb0 (command panel, no portrait); thiscall (this, s0 = panel object, s1 unread), ret 8.
     // _abi.json returns "none". sub_437760 / sub_4383b0 do not read ecx; the original loads ecx = s0 before each call.
     drawGroupPanel(surface: any, shiftHeld: any): any {
@@ -150,7 +148,7 @@ export class CCadillac extends CCharacter {
       return;                                 // eax not set: original returns caller's stale eax (0x42f0af..0x42f0b2: ret 8)
     }
 
-    // Port of sub_42f0e0 — PseudoC-result/sub_42f0e0.c (decompiles only the fragment sub_42f10a); ghidra
+    // Original: sub_42f0e0
     // fcn.0042f0e0.c; disasm 0x42f0e0..0x42f135. vtable slot +0xbc (command request); thiscall (this, s0 = command id,
     // read as word), ret 4. The jump-table fragment sub_42f10a is its case body and is ported inline here.
     // `push edi` (0x42f0ec, 0x42f11a) pushes edi whose low word is [ebp+8] (0x42f0e8: mov di, word [ebp+8]) and whose
@@ -185,7 +183,7 @@ export class CCadillac extends CCharacter {
 
     // fragment of sub_42f0e0 (jump-table case 9), not an entry point
 
-    // Port of sub_42f138 — PseudoC-result/sub_42f138.c; ghidra fcn.0042f138.c; disasm 0x42f138..0x42f1ac
+    // Original: sub_42f138 at 0x42f138..0x42f1ac
     // vtable slot +0xc0 (command at cell); thiscall (this, s0 = command id, s1 = packed cell x | y<<16), ret 8.
     // Returns vt[0x1c0]'s result, or sub_43b297's result when a CCommand_Id23 was queued.
     issueCommandAtCell(commandId: any, cellPos: any): any {
@@ -208,7 +206,7 @@ export class CCadillac extends CCharacter {
       return this.world.issueCommand(esi_o); // 0x42f1a6..0x42f1ac: ret 8 (eax = its result)
     }
 
-    // Port of sub_42f1b0 — PseudoC-result/sub_42f1b0.c; ghidra fcn.0042f1b0.c; disasm 0x42f1b0..0x42f1d2
+    // Original: sub_42f1b0 at 0x42f1b0..0x42f1d2
     // vtable slot +0x204 (passenger count); fastcall (this), plain ret. Returns the number of non-null passengers.
     /** Returns the number of occupied passenger seats (0..4). */
     getPassengerCount(): any {
@@ -224,7 +222,7 @@ export class CCadillac extends CCharacter {
       return eax;                             // 0x42f1d0..0x42f1d2: ret (eax upper half is 0 from 0x42f1b6)
     }
 
-    // Port of sub_42f1d3 — PseudoC-result/sub_42f1d3.c; ghidra fcn.0042f1d3.c; disasm 0x42f1d3..0x42f21c
+    // Original: sub_42f1d3 at 0x42f1d3..0x42f21c
     // vtable slot +0x1c0 (command allowed); thiscall (this, s0 = command id, read as word), ret 4. Returns 1 when the
     // car belongs to the local player, is alive (vt+0x54) and the command is 0, or 9 with passengers aboard.
     canExecuteCommand(commandId: any): any {
@@ -248,7 +246,7 @@ export class CCadillac extends CCharacter {
       return 1;                               // 0x42f20e: mov eax, 1; ret 4
     }
 
-    // Port of sub_42f220 — PseudoC-result/sub_42f220.c; ghidra fcn.0042f220.c; disasm 0x42f220..0x42f269
+    // Original: sub_42f220 at 0x42f220..0x42f269
     // vtable slot +0x1c4 (command enabled); thiscall (this, s0 = command id, read as word), ret 4. Byte-identical in
     // logic to sub_42f1d3 (separate code at its own addresses).
     hasCommandButton(commandId: any): any {
@@ -272,7 +270,7 @@ export class CCadillac extends CCharacter {
       return 1;                               // 0x42f25b: mov eax, 1; ret 4
     }
 
-    // Port of sub_42f270 — PseudoC-result/sub_42f270.c; ghidra fcn.0042f270.c; disasm 0x42f270..0x42f367
+    // Original: sub_42f270 at 0x42f270..0x42f367
     // vtable slot +0xfc (destroyed / killed by s0); thiscall (this, s0 = attacker object or 0), ret 4.
     // Returns vt[0x200]'s eax.
     onDestroyed(killer: any): any {
@@ -335,7 +333,7 @@ export class CCadillac extends CCharacter {
       return this.unloadPassengers();          // 0x42f361..0x42f367: ret 4
     }
 
-    // Port of sub_42f370 — PseudoC-result/sub_42f370.c; ghidra fcn.0042f370.c; disasm 0x42f370..0x42f3bf
+    // Original: sub_42f370 at 0x42f370..0x42f3bf
     // vtable slot +0x1f4 (damage passengers); thiscall (this, s0 = amount, read as word), ret 4. _abi.json returns
     // "none". Calls each passenger's vt+0xec with (-amount, 0).
     /** Applies damage (vtec with -amount) to every passenger aboard. */
@@ -364,7 +362,7 @@ export class CCadillac extends CCharacter {
       return;                                 // eax not set: original returns caller's stale eax (0x42f3b9..0x42f3bf: ret 4)
     }
 
-    // Port of sub_42f3c2 — PseudoC-result/sub_42f3c2.c; ghidra fcn.0042f3c2.c; disasm 0x42f3c2..0x42f474
+    // Original: sub_42f3c2 at 0x42f3c2..0x42f474
     // vtable slot +0x200 (unload passengers); fastcall (this), plain ret. _abi.json returns "none".
     // Every live passenger gets the car's host as host (vt+0x130), is attached to that host (vt+0x80), gets the
     // host's position (vt+0x134), and its slot is cleared.
@@ -398,7 +396,7 @@ export class CCadillac extends CCharacter {
       return;                                 // eax not set: original returns caller's stale eax (0x42f46e..0x42f474: ret)
     }
 
-    // Port of sub_42f475 — PseudoC-result/sub_42f475.c; ghidra fcn.0042f475.c; disasm 0x42f475..0x42f491
+    // Original: sub_42f475 at 0x42f475..0x42f491
     // vtable slot +0x98 (notification); thiscall (this, s0 = event id read as word, s1 unread), ret 8.
     // _abi.json returns "none". On event 9 it unloads the passengers (vt+0x200).
     handleNotification(eventCode: any, sender: any): any {
@@ -408,7 +406,7 @@ export class CCadillac extends CCharacter {
       return;                                 // eax not set: original returns caller's stale eax (0x42f48e..0x42f491: ret 8)
     }
 
-    // Port of sub_42f494 — PseudoC-result/sub_42f494.c; ghidra fcn.0042f494.c; disasm 0x42f494..0x42f4d9
+    // Original: sub_42f494 at 0x42f494..0x42f4d9
     // vtable slot +0x150 (tick); thiscall (this, s0, s1 both unread), ret 8. Decrements the countdown field_0x34 by 3
     // (clamped at 0), then returns vt[0x158]'s eax; if its low word is 0..3 the frame field_0x38 is reset first.
     advanceAnimation(tileSet: any, force: any): any {
@@ -436,7 +434,7 @@ export class CCadillac extends CCharacter {
       }
     }
 
-    // Port of sub_42f4e0 — PseudoC-result/sub_42f4e0.c; ghidra fcn.0042f4e0.c; disasm 0x42f4e0..0x42f53d
+    // Original: sub_42f4e0 at 0x42f4e0..0x42f53d
     // vtable slot +0x11c; fastcall (this), plain ret. Returns 1 if any live passenger's vt+0x11c is non-zero,
     // otherwise the CCharacter implementation sub_42e454(this).
     isUnderAttack(): any {
@@ -457,9 +455,9 @@ export class CCadillac extends CCharacter {
       return super.isUnderAttack();                 // 0x42f4f3..0x42f4f8: ret (eax = its result)
     }
 
-    // Port of sub_42f540 — PseudoC-result/sub_42f540.c; ghidra fcn.0042f540.c; disasm 0x42f540..0x42f6dd
+    // Original: sub_42f540 at 0x42f540..0x42f6dd
     // vtable slot +0x154 (draw offset); thiscall (this, s0 = int32* dx out, s1 = int32* dy out, s2 = flag), ret 0xc.
-    // s0 / s1 are refs (§4). Returns the eax left by the taken path (see each return).
+    // s0 / s1 are refs. Returns the eax left by the taken path (see each return).
     getDrawOffset(outDx: any, outDy: any, flag: any): any {
       // 0x42f54e..0x42f55f: movsx ecx, word [esi+0x34]; imul eax, ecx, 0x14; push eax; call sub_408b92; mov ecx, eax;
       // pop eax; cdq; idiv ecx
@@ -573,14 +571,14 @@ export class CCadillac extends CCharacter {
       return outDy;                             // 0x42f69e..0x42f6a4: ret 0xc (eax = s1 pointer)
     }
 
-    // Port of sub_42fd30 — PseudoC-result/sub_42fd30.c; ghidra fcn.0042fd30.c; disasm 0x42fd30..0x42fd42
+    // Original: sub_42fd30 at 0x42fd30..0x42fd42
     // vtable slot +0x18 (GetName); Q1: takes ecx (arg1, unread). Returns the string-table entry (0x23, 0).
     getTypeName(): any {
       // 0x42fd33..0x42fd3c: push 0; push 0x23; ecx = 0x4a0cc0; call sub_467000 (ret 8)
       return G.data_4a0cc0.getString(0x23, 0);   // 0x42fd41..0x42fd42: ret (eax = its result)
     }
 
-    // Port of sub_42edf0 — PseudoC-result/sub_42edf0.c; ghidra fcn.0042edf0.c; disasm 0x42edf0..0x42ee2c
+    // Original: sub_42edf0 at 0x42edf0..0x42ee2c
     // CCadillac ctor; thiscall (this, s0 = world, s1 = host, s2 = player), ret 0xc. Returns this.
     /** Constructor (CCadillac). */
     initCadillac(world: any, host: any, player: any): any {
@@ -595,7 +593,7 @@ export class CCadillac extends CCharacter {
     }
 }
 
-// Port of sub_42f10a — PseudoC-result/sub_42f10a.c; disasm 0x42f10a
+// Original: sub_42f10a at 0x42f10a
 // Not a function: _abi.json "fragment_of": ["sub_42f0e0"]; entry 9 of the jump table at 0x4852d8
 // (dispatch 0x42f103 `jmp dword [4*ebx + 0x4852d8]`). Its code is ported inline in sub_42f0e0 above.
 export const sub_42f10a = unported('sub_42f10a');

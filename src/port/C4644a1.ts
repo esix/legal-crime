@@ -15,12 +15,11 @@
 // Strings (Capone.EXE): 0x49169e "SCENARIONAME", 0x4916ab "", 0x4916ac "STORYTEXT", 0x4916b6 "OBJECTIVETEXT",
 //   0x4916c4 "Scenarion map list loading failed!", 0x4916e7 "Panic", 0x4916ed "Pics\ScenDisp.bmp",
 //   0x4916ff "Pics\ScenDiBu.bmp", 0x491711 "Couldn't load surface".
-// DirectDraw COM objects are host objects called through `obj.vtable[off](obj, ...)` (§5, §12d). IDirectDrawSurface
+// DirectDraw COM objects are host objects called through `obj.vtable[off](obj, ...)`. IDirectDrawSurface
 // slots: 0x8 Release, 0x1c BltFast, 0x44 GetDC, 0x68 ReleaseDC, 0x6c Restore, 0x7c SetPalette; IDirectDrawPalette
 // 0x8 Release, 0x10 GetEntries.
-// Win32 imports are host shims named after the import (§8): IAT 0x401f50 CreatePalette, 0x401f54
+// Win32 imports are host shims named after the import: IAT 0x401f50 CreatePalette, 0x401f54
 // GetNearestPaletteIndex, 0x401f5c DeleteObject, 0x401f14 Sleep (same IAT slots as C408ea0.js).
-// Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_i32, ro_u32 } from "../runtime/image.js";
@@ -43,7 +42,7 @@ export class C4644a1 {
     constructor() { initLayout(this, new.target); }
 
 
-    // Port of sub_41f180 — PseudoC-result/sub_41f180.c; ghidra fcn.0041f180.c; disasm 0x41f180
+    // Original: sub_41f180 at 0x41f180
     // Getter of +0x10 (selected scenario index). __thiscall: ecx = this (spilled @0x41f184), plain `ret` (0x41f190).
     // The `push eax` @0x41f183 only reserves the local [ebp-0x4].
     /** Returns the selected scenario index (+0x10). */
@@ -51,7 +50,7 @@ export class C4644a1 {
       return this.selectedScenario;                            // 0x41f187..0x41f18a: eax = [ebp-0x4]; mov eax, [eax+0x10]
     }
 
-    // Port of sub_4644a1 — PseudoC-result/sub_4644a1.c; ghidra fcn.004644a1.c; disasm 0x4644a1
+    // Original: sub_4644a1 at 0x4644a1
     // ctor. __thiscall: ecx = this (spilled [ebp-0x1028] @0x4644b1), plain `ret` (0x464816). Returns this.
     // PseudoC renders `result = sub_46ca33(0x1028)`; sub_46ca33 is the stack probe (eax = frame size) and `this`
     // stays in ecx (UIObjectsSmall.md §2).
@@ -63,7 +62,7 @@ export class C4644a1 {
       this.mapList.initMapList();                    // 0x4644b7..0x4644c0: ecx = this+0x14; call sub_448336 (CMapList ctor)
       this.scrollBar.initTextWidget2();                    // 0x4644c5..0x4644ce: ecx = this+0x28; call sub_406996 (CTextWidget2 ctor)
       if (G.data_49169c === 0) {                          // 0x4644d3..0x4644db: cmp word [0x49169c], 0x0; jne 0x464743
-        // [ebp-0x1024] char[0x1000] stack buffer (0x1024 - 0x24); raw byte buffer (§12b/§12c).
+        // [ebp-0x1024] char[0x1000] stack buffer (0x1024 - 0x24); raw byte buffer.
         // UNVERIFIED: stack-uninitialised in the original; every use below first writes byte 0 and lets the callee fill it.
         const buf = new Uint8Array(0x1000);
         // 0x4644e1: [ebp-0x18] = 0x4e3a74 (= &G.data_4e3a2c[0].field_0x48); kept here as the record index ebx / 0x4c.
@@ -78,7 +77,7 @@ export class C4644a1 {
           if (buf[0] !== 0) {                             // 0x464516..0x46451d: cmp byte [ebp-0x1024], 0x0; jne 0x464817
             // 0x464817..0x464823: push buf; call sub_469274 (strlen); add esp, 4; inc eax
             // 0x464827..0x464828: push eax; call sub_46a378 (operator new)
-            const eax_16 = new Uint8Array((strlen(buf) + 1) | 0);  // operator new(strlen+1) @0x464828: raw buffer (§12c)
+            const eax_16 = new Uint8Array((strlen(buf) + 1) | 0);  // operator new(strlen+1) @0x464828: raw buffer
             rec.field_0x0 = eax_16;                       // 0x46482d..0x464830: ecx = [ebp-0x18]; mov [ecx-0x48], eax
             strcpy(eax_16, buf);                      // 0x464833..0x46483b: push buf; push eax; call sub_469210 (strcpy)
             // 0x464840..0x464843: add esp, 0xc; jmp 0x46452d
@@ -89,7 +88,7 @@ export class C4644a1 {
           let esi: any = 0;
           do {
             // 0x46452f..0x464534: push 0x100; call sub_46a378 (operator new)
-            const eax_3 = new Uint8Array(0x100);          // operator new(0x100) @0x464534: raw buffer (§12c)
+            const eax_3 = new Uint8Array(0x100);          // operator new(0x100) @0x464534: raw buffer
             rec.field_0x4[esi >> 2] = eax_3;              // 0x464539..0x46453d: mov [ebx+esi+0x4e3a30], eax
             eax_3[0] = 0;                                 // 0x464543..0x464545: xor ecx, ecx; mov byte [eax], cl
             esi = (esi + 4) | 0;                          // 0x464547: add esi, 0x4
@@ -126,7 +125,7 @@ export class C4644a1 {
           esi = 0;                                        // 0x4645f3: xor esi, esi (byte offset into rec.field_0x3c)
           do {
             // 0x4645f5..0x4645fa: push 0x100; call sub_46a378 (operator new)
-            const eax_5 = new Uint8Array(0x100);          // operator new(0x100) @0x4645fa: raw buffer (§12c)
+            const eax_5 = new Uint8Array(0x100);          // operator new(0x100) @0x4645fa: raw buffer
             rec.field_0x3c[esi >> 2] = eax_5;             // 0x4645ff..0x464603: mov [ebx+esi+0x4e3a68], eax
             eax_5[0] = 0;                                 // 0x464609..0x46460b: xor ecx, ecx; mov byte [eax], cl
             esi = (esi + 4) | 0;                          // 0x46460d: add esi, 0x4
@@ -167,7 +166,7 @@ export class C4644a1 {
           readEpisodeMapName(ro_u32(var_14), buf, 0x1000);
           // 0x4646f5..0x464704: push buf; call sub_469274 (strlen); add esp, 4; inc eax
           // 0x464705..0x464706: push eax; call sub_46a378 (operator new)
-          const eax_10 = new Uint8Array((strlen(buf) + 1) | 0);  // operator new(strlen+1) @0x464706: raw buffer (§12c)
+          const eax_10 = new Uint8Array((strlen(buf) + 1) | 0);  // operator new(strlen+1) @0x464706: raw buffer
           rec.field_0x48 = eax_10;                        // 0x46470b..0x46470e: ecx = [ebp-0x18]; mov [ecx], eax
           strcpy(eax_10, buf);                        // 0x464710..0x464718: push buf; push eax; call sub_469210 (strcpy)
           // 0x46471d..0x464722: add dword [ebp-0x18], 0x4c (next record; implicit in rec = table[ebx / 0x4c])
@@ -201,7 +200,7 @@ export class C4644a1 {
       return this;                                    // 0x46480a: mov eax, [ebp-0x1028]
     }
 
-    // Port of sub_464848 — PseudoC-result/sub_464848.c; ghidra fcn.00464848.c; disasm 0x464848
+    // Original: sub_464848 at 0x464848
     // Cleanup. __thiscall: ecx = this (mov ebx, ecx @0x46484d), plain `ret` (0x4648c4).
     // Clears the APP focus pointer (sub_4072c0(APP, 0)), releases both surfaces and the palette (detaching it from the
     // primary surface first), then destroys the embedded scroll bar and map list.
@@ -233,7 +232,7 @@ export class C4644a1 {
       return; // eax not set: original returns caller's stale eax (sub_448350 is `returns: none` in _abi.json)
     }
 
-    // Port of sub_4648c5 — PseudoC-result/sub_4648c5.c; ghidra fcn.004648c5.c; disasm 0x4648c5
+    // Original: sub_4648c5 at 0x4648c5
     // Init. __thiscall: ecx = this (mov ebx, ecx @0x4648c9), one stack slot s0 (ret 4 @0x4648f8/0x464915), never read.
     // Fills the map list from Maps\*.map, hands the buttons surface to the scroll bar and loads the surfaces.
     // Returns 1 on success, 0 on failure.
@@ -252,7 +251,7 @@ export class C4644a1 {
       return ult(eax, 1) ? 0 : 1;
     }
 
-    // Port of sub_464918 — PseudoC-result/sub_464918.c; ghidra fcn.00464918.c; disasm 0x464918
+    // Original: sub_464918 at 0x464918
     // __thiscall: ecx = this (spilled [ebp-0x8] @0x464920), one stack slot s0 = selector (ret 4).
     // Walks the map list from the first item until sub_426910(item) != 0. Returns "Panic" (0x4916e7) when no such
     // item exists, else sub_426930(item) when s0 != 0, or sub_426950(item) (the item's name buffer) when s0 == 0.
@@ -280,7 +279,7 @@ export class C4644a1 {
       return ebx.getMapName();                             // 0x464987..0x464989: ecx = ebx; call sub_426950
     }
 
-    // Port of sub_464996 — PseudoC-result/sub_464996.c; ghidra fcn.00464996.c; disasm 0x464996
+    // Original: sub_464996 at 0x464996
     // Load surfaces. __thiscall: ecx = this (mov ebx, ecx @0x46499e), plain `ret` (0x464a0d/0x464ab3/0x464ada).
     // If a palette is held (+0x8), sets it on the primary surface and reads its entries into a LOGPALETTE to
     // build/delete a GDI palette (GetNearestPaletteIndex result unused). Then loads Pics\ScenDisp.bmp into +0x0 and
@@ -297,7 +296,7 @@ export class C4644a1 {
       if (eax !== 0) {                                    // 0x4649cf..0x4649d1: test eax, eax; je 0x464a59
         var_c.setPalette(eax);                   // 0x4649d7..0x4649e0: push eax; push [ebp-0xc]; call [[ecx]+0x7c] (SetPalette)
         // 0x4649e3..0x4649f0: push 0x408; call sub_46a378 (operator new); add esp, 4; mov esi, eax
-        // Heap LOGPALETTE (§12d): W32_LOGPALETTE (palVersion +0x0, palNumEntries +0x2, PALETTEENTRY[256] +0x4).
+        // Heap LOGPALETTE: W32_LOGPALETTE (palVersion +0x0, palNumEntries +0x2, PALETTEENTRY[256] +0x4).
         // The 4 bytes 0x404..0x407 of the 0x408-byte block have no SDK field and are never accessed here.
         const esi = zeroInit(crtOperatorNew(0x408), 'W32_LOGPALETTE');
         if (esi === 0) {                                  // 0x4649f2..0x4649f4: test esi, esi; jne 0x464a0e
@@ -318,7 +317,7 @@ export class C4644a1 {
         // 0x464a56: add esp, 0x4 (pops the sub_46af0c argument)
       }
       // 0x464a59..0x464a6a: push 0; push 0; push 0x4916ed ("Pics\ScenDisp.bmp"); push [ebp-0x4]; call sub_407830; add esp, 0x10.
-      // The caller pushes 4 slots (sub_407830 reads only the first two); all pushed values are passed (§7a, _abi.json).
+      // The caller pushes 4 slots (sub_407830 reads only the first two); all pushed values are passed.
       let eax_6: any = ddLoadBitmap(var_4, 0x4916ed, 0, 0);
       this.backgroundSurface = eax_6;                              // 0x464a6d: mov [ebx], eax
       if (eax_6 !== 0) {                                  // 0x464a6f..0x464a71: test eax, eax; je 0x464ab4
@@ -341,7 +340,7 @@ export class C4644a1 {
       return 0;                                           // 0x464ad3: xor eax, eax
     }
 
-    // Port of sub_464ae0 — PseudoC-result/sub_464ae0.c; ghidra fcn.00464ae0.c; disasm 0x464ae0
+    // Original: sub_464ae0 at 0x464ae0
     // Draw. __thiscall: ecx = this (spilled [ebp-0x28] @0x464ae9), plain `ret` (0x464e34).
     // Sets the scroll bar's range from the map count (max = count - 13 when count > 13, clamping the value), runs the
     // scroll bar's auto-repeat, blits ScenDisp.bmp, the static button strip and the hovered button from ScenDiBu.bmp,
@@ -368,7 +367,7 @@ export class C4644a1 {
       }
       this.scrollBar.autoRepeatPressedButton();                      // 0x464b58..0x464b5e: ecx = this+0x28; call sub_407228
       // [ebp-0x24] RECT: +0x0 left [ebp-0x24], +0x4 top [ebp-0x20], +0x8 right [ebp-0x1c], +0xc bottom [ebp-0x18]
-      const var_24 = zeroInit({}, 'W32_RECT');            // stack-local SDK struct (§12d)
+      const var_24 = zeroInit({}, 'W32_RECT');            // stack-local SDK struct
       let eax: any = 0;                                        // 0x464b63: xor eax, eax
       var_24.field_0x0 = 0;                               // 0x464b65: mov [ebp-0x24], eax
       var_24.field_0x4 = 0;                               // 0x464b68: mov [ebp-0x20], eax
@@ -500,7 +499,7 @@ export class C4644a1 {
       return var_14.releaseDC(var_10.get());   // 0x464e2e: eax = ReleaseDC result
     }
 
-    // Port of sub_464e46 — PseudoC-result/sub_464e46.c; ghidra fcn.00464e46.c; disasm 0x464e46
+    // Original: sub_464e46 at 0x464e46
     // Click. __thiscall: ecx = this (spilled [ebp-0x24] @0x464e4f), two stack slots s0 = x, s1 = y (each read as a word,
     // zero-extended with movzx where compared; compares against the int32 tables are signed; ret 8).
     // Up area (0x491478 rect): increments +0x10 while it is < 0x14 and below sub_43dd90(config). Down area (0x491488
@@ -556,7 +555,7 @@ export class C4644a1 {
             !(dx > ro_i32(ebx))) {
           G.data_477994.playSound(0, 0);                // 0x464f32..0x464f3c: push 0x0; push 0x0; ecx = [0x477994]; call sub_41d670
           // [ebp-0x20] RECT: +0x0 left [ebp-0x20], +0x4 top [ebp-0x1c], +0x8 right [ebp-0x18], +0xc bottom [ebp-0x14]
-          const var_20 = zeroInit({}, 'W32_RECT');        // stack-local SDK struct (§12d)
+          const var_20 = zeroInit({}, 'W32_RECT');        // stack-local SDK struct
           var_20.field_0x0 = 0;                           // 0x464f41: mov dword [ebp-0x20], 0x0
           const esi = (ebx - 0x491464) >>> 4;             // 0x464f48..0x464f50: esi = ebx - 0x491464; shr esi, 0x4
           // 0x464f53..0x464f5b: ecx = esi; imul ecx, ecx, 0x54; add ecx, 0x2a; mov [ebp-0x1c], ecx
@@ -585,7 +584,7 @@ export class C4644a1 {
       }
     }
 
-    // Port of sub_465018 — PseudoC-result/sub_465018.c; ghidra fcn.00465018.c; disasm 0x465018
+    // Original: sub_465018 at 0x465018
     // Mouse button release forwarded to the scroll bar. __thiscall: ecx = this (spilled [ebp-0x4] @0x46501c), two
     // stack slots s0 = x, s1 = y (words, zero-extended); ret 8. Returns sub_406c00's result.
     // The `push eax` @0x46501b only reserves the local [ebp-0x4].
@@ -596,7 +595,7 @@ export class C4644a1 {
       return this.scrollBar.dragThumb(lo16u(x), lo16u(y), 1);
     }
 
-    // Port of sub_465040 — PseudoC-result/sub_465040.c; ghidra fcn.00465040.c; disasm 0x465040
+    // Original: sub_465040 at 0x465040
     // Mouse move. __thiscall: ecx = this (spilled [ebp-0x10] @0x465049), two stack slots s0 = x, s1 = y (words,
     // zero-extended; compares against the int32 button table are signed); ret 8.
     // Forwards the move to the scroll bar, finds the hovered button (last match of the 2 entries at 0x491458, -1 none),
@@ -633,7 +632,7 @@ export class C4644a1 {
       return var_c;                                       // 0x4650af: eax = [ebp-0xc]
     }
 
-    // Port of sub_4650e0 — PseudoC-result/sub_4650e0.c; ghidra fcn.004650e0.c; disasm 0x4650e0
+    // Original: sub_4650e0 at 0x4650e0
     // Restore surfaces. __thiscall: ecx = this (mov ebx, ecx @0x4650e5), plain `ret` (0x465129).
     // Detaches the palette from the primary surface, restores +0x0 and +0x4 (IDirectDrawSurface::Restore) and reloads
     // the bitmaps (sub_464996, result unused) when both restores succeeded. Returns the first non-zero Restore result, or 0.

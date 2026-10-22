@@ -8,13 +8,13 @@
 // field_0x14 max frame count, field_0x18/0x1c/0x20/0x24 clip left/top/right/bottom, field_0x28 colour key (u8).
 //
 // Representations used in this file:
-//  - The two pointer arrays (`operator new(count*4)` @0x437a11 / @0x437aa1) are raw buffers of pointers (§12c);
+//  - The two pointer arrays (`operator new(count*4)` @0x437a11 / @0x437aa1) are raw buffers of pointers;
 //    as in CScheduler.js / CWorld_part1.js they are JS Arrays of `count` slots filled with 0 (NULL, X2). Byte
 //    offsets used by the original loops (`[base + ebx]`, ebx += 4) are kept as `ebx >> 2` element indices.
 //  - Stack text buffers: [ebp-0x530]/[ebp-0x520] line buffer (0x400 bytes) and [ebp-0x130]/[ebp-0x120] file
 //    name buffer (0x100 bytes) are Int8Array (§11 Strings). `lea [ebp-0x12b]` / `lea [ebp-0x11b]` (name + 5,
-//    right after "Pics\") is `name.subarray(5)` (§12b).
-//  - Image-section string literals are passed as their VA (§4).
+//    right after "Pics\") is `name.subarray(5)`.
+//  - Image-section string literals are passed as their VA.
 //  - IDirectDrawSurface methods (§12d, DirectX 5 SDK slot order): +0x8 Release, +0x1c BltFast, +0x44 GetDC,
 //    +0x68 ReleaseDC, +0x6c Restore, +0x74 SetColorKey.
 // <imports>
@@ -34,7 +34,7 @@ export class C437693 {
     constructor() { initLayout(this, new.target); }
 
 
-    // Port of sub_414ca0 — PseudoC-result/sub_414ca0.c; ghidra fcn.00414ca0.c; disasm 0x414ca0
+    // Original: sub_414ca0 at 0x414ca0
     // ABI: ecx = this; plain `ret`; returns eax (the idiv quotient left in eax). Advances the global frame.
     /** Advances the global animation frame modulo the max frame count; returns the wrap quotient. */
     advanceGlobalFrame(): any {
@@ -48,7 +48,7 @@ export class C437693 {
       return eax;                         // 0x414caf: ret
     }
 
-    // Port of sub_414d10 — PseudoC-result/sub_414d10.c; ghidra fcn.00414d10.c; disasm 0x414d10
+    // Original: sub_414d10 at 0x414d10
     // ABI: ecx = this; s0..s3 = clip left/top/right/bottom; ret 0x10. Returns eax = s3 (last value loaded).
     /** Sets the sprite clipping rectangle (left, top, right, bottom). */
     setClipRect(left: any, top: any, right: any, bottom: any): any {
@@ -59,7 +59,7 @@ export class C437693 {
       return bottom;                          // 0x414d2e: ret 0x10 (eax = [ebp+0x14])
     }
 
-    // Port of sub_414e30 — PseudoC-result/sub_414e30.c; ghidra fcn.00414e30.c; disasm 0x414e30
+    // Original: sub_414e30 at 0x414e30
     // ABI: ecx = this; s0 = colour key index (byte read); ret 0x4; returns al-only.
     /** Sets the colour-key palette index byte used for transparency. */
     setColorKey(colorKey: any): any {
@@ -68,7 +68,7 @@ export class C437693 {
       return al;                          // 0x414e43: ret 0x4 (al = s0 low byte; upper eax bits are stale)
     }
 
-    // Port of sub_437693 — PseudoC-result/sub_437693.c; ghidra fcn.00437693.c; disasm 0x437693
+    // Original: sub_437693 at 0x437693
     // CTileSet ctor. ABI: ecx = this; plain `ret`; returns this (0x4376bf: mov eax, edx).
     /** Constructor: zeroes the tile set, frame max 1, colour key 0xf2; returns this. */
     initTileSet(): any {
@@ -87,7 +87,7 @@ export class C437693 {
       return this;                         // 0x4376bf: mov eax, edx
     }
 
-    // Port of sub_4376c3 — PseudoC-result/sub_4376c3.c; ghidra fcn.004376c3.c; disasm 0x4376c3
+    // Original: sub_4376c3 at 0x4376c3
     // CTileSet cleanup. ABI: ecx = this; plain `ret`; eax is whatever the last load / operator delete left
     // (no caller reads it: _abi.json "0 used" at 0x409ad6 and 0x414605). X7: operator delete is a no-op shim and
     // the freed pointers stay in the object.
@@ -137,7 +137,7 @@ export class C437693 {
       return eax;                         // 0x437705: ret
     }
 
-    // Port of sub_437780 — PseudoC-result/sub_437780.c; ghidra fcn.00437780.c; disasm 0x437780
+    // Original: sub_437780 at 0x437780
     // Draw sprite. ABI: ecx = this; s0 = tile index, s1 = x (centre), s2 = y (bottom), s3 = frame (-1 → global
     // frame field_0x10); ret 0x10. Clips against field_0x18..field_0x24 and BltFasts onto the surface returned by
     // sub_41ab62(APP). The CTile getters leave ecx unchanged, so every getter call without a reload of ecx
@@ -233,7 +233,7 @@ export class C437693 {
       return eax;                         // 0x4378dd..0x4378e3: ret 0x10
     }
 
-    // Port of sub_437910 — PseudoC-result/sub_437910.c; ghidra fcn.00437910.c; disasm 0x437910
+    // Original: sub_437910 at 0x437910
     // Frame count of a tile. ABI: ecx = this; s0 = tile index; ret 0x4; returns sub_437342's eax.
     /** Returns a tile's frame count, logging and using tile 0 if the index is out of range. */
     getTileFrameCount(tileIndex: any): any {
@@ -248,7 +248,7 @@ export class C437693 {
       return this.tiles[ebx].getFrameCount();
     }
 
-    // Port of sub_437950 — PseudoC-result/sub_437950.c; ghidra fcn.00437950.c; disasm 0x437950
+    // Original: sub_437950 at 0x437950
     // Load the tile file. ABI: ecx = this; s0 = file name (char*); ret 0x4. Returns 0 on success or an error code
     // (1..0xf). Error messages go to lc.err through sub_437280(text, lineNo).
     /** Loads the tile definition file and its images; returns 0 on success or an error code. */
@@ -289,7 +289,7 @@ export class C437693 {
         return 3;                         // 0x437b83: mov eax, 0x3
       }
       // 0x437a0b..0x437a11: mov eax, [ecx]; shl eax, 0x2; push eax; call 0x46a378 (operator new)
-      // operator new(n) @0x437a11: raw buffer (§12c) of field_0x4 surface pointers; zero-filled (X2).
+      // operator new(n) @0x437a11: raw buffer of field_0x4 surface pointers; zero-filled (X2).
       // UNVERIFIED: an image count whose `count << 2` overflows is not modelled (new Array of the count is used).
       const var_28 = new Array(edi.imageCount).fill(0); // 0x437a1b: mov [ebp-0x28], eax
       if (!var_28) {                      // 0x437a19..0x437a1e: test eax, eax; je 0x437b91
@@ -391,7 +391,7 @@ export class C437693 {
         return 0xa;                       // 0x437d3b: mov eax, 0xa
       }
       // 0x437a9b..0x437aa9: mov eax, [ecx]; shl eax, 0x2; push eax; call 0x46a378 (operator new); mov [edi+0x8], eax
-      // operator new(n) @0x437aa1: raw buffer (§12c) of field_0xc CTile pointers; zero-filled (X2).
+      // operator new(n) @0x437aa1: raw buffer of field_0xc CTile pointers; zero-filled (X2).
       // UNVERIFIED: a tile count whose `count << 2` overflows is not modelled (new Array of the count is used).
       edi.tiles = new Array(edi.tileCount).fill(0);
       if (!edi.tiles) {               // 0x437aac..0x437aae: test eax, eax; je 0x437d49
@@ -472,7 +472,7 @@ export class C437693 {
       return 0;                           // 0x437afd: xor eax, eax
     }
 
-    // Port of sub_438085 — PseudoC-result/sub_438085.c; ghidra fcn.00438085.c; disasm 0x438085
+    // Original: sub_438085 at 0x438085
     // Reload the image bitmaps into the existing surfaces. ABI: ecx = this; s0 = tile file name (char*); ret 0x4.
     // Returns 0 on success or an error code (1, 2, 5..8). The first line (image count) is read but not parsed.
     /** Re-reads the tile file's image list and redraws each bitmap into its existing surface. */

@@ -1,8 +1,7 @@
-// CRefItem_491440 — vtable 0x491440, size 0x24, base CRefItem (docs/specs/structs/Network.md "CRefItem_491440").
+// CRefItem_491440 — vtable 0x491440, size 0x24, base CRefItem.
 // Record appended by sub_464213 (operator new(0x24) at 0x464221 + ctor sub_464160).
-// Fields (_layouts.json "CRefItem_491440"): field_0x8 = int32, field_0xc = char[0x10] (Int8Array),
+// Fields: field_0x8 = int32, field_0xc = char[0x10] (Int8Array),
 // field_0x1c = int16, field_0x20 = GetTickCount at construction. +0x1e..+0x1f are not accessed.
-// Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete, memset, strcpy } from "./crt.js";
@@ -11,7 +10,7 @@ import { readTickCount } from "./free_407e51.js";
 
 // vtable 0x491440
 export class CRefItem_491440 extends CRefItem {
-    // Port of sub_464370 — PseudoC-result/sub_464370.c; ghidra: no fcn.00464370.c; disasm 0x464370
+    // Original: sub_464370 at 0x464370
     // Deleting dtor (vtable 0x491440 slot +0). __thiscall (ecx = this), 1 stack slot (ret 0x4): s0 = flags.
     destroy(flags: any): any {
             setClass(this, CRefItem_491440);         // 0x46437a: mov dword [ebx], 0x491440
@@ -22,7 +21,7 @@ export class CRefItem_491440 extends CRefItem {
         return this;                         // 0x464396: mov eax, ebx; 0x46439a: ret 0x4
     }
 
-    // Port of sub_464160 — PseudoC-result/sub_464160.c; ghidra fcn.00464160.c; disasm 0x464160
+    // Original: sub_464160 at 0x464160
     // Ctor. __thiscall (ecx = this), 3 stack slots (ret 0xc): s0 → +0x8, s1 = source string (char*) copied into
     // +0xc, s2 = dword whose low word → word +0x1c. Returns this.
     /** Constructor (CRefItem_491440). */

@@ -11,7 +11,7 @@ import { crtOperatorDelete, memmove } from "./crt.js";
 
 // vtable 0x48d6b0
 export class CRefItem_48d6b0 extends CRefItem {
-    // Port of sub_442110 — PseudoC-result/sub_442110.c; ghidra (absent); disasm 0x442110
+    // Original: sub_442110 at 0x442110
     // Deleting dtor (vtable 0x48d6b0 slot +0). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flags.
     destroy(flags: any): any {
         setClass(this, CRefItem_48d6b0);                         // 0x44211a: mov dword [ebx], 0x48d6b0
@@ -22,7 +22,7 @@ export class CRefItem_48d6b0 extends CRefItem {
       return this;                                       // 0x442136: mov eax, ebx; 0x44213a: ret 0x4
     }
 
-    // Port of sub_43e580 — PseudoC-result/sub_43e580.c; ghidra fcn.0043e580.c; disasm 0x43e580
+    // Original: sub_43e580 at 0x43e580
     // Ctor. __thiscall (ecx = this), no stack slots (plain ret).
     /** Constructor (CRefItem_48d6b0). */
     initRefItem48d6b0(): any {
@@ -32,7 +32,7 @@ export class CRefItem_48d6b0 extends CRefItem {
       return this;                                       // 0x43e59c: mov eax, ebx; 0x43e5a0: ret
     }
 
-    // Port of sub_43e5a1 — PseudoC-result/sub_43e5a1.c; ghidra fcn.0043e5a1.c; disasm 0x43e5a1
+    // Original: sub_43e5a1 at 0x43e5a1
     // __thiscall (ecx = this), 2 stack slots (ret 8): s0 = char* host (dotted digits or a host name), s1 = port.
     // Fills family/addr/port. Returns 0 if gethostbyname fails, else 1.
     /** Fills the socket address from a dotted IP or host name and port; 0 if lookup fails. */
@@ -53,7 +53,7 @@ export class CRefItem_48d6b0 extends CRefItem {
         // 0x43e600..0x43e613: movsx ecx, word [edi+0xa] (h_length); push ecx; mov ecx, [edi+0xc]; push dword [ecx]
         // (h_addr_list[0]); lea ecx, [esi+0xc]; push ecx; call sub_469380 (memmove); add esp, 0xc; jmp 0x43e5e8
         // Destination is &this->field_0xc (a scalar int32 field) and source a host byte buffer: deserialized by the
-        // sub_469380 struct<->bytes rule (_conventions.md §12b). UNVERIFIED: the hostent shape comes from the WSOCK32
+        // sub_469380 struct<->bytes rule. UNVERIFIED: the hostent shape comes from the WSOCK32
         // host stub (same form as sub_440c90 @0x440dd3).
         memmove(fieldPtr(this, 0xc), edi.field_0xc[0], i16(edi.field_0xa));
       } else {

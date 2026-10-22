@@ -5,10 +5,9 @@
 // Read-only image data (_globals.json "mutable": false): 0x47698c button table, 5 entries × 8 bytes
 // {+0 int32 top y, +4 int32 bottom y} (0x47698c..0x4769b3; the +4 dword of entry 0 is 0x476990), 0x4769b4 int32
 // button left x (0x101), 0x4769b8 int32 button right x (0x21c).
-// DirectDraw COM objects are host objects called through `obj.vtable[off](obj, ...)` (§5), as in free_402000.js.
-// Win32 imports are host shims named after the import (§8): IAT 0x401f50 CreatePalette, 0x401f54
+// DirectDraw COM objects are host objects called through `obj.vtable[off](obj, ...)`, as in free_402000.js.
+// Win32 imports are host shims named after the import: IAT 0x401f50 CreatePalette, 0x401f54
 // GetNearestPaletteIndex, 0x401f5c DeleteObject, 0x401f14 Sleep (crt-library.md import table).
-// Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_i32 } from "../runtime/image.js";
@@ -30,7 +29,7 @@ export class C408ea0 {
     constructor() { initLayout(this, new.target); }
 
 
-    // Port of sub_408ea0 — PseudoC-result/sub_408ea0.c; ghidra fcn.00408ea0.c; disasm 0x408ea0
+    // Original: sub_408ea0 at 0x408ea0
     // ctor. __thiscall/fastcall: ecx = this (@0x408ea6), plain `ret` (0x408ed9). The `push eax` @0x408ea3 only
     // reserves the local [ebp-0x4]; eax is not a param. Returns this.
     /** Clears surfaces, hover and animation slots and records the current tick. */
@@ -54,7 +53,7 @@ export class C408ea0 {
       return this;                                         // 0x408ed2: mov eax, ebx
     }
 
-    // Port of sub_408ef5 — PseudoC-result/sub_408ef5.c; ghidra fcn.00408ef5.c; disasm 0x408ef5
+    // Original: sub_408ef5 at 0x408ef5
     // Cleanup. __thiscall: ecx = this (@0x408efa), plain `ret` (0x408f58). Releases both surfaces (+0x0 is cleared
     // only when its Release returns 0) and the palette (detaching it from the primary surface first).
     /** Releases the main menu and button surfaces and the palette. */
@@ -85,7 +84,7 @@ export class C408ea0 {
       return eax;                                         // 0x408f55..0x408f58: eax = last Release result, or sub_407800 result
     }
 
-    // Port of sub_408f60 — PseudoC-result/sub_408f60.c; ghidra fcn.00408f60.c; disasm 0x408f60
+    // Original: sub_408f60 at 0x408f60
     // __thiscall: ecx = this (spilled @0x408f64), one stack slot s0 (ret 4 @0x408f83), never read.
     // The `push eax` @0x408f63 only reserves the local [ebp-0x4]; eax is not a param.
     /** Loads the main menu bitmaps; returns 1 on success, 0 on failure. */
@@ -96,7 +95,7 @@ export class C408ea0 {
       return ult(eax, 1) ? 0 : 1;
     }
 
-    // Port of sub_408f86 — PseudoC-result/sub_408f86.c; ghidra fcn.00408f86.c; disasm 0x408f86
+    // Original: sub_408f86 at 0x408f86
     // Load surfaces. __thiscall: ecx = this (@0x408f8e), plain `ret` (0x408ffd/0x4090a3/0x4090ca).
     // If a palette is held (+0x8), sets it on the primary surface and reads its entries into a LOGPALETTE to
     // build/delete a GDI palette (GetNearestPaletteIndex result unused). Then loads Pics\MainMenu.bmp into +0x0 and
@@ -113,7 +112,7 @@ export class C408ea0 {
       if (eax !== 0) {                                    // 0x408fbf..0x408fc1: test eax, eax; je 0x409049
         var_c.setPalette(eax);                   // 0x408fc7..0x408fd0: push eax; push [ebp-0xc]; call [[ecx]+0x7c] (SetPalette)
         // 0x408fd3..0x408fe0: push 0x408; call sub_46a378 (operator new); add esp, 4; mov esi, eax
-        // Heap LOGPALETTE (§12d): W32_LOGPALETTE (palVersion +0x0, palNumEntries +0x2, PALETTEENTRY[256] +0x4).
+        // Heap LOGPALETTE: W32_LOGPALETTE (palVersion +0x0, palNumEntries +0x2, PALETTEENTRY[256] +0x4).
         // The 4 bytes 0x404..0x407 of the 0x408-byte block have no SDK field and are never accessed here.
         const esi = zeroInit(crtOperatorNew(0x408), 'W32_LOGPALETTE');
         if (esi === 0) {                                  // 0x408fe2..0x408fe4: test esi, esi; jne 0x408ffe
@@ -135,7 +134,7 @@ export class C408ea0 {
       }
       // 0x409049..0x40905a: push 0; push 0; push 0x476a8c ("Pics\MainMenu.bmp", _globals.md); push [ebp-0x4];
       //                     call sub_407830; add esp, 0x10.
-      // The caller pushes 4 slots (sub_407830 reads only the first two); all pushed values are passed (§7a, _abi.json).
+      // The caller pushes 4 slots (sub_407830 reads only the first two); all pushed values are passed.
       let eax_6: any = ddLoadBitmap(var_4, 0x476a8c, 0, 0);
       this.backgroundSurface = eax_6;                              // 0x40905d: mov [ebx], eax
       if (eax_6 !== 0) {                                  // 0x40905f..0x409061: test eax, eax; je 0x4090a4
@@ -159,7 +158,7 @@ export class C408ea0 {
       return 0;                                           // 0x4090c3: xor eax, eax
     }
 
-    // Port of sub_4090d0 — PseudoC-result/sub_4090d0.c; ghidra fcn.004090d0.c; disasm 0x4090d0
+    // Original: sub_4090d0 at 0x4090d0
     // Draw. __thiscall: ecx = this (@0x4090d9), plain `ret` (0x409292).
     // Blits MainMenu.bmp, then the hovered button (if +0xc >= 0) from MainMeBu.bmp. Every 200 ms advances the five
     // animation slots (+0x14 frame, +0x28 id; a free slot draws a random id 0..25 not already in use). Finally takes
@@ -170,7 +169,7 @@ export class C408ea0 {
       // 0x4090db..0x4090e6: ecx = [0x477994]; call sub_41ab62; mov [ebp-0x20], eax (back-buffer surface)
       const var_20 = G.data_477994.getBackBuffer();
       // [ebp-0x30] RECT: +0x0 left [ebp-0x30], +0x4 top [ebp-0x2c], +0x8 right [ebp-0x28], +0xc bottom [ebp-0x24]
-      const var_30 = zeroInit({}, 'W32_RECT');            // stack-local SDK struct (§12d)
+      const var_30 = zeroInit({}, 'W32_RECT');            // stack-local SDK struct
       var_30.field_0x0 = 0;                               // 0x4090e9..0x4090eb: xor ecx, ecx; mov [ebp-0x30], ecx
       var_30.field_0x4 = 0;                               // 0x4090ee: mov [ebp-0x2c], ecx
       var_30.field_0x8 = 0x320;                           // 0x4090f1: mov dword [ebp-0x28], 0x320
@@ -271,7 +270,7 @@ export class C408ea0 {
       return var_20.releaseDC(var_1c.get());   // 0x40928c: eax = ReleaseDC result
     }
 
-    // Port of sub_4092a4 — PseudoC-result/sub_4092a4.c; ghidra fcn.004092a4.c; disasm 0x4092a4
+    // Original: sub_4092a4 at 0x4092a4
     // Click. __thiscall: ecx = this (spilled [ebp-0x14] @0x4092ad), two stack slots s0 = x, s1 = y (each read as a
     // word and zero-extended with movzx; compares against the int32 table are signed jle/jge; ret 8 @0x409363/0x40937d).
     // On a button: blits the pressed button, plays sound 0, sleeps 250 ms and returns button index + 1. Else 0.
@@ -295,7 +294,7 @@ export class C408ea0 {
           eax = dx;                                       // 0x4092ec: movzx eax, dx
           if (eax < ro_i32(ebx)) {                        // 0x4092ef..0x4092f1: cmp eax, [ebx]; jge 0x409366 (signed)
             // [ebp-0x10] RECT: +0x0 left [ebp-0x10], +0x4 top [ebp-0xc], +0x8 right [ebp-0x8], +0xc bottom [ebp-0x4]
-            const var_10 = zeroInit({}, 'W32_RECT');      // stack-local SDK struct (§12d)
+            const var_10 = zeroInit({}, 'W32_RECT');      // stack-local SDK struct
             var_10.field_0x0 = 0;                         // 0x4092f3..0x4092f5: xor ecx, ecx; mov [ebp-0x10], ecx
             const esi = (ebx - 0x476990) >>> 3;           // 0x4092f8..0x409300: esi = ebx - 0x476990; shr esi, 0x3
             // 0x409303..0x40930e: edx = esi; imul edx, edx, 0x2a; add edx, 0xd2; mov [ebp-0xc], edx
@@ -315,7 +314,7 @@ export class C408ea0 {
       return 0;                                           // 0x409375: xor eax, eax
     }
 
-    // Port of sub_409380 — PseudoC-result/sub_409380.c; ghidra fcn.00409380.c; disasm 0x409380
+    // Original: sub_409380 at 0x409380
     // Hover. __thiscall: ecx = this (spilled [ebp-0x4] @0x409387), two stack slots s0 = x, s1 = y (each read as a
     // word and zero-extended with movzx; signed compares against the int32 table; ret 8 @0x4093f4).
     // The `push eax` @0x409383 only reserves [ebp-0x4]. Sets +0xc to the last matching button index (no early exit),
@@ -349,7 +348,7 @@ export class C408ea0 {
       return this;                                       // 0x4093ee..0x4093f4: eax = this
     }
 
-    // Port of sub_4093f7 — PseudoC-result/sub_4093f7.c; ghidra fcn.004093f7.c; disasm 0x4093f7
+    // Original: sub_4093f7 at 0x4093f7
     // Restore surfaces. __thiscall: ecx = this (@0x4093fc), plain `ret` (0x409427). No NULL checks on the surfaces.
     /** Restores both DirectDraw surfaces and reloads the bitmaps when both succeed. */
     restoreSurfaces(): any {

@@ -1,7 +1,6 @@
 // CControl_Id02Ex — vtable 0x47613c, base CControl_Id02 0x4760d0, size 0x80 (create player, extended)
 // (ControlsCommands.md §2.5). Own fields: +0x78 int32 flag, +0x7c int16, +0x7e int16.
 // Read/Write/type-id slots are inherited from CControl_Id02 (sub_4042f5 / sub_4042c6 / sub_404091).
-// Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { localRef } from "../runtime/mem.js";
 import { CAIPlayer, CCharacter, CControl_Id02, CHotelHQ, CLocalPlayer, CNetMsg_491400, CPlayer, setClass } from "./classes.ts";
@@ -10,7 +9,7 @@ import { isNetPlayerStatusNegative } from "./free_407e51.js";
 
 // vtable 0x47613c
 export class CControl_Id02Ex extends CControl_Id02 {
-    // Port of sub_4043d0 — PseudoC-result/sub_4043d0.c; ghidra fcn.004043d0.c (absent); disasm 0x4043d0
+    // Original: sub_4043d0 at 0x4043d0
     // vtable slot +0x2c (Execute); thiscall (this, event), ret 4 (0x40457d). s0 is never read.
     // [ebp-0xc] = &this->field_0x8 (0x4043df..0x4043e2) and [ebp-4] = &this->field_0x8 (0x4044b4..0x4044b7):
     // the world pointer is re-read through them at every use.
@@ -111,7 +110,7 @@ export class CControl_Id02Ex extends CControl_Id02 {
       return 1;                               // 0x404572..0x40457d: mov eax, 1; ret 4
     }
 
-    // Port of sub_404c60 — PseudoC-result/sub_404c60.c; ghidra fcn.00404c60.c (absent); disasm 0x404c60
+    // Original: sub_404c60 at 0x404c60
     // vtable slot +0x6c; fastcall (ecx = this), plain `ret` (0x404c71). Returns ax only (word [this+0x7e]);
     // the upper 16 bits of eax are the upper half of `this` (0x404c67: eax = this).
     /** Returns the episode-file player id (+0x7e) assigned to the created player. */
@@ -119,7 +118,7 @@ export class CControl_Id02Ex extends CControl_Id02 {
       return this.episodeFileId;                 // 0x404c6a: mov ax, word [eax+0x7e]
     }
 
-    // Port of sub_404390 — PseudoC-result/sub_404390.c; ghidra fcn.00404390.c; disasm 0x404390
+    // Original: sub_404390 at 0x404390
     // ctor: thiscall (this, id, kind, name, a5, a6, a7), ret 0x18 (0x4043c6).
     /** Constructor (CControl_Id02Ex). */
     initControlId02Ex(id: any, kind: any, name: any, a5: any, a6: any, a7: any): any {

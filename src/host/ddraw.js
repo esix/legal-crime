@@ -198,7 +198,7 @@ function Surface_GetAttachedSurface(surf, caps, lplpAttached) {
 }
 
 // 0x44 GetDC — §4.4: (surf, localRef); all sites test == 0. Create an HDC bound to the surface with the default DC
-// state (§5.5); ref.set(hdc); return 0. A second GetDC while one is outstanding → DDERR_DCALREADYCREATED (not reached).
+// state; ref.set(hdc); return 0. A second GetDC while one is outstanding → DDERR_DCALREADYCREATED (not reached).
 function Surface_GetDC(surf, lphDC) {
     if (surf.dcOut !== 0) return DDERR_DCALREADYCREATED;
     const hdc = createSurfaceDC(surf);
@@ -319,7 +319,7 @@ const VT_IDirectDrawSurface = buildVtable('IDirectDrawSurface', SURFACE_SLOTS, {
 });
 
 // ======================================================================================================
-// Frame presentation (§4.6, §3.5): canvas backing store = surface size (800 x 600), 565 → RGBA by bit replication.
+// Frame presentation: canvas backing store = surface size (800 x 600), 565 → RGBA by bit replication.
 // ======================================================================================================
 let frame = null;      // ImageData reused across frames
 let frame32 = null;    // Uint32Array view of frame.data
@@ -334,7 +334,7 @@ function presentPrimary(surf) {
         frame = H.ctx2d.createImageData(surf.w, surf.h);
         frame32 = new Uint32Array(frame.data.buffer, frame.data.byteOffset, surf.w * surf.h);
     }
-    const px = surf.px, n = surf.w * surf.h;   // pitch == w*2 (§4.2), so pixels are contiguous
+    const px = surf.px, n = surf.w * surf.h;   // pitch == w*2, so pixels are contiguous
     for (let i = 0; i < n; i++) frame32[i] = RGBA_FROM_PIXEL[px[i]];
     H.ctx2d.putImageData(frame, 0, 0);
 }
@@ -453,7 +453,7 @@ function DD_SetCooperativeLevel(dd, hwnd, flags) {
 // 0x54 SetDisplayMode — §4.1: (dd, 0x320, 0x258, 0x10) @0x41a1f2 = 800 x 600 x 16 bpp → 0.
 function DD_SetDisplayMode(dd, w, h, bpp) {
     if (w !== 0x320 || h !== 0x258 || bpp !== 0x10) {
-        return DDERR_INVALIDMODE;          // UNVERIFIED: no other mode is ever requested (§4.1)
+        return DDERR_INVALIDMODE;          // UNVERIFIED: no other mode is ever requested
     }
     dd.modeW = w;
     dd.modeH = h;

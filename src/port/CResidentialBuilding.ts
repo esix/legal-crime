@@ -1,5 +1,4 @@
 // CResidentialBuilding — vtable 0x475790, base CStaticObject, size 0x48 (StaticBuildings.md "CResidentialBuilding").
-// Faithful port; see docs/specs/structs/_conventions.md.
 // Fields: field_0x44 (u32, inhabitants) per _layouts.json CResidentialBuilding; inherited
 // field_0x8 (world ptr), field_0x28 (i32 packed pos), field_0x40 (ptr parent) per CStaticObject/CMapObject.
 //
@@ -9,7 +8,7 @@
 // built by the deserialise factory sub_42fd50 -> sub_430200.
 //
 // CResidentialBuilding — extra vtable methods (vtable 0x475790, also inherited by CResidentialBuilding2 0x475a90).
-// Batch B_extra. Faithful port; see docs/specs/structs/_conventions.md.
+// Faithful port; see docs/specs/structs/_conventions.md.
 // These three methods have no PseudoC sub_ file and no ghidra fcn file (_func_owner.json note:
 // "present in vtable/ghidra/call graph only"); the disassembly (docs/disasm/capone_text.dis) is the only evidence.
 // <imports>
@@ -25,7 +24,7 @@ import { clearGameHudButton } from "./free_433b20.js";
 
 // vtable 0x475790
 export class CResidentialBuilding extends CStaticObject {
-    // Port of sub_402430 — PseudoC-result/sub_402430.c; ghidra fcn.00402430.c (absent); disasm 0x402430
+    // Original: sub_402430 at 0x402430
     // vtable slot +0x24; fastcall (this), plain ret (0x402489).
     onAddedToWorld(): any {
       super.onAddedToWorld();                          // 0x402439..0x40243b: ecx = ebx; call sub_438630
@@ -48,7 +47,7 @@ export class CResidentialBuilding extends CStaticObject {
       return this.world.scheduleEvent(this, 1, v);
     }
 
-    // Port of sub_402490 — PseudoC-result/sub_402490.c; ghidra fcn.00402490.c (absent); disasm 0x402490
+    // Original: sub_402490 at 0x402490
     // vtable slot +0x2c; thiscall (this, arg2), ret 4 (0x4024f1); [ebp+8] is never read.
     onTimerEvent(eventCode: any): any {
       const var_10 = new CPtr();      // [ebp-0x10] stack CPtr (decision X2 / X3)
@@ -73,7 +72,7 @@ export class CResidentialBuilding extends CStaticObject {
       return 1;                                 // 0x4024e8: mov eax, 1
     }
 
-    // Port of sub_4024f4 — PseudoC-result/sub_4024f4.c; ghidra fcn.004024f4.c (absent); disasm 0x4024f4
+    // Original: sub_4024f4 at 0x4024f4
     // vtable slot +0x170; fastcall (this), plain ret (0x402553).
     // Scans CWorld list 0 for the item with the smallest slot-0x180 value (ties broken by sub_43ad83),
     // then calls item->vt[0x174](this->vt[0x174](item->vt[0x184](best))).
@@ -138,7 +137,7 @@ export class CResidentialBuilding extends CStaticObject {
       return var_8.getBusinessPrice(eax_2);
     }
 
-    // Port of sub_4025b8 — PseudoC-result/sub_4025b8.c; ghidra fcn.004025b8.c (absent); disasm 0x4025b8
+    // Original: sub_4025b8 at 0x4025b8
     // vtable slot +0x174; thiscall (this, arg2, arg3), ret 8 (0x4025cb); neither stack slot is read.
     // (`push eax` at 0x4025bb only reserves the local [ebp-4].)
     /** Returns inhabitants * 50 (resident spending); arguments are ignored. */
@@ -147,7 +146,7 @@ export class CResidentialBuilding extends CStaticObject {
       return Math.imul(this.inhabitants, 0x32);
     }
 
-    // Port of sub_4025f0 — PseudoC-result/sub_4025f0.c; ghidra fcn.004025f0.c (absent); disasm 0x4025f0
+    // Original: sub_4025f0 at 0x4025f0
     // vtable slot +0x68; fastcall (this), plain ret. Returns a sprite index chosen from the parent's slot +0x16c.
     getSpriteId(): any {
       // 0x4025fa..0x4025fe: cmp dword [eax+0x40], 0; je 0x402636
@@ -169,7 +168,7 @@ export class CResidentialBuilding extends CStaticObject {
       return 0xc19;                               // 0x402619: jmp 0x402636; mov eax, 0xc19
     }
 
-    // Port of sub_402640 — PseudoC-result/sub_402640.c; ghidra fcn.00402640.c (absent); disasm 0x402640
+    // Original: sub_402640 at 0x402640
     // vtable slot +0x14 (description text); fastcall (this), plain ret. Returns the char[0x100] buffer 0x4a0bbc.
     getDescription(): any {
       // 0x402646..0x40264e: push 0; push 0; ecx = ebx; call [vt+0x174] (for this class sub_4025b8, ret 8: balanced)
@@ -180,7 +179,7 @@ export class CResidentialBuilding extends CStaticObject {
       return G.data_4a0bbc;                       // 0x40266b: mov eax, 0x4a0bbc
     }
 
-    // Port of sub_402680 — PseudoC-result/sub_402680.c; ghidra fcn.00402680.c (absent); disasm 0x402680
+    // Original: sub_402680 at 0x402680
     // vtable slot +0x10; thiscall (this, arg2, arg3), ret 8 (0x4026be); only [ebp+8] (arg2) is read.
     drawInfoPanel(surface: any, shiftHeld: any): any {
       // 0x40268c..0x40269a: xor ebx, ebx; loop push ebx; ecx = esi; call sub_437760; inc ebx; cmp ebx, 6; jb
@@ -198,14 +197,14 @@ export class CResidentialBuilding extends CStaticObject {
       return surface.drawSprite(i16(eax), 0x113, 0x1e8, -1);
     }
 
-    // Port of sub_4026c1 — PseudoC-result/sub_4026c1.c; ghidra fcn.004026c1.c (absent); disasm 0x4026c1
+    // Original: sub_4026c1 at 0x4026c1
     // vtable slot +0x44; ecx not read (taken first per §7a Q1), no stack input, plain ret.
     getSaveTag(): any {
       // 0x4026c4: mov eax, dword [0x475764] (read-only, _globals.md: file value 0x47575c = ptr to "BUIL" tag)
       return ro_u32(0x475764);
     }
 
-    // Port of sub_4026d0 — PseudoC-result/sub_4026d0.c; ghidra fcn.004026d0.c (absent); disasm 0x4026d0
+    // Original: sub_4026d0 at 0x4026d0
     // vtable slot +0x3c (serialise); thiscall (this, uint8* buf), ret 4 (0x402704).
     // PseudoC drops the sub_414f27 call (disasm 0x4026de) and folds its constant 4.
     saveToBuffer(buffer: any): any {
@@ -213,50 +212,50 @@ export class CResidentialBuilding extends CStaticObject {
       // vtable-slot target, takes ecx first per §7a Q1)
       const ebx = super.saveToBuffer(buffer);               // 0x4026e3: mov ebx, eax
       // 0x4026e5..0x4026f5: push 4; push (this+0x44); push (buf + movsx(bx)); call sub_469380 (memmove); add esp, 0xc
-      // buf + n is a subarray view and this+0x44 a FieldPtr (§12b).
+      // buf + n is a subarray view and this+0x44 a FieldPtr.
       memmove(buffer.subarray(i16(ebx)), fieldPtr(this, 0x44), 4);
       return (ebx + 4) | 0;                       // 0x4026fd: lea eax, [ebx+4]
     }
 
-    // Port of sub_402707 — PseudoC-result/sub_402707.c; ghidra fcn.00402707.c (absent); disasm 0x402707
+    // Original: sub_402707 at 0x402707
     // vtable slot +0x40 (deserialise); thiscall (this, uint8* buf), ret 4 (0x40273b).
     loadFromBuffer(buffer: any): any {
       // 0x40270f..0x402715: push [ebp+8]; ecx = [ebp-4]; call sub_414f33 (reads no ecx; 1 stack arg, ret 4;
       // vtable-slot target, takes ecx first per §7a Q1)
       const ebx = super.loadFromBuffer(buffer);               // 0x40271a: mov ebx, eax
       // 0x40271c..0x40272c: push 4; push (buf + movsx(bx)); push (this+0x44); call sub_469380 (memmove); add esp, 0xc
-      // this+0x44 is a FieldPtr and buf + n a subarray view (§12b).
+      // this+0x44 is a FieldPtr and buf + n a subarray view.
       memmove(fieldPtr(this, 0x44), buffer.subarray(i16(ebx)), 4);
       return (ebx + 4) | 0;                       // 0x402734: lea eax, [ebx+4]
     }
 
-    // Port of sub_402880 — PseudoC-result/sub_402880.c; ghidra fcn.00402880.c (absent); disasm 0x402880
+    // Original: sub_402880 at 0x402880
     // vtable slot +0x18 (GetName); ecx not read (taken first per §7a Q1), no stack input, plain ret.
     getTypeName(): any {
       // 0x402883..0x40288c: push 0; push 0x15; ecx = 0x4a0cc0 (CStringTable, bss); call sub_467000
       return G.data_4a0cc0.getString(0x15, 0);
     }
 
-    // Port of sub_402b80 — PseudoC-result/sub_402b80.c; ghidra fcn.00402b80.c (absent); disasm 0x402b80
+    // Original: sub_402b80 at 0x402b80
     // vtable slot +0x138; ecx not read (taken first per §7a Q1), no stack input, plain ret.
     getStructureClass(): any {
       return 4;                                   // 0x402b83: mov eax, 4
     }
 
-    // Port of sub_402c40 — PseudoC-result/sub_402c40.c; ghidra fcn.00402c40.c (absent); disasm 0x402c40
+    // Original: sub_402c40 at 0x402c40
     // vtable slot +0x168; ecx not read (taken first per §7a Q1), no stack input, plain ret.
     isSeeThrough(): any {
       return 0;                                   // 0x402c43: xor eax, eax
     }
 
-    // Port of sub_402c50 — PseudoC-result/sub_402c50.c; ghidra fcn.00402c50.c (absent); disasm 0x402c50
+    // Original: sub_402c50 at 0x402c50
     // vtable slot +0x17c; fastcall (this), plain ret.
     /** Returns the number of inhabitants (+0x44). */
     getInhabitants(): any {
       return this.inhabitants;                     // 0x402c54..0x402c5a: [ebp-4] = ecx; mov eax, [eax+0x44]
     }
 
-    // Port of sub_4025d0 — PseudoC-result/sub_4025d0.c (absent); ghidra fcn.004025d0.c (absent); disasm 0x4025d0
+    // Original: sub_4025d0 at 0x4025d0
     // Vtable slot +0x178 of 0x475790 / 0x475a90. thiscall, ret 4 (0x4025d9); neither ecx nor [ebp+8] is read.
     // _abi.json: params [ecx, s0] (Q1: vtable-slot target takes ecx).
     /** Whether residents may spend at the given business (always 1). */
@@ -264,21 +263,21 @@ export class CResidentialBuilding extends CStaticObject {
       return 1; // 0x4025d3: mov eax, 0x1; 0x4025d9: ret 0x4
     }
 
-    // Port of sub_4025e0 — PseudoC-result/sub_4025e0.c (absent); ghidra fcn.004025e0.c (absent); disasm 0x4025e0
+    // Original: sub_4025e0 at 0x4025e0
     // Vtable slot +0x0 of 0x475790 / 0x475a90. No stack args (ret at 0x4025e9); ecx not read.
-    // _abi.json: params [ecx] (Q1).
+    // _abi.json: params [ecx].
     getKind(): any {
       return 1; // 0x4025e3: mov eax, 0x1; 0x4025e9: ret
     }
 
-    // Port of sub_402673 — PseudoC-result/sub_402673.c (absent); ghidra fcn.00402673.c (absent); disasm 0x402673
+    // Original: sub_402673 at 0x402673
     // Vtable slot +0x64 of 0x475790 / 0x475a90. No stack args (ret at 0x40267c); ecx not read.
-    // _abi.json: params [ecx] (Q1).
+    // _abi.json: params [ecx].
     getFootprintSize(): any {
       return 1; // 0x402676: mov eax, 0x1; 0x40267c: ret
     }
 
-    // Port of sub_4023f6 — PseudoC-result/sub_4023f6.c; ghidra fcn.004023f6.c; disasm 0x4023f6
+    // Original: sub_4023f6 at 0x4023f6
     // Non-slot method: thiscall (this, CPtr* out), ret 4 (0x40242c). Stores a random int16 in out, returns out.
     /** Stores a random delay below 0x2760 in outDelay and returns it. */
     rollShoppingDelay(outDelay: any): any {
@@ -294,7 +293,7 @@ export class CResidentialBuilding extends CStaticObject {
       return outDelay.setValue(i16(eax_2));
     }
 
-    // Port of sub_4023d0 — PseudoC-result/sub_4023d0.c; ghidra fcn.004023d0.c; disasm 0x4023d0
+    // Original: sub_4023d0 at 0x4023d0
     // ctor: thiscall (this, world, packedPos, inhabitants), ret 0xc (0x4023f3).
     /** Constructor (CResidentialBuilding). */
     initResidentialBuilding(world: any, packedPos: any, inhabitants: any): any {
@@ -305,7 +304,7 @@ export class CResidentialBuilding extends CStaticObject {
       return this;                      // 0x4023ef: mov eax, ebx
     }
 
-    // Port of sub_430200 — PseudoC-result/sub_430200.c; ghidra fcn.00430200.c; disasm 0x430200
+    // Original: sub_430200 at 0x430200
     // default/deserialise ctor; fastcall (this), plain ret (0x430217). Does not set field_0x44 (slot +0x40 loads it).
     /** Default constructor (CResidentialBuilding). */
     initResidentialBuildingDefault(): any {

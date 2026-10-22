@@ -1,6 +1,5 @@
 // CMmioInfo — 0x48-byte MMIOINFO wrapper (stack-only, used by CMidiStream::sub_446ad0 @0x446af2 and
-// sub_446b70 @0x446b96) (docs/specs/structs/Audio.md §7.1; _layouts.json "CMmioInfo").
-// Faithful port; see docs/specs/structs/_conventions.md.
+// sub_446b70 @0x446b96).
 // <imports>
 import { initLayout } from "../runtime/layouts.js";
 import { memset } from "./crt.js";
@@ -13,7 +12,7 @@ export class CMmioInfo {
     constructor() { initLayout(this, new.target); }
 
 
-    // Port of sub_446ef0 — PseudoC-result/sub_446ef0.c; ghidra fcn.00446ef0.c; disasm 0x446ef0
+    // Original: sub_446ef0 at 0x446ef0
     // Ctor, __thiscall (ecx = this), 3 stack slots (ret 0xc @0x446f21): s0 = pBuf (pchBuffer, +0x18),
     // s1 = cbBuf (cchBuffer, +0x14), s2 = adwInfo[0] (+0x30). Returns this.
     /** Constructor: zeroes the struct and sets up a MEM-IOProc buffer, size and user info. */
@@ -28,7 +27,7 @@ export class CMmioInfo {
     }
 }
 
-// Port of sub_447060 — PseudoC-result/sub_447060.c; ghidra fcn.00447060.c; disasm 0x447060
+// Original: sub_447060 at 0x447060
 // __thiscall (ecx = this), plain ret (0x44707c). memset(this, 0, 0x48); returns this.
 /** Zeroes the 0x48-byte MMIOINFO structure; returns it. */
 export function clearMmioInfo(mmioInfo: any) {
