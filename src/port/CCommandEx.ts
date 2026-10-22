@@ -4,9 +4,8 @@
 // Also holds the free cdecl helper sub_428244 (ControlsCommands.md §4: CCommandEx static helper).
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
-import { zeroInit } from "../runtime/layouts.js";
 import { hi16s, hi16u, lo16s, ref } from "../runtime/mem.js";
-import { CCommand, setClass } from "./classes.ts";
+import { CCommand, CPtr, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
 // </imports>
 
@@ -37,10 +36,10 @@ export class CCommandEx extends CCommand {
     // Path-following step: asks sub_427ef5 for the move direction toward the destination, uses the detour helper
     // sub_428244 when blocked, then issues the move to the actor (vt+0x140 / +0x198) and reschedules itself.
     onTimerEvent(eventCode: any): any {
-      const var_14 = zeroInit({}, 'CPtr');    // [ebp-0x14] stack CPtr (decision X2 / X3)
-      const var_10 = zeroInit({}, 'CPtr');    // [ebp-0x10] stack CPtr
-      const var_c = zeroInit({}, 'CPtr');     // [ebp-0xc] stack CPtr
-      const var_8 = zeroInit({}, 'CPtr');     // [ebp-0x8] stack CPtr
+      const var_14 = new CPtr();    // [ebp-0x14] stack CPtr (decision X2 / X3)
+      const var_10 = new CPtr();    // [ebp-0x10] stack CPtr
+      const var_c = new CPtr();     // [ebp-0xc] stack CPtr
+      const var_8 = new CPtr();     // [ebp-0x8] stack CPtr
       // 0x4279f2..0x4279f7: cmp word [ebp+8], 1; jne 0x427a04
       if (lo16s(eventCode) === 1) {
         // 0x4279f9..0x427a01: ecx = [ebx+0x28] (actor); call [vt+0x60] (position); mov [ebx+0x30], eax

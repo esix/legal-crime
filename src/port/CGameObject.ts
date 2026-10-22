@@ -15,6 +15,7 @@
 // No PseudoC sub_ file or ghidra fcn file (_func_owner.json note); the disassembly
 // (docs/disasm/capone_text.dis) is the only evidence.
 // <imports>
+import { initLayout } from "../runtime/layouts.js";
 import { i16, lo16s, ult } from "../runtime/mem.js";
 import { setClass } from "./classes.ts";
 // </imports>
@@ -22,6 +23,9 @@ import { setClass } from "./classes.ts";
 // vtable 0x475f9c
 export class CGameObject {
     [key: string]: any;   // fields are not declared yet
+    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
+    constructor() { initLayout(this, new.target); }
+
     // Port of sub_402830 — PseudoC-result/sub_402830.c; ghidra fcn.00402830.c; disasm 0x402830
     // Slot +0x04: Set CGameObject +0x04 (int16). thiscall, ret 4. params: ecx=arg1, s0=arg2.
     /** Stores the int16 world object-table index (+0x04). */

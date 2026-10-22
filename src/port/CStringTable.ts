@@ -5,11 +5,15 @@
 // are never written (_globals.json: mutable=false) and are read from the image with ro_u32.
 // <imports>
 import { ro_u32 } from "../runtime/image.js";
+import { initLayout } from "../runtime/layouts.js";
 // </imports>
 
-// CStringTable has no vtable; its member functions are methods of this class. zeroInit(obj, 'CStringTable') gives an object its prototype.
+// CStringTable has no vtable; its member functions are methods of this class (create one with new CStringTable()).
 export class CStringTable {
     [key: string]: any;   // fields are not declared yet
+    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
+    constructor() { initLayout(this, new.target); }
+
 
     // Port of sub_466db0 — PseudoC-result/sub_466db0.c; ghidra fcn.00466db0.c; disasm 0x466db0
     // ABI: ecx = this; s0 = lang ([ebp+8]); ret 0x4; returns this (0x466ff5: mov eax, esi).

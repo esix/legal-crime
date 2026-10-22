@@ -11,10 +11,9 @@
 //                           `idx*0x14 + day + 4` is `day[idx].field_0x4`.
 // The host shims sub_46b8e8 / sub_46b7c4 (vector ctor/dtor iterators, crt.js) address element i as `p[i]`.
 // <imports>
-import { zeroInit } from "../runtime/layouts.js";
 import { i16, lo16s, localRef, u16, ugt } from "../runtime/mem.js";
-import { CScheduler, setClass } from "./classes.ts";
-import { crtOperatorDelete, crtVecDtor, crtVecCtor, gmtime } from "./crt.js";
+import { CObList_Sched10, CPtr, CScheduler, setClass } from "./classes.ts";
+import { crtOperatorDelete, crtVecCtor, crtVecDtor, gmtime } from "./crt.js";
 import { appendErrorLog } from "./free_433b20.js";
 // </imports>
 
@@ -191,7 +190,7 @@ export class CScheduler10 extends CScheduler {
             // decision X2: new memory is zero-filled, so each element is zeroInit'ed.
             const eax_1 = [];
             for (let n: any = 0; n < 0x90; n++) {
-                eax_1[n] = zeroInit({}, 'CObList_Sched10');
+                eax_1[n] = new CObList_Sched10();
             }
             if (eax_1) {                                // 0x417321..0x417326: test eax, eax; je 0x41733f (X9: kept literally)
                 // 0x417328..0x417337: push 0; push 0x417840; push 0x90; push 0x14; push eax; call sub_46b8e8 (add esp,0x14)
@@ -205,7 +204,7 @@ export class CScheduler10 extends CScheduler {
         // 0x417363..0x417369: edx = ebx % 10 (div, unsigned); sub ebx, edx
         ebx = (ebx - ((ebx >>> 0) % 10)) | 0;
         // 0x41736b..0x41736f: push ebx; lea ecx, [ebp-8]; call sub_402cb0 (CPtr set, returns this)
-        const var_8 = zeroInit({}, 'CPtr');             // decision X2: stack-local struct
+        const var_8 = new CPtr();             // decision X2: stack-local struct
         const eax_2 = var_8.setValue(ebx);
         // 0x41737c..0x41738a: ecx = (tm.field_0x8*6 + var_14) * 0x14
         const idx = (Math.imul(var_18.field_0x8, 6) + var_14) | 0;

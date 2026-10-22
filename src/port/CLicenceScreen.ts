@@ -20,19 +20,23 @@
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { zeroInit } from "../runtime/layouts.js";
+import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cbyte, fieldPtr, lo16u, localRef, setLo16, ult } from "../runtime/mem.js";
 import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
-import { strcmp, fprintf, sprintf, crtOperatorNew, fclose, crtOperatorDelete, fopen, atol, crtVecCtor } from "./crt.js";
+import { CDib } from "./classes.ts";
+import { atol, crtOperatorDelete, crtOperatorNew, crtVecCtor, fclose, fopen, fprintf, sprintf, strcmp } from "./crt.js";
 import { ddLoadBitmap, ddSetColorKey } from "./free_402000.js";
-import { restoreAppSurfaces, drawShadowedTextAligned } from "./free_4167a0.js";
+import { drawShadowedTextAligned, restoreAppSurfaces } from "./free_4167a0.js";
 import { appendErrorLog } from "./free_433b20.js";
 import { destroyLicenceTextWidgets } from "./free_457d79.js";
 // </imports>
 
-// CLicenceScreen has no vtable; its member functions are methods of this class. zeroInit(obj, 'CLicenceScreen') gives an object its prototype.
+// CLicenceScreen has no vtable; its member functions are methods of this class (create one with new CLicenceScreen()).
 export class CLicenceScreen {
     [key: string]: any;   // fields are not declared yet
+    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
+    constructor() { initLayout(this, new.target); }
+
 
     // Port of sub_45c600 — PseudoC-result/sub_45c600.c; ghidra fcn.0045c600.c; disasm 0x45c600
     // ctor. __fastcall: ecx = this (@0x45c609), plain `ret` (0x45c8b0). Builds the 7 CTextWidget input fields (vector
@@ -140,9 +144,9 @@ export class CLicenceScreen {
     // Pics\LicencB.bmp into +0x4 and sets the buttons' colour key to -1. Returns 1, or 0 on failure.
     /** Loads Licence.bmp and LicencB.bmp surfaces (and palette); returns 1 or 0. */
     loadSurfaces(): any {
-      const var_1c = zeroInit({}, 'CDib');                // [ebp-0x1c] stack CDib (decision X2 for stack-local structs)
+      const var_1c = new CDib();                // [ebp-0x1c] stack CDib (decision X2 for stack-local structs)
       var_1c.initDib();                                 // 0x45c950..0x45c953: lea ecx, [ebp-0x1c]; call sub_407d50 (CDib ctor)
-      const var_14 = zeroInit({}, 'CDib');                // [ebp-0x14] stack CDib (decision X2 for stack-local structs)
+      const var_14 = new CDib();                // [ebp-0x14] stack CDib (decision X2 for stack-local structs)
       var_14.initDib();                                 // 0x45c958..0x45c95b: lea ecx, [ebp-0x14]; call sub_407d50 (CDib ctor)
       const var_c = G.data_477994.getPrimarySurface();            // 0x45c960..0x45c96b: ecx = [0x477994]; call sub_407800; mov [ebp-0xc], eax
       const var_8 = G.data_477994.getDirectDraw();            // 0x45c96e..0x45c979: ecx = [0x477994]; call sub_407820; mov [ebp-0x8], eax

@@ -21,18 +21,22 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_i32, ro_u32 } from "../runtime/image.js";
-import { zeroInit } from "../runtime/layouts.js";
+import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { fieldPtr, lo16u, localRef, ult } from "../runtime/mem.js";
 import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
-import { crtOperatorNew, crtOperatorDelete } from "./crt.js";
+import { CDib } from "./classes.ts";
+import { crtOperatorDelete, crtOperatorNew } from "./crt.js";
 import { ddLoadBitmap, ddSetColorKey } from "./free_402000.js";
-import { restoreAppSurfaces, drawShadowedTextAligned } from "./free_4167a0.js";
+import { drawShadowedTextAligned, restoreAppSurfaces } from "./free_4167a0.js";
 import { appendErrorLog } from "./free_433b20.js";
 // </imports>
 
-// CPreferencesScreen has no vtable; its member functions are methods of this class. zeroInit(obj, 'CPreferencesScreen') gives an object its prototype.
+// CPreferencesScreen has no vtable; its member functions are methods of this class (create one with new CPreferencesScreen()).
 export class CPreferencesScreen {
     [key: string]: any;   // fields are not declared yet
+    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
+    constructor() { initLayout(this, new.target); }
+
 
     // Port of sub_432ee0 — PseudoC-result/sub_432ee0.c; ghidra fcn.00432ee0.c; disasm 0x432ee0
     // ctor. __thiscall/fastcall: ecx = this (@0x432ee7), plain `ret` (0x43324c). Returns this (0x433246).
@@ -184,9 +188,9 @@ export class CPreferencesScreen {
     // Returns 1, or 0 on failure.
     /** Loads Preferen.bmp and PreferBu.bmp, sets colour key and slider surfaces; returns 1 or 0. */
     loadSurfaces(): any {
-      const var_28 = zeroInit({}, 'CDib');                // [ebp-0x28] stack CDib (decision X2 for stack-local structs)
+      const var_28 = new CDib();                // [ebp-0x28] stack CDib (decision X2 for stack-local structs)
       var_28.initDib();                                 // 0x433320..0x433323: lea ecx, [ebp-0x28]; call sub_407d50 (CDib ctor)
-      const var_20 = zeroInit({}, 'CDib');                // [ebp-0x20] stack CDib (decision X2 for stack-local structs)
+      const var_20 = new CDib();                // [ebp-0x20] stack CDib (decision X2 for stack-local structs)
       var_20.initDib();                                 // 0x433328..0x43332b: lea ecx, [ebp-0x20]; call sub_407d50 (CDib ctor)
       const var_18 = G.data_477994.getPrimarySurface();           // 0x433330..0x43333b: ecx = [0x477994]; call sub_407800; mov [ebp-0x18], eax
       const var_10 = G.data_477994.getDirectDraw();           // 0x43333e..0x433349: ecx = [0x477994]; call sub_407820; mov [ebp-0x10], eax

@@ -7,16 +7,19 @@
 // Called through __vec_ctor (sub_46b8e8) with ctorVA 0x402010 (CGameScreen sub_4094b0: 18 buttons, stride 0x78).
 // <imports>
 import { G } from "../runtime/globals.js";
-import { zeroInit } from "../runtime/layouts.js";
+import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { localRef, ugt } from "../runtime/mem.js";
 import { GetTextExtentPoint32A, SelectObject, SetBkMode, SetTextAlign, SetTextColor, TextOutA } from "../runtime/win32.js";
-import { toupper, tolower, strncpy, strlen, crtOperatorDelete } from "./crt.js";
+import { crtOperatorDelete, strlen, strncpy, tolower, toupper } from "./crt.js";
 import { destructHudButtonBase } from "./free_402000.js";
 // </imports>
 
-// CHudButton has no vtable; its member functions are methods of this class. zeroInit(obj, 'CHudButton') gives an object its prototype.
+// CHudButton has no vtable; its member functions are methods of this class (create one with new CHudButton()).
 export class CHudButton {
     [key: string]: any;   // fields are not declared yet
+    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
+    constructor() { initLayout(this, new.target); }
+
 
     // Port of sub_402010 — PseudoC-result/sub_402000.c (merged); ghidra fcn.00402010.c (absent); disasm 0x402010
     // thiscall (this), plain ret (0x402046), returns this.

@@ -21,8 +21,8 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { lo16s, uge, ult } from "../runtime/mem.js";
-import { crtVecCtor, atoi } from "./crt.js";
-import { parseMessageCode, parseMessageThirdByte, formatPlayerCaughtUpRecord, markGameSessionClosing, appendSessionRecord, advanceSessionTurn } from "./free_440430.js";
+import { atoi, crtVecCtor } from "./crt.js";
+import { advanceSessionTurn, appendSessionRecord, formatPlayerCaughtUpRecord, markGameSessionClosing, parseMessageCode, parseMessageThirdByte } from "./free_440430.js";
 // </imports>
 
 // Port of sub_4427a0 — PseudoC-result/sub_4427a0.c; ghidra fcn.004427a0.c; disasm 0x4427a0

@@ -19,17 +19,20 @@
 //    +0x68 ReleaseDC, +0x6c Restore, +0x74 SetColorKey.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { zeroInit } from "../runtime/layouts.js";
+import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { idiv32, irem32, localRef, ult } from "../runtime/mem.js";
-import { CDib } from "./classes.ts";
-import { strlen, sprintf, crtOperatorNew, fclose, crtOperatorDelete, fopen, fgets, atol, atoi } from "./crt.js";
+import { CDib, CTile } from "./classes.ts";
+import { atoi, atol, crtOperatorDelete, fclose, fgets, fopen, sprintf, strlen } from "./crt.js";
 import { ddLoadBitmap, ddSetColorKey, getSurfacePixel } from "./free_402000.js";
 import { appendErrorLog, readNextToken } from "./free_433b20.js";
 // </imports>
 
-// C437693 has no vtable; its member functions are methods of this class. zeroInit(obj, 'C437693') gives an object its prototype.
+// C437693 has no vtable; its member functions are methods of this class (create one with new C437693()).
 export class C437693 {
     [key: string]: any;   // fields are not declared yet
+    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
+    constructor() { initLayout(this, new.target); }
+
 
     // Port of sub_414ca0 — PseudoC-result/sub_414ca0.c; ghidra fcn.00414ca0.c; disasm 0x414ca0
     // ABI: ecx = this; plain `ret`; returns eax (the idiv quotient left in eax). Advances the global frame.
@@ -251,7 +254,7 @@ export class C437693 {
     /** Loads the tile definition file and its images; returns 0 on success or an error code. */
     loadTileFile(fileName: any): any {
       let edi: any = this;                     // 0x43795c: mov edi, ecx
-      const var_24 = zeroInit({}, 'CDib'); // [ebp-0x24] stack CDib (decision X2 for stack-local structs)
+      const var_24 = new CDib(); // [ebp-0x24] stack CDib (decision X2 for stack-local structs)
       const var_530 = new Int8Array(0x400); // char [ebp-0x530..ebp-0x131] line buffer (stack, uninitialised)
       const var_130 = new Int8Array(0x100); // char [ebp-0x130..ebp-0x31] file name buffer (stack, uninitialised)
       var_24.initDib();                 // 0x43795e..0x437961: lea ecx, [ebp-0x24]; call 0x407d50 (CDib ctor)
@@ -433,8 +436,7 @@ export class C437693 {
             var_24.destructDib();           // 0x437fe1..0x437fe4: lea ecx, [ebp-0x24]; call 0x407d73
             return 0xd;                   // 0x437fec: mov eax, 0xd
           }
-          edi = crtOperatorNew(0x18);         // 0x437dd8..0x437de2: push 0x18; call 0x46a378 (operator new); mov edi, eax
-          zeroInit(edi, 'CTile');         // decision X2: new memory is zero-filled
+          edi = new CTile();         // 0x437dd8..0x437de2: push 0x18; call 0x46a378 (operator new); mov edi, eax
           if (edi !== 0) {                // 0x437de4..0x437de6: test edi, edi; je 0x437df1
             edi = edi.initTile();        // 0x437de8..0x437def: mov ecx, edi; call 0x4372c0 (CTile ctor); mov edi, eax
           }
@@ -479,7 +481,7 @@ export class C437693 {
     /** Re-reads the tile file's image list and redraws each bitmap into its existing surface. */
     reloadTileImages(fileName: any): any {
       let ebx: any = this;                     // 0x438091: mov ebx, ecx
-      const var_1c = zeroInit({}, 'CDib'); // [ebp-0x1c] stack CDib (decision X2 for stack-local structs)
+      const var_1c = new CDib(); // [ebp-0x1c] stack CDib (decision X2 for stack-local structs)
       const var_520 = new Int8Array(0x400); // char [ebp-0x520..ebp-0x121] line buffer (stack, uninitialised)
       const var_120 = new Int8Array(0x100); // char [ebp-0x120..ebp-0x21] file name buffer (stack, uninitialised)
       var_1c.initDib();                 // 0x438093..0x438096: lea ecx, [ebp-0x1c]; call 0x407d50 (CDib ctor)

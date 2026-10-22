@@ -6,13 +6,17 @@
 // mov eax, dword ptr [eax+0x88]); it is named field_0x88 per _conventions.md §1 (spec gap reported).
 // <imports>
 import { G } from "../runtime/globals.js";
-import { sprintf, fopen } from "./crt.js";
-import { getPlayerNodeNext, setPlayerNodeNext, setPlayerNodePrev, updatePlayerSentOffset, setPlayerNodeState } from "./free_4427a0.js";
+import { initLayout } from "../runtime/layouts.js";
+import { fopen, sprintf } from "./crt.js";
+import { getPlayerNodeNext, setPlayerNodeNext, setPlayerNodePrev, setPlayerNodeState, updatePlayerSentOffset } from "./free_4427a0.js";
 // </imports>
 
 // Pool8C_4a1978 has no vtable; its member functions are methods of this class. zeroInit(obj, 'Pool8C_4a1978') gives an object its prototype.
 export class Pool8C_4a1978 {
     [key: string]: any;   // fields are not declared yet
+    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
+    constructor() { initLayout(this, new.target); }
+
 
     // Port of sub_442432 — PseudoC-result/sub_442432.c; ghidra fcn.00442432.c (absent); disasm 0x442432
     // Element ctor: sub_442840 calls sub_46b8e8(0x4a1978, 0x8c, 0x3e8, sub_442432) (_globals.md line 2175).

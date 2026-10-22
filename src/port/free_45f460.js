@@ -17,9 +17,9 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_i32 } from "../runtime/image.js";
-import { zeroInit } from "../runtime/layouts.js";
 import { cbyte, hi16u, localRef } from "../runtime/mem.js";
-import { strcmp, strcpy, crtOperatorNew } from "./crt.js";
+import { CRefItem_48e4a4, CRefItem_48e4bc, CRefItem_48e4c4 } from "./classes.ts";
+import { strcmp, strcpy } from "./crt.js";
 import { getWrappedLineCount } from "./free_433b20.js";
 // </imports>
 
@@ -29,8 +29,7 @@ import { getWrappedLineCount } from "./free_433b20.js";
 /** Appends a packet awaiting acknowledgement to the pending-packet list. */
 export function addPendingPacket(pendingList, packet, sequenceId) {
     const var_4 = pendingList;                                  // 0x45f465: mov [ebp-0x4], ecx
-    let ebx = crtOperatorNew(0x14);                         // 0x45f468..0x45f472: push 0x14; call operator new; mov ebx, eax
-    zeroInit(ebx, 'CRefItem_48e4a4');                   // decision X2: new memory is zero-filled
+    let ebx = new CRefItem_48e4a4();                         // 0x45f468..0x45f472: push 0x14; call operator new; mov ebx, eax
     if (ebx !== 0) {                                    // 0x45f474..0x45f476: test ebx, ebx; je 0x45f487
         ebx = ebx.initRefItem48e4a4(packet, sequenceId);                  // 0x45f478..0x45f485: push [ebp+0xc]; push [ebp+0x8]; mov ecx, ebx; call 0x45f2c0; mov ebx, eax
     }
@@ -139,8 +138,7 @@ export function addChatLine(chatList, text, hdc, messageId) {
     if (cbyte(text, 0) === 0) {                           // 0x45f7a1..0x45f7a7: mov eax, [ebp+0x8]; cmp byte [eax], 0x0; je 0x45f854
         return 0;                                       // 0x45f854: xor eax, eax
     }
-    let esi = crtOperatorNew(0x138);                        // 0x45f7ad..0x45f7ba: push 0x138; call operator new; mov esi, eax
-    zeroInit(esi, 'CRefItem_48e4bc');                   // decision X2: new memory is zero-filled
+    let esi = new CRefItem_48e4bc();                        // 0x45f7ad..0x45f7ba: push 0x138; call operator new; mov esi, eax
     if (esi !== 0) {                                    // 0x45f7bc..0x45f7be: test esi, esi; je 0x45f7d2
         esi = esi.initRefItem48e4bc(text, hdc, messageId);              // 0x45f7c0..0x45f7d0: push [ebp+0x10]; push [ebp+0xc]; push [ebp+0x8]; mov ecx, esi; call 0x45f5a0; mov esi, eax
     }
@@ -380,8 +378,7 @@ export function addOrUpdatePlayer(playerList, packet) {
     if (esi === 0) {                                    // 0x45fbfc..0x45fbfe: test esi, esi; je 0x45fc2d
         return eax;                                     // 0x45fc2d..0x45fc31: ret 0x4
     }
-    ebx = crtOperatorNew(0x88);                             // 0x45fc00..0x45fc0d: push 0x88; call operator new; mov ebx, eax
-    zeroInit(ebx, 'CRefItem_48e4c4');                   // decision X2: new memory is zero-filled
+    ebx = new CRefItem_48e4c4();                             // 0x45fc00..0x45fc0d: push 0x88; call operator new; mov ebx, eax
     eax = ebx;
     if (ebx !== 0) {                                    // 0x45fc0f..0x45fc11: test ebx, ebx; je 0x45fc1d
         eax = ebx.initRefItem48e4c4(esi);                     // 0x45fc13..0x45fc16: push esi; mov ecx, ebx; call 0x45f9d0

@@ -3,10 +3,9 @@
 // increment / pass-through). Parameters live in the CCommand heap buffers (§3.1.1, "as Id23", mode 2).
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
-import { zeroInit } from "../runtime/layouts.js";
 import { localRef } from "../runtime/mem.js";
 import { fcomSW, fromDouble, fromInt32 } from "../runtime/x87.js";
-import { CCommandEx, CCommand_Id23, setClass } from "./classes.ts";
+import { CCommandEx, CCommand_Id23, CPtr, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
 import { getBaseTimeInterval } from "./free_40f126.js";
 // </imports>
@@ -53,8 +52,8 @@ export class CCommand_Id34 extends CCommand_Id23 {
       if (!eax_6) {                           // 0x428c8c..0x428c8e: test eax, eax; je 0x428cd0
         return eax_6;                         // 0x428cd0..0x428cd4: eax = 0
       }
-      const var_c = zeroInit({}, 'CPtr');     // [ebp-0xc] stack CPtr (decision X2 / X3)
-      const var_8 = zeroInit({}, 'CPtr');     // [ebp-0x8] stack CPtr (decision X2 / X3)
+      const var_c = new CPtr();     // [ebp-0xc] stack CPtr (decision X2 / X3)
+      const var_8 = new CPtr();     // [ebp-0x8] stack CPtr (decision X2 / X3)
       // 0x428c90..0x428c9e: lea eax,[ebp-0xc]; push eax; ecx = [ebx+8] (world); call sub_43c150 (ret 4);
       //                     ecx = eax; call sub_403430 (returns *ptr)
       const eax_7 = this.world.copyGameTimeTo(var_c).getValue();

@@ -17,7 +17,7 @@
 import { zeroInit } from "../runtime/layouts.js";
 import { hi16u, lo16u, localRef, wr16, wr32 } from "../runtime/mem.js";
 import { CPacket, setClass } from "./classes.ts";
-import { strlen, memmove, sprintf, sscanf, crtOperatorDelete, memset } from "./crt.js";
+import { crtOperatorDelete, memmove, memset, sprintf, sscanf, strlen } from "./crt.js";
 import { readTickCount } from "./free_407e51.js";
 // </imports>
 

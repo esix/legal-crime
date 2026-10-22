@@ -9,7 +9,7 @@
 //    0x49f28c, 0x49f29c, 0x49f2ac); 0x49f2cc: C0 00 00 00 B3 04 00 00 AF 00 00 00 EB 05 00 00; 0x49f2dc: 04 00.
 // <imports>
 import { ro_i16, ro_u32 } from "../runtime/image.js";
-import { feof, fclose, fopen, fgetc } from "./crt.js";
+import { fclose, feof, fgetc, fopen } from "./crt.js";
 // </imports>
 
 // Port of sub_468de0 — PseudoC-result/sub_468de0.c; ghidra fcn.00468de0.c; disasm 0x468de0

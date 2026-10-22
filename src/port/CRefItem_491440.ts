@@ -5,7 +5,7 @@
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { CRefItem, setClass } from "./classes.ts";
-import { strcpy, crtOperatorDelete, memset } from "./crt.js";
+import { crtOperatorDelete, memset, strcpy } from "./crt.js";
 import { readTickCount } from "./free_407e51.js";
 // </imports>
 

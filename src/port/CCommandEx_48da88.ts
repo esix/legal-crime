@@ -5,12 +5,11 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_f32 } from "../runtime/image.js";
-import { zeroInit } from "../runtime/layouts.js";
 import { lo16s, localRef, ule } from "../runtime/mem.js";
 import { fcomSW, fromDouble, fromInt32, toFloat32 } from "../runtime/x87.js";
-import { CCommandEx, setClass, randomBelow } from "./classes.ts";
-import { crtOperatorNew, crtOperatorDelete } from "./crt.js";
-import { postGameMessage, playGameSound, stopGameSound, readTickCount } from "./free_407e51.js";
+import { CCommandEx, CCop2, CPtr, randomBelow, setClass } from "./classes.ts";
+import { crtOperatorDelete } from "./crt.js";
+import { playGameSound, postGameMessage, readTickCount, stopGameSound } from "./free_407e51.js";
 import { getBaseTimeInterval } from "./free_40f126.js";
 // </imports>
 
@@ -74,8 +73,7 @@ export class CCommandEx_48da88 extends CCommandEx {
         this.policeStation = eax_1;
         // 0x4461ce..0x4461d7: push eax; lea ecx,[ebx+8]; [ebp-8] = ecx; ecx = [ecx] (world); call sub_43ba34 (ret 4)
         const var_10 = this.world.findFreeUnrestrictedRoadCellNearObject(eax_1);   // 0x4461dc: mov [ebp-0x10], eax
-        let edi: any = crtOperatorNew(0x44);           // 0x4461df..0x4461e6: push 0x44; call operator new; add esp, 4
-        zeroInit(edi, 'CCop2');               // decision X2 (ctor sub_4459d0 = CCop2, size 0x44)
+        let edi: any = new CCop2();           // 0x4461df..0x4461e6: push 0x44; call operator new; add esp, 4
         if (edi) {                            // 0x4461e9..0x4461ed: mov edi, eax; test edi, edi; je 0x446200
           // 0x4461ef..0x4461f9: push [ebp-0x10]; ecx = [ebp-8]; push [ecx] (world); ecx = edi; call sub_4459d0 (ret 8)
           edi = edi.initCop2(this.world, var_10);    // 0x4461fe: mov edi, eax
@@ -128,13 +126,13 @@ export class CCommandEx_48da88 extends CCommandEx {
     // 0xb → arrival / transfer of the source object to the CCop2, else → finish (cleanup of the CCop2).
     finishCommand(): any {
       const var_38 = localRef(0);             // [ebp-0x38] float local written by the callee (sub_4387f6) before it is read
-      const var_34 = zeroInit({}, 'CPtr');    // [ebp-0x34] stack CPtr (decision X2 / X3)
-      const var_30 = zeroInit({}, 'CPtr');    // [ebp-0x30] stack CPtr
-      const var_2c = zeroInit({}, 'CPtr');    // [ebp-0x2c] stack CPtr
-      const var_28 = zeroInit({}, 'CPtr');    // [ebp-0x28] stack CPtr
+      const var_34 = new CPtr();    // [ebp-0x34] stack CPtr (decision X2 / X3)
+      const var_30 = new CPtr();    // [ebp-0x30] stack CPtr
+      const var_2c = new CPtr();    // [ebp-0x2c] stack CPtr
+      const var_28 = new CPtr();    // [ebp-0x28] stack CPtr
       const var_24 = localRef(0);             // [ebp-0x24] float local written by the callee (sub_4387f6) before it is read
-      const var_20 = zeroInit({}, 'CPtr');    // [ebp-0x20] stack CPtr
-      const var_1c = zeroInit({}, 'CPtr');    // [ebp-0x1c] stack CPtr
+      const var_20 = new CPtr();    // [ebp-0x20] stack CPtr
+      const var_1c = new CPtr();    // [ebp-0x1c] stack CPtr
       this.resetPositionHistory();                        // 0x4462bf..0x4462c1: ecx = ebx; call sub_427910
       if (this.arrestPhase === 0xa) {           // 0x4462c6..0x4462cb: cmp word [ebx+0x70], 0xa; jne 0x44639b
         // 0x4462d1..0x4462dd: push [ebx+0x5c]; lea eax,[ebp-0x38]; push eax; ecx = [ebx+0x60]; call [vt+0x100]

@@ -3,15 +3,19 @@
 // history used for duplicate detection (sub_464280) and expired after 0x927c0 ms (sub_464307).
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
-import { zeroInit } from "../runtime/layouts.js";
-import { strcmp, crtOperatorNew } from "./crt.js";
+import { initLayout } from "../runtime/layouts.js";
+import { CRefItem_491440 } from "./classes.ts";
+import { strcmp } from "./crt.js";
 import { readTickCount } from "./free_407e51.js";
 import { getGameRecordId } from "./free_4167a0.js";
 // </imports>
 
-// CAppSub10834 has no vtable; its member functions are methods of this class. zeroInit(obj, 'CAppSub10834') gives an object its prototype.
+// CAppSub10834 has no vtable; its member functions are methods of this class (create one with new CAppSub10834()).
 export class CAppSub10834 {
     [key: string]: any;   // fields are not declared yet
+    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
+    constructor() { initLayout(this, new.target); }
+
 
     // Port of sub_4641b4 — PseudoC-result/sub_4641b4.c; ghidra fcn.004641b4.c; disasm 0x4641b4
     // Ctor. __fastcall (ecx = this), plain ret. Returns this.
@@ -46,7 +50,7 @@ export class CAppSub10834 {
     recordMessage(message: any): any {
       let eax: any;
       // 0x46421f..0x464229: push 0x24; call operator new; add esp, 4; mov ebx, eax
-      let ebx: any = zeroInit(crtOperatorNew(0x24), 'CRefItem_491440'); // decision X2 (ctor sub_464160 = CRefItem_491440)
+      let ebx: any = new CRefItem_491440(); // decision X2 (ctor sub_464160 = CRefItem_491440)
       eax = ebx;
       if (ebx !== 0) {                      // 0x46422b..0x46422d: test ebx, ebx; je 0x464250
         // 0x46422f..0x464236: mov ecx, esi; call sub_4643a0; push eax

@@ -4,17 +4,20 @@
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { zeroInit } from "../runtime/layouts.js";
+import { initLayout } from "../runtime/layouts.js";
 import { i16, localRef } from "../runtime/mem.js";
 import { Beep } from "../runtime/win32.js";
-import { crtOperatorNew } from "./crt.js";
+import { CRefItem_48d8c4 } from "./classes.ts";
 import { playGameSound } from "./free_407e51.js";
 import { parseNoticeMessage } from "./free_4431c0.js";
 // </imports>
 
-// CObjList444920 has no vtable; its member functions are methods of this class. zeroInit(obj, 'CObjList444920') gives an object its prototype.
+// CObjList444920 has no vtable; its member functions are methods of this class (create one with new CObjList444920()).
 export class CObjList444920 {
     [key: string]: any;   // fields are not declared yet
+    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
+    constructor() { initLayout(this, new.target); }
+
 
     // Port of sub_444920 — PseudoC-result/sub_444920.c; ghidra fcn.00444920.c; disasm 0x444920
     // Ctor. __fastcall (ecx = this), plain ret. Returns this.
@@ -173,8 +176,7 @@ export class CObjList444920 {
               break b64;
             }
             // 0x444aff..0x444b06: push 0x64; call sub_46a378 (operator new); add esp, 4
-            eax = crtOperatorNew(0x64);
-            zeroInit(eax, 'CRefItem_48d8c4');               // decision X2: new memory is zero-filled
+            eax = new CRefItem_48d8c4();
             ebx = eax;                                      // 0x444b09: mov ebx, eax
             if (ebx !== 0) {                                // 0x444b0b..0x444b0d: test ebx, ebx; je 0x444b19
               eax = ebx.initRefItem48d8c4(esi);                   // 0x444b0f..0x444b12: push esi; mov ecx, ebx; call sub_444860

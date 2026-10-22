@@ -12,15 +12,19 @@
 // mode 7's sorted walk advances from the head with sub_41f850, 0x41f580); sub_41f810 stores [node+0xc] and
 // sub_41f890 reads it (prev: mode 4 sets new->next = head @0x41f452 and head->prev = new @0x41f45e).
 // <imports>
-import { zeroInit } from "../runtime/layouts.js";
+import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { lo16s, lo16u } from "../runtime/mem.js";
 import { FindClose, FindFirstFileA, FindNextFileA, GetLastError } from "../runtime/win32.js";
-import { strcmp, strlen, crtOperatorNew } from "./crt.js";
+import { CRefItem_48dda8 } from "./classes.ts";
+import { strcmp, strlen } from "./crt.js";
 // </imports>
 
-// CMapList has no vtable; its member functions are methods of this class. zeroInit(obj, 'CMapList') gives an object its prototype.
+// CMapList has no vtable; its member functions are methods of this class (create one with new CMapList()).
 export class CMapList {
     [key: string]: any;   // fields are not declared yet
+    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
+    constructor() { initLayout(this, new.target); }
+
 
     // Port of sub_4269b0 — PseudoC-result/sub_4269b0.c; ghidra fcn.004269b0.c; disasm 0x4269b0
     // ABI: ecx = this; plain `ret`. Returns the CList count sign-extended (cwde @0x4269bf).
@@ -120,9 +124,8 @@ export class CMapList {
               esi = 0xff;               // 0x448435: mov esi, ecx
             }
             var_10c[esi] = 0;           // 0x448437: mov byte [ebp+esi-0x10c], 0
-            ebx = crtOperatorNew(0x210);    // 0x44843f..0x44844c: push 0x210; call 0x46a378 (operator new); mov ebx, eax
+            ebx = new CRefItem_48dda8();    // 0x44843f..0x44844c: push 0x210; call 0x46a378 (operator new); mov ebx, eax
             if (ebx) {                  // 0x44844e: test ebx, ebx; je 0x448462
-              zeroInit(ebx, 'CRefItem_48dda8'); // decision X2: new memory is zero-filled
               ebx = ebx.initRefItem48dda8(var_10c); // 0x448452..0x448460: push &[ebp-0x10c]; mov ecx, ebx; call 0x448200; mov ebx, eax
             }
             if (!ebx) {                 // 0x448462: test ebx, ebx; je 0x448564

@@ -2,11 +2,11 @@
 // Fields: vtable (+0x0), field_0x4 int16 tag, field_0x6 int16 reference count.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { zeroInit } from "../runtime/layouts.js";
+import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { csbyte, fieldPtr, i16, lo16s, localRef, ref } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_10, Ordinal_WSOCK32_52, Ordinal_WSOCK32_9 } from "../runtime/win32.js";
-import { setClass } from "./classes.ts";
-import { memmove, crtOperatorNew, crtOperatorDelete } from "./crt.js";
+import { CBuffer256, setClass } from "./classes.ts";
+import { crtOperatorDelete, memmove } from "./crt.js";
 import { readTickCount } from "./free_407e51.js";
 import { copyPacketPeerAddress } from "./free_41bf1c.js";
 // </imports>
@@ -14,6 +14,9 @@ import { copyPacketPeerAddress } from "./free_41bf1c.js";
 // vtable 0x477800
 export class CRefItem {
     [key: string]: any;   // fields are not declared yet
+    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
+    constructor() { initLayout(this, new.target); }
+
     // Port of sub_417590 — PseudoC-result/sub_417590.c; ghidra (absent); disasm 0x417590
     // Vtable slot +0x4 shared by 26 vtables (WorldScheduler.md §K). Reads no register and no stack slot
     // (plain ret). As a vtable-slot target it still takes ecx first (_conventions.md §7a Q1; _abi.json
@@ -328,8 +331,7 @@ export class CRefItem {
         if ((eax | 0) <= lim) {                             // 0x4610f6..0x4610f8: cmp eax, ecx; jle 0x461178 (signed)
             return eax;                                     // 0x461178..0x46117e: ret
         }
-        let ebx: any = crtOperatorNew(0x11c);                        // 0x4610fa..0x461107: push 0x11c; call operator new; mov ebx, eax
-        zeroInit(ebx, 'CBuffer256');                        // decision X2: new memory is zero-filled (ctor sub_43e618, _owners_final.json)
+        let ebx: any = new CBuffer256();                        // 0x4610fa..0x461107: push 0x11c; call operator new; mov ebx, eax
         eax = ebx;
         if (ebx !== 0) {                                    // 0x461109..0x46110b: test ebx, ebx; je 0x461116
             eax = ebx.initBuffer256();                          // 0x46110d..0x46110f: mov ecx, ebx; call 0x43e618

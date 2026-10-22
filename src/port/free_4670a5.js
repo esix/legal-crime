@@ -17,7 +17,7 @@
 // <imports>
 import { ro_i32 } from "../runtime/image.js";
 import { lo16s, rd32, setLo16, wr32 } from "../runtime/mem.js";
-import { feof, strcmp, fscanf, fclose, fopen, fgetc } from "./crt.js";
+import { fclose, feof, fgetc, fopen, fscanf, strcmp } from "./crt.js";
 import { appendErrorLog } from "./free_433b20.js";
 // </imports>
 

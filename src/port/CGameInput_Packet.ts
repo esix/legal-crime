@@ -7,7 +7,7 @@
 // <imports>
 import { localRef } from "../runtime/mem.js";
 import { CGameInput, setClass } from "./classes.ts";
-import { memmove, sprintf, sscanf, crtOperatorDelete } from "./crt.js";
+import { crtOperatorDelete, memmove, sprintf, sscanf } from "./crt.js";
 import { measureNextToken } from "./free_402000.js";
 import { createObjectByTypeId } from "./free_427c28.js";
 import { appendErrorLog } from "./free_433b20.js";

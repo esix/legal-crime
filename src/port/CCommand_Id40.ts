@@ -20,8 +20,8 @@ import { G } from "../runtime/globals.js";
 import { localRef } from "../runtime/mem.js";
 import { fcomSW, fromDouble, fromInt32 } from "../runtime/x87.js";
 import { CCommandEx, CCommand_Id23, setClass } from "./classes.ts";
-import { sprintf, crtOperatorDelete } from "./crt.js";
-import { postGameMessage, playGameSound, formatNumberWithSpaces } from "./free_407e51.js";
+import { crtOperatorDelete, sprintf } from "./crt.js";
+import { formatNumberWithSpaces, playGameSound, postGameMessage } from "./free_407e51.js";
 // </imports>
 
 // vtable 0x4855a8

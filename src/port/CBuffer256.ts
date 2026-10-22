@@ -71,7 +71,7 @@ import { hi16u, i16, lo16s, rd16u, rd32, ult, wr16, wr32 } from "../runtime/mem.
 import { Ordinal_WSOCK32_14, Ordinal_WSOCK32_15, Ordinal_WSOCK32_8, Ordinal_WSOCK32_9 } from "../runtime/win32.js";
 import { sub_472c26, sub_472c2c, sub_472c6e, sub_472c98 } from "./_stubs.js";
 import { CRefItem, setClass } from "./classes.ts";
-import { strncpy, strcmp, strcpy, strlen, memmove, crtOperatorDelete, memset } from "./crt.js";
+import { crtOperatorDelete, memmove, memset, strcmp, strcpy, strlen, strncpy } from "./crt.js";
 // </imports>
 
 // vtable 0x48d6b8

@@ -5,10 +5,9 @@
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { ro_f32, ro_i32 } from "../runtime/image.js";
-import { zeroInit } from "../runtime/layouts.js";
 import { hi16s, idiv32, irem32, lo16s, localRef, pack16 } from "../runtime/mem.js";
 import { fcomSW, fromDouble, fromInt32, toFloat32 } from "../runtime/x87.js";
-import { CCommandEx, CCommand_Id23, setClass } from "./classes.ts";
+import { CCommandEx, CCommand_Id23, CPtr, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
 import { getMinutesPerWeek } from "./free_402000.js";
 import { addGameTime } from "./free_402d20.js";
@@ -80,8 +79,8 @@ export class CCommand_483dc0 extends CCommand_Id23 {
             const actor_4 = this.actor;
             const eax_4 = actor_4.getHostObject();
             eax_4.removeOccupant(actor_4);
-            const var_2c = zeroInit({}, 'CPtr');   // [ebp-0x2c] stack CPtr
-            const var_28 = zeroInit({}, 'CPtr');   // [ebp-0x28] stack CPtr
+            const var_2c = new CPtr();   // [ebp-0x2c] stack CPtr
+            const var_28 = new CPtr();   // [ebp-0x28] stack CPtr
             // 0x428e86..0x428e94: lea eax, [ebp-0x2c]; push eax; ecx = [ebx+8]; call sub_43c150; ecx = eax; call sub_403430
             const eax_5 = this.world.copyGameTimeTo(var_2c).getValue();   // 0x428e99: push eax
             const ecx_5 = getBaseTimeInterval();       // 0x428e9a..0x428e9f: call sub_416790; mov ecx, eax
@@ -105,8 +104,8 @@ export class CCommand_483dc0 extends CCommand_Id23 {
               }
             }
             // 0x428ee4
-            const var_24 = zeroInit({}, 'CPtr');   // [ebp-0x24] stack CPtr
-            const var_20 = zeroInit({}, 'CPtr');   // [ebp-0x20] stack CPtr
+            const var_24 = new CPtr();   // [ebp-0x24] stack CPtr
+            const var_20 = new CPtr();   // [ebp-0x20] stack CPtr
             // 0x428ee4..0x428ef2: lea eax, [ebp-0x24]; push eax; ecx = [ebx+8]; call sub_43c150; ecx = eax; call sub_403430
             const eax_7 = this.world.copyGameTimeTo(var_24).getValue();   // 0x428ef7: push eax
             const ecx_7 = getBaseTimeInterval();       // 0x428ef8..0x428efd: call sub_416790; mov ecx, eax
@@ -142,8 +141,8 @@ export class CCommand_483dc0 extends CCommand_Id23 {
             return this.world.unregisterObject(this.actor);   // 0x428f8b..0x428f8f: ret
           }
           case 0x428f90: {
-            const var_1c = zeroInit({}, 'CPtr');   // [ebp-0x1c] stack CPtr
-            const var_18 = zeroInit({}, 'CPtr');   // [ebp-0x18] stack CPtr
+            const var_1c = new CPtr();   // [ebp-0x1c] stack CPtr
+            const var_18 = new CPtr();   // [ebp-0x18] stack CPtr
             // 0x428f90..0x428f9e: lea eax, [ebp-0x1c]; push eax; ecx = [ebx+8]; call sub_43c150; ecx = eax; call sub_403430
             const eax_10 = this.world.copyGameTimeTo(var_1c).getValue();   // 0x428fa3: push eax
             const ecx_10 = getBaseTimeInterval();      // 0x428fa4..0x428fa9: call sub_416790; mov ecx, eax
@@ -171,7 +170,7 @@ export class CCommand_483dc0 extends CCommand_Id23 {
               pc = 0x428f42;
               continue;
             }
-            const var_5c = zeroInit({}, 'CPtr');   // [ebp-0x5c] stack CPtr
+            const var_5c = new CPtr();   // [ebp-0x5c] stack CPtr
             var_5c.clearValue();               // 0x429048..0x42904b: lea ecx, [ebp-0x5c]; call sub_4208f0
             // 0x429050..0x42905a: eax = [[ebp-8]] (actor; [ebp-8] = &this->field_0x28 @0x428fe6/0x428fed); push eax;
             // ecx = eax; call [vt+0x12c] (GetHost, CCharacter sub_424120, no stack slot); 0x429060..0x429064: ecx = eax;
@@ -180,9 +179,9 @@ export class CCommand_483dc0 extends CCommand_Id23 {
             const actor_15 = this.actor;
             const eax_15 = actor_15.getHostObject();
             eax_15.removeOccupant(actor_15);
-            const var_54 = zeroInit({}, 'CPtr');   // [ebp-0x54] stack CPtr
-            const var_58 = zeroInit({}, 'CPtr');   // [ebp-0x58] stack CPtr
-            const var_50 = zeroInit({}, 'CPtr');   // [ebp-0x50] stack CPtr
+            const var_54 = new CPtr();   // [ebp-0x54] stack CPtr
+            const var_58 = new CPtr();   // [ebp-0x58] stack CPtr
+            const var_50 = new CPtr();   // [ebp-0x50] stack CPtr
             // 0x42906a..0x429071: lea eax, [ebp-0x54]; push eax; ecx = [ebx+8]; call sub_43c150
             // 0x429076: push dword [eax] (now — stays on the stack; _abi.md §8 stack sharing: 2nd arg of sub_429b50)
             const now_1 = this.world.copyGameTimeTo(var_54).value;
@@ -195,10 +194,10 @@ export class CCommand_483dc0 extends CCommand_Id23 {
             // 0x4290a1..0x4290a6: call sub_429b50; add esp, 8 (args: the 0x42909f push, then the 0x429076 push)
             if (isUnsignedGreater(var_50.setValue(eax_17).value, now_1) === 0) {   // 0x4290a9..0x4290ab: test eax, eax; jne 0x42910f
               const eax_18 = getBaseTimeInterval();    // 0x4290ad: call sub_416790
-              const var_3c = zeroInit({}, 'CPtr');   // [ebp-0x3c] stack CPtr
-              const var_40 = zeroInit({}, 'CPtr');   // [ebp-0x40] stack CPtr
-              const var_38 = zeroInit({}, 'CPtr');   // [ebp-0x38] stack CPtr
-              const var_34 = zeroInit({}, 'CPtr');   // [ebp-0x34] stack CPtr
+              const var_3c = new CPtr();   // [ebp-0x3c] stack CPtr
+              const var_40 = new CPtr();   // [ebp-0x40] stack CPtr
+              const var_38 = new CPtr();   // [ebp-0x38] stack CPtr
+              const var_34 = new CPtr();   // [ebp-0x34] stack CPtr
               // 0x4290b2..0x4290b6: push eax; lea ecx, [ebp-0x3c]; call sub_402cb0; 0x4290bb: push dword [eax]
               const p_1 = var_3c.setValue(eax_18).value;
               // 0x4290bd..0x4290c4: lea eax, [ebp-0x40]; push eax; ecx = [ebx+8]; call sub_43c150; 0x4290c9: push dword [eax]
@@ -210,9 +209,9 @@ export class CCommand_483dc0 extends CCommand_Id23 {
             } else {
               // 0x42910f..0x429114: call sub_402cd0; shr eax, 2
               const eax_20 = getMinutesPerWeek() >>> 2;
-              const var_4c = zeroInit({}, 'CPtr');   // [ebp-0x4c] stack CPtr
-              const var_48 = zeroInit({}, 'CPtr');   // [ebp-0x48] stack CPtr
-              const var_44 = zeroInit({}, 'CPtr');   // [ebp-0x44] stack CPtr
+              const var_4c = new CPtr();   // [ebp-0x4c] stack CPtr
+              const var_48 = new CPtr();   // [ebp-0x48] stack CPtr
+              const var_44 = new CPtr();   // [ebp-0x44] stack CPtr
               // 0x429117..0x42911b: push eax; lea ecx, [ebp-0x4c]; call sub_402cb0; 0x429120: push dword [eax]
               const q_2 = var_4c.setValue(eax_20).value;
               // 0x429122..0x42912a: push dword [ebx+0x68]; call sub_402d20; add esp, 8
@@ -223,7 +222,7 @@ export class CCommand_483dc0 extends CCommand_Id23 {
               // 0x429144: jmp 0x4290ea
             }
             // 0x4290ea
-            const var_30 = zeroInit({}, 'CPtr');   // [ebp-0x30] stack CPtr
+            const var_30 = new CPtr();   // [ebp-0x30] stack CPtr
             // 0x4290ea..0x4290f4: push dword [ebp-0x5c]; lea eax, [ebp-0x30]; push eax; lea ecx, [ebx+0x68]; call sub_420a90
             this.collectionRoundTime.setValueAndCopyTo(var_30, var_5c.value);
             // 0x4290f9..0x429105: push dword [ebp-0x5c]; push 0x3ea; push ebx; ecx = [ebx+8]; call sub_43af10
@@ -387,8 +386,8 @@ export class CCommand_483dc0 extends CCommand_Id23 {
       this.collectionBlock = area;                  // 0x428d29..0x428d2c: edx = [ebp+0xc]; mov [ebx+0x60], edx
       this.world = world;                   // 0x428d2f..0x428d32: edx = [ebp+8]; mov [ebx+8], edx
       this.actor = actor;                   // 0x428d35: mov [ebx+0x28], esi
-      const var_8 = zeroInit({}, 'CPtr');     // [ebp-0x8] stack CPtr (decision X2 / X3)
-      const var_4 = zeroInit({}, 'CPtr');     // [ebp-0x4] stack CPtr
+      const var_8 = new CPtr();     // [ebp-0x8] stack CPtr (decision X2 / X3)
+      const var_4 = new CPtr();     // [ebp-0x4] stack CPtr
       // 0x428d38..0x428d3f: lea edx, [ebp-8]; push edx; ecx = [ebx+8]; call sub_43c150; 0x428d44: push dword [eax]
       // 0x428d46..0x428d4d: lea ecx, [ebp-4]; push ecx; lea ecx, [ebx+0x68]; call sub_420a90
       this.collectionRoundTime.setValueAndCopyTo(var_4, this.world.copyGameTimeTo(var_8).value);

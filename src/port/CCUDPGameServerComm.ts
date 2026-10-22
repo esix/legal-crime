@@ -30,17 +30,17 @@
 // +0x4c sub_466440 (address order).
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
-import { zeroInit } from "../runtime/layouts.js";
+import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { fieldPtr, i16, localRef, pack16, rd16u, rd32, ult, wr32 } from "../runtime/mem.js";
 import { CloseHandle, CreateMutexA, GetLastError, Ordinal_WSOCK32_10, Ordinal_WSOCK32_115, Ordinal_WSOCK32_116, Ordinal_WSOCK32_14, Ordinal_WSOCK32_15, Ordinal_WSOCK32_17, Ordinal_WSOCK32_2, Ordinal_WSOCK32_20, Ordinal_WSOCK32_23, Ordinal_WSOCK32_3, Ordinal_WSOCK32_52, Ordinal_WSOCK32_57, Ordinal_WSOCK32_8, Ordinal_WSOCK32_9, ReleaseMutex, Sleep, WaitForSingleObject } from "../runtime/win32.js";
-import { setClass } from "./classes.ts";
-import { strcpy, memmove, crtOperatorNew, crtOperatorDelete, memset, crtBeginThread, crtEndThread } from "./crt.js";
+import { CPacket, CPacketAck, setClass } from "./classes.ts";
+import { crtBeginThread, crtEndThread, crtOperatorDelete, memmove, memset, strcpy } from "./crt.js";
 import { readTickCount } from "./free_407e51.js";
 import { setSocketNonBlocking } from "./free_42ff42.js";
 import { appendErrorLog } from "./free_433b20.js";
 import { parsePingReplyMessage } from "./free_4431c0.js";
 import { parsePacketPlayerId, readPacketAckHeader } from "./free_457d79.js";
-import { isSequenceAtOrBefore, isSequenceBefore, isSequenceSuccessor, isTurnSequencePacket, doNothing } from "./free_464460.js";
+import { doNothing, isSequenceAtOrBefore, isSequenceBefore, isSequenceSuccessor, isTurnSequencePacket } from "./free_464460.js";
 // </imports>
 
 // Port of sub_4654a1 — PseudoC-result/sub_4654a1.c; (no ghidra file); disasm 0x4654a1
@@ -58,6 +58,9 @@ export function runUdpServerCommThread(comm: any) {
 // vtable 0x491780
 export class CCUDPGameServerComm {
     [key: string]: any;   // fields are not declared yet
+    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
+    constructor() { initLayout(this, new.target); }
+
     // Port of sub_4654b3 — PseudoC-result/sub_4654b3.c; (no ghidra file); disasm 0x4654b3
     // vt+0x0c. __thiscall (ecx = this, @0x4654bf), plain ret. Initialise: WSAStartup(1.1), creates the UDP socket
     // (+0x4), resolves the local host address into SOCKADDR_IN +0x14 (gethostname/gethostbyname) and binds the socket
@@ -210,8 +213,7 @@ export class CCUDPGameServerComm {
         return 3;                                         // 0x46577b: mov eax, 0x3; 0x465784: ret 0x8
       }
       // 0x4656d9..0x4656e3: push 0x134; call sub_46a378 (operator new); add esp, 4
-      eax = crtOperatorNew(0x134);
-      zeroInit(eax, 'CPacketAck');                        // decision X2: new memory is zero-filled (ctor sub_45a000)
+      eax = new CPacketAck();
       var_4 = eax;                                        // 0x4656e8: mov [ebp-0x4], eax
       if (eax !== 0) {                                    // 0x4656e6/0x4656eb: test eax, eax; je 0x4656f7
         var_4 = eax.initPacketAck();                          // 0x4656ed..0x4656f4: mov ecx, eax; call sub_45a000; mov [ebp-0x4], eax
@@ -260,8 +262,7 @@ export class CCUDPGameServerComm {
         this.queuedGamePacketCount = (this.queuedGamePacketCount - 1) | 0;      // 0x465815: dec dword [ebx+0x13c]
       }
       // 0x46581b..0x465828: push 0x10c; call sub_46a378 (operator new); add esp, 4; mov edi, eax
-      let edi: any = crtOperatorNew(0x10c);
-      zeroInit(edi, 'CPacket');                           // decision X2: new memory is zero-filled (ctor sub_442b70)
+      let edi: any = new CPacket();
       if (edi !== 0) {                                    // 0x46582a..0x46582c: test edi, edi; je 0x465837
         edi = edi.initPacket();                            // 0x46582e..0x465835: mov ecx, edi; call sub_442b70; mov edi, eax
       }
@@ -295,8 +296,7 @@ export class CCUDPGameServerComm {
         return 0;                                         // 0x465935: xor eax, eax; 0x46593d: ret 0x4
       }
       // 0x4658c1..0x4658ce: push 0x10c; call sub_46a378 (operator new); add esp, 4; mov edi, eax
-      let edi: any = crtOperatorNew(0x10c);
-      zeroInit(edi, 'CPacket');                           // decision X2: new memory is zero-filled (ctor sub_442b70)
+      let edi: any = new CPacket();
       if (edi !== 0) {                                    // 0x4658d0..0x4658d2: test edi, edi; je 0x4658dd
         edi = edi.initPacket();                            // 0x4658d4..0x4658db: mov ecx, edi; call sub_442b70; mov edi, eax
       }
@@ -340,8 +340,7 @@ export class CCUDPGameServerComm {
             // 0x465be5..0x465bf3: mov ecx, [ebx+0x1b0]; add ecx, 0x3e8; cmp eax, ecx; jle 0x465c4d (signed)
             if ((eax | 0) > ((this.lastPingTick + 0x3e8) | 0)) {
               // 0x465bf5..0x465c02: push 0x134; call sub_46a378 (operator new); add esp, 4; mov esi, eax
-              let esi: any = crtOperatorNew(0x134);
-              zeroInit(esi, 'CPacketAck');                // decision X2: new memory is zero-filled (ctor sub_45a000)
+              let esi: any = new CPacketAck();
               if (esi !== 0) {                            // 0x465c04..0x465c06: test esi, esi; je 0x465c11
                 esi = esi.initPacketAck();                    // 0x465c08..0x465c0f: mov ecx, esi; call sub_45a000; mov esi, eax
               }
@@ -463,8 +462,7 @@ export class CCUDPGameServerComm {
         return 0;                                         // 0x465ecc: xor eax, eax; 0x465ed4: ret 0x4
       }
       // 0x465e57..0x465e64: push 0x134; call sub_46a378 (operator new); add esp, 4; mov edi, eax
-      let edi: any = crtOperatorNew(0x134);
-      zeroInit(edi, 'CPacketAck');                        // decision X2: new memory is zero-filled (ctor sub_45a000)
+      let edi: any = new CPacketAck();
       if (edi !== 0) {                                    // 0x465e66..0x465e68: test edi, edi; je 0x465e73
         edi = edi.initPacketAck();                            // 0x465e6a..0x465e71: mov ecx, edi; call sub_45a000; mov edi, eax
       }
@@ -693,8 +691,7 @@ export class CCUDPGameServerComm {
         return 0;                                         // 0x4659b6: xor eax, eax; 0x4659be: ret 0x4
       }
       // 0x465988..0x465995: push 0x134; call sub_46a378 (operator new); add esp, 4; mov ebx, eax
-      let ebx: any = crtOperatorNew(0x134);
-      zeroInit(ebx, 'CPacketAck');                        // decision X2: new memory is zero-filled (ctor sub_45a050)
+      let ebx: any = new CPacketAck();
       if (ebx !== 0) {                                    // 0x465997..0x465999: test ebx, ebx; je 0x4659b0
         // 0x46599b..0x4659a9: push [ebp-0xc]; push [ebp-0x10]; push [ebp-0x14]; push [ebp-0x18]; mov ecx, ebx;
         // call sub_45a050 (ret 0x10). The 16-byte SOCKADDR_IN is passed by value as 4 dword slots: s0 = family word |
@@ -765,8 +762,7 @@ export class CCUDPGameServerComm {
         // 0x465a9d: jmp 0x465ae9
       } else if (eax === 0xd) {
         // 0x465a9f..0x465aac: push 0x10c; call sub_46a378 (operator new); add esp, 4; mov ebx, eax
-        eax = crtOperatorNew(0x10c);
-        zeroInit(eax, 'CPacket');                         // decision X2: new memory is zero-filled (ctor sub_442b70)
+        eax = new CPacket();
         let ebx: any = eax;
         if (ebx !== 0) {                                  // 0x465aae..0x465ab0: test ebx, ebx; je 0x465abb
           eax = ebx.initPacket();                          // 0x465ab2..0x465ab4: mov ecx, ebx; call sub_442b70

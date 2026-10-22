@@ -14,10 +14,10 @@
 import { callAddr } from "../runtime/fnreg.js";
 import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
-import { zeroInit } from "../runtime/layouts.js";
 import { hi16s, lo16s, setHi16, setLo16, ugt, ult, unported } from "../runtime/mem.js";
 import { abs, add, div, fromDouble, fromInt32, mul, sqrt, sub, toDouble, toFloat32 } from "../runtime/x87.js";
-import { strcmp, pow, crtOperatorNew, crtAssert } from "./crt.js";
+import { CCommand_Id20, CCommand_Id21, CCommand_Id22, CCommand_Id23, CCommand_Id24, CCommand_Id26, CCommand_Id27, CCommand_Id30, CCommand_Id33, CCommand_Id34, CCommand_Id36, CCommand_Id37, CCommand_Id38, CCommand_Id39, CCommand_Id40, CCommand_Id41, CCommand_Id42, CControl_Id01, CControl_Id02, CControl_Id03, CControl_Id04, CControl_Id05, CControl_Id06, CControl_Id07, CControl_Id19, CControl_Id31, CControl_Id32, CControl_Id50, CEmptyLot, CResidentialBuilding, CRoad } from "./classes.ts";
+import { crtAssert, pow, strcmp } from "./crt.js";
 import { getMinutesPerWeek } from "./free_402000.js";
 import { getBaseTimeInterval } from "./free_40f126.js";
 // </imports>
@@ -181,9 +181,8 @@ export function getConst10080Indirect() {
 /** Factory: allocates and default-constructs a CResidentialBuilding (tag table entry 0). */
 export function createResidentialBuilding() {
     // 0x42fd54..0x42fd5b: push 0x48; call 0x46a378 (operator new); add esp, 4
-    let ebx = crtOperatorNew(0x48);                          // 0x42fd5e: mov ebx, eax
+    let ebx = new CResidentialBuilding();                          // 0x42fd5e: mov ebx, eax
     if (ebx) {                                           // 0x42fd60: test ebx, ebx; je 0x42fd6d
-        zeroInit(ebx, 'CResidentialBuilding');           // decision X2 (ctor sub_430200 = CResidentialBuilding, size 0x48)
         ebx = ebx.initResidentialBuildingDefault();                           // 0x42fd64..0x42fd6b: mov ecx, ebx; call 0x430200; mov ebx, eax
     }
     return ebx;                                          // 0x42fd6d: mov eax, ebx
@@ -194,9 +193,8 @@ export function createResidentialBuilding() {
 /** Factory: allocates and default-constructs a CRoad (tag table entry 1). */
 export function createRoad() {
     // 0x42fd76..0x42fd7d: push 0x44; call 0x46a378 (operator new); add esp, 4
-    let ebx = crtOperatorNew(0x44);                          // 0x42fd80: mov ebx, eax
+    let ebx = new CRoad();                          // 0x42fd80: mov ebx, eax
     if (ebx) {                                           // 0x42fd82: test ebx, ebx; je 0x42fd8f
-        zeroInit(ebx, 'CRoad');                          // decision X2 (ctor sub_430260 = CRoad, size 0x44)
         ebx = ebx.initRoadDefault();                           // 0x42fd86..0x42fd8d: mov ecx, ebx; call 0x430260; mov ebx, eax
     }
     return ebx;                                          // 0x42fd8f: mov eax, ebx
@@ -207,9 +205,8 @@ export function createRoad() {
 /** Factory: allocates and default-constructs a CEmptyLot (tag table entry 2). */
 export function createEmptyLot() {
     // 0x42fd98..0x42fd9f: push 0x44; call 0x46a378 (operator new); add esp, 4
-    let ebx = crtOperatorNew(0x44);                          // 0x42fda2: mov ebx, eax
+    let ebx = new CEmptyLot();                          // 0x42fda2: mov ebx, eax
     if (ebx) {                                           // 0x42fda4: test ebx, ebx; je 0x42fdb1
-        zeroInit(ebx, 'CEmptyLot');                      // decision X2 (ctor sub_430280 = CEmptyLot, size 0x44)
         ebx = ebx.initEmptyLotDefault();                           // 0x42fda8..0x42fdaf: mov ecx, ebx; call 0x430280; mov ebx, eax
     }
     return ebx;                                          // 0x42fdb1: mov eax, ebx
@@ -266,225 +263,197 @@ export function createObjectByTypeId(typeId) {
     switch (target) {
         case 0x42fe3f:                                   // ---- 0x42fe3f (fragment sub_42fe3f), id 1 ----
             // 0x42fe3f..0x42fe49: push 0x7878; call 0x46a378; add esp, 4; 0x42fe4c: mov ebx, eax
-            p = crtOperatorNew(0x7878);
+            p = new CControl_Id01();
             if (p) {                                     // 0x42fe4e: test ebx, ebx; je 0x42fe5b
-                zeroInit(p, 'CControl_Id01');            // decision X2 (ctor sub_403cf0 = CControl_Id01)
                 p = p.initControlId01Default();                       // 0x42fe52..0x42fe59: mov ecx, ebx; call 0x403cf0; mov ebx, eax
             }
             esi = p;                                     // 0x42fe5b: mov esi, ebx; 0x42fe5d: jmp 0x4301d0
             break;
         case 0x42fe62:                                   // ---- 0x42fe62 (fragment sub_42fe62), id 2 ----
-            p = crtOperatorNew(0x78);                        // 0x42fe62..0x42fe6c: push 0x78; call 0x46a378; mov ebx, eax
+            p = new CControl_Id02();                        // 0x42fe62..0x42fe6c: push 0x78; call 0x46a378; mov ebx, eax
             if (p) {                                     // 0x42fe6e: test ebx, ebx; je 0x42fe7b
-                zeroInit(p, 'CControl_Id02');            // decision X2 (ctor sub_404326 = CControl_Id02)
                 p = p.initControlId02Default();                       // 0x42fe72..0x42fe79: mov ecx, ebx; call 0x404326; mov ebx, eax
             }
             esi = p;                                     // 0x42fe7b: mov esi, ebx; 0x42fe7d: jmp 0x4301d0
             break;
         case 0x42fe82:                                   // ---- 0x42fe82 (fragment sub_42fe82), id 3 ----
-            p = crtOperatorNew(0x10);                        // 0x42fe82..0x42fe8c: push 0x10; call 0x46a378; mov ebx, eax
+            p = new CControl_Id03();                        // 0x42fe82..0x42fe8c: push 0x10; call 0x46a378; mov ebx, eax
             if (p) {                                     // 0x42fe8e: test ebx, ebx; je 0x42fe9b
-                zeroInit(p, 'CControl_Id03');            // decision X2 (ctor sub_404660 = CControl_Id03)
                 p = p.initControlId03();                       // 0x42fe92..0x42fe99: mov ecx, ebx; call 0x404660; mov ebx, eax
             }
             esi = p;                                     // 0x42fe9b: mov esi, ebx; 0x42fe9d: jmp 0x4301d0
             break;
         case 0x42fea2:                                   // ---- 0x42fea2 (fragment sub_42fea2), id 4 ----
-            p = crtOperatorNew(0x14);                        // 0x42fea2..0x42feac: push 0x14; call 0x46a378; mov ebx, eax
+            p = new CControl_Id04();                        // 0x42fea2..0x42feac: push 0x14; call 0x46a378; mov ebx, eax
             if (p) {                                     // 0x42feae: test ebx, ebx; je 0x42febb
-                zeroInit(p, 'CControl_Id04');            // decision X2 (ctor sub_404700 = CControl_Id04)
                 p = p.initControlId04Default();                       // 0x42feb2..0x42feb9: mov ecx, ebx; call 0x404700; mov ebx, eax
             }
             esi = p;                                     // 0x42febb: mov esi, ebx; 0x42febd: jmp 0x4301d0
             break;
         case 0x42fec2:                                   // ---- 0x42fec2 (fragment sub_42fec2), id 5 ----
-            p = crtOperatorNew(0x14);                        // 0x42fec2..0x42fecc: push 0x14; call 0x46a378; mov ebx, eax
+            p = new CControl_Id05();                        // 0x42fec2..0x42fecc: push 0x14; call 0x46a378; mov ebx, eax
             if (p) {                                     // 0x42fece: test ebx, ebx; je 0x42fedb
-                zeroInit(p, 'CControl_Id05');            // decision X2 (ctor sub_4047c0 = CControl_Id05)
                 p = p.initControlId05Default();                       // 0x42fed2..0x42fed9: mov ecx, ebx; call 0x4047c0; mov ebx, eax
             }
             esi = p;                                     // 0x42fedb: mov esi, ebx; 0x42fedd: jmp 0x4301d0
             break;
         case 0x42fee2:                                   // ---- 0x42fee2 (fragment sub_42fee2), id 6 ----
-            p = crtOperatorNew(0x18);                        // 0x42fee2..0x42feec: push 0x18; call 0x46a378; mov ebx, eax
+            p = new CControl_Id06();                        // 0x42fee2..0x42feec: push 0x18; call 0x46a378; mov ebx, eax
             if (p) {                                     // 0x42feee: test ebx, ebx; je 0x42fefb
-                zeroInit(p, 'CControl_Id06');            // decision X2 (ctor sub_404890 = CControl_Id06)
                 p = p.initControlId06Default();                       // 0x42fef2..0x42fef9: mov ecx, ebx; call 0x404890; mov ebx, eax
             }
             esi = p;                                     // 0x42fefb: mov esi, ebx; 0x42fefd: jmp 0x4301d0
             break;
         case 0x42ff02:                                   // ---- 0x42ff02 (fragment sub_42ff02), id 7 ----
-            p = crtOperatorNew(0x18);                        // 0x42ff02..0x42ff0c: push 0x18; call 0x46a378; mov ebx, eax
+            p = new CControl_Id07();                        // 0x42ff02..0x42ff0c: push 0x18; call 0x46a378; mov ebx, eax
             if (p) {                                     // 0x42ff0e: test ebx, ebx; je 0x42ff1b
-                zeroInit(p, 'CControl_Id07');            // decision X2 (ctor sub_4049b0 = CControl_Id07)
                 p = p.initControlId07Default();                       // 0x42ff12..0x42ff19: mov ecx, ebx; call 0x4049b0; mov ebx, eax
             }
             esi = p;                                     // 0x42ff1b: mov esi, ebx; 0x42ff1d: jmp 0x4301d0
             break;
         case 0x42ff22:                                   // ---- 0x42ff22 (fragment sub_42ff22), id 19 ----
-            p = crtOperatorNew(0x18);                        // 0x42ff22..0x42ff2c: push 0x18; call 0x46a378; mov ebx, eax
+            p = new CControl_Id19();                        // 0x42ff22..0x42ff2c: push 0x18; call 0x46a378; mov ebx, eax
             if (p) {                                     // 0x42ff2e: test ebx, ebx; je 0x42ff3b
-                zeroInit(p, 'CControl_Id19');            // decision X2 (ctor sub_4302a0 = CControl_Id19)
                 p = p.initControlId19Default();                       // 0x42ff32..0x42ff39: mov ecx, ebx; call 0x4302a0; mov ebx, eax
             }
             esi = p;                                     // 0x42ff3b: mov esi, ebx; 0x42ff3d: jmp 0x4301d0
             break;
         case 0x42ff42:                                   // ---- 0x42ff42, id 20 ----
-            p = crtOperatorNew(0x28);                        // 0x42ff42..0x42ff4c: push 0x28; call 0x46a378; mov ebx, eax
+            p = new CCommand_Id20();                        // 0x42ff42..0x42ff4c: push 0x28; call 0x46a378; mov ebx, eax
             if (p) {                                     // 0x42ff4e: test ebx, ebx; je 0x42ff5b
-                zeroInit(p, 'CCommand_Id20');            // decision X2 (ctor sub_4302c0 = CCommand_Id20)
                 p = p.initCommandId20Default();                       // 0x42ff52..0x42ff59: mov ecx, ebx; call 0x4302c0; mov ebx, eax
             }
             esi = p;                                     // 0x42ff5b: mov esi, ebx; 0x42ff5d: jmp 0x4301d0
             break;
         case 0x42ff62:                                   // ---- 0x42ff62, id 21 ----
-            p = crtOperatorNew(0x38);                        // 0x42ff62..0x42ff6c: push 0x38; call 0x46a378; mov ebx, eax
+            p = new CCommand_Id21();                        // 0x42ff62..0x42ff6c: push 0x38; call 0x46a378; mov ebx, eax
             if (p) {                                     // 0x42ff6e: test ebx, ebx; je 0x42ff7b
-                zeroInit(p, 'CCommand_Id21');            // decision X2 (ctor sub_4302e0 = CCommand_Id21)
                 p = p.initCommandId21Default();                       // 0x42ff72..0x42ff79: mov ecx, ebx; call 0x4302e0; mov ebx, eax
             }
             esi = p;                                     // 0x42ff7b: mov esi, ebx; 0x42ff7d: jmp 0x4301d0
             break;
         case 0x42ff82:                                   // ---- 0x42ff82, id 22 ----
-            p = crtOperatorNew(0x38);                        // 0x42ff82..0x42ff8c: push 0x38; call 0x46a378; mov ebx, eax
+            p = new CCommand_Id22();                        // 0x42ff82..0x42ff8c: push 0x38; call 0x46a378; mov ebx, eax
             if (p) {                                     // 0x42ff8e: test ebx, ebx; je 0x42ff9b
-                zeroInit(p, 'CCommand_Id22');            // decision X2 (ctor sub_430310 = CCommand_Id22)
                 p = p.initCommandId22Default();                       // 0x42ff92..0x42ff99: mov ecx, ebx; call 0x430310; mov ebx, eax
             }
             esi = p;                                     // 0x42ff9b: mov esi, ebx; 0x42ff9d: jmp 0x4301d0
             break;
         case 0x42ffa2:                                   // ---- 0x42ffa2, id 23 ----
-            p = crtOperatorNew(0x60);                        // 0x42ffa2..0x42ffac: push 0x60; call 0x46a378; mov ebx, eax
+            p = new CCommand_Id23();                        // 0x42ffa2..0x42ffac: push 0x60; call 0x46a378; mov ebx, eax
             if (p) {                                     // 0x42ffae: test ebx, ebx; je 0x42ffbb
-                zeroInit(p, 'CCommand_Id23');            // decision X2 (ctor sub_429ae0 = CCommand_Id23)
                 p = p.initCommandId23Default();                       // 0x42ffb2..0x42ffb9: mov ecx, ebx; call 0x429ae0; mov ebx, eax
             }
             esi = p;                                     // 0x42ffbb: mov esi, ebx; 0x42ffbd: jmp 0x4301d0
             break;
         case 0x42ffc2:                                   // ---- 0x42ffc2, id 24 ----
-            p = crtOperatorNew(0x28);                        // 0x42ffc2..0x42ffcc: push 0x28; call 0x46a378; mov ebx, eax
+            p = new CCommand_Id24();                        // 0x42ffc2..0x42ffcc: push 0x28; call 0x46a378; mov ebx, eax
             if (p) {                                     // 0x42ffce: test ebx, ebx; je 0x42ffdb
-                zeroInit(p, 'CCommand_Id24');            // decision X2 (ctor sub_430340 = CCommand_Id24)
                 p = p.initCommandId24Default();                       // 0x42ffd2..0x42ffd9: mov ecx, ebx; call 0x430340; mov ebx, eax
             }
             esi = p;                                     // 0x42ffdb: mov esi, ebx; 0x42ffdd: jmp 0x4301d0
             break;
         case 0x42ffe2:                                   // ---- 0x42ffe2, id 26 ----
-            p = crtOperatorNew(0x28);                        // 0x42ffe2..0x42ffec: push 0x28; call 0x46a378; mov ebx, eax
+            p = new CCommand_Id26();                        // 0x42ffe2..0x42ffec: push 0x28; call 0x46a378; mov ebx, eax
             if (p) {                                     // 0x42ffee: test ebx, ebx; je 0x42fffb
-                zeroInit(p, 'CCommand_Id26');            // decision X2 (ctor sub_430360 = CCommand_Id26)
                 p = p.initCommandId26Default();                       // 0x42fff2..0x42fff9: mov ecx, ebx; call 0x430360; mov ebx, eax
             }
             esi = p;                                     // 0x42fffb: mov esi, ebx; 0x42fffd: jmp 0x4301d0
             break;
         case 0x430002:                                   // ---- 0x430002, id 27 ----
-            p = crtOperatorNew(0x28);                        // 0x430002..0x43000c: push 0x28; call 0x46a378; mov ebx, eax
+            p = new CCommand_Id27();                        // 0x430002..0x43000c: push 0x28; call 0x46a378; mov ebx, eax
             if (p) {                                     // 0x43000e: test ebx, ebx; je 0x43001b
-                zeroInit(p, 'CCommand_Id27');            // decision X2 (ctor sub_430380 = CCommand_Id27)
                 p = p.initCommandId27Default();                       // 0x430012..0x430019: mov ecx, ebx; call 0x430380; mov ebx, eax
             }
             esi = p;                                     // 0x43001b: mov esi, ebx; 0x43001d: jmp 0x4301d0
             break;
         case 0x430022:                                   // ---- 0x430022, id 30 ----
-            p = crtOperatorNew(0x30);                        // 0x430022..0x43002c: push 0x30; call 0x46a378; mov ebx, eax
+            p = new CCommand_Id30();                        // 0x430022..0x43002c: push 0x30; call 0x46a378; mov ebx, eax
             if (p) {                                     // 0x43002e: test ebx, ebx; je 0x43003b
-                zeroInit(p, 'CCommand_Id30');            // decision X2 (ctor sub_4303a0 = CCommand_Id30)
                 p = p.initCommandId30Default();                       // 0x430032..0x430039: mov ecx, ebx; call 0x4303a0; mov ebx, eax
             }
             esi = p;                                     // 0x43003b: mov esi, ebx; 0x43003d: jmp 0x4301d0
             break;
         case 0x430042:                                   // ---- 0x430042, id 31 ----
-            p = crtOperatorNew(0x8c);                        // 0x430042..0x43004f: push 0x8c; call 0x46a378; mov ebx, eax
+            p = new CControl_Id31();                        // 0x430042..0x43004f: push 0x8c; call 0x46a378; mov ebx, eax
             if (p) {                                     // 0x430051: test ebx, ebx; je 0x43005e
-                zeroInit(p, 'CControl_Id31');            // decision X2 (ctor sub_403de5 = CControl_Id31)
                 p = p.initControlId31Default();                       // 0x430055..0x43005c: mov ecx, ebx; call 0x403de5; mov ebx, eax
             }
             esi = p;                                     // 0x43005e: mov esi, ebx; 0x430060: jmp 0x4301d0
             break;
         case 0x430065:                                   // ---- 0x430065, id 32 ----
-            p = crtOperatorNew(0x8c);                        // 0x430065..0x430072: push 0x8c; call 0x46a378; mov ebx, eax
+            p = new CControl_Id32();                        // 0x430065..0x430072: push 0x8c; call 0x46a378; mov ebx, eax
             if (p) {                                     // 0x430074: test ebx, ebx; je 0x430081
-                zeroInit(p, 'CControl_Id32');            // decision X2 (ctor sub_403f72 = CControl_Id32)
                 p = p.initControlId32Default();                       // 0x430078..0x43007f: mov ecx, ebx; call 0x403f72; mov ebx, eax
             }
             esi = p;                                     // 0x430081: mov esi, ebx; 0x430083: jmp 0x4301d0
             break;
         case 0x430088:                                   // ---- 0x430088, id 33 ----
-            p = crtOperatorNew(0x6c);                        // 0x430088..0x430092: push 0x6c; call 0x46a378; mov ebx, eax
+            p = new CCommand_Id33();                        // 0x430088..0x430092: push 0x6c; call 0x46a378; mov ebx, eax
             if (p) {                                     // 0x430094: test ebx, ebx; je 0x4300a1
-                zeroInit(p, 'CCommand_Id33');            // decision X2 (ctor sub_4303d0 = CCommand_Id33)
                 p = p.initCommandId33Default();                       // 0x430098..0x43009f: mov ecx, ebx; call 0x4303d0; mov ebx, eax
             }
             esi = p;                                     // 0x4300a1: mov esi, ebx; 0x4300a3: jmp 0x4301d0
             break;
         case 0x4300a8:                                   // ---- 0x4300a8, id 34 ----
-            p = crtOperatorNew(0x64);                        // 0x4300a8..0x4300b2: push 0x64; call 0x46a378; mov ebx, eax
+            p = new CCommand_Id34();                        // 0x4300a8..0x4300b2: push 0x64; call 0x46a378; mov ebx, eax
             if (p) {                                     // 0x4300b4: test ebx, ebx; je 0x4300c1
-                zeroInit(p, 'CCommand_Id34');            // decision X2 (ctor sub_428bf3 = CCommand_Id34)
                 p = p.initCommandId34Default();                       // 0x4300b8..0x4300bf: mov ecx, ebx; call 0x428bf3; mov ebx, eax
             }
             esi = p;                                     // 0x4300c1: mov esi, ebx; 0x4300c3: jmp 0x4301d0
             break;
         case 0x4300c8:                                   // ---- 0x4300c8, id 36 ----
-            p = crtOperatorNew(0x28);                        // 0x4300c8..0x4300d2: push 0x28; call 0x46a378; mov ebx, eax
+            p = new CCommand_Id36();                        // 0x4300c8..0x4300d2: push 0x28; call 0x46a378; mov ebx, eax
             if (p) {                                     // 0x4300d4: test ebx, ebx; je 0x4300e1
-                zeroInit(p, 'CCommand_Id36');            // decision X2 (ctor sub_4303f0 = CCommand_Id36)
                 p = p.initCommandId36Default();                       // 0x4300d8..0x4300df: mov ecx, ebx; call 0x4303f0; mov ebx, eax
             }
             esi = p;                                     // 0x4300e1: mov esi, ebx; 0x4300e3: jmp 0x4301d0
             break;
         case 0x4300e8:                                   // ---- 0x4300e8, id 37 ----
-            p = crtOperatorNew(0x28);                        // 0x4300e8..0x4300f2: push 0x28; call 0x46a378; mov ebx, eax
+            p = new CCommand_Id37();                        // 0x4300e8..0x4300f2: push 0x28; call 0x46a378; mov ebx, eax
             if (p) {                                     // 0x4300f4: test ebx, ebx; je 0x430101
-                zeroInit(p, 'CCommand_Id37');            // decision X2 (ctor sub_430410 = CCommand_Id37)
                 p = p.initCommandId37Default();                       // 0x4300f8..0x4300ff: mov ecx, ebx; call 0x430410; mov ebx, eax
             }
             esi = p;                                     // 0x430101: mov esi, ebx; 0x430103: jmp 0x4301d0
             break;
         case 0x430108:                                   // ---- 0x430108, id 38 ----
-            p = crtOperatorNew(0x60);                        // 0x430108..0x430112: push 0x60; call 0x46a378; mov ebx, eax
+            p = new CCommand_Id38();                        // 0x430108..0x430112: push 0x60; call 0x46a378; mov ebx, eax
             if (p) {                                     // 0x430114: test ebx, ebx; je 0x430121
-                zeroInit(p, 'CCommand_Id38');            // decision X2 (ctor sub_430430 = CCommand_Id38)
                 p = p.initCommandId38Default();                       // 0x430118..0x43011f: mov ecx, ebx; call 0x430430; mov ebx, eax
             }
             esi = p;                                     // 0x430121: mov esi, ebx; 0x430123: jmp 0x4301d0
             break;
         case 0x430128:                                   // ---- 0x430128, id 39 ----
-            p = crtOperatorNew(0x68);                        // 0x430128..0x430132: push 0x68; call 0x46a378; mov ebx, eax
+            p = new CCommand_Id39();                        // 0x430128..0x430132: push 0x68; call 0x46a378; mov ebx, eax
             if (p) {                                     // 0x430134: test ebx, ebx; je 0x430141
-                zeroInit(p, 'CCommand_Id39');            // decision X2 (ctor sub_430450 = CCommand_Id39)
                 p = p.initCommandId39Default();                       // 0x430138..0x43013f: mov ecx, ebx; call 0x430450; mov ebx, eax
             }
             esi = p;                                     // 0x430141: mov esi, ebx; 0x430143: jmp 0x4301d0
             break;
         case 0x430148:                                   // ---- 0x430148, id 40 ----
-            p = crtOperatorNew(0x60);                        // 0x430148..0x430152: push 0x60; call 0x46a378; mov ebx, eax
+            p = new CCommand_Id40();                        // 0x430148..0x430152: push 0x60; call 0x46a378; mov ebx, eax
             if (p) {                                     // 0x430154: test ebx, ebx; je 0x430161
-                zeroInit(p, 'CCommand_Id40');            // decision X2 (ctor sub_430470 = CCommand_Id40)
                 p = p.initCommandId40Default();                       // 0x430158..0x43015f: mov ecx, ebx; call 0x430470; mov ebx, eax
             }
             esi = p;                                     // 0x430161: mov esi, ebx; 0x430163: jmp 0x4301d0
             break;
         case 0x430165:                                   // ---- 0x430165, id 41 ----
-            p = crtOperatorNew(0x28);                        // 0x430165..0x43016f: push 0x28; call 0x46a378; mov ebx, eax
+            p = new CCommand_Id41();                        // 0x430165..0x43016f: push 0x28; call 0x46a378; mov ebx, eax
             if (p) {                                     // 0x430171: test ebx, ebx; je 0x43017e
-                zeroInit(p, 'CCommand_Id41');            // decision X2 (ctor sub_430490 = CCommand_Id41)
                 p = p.initCommandId41Default();                       // 0x430175..0x43017c: mov ecx, ebx; call 0x430490; mov ebx, eax
             }
             esi = p;                                     // 0x43017e: mov esi, ebx; 0x430180: jmp 0x4301d0
             break;
         case 0x430182:                                   // ---- 0x430182, id 42 ----
-            p = crtOperatorNew(0x28);                        // 0x430182..0x43018c: push 0x28; call 0x46a378; mov ebx, eax
+            p = new CCommand_Id42();                        // 0x430182..0x43018c: push 0x28; call 0x46a378; mov ebx, eax
             if (p) {                                     // 0x43018e: test ebx, ebx; je 0x43019b
-                zeroInit(p, 'CCommand_Id42');            // decision X2 (ctor sub_4304b0 = CCommand_Id42)
                 p = p.initCommandId42Default();                       // 0x430192..0x430199: mov ecx, ebx; call 0x4304b0; mov ebx, eax
             }
             esi = p;                                     // 0x43019b: mov esi, ebx; 0x43019d: jmp 0x4301d0
             break;
         case 0x43019f:                                   // ---- 0x43019f, id 50 ----
-            p = crtOperatorNew(0x10);                        // 0x43019f..0x4301a9: push 0x10; call 0x46a378; mov ebx, eax
+            p = new CControl_Id50();                        // 0x43019f..0x4301a9: push 0x10; call 0x46a378; mov ebx, eax
             if (p) {                                     // 0x4301ab: test ebx, ebx; je 0x4301b8
-                zeroInit(p, 'CControl_Id50');            // decision X2 (ctor sub_404a80 = CControl_Id50)
                 p = p.initControlId50();                       // 0x4301af..0x4301b6: mov ecx, ebx; call 0x404a80; mov ebx, eax
             }
             esi = p;                                     // 0x4301b8: mov esi, ebx; 0x4301ba: jmp 0x4301d0

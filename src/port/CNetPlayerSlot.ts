@@ -17,11 +17,10 @@
 // "undetermined"; stored in the canonical signed form, §2).
 // <imports>
 import { G } from "../runtime/globals.js";
-import { zeroInit } from "../runtime/layouts.js";
 import { hi16u, lo16s, lo16u, localRef, ugt, ule, ult, wr32 } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_10, Ordinal_WSOCK32_9 } from "../runtime/win32.js";
-import { CRefItem, setClass } from "./classes.ts";
-import { sprintf, crtOperatorNew, crtOperatorDelete, memset } from "./crt.js";
+import { CPacketAck, CRefItem, setClass } from "./classes.ts";
+import { crtOperatorDelete, memset, sprintf } from "./crt.js";
 import { readTickCount } from "./free_407e51.js";
 import { parsePingMessage, parsePingReplyMessage } from "./free_4431c0.js";
 import { isTurnEndPacket, readPacketAckHeader } from "./free_457d79.js";
@@ -250,8 +249,7 @@ export class CNetPlayerSlot extends CRefItem {
           // UNVERIFIED: when sub_443752 fails to parse it returns 0 without writing [ebp-0x1c]; the original then pushes
           // stack garbage at 0x45b010. The port keeps the zero.
           parsePingMessage(packet, var_18, var_1c);
-          let ebx_1: any = crtOperatorNew(0x134);                // 0x45aff4..0x45b001: push 0x134; call sub_46a378; add esp, 0x4; mov ebx, eax
-          zeroInit(ebx_1, 'CPacketAck');                // decision X2: new memory is zero-filled (ctor sub_45a000)
+          let ebx_1: any = new CPacketAck();                // 0x45aff4..0x45b001: push 0x134; call sub_46a378; add esp, 0x4; mov ebx, eax
           if (ebx_1 !== 0) {                            // 0x45b003..0x45b005: test ebx, ebx; je 0x45b010
             ebx_1 = ebx_1.initPacketAck();                  // 0x45b007..0x45b00e: mov ecx, ebx; call sub_45a000; mov ebx, eax
           }
@@ -323,8 +321,7 @@ export class CNetPlayerSlot extends CRefItem {
     // (sub_45a000), fills it with sub_45a956(s0) and inserts it in list +0x48.
     /** Store a copy of the packet in the archived turn list (+0x48). */
     archiveTurnPacket(packet: any): any {
-      let ebx: any = crtOperatorNew(0x134);                      // 0x45b0b8..0x45b0c5: push 0x134; call sub_46a378; add esp, 0x4; mov ebx, eax
-      zeroInit(ebx, 'CPacketAck');                      // decision X2: new memory is zero-filled (ctor sub_45a000)
+      let ebx: any = new CPacketAck();                      // 0x45b0b8..0x45b0c5: push 0x134; call sub_46a378; add esp, 0x4; mov ebx, eax
       if (ebx !== 0) {                                  // 0x45b0c7..0x45b0c9: test ebx, ebx; je 0x45b0d4
         ebx = ebx.initPacketAck();                          // 0x45b0cb..0x45b0d2: mov ecx, ebx; call sub_45a000; mov ebx, eax
       }

@@ -38,12 +38,13 @@ import { ro_i32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { cbyte, fieldPtr, i16, localRef } from "../runtime/mem.js";
 import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
-import { sprintf, crtOperatorNew, crtOperatorDelete } from "./crt.js";
+import { CBuffer256, CDib } from "./classes.ts";
+import { crtOperatorDelete, crtOperatorNew, sprintf } from "./crt.js";
 import { ddLoadBitmap, ddSetColorKey } from "./free_402000.js";
 import { readTickCount } from "./free_407e51.js";
-import { restoreAppSurfaces, drawShadowedTextAligned } from "./free_4167a0.js";
-import { countPendingPackets, countLobbyPlayers, getPlayerInfoText, getWrappedLineCount, getWrappedLineText, appendErrorLog } from "./free_433b20.js";
-import { addPendingPacket, removeAckedPacket, resendDuePackets, addChatLine, sumChatLineCounts, iterateChatLines, hasChatMessageId, iteratePlayerList, addOrUpdatePlayer, pruneAbsentPlayers } from "./free_45f460.js";
+import { drawShadowedTextAligned, restoreAppSurfaces } from "./free_4167a0.js";
+import { appendErrorLog, countLobbyPlayers, countPendingPackets, getPlayerInfoText, getWrappedLineCount, getWrappedLineText } from "./free_433b20.js";
+import { addChatLine, addOrUpdatePlayer, addPendingPacket, hasChatMessageId, iterateChatLines, iteratePlayerList, pruneAbsentPlayers, removeAckedPacket, resendDuePackets, sumChatLineCounts } from "./free_45f460.js";
 // </imports>
 
 // Port of sub_45dff0 — PseudoC-result/sub_45dff0.c; ghidra fcn.0045dff0.c; disasm 0x45dff0
@@ -57,8 +58,7 @@ export function sendChatInputMessage(chatScreen) {
   G.data_477994.getListCommunication();                          // 0x45e016..0x45e01c: ecx = [0x477994]; call sub_419160 (result unused)
   if (cbyte(edi, 0) !== 0) {                          // 0x45e021..0x45e024: cmp byte [edi], 0x0; je 0x45e092
     // 0x45e026..0x45e033: push 0x11c; call sub_46a378 (operator new); add esp, 0x4; mov ebx, eax
-    let ebx = crtOperatorNew(0x11c);
-    zeroInit(ebx, 'CBuffer256');                      // decision X2: new memory is zero-filled (ctor sub_43e618)
+    let ebx = new CBuffer256();
     if (ebx !== 0) {                                  // 0x45e035..0x45e037: test ebx, ebx; je 0x45e042
       ebx = ebx.initBuffer256();                          // 0x45e039..0x45e040: ecx = ebx; call sub_43e618; mov ebx, eax
     }
@@ -96,9 +96,9 @@ export function nextChatSequenceNumber(chatScreen) {
 /** Refreshes the palette and loads the ChatDisp.bmp and ChatDiBu.bmp surfaces. */
 export function loadChatSurfaces(chatScreen) {
   const ebx = chatScreen;                                    // 0x45e0d8: mov ebx, ecx
-  const var_20 = zeroInit({}, 'CDib');                // [ebp-0x20] stack CDib (decision X2 for stack-local structs)
+  const var_20 = new CDib();                // [ebp-0x20] stack CDib (decision X2 for stack-local structs)
   var_20.initDib();                                 // 0x45e0da..0x45e0dd: lea ecx, [ebp-0x20]; call sub_407d50 (CDib ctor)
-  const var_18 = zeroInit({}, 'CDib');                // [ebp-0x18] stack CDib (decision X2 for stack-local structs)
+  const var_18 = new CDib();                // [ebp-0x18] stack CDib (decision X2 for stack-local structs)
   var_18.initDib();                                 // 0x45e0e2..0x45e0e5: lea ecx, [ebp-0x18]; call sub_407d50 (CDib ctor)
   const var_c = G.data_477994.getPrimarySurface();            // 0x45e0ea..0x45e0f5: ecx = [0x477994]; call sub_407800; mov [ebp-0xc], eax
   const var_4 = G.data_477994.getDirectDraw();            // 0x45e0f8..0x45e103: ecx = [0x477994]; call sub_407820; mov [ebp-0x4], eax
@@ -169,8 +169,7 @@ export function sendChatLeaveMessage(chatScreen) {
   const ebx = chatScreen;                                    // 0x45e249: mov ebx, ecx
   const var_8 = readTickCount();                         // 0x45e24b..0x45e250: call sub_408b87; mov [ebp-0x8], eax
   // 0x45e253..0x45e260: push 0x11c; call sub_46a378 (operator new); add esp, 0x4; mov esi, eax
-  let esi = crtOperatorNew(0x11c);
-  zeroInit(esi, 'CBuffer256');                        // decision X2: new memory is zero-filled (ctor sub_43e618)
+  let esi = new CBuffer256();
   let eax = esi;
   if (esi !== 0) {                                    // 0x45e262..0x45e264: test esi, esi; je 0x45e26f
     eax = esi.initBuffer256();                            // 0x45e266..0x45e268: ecx = esi; call sub_43e618
@@ -504,8 +503,7 @@ export function handleChatNetMessage(chatScreen, message) {
   //                     cmp eax, 0x40; jge 0x45e9aa (signed)
   if ((ebx.getMessageType() | 0) >= 0x3c && (ebx.getMessageType() | 0) < 0x40) {
     // 0x45e94e..0x45e95b: push 0x11c; call sub_46a378 (operator new); add esp, 0x4; mov esi, eax
-    let esi = crtOperatorNew(0x11c);
-    zeroInit(esi, 'CBuffer256');                      // decision X2: new memory is zero-filled (ctor sub_43e618)
+    let esi = new CBuffer256();
     if (esi !== 0) {                                  // 0x45e95d..0x45e95f: test esi, esi; je 0x45e96a
       esi = esi.initBuffer256();                          // 0x45e961..0x45e968: ecx = esi; call sub_43e618; mov esi, eax
     }
@@ -582,8 +580,7 @@ export function updateChatPresence(chatScreen) {
   if (i16(ebx.field_0xf8) < 0) {
     ebx.field_0xf8 = eax;                             // 0x45eade: mov word [ebx+0xf8], ax (= 0)
     // 0x45eae5..0x45eaf2: push 0x11c; call sub_46a378 (operator new); add esp, 0x4; mov esi, eax
-    esi = crtOperatorNew(0x11c);
-    zeroInit(esi, 'CBuffer256');                      // decision X2: new memory is zero-filled (ctor sub_43e618)
+    esi = new CBuffer256();
     eax = esi;
     if (esi !== 0) {                                  // 0x45eaf4..0x45eaf6: test esi, esi; je 0x45eb01
       eax = esi.initBuffer256();                          // 0x45eaf8..0x45eafa: ecx = esi; call sub_43e618
@@ -610,8 +607,7 @@ export function updateChatPresence(chatScreen) {
   if ((ebx.field_0xfc | 0) > 0x2) {
     ebx.field_0xfc = eax;                             // 0x45eb80: mov [ebx+0xfc], eax (= 0)
     // 0x45eb86..0x45eb93: push 0x11c; call sub_46a378 (operator new); add esp, 0x4; mov esi, eax
-    esi = crtOperatorNew(0x11c);
-    zeroInit(esi, 'CBuffer256');                      // decision X2: new memory is zero-filled (ctor sub_43e618)
+    esi = new CBuffer256();
     eax = esi;
     if (esi !== 0) {                                  // 0x45eb95..0x45eb97: test esi, esi; je 0x45eba2
       eax = esi.initBuffer256();                          // 0x45eb99..0x45eb9b: ecx = esi; call sub_43e618

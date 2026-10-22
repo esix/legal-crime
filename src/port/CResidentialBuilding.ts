@@ -15,9 +15,8 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
-import { zeroInit } from "../runtime/layouts.js";
 import { fieldPtr, i16, ult } from "../runtime/mem.js";
-import { CStaticObject, setClass, randomCoinFlip, randomBelow } from "./classes.ts";
+import { CPtr, CStaticObject, randomBelow, randomCoinFlip, setClass } from "./classes.ts";
 import { memmove, sprintf } from "./crt.js";
 import { getWeekLengthMinutes } from "./free_402000.js";
 import { addGameTime } from "./free_402d20.js";
@@ -30,10 +29,10 @@ export class CResidentialBuilding extends CStaticObject {
     // vtable slot +0x24; fastcall (this), plain ret (0x402489).
     onAddedToWorld(): any {
       super.onAddedToWorld();                          // 0x402439..0x40243b: ecx = ebx; call sub_438630
-      const var_10 = zeroInit({}, 'CPtr');      // [ebp-0x10] stack CPtr (decision X2 / X3)
-      const var_c = zeroInit({}, 'CPtr');       // [ebp-0xc] stack CPtr
-      const var_8 = zeroInit({}, 'CPtr');       // [ebp-8] stack CPtr
-      const var_4 = zeroInit({}, 'CPtr');       // [ebp-4] stack CPtr
+      const var_10 = new CPtr();      // [ebp-0x10] stack CPtr (decision X2 / X3)
+      const var_c = new CPtr();       // [ebp-0xc] stack CPtr
+      const var_8 = new CPtr();       // [ebp-8] stack CPtr
+      const var_4 = new CPtr();       // [ebp-4] stack CPtr
       // 0x402440..0x402447: lea eax, [ebp-0x10]; push eax; ecx = [ebx+8]; call sub_43c150 (current time -> var_10)
       this.world.copyGameTimeTo(var_10);
       // 0x40244c..0x402457: lea eax, [ebp-8]; push eax; ecx = ebx; call sub_4023f6; push dword [eax]
@@ -52,10 +51,10 @@ export class CResidentialBuilding extends CStaticObject {
     // Port of sub_402490 — PseudoC-result/sub_402490.c; ghidra fcn.00402490.c (absent); disasm 0x402490
     // vtable slot +0x2c; thiscall (this, arg2), ret 4 (0x4024f1); [ebp+8] is never read.
     onTimerEvent(eventCode: any): any {
-      const var_10 = zeroInit({}, 'CPtr');      // [ebp-0x10] stack CPtr (decision X2 / X3)
-      const var_c = zeroInit({}, 'CPtr');       // [ebp-0xc] stack CPtr
-      const var_8 = zeroInit({}, 'CPtr');       // [ebp-8] stack CPtr
-      const var_4 = zeroInit({}, 'CPtr');       // [ebp-4] stack CPtr
+      const var_10 = new CPtr();      // [ebp-0x10] stack CPtr (decision X2 / X3)
+      const var_c = new CPtr();       // [ebp-0xc] stack CPtr
+      const var_8 = new CPtr();       // [ebp-8] stack CPtr
+      const var_4 = new CPtr();       // [ebp-4] stack CPtr
       // 0x402499..0x4024a0: lea eax, [ebp-0x10]; push eax; ecx = [ebx+8]; call sub_43c150 (current time -> var_10)
       this.world.copyGameTimeTo(var_10);
       // 0x4024a5..0x4024a9: ecx = ebx; call [vt+0x170] (no pushes; for this class sub_4024f4, plain ret)
@@ -283,7 +282,7 @@ export class CResidentialBuilding extends CStaticObject {
     // Non-slot method: thiscall (this, CPtr* out), ret 4 (0x40242c). Stores a random int16 in out, returns out.
     /** Stores a random delay below 0x2760 in outDelay and returns it. */
     rollShoppingDelay(outDelay: any): any {
-      const var_4 = zeroInit({}, 'CPtr');       // [ebp-4] stack CPtr (decision X2 / X3)
+      const var_4 = new CPtr();       // [ebp-4] stack CPtr (decision X2 / X3)
       // 0x4023ff..0x402409: lea eax, [ebp-4]; push eax; ecx = [this+8]; call sub_43c150 (result unused)
       this.world.copyGameTimeTo(var_4);
       // 0x40240e: call sub_402ca0 (reads no ecx; returns sub_402cd0() = 0x2760)

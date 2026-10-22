@@ -7,15 +7,18 @@
 // +0x108 creation tick, +0x10c dword, +0x110 dword (Network.md:1156).
 // CList iteration modes for sub_41f3c2: 4 = first, 5 = next; sub_41f3e0 mode 8 = append.
 // <imports>
-import { zeroInit } from "../runtime/layouts.js";
+import { initLayout } from "../runtime/layouts.js";
 import { cbyte, lo16s, lo16u } from "../runtime/mem.js";
-import { crtOperatorNew } from "./crt.js";
+import { CRefItem_48d48c } from "./classes.ts";
 import { readTickCount } from "./free_407e51.js";
 // </imports>
 
-// CMsgLog has no vtable; its member functions are methods of this class. zeroInit(obj, 'CMsgLog') gives an object its prototype.
+// CMsgLog has no vtable; its member functions are methods of this class (create one with new CMsgLog()).
 export class CMsgLog {
     [key: string]: any;   // fields are not declared yet
+    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
+    constructor() { initLayout(this, new.target); }
+
 
     // Port of sub_43c505 — PseudoC-result/sub_43c505.c; ghidra fcn.0043c505.c; disasm 0x43c505
     // ABI: ecx = this; plain `ret`; returns this (0x43c514: mov eax, [ebp-4]).
@@ -55,9 +58,8 @@ export class CMsgLog {
       if (cbyte(text, 0) === 0) {       // 0x43c574..0x43c577: mov eax, [ebp+8]; cmp byte [eax], 0; je 0x43c613
         return 0;                       // 0x43c613: xor eax, eax
       }
-      let ebx: any = crtOperatorNew(0x114);      // 0x43c580..0x43c585: push 0x114; call 0x46a378 (operator new)
+      let ebx: any = new CRefItem_48d48c();      // 0x43c580..0x43c585: push 0x114; call 0x46a378 (operator new)
       if (ebx) {                        // 0x43c58f: test ebx, ebx; je 0x43c5a5
-        zeroInit(ebx, 'CRefItem_48d48c'); // decision X2: new memory is zero-filled
         ebx = ebx.initRefItem48d48c(text, location, kind); // 0x43c593..0x43c59e: push [ebp+0x10]; push [ebp+0xc]; push [ebp+8]; mov ecx, ebx; call 0x43c4b0
       }
       if (!ebx) {                       // 0x43c5a5: test ebx, ebx; jne 0x43c5b4

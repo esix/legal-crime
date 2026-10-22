@@ -18,7 +18,8 @@ import { G } from "../runtime/globals.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { localRef, uge } from "../runtime/mem.js";
 import { GetCurrentThread, Ordinal_WSOCK32_1, Ordinal_WSOCK32_3, SetThreadPriority } from "../runtime/win32.js";
-import { crtOperatorNew, atol, atoi, crtEndThread } from "./crt.js";
+import { CRefItem_48d8d0 } from "./classes.ts";
+import { atoi, atol, crtEndThread } from "./crt.js";
 import { setSocketNonBlocking } from "./free_42ff42.js";
 import { runTcpServerLoop } from "./free_445613.js";
 // </imports>
@@ -527,8 +528,7 @@ export function acceptServerConnection(server) {
     return eax;                                         // 0x4455e0..0x4455e5: ret
   }
   // 0x445599..0x4455a0: push 0x1c; call sub_46a378 (operator new); add esp, 4
-  eax = crtOperatorNew(0x1c);
-  zeroInit(eax, 'CRefItem_48d8d0');                     // decision X2: new memory is zero-filled
+  eax = new CRefItem_48d8d0();
   let ebx = eax;                                        // 0x4455a3: mov ebx, eax
   if (ebx !== 0) {                                      // 0x4455a5..0x4455a7: test ebx, ebx; je 0x4455b6
     eax = ebx.initRefItem48d8d0(esi, var_18);                 // 0x4455a9..0x4455af: push [ebp-0x18]; push esi; mov ecx, ebx; call sub_444d90

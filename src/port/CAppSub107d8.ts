@@ -4,15 +4,19 @@
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { zeroInit } from "../runtime/layouts.js";
+import { initLayout } from "../runtime/layouts.js";
 import { localRef } from "../runtime/mem.js";
-import { crtOperatorNew, memset } from "./crt.js";
+import { CBuffer256, CRefItem_48e7f4 } from "./classes.ts";
+import { memset } from "./crt.js";
 import { readTickCount } from "./free_407e51.js";
 // </imports>
 
-// CAppSub107d8 has no vtable; its member functions are methods of this class. zeroInit(obj, 'CAppSub107d8') gives an object its prototype.
+// CAppSub107d8 has no vtable; its member functions are methods of this class (create one with new CAppSub107d8()).
 export class CAppSub107d8 {
     [key: string]: any;   // fields are not declared yet
+    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
+    constructor() { initLayout(this, new.target); }
+
 
     // Port of sub_461180 — PseudoC-result/sub_461180.c; ghidra fcn.00461180.c; disasm 0x461180
     // Ctor. __fastcall (ecx = this), plain ret. Returns this. field_0x1c is not written (CApp.md §6).
@@ -82,7 +86,7 @@ export class CAppSub107d8 {
         this.sequenceNumber = 1;                 // 0x461216: mov dword [eax], 1
       }
       // 0x46121c..0x461226: push 0x14; call operator new; add esp, 4; mov ebx, eax
-      let ebx: any = zeroInit(crtOperatorNew(0x14), 'CRefItem_48e7f4'); // decision X2 (ctor sub_461030 = CRefItem_48e7f4)
+      let ebx: any = new CRefItem_48e7f4(); // decision X2 (ctor sub_461030 = CRefItem_48e7f4)
       if (ebx !== 0) {                      // 0x461228..0x46122a: test ebx, ebx; je 0x461238
         ebx = ebx.initRefItem48e7f4(packet);        // 0x46122c..0x461236: push dword [ebp+8]; mov ecx, ebx; call sub_461030; mov ebx, eax
       }
@@ -182,7 +186,7 @@ export class CAppSub107d8 {
         // GetTickCount is unsigned; cmp/jle is a signed 32-bit compare, so the result is read as int32
         if ((readTickCount() | 0) > ((this.lastKeepaliveTick + 0x7530) | 0)) {
           // 0x46142f..0x46143c: push 0x11c; call operator new; add esp, 4; mov ebx, eax
-          ebx = zeroInit(crtOperatorNew(0x11c), 'CBuffer256'); // decision X2 (ctor sub_43e618 = CBuffer256)
+          ebx = new CBuffer256(); // decision X2 (ctor sub_43e618 = CBuffer256)
           if (ebx !== 0) {                  // 0x46143e..0x461440: test ebx, ebx; je 0x46144b
             ebx = ebx.initBuffer256();          // 0x461442..0x461449: mov ecx, ebx; call sub_43e618; mov ebx, eax
           }

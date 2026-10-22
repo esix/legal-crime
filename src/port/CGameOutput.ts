@@ -2,12 +2,16 @@
 // Fields: +0x0 vtable only. All six vtable slots are empty stubs.
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
+import { initLayout } from "../runtime/layouts.js";
 import { setClass } from "./classes.ts";
 // </imports>
 
 // vtable 0x47654c
 export class CGameOutput {
     [key: string]: any;   // fields are not declared yet
+    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
+    constructor() { initLayout(this, new.target); }
+
     // Port of sub_405270 — PseudoC-result/sub_405270.c; ghidra fcn.00405270.c (absent); disasm 0x405270
     // vtable 0x47654c slot +0x14: empty, plain `ret`. No register/stack inputs; ecx (arg1) not read (Q1).
     /** Terminates the message, wraps it in a packet and sends it. */

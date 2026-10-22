@@ -8,18 +8,22 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_i32 } from "../runtime/image.js";
-import { zeroInit } from "../runtime/layouts.js";
+import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { idiv32, lo16u, ule, ult } from "../runtime/mem.js";
 import { div, fromDouble, fromInt32, mul, sub, toDouble } from "../runtime/x87.js";
+import { CDib } from "./classes.ts";
 import { crtFtol } from "./crt.js";
 import { ddLoadBitmap, ddSetColorKey, getSurfacePixel } from "./free_402000.js";
 import { restoreAppSurfaces } from "./free_4167a0.js";
 import { appendErrorLog } from "./free_433b20.js";
 // </imports>
 
-// C45fd50 has no vtable; its member functions are methods of this class. zeroInit(obj, 'C45fd50') gives an object its prototype.
+// C45fd50 has no vtable; its member functions are methods of this class (create one with new C45fd50()).
 export class C45fd50 {
     [key: string]: any;   // fields are not declared yet
+    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
+    constructor() { initLayout(this, new.target); }
+
 
     // Port of sub_45fd50 — PseudoC-result/sub_45fd50.c; ghidra fcn.0045fd50.c; disasm 0x45fd50
     // ctor. __thiscall: ecx = this (spilled [ebp-0x68] @0x45fd59), one stack slot s0 = CWorld* (ret 4 @0x45ff73).
@@ -295,7 +299,7 @@ export class C45fd50 {
     // sets its colour key from pixel (0xef, 0x1a5). Returns 1, or 0 if the surface could not be loaded.
     /** Loads GameRank.bmp and sets its colour key; returns 1 or 0. */
     loadSurface(): any {
-      const var_8 = zeroInit({}, 'CDib');                 // [ebp-0x8] stack CDib (decision X2 for stack-local structs)
+      const var_8 = new CDib();                 // [ebp-0x8] stack CDib (decision X2 for stack-local structs)
       var_8.initDib();                                  // 0x46020f..0x460212: lea ecx, [ebp-0x8]; call sub_407d50 (CDib ctor)
       // 0x460217..0x46022c: push 0; push 0; push 0x48e550 ("Pics\GameRank.bmp", _globals.md); ecx = [0x477994];
       //                     call sub_407820; push eax; call sub_407830; add esp, 0x10.

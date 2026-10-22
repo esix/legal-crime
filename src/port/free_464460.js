@@ -29,10 +29,11 @@ import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { cbyte, hi16u, lo16u, localRef, ule, ult, unported } from "../runtime/mem.js";
-import { strcpy, crtOperatorDelete, crtChkstk } from "./crt.js";
+import { CDib } from "./classes.ts";
+import { crtChkstk, crtOperatorDelete, strcpy } from "./crt.js";
 import { ddLoadBitmap } from "./free_402000.js";
 import { readTickCount } from "./free_407e51.js";
-import { restoreAppSurfaces, drawShadowedTextAligned } from "./free_4167a0.js";
+import { drawShadowedTextAligned, restoreAppSurfaces } from "./free_4167a0.js";
 import { appendErrorLog } from "./free_433b20.js";
 import { readEpisodeSection } from "./free_4670a5.js";
 // </imports>
@@ -278,7 +279,7 @@ export function createHelpWindowSurface(helpWin, unused1) {
 /** Loads Pics\HelpWin.bmp into the help window surface; shows an error and returns 0 on failure. */
 export function loadHelpWindowBitmap(helpWin) {
   const var_c = helpWin;                                  // 0x46666c: mov [ebp-0xc], ecx
-  const var_8 = zeroInit({}, 'CDib');                 // [ebp-0x8] stack CDib (decision X2 for stack-local structs)
+  const var_8 = new CDib();                 // [ebp-0x8] stack CDib (decision X2 for stack-local structs)
   var_8.initDib();                                  // 0x46666f..0x466672: lea ecx, [ebp-0x8]; call sub_407d50 (CDib ctor)
   // 0x466677..0x46667b: push 0x0; push 0x0; push 0x4919fa ("Pics\HelpWin.bmp")
   // 0x466680..0x46668c: ecx = [0x477994]; call sub_407820; push eax; call sub_407830; add esp, 0x10.

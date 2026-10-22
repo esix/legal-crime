@@ -12,19 +12,23 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_i32 } from "../runtime/image.js";
-import { zeroInit } from "../runtime/layouts.js";
+import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { elemPtr, lo16u, localRef, ugt, ult } from "../runtime/mem.js";
 import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
-import { crtOperatorNew, crtOperatorDelete } from "./crt.js";
+import { CDib } from "./classes.ts";
+import { crtOperatorDelete, crtOperatorNew } from "./crt.js";
 import { ddLoadBitmap, ddSetColorKey } from "./free_402000.js";
 import { readTickCount } from "./free_407e51.js";
 import { restoreAppSurfaces } from "./free_4167a0.js";
 import { appendErrorLog } from "./free_433b20.js";
 // </imports>
 
-// C408ea0 has no vtable; its member functions are methods of this class. zeroInit(obj, 'C408ea0') gives an object its prototype.
+// C408ea0 has no vtable; its member functions are methods of this class (create one with new C408ea0()).
 export class C408ea0 {
     [key: string]: any;   // fields are not declared yet
+    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
+    constructor() { initLayout(this, new.target); }
+
 
     // Port of sub_408ea0 — PseudoC-result/sub_408ea0.c; ghidra fcn.00408ea0.c; disasm 0x408ea0
     // ctor. __thiscall/fastcall: ecx = this (@0x408ea6), plain `ret` (0x408ed9). The `push eax` @0x408ea3 only
@@ -99,9 +103,9 @@ export class C408ea0 {
     // Pics\MainMeBu.bmp into +0x4 and sets the buttons' colour key with COLORREF -1. Returns 1, or 0 on failure.
     /** Loads MainMenu.bmp and MainMeBu.bmp and sets the button colour key; returns 1 or 0. */
     loadSurfaces(): any {
-      const var_1c = zeroInit({}, 'CDib');                // [ebp-0x1c] stack CDib (decision X2 for stack-local structs)
+      const var_1c = new CDib();                // [ebp-0x1c] stack CDib (decision X2 for stack-local structs)
       var_1c.initDib();                                 // 0x408f90..0x408f93: lea ecx, [ebp-0x1c]; call sub_407d50 (CDib ctor)
-      const var_14 = zeroInit({}, 'CDib');                // [ebp-0x14] stack CDib (decision X2 for stack-local structs)
+      const var_14 = new CDib();                // [ebp-0x14] stack CDib (decision X2 for stack-local structs)
       var_14.initDib();                                 // 0x408f98..0x408f9b: lea ecx, [ebp-0x14]; call sub_407d50 (CDib ctor)
       const var_c = G.data_477994.getPrimarySurface();            // 0x408fa0..0x408fab: ecx = [0x477994]; call sub_407800; mov [ebp-0xc], eax
       const var_4 = G.data_477994.getDirectDraw();            // 0x408fae..0x408fb9: ecx = [0x477994]; call sub_407820; mov [ebp-0x4], eax

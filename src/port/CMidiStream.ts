@@ -1,11 +1,15 @@
 // CMidiStream — vtable 0x48db1c.
 // <imports>
+import { initLayout } from "../runtime/layouts.js";
 import { sub_446887, sub_4468c0, sub_446e54, sub_446ea0 } from "./_stubs.js";
 // </imports>
 
 // vtable 0x48db1c
 export class CMidiStream {
     [key: string]: any;   // fields are not declared yet
+    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
+    constructor() { initLayout(this, new.target); }
+
     destroy(..._args: any[]): any { return sub_446ea0(); }   // not ported (dead code)
 
     stop(..._args: any[]): any { return sub_446887(); }   // not ported (dead code)

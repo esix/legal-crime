@@ -6,12 +6,11 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_f32 } from "../runtime/image.js";
-import { zeroInit } from "../runtime/layouts.js";
 import { localRef, ult } from "../runtime/mem.js";
 import { fcomSW, fromDouble, toFloat32 } from "../runtime/x87.js";
-import { CCommand, CCommandEx, setClass } from "./classes.ts";
-import { crtOperatorNew, crtOperatorDelete } from "./crt.js";
-import { postGameMessage, playGameSound, stopGameSound } from "./free_407e51.js";
+import { CCommand, CCommandEx, CCop2, CPtr, setClass } from "./classes.ts";
+import { crtOperatorDelete } from "./crt.js";
+import { playGameSound, postGameMessage, stopGameSound } from "./free_407e51.js";
 import { getBaseTimeInterval } from "./free_40f126.js";
 import { getBusinessValueTier } from "./free_41bf1c.js";
 // </imports>
@@ -80,8 +79,8 @@ export class CCommand_Id33 extends CCommandEx {
     // `push edi` before each sub_4279e7 call pushes edi whose low word is [ebp+8] (0x445d7d: mov di, word [ebp+8]) and
     // whose high word is the caller's edi; sub_4279e7 reads only `word [ebp+8]` (0x4279f2), so arg2 is passed.
     onTimerEvent(eventCode: any): any {
-      const var_1c = zeroInit({}, 'CPtr');    // [ebp-0x1c] stack CPtr (decision X2 / X3)
-      const var_18 = zeroInit({}, 'CPtr');    // [ebp-0x18] stack CPtr (decision X2 / X3)
+      const var_1c = new CPtr();    // [ebp-0x1c] stack CPtr (decision X2 / X3)
+      const var_18 = new CPtr();    // [ebp-0x18] stack CPtr (decision X2 / X3)
       const di = (eventCode << 16) >> 16;          // 0x445d7d: mov di, word [ebp+8]
       if (di === 1) {                         // 0x445d81..0x445d85: cmp di, 1; jne 0x445f5f
         // 0x445d8b..0x445d95: ecx = [esi+0x18]; push dword [ecx] (int16 element, argument-widening read);
@@ -162,9 +161,8 @@ export class CCommand_Id33 extends CCommandEx {
         // 0x445ee9..0x445eef: push eax; ecx = [[ebp-8]] (world); call sub_43ba34 (ret 4)
         const var_20 = this.world.findFreeUnrestrictedRoadCellNearObject(eax_3);   // 0x445ef4: mov [ebp-0x20], eax
         // 0x445ef7..0x445efe: push 0x44; call sub_46a378 (operator new); add esp, 4
-        let ebx_2: any = crtOperatorNew(0x44);         // 0x445f01: mov ebx, eax
+        let ebx_2: any = new CCop2();         // 0x445f01: mov ebx, eax
         if (ebx_2) {                          // 0x445f03..0x445f05: test ebx, ebx; je 0x445f18
-          zeroInit(ebx_2, 'CCop2');           // decision X2: new memory is zero-filled (CCop2, size 0x44, Mobiles.md)
           // 0x445f07..0x445f11: push [ebp-0x20]; ecx = [ebp-8]; push dword [ecx] (world); ecx = ebx; call sub_4459d0 (ret 8)
           ebx_2 = ebx_2.initCop2(this.world, var_20);   // 0x445f16: mov ebx, eax
         }
@@ -228,8 +226,8 @@ export class CCommand_Id33 extends CCommandEx {
     // Port of sub_446060 — PseudoC-result/sub_446060.c; ghidra fcn.00446060.c (absent); disasm 0x446060
     // vtable slot +0x88; fastcall (ecx = this), plain ret (0x4460c4).
     finishCommand(): any {
-      const var_8 = zeroInit({}, 'CPtr');     // [ebp-0x8] stack CPtr (decision X2 / X3)
-      const var_4 = zeroInit({}, 'CPtr');     // [ebp-0x4] stack CPtr (decision X2 / X3)
+      const var_8 = new CPtr();     // [ebp-0x8] stack CPtr (decision X2 / X3)
+      const var_4 = new CPtr();     // [ebp-0x4] stack CPtr (decision X2 / X3)
       if (this.raidPhase === 1) {             // 0x446069..0x44606e: cmp word [ebx+0x68], 1; jne 0x4460a1
         this.raidPhase = 2;                   // 0x446070: mov word [ebx+0x68], 2
         // 0x446076..0x44607d: lea eax,[ebp-8]; push eax; ecx = [ebx+8] (world); call sub_43c150 (ret 4)

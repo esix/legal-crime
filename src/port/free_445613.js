@@ -30,7 +30,7 @@ import { G } from "../runtime/globals.js";
 import { cadd, hi16s, lo16s, pack16, rd16u, rd32, uge, ugt, ule, ult, unported, wr32 } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_115, Ordinal_WSOCK32_116, Ordinal_WSOCK32_18, Sleep } from "../runtime/win32.js";
 import { add, fcomSW, fromInt32, sqrt, toDouble } from "../runtime/x87.js";
-import { memmove, pow, crtBeginThread } from "./crt.js";
+import { crtBeginThread, memmove, pow } from "./crt.js";
 import { createListenSocket } from "./free_433b20.js";
 import { acceptServerConnection } from "./free_443ae4.js";
 // </imports>

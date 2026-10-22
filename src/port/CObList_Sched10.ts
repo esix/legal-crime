@@ -2,14 +2,17 @@
 // One bucket of a CScheduler10 day array (E.3b). field_0x4 = embedded CList (nested object, §I).
 // Elements are CRefItem_4777f0 event records, inserted directly as the CList item.
 // <imports>
-import { zeroInit } from "../runtime/layouts.js";
-import { setClass } from "./classes.ts";
-import { crtOperatorNew, crtOperatorDelete } from "./crt.js";
+import { initLayout } from "../runtime/layouts.js";
+import { CRefItem_4777f0, setClass } from "./classes.ts";
+import { crtOperatorDelete } from "./crt.js";
 // </imports>
 
 // vtable 0x477864
 export class CObList_Sched10 {
     [key: string]: any;   // fields are not declared yet
+    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
+    constructor() { initLayout(this, new.target); }
+
     // Port of sub_4173b8 — PseudoC-result/sub_4173b8.c; ghidra (absent); disasm 0x4173b8
     // Slot +0x08. __thiscall (ecx = this), 2 stack slots (ret 8): s0 = CList op; s1 is popped but never
     // read (callers push it, e.g. 0x4174ca push edi(0)). Returns the event target (event+8) or 0.
@@ -70,7 +73,7 @@ export class CObList_Sched10 {
     // Returns the sub_41f3e0 result.
     /** Append a new scheduled event record (target, code, time) to this bucket */
     addEvent(target: any, code: any, time: any): any {
-        let ebx: any = zeroInit(crtOperatorNew(0x14), 'CRefItem_4777f0');  // 0x417488..0x417492: push 0x14; call operator new; add esp, 4; mov ebx, eax; decision X2 (ctor sub_417620 = CRefItem_4777f0)
+        let ebx: any = new CRefItem_4777f0();  // 0x417488..0x417492: push 0x14; call operator new; add esp, 4; mov ebx, eax; decision X2 (ctor sub_417620 = CRefItem_4777f0)
         if (ebx) {                          // 0x417494..0x417496: test ebx, ebx; je 0x4174aa
             // 0x417498..0x4174a8: push dword [ebp+0x10]; push dword [ebp+0xc]; push dword [ebp+8]; mov ecx, ebx; call sub_417620; mov ebx, eax
             ebx = ebx.initRefItem4777f0(target, code, time);

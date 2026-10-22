@@ -37,7 +37,7 @@ import { G } from "../runtime/globals.js";
 import { HostExit } from "../runtime/hostexit.ts";
 import { hostTickMs } from "../runtime/hosttime.js";
 import { ro_f64, ro_i8, ro_u8 } from "../runtime/image.js";
-import { LAYOUT_FIELDS, LAYOUT_SIZE, zeroInit, slotKey } from "../runtime/layouts.js";
+import { LAYOUT_FIELDS, LAYOUT_SIZE, slotKey, zeroInit } from "../runtime/layouts.js";
 import { ElemPtr, FieldPtr, cbyte, csbyte } from "../runtime/mem.js";
 import { Sleep } from "../runtime/win32.js";
 import { SQRT2, abs, add, exp2m1, fcomSW, floorDown, fpremHalf, fromDouble, fromInt32, fyl2x, mul, neg, scale2, sub, toDouble, toFloat32 } from "../runtime/x87.js";

@@ -6,14 +6,18 @@
 // <imports>
 import { callAddr } from "../runtime/fnreg.js";
 import { ro_u32 } from "../runtime/image.js";
-import { zeroInit } from "../runtime/layouts.js";
+import { initLayout } from "../runtime/layouts.js";
 import { i16, ule } from "../runtime/mem.js";
-import { strcmp, crtOperatorNew } from "./crt.js";
+import { CListNode } from "./classes.ts";
+import { strcmp } from "./crt.js";
 // </imports>
 
-// CList has no vtable; its member functions are methods of this class. zeroInit(obj, 'CList') gives an object its prototype.
+// CList has no vtable; its member functions are methods of this class (create one with new CList()).
 export class CList {
     [key: string]: any;   // fields are not declared yet
+    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
+    constructor() { initLayout(this, new.target); }
+
 
     // Port of sub_414d80 — PseudoC-result/sub_414d80.c; ghidra fcn.00414d80.c; disasm 0x414d80
     // Count getter. __thiscall (ecx = this), plain ret.
@@ -137,8 +141,7 @@ export class CList {
     /** Wraps item in a new node and links it (4 front, 5 after, 6 before cursor, 7 sorted, 8 back). */
     insertItem(mode: any, item: any): any {
         let ebx: any = item;                     // 0x41f3eb: mov ebx, [ebp+0xc]
-        let edi: any = crtOperatorNew(0x18);         // 0x41f3ee..0x41f3f8: push 0x18; call operator new; mov edi, eax
-        zeroInit(edi, 'CListNode');         // decision X2: new memory is zero-filled
+        let edi: any = new CListNode();         // 0x41f3ee..0x41f3f8: push 0x18; call operator new; mov edi, eax
         if (edi !== 0) {                    // 0x41f3fa..0x41f3fc: test edi, edi; je 0x41f412
             const key = ebx.getSortKey();   // 0x41f3fe..0x41f402: mov ecx, ebx; call [vt+4]
             // 0x41f405..0x41f40b: push eax (key); push ebx (item); push 9; mov ecx, edi; call sub_41f1a0

@@ -6,7 +6,7 @@
 // <imports>
 import { zeroInit } from "../runtime/layouts.js";
 import { CGameOutput, setClass } from "./classes.ts";
-import { strlen, sprintf, crtOperatorNew } from "./crt.js";
+import { crtOperatorNew, sprintf, strlen } from "./crt.js";
 // </imports>
 
 // vtable 0x476564

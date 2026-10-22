@@ -6,8 +6,8 @@
 import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
 import { CCommand, setClass } from "./classes.ts";
-import { sprintf, crtOperatorDelete } from "./crt.js";
-import { postGameMessage, playGameSound, formatNumberWithSpaces } from "./free_407e51.js";
+import { crtOperatorDelete, sprintf } from "./crt.js";
+import { formatNumberWithSpaces, playGameSound, postGameMessage } from "./free_407e51.js";
 // </imports>
 
 // vtable 0x483ee8

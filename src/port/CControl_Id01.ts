@@ -8,11 +8,10 @@
 // reproduces that overlap.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { zeroInit } from "../runtime/layouts.js";
 import { elemPtr, lo16s, lo16u, localRef, pack16, rd16s, rd32, ref, wr16, wr32 } from "../runtime/mem.js";
-import { CControl, setClass, initCityBlock } from "./classes.ts";
-import { feof, strcmp, memmove, crtOperatorNew, clock, fscanf, fclose, crtOperatorDelete, fopen, srand } from "./crt.js";
-import { getBlockTypeCount, getBlockTypeWidth, getBlockTypeHeight, stampBlockTypeGrid } from "./free_41bf1c.js";
+import { CCityBlock, CControl, CControl_Id31, CControl_Id32, initCityBlock, setClass } from "./classes.ts";
+import { clock, crtOperatorDelete, fclose, feof, fopen, fscanf, memmove, srand, strcmp } from "./crt.js";
+import { getBlockTypeCount, getBlockTypeHeight, getBlockTypeWidth, stampBlockTypeGrid } from "./free_41bf1c.js";
 // </imports>
 
 function stackDwordRef(frame: any, off: any) {
@@ -53,8 +52,7 @@ export class CControl_Id01 extends CControl {
           const ecx = this.blockRecordCount - bx;
           const var_8 = bx;
           if (ecx > 0x14) {           // 0x40356c: cmp ecx, 0x14; jle 0x4035b1 (signed)
-            let edi: any = crtOperatorNew(0x8c); // 0x403574: push 0x8c; call operator new
-            zeroInit(edi, 'CControl_Id31'); // decision X2 (ctor sub_403da1 = CControl_Id31)
+            let edi: any = new CControl_Id31(); // 0x403574: push 0x8c; call operator new
             if (edi) {                // 0x403583: test edi, edi; je 0x4035a0
               // 0x403587..0x403599: push 0x14; push var_8*6 + this + 0x1e; ecx = edi; call sub_403da1
               // pointer to element var_8 of the +0x1e record array (stride 6 @0x40358c..0x40358f) → ElemPtr (§12b)
@@ -64,8 +62,7 @@ export class CControl_Id01 extends CControl {
             this.world.issueCommand(edi);
             bx = (((bx + 0x14) << 16) >> 16); // 0x4035ab: add bx, 0x14
           } else {
-            let edi: any = crtOperatorNew(0x8c); // 0x4035b1: push 0x8c; call operator new
-            zeroInit(edi, 'CControl_Id31'); // decision X2 (ctor sub_403da1 = CControl_Id31)
+            let edi: any = new CControl_Id31(); // 0x4035b1: push 0x8c; call operator new
             if (edi) {                // 0x4035c0: test edi, edi; je 0x4035e2
               // 0x4035c4..0x4035ca: mov cx, word [esi+0x16]; sub ecx, ebx; push ecx — callee
               // sub_403da1 reads it as word [ebp+0xc] (0x403dba/0x403dd0), so only the low 16 bits pass (X1).
@@ -93,8 +90,7 @@ export class CControl_Id01 extends CControl {
         const ecx = this.startPointCount - bx;
         const var_4 = bx;
         if (ecx > 0x1e) {             // 0x4034ba: cmp ecx, 0x1e; jle 0x4034fe (signed)
-          let edi: any = crtOperatorNew(0x8c); // 0x4034c2: push 0x8c; call operator new
-          zeroInit(edi, 'CControl_Id32'); // decision X2 (ctor sub_403f30 = CControl_Id32)
+          let edi: any = new CControl_Id32(); // 0x4034c2: push 0x8c; call operator new
           if (edi) {                  // 0x4034d1: test edi, edi; je 0x4034ed
             // 0x4034d5..0x4034e6: push 0x1e; push this + 4*var_4 + 0x754e; ecx = edi; call sub_403f30
             // pointer to element var_4 of the +0x754e start-point array (stride 4 @0x4034da) → ElemPtr (§12b)
@@ -104,8 +100,7 @@ export class CControl_Id01 extends CControl {
           this.world.issueCommand(edi);
           bx = (((bx + 0x1e) << 16) >> 16); // 0x4034f8: add bx, 0x1e
         } else {
-          let edi: any = crtOperatorNew(0x8c); // 0x4034fe: push 0x8c; call operator new
-          zeroInit(edi, 'CControl_Id32'); // decision X2 (ctor sub_403f30 = CControl_Id32)
+          let edi: any = new CControl_Id32(); // 0x4034fe: push 0x8c; call operator new
           if (edi) {                  // 0x40350d: test edi, edi; je 0x40352e
             // 0x403511..0x403517: mov cx, word [esi+0x1a]; sub ecx, ebx; push ecx — callee
             // sub_403f30 reads it as word [ebp+0xc] (movsx), so only the low 16 bits pass (X1).
@@ -185,8 +180,7 @@ export class CControl_Id01 extends CControl {
             // 0x40375e..0x403768: ecx = movsx(si)*6 + this; edi = dword [ecx+0x1e] (x | y<<16)
             const rec = this.blockRecords[si];
             const edi = pack16(rec.field_0x0, rec.field_0x2);
-            let var_1c: any = crtOperatorNew(0x68); // 0x40376b..0x403770: push 0x68; call operator new
-            zeroInit(var_1c, 'CCityBlock'); // decision X2 (ctor sub_420312 = CCityBlock)
+            let var_1c: any = new CCityBlock(); // 0x40376b..0x403770: push 0x68; call operator new
             if (var_1c) {             // 0x403778: test eax, eax; je 0x403793
               // 0x40377f..0x40378b: push dword [ecx+0x22]; push edi; push [ebx+0x8]; ecx = eax; call sub_420312
               // dword [rec+4] = type | next.x<<16; sub_420312 reads only word [ebp+0x10]
@@ -199,8 +193,7 @@ export class CControl_Id01 extends CControl {
             // 0x40371a..0x403724: ecx = movsx(si)*6 + this; edi = dword [ecx+0x1e] (x | y<<16)
             const rec = this.blockRecords[si];
             const edi = pack16(rec.field_0x0, rec.field_0x2);
-            let var_20: any = crtOperatorNew(0x68); // 0x403727..0x40372c: push 0x68; call operator new
-            zeroInit(var_20, 'CCityBlock'); // decision X2 (ctor sub_420312 = CCityBlock)
+            let var_20: any = new CCityBlock(); // 0x403727..0x40372c: push 0x68; call operator new
             if (var_20) {             // 0x403734: test eax, eax; je 0x40374f
               // 0x40373b..0x403747: push dword [ecx+0x22]; push edi; push [ebx+0x8]; ecx = eax; call sub_420312
               var_20 = initCityBlock(var_20, this.world, edi, rec.field_0x4);

@@ -38,17 +38,16 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_f32, ro_f64, ro_i16, ro_i32, ro_u32 } from "../runtime/image.js";
-import { zeroInit } from "../runtime/layouts.js";
 import { i16, lo16s, lo16u, localRef, setLo16, ugt, ult, unported, urem32 } from "../runtime/mem.js";
 import { add, div, fcomSW, fromDouble, fromInt32, mul, sub, toDouble, toFloat32 } from "../runtime/x87.js";
-import { CGameObject, setClass, randomBelow } from "./classes.ts";
-import { strncpy, strcpy, sprintf, crtLoadDouble, crtFtol, crtOperatorNew, clock, crtVecCtor, crtUint32ToDouble } from "./crt.js";
+import { CCommand_Id22, CGameObject, CPtr, randomBelow, setClass } from "./classes.ts";
+import { clock, crtFtol, crtLoadDouble, crtUint32ToDouble, crtVecCtor, sprintf, strcpy, strncpy } from "./crt.js";
 import { getMinutesPerWeek } from "./free_402000.js";
 import { addGameTime } from "./free_402d20.js";
-import { postGameMessage, playGameSound, formatNumberWithSpaces, readTickCount, showBannerText, hideBannerText } from "./free_407e51.js";
+import { formatNumberWithSpaces, hideBannerText, playGameSound, postGameMessage, readTickCount, showBannerText } from "./free_407e51.js";
 import { getBaseTimeInterval } from "./free_40f126.js";
-import { isUnsignedLess, getMinutesPerDay, getBusinessValueTier } from "./free_41bf1c.js";
-import { lookupStepTable, isGameTimeEqual } from "./free_42ff42.js";
+import { getBusinessValueTier, getMinutesPerDay, isUnsignedLess } from "./free_41bf1c.js";
+import { isGameTimeEqual, lookupStepTable } from "./free_42ff42.js";
 import { clearGameHudButton, setGameHudButton } from "./free_433b20.js";
 // </imports>
 
@@ -177,12 +176,12 @@ export class CPlayer extends CGameObject {
       // 0x430989..0x430994: push 2; push ebx; lea eax, [ebx+8] ([ebp-4], register-local &field_0x8); ecx = [eax];
       // call sub_43ae61
       this.world.addToCategoryList(this, 2);
-      const var_1c = zeroInit({}, 'CPtr');                // [ebp-0x1c] stack CPtr (decision X2 / X3)
-      const var_18 = zeroInit({}, 'CPtr');                // [ebp-0x18]
-      const var_14 = zeroInit({}, 'CPtr');                // [ebp-0x14]
-      const var_10 = zeroInit({}, 'CPtr');                // [ebp-0x10]
-      const var_c = zeroInit({}, 'CPtr');                 // [ebp-0xc]
-      const var_8 = zeroInit({}, 'CPtr');                 // [ebp-0x8]
+      const var_1c = new CPtr();                // [ebp-0x1c] stack CPtr (decision X2 / X3)
+      const var_18 = new CPtr();                // [ebp-0x18]
+      const var_14 = new CPtr();                // [ebp-0x14]
+      const var_10 = new CPtr();                // [ebp-0x10]
+      const var_c = new CPtr();                 // [ebp-0xc]
+      const var_8 = new CPtr();                 // [ebp-0x8]
       // 0x430999..0x4309a2: lea eax, [ebp-0x1c]; push eax; ecx = world; call sub_43c150
       const eax_1 = this.world.copyGameTimeTo(var_1c);
       const eax_2 = eax_1.getValue();                    // 0x4309a7..0x4309a9: ecx = eax; call sub_403430
@@ -231,9 +230,9 @@ export class CPlayer extends CGameObject {
           const eax_1 = crtFtol(div(fromInt32(eax), fromDouble(ro_f32(0x4887a8))));
           this.spendMoney(eax_1);                   // 0x430a85..0x430a8a: push eax; ecx = ebx; call [vt+0x6c] (spend)
         }
-        const var_28 = zeroInit({}, 'CPtr');              // [ebp-0x28] stack CPtr (decision X2 / X3)
-        const var_2c = zeroInit({}, 'CPtr');              // [ebp-0x2c]
-        const var_24 = zeroInit({}, 'CPtr');              // [ebp-0x24]
+        const var_28 = new CPtr();              // [ebp-0x28] stack CPtr (decision X2 / X3)
+        const var_2c = new CPtr();              // [ebp-0x2c]
+        const var_24 = new CPtr();              // [ebp-0x24]
         const eax_2 = getMinutesPerWeek();                       // 0x430a8d: call sub_402cd0
         // 0x430a92..0x430a99: mov ecx, 0xa; xor edx, edx; div ecx (unsigned)
         const q = ((eax_2 >>> 0) / 0xa) >>> 0;
@@ -260,9 +259,9 @@ export class CPlayer extends CGameObject {
             hideBannerText();                                 // 0x430b85: call sub_408c42
           }
         }
-        const var_1c = zeroInit({}, 'CPtr');              // [ebp-0x1c] stack CPtr (decision X2 / X3)
-        const var_20 = zeroInit({}, 'CPtr');              // [ebp-0x20]
-        const var_18 = zeroInit({}, 'CPtr');              // [ebp-0x18]
+        const var_1c = new CPtr();              // [ebp-0x1c] stack CPtr (decision X2 / X3)
+        const var_20 = new CPtr();              // [ebp-0x20]
+        const var_18 = new CPtr();              // [ebp-0x18]
         const eax_7 = getBaseTimeInterval();                       // 0x430b8a: call sub_416790
         const eax_8 = var_1c.setValue(eax_7);          // 0x430b8f..0x430b93: push eax; lea ecx, [ebp-0x1c]; call sub_402cb0
         const s1 = eax_8.value;                       // 0x430b98: push dword [eax] (becomes sub_402d20's 2nd slot, _abi.md §8)
@@ -280,9 +279,9 @@ export class CPlayer extends CGameObject {
         // cmp eax, ebx; jne 0x430b3f
         if (this.world.getLocalPlayer() === this) {
           this.runTimedSkillEffects();                          // 0x430af5..0x430af9: ecx = ebx; call [vt+0xd4] (timed tech events)
-          const var_10 = zeroInit({}, 'CPtr');            // [ebp-0x10] stack CPtr (decision X2 / X3)
-          const var_14 = zeroInit({}, 'CPtr');            // [ebp-0x14]
-          const var_c = zeroInit({}, 'CPtr');             // [ebp-0xc]
+          const var_10 = new CPtr();            // [ebp-0x10] stack CPtr (decision X2 / X3)
+          const var_14 = new CPtr();            // [ebp-0x14]
+          const var_c = new CPtr();             // [ebp-0xc]
           const eax_12 = getMinutesPerDay();                    // 0x430aff: call sub_420b20
           const eax_13 = var_10.setValue(eax_12);      // 0x430b04..0x430b08: push eax; lea ecx, [ebp-0x10]; call sub_402cb0
           const s1 = eax_13.value;                    // 0x430b0d: push dword [eax] (becomes sub_402d20's 2nd slot, _abi.md §8)
@@ -732,14 +731,14 @@ export class CPlayer extends CGameObject {
     /** Fire periodic favour-unlocked effects (intel reports, conversions) whose intervals have elapsed. */
     runTimedSkillEffects(): any {
       // Stack temporaries (decision X2 / X3: CPtr locals are nested { field_0x0 } objects)
-      const var_674 = zeroInit({}, 'CPtr'); // [ebp-0x674]
-      const var_670 = zeroInit({}, 'CPtr'); // [ebp-0x670]
-      const var_66c = zeroInit({}, 'CPtr'); // [ebp-0x66c]
-      const var_668 = zeroInit({}, 'CPtr'); // [ebp-0x668]
-      const var_664 = zeroInit({}, 'CPtr'); // [ebp-0x664]
-      const var_660 = zeroInit({}, 'CPtr'); // [ebp-0x660]
-      const var_28 = zeroInit({}, 'CPtr');  // [ebp-0x28]
-      const var_24 = zeroInit({}, 'CPtr');  // [ebp-0x24]
+      const var_674 = new CPtr(); // [ebp-0x674]
+      const var_670 = new CPtr(); // [ebp-0x670]
+      const var_66c = new CPtr(); // [ebp-0x66c]
+      const var_668 = new CPtr(); // [ebp-0x668]
+      const var_664 = new CPtr(); // [ebp-0x664]
+      const var_660 = new CPtr(); // [ebp-0x660]
+      const var_28 = new CPtr();  // [ebp-0x28]
+      const var_24 = new CPtr();  // [ebp-0x24]
       // char[0x100] stack buffers: [ebp-0x654], [ebp-0x554], [ebp-0x450], [ebp-0x340], [ebp-0x238], [ebp-0x128]
       // UNVERIFIED: original can overflow these 0x100-byte buffers here (X8, unbounded sprintf with names).
       const var_654 = new Int8Array(0x100);
@@ -1464,7 +1463,7 @@ export class CPlayer extends CGameObject {
       }
       // (each fragment, e.g. 0x432439..0x432461:)
       // push 0x38; call sub_46a378 (operator new); add esp, 4; mov ebx, eax
-      let ebx_o: any = zeroInit(crtOperatorNew(0x38), 'CCommand_Id22');  // decision X2 (ctor sub_4274b5 = CCommand_Id22)
+      let ebx_o: any = new CCommand_Id22();  // decision X2 (ctor sub_4274b5 = CCommand_Id22)
       if (ebx_o) {                          // test ebx, ebx; je (skip ctor)
         // push id; push edi; push [esi+8]; ecx = ebx; call sub_4274b5 (ret 0xc); mov ebx, eax
         ebx_o = ebx_o.initCommandId22(this.world, edi, id);
@@ -1479,7 +1478,7 @@ export class CPlayer extends CGameObject {
     // vtable slot +0xfc; fastcall (this), plain ret. Returns now < field_0x128 + 2*sub_402cd0() (signed).
     /** True while the blackmail rumour (income x0.7) is within its duration. */
     isRumourActive(): any {
-      const var_4 = zeroInit({}, 'CPtr');   // [ebp-0x4] stack CPtr (decision X2 / X3)
+      const var_4 = new CPtr();   // [ebp-0x4] stack CPtr (decision X2 / X3)
       // 0x4325d0..0x4325da: lea eax, [ebp-4]; push eax; ecx = [this+8]; call sub_43c150 (ret 4)
       const eax_1 = this.world.copyGameTimeTo(var_4);
       const now = eax_1.getValue();        // 0x4325df..0x4325e1: mov ecx, eax; call sub_403430; 0x4325e6: push eax
@@ -1494,7 +1493,7 @@ export class CPlayer extends CGameObject {
     // vtable slot +0x100; fastcall (this), plain ret. Returns now < field_0x124 + 2*sub_402cd0() (signed).
     /** True while the mayor's investigation (income x0.85) is within its duration. */
     isInvestigationActive(): any {
-      const var_4 = zeroInit({}, 'CPtr');   // [ebp-0x4] stack CPtr (decision X2 / X3)
+      const var_4 = new CPtr();   // [ebp-0x4] stack CPtr (decision X2 / X3)
       // 0x432611..0x43261b: lea eax, [ebp-4]; push eax; ecx = [this+8]; call sub_43c150 (ret 4)
       const eax_1 = this.world.copyGameTimeTo(var_4);
       const now = eax_1.getValue();        // 0x432620..0x432622: mov ecx, eax; call sub_403430; 0x432627: push eax
@@ -1509,7 +1508,7 @@ export class CPlayer extends CGameObject {
     // vtable slot +0x104; fastcall (this), plain ret. Returns now < field_0x120 + sub_416790()*0x1e (signed).
     /** True while the FBI raid period (1800 ticks) has not expired. */
     isFbiRaidActive(): any {
-      const var_4 = zeroInit({}, 'CPtr');   // [ebp-0x4] stack CPtr (decision X2 / X3)
+      const var_4 = new CPtr();   // [ebp-0x4] stack CPtr (decision X2 / X3)
       // 0x432659..0x432663: lea eax, [ebp-4]; push eax; ecx = [this+8]; call sub_43c150 (ret 4)
       const eax_1 = this.world.copyGameTimeTo(var_4);
       const now = eax_1.getValue();        // 0x432668..0x43266a: mov ecx, eax; call sub_403430; 0x43266f: push eax
@@ -1525,7 +1524,7 @@ export class CPlayer extends CGameObject {
     // *s0 = clamp((double)(uint32)(now - field_0x120) / (double)(uint32)(sub_416790()*0x1e), 0, 1); returns s0.
     /** Write fraction (0..1) of the FBI raid period elapsed to out; return out. */
     getFbiRaidProgress(out: any): any {
-      const var_4 = zeroInit({}, 'CPtr');   // [ebp-0x4] stack CPtr (decision X2 / X3)
+      const var_4 = new CPtr();   // [ebp-0x4] stack CPtr (decision X2 / X3)
       // 0x43269e..0x4326a8: lea eax, [ebp-4]; push eax; ecx = [this+8]; call sub_43c150 (ret 4)
       const eax_1 = this.world.copyGameTimeTo(var_4);
       let eax: any = eax_1.getValue();          // 0x4326ad..0x4326af: mov ecx, eax; call sub_403430
@@ -1565,7 +1564,7 @@ export class CPlayer extends CGameObject {
       // char[0x100] stack buffer [ebp-0x104..ebp-0x5]
       // UNVERIFIED: original can overflow the 0x100-byte buffer [ebp-0x104] here (X8, unbounded sprintf).
       const var_104 = new Int8Array(0x100);
-      const var_4 = zeroInit({}, 'CPtr');   // [ebp-0x4] stack CPtr (decision X2 / X3)
+      const var_4 = new CPtr();   // [ebp-0x4] stack CPtr (decision X2 / X3)
       // 0x432730..0x432734: push 0; push 0x15; call sub_408a92 (cleaned at 0x43278a)
       playGameSound(0x15, 0);
       const esi = ro_i32(0x488840);         // 0x432739: mov esi, [0x488840] (read-only dword 0xffffffff)
@@ -1590,7 +1589,7 @@ export class CPlayer extends CGameObject {
     startInvestigation(): any {
       const esi = ro_u32(0x488844);           // 0x4327a0: mov esi, dword [0x488844] (read-only, = 0xffffffff)
       const var_104 = new Int8Array(0x100);   // stack char buffer at [ebp-0x104..ebp-0x5]
-      const var_4 = zeroInit({}, 'CPtr');     // [ebp-0x4] stack CPtr (decision X2 / X3)
+      const var_4 = new CPtr();     // [ebp-0x4] stack CPtr (decision X2 / X3)
       const name = this.getName();     // 0x4327a6..0x4327aa: ecx = ebx; call [vt+0x74] (name pointer)
       // 0x4327ad..0x4327b7: push eax (name); push 0x1b; push 0x14; ecx = 0x4a0cc0; call sub_467000 (ret 8)
       const fmt = G.data_4a0cc0.getString(0x14, 0x1b);
@@ -1713,7 +1712,7 @@ export class CPlayer extends CGameObject {
     // vtable slot +0x118; fastcall (ecx = this), plain ret (0x432a60). +0x120 = now.
     /** Timestamp the start of an FBI raid on this player. */
     startFbiRaid(): any {
-      const var_4 = zeroInit({}, 'CPtr');     // [ebp-0x4] stack CPtr (decision X2 / X3)
+      const var_4 = new CPtr();     // [ebp-0x4] stack CPtr (decision X2 / X3)
       // 0x432a3e..0x432a48: lea eax, [ebp-4]; push eax; ecx = [[ebp-8]+8]; call sub_43c150
       const eax_1 = this.world.copyGameTimeTo(var_4);
       const eax_2 = eax_1.getValue();        // 0x432a4d..0x432a4f: ecx = eax; call sub_403430
@@ -1957,8 +1956,8 @@ export class CPlayer extends CGameObject {
         bx = (bx + 1) & 0xffff;                           // 0x4306a8: inc bx
       } while (bx < 0x10);                                // 0x4306aa..0x4306ae: cmp bx, 0x10; jb 0x43069b (unsigned)
       bx = 0;                                             // 0x4306b0: xor ebx, ebx
-      const var_8 = zeroInit({}, 'CPtr');                 // [ebp-0x8] stack CPtr (decision X2 / X3)
-      const var_4 = zeroInit({}, 'CPtr');                 // [ebp-0x4] stack CPtr (decision X2 / X3)
+      const var_8 = new CPtr();                 // [ebp-0x8] stack CPtr (decision X2 / X3)
+      const var_4 = new CPtr();                 // [ebp-0x4] stack CPtr (decision X2 / X3)
       do {
         const eax = var_8.setValue(-1);                // 0x4306b2..0x4306b7: push -1; lea ecx, [ebp-8]; call sub_402cb0
         // 0x4306bc..0x4306ce: push dword [eax]; lea ecx, [ebp-4]; push ecx; movsx ecx, bx;

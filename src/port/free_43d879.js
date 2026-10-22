@@ -26,7 +26,7 @@ import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
 import { cbyte, hi16u, lo16s, unported, wr16, wr32 } from "../runtime/mem.js";
 import { sub_472c2c, sub_472c6e } from "./_stubs.js";
-import { strncpy, strcpy, strlen, memset, crtEndThread } from "./crt.js";
+import { crtEndThread, memset, strcpy, strlen, strncpy } from "./crt.js";
 // </imports>
 
 // Port of sub_43d879 — PseudoC-result/sub_43d879.c; ghidra fcn.0043d879.c (absent); disasm 0x43d879

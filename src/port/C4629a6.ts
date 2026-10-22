@@ -4,18 +4,21 @@
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { zeroInit } from "../runtime/layouts.js";
+import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { lo16s, lo16u, localRef, uge, ult } from "../runtime/mem.js";
-import { crtOperatorNew } from "./crt.js";
+import { CCommand_Id41, CDib, CRefItem_491358 } from "./classes.ts";
 import { ddLoadBitmap, ddSetColorKey, getSurfacePixel } from "./free_402000.js";
 import { formatNumberWithSpaces } from "./free_407e51.js";
-import { restoreAppSurfaces, drawShadowedTextAligned } from "./free_4167a0.js";
+import { drawShadowedTextAligned, restoreAppSurfaces } from "./free_4167a0.js";
 import { appendErrorLog } from "./free_433b20.js";
 // </imports>
 
-// C4629a6 has no vtable; its member functions are methods of this class. zeroInit(obj, 'C4629a6') gives an object its prototype.
+// C4629a6 has no vtable; its member functions are methods of this class (create one with new C4629a6()).
 export class C4629a6 {
     [key: string]: any;   // fields are not declared yet
+    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
+    constructor() { initLayout(this, new.target); }
+
 
     // Port of sub_4629a6 — PseudoC-result/sub_4629a6.c; ghidra fcn.004629a6.c; disasm 0x4629a6
     // ctor. __thiscall (ecx = this, spilled [ebp-0x10] @0x4629af), one stack slot s0 = CWorld* (ret 4 @0x462b0f/0x462b2b).
@@ -56,8 +59,7 @@ export class C4629a6 {
         // 0x462ac0..0x462ac9: ecx = esi; call [[esi]+0x54]; test eax, eax; je 0x462b12
         if (esi !== var_c && esi.isAlive() !== 0) {
           // 0x462acb..0x462ad5: push 0x10; call sub_46a378 (operator new); add esp, 0x4; mov ebx, eax
-          let ebx: any = crtOperatorNew(0x10);
-          zeroInit(ebx, 'CRefItem_491358');               // decision X2: new memory is zero-filled (ctor sub_462960)
+          let ebx: any = new CRefItem_491358();
           if (ebx !== 0) {                                // 0x462ad7..0x462ad9: test ebx, ebx; je 0x462ae5
             ebx = ebx.initRefItem491358(esi);                   // 0x462adb..0x462ae3: push esi; ecx = ebx; call sub_462960; mov ebx, eax
           }
@@ -106,7 +108,7 @@ export class C4629a6 {
     // colour key from pixel (0x16f, 0x138) and hands it to the slider (sub_406f74). Returns 1, or 0 on failure.
     /** Loads Pics\MoneyWin.bmp, sets its colour key and gives it to the slider; returns 1 or 0. */
     loadSurface(): any {
-      const var_8 = zeroInit({}, 'CDib');                 // [ebp-0x8] stack CDib (decision X2 for stack-local structs)
+      const var_8 = new CDib();                 // [ebp-0x8] stack CDib (decision X2 for stack-local structs)
       var_8.initDib();                                  // 0x462b8f..0x462b92: lea ecx, [ebp-0x8]; call sub_407d50 (CDib ctor)
       // 0x462b97..0x462bb1: push 0; push 0; push 0x491330 ("Pics\MoneyWin.bmp", _globals.md); ecx = [0x477994];
       //                     call sub_407820; push eax; call sub_407830; add esp, 0x10.
@@ -350,8 +352,7 @@ export class C4629a6 {
           do {
             if (ebx.isRecipientChecked() !== 0) {                  // 0x463265..0x46326e: ecx = ebx; call sub_463550; test eax, eax; je 0x4632b7
               // 0x463270..0x46327a: push 0x28; call sub_46a378 (operator new); add esp, 0x4; mov esi, eax
-              let esi: any = crtOperatorNew(0x28);
-              zeroInit(esi, 'CCommand_Id41');             // decision X2: new memory is zero-filled (ctor sub_429470)
+              let esi: any = new CCommand_Id41();
               if (esi !== 0) {                            // 0x46327c..0x46327e: test esi, esi; je 0x4632af
                 // 0x463280..0x463291: ecx = this+0xc; call sub_419060; imul ecx, eax, 0xc350; add ecx, 0xc350
                 const ecx_26 = (Math.imul(this.amountSlider.getValue(), 0xc350) + 0xc350) | 0;

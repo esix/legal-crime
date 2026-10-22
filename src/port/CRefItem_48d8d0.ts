@@ -2,16 +2,15 @@
 // Base CRefItem (0x477800, WorldScheduler.md §K), tag 0. +0x8 = error code, +0xc = socket, +0x10 = Pool80 element
 // (pointer), +0x14 = owning TCP server object (pointer), +0x18 = state (0/1/2).
 // <imports>
-import { zeroInit } from "../runtime/layouts.js";
 import { lo16s, localRef, pack16 } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_3 } from "../runtime/win32.js";
-import { CRefItem, setClass } from "./classes.ts";
-import { crtOperatorNew, crtOperatorDelete } from "./crt.js";
+import { CPacket, CRefItem, setClass } from "./classes.ts";
+import { crtOperatorDelete } from "./crt.js";
 import { recvWholeMessage, sendLengthPrefixedMessage, sendSocketBytes } from "./free_433b20.js";
-import { parseMessageCode, formatJoinReplyMessage, parseJoinRequest, formatPlayerJoinRecord, getGameSession, findFreeGameSession, dropSessionPlayer, appendSessionRecord, readSessionLog } from "./free_440430.js";
-import { getSessionLogLength, findFreePlayerNode, handlePlayerNodeMessage, getPlayerNodeSession, getPlayerNodeSentOffset, updatePlayerSentOffset, getPlayerNodeId, setPlayerNodeId, setPlayerNodeStartOffset } from "./free_4427a0.js";
+import { appendSessionRecord, dropSessionPlayer, findFreeGameSession, formatJoinReplyMessage, formatPlayerJoinRecord, getGameSession, parseJoinRequest, parseMessageCode, readSessionLog } from "./free_440430.js";
+import { findFreePlayerNode, getPlayerNodeId, getPlayerNodeSentOffset, getPlayerNodeSession, getSessionLogLength, handlePlayerNodeMessage, setPlayerNodeId, setPlayerNodeStartOffset, updatePlayerSentOffset } from "./free_4427a0.js";
 import { nextServerPlayerId } from "./free_443ae4.js";
-import { getServerBroadcastList, setServerStartFlag, getServerStartFlag } from "./free_445613.js";
+import { getServerBroadcastList, getServerStartFlag, setServerStartFlag } from "./free_445613.js";
 // </imports>
 
 // vtable 0x48d8d0
@@ -205,9 +204,8 @@ export class CRefItem_48d8d0 extends CRefItem {
         if (esi < 1) {                                    // 0x4450fd..0x445100: cmp esi, 1; jl 0x44516b
           return eax;                                     // 0x445171: ret
         }
-        let ebx: any = crtOperatorNew(0x10c);                      // 0x445102..0x44510f: push 0x10c; call operator new; mov ebx, eax
+        let ebx: any = new CPacket();                      // 0x445102..0x44510f: push 0x10c; call operator new; mov ebx, eax
         if (ebx !== 0) {                                  // 0x445111..0x445113: test ebx, ebx; je 0x44511e
-          zeroInit(ebx, 'CPacket');                       // decision X2: new memory is zero-filled
           ebx = ebx.initPacket();                          // 0x445115..0x44511c: mov ecx, ebx; call sub_442b70; mov ebx, eax
         }
         if (ebx === 0) {                                  // 0x44511e..0x445120: test ebx, ebx; je 0x445180
@@ -333,9 +331,8 @@ export class CRefItem_48d8d0 extends CRefItem {
           return r;                                       // 0x445426: ret (eax = 0)
         }
         this.state = 1;                               // 0x445343: mov dword [esi+0x18], 1
-        ebx = crtOperatorNew(0x10c);                          // 0x44534a..0x445357: push 0x10c; call operator new; mov ebx, eax
+        ebx = new CPacket();                          // 0x44534a..0x445357: push 0x10c; call operator new; mov ebx, eax
         if (ebx !== 0) {                                  // 0x445359..0x44535b: test ebx, ebx; je 0x445366
-          zeroInit(ebx, 'CPacket');                       // decision X2: new memory is zero-filled
           ebx = ebx.initPacket();                          // 0x44535d..0x445364: mov ecx, ebx; call sub_442b70; mov ebx, eax
         }
         if (ebx === 0) {                                  // 0x445366..0x445368: test ebx, ebx; je 0x44545c

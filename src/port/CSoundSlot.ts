@@ -22,17 +22,20 @@
 //    +0x48 Stop, +0x4c Unlock, +0x50 Restore.
 // <imports>
 import { ro_u32 } from "../runtime/image.js";
-import { zeroInit } from "../runtime/layouts.js";
+import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { localRef, rd16u, ref, wr16 } from "../runtime/mem.js";
 import { GlobalAlloc, GlobalFree, mmioAscend, mmioClose, mmioDescend, mmioOpenA, mmioRead } from "../runtime/win32.js";
-import { memmove, sprintf, crtOperatorDelete, memset, crtVecDtor } from "./crt.js";
+import { crtOperatorDelete, crtVecDtor, memmove, memset, sprintf } from "./crt.js";
 import { waveStartDataRead } from "./free_433b20.js";
 import { waveReadFile } from "./free_4399f3.js";
 // </imports>
 
-// CSoundSlot has no vtable; its member functions are methods of this class. zeroInit(obj, 'CSoundSlot') gives an object its prototype.
+// CSoundSlot has no vtable; its member functions are methods of this class (create one with new CSoundSlot()).
 export class CSoundSlot {
     [key: string]: any;   // fields are not declared yet
+    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
+    constructor() { initLayout(this, new.target); }
+
 
     // Port of sub_408550 — PseudoC-result/sub_408550.c; ghidra (absent); disasm 0x408550
     // CSoundSlot ctor (vector-ctor callback, pushed @0x419347). ecx = this, plain `ret`. Returns this.

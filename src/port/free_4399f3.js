@@ -30,6 +30,7 @@
 import { zeroInit } from "../runtime/layouts.js";
 import { cadd, cbyte, localRef, rd16u, ugt, unported, wr32 } from "../runtime/mem.js";
 import { GlobalAlloc, GlobalFree, GlobalHandle, GlobalLock, GlobalUnlock, mmioAdvance, mmioAscend, mmioClose, mmioCreateChunk, mmioDescend, mmioGetInfo, mmioOpenA, mmioRead, mmioSeek, mmioSetInfo, mmioWrite } from "../runtime/win32.js";
+import { CMmioInfo } from "./classes.ts";
 // </imports>
 
 function bytePtrEq(a, b) {
@@ -47,7 +48,7 @@ function bytePtrEq(a, b) {
 // Returns 0, an MMIO error, 0xe103 (EOF in the buffer), or 1 when mmioGetInfo failed (neg/sbb/neg @0x439a11).
 /** WaveReadFile: reads up to bytesToRead bytes of the data chunk via the MMIO buffer. */
 export function waveReadFile(hmmio, bytesToRead, destBuffer, dataChunk, outBytesRead) {
-    const var_50 = zeroInit({}, 'CMmioInfo');           // [ebp-0x50] MMIOINFO (0x48 bytes, -0x50..-0x9)
+    const var_50 = new CMmioInfo();           // [ebp-0x50] MMIOINFO (0x48 bytes, -0x50..-0x9)
     const edi = hmmio;                                     // 0x4399fc: mov edi, dword [ebp+0x8]
     const ebx_ck = dataChunk;                                  // 0x4399ff: mov ebx, dword [ebp+0x14]
     // 0x439a02..0x439a09: push 0; lea ecx, [ebp-0x50]; push ecx; push edi; call [0x401d84] (mmioGetInfo)
@@ -394,7 +395,7 @@ export function waveSaveFile(fileName, dataSize, sampleCount, waveFormat, data) 
     const var_78 = localRef(0);                         // [ebp-0x78] HMMIO (written first thing by sub_439af0 @0x439b16)
     const var_74 = zeroInit({}, 'MMCKINFO');            // [ebp-0x74] ckOut (0x14 bytes, -0x74..-0x61)
     const var_60 = zeroInit({}, 'MMCKINFO');            // [ebp-0x60] ckOutRIFF (0x14 bytes, -0x60..-0x4d)
-    const var_4c = zeroInit({}, 'CMmioInfo');           // [ebp-0x4c] MMIOINFO (0x48 bytes, -0x4c..-0x5)
+    const var_4c = new CMmioInfo();           // [ebp-0x4c] MMIOINFO (0x48 bytes, -0x4c..-0x5)
     const var_4 = localRef(0);                          // [ebp-0x4] cbActualWrite (set to 0 first by sub_439c46 @0x439c5c)
     // 0x43a07e..0x43a090: lea eax, [ebp-0x60]; push eax; lea ecx, [ebp-0x74]; push ecx; push [ebp+0x14];
     // lea edx, [ebp-0x78]; push edx; push [ebp+0x8]; call 0x439af0 (WaveCreateFile)

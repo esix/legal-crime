@@ -2,14 +2,17 @@
 // field_0x4 = embedded CList (nested object, §I). Elements are CRefItem_4777f8 wrappers (new 0xc)
 // whose field_0x8 holds the user pointer. Only ever embedded (e.g. CWorld+0x1a ×16).
 // <imports>
-import { zeroInit } from "../runtime/layouts.js";
-import { setClass } from "./classes.ts";
-import { strcmp, crtOperatorNew, crtOperatorDelete } from "./crt.js";
+import { initLayout } from "../runtime/layouts.js";
+import { CRefItem_4777f8, setClass } from "./classes.ts";
+import { crtOperatorDelete, strcmp } from "./crt.js";
 // </imports>
 
 // vtable 0x475910
 export class CObList {
     [key: string]: any;   // fields are not declared yet
+    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
+    constructor() { initLayout(this, new.target); }
+
     // Port of sub_4169b0 — PseudoC-result/sub_4169b0.c; ghidra (absent); disasm 0x4169b0
     // Slot +0x00. __thiscall (ecx = this), 2 stack slots (ret 8): s0 = CList op; s1 is popped but never
     // read (callers push it, e.g. 0x416a2a push edi(0)). Returns the wrapped pointer (wrapper+8) or 0.
@@ -29,7 +32,7 @@ export class CObList {
     // Returns the sub_41f3e0 result.
     /** Wrap pointer in a new list element and insert it with the given mode */
     insert(mode: any, item: any): any {
-        let ebx: any = zeroInit(crtOperatorNew(0xc), 'CRefItem_4777f8');  // 0x4169ec..0x4169f6: push 0xc; call operator new; add esp, 4; mov ebx, eax; decision X2 (ctor sub_417650 = CRefItem_4777f8)
+        let ebx: any = new CRefItem_4777f8();  // 0x4169ec..0x4169f6: push 0xc; call operator new; add esp, 4; mov ebx, eax; decision X2 (ctor sub_417650 = CRefItem_4777f8)
         if (ebx) {                          // 0x4169f8..0x4169fa: test ebx, ebx; je 0x416a08
             ebx = ebx.initRefItem4777f8(item);    // 0x4169fc..0x416a06: push dword [ebp+0xc]; mov ecx, ebx; call sub_417650; mov ebx, eax
         }

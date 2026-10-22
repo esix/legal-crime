@@ -4,6 +4,7 @@
 // +0x04 sub_4447c0, +0x08 sub_4447d0, +0x34 sub_4447e0, +0x40 sub_4447f0, +0x44 sub_444800 (_vtables.json).
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
+import { initLayout } from "../runtime/layouts.js";
 import { setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
 // </imports>
@@ -11,6 +12,9 @@ import { crtOperatorDelete } from "./crt.js";
 // vtable 0x48d86c
 export class CGameCommunication {
     [key: string]: any;   // fields are not declared yet
+    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
+    constructor() { initLayout(this, new.target); }
+
     // Port of sub_4447c0 — PseudoC-result/sub_4447c0.c; ghidra fcn.004447c0.c; disasm 0x4447c0
     // Vtable slot +0x04 (0x48d824, 0x48d86c). ecx not read (Q1: takes ecx). No stack slots (plain ret).
     /** Return max players (base 0x100; UDP reads word +0x2bc under mutex). */

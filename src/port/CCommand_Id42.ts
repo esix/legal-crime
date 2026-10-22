@@ -6,7 +6,7 @@
 import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
 import { CCommand, setClass } from "./classes.ts";
-import { sprintf, crtOperatorDelete } from "./crt.js";
+import { crtOperatorDelete, sprintf } from "./crt.js";
 import { postGameMessage } from "./free_407e51.js";
 // </imports>
 

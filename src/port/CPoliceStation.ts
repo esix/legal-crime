@@ -8,10 +8,8 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
-import { zeroInit } from "../runtime/layouts.js";
 import { hi16s, i16, lo16s, pack16, ugt, ult } from "../runtime/mem.js";
-import { CStaticObject, setClass, randomBelow } from "./classes.ts";
-import { crtOperatorNew } from "./crt.js";
+import { CCommandEx_480b1c, CCop, CPtr, CStaticObject, randomBelow, setClass } from "./classes.ts";
 import { clearGameHudButton } from "./free_433b20.js";
 // </imports>
 
@@ -57,7 +55,7 @@ export class CPoliceStation extends CStaticObject {
         // 0x429d02..0x429d07: push dword [ebp+8]; ecx = this; call sub_414f40 (PseudoC drops this call)
         return super.onTimerEvent(eventCode);
       }
-      let esi: any = zeroInit(crtOperatorNew(0x48), 'CCop');     // 0x429c78: operator new(0x48); decision X2: new memory is zero-filled (ctor sub_423aa0 = CCop)
+      let esi: any = new CCop();     // 0x429c78: operator new(0x48); decision X2: new memory is zero-filled (ctor sub_423aa0 = CCop)
       if (esi) {                      // 0x429c84: test esi, esi
         // 0x429c88..0x429c8d: push ebx (kept for sub_423aa0 arg4); push ebx; ecx = [ebx+8]; call sub_43b955
         // sub_43b955 takes 1 stack arg (ret 4 at 0x43ba0e); PseudoC's "arg2 @ edi" is not an input
@@ -65,7 +63,7 @@ export class CPoliceStation extends CStaticObject {
         const eax_2 = this.world.findFreeRoadCellNearObject(this);
         esi = esi.initCop(this.world, eax_2, this);   // 0x429c92..0x429c98: push eax; push [ebx+8]; ecx = esi
       }
-      let edi: any = zeroInit(crtOperatorNew(0x48), 'CCop');     // 0x429c9f: operator new(0x48); decision X2
+      let edi: any = new CCop();     // 0x429c9f: operator new(0x48); decision X2
       if (edi) {                      // 0x429cab: test edi, edi
         const eax_5 = this.world.findFreeRoadCellNearObject(this);       // 0x429caf..0x429cb4 (as above)
         edi = edi.initCop(this.world, eax_5, this);   // 0x429cb9..0x429cbf
@@ -237,13 +235,13 @@ export class CPoliceStation extends CStaticObject {
         // 0x429f3b..0x429f43: push eax; ecx = world; call [world.vt+4]
         const world = this.world;
         const esi = world.getObjectById(eax_3);
-        let ebx_3: any = zeroInit(crtOperatorNew(0x5c), 'CCommandEx_480b1c');             // 0x429f48: operator new(0x5c); decision X2 (ctor sub_423eb0 = CCommandEx_480b1c)
+        let ebx_3: any = new CCommandEx_480b1c();             // 0x429f48: operator new(0x5c); decision X2 (ctor sub_423eb0 = CCommandEx_480b1c)
         if (ebx_3) {                              // 0x429f54: test ebx, ebx
           // 0x429f58..0x429f63: push [ebp+8]; push esi; push [this+8]; ecx = ebx
           ebx_3 = ebx_3.initCommandEx480b1c(this.world, esi, cop);
         }
-        const var_28 = zeroInit({}, 'CPtr');      // [ebp-0x28] stack CPtr (decision X2 / X3)
-        const var_24 = zeroInit({}, 'CPtr');      // [ebp-0x24] stack CPtr (decision X2 / X3)
+        const var_28 = new CPtr();      // [ebp-0x28] stack CPtr (decision X2 / X3)
+        const var_24 = new CPtr();      // [ebp-0x24] stack CPtr (decision X2 / X3)
         // 0x429f6a..0x429f88: sub_43c150(world, &var_28) -> sub_403430(ecx = result) -> sub_402cb0(&var_24, v); push dword [eax]
         const var_44_7 = var_24.setValue(this.world.copyGameTimeTo(var_28).getValue()).field_0x0;
         this.world.scheduleEvent(ebx_3, 1, var_44_7);   // 0x429f8a..0x429f92: push 1; push ebx; ecx = [this+8]
@@ -258,13 +256,13 @@ export class CPoliceStation extends CStaticObject {
           ebx.cancelCommand();
         }
         this.isCancellingOrder = 0;                      // 0x42a08b: mov word [this+0x44], 0
-        let ebx_7: any = zeroInit(crtOperatorNew(0x5c), 'CCommandEx_480b1c');             // 0x42a091: operator new(0x5c); decision X2
+        let ebx_7: any = new CCommandEx_480b1c();             // 0x42a091: operator new(0x5c); decision X2
         if (ebx_7) {                              // 0x42a09d: test ebx, ebx
           // 0x42a0a1..0x42a0af: push [ebp+8]; push [ebp+0x10]; push [this+8]; ecx = ebx
           ebx_7 = ebx_7.initCommandEx480b1c(this.world, target_, cop);
         }
-        const var_20 = zeroInit({}, 'CPtr');      // [ebp-0x20] stack CPtr
-        const var_1c = zeroInit({}, 'CPtr');      // [ebp-0x1c] stack CPtr
+        const var_20 = new CPtr();      // [ebp-0x20] stack CPtr
+        const var_1c = new CPtr();      // [ebp-0x1c] stack CPtr
         // 0x42a0b6..0x42a0d5
         const var_44_15 = var_1c.setValue(this.world.copyGameTimeTo(var_20).getValue()).field_0x0;
         this.world.scheduleEvent(ebx_7, 1, var_44_15);  // 0x42a0d7..0x42a0e0
@@ -272,13 +270,13 @@ export class CPoliceStation extends CStaticObject {
       }
       // 0x429fa6..0x429fba: cmp dx,3; je / cmp dx,1; jne 0x429fc0; cmp word [this+0x44],0; je 0x42a0ea
       if ((dx === 3 || dx === 1) && i16(this.isCancellingOrder) === 0) {
-        let ebx_8: any = zeroInit(crtOperatorNew(0x5c), 'CCommandEx_480b1c');             // 0x42a0ea: operator new(0x5c); decision X2
+        let ebx_8: any = new CCommandEx_480b1c();             // 0x42a0ea: operator new(0x5c); decision X2
         if (ebx_8) {                              // 0x42a0f6: test ebx, ebx
           // 0x42a0fa..0x42a108: push [ebp+8]; push this; push [this+8]; ecx = ebx
           ebx_8 = ebx_8.initCommandEx480b1c(this.world, this, cop);
         }
-        const var_18 = zeroInit({}, 'CPtr');      // [ebp-0x18] stack CPtr
-        const var_14 = zeroInit({}, 'CPtr');      // [ebp-0x14] stack CPtr
+        const var_18 = new CPtr();      // [ebp-0x18] stack CPtr
+        const var_14 = new CPtr();      // [ebp-0x14] stack CPtr
         // 0x42a10f..0x42a12e
         const var_44_19 = var_14.setValue(this.world.copyGameTimeTo(var_18).getValue()).field_0x0;
         this.world.scheduleEvent(ebx_8, 1, var_44_19);  // 0x42a130..0x42a139
@@ -293,13 +291,13 @@ export class CPoliceStation extends CStaticObject {
           ebx.cancelCommand();
         }
         this.isCancellingOrder = 0;                      // 0x429ff9: mov word [this+0x44], 0
-        let ebx_5: any = zeroInit(crtOperatorNew(0x5c), 'CCommandEx_480b1c');             // 0x429fff: operator new(0x5c); decision X2
+        let ebx_5: any = new CCommandEx_480b1c();             // 0x429fff: operator new(0x5c); decision X2
         if (ebx_5) {                              // 0x42a00b: test ebx, ebx
           // 0x42a00f..0x42a01d: push [ebp+8]; push [ebp+0x10]; push [this+8]; ecx = ebx
           ebx_5 = ebx_5.initCommandEx480b1c(this.world, target_, cop);
         }
-        const var_10 = zeroInit({}, 'CPtr');      // [ebp-0x10] stack CPtr
-        const var_c = zeroInit({}, 'CPtr');       // [ebp-0xc] stack CPtr
+        const var_10 = new CPtr();      // [ebp-0x10] stack CPtr
+        const var_c = new CPtr();       // [ebp-0xc] stack CPtr
         // 0x42a024..0x42a043
         const var_44_11 = var_c.setValue(this.world.copyGameTimeTo(var_10).getValue()).field_0x0;
         this.world.scheduleEvent(ebx_5, 1, var_44_11);  // 0x42a045..0x42a04e

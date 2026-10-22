@@ -5,11 +5,10 @@
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { ro_i16, ro_i32, ro_u32 } from "../runtime/image.js";
-import { zeroInit } from "../runtime/layouts.js";
 import { idiv32, lo16s } from "../runtime/mem.js";
 import { div, fromInt32, toFloat32 } from "../runtime/x87.js";
-import { CCommand, setClass } from "./classes.ts";
-import { crtOperatorNew, crtOperatorDelete } from "./crt.js";
+import { CCadillac, CCharacter, CCommand, CPtr, setClass } from "./classes.ts";
+import { crtOperatorDelete } from "./crt.js";
 import { playGameSound } from "./free_407e51.js";
 // </imports>
 
@@ -45,12 +44,12 @@ export class CCommand_Id22 extends CCommand {
           return 1;
         }
         this.recruitUnitType = this.params[0] | 0;   // 0x4276ff..0x427707: ecx = [[this+0x1c]]; mov [this+0x2c], ecx
-        const var_64 = zeroInit({}, 'CPtr');  // [ebp-0x64] stack CPtr (decision X2 / X3)
-        const var_60 = zeroInit({}, 'CPtr');  // [ebp-0x60] stack CPtr
+        const var_64 = new CPtr();  // [ebp-0x64] stack CPtr (decision X2 / X3)
+        const var_60 = new CPtr();  // [ebp-0x60] stack CPtr
         // 0x42770a..0x427713: lea ecx, [ebp-0x64]; push ecx; ecx = world; call sub_43c150; 0x427718: push dword [eax]
         // 0x42771a..0x427724: lea eax, [ebp-0x60]; push eax; ecx = this + 0x30; call sub_420a90
         this.startTime.setValueAndCopyTo(var_60, this.world.copyGameTimeTo(var_64).value);
-        const var_5c = zeroInit({}, 'CPtr');  // [ebp-0x5c] stack CPtr
+        const var_5c = new CPtr();  // [ebp-0x5c] stack CPtr
         // 0x427729..0x427739: lea eax, [ebp-0x5c]; push eax; ecx = world; call sub_43c150; ecx = eax; call sub_403430
         const eax_1 = this.world.copyGameTimeTo(var_5c).getValue();   // 0x42773e: push eax
         // 0x42773f..0x427748: ecx = [this+0x2c] * 0x34; movsx eax, word [ecx+0x480e40]; 0x42774f: push eax
@@ -62,15 +61,15 @@ export class CCommand_Id22 extends CCommand {
         // 0x427769..0x42776b: pop eax (= duration); cdq; idiv ecx (signed 32-bit division, truncates toward zero)
         const ecx_2 = idiv32(eax_2, ecx_1, 0x42776b);   // 0x42776d: mov ecx, eax
         const eax_4 = (eax_1 + ecx_2) | 0;    // 0x42776f..0x427770: pop eax (= now); add eax, ecx
-        const var_58 = zeroInit({}, 'CPtr');  // [ebp-0x58] stack CPtr
-        const var_54 = zeroInit({}, 'CPtr');  // [ebp-0x54] stack CPtr
+        const var_58 = new CPtr();  // [ebp-0x58] stack CPtr
+        const var_54 = new CPtr();  // [ebp-0x54] stack CPtr
         // 0x427772..0x427776: push eax; lea ecx, [ebp-0x58]; call sub_402cb0; 0x42777b: push dword [eax]
         // 0x42777d..0x42778a: lea eax, [ebp-0x54]; push eax; ecx = this + 0x34; [ebp-4] = ecx; call sub_420a90
         this.endTime.setValueAndCopyTo(var_54, var_58.setValue(eax_4).value);
         // 0x42778f..0x427799: push dword [ebp-0x68] (this); ecx = [[ebp-0xc]]; call [vt+0x9c]
         this.recruitSite.setCurrentCommand(this);
         const eax_5 = this.endTime.getValue();   // 0x42779f..0x4277a2: ecx = [ebp-4] (&+0x34); call sub_403430
-        const var_50 = zeroInit({}, 'CPtr');  // [ebp-0x50] stack CPtr
+        const var_50 = new CPtr();  // [ebp-0x50] stack CPtr
         // 0x4277a7..0x4277ab: push eax; lea ecx, [ebp-0x50]; call sub_402cb0; 0x4277b0: push dword [eax]
         // 0x4277b2..0x4277bf: push 0x3e8; push dword [ebp-0x68]; ecx = world; call sub_43af10
         this.world.scheduleEvent(this, 0x3e8, var_50.setValue(eax_5).value);
@@ -104,8 +103,7 @@ export class CCommand_Id22 extends CCommand {
           ebx.spendMoney(ro_i32(0x480e38 + Math.imul(this.recruitUnitType, 0x34)));
           let edi: any;
           if (this.recruitUnitType !== 5) {      // 0x4275c8..0x4275ce: cmp dword [[ebp-0x18]], 5; je 0x427614
-            let esi: any = crtOperatorNew(0xfc);       // 0x4275d0..0x4275dd: push 0xfc; call sub_46a378; add esp, 4; mov esi, eax
-            zeroInit(esi, 'CCharacter');      // decision X2: new memory is zero-filled (ctor sub_42a150 follows)
+            let esi: any = new CCharacter();       // 0x4275d0..0x4275dd: push 0xfc; call sub_46a378; add esp, 4; mov esi, eax
             if (esi) {                        // 0x4275df..0x4275e1: test esi, esi; je 0x427610
               const eax_6 = this.getIssuingPlayer();   // 0x4275e3..0x4275e8: ecx = this; call [vt+0x78]
               // 0x4275eb: push eax (player); 0x4275ec..0x4275ef: push dword [[ebp-0x18]] (type, read before sub_43b955);
@@ -118,8 +116,7 @@ export class CCommand_Id22 extends CCommand {
             }
             edi = esi;                        // 0x427610: mov edi, esi
           } else {
-            let esi: any = crtOperatorNew(0x10c);      // 0x427614..0x427621: push 0x10c; call sub_46a378; add esp, 4; mov esi, eax
-            zeroInit(esi, 'CCadillac');       // decision X2: new memory is zero-filled (ctor sub_42edf0 follows)
+            let esi: any = new CCadillac();      // 0x427614..0x427621: push 0x10c; call sub_46a378; add esp, 4; mov esi, eax
             if (esi) {                        // 0x427623..0x427625: test esi, esi; je 0x42764e
               const eax_8 = this.getIssuingPlayer();   // 0x427627..0x42762c: ecx = this; call [vt+0x78]
               // 0x42762f: push eax (player); 0x427630..0x427639: push dword [this+0x28]; ecx = world; call sub_43ba34
@@ -179,7 +176,7 @@ export class CCommand_Id22 extends CCommand {
     // vtable slot +0x80 (progress); thiscall (this, out float*), ret 4 (0x4278b2).
     // *out = (float)((now - start) / (end - start)), x87 division of two int32 values; returns out.
     getProgress(outProgress: any): any {
-      const var_14 = zeroInit({}, 'CPtr');    // [ebp-0x14] stack CPtr
+      const var_14 = new CPtr();    // [ebp-0x14] stack CPtr
       // 0x427859..0x427867: lea eax, [ebp-0x14]; push eax; ecx = [ebx+8]; call sub_43c150; ecx = eax; call sub_403430
       const eax_1 = this.world.copyGameTimeTo(var_14).getValue();
       // 0x42786c: push eax; 0x42786d..0x427870: lea ecx, [ebx+0x30]; call sub_403430 (ecx preserved = &+0x30)

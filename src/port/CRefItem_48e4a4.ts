@@ -4,10 +4,9 @@
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { zeroInit } from "../runtime/layouts.js";
 import { localRef } from "../runtime/mem.js";
-import { CRefItem, setClass } from "./classes.ts";
-import { crtOperatorNew, crtOperatorDelete } from "./crt.js";
+import { CBuffer256, CRefItem, setClass } from "./classes.ts";
+import { crtOperatorDelete } from "./crt.js";
 import { readTickCount } from "./free_407e51.js";
 import { copyPacketPeerAddress } from "./free_41bf1c.js";
 // </imports>
@@ -81,9 +80,8 @@ export class CRefItem_48e4a4 extends CRefItem {
         if ((eax | 0) <= ecx_1) {                           // 0x45f376..0x45f378: cmp eax, ecx; jle 0x45f3f5 (signed)
             return eax;                                     // 0x45f3f5..0x45f3fb: ret (eax = sub_408b87 result)
         }
-        let ebx: any = crtOperatorNew(0x11c);                        // 0x45f37a..0x45f387: push 0x11c; call operator new; add esp, 0x4; mov ebx, eax
+        let ebx: any = new CBuffer256();                        // 0x45f37a..0x45f387: push 0x11c; call operator new; add esp, 0x4; mov ebx, eax
         if (ebx !== 0) {                                    // 0x45f389..0x45f38b: test ebx, ebx; je 0x45f396
-            zeroInit(ebx, 'CBuffer256');                    // decision X2: new memory is zero-filled (ctor sub_43e618 = CBuffer256)
             ebx = ebx.initBuffer256();                          // 0x45f38d..0x45f394: mov ecx, ebx; call sub_43e618; mov ebx, eax
         }
         if (ebx === 0) {                                    // 0x45f396..0x45f398: test ebx, ebx; je 0x45f3f5

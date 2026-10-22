@@ -23,7 +23,7 @@ import { ro_u8 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { cadd, cbyte, csbyte, fieldPtr, i16 } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_111, Ordinal_WSOCK32_13, Ordinal_WSOCK32_16, Ordinal_WSOCK32_19, Ordinal_WSOCK32_2, Ordinal_WSOCK32_23, Ordinal_WSOCK32_3, Ordinal_WSOCK32_52, Ordinal_WSOCK32_57, Ordinal_WSOCK32_9, mmioDescend, mmioSeek } from "../runtime/win32.js";
-import { strlen, memmove, fprintf, fclose, fopen } from "./crt.js";
+import { fclose, fopen, fprintf, memmove, strlen } from "./crt.js";
 import { setSocketNonBlocking } from "./free_42ff42.js";
 // </imports>
 

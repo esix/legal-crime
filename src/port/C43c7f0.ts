@@ -30,20 +30,24 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_f64, ro_i32, ro_u32 } from "../runtime/image.js";
-import { zeroInit } from "../runtime/layouts.js";
+import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cbyte, elemPtr, lo16u, localRef, ugt } from "../runtime/mem.js";
 import { CreatePalette, CreatePen, DeleteObject, GetNearestPaletteIndex, LineTo, MoveToEx, SelectObject, Sleep } from "../runtime/win32.js";
 import { div, fcomSW, fromDouble, fromInt32, mul, neg, sub, toDouble } from "../runtime/x87.js";
-import { sprintf, crtFtol, crtOperatorNew, crtOperatorDelete } from "./crt.js";
+import { CDib, CPacket } from "./classes.ts";
+import { crtFtol, crtOperatorDelete, crtOperatorNew, sprintf } from "./crt.js";
 import { ddLoadBitmap, ddSetColorKey } from "./free_402000.js";
 import { playGameSound, readTickCount, setCdMusicMode } from "./free_407e51.js";
-import { restoreAppSurfaces, drawShadowedTextAligned } from "./free_4167a0.js";
+import { drawShadowedTextAligned, restoreAppSurfaces } from "./free_4167a0.js";
 import { appendErrorLog } from "./free_433b20.js";
 // </imports>
 
-// C43c7f0 has no vtable; its member functions are methods of this class. zeroInit(obj, 'C43c7f0') gives an object its prototype.
+// C43c7f0 has no vtable; its member functions are methods of this class (create one with new C43c7f0()).
 export class C43c7f0 {
     [key: string]: any;   // fields are not declared yet
+    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
+    constructor() { initLayout(this, new.target); }
+
 
     // Port of sub_43c7f0 — PseudoC-result/sub_43c7f0.c; ghidra fcn.0043c7f0.c; disasm 0x43c7f0
     // ctor. __thiscall: ecx = this (@0x43c7f5), one stack slot s0 (ret 4 @0x43c88e) → +0x7c. The `push eax` @0x43c7f3
@@ -167,11 +171,11 @@ export class C43c7f0 {
     // bitmaps into +0x0 / +0x4 / +0x8 and sets the +0x4 colour key with COLORREF -1.
     /** Loads the win or loss background, button and animation bitmaps. */
     loadSurfaces(): any {
-      const var_24 = zeroInit({}, 'CDib');                // [ebp-0x24] stack CDib (decision X2 for stack-local structs)
+      const var_24 = new CDib();                // [ebp-0x24] stack CDib (decision X2 for stack-local structs)
       var_24.initDib();                                 // 0x43cac0..0x43cac3: lea ecx, [ebp-0x24]; call sub_407d50 (CDib ctor)
-      const var_1c = zeroInit({}, 'CDib');                // [ebp-0x1c] stack CDib
+      const var_1c = new CDib();                // [ebp-0x1c] stack CDib
       var_1c.initDib();                                 // 0x43cac8..0x43cacb: lea ecx, [ebp-0x1c]; call sub_407d50 (CDib ctor)
-      const var_14 = zeroInit({}, 'CDib');                // [ebp-0x14] stack CDib
+      const var_14 = new CDib();                // [ebp-0x14] stack CDib
       var_14.initDib();                                 // 0x43cad0..0x43cad3: lea ecx, [ebp-0x14]; call sub_407d50 (CDib ctor)
       const var_8 = G.data_477994.getPrimarySurface();            // 0x43cad8..0x43cae3: ecx = [0x477994]; call sub_407800; mov [ebp-0x8], eax
       const esi = G.data_477994.getDirectDraw();              // 0x43cae6..0x43caf1: ecx = [0x477994]; call sub_407820; mov esi, eax
@@ -900,9 +904,8 @@ export class C43c7f0 {
         if (cbyte(var_4.getText(), 0) !== 0) {
           if (esi !== 0) {                                // 0x43ca40..0x43ca42: test esi, esi; je 0x43ca9f
             // 0x43ca44..0x43ca51: push 0x10c; call sub_46a378 (operator new); add esp, 0x4; mov ebx, eax
-            let ebx: any = crtOperatorNew(0x10c);
+            let ebx: any = new CPacket();
             if (ebx !== 0) {                              // 0x43ca53..0x43ca55: test ebx, ebx; je 0x43ca60
-              zeroInit(ebx, 'CPacket');                   // decision X2: new memory is zero-filled (CPacket size 0x10c, Network.md)
               ebx = ebx.initPacket();                      // 0x43ca57..0x43ca5e: mov ecx, ebx; call sub_442b70 (CPacket ctor); mov ebx, eax
             }
             if (ebx !== 0) {                              // 0x43ca60..0x43ca62: test ebx, ebx; je 0x43ca9f

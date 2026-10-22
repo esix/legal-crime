@@ -26,7 +26,7 @@ import { G } from "../runtime/globals.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { cbyte, unported } from "../runtime/mem.js";
 import { DestroyWindow, GetTextExtentPoint32A, SelectObject, SetBkMode, SetTextAlign, SetTextColor, TextOutA } from "../runtime/win32.js";
-import { strlen, crtOperatorDelete } from "./crt.js";
+import { crtOperatorDelete, strlen } from "./crt.js";
 // </imports>
 
 // Port of sub_4167a0 — PseudoC-result/sub_4167a0.c; ghidra (no fcn.004167a0.c); disasm 0x4167a0

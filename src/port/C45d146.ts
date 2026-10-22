@@ -9,17 +9,20 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_i32, ro_u16 } from "../runtime/image.js";
-import { zeroInit } from "../runtime/layouts.js";
+import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { lo16s, lo16u, localRef, ult } from "../runtime/mem.js";
-import { crtOperatorNew } from "./crt.js";
+import { CDib, CRefItem_48e390 } from "./classes.ts";
 import { ddLoadBitmap, ddSetColorKey, getSurfacePixel } from "./free_402000.js";
-import { restoreAppSurfaces, drawShadowedTextAligned } from "./free_4167a0.js";
+import { drawShadowedTextAligned, restoreAppSurfaces } from "./free_4167a0.js";
 import { appendErrorLog } from "./free_433b20.js";
 // </imports>
 
-// C45d146 has no vtable; its member functions are methods of this class. zeroInit(obj, 'C45d146') gives an object its prototype.
+// C45d146 has no vtable; its member functions are methods of this class (create one with new C45d146()).
 export class C45d146 {
     [key: string]: any;   // fields are not declared yet
+    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
+    constructor() { initLayout(this, new.target); }
+
 
     // Port of sub_45d146 — PseudoC-result/sub_45d146.c; ghidra fcn.0045d146.c; disasm 0x45d146
     // ctor. __thiscall: ecx = this (spilled [ebp-0x1c] @0x45d14f), one stack slot s0 = CWorld* (ret 4 @0x45d224).
@@ -55,8 +58,7 @@ export class C45d146 {
           // 0x45d1bf..0x45d1c8: ecx = ebx; call [vt+0x54]; test eax, eax; je 0x45d20b
           if (ebx !== var_18 && ebx.isAlive() !== 0) {
             // 0x45d1ca..0x45d1d4: push 0x18; call sub_46a378 (operator new); add esp, 0x4; mov esi, eax
-            let esi: any = crtOperatorNew(0x18);
-            zeroInit(esi, 'CRefItem_48e390');             // decision X2: new memory is zero-filled
+            let esi: any = new CRefItem_48e390();
             if (esi !== 0) {                              // 0x45d1d6..0x45d1d8: test esi, esi; je 0x45d1ea
               // 0x45d1da..0x45d1e8: push dword [this+0x8]; push ebx; ecx = esi; call sub_45d0b0; mov esi, eax
               esi = esi.initRefItem48e390(ebx, this.world);
@@ -159,7 +161,7 @@ export class C45d146 {
     // sets its colour key from pixel (0xea, 0x1a4). Returns 1, or 0 if the surface could not be loaded.
     /** Loads Pics\MessSend.bmp and sets its colour key; returns 1, or 0 on failure. */
     loadSurface(): any {
-      const var_8 = zeroInit({}, 'CDib');                 // [ebp-0x8] stack CDib (decision X2 for stack-local structs)
+      const var_8 = new CDib();                 // [ebp-0x8] stack CDib (decision X2 for stack-local structs)
       var_8.initDib();                                  // 0x45d35f..0x45d362: lea ecx, [ebp-0x8]; call sub_407d50 (CDib ctor)
       // 0x45d367..0x45d381: push 0; push 0; push 0x48e35c ("Pics\MessSend.bmp", _globals.md l.2004); ecx = [0x477994];
       //                     call sub_407820; push eax; call sub_407830; add esp, 0x10.

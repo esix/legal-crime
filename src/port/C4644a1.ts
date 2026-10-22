@@ -24,20 +24,24 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_i32, ro_u32 } from "../runtime/image.js";
-import { zeroInit } from "../runtime/layouts.js";
+import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cbyte, elemPtr, lo16u, localRef, uge, ult } from "../runtime/mem.js";
 import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
-import { strcpy, strlen, crtOperatorNew, crtOperatorDelete, crtChkstk } from "./crt.js";
+import { CDib } from "./classes.ts";
+import { crtChkstk, crtOperatorDelete, crtOperatorNew, strcpy, strlen } from "./crt.js";
 import { ddLoadBitmap, ddSetColorKey } from "./free_402000.js";
-import { restoreAppSurfaces, drawShadowedTextAligned } from "./free_4167a0.js";
+import { drawShadowedTextAligned, restoreAppSurfaces } from "./free_4167a0.js";
 import { appendErrorLog } from "./free_433b20.js";
 import { copyTextLine } from "./free_464460.js";
-import { readEpisodeSection, readEpisodeMapName } from "./free_4670a5.js";
+import { readEpisodeMapName, readEpisodeSection } from "./free_4670a5.js";
 // </imports>
 
-// C4644a1 has no vtable; its member functions are methods of this class. zeroInit(obj, 'C4644a1') gives an object its prototype.
+// C4644a1 has no vtable; its member functions are methods of this class (create one with new C4644a1()).
 export class C4644a1 {
     [key: string]: any;   // fields are not declared yet
+    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
+    constructor() { initLayout(this, new.target); }
+
 
     // Port of sub_41f180 — PseudoC-result/sub_41f180.c; ghidra fcn.0041f180.c; disasm 0x41f180
     // Getter of +0x10 (selected scenario index). __thiscall: ecx = this (spilled @0x41f184), plain `ret` (0x41f190).
@@ -283,9 +287,9 @@ export class C4644a1 {
     // Pics\ScenDiBu.bmp into +0x4 and sets the buttons' colour key with COLORREF -1. Returns 1, or 0 on failure.
     /** Applies the palette and loads ScenDisp/ScenDiBu bitmaps into surfaces; returns 1 or 0. */
     loadScenarioSurfaces(): any {
-      const var_1c = zeroInit({}, 'CDib');                // [ebp-0x1c] stack CDib (decision X2 for stack-local structs)
+      const var_1c = new CDib();                // [ebp-0x1c] stack CDib (decision X2 for stack-local structs)
       var_1c.initDib();                                 // 0x4649a0..0x4649a3: lea ecx, [ebp-0x1c]; call sub_407d50 (CDib ctor)
-      const var_14 = zeroInit({}, 'CDib');                // [ebp-0x14] stack CDib (decision X2 for stack-local structs)
+      const var_14 = new CDib();                // [ebp-0x14] stack CDib (decision X2 for stack-local structs)
       var_14.initDib();                                 // 0x4649a8..0x4649ab: lea ecx, [ebp-0x14]; call sub_407d50 (CDib ctor)
       const var_c = G.data_477994.getPrimarySurface();            // 0x4649b0..0x4649bb: ecx = [0x477994]; call sub_407800; mov [ebp-0xc], eax
       const var_4 = G.data_477994.getDirectDraw();            // 0x4649be..0x4649c9: ecx = [0x477994]; call sub_407820; mov [ebp-0x4], eax

@@ -119,17 +119,16 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_f32, ro_i16, ro_i32, ro_i8, ro_u16, ro_u32 } from "../runtime/image.js";
-import { zeroInit } from "../runtime/layouts.js";
 import { hi16s, idiv32, irem32, lo16s, lo16u, localRef, pack16, rd16s, setLo16, u16, uge, ugt, ule, ult, unported, wr32 } from "../runtime/mem.js";
 import { div, fcomSW, fromDouble, fromInt32, mul, sub, toFloat32 } from "../runtime/x87.js";
-import { CGameObject, CMobileObject, setClass, randomBelow } from "./classes.ts";
-import { strncpy, sprintf, crtFtoUint16, crtOperatorNew } from "./crt.js";
+import { CCommandEx_48da88, CCommand_Id23, CCommand_Id24, CCommand_Id34, CCommand_Id38, CCommand_Id39, CCommand_Id40, CGameObject, CMobileObject, CPtr, randomBelow, setClass } from "./classes.ts";
+import { crtFtoUint16, sprintf, strncpy } from "./crt.js";
 import { getMinutesPerWeek } from "./free_402000.js";
 import { addGameTime } from "./free_402d20.js";
-import { postGameMessage, playGameSound, formatNumberWithSpaces, readTickCount, getAppTicksPerSecond, tickRandomCountdown } from "./free_407e51.js";
+import { formatNumberWithSpaces, getAppTicksPerSecond, playGameSound, postGameMessage, readTickCount, tickRandomCountdown } from "./free_407e51.js";
 import { getBaseTimeInterval } from "./free_40f126.js";
-import { isUnsignedLess, getMinutesPerDay } from "./free_41bf1c.js";
-import { isUnsignedGreater, getConst10080Indirect } from "./free_427c28.js";
+import { getMinutesPerDay, isUnsignedLess } from "./free_41bf1c.js";
+import { getConst10080Indirect, isUnsignedGreater } from "./free_427c28.js";
 import { clearGameHudButton, setGameHudButton } from "./free_433b20.js";
 // </imports>
 
@@ -158,10 +157,10 @@ export class CCharacter extends CMobileObject {
     // Port of sub_42a477 — PseudoC-result/sub_42a477.c; ghidra fcn.0042a477.c (absent); disasm 0x42a477
     // vtable slot +0x24; thiscall (this), plain ret (0x42a534).
     onAddedToWorld(): any {
-      const var_14 = zeroInit({}, 'CPtr');  // [ebp-0x14] stack CPtr (decision X2 / X3)
-      const var_10 = zeroInit({}, 'CPtr');  // [ebp-0x10] stack CPtr
-      const var_c = zeroInit({}, 'CPtr');   // [ebp-0xc] stack CPtr
-      const var_8 = zeroInit({}, 'CPtr');   // [ebp-0x8] stack CPtr
+      const var_14 = new CPtr();  // [ebp-0x14] stack CPtr (decision X2 / X3)
+      const var_10 = new CPtr();  // [ebp-0x10] stack CPtr
+      const var_c = new CPtr();   // [ebp-0xc] stack CPtr
+      const var_8 = new CPtr();   // [ebp-0x8] stack CPtr
       super.onAddedToWorld();                      // 0x42a480..0x42a482: ecx = ebx; call sub_4395c0
       // 0x42a487..0x42a493: lea eax,[ebp-0x14]; push eax; lea eax,[ebx+8]; ecx = [eax]; [ebp-4] = &this+8;
       // call sub_43c150 (ret 4); 0x42a498..0x42a49a: ecx = eax; call sub_403430
@@ -201,20 +200,20 @@ export class CCharacter extends CMobileObject {
     // sub_42a80f, sub_42a823, sub_42a834, sub_42a845, sub_42a859 (and 0x42a556, 0x42a5bf, 0x42a5d9, 0x42a616, 0x42a69d,
     // 0x42a729, 0x42a777, 0x42a78e, 0x42a86d) are its case bodies and are ported inline here.
     onTimerEvent(eventCode: any): any {
-      const var_3c = zeroInit({}, 'CPtr');  // [ebp-0x3c] stack CPtr (decision X2 / X3)
-      const var_38 = zeroInit({}, 'CPtr');  // [ebp-0x38]
-      const var_34 = zeroInit({}, 'CPtr');  // [ebp-0x34]
-      const var_30 = zeroInit({}, 'CPtr');  // [ebp-0x30]
-      const var_2c = zeroInit({}, 'CPtr');  // [ebp-0x2c]
-      const var_28 = zeroInit({}, 'CPtr');  // [ebp-0x28]
-      const var_24 = zeroInit({}, 'CPtr');  // [ebp-0x24]
-      const var_20 = zeroInit({}, 'CPtr');  // [ebp-0x20]
-      const var_1c = zeroInit({}, 'CPtr');  // [ebp-0x1c]
-      const var_18 = zeroInit({}, 'CPtr');  // [ebp-0x18]
-      const var_14 = zeroInit({}, 'CPtr');  // [ebp-0x14]
-      const var_10 = zeroInit({}, 'CPtr');  // [ebp-0x10]
-      const var_c = zeroInit({}, 'CPtr');   // [ebp-0xc]
-      const var_8 = zeroInit({}, 'CPtr');   // [ebp-0x8]
+      const var_3c = new CPtr();  // [ebp-0x3c] stack CPtr (decision X2 / X3)
+      const var_38 = new CPtr();  // [ebp-0x38]
+      const var_34 = new CPtr();  // [ebp-0x34]
+      const var_30 = new CPtr();  // [ebp-0x30]
+      const var_2c = new CPtr();  // [ebp-0x2c]
+      const var_28 = new CPtr();  // [ebp-0x28]
+      const var_24 = new CPtr();  // [ebp-0x24]
+      const var_20 = new CPtr();  // [ebp-0x20]
+      const var_1c = new CPtr();  // [ebp-0x1c]
+      const var_18 = new CPtr();  // [ebp-0x18]
+      const var_14 = new CPtr();  // [ebp-0x14]
+      const var_10 = new CPtr();  // [ebp-0x10]
+      const var_c = new CPtr();   // [ebp-0xc]
+      const var_8 = new CPtr();   // [ebp-0x8]
       // 0x42a53f..0x42a543: movsx ebx, word [ebp+8]; sub ebx, 1
       const ebx = (lo16s(eventCode) - 1) | 0;
       let caseIdx: any = -1;                     // -1: default (0x42a777)
@@ -450,8 +449,8 @@ export class CCharacter extends CMobileObject {
     // vtable slot +0x164; thiscall (this, s0 = target object), ret 4 (0x42a9c8).
     /** If target in range, schedules a CCommand_Id23 attack (mode 3) order on it. */
     issueAttackOrder(target: any): any {
-      const var_8 = zeroInit({}, 'CPtr');   // [ebp-0x8] stack CPtr (decision X2 / X3)
-      const var_4 = zeroInit({}, 'CPtr');   // [ebp-0x4] stack CPtr
+      const var_8 = new CPtr();   // [ebp-0x8] stack CPtr (decision X2 / X3)
+      const var_4 = new CPtr();   // [ebp-0x4] stack CPtr
       // 0x42a8ef..0x42a8f3: ecx = ebx; call [vt+0x12c] (GetHost); 0x42a8f9: mov edi, eax
       let edi: any = this.getHostObject();
       // 0x42a8fb..0x42a8ff: ecx = edi; call [vt+0x0] (GetKind)
@@ -474,7 +473,7 @@ export class CCharacter extends CMobileObject {
       // 0x42a937..0x42a943: ecx = esi; call [vt+0x94]; test eax, eax; je 0x42a974
       if (target.isMobileObject()) {
         // 0x42a945..0x42a94c: push 0x60; call sub_46a378 (operator new); add esp, 4
-        edi = zeroInit(crtOperatorNew(0x60), 'CCommand_Id23'); // decision X2 (ctor sub_4284b0 = CCommand_Id23, 0x483a60)
+        edi = new CCommand_Id23(); // decision X2 (ctor sub_4284b0 = CCommand_Id23, 0x483a60)
         if (edi) {                          // 0x42a94f..0x42a953: mov edi, eax; test edi, edi; je 0x42a96f
           // 0x42a955..0x42a95c: push 3; push ebx; ecx = esi; call [vt+0x12c] (pops nothing): 3 and ebx stay on the
           // stack as sub_4284b0's 3rd/4th stack args (_abi.md §8 proven, 0x42a968)
@@ -485,7 +484,7 @@ export class CCharacter extends CMobileObject {
         var_c = edi;                        // 0x42a96f: mov [ebp-0xc], edi; 0x42a972: jmp 0x42a997
       } else {
         // 0x42a974..0x42a97b: push 0x60; call sub_46a378 (operator new); add esp, 4
-        edi = zeroInit(crtOperatorNew(0x60), 'CCommand_Id23'); // decision X2
+        edi = new CCommand_Id23(); // decision X2
         if (edi) {                          // 0x42a97e..0x42a982: mov edi, eax; test edi, edi; je 0x42a994
           // 0x42a984..0x42a98d: push 3; push ebx; push esi; push [ebx+8]; ecx = edi; call sub_4284b0 (ret 0x10)
           edi = edi.initCommandId23(this.world, target, this, 3); // 0x42a992: mov edi, eax
@@ -1072,9 +1071,9 @@ export class CCharacter extends CMobileObject {
     /** 1 unless disguised (killer: unless fired recently); observer is unused. */
     isVisibleTo(observer: any): any {
       if (this.unitType === 9) {             // 0x42b3c9..0x42b3d0: cmp dword [ebx+0xb0], 9; jne 0x42b424
-        const var_14 = zeroInit({}, 'CPtr');  // [ebp-0x14] stack CPtr (decision X2 / X3)
-        const var_18 = zeroInit({}, 'CPtr');  // [ebp-0x18] stack CPtr
-        const var_10 = zeroInit({}, 'CPtr');  // [ebp-0x10] stack CPtr
+        const var_14 = new CPtr();  // [ebp-0x14] stack CPtr (decision X2 / X3)
+        const var_18 = new CPtr();  // [ebp-0x18] stack CPtr
+        const var_10 = new CPtr();  // [ebp-0x10] stack CPtr
         // 0x42b3d2..0x42b3d9: lea eax,[ebp-0x14]; push eax; ecx = [ebx+8]; call sub_43c150 (ret 4)
         // 0x42b3de: push dword [eax] — stays on the stack as sub_429b50's 2nd arg (_abi.md §8, 0x42b40c)
         const s1_a = this.world.copyGameTimeTo(var_14).value;
@@ -1091,9 +1090,9 @@ export class CCharacter extends CMobileObject {
         }
         return 1;                             // 0x42b418: mov eax, 1; ret 4
       }
-      const var_c = zeroInit({}, 'CPtr');     // [ebp-0xc] stack CPtr
-      const var_8 = zeroInit({}, 'CPtr');     // [ebp-0x8] stack CPtr
-      const var_4 = zeroInit({}, 'CPtr');     // [ebp-0x4] stack CPtr
+      const var_c = new CPtr();     // [ebp-0xc] stack CPtr
+      const var_8 = new CPtr();     // [ebp-0x8] stack CPtr
+      const var_4 = new CPtr();     // [ebp-0x4] stack CPtr
       // 0x42b424..0x42b432: lea eax,[ebp-0xc]; push eax; ecx = [ebx+8]; call sub_43c150; ecx = eax; call sub_403430
       const eax_4 = this.world.copyGameTimeTo(var_c).getValue();   // 0x42b437: push eax
       const eax_5 = getBaseTimeInterval();             // 0x42b438: call sub_416790
@@ -1492,8 +1491,8 @@ export class CCharacter extends CMobileObject {
         }
       }
       // ---- 0x42ba6e ----
-      const var_c = zeroInit({}, 'CPtr');     // [ebp-0xc] stack CPtr (decision X2 / X3)
-      const var_8 = zeroInit({}, 'CPtr');     // [ebp-0x8] stack CPtr
+      const var_c = new CPtr();     // [ebp-0xc] stack CPtr (decision X2 / X3)
+      const var_8 = new CPtr();     // [ebp-0x8] stack CPtr
       // 0x42ba6e..0x42ba7c: lea eax,[ebp-0xc]; push eax; ecx = [esi+8]; call sub_43c150; ecx = eax; call sub_403430
       const eax_t = this.world.copyGameTimeTo(var_c).getValue();
       // 0x42ba81..0x42ba86: inc eax; push eax; lea ecx,[ebp-8]; call sub_402cb0 (ret 4); 0x42ba8b: push dword [eax]
@@ -1565,8 +1564,8 @@ export class CCharacter extends CMobileObject {
           }
         }
       }
-      const var_8 = zeroInit({}, 'CPtr');     // [ebp-0x8] stack CPtr (decision X2 / X3)
-      const var_4 = zeroInit({}, 'CPtr');     // [ebp-0x4] stack CPtr
+      const var_8 = new CPtr();     // [ebp-0x8] stack CPtr (decision X2 / X3)
+      const var_4 = new CPtr();     // [ebp-0x4] stack CPtr
       // 0x42bcd2..0x42bcd9: lea eax,[ebp-8]; push eax; ecx = [ebx+8]; call sub_43c150 (ret 4); 0x42bcde: push dword [eax]
       const s1_t = this.world.copyGameTimeTo(var_8).value;
       // 0x42bce0..0x42bcea: lea eax,[ebp-4]; push eax; lea ecx,[ebx+0xcc]; call sub_420a90 (ret 8)
@@ -1622,8 +1621,8 @@ export class CCharacter extends CMobileObject {
       let incCa: any = true;                       // false: 0x42c073 ja 0x42bde2 (skip 0x42bddb)
       if (this.getUnitType() === 8) {     // 0x42bdc8..0x42bdd5: ecx = ebx; call [vt+0x18c]; cmp eax, 8; je 0x42c036
         // ---- 0x42c036 ----
-        const var_20 = zeroInit({}, 'CPtr');  // [ebp-0x20] stack CPtr (decision X2 / X3)
-        const var_1c = zeroInit({}, 'CPtr');  // [ebp-0x1c] stack CPtr
+        const var_20 = new CPtr();  // [ebp-0x20] stack CPtr (decision X2 / X3)
+        const var_1c = new CPtr();  // [ebp-0x1c] stack CPtr
         // 0x42c036..0x42c045: ecx = ebx; call [vt+0x1b8]; cwde; push eax; lea ecx,[ebp-0x20]; call sub_402cb0 (ret 4)
         // 0x42c04a: push dword [eax]; 0x42c04c: push dword [ebx+0xd0]
         const s1_r = var_20.setValue(lo16s(this.getReloadTime())).value;
@@ -1659,8 +1658,8 @@ export class CCharacter extends CMobileObject {
       // ---- 0x42be49 ----
       // 0x42be49..0x42be5a: ecx = ebx; call [vt+0x1b4]; cmp ax, word [ebx+0xc8]; jg 0x42bf6b (signed 16-bit)
       if (!(lo16s(this.getFireInterval()) > this.attackTickCount)) {
-        const var_18 = zeroInit({}, 'CPtr');  // [ebp-0x18] stack CPtr (decision X2 / X3)
-        const var_14 = zeroInit({}, 'CPtr');  // [ebp-0x14] stack CPtr
+        const var_18 = new CPtr();  // [ebp-0x18] stack CPtr (decision X2 / X3)
+        const var_14 = new CPtr();  // [ebp-0x14] stack CPtr
         // 0x42be60..0x42be6f: ecx = ebx; call [vt+0x1b8]; cwde; push eax; lea ecx,[ebp-0x18]; call sub_402cb0 (ret 4)
         // 0x42be74: push dword [eax]; 0x42be76: push dword [ebx+0xd0]
         const s1_r = var_18.setValue(lo16s(this.getReloadTime())).value;
@@ -1689,8 +1688,8 @@ export class CCharacter extends CMobileObject {
             // call sub_408a92; add esp, 8
             playGameSound(ro_i32(0x484554 + 4 * this.unitType), 0);
           }
-          const var_10 = zeroInit({}, 'CPtr');   // [ebp-0x10] stack CPtr
-          const var_c = zeroInit({}, 'CPtr');    // [ebp-0xc] stack CPtr
+          const var_10 = new CPtr();   // [ebp-0x10] stack CPtr
+          const var_c = new CPtr();    // [ebp-0xc] stack CPtr
           // 0x42bf0d..0x42bf14: lea ecx,[ebp-0x10]; push ecx; ecx = [ebx+8]; call sub_43c150 (ret 4); 0x42bf19: push dword [eax]
           const s1_t = this.world.copyGameTimeTo(var_10).value;
           // 0x42bf1b..0x42bf25: lea ecx,[ebp-0xc]; push ecx; lea ecx,[ebx+0xd0]; call sub_420a90 (ret 8)
@@ -1785,7 +1784,7 @@ export class CCharacter extends CMobileObject {
         case 0x42c144: {                      // ---- 0x42c144 (fragment sub_42c144), table entries 11, 12 ----
           // The three case bodies are byte-identical apart from their addresses:
           // 0x42c0f2/0x42c11b/0x42c144: push 0x28; call sub_46a378 (operator new); add esp, 4; mov ebx, eax
-          let ebx_o: any = zeroInit(crtOperatorNew(0x28), 'CCommand_Id24');   // decision X2 (ctor sub_428752 = CCommand_Id24)
+          let ebx_o: any = new CCommand_Id24();   // decision X2 (ctor sub_428752 = CCommand_Id24)
           if (ebx_o) {                        // 0x42c0fe/0x42c127/0x42c150: test ebx, ebx; je 0x42c110/0x42c139/0x42c162
             // 0x42c102..0x42c109 (0x42c12b.., 0x42c154..): push edi; push esi; push [esi+8]; ecx = ebx; call sub_428752
             ebx_o = ebx_o.initCommandId24(this.world, this, di);   // ret 0xc; mov ebx, eax
@@ -1881,7 +1880,7 @@ export class CCharacter extends CMobileObject {
           }
           if (toC4ad) {
             // ---- 0x42c4ad ---- push 0x60; call sub_46a378 (operator new); add esp, 4; mov ebx, eax
-            let ebx_o: any = zeroInit(crtOperatorNew(0x60), 'CCommand_Id38');   // decision X2 (ctor sub_42fc30 = CCommand_Id38)
+            let ebx_o: any = new CCommand_Id38();   // decision X2 (ctor sub_42fc30 = CCommand_Id38)
             if (ebx_o) {                      // 0x42c4b9..0x42c4bb: test ebx, ebx; je 0x42c4cd
               // 0x42c4bd..0x42c4c6: push 2; push esi; push edi; push [esi+8]; ecx = ebx; call sub_42fc30 (ret 0x10)
               ebx_o = ebx_o.initCommandId38(this.world, edi, this, 2);   // 0x42c4cb: mov ebx, eax
@@ -1892,7 +1891,7 @@ export class CCharacter extends CMobileObject {
           // ---- 0x42c291 ---- ecx = esi; call [vt+0x18c]; cmp eax, 0xb; je 0x42c4d8
           if (this.getUnitType() === 0xb) {
             // ---- 0x42c4d8 ---- push 0x60; call sub_46a378 (operator new); add esp, 4; mov ebx, eax
-            let ebx_o: any = zeroInit(crtOperatorNew(0x60), 'CCommand_Id40');   // decision X2 (ctor sub_42fc60 = CCommand_Id40)
+            let ebx_o: any = new CCommand_Id40();   // decision X2 (ctor sub_42fc60 = CCommand_Id40)
             if (ebx_o) {                      // 0x42c4e4..0x42c4e6: test ebx, ebx; je 0x42c4f8
               // 0x42c4e8..0x42c4f1: push 0; push esi; push edi; push [esi+8]; ecx = ebx; call sub_42fc60 (ret 0x10)
               ebx_o = ebx_o.initCommandId40(this.world, edi, this, 0);   // 0x42c4f6: mov ebx, eax
@@ -1909,7 +1908,7 @@ export class CCharacter extends CMobileObject {
               // 0x42c2c2..0x42c2cd: call [vt+0xa0] (on [esi+0x14]); test ax, ax; je 0x42c2fd
               if (lo16u(ecx_p.isBribePanelEnabled()) !== 0) {
                 // 0x42c2cf..0x42c2d9: push 0x64; call sub_46a378 (operator new); add esp, 4; mov ebx, eax
-                let ebx_o: any = zeroInit(crtOperatorNew(0x64), 'CCommand_Id34');   // decision X2 (ctor sub_428bc8 = CCommand_Id34)
+                let ebx_o: any = new CCommand_Id34();   // decision X2 (ctor sub_428bc8 = CCommand_Id34)
                 if (ebx_o) {                  // 0x42c2db..0x42c2dd: test ebx, ebx; je 0x42c2ef
                   // 0x42c2df..0x42c2e8: push esi; push [ebp-0x14]; push [esi+8]; ecx = ebx; call sub_428bc8 (ret 0xc)
                   ebx_o = ebx_o.initCommandId34(this.world, var_14, this);   // 0x42c2ed: mov ebx, eax
@@ -1922,7 +1921,7 @@ export class CCharacter extends CMobileObject {
           // ---- 0x42c2fd ----
           if (this.unitType !== 3) {         // 0x42c2fd..0x42c304: cmp dword [esi+0xb0], 3; je 0x42c330
             // 0x42c306..0x42c312: push 0x60; call sub_46a378; add esp, 4; test eax, eax; mov [ebp-0x10], eax
-            let var_10: any = zeroInit(crtOperatorNew(0x60), 'CCommand_Id23');   // decision X2 (ctor sub_4284b0 = CCommand_Id23)
+            let var_10: any = new CCommand_Id23();   // decision X2 (ctor sub_4284b0 = CCommand_Id23)
             if (var_10) {                     // 0x42c315: je 0x42c328
               // 0x42c317..0x42c320: push 2; push esi; push edi; push [esi+8]; ecx = eax; call sub_4284b0 (ret 0x10)
               var_10 = var_10.initCommandId23(this.world, edi, this, 2);   // 0x42c325: mov [ebp-0x10], eax
@@ -1930,7 +1929,7 @@ export class CCharacter extends CMobileObject {
             ebx = var_10;                     // 0x42c328: mov ebx, [ebp-0x10]; 0x42c32b: jmp 0x42c3b0
           } else {
             // 0x42c330..0x42c33c: push 0x60; call sub_46a378; add esp, 4; test eax, eax; mov [ebp-0xc], eax
-            let var_c: any = zeroInit(crtOperatorNew(0x60), 'CCommand_Id23');    // decision X2 (ctor sub_4284b0 = CCommand_Id23)
+            let var_c: any = new CCommand_Id23();    // decision X2 (ctor sub_4284b0 = CCommand_Id23)
             if (var_c) {                      // 0x42c33f: je 0x42c352
               // 0x42c341..0x42c34a: push 0; push esi; push edi; push [esi+8]; ecx = eax; call sub_4284b0 (ret 0x10)
               var_c = var_c.initCommandId23(this.world, edi, this, 0);     // 0x42c34f: mov [ebp-0xc], eax
@@ -1944,7 +1943,7 @@ export class CCharacter extends CMobileObject {
           // 0x42c357..0x42c362: mov ecx, 3; cmp dword [esi+0xb0], ecx; je 0x42c38b
           if (this.unitType !== 3) {
             // 0x42c364..0x42c370: push 0x60; call sub_46a378; add esp, 4; test eax, eax; mov [ebp-8], eax
-            let var_8: any = zeroInit(crtOperatorNew(0x60), 'CCommand_Id23');    // decision X2 (ctor sub_4284b0 = CCommand_Id23)
+            let var_8: any = new CCommand_Id23();    // decision X2 (ctor sub_4284b0 = CCommand_Id23)
             if (var_8) {                      // 0x42c373: je 0x42c386
               // 0x42c375..0x42c37e: push 3; push esi; push edi; push [esi+8]; ecx = eax; call sub_4284b0 (ret 0x10)
               var_8 = var_8.initCommandId23(this.world, edi, this, 3);     // 0x42c383: mov [ebp-8], eax
@@ -1952,7 +1951,7 @@ export class CCharacter extends CMobileObject {
             ebx = var_8;                      // 0x42c386: mov ebx, [ebp-8]; 0x42c389: jmp 0x42c3b0
           } else {
             // 0x42c38b..0x42c397: push 0x60; call sub_46a378; add esp, 4; test eax, eax; mov [ebp-4], eax
-            let var_4: any = zeroInit(crtOperatorNew(0x60), 'CCommand_Id23');    // decision X2 (ctor sub_4284b0 = CCommand_Id23)
+            let var_4: any = new CCommand_Id23();    // decision X2 (ctor sub_4284b0 = CCommand_Id23)
             if (var_4) {                      // 0x42c39a: je 0x42c3ad
               // 0x42c39c..0x42c3a5: push 1; push esi; push edi; push [esi+8]; ecx = eax; call sub_4284b0 (ret 0x10)
               var_4 = var_4.initCommandId23(this.world, edi, this, 1);     // 0x42c3aa: mov [ebp-4], eax
@@ -1964,7 +1963,7 @@ export class CCharacter extends CMobileObject {
         }
         case 0x42c3be: {                      // ---- 0x42c3be (fragment sub_42c3be, table entry 5) ----
           // 0x42c3be..0x42c3c8: push 0x60; call sub_46a378 (operator new); add esp, 4; mov ebx, eax
-          let ebx_o: any = zeroInit(crtOperatorNew(0x60), 'CCommand_Id23');   // decision X2 (ctor sub_4284b0 = CCommand_Id23)
+          let ebx_o: any = new CCommand_Id23();   // decision X2 (ctor sub_4284b0 = CCommand_Id23)
           if (ebx_o) {                        // 0x42c3ca..0x42c3cc: test ebx, ebx; je 0x42c3de
             // 0x42c3ce..0x42c3d7: push 0; push esi; push edi; push [esi+8]; ecx = ebx; call sub_4284b0 (ret 0x10)
             ebx_o = ebx_o.initCommandId23(this.world, edi, this, 0);   // 0x42c3dc: mov ebx, eax
@@ -1974,7 +1973,7 @@ export class CCharacter extends CMobileObject {
         }
         case 0x42c3ec: {                      // ---- 0x42c3ec (fragment sub_42c3ec, table entry 6) ----
           // 0x42c3ec..0x42c3f6: push 0x60; call sub_46a378 (operator new); add esp, 4; mov ebx, eax
-          let ebx_o: any = zeroInit(crtOperatorNew(0x60), 'CCommand_Id23');   // decision X2 (ctor sub_4284b0 = CCommand_Id23)
+          let ebx_o: any = new CCommand_Id23();   // decision X2 (ctor sub_4284b0 = CCommand_Id23)
           if (ebx_o) {                        // 0x42c3f8..0x42c3fa: test ebx, ebx; je 0x42c40c
             // 0x42c3fc..0x42c405: push 1; push esi; push edi; push [esi+8]; ecx = ebx; call sub_4284b0 (ret 0x10)
             ebx_o = ebx_o.initCommandId23(this.world, edi, this, 1);   // 0x42c40a: mov ebx, eax
@@ -1984,7 +1983,7 @@ export class CCharacter extends CMobileObject {
         }
         case 0x42c41a: {                      // ---- 0x42c41a (fragment sub_42c41a, table entry 4) ----
           // 0x42c41a..0x42c424: push 0x60; call sub_46a378 (operator new); add esp, 4; mov ebx, eax
-          let ebx_o: any = zeroInit(crtOperatorNew(0x60), 'CCommand_Id23');   // decision X2 (ctor sub_4284b0 = CCommand_Id23)
+          let ebx_o: any = new CCommand_Id23();   // decision X2 (ctor sub_4284b0 = CCommand_Id23)
           if (ebx_o) {                        // 0x42c426..0x42c428: test ebx, ebx; je 0x42c43a
             // 0x42c42a..0x42c433: push 4; push esi; push edi; push [esi+8]; ecx = ebx; call sub_4284b0 (ret 0x10)
             ebx_o = ebx_o.initCommandId23(this.world, edi, this, 4);   // 0x42c438: mov ebx, eax
@@ -1994,7 +1993,7 @@ export class CCharacter extends CMobileObject {
         }
         case 0x42c445: {                      // ---- 0x42c445 (table entry 2) ----
           // 0x42c445..0x42c44f: push 0x64; call sub_46a378 (operator new); add esp, 4; mov ebx, eax
-          let ebx_o: any = zeroInit(crtOperatorNew(0x64), 'CCommand_Id34');   // decision X2 (ctor sub_428bc8 = CCommand_Id34)
+          let ebx_o: any = new CCommand_Id34();   // decision X2 (ctor sub_428bc8 = CCommand_Id34)
           if (ebx_o) {                        // 0x42c451..0x42c453: test ebx, ebx; je 0x42c465
             // 0x42c455..0x42c45e: push esi; push [ebp-0x14]; push [esi+8]; ecx = ebx; call sub_428bc8 (ret 0xc)
             ebx_o = ebx_o.initCommandId34(this.world, var_14, this);   // 0x42c463: mov ebx, eax
@@ -2004,7 +2003,7 @@ export class CCharacter extends CMobileObject {
         }
         case 0x42c470: {                      // ---- 0x42c470 (table entry 8) ----
           // 0x42c470..0x42c47a: push 0x68; call sub_46a378 (operator new); add esp, 4; mov ebx, eax
-          let ebx_o: any = zeroInit(crtOperatorNew(0x68), 'CCommand_Id39');   // decision X2 (ctor sub_4292e0 = CCommand_Id39)
+          let ebx_o: any = new CCommand_Id39();   // decision X2 (ctor sub_4292e0 = CCommand_Id39)
           if (ebx_o) {                        // 0x42c47c..0x42c47e: test ebx, ebx; je 0x42c49b
             // 0x42c480: push [ebp-0x14] (survives vt[0x12c], which pops nothing; _abi.md §8: sub_42c1f6 0x42c494)
             // 0x42c483..0x42c487: ecx = esi; call [vt+0x12c]
@@ -2028,8 +2027,8 @@ export class CCharacter extends CMobileObject {
     // vtable slot +0x98 (notification); thiscall (this, s0 = event id read as word, s1 = object), ret 8 (0x42c5f2).
     handleNotification(eventCode: any, sender: any): any {
       const var_100 = new Int8Array(0x100);   // [ebp-0x100] stack char[0x100]
-      const var_104 = zeroInit({}, 'CPtr');   // [ebp-0x104] stack CPtr (decision X2 / X3)
-      const var_108 = zeroInit({}, 'CPtr');   // [ebp-0x108] stack CPtr (decision X2 / X3)
+      const var_104 = new CPtr();   // [ebp-0x104] stack CPtr (decision X2 / X3)
+      const var_108 = new CPtr();   // [ebp-0x108] stack CPtr (decision X2 / X3)
       const ax = eventCode & 0xffff;               // 0x42c510: mov ax, word [ebp+8] (only ax written)
       let esi: any = sender;                         // 0x42c514: mov esi, [ebp+0xc]
       let eax: any;
@@ -2076,7 +2075,7 @@ export class CCharacter extends CMobileObject {
         }
         // ---- 0x42c686 ----
         // 0x42c686..0x42c68d: push 0x78; call sub_46a378 (operator new); add esp, 4
-        esi = zeroInit(crtOperatorNew(0x78), 'CCommandEx_48da88');   // decision X2 (ctor sub_4460c5 = CCommandEx_48da88)
+        esi = new CCommandEx_48da88();   // decision X2 (ctor sub_4460c5 = CCommandEx_48da88)
         if (esi) {                            // 0x42c690..0x42c694: mov esi, eax; test esi, esi; je 0x42c6a5
           // 0x42c696..0x42c69e: push 1; push ebx; push [ebx+8]; ecx = esi; call sub_4460c5 (ret 0xc); 0x42c6a3: mov esi, eax
           esi = esi.initCommandEx48da88(this.world, this, 1);
@@ -2203,9 +2202,9 @@ export class CCharacter extends CMobileObject {
     // Port of sub_42c890 — PseudoC-result/sub_42c890.c; ghidra fcn.0042c890.c; disasm 0x42c890
     // vtable slot +0x10c; thiscall (this, s0 = other object), ret 4 (0x42c92a / 0x42c942 / 0x42c95a).
     getMinDamage(target: any): any {
-      const var_4 = zeroInit({}, 'CPtr');     // [ebp-0x4] stack CPtr (decision X2 / X3)
-      const var_8 = zeroInit({}, 'CPtr');     // [ebp-0x8] stack CPtr (decision X2 / X3)
-      const var_c = zeroInit({}, 'CPtr');     // [ebp-0xc] stack CPtr (decision X2 / X3)
+      const var_4 = new CPtr();     // [ebp-0x4] stack CPtr (decision X2 / X3)
+      const var_8 = new CPtr();     // [ebp-0x8] stack CPtr (decision X2 / X3)
+      const var_c = new CPtr();     // [ebp-0xc] stack CPtr (decision X2 / X3)
       // 0x42c89d..0x42c8c9: test esi, esi; je 0x42c945; call [esi vt]; cmp eax, 5; jne 0x42c945;
       //                     call [esi vt+0x18c]; cmp eax, 5; je 0x42c945
       if (target && target.getKind() === 0x5 && target.getUnitType() !== 0x5) {
@@ -2236,9 +2235,9 @@ export class CCharacter extends CMobileObject {
     // Port of sub_42c960 — PseudoC-result/sub_42c960.c; ghidra fcn.0042c960.c; disasm 0x42c960
     // vtable slot +0x110; thiscall (this, s0 = other object), ret 4 (0x42c9fa / 0x42ca12 / 0x42ca2a).
     getMaxDamage(target: any): any {
-      const var_4 = zeroInit({}, 'CPtr');     // [ebp-0x4] stack CPtr (decision X2 / X3)
-      const var_8 = zeroInit({}, 'CPtr');     // [ebp-0x8] stack CPtr (decision X2 / X3)
-      const var_c = zeroInit({}, 'CPtr');     // [ebp-0xc] stack CPtr (decision X2 / X3)
+      const var_4 = new CPtr();     // [ebp-0x4] stack CPtr (decision X2 / X3)
+      const var_8 = new CPtr();     // [ebp-0x8] stack CPtr (decision X2 / X3)
+      const var_c = new CPtr();     // [ebp-0xc] stack CPtr (decision X2 / X3)
       // 0x42c96d..0x42c999: test esi, esi; je 0x42ca15; call [esi vt]; cmp eax, 5; jne 0x42ca15;
       //                     call [esi vt+0x18c]; cmp eax, 5; je 0x42ca15
       if (target && target.getKind() === 0x5 && target.getUnitType() !== 0x5) {
@@ -2310,7 +2309,7 @@ export class CCharacter extends CMobileObject {
     // vtable slot +0x1c0 (command available?); thiscall (this, s0 = command id read as word), ret 4. Returns 0/1.
     /** Returns 1 if the given command id may be executed by this unit now. */
     canExecuteCommand(commandId: any): any {
-      const var_4 = zeroInit({}, 'CPtr');     // [ebp-0x4] stack CPtr (decision X2 / X3)
+      const var_4 = new CPtr();     // [ebp-0x4] stack CPtr (decision X2 / X3)
       const si = lo16s(commandId);                 // 0x42caf8: mov si, word [ebp+8]
       if (this.unitType === 0x7) return 0;   // 0x42cafc..0x42cb03: cmp dword [ebx+0xb0], 7; je 0x42cc2c
       if (this.isAlive() === 0) return 0;     // 0x42cb09..0x42cb12: call [vt+0x54]; test eax, eax; je 0x42cc2c
@@ -2367,7 +2366,7 @@ export class CCharacter extends CMobileObject {
     // vtable slot +0x1c4 (command enabled?); thiscall (this, s0 = command id read as word), ret 4. Returns 0/1.
     /** Returns 1 if the command panel shows the button for this command id. */
     hasCommandButton(commandId: any): any {
-      const var_8 = zeroInit({}, 'CPtr');     // [ebp-0x8] stack CPtr (decision X2 / X3)
+      const var_8 = new CPtr();     // [ebp-0x8] stack CPtr (decision X2 / X3)
       const di = lo16s(commandId);                 // 0x42ccef: mov di, word [ebp+8]
       if (this.unitType === 0x7) return 0;   // 0x42ccf3..0x42ccfa: cmp dword [esi+0xb0], 7; je 0x42ce1e
       if (this.isAlive() === 0) return 0;     // 0x42cd00..0x42cd09: call [vt+0x54]; test eax, eax; je 0x42ce1e
@@ -3403,8 +3402,8 @@ export class CCharacter extends CMobileObject {
     // vtable slot +0x11c; thiscall (this), plain `ret`. 1 if state is 5..8 or the last hit (+0xcc) is at least
     // sub_416790() ticks old, else 0.
     isUnderAttack(): any {
-      const var_8 = zeroInit({}, 'CPtr');     // [ebp-0x8] stack CPtr (decision X2 / X3)
-      const var_4 = zeroInit({}, 'CPtr');     // [ebp-0x4] stack CPtr
+      const var_8 = new CPtr();     // [ebp-0x8] stack CPtr (decision X2 / X3)
+      const var_4 = new CPtr();     // [ebp-0x4] stack CPtr
       const eax = this.actionState;             // 0x42e45d: mov eax, [ebx+0xbc]
       // 0x42e463..0x42e475: cmp eax, 5/6/7/8; je 0x42e4b0
       if (eax === 0x5 || eax === 0x6 || eax === 0x7 || eax === 0x8) {
@@ -3838,9 +3837,9 @@ export class CCharacter extends CMobileObject {
     // vtable slot +0x1d8; thiscall (this), plain `ret`.
     /** 1 if disguised within the last 60 hours and not fired in last 30. */
     isDisguised(): any {
-      const var_c = zeroInit({}, 'CPtr');     // [ebp-0xc] stack CPtr (decision X2 / X3)
-      const var_8 = zeroInit({}, 'CPtr');     // [ebp-0x8]
-      const var_4 = zeroInit({}, 'CPtr');     // [ebp-0x4]
+      const var_c = new CPtr();     // [ebp-0xc] stack CPtr (decision X2 / X3)
+      const var_8 = new CPtr();     // [ebp-0x8]
+      const var_4 = new CPtr();     // [ebp-0x4]
       // 0x42ec11..0x42ec18: lea eax,[ebp-0xc]; push eax; ecx = [ebx+8]; call sub_43c150 (ret 4)
       const p_c = this.world.copyGameTimeTo(var_c);
       let eax: any = p_c.getValue();              // 0x42ec1d..0x42ec1f: mov ecx, eax; call sub_403430
@@ -3875,7 +3874,7 @@ export class CCharacter extends CMobileObject {
     // vtable slot +0x1dc; thiscall (this), plain `ret`. 1 while now < [+0xd8] + 0x3d.
     /** 1 while now < exposure time (+0xd8) + 61, i.e. location revealed. */
     isExposed(): any {
-      const var_4 = zeroInit({}, 'CPtr');     // [ebp-0x4] stack CPtr (decision X2 / X3)
+      const var_4 = new CPtr();     // [ebp-0x4] stack CPtr (decision X2 / X3)
       // 0x42ec91..0x42ec9b: lea eax,[ebp-4]; push eax; ecx = [[ebp-8]+8]; call sub_43c150 (ret 4)
       const p_4 = this.world.copyGameTimeTo(var_4);
       const eax = p_4.getValue();            // 0x42eca0..0x42eca2: mov ecx, eax; call sub_403430
@@ -4064,10 +4063,10 @@ export class CCharacter extends CMobileObject {
     // ctor: thiscall (this, world, host, type, player), ret 0x10 (0x42a413). Returns this.
     /** Constructor (CCharacter). */
     initCharacter(world: any, host: any, type: any, player: any): any {
-      const var_10 = zeroInit({}, 'CPtr');  // [ebp-0x10] stack CPtr (decision X2 / X3)
-      const var_c = zeroInit({}, 'CPtr');   // [ebp-0xc] stack CPtr
-      const var_8 = zeroInit({}, 'CPtr');   // [ebp-0x8] stack CPtr
-      const var_4 = zeroInit({}, 'CPtr');   // [ebp-0x4] stack CPtr
+      const var_10 = new CPtr();  // [ebp-0x10] stack CPtr (decision X2 / X3)
+      const var_c = new CPtr();   // [ebp-0xc] stack CPtr
+      const var_8 = new CPtr();   // [ebp-0x8] stack CPtr
+      const var_4 = new CPtr();   // [ebp-0x4] stack CPtr
       // 0x42a159..0x42a161: push [ebp+0xc]; push [ebp+8]; ecx = ebx; call sub_423f80 (CMobileObject ctor, ret 8)
       this.initMobileObject(world, host);
       this.lastHitTime.clearValue();           // 0x42a166..0x42a16c: lea ecx,[ebx+0xcc]; call sub_4208f0 (CPtr init)

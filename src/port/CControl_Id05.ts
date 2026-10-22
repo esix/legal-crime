@@ -3,7 +3,7 @@
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { ref } from "../runtime/mem.js";
-import { CControl, setClass, randomBelow } from "./classes.ts";
+import { CControl, randomBelow, setClass } from "./classes.ts";
 // </imports>
 
 // vtable 0x476284

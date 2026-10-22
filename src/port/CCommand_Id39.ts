@@ -3,8 +3,7 @@
 // not initialised by either ctor). Heap buffers (§3.1.1): +0x14 int16[1], +0x18 int16[3], +0x1c int32[1].
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
-import { zeroInit } from "../runtime/layouts.js";
-import { CCommand, CCommandEx, CCommand_Id23, setClass } from "./classes.ts";
+import { CCommand, CCommandEx, CCommand_Id23, CPtr, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
 import { addGameTime } from "./free_402d20.js";
 import { getBaseTimeInterval } from "./free_40f126.js";
@@ -46,9 +45,9 @@ export class CCommand_Id39 extends CCommand_Id23 {
       } else {
         this.destination = this.waypointB;    // 0x4293f3..0x4293f6: [ebx+0x2c] = [ebx+0x64]
       }
-      const var_4 = zeroInit({}, 'CPtr');     // [ebp-0x4] stack CPtr (decision X2 / X3)
-      const var_8 = zeroInit({}, 'CPtr');     // [ebp-0x8] stack CPtr (decision X2 / X3)
-      const var_c = zeroInit({}, 'CPtr');     // [ebp-0xc] stack CPtr (decision X2 / X3)
+      const var_4 = new CPtr();     // [ebp-0x4] stack CPtr (decision X2 / X3)
+      const var_8 = new CPtr();     // [ebp-0x8] stack CPtr (decision X2 / X3)
+      const var_c = new CPtr();     // [ebp-0xc] stack CPtr (decision X2 / X3)
       const eax_1 = getBaseTimeInterval();             // 0x4293f9: call sub_416790 (no inputs, returns 0x3c)
       // 0x4293fe..0x429407: push eax; lea ecx,[ebp-8]; call sub_402cb0 (ret 4); push dword [eax]
       // (this dword stays on the stack as sub_402d20's 2nd cdecl arg)

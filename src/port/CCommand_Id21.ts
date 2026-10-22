@@ -6,9 +6,8 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_i32, ro_u16 } from "../runtime/image.js";
-import { zeroInit } from "../runtime/layouts.js";
 import { div, fromInt32, toFloat32 } from "../runtime/x87.js";
-import { CCommand, setClass } from "./classes.ts";
+import { CCommand, CPtr, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
 import { postGameMessage } from "./free_407e51.js";
 import { getBusinessValueTier } from "./free_41bf1c.js";
@@ -41,14 +40,14 @@ export class CCommand_Id21 extends CCommand {
         }
         this.newBusinessType = this.params[0] | 0;   // 0x4270c1..0x4270c9: eax = [[edi+0x1c]]; mov [edi+0x2c], eax
         // [ebp-0x2c] = &edi->field_0x2c (0x4270d2); the index is re-read through it at each use below.
-        const var_54 = zeroInit({}, 'CPtr');  // [ebp-0x54] stack CPtr (decision X2 / X3)
-        const var_50 = zeroInit({}, 'CPtr');  // [ebp-0x50] stack CPtr
+        const var_54 = new CPtr();  // [ebp-0x54] stack CPtr (decision X2 / X3)
+        const var_50 = new CPtr();  // [ebp-0x50] stack CPtr
         // 0x4270cb..0x4270d7: lea eax, [ebp-0x54]; push eax; ecx = world; call sub_43c150 (ret 4); 0x4270dc: push dword [eax]
         // 0x4270de..0x4270e5: lea eax, [ebp-0x50]; push eax; lea ecx, [edi+0x30]; call sub_420a90
         this.startTime.setValueAndCopyTo(var_50, this.world.copyGameTimeTo(var_54).field_0x0);
-        const var_4c = zeroInit({}, 'CPtr');  // [ebp-0x4c] stack CPtr
-        const var_48 = zeroInit({}, 'CPtr');  // [ebp-0x48] stack CPtr
-        const var_44 = zeroInit({}, 'CPtr');  // [ebp-0x44] stack CPtr
+        const var_4c = new CPtr();  // [ebp-0x4c] stack CPtr
+        const var_48 = new CPtr();  // [ebp-0x48] stack CPtr
+        const var_44 = new CPtr();  // [ebp-0x44] stack CPtr
         // 0x4270ea..0x4270fa: lea eax, [ebp-0x4c]; push eax; ecx = world; call sub_43c150; ecx = eax; call sub_403430
         const eax_1 = this.world.copyGameTimeTo(var_4c).getValue();
         // 0x4270ff..0x427107: edx = [[ebp-0x2c]] * 0x30; add eax, dword [edx+0x481808] (32-bit add)
@@ -142,8 +141,8 @@ export class CCommand_Id21 extends CCommand {
         const eax_4 = this.targetBuilding.getPriceOfType(this.newBusinessType);
         var_58.spendMoney(eax_4);   // 0x427323..0x427329: push eax; ecx = [ebp-0x58]; call [vt+0x6c]
         this.targetBuilding.setCurrentCommand(this);   // 0x42732c..0x427334: push edi; ecx = [[ebp-0x34]]; call [vt+0x9c]
-        const var_40 = zeroInit({}, 'CPtr');  // [ebp-0x40] stack CPtr
-        const var_3c = zeroInit({}, 'CPtr');  // [ebp-0x3c] stack CPtr
+        const var_40 = new CPtr();  // [ebp-0x40] stack CPtr
+        const var_3c = new CPtr();  // [ebp-0x3c] stack CPtr
         // 0x42733a..0x42734a: lea eax, [ebp-0x40]; push eax; ecx = world; call sub_43c150; ecx = eax; call sub_403430
         const eax_5 = this.world.copyGameTimeTo(var_40).getValue();
         // 0x42734f..0x427357: ecx = [[ebp-0x2c]] * 0x30; add eax, dword [ecx+0x481808]
@@ -182,7 +181,7 @@ export class CCommand_Id21 extends CCommand {
     // vtable slot +0x80 (progress); thiscall (this, out float*), ret 4 (0x4274b2).
     // *out = (float)((now - start) / (end - start)), x87 division of two int32 values; returns out.
     getProgress(outProgress: any): any {
-      const var_14 = zeroInit({}, 'CPtr');    // [ebp-0x14] stack CPtr
+      const var_14 = new CPtr();    // [ebp-0x14] stack CPtr
       // 0x427459..0x427467: lea eax, [ebp-0x14]; push eax; ecx = [ebx+8]; call sub_43c150; ecx = eax; call sub_403430
       const eax_1 = this.world.copyGameTimeTo(var_14).getValue();
       // 0x42746c: push eax; 0x42746d..0x427470: lea ecx, [ebx+0x30]; call sub_403430 (ecx preserved = &+0x30)

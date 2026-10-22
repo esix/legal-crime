@@ -69,23 +69,27 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_i32 } from "../runtime/image.js";
-import { zeroInit } from "../runtime/layouts.js";
+import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cadd, cbyte, fieldPtr, hi16s, hi16u, i16, lo16u, localRef, ref, u16, ugt, ule, ult } from "../runtime/mem.js";
 import { CreatePalette, CreateSolidBrush, DeleteObject, FillRect, GetNearestPaletteIndex, GetTextExtentPoint32A, SelectObject, Sleep } from "../runtime/win32.js";
 import { sub_472c6e } from "./_stubs.js";
-import { strcpy, strlen, memmove, sprintf, crtOperatorNew, crtOperatorDelete, memset } from "./crt.js";
+import { CBuffer256, CDib, CInfoWindow } from "./classes.ts";
+import { crtOperatorDelete, crtOperatorNew, memmove, memset, sprintf, strcpy, strlen } from "./crt.js";
 import { ddLoadBitmap, ddSetColorKey, getSurfacePixel } from "./free_402000.js";
 import { readTickCount } from "./free_407e51.js";
-import { restoreAppSurfaces, drawShadowedTextAligned } from "./free_4167a0.js";
-import { getGameRecordVersion, copyPacketPeerAddress } from "./free_41bf1c.js";
-import { countPendingPackets, countLobbyPlayers, isServerEntrySelected, getPlayerInfoText, getWrappedLineCount, getWrappedLineText, getServerEntrySockAddr, setServerEntrySelected, appendErrorLog } from "./free_433b20.js";
-import { initReliableMessageList, destroyReliableMessageList } from "./free_45dff0.js";
-import { addPendingPacket, removeAckedPacket, resendDuePackets, initChatLineList, destroyChatLineList, addChatLine, sumChatLineCounts, iterateChatLines, hasChatMessageId, initPlayerList, destroyPlayerList, iteratePlayerList, addOrUpdatePlayer, pruneAbsentPlayers } from "./free_45f460.js";
+import { drawShadowedTextAligned, restoreAppSurfaces } from "./free_4167a0.js";
+import { copyPacketPeerAddress, getGameRecordVersion } from "./free_41bf1c.js";
+import { appendErrorLog, countLobbyPlayers, countPendingPackets, getPlayerInfoText, getServerEntrySockAddr, getWrappedLineCount, getWrappedLineText, isServerEntrySelected, setServerEntrySelected } from "./free_433b20.js";
+import { destroyReliableMessageList, initReliableMessageList } from "./free_45dff0.js";
+import { addChatLine, addOrUpdatePlayer, addPendingPacket, destroyChatLineList, destroyPlayerList, hasChatMessageId, initChatLineList, initPlayerList, iterateChatLines, iteratePlayerList, pruneAbsentPlayers, removeAckedPacket, resendDuePackets, sumChatLineCounts } from "./free_45f460.js";
 // </imports>
 
-// CStartNetScreen has no vtable; its member functions are methods of this class. zeroInit(obj, 'CStartNetScreen') gives an object its prototype.
+// CStartNetScreen has no vtable; its member functions are methods of this class (create one with new CStartNetScreen()).
 export class CStartNetScreen {
     [key: string]: any;   // fields are not declared yet
+    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
+    constructor() { initLayout(this, new.target); }
+
 
     // Port of sub_41f070 — PseudoC-result/sub_41f070.c; ghidra fcn.0041f070.c; disasm 0x41f070
     // Setter of +0x18c. __thiscall: ecx = this (spilled @0x41f074), one stack slot (ret 4 @0x41f086).
@@ -288,7 +292,7 @@ export class CStartNetScreen {
       G.data_477994.getListCommunication();                          // 0x43438c..0x434392: ecx = [0x477994]; call sub_419160 (result unused)
       if (cbyte(edi, 0) !== 0) {                          // 0x434397..0x43439a: cmp byte [edi], 0x0; je 0x434408
         // 0x43439c..0x4343a9: push 0x11c; call sub_46a378 (operator new); add esp, 0x4; mov ebx, eax
-        let ebx: any = zeroInit(crtOperatorNew(0x11c), 'CBuffer256'); // decision X2: new memory is zero-filled
+        let ebx: any = new CBuffer256(); // decision X2: new memory is zero-filled
         if (ebx !== 0) {                                  // 0x4343ab..0x4343ad: test ebx, ebx; je 0x4343b8
           ebx = ebx.initBuffer256();                          // 0x4343af..0x4343b6: ecx = ebx; call sub_43e618 (CBuffer256 ctor); mov ebx, eax
         }
@@ -335,9 +339,9 @@ export class CStartNetScreen {
     // Returns 1, or 0 on failure.
     /** Loads StartNet.bmp and StartNBu.bmp surfaces and hands buttons to scroll bars; 1 on success. */
     loadScreenSurfaces(): any {
-      const var_28 = zeroInit({}, 'CDib');                // [ebp-0x28] stack CDib (decision X2 for stack-local structs)
+      const var_28 = new CDib();                // [ebp-0x28] stack CDib (decision X2 for stack-local structs)
       var_28.initDib();                                 // 0x43446a..0x43446d: lea ecx, [ebp-0x28]; call sub_407d50 (CDib ctor)
-      const var_20 = zeroInit({}, 'CDib');                // [ebp-0x20] stack CDib (decision X2 for stack-local structs)
+      const var_20 = new CDib();                // [ebp-0x20] stack CDib (decision X2 for stack-local structs)
       var_20.initDib();                                 // 0x434472..0x434475: lea ecx, [ebp-0x20]; call sub_407d50 (CDib ctor)
       const var_18 = G.data_477994.getPrimarySurface();           // 0x43447a..0x434485: ecx = [0x477994]; call sub_407800; mov [ebp-0x18], eax
       const var_10 = G.data_477994.getDirectDraw();           // 0x434488..0x434493: ecx = [0x477994]; call sub_407820; mov [ebp-0x10], eax
@@ -433,7 +437,7 @@ export class CStartNetScreen {
         return eax;                                       // 0x43467d: ret (eax = sub_472c6e result)
       }
       // 0x43467e..0x43468b: push 0x11c; call sub_46a378 (operator new); add esp, 0x4; mov esi, eax
-      let esi: any = zeroInit(crtOperatorNew(0x11c), 'CBuffer256'); // decision X2: new memory is zero-filled
+      let esi: any = new CBuffer256(); // decision X2: new memory is zero-filled
       eax = esi;
       if (esi !== 0) {                                    // 0x43468d..0x43468f: test esi, esi; je 0x43469a
         eax = esi.initBuffer256();                            // 0x434691..0x434693: ecx = esi; call sub_43e618 (CBuffer256 ctor)
@@ -1641,8 +1645,7 @@ export class CStartNetScreen {
       //                     cmp eax, 0x40; jge 0x436751 (signed)
       if ((packet.getMessageType() | 0) >= 0x3c && (packet.getMessageType() | 0) < 0x40) {
         // 0x4366ed..0x4366fa: push 0x11c; call sub_46a378 (operator new); add esp, 0x4; mov esi, eax
-        let esi: any = crtOperatorNew(0x11c);
-        zeroInit(esi, 'CBuffer256');                      // decision X2: new memory is zero-filled (ctor sub_43e618)
+        let esi: any = new CBuffer256();
         if (esi !== 0) {                                  // 0x4366fc..0x4366fe: test esi, esi; je 0x436709
           esi = esi.initBuffer256();                          // 0x436700..0x436707: ecx = esi; call sub_43e618; mov esi, eax
         }
@@ -1749,8 +1752,7 @@ export class CStartNetScreen {
           // 0x436a4d
           this.keepaliveCounter = 0;                            // 0x436a4d: mov dword [ebx+0x280], 0x0
           // 0x436a57..0x436a64: push 0x11c; call sub_46a378 (operator new); add esp, 0x4; mov esi, eax
-          let esi: any = crtOperatorNew(0x11c);
-          zeroInit(esi, 'CBuffer256');                    // decision X2: new memory is zero-filled (ctor sub_43e618)
+          let esi: any = new CBuffer256();
           eax = esi;
           if (esi !== 0) {                                // 0x436a66..0x436a68: test esi, esi; je 0x436a73
             eax = esi.initBuffer256();                        // 0x436a6a..0x436a6c: ecx = esi; call sub_43e618
@@ -1813,8 +1815,7 @@ export class CStartNetScreen {
       this.hostSockAddr.field_0x2 = eax & 0xffff;           // 0x43699f: mov word [ebx+0x29a], ax (SOCKADDR_IN sin_port)
       this.joinedSlot = 0;                                // 0x4369a6: mov word [ebx+0x27c], 0x0
       // 0x4369af..0x4369bc: push 0x11c; call sub_46a378 (operator new); add esp, 0x4; mov edi, eax
-      let edi: any = crtOperatorNew(0x11c);
-      zeroInit(edi, 'CBuffer256');                        // decision X2: new memory is zero-filled (ctor sub_43e618)
+      let edi: any = new CBuffer256();
       eax = edi;
       if (edi !== 0) {                                    // 0x4369be..0x4369c0: test edi, edi; je 0x4369cb
         eax = edi.initBuffer256();                            // 0x4369c2..0x4369c4: ecx = edi; call sub_43e618
@@ -1870,8 +1871,7 @@ export class CStartNetScreen {
       // 0x436b76
       this.isUnreachableWindowShown = 1;                                 // 0x436b76..0x436b7b: mov ecx, 0x1; mov [ebx+0x1c], ecx
       // 0x436b7e..0x436b8b: push 0x6c4; call sub_46a378 (operator new); add esp, 0x4; mov esi, eax
-      let esi: any = crtOperatorNew(0x6c4);
-      zeroInit(esi, 'CInfoWindow');                       // decision X2: new memory is zero-filled (ctor sub_447a41)
+      let esi: any = new CInfoWindow();
       eax = esi;
       if (esi !== 0) {                                    // 0x436b8d..0x436b8f: test esi, esi; je 0x436bab
         // 0x436b91: push 0x1; 0x436b93..0x436b9c: push 0xf; push 0xe; ecx = 0x4a0cc0; call sub_467000

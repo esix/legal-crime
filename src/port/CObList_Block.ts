@@ -3,11 +3,15 @@
 // CList (nested object). Elements are CRefItem_47cf20 records (StaticBuildings.md, list elements note).
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
+import { initLayout } from "../runtime/layouts.js";
 // </imports>
 
 // vtable 0x47ca98
 export class CObList_Block {
     [key: string]: any;   // fields are not declared yet
+    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
+    constructor() { initLayout(this, new.target); }
+
     // Port of sub_41f8b0 — PseudoC-result/sub_41f8b0.c; ghidra fcn.0041f8b0.c; disasm 0x41f8b0
     // Slot +0x0 (iterate). __thiscall (ecx = this), 2 stack slots (ret 8): s0 = CList op; s1 is popped
     // but never read. Returns the sub_41f3c2 result (item or 0).

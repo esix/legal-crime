@@ -3,10 +3,9 @@
 // display text, +0x208 = int32 (written by sub_426a30), +0x20c = int32 player count.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { zeroInit } from "../runtime/layouts.js";
 import { lo16s } from "../runtime/mem.js";
-import { CRefItem, setClass } from "./classes.ts";
-import { strcpy, sprintf, crtOperatorNew, crtOperatorDelete } from "./crt.js";
+import { CControl_Id01, CRefItem, setClass } from "./classes.ts";
+import { crtOperatorDelete, sprintf, strcpy } from "./crt.js";
 // </imports>
 
 // vtable 0x48dda8
@@ -60,9 +59,8 @@ export class CRefItem_48dda8 extends CRefItem {
     // into +0x108 and stores the player count in +0x20c. Returns 1 on success, else 0.
     /** Loads Maps\<name>.map, formats size/player text and player count; 1 if valid 2+ player map. */
     loadMapInfo(): any {
-      let ebx: any = crtOperatorNew(0x7878);                       // 0x44825a..0x448267: push 0x7878; call operator new; mov ebx, eax
+      let ebx: any = new CControl_Id01();                       // 0x44825a..0x448267: push 0x7878; call operator new; mov ebx, eax
       if (ebx !== 0) {                                    // 0x448269..0x44826b: test ebx, ebx; je 0x448276
-        zeroInit(ebx, 'CControl_Id01');                   // decision X2: new memory is zero-filled
         ebx = ebx.initControlId01Default();                            // 0x44826d..0x448274: mov ecx, ebx; call sub_403cf0; mov ebx, eax
       }
       if (ebx === 0) {                                    // 0x448276..0x448278: test ebx, ebx; je 0x44831d

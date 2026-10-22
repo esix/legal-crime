@@ -12,7 +12,7 @@ import { zeroInit } from "../runtime/layouts.js";
 import { localRef } from "../runtime/mem.js";
 import { CreateSolidBrush, DeleteObject, FillRect, GetTextExtentPoint32A, SelectObject, SetBkMode, SetTextAlign, SetTextColor, TextOutA } from "../runtime/win32.js";
 import { CTextWidgetBase, setClass } from "./classes.ts";
-import { strcpy, strlen, crtOperatorDelete, memset } from "./crt.js";
+import { crtOperatorDelete, memset, strcpy, strlen } from "./crt.js";
 import { readTickCount } from "./free_407e51.js";
 // </imports>
 

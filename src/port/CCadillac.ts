@@ -21,11 +21,9 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_i8, ro_u32 } from "../runtime/image.js";
-import { zeroInit } from "../runtime/layouts.js";
 import { hi16s, idiv32, lo16s, ugt, ult, unported } from "../runtime/mem.js";
-import { CCharacter, setClass, randomBelow } from "./classes.ts";
-import { crtOperatorNew } from "./crt.js";
-import { playGameSound, getAppTicksPerSecond } from "./free_407e51.js";
+import { CCharacter, CCommand_Id23, CCommand_Id24, CPtr, randomBelow, setClass } from "./classes.ts";
+import { getAppTicksPerSecond, playGameSound } from "./free_407e51.js";
 import { clearGameHudButton, setGameHudButton } from "./free_433b20.js";
 // </imports>
 
@@ -174,7 +172,7 @@ export class CCadillac extends CCharacter {
       switch (tgt) {
         case 0x42f10a: {                      // ---- 0x42f10a (fragment sub_42f10a), table entry 9 ----
           // 0x42f10a..0x42f111: push 0x28; call sub_46a378 (operator new); add esp, 4; 0x42f114: mov ebx, eax
-          let ebx_o: any = zeroInit(crtOperatorNew(0x28), 'CCommand_Id24');   // decision X2 (ctor sub_428752 = CCommand_Id24)
+          let ebx_o: any = new CCommand_Id24();   // decision X2 (ctor sub_428752 = CCommand_Id24)
           if (ebx_o) {                        // 0x42f116..0x42f118: test ebx, ebx; je 0x42f128
             // 0x42f11a..0x42f121: push edi; push esi; push [esi+8]; ecx = ebx; call sub_428752 (ret 0xc)
             ebx_o = ebx_o.initCommandId24(this.world, this, di);   // 0x42f126: mov ebx, eax
@@ -209,7 +207,7 @@ export class CCadillac extends CCharacter {
         return eax;                           // 0x42f1a6..0x42f1ac: ret 8
       }
       // ---- 0x42f179 ---- push 0x60; call sub_46a378 (operator new); add esp, 4; 0x42f183: mov esi, eax
-      let esi_o: any = zeroInit(crtOperatorNew(0x60), 'CCommand_Id23');   // decision X2 (ctor sub_4284b0 = CCommand_Id23)
+      let esi_o: any = new CCommand_Id23();   // decision X2 (ctor sub_4284b0 = CCommand_Id23)
       if (esi_o) {                            // 0x42f185..0x42f187: test esi, esi; je 0x42f19b
         // 0x42f189..0x42f194: push 0; push ebx; push edi; ecx = [ebp-4]; push [ecx]; ecx = esi; call sub_4284b0 (ret 0x10)
         esi_o = esi_o.initCommandId23(this.world, edi, this, 0);   // 0x42f199: mov esi, eax
@@ -307,8 +305,8 @@ export class CCadillac extends CCharacter {
         playGameSound(0x1, 0);
       }
       // ---- 0x42f2d5 ----
-      const var_8 = zeroInit({}, 'CPtr');     // [ebp-0x8] stack CPtr (decision X2 / X3)
-      const var_4 = zeroInit({}, 'CPtr');     // [ebp-0x4] stack CPtr
+      const var_8 = new CPtr();     // [ebp-0x8] stack CPtr (decision X2 / X3)
+      const var_4 = new CPtr();     // [ebp-0x4] stack CPtr
       // 0x42f2d5..0x42f2e3: lea ecx,[ebp-8]; push ecx; ecx = [ebx+8]; call sub_43c150 (ret 4); ecx = eax; call sub_403430
       const eax_t = this.world.copyGameTimeTo(var_8).getValue();
       // 0x42f2e8..0x42f2ed: inc eax; push eax; lea ecx,[ebp-4]; call sub_402cb0 (ret 4); 0x42f2f2: push dword [eax]

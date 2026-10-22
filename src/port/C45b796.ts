@@ -10,17 +10,20 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_i32, ro_u16 } from "../runtime/image.js";
-import { zeroInit } from "../runtime/layouts.js";
+import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { lo16u, localRef, ult } from "../runtime/mem.js";
-import { crtOperatorNew } from "./crt.js";
+import { CCommand_Id37, CDib, CRefItem_48e228 } from "./classes.ts";
 import { ddLoadBitmap, ddSetColorKey, getSurfacePixel } from "./free_402000.js";
-import { restoreAppSurfaces, drawShadowedTextAligned } from "./free_4167a0.js";
+import { drawShadowedTextAligned, restoreAppSurfaces } from "./free_4167a0.js";
 import { appendErrorLog } from "./free_433b20.js";
 // </imports>
 
-// C45b796 has no vtable; its member functions are methods of this class. zeroInit(obj, 'C45b796') gives an object its prototype.
+// C45b796 has no vtable; its member functions are methods of this class (create one with new C45b796()).
 export class C45b796 {
     [key: string]: any;   // fields are not declared yet
+    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
+    constructor() { initLayout(this, new.target); }
+
 
     // Port of sub_45b796 — PseudoC-result/sub_45b796.c; ghidra fcn.0045b796.c; disasm 0x45b796
     // ctor. __thiscall: ecx = this (spilled [ebp-0x1c] @0x45b79f), one stack slot s0 = CWorld* (ret 4 @0x45b874).
@@ -58,8 +61,7 @@ export class C45b796 {
           // 0x45b80e..0x45b817: ecx = esi; call [[esi]+0x54]; test eax, eax; je 0x45b85a
           if (esi.isAlive() !== 0) {
             // 0x45b819..0x45b823: push 0x18; call sub_46a378 (operator new); add esp, 4; mov ebx, eax
-            let ebx: any = crtOperatorNew(0x18);
-            zeroInit(ebx, 'CRefItem_48e228');             // decision X2: new memory is zero-filled
+            let ebx: any = new CRefItem_48e228();
             if (ebx !== 0) {                              // 0x45b825..0x45b827: test ebx, ebx; je 0x45b839
               // 0x45b829..0x45b837: push dword [this+0x8]; push esi; ecx = ebx; call sub_45b700; mov ebx, eax
               ebx = ebx.initRefItem48e228(esi, this.world);
@@ -159,7 +161,7 @@ export class C45b796 {
     // sets its colour key from pixel (0x15d, 0x18d). Returns 1, or 0 if the surface could not be loaded.
     /** Loads Pics\AllyWin.bmp and sets its colour key; returns 1, or 0 on failure. */
     loadSurface(): any {
-      const var_8 = zeroInit({}, 'CDib');                 // [ebp-0x8] stack CDib (decision X2 for stack-local structs)
+      const var_8 = new CDib();                 // [ebp-0x8] stack CDib (decision X2 for stack-local structs)
       var_8.initDib();                                  // 0x45ba09..0x45ba0c: lea ecx, [ebp-0x8]; call sub_407d50 (CDib ctor)
       // 0x45ba11..0x45ba2b: push 0; push 0; push 0x48e1b0 ("Pics\AllyWin.bmp", _globals.md l.1993); ecx = [0x477994];
       //                     call sub_407820; push eax; call sub_407830; add esp, 0x10.
@@ -360,8 +362,7 @@ export class C45b796 {
             // 0x45be65..0x45be6f: ecx = ebx; call sub_45c280; cmp eax, [ebp-0x1c]; jge 0x45bea2 (signed)
             if ((ebx.getIconX() | 0) < var_1c) {
               // 0x45be71..0x45be7b: push 0x28; call sub_46a378 (operator new); add esp, 4; mov esi, eax
-              let esi: any = crtOperatorNew(0x28);
-              zeroInit(esi, 'CCommand_Id37');             // decision X2: new memory is zero-filled
+              let esi: any = new CCommand_Id37();
               if (esi !== 0) {                            // 0x45be7d..0x45be7f: test esi, esi; je 0x45be9a
                 // 0x45be81..0x45be98: push 0x1; ecx = ebx; call sub_45c2a0 (0 slots, caller cleanup: the 1 stays);
                 //                     push eax; ecx = this; push dword [ecx+0x8]; ecx = esi; call sub_432aa0; mov esi, eax
@@ -373,8 +374,7 @@ export class C45b796 {
               // 0x45be9c..0x45bea0: test esi, esi; je 0x45bedc; jmp 0x45bed1
             } else {
               // 0x45bea2..0x45beac: push 0x28; call sub_46a378 (operator new); add esp, 4; mov esi, eax
-              let esi: any = crtOperatorNew(0x28);
-              zeroInit(esi, 'CCommand_Id37');             // decision X2: new memory is zero-filled
+              let esi: any = new CCommand_Id37();
               if (esi !== 0) {                            // 0x45beae..0x45beb0: test esi, esi; je 0x45becb
                 // 0x45beb2..0x45bec9: push 0x2; ecx = ebx; call sub_45c2a0 (0 slots, caller cleanup: the 2 stays);
                 //                     push eax; ecx = this; push dword [ecx+0x8]; ecx = esi; call sub_432aa0; mov esi, eax

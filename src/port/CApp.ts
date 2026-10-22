@@ -97,24 +97,27 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_u32, ro_u8 } from "../runtime/image.js";
-import { zeroInit } from "../runtime/layouts.js";
+import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { byteN, cadd, cbyte, hi16s, hi16u, i16, i8, idiv32, lo16u, localRef, pack16, rd32, ref, setByteN, u16, uge, ugt, ule, ult, wr32 } from "../runtime/mem.js";
 import { CreateFontA, CreateWindowExA, DefWindowProcA, DeleteObject, DirectDrawCreate, DirectSoundCreate, GetKeyState, GetStockObject, GetSystemMetrics, GetTextExtentPoint32A, KillTimer, LoadCursorA, LoadIconA, PostMessageA, PostQuitMessage, RegisterClassA, SelectObject, SetCursor, SetTimer, ShowWindow, Sleep, UpdateWindow } from "../runtime/win32.js";
-import { CCDAudio, destroySoundSlotArray, handleNewGameScreenMessage, prepareStartNetScreen } from "./classes.ts";
-import { strcpy, strlen, memmove, sprintf, crtOperatorNew, fclose, crtOperatorDelete, fopen, memset, crtVecCtor, crtSleep } from "./crt.js";
+import { C407300, C408ea0, C43c7f0, C4644a1, C4681e0, CBuffer256, CCDAudio, CCListCommunication, CCUDPGameCommunication, CCUDPGameServerComm, CCommand_Id36, CControl_Id01, CControl_Id02, CGameScreen, CInfoWindow, CJoinGameScreen, CLicenceScreen, CNewGameScreen, CPacket, CPreferencesScreen, CStartNetScreen, CWorld, destroySoundSlotArray, handleNewGameScreenMessage, prepareStartNetScreen } from "./classes.ts";
+import { crtOperatorDelete, crtOperatorNew, crtSleep, crtVecCtor, fclose, fopen, memmove, memset, sprintf, strcpy, strlen } from "./crt.js";
 import { destructAppConfig } from "./free_402000.js";
 import { readTickCount, setCdMusicMode } from "./free_407e51.js";
-import { getListCountSigned, getPlayerEntryName, getGameRecordId, getGameRecordAddress, copyTextLineAlt, restoreAppSurfaces, shutdownAppWindow, drawShadowedTextAligned } from "./free_4167a0.js";
-import { getGameRecordVersion, copyPacketPeerAddress } from "./free_41bf1c.js";
+import { copyTextLineAlt, drawShadowedTextAligned, getGameRecordAddress, getGameRecordId, getListCountSigned, getPlayerEntryName, restoreAppSurfaces, shutdownAppWindow } from "./free_4167a0.js";
+import { copyPacketPeerAddress, getGameRecordVersion } from "./free_41bf1c.js";
 import { appendErrorLog } from "./free_433b20.js";
-import { parseValuePairMessage, parseChatMessage } from "./free_4431c0.js";
+import { parseChatMessage, parseValuePairMessage } from "./free_4431c0.js";
 import { popFirstPlayerItem } from "./free_443ae4.js";
 import { emptyProcedure, translateCharCode } from "./free_4670a5.js";
 // </imports>
 
-// CApp has no vtable; its member functions are methods of this class. zeroInit(obj, 'CApp') gives an object its prototype.
+// CApp has no vtable; its member functions are methods of this class (create one with new CApp()).
 export class CApp {
     [key: string]: any;   // fields are not declared yet
+    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
+    constructor() { initLayout(this, new.target); }
+
 
     // Port of sub_4072c0 — PseudoC-result/sub_4072c0.c; ghidra fcn.004072c0.c; disasm 0x4072c0
     // thiscall (this, s0), ret 4 (0x4072d6). Setter for +0xd874.
@@ -569,9 +572,8 @@ export class CApp {
             crtOperatorDelete(this.creditsScreen);                     // 0x419a30..0x419a35: push dword [ecx]; call operator delete
         }
         this.creditsScreen = 0;                                 // 0x419a3d..0x419a40: mov dword [ecx], 0
-        let esi: any = crtOperatorNew(0x40);                         // 0x419a46..0x419a50: push 0x40; call operator new; mov esi, eax
+        let esi: any = new C408ea0();                         // 0x419a46..0x419a50: push 0x40; call operator new; mov esi, eax
         if (esi) {                                          // 0x419a52..0x419a54: test esi, esi; je 0x419a5f
-            zeroInit(esi, 'C408ea0');                       // decision X2: new memory is zero-filled
             esi = esi.initMainMenu();                          // 0x419a56..0x419a5d: mov ecx, esi; call 0x408ea0; mov esi, eax
         }
         this.mainMenu = esi;                               // 0x419a5f: mov [ebx+0x24], esi
@@ -668,9 +670,8 @@ export class CApp {
             }
             // 0x419d7c..0x419d93: mov ecx, -1; cmp edi, ecx; je; cmp [ebp-0x44], ecx; je; mov ecx, ebx; call 0x41ef30; test eax, eax; je 0x419dda
             if (edi !== -1 && var_44 !== -1 && this.hasServerReply() !== 0) {
-                let esi: any = crtOperatorNew(0x11c);                // 0x419d95..0x419da2: push 0x11c; call operator new; add esp, 4; mov esi, eax
+                let esi: any = new CBuffer256();                // 0x419d95..0x419da2: push 0x11c; call operator new; add esp, 4; mov esi, eax
                 if (esi) {                                  // 0x419da4..0x419da6: test esi, esi; je 0x419db1
-                    zeroInit(esi, 'CBuffer256');            // decision X2: new memory is zero-filled (ctor sub_43e618 = CBuffer256)
                     esi = esi.initBuffer256();                  // 0x419da8..0x419daf: mov ecx, esi; call 0x43e618; mov esi, eax
                 }
                 if (!esi) {                                 // 0x419db1..0x419db3: test esi, esi; jne 0x419dc3
@@ -874,9 +875,8 @@ export class CApp {
                 return shutdownAppWindow(esi);                     // 0x41a2a0..0x41a2ae (eax kept)
             }
         } else {
-            let var_c: any = crtOperatorNew(0x8);                    // 0x41a2b1..0x41a2bd: push 8; call operator new; add esp, 4; mov [ebp-0xc], eax
+            let var_c: any = new C4681e0();                    // 0x41a2b1..0x41a2bd: push 8; call operator new; add esp, 4; mov [ebp-0xc], eax
             if (var_c) {                                    // 0x41a2bb..0x41a2c0: test eax, eax; je 0x41a2d1
-                zeroInit(var_c, 'C4681e0');                 // decision X2: new memory is zero-filled (ctor sub_4681e0 = C4681e0)
                 var_c = var_c.initVideoPlayer(0x478ab2);        // 0x41a2c2..0x41a2ce: push 0x478ab2 "Welcome.avi"; mov ecx, eax; call 0x4681e0
             }
             this.videoPlayer = var_c;                         // 0x41a2d1..0x41a2d4: mov ecx, [ebp-0xc]; mov [ebx+0x44], ecx
@@ -982,9 +982,8 @@ export class CApp {
             // 0x41a803..0x41a815: push 0x478c9b "r"; push 0x478c90 "LCData.bin"; call 0x46af58 (fopen); add esp, 8; mov ebx, eax
             ebx = fopen(0x478c90, 0x478c9b);
             if (ebx === 0) {                                // 0x41a817..0x41a819: test ebx, ebx; jne 0x41a8ae
-                ebx = crtOperatorNew(0x228);                    // 0x41a81f..0x41a82c: push 0x228; call operator new; add esp, 4; mov ebx, eax
+                ebx = new CLicenceScreen();                    // 0x41a81f..0x41a82c: push 0x228; call operator new; add esp, 4; mov ebx, eax
                 if (ebx) {                                  // 0x41a82e..0x41a830: test ebx, ebx; je 0x41a83b
-                    zeroInit(ebx, 'CLicenceScreen');        // decision X2: new memory is zero-filled (ctor sub_45c600 = CLicenceScreen)
                     ebx = ebx.initLicenceScreen();                  // 0x41a832..0x41a839: mov ecx, ebx; call 0x45c600; mov ebx, eax
                 }
                 this.licenceScreen = ebx;                     // 0x41a83b: mov [esi+0xe8b4], ebx
@@ -1010,9 +1009,8 @@ export class CApp {
             fclose(ebx);                                // 0x41a8ae..0x41a8b4: push ebx; call 0x46ae64 (fclose); add esp, 4
             let skipToPost: any = false;                         // paths that jump to 0x41aaaa
             if (this.listCommunication === 0) {                     // 0x41a8b7..0x41a8bb: cmp dword [esi+0x64], 0; jne 0x41a8f8
-                ebx = crtOperatorNew(0x194);                    // 0x41a8bd..0x41a8ca: push 0x194; call operator new; add esp, 4; mov ebx, eax
+                ebx = new CCListCommunication();                    // 0x41a8bd..0x41a8ca: push 0x194; call operator new; add esp, 4; mov ebx, eax
                 if (ebx) {                                  // 0x41a8cc..0x41a8ce: test ebx, ebx; je 0x41a8de
-                    zeroInit(ebx, 'CCListCommunication');   // decision X2: new memory is zero-filled (ctor sub_440001 = CCListCommunication)
                     ebx = ebx.initListCommunication(0x31de);          // 0x41a8d0..0x41a8dc: push 0x31de; mov ecx, ebx; call 0x440001; mov ebx, eax
                 }
                 this.listCommunication = ebx;                       // 0x41a8de: mov [esi+0x64], ebx
@@ -1026,9 +1024,8 @@ export class CApp {
                 }
             }
             if (!skipToPost) {
-                ebx = crtOperatorNew(0x2dc);                    // 0x41a8f8..0x41a905: push 0x2dc; call operator new; add esp, 4; mov ebx, eax
+                ebx = new CStartNetScreen();                    // 0x41a8f8..0x41a905: push 0x2dc; call operator new; add esp, 4; mov ebx, eax
                 if (ebx) {                                  // 0x41a907..0x41a909: test ebx, ebx; je 0x41a914
-                    zeroInit(ebx, 'CStartNetScreen');       // decision X2: new memory is zero-filled (ctor sub_433db0 = CStartNetScreen)
                     ebx = ebx.initStartNetScreen();                  // 0x41a90b..0x41a912: mov ecx, ebx; call 0x433db0; mov ebx, eax
                 }
                 this.startNetScreen = ebx;                       // 0x41a914: mov [esi+0x38], ebx
@@ -1059,9 +1056,8 @@ export class CApp {
             const ecx = 0;                                  // 0x41a98c: xor ecx, ecx
             this.mainMenu = ecx;                           // 0x41a98e..0x41a991: mov edx, [ebp-0x20]; mov [edx], ecx
             this.clearScreen(1, ecx, ecx);                   // 0x41a993..0x41a999: push ecx; push ecx; push 1; mov ecx, esi; call 0x419c00
-            ebx = crtOperatorNew(0xc8);                         // 0x41a99e..0x41a9ab: push 0xc8; call operator new; add esp, 4; mov ebx, eax
+            ebx = new C4644a1();                         // 0x41a99e..0x41a9ab: push 0xc8; call operator new; add esp, 4; mov ebx, eax
             if (ebx) {                                      // 0x41a9ad..0x41a9af: test ebx, ebx; je 0x41a9ba
-                zeroInit(ebx, 'C4644a1');                   // decision X2: new memory is zero-filled (ctor sub_4644a1 = C4644a1)
                 ebx = ebx.initScenarioScreen();                      // 0x41a9b1..0x41a9b8: mov ecx, ebx; call 0x4644a1; mov ebx, eax
             }
             this.scenarioScreen = ebx;                           // 0x41a9ba: mov [esi+0x40], ebx
@@ -1082,9 +1078,8 @@ export class CApp {
                 crtOperatorDelete(this.mainMenu);                 // 0x41a9fb..0x41aa05: push dword [ecx]; call operator delete; add esp, 4
             }
             this.mainMenu = 0;                             // 0x41aa08..0x41aa0b: mov dword [ecx], 0
-            ebx = crtOperatorNew(0x288);                        // 0x41aa11..0x41aa1e: push 0x288; call operator new; add esp, 4; mov ebx, eax
+            ebx = new CPreferencesScreen();                        // 0x41aa11..0x41aa1e: push 0x288; call operator new; add esp, 4; mov ebx, eax
             if (ebx) {                                      // 0x41aa20..0x41aa22: test ebx, ebx; je 0x41aa2d
-                zeroInit(ebx, 'CPreferencesScreen');        // decision X2: new memory is zero-filled (ctor sub_432ee0 = CPreferencesScreen)
                 ebx = ebx.initPreferencesScreen();                      // 0x41aa24..0x41aa2b: mov ecx, ebx; call 0x432ee0; mov ebx, eax
             }
             this.preferencesScreen = ebx;                           // 0x41aa2d: mov [esi+0x2c], ebx
@@ -1105,9 +1100,8 @@ export class CApp {
                 crtOperatorDelete(this.mainMenu);                 // 0x41aa67..0x41aa71: push dword [ecx]; call operator delete; add esp, 4
             }
             this.mainMenu = 0;                             // 0x41aa74..0x41aa77: mov dword [ecx], 0
-            ebx = crtOperatorNew(0x18);                         // 0x41aa7d..0x41aa87: push 0x18; call operator new; add esp, 4; mov ebx, eax
+            ebx = new C407300();                         // 0x41aa7d..0x41aa87: push 0x18; call operator new; add esp, 4; mov ebx, eax
             if (ebx) {                                      // 0x41aa89..0x41aa8b: test ebx, ebx; je 0x41aa96
-                zeroInit(ebx, 'C407300');                   // decision X2: new memory is zero-filled (ctor sub_407300 = C407300)
                 ebx = ebx.initCreditsScreen();                      // 0x41aa8d..0x41aa94: mov ecx, ebx; call 0x407300; mov ebx, eax
             }
             this.creditsScreen = ebx;                           // 0x41aa96: mov [esi+0x28], ebx
@@ -1193,9 +1187,8 @@ export class CApp {
         }
         this.clearScreen(1, esi, esi);                       // 0x41abd4..0x41abda: push esi; push esi; push 1; mov ecx, ebx; call 0x419c00
         if (this.gameComm !== esi) {                       // 0x41abdf..0x41abe5: cmp [ebx+0xe0], esi; je 0x41ac7d
-            esi = crtOperatorNew(0x10c);                        // 0x41abeb..0x41abf8: push 0x10c; call operator new; add esp, 4; mov esi, eax
+            esi = new CPacket();                        // 0x41abeb..0x41abf8: push 0x10c; call operator new; add esp, 4; mov esi, eax
             if (esi) {                                      // 0x41abfa..0x41abfc: test esi, esi; je 0x41ac07
-                zeroInit(esi, 'CPacket');                   // decision X2: new memory is zero-filled (ctor sub_442b70 = CPacket)
                 esi = esi.initPacket();                      // 0x41abfe..0x41ac05: mov ecx, esi; call 0x442b70; mov esi, eax
             }
             if (esi) {                                      // 0x41ac07..0x41ac09: test esi, esi; je 0x41ac4e
@@ -1227,9 +1220,8 @@ export class CApp {
         }
         this.gameEndScreen = 0;                                 // 0x41ac9d..0x41aca0: mov dword [ecx], 0
         if (esi === 0) {                                    // 0x41aca6..0x41aca8: test esi, esi; je 0x41ad3c
-            esi = crtOperatorNew(0xc8);                         // 0x41ad3c..0x41ad49: push 0xc8; call operator new; add esp, 4; mov esi, eax
+            esi = new C4644a1();                         // 0x41ad3c..0x41ad49: push 0xc8; call operator new; add esp, 4; mov esi, eax
             if (esi) {                                      // 0x41ad4b..0x41ad4d: test esi, esi; je 0x41ad58
-                zeroInit(esi, 'C4644a1');                   // decision X2: new memory is zero-filled (ctor sub_4644a1 = C4644a1)
                 esi = esi.initScenarioScreen();                      // 0x41ad4f..0x41ad56: mov ecx, esi; call 0x4644a1; mov esi, eax
             }
             this.scenarioScreen = esi;                           // 0x41ad58: mov [ebx+0x40], esi
@@ -1246,9 +1238,8 @@ export class CApp {
         }
         let skipToPost: any = false;                             // paths that jump to 0x41ad25
         if (this.listCommunication === 0) {                         // 0x41acae..0x41acb2: cmp dword [ebx+0x64], 0; jne 0x41ace7
-            esi = crtOperatorNew(0x194);                        // 0x41acb4..0x41acc1: push 0x194; call operator new; add esp, 4; mov esi, eax
+            esi = new CCListCommunication();                        // 0x41acb4..0x41acc1: push 0x194; call operator new; add esp, 4; mov esi, eax
             if (esi) {                                      // 0x41acc3..0x41acc5: test esi, esi; je 0x41acd5
-                zeroInit(esi, 'CCListCommunication');       // decision X2: new memory is zero-filled (ctor sub_440001 = CCListCommunication)
                 esi = esi.initListCommunication(0x31de);              // 0x41acc7..0x41acd3: push 0x31de; mov ecx, esi; call 0x440001; mov esi, eax
             }
             this.listCommunication = esi;                           // 0x41acd5: mov [ebx+0x64], esi
@@ -1262,9 +1253,8 @@ export class CApp {
             }
         }
         if (!skipToPost) {
-            esi = crtOperatorNew(0x2dc);                        // 0x41ace7..0x41acf4: push 0x2dc; call operator new; add esp, 4; mov esi, eax
+            esi = new CStartNetScreen();                        // 0x41ace7..0x41acf4: push 0x2dc; call operator new; add esp, 4; mov esi, eax
             if (esi) {                                      // 0x41acf6..0x41acf8: test esi, esi; je 0x41ad03
-                zeroInit(esi, 'CStartNetScreen');           // decision X2: new memory is zero-filled (ctor sub_433db0 = CStartNetScreen)
                 esi = esi.initStartNetScreen();                      // 0x41acfa..0x41ad01: mov ecx, esi; call 0x433db0; mov esi, eax
             }
             this.startNetScreen = esi;                           // 0x41ad03: mov [ebx+0x38], esi
@@ -1350,10 +1340,9 @@ export class CApp {
         // 0x41bbfd..0x41bc7e (WM_KEYDOWN while +0x44 is set) and 0x41bb54..0x41bb6e (msg 0x4c8): new C408ea0 at +0x24
         // then 0x41bb74; on failure 0x41bc71 (PostMessageA WM_CLOSE) first.
         const newMenu408ea0 = () => {
-            let p: any = crtOperatorNew(0x40);                       // push 0x40; call 0x46a378 (operator new)
+            let p: any = new C408ea0();                       // push 0x40; call 0x46a378 (operator new)
             // test eax, eax; mov [ebp-0x120 / -0x114], eax; je
             if (p) {
-                zeroInit(p, 'C408ea0');                     // decision X2: new memory is zero-filled
                 p = p.initMainMenu();                          // mov ecx, eax; call 0x408ea0; mov [ebp-0x120 / -0x114], eax
             }
             this.mainMenu = p;                             // mov ecx, [ebp-0x120 / -0x114]; mov [esi+0x24], ecx
@@ -1368,9 +1357,8 @@ export class CApp {
         };
         // 0x41be0a..0x41be53 (and 0x41c20c..0x41c244): new CStartNetScreen at +0x38; failure → 0x41be41
         const newScreen433db0 = () => {
-            let p: any = crtOperatorNew(0x2dc);                      // 0x41be0a..0x41be17: push 0x2dc; call 0x46a378; mov ebx, eax
+            let p: any = new CStartNetScreen();                      // 0x41be0a..0x41be17: push 0x2dc; call 0x46a378; mov ebx, eax
             if (p) {                                        // 0x41be19..0x41be1b: test ebx, ebx; je 0x41be26
-                zeroInit(p, 'CStartNetScreen');             // decision X2: new memory is zero-filled
                 p = p.initStartNetScreen();                          // 0x41be1d..0x41be24: mov ecx, ebx; call 0x433db0; mov ebx, eax
             }
             ebx = p;
@@ -1485,9 +1473,8 @@ export class CApp {
                         } else {
                             this.teardownGameSession(0);             // 0x41b019..0x41b01d: push 0; mov ecx, esi; call 0x419d00
                         }
-                        let var_124: any = crtOperatorNew(0x80);     // 0x41b022..0x41b031: push 0x80; call 0x46a378; mov [ebp-0x124], eax
+                        let var_124: any = new C43c7f0();     // 0x41b022..0x41b031: push 0x80; call 0x46a378; mov [ebp-0x124], eax
                         if (var_124) {                      // 0x41b02f..0x41b037: test eax, eax; je 0x41b047
-                            zeroInit(var_124, 'C43c7f0');   // decision X2: new memory is zero-filled
                             var_124 = var_124.initGameEndScreen(ebx);  // 0x41b039..0x41b041: push ebx; mov ecx, eax; call 0x43c7f0
                         }
                         this.gameEndScreen = var_124;           // 0x41b047..0x41b04d: mov ecx, [ebp-0x124]; mov [esi+0x3c], ecx
@@ -1778,9 +1765,8 @@ export class CApp {
                         }
                         break dflt;                         // 0x41b4a9: jmp 0x41bba9
                     }
-                    ebx = crtOperatorNew(0x28);                 // e.g. 0x41b466..0x41b470: push 0x28; call 0x46a378; add esp, 4; mov ebx, eax
+                    ebx = new CCommand_Id36();                 // e.g. 0x41b466..0x41b470: push 0x28; call 0x46a378; add esp, 4; mov ebx, eax
                     if (ebx) {                              // e.g. 0x41b472..0x41b474: test ebx, ebx; je 0x41b487
-                        zeroInit(ebx, 'CCommand_Id36');     // decision X2: new memory is zero-filled
                         // e.g. 0x41b476..0x41b485: push k; push [esi+0xd878]; mov ecx, ebx; call 0x447930; mov ebx, eax
                         ebx = ebx.initCommandId36(this.world, k);
                     }
@@ -1838,9 +1824,8 @@ export class CApp {
                                 crtOperatorDelete(this.startNetScreen); // 0x41bda0..0x41bda5: push [ecx]; call 0x46af0c (operator delete)
                             }
                             this.startNetScreen = 0;             // 0x41bdad..0x41bdb0: mov ecx, [ebp-0x6c]; mov dword [ecx], 0
-                            ebx = crtOperatorNew(0x40);         // 0x41bdb6..0x41bdc0: push 0x40; call 0x46a378; mov ebx, eax
+                            ebx = new C408ea0();         // 0x41bdb6..0x41bdc0: push 0x40; call 0x46a378; mov ebx, eax
                             if (ebx) {                      // 0x41bdc2..0x41bdc4: test ebx, ebx; je 0x41bdcf
-                                zeroInit(ebx, 'C408ea0');   // decision X2: new memory is zero-filled
                                 ebx = ebx.initMainMenu();      // 0x41bdc6..0x41bdcd: mov ecx, ebx; call 0x408ea0; mov ebx, eax
                             }
                             this.mainMenu = ebx;           // 0x41bdcf: mov [esi+0x24], ebx
@@ -1880,9 +1865,8 @@ export class CApp {
                                 break dflt;
                             }
                             if (this.gameComm !== 0) {     // 0x41be65..0x41be6c: cmp dword [esi+0xe0], 0; je 0x41bed9
-                                ebx = crtOperatorNew(0x10c);    // 0x41be6e..0x41be7b: push 0x10c; call 0x46a378; mov ebx, eax
+                                ebx = new CPacket();    // 0x41be6e..0x41be7b: push 0x10c; call 0x46a378; mov ebx, eax
                                 if (ebx) {                  // 0x41be7d..0x41be7f: test ebx, ebx; je 0x41be8a
-                                    zeroInit(ebx, 'CPacket');   // decision X2: new memory is zero-filled
                                     ebx = ebx.initPacket();  // 0x41be81..0x41be88: mov ecx, ebx; call 0x442b70; mov ebx, eax
                                 }
                                 if (ebx) {                  // 0x41be8a..0x41be8c: test ebx, ebx; je 0x41bed9
@@ -1905,9 +1889,8 @@ export class CApp {
                             }
                             // 0x41bed9
                             this.teardownGameSession(0);             // 0x41bed9..0x41bedd: push 0; mov ecx, esi; call 0x419d00
-                            ebx = crtOperatorNew(0x40);         // 0x41bee2..0x41beec: push 0x40; call 0x46a378; mov ebx, eax
+                            ebx = new C408ea0();         // 0x41bee2..0x41beec: push 0x40; call 0x46a378; mov ebx, eax
                             if (ebx) {                      // 0x41beee..0x41bef0: test ebx, ebx; je 0x41befb
-                                zeroInit(ebx, 'C408ea0');   // decision X2: new memory is zero-filled
                                 ebx = ebx.initMainMenu();      // 0x41bef2..0x41bef9: mov ecx, ebx; call 0x408ea0; mov ebx, eax
                             }
                             this.mainMenu = ebx;           // 0x41befb: mov [esi+0x24], ebx
@@ -1922,9 +1905,8 @@ export class CApp {
                         case 5: {                           // 0x41bf1c
                             ebx = this.world.getStartingMoney();  // 0x41bf1c..0x41bf27: mov ecx, [esi+0xd878]; call 0x404c20; mov ebx, eax
                             this.teardownGameSession(1);             // 0x41bf29..0x41bf2d: push 1; mov ecx, esi; call 0x419d00
-                            let var_11c: any = crtOperatorNew(0x80); // 0x41bf32..0x41bf41: push 0x80; call 0x46a378; mov [ebp-0x11c], eax
+                            let var_11c: any = new C43c7f0(); // 0x41bf32..0x41bf41: push 0x80; call 0x46a378; mov [ebp-0x11c], eax
                             if (var_11c) {                  // 0x41bf3f..0x41bf47: test eax, eax; je 0x41bf57
-                                zeroInit(var_11c, 'C43c7f0');   // decision X2: new memory is zero-filled
                                 var_11c = var_11c.initGameEndScreen(ebx);  // 0x41bf49..0x41bf51: push ebx; mov ecx, eax; call 0x43c7f0
                             }
                             this.gameEndScreen = var_11c;       // 0x41bf57..0x41bf5d: mov ecx, [ebp-0x11c]; mov [esi+0x3c], ecx
@@ -1964,9 +1946,8 @@ export class CApp {
                                 }
                             }
                             // 0x41c00c
-                            ebx = crtOperatorNew(0x40);         // 0x41c00c..0x41c016: push 0x40; call 0x46a378; mov ebx, eax
+                            ebx = new C408ea0();         // 0x41c00c..0x41c016: push 0x40; call 0x46a378; mov ebx, eax
                             if (ebx) {                      // 0x41c018..0x41c01a: test ebx, ebx; je 0x41c025
-                                zeroInit(ebx, 'C408ea0');   // decision X2: new memory is zero-filled
                                 ebx = ebx.initMainMenu();      // 0x41c01c..0x41c023: mov ecx, ebx; call 0x408ea0; mov ebx, eax
                             }
                             this.mainMenu = ebx;           // 0x41c025: mov [esi+0x24], ebx
@@ -1994,9 +1975,8 @@ export class CApp {
                             const str = G.data_4a0cc0.getString(9, 0x43);
                             // 0x41c078..0x41c07d: push eax; push 1; mov ecx, esi; call 0x419c00 (pushes 0x41c068, 0x41c078, 0x41c079)
                             this.clearScreen(1, str, 0);
-                            ebx = crtOperatorNew(0x50c);        // 0x41c082..0x41c08f: push 0x50c; call 0x46a378; mov ebx, eax
+                            ebx = new CWorld();        // 0x41c082..0x41c08f: push 0x50c; call 0x46a378; mov ebx, eax
                             if (ebx) {                      // 0x41c091..0x41c093: test ebx, ebx; je 0x41c0a4
-                                zeroInit(ebx, 'CWorld');    // decision X2: new memory is zero-filled
                                 // 0x41c095..0x41c0a2: push 0; push 0; push 1; mov ecx, ebx; call 0x43a5a7; mov ebx, eax
                                 ebx = ebx.initWorldC(1, 0, 0);
                             }
@@ -2044,9 +2024,8 @@ export class CApp {
                             this.teardownGameSession(1);             // 0x41c13c..0x41c140: push 1; mov ecx, esi; call 0x419d00
                             this.releaseDirectSound();                // 0x41c145..0x41c147: mov ecx, esi; call 0x41a4d0
                             Sleep(0x3e8);                   // 0x41c14c..0x41c151: push 0x3e8; call [0x401f14] Sleep
-                            ebx = crtOperatorNew(0x8);          // 0x41c157..0x41c161: push 8; call 0x46a378; mov ebx, eax
+                            ebx = new C4681e0();          // 0x41c157..0x41c161: push 8; call 0x46a378; mov ebx, eax
                             if (ebx) {                      // 0x41c163..0x41c165: test ebx, ebx; je 0x41c175
-                                zeroInit(ebx, 'C4681e0');   // decision X2: new memory is zero-filled
                                 // 0x41c167..0x41c173: push 0x478d5f ("Final.avi"); mov ecx, ebx; call 0x4681e0; mov ebx, eax
                                 ebx = ebx.initVideoPlayer(0x478d5f);
                             }
@@ -2084,9 +2063,8 @@ export class CApp {
                     this.initDirectSound();                        // 0x41b76e..0x41b770: mov ecx, esi; call 0x41a4f0
                     ebx = (ebx + 1) | 0;                    // 0x41b775: inc ebx (ebx = 1 from here on)
                     this.clearScreen(ebx, 0, 0);             // 0x41b776..0x41b77d: push 0; push 0; push ebx; mov ecx, esi; call 0x419c00
-                    let var_118: any = crtOperatorNew(0x40);         // 0x41b782..0x41b78e: push 0x40; call 0x46a378; mov [ebp-0x118], eax
+                    let var_118: any = new C408ea0();         // 0x41b782..0x41b78e: push 0x40; call 0x46a378; mov [ebp-0x118], eax
                     if (var_118) {                          // 0x41b78c..0x41b794: test eax, eax; je 0x41b7a3
-                        zeroInit(var_118, 'C408ea0');       // decision X2: new memory is zero-filled
                         var_118 = var_118.initMainMenu();      // 0x41b796..0x41b79d: mov ecx, eax; call 0x408ea0; mov [ebp-0x118], eax
                     }
                     this.mainMenu = var_118;               // 0x41b7a3..0x41b7a9: mov ecx, [ebp-0x118]; mov [esi+0x24], ecx
@@ -2297,17 +2275,15 @@ export class CApp {
             this.clearScreen(1, eax, eax);                   // 0x41c27a..0x41c280: push eax; push eax; push 1; mov ecx, ebx; call 0x419c00
             let esi: any;
             if (this.shouldUseServerComm() !== 0) {                    // 0x41c285..0x41c28e: mov ecx, ebx; call 0x41c916; test eax, eax; je 0x41c2b4
-                esi = crtOperatorNew(0x208);                    // 0x41c290..0x41c29d: push 0x208; call 0x46a378; add esp, 4; mov esi, eax
+                esi = new CCUDPGameServerComm();                    // 0x41c290..0x41c29d: push 0x208; call 0x46a378; add esp, 4; mov esi, eax
                 if (esi) {                                  // 0x41c29f..0x41c2a1: test esi, esi; je 0x41c2ac
-                    zeroInit(esi, 'CCUDPGameServerComm');   // decision X2: new memory is zero-filled (ctor sub_4651e4)
                     esi = esi.initCUDPGameServerComm();                  // 0x41c2a3..0x41c2aa: mov ecx, esi; call 0x4651e4; mov esi, eax
                 }
                 this.gameComm = esi;                       // 0x41c2ac: mov [ebx+0xe0], esi
                 // 0x41c2b2: jmp 0x41c2d6
             } else {
-                esi = crtOperatorNew(0x2c8);                    // 0x41c2b4..0x41c2c1: push 0x2c8; call 0x46a378; add esp, 4; mov esi, eax
+                esi = new CCUDPGameCommunication();                    // 0x41c2b4..0x41c2c1: push 0x2c8; call 0x46a378; add esp, 4; mov esi, eax
                 if (esi) {                                  // 0x41c2c3..0x41c2c5: test esi, esi; je 0x41c2d0
-                    zeroInit(esi, 'CCUDPGameCommunication'); // decision X2: new memory is zero-filled (ctor sub_458200)
                     esi = esi.initCUDPGameCommunication();                  // 0x41c2c7..0x41c2ce: mov ecx, esi; call 0x458200; mov esi, eax
                 }
                 this.gameComm = esi;                       // 0x41c2d0: mov [ebx+0xe0], esi
@@ -2365,9 +2341,8 @@ export class CApp {
                 crtOperatorDelete(this.startNetScreen);                 // 0x41c3fe..0x41c408: mov ecx, [ebp-0x14]; push [ecx]; call 0x46af0c; add esp, 4
             }
             this.startNetScreen = 0;                             // 0x41c40b..0x41c410: xor ecx, ecx; mov edx, [ebp-0x14]; mov [edx], ecx
-            esi = crtOperatorNew(0x510);                        // 0x41c412..0x41c41f: push 0x510; call 0x46a378; add esp, 4; mov esi, eax
+            esi = new CNewGameScreen();                        // 0x41c412..0x41c41f: push 0x510; call 0x46a378; add esp, 4; mov esi, eax
             if (esi) {                                      // 0x41c421..0x41c423: test esi, esi; je 0x41c42e
-                zeroInit(esi, 'CNewGameScreen');            // decision X2: new memory is zero-filled (ctor sub_424360)
                 esi = esi.initNewGameScreen();                      // 0x41c425..0x41c42c: mov ecx, esi; call 0x424360; mov esi, eax
             }
             this.newGameScreen = esi;                           // 0x41c42e: mov [ebx+0x30], esi
@@ -2416,9 +2391,8 @@ export class CApp {
         // 0x41c49f..0x41c4ad: push esi; lea ecx, [ebx+0x10834]; call 0x464280; test eax, eax; jne 0x41c64c
         if (this.messageHistory.isDuplicateMessage(esi) !== 0) {
             // 0x41c64c: CInfoWindow with strings (9, 9..0xd)
-            let w: any = crtOperatorNew(0x6c4);                      // 0x41c64c..0x41c659: push 0x6c4; call 0x46a378; add esp, 4; mov esi, eax
+            let w: any = new CInfoWindow();                      // 0x41c64c..0x41c659: push 0x6c4; call 0x46a378; add esp, 4; mov esi, eax
             if (w) {                                        // 0x41c65b..0x41c65d: test esi, esi; je 0x41c679
-                zeroInit(w, 'CInfoWindow');                 // decision X2: new memory is zero-filled (ctor sub_447a41)
                 // 0x41c65f..0x41c66a: push 1; push 9; push 9; mov ecx, 0x4a0cc0; call 0x467000 (pops 2 slots)
                 const str = G.data_4a0cc0.getString(9, 9);
                 // 0x41c66f..0x41c677: push eax; mov ecx, esi; call 0x447a41 (2nd slot = the leftover push 1 @0x41c65f); mov esi, eax
@@ -2440,9 +2414,8 @@ export class CApp {
         }
         // Shared block 0x41c711 (version mismatch): CInfoWindow with strings (9, 0xe..0x14)
         const loc_41c711 = () => {
-            let w: any = crtOperatorNew(0x6c4);                      // 0x41c711..0x41c71e: push 0x6c4; call 0x46a378; add esp, 4; mov esi, eax
+            let w: any = new CInfoWindow();                      // 0x41c711..0x41c71e: push 0x6c4; call 0x46a378; add esp, 4; mov esi, eax
             if (w) {                                        // 0x41c720..0x41c722: test esi, esi; je 0x41c73e
-                zeroInit(w, 'CInfoWindow');                 // decision X2: new memory is zero-filled (ctor sub_447a41)
                 // 0x41c724..0x41c72f: push 1; push 0xe; push 9; mov ecx, 0x4a0cc0; call 0x467000 (pops 2 slots)
                 const str = G.data_4a0cc0.getString(9, 0xe);
                 // 0x41c734..0x41c73c: push eax; mov ecx, esi; call 0x447a41 (2nd slot = the leftover push 1 @0x41c724); mov esi, eax
@@ -2485,9 +2458,8 @@ export class CApp {
             this.joinViaServer = 1;                             // 0x41c505: mov dword [ebx+0xd8], 1
         }
         // 0x41c50f: join request packet
-        edi = crtOperatorNew(0x11c);                            // 0x41c50f..0x41c51c: push 0x11c; call 0x46a378; add esp, 4; mov edi, eax
+        edi = new CBuffer256();                            // 0x41c50f..0x41c51c: push 0x11c; call 0x46a378; add esp, 4; mov edi, eax
         if (edi) {                                          // 0x41c51e..0x41c520: test edi, edi; je 0x41c52b
-            zeroInit(edi, 'CBuffer256');                    // decision X2: new memory is zero-filled (ctor sub_43e618)
             edi = edi.initBuffer256();                          // 0x41c522..0x41c529: mov ecx, edi; call 0x43e618; mov edi, eax
         }
         if (!edi) {                                         // 0x41c52b..0x41c52d: test edi, edi; jne 0x41c53d
@@ -2509,9 +2481,8 @@ export class CApp {
             crtOperatorDelete(this.startNetScreen);                     // 0x41c594..0x41c59e: mov ecx, [ebp-4]; push [ecx]; call 0x46af0c; add esp, 4
         }
         this.startNetScreen = 0;                                 // 0x41c5a1..0x41c5a4: mov ecx, [ebp-4]; mov dword [ecx], 0
-        let var_24: any = crtOperatorNew(0x29c);                     // 0x41c5aa..0x41c5b9: push 0x29c; call 0x46a378; add esp, 4; test eax, eax; mov [ebp-0x24], eax
+        let var_24: any = new CJoinGameScreen();                     // 0x41c5aa..0x41c5b9: push 0x29c; call 0x46a378; add esp, 4; test eax, eax; mov [ebp-0x24], eax
         if (var_24) {                                       // 0x41c5bc: je 0x41c5c8
-            zeroInit(var_24, 'CJoinGameScreen');            // decision X2: new memory is zero-filled (ctor sub_417860)
             var_24 = var_24.initJoinGameScreen();                    // 0x41c5be..0x41c5c5: mov ecx, eax; call 0x417860; mov [ebp-0x24], eax
         }
         this.joinGameScreen = var_24;                            // 0x41c5c8..0x41c5cb: mov ecx, [ebp-0x24]; mov [ebx+0x34], ecx
@@ -2540,9 +2511,8 @@ export class CApp {
         this.clearScreen(1, 0, 0);                           // 0x41c871..0x41c879: push 0; push 0; push 1; mov ecx, ebx; call 0x419c00
         // 0x41c87e..0x41c889: push ebx; push 0x419310 (code pointer, cdecl callback); mov ecx, [ebp-4]; mov ecx, [ecx]; call 0x43af34
         this.world.setNotifyCallback(0x419310, this);
-        let esi: any = crtOperatorNew(0xaf4);                        // 0x41c88e..0x41c89b: push 0xaf4; call 0x46a378; add esp, 4; mov esi, eax
+        let esi: any = new CGameScreen();                        // 0x41c88e..0x41c89b: push 0xaf4; call 0x46a378; add esp, 4; mov esi, eax
         if (esi) {                                          // 0x41c89d..0x41c89f: test esi, esi; je 0x41c8aa
-            zeroInit(esi, 'CGameScreen');                   // decision X2: new memory is zero-filled (ctor sub_4094b0)
             esi = esi.initGameScreen();                          // 0x41c8a1..0x41c8a8: mov ecx, esi; call 0x4094b0; mov esi, eax
         }
         this.gameScreen = esi;                               // 0x41c8aa: mov [ebx+0x4c], esi
@@ -2586,9 +2556,8 @@ export class CApp {
         }
         eax = this.teardownGameSession(0);                           // 0x41c96b..0x41c96f: push 0; mov ecx, ebx; call 0x419d00
         if (eax === 0) {                                    // 0x41c974..0x41c976: test eax, eax; jne 0x41c9a8
-            let esi: any = crtOperatorNew(0x2dc);                    // 0x41c978..0x41c985: push 0x2dc; call 0x46a378; add esp, 4; mov esi, eax
+            let esi: any = new CStartNetScreen();                    // 0x41c978..0x41c985: push 0x2dc; call 0x46a378; add esp, 4; mov esi, eax
             if (esi) {                                      // 0x41c987..0x41c989: test esi, esi; je 0x41c994
-                zeroInit(esi, 'CStartNetScreen');           // decision X2: new memory is zero-filled (ctor sub_433db0)
                 esi = esi.initStartNetScreen();                      // 0x41c98b..0x41c992: mov ecx, esi; call 0x433db0; mov esi, eax
             }
             this.startNetScreen = esi;                           // 0x41c994: mov [ebx+0x38], esi
@@ -2659,17 +2628,15 @@ export class CApp {
                 strcpy(var_c, var_110);
             }
             if (this.shouldUseServerComm() !== 0) {                    // 0x41ca3e..0x41ca47: mov ecx, ebx; call 0x41c916; test eax, eax; je 0x41ca6d
-                esi = crtOperatorNew(0x208);                    // 0x41ca49..0x41ca56: push 0x208; call 0x46a378; add esp, 4; mov esi, eax
+                esi = new CCUDPGameServerComm();                    // 0x41ca49..0x41ca56: push 0x208; call 0x46a378; add esp, 4; mov esi, eax
                 if (esi) {                                  // 0x41ca58..0x41ca5a: test esi, esi; je 0x41ca65
-                    zeroInit(esi, 'CCUDPGameServerComm');   // decision X2: new memory is zero-filled (ctor sub_4651e4)
                     esi = esi.initCUDPGameServerComm();                  // 0x41ca5c..0x41ca63: mov ecx, esi; call 0x4651e4; mov esi, eax
                 }
                 this.gameComm = esi;                       // 0x41ca65: mov [ebx+0xe0], esi
                 // 0x41ca6b: jmp 0x41ca8f
             } else {
-                esi = crtOperatorNew(0x2c8);                    // 0x41ca6d..0x41ca7a: push 0x2c8; call 0x46a378; add esp, 4; mov esi, eax
+                esi = new CCUDPGameCommunication();                    // 0x41ca6d..0x41ca7a: push 0x2c8; call 0x46a378; add esp, 4; mov esi, eax
                 if (esi) {                                  // 0x41ca7c..0x41ca7e: test esi, esi; je 0x41ca89
-                    zeroInit(esi, 'CCUDPGameCommunication'); // decision X2: new memory is zero-filled (ctor sub_458200)
                     esi = esi.initCUDPGameCommunication();                  // 0x41ca80..0x41ca87: mov ecx, esi; call 0x458200; mov esi, eax
                 }
                 this.gameComm = esi;                       // 0x41ca89: mov [ebx+0xe0], esi
@@ -2781,9 +2748,8 @@ export class CApp {
         const var_128 = new Int8Array(0x104);               // stack char [ebp-0x128..ebp-0x25] (uninitialised; written by sprintf before any read)
         let esi: any;
         if (this.listCommunication === 0) {                         // 0x41cd43..0x41cd47: cmp dword [ebx+0x64], 0; jne 0x41cd84
-            esi = crtOperatorNew(0x194);                        // 0x41cd49..0x41cd56: push 0x194; call 0x46a378; add esp, 4; mov esi, eax
+            esi = new CCListCommunication();                        // 0x41cd49..0x41cd56: push 0x194; call 0x46a378; add esp, 4; mov esi, eax
             if (esi) {                                      // 0x41cd58..0x41cd5a: test esi, esi; je 0x41cd6a
-                zeroInit(esi, 'CCListCommunication');       // decision X2: new memory is zero-filled (ctor sub_440001)
                 esi = esi.initListCommunication(0x31de);              // 0x41cd5c..0x41cd68: push 0x31de; mov ecx, esi; call 0x440001; mov esi, eax
             }
             this.listCommunication = esi;                           // 0x41cd6a: mov [ebx+0x64], esi
@@ -2801,9 +2767,8 @@ export class CApp {
         }
         if (this.isHost !== 0) {                       // 0x41cda0..0x41cda7: cmp dword [ebx+0xd87c], 0; je 0x41cedb
             this.clearScreen(1, 0, 0);                       // 0x41cdad..0x41cdb5: push 0; push 0; push 1; mov ecx, ebx; call 0x419c00
-            esi = crtOperatorNew(0x2c8);                        // 0x41cdba..0x41cdc7: push 0x2c8; call 0x46a378; add esp, 4; mov esi, eax
+            esi = new CCUDPGameCommunication();                        // 0x41cdba..0x41cdc7: push 0x2c8; call 0x46a378; add esp, 4; mov esi, eax
             if (esi) {                                      // 0x41cdc9..0x41cdcb: test esi, esi; je 0x41cdd6
-                zeroInit(esi, 'CCUDPGameCommunication');    // decision X2: new memory is zero-filled (ctor sub_458200)
                 esi = esi.initCUDPGameCommunication();                      // 0x41cdcd..0x41cdd4: mov ecx, esi; call 0x458200; mov esi, eax
             }
             // 0x41cdd6..0x41cde3: lea ecx, [ebx+0xe0]; mov [ecx], esi; test esi, esi; mov [ebp-0x24], ecx; mov [ebp-0x20], esi
@@ -2843,9 +2808,8 @@ export class CApp {
                 this.clearScreen(1, str, 1);
                 return 0;                                   // 0x41d06e..0x41d075: xor eax, eax; ret 4
             }
-            esi = crtOperatorNew(0x510);                        // 0x41ce91..0x41ce9e: push 0x510; call 0x46a378; add esp, 4; mov esi, eax
+            esi = new CNewGameScreen();                        // 0x41ce91..0x41ce9e: push 0x510; call 0x46a378; add esp, 4; mov esi, eax
             if (esi) {                                      // 0x41cea0..0x41cea2: test esi, esi; je 0x41cead
-                zeroInit(esi, 'CNewGameScreen');            // decision X2: new memory is zero-filled (ctor sub_424360)
                 esi = esi.initNewGameScreen();                      // 0x41cea4..0x41ceab: mov ecx, esi; call 0x424360; mov esi, eax
             }
             this.newGameScreen = esi;                           // 0x41cead: mov [ebx+0x30], esi
@@ -2863,9 +2827,8 @@ export class CApp {
 
         // 0x41cedb: join path
         this.clearScreen(1, 0, 0);                           // 0x41cedb..0x41cee3: push 0; push 0; push 1; mov ecx, ebx; call 0x419c00
-        esi = crtOperatorNew(0x29c);                            // 0x41cee8..0x41cef5: push 0x29c; call 0x46a378; add esp, 4; mov esi, eax
+        esi = new CJoinGameScreen();                            // 0x41cee8..0x41cef5: push 0x29c; call 0x46a378; add esp, 4; mov esi, eax
         if (esi) {                                          // 0x41cef7..0x41cef9: test esi, esi; je 0x41cf04
-            zeroInit(esi, 'CJoinGameScreen');               // decision X2: new memory is zero-filled (ctor sub_417860)
             esi = esi.initJoinGameScreen();                          // 0x41cefb..0x41cf02: mov ecx, esi; call 0x417860; mov esi, eax
         }
         this.joinGameScreen = esi;                               // 0x41cf04: mov [ebx+0x34], esi
@@ -2879,9 +2842,8 @@ export class CApp {
         // 0x41cf20..0x41cf2d: push [ebp+8]; ...; call 0x469210 strcpy (2 cdecl slots, popped by `add esp, 8` @0x41cf4e)
         // UNVERIFIED: original can overflow +0x80 (char[0x50]) here — strcpy has no capacity check (X8).
         strcpy(var_10, hostAddress);
-        esi = crtOperatorNew(0x2c8);                            // 0x41cf32..0x41cf3f: push 0x2c8; call 0x46a378; add esp, 4; mov esi, eax
+        esi = new CCUDPGameCommunication();                            // 0x41cf32..0x41cf3f: push 0x2c8; call 0x46a378; add esp, 4; mov esi, eax
         if (esi) {                                          // 0x41cf41..0x41cf43: test esi, esi; je 0x41cf4e
-            zeroInit(esi, 'CCUDPGameCommunication');        // decision X2: new memory is zero-filled (ctor sub_458200)
             esi = esi.initCUDPGameCommunication();                          // 0x41cf45..0x41cf4c: mov ecx, esi; call 0x458200; mov esi, eax
         }
         // 0x41cf4e..0x41cf5e: add esp, 8; lea ecx, [ebx+0xe0]; mov [ecx], esi; test esi, esi; mov [ebp-0xc], ecx; mov [ebp-8], esi
@@ -2920,9 +2882,8 @@ export class CApp {
         this.isJoinPending = 0;                                 // 0x41d09b..0x41d09d: xor ecx, ecx; mov [ebx+0xd4], ecx
         this.joinViaServer = 0;                                 // 0x41d0a3: mov [ebx+0xd8], ecx
         this.joinRetryCount = 0;                                 // 0x41d0a9: mov [ebx+0xdc], ecx
-        esi = crtOperatorNew(0x6c4);                            // 0x41d0af..0x41d0bc: push 0x6c4; call 0x46a378; add esp, 4; mov esi, eax
+        esi = new CInfoWindow();                            // 0x41d0af..0x41d0bc: push 0x6c4; call 0x46a378; add esp, 4; mov esi, eax
         if (esi) {                                          // 0x41d0be..0x41d0c0: test esi, esi; je 0x41d0dc
-            zeroInit(esi, 'CInfoWindow');                   // decision X2: new memory is zero-filled (ctor sub_447a41)
             // 0x41d0c2..0x41d0cd: push 1; push 0x22; push 9; mov ecx, 0x4a0cc0; call 0x467000 (pops 2 slots)
             const str = G.data_4a0cc0.getString(9, 0x22);
             // 0x41d0d2..0x41d0da: push eax; mov ecx, esi; call 0x447a41 (2nd slot = the leftover push 1 @0x41d0c2); mov esi, eax
@@ -2959,9 +2920,8 @@ export class CApp {
         }
         let toClose: any = false;                                     // target 0x41d236
         if (this.listCommunication === 0) {                              // 0x41d193..0x41d197: cmp dword [ebx+0x64], 0; jne 0x41d1cc
-            let esi: any = crtOperatorNew(0x194);                         // 0x41d199..0x41d1a6: push 0x194; call 0x46a378 (operator new)
+            let esi: any = new CCListCommunication();                         // 0x41d199..0x41d1a6: push 0x194; call 0x46a378 (operator new)
             if (esi) {                                           // 0x41d1a8..0x41d1aa: test esi, esi; je 0x41d1ba
-                zeroInit(esi, 'CCListCommunication');            // decision X2: new memory is zero-filled
                 esi = esi.initListCommunication(0x31de);                   // 0x41d1ac..0x41d1b8: push 0x31de; mov ecx, esi; call 0x440001; mov esi, eax
             }
             this.listCommunication = esi;                                // 0x41d1ba: mov [ebx+0x64], esi
@@ -2973,9 +2933,8 @@ export class CApp {
         }
         if (!toClose) {
             // 0x41d1cc
-            let esi: any = crtOperatorNew(0x2dc);                         // 0x41d1cc..0x41d1d9: push 0x2dc; call 0x46a378 (operator new)
+            let esi: any = new CStartNetScreen();                         // 0x41d1cc..0x41d1d9: push 0x2dc; call 0x46a378 (operator new)
             if (esi) {                                           // 0x41d1db..0x41d1dd: test esi, esi; je 0x41d1e8
-                zeroInit(esi, 'CStartNetScreen');                // decision X2: new memory is zero-filled
                 esi = esi.initStartNetScreen();                           // 0x41d1df..0x41d1e6: mov ecx, esi; call 0x433db0; mov esi, eax
             }
             this.startNetScreen = esi;                                // 0x41d1e8: mov [ebx+0x38], esi
@@ -3097,9 +3056,8 @@ export class CApp {
             }
             this.gameEndMessage[0] = 0x20;                      // 0x41d446: mov byte [ecx+0xd88c], 0x20
             this.gameEndMessage[1] = 0;                         // 0x41d44d: mov byte [ecx+0xd88d], 0
-            let ebx: any = crtOperatorNew(0x6c4);                         // 0x41d454..0x41d461: push 0x6c4; call 0x46a378 (operator new); mov ebx, eax
+            let ebx: any = new CInfoWindow();                         // 0x41d454..0x41d461: push 0x6c4; call 0x46a378 (operator new); mov ebx, eax
             if (ebx) {                                           // 0x41d463..0x41d465: test ebx, ebx; je 0x41d481
-                zeroInit(ebx, 'CInfoWindow');                    // decision X2: new memory is zero-filled
                 // 0x41d467..0x41d472: push 1; push 0x25; push 9; mov ecx, 0x4a0cc0; call 0x467000 (ret 8: pops 9, 0x25)
                 const str = G.data_4a0cc0.getString(9, 0x25);
                 // 0x41d477..0x41d47a: push eax; mov ecx, ebx; call 0x447a41 — stack sharing (§7a): the `push 1` @0x41d467
@@ -3194,9 +3152,8 @@ export class CApp {
         if (this.teardownGameSession(0) !== 0) {                          // 0x41d606..0x41d611: push 0; mov ecx, ebx; call 0x419d00; test eax, eax; je 0x41d622
             PostMessageA(hwnd, 0x10, 0, 0);                        // 0x41d613..0x41d61c: push 0; push 0; push 0x10; push [ebp+8]; call [0x401fb8]
         }
-        let esi: any = crtOperatorNew(0x2dc);                             // 0x41d622..0x41d62f: push 0x2dc; call 0x46a378 (operator new); mov esi, eax
+        let esi: any = new CStartNetScreen();                             // 0x41d622..0x41d62f: push 0x2dc; call 0x46a378 (operator new); mov esi, eax
         if (esi) {                                               // 0x41d631..0x41d633: test esi, esi; je 0x41d63e
-            zeroInit(esi, 'CStartNetScreen');                    // decision X2: new memory is zero-filled
             esi = esi.initStartNetScreen();                               // 0x41d635..0x41d63c: mov ecx, esi; call 0x433db0; mov esi, eax
         }
         this.startNetScreen = esi;                                    // 0x41d63e: mov [ebx+0x38], esi
@@ -3376,9 +3333,8 @@ export class CApp {
             // (9, 0x42); the push 0 @0x41e3d1 stays as s2 of sub_419c00 (pushes 0x41e3d1, 0x41e3e1, 0x41e3e2).
             const str = G.data_4a0cc0.getString(9, 0x42);
             this.clearScreen(1, str, 0);                     // 0x41e3e1..0x41e3e6: push eax; push 1; mov ecx, esi; call 0x419c00
-            ebx = crtOperatorNew(0x50c);                        // 0x41e3eb..0x41e3f8: push 0x50c; call 0x46a378; mov ebx, eax
+            ebx = new CWorld();                        // 0x41e3eb..0x41e3f8: push 0x50c; call 0x46a378; mov ebx, eax
             if (ebx) {                                      // 0x41e3fa..0x41e3fc: test ebx, ebx; je 0x41e40f
-                zeroInit(ebx, 'CWorld');                    // decision X2: new memory is zero-filled
                 // 0x41e3fe..0x41e40d: push 0; push [esi+0xe0]; mov ecx, ebx; call 0x43a365; mov ebx, eax
                 ebx = ebx.initWorldB(this.gameComm, 0);
             }
@@ -3422,9 +3378,8 @@ export class CApp {
         // 0x41e198..0x41e1ae: mov ecx, -1; cmp eax, ecx; je 0x41e1e7; cmp edi, ecx; je 0x41e1e7;
         // mov ecx, esi; call 0x41ef30; test eax, eax; je 0x41e1e7
         if ((var_34 | 0) !== -1 && (edi | 0) !== -1 && this.hasServerReply() !== 0) {
-            ebx = crtOperatorNew(0x11c);                        // 0x41e1b0..0x41e1bd: push 0x11c; call 0x46a378; add esp, 4; mov ebx, eax
+            ebx = new CBuffer256();                        // 0x41e1b0..0x41e1bd: push 0x11c; call 0x46a378; add esp, 4; mov ebx, eax
             if (ebx) {                                      // 0x41e1bf..0x41e1c1: test ebx, ebx; je 0x41e1cc
-                zeroInit(ebx, 'CBuffer256');                // decision X2: new memory is zero-filled
                 ebx = ebx.initBuffer256();                      // 0x41e1c3..0x41e1ca: mov ecx, ebx; call 0x43e618; mov ebx, eax
             }
             if (!ebx) {                                     // 0x41e1cc..0x41e1ce: test ebx, ebx; je 0x41e207
@@ -3433,9 +3388,8 @@ export class CApp {
             ebx.buildMsg7b(edi, var_34);                   // 0x41e1d0..0x41e1d6: push [ebp-0x34]; push edi; mov ecx, ebx; call 0x43f328
             this.packetQueue.enqueuePacket(ebx);             // 0x41e1db..0x41e1e2: push ebx; lea ecx, [esi+0x107d8]; call 0x4611f3
         }
-        edi = crtOperatorNew(0x11c);                            // 0x41e1e7..0x41e1f4: push 0x11c; call 0x46a378; add esp, 4; mov edi, eax
+        edi = new CBuffer256();                            // 0x41e1e7..0x41e1f4: push 0x11c; call 0x46a378; add esp, 4; mov edi, eax
         if (edi) {                                          // 0x41e1f6..0x41e1f8: test edi, edi; je 0x41e203
-            zeroInit(edi, 'CBuffer256');                    // decision X2: new memory is zero-filled
             edi = edi.initBuffer256();                          // 0x41e1fa..0x41e201: mov ecx, edi; call 0x43e618; mov edi, eax
         }
         if (!edi) {                                         // 0x41e203..0x41e205: test edi, edi; jne 0x41e213
@@ -3452,9 +3406,8 @@ export class CApp {
         // (9, 0x41); the push 1 @0x41e238 stays as s2 of sub_419c00 (pushes 0x41e238, 0x41e248, 0x41e249).
         const str = G.data_4a0cc0.getString(9, 0x41);
         this.clearScreen(1, str, 1);                         // 0x41e248..0x41e24d: push eax; push 1; mov ecx, esi; call 0x419c00
-        ebx = crtOperatorNew(0x10c);                            // 0x41e252..0x41e25f: push 0x10c; call 0x46a378; add esp, 4; mov ebx, eax
+        ebx = new CPacket();                            // 0x41e252..0x41e25f: push 0x10c; call 0x46a378; add esp, 4; mov ebx, eax
         if (ebx) {                                          // 0x41e261..0x41e263: test ebx, ebx; je 0x41e26e
-            zeroInit(ebx, 'CPacket');                       // decision X2: new memory is zero-filled
             ebx = ebx.initPacket();                          // 0x41e265..0x41e26c: mov ecx, ebx; call 0x442b70; mov ebx, eax
         }
         if (!ebx) {                                         // 0x41e26e..0x41e270: test ebx, ebx; je 0x41e556
@@ -3468,9 +3421,8 @@ export class CApp {
             }
             return 6;                                       // 0x41e4b3: mov eax, 6
         }
-        ebx = crtOperatorNew(0x50c);                            // 0x41e291..0x41e29e: push 0x50c; call 0x46a378; add esp, 4; mov ebx, eax
+        ebx = new CWorld();                            // 0x41e291..0x41e29e: push 0x50c; call 0x46a378; add esp, 4; mov ebx, eax
         if (ebx) {                                          // 0x41e2a0..0x41e2a2: test ebx, ebx; je 0x41e2b3
-            zeroInit(ebx, 'CWorld');                        // decision X2: new memory is zero-filled
             ebx = ebx.initWorld(this.gameComm);          // 0x41e2a4..0x41e2b1: push [esi+0xe0]; mov ecx, ebx; call 0x43a100; mov ebx, eax
         }
         this.world = ebx;                             // 0x41e2b3: mov [esi+0xd878], ebx
@@ -3481,9 +3433,8 @@ export class CApp {
         ebx.setNotifyCallback(0x4192f5, this);                     // 0x41e2c1..0x41e2c9: push esi; push 0x4192f5 (code pointer); mov ecx, ebx; call 0x43af34
         // 0x41e2ce..0x41e2da: mov eax, [ebp-0x20]; mov ecx, [eax]; call 0x41f100; test eax, eax; je 0x41e30f
         if (this.newGameScreen.isTickBoxChecked() !== 0) {
-            ebx = crtOperatorNew(0x7878);                       // 0x41e2dc..0x41e2e9: push 0x7878; call 0x46a378; add esp, 4; mov ebx, eax
+            ebx = new CControl_Id01();                       // 0x41e2dc..0x41e2e9: push 0x7878; call 0x46a378; add esp, 4; mov ebx, eax
             if (ebx) {                                      // 0x41e2eb..0x41e2ed: test ebx, ebx; je 0x41e30b
-                zeroInit(ebx, 'CControl_Id01');             // decision X2: new memory is zero-filled
                 // 0x41e2ef..0x41e2f6: push 1; mov ecx, [ebp-0x20]; mov ecx, [ecx]; call 0x41f120
                 const r120 = this.newGameScreen.getStartingMoney();
                 // 0x41e2fb..0x41e309: push eax; push [esi+0xd878]; mov ecx, ebx; call 0x403d46; mov ebx, eax
@@ -3491,9 +3442,8 @@ export class CApp {
             }
             edi = ebx;                                      // 0x41e30b: mov edi, ebx; jmp 0x41e33e
         } else {
-            ebx = crtOperatorNew(0x7878);                       // 0x41e30f..0x41e31c: push 0x7878; call 0x46a378; add esp, 4; mov ebx, eax
+            ebx = new CControl_Id01();                       // 0x41e30f..0x41e31c: push 0x7878; call 0x46a378; add esp, 4; mov ebx, eax
             if (ebx) {                                      // 0x41e31e..0x41e320: test ebx, ebx; je 0x41e33c
-                zeroInit(ebx, 'CControl_Id01');             // decision X2: new memory is zero-filled
                 const r120 = this.newGameScreen.getStartingMoney();    // 0x41e322..0x41e327: push 0; mov ecx, [esi+0x30]; call 0x41f120
                 // 0x41e32c..0x41e33a: push eax; push [esi+0xd878]; mov ecx, ebx; call 0x403d46; mov ebx, eax
                 ebx = ebx.initControlId01(this.world, r120, 0);
@@ -3517,9 +3467,8 @@ export class CApp {
         if (ebx) {                                          // 0x41e395..0x41e397: test ebx, ebx; jne 0x41e4f5
             // 0x41e4f5..0x41e501: [ebp-0x2c] = &esi[0xd878]; [ebp-0x28] = [ebp-0x18] (= &esi[0x10824])
             do {
-                edi = crtOperatorNew(0x78);                     // 0x41e504..0x41e50e: push 0x78; call 0x46a378; add esp, 4; mov edi, eax
+                edi = new CControl_Id02();                     // 0x41e504..0x41e50e: push 0x78; call 0x46a378; add esp, 4; mov edi, eax
                 if (edi) {                                  // 0x41e510..0x41e512: test edi, edi; je 0x41e52f
-                    zeroInit(edi, 'CControl_Id02');         // decision X2: new memory is zero-filled
                     const r0a0 = getPlayerEntryName(ebx);           // 0x41e514..0x41e516: mov ecx, ebx; call 0x4190a0
                     // 0x41e51b..0x41e520: push eax; push 0; mov ecx, ebx; call 0x419080
                     const r080 = ebx.getPlayerId();
@@ -3567,9 +3516,8 @@ export class CApp {
             // (9, 0x43); the push 0 @0x41e619 stays as s2 of sub_419c00 (pushes 0x41e619, 0x41e629, 0x41e62a).
             const str = G.data_4a0cc0.getString(9, 0x43);
             this.clearScreen(1, str, 0);                     // 0x41e629..0x41e62e: push eax; push 1; mov ecx, ebx; call 0x419c00
-            esi = crtOperatorNew(0x50c);                        // 0x41e633..0x41e640: push 0x50c; call 0x46a378; add esp, 4; mov esi, eax
+            esi = new CWorld();                        // 0x41e633..0x41e640: push 0x50c; call 0x46a378; add esp, 4; mov esi, eax
             if (esi) {                                      // 0x41e642..0x41e644: test esi, esi; je 0x41e655
-                zeroInit(esi, 'CWorld');                    // decision X2: new memory is zero-filled
                 // 0x41e646..0x41e653: push 0; push 0; push 1; mov ecx, esi; call 0x43a5a7; mov esi, eax
                 esi = esi.initWorldC(1, 0, 0);
             }
@@ -3613,9 +3561,8 @@ export class CApp {
                 crtOperatorDelete(this.scenarioScreen);                 // 0x41e731..0x41e73b: mov ecx, [ebp-0x10]; push [ecx]; call 0x46af0c; add esp, 4
             }
             this.scenarioScreen = 0;                             // 0x41e73e..0x41e741: mov ecx, [ebp-0x10]; mov dword [ecx], 0
-            esi = crtOperatorNew(0x40);                         // 0x41e747..0x41e751: push 0x40; call 0x46a378; add esp, 4; mov esi, eax
+            esi = new C408ea0();                         // 0x41e747..0x41e751: push 0x40; call 0x46a378; add esp, 4; mov esi, eax
             if (esi) {                                      // 0x41e753..0x41e755: test esi, esi; je 0x41e760
-                zeroInit(esi, 'C408ea0');                   // decision X2: new memory is zero-filled
                 esi = esi.initMainMenu();                      // 0x41e757..0x41e75e: mov ecx, esi; call 0x408ea0; mov esi, eax
             }
             this.mainMenu = esi;                           // 0x41e760: mov [ebx+0x24], esi
@@ -3660,9 +3607,8 @@ export class CApp {
             crtOperatorDelete(this.preferencesScreen);                     // 0x41e824..0x41e82e: mov ecx, [ebp-8]; push [ecx]; call 0x46af0c; add esp, 4
         }
         this.preferencesScreen = 0;                                 // 0x41e831..0x41e834: mov ecx, [ebp-8]; mov dword [ecx], 0
-        let esi: any = crtOperatorNew(0x40);                         // 0x41e83a..0x41e844: push 0x40; call 0x46a378; add esp, 4; mov esi, eax
+        let esi: any = new C408ea0();                         // 0x41e83a..0x41e844: push 0x40; call 0x46a378; add esp, 4; mov esi, eax
         if (esi) {                                          // 0x41e846..0x41e848: test esi, esi; je 0x41e853
-            zeroInit(esi, 'C408ea0');                       // decision X2: new memory is zero-filled
             esi = esi.initMainMenu();                          // 0x41e84a..0x41e851: mov ecx, esi; call 0x408ea0; mov esi, eax
         }
         this.mainMenu = esi;                               // 0x41e853: mov [ebx+0x24], esi
@@ -3707,9 +3653,8 @@ export class CApp {
                 crtOperatorDelete(this.startNetScreen);                 // 0x41e90a..0x41e914: mov ecx, [ebp-4]; push [ecx]; call 0x46af0c; add esp, 4
             }
             this.startNetScreen = 0;                             // 0x41e917..0x41e91a: mov ecx, [ebp-4]; mov dword [ecx], 0
-            let esi: any = crtOperatorNew(0x40);                     // 0x41e920..0x41e92a: push 0x40; call 0x46a378; add esp, 4; mov esi, eax
+            let esi: any = new C408ea0();                     // 0x41e920..0x41e92a: push 0x40; call 0x46a378; add esp, 4; mov esi, eax
             if (esi) {                                      // 0x41e92c..0x41e92e: test esi, esi; je 0x41e939
-                zeroInit(esi, 'C408ea0');                   // decision X2: new memory is zero-filled
                 esi = esi.initMainMenu();                      // 0x41e930..0x41e937: mov ecx, esi; call 0x408ea0; mov esi, eax
             }
             this.mainMenu = esi;                           // 0x41e939: mov [ebx+0x24], esi
@@ -3889,9 +3834,8 @@ export class CApp {
                         // 0x419b08..0x419b14: push 0x10; push eax; mov ecx, [ebp-8]; call 0x41ee90; push eax; call memmove
                         // (cdecl; the 3 slots are popped at 0x419b35)
                         memmove(this.packetQueue.getServerAddress(), eax_3, 0x10);
-                        let esi: any = crtOperatorNew(0x11c);        // 0x419b19..0x419b26: push 0x11c; call operator new; add esp, 4; mov esi, eax
+                        let esi: any = new CBuffer256();        // 0x419b19..0x419b26: push 0x11c; call operator new; add esp, 4; mov esi, eax
                         if (esi) {                          // 0x419b28..0x419b2a: test esi, esi; je 0x419b35
-                            zeroInit(esi, 'CBuffer256');    // decision X2: new memory is zero-filled
                             esi = esi.initBuffer256();          // 0x419b2c..0x419b33: mov ecx, esi; call 0x43e618; mov esi, eax
                         }
                         if (esi) {                          // 0x419b38..0x419b3a: test esi, esi; je 0x419b85
@@ -3997,9 +3941,8 @@ export class CApp {
         // push eax; mov ecx, esi; call 0x447a41. Stack sharing (§7a): the `push 1` left by sub_467000 (ret 8) is the
         // second argument of sub_447a41.
         const newInfoWindow = (strId: any) => {
-            let esi: any = crtOperatorNew(0x6c4);                         // push 0x6c4; call 0x46a378 (operator new); mov esi, eax
+            let esi: any = new CInfoWindow();                         // push 0x6c4; call 0x46a378 (operator new); mov esi, eax
             if (esi) {                                           // test esi, esi; je
-                zeroInit(esi, 'CInfoWindow');                    // decision X2: new memory is zero-filled
                 const str = G.data_4a0cc0.getString(9, strId);
                 esi = esi.initInfoWindow(str, 1);                   // mov esi, eax
             }

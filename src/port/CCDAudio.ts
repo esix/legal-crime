@@ -10,6 +10,7 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
+import { initLayout } from "../runtime/layouts.js";
 import { byteN, irem32, rd32, wr32 } from "../runtime/mem.js";
 import { mciSendCommandA } from "../runtime/win32.js";
 import { setClass } from "./classes.ts";
@@ -19,6 +20,9 @@ import { clock } from "./crt.js";
 // vtable 0x48e7c8
 export class CCDAudio {
     [key: string]: any;   // fields are not declared yet
+    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
+    constructor() { initLayout(this, new.target); }
+
     // Port of sub_460990 — PseudoC-result/sub_460990.c; ghidra fcn.00460990.c (absent); disasm 0x460990
     // vtable slot +0x0 (Play the track at +0x18). thiscall (this, s0), ret 4; s0 is never read.
     // Returns 1 if MCI_PLAY succeeded, else 0 (and closes the device on failure).

@@ -9,14 +9,13 @@
 // and reloaded as `mov edx,[ebp-0x34]; mov eax,[ebp-0x38]` (returns [lo, hi]).
 // <imports>
 import { ro_f64 } from "../runtime/image.js";
-import { zeroInit } from "../runtime/layouts.js";
 import { lo16s } from "../runtime/mem.js";
 import { fromDouble, mul, toDouble } from "../runtime/x87.js";
-import { CObList_Block, CStaticObject, setClass, randomBelow } from "./classes.ts";
-import { crtLoadDouble, crtOperatorNew, crtUint32ToDouble, crtDoubleToUint32 } from "./crt.js";
+import { CCharacter, CCommand_483dc0, CObList_Block, CPtr, CRefItem_47cf20, CStaticObject, randomBelow, setClass } from "./classes.ts";
+import { crtDoubleToUint32, crtLoadDouble, crtUint32ToDouble } from "./crt.js";
 import { getMinutesPerWeek } from "./free_402000.js";
 import { addGameTime } from "./free_402d20.js";
-import { isUnsignedLess, getMinutesPerDay } from "./free_41bf1c.js";
+import { getMinutesPerDay, isUnsignedLess } from "./free_41bf1c.js";
 // </imports>
 
 const qwordView = new DataView(new ArrayBuffer(8));
@@ -30,11 +29,11 @@ export class CBlockBase extends CStaticObject {
     // Port of sub_41fba0 — PseudoC-result/sub_41fba0.c; ghidra fcn.0041fba0.c (absent); disasm 0x41fba0
     // vtable slot +0x24 (0x47caa8 / 0x47cf28). __thiscall (ecx = this), plain `ret` (0x41fc14), no stack slots.
     onAddedToWorld(): any {
-      const var_18 = zeroInit({}, 'CPtr');    // [ebp-0x18] stack CPtr (decision X2 / X3)
-      const var_14 = zeroInit({}, 'CPtr');    // [ebp-0x14] stack CPtr
-      const var_10 = zeroInit({}, 'CPtr');    // [ebp-0x10] stack CPtr
-      const var_c = zeroInit({}, 'CPtr');     // [ebp-0xc] stack CPtr
-      const var_8 = zeroInit({}, 'CPtr');     // [ebp-0x8] stack CPtr
+      const var_18 = new CPtr();    // [ebp-0x18] stack CPtr (decision X2 / X3)
+      const var_14 = new CPtr();    // [ebp-0x14] stack CPtr
+      const var_10 = new CPtr();    // [ebp-0x10] stack CPtr
+      const var_c = new CPtr();     // [ebp-0xc] stack CPtr
+      const var_8 = new CPtr();     // [ebp-0x8] stack CPtr
       const eax_1 = getMinutesPerWeek();             // 0x41fba9: call sub_402cd0
       // 0x41fbae..0x41fbb7: push eax; lea eax,[ebx+8]; ecx = [eax] (world, not read per _abi.json); [ebp-4] = &this+8;
       // call sub_43b187 (ret 4, consumes the pushed eax)
@@ -60,9 +59,9 @@ export class CBlockBase extends CStaticObject {
     // vtable slot +0x178. __thiscall (ecx = this), 1 stack slot (ret 4 @0x41fd6c): s0 = object (esi).
     /** Registers the building owner's money collector, spawning a type-7 unit from HQ if absent. */
     ensureCollectorFor(building: any): any {
-      const var_14 = zeroInit({}, 'CPtr');    // [ebp-0x14] stack CPtr (decision X2 / X3)
-      const var_10 = zeroInit({}, 'CPtr');    // [ebp-0x10] stack CPtr
-      const var_c = zeroInit({}, 'CPtr');     // [ebp-0xc] stack CPtr
+      const var_14 = new CPtr();    // [ebp-0x14] stack CPtr (decision X2 / X3)
+      const var_10 = new CPtr();    // [ebp-0x10] stack CPtr
+      const var_c = new CPtr();     // [ebp-0xc] stack CPtr
       let eax: any = building.getOwner();        // 0x41fc23..0x41fc27: ecx = esi; call [vt+0x78]
       if (eax === 0) {                        // 0x41fc2a..0x41fc2c: test eax, eax; je 0x41fd66
         return eax;                           // 0x41fd66..0x41fd6c: eax = 0
@@ -81,14 +80,12 @@ export class CBlockBase extends CStaticObject {
       if (eax !== 0) {                        // 0x41fc69..0x41fc6b: test eax, eax; jne 0x41fd66
         return eax;                           // 0x41fd66..0x41fd6c: eax = contains result
       }
-      edi = crtOperatorNew(0x18);                 // 0x41fc71..0x41fc7b: push 0x18; call operator new; add esp, 4; mov edi, eax
+      edi = new CRefItem_47cf20();                 // 0x41fc71..0x41fc7b: push 0x18; call operator new; add esp, 4; mov edi, eax
       if (edi) {                              // 0x41fc7d..0x41fc7f: test edi, edi; je 0x41fc8a
-        zeroInit(edi, 'CRefItem_47cf20');     // decision X2 (ctor sub_420ab0, vtable 0x47cf20)
         edi = edi.initRefItem47cf20();                // 0x41fc81..0x41fc88: ecx = edi; call sub_420ab0; mov edi, eax
       }
-      let var_1c: any = crtOperatorNew(0xfc);          // 0x41fc8a..0x41fc99: push 0xfc; call operator new; add esp, 4; [ebp-0x1c] = eax
+      let var_1c: any = new CCharacter();          // 0x41fc8a..0x41fc99: push 0xfc; call operator new; add esp, 4; [ebp-0x1c] = eax
       if (var_1c) {                           // 0x41fc97/0x41fc9c: test eax, eax; je 0x41fccf
-        zeroInit(var_1c, 'CCharacter');       // decision X2 (ctor sub_42a150, vtable 0x485320)
         const s3 = building.getOwner();     // 0x41fc9e..0x41fca5: call [vt+0x78]; push eax (sub_42a150 4th slot)
         // 0x41fca6: push 7 (sub_42a150 3rd slot)
         const eax_a = building.getOwner();  // 0x41fca8..0x41fcac: call [vt+0x78]
@@ -100,9 +97,8 @@ export class CBlockBase extends CStaticObject {
       }
       // 0x41fccf..0x41fcda: push [ebp-0x1c]; lea ecx,[ebx+8]; [ebp-4] = ecx; ecx = [ecx] (world); call sub_43a990
       this.world.registerObject(var_1c);
-      let var_18: any = crtOperatorNew(0x70);          // 0x41fcdf..0x41fceb: push 0x70; call operator new; add esp, 4; [ebp-0x18] = eax
+      let var_18: any = new CCommand_483dc0();          // 0x41fcdf..0x41fceb: push 0x70; call operator new; add esp, 4; [ebp-0x18] = eax
       if (var_18) {                           // 0x41fce9/0x41fcee: test eax, eax; je 0x41fd03
-        zeroInit(var_18, 'CCommand_483dc0');  // decision X2 (ctor sub_428cf0 stores vtable 0x483dc0 at 0x428d1d)
         // 0x41fcf0..0x41fcfb: push [ebp-0x1c]; push ebx; push dword [[ebp-4]] (world); ecx = eax; call sub_428cf0 (ret 0xc)
         var_18 = var_18.initCommand483dc0(this.world, this, var_1c);    // 0x41fd00: [ebp-0x18] = eax
       }
@@ -142,8 +138,8 @@ export class CBlockBase extends CStaticObject {
     // vtable slot +0x180. __thiscall (ecx = this), 1 stack slot (ret 4 @0x41fdec / 0x41fe19): s0 = object (edi).
     /** Marks the collector record inactive and stamps the time, starting its respawn delay. */
     onCollectorLost(collector: any): any {
-      const var_c = zeroInit({}, 'CPtr');     // [ebp-0xc] stack CPtr (decision X2 / X3)
-      const var_8 = zeroInit({}, 'CPtr');     // [ebp-0x8] stack CPtr
+      const var_c = new CPtr();     // [ebp-0xc] stack CPtr (decision X2 / X3)
+      const var_8 = new CPtr();     // [ebp-0x8] stack CPtr
       const var_4 = this.collectorRecords;        // 0x41fdb3..0x41fdbb: ecx = [ebp-0x10] + 0x4c; [ebp-4] = ecx
       // 0x41fdaf..0x41fdbe: push 0; push 4; call [vt+0x0] (CObList_Block iterate, op 4 = first)
       let ebx: any = var_4.seek(4, 0);   // 0x41fdc0: mov ebx, eax
@@ -232,13 +228,13 @@ export class CBlockBase extends CStaticObject {
     // Port of sub_41ff60 — PseudoC-result/sub_41ff60.c; ghidra fcn.0041ff60.c (absent); disasm 0x41ff60
     // vtable slot +0x2c. __thiscall (ecx = this), 1 stack slot (ret 4 @0x41ffc7); s0 is never read.
     onTimerEvent(eventCode: any): any {
-      const var_28 = zeroInit({}, 'CPtr');    // [ebp-0x28] stack CPtr (decision X2 / X3)
-      const var_24 = zeroInit({}, 'CPtr');    // [ebp-0x24] stack CPtr
-      const var_20 = zeroInit({}, 'CPtr');    // [ebp-0x20] stack CPtr
-      const var_18 = zeroInit({}, 'CPtr');    // [ebp-0x18] stack CPtr
-      const var_14 = zeroInit({}, 'CPtr');    // [ebp-0x14] stack CPtr
-      const var_10 = zeroInit({}, 'CPtr');    // [ebp-0x10] stack CPtr
-      const var_c = zeroInit({}, 'CPtr');     // [ebp-0xc] stack CPtr
+      const var_28 = new CPtr();    // [ebp-0x28] stack CPtr (decision X2 / X3)
+      const var_24 = new CPtr();    // [ebp-0x24] stack CPtr
+      const var_20 = new CPtr();    // [ebp-0x20] stack CPtr
+      const var_18 = new CPtr();    // [ebp-0x18] stack CPtr
+      const var_14 = new CPtr();    // [ebp-0x14] stack CPtr
+      const var_10 = new CPtr();    // [ebp-0x10] stack CPtr
+      const var_c = new CPtr();     // [ebp-0xc] stack CPtr
       const var_4 = this.collectorRecords;           // 0x41ff6f..0x41ff74: lea ecx,[edi+0x4c]; [ebp-4] = ecx
       // 0x41ff6b..0x41ff77: push 0; push 4; call [vt+0x0] (CObList_Block iterate, op 4 = first)
       let var_30: any = var_4.seek(4, 0);   // 0x41ff7b: mov [ebp-0x30], eax
@@ -281,9 +277,8 @@ export class CBlockBase extends CStaticObject {
               // 0x420056..0x42005b: call sub_420b10 (cdecl: (t0 <u t1)); add esp, 8
               // 0x42005e..0x420060: test eax, eax; je 0x4200ed
               if (isUnsignedLess(t0, t1)) {
-                ebx = crtOperatorNew(0xfc);       // 0x420066..0x420073: push 0xfc; call operator new; add esp, 4; mov ebx, eax
+                ebx = new CCharacter();       // 0x420066..0x420073: push 0xfc; call operator new; add esp, 4; mov ebx, eax
                 if (ebx) {                    // 0x420075..0x420077: test ebx, ebx; je 0x42009e
-                  zeroInit(ebx, 'CCharacter');   // decision X2 (ctor sub_42a150, vtable 0x485320)
                   // 0x420079: push [ebp-0x2c] (sub_42a150 4th slot); 0x42007c: push 7 (3rd slot)
                   // 0x42007e..0x420083: push [ebp-0x2c]; ecx = edi; call sub_41fef0 (ret 4)
                   const eax_3 = this.findHeadquartersOfOwner(var_2c);
@@ -293,9 +288,8 @@ export class CBlockBase extends CStaticObject {
                   ebx = ebx.initCharacter(this.world, eax_4, 7, var_2c);   // 0x42009c: mov ebx, eax
                 }
                 this.world.registerObject(ebx);   // 0x42009e..0x4200a1: push ebx; ecx = [esi] (world); call sub_43a990
-                let var_1c: any = crtOperatorNew(0x70);    // 0x4200a6..0x4200b2: push 0x70; call operator new; add esp, 4; [ebp-0x1c] = eax
+                let var_1c: any = new CCommand_483dc0();    // 0x4200a6..0x4200b2: push 0x70; call operator new; add esp, 4; [ebp-0x1c] = eax
                 if (var_1c) {                 // 0x4200b0/0x4200b5: test eax, eax; je 0x4200c6
-                  zeroInit(var_1c, 'CCommand_483dc0');   // decision X2 (ctor sub_428cf0 stores vtable 0x483dc0)
                   // 0x4200b7..0x4200be: push ebx; push edi; push dword [edi+8]; ecx = eax; call sub_428cf0 (ret 0xc)
                   var_1c = var_1c.initCommand483dc0(this.world, this, ebx);   // 0x4200c3: [ebp-0x1c] = eax
                 }
@@ -331,7 +325,7 @@ export class CBlockBase extends CStaticObject {
     // vtable slot +0x18c. __thiscall (ecx = this), plain `ret` (0x42014e). Returns 1 if this->field_0x60 <= now (unsigned).
     /** True when the block's game-time deadline (+0x60) has passed. */
     isBlockTimerExpired(): any {
-      const var_4 = zeroInit({}, 'CPtr');     // [ebp-0x4] stack CPtr (decision X2 / X3)
+      const var_4 = new CPtr();     // [ebp-0x4] stack CPtr (decision X2 / X3)
       // 0x42011b..0x420121: ecx = [ebp-8] + 0x60; call sub_403430; 0x420126: push eax
       const eax_1 = this.favourCooldownUntil.getValue();
       // 0x420127..0x420131: lea ecx,[ebp-4]; push ecx; ecx = [[ebp-8]+8] (world); call sub_43c150 (ret 4)
@@ -361,10 +355,10 @@ export class CBlockBase extends CStaticObject {
       }
       // 0x420185..0x420193: push 0x1c; ecx = esi; call [vt+0xbc]; test eax, eax; je 0x4201d9
       if (sender.spendFavoursFor(0x1c)) {
-        const var_30 = zeroInit({}, 'CPtr');  // [ebp-0x30] stack CPtr (decision X2 / X3)
-        const var_2c = zeroInit({}, 'CPtr');  // [ebp-0x2c] stack CPtr
-        const var_28 = zeroInit({}, 'CPtr');  // [ebp-0x28] stack CPtr
-        const var_24 = zeroInit({}, 'CPtr');  // [ebp-0x24] stack CPtr
+        const var_30 = new CPtr();  // [ebp-0x30] stack CPtr (decision X2 / X3)
+        const var_2c = new CPtr();  // [ebp-0x2c] stack CPtr
+        const var_28 = new CPtr();  // [ebp-0x28] stack CPtr
+        const var_24 = new CPtr();  // [ebp-0x24] stack CPtr
         let eax: any = getMinutesPerWeek();               // 0x420195: call sub_402cd0
         eax = (eax + eax) | 0;                // 0x42019a: add eax, eax (32-bit wrap)
         // 0x42019c..0x4201a5: push eax; lea ecx,[ebp-0x2c]; call sub_402cb0 (ret 4); push dword [eax] (sub_402d20 2nd slot)
@@ -380,10 +374,10 @@ export class CBlockBase extends CStaticObject {
       }
       // 0x4201d9..0x4201e7: push 0x19; ecx = esi; call [vt+0xbc]; test eax, eax; je 0x420228
       if (sender.spendFavoursFor(0x19)) {
-        const var_20 = zeroInit({}, 'CPtr');  // [ebp-0x20] stack CPtr (decision X2 / X3)
-        const var_1c = zeroInit({}, 'CPtr');  // [ebp-0x1c] stack CPtr
-        const var_18 = zeroInit({}, 'CPtr');  // [ebp-0x18] stack CPtr
-        const var_14 = zeroInit({}, 'CPtr');  // [ebp-0x14] stack CPtr
+        const var_20 = new CPtr();  // [ebp-0x20] stack CPtr (decision X2 / X3)
+        const var_1c = new CPtr();  // [ebp-0x1c] stack CPtr
+        const var_18 = new CPtr();  // [ebp-0x18] stack CPtr
+        const var_14 = new CPtr();  // [ebp-0x14] stack CPtr
         const eax = getMinutesPerWeek();             // 0x4201e9: call sub_402cd0
         // 0x4201ee..0x4201f7: push eax; lea ecx,[ebp-0x1c]; call sub_402cb0 (ret 4); push dword [eax] (sub_402d20 2nd slot)
         const s1 = var_1c.setValue(eax).field_0x0;
@@ -398,10 +392,10 @@ export class CBlockBase extends CStaticObject {
       }
       // 0x420228..0x420236: push 0x15; ecx = esi; call [vt+0xbc]; test eax, eax; je 0x420293
       if (sender.spendFavoursFor(0x15)) {
-        const var_10 = zeroInit({}, 'CPtr');  // [ebp-0x10] stack CPtr (decision X2 / X3)
-        const var_c = zeroInit({}, 'CPtr');   // [ebp-0xc] stack CPtr
-        const var_8 = zeroInit({}, 'CPtr');   // [ebp-0x8] stack CPtr
-        const var_4 = zeroInit({}, 'CPtr');   // [ebp-0x4] stack CPtr
+        const var_10 = new CPtr();  // [ebp-0x10] stack CPtr (decision X2 / X3)
+        const var_c = new CPtr();   // [ebp-0xc] stack CPtr
+        const var_8 = new CPtr();   // [ebp-0x8] stack CPtr
+        const var_4 = new CPtr();   // [ebp-0x4] stack CPtr
         const eax_1 = getMinutesPerDay();           // 0x420238: call sub_420b20
         // 0x42023d: call sub_46c675 ((double)(uint32)eax in EDX:EAX); 0x420242: call sub_469ecf (fld qword EDX:EAX -> ST0)
         const st0 = crtLoadDouble(crtUint32ToDouble(eax_1));

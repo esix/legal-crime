@@ -4,12 +4,16 @@
 // Win32 imports (reko Capone_idata.asm): 0x401d80 mmioOpenA (l.384), 0x401d94 mmioDescend (l.394),
 // 0x401d9c mmioRead (l.398), 0x401da4 mmioAscend (l.402).
 // <imports>
+import { initLayout } from "../runtime/layouts.js";
 import { mmioAscend, mmioDescend, mmioOpenA, mmioRead } from "../runtime/win32.js";
 // </imports>
 
-// CMmio has no vtable; its member functions are methods of this class. zeroInit(obj, 'CMmio') gives an object its prototype.
+// CMmio has no vtable; its member functions are methods of this class (create one with new CMmio()).
 export class CMmio {
     [key: string]: any;   // fields are not declared yet
+    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
+    constructor() { initLayout(this, new.target); }
+
 
     // Port of sub_446f90 — PseudoC-result/sub_446f90.c; ghidra fcn.00446f90.c; disasm 0x446f90
     // __thiscall (ecx = this), 2 stack slots (ret 8 @0x446fad): s0 = MMCKINFO* ck, s1 = flags.

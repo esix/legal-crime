@@ -1,10 +1,8 @@
 // CLocalPlayer — vtable 0x488f5c, base CPlayer, size 0x1d4 (Players.md §2 "CLocalPlayer").
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
-import { zeroInit } from "../runtime/layouts.js";
 import { i16, urem32 } from "../runtime/mem.js";
-import { CPlayer, setClass } from "./classes.ts";
-import { crtOperatorNew } from "./crt.js";
+import { CCommand_Id26, CPlayer, CPtr, setClass } from "./classes.ts";
 import { addGameTime } from "./free_402d20.js";
 import { getBaseTimeInterval } from "./free_40f126.js";
 // </imports>
@@ -33,8 +31,8 @@ export class CLocalPlayer extends CPlayer {
     // Port of sub_438437 — PseudoC-result/sub_438437.c; ghidra fcn.00438437.c (absent); disasm 0x438437
     // vtable slot +0x24; fastcall (this), plain ret (0x438488).
     onAddedToWorld(): any {
-      const var_8 = zeroInit({}, 'CPtr');   // [ebp-0x8] stack CPtr (decision X2 / X3)
-      const var_4 = zeroInit({}, 'CPtr');   // [ebp-0x4] stack CPtr (decision X2 / X3)
+      const var_8 = new CPtr();   // [ebp-0x8] stack CPtr (decision X2 / X3)
+      const var_4 = new CPtr();   // [ebp-0x4] stack CPtr (decision X2 / X3)
       // 0x438440..0x438447: lea eax, [ebp-8]; push eax; ecx = [ebx+8]; call sub_43c150
       const eax_1 = this.world.copyGameTimeTo(var_8);
       const now = eax_1.getValue();        // 0x43844c..0x43844e: ecx = eax; call sub_403430
@@ -64,9 +62,8 @@ export class CLocalPlayer extends CPlayer {
         // eax is not reloaded afterwards, so sub_430a58's result is returned (PseudoC's `return 1` is wrong).
         return super.onTimerEvent(eventCode);
       }
-      let esi: any = crtOperatorNew(0x28);           // 0x4384a9..0x4384ab: push 0x28; call operator new
+      let esi: any = new CCommand_Id26();           // 0x4384a9..0x4384ab: push 0x28; call operator new
       if (esi) {                            // 0x4384b5..0x4384b7: test esi, esi; je 0x4384ce
-        zeroInit(esi, 'CCommand_Id26');     // decision X2 (ctor sub_4287f0 = CCommand_Id26)
         const eax_1 = this.world.getCategoryFactors();       // 0x4384b9..0x4384bc: ecx = [ebx+8]; call sub_438540
         // 0x4384c1..0x4384c7: push eax; push [ebx+8]; ecx = esi; call sub_4287f0
         esi = esi.initCommandId26(this.world, eax_1);
@@ -74,9 +71,9 @@ export class CLocalPlayer extends CPlayer {
       // 0x4384ce..0x4384d7: push esi; lea ecx, [ebx+8]; [ebp-4] = ecx (&this->field_0x8, register-local
       // only, Players.md §1 "&+0x8"); ecx = [ecx]; call sub_43b297
       this.world.issueCommand(esi);
-      const var_c = zeroInit({}, 'CPtr');   // [ebp-0xc] stack CPtr (decision X2 / X3)
-      const var_10 = zeroInit({}, 'CPtr');  // [ebp-0x10] stack CPtr (decision X2 / X3)
-      const var_8 = zeroInit({}, 'CPtr');   // [ebp-0x8] stack CPtr (decision X2 / X3)
+      const var_c = new CPtr();   // [ebp-0xc] stack CPtr (decision X2 / X3)
+      const var_10 = new CPtr();  // [ebp-0x10] stack CPtr (decision X2 / X3)
+      const var_8 = new CPtr();   // [ebp-0x8] stack CPtr (decision X2 / X3)
       const eax_2 = getBaseTimeInterval();           // 0x4384dc: call sub_416790 (does not read ecx; returns 0x3c)
       const ecx = Math.imul(eax_2, 0x1e);   // 0x4384e1: imul ecx, eax, 0x1e
       // 0x4384e4..0x4384e8: push ecx; lea ecx, [ebp-0xc]; call sub_402cb0

@@ -20,7 +20,7 @@ import { zeroInit } from "../runtime/layouts.js";
 import { cbyte, hi16s, lo16s, localRef, rd16u, rd32, sbyteN, ult, unported } from "../runtime/mem.js";
 import { CreateCompatibleDC, DeleteDC, DeleteObject, FindResourceA, GetObjectA, GetPixel, LoadResource, LockResource, OutputDebugStringA, SelectObject, SetPixel, StretchBlt, _lclose, _lopen, _lread } from "../runtime/win32.js";
 import { add, sqrt } from "../runtime/x87.js";
-import { strncpy, memmove, fprintf, crtFtoUint16, pow, fclose, fsopen, fflush, memset, malloc, free, msize } from "./crt.js";
+import { crtFtoUint16, fclose, fflush, fprintf, free, fsopen, malloc, memmove, memset, msize, pow, strncpy } from "./crt.js";
 import { sleepMs } from "./free_402d20.js";
 // </imports>
 

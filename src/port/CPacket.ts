@@ -11,7 +11,7 @@
 // <imports>
 import { lo16s } from "../runtime/mem.js";
 import { CRefItem, setClass } from "./classes.ts";
-import { strlen, memmove, sprintf, crtOperatorDelete, atol, memset } from "./crt.js";
+import { atol, crtOperatorDelete, memmove, memset, sprintf, strlen } from "./crt.js";
 // </imports>
 
 // vtable 0x48d81c

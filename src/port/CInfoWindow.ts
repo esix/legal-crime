@@ -8,19 +8,23 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
-import { zeroInit } from "../runtime/layouts.js";
+import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cadd, cbyte, lo16u, localRef, uge, ugt, ult } from "../runtime/mem.js";
-import { strcpy, crtOperatorDelete, crtChkstk } from "./crt.js";
+import { CDib } from "./classes.ts";
+import { crtChkstk, crtOperatorDelete, strcpy } from "./crt.js";
 import { ddLoadBitmap, ddSetColorKey } from "./free_402000.js";
-import { restoreAppSurfaces, drawShadowedTextAligned } from "./free_4167a0.js";
+import { drawShadowedTextAligned, restoreAppSurfaces } from "./free_4167a0.js";
 import { appendErrorLog } from "./free_433b20.js";
 import { copyLine } from "./free_447a00.js";
 import { readEpisodeSection } from "./free_4670a5.js";
 // </imports>
 
-// CInfoWindow has no vtable; its member functions are methods of this class. zeroInit(obj, 'CInfoWindow') gives an object its prototype.
+// CInfoWindow has no vtable; its member functions are methods of this class (create one with new CInfoWindow()).
 export class CInfoWindow {
     [key: string]: any;   // fields are not declared yet
+    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
+    constructor() { initLayout(this, new.target); }
+
 
     // Port of sub_447a41 — PseudoC-result/sub_447a41.c; ghidra fcn.00447a41.c; disasm 0x447a41
     // ctor. __thiscall: ecx = this (edi @0x447a47), s0 = title char* ([ebp+0x8]), s1 = mode ([ebp+0xc]); ret 8.
@@ -145,7 +149,7 @@ export class CInfoWindow {
     // Load Pics\InfoWin.bmp. __thiscall: ecx = this (spilled [ebp-0xc] @0x447c3c), plain `ret`. Returns 1 / 0.
     /** Loads Pics\InfoWin.bmp into a surface with a colour key; returns 1 or 0. */
     loadWindowBitmap(): any {
-      const var_8 = zeroInit({}, 'CDib');                 // [ebp-0x8] stack CDib (decision X2 for stack-local structs)
+      const var_8 = new CDib();                 // [ebp-0x8] stack CDib (decision X2 for stack-local structs)
       var_8.initDib();                                  // 0x447c3f..0x447c42: lea ecx, [ebp-0x8]; call sub_407d50 (CDib ctor)
       // 0x447c47..0x447c5c: push 0; push 0; push 0x48dd56 ("Pics\InfoWin.bmp", _globals.md); ecx = [0x477994];
       //                     call sub_407820; push eax; call sub_407830; add esp, 0x10 @0x447c61

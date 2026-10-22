@@ -7,9 +7,8 @@
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { ro_u32 } from "../runtime/image.js";
-import { zeroInit } from "../runtime/layouts.js";
 import { hi16s, idiv32, irem32, lo16s, lo16u, localRef, rd16s, setHi16, setLo16, wr32 } from "../runtime/mem.js";
-import { CMapObject, setClass, randomBelow } from "./classes.ts";
+import { CMapObject, CPtr, randomBelow, setClass } from "./classes.ts";
 import { addGameTime } from "./free_402d20.js";
 import { getBaseTimeInterval } from "./free_40f126.js";
 // </imports>
@@ -131,8 +130,8 @@ export class CMobileObject extends CMapObject {
     // vtable slot +0x24. ecx = this; plain ret. Schedules this object (sub_43af10 code 5) at world time
     // + (int16)sub_43b187(0x3c). Returns sub_43af10's eax.
     onAddedToWorld(): any {
-      const var_c = zeroInit({}, 'CPtr');             // [ebp-0xc] stack CPtr (decision X2 / X3)
-      const var_8 = zeroInit({}, 'CPtr');             // [ebp-0x8] stack CPtr
+      const var_c = new CPtr();             // [ebp-0xc] stack CPtr (decision X2 / X3)
+      const var_8 = new CPtr();             // [ebp-0x8] stack CPtr
       super.onAddedToWorld();                                // 0x4395c9..0x4395cb: mov ecx, ebx; call 0x438630
       // 0x4395d0..0x4395dc: lea eax,[ebp-0xc]; push eax; lea eax,[ebx+8]; mov ecx,[eax] (world);
       // mov [ebp-4], eax; call 0x43c150 (ret 4, consumes the pushed &var_c)
@@ -153,9 +152,9 @@ export class CMobileObject extends CMapObject {
     // Port of sub_439620 — PseudoC-result/sub_439620.c; ghidra fcn.00439620.c; disasm 0x439620
     // vtable slot +0x2c. ecx = this, s0 = code (read as a word); ret 4. Returns 1.
     onTimerEvent(eventCode: any): any {
-      const var_c = zeroInit({}, 'CPtr');             // [ebp-0xc] stack CPtr (decision X2 / X3)
-      const var_8 = zeroInit({}, 'CPtr');             // [ebp-0x8] stack CPtr
-      const var_4 = zeroInit({}, 'CPtr');             // [ebp-0x4] stack CPtr
+      const var_c = new CPtr();             // [ebp-0xc] stack CPtr (decision X2 / X3)
+      const var_8 = new CPtr();             // [ebp-0x8] stack CPtr
+      const var_4 = new CPtr();             // [ebp-0x4] stack CPtr
       // 0x439629..0x439632: mov eax, 5; cmp word [ebp+8], ax; jne 0x439682
       if (lo16u(eventCode) === 5) {
         // 0x439634..0x43963d: mov ecx, ebx; mov edx,[ebx]; call [edx+0x54]; test eax, eax; je 0x439682

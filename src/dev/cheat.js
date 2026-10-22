@@ -23,13 +23,11 @@
 //   * Single-player testing only: the cheats act locally and bypass the command stream (CWorld +0x4ce), so a
 //     network game would desync. The module is DOM-free at top level (only `console` is used).
 // <imports>
-import { CCommand_Id21, CCommand_Id22, CCommand_Id30, CHotelHQ, CMapObject, CNetMsg_49137c, CNetMsg_491394, CNetMsg_4913ac, CNetMsg_4913b8, CNetMsg_4913c4, CNetMsg_4913d0, CNetMsg_4913dc, CNetMsg_4913e8, CNetMsg_491400, CNetMsg_49140c, CNetMsg_491418, CNetMsg_491424 } from '../port/classes.ts';
-import { crtOperatorNew } from '../port/crt.js';
-import { postGameMessage, playGameSound } from '../port/free_407e51.js';
+import { CCadillac, CCharacter, CCommand_Id21, CCommand_Id22, CCommand_Id30, CHotelHQ, CMapObject, CNetMsg_49137c, CNetMsg_491394, CNetMsg_4913ac, CNetMsg_4913b8, CNetMsg_4913c4, CNetMsg_4913d0, CNetMsg_4913dc, CNetMsg_4913e8, CNetMsg_491400, CNetMsg_49140c, CNetMsg_491418, CNetMsg_491424, CPtr } from '../port/classes.ts';
+import { playGameSound, postGameMessage } from '../port/free_407e51.js';
 import { readEpisodeSection } from '../port/free_4670a5.js';
 import { G } from '../runtime/globals.js';
 import { ro_cstr, ro_f32, ro_i32, ro_u32 } from '../runtime/image.js';
-import { zeroInit } from '../runtime/layouts.js';
 import { i16, pack16 } from '../runtime/mem.js';
 // </imports>
 
@@ -159,11 +157,11 @@ function addTroop(type, count = 1) {
     for (let i = 0; i < count; i++) {
         let unit;
         if (t !== 5) {                                       // 0x4275c8: cmp type, 5
-            unit = zeroInit(crtOperatorNew(0xfc), 'CCharacter'); // 0x4275d0: operator new(0xfc); decision X2
+            unit = new CCharacter(); // 0x4275d0: operator new(0xfc); decision X2
             const host = world.findFreeRoadCellNearObject(anchor.obj);      // 0x4275f1..0x4275fc: free road cell near the anchor
             unit = unit.initCharacter(world, host, t, local);  // 0x427601..0x427609: CCharacter ctor
         } else {
-            unit = zeroInit(crtOperatorNew(0x10c), 'CCadillac'); // 0x427614: operator new(0x10c); decision X2
+            unit = new CCadillac(); // 0x427614: operator new(0x10c); decision X2
             const host = world.findFreeUnrestrictedRoadCellNearObject(anchor.obj);      // 0x427630..0x427639: free road cell (car variant)
             unit = unit.initCadillac(world, host, local);     // 0x42763e..0x427647: CCadillac ctor
         }
@@ -319,8 +317,8 @@ function buildPass(quiet) {
         sched.removeEventsFor(cmd);                                         // drop its pending event(s)
         const head = sched.getCurrentEvent();                                  // first record of the due bucket
         if (!head) { if (!quiet) err('instantBuild: the scheduler is empty'); return n; }
-        const when = head.getEventTime(zeroInit({}, 'CPtr')).field_0x0 >>> 0;    // its time (record +0xc)
-        if (Object.getPrototypeOf(cmd) !== CCommand_Id30.prototype) cmd.field_0x34.setValueAndCopyTo(zeroInit({}, 'CPtr'), when);   // end stamp
+        const when = head.getEventTime(new CPtr()).field_0x0 >>> 0;    // its time (record +0xc)
+        if (Object.getPrototypeOf(cmd) !== CCommand_Id30.prototype) cmd.field_0x34.setValueAndCopyTo(new CPtr(), when);   // end stamp
         world.scheduleEvent(cmd, TIMED.get(Object.getPrototypeOf(cmd)), when);
         rushed.set(cmd, when);
         n++;

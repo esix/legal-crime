@@ -4,14 +4,18 @@
 // field_0x10 / field_0x14 = heap int32[frames] (per-frame source X / Y) — raw scalar buffers
 // from operator new, held as Int32Array (§7b).
 // <imports>
+import { initLayout } from "../runtime/layouts.js";
 import { irem32 } from "../runtime/mem.js";
-import { strlen, crtOperatorDelete, atoi } from "./crt.js";
+import { atoi, crtOperatorDelete, strlen } from "./crt.js";
 import { readNextToken } from "./free_433b20.js";
 // </imports>
 
-// CTile has no vtable; its member functions are methods of this class. zeroInit(obj, 'CTile') gives an object its prototype.
+// CTile has no vtable; its member functions are methods of this class (create one with new CTile()).
 export class CTile {
     [key: string]: any;   // fields are not declared yet
+    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
+    constructor() { initLayout(this, new.target); }
+
 
     // Port of sub_4372c0 — PseudoC-result/sub_4372c0.c; ghidra fcn.004372c0.c; disasm 0x4372c0
     // ABI: ecx = this; plain `ret`; returns this (0x4372d8: mov eax, edx).

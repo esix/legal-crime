@@ -2,12 +2,16 @@
 // sub_446b70 @0x446b96) (docs/specs/structs/Audio.md §7.1; _layouts.json "CMmioInfo").
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
+import { initLayout } from "../runtime/layouts.js";
 import { memset } from "./crt.js";
 // </imports>
 
-// CMmioInfo has no vtable; its member functions are methods of this class. zeroInit(obj, 'CMmioInfo') gives an object its prototype.
+// CMmioInfo has no vtable; its member functions are methods of this class (create one with new CMmioInfo()).
 export class CMmioInfo {
     [key: string]: any;   // fields are not declared yet
+    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
+    constructor() { initLayout(this, new.target); }
+
 
     // Port of sub_446ef0 — PseudoC-result/sub_446ef0.c; ghidra fcn.00446ef0.c; disasm 0x446ef0
     // Ctor, __thiscall (ecx = this), 3 stack slots (ret 0xc @0x446f21): s0 = pBuf (pchBuffer, +0x18),

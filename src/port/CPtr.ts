@@ -2,14 +2,18 @@
 // Layout: field_0x0 = uint32 value. Per decision X3 a CPtr is a nested object { field_0x0 }
 // passed by reference (stack temporaries, CWorld+0x166, CRefItem_47cf20+0x10, CRefItem_4777f0+0xc).
 // <imports>
+import { initLayout } from "../runtime/layouts.js";
 import { udiv32 } from "../runtime/mem.js";
 import { getWeekLengthMinutes } from "./free_402000.js";
 import { getConst60Indirect } from "./free_427c28.js";
 // </imports>
 
-// CPtr has no vtable; its member functions are methods of this class. zeroInit(obj, 'CPtr') gives an object its prototype.
+// CPtr has no vtable; its member functions are methods of this class (create one with new CPtr()).
 export class CPtr {
     [key: string]: any;   // fields are not declared yet
+    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
+    constructor() { initLayout(this, new.target); }
+
 
     // Port of sub_402cb0 — PseudoC-result/sub_402cb0.c; ghidra fcn.00402cb0.c; disasm 0x402cb0
     // __thiscall (ecx = this), 1 stack slot (ret 4). *this = v; returns this.

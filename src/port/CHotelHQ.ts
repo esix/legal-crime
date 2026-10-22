@@ -16,13 +16,12 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_f32, ro_f64, ro_i32, ro_u32 } from "../runtime/image.js";
-import { zeroInit } from "../runtime/layouts.js";
 import { localRef, u16, ult } from "../runtime/mem.js";
 import { fcomSW, fromDouble } from "../runtime/x87.js";
-import { CStaticObject, setClass, randomBelow } from "./classes.ts";
-import { sprintf, crtFtol, crtOperatorNew } from "./crt.js";
+import { CCommand_Id24, CCommand_Id30, CPtr, CStaticObject, randomBelow, setClass } from "./classes.ts";
+import { crtFtol, sprintf } from "./crt.js";
 import { addGameTime } from "./free_402d20.js";
-import { postGameMessage, playGameSound } from "./free_407e51.js";
+import { playGameSound, postGameMessage } from "./free_407e51.js";
 import { getBaseTimeInterval } from "./free_40f126.js";
 import { clearGameHudButton, setGameHudButton } from "./free_433b20.js";
 // </imports>
@@ -32,7 +31,7 @@ export class CHotelHQ extends CStaticObject {
     // Port of sub_4150d2 — PseudoC-result/sub_4150d2.c; ghidra fcn.004150d2.c (absent); disasm 0x4150d2
     // vtable slot +0x24; fastcall (this), plain ret (0x41514e).
     onAddedToWorld(): any {
-      const var_8 = zeroInit({}, 'CPtr');   // [ebp-0x8] stack CPtr (decision X2 / X3)
+      const var_8 = new CPtr();   // [ebp-0x8] stack CPtr (decision X2 / X3)
       super.onAddedToWorld();                     // 0x4150db..0x4150dd: ecx = ebx; call sub_438630
       // 0x4150e2..0x4150e6: ecx = ebx; call [vt+0xf8]; 0x4150ec: mov word [ebx+0x20], ax (HP, u16 storage)
       this.hitPoints = this.getMaxHitPoints() & 0xffff;
@@ -63,9 +62,9 @@ export class CHotelHQ extends CStaticObject {
     // Port of sub_415160 — PseudoC-result/sub_415160.c; ghidra fcn.00415160.c (absent); disasm 0x415160
     // vtable slot +0x2c; thiscall (this, s0), ret 4 (0x4151c2); the stack arg is not read.
     onTimerEvent(eventCode: any): any {
-      const var_4 = zeroInit({}, 'CPtr');   // [ebp-0x4] stack CPtr (decision X2 / X3)
-      const var_8 = zeroInit({}, 'CPtr');   // [ebp-0x8] stack CPtr (decision X2 / X3)
-      const var_c = zeroInit({}, 'CPtr');   // [ebp-0xc] stack CPtr (decision X2 / X3)
+      const var_4 = new CPtr();   // [ebp-0x4] stack CPtr (decision X2 / X3)
+      const var_8 = new CPtr();   // [ebp-0x8] stack CPtr (decision X2 / X3)
+      const var_c = new CPtr();   // [ebp-0xc] stack CPtr (decision X2 / X3)
       // 0x415169..0x415174: ecx = [ebx+8]; call sub_43c184; cmp eax, [ebx+0x14]; jne 0x41517d
       if (this.world.getLocalPlayer() === this.owner) {
         this.scanSurroundings();            // 0x415176..0x41517a: ecx = ebx; call [vt+0x5c]
@@ -531,7 +530,7 @@ export class CHotelHQ extends CStaticObject {
       eax = (commandId << 16) >> 16;             // 0x415d45: movsx eax, word [ebp+8]
       if (eax === 1) {                      // 0x415d49..0x415d4c: cmp eax, 1; je 0x415d87
         // 0x415d87..0x415d8e: push 0x30; call sub_46a378 (operator new); add esp, 4
-        let esi: any = zeroInit(crtOperatorNew(0x30), 'CCommand_Id30');   // decision X2 (ctor sub_4289a0 = CCommand_Id30)
+        let esi: any = new CCommand_Id30();   // decision X2 (ctor sub_4289a0 = CCommand_Id30)
         if (esi) {                          // 0x415d93..0x415d95: test esi, esi; je 0x415da4
           // 0x415d97..0x415d9d: push ebx; push [ebx+8]; ecx = esi; call sub_4289a0
           esi = esi.initCommandId30(this.world, this);
@@ -543,7 +542,7 @@ export class CHotelHQ extends CStaticObject {
       if (eax === 0xc || eax === 0x14 || eax === 0x15 || eax === 0x16 || eax === 0x17 || eax === 0x18 ||
           eax === 0x1a || eax === 0x1b || eax === 0x1c || eax === 0x19 || eax === 0x1d) {
         // 0x415daf..0x415db6: push 0x28; call sub_46a378 (operator new); add esp, 4
-        let esi: any = zeroInit(crtOperatorNew(0x28), 'CCommand_Id24');   // decision X2 (ctor sub_428752 = CCommand_Id24)
+        let esi: any = new CCommand_Id24();   // decision X2 (ctor sub_428752 = CCommand_Id24)
         if (esi) {                          // 0x415dbb..0x415dbd: test esi, esi; je 0x415dcf
           // 0x415dbf..0x415dc8: push dword [ebp+8]; push ebx; push [ebx+8]; ecx = esi; call sub_428752
           esi = esi.initCommandId24(this.world, this, commandId);

@@ -3,9 +3,8 @@
 // Heap buffer (sub_4289a0): +0x14 int16[1] = object id.
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
-import { zeroInit } from "../runtime/layouts.js";
 import { div, fromInt32, toFloat32 } from "../runtime/x87.js";
-import { CCommand, setClass } from "./classes.ts";
+import { CCommand, CPtr, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
 import { addGameTime } from "./free_402d20.js";
 import { getBaseTimeInterval } from "./free_40f126.js";
@@ -16,14 +15,14 @@ export class CCommand_Id30 extends CCommand {
     // Port of sub_4289e8 — PseudoC-result/sub_4289e8.c; ghidra fcn.004289e8.c (absent); disasm 0x4289e8
     // vtable slot +0x2c (Execute); thiscall (this, event), ret 4 (0x428a1e / 0x428b3c / 0x428b60).
     onTimerEvent(eventCode: any): any {
-      const var_24 = zeroInit({}, 'CPtr');    // [ebp-0x24] stack CPtr (decision X2 / X3)
-      const var_20 = zeroInit({}, 'CPtr');    // [ebp-0x20] stack CPtr (decision X2 / X3)
-      const var_1c = zeroInit({}, 'CPtr');    // [ebp-0x1c] stack CPtr (decision X2 / X3)
-      const var_18 = zeroInit({}, 'CPtr');    // [ebp-0x18] stack CPtr (decision X2 / X3)
-      const var_14 = zeroInit({}, 'CPtr');    // [ebp-0x14] stack CPtr (decision X2 / X3)
-      const var_10 = zeroInit({}, 'CPtr');    // [ebp-0x10] stack CPtr (decision X2 / X3)
-      const var_c = zeroInit({}, 'CPtr');     // [ebp-0xc] stack CPtr (decision X2 / X3)
-      const var_8 = zeroInit({}, 'CPtr');     // [ebp-0x8] stack CPtr (decision X2 / X3)
+      const var_24 = new CPtr();    // [ebp-0x24] stack CPtr (decision X2 / X3)
+      const var_20 = new CPtr();    // [ebp-0x20] stack CPtr (decision X2 / X3)
+      const var_1c = new CPtr();    // [ebp-0x1c] stack CPtr (decision X2 / X3)
+      const var_18 = new CPtr();    // [ebp-0x18] stack CPtr (decision X2 / X3)
+      const var_14 = new CPtr();    // [ebp-0x14] stack CPtr (decision X2 / X3)
+      const var_10 = new CPtr();    // [ebp-0x10] stack CPtr (decision X2 / X3)
+      const var_c = new CPtr();     // [ebp-0xc] stack CPtr (decision X2 / X3)
+      const var_8 = new CPtr();     // [ebp-0x8] stack CPtr (decision X2 / X3)
       // 0x4289f3..0x4289fd: ecx = [esi+0x14]; push dword [ecx] (int16 element, argument-widening read);
       //                     ecx = [esi+8] (world); call [vt+0x4]
       const ebx = this.world.getObjectById(this.actorIds[0]);   // 0x428a00: mov ebx, eax
@@ -90,7 +89,7 @@ export class CCommand_Id30 extends CCommand {
     // vtable slot +0x80; thiscall (this, float *out), ret 4 (0x428bc5).
     // *out = (float)((now - +0x28) / (+0x2c - +0x28)) computed on the x87 stack (§12a); returns out.
     getProgress(outProgress: any): any {
-      const var_14 = zeroInit({}, 'CPtr');    // [ebp-0x14] stack CPtr (decision X2 / X3)
+      const var_14 = new CPtr();    // [ebp-0x14] stack CPtr (decision X2 / X3)
       // 0x428b6c..0x428b73: lea eax,[ebp-0x14]; push eax; ecx = [ebx+8] (world); call sub_43c150 (ret 4)
       // 0x428b78..0x428b7a: mov ecx, eax; call sub_403430; 0x428b7f: push eax
       const eax_1 = this.world.copyGameTimeTo(var_14).getValue();

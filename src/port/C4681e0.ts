@@ -4,16 +4,19 @@
 // thunk sub_472c9e (`jmp [0x401e10]`, crt-library.md §6 table); the thunk has no owner and is called by import name.
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
-import { zeroInit } from "../runtime/layouts.js";
+import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { lo16s, localRef } from "../runtime/mem.js";
 import { DestroyWindow, GetWindowRect, MCIWndCreateA, MoveWindow, RegOpenKeyA, RegQueryValueExA, SendMessageA } from "../runtime/win32.js";
 import { sprintf } from "./crt.js";
 import { appendErrorLog } from "./free_433b20.js";
 // </imports>
 
-// C4681e0 has no vtable; its member functions are methods of this class. zeroInit(obj, 'C4681e0') gives an object its prototype.
+// C4681e0 has no vtable; its member functions are methods of this class (create one with new C4681e0()).
 export class C4681e0 {
     [key: string]: any;   // fields are not declared yet
+    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
+    constructor() { initLayout(this, new.target); }
+
 
     // Port of sub_4681e0 — PseudoC-result/sub_4681e0.c; ghidra fcn.004681e0.c; disasm 0x4681e0
     // ctor. __thiscall: ecx = this (spilled @0x4681e4), one stack slot s0 = file name (ret 4 @0x4681f5). Returns this.

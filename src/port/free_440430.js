@@ -21,9 +21,9 @@
 import { G } from "../runtime/globals.js";
 import { cadd, cbyte, csbyte, lo16s, localRef, ult } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_6 } from "../runtime/win32.js";
-import { strlen, sprintf, sscanf, fclose, fseek, ftell, fread, crtExit, crtLmul, crtLdiv, printf, fwrite } from "./crt.js";
+import { crtExit, crtLdiv, crtLmul, fclose, fread, fseek, ftell, fwrite, printf, sprintf, sscanf, strlen } from "./crt.js";
 import { shiftBytesRightOneBit } from "./free_43d879.js";
-import { recountSessionTurnDone, getPlayerNodePrev, getPlayerNodeNext, setPlayerNodeNext, setPlayerNodePrev, freePlayerNode, setPlayerNodeState } from "./free_4427a0.js";
+import { freePlayerNode, getPlayerNodeNext, getPlayerNodePrev, recountSessionTurnDone, setPlayerNodeNext, setPlayerNodePrev, setPlayerNodeState } from "./free_4427a0.js";
 // </imports>
 
 // Port of sub_440430 — PseudoC-result/sub_440430.c; ghidra fcn.00440430.c; disasm 0x440430

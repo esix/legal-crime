@@ -19,13 +19,13 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_i32 } from "../runtime/image.js";
-import { zeroInit } from "../runtime/layouts.js";
 import { lo16s, localRef, rd16s, rd32, ult, unported } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_9 } from "../runtime/win32.js";
-import { strcmp, strlen, memmove, sprintf, crtOperatorNew, sscanf, crtOperatorDelete, memset, crtVecDtor } from "./crt.js";
+import { CNetPlayerSlot, CPacketAck } from "./classes.ts";
+import { crtOperatorDelete, crtVecDtor, memmove, memset, sprintf, sscanf, strcmp, strlen } from "./crt.js";
 import { readTickCount } from "./free_407e51.js";
-import { loadChatSurfaces, updateChatPresence, initReliableMessageList, destroyReliableMessageList } from "./free_45dff0.js";
-import { initChatLineList, destroyChatLineList, initPlayerList, destroyPlayerList } from "./free_45f460.js";
+import { destroyReliableMessageList, initReliableMessageList, loadChatSurfaces, updateChatPresence } from "./free_45dff0.js";
+import { destroyChatLineList, destroyPlayerList, initChatLineList, initPlayerList } from "./free_45f460.js";
 // </imports>
 
 // Port of sub_457d79 — PseudoC-result/sub_457d79.c; ghidra fcn.00457d79.c; disasm 0x457d79
@@ -178,9 +178,8 @@ export function unwrapRelayedPacket(packet, outRecoveryPeerId, outSlotId) {
   outSlotId.set(var_c.get() & 0xff);                        // 0x45a34c..0x45a352: mov cl, [ebp-0xc]; mov byte [[ebp+0xc]], cl
   const edi = strlen(var_8);                     // 0x45a354..0x45a35d: push [ebp-0x8]; call sub_469274; mov edi, eax
   // 0x45a35f..0x45a36c: push 0x134; call sub_46a378 (operator new); add esp, 4; mov ebx, eax
-  let ebx = crtOperatorNew(0x134);
+  let ebx = new CPacketAck();
   if (ebx !== 0) {                                   // 0x45a36e..0x45a370: test ebx, ebx; je 0x45a37b
-    zeroInit(ebx, 'CPacketAck');                     // decision X2: new memory is zero-filled (ctor sub_45a000)
     ebx = ebx.initPacketAck();                           // 0x45a372..0x45a379: ecx = ebx; call sub_45a000; mov ebx, eax
   }
   const di = (edi << 16) >> 16;                      // 0x45a37b: movsx ecx, di
@@ -355,9 +354,8 @@ export function syncPlayerSlotsFromTable(packet, comm, ownPlayerId) {
         }
         // ---- 0x45a83c
         // 0x45a83c..0x45a849: push 0xe0; call sub_46a378 (operator new); add esp, 4; mov edi, eax
-        let edi = crtOperatorNew(0xe0);
+        let edi = new CNetPlayerSlot();
         if (edi !== 0) {                             // 0x45a84b..0x45a84d: test edi, edi; je 0x45a873
-          zeroInit(edi, 'CNetPlayerSlot');           // decision X2: new memory is zero-filled (ctor sub_45ab40)
           // 0x45a852..0x45a859: movsx ebx, word [ebp-0xc]; add ebx, [ebp-0x14]; add ebx, 0x8 (C field_0x8 + off)
           const off = (var_c << 16) >> 16;
           // 0x45a84f..0x45a86c: push [ebp+0xc]; push [ebx+0xc]; push [ebx+0x8]; push [ebx+0x4]; push [ebx];

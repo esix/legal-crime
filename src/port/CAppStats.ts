@@ -3,14 +3,18 @@
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { G } from "../runtime/globals.js";
+import { initLayout } from "../runtime/layouts.js";
 import { idiv32 } from "../runtime/mem.js";
 import { strcpy } from "./crt.js";
 import { readTickCount } from "./free_407e51.js";
 // </imports>
 
-// CAppStats has no vtable; its member functions are methods of this class. zeroInit(obj, 'CAppStats') gives an object its prototype.
+// CAppStats has no vtable; its member functions are methods of this class (create one with new CAppStats()).
 export class CAppStats {
     [key: string]: any;   // fields are not declared yet
+    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
+    constructor() { initLayout(this, new.target); }
+
 
     // Port of sub_43ddf0 — PseudoC-result/sub_43ddf0.c; ghidra fcn.0043ddf0.c; disasm 0x43ddf0
     // __thiscall (ecx = this), 1 stack slot (ret 4). Returns dword [this + 4*k + 0x1f04] (no bound check).

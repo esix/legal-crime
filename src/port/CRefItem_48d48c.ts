@@ -7,7 +7,7 @@
 // <imports>
 import { hi16s, lo16s, setHi16, setLo16 } from "../runtime/mem.js";
 import { CRefItem, setClass } from "./classes.ts";
-import { strcpy, crtOperatorDelete } from "./crt.js";
+import { crtOperatorDelete, strcpy } from "./crt.js";
 import { readTickCount } from "./free_407e51.js";
 // </imports>
 

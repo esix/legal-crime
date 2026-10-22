@@ -2,12 +2,16 @@
 // Fields: +0x0 vtable, +0x4 ptr CWorld.
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
+import { initLayout } from "../runtime/layouts.js";
 import { setClass } from "./classes.ts";
 // </imports>
 
 // vtable 0x4764a0
 export class CGameInput {
     [key: string]: any;   // fields are not declared yet
+    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
+    constructor() { initLayout(this, new.target); }
+
     // Port of sub_404cb7 — PseudoC-result/sub_404cb7.c; ghidra fcn.00404cb7.c; disasm 0x404cb7
     // vtable 0x4764a0 slot +0x10. Empty body; ecx not read; ret 4 (0x404cbb) → one stack slot (never read).
     // Vtable-slot target: takes ecx first (§7a Q1, decided 2026-10-12) although it is not read.

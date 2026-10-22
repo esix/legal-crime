@@ -3,11 +3,10 @@
 // +0x18 int32 "local-player notice created" flag, +0x1c int8 snapshot of CWorld byte +0x1a6 (sub_414ba0).
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
-import { zeroInit } from "../runtime/layouts.js";
 import { lo16s } from "../runtime/mem.js";
-import { CGameObject, setClass } from "./classes.ts";
-import { crtOperatorNew, crtOperatorDelete } from "./crt.js";
-import { readTickCount, queryCommStatus } from "./free_407e51.js";
+import { CControl_Id04, CGameObject, CPtr, setClass } from "./classes.ts";
+import { crtOperatorDelete } from "./crt.js";
+import { queryCommStatus, readTickCount } from "./free_407e51.js";
 // </imports>
 
 // vtable 0x488cbc
@@ -16,8 +15,8 @@ export class CGameObject_Kind8 extends CGameObject {
     // vtable slot +0x24 (on add-to-world). __thiscall: ecx = this (0x436fae: mov ebx, ecx), no stack slots (plain ret
     // @0x436ffd). Returns sub_43af10's eax (0x436ff4 is the last call; eax is untouched until ret).
     onAddedToWorld(): any {
-      const var_c = zeroInit({}, 'CPtr');     // [ebp-0xc] stack CPtr (decision X2 / X3)
-      const var_8 = zeroInit({}, 'CPtr');     // [ebp-0x8] stack CPtr (decision X2 / X3)
+      const var_c = new CPtr();     // [ebp-0xc] stack CPtr (decision X2 / X3)
+      const var_8 = new CPtr();     // [ebp-0x8] stack CPtr (decision X2 / X3)
       // 0x436fb0..0x436fb3: lea eax, [ebp-0xc]; push eax (stays on the stack for sub_429870, _abi.md §8 0x436fc7)
       // 0x436fb4..0x436fbd: lea eax, [ebp-0x8]; push eax; lea eax, [ebx+0x8]; mov ecx, [eax]; mov [ebp-0x4], eax
       // ([ebp-0x4] = &this->field_0x8, only dereferenced below)
@@ -53,8 +52,7 @@ export class CGameObject_Kind8 extends CGameObject {
         // 0x437044..0x437050: mov eax, [ebp-0xc]; mov ecx, [eax]; call sub_43c184; test eax, eax; je 0x437093
         if (this.hasLocalNotice === 0 && this.world.getLocalPlayer() !== 0) {
           // 0x437052..0x43705c: push 0x14; call sub_46a378 (operator new); add esp, 0x4; mov esi, eax
-          let esi: any = crtOperatorNew(0x14);
-          zeroInit(esi, 'CControl_Id04');     // decision X2: new memory is zero-filled (ctor sub_404728 below)
+          let esi: any = new CControl_Id04();
           if (esi) {                          // 0x43705e..0x437060: test esi, esi; je 0x437081
             // 0x437062..0x43706c: mov ecx, [ebp-0xc]; mov ecx, [ecx]; call sub_414ba0; push eax (al-only; callee reads a byte)
             const push_6c = this.world.getSyncPhase();
@@ -99,8 +97,8 @@ export class CGameObject_Kind8 extends CGameObject {
         if ((this.world.getSyncPhase() & 0xff) !== (this.lastSyncPhase & 0xff) &&
             (this.world.isEpisodeLoadedAndJoined() === 0 || this.isSyncTimedOut !== 0)) {
           // 0x43712a
-          const var_14 = zeroInit({}, 'CPtr'); // [ebp-0x14] stack CPtr (decision X2 / X3)
-          const var_10 = zeroInit({}, 'CPtr'); // [ebp-0x10] stack CPtr (decision X2 / X3)
+          const var_14 = new CPtr(); // [ebp-0x14] stack CPtr (decision X2 / X3)
+          const var_10 = new CPtr(); // [ebp-0x10] stack CPtr (decision X2 / X3)
           this.isSyncTimedOut = 0;                 // 0x43712a..0x43712c: xor eax, eax; mov [ebx+0x14], eax
           // 0x43712f..0x437137: lea ecx, [ebx+0x18]; mov [ecx], eax; [ebp-0x4] = ecx (= &this->field_0x18)
           this.hasLocalNotice = 0;
@@ -120,8 +118,7 @@ export class CGameObject_Kind8 extends CGameObject {
           // 0x43717d..0x437189: mov ecx, [ebp-0x8]; mov ecx, [ecx]; call sub_43c184; test eax, eax; je 0x4371ce
           if (this.hasLocalNotice === 0 && this.world.getLocalPlayer() !== 0) {
             // 0x43718b..0x437195: push 0x14; call sub_46a378 (operator new); add esp, 0x4; mov esi, eax
-            let esi: any = crtOperatorNew(0x14);
-            zeroInit(esi, 'CControl_Id04');   // decision X2: new memory is zero-filled (ctor sub_404728 below)
+            let esi: any = new CControl_Id04();
             if (esi) {                        // 0x437197..0x437199: test esi, esi; je 0x4371ba
               // 0x43719b..0x4371a5: mov ecx, [ebp-0x8]; mov ecx, [ecx]; call sub_414ba0; push eax (al-only; callee reads a byte)
               const push_a5 = this.world.getSyncPhase();

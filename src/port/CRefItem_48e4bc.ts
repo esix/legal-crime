@@ -8,7 +8,7 @@ import { G } from "../runtime/globals.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { GetTextExtentPoint32A, SelectObject } from "../runtime/win32.js";
 import { CRefItem, setClass } from "./classes.ts";
-import { strcpy, strlen, crtOperatorDelete } from "./crt.js";
+import { crtOperatorDelete, strcpy, strlen } from "./crt.js";
 // </imports>
 
 // vtable 0x48e4bc

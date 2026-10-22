@@ -7,7 +7,7 @@
 import { fieldPtr, i16, ref } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_10, Ordinal_WSOCK32_52, Ordinal_WSOCK32_9 } from "../runtime/win32.js";
 import { CRefItem, setClass } from "./classes.ts";
-import { memmove, crtOperatorDelete } from "./crt.js";
+import { crtOperatorDelete, memmove } from "./crt.js";
 // </imports>
 
 // vtable 0x48d620

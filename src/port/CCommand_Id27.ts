@@ -3,10 +3,9 @@
 // +0x18 int16[1] = target object id, +0x1c int32[1] = (int16)s3 (mode; Execute acts when it is 1).
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
-import { zeroInit } from "../runtime/layouts.js";
 import { lo16s } from "../runtime/mem.js";
-import { CCommand, setClass } from "./classes.ts";
-import { crtOperatorNew, crtOperatorDelete } from "./crt.js";
+import { CCommand, CHotelHQ, setClass } from "./classes.ts";
+import { crtOperatorDelete } from "./crt.js";
 // </imports>
 
 // vtable 0x483c0c
@@ -25,8 +24,7 @@ export class CCommand_Id27 extends CCommand {
         // 0x428932..0x42893b: push 0xf4240 (1000000); ecx = esi; call [vt+0x70] (CPlayer sub_430951, ret 4)
         if (esi.canAfford(0xf4240)) {  // 0x42893e..0x428940: test eax, eax; je 0x428981
           esi.spendMoney(0xf4240);     // 0x428942..0x42894b: push 0xf4240; ecx = esi; call [vt+0x6c] (CPlayer sub_430860, ret 4)
-          let edi: any = crtOperatorNew(0x50);         // 0x42894e..0x428958: push 0x50; call sub_46a378 (operator new); add esp, 4; edi = eax
-          zeroInit(edi, 'CHotelHQ');          // decision X2: new memory is zero-filled (ctor sub_415090 = CHotelHQ)
+          let edi: any = new CHotelHQ();         // 0x42894e..0x428958: push 0x50; call sub_46a378 (operator new); add esp, 4; edi = eax
           if (edi) {                          // 0x42895a..0x42895c: test edi, edi; je 0x428976 (X9: ported literally)
             // 0x42895e: push esi (player; stays on the stack as sub_415090's 3rd slot)
             // 0x42895f..0x428964: ecx = [ebp-8] (target); call [vt+0x60] (position; building slot +0x60 =

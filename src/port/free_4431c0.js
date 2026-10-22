@@ -16,7 +16,7 @@
 //    with .set(). char* out-buffers are typed-array views written by index.
 // <imports>
 import { cadd, cbyte, uge } from "../runtime/mem.js";
-import { sscanf, atol, atoi } from "./crt.js";
+import { atoi, atol, sscanf } from "./crt.js";
 // </imports>
 
 // Port of sub_4431c0 — PseudoC-result/sub_4431c0.c; ghidra fcn.004431c0.c; disasm 0x4431c0

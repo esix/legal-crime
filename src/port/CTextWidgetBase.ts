@@ -2,12 +2,16 @@
 // Layout: docs/specs/structs/_layouts.json "CTextWidgetBase" (packed: dwords at +0x7/+0xb/+0xf);
 // spec UIObjectsSmall.md §12. Slots: +0x0 sub_4072a0, +0x4 sub_4072b0 (_vtables.json 0x476648).
 // <imports>
+import { initLayout } from "../runtime/layouts.js";
 import { setClass } from "./classes.ts";
 // </imports>
 
 // vtable 0x476648
 export class CTextWidgetBase {
     [key: string]: any;   // fields are not declared yet
+    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
+    constructor() { initLayout(this, new.target); }
+
     // Port of sub_4072a0 — PseudoC-result/sub_4072a0.c; ghidra fcn.004072a0.c; disasm 0x4072a0
     // ABI: no register or stack slot is read; plain `ret` (0x4072a4). Vtable 0x476648 slot +0x0, so it takes
     // ecx first although the body never reads it (_conventions.md §7a Q1; _abi.json vslot_ecx_added).

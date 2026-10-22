@@ -2,11 +2,15 @@
 // (docs/specs/structs/Audio.md §7.1; _layouts.json "CMmChunk": +0x0 ckid, +0x4 cksize, +0x8 fccType, all u32).
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
+import { initLayout } from "../runtime/layouts.js";
 // </imports>
 
-// CMmChunk has no vtable; its member functions are methods of this class. zeroInit(obj, 'CMmChunk') gives an object its prototype.
+// CMmChunk has no vtable; its member functions are methods of this class (create one with new CMmChunk()).
 export class CMmChunk {
     [key: string]: any;   // fields are not declared yet
+    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
+    constructor() { initLayout(this, new.target); }
+
 
     // Port of sub_446f50 — PseudoC-result/sub_446f50.c; ghidra fcn.00446f50.c; disasm 0x446f50
     // __thiscall (ecx = this), 4 stack slots (ret 0x10 @0x446f87). Calls the base ctor sub_447080, then

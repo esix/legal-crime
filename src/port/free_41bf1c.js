@@ -29,7 +29,8 @@ import { ro_i32, ro_u16, ro_u32, ro_u8 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { cbyte, csbyte, hi16u, lo16s, rd32, setLo16, uge, ult, unported, wr32 } from "../runtime/mem.js";
 import { DispatchMessageA, GetMessageA, MessageBoxA, TranslateMessage } from "../runtime/win32.js";
-import { memmove, crtOperatorNew, strstr } from "./crt.js";
+import { CApp } from "./classes.ts";
+import { memmove, strstr } from "./crt.js";
 import { destroyGlobalApp } from "./free_4167a0.js";
 // </imports>
 
@@ -193,9 +194,8 @@ export function winMain(hInstance, unused1, cmdLine, nCmdShow) {
             break;
     }
     // 0x41ec43..0x41ec50: push 0x10844; call operator new; add esp,4; mov ebx, eax
-    ebx = crtOperatorNew(0x10844);
+    ebx = new CApp();
     if (ebx !== 0) {                                    // 0x41ec52: test ebx,ebx; je 0x41ec5f
-        zeroInit(ebx, 'CApp');                          // decision X2: new memory is zero-filled
         ebx = ebx.initApp();                          // 0x41ec56..0x41ec5d: mov ecx, ebx; call 0x419337; mov ebx, eax
     }
     G.data_477994 = ebx;                                // 0x41ec61: mov [0x477994], ebx

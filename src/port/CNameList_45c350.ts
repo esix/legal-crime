@@ -4,14 +4,17 @@
 // The CList sits at offset 0, so every `ecx = this` handed to a CList routine is arg1.field_0x0.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { zeroInit } from "../runtime/layouts.js";
+import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { crtOperatorNew } from "./crt.js";
 import { nameItemMatchesRecord } from "./free_457d79.js";
 // </imports>
 
-// CNameList_45c350 has no vtable; its member functions are methods of this class. zeroInit(obj, 'CNameList_45c350') gives an object its prototype.
+// CNameList_45c350 has no vtable; its member functions are methods of this class (create one with new CNameList_45c350()).
 export class CNameList_45c350 {
     [key: string]: any;   // fields are not declared yet
+    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
+    constructor() { initLayout(this, new.target); }
+
 
     // Port of sub_45c350 — PseudoC-result/sub_45c350.c; ghidra fcn.0045c350.c; disasm 0x45c350
     // ABI: ecx = this; plain `ret`; returns this.

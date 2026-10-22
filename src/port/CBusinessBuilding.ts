@@ -52,14 +52,13 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_f32, ro_f64, ro_i16, ro_i32, ro_u16, ro_u32 } from "../runtime/image.js";
-import { zeroInit } from "../runtime/layouts.js";
 import { cbyte, fieldPtr, hi16s, i16, idiv32, irem32, lo16s, lo16u, localRef, pack16, setLo16, u16, udiv32, uge, ugt, ule, ult, unported, urem32 } from "../runtime/mem.js";
 import { div, fcomSW, fromDouble, fromInt32, mul, sub, toFloat32 } from "../runtime/x87.js";
-import { CStaticObject, setClass, randomBelow } from "./classes.ts";
-import { strncpy, sprintf, crtLoadDouble, crtFtoUint16, crtFtol, crtOperatorNew, crtUint32ToDouble } from "./crt.js";
+import { CCommandEx_48da88, CCommand_Id21, CCommand_Id24, CCommand_Id30, CCommand_Id33, CPtr, CStaticObject, randomBelow, setClass } from "./classes.ts";
+import { crtFtoUint16, crtFtol, crtLoadDouble, crtUint32ToDouble, sprintf, strncpy } from "./crt.js";
 import { getMinutesPerWeek } from "./free_402000.js";
 import { addGameTime } from "./free_402d20.js";
-import { postGameMessage, playGameSound, formatNumberWithSpaces, readTickCount } from "./free_407e51.js";
+import { formatNumberWithSpaces, playGameSound, postGameMessage, readTickCount } from "./free_407e51.js";
 import { getBaseTimeInterval } from "./free_40f126.js";
 import { getBusinessValueTier } from "./free_41bf1c.js";
 import { clearGameHudButton, setGameHudButton } from "./free_433b20.js";
@@ -70,11 +69,11 @@ export class CBusinessBuilding extends CStaticObject {
     // Port of sub_420d80 — PseudoC-result/sub_420d80.c; ghidra fcn.00420d80.c (absent); disasm 0x420d80
     // vtable slot +0x24 (placed on map: schedule timers); fastcall (this), plain ret (0x420e4a).
     onAddedToWorld(): any {
-      const var_18 = zeroInit({}, 'CPtr');  // [ebp-0x18] stack CPtr (decision X2 / X3)
-      const var_14 = zeroInit({}, 'CPtr');  // [ebp-0x14] stack CPtr (decision X2 / X3)
-      const var_10 = zeroInit({}, 'CPtr');  // [ebp-0x10] stack CPtr (decision X2 / X3)
-      const var_c = zeroInit({}, 'CPtr');   // [ebp-0xc] stack CPtr (decision X2 / X3)
-      const var_8 = zeroInit({}, 'CPtr');   // [ebp-0x8] stack CPtr (decision X2 / X3)
+      const var_18 = new CPtr();  // [ebp-0x18] stack CPtr (decision X2 / X3)
+      const var_14 = new CPtr();  // [ebp-0x14] stack CPtr (decision X2 / X3)
+      const var_10 = new CPtr();  // [ebp-0x10] stack CPtr (decision X2 / X3)
+      const var_c = new CPtr();   // [ebp-0xc] stack CPtr (decision X2 / X3)
+      const var_8 = new CPtr();   // [ebp-0x8] stack CPtr (decision X2 / X3)
       super.onAddedToWorld();                     // 0x420d89..0x420d8b: ecx = ebx; call sub_438630
       // 0x420d90..0x420d9c: lea eax,[ebp-0x18]; push eax; lea eax,[ebx+8]; ecx = [eax]; [ebp-4] = eax
       // (&this->field_0x8, only dereferenced below); call sub_43c150 (ret 4); 0x420da1: push dword [eax]
@@ -154,9 +153,9 @@ export class CBusinessBuilding extends CStaticObject {
     onTimerEvent(eventCode: any): any {
       const dx = lo16s(eventCode);               // 0x420ee0: mov dx, word [ebp+8]
       if (dx === 0x4) {                     // 0x420ee4..0x420ee8: cmp dx, 4; jne 0x420f7c
-        const var_38 = zeroInit({}, 'CPtr');  // [ebp-0x38] stack CPtr (decision X2 / X3)
-        const var_34 = zeroInit({}, 'CPtr');  // [ebp-0x34] stack CPtr (decision X2 / X3)
-        const var_30 = zeroInit({}, 'CPtr');  // [ebp-0x30] stack CPtr (decision X2 / X3)
+        const var_38 = new CPtr();  // [ebp-0x38] stack CPtr (decision X2 / X3)
+        const var_34 = new CPtr();  // [ebp-0x34] stack CPtr (decision X2 / X3)
+        const var_30 = new CPtr();  // [ebp-0x30] stack CPtr (decision X2 / X3)
         // 0x420eee..0x420ef4: push esi; ecx = [esi+0x40] (block); call [vt+0x188] (CCityBlock sub_41fe80, ret 4)
         const blk = this.parentBlock;
         this.collectorActive = blk.getCollectorStatusFor(this) | 0;   // 0x420efa: mov [esi+0xcc], eax
@@ -199,9 +198,9 @@ export class CBusinessBuilding extends CStaticObject {
       if (dx === 0x2) {                     // 0x420f98..0x420f9c: cmp dx, 2; jne 0x421011
         // 0x420f9e..0x420fae: eax = [esi+0xb4]; imul eax, eax, 0x30; cmp dword [eax+0x47ddc8], 0; je 0x421011
         if (ro_i32(0x47ddc8 + Math.imul(this.businessType, 0x30)) !== 0) {
-          const var_c = zeroInit({}, 'CPtr');  // [ebp-0xc] stack CPtr (decision X2 / X3)
-          const var_8 = zeroInit({}, 'CPtr');  // [ebp-0x8] stack CPtr (decision X2 / X3)
-          const var_4 = zeroInit({}, 'CPtr');  // [ebp-0x4] stack CPtr (decision X2 / X3)
+          const var_c = new CPtr();  // [ebp-0xc] stack CPtr (decision X2 / X3)
+          const var_8 = new CPtr();  // [ebp-0x8] stack CPtr (decision X2 / X3)
+          const var_4 = new CPtr();  // [ebp-0x4] stack CPtr (decision X2 / X3)
           this.incomePercent = 0x64;            // 0x420fb0: mov word [esi+0xbc], 0x64
           // 0x420fb9: fld dword [0x4802a4] (ro float32 100.0, _globals.md); 0x420fbf: fstp dword [esi+0xc0]
           this.incomePercentF = toFloat32(fromDouble(ro_f32(0x4802a4)));
@@ -748,7 +747,7 @@ export class CBusinessBuilding extends CStaticObject {
         case 0: {
           // ---- 0x421d17 (fragment sub_421d17) ----
           // 0x421d17..0x421d1e: push 0x30; call sub_46a378 (operator new); add esp, 4
-          let ebx_o: any = zeroInit(crtOperatorNew(0x30), 'CCommand_Id30');   // decision X2 (ctor sub_4289a0 = CCommand_Id30)
+          let ebx_o: any = new CCommand_Id30();   // decision X2 (ctor sub_4289a0 = CCommand_Id30)
           if (ebx_o) {                      // 0x421d21..0x421d25: mov ebx, eax; test ebx, ebx; je 0x421d34
             // 0x421d27..0x421d2d: push esi; push [esi+8]; ecx = ebx; call sub_4289a0 (ret 8); 0x421d32: mov ebx, eax
             ebx_o = ebx_o.initCommandId30(this.world, this);
@@ -759,7 +758,7 @@ export class CBusinessBuilding extends CStaticObject {
         case 1: {
           // ---- 0x421d42 (fragment sub_421d42) ----
           // 0x421d42..0x421d49: push 0x6c; call sub_46a378 (operator new); add esp, 4
-          let ebx_o: any = zeroInit(crtOperatorNew(0x6c), 'CCommand_Id33');   // decision X2 (ctor sub_445ca4 = CCommand_Id33)
+          let ebx_o: any = new CCommand_Id33();   // decision X2 (ctor sub_445ca4 = CCommand_Id33)
           if (ebx_o) {                      // 0x421d4c..0x421d50: mov ebx, eax; test ebx, ebx; je 0x421d61
             // 0x421d52..0x421d5a: push 1; push esi; push [esi+8]; ecx = ebx; call sub_445ca4 (ret 0xc); 0x421d5f: mov ebx, eax
             ebx_o = ebx_o.initCommandId33(this.world, this, 1);
@@ -785,7 +784,7 @@ export class CBusinessBuilding extends CStaticObject {
         case 8: {
           // ---- 0x421d9b (fragment sub_421d9b) ----
           // 0x421d9b..0x421da2: push 0x28; call sub_46a378 (operator new); add esp, 4
-          let ebx_o: any = zeroInit(crtOperatorNew(0x28), 'CCommand_Id24');   // decision X2 (ctor sub_428752 = CCommand_Id24)
+          let ebx_o: any = new CCommand_Id24();   // decision X2 (ctor sub_428752 = CCommand_Id24)
           if (ebx_o) {                      // 0x421da5..0x421da9: mov ebx, eax; test ebx, ebx; je 0x421dc4
             // 0x421dab..0x421db1: push 1; ecx = esi; call [vt+0x8c] (sub_4029a0, pops nothing): the 1 stays on the
             // stack as sub_428752's 3rd stack arg (_abi.md §8, 0x421dbd)
@@ -799,7 +798,7 @@ export class CBusinessBuilding extends CStaticObject {
         case 10: case 11: case 13: {
           // ---- 0x421dcf (fragment sub_421dcf) ----
           // 0x421dcf..0x421dd6: push 0x28; call sub_46a378 (operator new); add esp, 4
-          let ebx_o: any = zeroInit(crtOperatorNew(0x28), 'CCommand_Id24');   // decision X2 (ctor sub_428752 = CCommand_Id24)
+          let ebx_o: any = new CCommand_Id24();   // decision X2 (ctor sub_428752 = CCommand_Id24)
           if (ebx_o) {                      // 0x421dd9..0x421ddd: mov ebx, eax; test ebx, ebx; je 0x421ded
             // 0x421ddf..0x421de6: push edi; push esi; push [esi+8]; ecx = ebx; call sub_428752 (ret 0xc)
             // edi's upper 16 bits are the caller's stale edi; sub_428752 reads this slot only as a word
@@ -815,7 +814,7 @@ export class CBusinessBuilding extends CStaticObject {
             return;                         // eax not set: original returns caller's stale eax
           }
           // 0x421dfe..0x421e05: push 0x38; call sub_46a378 (operator new); add esp, 4
-          let ebx_o: any = zeroInit(crtOperatorNew(0x38), 'CCommand_Id21');   // decision X2 (ctor sub_427000 = CCommand_Id21)
+          let ebx_o: any = new CCommand_Id21();   // decision X2 (ctor sub_427000 = CCommand_Id21)
           if (ebx_o) {                      // 0x421e08..0x421e0c: mov ebx, eax; test ebx, ebx; je 0x421e22
             // 0x421e0e..0x421e1b: movsx ecx, di; add ecx, -0x1e; push ecx; push esi; push [esi+8]; ecx = ebx;
             // call sub_427000 (ret 0xc); 0x421e20: mov ebx, eax
@@ -1609,15 +1608,14 @@ export class CBusinessBuilding extends CStaticObject {
         eax = this.getAttemptsBeforeAlarm(attacker.getUnitType());
         if (lo16s(eax) === bx) {                          // 0x423070..0x423073: cmp ax, bx; je 0x42320c
           // 0x42320c..0x423213: push 0x78; call sub_46a378 (operator new); add esp, 4
-          let var_118: any = crtOperatorNew(0x78);
+          let var_118: any = new CCommandEx_48da88();
           if (var_118 !== 0) {                            // 0x423216..0x42321e: test eax, eax; [ebp-0x118] = eax; je 0x423233
-            zeroInit(var_118, 'CCommandEx_48da88');       // decision X2: new memory is zero-filled (class of sub_4460c5, size 0x78)
             // 0x423220..0x423228: push 0; push edi; push [esi+0x8]; ecx = eax; call sub_4460c5 (ret 0xc)
             var_118 = var_118.initCommandEx48da88(this.world, attacker, 0);   // 0x42322d: [ebp-0x118] = eax
           }
           // 0x423233..0x423242: lea ecx,[ebp-0x114]; push ecx; lea ecx,[esi+0x8]; [ebp-0x4] = ecx; ecx = [ecx];
           // call sub_43c150 (ret 4); 0x423247: push dword [eax]
-          const var_114 = zeroInit({}, 'CPtr');           // [ebp-0x114] stack CPtr (decision X2 / X3)
+          const var_114 = new CPtr();           // [ebp-0x114] stack CPtr (decision X2 / X3)
           const tick = this.world.copyGameTimeTo(var_114).field_0x0;
           // 0x423249..0x423256: push 1; push [ebp-0x118]; ecx = [[ebp-0x4]] (world); call sub_43af10 (ret 0xc)
           this.world.scheduleEvent(var_118, 1, tick);
@@ -2014,8 +2012,8 @@ export class CBusinessBuilding extends CStaticObject {
     // vtable slot +0x11c. fastcall (this), plain ret (0x4237fc). PseudoC is wrong here (CBusinessBuilding.md);
     // the stack trace below is from the disassembly. Returns 1 iff (u32)(this+0xd0 + sub_416790()) >= (u32)now.
     isUnderAttack(): any {
-      const var_8 = zeroInit({}, 'CPtr');    // [ebp-0x8] stack CPtr (decision X2 / X3)
-      const var_4 = zeroInit({}, 'CPtr');    // [ebp-0x4] stack CPtr (decision X2 / X3)
+      const var_8 = new CPtr();    // [ebp-0x8] stack CPtr (decision X2 / X3)
+      const var_4 = new CPtr();    // [ebp-0x4] stack CPtr (decision X2 / X3)
       const eax_1 = getBaseTimeInterval();            // 0x4237b9: call sub_416790
       // 0x4237be..0x4237c2: push eax; lea ecx, [ebp-0x8]; call sub_402cb0 (ret 4 pops the pushed eax)
       const eax_2 = var_8.setValue(eax_1);
@@ -2033,8 +2031,8 @@ export class CBusinessBuilding extends CStaticObject {
     // Port of sub_423800 — PseudoC-result/sub_423800.c; ghidra fcn.00423800.c (absent); disasm 0x423800
     // vtable slot +0xec (TakeDamage override). thiscall (this, s0, s1), ret 8 (0x423837).
     adjustHitPoints(delta: any, source: any): any {
-      const var_8 = zeroInit({}, 'CPtr');    // [ebp-0x8] stack CPtr (decision X2 / X3)
-      const var_4 = zeroInit({}, 'CPtr');    // [ebp-0x4] stack CPtr (decision X2 / X3)
+      const var_8 = new CPtr();    // [ebp-0x8] stack CPtr (decision X2 / X3)
+      const var_4 = new CPtr();    // [ebp-0x4] stack CPtr (decision X2 / X3)
       // 0x423809..0x423811: push [ebp+0xc]; push [ebp+0x8]; ecx = this; call sub_438710 (ret 8, returns none)
       super.adjustHitPoints(delta, source);
       // 0x423816..0x42381d: lea eax, [ebp-0x8]; push eax; ecx = [this+8]; call sub_43c150
@@ -2201,10 +2199,10 @@ export class CBusinessBuilding extends CStaticObject {
     // ctor: thiscall (this, world, packedPos, owner, businessIdx), ret 0x10 (0x420d7b). Returns this.
     /** Constructor (CBusinessBuilding). */
     initBusinessBuilding(world: any, packedPos: any, owner: any, businessIdx: any): any {
-      const var_10 = zeroInit({}, 'CPtr');  // [ebp-0x10] stack CPtr (decision X2 / X3)
-      const var_c = zeroInit({}, 'CPtr');   // [ebp-0xc] stack CPtr (decision X2 / X3)
-      const var_8 = zeroInit({}, 'CPtr');   // [ebp-0x8] stack CPtr (decision X2 / X3)
-      const var_4 = zeroInit({}, 'CPtr');   // [ebp-0x4] stack CPtr (decision X2 / X3)
+      const var_10 = new CPtr();  // [ebp-0x10] stack CPtr (decision X2 / X3)
+      const var_c = new CPtr();   // [ebp-0xc] stack CPtr (decision X2 / X3)
+      const var_8 = new CPtr();   // [ebp-0x8] stack CPtr (decision X2 / X3)
+      const var_4 = new CPtr();   // [ebp-0x4] stack CPtr (decision X2 / X3)
       // 0x420c99..0x420ca1: push [ebp+0xc]; push [ebp+8]; ecx = ebx; call sub_4027e0 (CStaticObject ctor)
       this.initStaticObject(world, packedPos);
       this.unusedTimeB8.clearValue();          // 0x420ca6..0x420cac: lea ecx,[ebx+0xb8]; call sub_4208f0 (CPtr init)
@@ -2252,14 +2250,14 @@ export class CBusinessBuilding extends CStaticObject {
 // Code of sub_420ed5 from 0x42101f (event 1 with a nonzero table +0x08 value), split out only for readability;
 // it is part of sub_420ed5 (same frame: [ebp-0x2c..ebp-0x10] are sub_420ed5's stack CPtrs). Returns 1 (0x421011).
 function bizTimerEvent1_42101f(esi: any) {
-  const var_2c = zeroInit({}, 'CPtr');  // [ebp-0x2c] stack CPtr (decision X2 / X3)
-  const var_28 = zeroInit({}, 'CPtr');  // [ebp-0x28] stack CPtr (decision X2 / X3)
-  const var_24 = zeroInit({}, 'CPtr');  // [ebp-0x24] stack CPtr (decision X2 / X3)
-  const var_20 = zeroInit({}, 'CPtr');  // [ebp-0x20] stack CPtr (decision X2 / X3)
-  const var_1c = zeroInit({}, 'CPtr');  // [ebp-0x1c] stack CPtr (decision X2 / X3)
-  const var_18 = zeroInit({}, 'CPtr');  // [ebp-0x18] stack CPtr (decision X2 / X3)
-  const var_14 = zeroInit({}, 'CPtr');  // [ebp-0x14] stack CPtr (decision X2 / X3)
-  const var_10 = zeroInit({}, 'CPtr');  // [ebp-0x10] stack CPtr (decision X2 / X3)
+  const var_2c = new CPtr();  // [ebp-0x2c] stack CPtr (decision X2 / X3)
+  const var_28 = new CPtr();  // [ebp-0x28] stack CPtr (decision X2 / X3)
+  const var_24 = new CPtr();  // [ebp-0x24] stack CPtr (decision X2 / X3)
+  const var_20 = new CPtr();  // [ebp-0x20] stack CPtr (decision X2 / X3)
+  const var_1c = new CPtr();  // [ebp-0x1c] stack CPtr (decision X2 / X3)
+  const var_18 = new CPtr();  // [ebp-0x18] stack CPtr (decision X2 / X3)
+  const var_14 = new CPtr();  // [ebp-0x14] stack CPtr (decision X2 / X3)
+  const var_10 = new CPtr();  // [ebp-0x10] stack CPtr (decision X2 / X3)
   var_2c.clearValue();                   // 0x42101f..0x421022: lea ecx,[ebp-0x2c]; call sub_4208f0
   var_28.clearValue();                   // 0x421027..0x42102a: lea ecx,[ebp-0x28]; call sub_4208f0
   // 0x42102f..0x42103b: lea ecx,[ebp-0x24]; push ecx; ecx = [esi+8]; call sub_43c150 (ret 4); push dword [eax]

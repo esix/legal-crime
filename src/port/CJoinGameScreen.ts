@@ -27,21 +27,25 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_i32, ro_u32 } from "../runtime/image.js";
-import { zeroInit } from "../runtime/layouts.js";
+import { initLayout, zeroInit } from "../runtime/layouts.js";
 import { cbyte, fieldPtr, lo16s, lo16u, localRef, ref, ugt, ult } from "../runtime/mem.js";
 import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
-import { strcpy, sprintf, crtOperatorNew, crtOperatorDelete } from "./crt.js";
+import { CBuffer256, CDib, CInfoWindow, CPacket } from "./classes.ts";
+import { crtOperatorDelete, crtOperatorNew, sprintf, strcpy } from "./crt.js";
 import { ddLoadBitmap, ddSetColorKey } from "./free_402000.js";
-import { formatNumberWithSpaces, readTickCount, isPlayerSlotStatusNegative } from "./free_407e51.js";
-import { getListCountSigned, getPlayerEntryName, getPlayerEntryInfoText, getGameRecordId, getGameRecordAddress, restoreAppSurfaces, drawShadowedTextAligned } from "./free_4167a0.js";
+import { formatNumberWithSpaces, isPlayerSlotStatusNegative, readTickCount } from "./free_407e51.js";
+import { drawShadowedTextAligned, getGameRecordAddress, getGameRecordId, getListCountSigned, getPlayerEntryInfoText, getPlayerEntryName, restoreAppSurfaces } from "./free_4167a0.js";
 import { appendErrorLog } from "./free_433b20.js";
-import { parsePlayerIdMessage, parseKickPlayerMessage } from "./free_4431c0.js";
+import { parseKickPlayerMessage, parsePlayerIdMessage } from "./free_4431c0.js";
 import { parseGameSetupPacket, pruneStalePlayerItems } from "./free_443ae4.js";
 // </imports>
 
-// CJoinGameScreen has no vtable; its member functions are methods of this class. zeroInit(obj, 'CJoinGameScreen') gives an object its prototype.
+// CJoinGameScreen has no vtable; its member functions are methods of this class (create one with new CJoinGameScreen()).
 export class CJoinGameScreen {
     [key: string]: any;   // fields are not declared yet
+    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
+    constructor() { initLayout(this, new.target); }
+
 
     // Port of sub_417860 — PseudoC-result/sub_417860.c; ghidra fcn.00417860.c; disasm 0x417860
     // ctor. __thiscall/fastcall: ecx = this (@0x417867), plain `ret` (0x417a31). Returns this (0x417a2b).
@@ -149,9 +153,9 @@ export class CJoinGameScreen {
     // Returns 1, or 0 on failure.
     /** Loads JoinGame.bmp and JoinGaBu.bmp surfaces and hands buttons to the scroll bar; 1 on success. */
     loadScreenSurfaces(): any {
-      const var_1c = zeroInit({}, 'CDib');                // [ebp-0x1c] stack CDib (decision X2 for stack-local structs)
+      const var_1c = new CDib();                // [ebp-0x1c] stack CDib (decision X2 for stack-local structs)
       var_1c.initDib();                                 // 0x417b1d..0x417b20: lea ecx, [ebp-0x1c]; call sub_407d50 (CDib ctor)
-      const var_14 = zeroInit({}, 'CDib');                // [ebp-0x14] stack CDib (decision X2 for stack-local structs)
+      const var_14 = new CDib();                // [ebp-0x14] stack CDib (decision X2 for stack-local structs)
       var_14.initDib();                                 // 0x417b25..0x417b28: lea ecx, [ebp-0x14]; call sub_407d50 (CDib ctor)
       const var_c = G.data_477994.getPrimarySurface();            // 0x417b2d..0x417b38: ecx = [0x477994]; call sub_407800; mov [ebp-0xc], eax
       const var_4 = G.data_477994.getDirectDraw();            // 0x417b3b..0x417b46: ecx = [0x477994]; call sub_407820; mov [ebp-0x4], eax
@@ -563,8 +567,7 @@ export class CJoinGameScreen {
         var_14.bltFast(ro_i32(0x477890), ro_i32(0x477894), this.buttonSurface, var_24, 0x11);
         if (var_10 !== 0) {                               // 0x418656..0x41865a: cmp dword [ebp-0x10], 0x0; je 0x4186fc
           // 0x418660..0x41866d: push 0x10c; call sub_46a378 (operator new); add esp, 4; mov ebx, eax
-          let ebx: any = crtOperatorNew(0x10c);
-          zeroInit(ebx, 'CPacket');                       // decision X2: new memory is zero-filled (ctor sub_442b70 = CPacket)
+          let ebx: any = new CPacket();
           if (ebx !== 0) {                                // 0x41866f..0x418671: test ebx, ebx; je 0x41867c
             ebx = ebx.initPacket();                        // 0x418673..0x41867a: mov ecx, ebx; call sub_442b70; mov ebx, eax
           }
@@ -702,8 +705,7 @@ export class CJoinGameScreen {
           // 0x4188c5..0x4188d0: mov cx, word [esi+0xf8]; cmp cx, word [ebp-0x14]; jne 0x418af8
           if (lo16u(this.playerSlotId) !== lo16u(var_14.get())) break;
           // 0x4188d6..0x4188e3: push 0x6c4; call sub_46a378 (operator new); add esp, 4; mov ebx, eax
-          ebx = crtOperatorNew(0x6c4);
-          zeroInit(ebx, 'CInfoWindow');                   // decision X2: new memory is zero-filled (ctor sub_447a41)
+          ebx = new CInfoWindow();
           eax = ebx;
           if (ebx !== 0) {                                // 0x4188e5..0x4188e7: test ebx, ebx; je 0x418903
             // 0x4188e9..0x4188f4: push 0x1; push 0x8; push 0x8; ecx = 0x4a0cc0; call sub_467000 (pops 2)
@@ -729,8 +731,7 @@ export class CJoinGameScreen {
           eax = G.data_477994.replaceInfoWindow(ebx, 2);
           if (var_c !== 0) {                              // 0x418967..0x41896b: cmp dword [ebp-0xc], 0x0; je 0x418a0d
             // 0x418971..0x41897e: push 0x10c; call sub_46a378 (operator new); add esp, 4; mov ebx, eax
-            ebx = crtOperatorNew(0x10c);
-            zeroInit(ebx, 'CPacket');                     // decision X2: new memory is zero-filled (ctor sub_442b70 = CPacket)
+            ebx = new CPacket();
             eax = ebx;
             if (ebx !== 0) {                              // 0x418980..0x418982: test ebx, ebx; je 0x41898d
               ebx = ebx.initPacket();                      // 0x418984..0x41898b: mov ecx, ebx; call sub_442b70; mov ebx, eax
@@ -785,8 +786,7 @@ export class CJoinGameScreen {
         }
         case 0x418a57: {                                  // type 10
           // 0x418a57..0x418a64: push 0x6c4; call sub_46a378 (operator new); add esp, 4; mov ebx, eax
-          ebx = crtOperatorNew(0x6c4);
-          zeroInit(ebx, 'CInfoWindow');                   // decision X2: new memory is zero-filled (ctor sub_447a41)
+          ebx = new CInfoWindow();
           eax = ebx;
           if (ebx !== 0) {                                // 0x418a66..0x418a68: test ebx, ebx; je 0x418a84
             // 0x418a6a..0x418a75: push 0x1; push 0xd; push 0x8; ecx = 0x4a0cc0; call sub_467000 (pops 2)
@@ -845,8 +845,7 @@ export class CJoinGameScreen {
           if (eax !== 0) {                                  // 0x418d56..0x418d58: test eax, eax; jne 0x418d44
             return eax;                                     // 0x418d44..0x418d4a
           }
-          eax = crtOperatorNew(0x6c4);                          // 0x418d5a..0x418d64: push 0x6c4; call operator new; add esp, 4
-          zeroInit(eax, 'CInfoWindow');                     // decision X2: new memory is zero-filled
+          eax = new CInfoWindow();                          // 0x418d5a..0x418d64: push 0x6c4; call operator new; add esp, 4
           ebx = eax;                                        // 0x418d67: mov ebx, eax
           if (ebx) {                                        // 0x418d69..0x418d6b: test ebx, ebx; je 0x418d87
             // 0x418d6d: push 1 — left on the stack by sub_467000 (callee pops 2 slots), becomes s1 of sub_447a41 (§7a stack sharing)
@@ -906,8 +905,7 @@ export class CJoinGameScreen {
         if (ebx === 0) {                                    // 0x418beb..0x418bed: test ebx, ebx; je 0x418d44
           return eax;                                       // 0x418d44..0x418d4a
         }
-        eax = crtOperatorNew(0x11c);                            // 0x418bf3..0x418bfd: push 0x11c; call operator new; add esp, 4
-        zeroInit(eax, 'CBuffer256');                        // decision X2: new memory is zero-filled
+        eax = new CBuffer256();                            // 0x418bf3..0x418bfd: push 0x11c; call operator new; add esp, 4
         edi = eax;                                          // 0x418c00: mov edi, eax
         if (edi) {                                          // 0x418c02..0x418c04: test edi, edi; je 0x418c0f
           eax = edi.initBuffer256();                            // 0x418c06..0x418c08: mov ecx, edi; call sub_43e618 (CBuffer256 ctor)
@@ -938,8 +936,7 @@ export class CJoinGameScreen {
       }
       eax = readTickCount();                                   // 0x418c7e: call sub_408b87
       esi.field_0x280 = eax >>> 0;                          // 0x418c83: mov [esi+0x280], eax
-      eax = crtOperatorNew(0x10c);                              // 0x418c89..0x418c93: push 0x10c; call operator new; add esp, 4
-      zeroInit(eax, 'CPacket');                             // decision X2: new memory is zero-filled
+      eax = new CPacket();                              // 0x418c89..0x418c93: push 0x10c; call operator new; add esp, 4
       ebx = eax;                                            // 0x418c96: mov ebx, eax
       if (ebx) {                                            // 0x418c98..0x418c9a: test ebx, ebx; je 0x418ca5
         eax = ebx.initPacket();                              // 0x418c9c..0x418c9e: mov ecx, ebx; call sub_442b70 (CPacket ctor)
@@ -979,8 +976,7 @@ export class CJoinGameScreen {
         if (eax !== 0) {                                    // 0x418e0e..0x418e10: test eax, eax; jne 0x418d44
           return eax;                                       // 0x418d44..0x418d4a
         }
-        eax = crtOperatorNew(0x6c4);                            // 0x418e16..0x418e20: push 0x6c4; call operator new; add esp, 4
-        zeroInit(eax, 'CInfoWindow');                       // decision X2: new memory is zero-filled
+        eax = new CInfoWindow();                            // 0x418e16..0x418e20: push 0x6c4; call operator new; add esp, 4
         ebx = eax;                                          // 0x418e23: mov ebx, eax
         if (ebx) {                                          // 0x418e25..0x418e27: test ebx, ebx; je 0x418e43
           // 0x418e29: push 1 — left on the stack by sub_467000 (callee pops 2 slots), becomes s1 of sub_447a41 (§7a stack sharing)

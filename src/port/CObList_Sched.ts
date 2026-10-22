@@ -2,14 +2,17 @@
 // One bucket of a CScheduler day array (E.3a). field_0x4 = embedded CList (nested object, §I).
 // Elements are CRefItem_4777f0 event records, inserted directly as the CList item.
 // <imports>
-import { zeroInit } from "../runtime/layouts.js";
-import { setClass } from "./classes.ts";
-import { crtOperatorNew, crtOperatorDelete } from "./crt.js";
+import { initLayout } from "../runtime/layouts.js";
+import { CPtr, CRefItem_4777f0, setClass } from "./classes.ts";
+import { crtOperatorDelete } from "./crt.js";
 // </imports>
 
 // vtable 0x477828
 export class CObList_Sched {
     [key: string]: any;   // fields are not declared yet
+    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
+    constructor() { initLayout(this, new.target); }
+
     // Port of sub_416825 — PseudoC-result/sub_416825.c; ghidra (absent); disasm 0x416825
     // Slot +0x08. __thiscall (ecx = this), 2 stack slots (ret 8): s0 = CList op; s1 is popped but never
     // read (callers push it, e.g. 0x41694a push edi(0)). Returns the event target (event+8) or 0.
@@ -69,8 +72,8 @@ export class CObList_Sched {
     // sub_417620), s2 = time. Appends a new event record (insert mode 8). Returns the sub_41f3e0 result.
     /** Append a new scheduled event record (target, code, time) to this bucket */
     addEvent(target: any, code: any, time: any): any {
-        const var_4 = zeroInit({}, 'CPtr'); // [ebp-0x4] stack CPtr temporary (decision X2 / X3)
-        let ebx: any = zeroInit(crtOperatorNew(0x14), 'CRefItem_4777f0');  // 0x4168fa..0x416904: push 0x14; call operator new; add esp, 4; mov ebx, eax; decision X2 (ctor sub_417620 = CRefItem_4777f0)
+        const var_4 = new CPtr(); // [ebp-0x4] stack CPtr temporary (decision X2 / X3)
+        let ebx: any = new CRefItem_4777f0();  // 0x4168fa..0x416904: push 0x14; call operator new; add esp, 4; mov ebx, eax; decision X2 (ctor sub_417620 = CRefItem_4777f0)
         if (ebx) {                          // 0x416906..0x416908: test ebx, ebx; je 0x416926
             const eax = var_4.setValue(time);   // 0x41690a..0x416910: push dword [ebp+0x10]; lea ecx, [ebp-4]; call sub_402cb0
             // 0x416915..0x416924: push dword [eax]; push dword [ebp+0xc]; push dword [ebp+8]; mov ecx, ebx; call sub_417620; mov ebx, eax

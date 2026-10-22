@@ -4628,6 +4628,18 @@ export function registerClasses(namespace) {
     }
 }
 
+// Layout initializer for `new X()` (root class constructors): X's fields and __cls, as zeroInit does.
+const LAYOUT_OF = new Map();      // class -> layout name
+export function initLayout(obj, cls) {
+    if (!LAYOUT_OF.size) for (const [name, C] of CLASSES) LAYOUT_OF.set(C, name);
+    const name = LAYOUT_OF.get(cls);
+    if (!name) throw new Error('initLayout: class is not registered');
+    const chain = [];
+    for (let c = name; c; c = INIT[c] ? INIT[c][0] : null) chain.unshift(c);
+    for (const c of chain) INIT[c][1](obj);
+    Object.defineProperty(obj, '__cls', { value: name, writable: true, configurable: true, enumerable: false });
+}
+
 export function zeroInit(obj, cls) {
     const chain = [];
     for (let c = cls; c; c = INIT[c] ? INIT[c][0] : null) {

@@ -5,11 +5,15 @@
 // scope). The only field touched here is +0x74, accessed as a full dword (mov dword ptr [eax+0x74], 0 /
 // mov eax, dword ptr [eax+0x74]); it is named field_0x74 per _conventions.md §1 (spec gap reported).
 // <imports>
+import { initLayout } from "../runtime/layouts.js";
 // </imports>
 
 // Pool80_4c3c58 has no vtable; its member functions are methods of this class. zeroInit(obj, 'Pool80_4c3c58') gives an object its prototype.
 export class Pool80_4c3c58 {
     [key: string]: any;   // fields are not declared yet
+    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
+    constructor() { initLayout(this, new.target); }
+
 
     // Port of sub_442930 — PseudoC-result/sub_442930.c; ghidra fcn.00442930.c (absent); disasm 0x442930
     // Element ctor: sub_442b26 calls sub_46b8e8(0x4c3c58, 0x80, 0x3e8, sub_442930) (_globals.md line 2177).

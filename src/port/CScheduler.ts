@@ -11,16 +11,19 @@
 //                           and `idx*0x14 + day + 4` (the bucket's CList) is `day[idx].field_0x4`.
 // The CRT shims sub_46b8e8 / sub_46b7c4 (vector ctor/dtor iterators, crt.js) address element i as `p[i]`.
 // <imports>
-import { zeroInit } from "../runtime/layouts.js";
+import { initLayout } from "../runtime/layouts.js";
 import { i16, lo16s, localRef, u16, ugt } from "../runtime/mem.js";
-import { setClass } from "./classes.ts";
-import { crtOperatorDelete, crtAssert, crtVecDtor, crtVecCtor, gmtime } from "./crt.js";
+import { CObList_Sched, setClass } from "./classes.ts";
+import { crtAssert, crtOperatorDelete, crtVecCtor, crtVecDtor, gmtime } from "./crt.js";
 import { appendErrorLog } from "./free_433b20.js";
 // </imports>
 
 // vtable 0x477808
 export class CScheduler {
     [key: string]: any;   // fields are not declared yet
+    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
+    constructor() { initLayout(this, new.target); }
+
     // Port of sub_416b30 — PseudoC-result/sub_416b30.c; ghidra fcn.00416b30.c (absent); reko 0x416b30
     // Slot +0x08: current bucket ->vt[0xc](4, 0) = first event record of the current bucket.
     /** Return the first event record of the current bucket */
@@ -191,7 +194,7 @@ export class CScheduler {
         if (!this.pages[0][ecx_2]) {
             // operator new(0x7080) @0x416e8c (= 0x5a0 * 0x14): new[] of 0x5a0 CObList_Sched built by the vector-ctor
             // iterator below (WorldScheduler.md §E.3a) -> JS Array of 0x5a0 zeroInit'ed elements (§7b, decision X2).
-            const eax_1 = Array.from({ length: 0x5a0 }, () => zeroInit({}, 'CObList_Sched'));
+            const eax_1 = Array.from({ length: 0x5a0 }, () => new CObList_Sched());
             if (eax_1) {                                // 0x416e94..0x416e99: test eax, eax; je 0x416eb2 (X9: ported literally)
                 // 0x416e9b..0x416eaa: push 0; push 0x4177c0; push 0x5a0; push 0x14; push eax; call sub_46b8e8 (add esp,0x14)
                 crtVecCtor(eax_1, 0x14, 0x5a0, 0x4177c0, 0);

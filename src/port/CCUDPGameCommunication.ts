@@ -39,12 +39,12 @@ import { ro_u32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { fieldPtr, i16, i8, lo16s, localRef, pack16, rd16u, rd32, setLo16, u8, ugt, wr32 } from "../runtime/mem.js";
 import { CloseHandle, CreateMutexA, GetLastError, Ordinal_WSOCK32_10, Ordinal_WSOCK32_115, Ordinal_WSOCK32_116, Ordinal_WSOCK32_15, Ordinal_WSOCK32_17, Ordinal_WSOCK32_2, Ordinal_WSOCK32_20, Ordinal_WSOCK32_23, Ordinal_WSOCK32_3, Ordinal_WSOCK32_52, Ordinal_WSOCK32_57, Ordinal_WSOCK32_9, ReleaseMutex, Sleep, WaitForSingleObject } from "../runtime/win32.js";
-import { CGameCommunication, setClass } from "./classes.ts";
-import { strcpy, memmove, crtOperatorNew, crtOperatorDelete, memset, crtBeginThread, crtEndThread } from "./crt.js";
+import { CGameCommunication, CNetPlayerSlot, CPacket, CPacketAck, setClass } from "./classes.ts";
+import { crtBeginThread, crtEndThread, crtOperatorDelete, memmove, memset, strcpy } from "./crt.js";
 import { readTickCount } from "./free_407e51.js";
 import { setSocketNonBlocking } from "./free_42ff42.js";
 import { appendErrorLog } from "./free_433b20.js";
-import { parseDropNoticePacket, unwrapRelayedPacket, parseTurnEndSequence, isTurnEndPacket, isImmediatePacketType, parsePacketPlayerId, syncPlayerSlotsFromTable } from "./free_457d79.js";
+import { isImmediatePacketType, isTurnEndPacket, parseDropNoticePacket, parsePacketPlayerId, parseTurnEndSequence, syncPlayerSlotsFromTable, unwrapRelayedPacket } from "./free_457d79.js";
 // </imports>
 
 // Port of sub_4584a0 — PseudoC-result/sub_4584a0.c; ghidra fcn.004584a0.c; disasm 0x4584a0
@@ -219,8 +219,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
       if (hostName === 0) {                                     // 0x458726..0x45872a: cmp dword [ebp+0x8], 0x0; jne 0x4587bd
         this.localPlayerId = 1;                              // 0x458730..0x458732: mov al, 0x1; mov byte [ebx+0x2a8], al
         // 0x458738..0x458742: push 0xe0; call sub_46a378 (operator new); add esp, 4
-        let var_10: any = crtOperatorNew(0xe0);
-        zeroInit(var_10, 'CNetPlayerSlot');               // decision X2: new memory is zero-filled (ctor sub_45ab40)
+        let var_10: any = new CNetPlayerSlot();
         if (var_10 !== 0) {                               // 0x458745..0x45874a: test eax, eax; mov [ebp-0x10], eax; je 0x458772
           // 0x45874c..0x45876a: push 1; push [ebp-0x114]; push [ebp-0x118]; push [ebp-0x11c]; push [ebp-0x120];
           // push 1; mov ecx, eax; call sub_45ab40 (ret 0x18). s1..s4 = the SOCKADDR_IN by value (4 dwords).
@@ -234,8 +233,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
         // 0x458778..0x458783: push [ebp-0x10]; push 8; lea ecx, [ebx+0x188]; call sub_41f3e0 (insert mode 8)
         this.playerSlots.insertItem(8, var_10);
         // 0x458788..0x458792: push 0x134; call sub_46a378 (operator new); add esp, 4
-        let var_c: any = crtOperatorNew(0x134);
-        zeroInit(var_c, 'CPacketAck');                    // decision X2: new memory is zero-filled (ctor sub_45a000)
+        let var_c: any = new CPacketAck();
         if (var_c !== 0) {                                // 0x458795..0x45879a: test eax, eax; mov [ebp-0xc], eax; je 0x4587a6
           var_c = var_c.initPacketAck();                      // 0x45879c..0x4587a3: mov ecx, eax; call sub_45a000; mov [ebp-0xc], eax
         }
@@ -247,8 +245,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
       } else {
         // ---- 0x4587bd
         // 0x4587bd..0x4587c7: push 0xe0; call sub_46a378 (operator new); add esp, 4
-        let var_8: any = crtOperatorNew(0xe0);
-        zeroInit(var_8, 'CNetPlayerSlot');                // decision X2: new memory is zero-filled (ctor sub_45aa34)
+        let var_8: any = new CNetPlayerSlot();
         if (var_8 !== 0) {                                // 0x4587ca..0x4587cf: test eax, eax; mov [ebp-0x8], eax; je 0x4587e5
           // 0x4587d1..0x4587dd: push 0; push [ebp+0xc]; push [ebp+0x8]; push 1; mov ecx, eax; call sub_45aa34 (ret 0x10)
           var_8 = var_8.initNetPlayerSlotFromHost(1, hostName, port, 0);
@@ -260,8 +257,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
         // 0x4587f7..0x458802: push [ebp-0x8]; push 8; lea ecx, [ebx+0x188]; call sub_41f3e0 (insert mode 8)
         this.playerSlots.insertItem(8, var_8);
         // 0x458807..0x458811: push 0x134; call sub_46a378 (operator new); add esp, 4
-        let var_4: any = crtOperatorNew(0x134);
-        zeroInit(var_4, 'CPacketAck');                    // decision X2: new memory is zero-filled (ctor sub_45a000)
+        let var_4: any = new CPacketAck();
         if (var_4 !== 0) {                                // 0x458814..0x458819: test eax, eax; mov [ebp-0x4], eax; je 0x458825
           var_4 = var_4.initPacketAck();                      // 0x45881b..0x458822: mov ecx, eax; call sub_45a000; mov [ebp-0x4], eax
         }
@@ -302,8 +298,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
         return 0;                                         // 0x4589a0: xor eax, eax; 0x4589a8: ret 0x4
       }
       // 0x45892a..0x458934: push 0x10c; call sub_46a378 (operator new); add esp, 4; mov edi, eax
-      let edi: any = crtOperatorNew(0x10c);
-      zeroInit(edi, 'CPacket');                           // decision X2: new memory is zero-filled (ctor sub_442b70)
+      let edi: any = new CPacket();
       if (edi !== 0) {                                    // 0x458939..0x45893b: test edi, edi; je 0x458946
         edi = edi.initPacket();                            // 0x45893d..0x458944: mov ecx, edi; call sub_442b70; mov edi, eax
       }
@@ -335,8 +330,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
         return 0;                                         // 0x458a4e: xor eax, eax; 0x458a56: ret 0x4
       }
       // 0x4589da..0x4589e4: push 0x10c; call sub_46a378 (operator new); add esp, 4; mov edi, eax
-      let edi: any = crtOperatorNew(0x10c);
-      zeroInit(edi, 'CPacket');                           // decision X2: new memory is zero-filled (ctor sub_442b70)
+      let edi: any = new CPacket();
       if (edi !== 0) {                                    // 0x4589e9..0x4589eb: test edi, edi; je 0x4589f6
         edi = edi.initPacket();                            // 0x4589ed..0x4589f4: mov ecx, edi; call sub_442b70; mov edi, eax
       }
@@ -471,8 +465,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
           // 0x459662..0x459678: call sub_408b87; edx = [this+0x2c4] + 0x3e8; cmp eax, edx; jle 0x4596dc (signed)
           if (this.isPingEnabled !== 0 && lo16s(this.playerSlots.getCount()) > 1 &&
               (readTickCount() | 0) > ((this.lastPingTick + 0x3e8) | 0)) {
-            var_64 = crtOperatorNew(0x134);                   // 0x45967a..0x459689: push 0x134; call operator new; mov [ebp-0x64], eax
-            zeroInit(var_64, 'CPacketAck');               // decision X2: new memory is zero-filled
+            var_64 = new CPacketAck();                   // 0x45967a..0x459689: push 0x134; call operator new; mov [ebp-0x64], eax
             if (var_64 !== 0) {                           // 0x459687 / 0x45968c: test eax, eax; je 0x459698
               var_64 = var_64.initPacketAck();                // 0x45968e..0x459695: mov ecx, eax; call sub_45a000; mov [ebp-0x64], eax
             }
@@ -607,8 +600,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
               const tick = readTickCount();
               const ecx_ = (ebx.getLastSendTime() + this.keepAliveInterval) | 0;
               if ((tick | 0) > ecx_) {
-                esi = crtOperatorNew(0x134);                  // 0x45984b..0x459858: push 0x134; call operator new; mov esi, eax
-                zeroInit(esi, 'CPacketAck');              // decision X2: new memory is zero-filled
+                esi = new CPacketAck();                  // 0x45984b..0x459858: push 0x134; call operator new; mov esi, eax
                 if (esi !== 0) {                          // 0x45985a..0x45985c: test esi, esi; je 0x459867
                   esi = esi.initPacketAck();                  // 0x45985e..0x459865: mov ecx, esi; call sub_45a000; mov esi, eax
                 }
@@ -663,8 +655,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
                   (ebx.getDropTurn() | 0) !== i8(this.turnSequence)) {
                 ebx = edi.navigate(5);                 // 0x4599bd..0x4599c6: push 5; mov ecx, edi; call sub_41f3c2; mov ebx, eax
               } else {
-                esi = crtOperatorNew(0x10c);                  // 0x459959..0x459966: push 0x10c; call operator new; mov esi, eax
-                zeroInit(esi, 'CPacket');                 // decision X2: new memory is zero-filled
+                esi = new CPacket();                  // 0x459959..0x459966: push 0x10c; call operator new; mov esi, eax
                 if (esi !== 0) {                          // 0x459968..0x45996a: test esi, esi; je 0x459975
                   esi = esi.initPacket();                  // 0x45996c..0x459973: mov ecx, esi; call sub_442b70; mov esi, eax
                 }
@@ -709,8 +700,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
       // 0x459be0..0x459be2: test edi, edi; je 0x459c2c
       // 0x459be4..0x459bee: mov ecx, edi; call [vt+0x58] (sub_45b520); test ax, ax; je 0x459c2c
       if (edi !== 0 && (edi.isInGame() & 0xffff) !== 0) {
-        edi = crtOperatorNew(0x134);                          // 0x459bf0..0x459bfd: push 0x134; call operator new; mov edi, eax
-        zeroInit(edi, 'CPacketAck');                      // decision X2: new memory is zero-filled
+        edi = new CPacketAck();                          // 0x459bf0..0x459bfd: push 0x134; call operator new; mov edi, eax
         if (edi !== 0) {                                  // 0x459bff..0x459c01: test edi, edi; je 0x459c0c
           edi = edi.initPacketAck();                          // 0x459c03..0x459c0a: mov ecx, edi; call sub_45a000; mov edi, eax
         }
@@ -758,8 +748,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
       if (this.lock() === 0) {
         return 0;                                         // 0x459e58: xor eax, eax; 0x459e5d: ret 0x4
       }
-      let ebx: any = crtOperatorNew(0x134);                        // 0x459e18..0x459e25: push 0x134; call operator new; mov ebx, eax
-      zeroInit(ebx, 'CPacketAck');                        // decision X2: new memory is zero-filled
+      let ebx: any = new CPacketAck();                        // 0x459e18..0x459e25: push 0x134; call operator new; mov ebx, eax
       if (ebx !== 0) {                                    // 0x459e27..0x459e29: test ebx, ebx; je 0x459e34
         ebx = ebx.initPacketAck();                            // 0x459e2b..0x459e32: mov ecx, ebx; call sub_45a000; mov ebx, eax
       }
@@ -911,8 +900,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
         return 0;                                         // 0x458acc: xor eax, eax; 0x458ad4: ret 0x4
       }
       // 0x458a9b..0x458aa5: push 0x134; call sub_46a378 (operator new); add esp, 4; mov edi, eax
-      let edi: any = crtOperatorNew(0x134);
-      zeroInit(edi, 'CPacketAck');                        // decision X2: new memory is zero-filled (ctor sub_45a050)
+      let edi: any = new CPacketAck();
       if (edi !== 0) {                                    // 0x458aaa..0x458aac: test edi, edi; je 0x458ac3
         // 0x458aae..0x458abc: push [ebp-0xc]; push [ebp-0x10]; push [ebp-0x14]; push [ebp-0x18]; mov ecx, edi;
         // call sub_45a050 (ret 0x10). s0..s3 = the sender SOCKADDR_IN by value (4 dwords).
@@ -997,8 +985,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
             if (lo16s(eax) >= i16(this.maxPlayers)) {
               // ---- 0x459102: game full
               // 0x459102..0x45910c: push 0x134; call sub_46a378 (operator new); add esp, 4; mov ebx, eax
-              ebx = crtOperatorNew(0x134);
-              zeroInit(ebx, 'CPacketAck');                // decision X2: new memory is zero-filled (ctor sub_45a000)
+              ebx = new CPacketAck();
               if (ebx !== 0) {                            // 0x459111..0x459113: test ebx, ebx; je 0x45911e
                 ebx = ebx.initPacketAck();                    // 0x459115..0x45911c: mov ecx, ebx; call sub_45a000; mov ebx, eax
               }
@@ -1014,8 +1001,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
               return eax;                                 // 0x45914b..0x459151: ret 0x4
             }
             // 0x458d3f..0x458d49: push 0xe0; call sub_46a378 (operator new); add esp, 4; mov edi, eax
-            edi = crtOperatorNew(0xe0);
-            zeroInit(edi, 'CNetPlayerSlot');              // decision X2: new memory is zero-filled (ctor sub_45ab40)
+            edi = new CNetPlayerSlot();
             if (edi !== 0) {                              // 0x458d4e..0x458d50: test edi, edi; je 0x458d80
               // 0x458d52: push dword [esi+0x2a8] — s5 of sub_45ab40 below; the callee reads only its low byte
               // (Network.md: `char b`), so the byte is passed (decision X1).
@@ -1031,8 +1017,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
             }
             var_8.insertItem(8, edi);                    // 0x458d80..0x458d86: push edi; push 8; mov ecx, [ebp-0x8]; call sub_41f3e0
             // 0x458d8b..0x458d95: push 0x134; call sub_46a378 (operator new); add esp, 4
-            let var_48: any = crtOperatorNew(0x134);
-            zeroInit(var_48, 'CPacketAck');               // decision X2: new memory is zero-filled (ctor sub_45a000)
+            let var_48: any = new CPacketAck();
             if (var_48 !== 0) {                           // 0x458d98..0x458d9d: test eax, eax; mov [ebp-0x48], eax; je 0x458da9
               var_48 = var_48.initPacketAck();                // 0x458d9f..0x458da6: mov ecx, eax; call sub_45a000; mov [ebp-0x48], eax
             }
@@ -1042,8 +1027,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
             // 0x458dbc..0x458dc3: push [ebp-0x48]; mov ecx, edi; mov edx, [edi]; call [edx+0x8]
             edi.sendPacket(var_48);
             // 0x458dc6..0x458dd0: push 0x134; call sub_46a378 (operator new); add esp, 4
-            let var_44: any = crtOperatorNew(0x134);
-            zeroInit(var_44, 'CPacketAck');               // decision X2: new memory is zero-filled (ctor sub_45a000)
+            let var_44: any = new CPacketAck();
             if (var_44 !== 0) {                           // 0x458dd3..0x458dd8: test eax, eax; mov [ebp-0x44], eax; je 0x458de4
               var_44 = var_44.initPacketAck();                // 0x458dda..0x458de1: mov ecx, eax; call sub_45a000; mov [ebp-0x44], eax
             }
@@ -1053,8 +1037,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
             edi.sendPacket(var_44);
             this.nextPlayerId = (this.nextPlayerId + 1) | 0;  // 0x458dfb..0x458dfe: mov ecx, [ebp-0x4]; inc dword [ecx]
             // 0x458e00..0x458e0a: push 0x134; call sub_46a378 (operator new); add esp, 4
-            let var_40: any = crtOperatorNew(0x134);
-            zeroInit(var_40, 'CPacketAck');               // decision X2: new memory is zero-filled (ctor sub_45a000)
+            let var_40: any = new CPacketAck();
             if (var_40 !== 0) {                           // 0x458e0d..0x458e12: test eax, eax; mov [ebp-0x40], eax; je 0x458e1e
               var_40 = var_40.initPacketAck();                // 0x458e14..0x458e1b: mov ecx, eax; call sub_45a000; mov [ebp-0x40], eax
             }
@@ -1080,8 +1063,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
             // first list item even when the list is empty (NULL), as in the original.
             eax.setSenderId(var_3c.get());
             // 0x458e75..0x458e7f: push 0xe0; call sub_46a378 (operator new); add esp, 4; mov edi, eax
-            edi = crtOperatorNew(0xe0);
-            zeroInit(edi, 'CNetPlayerSlot');              // decision X2: new memory is zero-filled (ctor sub_45ab40)
+            edi = new CNetPlayerSlot();
             if (edi !== 0) {                              // 0x458e82..0x458e86: test edi, edi; je 0x458eaf
               // 0x458e88: push dword [ebp-0x3c] — s5 of sub_45ab40 below (byte read, decision X1)
               const s5 = var_3c.get();
@@ -1107,8 +1089,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
           case 0x458edc:
             // ---- message 13
             // 0x458edc..0x458ee6: push 0x10c; call sub_46a378 (operator new); add esp, 4; mov ebx, eax
-            ebx = crtOperatorNew(0x10c);
-            zeroInit(ebx, 'CPacket');                     // decision X2: new memory is zero-filled (ctor sub_442b70)
+            ebx = new CPacket();
             eax = ebx;
             if (ebx !== 0) {                              // 0x458eeb..0x458eed: test ebx, ebx; je 0x458ef8
               ebx = ebx.initPacket();                      // 0x458eef..0x458ef6: mov ecx, ebx; call sub_442b70; mov ebx, eax
@@ -1181,8 +1162,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
               for (;;) {
                 // ---- 0x459013
                 // 0x459013..0x45901d: push 0x134; call sub_46a378 (operator new); add esp, 4; mov ebx, eax
-                ebx = crtOperatorNew(0x134);
-                zeroInit(ebx, 'CPacketAck');              // decision X2: new memory is zero-filled (ctor sub_45a000)
+                ebx = new CPacketAck();
                 if (ebx !== 0) {                          // 0x459022..0x459024: test ebx, ebx; je 0x45902f
                   ebx = ebx.initPacketAck();                  // 0x459026..0x45902d: mov ecx, ebx; call sub_45a000; mov ebx, eax
                 }
@@ -1285,8 +1265,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
           for (;;) {
             // ---- 0x45927a
             // 0x45927a..0x459284: push 0x134; call sub_46a378 (operator new); add esp, 4; mov esi, eax
-            let esi: any = crtOperatorNew(0x134);
-            zeroInit(esi, 'CPacketAck');                  // decision X2: new memory is zero-filled (ctor sub_45a000)
+            let esi: any = new CPacketAck();
             if (esi !== 0) {                              // 0x459289..0x45928b: test esi, esi; je 0x459296
               esi = esi.initPacketAck();                      // 0x45928d..0x459294: mov ecx, esi; call sub_45a000; mov esi, eax
             }
@@ -1295,8 +1274,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
             esi.buildHostPlayerQuitMessage(eax);                         // 0x4592a0..0x4592a3: push eax; mov ecx, esi; call sub_45a3f0
             ebx.sendPacket(esi);                    // 0x4592a8..0x4592ad: push esi; mov ecx, ebx; call [vt+0x8]
             // 0x4592b0..0x4592ba: push 0x134; call sub_46a378 (operator new); add esp, 4; mov edi, eax
-            let edi: any = crtOperatorNew(0x134);
-            zeroInit(edi, 'CPacketAck');                  // decision X2: new memory is zero-filled (ctor sub_45a000)
+            let edi: any = new CPacketAck();
             if (edi !== 0) {                              // 0x4592bf..0x4592c1: test edi, edi; je 0x4592cc
               edi = edi.initPacketAck();                      // 0x4592c3..0x4592ca: mov ecx, edi; call sub_45a000; mov edi, eax
             }
@@ -1448,8 +1426,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
       }
       // 0x459456..0x45945c: mov al, [ebp-0x14]; mov ecx, [ebp-0x18]; mov byte [ecx+0x2a9], al
       this.turnSequence = i8(var_14.get());
-      ebx = crtOperatorNew(0x134);                            // 0x459462..0x45946f: push 0x134; call operator new; mov ebx, eax
-      zeroInit(ebx, 'CPacketAck');                        // decision X2: new memory is zero-filled
+      ebx = new CPacketAck();                            // 0x459462..0x45946f: push 0x134; call operator new; mov ebx, eax
       if (ebx !== 0) {                                    // 0x459471..0x459473: test ebx, ebx; je 0x45947e
         ebx = ebx.initPacketAck();                            // 0x459475..0x45947c: mov ecx, ebx; call sub_45a000; mov ebx, eax
       }
@@ -1636,8 +1613,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
       if (esi !== 0) {                                    // 0x459364..0x459366: test esi, esi; jne 0x45937d
         const var_8 = var_4;                              // 0x45937d..0x459380: mov ecx, [ebp-0x4]; mov [ebp-0x8], ecx
         do {
-          let ebx: any = crtOperatorNew(0x134);                    // 0x459383..0x459390: push 0x134; call operator new; mov ebx, eax
-          zeroInit(ebx, 'CPacketAck');                    // decision X2: new memory is zero-filled
+          let ebx: any = new CPacketAck();                    // 0x459383..0x459390: push 0x134; call operator new; mov ebx, eax
           if (ebx !== 0) {                                // 0x459392..0x459394: test ebx, ebx; je 0x45939f
             ebx = ebx.initPacketAck();                        // 0x459396..0x45939d: mov ecx, ebx; call sub_45a000; mov ebx, eax
           }

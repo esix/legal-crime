@@ -21,16 +21,20 @@
 //  - The RECT out-param of sub_408358 is the caller's W32_RECT (§12d): left +0x0, top +0x4, right +0x8,
 //    bottom +0xc (SDK offsets).
 // <imports>
+import { initLayout } from "../runtime/layouts.js";
 import { byteN, idiv32, rd16u, rd32, ult, wr16, wr32 } from "../runtime/mem.js";
 import { StretchDIBits } from "../runtime/win32.js";
 import { setClass } from "./classes.ts";
-import { memmove, fclose, fopen, fseek, memset, malloc, free, fread, msize } from "./crt.js";
+import { fclose, fopen, fread, free, fseek, malloc, memmove, memset, msize } from "./crt.js";
 import { getDibHeaderColorCount } from "./free_407e51.js";
 // </imports>
 
 // vtable 0x4768d8
 export class CDib {
     [key: string]: any;   // fields are not declared yet
+    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
+    constructor() { initLayout(this, new.target); }
+
     // Port of sub_407ed0 — PseudoC-result/sub_407ed0.c; ghidra fcn.00407ed0.c; disasm 0x407ed0
     // CDib vtable +0x14: load an 8-bit uncompressed .bmp file. __thiscall, ret 4: arg1 = ecx (this),
     // s0 = file name (char*). Returns 1 on success, 0 on failure.

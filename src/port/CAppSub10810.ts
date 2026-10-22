@@ -3,13 +3,17 @@
 // by the mode in field_0x10 (0 / 1: string compare, 5: int compare).
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
-import { zeroInit } from "../runtime/layouts.js";
-import { strcmp, crtOperatorNew } from "./crt.js";
+import { initLayout } from "../runtime/layouts.js";
+import { CList, CRefItem_48e48c } from "./classes.ts";
+import { strcmp } from "./crt.js";
 // </imports>
 
-// CAppSub10810 has no vtable; its member functions are methods of this class. zeroInit(obj, 'CAppSub10810') gives an object its prototype.
+// CAppSub10810 has no vtable; its member functions are methods of this class (create one with new CAppSub10810()).
 export class CAppSub10810 {
     [key: string]: any;   // fields are not declared yet
+    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
+    constructor() { initLayout(this, new.target); }
+
 
     // Port of sub_45ef50 — PseudoC-result/sub_45ef50.c; ghidra fcn.0045ef50.c; disasm 0x45ef50
     // Ctor. __fastcall (ecx = this), plain ret. Returns this.
@@ -167,7 +171,7 @@ export class CAppSub10810 {
         return; // 0x45f135..0x45f139: ret 4 — eax not set: original returns caller's stale eax
       }
       // 0x45f155..0x45f162: push 0xcc; call operator new; add esp, 4; mov ebx, eax
-      ebx = zeroInit(crtOperatorNew(0xcc), 'CRefItem_48e48c'); // decision X2 (ctor sub_45ec80 = CRefItem_48e48c)
+      ebx = new CRefItem_48e48c(); // decision X2 (ctor sub_45ec80 = CRefItem_48e48c)
       if (ebx !== 0) {                      // 0x45f164..0x45f166: test ebx, ebx; je 0x45f172
         ebx = ebx.initRefItem48e48c(esi);         // 0x45f168..0x45f170: push esi; mov ecx, ebx; call sub_45ec80; mov ebx, eax
       }
@@ -186,7 +190,7 @@ export class CAppSub10810 {
     // Moves every item into a stack-local CList ([ebp-0x10]), then re-inserts each through sub_45efb3.
     /** Changes the sort mode and re-sorts all records by reinserting them. */
     setSortMode(mode: any): any {
-      const var_10 = zeroInit({}, 'CList'); // [ebp-0x10]: stack-local CList (decision X2)
+      const var_10 = new CList(); // [ebp-0x10]: stack-local CList (decision X2)
       var_10.initList();                   // 0x45f1f2..0x45f1f5: lea ecx, [ebp-0x10]; call sub_41f2b0
       // 0x45f1fa..0x45f200: mov eax, [esi+0x10]; cmp eax, [ebp+8]; je 0x45f27a
       if ((this.sortMode | 0) !== (mode | 0)) {

@@ -18,7 +18,7 @@
 import { G } from "../runtime/globals.js";
 import { lo16s, rd16u, rd32, unported } from "../runtime/mem.js";
 import { GetTickCount } from "../runtime/win32.js";
-import { strcpy, strlen, sprintf } from "./crt.js";
+import { sprintf, strcpy, strlen } from "./crt.js";
 // </imports>
 
 // Port of sub_407e51 — PseudoC-result/sub_407e51.c; ghidra fcn.00407e51.c; disasm 0x407e51

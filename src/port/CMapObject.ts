@@ -27,10 +27,9 @@
 // Neither method has a PseudoC sub_ file or a ghidra fcn file (_func_owner.json note); the disassembly
 // (docs/disasm/capone_text.dis) is the only evidence.
 // <imports>
-import { zeroInit } from "../runtime/layouts.js";
 import { fieldPtr, hi16s, i16, lo16s, localRef, pack16, setHi16, setLo16, u16, ugt } from "../runtime/mem.js";
 import { add, sqrt, toFloat32 } from "../runtime/x87.js";
-import { CGameObject, setClass, randomBelow } from "./classes.ts";
+import { CGameObject, CPtr, randomBelow, setClass } from "./classes.ts";
 import { pow } from "./crt.js";
 import { playGameSound } from "./free_407e51.js";
 import { clearGameHudButton } from "./free_433b20.js";
@@ -724,7 +723,7 @@ export class CMapObject extends CGameObject {
     // Vtable slot +0xd8. fastcall (ecx = this), plain ret. Stores the world's current CPtr value (+0x166) into +0x1c.
     /** Records the current world tick as last-seen time (+0x1c). */
     markSeen(): any {
-      const var_4 = zeroInit({}, 'CPtr');   // [ebp-4] stack CPtr (decision X2 / X3)
+      const var_4 = new CPtr();   // [ebp-4] stack CPtr (decision X2 / X3)
       // 0x438b59..0x438b63: lea eax,[ebp-4]; push eax; ecx = [[ebp-8]+8] (world); call sub_43c150 (ret 4)
       const eax_1 = this.world.copyGameTimeTo(var_4);
       // 0x438b68..0x438b6a: mov ecx, eax; call sub_403430

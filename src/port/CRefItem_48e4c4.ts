@@ -7,7 +7,7 @@
 import { G } from "../runtime/globals.js";
 import { ref } from "../runtime/mem.js";
 import { CRefItem, setClass } from "./classes.ts";
-import { strcpy, crtOperatorDelete } from "./crt.js";
+import { crtOperatorDelete, strcpy } from "./crt.js";
 // </imports>
 
 // vtable 0x48e4c4

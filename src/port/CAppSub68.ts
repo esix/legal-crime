@@ -10,16 +10,20 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
-import { zeroInit } from "../runtime/layouts.js";
+import { initLayout } from "../runtime/layouts.js";
 import { lo16s, ugt } from "../runtime/mem.js";
 import { Beep } from "../runtime/win32.js";
-import { strcmp, crtOperatorNew } from "./crt.js";
+import { CList, CRefItem_48d620 } from "./classes.ts";
+import { strcmp } from "./crt.js";
 import { playGameSound } from "./free_407e51.js";
 // </imports>
 
-// CAppSub68 has no vtable; its member functions are methods of this class. zeroInit(obj, 'CAppSub68') gives an object its prototype.
+// CAppSub68 has no vtable; its member functions are methods of this class (create one with new CAppSub68()).
 export class CAppSub68 {
     [key: string]: any;   // fields are not declared yet
+    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
+    constructor() { initLayout(this, new.target); }
+
 
     // Port of sub_43e0b0 — PseudoC-result/sub_43e0b0.c; ghidra fcn.0043e0b0.c; disasm 0x43e0b0
     // Ctor. __fastcall (ecx = this), plain ret. Returns this.
@@ -259,7 +263,7 @@ export class CAppSub68 {
         }
 
         // 0x43e3f7..0x43e404: push 0x11c; call operator new; add esp, 4; mov ebx, eax
-        ebx = zeroInit(crtOperatorNew(0x11c), 'CRefItem_48d620'); // decision X2 (ctor sub_43dee0 = CRefItem_48d620)
+        ebx = new CRefItem_48d620(); // decision X2 (ctor sub_43dee0 = CRefItem_48d620)
         eax = ebx;
         if (ebx !== 0) {                    // 0x43e406..0x43e408: test ebx, ebx; je 0x43e414
           ebx = ebx.initRefItem48d620(edi);       // 0x43e40a..0x43e412: push edi; mov ecx, ebx; call sub_43dee0; mov ebx, eax
@@ -300,7 +304,7 @@ export class CAppSub68 {
     // Moves every item into a stack-local CList ([ebp-0x10]), then re-inserts each through sub_43e113.
     /** Changes the sort mode and re-inserts every record in the new order. */
     setSortMode(mode: any): any {
-      const var_10 = zeroInit({}, 'CList'); // [ebp-0x10]: stack-local CList (decision X2)
+      const var_10 = new CList(); // [ebp-0x10]: stack-local CList (decision X2)
       var_10.initList();                   // 0x43e46f..0x43e472: lea ecx, [ebp-0x10]; call sub_41f2b0
       // 0x43e477..0x43e47d: mov eax, [esi+0x10]; cmp eax, [ebp+8]; je 0x43e4f7
       if ((this.sortMode | 0) !== (mode | 0)) {

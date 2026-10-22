@@ -18,13 +18,17 @@
 // of an element is the element).
 // <imports>
 import { ro_u8 } from "../runtime/image.js";
+import { initLayout } from "../runtime/layouts.js";
 import { i16, rd32, ref, ugt, ult, wr32 } from "../runtime/mem.js";
-import { strncpy, strcmp, strcpy, strlen, fprintf, sscanf, fclose, fopen, fgets, atol, memset } from "./crt.js";
+import { atol, fclose, fgets, fopen, fprintf, memset, sscanf, strcmp, strcpy, strlen, strncpy } from "./crt.js";
 // </imports>
 
-// CAppConfig has no vtable; its member functions are methods of this class. zeroInit(obj, 'CAppConfig') gives an object its prototype.
+// CAppConfig has no vtable; its member functions are methods of this class (create one with new CAppConfig()).
 export class CAppConfig {
     [key: string]: any;   // fields are not declared yet
+    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
+    constructor() { initLayout(this, new.target); }
+
 
     // Port of sub_405610 — PseudoC-result/sub_405610.c; ghidra fcn.00405610.c; disasm 0x405610
     // CAppConfig ctor. __thiscall (ecx = this), no stack slots (plain ret 0x405765). Returns this.
