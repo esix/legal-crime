@@ -1536,7 +1536,7 @@ export class CGameScreen {
             }
             eax = esi.getKind();                   // 0x40b38d..0x40b391: call [vt+0x0]
             if (eax !== 0x9) {                            // 0x40b393..0x40b396: cmp eax, 0x9; je 0x40b3f1
-              eax = esi.removeFromWorld();               // 0x40b398..0x40b39c: call [vt+0x188]
+              eax = esi.computeIncome();                 // 0x40b398..0x40b39c: call [vt+0x188]
               eax = formatNumberWithSpaces(eax);                      // 0x40b3a2..0x40b3a8: push eax; call sub_408ad0; add esp, 4
               fmt = G.data_4a0cc0.getString(0x5, 0x22); // 0x40b3ab..0x40b3b5: push eax; push 0x22; push 5; call sub_467000
               sprintf(var_8c, fmt, eax);               // 0x40b3ba..0x40b3c2: push eax; push &buf; call sub_46956c
