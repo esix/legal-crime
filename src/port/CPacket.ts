@@ -93,7 +93,7 @@ export class CPacket extends CRefItem {
         sprintf(body, 0x48d720, 2, lo16s(playerId));
         const bodyLen = strlen(body) & 0xff;
         this.payload[0] = bodyLen;
-        const totalLen = (((bodyLen << 24) >> 24) + 1) | 0;
+        const totalLen = ((bodyLen << 24) >> 24) + 1;
         this.payloadLength = totalLen;
         return totalLen;                                         // eax at ret 4
     }
@@ -144,7 +144,7 @@ export class CPacket extends CRefItem {
         sprintf(body, 0x48d720, 6, lo16s(playerId));
         const bodyLen = strlen(body) & 0xff;
         this.payload[0] = bodyLen;
-        const totalLen = (((bodyLen << 24) >> 24) + 1) | 0;
+        const totalLen = ((bodyLen << 24) >> 24) + 1;
         this.payloadLength = totalLen;
         return totalLen;                                         // eax at ret 4
     }
@@ -212,7 +212,7 @@ export class CPacket extends CRefItem {
         sprintf(body, 0x48d7cc, 0xa);
         const bodyLen = strlen(body) & 0xff;
         this.payload[0] = bodyLen;
-        const totalLen = (((bodyLen << 24) >> 24) + 1) | 0;
+        const totalLen = ((bodyLen << 24) >> 24) + 1;
         this.payloadLength = totalLen;
         return totalLen;                                         // eax at ret
     }
@@ -226,7 +226,7 @@ export class CPacket extends CRefItem {
         sprintf(body, 0x48d7cc, 1);
         const bodyLen = strlen(body) & 0xff;
         this.payload[0] = bodyLen;
-        const totalLen = (((bodyLen << 24) >> 24) + 1) | 0;
+        const totalLen = ((bodyLen << 24) >> 24) + 1;
         this.payloadLength = totalLen;
         return totalLen;                                         // eax at ret
     }
@@ -240,7 +240,7 @@ export class CPacket extends CRefItem {
         sprintf(body, 0x48d7cc, 0);
         const bodyLen = strlen(body) & 0xff;
         this.payload[0] = bodyLen;
-        const totalLen = (((bodyLen << 24) >> 24) + 1) | 0;
+        const totalLen = ((bodyLen << 24) >> 24) + 1;
         this.payloadLength = totalLen;
         return totalLen;                                         // eax at ret
     }
@@ -255,7 +255,7 @@ export class CPacket extends CRefItem {
         sprintf(body, 0x48d7d5, 8, lo16s(firstValue), lo16s(secondValue));
         const bodyLen = strlen(body) & 0xff;
         this.payload[0] = bodyLen;
-        const totalLen = (((bodyLen << 24) >> 24) + 1) | 0;
+        const totalLen = ((bodyLen << 24) >> 24) + 1;
         this.payloadLength = totalLen;
         return totalLen;                                         // eax at ret 8
     }

@@ -111,7 +111,7 @@ export function findFreePlayerNode() {
       return node;
     }
     i = (i + 1) & 0xffff;
-  } while (ult(i, 0x3e8));
+  } while (i < 0x3e8);
   return 0;
 }
 

@@ -47,7 +47,7 @@ export class CCommand_Id38 extends CCommand_Id23 {
                   if (!obj) {
                     break;
                   }
-                } while (lo16u(boarded) === 0);
+                } while (boarded === 0);
               }
             }
           }

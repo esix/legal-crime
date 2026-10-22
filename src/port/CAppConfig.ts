@@ -90,7 +90,7 @@ export class CAppConfig {
         dest = this.localAddress;
         do {
           if (line[pos] === 0x20) {
-            let j: any = (pos + 0) | 0;
+            let j: any = pos + 0;
             do {
               j = (j + 1) | 0;
               pos = (pos + 1) | 0;
@@ -99,7 +99,7 @@ export class CAppConfig {
           tokenLen = 0;
           if (pos < len && line[pos] !== 0x20) {
             let j: any = 0;                    // index into var_54
-            let src: any = (pos + 0) | 0;
+            let src: any = pos + 0;
             for (;;) {
               token[j] = line[src];
               j = (j + 1) | 0;
@@ -125,7 +125,7 @@ export class CAppConfig {
         } while (pos < len);
       }
       // inc eax  → (var_58 <u 1) ? 0 : 1
-      return ult(sawLocal, 1) ? 0 : 1;
+      return (sawLocal < 1) ? 0 : 1;
     }
 
     // Original: sub_405850 at 0x405850
@@ -589,7 +589,7 @@ export class CAppConfig {
 
 function spill16Ref(loArr: any, loIdx: any, hiArr: any, hiIdx: any) {
   return {
-    get: () => ((loArr[loIdx] & 0xffff) | (hiArr[hiIdx] << 16)) | 0,
+    get: () => (loArr[loIdx] & 0xffff) | (hiArr[hiIdx] << 16),
     set: (v: any) => { loArr[loIdx] = v; hiArr[hiIdx] = v >> 16; },
   };
 }

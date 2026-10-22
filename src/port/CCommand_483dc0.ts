@@ -235,7 +235,7 @@ export class CCommand_483dc0 extends CCommand_Id23 {
       const widthRaw = (((hi16s(rectX) - rectX) | 0) + 1) | 0;
       const width = lo16s(widthRaw);
       const height = lo16s((((hi16s(rectY) - rectY) | 0) + 1) | 0);
-      const cellCount = Math.imul(width, height);
+      const cellCount = width * height;
       // blockScanIndex (+0x64)
       const rowLen = lo16s(widthRaw);
       for (;;) {

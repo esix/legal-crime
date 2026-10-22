@@ -74,7 +74,7 @@ export class C45d146 {
                 group = lo16s(otherPlayer.getMessageGroup());
                 t = zoneCounters[group];                          // index 0..3, see above
                 const sgn = t >> 31;
-                pos = Math.imul((sgn + ((t ^ sgn) & 1)) | 0, 0x49);
+                pos = (sgn + ((t ^ sgn) & 1)) * 0x49;
                 // register save; popped @0x45d288
                 group = lo16s(otherPlayer.getMessageGroup());
                 pos = (((pos + ro_i32(0x48e31c + (group << 4))) | 0) + 0x16) | 0;

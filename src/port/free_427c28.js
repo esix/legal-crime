@@ -30,7 +30,7 @@ export function stepCellInDirection(packedCell, direction) {
     let v = packedCell;                                          // [ebp+0x8] (modified in place by the original)
     const dir = lo16s(direction);
     if (!ugt(dir, 0x3)) {
-        switch (ro_u32(0x4837e8 + Math.imul(dir, 4))) {
+        switch (ro_u32(0x4837e8 + (dir * 4))) {
             case 0x427c3c:
                 v = setLo16(v, lo16s(v) - 1);
                 break;
@@ -63,7 +63,7 @@ export function isCellStepInDirection(packedFrom, packedTo, direction) {
     } else {
         result = 0;
     }
-    result = ((ult(result, 1) ? -1 : 0) + 1) | 0;
+    result = ((result < 1) ? -1 : 0) + 1;
     return result;
 }
 
@@ -81,10 +81,10 @@ export function pointToLineDistance(packedLineA, packedLineB, packedPoint) {
     const e = lo16s(packedPoint);                                 // word [ebp+0x10]
     const f = hi16s(packedPoint);                                 // word [ebp+0x12]
     if (a === c) {
-        return abs(fromInt32((c - e) | 0));
+        return abs(fromInt32(c - e));
     }
     if (b === d) {
-        return abs(fromInt32((d - f) | 0));
+        return abs(fromInt32(d - f));
     }
     // fsubp st(1), st  → b - d
     const t1 = sub(fromInt32(b), fromInt32(d));
@@ -97,7 +97,7 @@ export function pointToLineDistance(packedLineA, packedLineB, packedPoint) {
     const t5 = mul(fromInt32(e), fromDouble(slope));
     const t6 = add(t4, t5);
     const t7 = mul(fromInt32(d), fromInt32(a));
-    const cb = Math.imul(c, b);
+    const cb = c * b;
     const t8 = sub(t7, fromInt32(cb));
     // fsubp st(1), st → a - c
     const t9 = sub(fromInt32(a), fromInt32(c));
@@ -211,8 +211,8 @@ export function createCityObjectByTag(tag) {
 /** OBJCREAT.CPP factory: allocates and constructs the control/command class for a type id. */
 export function createObjectByTypeId(typeId) {
     let obj = 0;
-    const caseIndex = ((typeId & 0xff) - 1) | 0;
-    const target = ugt(caseIndex, 0x31) ? 0x4301bc : ro_u32(0x485890 + Math.imul(caseIndex, 4));
+    const caseIndex = (typeId & 0xff) - 1;
+    const target = ugt(caseIndex, 0x31) ? 0x4301bc : ro_u32(0x485890 + (caseIndex * 4));
     let p;
     switch (target) {
         case 0x42fe3f:                                   // ---- 0x42fe3f (fragment sub_42fe3f), id 1 ----

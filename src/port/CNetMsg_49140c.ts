@@ -25,8 +25,8 @@ export class CNetMsg_49140c extends CNetMsgBase {
         }
         playerObj = objList.seek(5, 0);
       }
-      if (lo16s(aliveCount) !== 0) {
-        if (lo16s(aliveCount) !== 0x1) {
+      if (aliveCount !== 0) {
+        if (aliveCount !== 0x1) {
           return 0;
         }
         // the CObList's embedded CList

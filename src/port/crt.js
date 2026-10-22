@@ -2580,7 +2580,7 @@ const CRT_TM = zeroInit({}, 'CRT_tm');                       // CRT_tm (_layouts
 // Original: sub_46afb4 at 0x46afb4
 /** CRT rand: advances the global LCG and returns a 15-bit value. */
 export function rand() {
-    G.data_49f424 = Math.imul(G.data_49f424, 0x41c64e6d) | 0;
+    G.data_49f424 = Math.imul(G.data_49f424, 0x41c64e6d);
     G.data_49f424 = (G.data_49f424 + 0x3039) | 0;
     return (G.data_49f424 >>> 16) & 0x7fff;
 }

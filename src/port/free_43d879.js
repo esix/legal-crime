@@ -84,7 +84,7 @@ export function buildMsg02Packet(packet, value0, value1, playerName, word0, word
   packet.field_0x8[0x61] = 0;
   let len = strlen(longText);
   const maxLen = 0x64;
-  if ((len >>> 0) < (maxLen >>> 0)) {
+  if ((len >>> 0) < (maxLen)) {
     strcpy(packet.field_0x8.subarray(0x62), longText);
     len = (strlen(longText) + 0x64) | 0;
     packet.field_0x108 = len;

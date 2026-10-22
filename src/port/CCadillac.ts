@@ -41,7 +41,7 @@ export class CCadillac extends CCharacter {
         return 0;
       }
       // for (dx = 0; dx < 4 (jb); dx++) if (dword [ebx + 4*dx + 0xfc] == 0) return 1
-      for (let slot: any = 0; ult(slot, 0x4); slot = (slot + 1) & 0xffff) {
+      for (let slot: any = 0; slot < 0x4; slot = (slot + 1) & 0xffff) {
         if (this.passengers[slot] === 0) {
           return 1;
         }
@@ -57,7 +57,7 @@ export class CCadillac extends CCharacter {
         return 0;
       }
       // for (bx = 0; bx < 4 (jb); bx++)
-      for (let slot: any = 0; ult(slot, 0x4); slot = (slot + 1) & 0xffff) {
+      for (let slot: any = 0; slot < 0x4; slot = (slot + 1) & 0xffff) {
         if (this.passengers[slot] === 0) {
           // call [vt+0x12c] (GetHost, pops nothing: the pushed edi stays on
           // the stack as the argument of the following vt+0x84 call)
@@ -186,7 +186,7 @@ export class CCadillac extends CCharacter {
           count = (count & 0xffff0000) | ((count + 1) & 0xffff);
         }
         slot = (slot + 1) & 0xffff;
-      } while (ult(slot, 0x4));
+      } while (slot < 0x4);
       return count;                             // eax upper half is 0 from 0x42f1b6
     }
 
@@ -298,7 +298,7 @@ export class CCadillac extends CCharacter {
       // word only (mov si, word [ebp+8] @0x438717). -(int16)s0 is passed.
       const delta = (-lo16s(amount)) | 0;
       // for (bx = 0; bx < 4 (jb); bx++)
-      for (let slot: any = 0; ult(slot, 0x4); slot = (slot + 1) & 0xffff) {
+      for (let slot: any = 0; slot < 0x4; slot = (slot + 1) & 0xffff) {
         const occupant = this.passengers[slot];
         if (occupant) {
           const target = this.passengers[slot];
@@ -315,7 +315,7 @@ export class CCadillac extends CCharacter {
     /** Drops every live passenger at the car's host cell and clears seats. */
     unloadPassengers(): any {
       // for (di = 0; di < 4 (jb); di++)
-      for (let slot: any = 0; ult(slot, 0x4); slot = (slot + 1) & 0xffff) {
+      for (let slot: any = 0; slot < 0x4; slot = (slot + 1) & 0xffff) {
         const passenger = this.passengers[slot];
         if (!passenger) continue;
         if (passenger.isAlive() === 0) continue;
@@ -375,7 +375,7 @@ export class CCadillac extends CCharacter {
     // vtable slot +0x11c; fastcall (this), plain ret. Returns 1 if any live passenger's vt+0x11c is non-zero,
     // otherwise the CCharacter implementation sub_42e454(this).
     isUnderAttack(): any {
-      for (let slot: any = 0; ult(slot, 0x4); slot = (slot + 1) & 0xffff) {
+      for (let slot: any = 0; slot < 0x4; slot = (slot + 1) & 0xffff) {
         const passenger = this.passengers[slot];
         if (!passenger) continue;
         if (passenger.isAlive() === 0) continue;
@@ -461,18 +461,18 @@ export class CCadillac extends CCharacter {
       // sub_42d8d0 at 0x42e2f2. A NULL block faults at the vtable load above in the original and throws here.
       let toCe: any;
       const rightX = hi16s(rectXs);
-      let lhs: any = (rightX - lo16s(this.mobileCellPos)) | 0;
-      let rhs: any = (hi16s(rectYs) - hi16s(this.mobileCellPos)) | 0;
+      let lhs: any = rightX - lo16s(this.mobileCellPos);
+      let rhs: any = hi16s(rectYs) - hi16s(this.mobileCellPos);
       if (lhs > rhs) {
         lhs = (lhs + rhs) | 0;
-        rhs = (rightX - lo16s(rectXs)) | 0;
+        rhs = rightX - lo16s(rectXs);
         toCe = lhs >= rhs;
       } else {
         const rightX2 = hi16s(rectXs);
-        lhs = (rightX2 - lo16s(this.mobileCellPos)) | 0;
-        rhs = (hi16s(rectYs) - hi16s(this.mobileCellPos)) | 0;
+        lhs = rightX2 - lo16s(this.mobileCellPos);
+        rhs = hi16s(rectYs) - hi16s(this.mobileCellPos);
         lhs = (lhs + rhs) | 0;
-        rhs = (((rightX2 - lo16s(rectXs)) | 0) + 1) | 0;
+        rhs = (rightX2 - lo16s(rectXs)) + 1;
         toCe = !(lhs >= rhs);
       }
       if (toCe) {
@@ -498,7 +498,7 @@ export class CCadillac extends CCharacter {
       this.initCharacter(world, host, 0x5, player);
       setClass(this, CCadillac);
       // for (bx = 0; bx < 4 (jb, unsigned 16-bit); bx++) dword [esi + 4*bx + 0xfc] = 0
-      for (let slot: any = 0; ult(slot, 0x4); slot = (slot + 1) & 0xffff) {
+      for (let slot: any = 0; slot < 0x4; slot = (slot + 1) & 0xffff) {
         this.passengers[slot] = 0;
       }
       return this;

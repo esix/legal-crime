@@ -96,7 +96,7 @@ export function runTcpServerLoop(server) {
     const zero = 0;
     fdSet[0] = zero;
     nfds = 1;
-    if (ult(zero, 0x40)) {
+    if (zero < 0x40) {
       // fd_count++; fd_array[edx] = ecx
       const slot = fdSet[0];
       fdSet[0] = (fdSet[0] + 1) | 0;
@@ -221,7 +221,7 @@ export function expandMidiStreamBlock(midiHeader, source) {
   }
   if (srcLeft !== 0) {
     do {
-      if (ult(dstLeft, 0xc)) {
+      if (dstLeft < 0xc) {
         return 0;
       }
       // var_8 += 4 (dwDeltaTime)
@@ -251,10 +251,10 @@ export function expandMidiStreamBlock(midiHeader, source) {
       srcLeft = (srcLeft - 4) >>> 0;
       dstLeft = (dstLeft - 4) >>> 0;
       if (paramLen !== 0) {
-        if (ugt(paramLen, srcLeft)) {
+        if (paramLen > srcLeft) {
           return 0;
         }
-        if (!ule(paramLen, dstLeft)) {
+        if (!(paramLen <= dstLeft)) {
           return 0;
         }
         memmove(cadd(dst, dstOffs), cadd(src, srcOffs), paramLen);
@@ -279,7 +279,7 @@ export function expandMidiStreamBlock(midiHeader, source) {
 export function computeDiscVisibility(world, visBuffer, packedCenter, radius) {
   const r = lo16s(radius);
   // only ax is used, @0x447770 movsx ecx, ax
-  let result = (2 * r + 1) | 0;
+  let result = 2 * r + 1;
   let offX = lo16s(-r);
   if (offX > r) {
     // UNVERIFIED: eax = 2*edi + 1 with the caller's upper edi bits; the 16-bit-derived value is returned.
@@ -293,7 +293,7 @@ export function computeDiscVisibility(world, visBuffer, packedCenter, radius) {
       const colOffset = offX;
       const cellX = (offX + packedCenter) & 0xffff;
       do {
-        const visIdx = (Math.imul((offY + r) | 0, stride) + colOffset + r) | 0;
+        const visIdx = (Math.imul(offY + r, stride) + colOffset + r) | 0;
         visBuffer[visIdx] = 0;
         const cellY = (offY + hi16s(packedCenter)) & 0xffff;
         const pos = pack16(cellX, cellY);            // dword [ebp-0x24]

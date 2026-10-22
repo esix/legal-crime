@@ -44,7 +44,7 @@ export function verifyDataFileChecksums() {
     // signed word compare
     if (ro_i16(0x49f2dc) > fileIdx) {
         do {
-            const tableOff = Math.imul((fileIdx << 16) >> 16, 4);
+            const tableOff = (fileIdx) * 4;
             const checksum = computeFileChecksum(ro_u32(0x49f2bc + tableOff));
             if ((ro_u32(0x49f2cc + tableOff) >>> 0) !== (checksum >>> 0)) {
                 return 0;

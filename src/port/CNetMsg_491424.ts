@@ -20,7 +20,7 @@ export class CNetMsg_491424 extends CNetMsgBase {
         }
       }
       // and eax, 1  -> (eax == 0) ? 1 : 0
-      return (alive >>> 0) < 0x1 ? 0x1 : 0;
+      return (alive) < 0x1 ? 0x1 : 0;
     }
 
     // Original: sub_464140 at 0x464140

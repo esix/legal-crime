@@ -85,7 +85,7 @@ export class CControl_Id01 extends CControl {
       // push movsx(word [this+0x18])*6 + this + 0x1e (dst)
       // dst = pointer to element [this+0x18] of the +0x1e record array (stride 6 @0x40361e..0x403621) → ElemPtr.
       // UNVERIFIED: original can overflow blockRecords (+0x1e) here (no bound check against 5000 elements; X8).
-      memmove(elemPtr(this.blockRecords, this.blockRecordCursor, 6), records, Math.imul(lo16s(count), 6));
+      memmove(elemPtr(this.blockRecords, this.blockRecordCursor, 6), records, lo16s(count) * 6);
       this.blockRecordCursor = ((this.blockRecordCursor + lo16s(count)) << 16) >> 16;
       // a pointer value that
       // has no JS equivalent; not returned. UNVERIFIED: not representable. The known caller sub_403f00 (@0x403f1c, via

@@ -235,7 +235,7 @@ export class CHudButton {
     hasCommand(): any {
       const sprite = this.spriteIndex;
       const cf = sprite >>> 31;                           // add eax,eax -> CF = bit 31
-      return ((0 - cf) + 1) | 0;                       // 1 if +0x8 >= 0, else 0
+      return (0 - cf) + 1;                       // 1 if +0x8 >= 0, else 0
     }
 
     // Original: sub_414d60 at 0x414d60

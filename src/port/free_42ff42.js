@@ -151,14 +151,14 @@ export function lookupStepTable(tableAddr, value) {
     let result = toFloat32(fromDouble(ro_f32(tableAddr + 4)));
     if (ro_i32(tableAddr + 8) !== -1) {
         for (;;) {
-            const entryAddr = (tableAddr + Math.imul(i, 8)) | 0;
+            const entryAddr = (tableAddr + (i * 8)) | 0;
             const key = ro_i32(entryAddr);
             if (key > limit) {
                 break;
             }
             result = toFloat32(fromDouble(ro_f32(entryAddr + 4)));
             i = i16(i + 1);
-            if (ro_i32((tableAddr + Math.imul(i, 8)) | 0) === -1) {
+            if (ro_i32((tableAddr + (i * 8)) | 0) === -1) {
                 break;
             }
         }

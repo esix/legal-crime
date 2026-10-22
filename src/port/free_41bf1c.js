@@ -288,18 +288,18 @@ export function stampBlockTypeGrid(blockType, grid, rowStride, unused1, column, 
         const baseRow = lo16s(row);
         const stride = lo16s(rowStride);
         const baseCol = lo16s(column);
-        const rowsAddr = ((lo16s(blockType) << 4) + 0x47c83c) | 0;
+        const rowsAddr = (lo16s(blockType) << 4) + 0x47c83c;
         do {
             let rowIdx = 0;
             if (lo16s(getBlockTypeHeight(blockType)) > rowIdx) {
                 const col = colIdx;
                 do {
-                    let off = (Math.imul((rowIdx + baseRow) | 0, stride) + baseCol) | 0;
+                    let off = (Math.imul(rowIdx + baseRow, stride) + baseCol) | 0;
                     if (cbyte(grid, (off + col) | 0) !== 0) {
                         return 0;
                     }
                     const code = ro_u8((ro_u32((ro_u32(rowsAddr) + (rowIdx << 2)) | 0) + col) | 0);
-                    off = (Math.imul((rowIdx + baseRow) | 0, stride) + baseCol) | 0;   // same address recomputed
+                    off = (Math.imul(rowIdx + baseRow, stride) + baseCol) | 0;   // same address recomputed
                     grid[(off + col) | 0] = code;
                     rowIdx = lo16s(rowIdx + 1);
                 } while (lo16s(getBlockTypeHeight(blockType)) > rowIdx);

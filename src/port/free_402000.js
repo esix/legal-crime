@@ -338,11 +338,11 @@ export function ddLoadPalette(directDraw, bitmapName) {
     let peOffs = 3;                             // lea edi, [ebp-0x435] (= &ape[0].peFlags) → byte offset 3
     do {
         let level = (i >> 5) & 7;
-        ape[(peOffs - 3) >> 2].field_0x0 = ((Math.imul(level, 0xff) / 7) | 0) & 0xff;
+        ape[(peOffs - 3) >> 2].field_0x0 = (((level * 0xff) / 7) | 0) & 0xff;
         const edx = (i >> 2) & 7;
-        ape[(peOffs - 2) >> 2].field_0x1 = ((Math.imul(edx, 0xff) / 7) | 0) & 0xff;
+        ape[(peOffs - 2) >> 2].field_0x1 = (((edx * 0xff) / 7) | 0) & 0xff;
         level = i & 3;
-        ape[(peOffs - 1) >> 2].field_0x2 = ((Math.imul(level, 0xff) / 3) | 0) & 0xff;
+        ape[(peOffs - 1) >> 2].field_0x2 = (((level * 0xff) / 3) | 0) & 0xff;
         ape[peOffs >> 2].field_0x3 = 0;
         peOffs = peOffs + 4;
         i = (i + 1) | 0;

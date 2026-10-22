@@ -476,7 +476,7 @@ export class CStaticObject extends CMapObject {
               // imul (movsx var_2a) (low 32 bits)
               // The original does no bounds check on this index; cbyte throws if it falls outside the 964-byte grid
               // (adjacent .bss cannot be represented).
-              const idx = (Math.imul((2 * radius + 1) | 0, gridY) + gridX) | 0;
+              const idx = ((2 * radius + 1) * gridY) + gridX;
               if (cbyte(G.data_4a14b4, idx) !== 0) {
                 // CWorld slot +0x4, ret 4
                 const w = this.world;
@@ -499,7 +499,7 @@ export class CStaticObject extends CMapObject {
         }
         scanX = i16(scanX + 1);
         // movsx ecx, var_34; cmp eax, ecx; jge 0x439436 (signed)
-        endX = (lo16s(this.cellPos) + radius) | 0;
+        endX = lo16s(this.cellPos) + radius;
       } while (endX >= scanX);
       return endX;
     }

@@ -136,7 +136,7 @@ export class CCop extends CMobileObject {
       }
       const x_1 = lo16s(this.mobileCellPos);
       let cellX: any = lo16s(x_1 - 0xc);
-      if (((x_1 + 0xc) | 0) < cellX) {
+      if ((x_1 + 0xc) < cellX) {
         return this;
       }
       let cellY: any = 0;                           // [ebp-0x1e], written at 0x423cda before its first use
@@ -144,7 +144,7 @@ export class CCop extends CMobileObject {
       do {
         const y_1 = hi16s(this.mobileCellPos);
         cellY = lo16s(y_1 - 0xc);
-        if (!(((y_1 + 0xc) | 0) < cellY)) {
+        if (!((y_1 + 0xc) < cellY)) {
           do {
             if (this.world.isCellInMapBounds(pack16(cellX, cellY))) {
               const objectId = this.world.getCellObjectId(pack16(cellX, cellY));
@@ -172,10 +172,10 @@ export class CCop extends CMobileObject {
               }
             }
             cellY = lo16s(cellY + 1);
-          } while (((hi16s(this.mobileCellPos) + 0xc) | 0) >= cellY);
+          } while ((hi16s(this.mobileCellPos) + 0xc) >= cellY);
         }
         cellX = lo16s(cellX + 1);
-        xEnd = (lo16s(this.mobileCellPos) + 0xc) | 0;
+        xEnd = lo16s(this.mobileCellPos) + 0xc;
       } while (xEnd >= cellX);
       return xEnd;
     }

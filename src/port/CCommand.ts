@@ -79,7 +79,7 @@ export class CCommand extends CFactoryObject {
         if (count > i) {
           // buffer pointer re-read every iteration
           for (;;) {
-            const id = this.actorIds[(i << 16) >> 16] & 0xffff;
+            const id = this.actorIds[i] & 0xffff;
             result = stream.writeInt32(id);
             i = ((i + 1) << 16) >> 16;
             if (i >= count) {
@@ -98,7 +98,7 @@ export class CCommand extends CFactoryObject {
         let i: any = 0;
         if (count > i) {
           for (;;) {
-            const id = this.targetIds[(i << 16) >> 16] & 0xffff;
+            const id = this.targetIds[i] & 0xffff;
             result = stream.writeInt32(id);
             i = ((i + 1) << 16) >> 16;
             if (i >= count) {
@@ -116,7 +116,7 @@ export class CCommand extends CFactoryObject {
       let i: any = 0;
       if (count > i) {
         for (;;) {
-          result = stream.writeInt32(this.params[(i << 16) >> 16] | 0);
+          result = stream.writeInt32(this.params[i] | 0);
           i = ((i + 1) << 16) >> 16;
           if (i >= count) {
             break;
@@ -155,7 +155,7 @@ export class CCommand extends CFactoryObject {
             rv = stream.readInt32(actorIdRef);
             const id = (actorIdRef.get() << 16) >> 16;
             rv = this.actorIds;
-            rv[(idx << 16) >> 16] = id;
+            rv[idx] = id;
             idx = ((idx + 1) << 16) >> 16;
           } while (idx < ((countRef.get() << 16) >> 16));
         }
@@ -174,7 +174,7 @@ export class CCommand extends CFactoryObject {
             rv = stream.readInt32(targetIdRef);
             const id = (targetIdRef.get() << 16) >> 16;
             rv = this.targetIds;
-            rv[(idx << 16) >> 16] = id;
+            rv[idx] = id;
             idx = ((idx + 1) << 16) >> 16;
           } while (idx < ((countRef.get() << 16) >> 16));
         }
@@ -195,7 +195,7 @@ export class CCommand extends CFactoryObject {
       if (((countRef.get() << 16) >> 16) > idx) {
         do {
           // &buf[i], scalar out-param §4
-          rv = stream.readInt32(ref(this.params, (idx << 16) >> 16));
+          rv = stream.readInt32(ref(this.params, idx));
           idx = ((idx + 1) << 16) >> 16;
         } while (idx < ((countRef.get() << 16) >> 16));
       }
@@ -221,7 +221,7 @@ export class CCommand extends CFactoryObject {
           // both re-read per iteration
           do {
             // (argument-widening read of the int16 element; sub_43ab22 reads only the low word)
-            const obj = this.world.getObjectById(this.actorIds[(i << 16) >> 16]);
+            const obj = this.world.getObjectById(this.actorIds[i]);
             if (!obj) {
               return 0;
             }
@@ -244,7 +244,7 @@ export class CCommand extends CFactoryObject {
         return 1;
       }
       do {
-        const obj = this.world.getObjectById(this.targetIds[(i << 16) >> 16]);
+        const obj = this.world.getObjectById(this.targetIds[i]);
         if (!obj) {
           return 0;
         }

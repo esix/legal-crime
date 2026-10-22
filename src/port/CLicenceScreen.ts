@@ -265,7 +265,7 @@ export class CLicenceScreen {
         let off: any = 4;
         do {
           const sgn = k >> 31;
-          const odd = (sgn + ((k ^ sgn) & 1)) | 0;
+          const odd = sgn + ((k ^ sgn) & 1);
           const v = this.licenceNumbers[off >> 2];          // [esi + [ebp-0x14]] = *(this+0x14+esi)
           if (odd === 0) {
             checksum = (checksum + v) | 0;

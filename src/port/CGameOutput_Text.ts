@@ -89,7 +89,7 @@ export class CGameOutput_Text extends CGameOutput {
             return res;                                     // new result or sub_442b70 result
         }
         // zero-extended length byte + 1
-        const payloadLen = ((buf[0] & 0xff) + 1) | 0;
+        const payloadLen = (buf[0] & 0xff) + 1;
         packet.setPayloadBytes(buf, payloadLen);
         res = gameComm.sendPacket(packet);
         if (res === 0) {

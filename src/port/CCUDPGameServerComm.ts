@@ -114,9 +114,9 @@ export class CCUDPGameServerComm {
             bound = 1;
           }
           portNum = (portNum & 0xffff0000) | ((portNum + 1) & 0xffff);
-          if ((bound & 0xffff) !== 0) break;
+          if ((bound) !== 0) break;
         } while ((portNum & 0xffff) < 0x2a09);
-        if ((bound & 0xffff) === 0) {
+        if ((bound) === 0) {
           fail = true;
         } else {
           // call sub_472c98 (ntohs). The dword covers the port word and the

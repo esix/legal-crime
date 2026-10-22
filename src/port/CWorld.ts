@@ -80,7 +80,7 @@ export class CWorld {
         this.isRandomStart = 0;
         const epIndex = lo16s(episode);
         this.episodeIndex = epIndex;
-        return this.parseEpisodeFile(ro_u32((0x48d1f4 + epIndex * 4) | 0));
+        return this.parseEpisodeFile(ro_u32(0x48d1f4 + epIndex * 4));
     }
 
     // Original: sub_404b50 at 0x404b50
@@ -280,7 +280,7 @@ export class CWorld {
         turn = (turn + turn) | 0;
         turn = (turn + 1) | 0;
         // s3; stays on the stack for sub_427cc0, _abi.md §8 0x427e3b
-        const sideDir = (((dir + lo16s(turn)) | 0) % 4) | 0;     // edx (signed remainder; | 0 keeps int32, no -0)
+        const sideDir = ((dir + lo16s(turn)) % 4) | 0;     // edx (signed remainder; | 0 keeps int32, no -0)
         const sideCell = stepCellInDirection(packedCell, sideDir);
         // preserved by sub_427c28
         const sideClass = this.classifyPathCellForMover(mover, sideCell, packedGoal);
@@ -294,7 +294,7 @@ export class CWorld {
             }
         }
         // s3; stays on the stack for sub_427cc0, _abi.md §8 0x427ea7
-        const altDir = (((((dir + lo16s(turn)) | 0) + 0x2) | 0) % 4) | 0; // edx (signed remainder; int32, no -0)
+        const altDir = (((dir + lo16s(turn)) + 0x2) % 4) | 0; // edx (signed remainder; int32, no -0)
         const altCell = stepCellInDirection(packedCell, altDir);
         const altClass = this.classifyPathCellForMover(mover, altCell, packedGoal);
         if (lo16s(altClass) > 0x3) {
@@ -584,14 +584,14 @@ export class CWorld {
         const w = i16(width);
         this.mapWidth = w;
         this.mapHeight = h;
-        this.halfMapWidth = i16((w - (w >> 31)) >> 1);
-        this.halfMapHeight = i16((h - (h >> 31)) >> 1);
+        this.halfMapWidth = (w - (w >> 31)) >> 1;
+        this.halfMapHeight = (h - (h >> 31)) >> 1;
         // operator new(H*4) @0x43a8ad: raw buffer of H row pointers, see the file header.
         // UNVERIFIED: a negative H (operator new of a huge unsigned size) is not modelled; new Array throws.
         this.cellGridRows = new Array(h).fill(0);
         let rowIdx: any = 0;
         if (h > rowIdx) {
-            const rowBytes = (i16(width) + i16(width)) | 0;
+            const rowBytes = i16(width) + i16(width);
             do {
                 // operator new(W*2) @0x43a8d1: raw buffer of W uint16 cells, see the file header.
                 // UNVERIFIED: a negative W (operator new of a huge unsigned size) is not modelled; Uint16Array throws.
@@ -663,15 +663,15 @@ export class CWorld {
             let cellX: any = lo16s(pos);
             const originY = hi16s(pos);
             const originX = cellX;
-            const minX = (originX - footSize) | 0;
+            const minX = originX - footSize;
             if (minX < originX) {
                 // jl +2
-                const hasRows = (((originY - footSize) | 0) < originY) ? 1 : 0;
+                const hasRows = ((originY - footSize) < originY) ? 1 : 0;
                 do {
                     let cellY: any = originY;
                     if (hasRows !== 0) {
                         // var_1c = &+0x16
-                        const minY = (originY - footSize) | 0;
+                        const minY = originY - footSize;
                         do {
                             // = x | y<<16, var_24 low, var_22 high
                             const cellId = this.getCellObjectId(pack16(cellX, cellY));
@@ -886,11 +886,11 @@ export class CWorld {
     pickUniqueRandomName(nameKind: any, owner: any): any {
         let name: any = 0;
         let tries: any = 5;
-        const kindIdx = (lo16s(nameKind) - 1) | 0;
+        const kindIdx = lo16s(nameKind) - 1;
         if (!ugt(kindIdx, 5)) {
             // jmp dword [4*ebx + 0x48d294] (jump table, 6 entries, _globals.md: 43b027 43b064
             // 43b0a1 43b0de 43b117 43b14c)
-            switch (ro_u32(0x48d294 + Math.imul(kindIdx, 4))) {
+            switch (ro_u32(0x48d294 + (kindIdx * 4))) {
                 case 0x43b027:
                     for (;;) {
                         // image char* table
@@ -1095,7 +1095,7 @@ export class CWorld {
                     if (this.isLocalTurnDone !== 0) {
                         // [ebp-0x4] upper 3 bytes = the caller's stale eax (push eax at 0x43b3e4); sub_4047e2
                         // reads only the low byte (0x4047fb: mov al, byte [ebp+0x8]).
-                        const nextPhase = i8(((i8(this.syncPhase) + 1) | 0) % 0x80);
+                        const nextPhase = i8((i8(this.syncPhase) + 1) % 0x80);
                         let cmd: any = new CControl_Id05().initControlId05(nextPhase);  // decision X2 (ctor sub_4047e2 = CControl_Id05)
                         this.issueCommand(cmd);
                     }
@@ -1130,7 +1130,7 @@ export class CWorld {
             if (u16(this.phaseAckCount) === u16(this.playerCount) && doneFlag !== 0) {
                 // [ebp-0x4] upper 3 bytes = the caller's stale eax (push eax at 0x43b493); sub_4047e2 reads
                 // only the low byte (0x4047fb: mov al, byte [ebp+0x8]).
-                const nextPhase = i8(((i8(this.syncPhase) + 1) | 0) % 0x80);
+                const nextPhase = i8((i8(this.syncPhase) + 1) % 0x80);
                 let control: any = new CControl_Id05().initControlId05(nextPhase);  // decision X2 (ctor sub_4047e2 = CControl_Id05)
                 this.issueCommand(control);
             }
@@ -1192,7 +1192,7 @@ export class CWorld {
                 if (lo16u(isNetPlayerStatusNegative(playerNum)) !== 0) {
                     const gameTime = this.copyGameTimeTo(timeTmp).getValue();
                     const endTime = Math.imul(getBaseTimeInterval(), 0x384);
-                    if ((gameTime | 0) === (endTime | 0)) {
+                    if ((gameTime | 0) === (endTime)) {
                         print = 0;
                     }
                 }
@@ -1554,7 +1554,7 @@ export class CWorld {
     /** Returns the per-category level word +0x4f2[categoryIndex]. */
     getCategoryLevel(categoryIndex: any): any {
         // eax keeps the upper half of the index (callers use only ax).
-        return ((categoryIndex & 0xffff0000) | lo16u(this.categoryLevels[categoryIndex])) | 0;
+        return (categoryIndex & 0xffff0000) | lo16u(this.categoryLevels[categoryIndex]);
     }
 
     // Original: sub_43c150 at 0x43c150
@@ -1627,7 +1627,7 @@ export class CWorld {
             // sub_408a70 then reads stack garbage; zero-filled here.
             const successText = new Uint8Array(0x1000);
             // episode file name ptr
-            const fileName = ro_u32((0x48d1f4 + i16(this.episodeIndex) * 4) | 0);
+            const fileName = ro_u32(0x48d1f4 + i16(this.episodeIndex) * 4);
             // (cdecl, no cleanup here: its 4 slots stay on the stack until 0x43c256)
             readEpisodeSection(0x48d2d8, fileName, successText, 0x1000);
             // (7 slots: its 3 pushes plus sub_468006's 4 leftover slots 0x48d2d8/file/buf/0x1000 — stack-sharing, §7a)
@@ -1639,7 +1639,7 @@ export class CWorld {
             // sub_408a70 then reads stack garbage; zero-filled here.
             const failureText = new Uint8Array(0x1000);
             // episode file name ptr
-            const fileName = ro_u32((0x48d1f4 + i16(this.episodeIndex) * 4) | 0);
+            const fileName = ro_u32(0x48d1f4 + i16(this.episodeIndex) * 4);
             // (cdecl, no cleanup here: its 4 slots stay on the stack until 0x43c293)
             readEpisodeSection(0x48d2e4, fileName, failureText, 0x1000);
             // (7 slots: its 3 pushes plus sub_468006's 4 leftover slots 0x48d2e4/file/buf/0x1000 — stack-sharing, §7a)
@@ -1671,7 +1671,7 @@ export class CWorld {
       const rad = lo16s(radius);
       let idx: any = lo16s(dy);
       idx = (idx + rad) | 0;
-      const rowStride = (2 * rad + 1) | 0;
+      const rowStride = 2 * rad + 1;
       idx = Math.imul(idx, rowStride);
       idx = (idx + lo16s(dx)) | 0;
       if (cbyte(visBuffer, (idx + rad) | 0) !== 1) {
@@ -1690,9 +1690,9 @@ export class CWorld {
       }
       // push 0 → y = 2.0 (double)
       // add esp, 0x10 @0x447175
-      const st0_1 = pow(toDouble(fromInt32((lo16s(cellX) - lo16s(packedCenter)) | 0)), 2.0);
+      const st0_1 = pow(toDouble(fromInt32(lo16s(cellX) - lo16s(packedCenter))), 2.0);
       // 0x447196: fstp tbyte [ebp-0x10] (first result kept)
-      const st0_2 = pow(toDouble(fromInt32((lo16s(cellY) - hi16s(packedCenter)) | 0)), 2.0);
+      const st0_2 = pow(toDouble(fromInt32(lo16s(cellY) - hi16s(packedCenter))), 2.0);
       // fld tbyte [ebp-0x10]
       const st = sqrt(add(st0_2, st0_1));
       // ficomp dword [ebp-0x1c]
@@ -1837,7 +1837,7 @@ export class CWorld {
         r = this.isVisibilityCellLit(visBuffer, packedCenter, xInc2, dy_, rad);
         if (lo16s(r) !== 0) return r;
       }
-      let idx: any = Math.imul((dy + rad) | 0, rowStride);
+      let idx: any = Math.imul(dy + rad, rowStride);
       idx = (idx + dx) | 0;
       visBuffer[(idx + rad) | 0] = 0;
       // UNVERIFIED: the original returns the pointer edi + eax (0x447654: jmp 0x4472e4); no caller reads it, the byte
@@ -1854,7 +1854,7 @@ export class CWorld {
       const r = lo16s(radius);
       const side = lo16s(2 * r + 1);
       let ring: any = 0;
-      let result: any = Math.imul(side, side);
+      let result: any = side * side;
       if (result > ring) {
         const cellCount = result;
         do {

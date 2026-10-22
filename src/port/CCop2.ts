@@ -90,7 +90,7 @@ export class CCop2 extends CMobileObject {
           let dy: any = lo16s(this.mobileCellPos);
           const rightX = dx;
           dx = (dx - dy) | 0;
-          dy = (hi16s(rectY) - hi16s(this.mobileCellPos)) | 0;
+          dy = hi16s(rectY) - hi16s(this.mobileCellPos);
           let to_b64: any;
           if (dx > dy) {
             dx = (dx + dy) | 0;
@@ -101,7 +101,7 @@ export class CCop2 extends CMobileObject {
             dy = lo16s(this.mobileCellPos);
             const rightX2 = dx;
             dx = (dx - dy) | 0;
-            dy = (hi16s(rectY) - hi16s(this.mobileCellPos)) | 0;
+            dy = hi16s(rectY) - hi16s(this.mobileCellPos);
             dx = (dx + dy) | 0;
             dy = (((rightX2 - lo16s(rectX)) | 0) + 1) | 0;
             to_b64 = dx >= dy;

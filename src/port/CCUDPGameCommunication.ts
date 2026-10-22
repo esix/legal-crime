@@ -118,9 +118,9 @@ export class CCUDPGameCommunication extends CGameCommunication {
             bound = 1;
           }
           portNo = (portNo & 0xffff0000) | ((portNo + 1) & 0xffff);
-          if ((bound & 0xffff) !== 0) break;
+          if ((bound) !== 0) break;
         } while ((portNo & 0xffff) < 0x2a09);
-        if ((bound & 0xffff) !== 0) {
+        if ((bound) !== 0) {
           // call 0x472c98 (ntohs). The dword is sin_port plus the low word
           // of sin_addr; ntohs reads only the low word, so the port word is passed.
           rc = Ordinal_WSOCK32_15(bindAddr.field_0x2);
@@ -510,7 +510,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
           this.advanceTurnIfAllReady();
           slot = this.playerSlots.navigate(4);
           if (slot !== 0) {
-            dropQuorum = (i16(activeCount) - 1) | 0;
+            dropQuorum = activeCount - 1;
             slots = this.playerSlots;
             do {
               if ((slot.isConnected() & 0xffff) !== 0) {

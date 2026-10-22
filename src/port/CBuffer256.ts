@@ -446,7 +446,7 @@ export class CBuffer256 extends CRefItem {
       this.payload[0x6b] = 0;
       let len: any = strlen(longText);
       const maxLongLen = 0x36;
-      if ((len >>> 0) > (maxLongLen >>> 0)) {
+      if ((len >>> 0) > (maxLongLen)) {
         strncpy(this.payload.subarray(0x6c), longText, maxLongLen);
         this.payload[0xa2] = 0;
       } else {
@@ -516,7 +516,7 @@ export class CBuffer256 extends CRefItem {
       this.payload[0x7d] = 0;
       let len: any = strlen(longText);
       const maxLongLen = 0x36;
-      if ((len >>> 0) > (maxLongLen >>> 0)) {
+      if ((len >>> 0) > (maxLongLen)) {
         strncpy(this.payload.subarray(0x7e), longText, maxLongLen);
         this.payload[0xb4] = 0;
       } else {

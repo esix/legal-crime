@@ -187,7 +187,7 @@ export class CDib {
             free(old);
         }
         let n: any = (width + 3) | 0;
-        n = (n & ~3) | 0;
+        n = n & ~3;
         n = Math.imul(n, height);
         n = (n + 0x428) | 0;
         const blob: any = malloc(n);
@@ -403,7 +403,7 @@ export class CDib {
     getRowStride(): any {
         let stride: any = this.readBiWidth();
         stride = (stride + 3) | 0;
-        stride = (stride & ~3) | 0;                    // only bits 0..1 change
+        stride = stride & ~3;                    // only bits 0..1 change
         return stride;
     }
 

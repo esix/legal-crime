@@ -51,7 +51,7 @@ export class CAIPlayer extends CPlayer {
       }
       const rnd = aiRand();               // AI LCG
       const cdq = rnd >> 31;
-      const parity = (cdq + ((rnd ^ cdq) & 1)) | 0;
+      const parity = cdq + ((rnd ^ cdq) & 1);
       if (parity !== 0) {
         return 0;
       }
@@ -318,8 +318,8 @@ export class CAIPlayer extends CPlayer {
       let bestType: any = 0;
       let bizType: any = 0;
       do {
-        const entryOff = Math.imul(i16(bizType), 0x30);
-        const districtPtr = (entryOff + 0x48ef5c) | 0;
+        const entryOff = i16(bizType) * 0x30;
+        const districtPtr = entryOff + 0x48ef5c;
         let match: any = true;
         if (ro_i32(districtPtr) !== 3) {
           if (building.getDistrictClass() !== ro_i32(districtPtr)) {
@@ -505,7 +505,7 @@ export class CAIPlayer extends CPlayer {
             const rivalStrength = this.measureArmyStrength(esi, rivalThugs, rivalSalary);
             if (((rivalStrength + 5) | 0) > (strength | 0)) {
               this.isOutgunned = 1;
-            } else if ((halfStrength | 0) > (rivalStrength | 0)) {
+            } else if ((halfStrength) > (rivalStrength | 0)) {
               this.rivalTarget = esi;
             }
             // esi vt+0x64
@@ -545,7 +545,7 @@ export class CAIPlayer extends CPlayer {
         const sw = fcomSW(fromInt32(salaryTotal.get() | 0), st0p);
         // fnstsw ax also stores TOP/C1/exception bits (fcomSW yields only C0/C2/C3). This ax is dead: both outcomes
         // overwrite eax before the return (taken → vt+0x158 @0x462240; not taken → 1d4 = 1d8 = 0, so vt+0x64 @0x462265).
-        res =((res & 0xffff0000) | (sw & 0xffff)) | 0;
+        res =(res & 0xffff0000) | (sw & 0xffff);
         // CF = C0 clear; PF = C2 set
         if ((sw & 0x100) !== 0 && (sw & 0x400) === 0) {
           this.wantsRecruitBest = 1;
@@ -666,7 +666,7 @@ export class CAIPlayer extends CPlayer {
       const dueB = new CPtr();                 // [ebp-0xc]
       const timeC = new CPtr();                 // [ebp-0x8]
       const dueC = new CPtr();                 // [ebp-0x4]
-      const eventIdx = (lo16s(eventCode) - 0x44d) | 0;
+      const eventIdx = lo16s(eventCode) - 0x44d;
       if (ugt(eventIdx, 3)) {
         return super.onTimerEvent(eventCode);
       }

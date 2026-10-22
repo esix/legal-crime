@@ -375,12 +375,12 @@ export class CMapObject extends CGameObject {
       if ((this.hitPoints & 0xffff) === 0) {
         return; // eax not set: original returns caller's stale eax   (0x438779..0x43877c: ret 8)
       }
-      const newHp = (i16(this.hitPoints) + delta16) | 0;
+      const newHp = i16(this.hitPoints) + delta16;
       if (newHp < 0) {
         this.hitPoints = 0;
       } else {
         // push ecx (saved across the call; popped @0x43874c; not an argument)
-        const sumHp = (i16(this.hitPoints) + delta16) | 0;
+        const sumHp = i16(this.hitPoints) + delta16;
         const maxHp = lo16s(this.getMaxHitPoints());
         if (sumHp > maxHp) {
           this.hitPoints = this.getMaxHitPoints() & 0xffff;
@@ -443,11 +443,11 @@ export class CMapObject extends CGameObject {
       const otherPos = other.getPosition();
       const ownPos = this.getPosition();
       // push 0 → y = 2.0 (double)
-      const deltaX = (lo16s(otherPos) - lo16s(ownPos)) | 0;
+      const deltaX = lo16s(otherPos) - lo16s(ownPos);
       // int32 -> double, exact
       const st0_1 = pow(deltaX, 2.0);
       // push 0 → y = 2.0
-      const dy = (hi16s(otherPos) - hi16s(ownPos)) | 0;
+      const dy = hi16s(otherPos) - hi16s(ownPos);
       // fstp tbyte [ebp-0xc] (first pow result kept as the X87 value)
       const st0_2 = pow(dy, 2.0);
       // fld tbyte [ebp-0xc] → st0 = st0_1, st1 = st0_2
@@ -530,9 +530,9 @@ export class CMapObject extends CGameObject {
                           }
                         }
                       }
-                    } while ((found & 0xffff) === 0);
+                    } while ((found) === 0);
                     // never taken: di != 0 here
-                    if ((found & 0xffff) !== 0) {
+                    if ((found) !== 0) {
                       const scatterObjectId = this.world.getCellObjectId(pack16(scatterX, scatterY));
                       victim = this.world.getObjectById(scatterObjectId);
                       if (victim.getFirstOccupant()) {

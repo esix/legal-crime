@@ -396,10 +396,10 @@ export class CPlayer extends CGameObject {
         // register-local compare base
         do {
           tier = i16(tier + 1);
-          ecx = ro_i32(0x488154 + (i16(tier) << 3));
+          ecx = ro_i32(0x488154 + (tier << 3));
         } while (ecx < this.grossIncome);
       }
-      ecx = i16(tier) << 3;
+      ecx = tier << 3;
       let tierBase: any = ro_i32(0x48814c + ecx);
       let diff: any = (this.grossIncome - tierBase) | 0;
       let st0: any = mul(fromDouble(ro_f32(0x488158 + ecx)), fromInt32(diff));
@@ -413,10 +413,10 @@ export class CPlayer extends CGameObject {
         // register-local compare base
         do {
           tier = i16(tier + 1);
-          ecx = ro_i32(0x488184 + (i16(tier) << 3));
+          ecx = ro_i32(0x488184 + (tier << 3));
         } while (ecx < this.bribeTotals[4]);
       }
-      ecx = i16(tier) << 3;
+      ecx = tier << 3;
       tierBase = ro_i32(0x48817c + ecx);
       diff = (this.bribeTotals[4] - tierBase) | 0;
       st0 = mul(fromDouble(ro_f32(0x488188 + ecx)), fromInt32(diff));
@@ -451,8 +451,8 @@ export class CPlayer extends CGameObject {
           result = 0;
         }
       }
-      const cf = ult(result, 1) ? 1 : 0;
-      result = ((0 - cf) + 1) | 0;
+      const cf = (result < 1) ? 1 : 0;
+      result = (0 - cf) + 1;
       return result;
     }
 
@@ -566,7 +566,7 @@ export class CPlayer extends CGameObject {
         if (ro_i32(0x4862c8 + rowOffset) === 5) { allowed = 1; break L; }
         allowed = 0;
       }
-      return ult(allowed, 1) ? 0 : 1;
+      return (allowed < 1) ? 0 : 1;
     }
 
     // Original: sub_4313c6 at 0x4313c6

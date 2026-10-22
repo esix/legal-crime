@@ -171,18 +171,18 @@ export class CCDAudio {
     setMusicLevel(level: any): any {
       const newLevel = level | 0;
       if (newLevel === 0) {
-        this.musicLevel = newLevel | 0;
+        this.musicLevel = newLevel;
         return this.stop();
       }
       if (this.musicLevel === 0) {
-        this.musicLevel = newLevel | 0;
+        this.musicLevel = newLevel;
         return this.play(0);
       }
       const oldLevel = this.musicLevel;
       if (oldLevel === newLevel) {
         return;                       // eax not set: original returns caller's stale eax
       }
-      this.musicLevel = newLevel | 0;
+      this.musicLevel = newLevel;
       if ((newLevel >>> 0) > 0xe) {
         return;                       // eax not set: original returns caller's stale eax
       }

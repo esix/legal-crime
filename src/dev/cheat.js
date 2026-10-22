@@ -204,7 +204,7 @@ function win() {
         // Fallback (no rivals in this episode, or that path printed nothing): the SUCCESS branch of the episode
         // result check sub_43c1b2 (0x43c201..0x43c2a0).
         const buf = new Uint8Array(0x1000);                                  // [ebp-0x2008] char[0x1000]
-        const fileName = ro_u32((0x48d1f4 + i16(world.field_0x50a) * 4) | 0);
+        const fileName = ro_u32(0x48d1f4 + i16(world.field_0x50a) * 4);
         readEpisodeSection(0x48d2d8, fileName, buf, 0x1000);                        // "SUCCESSTEXT" from the .epi file
         postGameMessage(3, ro_i32(0x48d2d4), buf, 0x48d2d8, fileName, buf, 0x1000);
         world.field_0x16e = 0;

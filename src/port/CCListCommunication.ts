@@ -517,7 +517,7 @@ export class CCListCommunication {
             result = this.unlockQueues();
             pc = 0x440b59; break;
           case 0x440b59:
-            if ((retryCount | 0) >= 0xa) { pc = 0x4407d2; break; }
+            if ((retryCount) >= 0xa) { pc = 0x4407d2; break; }
             pc = 0x4408f5; break;
           case 0x440b68:
             r = inQueue1.insertItem(8, msgRef.get());
@@ -562,7 +562,7 @@ export class CCListCommunication {
             result = this.unlockQueues();
             pc = 0x440c27; break;
           case 0x440c27:
-            if ((waitCount | 0) >= 0x64) { pc = 0x440764; break; }
+            if ((waitCount) >= 0x64) { pc = 0x440764; break; }
             if (esi !== 0) { pc = 0x440764; break; }
             pc = 0x440984; break;
         }
@@ -916,7 +916,7 @@ export class CCListCommunication {
             if (expectedAddrs <= 0) { pc = 0x441646; break; }
             const a = i16(this.peerList.getCount());
             const b = i16(this.serverAddressList.getCount());
-            if (((a + b) | 0) >= expectedAddrs) { pc = 0x44163f; break; }
+            if ((a + b) >= expectedAddrs) { pc = 0x44163f; break; }
             if (phase1Ticks <= 0x96) { pc = 0x441646; break; }
             if (i16(this.peerList.getCount()) <= 0) { pc = 0x441646; break; }
             if (i16(this.serverAddressList.getCount()) <= 0) { pc = 0x441646; break; }

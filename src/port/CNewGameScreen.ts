@@ -856,7 +856,7 @@ export class CNewGameScreen {
           G.data_477994.playSound(0, 0);
           // [ebp-0x60] RECT: +0x0 left [ebp-0x60], +0x4 top [ebp-0x5c], +0x8 right [ebp-0x58], +0xc bottom [ebp-0x54]
           const srcRect = zeroInit({}, 'W32_RECT');        // stack-local SDK struct
-          if ((index | 0) <= 0) {
+          if ((index) <= 0) {
             const entryList = this.playerEntries;
             let item: any = entryList.getFirstOrNextItem(1);
             if (item !== 0) {
@@ -934,7 +934,7 @@ export class CNewGameScreen {
           const off16 = index << 4;
           primary.bltFast(ro_i32(0x480c4c + off16), ro_i32(0x480c50 + off16), this.buttonSurface, srcRect, 0x11);
           Sleep(0x1f4);
-          return (index + 1) | 0;
+          return index + 1;
         }
         rectPtr = (rectPtr + 0x10) | 0;
         if (!ult(rectPtr, 0x480c88)) break;

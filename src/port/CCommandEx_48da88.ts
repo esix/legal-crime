@@ -199,7 +199,7 @@ export class CCommandEx_48da88 extends CCommandEx {
             }
           }
         }
-        if ((doArrest & 0xffff) !== 0) {
+        if ((doArrest) !== 0) {
           this.suspect.arrest();
         } else {
           const carHost = this.policeCar.getHostObject();

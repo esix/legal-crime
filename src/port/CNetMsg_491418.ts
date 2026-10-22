@@ -29,7 +29,7 @@ export class CNetMsg_491418 extends CNetMsgBase {
           unit = objList.seek(5, 0);
         } while (unit !== 0);
       }
-      if (this.countLimit > lo16s(aliveCount)) {
+      if (this.countLimit > aliveCount) {
         return 0x1;                                     // ret 0x4 with eax = 1
       }
       return 0;

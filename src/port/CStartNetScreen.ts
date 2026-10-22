@@ -824,12 +824,12 @@ export class CStartNetScreen {
             if (u16(getGameRecordVersion(item)) === hi16u(G.data_476970)) {
               textStyle = 0;
             } else {
-              const nextVersion = (hi16s(G.data_476970) + 1) | 0;
+              const nextVersion = hi16s(G.data_476970) + 1;
               if (nextVersion === i16(getGameRecordVersion(item))) {
                 // zero iff the value is even
                 const v = i16(getGameRecordVersion(item));
                 const signMask = v >> 31;
-                if (((signMask + ((v ^ signMask) & 1)) | 0) !== 0) {
+                if ((signMask + ((v ^ signMask) & 1)) !== 0) {
                   textStyle = 1;
                 } else {
                   textStyle = 2;
@@ -861,11 +861,11 @@ export class CStartNetScreen {
               }
             } else {
               let isEven: any = false;
-              const nextVersion2 = (hi16s(G.data_476970) + 1) | 0;
+              const nextVersion2 = hi16s(G.data_476970) + 1;
               if (nextVersion2 === i16(getGameRecordVersion(item))) {
                 const v = i16(getGameRecordVersion(item));
                 const signMask = v >> 31;
-                isEven = ((signMask + ((v ^ signMask) & 1)) | 0) === 0;
+                isEven = (signMask + ((v ^ signMask) & 1)) === 0;
               }
               if (isEven) {
                 // UNVERIFIED: the index is not range-checked here; outside 0..5 the original reads past data_488c10[6].
@@ -1170,7 +1170,7 @@ export class CStartNetScreen {
       if (index < 3) {
         const mouseX = lo16u(x);
         // row pointer: {x, y, x2, y2} ends at edx
-        let rowPtr: any = ((index << 4) + 0x488a54) | 0;
+        let rowPtr: any = (index << 4) + 0x488a54;
         do {
           if (!(ro_i32(rowPtr - 0xc) > mouseX) && !(lo16u(x) > ro_i32(rowPtr - 0x4)) && !(mouseY < ro_i32(rowPtr - 0x8)) &&
               !(mouseY > ro_i32(rowPtr))) {
@@ -1267,7 +1267,7 @@ export class CStartNetScreen {
       let i: any = firstButton;
       if (firstButton < 3) {
         // local alias of &this->hasServerReply (+0x14)
-        let rowPtr: any = ((firstButton << 4) + 0x488a54) | 0;
+        let rowPtr: any = (firstButton << 4) + 0x488a54;
         do {
           if (!(ro_i32(rowPtr - 0xc) > mouseX) && !(mouseX > ro_i32(rowPtr - 0x4)) && !(mouseY < ro_i32(rowPtr - 0x8)) &&
               !(mouseY > ro_i32(rowPtr))) {
@@ -1283,7 +1283,7 @@ export class CStartNetScreen {
       if (newHover !== -1 && (this.hoveredButton | 0) !== newHover) {
         G.data_477994.playSound(9, 0);
       }
-      this.hoveredButton = hovered | 0;
+      this.hoveredButton = hovered;
       this.peerScrollBar.dragThumb(mouseX, mouseY, 0);
       this.serverScrollBar.dragThumb(mouseX, mouseY, 0);
       this.lobbyScrollBar.dragThumb(mouseX, mouseY, 0);

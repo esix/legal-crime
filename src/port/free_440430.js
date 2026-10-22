@@ -64,9 +64,9 @@ export function modularExponentiate(base, exponentWords, modulus) {
     expBytes[(wordIdx << 2) + 3] = dw & 0xff;
     expBytes[(wordIdx << 2) + 2] = (dw & 0xff00) >>> 8; // [ebp+eax-0x36]
     expBytes[(wordIdx << 2) + 1] = (dw & 0xff0000) >>> 16; // [ebp+eax-0x37]
-    expBytes[byteOffs] = ((dw & 0xff000000) >>> 24) & 0xff; // [ebp+edx-0x38]
+    expBytes[byteOffs] = (dw & 0xff000000) >>> 24; // [ebp+edx-0x38]
     i = ((i + 1) << 16) >> 16;
-  } while (ult(i & 0xffff, 5));
+  } while ((i & 0xffff) < 5);
   let nonZero = hasNonZeroByte(expBytes, 0x14);
   while ((nonZero & 0xffff) !== 0) {
     // last byte of the buffer = exponent LSB
@@ -223,7 +223,7 @@ export function parseJoinRequest(message, outSessionIndex, outValue) {
 // s0[0] = (byte)strlen(s0 + 1); returns the strlen result.
 /** Formats message code 5 "5 turn" into a Pascal-style buffer. */
 export function formatTurnMessage(buffer, turn) {
-  const turnValue = (((turn << 24) >> 24) << 16) >> 16;
+  const turnValue = (turn << 24) >> 24;
   const text = cadd(buffer, 1);
   sprintf(text, 0x48d6e4, 0x5, turnValue);
   const len = strlen(text);
@@ -273,7 +273,7 @@ export function getGameSession(index) {
         return session;
       }
       i = (i + 1) & 0xffff;
-    } while (ult(i, 0x3e8));
+    } while (i < 0x3e8);
     return 0;
   }
   if (idx < 0) {

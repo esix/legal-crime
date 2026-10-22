@@ -678,7 +678,7 @@ export class CNetPlayerSlot extends CRefItem {
       this.inGameFlag = flag;
       this.connectedFlag = flag;
       this.dropNoticeCount = 0;
-      flag = (flag >> 8) & 0xff;
+      flag = flag >> 8;
       this.dropTurn = (flag << 24) >> 24;
       this.recoveryPeerId = (flag << 24) >> 24;
       // jmp 0x45ab18 (loop body first). k = (ebx - edi) / 4.
@@ -724,7 +724,7 @@ export class CNetPlayerSlot extends CRefItem {
       this.inGameFlag = flag;
       this.connectedFlag = flag;
       this.dropNoticeCount = 0;
-      flag = (flag >> 8) & 0xff;
+      flag = flag >> 8;
       this.dropTurn = (flag << 24) >> 24;
       this.recoveryPeerId = (flag << 24) >> 24;
       // k = (ebx - [ebp-0xc]) / 4.

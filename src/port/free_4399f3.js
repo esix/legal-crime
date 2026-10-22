@@ -258,7 +258,7 @@ export function waveCopyUselessChunks(srcHmmioRef, childChunk, parentChunk, dest
         for (;;) {
             const childEnd = (childChunk.field_0xc + childChunk.field_0x4) >>> 0;
             const parentEnd = (parentChunk.field_0xc + parentChunk.field_0x4) >>> 0;
-            if (ugt(childEnd, parentEnd)) break tail;
+            if (childEnd > parentEnd) break tail;
             const chunkId = childChunk.field_0x0 >>> 0;
             // compare chain; 'fmt ', 'data', 'fact', 'JUNK', 'PAD ', 'cue ' → 0x439e9f
             // 'plst', 'DISP' → 0x439e8f; anything else → 0x439e9f

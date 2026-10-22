@@ -240,7 +240,7 @@ export class CObjList444920 {
     areAllItemsReady(): any {
       let allReady: any = 1;
       let result: any = this.items.getCount();
-      if (i16(result) < i16(allReady)) {
+      if (i16(result) < allReady) {
         return 0;
       }
       result = this.items.navigate(0x4);

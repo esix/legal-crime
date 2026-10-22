@@ -260,8 +260,8 @@ export class CBusinessBuilding extends CStaticObject {
             let bizType: any = 0;                    // only si is incremented, so esi's upper 16 bits stay 0
             // alias of &this->owner (+0x14), only dereferenced
             do {
-              const typeOffset = Math.imul(lo16s(bizType), 0x30);
-              const categoryAddr = (typeOffset + 0x47dde4) | 0;   // table entry +0x24 (category)
+              const typeOffset = lo16s(bizType) * 0x30;
+              const categoryAddr = typeOffset + 0x47dde4;   // table entry +0x24 (category)
               next: {
                 if (ro_i32(categoryAddr) !== 3) {
                   const blk = this.parentBlock;
@@ -280,7 +280,7 @@ export class CBusinessBuilding extends CStaticObject {
                 if (own.canOpenBusiness(lo16s(bizType)) === 0) {
                   break next;
                 }
-                if (ult(row & 0xffff, 5)) {
+                if ((row) < 5) {
                   // (CPlayer sub_4313c6, ret 4); 0x4218f0: mov ebx, eax
                   const own2 = this.owner;
                   const policePoints = own2.getBusinessPolicePoints(lo16s(bizType));
@@ -290,12 +290,12 @@ export class CBusinessBuilding extends CStaticObject {
                     const fmt = G.data_4a0cc0.getString(0x1e, 9);
                     sprintf(msgBuffer, fmt, ro_u32(typeOffset + 0x47ddc0), numStr);
                   } else if (policePoints === 1) {
-                    const typeOffset2 = Math.imul(lo16s(bizType), 0x30);
+                    const typeOffset2 = lo16s(bizType) * 0x30;
                     const numStr = formatNumberWithSpaces(ro_i32(typeOffset2 + 0x47ddc4));
                     const fmt = G.data_4a0cc0.getString(0x1e, 0xa);
                     sprintf(msgBuffer, fmt, ro_u32(typeOffset2 + 0x47ddc0), numStr);
                   } else {
-                    const typeOffset3 = Math.imul(lo16s(bizType), 0x30);
+                    const typeOffset3 = lo16s(bizType) * 0x30;
                     const numStr = formatNumberWithSpaces(ro_i32(typeOffset3 + 0x47ddc4));
                     const fmt = G.data_4a0cc0.getString(0x1e, 0xb);
                     sprintf(msgBuffer, fmt, ro_u32(typeOffset3 + 0x47ddc0), numStr, policePoints);
@@ -307,7 +307,7 @@ export class CBusinessBuilding extends CStaticObject {
                 row = (row + 1) & 0xffff;
               }
               bizType = (bizType + 1) & 0xffff;
-            } while (ult(bizType & 0xffff, 0xa1));
+            } while ((bizType) < 0xa1);
             const eax_c = G.data_4a0cc0.getString(0x1e, 0xc);
             // (0x72 pushed at 0x4219ee is its 5th stack arg, _abi.md §8)
             setGameHudButton(8, 5, 0xade, eax_c, 0x72);
@@ -579,7 +579,7 @@ export class CBusinessBuilding extends CStaticObject {
     issueCommand(commandId: any): any {
       // only di is written; edi's upper 16 bits keep the caller's edi
       const cmd = lo16s(commandId);
-      const tableIdx = (cmd - 1) | 0;
+      const tableIdx = cmd - 1;
       let caseIdx: any = -1;                     // -1: default (0x421df8)
       if (ule(tableIdx, 0xd)) {
         caseIdx = tableIdx;
@@ -624,7 +624,7 @@ export class CBusinessBuilding extends CStaticObject {
           if (cmd < 0x1e) {
             return;                         // eax not set: original returns caller's stale eax
           }
-          let command: any = new CCommand_Id21().initCommandId21(this.world, this, (cmd + -0x1e) | 0);   // decision X2 (ctor sub_427000 = CCommand_Id21)
+          let command: any = new CCommand_Id21().initCommandId21(this.world, this, cmd + -0x1e);   // decision X2 (ctor sub_427000 = CCommand_Id21)
           const result = this.world.issueCommand(command);
           G.data_4802a0 = 0;
           return result;
@@ -638,7 +638,7 @@ export class CBusinessBuilding extends CStaticObject {
     // vtable slot +0x98 (notification); thiscall (this, s0 = event id read as word, s1 = player), ret 8 (0x422035).
     // _abi.json returns "none".
     handleNotification(eventCode: any, sender: any): any {
-      const eventIndex = (lo16s(eventCode) - 0xb) | 0;
+      const eventIndex = lo16s(eventCode) - 0xb;
       if (ugt(eventIndex, 3)) {
         return;                             // eax not set: original returns caller's stale eax
       }
@@ -765,7 +765,7 @@ export class CBusinessBuilding extends CStaticObject {
       this.businessType = businessType | 0;
       lhs = this.getMaxHitPoints();
       rhs = u16(this.hitPoints);
-      if (ult(lhs, rhs) || lo16u(wasFull) !== 0) {
+      if (ult(lhs, rhs) || wasFull !== 0) {
         this.hitPoints = this.getMaxHitPoints() & 0xffff;
       }
       lhs = this.world.getLocalPlayer();
@@ -1304,9 +1304,9 @@ export class CBusinessBuilding extends CStaticObject {
       }
       let value: any = this.computeCaptureChance(attacker);
       let flag: any = (attempts > 0) ? 1 : 0;
-      value = (value - Math.imul(flag, 0x2d)) | 0;
+      value = (value - (flag * 0x2d)) | 0;
       flag = (this.owner !== 0) ? 1 : 0;
-      value = (value - Math.imul(flag, -0xf)) | 0;
+      value = (value - (flag * (-0xf))) | 0;
       let chance: any = lo16s(value);
       let hpValue: any = this.getHitPoints();
       const hpFloat = fromInt32(hpValue);                  // 0x423029 + 0x423031: fild dword [ebp-0x128]; fstp tbyte [ebp-0x10]
@@ -1456,11 +1456,11 @@ export class CBusinessBuilding extends CStaticObject {
       value = (value + ro_i32(ebxAddr)) | 0;                  // dword read at 0x47fcb8 + off
       let chance: any = lo16s(value);
       const attackerOwner = attacker.getOwner();
-      value = (lo16s(this.cellPos) + 4) | 0;
+      value = lo16s(this.cellPos) + 4;
       let cellX: any = lo16s(lo16s(this.cellPos) + -4);
       if (value >= cellX) {
         do {
-          value = (hi16s(this.cellPos) + 4) | 0;
+          value = hi16s(this.cellPos) + 4;
           let cellY: any = lo16s(hi16s(this.cellPos) + -4);
           if (value >= cellY) {
             let yLimit: any;
@@ -1480,11 +1480,11 @@ export class CBusinessBuilding extends CStaticObject {
                 }
               }
               cellY = lo16s(cellY + 1);
-              yLimit = (hi16s(this.cellPos) + 4) | 0;
+              yLimit = hi16s(this.cellPos) + 4;
             } while (yLimit >= cellY);
           }
           cellX = lo16s(cellX + 1);
-          value = (lo16s(this.cellPos) + 4) | 0;
+          value = lo16s(this.cellPos) + 4;
         } while (value >= cellX);
       }
       return setLo16(value, chance) | 0;                    // upper half of eax kept
@@ -1562,7 +1562,7 @@ export class CBusinessBuilding extends CStaticObject {
                 // imul (movsx var_2e) (low 32 bits)
                 // The original does no bounds check on this index; cbyte throws if it falls outside the 964-byte grid
                 // (adjacent .bss cannot be represented).
-                const idx = (Math.imul((2 * radius + 1) | 0, gridY) + gridX) | 0;
+                const idx = ((2 * radius + 1) * gridY) + gridX;
                 if (cbyte(G.data_4a0fa4, idx) !== 0) {
                   // CWorld slot +0x4 = sub_43ab22, ret 4
                   const w = this.world;
@@ -1609,7 +1609,7 @@ export class CBusinessBuilding extends CStaticObject {
           x = i16(x + 1);
           // movsx ecx, var_3c; cmp eax, ecx; jge 0x4235b8 (signed)
         } while ((lo16s(this.cellPos) + radius) >= x);
-        result = (lo16s(this.cellPos) + radius) | 0;           // eax at 0x423740 after the loop exit (0x42372e..0x423731)
+        result = lo16s(this.cellPos) + radius;           // eax at 0x423740 after the loop exit (0x42372e..0x423731)
       } else {
         // eax at 0x423740 via the jl at 0x4235a3 is [ebp-0x10] = this+0x28 (0x423582: mov eax, [ebp-0x10])
         result = fieldPtr(this, 0x28);
@@ -1723,7 +1723,7 @@ export class CBusinessBuilding extends CStaticObject {
       let result: any = -1;
       if (category === 7) {
         // only ax is replaced; the upper half stays 0xffff
-        result = (0xffff0000 | ro_u16(0x47fd9c)) | 0;
+        result = 0xffff0000 | ro_u16(0x47fd9c);
       }
       return result;
     }

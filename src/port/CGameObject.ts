@@ -150,7 +150,7 @@ export class CGameObject {
             const category = i16(i);
             res = this.world.removeFromCategoryList(this, category);
             i = (i + 1) & 0xffff;
-        } while (ult(i, 0xf));
+        } while (i < 0xf);
         // pop edi/esi/ebx; ret. eax = last sub_43ae84 result.
         return res;
     }

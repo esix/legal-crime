@@ -193,7 +193,7 @@ export function buildMessageType2(packet, value) {
   sprintf(text, 0x48de8d, 2, lo16s(value));
   let len = strlen(text);
   packet.field_0x8[0] = len & 0xff;
-  len = (((len << 24) >> 24) + 1) | 0;
+  len = ((len << 24) >> 24) + 1;
   packet.field_0x108 = len;
   return len;
 }
@@ -249,7 +249,7 @@ export function isImmediatePacketType(packet) {
     result = 0;
   }
   // inc eax → 0 if eax == 0, else 1
-  result = (ult(result, 1) ? -1 : 0) + 1;
+  result = ((result < 1) ? -1 : 0) + 1;
   return result;
 }
 

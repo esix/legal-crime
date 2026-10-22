@@ -192,7 +192,7 @@ export class CCharacter extends CMobileObject {
       const scanNowPtr = new CPtr();  // [ebp-0x10]
       const scanDelayPtr = new CPtr();   // [ebp-0xc]
       const scanNextPtr = new CPtr();   // [ebp-0x8]
-      const eventIdx = (lo16s(eventCode) - 1) | 0;
+      const eventIdx = lo16s(eventCode) - 1;
       let caseIdx: any = -1;                     // -1: default (0x42a777)
       if (ule(eventIdx, 5)) {
         caseIdx = eventIdx;
@@ -450,7 +450,7 @@ export class CCharacter extends CMobileObject {
       const row = Math.imul(this.unitType, 0x34);
       // only ax is written; the upper 16 bits of eax keep
       // the high half of type*0x34 (_abi.json returns "eax")
-      return ((row & 0xffff0000) | ro_u16((row + 0x484048) | 0)) | 0;
+      return (row & 0xffff0000) | ro_u16((row + 0x484048) | 0);
     }
 
     // Original: sub_42aa86 at 0x42aa86..0x42b3bd
@@ -503,16 +503,16 @@ export class CCharacter extends CMobileObject {
       // keeps only the low 16 bits of the result, so only the word is modelled.
       const radius = lo16s(this.getVisionRadius());
       const x_0 = lo16s(this.mobileCellPos);
-      const maxX = (x_0 + radius) | 0;
+      const maxX = x_0 + radius;
       let cellX: any = ((x_0 - radius) << 16) >> 16;
       if (!(maxX < cellX)) {
         do {
           // outer loop (column x)
           const y_1 = hi16s(this.mobileCellPos);
-          const maxY = (y_1 + radius) | 0;
+          const maxY = y_1 + radius;
           let cellY: any = ((y_1 - radius) << 16) >> 16;
           if (!(maxY < cellY)) {
-            const maskStride = (2 * radius + 1) | 0;
+            const maskStride = 2 * radius + 1;
             do {
               // inner loop (row y)
               L_ae60: {
@@ -528,7 +528,7 @@ export class CCharacter extends CMobileObject {
                 // word +0x1a (actionState (+0xbc) < 0xc, 0x42e3cd) or trunc((27 - actionState (+0xbc)) / 15 * word +0x1a) when > 0, else 1
                 // (0x42e3d8..0x42e414), never more than R: both words are >= 3 for unit types 0..12 in the image table at
                 // 0x48405a / 0x48405c, and unitType (+0xb0) (the row) is written only by the ctor (0x42a2a6) before 0x42a336.
-                if (this.visionMask[(Math.imul(maskY, maskStride) + maskX) | 0] === 0) {
+                if (this.visionMask[((maskY * maskStride) + maskX)] === 0) {
                   break L_ae60;
                 }
                 // = word [ebp-0x90] | word [ebp-0x8e] << 16
@@ -622,10 +622,10 @@ export class CCharacter extends CMobileObject {
                 }
               }
               cellY = ((cellY + 1) << 16) >> 16;
-            } while (((hi16s(this.mobileCellPos) + radius) | 0) >= cellY);
+            } while ((hi16s(this.mobileCellPos) + radius) >= cellY);
           }
           cellX = ((cellX + 1) << 16) >> 16;
-        } while (((lo16s(this.mobileCellPos) + radius) | 0) >= cellX);
+        } while ((lo16s(this.mobileCellPos) + radius) >= cellX);
       }
       const sw_4 = fcomSW(fromDouble(enemyDist), fromDouble(fighterDist));
       let obj: any;
@@ -937,7 +937,7 @@ export class CCharacter extends CMobileObject {
       let found: any = false;                      // true: jump to 0x42b6c4
       do {
         const cellX = lo16s(this.mobileCellPos);
-        res = (i + startDir) | 0;
+        res = i + startDir;
         dir = (res % 4) | 0;
         const k = (dir << 16) >> 16;
         // k is always 0..3: sub_43b187(4) (0x42b54c..0x42b554) returns rand() % 4 with rand = sub_46afb4 in 0..0x7fff, so var_20 is
@@ -963,12 +963,12 @@ export class CCharacter extends CMobileObject {
           }
         }
         i = (i + 1) & 0xffff;
-      } while (ult(i, 4));
+      } while (i < 4);
       if (!found) {
         i = 0;
         do {
           const cellX = lo16s(this.mobileCellPos);
-          res = (i + startDir) | 0;
+          res = i + startDir;
           dir = (res % 4) | 0;
           const k = (dir << 16) >> 16;
           // low word only, X1
@@ -988,7 +988,7 @@ export class CCharacter extends CMobileObject {
             }
           }
           i = (i + 1) & 0xffff;
-        } while (ult(i, 4));
+        } while (i < 4);
         if (!found) {
           return res;
         }
@@ -1045,11 +1045,11 @@ export class CCharacter extends CMobileObject {
       if (maskY < 0) {
         return 0;
       }
-      const maskSize = (2 * lo16s(this.getMaxVisionRadius()) + 1) | 0;
+      const maskSize = 2 * lo16s(this.getMaxVisionRadius()) + 1;
       if (maskSize < maskX) {
         return 0;
       }
-      const maskSize2 = (2 * lo16s(this.getMaxVisionRadius()) + 1) | 0;
+      const maskSize2 = 2 * lo16s(this.getMaxVisionRadius()) + 1;
       if (maskSize2 < maskY) {
         return 0;
       }
@@ -1232,8 +1232,8 @@ export class CCharacter extends CMobileObject {
       }
       if (this.unitType === 7) {
         if (this.world.getLocalPlayer() === this.owner) {
-          if (ult(this.getMaxHitPoints() >>> 1, u16(oldHp))) {
-            if (uge(this.getMaxHitPoints() >>> 1, u16(this.hitPoints))) {
+          if ((this.getMaxHitPoints() >>> 1) < u16(oldHp)) {
+            if ((this.getMaxHitPoints() >>> 1) >= u16(this.hitPoints)) {
               // signed remainder in edx
               const soundIdx = (readTickCount() | 0) % 3;
               if (soundIdx === 0) {
@@ -2259,7 +2259,7 @@ export class CCharacter extends CMobileObject {
             edx = lo16s(this.mobileCellPos);
             const var_54 = ecx;
             ecx = (ecx - edx) | 0;
-            edx = (hi16s(rectHi) - hi16s(this.mobileCellPos)) | 0;
+            edx = hi16s(rectHi) - hi16s(this.mobileCellPos);
             if (ecx <= edx) { L = 0x42dab2; continue; }
             ecx = (ecx + edx) | 0;
             res = (var_54 - lo16s(rectLo)) | 0;
@@ -2298,7 +2298,7 @@ export class CCharacter extends CMobileObject {
             edx = lo16s(this.mobileCellPos);
             const var_48 = ecx;
             ecx = (ecx - edx) | 0;
-            edx = (hi16s(rectHi) - hi16s(this.mobileCellPos)) | 0;
+            edx = hi16s(rectHi) - hi16s(this.mobileCellPos);
             if (ecx <= edx) { L = 0x42df65; continue; }
             ecx = (ecx + edx) | 0;
             res = (var_48 - lo16s(rectLo)) | 0;
@@ -2324,7 +2324,7 @@ export class CCharacter extends CMobileObject {
             edx = lo16s(this.mobileCellPos);
             const var_10 = ecx;
             ecx = (ecx - edx) | 0;
-            edx = (hi16s(rectHi) - hi16s(this.mobileCellPos)) | 0;
+            edx = hi16s(rectHi) - hi16s(this.mobileCellPos);
             if (ecx <= edx) { L = 0x42e075; continue; }
             ecx = (ecx + edx) | 0;
             res = (var_10 - lo16s(rectLo)) | 0;
@@ -2342,7 +2342,7 @@ export class CCharacter extends CMobileObject {
             ecx = lo16s(this.mobileCellPos);
             const var_14 = res;
             res = (res - ecx) | 0;
-            ecx = (hi16s(rectHi) - hi16s(this.mobileCellPos)) | 0;
+            ecx = hi16s(rectHi) - hi16s(this.mobileCellPos);
             res = (res + ecx) | 0;
             ecx = (((var_14 - lo16s(rectLo)) | 0) + 1) | 0;
             const cmpLess = res < ecx;
@@ -2379,7 +2379,7 @@ export class CCharacter extends CMobileObject {
             edx = lo16s(this.mobileCellPos);
             const var_3c = ecx;
             ecx = (ecx - edx) | 0;
-            edx = (hi16s(rectHi) - hi16s(this.mobileCellPos)) | 0;
+            edx = hi16s(rectHi) - hi16s(this.mobileCellPos);
             if (ecx <= edx) { L = 0x42e075; continue; }
             ecx = (ecx + edx) | 0;
             res = (var_3c - lo16s(rectLo)) | 0;
@@ -2391,7 +2391,7 @@ export class CCharacter extends CMobileObject {
             ecx = lo16s(this.mobileCellPos);
             const var_4 = res;
             res = (res - ecx) | 0;
-            ecx = (hi16s(rectHi) - hi16s(this.mobileCellPos)) | 0;
+            ecx = hi16s(rectHi) - hi16s(this.mobileCellPos);
             res = (res + ecx) | 0;
             ecx = (((var_4 - lo16s(rectLo)) | 0) + 1) | 0;
             const cmpLess = res < ecx;
@@ -2437,7 +2437,7 @@ export class CCharacter extends CMobileObject {
             edx = lo16s(this.mobileCellPos);
             const var_30 = ecx;
             ecx = (ecx - edx) | 0;
-            edx = (hi16s(rectHi) - hi16s(this.mobileCellPos)) | 0;
+            edx = hi16s(rectHi) - hi16s(this.mobileCellPos);
             if (ecx <= edx) { L = 0x42dab2; continue; }
             ecx = (ecx + edx) | 0;
             res = (var_30 - lo16s(rectLo)) | 0;
@@ -2477,7 +2477,7 @@ export class CCharacter extends CMobileObject {
             edx = lo16s(this.mobileCellPos);
             const var_20 = ecx;
             ecx = (ecx - edx) | 0;
-            edx = (hi16s(rectHi) - hi16s(this.mobileCellPos)) | 0;
+            edx = hi16s(rectHi) - hi16s(this.mobileCellPos);
             if (ecx <= edx) { L = 0x42df65; continue; }
             ecx = (ecx + edx) | 0;
             res = (var_20 - lo16s(rectLo)) | 0;
@@ -2489,7 +2489,7 @@ export class CCharacter extends CMobileObject {
             ecx = lo16s(this.mobileCellPos);
             const var_24 = res;
             res = (res - ecx) | 0;
-            ecx = (hi16s(rectHi) - hi16s(this.mobileCellPos)) | 0;
+            ecx = hi16s(rectHi) - hi16s(this.mobileCellPos);
             res = (res + ecx) | 0;
             ecx = (((var_24 - lo16s(rectLo)) | 0) + 1) | 0;
             const cmpLess = res < ecx;
@@ -2745,12 +2745,12 @@ export class CCharacter extends CMobileObject {
       if (res === 0x1 || res === 0x3 || res === 0x4 || res === 0x2) {
         res = Math.imul(this.unitType, 0x34);
         // only ax written; upper half = upper half of type*0x34
-        return ((res & 0xffff0000) | ro_u16(0x48405c + res)) | 0;
+        return (res & 0xffff0000) | ro_u16(0x48405c + res);
       }
       if (this.actionState < 0xc) {
         res = Math.imul(this.unitType, 0x34);
         // only ax written
-        return ((res & 0xffff0000) | ro_u16(0x48405a + res)) | 0;
+        return (res & 0xffff0000) | ro_u16(0x48405a + res);
       }
       let st: any = fromDouble(ro_f32(0x4849e0));
       const st_bc = fromInt32(this.actionState);
@@ -2781,7 +2781,7 @@ export class CCharacter extends CMobileObject {
       }
       tableOff = Math.imul(this.unitType, 0x34);
       // only ax written; upper half = upper half of type*0x34
-      return ((tableOff & 0xffff0000) | ro_u16(0x48405a + tableOff)) | 0;
+      return (tableOff & 0xffff0000) | ro_u16(0x48405a + tableOff);
     }
 
     // Original: sub_42e454 at 0x42e454
@@ -2825,7 +2825,7 @@ export class CCharacter extends CMobileObject {
     canFireFromCar(): any {
       const tableOff = Math.imul(this.unitType, 0x34);
       // only ax written; upper half = upper half of type*0x34
-      return ((tableOff & 0xffff0000) | ro_u16(0x484060 + tableOff)) | 0;
+      return (tableOff & 0xffff0000) | ro_u16(0x484060 + tableOff);
     }
 
     // Original: sub_42e511 at 0x42e511
@@ -3450,8 +3450,8 @@ export class CCharacter extends CMobileObject {
       this.isAutoTargeting = 1;
       this.attackTickCount = 0;
       // saved, popped @0x42a355
-      const width = (2 * lo16s(CCharacter.prototype.getMaxVisionRadius.call(this)) + 1) | 0;
-      const height = (2 * lo16s(CCharacter.prototype.getMaxVisionRadius.call(this)) + 1) | 0;
+      const width = 2 * lo16s(CCharacter.prototype.getMaxVisionRadius.call(this)) + 1;
+      const height = 2 * lo16s(CCharacter.prototype.getMaxVisionRadius.call(this)) + 1;
       // unsigned; low 32 bits used
       const n = Math.imul(width, height) >>> 0;
       // operator new(n) @0x42a359: raw buffer — the vision mask, read as bytes (0x42ac95, sub_42b750)

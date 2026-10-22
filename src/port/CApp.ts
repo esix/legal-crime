@@ -608,7 +608,7 @@ export class CApp {
                 SelectObject(hdc.get(), oldFont);
                 const boxW = (textSize.field_0x0 + 0xa) | 0;
                 const half = (textSize.field_0x0 - (textSize.field_0x0 >> 31)) >> 1;
-                const textX = (0x190 - half) | 0;
+                const textX = 0x190 - half;
                 drawShadowedTextAligned(hdc.get(), message, textX, 0x122, boxW, 2, 2);
             }
             const dcSurface = this.backBuffer;
@@ -872,8 +872,8 @@ export class CApp {
         G.data_4a0f78.field_0x2 = 2;
         G.data_4a0f78.field_0x4 = 0x5622;
         const blockAlign = 4;
-        G.data_4a0f78.field_0xc = blockAlign & 0xffff;
-        G.data_4a0f78.field_0x8 = Math.imul(blockAlign & 0xffff, G.data_4a0f78.field_0x4) >>> 0;
+        G.data_4a0f78.field_0xc = blockAlign;
+        G.data_4a0f78.field_0x8 = Math.imul(blockAlign, G.data_4a0f78.field_0x4) >>> 0;
         G.data_4a0f78.field_0xe = 0x10;
         // call memset. The 0x14 bytes span the IDirectSoundBuffer*
         // global 0x4a0f8c (4 bytes) and DSBUFFERDESC 0x4a0f90 +0x0..+0xf (_globals.md 0x4a0f8c note). G holds them as two
@@ -1433,7 +1433,7 @@ export class CApp {
                 if (this.gameScreen === ebx) {
                     break dflt;
                 }
-                if (((i16(GetKeyState(0x11)) >>> 16) & 0xffff) !== 0) {
+                if ((i16(GetKeyState(0x11)) >>> 16) !== 0) {
                     break dflt;
                 }
                 this.gameScreen.selectNextObject();
@@ -1512,7 +1512,7 @@ export class CApp {
                         }
                     }
                     // 0x41b2f7 (entries 0..3: VK_PRIOR, VK_NEXT, VK_END, VK_HOME)
-                    if (((i16(GetKeyState(0x11)) >>> 16) & 0xffff) !== 0) {
+                    if ((i16(GetKeyState(0x11)) >>> 16) !== 0) {
                         ebx = (keyCode - 0x21) | 0;
                         if (!ugt(ebx, 3)) {
                             // table = [0x41bc94, 0x41c1c4, 0x41c1d8, 0x41bca5]
@@ -1540,7 +1540,7 @@ export class CApp {
                         loc_41bcaf();
                         break dflt;
                     }
-                    if (((i16(GetKeyState(0x10)) >>> 16) & 0xffff) !== 0) {
+                    if ((i16(GetKeyState(0x10)) >>> 16) !== 0) {
                         ebx = (keyCode - 0x21) | 0;
                         if (!ugt(ebx, 3)) {
                             // table = [0x41b32e, 0x41bcf2, 0x41bd06, 0x41b33f]
@@ -2189,14 +2189,14 @@ export class CApp {
             return 0;
         };
         if (u16(getGameRecordVersion(esi)) !== hi16u(G.data_476970)) {
-            const nextVersion = (hi16s(G.data_476970) + 1) | 0;
+            const nextVersion = hi16s(G.data_476970) + 1;
             if (nextVersion !== i16(getGameRecordVersion(esi))) {
                 return loc_41c711();
             }
             // signed remainder v % 2
             const v = i16(getGameRecordVersion(esi));
             const sign = v >> 31;
-            if (((sign + ((v ^ sign) & 1)) | 0) !== 0) {
+            if ((sign + ((v ^ sign) & 1)) !== 0) {
                 return loc_41c711();
             }
             if (lo16u(G.data_476970) !== 0) {
@@ -2737,7 +2737,7 @@ export class CApp {
                                 this.infoWindow.setBodyLine(i16(lineNo), lineBuf);
                             }
                             lineNo = (lineNo + 1) & 0xffff;
-                            if (uge(lineNo, 0xa)) {
+                            if (lineNo >= 0xa) {
                                 break;
                             }
                             if (cbyte(text, ebx) === 0) {

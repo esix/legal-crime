@@ -161,7 +161,7 @@ export class CPoliceStation extends CStaticObject {
           const ebx = i16(randomBelow(4));
           if (!ugt(ebx, 3)) {
             // table: 0x429e63, 0x429e7e, 0x429ebf, 0x429ed7
-            const target = ro_u32(0x484010 + Math.imul(ebx, 4));
+            const target = ro_u32(0x484010 + (ebx * 4));
             switch (target) {
               case 0x429e63:
                 destX = i16(lo16s(this.cellPos) + -0x19);

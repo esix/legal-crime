@@ -122,7 +122,7 @@ export class CHotelHQ extends CStaticObject {
     getTypeName(): any {
       if (this.isNameRevealed !== 0) {
         // (ro pointer table data_4775d0, _globals.md B.1: hotel-name char* entries)
-        return ro_u32(0x4775d0 + Math.imul(4, (this.hotelNameIndex << 16) >> 16));
+        return ro_u32(0x4775d0 + (4 * ((this.hotelNameIndex << 16) >> 16)));
       }
       return G.data_4a0cc0.getString(0x11, 2);
     }

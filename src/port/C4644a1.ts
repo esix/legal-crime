@@ -486,7 +486,7 @@ export class C4644a1 {
             G.data_477994.getConfig().saveConfigFile(ro_u32(0x4779ac));
           }
           Sleep(0xfa);
-          return (btnIndex + 1) | 0;
+          return btnIndex + 1;
         }
         entryPtr = (entryPtr + 0x10) | 0;
         if (uge(entryPtr, 0x491484)) {

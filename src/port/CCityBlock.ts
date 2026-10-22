@@ -34,13 +34,13 @@ export function initCityBlock(block: any, world: any, packedPos: any, blockType:
     const posY = hi16s(packedPos);
     blk.field_0x48 = setLo16(blk.field_0x48, posY);   // group B lo16
     let rowIdx: any = i16(blockType) << 4;
-    let colIdx: any = (rowIdx + 0x47c830) | 0;
+    let colIdx: any = rowIdx + 0x47c830;
     // low 16 = w + x - 1
-    let newObj: any = (ro_u16(colIdx) + posX + 0xffff) | 0;
+    let newObj: any = ro_u16(colIdx) + posX + 0xffff;
     blk.field_0x44 = setHi16(blk.field_0x44, newObj);  // group A hi16
-    newObj = (rowIdx + 0x47c832) | 0;
+    newObj = rowIdx + 0x47c832;
     // low 16 = h + y - 1
-    eax = (ro_u16(newObj) + posY + 0xffff) | 0;
+    eax = ro_u16(newObj) + posY + 0xffff;
     blk.field_0x48 = setHi16(blk.field_0x48, eax);  // group B hi16
     eax = 0;
     blk.field_0x66 = 0;
@@ -53,20 +53,20 @@ export function initCityBlock(block: any, world: any, packedPos: any, blockType:
     // signed: width <= 0 → no cells
     if (ro_i16(colIdx) > 0) {
         const heightPtr = newObj;              // &h of this type
-        const rowsPtrAddr = (rowIdx + 0x47c83c) | 0;
+        const rowsPtrAddr = rowIdx + 0x47c83c;
         const widthPtr = colIdx;              // &w of this type
         do {
             rowIdx = 0;
             if (ro_i16(heightPtr) > i16(rowIdx)) {
                 const cellX = i16(col + packedPos);
-                colIdx = i16(col);
-                const heightPtr2 = ((i16(blockType) << 4) + 0x47c832) | 0;
+                colIdx = col;
+                const heightPtr2 = (i16(blockType) << 4) + 0x47c832;
                 do {
                     //   (dword [ebp+0xe] = hi16(pos) | lo16(type) << 16; only the low word = row + pos.y is stored)
                     // [ebp-0x20] dword = {int16 x = var_18 (lo), int16 y = row + pos.y (hi)}
                     const cellPos = pack16(cellX, rowIdx + hi16s(packedPos));
                     const rows = ro_u32(rowsPtrAddr);
-                    const row = ro_u32((rows + Math.imul(i16(rowIdx), 4)) >>> 0);
+                    const row = ro_u32((rows + (i16(rowIdx) * 4)) >>> 0);
                     const cellChar = ro_u8((row + colIdx) >>> 0);
                     if (cellChar === 0x52) {
                         newObj = new CRoad().initRoad(block.field_0x8, cellPos);  // decision X2 (ctor sub_420b70 = CRoad)
@@ -165,7 +165,7 @@ export class CCityBlock extends CBlockBase {
     // Slot +0x16c. __thiscall (ecx = this), plain ret. Returns dword data_47c838[type * 0x10].
     getDistrictClass(): any {
         const typeOfs = i16(this.blockType) << 4;
-        return ro_i32((typeOfs + 0x47c838) | 0);
+        return ro_i32(typeOfs + 0x47c838);
     }
 
     // Original: sub_420bf0 at 0x420bf0
@@ -192,7 +192,7 @@ export class CCityBlock extends CBlockBase {
         do {
             // world; not read by sub_43b187
             const pick = randomBelow(0xa1);
-            const poolOfs = Math.imul((pick << 16) >> 16, 0x30);
+            const poolOfs = ((pick << 16) >> 16) * 0x30;
             let key: any = ro_i32(0x4796d8 + poolOfs);
             if (key === 3 || key === (districtKey | 0)) {
                 key = ro_i32(0x4796c0 + poolOfs);
@@ -203,7 +203,7 @@ export class CCityBlock extends CBlockBase {
                     }
                 }
             }
-        } while ((found & 0xffff) === 0);
+        } while ((found) === 0);
         return result;                         // 0x420310 → 0x4202b0: mov eax, edi; ret 8
     }
 }

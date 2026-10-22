@@ -2381,7 +2381,7 @@ export class CGameScreen {
     renderMinimapTerrainHalfScale(surfaceDesc: any, rect: any): any {
       const w = lo16s(this.world.getMapWidth());
       const h = lo16s(this.world.getMapHeight());
-      const mapSpan = (((w + h) | 0) / 2) | 0;               // [ebp-0x50]
+      const mapSpan = ((w + h) / 2) | 0;               // [ebp-0x50]
       const originX = (((rect.field_0x8 - mapSpan) | 0) / 2) | 0;  // (rc.right - [ebp-0x50]) / 2
       const originY = (((rect.field_0xc - mapSpan) | 0) / 2) | 0; // (rc.bottom - [ebp-0x50]) / 2
       let row: any = 0;
@@ -2520,7 +2520,7 @@ export class CGameScreen {
     renderMinimapTerrain(surfaceDesc: any, rect: any): any {
       const w = lo16s(this.world.getMapWidth());
       const h = lo16s(this.world.getMapHeight());
-      const mapSpan = (w + h) | 0;                           // [ebp-0x44]
+      const mapSpan = w + h;                           // [ebp-0x44]
       let ebx: any = (((rect.field_0x8 - mapSpan) | 0) / 2) | 0;    // (rc.right - [ebp-0x44]) / 2
       const originY = (((rect.field_0xc - mapSpan) | 0) / 2) | 0; // (rc.bottom - [ebp-0x44]) / 2
       let row: any = 0;
@@ -2564,7 +2564,7 @@ export class CGameScreen {
             step = (step + 1) | 0;
           } while (!(step > row));
         } else {
-          const hMinus2 = (lo16s(this.world.getMapHeight()) + -2) | 0;
+          const hMinus2 = lo16s(this.world.getMapHeight()) + -2;
           pixelOffset = (pixelOffset + (((row - hMinus2) | 0) * 2)) | 0;
           // only the low 16 bits are kept
           let cellX: any = (row - ((this.world.getMapHeight() + 0xffff) | 0)) & 0xffff;
@@ -2613,7 +2613,7 @@ export class CGameScreen {
     plotMinimapObjectsHalfScale(surfaceDesc: any, rect: any): any {
       const w = lo16s(this.world.getMapWidth());
       const h = lo16s(this.world.getMapHeight());
-      const mapSpan = (((w + h) | 0) / 2) | 0;               // [ebp-0x74]
+      const mapSpan = ((w + h) / 2) | 0;               // [ebp-0x74]
       const originX = (((((rect.field_0x8 - rect.field_0x0) | 0) - mapSpan) | 0) / 2) | 0;
       const originY = (((((rect.field_0xc - rect.field_0x4) | 0) - mapSpan) | 0) / 2) | 0;
       let objList: any = this.world.getCategoryList(0);
@@ -2815,7 +2815,7 @@ export class CGameScreen {
         // var_c = &this->+0x8b4
         const t0 = lo16s(this.world.getMapWidth());
         const t1 = lo16s(this.world.getMapHeight());
-        const mapSpan = (t0 + t1) | 0;
+        const mapSpan = t0 + t1;
         const originX = (((rect.field_0x8 - rect.field_0x0 - mapSpan) | 0) / 2) | 0;
         const originY = (((rect.field_0xc - rect.field_0x4 - mapSpan) | 0) / 2) | 0;
         // The dwords 4 and 0 stay on the stack and are the stack args of the list call [eax] (§7a stack-sharing).
@@ -2825,7 +2825,7 @@ export class CGameScreen {
             // loop invariants
             const colBase = (originX + originX) | 0;
             // var_64 = &s0->lPitch (+0x10), var_60 = &s0->lpSurface (+0x24): re-read below at each use
-            const halfSpan = ((mapSpan | 0) / 2) | 0;
+            const halfSpan = ((mapSpan) / 2) | 0;
             // var_58 = &this->+0x8f0, var_54 = +0x8f8, var_50 = +0x8ec, var_4c = +0x8f6, var_48 = +0x8ee
             do {
                 // two words: x at -0x70, y at -0x6e
@@ -2883,7 +2883,7 @@ export class CGameScreen {
         if (ebx !== 0) {
             // loop invariants
             const unitColBase = (originX + originX) | 0;
-            const unitHalfSpan = ((mapSpan | 0) / 2) | 0;
+            const unitHalfSpan = ((mapSpan) / 2) | 0;
             // edi2 = &this->+0x8b4 (0x40eeb9); var_34 = +0x8f8, var_30 = +0x8ec, var_2c = +0x8f4, var_28 = +0x8fa,
             // var_24 = +0x8ee, var_20 = +0x8f6
             do {
@@ -3461,11 +3461,11 @@ export class CGameScreen {
         this.scrollX = (this.scrollX + this.edgeScrollSpeed) | 0;
         let t0: any = lo16s(this.world.getMapWidth());
         let t1: any = lo16s(this.world.getMapHeight());
-        retVal = (Math.imul((t0 + t1) | 0, ro_i32(0x476b10)) - this.mapViewWidth) | 0;
+        retVal = (Math.imul(t0 + t1, ro_i32(0x476b10)) - this.mapViewWidth) | 0;
         if (!(retVal >= this.scrollX)) {
           t0 = lo16s(this.world.getMapWidth());
           t1 = lo16s(this.world.getMapHeight());
-          this.scrollX = (Math.imul((t0 + t1) | 0, ro_i32(0x476b10)) - this.mapViewWidth) | 0;
+          this.scrollX = (Math.imul(t0 + t1, ro_i32(0x476b10)) - this.mapViewWidth) | 0;
         }
       }
       ecx = this.edgeScrollDirY;
@@ -3479,11 +3479,11 @@ export class CGameScreen {
         this.scrollY = (this.scrollY + this.edgeScrollSpeed) | 0;
         let t0: any = lo16s(this.world.getMapWidth());
         let t1: any = lo16s(this.world.getMapHeight());
-        retVal = (Math.imul((t0 + t1) | 0, ro_i32(0x476b14)) - this.mapViewHeight) | 0;
+        retVal = (Math.imul(t0 + t1, ro_i32(0x476b14)) - this.mapViewHeight) | 0;
         if (!(retVal >= this.scrollY)) {
           t0 = lo16s(this.world.getMapWidth());
           t1 = lo16s(this.world.getMapHeight());
-          this.scrollY = (Math.imul((t0 + t1) | 0, ro_i32(0x476b14)) - this.mapViewHeight) | 0;
+          this.scrollY = (Math.imul(t0 + t1, ro_i32(0x476b14)) - this.mapViewHeight) | 0;
         }
       }
       const chars = this.world.getCategoryList(1);
@@ -3970,7 +3970,7 @@ export class CGameScreen {
                 btn.setPressed(1);
                 const ax = btn.getCommandCode();
                 this.armedButtonIndex = lo16s(ax);
-                ebx = (lo16s(ax) - 1) | 0;
+                ebx = lo16s(ax) - 1;
                 const target = ugt(ebx, 5) ? 0x412a7d : ro_u32(0x4771e8 + 4 * ebx);
                 switch (target) {
                   case 0x412a7d:                                          // table: id 3, 5 and default
@@ -4059,7 +4059,7 @@ export class CGameScreen {
             clickCell = setLo16(clickCell, (esi - ax) | 0);
           } else {
             // [ebp-0x154]
-            margin = (esi - ((lo16s(this.world.getMapHeight()) - 1) | 0)) | 0;
+            margin = (esi - (lo16s(this.world.getMapHeight()) - 1)) | 0;
             // only its low word reaches the stores below
             const p = this.world.getMapHeight();
             const ecx = (((localX - margin) | 0) / 2) | 0;              // ([ebp-0x158] - [ebp-0x154]) / 2
@@ -4133,7 +4133,7 @@ export class CGameScreen {
           clickCell = setLo16(clickCell, (esi - ax) | 0);
         } else {
           // [ebp-0x154]
-          const overflow = (esi - ((lo16s(this.world.getMapHeight()) - 1) | 0)) | 0;
+          const overflow = (esi - (lo16s(this.world.getMapHeight()) - 1)) | 0;
           // only its low word reaches the stores below
           const p = this.world.getMapHeight();
           const ecx = (((localX - overflow) | 0) / 2) | 0;               // ([ebp-0x158] - [ebp-0x154]) / 2
@@ -4290,7 +4290,7 @@ export class CGameScreen {
         if (sliderMax < ebx) {
           ebx = sliderMax;
         }
-        this.sliderValues[this.activeSlider] = ebx | 0;
+        this.sliderValues[this.activeSlider] = ebx;
         this.rebalanceSliders(this.activeSlider, 1);
         this.activeSlider = -1;
       }
@@ -4532,7 +4532,7 @@ export class CGameScreen {
         if (c < ebx) {
           ebx = c;
         }
-        this.sliderValues[this.activeSlider] = ebx | 0;
+        this.sliderValues[this.activeSlider] = ebx;
         eax = this.rebalanceSliders(this.activeSlider, 1);
       }
       let edx: any = this.mapViewLeft;
@@ -4597,14 +4597,14 @@ export class CGameScreen {
       }
       this.edgeScrollDirX = -1;
       this.edgeScrollDirY = -1;
-      if (!ugt(mx, 1)) {
+      if (!(mx > 1)) {
         this.edgeScrollDirX = 0;
-      } else if (!ult(mx, 0x31e)) {
+      } else if (!(mx < 0x31e)) {
         this.edgeScrollDirX = 1;
       }
-      if (!ugt(lo16u(mouseY), 1)) {
+      if (!(lo16u(mouseY) > 1)) {
         this.edgeScrollDirY = 0;
-      } else if (!ult(lo16u(mouseY), 0x256)) {
+      } else if (!(lo16u(mouseY) < 0x256)) {
         this.edgeScrollDirY = 1;
       }
       return eax;
@@ -4663,7 +4663,7 @@ export class CGameScreen {
             cellY = lo16s(retVal);
             cellX = lo16s((esi - retVal) | 0);
           } else {
-            const overflow = (esi - ((lo16s(this.world.getMapHeight()) - 1) | 0)) | 0;
+            const overflow = (esi - (lo16s(this.world.getMapHeight()) - 1)) | 0;
             const t = this.world.getMapHeight();
             const c = (((relX - overflow) | 0) / 2) | 0;
             // sub_414cf0's full eax
@@ -4694,7 +4694,7 @@ export class CGameScreen {
             cellY = lo16s(retVal);
             cellX = lo16s((esi - retVal) | 0);
           } else {
-            const overflow = (esi - ((lo16s(this.world.getMapHeight()) - 1) | 0)) | 0;
+            const overflow = (esi - (lo16s(this.world.getMapHeight()) - 1)) | 0;
             const t = this.world.getMapHeight();
             const c = (((relX - overflow) | 0) / 2) | 0;
             // sub_414cf0's full eax
@@ -4946,7 +4946,7 @@ export class CGameScreen {
       term = Math.imul(cellY, ro_i32(0x476b10));
       coord = (coord - term) | 0;
       outX.set(coord);
-      coord = (cellX + cellY) | 0;
+      coord = cellX + cellY;
       coord = Math.imul(coord, ro_i32(0x476b14));             // ro int32, init 10
       coord = (coord + ro_i32(0x476b0c)) | 0;                 // ro int32, init 20
       outY.set(coord);
@@ -5400,7 +5400,7 @@ export class CGameScreen {
       if (this.isBannerShown !== 0) {
         return eax;
       }
-      ebx = ((keyCode & 0xffff) - 0x30) | 0;
+      ebx = (keyCode & 0xffff) - 0x30;
       if (ugt(ebx, 0x44)) {
         return eax;
       }
@@ -5943,7 +5943,7 @@ export class CGameScreen {
           return eax;
         }
         case 0x41194a: {                                    // '0'..'9': unit groups +0x948[k]
-          const groupIdx = ((keyCode & 0xffff) + -0x30) | 0;       // [ebp-0xa0]
+          const groupIdx = (keyCode & 0xffff) + -0x30;       // [ebp-0xa0]
           eax = GetKeyState(0x11);
           eax = lo16s(eax) >>> 16;
           if (lo16u(eax) !== 0) {
@@ -6118,11 +6118,11 @@ export class CGameScreen {
           this.scrollX = (this.scrollX + halfPage) | 0;
           let w: any = lo16s(this.world.getMapWidth());
           let h: any = lo16s(this.world.getMapHeight());
-          let lim: any = (Math.imul((w + h) | 0, ro_i32(0x476b10)) - this.mapViewWidth) | 0;
+          let lim: any = (Math.imul(w + h, ro_i32(0x476b10)) - this.mapViewWidth) | 0;
           if (lim < this.scrollX) {
             w = lo16s(this.world.getMapWidth());
             h = lo16s(this.world.getMapHeight());
-            lim = (Math.imul((w + h) | 0, ro_i32(0x476b10)) - this.mapViewWidth) | 0;
+            lim = (Math.imul(w + h, ro_i32(0x476b10)) - this.mapViewWidth) | 0;
             this.scrollX = lim;
           }
           break;
@@ -6132,11 +6132,11 @@ export class CGameScreen {
           this.scrollY = (this.scrollY + halfPage) | 0;
           let w: any = lo16s(this.world.getMapWidth());
           let h: any = lo16s(this.world.getMapHeight());
-          let lim: any = (Math.imul((w + h) | 0, ro_i32(0x476b14)) - this.mapViewHeight) | 0;
+          let lim: any = (Math.imul(w + h, ro_i32(0x476b14)) - this.mapViewHeight) | 0;
           if (lim < this.scrollY) {
             w = lo16s(this.world.getMapWidth());
             h = lo16s(this.world.getMapHeight());
-            lim = (Math.imul((w + h) | 0, ro_i32(0x476b14)) - this.mapViewHeight) | 0;
+            lim = (Math.imul(w + h, ro_i32(0x476b14)) - this.mapViewHeight) | 0;
             this.scrollY = lim;
           }
           break;
@@ -6158,7 +6158,7 @@ export class CGameScreen {
     // Sets the map view rectangle (+0x900 x, +0x904 y, +0x908 w, +0x90c h) for keys 0x21..0x24.
     /** Resizes the map view rectangle (+0x900..+0x90c) for view-size keys 0x21..0x24. */
     zoomViewByKey(keyCode: any): any {
-      const keyIndex = (lo16u(keyCode) - 0x21) | 0;
+      const keyIndex = lo16u(keyCode) - 0x21;
       if (ugt(keyIndex, 3)) {
         return; // eax not set: original returns caller's stale eax (0x4139fe..0x413a01)
       }

@@ -180,7 +180,7 @@ export class CMobileObject extends CMapObject {
       // detach from host
       const host = this.hostObject;
       host.removeOccupant(this);
-      const dirOffset = (lo16s(direction) + lo16s(direction)) | 0;
+      const dirOffset = lo16s(direction) + lo16s(direction);
       // UNVERIFIED: for lo16s(s0) outside 0..3 the original reads past the local copy (saved registers / other
       // frame bytes); not representable — rd16s below throws on such an out-of-range offset.
       const stepX = rd16s(frame, 0x8 + dirOffset);

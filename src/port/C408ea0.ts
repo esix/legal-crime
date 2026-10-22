@@ -274,7 +274,7 @@ export class C408ea0 {
             primarySurf.bltFast(ro_i32(0x4769b4), ro_i32(0x47698c + Math.imul(btnIndex, 8)), this.buttonSurface, blitRect, 0x11);
             G.data_477994.playSound(0, 0);
             Sleep(0xfa);
-            return (btnIndex + 1) | 0;
+            return btnIndex + 1;
           }
         }
         entryPtr = entryPtr + 8;

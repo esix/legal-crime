@@ -150,7 +150,7 @@ export class CList {
             this.itemCount = 1;
             return 1;
         }
-        cur = ((mode & 0xffff) - 4) | 0;
+        cur = (mode & 0xffff) - 4;
         if (ule(cur, 4)) {
             // jump table read from the image
             switch (ro_u32(0x478f5c + cur * 4)) {

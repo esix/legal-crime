@@ -90,7 +90,7 @@ export class CPacketAck extends CPacket {
         sprintf(body, 0x48d76a, 0xb, (playerId << 16) >> 16, sendTick);
         const bodyLen = strlen(body) & 0xff;
         this.payload[0] = bodyLen;
-        const totalLen = (((bodyLen << 24) >> 24) + 1) | 0;
+        const totalLen = ((bodyLen << 24) >> 24) + 1;
         this.payloadLength = totalLen;
         return totalLen;
     }
@@ -105,7 +105,7 @@ export class CPacketAck extends CPacket {
         sprintf(body, 0x48d76a, 0xc, (playerId << 16) >> 16, echoedTick);
         const bodyLen = strlen(body) & 0xff;
         this.payload[0] = bodyLen;
-        const totalLen = (((bodyLen << 24) >> 24) + 1) | 0;
+        const totalLen = ((bodyLen << 24) >> 24) + 1;
         this.payloadLength = totalLen;
         return totalLen;
     }
@@ -153,7 +153,7 @@ export class CPacketAck extends CPacket {
         sprintf(body, 0x48de31, 0xa);
         const bodyLen = strlen(body) & 0xff;
         this.payload[0] = bodyLen;
-        const totalLen = (((bodyLen << 24) >> 24) + 1) | 0;
+        const totalLen = ((bodyLen << 24) >> 24) + 1;
         this.payloadLength = totalLen;
         return totalLen;
     }
@@ -167,7 +167,7 @@ export class CPacketAck extends CPacket {
         sprintf(body, 0x48de39, 0xb, assignedPlayerId & 0xff);
         const bodyLen = strlen(body) & 0xff;
         this.payload[0] = bodyLen;
-        const totalLen = (((bodyLen << 24) >> 24) + 1) | 0;
+        const totalLen = ((bodyLen << 24) >> 24) + 1;
         this.payloadLength = totalLen;
         return totalLen;
     }
@@ -182,7 +182,7 @@ export class CPacketAck extends CPacket {
         sprintf(body, 0x48de44, 0xe, droppedPlayerId & 0xff, (turnSequence << 24) >> 24, (reason << 16) >> 16);
         const bodyLen = strlen(body) & 0xff;
         this.payload[0] = bodyLen;
-        const totalLen = (((bodyLen << 24) >> 24) + 1) | 0;
+        const totalLen = ((bodyLen << 24) >> 24) + 1;
         this.payloadLength = totalLen;
         return totalLen;
     }
@@ -212,7 +212,7 @@ export class CPacketAck extends CPacket {
         let lenByte: any = (value + bodyLen) & 0xff;
         lenByte = (lenByte + 2) & 0xff;
         this.payload[0] = lenByte;
-        value = (((lenByte << 24) >> 24) + 1) | 0;
+        value = ((lenByte << 24) >> 24) + 1;
         this.payloadLength = value;
         return value;
     }
@@ -226,7 +226,7 @@ export class CPacketAck extends CPacket {
         sprintf(body, 0x48de31, 0xd);
         const bodyLen = strlen(body) & 0xff;
         this.payload[0] = bodyLen;
-        const totalLen = (((bodyLen << 24) >> 24) + 1) | 0;
+        const totalLen = ((bodyLen << 24) >> 24) + 1;
         this.payloadLength = totalLen;
         return totalLen;
     }
@@ -240,7 +240,7 @@ export class CPacketAck extends CPacket {
         sprintf(body, 0x48de84, 0x7, (playerId << 16) >> 16);
         const bodyLen = strlen(body) & 0xff;
         this.payload[0] = bodyLen;
-        const totalLen = (((bodyLen << 24) >> 24) + 1) | 0;
+        const totalLen = ((bodyLen << 24) >> 24) + 1;
         this.payloadLength = totalLen;
         return totalLen;
     }
@@ -254,7 +254,7 @@ export class CPacketAck extends CPacket {
         sprintf(body, 0x48de84, 0x13, (playerId << 16) >> 16);
         const bodyLen = strlen(body) & 0xff;
         this.payload[0] = bodyLen;
-        const totalLen = (((bodyLen << 24) >> 24) + 1) | 0;
+        const totalLen = ((bodyLen << 24) >> 24) + 1;
         this.payloadLength = totalLen;
         return totalLen;
     }
@@ -268,7 +268,7 @@ export class CPacketAck extends CPacket {
         sprintf(body, 0x48de97, 0x5, (nextSequence << 24) >> 24);
         const bodyLen = strlen(body) & 0xff;
         this.payload[0] = bodyLen;
-        const totalLen = (((bodyLen << 24) >> 24) + 1) | 0;
+        const totalLen = ((bodyLen << 24) >> 24) + 1;
         this.payloadLength = totalLen;
         return totalLen;
     }
@@ -309,7 +309,7 @@ export class CPacketAck extends CPacket {
         }
 
         this.payload[0] = offset & 0xff;
-        this.payloadLength = (((offset << 16) >> 16) + 1) | 0;
+        this.payloadLength = ((offset << 16) >> 16) + 1;
         return value;
     }
 

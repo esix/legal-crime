@@ -387,7 +387,7 @@ export class CTextWidget extends CTextWidgetBase {
         } else {
             inside = 1;
         }
-        inside = (inside >>> 0) < 1 ? 0 : 1;
+        inside = (inside) < 1 ? 0 : 1;
         return inside;
     }
 

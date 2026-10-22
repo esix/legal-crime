@@ -97,7 +97,7 @@ export function recvWholeMessage(socket, outBuffer, capacity) {
     if (size >= received) {
         return 0;
     }
-    size = (i16(msgLen) + 1) | 0;
+    size = i16(msgLen) + 1;
     if (size > i16(capacity)) {
         return 0xffffffff | 0;
     }
@@ -126,7 +126,7 @@ export function recvBufferedMessage(socket, outMessage, unused1, recvBuffer, fil
     if (!haveMsg) {
         const cap = i16(capacity);
         for (;;) {
-            const freeSpace = (cap - i16(fillCountRef.get())) | 0;
+            const freeSpace = cap - i16(fillCountRef.get());
             bytes = Ordinal_WSOCK32_16(socket, cadd(recvBuffer, i16(fillCountRef.get())), freeSpace, 0);
             if ((bytes | 0) === -1) {
                 if (Ordinal_WSOCK32_111() === 0x2733) {
