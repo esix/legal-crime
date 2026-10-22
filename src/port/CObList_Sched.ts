@@ -5,7 +5,7 @@
 import { zeroInit } from "../runtime/layouts.js";
 import { sub_41f2b0, sub_41f2c7, sub_41f3c2, sub_41f3e0, sub_41f670 } from "./CList.js";
 import { sub_402cb0 } from "./CPtr.js";
-import { setClass, sub_4175c0, sub_4175e0, sub_417600, sub_417620 } from "./classes.ts";
+import { setClass, sub_417620 } from "./classes.ts";
 import { sub_46a378, sub_46af0c } from "./crt.js";
 // </imports>
 
@@ -23,7 +23,7 @@ export class CObList_Sched {
         if (!eax) {                         // 0x41683c / 0x416841: test eax, eax; jne 0x41684b
             return 0;                       // 0x416843: xor eax, eax; ret 8
         }
-        return sub_4175c0(var_4);           // 0x41684b..0x41684e: mov ecx, [ebp-4]; call sub_4175c0; ret 8
+        return var_4.getWrappedObject();           // 0x41684b..0x41684e: mov ecx, [ebp-4]; call sub_4175c0; ret 8
     }
 
     // Port of sub_416860 — PseudoC-result/sub_416860.c; ghidra (absent); disasm 0x416860
@@ -37,7 +37,7 @@ export class CObList_Sched {
         if (!eax) {                         // 0x416877 / 0x41687c: test eax, eax; jne 0x41688e
             return sub_402cb0(outTime, 0);     // 0x41687e..0x416883: push 0; mov ecx, [ebp+8]; call sub_402cb0; ret 0xc
         }
-        return sub_4175e0(var_4, outTime);     // 0x41688e..0x416894: push dword [ebp+8]; mov ecx, [ebp-4]; call sub_4175e0; ret 0xc
+        return var_4.getEventTime(outTime);     // 0x41688e..0x416894: push dword [ebp+8]; mov ecx, [ebp-4]; call sub_4175e0; ret 0xc
     }
 
     // Port of sub_4168a0 — PseudoC-result/sub_4168a0.c; ghidra (absent); disasm 0x4168a0
@@ -54,7 +54,7 @@ export class CObList_Sched {
         // 0x4168c6..0x4168c9: mov ecx, [ebp-4]; call sub_417600; ret 8. sub_417600 sets only ax (upper half =
         // high half of the event pointer). UNVERIFIED: this slot returns eax, so its upper 16 bits are that pointer
         // half in the original (JS: the int16 value only); callers of this slot that use the upper bits must be marked there.
-        return sub_417600(var_4);
+        return var_4.getEventCode();
     }
 
     // Port of sub_4168d4 — PseudoC-result/sub_4168d4.c; ghidra (absent); disasm 0x4168d4
@@ -118,6 +118,18 @@ export class CObList_Sched {
         return eax;                         // 0x4169af: ret (eax from the last call)
     }
 
+    // Port of sub_417790 — PseudoC-result/sub_417790.c; ghidra (absent); disasm 0x417790
+    // Deleting dtor (vector-dtor callback of sub_417760). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flags.
+    /** Deleting destructor: frees the embedded list and deletes this if flags bit 0 set. */
+    destroySchedList(flags: any): any {
+        setClass(this, CObList_Sched);        // 0x41779a: mov dword [ebx], 0x477828
+        sub_41f2c7(this.field_0x4);     // 0x4177a0..0x4177a3: lea ecx, [ebx+4]; call sub_41f2c7 (CList destroy)
+        if ((flags & 0x1) !== 0) {       // 0x4177a8..0x4177ac: test byte [ebp+8], 1; je 0x4177b7
+            sub_46af0c(this);           // 0x4177ae..0x4177b4: push ebx; call sub_46af0c (operator delete); add esp, 4
+        }
+        return this;                        // 0x4177b7: mov eax, ebx
+    }
+
     vt4(...args: any[]): any { return (this as any).seekEventCode(...args); }   // call sites not yet resolved
 
     vt8(...args: any[]): any { return (this as any).seek(...args); }   // call sites not yet resolved
@@ -129,19 +141,6 @@ export class CObList_Sched {
     vt14(...args: any[]): any { return (this as any).removeAll(...args); }   // call sites not yet resolved
 
     vt18(...args: any[]): any { return (this as any).removeCurrent(...args); }   // call sites not yet resolved
-}
-
-// Port of sub_417790 — PseudoC-result/sub_417790.c; ghidra (absent); disasm 0x417790
-// Deleting dtor (vector-dtor callback of sub_417760). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flags.
-export function sub_417790(arg1: any, arg2: any) {
-    if (arg1 !== 0) {                   // 0x417796..0x417798: test ebx, ebx; je 0x4177b7
-        setClass(arg1, CObList_Sched);        // 0x41779a: mov dword [ebx], 0x477828
-        sub_41f2c7(arg1.field_0x4);     // 0x4177a0..0x4177a3: lea ecx, [ebx+4]; call sub_41f2c7 (CList destroy)
-        if ((arg2 & 0x1) !== 0) {       // 0x4177a8..0x4177ac: test byte [ebp+8], 1; je 0x4177b7
-            sub_46af0c(arg1);           // 0x4177ae..0x4177b4: push ebx; call sub_46af0c (operator delete); add esp, 4
-        }
-    }
-    return arg1;                        // 0x4177b7: mov eax, ebx
 }
 
 // Port of sub_4177c0 — PseudoC-result/sub_4177c0.c; ghidra (absent); disasm 0x4177c0

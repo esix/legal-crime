@@ -3,7 +3,7 @@
 // field_0x10 item (CRefItem), field_0x14 key.
 // Vtable 0x478f70 (reko Capone_CRT_XIA_0000.asm l.1515): +0 sub_41f7c0, +4 sub_417590.
 // <imports>
-import { CRefItem, setClass, sub_4176c0, sub_417710, sub_41f7a0, sub_41f7f0 } from "./classes.ts";
+import { CRefItem, setClass, sub_4176c0 } from "./classes.ts";
 import { sub_46af0c } from "./crt.js";
 // </imports>
 
@@ -17,17 +17,8 @@ export function sub_41f1a0(arg1: any, arg2: any, arg3: any, arg4: any) {
     ebx.field_0xc = 0;                  // 0x41f1bb: mov [ebx+0xc], eax
     ebx.field_0x10 = arg3;              // 0x41f1be..0x41f1c1: eax = [ebp+0xc]; mov [ebx+0x10], eax
     ebx.field_0x14 = arg4 | 0;          // 0x41f1c4..0x41f1c7: eax = [ebp+0x10]; mov [ebx+0x14], eax
-    sub_41f7a0(ebx.field_0x10);         // 0x41f1ca..0x41f1cd: mov ecx, [ebx+0x10]; call sub_41f7a0 (AddRef)
+    ebx.field_0x10.addRef();         // 0x41f1ca..0x41f1cd: mov ecx, [ebx+0x10]; call sub_41f7a0 (AddRef)
     return ebx;                         // 0x41f1d2: mov eax, ebx
-}
-
-// Port of sub_41f1e0 — PseudoC-result/sub_41f1e0.c; ghidra fcn.0041f1e0.c; disasm 0x41f1e0
-// Dtor. __thiscall (ecx = this), plain ret. Returns sub_417710's eax (= this).
-export function sub_41f1e0(arg1: any) {
-    const ebx = arg1;                   // 0x41f1e4: mov ebx, ecx
-    setClass(ebx, CListNode);             // 0x41f1e6: mov dword [ebx], 0x478f70
-    sub_41f7f0(ebx.field_0x10);         // 0x41f1ec..0x41f1ef: mov ecx, [ebx+0x10]; call sub_41f7f0 (Release)
-    return sub_417710(ebx);             // 0x41f1f4..0x41f1f6: mov ecx, ebx; call sub_417710 (CRefItem dtor)
 }
 
 // Port of sub_41f200 — PseudoC-result/sub_41f200.c; ghidra (absent); disasm 0x41f200
@@ -38,15 +29,15 @@ export function sub_41f200(arg1: any, arg2: any) {
     const ebx = arg2;                   // 0x41f208: mov ebx, [ebp+8]
     if (esi.field_0x8 === 0) {          // 0x41f20b..0x41f20f: cmp dword [esi+8], 0; jne 0x41f22e
         esi.field_0x8 = ebx;            // 0x41f211: mov [esi+8], ebx
-        sub_41f810(ebx, esi);           // 0x41f214..0x41f217: push esi; mov ecx, ebx; call sub_41f810 (setPrev)
-        sub_41f830(ebx, 0);             // 0x41f21c..0x41f220: push 0; mov ecx, ebx; call sub_41f830 (setNext)
+        ebx.setPrev(esi);           // 0x41f214..0x41f217: push esi; mov ecx, ebx; call sub_41f810 (setPrev)
+        ebx.setNext(0);             // 0x41f21c..0x41f220: push 0; mov ecx, ebx; call sub_41f830 (setNext)
         return 0;                       // 0x41f225: xor eax, eax
     }
     const edi = esi.field_0x8;          // 0x41f22e: mov edi, [esi+8]
     esi.field_0x8 = ebx;                // 0x41f231: mov [esi+8], ebx
-    sub_41f810(ebx, esi);               // 0x41f234..0x41f237: push esi; mov ecx, ebx; call sub_41f810 (setPrev)
-    sub_41f810(edi, ebx);               // 0x41f23c..0x41f23f: push ebx; mov ecx, edi; call sub_41f810 (setPrev)
-    sub_41f830(ebx, edi);               // 0x41f244..0x41f247: push edi; mov ecx, ebx; call sub_41f830 (setNext)
+    ebx.setPrev(esi);               // 0x41f234..0x41f237: push esi; mov ecx, ebx; call sub_41f810 (setPrev)
+    edi.setPrev(ebx);               // 0x41f23c..0x41f23f: push ebx; mov ecx, edi; call sub_41f810 (setPrev)
+    ebx.setNext(edi);               // 0x41f244..0x41f247: push edi; mov ecx, ebx; call sub_41f830 (setNext)
     return 1;                           // 0x41f24c: mov eax, 1
 }
 
@@ -58,15 +49,15 @@ export function sub_41f258(arg1: any, arg2: any) {
     const ebx = arg2;                   // 0x41f25f: mov ebx, [ebp+8]
     if (edx.field_0xc === 0) {          // 0x41f262..0x41f266: cmp dword [edx+0xc], 0; jne 0x41f287
         edx.field_0xc = ebx;            // 0x41f268: mov [edx+0xc], ebx
-        sub_41f830(ebx, edx);           // 0x41f26b..0x41f26e: push edx; mov ecx, ebx; call sub_41f830 (setNext)
-        sub_41f810(ebx, 0);             // 0x41f273..0x41f277: push 0; mov ecx, ebx; call sub_41f810 (setPrev)
+        ebx.setNext(edx);           // 0x41f26b..0x41f26e: push edx; mov ecx, ebx; call sub_41f830 (setNext)
+        ebx.setPrev(0);             // 0x41f273..0x41f277: push 0; mov ecx, ebx; call sub_41f810 (setPrev)
         return 2;                       // 0x41f27c: mov eax, 2
     }
     const esi = edx.field_0xc;          // 0x41f287: mov esi, [edx+0xc]
     edx.field_0xc = ebx;                // 0x41f28a: mov [edx+0xc], ebx
-    sub_41f830(ebx, edx);               // 0x41f28d..0x41f290: push edx; mov ecx, ebx; call sub_41f830 (setNext)
-    sub_41f830(esi, ebx);               // 0x41f295..0x41f298: push ebx; mov ecx, esi; call sub_41f830 (setNext)
-    sub_41f810(ebx, esi);               // 0x41f29d..0x41f2a0: push esi; mov ecx, ebx; call sub_41f810 (setPrev)
+    ebx.setNext(edx);               // 0x41f28d..0x41f290: push edx; mov ecx, ebx; call sub_41f830 (setNext)
+    esi.setNext(ebx);               // 0x41f295..0x41f298: push ebx; mov ecx, esi; call sub_41f830 (setNext)
+    ebx.setPrev(esi);               // 0x41f29d..0x41f2a0: push esi; mov ecx, ebx; call sub_41f810 (setPrev)
     return 1;                           // 0x41f2a5: mov eax, 1
 }
 
@@ -75,44 +66,59 @@ export class CListNode extends CRefItem {
     // Port of sub_41f7c0 — PseudoC-result/sub_41f7c0.c; ghidra (absent); disasm 0x41f7c0
     // Deleting dtor (vtable 0x478f70 slot +0). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flags.
     destroy(flags: any): any {
-            sub_41f1e0(this);                // 0x41f7ca..0x41f7cc: mov ecx, ebx; call sub_41f1e0
+            this.destructNode();                // 0x41f7ca..0x41f7cc: mov ecx, ebx; call sub_41f1e0
             if ((flags & 0x1) !== 0) {       // 0x41f7d1..0x41f7d5: test byte [ebp+8], 1; je 0x41f7e0
                 sub_46af0c(this);            // 0x41f7d7..0x41f7dd: push ebx; call sub_46af0c (operator delete); add esp, 4
             }
         return this;                         // 0x41f7e0: mov eax, ebx
     }
+    // Port of sub_41f1e0 — PseudoC-result/sub_41f1e0.c; ghidra fcn.0041f1e0.c; disasm 0x41f1e0
+    // Dtor. __thiscall (ecx = this), plain ret. Returns sub_417710's eax (= this).
+    /** Non-virtual dtor: releases the held item and runs the CRefItem dtor. */
+    destructNode(): any {
+        setClass(this, CListNode);             // 0x41f1e6: mov dword [ebx], 0x478f70
+        this.field_0x10.release();         // 0x41f1ec..0x41f1ef: mov ecx, [ebx+0x10]; call sub_41f7f0 (Release)
+        return this.destructRefItem();             // 0x41f1f4..0x41f1f6: mov ecx, ebx; call sub_417710 (CRefItem dtor)
+    }
+
+    // Port of sub_41f810 — PseudoC-result/sub_41f810.c; ghidra fcn.0041f810.c; disasm 0x41f810
+    // setPrev. __thiscall (ecx = this), 1 stack slot (ret 4). Returns the value stored (eax = [ebp+8]).
+    /** Sets the previous-node link (+0xc). */
+    setPrev(prevNode: any): any {
+        // 0x41f814..0x41f81d: mov [ebp-4], ecx; eax = [ebp+8]; ecx = [ebp-4]; mov [ecx+0xc], eax
+        this.field_0xc = prevNode;
+        return prevNode;
+    }
+
+    // Port of sub_41f830 — PseudoC-result/sub_41f830.c; ghidra fcn.0041f830.c; disasm 0x41f830
+    // setNext. __thiscall (ecx = this), 1 stack slot (ret 4). Returns the value stored (eax = [ebp+8]).
+    /** Sets the next-node link (+0x8). */
+    setNext(nextNode: any): any {
+        // 0x41f834..0x41f83d: mov [ebp-4], ecx; eax = [ebp+8]; ecx = [ebp-4]; mov [ecx+8], eax
+        this.field_0x8 = nextNode;
+        return nextNode;
+    }
+
+    // Port of sub_41f850 — PseudoC-result/sub_41f850.c; ghidra fcn.0041f850.c; disasm 0x41f850
+    // getNext. __thiscall (ecx = this), plain ret.
+    /** Returns the next node (+0x8). */
+    getNext(): any {
+        return this.field_0x8;              // 0x41f857..0x41f85a: eax = [ebp-4]; mov eax, [eax+8]
+    }
+
+    // Port of sub_41f870 — PseudoC-result/sub_41f870.c; ghidra fcn.0041f870.c; disasm 0x41f870
+    // getItem. __thiscall (ecx = this), plain ret.
+    /** Returns the held CRefItem (+0x10). */
+    getItem(): any {
+        return this.field_0x10;             // 0x41f877..0x41f87a: eax = [ebp-4]; mov eax, [eax+0x10]
+    }
+
+    // Port of sub_41f890 — PseudoC-result/sub_41f890.c; ghidra fcn.0041f890.c; disasm 0x41f890
+    // getPrev. __thiscall (ecx = this), plain ret.
+    /** Returns the previous node (+0xc). */
+    getPrev(): any {
+        return this.field_0xc;              // 0x41f897..0x41f89a: eax = [ebp-4]; mov eax, [eax+0xc]
+    }
+
 }
 
-// Port of sub_41f810 — PseudoC-result/sub_41f810.c; ghidra fcn.0041f810.c; disasm 0x41f810
-// setPrev. __thiscall (ecx = this), 1 stack slot (ret 4). Returns the value stored (eax = [ebp+8]).
-export function sub_41f810(arg1: any, arg2: any) {
-    // 0x41f814..0x41f81d: mov [ebp-4], ecx; eax = [ebp+8]; ecx = [ebp-4]; mov [ecx+0xc], eax
-    arg1.field_0xc = arg2;
-    return arg2;
-}
-
-// Port of sub_41f830 — PseudoC-result/sub_41f830.c; ghidra fcn.0041f830.c; disasm 0x41f830
-// setNext. __thiscall (ecx = this), 1 stack slot (ret 4). Returns the value stored (eax = [ebp+8]).
-export function sub_41f830(arg1: any, arg2: any) {
-    // 0x41f834..0x41f83d: mov [ebp-4], ecx; eax = [ebp+8]; ecx = [ebp-4]; mov [ecx+8], eax
-    arg1.field_0x8 = arg2;
-    return arg2;
-}
-
-// Port of sub_41f850 — PseudoC-result/sub_41f850.c; ghidra fcn.0041f850.c; disasm 0x41f850
-// getNext. __thiscall (ecx = this), plain ret.
-export function sub_41f850(arg1: any) {
-    return arg1.field_0x8;              // 0x41f857..0x41f85a: eax = [ebp-4]; mov eax, [eax+8]
-}
-
-// Port of sub_41f870 — PseudoC-result/sub_41f870.c; ghidra fcn.0041f870.c; disasm 0x41f870
-// getItem. __thiscall (ecx = this), plain ret.
-export function sub_41f870(arg1: any) {
-    return arg1.field_0x10;             // 0x41f877..0x41f87a: eax = [ebp-4]; mov eax, [eax+0x10]
-}
-
-// Port of sub_41f890 — PseudoC-result/sub_41f890.c; ghidra fcn.0041f890.c; disasm 0x41f890
-// getPrev. __thiscall (ecx = this), plain ret.
-export function sub_41f890(arg1: any) {
-    return arg1.field_0xc;              // 0x41f897..0x41f89a: eax = [ebp-4]; mov eax, [eax+0xc]
-}

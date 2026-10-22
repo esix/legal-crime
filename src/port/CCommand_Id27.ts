@@ -5,7 +5,7 @@
 // <imports>
 import { zeroInit } from "../runtime/layouts.js";
 import { lo16s } from "../runtime/mem.js";
-import { CCommand, setClass, sub_415090, sub_426a90, sub_426af5, sub_43a990 } from "./classes.ts";
+import { CCommand, setClass, sub_415090, sub_426a90, sub_426af5 } from "./classes.ts";
 import { sub_46a378, sub_46af0c } from "./crt.js";
 // </imports>
 
@@ -51,7 +51,7 @@ export class CCommand_Id27 extends CCommand {
             edi = sub_415090(edi, this.field_0x8, eax_5, esi);   // 0x428974: edi = eax
           }
           // 0x428976..0x42897c: push edi; ecx = [ebp-4]; ecx = [ecx] (world); call sub_43a990 (ret 4)
-          sub_43a990(this.field_0x8, edi);
+          this.field_0x8.registerObject(edi);
         }
       }
       this.finishCommand();                  // 0x428981..0x428985: ecx = ebx; call [vt+0x88]

@@ -32,11 +32,10 @@ import { sub_4072c0, sub_407800, sub_407820, sub_414b40 } from "./CApp_part1.js"
 import { sub_41ab62 } from "./CApp_part2.js";
 import { sub_41d670 } from "./CApp_part5.js";
 import { sub_4269b0, sub_448336, sub_448350, sub_448393, sub_4483d4 } from "./CMapList.js";
-import { sub_406996, sub_406a34, sub_406c00, sub_406d24, sub_406db0, sub_406e32, sub_406ed0, sub_406f74, sub_407228, sub_407d50, sub_407d73, sub_418f40, sub_418f60, sub_418f80, sub_418fa0, sub_419060, sub_426930 } from "./classes.ts";
+import { sub_406996, sub_407d50 } from "./classes.ts";
 import { sub_469210, sub_469274, sub_46a378, sub_46af0c, sub_46ca33 } from "./crt.js";
 import { sub_407830, sub_407ce7 } from "./free_402000.js";
 import { sub_419290, sub_41a648 } from "./free_4167a0.js";
-import { sub_426910, sub_426950 } from "./free_41bf1c.js";
 import { sub_437280 } from "./free_433b20.js";
 import { sub_464460 } from "./free_464460.js";
 import { sub_468006, sub_468120 } from "./free_4670a5.js";
@@ -185,18 +184,18 @@ export function sub_4644a1(arg1) {
   const eax_1 = sub_414eb0(sub_414b40(G.data_477994));
   var_1028.field_0x10 = eax_1 | 0;                    // 0x46476f..0x464775: ecx = [ebp-0x1028]; mov [ecx+0x10], eax
   const var_4 = var_1028.field_0x28;                  // 0x46477a..0x46477d: ecx += 0x28; mov [ebp-0x4], ecx
-  sub_418f40(var_4, 0);                               // 0x464778..0x464780: push 0x0; call sub_418f40 (max)
-  sub_418f60(var_4, 0);                               // 0x464785..0x46478a: push 0x0; ecx = [ebp-0x4]; call sub_418f60 (value)
-  sub_418f80(var_4, 7);                               // 0x46478f..0x464794: push 0x7; call sub_418f80 (step)
-  sub_418fa0(var_4, 1);                               // 0x464799..0x46479e: push 0x1; call sub_418fa0 (orientation)
+  var_4.setMaxValue(0);                               // 0x464778..0x464780: push 0x0; call sub_418f40 (max)
+  var_4.setValue(0);                               // 0x464785..0x46478a: push 0x0; ecx = [ebp-0x4]; call sub_418f60 (value)
+  var_4.setStep(7);                               // 0x46478f..0x464794: push 0x7; call sub_418f80 (step)
+  var_4.setVertical(1);                               // 0x464799..0x46479e: push 0x1; call sub_418fa0 (orientation)
   // 0x4647a3..0x4647bc: push 0x1; push 0x19c; push 0x2d1; push 0xd3; push 0x2bd; call sub_406d24
-  sub_406d24(var_4, 0x2bd, 0xd3, 0x2d1, 0x19c, 1);
+  var_4.setBarRect(0x2bd, 0xd3, 0x2d1, 0x19c, 1);
   // 0x4647c1..0x4647d2: push 0xe6; push 0x74; push 0xd2; push 0x60; call sub_406db0
-  sub_406db0(var_4, 0x60, 0xd2, 0x74, 0xe6);
+  var_4.setThumbSrcRect(0x60, 0xd2, 0x74, 0xe6);
   // 0x4647d7..0x4647ea: push 0x14; push 0xe6; push 0x4c; push 0xd2; push 0x38; call sub_406e32
-  sub_406e32(var_4, 0x38, 0xd2, 0x4c, 0xe6, 0x14);
+  var_4.setDecButtonSrcRects(0x38, 0xd2, 0x4c, 0xe6, 0x14);
   // 0x4647ef..0x464805: push 0x14; push 0xe6; push 0x88; push 0xd2; push 0x74; call sub_406ed0
-  sub_406ed0(var_4, 0x74, 0xd2, 0x88, 0xe6, 0x14);
+  var_4.setIncButtonSrcRects(0x74, 0xd2, 0x88, 0xe6, 0x14);
   return var_1028;                                    // 0x46480a: mov eax, [ebp-0x1028]
 }
 
@@ -227,7 +226,7 @@ export function sub_464848(arg1) {
     eax.vt8();                             // 0x4648a4..0x4648a7: push eax; call [[eax]+0x8] (Release)
     ebx.field_0x8 = 0;                                // 0x4648aa: mov dword [ebx+0x8], 0x0
   }
-  sub_406a34(ebx.field_0x28);                         // 0x4648b1..0x4648b4: lea ecx, [ebx+0x28]; call sub_406a34 (CTextWidget2 dtor)
+  ebx.field_0x28.destructSlider();                         // 0x4648b1..0x4648b4: lea ecx, [ebx+0x28]; call sub_406a34 (CTextWidget2 dtor)
   sub_448350(ebx.field_0x14);                         // 0x4648b9..0x4648bc: lea ecx, [ebx+0x14]; call sub_448350 (CMapList dtor)
   return; // eax not set: original returns caller's stale eax (sub_448350 is `returns: none` in _abi.json)
 }
@@ -245,7 +244,7 @@ export function sub_4648c5(arg1, s0) {
     sub_437280(0x4916c4, 0x1e0);
     return 0;                                         // 0x4648f4: xor eax, eax
   }
-  sub_406f74(ebx.field_0x28, ebx.field_0x4);          // 0x4648fb..0x464901: push [ebx+0x4]; lea ecx, [ebx+0x28]; call sub_406f74
+  ebx.field_0x28.setSourceSurface(ebx.field_0x4);          // 0x4648fb..0x464901: push [ebx+0x4]; lea ecx, [ebx+0x28]; call sub_406f74
   eax = sub_464996(ebx);                              // 0x464906..0x464908: ecx = ebx; call sub_464996
   // 0x46490d..0x464912: cmp eax, 0x1; sbb eax, eax; inc eax → 0 if eax == 0, else 1
   return ult(eax, 1) ? 0 : 1;
@@ -260,13 +259,13 @@ export function sub_464918(arg1, s0) {
   const var_4 = var_8.field_0x14;                     // 0x464925..0x46492b: ecx = this+0x14; mov [ebp-0x4], ecx
   let ebx = sub_448393(var_4, 1);                     // 0x464923..0x464933: push 0x1; call sub_448393 (first); mov ebx, eax
   if (ebx !== 0) {                                    // 0x464935..0x464937: test ebx, ebx; je 0x464961
-    if (sub_426910(ebx) === 0) {                      // 0x464939..0x464942: ecx = ebx; call sub_426910; test eax, eax; jne 0x464961
+    if (ebx.isSelected() === 0) {                      // 0x464939..0x464942: ecx = ebx; call sub_426910; test eax, eax; jne 0x464961
       const esi = var_4;                              // 0x464944: mov esi, [ebp-0x4]
       for (;;) {
         ebx = sub_448393(esi, 0);                     // 0x464947..0x464950: push 0x0; ecx = esi; call sub_448393 (next); mov ebx, eax
         if (ebx === 0) break;                         // 0x464952..0x464954: test ebx, ebx; je 0x464961
         // 0x464956..0x46495f: ecx = ebx; call sub_426910; test eax, eax; je 0x464947
-        if (sub_426910(ebx) !== 0) break;
+        if (ebx.isSelected() !== 0) break;
       }
     }
   }
@@ -274,9 +273,9 @@ export function sub_464918(arg1, s0) {
     return 0x4916e7;                                  // 0x464965: mov eax, 0x4916e7 ("Panic")
   }
   if (s0 !== 0) {                                     // 0x464972..0x464976: cmp dword [ebp+0x8], 0x0; je 0x464987
-    return sub_426930(ebx);                           // 0x464978..0x46497a: ecx = ebx; call sub_426930
+    return ebx.getDisplayText();                           // 0x464978..0x46497a: ecx = ebx; call sub_426930
   }
-  return sub_426950(ebx);                             // 0x464987..0x464989: ecx = ebx; call sub_426950
+  return ebx.getMapName();                             // 0x464987..0x464989: ecx = ebx; call sub_426950
 }
 
 // Port of sub_464996 — PseudoC-result/sub_464996.c; ghidra fcn.00464996.c; disasm 0x464996
@@ -300,8 +299,8 @@ export function sub_464996(arg1) {
     // The 4 bytes 0x404..0x407 of the 0x408-byte block have no SDK field and are never accessed here.
     const esi = zeroInit(sub_46a378(0x408), 'W32_LOGPALETTE');
     if (esi === 0) {                                  // 0x4649f2..0x4649f4: test esi, esi; jne 0x464a0e
-      sub_407d73(var_14);                             // 0x4649f6..0x4649f9: lea ecx, [ebp-0x14]; call sub_407d73 (CDib dtor)
-      sub_407d73(var_1c);                             // 0x4649fe..0x464a01: lea ecx, [ebp-0x1c]; call sub_407d73 (CDib dtor)
+      var_14.destructDib();                             // 0x4649f6..0x4649f9: lea ecx, [ebp-0x14]; call sub_407d73 (CDib dtor)
+      var_1c.destructDib();                             // 0x4649fe..0x464a01: lea ecx, [ebp-0x1c]; call sub_407d73 (CDib dtor)
       return 0;                                       // 0x464a06: xor eax, eax
     }
     esi.field_0x0 = 0x300;                            // 0x464a0e: mov word [esi], 0x300 (palVersion)
@@ -326,16 +325,16 @@ export function sub_464996(arg1) {
     ebx.field_0x4 = eax_6;                            // 0x464a87: mov [ebx+0x4], eax
     if (eax_6 !== 0) {                                // 0x464a8a..0x464a8c: test eax, eax; je 0x464ab4
       sub_407ce7(eax_6, -1);                          // 0x464a8e..0x464a91: push -0x1; push eax; call sub_407ce7
-      sub_407d73(var_14);                             // 0x464a96..0x464a99: lea ecx, [ebp-0x14]; call sub_407d73 (CDib dtor)
-      sub_407d73(var_1c);                             // 0x464a9e..0x464aa1: lea ecx, [ebp-0x1c]; call sub_407d73 (CDib dtor)
+      var_14.destructDib();                             // 0x464a96..0x464a99: lea ecx, [ebp-0x14]; call sub_407d73 (CDib dtor)
+      var_1c.destructDib();                             // 0x464a9e..0x464aa1: lea ecx, [ebp-0x1c]; call sub_407d73 (CDib dtor)
       // 0x464aa6: add esp, 0x8 (pops the sub_407ce7 arguments)
       return 1;                                       // 0x464aa9: mov eax, 0x1
     }
   }
   // 0x464ab4..0x464abb: push 0; push 0x491711 ("Couldn't load surface"); call sub_437280
   sub_437280(0x491711, 0);
-  sub_407d73(var_14);                                 // 0x464ac0..0x464ac3: lea ecx, [ebp-0x14]; call sub_407d73 (CDib dtor)
-  sub_407d73(var_1c);                                 // 0x464ac8..0x464acb: lea ecx, [ebp-0x1c]; call sub_407d73 (CDib dtor)
+  var_14.destructDib();                                 // 0x464ac0..0x464ac3: lea ecx, [ebp-0x14]; call sub_407d73 (CDib dtor)
+  var_1c.destructDib();                                 // 0x464ac8..0x464acb: lea ecx, [ebp-0x1c]; call sub_407d73 (CDib dtor)
   // 0x464ad0: add esp, 0x8
   return 0;                                           // 0x464ad3: xor eax, eax
 }
@@ -354,18 +353,18 @@ export function sub_464ae0(arg1) {
   if ((sub_4269b0(var_c) | 0) > 0xd) {                // 0x464b03..0x464b0b: call sub_4269b0; cmp eax, 0xd; jle 0x464b3e (signed)
     const ebx = (sub_4269b0(var_c) - 0xd) | 0;        // 0x464b0d..0x464b15: ecx = [ebp-0xc]; call sub_4269b0; lea ebx, [eax-0xd]
     const var_8 = var_28.field_0x28;                  // 0x464b19..0x464b1f: ecx = this+0x28; mov [ebp-0x8], ecx
-    sub_418f40(var_8, ebx);                           // 0x464b18..0x464b22: push ebx; call sub_418f40 (max)
+    var_8.setMaxValue(ebx);                           // 0x464b18..0x464b22: push ebx; call sub_418f40 (max)
     // 0x464b27..0x464b31: ecx = [ebp-0x8]; call sub_419060; cmp eax, ebx; jle 0x464b58 (signed)
-    if ((sub_419060(var_8) | 0) > ebx) {
-      sub_418f60(var_8, ebx);                         // 0x464b33..0x464b37: push ebx; ecx = [ebp-0x8]; call sub_418f60 (value)
+    if ((var_8.getValue() | 0) > ebx) {
+      var_8.setValue(ebx);                         // 0x464b33..0x464b37: push ebx; ecx = [ebp-0x8]; call sub_418f60 (value)
     }
     // 0x464b3c: jmp 0x464b58
   } else {
     const var_4 = var_28.field_0x28;                  // 0x464b40..0x464b46: ecx = this+0x28; mov [ebp-0x4], ecx
-    sub_418f60(var_4, 0);                             // 0x464b3e..0x464b49: push 0x0; call sub_418f60 (value)
-    sub_418f40(var_4, 0);                             // 0x464b4e..0x464b53: push 0x0; ecx = [ebp-0x4]; call sub_418f40 (max)
+    var_4.setValue(0);                             // 0x464b3e..0x464b49: push 0x0; call sub_418f60 (value)
+    var_4.setMaxValue(0);                             // 0x464b4e..0x464b53: push 0x0; ecx = [ebp-0x4]; call sub_418f40 (max)
   }
-  sub_407228(var_28.field_0x28);                      // 0x464b58..0x464b5e: ecx = this+0x28; call sub_407228
+  var_28.field_0x28.autoRepeatPressedButton();                      // 0x464b58..0x464b5e: ecx = this+0x28; call sub_407228
   // [ebp-0x24] RECT: +0x0 left [ebp-0x24], +0x4 top [ebp-0x20], +0x8 right [ebp-0x1c], +0xc bottom [ebp-0x18]
   const var_24 = zeroInit({}, 'W32_RECT');            // stack-local SDK struct (§12d)
   let eax = 0;                                        // 0x464b63: xor eax, eax
@@ -592,7 +591,7 @@ export function sub_465018(arg1, s0, s1) {
   const var_4 = arg1;                                 // 0x46501c: mov [ebp-0x4], ecx
   // 0x46501f..0x465031: push 0x1; push movzx word [ebp+0xc]; push movzx word [ebp+0x8]; ecx = this+0x28;
   //                     call sub_406c00
-  return sub_406c00(var_4.field_0x28, lo16u(s0), lo16u(s1), 1);
+  return var_4.field_0x28.dragThumb(lo16u(s0), lo16u(s1), 1);
 }
 
 // Port of sub_465040 — PseudoC-result/sub_465040.c; ghidra fcn.00465040.c; disasm 0x465040
@@ -606,7 +605,7 @@ export function sub_465040(arg1, s0, s1) {
   let var_c = -1;                                     // 0x465050: mov dword [ebp-0xc], 0xffffffff
   const var_4 = lo16u(s0);                            // 0x46505d..0x465062: movzx ecx, word [ebp+0x8]; mov [ebp-0x4], ecx
   // 0x465057..0x46506b: push 0x0; push movzx di; push ecx; ecx = this+0x28; call sub_406c00 (result unused)
-  sub_406c00(var_10.field_0x28, var_4, di, 0);
+  var_10.field_0x28.dragThumb(var_4, di, 0);
   let esi = 0;                                        // 0x465070: xor esi, esi
   const var_8 = var_4;                                // 0x465072..0x465075: ecx = [ebp-0x4]; mov [ebp-0x8], ecx
   let ebx = 0x491464;                                 // 0x465078: mov ebx, 0x491464 (+0xc of button entry 0)

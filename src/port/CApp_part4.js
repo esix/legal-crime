@@ -34,7 +34,7 @@ import { sub_417860, sub_417ac0, sub_418500 } from "./CJoinGameScreen_part1.js";
 import { sub_424360, sub_424950 } from "./CNewGameScreen_part1.js";
 import { sub_433db0, sub_434260, sub_434322, sub_434340 } from "./CStartNetScreen_part1.js";
 import { sub_467000 } from "./CStringTable.js";
-import { sub_404660, sub_4191e0, sub_43af34, sub_43b297, sub_43c184, sub_43e618, sub_43edc7, sub_458200, sub_4651e4 } from "./classes.ts";
+import { sub_404660, sub_4191e0, sub_43e618, sub_43edc7, sub_458200, sub_4651e4 } from "./classes.ts";
 import { sub_469210, sub_469274, sub_46956c, sub_46a378, sub_46af0c } from "./crt.js";
 import { sub_419140, sub_4191a0, sub_4191c0 } from "./free_4167a0.js";
 import { sub_41eff0 } from "./free_41bf1c.js";
@@ -293,12 +293,12 @@ export function sub_41c250(ecx, s0) {
 export function sub_41c843(ecx) {
     const ebx = ecx;                                    // 0x41c84a: mov ebx, ecx
     // 0x41c84c..0x41c852: lea ecx, [ebx+0xd878]; mov [ebp-4], ecx  (&this->field_0xd878)
-    const edi = sub_43c184(ebx.field_0xd878);           // 0x41c855..0x41c85c: mov ecx, [ecx]; call 0x43c184; mov edi, eax
+    const edi = ebx.field_0xd878.getLocalPlayer();           // 0x41c855..0x41c85c: mov ecx, [ecx]; call 0x43c184; mov edi, eax
     const name = sub_414e20(ebx.field_0xd450);          // 0x41c85e..0x41c864: lea ecx, [ebx+0xd450]; call 0x414e20
     edi.setName(name);                        // 0x41c869..0x41c86e: push eax; mov ecx, edi; mov edx, [edi]; call [edx+0x78]
     sub_419c00(ebx, 1, 0, 0);                           // 0x41c871..0x41c879: push 0; push 0; push 1; mov ecx, ebx; call 0x419c00
     // 0x41c87e..0x41c889: push ebx; push 0x419310 (code pointer, cdecl callback); mov ecx, [ebp-4]; mov ecx, [ecx]; call 0x43af34
-    sub_43af34(ebx.field_0xd878, 0x419310, ebx);
+    ebx.field_0xd878.setNotifyCallback(0x419310, ebx);
     let esi = sub_46a378(0xaf4);                        // 0x41c88e..0x41c89b: push 0xaf4; call 0x46a378; add esp, 4; mov esi, eax
     if (esi) {                                          // 0x41c89d..0x41c89f: test esi, esi; je 0x41c8aa
         zeroInit(esi, 'CGameScreen');                   // decision X2: new memory is zero-filled (ctor sub_4094b0)
@@ -322,7 +322,7 @@ export function sub_41c843(ecx) {
                     return PostMessageA(G.data_477998, 0x10, 0, 0);  // 0x41c90f..0x41c915: ret (eax = PostMessageA result)
                 }
                 // 0x41c8e4..0x41c8ea: push esi; mov ecx, [ebp-4]; mov ecx, [ecx]; call 0x43b297
-                eax = sub_43b297(ebx.field_0xd878, esi);
+                eax = ebx.field_0xd878.issueCommand(esi);
             }
             ebx.field_0x48 = 1;                         // 0x41c8ef: mov dword [ebx+0x48], 1
             return eax;                                 // 0x41c8f6..0x41c8fc: ret

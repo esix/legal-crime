@@ -42,7 +42,7 @@ import { sub_444a21 } from "./CObjList444920.js";
 import { sub_432ee0, sub_4332f0 } from "./CPreferencesScreen.js";
 import { sub_433db0, sub_434340 } from "./CStartNetScreen_part1.js";
 import { sub_467000 } from "./CStringTable.js";
-import { CCDAudio, sub_43a7c0, sub_43e618, sub_43f328, sub_442b70, sub_442d60, sub_460890 } from "./classes.ts";
+import { CCDAudio, sub_43e618, sub_43f328, sub_442b70, sub_442d60 } from "./classes.ts";
 import { sub_46a378, sub_46ae64, sub_46af0c, sub_46af58, sub_46b37c } from "./crt.js";
 import { sub_4192e0 } from "./free_4167a0.js";
 import { sub_437280 } from "./free_433b20.js";
@@ -133,7 +133,7 @@ export function sub_419d00(arg1, arg2) {
     // +0xd878 (CWorld): 0x419ece..0x419ef6
     if (ebx.field_0xd878) {                             // 0x419ece..0x419edb: lea eax, [ebx+0xd878]; mov ecx, [eax]; test; je 0x419efc
         if (ebx.field_0xd878) {                         // 0x419edd..0x419edf: test ecx, ecx; je 0x419ef3
-            sub_43a7c0(ebx.field_0xd878);               // 0x419ee1: call 0x43a7c0
+            ebx.field_0xd878.destroy();               // 0x419ee1: call 0x43a7c0
             sub_46af0c(ebx.field_0xd878);               // 0x419ee6..0x419ef0: push dword [eax]; call operator delete; add esp, 4
         }
         ebx.field_0xd878 = 0;                           // 0x419ef3..0x419ef6: mov dword [eax], 0
@@ -163,7 +163,7 @@ export function sub_419f10(arg1, arg2, arg3, arg4, arg5) {
     }
     ebx.field_0x107d4 = sub_41ef50(ebx.field_0xd450);   // 0x419f8d..0x419f9b: lea ecx, [ebx+0xd450]; call 0x41ef50; mov [ebx+0x107d4], eax
     ebx.field_0x107d0 = sub_41ef70(ebx.field_0xd450);   // 0x419fa1..0x419fa9: mov ecx, [ebp-4]; call 0x41ef70; mov [ebx+0x107d0], eax
-    if (sub_460890(G.data_4a0e54) === 0) {              // 0x419faf..0x419fbb: mov ecx, 0x4a0e54; call 0x460890; test eax, eax; jne 0x419fcc
+    if (G.data_4a0e54.openDevice() === 0) {              // 0x419faf..0x419fbb: mov ecx, 0x4a0e54; call 0x460890; test eax, eax; jne 0x419fcc
         sub_437280(0x478a5c, 0);                        // 0x419fbd..0x419fc9: push 0; push 0x478a5c "Couldn't initialize CD Audio."; call; add esp, 8
     }
     if (esi !== 0) {                                    // 0x419fcc..0x419fce: test esi, esi; je 0x419fda

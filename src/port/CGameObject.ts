@@ -16,7 +16,7 @@
 // (docs/disasm/capone_text.dis) is the only evidence.
 // <imports>
 import { i16, lo16s, ult } from "../runtime/mem.js";
-import { setClass, sub_43ae84, sub_43b271 } from "./classes.ts";
+import { setClass } from "./classes.ts";
 // </imports>
 
 // vtable 0x475f9c
@@ -155,7 +155,7 @@ export class CGameObject {
         do {
             const ecx = i16(bx);            // 0x414f62: movsx ecx, bx
             // 0x414f65: push ecx (s1); 0x414f66: push esi (s0); 0x414f67: mov ecx, dword ptr [edi]
-            eax = sub_43ae84(this.field_0x8, this, ecx); // 0x414f69: call 0x43ae84
+            eax = this.field_0x8.removeFromCategoryList(this, ecx); // 0x414f69: call 0x43ae84
             bx = (bx + 1) & 0xffff;         // 0x414f6e: inc bx
         } while (ult(bx, 0xf));             // 0x414f70..0x414f74: cmp bx, 0xf; jb 0x414f62 (unsigned)
         // 0x414f76..0x414f7a: pop edi/esi/ebx; ret. eax = last sub_43ae84 result.
@@ -170,7 +170,7 @@ export class CGameObject {
         // 0x414f83: push eax; 0x414f84: [ebp-4] = ecx
         // 0x414f87: push dword ptr [ebp+0x8] (s1 = arg2); 0x414f8a: push dword ptr [ebp-0x4] (s0 = this)
         // 0x414f8d..0x414f90: ecx = [this+0x8]
-        return sub_43b271(this.field_0x8, this, changeFlags); // 0x414f93: call 0x43b271; eax passes through
+        return this.field_0x8.invokeNotifyCallback(this, changeFlags); // 0x414f93: call 0x43b271; eax passes through
         // 0x414f9b: ret 4
     }
 

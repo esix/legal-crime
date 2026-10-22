@@ -87,7 +87,6 @@ export function sub_433b20(s0) {
     return 0xffffffff | 0;                              // 0x433be3: mov eax, 0xffffffff; 0x433bed: ret
 }
 
-
 // Port of sub_433bf0 — PseudoC-result/sub_433bf0.c; ghidra fcn.00433bf0.c; disasm 0x433bf0
 // cdecl (plain ret): s0 = socket, s1 = destination buffer, s2 = capacity (only its low word is read, movsx).
 // Peeks the first byte (message length L); when L+1 bytes are not yet available returns 0; when L+1 exceeds
@@ -121,7 +120,6 @@ export function sub_433bf0(s0, s1, s2) {
     ebx = Ordinal_WSOCK32_16(s0, s1, eax, 0);
     return ebx;                                         // 0x433c5a..0x433c5c: mov ebx, eax; mov eax, ebx; 0x433c62: ret
 }
-
 
 // Port of sub_433c70 — PseudoC-result/sub_433c70.c; ghidra fcn.00433c70.c; disasm 0x433c70
 // cdecl (plain ret), 6 slots. Caller 0x444491..0x4444b3 (sub_444485) pushes (socket, &local[0x104], 0x101,
@@ -186,7 +184,6 @@ export function sub_433c70(s0, s1, s2, s3, s4, s5) {
     return ebx;                                         // 0x433d05: mov eax, ebx; 0x433d0d: ret
 }
 
-
 // Port of sub_433d30 — PseudoC-result/sub_433d30.c; ghidra fcn.00433d30.c; disasm 0x433d30
 // cdecl (plain ret): s0 = socket, s1 = length-prefixed message (char*; first byte = L). Sends L+1 bytes.
 // Returns 0 when the send would block, -1 on another error, otherwise send's result.
@@ -208,7 +205,6 @@ export function sub_433d30(s0, s1) {
     return var_4;                                       // 0x433d6d: ret
 }
 
-
 // Port of sub_433d70 — PseudoC-result/sub_433d70.c; ghidra fcn.00433d70.c; disasm 0x433d70
 // cdecl (plain ret): s0 = socket, s1 = buffer, s2 = length. send(s0, s1, s2, 0).
 // Returns 0 when the send would block, -1 on another error, otherwise send's result.
@@ -227,7 +223,6 @@ export function sub_433d70(s0, s1, s2) {
     return var_4;                                       // 0x433da6: mov eax, [ebp-0x4]; 0x433dac: ret
 }
 
-
 // ===================================================================================
 // Small accessors (0x436c70..0x436f76). __thiscall / fastcall with ecx = object.
 // ===================================================================================
@@ -240,7 +235,6 @@ export function sub_436c70(ecx) {
     return i16(ecx.field_0x27c);                        // 0x436c84: ret
 }
 
-
 // Port of sub_436c90 — PseudoC-result/sub_436c90.c; ghidra fcn.00436c90.c; disasm 0x436c90
 // ecx = CList (callers pass &CStartNetScreen+0x2bc @0x434627 and &obj+0x13c @0x45e2d5/0x45e310).
 // Returns the CList count (sub_414d80, ax) sign-extended.
@@ -248,7 +242,6 @@ export function sub_436c90(ecx) {
     // 0x436c94..0x436c9a: mov [ebp-0x4], ecx; mov ecx, [ebp-0x4]; call 0x414d80
     return i16(sub_414d80(ecx));                        // 0x436c9f: cwde; 0x436ca3: ret
 }
-
 
 // Port of sub_436cd0 — PseudoC-result/sub_436cd0.c; ghidra fcn.00436cd0.c; disasm 0x436cd0
 // Same body as sub_436c90 (ecx = CList; callers 0x4347ca/0x4347da/0x436037 pass [CStartNetScreen+0xe4] = &CApp+0x10810).
@@ -259,7 +252,6 @@ export function sub_436cd0(ecx) {
     return i16(sub_414d80(ecx));                        // 0x436cdf: cwde; 0x436ce3: ret
 }
 
-
 // Port of sub_436cf0 — PseudoC-result/sub_436cf0.c; ghidra fcn.00436cf0.c; disasm 0x436cf0
 // Same body as sub_436c90 (ecx = CList; callers pass &CStartNetScreen+0x2a8 @0x43483c/0x4354f4/0x435559 and
 // &obj+0x128 @0x45e35d).
@@ -268,14 +260,12 @@ export function sub_436cf0(ecx) {
     return i16(sub_414d80(ecx));                        // 0x436cff: cwde; 0x436d03: ret
 }
 
-
 // Port of sub_436d10 — PseudoC-result/sub_436d10.c; ghidra fcn.00436d10.c; disasm 0x436d10
 // Returns the dword at +0xb4 (CRefItem_48e48c field_0xb4 for the list items read by sub_45f0b6 @0x43693e).
 export function sub_436d10(ecx) {
     // 0x436d14..0x436d1a: mov [ebp-0x4], ecx; mov eax, [ebp-0x4]; mov eax, [eax+0xb4]
     return ecx.field_0xb4;                              // 0x436d23: ret
 }
-
 
 // Port of sub_436d90 — PseudoC-result/sub_436d90.c; ghidra fcn.00436d90.c; disasm 0x436d90
 // Returns this+0x59 (start of the embedded char array field_0x59; CRefItem_48e4c4 at 0x43569d, where the same
@@ -285,14 +275,12 @@ export function sub_436d90(ecx) {
     return ecx.field_0x59;                              // 0x436da0: ret (pointer to the char[] = the array itself, §12b)
 }
 
-
 // Port of sub_436dd0 — PseudoC-result/sub_436dd0.c; ghidra fcn.00436dd0.c; disasm 0x436dd0
 // Returns the dword at +0x130 (CRefItem_48e4bc line count; same objects as sub_436df0 at 0x435dec/0x45e691).
 export function sub_436dd0(ecx) {
     // 0x436dd4..0x436dda: mov [ebp-0x4], ecx; mov eax, [ebp-0x4]; mov eax, [eax+0x130]
     return ecx.field_0x130;                             // 0x436de3: ret
 }
-
 
 // Port of sub_436df0 — PseudoC-result/sub_436df0.c; ghidra fcn.00436df0.c; disasm 0x436df0
 // __thiscall, ret 4: ecx = CRefItem_48e4bc (wrapped text item), s0 = line index. Returns a char* to the start
@@ -313,7 +301,6 @@ export function sub_436df0(ecx, s0) {
     return edx.field_0x8;                               // 0x436e11: lea eax, [edx+8]; 0x436e15: ret 4
 }
 
-
 // Port of sub_436ea0 — PseudoC-result/sub_436ea0.c; ghidra fcn.00436ea0.c; disasm 0x436ea0
 // Returns the word at +0x24 (CRefItem_48d620 field_0x24; only caller 0x43589f, followed by cwde).
 export function sub_436ea0(ecx) {
@@ -322,7 +309,6 @@ export function sub_436ea0(ecx) {
     // UNVERIFIED: upper 16 bits of eax not representable; the only caller (0x4358a4: cwde) uses ax alone.
     return ecx.field_0x24;                              // 0x436eb1: ret
 }
-
 
 // Port of sub_436ec0 — PseudoC-result/sub_436ec0.c; ghidra fcn.00436ec0.c; disasm 0x436ec0
 // Returns the word at +0x22 (CRefItem_48d620 field_0x22; only caller 0x4358a8, followed by cwde).
@@ -333,7 +319,6 @@ export function sub_436ec0(ecx) {
     return ecx.field_0x22;                              // 0x436ed1: ret
 }
 
-
 // Port of sub_436f20 — PseudoC-result/sub_436f20.c; ghidra fcn.00436f20.c; disasm 0x436f20
 // Returns this+0xbc: the embedded SOCKADDR_IN of CRefItem_48e48c (caller 0x436980 copies 0x10 bytes from it;
 // 0x4350bf compares its +4 sin_addr). A pointer to an embedded struct is the nested object (§4).
@@ -341,7 +326,6 @@ export function sub_436f20(ecx) {
     // 0x436f24..0x436f2a: mov [ebp-0x4], ecx; mov eax, [ebp-0x4]; add eax, 0xbc
     return ecx.field_0xbc;                              // 0x436f32: ret
 }
-
 
 // Port of sub_436f40 — PseudoC-result/sub_436f40.c; ghidra fcn.00436f40.c; disasm 0x436f40
 // __thiscall, ret 4: stores s0 to the dword at +0xb4 (CRefItem_48e48c field_0xb4).
@@ -351,7 +335,6 @@ export function sub_436f40(ecx, s0) {
     return s0;                                          // eax = s0 (loaded @0x436f47); 0x436f56: ret 4
 }
 
-
 // Port of sub_436f60 — PseudoC-result/sub_436f60.c; ghidra fcn.00436f60.c; disasm 0x436f60
 // __thiscall, ret 4: stores s0 to the dword at +0xf0 (CRefItem_48d620 field_0xf0).
 export function sub_436f60(ecx, s0) {
@@ -359,7 +342,6 @@ export function sub_436f60(ecx, s0) {
     ecx.field_0xf0 = s0 | 0;
     return s0;                                          // eax = s0 (loaded @0x436f67); 0x436f76: ret 4
 }
-
 
 // ===================================================================================
 // Error log / string helpers (0x437280..0x43744e)
@@ -382,7 +364,6 @@ export function sub_437280(s0, s1) {
     return eax;                                         // 0x4372b8: ret
 }
 
-
 // CRT ctype table byte `[c + 0x49f45d]` (_ctype+1, crt-library.md §3.7) for a sign-extended char c.
 // Negative c reads 0x49f3dd..0x49f45c; the bytes 0x49f424..0x49f427 there are the live rand seed
 // G.data_49f424 (the only mutable bytes in that range, _globals.md group 27), the rest is read-only image data.
@@ -392,7 +373,6 @@ function ctypeByte49f45d(c) {
     if (va >= 0x49f424 && va < 0x49f428) return (G.data_49f424 >>> ((va - 0x49f424) * 8)) & 0xff;
     return ro_u8(va);
 }
-
 
 // Port of sub_437390 — PseudoC-result/sub_437390.c; ghidra fcn.00437390.c; disasm 0x437390
 // cdecl (plain ret): s0 = source char*, s1 = destination byte buffer (callers pass a stack buffer).
@@ -454,7 +434,6 @@ export function sub_437390(s0, s1) {
     return cadd(s0, ebx);                               // 0x437413..0x437416: mov eax, [ebp+8]; add eax, ebx; 0x43741e: ret
 }
 
-
 // ===================================================================================
 // Global CApp wrappers (G.data_477994 = the CApp instance)
 // ===================================================================================
@@ -470,7 +449,6 @@ export function sub_437760(s0) {
     return; // eax not set: original returns caller's stale eax (_abi.json: returns none)
 }
 
-
 // Port of sub_4378e6 — PseudoC-result/sub_4378e6.c; ghidra (absent); disasm 0x4378e6
 // stdcall (ret 0x10), no direct callers. Stack sharing (§7a): the five pushes @0x4378ea..0x4378f5
 // (0x11, s3, s2, s1, s0) are left on the stack across sub_41ab62 (0 slots) and become the arguments of the COM call
@@ -483,7 +461,6 @@ export function sub_4378e6(s0, s1, s2, s3) {
     return ebx.vt1c(s0, s1, s2, s3, 0x11); // 0x43790d: ret 0x10
 }
 
-
 // Port of sub_4383b0 — PseudoC-result/sub_4383b0.c; ghidra fcn.004383b0.c; disasm 0x4383b0
 // stdcall (ret 0x14), 5 slots. Stack sharing (§7a): the five pushes @0x4383b3..0x4383bf are left across
 // sub_408dd0 (0 slots) and are consumed by sub_414683 (ret 0x14).
@@ -493,7 +470,6 @@ export function sub_4383b0(s0, s1, s2, s3, s4) {
     sub_414683(eax, s0, s1, s2, s3, s4);                // 0x4383cd..0x4383cf: mov ecx, eax; call 0x414683 (pops 5 slots)
     return; // eax not set: original returns caller's stale eax (_abi.json: returns none)
 }
-
 
 // ===================================================================================
 // RIFF/WAVE file helpers (DirectX SDK wave.c style)
@@ -608,7 +584,6 @@ export function sub_439830(s0, s1, s2, s3) {
     s1.set(ebx);                                        // 0x43987c..0x43987f: mov ecx, [ebp+0xc]; mov [ecx], ebx
     return edi;                                         // 0x439881: mov eax, edi; 0x439889: ret
 }
-
 
 // Port of sub_4399b0 — PseudoC-result/sub_4399b0.c; ghidra fcn.004399b0.c; disasm 0x4399b0
 // cdecl (plain ret): s0 = HMMIO* (ref), s1 = MMCKINFO* (data chunk, out), s2 = MMCKINFO* (RIFF parent chunk).

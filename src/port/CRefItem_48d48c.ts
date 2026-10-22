@@ -6,7 +6,7 @@
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { hi16s, lo16s, setHi16, setLo16 } from "../runtime/mem.js";
-import { CRefItem, setClass, sub_4176c0, sub_417710 } from "./classes.ts";
+import { CRefItem, setClass, sub_4176c0 } from "./classes.ts";
 import { sub_469210, sub_46af0c } from "./crt.js";
 import { sub_408b87 } from "./free_407e51.js";
 // </imports>
@@ -37,12 +37,34 @@ export class CRefItem_48d48c extends CRefItem {
     // Deleting dtor (vtable 0x48d48c slot +0). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flags.
     destroy(flags: any): any {
             setClass(this, CRefItem_48d48c);                               // 0x43c74a: mov dword [ebx], 0x48d48c
-            sub_417710(this);                                      // 0x43c750..0x43c752: mov ecx, ebx; call sub_417710 (CRefItem dtor)
+            this.destructRefItem();                                      // 0x43c750..0x43c752: mov ecx, ebx; call sub_417710 (CRefItem dtor)
             if ((flags & 0x1) !== 0) {                               // 0x43c757..0x43c75b: test byte [ebp+0x8], 1; je 0x43c766
                 sub_46af0c(this);                                  // 0x43c75d..0x43c763: push ebx; call sub_46af0c (operator delete); add esp, 4
             }
         return this;                                               // 0x43c766: mov eax, ebx
     }
+    // Port of sub_43c790 — PseudoC-result/sub_43c790.c; ghidra fcn.0043c790.c; disasm 0x43c790
+    // __thiscall (ecx = this), plain ret. Returns dword +0x110.
+    /** Returns the message kind/category (+0x110) used to pick its color. */
+    getMessageKind(): any {
+        return this.field_0x110;                                 // 0x43c797..0x43c79a: mov eax, [ebp-4]; mov eax, dword [eax+0x110]
+    }
+
+    // Port of sub_43c7b0 — PseudoC-result/sub_43c7b0.c; ghidra fcn.0043c7b0.c; disasm 0x43c7b0
+    // __thiscall (ecx = this), plain ret. Returns &this+8 = the embedded char[0x100] (field_0x8 byte array, §12b:
+    // a pointer to the start of the array is the array itself).
+    /** Returns the message text buffer (+0x8). */
+    getMessageText(): any {
+        return this.field_0x8;                                   // 0x43c7b7..0x43c7ba: mov eax, [ebp-4]; add eax, 8
+    }
+
+    // Port of sub_43c7d0 — PseudoC-result/sub_43c7d0.c; ghidra fcn.0043c7d0.c; disasm 0x43c7d0
+    // __thiscall (ecx = this), plain ret. Returns dword +0x108 (tick count stored by the ctor).
+    /** Returns the GetTickCount value recorded when the message was created (+0x108). */
+    getCreationTick(): any {
+        return this.field_0x108;                                 // 0x43c7d7..0x43c7da: mov eax, [ebp-4]; mov eax, dword [eax+0x108]
+    }
+
 }
 
 // Port of sub_43c770 — PseudoC-result/sub_43c770.c; ghidra fcn.0043c770.c; disasm 0x43c770
@@ -52,24 +74,3 @@ export function sub_43c770(arg1: any) {
     return var_4.field_0x10c;                                 // 0x43c777..0x43c77a: mov eax, [ebp-4]; mov eax, dword [eax+0x10c]
 }
 
-// Port of sub_43c790 — PseudoC-result/sub_43c790.c; ghidra fcn.0043c790.c; disasm 0x43c790
-// __thiscall (ecx = this), plain ret. Returns dword +0x110.
-export function sub_43c790(arg1: any) {
-    const var_4 = arg1;                                       // 0x43c794: mov [ebp-0x4], ecx
-    return var_4.field_0x110;                                 // 0x43c797..0x43c79a: mov eax, [ebp-4]; mov eax, dword [eax+0x110]
-}
-
-// Port of sub_43c7b0 — PseudoC-result/sub_43c7b0.c; ghidra fcn.0043c7b0.c; disasm 0x43c7b0
-// __thiscall (ecx = this), plain ret. Returns &this+8 = the embedded char[0x100] (field_0x8 byte array, §12b:
-// a pointer to the start of the array is the array itself).
-export function sub_43c7b0(arg1: any) {
-    const var_4 = arg1;                                       // 0x43c7b4: mov [ebp-0x4], ecx
-    return var_4.field_0x8;                                   // 0x43c7b7..0x43c7ba: mov eax, [ebp-4]; add eax, 8
-}
-
-// Port of sub_43c7d0 — PseudoC-result/sub_43c7d0.c; ghidra fcn.0043c7d0.c; disasm 0x43c7d0
-// __thiscall (ecx = this), plain ret. Returns dword +0x108 (tick count stored by the ctor).
-export function sub_43c7d0(arg1: any) {
-    const var_4 = arg1;                                       // 0x43c7d4: mov [ebp-0x4], ecx
-    return var_4.field_0x108;                                 // 0x43c7d7..0x43c7da: mov eax, [ebp-4]; mov eax, dword [eax+0x108]
-}

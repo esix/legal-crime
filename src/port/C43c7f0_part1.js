@@ -20,7 +20,7 @@ import { sub_405d95, sub_406010, sub_414e20, sub_414eb0, sub_43dd90, sub_43ddb0 
 import { sub_4072c0, sub_407800, sub_407820, sub_408e80, sub_414b40 } from "./CApp_part1.js";
 import { sub_43dd70 } from "./CApp_part6.js";
 import { sub_43c505, sub_43c520, sub_43c563 } from "./CMsgLog.js";
-import { sub_4060a1, sub_406114, sub_4068a6, sub_406960, sub_4072e0, sub_407d50, sub_407d73, sub_414e00, sub_442b70, sub_442ec6 } from "./classes.ts";
+import { sub_4060a1, sub_407d50, sub_442b70, sub_442ec6 } from "./classes.ts";
 import { sub_46a378, sub_46af0c } from "./crt.js";
 import { sub_407830, sub_407ce7 } from "./free_402000.js";
 import { sub_408a92, sub_408b87, sub_408be2 } from "./free_407e51.js";
@@ -45,15 +45,15 @@ export function sub_43c7f0(arg1, s0) {
   // 0x43c82a..0x43c842: push 0xa; push 0x3; push 0x2bc; push 0x23f; push 0x5b; push 0x65;
   //                     lea ecx, [ebx+0x20]; mov [ebp-0x4], ecx; call sub_4068a6 (ret 0x18)
   const var_4 = ebx.field_0x20;                       // [ebp-0x4] = this+0x20 (embedded CTextWidget)
-  sub_4068a6(var_4, 0x65, 0x5b, 0x23f, 0x2bc, 3, 0xa);
+  var_4.initLayout(0x65, 0x5b, 0x23f, 0x2bc, 3, 0xa);
   // 0x43c847..0x43c854: ecx = [0x477994]; call sub_408e80; test eax, eax; je 0x43c871
   if (sub_408e80(G.data_477994) !== 0) {
-    sub_4072e0(var_4, 1);                             // 0x43c856..0x43c85b: push 0x1; ecx = [ebp-0x4]; call sub_4072e0
+    var_4.setFocused(1);                             // 0x43c856..0x43c85b: push 0x1; ecx = [ebp-0x4]; call sub_4072e0
     // 0x43c860..0x43c86a: eax = [ebp-0x4]; push eax; ecx = [0x477994]; call sub_4072c0 (APP+0xd874 = this+0x20)
     sub_4072c0(G.data_477994, var_4);
     // 0x43c86f: jmp 0x43c87b
   } else {
-    sub_4072e0(ebx.field_0x20, 0);                    // 0x43c871..0x43c876: push 0x0; lea ecx, [ebx+0x20]; call sub_4072e0
+    ebx.field_0x20.setFocused(0);                    // 0x43c871..0x43c876: push 0x0; lea ecx, [ebx+0x20]; call sub_4072e0
   }
   ebx.field_0x78 = 0;                                 // 0x43c87b: mov dword [ebx+0x78], 0x0
   ebx.field_0x7c = s0 | 0;                            // 0x43c882..0x43c885: mov eax, [ebp+0x8]; mov [ebx+0x7c], eax
@@ -93,7 +93,7 @@ export function sub_43c891(arg1) {
   }
   sub_408be2(1, 1);                                   // 0x43c90e..0x43c912: push 0x1; push 0x1; call sub_408be2 (popped @0x43c927)
   sub_43c520(ebx.field_0x68);                         // 0x43c917..0x43c91a: lea ecx, [ebx+0x68]; call sub_43c520 (CMsgLog clear)
-  const eax_1 = sub_406114(ebx.field_0x20);           // 0x43c91f..0x43c922: lea ecx, [ebx+0x20]; call sub_406114 (CTextWidget dtor)
+  const eax_1 = ebx.field_0x20.destructTextBox();           // 0x43c91f..0x43c922: lea ecx, [ebx+0x20]; call sub_406114 (CTextWidget dtor)
   // 0x43c927: add esp, 0x8 (pops the sub_408be2 arguments)
   return eax_1;                                       // 0x43c92a..0x43c92d: eax = sub_406114 result
 }
@@ -154,7 +154,7 @@ export function sub_43ca14(arg1, s0) {
   if (s0 === 0) {                                     // 0x43ca2a..0x43ca2e: cmp dword [ebp+0x8], 0x0; jne 0x43ca9f
     const var_4 = edi.field_0x20;                     // 0x43ca30..0x43ca33: lea ecx, [edi+0x20]; mov [ebp-0x4], ecx
     // 0x43ca36..0x43ca3e: call sub_414e00; cmp byte [eax], 0x0; je 0x43ca9f (text buffer read through cbyte, §12b)
-    if (cbyte(sub_414e00(var_4), 0) !== 0) {
+    if (cbyte(var_4.getText(), 0) !== 0) {
       if (esi !== 0) {                                // 0x43ca40..0x43ca42: test esi, esi; je 0x43ca9f
         // 0x43ca44..0x43ca51: push 0x10c; call sub_46a378 (operator new); add esp, 0x4; mov ebx, eax
         let ebx = sub_46a378(0x10c);
@@ -163,7 +163,7 @@ export function sub_43ca14(arg1, s0) {
           ebx = sub_442b70(ebx);                      // 0x43ca57..0x43ca5e: mov ecx, ebx; call sub_442b70 (CPacket ctor); mov ebx, eax
         }
         if (ebx !== 0) {                              // 0x43ca60..0x43ca62: test ebx, ebx; je 0x43ca9f
-          const eax_5 = sub_414e00(var_4);            // 0x43ca64..0x43ca6c: ecx = [ebp-0x4]; call sub_414e00; push eax (s1)
+          const eax_5 = var_4.getText();            // 0x43ca64..0x43ca6c: ecx = [ebp-0x4]; call sub_414e00; push eax (s1)
           // 0x43ca6d..0x43ca7f: ecx = [0x477994]; call sub_414b40; mov ecx, eax; call sub_414e20; push eax (s0)
           const eax_7 = sub_414e20(sub_414b40(G.data_477994));
           sub_442ec6(ebx, eax_7, eax_5);              // 0x43ca80..0x43ca82: mov ecx, ebx; call sub_442ec6 (ret 8)
@@ -178,7 +178,7 @@ export function sub_43ca14(arg1, s0) {
     }
   }
   // 0x43ca9f..0x43caa7: push 0x48d504 (empty string, _globals.md l.1423); lea ecx, [edi+0x20]; call sub_406960
-  return sub_406960(edi.field_0x20, 0x48d504);
+  return edi.field_0x20.setText(0x48d504);
 }
 
 // Port of sub_43cab5 — PseudoC-result/sub_43cab5.c; ghidra fcn.0043cab5.c; disasm 0x43cab5
@@ -204,9 +204,9 @@ export function sub_43cab5(arg1) {
     // The 4 bytes 0x404..0x407 of the 0x408-byte block have no SDK field and are never accessed here.
     const edi = zeroInit(sub_46a378(0x408), 'W32_LOGPALETTE');
     if (edi === 0) {                                  // 0x43cb19..0x43cb1b: test edi, edi; jne 0x43cb3e
-      sub_407d73(var_14);                             // 0x43cb1d..0x43cb20: lea ecx, [ebp-0x14]; call sub_407d73 (CDib dtor)
-      sub_407d73(var_1c);                             // 0x43cb25..0x43cb28: lea ecx, [ebp-0x1c]; call sub_407d73 (CDib dtor)
-      sub_407d73(var_24);                             // 0x43cb2d..0x43cb30: lea ecx, [ebp-0x24]; call sub_407d73 (CDib dtor)
+      var_14.destructDib();                             // 0x43cb1d..0x43cb20: lea ecx, [ebp-0x14]; call sub_407d73 (CDib dtor)
+      var_1c.destructDib();                             // 0x43cb25..0x43cb28: lea ecx, [ebp-0x1c]; call sub_407d73 (CDib dtor)
+      var_24.destructDib();                             // 0x43cb2d..0x43cb30: lea ecx, [ebp-0x24]; call sub_407d73 (CDib dtor)
       return 0;                                       // 0x43cb35: xor eax, eax
     }
     edi.field_0x0 = 0x300;                            // 0x43cb3e: mov word [edi], 0x300 (palVersion)
@@ -252,9 +252,9 @@ export function sub_43cab5(arg1) {
         ebx.field_0x8 = sub_407830(esi, 0x48d55e, 0, 0);
       }
       if (ebx.field_0x8 !== 0) {                      // 0x43cc53..0x43cc57: cmp dword [ebx+0x8], 0x0; je 0x43cc7b
-        sub_407d73(var_14);                           // 0x43cc59..0x43cc5c: lea ecx, [ebp-0x14]; call sub_407d73 (CDib dtor)
-        sub_407d73(var_1c);                           // 0x43cc61..0x43cc64: lea ecx, [ebp-0x1c]; call sub_407d73 (CDib dtor)
-        sub_407d73(var_24);                           // 0x43cc69..0x43cc6c: lea ecx, [ebp-0x24]; call sub_407d73 (CDib dtor)
+        var_14.destructDib();                           // 0x43cc59..0x43cc5c: lea ecx, [ebp-0x14]; call sub_407d73 (CDib dtor)
+        var_1c.destructDib();                           // 0x43cc61..0x43cc64: lea ecx, [ebp-0x1c]; call sub_407d73 (CDib dtor)
+        var_24.destructDib();                           // 0x43cc69..0x43cc6c: lea ecx, [ebp-0x24]; call sub_407d73 (CDib dtor)
         // 0x43cc71: mov eax, [ebp-0xc]. The dword [ebp-0xc] is never written by this function (the CDib locals
         // occupy [ebp-0x24..ebp-0xd], [ebp-0x8] = primary surface, [ebp-0x4] = HPALETTE).
         // The original returns a stale stack dword here. At the only call site that reads the result
@@ -272,9 +272,9 @@ export function sub_43cab5(arg1) {
   }
   // 0x43cc7b..0x43cc82: push 0; push 0x48d570 ("Couldn't load bitmap"); call sub_437280
   sub_437280(0x48d570, 0);
-  sub_407d73(var_14);                                 // 0x43cc87..0x43cc8a: lea ecx, [ebp-0x14]; call sub_407d73 (CDib dtor)
-  sub_407d73(var_1c);                                 // 0x43cc8f..0x43cc92: lea ecx, [ebp-0x1c]; call sub_407d73 (CDib dtor)
-  sub_407d73(var_24);                                 // 0x43cc97..0x43cc9a: lea ecx, [ebp-0x24]; call sub_407d73 (CDib dtor)
+  var_14.destructDib();                                 // 0x43cc87..0x43cc8a: lea ecx, [ebp-0x14]; call sub_407d73 (CDib dtor)
+  var_1c.destructDib();                                 // 0x43cc8f..0x43cc92: lea ecx, [ebp-0x1c]; call sub_407d73 (CDib dtor)
+  var_24.destructDib();                                 // 0x43cc97..0x43cc9a: lea ecx, [ebp-0x24]; call sub_407d73 (CDib dtor)
   // 0x43cc9f: add esp, 0x8 (pops the sub_437280 arguments)
   return 0;                                           // 0x43cca2: xor eax, eax
 }

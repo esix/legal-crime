@@ -24,7 +24,7 @@ import { lo16s, localRef, rd16s, rd32, ult, unported } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_9 } from "../runtime/win32.js";
 import { sub_4072c0, sub_407800 } from "./CApp_part1.js";
 import { sub_414d80, sub_41f3c2, sub_41f3e0, sub_41f670 } from "./CList.js";
-import { sub_4060a1, sub_406114, sub_4068a6, sub_406960, sub_406996, sub_406a34, sub_406d24, sub_406db0, sub_406e32, sub_406ed0, sub_406f74, sub_4072e0, sub_418f40, sub_418f60, sub_418f80, sub_418fa0, sub_418fc0, sub_418fe0, sub_419000, sub_43f5f0, sub_443150, sub_45a000, sub_45ab40 } from "./classes.ts";
+import { sub_4060a1, sub_406996, sub_418fc0, sub_43f5f0, sub_443150, sub_45a000, sub_45ab40 } from "./classes.ts";
 import { sub_4691c0, sub_469274, sub_469380, sub_46956c, sub_46a378, sub_46a404, sub_46af0c, sub_46b37c, sub_46b7c4 } from "./crt.js";
 import { sub_408b87 } from "./free_407e51.js";
 import { sub_45e0d0, sub_45eab1, sub_45f400, sub_45f416 } from "./free_45dff0.js";
@@ -487,7 +487,7 @@ export function sub_45d060(arg1) {
 export function sub_45d080(arg1, s0) {
   const ebx = arg1;                                  // 0x45d084: mov ebx, ecx
   if (ebx !== 0) {                                   // 0x45d086..0x45d088: test ebx, ebx; je 0x45d0a0
-    sub_406114(ebx);                                 // 0x45d08a..0x45d08c: ecx = ebx; call sub_406114
+    ebx.destructTextBox();                                 // 0x45d08a..0x45d08c: ecx = ebx; call sub_406114
     if ((s0 & 0x1) !== 0) {                          // 0x45d091..0x45d095: test byte [ebp+8], 0x1; je 0x45d0a0
       sub_46af0c(ebx);                               // 0x45d097..0x45d09d: push ebx; call sub_46af0c (operator delete); add esp, 4
     }
@@ -530,30 +530,30 @@ export function sub_45dd50(arg1, s0) {
   ebx.field_0x8 = 0;                                 // 0x45ddd4: mov [ebx+0x8], eax
   ebx.field_0xc = -1;                                // 0x45ddd7: mov dword [ebx+0xc], 0xffffffff
   const var_8 = ebx.field_0x10;                      // 0x45dddf..0x45dde2: lea ecx, [ebx+0x10]; mov [ebp-0x8], ecx
-  sub_418f40(var_8, 0);                              // 0x45ddde..0x45dde5: push eax(0); call sub_418f40
-  sub_418f60(var_8, 0);                              // 0x45ddea..0x45ddef: push 0; call sub_418f60
-  sub_418f80(var_8, 6);                              // 0x45ddf4..0x45ddf9: push 6; call sub_418f80
-  sub_418fa0(var_8, 1);                              // 0x45ddfe..0x45de03: push 1; call sub_418fa0
+  var_8.setMaxValue(0);                              // 0x45ddde..0x45dde5: push eax(0); call sub_418f40
+  var_8.setValue(0);                              // 0x45ddea..0x45ddef: push 0; call sub_418f60
+  var_8.setStep(6);                              // 0x45ddf4..0x45ddf9: push 6; call sub_418f80
+  var_8.setVertical(1);                              // 0x45ddfe..0x45de03: push 1; call sub_418fa0
   // 0x45de08..0x45de1e: push 1; push 0x1c3; push 0x304; push 0x51; push 0x2f0; call sub_406d24
-  sub_406d24(var_8, 0x2f0, 0x51, 0x304, 0x1c3, 1);
+  var_8.setBarRect(0x2f0, 0x51, 0x304, 0x1c3, 1);
   // 0x45de23..0x45de2e: push 0x6c; push 0x3c; push 0x54; push 0x28; call sub_406db0
-  sub_406db0(var_8, 0x28, 0x54, 0x3c, 0x6c);
+  var_8.setThumbSrcRect(0x28, 0x54, 0x3c, 0x6c);
   // 0x45de33..0x45de40: push 0x14; push 0x6c; push 0x14; push 0x54; push 0; call sub_406e32
-  sub_406e32(var_8, 0, 0x54, 0x14, 0x6c, 0x14);
+  var_8.setDecButtonSrcRects(0, 0x54, 0x14, 0x6c, 0x14);
   // 0x45de45..0x45de52: push 0x14; push 0x68; push 0x50; push 0x54; push 0x3c; call sub_406ed0
-  sub_406ed0(var_8, 0x3c, 0x54, 0x50, 0x68, 0x14);
+  var_8.setIncButtonSrcRects(0x3c, 0x54, 0x50, 0x68, 0x14);
   // Read-only image dwords (_globals.json mutable: false): 0x48e3e8 = 0x91, 0x48e3ec = 0x1d9, 0x48e3f0 = 0x302,
   // 0x48e3f4 = 0x1f2 (a rectangle left, top, right, bottom).
   const h = (ro_i32(0x48e3f4) - ro_i32(0x48e3ec)) | 0;   // 0x45de57..0x45de5c: mov eax, [0x48e3f4]; sub eax, [0x48e3ec]
   const w = (ro_i32(0x48e3f0) - ro_i32(0x48e3e8)) | 0;   // 0x45de65..0x45de6a: mov eax, [0x48e3f0]; sub eax, [0x48e3e8]
   const var_4 = ebx.field_0xb0;                      // 0x45de7f..0x45de85: lea ecx, [ebx+0xb0]; mov [ebp-0x4], ecx
   // 0x45de62..0x45de88: push h; push 2; push w; push [0x48e3ec]; push [0x48e3e8]; push 0x4f; call sub_4068a6
-  sub_4068a6(var_4, 0x4f, ro_i32(0x48e3e8), ro_i32(0x48e3ec), w, 2, h);
+  var_4.initLayout(0x4f, ro_i32(0x48e3e8), ro_i32(0x48e3ec), w, 2, h);
   sub_418fc0(var_4, 0);                              // 0x45de8d..0x45de92: push 0; ecx = [ebp-4]; call sub_418fc0
-  sub_406960(var_4, 0x48e408);                       // 0x45de97..0x45de9f: push 0x48e408 (image string, empty); call sub_406960
-  sub_4072e0(var_4, 1);                              // 0x45dea4..0x45dea9: push 1; call sub_4072e0
-  sub_418fe0(var_4, var_4);                          // 0x45deae..0x45deb4: push eax; ecx = eax (= [ebp-4]); call sub_418fe0
-  sub_419000(var_4, var_4);                          // 0x45deb9..0x45debf: push eax; ecx = eax; call sub_419000
+  var_4.setText(0x48e408);                       // 0x45de97..0x45de9f: push 0x48e408 (image string, empty); call sub_406960
+  var_4.setFocused(1);                              // 0x45dea4..0x45dea9: push 1; call sub_4072e0
+  var_4.setNextWidget(var_4);                          // 0x45deae..0x45deb4: push eax; ecx = eax (= [ebp-4]); call sub_418fe0
+  var_4.setPrevWidget(var_4);                          // 0x45deb9..0x45debf: push eax; ecx = eax; call sub_419000
   sub_4072c0(G.data_477994, var_4);                  // 0x45dec4..0x45dece: push [ebp-4]; ecx = [0x477994]; call sub_4072c0
   ebx.field_0xfc = 0;                                // 0x45ded3: mov dword [ebx+0xfc], 0x0
   ebx.field_0xf8 = -1;                               // 0x45dedd: mov word [ebx+0xf8], 0xffff (int16)
@@ -593,8 +593,8 @@ export function sub_45df10(arg1) {
   sub_45f416(ebx.field_0x13c);                       // 0x45df79..0x45df7f: lea ecx, [ebx+0x13c]; call sub_45f416
   sub_45fad0(ebx.field_0x128);                       // 0x45df84..0x45df8a: lea ecx, [ebx+0x128]; call sub_45fad0
   sub_45f746(ebx.field_0x108);                       // 0x45df8f..0x45df95: lea ecx, [ebx+0x108]; call sub_45f746
-  sub_406114(ebx.field_0xb0);                        // 0x45df9a..0x45dfa0: lea ecx, [ebx+0xb0]; call sub_406114 (CTextWidget dtor)
-  const eax = sub_406a34(ebx.field_0x10);            // 0x45dfa5..0x45dfa8: lea ecx, [ebx+0x10]; call sub_406a34 (CTextWidget2 dtor)
+  ebx.field_0xb0.destructTextBox();                        // 0x45df9a..0x45dfa0: lea ecx, [ebx+0xb0]; call sub_406114 (CTextWidget dtor)
+  const eax = ebx.field_0x10.destructSlider();            // 0x45dfa5..0x45dfa8: lea ecx, [ebx+0x10]; call sub_406a34 (CTextWidget2 dtor)
   return eax;                                        // 0x45dfad..0x45dfb0: ret
 }
 
@@ -605,7 +605,7 @@ export function sub_45df10(arg1) {
 export function sub_45dfb1(arg1, s0) {
   const ebx = arg1;                                  // 0x45dfb5: mov ebx, ecx
   sub_407800(G.data_477994);                         // 0x45dfb7..0x45dfbd: ecx = [0x477994]; call sub_407800 (result unused)
-  sub_406f74(ebx.field_0x10, ebx.field_0x4);         // 0x45dfc2..0x45dfc8: push [ebx+0x4]; lea ecx, [ebx+0x10]; call sub_406f74
+  ebx.field_0x10.setSourceSurface(ebx.field_0x4);         // 0x45dfc2..0x45dfc8: push [ebx+0x4]; lea ecx, [ebx+0x10]; call sub_406f74
   const eax = sub_45e0d0(ebx);                       // 0x45dfcd..0x45dfcf: ecx = ebx; call sub_45e0d0
   if (eax === 0) {                                   // 0x45dfd4..0x45dfd6: test eax, eax; jne 0x45dfdf
     return 0;                                        // 0x45dfd8..0x45dfdc: xor eax, eax; ret 0x4

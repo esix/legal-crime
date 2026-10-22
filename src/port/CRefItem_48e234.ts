@@ -3,7 +3,7 @@
 // CBuffer256 record (type 0xb) by sub_43f5f0.
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
-import { CRefItem, setClass, sub_4176c0, sub_417710, sub_43f5f0 } from "./classes.ts";
+import { CRefItem, setClass, sub_4176c0, sub_43f5f0 } from "./classes.ts";
 import { sub_46af0c } from "./crt.js";
 // </imports>
 
@@ -29,7 +29,7 @@ export class CRefItem_48e234 extends CRefItem {
     // Deleting dtor (vtable 0x48e234 slot +0). __thiscall (ecx = this), 1 stack slot (ret 0x4): s0 = flags.
     destroy(flags: any): any {
             setClass(this, CRefItem_48e234);         // 0x45c59a: mov dword [ebx], 0x48e234
-            sub_417710(this);                // 0x45c5a0..0x45c5a2: mov ecx, ebx; call sub_417710
+            this.destructRefItem();                // 0x45c5a0..0x45c5a2: mov ecx, ebx; call sub_417710
             if ((flags & 0x1) !== 0) {         // 0x45c5a7..0x45c5ab: test byte [ebp+0x8], 0x1; je 0x45c5b6
                 sub_46af0c(this);            // 0x45c5ad..0x45c5b3: push ebx; call sub_46af0c (operator delete); add esp, 0x4
             }

@@ -34,87 +34,6 @@ export function sub_460846(arg1: any) {
   return eax;
 }
 
-// Port of sub_460868 — PseudoC-result/sub_460868.c; ghidra fcn.00460868.c; disasm 0x460868
-// Dtor (thiscall; called by sub_41ede4 @0x41edec). _abi.json returns "none". Plain ret (0x46088e).
-export function sub_460868(arg1: any) {
-  const ebx = arg1;               // 0x46086c: mov ebx, ecx
-  setClass(ebx, CCDAudio);         // 0x46086e: mov dword [ebx], 0x48e7c8
-  if (ebx.field_0x14 !== 0) {     // 0x460874: cmp dword [ebx+0x14], 0x0; je 0x46088c
-    // 0x46087a..0x460886: push 0; push 0; push 0x804 (MCI_CLOSE); push [ebx+0x10]; call [0x401d54] mciSendCommandA
-    mciSendCommandA(ebx.field_0x10, 0x804, 0, 0);
-  }
-  return;                         // eax not set: original returns caller's stale eax
-}
-
-// Port of sub_460890 — PseudoC-result/sub_460890.c; ghidra fcn.00460890.c; disasm 0x460890
-// Open (thiscall; called @0x419fb4 with ecx = 0x4a0e54). Plain ret. Returns 1 on success, 0 on failure.
-// Frame: MCI_OPEN_PARMS [ebp-0x34..-0x20), MCI_SET_PARMS [ebp-0x20..-0x14), MCI_STATUS_PARMS [ebp-0x14..-0x4),
-// [ebp-0x4] = &this->+0x10.
-export function sub_460890(arg1: any) {
-  const ebx = arg1;               // 0x460897: mov ebx, ecx
-  // MCI_OPEN_PARMS.dwCallback (+0x0), lpstrElementName (+0xc), lpstrAlias (+0x10) are never written (stack garbage
-  // in the original) and never read: the only flags pushed are 0x2000 (MCI_OPEN_TYPE, push @0x4608a4), without
-  // MCI_NOTIFY (0x1), MCI_OPEN_ELEMENT (0x200) or MCI_OPEN_ALIAS (0x400) that would make MCI read them. Kept as 0.
-  const var_34 = new Uint8Array(0x14); // MCI_OPEN_PARMS at [ebp-0x34] (stack local, no W32 layout; raw bytes)
-  wr32(var_34, 0x8, 0x48e774);    // 0x460899: mov [ebp-0x2c], 0x48e774 (lpstrDeviceType = "cdaudio")
-  // 0x4608a0..0x4608b0: lea eax,[ebp-0x34]; push eax; push 0x2000; push 0x803 (MCI_OPEN); push 0; call [0x401d54]
-  let eax: any = mciSendCommandA(0, 0x803, 0x2000, var_34);
-  if (eax !== 0) {                // 0x4608b6: test eax, eax; je 0x4608c1
-    return 0;                     // 0x4608ba: xor eax, eax
-  }
-  eax = rd32(var_34, 0x4);        // 0x4608c1: mov eax, [ebp-0x30] (MCI_OPEN_PARMS.wDeviceID)
-  // 0x4608c4..0x4608c7: lea ecx,[ebx+0x10]; mov [ecx], eax (pointer to this->+0x10, kept in [ebp-0x4] @0x4608e0)
-  ebx.field_0x10 = eax >>> 0;
-  // MCI_SET_PARMS.dwCallback (+0x0) and dwAudio (+0x8) are never written (stack garbage) and never read: flags 0x400
-  // (MCI_SET_TIME_FORMAT, push @0x4608d4) only, no MCI_NOTIFY (0x1) or MCI_SET_AUDIO (0x800). Kept as 0.
-  const var_20 = new Uint8Array(0xc); // MCI_SET_PARMS at [ebp-0x20] (stack local, no W32 layout; raw bytes)
-  wr32(var_20, 0x4, 0xa);         // 0x4608c9: mov [ebp-0x1c], 0xa (dwTimeFormat = MCI_FORMAT_TMSF)
-  // 0x4608d0..0x4608e3: lea eax,[ebp-0x20]; push eax; push 0x400; push 0x80d (MCI_SET); push [ecx]; call [0x401d54]
-  eax = mciSendCommandA(ebx.field_0x10, 0x80d, 0x400, var_20);
-  if (eax === 0) {                // 0x4608e9: test eax, eax; jne 0x460934
-    // MCI_STATUS_PARMS.dwCallback (+0x0) and dwTrack (+0xc) are never written (stack garbage) and never read: flags
-    // 0x100 (MCI_STATUS_ITEM, push @0x4608f8) only, no MCI_NOTIFY (0x1) or MCI_TRACK (0x10). Kept as 0.
-    const var_14 = new Uint8Array(0x10); // MCI_STATUS_PARMS at [ebp-0x14] (stack local, no W32 layout; raw bytes)
-    wr32(var_14, 0x8, 0x3);       // 0x4608ed: mov [ebp-0xc], 0x3 (dwItem = MCI_STATUS_NUMBER_OF_TRACKS)
-    // 0x4608f4..0x460907: lea eax,[ebp-0x14]; push eax; push 0x100; push 0x814 (MCI_STATUS);
-    //                     mov eax,[ebp-0x4]; push [eax]; call [0x401d54]
-    eax = mciSendCommandA(ebx.field_0x10, 0x814, 0x100, var_14);
-    if (eax === 0) {              // 0x46090d: test eax, eax; jne 0x460934
-      eax = rd32(var_14, 0x4);    // 0x460911: mov eax, [ebp-0x10] (MCI_STATUS_PARMS.dwReturn)
-      ebx.field_0x1c = eax | 0;   // 0x460914: mov [ebx+0x1c], eax (raw track count)
-      const ecx = 0x14;           // 0x460917: mov ecx, 0x14
-      if (eax >= ecx) {           // 0x46091c: cmp eax, ecx; jge 0x460922 (signed)
-        eax = ecx;                // 0x460922: mov eax, ecx
-      }
-      ebx.field_0x1c = eax | 0;   // 0x460924: mov [ebx+0x1c], eax (clamped to 20)
-      eax = 1;                    // 0x460927: mov eax, 0x1
-      ebx.field_0x14 = eax;       // 0x46092c: mov [ebx+0x14], eax
-      return eax;
-    }
-  }
-  // 0x460934..0x460940: push 0; push 0; push 0x804 (MCI_CLOSE); push [ebx+0x10]; call [0x401d54]
-  mciSendCommandA(ebx.field_0x10, 0x804, 0, 0);
-  return 0;                       // 0x460946: xor eax, eax
-}
-
-// Port of sub_460950 — PseudoC-result/sub_460950.c; ghidra fcn.00460950.c; disasm 0x460950
-// Pick the next track (thiscall; called @0x460a32 from sub_460a10). Plain ret; returns 0.
-export function sub_460950(arg1: any) {
-  const esi = arg1;               // 0x460954: mov esi, ecx
-  const eax = esi.field_0x4;      // 0x460956: mov eax, [esi+0x4]
-  if (eax === 0) {                // 0x460959: test eax, eax; je 0x46095f
-    esi.field_0x18 = 2;           // 0x46095f: mov dword [esi+0x18], 0x2
-  } else if (esi.field_0x1c < 2) { // 0x460968: cmp dword [esi+0x1c], 0x2; jge 0x460977 (signed)
-    esi.field_0x18 = 1;           // 0x46096e: mov dword [esi+0x18], 0x1
-  } else {
-    const r = sub_46a388();       // 0x460977: call sub_46a388 (CRT clock)
-    const ecx = (esi.field_0x1c - 1) | 0; // 0x46097c..0x46097f: mov ecx, [esi+0x1c]; dec ecx
-    const edx = irem32(r, ecx, 0x460981);    // 0x460980..0x460981: cdq; idiv ecx (signed remainder)
-    esi.field_0x18 = (edx + 1) | 0; // 0x460983..0x460984: inc edx; mov [esi+0x18], edx
-  }
-  return 0;                       // 0x460987: xor eax, eax
-}
-
 // vtable 0x48e7c8
 export class CCDAudio {
     [key: string]: any;   // fields are not declared yet
@@ -172,60 +91,142 @@ export class CCDAudio {
       return;                         // eax not set: original returns caller's stale eax
     }
 
+    // Port of sub_460868 — PseudoC-result/sub_460868.c; ghidra fcn.00460868.c; disasm 0x460868
+    // Dtor (thiscall; called by sub_41ede4 @0x41edec). _abi.json returns "none". Plain ret (0x46088e).
+    /** Destructor: closes the MCI CD device if it was opened. */
+    destroy(): any {
+      setClass(this, CCDAudio);         // 0x46086e: mov dword [ebx], 0x48e7c8
+      if (this.field_0x14 !== 0) {     // 0x460874: cmp dword [ebx+0x14], 0x0; je 0x46088c
+        // 0x46087a..0x460886: push 0; push 0; push 0x804 (MCI_CLOSE); push [ebx+0x10]; call [0x401d54] mciSendCommandA
+        mciSendCommandA(this.field_0x10, 0x804, 0, 0);
+      }
+      return;                         // eax not set: original returns caller's stale eax
+    }
+
+    // Port of sub_460890 — PseudoC-result/sub_460890.c; ghidra fcn.00460890.c; disasm 0x460890
+    // Open (thiscall; called @0x419fb4 with ecx = 0x4a0e54). Plain ret. Returns 1 on success, 0 on failure.
+    // Frame: MCI_OPEN_PARMS [ebp-0x34..-0x20), MCI_SET_PARMS [ebp-0x20..-0x14), MCI_STATUS_PARMS [ebp-0x14..-0x4),
+    // [ebp-0x4] = &this->+0x10.
+    /** Opens the MCI cdaudio device, sets TMSF format, reads track count; returns 1 on success. */
+    openDevice(): any {
+      // MCI_OPEN_PARMS.dwCallback (+0x0), lpstrElementName (+0xc), lpstrAlias (+0x10) are never written (stack garbage
+      // in the original) and never read: the only flags pushed are 0x2000 (MCI_OPEN_TYPE, push @0x4608a4), without
+      // MCI_NOTIFY (0x1), MCI_OPEN_ELEMENT (0x200) or MCI_OPEN_ALIAS (0x400) that would make MCI read them. Kept as 0.
+      const var_34 = new Uint8Array(0x14); // MCI_OPEN_PARMS at [ebp-0x34] (stack local, no W32 layout; raw bytes)
+      wr32(var_34, 0x8, 0x48e774);    // 0x460899: mov [ebp-0x2c], 0x48e774 (lpstrDeviceType = "cdaudio")
+      // 0x4608a0..0x4608b0: lea eax,[ebp-0x34]; push eax; push 0x2000; push 0x803 (MCI_OPEN); push 0; call [0x401d54]
+      let eax: any = mciSendCommandA(0, 0x803, 0x2000, var_34);
+      if (eax !== 0) {                // 0x4608b6: test eax, eax; je 0x4608c1
+        return 0;                     // 0x4608ba: xor eax, eax
+      }
+      eax = rd32(var_34, 0x4);        // 0x4608c1: mov eax, [ebp-0x30] (MCI_OPEN_PARMS.wDeviceID)
+      // 0x4608c4..0x4608c7: lea ecx,[ebx+0x10]; mov [ecx], eax (pointer to this->+0x10, kept in [ebp-0x4] @0x4608e0)
+      this.field_0x10 = eax >>> 0;
+      // MCI_SET_PARMS.dwCallback (+0x0) and dwAudio (+0x8) are never written (stack garbage) and never read: flags 0x400
+      // (MCI_SET_TIME_FORMAT, push @0x4608d4) only, no MCI_NOTIFY (0x1) or MCI_SET_AUDIO (0x800). Kept as 0.
+      const var_20 = new Uint8Array(0xc); // MCI_SET_PARMS at [ebp-0x20] (stack local, no W32 layout; raw bytes)
+      wr32(var_20, 0x4, 0xa);         // 0x4608c9: mov [ebp-0x1c], 0xa (dwTimeFormat = MCI_FORMAT_TMSF)
+      // 0x4608d0..0x4608e3: lea eax,[ebp-0x20]; push eax; push 0x400; push 0x80d (MCI_SET); push [ecx]; call [0x401d54]
+      eax = mciSendCommandA(this.field_0x10, 0x80d, 0x400, var_20);
+      if (eax === 0) {                // 0x4608e9: test eax, eax; jne 0x460934
+        // MCI_STATUS_PARMS.dwCallback (+0x0) and dwTrack (+0xc) are never written (stack garbage) and never read: flags
+        // 0x100 (MCI_STATUS_ITEM, push @0x4608f8) only, no MCI_NOTIFY (0x1) or MCI_TRACK (0x10). Kept as 0.
+        const var_14 = new Uint8Array(0x10); // MCI_STATUS_PARMS at [ebp-0x14] (stack local, no W32 layout; raw bytes)
+        wr32(var_14, 0x8, 0x3);       // 0x4608ed: mov [ebp-0xc], 0x3 (dwItem = MCI_STATUS_NUMBER_OF_TRACKS)
+        // 0x4608f4..0x460907: lea eax,[ebp-0x14]; push eax; push 0x100; push 0x814 (MCI_STATUS);
+        //                     mov eax,[ebp-0x4]; push [eax]; call [0x401d54]
+        eax = mciSendCommandA(this.field_0x10, 0x814, 0x100, var_14);
+        if (eax === 0) {              // 0x46090d: test eax, eax; jne 0x460934
+          eax = rd32(var_14, 0x4);    // 0x460911: mov eax, [ebp-0x10] (MCI_STATUS_PARMS.dwReturn)
+          this.field_0x1c = eax | 0;   // 0x460914: mov [ebx+0x1c], eax (raw track count)
+          const ecx = 0x14;           // 0x460917: mov ecx, 0x14
+          if (eax >= ecx) {           // 0x46091c: cmp eax, ecx; jge 0x460922 (signed)
+            eax = ecx;                // 0x460922: mov eax, ecx
+          }
+          this.field_0x1c = eax | 0;   // 0x460924: mov [ebx+0x1c], eax (clamped to 20)
+          eax = 1;                    // 0x460927: mov eax, 0x1
+          this.field_0x14 = eax;       // 0x46092c: mov [ebx+0x14], eax
+          return eax;
+        }
+      }
+      // 0x460934..0x460940: push 0; push 0; push 0x804 (MCI_CLOSE); push [ebx+0x10]; call [0x401d54]
+      mciSendCommandA(this.field_0x10, 0x804, 0, 0);
+      return 0;                       // 0x460946: xor eax, eax
+    }
+
+    // Port of sub_460950 — PseudoC-result/sub_460950.c; ghidra fcn.00460950.c; disasm 0x460950
+    // Pick the next track (thiscall; called @0x460a32 from sub_460a10). Plain ret; returns 0.
+    /** Chooses the track: 2 in mode 0, else 1 or a random track in 1..trackCount-1. */
+    pickNextTrack(): any {
+      const eax = this.field_0x4;      // 0x460956: mov eax, [esi+0x4]
+      if (eax === 0) {                // 0x460959: test eax, eax; je 0x46095f
+        this.field_0x18 = 2;           // 0x46095f: mov dword [esi+0x18], 0x2
+      } else if (this.field_0x1c < 2) { // 0x460968: cmp dword [esi+0x1c], 0x2; jge 0x460977 (signed)
+        this.field_0x18 = 1;           // 0x46096e: mov dword [esi+0x18], 0x1
+      } else {
+        const r = sub_46a388();       // 0x460977: call sub_46a388 (CRT clock)
+        const ecx = (this.field_0x1c - 1) | 0; // 0x46097c..0x46097f: mov ecx, [esi+0x1c]; dec ecx
+        const edx = irem32(r, ecx, 0x460981);    // 0x460980..0x460981: cdq; idiv ecx (signed remainder)
+        this.field_0x18 = (edx + 1) | 0; // 0x460983..0x460984: inc edx; mov [esi+0x18], edx
+      }
+      return 0;                       // 0x460987: xor eax, eax
+    }
+
+    // Port of sub_460a10 — PseudoC-result/sub_460a10.c; ghidra fcn.00460a10.c; disasm 0x460a10
+    // thiscall (this, mode, restart), ret 8 (0x460a41). eax at exit: mode (restart == 0), 0 (level <= 0),
+    // or the result of vtable[0] (Play).
+    /** Stores the music mode; if restart, stops and plays a newly picked track when music is on. */
+    setMusicMode(mode: any, restart: any): any {
+      let eax: any = mode;                 // 0x460a16: mov eax, [ebp+0x8]
+      this.field_0x4 = eax | 0;        // 0x460a19: mov [ebx+0x4], eax
+      if (restart !== 0) {               // 0x460a1c: cmp dword [ebp+0xc], 0x0; je 0x460a3f
+        this.stop();         // 0x460a22..0x460a26: mov ecx, ebx; mov eax,[ebx]; call [eax+0x4] (Stop)
+        eax = 0;                      // 0x460a29: xor eax, eax
+        if (this.field_0x8 > eax) {    // 0x460a2b: cmp [ebx+0x8], eax; jle 0x460a3f (signed)
+          this.pickNextTrack();            // 0x460a30..0x460a32: mov ecx, ebx; call sub_460950
+          // 0x460a37..0x460a3d: push 0; mov ecx, ebx; mov eax,[ebx]; call [eax] (Play)
+          eax = this.play(0);
+        }
+      }
+      return eax;
+    }
+
+    // Port of sub_460a44 — PseudoC-result/sub_460a44.c; ghidra fcn.00460a44.c; disasm 0x460a44
+    // Set CD music level (thiscall (this, level), ret 4 at 0x460a8e). Level 0 stops, 0 -> nonzero plays,
+    // nonzero -> other nonzero goes through the 15-way jump table 0x48e77c whose targets are all 0x460a8a (exit).
+    /** Sets the CD music level: 0 stops playback, off-to-on starts playing the current track. */
+    setMusicLevel(level: any): any {
+      const edi = level | 0;           // 0x460a4c: mov edi, [ebp+0x8] (full dword)
+      if (edi === 0) {                // 0x460a4f: test edi, edi; jne 0x460a5f
+        this.field_0x8 = edi | 0;      // 0x460a53: mov [esi+0x8], edi
+        // 0x460a56..0x460a5a: mov ecx, esi; mov edx,[esi]; call [edx+0x4] (Stop); eax = its result
+        return this.stop();  // 0x460a5d: jmp 0x460a8a
+      }
+      if (this.field_0x8 === 0) {      // 0x460a5f: cmp dword [esi+0x8], 0x0; jne 0x460a72
+        this.field_0x8 = edi | 0;      // 0x460a65: mov [esi+0x8], edi
+        // 0x460a68..0x460a6e: push 0; mov ecx, esi; mov edx,[esi]; call [edx] (Play); eax = its result
+        return this.play(0); // 0x460a70: jmp 0x460a8a
+      }
+      const ecx = this.field_0x8;      // 0x460a72: mov ecx, [esi+0x8]
+      if (ecx === edi) {              // 0x460a75: cmp ecx, edi; je 0x460a8a
+        return;                       // eax not set: original returns caller's stale eax
+      }
+      const ebx = edi;                // 0x460a79: mov ebx, edi
+      this.field_0x8 = ebx | 0;        // 0x460a7b: mov [esi+0x8], ebx
+      if ((ebx >>> 0) > 0xe) {        // 0x460a7e: cmp ebx, 0xe; ja 0x460a8a (unsigned)
+        return;                       // eax not set: original returns caller's stale eax
+      }
+      // 0x460a83: jmp dword [4*ebx + 0x48e77c] — jump table read from the image
+      switch (ro_u32(0x48e77c + ebx * 4)) {
+        case 0x460a8a:                // every one of the 15 entries at 0x48e77c..0x48e7b4 is 0x460a8a (exit)
+          return;                     // eax not set: original returns caller's stale eax
+        default:
+          throw new Error('sub_460a44: unexpected jump target in table 0x48e77c');
+      }
+    }
+
     vt0(...args: any[]): any { return (this as any).play(...args); }   // call sites not yet resolved
 
     vt4(...args: any[]): any { return (this as any).stop(...args); }   // call sites not yet resolved
 }
 
-// Port of sub_460a10 — PseudoC-result/sub_460a10.c; ghidra fcn.00460a10.c; disasm 0x460a10
-// thiscall (this, mode, restart), ret 8 (0x460a41). eax at exit: mode (restart == 0), 0 (level <= 0),
-// or the result of vtable[0] (Play).
-export function sub_460a10(arg1: any, arg2: any, arg3: any) {
-  const ebx = arg1;               // 0x460a14: mov ebx, ecx
-  let eax: any = arg2;                 // 0x460a16: mov eax, [ebp+0x8]
-  ebx.field_0x4 = eax | 0;        // 0x460a19: mov [ebx+0x4], eax
-  if (arg3 !== 0) {               // 0x460a1c: cmp dword [ebp+0xc], 0x0; je 0x460a3f
-    ebx.stop();         // 0x460a22..0x460a26: mov ecx, ebx; mov eax,[ebx]; call [eax+0x4] (Stop)
-    eax = 0;                      // 0x460a29: xor eax, eax
-    if (ebx.field_0x8 > eax) {    // 0x460a2b: cmp [ebx+0x8], eax; jle 0x460a3f (signed)
-      sub_460950(ebx);            // 0x460a30..0x460a32: mov ecx, ebx; call sub_460950
-      // 0x460a37..0x460a3d: push 0; mov ecx, ebx; mov eax,[ebx]; call [eax] (Play)
-      eax = ebx.play(0);
-    }
-  }
-  return eax;
-}
-
-// Port of sub_460a44 — PseudoC-result/sub_460a44.c; ghidra fcn.00460a44.c; disasm 0x460a44
-// Set CD music level (thiscall (this, level), ret 4 at 0x460a8e). Level 0 stops, 0 -> nonzero plays,
-// nonzero -> other nonzero goes through the 15-way jump table 0x48e77c whose targets are all 0x460a8a (exit).
-export function sub_460a44(arg1: any, arg2: any) {
-  const esi = arg1;               // 0x460a4a: mov esi, ecx
-  const edi = arg2 | 0;           // 0x460a4c: mov edi, [ebp+0x8] (full dword)
-  if (edi === 0) {                // 0x460a4f: test edi, edi; jne 0x460a5f
-    esi.field_0x8 = edi | 0;      // 0x460a53: mov [esi+0x8], edi
-    // 0x460a56..0x460a5a: mov ecx, esi; mov edx,[esi]; call [edx+0x4] (Stop); eax = its result
-    return esi.stop();  // 0x460a5d: jmp 0x460a8a
-  }
-  if (esi.field_0x8 === 0) {      // 0x460a5f: cmp dword [esi+0x8], 0x0; jne 0x460a72
-    esi.field_0x8 = edi | 0;      // 0x460a65: mov [esi+0x8], edi
-    // 0x460a68..0x460a6e: push 0; mov ecx, esi; mov edx,[esi]; call [edx] (Play); eax = its result
-    return esi.play(0); // 0x460a70: jmp 0x460a8a
-  }
-  const ecx = esi.field_0x8;      // 0x460a72: mov ecx, [esi+0x8]
-  if (ecx === edi) {              // 0x460a75: cmp ecx, edi; je 0x460a8a
-    return;                       // eax not set: original returns caller's stale eax
-  }
-  const ebx = edi;                // 0x460a79: mov ebx, edi
-  esi.field_0x8 = ebx | 0;        // 0x460a7b: mov [esi+0x8], ebx
-  if ((ebx >>> 0) > 0xe) {        // 0x460a7e: cmp ebx, 0xe; ja 0x460a8a (unsigned)
-    return;                       // eax not set: original returns caller's stale eax
-  }
-  // 0x460a83: jmp dword [4*ebx + 0x48e77c] — jump table read from the image
-  switch (ro_u32(0x48e77c + ebx * 4)) {
-    case 0x460a8a:                // every one of the 15 entries at 0x48e77c..0x48e7b4 is 0x460a8a (exit)
-      return;                     // eax not set: original returns caller's stale eax
-    default:
-      throw new Error('sub_460a44: unexpected jump target in table 0x48e77c');
-  }
-}

@@ -124,7 +124,6 @@ export const sub_43019f = unported('sub_43019f'); // fragment of sub_42fe20 (jum
 // Ported inline as the `return esi` of sub_42fe20 (free_427c28.js).
 export const sub_4301d0 = unported('sub_4301d0'); // fragment of sub_42fe20 (epilogue), not an entry point
 
-
 // Port of sub_4301d6 — PseudoC-result/sub_4301d6.c; ghidra fcn.004301d6.c (absent); disasm 0x4301d6
 // cdecl, no params, plain ret. Fills the tag pointers (+0x0) of entries 0..2 of the {char* tag; fn} table
 // G.data_485858 (_globals.md 0x485858) with the read-only image pointers at 0x475764 ("BUIL"),
@@ -138,7 +137,6 @@ export function sub_4301d6() {
     G.data_485858[2].field_0x0 = eax;                    // 0x4301f2: mov dword [0x485868], eax (entry 2 +0x0)
     return eax;                                          // 0x4301f8: ret (eax = last loaded pointer)
 }
-
 
 // Port of sub_430be8 — PseudoC-result/sub_430be8.c; ghidra fcn.00430be8.c; disasm 0x430be8
 // cdecl (s0 = VA of a read-only table of {int32 key; float32 value} pairs terminated by key -1,
@@ -169,7 +167,6 @@ export function sub_430be8(s0, s1) {
     return fromDouble(var_4);                            // 0x430c05: fld dword [ebp-0x4]; 0x430c0d: ret (st0)
 }
 
-
 // Port of sub_432dc0 — PseudoC-result/sub_432dc0.c; ghidra fcn.00432dc0.c; disasm 0x432dc0
 // cdecl (s0, s1 = two dwords compared for equality), plain ret. Returns 1 if equal, else 0.
 export function sub_432dc0(s0, s1) {
@@ -179,7 +176,6 @@ export function sub_432dc0(s0, s1) {
     }
     return 0;                                            // 0x432dd0: xor eax, eax
 }
-
 
 // Port of sub_433af0 — PseudoC-result/sub_433af0.c; ghidra fcn.00433af0.c; disasm 0x433af0
 // cdecl (s0 = SOCKET), plain ret. Sets the socket non-blocking: ioctlsocket(s0, FIONBIO = 0x8004667e, &1)

@@ -38,7 +38,6 @@ export function sub_447a00(s0, s1) {
     return edi;                                   // 0x447a1d: mov eax, edi
 }
 
-
 // Port of sub_4481d1 — PseudoC-result/sub_4481d1.c; ghidra fcn.004481d1.c (absent); disasm 0x4481d1
 // __thiscall, ret 8: ecx = this ([ebp-4]), s0 = src char* ([ebp+8]), s1 = int32 ([ebp+0xc]).
 // No direct call site (Q10 ecx param). Offsets +0x4 (i32) and +0x8 (char[256]) match the CInfoWindow layout

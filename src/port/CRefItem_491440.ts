@@ -4,7 +4,7 @@
 // field_0x1c = int16, field_0x20 = GetTickCount at construction. +0x1e..+0x1f are not accessed.
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
-import { CRefItem, setClass, sub_4176c0, sub_417710 } from "./classes.ts";
+import { CRefItem, setClass, sub_4176c0 } from "./classes.ts";
 import { sub_469210, sub_46af0c, sub_46b37c } from "./crt.js";
 import { sub_408b87 } from "./free_407e51.js";
 // </imports>
@@ -35,7 +35,7 @@ export class CRefItem_491440 extends CRefItem {
     // Deleting dtor (vtable 0x491440 slot +0). __thiscall (ecx = this), 1 stack slot (ret 0x4): s0 = flags.
     destroy(flags: any): any {
             setClass(this, CRefItem_491440);         // 0x46437a: mov dword [ebx], 0x491440
-            sub_417710(this);                // 0x464380..0x464382: mov ecx, ebx; call sub_417710
+            this.destructRefItem();                // 0x464380..0x464382: mov ecx, ebx; call sub_417710
             if ((flags & 0x1) !== 0) {         // 0x464387..0x46438b: test byte [ebp+0x8], 0x1; je 0x464396
                 sub_46af0c(this);            // 0x46438d..0x464393: push ebx; call sub_46af0c (operator delete); add esp, 0x4
             }

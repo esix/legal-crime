@@ -4,7 +4,7 @@
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { localRef } from "../runtime/mem.js";
-import { CRefItem, setClass, sub_4176c0, sub_417710, sub_43fe40 } from "./classes.ts";
+import { CRefItem, setClass, sub_4176c0, sub_43fe40 } from "./classes.ts";
 import { sub_46af0c } from "./crt.js";
 // </imports>
 
@@ -30,7 +30,7 @@ export function sub_461060(ecx: any) {
     if (eax !== 0) {                                    // 0x46106f..0x461071: test eax, eax; je 0x46107b
         eax.vt0(0x1);                      // 0x461073..0x461079: push 0x1; mov ecx, eax; mov eax, [eax]; call [eax] (deleting dtor)
     }
-    return sub_417710(ebx);                             // 0x46107b..0x46107d: mov ecx, ebx; call sub_417710; 0x461084: ret
+    return ebx.destructRefItem();                             // 0x46107b..0x46107d: mov ecx, ebx; call sub_417710; 0x461084: ret
 }
 
 // Port of sub_461085 — PseudoC-result/sub_461085.c; ghidra fcn.00461085.c; disasm 0x461085

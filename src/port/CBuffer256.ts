@@ -73,7 +73,7 @@ import { sub_442170 } from "./CAppConfig_part1.js";
 import { sub_414b40 } from "./CApp_part1.js";
 import { sub_467000 } from "./CStringTable.js";
 import { sub_472c26, sub_472c2c, sub_472c6e, sub_472c98 } from "./_stubs.js";
-import { CRefItem, setClass, sub_4176c0, sub_417710 } from "./classes.ts";
+import { CRefItem, setClass, sub_4176c0 } from "./classes.ts";
 import { sub_469170, sub_4691c0, sub_469210, sub_469274, sub_469380, sub_46af0c, sub_46b37c } from "./crt.js";
 // </imports>
 
@@ -115,7 +115,7 @@ export function sub_43e618(ecx: any) {
 export function sub_43e650(ecx: any) {
   const eax = ecx;                                    // 0x43e654..0x43e657: mov [ebp-0x4], ecx; mov eax, [ebp-0x4]
   setClass(eax, CBuffer256);                             // 0x43e65a: mov dword [eax], 0x48d6b8
-  return sub_417710(eax);                             // 0x43e660..0x43e662: mov ecx, eax; call sub_417710
+  return eax.destructRefItem();                             // 0x43e660..0x43e662: mov ecx, eax; call sub_417710
 }
 
 // Port of sub_43e670 — PseudoC-result/sub_43e670.c; ghidra fcn.0043e670.c; disasm 0x43e670

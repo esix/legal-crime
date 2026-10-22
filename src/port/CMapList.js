@@ -16,7 +16,7 @@ import { zeroInit } from "../runtime/layouts.js";
 import { lo16s, lo16u } from "../runtime/mem.js";
 import { FindClose, FindFirstFileA, FindNextFileA, GetLastError } from "../runtime/win32.js";
 import { sub_414d80, sub_41f2b0, sub_41f2c7, sub_41f3c2, sub_41f3e0, sub_41f670 } from "./CList.js";
-import { sub_426930, sub_426a30, sub_448200, sub_448250 } from "./classes.ts";
+import { sub_448200 } from "./classes.ts";
 import { sub_4691c0, sub_469274, sub_46a378 } from "./crt.js";
 // </imports>
 
@@ -126,7 +126,7 @@ export function sub_4483d4(arg1) {
         if (!ebx) {                 // 0x448462: test ebx, ebx; je 0x448564
           state = 0x448564; continue;
         }
-        if (sub_448250(ebx) !== 0) { // 0x44846a..0x448471: mov ecx, ebx; call 0x448250; test eax, eax; jne 0x44850b
+        if (ebx.loadMapInfo() !== 0) { // 0x44846a..0x448471: mov ecx, ebx; call 0x448250; test eax, eax; jne 0x44850b
           state = 0x44850b; continue;
         }
         if (ebx !== 0) {            // 0x448479: test ebx, ebx; je 0x448485
@@ -149,7 +149,7 @@ export function sub_4483d4(arg1) {
         // 0x4484d1: push 1 — left on the stack for sub_426a30 (stack-sharing call, §7a)
         // 0x4484d3..0x4484d5: push 4; call 0x41f3c2 (ret 4) — ecx is still edi (sub_414d80 keeps ecx)
         eax = sub_41f3c2(edi.field_0x0, 4);
-        sub_426a30(eax, 1);         // 0x4484da..0x4484dc: mov ecx, eax; call 0x426a30 (s0 = the 1 pushed @0x4484d1)
+        eax.setSelected(1);         // 0x4484da..0x4484dc: mov ecx, eax; call 0x426a30 (s0 = the 1 pushed @0x4484d1)
         return 1;                   // 0x4484e1: mov eax, 1
       case 0x4484ed:
         edx = (var_8 + -4) | 0;     // 0x4484ed..0x4484f0: mov edx, [ebp-8]; add edx, -4
@@ -194,8 +194,8 @@ export function sub_4483d4(arg1) {
         FindClose(var_254);         // 0x448564..0x44856a: push [ebp-0x254]; call [0x401eb0] FindClose
         return 0;                   // 0x448570: xor eax, eax
       case 0x448588: {
-        const eax_a = sub_426930(ebx);     // 0x448588..0x44858a: mov ecx, ebx; call 0x426930 (new item's +0x108 name)
-        const eax_b = sub_426930(var_110); // 0x448590..0x448596: mov ecx, [ebp-0x110]; call 0x426930
+        const eax_a = ebx.getDisplayText();     // 0x448588..0x44858a: mov ecx, ebx; call 0x426930 (new item's +0x108 name)
+        const eax_b = var_110.getDisplayText(); // 0x448590..0x448596: mov ecx, [ebp-0x110]; call 0x426930
         // 0x44858f: push eax_a; 0x44859b: push eax_b; call 0x4691c0 (strcmp(eax_b, eax_a))
         if (sub_4691c0(eax_b, eax_a) > 0) { // 0x4485a4: test eax, eax; jle 0x4485da (signed)
           esi = 1;                  // 0x4485a8: mov esi, 1

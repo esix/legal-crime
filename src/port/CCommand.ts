@@ -9,7 +9,7 @@
 import { ro_f32 } from "../runtime/image.js";
 import { localRef, ref, setLo16 } from "../runtime/mem.js";
 import { fromDouble, toFloat32 } from "../runtime/x87.js";
-import { CFactoryObject, setClass, sub_404ba0, sub_43ab50, sub_43ae61, sub_43c184 } from "./classes.ts";
+import { CFactoryObject, setClass, sub_404ba0 } from "./classes.ts";
 import { sub_46af0c } from "./crt.js";
 // </imports>
 
@@ -321,7 +321,7 @@ export class CCommand extends CFactoryObject {
     // vtable slot +0x7c; fastcall (ecx = this), plain `ret` (0x426f3f).
     /** Removes the command from world table/scheduler, then finishes it. */
     cancelCommand(): any {
-      sub_43ab50(this.field_0x8, this);       // 0x426f2a..0x426f2e: push ebx; ecx = [ebx+8] (world); call sub_43ab50 (ret 4)
+      this.field_0x8.unregisterObject(this);       // 0x426f2a..0x426f2e: push ebx; ecx = [ebx+8] (world); call sub_43ab50 (ret 4)
       return this.finishCommand();         // 0x426f33..0x426f37: ecx = ebx; call [vt+0x88]; eax = its result
     }
 
@@ -330,7 +330,7 @@ export class CCommand extends CFactoryObject {
     /** Completes the command: queues it on world delete list, clears actor's current command. */
     finishCommand(): any {
       // 0x426f47..0x426f52: push 0xf; push this; ecx = [this+8] (world); call sub_43ae61 (ret 8); eax = its result
-      return sub_43ae61(this.field_0x8, this, 0xf);
+      return this.field_0x8.addToCategoryList(this, 0xf);
     }
 
     // Port of sub_429780 — PseudoC-result/sub_429780.c; ghidra fcn.00429780.c; disasm 0x429780
@@ -368,8 +368,8 @@ export function sub_426a90(arg1: any, arg2: any) {
   setClass(arg1, CCommand);                // 0x426a9e: mov dword [ebx], 0x483830
   const eax = arg2;                       // 0x426aa4: eax = [ebp+8]
   arg1.field_0x8 = eax;                   // 0x426aa7: mov [ebx+8], eax (world)
-  if (eax && sub_43c184(eax)) {           // 0x426aaa..0x426ab7: test eax; je; ecx = eax; call sub_43c184; test eax; je 0x426ad0
-    const esi = sub_43c184(arg1.field_0x8); // 0x426ab9..0x426ac1: ecx = [ebx+8]; call sub_43c184; esi = eax
+  if (eax && eax.getLocalPlayer()) {           // 0x426aaa..0x426ab7: test eax; je; ecx = eax; call sub_43c184; test eax; je 0x426ad0
+    const esi = arg1.field_0x8.getLocalPlayer(); // 0x426ab9..0x426ac1: ecx = [ebx+8]; call sub_43c184; esi = eax
     // 0x426ac3..0x426ac7: ecx = esi; call [vt+0x8] (player id); 0x426aca: mov word [ebx+0x10], ax
     arg1.field_0x10 = esi.getObjectId() & 0xffff;
   } else {

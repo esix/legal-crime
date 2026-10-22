@@ -27,7 +27,7 @@ import { sub_4072c0, sub_407800, sub_407820, sub_419020 } from "./CApp_part1.js"
 import { sub_41ab62 } from "./CApp_part2.js";
 import { sub_41d670 } from "./CApp_part5.js";
 import { sub_467000 } from "./CStringTable.js";
-import { sub_4068a6, sub_406928, sub_406960, sub_4072e0, sub_407d50, sub_407d73, sub_414e00, sub_418fe0, sub_419000 } from "./classes.ts";
+import { sub_407d50 } from "./classes.ts";
 import { sub_4691c0, sub_46950c, sub_46956c, sub_46a378, sub_46ae64, sub_46af0c, sub_46af58, sub_46b340, sub_46b8e8 } from "./crt.js";
 import { sub_407830, sub_407ce7 } from "./free_402000.js";
 import { sub_419290, sub_41a648 } from "./free_4167a0.js";
@@ -65,59 +65,59 @@ export function sub_45c600(arg1) {
   // 0x45c665..0x45c680: push 0x18; push 0x2; push 0xb4; push 0xb6; push 0x194; push 0xb; lea ecx, [ebx+0x30];
   //                     mov [ebp-0x1c], ecx; call sub_4068a6
   const var_1c = ebx.field_0x30[0];
-  sub_4068a6(var_1c, 0xb, 0x194, 0xb6, 0xb4, 2, 0x18);
-  sub_406960(var_1c, var_30);                         // 0x45c685..0x45c68c: lea eax, [ebp-0x30]; push eax; ecx = [ebp-0x1c]; call sub_406960
-  sub_4072e0(var_1c, 1);                              // 0x45c691..0x45c696: push 0x1; ecx = [ebp-0x1c]; call sub_4072e0
+  var_1c.initLayout(0xb, 0x194, 0xb6, 0xb4, 2, 0x18);
+  var_1c.setText(var_30);                         // 0x45c685..0x45c68c: lea eax, [ebp-0x30]; push eax; ecx = [ebp-0x1c]; call sub_406960
+  var_1c.setFocused(1);                              // 0x45c691..0x45c696: push 0x1; ecx = [ebp-0x1c]; call sub_4072e0
   const var_18 = ebx.field_0x30[1];                   // 0x45c69b: lea eax, [ebx+0x78]; [ebp-0x18] = eax @0x45c6a2
-  sub_418fe0(var_1c, var_18);                         // 0x45c69e..0x45c6a5: push eax; ecx = [ebp-0x1c]; call sub_418fe0
+  var_1c.setNextWidget(var_18);                         // 0x45c69e..0x45c6a5: push eax; ecx = [ebp-0x1c]; call sub_418fe0
   const var_14 = ebx.field_0x30[6];                   // 0x45c6aa: lea eax, [ebx+0x1e0]; [ebp-0x14] = eax @0x45c6b4
-  sub_419000(var_1c, var_14);                         // 0x45c6b0..0x45c6b7: push eax; ecx = [ebp-0x1c]; call sub_419000
+  var_1c.setPrevWidget(var_14);                         // 0x45c6b0..0x45c6b7: push eax; ecx = [ebp-0x1c]; call sub_419000
   // Element 1 (+0x78)
   // 0x45c6bc..0x45c6d4: push 0x18; push 0x2; push 0xb4; push 0xe2; push 0x194; push 0xb; ecx = [ebp-0x18]; call sub_4068a6
-  sub_4068a6(var_18, 0xb, 0x194, 0xe2, 0xb4, 2, 0x18);
-  sub_406960(var_18, var_30);                         // 0x45c6d9..0x45c6e0: lea eax, [ebp-0x30]; push eax; ecx = [ebp-0x18]; call sub_406960
-  sub_4072e0(var_18, 0);                              // 0x45c6e5..0x45c6ea: push 0x0; ecx = [ebp-0x18]; call sub_4072e0
+  var_18.initLayout(0xb, 0x194, 0xe2, 0xb4, 2, 0x18);
+  var_18.setText(var_30);                         // 0x45c6d9..0x45c6e0: lea eax, [ebp-0x30]; push eax; ecx = [ebp-0x18]; call sub_406960
+  var_18.setFocused(0);                              // 0x45c6e5..0x45c6ea: push 0x0; ecx = [ebp-0x18]; call sub_4072e0
   const var_10 = ebx.field_0x30[2];                   // 0x45c6ef: lea eax, [ebx+0xc0]; [ebp-0x10] = eax @0x45c6f9
-  sub_418fe0(var_18, var_10);                         // 0x45c6f5..0x45c6fc: push eax; ecx = [ebp-0x18]; call sub_418fe0
-  sub_419000(var_18, var_1c);                         // 0x45c701..0x45c708: eax = [ebp-0x1c]; push eax; ecx = [ebp-0x18]; call sub_419000
+  var_18.setNextWidget(var_10);                         // 0x45c6f5..0x45c6fc: push eax; ecx = [ebp-0x18]; call sub_418fe0
+  var_18.setPrevWidget(var_1c);                         // 0x45c701..0x45c708: eax = [ebp-0x1c]; push eax; ecx = [ebp-0x18]; call sub_419000
   // Element 2 (+0xc0)
   // 0x45c70d..0x45c725: push 0x18; push 0x2; push 0xb4; push 0x10e; push 0x194; push 0xb; ecx = [ebp-0x10]; call sub_4068a6
-  sub_4068a6(var_10, 0xb, 0x194, 0x10e, 0xb4, 2, 0x18);
-  sub_406960(var_10, var_30);                         // 0x45c72a..0x45c731: lea eax, [ebp-0x30]; push eax; ecx = [ebp-0x10]; call sub_406960
-  sub_4072e0(var_10, 0);                              // 0x45c736..0x45c73b: push 0x0; ecx = [ebp-0x10]; call sub_4072e0
+  var_10.initLayout(0xb, 0x194, 0x10e, 0xb4, 2, 0x18);
+  var_10.setText(var_30);                         // 0x45c72a..0x45c731: lea eax, [ebp-0x30]; push eax; ecx = [ebp-0x10]; call sub_406960
+  var_10.setFocused(0);                              // 0x45c736..0x45c73b: push 0x0; ecx = [ebp-0x10]; call sub_4072e0
   const var_c = ebx.field_0x30[3];                    // 0x45c740: lea eax, [ebx+0x108]; [ebp-0xc] = eax @0x45c74a
-  sub_418fe0(var_10, var_c);                          // 0x45c746..0x45c74d: push eax; ecx = [ebp-0x10]; call sub_418fe0
-  sub_419000(var_10, var_18);                         // 0x45c752..0x45c759: eax = [ebp-0x18]; push eax; ecx = [ebp-0x10]; call sub_419000
+  var_10.setNextWidget(var_c);                          // 0x45c746..0x45c74d: push eax; ecx = [ebp-0x10]; call sub_418fe0
+  var_10.setPrevWidget(var_18);                         // 0x45c752..0x45c759: eax = [ebp-0x18]; push eax; ecx = [ebp-0x10]; call sub_419000
   // Element 3 (+0x108)
   // 0x45c75e..0x45c776: push 0x18; push 0x2; push 0xb4; push 0x13a; push 0x194; push 0xb; ecx = [ebp-0xc]; call sub_4068a6
-  sub_4068a6(var_c, 0xb, 0x194, 0x13a, 0xb4, 2, 0x18);
-  sub_406960(var_c, var_30);                          // 0x45c77b..0x45c782: lea eax, [ebp-0x30]; push eax; ecx = [ebp-0xc]; call sub_406960
-  sub_4072e0(var_c, 0);                               // 0x45c787..0x45c78c: push 0x0; ecx = [ebp-0xc]; call sub_4072e0
+  var_c.initLayout(0xb, 0x194, 0x13a, 0xb4, 2, 0x18);
+  var_c.setText(var_30);                          // 0x45c77b..0x45c782: lea eax, [ebp-0x30]; push eax; ecx = [ebp-0xc]; call sub_406960
+  var_c.setFocused(0);                               // 0x45c787..0x45c78c: push 0x0; ecx = [ebp-0xc]; call sub_4072e0
   const var_8 = ebx.field_0x30[4];                    // 0x45c791: lea eax, [ebx+0x150]; [ebp-0x8] = eax @0x45c79b
-  sub_418fe0(var_c, var_8);                           // 0x45c797..0x45c79e: push eax; ecx = [ebp-0xc]; call sub_418fe0
-  sub_419000(var_c, var_10);                          // 0x45c7a3..0x45c7aa: eax = [ebp-0x10]; push eax; ecx = [ebp-0xc]; call sub_419000
+  var_c.setNextWidget(var_8);                           // 0x45c797..0x45c79e: push eax; ecx = [ebp-0xc]; call sub_418fe0
+  var_c.setPrevWidget(var_10);                          // 0x45c7a3..0x45c7aa: eax = [ebp-0x10]; push eax; ecx = [ebp-0xc]; call sub_419000
   // Element 4 (+0x150)
   // 0x45c7af..0x45c7c7: push 0x18; push 0x2; push 0xb4; push 0x166; push 0x194; push 0xb; ecx = [ebp-0x8]; call sub_4068a6
-  sub_4068a6(var_8, 0xb, 0x194, 0x166, 0xb4, 2, 0x18);
-  sub_406960(var_8, var_30);                          // 0x45c7cc..0x45c7d3: lea eax, [ebp-0x30]; push eax; ecx = [ebp-0x8]; call sub_406960
-  sub_4072e0(var_8, 0);                               // 0x45c7d8..0x45c7dd: push 0x0; ecx = [ebp-0x8]; call sub_4072e0
+  var_8.initLayout(0xb, 0x194, 0x166, 0xb4, 2, 0x18);
+  var_8.setText(var_30);                          // 0x45c7cc..0x45c7d3: lea eax, [ebp-0x30]; push eax; ecx = [ebp-0x8]; call sub_406960
+  var_8.setFocused(0);                               // 0x45c7d8..0x45c7dd: push 0x0; ecx = [ebp-0x8]; call sub_4072e0
   const var_4 = ebx.field_0x30[5];                    // 0x45c7e2: lea eax, [ebx+0x198]; [ebp-0x4] = eax @0x45c7ec
-  sub_418fe0(var_8, var_4);                           // 0x45c7e8..0x45c7ef: push eax; ecx = [ebp-0x8]; call sub_418fe0
-  sub_419000(var_8, var_c);                           // 0x45c7f4..0x45c7fb: eax = [ebp-0xc]; push eax; ecx = [ebp-0x8]; call sub_419000
+  var_8.setNextWidget(var_4);                           // 0x45c7e8..0x45c7ef: push eax; ecx = [ebp-0x8]; call sub_418fe0
+  var_8.setPrevWidget(var_c);                           // 0x45c7f4..0x45c7fb: eax = [ebp-0xc]; push eax; ecx = [ebp-0x8]; call sub_419000
   // Element 5 (+0x198)
   // 0x45c800..0x45c818: push 0x18; push 0x2; push 0xb4; push 0x192; push 0x194; push 0xb; ecx = [ebp-0x4]; call sub_4068a6
-  sub_4068a6(var_4, 0xb, 0x194, 0x192, 0xb4, 2, 0x18);
-  sub_406960(var_4, var_30);                          // 0x45c81d..0x45c824: lea eax, [ebp-0x30]; push eax; ecx = [ebp-0x4]; call sub_406960
-  sub_4072e0(var_4, 0);                               // 0x45c829..0x45c82e: push 0x0; ecx = [ebp-0x4]; call sub_4072e0
-  sub_418fe0(var_4, var_14);                          // 0x45c833..0x45c83a: eax = [ebp-0x14]; push eax; ecx = [ebp-0x4]; call sub_418fe0
-  sub_419000(var_4, var_8);                           // 0x45c83f..0x45c846: eax = [ebp-0x8]; push eax; ecx = [ebp-0x4]; call sub_419000
+  var_4.initLayout(0xb, 0x194, 0x192, 0xb4, 2, 0x18);
+  var_4.setText(var_30);                          // 0x45c81d..0x45c824: lea eax, [ebp-0x30]; push eax; ecx = [ebp-0x4]; call sub_406960
+  var_4.setFocused(0);                               // 0x45c829..0x45c82e: push 0x0; ecx = [ebp-0x4]; call sub_4072e0
+  var_4.setNextWidget(var_14);                          // 0x45c833..0x45c83a: eax = [ebp-0x14]; push eax; ecx = [ebp-0x4]; call sub_418fe0
+  var_4.setPrevWidget(var_8);                           // 0x45c83f..0x45c846: eax = [ebp-0x8]; push eax; ecx = [ebp-0x4]; call sub_419000
   // Element 6 (+0x1e0)
   // 0x45c84b..0x45c863: push 0x18; push 0x2; push 0xb4; push 0x1be; push 0x194; push 0xb; ecx = [ebp-0x14]; call sub_4068a6
-  sub_4068a6(var_14, 0xb, 0x194, 0x1be, 0xb4, 2, 0x18);
-  sub_406960(var_14, var_30);                         // 0x45c868..0x45c86f: lea eax, [ebp-0x30]; push eax; ecx = [ebp-0x14]; call sub_406960
-  sub_4072e0(var_14, 0);                              // 0x45c874..0x45c879: push 0x0; ecx = [ebp-0x14]; call sub_4072e0
-  sub_418fe0(var_14, var_1c);                         // 0x45c87e..0x45c885: eax = [ebp-0x1c]; push eax; ecx = [ebp-0x14]; call sub_418fe0
-  sub_419000(var_14, var_4);                          // 0x45c88a..0x45c891: eax = [ebp-0x4]; push eax; ecx = [ebp-0x14]; call sub_419000
+  var_14.initLayout(0xb, 0x194, 0x1be, 0xb4, 2, 0x18);
+  var_14.setText(var_30);                         // 0x45c868..0x45c86f: lea eax, [ebp-0x30]; push eax; ecx = [ebp-0x14]; call sub_406960
+  var_14.setFocused(0);                              // 0x45c874..0x45c879: push 0x0; ecx = [ebp-0x14]; call sub_4072e0
+  var_14.setNextWidget(var_1c);                         // 0x45c87e..0x45c885: eax = [ebp-0x1c]; push eax; ecx = [ebp-0x14]; call sub_418fe0
+  var_14.setPrevWidget(var_4);                          // 0x45c88a..0x45c891: eax = [ebp-0x4]; push eax; ecx = [ebp-0x14]; call sub_419000
   sub_4072c0(G.data_477994, var_1c);                  // 0x45c896..0x45c8a0: eax = [ebp-0x1c]; push eax; ecx = [0x477994]; call sub_4072c0
   // 0x45c8a5: add esp, 0x8 (pops the sprintf arguments)
   return ebx;                                         // 0x45c8a8: mov eax, ebx
@@ -184,8 +184,8 @@ export function sub_45c946(arg1) {
     // represented. Every field is written (+0x0/+0x2 below, +0x4.. by GetEntries) before CreatePalette.
     const esi = zeroInit(sub_46a378(0x408), 'W32_LOGPALETTE');
     if (esi === 0) {                                  // 0x45c9a2..0x45c9a4: test esi, esi; jne 0x45c9be
-      sub_407d73(var_14);                             // 0x45c9a6..0x45c9a9: lea ecx, [ebp-0x14]; call sub_407d73 (CDib dtor)
-      sub_407d73(var_1c);                             // 0x45c9ae..0x45c9b1: lea ecx, [ebp-0x1c]; call sub_407d73 (CDib dtor)
+      var_14.destructDib();                             // 0x45c9a6..0x45c9a9: lea ecx, [ebp-0x14]; call sub_407d73 (CDib dtor)
+      var_1c.destructDib();                             // 0x45c9ae..0x45c9b1: lea ecx, [ebp-0x1c]; call sub_407d73 (CDib dtor)
       return 0;                                       // 0x45c9b6: xor eax, eax
     }
     esi.field_0x0 = 0x300;                            // 0x45c9be: mov word [esi], 0x300 (palVersion)
@@ -208,8 +208,8 @@ export function sub_45c946(arg1) {
     // 0x45ca64..0x45ca6b: push 0; push 0x48e270 ("Couldn't load surface Pics\Licence.bmp", _globals.md line 1998);
     //                     call sub_437280
     sub_437280(0x48e270, 0);
-    sub_407d73(var_14);                               // 0x45ca70..0x45ca73: lea ecx, [ebp-0x14]; call sub_407d73 (CDib dtor)
-    sub_407d73(var_1c);                               // 0x45ca78..0x45ca7b: lea ecx, [ebp-0x1c]; call sub_407d73 (CDib dtor)
+    var_14.destructDib();                               // 0x45ca70..0x45ca73: lea ecx, [ebp-0x14]; call sub_407d73 (CDib dtor)
+    var_1c.destructDib();                               // 0x45ca78..0x45ca7b: lea ecx, [ebp-0x1c]; call sub_407d73 (CDib dtor)
     // 0x45ca80: add esp, 0x8 (pops the sub_437280 arguments)
     return 0;                                         // 0x45ca83: xor eax, eax
   }
@@ -221,14 +221,14 @@ export function sub_45c946(arg1) {
     // 0x45ca8b..0x45ca92: push 0; push 0x48e297 ("Couldn't load surface Pics\LicencB.bmp", _globals.md line 1999);
     //                     call sub_437280
     sub_437280(0x48e297, 0);
-    sub_407d73(var_14);                               // 0x45ca97..0x45ca9a: lea ecx, [ebp-0x14]; call sub_407d73 (CDib dtor)
-    sub_407d73(var_1c);                               // 0x45ca9f..0x45caa2: lea ecx, [ebp-0x1c]; call sub_407d73 (CDib dtor)
+    var_14.destructDib();                               // 0x45ca97..0x45ca9a: lea ecx, [ebp-0x14]; call sub_407d73 (CDib dtor)
+    var_1c.destructDib();                               // 0x45ca9f..0x45caa2: lea ecx, [ebp-0x1c]; call sub_407d73 (CDib dtor)
     // 0x45caa7: add esp, 0x8 (pops the sub_437280 arguments)
     return 0;                                         // 0x45caaa: xor eax, eax
   }
   sub_407ce7(eax_6, -1);                              // 0x45ca3e..0x45ca41: push -0x1; push eax; call sub_407ce7
-  sub_407d73(var_14);                                 // 0x45ca46..0x45ca49: lea ecx, [ebp-0x14]; call sub_407d73 (CDib dtor)
-  sub_407d73(var_1c);                                 // 0x45ca4e..0x45ca51: lea ecx, [ebp-0x1c]; call sub_407d73 (CDib dtor)
+  var_14.destructDib();                                 // 0x45ca46..0x45ca49: lea ecx, [ebp-0x14]; call sub_407d73 (CDib dtor)
+  var_1c.destructDib();                                 // 0x45ca4e..0x45ca51: lea ecx, [ebp-0x1c]; call sub_407d73 (CDib dtor)
   // 0x45ca56: add esp, 0x8 (pops the sub_407ce7 arguments)
   return 1;                                           // 0x45ca59: mov eax, 0x1
 }
@@ -284,7 +284,7 @@ export function sub_45cab2(arg1) {
     // 0x45cb5d..0x45cb65: ecx = ebx - [ebp-0x10] + [ebp-0x1c] (= ebx, the same widget); mov [ebp-0x4], ecx
     const var_4 = var_4c.field_0x30[i];
     // 0x45cb68..0x45cb6e: call sub_414e00 (ecx = [ebp-0x4] value); push eax; call sub_46b340 (atol)
-    const n = sub_46b340(sub_414e00(var_4));
+    const n = sub_46b340(var_4.getText());
     // 0x45cb73..0x45cb7b: ecx = esi - [ebp-0xc]; edx = [ebp-0x18]; mov [ecx+edx], eax (= *esi)
     var_4c.field_0x14[i] = n | 0;
     // 0x45cb7e..0x45cb88: push eax; push 0x48e2be ("%ld"); lea ecx, [ebp-0x34]; push ecx; call sub_46956c (sprintf);
@@ -292,12 +292,12 @@ export function sub_45cab2(arg1) {
     sub_46956c(var_34, 0x48e2be, n);
     // 0x45cb90..0x45cb9c: ecx = ebx; call sub_414e00; push eax; lea ecx, [ebp-0x34]; push ecx; call sub_4691c0 (strcmp);
     //                     add esp, 0x8 @0x45cba1
-    const r = sub_4691c0(var_34, sub_414e00(var_4c.field_0x30[i]));
+    const r = sub_4691c0(var_34, var_4c.field_0x30[i].getText());
     if (r !== 0) {                                    // 0x45cba4..0x45cba6: test eax, eax; je 0x45cbc5
       // 0x45cba8..0x45cbab: cmp dword [esi], 0x0; jne 0x45cbb9
       // 0x45cbad..0x45cbb7: ecx = ebx; call sub_414e00; cmp byte [eax], 0x0; je 0x45cbc5
-      if (var_4c.field_0x14[i] !== 0 || cbyte(sub_414e00(var_4c.field_0x30[i]), 0) !== 0) {
-        sub_406960(var_4, var_34);                    // 0x45cbb9..0x45cbc0: lea ecx, [ebp-0x34]; push ecx; ecx = [ebp-0x4]; call sub_406960
+      if (var_4c.field_0x14[i] !== 0 || cbyte(var_4c.field_0x30[i].getText(), 0) !== 0) {
+        var_4.setText(var_34);                    // 0x45cbb9..0x45cbc0: lea ecx, [ebp-0x34]; push ecx; ecx = [ebp-0x4]; call sub_406960
       }
     }
     const w = var_4c.field_0x30[i];
@@ -402,17 +402,17 @@ export function sub_45cd91(arg1, s0, s1) {
   let i = 0;
   do {
     // 0x45ce84..0x45ce8a: push edi; push [ebp-0x10]; mov ecx, ebx; call sub_406928
-    if (sub_406928(esi.field_0x30[i], var_10, edi) !== 0) {   // 0x45ce8f..0x45ce91: test eax, eax; je 0x45cef7
+    if (esi.field_0x30[i].containsPoint(var_10, edi) !== 0) {   // 0x45ce8f..0x45ce91: test eax, eax; je 0x45cef7
       // 0x45ce93..0x45cea0: eax = ebx - [ebp-0xc]; mov ecx, 0x48; cdq; idiv ecx; mov edi, eax (= i)
       edi = i;
       const eax = sub_419020(G.data_477994);          // 0x45cea2..0x45cea8: ecx = [0x477994]; call sub_419020
       if (eax !== 0) {                                // 0x45cead..0x45ceaf: test eax, eax; je 0x45ceba
-        sub_4072e0(eax, 0);                           // 0x45ceb1..0x45ceb5: push 0x0; mov ecx, eax; call sub_4072e0
+        eax.setFocused(0);                           // 0x45ceb1..0x45ceb5: push 0x0; mov ecx, eax; call sub_4072e0
       }
       // 0x45ceba..0x45cec5: mov ecx, edi; imul ecx, ecx, 0x48; add ecx, esi; add ecx, 0x30; push ecx; mov [ebp-0x4], ecx
       const var_4 = esi.field_0x30[edi];
       sub_4072c0(G.data_477994, var_4);               // 0x45cec8..0x45cece: ecx = [0x477994]; call sub_4072c0
-      sub_4072e0(var_4, 1);                           // 0x45ced3..0x45ced8: push 0x1; ecx = [ebp-0x4]; call sub_4072e0
+      var_4.setFocused(1);                           // 0x45ced3..0x45ced8: push 0x1; ecx = [ebp-0x4]; call sub_4072e0
       sub_41d670(G.data_477994, 0, 0);                // 0x45cedd..0x45cee7: push 0; push 0; ecx = [0x477994]; call sub_41d670
       return 0;                                       // 0x45ceec: xor eax, eax
     }

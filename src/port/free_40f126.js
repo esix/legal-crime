@@ -99,55 +99,35 @@ export function sub_40f126(s0, s1, s2, s3, s4, s5, s6) {
     return; // eax not set: original returns caller's stale eax (_abi.json returns "none"; eax = SelectObject result here)
 }
 
-
 // Port of sub_410f60 — PseudoC-result/sub_410f60.c; disasm 0x410f60
 // Not a function: _abi.json "fragment_of": ["sub_410ec3"]; entries 24/56 ('H'/'h') of the jump table at 0x4770d4
 // (dispatch 0x410f59). Its code belongs to sub_410ec3. Kept as a throwing stub.
 export const sub_410f60 = unported('sub_410f60'); // fragment of sub_410ec3 (jump-table case), not an entry point
-
 
 // Port of sub_4110e9 — PseudoC-result/sub_4110e9.c; disasm 0x4110e9
 // Not a function: _abi.json "fragment_of": ["sub_410ec3"]; entries 29/61 ('M'/'m') of the jump table at 0x4770d4
 // (dispatch 0x410f59). Its code belongs to sub_410ec3. Kept as a throwing stub.
 export const sub_4110e9 = unported('sub_4110e9'); // fragment of sub_410ec3 (jump-table case), not an entry point
 
-
 // Port of sub_41142e — PseudoC-result/sub_41142e.c; disasm 0x41142e
 // Not a function: _abi.json "fragment_of": ["sub_410ec3"]; entries 25/57 ('I'/'i') of the jump table at 0x4770d4
 // (dispatch 0x410f59). Its code belongs to sub_410ec3. Kept as a throwing stub.
 export const sub_41142e = unported('sub_41142e'); // fragment of sub_410ec3 (jump-table case), not an entry point
-
 
 // Port of sub_4114cb — PseudoC-result/sub_4114cb.c; disasm 0x4114cb
 // Not a function: _abi.json "fragment_of": ["sub_410ec3"]; entries 23/55 ('G'/'g') of the jump table at 0x4770d4
 // (dispatch 0x410f59). Its code belongs to sub_410ec3. Kept as a throwing stub.
 export const sub_4114cb = unported('sub_4114cb'); // fragment of sub_410ec3 (jump-table case), not an entry point
 
-
 // Port of sub_411594 — PseudoC-result/sub_411594.c; disasm 0x411594
 // Not a function: _abi.json "fragment_of": ["sub_410ec3"]; entries 17/49 ('A'/'a') of the jump table at 0x4770d4
 // (dispatch 0x410f59). Its code belongs to sub_410ec3. Kept as a throwing stub.
 export const sub_411594 = unported('sub_411594'); // fragment of sub_410ec3 (jump-table case), not an entry point
 
-
 // Port of sub_41194a — PseudoC-result/sub_41194a.c; disasm 0x41194a
 // Not a function: _abi.json "fragment_of": ["sub_410ec3"]; entries 0..9 ('0'..'9') of the jump table at 0x4770d4
 // (dispatch 0x410f59). Its code belongs to sub_410ec3. Kept as a throwing stub.
 export const sub_41194a = unported('sub_41194a'); // fragment of sub_410ec3 (jump-table case), not an entry point
-
-
-// Port of sub_414ed0 — PseudoC-result/sub_414ed0.c; ghidra fcn.00414ed0.c (absent); disasm 0x414ed0
-// __thiscall (ecx = CWorld*, loaded from CGameScreen+0x8b4 at all 3 call sites 0x414a42/0x414aa8/0x414ae7).
-// Returns the int16 CWorld +0xa in ax; every caller extends it with cwde.
-export function sub_414ed0(ecx) {
-    const var_4 = ecx;                                       // 0x414ed3: push eax; 0x414ed4: mov [ebp-0x4], ecx
-    // 0x414ed7: mov eax, [ebp-0x4]; 0x414eda: mov ax, word ptr [eax+0xa]
-    // UNVERIFIED: _abi.json returns "eax" but only ax is written — the upper 16 bits of eax hold the upper half of
-    // the `this` pointer (eax = this @0x414ed7); all 3 callers use only ax (cwde @0x414a47/0x414aad/0x414aec).
-    return var_4.field_0xa;
-    // 0x414ede..0x414ee1: mov esp,ebp; pop ebp; ret
-}
-
 
 // Port of sub_414fd0 — PseudoC-result/sub_414fd0.c; ghidra fcn.00414fd0.c; disasm 0x414fd0
 // cdecl (caller cleanup, 2 slots): s0 = input stream (CGameInput*: CWorld+0x4d2 at the only call site 0x43b376),
@@ -195,7 +175,6 @@ export function sub_414fd0(s0, s1) {
     return ebx;                                              // 0x41503c: mov eax, ebx; 0x415043: ret
 }
 
-
 // Port of sub_415044 — PseudoC-result/sub_415044.c; ghidra fcn.00415044.c; disasm 0x415044
 // cdecl (caller cleanup, 2 slots): s0 = output stream (CGameOutput*: CWorld+0x4ce at the only call site 0x43b2bb),
 // s1 = command object (CCommand*, the arg of sub_43b297). Writes the command type and the command to the stream
@@ -221,7 +200,6 @@ export function sub_415044(s0, s1) {
     }
     return ebx;                                              // 0x41507e: mov eax, ebx; 0x415083: ret
 }
-
 
 // Port of sub_416790 — PseudoC-result/sub_416790.c; ghidra fcn.00416790.c; disasm 0x416790
 // No register or stack inputs (_abi.json params []). Returns the constant 0x3c.

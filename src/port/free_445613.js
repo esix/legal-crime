@@ -27,21 +27,14 @@
 //  - x87 values are X87 objects (§12a).
 // <imports>
 import { G } from "../runtime/globals.js";
-import { cadd, cbyte, hi16s, lo16s, pack16, rd16u, rd32, uge, ugt, ule, ult, unported, wr32 } from "../runtime/mem.js";
+import { cadd, hi16s, lo16s, pack16, rd16u, rd32, uge, ugt, ule, ult, unported, wr32 } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_115, Ordinal_WSOCK32_116, Ordinal_WSOCK32_18, Sleep } from "../runtime/win32.js";
-import { abs, add, fcomSW, fromInt32, sqrt, toDouble } from "../runtime/x87.js";
+import { add, fcomSW, fromInt32, sqrt, toDouble } from "../runtime/x87.js";
 import { sub_41f3c2, sub_41f670 } from "./CList.js";
-import { sub_43ab00, sub_43bfb0, sub_445098, sub_4452e0 } from "./classes.ts";
+import { sub_445098, sub_4452e0 } from "./classes.ts";
 import { sub_469380, sub_469fd4, sub_46cc10 } from "./crt.js";
 import { sub_433b20 } from "./free_433b20.js";
 import { sub_445558 } from "./free_443ae4.js";
-import { sub_448640 } from "./free_448640.js";
-import { sub_44c237 } from "./free_44c237.js";
-import { sub_44e2ec } from "./free_44e2ec.js";
-import { sub_453bf1 } from "./free_453bf1.js";
-import { sub_4565be, sub_456d98 } from "./free_4565be.js";
-import { sub_456f8c } from "./free_456f8c.js";
-import { sub_457d79 } from "./free_457d79.js";
 // </imports>
 
 // Port of sub_445613 — PseudoC-result/sub_445613.c; ghidra fcn.00445613.c; disasm 0x445613
@@ -152,7 +145,6 @@ export function sub_445613(arg1) {
   return; // eax not set: original returns caller's stale eax (_abi.json returns "none")
 }
 
-
 // Port of sub_445820 — PseudoC-result/sub_445820.c; ghidra fcn.00445820.c (absent); disasm 0x445820
 // ecx = server object (_abi.json Q10: no direct call site, ecx read before write @0x445877). Starts the network
 // service: WSAStartup(1.1), listening socket from sub_433b20(0x9c5) into +0x0, sets the run flag 0x48d8cc and starts
@@ -186,7 +178,6 @@ export function sub_445820(arg1) {
   return 0;
 }
 
-
 // Port of sub_4458d0 — PseudoC-result/sub_4458d0.c; ghidra fcn.004458d0.c (absent); disasm 0x4458d0
 // Stop request: clears the run flag 0x48d8cc and, if it was set, waits 500 ms. No params.
 export function sub_4458d0() {
@@ -198,14 +189,12 @@ export function sub_4458d0() {
   return; // eax not set: original returns caller's stale eax (_abi.json returns "none")
 }
 
-
 // Port of sub_445930 — PseudoC-result/sub_445930.c; ghidra fcn.00445930.c (absent); disasm 0x445930
 // __fastcall (ecx = server object; callers sub_445098 @0x4450d1, sub_4452e0 @0x44531b pass item.field_0x14).
 // Returns this+0x14 = the embedded CList (§12b: a pointer to offset 0 of a nested struct is the object itself).
 export function sub_445930(arg1) {
   return arg1.field_0x14;                              // 0x445934..0x44593a: mov [ebp-4], ecx; mov eax, [ebp-4]; add eax, 0x14
 }
-
 
 // Port of sub_445950 — PseudoC-result/sub_445950.c; ghidra fcn.00445950.c (absent); disasm 0x445950
 // __thiscall (ecx = server object), ret 4. Setter of +0x24; eax = the argument.
@@ -215,13 +204,11 @@ export function sub_445950(arg1, s0) {
   return eax;                                          // 0x445963: ret 0x4 (eax = argument)
 }
 
-
 // Port of sub_445970 — PseudoC-result/sub_445970.c; ghidra fcn.00445970.c (absent); disasm 0x445970
 // __fastcall (ecx = server object). Getter of +0x24.
 export function sub_445970(arg1) {
   return arg1.field_0x24;                              // 0x445977..0x44597a: mov eax, [ebp-4]; mov eax, [eax+0x24]
 }
-
 
 // Port of sub_445990 — PseudoC-result/sub_445990.c; ghidra fcn.00445990.c (absent); disasm 0x445990
 // __fastcall (ecx = CRefItem_48d8d0 connection item, caller sub_445613 @0x4457a8). Getter of +0x8 (error code).
@@ -229,13 +216,11 @@ export function sub_445990(arg1) {
   return arg1.field_0x8;                               // 0x445997..0x44599a: mov eax, [ebp-4]; mov eax, [eax+0x8]
 }
 
-
 // Port of sub_4459b0 — PseudoC-result/sub_4459b0.c; ghidra fcn.004459b0.c (absent); disasm 0x4459b0
 // __fastcall (ecx = CRefItem_48d8d0 connection item, caller sub_445613 @0x4457f2). Getter of +0xc (SOCKET).
 export function sub_4459b0(arg1) {
   return arg1.field_0xc;                               // 0x4459b7..0x4459ba: mov eax, [ebp-4]; mov eax, [eax+0xc]
 }
-
 
 // Port of sub_446d40 — PseudoC-result/sub_446d40.c; ghidra fcn.00446d40.c; disasm 0x446d40
 // stdcall, ret 8 (Audio.md: compressed-MIDS expander; the caller's ecx is not read). s0 = MIDIHDR record
@@ -307,304 +292,6 @@ export function sub_446d40(s0, s1) {
   return 1;                                            // 0x446d7a: mov eax, 0x1; ret 0x8
 }
 
-
-// Port of sub_4470d0 — PseudoC-result/sub_4470d0.c; ghidra fcn.004470d0.c; disasm 0x4470d0
-// cdecl, 6 slots: s0 = world (CWorld), s1 = visibility buffer (byte buffer, (2r+1)^2), s2 = packed centre cell
-// (lo16 x @[ebp+0x10], hi16 y @[ebp+0x12]), s3 = dx (word), s4 = dy (word), s5 = r (word). Returns 1 when
-// buf[(dy+r)*(2r+1) + dx + r] == 1, the cell (x+dx, y+dy) is valid, the cell's object answers vtable +0x168 nonzero
-// and sqrt(pow(dx',2) + pow(dy',2)) <= r; else 0.
-export function sub_4470d0(s0, s1, s2, s3, s4, s5) {
-  const esi = s0;                                      // 0x4470d9: mov esi, [ebp+0x8]
-  const di = lo16s(s5);                                // 0x4470dc: mov di, word [ebp+0x1c]
-  let eax = lo16s(s4);                                 // 0x4470e0: movsx eax, word [ebp+0x18]
-  const ecx = di;                                      // 0x4470e4: movsx ecx, di
-  eax = (eax + ecx) | 0;                               // 0x4470e7: add eax, ecx
-  const ebx = (2 * ecx + 1) | 0;                       // 0x4470e9: lea ebx, [2*ecx + 0x1]
-  eax = Math.imul(eax, ebx);                           // 0x4470f0: imul ebx (low 32 bits)
-  // 0x4470f2..0x4470f9: add eax, [ebp+0xc] (buffer); movsx edx, word [ebp+0x14]; add eax, edx
-  eax = (eax + lo16s(s3)) | 0;
-  const var_4 = ecx;                                   // 0x4470ff: mov [ebp-0x4], ecx
-  if (cbyte(s1, (eax + ecx) | 0) !== 1) {              // 0x4470fb / 0x447102: cmp byte [eax+ecx], 0x1; jne 0x4471c4
-    return 0;                                          // 0x4471c4: xor eax, eax
-  }
-  // 0x447108..0x44710f: mov dx, word [ebp+0x10]; add edx, [ebp+0x14]; mov word [ebp-0x14], dx
-  const var_14 = (lo16s(s2) + s3) & 0xffff;
-  // 0x447113..0x44711a: mov dx, word [ebp+0x12]; add edx, [ebp+0x18]; mov word [ebp-0x12], dx
-  const var_12 = (hi16s(s2) + s4) & 0xffff;
-  const pos = pack16(var_14, var_12);                  // dword [ebp-0x14]
-  // 0x44711e..0x447123: push dword [ebp-0x14]; mov ecx, esi; call sub_43bfb0
-  if (sub_43bfb0(esi, pos) === 0) {                    // 0x447128..0x44712a: test eax, eax; je 0x4471c4
-    return 0;
-  }
-  eax = sub_43ab00(esi, pos);                          // 0x447130..0x447135: push dword [ebp-0x14]; mov ecx, esi; call sub_43ab00
-  const cell = esi.getObjectById(eax);              // 0x44713a..0x447142: push eax; mov ecx, esi; call [vt+0x4]; mov ebx, eax
-  if (cell.isSeeThrough() === 0) {                // 0x447144..0x447150: call [vt+0x168]; test eax, eax; je 0x4471c4
-    return 0;
-  }
-  // 0x447152..0x447157: push 0x40000000; push 0 → y = 2.0 (double)
-  // 0x447159..0x447166: movsx ecx, word [ebp-0x14]; movsx edx, word [ebp+0x10]; sub ecx, edx; fild dword [ebp-0x1c]
-  // 0x447169..0x447170: sub esp, 8; fstp qword [esp]; call sub_469fd4 (pow); add esp, 0x10 @0x447175
-  const st0_1 = sub_469fd4(toDouble(fromInt32((lo16s(var_14) - lo16s(s2)) | 0)), 2.0);
-  // 0x447178..0x44718c: push 0x40000000; push 0; movsx ecx, word [ebp-0x12]; movsx edx, word [ebp+0x12]; sub; fild
-  // 0x44718f..0x447192: fstp qword [esp]; 0x447196: fstp tbyte [ebp-0x10] (first result kept); 0x447199: call sub_469fd4
-  const st0_2 = sub_469fd4(toDouble(fromInt32((lo16s(var_12) - hi16s(s2)) | 0)), 2.0);
-  // 0x4471a1..0x4471a6: fld tbyte [ebp-0x10]; faddp st(1), st (st1 + st0); fsqrt
-  const st = sqrt(add(st0_2, st0_1));
-  // 0x4471a8..0x4471b3: [ebp-0x1c] = var_4 (r); ficomp dword [ebp-0x1c]; fnstsw ax; sahf
-  const sw = fcomSW(st, fromInt32(var_4));
-  if ((sw & 0x4100) === 0) {                           // 0x4471b4: ja 0x4471c4
-    return 0;
-  }
-  if ((sw & 0x400) !== 0) {                            // 0x4471b6: jp 0x4471c4
-    return 0;
-  }
-  return 1;                                            // 0x4471b8: mov eax, 0x1
-}
-
-
-// Port of sub_4471d0 — PseudoC-result/sub_4471d0.c; ghidra fcn.004471d0.c; disasm 0x4471d0
-// cdecl, 6 slots, same meaning as sub_4470d0 (s3 = dx, s4 = dy, s5 = r, all read as words). Tests the neighbour
-// cell(s) one step closer to the centre with sub_4470d0; if none is visible, clears buf[(dy+r)*(2r+1) + dx + r].
-// Return value (no caller reads it: sub_447660 discards it): sub_4470d0's nonzero result, or the x87 status word
-// (ax only) on the early exits, or the buffer address (edi + offset) after the clear.
-export function sub_4471d0(s0, s1, s2, s3, s4, s5) {
-  const ebx = s0;                                      // 0x4471d9: mov ebx, [ebp+0x8]
-  const edi = s1;                                      // 0x4471dc: mov edi, [ebp+0xc]
-  const si = lo16s(s5);                                // 0x4471df: mov si, word [ebp+0x1c]
-  // 0x4471e3..0x4471e8: mov ecx, esi; add ecx, ecx; inc ecx; mov word [ebp-0x24], cx
-  const var_24 = lo16s(2 * si + 1);
-  const dx = lo16s(s3);                                // word [ebp+0x14]
-  const dy = lo16s(s4);                                // word [ebp+0x18]
-  let r = 0;
-  let sw = 0;
-  clear: {
-    if (dx === 0) {                                    // 0x4471ec..0x4471f1: cmp word [ebp+0x14], 0x0; jne 0x447244
-      if (dy > 0) {                                    // 0x4471f3..0x4471fa: mov cx, word [ebp+0x18]; test cx, cx; jle 0x44721e
-        // 0x4471fc..0x447208: push esi; dec cx; push ecx; push [ebp+0x14]; push [ebp+0x10]; push edi; push ebx; call
-        r = sub_4470d0(ebx, edi, s2, s3, lo16s(dy - 1), si);
-        if (lo16s(r) !== 0) return r;                  // 0x447210..0x447213: test ax, ax; jne 0x4472e4
-        break clear;                                   // 0x447219: jmp 0x447639
-      }
-      // 0x44721e..0x44722e: push esi; mov cx, word [ebp+0x18]; inc cx; push ecx; push [ebp+0x14]; ...; call
-      r = sub_4470d0(ebx, edi, s2, s3, lo16s(dy + 1), si);
-      if (lo16s(r) !== 0) return r;                    // 0x447236..0x447239: test ax, ax; jne 0x4472e4
-      break clear;                                     // 0x44723f: jmp 0x447639
-    }
-    if (dy === 0) {                                    // 0x447244..0x447249: cmp word [ebp+0x18], 0x0; je 0x4472eb
-      if (dx > 0) {                                    // 0x4472eb..0x4472f2: mov cx, word [ebp+0x14]; test cx, cx; jle 0x447312
-        // 0x4472f4..0x447300: push esi; push [ebp+0x18]; dec cx; push ecx; push [ebp+0x10]; push edi; push ebx; call
-        r = sub_4470d0(ebx, edi, s2, lo16s(dx - 1), s4, si);
-        if (lo16s(r) !== 0) return r;                  // 0x447308..0x44730b: test ax, ax; jne 0x4472e4
-        break clear;                                   // 0x44730d: jmp 0x447639
-      }
-      // 0x447312..0x447322: push esi; push [ebp+0x18]; mov cx, word [ebp+0x14]; inc cx; push ecx; ...; call
-      r = sub_4470d0(ebx, edi, s2, lo16s(dx + 1), s4, si);
-      if (lo16s(r) !== 0) return r;                    // 0x44732a..0x44732d: test ax, ax; jne 0x4472e4
-      break clear;                                     // 0x44732f: jmp 0x447639
-    }
-    // 0x44724f..0x44725d: fild word [ebp+0x14]; fabs; fild word [ebp+0x18]; fabs; fucompp; fnstsw ax; sahf
-    sw = fcomSW(abs(fromInt32(dy)), abs(fromInt32(dx)));
-    // 0x44725e: jp 0x447266; 0x447260: je 0x447334 (|dy| == |dx|)
-    if ((sw & 0x400) === 0 && (sw & 0x4000) !== 0) {
-      // ---- 0x447334: diagonal ----
-      // 0x447334..0x447343: mov cx, word [ebp+0x14]; xor edx, edx; cmp cx, dx; jns 0x447349; cmp word [ebp+0x18], dx; js 0x4475c6
-      if (dx < 0 && dy < 0) {
-        // 0x4475c6..0x4475da: push esi; cx = dy + 1; push ecx; cx = dx + 1; push ecx; push [ebp+0x10]; push edi; push ebx; call
-        r = sub_4470d0(ebx, edi, s2, lo16s(dx + 1), lo16s(dy + 1), si);
-        if (lo16s(r) !== 0) return r;                  // 0x4475e2..0x4475e5: test ax, ax; jne 0x4472e4
-        break clear;                                   // 0x4475eb: jmp 0x447639
-      }
-      if (dx > 0 && dy > 0) {                          // 0x447349..0x447352: cmp cx, dx; jle 0x447358; cmp word [ebp+0x18], dx; jg 0x4475ed
-        // 0x4475ed..0x447601: push esi; cx = dy - 1; push ecx; cx = dx - 1; push ecx; push [ebp+0x10]; push edi; push ebx; call
-        r = sub_4470d0(ebx, edi, s2, lo16s(dx - 1), lo16s(dy - 1), si);
-        if (lo16s(r) !== 0) return r;                  // 0x447609..0x44760c: test ax, ax; jne 0x4472e4
-        break clear;                                   // 0x447612: jmp 0x447639
-      }
-      if (dx > 0 && dy < 0) {                          // 0x447358..0x447361: cmp cx, dx; jle 0x447367; cmp word [ebp+0x18], dx; js 0x447614
-        // 0x447614..0x447628: push esi; cx = dy + 1; push ecx; cx = dx - 1; push ecx; push [ebp+0x10]; push edi; push ebx; call
-        r = sub_4470d0(ebx, edi, s2, lo16s(dx - 1), lo16s(dy + 1), si);
-        if (lo16s(r) !== 0) return r;                  // 0x447630..0x447633: test ax, ax; jne 0x4472e4
-        break clear;                                   // falls into 0x447639
-      }
-      // 0x447367..0x447374: cmp cx, dx; jns 0x4472e4; cmp word [ebp+0x18], dx; jle 0x4472e4
-      if (dx >= 0 || dy <= 0) {
-        // UNVERIFIED: eax = fnstsw result of 0x44725b; only ax is defined (upper 16 bits are the caller's eax).
-        return sw;
-      }
-      // 0x44737a..0x44738a: push esi; dx' = dy - 1; push edx; inc cx (dx + 1); push ecx; push [ebp+0x10]; push edi; push ebx; call
-      r = sub_4470d0(ebx, edi, s2, lo16s(dx + 1), lo16s(dy - 1), si);
-      if (lo16s(r) !== 0) return r;                    // 0x447392..0x447395: test ax, ax; jne 0x4472e4
-      break clear;                                     // 0x44739b: jmp 0x447639
-    }
-    // 0x447266..0x447274: fild word [ebp+0x14]; fabs; fild word [ebp+0x18]; fabs; fcompp; fnstsw ax; sahf
-    sw = fcomSW(abs(fromInt32(dy)), abs(fromInt32(dx)));
-    if ((sw & 0x4100) === 0) {                         // 0x447275: ja 0x4473a0 (|dy| > |dx|)
-      // ---- 0x4473a0 ----
-      // 0x4473a0..0x4473a9: mov cx, word [ebp+0x14]; xor edx, edx; cmp cx, dx; jle 0x447448
-      if (dx > 0) {
-        // 0x4473af..0x4473b6: mov ax, word [ebp+0x18]; cmp ax, dx; jle 0x4473fd
-        if (dy > 0) {
-          // 0x4473b8..0x4473c5: push esi; dec ax; push eax; push ecx (dx); push [ebp+0x10]; push edi; push ebx;
-          // mov [ebp-0x10], eax; call
-          const var_10 = lo16s(dy - 1);
-          r = sub_4470d0(ebx, edi, s2, dx, var_10, si);
-          if (lo16s(r) !== 0) return r;                // 0x4473cd..0x4473d0: test ax, ax; jne 0x4472e4
-          // 0x4473d6..0x4473e7: push esi; push [ebp-0x10]; mov cx, word [ebp+0x14]; dec cx; push ecx; ...; call
-          r = sub_4470d0(ebx, edi, s2, lo16s(dx - 1), var_10, si);
-          if (lo16s(r) !== 0) return r;                // 0x4473ef..0x4473f2: test ax, ax; jne 0x4472e4
-          break clear;                                 // 0x4473f8: jmp 0x447639
-        }
-        // 0x4473fd..0x447410: push esi; mov cx, word [ebp+0x18]; inc cx; push ecx; push [ebp+0x14]; push [ebp+0x10];
-        // push edi; push ebx; mov [ebp-0xc], ecx; call
-        const var_c = lo16s(dy + 1);
-        r = sub_4470d0(ebx, edi, s2, s3, var_c, si);
-        if (lo16s(r) !== 0) return r;                  // 0x447418..0x44741b: test ax, ax; jne 0x4472e4
-        // 0x447421..0x447432: push esi; push [ebp-0xc]; mov cx, word [ebp+0x14]; dec cx; push ecx; ...; call
-        r = sub_4470d0(ebx, edi, s2, lo16s(dx - 1), var_c, si);
-        if (lo16s(r) !== 0) return r;                  // 0x44743a..0x44743d: test ax, ax; jne 0x4472e4
-        break clear;                                   // 0x447443: jmp 0x447639
-      }
-      // 0x447448..0x44744f: mov cx, word [ebp+0x18]; cmp cx, dx; jle 0x447498
-      if (dy > 0) {
-        // 0x447451..0x447460: push esi; dec cx; push ecx; push [ebp+0x14]; push [ebp+0x10]; push edi; push ebx;
-        // mov [ebp-0x8], ecx; call
-        const var_8 = lo16s(dy - 1);
-        r = sub_4470d0(ebx, edi, s2, s3, var_8, si);
-        if (lo16s(r) !== 0) return r;                  // 0x447468..0x44746b: test ax, ax; jne 0x4472e4
-        // 0x447471..0x447482: push esi; push [ebp-0x8]; mov cx, word [ebp+0x14]; inc cx; push ecx; ...; call
-        r = sub_4470d0(ebx, edi, s2, lo16s(dx + 1), var_8, si);
-        if (lo16s(r) !== 0) return r;                  // 0x44748a..0x44748d: test ax, ax; jne 0x4472e4
-        break clear;                                   // 0x447493: jmp 0x447639
-      }
-      // 0x447498..0x4474ab: push esi; mov cx, word [ebp+0x18]; inc cx; push ecx; push [ebp+0x14]; push [ebp+0x10];
-      // push edi; push ebx; mov [ebp-0x4], ecx; call
-      const var_4 = lo16s(dy + 1);
-      r = sub_4470d0(ebx, edi, s2, s3, var_4, si);
-      if (lo16s(r) !== 0) return r;                    // 0x4474b3..0x4474b6: test ax, ax; jne 0x4472e4
-      // 0x4474bc..0x4474cd: push esi; push [ebp-0x4]; mov cx, word [ebp+0x14]; inc cx; push ecx; ...; call
-      r = sub_4470d0(ebx, edi, s2, lo16s(dx + 1), var_4, si);
-      if (lo16s(r) !== 0) return r;                    // 0x4474d5..0x4474d8: test ax, ax; jne 0x4472e4
-      break clear;                                     // 0x4474de: jmp 0x447639
-    }
-    // 0x44727b..0x447289: fild word [ebp+0x18]; fabs; fild word [ebp+0x14]; fabs; fcompp; fnstsw ax; sahf
-    sw = fcomSW(abs(fromInt32(dx)), abs(fromInt32(dy)));
-    if ((sw & 0x4100) !== 0) {                         // 0x44728a: jbe 0x4472e4
-      // UNVERIFIED: eax = fnstsw result of 0x447287; only ax is defined (upper 16 bits are the caller's eax).
-      return sw;
-    }
-    // ---- |dx| > |dy| ----
-    // 0x44728c..0x447292: xor ecx, ecx; cmp word [ebp+0x18], cx; jle 0x44752e
-    if (dy > 0) {
-      // 0x447298..0x44729c: cmp word [ebp+0x14], cx; jle 0x4474e3
-      if (dx > 0) {
-        // 0x4472a2..0x4472b9: push esi; cx = dy - 1; push ecx; cx = dx - 1; push ecx; push [ebp+0x10]; push edi;
-        // push ebx; mov [ebp-0x20], ecx; call
-        const var_20 = lo16s(dx - 1);
-        r = sub_4470d0(ebx, edi, s2, var_20, lo16s(dy - 1), si);
-        if (lo16s(r) !== 0) return r;                  // 0x4472c1..0x4472c4: test ax, ax; jne 0x4472e4
-        // 0x4472c6..0x4472d3: push esi; push [ebp+0x18]; push [ebp-0x20]; push [ebp+0x10]; push edi; push ebx; call
-        r = sub_4470d0(ebx, edi, s2, var_20, s4, si);
-        if (lo16s(r) === 0) break clear;               // 0x4472db..0x4472de: test ax, ax; je 0x447639
-        return r;                                      // 0x4472e4: return eax
-      }
-      // ---- 0x4474e3 ----
-      // 0x4474e3..0x4474fa: push esi; cx = dy - 1; push ecx; cx = dx + 1; push ecx; push [ebp+0x10]; push edi;
-      // push ebx; mov [ebp-0x1c], ecx; call
-      const var_1c = lo16s(dx + 1);
-      r = sub_4470d0(ebx, edi, s2, var_1c, lo16s(dy - 1), si);
-      if (lo16s(r) !== 0) return r;                    // 0x447502..0x447505: test ax, ax; jne 0x4472e4
-      // 0x44750b..0x447518: push esi; push [ebp+0x18]; push [ebp-0x1c]; push [ebp+0x10]; push edi; push ebx; call
-      r = sub_4470d0(ebx, edi, s2, var_1c, s4, si);
-      if (lo16s(r) !== 0) return r;                    // 0x447520..0x447523: test ax, ax; jne 0x4472e4
-      break clear;                                     // 0x447529: jmp 0x447639
-    }
-    // ---- 0x44752e ----
-    // 0x44752e..0x447535: mov cx, word [ebp+0x14]; test cx, cx; jle 0x44757e
-    if (dx > 0) {
-      // 0x447537..0x44754a: push esi; dx' = dy + 1; push edx; dec cx; push ecx; push [ebp+0x10]; push edi; push ebx;
-      // mov [ebp-0x18], ecx; call
-      const var_18 = lo16s(dx - 1);
-      r = sub_4470d0(ebx, edi, s2, var_18, lo16s(dy + 1), si);
-      if (lo16s(r) !== 0) return r;                    // 0x447552..0x447555: test ax, ax; jne 0x4472e4
-      // 0x44755b..0x447568: push esi; push [ebp+0x18]; push [ebp-0x18]; push [ebp+0x10]; push edi; push ebx; call
-      r = sub_4470d0(ebx, edi, s2, var_18, s4, si);
-      if (lo16s(r) !== 0) return r;                    // 0x447570..0x447573: test ax, ax; jne 0x4472e4
-      break clear;                                     // 0x447579: jmp 0x447639
-    }
-    // 0x44757e..0x447595: push esi; cx = dy + 1; push ecx; cx = dx + 1; push ecx; push [ebp+0x10]; push edi; push ebx;
-    // mov [ebp-0x14], ecx; call
-    const var_14 = lo16s(dx + 1);
-    r = sub_4470d0(ebx, edi, s2, var_14, lo16s(dy + 1), si);
-    if (lo16s(r) !== 0) return r;                      // 0x44759d..0x4475a0: test ax, ax; jne 0x4472e4
-    // 0x4475a6..0x4475b3: push esi; push [ebp+0x18]; push [ebp-0x14]; push [ebp+0x10]; push edi; push ebx; call
-    r = sub_4470d0(ebx, edi, s2, var_14, s4, si);
-    if (lo16s(r) !== 0) return r;                      // 0x4475bb..0x4475be: test ax, ax; jne 0x4472e4
-    // 0x4475c4: jmp 0x447639
-  }
-  // ---- 0x447639 ----
-  // 0x447639..0x447646: movsx eax, word [ebp+0x18]; movsx ecx, si; add eax, ecx; movsx ebx, word [ebp-0x24]; imul ebx
-  let eax = Math.imul((dy + si) | 0, var_24);
-  eax = (eax + dx) | 0;                                // 0x447648..0x44764e: add eax, edi; movsx edx, word [ebp+0x14]; add eax, edx
-  edi[(eax + si) | 0] = 0;                             // 0x447650: mov byte [eax+ecx], 0x0
-  // UNVERIFIED: the original returns the pointer edi + eax (0x447654: jmp 0x4472e4); no caller reads it, the byte
-  // offset from the buffer start is returned instead.
-  return eax;
-}
-
-
-// Port of sub_447660 — PseudoC-result/sub_447660.c; ghidra fcn.00447660.c; disasm 0x447660
-// cdecl, 4 slots: s0 = world, s1 = visibility buffer, s2 = packed centre cell, s3 = r (word). Fills the
-// (2r+1)^2 buffer with 1, then walks the square rings i = 2..r and lets sub_4471d0 clear the occluded cells.
-// Returns eax: (2r+1)^2 when r < 2, else the last sub_4471d0 result (sub_447870 passes it on; no caller reads it).
-export function sub_447660(s0, s1, s2, s3) {
-  const edi = s1;                                      // 0x447669: mov edi, [ebp+0xc]
-  const si = lo16s(s3);                                // 0x44766c: mov si, word [ebp+0x14]
-  // 0x447670..0x447675: mov ecx, esi; add ecx, ecx; inc ecx; mov word [ebp-0xc], cx
-  const cx = lo16s(2 * si + 1);
-  let bx = 0;                                          // 0x447679: xor ebx, ebx
-  let eax = Math.imul(cx, cx);                         // 0x44767b..0x447680: movsx eax, cx; mov ecx, eax; imul ecx
-  if (eax > bx) {                                      // 0x447682..0x447684: cmp eax, ebx; jle 0x447698
-    const edx = eax;                                   // 0x447686: mov edx, eax
-    do {
-      edi[bx] = 1;                                     // 0x447688..0x44768b: movsx ecx, bx; mov byte [ecx+edi], 0x1
-      bx = lo16s(bx + 1);                              // 0x44768f: inc bx
-    } while (bx < edx);                                // 0x447691..0x447696: movsx ecx, bx; cmp ecx, edx; jl 0x447688
-  }
-  bx = 2;                                              // 0x447698: mov ebx, 0x2
-  if (si < bx) {                                       // 0x44769d..0x4476a0: cmp si, bx; jl 0x4476cd
-    return eax;                                        // 0x4476cd..0x4476d3: ret (eax = imul result)
-  }
-  let var_4 = lo16s(0xfffe);                           // 0x4476a2: mov word [ebp-0x4], 0xfffe
-  do {
-    let var_8 = var_4;                                 // 0x4476a8..0x4476ac: mov cx, word [ebp-0x4]; mov word [ebp-0x8], cx
-    if (var_8 <= bx) {                                 // 0x4476b0..0x4476b3: cmp cx, bx; jle 0x4476d4
-      do {
-        // 0x4476d4..0x4476e2: push esi; push [ebp-0x8]; push [ebp-0x4]; push [ebp+0x10]; push edi; push [ebp+0x8]; call
-        sub_4471d0(s0, edi, s2, var_4, var_8, si);
-        // 0x4476e7..0x4476f3: push esi; push [ebp-0x8]; push ebx; push [ebp+0x10]; push edi; push [ebp+0x8]; call
-        eax = sub_4471d0(s0, edi, s2, bx, var_8, si);
-        var_8 = lo16s(var_8 + 1);                      // 0x4476f8: inc word [ebp-0x8] (add esp, 0x30 @0x4476fc)
-      } while (var_8 <= bx);                           // 0x4476ff..0x447706: mov cx, word [ebp-0x8]; cmp cx, bx; jle 0x4476d4
-      // 0x447708: jmp 0x4476b5
-    }
-    let var_a = var_4;                                 // 0x4476b5..0x4476b9: mov cx, word [ebp-0x4]; mov word [ebp-0xa], cx
-    if (var_a <= bx) {                                 // 0x4476bd..0x4476c0: cmp cx, bx; jle 0x44770a
-      do {
-        // 0x44770a..0x447718: push esi; push [ebp-0x4]; push [ebp-0xa]; push [ebp+0x10]; push edi; push [ebp+0x8]; call
-        sub_4471d0(s0, edi, s2, var_a, var_4, si);
-        // 0x44771d..0x447729: push esi; push ebx; push [ebp-0xa]; push [ebp+0x10]; push edi; push [ebp+0x8]; call
-        eax = sub_4471d0(s0, edi, s2, var_a, bx, si);
-        var_a = lo16s(var_a + 1);                      // 0x44772e: inc word [ebp-0xa] (add esp, 0x30 @0x447732)
-      } while (var_a <= bx);                           // 0x447735..0x44773c: mov cx, word [ebp-0xa]; cmp cx, bx; jle 0x44770a
-      // 0x44773e: jmp 0x4476c2
-    }
-    var_4 = lo16s(var_4 - 1);                          // 0x4476c2: dec word [ebp-0x4]
-    bx = lo16s(bx + 1);                                // 0x4476c6: inc bx
-  } while (bx <= si);                                  // 0x4476c8..0x4476cb: cmp bx, si; jle 0x4476a8
-  return eax;                                          // 0x4476cd..0x4476d3: ret (eax = last sub_4471d0 result)
-}
-
-
 // Port of sub_447743 — PseudoC-result/sub_447743.c; ghidra fcn.00447743.c (absent); disasm 0x447743
 // cdecl, 4 slots: s0 = world, s1 = visibility buffer, s2 = packed centre cell, s3 = r (word). No direct call site
 // in capone_text.dis. Plain-disc visibility: for every (dx, dy) in [-r, r]^2 clears the buffer byte, then sets it to 1
@@ -639,9 +326,9 @@ export function sub_447743(s0, s1, s2, s3) {
         const var_22 = (var_26 + hi16s(s2)) & 0xffff;
         const pos = pack16(var_24, var_22);            // dword [ebp-0x24]
         // 0x4477c1..0x4477c9: push dword [ebp-0x24]; mov ecx, esi; call sub_43bfb0
-        eax = sub_43bfb0(esi, pos);
+        eax = esi.isCellInMapBounds(pos);
         if (eax !== 0) {                               // 0x4477ce..0x4477d0: test eax, eax; je 0x447844
-          eax = sub_43ab00(esi, pos);                  // 0x4477d2..0x4477d7: push dword [ebp-0x24]; mov ecx, esi; call sub_43ab00
+          eax = esi.getCellObjectId(pos);                  // 0x4477d2..0x4477d7: push dword [ebp-0x24]; mov ecx, esi; call sub_43ab00
           const cell = esi.vt4(eax);      // 0x4477dc..0x4477e1: push eax; mov ecx, esi; call [vt+0x4]
           eax = cell.isSeeThrough();              // 0x4477e4..0x4477e8: mov ecx, eax; call [vt+0x168]
           if (eax !== 0) {                             // 0x4477ee..0x4477f0: test eax, eax; je 0x447844
@@ -670,46 +357,6 @@ export function sub_447743(s0, s1, s2, s3) {
   } while (var_28 <= di);                              // 0x447859..0x447860: mov cx, word [ebp-0x28]; cmp cx, di; jle 0x447776
   return eax;                                          // 0x447866..0x44786c: ret
 }
-
-
-// Port of sub_447870 — PseudoC-result/sub_447870.c; ghidra fcn.00447870.c; disasm 0x447870
-// cdecl, 4 slots: s0 = world, s1 = visibility buffer, s2 = packed centre cell, s3 = radius / shape (word).
-// Radii 8, 4, 3 and 9 use precomputed shape routines on the scratch grid 0x4e3058 (G.data_4e3058, uint8[31*31],
-// _globals.md); any other value runs the ray walk sub_447660. Returns eax of the last call.
-export function sub_447870(s0, s1, s2, s3) {
-  const ebx = s0;                                      // 0x447876: mov ebx, [ebp+0x8]
-  const esi = s1;                                      // 0x447879: mov esi, [ebp+0xc]
-  const edi = s2;                                      // 0x44787c: mov edi, [ebp+0x10]
-  if (lo16s(s3) === 0x8) {                             // 0x44787f..0x447884: cmp word [ebp+0x14], 0x8; jne 0x4478a4
-    // 0x447886..0x44788e: push edi; mov ecx, 0x4e3058; push ecx; push ebx; call sub_448640
-    sub_448640(ebx, G.data_4e3058, edi);
-    // 0x447893..0x44789a: mov ecx, 0x4e3058; push ecx; push esi; call sub_44c237; add esp, 0x14 @0x44789f
-    return sub_44c237(esi, G.data_4e3058);             // 0x4478a2: jmp 0x4478c6 (ret)
-  }
-  const cx = lo16s(s3);                                // 0x4478a4: mov cx, word [ebp+0x14]
-  if (cx === 0x4) {                                    // 0x4478a8..0x4478ac: cmp cx, 0x4; je 0x4478cb
-    // 0x4478cb..0x4478d3: push edi; mov ecx, 0x4e3058; push ecx; push ebx; call sub_456f8c
-    sub_456f8c(ebx, G.data_4e3058, edi);
-    // 0x4478d8..0x4478df: mov ecx, 0x4e3058; push ecx; push esi; call sub_457d79; add esp, 0x14 @0x4478e4
-    return sub_457d79(esi, G.data_4e3058);             // 0x4478e7: jmp 0x4478c6
-  }
-  if (cx === 0x3) {                                    // 0x4478ae..0x4478b2: cmp cx, 0x3; je 0x4478e9
-    // 0x4478e9..0x4478f1: push edi; mov ecx, 0x4e3058; push ecx; push ebx; call sub_4565be
-    sub_4565be(ebx, G.data_4e3058, edi);
-    // 0x4478f6..0x4478fd: mov ecx, 0x4e3058; push ecx; push esi; call sub_456d98; add esp, 0x14 @0x447902
-    return sub_456d98(esi, G.data_4e3058);             // 0x447905: jmp 0x4478c6
-  }
-  if (cx === 0x9) {                                    // 0x4478b4..0x4478b8: cmp cx, 0x9; je 0x447907
-    // 0x447907..0x44790f: push edi; mov ecx, 0x4e3058; push ecx; push ebx; call sub_44e2ec
-    sub_44e2ec(ebx, G.data_4e3058, edi);
-    // 0x447914..0x44791b: mov ecx, 0x4e3058; push ecx; push esi; call sub_453bf1; add esp, 0x14 @0x447920
-    return sub_453bf1(esi, G.data_4e3058);             // 0x447923: jmp 0x4478c6
-  }
-  // 0x4478ba..0x4478be: push ecx (low word = cx; sub_447660 reads it as a word @0x44766c); push edi; push esi;
-  // push ebx; call sub_447660; add esp, 0x10 @0x4478c3
-  return sub_447660(ebx, esi, edi, cx);
-}
-
 
 // Port of sub_4479e0 — PseudoC-result/sub_4479e0.c; disasm 0x4479e0
 // Not a function: _abi.json "fragment_of": ["sub_447962"]; entry 7 of the jump table at 0x48db54 (_globals.md:

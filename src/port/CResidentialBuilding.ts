@@ -20,7 +20,7 @@ import { fieldPtr, i16, ult } from "../runtime/mem.js";
 import { sub_437780 } from "./C437693.js";
 import { sub_402cb0 } from "./CPtr.js";
 import { sub_467000 } from "./CStringTable.js";
-import { CStaticObject, setClass, sub_4027e0, sub_430220, sub_43ad83, sub_43aef0, sub_43af10, sub_43b187, sub_43c150 } from "./classes.ts";
+import { CStaticObject, setClass, sub_4027e0, sub_430220, sub_43ad83, sub_43b187 } from "./classes.ts";
 import { sub_469380, sub_46956c } from "./crt.js";
 import { sub_402ca0, sub_402ce0, sub_402d30 } from "./free_402000.js";
 import { sub_402d20 } from "./free_402d20.js";
@@ -37,22 +37,6 @@ export function sub_4023d0(arg1: any, arg2: any, arg3: any, arg4: any) {
   return arg1;                      // 0x4023ef: mov eax, ebx
 }
 
-// Port of sub_4023f6 — PseudoC-result/sub_4023f6.c; ghidra fcn.004023f6.c; disasm 0x4023f6
-// Non-slot method: thiscall (this, CPtr* out), ret 4 (0x40242c). Stores a random int16 in out, returns out.
-export function sub_4023f6(arg1: any, arg2: any) {
-  const var_8 = arg1;                       // 0x4023fc: mov [ebp-8], ecx
-  const var_4 = zeroInit({}, 'CPtr');       // [ebp-4] stack CPtr (decision X2 / X3)
-  // 0x4023ff..0x402409: lea eax, [ebp-4]; push eax; ecx = [this+8]; call sub_43c150 (result unused)
-  sub_43c150(var_8.field_0x8, var_4);
-  // 0x40240e: call sub_402ca0 (reads no ecx; returns sub_402cd0() = 0x2760)
-  const eax_1 = sub_402ca0();
-  // 0x402413..0x40241a: push eax; ecx = [this+8]; call sub_43b187 (sub_43b187 reads no ecx, 1 stack arg, ret 4)
-  const eax_2 = sub_43b187(eax_1);
-  // 0x40241f: cwde
-  // 0x402420..0x402424: push eax; ecx = [ebp+8]; call sub_402cb0 (CPtr set, returns this = out)
-  return sub_402cb0(arg2, i16(eax_2));
-}
-
 // vtable 0x475790
 export class CResidentialBuilding extends CStaticObject {
     // Port of sub_402430 — PseudoC-result/sub_402430.c; ghidra fcn.00402430.c (absent); disasm 0x402430
@@ -64,10 +48,10 @@ export class CResidentialBuilding extends CStaticObject {
       const var_8 = zeroInit({}, 'CPtr');       // [ebp-8] stack CPtr
       const var_4 = zeroInit({}, 'CPtr');       // [ebp-4] stack CPtr
       // 0x402440..0x402447: lea eax, [ebp-0x10]; push eax; ecx = [ebx+8]; call sub_43c150 (current time -> var_10)
-      sub_43c150(this.field_0x8, var_10);
+      this.field_0x8.copyGameTimeTo(var_10);
       // 0x40244c..0x402457: lea eax, [ebp-8]; push eax; ecx = ebx; call sub_4023f6; push dword [eax]
       // (this dword stays on the stack as sub_402d20's 2nd cdecl arg)
-      const s1 = sub_4023f6(this, var_8).field_0x0;
+      const s1 = this.rollShoppingDelay(var_8).field_0x0;
       // 0x402459..0x402465: lea eax, [ebp-0xc]; push eax; lea ecx, [ebp-0x10]; call sub_402ce0 (ret 4); push dword [eax]
       const s0 = sub_402ce0(var_10, var_c).field_0x0;
       // 0x402467..0x40246c: call sub_402d20 (cdecl, returns s0 + s1); add esp, 8
@@ -75,7 +59,7 @@ export class CResidentialBuilding extends CStaticObject {
       // 0x40246f..0x402478: push eax; lea ecx, [ebp-4]; call sub_402cb0; push dword [eax]
       const v = sub_402cb0(var_4, eax_3).field_0x0;
       // 0x40247a..0x402480: push 1; push ebx; ecx = [ebx+8]; call sub_43af10 (ret 0xc); its eax is returned
-      return sub_43af10(this.field_0x8, this, 1, v);
+      return this.field_0x8.scheduleEvent(this, 1, v);
     }
 
     // Port of sub_402490 — PseudoC-result/sub_402490.c; ghidra fcn.00402490.c (absent); disasm 0x402490
@@ -86,12 +70,12 @@ export class CResidentialBuilding extends CStaticObject {
       const var_8 = zeroInit({}, 'CPtr');       // [ebp-8] stack CPtr
       const var_4 = zeroInit({}, 'CPtr');       // [ebp-4] stack CPtr
       // 0x402499..0x4024a0: lea eax, [ebp-0x10]; push eax; ecx = [ebx+8]; call sub_43c150 (current time -> var_10)
-      sub_43c150(this.field_0x8, var_10);
+      this.field_0x8.copyGameTimeTo(var_10);
       // 0x4024a5..0x4024a9: ecx = ebx; call [vt+0x170] (no pushes; for this class sub_4024f4, plain ret)
       this.spendAtCheapestBusiness();
       // 0x4024af..0x4024ba: lea eax, [ebp-8]; push eax; ecx = ebx; call sub_4023f6; push dword [eax]
       // (this dword stays on the stack as sub_402d20's 2nd cdecl arg)
-      const s1 = sub_4023f6(this, var_8).field_0x0;
+      const s1 = this.rollShoppingDelay(var_8).field_0x0;
       // 0x4024bc..0x4024c8: lea eax, [ebp-0xc]; push eax; lea ecx, [ebp-0x10]; call sub_402d30 (ret 4); push dword [eax]
       const s0 = sub_402d30(var_10, var_c).field_0x0;
       // 0x4024ca..0x4024cf: call sub_402d20 (cdecl, returns s0 + s1); add esp, 8
@@ -99,7 +83,7 @@ export class CResidentialBuilding extends CStaticObject {
       // 0x4024d2..0x4024db: push eax; lea ecx, [ebp-4]; call sub_402cb0; push dword [eax]
       const v = sub_402cb0(var_4, eax_3).field_0x0;
       // 0x4024dd..0x4024e3: push 1; push ebx; ecx = [ebx+8]; call sub_43af10 (ret 0xc)
-      sub_43af10(this.field_0x8, this, 1, v);
+      this.field_0x8.scheduleEvent(this, 1, v);
       return 1;                                 // 0x4024e8: mov eax, 1
     }
 
@@ -132,7 +116,7 @@ export class CResidentialBuilding extends CStaticObject {
       // 0x402509..0x402510: push 0 (ecx); push 4; push 0 (ecx); ecx = [esi+8]; call sub_43aef0.
       // sub_43aef0 (ret 4) pops only the last push (index 0); the dwords 4 and 0 stay on the stack and
       // are the stack args of the following list call (CObList slot +0 sub_4169b0, ret 8).
-      const var_c = sub_43aef0(this.field_0x8, 0);   // 0x402515..0x402517: mov ecx, eax; mov [ebp-0xc], ecx
+      const var_c = this.field_0x8.getCategoryList(0);   // 0x402515..0x402517: mov ecx, eax; mov [ebp-0xc], ecx
       let ebx: any = var_c.vt0(4, 0);     // 0x40251a..0x40251e: call [edx]; mov ebx, eax
       if (ebx !== 0) {                              // 0x402520..0x402522: test ebx, ebx; jne 0x402554
         do {
@@ -306,6 +290,22 @@ export class CResidentialBuilding extends CStaticObject {
     // _abi.json: params [ecx] (Q1).
     getFootprintSize(): any {
       return 1; // 0x402676: mov eax, 0x1; 0x40267c: ret
+    }
+
+    // Port of sub_4023f6 — PseudoC-result/sub_4023f6.c; ghidra fcn.004023f6.c; disasm 0x4023f6
+    // Non-slot method: thiscall (this, CPtr* out), ret 4 (0x40242c). Stores a random int16 in out, returns out.
+    /** Stores a random delay below 0x2760 in outDelay and returns it. */
+    rollShoppingDelay(outDelay: any): any {
+      const var_4 = zeroInit({}, 'CPtr');       // [ebp-4] stack CPtr (decision X2 / X3)
+      // 0x4023ff..0x402409: lea eax, [ebp-4]; push eax; ecx = [this+8]; call sub_43c150 (result unused)
+      this.field_0x8.copyGameTimeTo(var_4);
+      // 0x40240e: call sub_402ca0 (reads no ecx; returns sub_402cd0() = 0x2760)
+      const eax_1 = sub_402ca0();
+      // 0x402413..0x40241a: push eax; ecx = [this+8]; call sub_43b187 (sub_43b187 reads no ecx, 1 stack arg, ret 4)
+      const eax_2 = sub_43b187(eax_1);
+      // 0x40241f: cwde
+      // 0x402420..0x402424: push eax; ecx = [ebp+8]; call sub_402cb0 (CPtr set, returns this = out)
+      return sub_402cb0(outDelay, i16(eax_2));
     }
 
     vt170(...args: any[]): any { return (this as any).spendAtCheapestBusiness(...args); }   // call sites not yet resolved

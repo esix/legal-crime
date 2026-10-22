@@ -3,7 +3,7 @@
 // Slots: +0x0 sub_463774, +0x4 sub_4637e0, +0x8 sub_4635e0 (inherited).
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
-import { CNetMsgBase, setClass, sub_43aef0, sub_4635b0 } from "./classes.ts";
+import { CNetMsgBase, setClass, sub_4635b0 } from "./classes.ts";
 // </imports>
 
 // Port of sub_463750 — PseudoC-result/sub_463750.c; ghidra fcn.00463750.c; disasm 0x463750
@@ -26,7 +26,7 @@ export class CNetMsg_491394 extends CNetMsgBase {
     isEpisodeEndMet(world: any): any {
       // 0x46377e..0x463787: push 0; push 4; push 1; ecx = [ebp+0x8]; call sub_43aef0 (ret 4: pops only the 1).
       // The dwords 4 and 0 (pushed at 0x463780/0x46377e) stay on the stack as the args of [edx] (§7a stack-sharing).
-      const esi = sub_43aef0(world, 1);                      // 0x46378c: mov esi, eax
+      const esi = world.getCategoryList(1);                      // 0x46378c: mov esi, eax
       let ebx: any = esi.vt0(4, 0);               // 0x46378e..0x463794: mov ecx, esi; mov edx, [esi]; call [edx]; mov ebx, eax
       if (ebx === 0) {                                    // 0x463796..0x463798: test ebx, ebx; jne 0x4637a5
         return 0;                                         // 0x46379a: xor eax, eax; ret 0x4

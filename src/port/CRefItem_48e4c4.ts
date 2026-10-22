@@ -7,7 +7,7 @@
 import { G } from "../runtime/globals.js";
 import { ref } from "../runtime/mem.js";
 import { sub_467000 } from "./CStringTable.js";
-import { CRefItem, setClass, sub_4176c0, sub_417710, sub_43f643 } from "./classes.ts";
+import { CRefItem, setClass, sub_4176c0, sub_43f643 } from "./classes.ts";
 import { sub_469210, sub_46af0c } from "./crt.js";
 // </imports>
 
@@ -53,7 +53,7 @@ export class CRefItem_48e4c4 extends CRefItem {
     // Deleting dtor (vtable 0x48e4c4 slot +0). __thiscall (ecx = this), 1 stack slot (ret 0x4): s0 = flags.
     destroy(flags: any): any {
             setClass(this, CRefItem_48e4c4);                         // 0x45fcea: mov dword [ebx], 0x48e4c4
-            sub_417710(this);                                // 0x45fcf0..0x45fcf2: mov ecx, ebx; call sub_417710
+            this.destructRefItem();                                // 0x45fcf0..0x45fcf2: mov ecx, ebx; call sub_417710
             if ((flags & 0x1) !== 0) {                         // 0x45fcf7..0x45fcfb: test byte [ebp+0x8], 0x1; je 0x45fd06
                 sub_46af0c(this);                            // 0x45fcfd..0x45fd03: push ebx; call sub_46af0c (operator delete); add esp, 0x4
             }

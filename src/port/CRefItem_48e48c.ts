@@ -11,7 +11,7 @@
 import { zeroInit } from "../runtime/layouts.js";
 import { csbyte, fieldPtr, i16, localRef } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_10, Ordinal_WSOCK32_52, Ordinal_WSOCK32_9 } from "../runtime/win32.js";
-import { CRefItem, setClass, sub_4176c0, sub_417710, sub_43f833, sub_43f8b0, sub_43fde0 } from "./classes.ts";
+import { CRefItem, setClass, sub_4176c0, sub_43f833, sub_43f8b0, sub_43fde0 } from "./classes.ts";
 import { sub_469210, sub_469380, sub_46af0c } from "./crt.js";
 // </imports>
 
@@ -165,7 +165,7 @@ export class CRefItem_48e48c extends CRefItem {
     // Deleting dtor (vtable 0x48e48c slot +0). __thiscall (ecx = this), 1 stack slot (ret 0x4): s0 = flags.
     destroy(flags: any): any {
             setClass(this, CRefItem_48e48c);         // 0x45f29a: mov dword [ebx], 0x48e48c
-            sub_417710(this);                // 0x45f2a0..0x45f2a2: mov ecx, ebx; call sub_417710
+            this.destructRefItem();                // 0x45f2a0..0x45f2a2: mov ecx, ebx; call sub_417710
             if ((flags & 0x1) !== 0) {         // 0x45f2a7..0x45f2ab: test byte [ebp+0x8], 0x1; je 0x45f2b6
                 sub_46af0c(this);            // 0x45f2ad..0x45f2b3: push ebx; call sub_46af0c (operator delete); add esp, 0x4
             }

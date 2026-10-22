@@ -3,7 +3,7 @@
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { lo16u } from "../runtime/mem.js";
-import { CControl_Id07, setClass, sub_4049b0, sub_4049e0, sub_404c00, sub_404c80, sub_43b1a0 } from "./classes.ts";
+import { CControl_Id07, setClass, sub_4049b0, sub_4049e0, sub_404c80, sub_43b1a0 } from "./classes.ts";
 // </imports>
 
 // vtable 0x485964
@@ -20,7 +20,7 @@ export class CControl_Id19 extends CControl_Id07 {
     // [ebp-4] = &this->+0x08; the world pointer is re-loaded from it before every call.
     onTimerEvent(eventCode: any): any {
       // 0x404a1e..0x404a26: eax = &this->+8; ecx = *eax; call sub_404c00 (returns ax only)
-      const ax = sub_404c00(this.field_0x8);
+      const ax = this.field_0x8.getLocalPlayerNumber();
       if (lo16u(ax) === lo16u(this.field_0x14)) {                   // 0x404a2b..0x404a2f: cmp ax, word [ebx+0x14]; jne 0x404a4a (16-bit equality)
         const eax = sub_404c80(this.field_0x8);                     // 0x404a31..0x404a36: ecx = *[ebp-4]; call sub_404c80
         if ((eax | 0) === (this.field_0x10 | 0)) {                  // 0x404a3b..0x404a3e: cmp eax, dword [ebx+0x10]; jne 0x404a4a

@@ -4,7 +4,7 @@
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { ugt } from "../runtime/mem.js";
-import { CCommand, CCommandEx, setClass, sub_414da0, sub_426af5, sub_4278b5, sub_4278e0, sub_43ae61, sub_43c184 } from "./classes.ts";
+import { CCommand, CCommandEx, setClass, sub_426af5, sub_4278b5, sub_4278e0 } from "./classes.ts";
 import { sub_46af0c } from "./crt.js";
 // </imports>
 
@@ -45,7 +45,7 @@ export class CCommand_Id23 extends CCommandEx {
           return 1;                           // 0x42858e
         }
         // 0x428557..0x42855c: ecx = [[ebp-0xc]] (world); call sub_414da0
-        if (sub_414da0(this.field_0x8) === 0) { // 0x428561..0x428563: test eax, eax; jne 0x42859b
+        if (this.field_0x8.isCommandRelayEnabled() === 0) { // 0x428561..0x428563: test eax, eax; jne 0x42859b
           // 0x428565..0x42856c: ecx = [[ebp-8]] (field_0x28); call [vt+0x12c]
           const ebx = this.field_0x28.getHostObject();   // 0x428572: mov ebx, eax
           if (ebx) {                          // 0x428574..0x428576: test ebx, ebx; je 0x42859b
@@ -132,7 +132,7 @@ export class CCommand_Id23 extends CCommandEx {
     // vtable slot +0x88; fastcall (ecx = this), plain ret (0x428710).
     finishCommand(): any {
       // 0x4286f6..0x4286fc: push 0xf; push ebx; ecx = [ebx+8] (world); call sub_43ae61 (ret 8)
-      sub_43ae61(this.field_0x8, this, 0xf);
+      this.field_0x8.addToCategoryList(this, 0xf);
       // 0x428701..0x428708: push 0; ecx = [ebx+0x28]; call [vt+0x9c]
       return this.field_0x28.setCurrentCommand(0);   // 0x42870e..0x428710: eax = its result
     }
@@ -148,7 +148,7 @@ export class CCommand_Id23 extends CCommandEx {
       }
       const eax_1 = ebx.getOwner();    // 0x42872b..0x42872f: ecx = ebx; call [vt+0x78]; 0x428732: push eax
       // 0x428733..0x428736: ecx = [esi+8]; call sub_43c184; 0x42873b..0x42873d: mov ecx, eax; pop eax
-      const ecx_1 = sub_43c184(this.field_0x8);
+      const ecx_1 = this.field_0x8.getLocalPlayer();
       if (eax_1 !== ecx_1) {                  // 0x42873e..0x428740: cmp eax, ecx; jne 0x42874e
         return eax_1;                         // 0x42874e..0x428751: eax = popped vt[+0x78] result
       }
@@ -182,6 +182,16 @@ export class CCommand_Id23 extends CCommandEx {
     /** Returns the action mode (+0x5c) copied from the param list at execute. */
     getActionMode(): any {
       return this.field_0x5c;                 // 0x429934..0x42993a: [ebp-4] = ecx; eax = [[ebp-4]+0x5c]
+    }
+
+    // Port of sub_4298b0 — PseudoC-result/sub_4298b0.c; ghidra fcn.004298b0.c; disasm 0x4298b0
+    // __thiscall (ecx = this, a CCommandEx-derived object; field_0x54 is a CPtr), ret 4: s0 = out CPtr.
+    // *out = this->field_0x54; returns out.
+    /** Copies the command's timestamp CPtr (+0x54) into outTime and returns it. */
+    getTimestamp(outTime: any): any {
+        const eax = this.field_0x54.field_0x0;              // 0x4298b7..0x4298ba: mov eax, [eax+0x54] (CPtr dword)
+        outTime.field_0x0 = eax >>> 0;                            // 0x4298bd..0x4298c0: mov ecx, [ebp+0x8]; mov [ecx], eax (u32)
+        return outTime;                                           // 0x4298c2: mov eax, ecx
     }
 
     vt90(...args: any[]): any { return (this as any).getActionMode(...args); }   // call sites not yet resolved

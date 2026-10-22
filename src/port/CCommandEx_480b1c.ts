@@ -2,7 +2,7 @@
 // No own fields: +0x28 = actor, +0x2c = destination (CCommandEx fields). Slot +0x50 reports 0x1c.
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
-import { CCommandEx, setClass, sub_426af5, sub_4278e0, sub_43ae61 } from "./classes.ts";
+import { CCommandEx, setClass, sub_426af5, sub_4278e0 } from "./classes.ts";
 import { sub_46af0c } from "./crt.js";
 // </imports>
 
@@ -46,7 +46,7 @@ export class CCommandEx_480b1c extends CCommandEx {
     // vtable slot +0x88; fastcall (ecx = this), plain `ret` (0x423f70).
     finishCommand(): any {
       // 0x423f56..0x423f5c: push 0xf; push ebx; ecx = [ebx+8] (world); call sub_43ae61 (ret 8)
-      sub_43ae61(this.field_0x8, this, 0xf);
+      this.field_0x8.addToCategoryList(this, 0xf);
       // 0x423f61..0x423f68: push 0; ecx = [ebx+0x28] (actor); call [vt+0x9c]; eax = its result
       return this.field_0x28.setCurrentCommand(0);
     }

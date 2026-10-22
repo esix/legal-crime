@@ -41,22 +41,6 @@ export function sub_4060a1(arg1: any) {
     return ebx;                                         // 0x40610f: mov eax, ebx
 }
 
-// Port of sub_406114 — PseudoC-result/sub_406114.c; ghidra fcn.00406114.c; disasm 0x406114
-// Non-virtual dtor. __thiscall (ecx = this), plain `ret`, no stack params. Frees the +0x14 buffer.
-export function sub_406114(arg1: any) {
-    const ebx = arg1;                                   // 0x406118: mov ebx, ecx
-    setClass(ebx, CTextWidget);                             // 0x40611a: mov dword [ebx], 0x476650
-    const eax = ebx.field_0x14;                         // 0x406120: mov eax, [ebx+0x14]
-    if (eax !== 0) {                                    // 0x406123: test eax, eax; je 0x406130
-        // 0x406127..0x40612d: push eax; call sub_46af0c (free); add esp, 4
-        // UNVERIFIED: the original's eax here is sub_46af0c's p - 4 (0x46af1c..0x46af1f: mov eax,[ebp+8]; sub eax,4) on the
-        // uncontended path (else whatever sub_46e598 at 0x46af3d leaves), an interior heap pointer that cannot be
-        // represented (the shim returns nothing); ghidra types this dtor void.
-        return sub_46af0c(eax);
-    }
-    return eax;                                         // 0x406130: eax = [ebx+0x14] = 0
-}
-
 // vtable 0x476650
 export class CTextWidget extends CTextWidgetBase {
     // Port of sub_406133 — PseudoC-result/sub_406133.c; ghidra fcn.00406133.c (absent); disasm 0x406133
@@ -391,14 +375,14 @@ export class CTextWidget extends CTextWidgetBase {
         } else if ((keyCode & 0xffff) === 0x9) {               // 0x4065fc: cmp word [ebp+8], 9; je 0x406880
             // 0x406880..0x406889: push [esi+0xb]; mov ecx, [0x477994]; call sub_4072c0 (ret 4)
             sub_4072c0(G.data_477994, this.field_0xb);
-            sub_4072e0(this, 0);                             // 0x40688e..0x406892: push 0; mov ecx, esi; call sub_4072e0
-            sub_4072e0(this.field_0xb, 1);                   // 0x406897..0x40689c: push 1; mov ecx, [esi+0xb]; call sub_4072e0
+            this.setFocused(0);                             // 0x40688e..0x406892: push 0; mov ecx, esi; call sub_4072e0
+            this.field_0xb.setFocused(1);                   // 0x406897..0x40689c: push 1; mov ecx, [esi+0xb]; call sub_4072e0
             // 0x4068a1: jmp 0x40662f
         } else if ((keyCode & 0xffff) === 0xb) {               // 0x406607: cmp word [ebp+8], 0xb; jne 0x40662f
             // 0x40660e..0x406617: push [esi+0xf]; mov ecx, [0x477994]; call sub_4072c0 (ret 4)
             sub_4072c0(G.data_477994, this.field_0xf);
-            sub_4072e0(this, 0);                             // 0x40661c..0x406620: push 0; mov ecx, esi; call sub_4072e0
-            sub_4072e0(this.field_0xf, 1);                   // 0x406625..0x40662a: push 1; mov ecx, [esi+0xf]; call sub_4072e0
+            this.setFocused(0);                             // 0x40661c..0x406620: push 0; mov ecx, esi; call sub_4072e0
+            this.field_0xf.setFocused(1);                   // 0x406625..0x40662a: push 1; mov ecx, [esi+0xf]; call sub_4072e0
         }
         // 0x40662f
         SetTextAlign(hdcRef.get(), var_10);                 // 0x40662f..0x406635: call [0x401f68]
@@ -407,104 +391,148 @@ export class CTextWidget extends CTextWidgetBase {
         var_18.releaseDC(hdcRef.get());
         return 0;                                           // 0x406655: xor eax, eax; ret 8
     }
-}
+    // Port of sub_406114 — PseudoC-result/sub_406114.c; ghidra fcn.00406114.c; disasm 0x406114
+    // Non-virtual dtor. __thiscall (ecx = this), plain `ret`, no stack params. Frees the +0x14 buffer.
+    /** Non-virtual dtor: restores the vtable and frees the text buffer. */
+    destructTextBox(): any {
+        setClass(this, CTextWidget);                             // 0x40611a: mov dword [ebx], 0x476650
+        const eax = this.field_0x14;                         // 0x406120: mov eax, [ebx+0x14]
+        if (eax !== 0) {                                    // 0x406123: test eax, eax; je 0x406130
+            // 0x406127..0x40612d: push eax; call sub_46af0c (free); add esp, 4
+            // UNVERIFIED: the original's eax here is sub_46af0c's p - 4 (0x46af1c..0x46af1f: mov eax,[ebp+8]; sub eax,4) on the
+            // uncontended path (else whatever sub_46e598 at 0x46af3d leaves), an interior heap pointer that cannot be
+            // represented (the shim returns nothing); ghidra types this dtor void.
+            return sub_46af0c(eax);
+        }
+        return eax;                                         // 0x406130: eax = [ebx+0x14] = 0
+    }
 
-// Port of sub_4068a6 — PseudoC-result/sub_4068a6.c; ghidra fcn.004068a6.c; disasm 0x4068a6
-// Init geometry/buffer. __thiscall (ecx = this), ret 0x18:
-//   s0 = capacity ([ebp+8]), s1 = x ([ebp+0xc]), s2 = y ([ebp+0x10]), s3 = width ([ebp+0x14]),
-//   s4 = font index ([ebp+0x18]; > 0x63 selects alternate colour and subtracts 0x64), s5 = height ([ebp+0x1c]).
-// Returns 1 if operator new failed, else 0.
-export function sub_4068a6(arg1: any, arg2: any, arg3: any, arg4: any, arg5: any, arg6: any, arg7: any) {
-    const ebx = arg1;                                   // 0x4068aa: mov ebx, ecx
-    const ecx = arg6 | 0;                               // 0x4068ac: mov ecx, [ebp+0x18]
-    ebx.field_0x1c = arg3 | 0;                          // 0x4068af..0x4068b2: mov [ebx+0x1c], [ebp+0xc]
-    ebx.field_0x20 = arg4 | 0;                          // 0x4068b5..0x4068b8: mov [ebx+0x20], [ebp+0x10]
-    ebx.field_0x24 = arg5 | 0;                          // 0x4068bb..0x4068be: mov [ebx+0x24], [ebp+0x14]
-    ebx.field_0x28 = arg7 | 0;                          // 0x4068c1..0x4068c4: mov [ebx+0x28], [ebp+0x1c]
-    if (ecx > 0x63) {                                   // 0x4068c7: cmp ecx, 0x63; jle 0x4068db
-        ebx.field_0x38 = 1;                             // 0x4068cc: mov dword [ebx+0x38], 1
-        ebx.field_0x2c = (ecx - 0x64) | 0;              // 0x4068d3..0x4068d6: lea eax,[ecx-0x64]; mov [ebx+0x2c], eax
-    } else {
-        ebx.field_0x2c = ecx;                           // 0x4068db: mov [ebx+0x2c], ecx
+    // Port of sub_4068a6 — PseudoC-result/sub_4068a6.c; ghidra fcn.004068a6.c; disasm 0x4068a6
+    // Init geometry/buffer. __thiscall (ecx = this), ret 0x18:
+    //   s0 = capacity ([ebp+8]), s1 = x ([ebp+0xc]), s2 = y ([ebp+0x10]), s3 = width ([ebp+0x14]),
+    //   s4 = font index ([ebp+0x18]; > 0x63 selects alternate colour and subtracts 0x64), s5 = height ([ebp+0x1c]).
+    // Returns 1 if operator new failed, else 0.
+    /** Sets position/size/font and allocates a zeroed text buffer; returns 1 on alloc failure. */
+    initLayout(capacity: any, x: any, y: any, width: any, fontIndex: any, height: any): any {
+        const ecx = fontIndex | 0;                               // 0x4068ac: mov ecx, [ebp+0x18]
+        this.field_0x1c = x | 0;                          // 0x4068af..0x4068b2: mov [ebx+0x1c], [ebp+0xc]
+        this.field_0x20 = y | 0;                          // 0x4068b5..0x4068b8: mov [ebx+0x20], [ebp+0x10]
+        this.field_0x24 = width | 0;                          // 0x4068bb..0x4068be: mov [ebx+0x24], [ebp+0x14]
+        this.field_0x28 = height | 0;                          // 0x4068c1..0x4068c4: mov [ebx+0x28], [ebp+0x1c]
+        if (ecx > 0x63) {                                   // 0x4068c7: cmp ecx, 0x63; jle 0x4068db
+            this.field_0x38 = 1;                             // 0x4068cc: mov dword [ebx+0x38], 1
+            this.field_0x2c = (ecx - 0x64) | 0;              // 0x4068d3..0x4068d6: lea eax,[ecx-0x64]; mov [ebx+0x2c], eax
+        } else {
+            this.field_0x2c = ecx;                           // 0x4068db: mov [ebx+0x2c], ecx
+        }
+        let eax: any = this.field_0x14;                           // 0x4068de: mov eax, [ebx+0x14]
+        if (eax !== 0) {                                    // 0x4068e1: test eax, eax; je 0x4068ee
+            sub_46af0c(eax);                                // 0x4068e5..0x4068eb: push eax; call sub_46af0c (free); add esp, 4
+        }
+        eax = capacity | 0;                                     // 0x4068ee: mov eax, [ebp+8]
+        this.field_0x18 = eax;                               // 0x4068f1: mov [ebx+0x18], eax
+        eax = (eax + 1) | 0;                                // 0x4068f4: inc eax
+        // 0x4068f5..0x4068fb: push eax; call sub_46a378 (operator new); add esp, 4
+        // operator new(n) @0x4068f6: raw buffer (§12c) — char buffer, Int8Array (§11 "Strings").
+        // UNVERIFIED: a negative/huge size (operator new failing with NULL) is not reproduced; the NULL check is kept (X9).
+        eax = new Int8Array(eax >>> 0);
+        this.field_0x14 = eax;                               // 0x4068fe: mov [ebx+0x14], eax
+        if (eax === 0) {                                    // 0x406901: test eax, eax; jne 0x40690f
+            return 1;                                       // 0x406905: mov eax, 1; ret 0x18
+        }
+        // 0x40690f..0x40691e: push [ebx+0x18]+1; push 0; push [ebx+0x14]; call sub_46b37c (memset); add esp, 0xc
+        sub_46b37c(this.field_0x14, 0, (this.field_0x18 + 1) | 0);
+        return 0;                                           // 0x406921: xor eax, eax; ret 0x18
     }
-    let eax: any = ebx.field_0x14;                           // 0x4068de: mov eax, [ebx+0x14]
-    if (eax !== 0) {                                    // 0x4068e1: test eax, eax; je 0x4068ee
-        sub_46af0c(eax);                                // 0x4068e5..0x4068eb: push eax; call sub_46af0c (free); add esp, 4
-    }
-    eax = arg2 | 0;                                     // 0x4068ee: mov eax, [ebp+8]
-    ebx.field_0x18 = eax;                               // 0x4068f1: mov [ebx+0x18], eax
-    eax = (eax + 1) | 0;                                // 0x4068f4: inc eax
-    // 0x4068f5..0x4068fb: push eax; call sub_46a378 (operator new); add esp, 4
-    // operator new(n) @0x4068f6: raw buffer (§12c) — char buffer, Int8Array (§11 "Strings").
-    // UNVERIFIED: a negative/huge size (operator new failing with NULL) is not reproduced; the NULL check is kept (X9).
-    eax = new Int8Array(eax >>> 0);
-    ebx.field_0x14 = eax;                               // 0x4068fe: mov [ebx+0x14], eax
-    if (eax === 0) {                                    // 0x406901: test eax, eax; jne 0x40690f
-        return 1;                                       // 0x406905: mov eax, 1; ret 0x18
-    }
-    // 0x40690f..0x40691e: push [ebx+0x18]+1; push 0; push [ebx+0x14]; call sub_46b37c (memset); add esp, 0xc
-    sub_46b37c(ebx.field_0x14, 0, (ebx.field_0x18 + 1) | 0);
-    return 0;                                           // 0x406921: xor eax, eax; ret 0x18
-}
 
-// Port of sub_406928 — PseudoC-result/sub_406928.c; ghidra fcn.00406928.c; disasm 0x406928
-// Hit test. __thiscall (ecx = this), ret 8: s0 = x, s1 = y. Signed compares. Returns 1 if inside, else 0.
-export function sub_406928(arg1: any, arg2: any, arg3: any) {
-    const edx = arg1;                                   // 0x40692b: mov edx, ecx
-    let eax: any;
-    // 0x40692d..0x406933: mov eax,[edx+0x1c]; cmp eax,[ebp+8]; jg 0x40694d
-    // 0x406935..0x40693b: add eax,[edx+0x24]; cmp eax,[ebp+8]; jl 0x40694d
-    // 0x40693d..0x406943: mov eax,[edx+0x20]; cmp eax,[ebp+0xc]; jg 0x40694d
-    // 0x406945..0x40694b: add eax,[edx+0x28]; cmp eax,[ebp+0xc]; jge 0x406951
-    if (edx.field_0x1c > (arg2 | 0)
-        || ((edx.field_0x1c + edx.field_0x24) | 0) < (arg2 | 0)
-        || edx.field_0x20 > (arg3 | 0)
-        || ((edx.field_0x20 + edx.field_0x28) | 0) < (arg3 | 0)) {
-        eax = 0;                                        // 0x40694d: xor eax, eax
-    } else {
-        eax = 1;                                        // 0x406951: mov eax, 1
+    // Port of sub_406928 — PseudoC-result/sub_406928.c; ghidra fcn.00406928.c; disasm 0x406928
+    // Hit test. __thiscall (ecx = this), ret 8: s0 = x, s1 = y. Signed compares. Returns 1 if inside, else 0.
+    /** Returns 1 if (x, y) lies within the widget rect, else 0. */
+    containsPoint(x: any, y: any): any {
+        let eax: any;
+        // 0x40692d..0x406933: mov eax,[edx+0x1c]; cmp eax,[ebp+8]; jg 0x40694d
+        // 0x406935..0x40693b: add eax,[edx+0x24]; cmp eax,[ebp+8]; jl 0x40694d
+        // 0x40693d..0x406943: mov eax,[edx+0x20]; cmp eax,[ebp+0xc]; jg 0x40694d
+        // 0x406945..0x40694b: add eax,[edx+0x28]; cmp eax,[ebp+0xc]; jge 0x406951
+        if (this.field_0x1c > (x | 0)
+            || ((this.field_0x1c + this.field_0x24) | 0) < (x | 0)
+            || this.field_0x20 > (y | 0)
+            || ((this.field_0x20 + this.field_0x28) | 0) < (y | 0)) {
+            eax = 0;                                        // 0x40694d: xor eax, eax
+        } else {
+            eax = 1;                                        // 0x406951: mov eax, 1
+        }
+        // 0x406956..0x40695b: cmp eax, 1; sbb eax, eax; inc eax  (0 → 0, 1 → 1)
+        eax = (eax >>> 0) < 1 ? 0 : 1;
+        return eax;                                         // 0x40695d: ret 8
     }
-    // 0x406956..0x40695b: cmp eax, 1; sbb eax, eax; inc eax  (0 → 0, 1 → 1)
-    eax = (eax >>> 0) < 1 ? 0 : 1;
-    return eax;                                         // 0x40695d: ret 8
-}
 
-// Port of sub_406960 — PseudoC-result/sub_406960.c; ghidra fcn.00406960.c; disasm 0x406960
-// Set text. __thiscall (ecx = this), ret 4: s0 = source char* (strcpy source).
-// Returns eax: 0 when the buffer is NULL, the buffer pointer when s0 is NULL, else strlen of the new text.
-// s0 is a char* (§12b): an image VA at most call sites (e.g. 0x41795b push 0x4778f2, 0x424723 push 0x480d9c) or a
-// byte view of a stack buffer (CLicenceScreen 0x45c685: lea eax,[ebp-0x30]); the sub_469210 shim accepts both.
-export function sub_406960(arg1: any, arg2: any) {
-    const ebx = arg1;                                   // 0x406964: mov ebx, ecx
-    const eax = ebx.field_0x14;                         // 0x406966: mov eax, [ebx+0x14]
-    if (eax === 0) {                                    // 0x406969: test eax, eax; je 0x406991
-        return eax;
+    // Port of sub_406960 — PseudoC-result/sub_406960.c; ghidra fcn.00406960.c; disasm 0x406960
+    // Set text. __thiscall (ecx = this), ret 4: s0 = source char* (strcpy source).
+    // Returns eax: 0 when the buffer is NULL, the buffer pointer when s0 is NULL, else strlen of the new text.
+    // s0 is a char* (§12b): an image VA at most call sites (e.g. 0x41795b push 0x4778f2, 0x424723 push 0x480d9c) or a
+    // byte view of a stack buffer (CLicenceScreen 0x45c685: lea eax,[ebp-0x30]); the sub_469210 shim accepts both.
+    /** Copies text into the buffer, updates length and resets cursor; returns new length. */
+    setText(text: any): any {
+        const eax = this.field_0x14;                         // 0x406966: mov eax, [ebx+0x14]
+        if (eax === 0) {                                    // 0x406969: test eax, eax; je 0x406991
+            return eax;
+        }
+        if (text === 0) {                                   // 0x40696d: cmp dword [ebp+8], 0; je 0x406991
+            return eax;
+        }
+        // UNVERIFIED: original can overflow the +0x14 buffer here (strcpy without capacity check, X8).
+        sub_469210(eax, text);                              // 0x406973..0x406977: push [ebp+8]; push eax; call sub_469210 (strcpy)
+        const eax2 = sub_469274(this.field_0x14);            // 0x40697c..0x40697f: push [ebx+0x14]; call sub_469274 (strlen)
+        this.field_0x30 = eax2 | 0;                          // 0x406984: mov [ebx+0x30], eax
+        this.field_0x34 = 0;                                 // 0x406987: mov dword [ebx+0x34], 0
+        // 0x40698e: add esp, 0xc
+        return eax2;                                        // 0x406991: ret 4
     }
-    if (arg2 === 0) {                                   // 0x40696d: cmp dword [ebp+8], 0; je 0x406991
-        return eax;
+
+    // Port of sub_4072e0 — PseudoC-result/sub_4072e0.c; ghidra fcn.004072e0.c; disasm 0x4072e0
+    // Set focus byte (+0x13, CTextWidgetBase field). __thiscall (ecx = this), ret 4: s0 = value (byte read @0x4072e7).
+    // Returns al = the byte (upper eax bits are the caller's stale eax; no caller uses the result).
+    /** Sets the focus byte (+0x13). */
+    setFocused(focused: any): any {
+        const al = focused & 0xff;                             // 0x4072e7: mov al, byte [ebp+8]
+        this.field_0x13 = al;                               // 0x4072ea..0x4072ed: mov ecx,[ebp-4]; mov byte [ecx+0x13], al
+        return al;                                          // 0x4072f3: ret 4
     }
-    // UNVERIFIED: original can overflow the +0x14 buffer here (strcpy without capacity check, X8).
-    sub_469210(eax, arg2);                              // 0x406973..0x406977: push [ebp+8]; push eax; call sub_469210 (strcpy)
-    const eax2 = sub_469274(ebx.field_0x14);            // 0x40697c..0x40697f: push [ebx+0x14]; call sub_469274 (strlen)
-    ebx.field_0x30 = eax2 | 0;                          // 0x406984: mov [ebx+0x30], eax
-    ebx.field_0x34 = 0;                                 // 0x406987: mov dword [ebx+0x34], 0
-    // 0x40698e: add esp, 0xc
-    return eax2;                                        // 0x406991: ret 4
-}
 
-// Port of sub_4072e0 — PseudoC-result/sub_4072e0.c; ghidra fcn.004072e0.c; disasm 0x4072e0
-// Set focus byte (+0x13, CTextWidgetBase field). __thiscall (ecx = this), ret 4: s0 = value (byte read @0x4072e7).
-// Returns al = the byte (upper eax bits are the caller's stale eax; no caller uses the result).
-export function sub_4072e0(arg1: any, arg2: any) {
-    const al = arg2 & 0xff;                             // 0x4072e7: mov al, byte [ebp+8]
-    arg1.field_0x13 = al;                               // 0x4072ea..0x4072ed: mov ecx,[ebp-4]; mov byte [ecx+0x13], al
-    return al;                                          // 0x4072f3: ret 4
-}
+    // Port of sub_414e00 — PseudoC-result/sub_414e00.c; ghidra fcn.00414e00.c; disasm 0x414e00
+    // Get text buffer. __thiscall (ecx = this), plain `ret`. Returns [this+0x14].
+    /** Returns the text buffer (+0x14). */
+    getText(): any {
+        return this.field_0x14;                             // 0x414e07..0x414e0a: mov eax,[ebp-4]; mov eax,[eax+0x14]
+    }
 
-// Port of sub_414e00 — PseudoC-result/sub_414e00.c; ghidra fcn.00414e00.c; disasm 0x414e00
-// Get text buffer. __thiscall (ecx = this), plain `ret`. Returns [this+0x14].
-export function sub_414e00(arg1: any) {
-    return arg1.field_0x14;                             // 0x414e07..0x414e0a: mov eax,[ebp-4]; mov eax,[eax+0x14]
+    // Port of sub_418fe0 — PseudoC-result/sub_418fe0.c; ghidra fcn.00418fe0.c; disasm 0x418fe0
+    // Set next widget in focus chain (+0xb, CTextWidgetBase field). __thiscall (ecx = this), ret 4: s0 = widget ptr.
+    // Returns s0 (eax).
+    /** Sets the next widget in the focus chain (+0xb). */
+    setNextWidget(nextWidget: any): any {
+        this.field_0xb = nextWidget;                               // 0x418fea..0x418fed: mov ecx,[ebp-4]; mov [ecx+0xb], eax
+        return nextWidget;                                         // 0x418ff3: ret 4
+    }
+
+    // Port of sub_419000 — PseudoC-result/sub_419000.c; ghidra fcn.00419000.c; disasm 0x419000
+    // Set previous widget in focus chain (+0xf, CTextWidgetBase field). __thiscall (ecx = this), ret 4: s0 = widget ptr.
+    // Returns s0 (eax).
+    /** Sets the previous widget in the focus chain (+0xf). */
+    setPrevWidget(prevWidget: any): any {
+        this.field_0xf = prevWidget;                               // 0x41900a..0x41900d: mov ecx,[ebp-4]; mov [ecx+0xf], eax
+        return prevWidget;                                         // 0x419013: ret 4
+    }
+
+    // Port of sub_41ef90 — PseudoC-result/sub_41ef90.c; ghidra fcn.0041ef90.c; disasm 0x41ef90
+    // __thiscall (ecx = the focused CTextWidgetBase* from CApp+0xd874, callers 0x41b1b3 / 0x41b247), plain ret.
+    // Returns the unaligned dword at +0x7 (CTextWidgetBase widget kind tag).
+    /** Returns the widget kind tag stored at +0x7. */
+    getWidgetKind(): any {
+        return this.field_0x7;                             // 0x41ef97..0x41ef9a: mov eax,[ebp-0x4]; mov eax,[eax+0x7]
+    }
+
 }
 
 // Port of sub_418fc0 — PseudoC-result/sub_418fc0.c; ghidra fcn.00418fc0.c; disasm 0x418fc0
@@ -515,20 +543,3 @@ export function sub_418fc0(arg1: any, arg2: any) {
     return eax;                                         // 0x418fd3: ret 4
 }
 
-// Port of sub_418fe0 — PseudoC-result/sub_418fe0.c; ghidra fcn.00418fe0.c; disasm 0x418fe0
-// Set next widget in focus chain (+0xb, CTextWidgetBase field). __thiscall (ecx = this), ret 4: s0 = widget ptr.
-// Returns s0 (eax).
-export function sub_418fe0(arg1: any, arg2: any) {
-    const eax = arg2;                                   // 0x418fe7: mov eax, [ebp+8]
-    arg1.field_0xb = eax;                               // 0x418fea..0x418fed: mov ecx,[ebp-4]; mov [ecx+0xb], eax
-    return eax;                                         // 0x418ff3: ret 4
-}
-
-// Port of sub_419000 — PseudoC-result/sub_419000.c; ghidra fcn.00419000.c; disasm 0x419000
-// Set previous widget in focus chain (+0xf, CTextWidgetBase field). __thiscall (ecx = this), ret 4: s0 = widget ptr.
-// Returns s0 (eax).
-export function sub_419000(arg1: any, arg2: any) {
-    const eax = arg2;                                   // 0x419007: mov eax, [ebp+8]
-    arg1.field_0xf = eax;                               // 0x41900a..0x41900d: mov ecx,[ebp-4]; mov [ecx+0xf], eax
-    return eax;                                         // 0x419013: ret 4
-}

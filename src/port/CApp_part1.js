@@ -41,7 +41,7 @@ import { sub_433250 } from "./CPreferencesScreen.js";
 import { sub_41ee10 } from "./CSoundSlot.js";
 import { sub_434260, sub_434700 } from "./CStartNetScreen_part1.js";
 import { sub_436ae2 } from "./CStartNetScreen_part3.js";
-import { sub_43a7c0, sub_43e618, sub_43f386 } from "./classes.ts";
+import { sub_43e618, sub_43f386 } from "./classes.ts";
 import { sub_469274, sub_469380, sub_46a378, sub_46af0c, sub_46b8e8 } from "./crt.js";
 import { sub_405766 } from "./free_402000.js";
 import { sub_408b87 } from "./free_407e51.js";
@@ -251,7 +251,7 @@ export function sub_4194f5(arg1) {
     // +0xd878 (CWorld): 0x419599..0x4195c1
     if (ebx.field_0xd878) {                             // 0x41959f..0x4195a6
         if (ebx.field_0xd878) {                         // 0x4195a8..0x4195aa
-            sub_43a7c0(ebx.field_0xd878);               // 0x4195ac: call 0x43a7c0 (non-virtual dtor)
+            ebx.field_0xd878.destroy();               // 0x4195ac: call 0x43a7c0 (non-virtual dtor)
             sub_46af0c(ebx.field_0xd878);               // 0x4195b1..0x4195b6
         }
         ebx.field_0xd878 = 0;                           // 0x4195be..0x4195c1

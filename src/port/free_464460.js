@@ -33,7 +33,7 @@ import { sub_407800, sub_407820 } from "./CApp_part1.js";
 import { sub_41ab62 } from "./CApp_part2.js";
 import { sub_41d670 } from "./CApp_part5.js";
 import { sub_467000 } from "./CStringTable.js";
-import { sub_405230, sub_405250, sub_407d50, sub_407d73, sub_43aef0 } from "./classes.ts";
+import { sub_405230, sub_405250, sub_407d50 } from "./classes.ts";
 import { sub_469210, sub_46af0c, sub_46ca33 } from "./crt.js";
 import { sub_407830 } from "./free_402000.js";
 import { sub_408b87 } from "./free_407e51.js";
@@ -282,11 +282,11 @@ export function sub_466666(ecx) {
   if (eax === 0) {                                    // 0x466699..0x46669b: test eax, eax; jne 0x4666ba
     // 0x46669d..0x4666a4: push 0x0; push 0x491a0b ("Couldn't load bitmap Pics\HelpWin.bmp"); call sub_437280
     sub_437280(0x491a0b, 0);
-    sub_407d73(var_8);                                // 0x4666a9..0x4666ac: lea ecx, [ebp-0x8]; call sub_407d73 (CDib dtor)
+    var_8.destructDib();                                // 0x4666a9..0x4666ac: lea ecx, [ebp-0x8]; call sub_407d73 (CDib dtor)
     // 0x4666b1: add esp, 0x8
     return 0;                                         // 0x4666b4: xor eax, eax
   }
-  sub_407d73(var_8);                                  // 0x4666ba..0x4666bd: lea ecx, [ebp-0x8]; call sub_407d73 (CDib dtor)
+  var_8.destructDib();                                  // 0x4666ba..0x4666bd: lea ecx, [ebp-0x8]; call sub_407d73 (CDib dtor)
   return 1;                                           // 0x4666c2: mov eax, 0x1
 }
 
@@ -594,24 +594,3 @@ export function sub_466d64(ecx, s0) {
   return eax;                                         // 0x466d9f: eax = 0x15
 }
 
-// Port of sub_467050 — PseudoC-result/sub_467050.c; ghidra fcn.00467050.c; disasm 0x467050
-// cdecl (s0 = world object, s1 = id read as a word), plain `ret`. Walks list 2 of s0 (sub_43aef0) and returns the
-// first element whose vtable[0x98] word equals s1, or 0.
-export function sub_467050(s0, s1) {
-  const di = lo16u(s1);                               // 0x467056: mov di, word [ebp+0xc]
-  // 0x46705a..0x467063: push 0; push 4; push 2; ecx = [ebp+8]; call sub_43aef0 (ret 4: pops only the 2).
-  // The dwords 4 and 0 stay on the stack and are the stack args of the list call [edx] at 0x46706e
-  // (§7a stack-sharing; the list method pops them, as sub_467050 never restores esp before its pops).
-  const esi = sub_43aef0(s0, 2);                      // 0x467068: mov esi, eax
-  let ebx = esi.seek(4, 0);               // 0x46706a..0x467070: ecx = esi; edx = [esi]; call [edx]; mov ebx, eax
-  for (;;) {
-    if (ebx === 0) {                                  // 0x467072..0x467074 / 0x46709f..0x4670a3: test ebx, ebx; jne 0x46707d
-      return 0;                                       // 0x467076: xor eax, eax
-    }
-    // 0x46707d..0x46708a: ecx = ebx; edx = [ebx]; call [edx+0x98]; cmp ax, di; jne 0x467093
-    if (lo16u(ebx.getEpisodeId()) === di) {
-      return ebx;                                     // 0x46708c: mov eax, ebx
-    }
-    ebx = esi.seek(5, 0);                 // 0x467093..0x46709d: push 0; push 5; ecx = esi; call [[esi]]; mov ebx, eax
-  }
-}

@@ -26,8 +26,7 @@ import { G } from "../runtime/globals.js";
 import { cbyte, fieldPtr, hi16s, i16, lo16s, localRef, pack16 } from "../runtime/mem.js";
 import { sub_437780, sub_437910 } from "./C437693.js";
 import { sub_41f2b0 } from "./CList.js";
-import { CMapObject, CObList, setClass, sub_414cd0, sub_414cf0, sub_438560, sub_4385a0, sub_43ab00, sub_43bfb0 } from "./classes.ts";
-import { sub_447870 } from "./free_445613.js";
+import { CMapObject, CObList, setClass, sub_438560, sub_4385a0 } from "./classes.ts";
 // </imports>
 
 // Port of sub_4027e0 — PseudoC-result/sub_4027e0.c; ghidra fcn.004027e0.c; disasm 0x4027e0
@@ -241,8 +240,8 @@ export class CStaticObject extends CMapObject {
           // 0x438c8d..0x438c9d: cx = word [ebp+0x14]; dec cx; [ebp-0x3c] = cx; cx = word [ebp+0x16]; dec cx; [ebp-0x3a] = cx
           v3c = pack16(lo16s(blockSpriteArg) - 1, hi16s(blockSpriteArg) - 1);
           // 0x438ca1..0x438cac: push [ebp-0x3c]; ecx = [this+8]; call sub_43bfb0 (ret 4)
-          if (sub_43bfb0(this.field_0x8, v3c)) {           // 0x438cb1..0x438cb3: test eax, eax; je 0x438cf0
-            idx = sub_43ab00(this.field_0x8, v3c);         // 0x438cb5..0x438cbd: push [ebp-0x3c]; ecx = [this+8]; call sub_43ab00
+          if (this.field_0x8.isCellInMapBounds(v3c)) {           // 0x438cb1..0x438cb3: test eax, eax; je 0x438cf0
+            idx = this.field_0x8.getCellObjectId(v3c);         // 0x438cb5..0x438cbd: push [ebp-0x3c]; ecx = [this+8]; call sub_43ab00
             obj = this.field_0x8.getObjectById(idx); // 0x438cc2..0x438cca: push eax; ecx = [this+8]; call [vt+4]
             if (obj.isVisible() === 0) {             // 0x438ccd..0x438cd9: call [vt+0xdc]; test; jne 0x438cf0
               sub_437780(tileDrawer, 0x9c8, x, y, -1);     // 0x438cdb..0x438ceb: push -1/[ebp+0x10]/[ebp+0xc]/0x9c8
@@ -250,8 +249,8 @@ export class CStaticObject extends CMapObject {
           }
           // --- neighbour (x, y-1) → sprite 0x9c9 ---
           v3c = pack16(lo16s(blockSpriteArg), hi16s(blockSpriteArg) - 1);      // 0x438cf0..0x438cfe
-          if (sub_43bfb0(this.field_0x8, v3c)) {           // 0x438d02..0x438d14
-            idx = sub_43ab00(this.field_0x8, v3c);         // 0x438d16..0x438d1e
+          if (this.field_0x8.isCellInMapBounds(v3c)) {           // 0x438d02..0x438d14
+            idx = this.field_0x8.getCellObjectId(v3c);         // 0x438d16..0x438d1e
             obj = this.field_0x8.getObjectById(idx); // 0x438d23..0x438d2b
             if (obj.isVisible() === 0) {             // 0x438d2e..0x438d3a
               sub_437780(tileDrawer, 0x9c9, x, y, -1);     // 0x438d3c..0x438d4c
@@ -259,8 +258,8 @@ export class CStaticObject extends CMapObject {
           }
           // --- neighbour (x+1, y-1) → sprite 0x9ca ---
           v3c = pack16(lo16s(blockSpriteArg) + 1, hi16s(blockSpriteArg) - 1);  // 0x438d51..0x438d61
-          if (sub_43bfb0(this.field_0x8, v3c)) {           // 0x438d65..0x438d77
-            idx = sub_43ab00(this.field_0x8, v3c);         // 0x438d79..0x438d81
+          if (this.field_0x8.isCellInMapBounds(v3c)) {           // 0x438d65..0x438d77
+            idx = this.field_0x8.getCellObjectId(v3c);         // 0x438d79..0x438d81
             obj = this.field_0x8.getObjectById(idx); // 0x438d86..0x438d8e
             if (obj.isVisible() === 0) {             // 0x438d91..0x438d9d
               sub_437780(tileDrawer, 0x9ca, x, y, -1);     // 0x438d9f..0x438daf
@@ -268,8 +267,8 @@ export class CStaticObject extends CMapObject {
           }
           // --- neighbour (x+1, y) → sprite 0x9cb ---
           v3c = pack16(lo16s(blockSpriteArg) + 1, hi16s(blockSpriteArg));      // 0x438db4..0x438dc2
-          if (sub_43bfb0(this.field_0x8, v3c)) {           // 0x438dc6..0x438dd8
-            idx = sub_43ab00(this.field_0x8, v3c);         // 0x438dda..0x438de2
+          if (this.field_0x8.isCellInMapBounds(v3c)) {           // 0x438dc6..0x438dd8
+            idx = this.field_0x8.getCellObjectId(v3c);         // 0x438dda..0x438de2
             obj = this.field_0x8.getObjectById(idx); // 0x438de7..0x438def
             if (obj.isVisible() === 0) {             // 0x438df2..0x438dfe
               sub_437780(tileDrawer, 0x9cb, x, y, -1);     // 0x438e00..0x438e10
@@ -277,8 +276,8 @@ export class CStaticObject extends CMapObject {
           }
           // --- neighbour (x+1, y+1) → sprite 0x9cc ---
           v3c = pack16(lo16s(blockSpriteArg) + 1, hi16s(blockSpriteArg) + 1);  // 0x438e15..0x438e25
-          if (sub_43bfb0(this.field_0x8, v3c)) {           // 0x438e29..0x438e3b
-            idx = sub_43ab00(this.field_0x8, v3c);         // 0x438e3d..0x438e45
+          if (this.field_0x8.isCellInMapBounds(v3c)) {           // 0x438e29..0x438e3b
+            idx = this.field_0x8.getCellObjectId(v3c);         // 0x438e3d..0x438e45
             obj = this.field_0x8.getObjectById(idx); // 0x438e4a..0x438e52
             if (obj.isVisible() === 0) {             // 0x438e55..0x438e61
               sub_437780(tileDrawer, 0x9cc, x, y, -1);     // 0x438e63..0x438e73
@@ -286,8 +285,8 @@ export class CStaticObject extends CMapObject {
           }
           // --- neighbour (x, y+1) → sprite 0x9cd ---
           v3c = pack16(lo16s(blockSpriteArg), hi16s(blockSpriteArg) + 1);      // 0x438e78..0x438e86
-          if (sub_43bfb0(this.field_0x8, v3c)) {           // 0x438e8a..0x438e9c
-            idx = sub_43ab00(this.field_0x8, v3c);         // 0x438e9e..0x438ea6
+          if (this.field_0x8.isCellInMapBounds(v3c)) {           // 0x438e8a..0x438e9c
+            idx = this.field_0x8.getCellObjectId(v3c);         // 0x438e9e..0x438ea6
             obj = this.field_0x8.getObjectById(idx); // 0x438eab..0x438eb3
             if (obj.isVisible() === 0) {             // 0x438eb6..0x438ec2
               sub_437780(tileDrawer, 0x9cd, x, y, -1);     // 0x438ec4..0x438ed4
@@ -295,8 +294,8 @@ export class CStaticObject extends CMapObject {
           }
           // --- neighbour (x-1, y+1) → sprite 0x9ce ---
           v3c = pack16(lo16s(blockSpriteArg) - 1, hi16s(blockSpriteArg) + 1);  // 0x438ed9..0x438ee9
-          if (sub_43bfb0(this.field_0x8, v3c)) {           // 0x438eed..0x438eff
-            idx = sub_43ab00(this.field_0x8, v3c);         // 0x438f01..0x438f09
+          if (this.field_0x8.isCellInMapBounds(v3c)) {           // 0x438eed..0x438eff
+            idx = this.field_0x8.getCellObjectId(v3c);         // 0x438f01..0x438f09
             obj = this.field_0x8.getObjectById(idx); // 0x438f0e..0x438f16
             if (obj.isVisible() === 0) {             // 0x438f19..0x438f25
               sub_437780(tileDrawer, 0x9ce, x, y, -1);     // 0x438f27..0x438f37
@@ -304,8 +303,8 @@ export class CStaticObject extends CMapObject {
           }
           // --- neighbour (x-1, y) → sprite 0x9cf ---
           v3c = pack16(lo16s(blockSpriteArg) - 1, hi16s(blockSpriteArg));      // 0x438f3c..0x438f4a
-          if (sub_43bfb0(this.field_0x8, v3c)) {           // 0x438f4e..0x438f60
-            idx = sub_43ab00(this.field_0x8, v3c);         // 0x438f62..0x438f6a
+          if (this.field_0x8.isCellInMapBounds(v3c)) {           // 0x438f4e..0x438f60
+            idx = this.field_0x8.getCellObjectId(v3c);         // 0x438f62..0x438f6a
             obj = this.field_0x8.getObjectById(idx); // 0x438f6f..0x438f77
             if (obj.isVisible() === 0) {             // 0x438f7a..0x438f86
               sub_437780(tileDrawer, 0x9cf, x, y, -1);     // 0x438f88..0x438f98
@@ -340,7 +339,7 @@ export class CStaticObject extends CMapObject {
       if (lo16s(v3c) >= 0) {                 // 0x438fc7..0x438fcc: cmp word [ebp-0x3c], 0; js 0x439060
         // 0x438fd2..0x438fd4: push 0; push 8 — consumed by the CObList vt+0 call at 0x438ffa (stack sharing §7a:
         // sub_43ab00 ret 4, CWorld vt+4 sub_43ab22 ret 4, every vt+0x88 implementation is plain ret)
-        idx = sub_43ab00(this.field_0x8, v3c);               // 0x438fd6..0x438fdc: push [ebp-0x3c]; ecx = [this+8]
+        idx = this.field_0x8.getCellObjectId(v3c);               // 0x438fd6..0x438fdc: push [ebp-0x3c]; ecx = [this+8]
         obj = this.field_0x8.getObjectById(idx); // 0x438fe1..0x438fe7: push eax; ecx = [this+8]; call [vt+4]
         esi = obj.getOccupantList();                         // 0x438fea..0x438ff4: ecx = eax; call [vt+0x88]; esi = eax
         eax = esi.seek(8, 0);                    // 0x438ff6..0x438ffa: ecx = esi; call [[esi]] (args from 0x438fd2/0x438fd4)
@@ -363,7 +362,7 @@ export class CStaticObject extends CMapObject {
       v3c = pack16(lo16s(this.field_0x28), hi16s(this.field_0x28) - 1);
       if (hi16s(v3c) >= 0) {                 // 0x439072..0x439075: test ax, ax; js 0x439109
         // 0x43907b..0x43907d: push 0; push 8 — consumed by the CObList vt+0 call at 0x4390a3 (stack sharing)
-        idx = sub_43ab00(this.field_0x8, v3c);               // 0x43907f..0x439085
+        idx = this.field_0x8.getCellObjectId(v3c);               // 0x43907f..0x439085
         obj = this.field_0x8.getObjectById(idx); // 0x43908a..0x439090
         esi = obj.getOccupantList();                         // 0x439093..0x43909d
         eax = esi.seek(8, 0);                    // 0x43909f..0x4390a3
@@ -385,10 +384,10 @@ export class CStaticObject extends CMapObject {
       // 0x439109..0x439117: ax = word [this+0x28]; inc ax; [ebp-0x3c] = ax; [ebp-0x3a] = word [this+0x2a]
       v3c = pack16(lo16s(this.field_0x28) + 1, hi16s(this.field_0x28));
       // 0x43911b..0x439123: lea eax,[edi+8]; ecx = [eax]; [ebp-8] = eax; call sub_414cd0 (returns ax)
-      eax = sub_414cd0(this.field_0x8);
+      eax = this.field_0x8.getMapWidth();
       if (i16(eax) > lo16s(v3c)) {           // 0x439128..0x43912c: cmp ax, word [ebp-0x3c]; jle 0x4391c4 (signed 16)
         // 0x439132..0x439134: push 0; push 8 — consumed by the CObList vt+0 call at 0x43915e (stack sharing)
-        idx = sub_43ab00(this.field_0x8, v3c);               // 0x439136..0x43913e
+        idx = this.field_0x8.getCellObjectId(v3c);               // 0x439136..0x43913e
         obj = this.field_0x8.getObjectById(idx); // 0x439143..0x43914b
         esi = obj.getOccupantList();                         // 0x43914e..0x439158
         eax = esi.seek(8, 0);                    // 0x43915a..0x43915e
@@ -410,14 +409,14 @@ export class CStaticObject extends CMapObject {
       // 0x4391c4..0x4391d2: [ebp-0x3c] = word [this+0x28]; ax = word [this+0x2a]; inc ax; [ebp-0x3a] = ax
       v3c = pack16(lo16s(this.field_0x28), hi16s(this.field_0x28) + 1);
       // 0x4391d6..0x4391de: lea ecx,[edi+8]; [ebp-4] = ecx; ecx = [ecx]; call sub_414cf0 (returns ax)
-      eax = sub_414cf0(this.field_0x8);
+      eax = this.field_0x8.getMapHeight();
       if (!(i16(eax) > hi16s(v3c))) {        // 0x4391e3..0x4391e7: cmp ax, word [ebp-0x3a]; jle 0x43927f (signed 16)
         // UNVERIFIED: eax at exit is sub_414cf0's ax; its upper 16 bits are the upper half of the CWorld
         // pointer (sub_414cf0 0x414cf7 mov eax,[ebp-4]) and cannot be reproduced. Draw callers ignore it.
         return eax;                          // 0x43927f..0x439285: ret 0x14
       }
       // 0x4391ed..0x4391ef: push 0; push 8 — consumed by the CObList vt+0 call at 0x439219 (stack sharing)
-      idx = sub_43ab00(this.field_0x8, v3c);                 // 0x4391f1..0x4391f9
+      idx = this.field_0x8.getCellObjectId(v3c);                 // 0x4391f1..0x4391f9
       obj = this.field_0x8.getObjectById(idx); // 0x4391fe..0x439206
       esi = obj.getOccupantList();                           // 0x439209..0x439213
       eax = esi.seek(8, 0);                      // 0x439215..0x439219
@@ -502,7 +501,7 @@ export class CStaticObject extends CMapObject {
       // 0x4393e1..0x4393fd: push eax (full eax_1); ecx = this+0x28; push dword [ecx]; push 0x4a14b4;
       // push dword [this+0x8]; [ebp-0x10] = this+0x28; call sub_447870; add esp, 0x10 (cdecl, 4 slots).
       // 0x4a14b4 = uint8[31*31] scratch grid (_globals.md, mutable .bss).
-      sub_447870(this.field_0x8, G.data_4a14b4, this.field_0x28, eax_1);
+      this.field_0x8.computeVisibilityArea(G.data_4a14b4, this.field_0x28, eax_1);
       // 0x439400..0x439409: eax = [ebp-0x10] (= this+0x28); mov cx, word [eax]; [ebp-0xc] = ecx; movsx ecx, cx
       const ecx_3 = lo16s(this.field_0x28);
       const edx_1 = var_30;                  // 0x43940c: movsx edx, word [ebp-0x30]; 0x439430: [ebp-0x18] = edx
@@ -535,7 +534,7 @@ export class CStaticObject extends CMapObject {
             const var_2a = i16(var_32 - hi16s(this.field_0x28) + var_30);
             // 0x439497..0x4394a3: push dword [ebp-0x34] (packed: lo = var_34, hi = var_32); ecx = [edi]
             // (= [this+8]); call sub_43bfb0 (ret 4); test eax, eax; je 0x439511
-            if (sub_43bfb0(this.field_0x8, pack16(var_34, var_32)) !== 0) {
+            if (this.field_0x8.isCellInMapBounds(pack16(var_34, var_32)) !== 0) {
               // 0x4394a5..0x4394c3: eax = 2*movsx(var_30) + 1; imul (movsx var_2a) (low 32 bits); add eax, 0x4a14b4;
               // ecx = movsx var_2c; cmp byte [eax+ecx], 0x0; je 0x439511
               // The original does no bounds check on this index; cbyte throws if it falls outside the 964-byte grid
@@ -545,7 +544,7 @@ export class CStaticObject extends CMapObject {
                 // 0x4394c5..0x4394d4: push dword [ebp-0x34]; ecx = [edi]; call sub_43ab00 (ret 4); push eax;
                 // ecx = [edi]; edx = [ecx]; call [edx+0x4] (CWorld slot +0x4, ret 4)
                 const w = this.field_0x8;
-                const eax_20 = sub_43ab00(w, pack16(var_34, var_32));
+                const eax_20 = w.getCellObjectId(pack16(var_34, var_32));
                 const w2 = this.field_0x8;
                 const ebx = w2.getObjectById(eax_20);         // 0x4394d7: mov ebx, eax
                 ebx.markSeen();                          // 0x4394d9..0x4394dd: call [edx+0xd8]

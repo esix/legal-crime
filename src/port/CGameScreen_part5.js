@@ -19,7 +19,7 @@ import { sub_414e30, sub_437693, sub_437950, sub_438085 } from "./C437693.js";
 import { sub_414e20 } from "./CAppConfig_part1.js";
 import { sub_4072c0, sub_407800, sub_407820, sub_408e80, sub_414b40 } from "./CApp_part1.js";
 import { sub_414a30, sub_414a94 } from "./CGameScreen_part10.js";
-import { sub_4060a1, sub_406114, sub_4068a6, sub_4072e0, sub_407d50, sub_407d73, sub_414cd0, sub_414cf0, sub_414e00, sub_43ab00, sub_43aef0, sub_43bfb0, sub_43c184, sub_442b70, sub_442bc0, sub_442ec6, sub_442fb0 } from "./classes.ts";
+import { sub_4060a1, sub_407d50, sub_442b70, sub_442bc0, sub_442ec6, sub_442fb0 } from "./classes.ts";
 import { sub_46956c, sub_46a378, sub_46af0c } from "./crt.js";
 import { sub_407830, sub_407c20, sub_407ce7 } from "./free_402000.js";
 import { sub_437280 } from "./free_433b20.js";
@@ -32,9 +32,9 @@ import { sub_437280 } from "./free_433b20.js";
 export function sub_40ebd0(arg1, arg2, arg3) {
     const var_80 = arg1;                                    // 0x40ebdc: mov [ebp-0x80], ecx
     // 0x40ebdf..0x40ebec: var_c = &this->+0x8b4; ecx = [var_c]; call sub_414cd0; 0x40ebf1: cwde
-    const t0 = lo16s(sub_414cd0(var_80.field_0x8b4));
+    const t0 = lo16s(var_80.field_0x8b4.getMapWidth());
     // 0x40ebf3..0x40ebff: ecx = [var_c]; call sub_414cf0; movsx ecx, cx
-    const t1 = lo16s(sub_414cf0(var_80.field_0x8b4));
+    const t1 = lo16s(var_80.field_0x8b4.getMapHeight());
     const var_74 = (t0 + t1) | 0;                           // 0x40ec02..0x40ec05: pop eax; add eax, ecx; mov [ebp-0x74], eax
     // 0x40ec08..0x40ec18: eax = s1->right - s1->left - var_74; cdq; sub eax, edx; sar eax (signed /2)
     const var_7c = (((arg3.field_0x8 - arg3.field_0x0 - var_74) | 0) / 2) | 0;
@@ -42,7 +42,7 @@ export function sub_40ebd0(arg1, arg2, arg3) {
     const var_78 = (((arg3.field_0xc - arg3.field_0x4 - var_74) | 0) / 2) | 0;
     // 0x40ec2c..0x40ec37: push 0; push 4; push 0; ecx = [var_c]; call sub_43aef0 (ret 4: pops only the 0).
     // The dwords 4 and 0 stay on the stack and are the stack args of the list call [eax] (§7a stack-sharing).
-    let var_6c = sub_43aef0(var_80.field_0x8b4, 0);         // 0x40ec3c..0x40ec3e: mov ecx, eax; mov [ebp-0x6c], ecx
+    let var_6c = var_80.field_0x8b4.getCategoryList(0);         // 0x40ec3c..0x40ec3e: mov ecx, eax; mov [ebp-0x6c], ecx
     let edi = var_6c.seek(4, 0);             // 0x40ec41..0x40ec45: call [eax]; mov edi, eax
     if (edi !== 0) {                                        // 0x40ec47..0x40ec49: test edi, edi; jne 0x40ed62
         // 0x40ed62..0x40edbb: loop invariants
@@ -109,7 +109,7 @@ export function sub_40ebd0(arg1, arg2, arg3) {
         // 0x40ee8f: jmp 0x40ec4f
     }
     // 0x40ec4f..0x40ec5e: push 0; push 4; push 1; ecx = this->+0x8b4; call sub_43aef0 (ret 4; 4 and 0 stay for [eax])
-    var_6c = sub_43aef0(var_80.field_0x8b4, 1);             // 0x40ec63..0x40ec65: mov ecx, eax; mov [ebp-0x6c], ecx
+    var_6c = var_80.field_0x8b4.getCategoryList(1);             // 0x40ec63..0x40ec65: mov ecx, eax; mov [ebp-0x6c], ecx
     let ebx = var_6c.seek(4, 0);             // 0x40ec68..0x40ec6c: call [eax]; mov ebx, eax
     if (ebx !== 0) {                                        // 0x40ec6e..0x40ec70: test ebx, ebx; jne 0x40ee94
         // 0x40ee94..0x40ef07: loop invariants
@@ -131,7 +131,7 @@ export function sub_40ebd0(arg1, arg2, arg3) {
             if (ebx.isVisible() !== 0) {
                 // 0x40f08c..0x40f0a0: call [vt+0x78]; push eax; ecx = [edi2]; call sub_43c184; pop eax; cmp eax, ecx; je 0x40ef80
                 const e78 = ebx.getOwner();
-                if (e78 === sub_43c184(arg1.field_0x8b4)) {
+                if (e78 === arg1.field_0x8b4.getLocalPlayer()) {
                     // 0x40ef80..0x40ef95: cmp [0x476f50], 0; je 0x40ef9b; call [vt+0xd4]; test; jne 0x40f11b
                     if (G.data_476f50 !== 0 && ebx.shouldFlashOnMinimap() !== 0) {
                         dx = arg1.field_0x8e8[7];           // 0x40f11b..0x40f11e: ecx = var_20; mov dx, word [ecx] (+0x8f6)
@@ -157,7 +157,7 @@ export function sub_40ebd0(arg1, arg2, arg3) {
                         // 0x40f0c8..0x40f0cf: call [vt+0x78]; push eax. 0x40f0d0..0x40f0d2: ecx = [edi2]; call sub_43c184
                         // (no stack args): the pushed eax is the stack arg of [vt+0xe0] (§7a stack-sharing, 0x40f0cf).
                         const e78b = ebx.getOwner();
-                        const pl = sub_43c184(arg1.field_0x8b4);
+                        const pl = arg1.field_0x8b4.getLocalPlayer();
                         // 0x40f0d7..0x40f0e4: mov ecx, eax; call [vt+0xe0]; cmp eax, 2; jne 0x40f0f1
                         if ((pl.getRelation(e78b) | 0) === 2) {
                             dx = arg1.field_0x8e8[8];       // 0x40f0e6..0x40f0e9: ecx = var_34; mov dx, word [ecx] (+0x8f8)
@@ -276,15 +276,15 @@ export function sub_40f2b7(arg1, arg2) {
             return fieldPtr(var_ac, 0x93c);                 // 0x40f4ff: eax = var_1c
         }
         // 0x40f322..0x40f33b: push 0xa; push 3; push 0x26c; push data_476bac - 0x1e; push 0x56; push 0x65; ecx = ebx
-        sub_4068a6(ebx, 0x65, 0x56, (ro_i32(0x476bac) - 0x1e) | 0, 0x26c, 3, 0xa);
-        sub_4072e0(var_ac.field_0x93c, 1);                  // 0x40f340..0x40f347: push 1; ecx = [var_1c]; call sub_4072e0
+        ebx.initLayout(0x65, 0x56, (ro_i32(0x476bac) - 0x1e) | 0, 0x26c, 3, 0xa);
+        var_ac.field_0x93c.setFocused(1);                  // 0x40f340..0x40f347: push 1; ecx = [var_1c]; call sub_4072e0
         sub_4072c0(G.data_477994, var_ac.field_0x93c);      // 0x40f34c..0x40f357: push [var_1c]; ecx = [0x477994]; call sub_4072c0
         var_ac.field_0xa18 = 0;                             // 0x40f35c..0x40f362: mov word [eax+0xa18], 0
         return var_ac;                                      // 0x40f36b -> 0x40f4ff: eax = this (0x40f35c)
     }
     // 0x40f370
     sub_4072c0(G.data_477994, 0);                           // 0x40f370..0x40f378: push 0; ecx = [0x477994]; call sub_4072c0
-    const var_a8 = sub_414e00(var_ac.field_0x93c);          // 0x40f37d..0x40f38e: ecx = this->+0x93c; call sub_414e00; mov [ebp-0xa8], eax
+    const var_a8 = var_ac.field_0x93c.getText();          // 0x40f37d..0x40f38e: ecx = this->+0x93c; call sub_414e00; mov [ebp-0xa8], eax
     // [ebp-0xa4] char buffer for sprintf; its extent ends at the next local [ebp-0x2c] (0x78 bytes, frame layout)
     const var_a4 = new Int8Array(0x78);
     let edi = 0;                                            // edi: set on every path below before it is read
@@ -326,7 +326,7 @@ export function sub_40f2b7(arg1, arg2) {
                 sub_442fb0(esi, sub_414e20(sub_414b40(G.data_477994)), var_a4);
                 // 0x40f47e..0x40f490: push 0; push 4; push 2; ecx = this->+0x8b4; call sub_43aef0 (ret 4: pops only the 2).
                 // The dwords 4 and 0 stay on the stack and are the stack args of the list call [edx] (§7a stack-sharing).
-                const var_28 = sub_43aef0(var_ac.field_0x8b4, 2); // 0x40f495..0x40f497: mov ecx, eax; mov [ebp-0x28], ecx
+                const var_28 = var_ac.field_0x8b4.getCategoryList(2); // 0x40f495..0x40f497: mov ecx, eax; mov [ebp-0x28], ecx
                 let ebx = var_28.vt0(4, 0); // 0x40f49a..0x40f49e: call [edx]; mov ebx, eax
                 if (ebx !== 0) {                            // 0x40f4a0..0x40f4a2: test ebx, ebx; jne 0x40f508
                     // 0x40f508..0x40f523: var_24 = &this->+0xa18; var_20 = &this->+0x8b4
@@ -355,7 +355,7 @@ export function sub_40f2b7(arg1, arg2) {
                             }
                         }                                   // 0x40f541: jmp 0x40f5ae
                         // 0x40f5ae..0x40f5ba: ecx = [var_20]; call sub_43c184; cmp eax, ebx; jne 0x40f5c1
-                        if (sub_43c184(var_ac.field_0x8b4) === ebx) {
+                        if (var_ac.field_0x8b4.getLocalPlayer() === ebx) {
                             esi2 = 1;                       // 0x40f5bc: mov esi, 1
                         }
                         // 0x40f5c1..0x40f5c3: test esi, esi; je 0x40f6a0
@@ -374,7 +374,7 @@ export function sub_40f2b7(arg1, arg2) {
                                     // 0x40f6ba..0x40f6ef: same cleanup as 0x40f4c1
                                     const p = var_ac.field_0x93c; // 0x40f6ba..0x40f6c9: eax = &this->+0x93c; ecx = [eax]; mov [ebp-0x14], eax
                                     if (p !== 0) {          // 0x40f6c7..0x40f6cc: test ecx, ecx; je 0x40f6e0
-                                        sub_406114(p);      // 0x40f6ce: call sub_406114
+                                        p.destructTextBox();      // 0x40f6ce: call sub_406114
                                         sub_46af0c(var_ac.field_0x93c); // 0x40f6d3..0x40f6dd: push [eax]; call operator delete; add esp, 4
                                     }
                                     var_ac.field_0x93c = 0; // 0x40f6e0..0x40f6e3: mov dword [eax], 0
@@ -396,7 +396,7 @@ export function sub_40f2b7(arg1, arg2) {
                                 }
                                 const p = var_ac.field_0x93c; // 0x40f659..0x40f66b: eax = &this->+0x93c; ecx = [eax]; mov [ebp-0xc], eax
                                 if (p !== 0) {              // 0x40f666..0x40f66b: test ecx, ecx; je 0x40f67f
-                                    sub_406114(p);          // 0x40f66d: call sub_406114
+                                    p.destructTextBox();          // 0x40f66d: call sub_406114
                                     sub_46af0c(var_ac.field_0x93c); // 0x40f672..0x40f67c: push [eax]; call operator delete; add esp, 4
                                 }
                                 var_ac.field_0x93c = 0;     // 0x40f67f..0x40f682: mov dword [eax], 0
@@ -422,7 +422,7 @@ export function sub_40f2b7(arg1, arg2) {
     // 0x40f4c1..0x40f4d3: eax = &this->+0x93c; ecx = [eax]; test ecx, ecx; mov [ebp-0x4], eax; je 0x40f4e7
     const p = var_ac.field_0x93c;
     if (p !== 0) {
-        sub_406114(p);                                      // 0x40f4d5: call sub_406114
+        p.destructTextBox();                                      // 0x40f4d5: call sub_406114
         sub_46af0c(var_ac.field_0x93c);                     // 0x40f4da..0x40f4e4: push [eax]; call operator delete; add esp, 4
     }
     var_ac.field_0x93c = 0;                                 // 0x40f4e7..0x40f4ea: mov dword [eax], 0
@@ -459,16 +459,16 @@ export function sub_40f701(arg1, arg2, arg3, arg4) {
         return var_14;
     }
     // 0x40f75d..0x40f76f: ecx = this->+0x8b4; call sub_414cd0; cmp ax, word [ebp-0x18]; jle 0x40f9ea (signed 16-bit)
-    if (lo16s(sub_414cd0(var_2c.field_0x8b4)) <= lo16s(var_18.get())) {
+    if (lo16s(var_2c.field_0x8b4.getMapWidth()) <= lo16s(var_18.get())) {
         return var_14;
     }
     // 0x40f775..0x40f787: ecx = this->+0x8b4; call sub_414cf0; cmp ax, word [ebp-0x16]; jle 0x40f9ea
-    if (lo16s(sub_414cf0(var_2c.field_0x8b4)) <= hi16s(var_18.get())) {
+    if (lo16s(var_2c.field_0x8b4.getMapHeight()) <= hi16s(var_18.get())) {
         return var_14;
     }
     // 0x40f78d..0x40f799: push [ebp-0x18]; ecx = this->+0x8b4; call sub_43ab00
     // 0x40f79e..0x40f7ad: push eax; ecx = this->+0x8b4; call [vt+0x4]; mov ebx, eax
-    let ebx = var_2c.field_0x8b4.getObjectById(sub_43ab00(var_2c.field_0x8b4, var_18.get()));
+    let ebx = var_2c.field_0x8b4.getObjectById(var_2c.field_0x8b4.getCellObjectId(var_18.get()));
     // 0x40f7af..0x40f7c9: call [vt+0]; cmp eax, 9; jne 0x40f7cc; call [vt+0xe4]; cmp eax, 5; je 0x40f7cc; mov [ebp-0x10], ebx
     if ((ebx.getKind() | 0) === 9 && (ebx.vte4() | 0) !== 5) {
         var_10 = ebx;
@@ -524,10 +524,10 @@ export function sub_40f701(arg1, arg2, arg3, arg4) {
         }
         var_c = (1 - var_c) | 0;                            // 0x40f89c..0x40f8a4: mov eax, 1; sub eax, [ebp-0xc]; mov [ebp-0xc], eax
         // 0x40f8a7..0x40f8b6: push [ebp-0x18]; ecx = [var_4]; call sub_43bfb0; test eax, eax; je 0x40f9cb
-        if (sub_43bfb0(var_2c.field_0x8b4, var_18.get()) !== 0) {
+        if (var_2c.field_0x8b4.isCellInMapBounds(var_18.get()) !== 0) {
             // 0x40f8bc..0x40f8c4: push [ebp-0x18]; ecx = [var_4]; call sub_43ab00
             // 0x40f8c9..0x40f8d4: push eax; ecx = [var_4]; call [vt+0x4]; mov ebx, eax
-            ebx = var_2c.field_0x8b4.getObjectById(sub_43ab00(var_2c.field_0x8b4, var_18.get()));
+            ebx = var_2c.field_0x8b4.getObjectById(var_2c.field_0x8b4.getCellObjectId(var_18.get()));
             // 0x40f8d6..0x40f8e4: push &var_20; push &var_24; push [ebp-0x18]; ecx = this; call sub_414a30
             sub_414a30(var_2c, var_18.get(), var_24, var_20);
             // 0x40f8e9..0x40f902: call [vt+0xb8]; ecx = var_8 * data_476b14 + var_1c; cmp eax, ecx; jle 0x40f949 (signed)
@@ -613,10 +613,10 @@ export function sub_40fa16(arg1) {
     ebx.field_0x0 = eax;                                    // 0x40faf4: mov [ebx], eax
     if (eax === 0) {                                        // 0x40faf6..0x40faf8: test eax, eax; je 0x40fe56
         sub_437280(0x477002, 0);                            // 0x40fe56..0x40fe5d: push 0; push 0x477002 "Couldn't load surface Pics\GameBack.bmp"
-        sub_407d73(var_98);                                 // 0x40fe62..0x40fe68
-        sub_407d73(var_a0);                                 // 0x40fe6d..0x40fe73
-        sub_407d73(var_a8);                                 // 0x40fe78..0x40fe7e
-        sub_407d73(var_b0);                                 // 0x40fe83..0x40fe89
+        var_98.destructDib();                                 // 0x40fe62..0x40fe68
+        var_a0.destructDib();                                 // 0x40fe6d..0x40fe73
+        var_a8.destructDib();                                 // 0x40fe78..0x40fe7e
+        var_b0.destructDib();                                 // 0x40fe83..0x40fe89
         return 0;                                           // 0x40fe91: xor eax, eax
     }
     // 0x40fafe..0x40fb12: push 0; push 0; push 0x476fac "Pics\GameButt.bmp"; push var_24; call sub_407830
@@ -624,10 +624,10 @@ export function sub_40fa16(arg1) {
     ebx.field_0x4 = eax;                                    // 0x40fb12: mov [ebx+0x4], eax
     if (eax === 0) {                                        // 0x40fb15..0x40fb17: test eax, eax; je 0x40fe98
         sub_437280(0x47702a, 0);                            // 0x40fe98..0x40fe9f: push 0; push 0x47702a "Couldn't load surface Pics\GameButt.bmp"
-        sub_407d73(var_98);                                 // 0x40fea4..0x40feaa
-        sub_407d73(var_a0);                                 // 0x40feaf..0x40feb5
-        sub_407d73(var_a8);                                 // 0x40feba..0x40fec0
-        sub_407d73(var_b0);                                 // 0x40fec5..0x40fecb
+        var_98.destructDib();                                 // 0x40fea4..0x40feaa
+        var_a0.destructDib();                                 // 0x40feaf..0x40feb5
+        var_a8.destructDib();                                 // 0x40feba..0x40fec0
+        var_b0.destructDib();                                 // 0x40fec5..0x40fecb
         return 0;                                           // 0x40fed3: xor eax, eax
     }
     sub_407ce7(eax, -1);                                    // 0x40fb1d..0x40fb20: push -1; push eax; call sub_407ce7
@@ -636,10 +636,10 @@ export function sub_40fa16(arg1) {
     ebx.field_0x14 = eax;                                   // 0x40fb3c: mov [ebx+0x14], eax
     if (eax === 0) {                                        // 0x40fb3f..0x40fb41: test eax, eax; je 0x40feda
         sub_437280(0x477052, 0);                            // 0x40feda..0x40fee1: push 0; push 0x477052 "Couldn't load surface Pics\Blood.bmp"
-        sub_407d73(var_98);                                 // 0x40fee6..0x40feec
-        sub_407d73(var_a0);                                 // 0x40fef1..0x40fef7
-        sub_407d73(var_a8);                                 // 0x40fefc..0x40ff02
-        sub_407d73(var_b0);                                 // 0x40ff07..0x40ff0d
+        var_98.destructDib();                                 // 0x40fee6..0x40feec
+        var_a0.destructDib();                                 // 0x40fef1..0x40fef7
+        var_a8.destructDib();                                 // 0x40fefc..0x40ff02
+        var_b0.destructDib();                                 // 0x40ff07..0x40ff0d
         return 0;                                           // 0x40ff15: xor eax, eax
     }
     sub_407ce7(eax, -1);                                    // 0x40fb47..0x40fb4a: push -1; push eax; call sub_407ce7
@@ -648,10 +648,10 @@ export function sub_40fa16(arg1) {
     ebx.field_0x18 = eax;                                   // 0x40fb66: mov [ebx+0x18], eax
     if (eax === 0) {                                        // 0x40fb69..0x40fb6b: test eax, eax; je 0x40ff1c
         sub_437280(0x477077, 0);                            // 0x40ff1c..0x40ff23: push 0; push 0x477077 "Couldn't load surface Pics\Menu.bmp"
-        sub_407d73(var_98);                                 // 0x40ff28..0x40ff2e
-        sub_407d73(var_a0);                                 // 0x40ff33..0x40ff39
-        sub_407d73(var_a8);                                 // 0x40ff3e..0x40ff44
-        sub_407d73(var_b0);                                 // 0x40ff49..0x40ff4f
+        var_98.destructDib();                                 // 0x40ff28..0x40ff2e
+        var_a0.destructDib();                                 // 0x40ff33..0x40ff39
+        var_a8.destructDib();                                 // 0x40ff3e..0x40ff44
+        var_b0.destructDib();                                 // 0x40ff49..0x40ff4f
         return 0;                                           // 0x40ff57: xor eax, eax
     }
     sub_407ce7(eax, -1);                                    // 0x40fb71..0x40fb74: push -1; push eax; call sub_407ce7
@@ -684,10 +684,10 @@ export function sub_40fa16(arg1) {
         }
         ebx.field_0x1c = var_20;                            // 0x40fc11..0x40fc14: mov eax, [ebp-0x20]; mov [ebx+0x1c], eax
         if (var_20 === 0) {                                 // 0x40fc17..0x40fc19: test eax, eax; jne 0x40fc4e
-            sub_407d73(var_98);                             // 0x40fc1b..0x40fc21
-            sub_407d73(var_a0);                             // 0x40fc26..0x40fc2c
-            sub_407d73(var_a8);                             // 0x40fc31..0x40fc37
-            sub_407d73(var_b0);                             // 0x40fc3c..0x40fc42
+            var_98.destructDib();                             // 0x40fc1b..0x40fc21
+            var_a0.destructDib();                             // 0x40fc26..0x40fc2c
+            var_a8.destructDib();                             // 0x40fc31..0x40fc37
+            var_b0.destructDib();                             // 0x40fc3c..0x40fc42
             return 0;                                       // 0x40fc47: xor eax, eax
         }
         // 0x40fc4e..0x40fc57: push dword [ebx+0x8e8]; ecx = [ebx+0x1c]; call sub_414e30. The dword push covers
@@ -696,10 +696,10 @@ export function sub_40fa16(arg1) {
         // 0x40fc5c..0x40fc69: push 0x476fdb "Chicago.tile"; ecx = [ebx+0x1c]; call sub_437950; test eax, eax; je 0x40fd1a
         if (sub_437950(ebx.field_0x1c, 0x476fdb) !== 0) {
             sub_437280(0x476fe8, 0xbd8);                    // 0x40fc71..0x40fc7b: push 0xbd8; push 0x476fe8 "Can't load game pictures!"
-            sub_407d73(var_98);                             // 0x40fc80..0x40fc86
-            sub_407d73(var_a0);                             // 0x40fc8b..0x40fc91
-            sub_407d73(var_a8);                             // 0x40fc96..0x40fc9c
-            sub_407d73(var_b0);                             // 0x40fca1..0x40fca7
+            var_98.destructDib();                             // 0x40fc80..0x40fc86
+            var_a0.destructDib();                             // 0x40fc8b..0x40fc91
+            var_a8.destructDib();                             // 0x40fc96..0x40fc9c
+            var_b0.destructDib();                             // 0x40fca1..0x40fca7
             return 0;                                       // 0x40fcaf: xor eax, eax
         }
     } else {
@@ -708,10 +708,10 @@ export function sub_40fa16(arg1) {
         // 0x40fcc4..0x40fcd1: push 0x476fdb "Chicago.tile"; ecx = [ebx+0x1c]; call sub_438085; test eax, eax; je 0x40fd1a
         if (sub_438085(ebx.field_0x1c, 0x476fdb) !== 0) {
             sub_437280(0x476fe8, 0xbe1);                    // 0x40fcd5..0x40fcdf: push 0xbe1; push 0x476fe8 "Can't load game pictures!"
-            sub_407d73(var_98);                             // 0x40fce4..0x40fcea
-            sub_407d73(var_a0);                             // 0x40fcef..0x40fcf5
-            sub_407d73(var_a8);                             // 0x40fcfa..0x40fd00
-            sub_407d73(var_b0);                             // 0x40fd05..0x40fd0b
+            var_98.destructDib();                             // 0x40fce4..0x40fcea
+            var_a0.destructDib();                             // 0x40fcef..0x40fcf5
+            var_a8.destructDib();                             // 0x40fcfa..0x40fd00
+            var_b0.destructDib();                             // 0x40fd05..0x40fd0b
             return 0;                                       // 0x40fd13: xor eax, eax
         }
     }
@@ -730,10 +730,10 @@ export function sub_40fa16(arg1) {
     G.data_4e4dca = (sub_407c20(ebx.field_0x8, 0xffffff) << 16) >> 16;
     // 0x40fe0b..0x40fe17: push 0; push [var_4]; call sub_407c20; mov word [0x4e4dc8], ax (int16 global)
     G.data_4e4dc8 = (sub_407c20(ebx.field_0x8, 0) << 16) >> 16;
-    sub_407d73(var_98);                                     // 0x40fe1d..0x40fe23
-    sub_407d73(var_a0);                                     // 0x40fe28..0x40fe2e
-    sub_407d73(var_a8);                                     // 0x40fe33..0x40fe39
-    sub_407d73(var_b0);                                     // 0x40fe3e..0x40fe44
+    var_98.destructDib();                                     // 0x40fe1d..0x40fe23
+    var_a0.destructDib();                                     // 0x40fe28..0x40fe2e
+    var_a8.destructDib();                                     // 0x40fe33..0x40fe39
+    var_b0.destructDib();                                     // 0x40fe3e..0x40fe44
     return 1;                                               // 0x40fe49..0x40fe4c: add esp, 0x60; mov eax, 1
 }
 
@@ -749,9 +749,9 @@ export function sub_40ff60(arg1) {
     var_10.field_0x10 = eax;                                // 0x40ff93..0x40ff96: ecx = [ebp-0x10]; mov [ecx+0x10], eax
     if (eax === 0) {                                        // 0x40ff99..0x40ff9b: test eax, eax; jne 0x40ffba
         sub_437280(0x4770ac, 0);                            // 0x40ff9d..0x40ffa4: push 0; push 0x4770ac "Couldn't load surface"
-        sub_407d73(var_8);                                  // 0x40ffa9..0x40ffac: lea ecx, [ebp-0x8]; call sub_407d73
+        var_8.destructDib();                                  // 0x40ffa9..0x40ffac: lea ecx, [ebp-0x8]; call sub_407d73
         return 0;                                           // 0x40ffb4: xor eax, eax
     }
-    sub_407d73(var_8);                                      // 0x40ffba..0x40ffbd: lea ecx, [ebp-0x8]; call sub_407d73
+    var_8.destructDib();                                      // 0x40ffba..0x40ffbd: lea ecx, [ebp-0x8]; call sub_407d73
     return 1;                                               // 0x40ffc2: mov eax, 1
 }

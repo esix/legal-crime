@@ -20,7 +20,7 @@ import { G } from "../runtime/globals.js";
 import { localRef } from "../runtime/mem.js";
 import { fcomSW, fromDouble, fromInt32 } from "../runtime/x87.js";
 import { sub_467000 } from "./CStringTable.js";
-import { CCommandEx, CCommand_Id23, setClass, sub_426af5, sub_4284b0, sub_429ae0, sub_43c184 } from "./classes.ts";
+import { CCommandEx, CCommand_Id23, setClass, sub_426af5, sub_4284b0, sub_429ae0 } from "./classes.ts";
 import { sub_46956c, sub_46af0c } from "./crt.js";
 import { sub_408a70, sub_408a92, sub_408ad0 } from "./free_407e51.js";
 // </imports>
@@ -89,7 +89,7 @@ export class CCommand_Id40 extends CCommand_Id23 {
           this.field_0x28.clearCarriedMoney();   // 0x42f7db..0x42f7e2: ecx = actor; call [vt+0x1d4]
           const eax_5 = this.field_0x28.getOwner();     // 0x42f7e8..0x42f7ef: actor->vt[0x78]()
           // 0x42f7f2: push eax (saved); 0x42f7f3..0x42f7f6: ecx = [ebx+8] (world); call sub_43c184; ecx = eax; pop eax
-          const ecx_5 = sub_43c184(this.field_0x8);
+          const ecx_5 = this.field_0x8.getLocalPlayer();
           if (eax_5 !== ecx_5) {              // 0x42f7fe..0x42f800: cmp eax, ecx; jne 0x42f849
             break end;
           }
@@ -141,11 +141,11 @@ export class CCommand_Id40 extends CCommand_Id23 {
         this.field_0x28.addCarriedMoney(esi);
         const eax_9 = this.field_0x28.getOwner();       // 0x42f8c3..0x42f8ca: actor->vt[0x78]()
         // 0x42f8cd: push eax (saved); 0x42f8ce..0x42f8d1: ecx = [ebx+8] (world); call sub_43c184; ecx = eax; pop eax
-        const ecx_9 = sub_43c184(this.field_0x8);
+        const ecx_9 = this.field_0x8.getLocalPlayer();
         if (eax_9 !== ecx_9) {                // 0x42f8d9..0x42f8db: cmp eax, ecx; je 0x42f95a
           const eax_10 = this.field_0x2c.getOwner();    // 0x42f8dd..0x42f8e2: target->vt[0x78]()
           // 0x42f8e5: push eax (saved); 0x42f8e6..0x42f8e9: ecx = [ebx+8] (world); call sub_43c184; ecx = eax; pop eax
-          const ecx_10 = sub_43c184(this.field_0x8);
+          const ecx_10 = this.field_0x8.getLocalPlayer();
           if (eax_10 !== ecx_10) {            // 0x42f8f1..0x42f8f3: cmp eax, ecx; jne 0x42f849
             break end;
           }

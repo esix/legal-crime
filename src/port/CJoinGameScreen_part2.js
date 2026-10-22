@@ -15,7 +15,7 @@ import { sub_4420a5 } from "./CCListCommunication_part3.js";
 import { sub_447a41, sub_447bf4, sub_447c10, sub_4481a5 } from "./CInfoWindow.js";
 import { sub_417b13 } from "./CJoinGameScreen_part1.js";
 import { sub_467000 } from "./CStringTable.js";
-import { sub_414e00, sub_4191e0, sub_43e618, sub_43edc7, sub_442b70, sub_442ce0, sub_443068 } from "./classes.ts";
+import { sub_4191e0, sub_43e618, sub_43edc7, sub_442b70, sub_442ce0, sub_443068 } from "./classes.ts";
 import { sub_46a378, sub_46af0c } from "./crt.js";
 import { sub_408b87 } from "./free_407e51.js";
 import { sub_419140, sub_4191a0, sub_4191c0 } from "./free_4167a0.js";
@@ -150,7 +150,7 @@ export function sub_418b30(arg1) {
     const eax_9 = sub_419180(var_4);                    // 0x418ce5..0x418ce8: mov ecx, [ebp-0x4]; call sub_419180 (pushed @0x418ced, s5)
     // 0x418cee: push dword [esi+0x27c] (s4) — callee reads movsx word [ebp+0x18] @0x442d1b (X1: narrow read)
     const var_27c = esi.field_0x27c;
-    const eax_10 = sub_414e00(esi.field_0xb0);          // 0x418cf4..0x418cfa: lea ecx, [esi+0xb0]; call sub_414e00 (pushed @0x418cff, s3)
+    const eax_10 = esi.field_0xb0.getText();          // 0x418cf4..0x418cfa: lea ecx, [esi+0xb0]; call sub_414e00 (pushed @0x418cff, s3)
     // 0x418d00: push 0 (s2)
     const eax_11 = sub_414e20(var_8);                   // 0x418d02..0x418d05: mov ecx, [ebp-0x8]; call sub_414e20 (pushed @0x418d0a, s1)
     // 0x418d0b: push dword [esi+0xf8] (s0) — callee reads movsx word [ebp+8] @0x442d20 (X1: narrow read)

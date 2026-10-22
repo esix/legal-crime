@@ -22,16 +22,18 @@
 //   * Arguments are validated; on bad input or a wrong game state a console error is printed and nothing changes.
 //   * Single-player testing only: the cheats act locally and bypass the command stream (CWorld +0x4ce), so a
 //     network game would desync. The module is DOM-free at top level (only `console` is used).
+// <imports>
+import { sub_420a90 } from '../port/CPtr.js';
+import { sub_467000 } from '../port/CStringTable.js';
+import { CCommand_Id21, CCommand_Id22, CCommand_Id30, CHotelHQ, CMapObject, CNetMsg_49137c, CNetMsg_491394, CNetMsg_4913ac, CNetMsg_4913b8, CNetMsg_4913c4, CNetMsg_4913d0, CNetMsg_4913dc, CNetMsg_4913e8, CNetMsg_491400, CNetMsg_49140c, CNetMsg_491418, CNetMsg_491424, sub_42a150, sub_42edf0 } from '../port/classes.ts';
+import { sub_46a378 } from '../port/crt.js';
+import { sub_408a70, sub_408a92 } from '../port/free_407e51.js';
+import { sub_468006 } from '../port/free_4670a5.js';
 import { G } from '../runtime/globals.js';
 import { ro_cstr, ro_f32, ro_i32, ro_u32 } from '../runtime/image.js';
 import { zeroInit } from '../runtime/layouts.js';
 import { i16, pack16 } from '../runtime/mem.js';
-import { sub_46a378 } from '../port/crt.js';
-import { sub_468006 } from '../port/free_4670a5.js';
-import { sub_408a70, sub_408a92 } from '../port/free_407e51.js';
-import { sub_467000 } from '../port/CStringTable.js';
-import { sub_420a90 } from '../port/CPtr.js';
-import { CCommand_Id21, CCommand_Id22, CCommand_Id30, CHotelHQ, CMapObject, CNetMsg_49137c, CNetMsg_491394, CNetMsg_4913ac, CNetMsg_4913b8, CNetMsg_4913c4, CNetMsg_4913d0, CNetMsg_4913dc, CNetMsg_4913e8, CNetMsg_491400, CNetMsg_49140c, CNetMsg_491418, CNetMsg_491424, sub_4175e0, sub_42a150, sub_42edf0, sub_43a990, sub_43ab00, sub_43aef0, sub_43af10, sub_43b677, sub_43b955, sub_43ba34, sub_43bfb0, sub_43c170, sub_43c184 } from '../port/classes.ts';
+// </imports>
 
 const TAG = '[cheat]';
 const log = (...a) => console.log(TAG, ...a);
@@ -48,7 +50,7 @@ function game(needAliveLocal = true) {
     if (!app || typeof app !== 'object') { err('the game is not initialised yet'); return null; }
     const world = app.field_0xd878;
     if (!world || typeof world !== 'object') { err('no mission is running (CApp +0xd878 world is NULL)'); return null; }
-    const local = sub_43c184(world);
+    const local = world.getLocalPlayer();
     if (!local) { err('no local player in this world (CWorld +0x162 is NULL)'); return null; }
     // Player slot +0x54 = sub_432b60 (alive flag +0x88, Players.md slot table).
     if (needAliveLocal && !local.isAlive()) { err('the local player has been eliminated'); return null; }
@@ -58,7 +60,7 @@ function game(needAliveLocal = true) {
 // Iterates CWorld list k exactly as the game does: sub_43aef0(world, k) then CObList slot +0 with (4,0) = first and
 // (5,0) = next (e.g. sub_463f00 @0x463f0a..0x463f58). Returns a JS array snapshot so callers may change the world.
 function worldList(world, k) {
-    const list = sub_43aef0(world, k);
+    const list = world.getCategoryList(k);
     const out = [];
     for (let o = list.seek(4, 0); o; o = list.seek(5, 0)) out.push(o);
     return out;
@@ -160,14 +162,14 @@ function addTroop(type, count = 1) {
         let unit;
         if (t !== 5) {                                       // 0x4275c8: cmp type, 5
             unit = zeroInit(sub_46a378(0xfc), 'CCharacter'); // 0x4275d0: operator new(0xfc); decision X2
-            const host = sub_43b955(world, anchor.obj);      // 0x4275f1..0x4275fc: free road cell near the anchor
+            const host = world.findFreeRoadCellNearObject(anchor.obj);      // 0x4275f1..0x4275fc: free road cell near the anchor
             unit = sub_42a150(unit, world, host, t, local);  // 0x427601..0x427609: CCharacter ctor
         } else {
             unit = zeroInit(sub_46a378(0x10c), 'CCadillac'); // 0x427614: operator new(0x10c); decision X2
-            const host = sub_43ba34(world, anchor.obj);      // 0x427630..0x427639: free road cell (car variant)
+            const host = world.findFreeUnrestrictedRoadCellNearObject(anchor.obj);      // 0x427630..0x427639: free road cell (car variant)
             unit = sub_42edf0(unit, world, host, local);     // 0x42763e..0x427647: CCadillac ctor
         }
-        sub_43a990(world, unit);                             // 0x427650..0x427657: insert into the world
+        world.registerObject(unit);                             // 0x427650..0x427657: insert into the world
     }
     // 0x42765c..0x427844: recruit voice for the local player (played once per call here).
     const target = t > 9 ? 0x42767d : ro_u32(0x4837c0 + 4 * t);
@@ -197,7 +199,7 @@ function win() {
         if (p.isAlive()) {
             // No CHotelHQ (or it did not eliminate the owner): the elimination the game applies on bankruptcy,
             // CPlayer slot +0x6c sub_430860 @0x4308d6: sub_43b677(world, player).
-            sub_43b677(world, p);
+            world.eliminatePlayerWithMessage(p);
         }
     }
     // sub_43b711 (reached through sub_43b677) posts the victory text 0x13/3 as message type 3 once fewer than two
@@ -263,15 +265,15 @@ let revealTimer = 0;
 function revealPass(quiet) {
     const app = G.data_477994;
     const world = app && app.field_0xd878;
-    if (!world || !sub_43c184(world)) { if (!quiet) err('revealMap: no mission is running'); return false; }
+    if (!world || !world.getLocalPlayer()) { if (!quiet) err('revealMap: no mission is running'); return false; }
     const seen = new Set();   // multi-cell buildings: the vision loop would call them once per cell; once is enough
     const touch = (o) => { if (!o || seen.has(o)) return; seen.add(o); o.vtd8(); o.updateRelation(); };
     const W = i16(world.field_0x6), H = i16(world.field_0x8);   // map bounds used by sub_43bfb0
     for (let y = 0; y < H; y++) {
         for (let x = 0; x < W; x++) {
             const pos = pack16(x, y);
-            if (!sub_43bfb0(world, pos)) continue;                              // 0x42ac9f..0x42acaf
-            const obj = world.vt4(sub_43ab00(world, pos));       // 0x42acb5..0x42acd0
+            if (!world.isCellInMapBounds(pos)) continue;                              // 0x42ac9f..0x42acaf
+            const obj = world.vt4(world.getCellObjectId(pos));       // 0x42acb5..0x42acd0
             if (!obj) continue;
             touch(obj);                                                         // 0x42acf1..0x42acff
             touch(obj.vt130());                                      // 0x42ad4f..0x42ad88
@@ -306,7 +308,7 @@ const TIMED = new Map([[CCommand_Id22.prototype, 0x3e8], [CCommand_Id21.prototyp
 function buildPass(quiet) {
     const app = G.data_477994;
     const world = app && app.field_0xd878;
-    const local = world && sub_43c184(world);
+    const local = world && world.getLocalPlayer();
     if (!local) { if (!quiet) err('instantBuild: no mission is running'); return -1; }
     const sched = world.field_0x15a;                                            // CScheduler (WorldScheduler.md)
     let n = 0;
@@ -314,14 +316,14 @@ function buildPass(quiet) {
         if (obj.vt78() !== local) continue;                          // owner
         const cmd = obj.vta0();                                      // running command or 0
         if (!cmd || !TIMED.has(Object.getPrototypeOf(cmd))) continue;
-        const now = sub_43c170(world);                                          // CWorld +0x166 game time
+        const now = world.getGameTimeValue();                                          // CWorld +0x166 game time
         if (rushed.has(cmd) && now < rushed.get(cmd)) continue;                 // already moved, not yet due
         sched.vt18(cmd);                                         // drop its pending event(s)
         const head = sched.vt8();                                  // first record of the due bucket
         if (!head) { if (!quiet) err('instantBuild: the scheduler is empty'); return n; }
-        const when = sub_4175e0(head, zeroInit({}, 'CPtr')).field_0x0 >>> 0;    // its time (record +0xc)
+        const when = head.getEventTime(zeroInit({}, 'CPtr')).field_0x0 >>> 0;    // its time (record +0xc)
         if (Object.getPrototypeOf(cmd) !== CCommand_Id30.prototype) sub_420a90(cmd.field_0x34, zeroInit({}, 'CPtr'), when);   // end stamp
-        sub_43af10(world, cmd, TIMED.get(Object.getPrototypeOf(cmd)), when);
+        world.scheduleEvent(cmd, TIMED.get(Object.getPrototypeOf(cmd)), when);
         rushed.set(cmd, when);
         n++;
     }

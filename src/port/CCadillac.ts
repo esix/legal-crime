@@ -26,7 +26,7 @@ import { hi16s, idiv32, lo16s, ugt, ult, unported } from "../runtime/mem.js";
 import { sub_437780 } from "./C437693.js";
 import { sub_402cb0, sub_403430 } from "./CPtr.js";
 import { sub_467000 } from "./CStringTable.js";
-import { CCharacter, setClass, sub_4284b0, sub_428752, sub_42a150, sub_43ab00, sub_43af10, sub_43b187, sub_43b297, sub_43c150, sub_43c184 } from "./classes.ts";
+import { CCharacter, setClass, sub_4284b0, sub_428752, sub_42a150, sub_43b187 } from "./classes.ts";
 import { sub_46a378 } from "./crt.js";
 import { sub_408a92, sub_408b92 } from "./free_407e51.js";
 import { sub_437760, sub_4383b0 } from "./free_433b20.js";
@@ -101,7 +101,7 @@ export class CCadillac extends CCharacter {
     // Returns sub_437780's eax.
     drawInfoPanel(surface: any, shiftHeld: any): any {
       // 0x42ef11..0x42ef1c: ecx = [esi+8]; call sub_43c184; cmp eax, [esi+0x14]; jne 0x42ef7d
-      if (sub_43c184(this.field_0x8) === this.field_0x14) {
+      if (this.field_0x8.getLocalPlayer() === this.field_0x14) {
         // 0x42ef1e..0x42ef2c: push 0; ecx = esi; call [vt+0x1c4]; test eax, eax; jne 0x42efd8
         if (this.hasCommandButton(0) !== 0) {
           // ---- 0x42efd8 ---- push movsx byte [0x4842d4]; push [0x4a1368]; push [4*[esi+0xb0] + 0x4842e4];
@@ -140,7 +140,7 @@ export class CCadillac extends CCharacter {
     // _abi.json returns "none". sub_437760 / sub_4383b0 do not read ecx; the original loads ecx = s0 before each call.
     drawGroupPanel(surface: any, shiftHeld: any): any {
       // 0x42f00d..0x42f018: ecx = [esi+8]; call sub_43c184; cmp eax, [esi+0x14]; jne 0x42f079
-      if (sub_43c184(this.field_0x8) === this.field_0x14) {
+      if (this.field_0x8.getLocalPlayer() === this.field_0x14) {
         // 0x42f01a..0x42f028: push 0; ecx = esi; call [vt+0x1c4]; test eax, eax; jne 0x42f0b5
         if (this.hasCommandButton(0) !== 0) {
           // ---- 0x42f0b5 ---- push movsx byte [0x4842d4]; push [0x4a1368]; push [4*[esi+0xb0] + 0x4842e4];
@@ -197,7 +197,7 @@ export class CCadillac extends CCharacter {
             ebx_o = sub_428752(ebx_o, this.field_0x8, this, di);   // 0x42f126: mov ebx, eax
           }
           // 0x42f128..0x42f12c: push ebx; ecx = [esi+8]; call sub_43b297 (ret 4)
-          return sub_43b297(this.field_0x8, ebx_o);   // 0x42f131..0x42f135: ret 4 (eax = its result)
+          return this.field_0x8.issueCommand(ebx_o);   // 0x42f131..0x42f135: ret 4 (eax = its result)
         }
         case 0x42f131:                        // table entries 0-8
           return eax;                         // 0x42f131..0x42f135: ret 4 (eax = vt[0x1c0] result)
@@ -213,7 +213,7 @@ export class CCadillac extends CCharacter {
     // Returns vt[0x1c0]'s result, or sub_43b297's result when a CCommand_Id23 was queued.
     issueCommandAtCell(commandId: any, cellPos: any): any {
       // 0x42f141..0x42f14c: push [ebp+0xc]; [ebp-4] = &ebx->field_0x8; ecx = [ebx+8]; call sub_43ab00 (ret 4)
-      const eax_c = sub_43ab00(this.field_0x8, cellPos);
+      const eax_c = this.field_0x8.getCellObjectId(cellPos);
       // 0x42f151..0x42f159: push eax; ecx = [ebx+8]; call [vt+4]; 0x42f15c: mov edi, eax
       const w = this.field_0x8;
       const edi = w.getObjectById(eax_c);
@@ -232,7 +232,7 @@ export class CCadillac extends CCharacter {
         esi_o = sub_4284b0(esi_o, this.field_0x8, edi, this, 0);   // 0x42f199: mov esi, eax
       }
       // 0x42f19b..0x42f1a1: push esi; ecx = [[ebp-4]] (world); call sub_43b297 (ret 4)
-      return sub_43b297(this.field_0x8, esi_o); // 0x42f1a6..0x42f1ac: ret 8 (eax = its result)
+      return this.field_0x8.issueCommand(esi_o); // 0x42f1a6..0x42f1ac: ret 8 (eax = its result)
     }
 
     // Port of sub_42f1b0 — PseudoC-result/sub_42f1b0.c; ghidra fcn.0042f1b0.c; disasm 0x42f1b0..0x42f1d2
@@ -256,7 +256,7 @@ export class CCadillac extends CCharacter {
     // car belongs to the local player, is alive (vt+0x54) and the command is 0, or 9 with passengers aboard.
     canExecuteCommand(commandId: any): any {
       // 0x42f1d9..0x42f1e4: ecx = [ebx+8]; call sub_43c184; cmp eax, [ebx+0x14]; jne 0x42f218
-      if (sub_43c184(this.field_0x8) !== this.field_0x14) {
+      if (this.field_0x8.getLocalPlayer() !== this.field_0x14) {
         return 0;                             // 0x42f218: xor eax, eax; ret 4
       }
       // 0x42f1e6..0x42f1ef: ecx = ebx; call [vt+0x54]; test eax, eax; je 0x42f218
@@ -280,7 +280,7 @@ export class CCadillac extends CCharacter {
     // logic to sub_42f1d3 (separate code at its own addresses).
     hasCommandButton(commandId: any): any {
       // 0x42f226..0x42f231: ecx = [ebx+8]; call sub_43c184; cmp eax, [ebx+0x14]; jne 0x42f265
-      if (sub_43c184(this.field_0x8) !== this.field_0x14) {
+      if (this.field_0x8.getLocalPlayer() !== this.field_0x14) {
         return 0;                             // 0x42f265: xor eax, eax; ret 4
       }
       // 0x42f233..0x42f23c: ecx = ebx; call [vt+0x54]; test eax, eax; je 0x42f265
@@ -327,11 +327,11 @@ export class CCadillac extends CCharacter {
       const var_8 = zeroInit({}, 'CPtr');     // [ebp-0x8] stack CPtr (decision X2 / X3)
       const var_4 = zeroInit({}, 'CPtr');     // [ebp-0x4] stack CPtr
       // 0x42f2d5..0x42f2e3: lea ecx,[ebp-8]; push ecx; ecx = [ebx+8]; call sub_43c150 (ret 4); ecx = eax; call sub_403430
-      const eax_t = sub_403430(sub_43c150(this.field_0x8, var_8));
+      const eax_t = sub_403430(this.field_0x8.copyGameTimeTo(var_8));
       // 0x42f2e8..0x42f2ed: inc eax; push eax; lea ecx,[ebp-4]; call sub_402cb0 (ret 4); 0x42f2f2: push dword [eax]
       const s2_t = sub_402cb0(var_4, (eax_t + 1) | 0).field_0x0;
       // 0x42f2f4..0x42f2fa: push 6; push ebx; ecx = [ebx+8]; call sub_43af10 (ret 0xc)
-      sub_43af10(this.field_0x8, this, 0x6, s2_t);
+      this.field_0x8.scheduleEvent(this, 0x6, s2_t);
       this.field_0xbc = 0xc;                   // 0x42f2ff: mov dword [ebx+0xbc], 0xc
       this.field_0x38 = 0;                     // 0x42f309: mov dword [ebx+0x38], 0
       let to3f: any = true;

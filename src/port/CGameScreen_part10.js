@@ -32,9 +32,7 @@ import { sub_402374 } from "./CHudButton.js";
 import { sub_447a41, sub_447a97, sub_447bf4, sub_447c10, sub_448183 } from "./CInfoWindow.js";
 import { sub_414d80 } from "./CList.js";
 import { sub_467000 } from "./CStringTable.js";
-import { sub_43aef0, sub_43c184 } from "./classes.ts";
 import { sub_46a378, sub_46af0c, sub_46b7c4 } from "./crt.js";
-import { sub_414ed0 } from "./free_40f126.js";
 import { sub_437280 } from "./free_433b20.js";
 // </imports>
 
@@ -311,7 +309,7 @@ export function sub_414855(arg1) {
     if (var_c.vt94() !== 0) {            // 0x4148ad..0x4148af: test eax, eax; je 0x4148db
       const t = var_c.vt78();            // 0x4148b1..0x4148b6: ecx = [ebp-0xc]; call [[ecx]+0x78]
       // 0x4148b9: push eax (saved); 0x4148ba..0x4148c3: ecx = [this+0x8b4]; call sub_43c184
-      const w = sub_43c184(var_10.field_0x8b4);
+      const w = var_10.field_0x8b4.getLocalPlayer();
       // 0x4148c8..0x4148ca: mov ecx, eax; pop eax
       if (t === w) {                                  // 0x4148cb..0x4148cd: cmp eax, ecx; jne 0x4148db
         // 0x4148cf..0x4148d4: ecx = [ebp-0xc]; call [[ecx]+0x54]
@@ -329,7 +327,7 @@ export function sub_414855(arg1) {
     var_8 = 1;                                        // 0x4148eb: mov dword [ebp-0x8], 0x1
   }
   // 0x4148f2..0x414901: push 0; push 4; push 3; ecx = [this+0x8b4]; call sub_43aef0 (pops the 3; ret 4)
-  const esi = sub_43aef0(var_10.field_0x8b4, 3);
+  const esi = var_10.field_0x8b4.getCategoryList(3);
   // 0x414906..0x41490c: mov esi, eax; ecx = esi; call [[esi]] — stack-sharing (§7a): its args 4 (push @0x4148f4)
   // and 0 (push @0x4148f2) are the slots left over from the sub_43aef0 call.
   let ebx = esi.vt0(4, 0);
@@ -393,7 +391,7 @@ export function sub_414855(arg1) {
 export function sub_414a30(arg1, arg2, arg3, arg4) {
   const var_c = arg1;                                 // 0x414a36: mov [ebp-0xc], ecx
   // 0x414a39..0x414a42: ecx = [this+0x8b4]; call sub_414ed0; 0x414a47: cwde
-  let eax = lo16s(sub_414ed0(var_c.field_0x8b4));
+  let eax = lo16s(var_c.field_0x8b4.getHalfMapWidth());
   eax = Math.imul(eax, ro_i32(0x476b08));             // 0x414a48: imul eax, [0x476b08] (ro int32, init 40)
   const var_8 = lo16s(arg2);                          // 0x414a4f..0x414a53: movsx ecx, word [ebp+0x8]; mov [ebp-0x8], ecx
   let ecx = Math.imul(var_8, ro_i32(0x476b10));       // 0x414a56: imul ecx, [0x476b10] (ro, init 20)
@@ -416,7 +414,7 @@ export function sub_414a94(arg1, arg2, arg3, arg4) {
   const var_4 = arg1;                                 // 0x414a99: mov [ebp-0x4], ecx
   const esi = arg4;                                   // 0x414a9c: mov esi, [ebp+0x10]
   // 0x414a9f..0x414aa8: ecx = [this+0x8b4]; call sub_414ed0; 0x414aad: cwde
-  let eax = lo16s(sub_414ed0(var_4.field_0x8b4));
+  let eax = lo16s(var_4.field_0x8b4.getHalfMapWidth());
   eax = Math.imul(eax, ro_i32(0x476b0c));             // 0x414aae: imul eax, [0x476b0c] (ro int32, init 20)
   const push1 = eax;                                  // 0x414ab5: push eax
   let ecx = arg3;                                     // 0x414ab6: mov ecx, [ebp+0xc]
@@ -433,7 +431,7 @@ export function sub_414a94(arg1, arg2, arg3, arg4) {
   const push2 = eax;                                  // 0x414ad9: push eax
   const push3 = arg2;                                 // 0x414ada..0x414add: mov ecx, [ebp+0x8]; push ecx
   // 0x414ade..0x414ae7: ecx = [this+0x8b4]; call sub_414ed0; 0x414aec: cwde
-  eax = lo16s(sub_414ed0(var_4.field_0x8b4));
+  eax = lo16s(var_4.field_0x8b4.getHalfMapWidth());
   eax = Math.imul(eax, ro_i32(0x476b08));             // 0x414aed: imul eax, [0x476b08] (ro int32, init 40)
   ecx = push3;                                        // 0x414af4: pop ecx
   ecx = (ecx - eax) | 0;                              // 0x414af5: sub ecx, eax

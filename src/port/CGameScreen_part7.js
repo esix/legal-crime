@@ -34,7 +34,6 @@ import { sub_41e970 } from "./CApp_part6.js";
 import { sub_409b84, sub_409fe7 } from "./CGameScreen_part1.js";
 import { sub_414d40, sub_414d60, sub_414dc0, sub_414e90 } from "./CHudButton.js";
 import { sub_414d80 } from "./CList.js";
-import { sub_43aef0, sub_43c184 } from "./classes.ts";
 import { sub_46a378, sub_46af0c } from "./crt.js";
 import { sub_408a92 } from "./free_407e51.js";
 // </imports>
@@ -50,7 +49,7 @@ export function sub_410ec3(arg1, s0, s1) {
   let ebx;
   // 0x410ecf: mov [ebp-0xa4], ecx (this)
   // 0x410ed5..0x410ee6: ecx = this->+0x8b4 (CWorld); call sub_43c184; mov esi, eax (local player)
-  const esi = sub_43c184(arg1.field_0x8b4);
+  const esi = arg1.field_0x8b4.getLocalPlayer();
   eax = arg1;                                           // 0x410ee8: mov eax, [ebp-0xa4]
   if (arg1.field_0xaf0 !== 0) {                         // 0x410eee: cmp dword [eax+0xaf0], 0; jne 0x411b54
     return eax;
@@ -84,7 +83,7 @@ export function sub_410ec3(arg1, s0, s1) {
       // at 0x410f62 (4) and 0x410f60 (0) stay on the stack and are the two arguments of the [vt+0] call at
       // 0x410f7d (stack-sharing, _abi.md §8 row sub_410ec3 0x410f7d).
       // 0x410f66..0x410f72: ecx = this->+0x8b4; call sub_43aef0 (CWorld object list 4); 0x410f77: mov ebx, eax
-      ebx = sub_43aef0(arg1.field_0x8b4, 4);
+      ebx = arg1.field_0x8b4.getCategoryList(4);
       edi = ebx.vt0(4, 0);                 // 0x410f79..0x410f7d: ecx = ebx; call [vt+0] (s0 = 4, s1 = 0 leftover)
       eax = edi;                                        // 0x410f7f: mov edi, eax
       if (edi !== 0) {                                  // 0x410f81..0x410f83: test edi, edi; je 0x410fab
@@ -464,7 +463,7 @@ export function sub_410ec3(arg1, s0, s1) {
         return eax;
       }
       eax = edi.vt78();                        // 0x41151e: call [vt+0x78]; 0x411521: push eax
-      ecx = sub_43c184(arg1.field_0x8b4);                 // 0x411522..0x41152e: ecx = this->+0x8b4; call sub_43c184; mov ecx, eax; pop eax
+      ecx = arg1.field_0x8b4.getLocalPlayer();                 // 0x411522..0x41152e: ecx = this->+0x8b4; call sub_43c184; mov ecx, eax; pop eax
       if (eax !== ecx) {                                  // 0x411536: cmp eax, ecx; jne 0x411b54
         return eax;
       }
@@ -530,7 +529,7 @@ export function sub_410ec3(arg1, s0, s1) {
         return eax;
       }
       eax = edi.vt78();                        // 0x4115e7: call [vt+0x78]; 0x4115ea: push eax
-      ecx = sub_43c184(arg1.field_0x8b4);                 // 0x4115eb..0x4115f7: ecx = this->+0x8b4; call sub_43c184; mov ecx, eax; pop eax
+      ecx = arg1.field_0x8b4.getLocalPlayer();                 // 0x4115eb..0x4115f7: ecx = this->+0x8b4; call sub_43c184; mov ecx, eax; pop eax
       if (eax !== ecx) {                                  // 0x4115ff: cmp eax, ecx; jne 0x411b54
         return eax;
       }
@@ -560,7 +559,7 @@ export function sub_410ec3(arg1, s0, s1) {
         return eax;
       }
       eax = edi.vt78();                        // 0x41169e: call [vt+0x78]; 0x4116a1: push eax
-      ecx = sub_43c184(arg1.field_0x8b4);                 // 0x4116a2..0x4116ae: ecx = this->+0x8b4; call sub_43c184; mov ecx, eax; pop eax
+      ecx = arg1.field_0x8b4.getLocalPlayer();                 // 0x4116a2..0x4116ae: ecx = this->+0x8b4; call sub_43c184; mov ecx, eax; pop eax
       if (eax !== ecx) {                                  // 0x4116b6: cmp eax, ecx; jne 0x411b54
         return eax;
       }
@@ -590,7 +589,7 @@ export function sub_410ec3(arg1, s0, s1) {
         return eax;
       }
       eax = edi.vt78();                        // 0x411755: call [vt+0x78]; 0x411758: push eax
-      ecx = sub_43c184(arg1.field_0x8b4);                 // 0x411759..0x411765: ecx = this->+0x8b4; call sub_43c184; mov ecx, eax; pop eax
+      ecx = arg1.field_0x8b4.getLocalPlayer();                 // 0x411759..0x411765: ecx = this->+0x8b4; call sub_43c184; mov ecx, eax; pop eax
       if (eax !== ecx) {                                  // 0x41176d: cmp eax, ecx; jne 0x411b54
         return eax;
       }
@@ -620,7 +619,7 @@ export function sub_410ec3(arg1, s0, s1) {
         return eax;
       }
       eax = edi.vt78();                        // 0x41180c: call [vt+0x78]; 0x41180f: push eax
-      ecx = sub_43c184(arg1.field_0x8b4);                 // 0x411810..0x41181c: ecx = this->+0x8b4; call sub_43c184; mov ecx, eax; pop eax
+      ecx = arg1.field_0x8b4.getLocalPlayer();                 // 0x411810..0x41181c: ecx = this->+0x8b4; call sub_43c184; mov ecx, eax; pop eax
       if (eax !== ecx) {                                  // 0x411824: cmp eax, ecx; jne 0x411b54
         return eax;
       }
@@ -656,7 +655,7 @@ export function sub_410ec3(arg1, s0, s1) {
         return eax;
       }
       eax = edi.vt78();                      // 0x4118d4..0x4118d8: call [vt+0x78]; 0x4118db: push eax
-      ecx = sub_43c184(arg1.field_0x8b4);               // 0x4118dc..0x4118ef: ecx = this->+0x8b4; call sub_43c184; mov ecx, eax; pop eax
+      ecx = arg1.field_0x8b4.getLocalPlayer();               // 0x4118dc..0x4118ef: ecx = this->+0x8b4; call sub_43c184; mov ecx, eax; pop eax
       if (eax !== ecx) {                                // 0x4118f0..0x4118f2: cmp eax, ecx; jne 0x411b54
         return eax;
       }
@@ -691,7 +690,7 @@ export function sub_410ec3(arg1, s0, s1) {
         eax = edi.vt94();                    // 0x411994..0x411998: ecx = edi; call [vt+0x94]
         if (eax !== 0) {                                // 0x41199e..0x4119a0: test eax, eax; je 0x4119d5
           eax = edi.vt78();                  // 0x4119a2..0x4119a6: call [vt+0x78]; 0x4119a9: push eax
-          ecx = sub_43c184(arg1.field_0x8b4);           // 0x4119aa..0x4119bd: ecx = this->+0x8b4; call sub_43c184; mov ecx, eax; pop eax
+          ecx = arg1.field_0x8b4.getLocalPlayer();           // 0x4119aa..0x4119bd: ecx = this->+0x8b4; call sub_43c184; mov ecx, eax; pop eax
           if (eax === ecx) {                            // 0x4119be..0x4119c0: cmp eax, ecx; jne 0x4119d5
             eax = edi.vt18c();               // 0x4119c2..0x4119c6: ecx = edi; call [vt+0x18c]
             if (eax !== 7) {                            // 0x4119cc..0x4119cf: cmp eax, 7; jne 0x411da8

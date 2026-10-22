@@ -6,7 +6,7 @@
 // <imports>
 import { localRef } from "../runtime/mem.js";
 import { fcomSW, fromDouble, toFloat32 } from "../runtime/x87.js";
-import { CNetMsgBase, setClass, sub_43ab00, sub_43aef0, sub_4635b0 } from "./classes.ts";
+import { CNetMsgBase, setClass, sub_4635b0 } from "./classes.ts";
 // </imports>
 
 // Port of sub_463b93 — PseudoC-result/sub_463b93.c; ghidra fcn.00463b93.c; disasm 0x463b93
@@ -36,11 +36,11 @@ export class CNetMsg_4913dc extends CNetMsgBase {
     isEpisodeEndMet(world: any): any {
       // 0x463bce..0x463bd7: push 0; push 4; push 1; ecx = [ebp+0x8]; call sub_43aef0 (ret 4: pops only the 1).
       // The dwords 4 and 0 (pushed at 0x463bd0/0x463bce) stay on the stack as the args of [edx] (§7a stack-sharing).
-      const edi = sub_43aef0(world, 1);                      // 0x463bdc: mov edi, eax
+      const edi = world.getCategoryList(1);                      // 0x463bdc: mov edi, eax
       let ebx: any = edi.vt0(4, 0);               // 0x463bde..0x463be4: mov ecx, edi; mov edx, [edi]; call [edx]; mov ebx, eax
       // 0x463be6..0x463bec: push [esi+0x8]; ecx = [ebp+0x8]; call sub_43ab00 (ret 4; packed x|y<<16 slot passed
       // whole; returns eax per _abi.json)
-      const eax_1 = sub_43ab00(world, this.field_0x8);
+      const eax_1 = world.getCellObjectId(this.field_0x8);
       // 0x463bf1..0x463bfa: push eax; ecx = [ebp+0x8]; mov edx, [ecx]; call [edx+0x4]; mov [ebp-0xc], eax
       const var_c = world.vt4(eax_1);
       if (ebx === 0) {                                    // 0x463bfd..0x463bff: test ebx, ebx; jne 0x463c0c

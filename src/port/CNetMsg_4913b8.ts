@@ -5,7 +5,7 @@
 // <imports>
 import { localRef } from "../runtime/mem.js";
 import { fcomSW, fromDouble, toFloat32 } from "../runtime/x87.js";
-import { CNetMsgBase, setClass, sub_43aef0, sub_4635b0 } from "./classes.ts";
+import { CNetMsgBase, setClass, sub_4635b0 } from "./classes.ts";
 // </imports>
 
 // Port of sub_463980 — PseudoC-result/sub_463980.c; ghidra fcn.00463980.c; disasm 0x463980
@@ -31,7 +31,7 @@ export class CNetMsg_4913b8 extends CNetMsgBase {
     isEpisodeEndMet(world: any): any {
       // 0x4639bb..0x4639c4: push 0; push 4; push 2; ecx = [ebp+0x8]; call sub_43aef0 (ret 4: pops only the 2).
       // The dwords 4 and 0 (pushed at 0x4639bd/0x4639bb) stay on the stack as the args of [edx] (§7a stack-sharing).
-      const esi = sub_43aef0(world, 2);                      // 0x4639c9: mov esi, eax
+      const esi = world.getCategoryList(2);                      // 0x4639c9: mov esi, eax
       const ebx = esi.seek(4, 0);             // 0x4639cb..0x4639d1: mov ecx, esi; mov edx, [esi]; call [edx]; mov ebx, eax
       // [ebp-0x4]: float local written by the callee (slot +0xa4 stores through s0 and returns s0)
       const var_4 = localRef(0);

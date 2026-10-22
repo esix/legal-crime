@@ -32,7 +32,7 @@ import { fieldPtr, hi16s, i16, lo16s, localRef, pack16, setHi16, setLo16, u16, u
 import { add, sqrt, toFloat32 } from "../runtime/x87.js";
 import { sub_437780 } from "./C437693.js";
 import { sub_403430 } from "./CPtr.js";
-import { CGameObject, setClass, sub_404bc0, sub_414ef0, sub_43ab00, sub_43b187, sub_43b271, sub_43bfb0, sub_43c150, sub_43c170, sub_43c184 } from "./classes.ts";
+import { CGameObject, setClass, sub_404bc0, sub_414ef0, sub_43b187 } from "./classes.ts";
 import { sub_469fd4 } from "./crt.js";
 import { sub_408a92 } from "./free_407e51.js";
 import { sub_437760 } from "./free_433b20.js";
@@ -333,7 +333,7 @@ export class CMapObject extends CGameObject {
       // 0x43863c..0x43863f: cmp eax, 5; jne 0x438657
       if (eax === 5) {
         // 0x438641..0x438644: ecx = [ebx+8]; call sub_43c184
-        eax = sub_43c184(this.field_0x8);
+        eax = this.field_0x8.getLocalPlayer();
         // 0x438649..0x43864c: cmp eax, dword [ebx+0x14]; jne 0x438657
         if (eax === this.field_0x14) {
           this.field_0x18 = 0;              // 0x43864e: mov dword [ebx+0x18], 0
@@ -355,7 +355,7 @@ export class CMapObject extends CGameObject {
       // 0x438675..0x438677: test eax, eax; je 0x438688
       if (eax) {
         // 0x438679..0x438683: push 0x800; push 0; ecx = [ebx+8]; call sub_43b271 (ret 8)
-        eax = sub_43b271(this.field_0x8, 0, 0x800);
+        eax = this.field_0x8.invokeNotifyCallback(0, 0x800);
       }
       return eax;                           // 0x438688..0x43868a: pop ebx; pop ebp; ret
     }
@@ -374,7 +374,7 @@ export class CMapObject extends CGameObject {
       }
       this.field_0x14 = owner;                 // 0x4386a4..0x4386a7: ecx = [ebp+8]; mov dword [eax], ecx
       // 0x4386a9..0x4386ac: ecx = [ebx+8]; call sub_43c184
-      let eax: any = sub_43c184(this.field_0x8);
+      let eax: any = this.field_0x8.getLocalPlayer();
       // 0x4386b1..0x4386b6: ecx = [ebp-4]; cmp eax, dword [ecx] (+0x14); jne 0x4386c2
       if (eax === this.field_0x14) {
         // 0x4386b8..0x4386bc: ecx = ebx; eax = [ebx]; call [eax+0xe0]
@@ -389,7 +389,7 @@ export class CMapObject extends CGameObject {
     updateRelation(): any {
       // 0x4386d7: push dword [ebx+0x14] (argument of the vt[+0xe0] call below)
       // 0x4386da..0x4386dd: ecx = [ebx+8]; call sub_43c184 (no stack args; the push stays for the next call)
-      const esi = sub_43c184(this.field_0x8);
+      const esi = this.field_0x8.getLocalPlayer();
       // 0x4386e2..0x4386e8: esi = eax; ecx = esi; edx = [esi]; call [edx+0xe0] (s0 = the +0x14 push @0x4386d7)
       const eax = esi.getRelation(this.field_0x14);
       this.field_0x18 = eax | 0;            // 0x4386ee: mov dword [ebx+0x18], eax
@@ -568,9 +568,9 @@ export class CMapObject extends CGameObject {
                 // 0x438a2e..0x438a32: cx = [ebp-0x2c]; add word [ebp-0x1e], cx (y += inner offset)
                 var_20 = setHi16(var_20, hi16s(var_20) + var_2c);
                 // 0x438a36..0x438a45: push dword [ebp-0x20]; ecx = [[ebp-4]]; call sub_43bfb0; test eax; je 0x4389e5
-                if (sub_43bfb0(this.field_0x8, var_20)) {
+                if (this.field_0x8.isCellInMapBounds(var_20)) {
                   // 0x438a47..0x438a4f: push dword [ebp-0x20]; ecx = [[ebp-4]]; call sub_43ab00
-                  const eax_1 = sub_43ab00(this.field_0x8, var_20);
+                  const eax_1 = this.field_0x8.getCellObjectId(var_20);
                   // 0x438a54..0x438a5c: push eax; ecx = [[ebp-4]]; edx = [ecx]; call [edx+4] (CWorld object lookup)
                   let var_28: any = this.field_0x8.getObjectById(eax_1);
                   // 0x438a5f..0x438a6e: ecx = eax; [ebp-0x28] = ecx; call [edx+0x130]; test eax, eax; je 0x438a7e
@@ -605,7 +605,7 @@ export class CMapObject extends CGameObject {
                       // add eax, 0xffff; [ebp-0x16] = ax
                       var_16 = i16(sub_43b187(3) + hi16s(var_1c) + 0xffff);
                       // 0x4388de..0x4388ea: push dword [ebp-0x18]; ecx = [esi]; call sub_43bfb0; test eax; je 0x43891c
-                      if (sub_43bfb0(this.field_0x8, pack16(var_18, var_16))) {
+                      if (this.field_0x8.isCellInMapBounds(pack16(var_18, var_16))) {
                         // 0x4388ec..0x4388f3: ecx = ebx; call [edx+0x60]; [ebp-0x14] = eax
                         const var_14 = this.getPosition();
                         // 0x4388f6..0x4388fe: cx = [ebp-0x14]; cmp cx, word [ebp-0x18]; jne 0x438917
@@ -625,7 +625,7 @@ export class CMapObject extends CGameObject {
                     // 0x438921..0x438924: test di, di; je 0x43895d (never taken: di != 0 here)
                     if ((edi & 0xffff) !== 0) {
                       // 0x438926..0x43892e: push dword [ebp-0x18]; ecx = [[ebp-4]]; call sub_43ab00
-                      const eax_2 = sub_43ab00(this.field_0x8, pack16(var_18, var_16));
+                      const eax_2 = this.field_0x8.getCellObjectId(pack16(var_18, var_16));
                       // 0x438933..0x43893b: push eax; ecx = [[ebp-4]]; edx = [ecx]; call [edx+4]
                       var_28 = this.field_0x8.getObjectById(eax_2);
                       // 0x43893e..0x43894d: ecx = eax; [ebp-0x28] = ecx; call [edx+0x130]; test eax; je 0x43895d
@@ -728,7 +728,7 @@ export class CMapObject extends CGameObject {
     markSeen(): any {
       const var_4 = zeroInit({}, 'CPtr');   // [ebp-4] stack CPtr (decision X2 / X3)
       // 0x438b59..0x438b63: lea eax,[ebp-4]; push eax; ecx = [[ebp-8]+8] (world); call sub_43c150 (ret 4)
-      const eax_1 = sub_43c150(this.field_0x8, var_4);
+      const eax_1 = this.field_0x8.copyGameTimeTo(var_4);
       // 0x438b68..0x438b6a: mov ecx, eax; call sub_403430
       const eax = sub_403430(eax_1);
       this.field_0x1c = eax | 0;           // 0x438b6f..0x438b72: ecx = [ebp-8]; mov [ecx+0x1c], eax
@@ -741,13 +741,13 @@ export class CMapObject extends CGameObject {
     /** True if seen within the last 0x3d ticks or owned by the local player. */
     isVisible(): any {
       // 0x438b86..0x438b89: ecx = [ebx+8]; call sub_43c170
-      let eax: any = sub_43c170(this.field_0x8);
+      let eax: any = this.field_0x8.getGameTimeValue();
       const ecx = (this.field_0x1c + 0x3d) | 0;   // 0x438b8e..0x438b91: ecx = [ebx+0x1c]; add ecx, 0x3d
       if ((eax | 0) < ecx) {                // 0x438b94..0x438b96: cmp eax, ecx; jl 0x438ba9 (signed)
         return 1;                           // 0x438ba9: mov eax, 1
       }
       // 0x438b98..0x438b9b: ecx = [ebx+8]; call sub_43c184
-      eax = sub_43c184(this.field_0x8);
+      eax = this.field_0x8.getLocalPlayer();
       if (eax === this.field_0x14) {         // 0x438ba0..0x438ba3: cmp eax, [ebx+0x14]; je 0x438ba9
         return 1;                           // 0x438ba9: mov eax, 1
       }

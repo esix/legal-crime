@@ -6,7 +6,7 @@
 // <imports>
 import { fieldPtr, i16, ref } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_10, Ordinal_WSOCK32_52, Ordinal_WSOCK32_9 } from "../runtime/win32.js";
-import { CRefItem, setClass, sub_4176c0, sub_417710, sub_43e670, sub_43fc66 } from "./classes.ts";
+import { CRefItem, setClass, sub_4176c0, sub_43e670, sub_43fc66 } from "./classes.ts";
 import { sub_469380, sub_46af0c } from "./crt.js";
 // </imports>
 
@@ -125,7 +125,7 @@ export class CRefItem_48d620 extends CRefItem {
     // Deleting dtor (vtable 0x48d620 slot +0). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flags.
     destroy(flags: any): any {
         setClass(this, CRefItem_48d620);                         // 0x43e51a: mov dword [ebx], 0x48d620
-        sub_417710(this);                                // 0x43e520..0x43e522: mov ecx, ebx; call sub_417710
+        this.destructRefItem();                                // 0x43e520..0x43e522: mov ecx, ebx; call sub_417710
         if ((flags & 0x1) !== 0) {                         // 0x43e527..0x43e52b: test byte [ebp+8], 1; je 0x43e536
           sub_46af0c(this);                              // 0x43e52d..0x43e533: push ebx; call sub_46af0c (operator delete); add esp, 4
         }

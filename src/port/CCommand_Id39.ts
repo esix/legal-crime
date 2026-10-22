@@ -5,7 +5,7 @@
 // <imports>
 import { zeroInit } from "../runtime/layouts.js";
 import { sub_402cb0 } from "./CPtr.js";
-import { CCommand, CCommandEx, CCommand_Id23, setClass, sub_426af5, sub_427910, sub_4284b0, sub_429ae0, sub_43ab50, sub_43af10, sub_43c150 } from "./classes.ts";
+import { CCommand, CCommandEx, CCommand_Id23, setClass, sub_426af5, sub_4284b0, sub_429ae0 } from "./classes.ts";
 import { sub_46af0c } from "./crt.js";
 import { sub_402d20 } from "./free_402d20.js";
 import { sub_416790 } from "./free_40f126.js";
@@ -66,7 +66,7 @@ export class CCommand_Id39 extends CCommand_Id23 {
     // Port of sub_4293c7 — PseudoC-result/sub_4293c7.c; ghidra fcn.004293c7.c (absent); disasm 0x4293c7
     // vtable slot +0x88; fastcall (ecx = this), plain `ret` (0x42943c / 0x429448), no stack slots.
     finishCommand(): any {
-      sub_427910(this);                       // 0x4293d0..0x4293d2: ecx = ebx; call sub_427910 (reset history)
+      this.resetPositionHistory();                       // 0x4293d0..0x4293d2: ecx = ebx; call sub_427910 (reset history)
       // 0x4293d7..0x4293dc: ecx = [ebx+0x28] (actor); call [vt+0x54]
       if (!this.field_0x28.isAlive()) {   // 0x4293df..0x4293e1: test eax, eax; je 0x42943d
         return super.finishCommand();              // 0x42943d..0x42943f: ecx = ebx; call sub_4286f0 (eax = its result)
@@ -84,19 +84,19 @@ export class CCommand_Id39 extends CCommand_Id23 {
       // (this dword stays on the stack as sub_402d20's 2nd cdecl arg)
       const s1 = sub_402cb0(var_8, eax_1).field_0x0;
       // 0x429409..0x429415: lea eax,[ebp-0xc]; push eax; ecx = [ebx+8] (world); call sub_43c150 (ret 4); push dword [eax]
-      const s0 = sub_43c150(this.field_0x8, var_c).field_0x0;
+      const s0 = this.field_0x8.copyGameTimeTo(var_c).field_0x0;
       // 0x429417..0x42941c: call sub_402d20 (cdecl, returns s0 + s1); add esp, 8
       const eax_3 = sub_402d20(s0, s1);
       // 0x42941f..0x429428: push eax; lea ecx,[ebp-4]; call sub_402cb0 (ret 4); push dword [eax]
       const var_18 = sub_402cb0(var_4, eax_3).field_0x0;
       // 0x42942a..0x429433: push 0x3ea; push ebx; ecx = [ebx+8] (world); call sub_43af10 (ret 0xc)
-      return sub_43af10(this.field_0x8, this, 0x3ea, var_18);  // 0x429438..0x42943c: eax = its result
+      return this.field_0x8.scheduleEvent(this, 0x3ea, var_18);  // 0x429438..0x42943c: eax = its result
     }
 
     // Port of sub_429450 — PseudoC-result/sub_429450.c; ghidra fcn.00429450.c (absent); disasm 0x429450
     // fastcall (ecx = this), plain `ret` (0x429468), no stack slots.
     cancelCommand(): any {
-      sub_43ab50(this.field_0x8, this);       // 0x429456..0x42945a: push ebx; ecx = [ebx+8] (world); call sub_43ab50 (ret 4)
+      this.field_0x8.unregisterObject(this);       // 0x429456..0x42945a: push ebx; ecx = [ebx+8] (world); call sub_43ab50 (ret 4)
       return super.finishCommand();                // 0x42945f..0x429461: ecx = ebx; call sub_4286f0 (eax = its result)
     }
 

@@ -3,24 +3,9 @@
 // field_0x10 = int16 event code.
 // <imports>
 import { lo16s } from "../runtime/mem.js";
-import { CRefItem_4777f8, setClass, sub_417650, sub_417710 } from "./classes.ts";
+import { CRefItem_4777f8, setClass, sub_417650 } from "./classes.ts";
 import { sub_46af0c } from "./crt.js";
 // </imports>
-
-// Port of sub_4175e0 — PseudoC-result/sub_4175e0.c; ghidra fcn.004175e0.c; disasm 0x4175e0
-// __thiscall (ecx = this), 1 stack slot (ret 4): s0 = out CPtr. *out = this->+0xc; returns out.
-export function sub_4175e0(arg1: any, arg2: any) {
-    const eax = arg1.field_0xc.field_0x0;  // 0x4175e7..0x4175ea: mov eax, [eax+0xc]
-    arg2.field_0x0 = eax;               // 0x4175ed..0x4175f0: ecx = [ebp+8]; mov [ecx], eax
-    return arg2;                        // 0x4175f2: mov eax, ecx
-}
-
-// Port of sub_417600 — PseudoC-result/sub_417600.c; ghidra fcn.00417600.c; disasm 0x417600
-// __thiscall (ecx = this), no stack slots (plain ret). Returns word +0x10 in ax only
-// (0x41760a: mov ax, word [eax+0x10]; upper 16 bits of eax = high half of `this`, never meaningful).
-export function sub_417600(arg1: any) {
-    return arg1.field_0x10;             // 0x41760a: mov ax, word [eax+0x10] (ax-only return)
-}
 
 // Port of sub_417620 — PseudoC-result/sub_417620.c; ghidra fcn.00417620.c; disasm 0x417620
 // Ctor. __thiscall (ecx = this), 3 stack slots (ret 0xc): s0 = target, s1 = code (low word read), s2 = time.
@@ -40,10 +25,27 @@ export class CRefItem_4777f0 extends CRefItem_4777f8 {
     destroy(flags: any): any {
             setClass(this, CRefItem_4777f0);        // 0x41768a: mov dword [ebx], 0x4777f0
             setClass(this, CRefItem_4777f8);        // 0x417690: mov dword [ebx], 0x4777f8
-            sub_417710(this);               // 0x417696..0x417698: mov ecx, ebx; call sub_417710
+            this.destructRefItem();               // 0x417696..0x417698: mov ecx, ebx; call sub_417710
             if ((flags & 0x1) !== 0) {       // 0x41769d..0x4176a1: test byte [ebp+8], 1; je 0x4176ac
                 sub_46af0c(this);           // 0x4176a3..0x4176a9: push ebx; call sub_46af0c (operator delete)
             }
         return this;                        // 0x4176ac: mov eax, ebx
     }
+    // Port of sub_4175e0 — PseudoC-result/sub_4175e0.c; ghidra fcn.004175e0.c; disasm 0x4175e0
+    // __thiscall (ecx = this), 1 stack slot (ret 4): s0 = out CPtr. *out = this->+0xc; returns out.
+    /** Copies the event's scheduled time (+0xc) into outTime and returns it. */
+    getEventTime(outTime: any): any {
+        const eax = this.field_0xc.field_0x0;  // 0x4175e7..0x4175ea: mov eax, [eax+0xc]
+        outTime.field_0x0 = eax;               // 0x4175ed..0x4175f0: ecx = [ebp+8]; mov [ecx], eax
+        return outTime;                        // 0x4175f2: mov eax, ecx
+    }
+
+    // Port of sub_417600 — PseudoC-result/sub_417600.c; ghidra fcn.00417600.c; disasm 0x417600
+    // __thiscall (ecx = this), no stack slots (plain ret). Returns word +0x10 in ax only
+    // (0x41760a: mov ax, word [eax+0x10]; upper 16 bits of eax = high half of `this`, never meaningful).
+    /** Returns the event code (+0x10). */
+    getEventCode(): any {
+        return this.field_0x10;             // 0x41760a: mov ax, word [eax+0x10] (ax-only return)
+    }
+
 }

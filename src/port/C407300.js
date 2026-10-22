@@ -14,7 +14,7 @@ import { sub_407800, sub_407820 } from "./CApp_part1.js";
 import { sub_41ab62 } from "./CApp_part2.js";
 import { sub_41d670 } from "./CApp_part5.js";
 import { sub_467000 } from "./CStringTable.js";
-import { sub_407d50, sub_407d73 } from "./classes.ts";
+import { sub_407d50 } from "./classes.ts";
 import { sub_46a378, sub_46af0c } from "./crt.js";
 import { sub_407830, sub_407ce7, sub_407d14 } from "./free_402000.js";
 import { sub_419290 } from "./free_4167a0.js";
@@ -111,8 +111,8 @@ export function sub_407420(arg1) {
     // original; zeroInit gives 0, and every field is written (+0x0/+0x2 below, +0x4.. by GetEntries) before CreatePalette.
     const esi = zeroInit(sub_46a378(0x408), 'W32_LOGPALETTE');
     if (esi === 0) {                                  // 0x40747c..0x40747e: test esi, esi; jne 0x407498
-      sub_407d73(var_14);                             // 0x407480..0x407483: lea ecx, [ebp-0x14]; call sub_407d73 (CDib dtor)
-      sub_407d73(var_1c);                             // 0x407488..0x40748b: lea ecx, [ebp-0x1c]; call sub_407d73 (CDib dtor)
+      var_14.destructDib();                             // 0x407480..0x407483: lea ecx, [ebp-0x14]; call sub_407d73 (CDib dtor)
+      var_1c.destructDib();                             // 0x407488..0x40748b: lea ecx, [ebp-0x1c]; call sub_407d73 (CDib dtor)
       return 0;                                       // 0x407490: xor eax, eax
     }
     esi.field_0x0 = 0x300;                            // 0x407498: mov word [esi], 0x300 (palVersion)
@@ -143,16 +143,16 @@ export function sub_407420(arg1) {
       const eax_8 = sub_407d14(eax_6, 4, 3);
       // 0x407525..0x407529: push eax; push dword [ebx+0x4]; call sub_407ce7
       sub_407ce7(ebx.field_0x4, eax_8);
-      sub_407d73(var_14);                             // 0x40752e..0x407531: lea ecx, [ebp-0x14]; call sub_407d73 (CDib dtor)
-      sub_407d73(var_1c);                             // 0x407536..0x407539: lea ecx, [ebp-0x1c]; call sub_407d73 (CDib dtor)
+      var_14.destructDib();                             // 0x40752e..0x407531: lea ecx, [ebp-0x14]; call sub_407d73 (CDib dtor)
+      var_1c.destructDib();                             // 0x407536..0x407539: lea ecx, [ebp-0x1c]; call sub_407d73 (CDib dtor)
       // 0x40753e: add esp, 0x8 (pops the sub_407ce7 arguments)
       return 1;                                       // 0x407541: mov eax, 0x1
     }
   }
   // 0x40754c..0x407553: push 0; push 0x476866 ("Couldn't load surface", _globals.md); call sub_437280
   sub_437280(0x476866, 0);
-  sub_407d73(var_14);                                 // 0x407558..0x40755b: lea ecx, [ebp-0x14]; call sub_407d73 (CDib dtor)
-  sub_407d73(var_1c);                                 // 0x407560..0x407563: lea ecx, [ebp-0x1c]; call sub_407d73 (CDib dtor)
+  var_14.destructDib();                                 // 0x407558..0x40755b: lea ecx, [ebp-0x14]; call sub_407d73 (CDib dtor)
+  var_1c.destructDib();                                 // 0x407560..0x407563: lea ecx, [ebp-0x1c]; call sub_407d73 (CDib dtor)
   // 0x407568: add esp, 0x8
   return 0;                                           // 0x40756b: xor eax, eax
 }

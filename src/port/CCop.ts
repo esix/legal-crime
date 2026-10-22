@@ -17,7 +17,7 @@ import { hi16s, lo16s, localRef, pack16 } from "../runtime/mem.js";
 import { fcomSW, fromDouble, fromInt32 } from "../runtime/x87.js";
 import { sub_437780 } from "./C437693.js";
 import { sub_467000 } from "./CStringTable.js";
-import { CGameObject, CMobileObject, setClass, sub_423f80, sub_43ab00, sub_43bfb0 } from "./classes.ts";
+import { CGameObject, CMobileObject, setClass, sub_423f80 } from "./classes.ts";
 import { sub_408a92 } from "./free_407e51.js";
 import { sub_437760 } from "./free_433b20.js";
 // </imports>
@@ -191,9 +191,9 @@ export class CCop extends CMobileObject {
           // 0x423ce9..0x423cfe: esi = this+8; [ebp-0x1c] = this+0x2c; [ebp-0x18] = this+0x2e
           do {
             // 0x423d01..0x423d06: push dword [ebp-0x20]; ecx = [esi] (world); call sub_43bfb0 (ret 4)
-            if (sub_43bfb0(this.field_0x8, pack16(var_20, var_1e))) {   // 0x423d0b..0x423d0d: test eax; je 0x423dbb
+            if (this.field_0x8.isCellInMapBounds(pack16(var_20, var_1e))) {   // 0x423d0b..0x423d0d: test eax; je 0x423dbb
               // 0x423d13..0x423d18: push dword [ebp-0x20]; ecx = [esi]; call sub_43ab00 (ret 4)
-              const eax_2 = sub_43ab00(this.field_0x8, pack16(var_20, var_1e));
+              const eax_2 = this.field_0x8.getCellObjectId(pack16(var_20, var_1e));
               // 0x423d1d..0x423d22: push eax; ecx = [esi]; call [vt+0x4]; 0x423d25: mov ebx, eax
               const ebx = this.field_0x8.getObjectById(eax_2);
               // 0x423d27..0x423d30: ecx = [ebp-0x1c]; push dword [ecx] (this->field_0x2c); ecx = ebx; call [vt+0x7c]

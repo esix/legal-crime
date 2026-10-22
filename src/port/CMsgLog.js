@@ -10,7 +10,7 @@
 import { zeroInit } from "../runtime/layouts.js";
 import { cbyte, lo16s, lo16u } from "../runtime/mem.js";
 import { sub_414d80, sub_41f2b0, sub_41f2c7, sub_41f3c2, sub_41f3e0, sub_41f670 } from "./CList.js";
-import { sub_43c4b0, sub_43c770, sub_43c790, sub_43c7b0, sub_43c7d0 } from "./classes.ts";
+import { sub_43c4b0, sub_43c770 } from "./classes.ts";
 import { sub_46a378 } from "./crt.js";
 import { sub_408b87 } from "./free_407e51.js";
 // </imports>
@@ -127,8 +127,8 @@ export function sub_43c688(arg1, arg2, arg3) {
   if (ebx === 0) {                  // 0x43c6b7: test ebx, ebx; jne 0x43c6c3
     return 0;                       // 0x43c6bb: xor eax, eax
   }
-  arg2.set(sub_43c790(ebx));        // 0x43c6c3..0x43c6cd: mov ecx, ebx; call 0x43c790; mov ecx, [ebp+8]; mov [ecx], eax
-  return sub_43c7b0(ebx);           // 0x43c6cf..0x43c6d1: mov ecx, ebx; call 0x43c7b0
+  arg2.set(ebx.getMessageKind());        // 0x43c6c3..0x43c6cd: mov ecx, ebx; call 0x43c790; mov ecx, [ebp+8]; mov [ecx], eax
+  return ebx.getMessageText();           // 0x43c6cf..0x43c6d1: mov ecx, ebx; call 0x43c7b0
 }
 
 // Port of sub_43c6e0 — PseudoC-result/sub_43c6e0.c; ghidra fcn.0043c6e0.c; disasm 0x43c6e0
@@ -141,7 +141,7 @@ export function sub_43c6e0(arg1) {
   let ebx = eax;                    // 0x43c6f8: mov ebx, eax
   if (ebx !== 0) {                  // 0x43c6fa: test ebx, ebx; je 0x43c730
     do {
-      eax = (sub_43c7d0(ebx) + 0x3a98) | 0; // 0x43c6fe..0x43c705: mov ecx, ebx; call 0x43c7d0; add eax, 0x3a98
+      eax = (ebx.getCreationTick() + 0x3a98) | 0; // 0x43c6fe..0x43c705: mov ecx, ebx; call 0x43c7d0; add eax, 0x3a98
       if (eax >= (edi | 0)) break;  // 0x43c70a: cmp eax, edi; jge 0x43c730 (signed 32-bit)
       sub_41f670(esi.field_0x0);    // 0x43c70e..0x43c710: mov ecx, esi; call 0x41f670
       if (ebx !== 0) {              // 0x43c715: test ebx, ebx; je 0x43c721

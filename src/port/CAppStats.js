@@ -5,7 +5,6 @@
 import { G } from "../runtime/globals.js";
 import { idiv32 } from "../runtime/mem.js";
 import { sub_467000 } from "./CStringTable.js";
-import { sub_414ba0, sub_43aef0, sub_43c184 } from "./classes.ts";
 import { sub_469210 } from "./crt.js";
 import { sub_408b87 } from "./free_407e51.js";
 // </imports>
@@ -118,20 +117,20 @@ export function sub_460be4(arg1, arg2) {
   if (arg2 === 0) {                     // 0x460bf0..0x460bf4: cmp dword [ebp+8], 0; je 0x460d5e
     return; // eax not set: original returns caller's stale eax
   }
-  if (sub_43c184(arg2) === 0) {         // 0x460bfa..0x460c04: mov ecx, [ebp+8]; call sub_43c184; test eax, eax; je 0x460d5e
+  if (arg2.getLocalPlayer() === 0) {         // 0x460bfa..0x460c04: mov ecx, [ebp+8]; call sub_43c184; test eax, eax; je 0x460d5e
     return; // eax not set by this function on this path (eax = sub_43c184 result 0)
   }
-  const var_4c = sub_43aef0(arg2, 0x2); // 0x460c0a..0x460c14: push 2; mov ecx, [ebp+8]; call sub_43aef0; mov [ebp-0x4c], eax
+  const var_4c = arg2.getCategoryList(0x2); // 0x460c0a..0x460c14: push 2; mov ecx, [ebp+8]; call sub_43aef0; mov [ebp-0x4c], eax
   let var_50;
   // 0x460c17..0x460c23: ecx = &var_54.field_0x1f04 ([ebp-0x14]); cmp dword [ecx], 0
   if (var_54.field_0x1f04 === 0) {      // 0x460c26: jne 0x460cce
-    const al = sub_414ba0(arg2);        // 0x460c2c..0x460c2f: mov ecx, [ebp+8]; call sub_414ba0
+    const al = arg2.getSyncPhase();        // 0x460c2c..0x460c2f: mov ecx, [ebp+8]; call sub_414ba0
     if (((al << 24) >> 24) < 0x2) {     // 0x460c34..0x460c36: cmp al, 2; jl 0x460d5e (signed byte)
       return; // eax not set by this function on this path (eax = sub_414ba0 result)
     }
     var_54.field_0x1f04 = 1;            // 0x460c3c..0x460c3f: mov eax, [ebp-0x14]; mov dword [eax], 1
-    var_54.field_0x1a4[0] = sub_43c184(arg2); // 0x460c45..0x460c50: call sub_43c184; mov [ecx+0x1a4], eax
-    const ebx = sub_43c184(arg2);       // 0x460c56..0x460c5e: call sub_43c184; mov ebx, eax
+    var_54.field_0x1a4[0] = arg2.getLocalPlayer(); // 0x460c45..0x460c50: call sub_43c184; mov [ecx+0x1a4], eax
+    const ebx = arg2.getLocalPlayer();       // 0x460c56..0x460c5e: call sub_43c184; mov ebx, eax
     const name0 = ebx.getName(); // 0x460c60..0x460c64: mov ecx, ebx; call [vt+0x74]
     sub_469210(var_54.field_0x0[0], name0); // 0x460c67..0x460c70: push eax; push [ebp-0x54]; call strcpy; add esp, 8
     var_50 = var_4c.seek(0x4, 0x0); // 0x460c73..0x460c7c: push 0; push 4; mov ecx, [ebp-0x4c]; call [vt+0]
@@ -223,7 +222,7 @@ export function sub_460be4(arg1, arg2) {
       }
       let var_48 = 0;                   // 0x460ed0: mov dword [ebp-0x48], 0
       // 0x460ed7..0x460ee0: push 0; push 4; push 1; mov ecx, [ebp+8]; call sub_43aef0 (ret 4 pops only the 1)
-      const esi = sub_43aef0(arg2, 0x1); // 0x460ee5: mov esi, eax
+      const esi = arg2.getCategoryList(0x1); // 0x460ee5: mov esi, eax
       // 0x460ee7..0x460eeb: mov ecx, esi; call [vt+0] — stack-sharing (§7a): its args are the 4 and 0
       // pushed at 0x460ed9 / 0x460ed7 before the sub_43aef0 call
       let ebx = esi.seek(0x4, 0x0);

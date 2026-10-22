@@ -5,7 +5,7 @@
 import { zeroInit } from "../runtime/layouts.js";
 import { sub_41f2b0, sub_41f2c7, sub_41f3c2, sub_41f3e0, sub_41f670 } from "./CList.js";
 import { sub_402cb0 } from "./CPtr.js";
-import { setClass, sub_4175c0, sub_4175e0, sub_417600, sub_417620 } from "./classes.ts";
+import { setClass, sub_417620 } from "./classes.ts";
 import { sub_46a378, sub_46af0c } from "./crt.js";
 // </imports>
 
@@ -23,7 +23,7 @@ export class CObList_Sched10 {
         if (!eax) {                         // 0x4173cf / 0x4173d4: test eax, eax; jne 0x4173de
             return 0;                       // 0x4173d6: xor eax, eax; ret 8
         }
-        return sub_4175c0(var_4);           // 0x4173de..0x4173e1: mov ecx, [ebp-4]; call sub_4175c0; ret 8
+        return var_4.getWrappedObject();           // 0x4173de..0x4173e1: mov ecx, [ebp-4]; call sub_4175c0; ret 8
     }
 
     // Port of sub_4173f0 — PseudoC-result/sub_4173f0.c; ghidra (absent); disasm 0x4173f0
@@ -37,7 +37,7 @@ export class CObList_Sched10 {
         if (!eax) {                         // 0x417407 / 0x41740c: test eax, eax; jne 0x41741e
             return sub_402cb0(outTime, 0);     // 0x41740e..0x417413: push 0; mov ecx, [ebp+8]; call sub_402cb0; ret 0xc
         }
-        return sub_4175e0(var_4, outTime);     // 0x41741e..0x417424: push dword [ebp+8]; mov ecx, [ebp-4]; call sub_4175e0; ret 0xc
+        return var_4.getEventTime(outTime);     // 0x41741e..0x417424: push dword [ebp+8]; mov ecx, [ebp-4]; call sub_4175e0; ret 0xc
     }
 
     // Port of sub_417430 — PseudoC-result/sub_417430.c; ghidra (absent); disasm 0x417430
@@ -54,7 +54,7 @@ export class CObList_Sched10 {
         // 0x417456..0x417459: mov ecx, [ebp-4]; call sub_417600; ret 8. sub_417600 sets only ax (upper half =
         // high half of the event pointer). UNVERIFIED: this slot returns eax, so its upper 16 bits are that pointer
         // half in the original (JS: the int16 value only); callers of this slot that use the upper bits must be marked there.
-        return sub_417600(var_4);
+        return var_4.getEventCode();
     }
 
     // Port of sub_417464 — PseudoC-result/sub_417464.c; ghidra (absent); disasm 0x417464

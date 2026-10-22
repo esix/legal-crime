@@ -6,7 +6,7 @@
 // <imports>
 import { lo16s } from "../runtime/mem.js";
 import { sub_414d80 } from "./CList.js";
-import { CNetMsgBase, setClass, sub_43aef0, sub_4635b0 } from "./classes.ts";
+import { CNetMsgBase, setClass, sub_4635b0 } from "./classes.ts";
 // </imports>
 
 // Port of sub_463f81 — PseudoC-result/sub_463f81.c; ghidra fcn.00463f81.c; disasm 0x463f81
@@ -29,7 +29,7 @@ export class CNetMsg_49140c extends CNetMsgBase {
       // 0x463f9f..0x463fa2: push edi (0); push 4; push 2; 0x463fa4: mov ecx, [ebp+0x8]; 0x463fa7: call sub_43aef0
       // (ret 4: pops only the 2 pushed at 0x463fa2). The dwords 4 and 0 (pushed at 0x463fa0/0x463f9f) stay on the
       // stack and are the stack args of the list call [edx] at 0x463fb2 (§7a stack-sharing).
-      const esi = sub_43aef0(world, 2);                    // 0x463fac: mov esi, eax
+      const esi = world.getCategoryList(2);                    // 0x463fac: mov esi, eax
       let ebx: any = esi.seek(4, 0);             // 0x463fae..0x463fb2: mov ecx, esi; mov edx, [esi]; call [edx]; 0x463fb4: mov ebx, eax
       // 0x463fb6..0x463fb8: test ebx, ebx; jne 0x463ff0
       while (ebx !== 0) {

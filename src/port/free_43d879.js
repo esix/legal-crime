@@ -39,7 +39,6 @@ import { sub_469170, sub_469210, sub_469274, sub_46b37c, sub_46cd58 } from "./cr
 // sub_43ccd0 (C43c7f0); no call to 0x43d879 exists.
 export const sub_43d879 = unported('sub_43d879'); // fragment of sub_43ccd0 (jump-table cases 6/10), not an entry point
 
-
 // Port of sub_43dff1 — PseudoC-result/sub_43dff1.c; ghidra fcn.0043dff1.c; disasm 0x43dff1
 // __thiscall (ecx = CRefItem_48d620 this), 1 stack slot (ret 4): s0 = received packet (CBuffer256).
 // If the packet matches this item (sub_43e670), re-parse it into this item's fields (sub_43fc66), delete the
@@ -78,7 +77,6 @@ export function sub_43dff1(arg1, arg2) {
   return 0x1;                             // 0x43e067..0x43e071: mov eax, 1; ret 4
 }
 
-
 // Port of sub_43e851 — PseudoC-result/sub_43e851.c; ghidra fcn.0043e851.c (absent); disasm 0x43e851
 // __thiscall (ecx = this, Q10), 2 stack slots (ret 8): s0 = dword (htonl'd to +0xe), s1 = pointer to 5 dwords
 // (each htonl'd to +0x12 + 4*i). Builds a type-0x14 packet; length 0x1e.
@@ -105,7 +103,6 @@ export function sub_43e851(arg1, arg2, arg3) {
   esi.field_0x108 = 0x1e;                 // 0x43e8a4: mov dword [esi+0x108], 0x1e
   return; // eax not set: original returns caller's stale eax (_abi.json returns "none"; eax holds the last htonl result)
 }
-
 
 // Port of sub_43e8e0 — PseudoC-result/sub_43e8e0.c; ghidra fcn.0043e8e0.c; disasm 0x43e8e0
 // __thiscall (ecx = this, Q10), 10 stack slots (ret 0x28). s5 ([ebp+0x1c]) is never read.
@@ -147,7 +144,6 @@ export function sub_43e8e0(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9,
   return eax;                             // 0x43e9dd..0x43e9e3: add esp, 0xc; ret 0x28 (eax = strncpy result)
 }
 
-
 // Port of sub_43ecb0 — PseudoC-result/sub_43ecb0.c; ghidra fcn.0043ecb0.c; disasm 0x43ecb0
 // __fastcall (ecx = this, Q10), plain ret. Builds a type-4 packet (words 4, 0, version word 0x476972); length 6.
 export function sub_43ecb0(arg1) {
@@ -160,7 +156,6 @@ export function sub_43ecb0(arg1) {
   ebx.field_0x108 = 0x6;                  // 0x43eceb: mov dword [ebx+0x108], 6
   return; // eax not set: original returns caller's stale eax (_abi.json returns "none"; eax holds the last htons result)
 }
-
 
 // Port of sub_43f1b6 — PseudoC-result/sub_43f1b6.c; ghidra fcn.0043f1b6.c; disasm 0x43f1b6
 // __thiscall (ecx = this, Q10), 6 stack slots (ret 0x18). Builds a type-0 packet: words 0, 0, version word
@@ -201,7 +196,6 @@ export function sub_43f1b6(arg1, arg2, arg3, arg4, arg5, arg6, arg7) {
   return eax;                             // 0x43f2b3..0x43f2b9: add esp, 0xc; ret 0x18 (eax = strncpy result)
 }
 
-
 // Port of sub_43f2c0 — PseudoC-result/sub_43f2c0.c; ghidra fcn.0043f2c0.c; disasm 0x43f2c0
 // __fastcall (ecx = this, Q10), plain ret. Builds a type-0x103 packet; length 2.
 export function sub_43f2c0(arg1) {
@@ -211,7 +205,6 @@ export function sub_43f2c0(arg1) {
   ebx.field_0x108 = 0x2;                  // 0x43f2e4: mov dword [ebx+0x108], 2
   return; // eax not set: original returns caller's stale eax (_abi.json returns "none"; eax holds the htons result)
 }
-
 
 // Port of sub_43f4a2 — PseudoC-result/sub_43f4a2.c; ghidra fcn.0043f4a2.c; disasm 0x43f4a2
 // __thiscall (ecx = this, Q10), 2 stack slots (ret 8). Builds a type-3 packet with two htonl dwords; length 0xa.
@@ -225,7 +218,6 @@ export function sub_43f4a2(arg1, arg2, arg3) {
   return; // eax not set: original returns caller's stale eax (_abi.json returns "none"; eax holds the last htonl result)
 }
 
-
 // Port of sub_4403e0 — PseudoC-result/sub_4403e0.c; ghidra fcn.004403e0.c; disasm 0x4403e0
 // cdecl thread entry (its VA is pushed @0x440f02), 1 stack slot: s0 = the object handed to the thread. Runs
 // sub_4412e3 with ecx = s0, then ends the thread (_endthread sub_46cd58, noreturn).
@@ -235,7 +227,6 @@ export function sub_4403e0(arg1) {
   sub_46cd58();                           // 0x4403eb: call sub_46cd58 (_endthread, noreturn)
   return; // 0x4403f0..0x4403f1: pop ebp; ret — unreachable; eax not set: original returns caller's stale eax
 }
-
 
 // Port of sub_4403f2 — PseudoC-result/sub_4403f2.c; ghidra fcn.004403f2.c; disasm 0x4403f2
 // cdecl, 2 stack slots: s0 = byte buffer, s1 = length (read as word). Shifts the big-endian multi-byte number in

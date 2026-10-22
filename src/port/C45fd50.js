@@ -14,7 +14,7 @@ import { div, fromDouble, fromInt32, mul, sub, toDouble } from "../runtime/x87.j
 import { sub_407800, sub_407820 } from "./CApp_part1.js";
 import { sub_41ab62 } from "./CApp_part2.js";
 import { sub_41d670 } from "./CApp_part5.js";
-import { sub_407d50, sub_407d73, sub_43aef0, sub_43c184 } from "./classes.ts";
+import { sub_407d50 } from "./classes.ts";
 import { sub_469efb } from "./crt.js";
 import { sub_407830, sub_407ce7, sub_407d14 } from "./free_402000.js";
 import { sub_419290 } from "./free_4167a0.js";
@@ -48,7 +48,7 @@ export function sub_45fd50(arg1, s0) {
   // 0x45ff96: jmp 0x45fd79
   // 0x45fd79..0x45fd82: push 0; push 4; push 2; ecx = s0; call sub_43aef0 (ret 4: pops only the 2).
   // The dwords 4 and 0 stay on the stack and are the stack args of the list call [eax] (§7a stack-sharing).
-  const var_64 = sub_43aef0(s0, 2);                   // 0x45fd87..0x45fd89: mov ecx, eax; mov [ebp-0x64], ecx
+  const var_64 = s0.getCategoryList(2);                   // 0x45fd87..0x45fd89: mov ecx, eax; mov [ebp-0x64], ecx
   let var_60 = var_64.seek(4, 0);      // 0x45fd8c..0x45fd92: call [eax]; mov [ebp-0x60], eax
   if (var_60 !== 0) {                                 // 0x45fd90/0x45fd95: test eax, eax; jne 0x45ff9b
     do {
@@ -73,7 +73,7 @@ export function sub_45fd50(arg1, s0) {
         }
         let var_30 = 0;                               // 0x46000b: mov dword [ebp-0x30], 0x0
         // 0x460012..0x46001b: push 0; push 4; push 1; ecx = s0; call sub_43aef0 (ret 4; 4 and 0 stay for [edx])
-        let esi = sub_43aef0(s0, 1);                  // 0x460020: mov esi, eax
+        let esi = s0.getCategoryList(1);                  // 0x460020: mov esi, eax
         let ebx = esi.seek(4, 0);         // 0x460022..0x460028: call [edx]; mov ebx, eax
         if (ebx !== 0) {                              // 0x46002a..0x46002c: test ebx, ebx; jne 0x460153
           do {
@@ -97,7 +97,7 @@ export function sub_45fd50(arg1, s0) {
         var_30 = 0;                                   // 0x460048..0x46004a: xor ecx, ecx; mov [ebp-0x30], ecx
         let edi = 0;                                  // 0x46004d: mov edi, ecx
         // 0x46004f..0x460056: push 0; push 4; push 0; ecx = s0; call sub_43aef0 (ret 4; 4 and 0 stay for [edx])
-        esi = sub_43aef0(s0, 0);                      // 0x46005b: mov esi, eax
+        esi = s0.getCategoryList(0);                      // 0x46005b: mov esi, eax
         ebx = esi.seek(4, 0);             // 0x46005d..0x460063: call [edx]; mov ebx, eax
         if (ebx !== 0) {                              // 0x460065..0x460067: test ebx, ebx; jne 0x460186
           do {
@@ -138,7 +138,7 @@ export function sub_45fd50(arg1, s0) {
     // 0x4600a9: jmp 0x45fd9b
   }
   // 0x45fd9b
-  const var_5c = sub_43c184(s0);                      // 0x45fd9b..0x45fda3: ecx = s0; call sub_43c184; mov [ebp-0x5c], eax
+  const var_5c = s0.getLocalPlayer();                      // 0x45fd9b..0x45fda3: ecx = s0; call sub_43c184; mov [ebp-0x5c], eax
   let var_30 = 0;                                     // 0x45fda6..0x45fda8: xor eax, eax; mov [ebp-0x30], eax
   // 0x45fdab..0x45fdc3: [ebp-0x24] = this+0x18, [ebp-0x20] = this+0x14, [ebp-0x1c] = this+0x10
   //   → field_0x8[4], field_0x8[3], field_0x8[2] (stores below index field_0x8 directly)
@@ -183,7 +183,7 @@ export function sub_45fd50(arg1, s0) {
         case 2: {
           let edi = 0;                                // 0x45fe7f: xor edi, edi
           // 0x45fe81..0x45fe89: push eax (0); push 4; push 1; ecx = s0; call sub_43aef0 (ret 4; 4 and 0 stay for [edx])
-          const esi = sub_43aef0(s0, 1);              // 0x45fe8e: mov esi, eax
+          const esi = s0.getCategoryList(1);              // 0x45fe8e: mov esi, eax
           let ebx = esi.seek(4, 0);       // 0x45fe90..0x45fe96: call [edx]; mov ebx, eax
           if (ebx !== 0) {                            // 0x45fe98..0x45fe9a: test ebx, ebx; jne 0x4600ae
             do {
@@ -206,7 +206,7 @@ export function sub_45fd50(arg1, s0) {
         case 3: {
           let edi = 0;                                // 0x45febd: xor edi, edi
           // 0x45febf..0x45fec6: push eax (0); push 4; push eax (0); ecx = s0; call sub_43aef0 (ret 4)
-          const esi = sub_43aef0(s0, 0);              // 0x45fecb: mov esi, eax
+          const esi = s0.getCategoryList(0);              // 0x45fecb: mov esi, eax
           let ebx = esi.seek(4, 0);       // 0x45fecd..0x45fed3: call [edx]; mov ebx, eax
           if (ebx !== 0) {                            // 0x45fed5..0x45fed7: test ebx, ebx; jne 0x4600df
             do {
@@ -229,7 +229,7 @@ export function sub_45fd50(arg1, s0) {
         case 4: {
           let edi = 0;                                // 0x45fefa: mov edi, eax (eax = 0 from 0x45fe04)
           // 0x45fefc..0x45ff03: push eax (0); push 4; push eax (0); ecx = s0; call sub_43aef0 (ret 4)
-          const esi = sub_43aef0(s0, 0);              // 0x45ff08: mov esi, eax
+          const esi = s0.getCategoryList(0);              // 0x45ff08: mov esi, eax
           let ebx = esi.vt0(4, 0);       // 0x45ff0a..0x45ff10: call [edx]; mov ebx, eax
           if (ebx !== 0) {                            // 0x45ff12..0x45ff14: test ebx, ebx; jne 0x460119
             do {
@@ -306,7 +306,7 @@ export function sub_460206(arg1) {
   if (eax === 0) {                                    // 0x460236..0x460238: test eax, eax; jne 0x460258
     // 0x46023a..0x460241: push 0; push 0x48e562 ("Couldn't load surface", _globals.md); call sub_437280
     sub_437280(0x48e562, 0);
-    sub_407d73(var_8);                                // 0x460246..0x460249: lea ecx, [ebp-0x8]; call sub_407d73 (CDib dtor)
+    var_8.destructDib();                                // 0x460246..0x460249: lea ecx, [ebp-0x8]; call sub_407d73 (CDib dtor)
     // 0x46024e: add esp, 0x8
     return 0;                                         // 0x460251: xor eax, eax
   }
@@ -314,7 +314,7 @@ export function sub_460206(arg1) {
   const eax_1 = sub_407d14(ebx.field_0x0, 0xef, 0x1a5);
   // 0x46026c..0x46026f: push eax; push dword [ebx]; call sub_407ce7
   sub_407ce7(ebx.field_0x0, eax_1);
-  sub_407d73(var_8);                                  // 0x460274..0x460277: lea ecx, [ebp-0x8]; call sub_407d73 (CDib dtor)
+  var_8.destructDib();                                  // 0x460274..0x460277: lea ecx, [ebp-0x8]; call sub_407d73 (CDib dtor)
   // 0x46027c: add esp, 0x8
   return 1;                                           // 0x46027f: mov eax, 0x1
 }

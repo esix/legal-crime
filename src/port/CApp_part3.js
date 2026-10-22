@@ -55,10 +55,9 @@ import { sub_4089a0 } from "./CSoundSlot.js";
 import { sub_433db0, sub_434260, sub_434340, sub_434366, sub_434420, sub_434700 } from "./CStartNetScreen_part1.js";
 import { sub_435f75, sub_436502, sub_436560, sub_4368a0 } from "./CStartNetScreen_part3.js";
 import { sub_467000 } from "./CStringTable.js";
-import { CCDAudio, sub_404c20, sub_414ba0, sub_43a5a7, sub_43abd0, sub_43af34, sub_43b297, sub_43b340, sub_442b70, sub_442d60, sub_447930, sub_460a10, sub_460a44 } from "./classes.ts";
+import { CCDAudio, sub_43a5a7, sub_442b70, sub_442d60, sub_447930 } from "./classes.ts";
 import { sub_469210, sub_46a378, sub_46af0c } from "./crt.js";
 import { sub_408b87, sub_408be2 } from "./free_407e51.js";
-import { sub_41ef90 } from "./free_41bf1c.js";
 import { sub_437280 } from "./free_433b20.js";
 import { sub_468210, sub_468370 } from "./free_4670a5.js";
 // </imports>
@@ -91,7 +90,7 @@ export function sub_41adb0(ecx, s0, s1, s2, s3) {
     // 0x41bb74: CD track from the config, then sub_41d670(app, 0xa, 0); jmp 0x41bba9 (ebx = 0 on every path here)
     const loc_41bb74 = () => {
         const r = sub_41ef50(esi.field_0xd450);         // 0x41bb74..0x41bb7a: lea ecx, [esi+0xd450]; call 0x41ef50
-        sub_460a44(G.data_4a0e54, r);                   // 0x41bb7f..0x41bb85: push eax; mov ecx, 0x4a0e54; call 0x460a44
+        G.data_4a0e54.setMusicLevel(r);                   // 0x41bb7f..0x41bb85: push eax; mov ecx, 0x4a0e54; call 0x460a44
         sub_41d670(esi, 0xa, ebx);                      // 0x41bb8a..0x41bb8f: push ebx; push 0xa; mov ecx, esi; call 0x41d670
     };
     // 0x41b174: tail of the WM_TIMER handler; falls into 0x41b18a
@@ -105,7 +104,7 @@ export function sub_41adb0(ecx, s0, s1, s2, s3) {
     };
     // 0x41b349: push [esi+0x107d4]; mov ecx, 0x4a0e54; call 0x460a44; jmp 0x41bba9
     const loc_41b349 = () => {
-        sub_460a44(G.data_4a0e54, esi.field_0x107d4);
+        G.data_4a0e54.setMusicLevel(esi.field_0x107d4);
     };
     // 0x41bcaf: apply +0x107d0 to every CSoundSlot of the array at +0xe8 (stride 0x108), until &this+0xd450
     const loc_41bcaf = () => {
@@ -198,16 +197,16 @@ export function sub_41adb0(ecx, s0, s1, s2, s3) {
             if (esi.field_0xd878 !== ebx) {
                 ebx = sub_408b87();                     // 0x41aebb..0x41aec0: call 0x408b87; mov ebx, eax
                 // 0x41aec2..0x41aecd: push [esi+0xe894]; mov ecx, [ebp-4]; mov ecx, [ecx]; call 0x43abd0
-                sub_43abd0(esi.field_0xd878, esi.field_0xe894);
+                esi.field_0xd878.runSchedulerTick(esi.field_0xe894);
                 var_128 = (sub_408b87() - ebx) | 0;     // 0x41aed2..0x41aed9: call 0x408b87; sub eax, ebx; mov [ebp-0x128], eax
                 const ecx_e8a8 = esi.field_0xe8a8;      // 0x41aedf..0x41aee5: mov ecx, [esi+0xe8a8]; push ecx
                 // 0x41aee6..0x41aef3: mov ecx, [[ebp-4]]; call 0x414ba0; movsx eax, al; pop ecx
-                eax = i8(sub_414ba0(esi.field_0xd878));
+                eax = i8(esi.field_0xd878.getSyncPhase());
                 if (ecx_e8a8 !== eax) {                 // 0x41aef4..0x41aef6: cmp ecx, eax; je 0x41af1c
                     var_130 = 1;                        // 0x41aef8..0x41aefd: mov ecx, 1; mov [ebp-0x130], ecx
                     esi.field_0xe8ac = (esi.field_0xe8ac + 1) | 0;   // 0x41af03: inc dword [esi+0xe8ac]
                     // 0x41af09..0x41af16: mov ecx, [[ebp-4]]; call 0x414ba0; movsx eax, al; mov [esi+0xe8a8], eax
-                    esi.field_0xe8a8 = i8(sub_414ba0(esi.field_0xd878));
+                    esi.field_0xe8a8 = i8(esi.field_0xd878.getSyncPhase());
                 }
                 // 0x41af1c..0x41af22: mov ecx, [ebp-0x128]; add [esi+0xe8a0], ecx
                 esi.field_0xe8a0 = (esi.field_0xe8a0 + var_128) | 0;
@@ -236,7 +235,7 @@ export function sub_41adb0(ecx, s0, s1, s2, s3) {
                 if (esi.field_0xd880 === 0) {
                     const w = esi.field_0xd878;
                     if (w) {
-                        if (i8(sub_414ba0(w)) > 0) {
+                        if (i8(w.getSyncPhase()) > 0) {
                             esi.field_0xd880 = 1;       // 0x41af99: mov dword [esi+0xd880], 1
                         }
                     }
@@ -247,8 +246,8 @@ export function sub_41adb0(ecx, s0, s1, s2, s3) {
                 }
                 // 0x41afad..0x41afd4: cmp [esi+0xd880], 0; je 0x41b0c0; mov ecx, [esi+0xd878]; call 0x43b340;
                 // test eax, eax; jne 0x41b0c0; cmp [esi+0xd884], 0; jne 0x41b0c0
-                if (esi.field_0xd880 !== 0 && sub_43b340(esi.field_0xd878) === 0 && esi.field_0xd884 === 0) {
-                    ebx = sub_404c20(esi.field_0xd878); // 0x41afda..0x41afe5: mov ecx, [esi+0xd878]; call 0x404c20; mov ebx, eax
+                if (esi.field_0xd880 !== 0 && esi.field_0xd878.isGameOver() === 0 && esi.field_0xd884 === 0) {
+                    ebx = esi.field_0xd878.getStartingMoney(); // 0x41afda..0x41afe5: mov ecx, [esi+0xd878]; call 0x404c20; mov ebx, eax
                     // 0x41afe7..0x41aff0: push 1; push 9; mov ecx, 0x4a0cc0; call 0x467000
                     const str = sub_467000(G.data_4a0cc0, 9, 1);
                     // 0x41aff5..0x41b002: push eax; lea ecx, [esi+0xd88c]; push ecx; call 0x469210 (strcpy); add esp, 8
@@ -337,7 +336,7 @@ export function sub_41adb0(ecx, s0, s1, s2, s3) {
             // 0x41b1af..0x41b1c3: test ecx, ecx; je 0x41b1c9; call 0x41ef90; test eax, eax; jne 0x41b1c9;
             // test byte [edi+0x49f45d], 0x20; je 0x41bbec
             // UNVERIFIED: for char codes outside the CRT ctype table the original reads past 0x49f45d (ported literally).
-            if (c && sub_41ef90(c) === 0 && (ro_u8(0x49f45d + edi) & 0x20) === 0) {
+            if (c && c.getWidgetKind() === 0 && (ro_u8(0x49f45d + edi) & 0x20) === 0) {
                 // 0x41bbec..0x41bbf8: push [ebp+0x14]; push edi; mov ecx, [esi+0xd874]; mov edx, [ecx]; call [edx+4]
                 esi.field_0xd874.handleKey(edi, s3);
                 break dflt;                             // 0x41bbfb: jmp 0x41bba9
@@ -392,7 +391,7 @@ export function sub_41adb0(ecx, s0, s1, s2, s3) {
             // test byte [edi+0x49f45d], 0x20; jne 0x41b262; test [ebp+0x14], 0x1000000; je 0x41b279
             // UNVERIFIED: for key codes outside the CRT ctype table the original reads past 0x49f45d (ported literally).
             const c874 = esi.field_0xd874;
-            if (c874 && sub_41ef90(c874) === 0 &&
+            if (c874 && c874.getWidgetKind() === 0 &&
                 ((ro_u8(0x49f45d + edi) & 0x20) !== 0 || (s3 & 0x1000000) !== 0)) {
                 // 0x41b262..0x41b26e: push [ebp+0x14]; push edi; mov ecx, [esi+0xd874]; mov edx, [ecx]; call [edx+4]
                 eax = esi.field_0xd874.handleKey(edi, s3);
@@ -559,7 +558,7 @@ export function sub_41adb0(ecx, s0, s1, s2, s3) {
                     ebx = sub_447930(ebx, esi.field_0xd878, k);
                 }
                 // e.g. 0x41b487..0x41b48e: push ebx; mov ecx, [esi+0xd878]; call 0x43b297
-                sub_43b297(esi.field_0xd878, ebx);
+                esi.field_0xd878.issueCommand(ebx);
                 break dflt;                             // e.g. 0x41b493: jmp 0x41bba9
             }
             if (edi === 0x78 || edi === 0x7a || edi === 0x7b) {   // VK_F9 → 0x41b69f, VK_F11 → 0x41b6b6, VK_F12 → 0x41b6cd
@@ -694,7 +693,7 @@ export function sub_41adb0(ecx, s0, s1, s2, s3) {
                         break dflt;
                     }
                     case 5: {                           // 0x41bf1c
-                        ebx = sub_404c20(esi.field_0xd878);  // 0x41bf1c..0x41bf27: mov ecx, [esi+0xd878]; call 0x404c20; mov ebx, eax
+                        ebx = esi.field_0xd878.getStartingMoney();  // 0x41bf1c..0x41bf27: mov ecx, [esi+0xd878]; call 0x404c20; mov ebx, eax
                         sub_419d00(esi, 1);             // 0x41bf29..0x41bf2d: push 1; mov ecx, esi; call 0x419d00
                         let var_11c = sub_46a378(0x80); // 0x41bf32..0x41bf41: push 0x80; call 0x46a378; mov [ebp-0x11c], eax
                         if (var_11c) {                  // 0x41bf3f..0x41bf47: test eax, eax; je 0x41bf57
@@ -784,7 +783,7 @@ export function sub_41adb0(ecx, s0, s1, s2, s3) {
                             break dflt;                 // 0x41b095: jmp 0x41bba9
                         }
                         // 0x41c0b2..0x41c0ba: push esi; push 0x4192f5 (code pointer); mov ecx, ebx; call 0x43af34
-                        sub_43af34(ebx, 0x4192f5, esi);
+                        ebx.setNotifyCallback(0x4192f5, esi);
                         esi.field_0xd87c = 1;           // 0x41c0bf: mov dword [esi+0xd87c], 1
                         sub_4449b0(esi.field_0x10824);  // 0x41c0c9..0x41c0cf: lea ecx, [esi+0x10824]; call 0x4449b0
                         if (G.data_4a0e74 === 0xa) {    // 0x41c0d4..0x41c0db: cmp dword [0x4a0e74], 0xa; jne 0x41c0fa
@@ -814,7 +813,7 @@ export function sub_41adb0(ecx, s0, s1, s2, s3) {
                     case 10:                            // 0x41bba9
                         break dflt;
                     case 11: {                          // 0x41c131
-                        sub_404c20(esi.field_0xd878);   // 0x41c131..0x41c137: mov ecx, [esi+0xd878]; call 0x404c20 (result unused)
+                        esi.field_0xd878.getStartingMoney();   // 0x41c131..0x41c137: mov ecx, [esi+0xd878]; call 0x404c20 (result unused)
                         sub_419d00(esi, 1);             // 0x41c13c..0x41c140: push 1; mov ecx, esi; call 0x419d00
                         sub_41a4d0(esi);                // 0x41c145..0x41c147: mov ecx, esi; call 0x41a4d0
                         Sleep(0x3e8);                   // 0x41c14c..0x41c151: push 0x3e8; call [0x401f14] Sleep
@@ -869,7 +868,7 @@ export function sub_41adb0(ecx, s0, s1, s2, s3) {
                     PostMessageA(s0, 0x10, 0, 0);       // 0x41b7bb..0x41b7c4: push 0; push 0; push 0x10; push [ebp+8]; call [0x401fb8]
                 }
                 const r = sub_41ef50(esi.field_0xd450); // 0x41b7ca..0x41b7d0: lea ecx, [esi+0xd450]; call 0x41ef50
-                sub_460a44(G.data_4a0e54, r);           // 0x41b7d5..0x41b7db: push eax; mov ecx, 0x4a0e54; call 0x460a44
+                G.data_4a0e54.setMusicLevel(r);           // 0x41b7d5..0x41b7db: push eax; mov ecx, 0x4a0e54; call 0x460a44
                 sub_41d670(esi, 0xa, 0);                // 0x41b7e0..0x41b7e6: push 0; push 0xa; mov ecx, esi; call 0x41d670
             }
             // 0x41b7eb: offer the click to the open screen; ebx = "handled" (1 already after the movie branch above)
@@ -1047,7 +1046,7 @@ export function sub_41adb0(ecx, s0, s1, s2, s3) {
             if (edi !== 0x1) {                          // 0x41bb96..0x41bb99: cmp edi, 1 (MCI_NOTIFY_SUCCESSFUL); jne 0x41bba9
                 break dflt;
             }
-            sub_460a10(G.data_4a0e54, 1, 1);            // 0x41bb9b..0x41bba4: push 1; push 1; mov ecx, 0x4a0e54; call 0x460a10
+            G.data_4a0e54.setMusicMode(1, 1);            // 0x41bb9b..0x41bba4: push 1; push 1; mov ecx, 0x4a0e54; call 0x460a10
             break dflt;
         }
         // 0x41ae69: jmp 0x41bba9

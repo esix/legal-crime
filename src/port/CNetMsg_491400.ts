@@ -3,7 +3,7 @@
 // Slots +0x0 sub_463f00, +0x4 sub_463f62, +0x8 sub_4635e0 (_vtables.json).
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
-import { CNetMsgBase, setClass, sub_43aef0, sub_4635b0 } from "./classes.ts";
+import { CNetMsgBase, setClass, sub_4635b0 } from "./classes.ts";
 // </imports>
 
 // Port of sub_463ee0 — PseudoC-result/sub_463ee0.c; ghidra fcn.00463ee0.c; disasm 0x463ee0
@@ -26,7 +26,7 @@ export class CNetMsg_491400 extends CNetMsgBase {
       // 0x463f0a..0x463f0e: push 0; push 4; push 1; 0x463f10: mov ecx, [ebp+0x8]; 0x463f13: call sub_43aef0
       // (ret 4: pops only the 1 pushed at 0x463f0e). The dwords 4 and 0 (pushed at 0x463f0c/0x463f0a) stay on the
       // stack and are the stack args of the list call [edx] at 0x463f1e (§7a stack-sharing).
-      const esi = sub_43aef0(world, 1);                    // 0x463f18: mov esi, eax
+      const esi = world.getCategoryList(1);                    // 0x463f18: mov esi, eax
       let ebx: any = esi.seek(4, 0);             // 0x463f1a..0x463f1e: mov ecx, esi; mov edx, [esi]; call [edx]; 0x463f20: mov ebx, eax
       if (ebx === 0) {                                  // 0x463f22..0x463f24: test ebx, ebx; jne 0x463f34
         return 0x1;                                     // 0x463f26..0x463f31: mov eax, 1; ret 0x4

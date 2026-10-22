@@ -7,7 +7,7 @@ import { lo16s, localRef, pack16 } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_3 } from "../runtime/win32.js";
 import { sub_41f3c2, sub_41f3e0 } from "./CList.js";
 import { sub_4427e7 } from "./Pool8C_4a1978.js";
-import { CRefItem, setClass, sub_405230, sub_405250, sub_4176c0, sub_417710, sub_442b70, sub_442c91, sub_4430b0, sub_443150, sub_443197, sub_443fd0 } from "./classes.ts";
+import { CRefItem, setClass, sub_405230, sub_405250, sub_4176c0, sub_442b70, sub_442c91, sub_4430b0, sub_443150, sub_443197, sub_443fd0 } from "./classes.ts";
 import { sub_46a378, sub_46af0c } from "./crt.js";
 import { sub_433bf0, sub_433d30, sub_433d70 } from "./free_433b20.js";
 import { sub_442210, sub_4422a4, sub_4422e0, sub_442344, sub_4423c0, sub_442423, sub_442450, sub_442593, sub_4425f6, sub_442634, sub_442660, sub_4426d0, sub_442716 } from "./free_440430.js";
@@ -41,7 +41,7 @@ export function sub_444dc3(ecx: any) {
   if (eax !== -1) {                                   // 0x444dd2..0x444dd5: cmp eax, -1; je 0x444ddd
     Ordinal_WSOCK32_3(eax);                           // 0x444dd7..0x444dd8: push eax; call sub_472c80 (thunk `jmp [0x401df8]` → WSOCK32 #3 closesocket, called by import name)
   }
-  return sub_417710(ebx);                             // 0x444ddd..0x444ddf: mov ecx, ebx; call sub_417710 (eax = its result)
+  return ebx.destructRefItem();                             // 0x444ddd..0x444ddf: mov ecx, ebx; call sub_417710 (eax = its result)
 }
 
 // Port of sub_444de7 — PseudoC-result/sub_444de7.c; ghidra fcn.00444de7.c; disasm 0x444de7

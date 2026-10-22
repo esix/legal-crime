@@ -6,7 +6,7 @@
 import { zeroInit } from "../runtime/layouts.js";
 import { div, fromInt32, toFloat32 } from "../runtime/x87.js";
 import { sub_402cb0, sub_403430, sub_4208f0, sub_420a90 } from "./CPtr.js";
-import { CCommand, setClass, sub_426a90, sub_426af5, sub_43af10, sub_43c150 } from "./classes.ts";
+import { CCommand, setClass, sub_426a90, sub_426af5 } from "./classes.ts";
 import { sub_46af0c } from "./crt.js";
 import { sub_402d20 } from "./free_402d20.js";
 import { sub_416790 } from "./free_40f126.js";
@@ -49,7 +49,7 @@ export class CCommand_Id30 extends CCommand {
       }
       if (((eventCode << 16) >> 16) === 1) {       // 0x428a21..0x428a26: cmp word [ebp+8], 1; jne 0x428a4d
         // 0x428a28..0x428a2f: lea ecx,[ebp-0x24]; push ecx; ecx = [esi+8]; call sub_43c150 (ret 4); 0x428a34: push dword [eax]
-        const s1_1 = sub_43c150(this.field_0x8, var_24).field_0x0;
+        const s1_1 = this.field_0x8.copyGameTimeTo(var_24).field_0x0;
         // 0x428a36..0x428a3d: lea ecx,[ebp-0x20]; push ecx; lea ecx,[esi+0x28]; call sub_420a90 (ret 8)
         sub_420a90(this.field_0x28, var_20, s1_1);
         // 0x428a42..0x428a47: push esi; ecx = ebx; call [vt+0x9c]
@@ -78,7 +78,7 @@ export class CCommand_Id30 extends CCommand {
       const s1_2 = sub_402cb0(var_18, eax_4).field_0x0;
       // 0x428aa4..0x428ab0: lea ecx,[ebp-0x1c]; push ecx; lea ecx,[esi+8]; [ebp-4] = ecx (&this->field_0x8,
       //                     only dereferenced below); ecx = [ecx]; call sub_43c150 (ret 4); 0x428ab5: push dword [eax]
-      const s0_2 = sub_43c150(this.field_0x8, var_1c).field_0x0;
+      const s0_2 = this.field_0x8.copyGameTimeTo(var_1c).field_0x0;
       const eax_5 = sub_402d20(s0_2, s1_2);   // 0x428ab7..0x428abc: call sub_402d20 (cdecl); add esp, 8
       // 0x428abf..0x428ac3: push eax; lea ecx,[ebp-0x14]; call sub_402cb0 (ret 4); 0x428ac8: push dword [eax]
       const s1_3 = sub_402cb0(var_14, eax_5).field_0x0;
@@ -91,14 +91,14 @@ export class CCommand_Id30 extends CCommand {
       edi.vt6c(eax_6);           // 0x428aee..0x428af3: push eax; ecx = edi; call [vt+0x6c]
       // 0x428af6..0x428aff: lea ecx,[ebp-0xc]; push ecx; ecx = [[ebp-4]] (world); call sub_43c150 (ret 4)
       // 0x428b04..0x428b06: mov ecx, eax; call sub_403430; 0x428b0b: push eax
-      const eax_7 = sub_403430(sub_43c150(this.field_0x8, var_c));
+      const eax_7 = sub_403430(this.field_0x8.copyGameTimeTo(var_c));
       // 0x428b0c: call sub_416790 (returns 0x3c); 0x428b11..0x428b13: mov ecx, eax; pop eax
       const ecx_4 = sub_416790();
       const eax_8 = (eax_7 + ecx_4) | 0;      // 0x428b14: add eax, ecx
       // 0x428b16..0x428b1a: push eax; lea ecx,[ebp-8]; call sub_402cb0 (ret 4); 0x428b1f: push dword [eax]
       const s2_4 = sub_402cb0(var_8, eax_8).field_0x0;
       // 0x428b21..0x428b2c: push 0x3eb; push esi; ecx = [[ebp-4]] (world); call sub_43af10 (ret 0xc)
-      sub_43af10(this.field_0x8, this, 0x3eb, s2_4);
+      this.field_0x8.scheduleEvent(this, 0x3eb, s2_4);
       return 1;                               // 0x428b31: mov eax, 1
     }
 
@@ -109,7 +109,7 @@ export class CCommand_Id30 extends CCommand {
       const var_14 = zeroInit({}, 'CPtr');    // [ebp-0x14] stack CPtr (decision X2 / X3)
       // 0x428b6c..0x428b73: lea eax,[ebp-0x14]; push eax; ecx = [ebx+8] (world); call sub_43c150 (ret 4)
       // 0x428b78..0x428b7a: mov ecx, eax; call sub_403430; 0x428b7f: push eax
-      const eax_1 = sub_403430(sub_43c150(this.field_0x8, var_14));
+      const eax_1 = sub_403430(this.field_0x8.copyGameTimeTo(var_14));
       // 0x428b80..0x428b83: lea ecx,[ebx+0x28]; call sub_403430 (preserves ecx); 0x428b88..0x428b8a: mov edx, eax; pop eax
       const edx_1 = sub_403430(this.field_0x28);
       const var_1c_1 = (eax_1 - edx_1) | 0;   // 0x428b8b..0x428b8d: sub eax, edx; mov [ebp-0x1c], eax

@@ -11,7 +11,7 @@ import { localRef, ult } from "../runtime/mem.js";
 import { fcomSW, fromDouble, toFloat32 } from "../runtime/x87.js";
 import { sub_402cb0, sub_403430 } from "./CPtr.js";
 import { sub_467000 } from "./CStringTable.js";
-import { CCommand, CCommandEx, setClass, sub_426af5, sub_4278b5, sub_4278e0, sub_43a990, sub_43ab50, sub_43ae61, sub_43aef0, sub_43af10, sub_43ba34, sub_43c150, sub_43c184, sub_4459d0 } from "./classes.ts";
+import { CCommand, CCommandEx, setClass, sub_426af5, sub_4278b5, sub_4278e0, sub_4459d0 } from "./classes.ts";
 import { sub_46a378, sub_46af0c } from "./crt.js";
 import { sub_408a70, sub_408a92, sub_408ab3 } from "./free_407e51.js";
 import { sub_416790 } from "./free_40f126.js";
@@ -63,7 +63,7 @@ export class CCommand_Id33 extends CCommandEx {
       const var_4 = localRef(0);
       // 0x445d0b..0x445d16: push ecx (0); push 4; push 0xd; ecx = [[ebp-0x14]+8] (world); call sub_43aef0 (ret 4;
       // the 4 and 0 stay on the stack for the iterator call below, _abi.md §8: sub_445cf1 0x445d21)
-      const esi = sub_43aef0(this.field_0x8, 0xd);   // 0x445d1b: mov esi, eax
+      const esi = this.field_0x8.getCategoryList(0xd);   // 0x445d1b: mov esi, eax
       let ebx: any = esi.vt0(4, 0);   // 0x445d1d..0x445d23: ecx = esi; call [edx]; mov ebx, eax
       if (ebx === 0) {                        // 0x445d25..0x445d27: test ebx, ebx; jne 0x445d33
         return var_10;                        // 0x445d29: mov eax, [ebp-0x10]
@@ -165,13 +165,13 @@ export class CCommand_Id33 extends CCommandEx {
         const ecx_1 = this.field_0x2c;         // 0x445ebc: mov ecx, [esi+0x2c]
         this.field_0x64 = ecx_1;               // 0x445ebf: mov [esi+0x64], ecx
         // 0x445ec2..0x445ecb: push ecx; lea ecx,[esi+8]; [ebp-8] = ecx (&this->field_0x8); ecx = [ecx]; call sub_43ba34 (ret 4)
-        this.field_0x2c = sub_43ba34(this.field_0x8, ecx_1);   // 0x445ed0: mov [esi+0x2c], eax
+        this.field_0x2c = this.field_0x8.findFreeUnrestrictedRoadCellNearObject(ecx_1);   // 0x445ed0: mov [esi+0x2c], eax
         this.field_0x68 = 1;                   // 0x445ed3..0x445ed8: mov ecx, 1; mov word [esi+0x68], cx
         // 0x445edc..0x445ee0: ecx = esi; call [vt+0x90]
         const eax_3 = this.findNearestPoliceStation();
         this.field_0x60 = eax_3;               // 0x445ee6: mov [esi+0x60], eax
         // 0x445ee9..0x445eef: push eax; ecx = [[ebp-8]] (world); call sub_43ba34 (ret 4)
-        const var_20 = sub_43ba34(this.field_0x8, eax_3);   // 0x445ef4: mov [ebp-0x20], eax
+        const var_20 = this.field_0x8.findFreeUnrestrictedRoadCellNearObject(eax_3);   // 0x445ef4: mov [ebp-0x20], eax
         // 0x445ef7..0x445efe: push 0x44; call sub_46a378 (operator new); add esp, 4
         let ebx_2: any = sub_46a378(0x44);         // 0x445f01: mov ebx, eax
         if (ebx_2) {                          // 0x445f03..0x445f05: test ebx, ebx; je 0x445f18
@@ -182,7 +182,7 @@ export class CCommand_Id33 extends CCommandEx {
         this.field_0x5c = ebx_2;               // 0x445f18..0x445f1b: lea ecx, [esi+0x5c]; mov [ecx], ebx
         // 0x445f1d..0x445f26: push ebx; edx = [ebp-8]; [ebp-4] = ecx (&this->field_0x5c); ecx = [edx] (world);
         //                     call sub_43a990 (ret 4)
-        sub_43a990(this.field_0x8, ebx_2);
+        this.field_0x8.registerObject(ebx_2);
         // 0x445f2b..0x445f34: push 1; ecx = [[ebp-4]] (field_0x5c); call [vt+0x15c]
         this.field_0x5c.vt15c(1);
         sub_408a92(8, 1);                     // 0x445f3a..0x445f3e: push 1; push 8; call sub_408a92 (add esp, 8 @0x445f4b)
@@ -199,7 +199,7 @@ export class CCommand_Id33 extends CCommandEx {
         // 0x445fdc..0x445fe1: ecx = [esi+0x64]; call [vt+0x78]; 0x445fe4: push eax
         const eax_4 = this.field_0x64.vt78();
         // 0x445fe5..0x445fe8: ecx = [esi+8]; call sub_43c184; 0x445fed..0x445fef: mov ecx, eax; pop eax
-        const ecx_2 = sub_43c184(this.field_0x8);
+        const ecx_2 = this.field_0x8.getLocalPlayer();
         if (eax_4 === ecx_2) {                // 0x445ff0..0x445ff2: cmp eax, ecx; jne 0x44601f
           // 0x445ff4..0x445ff8: push 0; push 0x1a; call sub_408a92 (its 2 slots are released by `add esp, 0x14` @0x44601c)
           sub_408a92(0x1a, 0);
@@ -212,14 +212,14 @@ export class CCommand_Id33 extends CCommandEx {
         }
         // 0x44601f..0x446026: lea eax,[ebp-0x1c]; push eax; ecx = [esi+8]; call sub_43c150 (ret 4)
         // 0x44602b..0x44602d: mov ecx, eax; call sub_403430; 0x446032: push eax
-        const eax_7 = sub_403430(sub_43c150(this.field_0x8, var_1c));
+        const eax_7 = sub_403430(this.field_0x8.copyGameTimeTo(var_1c));
         const eax_8 = sub_416790();           // 0x446033: call sub_416790 (returns 0x3c)
         const ecx_3 = Math.imul(eax_8, 0xf);  // 0x446038: imul ecx, eax, 0xf
         const eax_9 = (eax_7 + ecx_3) | 0;    // 0x44603b..0x44603c: pop eax; add eax, ecx
         // 0x44603e..0x446042: push eax; lea ecx,[ebp-0x18]; call sub_402cb0 (ret 4); 0x446047: push dword [eax]
         const s2 = sub_402cb0(var_18, eax_9).field_0x0;
         // 0x446049..0x44604f: push 4; push esi; ecx = [esi+8]; call sub_43af10 (ret 0xc)
-        sub_43af10(this.field_0x8, this, 4, s2);
+        this.field_0x8.scheduleEvent(this, 4, s2);
         return 1;                             // 0x446054: jmp 0x445fb3; 0x445fb3: mov eax, 1
       }
       if (di !== 4) {                         // 0x445f70..0x445f74: cmp di, 4; jne 0x445fb3
@@ -228,7 +228,7 @@ export class CCommand_Id33 extends CCommandEx {
       // 0x445f76..0x445f7b: ecx = [esi+0x64]; call [vt+0x1b0]
       this.field_0x64.vt1b0();
       // 0x445f81..0x445f87: push dword [esi+0x60]; ecx = [esi+8]; call sub_43ba34 (ret 4)
-      this.field_0x2c = sub_43ba34(this.field_0x8, this.field_0x60);   // 0x445f8c: mov [esi+0x2c], eax
+      this.field_0x2c = this.field_0x8.findFreeUnrestrictedRoadCellNearObject(this.field_0x60);   // 0x445f8c: mov [esi+0x2c], eax
       this.field_0x68 = 3;                     // 0x445f8f: mov word [esi+0x68], 3
       // 0x445f95..0x445f9c: push 0; ecx = [esi+0x5c]; call [vt+0x15c]
       this.field_0x5c.vt15c(0);
@@ -245,17 +245,17 @@ export class CCommand_Id33 extends CCommandEx {
         this.field_0x68 = 2;                   // 0x446070: mov word [ebx+0x68], 2
         // 0x446076..0x44607d: lea eax,[ebp-8]; push eax; ecx = [ebx+8] (world); call sub_43c150 (ret 4)
         // 0x446082..0x446084: mov ecx, eax; call sub_403430; 0x446089: push eax
-        const eax_1 = sub_403430(sub_43c150(this.field_0x8, var_8));
+        const eax_1 = sub_403430(this.field_0x8.copyGameTimeTo(var_8));
         // 0x44608a..0x44608d: lea ecx,[ebp-4]; call sub_402cb0 (ret 4); 0x446092: push dword [eax]
         const s2 = sub_402cb0(var_4, eax_1).field_0x0;
         // 0x446094..0x44609a: push 3; push ebx; ecx = [ebx+8]; call sub_43af10 (ret 0xc)
-        return sub_43af10(this.field_0x8, this, 3, s2);   // 0x44609f: jmp 0x4460c0; eax = its result
+        return this.field_0x8.scheduleEvent(this, 3, s2);   // 0x44609f: jmp 0x4460c0; eax = its result
       }
       super.finishCommand();                        // 0x4460a1..0x4460a3: ecx = ebx; call sub_428490
       // 0x4460a8..0x4460ae: push dword [ebx+0x5c]; ecx = [ebx+8]; call sub_43ab50 (ret 4)
-      sub_43ab50(this.field_0x8, this.field_0x5c);
+      this.field_0x8.unregisterObject(this.field_0x5c);
       // 0x4460b3..0x4460bb: push 0xf; push dword [ebx+0x5c]; ecx = [ebx+8]; call sub_43ae61 (ret 8)
-      return sub_43ae61(this.field_0x8, this.field_0x5c, 0xf);   // 0x4460c0..0x4460c4: eax = its result
+      return this.field_0x8.addToCategoryList(this.field_0x5c, 0xf);   // 0x4460c0..0x4460c4: eax = its result
     }
 
     vt90(...args: any[]): any { return (this as any).findNearestPoliceStation(...args); }   // call sites not yet resolved

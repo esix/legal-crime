@@ -10,7 +10,7 @@
 import { G } from "../runtime/globals.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { elemPtr, lo16s, lo16u, localRef, pack16, rd16s, rd32, ref, wr16, wr32 } from "../runtime/mem.js";
-import { CControl, setClass, sub_403da1, sub_403f30, sub_404b50, sub_404b70, sub_404ba0, sub_420312, sub_43a873, sub_43a946, sub_43a990, sub_43ae61, sub_43b210, sub_43b297, sub_43bd80 } from "./classes.ts";
+import { CControl, setClass, sub_403da1, sub_403f30, sub_404ba0, sub_420312 } from "./classes.ts";
 import { sub_404b90, sub_4691c0, sub_469380, sub_46a378, sub_46a388, sub_46a3a4, sub_46ae64, sub_46af0c, sub_46af58, sub_46afdc } from "./crt.js";
 import { sub_4207d0, sub_4207e0, sub_4207f3, sub_420806 } from "./free_41bf1c.js";
 // </imports>
@@ -61,7 +61,7 @@ export class CControl_Id01 extends CControl {
               edi = sub_403da1(edi, elemPtr(this.field_0x1e, var_8, 6), 0x14);
             }
             // 0x4035a0..0x4035a6: push edi; ecx = [this+0x8] (world); call sub_43b297
-            sub_43b297(this.field_0x8, edi);
+            this.field_0x8.issueCommand(edi);
             bx = (((bx + 0x14) << 16) >> 16); // 0x4035ab: add bx, 0x14
           } else {
             let edi: any = sub_46a378(0x8c); // 0x4035b1: push 0x8c; call operator new
@@ -74,7 +74,7 @@ export class CControl_Id01 extends CControl {
               edi = sub_403da1(edi, elemPtr(this.field_0x1e, bx, 6), ((this.field_0x16 - bx) << 16) >> 16);
             }
             // 0x4035e2..0x4035e8: push edi; ecx = [this+0x8]; call sub_43b297
-            sub_43b297(this.field_0x8, edi);
+            this.field_0x8.issueCommand(edi);
             bx = this.field_0x16;      // 0x4035ed..0x4035f0: mov bx, word [this+0x16]
           }
           // 0x4035f3..0x4035fc: mov cx, word [this+0x16]; cmp cx, bx; jg 0x403561 (signed 16)
@@ -101,7 +101,7 @@ export class CControl_Id01 extends CControl {
             edi = sub_403f30(edi, elemPtr(this.field_0x754e, var_4, 4), 0x1e);
           }
           // 0x4034ed..0x4034f3: push edi; ecx = [this+0x8] (world); call sub_43b297
-          sub_43b297(this.field_0x8, edi);
+          this.field_0x8.issueCommand(edi);
           bx = (((bx + 0x1e) << 16) >> 16); // 0x4034f8: add bx, 0x1e
         } else {
           let edi: any = sub_46a378(0x8c); // 0x4034fe: push 0x8c; call operator new
@@ -114,7 +114,7 @@ export class CControl_Id01 extends CControl {
             edi = sub_403f30(edi, elemPtr(this.field_0x754e, bx, 4), ((this.field_0x1a - bx) << 16) >> 16);
           }
           // 0x40352e..0x403534: push edi; ecx = [this+0x8]; call sub_43b297
-          sub_43b297(this.field_0x8, edi);
+          this.field_0x8.issueCommand(edi);
           bx = this.field_0x1a;        // 0x403539..0x40353c: mov bx, word [this+0x1a]
         }
         // 0x40353f..0x403548: mov cx, word [this+0x1a]; cmp cx, bx; jg 0x4034af (signed 16)
@@ -158,7 +158,7 @@ export class CControl_Id01 extends CControl {
       if (this.field_0x1c === this.field_0x1a) {
         this.buildCity();        // 0x403678..0x40367c: ecx = ebx; call [vt+0x6c]
         // 0x40367f..0x403685: push 0xf; push ebx; ecx = [ebx+0x8] (world); call sub_43ae61
-        sub_43ae61(this.field_0x8, this, 0xf);
+        this.field_0x8.addToCategoryList(this, 0xf);
       }
       // 0x40368a..0x40368c: eax not set by this function: original returns stale eax
       return;
@@ -170,11 +170,11 @@ export class CControl_Id01 extends CControl {
     buildCity(): any {
       // 0x40369b..0x4036a9: push dword [ebx+0x10]; push dword [ebx+0x12]; ecx = [ebx+0x8]; call sub_43a873
       // (argument-widening pushes of int16 fields; sub_43a873 reads words [ebp+0x8] @0x43a882 and [ebp+0xc] @0x43a87e — X1 narrow)
-      sub_43a873(this.field_0x8, this.field_0x12, this.field_0x10);
+      this.field_0x8.initMapGrid(this.field_0x12, this.field_0x10);
       // 0x4036ae..0x4036bd: push dword [ebx+0x1a]; push &this->+0x754e; ecx = world; call sub_43bd80
       // (sub_43bd80 reads the count as movsx word [ebp+0xc] — X1 narrow). &this->+0x754e = pointer to element 0 of
       // the embedded 4-byte record array: elemPtr (§12b).
-      sub_43bd80(this.field_0x8, elemPtr(this.field_0x754e, 0, 4), this.field_0x1a);
+      this.field_0x8.setStartPositions(elemPtr(this.field_0x754e, 0, 4), this.field_0x1a);
       let si: any = 0;                     // 0x4036c2: xor esi, esi
       // 0x4036c4: cmp word [ebx+0x16], si; jg 0x403708 (signed 16)
       if (this.field_0x16 > si) {
@@ -194,7 +194,7 @@ export class CControl_Id01 extends CControl {
               var_1c = sub_420312(var_1c, this.field_0x8, edi, rec.field_0x4);
             }
             // 0x403793..0x40379b: push var_1c; ecx = [this+0x8]; call sub_43a990
-            sub_43a990(this.field_0x8, var_1c);
+            this.field_0x8.registerObject(var_1c);
           } else {
             // 0x40371a..0x403724: ecx = movsx(si)*6 + this; edi = dword [ecx+0x1e] (x | y<<16)
             const rec = this.field_0x1e[si];
@@ -206,7 +206,7 @@ export class CControl_Id01 extends CControl {
               var_20 = sub_420312(var_20, this.field_0x8, edi, rec.field_0x4);
             }
             // 0x40374f..0x403757: push var_20; ecx = [this+0x8]; call sub_43a990
-            sub_43a990(this.field_0x8, var_20);
+            this.field_0x8.registerObject(var_20);
           }
           si = ((si + 1) << 16) >> 16; // 0x4037a0: inc si
           // 0x4037a2..0x4037ab: mov cx, word [this+0x16]; cmp cx, si; jg 0x403714 (signed 16)
@@ -214,11 +214,11 @@ export class CControl_Id01 extends CControl {
         // 0x4037b1: jmp 0x4036ca
       }
       // 0x4036ca..0x4036d8: push dword [ebx+0x7870]; ecx = [ebx+0x8]; call sub_404b50
-      sub_404b50(this.field_0x8, this.field_0x7870);
+      this.field_0x8.setAlliedVictoryMode(this.field_0x7870);
       // 0x4036dd..0x4036e8: push dword [ebx+0x7874]; ecx = world; call sub_404b70
-      sub_404b70(this.field_0x8, this.field_0x7874);
-      sub_43a946(this.field_0x8);      // 0x4036ed..0x4036f2: ecx = world; call sub_43a946
-      sub_43b210(this.field_0x8);      // 0x4036f7..0x4036fc: ecx = world; call sub_43b210
+      this.field_0x8.setStartingMoney(this.field_0x7874);
+      this.field_0x8.startWorldTimers();      // 0x4036ed..0x4036f2: ecx = world; call sub_43a946
+      this.field_0x8.markMapLoaded();      // 0x4036f7..0x4036fc: ecx = world; call sub_43b210
       // 0x403701..0x403707: eax not set by this function (holds sub_43b210's eax): original returns stale eax
       return;
     }

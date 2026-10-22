@@ -8,7 +8,7 @@ import { G } from "../runtime/globals.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { GetTextExtentPoint32A, SelectObject } from "../runtime/win32.js";
 import { sub_41ab73 } from "./CApp_part2.js";
-import { CRefItem, setClass, sub_4176c0, sub_417710 } from "./classes.ts";
+import { CRefItem, setClass, sub_4176c0 } from "./classes.ts";
 import { sub_469210, sub_469274, sub_46af0c } from "./crt.js";
 // </imports>
 
@@ -104,7 +104,7 @@ export class CRefItem_48e4bc extends CRefItem {
     // Deleting dtor (vtable 0x48e4bc slot +0). __thiscall (ecx = this), 1 stack slot (ret 0x4): s0 = flags.
     destroy(flags: any): any {
             setClass(this, CRefItem_48e4bc);                         // 0x45f98a: mov dword [ebx], 0x48e4bc
-            sub_417710(this);                                // 0x45f990..0x45f992: mov ecx, ebx; call sub_417710
+            this.destructRefItem();                                // 0x45f990..0x45f992: mov ecx, ebx; call sub_417710
             if ((flags & 0x1) !== 0) {                         // 0x45f997..0x45f99b: test byte [ebp+0x8], 0x1; je 0x45f9a6
                 sub_46af0c(this);                            // 0x45f99d..0x45f9a3: push ebx; call sub_46af0c (operator delete); add esp, 0x4
             }

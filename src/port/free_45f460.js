@@ -53,7 +53,6 @@ export function sub_45f460(ecx, s0, s1) {
     return 2;                                           // 0x45f4bd: mov eax, 0x2
 }
 
-
 // Port of sub_45f4d0 — PseudoC-result/sub_45f4d0.c; ghidra fcn.0045f4d0.c; disasm 0x45f4d0
 // __thiscall, ret 4: ecx = CList (+0x2bc list), s0 = CRefItem (key item, consumed: always deleted).
 // Walks the list; on the first node for which sub_45f315(node, s0) != 0 the node is unlinked and deleted.
@@ -87,7 +86,6 @@ export function sub_45f4d0(ecx, s0) {
     return eax;                                         // 0x45f4f6..0x45f4fa: ret 0x4
 }
 
-
 // Port of sub_45f540 — PseudoC-result/sub_45f540.c; ghidra fcn.0045f540.c; disasm 0x45f540
 // __fastcall (ecx = CList, +0x2bc list): calls sub_45f350 on every node. Plain ret.
 export function sub_45f540(ecx) {
@@ -104,7 +102,6 @@ export function sub_45f540(ecx) {
     return eax;                                         // 0x45f56c..0x45f56f: ret (eax == 0)
 }
 
-
 // Port of sub_45f730 — PseudoC-result/sub_45f730.c; ghidra fcn.0045f730.c; disasm 0x45f730
 // __fastcall: init of the embedded CList at +0x288 (UIObjectsBig.md:578). Returns this.
 export function sub_45f730(ecx) {
@@ -112,7 +109,6 @@ export function sub_45f730(ecx) {
     sub_41f2b0(var_4);                                  // 0x45f737..0x45f73a: mov ecx, [ebp-0x4]; call 0x41f2b0
     return var_4;                                       // 0x45f73f: mov eax, [ebp-0x4]
 }
-
 
 // Port of sub_45f746 — PseudoC-result/sub_45f746.c; ghidra fcn.0045f746.c; disasm 0x45f746
 // __fastcall: destroy of the CList at +0x288 — unlink and delete every head node, then sub_41f2c7.
@@ -131,7 +127,6 @@ export function sub_45f746(ecx) {
     sub_41f2c7(esi);                                    // 0x45f77e..0x45f780: mov ecx, esi; call 0x41f2c7
     return; // eax not set: original returns caller's stale eax (0x45f788: ret after sub_41f2c7, which returns none)
 }
-
 
 // Port of sub_45f790 — PseudoC-result/sub_45f790.c; ghidra fcn.0045f790.c; disasm 0x45f790
 // __thiscall, ret 0xc: ecx = CList (+0x288 list), s0 = char* text, s1/s2 = CRefItem_48e4bc ctor args.
@@ -176,7 +171,6 @@ export function sub_45f790(ecx, s0, s1, s2) {
     return 0;                                           // 0x45f854: xor eax, eax
 }
 
-
 // Port of sub_45f860 — PseudoC-result/sub_45f860.c; ghidra fcn.0045f860.c; disasm 0x45f860
 // __thiscall, ret 4: ecx = CList (+0x288 list), s0 = skip-first flag. Returns the sum of sub_436dd0
 // (CRefItem_48e4bc line count, +0x130) over the nodes, skipping the head node when s0 != 0.
@@ -197,7 +191,6 @@ export function sub_45f860(ecx, s0) {
     return edi;                                         // 0x45f895: mov eax, edi
 }
 
-
 // Port of sub_45f8b8 — PseudoC-result/sub_45f8b8.c; ghidra fcn.0045f8b8.c; disasm 0x45f8b8
 // __fastcall (ecx = CList, +0x288 list): unlink and delete every head node. Plain ret.
 export function sub_45f8b8(ecx) {
@@ -217,7 +210,6 @@ export function sub_45f8b8(ecx) {
     return eax;                                         // 0x45f8f0..0x45f8f3: ret (eax == 0)
 }
 
-
 // Port of sub_45f8f4 — PseudoC-result/sub_45f8f4.c; ghidra fcn.0045f8f4.c; disasm 0x45f8f4
 // __thiscall, ret 4: ecx = CList, s0 = first flag. Returns 0 if the list is empty, else the head
 // node item (op 4) when s0 != 0, or the next node item (op 5) when s0 == 0.
@@ -236,7 +228,6 @@ export function sub_45f8f4(ecx, s0) {
     return esi;                                         // 0x45f92d: mov eax, esi
 }
 
-
 // Port of sub_45f935 — PseudoC-result/sub_45f935.c; ghidra fcn.0045f935.c; disasm 0x45f935
 // __thiscall, ret 4: ecx = CList (+0x288 list), s0 = id. Returns 1 if a CRefItem_48e4bc node has
 // sub_45f9b0(node) (+0x134) == s0, else 0.
@@ -253,14 +244,12 @@ export function sub_45f935(ecx, s0) {
     return 0;                                           // 0x45f94f: xor eax, eax
 }
 
-
 // Port of sub_45f9b0 — PseudoC-result/sub_45f9b0.c; ghidra fcn.0045f9b0.c; disasm 0x45f9b0
 // __fastcall getter: CRefItem_48e4bc +0x134 (stored from the ctor's s2, sub_45f5a0 0x45f5d6).
 export function sub_45f9b0(ecx) {
     // 0x45f9b4..0x45f9ba: mov [ebp-0x4], ecx; mov eax, [ebp-0x4]; mov eax, [eax+0x134]
     return ecx.field_0x134;
 }
-
 
 // Port of sub_45fa40 — PseudoC-result/sub_45fa40.c; ghidra fcn.0045fa40.c; disasm 0x45fa40
 // __thiscall, ret 4: ecx = CRefItem_48e4c4, s0 = message object (ecx of sub_43f643; deleted on match).
@@ -292,7 +281,6 @@ export function sub_45fa40(ecx, s0) {
     return 1;                                           // 0x45faa1: mov eax, 0x1
 }
 
-
 // Port of sub_45fab8 — PseudoC-result/sub_45fab8.c; ghidra fcn.0045fab8.c; disasm 0x45fab8
 // __fastcall: init of the embedded CList at +0x2a8 (UIObjectsBig.md:581). Returns this.
 export function sub_45fab8(ecx) {
@@ -300,7 +288,6 @@ export function sub_45fab8(ecx) {
     sub_41f2b0(var_4);                                  // 0x45fabf..0x45fac2: mov ecx, [ebp-0x4]; call 0x41f2b0
     return var_4;                                       // 0x45fac7: mov eax, [ebp-0x4]
 }
-
 
 // Port of sub_45fad0 — PseudoC-result/sub_45fad0.c; ghidra fcn.0045fad0.c; disasm 0x45fad0
 // __fastcall: destroy of the CList at +0x2a8 — unlink and delete every head node, then sub_41f2c7.
@@ -319,7 +306,6 @@ export function sub_45fad0(ecx) {
     sub_41f2c7(esi);                                    // 0x45fb08..0x45fb0a: mov ecx, esi; call 0x41f2c7
     return; // eax not set: original returns caller's stale eax (0x45fb12: ret after sub_41f2c7, which returns none)
 }
-
 
 // Port of sub_45fb13 — PseudoC-result/sub_45fb13.c; ghidra fcn.0045fb13.c; disasm 0x45fb13
 // __thiscall, ret 4: ecx = CList (+0x2a8 list), s0 = CRefItem_48e4c4 to insert in name order.
@@ -370,7 +356,6 @@ export function sub_45fb13(ecx, s0) {
     return eax;                                         // 0x45fbb3 -> 0x45fb45..0x45fb4b: ret 0x4
 }
 
-
 // Port of sub_45fbb5 — PseudoC-result/sub_45fbb5.c; ghidra fcn.0045fbb5.c; disasm 0x45fbb5
 // __thiscall, ret 4: ecx = CList (+0x2a8 list), s0 = first flag. Returns head item (op 4) when
 // s0 != 0, else the next item (op 5).
@@ -381,7 +366,6 @@ export function sub_45fbb5(ecx, s0) {
     }
     return sub_41f3c2(var_4, 5);                        // 0x45fbd2..0x45fbd7: push 0x5; mov ecx, [ebp-0x4]; call 0x41f3c2
 }
-
 
 // Port of sub_45fbe2 — PseudoC-result/sub_45fbe2.c; ghidra fcn.0045fbe2.c; disasm 0x45fbe2
 // __thiscall, ret 4: ecx = CList (+0x2a8 list), s0 = message object. Offers s0 to every
@@ -423,7 +407,6 @@ export function sub_45fbe2(ecx, s0) {
     return eax;                                         // 0x45fc2d..0x45fc31: ret 0x4
 }
 
-
 // Port of sub_45fc61 — PseudoC-result/sub_45fc61.c; ghidra fcn.0045fc61.c; disasm 0x45fc61
 // __fastcall (ecx = CList, +0x2a8 list): deletes every node whose sub_45fd10 (+0x70 flag) is 0, then
 // clears the flag on all remaining nodes (sub_45fd30). Plain ret.
@@ -458,7 +441,6 @@ export function sub_45fc61(ecx) {
     return eax;                                         // 0x45fc9c..0x45fc9f: ret (eax == 0)
 }
 
-
 // Port of sub_4603a2 — PseudoC-result/sub_4603a2.c; ghidra fcn.004603a2.c; disasm 0x4603a2
 // __stdcall, ret 8: s0 = x (low word read, movzx), s1 = y (low word read, movzx). If the point lies
 // strictly inside the rectangle (0x48e4dc, 0x48e4e0)-(0x48e4e4, 0x48e4e8) (read-only int32 globals,
@@ -473,7 +455,6 @@ export function sub_4603a2(s0, s1) {
     sub_41d670(G.data_477994, 0, 0);                    // 0x4603cd..0x4603d7: push 0x0; push 0x0; mov ecx, [0x477994]; call 0x41d670
     return 1;                                           // 0x4603dc: mov eax, 0x1
 }
-
 
 // Port of sub_4610c8 — PseudoC-result/sub_4610c8.c; ghidra fcn.004610c8.c; disasm 0x4610c8
 // __fastcall (ecx = CRefItem_48e7f4 pending-packet record: +0x8 last send tick, +0xc packet,
@@ -521,14 +502,12 @@ export function sub_4610c8(ecx) {
     return eax;                                         // 0x461178..0x46117e: ret
 }
 
-
 // Port of sub_4614f0 — PseudoC-result/sub_4614f0.c; ghidra fcn.004614f0.c; disasm 0x4614f0
 // __fastcall getter: CRefItem_48e7f4 +0x10 (send count; caller sub_461350 0x46149c compares with 5).
 export function sub_4614f0(ecx) {
     // 0x4614f4..0x4614fa: mov [ebp-0x4], ecx; mov eax, [ebp-0x4]; mov eax, [eax+0x10]
     return ecx.field_0x10;
 }
-
 
 // Port of sub_461660 — PseudoC-result/sub_461660.c; ghidra fcn.00461660.c; disasm 0x461660
 // cdecl, no params, plain ret. AI LCG (state 0x491178, Players.md:275): s = s*0x41c64e6d + 0x3039;
@@ -543,7 +522,6 @@ export function sub_461660() {
     return hi16u(G.data_491178) & 0x7fff;
 }
 
-
 // Port of sub_4643a0 — PseudoC-result/sub_4643a0.c; ghidra fcn.004643a0.c; disasm 0x4643a0
 // __fastcall getter: CRefItem_48d620 +0x118 (16-bit).
 export function sub_4643a0(ecx) {
@@ -554,14 +532,12 @@ export function sub_4643a0(ecx) {
     return ecx.field_0x118;
 }
 
-
 // Port of sub_4643c0 — PseudoC-result/sub_4643c0.c; ghidra fcn.004643c0.c; disasm 0x4643c0
 // __fastcall: returns &this->field_0x108 (CRefItem_48d620 16-byte char array, Network.md:1229).
 export function sub_4643c0(ecx) {
     // 0x4643c4..0x4643ca: mov [ebp-0x4], ecx; mov eax, [ebp-0x4]; add eax, 0x108
     return ecx.field_0x108;                             // pointer to the start of the embedded array (§12b)
 }
-
 
 // Port of sub_464440 — PseudoC-result/sub_464440.c; ghidra fcn.00464440.c; disasm 0x464440
 // __fastcall getter: CRefItem_491440 +0x20 (timestamp; caller sub_464307 0x464350 adds 0x927c0).

@@ -31,7 +31,6 @@ import { sub_407800 } from "./CApp_part1.js";
 import { sub_41ab62 } from "./CApp_part2.js";
 import { sub_41ea50 } from "./CApp_part6.js";
 import { sub_414a30, sub_414a94 } from "./CGameScreen_part10.js";
-import { sub_414cd0, sub_414cf0, sub_43ab00, sub_43bfb0 } from "./classes.ts";
 import { sub_408b87 } from "./free_407e51.js";
 // </imports>
 
@@ -50,7 +49,6 @@ export const sub_40ce4a = unported('sub_40ce4a'); // not a function: case body o
 // Port of sub_40cf3d — PseudoC-result/sub_40cf3d.c; ghidra (absent, inside fcn.0040c2c2.c); disasm 0x40cf3d
 // Jump-table case body of sub_40c2c2 (table 0x476f04 index 2); not a function (_abi.json fragment_of sub_40c2c2).
 export const sub_40cf3d = unported('sub_40cf3d'); // not a function: case body of sub_40c2c2, ported inline there
-
 
 // Port of sub_40d3a4 — PseudoC-result/sub_40d3a4.c; ghidra fcn.0040d3a4.c (absent); disasm 0x40d3a4
 // arg1 = ecx (this, [ebp-0xc0]). Scroll step: adjusts scroll speed +0xaec from the tick delta, shifts the
@@ -110,13 +108,13 @@ export function sub_40d3a4(arg1) {
         arg1.field_0x8ac = (arg1.field_0x8ac + arg1.field_0xaec) | 0;
         // 0x40d572..0x40d597: (cwde sub_414cd0(world) + movsx cx sub_414cf0(world)) * [0x476b10] - [this+0x908]
         //   (edx = &this+0x8b4 survives both calls: neither callee writes edx)
-        eax = lo16s(sub_414cd0(arg1.field_0x8b4));         // 0x40d574: call; 0x40d579: cwde
-        eax = (eax + lo16s(sub_414cf0(arg1.field_0x8b4))) | 0;   // 0x40d57d: call; 0x40d584: movsx ecx,cx; 0x40d588
+        eax = lo16s(arg1.field_0x8b4.getMapWidth());         // 0x40d574: call; 0x40d579: cwde
+        eax = (eax + lo16s(arg1.field_0x8b4.getMapHeight())) | 0;   // 0x40d57d: call; 0x40d584: movsx ecx,cx; 0x40d588
         eax = Math.imul(eax, ro_i32(0x476b10));            // 0x40d58a: imul eax,[0x476b10]
         eax = (eax - arg1.field_0x908) | 0;                // 0x40d597
         if (eax < arg1.field_0x8ac) {                      // 0x40d5a0: cmp eax,[edi]; jge 0x40d5d4
-            eax = lo16s(sub_414cd0(arg1.field_0x8b4));     // 0x40d5a9; 0x40d5ae: cwde
-            eax = (eax + lo16s(sub_414cf0(arg1.field_0x8b4))) | 0;   // 0x40d5b2; 0x40d5b9: movsx ecx,cx; 0x40d5bd
+            eax = lo16s(arg1.field_0x8b4.getMapWidth());     // 0x40d5a9; 0x40d5ae: cwde
+            eax = (eax + lo16s(arg1.field_0x8b4.getMapHeight())) | 0;   // 0x40d5b2; 0x40d5b9: movsx ecx,cx; 0x40d5bd
             eax = Math.imul(eax, ro_i32(0x476b10));        // 0x40d5bf
             eax = (eax - arg1.field_0x908) | 0;            // 0x40d5cc
             arg1.field_0x8ac = eax;                        // 0x40d5d2: mov [edi],eax
@@ -149,13 +147,13 @@ export function sub_40d3a4(arg1) {
     } else if (edx === 1) {                                // 0x40d618: cmp edx,1; je 0x40d698
         // 0x40d698..0x40d6a4: add [this+0x8b0],[this+0xaec]; [ebp-0x40] = &this+0x8b0; edx = &this+0x8b4
         arg1.field_0x8b0 = (arg1.field_0x8b0 + arg1.field_0xaec) | 0;
-        eax = lo16s(sub_414cd0(arg1.field_0x8b4));         // 0x40d6b7; 0x40d6bc: cwde
-        eax = (eax + lo16s(sub_414cf0(arg1.field_0x8b4))) | 0;   // 0x40d6c0; 0x40d6c7: movsx ecx,cx; 0x40d6cb
+        eax = lo16s(arg1.field_0x8b4.getMapWidth());         // 0x40d6b7; 0x40d6bc: cwde
+        eax = (eax + lo16s(arg1.field_0x8b4.getMapHeight())) | 0;   // 0x40d6c0; 0x40d6c7: movsx ecx,cx; 0x40d6cb
         eax = Math.imul(eax, ro_i32(0x476b14));            // 0x40d6cd: imul eax,[0x476b14]
         eax = (eax - arg1.field_0x90c) | 0;                // 0x40d6da
         if (eax < arg1.field_0x8b0) {                      // 0x40d6e3: cmp eax,[esi]; jge 0x40d714
-            eax = lo16s(sub_414cd0(arg1.field_0x8b4));     // 0x40d6e9; 0x40d6ee: cwde
-            eax = (eax + lo16s(sub_414cf0(arg1.field_0x8b4))) | 0;   // 0x40d6f2; 0x40d6f9; 0x40d6fd
+            eax = lo16s(arg1.field_0x8b4.getMapWidth());     // 0x40d6e9; 0x40d6ee: cwde
+            eax = (eax + lo16s(arg1.field_0x8b4.getMapHeight())) | 0;   // 0x40d6f2; 0x40d6f9; 0x40d6fd
             eax = Math.imul(eax, ro_i32(0x476b14));        // 0x40d6ff
             eax = (eax - arg1.field_0x90c) | 0;            // 0x40d70c
             arg1.field_0x8b0 = eax;                        // 0x40d712: mov [esi],eax
@@ -246,9 +244,9 @@ export function sub_40d3a4(arg1) {
                     // 0x40dc1b..0x40dc3f: edi = &this+0x8b4; [ebp-0x80] = &this+0x92c; [ebp-0x7c] = &this+0x1c
                     do {
                         // 0x40dc42..0x40dc4a: push [ebp-0xb8]; mov ecx,[edi]; call 0x43bfb0
-                        if (sub_43bfb0(arg1.field_0x8b4, var_b8) !== 0) {   // 0x40dc4f: test eax,eax; je 0x40dc8b
+                        if (arg1.field_0x8b4.isCellInMapBounds(var_b8) !== 0) {   // 0x40dc4f: test eax,eax; je 0x40dc8b
                             // 0x40dc53..0x40dc5b: push [ebp-0xb8]; mov ecx,[edi]; call 0x43ab00
-                            eax = sub_43ab00(arg1.field_0x8b4, var_b8);
+                            eax = arg1.field_0x8b4.getCellObjectId(var_b8);
                             // 0x40dc60..0x40dc65: push eax; mov ecx,[edi]; call [[ecx]+0x4]
                             const obj = arg1.field_0x8b4.getObjectById(eax);   // 0x40dc68: mov ebx,eax
                             // 0x40dc6a..0x40dc85: push [this+0x92c]; push [ebp-0xb8]; push [ebp-0x9c]; push esi;
@@ -334,8 +332,8 @@ export function sub_40d3a4(arg1) {
                     // 0x40dcba..0x40dcde: edi = &this+0x8b4; [ebp-0x68] = &this+0x92c; [ebp-0x64] = &this+0x1c
                     do {
                         // 0x40dce1..0x40dce9: push [ebp-0xb8]; mov ecx,[edi]; call 0x43bfb0
-                        if (sub_43bfb0(arg1.field_0x8b4, var_b8) !== 0) {   // 0x40dcee: test eax,eax; je 0x40dd2a
-                            eax = sub_43ab00(arg1.field_0x8b4, var_b8);   // 0x40dcf2..0x40dcfa
+                        if (arg1.field_0x8b4.isCellInMapBounds(var_b8) !== 0) {   // 0x40dcee: test eax,eax; je 0x40dd2a
+                            eax = arg1.field_0x8b4.getCellObjectId(var_b8);   // 0x40dcf2..0x40dcfa
                             // 0x40dcff..0x40dd04: push eax; mov ecx,[edi]; call [[ecx]+0x4]
                             const obj = arg1.field_0x8b4.getObjectById(eax);   // 0x40dd07: mov ebx,eax
                             // 0x40dd09..0x40dd24: push [this+0x92c]; push [ebp-0xb8]; push [ebp-0x9c]; push esi;

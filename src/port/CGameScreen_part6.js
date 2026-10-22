@@ -32,7 +32,7 @@ import { sub_40f290, sub_40ff60 } from "./CGameScreen_part5.js";
 import { sub_447cb0 } from "./CInfoWindow.js";
 import { sub_43c563, sub_43c6e0 } from "./CMsgLog.js";
 import { sub_467000 } from "./CStringTable.js";
-import { sub_4060a1, sub_4068a6, sub_4072e0, sub_414ba0, sub_414cd0, sub_414cf0, sub_43aef0, sub_43c184 } from "./classes.ts";
+import { sub_4060a1 } from "./classes.ts";
 import { sub_469210, sub_46956c, sub_469efb, sub_46a378 } from "./crt.js";
 import { sub_408a92, sub_408b87 } from "./free_407e51.js";
 import { sub_40f126 } from "./free_40f126.js";
@@ -50,7 +50,7 @@ export function sub_40ffd0(arg1, arg2, arg3, arg4) {
   // 0x40ffdb..0x40ffe5: cmp word [ebp+0x10], ax; js 0x40ffe7; cmp word [ebp+0x12], ax; jns 0x410048
   if (lo16s(arg4) < 0 || hi16s(arg4) < 0) {
     // 0x40ffe7..0x40fff5: push eax(0); push 4; push 4; ecx = this->+0x8b4; call sub_43aef0 (ret 4: pops the 4 @0x40ffea)
-    const esi = sub_43aef0(var_4.field_0x8b4, 4);    // 0x40fffa: mov esi, eax
+    const esi = var_4.field_0x8b4.getCategoryList(4);    // 0x40fffa: mov esi, eax
     // 0x40fffc..0x410000: ecx = esi; call [[esi]] (CObList vt+0x0). Stack-sharing (_abi.md §8, proven): its two
     // arguments are the leftover pushes 0x40ffe8 (4) and 0x40ffe7 (0).
     let ebx = esi.seek(4, eax);           // 0x410002: mov ebx, eax
@@ -89,7 +89,7 @@ export function sub_410080(arg1, arg2) {
   const var_13c = new Int8Array(0x98);
   // 0x410090..0x41009a: push &[ebp-0x70]; push &[ebp-0xa4]
   // 0x41009b..0x4100a7: ecx = this->+0x8b4; call sub_43c184 (local player)
-  const ebx = sub_43c184(var_140.field_0x8b4);       // 0x4100ac: mov ebx, eax
+  const ebx = var_140.field_0x8b4.getLocalPlayer();       // 0x4100ac: mov ebx, eax
   let eax = ebx.vt88();                    // 0x4100ae..0x4100b2: ecx = ebx; call [[ebx]+0x88]
   // 0x4100b8..0x4100bc: push eax; ecx = s0; call sub_443dc2. Stack-sharing (_abi.md §8, proven): its s1/s2 are the
   // pushes 0x41009a (&[ebp-0xa4]) and 0x410093 (&[ebp-0x70]) made before sub_43c184 / vt+0x88.
@@ -216,7 +216,7 @@ export function sub_410110(arg1, arg2) {
   sub_40a660(var_d0);                                 // 0x410294..0x41029a: ecx = this; call sub_40a660
   sub_40b914(var_d0);                                 // 0x41029f..0x4102a5: ecx = this; call sub_40b914
   sub_40dd60(var_d0);                                 // 0x4102aa..0x4102b0: ecx = this; call sub_40dd60
-  ebx = sub_43c184(var_d0.field_0x8b4);              // 0x4102b5..0x4102c6: ecx = this->+0x8b4; call sub_43c184; mov ebx, eax
+  ebx = var_d0.field_0x8b4.getLocalPlayer();              // 0x4102b5..0x4102c6: ecx = this->+0x8b4; call sub_43c184; mov ebx, eax
   // 0x4102c8..0x4102d5: ecx = ebx; call [[ebx]+0xa0]; test ax, ax; je 0x4102e2
   if ((ebx.isBribePanelEnabled() & 0xffff) !== 0) {
     sub_40a245(var_d0);                               // 0x4102d7..0x4102dd: ecx = this; call sub_40a245
@@ -297,15 +297,15 @@ export function sub_410110(arg1, arg2) {
     var_d0.field_0x8ac = (var_d0.field_0x8ac + var_d0.field_0xaec) | 0;
     // 0x4104c4..0x4104d5: [ebp-0x10] = &this->+0x8b4; [ebp-0xc] = &this->+0x8ac (local aliases)
     // 0x4104d8..0x4104dd: ecx = this->+0x8b4; call sub_414cd0; cwde
-    let t0 = lo16s(sub_414cd0(var_d0.field_0x8b4));
+    let t0 = lo16s(var_d0.field_0x8b4.getMapWidth());
     // 0x4104df..0x4104eb: ecx = this->+0x8b4; call sub_414cf0; mov ecx, eax; movsx ecx, cx
-    let t1 = lo16s(sub_414cf0(var_d0.field_0x8b4));
+    let t1 = lo16s(var_d0.field_0x8b4.getMapHeight());
     // 0x4104ee..0x4104fe: pop eax; add eax, ecx; imul eax, [0x476b10]; sub eax, [this+0x908]
     eax = (Math.imul((t0 + t1) | 0, ro_i32(0x476b10)) - var_d0.field_0x908) | 0;
     // 0x410504..0x410509: edx = [ebp-0xc]; cmp eax, [edx]; jge 0x41053e (signed)
     if (!(eax >= var_d0.field_0x8ac)) {
-      t0 = lo16s(sub_414cd0(var_d0.field_0x8b4));    // 0x41050b..0x410515: ecx = this->+0x8b4; call sub_414cd0; cwde
-      t1 = lo16s(sub_414cf0(var_d0.field_0x8b4));    // 0x410517..0x410523: call sub_414cf0; movsx ecx, cx
+      t0 = lo16s(var_d0.field_0x8b4.getMapWidth());    // 0x41050b..0x410515: ecx = this->+0x8b4; call sub_414cd0; cwde
+      t1 = lo16s(var_d0.field_0x8b4.getMapHeight());    // 0x410517..0x410523: call sub_414cf0; movsx ecx, cx
       // 0x410526..0x41053c: add eax, ecx; imul eax, [0x476b10]; sub eax, [this+0x908]; mov [edx], eax
       var_d0.field_0x8ac = (Math.imul((t0 + t1) | 0, ro_i32(0x476b10)) - var_d0.field_0x908) | 0;
     }
@@ -325,21 +325,21 @@ export function sub_410110(arg1, arg2) {
     var_d0.field_0x8b0 = (var_d0.field_0x8b0 + var_d0.field_0xaec) | 0;
     // 0x410598..0x4105a9: [ebp-0x8] = &this->+0x8b4; [ebp-0x4] = &this->+0x8b0 (local aliases)
     // 0x4105ac..0x4105b1: ecx = this->+0x8b4; call sub_414cd0; cwde
-    let t0 = lo16s(sub_414cd0(var_d0.field_0x8b4));
+    let t0 = lo16s(var_d0.field_0x8b4.getMapWidth());
     // 0x4105b3..0x4105bf: call sub_414cf0; mov ecx, eax; movsx ecx, cx
-    let t1 = lo16s(sub_414cf0(var_d0.field_0x8b4));
+    let t1 = lo16s(var_d0.field_0x8b4.getMapHeight());
     // 0x4105c2..0x4105d2: pop eax; add eax, ecx; imul eax, [0x476b14]; sub eax, [this+0x90c]
     eax = (Math.imul((t0 + t1) | 0, ro_i32(0x476b14)) - var_d0.field_0x90c) | 0;
     // 0x4105d8..0x4105dd: edx = [ebp-0x4]; cmp eax, [edx]; jge 0x410612 (signed)
     if (!(eax >= var_d0.field_0x8b0)) {
-      t0 = lo16s(sub_414cd0(var_d0.field_0x8b4));    // 0x4105df..0x4105e9: call sub_414cd0; cwde
-      t1 = lo16s(sub_414cf0(var_d0.field_0x8b4));    // 0x4105eb..0x4105f7: call sub_414cf0; movsx ecx, cx
+      t0 = lo16s(var_d0.field_0x8b4.getMapWidth());    // 0x4105df..0x4105e9: call sub_414cd0; cwde
+      t1 = lo16s(var_d0.field_0x8b4.getMapHeight());    // 0x4105eb..0x4105f7: call sub_414cf0; movsx ecx, cx
       // 0x4105fa..0x410610: add eax, ecx; imul eax, [0x476b14]; sub eax, [this+0x90c]; mov [edx], eax
       var_d0.field_0x8b0 = (Math.imul((t0 + t1) | 0, ro_i32(0x476b14)) - var_d0.field_0x90c) | 0;
     }
   }
   // 0x410612..0x410624: push 0; push 4; push 1; ecx = this->+0x8b4; call sub_43aef0 (ret 4: pops the 1 @0x410616)
-  const esi = sub_43aef0(var_d0.field_0x8b4, 1);     // 0x410629: mov esi, eax
+  const esi = var_d0.field_0x8b4.getCategoryList(1);     // 0x410629: mov esi, eax
   // 0x41062b..0x41062f: ecx = esi; call [[esi]] (CObList vt+0x0). Stack-sharing (§7a): its two arguments are the
   // leftover pushes 0x410614 (4) and 0x410612 (0) (same pattern as the proven sites of _abi.md §8; this site is not
   // listed there because sub_410110 has indirect pops; those are settled at 0x410a8b and 0x410a56 below).
@@ -366,7 +366,7 @@ export function sub_410110(arg1, arg2) {
     if (var_d0.field_0xa3c !== 0) {
       // 0x41066c..0x410683: ecx = this->+0x8b4; call sub_414ba0; cmp al, byte [this+0xa34]; jne 0x410694
       // 0x410685..0x410692: ecx = [0x477994]; call sub_414e70; test eax, eax; je 0x4106bf
-      if ((sub_414ba0(var_d0.field_0x8b4) & 0xff) !== var_d0.field_0xa34 || sub_414e70(G.data_477994) !== 0) {
+      if ((var_d0.field_0x8b4.getSyncPhase() & 0xff) !== var_d0.field_0xa34 || sub_414e70(G.data_477994) !== 0) {
         // 0x410694..0x41069e: cmp dword [eax+0x10], 0x0; jne 0x4106af
         if (var_d0.field_0x10 === 0) {
           var_d0.field_0xa3c = 0;                     // 0x4106a0: mov dword [eax+0xa3c], 0x0
@@ -448,7 +448,7 @@ export function sub_410110(arg1, arg2) {
       // [ebp-0x4c] double out-param of CPlayer vt+0xf8 (sub_432691 stores a qword there and returns the pointer)
       const var_4c = localRef(0);
       // 0x410892..0x41089c: push &[ebp-0x4c]; ecx = [ebx+0x8b4]; call sub_43c184
-      const plr = sub_43c184(var_d0.field_0x8b4);
+      const plr = var_d0.field_0x8b4.getLocalPlayer();
       const p = plr.vtf8(var_4c);        // 0x4108a1..0x4108a5: ecx = eax; call [[ecx]+0xf8]
       // 0x4108ab..0x4108ad: fld qword [eax]; fmul qword [0x4770cc] (210.0)
       const st0 = mul(fromDouble(p.get()), fromDouble(ro_f64(0x4770cc)));
@@ -478,7 +478,7 @@ export function sub_410110(arg1, arg2) {
     }
     // 0x410953..0x410970: ecx = this->+0x8b4; call sub_414ba0; cmp al, byte [this+0xa34]; jne 0x410981
     // 0x410972..0x41097f: ecx = [0x477994]; call sub_414e70; test eax, eax; je 0x4109ab
-    if ((sub_414ba0(var_d0.field_0x8b4) & 0xff) !== var_d0.field_0xa34 || sub_414e70(G.data_477994) !== 0) {
+    if ((var_d0.field_0x8b4.getSyncPhase() & 0xff) !== var_d0.field_0xa34 || sub_414e70(G.data_477994) !== 0) {
       break L_410981;
     }
     eax = sub_408b87();                               // 0x4109ab: call sub_408b87
@@ -497,7 +497,7 @@ export function sub_410110(arg1, arg2) {
   // 0x410981..0x41098c: call sub_408b87; mov [ecx+0xa38], eax
   var_d0.field_0xa38 = sub_408b87() >>> 0;
   // 0x410992..0x410998: ecx = this->+0x8b4; call sub_414ba0
-  eax = sub_414ba0(var_d0.field_0x8b4);
+  eax = var_d0.field_0x8b4.getSyncPhase();
   var_d0.field_0xa34 = eax & 0xff;                    // 0x41099d..0x4109a3: mov byte [ecx+0xa34], al
   return eax;                                         // 0x4109a9: jmp 0x4109f3 (eax = sub_414ba0 result)
 }
@@ -524,7 +524,7 @@ export function sub_410ae5(arg1, arg2) {
       return eax;                                       // 0x410eba: eax = (int)(short)s0 (unchanged)
     }
     // 0x410b3e..0x410b4a: push 0; push 4; push 2; ecx = [edi+0x8b4]; call sub_43aef0 (ret 4: pops the 2 @0x410b42)
-    const esi = sub_43aef0(edi.field_0x8b4, 2);        // 0x410b4f: mov esi, eax
+    const esi = edi.field_0x8b4.getCategoryList(2);        // 0x410b4f: mov esi, eax
     // 0x410b51..0x410b55: ecx = esi; call [[esi]] (CObList vt+0x0). Stack-sharing (_abi.md §8, proven): its two
     // arguments are the leftover pushes 0x410b40 (4) and 0x410b3e (0).
     let ebx = esi.vt0(4, 0);
@@ -557,7 +557,7 @@ export function sub_410ae5(arg1, arg2) {
       return eax;                                       // 0x410eba: eax = 0 (the list call result)
     }
     // 0x410bab..0x410bb8: ecx = [edi+0x8b4]; call sub_43c184; cmp eax, ebx; jne 0x410be5
-    eax = sub_43c184(edi.field_0x8b4);
+    eax = edi.field_0x8b4.getLocalPlayer();
     if (eax === ebx) {
       for (;;) {
         // 0x410bba..0x410bc4: push 0; push 5; ecx = esi; call [[esi]]; mov ebx, eax
@@ -589,8 +589,8 @@ export function sub_410ae5(arg1, arg2) {
     }
     // 0x410c1c..0x410c34: push 0xa; push 3; push 0x26c; push [0x476bac] - 0x1e; push 0x64; push 0x5f; ecx = ebx;
     // call sub_4068a6
-    sub_4068a6(ebx, 0x5f, 0x64, (ro_i32(0x476bac) + -0x1e) | 0, 0x26c, 3, 0xa);
-    sub_4072e0(edi.field_0x93c, 1);                     // 0x410c39..0x410c40: push 1; ecx = [[ebp-0x8]]; call sub_4072e0
+    ebx.initLayout(0x5f, 0x64, (ro_i32(0x476bac) + -0x1e) | 0, 0x26c, 3, 0xa);
+    edi.field_0x93c.setFocused(1);                     // 0x410c39..0x410c40: push 1; ecx = [[ebp-0x8]]; call sub_4072e0
     // 0x410c45..0x410c50: push [[ebp-0x8]]; ecx = [0x477994]; call sub_4072c0
     eax = sub_4072c0(G.data_477994, edi.field_0x93c);
     edi.field_0xa18 = 0x9;                             // 0x410c55: mov word [edi+0xa18], 0x9 (int16)
@@ -601,7 +601,7 @@ export function sub_410ae5(arg1, arg2) {
       return eax;                                       // 0x410eba: eax = (int)(short)s0 (unchanged)
     }
     // 0x410c70..0x410c7c: push 0; push 4; push 2; ecx = [edi+0x8b4]; call sub_43aef0 (ret 4: pops the 2 @0x410c74)
-    const esi = sub_43aef0(edi.field_0x8b4, 2);        // 0x410c81: mov esi, eax
+    const esi = edi.field_0x8b4.getCategoryList(2);        // 0x410c81: mov esi, eax
     // 0x410c83..0x410c87: ecx = esi; call [[esi]] (CObList vt+0x0). Stack-sharing (_abi.md §8, proven): its two
     // arguments are the leftover pushes 0x410c72 (4) and 0x410c70 (0).
     let ebx = esi.vt0(4, 0);
@@ -634,7 +634,7 @@ export function sub_410ae5(arg1, arg2) {
       return eax;                                       // 0x410eba: eax = 0 (the list call result)
     }
     // 0x410cdd..0x410cea: ecx = [edi+0x8b4]; call sub_43c184; cmp eax, ebx; jne 0x410d17
-    eax = sub_43c184(edi.field_0x8b4);
+    eax = edi.field_0x8b4.getLocalPlayer();
     if (eax === ebx) {
       for (;;) {
         // 0x410cec..0x410cf6: push 0; push 5; ecx = esi; call [[esi]]; mov ebx, eax
@@ -666,8 +666,8 @@ export function sub_410ae5(arg1, arg2) {
     }
     // 0x410d4e..0x410d66: push 0xa; push 3; push 0x26c; push [0x476bac] - 0x1e; push 0x69; push 0x5f; ecx = ebx;
     // call sub_4068a6
-    sub_4068a6(ebx, 0x5f, 0x69, (ro_i32(0x476bac) + -0x1e) | 0, 0x26c, 3, 0xa);
-    sub_4072e0(edi.field_0x93c, 1);                     // 0x410d6b..0x410d72: push 1; ecx = [[ebp-0x10]]; call sub_4072e0
+    ebx.initLayout(0x5f, 0x69, (ro_i32(0x476bac) + -0x1e) | 0, 0x26c, 3, 0xa);
+    edi.field_0x93c.setFocused(1);                     // 0x410d6b..0x410d72: push 1; ecx = [[ebp-0x10]]; call sub_4072e0
     // 0x410d77..0x410d82: push [[ebp-0x10]]; ecx = [0x477994]; call sub_4072c0
     eax = sub_4072c0(G.data_477994, edi.field_0x93c);
     edi.field_0xa18 = 0xb;                             // 0x410d87: mov word [edi+0xa18], 0xb (int16)
@@ -678,7 +678,7 @@ export function sub_410ae5(arg1, arg2) {
       return eax;                                       // 0x410eba: eax = (int)(short)s0 (unchanged)
     }
     // 0x410da2..0x410dae: push 0; push 4; push 2; ecx = [edi+0x8b4]; call sub_43aef0 (ret 4: pops the 2 @0x410da6)
-    const esi = sub_43aef0(edi.field_0x8b4, 2);        // 0x410db3: mov esi, eax
+    const esi = edi.field_0x8b4.getCategoryList(2);        // 0x410db3: mov esi, eax
     // 0x410db5..0x410db9: ecx = esi; call [[esi]] (CObList vt+0x0). Stack-sharing (_abi.md §8, proven): its two
     // arguments are the leftover pushes 0x410da4 (4) and 0x410da2 (0).
     let ebx = esi.vt0(4, 0);
@@ -711,7 +711,7 @@ export function sub_410ae5(arg1, arg2) {
       return eax;                                       // 0x410eba: eax = 0 (the list call result)
     }
     // 0x410e0f..0x410e1c: ecx = [edi+0x8b4]; call sub_43c184; cmp eax, ebx; jne 0x410e49
-    eax = sub_43c184(edi.field_0x8b4);
+    eax = edi.field_0x8b4.getLocalPlayer();
     if (eax === ebx) {
       for (;;) {
         // 0x410e1e..0x410e28: push 0; push 5; ecx = esi; call [[esi]]; mov ebx, eax
@@ -743,8 +743,8 @@ export function sub_410ae5(arg1, arg2) {
     }
     // 0x410e78..0x410e90: push 0xa; push 3; push 0x26c; push [0x476bac] - 0x1e; push 0x69; push 0x5f; ecx = ebx;
     // call sub_4068a6
-    sub_4068a6(ebx, 0x5f, 0x69, (ro_i32(0x476bac) + -0x1e) | 0, 0x26c, 3, 0xa);
-    sub_4072e0(edi.field_0x93c, 1);                     // 0x410e95..0x410e9c: push 1; ecx = [[ebp-0x18]]; call sub_4072e0
+    ebx.initLayout(0x5f, 0x69, (ro_i32(0x476bac) + -0x1e) | 0, 0x26c, 3, 0xa);
+    edi.field_0x93c.setFocused(1);                     // 0x410e95..0x410e9c: push 1; ecx = [[ebp-0x18]]; call sub_4072e0
     // 0x410ea1..0x410eac: push [[ebp-0x18]]; ecx = [0x477994]; call sub_4072c0
     eax = sub_4072c0(G.data_477994, edi.field_0x93c);
     edi.field_0xa18 = 0xc;                             // 0x410eb1: mov word [edi+0xa18], 0xc (int16)

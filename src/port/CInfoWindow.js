@@ -14,7 +14,7 @@ import { sub_407800, sub_407820 } from "./CApp_part1.js";
 import { sub_41ab62 } from "./CApp_part2.js";
 import { sub_41d670 } from "./CApp_part5.js";
 import { sub_467000 } from "./CStringTable.js";
-import { sub_407d50, sub_407d73 } from "./classes.ts";
+import { sub_407d50 } from "./classes.ts";
 import { sub_469210, sub_46af0c, sub_46ca33 } from "./crt.js";
 import { sub_407830, sub_407ce7 } from "./free_402000.js";
 import { sub_419290, sub_41a648 } from "./free_4167a0.js";
@@ -158,13 +158,13 @@ export function sub_447c36(ecx) {
   if (eax === 0) {                                    // 0x447c69..0x447c6b: test eax, eax; jne 0x447c8a
     // 0x447c6d..0x447c74: push 0; push 0x48dd67 ("Couldn't load bitmap Pics\InfoWin.bmp", _globals.md); call sub_437280
     sub_437280(0x48dd67, 0);
-    sub_407d73(var_8);                                // 0x447c79..0x447c7c: lea ecx, [ebp-0x8]; call sub_407d73 (CDib dtor)
+    var_8.destructDib();                                // 0x447c79..0x447c7c: lea ecx, [ebp-0x8]; call sub_407d73 (CDib dtor)
     // 0x447c81: add esp, 0x8
     return 0;                                         // 0x447c84: xor eax, eax
   }
   // 0x447c8a..0x447c91: push -1; mov eax, [ebp-0xc]; push dword [eax]; call sub_407ce7
   sub_407ce7(var_c.field_0x0, -1);
-  sub_407d73(var_8);                                  // 0x447c96..0x447c99: lea ecx, [ebp-0x8]; call sub_407d73 (CDib dtor)
+  var_8.destructDib();                                  // 0x447c96..0x447c99: lea ecx, [ebp-0x8]; call sub_407d73 (CDib dtor)
   // 0x447c9e: add esp, 0x8
   return 1;                                           // 0x447ca1: mov eax, 0x1
 }

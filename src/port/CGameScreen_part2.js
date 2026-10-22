@@ -26,7 +26,6 @@ import { sub_41ab62 } from "./CApp_part2.js";
 import { sub_402070, sub_4020b2, sub_414d40, sub_414d60 } from "./CHudButton.js";
 import { sub_414d80 } from "./CList.js";
 import { sub_467000 } from "./CStringTable.js";
-import { sub_43c184 } from "./classes.ts";
 import { sub_469210, sub_46956c, sub_469efb, sub_46bf80 } from "./crt.js";
 import { sub_408ad0, sub_408b87 } from "./free_407e51.js";
 import { sub_40f126 } from "./free_40f126.js";
@@ -41,7 +40,7 @@ export function sub_40a245(arg1) {
   // 0x40a257..0x40a262: ecx = [0x477994]; call sub_41ab62; mov [ebp-0x94], eax (back-buffer surface)
   const var_94 = sub_41ab62(G.data_477994);
   // 0x40a268..0x40a279: ecx = this->+0x8b4; call sub_43c184; mov edi, eax (local player)
-  const edi = sub_43c184(var_98.field_0x8b4);
+  const edi = var_98.field_0x8b4.getLocalPlayer();
   const var_28 = edi.getNetIncome();               // 0x40a27b..0x40a282: call [vt+0x64]; mov [ebp-0x28], eax
   let ebx = edi.getCash();                    // 0x40a285..0x40a28c: call [vt+0x60]; mov ebx, eax
   // [ebp-0x38] RECT: +0x0 left [ebp-0x38], +0x4 top [ebp-0x34], +0x8 right [ebp-0x30], +0xc bottom [ebp-0x2c]
@@ -190,7 +189,7 @@ export function sub_40a660(arg1) {
   const esi = sub_41ab62(G.data_477994);
   let var_14 = 0;                                   // 0x40a678: mov dword [ebp-0x14], 0x0
   // 0x40a67f..0x40a68a: ecx = this->+0x8b4; call sub_43c184; mov ebx, eax (local player)
-  let ebx = sub_43c184(edi.field_0x8b4);
+  let ebx = edi.field_0x8b4.getLocalPlayer();
   let eax = GetKeyState(0x10);                        // 0x40a68c..0x40a68e: push 0x10 (VK_SHIFT); call [0x401fd8]
   eax = lo16s(eax) >>> 16;                            // 0x40a694..0x40a695: cwde; shr eax, 0x10
   if (lo16u(eax) !== 0) {                             // 0x40a698..0x40a69b: test ax, ax; je 0x40a6a4
@@ -342,7 +341,7 @@ export function sub_40a997(arg1) {
   const var_94 = sub_41ab62(G.data_477994);
   let ebx = 0;                                        // 0x40a9b6: xor ebx, ebx
   // 0x40a9b8..0x40a9c3: ecx = this->+0x8b4; call sub_43c184; mov [ebp-0x20], eax (local player)
-  const var_20 = sub_43c184(edi.field_0x8b4);
+  const var_20 = edi.field_0x8b4.getLocalPlayer();
   // 0x40a9c6..0x40a9cc: lea ecx, [edi+0x8bc] (CList inside the +0x8b8 CObList); call sub_414d80
   let eax = sub_414d80(edi.field_0x8b8.field_0x4);
   if (lo16u(eax) === 0) {                             // 0x40a9d1..0x40a9d4: test ax, ax; je 0x40b04a
@@ -435,7 +434,7 @@ export function sub_40a997(arg1) {
           continue;
         }
         eax = esi.getOwner();                  // 0x40aaee..0x40aaf2: call [vt+0x78]; push eax
-        ecx = sub_43c184(edi.field_0x8b4);            // 0x40aaf6..0x40ab01: ecx = this->+0x8b4; call sub_43c184; mov ecx, eax
+        ecx = edi.field_0x8b4.getLocalPlayer();            // 0x40aaf6..0x40ab01: ecx = this->+0x8b4; call sub_43c184; mov ecx, eax
         if (eax !== ecx) {                            // 0x40ab03..0x40ab06: pop eax; cmp eax, ecx; jne 0x40acc8
           pc = 0x40acc8;
           continue;
@@ -522,7 +521,7 @@ export function sub_40a997(arg1) {
         DeleteObject(var_28);                         // 0x40ae25..0x40ae28: push [ebp-0x28]; call [0x401f5c]
         DeleteObject(var_24);                         // 0x40ae2e..0x40ae31: push [ebp-0x24]; call [0x401f5c]
         eax = esi.getOwner();                  // 0x40ae37..0x40ae3e: call [vt+0x78]; push eax
-        ecx = sub_43c184(edi.field_0x8b4);            // 0x40ae3f..0x40ae4a: call sub_43c184; mov ecx, eax
+        ecx = edi.field_0x8b4.getLocalPlayer();            // 0x40ae3f..0x40ae4a: call sub_43c184; mov ecx, eax
         if (eax === ecx) {                            // 0x40ae4c..0x40ae4f: pop eax; cmp eax, ecx; je 0x40b37b
           pc = 0x40b37b;
           continue;
@@ -542,7 +541,7 @@ export function sub_40a997(arg1) {
         sub_46956c(var_8c, fmt, eax);                 // 0x40ae93..0x40aea0: push eax; push &buf; call sub_46956c; add esp, 0xc
         // 0x40aea3..0x40aeb3: push ebx; ecx = this->+0x8b4; call sub_43c184; ecx = eax; call [vt+0xe0]
         // (stack sharing, _abi.md §8 proven: the `push ebx` @0x40aea3 is vt+0xe0's argument)
-        ecx = sub_43c184(edi.field_0x8b4);
+        ecx = edi.field_0x8b4.getLocalPlayer();
         eax = ecx.vte0(ebx);
         if (eax === 0x2) {                            // 0x40aeb9..0x40aec0: mov ecx, 2; cmp eax, ecx; jne 0x40aeea
           // 0x40aec2..0x40aee3: push ecx (2); push 1; push 0xa5; push 0x1b5; push 0x140; push &buf; push [ebp-0x90]
@@ -561,7 +560,7 @@ export function sub_40a997(arg1) {
           return eax;
         }
         eax = esi.getOwner();                  // 0x40af36..0x40af3d: call [vt+0x78]; push eax
-        ecx = sub_43c184(edi.field_0x8b4);            // 0x40af3e..0x40af49: call sub_43c184; mov ecx, eax
+        ecx = edi.field_0x8b4.getLocalPlayer();            // 0x40af3e..0x40af49: call sub_43c184; mov ecx, eax
         if (eax !== ecx) {                            // 0x40af4b..0x40af4e: pop eax; cmp eax, ecx; jne 0x40b04a
           return eax;
         }

@@ -3,7 +3,7 @@
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { ref } from "../runtime/mem.js";
-import { CControl, setClass, sub_404ba0, sub_43b187, sub_43b460 } from "./classes.ts";
+import { CControl, setClass, sub_404ba0, sub_43b187 } from "./classes.ts";
 // </imports>
 
 // vtable 0x476284
@@ -24,7 +24,7 @@ export class CControl_Id05 extends CControl {
       sub_43b187(0x7fff);
       // 0x404773..0x404779: push dword [ebx+0x10] (int8 field, widened push; sub_43b460 reads byte [ebp+8]
       //                     @0x43b46b — decision X1: narrow read); ecx = [ebx+0x8] (world); call sub_43b460 (ret 4)
-      sub_43b460(this.field_0x8, this.field_0x10);
+      this.field_0x8.beginLockstepTurn(this.field_0x10);
       return 1;                               // 0x40477e: mov eax, 0x1
     }
 

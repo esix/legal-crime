@@ -4,7 +4,7 @@
 // Slots +0x0 sub_464106, +0x4 sub_464140, +0x8 sub_4635e0 (_vtables.json).
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
-import { CNetMsgBase, setClass, sub_43c184, sub_4635b0 } from "./classes.ts";
+import { CNetMsgBase, setClass, sub_4635b0 } from "./classes.ts";
 // </imports>
 
 // Port of sub_4640f0 — PseudoC-result/sub_4640f0.c; ghidra fcn.004640f0.c; disasm 0x4640f0
@@ -23,7 +23,7 @@ export class CNetMsg_491424 extends CNetMsgBase {
     // Returns 1 unless world+0x162 (sub_43c184) is non-NULL and its vt[+0x54]() != 0, in which case 0.
     isEpisodeEndMet(world: any): any {
       // 0x46410a..0x46410d: mov ecx, [ebp+0x8]; call sub_43c184; 0x464112: mov ebx, eax
-      const ebx = sub_43c184(world);
+      const ebx = world.getLocalPlayer();
       let eax: any = 0;                                      // 0x464123..0x464125: xor eax, eax; jmp 0x46412c (default path)
       // 0x464114..0x464116: test ebx, ebx; je 0x464123
       if (ebx !== 0) {

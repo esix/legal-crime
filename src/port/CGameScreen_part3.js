@@ -24,7 +24,6 @@ import { sub_40ebd0, sub_40f701 } from "./CGameScreen_part5.js";
 import { sub_414dc0 } from "./CHudButton.js";
 import { sub_43c688 } from "./CMsgLog.js";
 import { sub_467000 } from "./CStringTable.js";
-import { sub_414cd0, sub_414cf0, sub_414da0, sub_414de0, sub_43ab00, sub_43bfb0, sub_43c184 } from "./classes.ts";
 import { sub_46956c, sub_46ba5c } from "./crt.js";
 import { sub_40f126 } from "./free_40f126.js";
 // </imports>
@@ -112,10 +111,10 @@ export function sub_40b914(arg1) {
         // 0x40c03f..0x40c063: esi = &this->+0x8b4; [ebp-0x74] = &this->+0x92c; [ebp-0x70] = &this->+0x1c
         do {
           // 0x40c066..0x40c06e: push [ebp-0xb0]; mov ecx, [esi]; call 0x43bfb0 (ret 4)
-          eax = sub_43bfb0(var_bc.field_0x8b4, var_b0);
+          eax = var_bc.field_0x8b4.isCellInMapBounds(var_b0);
           if (eax !== 0) {                                        // 0x40c073: test eax, eax; je 0x40c0af
             // 0x40c077..0x40c07f: push [ebp-0xb0]; mov ecx, [esi]; call 0x43ab00 (ret 4; ax-only)
-            eax = sub_43ab00(var_bc.field_0x8b4, var_b0);
+            eax = var_bc.field_0x8b4.getCellObjectId(var_b0);
             // 0x40c084..0x40c089: push eax; mov ecx, [esi]; mov edx, [ecx]; call [edx+0x4] (CWorld object lookup)
             const world = var_bc.field_0x8b4;
             const ebx = world.getObjectById(eax);            // 0x40c08c: mov ebx, eax
@@ -431,7 +430,7 @@ export function sub_40c2c2(arg1) {
               break;
             case 0: case 1: case 3:                               // 0x40c989
               // 0x40c989..0x40c995: ecx = [[ebp-0x34]] (this->+0x8b4); call 0x414da0; test eax, eax; je 0x40c9d7
-              if (sub_414da0(esi.field_0x8b4) !== 0) {
+              if (esi.field_0x8b4.isCommandRelayEnabled() !== 0) {
                 // 0x40c997..0x40c9b1: push 1; push 3; push 0x2bc; push edi; push 0x19; push [ebp-0xe0];
                 //                     push [ebp-0xe4]; call 0x40f126; jmp 0x40c9d7
                 sub_40f126(var_e4.get(), var_e0, 0x19, edi, 0x2bc, 3, 1);
@@ -797,7 +796,7 @@ export function sub_40c2c2(arg1) {
       // 0x40c342..0x40c349: cmp dword [esi+0x890], -1; jne 0x40c7e5
       if (esi.field_0x890 !== -1) break L_c7e5;
       // 0x40c34f..0x40c355: ecx = [esi+0x8b4]; call 0x43c184 (local player)
-      edi = sub_43c184(esi.field_0x8b4);                          // 0x40c35a: mov edi, eax
+      edi = esi.field_0x8b4.getLocalPlayer();                          // 0x40c35a: mov edi, eax
       let var_bc = 5;                                             // 0x40c35c: mov dword [ebp-0xbc], 5
       // 0x40c366..0x40c36c: [ebp-0x2c] = &esi->+0x8b4 (read through below)
       let var_28 = 0x476c04;                                      // 0x40c36f: mov dword [ebp-0x28], 0x476c04
@@ -828,7 +827,7 @@ export function sub_40c2c2(arg1) {
             switch (ebx) {
               case 0: {                                           // 0x40c3d0
                 // 0x40c3d0..0x40c3db: push 0; push &[ebp-0x58]; ecx = [[ebp-0x2c]]; call 0x414de0 (ret 8)
-                const p = sub_414de0(esi.field_0x8b4, var_58, 0);
+                const p = esi.field_0x8b4.getCategoryFactor(var_58, 0);
                 // 0x40c3e0..0x40c3e5: fld dword [eax]; sub esp, 8; fstp qword [esp]
                 const d = toDouble(fromDouble(p.get()));
                 // 0x40c3e9..0x40c3ff: push 0x3f; push 5; ecx = 0x4a0cc0; call 0x467000; push eax;
@@ -841,7 +840,7 @@ export function sub_40c2c2(arg1) {
               }
               case 1: {                                           // 0x40c433
                 // 0x40c433..0x40c43e: push 1; push &[ebp-0x54]; ecx = [[ebp-0x2c]]; call 0x414de0
-                const p = sub_414de0(esi.field_0x8b4, var_54, 1);
+                const p = esi.field_0x8b4.getCategoryFactor(var_54, 1);
                 const d = toDouble(fromDouble(p.get()));          // 0x40c443..0x40c448: fld dword [eax]; fstp qword [esp]
                 // 0x40c44c..0x40c462: push 0x40; push 5; call 0x467000; push eax; push &buf; call 0x46956c
                 sub_46956c(var_b8, sub_467000(G.data_4a0cc0, 5, 0x40), d);
@@ -867,7 +866,7 @@ export function sub_40c2c2(arg1) {
                 break;
               }
               case 2: {                                           // 0x40c512
-                const p = sub_414de0(esi.field_0x8b4, var_4c, 2); // 0x40c512..0x40c51d: push 2; push &[ebp-0x4c]
+                const p = esi.field_0x8b4.getCategoryFactor(var_4c, 2); // 0x40c512..0x40c51d: push 2; push &[ebp-0x4c]
                 const d = toDouble(fromDouble(p.get()));          // 0x40c522..0x40c527
                 sub_46956c(var_b8, sub_467000(G.data_4a0cc0, 5, 0x43), d); // 0x40c52b..0x40c541
                 sub_40f126(var_e4.get(), var_b8, 0xe8, 0x22b, 0xf8, 1, 2); // 0x40c546..0x40c568; 0x40c56d: add esp, 0x10
@@ -885,7 +884,7 @@ export function sub_40c2c2(arg1) {
                 break;
               }
               case 3: {                                           // 0x40c5f1
-                const p = sub_414de0(esi.field_0x8b4, var_44, 3); // 0x40c5f1..0x40c5fc: push 3; push &[ebp-0x44]
+                const p = esi.field_0x8b4.getCategoryFactor(var_44, 3); // 0x40c5f1..0x40c5fc: push 3; push &[ebp-0x44]
                 const d = toDouble(fromDouble(p.get()));          // 0x40c601..0x40c606
                 sub_46956c(var_b8, sub_467000(G.data_4a0cc0, 5, 0x46), d); // 0x40c60a..0x40c620
                 sub_40f126(var_e4.get(), var_b8, 0xe8, 0x22b, 0xf8, 1, 2); // 0x40c625..0x40c647; 0x40c64c: add esp, 0x10
@@ -903,7 +902,7 @@ export function sub_40c2c2(arg1) {
                 break;
               }
               case 4: {                                           // 0x40c6d0
-                const p = sub_414de0(esi.field_0x8b4, var_3c, 4); // 0x40c6d0..0x40c6db: push 4; push &[ebp-0x3c]
+                const p = esi.field_0x8b4.getCategoryFactor(var_3c, 4); // 0x40c6d0..0x40c6db: push 4; push &[ebp-0x3c]
                 const d = toDouble(fromDouble(p.get()));          // 0x40c6e0..0x40c6e5
                 sub_46956c(var_b8, sub_467000(G.data_4a0cc0, 5, 0x49), d); // 0x40c6e9..0x40c6ff
                 sub_40f126(var_e4.get(), var_b8, 0xe8, 0x22b, 0xf8, 1, 2); // 0x40c704..0x40c726; 0x40c72b: add esp, 0x10
@@ -1018,9 +1017,9 @@ export function sub_40dd60(arg1) {
     const s8 = esi.field_0x8;
     if (s8.lock(var_10, var_7c, 0x21, 0) === 0) {     // 0x40ddd8..0x40ddda: test eax, eax; jne 0x40de42
       // 0x40dddc..0x40dde9: ecx = [esi+0x8b4]; call 0x414cd0; mov ebx, eax; movsx ebx, bx
-      ebx = i16(sub_414cd0(esi.field_0x8b4));
+      ebx = i16(esi.field_0x8b4.getMapWidth());
       // 0x40ddec..0x40ddf8: ecx = [esi+0x8b4]; call 0x414cf0; cwde; add ebx, eax
-      ebx = (ebx + i16(sub_414cf0(esi.field_0x8b4))) | 0;
+      ebx = (ebx + i16(esi.field_0x8b4.getMapHeight())) | 0;
       const ecx = var_10.field_0x8;                               // 0x40ddfa: mov ecx, [ebp-0x8]
       // 0x40ddfd..0x40de04: cmp ebx, ecx; jg 0x40de0a; cmp ebx, [ebp-0x4]; jle 0x40df1e
       if (ebx > ecx || ebx > var_10.field_0xc) {
@@ -1052,9 +1051,9 @@ export function sub_40dd60(arg1) {
   // 0x40de8f..0x40de9e: push 0; push 0x21; push &[ebp-0x7c]; push &[ebp-0x10]; push edi; call [vt+0x64] (Lock)
   if (edi.lock(var_10, var_7c, 0x21, 0) === 0) {     // 0x40dea1..0x40dea3: test eax, eax; jne 0x40df07
     // 0x40dea5..0x40deb2: ecx = [esi+0x8b4]; call 0x414cd0; mov ebx, eax; movsx ebx, bx
-    ebx = i16(sub_414cd0(esi.field_0x8b4));
+    ebx = i16(esi.field_0x8b4.getMapWidth());
     // 0x40deb5..0x40dec1: ecx = [esi+0x8b4]; call 0x414cf0; cwde; add ebx, eax
-    ebx = (ebx + i16(sub_414cf0(esi.field_0x8b4))) | 0;
+    ebx = (ebx + i16(esi.field_0x8b4.getMapHeight())) | 0;
     const ecx = (var_10.field_0x8 - var_10.field_0x0) | 0;        // 0x40dec3..0x40dec6: mov ecx, [ebp-0x8]; sub ecx, [ebp-0x10]
     // 0x40dec9..0x40ded5: cmp ecx, ebx; jl 0x40ded7; edx = [ebp-0x4] - [ebp-0xc]; cmp edx, ebx; jge 0x40df32
     if (ecx < ebx || ((var_10.field_0xc - var_10.field_0x4) | 0) < ebx) {

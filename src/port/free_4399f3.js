@@ -28,7 +28,7 @@
 // Byte-pointer equality for two byte views (C `p == q` on char* into the same block). Helper, not in the original.
 // <imports>
 import { zeroInit } from "../runtime/layouts.js";
-import { cadd, cbyte, lo16s, localRef, rd16u, ugt, unported, wr32 } from "../runtime/mem.js";
+import { cadd, cbyte, localRef, rd16u, ugt, unported, wr32 } from "../runtime/mem.js";
 import { GlobalAlloc, GlobalFree, GlobalHandle, GlobalLock, GlobalUnlock, mmioAdvance, mmioAscend, mmioClose, mmioCreateChunk, mmioDescend, mmioGetInfo, mmioOpenA, mmioRead, mmioSeek, mmioSetInfo, mmioWrite } from "../runtime/win32.js";
 import { sub_4691c0 } from "./crt.js";
 import { sub_439830, sub_4399b0 } from "./free_433b20.js";
@@ -37,7 +37,6 @@ import { sub_439830, sub_4399b0 } from "./free_433b20.js";
 function bytePtrEq(a, b) {
     return a.buffer === b.buffer && a.byteOffset === b.byteOffset;
 }
-
 
 // ===================================================================================
 // RIFF/WAVE file helpers (DirectX SDK wave.c style), 0x4399f3..0x43a0fe
@@ -103,7 +102,6 @@ export function sub_4399f3(s0, s1, s2, s3, s4) {
     return esi;                                         // 0x439a60: jmp 0x439a22: mov eax, esi; ret
 }
 
-
 // Port of sub_439ab0 — PseudoC-result/sub_439ab0.c; ghidra fcn.00439ab0.c; disasm 0x439ab0
 // cdecl (plain ret): s0 = HMMIO* (ref), s1 = WAVEFORMATEX** (ref). WaveCloseReadFile: frees the format block
 // and closes the file, clearing both. Returns 0.
@@ -122,7 +120,6 @@ export function sub_439ab0(s0, s1) {
     }
     return 0;                                           // 0x439ae3: xor eax, eax
 }
-
 
 // Port of sub_439af0 — PseudoC-result/sub_439af0.c; ghidra fcn.00439af0.c; disasm 0x439af0
 // cdecl (plain ret): s0 = file name, s1 = HMMIO* (ref, out), s2 = WAVEFORMATEX* (byte buffer), s3 = MMCKINFO* ckOut,
@@ -184,7 +181,6 @@ export function sub_439af0(s0, s1, s2, s3, s4) {
     return esi;                                         // 0x439bff: mov eax, esi; ret
 }
 
-
 // Port of sub_439c08 — PseudoC-result/sub_439c08.c; ghidra fcn.00439c08.c; disasm 0x439c08
 // cdecl (plain ret): s0 = HMMIO* (ref), s1 = MMCKINFO* ckOut, s2 = MMIOINFO* (CMmioInfo). WaveStartDataWrite:
 // creates the 'data' chunk and fetches the MMIO buffer info. Returns 0 or an MMIO error.
@@ -200,7 +196,6 @@ export function sub_439c08(s0, s1, s2) {
     }
     return esi;                                         // 0x439c40: mov eax, esi
 }
-
 
 // Port of sub_439c46 — PseudoC-result/sub_439c46.c; ghidra fcn.00439c46.c; disasm 0x439c46
 // cdecl (plain ret): s0 = HMMIO, s1 = cbWrite, s2 = pbSrc (char*), s3 = MMCKINFO* (not read), s4 = UINT*
@@ -232,7 +227,6 @@ export function sub_439c46(s0, s1, s2, s3, s4, s5) {
     }
     return var_c;                                       // 0x439cb4: mov eax, [ebp-0xc]
 }
-
 
 // Port of sub_439cc0 — PseudoC-result/sub_439cc0.c; ghidra fcn.00439cc0.c; disasm 0x439cc0
 // cdecl (plain ret), variadic per _abi.json (it takes the address of its 5th slot): s0 = HMMIO* (ref),
@@ -285,7 +279,6 @@ export function sub_439cc0(s0, s1, s2, s3, s4) {
     }
     return ebx;                                         // 0x439db9: mov eax, ebx
 }
-
 
 // Port of sub_439dc2 — PseudoC-result/sub_439dc2.c; ghidra fcn.00439dc2.c; disasm 0x439dc2
 // cdecl (plain ret), no direct caller: s0 = HMMIO* (ref, source file), s1 = MMCKINFO* (child chunk), s2 = MMCKINFO*
@@ -340,7 +333,6 @@ export function sub_439dc2(s0, s1, s2, s3) {
     return var_14;                                      // 0x439e02: mov eax, [ebp-0x14]
 }
 
-
 // Port of sub_439ec3 — PseudoC-result/sub_439ec3.c; ghidra fcn.00439ec3.c; disasm 0x439ec3
 // cdecl (plain ret): s0 = HMMIO (source), s1 = HMMIO (destination), s2 = MMCKINFO* (source chunk).
 // Copies the chunk's data into a new chunk with the same ckid/cksize in the destination, through a
@@ -386,7 +378,6 @@ export function sub_439ec3(s0, s1, s2) {
     }
     return 0;                                           // 0x439f96: xor eax, eax
 }
-
 
 // Port of sub_439fa0 — PseudoC-result/sub_439fa0.c; ghidra fcn.00439fa0.c; disasm 0x439fa0
 // cdecl (plain ret): s0 = file name, s1 = UINT* cbSize (ref, out), s2 = not read (callers pass a ref, CSoundSlot.js),
@@ -448,7 +439,6 @@ export function sub_439fa0(s0, s1, s2, s3, s4) {
     return var_8;                                       // 0x43a00c: mov eax, [ebp-0x8]
 }
 
-
 // Port of sub_43a077 — PseudoC-result/sub_43a077.c; ghidra fcn.0043a077.c; disasm 0x43a077
 // cdecl (plain ret), no direct caller: s0 = file name, s1 = cbSize, s2 = cSamples, s3 = WAVEFORMATEX* (byte buffer),
 // s4 = pbData (char*). WaveSaveFile: WaveCreateFile → WaveStartDataWrite → WaveWriteFile → WaveCloseWriteFile.
@@ -477,7 +467,6 @@ export function sub_43a077(s0, s1, s2, s3, s4) {
     return ebx;                                         // 0x43a0f8: mov eax, ebx
 }
 
-
 // ===================================================================================
 // Misc free functions, 0x43ad95..0x43afff
 // ===================================================================================
@@ -489,7 +478,6 @@ export const sub_43ad95 = unported('sub_43ad95'); // dead code (X6)
 export const sub_43ade0 = unported('sub_43ade0'); // dead code (X6)
 export const sub_43ade5 = unported('sub_43ade5'); // dead code (X6)
 export const sub_43ae58 = unported('sub_43ae58'); // dead code (X6)
-
 
 // Port of sub_43af56 — PseudoC-result/sub_43af56.c; ghidra fcn.0043af56.c; disasm 0x43af56
 // cdecl (plain ret): s0 = CObList* (CWorld+0x1a+k*0x14, from sub_43aef0 @0x43b16a), s1 = name (char*).
@@ -512,40 +500,3 @@ export function sub_43af56(s0, s1) {
     return edi;                                         // 0x43af70: mov eax, edi
 }
 
-
-// Port of sub_43afa5 — PseudoC-result/sub_43afa5.c; ghidra fcn.0043afa5.c; disasm 0x43afa5
-// cdecl (plain ret): s0 = CObList* (CWorld+0x1a+k*0x14, from sub_43aef0), s1 = name (char*), s2 = value.
-// Iterates the list (slot 0 with mode 4 = first, 5 = next) and returns 1 if any element has slot +0x78 == s2
-// and slot +0x1c name equal to s1 (strcmp), else 0.
-export function sub_43afa5(s0, s1, s2) {
-    const esi = s0;                                     // 0x43afab: mov esi, dword [ebp+0x8]
-    let edi = 0;                                        // 0x43afae: xor edi, edi
-    // 0x43afb0..0x43afb7: push edi (0); push 4; mov ecx, esi; mov edx, [esi]; call [edx]
-    let ebx = esi.seek(4, edi);
-    while (ebx) {                                       // 0x43afbb: test ebx, ebx; jne 0x43afc6 (0x43affc: jne 0x43afc6)
-        const eax = ebx.getOwner();              // 0x43afc6..0x43afca: mov ecx, ebx; mov edx, [ebx]; call [edx+0x78]
-        // 0x43afcd: cmp eax, [ebp+0x10]; jne 0x43afee — owner pointer compare (§4: pointer equality is ===;
-        // s2 is the owner object passed to sub_43b000 by sub_42a150 @0x42a276 / sub_420c90 @0x420cd1, or 0)
-        if (eax === s2) {
-            const name = ebx.getDisplayName();         // 0x43afd2..0x43afd6: mov ecx, ebx; mov edx, [ebx]; call [edx+0x1c]
-            // 0x43afd9..0x43afdd: push eax; push [ebp+0xc]; call 0x4691c0 (strcmp); add esp, 8
-            if (sub_4691c0(s1, name) === 0) {           // 0x43afe5: test eax, eax; jne 0x43afee
-                edi = 1;                                // 0x43afe9: mov edi, 1
-            }
-        }
-        // 0x43afee..0x43aff6: push 0; push 5; mov ecx, esi; mov edx, [esi]; call [edx]
-        ebx = esi.seek(5, 0);               // 0x43aff8: mov ebx, eax
-    }
-    return edi;                                         // 0x43afbf: mov eax, edi
-}
-
-
-// Port of sub_43c2e3 — PseudoC-result/sub_43c2e3.c; ghidra fcn.0043c2e3.c; disasm 0x43c2e3
-// thiscall (ecx = CWorld, set by the only caller 0x46724a in sub_4670a5), 1 stack slot (ret 4 @0x43c2fb):
-// s0 = int16 value → CWorld field_0x4ca (WorldScheduler.md: nonzero → random start in sub_43bdb7).
-// Returns ax only (the word argument); the upper 16 bits of eax are the caller's stale eax.
-export function sub_43c2e3(arg1, arg2) {
-    const ax = lo16s(arg2);                             // 0x43c2ea: mov ax, word [ebp+0x8]
-    arg1.field_0x4ca = ax;                              // 0x43c2ee..0x43c2f1: mov ecx, [ebp-0x4]; mov word [ecx+0x4ca], ax (i16)
-    return ax;                                          // ax-only result
-}

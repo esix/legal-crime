@@ -35,7 +35,6 @@ export function sub_4427a0(ecx) {
   return sub_442750(eax);                           // 0x4427ae..0x4427b0: mov ecx, eax; call sub_442750
 }
 
-
 // Port of sub_4427c0 — PseudoC-result/sub_4427c0.c; ghidra fcn.004427c0.c; disasm 0x4427c0
 // thiscall on Pool8C: ++(int16)+0x78 and return it in ax.
 export function sub_4427c0(ecx) {
@@ -46,14 +45,12 @@ export function sub_4427c0(ecx) {
   return eax.field_0x78;
 }
 
-
 // Port of sub_4427d6 — PseudoC-result/sub_4427d6.c; ghidra fcn.004427d6.c; disasm 0x4427d6
 // thiscall on Pool8C: returns the dword at +0x7c.
 export function sub_4427d6(ecx) {
   const eax = ecx;                                  // 0x4427da..0x4427dd: mov [ebp-4], ecx; mov eax, [ebp-4]
   return eax.field_0x7c | 0;                        // 0x4427e0: mov eax, dword [eax+0x7c]
 }
-
 
 // Port of sub_442800 — PseudoC-result/sub_442800.c; ghidra fcn.00442800.c; disasm 0x442800
 // thiscall on Pool8C: (int16)+0x74 = number of Pool80 list entries (from head +0x68, linked by +0x70) whose
@@ -75,7 +72,6 @@ export function sub_442800(ecx) {
   return; // eax not set: original returns caller's stale eax (or sub_442890's 0 when the loop ran)
 }
 
-
 // Port of sub_442840 — PseudoC-result/sub_442840.c; ghidra (absent); disasm 0x442840
 // Static initializer: construct the 1000 Pool8C elements of G.data_4a1978 with sub_442432.
 export function sub_442840() {
@@ -84,7 +80,6 @@ export function sub_442840() {
   return sub_46b8e8(G.data_4a1978, 0x8c, 0x3e8, 0x442432, 0);
 }
 
-
 // Port of sub_442870 — PseudoC-result/sub_442870.c; ghidra fcn.00442870.c; disasm 0x442870
 // thiscall on Pool80: returns the dword at +0x6c (previous entry).
 export function sub_442870(ecx) {
@@ -92,14 +87,12 @@ export function sub_442870(ecx) {
   return eax.field_0x6c;                            // 0x44287a: mov eax, dword [eax+0x6c]
 }
 
-
 // Port of sub_442890 — PseudoC-result/sub_442890.c; ghidra fcn.00442890.c; disasm 0x442890
 // thiscall on Pool80: returns the dword at +0x70 (next entry).
 export function sub_442890(ecx) {
   const eax = ecx;                                  // 0x442894..0x442897: mov [ebp-4], ecx; mov eax, [ebp-4]
   return eax.field_0x70;                            // 0x44289a: mov eax, dword [eax+0x70]
 }
-
 
 // Port of sub_4428b0 — PseudoC-result/sub_4428b0.c; ghidra fcn.004428b0.c; disasm 0x4428b0
 // thiscall on Pool80, ret 4: +0x70 = s0. eax = s0 on return.
@@ -109,7 +102,6 @@ export function sub_4428b0(ecx, s0) {
   return eax;
 }
 
-
 // Port of sub_4428d0 — PseudoC-result/sub_4428d0.c; ghidra fcn.004428d0.c; disasm 0x4428d0
 // thiscall on Pool80, ret 4: +0x6c = s0. eax = s0 on return.
 export function sub_4428d0(ecx, s0) {
@@ -117,7 +109,6 @@ export function sub_4428d0(ecx, s0) {
   ecx.field_0x6c = eax;                             // 0x4428da..0x4428dd: mov ecx, [ebp-4]; mov [ecx+0x6c], eax
   return eax;
 }
-
 
 // Port of sub_4428f0 — PseudoC-result/sub_4428f0.c; ghidra fcn.004428f0.c; disasm 0x4428f0
 // Returns the first element of G.data_4c3c58 (Pool80[1000], stride 0x80) whose state sub_442a90 (+0x74) is 0,
@@ -136,7 +127,6 @@ export function sub_4428f0() {
   return 0;                                         // 0x442929: jmp 0x4428f9; 0x4428f9: xor eax, eax
 }
 
-
 // Port of sub_442945 — PseudoC-result/sub_442945.c; ghidra fcn.00442945.c; disasm 0x442945
 // thiscall on Pool80: state +0x74 = 0. eax = this on return.
 export function sub_442945(ecx) {
@@ -144,7 +134,6 @@ export function sub_442945(ecx) {
   eax.field_0x74 = 0x0;                             // 0x44294f: mov dword [eax+0x74], 0
   return eax;
 }
-
 
 // Port of sub_442960 — PseudoC-result/sub_442960.c; ghidra fcn.00442960.c; disasm 0x442960
 // thiscall on Pool80, ret 4: s0 = Pascal-style message buffer (byte view). Dispatches on the message code parsed
@@ -176,7 +165,6 @@ export function sub_442960(ecx, s0) {
   return 0;                                         // 0x4429d3: xor eax, eax
 }
 
-
 // Port of sub_4429e0 — PseudoC-result/sub_4429e0.c; ghidra fcn.004429e0.c; disasm 0x4429e0
 // thiscall on Pool80, ret 4: if state +0x74 is 0, attach to Pool8C s0 and set state 1.
 export function sub_4429e0(ecx, s0) {
@@ -190,7 +178,6 @@ export function sub_4429e0(ecx, s0) {
   return; // eax not set: original returns caller's stale eax (s0 when the branch ran)
 }
 
-
 // Port of sub_442a07 — PseudoC-result/sub_442a07.c; ghidra fcn.00442a07.c; disasm 0x442a07
 // thiscall on Pool80: returns the dword at +0x64 (owning Pool8C).
 export function sub_442a07(ecx) {
@@ -198,14 +185,12 @@ export function sub_442a07(ecx) {
   return eax.field_0x64;                            // 0x442a11: mov eax, dword [eax+0x64]
 }
 
-
 // Port of sub_442a18 — PseudoC-result/sub_442a18.c; ghidra fcn.00442a18.c; disasm 0x442a18
 // thiscall on Pool80: returns the dword at +0x68.
 export function sub_442a18(ecx) {
   const eax = ecx;                                  // 0x442a1c..0x442a1f: mov [ebp-4], ecx; mov eax, [ebp-4]
   return eax.field_0x68 | 0;                        // 0x442a22: mov eax, dword [eax+0x68]
 }
-
 
 // Port of sub_442a30 — PseudoC-result/sub_442a30.c; ghidra fcn.00442a30.c; disasm 0x442a30
 // thiscall on Pool80, ret 4: +0x68 = s0; if state is 1 and the owner's +0x7c equals it, set state 2, format a
@@ -234,7 +219,6 @@ export function sub_442a30(ecx, s0) {
   return eax;
 }
 
-
 // Port of sub_442aa1 — PseudoC-result/sub_442aa1.c; ghidra fcn.00442aa1.c; disasm 0x442aa1
 // thiscall on Pool80: returns the byte at +0x78 in al.
 export function sub_442aa1(ecx) {
@@ -244,7 +228,6 @@ export function sub_442aa1(ecx) {
   return eax.field_0x78 & 0xff;
 }
 
-
 // Port of sub_442ab2 — PseudoC-result/sub_442ab2.c; ghidra fcn.00442ab2.c; disasm 0x442ab2
 // thiscall on Pool80, ret 4: state +0x74 = s0. eax = s0 on return.
 export function sub_442ab2(ecx, s0) {
@@ -252,7 +235,6 @@ export function sub_442ab2(ecx, s0) {
   ecx.field_0x74 = eax | 0;                         // 0x442abc..0x442abf: mov ecx, [ebp-4]; mov [ecx+0x74], eax
   return eax;
 }
-
 
 // Port of sub_442ac8 — PseudoC-result/sub_442ac8.c; ghidra fcn.00442ac8.c; disasm 0x442ac8
 // thiscall on Pool80: returns the word at +0x7a in ax.
@@ -263,7 +245,6 @@ export function sub_442ac8(ecx) {
   return eax.field_0x7a;
 }
 
-
 // Port of sub_442ae0 — PseudoC-result/sub_442ae0.c; ghidra fcn.00442ae0.c; disasm 0x442ae0
 // thiscall on Pool80, ret 4: (int16)+0x7a = low word of s0. Returns ax-only (the stored word).
 export function sub_442ae0(ecx, s0) {
@@ -272,14 +253,12 @@ export function sub_442ae0(ecx, s0) {
   return ax;
 }
 
-
 // Port of sub_442af8 — PseudoC-result/sub_442af8.c; ghidra (absent); disasm 0x442af8
 // thiscall on Pool80 (ecx param per Q10, _abi.json q10_ecx_added): returns the dword at +0x7c.
 export function sub_442af8(ecx) {
   const eax = ecx;                                  // 0x442afc..0x442aff: mov [ebp-4], ecx; mov eax, [ebp-4]
   return eax.field_0x7c | 0;                        // 0x442b02: mov eax, dword [eax+0x7c]
 }
-
 
 // Port of sub_442b10 — PseudoC-result/sub_442b10.c; ghidra fcn.00442b10.c; disasm 0x442b10
 // thiscall on Pool80, ret 4: +0x7c = s0. eax = s0 on return.
@@ -289,7 +268,6 @@ export function sub_442b10(ecx, s0) {
   return eax;
 }
 
-
 // Port of sub_442b26 — PseudoC-result/sub_442b26.c; ghidra (absent); disasm 0x442b26
 // Static initializer: construct the 1000 Pool80 elements of G.data_4c3c58 with sub_442930.
 export function sub_442b26() {
@@ -297,7 +275,6 @@ export function sub_442b26() {
   // push 0x4c3c58 (array); call sub_46b8e8 (__vec_ctor); 0x442b44: add esp, 0x14
   return sub_46b8e8(G.data_4c3c58, 0x80, 0x3e8, 0x442930, 0);
 }
-
 
 // Port of sub_442b50 — PseudoC-result/sub_442b50.c; ghidra fcn.00442b50.c; disasm 0x442b50
 // thiscall on Pool8C: returns the byte at +0x76 in al.
@@ -307,7 +284,6 @@ export function sub_442b50(ecx) {
   // (0x4429b4, sub_442960) compares al only.
   return eax.field_0x76 & 0xff;
 }
-
 
 // Port of sub_442c32 — PseudoC-result/sub_442c32.c; ghidra fcn.00442c32.c; disasm 0x442c32
 // thiscall on CPacket, ret 4: returns 1 if the packet text (field_0x8 from [1]) contains two spaces and the

@@ -21,7 +21,7 @@ import { zeroInit } from "../runtime/layouts.js";
 import { hi16u, lo16s, lo16u, localRef, ugt, ule, ult, wr32 } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_10, Ordinal_WSOCK32_9 } from "../runtime/win32.js";
 import { sub_414d80, sub_41f2b0, sub_41f2c7, sub_41f3c2, sub_41f3e0, sub_41f670 } from "./CList.js";
-import { CRefItem, setClass, sub_4176c0, sub_417710, sub_442e25, sub_443fd0, sub_459c60, sub_45a000, sub_45a0f8, sub_45a8b5, sub_45a8e4, sub_45a956, sub_45b6e0 } from "./classes.ts";
+import { CRefItem, setClass, sub_4176c0, sub_442e25, sub_443fd0, sub_459c60, sub_45a000, sub_45a0f8, sub_45a8b5, sub_45a8e4, sub_45a956, sub_45b6e0 } from "./classes.ts";
 import { sub_46956c, sub_46a378, sub_46af0c, sub_46b37c } from "./crt.js";
 import { sub_408b87 } from "./free_407e51.js";
 import { sub_443752, sub_443814 } from "./free_4431c0.js";
@@ -651,7 +651,7 @@ export class CNetPlayerSlot extends CRefItem {
         sub_41f2c7(this.field_0x28);                     // 0x45b460..0x45b463: lea ecx, [ebx+0x28]; call sub_41f2c7
         sub_41f2c7(this.field_0x18);                     // 0x45b468..0x45b46b: lea ecx, [ebx+0x18]; call sub_41f2c7
         sub_41f2c7(this.field_0x8);                      // 0x45b470..0x45b473: lea ecx, [ebx+0x8]; call sub_41f2c7
-        sub_417710(this);                                // 0x45b478..0x45b47a: mov ecx, ebx; call sub_417710 (CRefItem dtor)
+        this.destructRefItem();                                // 0x45b478..0x45b47a: mov ecx, ebx; call sub_417710 (CRefItem dtor)
         if ((flags & 0x1) !== 0) {                         // 0x45b47f..0x45b483: test byte [ebp+0x8], 0x1; je 0x45b48e
           sub_46af0c(this);                              // 0x45b485..0x45b486: push ebx; call sub_46af0c (operator delete)
           // 0x45b48b: add esp, 0x4

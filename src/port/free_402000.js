@@ -32,7 +32,6 @@ import { sub_408a60 } from "./free_402d20.js";
 // Not listed in _open_questions.md §X6; kept as a throwing stub because there is no code to port (spec gap reported).
 export const sub_402000 = unported('sub_402000'); // not code: section padding, not an entry point
 
-
 // Port of sub_402047 — PseudoC-result/sub_402047.c; ghidra fcn.00402047.c; disasm 0x402047
 // Empty body (push ebp / mov ebp,esp / pop ebp / ret). Caller 0x414c7c sets ecx, but ecx is never read → no params.
 export function sub_402047() {
@@ -40,19 +39,16 @@ export function sub_402047() {
     return; // eax not set: original returns caller's stale eax
 }
 
-
 // Port of sub_402ca0 — PseudoC-result/sub_402ca0.c; ghidra fcn.00402ca0.c; disasm 0x402ca0
 // Returns eax of sub_402cd0 (no params).
 export function sub_402ca0() {
     return sub_402cd0(); // 0x402ca3: call 0x402cd0; eax passed through
 }
 
-
 // Port of sub_402cd0 — PseudoC-result/sub_402cd0.c; ghidra fcn.00402cd0.c; disasm 0x402cd0
 export function sub_402cd0() {
     return 0x2760; // 0x402cd3: mov eax, 0x2760
 }
-
 
 // Port of sub_402ce0 — PseudoC-result/sub_402ce0.c; ghidra fcn.00402ce0.c; disasm 0x402ce0
 // __thiscall, ret 4: arg1 = ecx (CPtr, field_0x0 u32 game time), s0 = out CPtr ([ebp+8], becomes ecx of sub_402cb0).
@@ -66,7 +62,6 @@ export function sub_402ce0(arg1, s0) {
     return sub_402cb0(s0, prod);             // 0x402d04..0x402d08: push eax; mov ecx,[ebp+8]; call 0x402cb0 (returns its eax)
 }
 
-
 // Port of sub_402d30 — PseudoC-result/sub_402d30.c; ghidra fcn.00402d30.c; disasm 0x402d30
 // __thiscall, ret 4: as sub_402ce0 but out = (this / P + 1) * P.
 export function sub_402d30(arg1, s0) {
@@ -78,7 +73,6 @@ export function sub_402d30(arg1, s0) {
     const prod = Math.imul(t0, q) >>> 0;     // 0x402d52..0x402d53: pop eax; mul ecx (low 32 bits)
     return sub_402cb0(s0, prod);             // 0x402d55..0x402d59: push eax; mov ecx,[ebp+8]; call 0x402cb0
 }
-
 
 // Port of sub_403165 — PseudoC-result/sub_403165.c; ghidra fcn.00403165.c; disasm 0x403165
 // cdecl (plain ret), 4 stack slots, each a packed dword of two int16 words (lo = [ebp+8+4k], hi = [ebp+0xa+4k]).
@@ -135,13 +129,11 @@ export function sub_403165(s0, s1, s2, s3) {
     return esi;                              // 0x403284: mov eax, esi
 }
 
-
 // Port of sub_404920 — PseudoC-result/sub_404920.c; ghidra fcn.00404920.c (absent); disasm 0x404920
 // No params; returns al only (`mov al, 0x12`). No reference to 0x404920 exists in the binary.
 export function sub_404920() {
     return 0x12; // 0x404923: mov al, 0x12 (al-only; upper eax bits are the caller's stale eax)
 }
-
 
 // Port of sub_404fd8 — PseudoC-result/sub_404fd8.c; ghidra fcn.00404fd8.c; disasm 0x404fd8
 // cdecl, 1 slot: s0 = char* (callers 0x40504d/0x40509e/0x4050ed pass CGameInput_Packet+0xc+cursor).
@@ -170,13 +162,11 @@ export function sub_404fd8(s0) {
     return ebx;                              // 0x40500c: mov eax, ebx
 }
 
-
 // Port of sub_4051a0 — PseudoC-result/sub_4051a0.c; ghidra fcn.004051a0.c (absent); disasm 0x4051a0
 // No params; returns 0. No reference to 0x4051a0 exists in the binary.
 export function sub_4051a0() {
     return 0; // 0x4051a3: xor eax, eax
 }
-
 
 // Port of sub_4052b5 — PseudoC-result/sub_4052b5.c; ghidra fcn.004052b5.c (absent); disasm 0x4052b5
 // __thiscall, ret 4: arg1 = ecx (object with FILE* at +0x4), s0 = value whose low byte is written.
@@ -188,7 +178,6 @@ export function sub_4052b5(arg1, s0) {
     return sub_46950c(arg1.field_0x4, 0x476538, sbyteN(s0, 0)); // eax = fprintf result (add esp,0xc; ret 4)
 }
 
-
 // Port of sub_4052e0 — PseudoC-result/sub_4052e0.c; ghidra fcn.004052e0.c (absent); disasm 0x4052e0
 // __thiscall, ret 4: arg1 = ecx (FILE* at +0x4), s0 = value whose low word is written.
 // UNVERIFIED: owning class unknown (no references to 0x4052e0); see sub_4052b5.
@@ -198,7 +187,6 @@ export function sub_4052e0(arg1, s0) {
     return sub_46950c(arg1.field_0x4, 0x476538, lo16s(s0));
 }
 
-
 // Port of sub_405305 — PseudoC-result/sub_405305.c; ghidra fcn.00405305.c (absent); disasm 0x405305
 // __thiscall, ret 4: arg1 = ecx (FILE* at +0x4), s0 = int32 value.
 // UNVERIFIED: owning class unknown (no references to 0x405305); see sub_4052b5.
@@ -206,7 +194,6 @@ export function sub_405305(arg1, s0) {
     // 0x40530c..0x40531a: push dword [ebp+8]; push 0x47653c ("%ld "); push dword [this+0x4]; call sub_46950c (fprintf)
     return sub_46950c(arg1.field_0x4, 0x47653c, s0);
 }
-
 
 // Port of sub_405328 — PseudoC-result/sub_405328.c; ghidra fcn.00405328.c (absent); disasm 0x405328
 // __thiscall, plain ret: arg1 = ecx. Writes "\n", flushes and closes the FILE* at +0x4.
@@ -218,7 +205,6 @@ export function sub_405328(arg1) {
     return sub_46ae64(arg1.field_0x4);       // 0x40534b..0x405350: push dword [[ebp-4]]; call sub_46ae64 (fclose); eax kept
 }
 
-
 // Port of sub_405360 — PseudoC-result/sub_405360.c; ghidra fcn.00405360.c (absent); disasm 0x405360
 // __thiscall, ret 4: arg1 = ecx, s0 = source char*. strncpy(this+0x8, s0, 0x20).
 // UNVERIFIED: owning class unknown (no references to 0x405360); +0x8 taken as an embedded char array (Int8Array).
@@ -226,7 +212,6 @@ export function sub_405360(arg1, s0) {
     // 0x405367..0x405373: push 0x20; push [ebp+8]; push this+0x8; call sub_469170 (strncpy)
     return sub_469170(arg1.field_0x8, s0, 0x20); // eax = strncpy result (dst)
 }
-
 
 // Port of sub_405381 — PseudoC-result/sub_405381.c; ghidra fcn.00405381.c (absent); disasm 0x405381
 // __thiscall, plain ret: arg1 = ecx. Opens this+0x8 with _fsopen(name, "at", 0x10) into +0x4, retrying with
@@ -249,14 +234,12 @@ export function sub_405381(arg1) {
     return eax;                              // 0x4053cd..0x4053d3: eax = last _fsopen result
 }
 
-
 // Port of sub_405766 — PseudoC-result/sub_405766.c; ghidra fcn.00405766.c; disasm 0x405766
 // Empty body. Caller 0x419883 sets ecx = CApp+0xd450, but ecx is never read → no params.
 export function sub_405766() {
     // 0x40576a: ret
     return; // eax not set: original returns caller's stale eax
 }
-
 
 // Port of sub_407830 — PseudoC-result/sub_407830.c; ghidra fcn.00407830.c; disasm 0x407830
 // cdecl: s0 = IDirectDraw*, s1 = bitmap name. Loads a picture (loadPictureBitmap), creates an offscreen surface of its
@@ -294,7 +277,6 @@ export function sub_407830(s0, s1, s2, s3) {
     return pdds.get();                       // 0x4078ca: mov eax, [ebp-4]
 }
 
-
 // Port of sub_4078d2 — PseudoC-result/sub_4078d2.c; ghidra fcn.004078d2.c (absent); disasm 0x4078d2
 // cdecl: s0 = IDirectDrawSurface*, s1 = bitmap name. Reloads the bitmap into s0. No reference to 0x4078d2 exists.
 export function sub_4078d2(s0, s1) {
@@ -311,7 +293,6 @@ export function sub_4078d2(s0, s1) {
     DeleteObject(ebx);                       // 0x407923..0x407924: push ebx; call [0x401f5c] DeleteObject
     return var_4;                            // 0x40792a: mov eax, [ebp-4]
 }
-
 
 // Port of sub_407932 — PseudoC-result/sub_407932.c; ghidra fcn.00407932.c; disasm 0x407932
 // cdecl, 6 slots: s0 = IDirectDrawSurface*, s1 = HBITMAP, s2 = x, s3 = y, s4 = dx, s5 = dy.
@@ -366,7 +347,6 @@ export function sub_407932(s0, s1, s2, s3, s4, s5) {
     DeleteDC(hdcImage);                      // 0x407a1f..0x407a25: push [ebp-0x90]; call [0x401f44]
     return var_4;                            // 0x407a2b: mov eax, [ebp-4]
 }
-
 
 // Port of sub_407a35 — PseudoC-result/sub_407a35.c; ghidra fcn.00407a35.c (absent); disasm 0x407a35
 // cdecl: s0 = IDirectDraw*, s1 = bitmap name (resource or file). Builds a 332 default palette, overrides it with the
@@ -479,7 +459,6 @@ export function sub_407a35(s0, s1) {
     return ddpal.get();                      // 0x407b23: mov eax, [ebp-0x440]
 }
 
-
 // Port of sub_407c20 — PseudoC-result/sub_407c20.c; ghidra fcn.00407c20.c; disasm 0x407c20
 // cdecl: s0 = IDirectDrawSurface*, s1 = COLORREF (CLR_INVALID = -1 skips the GDI pixel write).
 // Returns the surface's physical value of colour s1 read from pixel (0,0) (DDColorMatch), or -1 if Lock fails.
@@ -524,7 +503,6 @@ export function sub_407c20(s0, s1) {
     return edi;                              // 0x407cde: mov eax, edi
 }
 
-
 // Port of sub_407ce7 — PseudoC-result/sub_407ce7.c; ghidra fcn.00407ce7.c; disasm 0x407ce7
 // cdecl: s0 = IDirectDrawSurface*, s1 = COLORREF. Sets the source colour key to sub_407c20(s0, s1) (DDSetColorKey).
 export function sub_407ce7(s0, s1) {
@@ -537,7 +515,6 @@ export function sub_407ce7(s0, s1) {
     // 0x407d03..0x407d0c: push &ddck; push 8 (DDCKEY_SRCBLT); push ebx; call [[ebx]+0x74] (SetColorKey)
     return ebx.setColorKey(8, ddck);   // eax of the virtual call is returned
 }
-
 
 // Port of sub_407d14 — PseudoC-result/sub_407d14.c; ghidra fcn.00407d14.c; disasm 0x407d14
 // cdecl: s0 = IDirectDrawSurface*, s1 = x, s2 = y. Returns GetPixel(hdc, x, y) of the surface's DC.
@@ -553,7 +530,6 @@ export function sub_407d14(s0, s1, s2) {
     }
     return esi;                              // 0x407d45: mov eax, esi
 }
-
 
 // Port of sub_407df3 — PseudoC-result/sub_407df3.c; ghidra fcn.00407df3.c (absent); disasm 0x407df3
 // __thiscall, ret 4: arg1 = ecx (CDib), s0 = source CDib. Frees this blob and replaces it with a copy of the

@@ -38,7 +38,6 @@ export function sub_468de0(s0) {
     return esi;                                         // 0x468e1b: mov eax,esi
 }
 
-
 // Port of sub_468e50 — PseudoC-result/sub_468e50.c; ghidra fcn.00468e50.c; disasm 0x468e50
 // cdecl, no params. For i in [0, *(int16*)0x49f2dc): checksum of file ro_u32(0x49f2bc + 4*i) (sub_468de0) must
 // equal ro_u32(0x49f2cc + 4*i); returns 0 on the first mismatch, else 1.

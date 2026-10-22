@@ -8,7 +8,7 @@ import { zeroInit } from "../runtime/layouts.js";
 import { localRef } from "../runtime/mem.js";
 import { sub_419160 } from "./CApp_part1.js";
 import { sub_4420a5 } from "./CCListCommunication_part3.js";
-import { CRefItem, setClass, sub_4176c0, sub_417710, sub_4191e0, sub_43e618, sub_43f5a5, sub_43f770, sub_4421d0, sub_4421f0 } from "./classes.ts";
+import { CRefItem, setClass, sub_4176c0, sub_4191e0, sub_43e618, sub_43f5a5, sub_43f770, sub_4421d0, sub_4421f0 } from "./classes.ts";
 import { sub_46a378, sub_46af0c } from "./crt.js";
 import { sub_408b87 } from "./free_407e51.js";
 import { sub_41f0b0 } from "./free_41bf1c.js";
@@ -36,7 +36,7 @@ export function sub_45f2f0(ecx: any) {
     if (eax !== 0) {                                    // 0x45f2ff..0x45f301: test eax, eax; je 0x45f30b
         eax.vt0(0x1);                      // 0x45f303..0x45f309: push 0x1; mov ecx, eax; mov eax, [eax]; call [eax] (deleting dtor)
     }
-    return sub_417710(ebx);                             // 0x45f30b..0x45f30d: mov ecx, ebx; call sub_417710; 0x45f314: ret
+    return ebx.destructRefItem();                             // 0x45f30b..0x45f30d: mov ecx, ebx; call sub_417710; 0x45f314: ret
 }
 
 // Port of sub_45f315 — PseudoC-result/sub_45f315.c; ghidra fcn.0045f315.c; disasm 0x45f315

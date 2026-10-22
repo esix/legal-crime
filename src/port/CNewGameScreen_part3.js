@@ -31,7 +31,7 @@ import { sub_419180 } from "./CCListCommunication_part1.js";
 import { sub_447a41, sub_447bf4, sub_447c10, sub_4481a5 } from "./CInfoWindow.js";
 import { sub_4249e7, sub_424a68, sub_424aa0, sub_424ab6 } from "./CNewGameScreen_part1.js";
 import { sub_467000 } from "./CStringTable.js";
-import { sub_406c00, sub_414e00, sub_419060, sub_41f040, sub_426a70, sub_43e618, sub_43ee63, sub_43f020, sub_43fe85, sub_442b70, sub_442ce0, sub_442f34, sub_443068, sub_443fd0 } from "./classes.ts";
+import { sub_41f040, sub_426a70, sub_43e618, sub_43ee63, sub_43f020, sub_43fe85, sub_442b70, sub_442ce0, sub_442f34, sub_443068, sub_443fd0 } from "./classes.ts";
 import { sub_469210, sub_469274, sub_46a378, sub_46af0c } from "./crt.js";
 import { sub_408b87 } from "./free_407e51.js";
 import { sub_4191a0 } from "./free_4167a0.js";
@@ -52,15 +52,15 @@ export function sub_4260b8(arg1, s0, s1) {
   const var_4 = di;                                   // 0x4260d7 / 0x4260e8: movzx edx, di; mov [ebp-0x4], edx
   const var_8 = bx;                                   // 0x4260db / 0x4260e5: movzx eax, bx; mov [ebp-0x8], eax
   // 0x4260d6..0x4260eb: push ecx(1); push edx; push eax; lea ecx, [esi+0xb0]; call sub_406c00
-  sub_406c00(esi.field_0xb0, var_8, var_4, ecx);
+  esi.field_0xb0.dragThumb(var_8, var_4, ecx);
   // 0x4260f0..0x4260fd: push 1; push [ebp-0x4]; push [ebp-0x8]; lea ecx, [esi+0x10]; call sub_406c00
-  sub_406c00(esi.field_0x10, var_8, var_4, 1);
+  esi.field_0x10.dragThumb(var_8, var_4, 1);
   // 0x426102..0x426112: push 1; push [ebp-0x4]; push [ebp-0x8]; lea ecx, [esi+0x1f0]; call sub_406c00
-  sub_406c00(esi.field_0x1f0, var_8, var_4, 1);
+  esi.field_0x1f0.dragThumb(var_8, var_4, 1);
   // 0x426117..0x426127: push 1; push [ebp-0x4]; push [ebp-0x8]; lea ecx, [esi+0x150]; call sub_406c00
-  sub_406c00(esi.field_0x150, var_8, var_4, 1);
+  esi.field_0x150.dragThumb(var_8, var_4, 1);
   // 0x42612c..0x42613c: push 1; push [ebp-0x4]; push [ebp-0x8]; lea ecx, [esi+0x2d8]; call sub_406c00
-  return sub_406c00(esi.field_0x2d8, var_8, var_4, 1); // 0x426141..0x426147: eax = last sub_406c00 result; ret 0x8
+  return esi.field_0x2d8.dragThumb(var_8, var_4, 1); // 0x426141..0x426147: eax = last sub_406c00 result; ret 0x8
 }
 
 // Port of sub_426150 — PseudoC-result/sub_426150.c; ghidra fcn.00426150.c; disasm 0x426150
@@ -113,15 +113,15 @@ export function sub_426150(arg1, s0, s1) {
   const var_4 = bx;                                   // 0x4261b7 / 0x4261c8: movzx edx, bx; mov [ebp-0x4], edx
   const var_8 = si;                                   // 0x4261bb / 0x4261c5: movzx eax, si; mov [ebp-0x8], eax
   // 0x4261b5..0x4261cb: push 0; push edx; push eax; add ecx, 0xb0; call sub_406c00
-  sub_406c00(var_1c.field_0xb0, var_8, var_4, 0);
+  var_1c.field_0xb0.dragThumb(var_8, var_4, 0);
   // 0x4261d0..0x4261e0: push 0; push [ebp-0x4]; push [ebp-0x8]; ecx = this + 0x10; call sub_406c00
-  sub_406c00(var_1c.field_0x10, var_8, var_4, 0);
+  var_1c.field_0x10.dragThumb(var_8, var_4, 0);
   // 0x4261e5..0x4261f8: push 0; push [ebp-0x4]; push [ebp-0x8]; ecx = this + 0x1f0; call sub_406c00
-  sub_406c00(var_1c.field_0x1f0, var_8, var_4, 0);
+  var_1c.field_0x1f0.dragThumb(var_8, var_4, 0);
   // 0x4261fd..0x426210: push 0; push [ebp-0x4]; push [ebp-0x8]; ecx = this + 0x150; call sub_406c00
-  sub_406c00(var_1c.field_0x150, var_8, var_4, 0);
+  var_1c.field_0x150.dragThumb(var_8, var_4, 0);
   // 0x426215..0x426228: push 0; push [ebp-0x4]; push [ebp-0x8]; ecx = this + 0x2d8; call sub_406c00
-  return sub_406c00(var_1c.field_0x2d8, var_8, var_4, 0); // 0x42622d..0x426233: eax = last sub_406c00 result; ret 0x8
+  return var_1c.field_0x2d8.dragThumb(var_8, var_4, 0); // 0x42622d..0x426233: eax = last sub_406c00 result; ret 0x8
 }
 
 // Port of sub_426280 — PseudoC-result/sub_426280.c; ghidra fcn.00426280.c; disasm 0x426280
@@ -223,11 +223,11 @@ export function sub_426325(arg1) {
 
   // 0x426495..0x42649b: lea ecx, [ebx+0x4c0]; mov [ebp-0x4], ecx
   const var_4 = ebx.field_0x4c0;
-  eax = sub_414e00(var_4);                            // 0x42649e: call sub_414e00
+  eax = var_4.getText();                            // 0x42649e: call sub_414e00
   eax = sub_469274(eax);                              // 0x4264a3..0x4264a9: push eax; call sub_469274 (strlen); add esp, 0x4
   if (eax !== ebx.field_0x508) {                      // 0x4264ac..0x4264b2: cmp eax, [ebx+0x508]; je 0x4264d5
     ebx.field_0x4ac = 1;                              // 0x4264b4: mov dword [ebx+0x4ac], 0x1
-    eax = sub_414e00(var_4);                          // 0x4264be..0x4264c1: ecx = [ebp-0x4]; call sub_414e00
+    eax = var_4.getText();                          // 0x4264be..0x4264c1: ecx = [ebp-0x4]; call sub_414e00
     eax = sub_469274(eax);                            // 0x4264c6..0x4264c7: push eax; call sub_469274 (strlen)
     ebx.field_0x508 = eax | 0;                        // 0x4264cc: mov [ebx+0x508], eax
     // 0x4264d2: add esp, 0x4
@@ -247,7 +247,7 @@ export function sub_426325(arg1) {
     }
     if (lo16u(G.data_476970) !== 0) {                 // 0x426530..0x426538: cmp word [0x476970], 0x0; je 0x426593
       // Stack-sharing (_abi.md §8 sub_426325 @0x426589): the pushes below accumulate the 10 slots of sub_43ee63.
-      const a9 = sub_414e00(ebx.field_0x4c0);         // 0x42653a..0x426545: lea ecx, [ebx+0x4c0]; call sub_414e00; push eax
+      const a9 = ebx.field_0x4c0.getText();         // 0x42653a..0x426545: lea ecx, [ebx+0x4c0]; call sub_414e00; push eax
       const a8 = sub_4249e7(ebx, 0);                  // 0x426546..0x42654f: push 0x0; mov ecx, ebx; call sub_4249e7; push eax
       // 0x426550: push 0x5 (slot s7 of sub_43ee63; sub_41eeb0 reads no stack slot)
       const a6 = sub_41eeb0(esi);                     // 0x426552..0x426559: mov ecx, esi; call sub_41eeb0; push eax
@@ -263,7 +263,7 @@ export function sub_426325(arg1) {
       // Stack-sharing (_abi.md §8 sub_426325 @0x426605): the pushes below accumulate the 12 slots of sub_43f020.
       const a11 = sub_41efb0(esi);                    // 0x4265a2..0x4265a9: mov ecx, esi; call sub_41efb0; push eax
       const a10 = sub_41efd0(esi);                    // 0x4265aa..0x4265b1: mov ecx, esi; call sub_41efd0; push eax
-      const a9 = sub_414e00(ebx.field_0x4c0);         // 0x4265b2..0x4265bd: lea ecx, [ebx+0x4c0]; call sub_414e00; push eax
+      const a9 = ebx.field_0x4c0.getText();         // 0x4265b2..0x4265bd: lea ecx, [ebx+0x4c0]; call sub_414e00; push eax
       const a8 = sub_4249e7(ebx, 0);                  // 0x4265be..0x4265c7: push 0x0; mov ecx, ebx; call sub_4249e7; push eax
       const a7 = sub_4268d0(esi);                     // 0x4265c8..0x4265cf: mov ecx, esi; call sub_4268d0; push eax
       // 0x4265d0: call sub_41eeb0 without reloading ecx: sub_4268d0 (0x4268d0..0x4268e0) does not modify ecx, so
@@ -279,7 +279,7 @@ export function sub_426325(arg1) {
       // 0x42660a: jmp 0x426664
     } else {
       // Stack-sharing (_abi.md §8 sub_426325 @0x42665f): the pushes below accumulate the 10 slots of sub_43ee63.
-      const a9 = sub_414e00(ebx.field_0x4c0);         // 0x42660c..0x426617: lea ecx, [ebx+0x4c0]; call sub_414e00; push eax
+      const a9 = ebx.field_0x4c0.getText();         // 0x42660c..0x426617: lea ecx, [ebx+0x4c0]; call sub_414e00; push eax
       const a8 = sub_4249e7(ebx, 0);                  // 0x426618..0x426621: push 0x0; mov ecx, ebx; call sub_4249e7; push eax
       const a7 = sub_4268d0(esi);                     // 0x426622..0x426629: mov ecx, esi; call sub_4268d0; push eax
       // 0x42662a: call sub_41eeb0 without reloading ecx: sub_4268d0 does not modify ecx, so ecx is still esi.
@@ -330,7 +330,7 @@ export function sub_426325(arg1) {
     // 0x4266f6..0x426720: the pushes build the 6 slots of sub_442ce0 (stack-sharing, _abi.md §8 sub_426325 @0x426720)
     const b5 = sub_419180(var_10);                    // 0x4266f6..0x4266fe: ecx = [ebp-0x10]; call sub_419180; push eax
     // 0x4266ff: push 0x1 (slot s4)
-    const b3 = sub_414e00(ebx.field_0x290);           // 0x426701..0x42670c: lea ecx, [ebx+0x290]; call sub_414e00; push eax
+    const b3 = ebx.field_0x290.getText();           // 0x426701..0x42670c: lea ecx, [ebx+0x290]; call sub_414e00; push eax
     // 0x42670d: push 0x0 (slot s2)
     const b1 = sub_414e20(var_18);                    // 0x42670f..0x426717: ecx = [ebp-0x18]; call sub_414e20; push eax
     // 0x426718: push dword ptr [ebx+0x47c] — the callee reads only the low word (movsx @0x442d20; X1 narrow read,
@@ -354,23 +354,23 @@ export function sub_426325(arg1) {
     if (lo16u(G.data_476970) !== 0) {                 // 0x426762..0x42676a: cmp word [0x476970], 0x0; je 0x4267ae
       // Stack-sharing (_abi.md §8 sub_426325 @0x4267a7): the pushes below build the 6 slots of sub_442f34.
       const c5 = ebx.field_0x378;                     // 0x42676c: push dword [ebx+0x378]
-      eax = sub_419060(ebx.field_0x2d8);              // 0x426772..0x426778: lea ecx, [ebx+0x2d8]; call sub_419060
+      eax = ebx.field_0x2d8.getValue();              // 0x426772..0x426778: lea ecx, [ebx+0x2d8]; call sub_419060
       const c4 = Math.imul(eax, 0xc350);              // 0x42677d..0x426783: imul ecx, eax, 0xc350; push ecx
-      const c3 = sub_414e00(ebx.field_0x4c0);         // 0x426784..0x42678f: lea ecx, [ebx+0x4c0]; call sub_414e00; push eax
+      const c3 = ebx.field_0x4c0.getText();         // 0x426784..0x42678f: lea ecx, [ebx+0x4c0]; call sub_414e00; push eax
       const c2 = sub_4249e7(ebx, 1);                  // 0x426790..0x426799: push 0x1; mov ecx, ebx; call sub_4249e7; push eax
-      const c1 = sub_419060(ebx.field_0x10);          // 0x42679a..0x4267a2: lea ecx, [ebx+0x10]; call sub_419060; push eax
+      const c1 = ebx.field_0x10.getValue();          // 0x42679a..0x4267a2: lea ecx, [ebx+0x10]; call sub_419060; push eax
       // 0x4267a3: push 0x5 (slot s0)
       sub_442f34(esi, 5, c1, c2, c3, c4, c5);         // 0x4267a5..0x4267a7: mov ecx, esi; call sub_442f34
       // 0x4267ac: jmp 0x4267f8
     } else {
       // Stack-sharing (_abi.md §8 sub_426325 @0x4267f3): the pushes below build the 6 slots of sub_442f34.
       const c5 = ebx.field_0x378;                     // 0x4267ae: push dword [ebx+0x378]
-      eax = sub_419060(ebx.field_0x2d8);              // 0x4267b4..0x4267ba: lea ecx, [ebx+0x2d8]; call sub_419060
+      eax = ebx.field_0x2d8.getValue();              // 0x4267b4..0x4267ba: lea ecx, [ebx+0x2d8]; call sub_419060
       const c4 = Math.imul(eax, 0xc350);              // 0x4267bf..0x4267c5: imul ecx, eax, 0xc350; push ecx
-      const c3 = sub_414e00(ebx.field_0x4c0);         // 0x4267c6..0x4267d1: lea ecx, [ebx+0x4c0]; call sub_414e00; push eax
+      const c3 = ebx.field_0x4c0.getText();         // 0x4267c6..0x4267d1: lea ecx, [ebx+0x4c0]; call sub_414e00; push eax
       const c2 = sub_4249e7(ebx, 1);                  // 0x4267d2..0x4267db: push 0x1; mov ecx, ebx; call sub_4249e7; push eax
-      const c1 = sub_419060(ebx.field_0x10);          // 0x4267dc..0x4267e4: lea ecx, [ebx+0x10]; call sub_419060; push eax
-      const c0 = sub_419060(ebx.field_0xb0);          // 0x4267e5..0x4267f0: lea ecx, [ebx+0xb0]; call sub_419060; push eax
+      const c1 = ebx.field_0x10.getValue();          // 0x4267dc..0x4267e4: lea ecx, [ebx+0x10]; call sub_419060; push eax
+      const c0 = ebx.field_0xb0.getValue();          // 0x4267e5..0x4267f0: lea ecx, [ebx+0xb0]; call sub_419060; push eax
       sub_442f34(esi, c0, c1, c2, c3, c4, c5);        // 0x4267f1..0x4267f3: mov ecx, esi; call sub_442f34
     }
     // 0x4267f8..0x4267fe: push esi; ecx = [ebp-0x1c]; mov edx, [ecx]; call [edx+0x28]

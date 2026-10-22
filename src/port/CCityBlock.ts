@@ -11,42 +11,9 @@ import { ro_i16, ro_i32, ro_u16, ro_u32, ro_u8 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { hi16s, hi16u, i16, lo16s, pack16, setHi16, setLo16 } from "../runtime/mem.js";
 import { sub_402cb0, sub_420a90 } from "./CPtr.js";
-import { CBlockBase, setClass, sub_402753, sub_420910, sub_420940, sub_420b30, sub_420b70, sub_420b90, sub_420bb0, sub_420bd0, sub_420c90, sub_43a990, sub_43b187 } from "./classes.ts";
+import { CBlockBase, setClass, sub_402753, sub_420910, sub_420940, sub_420b30, sub_420b70, sub_420b90, sub_420bb0, sub_420bd0, sub_420c90, sub_43b187 } from "./classes.ts";
 import { sub_46a378 } from "./crt.js";
 // </imports>
-
-// Port of sub_4202a0 — PseudoC-result/sub_4202a0.c; ghidra fcn.004202a0.c; disasm 0x4202a0
-// Non-slot method, __thiscall (ecx = this), 2 stack slots (ret 8): s0 = key compared with pool dword
-// +0x18 (callers pass sub_4208d0 = data_47c838[type]), s1 = key compared with pool dword +0x0 (1/2/3). Draws random pool entries
-// (sub_43b187(0xa1)) until one matches and has pool dword +0x4 == 0; returns its index (sign-extended).
-export function sub_4202a0(arg1: any, arg2: any, arg3: any) {
-    // 0x4202a9: mov [ebp-8], ecx (this; only used for &this->field_0x8 below)
-    let esi: any = 0;                        // 0x4202ac: xor esi, esi
-    let edi: any;                            // edi: written at 0x420303 before the only return path reads it
-    // 0x4202ae: je 0x4202bb — always taken (ZF=1 from the xor), so the 0x4202b0 return is reached
-    // only from the loop exit at 0x420310 (the abi edi read on the fall-through path is dead).
-    // 0x4202bb..0x4202c1: ecx = [ebp-8] + 8; mov [ebp-4], ecx (&this->field_0x8; only used to load the
-    // world into ecx before sub_43b187, which does not read ecx)
-    do {
-        // 0x4202c4..0x4202ce: push 0xa1; mov ecx, [ebp-4]; mov ecx, [ecx] (world; not read by sub_43b187); call sub_43b187
-        const ebx = sub_43b187(0xa1);   // 0x4202d3: mov ebx, eax
-        const ecx = Math.imul((ebx << 16) >> 16, 0x30);   // 0x4202d5..0x4202d8: movsx ecx, bx; imul ecx, ecx, 0x30
-        let edx: any = ro_i32(0x4796d8 + ecx);   // 0x4202db: mov edx, [ecx+0x4796d8]
-        // 0x4202e1..0x4202e9: cmp edx, 3; je 0x4202eb; cmp edx, [ebp+8]; jne 0x42030b
-        if (edx === 3 || edx === (arg2 | 0)) {
-            edx = ro_i32(0x4796c0 + ecx);   // 0x4202eb: mov edx, [ecx+0x4796c0]
-            // 0x4202f1..0x4202f8: test edx, edx; je 0x4202fa; cmp edx, [ebp+0xc]; jne 0x42030b
-            if (edx === 0 || edx === (arg3 | 0)) {
-                // 0x4202fa..0x420301: cmp dword [ecx+0x4796c4], 0; jne 0x42030b
-                if (ro_i32(0x4796c4 + ecx) === 0) {
-                    edi = (ebx << 16) >> 16;    // 0x420303: movsx edi, bx
-                    esi = 1;                    // 0x420306: mov esi, 1
-                }
-            }
-        }
-    } while ((esi & 0xffff) === 0);     // 0x42030b..0x42030e: test si, si; je 0x4202c4
-    return edi;                         // 0x420310 → 0x4202b0: mov eax, edi; ret 8
-}
 
 // Port of sub_420312 — PseudoC-result/sub_420312.c; ghidra fcn.00420312.c; disasm 0x420312
 // Ctor, __thiscall (ecx = this), 3 stack slots (ret 0xc): s0 = world, s1 = packed pos {int16 x (lo),
@@ -147,7 +114,7 @@ export function sub_420312(arg1: any, arg2: any, arg3: any, arg4: any) {
                                 // stays on the stack and becomes s1 of sub_4202a0 — stack-sharing, §7a)
                                 const eax_2 = CCityBlock.prototype.getDistrictClass.call(var_30);
                                 // 0x42058e..0x420592: push eax; mov ecx, [ebp-0x30]; call sub_4202a0 (ret 8 pops eax and 1)
-                                const eax_3 = sub_4202a0(var_30, eax_2, 1);   // s1 = push 1 @0x420584
+                                const eax_3 = var_30.pickRandomBusinessType(eax_2, 1);   // s1 = push 1 @0x420584
                                 // 0x420597..0x4205a5: push eax; push 0; push dword [ebp-0x20]; push dword [this+8]; mov ecx, edi; call sub_420c90
                                 edi = sub_420c90(edi, var_30.field_0x8, var_20, 0, eax_3); // 0x4205aa: mov edi, eax
                             }
@@ -169,7 +136,7 @@ export function sub_420312(arg1: any, arg2: any, arg3: any, arg4: any) {
                                 // 0x420604..0x420609: push 2; mov ecx, [ebp-0x30]; call sub_4208d0 (pushed 2 → s1 of sub_4202a0, §7a)
                                 const eax_2 = CCityBlock.prototype.getDistrictClass.call(var_30);
                                 // 0x42060e..0x420612: push eax; mov ecx, [ebp-0x30]; call sub_4202a0
-                                const eax_3 = sub_4202a0(var_30, eax_2, 2);   // s1 = push 2 @0x420604
+                                const eax_3 = var_30.pickRandomBusinessType(eax_2, 2);   // s1 = push 2 @0x420604
                                 // 0x420617..0x420625: push eax; push 0; push dword [ebp-0x20]; push dword [this+8]; mov ecx, edi; call sub_420c90
                                 edi = sub_420c90(edi, var_30.field_0x8, var_20, 0, eax_3); // 0x42062a: mov edi, eax
                             }
@@ -195,7 +162,7 @@ export function sub_420312(arg1: any, arg2: any, arg3: any, arg4: any) {
                             // 0x42069d..0x4206a2: push 3; mov ecx, [ebp-0x30]; call sub_4208d0 (pushed 3 → s1 of sub_4202a0, §7a)
                             const eax_2 = CCityBlock.prototype.getDistrictClass.call(var_30);
                             // 0x4206a7..0x4206ab: push eax; mov ecx, [ebp-0x30]; call sub_4202a0
-                            const eax_3 = sub_4202a0(var_30, eax_2, 3);   // s1 = push 3 @0x42069d
+                            const eax_3 = var_30.pickRandomBusinessType(eax_2, 3);   // s1 = push 3 @0x42069d
                             // 0x4206b0..0x4206be: push eax; push 0; push dword [ebp-0x20]; push dword [this+8]; mov ecx, edi; call sub_420c90
                             edi = sub_420c90(edi, var_30.field_0x8, var_20, 0, eax_3); // 0x4206c3: mov edi, eax
                         }
@@ -206,7 +173,7 @@ export function sub_420312(arg1: any, arg2: any, arg3: any, arg4: any) {
                             // 0x4206e0..0x4206e5: push 3; mov ecx, [ebp-0x30]; call sub_4208d0 (pushed 3 → s1 of sub_4202a0, §7a)
                             const eax_2 = CCityBlock.prototype.getDistrictClass.call(var_30);
                             // 0x4206ea..0x4206ee: push eax; mov ecx, [ebp-0x30]; call sub_4202a0
-                            const eax_3 = sub_4202a0(var_30, eax_2, 3);   // s1 = push 3 @0x4206e0
+                            const eax_3 = var_30.pickRandomBusinessType(eax_2, 3);   // s1 = push 3 @0x4206e0
                             // 0x4206f3..0x420701: push eax; push 0; push dword [ebp-0x20]; push dword [this+8]; mov ecx, edi; call sub_420c90
                             edi = sub_420c90(edi, var_30.field_0x8, var_20, 0, eax_3); // 0x420706: mov edi, eax
                         }
@@ -235,7 +202,7 @@ export function sub_420312(arg1: any, arg2: any, arg3: any, arg4: any) {
                     }
                     // (any other character: 0x420472 jne 0x420499 — var_1c keeps its previous value)
                     // 0x420499..0x4204a1: push dword [ebp-0x1c]; mov ecx, [ebp-0x10]; mov ecx, [ecx]; call sub_43a990
-                    sub_43a990(var_10.field_0x8, var_1c);
+                    var_10.field_0x8.registerObject(var_1c);
                     // 0x4204a6..0x4204ae: push dword [ebp-0x30]; mov ecx, [ebp-0x1c]; mov edx, [ecx]; call [edx+0x13c]
                     var_1c.setParentBlock(var_30);
                     ebx = i16(ebx + 1);         // 0x4204b4: inc bx
@@ -290,4 +257,38 @@ export class CCityBlock extends CBlockBase {
         // `this` pointer in the original (JS: the int16 value only). Callers using the upper bits must be marked there.
         return this.field_0x64;
     }
+    // Port of sub_4202a0 — PseudoC-result/sub_4202a0.c; ghidra fcn.004202a0.c; disasm 0x4202a0
+    // Non-slot method, __thiscall (ecx = this), 2 stack slots (ret 8): s0 = key compared with pool dword
+    // +0x18 (callers pass sub_4208d0 = data_47c838[type]), s1 = key compared with pool dword +0x0 (1/2/3). Draws random pool entries
+    // (sub_43b187(0xa1)) until one matches and has pool dword +0x4 == 0; returns its index (sign-extended).
+    /** Draws random business-pool entries until one matches the district/size keys and is free. */
+    pickRandomBusinessType(districtKey: any, sizeKey: any): any {
+        // 0x4202a9: mov [ebp-8], ecx (this; only used for &this->field_0x8 below)
+        let esi: any = 0;                        // 0x4202ac: xor esi, esi
+        let edi: any;                            // edi: written at 0x420303 before the only return path reads it
+        // 0x4202ae: je 0x4202bb — always taken (ZF=1 from the xor), so the 0x4202b0 return is reached
+        // only from the loop exit at 0x420310 (the abi edi read on the fall-through path is dead).
+        // 0x4202bb..0x4202c1: ecx = [ebp-8] + 8; mov [ebp-4], ecx (&this->field_0x8; only used to load the
+        // world into ecx before sub_43b187, which does not read ecx)
+        do {
+            // 0x4202c4..0x4202ce: push 0xa1; mov ecx, [ebp-4]; mov ecx, [ecx] (world; not read by sub_43b187); call sub_43b187
+            const ebx = sub_43b187(0xa1);   // 0x4202d3: mov ebx, eax
+            const ecx = Math.imul((ebx << 16) >> 16, 0x30);   // 0x4202d5..0x4202d8: movsx ecx, bx; imul ecx, ecx, 0x30
+            let edx: any = ro_i32(0x4796d8 + ecx);   // 0x4202db: mov edx, [ecx+0x4796d8]
+            // 0x4202e1..0x4202e9: cmp edx, 3; je 0x4202eb; cmp edx, [ebp+8]; jne 0x42030b
+            if (edx === 3 || edx === (districtKey | 0)) {
+                edx = ro_i32(0x4796c0 + ecx);   // 0x4202eb: mov edx, [ecx+0x4796c0]
+                // 0x4202f1..0x4202f8: test edx, edx; je 0x4202fa; cmp edx, [ebp+0xc]; jne 0x42030b
+                if (edx === 0 || edx === (sizeKey | 0)) {
+                    // 0x4202fa..0x420301: cmp dword [ecx+0x4796c4], 0; jne 0x42030b
+                    if (ro_i32(0x4796c4 + ecx) === 0) {
+                        edi = (ebx << 16) >> 16;    // 0x420303: movsx edi, bx
+                        esi = 1;                    // 0x420306: mov esi, 1
+                    }
+                }
+            }
+        } while ((esi & 0xffff) === 0);     // 0x42030b..0x42030e: test si, si; je 0x4202c4
+        return edi;                         // 0x420310 → 0x4202b0: mov eax, edi; ret 8
+    }
+
 }

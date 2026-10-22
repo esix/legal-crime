@@ -41,7 +41,7 @@ import { sub_434260 } from "./CStartNetScreen_part1.js";
 import { sub_434720 } from "./CStartNetScreen_part2.js";
 import { sub_436674 } from "./CStartNetScreen_part3.js";
 import { sub_467000 } from "./CStringTable.js";
-import { sub_403d46, sub_404352, sub_419080, sub_41f140, sub_43a100, sub_43a365, sub_43a5a7, sub_43af34, sub_43b297, sub_43e618, sub_43ec60, sub_43f328, sub_442b70, sub_4430b0, sub_460a44 } from "./classes.ts";
+import { sub_403d46, sub_404352, sub_419080, sub_41f140, sub_43a100, sub_43a365, sub_43a5a7, sub_43e618, sub_43ec60, sub_43f328, sub_442b70, sub_4430b0 } from "./classes.ts";
 import { sub_46956c, sub_46a378, sub_46af0c, sub_46c310 } from "./crt.js";
 import { sub_419040, sub_4190a0, sub_419290 } from "./free_4167a0.js";
 import { sub_437280 } from "./free_433b20.js";
@@ -136,7 +136,7 @@ export function sub_41e140(ecx) {
             return 6;                                   // 0x41e562: mov eax, 6
         }
         // 0x41e42c..0x41e438: push esi; push 0x4192f5 (code pointer); mov ecx, [esi+0xd878]; call 0x43af34
-        sub_43af34(esi.field_0xd878, 0x4192f5, esi);
+        esi.field_0xd878.setNotifyCallback(0x4192f5, esi);
         var_30 = sub_41f160(esi.field_0x34);            // 0x41e43d..0x41e445: mov ecx, [esi+0x34]; call 0x41f160; mov [ebp-0x30], eax
         // 0x41e448..0x41e451: lea ecx, [esi+0x10824]; mov [ebp-8], ecx; call 0x4449b0
         sub_4449b0(esi.field_0x10824);
@@ -224,7 +224,7 @@ export function sub_41e140(ecx) {
         sub_437280(0x478d24, 1);                        // 0x41e4bf..0x41e4cb: push 1; push 0x478d24 ("Game world creation failed!"); call 0x437280; add esp, 8
         return 2;                                       // 0x41e4ce: mov eax, 2
     }
-    sub_43af34(ebx, 0x4192f5, esi);                     // 0x41e2c1..0x41e2c9: push esi; push 0x4192f5 (code pointer); mov ecx, ebx; call 0x43af34
+    ebx.setNotifyCallback(0x4192f5, esi);                     // 0x41e2c1..0x41e2c9: push esi; push 0x4192f5 (code pointer); mov ecx, ebx; call 0x43af34
     // 0x41e2ce..0x41e2da: mov eax, [ebp-0x20]; mov ecx, [eax]; call 0x41f100; test eax, eax; je 0x41e30f
     if (sub_41f100(esi.field_0x30) !== 0) {
         ebx = sub_46a378(0x7878);                       // 0x41e2dc..0x41e2e9: push 0x7878; call 0x46a378; add esp, 4; mov ebx, eax
@@ -252,7 +252,7 @@ export function sub_41e140(ecx) {
         sub_437280(0x478ecc, 1);                        // 0x41e4da..0x41e4e6: push 1; push 0x478ecc ("World creation failed!"); call 0x437280; add esp, 8
         return 3;                                       // 0x41e4e9: mov eax, 3
     }
-    sub_43b297(esi.field_0xd878, edi);                  // 0x41e35c..0x41e363: push edi; mov ecx, [esi+0xd878]; call 0x43b297
+    esi.field_0xd878.issueCommand(edi);                  // 0x41e35c..0x41e363: push edi; mov ecx, [esi+0xd878]; call 0x43b297
     // 0x41e368..0x41e36a: push 1; call 0x46c310 (caller cleanup: `add esp, 4` @0x41e388, after the two register-only
     // calls below, which take no stack slots)
     sub_46c310(1);
@@ -272,7 +272,7 @@ export function sub_41e140(ecx) {
                 // 0x41e525..0x41e52d: push eax; mov ecx, edi; call 0x404352; mov edi, eax
                 edi = sub_404352(edi, r080, 0, r0a0);
             }
-            sub_43b297(esi.field_0xd878, edi);          // 0x41e52f..0x41e535: push edi; mov ecx, [[ebp-0x2c]]; call 0x43b297
+            esi.field_0xd878.issueCommand(edi);          // 0x41e52f..0x41e535: push edi; mov ecx, [[ebp-0x2c]]; call 0x43b297
             sub_444980(esi.field_0x10824, ebx);         // 0x41e53a..0x41e53e: push ebx; mov ecx, [ebp-0x28]; call 0x444980
             ebx = sub_444cf0(var_30);                   // 0x41e543..0x41e54b: mov ecx, [ebp-0x30]; call 0x444cf0; mov ebx, eax
         } while (ebx);                                  // 0x41e54d..0x41e54f: test ebx, ebx; jne 0x41e504
@@ -330,7 +330,7 @@ export function sub_41e590(ecx, s0, s1, s2) {
             eax = PostMessageA(edi, 0x10, 0, 0);
             return eax;                                 // 0x41e6f1: jmp 0x41e6cc; ret 0xc
         }
-        sub_43af34(esi, 0x4192f5, ebx);                 // 0x41e662..0x41e66a: push ebx; push 0x4192f5 (code pointer); mov ecx, esi; call 0x43af34
+        esi.setNotifyCallback(0x4192f5, ebx);                 // 0x41e662..0x41e66a: push ebx; push 0x4192f5 (code pointer); mov ecx, esi; call 0x43af34
         ebx.field_0xd87c = 1;                           // 0x41e66f: mov dword [ebx+0xd87c], 1
         sub_4449b0(ebx.field_0x10824);                  // 0x41e679..0x41e67f: lea ecx, [ebx+0x10824]; call 0x4449b0
         if (G.data_4a0e74 === 0xa) {                    // 0x41e684..0x41e68b: cmp dword [0x4a0e74], 0xa; jne 0x41e6a7
@@ -393,7 +393,7 @@ export function sub_41e790(ecx, s0, s1, s2) {
     // &this->+0xd450 afterwards; CApp.md §0 (d))
     const cfg = ebx.field_0xd450;                       // 0x41e7c6: mov [ebp-4], ecx
     const r350 = sub_41ef50(cfg);
-    sub_460a44(G.data_4a0e54, r350);                    // 0x41e7c5..0x41e7ce: push eax; mov ecx, 0x4a0e54; call 0x460a44
+    G.data_4a0e54.setMusicLevel(r350);                    // 0x41e7c5..0x41e7ce: push eax; mov ecx, 0x4a0e54; call 0x460a44
     const r34c = sub_41ef70(cfg);                       // 0x41e7d3..0x41e7d6: mov ecx, [ebp-4]; call 0x41ef70
     sub_41e9c0(ebx, r34c);                              // 0x41e7db..0x41e7de: push eax; mov ecx, ebx; call 0x41e9c0
     ebx.field_0x107d4 = sub_41ef50(cfg);                // 0x41e7e3..0x41e7eb: mov ecx, [ebp-4]; call 0x41ef50; mov [ebx+0x107d4], eax

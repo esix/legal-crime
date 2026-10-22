@@ -6,7 +6,7 @@
 import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
 import { sub_467000 } from "./CStringTable.js";
-import { CCommand, setClass, sub_426a90, sub_426af5, sub_43b271, sub_43b711, sub_43c184 } from "./classes.ts";
+import { CCommand, setClass, sub_426a90, sub_426af5 } from "./classes.ts";
 import { sub_46956c, sub_46af0c } from "./crt.js";
 import { sub_408a70 } from "./free_407e51.js";
 // </imports>
@@ -33,8 +33,8 @@ export class CCommand_Id42 extends CCommand {
       const esi = this.field_0x8.getObjectById(this.field_0x18[0]);
       if (esi) {                                                    // 0x429678..0x42967c: test esi, esi; je 0x429760
         const edi = ro_u32(0x48382c);                               // 0x429682: mov edi, dword [0x48382c] (read-only global)
-        sub_43b271(this.field_0x8, esi, 0x1000);                    // 0x429688..0x429693: push 0x1000; push esi; ecx = *[ebp-4]; call sub_43b271
-        if (sub_43c184(this.field_0x8) === esi) {                   // 0x429698..0x4296a4: ecx = *[ebp-4]; call sub_43c184; cmp eax, esi; jne 0x4296f0
+        this.field_0x8.invokeNotifyCallback(esi, 0x1000);                    // 0x429688..0x429693: push 0x1000; push esi; ecx = *[ebp-4]; call sub_43b271
+        if (this.field_0x8.getLocalPlayer() === esi) {                   // 0x429698..0x4296a4: ecx = *[ebp-4]; call sub_43c184; cmp eax, esi; jne 0x4296f0
           sub_408a70(2, edi, sub_467000(G.data_4a0cc0, 0x19, 5));   // 0x4296a6..0x4296b8: push 5; push 0x19; ecx = 0x4a0cc0; call sub_467000; push eax; push edi; push 2; call sub_408a70
           sub_408a70(2, edi, sub_467000(G.data_4a0cc0, 0x19, 6));   // 0x4296bd..0x4296cf: same with string 6
           sub_408a70(2, edi, sub_467000(G.data_4a0cc0, 0x19, 7));   // 0x4296d4..0x4296e6: same with string 7
@@ -59,7 +59,7 @@ export class CCommand_Id42 extends CCommand {
           sub_408a70(5, edi, var_104);                              // 0x429745..0x42974f: push buf; push edi; push 5; call sub_408a70
           // 0x429754: add esp, 0x30
         }
-        sub_43b711(this.field_0x8, esi);                            // 0x429757..0x42975b: push esi; ecx = [ebx+8]; call sub_43b711
+        this.field_0x8.removePlayerAndCheckVictory(esi);                            // 0x429757..0x42975b: push esi; ecx = [ebx+8]; call sub_43b711
       }
       this.finishCommand();                                      // 0x429760..0x429764: ecx = ebx; call [vt+0x88]
       return 1;                                                     // 0x42976a: mov eax, 1

@@ -22,13 +22,38 @@ export class CRefItem {
     // CRefItem deleting dtor (vtable 0x477800 slot +0). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flags.
     /** Scalar deleting destructor; frees memory when flags bit 0 set */
     destroy(flags: any): any {
-            sub_417710(this);               // 0x41773a..0x41773c: mov ecx, ebx; call sub_417710
+            this.destructRefItem();               // 0x41773a..0x41773c: mov ecx, ebx; call sub_417710
             if ((flags & 0x1) !== 0) {       // 0x417741..0x417745: test byte [ebp+8], 1; je 0x417750
                 // 0x417747..0x41774d: push ecx; call sub_46af0c (operator delete); add esp, 4.
                 // ecx is still this here: sub_417710 does not modify ecx (it only spills it to [ebp-4]).
                 sub_46af0c(this);
             }
         return this;                        // 0x417750: mov eax, ebx
+    }
+
+    // Port of sub_417710 — PseudoC-result/sub_417710.c; ghidra fcn.00417710.c; disasm 0x417710
+    // CRefItem dtor. __thiscall (ecx = this), no stack slots (plain ret).
+    /** Non-deleting destructor: resets vtable to CRefItem and clears the tag. */
+    destructRefItem(): any {
+        setClass(this, CRefItem);            // 0x41771a: mov dword [eax], 0x477800
+        this.field_0x4 = 0;                 // 0x417720: mov word [eax+4], 0
+        return this;                        // eax = this (0x417717: mov eax, [ebp-4]) at ret
+    }
+
+    // Port of sub_41f7a0 — PseudoC-result/sub_41f7a0.c; ghidra fcn.0041f7a0.c; disasm 0x41f7a0
+    // AddRef. __thiscall (ecx = this), no stack slots (plain ret).
+    /** Increments the reference count (+0x6). */
+    addRef(): any {
+        this.field_0x6 = ((this.field_0x6 + 1) << 16) >> 16;  // 0x41f7aa: inc word [eax+6]
+        return this;                        // eax = this (0x41f7a7: mov eax, [ebp-4]) at ret
+    }
+
+    // Port of sub_41f7f0 — PseudoC-result/sub_41f7f0.c; ghidra fcn.0041f7f0.c; disasm 0x41f7f0
+    // Release. __thiscall (ecx = this), no stack slots (plain ret). Nothing frees the object at 0.
+    /** Decrements the reference count (+0x6) without freeing. */
+    release(): any {
+        this.field_0x6 = ((this.field_0x6 - 1) << 16) >> 16;  // 0x41f7fa: dec word [eax+6]
+        return this;                        // eax = this (0x41f7f7: mov eax, [ebp-4]) at ret
     }
 
     vt0(...args: any[]): any { return (this as any).destroy(...args); }   // call sites not yet resolved
@@ -45,24 +70,3 @@ export function sub_4176c0(arg1: any, arg2: any) {
     return arg1;                        // 0x4176d9: mov eax, edx
 }
 
-// Port of sub_417710 — PseudoC-result/sub_417710.c; ghidra fcn.00417710.c; disasm 0x417710
-// CRefItem dtor. __thiscall (ecx = this), no stack slots (plain ret).
-export function sub_417710(arg1: any) {
-    setClass(arg1, CRefItem);            // 0x41771a: mov dword [eax], 0x477800
-    arg1.field_0x4 = 0;                 // 0x417720: mov word [eax+4], 0
-    return arg1;                        // eax = this (0x417717: mov eax, [ebp-4]) at ret
-}
-
-// Port of sub_41f7a0 — PseudoC-result/sub_41f7a0.c; ghidra fcn.0041f7a0.c; disasm 0x41f7a0
-// AddRef. __thiscall (ecx = this), no stack slots (plain ret).
-export function sub_41f7a0(arg1: any) {
-    arg1.field_0x6 = ((arg1.field_0x6 + 1) << 16) >> 16;  // 0x41f7aa: inc word [eax+6]
-    return arg1;                        // eax = this (0x41f7a7: mov eax, [ebp-4]) at ret
-}
-
-// Port of sub_41f7f0 — PseudoC-result/sub_41f7f0.c; ghidra fcn.0041f7f0.c; disasm 0x41f7f0
-// Release. __thiscall (ecx = this), no stack slots (plain ret). Nothing frees the object at 0.
-export function sub_41f7f0(arg1: any) {
-    arg1.field_0x6 = ((arg1.field_0x6 - 1) << 16) >> 16;  // 0x41f7fa: dec word [eax+6]
-    return arg1;                        // eax = this (0x41f7f7: mov eax, [ebp-4]) at ret
-}

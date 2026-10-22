@@ -38,19 +38,6 @@ export function sub_407d50(arg1: any) {
     return ebx;                              // 0x407d6e: mov eax, ebx
 }
 
-// Port of sub_407d73 — PseudoC-result/sub_407d73.c; ghidra fcn.00407d73.c; disasm 0x407d73
-// CDib dtor. __thiscall (ecx = this), plain `ret`. eax = blob (0 when none) or free's eax.
-export function sub_407d73(arg1: any) {
-    const ebx = arg1;                        // 0x407d77: mov ebx, ecx
-    setClass(ebx, CDib);                  // 0x407d79: mov dword [ebx], 0x4768d8
-    let eax: any = ebx.field_0x4;                 // 0x407d7f: mov eax, [ebx+0x4]
-    if (eax) {                               // 0x407d82..0x407d84: test eax,eax; je 0x407d8f
-        // 0x407d86..0x407d8c: push eax; call sub_46b5c0 (free); add esp,4
-        eax = sub_46b5c0(eax);               // UNVERIFIED: eax after free is free's leftover eax (header ptr / lock path); no caller uses it
-    }
-    return eax;                              // 0x407d8f..0x407d91: ret
-}
-
 // Port of sub_407d92 — PseudoC-result/sub_407d92.c; ghidra (absent); disasm 0x407d92
 // CDib copy-ctor. __thiscall, ret 4: arg1 = ecx (this), s0 = source CDib. Returns this.
 // No `call 0x407d92` exists in capone_text.dis (only reachable if referenced indirectly).
@@ -213,8 +200,8 @@ export class CDib {
     /** Return the palette colour (COLORREF) of the pixel at x,y */
     getPixelColor(x: any, y: any): any {
         // 0x4081bb..0x4081c9: push [ebp+0xc]; push [ebp+8]; mov ecx,[ebp-8]; call sub_408180; mov ebx, eax
-        const ebx = sub_408180(this, x, y);
-        const pal = sub_408203(this);           // 0x4081cb..0x4081ce: mov ecx,[ebp-8]; call sub_408203 (palette ptr)
+        const ebx = this.getPixelIndex(x, y);
+        const pal = this.getPalette();           // 0x4081cb..0x4081ce: mov ecx,[ebp-8]; call sub_408203 (palette ptr)
         const ecx = ebx & 0xff;                  // 0x4081d3..0x4081d5: xor ecx,ecx; mov cl, bl
         const var_4 = rd32(pal, ecx << 2);       // 0x4081d7..0x4081da: mov eax,[eax+4*ecx]; mov [ebp-0x4], eax
         let eax: any = byteN(var_4, 0);               // 0x4081dd..0x4081df: xor eax,eax; mov al, byte [ebp-0x4]
@@ -258,7 +245,7 @@ export class CDib {
         wr32(edi, 0x1c, 0);                      // 0x4082ab: mov [edi+0x1c], edx
         wr32(edi, 0x20, 0);                      // 0x4082ae: mov [edi+0x20], edx
         wr32(edi, 0x24, 0);                      // 0x4082b1: mov [edi+0x24], edx
-        const pal = sub_408203(this);          // 0x4082b4..0x4082b9: call sub_408203 (ecx = this from 0x408279); mov ebx, eax
+        const pal = this.getPalette();          // 0x4082b4..0x4082b9: call sub_408203 (ecx = this from 0x408279); mov ebx, eax
         let k: any = 0;                               // ebx offset into pal
         let var_10: any = 0;                          // 0x4082bb: mov [ebp-0x10], edx (edx = 0)
         do {
@@ -275,7 +262,7 @@ export class CDib {
             let var_4: any = 0;                       // 0x4082ff: mov [ebp-0x4], eax (eax = 0)
             do {
                 // 0x408302..0x40830f: push [ebp-0xc] (y); push 0 (x); mov ecx,[ebp-0x14]; call sub_408113; mov edi, eax
-                const row = sub_408113(this, 0, var_c);
+                const row = this.getPixelPtr(0, var_c);
                 let p: any = 0;                       // edi offset into row
                 let ebx: any = 0;                     // 0x408311: xor ebx, ebx
                 if (width > ebx) {                 // 0x408313..0x408315: cmp esi,ebx; jle 0x40832e (signed)
@@ -300,8 +287,8 @@ export class CDib {
     getBounds(rect: any): any {
         rect.field_0x4 = 0;                       // 0x408362..0x408364: xor eax,eax; mov [edx+0x4], eax (top)
         rect.field_0x0 = 0;                       // 0x408367: mov [edx], eax (left)
-        rect.field_0xc = sub_408510(this);       // 0x408369..0x408371: mov ecx,[ebp-4]; call sub_408510 (height); mov [edx+0xc], eax
-        const eax = sub_4084f0(this);           // 0x408374: call sub_4084f0 (width; ecx unchanged)
+        rect.field_0xc = this.readBiHeight();       // 0x408369..0x408371: mov ecx,[ebp-4]; call sub_408510 (height); mov [edx+0xc], eax
+        const eax = this.readBiWidth();           // 0x408374: call sub_4084f0 (width; ecx unchanged)
         rect.field_0x8 = eax;                     // 0x408379: mov [edx+0x8], eax
         return eax;                              // 0x40837f: ret 4
     }
@@ -314,10 +301,10 @@ export class CDib {
         // Pushes in order: 0xcc0020 (SRCCOPY, 0x408388); 0 (DIB_RGB_COLORS, 0x40838d); sub_408530() (lpbmi = blob, 0x408391);
         // sub_408342() (lpBits, 0x408399); sub_408510() (SrcHeight, 0x40839f); sub_4084f0() (SrcWidth, 0x4083a5);
         // 0 (ySrc, 0x4083ab); 0 (xSrc, 0x4083ad); [ebp+0x18]..[ebp+8] (0x4083af..0x4083bb).
-        const lpbmi = sub_408530(this);           // 0x40838f..0x408391: mov ecx,ebx; call sub_408530
-        const lpBits = sub_408342(this);          // 0x408397..0x408399: mov ecx,ebx; call sub_408342
-        const srcH = sub_408510(this);            // 0x40839f: call sub_408510 (ecx unchanged)
-        const srcW = sub_4084f0(this);            // 0x4083a5: call sub_4084f0 (ecx unchanged)
+        const lpbmi = this.getBitmapInfo();           // 0x40838f..0x408391: mov ecx,ebx; call sub_408530
+        const lpBits = this.getBits();          // 0x408397..0x408399: mov ecx,ebx; call sub_408342
+        const srcH = this.readBiHeight();            // 0x40839f: call sub_408510 (ecx unchanged)
+        const srcW = this.readBiWidth();            // 0x4083a5: call sub_4084f0 (ecx unchanged)
         // 0x4083be: call [0x401f34] (GDI32 StretchDIBits, crt-library.md import table)
         return StretchDIBits(hdc, destX, destY, destWidth, destHeight, 0, 0, srcW, srcH, lpBits, lpbmi, 0, 0xcc0020);
     }
@@ -337,13 +324,13 @@ export class CDib {
             return; // eax not set: original returns caller's stale eax
         }
         // 0x4083f1..0x408403: ecx = [ebp+0x20] + edi - 1; push ecx; push [ebp+0x1c]; mov ecx,[ebp-0x14]; call sub_408113; mov ebx, eax
-        const ebx = sub_408113(this, srcX, (((srcY + edi) | 0) - 1) | 0);
+        const ebx = this.getPixelPtr(srcX, (((srcY + edi) | 0) - 1) | 0);
         let eb: any = 0;                              // ebx offset into the source view
         // 0x408405..0x408417: ecx = [ebp+0x10] + edi - 1; push ecx; push [ebp+0xc]; mov ecx,[ebp+8]; call sub_408113; mov esi, eax
-        const esi = sub_408113(dest, destX, (((destY + edi) | 0) - 1) | 0);
+        const esi = dest.getPixelPtr(destX, (((destY + edi) | 0) - 1) | 0);
         let es: any = 0;                              // esi offset into the destination view
-        const var_10 = sub_408164(this);       // 0x408419..0x408421: mov ecx,[ebp-0x14]; call sub_408164; mov [ebp-0x10], eax
-        const var_c = sub_408164(dest);            // 0x408424..0x40842c: mov ecx,[ebp+8]; call sub_408164; mov [ebp-0xc], eax
+        const var_10 = this.getRowStride();       // 0x408419..0x408421: mov ecx,[ebp-0x14]; call sub_408164; mov [ebp-0x10], eax
+        const var_c = dest.getRowStride();            // 0x408424..0x40842c: mov ecx,[ebp+8]; call sub_408164; mov [ebp-0xc], eax
         let ecx: any;
         if ((colorKey | 0) === -1) {                   // 0x40842f..0x408433: cmp dword [ebp+0x24], -1; jne 0x408458 (32-bit equality)
             let eax: any = var_c;                     // eax still holds sub_408164's result here
@@ -403,14 +390,123 @@ export class CDib {
     // CDib vtable +0x0: width. __thiscall (ecx = this), plain `ret`.
     /** Return the DIB width */
     getWidth(): any {
-        return sub_4084f0(this);                 // 0x4084b4..0x4084ba: [ebp-4]=ecx; mov ecx,[ebp-4]; call sub_4084f0
+        return this.readBiWidth();                 // 0x4084b4..0x4084ba: [ebp-4]=ecx; mov ecx,[ebp-4]; call sub_4084f0
     }
 
     // Port of sub_4084d0 — PseudoC-result/sub_4084d0.c; ghidra fcn.004084d0.c; disasm 0x4084d0
     // CDib vtable +0x4: height. __thiscall (ecx = this), plain `ret`.
     /** Return the DIB height */
     getHeight(): any {
-        return sub_408510(this);                 // 0x4084d4..0x4084da: [ebp-4]=ecx; mov ecx,[ebp-4]; call sub_408510
+        return this.readBiHeight();                 // 0x4084d4..0x4084da: [ebp-4]=ecx; mov ecx,[ebp-4]; call sub_408510
+    }
+
+    // Port of sub_407d73 — PseudoC-result/sub_407d73.c; ghidra fcn.00407d73.c; disasm 0x407d73
+    // CDib dtor. __thiscall (ecx = this), plain `ret`. eax = blob (0 when none) or free's eax.
+    /** Non-virtual dtor: restores the vtable and frees the DIB blob. */
+    destructDib(): any {
+        setClass(this, CDib);                  // 0x407d79: mov dword [ebx], 0x4768d8
+        let eax: any = this.field_0x4;                 // 0x407d7f: mov eax, [ebx+0x4]
+        if (eax) {                               // 0x407d82..0x407d84: test eax,eax; je 0x407d8f
+            // 0x407d86..0x407d8c: push eax; call sub_46b5c0 (free); add esp,4
+            eax = sub_46b5c0(eax);               // UNVERIFIED: eax after free is free's leftover eax (header ptr / lock path); no caller uses it
+        }
+        return eax;                              // 0x407d8f..0x407d91: ret
+    }
+
+    // Port of sub_408113 — PseudoC-result/sub_408113.c; ghidra fcn.00408113.c; disasm 0x408113
+    // Pixel address. __thiscall, ret 8: arg1 = ecx (this), s0 = x, s1 = y. Returns a byte pointer into the blob
+    // bits (bottom-up DIB rows) or 0 when x >= width or y >= height (signed compares; negative x/y not tested).
+    /** Returns a pointer to pixel (x, y) in the bottom-up bits, or 0 if out of range. */
+    getPixelPtr(x: any, y: any): any {
+        // 0x40811a..0x408124: mov ecx,ebx; call sub_4084f0 (width); cmp eax,[ebp+8]; jle 0x408130
+        // 0x408126..0x40812e: call sub_408510 (height; ecx still this); cmp eax,[ebp+0xc]; jg 0x408139
+        if (this.readBiWidth() <= x || !(this.readBiHeight() > y)) {
+            return 0;                            // 0x408130: xor eax, eax; ret 8
+        }
+        const var_4 = this.getRowStride();           // 0x408139..0x408140: mov ecx,ebx; call sub_408164 (stride); mov [ebp-0x4], eax
+        let eax: any = this.readBiHeight();               // 0x408143..0x408145: mov ecx,ebx; call sub_408510 (height)
+        eax = (eax - y) | 0;                    // 0x40814a: sub eax, [ebp+0xc]
+        eax = (eax - 1) | 0;                     // 0x40814d: dec eax
+        eax = Math.imul(eax, var_4);             // 0x40814e: imul eax, [ebp-0x4]
+        // 0x408152: add eax, [ebx+0x4]  (pointer base → view below)
+        eax = (eax + x) | 0;                    // 0x408155: add eax, [ebp+8]
+        eax = (eax + 0x428) | 0;                 // 0x408158: add eax, 0x428 (bits offset in blob)
+        // UNVERIFIED: a negative x or y (never tested by the original) yields a pointer before the blob (negative
+        // offset) or past its end (negative y); a typed-array view cannot represent either (subarray counts a
+        // negative offset from the end and clamps an offset past the end to an empty view).
+        // _conventions.md §12b: a pointer outside the buffer cannot be represented -> throw.
+        if (eax < 0 || eax > this.field_0x4.length) {
+            throw new Error('UNVERIFIED: sub_408113 pixel pointer outside the DIB blob (offset ' + eax + ')');
+        }
+        return this.field_0x4.subarray(eax);
+    }
+
+    // Port of sub_408164 — PseudoC-result/sub_408164.c; ghidra fcn.00408164.c; disasm 0x408164
+    // Row stride. __thiscall (ecx = this), plain `ret`. Returns (width + 3) with the low two bits cleared.
+    /** Returns the row stride: width rounded up to a multiple of 4. */
+    getRowStride(): any {
+        let eax: any = this.readBiWidth();              // 0x408168..0x40816e: [ebp-4]=ecx; mov ecx,[ebp-4]; call sub_4084f0 (width)
+        eax = (eax + 3) | 0;                     // 0x408173: add eax, 3
+        eax = (eax & ~3) | 0;                    // 0x408176: and al, -0x4 (only bits 0..1 change)
+        return eax;
+    }
+
+    // Port of sub_408180 — PseudoC-result/sub_408180.c; ghidra fcn.00408180.c; disasm 0x408180
+    // Pixel byte. __thiscall, ret 8: arg1 = ecx (this), s0 = x, s1 = y. Returns al = pixel index, or 0.
+    /** Returns the palette index of pixel (x, y), or 0 if out of range. */
+    getPixelIndex(x: any, y: any): any {
+        // 0x408186..0x408192: [ebp-8]=ecx; push [ebp+0xc]; push [ebp+8]; mov ecx,[ebp-8]; call sub_408113
+        const var_4 = this.getPixelPtr(x, y);  // 0x408199: mov [ebp-0x4], eax
+        if (var_4 === 0) {                       // 0x408197/0x40819c: test eax,eax; jne 0x4081a6
+            return 0;                            // 0x40819e: xor eax, eax; ret 8
+        }
+        // 0x4081a6..0x4081a9: mov eax,[ebp-4]; mov al, byte [eax]
+        // al-only result: bits 8..31 of eax are the pointer's upper bytes; the only caller (sub_4081b1 0x4081d5)
+        // uses bl only.
+        return var_4[0];
+    }
+
+    // Port of sub_408203 — PseudoC-result/sub_408203.c; ghidra fcn.00408203.c; disasm 0x408203
+    // Palette pointer. __thiscall (ecx = this), plain `ret`. Returns blob+0x28 (RGBQUAD[256]) or 0 without a blob.
+    /** Returns the RGBQUAD palette (blob+0x28), or 0 without a blob. */
+    getPalette(): any {
+        if (this.field_0x4 === 0) {             // 0x40820a..0x408211: cmp dword [eax+0x4], 0; jne 0x408219
+            return 0;                            // 0x408213: xor eax, eax
+        }
+        return this.field_0x4.subarray(0x28);   // 0x408219..0x40821f: mov eax,[eax+0x4]; add eax, 0x28
+    }
+
+    // Port of sub_408342 — PseudoC-result/sub_408342.c; ghidra fcn.00408342.c; disasm 0x408342
+    // Bits pointer. __thiscall (ecx = this), plain `ret`. Returns blob+0x428 (no null test in the original).
+    /** Returns a pointer to the pixel bits (blob+0x428). */
+    getBits(): any {
+        // 0x408349..0x40834f: mov eax,[eax+0x4]; add eax, 0x428
+        // UNVERIFIED: with field_0x4 == 0 the original returns the bogus pointer 0x428; here .subarray throws.
+        return this.field_0x4.subarray(0x428);
+    }
+
+    // Port of sub_4084f0 — PseudoC-result/sub_4084f0.c; ghidra fcn.004084f0.c; disasm 0x4084f0
+    // biWidth of the blob. __thiscall (ecx = this), plain `ret`.
+    /** Returns biWidth from the DIB header. */
+    readBiWidth(): any {
+        // UNVERIFIED: with field_0x4 == 0 (only after a failed malloc in sub_408240) the original faults on this
+        // read; rd32 throws on a non-buffer instead.
+        return rd32(this.field_0x4, 0x4);       // 0x4084f7..0x4084fd: mov eax,[eax+0x4]; mov eax,[eax+0x4]
+    }
+
+    // Port of sub_408510 — PseudoC-result/sub_408510.c; ghidra fcn.00408510.c; disasm 0x408510
+    // biHeight of the blob. __thiscall (ecx = this), plain `ret`.
+    /** Returns biHeight from the DIB header. */
+    readBiHeight(): any {
+        // UNVERIFIED: with field_0x4 == 0 the original faults on this read; rd32 throws instead (see sub_4084f0).
+        return rd32(this.field_0x4, 0x8);       // 0x408517..0x40851d: mov eax,[eax+0x4]; mov eax,[eax+0x8]
+    }
+
+    // Port of sub_408530 — PseudoC-result/sub_408530.c; ghidra fcn.00408530.c; disasm 0x408530
+    // Blob pointer (BITMAPINFO*). __thiscall (ecx = this), plain `ret`.
+    /** Returns the DIB blob (BITMAPINFO header + palette + bits). */
+    getBitmapInfo(): any {
+        return this.field_0x4;                  // 0x408537..0x40853a: mov eax,[eax+0x4]
     }
 
     vt0(...args: any[]): any { return (this as any).getWidth(...args); }   // call sites not yet resolved
@@ -426,96 +522,3 @@ export class CDib {
     vt14(...args: any[]): any { return (this as any).loadBmp(...args); }   // call sites not yet resolved
 }
 
-// Port of sub_408113 — PseudoC-result/sub_408113.c; ghidra fcn.00408113.c; disasm 0x408113
-// Pixel address. __thiscall, ret 8: arg1 = ecx (this), s0 = x, s1 = y. Returns a byte pointer into the blob
-// bits (bottom-up DIB rows) or 0 when x >= width or y >= height (signed compares; negative x/y not tested).
-export function sub_408113(arg1: any, s0: any, s1: any) {
-    const ebx = arg1;                        // 0x408118: mov ebx, ecx
-    // 0x40811a..0x408124: mov ecx,ebx; call sub_4084f0 (width); cmp eax,[ebp+8]; jle 0x408130
-    // 0x408126..0x40812e: call sub_408510 (height; ecx still this); cmp eax,[ebp+0xc]; jg 0x408139
-    if (sub_4084f0(ebx) <= s0 || !(sub_408510(ebx) > s1)) {
-        return 0;                            // 0x408130: xor eax, eax; ret 8
-    }
-    const var_4 = sub_408164(ebx);           // 0x408139..0x408140: mov ecx,ebx; call sub_408164 (stride); mov [ebp-0x4], eax
-    let eax: any = sub_408510(ebx);               // 0x408143..0x408145: mov ecx,ebx; call sub_408510 (height)
-    eax = (eax - s1) | 0;                    // 0x40814a: sub eax, [ebp+0xc]
-    eax = (eax - 1) | 0;                     // 0x40814d: dec eax
-    eax = Math.imul(eax, var_4);             // 0x40814e: imul eax, [ebp-0x4]
-    // 0x408152: add eax, [ebx+0x4]  (pointer base → view below)
-    eax = (eax + s0) | 0;                    // 0x408155: add eax, [ebp+8]
-    eax = (eax + 0x428) | 0;                 // 0x408158: add eax, 0x428 (bits offset in blob)
-    // UNVERIFIED: a negative x or y (never tested by the original) yields a pointer before the blob (negative
-    // offset) or past its end (negative y); a typed-array view cannot represent either (subarray counts a
-    // negative offset from the end and clamps an offset past the end to an empty view).
-    // _conventions.md §12b: a pointer outside the buffer cannot be represented -> throw.
-    if (eax < 0 || eax > ebx.field_0x4.length) {
-        throw new Error('UNVERIFIED: sub_408113 pixel pointer outside the DIB blob (offset ' + eax + ')');
-    }
-    return ebx.field_0x4.subarray(eax);
-}
-
-// Port of sub_408164 — PseudoC-result/sub_408164.c; ghidra fcn.00408164.c; disasm 0x408164
-// Row stride. __thiscall (ecx = this), plain `ret`. Returns (width + 3) with the low two bits cleared.
-export function sub_408164(arg1: any) {
-    let eax: any = sub_4084f0(arg1);              // 0x408168..0x40816e: [ebp-4]=ecx; mov ecx,[ebp-4]; call sub_4084f0 (width)
-    eax = (eax + 3) | 0;                     // 0x408173: add eax, 3
-    eax = (eax & ~3) | 0;                    // 0x408176: and al, -0x4 (only bits 0..1 change)
-    return eax;
-}
-
-// Port of sub_408180 — PseudoC-result/sub_408180.c; ghidra fcn.00408180.c; disasm 0x408180
-// Pixel byte. __thiscall, ret 8: arg1 = ecx (this), s0 = x, s1 = y. Returns al = pixel index, or 0.
-export function sub_408180(arg1: any, s0: any, s1: any) {
-    // 0x408186..0x408192: [ebp-8]=ecx; push [ebp+0xc]; push [ebp+8]; mov ecx,[ebp-8]; call sub_408113
-    const var_4 = sub_408113(arg1, s0, s1);  // 0x408199: mov [ebp-0x4], eax
-    if (var_4 === 0) {                       // 0x408197/0x40819c: test eax,eax; jne 0x4081a6
-        return 0;                            // 0x40819e: xor eax, eax; ret 8
-    }
-    // 0x4081a6..0x4081a9: mov eax,[ebp-4]; mov al, byte [eax]
-    // al-only result: bits 8..31 of eax are the pointer's upper bytes; the only caller (sub_4081b1 0x4081d5)
-    // uses bl only.
-    return var_4[0];
-}
-
-// Port of sub_408203 — PseudoC-result/sub_408203.c; ghidra fcn.00408203.c; disasm 0x408203
-// Palette pointer. __thiscall (ecx = this), plain `ret`. Returns blob+0x28 (RGBQUAD[256]) or 0 without a blob.
-export function sub_408203(arg1: any) {
-    const var_4 = arg1;                      // 0x408207: mov [ebp-0x4], ecx
-    if (var_4.field_0x4 === 0) {             // 0x40820a..0x408211: cmp dword [eax+0x4], 0; jne 0x408219
-        return 0;                            // 0x408213: xor eax, eax
-    }
-    return var_4.field_0x4.subarray(0x28);   // 0x408219..0x40821f: mov eax,[eax+0x4]; add eax, 0x28
-}
-
-// Port of sub_408342 — PseudoC-result/sub_408342.c; ghidra fcn.00408342.c; disasm 0x408342
-// Bits pointer. __thiscall (ecx = this), plain `ret`. Returns blob+0x428 (no null test in the original).
-export function sub_408342(arg1: any) {
-    const var_4 = arg1;                      // 0x408346: mov [ebp-0x4], ecx
-    // 0x408349..0x40834f: mov eax,[eax+0x4]; add eax, 0x428
-    // UNVERIFIED: with field_0x4 == 0 the original returns the bogus pointer 0x428; here .subarray throws.
-    return var_4.field_0x4.subarray(0x428);
-}
-
-// Port of sub_4084f0 — PseudoC-result/sub_4084f0.c; ghidra fcn.004084f0.c; disasm 0x4084f0
-// biWidth of the blob. __thiscall (ecx = this), plain `ret`.
-export function sub_4084f0(arg1: any) {
-    const var_4 = arg1;                      // 0x4084f4: mov [ebp-0x4], ecx
-    // UNVERIFIED: with field_0x4 == 0 (only after a failed malloc in sub_408240) the original faults on this
-    // read; rd32 throws on a non-buffer instead.
-    return rd32(var_4.field_0x4, 0x4);       // 0x4084f7..0x4084fd: mov eax,[eax+0x4]; mov eax,[eax+0x4]
-}
-
-// Port of sub_408510 — PseudoC-result/sub_408510.c; ghidra fcn.00408510.c; disasm 0x408510
-// biHeight of the blob. __thiscall (ecx = this), plain `ret`.
-export function sub_408510(arg1: any) {
-    const var_4 = arg1;                      // 0x408514: mov [ebp-0x4], ecx
-    // UNVERIFIED: with field_0x4 == 0 the original faults on this read; rd32 throws instead (see sub_4084f0).
-    return rd32(var_4.field_0x4, 0x8);       // 0x408517..0x40851d: mov eax,[eax+0x4]; mov eax,[eax+0x8]
-}
-
-// Port of sub_408530 — PseudoC-result/sub_408530.c; ghidra fcn.00408530.c; disasm 0x408530
-// Blob pointer (BITMAPINFO*). __thiscall (ecx = this), plain `ret`.
-export function sub_408530(arg1: any) {
-    const var_4 = arg1;                      // 0x408534: mov [ebp-0x4], ecx
-    return var_4.field_0x4;                  // 0x408537..0x40853a: mov eax,[eax+0x4]
-}

@@ -13,7 +13,7 @@ import { hi16s, i16, lo16s, pack16, ugt, ult } from "../runtime/mem.js";
 import { sub_437780 } from "./C437693.js";
 import { sub_402cb0, sub_403430 } from "./CPtr.js";
 import { sub_467000 } from "./CStringTable.js";
-import { CStaticObject, setClass, sub_4027e0, sub_414cd0, sub_423aa0, sub_423eb0, sub_43a990, sub_43ab00, sub_43ae61, sub_43af10, sub_43b187, sub_43b955, sub_43bfb0, sub_43c150 } from "./classes.ts";
+import { CStaticObject, setClass, sub_4027e0, sub_423aa0, sub_423eb0, sub_43b187 } from "./classes.ts";
 import { sub_46a378 } from "./crt.js";
 import { sub_437760 } from "./free_433b20.js";
 // </imports>
@@ -58,7 +58,7 @@ export class CPoliceStation extends CStaticObject {
     // vtable slot +0x24; fastcall (this).
     onAddedToWorld(): any {
       super.onAddedToWorld();                               // 0x429c48: ecx = this
-      return sub_43ae61(this.field_0x8, this, 0xd);   // 0x429c4d..0x429c53: push 0xd; push this; ecx = [this+8]
+      return this.field_0x8.addToCategoryList(this, 0xd);   // 0x429c4d..0x429c53: push 0xd; push this; ecx = [this+8]
     }
 
     // Port of sub_429c60 — PseudoC-result/sub_429c60.c; ghidra fcn.00429c60.c (absent); reko 0x429c60
@@ -74,18 +74,18 @@ export class CPoliceStation extends CStaticObject {
         // 0x429c88..0x429c8d: push ebx (kept for sub_423aa0 arg4); push ebx; ecx = [ebx+8]; call sub_43b955
         // sub_43b955 takes 1 stack arg (ret 4 at 0x43ba0e); PseudoC's "arg2 @ edi" is not an input
         // (edi is saved at 0x43b95d before any use), so it is not passed.
-        const eax_2 = sub_43b955(this.field_0x8, this);
+        const eax_2 = this.field_0x8.findFreeRoadCellNearObject(this);
         esi = sub_423aa0(esi, this.field_0x8, eax_2, this);   // 0x429c92..0x429c98: push eax; push [ebx+8]; ecx = esi
       }
       let edi: any = zeroInit(sub_46a378(0x48), 'CCop');     // 0x429c9f: operator new(0x48); decision X2
       if (edi) {                      // 0x429cab: test edi, edi
-        const eax_5 = sub_43b955(this.field_0x8, this);       // 0x429caf..0x429cb4 (as above)
+        const eax_5 = this.field_0x8.findFreeRoadCellNearObject(this);       // 0x429caf..0x429cb4 (as above)
         edi = sub_423aa0(edi, this.field_0x8, eax_5, this);   // 0x429cb9..0x429cbf
       }
       // 0x429cc6..0x429cd3: push esi / push edi; ecx = [ebx+8]; call sub_43a990 (1 stack arg each;
       // PseudoC's "arg2 @ edi" is not an input — edi saved at 0x43a998 before use)
-      sub_43a990(this.field_0x8, esi);
-      sub_43a990(this.field_0x8, edi);
+      this.field_0x8.registerObject(esi);
+      this.field_0x8.registerObject(edi);
       this.issueCopOrders(esi, 4, 0);   // 0x429cd8..0x429ce1: push 0; push 4; push esi; ecx = this; call [vt+0x170]
       this.issueCopOrders(edi, 4, 0);   // 0x429ce7..0x429cf0
       return 1;                              // 0x429cf6: mov eax, 1
@@ -209,9 +209,9 @@ export class CPoliceStation extends CStaticObject {
                 // 0x429e7e..0x429e88: mov cx, word [this+0x28]; add cx, 0x19; mov [ebp-0x2c], cx
                 var_2c = i16(lo16s(this.field_0x28) + 0x19);
                 // 0x429e8c..0x429e97: ecx = [this+8]; call sub_414cd0; cmp ax, [ebp-0x2c]; jg 0x429ea9 (signed 16)
-                if (!(i16(sub_414cd0(this.field_0x8)) > var_2c)) {
+                if (!(i16(this.field_0x8.getMapWidth()) > var_2c)) {
                   // 0x429e99..0x429ea5: call sub_414cd0 again; add eax, 0xffff; mov [ebp-0x2c], ax
-                  var_2c = i16(sub_414cd0(this.field_0x8) + 0xffff);
+                  var_2c = i16(this.field_0x8.getMapWidth() + 0xffff);
                 }
                 // 0x429ea9..0x429eb9 (fallthrough), as in case 0x429e63 (GameObjectBase.md G3)
                 var_2a = i16(sub_43b187(0x32) + hi16s(this.field_0x28) + 0xffe7);
@@ -231,9 +231,9 @@ export class CPoliceStation extends CStaticObject {
                 // 0x429ed7..0x429ede: mov cx, word [this+0x2a]; add cx, 0x19; mov [ebp-0x2a], cx
                 var_2a = i16(hi16s(this.field_0x28) + 0x19);
                 // 0x429ee2..0x429eed: ecx = [this+8]; call sub_414cd0; cmp ax, [ebp-0x2a]; jg 0x429eff (signed 16)
-                if (!(i16(sub_414cd0(this.field_0x8)) > var_2a)) {
+                if (!(i16(this.field_0x8.getMapWidth()) > var_2a)) {
                   // 0x429eef..0x429efb: call sub_414cd0 again; add eax, 0xffff; mov [ebp-0x2a], ax
-                  var_2a = i16(sub_414cd0(this.field_0x8) + 0xffff);
+                  var_2a = i16(this.field_0x8.getMapWidth() + 0xffff);
                 }
                 // 0x429eff..0x429f12 (fallthrough), as in case 0x429ebf
                 var_2c = i16(sub_43b187(0x32) + this.field_0x28 + 0xffe7);
@@ -242,10 +242,10 @@ export class CPoliceStation extends CStaticObject {
           }
           // 0x429f16..0x429f1b: push dword [ebp-0x2c] (x = lo16, y = hi16); ecx = [this+8]; call sub_43bfb0
           // (callee reads word [ebp+8] and word [ebp+0xa], 0x43bfb8 / 0x43bfc3)
-          i = sub_43bfb0(this.field_0x8, pack16(var_2c, var_2a));
+          i = this.field_0x8.isCellInMapBounds(pack16(var_2c, var_2a));
         } while (!i);                             // 0x429f20..0x429f22: test eax, eax; je 0x429e45
         // 0x429f28..0x429f36: push dword [ebp-0x2c]; [ebp-4] = this+8; ecx = [this+8]; call sub_43ab00
-        const eax_3 = sub_43ab00(this.field_0x8, pack16(var_2c, var_2a));   // one packed slot (§7a)
+        const eax_3 = this.field_0x8.getCellObjectId(pack16(var_2c, var_2a));   // one packed slot (§7a)
         // 0x429f3b..0x429f43: push eax; ecx = world; call [world.vt+4]
         const world = this.field_0x8;
         const esi = world.vt4(eax_3);
@@ -257,8 +257,8 @@ export class CPoliceStation extends CStaticObject {
         const var_28 = zeroInit({}, 'CPtr');      // [ebp-0x28] stack CPtr (decision X2 / X3)
         const var_24 = zeroInit({}, 'CPtr');      // [ebp-0x24] stack CPtr (decision X2 / X3)
         // 0x429f6a..0x429f88: sub_43c150(world, &var_28) -> sub_403430(ecx = result) -> sub_402cb0(&var_24, v); push dword [eax]
-        const var_44_7 = sub_402cb0(var_24, sub_403430(sub_43c150(this.field_0x8, var_28))).field_0x0;
-        sub_43af10(this.field_0x8, ebx_3, 1, var_44_7);   // 0x429f8a..0x429f92: push 1; push ebx; ecx = [this+8]
+        const var_44_7 = sub_402cb0(var_24, sub_403430(this.field_0x8.copyGameTimeTo(var_28))).field_0x0;
+        this.field_0x8.scheduleEvent(ebx_3, 1, var_44_7);   // 0x429f8a..0x429f92: push 1; push ebx; ecx = [this+8]
         return;                                   // 0x429f97: jmp 0x42a053
       }
       // 0x429f9c
@@ -278,8 +278,8 @@ export class CPoliceStation extends CStaticObject {
         const var_20 = zeroInit({}, 'CPtr');      // [ebp-0x20] stack CPtr
         const var_1c = zeroInit({}, 'CPtr');      // [ebp-0x1c] stack CPtr
         // 0x42a0b6..0x42a0d5
-        const var_44_15 = sub_402cb0(var_1c, sub_403430(sub_43c150(this.field_0x8, var_20))).field_0x0;
-        sub_43af10(this.field_0x8, ebx_7, 1, var_44_15);  // 0x42a0d7..0x42a0e0
+        const var_44_15 = sub_402cb0(var_1c, sub_403430(this.field_0x8.copyGameTimeTo(var_20))).field_0x0;
+        this.field_0x8.scheduleEvent(ebx_7, 1, var_44_15);  // 0x42a0d7..0x42a0e0
         return;                                   // 0x42a0e5: jmp 0x42a053
       }
       // 0x429fa6..0x429fba: cmp dx,3; je / cmp dx,1; jne 0x429fc0; cmp word [this+0x44],0; je 0x42a0ea
@@ -292,8 +292,8 @@ export class CPoliceStation extends CStaticObject {
         const var_18 = zeroInit({}, 'CPtr');      // [ebp-0x18] stack CPtr
         const var_14 = zeroInit({}, 'CPtr');      // [ebp-0x14] stack CPtr
         // 0x42a10f..0x42a12e
-        const var_44_19 = sub_402cb0(var_14, sub_403430(sub_43c150(this.field_0x8, var_18))).field_0x0;
-        sub_43af10(this.field_0x8, ebx_8, 1, var_44_19);  // 0x42a130..0x42a139
+        const var_44_19 = sub_402cb0(var_14, sub_403430(this.field_0x8.copyGameTimeTo(var_18))).field_0x0;
+        this.field_0x8.scheduleEvent(ebx_8, 1, var_44_19);  // 0x42a130..0x42a139
         return;                                   // 0x42a13e: jmp 0x42a053
       }
       // 0x429fc0: cmp dx, 5; jne 0x42a053
@@ -313,8 +313,8 @@ export class CPoliceStation extends CStaticObject {
         const var_10 = zeroInit({}, 'CPtr');      // [ebp-0x10] stack CPtr
         const var_c = zeroInit({}, 'CPtr');       // [ebp-0xc] stack CPtr
         // 0x42a024..0x42a043
-        const var_44_11 = sub_402cb0(var_c, sub_403430(sub_43c150(this.field_0x8, var_10))).field_0x0;
-        sub_43af10(this.field_0x8, ebx_5, 1, var_44_11);  // 0x42a045..0x42a04e
+        const var_44_11 = sub_402cb0(var_c, sub_403430(this.field_0x8.copyGameTimeTo(var_10))).field_0x0;
+        this.field_0x8.scheduleEvent(ebx_5, 1, var_44_11);  // 0x42a045..0x42a04e
       }
       // 0x42a053: epilogue, ret 0xc
     }

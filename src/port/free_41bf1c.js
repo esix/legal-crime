@@ -32,7 +32,6 @@ import { DispatchMessageA, GetMessageA, MessageBoxA, TranslateMessage } from "..
 import { sub_419337 } from "./CApp_part1.js";
 import { sub_419f10 } from "./CApp_part2.js";
 import { sub_467000 } from "./CStringTable.js";
-import { sub_43ab00, sub_43bfb0, sub_460868 } from "./classes.ts";
 import { sub_469380, sub_46a378, sub_46c208 } from "./crt.js";
 import { sub_419251 } from "./free_4167a0.js";
 // </imports>
@@ -42,19 +41,16 @@ import { sub_419251 } from "./free_4167a0.js";
 // (dispatch 0x41bd79). Its code belongs to sub_41adb0 (CApp_part3.js). Kept as a throwing stub.
 export const sub_41bf1c = unported('sub_41bf1c'); // fragment of sub_41adb0 (jump-table case), not an entry point
 
-
 // Port of sub_41c131 — PseudoC-result/sub_41c131.c; ghidra (absent, inside fcn.0041adb0.c); disasm 0x41c131
 // Not a function: _abi.json "fragment_of": ["sub_41adb0"]; entry 11 of the jump table at 0x478df4
 // (dispatch 0x41bd79). Its code belongs to sub_41adb0 (CApp_part3.js). Kept as a throwing stub.
 export const sub_41c131 = unported('sub_41c131'); // fragment of sub_41adb0 (jump-table case), not an entry point
-
 
 // Port of sub_41c1e7 — PseudoC-result/sub_41c1e7.c; ghidra (absent, inside fcn.0041adb0.c); disasm 0x41c1e7
 // Not a function: _abi.json "fragment_of": ["sub_41adb0"]; entry 2 of the jump table at 0x478df4 (dispatch
 // 0x41bd79) and entry 6 of the jump table at 0x478de4 (dispatch 0x41bc8d). Its code belongs to sub_41adb0
 // (CApp_part3.js). Kept as a throwing stub.
 export const sub_41c1e7 = unported('sub_41c1e7'); // fragment of sub_41adb0 (jump-table case), not an entry point
-
 
 // Port of sub_41eae8 — PseudoC-result/sub_41eae8.c; ghidra fcn.0041eae8.c; disasm 0x41eae8
 // cdecl (s0 = string to search, s1 = option name, s2 = output buffer or NULL, s3 = max chars), plain ret.
@@ -132,7 +128,6 @@ export function sub_41eae8(s0, s1, s2, s3) {
     s2[edx] = 0;                                        // 0x41eb91..0x41eb94: mov eax,[ebp+0x10]; mov byte [eax+edx], 0
     return 0;                                           // 0x41eb98: xor eax, eax
 }
-
 
 // Port of sub_41ebd5 — PseudoC-result/sub_41ebd5.c; ghidra fcn.0041ebd5.c; disasm 0x41ebd5
 // stdcall WinMain(s0 = hInstance, s1 = hPrevInstance (unused), s2 = lpCmdLine, s3 = nCmdShow), ret 0x10.
@@ -228,36 +223,23 @@ export function sub_41ebd5(s0, s1, s2, s3) {
     return var_11c.field_0x8;                           // 0x41ecd2: mov eax, [ebp-0x114] (MSG.wParam); ret 0x10
 }
 
-
 // Port of sub_41ed90 — PseudoC-result/sub_41ed90.c; ghidra (absent, inside fcn.0041ebd5.c); disasm 0x41ed90
 // Not a function: _abi.json "fragment_of": ["sub_41ebd5"]; entries 2..4 of the jump table at 0x478f1c
 // (dispatch 0x41ed36). Ported inline in sub_41ebd5 above. Kept as a throwing stub.
 export const sub_41ed90 = unported('sub_41ed90'); // fragment of sub_41ebd5 (jump-table case), not an entry point
-
 
 // Port of sub_41edba — PseudoC-result/sub_41edba.c; ghidra (absent, inside fcn.0041ebd5.c); disasm 0x41edba
 // Not a function: _abi.json "fragment_of": ["sub_41ebd5"]; entries 2..4 of the jump table at 0x478f08
 // (dispatch 0x41ec32). Ported inline in sub_41ebd5 above. Kept as a throwing stub.
 export const sub_41edba = unported('sub_41edba'); // fragment of sub_41ebd5 (jump-table case), not an entry point
 
-
 // Port of sub_41ede4 — PseudoC-result/sub_41ede4.c; ghidra fcn.0041ede4.c; disasm 0x41ede4
 // atexit callback (registered by `push 0x41ede4; call 0x46c1c0` @0x41ee00 in sub_41edf3): destroys the
 // static CCDAudio instance at 0x4a0e54.
 export function sub_41ede4() {
-    sub_460868(G.data_4a0e54);                          // 0x41ede7..0x41edec: mov ecx, 0x4a0e54; call 0x460868
+    G.data_4a0e54.destroy();                          // 0x41ede7..0x41edec: mov ecx, 0x4a0e54; call 0x460868
     return; // eax not set: original returns caller's stale eax (0x41edf2: ret; sub_460868 returns none)
 }
-
-
-// Port of sub_41ef90 — PseudoC-result/sub_41ef90.c; ghidra fcn.0041ef90.c; disasm 0x41ef90
-// __thiscall (ecx = the focused CTextWidgetBase* from CApp+0xd874, callers 0x41b1b3 / 0x41b247), plain ret.
-// Returns the unaligned dword at +0x7 (CTextWidgetBase widget kind tag).
-export function sub_41ef90(ecx) {
-    const var_4 = ecx;                                  // 0x41ef94: mov [ebp-0x4], ecx
-    return var_4.field_0x7;                             // 0x41ef97..0x41ef9a: mov eax,[ebp-0x4]; mov eax,[eax+0x7]
-}
-
 
 // Port of sub_41eff0 — PseudoC-result/sub_41eff0.c; ghidra fcn.0041eff0.c; disasm 0x41eff0
 // __thiscall (ecx = CRefItem_48d620 item, e.g. from CApp+0x68 via sub_43e305 @0x41c464), plain ret.
@@ -269,7 +251,6 @@ export function sub_41eff0(ecx) {
     return var_4.field_0xc;                             // 0x41effa: mov ax, word [eax+0xc]
 }
 
-
 // Port of sub_41f0b0 — PseudoC-result/sub_41f0b0.c; ghidra fcn.0041f0b0.c; disasm 0x41f0b0
 // __thiscall (ecx = CBuffer256 packet), 1 stack slot (ret 4): s0 = destination of 0x10 bytes.
 // Copies the 16-byte block at +0x10c to s0. Returns memcpy's eax (dst).
@@ -278,7 +259,6 @@ export function sub_41f0b0(ecx, s0) {
     // 0x41f0b7..0x41f0c5: push 0x10; push &this[0x10c]; push [ebp+0x8]; call 0x469380; add esp, 0xc
     return sub_469380(s0, var_4.field_0x10c, 0x10);
 }
-
 
 // Port of sub_420766 — PseudoC-result/sub_420766.c; ghidra fcn.00420766.c; disasm 0x420766
 // cdecl, no params, plain ret. Private LCG (state 0x47ca94): s = s*0x41c64e6d + 0x3039; return hi16(s) & 0x7fff.
@@ -292,7 +272,6 @@ export function sub_420766() {
     return hi16u(G.data_47ca94) & 0x7fff;
 }
 
-
 // Port of sub_4207d0 — PseudoC-result/sub_4207d0.c; ghidra fcn.004207d0.c; disasm 0x4207d0
 // cdecl, no params, plain ret. ax-only return: the word at 0x47ca90 (read-only, file value 0x26 =
 // number of block types). The upper 16 bits of eax are the caller's stale eax.
@@ -301,7 +280,6 @@ export function sub_4207d0() {
     // caller (0x403a7e in sub_4037b6) uses ax alone (0x403a83: cmp ax, word [ebp-0x32]).
     return ro_u16(0x47ca90);                            // 0x4207d3: mov ax, word [0x47ca90]
 }
-
 
 // Port of sub_4207e0 — PseudoC-result/sub_4207e0.c; ghidra fcn.004207e0.c; disasm 0x4207e0
 // cdecl (s0 = block type, low word used), plain ret. Returns the 16-bit word at 0x47c830 + type*16
@@ -312,7 +290,6 @@ export function sub_4207e0(s0) {
     return setLo16(eax, ro_u16(eax + 0x47c830));        // 0x4207ea: mov ax, word [eax+0x47c830]
 }
 
-
 // Port of sub_4207f3 — PseudoC-result/sub_4207f3.c; ghidra fcn.004207f3.c; disasm 0x4207f3
 // cdecl (s0 = block type, low word used), plain ret. Returns the 16-bit word at 0x47c832 + type*16
 // (block type table data_47C830, +2); upper 16 bits of eax = upper half of (type << 4).
@@ -321,7 +298,6 @@ export function sub_4207f3(s0) {
     eax = eax << 4;                                     // 0x4207fa: shl eax, 4
     return setLo16(eax, ro_u16(eax + 0x47c832));        // 0x4207fd: mov ax, word [eax+0x47c832]
 }
-
 
 // Port of sub_420806 — PseudoC-result/sub_420806.c; ghidra fcn.00420806.c; disasm 0x420806
 // cdecl, 6 slots (caller 0x403aff pushes 6, cleans 0x18): s0 = block type (word), s1 = byte grid (char*),
@@ -362,7 +338,6 @@ export function sub_420806(s0, s1, s2, s3, s4, s5) {
     return 1;                                           // 0x4208c4: mov eax, 1
 }
 
-
 // Port of sub_420b10 — PseudoC-result/sub_420b10.c; ghidra fcn.00420b10.c; disasm 0x420b10
 // cdecl (s0, s1), plain ret. Returns 1 if s0 < s1 (unsigned), else 0.
 export function sub_420b10(s0, s1) {
@@ -370,13 +345,11 @@ export function sub_420b10(s0, s1) {
     return ult(s0, s1) ? 1 : 0;
 }
 
-
 // Port of sub_420b20 — PseudoC-result/sub_420b20.c; ghidra fcn.00420b20.c; disasm 0x420b20
 // cdecl, no params, plain ret. Returns the constant 0x5a0.
 export function sub_420b20() {
     return 0x5a0;                                       // 0x420b23: mov eax, 0x5a0
 }
-
 
 // Port of sub_4212c2 — PseudoC-result/sub_4212c2.c; ghidra fcn.004212c2.c; disasm 0x4212c2
 // cdecl (s0 = business index into the 0x30-byte table 0x47ddc0), plain ret. Returns a 0/1/2 class from the
@@ -415,25 +388,6 @@ export function sub_4212c2(s0) {
     return 1;                                           // 0x421355: mov eax, 1
 }
 
-
-// Port of sub_426910 — PseudoC-result/sub_426910.c; ghidra fcn.00426910.c; disasm 0x426910
-// __thiscall (ecx = map-list item CRefItem_48dda8, iterated via sub_448393 in sub_4249e7), plain ret.
-// Returns the dword at +0x208.
-export function sub_426910(ecx) {
-    const var_4 = ecx;                                  // 0x426914: mov [ebp-0x4], ecx
-    return var_4.field_0x208;                           // 0x426917..0x42691a: mov eax,[ebp-0x4]; mov eax,[eax+0x208]
-}
-
-
-// Port of sub_426950 — PseudoC-result/sub_426950.c; ghidra fcn.00426950.c; disasm 0x426950
-// __thiscall (ecx = map-list item CRefItem_48dda8, callers 0x424a5b / 0x464989), plain ret.
-// Returns &this+0x8 (the embedded char[0x100] name buffer).
-export function sub_426950(ecx) {
-    const var_4 = ecx;                                  // 0x426954: mov [ebp-0x4], ecx
-    return var_4.field_0x8;                             // 0x426957..0x42695a: mov eax,[ebp-0x4]; add eax, 0x8
-}
-
-
 // Port of sub_426990 — PseudoC-result/sub_426990.c; ghidra fcn.00426990.c; disasm 0x426990
 // __thiscall (ecx = list item returned by sub_444a70, e.g. 0x424d09 in sub_424c51), plain ret.
 // Returns the dword at +0x5c.
@@ -446,7 +400,6 @@ export function sub_426990(ecx) {
     return rd32(var_4.field_0x24, 0x38);                // 0x426997..0x42699a: mov eax,[ebp-0x4]; mov eax,[eax+0x5c]
 }
 
-
 // Port of sub_4269d0 — PseudoC-result/sub_4269d0.c; ghidra fcn.004269d0.c; disasm 0x4269d0
 // __thiscall (ecx = map-list item CRefItem_48dda8, callers 0x424e54 / 0x425f7e), plain ret.
 // Returns the dword at +0x20c (player count of the map).
@@ -454,7 +407,6 @@ export function sub_4269d0(ecx) {
     const var_4 = ecx;                                  // 0x4269d4: mov [ebp-0x4], ecx
     return var_4.field_0x20c;                           // 0x4269d7..0x4269da: mov eax,[ebp-0x4]; mov eax,[eax+0x20c]
 }
-
 
 // Port of sub_426a10 — PseudoC-result/sub_426a10.c; ghidra fcn.00426a10.c; disasm 0x426a10
 // __thiscall (ecx = list item, same objects as sub_426990), 1 stack slot (ret 4): s0 = new value of +0x5c.
@@ -468,31 +420,3 @@ export function sub_426a10(ecx, s0) {
     return eax;                                         // 0x426a23: ret 4 (eax = s0)
 }
 
-
-// Port of sub_427be3 — PseudoC-result/sub_427be3.c; ghidra fcn.00427be3.c; disasm 0x427be3
-// cdecl (s0 = CWorld*, s1 = argument for the block's slot 0x15c, s2 = packed cell (x | y<<16)), plain ret.
-// Returns 1 if the cell is valid and the block at that cell answers non-zero to vtable slot 0x15c(s1).
-// Stack sharing: s1 is pushed at 0x427bf8 before sub_43ab00 (ret 4, pops only s2) and stays on the stack;
-// eax pushed at 0x427c05 is popped by the CWorld slot +0x4 (sub_43ab22, ret 4, _vtables.json 0x48d2f0);
-// s1 is then consumed by slot 0x15c of the returned block (the function ends with pop ebx; pop ebp; ret
-// with no esp restore, so the two virtual calls together pop exactly these 2 slots).
-export function sub_427be3(s0, s1, s2) {
-    const ebx = s0;                                     // 0x427be7: mov ebx, [ebp+0x8]
-    // 0x427bea..0x427bef: push [ebp+0x10]; mov ecx, ebx; call 0x43bfb0
-    if (sub_43bfb0(ebx, s2) !== 0) {                    // 0x427bf4: test eax,eax; je 0x427c23
-        // 0x427bf8: push [ebp+0xc] (s1, left for slot 0x15c); 0x427bfb..0x427c00: push [ebp+0x10]; call 0x43ab00
-        const eax1 = sub_43ab00(ebx, s2);
-        // 0x427c05..0x427c0a: push eax; mov ecx, ebx; mov eax,[ebx]; call [eax+0x4]
-        const blk = ebx.getObjectById(eax1);
-        // Split of the 2 pushed slots: ebx is a CWorld. It is used as `this` of the direct CWorld methods
-        // sub_43bfb0 (0x427bef; reads the world dims +0x6/+0x8) and sub_43ab00 (0x427c00; reads the grid +0xe);
-        // vtable 0x48d2f0 (CWorld, stored only by its ctors/dtor 0x43a12a/0x43a38f/0x43a5d0/0x43a7cb) is the only
-        // vtable whose slot +0x4 is sub_43ab22 (ret 4 @0x43ab43 / 0x43ab4b); _vtables.json has no class derived from CWorld.
-        // So slot +0x4 pops eax and slot 0x15c pops s1 (_abi.json indirect_call_pops_unproven: 2 settled this way).
-        // 0x427c0d..0x427c11: mov ecx, eax; mov eax,[ecx]; call [eax+0x15c]
-        if (blk.canBeEnteredBy(s1) !== 0) {         // 0x427c17: test eax,eax; je 0x427c23
-            return 1;                                   // 0x427c1b: mov eax, 1
-        }
-    }
-    return 0;                                           // 0x427c23: xor eax, eax
-}

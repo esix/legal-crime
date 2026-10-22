@@ -40,7 +40,7 @@ import { sub_4085b3, sub_4085f6, sub_408780, sub_408810, sub_4089a0 } from "./CS
 import { sub_41f070, sub_433db0, sub_434340 } from "./CStartNetScreen_part1.js";
 import { sub_4366a5 } from "./CStartNetScreen_part3.js";
 import { sub_467000 } from "./CStringTable.js";
-import { sub_414da0, sub_41f040, sub_43c052, sub_43fab0, sub_43fbd4, sub_43fd95, sub_443fd0 } from "./classes.ts";
+import { sub_41f040, sub_43c052, sub_43fab0, sub_43fbd4, sub_43fd95, sub_443fd0 } from "./classes.ts";
 import { sub_469274, sub_46956c, sub_46a378, sub_46af0c } from "./crt.js";
 import { sub_419210 } from "./free_4167a0.js";
 import { sub_41f0b0 } from "./free_41bf1c.js";
@@ -253,7 +253,7 @@ export function sub_41d3e0(ecx, s0, s1, s2) {
                 // 0x41d4ae..0x41d4bb: cmp dword [eax+0xe890], 0; je 0x41d4e7
                 // 0x41d4bd..0x41d4c4: cmp dword [0x4a0e74], 0x14; jne 0x41d4e7
                 // 0x41d4c6..0x41d4d3: mov ecx, [eax+0xd878]; call 0x414da0; test eax, eax; jne 0x41d4e7
-                if (var_110.field_0xe890 !== 0 && G.data_4a0e74 === 0x14 && sub_414da0(var_110.field_0xd878) === 0) {
+                if (var_110.field_0xe890 !== 0 && G.data_4a0e74 === 0x14 && var_110.field_0xd878.isCommandRelayEnabled() === 0) {
                     var_110.field_0xd888 = 0xc;              // 0x41d4d5..0x41d4db: mov dword [eax+0xd888], 0xc
                 } else {
                     var_110.field_0xd888 = 6;                // 0x41d4e7..0x41d4ed: mov dword [eax+0xd888], 6

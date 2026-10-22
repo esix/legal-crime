@@ -11,7 +11,7 @@ import { zeroInit } from "../runtime/layouts.js";
 import { hi16s, idiv32, irem32, lo16s, lo16u, localRef, rd16s, setHi16, setLo16, wr32 } from "../runtime/mem.js";
 import { sub_437780, sub_437910 } from "./C437693.js";
 import { sub_402cb0, sub_403430 } from "./CPtr.js";
-import { CMapObject, setClass, sub_438560, sub_43ab00, sub_43af10, sub_43b187, sub_43c150 } from "./classes.ts";
+import { CMapObject, setClass, sub_438560, sub_43b187 } from "./classes.ts";
 import { sub_402d20 } from "./free_402d20.js";
 import { sub_416790 } from "./free_40f126.js";
 // </imports>
@@ -152,7 +152,7 @@ export class CMobileObject extends CMapObject {
       super.onAddedToWorld();                                // 0x4395c9..0x4395cb: mov ecx, ebx; call 0x438630
       // 0x4395d0..0x4395dc: lea eax,[ebp-0xc]; push eax; lea eax,[ebx+8]; mov ecx,[eax] (world);
       // mov [ebp-4], eax; call 0x43c150 (ret 4, consumes the pushed &var_c)
-      const eax_1 = sub_43c150(this.field_0x8, var_c);
+      const eax_1 = this.field_0x8.copyGameTimeTo(var_c);
       const eax_2 = sub_403430(eax_1);                // 0x4395e1..0x4395e3: mov ecx, eax; call 0x403430
       // 0x4395e8: push eax (eax_2 stays on the stack until the pop at 0x4395fe)
       const eax_3 = sub_416790();                     // 0x4395e9: call 0x416790
@@ -163,7 +163,7 @@ export class CMobileObject extends CMapObject {
       // 0x439601..0x439605: push eax; lea ecx,[ebp-8]; call 0x402cb0 (ret 4); 0x43960a: push dword [eax]
       const s2 = sub_402cb0(var_8, eax_5).field_0x0;
       // 0x43960c..0x439614: push 0x5; push ebx; mov eax,[ebp-4]; mov ecx,[eax] (world); call 0x43af10 (ret 0xc)
-      return sub_43af10(this.field_0x8, this, 5, s2);   // 0x439619..0x43961d: eax = its result; ret
+      return this.field_0x8.scheduleEvent(this, 5, s2);   // 0x439619..0x43961d: eax = its result; ret
     }
 
     // Port of sub_439620 — PseudoC-result/sub_439620.c; ghidra fcn.00439620.c; disasm 0x439620
@@ -183,12 +183,12 @@ export class CMobileObject extends CMapObject {
           const s1 = sub_402cb0(var_8, eax_1).field_0x0;
           // 0x439656..0x43965d: lea eax,[ebp-0xc]; push eax; mov ecx,[ebx+8]; call 0x43c150 (ret 4)
           // 0x439662: push dword [eax]
-          const s0b = sub_43c150(this.field_0x8, var_c).field_0x0;
+          const s0b = this.field_0x8.copyGameTimeTo(var_c).field_0x0;
           const eax_2 = sub_402d20(s0b, s1);          // 0x439664..0x439669: call 0x402d20; add esp, 0x8
           // 0x43966c..0x439670: push eax; lea ecx,[ebp-4]; call 0x402cb0 (ret 4); 0x439675: push dword [eax]
           const s2 = sub_402cb0(var_4, eax_2).field_0x0;
           // 0x439677..0x43967d: push 0x5; push ebx; mov ecx,[ebx+8]; call 0x43af10 (ret 0xc)
-          sub_43af10(this.field_0x8, this, 5, s2);
+          this.field_0x8.scheduleEvent(this, 5, s2);
         }
       }
       return 1;                                       // 0x439682: mov eax, 0x1; 0x43968b: ret 0x4
@@ -220,7 +220,7 @@ export class CMobileObject extends CMapObject {
       const ax = rd16s(frame, 0x0 + eax_1);           // 0x4396d6: mov ax, word [ebp+eax-0x10]
       this.field_0x2c = setHi16(this.field_0x2c, hi16s(this.field_0x2c) + ax); // 0x4396db: add word [ebx+0x2e], ax
       // 0x4396df..0x4396e5: push dword [ebx+0x2c]; mov ecx,[ebx+8]; call 0x43ab00 (ret 4)
-      const eax_2 = sub_43ab00(this.field_0x8, this.field_0x2c);
+      const eax_2 = this.field_0x8.getCellObjectId(this.field_0x2c);
       // 0x4396ea..0x4396f0: push eax; mov ecx,[ebx+8]; mov eax,[ecx]; call [eax+0x4]
       const world = this.field_0x8;
       const eax_3 = world.getObjectById(eax_2);

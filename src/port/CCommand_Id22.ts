@@ -9,7 +9,7 @@ import { zeroInit } from "../runtime/layouts.js";
 import { idiv32, lo16s } from "../runtime/mem.js";
 import { div, fromInt32, toFloat32 } from "../runtime/x87.js";
 import { sub_402cb0, sub_403430, sub_4208f0, sub_420a90 } from "./CPtr.js";
-import { CCommand, setClass, sub_426a90, sub_426af5, sub_42a150, sub_42edf0, sub_43a990, sub_43af10, sub_43b955, sub_43ba34, sub_43c150, sub_43c184 } from "./classes.ts";
+import { CCommand, setClass, sub_426a90, sub_426af5, sub_42a150, sub_42edf0 } from "./classes.ts";
 import { sub_46a378, sub_46af0c } from "./crt.js";
 import { sub_408a92 } from "./free_407e51.js";
 // </imports>
@@ -64,10 +64,10 @@ export class CCommand_Id22 extends CCommand {
         const var_60 = zeroInit({}, 'CPtr');  // [ebp-0x60] stack CPtr
         // 0x42770a..0x427713: lea ecx, [ebp-0x64]; push ecx; ecx = world; call sub_43c150; 0x427718: push dword [eax]
         // 0x42771a..0x427724: lea eax, [ebp-0x60]; push eax; ecx = this + 0x30; call sub_420a90
-        sub_420a90(this.field_0x30, var_60, sub_43c150(this.field_0x8, var_64).field_0x0);
+        sub_420a90(this.field_0x30, var_60, this.field_0x8.copyGameTimeTo(var_64).field_0x0);
         const var_5c = zeroInit({}, 'CPtr');  // [ebp-0x5c] stack CPtr
         // 0x427729..0x427739: lea eax, [ebp-0x5c]; push eax; ecx = world; call sub_43c150; ecx = eax; call sub_403430
-        const eax_1 = sub_403430(sub_43c150(this.field_0x8, var_5c));   // 0x42773e: push eax
+        const eax_1 = sub_403430(this.field_0x8.copyGameTimeTo(var_5c));   // 0x42773e: push eax
         // 0x42773f..0x427748: ecx = [this+0x2c] * 0x34; movsx eax, word [ecx+0x480e40]; 0x42774f: push eax
         const eax_2 = ro_i16(0x480e40 + Math.imul(this.field_0x2c, 0x34));
         const ebx_2 = this.getIssuingPlayer();   // 0x427750..0x427758: ecx = this; call [vt+0x78]; mov ebx, eax
@@ -88,7 +88,7 @@ export class CCommand_Id22 extends CCommand {
         const var_50 = zeroInit({}, 'CPtr');  // [ebp-0x50] stack CPtr
         // 0x4277a7..0x4277ab: push eax; lea ecx, [ebp-0x50]; call sub_402cb0; 0x4277b0: push dword [eax]
         // 0x4277b2..0x4277bf: push 0x3e8; push dword [ebp-0x68]; ecx = world; call sub_43af10
-        sub_43af10(this.field_0x8, this, 0x3e8, sub_402cb0(var_50, eax_5).field_0x0);
+        this.field_0x8.scheduleEvent(this, 0x3e8, sub_402cb0(var_50, eax_5).field_0x0);
         return 1;                             // 0x4277c4: jmp 0x4276a7
       }
       if (ax !== 0x3e8) {                     // 0x42754c..0x427550: cmp ax, 0x3e8; jne 0x4276a7
@@ -127,7 +127,7 @@ export class CCommand_Id22 extends CCommand {
               const type_1 = this.field_0x2c;
               // 0x4275f1..0x4275fc: push dword [this+0x28]; ecx = world; call sub_43b955 (ret 4: pops only the +0x28 push;
               // _abi.md §8: the player and type pushes are stack args 3 and 2 of sub_42a150)
-              const eax_7 = sub_43b955(this.field_0x8, this.field_0x28);
+              const eax_7 = this.field_0x8.findFreeRoadCellNearObject(this.field_0x28);
               // 0x427601..0x427609: push eax; push dword [[ebp-0x1c]] (world); ecx = esi; call sub_42a150
               esi = sub_42a150(esi, this.field_0x8, eax_7, type_1, eax_6);   // 0x42760e: mov esi, eax
             }
@@ -139,15 +139,15 @@ export class CCommand_Id22 extends CCommand {
               const eax_8 = this.getIssuingPlayer();   // 0x427627..0x42762c: ecx = this; call [vt+0x78]
               // 0x42762f: push eax (player); 0x427630..0x427639: push dword [this+0x28]; ecx = world; call sub_43ba34
               // (ret 4: pops only the +0x28 push; _abi.md §8: the player push is stack arg 3 of sub_42edf0)
-              const eax_9 = sub_43ba34(this.field_0x8, this.field_0x28);
+              const eax_9 = this.field_0x8.findFreeUnrestrictedRoadCellNearObject(this.field_0x28);
               // 0x42763e..0x427647: push eax; push dword [this+8]; ecx = esi; call sub_42edf0
               esi = sub_42edf0(esi, this.field_0x8, eax_9, eax_8);   // 0x42764c: mov esi, eax
             }
             edi = esi;                        // 0x42764e: mov edi, esi
           }
-          sub_43a990(this.field_0x8, edi);  // 0x427650..0x427657: push edi; ecx = world; call sub_43a990
+          this.field_0x8.registerObject(edi);  // 0x427650..0x427657: push edi; ecx = world; call sub_43a990
           // 0x42765c..0x427669: ecx = world; call sub_43c184; cmp eax, ebx; jne 0x42768c
-          if (sub_43c184(this.field_0x8) === ebx) {
+          if (this.field_0x8.getLocalPlayer() === ebx) {
             ebx = this.field_0x2c;          // 0x42766b..0x42766e: ebx = [this+0x2c]
             // 0x427671..0x427676: cmp ebx, 9; ja 0x42767d (unsigned); jmp dword [4*ebx + 0x4837c0]
             // Jump table 0x4837c0 (read-only, _globals.md B.2): 0x42767d 0x4277da 0x427824 0x427838 0x427810
@@ -196,7 +196,7 @@ export class CCommand_Id22 extends CCommand {
     getProgress(outProgress: any): any {
       const var_14 = zeroInit({}, 'CPtr');    // [ebp-0x14] stack CPtr
       // 0x427859..0x427867: lea eax, [ebp-0x14]; push eax; ecx = [ebx+8]; call sub_43c150; ecx = eax; call sub_403430
-      const eax_1 = sub_403430(sub_43c150(this.field_0x8, var_14));
+      const eax_1 = sub_403430(this.field_0x8.copyGameTimeTo(var_14));
       // 0x42786c: push eax; 0x42786d..0x427870: lea ecx, [ebx+0x30]; call sub_403430 (ecx preserved = &+0x30)
       const edx_1 = sub_403430(this.field_0x30);
       // 0x427875..0x42787a: edx = eax; pop eax; sub eax, edx; [ebp-0x1c] = eax

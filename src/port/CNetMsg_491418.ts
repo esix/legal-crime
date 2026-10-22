@@ -5,7 +5,7 @@
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { lo16s } from "../runtime/mem.js";
-import { CNetMsgBase, setClass, sub_43aef0, sub_4635b0 } from "./classes.ts";
+import { CNetMsgBase, setClass, sub_4635b0 } from "./classes.ts";
 // </imports>
 
 // Port of sub_464025 — PseudoC-result/sub_464025.c; ghidra fcn.00464025.c; disasm 0x464025
@@ -32,7 +32,7 @@ export class CNetMsg_491418 extends CNetMsgBase {
       // 0x46405f..0x464062: push edi (0); push 4; push 1; 0x464064: mov ecx, [ebp+0x8]; 0x464067: call sub_43aef0
       // (ret 4: pops only the 1 pushed at 0x464062). The dwords 4 and 0 (pushed at 0x464060/0x46405f) stay on the
       // stack and are the stack args of the list call [edx] at 0x464072 (§7a stack-sharing).
-      const esi = sub_43aef0(world, 1);                    // 0x46406c: mov esi, eax
+      const esi = world.getCategoryList(1);                    // 0x46406c: mov esi, eax
       let ebx: any = esi.vt0(4, 0);             // 0x46406e..0x464072: mov ecx, esi; mov edx, [esi]; call [edx]; 0x464074: mov ebx, eax
       // 0x464076..0x464078: test ebx, ebx; jne 0x464096
       if (ebx !== 0) {

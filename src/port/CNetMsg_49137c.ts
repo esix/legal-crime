@@ -3,7 +3,7 @@
 // (operator new(0xc) @0x46790a -> sub_4635e7). Slots +0x0 sub_463610, +0x4 sub_463650, +0x8 sub_4635e0.
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
-import { CNetMsgBase, setClass, sub_43aef0, sub_4635b0 } from "./classes.ts";
+import { CNetMsgBase, setClass, sub_4635b0 } from "./classes.ts";
 // </imports>
 
 // Port of sub_4635e7 — PseudoC-result/sub_4635e7.c; ghidra fcn.004635e7.c; disasm 0x4635e7
@@ -26,7 +26,7 @@ export class CNetMsg_49137c extends CNetMsgBase {
       // 0x463619..0x46361d: push 0; push 4; push 2; 0x46361f: mov ecx, [ebp+0x8]; 0x463622: call sub_43aef0
       // (ret 4: pops only the 2). The dwords 4 and 0 (pushed at 0x46361b/0x463619) stay on the stack and are the
       // stack args of the list call [edx] at 0x46362d (§7a stack-sharing).
-      const esi = sub_43aef0(world, 2);                    // 0x463627: mov esi, eax
+      const esi = world.getCategoryList(2);                    // 0x463627: mov esi, eax
       const ebx = esi.vt0(4, 0);           // 0x463629..0x46362d: mov ecx, esi; mov edx, [esi]; call [edx]; 0x46362f: mov ebx, eax
       // 0x463631..0x463635: mov ecx, ebx; mov edx, [ebx]; call [edx+0x64] (no NULL test on ebx in the original)
       const eax = ebx.vt64();

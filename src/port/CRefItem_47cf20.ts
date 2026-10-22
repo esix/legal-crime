@@ -2,7 +2,7 @@
 // Base CRefItem; field_0x10 = embedded CPtr (nested { field_0x0 }, decision X3).
 // <imports>
 import { sub_4208f0 } from "./CPtr.js";
-import { CRefItem, setClass, sub_4176c0, sub_417710 } from "./classes.ts";
+import { CRefItem, setClass, sub_4176c0 } from "./classes.ts";
 import { sub_46af0c } from "./crt.js";
 // </imports>
 
@@ -21,7 +21,7 @@ export class CRefItem_47cf20 extends CRefItem {
     // Deleting dtor (vtable 0x47cf20 slot +0). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flags.
     destroy(flags: any): any {
             setClass(this, CRefItem_47cf20);        // 0x420aea: mov dword [ebx], 0x47cf20
-            sub_417710(this);               // 0x420af0..0x420af2: mov ecx, ebx; call sub_417710
+            this.destructRefItem();               // 0x420af0..0x420af2: mov ecx, ebx; call sub_417710
             if ((flags & 0x1) !== 0) {       // 0x420af7..0x420afb: test byte [ebp+8], 1; je 0x420b06
                 sub_46af0c(this);           // 0x420afd..0x420b03: push ebx; call sub_46af0c (operator delete)
             }

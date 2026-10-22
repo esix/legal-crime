@@ -19,7 +19,6 @@ export function sub_442432(ecx) {
     return eax;
 }
 
-
 // Port of sub_4427e7 — PseudoC-result/sub_4427e7.c; ghidra fcn.004427e7.c; disasm 0x4427e7
 // Returns the dword at +0x88 (sub_4423c0 0x4423e3 loops i < 0x3e8 and picks the first element returning 0).
 export function sub_4427e7(ecx) {
