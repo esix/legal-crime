@@ -1,7 +1,7 @@
 // CControl_Id19 — vtable 0x485964, base CControl_Id07 0x47635c, size 0x18, factory id 0x13
 // (ControlsCommands.md §2.11). No own fields: +0x10 int32, +0x14 int16 inherited from CControl_Id07.
 // <imports>
-import { lo16u } from "../runtime/mem.js";
+import { uint16 } from "../runtime/mem.js";
 import { CControl_Id07, setClass } from "./classes.ts";
 // </imports>
 
@@ -20,7 +20,7 @@ export class CControl_Id19 extends CControl_Id07 {
     onTimerEvent(eventCode: any) {
       // returns ax only
       const localPlayer = this.world.getLocalPlayerNumber();
-      if (lo16u(localPlayer) === lo16u(this.playerNumber)) {
+      if (uint16(localPlayer) === uint16(this.playerNumber)) {
         const localSession = this.world.getLocalSessionId();
         if ((localSession | 0) === (this.sessionId | 0)) {
           this.world.markLocalPlayerJoined();

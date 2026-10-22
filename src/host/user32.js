@@ -7,14 +7,11 @@
 // child window's host procedure (contract in state.js) for the MCIWnd window (mm.js registers it as a child).
 import { H } from './state.js';
 import { callAddr } from '../runtime/fnreg.js';
-import { i16 } from '../runtime/mem.js';
-import {
-    hostSend, enqueuePosted, wakeHost, timerSet, timerKill, timersKillWindow, lastRetrievedMessage,
-    WM_CREATE, WM_DESTROY, WM_PAINT, WM_CLOSE, WM_ACTIVATEAPP, WM_KEYDOWN, WM_CHAR, WM_TIMER,
-} from './msgqueue.js';
+import { int16 } from '../runtime/mem.js';
+import { WM_ACTIVATEAPP, WM_CHAR, WM_CLOSE, WM_CREATE, WM_DESTROY, WM_KEYDOWN, WM_PAINT, WM_TIMER, enqueuePosted, hostSend, lastRetrievedMessage, timerKill, timerSet, timersKillWindow, wakeHost } from './msgqueue.js';
 import { cursorCss } from './cursor.js';
 import { rsrcLoadCursor, rsrcLoadIcon } from './resources.js';
-import { cstrToJs, cp1251Byte } from './text.js';
+import { cp1251Byte, cstrToJs } from './text.js';
 
 let nextWindowId = 1;   // host window identity (timer keys); not visible to the game
 
@@ -276,7 +273,7 @@ export function LoadIconA(hInstance, lpIconName) {
 // 0xff80 as SHORT when down, bit 0 = toggle; returned sign-extended (int16).
 export function GetKeyState(nVirtKey) {
     const s = H.keyState[nVirtKey & 0xff];
-    return i16(((s & 0x80) ? 0xff80 : 0) | (s & 0x01));
+    return int16(((s & 0x80) ? 0xff80 : 0) | (s & 0x01));
 }
 
 // GetSystemMetrics — IAT 0x401f9c; sub_419f10 @0x41a062 SM_CYSCREEN (1), @0x41a06b SM_CXSCREEN (0), used only as

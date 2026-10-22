@@ -12,7 +12,7 @@
 import { G } from "../runtime/globals.js";
 import { ro_i32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
-import { elemPtr, lo16u, localRef, ugt, ult } from "../runtime/mem.js";
+import { elemPtr, localRef, ugt, uint16, ult } from "../runtime/mem.js";
 import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
 import { CDib } from "./classes.ts";
 import { crtOperatorDelete, crtOperatorNew } from "./crt.js";
@@ -248,9 +248,9 @@ export class C408ea0 {
     // On a button: blits the pressed button, plays sound 0, sleeps 250 ms and returns button index + 1. Else 0.
     /** Presses the menu button under the point and returns its index + 1, or 0 if none. */
     handleClick(x: any, y: any) {
-      const my = lo16u(y);                               // edx is preserved by sub_407800
+      const my = uint16(y);                               // edx is preserved by sub_407800
       const primarySurf = G.data_477994.getPrimarySurface();
-      let eax = lo16u(x);
+      let eax = uint16(x);
       if (eax <= ro_i32(0x4769b4)) {
         return 0;
       }
@@ -289,9 +289,9 @@ export class C408ea0 {
     // else -1; plays sound 9 when it changes to a button. Returns this.
     /** Sets the hovered menu button from the point, playing a sound when it changes. */
     handleMouseMove(x: any, y: any) {
-      const my = lo16u(y);
+      const my = uint16(y);
       let hovered = -1;
-      const mx = lo16u(x);
+      const mx = uint16(x);
       if (mx > ro_i32(0x4769b4) && mx < ro_i32(0x4769b8)) {
         let i = 0;
         let entryPtr = 0x476990;                               // +4 dword of button entry 0

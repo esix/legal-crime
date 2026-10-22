@@ -19,7 +19,7 @@
 // <imports>
 import { ro_u8 } from "../runtime/image.js";
 import { initLayout } from "../runtime/layouts.js";
-import { i16, rd32, ref, ugt, ult, wr32 } from "../runtime/mem.js";
+import { int16, rd32, ref, ugt, ult, wr32 } from "../runtime/mem.js";
 import { atol, fclose, fgets, fopen, fprintf, memset, sscanf, strcmp, strcpy, strlen, strncpy } from "./crt.js";
 // </imports>
 
@@ -359,8 +359,8 @@ export class CAppConfig {
         this.commSettings[3], this.commSettings[4]);
       fprintf(file, 0x4765f5, this.currentEpisode);     // fprintf(esi, "%ld\n", [ebx+0x3b8])
       // "%d %d %d %d\n"
-      fprintf(file, 0x47660f, i16(this.usageCounters[0]), i16(this.usageCounters[1]),
-        i16(this.usageCounters[2]), i16(this.usageCounters[3]));
+      fprintf(file, 0x47660f, int16(this.usageCounters[0]), int16(this.usageCounters[1]),
+        int16(this.usageCounters[2]), int16(this.usageCounters[3]));
       fprintf(file, 0x47660b, this.highestEpisode);     // fprintf(esi, "%d\n", [ebx+0x3bc])
       fclose(file);                      // fclose(esi)
       return 0;

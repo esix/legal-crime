@@ -20,7 +20,7 @@
 //    [0], text from [1]); byte pointer `esi + ebx + 8` is field_0x8.subarray(ebx).
 // <imports>
 import { G } from "../runtime/globals.js";
-import { lo16s, uge, ult } from "../runtime/mem.js";
+import { int16, uge, ult } from "../runtime/mem.js";
 import { atoi, crtVecCtor } from "./crt.js";
 import { advanceSessionTurn, appendSessionRecord, formatPlayerCaughtUpRecord, markGameSessionClosing, parseMessageCode, parseMessageThirdByte } from "./free_440430.js";
 // </imports>
@@ -219,7 +219,7 @@ export function getPlayerNodeId(node) {
 // thiscall on Pool80, ret 4: (int16)+0x7a = low word of s0. Returns ax-only (the stored word).
 /** Sets a player node's player id word. */
 export function setPlayerNodeId(node, playerId) {
-  const id = lo16s(playerId);
+  const id = int16(playerId);
   node.field_0x7a = id;
   return id;
 }

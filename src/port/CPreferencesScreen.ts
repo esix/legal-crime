@@ -21,7 +21,7 @@
 import { G } from "../runtime/globals.js";
 import { ro_i32, ro_u32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
-import { fieldPtr, lo16u, localRef, ult } from "../runtime/mem.js";
+import { fieldPtr, localRef, uint16, ult } from "../runtime/mem.js";
 import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
 import { CDib } from "./classes.ts";
 import { crtOperatorDelete, crtOperatorNew } from "./crt.js";
@@ -347,8 +347,8 @@ export class CPreferencesScreen {
     // and saves it to "Capone.config").
     /** Focuses a clicked text box, presses OK/Cancel (OK saves config) returning 1, or forwards to sliders. */
     handleMouseDown(x: any, y: any) {
-      const px = lo16u(x);
-      const py = lo16u(y);
+      const px = uint16(x);
+      const py = uint16(y);
       const primary = G.data_477994.getPrimarySurface();
       if (this.playerNameInput.containsPoint(px, py) !== 0 && G.data_4779b4 === 0) {
         const focused = G.data_477994.getFocusedWidget();
@@ -420,8 +420,8 @@ export class CPreferencesScreen {
     // sub_406c00's eax.
     /** Forwards a mouse-button release (x, y, 1) to the three sliders. */
     handleMouseUp(x: any, y: any) {
-      const px = lo16u(x);
-      const py = lo16u(y);
+      const px = uint16(x);
+      const py = uint16(y);
       this.viewInsetSlider.dragThumb(px, py, 1);
       this.soundVolumeSlider.dragThumb(px, py, 1);
       return this.musicVolumeSlider.dragThumb(px, py, 1);
@@ -434,8 +434,8 @@ export class CPreferencesScreen {
     // to the three sliders. Returns the last sub_406c00's eax.
     /** Updates the hovered button (sound on change) and forwards the move to the three sliders. */
     handleMouseMove(x: any, y: any) {
-      const px = lo16u(x);
-      const py = lo16u(y);
+      const px = uint16(x);
+      const py = uint16(y);
       let hovered = -1;
       let i = 0;
       let rectPtr = 0x4889b0;                                 // RECT[0].bottom of table 0x4889a4

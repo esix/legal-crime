@@ -2,7 +2,7 @@
 // (ControlsCommands.md §3.8). No own fields (size 0x60 = CCommand_Id23). Execute (+0x2c) is the inherited
 // sub_428500; its own slot +0x88 (sub_42ed10) reads only +0x28 (actor).
 // <imports>
-import { lo16u } from "../runtime/mem.js";
+import { uint16 } from "../runtime/mem.js";
 import { CCommandEx, CCommand_Id23, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
 // </imports>

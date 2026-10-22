@@ -1,7 +1,7 @@
 // CEmptyLot — vtable 0x47cdb0, base CStaticObject, size 0x44, no own fields (StaticBuildings.md "CEmptyLot").
 // <imports>
 import { ro_u32 } from "../runtime/image.js";
-import { i16, ult } from "../runtime/mem.js";
+import { int16, ult } from "../runtime/mem.js";
 import { CStaticObject, setClass } from "./classes.ts";
 import { clearGameHudButton } from "./free_433b20.js";
 // </imports>
@@ -46,7 +46,7 @@ export class CEmptyLot extends CStaticObject {
       const spriteId = this.getSpriteId();
       // call sub_437780 (its eax is returned: 0x409499..0x40949e
       // only pop esi/ebx/ebp)
-      return surface.drawSprite(i16(spriteId), 0x113, 0x1e8, -1); // pushes: 0x409491 (eax), 0x409483, 0x40947e, 0x40947c
+      return surface.drawSprite(int16(spriteId), 0x113, 0x1e8, -1); // pushes: 0x409491 (eax), 0x409483, 0x40947e, 0x40947c
     }
 
     // Original: sub_420a70 at 0x420a70

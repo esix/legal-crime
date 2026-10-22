@@ -2,7 +2,7 @@
 // Base CRefItem_4777f8 (+0x8 = target). scheduledTime (+0xc) = embedded CPtr (nested { field_0x0 }, decision X3),
 // eventCode (+0x10) = int16 event code.
 // <imports>
-import { lo16s } from "../runtime/mem.js";
+import { int16 } from "../runtime/mem.js";
 import { CRefItem_4777f8, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
 // </imports>
@@ -45,7 +45,7 @@ export class CRefItem_4777f0 extends CRefItem_4777f8 {
     initRefItem4777f0(targetObj: any, code: any, time: any): any {
         this.initRefItem4777f8(targetObj);
         this.scheduledTime.value = time >>> 0;  // CPtr u32
-        this.eventCode = lo16s(code);
+        this.eventCode = int16(code);
         setClass(this, CRefItem_4777f0);
         return this;
     }

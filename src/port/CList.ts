@@ -7,7 +7,7 @@
 import { callAddr } from "../runtime/fnreg.js";
 import { ro_u32 } from "../runtime/image.js";
 import { initLayout } from "../runtime/layouts.js";
-import { i16, ule } from "../runtime/mem.js";
+import { int16, ule } from "../runtime/mem.js";
 import { CListNode } from "./classes.ts";
 import { strcmp } from "./crt.js";
 // </imports>
@@ -308,7 +308,7 @@ export class CList {
     // is held as head (+0x0), so every JS caller passes `field_0xe4.head (+0x0)`.
     /** Returns the list item count sign-extended from 16 bits. */
     getCountSigned() {
-        return i16(this.getCount());
+        return int16(this.getCount());
     }
 
     // Original: sub_45c443 at 0x45c443

@@ -29,7 +29,7 @@
 import { G } from "../runtime/globals.js";
 import { ro_f64, ro_i32, ro_u32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
-import { cbyte, elemPtr, lo16u, localRef, ugt } from "../runtime/mem.js";
+import { cbyte, elemPtr, localRef, ugt, uint16 } from "../runtime/mem.js";
 import { CreatePalette, CreatePen, DeleteObject, GetNearestPaletteIndex, LineTo, MoveToEx, SelectObject, Sleep } from "../runtime/win32.js";
 import { div, fcomSW, fromDouble, fromInt32, mul, neg, sub, toDouble } from "../runtime/x87.js";
 import { CDib, CPacket } from "./classes.ts";
@@ -680,8 +680,8 @@ export class C43c7f0 {
     // compares) switches the graph mode +0x78 by x and plays sound 0 when it changed; returns 0.
     /** Presses the exit button (returns 1) or switches the graph mode tab under the point (returns 0). */
     handleClick(x: any, y: any) {
-      const clickX = lo16u(x);
-      const clickY = lo16u(y);                               // edx is preserved by sub_407800
+      const clickX = uint16(x);
+      const clickY = uint16(y);                               // edx is preserved by sub_407800
       const primarySurf = G.data_477994.getPrimarySurface();
       const oldMode = this.graphMode;
       //                     movzx ecx, dx; cmp ecx, [0x48d4a8]; jl; cmp ecx, [0x48d4b0]; jg → 0x43dc07 (signed)
@@ -742,10 +742,10 @@ export class C43c7f0 {
     /** Sets the hovered-button state from the point, playing a sound when entering the button. */
     handleMouseMove(x: any, y: any) {
       let hovered = -1;
-      let coord = lo16u(x);
+      let coord = uint16(x);
       if (coord >= ro_i32(0x48d4a4)) {
         if (coord <= ro_i32(0x48d4ac)) {
-          coord = lo16u(y);
+          coord = uint16(y);
           if (coord >= ro_i32(0x48d4a8)) {
             if (coord <= ro_i32(0x48d4b0)) {
               hovered = 0;

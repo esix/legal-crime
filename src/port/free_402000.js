@@ -17,7 +17,7 @@
 // <imports>
 import { loadPictureBitmap } from "../host/gdi.js";
 import { zeroInit } from "../runtime/layouts.js";
-import { cbyte, hi16s, lo16s, localRef, rd16u, rd32, sbyteN, ult, unported } from "../runtime/mem.js";
+import { cbyte, highInt16, int16, localRef, rd16u, rd32, sbyteN, ult, unported } from "../runtime/mem.js";
 import { CreateCompatibleDC, DeleteDC, DeleteObject, FindResourceA, GetObjectA, GetPixel, LoadResource, LockResource, OutputDebugStringA, SelectObject, SetPixel, StretchBlt, _lclose, _lopen, _lread } from "../runtime/win32.js";
 import { add, sqrt } from "../runtime/x87.js";
 import { crtFtoUint16, fclose, fflush, fprintf, free, fsopen, malloc, memmove, memset, msize, pow, strncpy } from "./crt.js";
@@ -62,22 +62,22 @@ export function getMinRectCornerDistance(xRangeA, yRangeA, xRangeB, yRangeB) {
     const A = new Int16Array(8);
     // B[] at [ebp-0x2c] (stride 4)
     const B = new Int16Array(8);
-    A[0] = lo16s(xRangeA);
-    A[2] = lo16s(xRangeA);
-    A[4] = hi16s(xRangeA);
-    A[6] = hi16s(xRangeA);
-    B[0] = lo16s(xRangeB);
-    B[2] = lo16s(xRangeB);
-    B[4] = hi16s(xRangeB);
-    B[6] = hi16s(xRangeB);
-    A[1] = lo16s(yRangeA);
-    A[3] = hi16s(yRangeA);
-    A[5] = lo16s(yRangeA);
-    A[7] = hi16s(yRangeA);
-    B[1] = lo16s(yRangeB);
-    B[3] = hi16s(yRangeB);
-    B[5] = lo16s(yRangeB);
-    B[7] = hi16s(yRangeB);
+    A[0] = int16(xRangeA);
+    A[2] = int16(xRangeA);
+    A[4] = highInt16(xRangeA);
+    A[6] = highInt16(xRangeA);
+    B[0] = int16(xRangeB);
+    B[2] = int16(xRangeB);
+    B[4] = highInt16(xRangeB);
+    B[6] = highInt16(xRangeB);
+    A[1] = int16(yRangeA);
+    A[3] = highInt16(yRangeA);
+    A[5] = int16(yRangeA);
+    A[7] = highInt16(yRangeA);
+    B[1] = int16(yRangeB);
+    B[3] = highInt16(yRangeB);
+    B[5] = int16(yRangeB);
+    B[7] = highInt16(yRangeB);
     // loop test 0x403276..0x40327e: inc word
     for (let i = 0; i < 4; i = (i + 1) & 0xffff) {
         // index movsx word i * 4
@@ -97,7 +97,7 @@ export function getMinRectCornerDistance(xRangeA, yRangeA, xRangeB, yRangeB) {
             // x87 sqrt on the 80-bit sum, §12a / §11 pow decision
             const r = sqrt(add(st0_2, st0_1));
             const dist = crtFtoUint16(r);       // ST0 X87 → uint16 chop
-            if (lo16s(dist) < lo16s(minDist)) {
+            if (int16(dist) < int16(minDist)) {
                 minDist = dist;
             }
         }
@@ -160,7 +160,7 @@ export function writeTextLogInt8(textLog, value) {
 // UNVERIFIED: owning class unknown (no references to 0x4052e0); see sub_4052b5.
 /** Writes a signed word followed by a space to the text log file. */
 export function writeTextLogInt16(textLog, value) {
-    return fprintf(textLog.field_0x4, 0x476538, lo16s(value));
+    return fprintf(textLog.field_0x4, 0x476538, int16(value));
 }
 
 // Original: sub_405305 at 0x405305

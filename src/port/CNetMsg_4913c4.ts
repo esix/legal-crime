@@ -2,7 +2,7 @@
 // §CNetMsg_4913c4). Episode goal condition (VCOND 2, created by sub_4670a5 @0x46796e). +0x8 is a word.
 // Slots: +0x0 sub_463a40, +0x4 sub_463ac0, +0x8 sub_4635e0 (inherited).
 // <imports>
-import { lo16s } from "../runtime/mem.js";
+import { int16 } from "../runtime/mem.js";
 import { CNetMsgBase, setClass } from "./classes.ts";
 // </imports>
 
@@ -29,7 +29,7 @@ export class CNetMsg_4913c4 extends CNetMsgBase {
           obj = objList.seek(5, 0);
         } while (obj !== 0);
       }
-      if (lo16s(this.requiredCount) <= count) {
+      if (int16(this.requiredCount) <= count) {
         return 1;
       }
       return 0;
@@ -52,7 +52,7 @@ export class CNetMsg_4913c4 extends CNetMsgBase {
       this.initNetMsgBase();                                    // CNetMsgBase ctor
       setClass(this, CNetMsg_4913c4);
       this.player = ownerPlayer;
-      this.requiredCount = lo16s(required);
+      this.requiredCount = int16(required);
       this.illegalKind = kind | 0;
       return this;
     }

@@ -3,7 +3,7 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
-import { csbyte, fieldPtr, i16, lo16s, localRef, ref } from "../runtime/mem.js";
+import { csbyte, fieldPtr, int16, localRef, ref } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_10, Ordinal_WSOCK32_52, Ordinal_WSOCK32_9 } from "../runtime/win32.js";
 import { CBuffer256, setClass } from "./classes.ts";
 import { crtOperatorDelete, memmove } from "./crt.js";
@@ -69,7 +69,7 @@ export class CRefItem {
     /** Constructor (CRefItem). */
     initRefItem(tagValue: any): any {
         setClass(this, CRefItem);
-        this.tag = lo16s(tagValue);
+        this.tag = int16(tagValue);
         this.refCount = 0;
         return this;
     }
@@ -193,7 +193,7 @@ export class CRefItem {
             // assumed to be a struct with field_0xa = h_length (int16) and field_0xc = h_addr_list (JS Array of byte buffers).
             // The h_length host bytes are deserialized into sin_addr (and on into sin_zero when h_length > 4) by the
             // sub_469380 struct<->bytes rule.
-            memmove(fieldPtr(addr, 4), hostEnt.field_0xc[0], i16(hostEnt.field_0xa));
+            memmove(fieldPtr(addr, 4), hostEnt.field_0xc[0], int16(hostEnt.field_0xa));
         } else {
             addr.field_0x4 = Ordinal_WSOCK32_10(hostBuf) >>> 0;
         }
@@ -240,7 +240,7 @@ export class CRefItem {
         // to be a struct with field_0xa = h_length (int16) and field_0xc = h_addr_list (JS Array of byte buffers).
         // The h_length host bytes are deserialized into sin_addr (and on into sin_zero when h_length > 4) by the
         // sub_469380 struct<->bytes rule.
-        memmove(fieldPtr(addr, 4), hostEnt.field_0xc[0], i16(hostEnt.field_0xa));
+        memmove(fieldPtr(addr, 4), hostEnt.field_0xc[0], int16(hostEnt.field_0xa));
       } else {
         addr.field_0x4 = Ordinal_WSOCK32_10(hostBuf) >>> 0;
       }
@@ -256,7 +256,7 @@ export class CRefItem {
       const r = packet.readMsg7aTexts(this.field_0x8, portRef, this.field_0x59);
       this.field_0xb0 = r | 0;
       if (r !== 0) {
-        this.field_0xac = i16(portRef.get());
+        this.field_0xac = int16(portRef.get());
       }
       if (packet !== 0) {
         packet.destroy(1);

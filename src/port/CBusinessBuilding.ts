@@ -46,7 +46,7 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_f32, ro_f64, ro_i16, ro_i32, ro_u16, ro_u32 } from "../runtime/image.js";
-import { cbyte, fieldPtr, hi16s, i16, idiv32, irem32, lo16s, lo16u, localRef, pack16, setLo16, u16, udiv32, uge, ugt, ule, ult, unported, urem32 } from "../runtime/mem.js";
+import { cbyte, fieldPtr, highInt16, idiv32, int16, irem32, localRef, pack16, setLo16, udiv32, uge, ugt, uint16, ule, ult, unported, urem32 } from "../runtime/mem.js";
 import { div, fcomSW, fromDouble, fromInt32, mul, sub, toFloat32 } from "../runtime/x87.js";
 import { CCommandEx_48da88, CCommand_Id21, CCommand_Id24, CCommand_Id30, CCommand_Id33, CPtr, CStaticObject, randomBelow, setClass } from "./classes.ts";
 import { crtFtoUint16, crtFtol, crtLoadDouble, crtUint32ToDouble, sprintf, strncpy } from "./crt.js";
@@ -134,7 +134,7 @@ export class CBusinessBuilding extends CStaticObject {
     // Original: sub_420ed5 at 0x420ed5
     // vtable slot +0x2c (timer event); thiscall (this, s0 = event id, read as word), ret 4 (0x42101c). Returns 1.
     onTimerEvent(eventCode: any) {
-      const code = lo16s(eventCode);
+      const code = int16(eventCode);
       if (code === 4) {
         const nowTmp = new CPtr();  // [ebp-0x38] stack CPtr (decision X2 / X3)
         const intervalTmp = new CPtr();  // [ebp-0x34] stack CPtr (decision X2 / X3)
@@ -151,7 +151,7 @@ export class CBusinessBuilding extends CStaticObject {
         }
         if (!skip) {
           const maxHp = this.getMaxHitPoints();
-          if (ugt(maxHp, u16(this.hitPoints))) {
+          if (ugt(maxHp, uint16(this.hitPoints))) {
             this.adjustHitPoints(5, 0);
           }
         }
@@ -249,18 +249,18 @@ export class CBusinessBuilding extends CStaticObject {
       // only dereferenced: every `*[ebp-0x14]` below reads edi.world (+0x8))
       tail: {
         if (this.world.getLocalPlayer() === this.owner && this.currentCommand === 0) {
-          if (G.data_48029c !== 0 && lo16s(G.data_4802a0) !== 0) {
+          if (G.data_48029c !== 0 && int16(G.data_4802a0) !== 0) {
             if (G.data_48029c !== this) {
               break tail;
             }
-            if (lo16s(G.data_4802a0) === 0) {
+            if (int16(G.data_4802a0) === 0) {
               break tail;
             }
             let row = 0;                 // [ebp-0x1c] word counter (stored as u16)
             let bizType = 0;                    // only si is incremented, so esi's upper 16 bits stay 0
             // alias of &this->owner (+0x14), only dereferenced
             do {
-              const typeOffset = lo16s(bizType) * 0x30;
+              const typeOffset = int16(bizType) * 0x30;
               const categoryAddr = typeOffset + 0x47dde4;   // table entry +0x24 (category)
               next: {
                 if (ro_i32(categoryAddr) !== 3) {
@@ -272,37 +272,37 @@ export class CBusinessBuilding extends CStaticObject {
                 if (ro_i32(typeOffset + 0x47ddcc) !== ro_i32(0x47ddcc + Math.imul(this.businessType, 0x30))) {
                   break next;
                 }
-                if (ro_i32(typeOffset + 0x47ddd0) !== lo16s(G.data_4802a0)) {
+                if (ro_i32(typeOffset + 0x47ddd0) !== int16(G.data_4802a0)) {
                   break next;
                 }
                 // ret 4); test eax, eax; je 0x4219e1
                 const own = this.owner;
-                if (own.canOpenBusiness(lo16s(bizType)) === 0) {
+                if (own.canOpenBusiness(int16(bizType)) === 0) {
                   break next;
                 }
                 if ((row) < 5) {
                   // (CPlayer sub_4313c6, ret 4); 0x4218f0: mov ebx, eax
                   const own2 = this.owner;
-                  const policePoints = own2.getBusinessPolicePoints(lo16s(bizType));
+                  const policePoints = own2.getBusinessPolicePoints(int16(bizType));
                   if (policePoints < 1) {
                     const numStr = formatNumberWithSpaces(ro_i32(typeOffset + 0x47ddc4));
                     // pops its 2 slots; the name and eax stay as sprintf args
                     const fmt = G.data_4a0cc0.getString(0x1e, 9);
                     sprintf(msgBuffer, fmt, ro_u32(typeOffset + 0x47ddc0), numStr);
                   } else if (policePoints === 1) {
-                    const typeOffset2 = lo16s(bizType) * 0x30;
+                    const typeOffset2 = int16(bizType) * 0x30;
                     const numStr = formatNumberWithSpaces(ro_i32(typeOffset2 + 0x47ddc4));
                     const fmt = G.data_4a0cc0.getString(0x1e, 0xa);
                     sprintf(msgBuffer, fmt, ro_u32(typeOffset2 + 0x47ddc0), numStr);
                   } else {
-                    const typeOffset3 = lo16s(bizType) * 0x30;
+                    const typeOffset3 = int16(bizType) * 0x30;
                     const numStr = formatNumberWithSpaces(ro_i32(typeOffset3 + 0x47ddc4));
                     const fmt = G.data_4a0cc0.getString(0x1e, 0xb);
                     sprintf(msgBuffer, fmt, ro_u32(typeOffset3 + 0x47ddc0), numStr, policePoints);
                   }
                   // not read by sub_4383b0, _abi.json
                   // (esi's upper 16 bits are 0, so the pushed dword is (si + 0x1e) & 0xffff)
-                  setGameHudButton((bizType + 0x1e) & 0xffff, lo16s(row), 0xad4, msgBuffer, 0x75);
+                  setGameHudButton((bizType + 0x1e) & 0xffff, int16(row), 0xad4, msgBuffer, 0x75);
                 }
                 row = (row + 1) & 0xffff;
               }
@@ -533,7 +533,7 @@ export class CBusinessBuilding extends CStaticObject {
       // vt+0x68 = sub_422158 pops nothing (plain ret), so the three dwords stay on the stack and become
       // sub_437780's stack args 2..4 (_abi.md §8, 0x42181a).
       const spriteId = this.getSpriteId();
-      return surface.drawSprite(lo16s(spriteId), 0x113, 0x1e8, -1);
+      return surface.drawSprite(int16(spriteId), 0x113, 0x1e8, -1);
     }
 
     // Original: sub_421c53 at 0x421c53
@@ -578,7 +578,7 @@ export class CBusinessBuilding extends CStaticObject {
     // are its case bodies and are ported inline here.
     issueCommand(commandId: any) {
       // only di is written; edi's upper 16 bits keep the caller's edi
-      const cmd = lo16s(commandId);
+      const cmd = int16(commandId);
       const tableIdx = cmd - 1;
       let caseIdx = -1;                     // -1: default (0x421df8)
       if (ule(tableIdx, 0xd)) {
@@ -638,7 +638,7 @@ export class CBusinessBuilding extends CStaticObject {
     // vtable slot +0x98 (notification); thiscall (this, s0 = event id read as word, s1 = player), ret 8 (0x422035).
     // _abi.json returns "none".
     handleNotification(eventCode: any, sender: any) {
-      const eventIndex = lo16s(eventCode) - 0xb;
+      const eventIndex = int16(eventCode) - 0xb;
       if (ugt(eventIndex, 3)) {
         return;                             // eax not set: original returns caller's stale eax
       }
@@ -758,13 +758,13 @@ export class CBusinessBuilding extends CStaticObject {
     setBusinessType(businessType: any) {
       let wasFull = 0;
       let lhs = this.getMaxHitPoints();
-      let rhs = u16(this.hitPoints);
+      let rhs = uint16(this.hitPoints);
       if (lhs === rhs) {
         wasFull = 1;
       }
       this.businessType = businessType | 0;
       lhs = this.getMaxHitPoints();
-      rhs = u16(this.hitPoints);
+      rhs = uint16(this.hitPoints);
       if (ult(lhs, rhs) || wasFull !== 0) {
         this.hitPoints = this.getMaxHitPoints() & 0xffff;
       }
@@ -847,7 +847,7 @@ export class CBusinessBuilding extends CStaticObject {
         // Stack-sharing (_abi.md §8, proven): the three pushes survive vt+0x68 (it pops none) and become
         // sub_437780's s1..s3.
         value = this.getSpriteId();
-        value = tileDrawer.drawSprite(lo16s(value), x, y, -1);
+        value = tileDrawer.drawSprite(int16(value), x, y, -1);
       }
       return value;
     }
@@ -860,7 +860,7 @@ export class CBusinessBuilding extends CStaticObject {
       // 0x422284/0x422286/0x422289 become sub_437780's s1..s3.
       const blk0 = this.parentBlock;
       let baseResult = blk0.getCellSpriteIndex(blockSpriteArg);
-      baseResult = tileDrawer.drawSprite(lo16s(baseResult), x, y, -1);
+      baseResult = tileDrawer.drawSprite(int16(baseResult), x, y, -1);
 
       if (this.localRelation === 3) {
         if (animate !== 0) {
@@ -1047,7 +1047,7 @@ export class CBusinessBuilding extends CStaticObject {
       if (baseIncome < 0) {
         return baseIncome;
       }
-      let st0 = div(fromInt32(i16(this.incomePercent)), fromDouble(ro_f32(0x4802a4)));
+      let st0 = div(fromInt32(int16(this.incomePercent)), fromDouble(ro_f32(0x4802a4)));
       const typeOffset = Math.imul(businessType, 0x30);                 // 0x422b26..0x422b28 + 0x422b37: ecx = esi*0x30; [ebp-0x4] = ecx
       st0 = mul(st0, fromInt32(ro_i32(0x47ddc8 + typeOffset)));
       let acc = st0;                                   // fstp tbyte [ebp-0x14]
@@ -1086,7 +1086,7 @@ export class CBusinessBuilding extends CStaticObject {
       if (baseIncome < 0) {
         return baseIncome;
       }
-      let st0 = div(fromInt32(i16(this.incomePercent)), fromDouble(ro_f32(0x4802a4)));
+      let st0 = div(fromInt32(int16(this.incomePercent)), fromDouble(ro_f32(0x4802a4)));
       st0 = mul(st0, fromInt32(ro_i32(0x47ddc8 + Math.imul(this.businessType, 0x30))));
       let acc = st0;                                    // fstp tbyte [ebp-0xc]
       const conditionFactor = localRef(0);                         // [ebp-0x14] float out-param
@@ -1209,7 +1209,7 @@ export class CBusinessBuilding extends CStaticObject {
     /** Writes the HP-ratio income multiplier into outFactor and returns it. */
     getConditionIncomeFactor(outFactor: any) {
       let maxHp = this.getMaxHitPoints();
-      let hp = u16(this.hitPoints);
+      let hp = uint16(this.hitPoints);
       if (maxHp === hp) {
         outFactor.set(toFloat32(fromInt32(1)));
         return outFactor;
@@ -1217,7 +1217,7 @@ export class CBusinessBuilding extends CStaticObject {
       maxHp = this.getMaxHitPoints();
       let intSlot = maxHp | 0;
       let st0 = mul(fromInt32(intSlot), fromDouble(ro_f64(0x480364)));
-      hp = u16(this.hitPoints);
+      hp = uint16(this.hitPoints);
       intSlot = hp;
       // ficomp dword [ebp-0x18]
       const sw = fcomSW(st0, fromInt32(intSlot));
@@ -1285,7 +1285,7 @@ export class CBusinessBuilding extends CStaticObject {
         }
       }
       let result = 0;
-      if (lo16s(attempts) >= 0) {
+      if (int16(attempts) >= 0) {
         result = attempts;
       }
       return result;
@@ -1295,7 +1295,7 @@ export class CBusinessBuilding extends CStaticObject {
     // vtable slot +0x164. thiscall (this, s0 = attacking object, s1 = int16 in the low word), ret 8.
     // Returns 1 (not captured / captured by the attacker) or 0.
     attemptCapture(attacker: any, attemptCount: any) {
-      let attempts = lo16s(attemptCount);
+      let attempts = int16(attemptCount);
       if (attacker.getKind() !== 5) {
         return 1;
       }
@@ -1307,7 +1307,7 @@ export class CBusinessBuilding extends CStaticObject {
       value = (value - (flag * 0x2d)) | 0;
       flag = (this.owner !== 0) ? 1 : 0;
       value = (value - (flag * (-0xf))) | 0;
-      let chance = lo16s(value);
+      let chance = int16(value);
       let hpValue = this.getHitPoints();
       const hpFloat = fromInt32(hpValue);                  // 0x423029 + 0x423031: fild dword [ebp-0x128]; fstp tbyte [ebp-0x10]
       hpValue = this.getMaxHitPoints();
@@ -1318,12 +1318,12 @@ export class CBusinessBuilding extends CStaticObject {
 
       if (this.owner === 0) {
         value = this.getAttemptsBeforeAlarm(attacker.getUnitType());
-        if (lo16s(value) === attempts) {
+        if (int16(value) === attempts) {
           let alarmCmd = new CCommandEx_48da88().initCommandEx48da88(this.world, attacker, 0);
           const timeBuf = new CPtr();           // [ebp-0x114] stack CPtr (decision X2 / X3)
           const tick = this.world.copyGameTimeTo(timeBuf).field_0x0;
           this.world.scheduleEvent(alarmCmd, 1, tick);
-          chance = lo16s(chance + -0x64);
+          chance = int16(chance + -0x64);
           const a = attacker.getOwner();
           if (a === this.world.getLocalPlayer()) {
             const name = this.getTypeName();
@@ -1342,8 +1342,8 @@ export class CBusinessBuilding extends CStaticObject {
           }
         } else {
           value = this.getAttemptsBeforeAlarm(attacker.getUnitType());
-          if (lo16s(value) < attempts) {
-            chance = lo16s(chance + -0x64);
+          if (int16(value) < attempts) {
+            chance = int16(chance + -0x64);
           }
         }
       }
@@ -1351,7 +1351,7 @@ export class CBusinessBuilding extends CStaticObject {
       let goSuccess;                                      // true → 0x4230d7, false → 0x423178
       if (this.getIllegalKind() === 0 &&
           // not read per _abi.json
-          lo16s(randomBelow(0x64)) <= chance) {
+          int16(randomBelow(0x64)) <= chance) {
         goSuccess = true;
       } else {
         // CF = C0 clear; PF = C2 set
@@ -1437,7 +1437,7 @@ export class CBusinessBuilding extends CStaticObject {
       if (ro_i32(0x47fcb4) < income) {
         let value;
         do {
-          tier = lo16s(tier + 1);
+          tier = int16(tier + 1);
           value = ro_i32(0x47fcb4 + 8 * tier);
         } while (value < income);
       }
@@ -1454,14 +1454,14 @@ export class CBusinessBuilding extends CStaticObject {
       // and the thresholds 0, 25000, 100000, 1000000, 0x7fffffff (0x47fcac + 8k) strictly increase.
       value = idiv32(value, tmp, 0x4233a4);
       value = (value + ro_i32(ebxAddr)) | 0;                  // dword read at 0x47fcb8 + off
-      let chance = lo16s(value);
+      let chance = int16(value);
       const attackerOwner = attacker.getOwner();
-      value = lo16s(this.cellPos) + 4;
-      let cellX = lo16s(lo16s(this.cellPos) + -4);
+      value = int16(this.cellPos) + 4;
+      let cellX = int16(int16(this.cellPos) + -4);
       if (value >= cellX) {
         do {
-          value = hi16s(this.cellPos) + 4;
-          let cellY = lo16s(hi16s(this.cellPos) + -4);
+          value = highInt16(this.cellPos) + 4;
+          let cellY = int16(highInt16(this.cellPos) + -4);
           if (value >= cellY) {
             let yLimit;
             do {
@@ -1473,18 +1473,18 @@ export class CBusinessBuilding extends CStaticObject {
                 const occupant = cell.getFirstOccupant();
                 if (occupant !== 0) {
                   if (occupant.getOwner() !== attackerOwner) {
-                    chance = lo16s(chance - this.getUnitCaptureInfluence(occupant));
+                    chance = int16(chance - this.getUnitCaptureInfluence(occupant));
                   } else {
-                    chance = lo16s(chance + this.getUnitCaptureInfluence(occupant));
+                    chance = int16(chance + this.getUnitCaptureInfluence(occupant));
                   }
                 }
               }
-              cellY = lo16s(cellY + 1);
-              yLimit = hi16s(this.cellPos) + 4;
+              cellY = int16(cellY + 1);
+              yLimit = highInt16(this.cellPos) + 4;
             } while (yLimit >= cellY);
           }
-          cellX = lo16s(cellX + 1);
-          value = lo16s(this.cellPos) + 4;
+          cellX = int16(cellX + 1);
+          value = int16(this.cellPos) + 4;
         } while (value >= cellX);
       }
       return setLo16(value, chance) | 0;                    // upper half of eax kept
@@ -1535,27 +1535,27 @@ export class CBusinessBuilding extends CStaticObject {
       }
       let target: any = 0;
       const visionRadius = this.getVisionRadius();
-      const radius = lo16s(visionRadius);
+      const radius = int16(visionRadius);
       // call sub_447870; add esp, 0x10 (cdecl, 4 slots). 0x4a0fa4 = uint8[31*31] scratch grid.
       this.world.computeVisibilityArea(G.data_4a0fa4, this.cellPos, visionRadius);
       // movsx ecx, cx. (The upper half of ecx stored to
       // [ebp-0xc] at 0x423588 is never used: only bx of [ebp-0xc]-[ebp-0x38] is kept, 0x42359a.)
-      const cellX = lo16s(this.cellPos);
+      const cellX = int16(this.cellPos);
       // only the low 16 bits
-      let x = i16(cellX - radius);
+      let x = int16(cellX - radius);
       if ((cellX + radius) >= x) {
         do {
-          const cellY = hi16s(this.cellPos);
+          const cellY = highInt16(this.cellPos);
           // low 16 bits only
-          let y = i16(cellY - radius);
+          let y = int16(cellY - radius);
           if ((cellY + radius) >= y) {
             // pointers dereferenced locally only
             do {
               // only ax kept: G2 i32-trunc16
-              const gridX = i16(x - this.cellPos + radius);
+              const gridX = int16(x - this.cellPos + radius);
               // mov word [ebp-0x2e], ax. The dword at +0x2a straddles into +0x2c (G3); only ax is kept, so this is
               // hi16s(cellPos (+0x28)) arithmetic truncated to 16 bits.
-              const gridY = i16(y - hi16s(this.cellPos) + radius);
+              const gridY = int16(y - highInt16(this.cellPos) + radius);
               // packed: lo = var_3c, hi = var_3a
               // (= [this+8]); call sub_43bfb0; test eax, eax; je 0x42370e
               if (this.world.isCellInMapBounds(pack16(x, y)) !== 0) {
@@ -1602,14 +1602,14 @@ export class CBusinessBuilding extends CStaticObject {
                   }
                 }
               }
-              y = i16(y + 1);
+              y = int16(y + 1);
               // movsx ecx, var_3a
-            } while ((hi16s(this.cellPos) + radius) >= y);
+            } while ((highInt16(this.cellPos) + radius) >= y);
           }
-          x = i16(x + 1);
+          x = int16(x + 1);
           // movsx ecx, var_3c; cmp eax, ecx; jge 0x4235b8 (signed)
-        } while ((lo16s(this.cellPos) + radius) >= x);
-        result = lo16s(this.cellPos) + radius;           // eax at 0x423740 after the loop exit (0x42372e..0x423731)
+        } while ((int16(this.cellPos) + radius) >= x);
+        result = int16(this.cellPos) + radius;           // eax at 0x423740 after the loop exit (0x42372e..0x423731)
       } else {
         // eax at 0x423740 via the jl at 0x4235a3 is [ebp-0x10] = this+0x28 (0x423582: mov eax, [ebp-0x10])
         result = fieldPtr(this, 0x28);
@@ -1904,7 +1904,7 @@ function bizTimerEvent1_42101f(building: any) {
     const jitterRange = ((getMinutesPerWeek() >>> 0) / 0x1b9) >>> 0;
     // not read by sub_43b187, _abi.json
     const jitter = randomBelow(jitterRange);
-    const wakeTime = (nextSlotTime + lo16s(jitter)) | 0;
+    const wakeTime = (nextSlotTime + int16(jitter)) | 0;
     const wakeValue = wakeBuf.setValue(wakeTime).value;
     wakePtr.setValueAndCopyTo(wakeCopy, wakeValue);
     building.field_0x8.scheduleEvent(building, 1, wakePtr.value);
@@ -1932,7 +1932,7 @@ function bizTimerEvent1_42101f(building: any) {
   const jitterRangeN = ((getMinutesPerWeek() >>> 0) / 0x1b9) >>> 0;
   // not read by sub_43b187, _abi.json
   const jitterN = randomBelow(jitterRangeN);
-  const wakeTimeN = (nextSlotTimeN + lo16s(jitterN)) | 0;
+  const wakeTimeN = (nextSlotTimeN + int16(jitterN)) | 0;
   const wakeValueN = wakeBufN.setValue(wakeTimeN).field_0x0;
   wakePtr.setValueAndCopyTo(wakeCopyN, wakeValueN);
   building.field_0x8.scheduleEvent(building, 1, wakePtr.field_0x0);

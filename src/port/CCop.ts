@@ -11,7 +11,7 @@
 // (docs/disasm/capone_text.dis) is the only evidence.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { hi16s, lo16s, localRef, pack16 } from "../runtime/mem.js";
+import { highInt16, int16, localRef, pack16 } from "../runtime/mem.js";
 import { fcomSW, fromDouble, fromInt32 } from "../runtime/x87.js";
 import { CGameObject, CMobileObject, setClass } from "./classes.ts";
 import { playGameSound } from "./free_407e51.js";
@@ -134,16 +134,16 @@ export class CCop extends CMobileObject {
       if (state === 2) {
         return this;
       }
-      const x_1 = lo16s(this.mobileCellPos);
-      let cellX = lo16s(x_1 - 0xc);
+      const x_1 = int16(this.mobileCellPos);
+      let cellX = int16(x_1 - 0xc);
       if ((x_1 + 0xc) < cellX) {
         return this;
       }
       let cellY = 0;                           // [ebp-0x1e], written at 0x423cda before its first use
       let xEnd;
       do {
-        const y_1 = hi16s(this.mobileCellPos);
-        cellY = lo16s(y_1 - 0xc);
+        const y_1 = highInt16(this.mobileCellPos);
+        cellY = int16(y_1 - 0xc);
         if (!((y_1 + 0xc) < cellY)) {
           do {
             if (this.world.isCellInMapBounds(pack16(cellX, cellY))) {
@@ -171,11 +171,11 @@ export class CCop extends CMobileObject {
                 }
               }
             }
-            cellY = lo16s(cellY + 1);
-          } while ((hi16s(this.mobileCellPos) + 0xc) >= cellY);
+            cellY = int16(cellY + 1);
+          } while ((highInt16(this.mobileCellPos) + 0xc) >= cellY);
         }
-        cellX = lo16s(cellX + 1);
-        xEnd = lo16s(this.mobileCellPos) + 0xc;
+        cellX = int16(cellX + 1);
+        xEnd = int16(this.mobileCellPos) + 0xc;
       } while (xEnd >= cellX);
       return xEnd;
     }
@@ -192,7 +192,7 @@ export class CCop extends CMobileObject {
       // arguments of sub_437780 below
       // CCop slot +0x68 = sub_424030, no stack params
       const spriteId = this.getSpriteId();
-      return surface.drawSprite(lo16s(spriteId), 0x113, 0x1e8, -1);
+      return surface.drawSprite(int16(spriteId), 0x113, 0x1e8, -1);
     }
 
     // Original: sub_423e61 at 0x423e61

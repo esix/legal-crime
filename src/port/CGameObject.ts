@@ -16,7 +16,7 @@
 // (docs/disasm/capone_text.dis) is the only evidence.
 // <imports>
 import { initLayout } from "../runtime/layouts.js";
-import { i16, lo16s, ult } from "../runtime/mem.js";
+import { int16, ult } from "../runtime/mem.js";
 import { setClass } from "./classes.ts";
 // </imports>
 
@@ -30,7 +30,7 @@ export class CGameObject {
     // Slot +0x04: Set CGameObject +0x04 (int16). thiscall, ret 4. params: ecx=arg1, s0=arg2.
     /** Stores the int16 world object-table index (+0x04). */
     setObjectId(objectId: any) {
-        const id = lo16s(objectId);             // low word of s0
+        const id = int16(objectId);             // low word of s0
         this.objectId = id;
         // ret 4. Only ax is written; upper 16 bits of eax are the caller's stale eax.
         // UNVERIFIED: returns the 16-bit value only (ax-only); a caller using eax's upper bits would see stale data.
@@ -147,7 +147,7 @@ export class CGameObject {
         let i = 0;                         // 16-bit counter bx
         let res;
         do {
-            const category = i16(i);
+            const category = int16(i);
             res = this.world.removeFromCategoryList(this, category);
             i = (i + 1) & 0xffff;
         } while (i < 0xf);

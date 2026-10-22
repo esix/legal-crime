@@ -28,7 +28,7 @@
 // +0x4c sub_466440 (address order).
 // <imports>
 import { initLayout, zeroInit } from "../runtime/layouts.js";
-import { fieldPtr, i16, localRef, pack16, rd16u, rd32, ult, wr32 } from "../runtime/mem.js";
+import { fieldPtr, int16, localRef, pack16, rd16u, rd32, ult, wr32 } from "../runtime/mem.js";
 import { CloseHandle, CreateMutexA, GetLastError, Ordinal_WSOCK32_10, Ordinal_WSOCK32_115, Ordinal_WSOCK32_116, Ordinal_WSOCK32_14, Ordinal_WSOCK32_15, Ordinal_WSOCK32_17, Ordinal_WSOCK32_2, Ordinal_WSOCK32_20, Ordinal_WSOCK32_23, Ordinal_WSOCK32_3, Ordinal_WSOCK32_52, Ordinal_WSOCK32_57, Ordinal_WSOCK32_8, Ordinal_WSOCK32_9, ReleaseMutex, Sleep, WaitForSingleObject } from "../runtime/win32.js";
 import { CPacket, CPacketAck, setClass } from "./classes.ts";
 import { crtBeginThread, crtEndThread, crtOperatorDelete, memmove, memset, strcpy } from "./crt.js";
@@ -102,7 +102,7 @@ export class CCUDPGameServerComm {
         // (h_addr_list[0]); lea ecx, [edi+0x18]; push ecx; call sub_469380 (memcpy)
         // UNVERIFIED: HOSTENT is a host object (no W32_HOSTENT layout). Destination is a struct field, source a host
         // byte buffer: deserialized by the sub_469380 struct<->bytes rule.
-        memmove(fieldPtr(this.localAddress, 4), hostEnt.field_0xc[0], i16(hostEnt.field_0xa));
+        memmove(fieldPtr(this.localAddress, 4), hostEnt.field_0xc[0], int16(hostEnt.field_0xa));
         memmove(hostAddr, hostEnt.field_0xc[0], 4);
         let bound = 0;
         let portNum = 0x2a08;
@@ -176,7 +176,7 @@ export class CCUDPGameServerComm {
         // (h_addr_list[0]); lea eax, [ebx+0x28]; push eax; call sub_469380 (memcpy); add esp, 0xc
         // UNVERIFIED: HOSTENT is a host object (no W32_HOSTENT layout). Destination is a struct field, source a host
         // byte buffer: deserialized by the sub_469380 struct<->bytes rule.
-        memmove(fieldPtr(this.serverAddress, 4), result.field_0xc[0], i16(result.field_0xa));
+        memmove(fieldPtr(this.serverAddress, 4), result.field_0xc[0], int16(result.field_0xa));
       }
       if ((this.serverAddress.field_0x4 | 0) === -1) {
         return 3;

@@ -7,7 +7,7 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
-import { fieldPtr, hi16s, idiv32, lo16s, ugt } from "../runtime/mem.js";
+import { fieldPtr, highInt16, idiv32, int16, ugt } from "../runtime/mem.js";
 import { CMobileObject, setClass } from "./classes.ts";
 import { getAppTicksPerSecond } from "./free_407e51.js";
 // </imports>
@@ -86,24 +86,24 @@ export class CCop2 extends CMobileObject {
           // (static objects: `mov eax, [this+0x40]` @0x4029aa) or sub_424080 (mobiles: forwards to their own host
           // @0x42408f). The parent +0x40 is a CCityBlock or 0 (proof at CCharacter_part4.js 0x42e2d8). A NULL parent
           // faults in the original at the vtable load (0x445b2c) and throws here.
-          let dx = hi16s(rectX);
-          let dy = lo16s(this.mobileCellPos);
+          let dx = highInt16(rectX);
+          let dy = int16(this.mobileCellPos);
           const rightX = dx;
           dx = (dx - dy) | 0;
-          dy = hi16s(rectY) - hi16s(this.mobileCellPos);
+          dy = highInt16(rectY) - highInt16(this.mobileCellPos);
           let to_b64;
           if (dx > dy) {
             dx = (dx + dy) | 0;
-            dy = (rightX - lo16s(rectX)) | 0;
+            dy = (rightX - int16(rectX)) | 0;
             to_b64 = !(dx >= dy);
           } else {
-            dx = hi16s(rectX);
-            dy = lo16s(this.mobileCellPos);
+            dx = highInt16(rectX);
+            dy = int16(this.mobileCellPos);
             const rightX2 = dx;
             dx = (dx - dy) | 0;
-            dy = hi16s(rectY) - hi16s(this.mobileCellPos);
+            dy = highInt16(rectY) - highInt16(this.mobileCellPos);
             dx = (dx + dy) | 0;
-            dy = (((rightX2 - lo16s(rectX)) | 0) + 1) | 0;
+            dy = (((rightX2 - int16(rectX)) | 0) + 1) | 0;
             to_b64 = dx >= dy;
           }
           if (to_b64) {
@@ -146,7 +146,7 @@ export class CCop2 extends CMobileObject {
     // vtable slot +0x140 (move one step in a direction); thiscall (this, s0 = direction (low word read signed),
     // s1), ret 8.
     stepInDirection(direction: any, unused: any) {
-      const dir = lo16s(direction);
+      const dir = int16(direction);
       // (image: 0x445c0d, 0x445c1f, 0x445c31, 0x445c43)
       const tgt = ugt(dir, 3) ? 0x445c55 : ro_u32(0x48d90c + dir * 4);
       switch (tgt) {

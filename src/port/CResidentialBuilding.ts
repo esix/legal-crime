@@ -14,7 +14,7 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
-import { fieldPtr, i16, ult } from "../runtime/mem.js";
+import { fieldPtr, int16, ult } from "../runtime/mem.js";
 import { CPtr, CStaticObject, randomBelow, randomCoinFlip, setClass } from "./classes.ts";
 import { memmove, sprintf } from "./crt.js";
 import { getWeekLengthMinutes } from "./free_402000.js";
@@ -174,7 +174,7 @@ export class CResidentialBuilding extends CStaticObject {
       // so these three dwords stay on the stack and become sub_437780's stack args 2..4 (sub_437780 ret 0x10).
       const spriteId = this.getSpriteId();
       // its eax is returned
-      return surface.drawSprite(i16(spriteId), 0x113, 0x1e8, -1);
+      return surface.drawSprite(int16(spriteId), 0x113, 0x1e8, -1);
     }
 
     // Original: sub_4026c1 at 0x4026c1
@@ -192,7 +192,7 @@ export class CResidentialBuilding extends CStaticObject {
       // vtable-slot target, takes ecx first per §7a Q1)
       const offset = super.saveToBuffer(buffer);
       // buf + n is a subarray view and this+0x44 a FieldPtr.
-      memmove(buffer.subarray(i16(offset)), fieldPtr(this, 0x44), 4);
+      memmove(buffer.subarray(int16(offset)), fieldPtr(this, 0x44), 4);
       return (offset + 4) | 0;
     }
 
@@ -203,7 +203,7 @@ export class CResidentialBuilding extends CStaticObject {
       // vtable-slot target, takes ecx first per §7a Q1)
       const offset = super.loadFromBuffer(buffer);
       // this+0x44 is a FieldPtr and buf + n a subarray view.
-      memmove(fieldPtr(this, 0x44), buffer.subarray(i16(offset)), 4);
+      memmove(fieldPtr(this, 0x44), buffer.subarray(int16(offset)), 4);
       return (offset + 4) | 0;
     }
 
@@ -266,7 +266,7 @@ export class CResidentialBuilding extends CStaticObject {
       // sub_43b187 reads no ecx, 1 stack arg, ret 4
       const delay = randomBelow(weekLen);
       // CPtr set, returns this = out
-      return outDelay.setValue(i16(delay));
+      return outDelay.setValue(int16(delay));
     }
 
     // Original: sub_4023d0 at 0x4023d0

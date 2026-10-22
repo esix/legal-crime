@@ -16,7 +16,7 @@
 // [ebp-k] ↔ frame[FR - k] for sub_4670a5 (sub esp, 0x48c @0x4670a8)
 // <imports>
 import { ro_i32 } from "../runtime/image.js";
-import { lo16s, rd32, setLo16, wr32 } from "../runtime/mem.js";
+import { int16, rd32, setLo16, wr32 } from "../runtime/mem.js";
 import { fclose, feof, fgetc, fopen, fscanf, strcmp } from "./crt.js";
 import { appendErrorLog } from "./free_433b20.js";
 // </imports>
@@ -65,17 +65,17 @@ export function readEpisodeSection(sectionName, fileName, outBuffer, bufferSize)
     fscanf(file, 0x49ef05);                                       // fscanf(ebx, 0x49ef05 " {")
     nameOrCount = 0;
     let ch = fgetc(file);
-    if (ch !== -1 && ch !== 0x7d && (lo16s(bufferSize) - 1) > nameOrCount) {
+    if (ch !== -1 && ch !== 0x7d && (int16(bufferSize) - 1) > nameOrCount) {
         for (;;) {
-            outBuffer[lo16s(nameOrCount)] = ch & 0xff;
+            outBuffer[int16(nameOrCount)] = ch & 0xff;
             nameOrCount = setLo16(nameOrCount, nameOrCount + 1);
             ch = fgetc(file);
             if (ch === -1) break;
             if (ch === 0x7d) break;
-            if (!((lo16s(bufferSize) - 1) > lo16s(nameOrCount))) break;
+            if (!((int16(bufferSize) - 1) > int16(nameOrCount))) break;
         }
     }
-    outBuffer[lo16s(nameOrCount)] = 0;
+    outBuffer[int16(nameOrCount)] = 0;
     fclose(file);
     return 1;
 }

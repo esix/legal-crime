@@ -15,7 +15,7 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_f32, ro_i16, ro_i32 } from "../runtime/image.js";
-import { hi16s, i16, lo16s, lo16u, localRef, pack16, ugt } from "../runtime/mem.js";
+import { highInt16, int16, localRef, pack16, ugt, uint16 } from "../runtime/mem.js";
 import { div, fcomSW, fromDouble, fromInt32, mul, toFloat32 } from "../runtime/x87.js";
 import { CCommand_Id21, CCommand_Id22, CCommand_Id23, CCommand_Id26, CCommand_Id34, CPlayer, CPtr, setClass } from "./classes.ts";
 import { clock } from "./crt.js";
@@ -72,8 +72,8 @@ export class CAIPlayer extends CPlayer {
     /** Scan growing square rings around the unit for a rival business to target. */
     searchBusinessTargetNear(unit: any) {
       const pos = unit.getPosition();
-      const posX = lo16s(pos);               // word [ebp-0x20] (low half; only 16-bit sums are used)
-      const posY = hi16s(pos);               // word [ebp-0x1e] (high half; `add ecx, dword [ebp-0x1e]` low 16 bits)
+      const posX = int16(pos);               // word [ebp-0x20] (low half; only 16-bit sums are used)
+      const posY = highInt16(pos);               // word [ebp-0x1e] (high half; `add ecx, dword [ebp-0x1e]` low 16 bits)
       let ringMax = 1;
       let ringCount = 0;
       let ringMin = -1;
@@ -82,10 +82,10 @@ export class CAIPlayer extends CPlayer {
       for (;;) {
         if (ringMin <= ringMax) {
           // ---- 0x4617e2: rows y = posY + var_10 and y = posY + var_18, x from posX + var_10 to posX + var_18
-          coord = i16(ringMin + posX);
-          const xEnd = i16(ringMax + posX);
-          const yTop = i16(ringMin + posY);
-          const yBottom = i16(ringMax + posY);
+          coord = int16(ringMin + posX);
+          const xEnd = int16(ringMax + posX);
+          const yTop = int16(ringMin + posY);
+          const yBottom = int16(ringMax + posY);
           do {
             res = this.tryTargetBusinessAt(pack16(coord, yTop), unit);
             if (res !== 0) {
@@ -95,15 +95,15 @@ export class CAIPlayer extends CPlayer {
             if (res !== 0) {
               return res;
             }
-            coord = i16(coord + 1);
+            coord = int16(coord + 1);
           } while (xEnd >= coord);
         }
         if (ringMin <= ringMax) {
           // ---- 0x461852: columns x = posX + var_10 and x = posX + var_18, y from posY + var_10 to posY + var_18
-          coord = i16(ringMin + posY);
-          const yEnd = i16(ringMax + posY);
-          const xLeft = i16(ringMin + posX);
-          const xRight = i16(ringMax + posX);
+          coord = int16(ringMin + posY);
+          const yEnd = int16(ringMax + posY);
+          const xLeft = int16(ringMin + posX);
+          const xRight = int16(ringMax + posX);
           do {
             res = this.tryTargetBusinessAt(pack16(xLeft, coord), unit);
             if (res !== 0) {
@@ -113,15 +113,15 @@ export class CAIPlayer extends CPlayer {
             if (res !== 0) {
               return res;
             }
-            coord = i16(coord + 1);
+            coord = int16(coord + 1);
           } while (yEnd >= coord);
         }
-        ringCount = i16(ringCount + 1);
+        ringCount = int16(ringCount + 1);
         if (ringCount > 0x1f4) {
           return res;
         }
-        ringMin = i16(ringMin - 1);
-        ringMax = i16(ringMax + 1);
+        ringMin = int16(ringMin - 1);
+        ringMax = int16(ringMax + 1);
       }
     }
 
@@ -134,7 +134,7 @@ export class CAIPlayer extends CPlayer {
     assignUnitOrder(unit: any) {
       let cmd;
       let res = unit.isAiControlDisabled();
-      if (lo16u(res) !== 0) {
+      if (uint16(res) !== 0) {
         return res;
       }
       res = unit.getUnitType();
@@ -318,7 +318,7 @@ export class CAIPlayer extends CPlayer {
       let bestType = 0;
       let bizType = 0;
       do {
-        const entryOff = i16(bizType) * 0x30;
+        const entryOff = int16(bizType) * 0x30;
         const districtPtr = entryOff + 0x48ef5c;
         let match = true;
         if (ro_i32(districtPtr) !== 3) {
@@ -329,11 +329,11 @@ export class CAIPlayer extends CPlayer {
         if (match) {
           if (ro_i32(0x48ef44 + entryOff) === ro_i32(0x48ef44 + Math.imul(curType, 0x30)) &&
               ro_i32(0x48ef48 + entryOff) === this.businessPreference &&
-              this.canOpenBusiness(i16(bizType)) !== 0) {
+              this.canOpenBusiness(int16(bizType)) !== 0) {
             const budget = (this.getCash() + 0x186a0) | 0;
             const cost = ro_i32(0x48ef3c + entryOff);
             if (ugt(budget, cost) && ugt(cost, bestCost)) {
-              bestType = i16(bizType);
+              bestType = int16(bizType);
               bestCost = ro_i32(0x48ef3c + entryOff);
             }
           }
@@ -432,7 +432,7 @@ export class CAIPlayer extends CPlayer {
           const salary = unit.getSalary();
           salaryTotalOut.set((salaryTotalOut.get() + salary) | 0);
           if (unit.getUnitType() === 0) {
-            thugCountOut.set(i16(thugCountOut.get() + 1));
+            thugCountOut.set(int16(thugCountOut.get() + 1));
           }
         }
         unit = objList.seek(5, 0);
@@ -533,7 +533,7 @@ export class CAIPlayer extends CPlayer {
           }
         }
       }
-      if (i16(thugCount.get()) < (this.aiParams[1] | 0) && (this.aiParams[11] | 0) < (esi | 0) && this.wantsRecruitBest === 0) {
+      if (int16(thugCount.get()) < (this.aiParams[1] | 0) && (this.aiParams[11] | 0) < (esi | 0) && this.wantsRecruitBest === 0) {
         this.wantsRecruitThug = 1;
         esi = (esi - ro_i32(0x490ef0)) | 0;
       }
@@ -574,7 +574,7 @@ export class CAIPlayer extends CPlayer {
       }
       let took = false;
       if (this.aiParams[10] !== 0) {
-        res = (strength - i16(thugCount.get())) | 0;
+        res = (strength - int16(thugCount.get())) | 0;
         if (res >= 0xc) {
           this.isAttackingLocalPlayer = 1;
           took = true;
@@ -582,7 +582,7 @@ export class CAIPlayer extends CPlayer {
       }
       if (!took) {
         if (this.aiParams[10] !== 0) {
-          res = (strength - i16(thugCount.get())) | 0;
+          res = (strength - int16(thugCount.get())) | 0;
           if (res < 7) {
             this.isAttackingLocalPlayer = 0;
           }
@@ -666,7 +666,7 @@ export class CAIPlayer extends CPlayer {
       const dueB = new CPtr();                 // [ebp-0xc]
       const timeC = new CPtr();                 // [ebp-0x8]
       const dueC = new CPtr();                 // [ebp-0x4]
-      const eventIdx = lo16s(eventCode) - 0x44d;
+      const eventIdx = int16(eventCode) - 0x44d;
       if (ugt(eventIdx, 3)) {
         return super.onTimerEvent(eventCode);
       }
@@ -715,7 +715,7 @@ export class CAIPlayer extends CPlayer {
     // Overwrites AI parameters through slot 0x15c (vt+0x15c(index, value)).
     /** Overwrite AI tuning parameters according to the difficulty level. */
     applyDifficulty(level: any) {
-      const difficulty = lo16u(level);
+      const difficulty = uint16(level);
       if (difficulty === 1) {
         this.setAiParam(5, 0x64);
         this.setAiParam(6, 0);
@@ -805,7 +805,7 @@ export class CAIPlayer extends CPlayer {
       CPlayer.prototype.setBribeShare.call(this, 4, Math.fround(0.2));     // float32 bits 0x3e4ccccd = 0.2f
       let i = 0;
       do {
-        this.aiParams[i16(i)] = 0;
+        this.aiParams[int16(i)] = 0;
         i = (i + 1) & 0xffff;
       } while (i < 0xd);
       this.aiParams[0] = 1;

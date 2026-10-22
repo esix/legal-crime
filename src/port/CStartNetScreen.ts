@@ -67,7 +67,7 @@
 import { G } from "../runtime/globals.js";
 import { ro_i32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
-import { cadd, cbyte, fieldPtr, hi16s, hi16u, i16, lo16u, localRef, ref, u16, ugt, ule, ult } from "../runtime/mem.js";
+import { cadd, cbyte, fieldPtr, highInt16, highUint16, int16, localRef, ref, ugt, uint16, ule, ult } from "../runtime/mem.js";
 import { CreatePalette, CreateSolidBrush, DeleteObject, FillRect, GetNearestPaletteIndex, GetTextExtentPoint32A, SelectObject, Sleep } from "../runtime/win32.js";
 import { sub_472c6e } from "./_stubs.js";
 import { CBuffer256, CDib, CInfoWindow } from "./classes.ts";
@@ -269,7 +269,7 @@ export class CStartNetScreen {
           // the stack across sub_41eeb0 / sub_414e20 (both take ecx only) and become slots s4 / s3 of sub_43eae0.
           const location = config.getLocationName();
           const playerName = config.getPlayerName();
-          msg.buildMsg3fPlayerInfo(seq, i16(this.joinedSlot), playerName, location, text);
+          msg.buildMsg3fPlayerInfo(seq, int16(this.joinedSlot), playerName, location, text);
           msg.setPeerAddress(this.hostSockAddr);
           addPendingPacket(this.pendingMessages, msg, seq);
         }
@@ -372,7 +372,7 @@ export class CStartNetScreen {
     stepLeaveGameHandshake() {
       let result: any = readTickCount();
       // sign of the 16-bit value
-      if (i16(this.joinedSlot) < 0) {
+      if (int16(this.joinedSlot) < 0) {
         this.leaveState = -1;
         return result;
       }
@@ -821,13 +821,13 @@ export class CStartNetScreen {
             }
             // [ebp-0x19c] text colour/style for this row
             let textStyle;
-            if (u16(getGameRecordVersion(item)) === hi16u(G.data_476970)) {
+            if (uint16(getGameRecordVersion(item)) === highUint16(G.data_476970)) {
               textStyle = 0;
             } else {
-              const nextVersion = hi16s(G.data_476970) + 1;
-              if (nextVersion === i16(getGameRecordVersion(item))) {
+              const nextVersion = highInt16(G.data_476970) + 1;
+              if (nextVersion === int16(getGameRecordVersion(item))) {
                 // zero iff the value is even
-                const v = i16(getGameRecordVersion(item));
+                const v = int16(getGameRecordVersion(item));
                 const signMask = v >> 31;
                 if ((signMask + ((v ^ signMask) & 1)) !== 0) {
                   textStyle = 1;
@@ -849,27 +849,27 @@ export class CStartNetScreen {
             }
             drawShadowedTextAligned(hdc.get(), textBuf, 0x26, esi, 0x96, 1, textStyle);
             const description = item.getSessionDescription();
-            const maxPlayers = i16(item.getSessionMaxPlayers());
-            const playerCount = i16(item.getSessionPlayerCount());
+            const maxPlayers = int16(item.getSessionMaxPlayers());
+            const playerCount = int16(item.getSessionPlayerCount());
             sprintf(textBuf, 0x488c6e, playerCount, maxPlayers, description);
             drawShadowedTextAligned(hdc.get(), textBuf, 0xbd, esi, 0x82, 1, textStyle);
-            if (u16(getGameRecordVersion(item)) === hi16u(G.data_476970)) {
-              if (i16(item.getSessionGameOption()) >= 0 && i16(item.getSessionGameOption()) < 5) {
-                sprintf(textBuf, 0x488c7b, G.data_488c10[i16(item.getSessionGameOption())]);
+            if (uint16(getGameRecordVersion(item)) === highUint16(G.data_476970)) {
+              if (int16(item.getSessionGameOption()) >= 0 && int16(item.getSessionGameOption()) < 5) {
+                sprintf(textBuf, 0x488c7b, G.data_488c10[int16(item.getSessionGameOption())]);
               } else {
                 sprintf(textBuf, 0x488c7b, G.data_488c10[5]);
               }
             } else {
               let isEven = false;
-              const nextVersion2 = hi16s(G.data_476970) + 1;
-              if (nextVersion2 === i16(getGameRecordVersion(item))) {
-                const v = i16(getGameRecordVersion(item));
+              const nextVersion2 = highInt16(G.data_476970) + 1;
+              if (nextVersion2 === int16(getGameRecordVersion(item))) {
+                const v = int16(getGameRecordVersion(item));
                 const signMask = v >> 31;
                 isEven = (signMask + ((v ^ signMask) & 1)) === 0;
               }
               if (isEven) {
                 // UNVERIFIED: the index is not range-checked here; outside 0..5 the original reads past data_488c10[6].
-                sprintf(textBuf, 0x488c7e, G.data_488c10[i16(item.getSessionGameOption())]);
+                sprintf(textBuf, 0x488c7e, G.data_488c10[int16(item.getSessionGameOption())]);
               } else {
                 sprintf(textBuf, 0x488c7b, item.getSessionVersionText());
               }
@@ -1009,7 +1009,7 @@ export class CStartNetScreen {
         // BltFast; result unused
         backBuffer.bltFast(0x64, 0xfa, this.buttonsSurface, rect, 0x10);
         if (backBuffer.getDC(hdc) === 0) {
-          eax = i16(this.serverStatus);
+          eax = int16(this.serverStatus);
           let idx;
           if (eax === 1) {
             idx = 9;
@@ -1069,14 +1069,14 @@ export class CStartNetScreen {
     // s0 = x (word [ebp+0x8], read movzx), s1 = y (word [ebp+0xc] → si @0x435f81). Every exit returns eax = 0.
     /** Mouse click: selects session/player rows, toggles lists, presses buttons, sets sort mode. */
     handleMouseDown(x: any, y: any) {
-      const mouseY = lo16u(y);
+      const mouseY = uint16(y);
       const peerList = G.data_477994.getPeerList();
       const primary = G.data_477994.getPrimarySurface();
       if ((this.chosenButton | 0) >= 0) {
         return 0;
       }
       if (this.isServerListOpen !== 0) {
-        const clickX = lo16u(x);
+        const clickX = uint16(x);
         if (clickX >= ro_i32(0x488b98) && clickX <= ro_i32(0x488ba0) && mouseY >= ro_i32(0x488b9c) && mouseY <= ro_i32(0x488ba4)) {
           let index = this.serverScrollBar.getValue();
           const eax = ((mouseY - ro_i32(0x488b9c)) | 0) / 0xf | 0;
@@ -1095,7 +1095,7 @@ export class CStartNetScreen {
             if (i === index) {
               G.data_477994.playSound(0, 0);
               // sign of the 16-bit value
-              if (isServerEntrySelected(entry) === 0 && i16(this.joinedSlot) >= 0) {
+              if (isServerEntrySelected(entry) === 0 && int16(this.joinedSlot) >= 0) {
                 this.serverSelectTick = readTickCount() >>> 0;
                 this.leaveState = 0;
               }
@@ -1115,7 +1115,7 @@ export class CStartNetScreen {
           return 0;
         }
       }
-      const eax = lo16u(x);
+      const eax = uint16(x);
       if (eax >= ro_i32(0x488b88) && eax <= ro_i32(0x488b90) && mouseY >= ro_i32(0x488b8c) && mouseY <= ro_i32(0x488b94) &&
           (this.leaveState | 0) < 0) {
         if (this.isServerListOpen === 0) {
@@ -1168,11 +1168,11 @@ export class CStartNetScreen {
       }
       let i = index;
       if (index < 3) {
-        const mouseX = lo16u(x);
+        const mouseX = uint16(x);
         // row pointer: {x, y, x2, y2} ends at edx
         let rowPtr = (index << 4) + 0x488a54;
         do {
-          if (!(ro_i32(rowPtr - 0xc) > mouseX) && !(lo16u(x) > ro_i32(rowPtr - 4)) && !(mouseY < ro_i32(rowPtr - 8)) &&
+          if (!(ro_i32(rowPtr - 0xc) > mouseX) && !(uint16(x) > ro_i32(rowPtr - 4)) && !(mouseY < ro_i32(rowPtr - 8)) &&
               !(mouseY > ro_i32(rowPtr))) {
             let spriteRow = 9;
             if (i === 0) {
@@ -1203,7 +1203,7 @@ export class CStartNetScreen {
           i = (i + 1) | 0;
         } while (i < 3);
       }
-      const eax2 = lo16u(x);
+      const eax2 = uint16(x);
       // [0x488af8] <= x <= [0x488b00] && [0x488afc] <= y <= [0x488b04] → 0x436445
       if (eax2 >= ro_i32(0x488af8) && eax2 <= ro_i32(0x488b00) && mouseY >= ro_i32(0x488afc) && mouseY <= ro_i32(0x488b04)) {
         G.data_477994.playSound(0, 0);
@@ -1242,8 +1242,8 @@ export class CStartNetScreen {
     // Forwards (x, y, 1) to sub_406c00 of the three CTextWidget2 members. Returns the last sub_406c00 result.
     /** Mouse release: forwards (x, y, released) to the three scroll bar widgets. */
     handleMouseUp(x: any, y: any) {
-      const mouseX = lo16u(x);
-      const mouseY = lo16u(y);
+      const mouseX = uint16(x);
+      const mouseY = uint16(y);
       this.peerScrollBar.dragThumb(mouseX, mouseY, 1);
       this.serverScrollBar.dragThumb(mouseX, mouseY, 1);
       return this.lobbyScrollBar.dragThumb(mouseX, mouseY, 1);
@@ -1254,8 +1254,8 @@ export class CStartNetScreen {
     // s0 = x (word, di), s1 = y (word, si). _abi.json returns: none.
     /** Mouse move: tracks hovered button (hover sound) and drags the three scroll bars. */
     handleMouseMove(x: any, y: any) {
-      const mouseX = lo16u(x);
-      const mouseY = lo16u(y);
+      const mouseX = uint16(x);
+      const mouseY = uint16(y);
       let hovered = -1;
       let firstButton = 1;
       if ((this.chosenButton | 0) >= 0) {
@@ -1395,7 +1395,7 @@ export class CStartNetScreen {
       }
       let result;
       // sign of the 16-bit value
-      if (i16(this.joinedSlot) >= 0) {
+      if (int16(this.joinedSlot) >= 0) {
         result = readTickCount();
         if ((result | 0) <= ((this.lastKeepaliveTick + 0x1388) | 0)) {
           return result;
@@ -1415,7 +1415,7 @@ export class CStartNetScreen {
             // and becomes the 4th stack argument of sub_43e9e6 below (stack-sharing, §7a).
             // ecx is still [ebp-0xc]: sub_41eeb0 only spills ecx (0x41eeb4), never writes it.
             const r_4e20 = config.getPlayerName();
-            esi.buildMsg3ePlayerInfo(seq, i16(this.joinedSlot), r_4e20, r_eeb0);
+            esi.buildMsg3ePlayerInfo(seq, int16(this.joinedSlot), r_4e20, r_eeb0);
             esi.setPeerAddress(this.hostSockAddr);
             result = addPendingPacket(this.pendingMessages, esi, seq);
           }
@@ -1532,7 +1532,7 @@ export class CStartNetScreen {
     // sign-extended int16 at +0x27c.
     /** Returns the int16 joined-game slot at +0x27c (-1 when not in a game). */
     getJoinedSlot() {
-        return i16(this.joinedSlot);
+        return int16(this.joinedSlot);
     }
 }
 

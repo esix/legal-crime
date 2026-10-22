@@ -8,14 +8,11 @@
 // Handles are host objects from ./dc.js, compared with ===. Invalid handle values the game can pass: 0, -1.
 // All drawing goes into the 16-bit pixels of the DC's surface (dc.surf.px, read at call time so Flip's swap is
 // honoured), clipped to the surface.
-import { cbyte, rd32, rd16u } from '../runtime/mem.js';
-import { pixelFromColorref, colorrefFromPixel, pixelFromBGR } from './color16.js';
+import { cbyte, rd16u, rd32 } from '../runtime/mem.js';
+import { colorrefFromPixel, pixelFromBGR, pixelFromColorref } from './color16.js';
 import { findPicture } from './pictures.ts';
 import { cstrToJs } from './text.js';
-import {
-    isGdi, isGdiObject, makeFont, makeBrush, makePen, createMemoryDC,
-    STOCK_WHITE_BRUSH, STOCK_BLACK_BRUSH, STOCK_BLACK_PEN, STOCK_SYSTEM_FONT,
-} from './dc.js';
+import { STOCK_BLACK_BRUSH, STOCK_BLACK_PEN, STOCK_SYSTEM_FONT, STOCK_WHITE_BRUSH, createMemoryDC, isGdi, isGdiObject, makeBrush, makeFont, makePen } from './dc.js';
 
 const SRCCOPY = 0xcc0020;                  // wingdi.h; StretchBlt @0x4079ea, StretchDIBits @0x408388
 const DIB_RGB_COLORS = 0;                  // wingdi.h; sub_468ed0 0x46901e, sub_408382 0x40838d

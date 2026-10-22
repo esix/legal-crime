@@ -34,7 +34,7 @@
 import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
-import { fieldPtr, i16, i8, lo16s, localRef, pack16, rd16u, rd32, setLo16, u8, ugt, wr32 } from "../runtime/mem.js";
+import { fieldPtr, int16, int8, localRef, pack16, rd16u, rd32, setLo16, ugt, uint8, wr32 } from "../runtime/mem.js";
 import { CloseHandle, CreateMutexA, GetLastError, Ordinal_WSOCK32_10, Ordinal_WSOCK32_115, Ordinal_WSOCK32_116, Ordinal_WSOCK32_15, Ordinal_WSOCK32_17, Ordinal_WSOCK32_2, Ordinal_WSOCK32_20, Ordinal_WSOCK32_23, Ordinal_WSOCK32_3, Ordinal_WSOCK32_52, Ordinal_WSOCK32_57, Ordinal_WSOCK32_9, ReleaseMutex, Sleep, WaitForSingleObject } from "../runtime/win32.js";
 import { CGameCommunication, CNetPlayerSlot, CPacket, CPacketAck, setClass } from "./classes.ts";
 import { crtBeginThread, crtEndThread, crtOperatorDelete, memmove, memset, strcpy } from "./crt.js";
@@ -103,7 +103,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
         // (h_addr_list[0]); add edx, 0x2b0; push edx; call 0x469380 (memmove)
         // The h_length host bytes are deserialized into sin_addr (and on into sin_zero when h_length > 4) by the
         // sub_469380 struct<->bytes rule.
-        memmove(fieldPtr(this.localAddress, 4), rc.field_0xc[0], i16(rc.field_0xa));
+        memmove(fieldPtr(this.localAddress, 4), rc.field_0xc[0], int16(rc.field_0xa));
         bindAddr.field_0x0 = 2;
         bindAddr.field_0x4 = 0;
         // UNVERIFIED: sin_zero [ebp-0xc..ebp-0x5] is never written (stack garbage); it stays 0 from zeroInit.
@@ -178,7 +178,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
         // (h_addr_list[0]); lea eax, [ebp-0x11c]; push eax; call 0x469380 (memmove); add esp, 0xc
         // The h_length host bytes are deserialized into sin_addr (and on into sin_zero when h_length > 4) by the
         // sub_469380 struct<->bytes rule.
-        memmove(fieldPtr(serverAddr, 4), result.field_0xc[0], i16(result.field_0xa));
+        memmove(fieldPtr(serverAddr, 4), result.field_0xc[0], int16(result.field_0xa));
       } else {
         result = Ordinal_WSOCK32_10(this.hostName);
         serverAddr.field_0x4 = result >>> 0;
@@ -295,7 +295,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
       const slots = this.playerSlots;
       let slot = slots.navigate(4);
       if (slot !== 0) {
-        const id = lo16s(playerId);
+        const id = int16(playerId);
         do {
           result = slot.getPlayerId();
           result = result & 0xff;
@@ -386,7 +386,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
       let slots: any = 0;
       do {
         if (this.lock() !== 0) {
-          if (this.isPingEnabled !== 0 && lo16s(this.playerSlots.getCount()) > 1 &&
+          if (this.isPingEnabled !== 0 && int16(this.playerSlots.getCount()) > 1 &&
               (readTickCount() | 0) > ((this.lastPingTick + 0x3e8) | 0)) {
             pingPkt = new CPacketAck().initPacketAck();
             if (pingPkt !== 0) {
@@ -399,7 +399,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
                   slot = slots.navigate(5);
                 } while (slot !== 0);
               }
-              pingPkt.buildPingRequest(u8(this.localPlayerId), this.lastPingTick);
+              pingPkt.buildPingRequest(uint8(this.localPlayerId), this.lastPingTick);
               this.broadcastPacket(pingPkt);
             }
           }
@@ -468,7 +468,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
           if (slot !== 0) {
             do {
               if ((slot.isConnected() & 0xffff) !== 0 && (slot.isInGame() & 0xffff) !== 0) {
-                activeCount = i16(activeCount + 1);
+                activeCount = int16(activeCount + 1);
               }
               pktRef.set(slot.findPacketToResend(this));
               if (pktRef.get() !== 0) {
@@ -477,7 +477,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
                   value = slot.getAckSequence();
                   pktRef.get().setAckNumber(value);
                   pktRef.get().incrementResendCount();
-                  if ((slot.getPlayerId() & 0xff) !== u8(this.localPlayerId)) {
+                  if ((slot.getPlayerId() & 0xff) !== uint8(this.localPlayerId)) {
                     this.resendCount = (this.resendCount + 1) | 0;
                   }
                   if (this.transmitPacketToSlot(pktRef.get(), slot) !== 0) {
@@ -494,7 +494,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
                 value = slot.getAckSequence();
                 // call sub_45a8e4. The dword push of +0x2a8 is a char argument (callee reads the low byte).
                 pktRef.get().setHeader(0, this.localPlayerId, value);
-                if ((slot.getPlayerId() & 0xff) !== u8(this.localPlayerId)) {
+                if ((slot.getPlayerId() & 0xff) !== uint8(this.localPlayerId)) {
                   this.keepAlivesSent = (this.keepAlivesSent + 1) | 0;
                 }
                 if (this.transmitPacketToSlot(pktRef.get(), slot) !== 0) {
@@ -524,8 +524,8 @@ export class CCUDPGameCommunication extends CGameCommunication {
                   continue;
                 }
               }
-              if ((slot.isConnected() & 0xffff) !== 0 || i16(slot.getDropNoticeCount()) < dropQuorum ||
-                  (slot.getDropTurn() | 0) !== i8(this.turnSequence)) {
+              if ((slot.isConnected() & 0xffff) !== 0 || int16(slot.getDropNoticeCount()) < dropQuorum ||
+                  (slot.getDropTurn() | 0) !== int8(this.turnSequence)) {
                 slot = slots.navigate(5);
               } else {
                 esi = new CPacket().initPacket();
@@ -618,7 +618,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
     // vt+0x2c. __thiscall (ecx = this, @0x459e64), 2 stack slots (ret 8): s0 = index (low word, signed), s1 = value.
     // Stores s1 into the int32[3] array +0x118 when index < 3 (signed 16-bit compare). _abi.json returns "ax-only".
     setRetryTimeout(index: any, ms: any) {
-      const idx = lo16s(index);
+      const idx = int16(index);
       if (idx < 3) {
         // UNVERIFIED: a negative index writes before the array (original writes into +0x114/+0x110/...); the typed
         // array ignores it.
@@ -635,7 +635,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
     // element [index] of the int32[3] array +0x118 when index < 2 (signed 16-bit compare), else element [2] (+0x120).
     /** Return resend timeout for retry index, clamped to entry 2. */
     getRetryTimeout(index: any) {
-      const idx = lo16s(index);
+      const idx = int16(index);
       if (idx < 2) {
         // UNVERIFIED: a negative index reads before the array (+0x114/+0x110/... in the original); the typed array
         // yields no element there.
@@ -705,7 +705,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
     setMaxPlayers(count: any) {
       let result = this.lock();
       if (result !== 0) {
-        this.maxPlayers = lo16s(count);
+        this.maxPlayers = int16(count);
         result = this.unlock();
       }
       return result;
@@ -816,7 +816,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
             if (result !== 0) break;
             const slots = this.playerSlots;
             result = slots.getCount();
-            if (lo16s(result) >= i16(this.maxPlayers)) {
+            if (int16(result) >= int16(this.maxPlayers)) {
               // ---- 0x459102: game full
               ebx = new CPacketAck().initPacketAck();
               ebx.buildGameFullReply();                            // even when NULL
@@ -873,7 +873,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
             edi = edi.initNetPlayerSlot(idRef.get(), pack16(ebx.field_0x0, ebx.field_0x2), ebx.field_0x4 | 0,
               rd32(ebx.field_0x8, 0), rd32(ebx.field_0x8, 4), s5);
             result = slots2.insertItem(8, edi);
-            this.localPlayerId = i8(idRef.get());
+            this.localPlayerId = int8(idRef.get());
             break;
           }
           case 0x458ec8:
@@ -925,8 +925,8 @@ export class CCUDPGameCommunication extends CGameCommunication {
               // byte read, decision X1
               result = edi.setDropTurn(this.turnSequence); // eax reaches 0x4590ea when the 0x458fd6 test exits
             }
-            const curTurn = i8(this.turnSequence);
-            const b27 = i8(dropTurnRef.get());                 // byte [ebp-0x27] (signed compares below)
+            const curTurn = int8(this.turnSequence);
+            const b27 = int8(dropTurnRef.get());                 // byte [ebp-0x27] (signed compares below)
             if (curTurn === b27) break;
             let toFf6;
             if (b27 === 0x7f && curTurn === 0) {
@@ -975,7 +975,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
             if (ebx === 0) break;
             if (srcSlot === 0) break;
             result = ebx.getDropTurn();
-            if ((result | 0) === i8(this.turnSequence)) break;
+            if ((result | 0) === int8(this.turnSequence)) break;
             result = ebx.getRecoveryPeerId();
             if ((result & 0xff) === 0) {
               // sub_45b600 reads the byte, X1
@@ -1168,10 +1168,10 @@ export class CCUDPGameCommunication extends CGameCommunication {
           item = slots3.navigate(5);
         } while (item !== 0);
       }
-      this.turnSequence = i8(seqRef.get());
+      this.turnSequence = int8(seqRef.get());
       item = new CPacketAck().initPacketAck();
-      const nextSeq = ((i8(seqRef.get()) + 1) % 0x80) | 0;
-      item.buildTurnSequenceMessage(u8(this.localPlayerId), nextSeq);
+      const nextSeq = ((int8(seqRef.get()) + 1) % 0x80) | 0;
+      item.buildTurnSequenceMessage(uint8(this.localPlayerId), nextSeq);
       this.gamePacketQueue.insertItem(8, item);
       this.turnCount = (this.turnCount + 1) | 0;
       if (((readTickCount() - this.creationTick) | 0) > (this.maxTurnElapsed | 0)) {
@@ -1377,7 +1377,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
       if (!((sent | 0) > 0)) {
         return 0;
       }
-      if ((slot.getPlayerId() & 0xff) !== u8(this.localPlayerId)) {
+      if ((slot.getPlayerId() & 0xff) !== uint8(this.localPlayerId)) {
         this.bytesSent = (this.bytesSent + ((packet.getPayloadLength() + 0x1d) | 0)) | 0;
         this.packetsSent = (this.packetsSent + 1) | 0;
       }

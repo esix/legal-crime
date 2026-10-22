@@ -24,7 +24,7 @@
 import { G } from "../runtime/globals.js";
 import { ro_i32, ro_u32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
-import { cbyte, elemPtr, lo16u, localRef, uge, ult } from "../runtime/mem.js";
+import { cbyte, elemPtr, localRef, uge, uint16, ult } from "../runtime/mem.js";
 import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
 import { CDib } from "./classes.ts";
 import { crtChkstk, crtOperatorDelete, crtOperatorNew, strcpy, strlen } from "./crt.js";
@@ -435,8 +435,8 @@ export class C4644a1 {
     // returns button index + 1. Otherwise returns 0.
     /** Handles a click: steps scenario index up/down or presses a button; returns button index + 1. */
     handleClick(x: any, y: any) {
-      const mx = lo16u(x);
-      const my = lo16u(y);                               // edx is not touched by sub_407800
+      const mx = uint16(x);
+      const my = uint16(y);                               // edx is not touched by sub_407800
       const primarySurf = G.data_477994.getPrimarySurface();
       let eax = mx;
       // x in [ [0x491478], [0x491480] ] and y in [ [0x49147c], [0x491484] ] (jl/jg, signed)
@@ -501,7 +501,7 @@ export class C4644a1 {
     // The `push eax` @0x46501b only reserves the local [ebp-0x4].
     /** Forwards a mouse button release to the scroll bar and returns its result. */
     handleMouseRelease(x: any, y: any) {
-      return this.scrollBar.dragThumb(lo16u(x), lo16u(y), 1);
+      return this.scrollBar.dragThumb(uint16(x), uint16(y), 1);
     }
 
     // Original: sub_465040 at 0x465040
@@ -511,15 +511,15 @@ export class C4644a1 {
     // plays sound 9 via sub_41d670 when it changes to a button, stores it in +0xc and returns it.
     /** Forwards mouse move to scroll bar, finds hovered button (-1 none), plays hover sound; returns it. */
     updateHoveredButton(x: any, y: any) {
-      const my = lo16u(y);
+      const my = uint16(y);
       let hovered = -1;
-      const mx = lo16u(x);
+      const mx = uint16(x);
       this.scrollBar.dragThumb(mx, my, 0);
       let i = 0;
       let entryPtr = 0x491464;                                 // +0xc of button entry 0
       do {
         // [ebx-0xc] <= x ([ebp-0x8]), movzx x <= [ebx-0x4], y >= [ebx-0x8], y <= [ebx] (signed)
-        if (!(ro_i32(entryPtr - 0xc) > mx) && !(lo16u(x) > ro_i32(entryPtr - 4)) && !(my < ro_i32(entryPtr - 8)) &&
+        if (!(ro_i32(entryPtr - 0xc) > mx) && !(uint16(x) > ro_i32(entryPtr - 4)) && !(my < ro_i32(entryPtr - 8)) &&
             !(my > ro_i32(entryPtr))) {
           hovered = i;
         }

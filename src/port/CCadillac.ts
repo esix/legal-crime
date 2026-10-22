@@ -19,7 +19,7 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_i8, ro_u32 } from "../runtime/image.js";
-import { hi16s, idiv32, lo16s, ugt, ult, unported } from "../runtime/mem.js";
+import { highInt16, idiv32, int16, ugt, ult, unported } from "../runtime/mem.js";
 import { CCharacter, CCommand_Id23, CCommand_Id24, CPtr, randomBelow, setClass } from "./classes.ts";
 import { getAppTicksPerSecond, playGameSound } from "./free_407e51.js";
 import { clearGameHudButton, setGameHudButton } from "./free_433b20.js";
@@ -82,7 +82,7 @@ export class CCadillac extends CCharacter {
         } else {
           clearGameHudButton(0);
         }
-        if (lo16s(this.getPassengerCount()) !== 0) {
+        if (int16(this.getPassengerCount()) !== 0) {
           setGameHudButton(9, 1, ro_u32(0x4844b8 + this.unitType * 4), G.data_4a138c, ro_i8(0x4842dd));
         } else {
           clearGameHudButton(1);
@@ -98,7 +98,7 @@ export class CCadillac extends CCharacter {
       // Stack-sharing (_abi.md §8, 0x42efcd, proven): vt+0x128 (sub_42eb70) pops nothing, so the three pushes become
       // sub_437780's s1..s3.
       const sprite = this.getPortraitSprite();
-      return surface.drawSprite(lo16s(sprite), 0x113, 0x1e8, -1);
+      return surface.drawSprite(int16(sprite), 0x113, 0x1e8, -1);
     }
 
     // Original: sub_42f003 at 0x42f003..0x42f0db
@@ -111,7 +111,7 @@ export class CCadillac extends CCharacter {
         } else {
           clearGameHudButton(0);
         }
-        if (lo16s(this.getPassengerCount()) !== 0) {
+        if (int16(this.getPassengerCount()) !== 0) {
           setGameHudButton(9, 1, ro_u32(0x4844b8 + this.unitType * 4), G.data_4a138c, ro_i8(0x4842dd));
         } else {
           clearGameHudButton(1);
@@ -134,7 +134,7 @@ export class CCadillac extends CCharacter {
     // high word is the caller's edi. The callees read that slot only as a word (sub_42f1d3 0x42f1f1
     // `cmp word [ebp+8]`, sub_428752 0x428783 movsx), so the 16-bit di is passed.
     issueCommand(commandId: any) {
-      const cmd = lo16s(commandId);
+      const cmd = int16(commandId);
       const result = this.canExecuteCommand(cmd);
       if (result === 0) {
         return result;
@@ -168,7 +168,7 @@ export class CCadillac extends CCharacter {
       if (result === 0) {
         return result;
       }
-      if (lo16s(commandId) !== 0) {
+      if (int16(commandId) !== 0) {
         return result;
       }
       let command = new CCommand_Id23().initCommandId23(this.world, target, this, 0);   // decision X2 (ctor sub_4284b0 = CCommand_Id23)
@@ -200,11 +200,11 @@ export class CCadillac extends CCharacter {
       if (this.isAlive() === 0) {
         return 0;
       }
-      if (lo16s(commandId) !== 0) {
-        if (lo16s(commandId) !== 9) {
+      if (int16(commandId) !== 0) {
+        if (int16(commandId) !== 9) {
           return 0;
         }
-        if (lo16s(this.getPassengerCount()) === 0) {
+        if (int16(this.getPassengerCount()) === 0) {
           return 0;
         }
       }
@@ -221,11 +221,11 @@ export class CCadillac extends CCharacter {
       if (this.isAlive() === 0) {
         return 0;
       }
-      if (lo16s(commandId) !== 0) {
-        if (lo16s(commandId) !== 9) {
+      if (int16(commandId) !== 0) {
+        if (int16(commandId) !== 9) {
           return 0;
         }
-        if (lo16s(this.getPassengerCount()) === 0) {
+        if (int16(this.getPassengerCount()) === 0) {
           return 0;
         }
       }
@@ -296,7 +296,7 @@ export class CCadillac extends CCharacter {
       // 0x4803cc, CCharacter 0x485320, CCadillac 0x48563c) have +0xec = sub_438710, sub_423800 or sub_42bc00. The
       // last two forward the dword slot (push dword [ebp+8] @0x42380c / @0x42bc11) to sub_438710, which reads it as a
       // word only (mov si, word [ebp+8] @0x438717). -(int16)s0 is passed.
-      const delta = (-lo16s(amount)) | 0;
+      const delta = (-int16(amount)) | 0;
       // for (bx = 0; bx < 4 (jb); bx++)
       for (let slot = 0; slot < 4; slot = (slot + 1) & 0xffff) {
         const occupant = this.passengers[slot];
@@ -340,7 +340,7 @@ export class CCadillac extends CCharacter {
     // vtable slot +0x98 (notification); thiscall (this, s0 = event id read as word, s1 unread), ret 8.
     // _abi.json returns "none". On event 9 it unloads the passengers (vt+0x200).
     handleNotification(eventCode: any, sender: any) {
-      if (lo16s(eventCode) === 9) {
+      if (int16(eventCode) === 9) {
         this.unloadPassengers();
       }
       return;                                 // eax not set: original returns caller's stale eax (0x42f48e..0x42f491: ret 8)
@@ -357,7 +357,7 @@ export class CCadillac extends CCharacter {
         }
       }
       const animKind = this.getAnimationKind();
-      const kindIdx = lo16s(animKind);
+      const kindIdx = int16(animKind);
       if (ugt(kindIdx, 3)) {
         return animKind;
       }
@@ -460,19 +460,19 @@ export class CCadillac extends CCharacter {
       // sub_402b90 @0x402b9d, whose live callers pass a CCityBlock (0x4204ae, 0x43aad3). Full proof: CCharacter_part4.js
       // sub_42d8d0 at 0x42e2f2. A NULL block faults at the vtable load above in the original and throws here.
       let toCe;
-      const rightX = hi16s(rectXs);
-      let lhs = rightX - lo16s(this.mobileCellPos);
-      let rhs = hi16s(rectYs) - hi16s(this.mobileCellPos);
+      const rightX = highInt16(rectXs);
+      let lhs = rightX - int16(this.mobileCellPos);
+      let rhs = highInt16(rectYs) - highInt16(this.mobileCellPos);
       if (lhs > rhs) {
         lhs = (lhs + rhs) | 0;
-        rhs = rightX - lo16s(rectXs);
+        rhs = rightX - int16(rectXs);
         toCe = lhs >= rhs;
       } else {
-        const rightX2 = hi16s(rectXs);
-        lhs = rightX2 - lo16s(this.mobileCellPos);
-        rhs = hi16s(rectYs) - hi16s(this.mobileCellPos);
+        const rightX2 = highInt16(rectXs);
+        lhs = rightX2 - int16(this.mobileCellPos);
+        rhs = highInt16(rectYs) - highInt16(this.mobileCellPos);
         lhs = (lhs + rhs) | 0;
-        rhs = (rightX2 - lo16s(rectXs)) + 1;
+        rhs = (rightX2 - int16(rectXs)) + 1;
         toCe = !(lhs >= rhs);
       }
       if (toCe) {

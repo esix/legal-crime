@@ -30,7 +30,7 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
-import { cbyte, csbyte, fieldPtr, hi16s, i16, irem32, localRef, rd16u, ref, setLo16, uge, ult } from "../runtime/mem.js";
+import { cbyte, csbyte, fieldPtr, highInt16, int16, irem32, localRef, rd16u, ref, setLo16, uge, ult } from "../runtime/mem.js";
 import { CloseHandle, CreateMutexA, GetLastError, Ordinal_WSOCK32_10, Ordinal_WSOCK32_115, Ordinal_WSOCK32_116, Ordinal_WSOCK32_15, Ordinal_WSOCK32_17, Ordinal_WSOCK32_2, Ordinal_WSOCK32_20, Ordinal_WSOCK32_23, Ordinal_WSOCK32_3, Ordinal_WSOCK32_52, Ordinal_WSOCK32_57, Ordinal_WSOCK32_9, ReleaseMutex, Sleep, WaitForSingleObject } from "../runtime/win32.js";
 import { CBuffer256, CRefItem_48d6b0 } from "./classes.ts";
 import { crtBeginThread, fclose, fopen, fscanf, memmove, memset, strcpy } from "./crt.js";
@@ -531,7 +531,7 @@ export class CCListCommunication {
             if (addrItem === 0) { pc = 0x44083e; break; }
             pc = 0x4408bc; break;
           case 0x440ba0: {
-            const status = i16(statusRef.get());
+            const status = int16(statusRef.get());
             if (status === 0) {
               if (msgRef.get() !== 0) {
                 result = msgRef.get().destroy(1);
@@ -669,7 +669,7 @@ export class CCListCommunication {
               // (h_addr_list[0]); lea eax, [ebx+0x10c]; push eax; call 0x469380 (memmove); add esp, 0xc
               // The h_length host bytes are deserialized into sin_addr (and on into sin_zero when h_length > 4) by the
               // sub_469380 struct<->bytes rule.
-              memmove(fieldPtr(this.serverAddress, 4), hostEnt.field_0xc[0], i16(hostEnt.field_0xa));
+              memmove(fieldPtr(this.serverAddress, 4), hostEnt.field_0xc[0], int16(hostEnt.field_0xa));
             } else {
               this.serverAddress.field_0x4 = Ordinal_WSOCK32_10(this.serverHostName) >>> 0;
             }
@@ -694,7 +694,7 @@ export class CCListCommunication {
             const ch = csbyte(edi, 0);
             if (ch < 0x30 || ch > 0x39) {
               // Struct-field destination / host byte buffer source: §12b struct<->bytes rule (see 0x440dd3).
-              memmove(fieldPtr(this.secondaryServerAddress, 4), hostEnt.field_0xc[0], i16(hostEnt.field_0xa));
+              memmove(fieldPtr(this.secondaryServerAddress, 4), hostEnt.field_0xc[0], int16(hostEnt.field_0xa));
             } else {
               this.secondaryServerAddress.field_0x4 = Ordinal_WSOCK32_10(edi) >>> 0;
             }
@@ -813,7 +813,7 @@ export class CCListCommunication {
         switch (pc) {
           // ---------------------------------------------------------------- phase 2 entry
           case 0x441341:
-            if (i16(this.serverAddressList.getCount()) < 1) { pc = 0x441679; break; }
+            if (int16(this.serverAddressList.getCount()) < 1) { pc = 0x441679; break; }
             this.runLicenceHandshake();
             esi = new CBuffer256();
             result = esi;
@@ -914,12 +914,12 @@ export class CCListCommunication {
           case 0x4415e5: {
             this.unlockQueues();
             if (expectedAddrs <= 0) { pc = 0x441646; break; }
-            const a = i16(this.peerList.getCount());
-            const b = i16(this.serverAddressList.getCount());
+            const a = int16(this.peerList.getCount());
+            const b = int16(this.serverAddressList.getCount());
             if ((a + b) >= expectedAddrs) { pc = 0x44163f; break; }
             if (phase1Ticks <= 0x96) { pc = 0x441646; break; }
-            if (i16(this.peerList.getCount()) <= 0) { pc = 0x441646; break; }
-            if (i16(this.serverAddressList.getCount()) <= 0) { pc = 0x441646; break; }
+            if (int16(this.peerList.getCount()) <= 0) { pc = 0x441646; break; }
+            if (int16(this.serverAddressList.getCount()) <= 0) { pc = 0x441646; break; }
             pc = 0x44163f; break;
           }
           case 0x44163f:
@@ -972,7 +972,7 @@ export class CCListCommunication {
             pc = 0x4414e8; break;
           case 0x441786:
             pollCount = 0;
-            if (i16(this.challengeWord) <= -1) { pc = 0x4417ee; break; }
+            if (int16(this.challengeWord) <= -1) { pc = 0x4417ee; break; }
             esi = new CBuffer256().initBuffer256();
             msgRef.set(esi);
             if (esi === 0) { pc = 0x4417ee; break; }
@@ -1006,7 +1006,7 @@ export class CCListCommunication {
               edi = Ordinal_WSOCK32_52(this.serverHostName);
               if (edi !== 0) {
                 // Struct-field destination / host byte buffer source: §12b struct<->bytes rule (see sub_440c90 @0x440dd3).
-                memmove(fieldPtr(this.serverAddress, 4), edi.field_0xc[0], i16(edi.field_0xa));
+                memmove(fieldPtr(this.serverAddress, 4), edi.field_0xc[0], int16(edi.field_0xa));
               }
             } else {
               this.serverAddress.field_0x4 = Ordinal_WSOCK32_10(this.serverHostName) >>> 0;
@@ -1548,7 +1548,7 @@ export class CCListCommunication {
         if (ebx === 0) return 1;
       }
       outBuffer.get().readMsg65Words(flagRef, levelRef);
-      if (i16(levelRef.get()) > hi16s(G.data_476970) || i16(flagRef.get()) !== 1) {
+      if (int16(levelRef.get()) > highInt16(G.data_476970) || int16(flagRef.get()) !== 1) {
         ebx.field_0x18 = 0;
         return 1;
       }

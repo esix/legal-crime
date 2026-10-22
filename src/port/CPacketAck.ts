@@ -13,7 +13,7 @@
 // address, dwords 2..3 = the 8 zero bytes); here that is a field-by-field copy of the nested struct.
 // <imports>
 import { zeroInit } from "../runtime/layouts.js";
-import { hi16u, lo16u, localRef, wr16, wr32 } from "../runtime/mem.js";
+import { highUint16, localRef, uint16, wr16, wr32 } from "../runtime/mem.js";
 import { CPacket, setClass } from "./classes.ts";
 import { crtOperatorDelete, memmove, memset, sprintf, sscanf, strlen } from "./crt.js";
 import { readTickCount } from "./free_407e51.js";
@@ -61,8 +61,8 @@ export class CPacketAck extends CPacket {
         this.ackNumber = zero;
         // 4 x movsd (16-byte copy into the nested SOCKADDR_IN)
         const dstAddr = this.peerAddress;
-        dstAddr.field_0x0 = lo16u(familyPort);                               // movsd → +0x11c sin_family (low word of slot 0)
-        dstAddr.field_0x2 = hi16u(familyPort);                               // movsd → +0x11e sin_port (high word of slot 0)
+        dstAddr.field_0x0 = uint16(familyPort);                               // movsd → +0x11c sin_family (low word of slot 0)
+        dstAddr.field_0x2 = highUint16(familyPort);                               // movsd → +0x11e sin_port (high word of slot 0)
         dstAddr.field_0x4 = ipAddr >>> 0;                                // movsd → +0x120 sin_addr
         wr32(dstAddr.field_0x8, 0, sinZeroLo);                              // movsd → +0x124 sin_zero[0..3]
         wr32(dstAddr.field_0x8, 4, sinZeroHi);                              // movsd → +0x128 sin_zero[4..7]

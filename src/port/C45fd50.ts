@@ -8,7 +8,7 @@
 import { G } from "../runtime/globals.js";
 import { ro_i32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
-import { idiv32, lo16u, ule, ult } from "../runtime/mem.js";
+import { idiv32, uint16, ule, ult } from "../runtime/mem.js";
 import { div, fromDouble, fromInt32, mul, sub, toDouble } from "../runtime/x87.js";
 import { CDib } from "./classes.ts";
 import { crtFtol } from "./crt.js";
@@ -315,9 +315,9 @@ export class C45fd50 {
     handleMouseMove(x: any, y: any) {
       const oldHover = this.hoveredButton;
       this.hoveredButton = -1;
-      let coord = lo16u(y);
+      let coord = uint16(y);
       if (coord > ro_i32(0x48e4e0) && coord < ro_i32(0x48e4e8)) {
-        coord = lo16u(x);
+        coord = uint16(x);
         if (coord > ro_i32(0x48e4dc) && coord < ro_i32(0x48e4e4)) {
           this.hoveredButton = 0;
         }

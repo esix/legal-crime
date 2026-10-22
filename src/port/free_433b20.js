@@ -21,7 +21,7 @@
 import { G } from "../runtime/globals.js";
 import { ro_u8 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
-import { cadd, cbyte, csbyte, fieldPtr, i16 } from "../runtime/mem.js";
+import { cadd, cbyte, csbyte, fieldPtr, int16 } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_111, Ordinal_WSOCK32_13, Ordinal_WSOCK32_16, Ordinal_WSOCK32_19, Ordinal_WSOCK32_2, Ordinal_WSOCK32_23, Ordinal_WSOCK32_3, Ordinal_WSOCK32_52, Ordinal_WSOCK32_57, Ordinal_WSOCK32_9, mmioDescend, mmioSeek } from "../runtime/win32.js";
 import { fclose, fopen, fprintf, memmove, strlen } from "./crt.js";
 import { setSocketNonBlocking } from "./free_42ff42.js";
@@ -53,7 +53,7 @@ export function createListenSocket(port) {
                 // struct with field_0xa = h_length (int16) and field_0xc = h_addr_list (JS Array of byte buffers).
                 // The h_length host bytes are deserialized into sin_addr (and on into sin_zero when h_length > 4) by the
                 // sub_469380 struct<->bytes rule.
-                memmove(fieldPtr(addr, 4), hostEnt.field_0xc[0], i16(hostEnt.field_0xa));
+                memmove(fieldPtr(addr, 4), hostEnt.field_0xc[0], int16(hostEnt.field_0xa));
                 // the copy into [ebp-0x14] is never read
                 memmove(addrCopy, hostEnt.field_0xc[0], 4);
                 addr.field_0x2 = Ordinal_WSOCK32_9(port) & 0xffff;
@@ -93,12 +93,12 @@ export function recvWholeMessage(socket, outBuffer, capacity) {
         return 0;
     }
     const msgLen = peekBuf[0] & 0xffff;
-    let size = i16(msgLen);
+    let size = int16(msgLen);
     if (size >= received) {
         return 0;
     }
-    size = i16(msgLen) + 1;
-    if (size > i16(capacity)) {
+    size = int16(msgLen) + 1;
+    if (size > int16(capacity)) {
         return 0xffffffff | 0;
     }
     received = Ordinal_WSOCK32_16(socket, outBuffer, size, 0);
@@ -117,17 +117,17 @@ export function recvBufferedMessage(socket, outMessage, unused1, recvBuffer, fil
     let bytes;
     let fillCount = fillCountRef.get();
     let haveMsg = false;
-    if (i16(fillCount) > 0) {
+    if (int16(fillCount) > 0) {
         const msgSize = (cbyte(recvBuffer, 0) + 1) | 0;
-        if (msgSize <= i16(fillCount)) {
+        if (msgSize <= int16(fillCount)) {
             haveMsg = true;
         }
     }
     if (!haveMsg) {
-        const cap = i16(capacity);
+        const cap = int16(capacity);
         for (;;) {
-            const freeSpace = cap - i16(fillCountRef.get());
-            bytes = Ordinal_WSOCK32_16(socket, cadd(recvBuffer, i16(fillCountRef.get())), freeSpace, 0);
+            const freeSpace = cap - int16(fillCountRef.get());
+            bytes = Ordinal_WSOCK32_16(socket, cadd(recvBuffer, int16(fillCountRef.get())), freeSpace, 0);
             if ((bytes | 0) === -1) {
                 if (Ordinal_WSOCK32_111() === 0x2733) {
                     return 0;
@@ -137,24 +137,24 @@ export function recvBufferedMessage(socket, outMessage, unused1, recvBuffer, fil
             if (bytes === 0) {
                 return 0;
             }
-            fillCountRef.set(i16(fillCountRef.get() + bytes));
+            fillCountRef.set(int16(fillCountRef.get() + bytes));
             fillCount = fillCountRef.get();
-            if (i16(fillCount) <= 0) {
+            if (int16(fillCount) <= 0) {
                 continue;
             }
             const msgSize = (cbyte(recvBuffer, 0) + 1) | 0;
-            if (msgSize > i16(fillCount)) {
+            if (msgSize > int16(fillCount)) {
                 continue;
             }
             break;                                      // falls through to 0x433cd0
         }
     }
     bytes = (cbyte(recvBuffer, 0) + 1) | 0;
-    fillCountRef.set(i16(fillCountRef.get() - bytes));
-    memmove(outMessage, recvBuffer, i16(bytes));
+    fillCountRef.set(int16(fillCountRef.get() - bytes));
+    memmove(outMessage, recvBuffer, int16(bytes));
     fillCount = fillCountRef.get();
-    if (i16(fillCount) > 0) {
-        memmove(recvBuffer, cadd(recvBuffer, i16(bytes)), i16(fillCount));
+    if (int16(fillCount) > 0) {
+        memmove(recvBuffer, cadd(recvBuffer, int16(bytes)), int16(fillCount));
     }
     return bytes;
 }
@@ -202,7 +202,7 @@ export function sendSocketBytes(socket, buffer, length) {
 // Returns the CList count (sub_414d80, ax) sign-extended.
 /** Returns the number of unacknowledged packets in the pending-packet list. */
 export function countPendingPackets(pendingList) {
-    return i16(pendingList.getCount());
+    return int16(pendingList.getCount());
 }
 
 // Original: sub_436cf0 at 0x436cf0
@@ -210,7 +210,7 @@ export function countPendingPackets(pendingList) {
 // &obj+0x128 @0x45e35d).
 /** Returns the number of entries in the lobby player list. */
 export function countLobbyPlayers(playerList) {
-    return i16(playerList.getCount());
+    return int16(playerList.getCount());
 }
 
 // Original: sub_436d10 at 0x436d10

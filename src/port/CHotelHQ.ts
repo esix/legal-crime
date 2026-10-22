@@ -13,7 +13,7 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_f32, ro_f64, ro_i32, ro_u32 } from "../runtime/image.js";
-import { localRef, u16, ult } from "../runtime/mem.js";
+import { localRef, uint16, ult } from "../runtime/mem.js";
 import { fcomSW, fromDouble } from "../runtime/x87.js";
 import { CCommand_Id24, CCommand_Id30, CPtr, CStaticObject, randomBelow, setClass } from "./classes.ts";
 import { crtFtol, sprintf } from "./crt.js";
@@ -159,7 +159,7 @@ export class CHotelHQ extends CStaticObject {
         const plrCat1Lv0 = this.world.getLocalPlayer();
         if (plrCat1Lv0.hasFavoursFor(0x1b)) {
           // 0x41574b..: push 1; ecx = [ebx+8]; call sub_43c113; test ax, ax; jne 0x4157c4 (16-bit compare)
-          if (u16(this.world.getCategoryLevel(1)) === 0) {
+          if (uint16(this.world.getCategoryLevel(1)) === 0) {
             // ro float32, _globals.md B.1; ST0 -> int32, chop
             const n_415731 = crtFtol(fromDouble(ro_f32(0x4773d0)));
             if (n_415731 > 1) {
@@ -175,7 +175,7 @@ export class CHotelHQ extends CStaticObject {
         const plrCat1Lv1 = this.world.getLocalPlayer();
         if (plrCat1Lv1.hasFavoursFor(0x1e)) {
           // 0x4157de..: push 1; ecx = [ebx+8]; call sub_43c113; cmp ax, 0x1; jne 0x415858 (16-bit compare)
-          if (u16(this.world.getCategoryLevel(1)) === 1) {
+          if (uint16(this.world.getCategoryLevel(1)) === 1) {
             // ro float32, _globals.md B.1; ST0 -> int32, chop
             const n_4157c4 = crtFtol(fromDouble(ro_f32(0x4773f4)));
             if (n_4157c4 > 1) {
@@ -191,7 +191,7 @@ export class CHotelHQ extends CStaticObject {
         const plrCat1Lv2 = this.world.getLocalPlayer();
         if (plrCat1Lv2.hasFavoursFor(0x21)) {
           // 0x415872..: push 1; ecx = [ebx+8]; call sub_43c113; cmp ax, 0x2; jne 0x4158ec (16-bit compare)
-          if (u16(this.world.getCategoryLevel(1)) === 2) {
+          if (uint16(this.world.getCategoryLevel(1)) === 2) {
             // ro float32, _globals.md B.1; ST0 -> int32, chop
             const n_415858 = crtFtol(fromDouble(ro_f32(0x477418)));
             if (n_415858 > 1) {
@@ -207,7 +207,7 @@ export class CHotelHQ extends CStaticObject {
         const plrCat2Lv0 = this.world.getLocalPlayer();
         if (plrCat2Lv0.hasFavoursFor(0x1b)) {
           // 0x415906..: push 2; ecx = [ebx+8]; call sub_43c113; test ax, ax; jne 0x41597f (16-bit compare)
-          if (u16(this.world.getCategoryLevel(2)) === 0) {
+          if (uint16(this.world.getCategoryLevel(2)) === 0) {
             // ro float32, _globals.md B.1; ST0 -> int32, chop
             const n_4158ec = crtFtol(fromDouble(ro_f32(0x4773d0)));
             if (n_4158ec > 1) {
@@ -223,7 +223,7 @@ export class CHotelHQ extends CStaticObject {
         const plrCat2Lv1 = this.world.getLocalPlayer();
         if (plrCat2Lv1.hasFavoursFor(0x1e)) {
           // 0x415999..: push 2; ecx = [ebx+8]; call sub_43c113; cmp ax, 0x1; jne 0x415a13 (16-bit compare)
-          if (u16(this.world.getCategoryLevel(2)) === 1) {
+          if (uint16(this.world.getCategoryLevel(2)) === 1) {
             // ro float32, _globals.md B.1; ST0 -> int32, chop
             const n_41597f = crtFtol(fromDouble(ro_f32(0x4773f4)));
             if (n_41597f > 1) {
@@ -239,7 +239,7 @@ export class CHotelHQ extends CStaticObject {
         const plrCat2Lv2 = this.world.getLocalPlayer();
         if (plrCat2Lv2.hasFavoursFor(0x21)) {
           // 0x415a2d..: push 2; ecx = [ebx+8]; call sub_43c113; cmp ax, 0x2; jne 0x415aa7 (16-bit compare)
-          if (u16(this.world.getCategoryLevel(2)) === 2) {
+          if (uint16(this.world.getCategoryLevel(2)) === 2) {
             // ro float32, _globals.md B.1; ST0 -> int32, chop
             const n_415a13 = crtFtol(fromDouble(ro_f32(0x477418)));
             if (n_415a13 > 1) {
@@ -255,7 +255,7 @@ export class CHotelHQ extends CStaticObject {
         const plrCat3Lv0 = this.world.getLocalPlayer();
         if (plrCat3Lv0.hasFavoursFor(0x1b)) {
           // 0x415ac1..: push 3; ecx = [ebx+8]; call sub_43c113; test ax, ax; jne 0x415b3a (16-bit compare)
-          if (u16(this.world.getCategoryLevel(3)) === 0) {
+          if (uint16(this.world.getCategoryLevel(3)) === 0) {
             // ro float32, _globals.md B.1; ST0 -> int32, chop
             const n_415aa7 = crtFtol(fromDouble(ro_f32(0x4773d0)));
             if (n_415aa7 > 1) {
@@ -271,7 +271,7 @@ export class CHotelHQ extends CStaticObject {
         const plrCat3Lv1 = this.world.getLocalPlayer();
         if (plrCat3Lv1.hasFavoursFor(0x1e)) {
           // 0x415b54..: push 3; ecx = [ebx+8]; call sub_43c113; cmp ax, 0x1; jne 0x415bce (16-bit compare)
-          if (u16(this.world.getCategoryLevel(3)) === 1) {
+          if (uint16(this.world.getCategoryLevel(3)) === 1) {
             // ro float32, _globals.md B.1; ST0 -> int32, chop
             const n_415b3a = crtFtol(fromDouble(ro_f32(0x4773f4)));
             if (n_415b3a > 1) {
@@ -287,7 +287,7 @@ export class CHotelHQ extends CStaticObject {
         const plrCat3Lv2 = this.world.getLocalPlayer();
         if (plrCat3Lv2.hasFavoursFor(0x21)) {
           // 0x415be8..: push 3; ecx = [ebx+8]; call sub_43c113; cmp ax, 0x2; jne 0x415c62 (16-bit compare)
-          if (u16(this.world.getCategoryLevel(3)) === 2) {
+          if (uint16(this.world.getCategoryLevel(3)) === 2) {
             // ro float32, _globals.md B.1; ST0 -> int32, chop
             const n_415bce = crtFtol(fromDouble(ro_f32(0x477418)));
             if (n_415bce > 1) {

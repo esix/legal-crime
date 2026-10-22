@@ -17,7 +17,7 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_i32 } from "../runtime/image.js";
-import { cbyte, hi16u, localRef } from "../runtime/mem.js";
+import { cbyte, highUint16, localRef } from "../runtime/mem.js";
 import { CRefItem_48e4a4, CRefItem_48e4bc, CRefItem_48e4c4 } from "./classes.ts";
 import { strcmp, strcpy } from "./crt.js";
 import { getWrappedLineCount } from "./free_433b20.js";
@@ -417,6 +417,6 @@ export function aiRand() {
     G.data_491178 = (G.data_491178 + 0x3039) | 0;
     // high word of the state
     // (the and clears eax's upper half, which held the imul result)
-    return hi16u(G.data_491178) & 0x7fff;
+    return highUint16(G.data_491178) & 0x7fff;
 }
 

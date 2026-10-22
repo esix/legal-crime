@@ -3,7 +3,7 @@
 // (operator new(0x10) @0x46748d -> sub_464025 @0x4674bb).
 // Slots +0x0 sub_464051, +0x4 sub_4640d0, +0x8 sub_4635e0.
 // <imports>
-import { lo16s } from "../runtime/mem.js";
+import { int16 } from "../runtime/mem.js";
 import { CNetMsgBase, setClass } from "./classes.ts";
 // </imports>
 

@@ -35,7 +35,7 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_f32, ro_f64, ro_i16, ro_i32, ro_u32 } from "../runtime/image.js";
-import { i16, lo16s, lo16u, localRef, setLo16, ugt, ult, unported, urem32 } from "../runtime/mem.js";
+import { int16, localRef, setLo16, ugt, uint16, ult, unported, urem32 } from "../runtime/mem.js";
 import { add, div, fcomSW, fromDouble, fromInt32, mul, sub, toDouble, toFloat32 } from "../runtime/x87.js";
 import { CCommand_Id22, CGameObject, CPtr, randomBelow, setClass } from "./classes.ts";
 import { clock, crtFtol, crtLoadDouble, crtUint32ToDouble, crtVecCtor, sprintf, strcpy, strncpy } from "./crt.js";
@@ -63,7 +63,7 @@ export class CPlayer extends CGameObject {
         const poolF32 = toFloat32(fromInt32(bribePool));
         let leftover;
         do {
-          const i = i16(category);
+          const i = int16(category);
           // ecx <<= 2
           this.bribeTotals[i] = crtFtol(add(div(mul(fromDouble(this.bribeShares[i]), fromDouble(poolF32)),
             fromDouble(ro_f32(0x48879c))), fromInt32(this.bribeTotals[i])));
@@ -187,7 +187,7 @@ export class CPlayer extends CGameObject {
     // Original: sub_430a58 at 0x430a58
     // vtable slot +0x2c (scheduled-event handler): thiscall (this, s0 = event code (word)), ret 4. Returns 1.
     onTimerEvent(eventCode: any) {
-      const code = lo16u(eventCode);
+      const code = uint16(eventCode);
       if (code === 0x66) {
         let debt = this.cash;
         if (debt < 0) {
@@ -271,8 +271,8 @@ export class CPlayer extends CGameObject {
       let net = 0;
       let idx = 0;
       do {
-        this.categoryIncome[i16(idx)] = 0;
-        this.categoryBuildingCount[i16(idx)] = 0;
+        this.categoryIncome[int16(idx)] = 0;
+        this.categoryBuildingCount[int16(idx)] = 0;
         idx = (idx + 1) & 0xffff;
       } while (idx < 5);
       this.salaryExpenses = 0;
@@ -326,7 +326,7 @@ export class CPlayer extends CGameObject {
       const totals = new Int32Array(5);                   // [ebp-0x5c..-0x4c] local int32[5]
       idx = 0;
       do {
-        totals[i16(idx)] = 0;
+        totals[int16(idx)] = 0;
         idx = (idx + 1) & 0xffff;
       } while (idx < 5);
       const players = this.world.getCategoryList(2);
@@ -335,7 +335,7 @@ export class CPlayer extends CGameObject {
         do {
           idx = 0;
           do {
-            const cat = i16(idx);
+            const cat = int16(idx);
             totals[cat] = (totals[cat] + item.getCategoryIncome(cat)) | 0;
             idx = (idx + 1) & 0xffff;
           } while (idx < 5);
@@ -345,7 +345,7 @@ export class CPlayer extends CGameObject {
       idx = 0;
       // stack-local base pointers
       do {
-        const i = i16(idx);
+        const i = int16(idx);
         if (totals[i] < 0x4c4b40) {
           totals[i] = 0x4c4b40;
         }
@@ -353,7 +353,7 @@ export class CPlayer extends CGameObject {
         if (total !== 0) {
           this.categoryMarketShare[i] = toFloat32(div(fromInt32(this.categoryIncome[i]), fromInt32(total)));
         } else {
-          this.categoryMarketShare[i16(idx)] = toFloat32(fromInt32(0));
+          this.categoryMarketShare[int16(idx)] = toFloat32(fromInt32(0));
         }
         // cdecl, st0 result
         const st0_a = lookupStepTable(0x4881cc, this.categoryBuildingCount[i]);
@@ -371,13 +371,13 @@ export class CPlayer extends CGameObject {
       let level = 0;
       do {
         if (this.isRumourActive() !== 0) {
-          this.categoryIncomeMultiplier[i16(idx)] = toFloat32(mul(fromDouble(ro_f32(0x4887ac)), fromDouble(this.categoryIncomeMultiplier[i16(idx)])));
+          this.categoryIncomeMultiplier[int16(idx)] = toFloat32(mul(fromDouble(ro_f32(0x4887ac)), fromDouble(this.categoryIncomeMultiplier[int16(idx)])));
         }
         if (this.isInvestigationActive() !== 0) {
-          this.categoryIncomeMultiplier[i16(idx)] = toFloat32(mul(fromDouble(ro_f32(0x4887b0)), fromDouble(this.categoryIncomeMultiplier[i16(idx)])));
+          this.categoryIncomeMultiplier[int16(idx)] = toFloat32(mul(fromDouble(ro_f32(0x4887b0)), fromDouble(this.categoryIncomeMultiplier[int16(idx)])));
         }
-        const catIdx = i16(idx);
-        level = i16(this.world.getCategoryLevel(catIdx));
+        const catIdx = int16(idx);
+        level = int16(this.world.getCategoryLevel(catIdx));
         this.categoryIncomeMultiplier[catIdx] = toFloat32(mul(fromDouble(ro_f32(0x485b7c + (level << 2))), fromDouble(this.categoryIncomeMultiplier[catIdx])));
         idx = (idx + 1) & 0xffff;
       } while (idx < 5);
@@ -395,7 +395,7 @@ export class CPlayer extends CGameObject {
       if (ecx > ro_i32(0x488154)) {
         // register-local compare base
         do {
-          tier = i16(tier + 1);
+          tier = int16(tier + 1);
           ecx = ro_i32(0x488154 + (tier << 3));
         } while (ecx < this.grossIncome);
       }
@@ -412,7 +412,7 @@ export class CPlayer extends CGameObject {
       if (ecx > ro_i32(0x488184)) {
         // register-local compare base
         do {
-          tier = i16(tier + 1);
+          tier = int16(tier + 1);
           ecx = ro_i32(0x488184 + (tier << 3));
         } while (ecx < this.bribeTotals[4]);
       }
@@ -486,24 +486,24 @@ export class CPlayer extends CGameObject {
         return; // eax not set: original returns caller's stale eax (0x431184: ret 8)
       }
       const otherId = otherPlayer.getObjectId();
-      if (lo16u(this.relationTable[0].field_0x0) !== 0) {
+      if (uint16(this.relationTable[0].field_0x0) !== 0) {
         for (;;) {
-          if (lo16u(this.relationTable[i16(idx)].field_0x0) === lo16u(otherId)) {
-            this.relationTable[i16(idx)].field_0x4 = relation | 0;
+          if (uint16(this.relationTable[int16(idx)].field_0x0) === uint16(otherId)) {
+            this.relationTable[int16(idx)].field_0x4 = relation | 0;
             return otherId;
           }
           idx = (idx + 1) & 0xffff;
           // UNVERIFIED: original reads past the end of relationTable (+0x130) here when bx == 0x10: the word at +0x1b0, i.e.
           // the low word of skillEffectTimes (+0x1b0)[0] (CPtr). Both outcomes of that compare reach 0x431164 (je, or
           // 0x4311a7 cmp bx, 0x10; jb not taken; jmp 0x431164), so only the read itself is modelled.
-          const w = (idx === 0x10) ? lo16u(this.skillEffectTimes[0].field_0x0) : lo16u(this.relationTable[i16(idx)].field_0x0);
+          const w = (idx === 0x10) ? uint16(this.skillEffectTimes[0].field_0x0) : uint16(this.relationTable[int16(idx)].field_0x0);
           if (w === 0) break;
           if (!(idx < 0x10)) break;
         }
       }
       if (idx < 0x10) {
-        this.relationTable[i16(idx)].field_0x0 = lo16s(otherId);
-        this.relationTable[i16(idx)].field_0x4 = relation | 0;
+        this.relationTable[int16(idx)].field_0x0 = int16(otherId);
+        this.relationTable[int16(idx)].field_0x4 = relation | 0;
       }
       return otherId;
     }
@@ -521,18 +521,18 @@ export class CPlayer extends CGameObject {
         return 0;
       }
       const otherId = otherPlayer.getObjectId();
-      if (lo16u(this.relationTable[0].field_0x0) === 0) {
+      if (uint16(this.relationTable[0].field_0x0) === 0) {
         return 1;
       }
       for (;;) {
-        if (lo16u(this.relationTable[i16(idx)].field_0x0) === lo16u(otherId)) {
-          return this.relationTable[i16(idx)].field_0x4;
+        if (uint16(this.relationTable[int16(idx)].field_0x0) === uint16(otherId)) {
+          return this.relationTable[int16(idx)].field_0x4;
         }
         idx = (idx + 1) & 0xffff;
         // UNVERIFIED: original reads past the end of relationTable (+0x130) here when bx == 0x10: the word at +0x1b0, i.e.
         // the low word of skillEffectTimes (+0x1b0)[0] (CPtr). Both outcomes of that compare reach 0x431201 (je, or
         // 0x43123c cmp bx, 0x10; jb not taken; jmp 0x431201), so only the read itself is modelled.
-        const w = (idx === 0x10) ? lo16u(this.skillEffectTimes[0].field_0x0) : lo16u(this.relationTable[i16(idx)].field_0x0);
+        const w = (idx === 0x10) ? uint16(this.skillEffectTimes[0].field_0x0) : uint16(this.relationTable[int16(idx)].field_0x0);
         if (w === 0) {
           return 1;
         }
@@ -671,14 +671,14 @@ export class CPlayer extends CGameObject {
                 // ---- 0x431652 (code 7) ----
                 const players = this.world.getCategoryList(2);
                 // CList inside the CObList
-                if (lo16u(players.field_0x4.getCount()) === 1) {
+                if (uint16(players.field_0x4.getCount()) === 1) {
                   return;                   // eax not set: original returns caller's stale eax
                 }
                 let count = 0;
                 let edi: any = 0;
                 // CRT clock(), crt-library.md: GetTickCount - startup tick
                 const rnd = ((clock() | 0) % 0x14 + 0x14) | 0;
-                const skipCount = i16(rnd);
+                const skipCount = int16(rnd);
                 if (skipCount > 0) {
                   do {
                     if (edi === 0) {
@@ -687,7 +687,7 @@ export class CPlayer extends CGameObject {
                       edi = players.seek(5, 0);
                     }
                     if (edi !== 0 && edi !== this) {
-                      count = i16(count + 1);
+                      count = int16(count + 1);
                     }
                   } while (count < skipCount);
                 }
@@ -792,7 +792,7 @@ export class CPlayer extends CGameObject {
                       do {
                         if (item.isAlive() !== 0 && item.getUnitType() !== 7 &&
                             item.getOwner() === rival) {
-                          gangSize = i16(gangSize + 1);
+                          gangSize = int16(gangSize + 1);
                         }
                         item = edi.seek(5, 0);
                       } while (item !== 0);
@@ -823,7 +823,7 @@ export class CPlayer extends CGameObject {
                   return;                   // eax not set: original returns caller's stale eax
                 }
                 // (&G.data_4a139c[idx]; dereferenced at 0x431a26 on every iteration)
-                const catNameIdx = lo16s(category);
+                const catNameIdx = int16(category);
                 for (;;) {
                   if (item !== this && item.isAlive() !== 0) {
                     // read-only dword 0xffffffff
@@ -847,14 +847,14 @@ export class CPlayer extends CGameObject {
               case 0x431a73: {
                 // ---- 0x431a73 (code 13) ----
                 const players = this.world.getCategoryList(2);
-                if (lo16u(players.field_0x4.getCount()) === 1) {
+                if (uint16(players.field_0x4.getCount()) === 1) {
                   return;                   // eax not set: original returns caller's stale eax
                 }
                 let count13 = 0;
                 let edi: any = 0;
                 // CRT clock(), crt-library.md: GetTickCount - startup tick
                 const rnd = ((clock() | 0) % 0x14 + 0x14) | 0;
-                const skip13 = i16(rnd);
+                const skip13 = int16(rnd);
                 if (skip13 > 0) {
                   do {
                     if (edi === 0) {
@@ -863,7 +863,7 @@ export class CPlayer extends CGameObject {
                       edi = players.seek(5, 0);
                     }
                     if (edi !== 0 && edi !== this) {
-                      count13 = i16(count13 + 1);
+                      count13 = int16(count13 + 1);
                     }
                   } while (count13 < skip13);
                 }
@@ -933,7 +933,7 @@ export class CPlayer extends CGameObject {
             }
           }
         }
-        slot = i16(slot - 1);
+        slot = int16(slot - 1);
       } while (slot >= 0);
       return;                               // 0x431c00..0x431c06; eax not set: original returns caller's stale eax
     }
@@ -1136,7 +1136,7 @@ export class CPlayer extends CGameObject {
         return res;
       }
       const hq = this.findHeadquarters();
-      const slotIdx = lo16s(slot);
+      const slotIdx = int16(slot);
       if (ugt(slotIdx, 8)) {
         return hq;                         // still in eax
       }
@@ -1288,7 +1288,7 @@ export class CPlayer extends CGameObject {
         do {
           if (entry.isAlive() !== 0 && entry.getUnitType() !== 7 && entry.getOwner() === this) {
             // world, not read by the callee per _abi.json
-            if (lo16s(randomBelow(0x64)) < 0x1e) {
+            if (int16(randomBelow(0x64)) < 0x1e) {
               if (this.world.getLocalPlayer() === this) {
                 playGameSound(0x2c, 0);
               }
@@ -1319,7 +1319,7 @@ export class CPlayer extends CGameObject {
         do {
           if (entry.isAlive() !== 0 && entry.getUnitType() !== 7 && entry.getOwner() === this) {
             // world, not read by the callee per _abi.json
-            if (lo16s(randomBelow(0x64)) < 0x32) {
+            if (int16(randomBelow(0x64)) < 0x32) {
               if (this.world.getLocalPlayer() === this) {
                 playGameSound(0x2d, 0);
               }
@@ -1335,7 +1335,7 @@ export class CPlayer extends CGameObject {
         do {
           if (entry.getKind() === 0 && entry.getOwner() === this) {
             // world, not read by the callee per _abi.json
-            if (lo16s(randomBelow(0x64)) < 0x19) {
+            if (int16(randomBelow(0x64)) < 0x19) {
               entry.setOwner(0);
             }
           }
@@ -1364,8 +1364,8 @@ export class CPlayer extends CGameObject {
       const totals = this.bribeTotals;           // register-local array base
       let result;
       do {
-        if (lo16s(category) !== 3) {
-          const idx = lo16s(category);
+        if (int16(category) !== 3) {
+          const idx = int16(category);
           // ftol, chop; preserves ecx
           result = crtFtol(mul(fromInt32(totals[idx]), fromDouble(ro_f64(0x488850))));
           totals[idx] = result;
@@ -1431,7 +1431,7 @@ export class CPlayer extends CGameObject {
     // vtable slot +0x94; thiscall (ecx = this, s0), ret 4 (0x432c38). Sets int16 +0x12c.
     /** Store the episode-file player id (+0x12c) used to look players up. */
     setEpisodeId(id: any) {
-      const id16 = lo16s(id);
+      const id16 = int16(id);
       this.episodePlayerId = id16;
       return id16;                              // ax-only result; upper eax bits are the caller's stale eax
     }
@@ -1449,7 +1449,7 @@ export class CPlayer extends CGameObject {
     // vtable slot +0x9c; thiscall (ecx = this, s0), ret 4 (0x432c78). Sets int16 +0x1d2.
     /** Set flag (+0x1d2) that enables the bribery allocation panel; cleared when episode gives no HQ. */
     setBribePanelEnabled(enabled: any) {
-      const flag = lo16s(enabled);
+      const flag = int16(enabled);
       this.bribePanelEnabled = flag;
       return flag;                              // ax-only result; upper eax bits are the caller's stale eax
     }
@@ -1493,7 +1493,7 @@ export class CPlayer extends CGameObject {
     /** Set the percentage of income allocated to bribing a body (army/FBI/senate/police). */
     setBribeShare(body: any, percent: any) {
       const st0 = fromDouble(percent);           // s1 holds a float32 value; exact, §12a
-      const bodyIdx = lo16s(body);
+      const bodyIdx = int16(body);
       this.bribeShares[bodyIdx] = toFloat32(st0);
       return bodyIdx;
     }
@@ -1537,7 +1537,7 @@ export class CPlayer extends CGameObject {
     // vtable slot +0xe8; thiscall (ecx = this, s0), ret 4 (0x432db8). Sets int16 +0x1d0.
     /** Set the MessSend dialog drop-zone index (0..3) for this player. */
     setMessageGroup(group: any) {
-      const group16 = lo16s(group);
+      const group16 = int16(group);
       this.messageGroup = group16;
       return group16;                              // ax-only result; upper eax bits are the caller's stale eax
     }
@@ -1567,18 +1567,18 @@ export class CPlayer extends CGameObject {
       this.world = CWorld;
       this.auxFlag = 1;
       this.alive = 1;
-      this.playerIndex = lo16s(index);
+      this.playerIndex = int16(index);
       let i = 0;
       do {
-        this.bribeShares[i16(i)] = toFloat32(fromInt32(0));
-        this.bribeTotals[i16(i)] = 0;
-        this.favourPoints[i16(i)] = toFloat32(fromInt32(0));
+        this.bribeShares[int16(i)] = toFloat32(fromInt32(0));
+        this.bribeTotals[int16(i)] = 0;
+        this.favourPoints[int16(i)] = toFloat32(fromInt32(0));
         i = (i + 1) & 0xffff;
       } while (i < 5);
       this.bribeShares[0] = toFloat32(fromDouble(ro_f32(0x48879c)));
       i = 0;
       do {
-        this.relationTable[i16(i)].field_0x0 = 0;
+        this.relationTable[int16(i)].field_0x0 = 0;
         i = (i + 1) & 0xffff;
       } while (i < 0x10);
       i = 0;
@@ -1586,7 +1586,7 @@ export class CPlayer extends CGameObject {
       const outPtr = new CPtr();                 // [ebp-0x4] stack CPtr (decision X2 / X3)
       do {
         const minusOne = initPtr.setValue(-1);
-        this.skillEffectTimes[i16(i)].setValueAndCopyTo(outPtr, minusOne.value);
+        this.skillEffectTimes[int16(i)].setValueAndCopyTo(outPtr, minusOne.value);
         i = (i + 1) & 0xffff;
       } while (i < 8);
       const baseInterval = getBaseTimeInterval();
@@ -1600,10 +1600,10 @@ export class CPlayer extends CGameObject {
       this.cachedHqId = 0xea61;
       i = 0;
       do {
-        this.categoryMarketShare[i16(i)] = toFloat32(fromInt32(0));
-        this.categoryBuildingCount[i16(i)] = 0;
-        this.categoryIncome[i16(i)] = 0;
-        this.categoryIncomeMultiplier[i16(i)] = toFloat32(fromInt32(0));
+        this.categoryMarketShare[int16(i)] = toFloat32(fromInt32(0));
+        this.categoryBuildingCount[int16(i)] = 0;
+        this.categoryIncome[int16(i)] = 0;
+        this.categoryIncomeMultiplier[int16(i)] = toFloat32(fromInt32(0));
         i = (i + 1) & 0xffff;
       } while (i < 5);
       this.bribePanelEnabled = 1;

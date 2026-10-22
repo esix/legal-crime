@@ -4,7 +4,7 @@
 // (timestamp), +0x6c int16 state. Inherited CCommandEx +0x28 actor, +0x2c current target.
 // <imports>
 import { ro_f32, ro_i32 } from "../runtime/image.js";
-import { hi16s, idiv32, irem32, lo16s, localRef, pack16 } from "../runtime/mem.js";
+import { highInt16, idiv32, int16, irem32, localRef, pack16 } from "../runtime/mem.js";
 import { fcomSW, fromDouble, fromInt32, toFloat32 } from "../runtime/x87.js";
 import { CCommandEx, CCommand_Id23, CPtr, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
@@ -232,12 +232,12 @@ export class CCommand_483dc0 extends CCommand_Id23 {
       // 0x4200be (sub_41ff60: s1 = edi = this @0x41ff69/0x4200b8) are slots +0x178 / +0x2c of 0x47caa8 (CBlockBase) and
       // 0x47cf28 (CCityBlock) only; both vtables have +0x170 = sub_4209d0 and nothing derives from CCityBlock.
       // only bx is used below
-      const widthRaw = (((hi16s(rectX) - rectX) | 0) + 1) | 0;
-      const width = lo16s(widthRaw);
-      const height = lo16s((((hi16s(rectY) - rectY) | 0) + 1) | 0);
+      const widthRaw = (((highInt16(rectX) - rectX) | 0) + 1) | 0;
+      const width = int16(widthRaw);
+      const height = int16((((highInt16(rectY) - rectY) | 0) + 1) | 0);
       const cellCount = width * height;
       // blockScanIndex (+0x64)
-      const rowLen = lo16s(widthRaw);
+      const rowLen = int16(widthRaw);
       for (;;) {
         if (!(this.blockScanIndex < cellCount)) {
           return 0;

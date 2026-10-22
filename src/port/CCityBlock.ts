@@ -7,7 +7,7 @@
 //   0x47c834 / 0x47c838 (dword), 0x47c83c (ptr → row-pointer array, file fixup) — stride 0x10.
 // <imports>
 import { ro_i16, ro_i32, ro_u16, ro_u32, ro_u8 } from "../runtime/image.js";
-import { hi16s, hi16u, i16, lo16s, pack16, setHi16, setLo16 } from "../runtime/mem.js";
+import { highInt16, highUint16, int16, pack16, setHi16, setLo16 } from "../runtime/mem.js";
 import { CBlockBase, CBusinessBuilding, CEmptyLot, CEmptyLot_G, CEmptyLot_I, CPoliceStation, CPtr, CResidentialBuilding2, CRoad, CRoad_S, randomBelow, setClass } from "./classes.ts";
 // </imports>
 
@@ -23,17 +23,17 @@ export function initCityBlock(block: any, world: any, packedPos: any, blockType:
     block.initBlockBase(world, packedPos);
     let eax = block;
     setClass(eax, CCityBlock);
-    eax.field_0x64 = i16(blockType);
+    eax.field_0x64 = int16(blockType);
     const zeroRef = tmpPtrA.setValue(0);
     block.field_0x60.setValueAndCopyTo(tmpPtrB, zeroRef.value);
     // low word = pos.x (upper half of eax is sub_420a90's result,
     // only the low 16 bits of the following sums are stored)
-    const posX = lo16s(packedPos);
+    const posX = int16(packedPos);
     let blk = block;
     blk.field_0x44 = setLo16(blk.field_0x44, posX);   // group A lo16
-    const posY = hi16s(packedPos);
+    const posY = highInt16(packedPos);
     blk.field_0x48 = setLo16(blk.field_0x48, posY);   // group B lo16
-    let rowIdx = i16(blockType) << 4;
+    let rowIdx = int16(blockType) << 4;
     let colIdx = rowIdx + 0x47c830;
     // low 16 = w + x - 1
     let newObj: any = ro_u16(colIdx) + posX + 0xffff;
@@ -57,16 +57,16 @@ export function initCityBlock(block: any, world: any, packedPos: any, blockType:
         const widthPtr = colIdx;              // &w of this type
         do {
             rowIdx = 0;
-            if (ro_i16(heightPtr) > i16(rowIdx)) {
-                const cellX = i16(col + packedPos);
+            if (ro_i16(heightPtr) > int16(rowIdx)) {
+                const cellX = int16(col + packedPos);
                 colIdx = col;
-                const heightPtr2 = (i16(blockType) << 4) + 0x47c832;
+                const heightPtr2 = (int16(blockType) << 4) + 0x47c832;
                 do {
                     //   (dword [ebp+0xe] = hi16(pos) | lo16(type) << 16; only the low word = row + pos.y is stored)
                     // [ebp-0x20] dword = {int16 x = var_18 (lo), int16 y = row + pos.y (hi)}
-                    const cellPos = pack16(cellX, rowIdx + hi16s(packedPos));
+                    const cellPos = pack16(cellX, rowIdx + highInt16(packedPos));
                     const rows = ro_u32(rowsPtrAddr);
-                    const row = ro_u32((rows + (i16(rowIdx) * 4)) >>> 0);
+                    const row = ro_u32((rows + (int16(rowIdx) * 4)) >>> 0);
                     const cellChar = ro_u8((row + colIdx) >>> 0);
                     if (cellChar === 0x52) {
                         newObj = new CRoad().initRoad(block.field_0x8, cellPos);  // decision X2 (ctor sub_420b70 = CRoad)
@@ -129,10 +129,10 @@ export function initCityBlock(block: any, world: any, packedPos: any, blockType:
                     // (any other character: 0x420472 jne 0x420499 — var_1c keeps its previous value)
                     block.field_0x8.registerObject(cellObj);
                     cellObj.setParentBlock(block);
-                    rowIdx = i16(rowIdx + 1);
+                    rowIdx = int16(rowIdx + 1);
                 } while (ro_i16(heightPtr2) > rowIdx);
             }
-            col = i16(col + 1);
+            col = int16(col + 1);
         } while (ro_i16(widthPtr) > col);
     }
     return block;
@@ -148,13 +148,13 @@ export class CCityBlock extends CBlockBase {
         // of the result are fully defined (StaticBuildings.md note on sub_420790).
         let index = packedCell & 0xffff;
         index = (index - this.cellRangeX) | 0;   // whole dword, group A
-        let typeOfs = i16(this.blockType) << 4;
+        let typeOfs = int16(this.blockType) << 4;
         // UNVERIFIED: the upper half of ebx is the caller's ebx (pushed at 0x420793); the port uses 0.
         const height = ro_u16((typeOfs + 0x47c832) | 0);
         index = Math.imul(index, height);          // one-operand; low 32 bits in eax, edx clobbered
         index = (index + ro_i32((typeOfs + 0x47c834) | 0)) | 0;
         index = (index + height) | 0;
-        typeOfs = setLo16(typeOfs, hi16u(packedCell));    // upper half of ecx = type<<4 upper half
+        typeOfs = setLo16(typeOfs, highUint16(packedCell));    // upper half of ecx = type<<4 upper half
         typeOfs = (typeOfs - this.cellRangeY) | 0;   // whole dword, group B
         index = (index - typeOfs) | 0;
         index = (index + 0xffff) | 0;
@@ -164,7 +164,7 @@ export class CCityBlock extends CBlockBase {
     // Original: sub_4208d0 at 0x4208d0
     // Slot +0x16c. __thiscall (ecx = this), plain ret. Returns dword data_47c838[type * 0x10].
     getDistrictClass() {
-        const typeOfs = i16(this.blockType) << 4;
+        const typeOfs = int16(this.blockType) << 4;
         return ro_i32(typeOfs + 0x47c838);
     }
 

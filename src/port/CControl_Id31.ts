@@ -6,7 +6,7 @@
 //   C `this + 0x10 + 6*i + k` (scalar out-param: address of int16 member k of element i) -> `ref(arg1.blockRecords (+0x10)[i], 'field_0xk')`.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { fieldPtr, i16, ref } from "../runtime/mem.js";
+import { fieldPtr, int16, ref } from "../runtime/mem.js";
 import { CControl, setClass } from "./classes.ts";
 import { memmove } from "./crt.js";
 // </imports>
@@ -20,7 +20,7 @@ export class CControl_Id31 extends CControl {
     readFromStream(stream: any) {
         let lastResult = stream.readInt16(ref(this, 'field_0x88'));
         let idx = 0;
-        if (i16(this.blockRecordCount) > idx) {
+        if (int16(this.blockRecordCount) > idx) {
             do {
                 // UNVERIFIED: original reads past the end of blockRecords (+0x10) here when blockRecordCount (+0x88) > 20 (stream-supplied
                 // count, no clamp; element 20 aliases blockRecordCount (+0x88) itself, later ones lie past the 0x8c-byte object).
@@ -28,8 +28,8 @@ export class CControl_Id31 extends CControl {
                 stream.readInt16(ref(record, 'field_0x0'));
                 stream.readInt16(ref(record, 'field_0x2'));
                 lastResult = stream.readInt16(ref(record, 'field_0x4'));
-                idx = i16(idx + 1);
-            } while (i16(this.blockRecordCount) > idx);
+                idx = int16(idx + 1);
+            } while (int16(this.blockRecordCount) > idx);
         }
         return lastResult;
     }
@@ -43,15 +43,15 @@ export class CControl_Id31 extends CControl {
     writeToStream(stream: any) {
         let lastResult = stream.writeInt16(this.blockRecordCount);
         let idx = 0;
-        if (i16(this.blockRecordCount) > idx) {
+        if (int16(this.blockRecordCount) > idx) {
             do {
                 // UNVERIFIED: original reads past the end of blockRecords (+0x10) here when blockRecordCount (+0x88) > 20.
                 const record = this.blockRecords[idx];
                 stream.writeInt16(record.field_0x0);
                 stream.writeInt16(record.field_0x2);
                 lastResult = stream.writeInt16(record.field_0x4);
-                idx = i16(idx + 1);
-            } while (i16(this.blockRecordCount) > idx);
+                idx = int16(idx + 1);
+            } while (int16(this.blockRecordCount) > idx);
         }
         return lastResult;
     }
@@ -82,13 +82,13 @@ export class CControl_Id31 extends CControl {
         setClass(this, CControl);
         setClass(this, CControl_Id31);
         // add eax, eax  -> n*6 (32-bit)
-        const byteCount = i16(count) * 6;
+        const byteCount = int16(count) * 6;
         // memmove, cdecl; add esp,0xc @0x403ddb
         // arg2 points into another object's struct array (sub_403480 passes CControl_Id01 `this + 0x1e + 6*i`,
         // ControlsCommands.md §2.1), i.e. an ElemPtr. Destination this+0x10 is a FieldPtr.
         // UNVERIFIED: original can overflow blockRecords (+0x10) here (no clamp: n > 20 overwrites blockRecordCount (+0x88) / past the object) (X8).
         memmove(fieldPtr(this, 0x10), records, byteCount);
-        this.blockRecordCount = i16(count);
+        this.blockRecordCount = int16(count);
         return this;
     }
 

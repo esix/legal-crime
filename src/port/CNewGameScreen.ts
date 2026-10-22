@@ -60,7 +60,7 @@
 import { G } from "../runtime/globals.js";
 import { ro_i32, ro_u32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
-import { cbyte, fieldPtr, lo16u, localRef, ref, ult } from "../runtime/mem.js";
+import { cbyte, fieldPtr, localRef, ref, uint16, ult } from "../runtime/mem.js";
 import { CreatePalette, CreateSolidBrush, DeleteObject, FillRect, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
 import { CBuffer256, CDib, CInfoWindow, CPacket } from "./classes.ts";
 import { crtOperatorDelete, crtOperatorNew, sprintf, strcpy, strlen } from "./crt.js";
@@ -133,7 +133,7 @@ export class CNewGameScreen {
       this.backgroundSurface = 0;
       this.buttonSurface = 0;
       this.palette = 0;
-      if (lo16u(G.data_476970) !== 0) {
+      if (uint16(G.data_476970) !== 0) {
         const optSpinOff = this.newGameOptionSpinner;
         optSpinOff.setMaxValue(0);
         optSpinOff.setValue(0);
@@ -428,7 +428,7 @@ export class CNewGameScreen {
       const comm = G.data_477994.getCommObject();
       const entries = this.playerEntries;
       let flag_4b0 = false;
-      if (lo16u(entries.areAllItemsReady()) !== 0) {
+      if (uint16(entries.areAllItemsReady()) !== 0) {
         if ((this.registeredPeerId | 0) !== -1 || G.data_4779b0 !== 0) {
           // X5: var_4c = &this+0x480 (CObjList444920); sub_419040 is CList-typed → backgroundSurface (+0x0)
           const count = getListCountSigned(entries.field_0x0);
@@ -600,7 +600,7 @@ export class CNewGameScreen {
           // ro pointer constant 0x47799c, _globals.md 0x4779ac
           config.saveConfigFile(ro_u32(0x4779ac));
         }
-        if (lo16u(G.data_476970) !== 0) {
+        if (uint16(G.data_476970) !== 0) {
           drawShadowedTextAligned(hdcRef.get(), G.data_488c10[5], 0xa9, 0x142, 0xd2, 2, 2);
         } else {
           const optIdx = this.newGameOptionSpinner.getValue();
@@ -630,7 +630,7 @@ export class CNewGameScreen {
         if (item !== 0 && ((ro_i32(0x480cc8) + -0xe) | 0) > rowY) {
           const rowEntries2 = this.playerEntries;
           for (;;) {
-            if (lo16u(item.getPlayerId()) === lo16u(this.localPlayerId)) {
+            if (uint16(item.getPlayerId()) === uint16(this.localPlayerId)) {
               // its 2 slots are popped by the add esp, 0x8 @0x425743
               sprintf(textBuf, G.data_4a0cc0.getString(0xc, 5));
               drawShadowedTextAligned(hdcRef.get(), textBuf, (ro_i32(0x480c84) + 3) | 0, ro_i32(0x480c80), 0x5e, 2, 2);
@@ -738,8 +738,8 @@ export class CNewGameScreen {
         if (item !== 0 && ((ro_i32(0x480cc8) + -0xe) | 0) > rowY) {
           const markEntries2 = this.playerEntries;
           do {
-            if (lo16u(item.getPlayerId()) !== lo16u(this.localPlayerId)) {
-              if (lo16u(item.getReadyFlag()) !== 0) {
+            if (uint16(item.getPlayerId()) !== uint16(this.localPlayerId)) {
+              if (uint16(item.getReadyFlag()) !== 0) {
                 srcRect.field_0x0 = ro_i32(0x480d6c);
                 srcRect.field_0x4 = ro_i32(0x480d70);
                 srcRect.field_0x8 = ro_i32(0x480d74);
@@ -768,7 +768,7 @@ export class CNewGameScreen {
         return item;
       }
       for (;;) {
-        if (lo16u(item.getPlayerId()) !== lo16u(this.localPlayerId)) {
+        if (uint16(item.getPlayerId()) !== uint16(this.localPlayerId)) {
           // (var_84 is not NULL-checked here in the original)
           const peerId = item.getPlayerId();
           if (comm.getPlayerPing(peerId) === 0) {
@@ -793,10 +793,10 @@ export class CNewGameScreen {
     // Returns 0, or (button index + 1) for the buttons 1 and 2 of the 3-entry RECT table 0x480c4c.
     /** Handles a click at (x, y); returns the pressed button index + 1 or 0. */
     handleClick(x: any, y: any) {
-      const clickY = lo16u(y);                               // only movzx'ed below
+      const clickY = uint16(y);                               // only movzx'ed below
       let edi = G.data_477994.getCommObject();
       const primary = G.data_477994.getPrimarySurface();
-      const xPos = lo16u(x);
+      const xPos = uint16(x);
       if (this.newGameOptionSpinner.handleMouseDown(xPos, clickY) !== 0) {
         return 0;
       }
@@ -839,7 +839,7 @@ export class CNewGameScreen {
       for (;;) {
         hit: {
           if (ro_i32(rectPtr - 0xc) > xPos) break hit;
-          if (lo16u(x) > ro_i32(rectPtr - 4)) break hit;
+          if (uint16(x) > ro_i32(rectPtr - 4)) break hit;
           if (clickY < ro_i32(rectPtr - 8)) break hit;
           if (clickY > ro_i32(rectPtr)) break hit;
           const index = ((rectPtr - 0x480c58) >>> 0) >>> 4;
@@ -896,7 +896,7 @@ export class CNewGameScreen {
             let item = entries2.getFirstOrNextItem(1);
             if (item !== 0) {
               do {
-                if (lo16u(item.getPlayerId()) !== lo16u(this.localPlayerId)) {
+                if (uint16(item.getPlayerId()) !== uint16(this.localPlayerId)) {
                   let esi = new CPacket().initPacket();
                   if (esi !== 0) {
                     const peerId = item.getPlayerId();
@@ -939,7 +939,7 @@ export class CNewGameScreen {
         rectPtr = (rectPtr + 0x10) | 0;
         if (!ult(rectPtr, 0x480c88)) break;
       }
-      const clickX = lo16u(x);
+      const clickX = uint16(x);
       if (clickX >= ro_i32(0x480c8c) && clickX <= ro_i32(0x480c94) && clickY >= ro_i32(0x480c90) && clickY <= ro_i32(0x480c98)) {
         const scrollPos = this.mapListScrollBar.getValue();
         const index = (scrollPos + ((((clickY - ro_i32(0x480c90)) | 0) / 0xf) | 0)) | 0;
@@ -990,7 +990,7 @@ export class CNewGameScreen {
         }
         edi = this;                                     // &this->localPlayerId (+0x47c)
         for (;;) {
-          if (lo16u(item.getPlayerId()) !== lo16u(edi.field_0x47c)) {
+          if (uint16(item.getPlayerId()) !== uint16(edi.field_0x47c)) {
             if (index === esi) {
               G.data_477994.playSound(0, 0);
               if (isPlayerEntrySelected(item) !== 0) {
@@ -1027,8 +1027,8 @@ export class CNewGameScreen {
     // flag 1 to sub_406c00 of the five CTextWidget2 widgets. Returns the last sub_406c00 result.
     /** Marks the announcement dirty and forwards a mouse-up at (x, y) to the five widgets. */
     handleMouseUp(x: any, y: any) {
-      const px = lo16u(x);
-      const py = lo16u(y);
+      const px = uint16(x);
+      const py = uint16(y);
       const flag = 1;
       this.isAnnounceDirty = flag;
       this.newGameOptionSpinner.dragThumb(px, py, flag);
@@ -1047,8 +1047,8 @@ export class CNewGameScreen {
     // Returns the last sub_406c00 result.
     /** Updates the hovered button (with sound) and forwards the mouse move to the widgets. */
     handleMouseMove(x: any, y: any) {
-      const px = lo16u(x);
-      const py = lo16u(y);
+      const px = uint16(x);
+      const py = uint16(y);
       let hit = -1;
       let i = 0;
       // var_14 = &this->canStartGame (+0x4b0); 0x42617c..0x426184: var_10 = &this->hasSelectedPlayer (+0x4b4)
@@ -1169,7 +1169,7 @@ export class CNewGameScreen {
         if (announce === 0) {
           return 0;
         }
-        if (lo16u(G.data_476970) !== 0) {
+        if (uint16(G.data_476970) !== 0) {
           // Stack-sharing (_abi.md §8 sub_426325 @0x426589): the pushes below accumulate the 10 slots of sub_43ee63.
           const a9 = this.gameDescriptionInput.getText();
           const a8 = this.getSelectedMapName(0);
@@ -1259,7 +1259,7 @@ export class CNewGameScreen {
         if (esi === 0) {
           return 0;
         }
-        if (lo16u(G.data_476970) !== 0) {
+        if (uint16(G.data_476970) !== 0) {
           // Stack-sharing (_abi.md §8 sub_426325 @0x4267a7): the pushes below build the 6 slots of sub_442f34.
           const c5 = this.tickBoxState;
           result = this.startingMoneySpinner.getValue();

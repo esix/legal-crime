@@ -20,7 +20,7 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
-import { cbyte, fieldPtr, lo16u, localRef, setLo16, ult } from "../runtime/mem.js";
+import { cbyte, fieldPtr, localRef, setLo16, uint16, ult } from "../runtime/mem.js";
 import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
 import { CDib } from "./classes.ts";
 import { atol, crtOperatorDelete, crtOperatorNew, crtVecCtor, fclose, fopen, fprintf, sprintf, strcmp } from "./crt.js";
@@ -360,8 +360,8 @@ export class CLicenceScreen {
     /** Focuses a clicked field, or handles OK (writes LCData.bin, returns 1) and Cancel (returns 2). */
     handleClick(x: any, y: any) {
       const primary = G.data_477994.getPrimarySurface();
-      let edi = lo16u(y);
-      const mx = lo16u(x);
+      let edi = uint16(y);
+      const mx = uint16(x);
       //                     Element i: ebx = this+0x30+0x48*i → numberInputs (+0x30)[i].
       let i = 0;
       do {
@@ -381,7 +381,7 @@ export class CLicenceScreen {
         //                     (unsigned: loops while this+0x30+0x48*(i+1) < this+0x228, i.e. i+1 < 7)
         i = i + 1;
       } while (i < 7);
-      let coord = lo16u(y);
+      let coord = uint16(y);
       if (coord <= 0x217) {
         return 0;
       }
@@ -389,7 +389,7 @@ export class CLicenceScreen {
         return 0;
       }
       if (this.isLicenceValid !== 0) {
-        coord = lo16u(x);
+        coord = uint16(x);
         if (coord > 0x66 && coord < 0x12c) {
           G.data_477994.playSound(0, 0);
           // [ebp-0x24] RECT: +0x0 left [ebp-0x24], +0x4 top [ebp-0x20], +0x8 right [ebp-0x1c], +0xc bottom [ebp-0x18]
@@ -414,7 +414,7 @@ export class CLicenceScreen {
           return 1;
         }
       }
-      coord = lo16u(x);
+      coord = uint16(x);
       if (coord <= 0x1f6) {
         return 0;
       }
@@ -442,9 +442,9 @@ export class CLicenceScreen {
     // when the hovered button changes to another button and stores the result (-1 none) in +0xc.
     /** Tracks the hovered button in +0xc and plays a sound when it changes. */
     handleMouseMove(x: any, y: any) {
-      const mx = lo16u(x);
+      const mx = uint16(x);
       let hover = -1;
-      const my = lo16u(y);
+      const my = uint16(y);
       if (my > 0x217 && my < 0x241) {
         if (this.isLicenceValid !== 0 && mx > 0x66 && mx < 0x12c) {
           hover = 0;

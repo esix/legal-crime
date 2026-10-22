@@ -4,7 +4,7 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { initLayout } from "../runtime/layouts.js";
-import { i16, localRef } from "../runtime/mem.js";
+import { int16, localRef } from "../runtime/mem.js";
 import { Beep } from "../runtime/win32.js";
 import { CRefItem_48d8c4 } from "./classes.ts";
 import { playGameSound } from "./free_407e51.js";
@@ -153,7 +153,7 @@ export class CObjList444920 {
           if (res === 0) {
             break b64;
           }
-          if (i16(idRef.get()) < 1) {
+          if (int16(idRef.get()) < 1) {
             break b64;
           }
         }
@@ -181,7 +181,7 @@ export class CObjList444920 {
               return res;
             }
             res = this.items.getCount();
-            if (i16(res) > 0) {
+            if (int16(res) > 0) {
               res = G.data_477994.isAppActive();
               if (res !== 0) {
                 playGameSound(0x17, 0);
@@ -240,7 +240,7 @@ export class CObjList444920 {
     areAllItemsReady() {
       let allReady = 1;
       let result = this.items.getCount();
-      if (i16(result) < allReady) {
+      if (int16(result) < allReady) {
         return 0;
       }
       result = this.items.navigate(4);

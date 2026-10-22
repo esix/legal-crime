@@ -6,7 +6,7 @@
 // sub_424250, sub_4395c0, sub_439620, sub_439690, sub_439710, sub_439764, sub_4397b4.
 // <imports>
 import { ro_u32 } from "../runtime/image.js";
-import { hi16s, idiv32, irem32, lo16s, lo16u, localRef, rd16s, setHi16, setLo16, wr32 } from "../runtime/mem.js";
+import { highInt16, idiv32, int16, irem32, localRef, rd16s, setHi16, setLo16, uint16, wr32 } from "../runtime/mem.js";
 import { CMapObject, CPtr, randomBelow, setClass } from "./classes.ts";
 import { addGameTime } from "./free_402d20.js";
 import { getBaseTimeInterval } from "./free_40f126.js";
@@ -137,7 +137,7 @@ export class CMobileObject extends CMapObject {
       const baseInterval = getBaseTimeInterval();
       // world, not read per _abi.json
       const jitter = randomBelow(baseInterval);
-      const jitter16 = lo16s(jitter);
+      const jitter16 = int16(jitter);
       const wakeTime = (now + jitter16) | 0;
       const wakeValue = wakeTimePtr.setValue(wakeTime).value;
       return this.world.scheduleEvent(this, 5, wakeValue);
@@ -149,7 +149,7 @@ export class CMobileObject extends CMapObject {
       const gameTimePtr = new CPtr();             // [ebp-0xc] stack CPtr (decision X2 / X3)
       const delayPtr = new CPtr();             // [ebp-0x8] stack CPtr
       const wakeTimePtr = new CPtr();             // [ebp-0x4] stack CPtr
-      if (lo16u(eventCode) === 5) {
+      if (uint16(eventCode) === 5) {
         if (this.isAlive() !== 0) {
           this.scanSurroundings();
           const baseInterval = getBaseTimeInterval();
@@ -180,13 +180,13 @@ export class CMobileObject extends CMapObject {
       // detach from host
       const host = this.hostObject;
       host.removeOccupant(this);
-      const dirOffset = lo16s(direction) + lo16s(direction);
+      const dirOffset = int16(direction) + int16(direction);
       // UNVERIFIED: for lo16s(s0) outside 0..3 the original reads past the local copy (saved registers / other
       // frame bytes); not representable — rd16s below throws on such an out-of-range offset.
       const stepX = rd16s(frame, 8 + dirOffset);
-      this.mobileCellPos = setLo16(this.mobileCellPos, lo16s(this.mobileCellPos) + stepX);
+      this.mobileCellPos = setLo16(this.mobileCellPos, int16(this.mobileCellPos) + stepX);
       const stepY = rd16s(frame, 0 + dirOffset);
-      this.mobileCellPos = setHi16(this.mobileCellPos, hi16s(this.mobileCellPos) + stepY);
+      this.mobileCellPos = setHi16(this.mobileCellPos, highInt16(this.mobileCellPos) + stepY);
       const cellObjectId = this.world.getCellObjectId(this.mobileCellPos);
       const world = this.world;
       const newHost = world.getObjectById(cellObjectId);
@@ -220,9 +220,9 @@ export class CMobileObject extends CMapObject {
       if (this.stepCountdown > 0) {
         this.stepCountdown = ((this.stepCountdown - 1) << 16) >> 16;
       }
-      const spriteId = lo16s(this.getSpriteId());
+      const spriteId = int16(this.getSpriteId());
       let result = this.getAnimationKind();
-      if (lo16s(result) >= 0 || force !== 0) {
+      if (int16(result) >= 0 || force !== 0) {
         const nextFrame = (this.animFrame + 1) | 0;
         const frameCount = tileSet.getTileFrameCount(spriteId);
         result = idiv32(nextFrame, frameCount, 0x4397a9);
@@ -253,7 +253,7 @@ export class CMobileObject extends CMapObject {
       const p2 = (arg_y + offsetY.get()) | 0;
       const p1 = (x + offsetX.get()) | 0;
       // no stack slots
-      const p0 = lo16s(this.getSpriteId());
+      const p0 = int16(this.getSpriteId());
       return tileSet.drawSprite(p0, p1, p2, p3);
     }
 

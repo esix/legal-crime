@@ -4,7 +4,7 @@
 // +0x1c int32[1] = unit type (row of the 0x34-byte unit table at 0x480e38).
 // <imports>
 import { ro_i16, ro_i32, ro_u32 } from "../runtime/image.js";
-import { idiv32, lo16s } from "../runtime/mem.js";
+import { idiv32, int16 } from "../runtime/mem.js";
 import { div, fromInt32, toFloat32 } from "../runtime/x87.js";
 import { CCadillac, CCharacter, CCommand, CPtr, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
@@ -49,7 +49,7 @@ export class CCommand_Id22 extends CCommand {
         const player2 = this.getIssuingPlayer();
         // no stack slot: both pushes are popped back below
         const baseCount = player2.countBases();
-        const bases = lo16s(baseCount);
+        const bases = int16(baseCount);
         // signed 32-bit division, truncates toward zero
         const scaledDuration = idiv32(duration, bases, 0x42776b);
         const endValue = (now + scaledDuration) | 0;

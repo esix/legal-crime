@@ -15,7 +15,7 @@
 // "undetermined"; stored in the canonical signed form, §2).
 // <imports>
 import { G } from "../runtime/globals.js";
-import { hi16u, lo16s, lo16u, localRef, ugt, ule, ult, wr32 } from "../runtime/mem.js";
+import { highUint16, int16, localRef, ugt, uint16, ule, ult, wr32 } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_10, Ordinal_WSOCK32_9 } from "../runtime/win32.js";
 import { CPacketAck, CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete, memset, sprintf } from "./crt.js";
@@ -519,7 +519,7 @@ export class CNetPlayerSlot extends CRefItem {
     // ax-only return (ax = word s0; the upper 16 bits of eax are the caller's stale eax).
     /** Set the in-game flag word (+0x6a). */
     setInGame(value: any) {
-      const flag = lo16s(value);
+      const flag = int16(value);
       this.inGameFlag = flag;
       return flag;                                        // ax-only result
     }
@@ -538,7 +538,7 @@ export class CNetPlayerSlot extends CRefItem {
     // ax-only return (ax = word s0; the upper 16 bits of eax are the caller's stale eax).
     /** Set the connected flag word (+0x6c); cleared on drop. */
     setConnected(value: any) {
-      const flag = lo16s(value);
+      const flag = int16(value);
       this.connectedFlag = flag;
       return flag;                                        // ax-only result
     }
@@ -621,7 +621,7 @@ export class CNetPlayerSlot extends CRefItem {
     // upper 16 bits of eax are the caller's stale eax.
     /** Store drop reason word (+0x72). */
     setDropReason(reason: any) {
-      const reasonWord = lo16s(reason);
+      const reasonWord = int16(reason);
       this.dropReason = reasonWord;
       return reasonWord;
     }
@@ -647,7 +647,7 @@ export class CNetPlayerSlot extends CRefItem {
     // upper 16 bits of eax are the caller's stale eax.
     /** Set player-table mark word (+0x74); unmarked slots get deleted. */
     setListed(value: any) {
-      const flag = lo16s(value);
+      const flag = int16(value);
       this.listedMark = flag;
       return flag;
     }
@@ -715,8 +715,8 @@ export class CNetPlayerSlot extends CRefItem {
       // 4 x movsd (16-byte copy into the nested
       // SOCKADDR_IN at +0x78)
       const sockAddr = this.peerAddress;
-      sockAddr.field_0x0 = lo16u(familyPort);                        // movsd -> +0x78 sin_family (low word of slot 1)
-      sockAddr.field_0x2 = hi16u(familyPort);                        // movsd -> +0x7a sin_port (high word of slot 1)
+      sockAddr.field_0x0 = uint16(familyPort);                        // movsd -> +0x78 sin_family (low word of slot 1)
+      sockAddr.field_0x2 = highUint16(familyPort);                        // movsd -> +0x7a sin_port (high word of slot 1)
       sockAddr.field_0x4 = addr >>> 0;                         // movsd -> +0x7c sin_addr
       wr32(sockAddr.field_0x8, 0, zero0);                       // movsd -> +0x80 sin_zero[0..3]
       wr32(sockAddr.field_0x8, 4, zero1);                       // movsd -> +0x84 sin_zero[4..7]

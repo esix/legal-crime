@@ -13,7 +13,7 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_f32, ro_i32 } from "../runtime/image.js";
-import { i16, localRef, unported } from "../runtime/mem.js";
+import { int16, localRef, unported } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_12 } from "../runtime/win32.js";
 import { fromDouble, toFloat32 } from "../runtime/x87.js";
 // </imports>
@@ -157,7 +157,7 @@ export function lookupStepTable(tableAddr, value) {
                 break;
             }
             result = toFloat32(fromDouble(ro_f32(entryAddr + 4)));
-            i = i16(i + 1);
+            i = int16(i + 1);
             if (ro_i32((tableAddr + (i * 8)) | 0) === -1) {
                 break;
             }

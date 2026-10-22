@@ -8,7 +8,7 @@
 import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
-import { cadd, cbyte, lo16u, localRef, uge, ugt, ult } from "../runtime/mem.js";
+import { cadd, cbyte, localRef, uge, ugt, uint16, ult } from "../runtime/mem.js";
 import { CDib } from "./classes.ts";
 import { crtChkstk, crtOperatorDelete, strcpy } from "./crt.js";
 import { ddLoadBitmap, ddSetColorKey } from "./free_402000.js";
@@ -281,8 +281,8 @@ export class CInfoWindow {
     // Plays sound 0 on a hit.
     /** Hit-tests the buttons for a click, plays click sound; returns 1, 2 or 0. */
     handleClick(x: any, y: any) {
-      const mx = lo16u(x);
-      const my = lo16u(y);
+      const mx = uint16(x);
+      const my = uint16(y);
       const mode = this.buttonMode;
       if (mode === 1) {
         if (mx > 0x15e && mx < 0x1c2 && my > 0x1a2 && my < 0x1bb) {
@@ -311,8 +311,8 @@ export class CInfoWindow {
     // non-zero value. Returns eax: sub_41d670's result when the sound is played, else +0x6bc.
     /** Sets the hovered button (+0x6bc) from the mouse position, playing a sound when it changes. */
     updateHoveredButton(x: any, y: any) {
-      const mx = lo16u(x);
-      const my = lo16u(y);
+      const mx = uint16(x);
+      const my = uint16(y);
       // local alias of hoveredButton (+0x6bc)
       const prevHover = this.hoveredButton;
       this.hoveredButton = 0;

@@ -13,7 +13,7 @@
 // sub_41f890 reads it (prev: mode 4 sets new->next = head @0x41f452 and head->prev = new @0x41f45e).
 // <imports>
 import { initLayout, zeroInit } from "../runtime/layouts.js";
-import { lo16s, lo16u } from "../runtime/mem.js";
+import { int16, uint16 } from "../runtime/mem.js";
 import { FindClose, FindFirstFileA, FindNextFileA, GetLastError } from "../runtime/win32.js";
 import { CRefItem_48dda8 } from "./classes.ts";
 import { strcmp, strlen } from "./crt.js";
@@ -31,7 +31,7 @@ export class CMapList {
     /** Returns the number of maps in the list. */
     getMapCount() {
       // CList count, ax
-      return lo16s(this.maps.getCount());
+      return int16(this.maps.getCount());
     }
 
     // Original: sub_448336 at 0x448336
@@ -63,7 +63,7 @@ export class CMapList {
     // ABI: ecx = this; s0 = first flag ([ebp+8]); ret 0x4. Returns first/next item, or 0 when empty.
     /** Returns the first (fromFirst != 0) or next map item, or 0 when the list is empty. */
     iterateMaps(fromFirst: any) {
-      if (lo16u(this.maps.getCount()) === 0) {
+      if (uint16(this.maps.getCount()) === 0) {
         return 0;
       }
       let mapItem;
@@ -139,7 +139,7 @@ export class CMapList {
               state = 0x448564; continue;
             }
             FindClose(findHandle);
-            if (!(lo16s(this.maps.getCount()) >= 1)) {
+            if (!(int16(this.maps.getCount()) >= 1)) {
               return 0;
             }
             // left on the stack for sub_426a30 (stack-sharing call, §7a)
@@ -175,7 +175,7 @@ export class CMapList {
               state = 0x448485; continue;
             }
             r = this.maps.insertItem(8, newItem);
-            if (lo16u(r) === 1) {
+            if (uint16(r) === 1) {
               state = 0x448485; continue;
             }
             state = 0x448543; continue;
@@ -195,13 +195,13 @@ export class CMapList {
               nameLen = 1;
               if (atFirst !== 0) {
                 r = this.maps.insertItem(4, newItem);
-                if (lo16u(r) === lo16u(nameLen)) {
+                if (uint16(r) === uint16(nameLen)) {
                   state = 0x4485da; continue;
                 }
                 state = 0x448543; continue;
               }
               r = this.maps.insertItem(6, newItem);
-              if (lo16u(r) !== lo16u(nameLen)) {
+              if (uint16(r) !== uint16(nameLen)) {
                 state = 0x448543; continue;
               }
             }

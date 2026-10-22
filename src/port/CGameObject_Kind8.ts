@@ -2,7 +2,7 @@
 // "CGameObject_Kind8"). Fields: +0x8 CWorld* (inherited), +0x10 int32 GetTickCount stamp, +0x14 int32 timeout flag,
 // +0x18 int32 "local-player notice created" flag, +0x1c int8 snapshot of CWorld byte +0x1a6 (sub_414ba0).
 // <imports>
-import { lo16s } from "../runtime/mem.js";
+import { int16 } from "../runtime/mem.js";
 import { CControl_Id04, CGameObject, CPtr, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
 import { queryCommStatus, readTickCount } from "./free_407e51.js";
@@ -34,7 +34,7 @@ export class CGameObject_Kind8 extends CGameObject {
     // Code 2: per-tick update; code 1: sub_43b354 then return sub_43b340. Other codes return 0.
     onTimerEvent(eventCode: any) {
       let res = 0;
-      const code = lo16s(eventCode);
+      const code = int16(eventCode);
       if (code === 2) {
         if (this.world.isGameOver() === 0) {
           this.world.receiveRelayedCommand();

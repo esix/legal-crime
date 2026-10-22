@@ -24,7 +24,7 @@
 // Helpers: isMciWnd, mciWndGetWindowRect, mciWndMoveWindow, mciWndSendMessage (the window's hostWndProc, reached
 // through user32.js SendMessageA), mciWndDestroyWindow (its hostDestroy, reached through user32.js DestroyWindow).
 import { H } from './state.js';
-import { hostRegisterChildWindow, PostMessageA } from './user32.js';
+import { PostMessageA, hostRegisterChildWindow } from './user32.js';
 import { CRT_FILES } from '../port/crt.js';
 import { hostFileKey } from './files.js';
 import { cbyte, rd32 } from '../runtime/mem.js';

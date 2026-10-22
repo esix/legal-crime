@@ -35,7 +35,7 @@
 import { G } from "../runtime/globals.js";
 import { ro_i32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
-import { cbyte, fieldPtr, i16, localRef } from "../runtime/mem.js";
+import { cbyte, fieldPtr, int16, localRef } from "../runtime/mem.js";
 import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
 import { CBuffer256, CDib } from "./classes.ts";
 import { crtOperatorDelete, crtOperatorNew, sprintf } from "./crt.js";
@@ -63,7 +63,7 @@ export function sendChatInputMessage(chatScreen) {
       // §7a; _abi.md §8 row sub_45dff0 0x45e070).
       const r_eeb0 = config.getLocationName();
       const r_4e20 = config.getPlayerName();
-      packet.buildMsg3fPlayerInfo(seq, i16(chatScreen.field_0xf8), r_4e20, r_eeb0, text);
+      packet.buildMsg3fPlayerInfo(seq, int16(chatScreen.field_0xf8), r_4e20, r_eeb0, text);
       packet.setPeerAddress(chatScreen.field_0x118);
       addPendingPacket(chatScreen.field_0x13c, packet, seq);
     }
@@ -486,7 +486,7 @@ export function updateChatPresence(chatScreen) {
   let packet;
   let seq;
   // sign of the 16-bit value
-  if (i16(chatScreen.field_0xf8) < 0) {
+  if (int16(chatScreen.field_0xf8) < 0) {
     chatScreen.field_0xf8 = result;
     packet = new CBuffer256();
     result = packet;
@@ -520,7 +520,7 @@ export function updateChatPresence(chatScreen) {
       // becomes the 4th stack argument of sub_43e9e6 below (stack-sharing, §7a; _abi.md §8 row sub_45eab1 0x45ebc9).
       // ecx is still [ebp-0x4] (sub_41eeb0 never writes ecx).
       const r_4e20 = config.getPlayerName();
-      packet.buildMsg3ePlayerInfo(seq, i16(chatScreen.field_0xf8), r_4e20, r_eeb0);
+      packet.buildMsg3ePlayerInfo(seq, int16(chatScreen.field_0xf8), r_4e20, r_eeb0);
       packet.setPeerAddress(chatScreen.field_0x118);
       result = addPendingPacket(chatScreen.field_0x13c, packet, seq);
     }
@@ -561,7 +561,7 @@ export function restoreChatSurfaces(chatScreen) {
 // __thiscall (ecx = this), plain `ret`. Returns the int16 at +0xf8 sign-extended.
 /** Returns the chat screen's sign-extended 16-bit player id. */
 export function getChatPlayerId(chatScreen) {
-  return i16(chatScreen.field_0xf8);
+  return int16(chatScreen.field_0xf8);
 }
 
 // Original: sub_45f1e3 at 0x45f1e3

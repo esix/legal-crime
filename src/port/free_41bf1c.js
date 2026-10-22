@@ -27,7 +27,7 @@
 import { G } from "../runtime/globals.js";
 import { ro_i32, ro_u16, ro_u32, ro_u8 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
-import { cbyte, csbyte, hi16u, lo16s, rd32, setLo16, uge, ult, unported, wr32 } from "../runtime/mem.js";
+import { cbyte, csbyte, highUint16, int16, rd32, setLo16, uge, ult, unported, wr32 } from "../runtime/mem.js";
 import { DispatchMessageA, GetMessageA, MessageBoxA, TranslateMessage } from "../runtime/win32.js";
 import { CApp } from "./classes.ts";
 import { memmove, strstr } from "./crt.js";
@@ -243,7 +243,7 @@ export function nextLcgRandom15() {
     G.data_47ca94 = (G.data_47ca94 + 0x3039) | 0;
     // high word of the state
     // (the and clears eax's upper half, which held the imul result)
-    return hi16u(G.data_47ca94) & 0x7fff;
+    return highUint16(G.data_47ca94) & 0x7fff;
 }
 
 // Original: sub_4207d0 at 0x4207d0
@@ -261,7 +261,7 @@ export function getBlockTypeCount() {
 // (block type table data_47C830, +0); upper 16 bits of eax = upper half of (type << 4).
 /** Returns the cell width of a city block type from the block type table. */
 export function getBlockTypeWidth(blockType) {
-    let offset = lo16s(blockType);
+    let offset = int16(blockType);
     offset = offset << 4;
     return setLo16(offset, ro_u16(offset + 0x47c830));
 }
@@ -271,7 +271,7 @@ export function getBlockTypeWidth(blockType) {
 // (block type table data_47C830, +2); upper 16 bits of eax = upper half of (type << 4).
 /** Returns the cell height of a city block type from the block type table. */
 export function getBlockTypeHeight(blockType) {
-    let offset = lo16s(blockType);
+    let offset = int16(blockType);
     offset = offset << 4;
     return setLo16(offset, ro_u16(offset + 0x47c832));
 }
@@ -284,14 +284,14 @@ export function getBlockTypeHeight(blockType) {
 /** Copies a block type's cell-code grid into a map grid; fails if a cell is occupied. */
 export function stampBlockTypeGrid(blockType, grid, rowStride, unused1, column, row) {
     let colIdx = 0;
-    if (lo16s(getBlockTypeWidth(blockType)) > 0) {
-        const baseRow = lo16s(row);
-        const stride = lo16s(rowStride);
-        const baseCol = lo16s(column);
-        const rowsAddr = (lo16s(blockType) << 4) + 0x47c83c;
+    if (int16(getBlockTypeWidth(blockType)) > 0) {
+        const baseRow = int16(row);
+        const stride = int16(rowStride);
+        const baseCol = int16(column);
+        const rowsAddr = (int16(blockType) << 4) + 0x47c83c;
         do {
             let rowIdx = 0;
-            if (lo16s(getBlockTypeHeight(blockType)) > rowIdx) {
+            if (int16(getBlockTypeHeight(blockType)) > rowIdx) {
                 const col = colIdx;
                 do {
                     let off = (Math.imul(rowIdx + baseRow, stride) + baseCol) | 0;
@@ -301,11 +301,11 @@ export function stampBlockTypeGrid(blockType, grid, rowStride, unused1, column, 
                     const code = ro_u8((ro_u32((ro_u32(rowsAddr) + (rowIdx << 2)) | 0) + col) | 0);
                     off = (Math.imul(rowIdx + baseRow, stride) + baseCol) | 0;   // same address recomputed
                     grid[(off + col) | 0] = code;
-                    rowIdx = lo16s(rowIdx + 1);
-                } while (lo16s(getBlockTypeHeight(blockType)) > rowIdx);
+                    rowIdx = int16(rowIdx + 1);
+                } while (int16(getBlockTypeHeight(blockType)) > rowIdx);
             }
-            colIdx = lo16s(colIdx + 1);
-        } while (lo16s(getBlockTypeWidth(blockType)) > colIdx);
+            colIdx = int16(colIdx + 1);
+        } while (int16(getBlockTypeWidth(blockType)) > colIdx);
     }
     return 1;
 }

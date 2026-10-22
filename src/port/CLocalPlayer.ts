@@ -1,6 +1,6 @@
 // CLocalPlayer — vtable 0x488f5c, base CPlayer, size 0x1d4 (Players.md §2 "CLocalPlayer").
 // <imports>
-import { i16, urem32 } from "../runtime/mem.js";
+import { int16, urem32 } from "../runtime/mem.js";
 import { CCommand_Id26, CPlayer, CPtr, setClass } from "./classes.ts";
 import { addGameTime } from "./free_402d20.js";
 import { getBaseTimeInterval } from "./free_40f126.js";
@@ -13,7 +13,7 @@ export class CLocalPlayer extends CPlayer {
     // vtable-slot target it takes ecx first (§7a Q1; _abi.json vslot_ecx_added): arg1 = ecx (unused),
     // s0 = [ebp+8] (unused), s1 = [ebp+0xc] (read as int16), s2 = [ebp+0x10] (object).
     onUnitNotify(unit: any, code: any, target: any) {
-      const notifyCode = i16(code);
+      const notifyCode = int16(code);
       if (notifyCode === 1) {
         return target.updateRelation();
       }
@@ -49,7 +49,7 @@ export class CLocalPlayer extends CPlayer {
     // Original: sub_438490 at 0x438490
     // vtable slot +0x2c; thiscall (this, s0), ret 4 (0x438529 / 0x43853b). s0 is compared as a word.
     onTimerEvent(eventCode: any) {
-      if (i16(eventCode) !== 0x65) {
+      if (int16(eventCode) !== 0x65) {
         // eax is not reloaded afterwards, so sub_430a58's result is returned (PseudoC's `return 1` is wrong).
         return super.onTimerEvent(eventCode);
       }

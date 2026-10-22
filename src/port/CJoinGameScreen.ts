@@ -26,7 +26,7 @@
 import { G } from "../runtime/globals.js";
 import { ro_i32, ro_u32 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
-import { cbyte, fieldPtr, lo16s, lo16u, localRef, ref, ugt, ult } from "../runtime/mem.js";
+import { cbyte, fieldPtr, int16, localRef, ref, ugt, uint16, ult } from "../runtime/mem.js";
 import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
 import { CBuffer256, CDib, CInfoWindow, CPacket } from "./classes.ts";
 import { crtOperatorDelete, crtOperatorNew, sprintf, strcpy } from "./crt.js";
@@ -266,7 +266,7 @@ export class CJoinGameScreen {
         // BltFast; result unused
         backBuffer.bltFast(ro_i32(0x477890 + off), ro_i32(0x477894 + off), this.buttonSurface, srcRect, 0x11);
       }
-      if (lo16u(this.isReady) === 1 || this.blinkState !== 0) {
+      if (uint16(this.isReady) === 1 || this.blinkState !== 0) {
         srcRect.field_0x0 = ro_i32(0x4778a0);
         srcRect.field_0x4 = ro_i32(0x4778a4);
         srcRect.field_0x8 = ro_i32(0x4778a8);
@@ -321,7 +321,7 @@ export class CJoinGameScreen {
         if (entry !== 0 && ((ro_i32(0x4778ec) + -0xe) | 0) > rowY) {
           const rowList = this.playerList;
           for (;;) {
-            if (lo16u(entry.getPlayerId()) === lo16u(this.playerSlotId)) {
+            if (uint16(entry.getPlayerId()) === uint16(this.playerSlotId)) {
               // (its 2 slots are popped by the add esp, 0x8 @0x41845a)
               sprintf(textBuf, G.data_4a0cc0.getString(8, 5));
               drawShadowedTextAligned(hdcRef.get(), textBuf, 0x12b, 0x73, 0x5f, 2, 2);
@@ -391,8 +391,8 @@ export class CJoinGameScreen {
         if (entry !== 0 && ((ro_i32(0x4778ec) + -0xe) | 0) > rowY) {
           const markList = this.playerList;
           do {
-            if (lo16u(entry.getPlayerId()) !== lo16u(this.playerSlotId)) {
-              if (lo16u(entry.getReadyFlag()) !== 0) {
+            if (uint16(entry.getPlayerId()) !== uint16(this.playerSlotId)) {
+              if (uint16(entry.getReadyFlag()) !== 0) {
                 srcRect.field_0x0 = ro_i32(0x4778b0);
                 srcRect.field_0x4 = ro_i32(0x4778b4);
                 srcRect.field_0x8 = ro_i32(0x4778b8);
@@ -413,7 +413,7 @@ export class CJoinGameScreen {
         return 0;
       }
       for (;;) {
-        if (lo16u(entry.getPlayerId()) !== lo16u(this.playerSlotId)) {
+        if (uint16(entry.getPlayerId()) !== uint16(this.playerSlotId)) {
           const playerId = entry.getPlayerId();
           if (comm.getPlayerPing(playerId) === 0) {
             pruneList.deleteFirstItem();
@@ -437,8 +437,8 @@ export class CJoinGameScreen {
     // Returns 0, or 1 after the "join" button (RECT 0x477890) was pressed.
     /** Click: focuses chat, scrolls, toggles flag +0x27c, or leaves (sends notice, returns 1). */
     handleMouseDown(x: any, y: any) {
-      const mx = lo16u(x);
-      const my = lo16u(y);
+      const mx = uint16(x);
+      const my = uint16(y);
       const primary = G.data_477994.getPrimarySurface();
       const comm = G.data_477994.getCommObject();
       if (this.nameInput.containsPoint(mx, my) !== 0) {
@@ -468,7 +468,7 @@ export class CJoinGameScreen {
         if (comm !== 0) {
           let packet = new CPacket().initPacket();
           if (packet !== 0) {
-            const slotId = lo16s(this.playerSlotId);             // signed 16-bit test below
+            const slotId = int16(this.playerSlotId);             // signed 16-bit test below
             if (slotId > 0) {
               // leftover slot for sub_442d60 (s2). The upper 16 bits of ecx are whatever
               // sub_442b70 left there; sub_442d60 reads only `movsx eax, word [ebp+0x10]` (@0x442d77), so the low word
@@ -507,7 +507,7 @@ export class CJoinGameScreen {
     // reserves the local. Forwards to the scroll widget with mode 1; returns its eax.
     /** Mouse release: forwards (x, y, released) to the scroll bar widget. */
     handleMouseUp(x: any, y: any) {
-      return this.playerListScrollBar.dragThumb(lo16u(x), lo16u(y), 1);
+      return this.playerListScrollBar.dragThumb(uint16(x), uint16(y), 1);
     }
 
     // Original: sub_418765 at 0x418765
@@ -516,17 +516,17 @@ export class CJoinGameScreen {
     // mode 0 and returns its eax.
     /** Mouse move: tracks the hovered leave button (hover sound) and drags the scroll bar. */
     handleMouseMove(x: any, y: any) {
-      const mx = lo16u(x);
+      const mx = uint16(x);
       let hover = -1;
-      if (mx >= ro_i32(0x477890) && mx <= ro_i32(0x477898) && lo16u(y) >= ro_i32(0x477894) &&
-          lo16u(y) <= ro_i32(0x47789c)) {
+      if (mx >= ro_i32(0x477890) && mx <= ro_i32(0x477898) && uint16(y) >= ro_i32(0x477894) &&
+          uint16(y) <= ro_i32(0x47789c)) {
         hover = 0;
       }
       if (hover !== -1 && (this.hoveredButton | 0) !== hover) {
         G.data_477994.playSound(9, 0);
       }
       this.hoveredButton = hover;
-      return this.playerListScrollBar.dragThumb(mx, lo16u(y), 0);
+      return this.playerListScrollBar.dragThumb(mx, uint16(y), 0);
     }
 
     // Original: sub_4187d7
@@ -576,7 +576,7 @@ export class CJoinGameScreen {
           const kickIdRef = localRef(0);
           res = parseKickPlayerMessage(packet, kickIdRef);
           if (res === 0) break;
-          if (lo16u(this.playerSlotId) !== lo16u(kickIdRef.get())) break;
+          if (uint16(this.playerSlotId) !== uint16(kickIdRef.get())) break;
           obj = new CInfoWindow();
           res = obj;
           const str = G.data_4a0cc0.getString(8, 8);
@@ -599,7 +599,7 @@ export class CJoinGameScreen {
             obj = obj.initPacket();
             res = obj;
             if (obj !== 0) {
-              const slotId = lo16s(this.playerSlotId);           // signed 16-bit test below
+              const slotId = int16(this.playerSlotId);           // signed 16-bit test below
               if (slotId > 0) {
                 // leftover slot for sub_442d60 (s2). The upper 16 bits of ecx are whatever
                 // sub_442b70 left there; sub_442d60 reads only `movsx eax, word [ebp+0x10]` (@0x442d77), so the low

@@ -9,7 +9,7 @@
 import { G } from "../runtime/globals.js";
 import { ro_i32, ro_u16 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
-import { lo16s, lo16u, localRef, ult } from "../runtime/mem.js";
+import { int16, localRef, uint16, ult } from "../runtime/mem.js";
 import { CDib, CRefItem_48e390 } from "./classes.ts";
 import { ddLoadBitmap, ddSetColorKey, getSurfacePixel } from "./free_402000.js";
 import { drawShadowedTextAligned, restoreAppSurfaces } from "./free_4167a0.js";
@@ -55,8 +55,8 @@ export class C45d146 {
           if (otherPlayer !== localPlayer && otherPlayer.isAlive() !== 0) {
             let item = new CRefItem_48e390().initRefItem48e390(otherPlayer, this.world);
             if (item !== 0) {
-              if (lo16u(items.insertItem(8, item)) === 1) {
-                let group = lo16s(otherPlayer.getMessageGroup());
+              if (uint16(items.insertItem(8, item)) === 1) {
+                let group = int16(otherPlayer.getMessageGroup());
                 // The slot +0xe4 value is always 0..3: ebx comes from world list 2, filled only by sub_43ae61(.., 2) at
                 // 0x430994 in sub_430980 (CPlayer slot +0x24, also called from the derived players at 0x43847f / 0x46248b,
                 // `this` = the player), and players' slot +0xe4 is sub_432d80 = word +0x1d0, written only by the
@@ -68,21 +68,21 @@ export class C45d146 {
                 // idiv ecx → edx = signed remainder
                 let pos = Math.imul(((t - (t >> 31)) >> 1) % 6, 0x32);
                 // register save; popped @0x45d255
-                group = lo16s(otherPlayer.getMessageGroup());
+                group = int16(otherPlayer.getMessageGroup());
                 const var_y = (pos + ro_i32(0x48e320 + (group << 4))) | 0;
                 // s1 of sub_45dcd0 @0x45d295
-                group = lo16s(otherPlayer.getMessageGroup());
+                group = int16(otherPlayer.getMessageGroup());
                 t = zoneCounters[group];                          // index 0..3, see above
                 const sgn = t >> 31;
                 pos = (sgn + ((t ^ sgn) & 1)) * 0x49;
                 // register save; popped @0x45d288
-                group = lo16s(otherPlayer.getMessageGroup());
+                group = int16(otherPlayer.getMessageGroup());
                 pos = (((pos + ro_i32(0x48e31c + (group << 4))) | 0) + 0x16) | 0;
                 item.setIconPosition(pos, var_y);
-                group = lo16s(otherPlayer.getMessageGroup());
+                group = int16(otherPlayer.getMessageGroup());
                 const nextCount = ((zoneCounters[group] + 1) | 0) % 12;
                 // register save; popped @0x45d2be
-                group = lo16s(otherPlayer.getMessageGroup());
+                group = int16(otherPlayer.getMessageGroup());
                 zoneCounters[group] = nextCount;
               } else if (item !== 0) {
                 item.destroy(1);
@@ -273,8 +273,8 @@ export class C45d146 {
     // gets slot +0xe8 with its zone 0..3), or 0 (an item under the cursor becomes the dragged item +0xc, or none).
     /** OK stores each player's zone (1), Cancel returns 2, else starts dragging the clicked icon (0). */
     handleMouseDown(x: any, y: any) {
-      const clickX = lo16u(x);
-      const clickY = lo16u(y);
+      const clickX = uint16(x);
+      const clickY = uint16(y);
       let coord = clickY;
       let box1 = false;
       if (coord > ro_i32(0x48e300) && coord < ro_i32(0x48e308)) {
@@ -343,8 +343,8 @@ export class C45d146 {
     // in, moves the item there (sub_45dcd0) and clears +0xc.
     /** Drops the dragged icon clamped into the zone under x and clears the drag. */
     handleMouseUp(x: any, y: any) {
-      let dropX = lo16u(x);
-      let dropY = lo16u(y);
+      let dropX = uint16(x);
+      let dropY = uint16(y);
       if (this.draggedItem === 0) {
         return;
         // eax not set: original returns caller's stale eax (_abi.json sub_45d840 returns "none")
@@ -421,8 +421,8 @@ export class C45d146 {
     // (sub_45dcd0). Otherwise updates the hovered button +0x4 and plays sound 9 when it changes to a button.
     /** Moves the dragged icon within its zone, or updates the hovered button with a sound. */
     handleMouseMove(x: any, y: any) {
-      let moveX = lo16u(x);
-      let moveY = lo16u(y);
+      let moveX = uint16(x);
+      let moveY = uint16(y);
       const oldHover = this.hoveredButton;
       this.hoveredButton = -1;
       if (this.draggedItem !== 0) {

@@ -26,7 +26,7 @@
 import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
-import { cbyte, hi16u, lo16u, localRef, ule, ult, unported } from "../runtime/mem.js";
+import { cbyte, highUint16, localRef, uint16, ule, ult, unported } from "../runtime/mem.js";
 import { CDib } from "./classes.ts";
 import { crtChkstk, crtOperatorDelete, strcpy } from "./crt.js";
 import { ddLoadBitmap } from "./free_402000.js";
@@ -70,7 +70,7 @@ export function nextLcgRandom() {
   G.data_491738 = Math.imul(G.data_491738, 0x41c64e6d);
   G.data_491738 = (G.data_491738 + 0x3039) | 0;
   // clears the stale upper bits
-  return hi16u(G.data_491738) & 0x7fff;
+  return highUint16(G.data_491738) & 0x7fff;
 }
 
 // Original: sub_465160 at 0x465160
@@ -389,8 +389,8 @@ export const sub_46681e = unported('sub_46681e'); // fragment of sub_4666d0 (jum
 // "previous" (dec +0x10c), "next" (inc +0x10c) or "close" (returns 1). Each hit plays sound 0 (sub_41d670).
 /** Hit-tests prev/next/close buttons; pages tips or returns 1 to close. */
 export function handleHelpWindowClick(helpWin, x, y) {
-  const mouseX = lo16u(x);
-  const mouseY = lo16u(y);
+  const mouseX = uint16(x);
+  const mouseY = uint16(y);
   let target;                                         // 0x466ae8 (prev), 0x466b85 (next), 0x466c06 (close), 0 (none)
   const mode = helpWin.field_0x4;
   if (mode === 0) {
@@ -452,8 +452,8 @@ export function handleHelpWindowClick(helpWin, x, y) {
 // plays sound 9 (sub_41d670) when it changes to a nonzero button.
 /** Sets the hovered help window button and plays a sound when it changes. */
 export function updateHelpWindowHover(helpWin, x, y) {
-  const mouseX = lo16u(x);
-  const mouseY = lo16u(y);
+  const mouseX = uint16(x);
+  const mouseY = uint16(y);
   const prevHover = helpWin.field_0x108;
   helpWin.field_0x108 = 0;
   let value = helpWin.field_0x4;

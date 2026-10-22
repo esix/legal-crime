@@ -4,7 +4,7 @@
 // construction, location (+0x10c) = int32 written as two words by the ctor (setLo16/setHi16, overlap group
 // +0x10c..+0x10f), messageKind (+0x110) = int32.
 // <imports>
-import { hi16s, lo16s, setHi16, setLo16 } from "../runtime/mem.js";
+import { highInt16, int16, setHi16, setLo16 } from "../runtime/mem.js";
 import { CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete, strcpy } from "./crt.js";
 import { readTickCount } from "./free_407e51.js";
@@ -56,8 +56,8 @@ export class CRefItem_48d48c extends CRefItem {
         // strcpy; cleaned @0x43c4fb
         // UNVERIFIED: original can overflow text (+0x8) (char[0x100]) here (unbounded strcpy)
         strcpy(this.text, srcText);
-        this.location = setLo16(this.location, lo16s(packedLoc));
-        this.location = setHi16(this.location, hi16s(packedLoc));
+        this.location = setLo16(this.location, int16(packedLoc));
+        this.location = setHi16(this.location, highInt16(packedLoc));
         this.messageKind = kind | 0;
         this.creationTick = readTickCount() | 0;
         return this;

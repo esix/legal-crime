@@ -7,7 +7,7 @@
 // WSOCK32 imports are called by their import names (crt-library.md import table): thunk 0x472c68 = #52 gethostbyname,
 // 0x472c50 = #10 inet_addr, 0x472c6e = #9 htons.
 // <imports>
-import { csbyte, fieldPtr, i16, localRef } from "../runtime/mem.js";
+import { csbyte, fieldPtr, int16, localRef } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_10, Ordinal_WSOCK32_52, Ordinal_WSOCK32_9 } from "../runtime/win32.js";
 import { CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete, memmove, strcpy } from "./crt.js";
@@ -52,7 +52,7 @@ export class CRefItem_48e48c extends CRefItem {
         if (readOk === 0) {
             return this;
         }
-        this.entryNumber = i16(portRef.get());
+        this.entryNumber = int16(portRef.get());
         const eax2 = packet.readMsg7aHostPort(portRef, hostBuf);
         this.isValid = eax2 | 0;
         if (packet !== 0) {
@@ -74,7 +74,7 @@ export class CRefItem_48e48c extends CRefItem {
             // assumed to be a struct with field_0xa = h_length (int16) and field_0xc = h_addr_list (JS Array of byte buffers).
             // The h_length host bytes are deserialized into sin_addr (and on into sin_zero when h_length > 4) by the
             // sub_469380 struct<->bytes rule.
-            memmove(fieldPtr(this.address, 4), hostEnt.field_0xc[0], i16(hostEnt.field_0xa));
+            memmove(fieldPtr(this.address, 4), hostEnt.field_0xc[0], int16(hostEnt.field_0xa));
         } else {
             this.address.field_0x4 = Ordinal_WSOCK32_10(hostBuf) >>> 0;
         }

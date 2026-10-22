@@ -7,7 +7,7 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
-import { fieldPtr, lo16u, ult } from "../runtime/mem.js";
+import { fieldPtr, uint16, ult } from "../runtime/mem.js";
 import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Sleep } from "../runtime/win32.js";
 import { CDib } from "./classes.ts";
 import { crtOperatorDelete, crtOperatorNew } from "./crt.js";
@@ -207,14 +207,14 @@ export class C407300 {
     /** If the point is on the button, plays a sound, shows it pressed and returns 1; else 0. */
     handleClick(x: any, y: any) {
       const primarySurf = G.data_477994.getPrimarySurface();
-      let coord = lo16u(y);
+      let coord = uint16(y);
       if (coord <= 0x21c) {
         return 0;
       }
       if (coord >= 0x246) {
         return 0;
       }
-      coord = lo16u(x);
+      coord = uint16(x);
       if (coord <= 0x12c) {
         return 0;
       }
@@ -241,9 +241,9 @@ export class C407300 {
     /** Sets the hovered-button state from the point, playing a sound when entering the button. */
     handleMouseMove(x: any, y: any) {
       let hovered = -1;
-      let coord = lo16u(y);
+      let coord = uint16(y);
       if (coord > 0x21c && coord < 0x246) {
-        coord = lo16u(x);
+        coord = uint16(x);
         if (coord > 0x12c && coord < 0x1f4) {
           hovered = 0;
         }

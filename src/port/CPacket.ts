@@ -7,7 +7,7 @@
 // CPacket (part 2) — vtable 0x48d81c, base CRefItem 0x477800, size 0x10c (Network.md §CPacket; _layouts.json "CPacket").
 // Payload +0x8 is a Uint8Array(256); `this + 0xc` is payload (+0x8).subarray(4).
 // <imports>
-import { lo16s } from "../runtime/mem.js";
+import { int16 } from "../runtime/mem.js";
 import { CRefItem, setClass } from "./classes.ts";
 import { atol, crtOperatorDelete, memmove, memset, sprintf, strlen } from "./crt.js";
 // </imports>
@@ -76,7 +76,7 @@ export class CPacket extends CRefItem {
             throw new Error('UNVERIFIED sub_442bc0: negative packet length ' + len);
         }
 
-        sprintf(this.payload.subarray(len), 0x48d71c, lo16s(recipientId));
+        sprintf(this.payload.subarray(len), 0x48d71c, int16(recipientId));
         const body = this.payload.subarray(1);
         this.payload[0] = strlen(body) & 0xff;
         this.payloadLength = (strlen(body) + 1) | 0;
@@ -90,7 +90,7 @@ export class CPacket extends CRefItem {
         memset(this.payload, 0, 0x100);
         // "-1 %ld %d \n"
         const body = this.payload.subarray(1);
-        sprintf(body, 0x48d720, 2, lo16s(playerId));
+        sprintf(body, 0x48d720, 2, int16(playerId));
         const bodyLen = strlen(body) & 0xff;
         this.payload[0] = bodyLen;
         const totalLen = ((bodyLen << 24) >> 24) + 1;
@@ -109,7 +109,7 @@ export class CPacket extends CRefItem {
         // "-1 %ld %d %d %lu %s %ld %lu %s %ld \n"
         const body = this.payload.subarray(1);
         // UNVERIFIED: decision X8 — the original sprintf has no capacity check; long strings can overflow the payload.
-        sprintf(body, 0x48d72c, 4, lo16s(playerSlot), lo16s(shortValue), len1, playerName, reservedValue, len3, extraText, longValue);
+        sprintf(body, 0x48d72c, 4, int16(playerSlot), int16(shortValue), len1, playerName, reservedValue, len3, extraText, longValue);
         this.payload[0] = strlen(body) & 0xff;
         const totalLen = (strlen(body) + 1) | 0;
         this.payloadLength = totalLen;
@@ -127,7 +127,7 @@ export class CPacket extends CRefItem {
         // "-1 %ld %lu %s %lu %s %d\n"
         const body = this.payload.subarray(1);
         // UNVERIFIED: decision X8 — the original sprintf has no capacity check; long strings can overflow the payload.
-        sprintf(body, 0x48d751, 7, len0, senderName, len1, text, lo16s(value));
+        sprintf(body, 0x48d751, 7, len0, senderName, len1, text, int16(value));
         this.payload[0] = strlen(body) & 0xff;
         const totalLen = (strlen(body) + 1) | 0;
         this.payloadLength = totalLen;
@@ -141,7 +141,7 @@ export class CPacket extends CRefItem {
         memset(this.payload, 0, 0x100);
         // "-1 %ld %d \n"
         const body = this.payload.subarray(1);
-        sprintf(body, 0x48d720, 6, lo16s(playerId));
+        sprintf(body, 0x48d720, 6, int16(playerId));
         const bodyLen = strlen(body) & 0xff;
         this.payload[0] = bodyLen;
         const totalLen = ((bodyLen << 24) >> 24) + 1;
@@ -252,7 +252,7 @@ export class CPacket extends CRefItem {
         memset(this.payload, 0, 0x100);
         // "-1 %ld %d %d\n"
         const body = this.payload.subarray(1);
-        sprintf(body, 0x48d7d5, 8, lo16s(firstValue), lo16s(secondValue));
+        sprintf(body, 0x48d7d5, 8, int16(firstValue), int16(secondValue));
         const bodyLen = strlen(body) & 0xff;
         this.payload[0] = bodyLen;
         const totalLen = ((bodyLen << 24) >> 24) + 1;

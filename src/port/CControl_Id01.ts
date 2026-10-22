@@ -7,7 +7,7 @@
 // reproduces that overlap.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { elemPtr, lo16s, lo16u, localRef, pack16, rd16s, rd32, ref, wr16, wr32 } from "../runtime/mem.js";
+import { elemPtr, int16, localRef, pack16, rd16s, rd32, ref, uint16, wr16, wr32 } from "../runtime/mem.js";
 import { CCityBlock, CControl, CControl_Id31, CControl_Id32, initCityBlock, setClass } from "./classes.ts";
 import { clock, crtOperatorDelete, fclose, feof, fopen, fscanf, memmove, srand, strcmp } from "./crt.js";
 import { getBlockTypeCount, getBlockTypeHeight, getBlockTypeWidth, stampBlockTypeGrid } from "./free_41bf1c.js";
@@ -85,8 +85,8 @@ export class CControl_Id01 extends CControl {
       // push movsx(word [this+0x18])*6 + this + 0x1e (dst)
       // dst = pointer to element [this+0x18] of the +0x1e record array (stride 6 @0x40361e..0x403621) → ElemPtr.
       // UNVERIFIED: original can overflow blockRecords (+0x1e) here (no bound check against 5000 elements; X8).
-      memmove(elemPtr(this.blockRecords, this.blockRecordCursor, 6), records, lo16s(count) * 6);
-      this.blockRecordCursor = ((this.blockRecordCursor + lo16s(count)) << 16) >> 16;
+      memmove(elemPtr(this.blockRecords, this.blockRecordCursor, 6), records, int16(count) * 6);
+      this.blockRecordCursor = ((this.blockRecordCursor + int16(count)) << 16) >> 16;
       // a pointer value that
       // has no JS equivalent; not returned. UNVERIFIED: not representable. The known caller sub_403f00 (@0x403f1c, via
       // the global 0x4a0cbc) discards it (0x403f1f: mov eax, 0x1).
@@ -100,8 +100,8 @@ export class CControl_Id01 extends CControl {
       // push this + 4*movsx(word [this+0x1c]) + 0x754e (dst)
       // dst = pointer to element [this+0x1c] of the +0x754e start-point array (stride 4 @0x403655) → ElemPtr.
       // UNVERIFIED: original can overflow startPoints (+0x754e) here (no bound check against 200 elements; X8).
-      memmove(elemPtr(this.startPoints, this.startPointCursor, 4), points, lo16s(count) << 2);
-      this.startPointCursor = ((this.startPointCursor + lo16s(count)) << 16) >> 16;
+      memmove(elemPtr(this.startPoints, this.startPointCursor, 4), points, int16(count) << 2);
+      this.startPointCursor = ((this.startPointCursor + int16(count)) << 16) >> 16;
       if (this.startPointCursor === this.startPointCount) {
         this.buildCity();
         this.world.addToCategoryList(this, 0xf);
@@ -231,7 +231,7 @@ export class CControl_Id01 extends CControl {
         if (rd16s(frame, 0) === -1) {
           break;
         }
-        if (lo16s(getBlockTypeCount()) <= rd16s(frame, 4)) {
+        if (int16(getBlockTypeCount()) <= rd16s(frame, 4)) {
           return 0;
         }
         const cellX = rd16s(frame, 0);
@@ -243,18 +243,18 @@ export class CControl_Id01 extends CControl {
         }
         // saved by push/pop around the call
         // call sub_4207e0 (reads word [ebp+8] @0x4207e3 — X1 narrow); cwde; edx += eax
-        let value = cellX + lo16s(getBlockTypeWidth(rd16s(frame, 4)));
+        let value = cellX + int16(getBlockTypeWidth(rd16s(frame, 4)));
         if (value > this.mapWidth) {
           return 0;
         }
         // call sub_4207f3 (reads word [ebp+8] @0x4207f6 — X1 narrow); cwde; ecx += eax
-        const ecx2 = rd16s(frame, 2) + lo16s(getBlockTypeHeight(rd16s(frame, 4)));
+        const ecx2 = rd16s(frame, 2) + int16(getBlockTypeHeight(rd16s(frame, 4)));
         if (ecx2 > this.mapHeight) {
           return 0;
         }
         // cdecl, 6 slots, add esp,0x18
         // sub_420806 reads s0/s2/s4/s5 as words (0x42083d, 0x42082f, 0x420836, 0x42082b) and never reads s3 — X1 narrow.
-        if (lo16u(stampBlockTypeGrid(rd16s(frame, 4), cells, this.mapWidth, this.mapHeight, rd16s(frame, 0), rd16s(frame, 2))) === 0) {
+        if (uint16(stampBlockTypeGrid(rd16s(frame, 4), cells, this.mapWidth, this.mapHeight, rd16s(frame, 0), rd16s(frame, 2))) === 0) {
           return 0;
         }
         // idx = movsx word [this+0x16]

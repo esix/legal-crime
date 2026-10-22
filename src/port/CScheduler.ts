@@ -12,7 +12,7 @@
 // The CRT shims sub_46b8e8 / sub_46b7c4 (vector ctor/dtor iterators, crt.js) address element i as `p[i]`.
 // <imports>
 import { initLayout } from "../runtime/layouts.js";
-import { i16, lo16s, localRef, u16, ugt } from "../runtime/mem.js";
+import { int16, localRef, ugt, uint16 } from "../runtime/mem.js";
 import { CObList_Sched, setClass } from "./classes.ts";
 import { crtAssert, crtOperatorDelete, crtVecCtor, crtVecDtor, gmtime } from "./crt.js";
 import { appendErrorLog } from "./free_433b20.js";
@@ -43,7 +43,7 @@ export class CScheduler {
         if (ugt(minute, this.cursorMinute)) {
             this.cursorMinute = minute >>> 0;
         }
-        let minuteIdx = lo16s(this.cursorMinute);                // WorldScheduler.md overlap +0x24
+        let minuteIdx = int16(this.cursorMinute);                // WorldScheduler.md overlap +0x24
         if (minuteIdx < 0x3c) {
             do {
                 // re-read every iteration
@@ -51,9 +51,9 @@ export class CScheduler {
                 if (dayLists) {
                     const idx = (Math.imul(this.cursorHour, 0x3c) + minuteIdx) | 0;
                     // CList count, word
-                    result = (result + i16(dayLists[idx].field_0x4.getCount())) | 0;
+                    result = (result + int16(dayLists[idx].field_0x4.getCount())) | 0;
                 }
-                minuteIdx = i16(minuteIdx + 1);
+                minuteIdx = int16(minuteIdx + 1);
             } while (minuteIdx < 0x3c);
         }
         return result;
@@ -90,7 +90,7 @@ export class CScheduler {
             result = dayLists[idx].field_0x4.getCount();
             // UNVERIFIED: sub_414d80 sets only ax; the upper 16 bits of the returned eax are the CList
             // pointer's high half in the original and are not modelled. No caller of slot +0 uses eax.
-            if (lo16s(result) !== 0) {
+            if (int16(result) !== 0) {
                 return result;
             }
         }
@@ -118,7 +118,7 @@ export class CScheduler {
             if (this.pages[0][this.currentDay]) {
                 const idx = (Math.imul(this.currentHour, 0x3c) + this.currentMinute) | 0;
                 result = this.pages[0][this.currentDay][idx].field_0x4.getCount();
-                if (lo16s(result) !== 0) {
+                if (int16(result) !== 0) {
                     break;
                 }
             }
@@ -152,13 +152,13 @@ export class CScheduler {
                         // re-read every iteration
                         const list = this.pages[i][j][k];
                         list.removeAll(target);
-                        k = i16(k + 1);
-                    } while (u16(k) < 0x5a0);
+                        k = int16(k + 1);
+                    } while (uint16(k) < 0x5a0);
                 }
-                j = i16(j + 1);
-            } while (u16(j) < 0x174);
-            i = i16(i + 1);
-        } while (u16(i) < 5);
+                j = int16(j + 1);
+            } while (uint16(j) < 0x174);
+            i = int16(i + 1);
+        } while (uint16(i) < 5);
         return this.advanceToNextEvent();
     }
 
@@ -175,7 +175,7 @@ export class CScheduler {
         }
         // tm_yday read as word
         // sub_46bfbc returns a CRT_tm record: +0x1c tm_yday, +0x8 tm_hour.
-        const yday = lo16s(tm.field_0x1c);
+        const yday = int16(tm.field_0x1c);
         if (!this.pages[0][yday]) {
             // operator new(0x7080) @0x416e8c (= 0x5a0 * 0x14): new[] of 0x5a0 CObList_Sched built by the vector-ctor
             // iterator below (WorldScheduler.md §E.3a) -> JS Array of 0x5a0 zeroInit'ed elements.
@@ -221,10 +221,10 @@ export class CScheduler {
             let j = 0;                      // int16 counter bx
             do {
                 this.pages[i][j] = 0;   // [(*(this+4))[i] + 4*movsx(bx)] = 0
-                j = i16(j + 1);
-            } while (u16(j) < 0x174);
-            i = i16(i + 1);
-        } while (u16(i) < 5);
+                j = int16(j + 1);
+            } while (uint16(j) < 0x174);
+            i = int16(i + 1);
+        } while (uint16(i) < 5);
         return this;
     }
 

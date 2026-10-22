@@ -25,7 +25,7 @@
 import { G } from "../runtime/globals.js";
 import { ro_i32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
-import { byteN, hi16s, irem32, lo16s, localRef, setByteN, setHi16, setLo16, unported } from "../runtime/mem.js";
+import { byteN, highInt16, int16, irem32, localRef, setByteN, setHi16, setLo16, unported } from "../runtime/mem.js";
 import { readTickCount } from "./free_407e51.js";
 // </imports>
 
@@ -101,13 +101,13 @@ export function scrollMapViewStep(screen) {
         screen.field_0x8ac = (screen.field_0x8ac + screen.field_0xaec) | 0;
         // (cwde sub_414cd0(world) + movsx cx sub_414cf0(world)) * [0x476b10] - [this+0x908]
         //   (edx = &this+0x8b4 survives both calls: neither callee writes edx)
-        eax = lo16s(screen.field_0x8b4.getMapWidth());
-        eax = (eax + lo16s(screen.field_0x8b4.getMapHeight())) | 0;
+        eax = int16(screen.field_0x8b4.getMapWidth());
+        eax = (eax + int16(screen.field_0x8b4.getMapHeight())) | 0;
         eax = Math.imul(eax, ro_i32(0x476b10));
         eax = (eax - screen.field_0x908) | 0;
         if (eax < screen.field_0x8ac) {
-            eax = lo16s(screen.field_0x8b4.getMapWidth());     // 0x40d5a9; 0x40d5ae: cwde
-            eax = (eax + lo16s(screen.field_0x8b4.getMapHeight())) | 0;   // 0x40d5b2; 0x40d5b9: movsx ecx,cx; 0x40d5bd
+            eax = int16(screen.field_0x8b4.getMapWidth());     // 0x40d5a9; 0x40d5ae: cwde
+            eax = (eax + int16(screen.field_0x8b4.getMapHeight())) | 0;   // 0x40d5b2; 0x40d5b9: movsx ecx,cx; 0x40d5bd
             eax = Math.imul(eax, ro_i32(0x476b10));
             eax = (eax - screen.field_0x908) | 0;
             screen.field_0x8ac = eax;
@@ -138,13 +138,13 @@ export function scrollMapViewStep(screen) {
         esi = (screen.field_0x904 + screen.field_0xaec) | 0;
     } else if (edx === 1) {
         screen.field_0x8b0 = (screen.field_0x8b0 + screen.field_0xaec) | 0;
-        eax = lo16s(screen.field_0x8b4.getMapWidth());         // 0x40d6b7; 0x40d6bc: cwde
-        eax = (eax + lo16s(screen.field_0x8b4.getMapHeight())) | 0;   // 0x40d6c0; 0x40d6c7: movsx ecx,cx; 0x40d6cb
+        eax = int16(screen.field_0x8b4.getMapWidth());         // 0x40d6b7; 0x40d6bc: cwde
+        eax = (eax + int16(screen.field_0x8b4.getMapHeight())) | 0;   // 0x40d6c0; 0x40d6c7: movsx ecx,cx; 0x40d6cb
         eax = Math.imul(eax, ro_i32(0x476b14));
         eax = (eax - screen.field_0x90c) | 0;
         if (eax < screen.field_0x8b0) {
-            eax = lo16s(screen.field_0x8b4.getMapWidth());     // 0x40d6e9; 0x40d6ee: cwde
-            eax = (eax + lo16s(screen.field_0x8b4.getMapHeight())) | 0;   // 0x40d6f2; 0x40d6f9; 0x40d6fd
+            eax = int16(screen.field_0x8b4.getMapWidth());     // 0x40d6e9; 0x40d6ee: cwde
+            eax = (eax + int16(screen.field_0x8b4.getMapHeight())) | 0;   // 0x40d6f2; 0x40d6f9; 0x40d6fd
             eax = Math.imul(eax, ro_i32(0x476b14));
             eax = (eax - screen.field_0x90c) | 0;
             screen.field_0x8b0 = eax;
@@ -211,9 +211,9 @@ export function scrollMapViewStep(screen) {
             for (;;) {
                 cell = nextCell.get();
                 if (toggle === 0) {
-                    nextCell.set(setLo16(nextCell.get(), lo16s(nextCell.get()) + 1));
+                    nextCell.set(setLo16(nextCell.get(), int16(nextCell.get()) + 1));
                 } else {
-                    nextCell.set(setHi16(nextCell.get(), hi16s(nextCell.get()) + 1));
+                    nextCell.set(setHi16(nextCell.get(), highInt16(nextCell.get()) + 1));
                 }
                 toggle = setByteN(toggle, 0, byteN(toggle, 0) ^ 1);
                 // mov ecx,this
@@ -230,8 +230,8 @@ export function scrollMapViewStep(screen) {
                         }
                         cellScreenX.set((cellScreenX.get() - ro_i32(0x476b08)) | 0);
                         esi = (esi - ro_i32(0x476b08)) | 0;
-                        cell = setLo16(cell, lo16s(cell) - 1);
-                        cell = setHi16(cell, hi16s(cell) + 1);
+                        cell = setLo16(cell, int16(cell) - 1);
+                        cell = setHi16(cell, highInt16(cell) + 1);
                     } while (cellScreenX.get() >= colLimit);
                 }
                 cellScreenY.set((cellScreenY.get() + ro_i32(0x476b14)) | 0);
@@ -281,9 +281,9 @@ export function scrollMapViewStep(screen) {
             for (;;) {
                 cell = nextCell.get();
                 if (toggle === 0) {
-                    nextCell.set(setLo16(nextCell.get(), lo16s(nextCell.get()) + 1));
+                    nextCell.set(setLo16(nextCell.get(), int16(nextCell.get()) + 1));
                 } else {
-                    nextCell.set(setHi16(nextCell.get(), hi16s(nextCell.get()) + 1));
+                    nextCell.set(setHi16(nextCell.get(), highInt16(nextCell.get()) + 1));
                 }
                 toggle = setByteN(toggle, 0, byteN(toggle, 0) ^ 1);
                 // mov ecx,this
@@ -300,8 +300,8 @@ export function scrollMapViewStep(screen) {
                         }
                         cellScreenX.set((cellScreenX.get() - ro_i32(0x476b08)) | 0);
                         esi = (esi - ro_i32(0x476b08)) | 0;
-                        cell = setLo16(cell, lo16s(cell) - 1);
-                        cell = setHi16(cell, hi16s(cell) + 1);
+                        cell = setLo16(cell, int16(cell) - 1);
+                        cell = setHi16(cell, highInt16(cell) + 1);
                     } while (cellScreenX.get() >= colLimit);
                 }
                 cellScreenY.set((cellScreenY.get() + ro_i32(0x476b14)) | 0);

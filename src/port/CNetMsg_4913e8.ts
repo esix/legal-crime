@@ -3,7 +3,7 @@
 // Slots +0x0 sub_463cd8, +0x4 sub_463db8, +0x8 sub_4635e0.
 // Overlap groups (Network.md): +0x8 dword = {lo16 +0x8, hi16 +0xa}; +0xc dword = {lo16 +0xc, hi16 +0xe}.
 // <imports>
-import { hi16s, lo16s } from "../runtime/mem.js";
+import { highInt16, int16 } from "../runtime/mem.js";
 import { CNetMsgBase, setClass } from "./classes.ts";
 // </imports>
 
@@ -39,10 +39,10 @@ export class CNetMsg_4913e8 extends CNetMsgBase {
               }
             }
             if (pass) {
-              if (!(lo16s(this.boxMin) > lo16s(pos))) {
-                if (!(lo16s(this.boxMax) < lo16s(pos))) {
-                  if (!(hi16s(this.boxMin) > hi16s(pos))) {
-                    if (!(hi16s(this.boxMax) < hi16s(pos))) {
+              if (!(int16(this.boxMin) > int16(pos))) {
+                if (!(int16(this.boxMax) < int16(pos))) {
+                  if (!(highInt16(this.boxMin) > highInt16(pos))) {
+                    if (!(highInt16(this.boxMax) < highInt16(pos))) {
                       count = ((count + 1) << 16) >> 16;
                       if (!(this.requiredCount > count)) {
                         return 1;

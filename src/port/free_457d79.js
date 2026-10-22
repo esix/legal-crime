@@ -18,7 +18,7 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_i32 } from "../runtime/image.js";
-import { lo16s, localRef, rd16s, rd32, ult, unported } from "../runtime/mem.js";
+import { int16, localRef, rd16s, rd32, ult, unported } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_9 } from "../runtime/win32.js";
 import { CNetPlayerSlot, CPacketAck } from "./classes.ts";
 import { crtOperatorDelete, crtVecDtor, memmove, memset, sprintf, sscanf, strcmp, strlen } from "./crt.js";
@@ -190,7 +190,7 @@ export function unwrapRelayedPacket(packet, outRecoveryPeerId, outSlotId) {
 export function buildMessageType2(packet, value) {
   memset(packet.field_0x8, 0, 0x100);
   const text = packet.field_0x8.subarray(1);
-  sprintf(text, 0x48de8d, 2, lo16s(value));
+  sprintf(text, 0x48de8d, 2, int16(value));
   let len = strlen(text);
   packet.field_0x8[0] = len & 0xff;
   len = ((len << 24) >> 24) + 1;

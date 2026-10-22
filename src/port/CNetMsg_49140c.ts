@@ -3,7 +3,7 @@
 // (operator new(0x4) @0x4677aa -> sub_463f81). No fields beyond the vtable.
 // Slots +0x0 sub_463f97, +0x4 sub_464010, +0x8 sub_4635e0.
 // <imports>
-import { lo16s } from "../runtime/mem.js";
+import { int16 } from "../runtime/mem.js";
 import { CNetMsgBase, setClass } from "./classes.ts";
 // </imports>
 
@@ -31,7 +31,7 @@ export class CNetMsg_49140c extends CNetMsgBase {
         }
         // the CObList's embedded CList
         const count = objList.field_0x4.getCount();
-        if (lo16s(count) <= 1) {
+        if (int16(count) <= 1) {
           return 0;
         }
       }

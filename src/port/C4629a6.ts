@@ -4,7 +4,7 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
-import { lo16s, lo16u, localRef, uge, ult } from "../runtime/mem.js";
+import { int16, localRef, uge, uint16, ult } from "../runtime/mem.js";
 import { CCommand_Id41, CDib, CRefItem_491358 } from "./classes.ts";
 import { ddLoadBitmap, ddSetColorKey, getSurfacePixel } from "./free_402000.js";
 import { formatNumberWithSpaces } from "./free_407e51.js";
@@ -50,7 +50,7 @@ export class C4629a6 {
         if (player !== localPlayer && player.isAlive() !== 0) {
           let item = new CRefItem_491358().initRefItem491358(player);
           if (item !== 0) {
-            if (lo16u(items.insertItem(8, item)) !== 1) {
+            if (uint16(items.insertItem(8, item)) !== 1) {
               if (item !== 0) {
                 item.destroy(1);
               }
@@ -282,11 +282,11 @@ export class C4629a6 {
     // 2 (Cancel button), else 0 (toggles a recipient check box when one was hit).
     /** OK sends transfers to checked recipients (1), Cancel returns 2, else toggles a check box (0). */
     handleMouseDown(x_: any, y: any) {
-      let my = lo16u(y);
-      if (this.amountSlider.handleMouseDown(lo16u(x_), my) !== 0) {
+      let my = uint16(y);
+      if (this.amountSlider.handleMouseDown(uint16(x_), my) !== 0) {
         return 0;
       }
-      const x = lo16u(x_);                                // word [ebp+0x8], compared unsigned (jbe/jae)
+      const x = uint16(x_);                                // word [ebp+0x8], compared unsigned (jbe/jae)
       // x > 0xfa && x < 0x15e && bx > 0x1a2 && bx < 0x1bb → 0x4631ba
       if (x > 0xfa && x < 0x15e && my > 0x1a2 && my < 0x1bb) {
         const okList = this.recipientItems;
@@ -319,7 +319,7 @@ export class C4629a6 {
         const col1List = this.recipientItems;
         let edi = 0xd5;
         do {
-          if ((edi - 0x18) < my && my < edi && lo16s(col1List.getCount()) > esi) {
+          if ((edi - 0x18) < my && my < edi && int16(col1List.getCount()) > esi) {
             edi = 0;
             const col1Scan = this.recipientItems;
             recipItem = col1Scan.navigate(4);
@@ -349,7 +349,7 @@ export class C4629a6 {
         let row2 = 6;
         let esi = 0xd5;
         do {
-          if ((esi - 0x18) < my && my < esi && lo16s(col2List.getCount()) > row2) {
+          if ((esi - 0x18) < my && my < esi && int16(col2List.getCount()) > row2) {
             esi = (row2 + -6) | 0;
             let edi = 0;
             const col2Scan = this.recipientItems;
@@ -378,7 +378,7 @@ export class C4629a6 {
         let row3 = 0xc;
         let esi = 0xd5;
         for (;;) {
-          if ((esi - 0x18) < my && my < esi && lo16s(col3List.getCount()) > row3) {
+          if ((esi - 0x18) < my && my < esi && int16(col3List.getCount()) > row3) {
             esi = (row3 + -0xc) | 0;
             let edi = 0;
             const col3Scan = this.recipientItems;
@@ -413,7 +413,7 @@ export class C4629a6 {
     // ret 8 @0x463447). Forwards to the slider (sub_406c00 with flag 1); returns its eax.
     /** Forwards the release to the amount slider (drag with release flag); returns its result. */
     handleMouseUp(x: any, y: any) {
-      return this.amountSlider.dragThumb(lo16u(x), lo16u(y), 1);
+      return this.amountSlider.dragThumb(uint16(x), uint16(y), 1);
     }
 
     // Original: sub_463450 at 0x463450
@@ -422,8 +422,8 @@ export class C4629a6 {
     // a button becomes hovered. Returns eax: the new +0x4 value, or sub_41d670's eax when it was called.
     /** Drags the slider and updates the hovered button, playing a sound on a new hover. */
     handleMouseMove(x: any, y: any) {
-      const mx = lo16u(x);
-      const my = lo16u(y);
+      const mx = uint16(x);
+      const my = uint16(y);
       const prevHovered = this.hoveredButton;
       this.amountSlider.dragThumb(mx, my, 0);
       this.hoveredButton = 0;

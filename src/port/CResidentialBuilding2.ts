@@ -5,7 +5,7 @@
 // (docs/disasm/capone_text.dis) is the only evidence.
 // <imports>
 import { ro_i32 } from "../runtime/image.js";
-import { i16, ult } from "../runtime/mem.js";
+import { int16, ult } from "../runtime/mem.js";
 import { CMapObject, CResidentialBuilding, setClass } from "./classes.ts";
 import { clearGameHudButton } from "./free_433b20.js";
 // </imports>
@@ -41,7 +41,7 @@ export class CResidentialBuilding2 extends CResidentialBuilding {
       // sub_4025f0's own ABI is (ecx) only, so it is called with arg1 alone (the pushes are not its params).
       const spriteId = this.getSpriteId();
       // its eax is returned
-      return surface.drawSprite(i16(spriteId), 0x113, 0x1e8, -1);
+      return surface.drawSprite(int16(spriteId), 0x113, 0x1e8, -1);
     }
 
     // Original: sub_4027d6 at 0x4027d6

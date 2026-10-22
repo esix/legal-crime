@@ -6,7 +6,7 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
-import { hi16s, i16, lo16s, pack16, ugt, ult } from "../runtime/mem.js";
+import { highInt16, int16, pack16, ugt, ult } from "../runtime/mem.js";
 import { CCommandEx_480b1c, CCop, CPtr, CStaticObject, randomBelow, setClass } from "./classes.ts";
 import { clearGameHudButton } from "./free_433b20.js";
 // </imports>
@@ -48,7 +48,7 @@ export class CPoliceStation extends CStaticObject {
     // Original: sub_429c60 at 0x429c60
     // vtable slot +0x2c; thiscall (this, int16 code), ret 4.
     onTimerEvent(eventCode: any) {
-      if (i16(eventCode) !== 0x3ea) {
+      if (int16(eventCode) !== 0x3ea) {
         // PseudoC drops this call
         return super.onTimerEvent(eventCode);
       }
@@ -98,7 +98,7 @@ export class CPoliceStation extends CStaticObject {
       // vt+0x68 for CPoliceStation is sub_429d30, which pops nothing (plain ret), so these three
       // pushed dwords stay on the stack and become sub_437780's stack args 2..4 (sub_437780 ret 0x10).
       const spriteId = this.getSpriteId();
-      return surface.drawSprite(i16(spriteId), 0x113, 0x1e8, -1);
+      return surface.drawSprite(int16(spriteId), 0x113, 0x1e8, -1);
     }
 
     // Original: sub_429d94 at 0x429d94
@@ -118,7 +118,7 @@ export class CPoliceStation extends CStaticObject {
       // vt+0x68 = sub_429d30 pops nothing; the three dwords become sub_437780's stack args 2..4
       // (this function has no `mov esp, ebp`: 3 + 1 pushes are balanced by sub_437780's ret 0x10).
       const spriteId = this.getSpriteId();
-      return tileDrawer.drawSprite(i16(spriteId), x, y, -1);
+      return tileDrawer.drawSprite(int16(spriteId), x, y, -1);
     }
 
     // Original: sub_429dd2 at 0x429dd2
@@ -136,7 +136,7 @@ export class CPoliceStation extends CStaticObject {
       // 0x4204ae then stores that CCityBlock (the other, 0x41fb23, is in dead sub_41f952, X6).
       // 0x47cf28+0x174 = sub_420790, `ret 4` at 0x4207c7 (pops arg5 only), so the
       // leftover dwords are (arg3, arg4, -1) as pushed at 0x429dde / 0x429ddb / 0x429dd9.
-      return tileDrawer.drawSprite(i16(spriteId), x, y, -1);
+      return tileDrawer.drawSprite(int16(spriteId), x, y, -1);
     }
 
     // Original: sub_429e02 at 0x429e02
@@ -145,9 +145,9 @@ export class CPoliceStation extends CStaticObject {
     // so it is dropped; the parameters keep PseudoC's names arg3/arg4/arg5.
     /** Handles a cop's report event and schedules a new patrol/pursuit order for it. */
     issueCopOrders(cop: any, eventCode: any, target_: any) {
-      const code = i16(eventCode);
+      const code = int16(eventCode);
       // je / cmp dx,6
-      if ((code === 4 || code === 6) && i16(this.isCancellingOrder) === 0) {
+      if ((code === 4 || code === 6) && int16(this.isCancellingOrder) === 0) {
         // pointers dereferenced locally
         // var_2c = [ebp-0x2c] (word, x) and var_2a = [ebp-0x2a] (word, y); pushed together as one
         // dword at 0x429f16 / 0x429f28. Every jump-table case writes both before the push, and the `ja 0x429f16` skip
@@ -158,43 +158,43 @@ export class CPoliceStation extends CStaticObject {
         let i;
         do {
           // sub_43b187 does not read ecx
-          const ebx = i16(randomBelow(4));
+          const ebx = int16(randomBelow(4));
           if (!ugt(ebx, 3)) {
             // table: 0x429e63, 0x429e7e, 0x429ebf, 0x429ed7
             const target = ro_u32(0x484010 + (ebx * 4));
             switch (target) {
               case 0x429e63:
-                destX = i16(lo16s(this.cellPos) + -0x19);
+                destX = int16(int16(this.cellPos) + -0x19);
                 if (destX < 0) {
                   destX = 0;
                 }
                 // add eax, 0xffe7; mov [ebp-0x2a], ax. The dword at +0x2a straddles into +0x2c; only ax
                 // is kept, so this equals hi16 arithmetic truncated to 16 bits (GameObjectBase.md G3).
-                destY = i16(randomBelow(0x32) + hi16s(this.cellPos) + 0xffe7);
+                destY = int16(randomBelow(0x32) + highInt16(this.cellPos) + 0xffe7);
                 break;
               case 0x429e7e:
-                destX = i16(lo16s(this.cellPos) + 0x19);
-                if (!(i16(this.world.getMapWidth()) > destX)) {
-                  destX = i16(this.world.getMapWidth() + 0xffff);
+                destX = int16(int16(this.cellPos) + 0x19);
+                if (!(int16(this.world.getMapWidth()) > destX)) {
+                  destX = int16(this.world.getMapWidth() + 0xffff);
                 }
                 // 0x429ea9..0x429eb9 (fallthrough), as in case 0x429e63 (GameObjectBase.md G3)
-                destY = i16(randomBelow(0x32) + hi16s(this.cellPos) + 0xffe7);
+                destY = int16(randomBelow(0x32) + highInt16(this.cellPos) + 0xffe7);
                 break;
               case 0x429ebf:
-                destY = i16(hi16s(this.cellPos) + -0x19);
+                destY = int16(highInt16(this.cellPos) + -0x19);
                 if (destY < 0) {
                   destY = 0;
                 }
                 // dword read truncated to 16 bits, G2
-                destX = i16(randomBelow(0x32) + this.cellPos + 0xffe7);
+                destX = int16(randomBelow(0x32) + this.cellPos + 0xffe7);
                 break;
               case 0x429ed7:
-                destY = i16(hi16s(this.cellPos) + 0x19);
-                if (!(i16(this.world.getMapWidth()) > destY)) {
-                  destY = i16(this.world.getMapWidth() + 0xffff);
+                destY = int16(highInt16(this.cellPos) + 0x19);
+                if (!(int16(this.world.getMapWidth()) > destY)) {
+                  destY = int16(this.world.getMapWidth() + 0xffff);
                 }
                 // 0x429eff..0x429f12 (fallthrough), as in case 0x429ebf
-                destX = i16(randomBelow(0x32) + this.cellPos + 0xffe7);
+                destX = int16(randomBelow(0x32) + this.cellPos + 0xffe7);
                 break;
             }
           }
@@ -229,7 +229,7 @@ export class CPoliceStation extends CStaticObject {
         return;
       }
       // je / cmp dx,1
-      if ((code === 3 || code === 1) && i16(this.isCancellingOrder) === 0) {
+      if ((code === 3 || code === 1) && int16(this.isCancellingOrder) === 0) {
         let cmd3 = new CCommandEx_480b1c().initCommandEx480b1c(this.world, this, cop);             // operator new(0x5c)
         const nowPtr3 = new CPtr();      // [ebp-0x18] stack CPtr
         const timePtr3 = new CPtr();      // [ebp-0x14] stack CPtr

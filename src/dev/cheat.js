@@ -28,7 +28,7 @@ import { playGameSound, postGameMessage } from '../port/free_407e51.js';
 import { readEpisodeSection } from '../port/free_4670a5.js';
 import { G } from '../runtime/globals.js';
 import { ro_cstr, ro_f32, ro_i32, ro_u32 } from '../runtime/image.js';
-import { i16, pack16 } from '../runtime/mem.js';
+import { int16, pack16 } from '../runtime/mem.js';
 // </imports>
 
 const TAG = '[cheat]';
@@ -204,7 +204,7 @@ function win() {
         // Fallback (no rivals in this episode, or that path printed nothing): the SUCCESS branch of the episode
         // result check sub_43c1b2 (0x43c201..0x43c2a0).
         const buf = new Uint8Array(0x1000);                                  // [ebp-0x2008] char[0x1000]
-        const fileName = ro_u32(0x48d1f4 + i16(world.field_0x50a) * 4);
+        const fileName = ro_u32(0x48d1f4 + int16(world.field_0x50a) * 4);
         readEpisodeSection(0x48d2d8, fileName, buf, 0x1000);                        // "SUCCESSTEXT" from the .epi file
         postGameMessage(3, ro_i32(0x48d2d4), buf, 0x48d2d8, fileName, buf, 0x1000);
         world.field_0x16e = 0;
@@ -264,7 +264,7 @@ function revealPass(quiet) {
     if (!world || !world.getLocalPlayer()) { if (!quiet) err('revealMap: no mission is running'); return false; }
     const seen = new Set();   // multi-cell buildings: the vision loop would call them once per cell; once is enough
     const touch = (o) => { if (!o || seen.has(o)) return; seen.add(o); o.markSeen(); o.updateRelation(); };
-    const W = i16(world.field_0x6), H = i16(world.field_0x8);   // map bounds used by sub_43bfb0
+    const W = int16(world.field_0x6), H = int16(world.field_0x8);   // map bounds used by sub_43bfb0
     for (let y = 0; y < H; y++) {
         for (let x = 0; x < W; x++) {
             const pos = pack16(x, y);

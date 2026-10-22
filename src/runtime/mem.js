@@ -9,17 +9,17 @@ import { ro_u8, ro_i8 } from './image.js';
 // ---- truncation to C types ----
 export const i32 = (v) => v | 0;
 export const u32 = (v) => v >>> 0;
-export const i16 = (v) => (v << 16) >> 16;
-export const u16 = (v) => v & 0xffff;
-export const i8  = (v) => (v << 24) >> 24;
-export const u8  = (v) => v & 0xff;
+// Truncate to a signed/unsigned 8- or 16-bit value (what a byte/word store and reload does).
+export const int16 = (v) => (v << 16) >> 16;
+export const uint16 = (v) => v & 0xffff;
+export const int8  = (v) => (v << 24) >> 24;
+export const uint8  = (v) => v & 0xff;
 export const f32 = (v) => Math.fround(v);
 
 // ---- sub-word reads of a 32-bit field value ----
-export const lo16s = (v) => (v << 16) >> 16;
-export const lo16u = (v) => v & 0xffff;
-export const hi16s = (v) => v >> 16;
-export const hi16u = (v) => (v >>> 16) & 0xffff;
+// High half of a 32-bit value (e.g. y of a packed x | y << 16 position).
+export const highInt16 = (v) => v >> 16;
+export const highUint16 = (v) => (v >>> 16) & 0xffff;
 // n = byte index 0..3 (little-endian, byte 0 = lowest address)
 export const byteN  = (v, n) => (v >>> (n * 8)) & 0xff;
 export const sbyteN = (v, n) => ((v >>> (n * 8)) << 24) >> 24;

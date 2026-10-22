@@ -2,7 +2,7 @@
 // Base CRefItem (0x477800, WorldScheduler.md §K), tag 0. +0x8 = error code, +0xc = socket, +0x10 = Pool80 element
 // (pointer), +0x14 = owning TCP server object (pointer), +0x18 = state (0/1/2).
 // <imports>
-import { lo16s, localRef, pack16 } from "../runtime/mem.js";
+import { int16, localRef, pack16 } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_3 } from "../runtime/win32.js";
 import { CPacket, CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
@@ -69,7 +69,7 @@ export class CRefItem_48d8d0 extends CRefItem {
       const startOffsetRef = localRef(0);
       let playerId = 0;                                     // [ebp-0x18] word
       let rc: any = recvWholeMessage(this.socket, msgBuf, 0x100);
-      let esi: any = lo16s(rc);
+      let esi: any = int16(rc);
       if (esi === -1) {
         this.errorCode = 2;
         return rc;
@@ -101,7 +101,7 @@ export class CRefItem_48d8d0 extends CRefItem {
       }
       if ((esi & 0xffff) === 6) {
         rc = parseJoinRequest(msgBuf, sessionIdRef, startOffsetRef);
-        if (lo16s(rc) < 0) {
+        if (int16(rc) < 0) {
           this.errorCode = 7;
           return rc;
         }
@@ -135,7 +135,7 @@ export class CRefItem_48d8d0 extends CRefItem {
         return rc;
       }
       rc = parseJoinRequest(msgBuf, sessionIdRef, startOffsetRef);
-      if (lo16s(rc) < 0) {
+      if (int16(rc) < 0) {
         this.errorCode = 9;
         return rc;
       }
@@ -178,7 +178,7 @@ export class CRefItem_48d8d0 extends CRefItem {
       if (curState === 0) {
         const broadcastList = getServerBroadcastList(this.server);
         const rc = recvWholeMessage(this.socket, recvBuf, 0x100);
-        const recvLen = lo16s(rc);
+        const recvLen = int16(rc);
         if (recvLen === -1) {
           this.errorCode = 2;
           return rc;
@@ -238,20 +238,20 @@ export class CRefItem_48d8d0 extends CRefItem {
         return curState;
       }
       let rc = recvWholeMessage(this.socket, recvBuf, 0x100);
-      let recvLen = lo16s(rc);
+      let recvLen = int16(rc);
       if (recvLen !== -1) {
         for (;;) {
           if (recvLen <= 0) {
             return rc;
           }
           rc = handlePlayerNodeMessage(this.playerNode, recvBuf);
-          if (lo16s(rc) < -1) {
+          if (int16(rc) < -1) {
             const session = getPlayerNodeSession(this.playerNode);
             dropSessionPlayer(session, this.playerNode, 1);
             this.errorCode = 5;
           }
           rc = recvWholeMessage(this.socket, recvBuf, 0x100);
-          recvLen = lo16s(rc);
+          recvLen = int16(rc);
           if (recvLen === -1) {
             break;
           }

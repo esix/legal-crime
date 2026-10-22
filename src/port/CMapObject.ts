@@ -25,7 +25,7 @@
 // Neither method has a PseudoC sub_ file or a ghidra fcn file (_func_owner.json note); the disassembly
 // (docs/disasm/capone_text.dis) is the only evidence.
 // <imports>
-import { fieldPtr, hi16s, i16, lo16s, localRef, pack16, setHi16, setLo16, u16, ugt } from "../runtime/mem.js";
+import { fieldPtr, highInt16, int16, localRef, pack16, setHi16, setLo16, ugt, uint16 } from "../runtime/mem.js";
 import { add, sqrt, toFloat32 } from "../runtime/x87.js";
 import { CGameObject, CPtr, randomBelow, setClass } from "./classes.ts";
 import { pow } from "./crt.js";
@@ -275,7 +275,7 @@ export class CMapObject extends CGameObject {
     // ecx is not read (§7a Q1 param).
     /** Plays the selection/acknowledgement sound for an event. */
     playEventSound(eventId: any) {
-      const eventCode = lo16s(eventId);
+      const eventCode = int16(eventId);
       if (eventCode === 1) {
         playGameSound(9, 0);
         // _abi.json sub_408a92 returns "none": eax keeps this function's value (eax = movsx s0 = 1 @0x438608),
@@ -370,18 +370,18 @@ export class CMapObject extends CGameObject {
     // G1: this function reads +0x20 signed (movsx) and tests it with 16-bit cmp.
     /** Adds a signed HP delta clamped to [0, max]; calls onDestroyed at 0. */
     adjustHitPoints(delta: any, source: any) {
-      const delta16 = lo16s(delta);
+      const delta16 = int16(delta);
       // local pointer to +0x20
       if ((this.hitPoints & 0xffff) === 0) {
         return; // eax not set: original returns caller's stale eax   (0x438779..0x43877c: ret 8)
       }
-      const newHp = i16(this.hitPoints) + delta16;
+      const newHp = int16(this.hitPoints) + delta16;
       if (newHp < 0) {
         this.hitPoints = 0;
       } else {
         // push ecx (saved across the call; popped @0x43874c; not an argument)
-        const sumHp = i16(this.hitPoints) + delta16;
-        const maxHp = lo16s(this.getMaxHitPoints());
+        const sumHp = int16(this.hitPoints) + delta16;
+        const maxHp = int16(this.getMaxHitPoints());
         if (sumHp > maxHp) {
           this.hitPoints = this.getMaxHitPoints() & 0xffff;
         } else {
@@ -399,7 +399,7 @@ export class CMapObject extends CGameObject {
     /** Returns whether current HP is below maximum HP. */
     isDamaged() {
       const maxHp = this.getMaxHitPoints();
-      const hp = u16(this.hitPoints);
+      const hp = uint16(this.hitPoints);
       return ugt(maxHp, hp) ? 1 : 0;
     }
 
@@ -415,7 +415,7 @@ export class CMapObject extends CGameObject {
     // CMapObject slot +0xf4: returns (uint16)+0x20 (current HP). fastcall, plain ret.
     /** Returns current hit points (+0x20). */
     getHitPoints() {
-      return u16(this.hitPoints);
+      return uint16(this.hitPoints);
     }
 
     // Original: sub_4387d2 at 0x4387d2
@@ -443,11 +443,11 @@ export class CMapObject extends CGameObject {
       const otherPos = other.getPosition();
       const ownPos = this.getPosition();
       // push 0 → y = 2.0 (double)
-      const deltaX = lo16s(otherPos) - lo16s(ownPos);
+      const deltaX = int16(otherPos) - int16(ownPos);
       // int32 -> double, exact
       const st0_1 = pow(deltaX, 2.0);
       // push 0 → y = 2.0
-      const dy = hi16s(otherPos) - hi16s(ownPos);
+      const dy = highInt16(otherPos) - highInt16(ownPos);
       // fstp tbyte [ebp-0xc] (first pow result kept as the X87 value)
       const st0_2 = pow(dy, 2.0);
       // fld tbyte [ebp-0xc] → st0 = st0_1, st1 = st0_2
@@ -473,16 +473,16 @@ export class CMapObject extends CGameObject {
     // (sub_402ae0/sub_402af0/sub_402b00, sub_4238b0/sub_4238d8/sub_423900, sub_423e90).
     /** Performs an attack volley against the target and its area. */
     attack(target: any) {
-      let shotsLeft = lo16s(this.getShotsPerAttack());
+      let shotsLeft = int16(this.getShotsPerAttack());
       if (shotsLeft < 1) {
         shotsLeft = 1;
       }
       let shotCounter = shotsLeft;
-      shotsLeft = i16(shotsLeft - 1);
+      shotsLeft = int16(shotsLeft - 1);
       while (shotCounter !== 0) {
-        const radiusMin = i16(-((this.getAttackRadius() + 0xffff) | 0));
+        const radiusMin = int16(-((this.getAttackRadius() + 0xffff) | 0));
         let offsetX = radiusMin;
-        const radiusMax = i16(this.getAttackRadius() + 0xffff);
+        const radiusMax = int16(this.getAttackRadius() + 0xffff);
         if (radiusMax >= radiusMin) {
           for (;;) {
             let offsetY = radiusMin;
@@ -491,9 +491,9 @@ export class CMapObject extends CGameObject {
               do {
                 let cellPos = target.getPosition();
                 // x += outer offset
-                cellPos = setLo16(cellPos, lo16s(cellPos) + offsetX);
+                cellPos = setLo16(cellPos, int16(cellPos) + offsetX);
                 // y += inner offset
-                cellPos = setHi16(cellPos, hi16s(cellPos) + offsetY);
+                cellPos = setHi16(cellPos, highInt16(cellPos) + offsetY);
                 if (this.world.isCellInMapBounds(cellPos)) {
                   const cellObjectId = this.world.getCellObjectId(cellPos);
                   // CWorld object lookup
@@ -510,22 +510,22 @@ export class CMapObject extends CGameObject {
                   const t_1 = randomBelow(0x64);
                   // push eax (saved; popped @0x438a97; vt[+0x124] takes no stack slot)
                   const r_1 = this.getScatterChance();
-                  if (lo16s(t_1) < lo16s(r_1)) {
+                  if (int16(t_1) < int16(r_1)) {
                     const aimPos = cellPos;
                     let found = 0;
                     let scatterX = 0;                   // [ebp-0x18] (word x of the candidate cell)
                     let scatterY = 0;                   // [ebp-0x16] (word y of the candidate cell)
                     do {
-                      scatterX = i16(randomBelow(3) + aimPos + 0xffff);
+                      scatterX = int16(randomBelow(3) + aimPos + 0xffff);
                       // low 16 bits = hi16 of [ebp-0x1c]
-                      scatterY = i16(randomBelow(3) + hi16s(aimPos) + 0xffff);
+                      scatterY = int16(randomBelow(3) + highInt16(aimPos) + 0xffff);
                       if (this.world.isCellInMapBounds(pack16(scatterX, scatterY))) {
                         const ownPos = this.getPosition();
-                        if (lo16s(ownPos) !== scatterX) {
+                        if (int16(ownPos) !== scatterX) {
                           found = 1;
                         } else {
                           const ownPos2 = this.getPosition();
-                          if (hi16s(ownPos2) !== scatterY) {
+                          if (highInt16(ownPos2) !== scatterY) {
                             found = 1;
                           }
                         }
@@ -549,7 +549,7 @@ export class CMapObject extends CGameObject {
                     const t_2 = randomBelow(0x64);
                     // saved; popped @0x438992
                     const r_2 = this.getHitChance(dist);
-                    if (!(lo16s(t_2) > lo16s(r_2))) {
+                    if (!(int16(t_2) > int16(r_2))) {
                       // left on the stack; consumed as s1 by the vt[+0xec] call @0x4389df
                       const a = this.getMinDamage(victim);
                       const negA = (-a) | 0;
@@ -563,10 +563,10 @@ export class CMapObject extends CGameObject {
                     }
                   }
                 }
-                offsetY = i16(offsetY + 1);
+                offsetY = int16(offsetY + 1);
               } while (offsetY <= radiusMax);
             }
-            offsetX = i16(offsetX + 1);
+            offsetX = int16(offsetX + 1);
             if (offsetX > radiusMax) {
               break;
             }
@@ -574,7 +574,7 @@ export class CMapObject extends CGameObject {
           }
         }
         shotCounter = shotsLeft;
-        shotsLeft = i16(shotsLeft - 1);
+        shotsLeft = int16(shotsLeft - 1);
       }
       // UNVERIFIED: eax at return = (stale upper 16 bits) | ax, with ax = 0 (the exhausted counter loaded
       // @0x438ae4). The upper 16 bits come from an earlier call result (possibly a pointer) and cannot be
@@ -599,12 +599,12 @@ export class CMapObject extends CGameObject {
       // loop body first: do-while
       do {
         // unread by callee
-        clearGameHudButton(i16(buttonIndex));
+        clearGameHudButton(int16(buttonIndex));
         buttonIndex = (buttonIndex + 1) & 0xffff;
       } while (buttonIndex < 6);
       // left on the stack for sub_437780
       const spriteId = this.getSpriteId();
-      return surface.drawSprite(lo16s(spriteId), 0x113, 0x1e8, -1);
+      return surface.drawSprite(int16(spriteId), 0x113, 0x1e8, -1);
     }
 
     // Original: sub_438b50 at 0x438b50

@@ -63,7 +63,7 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
-import { hi16u, i16, lo16s, rd16u, rd32, ult, wr16, wr32 } from "../runtime/mem.js";
+import { highUint16, int16, rd16u, rd32, ult, wr16, wr32 } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_14, Ordinal_WSOCK32_15, Ordinal_WSOCK32_8, Ordinal_WSOCK32_9 } from "../runtime/win32.js";
 import { sub_472c26, sub_472c2c, sub_472c6e, sub_472c98 } from "./_stubs.js";
 import { CRefItem, setClass } from "./classes.ts";
@@ -155,7 +155,7 @@ export class CBuffer256 extends CRefItem {
         if (value !== 0) {
           return 0;
         }
-        const t = lo16s(port);
+        const t = int16(port);
         // ntohs; low 16 bits = payload word +0x26, X1
         const msgPort = Ordinal_WSOCK32_15(rd16u(this.payload, 0x1e)) & 0xffff;
         if (t !== msgPort) {
@@ -173,7 +173,7 @@ export class CBuffer256 extends CRefItem {
       if (value !== 0) {
         return 0;
       }
-      const t2 = lo16s(port);
+      const t2 = int16(port);
       // ntohs; low 16 bits = payload word +0x28, X1
       const msgPort2 = Ordinal_WSOCK32_15(rd16u(this.payload, 0x20)) & 0xffff;
       if (t2 === msgPort2) {
@@ -221,7 +221,7 @@ export class CBuffer256 extends CRefItem {
       wr16(this.payload, 0, Ordinal_WSOCK32_9(0x80));
       wr16(this.payload, 2, Ordinal_WSOCK32_9(0));
       // htons; low 16 bits = word 0x476972, X1
-      wr16(this.payload, 4, Ordinal_WSOCK32_9(hi16u(G.data_476970)));
+      wr16(this.payload, 4, Ordinal_WSOCK32_9(highUint16(G.data_476970)));
       wr32(this.payload, 6, Ordinal_WSOCK32_8(value0));
       wr32(this.payload, 0xa, Ordinal_WSOCK32_8(value1));
       wr32(this.payload, 0xe, Ordinal_WSOCK32_8(value2));
@@ -334,7 +334,7 @@ export class CBuffer256 extends CRefItem {
       wr16(this.payload, 0, Ordinal_WSOCK32_9(0x85));
       wr16(this.payload, 2, Ordinal_WSOCK32_9(0));
       // htons; low 16 bits = word 0x476972, X1
-      wr16(this.payload, 4, Ordinal_WSOCK32_9(hi16u(G.data_476970)));
+      wr16(this.payload, 4, Ordinal_WSOCK32_9(highUint16(G.data_476970)));
       wr32(this.payload, 6, Ordinal_WSOCK32_8(value));
       this.payloadLength = 0xa;
       // eax not set: original returns caller's stale eax (_abi.json returns "none"; eax actually holds the htonl result)
@@ -429,7 +429,7 @@ export class CBuffer256 extends CRefItem {
       wr32(this.payload, 0xc, sub_472c2c(value0));
       wr32(this.payload, 0x10, sub_472c2c(value1));
       // X1 narrow read, see header
-      wr16(this.payload, 0x14, sub_472c6e(hi16u(G.data_476970)));
+      wr16(this.payload, 0x14, sub_472c6e(highUint16(G.data_476970)));
       const title = G.data_4a0cc0.getString(0xb, 0);
       // UNVERIFIED: original can overflow payload (+0x8) here (unbounded strcpy, X8)
       strcpy(this.payload.subarray(0x16), title);
@@ -495,7 +495,7 @@ export class CBuffer256 extends CRefItem {
       // setting it: sub_43f020@0x43f077"). htons reads only the low 16 bits of its slot (X1), so the slot is passed as
       // the 16-bit cx value.
       // UNVERIFIED: upper 16 bits of the pushed slot are stale ecx (WSOCK32 htonl clobber); not reproduced.
-      const cx = (hi16u(G.data_476970) + 1) & 0xffff;
+      const cx = (highUint16(G.data_476970) + 1) & 0xffff;
       wr16(this.payload, 0x14, sub_472c6e(cx));
       // UNVERIFIED: original can overflow payload (+0x8) here (unbounded strcpy, X8)
       strcpy(this.payload.subarray(0x16), extraText);
@@ -568,7 +568,7 @@ export class CBuffer256 extends CRefItem {
       wr16(this.payload, 0, sub_472c6e(0x78));
       wr32(this.payload, 2, sub_472c2c(0));
       // X1 narrow read, see header
-      wr16(this.payload, 6, sub_472c6e(hi16u(G.data_476970)));
+      wr16(this.payload, 6, sub_472c6e(highUint16(G.data_476970)));
       wr32(this.payload, 8, sub_472c2c(value0));
       wr32(this.payload, 0xc, sub_472c2c(value1));
       wr16(this.payload, 0x10, sub_472c6e(0));
@@ -614,7 +614,7 @@ export class CBuffer256 extends CRefItem {
       wr16(this.payload, 0, sub_472c6e(0x28));
       wr16(this.payload, 2, sub_472c6e(0));
       // X1 narrow read, see header
-      wr16(this.payload, 4, sub_472c6e(hi16u(G.data_476970)));
+      wr16(this.payload, 4, sub_472c6e(highUint16(G.data_476970)));
       // Stack sharing: 0x43f52c `push 0` is not consumed by sub_414b40 (0 stack slots, _abi.json); it stays on
       // the stack and is popped by the first sub_442170 call (ret 4) as its s0.
       const config = G.data_477994.getConfig();
@@ -754,7 +754,7 @@ export class CBuffer256 extends CRefItem {
       if ((Ordinal_WSOCK32_15(rd16u(buf, 0xe - 8)) & 0xffff) !== 1) return 0;
       memmove(outText26, buf.subarray(0x28 - 8), 0x26);
       outText26[0x25] = 0;
-      outWord.set(i16(Ordinal_WSOCK32_15(rd16u(buf, 0x50 - 8))));
+      outWord.set(int16(Ordinal_WSOCK32_15(rd16u(buf, 0x50 - 8))));
       memmove(outText50, buf.subarray(0x52 - 8), 0x50);
       outText50[0x4f] = 0;
       return 1;
@@ -770,7 +770,7 @@ export class CBuffer256 extends CRefItem {
       if ((Ordinal_WSOCK32_15(rd16u(buf, 0xe - 8)) & 0xffff) !== 1) return 0;
       memmove(outHostName, buf.subarray(0x16 - 8), 0x10);
       outHostName[0xf] = 0;
-      outPort.set(i16(Ordinal_WSOCK32_15(rd16u(buf, 0x26 - 8))));
+      outPort.set(int16(Ordinal_WSOCK32_15(rd16u(buf, 0x26 - 8))));
       return 1;
     }
 
@@ -783,14 +783,14 @@ export class CBuffer256 extends CRefItem {
       if ((this.getMessageType() | 0) !== 8) return 0;
       if ((Ordinal_WSOCK32_15(rd16u(buf, 0x30 - 8)) & 0xffff) !== 0) return 0;
       outId.set(Ordinal_WSOCK32_14(rd32(buf, 0xa - 8)) | 0);
-      outWord0.set(i16(Ordinal_WSOCK32_15(rd16u(buf, 0xe - 8))));
+      outWord0.set(int16(Ordinal_WSOCK32_15(rd16u(buf, 0xe - 8))));
       // UNVERIFIED: original can overflow s2/s5/s6/s8/s9 here (unbounded strcpy from the payload, decision X8).
       strcpy(outText0, buf.subarray(0x10 - 8));
-      outWord1.set(i16(Ordinal_WSOCK32_15(rd16u(buf, 0x24 - 8))));
-      outWord2.set(i16(Ordinal_WSOCK32_15(rd16u(buf, 0x26 - 8))));
+      outWord1.set(int16(Ordinal_WSOCK32_15(rd16u(buf, 0x24 - 8))));
+      outWord2.set(int16(Ordinal_WSOCK32_15(rd16u(buf, 0x26 - 8))));
       strcpy(outText1, buf.subarray(0x28 - 8));
       strcpy(outText2, buf.subarray(0x34 - 8));
-      outWord3.set(i16(Ordinal_WSOCK32_15(rd16u(buf, 0x3e - 8))));
+      outWord3.set(int16(Ordinal_WSOCK32_15(rd16u(buf, 0x3e - 8))));
       strcpy(outText3, buf.subarray(0x40 - 8));
       strcpy(outText4, buf.subarray(0x68 - 8));
       return 1;
@@ -804,9 +804,9 @@ export class CBuffer256 extends CRefItem {
       outOptionalWord.set(0);
       if (this.payloadLength < 8) return 0;
       if ((this.getMessageType() | 0) !== 7) return 0;                // else xor eax,eax; ret 0x8
-      outWord.set(i16(Ordinal_WSOCK32_15(rd16u(buf, 0xa - 8))));
+      outWord.set(int16(Ordinal_WSOCK32_15(rd16u(buf, 0xa - 8))));
       if ((Ordinal_WSOCK32_14(rd32(buf, 0xc - 8)) | 0) === 1) {
-        outOptionalWord.set(i16(Ordinal_WSOCK32_15(rd16u(buf, 0x10 - 8))));
+        outOptionalWord.set(int16(Ordinal_WSOCK32_15(rd16u(buf, 0x10 - 8))));
       }
       return 1;
     }
@@ -818,7 +818,7 @@ export class CBuffer256 extends CRefItem {
       const buf = this.payload;
       if (this.payloadLength < 0x2a) return 0;
       if ((this.getMessageType() | 0) !== 8) return 0;
-      outWord.set(i16(Ordinal_WSOCK32_15(rd16u(buf, 0x30 - 8))));
+      outWord.set(int16(Ordinal_WSOCK32_15(rd16u(buf, 0x30 - 8))));
       return 1;
     }
 
@@ -829,7 +829,7 @@ export class CBuffer256 extends CRefItem {
       const buf = this.payload;
       if (this.payloadLength < 4) return 0;
       if ((this.getMessageType() | 0) !== 0x16) return 0;
-      outWord.set(i16(Ordinal_WSOCK32_15(rd16u(buf, 0xa - 8))));
+      outWord.set(int16(Ordinal_WSOCK32_15(rd16u(buf, 0xa - 8))));
       return 1;
     }
 
@@ -844,7 +844,7 @@ export class CBuffer256 extends CRefItem {
       strcpy(outText, buf.subarray(0xa - 8));
       outPort.set(0x2a08);
       if (this.payloadLength > 0x14) {
-        outPort.set(i16(Ordinal_WSOCK32_15(rd16u(buf, 0x1b - 8))));
+        outPort.set(int16(Ordinal_WSOCK32_15(rd16u(buf, 0x1b - 8))));
       }
       return 1;
     }
@@ -884,7 +884,7 @@ export class CBuffer256 extends CRefItem {
       const buf = this.payload;
       if (this.payloadLength < 0xc) return 0;
       if ((this.getMessageType() | 0) !== 0x79) return 0;
-      outWord.set(i16(Ordinal_WSOCK32_15(rd16u(buf, 0xe - 8))));
+      outWord.set(int16(Ordinal_WSOCK32_15(rd16u(buf, 0xe - 8))));
       outValue.set(Ordinal_WSOCK32_14(rd32(buf, 0x10 - 8)) | 0);
       return 1;
     }
@@ -909,19 +909,19 @@ export class CBuffer256 extends CRefItem {
       if (this.payloadLength < 0x79) return 0;
       if ((this.getMessageType() | 0) !== 0x7a) return 0;               // else xor eax,eax; ret 0x34
       outGameId.set(Ordinal_WSOCK32_14(rd32(buf, 0x10 - 8)) | 0);
-      outWord0.set(i16(Ordinal_WSOCK32_15(rd16u(buf, 0x14 - 8))));
+      outWord0.set(int16(Ordinal_WSOCK32_15(rd16u(buf, 0x14 - 8))));
       memmove(outHostName, buf.subarray(0x16 - 8), 0x10);
       outHostName[0xf] = 0;
-      outPort.set(i16(Ordinal_WSOCK32_15(rd16u(buf, 0x26 - 8))));
+      outPort.set(int16(Ordinal_WSOCK32_15(rd16u(buf, 0x26 - 8))));
       memmove(outText40, buf.subarray(0x28 - 8), 0x28);
       outText40[0x27] = 0;
       memmove(outPlayerName, buf.subarray(0x50 - 8), 0x14);
       outPlayerName[0x13] = 0;
-      outWord1.set(i16(Ordinal_WSOCK32_15(rd16u(buf, 0x64 - 8))));
-      outWord2.set(i16(Ordinal_WSOCK32_15(rd16u(buf, 0x66 - 8))));
+      outWord1.set(int16(Ordinal_WSOCK32_15(rd16u(buf, 0x64 - 8))));
+      outWord2.set(int16(Ordinal_WSOCK32_15(rd16u(buf, 0x66 - 8))));
       memmove(outLocation, buf.subarray(0x68 - 8), 0xa);
       outLocation[9] = 0;
-      outWord3.set(i16(Ordinal_WSOCK32_15(rd16u(buf, 0x72 - 8))));
+      outWord3.set(int16(Ordinal_WSOCK32_15(rd16u(buf, 0x72 - 8))));
       // UNVERIFIED: original can overflow s10 here (unbounded strcpy from the payload, decision X8).
       strcpy(outText10, buf.subarray(0x74 - 8));
       outText10[9] = 0;
@@ -943,7 +943,7 @@ export class CBuffer256 extends CRefItem {
       const buf = this.payload;
       if (this.payloadLength < 8) return 0;
       if ((this.getMessageType() | 0) !== 0x7a && (this.getMessageType() | 0) !== 0x7b) return 0;
-      outWord.set(i16(Ordinal_WSOCK32_15(rd16u(buf, 0xe - 8))));
+      outWord.set(int16(Ordinal_WSOCK32_15(rd16u(buf, 0xe - 8))));
       return 1;
     }
 
@@ -957,7 +957,7 @@ export class CBuffer256 extends CRefItem {
       outGameId.set(Ordinal_WSOCK32_14(rd32(buf, 0x10 - 8)) | 0);
       memmove(outHostName, buf.subarray(0x18 - 8), 0x10);
       outHostName[0xf] = 0;
-      outPort.set(i16(Ordinal_WSOCK32_15(rd16u(buf, 0x28 - 8))));
+      outPort.set(int16(Ordinal_WSOCK32_15(rd16u(buf, 0x28 - 8))));
       return 1;
     }
 
@@ -992,8 +992,8 @@ export class CBuffer256 extends CRefItem {
       const buf = this.payload;
       if (this.payloadLength < 6) return 0;
       if ((this.getMessageType() | 0) !== 0x65) return 0;
-      outWord0.set(i16(Ordinal_WSOCK32_15(rd16u(buf, 0xa - 8))));
-      outWord1.set(i16(Ordinal_WSOCK32_15(rd16u(buf, 0xc - 8))));
+      outWord0.set(int16(Ordinal_WSOCK32_15(rd16u(buf, 0xa - 8))));
+      outWord1.set(int16(Ordinal_WSOCK32_15(rd16u(buf, 0xc - 8))));
       return 1;
     }
 
@@ -1004,7 +1004,7 @@ export class CBuffer256 extends CRefItem {
       const buf = this.payload;
       if (this.payloadLength < 4) return 0;
       if ((this.getMessageType() | 0) !== 0x100) return 0;
-      outWord.set(i16(Ordinal_WSOCK32_15(rd16u(buf, 0xa - 8))));
+      outWord.set(int16(Ordinal_WSOCK32_15(rd16u(buf, 0xa - 8))));
       return 1;
     }
 

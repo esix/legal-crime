@@ -2,7 +2,7 @@
 // (ControlsCommands.md §0 row 27 / §3.1.1). No own fields; parameters live in the CCommand heap buffers:
 // +0x18 int16[1] = target object id, +0x1c int32[1] = (int16)s3 (mode; Execute acts when it is 1).
 // <imports>
-import { lo16s } from "../runtime/mem.js";
+import { int16 } from "../runtime/mem.js";
 import { CCommand, CHotelHQ, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
 // </imports>
@@ -62,7 +62,7 @@ export class CCommand_Id27 extends CCommand {
       CCommand.prototype.allocArgLists.call(this, 0, 1, 1);               // n14=0, n18=1, n1c=1
       const id = target.getObjectId();
       this.targetIds[0] = (id << 16) >> 16;
-      this.params[0] = lo16s(mode);
+      this.params[0] = int16(mode);
       return this;
     }
 

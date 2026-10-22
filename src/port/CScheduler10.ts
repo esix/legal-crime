@@ -11,7 +11,7 @@
 //                           `idx*0x14 + day + 4` is `day[idx].pages (+0x4)`.
 // The host shims sub_46b8e8 / sub_46b7c4 (vector ctor/dtor iterators, crt.js) address element i as `p[i]`.
 // <imports>
-import { i16, lo16s, localRef, u16, ugt } from "../runtime/mem.js";
+import { int16, localRef, ugt, uint16 } from "../runtime/mem.js";
 import { CObList_Sched10, CPtr, CScheduler, setClass } from "./classes.ts";
 import { crtOperatorDelete, crtVecCtor, crtVecDtor, gmtime } from "./crt.js";
 import { appendErrorLog } from "./free_433b20.js";
@@ -36,7 +36,7 @@ export class CScheduler10 extends CScheduler {
         if (ugt(slot, this.cursorMinute)) {
             this.cursorMinute = slot >>> 0;
         }
-        let slotIdx = lo16s(this.cursorMinute);                // WorldScheduler.md overlap +0x24
+        let slotIdx = int16(this.cursorMinute);                // WorldScheduler.md overlap +0x24
         if (slotIdx < 6) {
             do {
                 // UNVERIFIED: WorldScheduler.md Open question #2 — this reads the BASE page array pages (+0x4),
@@ -48,9 +48,9 @@ export class CScheduler10 extends CScheduler {
                 const dayLists = this.pages[this.cursorPage][this.cursorDay];
                 if (dayLists) {
                     const idx = (Math.imul(this.cursorHour, 6) + slotIdx) | 0;
-                    result = (result + i16(dayLists[idx].field_0x4.getCount())) | 0;
+                    result = (result + int16(dayLists[idx].field_0x4.getCount())) | 0;
                 }
-                slotIdx = i16(slotIdx + 1);
+                slotIdx = int16(slotIdx + 1);
             } while (slotIdx < 6);
         }
         return result;
@@ -85,7 +85,7 @@ export class CScheduler10 extends CScheduler {
             result = dayLists[idx].field_0x4.getCount();
             // UNVERIFIED: sub_414d80 sets only ax; the upper 16 bits of the returned eax are the CList
             // pointer's high half in the original and are not modelled. No caller of slot +0 uses eax.
-            if (lo16s(result) !== 0) {
+            if (int16(result) !== 0) {
                 return result;
             }
         }
@@ -113,7 +113,7 @@ export class CScheduler10 extends CScheduler {
             if (this.slotPages[0][this.currentDay]) {
                 const idx = (Math.imul(this.currentHour, 6) + this.currentSlot) | 0;
                 result = this.slotPages[0][this.currentDay][idx].field_0x4.getCount();
-                if (lo16s(result) !== 0) {
+                if (int16(result) !== 0) {
                     break;
                 }
             }
@@ -145,13 +145,13 @@ export class CScheduler10 extends CScheduler {
                         // re-read every iteration
                         const list = this.slotPages[i][j][k];
                         list.removeAll(target);
-                        k = i16(k + 1);
-                    } while (u16(k) < 0x90);
+                        k = int16(k + 1);
+                    } while (uint16(k) < 0x90);
                 }
-                j = i16(j + 1);
-            } while (u16(j) < 0x174);
-            i = i16(i + 1);
-        } while (u16(i) < 5);
+                j = int16(j + 1);
+            } while (uint16(j) < 0x174);
+            i = int16(i + 1);
+        } while (uint16(i) < 5);
         return this.advanceToNextEvent();
     }
 
@@ -168,7 +168,7 @@ export class CScheduler10 extends CScheduler {
         // tm_yday read as word
         // struct tm = CRT_tm: +0x1c tm_yday, +0x8 tm_hour, as written by the sub_46bfbc shim
         // (crt.js; crt-library.md §3.6).
-        const dayOfYear = lo16s(tm.field_0x1c);
+        const dayOfYear = int16(tm.field_0x1c);
         if (!this.slotPages[0][dayOfYear]) {
             // operator new(0xb40) = 0x90 * 0x14 @0x417319, then built by the vector ctor
             // iterator sub_46b8e8: a JS Array of 0x90 CObList_Sched10 elements (§7b; WorldScheduler.md §E.3b).
@@ -211,8 +211,8 @@ export class CScheduler10 extends CScheduler {
             // UNVERIFIED: WorldScheduler.md Open question #2 — pages (+0x4) is left pointing at the freed pages
             // (the pointer stays as it is); sub_416ff3 still reads them.
             crtOperatorDelete(this.pages[i]);
-            i = i16(i + 1);
-        } while (u16(i) < 5);
+            i = int16(i + 1);
+        } while (uint16(i) < 5);
         this.currentSlot = 0;
         // operator new(0x14) @0x416f60: raw buffer of 5 page pointers, see the file header.
         // Its entries are all written by the loop below before any read.
@@ -225,10 +225,10 @@ export class CScheduler10 extends CScheduler {
             let j = 0;
             do {
                 this.slotPages[i][j] = 0;
-                j = i16(j + 1);
-            } while (u16(j) < 0x174);
-            i = i16(i + 1);
-        } while (u16(i) < 5);
+                j = int16(j + 1);
+            } while (uint16(j) < 0x174);
+            i = int16(i + 1);
+        } while (uint16(i) < 5);
         return this;
     }
 }

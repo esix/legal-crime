@@ -16,7 +16,7 @@
 //  - Image addresses (format string 0x476974 "%ld") are VAs as numbers.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { lo16s, rd16u, rd32, unported } from "../runtime/mem.js";
+import { int16, rd16u, rd32, unported } from "../runtime/mem.js";
 import { GetTickCount } from "../runtime/win32.js";
 import { sprintf, strcpy, strlen } from "./crt.js";
 // </imports>
@@ -85,7 +85,7 @@ export function postGameMessage(kind, position, text, unused1, unused2, unused3,
 /** Plays the app sound slot (loop read as int16), if the app exists. */
 export function playGameSound(slotIndex, loop) {
     if (G.data_477994 !== 0) {
-        const loopFlag = lo16s(loop);
+        const loopFlag = int16(loop);
         G.data_477994.playSound(slotIndex, loopFlag);
     }
     return; // eax not set: original returns caller's stale eax (0x408ab1; _abi.json returns "none")
@@ -174,7 +174,7 @@ export function tickRandomCountdown() {
 // cdecl; s1 is read as a signed word.
 /** Sets the CD audio music mode (restart read as int16). */
 export function setCdMusicMode(mode, restart) {
-    const restartFlag = lo16s(restart);
+    const restartFlag = int16(restart);
     return G.data_4a0e54.setMusicMode(mode, restartFlag); // eax passed through
 }
 

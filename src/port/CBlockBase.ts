@@ -8,7 +8,7 @@
 // and reloaded as `mov edx,[ebp-0x34]; mov eax,[ebp-0x38]` (returns [lo, hi]).
 // <imports>
 import { ro_f64 } from "../runtime/image.js";
-import { lo16s } from "../runtime/mem.js";
+import { int16 } from "../runtime/mem.js";
 import { fromDouble, mul, toDouble } from "../runtime/x87.js";
 import { CCharacter, CCommand_483dc0, CObList_Block, CPtr, CRefItem_47cf20, CStaticObject, randomBelow, setClass } from "./classes.ts";
 import { crtDoubleToUint32, crtLoadDouble, crtUint32ToDouble } from "./crt.js";
@@ -37,7 +37,7 @@ export class CBlockBase extends CStaticObject {
       // world, not read per _abi.json
       const delay = randomBelow(minutesPerWeek);
       // stays as sub_402d20's 2nd cdecl slot
-      const delayTime = delayBuf.setValue(lo16s(delay)).value;
+      const delayTime = delayBuf.setValue(int16(delay)).value;
       const now = this.world.copyGameTimeTo(nowBuf).value;
       const wakeTime = addGameTime(now, delayTime);
       const wakeValue = wakeBuf.setValue(wakeTime).value;
@@ -64,7 +64,7 @@ export class CBlockBase extends CStaticObject {
       }
       let edi = building.getOwner();
       rc = edi.getObjectId();
-      const ownerId = lo16s(rc);
+      const ownerId = int16(rc);
       const records = this.collectorRecords;
       // CObList_Block contains, ret 4
       rc = records.containsObjectId(rc);
@@ -86,7 +86,7 @@ export class CBlockBase extends CStaticObject {
       // (X9: if operator new(0x18) returned NULL the original writes through NULL here)
       edi.field_0x8 = ownerId;
       rc = collector.getObjectId();
-      edi.field_0xa = lo16s(rc);
+      edi.field_0xa = int16(rc);
       edi.field_0xc = 1;
       edi.field_0x14 = 0;
       const zeroTime = zeroBuf.setValue(0).value;
@@ -239,7 +239,7 @@ export class CBlockBase extends CStaticObject {
                 const now = this.world.copyGameTimeTo(schedNowBuf).field_0x0;
                 this.world.scheduleEvent(command, 1, now);
                 const collectorId = collector.getObjectId();
-                record.field_0xa = lo16s(collectorId);
+                record.field_0xa = int16(collectorId);
               }
             }
           }
@@ -275,7 +275,7 @@ export class CBlockBase extends CStaticObject {
     // vtable slot +0x98. __thiscall (ecx = this), 2 stack slots (ret 8 @0x420298): s0 = event code (read as int16),
     // s1 = object (esi). _abi.json returns: none (every path ends at 0x420293 without a final eax write of its own).
     handleNotification(eventCode: any, sender: any) {
-      if (lo16s(eventCode) !== 1) {
+      if (int16(eventCode) !== 1) {
         return;                               // eax not set: original returns caller's stale eax
       }
       if (sender === 0) {

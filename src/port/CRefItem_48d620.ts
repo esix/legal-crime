@@ -4,7 +4,7 @@
 // sub_436e80 / sub_436ee0 / sub_436f00 (Network.md "Owner refinements"; open question 6: some of their call sites
 // are on objects the tracker did not type).
 // <imports>
-import { fieldPtr, i16, ref } from "../runtime/mem.js";
+import { fieldPtr, int16, ref } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_10, Ordinal_WSOCK32_52, Ordinal_WSOCK32_9 } from "../runtime/win32.js";
 import { CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete, memmove } from "./crt.js";
@@ -53,7 +53,7 @@ export class CRefItem_48d620 extends CRefItem {
         // Destination is &sin_addr (struct field) and source a host byte buffer: deserialized by the sub_469380
         // struct<->bytes rule. UNVERIFIED: the hostent shape comes from the WSOCK32 host stub
         // (same form as sub_440c90 @0x440dd3).
-        memmove(fieldPtr(this.address, 4), hostEnt.field_0xc[0], i16(hostEnt.field_0xa));
+        memmove(fieldPtr(this.address, 4), hostEnt.field_0xc[0], int16(hostEnt.field_0xa));
       } else {
         this.address.field_0x4 = Ordinal_WSOCK32_10(this.hostName) >>> 0;
       }

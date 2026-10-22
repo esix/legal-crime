@@ -19,7 +19,7 @@
 //    getsockname) has no owner and is called by import name (as CCListCommunication_part1.js does).
 // <imports>
 import { G } from "../runtime/globals.js";
-import { cadd, cbyte, csbyte, lo16s, localRef, ult } from "../runtime/mem.js";
+import { cadd, cbyte, csbyte, int16, localRef, ult } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_6 } from "../runtime/win32.js";
 import { crtExit, crtLdiv, crtLmul, fclose, fread, fseek, ftell, fwrite, printf, sprintf, sscanf, strlen } from "./crt.js";
 import { shiftBytesRightOneBit } from "./free_43d879.js";
@@ -31,7 +31,7 @@ import { freePlayerNode, getPlayerNodeNext, getPlayerNodePrev, recountSessionTur
 // (int16)s1 bytes is nonzero, else 0.
 /** Returns 1 if any of the first (int16) count bytes is nonzero, else 0. */
 export function hasNonZeroByte(buffer, count) {
-  const n = lo16s(count);
+  const n = int16(count);
   let i = 0;
   if (n > i) {
     do {
@@ -173,7 +173,7 @@ export function parseMessageCode(message) {
 // cdecl (s0 = char buffer, s1 = int16 value). sprintf(s0, "%d", (int16)s1); returns strlen(s0).
 /** Writes an int16 as decimal into a buffer and returns its length. */
 export function formatShortDecimal(buffer, value) {
-  sprintf(buffer, 0x48d6c0, lo16s(value));
+  sprintf(buffer, 0x48d6c0, int16(value));
   return strlen(buffer);
 }
 
@@ -199,7 +199,7 @@ export function parseMessageThirdByte(message) {
 export function formatJoinReplyMessage(buffer, value, playerId) {
   const text = cadd(buffer, 1);
   // "%d %ld %d\n"
-  sprintf(text, 0x48d6ce, 7, value, lo16s(playerId));
+  sprintf(text, 0x48d6ce, 7, value, int16(playerId));
   const len = strlen(text);
   buffer[0] = len & 0xff;
   return len;
@@ -238,7 +238,7 @@ export function formatTurnMessage(buffer, turn) {
 export function formatPlayerJoinRecord(buffer, playerId, value) {
   const text = cadd(buffer, 1);
   // "%d %d %d\n"
-  sprintf(text, 0x48d6eb, 2, lo16s(playerId), lo16s(value));
+  sprintf(text, 0x48d6eb, 2, int16(playerId), int16(value));
   const len = strlen(text);
   buffer[0] = len & 0xff;
   return len;
@@ -251,7 +251,7 @@ export function formatPlayerJoinRecord(buffer, playerId, value) {
 export function formatPlayerCaughtUpRecord(buffer, value, playerWord) {
   const text = cadd(buffer, 1);
   // "%d %ld %d\n"
-  sprintf(text, 0x48d6ce, 0x13, value, lo16s(playerWord));
+  sprintf(text, 0x48d6ce, 0x13, value, int16(playerWord));
   const len = strlen(text);
   buffer[0] = len & 0xff;
   return len;
@@ -263,7 +263,7 @@ export function formatPlayerCaughtUpRecord(buffer, value, playerWord) {
 // &G.data_4a1978[index] for 0 <= index < 1000, else 0.
 /** Returns the game session at index, or the first free one for index -1, else 0. */
 export function getGameSession(index) {
-  const idx = lo16s(index);
+  const idx = int16(index);
   if (idx === -1) {
     let i = 0;
     do {

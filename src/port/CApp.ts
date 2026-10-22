@@ -98,7 +98,7 @@
 import { G } from "../runtime/globals.js";
 import { ro_u32, ro_u8 } from "../runtime/image.js";
 import { initLayout, zeroInit } from "../runtime/layouts.js";
-import { byteN, cadd, cbyte, hi16s, hi16u, i16, i8, idiv32, lo16u, localRef, pack16, rd32, ref, setByteN, u16, uge, ugt, ule, ult, wr32 } from "../runtime/mem.js";
+import { byteN, cadd, cbyte, highInt16, highUint16, idiv32, int16, int8, localRef, pack16, rd32, ref, setByteN, uge, ugt, uint16, ule, ult, wr32 } from "../runtime/mem.js";
 import { CreateFontA, CreateWindowExA, DefWindowProcA, DeleteObject, DirectDrawCreate, DirectSoundCreate, GetKeyState, GetStockObject, GetSystemMetrics, GetTextExtentPoint32A, KillTimer, LoadCursorA, LoadIconA, PostMessageA, PostQuitMessage, RegisterClassA, SelectObject, SetCursor, SetTimer, ShowWindow, Sleep, UpdateWindow } from "../runtime/win32.js";
 import { C407300, C408ea0, C43c7f0, C4644a1, C4681e0, CBuffer256, CCDAudio, CCListCommunication, CCUDPGameCommunication, CCUDPGameServerComm, CCommand_Id36, CControl_Id01, CControl_Id02, CGameScreen, CInfoWindow, CJoinGameScreen, CLicenceScreen, CNewGameScreen, CPacket, CPreferencesScreen, CStartNetScreen, CWorld, destroySoundSlotArray, handleNewGameScreenMessage, prepareStartNetScreen } from "./classes.ts";
 import { crtOperatorDelete, crtOperatorNew, crtSleep, crtVecCtor, fclose, fopen, memmove, memset, sprintf, strcpy, strlen } from "./crt.js";
@@ -1199,7 +1199,7 @@ export class CApp {
         // caller's stack above the 4 argument slots (_abi.json notes "reads stack beyond ret 16 area"); that value
         // cannot be reproduced, 0 is used. The callees read only the low word of that slot (e.g. sub_41ab30,
         // sub_413350 @0x41335b `mov di, word [ebp+8]`, sub_4480c1 @0x4480cd, sub_435f75 @0x435f81).
-        const s3hi = hi16u(lParam);
+        const s3hi = highUint16(lParam);
 
         // Shared tail blocks (targets of several jumps in the original); each is followed by `break dflt`.
         const loc_41b063 = () => {
@@ -1303,11 +1303,11 @@ export class CApp {
                     this.world.runSchedulerTick(this.schedulerStepMs);
                     elapsed = (readTickCount() - ebx) | 0;
                     const lastPhase = this.lastSyncPhase;
-                    rc = i8(this.world.getSyncPhase());
+                    rc = int8(this.world.getSyncPhase());
                     if (lastPhase !== rc) {
                         phaseChanged = 1;
                         this.syncPhaseSamples = (this.syncPhaseSamples + 1) | 0;
-                        this.lastSyncPhase = i8(this.world.getSyncPhase());
+                        this.lastSyncPhase = int8(this.world.getSyncPhase());
                     }
                     this.schedulerTimeSum = (this.schedulerTimeSum + elapsed) | 0;
                 }
@@ -1333,7 +1333,7 @@ export class CApp {
                     if (this.hasGameStarted === 0) {
                         const w = this.world;
                         if (w) {
-                            if (i8(w.getSyncPhase()) > 0) {
+                            if (int8(w.getSyncPhase()) > 0) {
                                 this.hasGameStarted = 1;
                             }
                         }
@@ -1433,7 +1433,7 @@ export class CApp {
                 if (this.gameScreen === ebx) {
                     break dflt;
                 }
-                if ((i16(GetKeyState(0x11)) >>> 16) !== 0) {
+                if ((int16(GetKeyState(0x11)) >>> 16) !== 0) {
                     break dflt;
                 }
                 this.gameScreen.selectNextObject();
@@ -1512,7 +1512,7 @@ export class CApp {
                         }
                     }
                     // 0x41b2f7 (entries 0..3: VK_PRIOR, VK_NEXT, VK_END, VK_HOME)
-                    if ((i16(GetKeyState(0x11)) >>> 16) !== 0) {
+                    if ((int16(GetKeyState(0x11)) >>> 16) !== 0) {
                         ebx = (keyCode - 0x21) | 0;
                         if (!ugt(ebx, 3)) {
                             // table = [0x41bc94, 0x41c1c4, 0x41c1d8, 0x41bca5]
@@ -1540,7 +1540,7 @@ export class CApp {
                         loc_41bcaf();
                         break dflt;
                     }
-                    if ((i16(GetKeyState(0x10)) >>> 16) !== 0) {
+                    if ((int16(GetKeyState(0x10)) >>> 16) !== 0) {
                         ebx = (keyCode - 0x21) | 0;
                         if (!ugt(ebx, 3)) {
                             // table = [0x41b32e, 0x41bcf2, 0x41bd06, 0x41b33f]
@@ -2073,7 +2073,7 @@ export class CApp {
             Sleep(0x64);
             if (this.shouldUseServerComm() !== 0) {
                 const cfg = this.config;
-                const port = i16(cfg.getServerPort());
+                const port = int16(cfg.getServerPort());
                 const host = cfg.getHostAddress();
                 const c = this.gameComm;
                 if (c.start(host, port) !== 0) {
@@ -2188,18 +2188,18 @@ export class CApp {
             this.startNetScreen.clearChosenButton();
             return 0;
         };
-        if (u16(getGameRecordVersion(esi)) !== hi16u(G.data_476970)) {
-            const nextVersion = hi16s(G.data_476970) + 1;
-            if (nextVersion !== i16(getGameRecordVersion(esi))) {
+        if (uint16(getGameRecordVersion(esi)) !== highUint16(G.data_476970)) {
+            const nextVersion = highInt16(G.data_476970) + 1;
+            if (nextVersion !== int16(getGameRecordVersion(esi))) {
                 return loc_41c711();
             }
             // signed remainder v % 2
-            const v = i16(getGameRecordVersion(esi));
+            const v = int16(getGameRecordVersion(esi));
             const sign = v >> 31;
             if ((sign + ((v ^ sign) & 1)) !== 0) {
                 return loc_41c711();
             }
-            if (lo16u(G.data_476970) !== 0) {
+            if (uint16(G.data_476970) !== 0) {
                 return loc_41c711();
             }
             this.joinViaServer = 1;
@@ -2357,7 +2357,7 @@ export class CApp {
             }
             if (this.shouldUseServerComm() !== 0) {
                 const c = this.gameComm;
-                esi = c.start(this.hostAddress, i16(this.hostPort));
+                esi = c.start(this.hostAddress, int16(this.hostPort));
             } else {
                 let c = this.gameComm;
                 c.setRetryTimeout(0, 0x12c);
@@ -2370,7 +2370,7 @@ export class CApp {
                 c = this.gameComm;
                 c.vt38(2);
                 c = this.gameComm;
-                esi = c.start(this.hostAddress, i16(this.hostPort));
+                esi = c.start(this.hostAddress, int16(this.hostPort));
             }
             if (esi !== 0) {
                 // connect failed
@@ -2629,7 +2629,7 @@ export class CApp {
         if (this.directSound === 0) {
             return;                                              // eax not set: original returns caller's stale eax
         }
-        const kind = i16(mode);
+        const kind = int16(mode);
         if (kind === 1) {
             // byte offset into the slot array
             let i = 0;
@@ -2734,7 +2734,7 @@ export class CApp {
                                 ebx = (ebx + 1) | 0;
                             }
                             if (strlen(lineBuf) !== 0) {
-                                this.infoWindow.setBodyLine(i16(lineNo), lineBuf);
+                                this.infoWindow.setBodyLine(int16(lineNo), lineBuf);
                             }
                             lineNo = (lineNo + 1) & 0xffff;
                             if (lineNo >= 0xa) {
@@ -3396,7 +3396,7 @@ export class CApp {
     // else 1 when the configured host string (CAppConfig +0x3c0) is non-empty.
     /** Returns nonzero when a server comm should be used (joined flag or configured host string). */
     shouldUseServerComm() {
-        if (lo16u(G.data_476970) !== 0) {
+        if (uint16(G.data_476970) !== 0) {
             return 0;
         }
         if (this.isJoinPending !== 0) {
@@ -3556,7 +3556,7 @@ export class CApp {
                 if (pktRef.get().readMsg7aOr7bSubWord(subTypeOut) === 0) {
                     deletePacket = true;
                 } else {
-                    const w = i16(subTypeOut.get());
+                    const w = int16(subTypeOut.get());
                     if (w === 0) {
                         this.peerList.handleGameListPacket(pktRef.get());
                     } else if (w === 1) {
@@ -3567,7 +3567,7 @@ export class CApp {
                 }
             } else if (msgType === 0x79) {
                 if (pktRef.get().readMsg79(kindOut, countOut) !== 0) {
-                    if (i16(kindOut.get()) === 1) {
+                    if (int16(kindOut.get()) === 1) {
                         const c38 = this.startNetScreen;
                         if (c38) {
                             c38.setOnlinePlayerCount(countOut.get());

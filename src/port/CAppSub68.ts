@@ -10,7 +10,7 @@
 import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
 import { initLayout } from "../runtime/layouts.js";
-import { lo16s, ugt } from "../runtime/mem.js";
+import { int16, ugt } from "../runtime/mem.js";
 import { Beep } from "../runtime/win32.js";
 import { CList, CRefItem_48d620 } from "./classes.ts";
 import { strcmp } from "./crt.js";
@@ -56,7 +56,7 @@ export class CAppSub68 {
     /** Returns the number of game records in the list (int16, sign-extended). */
     getItemCount() {
       const count = this.gameRecords.getCount();
-      return lo16s(count);
+      return int16(count);
     }
 
     // Original: sub_436e20 at 0x436e20
@@ -131,8 +131,8 @@ export class CAppSub68 {
                 break;
               }
               case 0x43e2a0: {
-                const itemKey = G.data_488c10[lo16s(item.getSessionGameOption())];
-                const curKey = G.data_488c10[lo16s(cur.getSessionGameOption())];
+                const itemKey = G.data_488c10[int16(item.getSessionGameOption())];
+                const curKey = G.data_488c10[int16(cur.getSessionGameOption())];
                 result = strcmp(curKey, itemKey);
                 greater = result > 0;          // fall into 0x43e2ce
                 break;

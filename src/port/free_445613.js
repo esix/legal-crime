@@ -25,7 +25,7 @@
 //  - x87 values are X87 objects.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { cadd, hi16s, lo16s, pack16, rd16u, rd32, uge, ugt, ule, ult, unported, wr32 } from "../runtime/mem.js";
+import { cadd, highInt16, int16, pack16, rd16u, rd32, uge, ugt, ule, ult, unported, wr32 } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_115, Ordinal_WSOCK32_116, Ordinal_WSOCK32_18, Sleep } from "../runtime/win32.js";
 import { add, fcomSW, fromInt32, sqrt, toDouble } from "../runtime/x87.js";
 import { crtBeginThread, memmove, pow } from "./crt.js";
@@ -277,16 +277,16 @@ export function expandMidiStreamBlock(midiHeader, source) {
 // when the cell is valid, its object answers vtable +0x168 nonzero and sqrt(dx^2 + dy^2) < r.
 /** Marks see-through cells within radius of the centre in a (2r+1)^2 visibility buffer. */
 export function computeDiscVisibility(world, visBuffer, packedCenter, radius) {
-  const r = lo16s(radius);
+  const r = int16(radius);
   // only ax is used, @0x447770 movsx ecx, ax
   let result = 2 * r + 1;
-  let offX = lo16s(-r);
+  let offX = int16(-r);
   if (offX > r) {
     // UNVERIFIED: eax = 2*edi + 1 with the caller's upper edi bits; the 16-bit-derived value is returned.
     return result;
   }
   const startY = offX;
-  const stride = lo16s(result);
+  const stride = int16(result);
   do {
     let offY = startY;
     if (offY <= r) {
@@ -295,7 +295,7 @@ export function computeDiscVisibility(world, visBuffer, packedCenter, radius) {
       do {
         const visIdx = (Math.imul(offY + r, stride) + colOffset + r) | 0;
         visBuffer[visIdx] = 0;
-        const cellY = (offY + hi16s(packedCenter)) & 0xffff;
+        const cellY = (offY + highInt16(packedCenter)) & 0xffff;
         const pos = pack16(cellX, cellY);            // dword [ebp-0x24]
         result = world.isCellInMapBounds(pos);
         if (result !== 0) {
@@ -318,10 +318,10 @@ export function computeDiscVisibility(world, visBuffer, packedCenter, radius) {
             }
           }
         }
-        offY = lo16s(offY + 1);
+        offY = int16(offY + 1);
       } while (offY <= r);
     }
-    offX = lo16s(offX + 1);
+    offX = int16(offX + 1);
   } while (offX <= r);
   return result;
 }

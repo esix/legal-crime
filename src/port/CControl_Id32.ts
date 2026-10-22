@@ -6,7 +6,7 @@
 //   C `this + 0x10 + 4*i + k` (scalar out-param: int16 member k of element i) -> `ref(arg1.startPoints (+0x10)[i], 'field_0xk')`.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { fieldPtr, i16, ref } from "../runtime/mem.js";
+import { fieldPtr, int16, ref } from "../runtime/mem.js";
 import { CControl, setClass } from "./classes.ts";
 import { memmove } from "./crt.js";
 // </imports>
@@ -20,15 +20,15 @@ export class CControl_Id32 extends CControl {
     readFromStream(stream: any) {
         let lastResult = stream.readInt16(ref(this, 'field_0x88'));
         let idx = 0;
-        if (i16(this.startPointCount) > idx) {
+        if (int16(this.startPointCount) > idx) {
             do {
                 // UNVERIFIED: original reads past the end of startPoints (+0x10) here when startPointCount (+0x88) > 30 (stream-supplied
                 // count, no clamp; element 30 aliases startPointCount (+0x88) itself, later ones lie past the 0x8c-byte object).
                 const point = this.startPoints[idx];
                 stream.readInt16(ref(point, 'field_0x0'));
                 lastResult = stream.readInt16(ref(point, 'field_0x2'));
-                idx = i16(idx + 1);
-            } while (i16(this.startPointCount) > idx);
+                idx = int16(idx + 1);
+            } while (int16(this.startPointCount) > idx);
         }
         return lastResult;
     }
@@ -42,15 +42,15 @@ export class CControl_Id32 extends CControl {
     writeToStream(stream: any) {
         let lastResult = stream.writeInt16(this.startPointCount);
         let idx = 0;
-        if (i16(this.startPointCount) > idx) {
+        if (int16(this.startPointCount) > idx) {
             do {
                 // lea ecx, [edi+4*ecx]  -> element i of startPoints (+0x10)
                 // UNVERIFIED: original reads past the end of startPoints (+0x10) here when startPointCount (+0x88) > 30.
                 const point = this.startPoints[idx];
                 stream.writeInt16(point.field_0x0);
                 lastResult = stream.writeInt16(point.field_0x2);
-                idx = i16(idx + 1);
-            } while (i16(this.startPointCount) > idx);
+                idx = int16(idx + 1);
+            } while (int16(this.startPointCount) > idx);
         }
         return lastResult;
     }
@@ -81,13 +81,13 @@ export class CControl_Id32 extends CControl {
         this.initFactoryObject();
         setClass(this, CControl);
         setClass(this, CControl_Id32);
-        const byteCount = i16(count) << 2;
+        const byteCount = int16(count) << 2;
         // memmove, cdecl; add esp,0xc @0x403f68
         // arg2 points into another object's struct array (sub_403480 passes CControl_Id01 `this + 0x754e + 4*i`,
         // ControlsCommands.md §2.1), i.e. an ElemPtr. Destination is `this + 0x10` = fieldPtr(ebx, 0x10).
         // UNVERIFIED: original can overflow startPoints (+0x10) here (no clamp: n > 30 overwrites startPointCount (+0x88) / past the object) (X8).
         memmove(fieldPtr(this, 0x10), srcPoints, byteCount);
-        this.startPointCount = i16(count);
+        this.startPointCount = int16(count);
         return this;
     }
 

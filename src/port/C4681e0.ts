@@ -4,7 +4,7 @@
 // thunk sub_472c9e (`jmp [0x401e10]`, crt-library.md §6 table); the thunk has no owner and is called by import name.
 // <imports>
 import { initLayout, zeroInit } from "../runtime/layouts.js";
-import { lo16s, localRef } from "../runtime/mem.js";
+import { int16, localRef } from "../runtime/mem.js";
 import { DestroyWindow, GetWindowRect, MCIWndCreateA, MoveWindow, RegOpenKeyA, RegQueryValueExA, SendMessageA } from "../runtime/win32.js";
 import { sprintf } from "./crt.js";
 import { appendErrorLog } from "./free_433b20.js";
@@ -78,16 +78,16 @@ export class C4681e0 {
         return 0;
       }
       //                     mov word [ebp-0x8], ax  — only the low 16 bits of the difference are kept
-      const width = lo16s((blitRect.field_0x8 - blitRect.field_0x0) | 0);    // word [ebp-0x8] (nWidth)
+      const width = int16((blitRect.field_0x8 - blitRect.field_0x0) | 0);    // word [ebp-0x8] (nWidth)
       // sar eax → signed /2 truncating toward zero
       let ecx = (width / 2) | 0;
       eax = (0x190 - ecx) | 0;
-      const winX = lo16s(eax);
+      const winX = int16(eax);
       ecx = 0x12c;
-      const height = lo16s((blitRect.field_0xc - blitRect.field_0x4) | 0);    // word [ebp-0x6] (nHeight)
+      const height = int16((blitRect.field_0xc - blitRect.field_0x4) | 0);    // word [ebp-0x6] (nHeight)
       ecx = (ecx - ((height / 2) | 0)) | 0;
       //                     push movsx [ebp-0x4]; push [ebx]; call [0x401f80] (MoveWindow — reko Capone_idata.asm l.634)
-      if (MoveWindow(this.hwnd, winX, lo16s(ecx), width, height, 0) === 0) {
+      if (MoveWindow(this.hwnd, winX, int16(ecx), width, height, 0) === 0) {
         return 0;
       }
       // reko Capone_idata.asm l.636)

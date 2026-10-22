@@ -4,7 +4,7 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_f32 } from "../runtime/image.js";
-import { lo16s, localRef, ule } from "../runtime/mem.js";
+import { int16, localRef, ule } from "../runtime/mem.js";
 import { fcomSW, fromDouble, fromInt32, toFloat32 } from "../runtime/x87.js";
 import { CCommandEx, CCop2, CPtr, randomBelow, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
@@ -59,7 +59,7 @@ export class CCommandEx_48da88 extends CCommandEx {
       // only si is loaded; the upper half of esi is the caller's.
       // The event is pushed again below (`push esi` @0x446236 / @0x4462a3); sub_4279e7 reads only
       // `word [ebp+8]` (0x4279f2), so the int16 value is passed.
-      const evt = lo16s(eventCode);
+      const evt = int16(eventCode);
       if (evt === 1) {
         const station = this.findNearestPoliceStation();
         this.policeStation = station;

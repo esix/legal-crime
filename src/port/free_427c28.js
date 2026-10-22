@@ -14,7 +14,7 @@
 import { callAddr } from "../runtime/fnreg.js";
 import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
-import { hi16s, lo16s, setHi16, setLo16, ugt, ult, unported } from "../runtime/mem.js";
+import { highInt16, int16, setHi16, setLo16, ugt, ult, unported } from "../runtime/mem.js";
 import { abs, add, div, fromDouble, fromInt32, mul, sqrt, sub, toDouble, toFloat32 } from "../runtime/x87.js";
 import { CCommand_Id20, CCommand_Id21, CCommand_Id22, CCommand_Id23, CCommand_Id24, CCommand_Id26, CCommand_Id27, CCommand_Id30, CCommand_Id33, CCommand_Id34, CCommand_Id36, CCommand_Id37, CCommand_Id38, CCommand_Id39, CCommand_Id40, CCommand_Id41, CCommand_Id42, CControl_Id01, CControl_Id02, CControl_Id03, CControl_Id04, CControl_Id05, CControl_Id06, CControl_Id07, CControl_Id19, CControl_Id31, CControl_Id32, CControl_Id50, CEmptyLot, CResidentialBuilding, CRoad } from "./classes.ts";
 import { crtAssert, pow, strcmp } from "./crt.js";
@@ -28,20 +28,20 @@ import { getBaseTimeInterval } from "./free_40f126.js";
 /** Returns the packed cell moved one square in direction 0..3 (x-1, y+1, x+1, y-1). */
 export function stepCellInDirection(packedCell, direction) {
     let v = packedCell;                                          // [ebp+0x8] (modified in place by the original)
-    const dir = lo16s(direction);
+    const dir = int16(direction);
     if (!ugt(dir, 3)) {
         switch (ro_u32(0x4837e8 + (dir * 4))) {
             case 0x427c3c:
-                v = setLo16(v, lo16s(v) - 1);
+                v = setLo16(v, int16(v) - 1);
                 break;
             case 0x427c42:
-                v = setLo16(v, lo16s(v) + 1);
+                v = setLo16(v, int16(v) + 1);
                 break;
             case 0x427c48:
-                v = setHi16(v, hi16s(v) + 1);
+                v = setHi16(v, highInt16(v) + 1);
                 break;
             case 0x427c4e:
-                v = setHi16(v, hi16s(v) - 1);
+                v = setHi16(v, highInt16(v) - 1);
                 break;
             default:
                 throw new Error('sub_427c28: unexpected jump target in table 0x4837e8');
@@ -58,7 +58,7 @@ export function stepCellInDirection(packedCell, direction) {
 export function isCellStepInDirection(packedFrom, packedTo, direction) {
     const stepped = stepCellInDirection(packedFrom, direction);
     let result;
-    if (lo16s(stepped) === lo16s(packedTo) && hi16s(stepped) === hi16s(packedTo)) {
+    if (int16(stepped) === int16(packedTo) && highInt16(stepped) === highInt16(packedTo)) {
         result = 1;
     } else {
         result = 0;
@@ -74,12 +74,12 @@ export function isCellStepInDirection(packedFrom, packedTo, direction) {
 // stored with toFloat32 and reloaded exactly.
 /** Returns (X87) the distance from a point to the line through two packed points. */
 export function pointToLineDistance(packedLineA, packedLineB, packedPoint) {
-    const a = lo16s(packedLineA);                                 // word [ebp+0x8]
-    const b = hi16s(packedLineA);                                 // word [ebp+0xa]
-    const c = lo16s(packedLineB);                                 // word [ebp+0xc]
-    const d = hi16s(packedLineB);                                 // word [ebp+0xe]
-    const e = lo16s(packedPoint);                                 // word [ebp+0x10]
-    const f = hi16s(packedPoint);                                 // word [ebp+0x12]
+    const a = int16(packedLineA);                                 // word [ebp+0x8]
+    const b = highInt16(packedLineA);                                 // word [ebp+0xa]
+    const c = int16(packedLineB);                                 // word [ebp+0xc]
+    const d = highInt16(packedLineB);                                 // word [ebp+0xe]
+    const e = int16(packedPoint);                                 // word [ebp+0x10]
+    const f = highInt16(packedPoint);                                 // word [ebp+0x12]
     if (a === c) {
         return abs(fromInt32(c - e));
     }
@@ -185,7 +185,7 @@ export function createCityObjectByTag(tag) {
         if (strcmp(G.data_485858[0].field_0x0, tag) !== 0) {
             for (;;) {
                 index = (index + 1) & 0xffff;
-                const entryTag = G.data_485858[lo16s(index)].field_0x0;
+                const entryTag = G.data_485858[int16(index)].field_0x0;
                 if (entryTag === 0) {
                     break;
                 }
@@ -195,11 +195,11 @@ export function createCityObjectByTag(tag) {
             }
         }
     }
-    if (G.data_485858[lo16s(index)].field_0x0 === 0) {
+    if (G.data_485858[int16(index)].field_0x0 === 0) {
         return 0;
     }
     // code pointer, no arguments
-    return callAddr(G.data_485858[lo16s(index)].field_0x4);
+    return callAddr(G.data_485858[int16(index)].field_0x4);
 }
 
 // Original: sub_42fe20 at 0x42fe20

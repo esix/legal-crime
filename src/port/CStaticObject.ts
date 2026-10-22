@@ -19,7 +19,7 @@
 // (docs/disasm/capone_text.dis) is the only evidence.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { cbyte, fieldPtr, hi16s, i16, lo16s, localRef, pack16 } from "../runtime/mem.js";
+import { cbyte, fieldPtr, highInt16, int16, localRef, pack16 } from "../runtime/mem.js";
 import { CMapObject, CObList, setClass } from "./classes.ts";
 // </imports>
 
@@ -152,7 +152,7 @@ export class CStaticObject extends CMapObject {
       // (sub_438623, sub_4025f0, sub_403370, sub_415258, sub_420990, sub_420a80, sub_422158, sub_429d30,
       // sub_432df0, sub_43c490; mobiles sub_438623/sub_42d8d0/sub_424030/sub_445bb4).
       const spriteId = this.getSpriteId();
-      result = tileDrawer.drawSprite(i16(spriteId), x, y, -1);
+      result = tileDrawer.drawSprite(int16(spriteId), x, y, -1);
       if (occupant === 0) {
         return result;
       }
@@ -162,7 +162,7 @@ export class CStaticObject extends CMapObject {
       }
       // left for sub_437780, as above
       const ax2 = occupant.getSpriteId();
-      result = tileDrawer.drawSprite(i16(ax2), x, y, -1);
+      result = tileDrawer.drawSprite(int16(ax2), x, y, -1);
       return result;
     }
 
@@ -202,7 +202,7 @@ export class CStaticObject extends CMapObject {
       // original at 0x438c47 (mov edx, [ecx] with ecx = 0). Here it throws a TypeError at the same point.
       const parent = this.parentBlock;
       result = parent.getCellSpriteIndex(blockSpriteArg);
-      tileDrawer.drawSprite(i16(result), x, y, -1);
+      tileDrawer.drawSprite(int16(result), x, y, -1);
       result = this.getKind();
       if (result === 2) {
         result = this.isVisible();
@@ -210,7 +210,7 @@ export class CStaticObject extends CMapObject {
           tileDrawer.drawSprite(0x49, x, y, -1);
         } else {
           // --- neighbour (x-1, y-1) → sprite 0x9c8 ---
-          v3c = pack16(lo16s(blockSpriteArg) - 1, hi16s(blockSpriteArg) - 1);
+          v3c = pack16(int16(blockSpriteArg) - 1, highInt16(blockSpriteArg) - 1);
           if (this.world.isCellInMapBounds(v3c)) {
             idx = this.world.getCellObjectId(v3c);
             obj = this.world.getObjectById(idx);
@@ -219,7 +219,7 @@ export class CStaticObject extends CMapObject {
             }
           }
           // --- neighbour (x, y-1) → sprite 0x9c9 ---
-          v3c = pack16(lo16s(blockSpriteArg), hi16s(blockSpriteArg) - 1);
+          v3c = pack16(int16(blockSpriteArg), highInt16(blockSpriteArg) - 1);
           if (this.world.isCellInMapBounds(v3c)) {
             idx = this.world.getCellObjectId(v3c);
             obj = this.world.getObjectById(idx);
@@ -228,7 +228,7 @@ export class CStaticObject extends CMapObject {
             }
           }
           // --- neighbour (x+1, y-1) → sprite 0x9ca ---
-          v3c = pack16(lo16s(blockSpriteArg) + 1, hi16s(blockSpriteArg) - 1);
+          v3c = pack16(int16(blockSpriteArg) + 1, highInt16(blockSpriteArg) - 1);
           if (this.world.isCellInMapBounds(v3c)) {
             idx = this.world.getCellObjectId(v3c);
             obj = this.world.getObjectById(idx);
@@ -237,7 +237,7 @@ export class CStaticObject extends CMapObject {
             }
           }
           // --- neighbour (x+1, y) → sprite 0x9cb ---
-          v3c = pack16(lo16s(blockSpriteArg) + 1, hi16s(blockSpriteArg));
+          v3c = pack16(int16(blockSpriteArg) + 1, highInt16(blockSpriteArg));
           if (this.world.isCellInMapBounds(v3c)) {
             idx = this.world.getCellObjectId(v3c);
             obj = this.world.getObjectById(idx);
@@ -246,7 +246,7 @@ export class CStaticObject extends CMapObject {
             }
           }
           // --- neighbour (x+1, y+1) → sprite 0x9cc ---
-          v3c = pack16(lo16s(blockSpriteArg) + 1, hi16s(blockSpriteArg) + 1);
+          v3c = pack16(int16(blockSpriteArg) + 1, highInt16(blockSpriteArg) + 1);
           if (this.world.isCellInMapBounds(v3c)) {
             idx = this.world.getCellObjectId(v3c);
             obj = this.world.getObjectById(idx);
@@ -255,7 +255,7 @@ export class CStaticObject extends CMapObject {
             }
           }
           // --- neighbour (x, y+1) → sprite 0x9cd ---
-          v3c = pack16(lo16s(blockSpriteArg), hi16s(blockSpriteArg) + 1);
+          v3c = pack16(int16(blockSpriteArg), highInt16(blockSpriteArg) + 1);
           if (this.world.isCellInMapBounds(v3c)) {
             idx = this.world.getCellObjectId(v3c);
             obj = this.world.getObjectById(idx);
@@ -264,7 +264,7 @@ export class CStaticObject extends CMapObject {
             }
           }
           // --- neighbour (x-1, y+1) → sprite 0x9ce ---
-          v3c = pack16(lo16s(blockSpriteArg) - 1, hi16s(blockSpriteArg) + 1);
+          v3c = pack16(int16(blockSpriteArg) - 1, highInt16(blockSpriteArg) + 1);
           if (this.world.isCellInMapBounds(v3c)) {
             idx = this.world.getCellObjectId(v3c);
             obj = this.world.getObjectById(idx);
@@ -273,7 +273,7 @@ export class CStaticObject extends CMapObject {
             }
           }
           // --- neighbour (x-1, y) → sprite 0x9cf ---
-          v3c = pack16(lo16s(blockSpriteArg) - 1, hi16s(blockSpriteArg));
+          v3c = pack16(int16(blockSpriteArg) - 1, highInt16(blockSpriteArg));
           if (this.world.isCellInMapBounds(v3c)) {
             idx = this.world.getCellObjectId(v3c);
             obj = this.world.getObjectById(idx);
@@ -284,7 +284,7 @@ export class CStaticObject extends CMapObject {
         }
       }
       // dead store, overwritten at 0x438fbb
-      v3c = pack16(lo16s(this.cellPos), hi16s(this.cellPos));
+      v3c = pack16(int16(this.cellPos), highInt16(this.cellPos));
       if (occupant !== 0) {
         // --- own key-8 children: draw those whose two vt+0x154 points coincide ---
         occList = this.occupants;
@@ -300,8 +300,8 @@ export class CStaticObject extends CMapObject {
         } while (occupant !== 0);
       }
       // --- neighbour cell (x-1, y): children whose v38 < v30 and v34 < v2c ---
-      v3c = pack16(lo16s(this.cellPos) - 1, hi16s(this.cellPos));
-      if (lo16s(v3c) >= 0) {
+      v3c = pack16(int16(this.cellPos) - 1, highInt16(this.cellPos));
+      if (int16(v3c) >= 0) {
         // consumed by the CObList vt+0 call at 0x438ffa (stack sharing §7a:
         // sub_43ab00 ret 4, CWorld vt+4 sub_43ab22 ret 4, every vt+0x88 implementation is plain ret)
         idx = this.world.getCellObjectId(v3c);
@@ -322,8 +322,8 @@ export class CStaticObject extends CMapObject {
         }
       }
       // --- neighbour cell (x, y-1): children whose v38 > v30 and v34 < v2c ---
-      v3c = pack16(lo16s(this.cellPos), hi16s(this.cellPos) - 1);
-      if (hi16s(v3c) >= 0) {
+      v3c = pack16(int16(this.cellPos), highInt16(this.cellPos) - 1);
+      if (highInt16(v3c) >= 0) {
         // consumed by the CObList vt+0 call at 0x4390a3 (stack sharing)
         idx = this.world.getCellObjectId(v3c);
         obj = this.world.getObjectById(idx);
@@ -343,9 +343,9 @@ export class CStaticObject extends CMapObject {
         }
       }
       // --- neighbour cell (x+1, y): children whose v38 > v30 and v34 > v2c ---
-      v3c = pack16(lo16s(this.cellPos) + 1, hi16s(this.cellPos));
+      v3c = pack16(int16(this.cellPos) + 1, highInt16(this.cellPos));
       result = this.world.getMapWidth();
-      if (i16(result) > lo16s(v3c)) {
+      if (int16(result) > int16(v3c)) {
         // consumed by the CObList vt+0 call at 0x43915e (stack sharing)
         idx = this.world.getCellObjectId(v3c);
         obj = this.world.getObjectById(idx);
@@ -365,9 +365,9 @@ export class CStaticObject extends CMapObject {
         }
       }
       // --- neighbour cell (x, y+1): children whose v38 < v30 and v34 > v2c ---
-      v3c = pack16(lo16s(this.cellPos), hi16s(this.cellPos) + 1);
+      v3c = pack16(int16(this.cellPos), highInt16(this.cellPos) + 1);
       result = this.world.getMapHeight();
-      if (!(i16(result) > hi16s(v3c))) {
+      if (!(int16(result) > highInt16(v3c))) {
         // UNVERIFIED: eax at exit is sub_414cf0's ax; its upper 16 bits are the upper half of the CWorld
         // pointer (sub_414cf0 0x414cf7 mov eax,[ebp-4]) and cannot be reproduced. Draw callers ignore it.
         return result;
@@ -447,29 +447,29 @@ export class CStaticObject extends CMapObject {
     // var_2c / var_2a = words [ebp-0x2c] / [ebp-0x2a] (grid column / row). [ebp-0x18] / [ebp-0x20] = movsx var_30.
     scanSurroundings() {
       const visionRadius = this.getVisionRadius();
-      const radius = lo16s(visionRadius);
+      const radius = int16(visionRadius);
       // 0x4a14b4 = uint8[31*31] scratch grid (_globals.md, mutable .bss).
       this.world.computeVisibilityArea(G.data_4a14b4, this.cellPos, visionRadius);
-      const cellX = lo16s(this.cellPos);
+      const cellX = int16(this.cellPos);
       // only the low 16 bits
-      let scanX = i16(cellX - radius);
+      let scanX = int16(cellX - radius);
       if ((cellX + radius) < scanX) {
         // eax at ret = [ebp-0x10] (loaded at 0x439400) = this+0x28 (interior pointer, §12b)
         return fieldPtr(this, 0x28);
       }
       let endX;
       do {
-        const cellY = hi16s(this.cellPos);
+        const cellY = highInt16(this.cellPos);
         // low 16 bits only
-        let scanY = i16(cellY - radius);
+        let scanY = int16(cellY - radius);
         if ((cellY + radius) >= scanY) {
           // pointers dereferenced locally only
           do {
             // only ax kept: G2 i32-trunc16
-            const gridX = i16(scanX - this.cellPos + radius);
+            const gridX = int16(scanX - this.cellPos + radius);
             // mov word [ebp-0x2a], ax. The dword at +0x2a straddles into +0x2c (G3); only ax is kept, so this is
             // hi16s(cellPos (+0x28)) arithmetic truncated to 16 bits.
-            const gridY = i16(scanY - hi16s(this.cellPos) + radius);
+            const gridY = int16(scanY - highInt16(this.cellPos) + radius);
             // packed: lo = var_34, hi = var_32
             // (= [this+8]); call sub_43bfb0 (ret 4); test eax, eax; je 0x439511
             if (this.world.isCellInMapBounds(pack16(scanX, scanY)) !== 0) {
@@ -492,14 +492,14 @@ export class CStaticObject extends CMapObject {
                 }
               }
             }
-            scanY = i16(scanY + 1);
+            scanY = int16(scanY + 1);
             // hi16 of +0x28
             // movsx ecx, var_32; cmp eax, ecx; jge 0x439477 (signed)
-          } while ((hi16s(this.cellPos) + radius) >= scanY);
+          } while ((highInt16(this.cellPos) + radius) >= scanY);
         }
-        scanX = i16(scanX + 1);
+        scanX = int16(scanX + 1);
         // movsx ecx, var_34; cmp eax, ecx; jge 0x439436 (signed)
-        endX = lo16s(this.cellPos) + radius;
+        endX = int16(this.cellPos) + radius;
       } while (endX >= scanX);
       return endX;
     }

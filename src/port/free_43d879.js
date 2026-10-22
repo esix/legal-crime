@@ -23,7 +23,7 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
-import { cbyte, hi16u, lo16s, unported, wr16, wr32 } from "../runtime/mem.js";
+import { cbyte, highUint16, int16, unported, wr16, wr32 } from "../runtime/mem.js";
 import { sub_472c2c, sub_472c6e } from "./_stubs.js";
 import { crtEndThread, memset, strcpy, strlen, strncpy } from "./crt.js";
 // </imports>
@@ -45,12 +45,12 @@ export function buildMsg14Packet(packet, value, values5) {
   wr16(packet.field_0x8, 0, sub_472c6e(0x14));
   wr16(packet.field_0x8, 2, sub_472c6e(0));
   // X1 narrow read, see header
-  wr16(packet.field_0x8, 4, sub_472c6e(hi16u(G.data_476970)));
+  wr16(packet.field_0x8, 4, sub_472c6e(highUint16(G.data_476970)));
   let netValue = sub_472c2c(value);
   wr32(packet.field_0x8, 6, netValue);
   // loop 0x43e8b7..0x43e8d5: inc bx; cmp bx, 5; jb (unsigned 16-bit)
   for (let i = 0; i < 5; i = (i + 1) & 0xffff) {
-    const offset = lo16s(i) << 2;
+    const offset = int16(i) << 2;
     // edi is a pointer to dwords; element ecx/4.
     // UNVERIFIED: no direct call site, so the representation of s1 (int32 array) cannot be checked against a caller.
     netValue = sub_472c2c(values5[offset >> 2]);
@@ -104,7 +104,7 @@ export function buildMsg04Packet(packet) {
   wr16(packet.field_0x8, 0, sub_472c6e(4));
   wr16(packet.field_0x8, 2, sub_472c6e(0));
   // X1 narrow read, see header
-  wr16(packet.field_0x8, 4, sub_472c6e(hi16u(G.data_476970)));
+  wr16(packet.field_0x8, 4, sub_472c6e(highUint16(G.data_476970)));
   packet.field_0x108 = 6;
   return; // eax not set: original returns caller's stale eax (_abi.json returns "none"; eax holds the last htons result)
 }
@@ -118,7 +118,7 @@ export function buildMsg00Packet(packet, playerName, word0, locationName, word1,
   wr16(packet.field_0x8, 0, sub_472c6e(0));
   wr16(packet.field_0x8, 2, sub_472c6e(0));
   // X1 narrow read, see header
-  wr16(packet.field_0x8, 4, sub_472c6e(hi16u(G.data_476970)));
+  wr16(packet.field_0x8, 4, sub_472c6e(highUint16(G.data_476970)));
   strcpy(packet.field_0x8.subarray(6), playerName);
   packet.field_0x8[0x19] = 0;
   wr16(packet.field_0x8, 0x1a, sub_472c6e(1));
@@ -182,7 +182,7 @@ export function receiveThreadMain(owner) {
 // (0x440542) passes a 0x14-byte local buffer (byte typed array).
 /** Shifts a big-endian multi-byte number right by one bit in place. */
 export function shiftBytesRightOneBit(bytes, length) {
-  let i = lo16s(length);
+  let i = int16(length);
   i = ((i - 1) << 16) >> 16;
   while (i >= 0) {
     const idx = i;

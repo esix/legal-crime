@@ -8,7 +8,7 @@
 // CList iteration modes for sub_41f3c2: 4 = first, 5 = next; sub_41f3e0 mode 8 = append.
 // <imports>
 import { initLayout } from "../runtime/layouts.js";
-import { cbyte, lo16s, lo16u } from "../runtime/mem.js";
+import { cbyte, int16, uint16 } from "../runtime/mem.js";
 import { CRefItem_48d48c } from "./classes.ts";
 import { readTickCount } from "./free_407e51.js";
 // </imports>
@@ -62,20 +62,20 @@ export class CMsgLog {
       if (!msgItem) {
         return 1;
       }
-      if (lo16u(this.messages.insertItem(8, msgItem)) !== 1) {
+      if (uint16(this.messages.insertItem(8, msgItem)) !== 1) {
         if (msgItem !== 0) {
           msgItem.destroy(1);
         }
         return 2;
       }
-      if (lo16s(this.messages.getCount()) > 0x14) {
+      if (int16(this.messages.getCount()) > 0x14) {
         do {
           msgItem = this.messages.navigate(4);
           this.messages.removeCurrent();
           if (msgItem !== 0) {
             msgItem.destroy(1);
           }
-        } while (lo16s(this.messages.getCount()) > 0x14);
+        } while (int16(this.messages.getCount()) > 0x14);
       }
       return 0;
     }
@@ -85,7 +85,7 @@ export class CMsgLog {
     // Returns the item's text (sub_43c7b0 = item+8) and writes item+0x110 (sub_43c790) through s0, or 0.
     /** Returns the first/next message text and writes its kind to outKind, or 0 when none. */
     iterateMessages(outKind: any, fromFirst: any) {
-      if (lo16u(this.messages.getCount()) === 0) {
+      if (uint16(this.messages.getCount()) === 0) {
         return 0;
       }
       let msgItem;
@@ -131,7 +131,7 @@ export class CMsgLog {
     getMessageCell(index: any) {
       // mov word [ebp-2], ax -> dword [ebp-4] = -1
       let location = -1;
-      if (lo16s(this.messages.getCount()) > index) {
+      if (int16(this.messages.getCount()) > index) {
         let i = 0;
         // ecx is still edi (sub_414d80 keeps ecx)
         let msgItem = this.messages.navigate(4);

@@ -3,7 +3,7 @@
 // display text, +0x208 = int32 (written by sub_426a30), +0x20c = int32 player count.
 // <imports>
 import { G } from "../runtime/globals.js";
-import { lo16s } from "../runtime/mem.js";
+import { int16 } from "../runtime/mem.js";
 import { CControl_Id01, CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete, sprintf, strcpy } from "./crt.js";
 // </imports>
@@ -70,17 +70,17 @@ export class CRefItem_48dda8 extends CRefItem {
         crtOperatorDelete(mapCtl);
         return 0;
       }
-      if (lo16s(mapCtl.getStartPointCount()) < 2) {
+      if (int16(mapCtl.getStartPointCount()) < 2) {
         crtOperatorDelete(mapCtl);
         return 0;
       }
-      const a3 = lo16s(mapCtl.getStartPointCount());
-      const a2 = lo16s(mapCtl.getMapHeight());
-      const a1 = lo16s(mapCtl.getMapWidth());
+      const a3 = int16(mapCtl.getStartPointCount());
+      const a2 = int16(mapCtl.getMapHeight());
+      const a1 = int16(mapCtl.getMapWidth());
       // string table, group 0x24, index 0
       const fmt = G.data_4a0cc0.getString(0x24, 0);
       sprintf(textBuf, fmt, nameBuf, a1, a2, a3);
-      this.playerCount = lo16s(mapCtl.getStartPointCount());
+      this.playerCount = int16(mapCtl.getStartPointCount());
       crtOperatorDelete(mapCtl);
       return 1;
     }

@@ -3,7 +3,7 @@
 // +0x34 detour flag, +0x38 detour waypoint, +0x3c 6-entry position history, +0x54 CPtr timestamp, +0x58 one-shot flag.
 // Also holds the free cdecl helper sub_428244 (ControlsCommands.md §4: CCommandEx static helper).
 // <imports>
-import { hi16s, hi16u, lo16s, ref } from "../runtime/mem.js";
+import { highInt16, highUint16, int16, ref } from "../runtime/mem.js";
 import { CCommand, CPtr, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.js";
 // </imports>
@@ -39,7 +39,7 @@ export class CCommandEx extends CCommand {
       const startBuf = new CPtr();    // [ebp-0x10] stack CPtr
       const nowBuf2 = new CPtr();     // [ebp-0xc] stack CPtr
       const wakeBuf = new CPtr();     // [ebp-0x8] stack CPtr
-      if (lo16s(eventCode) === 1) {
+      if (int16(eventCode) === 1) {
         this.actorStartPos = this.actor.getPosition() | 0;
       }
       const now = this.world.copyGameTimeTo(nowBuf);
@@ -161,9 +161,9 @@ export class CCommandEx extends CCommand {
       h[2].field_0x2 = h[1].field_0x2;
       h[1].field_0x0 = h[0].field_0x0;
       h[1].field_0x2 = h[0].field_0x2;
-      h[0].field_0x0 = lo16s(packedPos);
-      h[0].field_0x2 = hi16s(packedPos);
-      return hi16u(packedPos);                     // ax-only: ax = word [ebp+0xa] (upper eax bits are stale)
+      h[0].field_0x0 = int16(packedPos);
+      h[0].field_0x2 = highInt16(packedPos);
+      return highUint16(packedPos);                     // ax-only: ax = word [ebp+0xa] (upper eax bits are stale)
     }
 
     // Original: sub_4279b0 at 0x4279b0
@@ -174,8 +174,8 @@ export class CCommandEx extends CCommand {
       let i = 0;
       do {
         const e = this.positionHistory[(i << 16) >> 16];
-        if (e.field_0x0 === lo16s(packedPos)) {
-          if (e.field_0x2 === hi16s(packedPos)) {
+        if (e.field_0x0 === int16(packedPos)) {
+          if (e.field_0x2 === highInt16(packedPos)) {
             count = (count & 0xffff0000) | ((count + 1) & 0xffff);
           }
         }

@@ -3,7 +3,7 @@
 // word +0xa = sin_port, dword +0xc = sin_addr (flat fields per _layouts.json), dword +0x18.
 // Allocated in sub_4401e1, sub_4402e0, sub_440c90.
 // <imports>
-import { csbyte, fieldPtr, i16 } from "../runtime/mem.js";
+import { csbyte, fieldPtr, int16 } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_10, Ordinal_WSOCK32_52, Ordinal_WSOCK32_9 } from "../runtime/win32.js";
 import { CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete, memmove } from "./crt.js";
@@ -54,7 +54,7 @@ export class CRefItem_48d6b0 extends CRefItem {
         // Destination is &this->sinAddr (+0xc) (a scalar int32 field) and source a host byte buffer: deserialized by the
         // sub_469380 struct<->bytes rule. UNVERIFIED: the hostent shape comes from the WSOCK32
         // host stub (same form as sub_440c90 @0x440dd3).
-        memmove(fieldPtr(this, 0xc), hostEnt.field_0xc[0], i16(hostEnt.field_0xa));
+        memmove(fieldPtr(this, 0xc), hostEnt.field_0xc[0], int16(hostEnt.field_0xa));
       } else {
         this.sinAddr = Ordinal_WSOCK32_10(host) | 0;
       }

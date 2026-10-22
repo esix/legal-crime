@@ -36,7 +36,7 @@ import { callAddr } from "../runtime/fnreg.js";
 import { G } from "../runtime/globals.js";
 import { ro_f32, ro_i32, ro_u32 } from "../runtime/image.js";
 import { initLayout } from "../runtime/layouts.js";
-import { cbyte, hi16s, hi16u, i16, i8, idiv32, irem32, lo16s, lo16u, localRef, pack16, rd16s, rd32, setHi16, setLo16, u16, ugt, wr16, wr32 } from "../runtime/mem.js";
+import { cbyte, highInt16, highUint16, idiv32, int16, int8, irem32, localRef, pack16, rd16s, rd32, setHi16, setLo16, ugt, uint16, wr16, wr32 } from "../runtime/mem.js";
 import { abs, add, fcomSW, fromDouble, fromInt32, sqrt, toDouble, toFloat32 } from "../runtime/x87.js";
 import { CCadillac, CCharacter, CCommand_Id42, CControl_Id01, CControl_Id02, CControl_Id02Ex, CControl_Id05, CControl_Id07, CControl_Id19, CControl_Id50, CEmptyLot, CGameInput_Packet, CGameObject_Kind8, CGameOutput_Text, CNetMsg_49137c, CNetMsg_491394, CNetMsg_4913ac, CNetMsg_4913b8, CNetMsg_4913c4, CNetMsg_4913d0, CNetMsg_4913dc, CNetMsg_4913e8, CNetMsg_49140c, CNetMsg_491418, CNetMsg_491424, CPtr, CScheduler, CScheduler10, setClass } from "./classes.ts";
 import { crtChkstk, crtExit, crtOperatorDelete, crtSleep, crtVecCtor, crtVecDtor, fclose, feof, fopen, fscanf, memmove, pow, rand, sprintf, strcmp } from "./crt.js";
@@ -65,8 +65,8 @@ export class CWorld {
     // Object lookup: returns objectTable (+0x12)[id] if id < objectCount (+0x16), else 0.
     /** Return world object for id from the object table, or 0 if out of range */
     getObjectById(id: any) {
-        if (u16(this.objectCount) > u16(id)) {
-            return this.objectTable[u16(id)];
+        if (uint16(this.objectCount) > uint16(id)) {
+            return this.objectTable[uint16(id)];
         }
         return 0;
     }
@@ -78,7 +78,7 @@ export class CWorld {
     /** Store episode index and load its episode\epN.epi file */
     loadEpisode(episode: any, unused: any) {
         this.isRandomStart = 0;
-        const epIndex = lo16s(episode);
+        const epIndex = int16(episode);
         this.episodeIndex = epIndex;
         return this.parseEpisodeFile(ro_u32(0x48d1f4 + epIndex * 4));
     }
@@ -159,7 +159,7 @@ export class CWorld {
     // then `fld dword [eax]`: s0 is a ref and the function returns it.
     /** Writes per-category float factor [index] (+0x4d6) to outValue and returns it */
     getCategoryFactor(outValue: any, index: any) {
-        const st0 = fromDouble(this.categoryFactorTable[i16(index)]);
+        const st0 = fromDouble(this.categoryFactorTable[int16(index)]);
         outValue.set(toFloat32(st0));
         return outValue;
     }
@@ -225,13 +225,13 @@ export class CWorld {
         }
         const objectId = this.getCellObjectId(packedCell);
         const cellObj = this.getObjectById(objectId);
-        if (lo16s(packedCell) === lo16s(packedGoal) && hi16s(packedCell) === hi16s(packedGoal)) {
+        if (int16(packedCell) === int16(packedGoal) && highInt16(packedCell) === highInt16(packedGoal)) {
             return 6;
         }
         if (this.canObjectEnterCell(mover, packedCell) === 0) {
             return 0;
         }
-        const occupantCount = u16(cellObj.countLiveOccupants());
+        const occupantCount = uint16(cellObj.countLiveOccupants());
         if (occupantCount === 0) {
             if (cellObj.getKind() === 2) {
                 return 5;
@@ -275,16 +275,16 @@ export class CWorld {
     /** Tries both perpendicular directions (random order) to get around; returns one, or 5 if none. */
     findSidestepDirection(mover: any, packedCell: any, packedGoal: any, direction: any) {
         // mov bx, word [ebp+0x18]. Only bx is loaded; the upper half of ebx is the caller's stale ebx.
-        const dir = lo16s(direction);
+        const dir = int16(direction);
         let turn = randomBelow(2);
         turn = (turn + turn) | 0;
         turn = (turn + 1) | 0;
         // s3; stays on the stack for sub_427cc0, _abi.md §8 0x427e3b
-        const sideDir = ((dir + lo16s(turn)) % 4) | 0;     // edx (signed remainder; | 0 keeps int32, no -0)
+        const sideDir = ((dir + int16(turn)) % 4) | 0;     // edx (signed remainder; | 0 keeps int32, no -0)
         const sideCell = stepCellInDirection(packedCell, sideDir);
         // preserved by sub_427c28
         const sideClass = this.classifyPathCellForMover(mover, sideCell, packedGoal);
-        if (lo16s(sideClass) > 3) {
+        if (int16(sideClass) > 3) {
             // push ebx (stays on the stack for the second sub_427c28, _abi.md §8 0x427e5a). That callee
             // reads only word [ebp+0xc] (movsx), so the stale upper half of ebx is never used: bx is passed.
             const sideCell2 = stepCellInDirection(packedCell, sideDir);
@@ -294,10 +294,10 @@ export class CWorld {
             }
         }
         // s3; stays on the stack for sub_427cc0, _abi.md §8 0x427ea7
-        const altDir = (((dir + lo16s(turn)) + 2) % 4) | 0; // edx (signed remainder; int32, no -0)
+        const altDir = (((dir + int16(turn)) + 2) % 4) | 0; // edx (signed remainder; int32, no -0)
         const altCell = stepCellInDirection(packedCell, altDir);
         const altClass = this.classifyPathCellForMover(mover, altCell, packedGoal);
-        if (lo16s(altClass) > 3) {
+        if (int16(altClass) > 3) {
             // stays on the stack for the second sub_427c28, _abi.md §8 0x427ec6; low word read only
             const altCell2 = stepCellInDirection(packedCell, altDir);
             const altNext = stepCellInDirection(altCell2, dir);
@@ -318,37 +318,37 @@ export class CWorld {
     chooseStepDirectionTowardGoal(mover: any, packedCell: any, packedGoal: any, packedLineStart: any, packedLineEnd: any) {
         let dirCount = 0;                                          // only si is used
         const w = new Int16Array(4);                         // [ebp-0x20], [ebp-0x1e], [ebp-0x1c], [ebp-0x1a]
-        if (lo16s(packedCell) === lo16s(packedGoal) && hi16s(packedCell) === hi16s(packedGoal)) {
+        if (int16(packedCell) === int16(packedGoal) && highInt16(packedCell) === highInt16(packedGoal)) {
             return 4;
         }
         w[0] = 5;
         w[1] = 5;
-        if (lo16s(packedCell) < lo16s(packedGoal)) {
-            const i = dirCount; dirCount = (dirCount + 1) & 0xffff; w[lo16s(i)] = 2;
+        if (int16(packedCell) < int16(packedGoal)) {
+            const i = dirCount; dirCount = (dirCount + 1) & 0xffff; w[int16(i)] = 2;
         }
-        if (lo16s(packedCell) > lo16s(packedGoal)) {
-            const i = dirCount; dirCount = (dirCount + 1) & 0xffff; w[lo16s(i)] = 0;
+        if (int16(packedCell) > int16(packedGoal)) {
+            const i = dirCount; dirCount = (dirCount + 1) & 0xffff; w[int16(i)] = 0;
         }
-        if (hi16s(packedCell) < hi16s(packedGoal)) {
-            const i = dirCount; dirCount = (dirCount + 1) & 0xffff; w[lo16s(i)] = 1;
+        if (highInt16(packedCell) < highInt16(packedGoal)) {
+            const i = dirCount; dirCount = (dirCount + 1) & 0xffff; w[int16(i)] = 1;
         }
-        if (hi16s(packedCell) > hi16s(packedGoal)) {
-            const i = dirCount; dirCount = (dirCount + 1) & 0xffff; w[lo16s(i)] = 3;
+        if (highInt16(packedCell) > highInt16(packedGoal)) {
+            const i = dirCount; dirCount = (dirCount + 1) & 0xffff; w[int16(i)] = 3;
         }
         w[2] = 0;
         w[3] = 0;
         let j = 0;
-        if (lo16s(dirCount) > 0) {
+        if (int16(dirCount) > 0) {
             do {
                 // s3; stays on the stack for sub_427cc0, _abi.md §8 0x427fb7
                 // push dword [ebp+ecx-0x20] (w[bx] | w[bx+1]<<16;
                 // sub_427c28 reads only the low word)
-                const slot = lo16s(j);
+                const slot = int16(j);
                 const nextCell = stepCellInDirection(packedCell, pack16(w[slot], w[slot + 1]));
                 const cellClass = this.classifyPathCellForMover(mover, nextCell, packedGoal);
                 w[2 + slot] = cellClass;
                 j = (j + 1) & 0xffff;
-            } while (lo16s(j) < lo16s(dirCount));
+            } while (int16(j) < int16(dirCount));
         }
         if (w[2] < w[3]) {
             const savedClass = w[2];
@@ -371,10 +371,10 @@ export class CWorld {
         if (w[2] !== w[3]) {
             // jne 0x428061. 0x42801e: cmp word [ebp-0x1c], 4
             if (w[3] === 0 && w[2] < 4) {
-                const phaseMod = i8(this.getSyncPhase()) % 3;
+                const phaseMod = int8(this.getSyncPhase()) % 3;
                 if (phaseMod !== 0) {
                     const sidestep = this.findSidestepDirection(mover, packedCell, packedGoal, pack16(w[0], w[1]));
-                    if (lo16s(sidestep) !== 5) {
+                    if (int16(sidestep) !== 5) {
                         return sidestep;
                     }
                 }
@@ -399,7 +399,7 @@ export class CWorld {
             const pick = randomBelow(2);
             // ax-only (upper eax = sign of the cwde)
             // sub_43b187(2) is rand() % 2 (0x43b18a..0x43b196), so the index is 0 or 1.
-            return w[lo16s(pick)];
+            return w[int16(pick)];
         }
         const sw_2 = fcomSW(fromDouble(distA), fromDouble(distB));
         if ((sw_2 & 0x400) === 0) {
@@ -431,21 +431,21 @@ export class CWorld {
       let i = 0;
       do {
         const slotOff = ((i << 16) >> 16) << 2;
-        wr16(fr, 0x10 + slotOff, lo16s(startPos));
-        wr16(fr, 0x12 + slotOff, hi16s(startPos));
+        wr16(fr, 0x10 + slotOff, int16(startPos));
+        wr16(fr, 0x12 + slotOff, highInt16(startPos));
         i = (i + 1) & 0xffff;
       } while (i < 4);
       // ax still holds word [ebp+0x12] (last load @0x4282da)
-      if (hi16s(startPos) < hi16s(goalPos)) {
+      if (highInt16(startPos) < highInt16(goalPos)) {
         wr16(fr, 2, 1);
       }
-      if (hi16s(startPos) > hi16s(goalPos)) {
+      if (highInt16(startPos) > highInt16(goalPos)) {
         wr16(fr, 6, 1);
       }
-      if (lo16s(startPos) < lo16s(goalPos)) {
+      if (int16(startPos) < int16(goalPos)) {
         wr16(fr, 4, 1);
       }
-      if (lo16s(startPos) > lo16s(goalPos)) {
+      if (int16(startPos) > int16(goalPos)) {
         wr16(fr, 0, 1);
       }
       if (!(((this.getMapWidth() << 16) >> 16) > 0)) {
@@ -544,12 +544,12 @@ export class CWorld {
     destroy() {
         setClass(this, CWorld);
         let i = 0;
-        if (u16(this.objectCount) !== 0) {
+        if (uint16(this.objectCount) !== 0) {
             do {
                 // raw operator delete, no virtual dtor; WorldScheduler.md §B.3
-                crtOperatorDelete(this.objectTable[u16(i)]);
-                i = i16(i + 1);
-            } while (u16(this.objectCount) > u16(i));
+                crtOperatorDelete(this.objectTable[uint16(i)]);
+                i = int16(i + 1);
+            } while (uint16(this.objectCount) > uint16(i));
         }
         this.objectCount = 0;
         const table = this.objectTable;
@@ -558,12 +558,12 @@ export class CWorld {
         }
         if (this.cellGridRows !== 0) {
             i = 0;
-            if (i16(this.mapHeight) > 0) {
+            if (int16(this.mapHeight) > 0) {
                 do {
                     // free one grid row
-                    crtOperatorDelete(this.cellGridRows[u16(i)]);
-                    i = i16(i + 1);
-                } while (u16(i) < i16(this.mapHeight));
+                    crtOperatorDelete(this.cellGridRows[uint16(i)]);
+                    i = int16(i + 1);
+                } while (uint16(i) < int16(this.mapHeight));
             }
             crtOperatorDelete(this.cellGridRows);
         }
@@ -580,8 +580,8 @@ export class CWorld {
     // Allocates the map grid (WorldScheduler.md §B.1/§B.2) and fills every cell with 0xea60 (empty).
     /** Allocates the width x height map grid and fills every cell with the empty id */
     initMapGrid(width: any, height: any): any {
-        const h = i16(height);
-        const w = i16(width);
+        const h = int16(height);
+        const w = int16(width);
         this.mapWidth = w;
         this.mapHeight = h;
         this.halfMapWidth = (w - (w >> 31)) >> 1;
@@ -591,27 +591,27 @@ export class CWorld {
         this.cellGridRows = new Array(h).fill(0);
         let rowIdx = 0;
         if (h > rowIdx) {
-            const rowBytes = i16(width) + i16(width);
+            const rowBytes = int16(width) + int16(width);
             do {
                 // operator new(W*2) @0x43a8d1: raw buffer of W uint16 cells, see the file header.
                 // UNVERIFIED: a negative W (operator new of a huge unsigned size) is not modelled; Uint16Array throws.
                 this.cellGridRows[rowIdx] = new Uint16Array(rowBytes >> 1);
-                rowIdx = i16(rowIdx + 1);
+                rowIdx = int16(rowIdx + 1);
             } while (rowIdx < h);
         }
         let result = 0;
         let cellX = 0;                     // x, low word of the packed dword
-        if (i16(this.mapWidth) > 0) {
+        if (int16(this.mapWidth) > 0) {
             do {
                 let cellY = 0;             // y, high word
-                if (i16(this.mapHeight) > 0) {
+                if (int16(this.mapHeight) > 0) {
                     do {
                         result = this.setCellObjectId(pack16(cellX, cellY), 0xea60);
-                        cellY = i16(cellY + 1);
-                    } while (i16(this.mapHeight) > cellY);
+                        cellY = int16(cellY + 1);
+                    } while (int16(this.mapHeight) > cellY);
                 }
-                cellX = i16(cellX + 1);
-            } while (i16(this.mapWidth) > cellX);
+                cellX = int16(cellX + 1);
+            } while (int16(this.mapWidth) > cellX);
         }
         // eax = 0 (0x43a8eb) or the ax value left by the last sub_43a965 call; no caller uses it (0x4036ae)
         return result;
@@ -630,9 +630,9 @@ export class CWorld {
     // Writes one map cell: row y, column x (WorldScheduler.md §B.2).
     /** Writes an object id into the map cell at packed (x,y) */
     setCellObjectId(packedPos: any, objectId: any) {
-        const id = lo16u(objectId);
-        const x = lo16s(packedPos);
-        const y = hi16s(packedPos);
+        const id = uint16(objectId);
+        const x = int16(packedPos);
+        const y = highInt16(packedPos);
         this.cellGridRows[y][x] = id;
         // ax-only return: upper eax bits are the caller's stale eax
         return id;
@@ -643,7 +643,7 @@ export class CWorld {
     // the next id and, for kind-1 objects, stamps its id over its map footprint. Returns the id in ax.
     /** Assigns the next object id, stores it in the table, stamps static footprints; returns id */
     registerObject(object: any) {
-        if (!(u16(this.objectCount) < 0xea60)) {
+        if (!(uint16(this.objectCount) < 0xea60)) {
             // "Maximum number of objects exceeded."
             appendErrorLog(0x48d25c, 0x525);
             crtExit(1);
@@ -651,17 +651,17 @@ export class CWorld {
         // The dword push also covers the +0x18 gap; per decision X1 it is ported as the 16-bit field.
         object.setObjectId(this.objectCount);
         let newId = this.objectCount;
-        this.objectCount = u16(this.objectCount + 1);
+        this.objectCount = uint16(this.objectCount + 1);
         newId = newId & 0xffff;
         this.objectTable[newId] = object;
         object.onAddedToWorld();
-        if (lo16u(object.getPlacementKind()) === 1) {
+        if (uint16(object.getPlacementKind()) === 1) {
             let block: any = 0;
-            const footSize = lo16s(object.getFootprintSize());
+            const footSize = int16(object.getFootprintSize());
             // packed x | y<<16
             const pos = object.getPosition();
-            let cellX = lo16s(pos);
-            const originY = hi16s(pos);
+            let cellX = int16(pos);
+            const originY = highInt16(pos);
             const originX = cellX;
             const minX = originX - footSize;
             if (minX < originX) {
@@ -675,7 +675,7 @@ export class CWorld {
                         do {
                             // = x | y<<16, var_24 low, var_22 high
                             const cellId = this.getCellObjectId(pack16(cellX, cellY));
-                            if (u16(cellId) !== 0xea60) {
+                            if (uint16(cellId) !== 0xea60) {
                                 // (sub_43ab22 reads only the low word); mov edi, eax
                                 const occupant = this.getObjectById(cellId);
                                 block = occupant.getParentBlock();
@@ -685,11 +685,11 @@ export class CWorld {
                             }
                             // push dword [ebp-0x24]; mov ecx, ebx; call sub_43a965 (ret 8; it reads only the
                             // low word of the id slot, whose upper half is the stale pointer half of ecx)
-                            this.setCellObjectId(pack16(cellX, cellY), u16(this.objectCount - 1));
-                            cellY = i16(cellY - 1);
+                            this.setCellObjectId(pack16(cellX, cellY), uint16(this.objectCount - 1));
+                            cellY = int16(cellY - 1);
                         } while (cellY > minY);
                     }
-                    cellX = i16(cellX - 1);
+                    cellX = int16(cellX - 1);
                 } while (cellX > minX);
             }
             object.setParentBlock(block);
@@ -699,15 +699,15 @@ export class CWorld {
         }
         // dec ax. ax-only return:
         // the upper eax bits are stale.
-        return u16(this.objectCount - 1);
+        return uint16(this.objectCount - 1);
     }
 
     // Original: sub_43ab00 at 0x43ab00
     // thiscall (this, s0 = packed x | y<<16), ret 4 (0x43ab1f). Reads one map cell (object id) in ax.
     /** Returns the object id stored in the map cell at packed (x,y) */
     getCellObjectId(packedPos: any) {
-        const cellX = lo16s(packedPos);
-        const cellY = hi16s(packedPos);
+        const cellX = int16(packedPos);
+        const cellY = highInt16(packedPos);
         // ax-only return: the upper eax bits are the sign extension of x.
         return this.cellGridRows[cellY][cellX];
     }
@@ -717,12 +717,12 @@ export class CWorld {
     // the scheduler (WorldScheduler.md §B.3).
     /** Clears the object's table slot, detaches it from its host and removes its events */
     unregisterObject(object: any) {
-        if (lo16u(object.getObjectId()) !== 0) {
+        if (uint16(object.getObjectId()) !== 0) {
             const id = object.getObjectId() & 0xffff;
             this.objectTable[id] = 0;
         }
         object.onRemovedFromWorld();
-        const placement = lo16s(object.getPlacementKind());
+        const placement = int16(object.getPlacementKind());
         switch (placement) {
             case 1:
                 break;
@@ -755,7 +755,7 @@ export class CWorld {
             if ((lastPhase & 0xff) !== 0xff) {
                 this.scheduler.advanceCursorHour();
             }
-            this.lastAppliedSyncPhase = i8(this.syncPhase);
+            this.lastAppliedSyncPhase = int8(this.syncPhase);
             const pending = this.scheduler.countPendingEventsInHour();
             const numer = (((getAppTicksPerSecond() + pending) | 0) - 1) | 0;
             const ticksPerSec = getAppTicksPerSecond();
@@ -886,7 +886,7 @@ export class CWorld {
     pickUniqueRandomName(nameKind: any, owner: any) {
         let name = 0;
         let tries = 5;
-        const kindIdx = lo16s(nameKind) - 1;
+        const kindIdx = int16(nameKind) - 1;
         if (!ugt(kindIdx, 5)) {
             // jmp dword [4*ebx + 0x48d294] (jump table, 6 entries, _globals.md: 43b027 43b064
             // 43b0a1 43b0de 43b117 43b14c)
@@ -1090,12 +1090,12 @@ export class CWorld {
     acknowledgeSyncPhase(unused1: any, phase: any) {
         if (this.isHost !== 0) {
             if ((this.syncPhase & 0xff) === (phase & 0xff)) {
-                this.phaseAckCount = i16(this.phaseAckCount + 1);
-                if (u16(this.phaseAckCount) === u16(this.playerCount)) {
+                this.phaseAckCount = int16(this.phaseAckCount + 1);
+                if (uint16(this.phaseAckCount) === uint16(this.playerCount)) {
                     if (this.isLocalTurnDone !== 0) {
                         // [ebp-0x4] upper 3 bytes = the caller's stale eax (push eax at 0x43b3e4); sub_4047e2
                         // reads only the low byte (0x4047fb: mov al, byte [ebp+0x8]).
-                        const nextPhase = i8((i8(this.syncPhase) + 1) % 0x80);
+                        const nextPhase = int8((int8(this.syncPhase) + 1) % 0x80);
                         let cmd = new CControl_Id05().initControlId05(nextPhase);  // decision X2 (ctor sub_4047e2 = CControl_Id05)
                         this.issueCommand(cmd);
                     }
@@ -1111,7 +1111,7 @@ export class CWorld {
     beginLockstepTurn(turnIndex: any) {
         let phase = this.syncPhase;
         if ((phase & 0xff) !== (turnIndex & 0xff)) {
-            phase = i8(turnIndex);
+            phase = int8(turnIndex);
             this.syncPhase = phase;
             this.phaseAckCount = 0;
             this.isLocalTurnDone = 0;
@@ -1127,10 +1127,10 @@ export class CWorld {
         if (this.isHost !== 0) {
             const doneFlag: number = 1;
             this.isLocalTurnDone = doneFlag;
-            if (u16(this.phaseAckCount) === u16(this.playerCount) && doneFlag !== 0) {
+            if (uint16(this.phaseAckCount) === uint16(this.playerCount) && doneFlag !== 0) {
                 // [ebp-0x4] upper 3 bytes = the caller's stale eax (push eax at 0x43b493); sub_4047e2 reads
                 // only the low byte (0x4047fb: mov al, byte [ebp+0x8]).
-                const nextPhase = i8((i8(this.syncPhase) + 1) % 0x80);
+                const nextPhase = int8((int8(this.syncPhase) + 1) % 0x80);
                 let control = new CControl_Id05().initControlId05(nextPhase);  // decision X2 (ctor sub_4047e2 = CControl_Id05)
                 this.issueCommand(control);
             }
@@ -1180,16 +1180,16 @@ export class CWorld {
         if (cand !== 0) {
             do {
                 if (cand.isAlive() !== 0) {
-                    n = u16(n + 1);
+                    n = uint16(n + 1);
                 }
                 cand = players.seek(5, 0);
             } while (cand !== 0);
         }
-        if (u16(n) < 2) {
+        if (uint16(n) < 2) {
             if (this.localPlayer.isAlive() !== 0) {
                 const playerNum = this.localPlayer.getPlayerNumber();
                 let print = 1;
-                if (lo16u(isNetPlayerStatusNegative(playerNum)) !== 0) {
+                if (uint16(isNetPlayerStatusNegative(playerNum)) !== 0) {
                     const gameTime = this.copyGameTimeTo(timeTmp).getValue();
                     const endTime = Math.imul(getBaseTimeInterval(), 0x384);
                     if ((gameTime | 0) === (endTime)) {
@@ -1215,14 +1215,14 @@ export class CWorld {
             index = 0;
             cand = players.seek(4, 0);
             if (cand !== 0) {
-                if (i16(n) > 0 || cand.isAlive() === 0) {
+                if (int16(n) > 0 || cand.isAlive() === 0) {
                     for (;;) {
-                        index = i16(index + 1);
+                        index = int16(index + 1);
                         cand = players.seek(5, 0);
                         if (cand === 0) {
                             break;
                         }
-                        if (index < i16(n)) {
+                        if (index < int16(n)) {
                             continue;
                         }
                         if (cand.isAlive() === 0) {
@@ -1248,7 +1248,7 @@ export class CWorld {
             } else {
                 hasMore = 0;
             }
-            n = i16(index + 1);
+            n = int16(index + 1);
             if (hasMore === 0 || alliedFound !== 0) {
                 break;
             }
@@ -1278,10 +1278,10 @@ export class CWorld {
         for (;;) {
             if (!(negRadius > radius)) {
                 // low word: var_10 + y
-                const maxY = i16(radius + hi16s(origin));
-                let cellX = i16(negRadius + lo16s(origin));
-                const minY = i16(negRadius + hi16s(origin));
-                const maxX = i16(radius + lo16s(origin));
+                const maxY = int16(radius + highInt16(origin));
+                let cellX = int16(negRadius + int16(origin));
+                const minY = int16(negRadius + highInt16(origin));
+                const maxX = int16(radius + int16(origin));
                 do {
                     if (!(negRadius > radius)) {
                         let cellY = minY;
@@ -1300,14 +1300,14 @@ export class CWorld {
                                     return road;
                                 }
                             }
-                            cellY = i16(cellY + 1);
+                            cellY = int16(cellY + 1);
                         } while (cellY <= maxY);
                     }
-                    cellX = i16(cellX + 1);
+                    cellX = int16(cellX + 1);
                 } while (maxX >= cellX);
             }
-            negRadius = i16(negRadius - 1);
-            radius = i16(radius + 1);
+            negRadius = int16(negRadius - 1);
+            radius = int16(radius + 1);
         }
     }
 
@@ -1321,10 +1321,10 @@ export class CWorld {
         let negRadius = -1;
         for (;;) {
             if (!(negRadius > radius)) {
-                const maxY = i16(radius + hi16s(origin));
-                let cellX = i16(negRadius + lo16s(origin));
-                const minY = i16(negRadius + hi16s(origin));
-                const maxX = i16(radius + lo16s(origin));
+                const maxY = int16(radius + highInt16(origin));
+                let cellX = int16(negRadius + int16(origin));
+                const minY = int16(negRadius + highInt16(origin));
+                const maxX = int16(radius + int16(origin));
                 do {
                     if (!(negRadius > radius)) {
                         let cellY = minY;
@@ -1345,14 +1345,14 @@ export class CWorld {
                                     return road;
                                 }
                             }
-                            cellY = i16(cellY + 1);
+                            cellY = int16(cellY + 1);
                         } while (cellY <= maxY);
                     }
-                    cellX = i16(cellX + 1);
+                    cellX = int16(cellX + 1);
                 } while (maxX >= cellX);
             }
-            negRadius = i16(negRadius - 1);
-            radius = i16(radius + 1);
+            negRadius = int16(negRadius - 1);
+            radius = int16(radius + 1);
         }
     }
 
@@ -1365,10 +1365,10 @@ export class CWorld {
         let negRadius = -1;
         for (;;) {
             if (!(negRadius > radius)) {
-                const maxY = i16(radius + lo16s(y));
-                let cellX = i16(negRadius + lo16s(x));
-                const minY = i16(negRadius + lo16s(y));
-                const maxX = i16(radius + lo16s(x));
+                const maxY = int16(radius + int16(y));
+                let cellX = int16(negRadius + int16(x));
+                const minY = int16(negRadius + int16(y));
+                const maxX = int16(radius + int16(x));
                 do {
                     if (!(negRadius > radius)) {
                         let cellY = minY;
@@ -1386,14 +1386,14 @@ export class CWorld {
                                     return road;
                                 }
                             }
-                            cellY = i16(cellY + 1);
+                            cellY = int16(cellY + 1);
                         } while (cellY <= maxY);
                     }
-                    cellX = i16(cellX + 1);
+                    cellX = int16(cellX + 1);
                 } while (maxX >= cellX);
             }
-            negRadius = i16(negRadius - 1);
-            radius = i16(radius + 1);
+            negRadius = int16(negRadius - 1);
+            radius = int16(radius + 1);
         }
     }
 
@@ -1403,21 +1403,21 @@ export class CWorld {
     /** Fills the building's square footprint with new CEmptyLot objects, then removes the building. */
     replaceBuildingWithEmptyLots(building: any) {
         let offX = 0;
-        if (lo16s(building.getFootprintSize()) > 0) {
+        if (int16(building.getFootprintSize()) > 0) {
             do {
                 let offY = 0;
-                if (lo16s(building.getFootprintSize()) > offY) {
+                if (int16(building.getFootprintSize()) > offY) {
                     do {
                         let lotPos = building.getPosition();
-                        lotPos = setLo16(lotPos, lo16s(lotPos) - offX);
-                        lotPos = setHi16(lotPos, hi16s(lotPos) - offY);
+                        lotPos = setLo16(lotPos, int16(lotPos) - offX);
+                        lotPos = setHi16(lotPos, highInt16(lotPos) - offY);
                         let lot = new CEmptyLot().initEmptyLot(this, lotPos);
                         this.registerObject(lot);
-                        offY = i16(offY + 1);
-                    } while (lo16s(building.getFootprintSize()) > offY);
+                        offY = int16(offY + 1);
+                    } while (int16(building.getFootprintSize()) > offY);
                 }
-                offX = i16(offX + 1);
-            } while (lo16s(building.getFootprintSize()) > offX);
+                offX = int16(offX + 1);
+            } while (int16(building.getFootprintSize()) > offX);
         }
         // eax not written afterwards
         return this.unregisterObject(building);
@@ -1428,14 +1428,14 @@ export class CWorld {
     // Copies count dwords into +0x1a8 (no bound check against its 200 entries) and stores count in +0x4c8.
     /** Copies count packed start positions into +0x1a8 and stores the count in +0x4c8. */
     setStartPositions(packedPositions: any, count: any) {
-        const byteCount = i16(count) << 2;
+        const byteCount = int16(count) << 2;
         // (memcpy, cdecl; its 0xc bytes are popped at 0x43bdae). &this->startPositions (+0x1a8) is the embedded array itself.
         // UNVERIFIED: original can overflow startPositions (+0x1a8) here when count > 200.
         // The only caller (sub_403690 0x4036bd) passes elemPtr(CControl_Id01.field_0x754e, 0, 4), an array of 4-byte
         // {int16, int16} structs; startPositions (+0x1a8) is a Uint32Array per _layouts.json, so sub_469380 serializes the records
         // into its bytes (struct<->bytes, §12b).
         memmove(this.startPositions, packedPositions, byteCount);
-        const count16 = lo16s(count);
+        const count16 = int16(count);
         this.startPositionCount = count16;
         // eax = upper half of sub_469380's return (the dst pointer) | ax; the pointer half is not representable.
         // No caller uses the result (CControl_Id01 sub_403690 0x4036bd). Returns the ax value.
@@ -1450,44 +1450,44 @@ export class CWorld {
     pickFreeStartPosition(outPackedPos: any) {
         let freeCount = 0;
         let idx = 0;
-        if (i16(this.startPositionCount) > 0) {
+        if (int16(this.startPositionCount) > 0) {
             // register caching only
             do {
-                const cellObj = this.getObjectById(this.getCellObjectId(this.startPositions[i16(idx)] | 0));
+                const cellObj = this.getObjectById(this.getCellObjectId(this.startPositions[int16(idx)] | 0));
                 if (cellObj.getOwner() === 0) {
-                    freeCount = i16(freeCount + 1);
+                    freeCount = int16(freeCount + 1);
                 }
-                idx = i16(idx + 1);
-            } while (i16(this.startPositionCount) > idx);
+                idx = int16(idx + 1);
+            } while (int16(this.startPositionCount) > idx);
         }
         if (freeCount === 0) {
             return 0;
         }
-        if (i16(this.isRandomStart) !== 0) {
+        if (int16(this.isRandomStart) !== 0) {
             let cellObj;
             do {
                 // (the dword push also covers +0x4ca; sub_43b187 reads only the low word — decision X1)
                 idx = randomBelow(this.startPositionCount);
-                cellObj = this.getObjectById(this.getCellObjectId(this.startPositions[i16(idx)] | 0));
+                cellObj = this.getObjectById(this.getCellObjectId(this.startPositions[int16(idx)] | 0));
             } while (cellObj.getOwner() !== 0);
         } else {
             idx = 0;
-            if (!(i16(this.startPositionCount) > 0)) {
+            if (!(int16(this.startPositionCount) > 0)) {
                 return 0;
             }
             // lea of +0x1a8 / +0x4c8 into [ebp-0xc] / [ebp-0x8] (register caching only)
             for (;;) {
-                const cellObj = this.getObjectById(this.getCellObjectId(this.startPositions[i16(idx)] | 0));
+                const cellObj = this.getObjectById(this.getCellObjectId(this.startPositions[int16(idx)] | 0));
                 if (cellObj.getOwner() === 0) {
                     break;                  // -> 0x43be66
                 }
-                idx = i16(idx + 1);
-                if (!(i16(this.startPositionCount) > idx)) {
+                idx = int16(idx + 1);
+                if (!(int16(this.startPositionCount) > idx)) {
                     return 0;
                 }
             }
         }
-        outPackedPos.set(this.startPositions[i16(idx)]);
+        outPackedPos.set(this.startPositions[int16(idx)]);
         return 1;
     }
 
@@ -1530,19 +1530,19 @@ export class CWorld {
     // thiscall (this, s0 = packed x | y<<16), ret 4 (0x43bfee). InBounds: 0 <= x < W and 0 <= y < H.
     /** Returns 1 if packed (x, y) satisfies 0 <= x < width and 0 <= y < height, else 0. */
     isCellInMapBounds(packedCell: any) {
-        let ax = lo16s(packedCell);
+        let ax = int16(packedCell);
         if (ax < 0) {
             return 0;
         }
-        const y = hi16s(packedCell);
+        const y = highInt16(packedCell);
         if (y < 0) {
             return 0;
         }
-        const width = i16(this.mapWidth);
+        const width = int16(this.mapWidth);
         if (width <= ax) {
             return 0;
         }
-        ax = i16(this.mapHeight);
+        ax = int16(this.mapHeight);
         if (ax > y) {
             return 1;
         }
@@ -1554,7 +1554,7 @@ export class CWorld {
     /** Returns the per-category level word +0x4f2[categoryIndex]. */
     getCategoryLevel(categoryIndex: any) {
         // eax keeps the upper half of the index (callers use only ax).
-        return (categoryIndex & 0xffff0000) | lo16u(this.categoryLevels[categoryIndex]);
+        return (categoryIndex & 0xffff0000) | uint16(this.categoryLevels[categoryIndex]);
     }
 
     // Original: sub_43c150 at 0x43c150
@@ -1627,7 +1627,7 @@ export class CWorld {
             // sub_408a70 then reads stack garbage; zero-filled here.
             const successText = new Uint8Array(0x1000);
             // episode file name ptr
-            const fileName = ro_u32(0x48d1f4 + i16(this.episodeIndex) * 4);
+            const fileName = ro_u32(0x48d1f4 + int16(this.episodeIndex) * 4);
             // (cdecl, no cleanup here: its 4 slots stay on the stack until 0x43c256)
             readEpisodeSection(0x48d2d8, fileName, successText, 0x1000);
             // (7 slots: its 3 pushes plus sub_468006's 4 leftover slots 0x48d2d8/file/buf/0x1000 — stack-sharing, §7a)
@@ -1639,7 +1639,7 @@ export class CWorld {
             // sub_408a70 then reads stack garbage; zero-filled here.
             const failureText = new Uint8Array(0x1000);
             // episode file name ptr
-            const fileName = ro_u32(0x48d1f4 + i16(this.episodeIndex) * 4);
+            const fileName = ro_u32(0x48d1f4 + int16(this.episodeIndex) * 4);
             // (cdecl, no cleanup here: its 4 slots stay on the stack until 0x43c293)
             readEpisodeSection(0x48d2e4, fileName, failureText, 0x1000);
             // (7 slots: its 3 pushes plus sub_468006's 4 leftover slots 0x48d2e4/file/buf/0x1000 — stack-sharing, §7a)
@@ -1656,7 +1656,7 @@ export class CWorld {
     // Returns ax only (the word argument); the upper 16 bits of eax are the caller's stale eax.
     /** Stores the episode RANDOM flag (+0x4ca) selecting random vs first-free start positions. */
     setRandomStartPositions(randomFlag: any) {
-        const flag = lo16s(randomFlag);
+        const flag = int16(randomFlag);
         this.isRandomStart = flag;
         return flag;                                          // ax-only result
     }
@@ -1668,17 +1668,17 @@ export class CWorld {
     // and sqrt(pow(dx',2) + pow(dy',2)) <= r; else 0.
     /** Returns 1 if buffer cell (dx,dy) is set, in bounds, see-through and within radius, else 0. */
     isVisibilityCellLit(visBuffer: any, packedCenter: any, dx: any, dy: any, radius: any) {
-      const rad = lo16s(radius);
-      let idx = lo16s(dy);
+      const rad = int16(radius);
+      let idx = int16(dy);
       idx = (idx + rad) | 0;
       const rowStride = 2 * rad + 1;
       idx = Math.imul(idx, rowStride);
-      idx = (idx + lo16s(dx)) | 0;
+      idx = (idx + int16(dx)) | 0;
       if (cbyte(visBuffer, (idx + rad) | 0) !== 1) {
         return 0;
       }
-      const cellX = (lo16s(packedCenter) + dx) & 0xffff;
-      const cellY = (hi16s(packedCenter) + dy) & 0xffff;
+      const cellX = (int16(packedCenter) + dx) & 0xffff;
+      const cellY = (highInt16(packedCenter) + dy) & 0xffff;
       const pos = pack16(cellX, cellY);                  // dword [ebp-0x14]
       if (this.isCellInMapBounds(pos) === 0) {
         return 0;
@@ -1690,9 +1690,9 @@ export class CWorld {
       }
       // push 0 → y = 2.0 (double)
       // add esp, 0x10 @0x447175
-      const st0_1 = pow(toDouble(fromInt32(lo16s(cellX) - lo16s(packedCenter))), 2.0);
+      const st0_1 = pow(toDouble(fromInt32(int16(cellX) - int16(packedCenter))), 2.0);
       // 0x447196: fstp tbyte [ebp-0x10] (first result kept)
-      const st0_2 = pow(toDouble(fromInt32(lo16s(cellY) - hi16s(packedCenter))), 2.0);
+      const st0_2 = pow(toDouble(fromInt32(int16(cellY) - highInt16(packedCenter))), 2.0);
       // fld tbyte [ebp-0x10]
       const st = sqrt(add(st0_2, st0_1));
       // ficomp dword [ebp-0x1c]
@@ -1713,49 +1713,49 @@ export class CWorld {
     // (ax only) on the early exits, or the buffer address (edi + offset) after the clear.
     /** Clears buffer cell (dx,dy) unless a neighbour one step closer to the centre is visible. */
     occludeVisibilityCell(visBuffer: any, packedCenter: any, dx_: any, dy_: any, radius: any) {
-      const rad = lo16s(radius);
-      const rowStride = lo16s(2 * rad + 1);
-      const dx = lo16s(dx_);                                // word [ebp+0x14]
-      const dy = lo16s(dy_);                                // word [ebp+0x18]
+      const rad = int16(radius);
+      const rowStride = int16(2 * rad + 1);
+      const dx = int16(dx_);                                // word [ebp+0x14]
+      const dy = int16(dy_);                                // word [ebp+0x18]
       let r = 0;
       let sw = 0;
       clear: {
         if (dx === 0) {
           if (dy > 0) {
-            r = this.isVisibilityCellLit(visBuffer, packedCenter, dx_, lo16s(dy - 1), rad);
-            if (lo16s(r) !== 0) return r;
+            r = this.isVisibilityCellLit(visBuffer, packedCenter, dx_, int16(dy - 1), rad);
+            if (int16(r) !== 0) return r;
             break clear;
           }
-          r = this.isVisibilityCellLit(visBuffer, packedCenter, dx_, lo16s(dy + 1), rad);
-          if (lo16s(r) !== 0) return r;
+          r = this.isVisibilityCellLit(visBuffer, packedCenter, dx_, int16(dy + 1), rad);
+          if (int16(r) !== 0) return r;
           break clear;
         }
         if (dy === 0) {
           if (dx > 0) {
-            r = this.isVisibilityCellLit(visBuffer, packedCenter, lo16s(dx - 1), dy_, rad);
-            if (lo16s(r) !== 0) return r;
+            r = this.isVisibilityCellLit(visBuffer, packedCenter, int16(dx - 1), dy_, rad);
+            if (int16(r) !== 0) return r;
             break clear;
           }
-          r = this.isVisibilityCellLit(visBuffer, packedCenter, lo16s(dx + 1), dy_, rad);
-          if (lo16s(r) !== 0) return r;
+          r = this.isVisibilityCellLit(visBuffer, packedCenter, int16(dx + 1), dy_, rad);
+          if (int16(r) !== 0) return r;
           break clear;
         }
         sw = fcomSW(abs(fromInt32(dy)), abs(fromInt32(dx)));
         if ((sw & 0x400) === 0 && (sw & 0x4000) !== 0) {
           // ---- 0x447334: diagonal ----
           if (dx < 0 && dy < 0) {
-            r = this.isVisibilityCellLit(visBuffer, packedCenter, lo16s(dx + 1), lo16s(dy + 1), rad);
-            if (lo16s(r) !== 0) return r;
+            r = this.isVisibilityCellLit(visBuffer, packedCenter, int16(dx + 1), int16(dy + 1), rad);
+            if (int16(r) !== 0) return r;
             break clear;
           }
           if (dx > 0 && dy > 0) {
-            r = this.isVisibilityCellLit(visBuffer, packedCenter, lo16s(dx - 1), lo16s(dy - 1), rad);
-            if (lo16s(r) !== 0) return r;
+            r = this.isVisibilityCellLit(visBuffer, packedCenter, int16(dx - 1), int16(dy - 1), rad);
+            if (int16(r) !== 0) return r;
             break clear;
           }
           if (dx > 0 && dy < 0) {
-            r = this.isVisibilityCellLit(visBuffer, packedCenter, lo16s(dx - 1), lo16s(dy + 1), rad);
-            if (lo16s(r) !== 0) return r;
+            r = this.isVisibilityCellLit(visBuffer, packedCenter, int16(dx - 1), int16(dy + 1), rad);
+            if (int16(r) !== 0) return r;
             break clear;                                   // falls into 0x447639
           }
           if (dx >= 0 || dy <= 0) {
@@ -1763,41 +1763,41 @@ export class CWorld {
             return sw;
           }
           // dx' = dy - 1
-          r = this.isVisibilityCellLit(visBuffer, packedCenter, lo16s(dx + 1), lo16s(dy - 1), rad);
-          if (lo16s(r) !== 0) return r;
+          r = this.isVisibilityCellLit(visBuffer, packedCenter, int16(dx + 1), int16(dy - 1), rad);
+          if (int16(r) !== 0) return r;
           break clear;
         }
         sw = fcomSW(abs(fromInt32(dy)), abs(fromInt32(dx)));
         if ((sw & 0x4100) === 0) {
           if (dx > 0) {
             if (dy > 0) {
-              const yDec1 = lo16s(dy - 1);
+              const yDec1 = int16(dy - 1);
               r = this.isVisibilityCellLit(visBuffer, packedCenter, dx, yDec1, rad);
-              if (lo16s(r) !== 0) return r;
-              r = this.isVisibilityCellLit(visBuffer, packedCenter, lo16s(dx - 1), yDec1, rad);
-              if (lo16s(r) !== 0) return r;
+              if (int16(r) !== 0) return r;
+              r = this.isVisibilityCellLit(visBuffer, packedCenter, int16(dx - 1), yDec1, rad);
+              if (int16(r) !== 0) return r;
               break clear;
             }
-            const yInc1 = lo16s(dy + 1);
+            const yInc1 = int16(dy + 1);
             r = this.isVisibilityCellLit(visBuffer, packedCenter, dx_, yInc1, rad);
-            if (lo16s(r) !== 0) return r;
-            r = this.isVisibilityCellLit(visBuffer, packedCenter, lo16s(dx - 1), yInc1, rad);
-            if (lo16s(r) !== 0) return r;
+            if (int16(r) !== 0) return r;
+            r = this.isVisibilityCellLit(visBuffer, packedCenter, int16(dx - 1), yInc1, rad);
+            if (int16(r) !== 0) return r;
             break clear;
           }
           if (dy > 0) {
-            const yDec2 = lo16s(dy - 1);
+            const yDec2 = int16(dy - 1);
             r = this.isVisibilityCellLit(visBuffer, packedCenter, dx_, yDec2, rad);
-            if (lo16s(r) !== 0) return r;
-            r = this.isVisibilityCellLit(visBuffer, packedCenter, lo16s(dx + 1), yDec2, rad);
-            if (lo16s(r) !== 0) return r;
+            if (int16(r) !== 0) return r;
+            r = this.isVisibilityCellLit(visBuffer, packedCenter, int16(dx + 1), yDec2, rad);
+            if (int16(r) !== 0) return r;
             break clear;
           }
-          const yInc2 = lo16s(dy + 1);
+          const yInc2 = int16(dy + 1);
           r = this.isVisibilityCellLit(visBuffer, packedCenter, dx_, yInc2, rad);
-          if (lo16s(r) !== 0) return r;
-          r = this.isVisibilityCellLit(visBuffer, packedCenter, lo16s(dx + 1), yInc2, rad);
-          if (lo16s(r) !== 0) return r;
+          if (int16(r) !== 0) return r;
+          r = this.isVisibilityCellLit(visBuffer, packedCenter, int16(dx + 1), yInc2, rad);
+          if (int16(r) !== 0) return r;
           break clear;
         }
         sw = fcomSW(abs(fromInt32(dx)), abs(fromInt32(dy)));
@@ -1808,34 +1808,34 @@ export class CWorld {
         // ---- |dx| > |dy| ----
         if (dy > 0) {
           if (dx > 0) {
-            const xDec1 = lo16s(dx - 1);
-            r = this.isVisibilityCellLit(visBuffer, packedCenter, xDec1, lo16s(dy - 1), rad);
-            if (lo16s(r) !== 0) return r;
+            const xDec1 = int16(dx - 1);
+            r = this.isVisibilityCellLit(visBuffer, packedCenter, xDec1, int16(dy - 1), rad);
+            if (int16(r) !== 0) return r;
             r = this.isVisibilityCellLit(visBuffer, packedCenter, xDec1, dy_, rad);
-            if (lo16s(r) === 0) break clear;
+            if (int16(r) === 0) break clear;
             return r;                                      // return eax
           }
-          const xInc1 = lo16s(dx + 1);
-          r = this.isVisibilityCellLit(visBuffer, packedCenter, xInc1, lo16s(dy - 1), rad);
-          if (lo16s(r) !== 0) return r;
+          const xInc1 = int16(dx + 1);
+          r = this.isVisibilityCellLit(visBuffer, packedCenter, xInc1, int16(dy - 1), rad);
+          if (int16(r) !== 0) return r;
           r = this.isVisibilityCellLit(visBuffer, packedCenter, xInc1, dy_, rad);
-          if (lo16s(r) !== 0) return r;
+          if (int16(r) !== 0) return r;
           break clear;
         }
         if (dx > 0) {
           // dx' = dy + 1
-          const xDec2 = lo16s(dx - 1);
-          r = this.isVisibilityCellLit(visBuffer, packedCenter, xDec2, lo16s(dy + 1), rad);
-          if (lo16s(r) !== 0) return r;
+          const xDec2 = int16(dx - 1);
+          r = this.isVisibilityCellLit(visBuffer, packedCenter, xDec2, int16(dy + 1), rad);
+          if (int16(r) !== 0) return r;
           r = this.isVisibilityCellLit(visBuffer, packedCenter, xDec2, dy_, rad);
-          if (lo16s(r) !== 0) return r;
+          if (int16(r) !== 0) return r;
           break clear;
         }
-        const xInc2 = lo16s(dx + 1);
-        r = this.isVisibilityCellLit(visBuffer, packedCenter, xInc2, lo16s(dy + 1), rad);
-        if (lo16s(r) !== 0) return r;
+        const xInc2 = int16(dx + 1);
+        r = this.isVisibilityCellLit(visBuffer, packedCenter, xInc2, int16(dy + 1), rad);
+        if (int16(r) !== 0) return r;
         r = this.isVisibilityCellLit(visBuffer, packedCenter, xInc2, dy_, rad);
-        if (lo16s(r) !== 0) return r;
+        if (int16(r) !== 0) return r;
       }
       let idx = Math.imul(dy + rad, rowStride);
       idx = (idx + dx) | 0;
@@ -1851,29 +1851,29 @@ export class CWorld {
     // Returns eax: (2r+1)^2 when r < 2, else the last sub_4471d0 result (sub_447870 passes it on; no caller reads it).
     /** Fills a (2r+1)^2 visibility buffer, then clears occluded cells ring by ring outward. */
     computeVisibilityByRings(visBuffer: any, packedCenter: any, radius: any) {
-      const r = lo16s(radius);
-      const side = lo16s(2 * r + 1);
+      const r = int16(radius);
+      const side = int16(2 * r + 1);
       let ring = 0;
       let result = side * side;
       if (result > ring) {
         const cellCount = result;
         do {
           visBuffer[ring] = 1;
-          ring = lo16s(ring + 1);
+          ring = int16(ring + 1);
         } while (ring < cellCount);
       }
       ring = 2;
       if (r < ring) {
         return result;
       }
-      let minOff = lo16s(0xfffe);
+      let minOff = int16(0xfffe);
       do {
         let dy = minOff;
         if (dy <= ring) {
           do {
             this.occludeVisibilityCell(visBuffer, packedCenter, minOff, dy, r);
             result = this.occludeVisibilityCell(visBuffer, packedCenter, ring, dy, r);
-            dy = lo16s(dy + 1);                      // add esp, 0x30 @0x4476fc
+            dy = int16(dy + 1);                      // add esp, 0x30 @0x4476fc
           } while (dy <= ring);
         }
         let dx = minOff;
@@ -1881,11 +1881,11 @@ export class CWorld {
           do {
             this.occludeVisibilityCell(visBuffer, packedCenter, dx, minOff, r);
             result = this.occludeVisibilityCell(visBuffer, packedCenter, dx, ring, r);
-            dx = lo16s(dx + 1);                      // add esp, 0x30 @0x447732
+            dx = int16(dx + 1);                      // add esp, 0x30 @0x447732
           } while (dx <= ring);
         }
-        minOff = lo16s(minOff - 1);
-        ring = lo16s(ring + 1);
+        minOff = int16(minOff - 1);
+        ring = int16(ring + 1);
       } while (ring <= r);
       return result;
     }
@@ -1896,12 +1896,12 @@ export class CWorld {
     // _globals.md); any other value runs the ray walk sub_447660. Returns eax of the last call.
     /** Computes the visibility mask around a cell, using precomputed shapes for radius 3/4/8/9. */
     computeVisibilityArea(visBuffer: any, packedCenter: any, radius: any) {
-      if (lo16s(radius) === 8) {
+      if (int16(radius) === 8) {
         this.computeVisibilityShapeRadius8(G.data_4e3058, packedCenter);
         // add esp, 0x14 @0x44789f
         return spreadVisibilityRadius8(visBuffer, G.data_4e3058);
       }
-      const r = lo16s(radius);
+      const r = int16(radius);
       if (r === 4) {
         this.computeVisibilityShapeRadius4(G.data_4e3058, packedCenter);
         // add esp, 0x14 @0x4478e4
@@ -1959,11 +1959,11 @@ export class CWorld {
         grid[0x23] = seen;
         grid[0x34] = seen;
         grid[0x45] = seen;
-        dx = lo16s(packedCenter);
-        dx = lo16s(dx + -7);
+        dx = int16(packedCenter);
+        dx = int16(dx + -7);
         cellX = dx;
-        yM3 = hi16s(packedCenter);
-        yM3 = lo16s(yM3 + -3);
+        yM3 = highInt16(packedCenter);
+        yM3 = int16(yM3 + -3);
         cellY = yM3;
         xM7 = dx;                                // only the low word is ever read back
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
@@ -1971,8 +1971,8 @@ export class CWorld {
         grid[0x56] = seen;
         ax = xM7;                                // low word used
         cellX = ax;
-        dx = hi16s(packedCenter);
-        dx = lo16s(dx + -2);
+        dx = highInt16(packedCenter);
+        dx = int16(dx + -2);
         cellY = dx;
         yM2 = dx;                                // only the low word is ever read back
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
@@ -1980,8 +1980,8 @@ export class CWorld {
         grid[0x67] = seen;
         ax = xM7;                                // low word used
         cellX = ax;
-        dx = hi16s(packedCenter);
-        dx = lo16s(dx + -1);
+        dx = highInt16(packedCenter);
+        dx = int16(dx + -1);
         cellY = dx;
         yM1 = dx;                                // only the low word is ever read back
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
@@ -1989,15 +1989,15 @@ export class CWorld {
         grid[0x78] = seen;
         ax = xM7;                                // low word used
         cellX = ax;
-        dx = hi16s(packedCenter);
+        dx = highInt16(packedCenter);
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
         seen = cellTest_448640(this, pack16(cellX, cellY));
         grid[0x89] = seen;
         ax = xM7;                                // low word used
         cellX = ax;
-        dx = hi16s(packedCenter);
-        dx = lo16s(dx + 1);
+        dx = highInt16(packedCenter);
+        dx = int16(dx + 1);
         cellY = dx;
         yP1 = dx;                                // only the low word is ever read back
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
@@ -2005,8 +2005,8 @@ export class CWorld {
         grid[0x9a] = seen;
         ax = xM7;                                // low word used
         cellX = ax;
-        dx = hi16s(packedCenter);
-        dx = lo16s(dx + 2);
+        dx = highInt16(packedCenter);
+        dx = int16(dx + 2);
         cellY = dx;
         yP2 = dx;                                // only the low word is ever read back
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
@@ -2014,8 +2014,8 @@ export class CWorld {
         grid[0xab] = seen;
         ax = xM7;                                // low word used
         cellX = ax;
-        ax = hi16s(packedCenter);
-        ax = lo16s(ax + 3);
+        ax = highInt16(packedCenter);
+        ax = int16(ax + 3);
         cellY = ax;
         yP3 = ax;                                // only the low word is ever read back
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
@@ -2029,11 +2029,11 @@ export class CWorld {
         grid[2] = 0;
         grid[0x13] = 0;
         grid[0x24] = 0;
-        ax = lo16s(packedCenter);
-        ax = lo16s(ax + -6);
+        ax = int16(packedCenter);
+        ax = int16(ax + -6);
         cellX = ax;
-        dx = hi16s(packedCenter);
-        dx = lo16s(dx + -5);
+        dx = highInt16(packedCenter);
+        dx = int16(dx + -5);
         cellY = dx;
         xM6 = ax;                                // only the low word is ever read back
         yM5 = dx;                                // only the low word is ever read back
@@ -2042,8 +2042,8 @@ export class CWorld {
         grid[0x35] = seen;
         ax = xM6;                                // low word used
         cellX = ax;
-        dx = hi16s(packedCenter);
-        dx = lo16s(dx + -4);
+        dx = highInt16(packedCenter);
+        dx = int16(dx + -4);
         cellY = dx;
         yM4 = dx;                                // only the low word is ever read back
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
@@ -2071,7 +2071,7 @@ export class CWorld {
         grid[0x79] = seen;
         ax = xM6;                                // low word used
         cellX = ax;
-        dx = hi16s(packedCenter);
+        dx = highInt16(packedCenter);
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
         seen = cellTest_448640(this, pack16(cellX, cellY));
@@ -2099,8 +2099,8 @@ export class CWorld {
         grid[0xbd] = seen;
         ax = xM6;                                // low word used
         cellX = ax;
-        dx = hi16s(packedCenter);
-        dx = lo16s(dx + 4);
+        dx = highInt16(packedCenter);
+        dx = int16(dx + 4);
         cellY = dx;
         yP4 = dx;                                // only the low word is ever read back
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
@@ -2108,8 +2108,8 @@ export class CWorld {
         grid[0xce] = seen;
         ax = xM6;                                // low word used
         cellX = ax;
-        ax = hi16s(packedCenter);
-        ax = lo16s(ax + 5);
+        ax = highInt16(packedCenter);
+        ax = int16(ax + 5);
         cellY = ax;
         yP5 = ax;                                // only the low word is ever read back
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
@@ -2120,11 +2120,11 @@ export class CWorld {
         grid[0x112] = 0;
         grid[3] = 0;
         grid[0x14] = 0;
-        ax = lo16s(packedCenter);
-        ax = lo16s(ax + -5);
+        ax = int16(packedCenter);
+        ax = int16(ax + -5);
         cellX = ax;
-        dx = hi16s(packedCenter);
-        dx = lo16s(dx + -6);
+        dx = highInt16(packedCenter);
+        dx = int16(dx + -6);
         cellY = dx;
         xM5 = ax;                                // only the low word is ever read back
         yM6 = dx;                                // only the low word is ever read back
@@ -2167,7 +2167,7 @@ export class CWorld {
         grid[0x7a] = seen;
         ax = xM5;                                // low word used
         cellX = ax;
-        dx = hi16s(packedCenter);
+        dx = highInt16(packedCenter);
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
         seen = cellTest_448640(this, pack16(cellX, cellY));
@@ -2209,8 +2209,8 @@ export class CWorld {
         grid[0xe0] = seen;
         ax = xM5;                                // low word used
         cellX = ax;
-        ax = hi16s(packedCenter);
-        ax = lo16s(ax + 6);
+        ax = highInt16(packedCenter);
+        ax = int16(ax + 6);
         cellY = ax;
         yP6 = ax;                                // only the low word is ever read back
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
@@ -2220,8 +2220,8 @@ export class CWorld {
         grid[0x113] = 0;
         grid[4] = 0;
         grid[0x15] = 0;
-        ax = lo16s(packedCenter);
-        ax = lo16s(ax + -4);
+        ax = int16(packedCenter);
+        ax = int16(ax + -4);
         cellX = ax;
         dx = yM6;                                // low word used
         cellY = dx;
@@ -2265,7 +2265,7 @@ export class CWorld {
         grid[0x7b] = seen;
         ax = xM4;                                // low word used
         cellX = ax;
-        dx = hi16s(packedCenter);
+        dx = highInt16(packedCenter);
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
         seen = cellTest_448640(this, pack16(cellX, cellY));
@@ -2315,11 +2315,11 @@ export class CWorld {
         grid[0x103] = 0;
         grid[0x114] = 0;
         grid[5] = 0;
-        ax = lo16s(packedCenter);
-        ax = lo16s(ax + -3);
+        ax = int16(packedCenter);
+        ax = int16(ax + -3);
         cellX = ax;
-        dx = hi16s(packedCenter);
-        dx = lo16s(dx + -7);
+        dx = highInt16(packedCenter);
+        dx = int16(dx + -7);
         cellY = dx;
         xM3 = ax;                                // only the low word is ever read back
         yM7 = dx;                                // only the low word is ever read back
@@ -2369,7 +2369,7 @@ export class CWorld {
         grid[0x7c] = seen;
         ax = xM3;                                // low word used
         cellX = ax;
-        dx = hi16s(packedCenter);
+        dx = highInt16(packedCenter);
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
         seen = cellTest_448640(this, pack16(cellX, cellY));
@@ -2418,8 +2418,8 @@ export class CWorld {
         grid[0xf3] = seen;
         ax = xM3;                                // low word used
         cellX = ax;
-        ax = hi16s(packedCenter);
-        ax = lo16s(ax + 7);
+        ax = highInt16(packedCenter);
+        ax = int16(ax + 7);
         cellY = ax;
         yP7 = ax;                                // only the low word is ever read back
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
@@ -2427,8 +2427,8 @@ export class CWorld {
         grid[0x104] = seen;
         grid[0x115] = 0;
         grid[6] = 0;
-        ax = lo16s(packedCenter);
-        ax = lo16s(ax + -2);
+        ax = int16(packedCenter);
+        ax = int16(ax + -2);
         cellX = ax;
         dx = yM7;                                // low word used
         cellY = dx;
@@ -2479,7 +2479,7 @@ export class CWorld {
         grid[0x7d] = seen;
         ax = xM2;                                // low word used
         cellX = ax;
-        dx = hi16s(packedCenter);
+        dx = highInt16(packedCenter);
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
         seen = cellTest_448640(this, pack16(cellX, cellY));
@@ -2535,8 +2535,8 @@ export class CWorld {
         grid[0x105] = seen;
         grid[0x116] = 0;
         grid[7] = 0;
-        ax = lo16s(packedCenter);
-        ax = lo16s(ax + -1);
+        ax = int16(packedCenter);
+        ax = int16(ax + -1);
         cellX = ax;
         dx = yM7;                                // low word used
         cellY = dx;
@@ -2587,7 +2587,7 @@ export class CWorld {
         grid[0x7e] = seen;
         ax = xM1;                                // low word used
         cellX = ax;
-        dx = hi16s(packedCenter);
+        dx = highInt16(packedCenter);
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
         seen = cellTest_448640(this, pack16(cellX, cellY));
@@ -2643,104 +2643,104 @@ export class CWorld {
         grid[0x106] = seen;
         grid[0x117] = 0;
         grid[8] = 0;
-        ax = lo16s(packedCenter);
+        ax = int16(packedCenter);
         cellX = ax;
         dx = yM7;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
         seen = cellTest_448640(this, pack16(cellX, cellY));
         grid[0x19] = seen;
-        ax = lo16s(packedCenter);
+        ax = int16(packedCenter);
         cellX = ax;
         dx = yM6;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
         seen = cellTest_448640(this, pack16(cellX, cellY));
         grid[0x2a] = seen;
-        ax = lo16s(packedCenter);
+        ax = int16(packedCenter);
         cellX = ax;
         dx = yM5;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
         seen = cellTest_448640(this, pack16(cellX, cellY));
         grid[0x3b] = seen;
-        ax = lo16s(packedCenter);
+        ax = int16(packedCenter);
         cellX = ax;
         dx = yM4;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
         seen = cellTest_448640(this, pack16(cellX, cellY));
         grid[0x4c] = seen;
-        ax = lo16s(packedCenter);
+        ax = int16(packedCenter);
         cellX = ax;
         cellY = yM3;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
         seen = cellTest_448640(this, pack16(cellX, cellY));
         grid[0x5d] = seen;
-        ax = lo16s(packedCenter);
+        ax = int16(packedCenter);
         cellX = ax;
         dx = yM2;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
         seen = cellTest_448640(this, pack16(cellX, cellY));
         grid[0x6e] = seen;
-        ax = lo16s(packedCenter);
+        ax = int16(packedCenter);
         cellX = ax;
         dx = yM1;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
         seen = cellTest_448640(this, pack16(cellX, cellY));
         grid[0x7f] = seen;
-        ax = lo16s(packedCenter);
+        ax = int16(packedCenter);
         cellX = ax;
-        dx = hi16s(packedCenter);
+        dx = highInt16(packedCenter);
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
         seen = cellTest_448640(this, pack16(cellX, cellY));
         grid[0x90] = seen;
-        ax = lo16s(packedCenter);
+        ax = int16(packedCenter);
         cellX = ax;
         dx = yP1;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
         seen = cellTest_448640(this, pack16(cellX, cellY));
         grid[0xa1] = seen;
-        ax = lo16s(packedCenter);
+        ax = int16(packedCenter);
         cellX = ax;
         dx = yP2;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
         seen = cellTest_448640(this, pack16(cellX, cellY));
         grid[0xb2] = seen;
-        ax = lo16s(packedCenter);
+        ax = int16(packedCenter);
         cellX = ax;
         dx = yP3;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
         seen = cellTest_448640(this, pack16(cellX, cellY));
         grid[0xc3] = seen;
-        ax = lo16s(packedCenter);
+        ax = int16(packedCenter);
         cellX = ax;
         dx = yP4;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
         seen = cellTest_448640(this, pack16(cellX, cellY));
         grid[0xd4] = seen;
-        ax = lo16s(packedCenter);
+        ax = int16(packedCenter);
         cellX = ax;
         dx = yP5;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
         seen = cellTest_448640(this, pack16(cellX, cellY));
         grid[0xe5] = seen;
-        ax = lo16s(packedCenter);
+        ax = int16(packedCenter);
         cellX = ax;
         dx = yP6;                                // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
         seen = cellTest_448640(this, pack16(cellX, cellY));
         grid[0xf6] = seen;
-        ax = lo16s(packedCenter);
+        ax = int16(packedCenter);
         cellX = ax;
         dx = yP7;                                // low word used
         cellY = dx;
@@ -2749,8 +2749,8 @@ export class CWorld {
         grid[0x107] = seen;
         grid[0x118] = 0;
         grid[9] = 0;
-        ax = lo16s(packedCenter);
-        ax = lo16s(ax + 1);
+        ax = int16(packedCenter);
+        ax = int16(ax + 1);
         cellX = ax;
         dx = yM7;                                // low word used
         cellY = dx;
@@ -2801,7 +2801,7 @@ export class CWorld {
         grid[0x80] = seen;
         ax = xP1;                                // low word used
         cellX = ax;
-        dx = hi16s(packedCenter);
+        dx = highInt16(packedCenter);
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
         seen = cellTest_448640(this, pack16(cellX, cellY));
@@ -2857,8 +2857,8 @@ export class CWorld {
         grid[0x108] = seen;
         grid[0x119] = 0;
         grid[0xa] = 0;
-        ax = lo16s(packedCenter);
-        ax = lo16s(ax + 2);
+        ax = int16(packedCenter);
+        ax = int16(ax + 2);
         cellX = ax;
         dx = yM7;                                // low word used
         cellY = dx;
@@ -2909,7 +2909,7 @@ export class CWorld {
         grid[0x81] = seen;
         ax = xP2;                                // low word used
         cellX = ax;
-        dx = hi16s(packedCenter);
+        dx = highInt16(packedCenter);
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
         seen = cellTest_448640(this, pack16(cellX, cellY));
@@ -2965,8 +2965,8 @@ export class CWorld {
         grid[0x109] = seen;
         grid[0x11a] = 0;
         grid[0xb] = 0;
-        ax = lo16s(packedCenter);
-        ax = lo16s(ax + 3);
+        ax = int16(packedCenter);
+        ax = int16(ax + 3);
         cellX = ax;
         dx = yM7;                                // low word used
         cellY = dx;
@@ -3017,7 +3017,7 @@ export class CWorld {
         grid[0x82] = seen;
         ax = xP3;                                // low word used
         cellX = ax;
-        dx = hi16s(packedCenter);
+        dx = highInt16(packedCenter);
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
         seen = cellTest_448640(this, pack16(cellX, cellY));
@@ -3074,8 +3074,8 @@ export class CWorld {
         grid[0x11b] = 0;
         grid[0xc] = 0;
         grid[0x1d] = 0;
-        ax = lo16s(packedCenter);
-        ax = lo16s(ax + 4);
+        ax = int16(packedCenter);
+        ax = int16(ax + 4);
         cellX = ax;
         dx = yM6;                                // low word used
         cellY = dx;
@@ -3119,7 +3119,7 @@ export class CWorld {
         grid[0x83] = seen;
         ax = xP4;                                // low word used
         cellX = ax;
-        dx = hi16s(packedCenter);
+        dx = highInt16(packedCenter);
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
         seen = cellTest_448640(this, pack16(cellX, cellY));
@@ -3170,8 +3170,8 @@ export class CWorld {
         grid[0x11c] = 0;
         grid[0xd] = 0;
         grid[0x1e] = 0;
-        ax = lo16s(packedCenter);
-        ax = lo16s(ax + 5);
+        ax = int16(packedCenter);
+        ax = int16(ax + 5);
         cellX = ax;
         dx = yM6;                                // low word used
         cellY = dx;
@@ -3215,7 +3215,7 @@ export class CWorld {
         grid[0x84] = seen;
         ax = xP5;                                 // low word used
         cellX = ax;
-        dx = hi16s(packedCenter);
+        dx = highInt16(packedCenter);
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
         seen = cellTest_448640(this, pack16(cellX, cellY));
@@ -3267,8 +3267,8 @@ export class CWorld {
         grid[0xe] = 0;
         grid[0x1f] = 0;
         grid[0x30] = 0;
-        ax = lo16s(packedCenter);
-        ax = lo16s(ax + 6);
+        ax = int16(packedCenter);
+        ax = int16(ax + 6);
         cellX = ax;
         dx = yM5;                                // low word used
         cellY = dx;
@@ -3305,7 +3305,7 @@ export class CWorld {
         grid[0x85] = seen;
         ax = xP6;                                 // low word used
         cellX = ax;
-        dx = hi16s(packedCenter);
+        dx = highInt16(packedCenter);
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
         seen = cellTest_448640(this, pack16(cellX, cellY));
@@ -3353,8 +3353,8 @@ export class CWorld {
         grid[0x31] = 0;
         grid[0x42] = 0;
         grid[0x53] = 0;
-        cx = lo16s(packedCenter);
-        cx = lo16s(cx + 7);
+        cx = int16(packedCenter);
+        cx = int16(cx + 7);
         cellX = cx;
         cellY = yM3;
         xP7 = cx;                                 // only the low word is ever read back
@@ -3377,7 +3377,7 @@ export class CWorld {
         grid[0x86] = seen;
         ax = xP7;                                 // low word used
         cellX = ax;
-        dx = hi16s(packedCenter);
+        dx = highInt16(packedCenter);
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
         seen = cellTest_448640(this, pack16(cellX, cellY));
@@ -3462,9 +3462,9 @@ export class CWorld {
       grid[0x27] = eax & 0xff;
       grid[0x3a] = eax & 0xff;
       grid[0x4d] = eax & 0xff;
-      edx = (lo16u(packedCenter) - 8) & 0xffff;
+      edx = (uint16(packedCenter) - 8) & 0xffff;
       cellX = edx;
-      yM4 = (hi16u(packedCenter) - 4) & 0xffff;
+      yM4 = (highUint16(packedCenter) - 4) & 0xffff;
       cellY = yM4;
       xM8 = edx;                                               // between the push and the call; only the low 16 bits are ever read back
       eax = this.isCellInMapBounds(pack16(cellX, cellY));
@@ -3477,7 +3477,7 @@ export class CWorld {
       grid[0x60] = eax & 0xff;
       eax = xM8;
       cellX = eax;
-      edx = (hi16u(packedCenter) - 3) & 0xffff;
+      edx = (highUint16(packedCenter) - 3) & 0xffff;
       cellY = edx;
       yM3 = edx;                                               // between the push and the call; only the low 16 bits are ever read back
       eax = this.isCellInMapBounds(pack16(cellX, cellY));
@@ -3490,7 +3490,7 @@ export class CWorld {
       grid[0x73] = eax & 0xff;
       eax = xM8;
       cellX = eax;
-      edx = (hi16u(packedCenter) - 2) & 0xffff;
+      edx = (highUint16(packedCenter) - 2) & 0xffff;
       cellY = edx;
       yM2 = edx;                                               // between the push and the call; only the low 16 bits are ever read back
       eax = this.isCellInMapBounds(pack16(cellX, cellY));
@@ -3503,7 +3503,7 @@ export class CWorld {
       grid[0x86] = eax & 0xff;
       eax = xM8;
       cellX = eax;
-      edx = (hi16u(packedCenter) - 1) & 0xffff;
+      edx = (highUint16(packedCenter) - 1) & 0xffff;
       cellY = edx;
       yM1 = edx;                                               // between the push and the call; only the low 16 bits are ever read back
       eax = this.isCellInMapBounds(pack16(cellX, cellY));
@@ -3516,7 +3516,7 @@ export class CWorld {
       grid[0x99] = eax & 0xff;
       eax = xM8;
       cellX = eax;
-      edx = hi16u(packedCenter);
+      edx = highUint16(packedCenter);
       cellY = edx;
       eax = this.isCellInMapBounds(pack16(cellX, cellY));
       if (eax !== 0) {
@@ -3528,7 +3528,7 @@ export class CWorld {
       grid[0xac] = eax & 0xff;
       eax = xM8;
       cellX = eax;
-      edx = (hi16u(packedCenter) + 1) & 0xffff;
+      edx = (highUint16(packedCenter) + 1) & 0xffff;
       cellY = edx;
       yP1 = edx;                                               // between the push and the call; only the low 16 bits are ever read back
       eax = this.isCellInMapBounds(pack16(cellX, cellY));
@@ -3541,7 +3541,7 @@ export class CWorld {
       grid[0xbf] = eax & 0xff;
       eax = xM8;
       cellX = eax;
-      edx = (hi16u(packedCenter) + 2) & 0xffff;
+      edx = (highUint16(packedCenter) + 2) & 0xffff;
       cellY = edx;
       yP2 = edx;                                               // between the push and the call; only the low 16 bits are ever read back
       eax = this.isCellInMapBounds(pack16(cellX, cellY));
@@ -3554,7 +3554,7 @@ export class CWorld {
       grid[0xd2] = eax & 0xff;
       eax = xM8;
       cellX = eax;
-      edx = (hi16u(packedCenter) + 3) & 0xffff;
+      edx = (highUint16(packedCenter) + 3) & 0xffff;
       cellY = edx;
       yP3 = edx;                                               // between the push and the call; only the low 16 bits are ever read back
       eax = this.isCellInMapBounds(pack16(cellX, cellY));
@@ -3567,7 +3567,7 @@ export class CWorld {
       grid[0xe5] = eax & 0xff;
       eax = xM8;
       cellX = eax;
-      eax = (hi16u(packedCenter) + 4) & 0xffff;
+      eax = (highUint16(packedCenter) + 4) & 0xffff;
       cellY = eax;
       yP4 = eax;                                               // between the push and the call; only the low 16 bits are ever read back
       eax = this.isCellInMapBounds(pack16(cellX, cellY));
@@ -3587,9 +3587,9 @@ export class CWorld {
       grid[0x15] = 0;
       grid[0x28] = 0;
       grid[0x3b] = 0;
-      eax = (lo16u(packedCenter) - 7) & 0xffff;
+      eax = (uint16(packedCenter) - 7) & 0xffff;
       cellX = eax;
-      edx = (hi16u(packedCenter) - 5) & 0xffff;
+      edx = (highUint16(packedCenter) - 5) & 0xffff;
       cellY = edx;
       xM7 = eax;                                               // between the push and the call; only the low 16 bits are ever read back
       yM5 = edx;                                               // between the push and the call; only the low 16 bits are ever read back
@@ -3650,7 +3650,7 @@ export class CWorld {
       grid[0x9a] = eax & 0xff;
       eax = xM7;
       cellX = eax;
-      edx = hi16u(packedCenter);
+      edx = highUint16(packedCenter);
       cellY = edx;
       eax = this.isCellInMapBounds(pack16(cellX, cellY));
       if (eax !== 0) {
@@ -3710,7 +3710,7 @@ export class CWorld {
       grid[0xf9] = eax & 0xff;
       eax = xM7;
       cellX = eax;
-      eax = (hi16u(packedCenter) + 5) & 0xffff;
+      eax = (highUint16(packedCenter) + 5) & 0xffff;
       cellY = eax;
       yP5 = eax;                                               // between the push and the call; only the low 16 bits are ever read back
       eax = this.isCellInMapBounds(pack16(cellX, cellY));
@@ -3728,9 +3728,9 @@ export class CWorld {
       grid[3] = 0;
       grid[0x16] = 0;
       grid[0x29] = 0;
-      eax = (lo16u(packedCenter) - 6) & 0xffff;
+      eax = (uint16(packedCenter) - 6) & 0xffff;
       cellX = eax;
-      edx = (hi16u(packedCenter) - 6) & 0xffff;
+      edx = (highUint16(packedCenter) - 6) & 0xffff;
       cellY = edx;
       xM6 = eax;                                               // between the push and the call; only the low 16 bits are ever read back
       yM6 = edx;                                               // between the push and the call; only the low 16 bits are ever read back
@@ -3803,7 +3803,7 @@ export class CWorld {
       grid[0x9b] = eax & 0xff;
       eax = xM6;
       cellX = eax;
-      edx = hi16u(packedCenter);
+      edx = highUint16(packedCenter);
       cellY = edx;
       eax = this.isCellInMapBounds(pack16(cellX, cellY));
       if (eax !== 0) {
@@ -3875,7 +3875,7 @@ export class CWorld {
       grid[0x10d] = eax & 0xff;
       eax = xM6;
       cellX = eax;
-      eax = (hi16u(packedCenter) + 6) & 0xffff;
+      eax = (highUint16(packedCenter) + 6) & 0xffff;
       cellY = eax;
       yP6 = eax;                                               // between the push and the call; only the low 16 bits are ever read back
       eax = this.isCellInMapBounds(pack16(cellX, cellY));
@@ -3891,9 +3891,9 @@ export class CWorld {
       grid[0x159] = 0;
       grid[4] = 0;
       grid[0x17] = 0;
-      eax = (lo16u(packedCenter) - 5) & 0xffff;
+      eax = (uint16(packedCenter) - 5) & 0xffff;
       cellX = eax;
-      edx = (hi16u(packedCenter) - 7) & 0xffff;
+      edx = (highUint16(packedCenter) - 7) & 0xffff;
       cellY = edx;
       xM5 = eax;                                               // between the push and the call; only the low 16 bits are ever read back
       yM7 = edx;                                               // between the push and the call; only the low 16 bits are ever read back
@@ -3978,7 +3978,7 @@ export class CWorld {
       grid[0x9c] = eax & 0xff;
       eax = xM5;
       cellX = eax;
-      edx = hi16u(packedCenter);
+      edx = highUint16(packedCenter);
       cellY = edx;
       eax = this.isCellInMapBounds(pack16(cellX, cellY));
       if (eax !== 0) {
@@ -4062,7 +4062,7 @@ export class CWorld {
       grid[0x121] = eax & 0xff;
       eax = xM5;
       cellX = eax;
-      eax = (hi16u(packedCenter) + 7) & 0xffff;
+      eax = (highUint16(packedCenter) + 7) & 0xffff;
       cellY = eax;
       yP7 = eax;                                               // between the push and the call; only the low 16 bits are ever read back
       eax = this.isCellInMapBounds(pack16(cellX, cellY));
@@ -4076,9 +4076,9 @@ export class CWorld {
       grid[0x147] = 0;
       grid[0x15a] = 0;
       grid[5] = 0;
-      eax = (lo16u(packedCenter) - 4) & 0xffff;
+      eax = (uint16(packedCenter) - 4) & 0xffff;
       cellX = eax;
-      edx = (hi16u(packedCenter) - 8) & 0xffff;
+      edx = (highUint16(packedCenter) - 8) & 0xffff;
       cellY = edx;
       xM4 = eax;                                               // between the push and the call; only the low 16 bits are ever read back
       yM8 = edx;                                               // between the push and the call; only the low 16 bits are ever read back
@@ -4175,7 +4175,7 @@ export class CWorld {
       grid[0x9d] = eax & 0xff;
       eax = xM4;
       cellX = eax;
-      edx = hi16u(packedCenter);
+      edx = highUint16(packedCenter);
       cellY = edx;
       eax = this.isCellInMapBounds(pack16(cellX, cellY));
       if (eax !== 0) {
@@ -4271,7 +4271,7 @@ export class CWorld {
       grid[0x135] = eax & 0xff;
       eax = xM4;
       cellX = eax;
-      eax = (hi16u(packedCenter) + 8) & 0xffff;
+      eax = (highUint16(packedCenter) + 8) & 0xffff;
       cellY = eax;
       yP8 = eax;                                               // between the push and the call; only the low 16 bits are ever read back
       eax = this.isCellInMapBounds(pack16(cellX, cellY));
@@ -4284,7 +4284,7 @@ export class CWorld {
       grid[0x148] = eax & 0xff;
       grid[0x15b] = 0;
       grid[6] = 0;
-      eax = (lo16u(packedCenter) - 3) & 0xffff;
+      eax = (uint16(packedCenter) - 3) & 0xffff;
       cellX = eax;
       edx = yM8;
       cellY = edx;
@@ -4382,7 +4382,7 @@ export class CWorld {
       grid[0x9e] = eax & 0xff;
       eax = xM3;
       cellX = eax;
-      edx = hi16u(packedCenter);
+      edx = highUint16(packedCenter);
       cellY = edx;
       eax = this.isCellInMapBounds(pack16(cellX, cellY));
       if (eax !== 0) {
@@ -4490,7 +4490,7 @@ export class CWorld {
       grid[0x149] = eax & 0xff;
       grid[0x15c] = 0;
       grid[7] = 0;
-      eax = (lo16u(packedCenter) - 2) & 0xffff;
+      eax = (uint16(packedCenter) - 2) & 0xffff;
       cellX = eax;
       edx = yM8;
       cellY = edx;
@@ -4588,7 +4588,7 @@ export class CWorld {
       grid[0x9f] = eax & 0xff;
       eax = xM2;
       cellX = eax;
-      edx = hi16u(packedCenter);
+      edx = highUint16(packedCenter);
       cellY = edx;
       eax = this.isCellInMapBounds(pack16(cellX, cellY));
       if (eax !== 0) {
@@ -4696,7 +4696,7 @@ export class CWorld {
       grid[0x14a] = eax & 0xff;
       grid[0x15d] = 0;
       grid[8] = 0;
-      eax = (lo16u(packedCenter) - 1) & 0xffff;
+      eax = (uint16(packedCenter) - 1) & 0xffff;
       cellX = eax;
       edx = yM8;
       cellY = edx;
@@ -4794,7 +4794,7 @@ export class CWorld {
       grid[0xa0] = eax & 0xff;
       eax = xM1;
       cellX = eax;
-      edx = hi16u(packedCenter);
+      edx = highUint16(packedCenter);
       cellY = edx;
       eax = this.isCellInMapBounds(pack16(cellX, cellY));
       if (eax !== 0) {
@@ -4902,7 +4902,7 @@ export class CWorld {
       grid[0x14b] = eax & 0xff;
       grid[0x15e] = 0;
       grid[9] = 0;
-      eax = lo16u(packedCenter);
+      eax = uint16(packedCenter);
       cellX = eax;
       edx = yM8;
       cellY = edx;
@@ -4914,7 +4914,7 @@ export class CWorld {
       }
       eax = eax !== 0 ? 1 : 0;
       grid[0x1c] = eax & 0xff;
-      eax = lo16u(packedCenter);
+      eax = uint16(packedCenter);
       cellX = eax;
       edx = yM7;
       cellY = edx;
@@ -4926,7 +4926,7 @@ export class CWorld {
       }
       eax = eax !== 0 ? 1 : 0;
       grid[0x2f] = eax & 0xff;
-      eax = lo16u(packedCenter);
+      eax = uint16(packedCenter);
       cellX = eax;
       edx = yM6;
       cellY = edx;
@@ -4938,7 +4938,7 @@ export class CWorld {
       }
       eax = eax !== 0 ? 1 : 0;
       grid[0x42] = eax & 0xff;
-      eax = lo16u(packedCenter);
+      eax = uint16(packedCenter);
       cellX = eax;
       edx = yM5;
       cellY = edx;
@@ -4950,7 +4950,7 @@ export class CWorld {
       }
       eax = eax !== 0 ? 1 : 0;
       grid[0x55] = eax & 0xff;
-      eax = lo16u(packedCenter);
+      eax = uint16(packedCenter);
       cellX = eax;
       cellY = yM4;
       eax = this.isCellInMapBounds(pack16(cellX, cellY));
@@ -4961,7 +4961,7 @@ export class CWorld {
       }
       eax = eax !== 0 ? 1 : 0;
       grid[0x68] = eax & 0xff;
-      eax = lo16u(packedCenter);
+      eax = uint16(packedCenter);
       cellX = eax;
       edx = yM3;
       cellY = edx;
@@ -4973,7 +4973,7 @@ export class CWorld {
       }
       eax = eax !== 0 ? 1 : 0;
       grid[0x7b] = eax & 0xff;
-      eax = lo16u(packedCenter);
+      eax = uint16(packedCenter);
       cellX = eax;
       edx = yM2;
       cellY = edx;
@@ -4985,7 +4985,7 @@ export class CWorld {
       }
       eax = eax !== 0 ? 1 : 0;
       grid[0x8e] = eax & 0xff;
-      eax = lo16u(packedCenter);
+      eax = uint16(packedCenter);
       cellX = eax;
       edx = yM1;
       cellY = edx;
@@ -4997,9 +4997,9 @@ export class CWorld {
       }
       eax = eax !== 0 ? 1 : 0;
       grid[0xa1] = eax & 0xff;
-      eax = lo16u(packedCenter);
+      eax = uint16(packedCenter);
       cellX = eax;
-      edx = hi16u(packedCenter);
+      edx = highUint16(packedCenter);
       cellY = edx;
       eax = this.isCellInMapBounds(pack16(cellX, cellY));
       if (eax !== 0) {
@@ -5009,7 +5009,7 @@ export class CWorld {
       }
       eax = eax !== 0 ? 1 : 0;
       grid[0xb4] = eax & 0xff;
-      eax = lo16u(packedCenter);
+      eax = uint16(packedCenter);
       cellX = eax;
       edx = yP1;
       cellY = edx;
@@ -5021,7 +5021,7 @@ export class CWorld {
       }
       eax = eax !== 0 ? 1 : 0;
       grid[0xc7] = eax & 0xff;
-      eax = lo16u(packedCenter);
+      eax = uint16(packedCenter);
       cellX = eax;
       edx = yP2;
       cellY = edx;
@@ -5033,7 +5033,7 @@ export class CWorld {
       }
       eax = eax !== 0 ? 1 : 0;
       grid[0xda] = eax & 0xff;
-      eax = lo16u(packedCenter);
+      eax = uint16(packedCenter);
       cellX = eax;
       edx = yP3;
       cellY = edx;
@@ -5045,7 +5045,7 @@ export class CWorld {
       }
       eax = eax !== 0 ? 1 : 0;
       grid[0xed] = eax & 0xff;
-      eax = lo16u(packedCenter);
+      eax = uint16(packedCenter);
       cellX = eax;
       edx = yP4;
       cellY = edx;
@@ -5057,7 +5057,7 @@ export class CWorld {
       }
       eax = eax !== 0 ? 1 : 0;
       grid[0x100] = eax & 0xff;
-      eax = lo16u(packedCenter);
+      eax = uint16(packedCenter);
       cellX = eax;
       edx = yP5;
       cellY = edx;
@@ -5069,7 +5069,7 @@ export class CWorld {
       }
       eax = eax !== 0 ? 1 : 0;
       grid[0x113] = eax & 0xff;
-      eax = lo16u(packedCenter);
+      eax = uint16(packedCenter);
       cellX = eax;
       edx = yP6;
       cellY = edx;
@@ -5081,7 +5081,7 @@ export class CWorld {
       }
       eax = eax !== 0 ? 1 : 0;
       grid[0x126] = eax & 0xff;
-      eax = lo16u(packedCenter);
+      eax = uint16(packedCenter);
       cellX = eax;
       edx = yP7;
       cellY = edx;
@@ -5093,7 +5093,7 @@ export class CWorld {
       }
       eax = eax !== 0 ? 1 : 0;
       grid[0x139] = eax & 0xff;
-      eax = lo16u(packedCenter);
+      eax = uint16(packedCenter);
       cellX = eax;
       edx = yP8;
       cellY = edx;
@@ -5107,7 +5107,7 @@ export class CWorld {
       grid[0x14c] = eax & 0xff;
       grid[0x15f] = 0;
       grid[0xa] = 0;
-      eax = (lo16u(packedCenter) + 1) & 0xffff;
+      eax = (uint16(packedCenter) + 1) & 0xffff;
       cellX = eax;
       edx = yM8;
       cellY = edx;
@@ -5205,7 +5205,7 @@ export class CWorld {
       grid[0xa2] = eax & 0xff;
       eax = xP1;
       cellX = eax;
-      edx = hi16u(packedCenter);
+      edx = highUint16(packedCenter);
       cellY = edx;
       eax = this.isCellInMapBounds(pack16(cellX, cellY));
       if (eax !== 0) {
@@ -5313,7 +5313,7 @@ export class CWorld {
       grid[0x14d] = eax & 0xff;
       grid[0x160] = 0;
       grid[0xb] = 0;
-      eax = (lo16u(packedCenter) + 2) & 0xffff;
+      eax = (uint16(packedCenter) + 2) & 0xffff;
       cellX = eax;
       edx = yM8;
       cellY = edx;
@@ -5411,7 +5411,7 @@ export class CWorld {
       grid[0xa3] = eax & 0xff;
       eax = xP2;
       cellX = eax;
-      edx = hi16u(packedCenter);
+      edx = highUint16(packedCenter);
       cellY = edx;
       eax = this.isCellInMapBounds(pack16(cellX, cellY));
       if (eax !== 0) {
@@ -5519,7 +5519,7 @@ export class CWorld {
       grid[0x14e] = eax & 0xff;
       grid[0x161] = 0;
       grid[0xc] = 0;
-      eax = (lo16u(packedCenter) + 3) & 0xffff;
+      eax = (uint16(packedCenter) + 3) & 0xffff;
       cellX = eax;
       edx = yM8;
       cellY = edx;
@@ -5617,7 +5617,7 @@ export class CWorld {
       grid[0xa4] = eax & 0xff;
       eax = xP3;
       cellX = eax;
-      edx = hi16u(packedCenter);
+      edx = highUint16(packedCenter);
       cellY = edx;
       eax = this.isCellInMapBounds(pack16(cellX, cellY));
       if (eax !== 0) {
@@ -5725,7 +5725,7 @@ export class CWorld {
       grid[0x14f] = eax & 0xff;
       grid[0x162] = 0;
       grid[0xd] = 0;
-      eax = (lo16u(packedCenter) + 4) & 0xffff;
+      eax = (uint16(packedCenter) + 4) & 0xffff;
       cellX = eax;
       edx = yM8;
       cellY = edx;
@@ -5823,7 +5823,7 @@ export class CWorld {
       grid[0xa5] = eax & 0xff;
       eax = xP4;
       cellX = eax;
-      ecx = hi16u(packedCenter);
+      ecx = highUint16(packedCenter);
       cellY = ecx;
       eax = this.isCellInMapBounds(pack16(cellX, cellY));
       if (eax !== 0) {
@@ -5932,7 +5932,7 @@ export class CWorld {
       grid[0x163] = 0;
       grid[0xe] = 0;
       grid[0x21] = 0;
-      eax = (lo16u(packedCenter) + 5) & 0xffff;
+      eax = (uint16(packedCenter) + 5) & 0xffff;
       cellX = eax;
       edx = yM7;
       cellY = edx;
@@ -6018,7 +6018,7 @@ export class CWorld {
       grid[0xa6] = eax & 0xff;
       eax = xP5;
       cellX = eax;
-      edx = hi16u(packedCenter);
+      edx = highUint16(packedCenter);
       cellY = edx;
       eax = this.isCellInMapBounds(pack16(cellX, cellY));
       if (eax !== 0) {
@@ -6117,7 +6117,7 @@ export class CWorld {
       grid[0xf] = 0;
       grid[0x22] = 0;
       grid[0x35] = 0;
-      eax = (lo16u(packedCenter) + 6) & 0xffff;
+      eax = (uint16(packedCenter) + 6) & 0xffff;
       cellX = eax;
       edx = yM6;
       cellY = edx;
@@ -6191,7 +6191,7 @@ export class CWorld {
       grid[0xa7] = eax & 0xff;
       eax = xP6;
       cellX = eax;
-      edx = hi16u(packedCenter);
+      edx = highUint16(packedCenter);
       cellY = edx;
       eax = this.isCellInMapBounds(pack16(cellX, cellY));
       if (eax !== 0) {
@@ -6280,7 +6280,7 @@ export class CWorld {
       grid[0x23] = 0;
       grid[0x36] = 0;
       grid[0x49] = 0;
-      eax = (lo16u(packedCenter) + 7) & 0xffff;
+      eax = (uint16(packedCenter) + 7) & 0xffff;
       cellX = eax;
       edx = yM5;
       cellY = edx;
@@ -6342,7 +6342,7 @@ export class CWorld {
       grid[0xa8] = eax & 0xff;
       eax = xP7;
       cellX = eax;
-      edx = hi16u(packedCenter);
+      edx = highUint16(packedCenter);
       cellY = edx;
       eax = this.isCellInMapBounds(pack16(cellX, cellY));
       if (eax !== 0) {
@@ -6421,7 +6421,7 @@ export class CWorld {
       grid[0x37] = 0;
       grid[0x4a] = 0;
       grid[0x5d] = 0;
-      eax = (lo16u(packedCenter) + 8) & 0xffff;
+      eax = (uint16(packedCenter) + 8) & 0xffff;
       cellX = eax;
       cellY = yM4;
       xP8 = eax;                                                // between the push and the call; only the low 16 bits are ever read back
@@ -6471,7 +6471,7 @@ export class CWorld {
       grid[0xa9] = eax & 0xff;
       eax = xP8;
       cellX = eax;
-      edx = hi16u(packedCenter);
+      edx = highUint16(packedCenter);
       cellY = edx;
       eax = this.isCellInMapBounds(pack16(cellX, cellY));
       if (eax !== 0) {
@@ -6577,11 +6577,11 @@ export class CWorld {
         grid[0x23] = seen;
         grid[0x2a] = seen;
         grid[1] = seen;
-        dx = lo16s(packedCenter);
-        dx = lo16s(dx + -2);
+        dx = int16(packedCenter);
+        dx = int16(dx + -2);
         cellX = dx;
-        yM2 = hi16s(packedCenter);
-        yM2 = lo16s(yM2 + -2);
+        yM2 = highInt16(packedCenter);
+        yM2 = int16(yM2 + -2);
         cellY = yM2;
         xM2 = dx;                            // only the low word is ever read back
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
@@ -6589,8 +6589,8 @@ export class CWorld {
         grid[8] = seen;
         ax = xM2;                            // low word used
         cellX = ax;
-        dx = hi16s(packedCenter);
-        dx = lo16s(dx + -1);
+        dx = highInt16(packedCenter);
+        dx = int16(dx + -1);
         cellY = dx;
         yM1 = dx;                            // only the low word is ever read back
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
@@ -6598,15 +6598,15 @@ export class CWorld {
         grid[0xf] = seen;
         ax = xM2;                            // low word used
         cellX = ax;
-        dx = hi16s(packedCenter);
+        dx = highInt16(packedCenter);
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
         seen = cellTest_4565be(this, pack16(cellX, cellY));
         grid[0x16] = seen;
         ax = xM2;                            // low word used
         cellX = ax;
-        dx = hi16s(packedCenter);
-        dx = lo16s(dx + 1);
+        dx = highInt16(packedCenter);
+        dx = int16(dx + 1);
         cellY = dx;
         yP1 = dx;                            // only the low word is ever read back
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
@@ -6614,8 +6614,8 @@ export class CWorld {
         grid[0x1d] = seen;
         ax = xM2;                            // low word used
         cellX = ax;
-        ax = hi16s(packedCenter);
-        ax = lo16s(ax + 2);
+        ax = highInt16(packedCenter);
+        ax = int16(ax + 2);
         cellY = ax;
         yP2 = ax;                            // only the low word is ever read back
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
@@ -6623,8 +6623,8 @@ export class CWorld {
         grid[0x24] = seen;
         grid[0x2b] = 0;
         grid[2] = 0;
-        ax = lo16s(packedCenter);
-        ax = lo16s(ax + -1);
+        ax = int16(packedCenter);
+        ax = int16(ax + -1);
         cellX = ax;
         cellY = yM2;
         xM1 = ax;                             // only the low word is ever read back
@@ -6640,7 +6640,7 @@ export class CWorld {
         grid[0x10] = seen;
         ax = xM1;                             // low word used
         cellX = ax;
-        dx = hi16s(packedCenter);
+        dx = highInt16(packedCenter);
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
         seen = cellTest_4565be(this, pack16(cellX, cellY));
@@ -6661,34 +6661,34 @@ export class CWorld {
         grid[0x25] = seen;
         grid[0x2c] = 0;
         grid[3] = 0;
-        ax = lo16s(packedCenter);
+        ax = int16(packedCenter);
         cellX = ax;
         cellY = yM2;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
         seen = cellTest_4565be(this, pack16(cellX, cellY));
         grid[0xa] = seen;
-        ax = lo16s(packedCenter);
+        ax = int16(packedCenter);
         cellX = ax;
         dx = yM1;                            // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
         seen = cellTest_4565be(this, pack16(cellX, cellY));
         grid[0x11] = seen;
-        ax = lo16s(packedCenter);
+        ax = int16(packedCenter);
         cellX = ax;
-        dx = hi16s(packedCenter);
+        dx = highInt16(packedCenter);
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
         seen = cellTest_4565be(this, pack16(cellX, cellY));
         grid[0x18] = seen;
-        ax = lo16s(packedCenter);
+        ax = int16(packedCenter);
         cellX = ax;
         dx = yP1;                            // low word used
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
         seen = cellTest_4565be(this, pack16(cellX, cellY));
         grid[0x1f] = seen;
-        ax = lo16s(packedCenter);
+        ax = int16(packedCenter);
         cellX = ax;
         dx = yP2;                            // low word used
         cellY = dx;
@@ -6697,8 +6697,8 @@ export class CWorld {
         grid[0x26] = seen;
         grid[0x2d] = 0;
         grid[4] = 0;
-        ax = lo16s(packedCenter);
-        ax = lo16s(ax + 1);
+        ax = int16(packedCenter);
+        ax = int16(ax + 1);
         cellX = ax;
         cellY = yM2;
         xP1 = ax;                             // only the low word is ever read back
@@ -6714,7 +6714,7 @@ export class CWorld {
         grid[0x12] = seen;
         ax = xP1;                             // low word used
         cellX = ax;
-        dx = hi16s(packedCenter);
+        dx = highInt16(packedCenter);
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
         seen = cellTest_4565be(this, pack16(cellX, cellY));
@@ -6735,8 +6735,8 @@ export class CWorld {
         grid[0x27] = seen;
         grid[0x2e] = 0;
         grid[5] = 0;
-        ax = lo16s(packedCenter);
-        ax = lo16s(ax + 2);
+        ax = int16(packedCenter);
+        ax = int16(ax + 2);
         cellX = ax;
         cellY = yM2;
         xP2 = ax;                             // only the low word is ever read back
@@ -6752,7 +6752,7 @@ export class CWorld {
         grid[0x13] = seen;
         ax = xP2;                             // low word used
         cellX = ax;
-        dx = hi16s(packedCenter);
+        dx = highInt16(packedCenter);
         cellY = dx;
         // sub_43bfb0 / sub_43ab00 / [vt+0x4] / [vt+0x168] -> eax = 0/1
         seen = cellTest_4565be(this, pack16(cellX, cellY));
@@ -6786,8 +6786,8 @@ export class CWorld {
     // Original: sub_456f8c at 0x456f8c
     /** Unrolled 9x9 visibility shape probe (radius 4) of see-through cells around the centre. */
     computeVisibilityShapeRadius4(grid: any, packedCenter: any) {
-      const x = lo16s(packedCenter); // word [ebp+0x10]
-      const y = hi16s(packedCenter); // word [ebp+0x12]
+      const x = int16(packedCenter); // word [ebp+0x10]
+      const y = highInt16(packedCenter); // word [ebp+0x12]
       let cell = 0; // dword [ebp-0x34]; both words are written before its first use
       let result;
       let obj;
@@ -7331,7 +7331,7 @@ export class CWorld {
     // first element whose vtable[0x98] word equals s1, or 0.
     /** Returns the first player in list 2 whose episode-file id (vt+0x98) equals episodeId, or 0. */
     findPlayerByEpisodeId(episodeId: any) {
-      const wantedId = lo16u(episodeId);
+      const wantedId = uint16(episodeId);
       // The dwords 4 and 0 stay on the stack and are the stack args of the list call [edx] at 0x46706e
       // (§7a stack-sharing; the list method pops them, as sub_467050 never restores esp before its pops).
       const players = this.getCategoryList(2);
@@ -7340,7 +7340,7 @@ export class CWorld {
         if (player === 0) {
           return 0;
         }
-        if (lo16u(player.getEpisodeId()) === wantedId) {
+        if (uint16(player.getEpisodeId()) === wantedId) {
           return player;
         }
         player = players.seek(5, 0);
@@ -7751,16 +7751,16 @@ export class CWorld {
         let i = 0;
         do {
             this.categoryFactorTable[i] = toFloat32(fromInt32(0));
-            i = i16(i + 1);
-        } while (u16(i) < 5);
+            i = int16(i + 1);
+        } while (uint16(i) < 5);
         // 100.0f, reko line 6681
         this.categoryFactorTable[0] = toFloat32(fromDouble(ro_f32(0x48d258)));
         let j = 0;
         do {
             this.categoryLevels[j] = 0;
-            j = i16(j + 1);
-        } while (u16(j) < 6);
-        if (lo16u(queryCommError()) === 0) {
+            j = int16(j + 1);
+        } while (uint16(j) < 6);
+        if (uint16(queryCommError()) === 0) {
             let sched = new CScheduler().initScheduler();     // ctor sub_416a97 = CScheduler
             this.scheduler = sched;
         } else {
@@ -7830,16 +7830,16 @@ export class CWorld {
         let i = 0;
         do {
             this.categoryFactorTable[i] = toFloat32(fromInt32(0));
-            i = i16(i + 1);
-        } while (u16(i) < 5);
+            i = int16(i + 1);
+        } while (uint16(i) < 5);
         // 100.0f, reko line 6681
         this.categoryFactorTable[0] = toFloat32(fromDouble(ro_f32(0x48d258)));
         let j = 0;
         do {
             this.categoryLevels[j] = 0;
-            j = i16(j + 1);
-        } while (u16(j) < 6);
-        if (lo16u(queryCommError()) === 0) {
+            j = int16(j + 1);
+        } while (uint16(j) < 6);
+        if (uint16(queryCommError()) === 0) {
             let sched = new CScheduler().initScheduler();     // ctor sub_416a97 = CScheduler
             this.scheduler = sched;
         } else {
@@ -7907,16 +7907,16 @@ export class CWorld {
         let i = 0;
         do {
             this.categoryFactorTable[i] = toFloat32(fromInt32(0));
-            i = i16(i + 1);
-        } while (u16(i) < 5);
+            i = int16(i + 1);
+        } while (uint16(i) < 5);
         // 100.0f, reko line 6681
         this.categoryFactorTable[0] = toFloat32(fromDouble(ro_f32(0x48d258)));
         let j = 0;
         do {
             this.categoryLevels[j] = 0;
-            j = i16(j + 1);
-        } while (u16(j) < 6);
-        if (lo16u(queryCommError()) === 0) {
+            j = int16(j + 1);
+        } while (uint16(j) < 6);
+        if (uint16(queryCommError()) === 0) {
             let sched = new CScheduler().initScheduler();     // ctor sub_416a97 = CScheduler
             this.scheduler = sched;
         } else {
@@ -7963,9 +7963,9 @@ export class CWorld {
     /** Stores a float32 factor into the per-category factor array at +0x4d6. */
     setCategoryFactor(category: any, factor: any) {
         const st0 = fromDouble(factor);       // s1 holds a float32 value; exact, §12a
-        this.categoryFactorTable[i16(category)] = toFloat32(st0);
+        this.categoryFactorTable[int16(category)] = toFloat32(st0);
         // eax = movsx index (0x414cba); no caller uses it
-        return i16(category);
+        return int16(category);
     }
 
     // Original: sub_41f140 at 0x41f140
@@ -7995,7 +7995,7 @@ export class CWorld {
     addNetworkPlayer(sessionId: any) {
         if (this.isHost !== 0) {
             let cmd07 = new CControl_Id07();  // decision X2 (ctor sub_4049e0 = CControl_Id07)
-            this.playerCount = i16(this.playerCount + 1);
+            this.playerCount = int16(this.playerCount + 1);
             // (upper half of the ecx slot is stale; sub_4049e0 reads only the word: 0x4049ff mov ax, word [ebp+0xc])
             cmd07 = cmd07.initControlId07(sessionId, this.playerCount);
             this.issueCommand(cmd07);
@@ -8013,7 +8013,7 @@ export class CWorld {
     assignLocalPlayerNumber(sessionId: any, playerNumber: any) {
         if (this.isHost === 0) {
             if ((this.localSessionId | 0) === (sessionId | 0)) {
-                this.localPlayerNumber = lo16s(playerNumber);
+                this.localPlayerNumber = int16(playerNumber);
             }
         }
         return; // eax not set: original returns caller's stale eax (_abi.json returns "none")
@@ -8037,12 +8037,12 @@ export class CWorld {
     // list 2 whose vt+0x88 equals the id (16-bit compare), or 0.
     /** Returns the first list-2 object whose vt+0x88 id matches (16-bit), or 0. */
     findPlayerById(playerId: any) {
-        const wantedId = lo16u(playerId);
+        const wantedId = uint16(playerId);
         // The dwords 4 and 0 stay on the stack and are the stack args of the list call [edx] (§7a stack-sharing).
         const players = this.getCategoryList(2);
         let player = players.seek(4, 0);
         while (player !== 0) {
-            if (lo16u(player.getPlayerNumber()) === wantedId) {
+            if (uint16(player.getPlayerNumber()) === wantedId) {
                 return player;
             }
             player = players.seek(5, 0);
@@ -8068,7 +8068,7 @@ export class CWorld {
             return alive;                  // the vt+0x54 result
         }
 
-        if (lo16u(reasonFlag) !== 0) {
+        if (uint16(reasonFlag) !== 0) {
             const name = player.getName();
             const fmt = G.data_4a0cc0.getString(0x13, 6);
             // Stack-sharing: the name pushed at 0x43c09a is sprintf's 3rd slot.
@@ -8090,10 +8090,10 @@ export class CWorld {
     // thiscall (this, s0 = index (full dword), s1 = value (read as word)), ret 8 (0x43c14c). ax-only return.
     /** Stores a 16-bit level into the per-category level array at +0x4f2. */
     setCategoryLevel(category: any, level: any) {
-        const level16 = lo16s(level);
+        const level16 = int16(level);
         this.categoryLevels[category] = level16;
         // ax-only return: upper eax bits are the caller's stale eax
-        return lo16u(level16);
+        return uint16(level16);
     }
 
 
@@ -8113,7 +8113,7 @@ export function randomCoinFlip() {
 /** Returns rand() modulo the int16 limit. */
 export function randomBelow(limit: any) {
     const r = rand();
-    const n = lo16s(limit);
+    const n = int16(limit);
     return irem32(r, n, 0x43b194);
 }
 
@@ -8144,10 +8144,10 @@ export function findEnterableFreeCellNearObject(world: any, object: any, mobile:
     let negRadius = -1;
     for (;;) {
         if (!(negRadius > radius)) {
-            const maxY = i16(radius + hi16s(center));
-            let cellX = i16(negRadius + lo16s(center));
-            const minY = i16(negRadius + hi16s(center));
-            const maxX = i16(radius + lo16s(center));
+            const maxY = int16(radius + highInt16(center));
+            let cellX = int16(negRadius + int16(center));
+            const minY = int16(negRadius + highInt16(center));
+            const maxX = int16(radius + int16(center));
             do {
                 if (!(negRadius > radius)) {
                     let cellY = minY;
@@ -8166,14 +8166,14 @@ export function findEnterableFreeCellNearObject(world: any, object: any, mobile:
                                 return candidate;
                             }
                         }
-                        cellY = i16(cellY + 1);
+                        cellY = int16(cellY + 1);
                     } while (cellY <= maxY);
                 }
-                cellX = i16(cellX + 1);
+                cellX = int16(cellX + 1);
             } while (maxX >= cellX);
         }
-        negRadius = i16(negRadius - 1);
-        radius = i16(radius + 1);
+        negRadius = int16(negRadius - 1);
+        radius = int16(radius + 1);
     }
 }
 
