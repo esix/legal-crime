@@ -119,7 +119,7 @@ export function loadChatSurfaces(chatScreen) {
     const ecx_9 = ebx.field_0x8;                      // 0x45e160: mov ecx, [ebx+0x8]
     // 0x45e153..0x45e166: lea ecx, [esi+0x4]; push ecx; push 0x100; push 0; push 0; push pal; call [[pal]+0x10]
     // (GetEntries). &esi->palPalEntry is an interior pointer into the struct (§12b fieldPtr).
-    ecx_9.vt10(0, 0, 0x100, fieldPtr(esi, 0x4));
+    ecx_9.getEntries(0, 0, 0x100, fieldPtr(esi, 0x4));
     const var_8 = CreatePalette(esi);                 // 0x45e169..0x45e170: push esi; call [0x401f50] CreatePalette; mov [ebp-0x8], eax
     crtOperatorDelete(esi);                                  // 0x45e173..0x45e174: push esi; call sub_46af0c (operator delete)
     GetNearestPaletteIndex(var_8, 0x24a374f);         // 0x45e179..0x45e181: push 0x24a374f; push [ebp-0x8]; call [0x401f54] (result unused)

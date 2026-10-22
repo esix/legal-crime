@@ -411,7 +411,7 @@ export function ddLoadPalette(directDraw, bitmapName) {
                 }                            // 0x407c1c: jmp 0x407bf9
             }
             // → 0x407b06
-            directDraw.vt14(4, ape, ddpal, 0); // 0x407b06..0x407b20: push 0; push &ddpal; push ape; push 4; push s0
+            directDraw.createPalette(4, ape, ddpal, 0); // 0x407b06..0x407b20: push 0; push &ddpal; push ape; push 4; push s0
             return ddpal.get();              // 0x407b23: mov eax, [ebp-0x440]
         }
     }
