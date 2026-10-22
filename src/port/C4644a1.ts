@@ -46,7 +46,7 @@ export class C4644a1 {
     // Getter of +0x10 (selected scenario index). __thiscall: ecx = this (spilled @0x41f184), plain `ret` (0x41f190).
     // The `push eax` @0x41f183 only reserves the local [ebp-0x4].
     /** Returns the selected scenario index (+0x10). */
-    getSelectedScenario(): any {
+    getSelectedScenario() {
       return this.selectedScenario;
     }
 
@@ -171,7 +171,7 @@ export class C4644a1 {
     // Clears the APP focus pointer (sub_4072c0(APP, 0)), releases both surfaces and the palette (detaching it from the
     // primary surface first), then destroys the embedded scroll bar and map list.
     /** Releases surfaces and palette, then destroys the scroll bar and map list. */
-    destroyScenarioScreen(): any {
+    destroyScenarioScreen() {
       const primarySurf = G.data_477994.getPrimarySurface();
       G.data_477994.setFocusedWidget(0);
       let surf = this.backgroundSurface;
@@ -202,7 +202,7 @@ export class C4644a1 {
     // Fills the map list from Maps\*.map, hands the buttons surface to the scroll bar and loads the surfaces.
     // Returns 1 on success, 0 on failure.
     /** Fills the map list, attaches the button surface to the scroll bar, loads bitmaps; returns 1/0. */
-    openScenarioScreen(unused1: any): any {
+    openScenarioScreen(unused1: any) {
       G.data_477994.getPrimarySurface();
       let res = this.mapList.scanMapFiles();
       if (res === 0) {
@@ -221,7 +221,7 @@ export class C4644a1 {
     // Walks the map list from the first item until sub_426910(item) != 0. Returns "Panic" (0x4916e7) when no such
     // item exists, else sub_426930(item) when s0 != 0, or sub_426950(item) (the item's name buffer) when s0 == 0.
     /** Returns the selected map's display text or name, or "Panic" if nothing is selected. */
-    getSelectedMapText(wantDisplayText: any): any {
+    getSelectedMapText(wantDisplayText: any) {
       const maps = this.mapList;
       let item = maps.iterateMaps(1);
       if (item !== 0) {
@@ -248,7 +248,7 @@ export class C4644a1 {
     // build/delete a GDI palette (GetNearestPaletteIndex result unused). Then loads Pics\ScenDisp.bmp into +0x0 and
     // Pics\ScenDiBu.bmp into +0x4 and sets the buttons' colour key with COLORREF -1. Returns 1, or 0 on failure.
     /** Applies the palette and loads ScenDisp/ScenDiBu bitmaps into surfaces; returns 1 or 0. */
-    loadScenarioSurfaces(): any {
+    loadScenarioSurfaces() {
       const dib1 = new CDib();                // [ebp-0x1c] stack CDib (decision X2 for stack-local structs)
       dib1.initDib();                                 // CDib ctor
       const dib2 = new CDib();                // [ebp-0x14] stack CDib (decision X2 for stack-local structs)
@@ -306,7 +306,7 @@ export class C4644a1 {
     // a column of 7-pixel steps for the selected index, then draws the selected ScenarioText record's name, story
     // and objective lines, and finally its +0x48 text, each inside its own GetDC/ReleaseDC pair.
     /** Draws the scenario screen: background, buttons, scroll bar and selected scenario's texts. */
-    drawScenarioScreen(): any {
+    drawScenarioScreen() {
       const backBuffer = G.data_477994.getBackBuffer();
       const maps = this.mapList;
       if ((maps.getMapCount() | 0) > 0xd) {
@@ -434,7 +434,7 @@ export class C4644a1 {
     // also stores +0x10 into the config (sub_406010) and writes "Capone.config" (sub_405d95). Then sleeps 250 ms and
     // returns button index + 1. Otherwise returns 0.
     /** Handles a click: steps scenario index up/down or presses a button; returns button index + 1. */
-    handleClick(x: any, y: any): any {
+    handleClick(x: any, y: any) {
       const mx = lo16u(x);
       const my = lo16u(y);                               // edx is not touched by sub_407800
       const primarySurf = G.data_477994.getPrimarySurface();
@@ -500,7 +500,7 @@ export class C4644a1 {
     // stack slots s0 = x, s1 = y (words, zero-extended); ret 8. Returns sub_406c00's result.
     // The `push eax` @0x46501b only reserves the local [ebp-0x4].
     /** Forwards a mouse button release to the scroll bar and returns its result. */
-    handleMouseRelease(x: any, y: any): any {
+    handleMouseRelease(x: any, y: any) {
       return this.scrollBar.dragThumb(lo16u(x), lo16u(y), 1);
     }
 
@@ -510,7 +510,7 @@ export class C4644a1 {
     // Forwards the move to the scroll bar, finds the hovered button (last match of the 2 entries at 0x491458, -1 none),
     // plays sound 9 via sub_41d670 when it changes to a button, stores it in +0xc and returns it.
     /** Forwards mouse move to scroll bar, finds hovered button (-1 none), plays hover sound; returns it. */
-    updateHoveredButton(x: any, y: any): any {
+    updateHoveredButton(x: any, y: any) {
       const my = lo16u(y);
       let hovered = -1;
       const mx = lo16u(x);
@@ -541,7 +541,7 @@ export class C4644a1 {
     // Detaches the palette from the primary surface, restores +0x0 and +0x4 (IDirectDrawSurface::Restore) and reloads
     // the bitmaps (sub_464996, result unused) when both restores succeeded. Returns the first non-zero Restore result, or 0.
     /** Detaches the palette, restores both surfaces and reloads the bitmaps on success. */
-    restoreScenarioSurfaces(): any {
+    restoreScenarioSurfaces() {
       let esi = G.data_477994.getPrimarySurface();
       if (esi !== 0) {
         esi.setPalette(0);

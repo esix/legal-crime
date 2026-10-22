@@ -19,13 +19,13 @@ export class CCommand_Id33 extends CCommandEx {
     // Original: sub_4304d0 at 0x4304d0
     // vtable slot +0x50 (type id). No stack inputs; ecx (arg1) not read (Q1: vtable-slot target takes ecx).
     // Returns al only.
-    getFactoryId(): any {
+    getFactoryId() {
       return 0x21;
     }
 
     // Original: sub_4304e0 at 0x4304e0
     // vtable slot +0x74 (deleting dtor); thiscall (this, flags), ret 4 (0x430510).
-    destroyCommand(flags: any): any {
+    destroyCommand(flags: any) {
       if (this) {
         setClass(this, CCommand_Id33);
         setClass(this, CCommandEx);               // CCommandEx dtor inlined
@@ -41,7 +41,7 @@ export class CCommand_Id33 extends CCommandEx {
     // vtable slot +0x90; fastcall (ecx = this), plain ret (0x445d32). Returns the object of world list 0xd
     // with the smallest +0x64->vt[+0x100] distance (strictly below 10000.0f), or 0.
     /** Returns the police station (world list 0xd) nearest the actor, within 10000. */
-    findNearestPoliceStation(): any {
+    findNearestPoliceStation() {
       let best = 0;
       let bestDist = toFloat32(fromDouble(ro_f32(0x48d920)));
       // [ebp-4]: float local written by the callee before it is read (slot +0x100 = sub_4387f6 / sub_432608:
@@ -73,7 +73,7 @@ export class CCommand_Id33 extends CCommandEx {
     // vtable slot +0x2c (Execute); thiscall (this, event), ret 4 (0x445f5c / 0x445fb0 / 0x445fbe / 0x445fcf).
     // `push edi` before each sub_4279e7 call pushes edi whose low word is [ebp+8] (0x445d7d: mov di, word [ebp+8]) and
     // whose high word is the caller's edi; sub_4279e7 reads only `word [ebp+8]` (0x4279f2), so arg2 is passed.
-    onTimerEvent(eventCode: any): any {
+    onTimerEvent(eventCode: any) {
       const nowPtr = new CPtr();    // [ebp-0x1c] stack CPtr (decision X2 / X3)
       const wakePtr = new CPtr();    // [ebp-0x18] stack CPtr (decision X2 / X3)
       const code = (eventCode << 16) >> 16;
@@ -185,7 +185,7 @@ export class CCommand_Id33 extends CCommandEx {
 
     // Original: sub_446060 at 0x446060
     // vtable slot +0x88; fastcall (ecx = this), plain ret (0x4460c4).
-    finishCommand(): any {
+    finishCommand() {
       const nowPtr = new CPtr();     // [ebp-0x8] stack CPtr (decision X2 / X3)
       const wakePtr = new CPtr();     // [ebp-0x4] stack CPtr (decision X2 / X3)
       if (this.raidPhase === 1) {

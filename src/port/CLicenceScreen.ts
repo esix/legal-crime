@@ -119,7 +119,7 @@ export class CLicenceScreen {
     // __thiscall: ecx = this (spilled @0x45c924), one stack slot s0 (ret 4 @0x45c943), never read.
     // The `push eax` @0x45c923 only reserves the local [ebp-0x4]; eax is not a param.
     /** Loads the licence screen surfaces; returns 1 on success, 0 on failure. */
-    setupLicenceScreen(unused1: any): any {
+    setupLicenceScreen(unused1: any) {
       G.data_477994.getPrimarySurface();
       const loaded = this.loadSurfaces();
       // inc eax → 0 if eax == 0, else 1
@@ -132,7 +132,7 @@ export class CLicenceScreen {
     // entries into a LOGPALETTE to build/delete a GDI palette. Then loads Pics\Licence.bmp into +0x0 and
     // Pics\LicencB.bmp into +0x4 and sets the buttons' colour key to -1. Returns 1, or 0 on failure.
     /** Loads Licence.bmp and LicencB.bmp surfaces (and palette); returns 1 or 0. */
-    loadSurfaces(): any {
+    loadSurfaces() {
       const dib1 = new CDib();                // [ebp-0x1c] stack CDib (decision X2 for stack-local structs)
       dib1.initDib();                                 // CDib ctor
       const dib2 = new CDib();                // [ebp-0x14] stack CDib (decision X2 for stack-local structs)
@@ -202,7 +202,7 @@ export class CLicenceScreen {
     // hovered button, and draws string-table text 0xa/0 inside a GetDC/ReleaseDC pair. Returns whatever eax holds at
     // 0x45ccf5 (tracked in `eax` below; the only caller ignores it).
     /** Draws background and fields, parses licence numbers and updates the valid flag. */
-    drawLicenceScreen(): any {
+    drawLicenceScreen() {
       const backBuffer = G.data_477994.getBackBuffer();
       let res: any = 0;
       // [ebp-0x48] RECT: +0x0 left [ebp-0x48], +0x4 top [ebp-0x44], +0x8 right [ebp-0x40], +0xc bottom [ebp-0x3c]
@@ -327,7 +327,7 @@ export class CLicenceScreen {
     // Cleanup ("dtor"). __thiscall: ecx = this (@0x45c8b6), plain `ret` (0x45c918). Releases both surfaces and the
     // palette (detaching it from the primary surface first), then destroys the 7 embedded widgets via sub_45d060.
     /** Releases both surfaces and the palette, then destroys the seven input widgets. */
-    destroyLicenceScreen(): any {
+    destroyLicenceScreen() {
       const primary = G.data_477994.getPrimarySurface();
       let surf = this.backgroundSurface;
       if (surf !== 0) {
@@ -358,7 +358,7 @@ export class CLicenceScreen {
     // (x∈(0x66,0x12c), only when +0x10 is set) writes the 7 numbers to "LCData.bin" and returns 1 (0 if fopen fails);
     // button 1 (x∈(0x1f6,0x2bc)) sets the word flag 0x476970 to 1 and returns 2. Anything else returns 0.
     /** Focuses a clicked field, or handles OK (writes LCData.bin, returns 1) and Cancel (returns 2). */
-    handleClick(x: any, y: any): any {
+    handleClick(x: any, y: any) {
       const primary = G.data_477994.getPrimarySurface();
       let edi = lo16u(y);
       const mx = lo16u(x);
@@ -441,7 +441,7 @@ export class CLicenceScreen {
     // x∈(0x66,0x12c) only when +0x10 is set, button 1 x∈(0x1f6,0x2bc) (tested after button 0, so it wins). Plays sound 9
     // when the hovered button changes to another button and stores the result (-1 none) in +0xc.
     /** Tracks the hovered button in +0xc and plays a sound when it changes. */
-    handleMouseMove(x: any, y: any): any {
+    handleMouseMove(x: any, y: any) {
       const mx = lo16u(x);
       let hover = -1;
       const my = lo16u(y);
@@ -466,7 +466,7 @@ export class CLicenceScreen {
     // on both surfaces; when both succeed (return 0) it reloads the bitmaps via sub_45c946 (result discarded).
     // Returns the last Restore result (esi).
     /** Restores both lost DirectDraw surfaces and reloads their bitmaps on success. */
-    restoreSurfaces(): any {
+    restoreSurfaces() {
       let surf = this.backgroundSurface;
       let hr = surf.restore();
       if (hr === 0) {

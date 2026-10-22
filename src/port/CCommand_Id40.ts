@@ -26,7 +26,7 @@ import { formatNumberWithSpaces, playGameSound, postGameMessage } from "./free_4
 export class CCommand_Id40 extends CCommand_Id23 {
     // Original: sub_42f6e0 at 0x42f6e0
     // vtable slot +0x88; fastcall (ecx = this), plain `ret` (0x42f856), no stack slots.
-    finishCommand(): any {
+    finishCommand() {
       end: {
         if (!this.actor.isAlive()) {
           break end;
@@ -157,13 +157,13 @@ export class CCommand_Id40 extends CCommand_Id23 {
     // Original: sub_42fce0 at 0x42fce0
     // vtable slot +0x50 (type id). No stack inputs; ecx (arg1) not read (Q1: vtable-slot target takes ecx).
     // Returns al only.
-    getFactoryId(): any {
+    getFactoryId() {
       return 0x28;
     }
 
     // Original: sub_42fcf0 at 0x42fcf0
     // vtable slot +0x74 (deleting dtor); thiscall (this, flags), ret 4 (0x42fd26).
-    destroyCommand(flags: any): any {
+    destroyCommand(flags: any) {
       if (this) {
         setClass(this, CCommand_Id40);
         setClass(this, CCommand_Id23);

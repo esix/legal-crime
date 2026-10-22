@@ -93,7 +93,7 @@ export class C45b796 {
     // Cleanup. __thiscall: ecx = this (@0x45b977), plain `ret` (0x45b9ac). Removes and deletes every list item,
     // releases the surface, then calls sub_41f2c7 on the list. The `push eax` @0x45b973 only reserves [ebp-0x4].
     /** Deletes all player icon items, releases the surface and destroys the item list. */
-    destroyAllyWin(): any {
+    destroyAllyWin() {
       const items = this.playerItems;
       let item = items.navigate(4);
       if (item !== 0) {
@@ -119,7 +119,7 @@ export class C45b796 {
     // __thiscall: ecx = this (spilled @0x45b9d8), one stack slot s0 (ret 4 @0x45b9f7), never read.
     // The `push eax` @0x45b9d7 only reserves the local [ebp-0x4]; eax is not a param.
     /** Prepares the window by loading its bitmap; returns 1 on success, 0 on failure. */
-    openWindow(unused1: any): any {
+    openWindow(unused1: any) {
       G.data_477994.getPrimarySurface();
       const loaded = this.loadSurface();
       // inc eax → 0 if eax == 0, else 1
@@ -130,7 +130,7 @@ export class C45b796 {
     // __thiscall: ecx = this (@0x45ba07), plain `ret` (0x45ba51/0x45ba82). Loads Pics\AllyWin.bmp into +0x0 and
     // sets its colour key from pixel (0x15d, 0x18d). Returns 1, or 0 if the surface could not be loaded.
     /** Loads Pics\AllyWin.bmp and sets its colour key; returns 1, or 0 on failure. */
-    loadSurface(): any {
+    loadSurface() {
       const dib = new CDib();                 // [ebp-0x8] stack CDib (decision X2 for stack-local structs)
       dib.initDib();                                  // CDib ctor
       // "Pics\AllyWin.bmp", _globals.md l.1993
@@ -156,7 +156,7 @@ export class C45b796 {
     // +0xc with a different source rect), then draws each item's text through sub_41a648 on the back buffer's DC.
     // Returns the final eax (see return sites).
     /** Draws the background, hovered button, player icons and their names; drops dead players. */
-    drawWindow(): any {
+    drawWindow() {
       let obj: any = this;
       const backBuffer = G.data_477994.getBackBuffer();
       // [ebp-0x30] RECT: +0x0 left [ebp-0x30], +0x4 top [ebp-0x2c], +0x8 right [ebp-0x28], +0xc bottom [ebp-0x24]
@@ -271,7 +271,7 @@ export class C45b796 {
     // and issues a CCommand_Id37 per item (arg 1 if the item's x < split, else 2) to CWorld; returns 1. Button 2 plays
     // sound 0 and returns 2. Otherwise starts dragging the item under the cursor (+0xc) and returns 0.
     /** OK sends alliance commands (1), Cancel returns 2, else starts dragging the clicked icon (0). */
-    handleMouseDown(x: any, y: any): any {
+    handleMouseDown(x: any, y: any) {
       const clickX = lo16u(x);
       const clickY = lo16u(y);
       const t = (ro_i32(0x48e1f0) + 0x1e - ro_i32(0x48e218)) | 0;
@@ -338,7 +338,7 @@ export class C45b796 {
     // into one of four zones (chosen by the item's current position against the zone split lines), then clears +0xc.
     // Clamp compares are `movzx ecx, reg16; cmp ecx, dword [G]` (signed jge/jle); clamp loads are `mov reg16, word [G]`.
     /** Drops the dragged icon clamped into its alliance zone and clears the drag. */
-    handleMouseUp(x: any, y: any): any {
+    handleMouseUp(x: any, y: any) {
       let dropX = lo16u(x);
       let dropY = lo16u(y);
       const t_8 = (ro_i32(0x48e1f4) + 0x1e - ro_i32(0x48e21c)) | 0;
@@ -407,7 +407,7 @@ export class C45b796 {
     // (+0xc), moves the item to (x-15, y-15) clamped to the window; otherwise sets +0x4 to the button under the cursor
     // and plays sound 9 when it changed to a button.
     /** Moves the dragged icon within the window, or updates the hovered button with a sound. */
-    handleMouseMove(x: any, y: any): any {
+    handleMouseMove(x: any, y: any) {
       let moveX = lo16u(x);
       let moveY = lo16u(y);
       const oldHover = this.hoveredButton;
@@ -460,7 +460,7 @@ export class C45b796 {
     // __thiscall: ecx = this (@0x45c1e8), plain `ret` (0x45c204). Restores the surface; if Restore succeeded (0),
     // reloads the bitmap via sub_45ba00. Returns the Restore result.
     /** Restores the window surface and reloads its bitmap on success. */
-    restoreSurface(): any {
+    restoreSurface() {
       const surf = this.surface;
       const hr = surf.restore();
       if (hr === 0) {

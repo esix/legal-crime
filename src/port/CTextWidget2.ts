@@ -37,7 +37,7 @@ export class CTextWidget2 extends CTextWidgetBase {
     // Blits the buttons, thumb and pressed-button rects from surface +0x90 onto the back surface
     // (APP+8, sub_41ab62) through the COM method vt+0x1c (BltFast(this, x, y, src, rect*, 0x10)).
     // Returns eax: the sub_41ab62 result on the early exits, otherwise the last BltFast result.
-    draw(): any {
+    draw() {
       let result = G.data_477994.getBackBuffer();
       const backBuffer = result;
       let ecx = (this.maxValue - this.minValue) | 0;
@@ -127,7 +127,7 @@ export class CTextWidget2 extends CTextWidgetBase {
     // Auto-repeat step up (pressed part 3). __thiscall: ecx = this (mov ebx, ecx @0x406a4d), plain `ret` (0x406a94).
     // Returns eax = the GetTickCount value (eax is not changed after the call @0x406a4f).
     /** Every 250 ms increments value by 1 or step, clamped to the maximum. */
-    repeatStepUp(): any {
+    repeatStepUp() {
       const now = readTickCount();
       let value = this.lastRepeatTick;
       value = (value + 0xfa) | 0;
@@ -155,7 +155,7 @@ export class CTextWidget2 extends CTextWidgetBase {
     // s0 = x ([ebp+0x8]), s1 = y ([ebp+0xc]), s2 = release flag ([ebp+0x10]); `ret 0xc` (0x406d0f).
     // Returns eax: 0 when +0x98 == 0, the old +0x98 when it is > 1, otherwise +0x1c as read @0x406cf9.
     /** Drags the grabbed thumb to the mouse position, clamps value; clears pressed state on release. */
-    dragThumb(mouseX: any, mouseY: any, released: any): any {
+    dragThumb(mouseX: any, mouseY: any, released: any) {
       let value = this.pressedPart;
       if (value === 0) {
         return value;
@@ -250,7 +250,7 @@ export class CTextWidget2 extends CTextWidgetBase {
     // s0..s3 = bar rect left/top/right/bottom, s4 = step mode; `ret 0x14` (0x406dac).
     // Returns eax: the last rect-60 extent computed (0x406d6c / 0x406d97).
     /** Sets the bar rect and step mode, then recomputes track origin and length. */
-    setBarRect(left: any, top: any, right: any, bottom: any, stepMode: any): any {
+    setBarRect(left: any, top: any, right: any, bottom: any, stepMode: any) {
       this.stepMode = stepMode;
       this.barLeft = left;
       this.barTop = top;
@@ -288,7 +288,7 @@ export class CTextWidget2 extends CTextWidgetBase {
     // Set thumb source rect (+0x60). __thiscall: ecx = this (mov edx, ecx @0x406db3), four stack slots
     // s0..s3 = left/top/right/bottom; `ret 0x10` (0x406e2f). Returns eax: the last rect-60 extent computed.
     /** Sets the thumb source rect (+0x60) and recomputes track origin and length. */
-    setThumbSrcRect(left: any, top: any, right: any, bottom: any): any {
+    setThumbSrcRect(left: any, top: any, right: any, bottom: any) {
       this.thumbSrcRect.field_0x0 = left;
       this.thumbSrcRect.field_0x4 = top;
       this.thumbSrcRect.field_0x8 = right;
@@ -326,7 +326,7 @@ export class CTextWidget2 extends CTextWidgetBase {
     // (mov edi, ecx @0x406e37), five stack slots s0..s3 = left/top/right/bottom, s4 = pressed x shift;
     // `ret 0x14` (0x406ec7). Returns eax: the last rect-60 extent computed.
     /** Sets button-1 normal/pressed source rects and recomputes track origin and length. */
-    setDecButtonSrcRects(left: any, top: any, right: any, bottom: any, pressedShiftX: any): any {
+    setDecButtonSrcRects(left: any, top: any, right: any, bottom: any, pressedShiftX: any) {
       let value = left;
       this.decButtonSrcRect.field_0x0 = value;
       let span = top;
@@ -372,7 +372,7 @@ export class CTextWidget2 extends CTextWidgetBase {
     // (mov edi, ecx @0x406ed5), five stack slots s0..s3 = left/top/right/bottom, s4 = pressed x shift;
     // `ret 0x14` (0x406f71). Returns eax: the last rect-60 extent computed.
     /** Sets button-2 normal/pressed source rects and recomputes track origin and length. */
-    setIncButtonSrcRects(left: any, top: any, right: any, bottom: any, pressedShiftX: any): any {
+    setIncButtonSrcRects(left: any, top: any, right: any, bottom: any, pressedShiftX: any) {
       let value = left;
       this.incButtonSrcRect.field_0x0 = value;
       let span = top;
@@ -417,7 +417,7 @@ export class CTextWidget2 extends CTextWidgetBase {
     // Set source surface. __thiscall: ecx = this (spilled @0x406f78), one stack slot s0 = surface; `ret 4` (0x406f8a).
     // Returns eax = s0 (0x406f7b). The `push eax` @0x406f77 only reserves the local [ebp-0x4].
     /** Sets the surface the slider parts are blitted from (+0x90). */
-    setSourceSurface(surface: any): any {
+    setSourceSurface(surface: any) {
       this.sourceSurface = surface;
       return surface;
     }
@@ -428,7 +428,7 @@ export class CTextWidget2 extends CTextWidgetBase {
     // Returns 0 when the point is outside the bar (or min == max), 2 = button 1, 3 = button 2,
     // otherwise +0x98 (1 = thumb grabbed, 0 = track click that paged the value).
     /** Mouse press: steps via buttons, grabs thumb or pages on track; returns pressed part. */
-    handleMouseDown(mouseX: any, mouseY: any): any {
+    handleMouseDown(mouseX: any, mouseY: any) {
       let ecx = this.minValue;
       if (ecx === this.maxValue || this.barLeft >= mouseX || this.barRight <= mouseX ||
           this.barTop >= mouseY || !(this.barBottom > mouseY)) {
@@ -588,7 +588,7 @@ export class CTextWidget2 extends CTextWidgetBase {
     // Auto-repeat dispatcher. __thiscall: ecx = this (mov ebx, ecx @0x40722c), plain `ret` (0x407252).
     // Returns eax: the callee's result when +0x98 is 2 or 3, otherwise +0x98.
     /** While a button is held (part 2 or 3), runs its auto-repeat step. */
-    autoRepeatPressedButton(): any {
+    autoRepeatPressedButton() {
       let result = this.pressedPart;
       if (result === 2) {
         result = this.repeatStepDown();
@@ -602,7 +602,7 @@ export class CTextWidget2 extends CTextWidgetBase {
     // Auto-repeat step down (pressed part 2). __thiscall: ecx = this (mov ebx, ecx @0x407258), plain `ret` (0x40729f).
     // Returns eax = the GetTickCount value (eax is not changed after the call @0x40725a).
     /** Every 250 ms decrements value by 1 or step, clamped to the minimum. */
-    repeatStepDown(): any {
+    repeatStepDown() {
       const now = readTickCount();
       let value = this.lastRepeatTick;
       value = (value + 0xfa) | 0;
@@ -629,7 +629,7 @@ export class CTextWidget2 extends CTextWidgetBase {
     // Set maximum (+0x18). __thiscall: ecx = this (spilled @0x418f44), one stack slot s0; `ret 4` (0x418f53).
     // Returns eax = s0 (0x418f47). The `push eax` @0x418f43 only reserves the local [ebp-0x4].
     /** Sets the slider maximum (+0x18). */
-    setMaxValue(maxValue: any): any {
+    setMaxValue(maxValue: any) {
       this.maxValue = maxValue;
       return maxValue;
     }
@@ -638,7 +638,7 @@ export class CTextWidget2 extends CTextWidgetBase {
     // Set current value (+0x1c). __thiscall: ecx = this (spilled @0x418f64), one stack slot s0; `ret 4` (0x418f73).
     // Returns eax = s0 (0x418f67).
     /** Sets the current slider value (+0x1c). */
-    setValue(value: any): any {
+    setValue(value: any) {
       this.currentValue = value;
       return value;
     }
@@ -647,7 +647,7 @@ export class CTextWidget2 extends CTextWidgetBase {
     // Set step (+0x20). __thiscall: ecx = this (spilled @0x418f84), one stack slot s0; `ret 4` (0x418f93).
     // Returns eax = s0 (0x418f87).
     /** Sets the slider step size (+0x20). */
-    setStep(step: any): any {
+    setStep(step: any) {
       this.stepSize = step;
       return step;
     }
@@ -656,7 +656,7 @@ export class CTextWidget2 extends CTextWidgetBase {
     // Set orientation (+0x24). __thiscall: ecx = this (spilled @0x418fa4), one stack slot s0; `ret 4` (0x418fb3).
     // Returns eax = s0 (0x418fa7).
     /** Sets the orientation flag (+0x24; nonzero = vertical). */
-    setVertical(vertical: any): any {
+    setVertical(vertical: any) {
       this.isVertical = vertical;
       return vertical;
     }
@@ -664,7 +664,7 @@ export class CTextWidget2 extends CTextWidgetBase {
     // Original: sub_419060 at 0x419060
     // Get current value (+0x1c). __thiscall: ecx = this (spilled @0x419064), plain `ret` (0x419070).
     /** Returns the current slider value (+0x1c). */
-    getValue(): any {
+    getValue() {
       return this.currentValue;
     }
 
@@ -703,7 +703,7 @@ export class CTextWidget2 extends CTextWidgetBase {
     // Set minimum (+0x14). __thiscall: ecx = this (spilled @0x4268f4), one stack slot s0; `ret 4` (0x426903).
     // Returns eax = s0 (0x4268f7).
     /** Sets the slider minimum value (+0x14). */
-    setMinValue(minValue: any): any {
+    setMinValue(minValue: any) {
       this.minValue = minValue;
       return minValue;
     }
@@ -711,14 +711,14 @@ export class CTextWidget2 extends CTextWidgetBase {
     // Original: sub_426970 at 0x426970
     // Get minimum (+0x14). __thiscall: ecx = this (spilled @0x426974), plain `ret` (0x426980).
     /** Returns the slider minimum value (+0x14). */
-    getMinValue(): any {
+    getMinValue() {
       return this.minValue;
     }
 
     // Original: sub_4269f0 at 0x4269f0
     // Get maximum (+0x18). __thiscall: ecx = this (spilled @0x4269f4), plain `ret` (0x426a00).
     /** Returns the slider maximum value (+0x18). */
-    getMaxValue(): any {
+    getMaxValue() {
       return this.maxValue;
     }
 }

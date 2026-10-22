@@ -18,7 +18,7 @@ export class CPtr {
     // Original: sub_402cb0 at 0x402cb0
     // __thiscall (ecx = this), 1 stack slot (ret 4). *this = v; returns this.
     /** Stores value as an unsigned 32-bit value; returns this. */
-    setValue(value: any): any {
+    setValue(value: any) {
         this.value = value >>> 0;
         return this;
     }
@@ -26,14 +26,14 @@ export class CPtr {
     // Original: sub_403430 at 0x403430
     // __thiscall (ecx = this), no stack slots (plain ret). Returns *this.
     /** Returns the stored 32-bit value. */
-    getValue(): any {
+    getValue() {
         return this.value;
     }
 
     // Original: sub_4208f0 at 0x4208f0
     // __thiscall (ecx = this), no stack slots (plain ret). *this = 0.
     /** Sets the stored value to 0; returns this. */
-    clearValue(): any {
+    clearValue() {
         this.value = 0;
         return this;
     }
@@ -42,7 +42,7 @@ export class CPtr {
     // __thiscall (ecx = this), 2 stack slots (ret 8): s0 = out CPtr ([ebp+8]), s1 = value ([ebp+0xc]).
     // *this = v; sub_402cb0(out, v); returns sub_402cb0's eax (= out).
     /** Stores value in this and in outPtr; returns outPtr. */
-    setValueAndCopyTo(outPtr: any, value: any): any {
+    setValueAndCopyTo(outPtr: any, value: any) {
         this.value = value >>> 0;
         return outPtr.setValue(value);
     }
@@ -51,7 +51,7 @@ export class CPtr {
     // __thiscall (ecx = this), 1 stack slot (ret 4): s0 = out CPtr.
     // *out = sub_4298d0() * ((uint32)*this / sub_4298d0() + 1)   (sub_4298d0 -> sub_416790 returns 0x3c)
     /** Writes to outPtr the next multiple of 60 strictly above this value; returns outPtr. */
-    roundUpToNextPeriod(outPtr: any): any {
+    roundUpToNextPeriod(outPtr: any) {
         const periodA = getConst60Indirect();         // does not read ecx
         const curValue = this.value;
         const periodB = getConst60Indirect();
@@ -67,7 +67,7 @@ export class CPtr {
     // __thiscall, ret 4: arg1 = ecx (CPtr, value (+0x0) u32 game time), s0 = out CPtr ([ebp+8], becomes ecx of sub_402cb0).
     // out = (this / P) * P with P = sub_402ca0(), unsigned (div/mul).
     /** Writes this time rounded down to a multiple of 10080 minutes into outPtr. */
-    roundDownToWeek(outPtr: any): any {
+    roundDownToWeek(outPtr: any) {
         const t0 = getWeekLengthMinutes();
         const v = this.value;
         const d = getWeekLengthMinutes();
@@ -79,7 +79,7 @@ export class CPtr {
     // Original: sub_402d30 at 0x402d30
     // __thiscall, ret 4: as sub_402ce0 but out = (this / P + 1) * P.
     /** Writes the next multiple of 10080 minutes strictly above this time into outPtr. */
-    roundUpToNextWeek(outPtr: any): any {
+    roundUpToNextWeek(outPtr: any) {
         const t0 = getWeekLengthMinutes();
         const v = this.value;
         const d = getWeekLengthMinutes();

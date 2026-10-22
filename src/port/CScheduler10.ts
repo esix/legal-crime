@@ -21,7 +21,7 @@ import { appendErrorLog } from "./free_433b20.js";
 export class CScheduler10 extends CScheduler {
     // Original: sub_416fc8 at 0x416fc8
     // Slot +0x08: current bucket ->vt[0xc](4, 0).
-    getCurrentEvent(): any {
+    getCurrentEvent() {
         // lea eax,[eax+2*eax]; add eax,eax
         const idx = (Math.imul(this.currentHour, 6) + this.currentSlot) | 0;
         const list = this.slotPages[0][this.currentDay][idx];
@@ -30,7 +30,7 @@ export class CScheduler10 extends CScheduler {
 
     // Original: sub_416ff3 at 0x416ff3
     // Slot +0x0c: pending-event count from the cursor to slot 5 of the cursor hour.
-    countPendingEventsInHour(): any {
+    countPendingEventsInHour() {
         let result = 0;
         const slot = this.currentSlot;
         if (ugt(slot, this.cursorMinute)) {
@@ -58,7 +58,7 @@ export class CScheduler10 extends CScheduler {
 
     // Original: sub_417080 at 0x417080
     // Slot +0x10: advance cursor hour (+0x20) / day (+0x1c) / page (+0x18); minute (+0x24) = 0.
-    advanceCursorHour(): any {
+    advanceCursorHour() {
         this.cursorHour = (this.cursorHour + 1) >>> 0;
         let result = this.cursorHour;
         if (ugt(result, 0x17)) {
@@ -77,7 +77,7 @@ export class CScheduler10 extends CScheduler {
 
     // Original: sub_4170b2 at 0x4170b2
     // Slot +0x00: advance (slot +0x2c 0..5, hour +0x10, day +0xc) to the next non-empty bucket of page 0.
-    advanceToNextEvent(): any {
+    advanceToNextEvent() {
         let result;
         const dayLists = this.slotPages[0][this.currentDay];
         if (dayLists) {
@@ -123,7 +123,7 @@ export class CScheduler10 extends CScheduler {
 
     // Original: sub_417202 at 0x417202
     // Slot +0x14: delete the current event of the current bucket, then this->vt[0]().
-    removeCurrentEvent(): any {
+    removeCurrentEvent() {
         const idx = (Math.imul(this.currentHour, 6) + this.currentSlot) | 0;
         const list = this.slotPages[0][this.currentDay][idx];
         if (list.seek(4, 0)) {
@@ -134,7 +134,7 @@ export class CScheduler10 extends CScheduler {
 
     // Original: sub_417242 at 0x417242
     // Slot +0x18 (thiscall, ret 4): remove every event of arg2 from every bucket of every page, then this->vt[0]().
-    removeEventsFor(target: any): any {
+    removeEventsFor(target: any) {
         let i = 0;
         do {
             let j = 0;
@@ -158,7 +158,7 @@ export class CScheduler10 extends CScheduler {
     // Original: sub_4172d7 at 0x4172d7
     // Slot +0x1c (thiscall, ret 0xc): schedule (target arg2, int16 code arg3, uint32 minute time arg4),
     // stored time rounded down to a multiple of 10.
-    scheduleEvent(target: any, code: any, time: any): any {
+    scheduleEvent(target: any, code: any, time: any) {
         let minutes = time;
         // var_10 = ebx * 0x3c (imul, 32-bit)
         const seconds = localRef(Math.imul(minutes, 0x3c));
@@ -196,7 +196,7 @@ export class CScheduler10 extends CScheduler {
 
     // Original: sub_4173a6 at 0x4173a6
     // Slot +0x04: this->vt[0]().
-    seekFirstEvent(): any {
+    seekFirstEvent() {
         return this.advanceToNextEvent();
     }
 

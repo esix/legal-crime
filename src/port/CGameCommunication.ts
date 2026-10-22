@@ -17,42 +17,42 @@ export class CGameCommunication {
     // Original: sub_4447c0 at 0x4447c0
     // Vtable slot +0x04 (0x48d824, 0x48d86c). ecx not read (Q1: takes ecx). No stack slots (plain ret).
     /** Return max players (base 0x100; UDP reads word +0x2bc under mutex). */
-    getMaxPlayers(): any {
+    getMaxPlayers() {
       return 0x100;
     }
 
     // Original: sub_4447d0 at 0x4447d0
     // Vtable slot +0x08 (0x48d824, 0x48d86c). ecx and s0 not read (Q1: takes ecx). 1 stack slot (ret 4).
     /** Return average round-trip time of the given player's slot, or 0. */
-    getPlayerPing(playerId: any): any {
+    getPlayerPing(playerId: any) {
       return 0;
     }
 
     // Original: sub_4447e0 at 0x4447e0
     // Vtable slot +0x34 (0x48d824, 0x48d86c). Empty body. ecx and s0 not read (Q1: takes ecx). 1 stack slot (ret 4).
     /** Store max-player word +0x2bc under the mutex (base: no-op). */
-    setMaxPlayers(count: any): any {
+    setMaxPlayers(count: any) {
       return; // eax not set: original returns caller's stale eax
     }
 
     // Original: sub_4447f0 at 0x4447f0
     // Vtable slot +0x40 (0x48d824, 0x48d86c, 0x48dee4). ecx not read (Q1: takes ecx). No stack slots (plain ret).
     /** Stub that always returns 0. */
-    getCommStatus(): any {
+    getCommStatus() {
       return 0;
     }
 
     // Original: sub_444800 at 0x444800
     // Vtable slot +0x44 (0x48d824, 0x48d86c, 0x48dee4). ecx not read (Q1: takes ecx). No stack slots (plain ret).
     /** Stub that always returns 0. */
-    getCommError(): any {
+    getCommError() {
       return 0;
     }
 
     // Original: sub_444810 at 0x444810
     // Deleting dtor (vtable 0x48d86c slot +0). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flags.
     /** Deleting destructor; frees memory when flags bit 0 set. */
-    destroy(flags: any): any {
+    destroy(flags: any) {
         this.destructGameCommunication();
         if ((flags & 0x1) !== 0) {
           crtOperatorDelete(this);

@@ -27,7 +27,7 @@ export class CScheduler {
     // Original: sub_416b30 at 0x416b30
     // Slot +0x08: current bucket ->vt[0xc](4, 0) = first event record of the current bucket.
     /** Return the first event record of the current bucket */
-    getCurrentEvent(): any {
+    getCurrentEvent() {
         const idx = (Math.imul(this.currentHour, 0x3c) + this.currentMinute) | 0;
         const list = this.pages[0][this.currentDay][idx];
         return list.seekRecord(4, 0);
@@ -37,7 +37,7 @@ export class CScheduler {
     // Slot +0x0c: number of pending events from the cursor (+0x18 page, +0x1c day, +0x20 hour,
     // +0x24 minute) to minute 59 of that hour.
     /** Count queued events from the cursor to the end of the cursor hour */
-    countPendingEventsInHour(): any {
+    countPendingEventsInHour() {
         let result = 0;
         const minute = this.currentMinute;
         if (ugt(minute, this.cursorMinute)) {
@@ -62,7 +62,7 @@ export class CScheduler {
     // Original: sub_416be4 at 0x416be4
     // Slot +0x10: advance the cursor hour (+0x20), wrapping into day (+0x1c) and page (+0x18); minute (+0x24) = 0.
     /** Step the counting cursor one hour forward, wrapping day/page; reset minute */
-    advanceCursorHour(): any {
+    advanceCursorHour() {
         this.cursorHour = (this.cursorHour + 1) >>> 0;
         let result = this.cursorHour;
         if (ugt(result, 0x17)) {
@@ -82,7 +82,7 @@ export class CScheduler {
     // Original: sub_416c16 at 0x416c16
     // Slot +0x00: advance (minute +0x14, hour +0x10, day +0xc) to the next non-empty bucket of page 0.
     /** Advance day/hour/minute to the next non-empty bucket, freeing finished days */
-    advanceToNextEvent(): any {
+    advanceToNextEvent() {
         let result;
         const dayLists = this.pages[0][this.currentDay];
         if (dayLists) {
@@ -129,7 +129,7 @@ export class CScheduler {
     // Original: sub_416d62 at 0x416d62
     // Slot +0x14: delete the current event of the current bucket, then this->vt[0]().
     /** Delete the current bucket's first event, then advance to the next event */
-    removeCurrentEvent(): any {
+    removeCurrentEvent() {
         const idx = (Math.imul(this.currentHour, 0x3c) + this.currentMinute) | 0;
         const list = this.pages[0][this.currentDay][idx];
         if (list.seek(4, 0)) {
@@ -141,7 +141,7 @@ export class CScheduler {
     // Original: sub_416da0 at 0x416da0
     // Slot +0x18 (thiscall, ret 4): remove every event of arg2 from every bucket of every page, then this->vt[0]().
     /** Remove all events of target from every bucket, then advance to next event */
-    removeEventsFor(target: any): any {
+    removeEventsFor(target: any) {
         let i = 0;
         do {
             let j = 0;
@@ -165,7 +165,7 @@ export class CScheduler {
     // Original: sub_416e35 at 0x416e35
     // Slot +0x1c (thiscall, ret 0xc): schedule (target arg2, int16 code arg3, uint32 minute time arg4).
     /** Queue an event (target, code) at the given minute time, creating day storage */
-    scheduleEvent(target: any, code: any, time: any): any {
+    scheduleEvent(target: any, code: any, time: any) {
         // var_10 = arg4 * 0x3c (imul, 32-bit)
         const secondsRef = localRef(Math.imul(time, 0x3c));
         // CRT gmtime-style; returns struct tm* or 0
@@ -193,7 +193,7 @@ export class CScheduler {
     // Original: sub_416ef8 at 0x416ef8
     // Slot +0x04: this->vt[0]().
     /** Wrapper calling advanceToNextEvent; used at world init and reset */
-    seekFirstEvent(): any {
+    seekFirstEvent() {
         return this.advanceToNextEvent();
     }
 

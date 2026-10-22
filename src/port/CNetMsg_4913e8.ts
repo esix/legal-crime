@@ -15,7 +15,7 @@ export class CNetMsg_4913e8 extends CNetMsgBase {
     // vt+0x190 != 0 and this+0x10 == 6) whose packed vt+0x60 position lies inside the box
     // [lo16(+0x8)..lo16(+0xc)] x [hi16(+0x8)..hi16(+0xc)] (signed words). Returns 1 once the count reaches
     // word +0x14, else 0.
-    isEpisodeEndMet(world: any): any {
+    isEpisodeEndMet(world: any) {
       let count = 0;
       // (ret 4: pops only the 0 pushed at 0x463ced). The dwords 4 and 0 (pushed at 0x463ceb/0x463ce9) stay on the
       // stack and are the stack args of the list call [edx] at 0x463cfd (§7a stack-sharing).
@@ -61,7 +61,7 @@ export class CNetMsg_4913e8 extends CNetMsgBase {
 
     // Original: sub_463db8 at 0x463db8
     // Vtable slot +0x4 (0x4913e8). __thiscall (ecx = this), 1 stack slot (ret 4). Returns this+0x4 == s0.
-    isVictoryFor(player: any): any {
+    isVictoryFor(player: any) {
       if (this.player === player) {
         return 0x1;                                     // ret 0x4 with eax = 1
       }

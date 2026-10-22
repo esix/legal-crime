@@ -38,7 +38,7 @@ export class CNameList_45c350 {
     // Original: sub_45c400 at 0x45c400
     // ABI: ecx = this; plain `ret`. Destroys every item, then the list.
     /** Destructor: deletes every item in the list, then destroys the list. */
-    destroyNameList(): any {
+    destroyNameList() {
       let nameItem = this.names.navigate(4);
       if (nameItem !== 0) {
         do {
@@ -55,7 +55,7 @@ export class CNameList_45c350 {
     // Original: sub_45c472 at 0x45c472
     // ABI: ecx = this; plain `ret`. Returns the name of entry #(+0x10), or a round-robin default name.
     /** Returns the selected entry name, or a round-robin default name if none. */
-    getCurrentName(): any {
+    getCurrentName() {
       let index = 0;
       let nameItem = this.names.navigate(4);
       if (nameItem !== 0 && this.selectedIndex > index) {
@@ -78,7 +78,7 @@ export class CNameList_45c350 {
     // Original: sub_45c4e4 at 0x45c4e4
     // ABI: ecx = this, s0 = item (vtable object; deleted via slot 0 if not inserted); ret 0x4.
     /** Appends a new ref item for the item unless a duplicate exists, else deletes it. */
-    addItemIfAbsent(item: any): any {
+    addItemIfAbsent(item: any) {
       let record = item;
       let value = this.names.navigate(4);
       let nameItem = value;
@@ -121,7 +121,7 @@ export class CNameList_45c350 {
     // Original: sub_45c563 at 0x45c563
     // ABI: ecx = this; plain `ret`. Advances the selected index (+0x10), wrapping past the item count.
     /** Increments the selected index, wrapping to 0 when past the item count. */
-    advanceSelection(): any {
+    advanceSelection() {
       this.selectedIndex = (this.selectedIndex + 1) | 0;
       // count via sub_414d80 -> CList +0xc
       const itemCount = this.names.countItems();

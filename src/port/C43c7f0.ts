@@ -81,7 +81,7 @@ export class C43c7f0 {
     // three surfaces and the palette (detaching it from the primary surface first), then sub_408be2(1, 1), empties the
     // message log and destroys the text widget. Returns sub_406114's eax.
     /** Releases surfaces and palette, switches music, clears the message log and destroys the text box. */
-    destroyGameEndScreen(): any {
+    destroyGameEndScreen() {
       const primarySurf = G.data_477994.getPrimarySurface();
       G.data_477994.setFocusedWidget(0);
       let surf = this.backgroundSurface;
@@ -121,7 +121,7 @@ export class C43c7f0 {
     // +0x3bc maximum) and writes the config file; on a loss sub_408be2(4, 1). Then loads the bitmaps (sub_43cab5).
     // Returns 1 after sub_408a92(0x18 or 0x19, 0), or 0 when sub_43cab5 returned 0.
     /** Plays win/loss music, records a single-player win in config, loads bitmaps; returns 1 or 0. */
-    openScreen(unusedHwnd: any): any {
+    openScreen(unusedHwnd: any) {
       G.data_477994.getPrimarySurface();
       if (G.data_477994.isGameWon() !== 0) {
         setCdMusicMode(0, 1);
@@ -157,7 +157,7 @@ export class C43c7f0 {
     // build/delete a GDI palette (GetNearestPaletteIndex result unused). Then loads the win (sub_43dd70 != 0) or loss
     // bitmaps into +0x0 / +0x4 / +0x8 and sets the +0x4 colour key with COLORREF -1.
     /** Loads the win or loss background, button and animation bitmaps. */
-    loadSurfaces(): any {
+    loadSurfaces() {
       const dib1 = new CDib();                // [ebp-0x24] stack CDib (decision X2 for stack-local structs)
       dib1.initDib();                                 // CDib ctor
       const dib2 = new CDib();                // [ebp-0x1c] stack CDib
@@ -246,7 +246,7 @@ export class C43c7f0 {
     // Returns eax: 0 (no back buffer), this (a surface missing), the GetDC HRESULT, or the ReleaseDC result.
     // (PseudoC also emits a separate sub_43d879.c for the jump-table target 0x43d879 inside this function.)
     /** Drains network messages and draws background, button, animation, chat log and history graphs. */
-    drawScreen(): any {
+    drawScreen() {
       const backBuffer = G.data_477994.getBackBuffer();
       let logY = 5;                                     // message log y
       let graphMin = 0;
@@ -679,7 +679,7 @@ export class C43c7f0 {
     // button, sleeps 250 ms and returns 1. Otherwise, inside the tab strip (0x90 < y < 0xaa, unsigned word
     // compares) switches the graph mode +0x78 by x and plays sound 0 when it changed; returns 0.
     /** Presses the exit button (returns 1) or switches the graph mode tab under the point (returns 0). */
-    handleClick(x: any, y: any): any {
+    handleClick(x: any, y: any) {
       const clickX = lo16u(x);
       const clickY = lo16u(y);                               // edx is preserved by sub_407800
       const primarySurf = G.data_477994.getPrimarySurface();
@@ -740,7 +740,7 @@ export class C43c7f0 {
     // Sets +0x10 to 0 over the button, else -1; plays sound 9 when entering the button. Returns this.
     // The `push eax` @0x43dcc3 only reserves the local [ebp-0x4]; eax is not a param.
     /** Sets the hovered-button state from the point, playing a sound when entering the button. */
-    handleMouseMove(x: any, y: any): any {
+    handleMouseMove(x: any, y: any) {
       let hovered = -1;
       let coord = lo16u(x);
       if (coord >= ro_i32(0x48d4a4)) {
@@ -767,7 +767,7 @@ export class C43c7f0 {
     // vt+0x28; if the send returns 0 the packet is deleted (vt+0x0 with 1). Always clears the text box to "".
     // Returns sub_406960's eax.
     /** Unless cancelled, sends the non-empty chat box text as a packet; always clears the box. */
-    submitChatText(cancel: any): any {
+    submitChatText(cancel: any) {
       const commObj = G.data_477994.getCommObject();
       if (cancel === 0) {
         const input = this.chatInput;
@@ -797,7 +797,7 @@ export class C43c7f0 {
     // The `push eax` @0x43ccb3 only reserves the local [ebp-0x4]. Forwards to CMsgLog sub_43c563 with s2 = 4.
     // Returns sub_43c563's eax.
     /** Appends a kind-4 (chat) message to the screen's message log. */
-    addChatMessage(text: any, location: any): any {
+    addChatMessage(text: any, location: any) {
       return this.chatLog.addMessage(text, location, 4);
     }
 
@@ -806,7 +806,7 @@ export class C43c7f0 {
     // (vtable +0x6c) on the three surfaces in order; if all return DD_OK (0), reloads the surfaces via sub_43cab5.
     // Returns the first non-zero Restore result, or 0.
     /** Restores the three lost DirectDraw surfaces and reloads them when all succeed. */
-    restoreSurfaces(): any {
+    restoreSurfaces() {
       let surf = this.backgroundSurface;
       let hr = surf.restore();
       if (hr === 0) {

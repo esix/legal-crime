@@ -10,7 +10,7 @@ import { crtOperatorDelete } from "./crt.js";
 export class CRefItem_48e7f4 extends CRefItem {
     // Original: sub_4614c0 at 0x4614c0
     // Deleting dtor (vtable 0x48e7f4 slot +0). __thiscall (ecx = this), 1 stack slot (ret 0x4): s0 = flags.
-    destroy(flags: any): any {
+    destroy(flags: any) {
             this.destructRefItem48e7f4();
             if ((flags & 0x1) !== 0) {
                 crtOperatorDelete(this);

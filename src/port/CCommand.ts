@@ -16,7 +16,7 @@ import { crtOperatorDelete } from "./crt.js";
 export class CCommand extends CFactoryObject {
     // Original: sub_424280 at 0x424280
     // vtable slot +0x64; no inputs; plain `ret` (0x424286). ecx param per §7a Q1 (vtable slot; unused).
-    executesImmediately(): any {
+    executesImmediately() {
       return 0;
     }
 
@@ -24,7 +24,7 @@ export class CCommand extends CFactoryObject {
     // vtable slot +0x80; stdcall-like (float* out), `ret 4` (0x4242df). ecx param per §7a Q1 (unused).
     // arg2 is a float out-param ref; the original returns that same pointer.
     /** Writes elapsed fraction (now-start)/(end-start) to out float; base writes -1.0. */
-    getProgress(outProgress: any): any {
+    getProgress(outProgress: any) {
       const st0 = fromDouble(ro_f32(0x480854)); // read-only float32 -1.0, _globals.md
       outProgress.set(toFloat32(st0));
       return outProgress;
@@ -35,7 +35,7 @@ export class CCommand extends CFactoryObject {
     // Returns ax only (the word argument); the upper 16 bits of eax are the caller's stale eax
     // (0x4242f3 `push eax` does not change it) — a caller that uses them needs an UNVERIFIED note there.
     /** Stores the issuing player's id (word at +0x10). */
-    setIssuingPlayerId(playerId: any): any {
+    setIssuingPlayerId(playerId: any) {
       const id16 = playerId & 0xffff;
       this.issuingPlayerId = id16;
       return id16;                              // ax-only result
@@ -45,7 +45,7 @@ export class CCommand extends CFactoryObject {
     // vtable slot +0x70 (FreeBuffers); fastcall (ecx = this), plain `ret` (0x426b49).
     // The pointers are not cleared after the free (ControlsCommands.md Q9: they stay dangling).
     /** Frees the actor-id, target-id and param heap buffers (pointers left dangling). */
-    freeArgLists(): any {
+    freeArgLists() {
       let ptr = this.actorIds;
       if (ptr) {
         ptr = crtOperatorDelete(ptr);
@@ -68,7 +68,7 @@ export class CCommand extends CFactoryObject {
     // vtable slot +0x4c (Write); thiscall (this, CGameOutput* stream), `ret 4` (0x426be3).
     // Stream slots (ControlsCommands.md "Stream interfaces"): +0x0c int16 writer, +0x10 int32 writer.
     // eax at return is the result of the last stream call.
-    writeToStream(stream: any): any {
+    writeToStream(stream: any) {
       let result;
       result = stream.writeInt32(this.issuingPlayerId & 0xffff);
       if (this.actorIds !== 0) {
@@ -129,7 +129,7 @@ export class CCommand extends CFactoryObject {
     // Original: sub_426c60 at 0x426c60
     // vtable slot +0x48 (Read); thiscall (this, CGameInput* stream), `ret 4` (0x426da1).
     // Stream slots (ControlsCommands.md "Stream interfaces"): +0x10 int16* out, +0x14 int32* out.
-    readFromStream(stream: any): any {
+    readFromStream(stream: any) {
       let rv;
       let idx;
       const playerIdRef = localRef(0);              // [ebp-0xc] int32 local (stack garbage until written by the callee)
@@ -204,7 +204,7 @@ export class CCommand extends CFactoryObject {
 
     // Original: sub_426da4 at 0x426da4
     // vtable slot +0x5c (Validate); fastcall (ecx = this), plain `ret` (0x426e85 / 0x426e98).
-    validateCommand(): any {
+    validateCommand() {
       // push dword [this+0x10] (argument-widening read; world vt+4 = sub_43ab22 reads
       // `word [ebp+8]`, ControlsCommands.md §3.1 overlaps); ecx = [this+8] (world); call [vt+0x4]
       const player = this.world.getObjectById(this.issuingPlayerId);
@@ -262,7 +262,7 @@ export class CCommand extends CFactoryObject {
     // (0x426efc..0x426f01); otherwise only ax = (int16)arg4 is defined (0x426eec), the upper half being the
     // previous eax (a buffer pointer or the caller's eax). Callers that use the result need an UNVERIFIED note.
     /** Sets list counts and allocates actor-id, target-id (int16) and param (int32) buffers. */
-    allocArgLists(actorCount: any, targetCount: any, paramCount: any): any {
+    allocArgLists(actorCount: any, targetCount: any, paramCount: any) {
       const numActors = (actorCount << 16) >> 16;
       const numTargets = (targetCount << 16) >> 16;
       this.actorCount = numActors;
@@ -287,7 +287,7 @@ export class CCommand extends CFactoryObject {
     // Original: sub_426f10 at 0x426f10
     // vtable slot +0x78 (GetPlayer); fastcall (ecx = this), plain `ret` (0x426f23).
     /** Looks up the issuing player object in the world by stored player id. */
-    getIssuingPlayer(): any {
+    getIssuingPlayer() {
       // push dword [ebx+0x10] (argument-widening read; world vt+4 = sub_43ab22 reads
       // `word [ebp+8]`); ecx = [ebx+8] (world); call [vt+0x4]; eax = its result
       return this.world.getObjectById(this.issuingPlayerId);
@@ -296,7 +296,7 @@ export class CCommand extends CFactoryObject {
     // Original: sub_426f24 at 0x426f24
     // vtable slot +0x7c; fastcall (ecx = this), plain `ret` (0x426f3f).
     /** Removes the command from world table/scheduler, then finishes it. */
-    cancelCommand(): any {
+    cancelCommand() {
       this.world.unregisterObject(this);
       return this.finishCommand();
     }
@@ -304,14 +304,14 @@ export class CCommand extends CFactoryObject {
     // Original: sub_426f40 at 0x426f40
     // vtable slot +0x88; fastcall (ecx = this), plain `ret` (0x426f5a).
     /** Completes the command: queues it on world delete list, clears actor's current command. */
-    finishCommand(): any {
+    finishCommand() {
       return this.world.addToCategoryList(this, 0xf);
     }
 
     // Original: sub_429780 at 0x429780
     // vtable slot +0x74 (deleting dtor); thiscall (this, flags), `ret 4` (0x4297a4).
     /** Deleting destructor: runs command dtor, frees memory when flags bit 0 set. */
-    destroyCommand(flags: any): any {
+    destroyCommand(flags: any) {
       if (this) {
         this.destructCommand();                     // CCommand dtor
         if (flags & 0x1) {

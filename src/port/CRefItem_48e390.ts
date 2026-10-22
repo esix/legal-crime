@@ -11,7 +11,7 @@ import { crtOperatorDelete } from "./crt.js";
 export class CRefItem_48e390 extends CRefItem {
     // Original: sub_45dca0 at 0x45dca0
     // Deleting dtor (vtable 0x48e390 slot +0). __thiscall (ecx = this), 1 stack slot (ret 0x4): s0 = flags.
-    destroy(flags: any): any {
+    destroy(flags: any) {
             setClass(this, CRefItem_48e390);
             this.destructRefItem();
             if ((flags & 0x1) !== 0) {
@@ -24,7 +24,7 @@ export class CRefItem_48e390 extends CRefItem {
     // __thiscall (ecx = this), plain `ret`. If +0x8 is non-null and is found in list 2 of the object at +0xc,
     // returns +0x8's virtual +0x74 result; else 0.
     /** Returns the player's name if the player is still in the world's player list, else 0. */
-    getPlayerNameIfPresent(): any {
+    getPlayerNameIfPresent() {
         if (this.player === 0) {
             return 0;
         }
@@ -51,7 +51,7 @@ export class CRefItem_48e390 extends CRefItem {
     // Original: sub_45dcd0 at 0x45dcd0
     // Setter. __thiscall (ecx = this), 2 stack slots (ret 0x8): s0 → +0x10, s1 → +0x14. Returns s1 (last eax).
     /** Sets the message-window icon position (+0x10 x, +0x14 y); returns y. */
-    setIconPosition(x: any, y: any): any {
+    setIconPosition(x: any, y: any) {
         this.iconX = x | 0;
         this.iconY = y | 0;
         return y | 0;
@@ -60,14 +60,14 @@ export class CRefItem_48e390 extends CRefItem {
     // Original: sub_45dcf0 at 0x45dcf0
     // Getter. __thiscall (ecx = this), plain `ret`. Returns +0x14.
     /** Returns the icon's y position (+0x14). */
-    getIconY(): any {
+    getIconY() {
         return this.iconY;
     }
 
     // Original: sub_45dd10 at 0x45dd10
     // Getter. __thiscall (ecx = this), plain `ret`. Returns +0x10.
     /** Returns the icon's x position (+0x10). */
-    getIconX(): any {
+    getIconX() {
         return this.iconX;
     }
 

@@ -92,7 +92,7 @@ export class CStartNetScreen {
     // Setter of +0x18c. __thiscall: ecx = this (spilled @0x41f074), one stack slot (ret 4 @0x41f086).
     // Returns s0 (eax = [ebp+0x8] @0x41f077).
     /** Stores the server-reported player count (+0x18c) shown on the screen; returns it. */
-    setOnlinePlayerCount(playerCount: any): any {
+    setOnlinePlayerCount(playerCount: any) {
       this.onlinePlayerCount = playerCount | 0;
       return playerCount;
     }
@@ -213,7 +213,7 @@ export class CStartNetScreen {
     // Cleanup ("dtor"). __thiscall: ecx = this (@0x434265), plain `ret` (0x434321). Releases both surfaces and the
     // palette, then destroys the embedded lists, widgets and the name list. Returns sub_406a34's eax.
     /** Dtor: releases surfaces and palette, destroys embedded lists, widgets and the name list. */
-    destroyStartNetScreen(): any {
+    destroyStartNetScreen() {
       const primary = G.data_477994.getPrimarySurface();
       G.data_477994.setFocusedWidget(0);
       let surface = this.backgroundSurface;
@@ -248,7 +248,7 @@ export class CStartNetScreen {
     // __thiscall: ecx = this (spilled @0x434326), plain `ret` (0x434339). Sets +0x2d4 = −1. Returns this
     // (eax = [ebp-0x4] @0x434329).
     /** Resets the chosen menu button (+0x2d4) to -1; returns this. */
-    clearChosenButton(): any {
+    clearChosenButton() {
       this.chosenButton = -1;
       return this;
     }
@@ -257,7 +257,7 @@ export class CStartNetScreen {
     // __thiscall: ecx = this (@0x43436f), plain `ret` (0x43441e). If the text input (+0x234) holds a non-empty string,
     // builds a CBuffer256 message from it and queues it in +0x2bc; then clears the text input. Returns sub_406960's eax.
     /** Queues the typed chat text as a reliable msg 0x3f to the joined host, then clears the input. */
-    sendChatInput(): any {
+    sendChatInput() {
       const text = this.chatInput.getText();
       const config = G.data_477994.getConfig();
       G.data_477994.getListCommunication();
@@ -281,14 +281,14 @@ export class CStartNetScreen {
     // __thiscall: ecx = this (spilled @0x434424), plain `ret` (0x43443d). Clears the text input (+0x234).
     // Returns sub_406960's eax.
     /** Clears the chat text input widget (+0x234). */
-    clearChatInput(): any {
+    clearChatInput() {
       return this.chatInput.setText(0x488c28);
     }
 
     // Original: sub_434440 at 0x434440
     // __thiscall: ecx = this (spilled @0x434444), plain `ret` (0x43445b). Returns +0x2b8, then increments it.
     /** Returns the outgoing message sequence counter (+0x2b8) and post-increments it. */
-    nextMessageSequence(): any {
+    nextMessageSequence() {
       const seq = this.messageSequence;
       this.messageSequence = (this.messageSequence + 1) | 0;
       return seq;
@@ -301,7 +301,7 @@ export class CStartNetScreen {
     // Pics\StartNBu.bmp into +0x4, sets the buttons' colour key and hands +0x4 to the three scroll widgets.
     // Returns 1, or 0 on failure.
     /** Loads StartNet.bmp and StartNBu.bmp surfaces and hands buttons to scroll bars; 1 on success. */
-    loadScreenSurfaces(): any {
+    loadScreenSurfaces() {
       const dib1 = new CDib();                // [ebp-0x28] stack CDib (decision X2 for stack-local structs)
       dib1.initDib();                                 // CDib ctor
       const dib2 = new CDib();                // [ebp-0x20] stack CDib (decision X2 for stack-local structs)
@@ -369,7 +369,7 @@ export class CStartNetScreen {
     // sub_408b87's result; 0x43467d: +0x2d0 value / sub_436c90's result / sub_472c6e's result
     // the virtual call's result (or sub_45f460's when esi == 0); 0x4346fa: 0.
     /** Leave state machine: queues msg 0x3d, then once acked resets chat, slot and host sockaddr. */
-    stepLeaveGameHandshake(): any {
+    stepLeaveGameHandshake() {
       let result: any = readTickCount();
       // sign of the 16-bit value
       if (i16(this.joinedSlot) < 0) {
@@ -423,7 +423,7 @@ export class CStartNetScreen {
     // Original: sub_434700 at 0x434700
     // __thiscall: ecx = this (spilled @0x434704), plain `ret` (0x434718). Returns sub_45f540(+0x2bc)'s eax.
     /** Runs the resend check on every queued reliable outgoing message (+0x2bc). */
-    resendPendingMessages(): any {
+    resendPendingMessages() {
       return resendDuePackets(this.pendingMessages);
     }
 
@@ -432,7 +432,7 @@ export class CStartNetScreen {
     // plain `ret` (0x434906 / 0x43554f / 0x435558). Returns 3 when the back buffer or a surface is missing (al = 3 with
     // eax zeroed @0x4348cb), else +0x2d4 when +0x2d0 < 0 after sub_4345f1, else 0.
     /** Per-frame draw of session list, players, chat and buttons; returns chosen button or 0/3. */
-    updateAndDraw(): any {
+    updateAndDraw() {
       const backBuffer = G.data_477994.getBackBuffer();
       const peerList = G.data_477994.getPeerList();
       const packetQueue = G.data_477994.getPacketQueue();
@@ -1068,7 +1068,7 @@ export class CStartNetScreen {
     // Mouse click. __thiscall: ecx = this (spilled to [ebp-0x68] @0x435f7e), 2 stack slots (ret 0x8):
     // s0 = x (word [ebp+0x8], read movzx), s1 = y (word [ebp+0xc] → si @0x435f81). Every exit returns eax = 0.
     /** Mouse click: selects session/player rows, toggles lists, presses buttons, sets sort mode. */
-    handleMouseDown(x: any, y: any): any {
+    handleMouseDown(x: any, y: any) {
       const mouseY = lo16u(y);
       const peerList = G.data_477994.getPeerList();
       const primary = G.data_477994.getPrimarySurface();
@@ -1241,7 +1241,7 @@ export class CStartNetScreen {
     // __thiscall: ecx = this (ebx @0x43650b), 2 stack slots (ret 0x8): s0 = x (word, si), s1 = y (word, di).
     // Forwards (x, y, 1) to sub_406c00 of the three CTextWidget2 members. Returns the last sub_406c00 result.
     /** Mouse release: forwards (x, y, released) to the three scroll bar widgets. */
-    handleMouseUp(x: any, y: any): any {
+    handleMouseUp(x: any, y: any) {
       const mouseX = lo16u(x);
       const mouseY = lo16u(y);
       this.peerScrollBar.dragThumb(mouseX, mouseY, 1);
@@ -1253,7 +1253,7 @@ export class CStartNetScreen {
     // Mouse move. __thiscall: ecx = this (spilled to [ebp-0x1c] @0x436569), 2 stack slots (ret 0x8):
     // s0 = x (word, di), s1 = y (word, si). _abi.json returns: none.
     /** Mouse move: tracks hovered button (hover sound) and drags the three scroll bars. */
-    handleMouseMove(x: any, y: any): any {
+    handleMouseMove(x: any, y: any) {
       const mouseX = lo16u(x);
       const mouseY = lo16u(y);
       let hovered = -1;
@@ -1294,7 +1294,7 @@ export class CStartNetScreen {
     // Surface restore. __thiscall: ecx = this (ebx @0x436679), plain `ret` (0x4366a4). Calls Restore (vt+0x6c) on
     // both surfaces; when both return 0 the loader sub_434460 reloads them. Returns the last Restore result (esi).
     /** Restores both lost DirectDraw surfaces and reloads their bitmaps when both succeed. */
-    restoreSurfaces(): any {
+    restoreSurfaces() {
       let surface = this.backgroundSurface;
       let hr = surface.restore();
       if (hr === 0) {
@@ -1311,7 +1311,7 @@ export class CStartNetScreen {
     // Network message handler. __thiscall: ecx = this (edi @0x4366b1), 1 stack slot (ret 0x4): s0 = message
     // (CBuffer256 packet, ebx @0x4366b3). Returns eax as left by the path taken.
     /** Handles a lobby packet: acks 0x3c-0x3f, chat lines, player list, names, acks; frees it. */
-    handleNetworkPacket(packet: any): any {
+    handleNetworkPacket(packet: any) {
       const backBuffer = G.data_477994.getBackBuffer();
       const listComm = G.data_477994.getListCommunication();
       // Stack locals shared by both blocks below ([ebp-0x20] is written by sub_43ff54 and by sub_43f7b0).
@@ -1387,7 +1387,7 @@ export class CStartNetScreen {
     // Periodic connect/retry step. __thiscall: ecx = this (ebx @0x4368a9), plain `ret`. Returns eax as left by the
     // path taken.
     /** Joins the chosen session (msg 0x3c) or every 5 s sends keepalive 0x3e and prunes players. */
-    updateGameConnection(): any {
+    updateGameConnection() {
       const config = G.data_477994.getConfig();
       G.data_477994.getListCommunication();
       if ((this.leaveState | 0) >= 0) {
@@ -1477,7 +1477,7 @@ export class CStartNetScreen {
     // Original: sub_436ae2 at 0x436ae2
     // Periodic state check. __thiscall: ecx = this (ebx @0x436aea), plain `ret`. Returns eax as left by the path taken.
     /** Tracks server replies; after 5 silent ticks shows a 'server unreachable' info window. */
-    checkServerReachable(): any {
+    checkServerReachable() {
       G.data_477994.getListCommunication();
       G.data_477994.getPeerList();
       if (G.data_477994.hasServerReply() !== 0) {
@@ -1531,7 +1531,7 @@ export class CStartNetScreen {
     // Original: sub_436c70 at 0x436c70
     // sign-extended int16 at +0x27c.
     /** Returns the int16 joined-game slot at +0x27c (-1 when not in a game). */
-    getJoinedSlot(): any {
+    getJoinedSlot() {
         return i16(this.joinedSlot);
     }
 }

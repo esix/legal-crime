@@ -20,7 +20,7 @@ export class CTextWidget extends CTextWidgetBase {
     // Original: sub_406133 at 0x406133
     // vtable 0x476650 slot +0x0 (draw). __thiscall (ecx = this), plain `ret`, no stack params.
     // Draws the text (shadow + coloured), the caret rectangle (FillRect, blinking), with GDI on the surface DC.
-    draw(): any {
+    draw() {
         if (this.textBuffer === 0) {
             if (this.isFocused === 0) {
                 return;                                     // eax not set: original returns caller's stale eax
@@ -143,7 +143,7 @@ export class CTextWidget extends CTextWidgetBase {
     // vtable 0x476650 slot +0x4 (key input). __thiscall (ecx = this), ret 8:
     //   s0 = key (word read @0x4064e1 movzx / byte read @0x406705), s1 = flags dword (test 0x1000000 @0x4064d4).
     // Returns 1 after an extended (arrow) key, else 0.
-    handleKey(keyCode: any, keyFlags: any): any {
+    handleKey(keyCode: any, keyFlags: any) {
         if (G.data_477994 === 0) {
             return 0;
         }
@@ -377,7 +377,7 @@ export class CTextWidget extends CTextWidgetBase {
     // Original: sub_406928 at 0x406928
     // Hit test. __thiscall (ecx = this), ret 8: s0 = x, s1 = y. Signed compares. Returns 1 if inside, else 0.
     /** Returns 1 if (x, y) lies within the widget rect, else 0. */
-    containsPoint(x: any, y: any): any {
+    containsPoint(x: any, y: any) {
         let inside;
         if (this.x > (x | 0)
             || ((this.x + this.width) | 0) < (x | 0)
@@ -397,7 +397,7 @@ export class CTextWidget extends CTextWidgetBase {
     // s0 is a char*: an image VA at most call sites (e.g. 0x41795b push 0x4778f2, 0x424723 push 0x480d9c) or a
     // byte view of a stack buffer (CLicenceScreen 0x45c685: lea eax,[ebp-0x30]); the sub_469210 shim accepts both.
     /** Copies text into the buffer, updates length and resets cursor; returns new length. */
-    setText(text: any): any {
+    setText(text: any) {
         const buf = this.textBuffer;
         if (buf === 0) {
             return buf;
@@ -417,7 +417,7 @@ export class CTextWidget extends CTextWidgetBase {
     // Set focus byte (+0x13, CTextWidgetBase field). __thiscall (ecx = this), ret 4: s0 = value (byte read @0x4072e7).
     // Returns al = the byte (upper eax bits are the caller's stale eax; no caller uses the result).
     /** Sets the focus byte (+0x13). */
-    setFocused(focused: any): any {
+    setFocused(focused: any) {
         const flag = focused & 0xff;
         this.isFocused = flag;
         return flag;
@@ -426,7 +426,7 @@ export class CTextWidget extends CTextWidgetBase {
     // Original: sub_414e00 at 0x414e00
     // Get text buffer. __thiscall (ecx = this), plain `ret`. Returns [this+0x14].
     /** Returns the text buffer (+0x14). */
-    getText(): any {
+    getText() {
         return this.textBuffer;
     }
 
@@ -434,7 +434,7 @@ export class CTextWidget extends CTextWidgetBase {
     // Set next widget in focus chain (+0xb, CTextWidgetBase field). __thiscall (ecx = this), ret 4: s0 = widget ptr.
     // Returns s0 (eax).
     /** Sets the next widget in the focus chain (+0xb). */
-    setNextWidget(nextWidget: any): any {
+    setNextWidget(nextWidget: any) {
         this.nextWidget = nextWidget;
         return nextWidget;
     }
@@ -443,7 +443,7 @@ export class CTextWidget extends CTextWidgetBase {
     // Set previous widget in focus chain (+0xf, CTextWidgetBase field). __thiscall (ecx = this), ret 4: s0 = widget ptr.
     // Returns s0 (eax).
     /** Sets the previous widget in the focus chain (+0xf). */
-    setPrevWidget(prevWidget: any): any {
+    setPrevWidget(prevWidget: any) {
         this.prevWidget = prevWidget;
         return prevWidget;
     }
@@ -452,7 +452,7 @@ export class CTextWidget extends CTextWidgetBase {
     // __thiscall (ecx = the focused CTextWidgetBase* from CApp+0xd874, callers 0x41b1b3 / 0x41b247), plain ret.
     // Returns the unaligned dword at +0x7 (CTextWidgetBase widget kind tag).
     /** Returns the widget kind tag stored at +0x7. */
-    getWidgetKind(): any {
+    getWidgetKind() {
         return this.widgetKind;
     }
 
@@ -482,7 +482,7 @@ export class CTextWidget extends CTextWidgetBase {
     // Original: sub_418fc0 at 0x418fc0
     // Set input-mode flag (+0x3c). __thiscall (ecx = this), ret 4: s0 = value. Returns s0 (eax).
     /** Sets +0x3c: when 1, typing into a full buffer drops the first character. */
-    setScrollWhenFull(enabled: any): any {
+    setScrollWhenFull(enabled: any) {
         const flag = enabled | 0;
         this.isScrollWhenFull = flag;
         return flag;

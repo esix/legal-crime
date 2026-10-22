@@ -10,27 +10,27 @@ import { clearGameHudButton } from "./free_433b20.js";
 export class CEmptyLot extends CStaticObject {
     // Original: sub_409430 at 0x409430
     // vtable slot +0x0 (GetKind); no register/stack inputs; plain `ret` (0x409439); Q1: vtable-slot target, takes ecx (arg1, unread).
-    getKind(): any {
+    getKind() {
       return 3;
     }
 
     // Original: sub_409440 at 0x409440
     // vtable slot +0x14; no inputs; plain `ret` (0x409449); Q1: vtable-slot target, takes ecx (arg1, unread). Returns the image VA of the cstr "Empty space"
     // (_globals.md 0x476ae4, kind cstr, read-only) — §4: an image pointer is its VA as a number.
-    getDescription(): any {
+    getDescription() {
       return 0x476ae4;
     }
 
     // Original: sub_409450 at 0x409450
     // vtable slot +0x44; no inputs; plain `ret` (0x409459); Q1: vtable-slot target, takes ecx (arg1, unread). 0x476ae0 is read-only (_globals.md: ptr, file
     // fixup -> 0x476ad8, mutable=false), so it is an image read.
-    getSaveTag(): any {
+    getSaveTag() {
       return ro_u32(0x476ae0);
     }
 
     // Original: sub_409460 at 0x409460
     // vtable slot +0x10; thiscall (this, s0, s1), ret 8 (0x40949e); s1 = [ebp+0xc] is never read.
-    drawInfoPanel(surface: any, shiftHeld: any): any {
+    drawInfoPanel(surface: any, shiftHeld: any) {
       // loop: push ebx
       // sub_437760 does not read ecx (0x437766 loads ecx from [0x477994]); its one stack arg (ret 4, 0x437779) = ebx.
       let i = 0;
@@ -51,14 +51,14 @@ export class CEmptyLot extends CStaticObject {
 
     // Original: sub_420a70 at 0x420a70
     // vtable slot +0x64; no inputs; plain `ret` (0x420a79); Q1: vtable-slot target, takes ecx (arg1, unread).
-    getFootprintSize(): any {
+    getFootprintSize() {
       return 1;
     }
 
     // Original: sub_420a80 at 0x420a80
     // vtable slot +0x68 (sprite index); no inputs; plain `ret` (0x420a89). Full eax is written.
     // Q1: vtable-slot target, takes ecx (arg1, unread).
-    getSpriteId(): any {
+    getSpriteId() {
       return 0xc1f;
     }
 

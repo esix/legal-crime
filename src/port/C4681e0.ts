@@ -29,7 +29,7 @@ export class C4681e0 {
     // Original: sub_4681f8 at 0x4681f8
     // __thiscall: ecx = this (spilled @0x4681fc), plain `ret` (0x46820d). Returns eax of DestroyWindow.
     /** Destroys the MCI video window; returns the DestroyWindow result. */
-    destroyVideoWindow(): any {
+    destroyVideoWindow() {
       // reko Capone_idata.asm l.638)
       return DestroyWindow(this.hwnd);
     }
@@ -39,7 +39,7 @@ export class C4681e0 {
     // Reads the video directory from HKLM\SOFTWARE\Byte Enchanters Oy Inc.\Legal Crime\VIDEOLOC, creates the MCI
     // window for "<dir><file>", centres it on (0x190, 0x12c) and sends message 0x806. Returns 1 / 0.
     /** Creates and centres the MCI window for the video from the registry path; returns 1/0. */
-    openVideoWindow(parentHwnd: any, hInstance: any): any {
+    openVideoWindow(parentHwnd: any, hInstance: any) {
       // [ebp-0x210] DWORD cbData (out-param of RegQueryValueExA)
       const dataSize = localRef(0xff);
       // [ebp-0x20c..ebp-0x10d] char data[0x100]; only byte 0 is initialised by the original

@@ -17,7 +17,7 @@ export class CCop2 extends CMobileObject {
     // Original: sub_445a10 at 0x445a10..0x445bb2
     // vtable slot +0x154 (draw offset for the facing direction); thiscall (this, s0 = int* dx, s1 = int* dy,
     // s2 = flag), ret 0xc. s0/s1 are refs (mem.js ref/localRef) written through .set.
-    getDrawOffset(outDx: any, outDy: any, flag: any): any {
+    getDrawOffset(outDx: any, outDy: any, flag: any) {
       this.animFrame = (0x1 - this.animFrame) | 0;
       let result: any = Math.imul(this.stepCountdown, 0x14);
       let tmp = getAppTicksPerSecond();
@@ -124,7 +124,7 @@ export class CCop2 extends CMobileObject {
 
     // Original: sub_445bb4 at 0x445bb4
     // vtable slot +0x68 (sprite base for the facing direction); thiscall (this), plain `ret`.
-    getSpriteId(): any {
+    getSpriteId() {
       const dir = this.facing;
       // (image: 0x445be2, 0x445bec, 0x445bd8, 0x445bce)
       const tgt = ugt(dir, 0x3) ? 0x445bec : ro_u32(0x48d8fc + dir * 4);
@@ -145,7 +145,7 @@ export class CCop2 extends CMobileObject {
     // Original: sub_445bf6 at 0x445bf6
     // vtable slot +0x140 (move one step in a direction); thiscall (this, s0 = direction (low word read signed),
     // s1), ret 8.
-    stepInDirection(direction: any, unused: any): any {
+    stepInDirection(direction: any, unused: any) {
       const dir = lo16s(direction);
       // (image: 0x445c0d, 0x445c1f, 0x445c31, 0x445c43)
       const tgt = ugt(dir, 0x3) ? 0x445c55 : ro_u32(0x48d90c + dir * 4);
@@ -179,7 +179,7 @@ export class CCop2 extends CMobileObject {
 
     // Original: sub_445c80 at 0x445c80
     // vtable slot +0x150 (animation tick); thiscall (this, s0, s1 — both unread), ret 8 (0x445ca1).
-    advanceAnimation(tileSet: any, force: any): any {
+    advanceAnimation(tileSet: any, force: any) {
       if (this.stepCountdown > 0) {
         this.stepCountdown = ((this.stepCountdown + -0x3) << 16) >> 16;
         if (this.stepCountdown < 0) {
@@ -196,33 +196,33 @@ export class CCop2 extends CMobileObject {
 
     // Original: sub_446650 at 0x446650
     // vtable slot +0x0 (GetKind); plain `ret`; Q1: vtable-slot target, takes ecx (arg1, unread).
-    getKind(): any {
+    getKind() {
       return 0xc;
     }
 
     // Original: sub_446660 at 0x446660
     // vtable slot +0x18 (GetName); plain `ret`; Q1: vtable-slot target, takes ecx (arg1, unread).
-    getTypeName(): any {
+    getTypeName() {
       // eax passed through
       return G.data_4a0cc0.getString(0x22, 0);
     }
 
     // Original: sub_446680 at 0x446680
     // vtable slot +0x64; plain `ret`; Q1: vtable-slot target, takes ecx (arg1, unread).
-    getFootprintSize(): any {
+    getFootprintSize() {
       return 0;
     }
 
     // Original: sub_446690 at 0x446690
     // vtable slot +0xd4 (getter of +0x3c); thiscall (this), plain `ret`.
-    shouldFlashOnMinimap(): any {
+    shouldFlashOnMinimap() {
       return this.isMinimapFlashing;
     }
 
     // Original: sub_4466b0 at 0x4466b0
     // vtable slot +0x15c (setter of +0x3c); thiscall (this, s0), ret 4 (0x4466c3).
     /** Sets +0x3c; when nonzero the minimap draws this vehicle blinking. */
-    setMinimapFlash(flag: any): any {
+    setMinimapFlash(flag: any) {
       this.isMinimapFlashing = flag | 0;
       return flag;
     }

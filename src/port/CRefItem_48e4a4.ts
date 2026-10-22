@@ -14,7 +14,7 @@ import { copyPacketPeerAddress } from "./free_41bf1c.js";
 export class CRefItem_48e4a4 extends CRefItem {
     // Original: sub_45f570 at 0x45f570
     // Deleting dtor (vtable 0x48e4a4 slot +0). __thiscall (ecx = this), 1 stack slot (ret 0x4): s0 = flags.
-    destroy(flags: any): any {
+    destroy(flags: any) {
             this.destructRefItem48e4a4();
             if ((flags & 0x1) !== 0) {
                 crtOperatorDelete(this);
@@ -51,7 +51,7 @@ export class CRefItem_48e4a4 extends CRefItem {
     // __thiscall (ecx = this), 1 stack slot (ret 0x4): s0 = CBuffer256 packet. Returns 1 if the packet is a type-0x40
     // record (sub_43f770) whose dword equals +0x10, else 0.
     /** Returns 1 if the packet is a type-0x40 record whose id equals this item's id. */
-    matchesAckPacket(packet: any): any {
+    matchesAckPacket(packet: any) {
         // [ebp-0x4]: int32 out-param; only read below after sub_43f770 returned nonzero (it is then written)
         const ackRef = localRef(0);
         if (packet.readMsg40(ackRef) !== 0) {
@@ -67,7 +67,7 @@ export class CRefItem_48e4a4 extends CRefItem {
     // of the packet at +0xc (payload and 16-byte address block) and hands it to the communication object returned by
     // sub_419160(app); on success +0x8 = current time.
     /** Resends a copy of the stored packet when 5000 ms have passed since the last send. */
-    resendIfDue(): any {
+    resendIfDue() {
         // [ebp-0x14..ebp-0x5]: 16-byte local copied from/to CBuffer256 +0x10c (sub_41f0b0 / sub_4191e0, memcpy 0x10).
         // Held as bytes because both copies are byte copies of the CBuffer256 Int8Array(16) field.
         const peerAddr = new Int8Array(0x10);

@@ -27,7 +27,7 @@ function qwordHalves(x: any) {
 export class CBlockBase extends CStaticObject {
     // Original: sub_41fba0 at 0x41fba0
     // vtable slot +0x24 (0x47caa8 / 0x47cf28). __thiscall (ecx = this), plain `ret` (0x41fc14), no stack slots.
-    onAddedToWorld(): any {
+    onAddedToWorld() {
       const nowBuf = new CPtr();    // [ebp-0x18] stack CPtr (decision X2 / X3)
       const delayBuf = new CPtr();    // [ebp-0x14] stack CPtr
       const wakeBuf = new CPtr();    // [ebp-0x10] stack CPtr
@@ -49,7 +49,7 @@ export class CBlockBase extends CStaticObject {
     // Original: sub_41fc15 at 0x41fc15
     // vtable slot +0x178. __thiscall (ecx = this), 1 stack slot (ret 4 @0x41fd6c): s0 = object (esi).
     /** Registers the building owner's money collector, spawning a type-7 unit from HQ if absent. */
-    ensureCollectorFor(building: any): any {
+    ensureCollectorFor(building: any) {
       const timeBuf = new CPtr();    // [ebp-0x14] stack CPtr (decision X2 / X3)
       const zeroBuf = new CPtr();    // [ebp-0x10] stack CPtr
       const copyBuf = new CPtr();     // [ebp-0xc] stack CPtr
@@ -98,7 +98,7 @@ export class CBlockBase extends CStaticObject {
     // Original: sub_41fd70 at 0x41fd70
     // vtable slot +0x17c. __thiscall (ecx = this), 1 stack slot (ret 4 @0x41fd9b): s0 = object.
     /** Removes the player's collector record from the block's list. */
-    removeCollectorEntry(player: any): any {
+    removeCollectorEntry(player: any) {
       let result = player.getObjectId();
       const records = this.collectorRecords;
       result = records.containsObjectId(result);
@@ -111,7 +111,7 @@ export class CBlockBase extends CStaticObject {
     // Original: sub_41fda0 at 0x41fda0
     // vtable slot +0x180. __thiscall (ecx = this), 1 stack slot (ret 4 @0x41fdec / 0x41fe19): s0 = object (edi).
     /** Marks the collector record inactive and stamps the time, starting its respawn delay. */
-    onCollectorLost(collector: any): any {
+    onCollectorLost(collector: any) {
       const nowBuf = new CPtr();     // [ebp-0xc] stack CPtr (decision X2 / X3)
       const resultBuf = new CPtr();     // [ebp-0x8] stack CPtr
       const records = this.collectorRecords;
@@ -140,7 +140,7 @@ export class CBlockBase extends CStaticObject {
     // Original: sub_41fe20 at 0x41fe20
     // vtable slot +0x184. __thiscall (ecx = this), 1 stack slot (ret 4 @0x41fe6c / 0x41fe7c): s0 = object (edi).
     /** Marks the record of this collector unit active (flag = 1). */
-    onCollectorStarted(collector: any): any {
+    onCollectorStarted(collector: any) {
       const records = this.collectorRecords;
       // CObList_Block iterate, op 4 = first
       let record = records.seek(4, 0);
@@ -166,7 +166,7 @@ export class CBlockBase extends CStaticObject {
     // Original: sub_41fe80 at 0x41fe80
     // vtable slot +0x188. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = object.
     /** Collector-active flag for the building owner's record (1 when none). */
-    getCollectorStatusFor(building: any): any {
+    getCollectorStatusFor(building: any) {
       const owner = building.getOwner();
       if (owner === 0) {
         return 1;
@@ -192,7 +192,7 @@ export class CBlockBase extends CStaticObject {
 
     // Original: sub_41ff60 at 0x41ff60
     // vtable slot +0x2c. __thiscall (ecx = this), 1 stack slot (ret 4 @0x41ffc7); s0 is never read.
-    onTimerEvent(eventCode: any): any {
+    onTimerEvent(eventCode: any) {
       const periodBuf = new CPtr();    // [ebp-0x28] stack CPtr (decision X2 / X3)
       const nowBuf = new CPtr();    // [ebp-0x24] stack CPtr
       const dueBuf = new CPtr();    // [ebp-0x20] stack CPtr
@@ -260,7 +260,7 @@ export class CBlockBase extends CStaticObject {
     // Original: sub_420112 at 0x420112
     // vtable slot +0x18c. __thiscall (ecx = this), plain `ret` (0x42014e). Returns 1 if this->favourCooldownUntil (+0x60) <= now (unsigned).
     /** True when the block's game-time deadline (+0x60) has passed. */
-    isBlockTimerExpired(): any {
+    isBlockTimerExpired() {
       const nowBuf = new CPtr();     // [ebp-0x4] stack CPtr (decision X2 / X3)
       const cooldownEnd = this.favourCooldownUntil.getValue();
       const nowPtr = this.world.copyGameTimeTo(nowBuf);
@@ -274,7 +274,7 @@ export class CBlockBase extends CStaticObject {
     // Original: sub_420150 at 0x420150
     // vtable slot +0x98. __thiscall (ecx = this), 2 stack slots (ret 8 @0x420298): s0 = event code (read as int16),
     // s1 = object (esi). _abi.json returns: none (every path ends at 0x420293 without a final eax write of its own).
-    handleNotification(eventCode: any, sender: any): any {
+    handleNotification(eventCode: any, sender: any) {
       if (lo16s(eventCode) !== 1) {
         return;                               // eax not set: original returns caller's stale eax
       }
@@ -337,38 +337,38 @@ export class CBlockBase extends CStaticObject {
 
     // Original: sub_420960 at 0x420960
     // vtable slot +0x0 (GetKind); no inputs; plain `ret`; Q1: vtable-slot target, takes ecx (arg1, unread).
-    getKind(): any {
+    getKind() {
       return 3;
     }
 
     // Original: sub_420970 at 0x420970
     // vtable slot +0xc; no inputs; plain `ret`; Q1: vtable-slot target, takes ecx (arg1, unread).
-    getPlacementKind(): any {
+    getPlacementKind() {
       return 0;
     }
 
     // Original: sub_420980 at 0x420980
     // vtable slot +0x64; no inputs; plain `ret`; Q1: vtable-slot target, takes ecx (arg1, unread).
-    getFootprintSize(): any {
+    getFootprintSize() {
       return 0;
     }
 
     // Original: sub_420990 at 0x420990
     // vtable slot +0x68; no inputs; plain `ret`; Q1: vtable-slot target, takes ecx (arg1, unread).
-    getSpriteId(): any {
+    getSpriteId() {
       return 0;
     }
 
     // Original: sub_4209a0 at 0x4209a0
     // vtable slot +0x74. __thiscall (ecx = this), 1 stack slot (ret 4 @0x4209b3). this->owner (+0x14) = s0.
-    setOwner(owner: any): any {
+    setOwner(owner: any) {
       this.owner = owner;
       return owner;
     }
 
     // Original: sub_4209c0 at 0x4209c0
     // vtable slot +0x16c; no inputs; plain `ret`; Q1: vtable-slot target, takes ecx (arg1, unread).
-    getDistrictClass(): any {
+    getDistrictClass() {
       return 1;
     }
 
@@ -384,7 +384,7 @@ export class CBlockBase extends CStaticObject {
     // 0x430e7a/0x430e87, 0x461ff7 (world list 1 = CCharacter/CCadillac only, CGameScreen_part6.js @0x410a56), 0x43bae9
     // (grid-cell occupant: vt+0xc == 1 classes only; blocks return 0 via sub_420970), 0x402f56/0x40300e (dead, X6).
     /** Returns the block's cell rectangle {x0,x1,y0,y1} as two packed dwords. */
-    getBlockRect(): any {
+    getBlockRect() {
       let eax = this;
       const rangeY = eax.cellRangeY;
       eax = eax.cellRangeX;
@@ -394,14 +394,14 @@ export class CBlockBase extends CStaticObject {
     // Original: sub_4209f0 at 0x4209f0
     // vtable slot +0x174; 1 stack slot (ret 4 @0x4209f6), unread; Q1: vtable-slot target, takes ecx (arg1, unread).
     /** Ground sprite index for a cell of this block from the block-type table. */
-    getCellSpriteIndex(packedCell: any): any {
+    getCellSpriteIndex(packedCell: any) {
       return 0;
     }
 
     // Original: sub_420a00 at 0x420a00
     // vtable slot +0x190; no inputs; plain `ret`; Q1: vtable-slot target, takes ecx (arg1, unread).
     /** Returns the city block type index 0..37 (0 for the base class). */
-    getBlockType(): any {
+    getBlockType() {
       return 0;
     }
 
@@ -409,7 +409,7 @@ export class CBlockBase extends CStaticObject {
     // Non-slot method (thiscall-inferred). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = owner (edi).
     // Returns the first world object of kind 9 whose [vt+0x78] equals s0, else 0.
     /** Returns the first world object of kind 9 (HQ) owned by owner, else 0. */
-    findHeadquartersOfOwner(owner: any): any {
+    findHeadquartersOfOwner(owner: any) {
       // call sub_43aef0 (ret 4: consumes only the
       // last push 0). Stack sharing: the push 4 (0x41feff) and push 0 (0x41fefd) stay on the stack and become
       // the two slots of the [vt+0x0] call at 0x41ff14.

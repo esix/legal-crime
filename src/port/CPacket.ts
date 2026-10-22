@@ -16,7 +16,7 @@ import { atol, crtOperatorDelete, memmove, memset, sprintf, strlen } from "./crt
 export class CPacket extends CRefItem {
     // Original: sub_444740 at 0x444740
     // CPacket deleting dtor (vtable 0x48d81c slot +0). __thiscall (ecx = this), ret 4: s0 = flags.
-    destroy(flags: any): any {
+    destroy(flags: any) {
             this.destructPacket();                                // CPacket dtor
             if ((flags & 0x1) !== 0) {
                 crtOperatorDelete(this);
@@ -46,21 +46,21 @@ export class CPacket extends CRefItem {
     // Original: sub_405230 at 0x405230
     // Getter of +0x108 (payload length). __thiscall (ecx = this), plain ret.
     /** Returns the packet payload length (+0x108). */
-    getPayloadLength(): any {
+    getPayloadLength() {
         return this.payloadLength;
     }
 
     // Original: sub_405250 at 0x405250
     // Returns &this+8 (payload). __thiscall (ecx = this), plain ret.
     /** Returns the packet payload byte buffer (+0x8). */
-    getPayloadBuffer(): any {
+    getPayloadBuffer() {
         return this.payload;
     }
 
     // Original: sub_442bc0 at 0x442bc0
     // Append " %d" to a type-9 text packet. __thiscall (ecx = this), ret 4: s0 (callee reads the low word, movsx).
     /** Appends " %d" recipient id to a type-9 chat message if it fits; returns 1 on success. */
-    appendChatRecipientId(recipientId: any): any {
+    appendChatRecipientId(recipientId: any) {
         const msgType = this.getControlMessageType();
         if (msgType !== 9) {
             return 0;
@@ -86,7 +86,7 @@ export class CPacket extends CRefItem {
     // Original: sub_442c91 at 0x442c91
     // Build "-1 2 <s0> \n". __thiscall (ecx = this), ret 4: s0 (low word, movsx). Returns the new +0x108.
     /** Fills the payload with control message "-1 2 <id> \n"; returns the new length. */
-    writePlayerIdMessage(playerId: any): any {
+    writePlayerIdMessage(playerId: any) {
         memset(this.payload, 0, 0x100);
         // "-1 %ld %d \n"
         const body = this.payload.subarray(1);
@@ -102,7 +102,7 @@ export class CPacket extends CRefItem {
     // Build "-1 4 ..." (fmt 0x48d72c). __thiscall (ecx = this), ret 0x18: s0 (low word, movsx), s1 (char*), s2,
     // s3 (char*), s4 (low word, movsx), s5. Returns strlen+1 (= the new +0x108).
     /** Fills the payload with type-4 player-info control message; returns the new length. */
-    writePlayerInfoMessage(playerSlot: any, playerName: any, reservedValue: any, extraText: any, shortValue: any, longValue: any): any {
+    writePlayerInfoMessage(playerSlot: any, playerName: any, reservedValue: any, extraText: any, shortValue: any, longValue: any) {
         memset(this.payload, 0, 0x100);
         const len3 = strlen(extraText);
         const len1 = strlen(playerName);
@@ -120,7 +120,7 @@ export class CPacket extends CRefItem {
     // Build "-1 7 ..." (fmt 0x48d751). __thiscall (ecx = this), ret 0xc: s0 (char*), s1 (char*), s2 (low word, movsx).
     // Returns strlen+1 (= the new +0x108).
     /** Fills the payload with type-7 control message (name, text, value); returns new length. */
-    writeNoticeMessage(senderName: any, text: any, value: any): any {
+    writeNoticeMessage(senderName: any, text: any, value: any) {
         memset(this.payload, 0, 0x100);
         const len1 = strlen(text);
         const len0 = strlen(senderName);
@@ -137,7 +137,7 @@ export class CPacket extends CRefItem {
     // Original: sub_442e77 at 0x442e77
     // Build "-1 6 <s0> \n". __thiscall (ecx = this), ret 4: s0 (low word, movsx). Returns the new +0x108.
     /** Fills the payload with control message "-1 6 <id> \n"; returns the new length. */
-    writeKickPlayerMessage(playerId: any): any {
+    writeKickPlayerMessage(playerId: any) {
         memset(this.payload, 0, 0x100);
         // "-1 %ld %d \n"
         const body = this.payload.subarray(1);
@@ -153,7 +153,7 @@ export class CPacket extends CRefItem {
     // Build "-1 5 ..." (fmt 0x48d779). __thiscall (ecx = this), ret 8: s0 (char*), s1 (char*).
     // Returns strlen+1 (= the new +0x108).
     /** Fills the payload with type-5 chat control message (sender, text); returns new length. */
-    writeChatMessage(senderName: any, text: any): any {
+    writeChatMessage(senderName: any, text: any) {
         memset(this.payload, 0, 0x100);
         const len1 = strlen(text);
         const len0 = strlen(senderName);
@@ -171,7 +171,7 @@ export class CPacket extends CRefItem {
     // Build "-1 3 ..." (fmt 0x48d790). __thiscall (ecx = this), ret 0x18: s0, s1, s2 (char*), s3 (char*), s4, s5
     // (all pushed as full dwords). Returns strlen+1 (= the new +0x108).
     /** Fills the payload with type-3 game-settings control message; returns the new length. */
-    writeGameSettingsMessage(settingsMode: any, firstValue: any, firstText: any, secondText: any, cashAmount: any, lastValue: any): any {
+    writeGameSettingsMessage(settingsMode: any, firstValue: any, firstText: any, secondText: any, cashAmount: any, lastValue: any) {
         memset(this.payload, 0, 0x100);
         const len3 = strlen(secondText);
         const len2 = strlen(firstText);
@@ -189,7 +189,7 @@ export class CPacket extends CRefItem {
     // Build "-1 9 ..." (fmt 0x48d7b6). __thiscall (ecx = this), ret 8: s0 (char*), s1 (char*).
     // Returns strlen+1 (= the new +0x108).
     /** Fills the payload with type-9 chat header (sender, text) awaiting recipient ids. */
-    writeTargetedChatMessage(senderName: any, text: any): any {
+    writeTargetedChatMessage(senderName: any, text: any) {
         memset(this.payload, 0, 0x100);
         const len1 = strlen(text);
         const len0 = strlen(senderName);
@@ -206,7 +206,7 @@ export class CPacket extends CRefItem {
     // Original: sub_443020 at 0x443020
     // Build "-1 10 \n". __thiscall (ecx = this), plain ret. Returns the new +0x108.
     /** Fills the payload with argument-less control message "-1 10 \n"; returns new length. */
-    writeControlMessage10(): any {
+    writeControlMessage10() {
         memset(this.payload, 0, 0x100);
         const body = this.payload.subarray(1);
         sprintf(body, 0x48d7cc, 0xa);
@@ -220,7 +220,7 @@ export class CPacket extends CRefItem {
     // Original: sub_443068 at 0x443068
     // Build "-1 1 \n". __thiscall (ecx = this), plain ret. Returns the new +0x108.
     /** Fills the payload with control message "-1 1 \n" (join request); returns new length. */
-    writeJoinRequestMessage(): any {
+    writeJoinRequestMessage() {
         memset(this.payload, 0, 0x100);
         const body = this.payload.subarray(1);
         sprintf(body, 0x48d7cc, 1);
@@ -234,7 +234,7 @@ export class CPacket extends CRefItem {
     // Original: sub_4430b0 at 0x4430b0
     // Build "-1 0 \n". __thiscall (ecx = this), plain ret. Returns the new +0x108.
     /** Fills the payload with control message "-1 0 \n" (leave game); returns new length. */
-    writeQuitMessage(): any {
+    writeQuitMessage() {
         memset(this.payload, 0, 0x100);
         const body = this.payload.subarray(1);
         sprintf(body, 0x48d7cc, 0);
@@ -248,7 +248,7 @@ export class CPacket extends CRefItem {
     // Original: sub_4430f8 at 0x4430f8
     // Build "-1 8 <s0> <s1>\n". __thiscall (ecx = this), ret 8: s0, s1 (low words, movsx). Returns the new +0x108.
     /** Fills the payload with control message "-1 8 <a> <b>\n"; returns the new length. */
-    writeValuePairMessage(firstValue: any, secondValue: any): any {
+    writeValuePairMessage(firstValue: any, secondValue: any) {
         memset(this.payload, 0, 0x100);
         // "-1 %ld %d %d\n"
         const body = this.payload.subarray(1);
@@ -264,7 +264,7 @@ export class CPacket extends CRefItem {
     // Raw payload copy. __thiscall (ecx = this), ret 8: s0 = src bytes, s1 = length (int32).
     // Returns memcpy's result (eax = this+8).
     /** Clears the payload, copies up to 256 bytes into it and sets the length. */
-    setPayloadBytes(sourceBytes: any, byteCount: any): any {
+    setPayloadBytes(sourceBytes: any, byteCount: any) {
         const count = byteCount | 0;
         const dest = this.payload;
         memset(dest, 0, 0x100);
@@ -283,7 +283,7 @@ export class CPacket extends CRefItem {
     // Original: sub_443197 at 0x443197
     // Validity test of a "-1 ..." text packet. __thiscall (ecx = this), plain ret.
     /** Returns 1 if the payload is a "-1 ..." text control message of length >= 6. */
-    isTextControlMessage(): any {
+    isTextControlMessage() {
         if (this.payloadLength < 6) {
             return 0;
         }
@@ -299,7 +299,7 @@ export class CPacket extends CRefItem {
     // Original: sub_443fd0 at 0x443fd0
     // Message type = atoi(this+0xc) (the number after "-1 "). __thiscall (ecx = this), plain ret.
     /** Returns the control message type parsed (atoi) after the "-1 " prefix. */
-    getControlMessageType(): any {
+    getControlMessageType() {
         const msgType = atol(this.payload.subarray(4));
         return msgType;
     }

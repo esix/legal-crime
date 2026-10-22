@@ -49,7 +49,7 @@ export class C407300 {
     // Cleanup. __thiscall: ecx = this (@0x40739c), plain `ret` (0x4073f6). Releases both surfaces and the palette
     // (detaching it from the primary surface first). Returns the last eax (see return comment).
     /** Releases the credits and button surfaces and the palette. */
-    releaseSurfaces(): any {
+    releaseSurfaces() {
       let res = G.data_477994.getPrimarySurface();
       const primarySurf = res;
       let surf = this.backgroundSurface;
@@ -77,7 +77,7 @@ export class C407300 {
     // __thiscall: ecx = this (spilled @0x4073fb), one stack slot s0 (ret 4 @0x40741a), never read.
     // The `push eax` @0x4073fa only reserves the local [ebp-0x4]; eax is not a param.
     /** Loads the credits bitmaps; returns 1 on success, 0 on failure. */
-    openScreen(unusedHwnd: any): any {
+    openScreen(unusedHwnd: any) {
       G.data_477994.getPrimarySurface();
       const loaded = this.loadSurfaces();
       // inc eax → 0 if eax == 0, else 1
@@ -90,7 +90,7 @@ export class C407300 {
     // build/delete a GDI palette (GetNearestPaletteIndex result unused). Then loads Pics\Credit.bmp into +0x0 and
     // Pics\CreditBu.bmp into +0x4 and sets the buttons' colour key from pixel (4, 3). Returns 1, or 0 on failure.
     /** Loads Credit.bmp and CreditBu.bmp and sets the button colour key; returns 1 or 0. */
-    loadSurfaces(): any {
+    loadSurfaces() {
       const dib1 = new CDib();                // [ebp-0x1c] stack CDib (decision X2 for stack-local structs)
       dib1.initDib();                                 // CDib ctor
       const dib2 = new CDib();                // [ebp-0x14] stack CDib (decision X2 for stack-local structs)
@@ -151,7 +151,7 @@ export class C407300 {
     // Draw. __thiscall: ecx = this (spilled [ebp-0x18] @0x40757c), plain `ret` (0x4076a8).
     // Blits the full Credit.bmp, the button (when not hovered: +0xc == 0) and two text strips of Credit.bmp.
     /** Blits the credits background, the button when hovered, and two credit text strips. */
-    drawScreen(): any {
+    drawScreen() {
       const backBuffer = G.data_477994.getBackBuffer();
       // [ebp-0x14] RECT: +0x0 left [ebp-0x14], +0x4 top [ebp-0x10], +0x8 right [ebp-0xc], +0xc bottom [ebp-0x8]
       const blitRect = zeroInit({}, 'W32_RECT');            // stack-local SDK struct
@@ -205,7 +205,7 @@ export class C407300 {
     // Inside the button box (0x12c < x < 0x1f4, 0x21c < y < 0x246): plays sound 0, blits the pressed button,
     // sleeps 250 ms and returns 1. Otherwise returns 0.
     /** If the point is on the button, plays a sound, shows it pressed and returns 1; else 0. */
-    handleClick(x: any, y: any): any {
+    handleClick(x: any, y: any) {
       const primarySurf = G.data_477994.getPrimarySurface();
       let coord = lo16u(y);
       if (coord <= 0x21c) {
@@ -239,7 +239,7 @@ export class C407300 {
     // `mov ax, word`; unsigned 16-bit compares; ret 8 @0x4077b7). The `push eax` @0x407763 only reserves [ebp-0x4].
     // Sets +0xc to 0 inside the button box, else -1; plays sound 9 when it changes to the button. Returns this.
     /** Sets the hovered-button state from the point, playing a sound when entering the button. */
-    handleMouseMove(x: any, y: any): any {
+    handleMouseMove(x: any, y: any) {
       let hovered = -1;
       let coord = lo16u(y);
       if (coord > 0x21c && coord < 0x246) {
@@ -258,7 +258,7 @@ export class C407300 {
     // Original: sub_4077c0 at 0x4077c0
     // Restore surfaces. __thiscall: ecx = this (@0x4077c5), plain `ret` (0x4077f0). No NULL checks on the surfaces.
     /** Restores both DirectDraw surfaces and reloads the bitmaps when both succeed. */
-    restoreSurfaces(): any {
+    restoreSurfaces() {
       let surf = this.backgroundSurface;
       let hr = surf.restore();
       if (hr === 0) {

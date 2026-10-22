@@ -9,7 +9,7 @@ import { crtOperatorDelete } from "./crt.js";
 export class CCommandEx_480b1c extends CCommandEx {
     // Original: sub_423ee0 at 0x423ee0
     // vtable slot +0x2c (Execute); thiscall (this, event), ret 4 (0x423f32 / 0x423f46).
-    onTimerEvent(eventCode: any): any {
+    onTimerEvent(eventCode: any) {
       if (((eventCode << 16) >> 16) === 1) {
         // get assigned command, no stack args
         if (this.actor.getCurrentCommand()) {
@@ -30,7 +30,7 @@ export class CCommandEx_480b1c extends CCommandEx {
 
     // Original: sub_423f50 at 0x423f50
     // vtable slot +0x88; fastcall (ecx = this), plain `ret` (0x423f70).
-    finishCommand(): any {
+    finishCommand() {
       this.world.addToCategoryList(this, 0xf);
       return this.actor.setCurrentCommand(0);
     }
@@ -38,13 +38,13 @@ export class CCommandEx_480b1c extends CCommandEx {
     // Original: sub_424270 at 0x424270
     // vtable slot +0x50 (type id). No stack inputs; ecx (arg1) not read (Q1: vtable-slot target takes ecx).
     // Returns al only.
-    getFactoryId(): any {
+    getFactoryId() {
       return 0x1c;
     }
 
     // Original: sub_424290 at 0x424290
     // vtable slot +0x74 (deleting dtor); thiscall (this, flags), ret 4 (0x4242c0).
-    destroyCommand(flags: any): any {
+    destroyCommand(flags: any) {
       if (this) {
         setClass(this, CCommandEx_480b1c);
         setClass(this, CCommandEx);              // CCommandEx, inlined

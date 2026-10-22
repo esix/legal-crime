@@ -27,7 +27,7 @@ export class CAppSub10834 {
     // Original: sub_4641d0 at 0x4641d0
     // Dtor. __fastcall (ecx = this), plain ret. Pops every item (deleting dtor on each), then CList destroy.
     /** Destructor: deletes every history entry, then destroys the list. */
-    destroyMessageHistory(): any {
+    destroyMessageHistory() {
       let entry = this.entries.navigate(0x4);
       if (entry !== 0) {
         do {
@@ -46,7 +46,7 @@ export class CAppSub10834 {
     // Append. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = message object.
     // Returns the eax of the last call made (0 when the record could not be built).
     /** Appends a history entry built from the message's id, sequence and text. */
-    recordMessage(message: any): any {
+    recordMessage(message: any) {
       let result;
       let entry: any = new CRefItem_491440(); // decision X2 (ctor sub_464160 = CRefItem_491440)
       result = entry;
@@ -70,7 +70,7 @@ export class CAppSub10834 {
     // Find duplicate. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = message object.
     // Returns 1 if an item matches (sub_4643e0 == sub_4191a0, 16-bit sub_464400 == sub_4643a0, equal strings), else 0.
     /** Returns 1 if a history entry matches the message's id, sequence and text, else 0. */
-    isDuplicateMessage(message: any): any {
+    isDuplicateMessage(message: any) {
       let entry = this.entries.navigate(0x4);
       while (entry !== 0) {
         const entryId = entry.getHistorySessionId();
@@ -96,7 +96,7 @@ export class CAppSub10834 {
     // Expire. __fastcall (ecx = this), plain ret. Deletes every item whose sub_464440 time + 0x927c0 < GetTickCount
     // (signed compare). Every return has eax = the last sub_41f3c2 result (0).
     /** Deletes history entries older than 600000 ms. */
-    expireOldEntries(): any {
+    expireOldEntries() {
       let entry = this.entries.navigate(0x4);
       let result = entry;
       while (entry !== 0) {

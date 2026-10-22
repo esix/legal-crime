@@ -13,7 +13,7 @@ export class CGameObject_Kind8 extends CGameObject {
     // Original: sub_436fa7 at 0x436fa7
     // vtable slot +0x24 (on add-to-world). __thiscall: ecx = this (0x436fae: mov ebx, ecx), no stack slots (plain ret
     // @0x436ffd). Returns sub_43af10's eax (0x436ff4 is the last call; eax is untouched until ret).
-    onAddedToWorld(): any {
+    onAddedToWorld() {
       const periodTime = new CPtr();     // [ebp-0xc] stack CPtr (decision X2 / X3)
       const gameTime = new CPtr();     // [ebp-0x8] stack CPtr (decision X2 / X3)
       // stays on the stack for sub_429870, _abi.md §8 0x436fc7
@@ -32,7 +32,7 @@ export class CGameObject_Kind8 extends CGameObject {
     // vtable slot +0x2c (event handler). __thiscall: ecx = this (0x437009: mov ebx, ecx), s0 = event code read as a
     // signed word (0x437012: movsx eax, word ptr [ebp+0x8]); ret 4 (@0x437234 / 0x437247).
     // Code 2: per-tick update; code 1: sub_43b354 then return sub_43b340. Other codes return 0.
-    onTimerEvent(eventCode: any): any {
+    onTimerEvent(eventCode: any) {
       let res = 0;
       const code = lo16s(eventCode);
       if (code === 2) {
@@ -114,7 +114,7 @@ export class CGameObject_Kind8 extends CGameObject {
 
     // Original: sub_437250 at 0x437250
     // vtable slot +0x00 (GetKind). ecx unread (Q1: vtable-slot targets take ecx); plain ret @0x437259.
-    getKind(): any {
+    getKind() {
       return 8;
     }
 

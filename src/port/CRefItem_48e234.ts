@@ -10,7 +10,7 @@ import { crtOperatorDelete } from "./crt.js";
 export class CRefItem_48e234 extends CRefItem {
     // Original: sub_45c590 at 0x45c590
     // Deleting dtor (vtable 0x48e234 slot +0). __thiscall (ecx = this), 1 stack slot (ret 0x4): s0 = flags.
-    destroy(flags: any): any {
+    destroy(flags: any) {
             setClass(this, CRefItem_48e234);
             this.destructRefItem();
             if ((flags & 0x1) !== 0) {
@@ -36,7 +36,7 @@ export class CRefItem_48e234 extends CRefItem {
     // Original: sub_45c5c0 at 0x45c5c0
     // Getter. __thiscall (ecx = this), plain `ret`. Returns &this+0x8 (the char[0x100] array itself, §12b).
     /** Returns the embedded name string at +0x8. */
-    getName(): any {
+    getName() {
         return this.nameText;
     }
 }

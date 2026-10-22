@@ -11,7 +11,7 @@ import { crtOperatorDelete } from "./crt.js";
 export class CListNode extends CRefItem {
     // Original: sub_41f7c0 at 0x41f7c0
     // Deleting dtor (vtable 0x478f70 slot +0). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flags.
-    destroy(flags: any): any {
+    destroy(flags: any) {
             this.destructNode();
             if ((flags & 0x1) !== 0) {
                 crtOperatorDelete(this);
@@ -31,7 +31,7 @@ export class CListNode extends CRefItem {
     // Original: sub_41f810 at 0x41f810
     // setPrev. __thiscall (ecx = this), 1 stack slot (ret 4). Returns the value stored (eax = [ebp+8]).
     /** Sets the previous-node link (+0xc). */
-    setPrev(prevNode: any): any {
+    setPrev(prevNode: any) {
         this.prev = prevNode;
         return prevNode;
     }
@@ -39,7 +39,7 @@ export class CListNode extends CRefItem {
     // Original: sub_41f830 at 0x41f830
     // setNext. __thiscall (ecx = this), 1 stack slot (ret 4). Returns the value stored (eax = [ebp+8]).
     /** Sets the next-node link (+0x8). */
-    setNext(nextNode: any): any {
+    setNext(nextNode: any) {
         this.next = nextNode;
         return nextNode;
     }
@@ -47,21 +47,21 @@ export class CListNode extends CRefItem {
     // Original: sub_41f850 at 0x41f850
     // getNext. __thiscall (ecx = this), plain ret.
     /** Returns the next node (+0x8). */
-    getNext(): any {
+    getNext() {
         return this.next;
     }
 
     // Original: sub_41f870 at 0x41f870
     // getItem. __thiscall (ecx = this), plain ret.
     /** Returns the held CRefItem (+0x10). */
-    getItem(): any {
+    getItem() {
         return this.item;
     }
 
     // Original: sub_41f890 at 0x41f890
     // getPrev. __thiscall (ecx = this), plain ret.
     /** Returns the previous node (+0xc). */
-    getPrev(): any {
+    getPrev() {
         return this.prev;
     }
 
@@ -83,7 +83,7 @@ export class CListNode extends CRefItem {
     // insertAfter (no callers or address references; WorldScheduler.md §N "Dead code"). __thiscall per
     // _abi.json Q10 (ecx = this), 1 stack slot (ret 4): s0 = node. Returns 0 or 1.
     /** Links node directly after this one; returns 0 if this was the tail, else 1. */
-    insertAfter(node: any): any {
+    insertAfter(node: any) {
         if (this.next === 0) {
             this.next = node;
             node.setPrev(this);
@@ -102,7 +102,7 @@ export class CListNode extends CRefItem {
     // insertBefore (no callers or address references; WorldScheduler.md §N "Dead code"). __thiscall per
     // _abi.json Q10 (ecx = this), 1 stack slot (ret 4): s0 = node. Returns 2 or 1.
     /** Links node directly before this one; returns 2 if this was the head, else 1. */
-    insertBefore(node: any): any {
+    insertBefore(node: any) {
         if (this.prev === 0) {
             this.prev = node;
             node.setNext(this);

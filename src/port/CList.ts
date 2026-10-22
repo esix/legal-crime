@@ -22,7 +22,7 @@ export class CList {
     // Original: sub_414d80 at 0x414d80
     // Count getter. __thiscall (ecx = this), plain ret.
     /** Returns the 16-bit node count. */
-    getCount(): any {
+    getCount() {
         // Only ax is written: the upper 16 bits of eax are the high half of the `this` pointer.
         // UNVERIFIED: upper 16 bits of eax not representable; the observed callers use only ax
         // (cwde / cmp ax / test ax / mov word), so the int16 count is returned.
@@ -43,7 +43,7 @@ export class CList {
     // Original: sub_41f2c7 at 0x41f2c7
     // CList destroy: walk from head, unlink and delete each node. __fastcall (ecx = this), plain ret.
     /** Unlinks and deletes every node starting from the head. */
-    destroyList(): any {
+    destroyList() {
         let node = this.head;
         if (node !== 0) {
             do {
@@ -64,7 +64,7 @@ export class CList {
     // Original: sub_41f300 at 0x41f300
     // Table 0x478f30 op 3: item at cursor. cdecl, s0 = list.
     /** Returns the item at the cursor, or 0 if the list is empty. */
-    getCurrentItem(): any {
+    getCurrentItem() {
         if (this.itemCount === 0) {
             return 0;
         }
@@ -74,7 +74,7 @@ export class CList {
     // Original: sub_41f320 at 0x41f320
     // Table 0x478f30 op 4: cursor = head; item. cdecl, s0 = list.
     /** Moves the cursor to the head and returns its item, or 0 if empty. */
-    moveFirst(): any {
+    moveFirst() {
         if (this.itemCount === 0) {
             return 0;
         }
@@ -85,7 +85,7 @@ export class CList {
     // Original: sub_41f340 at 0x41f340
     // Table 0x478f30 op 5: cursor = cursor.next; item, or 0 at the end (cursor unchanged). cdecl, s0 = list.
     /** Advances the cursor and returns its item, or 0 at the end (cursor unchanged). */
-    moveNext(): any {
+    moveNext() {
         if (this.itemCount !== 0) {
             const node = this.cursor.getNext();
             if (node !== 0) {
@@ -99,7 +99,7 @@ export class CList {
     // Original: sub_41f370 at 0x41f370
     // Table 0x478f30 op 8: cursor = tail; item. cdecl, s0 = list.
     /** Moves the cursor to the tail and returns its item, or 0 if empty. */
-    moveLast(): any {
+    moveLast() {
         if (this.itemCount === 0) {
             return 0;
         }
@@ -110,7 +110,7 @@ export class CList {
     // Original: sub_41f391 at 0x41f391
     // Table 0x478f30 op 6: cursor = cursor.prev; item, or 0 at the start (cursor unchanged). cdecl, s0 = list.
     /** Steps the cursor back and returns its item, or 0 at the start (cursor unchanged). */
-    movePrev(): any {
+    movePrev() {
         if (this.itemCount !== 0) {
             const node = this.cursor.getPrev();
             if (node !== 0) {
@@ -125,7 +125,7 @@ export class CList {
     // Op dispatch. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = op (callee reads the low word, movzx).
     // No bounds check; a 0 table entry is a call to NULL (callAddr throws for it).
     /** Dispatches a cursor op (3 current, 4 first, 5 next, 6 prev, 8 last) via table 0x478f30. */
-    navigate(op: any): any {
+    navigate(op: any) {
         // cdecl arg = list
         const opIdx = op & 0xffff;
         return callAddr(ro_u32(0x478f30 + opIdx * 4), this);
@@ -135,7 +135,7 @@ export class CList {
     // Insert. __thiscall (ecx = this), 2 stack slots (ret 8): s0 = mode (low word, movzx), s1 = item (CRefItem).
     // Returns 0xa if the node allocation fails, else 1.
     /** Wraps item in a new node and links it (4 front, 5 after, 6 before cursor, 7 sorted, 8 back). */
-    insertItem(mode: any, item: any): any {
+    insertItem(mode: any, item: any) {
         let cur = item;
         let node: any = new CListNode();
         const key = cur.getSortKey();
@@ -248,7 +248,7 @@ export class CList {
     // Original: sub_41f670 at 0x41f670
     // Remove cursor node and delete it. __fastcall (ecx = this), plain ret.
     /** Unlinks and deletes the cursor node, moving the cursor to a neighbor. */
-    removeCurrent(): any {
+    removeCurrent() {
         if (this.itemCount === 0) {
             return;                         // eax not set: original returns caller's stale eax
         }
@@ -307,7 +307,7 @@ export class CList {
     // X5 choice: CList-typed (ecx goes unchanged to sub_414d80). The pointee is a CAppSub10810 whose CList sits at +0 and
     // is held as head (+0x0), so every JS caller passes `field_0xe4.head (+0x0)`.
     /** Returns the list item count sign-extended from 16 bits. */
-    getCountSigned(): any {
+    getCountSigned() {
         return i16(this.getCount());
     }
 
@@ -316,7 +316,7 @@ export class CList {
     // CNameList_45c350 +0 (`head (+0x0)`); the only caller sub_45c4e4 @0x45c552 passes `edi.head (+0x0)`.
     // Appends item s0 (sub_41f3e0 mode 8); if that does not return 1, deletes the item (vt+0(1)).
     /** Appends item at the tail (mode 8); deletes the item if insertion fails. */
-    appendOrDeleteItem(item: any): any {
+    appendOrDeleteItem(item: any) {
       let res = this.insertItem(8, item);
       if ((res & 0xffff) !== 1) {
         if (item !== 0) {
@@ -331,7 +331,7 @@ export class CList {
     // CNameList_45c350 +0 (decision X5; the only caller sub_45c563 @0x45c574 passes `ebx.head (+0x0)`).
     // Returns the sign-extended word count.
     /** Returns the list item count as a sign-extended int (name-list wrapper). */
-    countItems(): any {
+    countItems() {
       const count = this.getCount();
       return (count << 16) >> 16;
     }
@@ -339,7 +339,7 @@ export class CList {
     // Original: sub_45f8b8 at 0x45f8b8
     // __fastcall (ecx = CList, +0x288 list): unlink and delete every head node. Plain ret.
     /** Repeatedly unlinks the head node and deletes its item until the list is empty. */
-    deleteAllItems(): any {
+    deleteAllItems() {
         let res = this.navigate(4);
         let first = res;
         if (first !== 0) {

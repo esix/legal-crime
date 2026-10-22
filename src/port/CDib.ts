@@ -39,7 +39,7 @@ export class CDib {
     // CDib vtable +0x14: load an 8-bit uncompressed .bmp file. __thiscall, ret 4: arg1 = ecx (this),
     // s0 = file name (char*). Returns 1 on success, 0 on failure.
     /** Load an 8-bit uncompressed .bmp file; return 1 on success */
-    loadBmp(fileName: any): any {
+    loadBmp(fileName: any) {
         let isCore = 0;
         let newBlob: any = 0;
         const bf = new Uint8Array(0xe);          // [ebp-0x54..-0x47] BITMAPFILEHEADER (+0 bfType, +2 bfSize, +0xa bfOffBits)
@@ -161,7 +161,7 @@ export class CDib {
     // CDib vtable +0x8: pixel colour. __thiscall, ret 8: arg1 = ecx (this), s0 = x, s1 = y.
     // Returns the palette RGBQUAD as COLORREF: rgbBlue<<16 | rgbGreen<<8 | rgbRed.
     /** Return the palette colour (COLORREF) of the pixel at x,y */
-    getPixelColor(x: any, y: any): any {
+    getPixelColor(x: any, y: any) {
         const pixel = this.getPixelIndex(x, y);
         const pal = this.getPalette();
         const index = pixel & 0xff;
@@ -181,7 +181,7 @@ export class CDib {
     // CDib vtable +0x10: create a w×h 8-bit DIB with a grey-ramp palette and a vertical gradient.
     // __thiscall, ret 8: arg1 = ecx (this), s0 = width, s1 = height. Returns 1, or 0 when malloc fails.
     /** Allocate an 8-bit DIB with grey palette and vertical gradient fill */
-    createBlank(width: any, height: any): any {
+    createBlank(width: any, height: any) {
         const old = this.dibBlob;
         if (old) {
             free(old);
@@ -244,7 +244,7 @@ export class CDib {
     // CDib vtable +0xc: fill a RECT {0, 0, width, height}. __thiscall, ret 4: arg1 = ecx (this), s0 = RECT*.
     // Returns eax = width (result of the last call).
     /** Fill rect with {0, 0, width, height} */
-    getBounds(rect: any): any {
+    getBounds(rect: any) {
         rect.field_0x4 = 0;
         rect.field_0x0 = 0;
         rect.field_0xc = this.readBiHeight();
@@ -257,7 +257,7 @@ export class CDib {
     // CDib vtable +0x18: StretchDIBits the whole DIB to a DC. __thiscall, ret 0x14: arg1 = ecx (this),
     // s0 = hdc, s1 = xDest, s2 = yDest, s3 = DestWidth, s4 = DestHeight. Returns StretchDIBits' result.
     /** StretchDIBits the whole image onto a device context */
-    stretchToDc(hdc: any, destX: any, destY: any, destWidth: any, destHeight: any): any {
+    stretchToDc(hdc: any, destX: any, destY: any, destWidth: any, destHeight: any) {
         // Pushes in order: 0xcc0020 (SRCCOPY, 0x408388); 0 (DIB_RGB_COLORS, 0x40838d); sub_408530() (lpbmi = blob, 0x408391);
         // sub_408342() (lpBits, 0x408399); sub_408510() (SrcHeight, 0x40839f); sub_4084f0() (SrcWidth, 0x4083a5);
         // 0 (ySrc, 0x4083ab); 0 (xSrc, 0x4083ad); [ebp+0x18]..[ebp+8] (0x4083af..0x4083bb).
@@ -275,7 +275,7 @@ export class CDib {
     // s3 = width in bytes, s4 = rows, s5 = source x, s6 = source y, s7 = key (-1 = opaque copy; else low byte
     // compared with each source byte).
     /** Copy a pixel rectangle into another DIB, optionally skipping a transparent key */
-    copyRectTo(dest: any, destX: any, destY: any, widthBytes: any, rows: any, srcX: any, srcY: any, colorKey: any): any {
+    copyRectTo(dest: any, destX: any, destY: any, widthBytes: any, rows: any, srcX: any, srcY: any, colorKey: any) {
         let rowsLeft = rows;
         if (widthBytes === 0) {
             return; // eax not set: original returns caller's stale eax
@@ -347,14 +347,14 @@ export class CDib {
     // Original: sub_4084b0 at 0x4084b0
     // CDib vtable +0x0: width. __thiscall (ecx = this), plain `ret`.
     /** Return the DIB width */
-    getWidth(): any {
+    getWidth() {
         return this.readBiWidth();
     }
 
     // Original: sub_4084d0 at 0x4084d0
     // CDib vtable +0x4: height. __thiscall (ecx = this), plain `ret`.
     /** Return the DIB height */
-    getHeight(): any {
+    getHeight() {
         return this.readBiHeight();
     }
 
@@ -374,7 +374,7 @@ export class CDib {
     // Pixel address. __thiscall, ret 8: arg1 = ecx (this), s0 = x, s1 = y. Returns a byte pointer into the blob
     // bits (bottom-up DIB rows) or 0 when x >= width or y >= height (signed compares; negative x/y not tested).
     /** Returns a pointer to pixel (x, y) in the bottom-up bits, or 0 if out of range. */
-    getPixelPtr(x: any, y: any): any {
+    getPixelPtr(x: any, y: any) {
         // height; ecx still this
         if (this.readBiWidth() <= x || !(this.readBiHeight() > y)) {
             return 0;
@@ -400,7 +400,7 @@ export class CDib {
     // Original: sub_408164 at 0x408164
     // Row stride. __thiscall (ecx = this), plain `ret`. Returns (width + 3) with the low two bits cleared.
     /** Returns the row stride: width rounded up to a multiple of 4. */
-    getRowStride(): any {
+    getRowStride() {
         let stride = this.readBiWidth();
         stride = (stride + 3) | 0;
         stride = stride & ~3;                    // only bits 0..1 change
@@ -410,7 +410,7 @@ export class CDib {
     // Original: sub_408180 at 0x408180
     // Pixel byte. __thiscall, ret 8: arg1 = ecx (this), s0 = x, s1 = y. Returns al = pixel index, or 0.
     /** Returns the palette index of pixel (x, y), or 0 if out of range. */
-    getPixelIndex(x: any, y: any): any {
+    getPixelIndex(x: any, y: any) {
         const pixelPtr = this.getPixelPtr(x, y);
         if (pixelPtr === 0) {
             return 0;
@@ -423,7 +423,7 @@ export class CDib {
     // Original: sub_408203 at 0x408203
     // Palette pointer. __thiscall (ecx = this), plain `ret`. Returns blob+0x28 (RGBQUAD[256]) or 0 without a blob.
     /** Returns the RGBQUAD palette (blob+0x28), or 0 without a blob. */
-    getPalette(): any {
+    getPalette() {
         if (this.dibBlob === 0) {
             return 0;
         }
@@ -433,7 +433,7 @@ export class CDib {
     // Original: sub_408342 at 0x408342
     // Bits pointer. __thiscall (ecx = this), plain `ret`. Returns blob+0x428 (no null test in the original).
     /** Returns a pointer to the pixel bits (blob+0x428). */
-    getBits(): any {
+    getBits() {
         // UNVERIFIED: with dibBlob (+0x4) == 0 the original returns the bogus pointer 0x428; here .subarray throws.
         return this.dibBlob.subarray(0x428);
     }
@@ -441,7 +441,7 @@ export class CDib {
     // Original: sub_4084f0 at 0x4084f0
     // biWidth of the blob. __thiscall (ecx = this), plain `ret`.
     /** Returns biWidth from the DIB header. */
-    readBiWidth(): any {
+    readBiWidth() {
         // UNVERIFIED: with dibBlob (+0x4) == 0 (only after a failed malloc in sub_408240) the original faults on this
         // read; rd32 throws on a non-buffer instead.
         return rd32(this.dibBlob, 0x4);
@@ -450,7 +450,7 @@ export class CDib {
     // Original: sub_408510 at 0x408510
     // biHeight of the blob. __thiscall (ecx = this), plain `ret`.
     /** Returns biHeight from the DIB header. */
-    readBiHeight(): any {
+    readBiHeight() {
         // UNVERIFIED: with dibBlob (+0x4) == 0 the original faults on this read; rd32 throws instead (see sub_4084f0).
         return rd32(this.dibBlob, 0x8);
     }
@@ -458,7 +458,7 @@ export class CDib {
     // Original: sub_408530 at 0x408530
     // Blob pointer (BITMAPINFO*). __thiscall (ecx = this), plain `ret`.
     /** Returns the DIB blob (BITMAPINFO header + palette + bits). */
-    getBitmapInfo(): any {
+    getBitmapInfo() {
         return this.dibBlob;
     }
 

@@ -35,7 +35,7 @@ export class CTile {
     // ABI: ecx = this; plain `ret`. Frees the two per-frame arrays (X7: operator delete is a no-op shim;
     // the pointers stay dangling, as in the original).
     /** Frees the per-frame X and Y offset arrays. */
-    destroyTile(): any {
+    destroyTile() {
       let ptr = this.frameX;
       if (ptr !== 0) {
         ptr = crtOperatorDelete(ptr);
@@ -51,35 +51,35 @@ export class CTile {
     // Original: sub_437310 at 0x437310
     // ABI: ecx = this; plain `ret`.
     /** Returns the sprite width. */
-    getWidth(): any {
+    getWidth() {
       return this.width;
     }
 
     // Original: sub_437320 at 0x437320
     // ABI: ecx = this; plain `ret`.
     /** Returns the sprite height. */
-    getHeight(): any {
+    getHeight() {
       return this.height;
     }
 
     // Original: sub_437331 at 0x437331
     // ABI: ecx = this; plain `ret`.
     /** Returns the source image index. */
-    getImageIndex(): any {
+    getImageIndex() {
       return this.imageIndex;
     }
 
     // Original: sub_437342 at 0x437342
     // ABI: ecx = this; plain `ret`.
     /** Returns the number of animation frames. */
-    getFrameCount(): any {
+    getFrameCount() {
       return this.frameCount;
     }
 
     // Original: sub_437353 at 0x437353
     // ABI: ecx = this; s0 = frame ([ebp+8]); ret 0x4.
     /** Returns the source X of frame (frame modulo frame count). */
-    getFrameX(frame: any): any {
+    getFrameX(frame: any) {
       // idiv dword [ecx+0x8] -> edx = signed remainder
       // (sub_437450 rejects frames < 1.)
       const index = irem32(frame, this.frameCount, 0x437361);
@@ -90,7 +90,7 @@ export class CTile {
     // Original: sub_437370 at 0x437370
     // ABI: ecx = this; s0 = frame ([ebp+8]); ret 0x4.
     /** Returns the source Y of frame (frame modulo frame count). */
-    getFrameY(frame: any): any {
+    getFrameY(frame: any) {
       // idiv dword [ecx+0x8] -> edx = signed remainder
       const index = irem32(frame, this.frameCount, 0x43737e);
       const frames = this.frameY;
@@ -103,7 +103,7 @@ export class CTile {
     // (cdecl, returns the advanced src pointer or 0) and atoi (sub_46c9dc).
     // Returns 0 on success, or error code 1..8.
     /** Parses "image w h frames x0 y0 ..." text into the tile; returns 0 or error 1..8. */
-    parseTileLine(line: any): any {
+    parseTileLine(line: any) {
       const token = new Int8Array(0x100); // char [ebp-0x108..ebp-0x9] token buffer (stack, uninitialised)
       let value = strlen(line);
       if (value < 0xc) {

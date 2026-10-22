@@ -12,7 +12,7 @@ import { readTickCount } from "./free_407e51.js";
 export class CRefItem_491440 extends CRefItem {
     // Original: sub_464370 at 0x464370
     // Deleting dtor (vtable 0x491440 slot +0). __thiscall (ecx = this), 1 stack slot (ret 0x4): s0 = flags.
-    destroy(flags: any): any {
+    destroy(flags: any) {
             setClass(this, CRefItem_491440);
             this.destructRefItem();
             if ((flags & 0x1) !== 0) {

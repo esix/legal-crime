@@ -17,7 +17,7 @@ export class CObList_Sched {
     // Slot +0x08. __thiscall (ecx = this), 2 stack slots (ret 8): s0 = CList op; s1 is popped but never
     // read (callers push it, e.g. 0x41694a push edi(0)). Returns the event target (event+8) or 0.
     /** Move cursor by CList op; return the event's target object or 0 */
-    seek(op: any, unused: any): any {
+    seek(op: any, unused: any) {
         const record = this.items.navigate(op);
         if (!record) {
             return 0;
@@ -29,7 +29,7 @@ export class CObList_Sched {
     // Slot +0x00. __thiscall (ecx = this), 3 stack slots (ret 0xc): s0 = out CPtr, s1 = CList op; s2 is
     // popped but never read. *out = event time (sub_4175e0) or 0 (sub_402cb0); returns out.
     /** Move cursor by CList op; write event time (or 0) to out param */
-    seekEventTime(outTime: any, op: any, unused: any): any {
+    seekEventTime(outTime: any, op: any, unused: any) {
         const record = this.items.navigate(op);
         if (!record) {
             return outTime.setValue(0);
@@ -41,7 +41,7 @@ export class CObList_Sched {
     // Slot +0x04. __thiscall (ecx = this), 2 stack slots (ret 8): s0 = CList op; s1 is popped but never
     // read. Returns the event code (sub_417600) or 0.
     /** Move cursor by CList op; return the event's code or 0 */
-    seekEventCode(op: any, unused: any): any {
+    seekEventCode(op: any, unused: any) {
         const record = this.items.navigate(op);
         if (!record) {
             return 0;
@@ -56,7 +56,7 @@ export class CObList_Sched {
     // Slot +0x0c. __thiscall (ecx = this), 2 stack slots (ret 8): s0 = CList op; s1 is popped but never
     // read. Returns the raw CList item (the event record) of the op.
     /** Move cursor by CList op; return the raw event record */
-    seekRecord(op: any, unused: any): any {
+    seekRecord(op: any, unused: any) {
         return this.items.navigate(op);
     }
 
@@ -64,7 +64,7 @@ export class CObList_Sched {
     // Slot +0x10. __thiscall (ecx = this), 3 stack slots (ret 0xc): s0 = target, s1 = code (low word read by
     // sub_417620), s2 = time. Appends a new event record (insert mode 8). Returns the sub_41f3e0 result.
     /** Append a new scheduled event record (target, code, time) to this bucket */
-    addEvent(target: any, code: any, time: any): any {
+    addEvent(target: any, code: any, time: any) {
         const timePtr = new CPtr(); // [ebp-0x4] stack CPtr temporary (decision X2 / X3)
         let record = new CRefItem_4777f0();  // ctor sub_417620 = CRefItem_4777f0
         const timeVal = timePtr.setValue(time);
@@ -77,7 +77,7 @@ export class CObList_Sched {
     // Iterates with slot +0x8 and removes every event of target with slot +0x18. Returns the count
     // (16-bit counter di, edi zeroed at 0x416948, so the upper half of eax is 0).
     /** Remove every event whose target is item; return removed count */
-    removeAll(item: any): any {
+    removeAll(item: any) {
         let count = 0;
         let target = this.seek(4, count);
         if (target) {
@@ -96,7 +96,7 @@ export class CObList_Sched {
     // Slot +0x18. __thiscall (ecx = this), plain ret. Removes the cursor node and deletes its event record.
     // Returns eax as left by the last call (sub_41f670, or the record's deleting dtor).
     /** Unlink the cursor event and delete its record */
-    removeCurrent(): any {
+    removeCurrent() {
         const record = this.seekRecord(3, 0);
         // UNVERIFIED: if the CList is empty (word +0xc == 0) sub_41f670 never writes eax (JS: undefined); the original
         // then returns the stale eax = the vt[0xc] result still in eax (= ebx, 0x416996). Callers using this result must be marked.
@@ -110,7 +110,7 @@ export class CObList_Sched {
     // Original: sub_417790 at 0x417790
     // Deleting dtor (vector-dtor callback of sub_417760). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flags.
     /** Deleting destructor: frees the embedded list and deletes this if flags bit 0 set. */
-    destroySchedList(flags: any): any {
+    destroySchedList(flags: any) {
         setClass(this, CObList_Sched);
         this.items.destroyList();     // CList destroy
         if ((flags & 0x1) !== 0) {

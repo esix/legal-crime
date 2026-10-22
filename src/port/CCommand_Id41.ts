@@ -14,7 +14,7 @@ export class CCommand_Id41 extends CCommand {
     // Original: sub_4294b0 at 0x4294b0
     // vtable slot +0x2c (Execute); thiscall (this, event), ret 4 (0x42951b / 0x4295bd). s0 is never read.
     // PseudoC renders it as fastcall with no stack argument; the asm `ret 0x4` gives one stack slot.
-    onTimerEvent(eventCode: any): any {
+    onTimerEvent(eventCode: any) {
       const payer = this.getIssuingPlayer();                                    // GetPlayer (slot +0x78)
       // int16 element, widened push; callee reads word
       const payee = this.world.getObjectById(this.targetIds[0]);
@@ -71,13 +71,13 @@ export class CCommand_Id41 extends CCommand {
     // Original: sub_429bc0 at 0x429bc0
     // vtable slot +0x50 (type id). No register/stack inputs; ecx (arg1) not read (Q1: vtable-slot target
     // takes ecx). Returns al only.
-    getFactoryId(): any {
+    getFactoryId() {
       return 0x29;
     }
 
     // Original: sub_429bd0 at 0x429bd0
     // vtable slot +0x74 (deleting dtor); thiscall (this, flags), ret 4 (0x429bfa).
-    destroyCommand(flags: any): any {
+    destroyCommand(flags: any) {
       if (this) {
         setClass(this, CCommand_Id41);
         this.destructCommand();                     // CCommand dtor

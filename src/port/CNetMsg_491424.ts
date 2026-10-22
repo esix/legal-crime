@@ -11,7 +11,7 @@ export class CNetMsg_491424 extends CNetMsgBase {
     // Original: sub_464106 at 0x464106
     // Vtable slot +0x0 (0x491424). ecx not read (Q1: takes ecx). 1 stack slot (ret 4): s0 = world.
     // Returns 1 unless world+0x162 (sub_43c184) is non-NULL and its vt[+0x54]() != 0, in which case 0.
-    isEpisodeEndMet(world: any): any {
+    isEpisodeEndMet(world: any) {
       const localPlayer = world.getLocalPlayer();
       let alive = 0;
       if (localPlayer !== 0) {
@@ -26,7 +26,7 @@ export class CNetMsg_491424 extends CNetMsgBase {
     // Original: sub_464140 at 0x464140
     // Vtable slot +0x4 (0x491424). ecx not read (Q1: takes ecx). 1 stack slot (ret 4): s0 = object.
     // Returns 1 if s0->vt[+0x54]() != 0, else 0.
-    isVictoryFor(player: any): any {
+    isVictoryFor(player: any) {
       const alive = player.isAlive();
       // inc eax  -> (eax == 0) ? 0 : 1
       return (alive >>> 0) < 0x1 ? 0 : 0x1;

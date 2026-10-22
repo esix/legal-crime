@@ -24,7 +24,7 @@ export class CPacketAck extends CPacket {
     // Original: sub_45b410 at 0x45b410
     // Deleting dtor (vtable 0x48df48 slot +0). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flags.
     // The vtable stores are inside the non-deleting dtor sub_45a0b0.
-    destroy(flags: any): any {
+    destroy(flags: any) {
             this.destructPacketAck();                                      // CPacketAck dtor
             if ((flags & 0x1) !== 0) {
                 crtOperatorDelete(this);
@@ -83,7 +83,7 @@ export class CPacketAck extends CPacket {
     // Original: sub_442dd3 at 0x442dd3
     // __thiscall, ret 8. Builds "-1 %ld %d %ld\n" (0x48d76a) with type 0xb, (short)s0, s1.
     /** Formats a "-1" type-11 ping message with player id and send tick into the payload. */
-    buildPingRequest(playerId: any, sendTick: any): any {
+    buildPingRequest(playerId: any, sendTick: any) {
         memset(this.payload, 0, 0x100);                     // memset(this+8, 0, 0x100)
         const body = this.payload.subarray(1);
         // "-1 %ld %d %ld\n"
@@ -98,7 +98,7 @@ export class CPacketAck extends CPacket {
     // Original: sub_442e25 at 0x442e25
     // __thiscall, ret 8. Builds "-1 %ld %d %ld\n" (0x48d76a) with type 0xc, (short)s0, s1.
     /** Formats a "-1" type-12 ping reply echoing the received tick into the payload. */
-    buildPingReply(playerId: any, echoedTick: any): any {
+    buildPingReply(playerId: any, echoedTick: any) {
         memset(this.payload, 0, 0x100);                     // memset(this+8, 0, 0x100)
         const body = this.payload.subarray(1);
         // "-1 %ld %d %ld\n"
@@ -113,7 +113,7 @@ export class CPacketAck extends CPacket {
     // Original: sub_45a0d0 at 0x45a0d0
     // Refreshes +0x12c with the tick; sets +0x130 only while it is <= 0 (signed jg @0x45a0e8). Returns the last tick read.
     /** Records the current tick as last-send time and as first-send time if not yet set. */
-    stampSendTimes(): any {
+    stampSendTimes() {
         let tick = readTickCount() | 0;
         this.lastSendTick = tick;
         if (!((this.firstSendTick | 0) > 0)) {
@@ -126,14 +126,14 @@ export class CPacketAck extends CPacket {
     // Original: sub_45a0f8 at 0x45a0f8
     // Getter of +0x12c.
     /** Returns the last-send tick stored at +0x12c. */
-    getLastSendTick(): any {
+    getLastSendTick() {
         return this.lastSendTick;
     }
 
     // Original: sub_45a110 at 0x45a110
     // Validity test: length >= 6 (signed jl) and text starts with "-2".
     /** Returns 1 if the payload is at least 6 bytes and starts with the "-2" control prefix. */
-    isAckControlMessage(): any {
+    isAckControlMessage() {
         if ((this.payloadLength | 0) >= 6) {
             if (this.payload[1] === 0x2d) {
                 if (this.payload[2] === 0x32) {
@@ -147,7 +147,7 @@ export class CPacketAck extends CPacket {
     // Original: sub_45a133 at 0x45a133
     // __thiscall, plain ret. Builds "-2 %ld\n" (0x48de31) with type 0xa.
     /** Formats a "-2" type-10 join request control message into the payload. */
-    buildJoinRequest(): any {
+    buildJoinRequest() {
         memset(this.payload, 0, 0x100);                     // memset(this+8, 0, 0x100)
         const body = this.payload.subarray(1);
         sprintf(body, 0x48de31, 0xa);
@@ -161,7 +161,7 @@ export class CPacketAck extends CPacket {
     // Original: sub_45a180 at 0x45a180
     // __thiscall, ret 4. Builds "-2 %ld %u\n" (0x48de39) with type 0xb, (unsigned char)s0.
     /** Formats a "-2" type-11 join-accepted control message carrying the assigned player id. */
-    buildJoinAccepted(assignedPlayerId: any): any {
+    buildJoinAccepted(assignedPlayerId: any) {
         memset(this.payload, 0, 0x100);                     // memset(this+8, 0, 0x100)
         const body = this.payload.subarray(1);
         sprintf(body, 0x48de39, 0xb, assignedPlayerId & 0xff);
@@ -175,7 +175,7 @@ export class CPacketAck extends CPacket {
     // Original: sub_45a1d0 at 0x45a1d0
     // __thiscall, ret 0xc. Builds "-2 %ld %u %u %d\n" (0x48de44) with type 0xe, (uchar)s0, (schar)s1, (short)s2.
     /** Formats a "-2" type-14 control message announcing a dropped player and the reason. */
-    buildPlayerDroppedNotice(droppedPlayerId: any, turnSequence: any, reason: any): any {
+    buildPlayerDroppedNotice(droppedPlayerId: any, turnSequence: any, reason: any) {
         memset(this.payload, 0, 0x100);                     // memset(this+8, 0, 0x100)
         const body = this.payload.subarray(1);
         // "-2 %ld %u %u %d\n"
@@ -191,7 +191,7 @@ export class CPacketAck extends CPacket {
     // __thiscall, ret 0xc. Builds "-2 %ld %u %u\n" (0x48de67) with type 0xf, (uchar)s0, (uchar)s1, then appends
     // after the text's NUL a length byte and the payload of packet s2 (sub_405230 = its +0x108, sub_405250 = &its+8).
     /** Formats a "-2" type-15 message and appends another packet's length and payload after it. */
-    buildRelayedPacket(senderId: any, targetId: any, innerPacket: any): any {
+    buildRelayedPacket(senderId: any, targetId: any, innerPacket: any) {
         memset(this.payload, 0, 0x100);                     // memset(this+8, 0, 0x100)
         const body = this.payload.subarray(1);
         // "-2 %ld %u %u\n"
@@ -220,7 +220,7 @@ export class CPacketAck extends CPacket {
     // Original: sub_45a3a4 at 0x45a3a4
     // __thiscall, plain ret. Builds "-2 %ld\n" (0x48de31) with type 0xd.
     /** Formats a "-2" type-13 reply telling a joining client the game is full. */
-    buildGameFullReply(): any {
+    buildGameFullReply() {
         memset(this.payload, 0, 0x100);                     // memset(this+8, 0, 0x100)
         const body = this.payload.subarray(1);
         sprintf(body, 0x48de31, 0xd);
@@ -234,7 +234,7 @@ export class CPacketAck extends CPacket {
     // Original: sub_45a3f0 at 0x45a3f0
     // __thiscall, ret 4. Builds "%d 0 %d\n" (0x48de84) with 7, (short)s0.
     /** Formats a host "%d 0 %d" type-7 player-quit message for the given player id. */
-    buildHostPlayerQuitMessage(playerId: any): any {
+    buildHostPlayerQuitMessage(playerId: any) {
         memset(this.payload, 0, 0x100);                     // memset(this+8, 0, 0x100)
         const body = this.payload.subarray(1);
         sprintf(body, 0x48de84, 0x7, (playerId << 16) >> 16);
@@ -248,7 +248,7 @@ export class CPacketAck extends CPacket {
     // Original: sub_45a490 at 0x45a490
     // __thiscall, ret 4. Builds "%d 0 %d\n" (0x48de84) with 0x13, (short)s0.
     /** Formats a host "%d 0 %d" type-19 message for the given player id. */
-    buildHostType19Message(playerId: any): any {
+    buildHostType19Message(playerId: any) {
         memset(this.payload, 0, 0x100);                     // memset(this+8, 0, 0x100)
         const body = this.payload.subarray(1);
         sprintf(body, 0x48de84, 0x13, (playerId << 16) >> 16);
@@ -262,7 +262,7 @@ export class CPacketAck extends CPacket {
     // Original: sub_45a4e0 at 0x45a4e0
     // __thiscall, ret 8. s0 ([ebp+8]) is never read. Builds "%d %d\n" (0x48de97) with 5, (signed char)s1.
     /** Formats a type-5 "%d %d" message carrying the next turn sequence byte. */
-    buildTurnSequenceMessage(unused1: any, nextSequence: any): any {
+    buildTurnSequenceMessage(unused1: any, nextSequence: any) {
         memset(this.payload, 0, 0x100);                     // memset(this+8, 0, 0x100)
         const body = this.payload.subarray(1);
         sprintf(body, 0x48de97, 0x5, (nextSequence << 24) >> 24);
@@ -279,7 +279,7 @@ export class CPacketAck extends CPacket {
     // and for each list item (sub_41f3c2 op 4 = first, op 5 = next) its id byte (vt+0x44 = sub_45b250) and its
     // 16-byte SOCKADDR_IN (vt+0x3c = sub_45b218 returns &item+0x78).
     /** Formats a "-2" type-12 message followed by slot count and each slot's id and address. */
-    buildPlayerTable(unused1: any, slotList: any): any {
+    buildPlayerTable(unused1: any, slotList: any) {
         memset(this.payload, 0, 0x100);                     // memset(this+8, 0, 0x100)
         const body = this.payload.subarray(1);
         sprintf(body, 0x48de31, 0xc);
@@ -316,7 +316,7 @@ export class CPacketAck extends CPacket {
     // Original: sub_45a6b5 at 0x45a6b5
     // sscanf(this+9, "%*d %ld" (0x48deac), &local) and returns local (the second number of the text).
     /** Parses and returns the second number of the payload text (the control message type). */
-    parseControlType(): any {
+    parseControlType() {
         // UNVERIFIED: [ebp-0x4] is stack-uninitialised in the original; it stays 0 here if sscanf assigns nothing
         const typeRef = localRef(0);
         sscanf(this.payload.subarray(1), 0x48deac, typeRef);
@@ -327,21 +327,21 @@ export class CPacketAck extends CPacket {
     // __thiscall (ecx = this), plain ret. Returns byte +0x110 in al only (0x45a8a8: eax = this, then
     // the upper 24 bits of eax are the upper bits of `this`, never meaningful).
     /** Returns the player id byte stored at +0x110. */
-    getPlayerId(): any {
+    getPlayerId() {
         return this.playerId;
     }
 
     // Original: sub_45a8b5 at 0x45a8b5
     // __thiscall (ecx = this), plain ret. Returns dword +0x10c (sequence number).
     /** Returns the sequence number stored at +0x10c. */
-    getSequence(): any {
+    getSequence() {
         return this.sequence;
     }
 
     // Original: sub_45a8d0 at 0x45a8d0
     // __thiscall (ecx = this), plain ret. Returns dword +0x114 (ack number).
     /** Returns the acknowledgement number stored at +0x114. */
-    getAckNumber(): any {
+    getAckNumber() {
         return this.ackNumber;
     }
 
@@ -349,7 +349,7 @@ export class CPacketAck extends CPacket {
     // __thiscall (ecx = this), 3 stack slots (ret 0xc): s0 = sequence (dword), s1 = id (low byte read),
     // s2 = ack (dword). eax at return = s2 (last `mov eax, [ebp+0x10]`).
     /** Sets the sequence number, player id byte and ack number fields. */
-    setHeader(sequence: any, playerId: any, ackNumber: any): any {
+    setHeader(sequence: any, playerId: any, ackNumber: any) {
         this.sequence = sequence | 0;
         this.playerId = (playerId << 24) >> 24;
         this.ackNumber = ackNumber | 0;
@@ -360,7 +360,7 @@ export class CPacketAck extends CPacket {
     // __thiscall (ecx = this), 1 stack slot (ret 4): s0 = destination SOCKADDR_IN (16 bytes). Copies the embedded
     // address +0x11c..+0x12b into *s0 and returns s0.
     /** Copies the embedded peer SOCKADDR_IN into outAddr and returns outAddr. */
-    copyAddressTo(outAddr: any): any {
+    copyAddressTo(outAddr: any) {
         const srcAddr = this.peerAddress;
         outAddr.field_0x0 = srcAddr.field_0x0;                            // movsd (dword 0: family word +0x0 ...
         outAddr.field_0x2 = srcAddr.field_0x2;                            //            ... and port word +0x2)
@@ -376,7 +376,7 @@ export class CPacketAck extends CPacket {
     // Register flow: ecx = ebx (= s0) is set at 0x45a965 / 0x45a97b and not written by sub_405230/sub_405250 (they only
     // write eax and their own frame), so the getters at 0x45a98b/0x45a996/0x45a9a1/0x45a9b0 run with ecx = s0;
     /** Copies payload, length, header fields and peer address from another CPacketAck. */
-    assignFromPacketAck(source: any): any {
+    assignFromPacketAck(source: any) {
         const len = source.getPayloadLength();
         // stays on the stack as the 2nd argument of sub_443150
         const data = source.getPayloadBuffer();
@@ -404,7 +404,7 @@ export class CPacketAck extends CPacket {
     // __thiscall (ecx = this), 1 stack slot (ret 4): s0 = source packet. Copies the payload (sub_443150) and the
     // length +0x108 from s0. Returns eax = the length (last sub_405230 result).
     /** Copies only the payload bytes and length from another packet. */
-    assignPayloadFrom(source: any): any {
+    assignPayloadFrom(source: any) {
         const len = source.getPayloadLength();
         // stays on the stack as the 2nd argument of sub_443150
         const data = source.getPayloadBuffer();
@@ -417,7 +417,7 @@ export class CPacketAck extends CPacket {
     // Original: sub_45b3d0 at 0x45b3d0
     // __thiscall (ecx = this), 1 stack slot (ret 4): s0 = ack number → +0x114. eax at return = s0.
     /** Stores the acknowledgement number at +0x114. */
-    setAckNumber(ackNumber: any): any {
+    setAckNumber(ackNumber: any) {
         this.ackNumber = ackNumber | 0;
         return ackNumber;
     }
@@ -425,7 +425,7 @@ export class CPacketAck extends CPacket {
     // Original: sub_45b3f0 at 0x45b3f0
     // __thiscall (ecx = this), plain ret. Increments the resend counter byte +0x118. eax at return = this.
     /** Increments the resend counter byte at +0x118. */
-    incrementResendCount(): any {
+    incrementResendCount() {
         this.resendCount = ((this.resendCount + 1) << 24) >> 24;
         return this;
     }
@@ -434,7 +434,7 @@ export class CPacketAck extends CPacket {
     // __thiscall (ecx = this), plain ret. Returns the resend counter byte +0x118 in al only (0x45b6e7: eax = this,
     // then 0x45b6ea: mov al, byte [eax+0x118]; upper 24 bits of eax = upper bits of `this`, never meaningful).
     /** Returns the resend counter byte at +0x118. */
-    getResendCount(): any {
+    getResendCount() {
         return this.resendCount;
     }
 }

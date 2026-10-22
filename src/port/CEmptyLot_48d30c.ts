@@ -6,5 +6,5 @@ import { CEmptyLot } from "./classes.ts";
 
 // vtable 0x48d30c
 export class CEmptyLot_48d30c extends CEmptyLot {
-    getSpriteId(..._args: any[]): any { return sub_43c490(); }   // not ported (dead code)
+    getSpriteId(..._args: any[]) { return sub_43c490(); }   // not ported (dead code)
 }

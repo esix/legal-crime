@@ -13,7 +13,7 @@ export class CGameOutput_Text extends CGameOutput {
     // Original: sub_405400 at 0x405400
     // vtable 0x476564 slot +0x8 (write byte). __thiscall (ecx = this), ret 4: s0 = char value (movsx byte @0x405407).
     // Returns the new cursor (eax = strlen + cursor, stored @0x40543d).
-    writeInt8(value: any): any {
+    writeInt8(value: any) {
         const num = (value << 24) >> 24;
         sprintf(this.packetText.subarray(this.writeCursor), 0x476538, num);
         const written = strlen(this.packetText.subarray(this.writeCursor));
@@ -25,7 +25,7 @@ export class CGameOutput_Text extends CGameOutput {
     // Original: sub_405450 at 0x405450
     // vtable 0x476564 slot +0xc (write int16). __thiscall (ecx = this), ret 4: s0 = int16 value (movsx word @0x405457).
     // Returns the new cursor.
-    writeInt16(value: any): any {
+    writeInt16(value: any) {
         const num = (value << 16) >> 16;
         sprintf(this.packetText.subarray(this.writeCursor), 0x476538, num);
         const written = strlen(this.packetText.subarray(this.writeCursor));
@@ -37,7 +37,7 @@ export class CGameOutput_Text extends CGameOutput {
     // Original: sub_405498 at 0x405498
     // vtable 0x476564 slot +0x10 (write int32). __thiscall (ecx = this), ret 4: s0 = int32 value (push dword @0x40549f).
     // Returns the new cursor.
-    writeInt32(value: any): any {
+    writeInt32(value: any) {
         sprintf(this.packetText.subarray(this.writeCursor), 0x47653c, value | 0);
         const written = strlen(this.packetText.subarray(this.writeCursor));
         const newCursor = (written + this.writeCursor) | 0;
@@ -50,7 +50,7 @@ export class CGameOutput_Text extends CGameOutput {
     // Stores strlen(s0) as a byte at packetText (+0x8)[cursor], cursor++, sprintf("%s") at the cursor, cursor += strlen.
     // Returns the new cursor.
     // UNVERIFIED: representation of s0 (a byte view or an image VA, as the sub_469274/sub_46956c shims accept).
-    writeString(text: any): any {
+    writeString(text: any) {
         const textLen = strlen(text);
         // UNVERIFIED: no bounds check in the original (cursor index into the 0x104-byte buffer).
         this.packetText[this.writeCursor] = (textLen << 24) >> 24;
@@ -67,7 +67,7 @@ export class CGameOutput_Text extends CGameOutput {
     // Appends "\n", sets the length byte, wraps packetText (+0x8) in a new CPacket (0x10c, ctor sub_442b70) and sends it
     // through comm (+0x4)->vtable[0x28]; deletes the packet if the send returns 0.
     // Returns eax: 0 if the packet is 0; else the send result; else (send returned 0) the deleting dtor's eax.
-    endWrite(): any {
+    endWrite() {
         const text = this.packetText.subarray(1);
         const textLen = strlen(text);
         const gameComm = this.comm;
@@ -103,7 +103,7 @@ export class CGameOutput_Text extends CGameOutput {
     // Original: sub_4055c6 at 0x4055c6
     // vtable 0x476564 slot +0x0 (reset). __thiscall (ecx = this, spilled to [ebp-4]), plain `ret`.
     // Returns this (eax = [ebp-4] loaded @0x4055cd, not overwritten).
-    beginWrite(): any {
+    beginWrite() {
         this.writeCursor = 1;
         return this;
     }
@@ -125,7 +125,7 @@ export class CGameOutput_Text extends CGameOutput {
     // s1 = command object (CCommand*, the arg of sub_43b297). Writes the command type and the command to the stream
     // if the command's slot +0x50 (type byte) is nonzero. Returns s0 (eax = ebx @0x41507e).
     /** Writes the command type byte and command body to the stream if its type is nonzero. */
-    writeCommand(command: any): any {
+    writeCommand(command: any) {
         let factoryId = command.getFactoryId();
         if ((factoryId & 0xff) !== 0) {
             this.beginWrite();

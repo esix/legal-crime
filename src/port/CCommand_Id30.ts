@@ -13,7 +13,7 @@ import { getBaseTimeInterval } from "./free_40f126.js";
 export class CCommand_Id30 extends CCommand {
     // Original: sub_4289e8 at 0x4289e8
     // vtable slot +0x2c (Execute); thiscall (this, event), ret 4 (0x428a1e / 0x428b3c / 0x428b60).
-    onTimerEvent(eventCode: any): any {
+    onTimerEvent(eventCode: any) {
       const nowPtr = new CPtr();    // [ebp-0x24] stack CPtr (decision X2 / X3)
       const copyPtr = new CPtr();    // [ebp-0x20] stack CPtr (decision X2 / X3)
       const nowPtr2 = new CPtr();    // [ebp-0x1c] stack CPtr (decision X2 / X3)
@@ -68,7 +68,7 @@ export class CCommand_Id30 extends CCommand {
     // Original: sub_428b63 at 0x428b63
     // vtable slot +0x80; thiscall (this, float *out), ret 4 (0x428bc5).
     // *out = (float)((now - +0x28) / (+0x2c - +0x28)) computed on the x87 stack; returns out.
-    getProgress(outProgress: any): any {
+    getProgress(outProgress: any) {
       const nowPtr = new CPtr();    // [ebp-0x14] stack CPtr (decision X2 / X3)
       const now = this.world.copyGameTimeTo(nowPtr).getValue();
       const start = this.repairStartTime.getValue();
@@ -90,13 +90,13 @@ export class CCommand_Id30 extends CCommand {
     // Original: sub_429a10 at 0x429a10
     // vtable slot +0x50 (type id). No stack inputs; ecx (arg1) not read (Q1: vtable-slot target takes ecx).
     // Returns al only.
-    getFactoryId(): any {
+    getFactoryId() {
       return 0x1e;
     }
 
     // Original: sub_429a20 at 0x429a20
     // vtable slot +0x74 (deleting dtor); thiscall (this, flags), ret 4 (0x429a4a).
-    destroyCommand(flags: any): any {
+    destroyCommand(flags: any) {
       if (this) {
         setClass(this, CCommand_Id30);
         this.destructCommand();                      // CCommand dtor

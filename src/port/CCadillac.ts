@@ -31,7 +31,7 @@ export class CCadillac extends CCharacter {
     // vtable slot +0x1f8 (can board); thiscall (this, s0 = candidate passenger), ret 4. Returns 1 if the candidate has
     // the same owner (vt+0x78), is not unit type 5 (vt+0x18c), and a passenger slot is free; else 0.
     /** 1 if candidate has same owner, is not a car, and a seat is free. */
-    canBoard(passenger: any): any {
+    canBoard(passenger: any) {
       const passengerOwner = passenger.getOwner();
       const myOwner = this.getOwner();
       if (passengerOwner !== myOwner) {
@@ -52,7 +52,7 @@ export class CCadillac extends CCharacter {
     // Original: sub_42ee90 at 0x42ee90..0x42ef04
     // vtable slot +0x1fc (board); thiscall (this, s0 = passenger), ret 4. Returns 1 if the passenger was taken in.
     /** Detaches passenger from its host and seats it in the car. */
-    boardPassenger(passenger: any): any {
+    boardPassenger(passenger: any) {
       if (this.canBoard(passenger) === 0) {
         return 0;
       }
@@ -75,7 +75,7 @@ export class CCadillac extends CCharacter {
     // vtable slot +0x10 (command panel + portrait); thiscall (this, s0 = panel object, s1 unread), ret 8.
     // sub_437760 / sub_4383b0 do not read ecx; the original loads ecx = s0 before each call.
     // Returns sub_437780's eax.
-    drawInfoPanel(surface: any, shiftHeld: any): any {
+    drawInfoPanel(surface: any, shiftHeld: any) {
       if (this.world.getLocalPlayer() === this.owner) {
         if (this.hasCommandButton(0) !== 0) {
           setGameHudButton(0, 0, ro_u32(0x4842e4 + this.unitType * 4), G.data_4a1368, ro_i8(0x4842d4));
@@ -104,7 +104,7 @@ export class CCadillac extends CCharacter {
     // Original: sub_42f003 at 0x42f003..0x42f0db
     // vtable slot +0xb0 (command panel, no portrait); thiscall (this, s0 = panel object, s1 unread), ret 8.
     // _abi.json returns "none". sub_437760 / sub_4383b0 do not read ecx; the original loads ecx = s0 before each call.
-    drawGroupPanel(surface: any, shiftHeld: any): any {
+    drawGroupPanel(surface: any, shiftHeld: any) {
       if (this.world.getLocalPlayer() === this.owner) {
         if (this.hasCommandButton(0) !== 0) {
           setGameHudButton(0, 0, ro_u32(0x4842e4 + this.unitType * 4), G.data_4a1368, ro_i8(0x4842d4));
@@ -133,7 +133,7 @@ export class CCadillac extends CCharacter {
     // `push edi` (0x42f0ec, 0x42f11a) pushes edi whose low word is [ebp+8] (0x42f0e8: mov di, word [ebp+8]) and whose
     // high word is the caller's edi. The callees read that slot only as a word (sub_42f1d3 0x42f1f1
     // `cmp word [ebp+8]`, sub_428752 0x428783 movsx), so the 16-bit di is passed.
-    issueCommand(commandId: any): any {
+    issueCommand(commandId: any) {
       const cmd = lo16s(commandId);
       const result = this.canExecuteCommand(cmd);
       if (result === 0) {
@@ -160,7 +160,7 @@ export class CCadillac extends CCharacter {
     // Original: sub_42f138 at 0x42f138..0x42f1ac
     // vtable slot +0xc0 (command at cell); thiscall (this, s0 = command id, s1 = packed cell x | y<<16), ret 8.
     // Returns vt[0x1c0]'s result, or sub_43b297's result when a CCommand_Id23 was queued.
-    issueCommandAtCell(commandId: any, cellPos: any): any {
+    issueCommandAtCell(commandId: any, cellPos: any) {
       const objectId = this.world.getCellObjectId(cellPos);
       const w = this.world;
       const target = w.getObjectById(objectId);
@@ -178,7 +178,7 @@ export class CCadillac extends CCharacter {
     // Original: sub_42f1b0 at 0x42f1b0..0x42f1d2
     // vtable slot +0x204 (passenger count); fastcall (this), plain ret. Returns the number of non-null passengers.
     /** Returns the number of occupied passenger seats (0..4). */
-    getPassengerCount(): any {
+    getPassengerCount() {
       let count = 0;
       let slot = 0;
       do {
@@ -193,7 +193,7 @@ export class CCadillac extends CCharacter {
     // Original: sub_42f1d3 at 0x42f1d3..0x42f21c
     // vtable slot +0x1c0 (command allowed); thiscall (this, s0 = command id, read as word), ret 4. Returns 1 when the
     // car belongs to the local player, is alive (vt+0x54) and the command is 0, or 9 with passengers aboard.
-    canExecuteCommand(commandId: any): any {
+    canExecuteCommand(commandId: any) {
       if (this.world.getLocalPlayer() !== this.owner) {
         return 0;
       }
@@ -214,7 +214,7 @@ export class CCadillac extends CCharacter {
     // Original: sub_42f220 at 0x42f220..0x42f269
     // vtable slot +0x1c4 (command enabled); thiscall (this, s0 = command id, read as word), ret 4. Byte-identical in
     // logic to sub_42f1d3 (separate code at its own addresses).
-    hasCommandButton(commandId: any): any {
+    hasCommandButton(commandId: any) {
       if (this.world.getLocalPlayer() !== this.owner) {
         return 0;
       }
@@ -235,7 +235,7 @@ export class CCadillac extends CCharacter {
     // Original: sub_42f270 at 0x42f270..0x42f367
     // vtable slot +0xfc (destroyed / killed by s0); thiscall (this, s0 = attacker object or 0), ret 4.
     // Returns vt[0x200]'s eax.
-    onDestroyed(killer: any): any {
+    onDestroyed(killer: any) {
       const host = this.getHostObject();
       let toC9 = false;
       if (host.isVisible() !== 0) {
@@ -286,7 +286,7 @@ export class CCadillac extends CCharacter {
     // vtable slot +0x1f4 (damage passengers); thiscall (this, s0 = amount, read as word), ret 4. _abi.json returns
     // "none". Calls each passenger's vt+0xec with (-amount, 0).
     /** Applies damage (vtec with -amount) to every passenger aboard. */
-    damagePassengers(amount: any): any {
+    damagePassengers(amount: any) {
       // neg edi. Only di is loaded, so edi's upper 16 bits are the caller's
       // stale edi before the 32-bit neg. The callee (CCharacter sub_42bc00 → sub_438710, 0x438717
       // `mov si, word [ebp+8]`) reads the slot only as a word, and the low 16 bits of the neg depend only on di.
@@ -313,7 +313,7 @@ export class CCadillac extends CCharacter {
     // Every live passenger gets the car's host as host (vt+0x130), is attached to that host (vt+0x80), gets the
     // host's position (vt+0x134), and its slot is cleared.
     /** Drops every live passenger at the car's host cell and clears seats. */
-    unloadPassengers(): any {
+    unloadPassengers() {
       // for (di = 0; di < 4 (jb); di++)
       for (let slot = 0; slot < 0x4; slot = (slot + 1) & 0xffff) {
         const passenger = this.passengers[slot];
@@ -339,7 +339,7 @@ export class CCadillac extends CCharacter {
     // Original: sub_42f475 at 0x42f475..0x42f491
     // vtable slot +0x98 (notification); thiscall (this, s0 = event id read as word, s1 unread), ret 8.
     // _abi.json returns "none". On event 9 it unloads the passengers (vt+0x200).
-    handleNotification(eventCode: any, sender: any): any {
+    handleNotification(eventCode: any, sender: any) {
       if (lo16s(eventCode) === 0x9) {
         this.unloadPassengers();
       }
@@ -349,7 +349,7 @@ export class CCadillac extends CCharacter {
     // Original: sub_42f494 at 0x42f494..0x42f4d9
     // vtable slot +0x150 (tick); thiscall (this, s0, s1 both unread), ret 8. Decrements the countdown stepCountdown (+0x34) by 3
     // (clamped at 0), then returns vt[0x158]'s eax; if its low word is 0..3 the frame animFrame (+0x38) is reset first.
-    advanceAnimation(tileSet: any, force: any): any {
+    advanceAnimation(tileSet: any, force: any) {
       if (this.stepCountdown > 0) {
         this.stepCountdown = ((this.stepCountdown + -0x3) << 16) >> 16;
         if (this.stepCountdown < 0) {
@@ -374,7 +374,7 @@ export class CCadillac extends CCharacter {
     // Original: sub_42f4e0 at 0x42f4e0..0x42f53d
     // vtable slot +0x11c; fastcall (this), plain ret. Returns 1 if any live passenger's vt+0x11c is non-zero,
     // otherwise the CCharacter implementation sub_42e454(this).
-    isUnderAttack(): any {
+    isUnderAttack() {
       for (let slot = 0; slot < 0x4; slot = (slot + 1) & 0xffff) {
         const passenger = this.passengers[slot];
         if (!passenger) continue;
@@ -391,7 +391,7 @@ export class CCadillac extends CCharacter {
     // Original: sub_42f540 at 0x42f540..0x42f6dd
     // vtable slot +0x154 (draw offset); thiscall (this, s0 = int32* dx out, s1 = int32* dy out, s2 = flag), ret 0xc.
     // s0 / s1 are refs. Returns the eax left by the taken path (see each return).
-    getDrawOffset(outDx: any, outDy: any, flag: any): any {
+    getDrawOffset(outDx: any, outDy: any, flag: any) {
       const t1 = Math.imul(this.stepCountdown, 0x14);
       const d1 = getAppTicksPerSecond();
       // The divisor is never 0 (no #DE): sub_408b92 returns 0xa (0x408bab) or sub_408d80 = 0xa when CApp+0xe89c <= 0
@@ -487,7 +487,7 @@ export class CCadillac extends CCharacter {
 
     // Original: sub_42fd30 at 0x42fd30..0x42fd42
     // vtable slot +0x18 (GetName); Q1: takes ecx (arg1, unread). Returns the string-table entry (0x23, 0).
-    getTypeName(): any {
+    getTypeName() {
       return G.data_4a0cc0.getString(0x23, 0);
     }
 

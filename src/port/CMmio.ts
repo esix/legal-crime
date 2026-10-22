@@ -18,7 +18,7 @@ export class CMmio {
     // __thiscall (ecx = this), 2 stack slots (ret 8 @0x446fad): s0 = MMCKINFO* ck, s1 = flags.
     // Returns mmioDescend(*this, ck, NULL, flags).
     /** Descends into a RIFF chunk via mmioDescend with no parent chunk. */
-    descend(chunkInfo: any, flags: any): any {
+    descend(chunkInfo: any, flags: any) {
         return mmioDescend(this.hmmio, chunkInfo, 0, flags);
     }
 
@@ -26,7 +26,7 @@ export class CMmio {
     // __thiscall (ecx = this), 3 stack slots (ret 0xc @0x44700e): s0 = MMCKINFO* ck, s1 = MMCKINFO* parent,
     // s2 = flags. Returns mmioDescend(*this, ck, parent, flags).
     /** Descends into a RIFF chunk within a parent chunk via mmioDescend. */
-    descendInParent(chunkInfo: any, parentChunkInfo: any, flags: any): any {
+    descendInParent(chunkInfo: any, parentChunkInfo: any, flags: any) {
         return mmioDescend(this.hmmio, chunkInfo, parentChunkInfo, flags);
     }
 
@@ -34,7 +34,7 @@ export class CMmio {
     // __thiscall (ecx = this), 2 stack slots (ret 8 @0x44703b): s0 = buffer, s1 = byte count.
     // Returns mmioRead(*this, buf, n).
     /** Reads byteCount bytes from the open file into buffer via mmioRead. */
-    read(buffer: any, byteCount: any): any {
+    read(buffer: any, byteCount: any) {
         return mmioRead(this.hmmio, buffer, byteCount);
     }
 
@@ -42,7 +42,7 @@ export class CMmio {
     // __thiscall (ecx = this), 2 stack slots (ret 8 @0x44705b): s0 = MMCKINFO* ck, s1 = flags.
     // Returns mmioAscend(*this, ck, flags).
     /** Ascends out of a RIFF chunk via mmioAscend. */
-    ascend(chunkInfo: any, flags: any): any {
+    ascend(chunkInfo: any, flags: any) {
         return mmioAscend(this.hmmio, chunkInfo, flags);
     }
 
@@ -60,7 +60,7 @@ export class CMmio {
     // __thiscall (ecx = this), 1 stack slot (ret 4 @0x4470cc): s0 = MMIOINFO* (CMmioInfo).
     // *this = mmioOpenA(NULL, info, 2 /* MMIO_READWRITE */); returns that HMMIO (eax).
     /** Opens via mmioOpenA(NULL, info, MMIO_READWRITE) and stores the HMMIO; returns it. */
-    openFromMmioInfo(mmioInfo: any): any {
+    openFromMmioInfo(mmioInfo: any) {
         const handle = mmioOpenA(0, mmioInfo, 2);
         this.hmmio = handle;
         return handle;

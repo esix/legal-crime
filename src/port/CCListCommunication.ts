@@ -51,14 +51,14 @@ export class CCListCommunication {
     // Original: sub_419180 at 0x419180
     // Getter. __thiscall (ecx = this), plain ret. Returns +0x164.
     /** Returns +0x164, the client id assigned by the server in message 0x15. */
-    getClientId(): any {
+    getClientId() {
       return this.clientId;
     }
 
     // Original: sub_41eed0 at 0x41eed0
     // Getter. __thiscall (ecx = this), plain ret. Returns +0x16c.
     /** Returns +0x16c, the licence id read from LCData.bin. */
-    getLicenceId(): any {
+    getLicenceId() {
       return this.licenceId;
     }
 
@@ -97,7 +97,7 @@ export class CCListCommunication {
     // Cleanup. __thiscall (ecx = this, @0x4400ff), plain ret. Drains the +0x11c and +0x12c queues (deleting
     // each item through vt[0](1)), closes the socket and the mutex, then runs sub_41f2c7 on the four CLists.
     /** Destructor: drains queues, closes socket and mutex, destroys the four lists. */
-    destroyListCommunication(): any {
+    destroyListCommunication() {
       const outQueue = this.outgoingQueue;
       let item = outQueue.navigate(4);
       if (item !== 0) {
@@ -144,7 +144,7 @@ export class CCListCommunication {
     // appends it to list +0x150 unless an item with the same address (+0xc) and port (+0xa) is already there.
     // The message is always deleted (vt[0](1)) on exit. Returns the last eax (tracked below; no caller reads it).
     /** Parses a host/port from the message and adds it to list +0x150 if new; frees message. */
-    addServerAddressFromMessage(message: any): any {
+    addServerAddressFromMessage(message: any) {
       const hostBuf = new Int8Array(0x14);                 // [ebp-0x24..ebp-0x11]: char buffer (host string, 0x10 + NUL)
       const portRef = localRef(0);                         // [ebp-0x10]: int32 port (out-param)
       let result = message.readMsg2b(hostBuf, portRef);
@@ -211,7 +211,7 @@ export class CCListCommunication {
     // Same as sub_4401e1, but parses with sub_43fb68 (name, host, port) and appends to list +0x140.
     // The message is always deleted (vt[0](1)) on exit. Returns the last eax (tracked below; no caller reads it).
     /** Parses name/host/port from the message and adds it to peer list +0x140 if new. */
-    addPeerAddressFromMessage(message: any): any {
+    addPeerAddressFromMessage(message: any) {
       const nameBuf = new Int8Array(0x50);                 // [ebp-0x74..ebp-0x25]: char buffer (0x31 chars + NUL)
       const hostBuf = new Int8Array(0x14);                 // [ebp-0x24..ebp-0x11]: char buffer (host string, 0x10 + NUL)
       const portRef = localRef(0);                         // [ebp-0x10]: int32 port (out-param)
@@ -284,7 +284,7 @@ export class CCListCommunication {
     // The control flow is mirrored with a block-address dispatcher (pc = original block address).
     // Returns the last eax (tracked below; the single caller does not read it).
     /** Reads LCData.bin and runs the licence handshake state machine against server addresses. */
-    runLicenceHandshake(): any {
+    runLicenceHandshake() {
       const statusRef = localRef(0);
       let stage = 0;
       const challengeRef = localRef(0);
@@ -573,7 +573,7 @@ export class CCListCommunication {
     // __thiscall (ecx = this, saved at [ebp-8] @0x440c48), plain ret. Walks list +0x140 and returns the address
     // (item + 8, the item's SOCKADDR_IN part) of the first CRefItem_48d6b0 whose +0x18 is nonzero, else 0.
     /** Returns the socket address of the first flagged peer in list +0x140, else 0. */
-    findFirstActivePeerAddress(): any {
+    findFirstActivePeerAddress() {
       const list = this.peerList;
       let item = list.navigate(4);
       if (item === 0) {
@@ -595,7 +595,7 @@ export class CCListCommunication {
     // makes the socket non-blocking (sub_433af0) and starts the receive thread sub_4403e0 (sub_46cc10).
     // Returns 0 on success (or when the socket already exists), 1..6 for the failure points.
     /** Starts Winsock, binds the UDP socket, resolves server addresses, starts receive thread. */
-    start(): any {
+    start() {
       let edi: any = 0;
       // [ebp-0x2a4..ebp-0x115]: WSADATA (0x190 bytes). No W32_WSADATA layout exists (spec gap): raw buffer.
       const wsaData = new Uint8Array(0x190);
@@ -739,7 +739,7 @@ export class CCListCommunication {
     // Pops the first message of the incoming queue +0x12c under the mutex. Returns 1 if one was taken, else 0
     // (*s0 is written only when the mutex was acquired).
     /** Pops the first incoming queued message under the mutex; returns 1 if one was taken. */
-    popIncomingMessage(outMessage: any): any {
+    popIncomingMessage(outMessage: any) {
       let result = this.lockQueues();
       if (result === 0) {
         return 0;
@@ -759,7 +759,7 @@ export class CCListCommunication {
     // Original: sub_441290 at 0x441290
     // __thiscall (ecx = this), plain ret. Unlock: ReleaseMutex(+0x118); returns its result.
     /** Releases the queue mutex +0x118. */
-    unlockQueues(): any {
+    unlockQueues() {
       return ReleaseMutex(this.queueMutex);
     }
 
@@ -767,7 +767,7 @@ export class CCListCommunication {
     // __thiscall (ecx = this), plain ret. Lock: WaitForSingleObject(+0x118, 0x9c4); returns 1 when the wait returned
     // WAIT_OBJECT_0 (0), else 0 (also when the mutex handle is 0).
     /** Waits up to 2500 ms for the queue mutex; returns 1 when acquired. */
-    lockQueues(): any {
+    lockQueues() {
       const mutex = this.queueMutex;
       if (mutex !== 0) {
         if (WaitForSingleObject(mutex, 0x9c4) === 0) {
@@ -787,7 +787,7 @@ export class CCListCommunication {
     // The control flow is mirrored with a block-address dispatcher (pc = original block address).
     // Returns the stale eax at 0x441564 (tracked below; the only caller sub_4403e0 does not read it).
     /** Receive-thread body: server discovery, licence check, then send/receive loop. */
-    runReceiveThread(): any {
+    runReceiveThread() {
       let discoveryDone = 0;
       let pollCount = 0;
       let phase1Ticks = 0;
@@ -1108,7 +1108,7 @@ export class CCListCommunication {
     // peer in list +0x140 (only the first one when s1 != 0). Returns 1 when every sendto sent the whole message (or
     // nothing was sent), else 0.
     /** Sends a message to its stored address, last sender, or every (or first) peer by type. */
-    sendToPeers(message: any, firstPeerOnly: any): any {
+    sendToPeers(message: any, firstPeerOnly: any) {
       const peerAddr = zeroInit({}, 'SOCKADDR_IN');         // [ebp-0x18..ebp-0x9]: SOCKADDR_IN local
       let list: any = 0;                                      // [ebp-0x4]: &this->peerList (+0x140)
       let cursor: any = 0;                                      // [ebp-0x8]: copy of [ebp-0x4]
@@ -1210,7 +1210,7 @@ export class CCListCommunication {
     // type 3 → +0x180 if its port is nonzero; 0x3c..0x40 → a copy of +0x180 with port htons(0x31df); 0x66 → +0x170;
     // anything else → +0x180 if its port is nonzero. Returns 1 when the whole message was sent (or nothing was sent), else 0.
     /** Sends a message to the secondary server address +0x180 (or last sender) by type. */
-    sendToSecondaryServer(message: any, unused1: any): any {
+    sendToSecondaryServer(message: any, unused1: any) {
       const addr = zeroInit({}, 'SOCKADDR_IN');         // [ebp-0x10..ebp-0x1]: SOCKADDR_IN local
       let result = message.getMessageType();
       let pc;
@@ -1291,7 +1291,7 @@ export class CCListCommunication {
     // 0x80..0x86 (signed compares on sub_41f040's result) are sent to the address stored in the message (+0x10c); every
     // other type is sent to the server address +0x108. Returns 1 when sendto sent the whole message, else 0.
     /** Sends a message to the server address +0x108 or the message's stored address by type. */
-    sendToServer(message: any): any {
+    sendToServer(message: any) {
       const addr = zeroInit({}, 'SOCKADDR_IN');         // [ebp-0x10..ebp-0x1]: SOCKADDR_IN local
       let result;
       let pc;
@@ -1346,7 +1346,7 @@ export class CCListCommunication {
     // flush one queued message from +0x11c, send a fresh CBuffer256 (sub_43ebb0(+0x16c, +0x168)) via sub_441d74, and poll
     // sub_441040 up to 5 times (Sleep 100) for a type 0x19 reply. Returns the last eax (tracked; the 3 callers ignore it).
     /** Stops the receive thread and sends logout messages awaiting a type 0x19 reply. */
-    stop(): any {
+    stop() {
       let attempt = 0;
       let done = 0;
       const msgRef = localRef(0);                         // [ebp-0x24]: current CBuffer256 (out-param of sub_441040 @0x442029)
@@ -1473,7 +1473,7 @@ export class CCListCommunication {
     // inserts s0 into the outgoing queue +0x11c with sub_41f3e0 mode 8, releases the lock (sub_441290). Returns 1 when
     // the insert returned 1 (16-bit compare), else 0; 0 without inserting if the lock could not be taken.
     /** Inserts a message into the outgoing queue +0x11c under the mutex; returns 1 on success. */
-    queueOutgoingMessage(message: any): any {
+    queueOutgoingMessage(message: any) {
       let result = this.lockQueues();
       if (result === 0) {
         return 0;
@@ -1494,7 +1494,7 @@ export class CCListCommunication {
     // (sendto). Type 0x65 updates the matching +0x140 peer entry (+0x18 flag, re-insert mode 6/8).
     // Returns 0 when nothing was received or the allocation failed, else 1.
     /** Receives one UDP datagram into a new buffer, acking 0x78-0x7f and updating peers on 0x65. */
-    receiveDatagram(outBuffer: any): any {
+    receiveDatagram(outBuffer: any) {
       const fromLen = localRef(0x10);
       const flagRef = localRef(0);
       const levelRef = localRef(0x7530);

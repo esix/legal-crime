@@ -12,7 +12,7 @@ export class CControl_Id02Ex extends CControl_Id02 {
     // Original: sub_4043d0 at 0x4043d0
     // vtable slot +0x2c (Execute); thiscall (this, event), ret 4 (0x40457d). s0 is never read.
     // the world pointer is re-read through them at every use.
-    onTimerEvent(eventCode: any): any {
+    onTimerEvent(eventCode: any) {
       // [ebp-0x18]: dword local, written by sub_43bdb7 only on its success path (`mov [edx], ecx` @0x43be73)
       const startPosRef = localRef(0);
       if (!this.world.pickFreeStartPosition(startPosRef)) {
@@ -104,7 +104,7 @@ export class CControl_Id02Ex extends CControl_Id02 {
     // vtable slot +0x6c; fastcall (ecx = this), plain `ret` (0x404c71). Returns ax only (word [this+0x7e]);
     // the upper 16 bits of eax are the upper half of `this` (0x404c67: eax = this).
     /** Returns the episode-file player id (+0x7e) assigned to the created player. */
-    getEpisodePlayerId(): any {
+    getEpisodePlayerId() {
       return this.episodeFileId;
     }
 

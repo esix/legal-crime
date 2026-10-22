@@ -75,7 +75,7 @@ export class CBuffer256 extends CRefItem {
     // Original: sub_442140 at 0x442140
     // CBuffer256 deleting dtor (vtable 0x48d6b8 slot +0x0). __thiscall (ecx = this, @0x442144), 1 stack slot (ret 4):
     // s0 = flags.
-    destroy(flags: any): any {
+    destroy(flags: any) {
         this.destructBuffer256();
         if ((flags & 0x1) !== 0) {
           crtOperatorDelete(this);
@@ -106,7 +106,7 @@ export class CBuffer256 extends CRefItem {
     // __thiscall (ecx = this), 1 stack slot (ret 4): s0 = 16-byte source. memmove(this+0x10c, s0, 0x10); returns the
     // memmove result (dst = this+0x10c).
     /** Copies a 16-byte peer address (SOCKADDR_IN) into +0x10c. */
-    setPeerAddress(sockAddr: any): any {
+    setPeerAddress(sockAddr: any) {
       const result = memmove(this.peerAddress, sockAddr, 0x10);
       return result;
     }
@@ -114,7 +114,7 @@ export class CBuffer256 extends CRefItem {
     // Original: sub_41f040 at 0x41f040
     // __thiscall, no stack params. Message type: length +0x108 == 0 → -1, else ntohs(word +0x8) & 0xffff.
     /** Returns ntohs of the payload type word, or -1 when the payload is empty. */
-    getMessageType(): any {
+    getMessageType() {
       if (this.payloadLength === 0) {
         return -1;
       }
@@ -128,7 +128,7 @@ export class CBuffer256 extends CRefItem {
     // Returns 1 when the message is type 0x7a/0x7b, length >= 0x1e, ntohl(+0x10) == s0, the 16 name bytes (type 0x7a:
     // +0x16, type 0x7b: +0x18) compare equal to s1 and ntohs(type 0x7a: +0x26, 0x7b: +0x28) == s2; else 0.
     /** Returns 1 if a 0x7a/0x7b message carries the given game id, 16-byte host name and port. */
-    matchesGameHostKey(gameId: any, hostName: any, port: any): any {
+    matchesGameHostKey(gameId: any, hostName: any, port: any) {
       const nameBuf = new Uint8Array(0x10);                // [ebp-0x10..ebp-0x1]: char[0x10] stack local (fully written before use)
       let value;
       if (this.payloadLength < 0x1e) {
@@ -186,7 +186,7 @@ export class CBuffer256 extends CRefItem {
     // __thiscall (ecx per _abi.json Q10), 1 stack slot (ret 4): s0 = int32 id. Returns 1 when length >= 0x5c, the type
     // is 8 and ntohl(+0xa) == s0; else 0.
     /** Returns 1 if this is a type-8 message (len >= 0x5c) whose dword +0xa equals id. */
-    isMsg08ForId(id: any): any {
+    isMsg08ForId(id: any) {
       if (this.payloadLength < 0x5c) {
         return 0;
       }
@@ -204,7 +204,7 @@ export class CBuffer256 extends CRefItem {
     // Original: sub_43e7a0 at 0x43e7a0
     // Builder, type 0x7e. __thiscall, 1 stack slot (ret 4): s0 = int32 → htonl at +0xa. Length 6.
     /** Builds a type-0x7e message holding one htonl dword; length 6. */
-    buildMsg7e(value: any): any {
+    buildMsg7e(value: any) {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, 0x0, Ordinal_WSOCK32_9(0x7e));
       wr32(this.payload, 0x2, Ordinal_WSOCK32_8(value));
@@ -216,7 +216,7 @@ export class CBuffer256 extends CRefItem {
     // Original: sub_43e7e0 at 0x43e7e0
     // Builder, type 0x80. __thiscall, 3 stack slots (ret 0xc): s0/s1/s2 = int32 → htonl at +0xe/+0x12/+0x16. Length 0x12.
     /** Builds a type-0x80 message with the version word and three htonl dwords; length 0x12. */
-    buildMsg80(value0: any, value1: any, value2: any): any {
+    buildMsg80(value0: any, value1: any, value2: any) {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, 0x0, Ordinal_WSOCK32_9(0x80));
       wr16(this.payload, 0x2, Ordinal_WSOCK32_9(0));
@@ -235,7 +235,7 @@ export class CBuffer256 extends CRefItem {
     // to +0x16 (terminator forced at +0x29), s3 = char* copied to +0x2a (terminator forced at +0x33).
     // Length = strlen(+0x2a) + 0x22, also returned.
     /** Builds a type-0x3e message with id, value, player name and location; returns length. */
-    buildMsg3ePlayerInfo(playerId: any, value: any, playerName: any, locationName: any): any {
+    buildMsg3ePlayerInfo(playerId: any, value: any, playerName: any, locationName: any) {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, 0x0, Ordinal_WSOCK32_9(0x3e));
       wr32(this.payload, 0x2, Ordinal_WSOCK32_8(playerId));
@@ -256,7 +256,7 @@ export class CBuffer256 extends CRefItem {
     // Original: sub_43ea68 at 0x43ea68
     // Builder, type 0x102. __thiscall, no stack params. Length 2.
     /** Builds an empty type-0x102 message; length 2. */
-    buildMsg102(): any {
+    buildMsg102() {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, 0x0, Ordinal_WSOCK32_9(0x102));
       this.payloadLength = 0x2;
@@ -267,7 +267,7 @@ export class CBuffer256 extends CRefItem {
     // Original: sub_43eaa0 at 0x43eaa0
     // Builder, type 0x40. __thiscall, 1 stack slot (ret 4): s0 = int32 → htonl at +0xa. Length 6.
     /** Builds a type-0x40 message holding one htonl dword; length 6. */
-    buildMsg40(playerId: any): any {
+    buildMsg40(playerId: any) {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, 0x0, Ordinal_WSOCK32_9(0x40));
       wr32(this.payload, 0x2, Ordinal_WSOCK32_8(playerId));
@@ -281,7 +281,7 @@ export class CBuffer256 extends CRefItem {
     // (terminator forced at +0x29), s3 = char* → +0x2a (terminator at +0x33), s4 = char* → +0x34 (terminator at +0x83).
     // Length = strlen(+0x34) + 0x2c, also returned.
     /** Builds a type-0x3f message with id, value, player name, location and text; returns length. */
-    buildMsg3fPlayerInfo(playerId: any, value: any, playerName: any, locationName: any, text: any): any {
+    buildMsg3fPlayerInfo(playerId: any, value: any, playerName: any, locationName: any, text: any) {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, 0x0, Ordinal_WSOCK32_9(0x3f));
       wr32(this.payload, 0x2, Ordinal_WSOCK32_8(playerId));
@@ -305,7 +305,7 @@ export class CBuffer256 extends CRefItem {
     // Original: sub_43eb75 at 0x43eb75
     // Builder, type 0x104. __thiscall, no stack params. Length 2.
     /** Builds an empty type-0x104 message; length 2. */
-    buildMsg104(): any {
+    buildMsg104() {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, 0x0, Ordinal_WSOCK32_9(0x104));
       this.payloadLength = 0x2;
@@ -316,7 +316,7 @@ export class CBuffer256 extends CRefItem {
     // Original: sub_43ebb0 at 0x43ebb0
     // Builder, type 0x18. __thiscall, 2 stack slots (ret 8): s0/s1 = int32 → htonl at +0xa/+0xe. Length 0xa.
     /** Builds a type-0x18 message holding two htonl dwords; length 0xa. */
-    buildMsg18(value0: any, value1: any): any {
+    buildMsg18(value0: any, value1: any) {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, 0x0, Ordinal_WSOCK32_9(0x18));
       wr32(this.payload, 0x2, Ordinal_WSOCK32_8(value0));
@@ -329,7 +329,7 @@ export class CBuffer256 extends CRefItem {
     // Original: sub_43ec00 at 0x43ec00
     // Builder, type 0x85. __thiscall, 1 stack slot (ret 4): s0 = int32 → htonl at +0xe. Length 0xa.
     /** Builds a type-0x85 message with the version word and one htonl dword; length 0xa. */
-    buildMsg85(value: any): any {
+    buildMsg85(value: any) {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, 0x0, Ordinal_WSOCK32_9(0x85));
       wr16(this.payload, 0x2, Ordinal_WSOCK32_9(0));
@@ -344,7 +344,7 @@ export class CBuffer256 extends CRefItem {
     // Original: sub_43ec60 at 0x43ec60
     // Builder, type 0x66. __thiscall, 1 stack slot (ret 4): s0 = dword pushed to htons → word +0xc. Length 6.
     /** Builds a type-0x66 message holding one htons word at +0xc; length 6. */
-    buildMsg66(word: any): any {
+    buildMsg66(word: any) {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, 0x0, Ordinal_WSOCK32_9(0x66));
       wr16(this.payload, 0x2, Ordinal_WSOCK32_9(0));
@@ -358,7 +358,7 @@ export class CBuffer256 extends CRefItem {
     // Builder, type 0x17. __thiscall, 2 stack slots (ret 8): s0 = dword pushed to htons → word +0xa, s1 = int32 → htonl
     // at +0xc. Length 8.
     /** Builds a type-0x17 message with one htons word and one htonl dword; length 8. */
-    buildMsg17(word: any, value: any): any {
+    buildMsg17(word: any, value: any) {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, 0x0, Ordinal_WSOCK32_9(0x17));
       wr16(this.payload, 0x2, Ordinal_WSOCK32_9(word));
@@ -372,7 +372,7 @@ export class CBuffer256 extends CRefItem {
     // Builder, type 0x3c. __thiscall, 3 stack slots (ret 0xc): s0 = int32 (+0xa), s1 = char* → +0x12 (terminator forced
     // at +0x25), s2 = char* → +0x26 (terminator forced at +0x2f). Length = strlen(+0x26) + 0x1e, also returned.
     /** Builds a type-0x3c message with id, player name and location; returns length. */
-    buildMsg3cPlayerInfo(playerId: any, playerName: any, locationName: any): any {
+    buildMsg3cPlayerInfo(playerId: any, playerName: any, locationName: any) {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, 0x0, Ordinal_WSOCK32_9(0x3c));
       wr32(this.payload, 0x2, Ordinal_WSOCK32_8(playerId));
@@ -392,7 +392,7 @@ export class CBuffer256 extends CRefItem {
     // Original: sub_43edc7 at 0x43edc7
     // __thiscall (ecx = CBuffer256 this), 2 stack slots (ret 8). Builds a type-1 packet with two htonl dwords; length 0xa.
     /** Builds a type-1 message holding two htonl dwords; length 0xa. */
-    buildMsg01(value0: any, value1: any): any {
+    buildMsg01(value0: any, value1: any) {
       memset(this.payload, 0x0, 0x100);
       wr16(this.payload, 0x0, sub_472c6e(0x1));
       wr32(this.payload, 0x2, sub_472c2c(value0));
@@ -405,7 +405,7 @@ export class CBuffer256 extends CRefItem {
     // __thiscall (ecx = CBuffer256 this), 2 stack slots (ret 8). Builds a type-0x3d packet with three htonl dwords
     // (s0, 0, s1); length 0xe.
     /** Builds a type-0x3d message with dwords (id, 0, value); length 0xe. */
-    buildMsg3d(playerId: any, value: any): any {
+    buildMsg3d(playerId: any, value: any) {
       memset(this.payload, 0x0, 0x100);
       wr16(this.payload, 0x0, sub_472c6e(0x3d));
       wr32(this.payload, 0x2, sub_472c2c(playerId));
@@ -420,7 +420,7 @@ export class CBuffer256 extends CRefItem {
     // htonl s0/s1/s2, htons version word 0x476972, string-table string (0xb, 0), strings s3/s6, version string
     // 0x47696c, htons words s4/s5/s7, s8 (max 0x36 chars) and s9 (max 0x26 chars). Length = strlen(copied s9) + 0xa5.
     /** Builds a type-0x7d game announcement (ids, names, version, texts); returns length. */
-    buildMsg7dGameAnnounce(gameId: any, value0: any, value1: any, playerName: any, word0: any, word1: any, locationName: any, word2: any, longText: any, shortText: any): any {
+    buildMsg7dGameAnnounce(gameId: any, value0: any, value1: any, playerName: any, word0: any, word1: any, locationName: any, word2: any, longText: any, shortText: any) {
       memset(this.payload, 0x0, 0x100);
       wr16(this.payload, 0x0, sub_472c6e(0x7d));
       wr32(this.payload, 0x2, sub_472c2c(0x0));
@@ -467,7 +467,7 @@ export class CBuffer256 extends CRefItem {
     // Original: sub_43efd4 at 0x43efd4
     // __thiscall (ecx = CBuffer256 this), 1 stack slot (ret 4). Builds a type-0x79 packet: htonl 0, htons s0; length 8.
     /** Builds a type-0x79 message with a zero dword and one htons word; length 8. */
-    buildMsg79(word: any): any {
+    buildMsg79(word: any) {
       memset(this.payload, 0x0, 0x100);
       wr16(this.payload, 0x0, sub_472c6e(0x79));
       wr32(this.payload, 0x2, sub_472c2c(0x0));
@@ -482,7 +482,7 @@ export class CBuffer256 extends CRefItem {
     // s3/s6, version string 0x47696c, htons words s4/s5/s7, s8 (max 0x36 chars) and s9 (max 0x26 chars).
     // Length = strlen(copied s9) + 0xb7.
     /** Builds a type-0x7f game announcement (0x7d fields plus extra string/word); returns length. */
-    buildMsg7fGameAnnounce(gameId: any, value0: any, value1: any, playerName: any, word0: any, word1: any, locationName: any, word2: any, longText: any, shortText: any, extraText: any, extraWord: any): any {
+    buildMsg7fGameAnnounce(gameId: any, value0: any, value1: any, playerName: any, word0: any, word1: any, locationName: any, word2: any, longText: any, shortText: any, extraText: any, extraWord: any) {
       memset(this.payload, 0x0, 0x100);
       wr16(this.payload, 0x0, sub_472c6e(0x7f));
       wr32(this.payload, 0x2, sub_472c2c(0x0));
@@ -537,7 +537,7 @@ export class CBuffer256 extends CRefItem {
     // Original: sub_43f2f4 at 0x43f2f4
     // __fastcall (ecx = CBuffer256 this), plain ret. Builds a type-0x101 packet; length 2.
     /** Builds an empty type-0x101 message; length 2. */
-    buildMsg101(): any {
+    buildMsg101() {
       memset(this.payload, 0x0, 0x100);
       wr16(this.payload, 0x0, sub_472c6e(0x101));
       this.payloadLength = 0x2;
@@ -548,7 +548,7 @@ export class CBuffer256 extends CRefItem {
     // __thiscall (ecx = CBuffer256 this), 2 stack slots (ret 8). Builds a type-0x7b packet: htonl 0, htons 0,
     // htonl s0/s1; length 0x22.
     /** Builds a type-0x7b message with two htonl dwords; length 0x22. */
-    buildMsg7b(value0: any, value1: any): any {
+    buildMsg7b(value0: any, value1: any) {
       memset(this.payload, 0x0, 0x100);
       wr16(this.payload, 0x0, sub_472c6e(0x7b));
       wr32(this.payload, 0x2, sub_472c2c(0x0));
@@ -563,7 +563,7 @@ export class CBuffer256 extends CRefItem {
     // __thiscall (ecx = CBuffer256 this), 4 stack slots (ret 0x10). Builds a type-0x78 packet: htonl 0, htons version
     // word 0x476972, htonl s0/s1, htons 0, strings s2/s3, htons 1; length 0x32.
     /** Builds a type-0x78 message with version, two dwords, player name and location; length 0x32. */
-    buildMsg78(value0: any, value1: any, playerName: any, locationName: any): any {
+    buildMsg78(value0: any, value1: any, playerName: any, locationName: any) {
       memset(this.payload, 0x0, 0x100);
       wr16(this.payload, 0x0, sub_472c6e(0x78));
       wr32(this.payload, 0x2, sub_472c2c(0x0));
@@ -586,7 +586,7 @@ export class CBuffer256 extends CRefItem {
     // Original: sub_43f420 at 0x43f420
     // __fastcall (ecx = CBuffer256 this), plain ret. Builds a type-0x64 packet with htons word 1; length 4.
     /** Builds a type-0x64 message holding htons word 1; length 4. */
-    buildMsg64(): any {
+    buildMsg64() {
       memset(this.payload, 0x0, 0x100);
       wr16(this.payload, 0x0, sub_472c6e(0x64));
       wr16(this.payload, 0x2, sub_472c6e(0x1));
@@ -597,7 +597,7 @@ export class CBuffer256 extends CRefItem {
     // Original: sub_43f460 at 0x43f460
     // __thiscall (ecx = CBuffer256 this), 1 stack slot (ret 4). Builds a type-0x100 packet with htons word s0; length 4.
     /** Builds a type-0x100 message holding one htons word; length 4. */
-    buildMsg100(word: any): any {
+    buildMsg100(word: any) {
       memset(this.payload, 0x0, 0x100);
       wr16(this.payload, 0x0, sub_472c6e(0x100));
       wr16(this.payload, 0x2, sub_472c6e(word));
@@ -609,7 +609,7 @@ export class CBuffer256 extends CRefItem {
     // __fastcall (ecx = CBuffer256 this), plain ret. Builds a type-0x28 packet: htons 0, version word 0x476972, the four
     // words sub_442170(obj, 0..3) of the object returned by sub_414b40(app), and the low word of G.data_476970; length 0x10.
     /** Builds a type-0x28 message with version and four words from the app's object; length 0x10. */
-    buildMsg28(): any {
+    buildMsg28() {
       memset(this.payload, 0x0, 0x100);
       wr16(this.payload, 0x0, sub_472c6e(0x28));
       wr16(this.payload, 0x2, sub_472c6e(0x0));
@@ -635,7 +635,7 @@ export class CBuffer256 extends CRefItem {
     // copies min(s1, 0x100) bytes (signed compare) of s0 into it and stores s1 (unclamped) as the payload length.
     // Returns the memcpy result (eax = dst).
     /** Clears the payload, copies up to 0x100 source bytes and stores the length. */
-    loadRawPayload(srcBytes: any, length: any): any {
+    loadRawPayload(srcBytes: any, length: any) {
       const dst = this.payload;
       memset(dst, 0x0, 0x100);
       let copyLen = 0x100;
@@ -652,7 +652,7 @@ export class CBuffer256 extends CRefItem {
     // if length >= 5 and type == 0xb, copies the length-2 bytes after the type word into s0, terminates it and returns 1;
     // otherwise returns 0.
     /** Reads a type-0xb message's bytes after the type word into outText; returns 1 or 0. */
-    readMsg0bText(outText: any): any {
+    readMsg0bText(outText: any) {
       if (this.payloadLength < 0x5 || this.getMessageType() !== 0xb) {
         return 0;
       }
@@ -666,7 +666,7 @@ export class CBuffer256 extends CRefItem {
     // buffers. Reader for type 0x3e (length >= 0xa): two ntohl dwords, a 0x14-byte block (terminated at [0x13]) and the
     // remaining length-0x1e bytes (terminated). Returns 1, or 0 if the packet does not match.
     /** Reads a type-0x3e message: two dwords, a 20-byte name and trailing text; returns 1 or 0. */
-    readMsg3ePlayerInfo(outPlayerId: any, outValue: any, outName: any, outText: any): any {
+    readMsg3ePlayerInfo(outPlayerId: any, outValue: any, outName: any, outText: any) {
       if (this.payloadLength < 0xa || this.getMessageType() !== 0x3e) {
         return 0;
       }
@@ -684,7 +684,7 @@ export class CBuffer256 extends CRefItem {
     // __thiscall (ecx = CBuffer256 this), 3 stack slots (ret 0xc): s0 = int16 out-param (ref), s1/s2 = int32
     // out-params (refs). Reader for type 0x15 (length >= 0xb): ntohs word, two ntohl dwords. Returns 1 or 0.
     /** Reads a type-0x15 message: one word and two dwords; returns 1 or 0. */
-    readMsg15(outWord: any, outValue0: any, outValue1: any): any {
+    readMsg15(outWord: any, outValue0: any, outValue1: any) {
       if (this.payloadLength < 0xb || this.getMessageType() !== 0x15) {
         return 0;
       }
@@ -699,7 +699,7 @@ export class CBuffer256 extends CRefItem {
     // __thiscall (ecx = CBuffer256 this), 2 stack slots (ret 8): s0 = int16 out-param (ref), s1 = int32 out-param (ref).
     // Reader for type 0x86 (length >= 8): ntohs word, ntohl dword. Returns 1 or 0.
     /** Reads a type-0x86 message: one word and one dword; returns 1 or 0. */
-    readMsg86(outWord: any, outValue: any): any {
+    readMsg86(outWord: any, outValue: any) {
       if (this.payloadLength < 0x8 || this.getMessageType() !== 0x86) {
         return 0;
       }
@@ -713,7 +713,7 @@ export class CBuffer256 extends CRefItem {
     // __thiscall (ecx = CBuffer256 this), 1 stack slot (ret 4): s0 = int32 out-param (ref). Reader for type 0x40
     // (length >= 6): one ntohl dword. Returns 1 or 0.
     /** Reads a type-0x40 message's dword; returns 1 or 0. */
-    readMsg40(outPlayerId: any): any {
+    readMsg40(outPlayerId: any) {
       if (this.payloadLength < 0x6 || this.getMessageType() !== 0x40) {
         return 0;
       }
@@ -726,7 +726,7 @@ export class CBuffer256 extends CRefItem {
     // buffers. Reader for type 0x3f (length >= 0x1e): two ntohl dwords and three strings (terminated at [0x13], [9],
     // [0x4f]). Returns 1 or 0.
     /** Reads a type-0x3f message: two dwords and three strings; returns 1 or 0. */
-    readMsg3fPlayerInfo(outPlayerId: any, outValue: any, outName: any, outLocation: any, outText: any): any {
+    readMsg3fPlayerInfo(outPlayerId: any, outValue: any, outName: any, outLocation: any, outText: any) {
       if (this.payloadLength < 0x1e || this.getMessageType() !== 0x3f) {
         return 0;
       }
@@ -747,7 +747,7 @@ export class CBuffer256 extends CRefItem {
     // Original: sub_43f833 at 0x43f833
     // thiscall (ecx = this, s0 = char* dst 0x26, s1 = int16* out, s2 = char* dst 0x50), ret 0xc (0x43f860/0x43f8a6).
     /** Reads two strings and a word from a type-0x7a message with sub-word 1; returns 1 or 0. */
-    readMsg7aTexts(outText26: any, outWord: any, outText50: any): any {
+    readMsg7aTexts(outText26: any, outWord: any, outText50: any) {
       const buf = this.payload;                                  // payload +0x8..+0x107
       if (this.payloadLength < 0x4a) return 0;                       // jl → xor eax,eax
       if ((this.getMessageType() | 0) !== 0x7a) return 0;
@@ -763,7 +763,7 @@ export class CBuffer256 extends CRefItem {
     // Original: sub_43f8b0 at 0x43f8b0
     // thiscall (ecx = this, s0 = int16* out, s1 = char* dst 0x10), ret 0x8 (0x43f8dd/0x43f90d).
     /** Reads port and 16-byte host name from a type-0x7a message with sub-word 1; returns 1/0. */
-    readMsg7aHostPort(outPort: any, outHostName: any): any {
+    readMsg7aHostPort(outPort: any, outHostName: any) {
       const buf = this.payload;
       if (this.payloadLength < 0x4a) return 0;
       if ((this.getMessageType() | 0) !== 0x7a) return 0;
@@ -777,7 +777,7 @@ export class CBuffer256 extends CRefItem {
     // Original: sub_43f910 at 0x43f910
     // thiscall (ecx = this per _abi.json Q10; s0..s9 out-params), ret 0x28 (0x43f93c/0x43f9ca). No direct call site.
     /** Reads a type-8 record (sub-word 0): id, words and five strings; returns 1 or 0. */
-    readMsg08Record(outId: any, outWord0: any, outText0: any, outWord1: any, outWord2: any, outText1: any, outText2: any, outWord3: any, outText3: any, outText4: any): any {
+    readMsg08Record(outId: any, outWord0: any, outText0: any, outWord1: any, outWord2: any, outText1: any, outText2: any, outWord3: any, outText3: any, outText4: any) {
       const buf = this.payload;
       if (this.payloadLength < 0x62) return 0;
       if ((this.getMessageType() | 0) !== 0x8) return 0;
@@ -799,7 +799,7 @@ export class CBuffer256 extends CRefItem {
     // Original: sub_43f9d0 at 0x43f9d0
     // thiscall (ecx = this per _abi.json Q10; s0, s1 = int16* out), ret 0x8 (0x43f9f7/0x43fa2a). No direct call site.
     /** Reads a type-7 message word, plus a second word when the flag dword is 1; returns 1/0. */
-    readMsg07Words(outWord: any, outOptionalWord: any): any {
+    readMsg07Words(outWord: any, outOptionalWord: any) {
       const buf = this.payload;
       outOptionalWord.set(0);
       if (this.payloadLength < 0x8) return 0;
@@ -814,7 +814,7 @@ export class CBuffer256 extends CRefItem {
     // Original: sub_43fa30 at 0x43fa30
     // thiscall (ecx = this per _abi.json Q10; s0 = int16* out), ret 0x4 (0x43fa4f/0x43fa67). No direct call site.
     /** Reads the word at +0x30 of a type-8 message; returns 1 or 0. */
-    readMsg08Word(outWord: any): any {
+    readMsg08Word(outWord: any) {
       const buf = this.payload;
       if (this.payloadLength < 0x2a) return 0;
       if ((this.getMessageType() | 0) !== 0x8) return 0;
@@ -825,7 +825,7 @@ export class CBuffer256 extends CRefItem {
     // Original: sub_43fa70 at 0x43fa70
     // thiscall (ecx = this, s0 = int16* out), ret 0x4 (0x43fa8f/0x43faa7).
     /** Reads the word of a type-0x16 message; returns 1 or 0. */
-    readMsg16Word(outWord: any): any {
+    readMsg16Word(outWord: any) {
       const buf = this.payload;
       if (this.payloadLength < 0x4) return 0;
       if ((this.getMessageType() | 0) !== 0x16) return 0;
@@ -836,7 +836,7 @@ export class CBuffer256 extends CRefItem {
     // Original: sub_43fab0 at 0x43fab0
     // thiscall (ecx = this, s0 = char* dst, s1 = int16* out), ret 0x8 (0x43fad7/0x43fb0f).
     /** Reads a type-6 message's string and optional word (default 0x2a08); returns 1 or 0. */
-    readMsg06TextAndPort(outText: any, outPort: any): any {
+    readMsg06TextAndPort(outText: any, outPort: any) {
       const buf = this.payload;
       if (this.payloadLength < 0x6) return 0;
       if ((this.getMessageType() | 0) !== 0x6) return 0;
@@ -852,7 +852,7 @@ export class CBuffer256 extends CRefItem {
     // Original: sub_43fb12 at 0x43fb12
     // thiscall (ecx = this, s0 = char* dst (0x11 bytes written), s1 = int32* out), ret 0x8 (0x43fb31/0x43fb65).
     /** Reads a type-0x2b message: 16-char string and a word; returns 1 or 0. */
-    readMsg2b(outText: any, outWord: any): any {
+    readMsg2b(outText: any, outWord: any) {
       const buf = this.payload;
       if (this.payloadLength < 0x14) return 0;
       if ((this.getMessageType() | 0) !== 0x2b) return 0;
@@ -865,7 +865,7 @@ export class CBuffer256 extends CRefItem {
     // Original: sub_43fb68 at 0x43fb68
     // thiscall (ecx = this, s0 = char* dst (0x32 bytes written), s1 = char* dst (0x11 bytes written), s2 = int32* out),
     /** Reads a type-0x2a message: two strings and a word; returns 1 or 0. */
-    readMsg2a(outText49: any, outText16: any, outWord: any): any {
+    readMsg2a(outText49: any, outText16: any, outWord: any) {
       const buf = this.payload;
       if (this.payloadLength < 0x46) return 0;
       if ((this.getMessageType() | 0) !== 0x2a) return 0;
@@ -880,7 +880,7 @@ export class CBuffer256 extends CRefItem {
     // Original: sub_43fbd4 at 0x43fbd4
     // thiscall (ecx = this, s0 = int16* out, s1 = int32* out), ret 0x8 (0x43fbf3/0x43fc18).
     /** Reads a type-0x79 message: one word and one dword; returns 1 or 0. */
-    readMsg79(outWord: any, outValue: any): any {
+    readMsg79(outWord: any, outValue: any) {
       const buf = this.payload;
       if (this.payloadLength < 0xc) return 0;
       if ((this.getMessageType() | 0) !== 0x79) return 0;
@@ -892,7 +892,7 @@ export class CBuffer256 extends CRefItem {
     // Original: sub_43fc20 at 0x43fc20
     // thiscall (ecx = this per _abi.json Q10; s0, s1 = int32* out), ret 0x8 (0x43fc3f/0x43fc63). No direct call site.
     /** Reads a type-5 message's two dwords (+0xe then +0xa); returns 1 or 0. */
-    readMsg05(outValueE: any, outValueA: any): any {
+    readMsg05(outValueE: any, outValueA: any) {
       const buf = this.payload;
       if (this.payloadLength < 0xa) return 0;
       if ((this.getMessageType() | 0) !== 0x5) return 0;
@@ -904,7 +904,7 @@ export class CBuffer256 extends CRefItem {
     // Original: sub_43fc66 at 0x43fc66
     // thiscall (ecx = this; s0 = int32* out, s1/s3/s6/s7/s9 = int16* out, s2/s4/s5/s8/s10/s11/s12 = char* dst),
     /** Reads a full type-0x7a game record into thirteen out-params; returns 1 or 0. */
-    readMsg7aGameRecord(outGameId: any, outWord0: any, outHostName: any, outPort: any, outText40: any, outPlayerName: any, outWord1: any, outWord2: any, outLocation: any, outWord3: any, outText10: any, outDescription: any, outComment: any): any {
+    readMsg7aGameRecord(outGameId: any, outWord0: any, outHostName: any, outPort: any, outText40: any, outPlayerName: any, outWord1: any, outWord2: any, outLocation: any, outWord3: any, outText10: any, outDescription: any, outComment: any) {
       const buf = this.payload;
       if (this.payloadLength < 0x79) return 0;
       if ((this.getMessageType() | 0) !== 0x7a) return 0;               // else xor eax,eax; ret 0x34
@@ -939,7 +939,7 @@ export class CBuffer256 extends CRefItem {
     // Original: sub_43fd95 at 0x43fd95
     // thiscall (ecx = this, s0 = int16* out), ret 0x4 (0x43fdc0/0x43fdd8).
     /** Reads the word at +0xe of a type-0x7a/0x7b message; returns 1 or 0. */
-    readMsg7aOr7bSubWord(outWord: any): any {
+    readMsg7aOr7bSubWord(outWord: any) {
       const buf = this.payload;
       if (this.payloadLength < 0x8) return 0;
       if ((this.getMessageType() | 0) !== 0x7a && (this.getMessageType() | 0) !== 0x7b) return 0;
@@ -950,7 +950,7 @@ export class CBuffer256 extends CRefItem {
     // Original: sub_43fde0 at 0x43fde0
     // thiscall (ecx = this, s0 = int32* out, s1 = char* dst 0x10, s2 = int16* out), ret 0xc (0x43fdff/0x43fe3c).
     /** Reads game id, 16-byte host name and port from a type-0x7b message; returns 1 or 0. */
-    readMsg7bHostKey(outGameId: any, outHostName: any, outPort: any): any {
+    readMsg7bHostKey(outGameId: any, outHostName: any, outPort: any) {
       const buf = this.payload;
       if (this.payloadLength < 0x22) return 0;
       if ((this.getMessageType() | 0) !== 0x7b) return 0;
@@ -964,7 +964,7 @@ export class CBuffer256 extends CRefItem {
     // Original: sub_43fe40 at 0x43fe40
     // thiscall (ecx = this, s0 = int32* out), ret 0x4 (0x43fe6b/0x43fe82).
     /** Reads the dword at +0xa of a message typed 0x78..0x7f; returns 1 or 0. */
-    readMsg78to7fDword(outValue: any): any {
+    readMsg78to7fDword(outValue: any) {
       const buf = this.payload;
       if (this.payloadLength < 0x6) return 0;
       if ((this.getMessageType() | 0) < 0x78) return 0;
@@ -976,7 +976,7 @@ export class CBuffer256 extends CRefItem {
     // Original: sub_43fe85 at 0x43fe85
     // thiscall (ecx = this, s0, s1 = int32* out), ret 0x8 (0x43fea4/0x43fec8).
     /** Reads a type-0x7c message's two dwords; returns 1 or 0. */
-    readMsg7c(outValue0: any, outValue1: any): any {
+    readMsg7c(outValue0: any, outValue1: any) {
       const buf = this.payload;
       if (this.payloadLength < 0x10) return 0;
       if ((this.getMessageType() | 0) !== 0x7c) return 0;
@@ -988,7 +988,7 @@ export class CBuffer256 extends CRefItem {
     // Original: sub_43fed0 at 0x43fed0
     // thiscall (ecx = this, s0, s1 = int16* out), ret 0x8 (0x43feef/0x43ff15).
     /** Reads a type-0x65 message's two words; returns 1 or 0. */
-    readMsg65Words(outWord0: any, outWord1: any): any {
+    readMsg65Words(outWord0: any, outWord1: any) {
       const buf = this.payload;
       if (this.payloadLength < 0x6) return 0;
       if ((this.getMessageType() | 0) !== 0x65) return 0;
@@ -1000,7 +1000,7 @@ export class CBuffer256 extends CRefItem {
     // Original: sub_43ff18 at 0x43ff18
     // thiscall (ecx = this, s0 = int16* out), ret 0x4 (0x43ff39/0x43ff51).
     /** Reads the word of a type-0x100 message; returns 1 or 0. */
-    readMsg100Word(outWord: any): any {
+    readMsg100Word(outWord: any) {
       const buf = this.payload;
       if (this.payloadLength < 0x4) return 0;
       if ((this.getMessageType() | 0) !== 0x100) return 0;
@@ -1013,7 +1013,7 @@ export class CBuffer256 extends CRefItem {
     // If length >= 4 and the message type (sub_41f040) is in 0x3c..0x40, stores ntohl(dword +0xa) to *s0 and returns 1;
     // otherwise returns 0.
     /** Reads the dword at +0xa of a message typed 0x3c..0x40; returns 1 or 0. */
-    readMsg3cTo40PlayerId(outPlayerId: any): any {
+    readMsg3cTo40PlayerId(outPlayerId: any) {
       if (this.payloadLength < 0x4) {
         return 0;
       }
@@ -1035,7 +1035,7 @@ export class CBuffer256 extends CRefItem {
     // If length >= 0xa and the message type (sub_41f040) is 0x29, stores ntohl(dword +0xa) to *s0 and
     // ntohl(dword +0xe) to *s1 and returns 1; otherwise returns 0.
     /** Reads a type-0x29 message's two dwords; returns 1 or 0. */
-    readMsg29(outValue0: any, outValue1: any): any {
+    readMsg29(outValue0: any, outValue1: any) {
       if (this.payloadLength < 0xa) {
         return 0;
       }
@@ -1054,7 +1054,7 @@ export class CBuffer256 extends CRefItem {
     // __thiscall (ecx = this, spilled to [ebp-4] @0x43ffea), 1 stack slot (ret 4): s0 = host-order int32.
     // Stores htonl(s0) as the dword at +0xa of the payload.
     /** Overwrites the payload dword at +0xa with htonl(value). */
-    patchPayloadDwordAt0a(value: any): any {
+    patchPayloadDwordAt0a(value: any) {
       const netValue = Ordinal_WSOCK32_8(value);
       wr32(this.payload, 0x2, netValue);
       // _abi.json returns "none". (At the ret 0x43fffe eax still holds the htonl result from 0x43fff0.)
@@ -1064,7 +1064,7 @@ export class CBuffer256 extends CRefItem {
     // Original: sub_4421d0 at 0x4421d0
     // __thiscall (ecx = this, spilled to [ebp-4] @0x4421d4), no stack slots (plain ret). Returns the length +0x108.
     /** Returns the payload length at +0x108. */
-    getPayloadLength(): any {
+    getPayloadLength() {
       return this.payloadLength;
     }
 
@@ -1072,7 +1072,7 @@ export class CBuffer256 extends CRefItem {
     // __thiscall (ecx = this, spilled to [ebp-4] @0x4421f4), no stack slots (plain ret). Returns this+0x8, the start
     // of the payload byte buffer (§12b: a pointer to the start of a byte buffer is the Uint8Array itself).
     /** Returns the payload byte buffer (+0x8). */
-    getPayloadBytes(): any {
+    getPayloadBytes() {
       return this.payload;
     }
 }

@@ -12,7 +12,7 @@ export class CLocalPlayer extends CPlayer {
     // vtable slot +0x80; ret 0xc (0x438434): 3 stack slots. ecx is never read (Players.md §2), but as a
     // vtable-slot target it takes ecx first (§7a Q1; _abi.json vslot_ecx_added): arg1 = ecx (unused),
     // s0 = [ebp+8] (unused), s1 = [ebp+0xc] (read as int16), s2 = [ebp+0x10] (object).
-    onUnitNotify(unit: any, code: any, target: any): any {
+    onUnitNotify(unit: any, code: any, target: any) {
       const notifyCode = i16(code);
       if (notifyCode === 1) {
         return target.updateRelation();
@@ -28,7 +28,7 @@ export class CLocalPlayer extends CPlayer {
 
     // Original: sub_438437 at 0x438437
     // vtable slot +0x24; fastcall (this), plain ret (0x438488).
-    onAddedToWorld(): any {
+    onAddedToWorld() {
       const gameTimePtr = new CPtr();   // [ebp-0x8] stack CPtr (decision X2 / X3)
       const wakeTimePtr = new CPtr();   // [ebp-0x4] stack CPtr (decision X2 / X3)
       const gameTime = this.world.copyGameTimeTo(gameTimePtr);
@@ -48,7 +48,7 @@ export class CLocalPlayer extends CPlayer {
 
     // Original: sub_438490 at 0x438490
     // vtable slot +0x2c; thiscall (this, s0), ret 4 (0x438529 / 0x43853b). s0 is compared as a word.
-    onTimerEvent(eventCode: any): any {
+    onTimerEvent(eventCode: any) {
       if (i16(eventCode) !== 0x65) {
         // eax is not reloaded afterwards, so sub_430a58's result is returned (PseudoC's `return 1` is wrong).
         return super.onTimerEvent(eventCode);

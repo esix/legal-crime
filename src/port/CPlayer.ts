@@ -53,7 +53,7 @@ export class CPlayer extends CGameObject {
     // Original: sub_430790 at 0x430790
     // vtable slot +0x68 (add income): thiscall (this, s0 = amount), ret 4 (0x430859). Returns the adjusted amount.
     /** Add income to cash after diverting bribe shares into per-body bribe totals and favour points. */
-    addIncome(amount: any): any {
+    addIncome(amount: any) {
       let arg = amount | 0;                                   // [ebp+0x8]
       const net = this.netIncome;
       if (net > 0) {
@@ -84,7 +84,7 @@ export class CPlayer extends CGameObject {
     // Original: sub_430860 at 0x430860
     // vtable slot +0x6c (spend): thiscall (this, s0 = amount), ret 4 (0x4308e8). Returns old cash - new cash.
     /** Deduct money from cash; triggers bankruptcy elimination when unaffordable; returns amount spent. */
-    spendMoney(amount: any): any {
+    spendMoney(amount: any) {
       const oldCash = this.cash;
       const msgPos = ro_i32(0x4887a4);
       let doSub;
@@ -116,7 +116,7 @@ export class CPlayer extends CGameObject {
     // Original: sub_4308f0 at 0x4308f0
     // vtable slot +0xd8: fastcall (this), plain ret. 1 if the player owns a list-1 object whose vt+0x18c != 7.
     /** True if the player owns any unit that is not a Cadillac (type 7). */
-    hasGangsters(): any {
+    hasGangsters() {
       const list = this.world.getCategoryList(1);
       let unit = list.seek(4, 0);
       if (unit === 0) {
@@ -136,7 +136,7 @@ export class CPlayer extends CGameObject {
     // Original: sub_430951 at 0x430951
     // vtable slot +0x70 (can-afford): thiscall (this, s0 = amount), ret 4. (cash - amount) >= -200000.
     /** True if cash minus amount stays at or above -200000. */
-    canAfford(amount: any): any {
+    canAfford(amount: any) {
       let balance = (this.cash - amount) | 0;
       if (balance >= 0) {
         return 1;
@@ -150,7 +150,7 @@ export class CPlayer extends CGameObject {
 
     // Original: sub_430980 at 0x430980
     // vtable slot +0x24 (on add-to-world): fastcall (this), plain ret. Schedules events 0x64, 0x66, 0x67.
-    onAddedToWorld(): any {
+    onAddedToWorld() {
       // [ebp-4], register-local &world (+0x8)
       this.world.addToCategoryList(this, 2);
       const timePtr1 = new CPtr();                // [ebp-0x1c] stack CPtr (decision X2 / X3)
@@ -179,14 +179,14 @@ export class CPlayer extends CGameObject {
 
     // Original: sub_430a40 at 0x430a40
     // vtable slot +0x28: fastcall (this), plain ret. +0x88 = 0.
-    onRemovedFromWorld(): any {
+    onRemovedFromWorld() {
       this.alive = 0;
       return this;
     }
 
     // Original: sub_430a58 at 0x430a58
     // vtable slot +0x2c (scheduled-event handler): thiscall (this, s0 = event code (word)), ret 4. Returns 1.
-    onTimerEvent(eventCode: any): any {
+    onTimerEvent(eventCode: any) {
       const code = lo16u(eventCode);
       if (code === 0x66) {
         let debt = this.cash;
@@ -252,14 +252,14 @@ export class CPlayer extends CGameObject {
     // vtable slot +0x80: no-op, ret 0xc (0x430bd4). ecx is never read; as a vtable-slot target it takes ecx
     // first (§7a Q1; _abi.json vslot_ecx_added). s0..s2 are not read.
     /** Owner hook from a unit; local player refreshes target's relation cache for codes 1/2. */
-    onUnitNotify(unit: any, code: any, target: any): any {
+    onUnitNotify(unit: any, code: any, target: any) {
       return; // eax not set: original returns caller's stale eax (0x430bd4: ret 0xc; _abi.json returns "none")
     }
 
     // Original: sub_430bd7 at 0x430bd7
     // vtable slot +0x64: fastcall (this), plain ret. Returns +0x14 (net income of the last recompute).
     /** Return net income computed by the last economy recompute (+0x14). */
-    getNetIncome(): any {
+    getNetIncome() {
       return this.netIncome;
     }
 
@@ -267,7 +267,7 @@ export class CPlayer extends CGameObject {
     // vtable slot +0x5c (recompute finances and stats): fastcall (this), plain ret (0x430e43).
     // eax at return = cwde of the last sub_43c113 result (0x430e1c); nothing writes eax after it.
     /** Recompute income, salaries, net cash flow, per-category income, market share and multipliers. */
-    recomputeEconomy(): any {
+    recomputeEconomy() {
       let net = 0;
       let idx = 0;
       do {
@@ -389,7 +389,7 @@ export class CPlayer extends CGameObject {
     // lookups: table 0x48814c (8-byte {int32, float}) on +0x18, table 0x48817c on +0xa4[4] (+0xb4).
     // s0 / s1 are scalar out-params (mem.js ref/localRef, written with .set). Returns eax = [ecx+0x48817c] (0x431064).
     /** Piecewise-linear lookups: heat from gross income and relief from police bribes total. */
-    getHeatFactors(incomeHeatOut: any, policeReliefOut: any): any {
+    getHeatFactors(incomeHeatOut: any, policeReliefOut: any) {
       let tier = 0;
       let ecx = this.grossIncome;
       if (ecx > ro_i32(0x488154)) {
@@ -431,7 +431,7 @@ export class CPlayer extends CGameObject {
     // vtable slot +0xb8 (requirement check): thiscall (this, s0 = requirement index), ret 4 (0x4310f3).
     // Table 0x488268: 12-byte entries {+0 int16 category, +4 int32 min level, +8 float min points}.
     /** True if bribe total and favour points for the action's body meet table 0x488268. */
-    hasFavoursFor(actionId: any): any {
+    hasFavoursFor(actionId: any) {
       const rowOffset = Math.imul(actionId, 0xc);
       const minTotal = ro_i32(0x48826c + rowOffset);
       const category = ro_i16(0x488268 + rowOffset);
@@ -460,7 +460,7 @@ export class CPlayer extends CGameObject {
     // vtable slot +0xbc: thiscall (this, s0 = requirement index), ret 4. If vt+0xb8 passes, subtract the table's
     // points from +0xb8[category] and return 1; else 0.
     /** If requirements met, subtract the action's favour-point cost and return 1; else 0. */
-    spendFavoursFor(actionId: any): any {
+    spendFavoursFor(actionId: any) {
       if (this.hasFavoursFor(actionId) !== 0) {
         const rowOff = Math.imul(actionId, 0xc);
         const st0 = fromDouble(ro_f32(0x488270 + rowOff));
@@ -480,7 +480,7 @@ export class CPlayer extends CGameObject {
     // Return: on the NULL path eax is never written (stale); on every other path eax = the vt+8 result
     // (no instruction after 0x431156 writes eax).
     /** Store the relation value toward another player in the 16-entry table. */
-    setRelation(otherPlayer: any, relation: any): any {
+    setRelation(otherPlayer: any, relation: any) {
       let idx = 0;
       if (otherPlayer === 0) {
         return; // eax not set: original returns caller's stale eax (0x431184: ret 8)
@@ -512,7 +512,7 @@ export class CPlayer extends CGameObject {
     // vtable slot +0xe0 (get relation): thiscall (this, s0 = other player), ret 4.
     // Returns 3 for NULL, 0 for self, the stored value if present, 1 if absent.
     /** Return relation toward another player: 3 for none, 0 for self, stored or 1. */
-    getRelation(otherPlayer: any): any {
+    getRelation(otherPlayer: any) {
       let idx = 0;
       if (otherPlayer === 0) {
         return 0x3;
@@ -545,7 +545,7 @@ export class CPlayer extends CGameObject {
     // Original: sub_431244 at 0x431244
     // vtable slot +0xcc (business-type availability test); thiscall (this, s0 = business index), ret 4 (0x4313c3).
     /** True if the player's favours allow opening this business type at its wealth level. */
-    canOpenBusiness(businessType: any): any {
+    canOpenBusiness(businessType: any) {
       const rowOffset = Math.imul(businessType, 0x30);
       const rowAddr = (rowOffset + 0x4862dc) | 0;     // VA of the table dword (read-only image table, _globals.md 0x4862dc)
       let allowed;
@@ -573,7 +573,7 @@ export class CPlayer extends CGameObject {
     // vtable slot +0xd0 (per business type constant); ecx is never read but taken first (§7a Q1;
     // _abi.json vslot_ecx_added); s0 = business index; ret 4.
     /** Return the favour-point constant required for a business type and level. */
-    getBusinessPolicePoints(businessType: any): any {
+    getBusinessPolicePoints(businessType: any) {
       if (ro_i32(0x4862dc + Math.imul(businessType, 0x30)) === 0 && getBusinessValueTier(businessType) === 1) {
         return crtFtol(fromDouble(ro_f32(0x488414)));
       }
@@ -612,7 +612,7 @@ export class CPlayer extends CGameObject {
     // disasm 0x431542..0x431df2. vtable slot +0xd4 (timed events, Players.md §1 slot map); fastcall (this),
     // plain ret. _abi.json returns "none". The jump-table case bodies (table 0x4887f4) are ported inline.
     /** Fire periodic favour-unlocked effects (intel reports, conversions) whose intervals have elapsed. */
-    runTimedSkillEffects(): any {
+    runTimedSkillEffects() {
       // Stack temporaries (CPtr locals are nested { field_0x0 } objects)
       const neverTime = new CPtr(); // [ebp-0x674]
       const delayTime = new CPtr(); // [ebp-0x670]
@@ -942,7 +942,7 @@ export class CPlayer extends CGameObject {
     // vtable slot +0x84; fastcall (this), plain ret. Returns 1 + the number of owned list-0 objects with
     // GetKind 0 and vt+0x1a8 == 4 (16-bit `inc di`).
     /** Return 1 plus number of owned buildings of business kind 4 (HQ-capable). */
-    countBases(): any {
+    countBases() {
       let count = 1;
       const list = this.world.getCategoryList(0);
       let entry = list.seek(4, 0);
@@ -958,7 +958,7 @@ export class CPlayer extends CGameObject {
     // Original: sub_431e63 at 0x431e63
     // vtable slot +0x8c (find HQ object, cached id in cachedHqId (+0xce)); fastcall (this), plain ret.
     /** Return the player's HQ building, using and refreshing the cached HQ id. */
-    findHeadquarters(): any {
+    findHeadquarters() {
       // a 32-bit push of the u16 field; the callee CWorld vt+0x4 (sub_43ab22)
       // reads only the low word (Players.md Q1; _layouts.json overlap "i32-arg16": narrow read)
       const world = this.world;
@@ -1004,7 +1004,7 @@ export class CPlayer extends CGameObject {
     // Original: sub_431fb4 at 0x431fb4
     // vtable slot +0x90; thiscall (this, s0 = object), ret 4. cachedHqId (+0xce) = object id; returns vt+0x8's eax.
     /** Cache the given building's id as the player's HQ. */
-    setHeadquarters(building: any): any {
+    setHeadquarters(building: any) {
       const hqId = building.getObjectId();
       this.cachedHqId = hqId & 0xffff;
       return hqId;                           // eax unchanged
@@ -1014,7 +1014,7 @@ export class CPlayer extends CGameObject {
     // vtable slot +0xec (UI report); thiscall (this, s0 = report object, s1 unused), ret 8 (0x432381).
     // _abi.json returns "none". sub_437760 / sub_4383b0 do not read ecx, though the caller sets
     /** Populate HQ recruit buttons with affordable unit types and price labels. */
-    fillRecruitMenu(menu: any, reserved: any): any {
+    fillRecruitMenu(menu: any, reserved: any) {
       // s0; only loaded into ecx before calls that do not read it
       // char[0x98] stack buffer [ebp-0x9c..ebp-0x5]
       // UNVERIFIED: original can overflow the 0x98-byte buffer [ebp-0x9c] here (X8, unbounded sprintf).
@@ -1104,7 +1104,7 @@ export class CPlayer extends CGameObject {
     // vtable slot +0xf0; thiscall (this, s0 = float out-param), ret 4. *s0 = HQ business's vt+0x80 value,
     // or -1.0f (data_488818); returns s0.
     /** Write HQ's current recruit command progress to out, or -1 if none; return out. */
-    getRecruitProgress(out: any): any {
+    getRecruitProgress(out: any) {
       const progressRef = localRef(0);            // [ebp-0x4] float out-param of vt+0x80
       const hq = this.findHeadquarters();
       if (hq !== 0) {
@@ -1126,7 +1126,7 @@ export class CPlayer extends CGameObject {
     // read as a word), ret 4. The jump-table fragments sub_432439, sub_432466, sub_432493, sub_4324c0, sub_4324ed,
     // sub_43251a, sub_432544, sub_43256e, sub_432598 (Players.md §5) are its case bodies, ported inline here.
     /** Post a recruit command on the HQ for the unit type of recruit-menu slot 0..8. */
-    orderRecruit(slot: any): any {
+    orderRecruit(slot: any) {
       let res = this.isAlive();
       if (res === 0) {
         return res;
@@ -1165,7 +1165,7 @@ export class CPlayer extends CGameObject {
     // Original: sub_4325c7 at 0x4325c7
     // vtable slot +0xfc; fastcall (this), plain ret. Returns now < rumourStartTime (+0x128) + 2*sub_402cd0() (signed).
     /** True while the blackmail rumour (income x0.7) is within its duration. */
-    isRumourActive(): any {
+    isRumourActive() {
       const timePtr = new CPtr();   // [ebp-0x4] stack CPtr (decision X2 / X3)
       const gameTime = this.world.copyGameTimeTo(timePtr);
       const now = gameTime.getValue();
@@ -1177,7 +1177,7 @@ export class CPlayer extends CGameObject {
     // Original: sub_432608 at 0x432608
     // vtable slot +0x100; fastcall (this), plain ret. Returns now < investigationStartTime (+0x124) + 2*sub_402cd0() (signed).
     /** True while the mayor's investigation (income x0.85) is within its duration. */
-    isInvestigationActive(): any {
+    isInvestigationActive() {
       const timePtr = new CPtr();   // [ebp-0x4] stack CPtr (decision X2 / X3)
       const gameTime = this.world.copyGameTimeTo(timePtr);
       const now = gameTime.getValue();
@@ -1189,7 +1189,7 @@ export class CPlayer extends CGameObject {
     // Original: sub_432650 at 0x432650
     // vtable slot +0x104; fastcall (this), plain ret. Returns now < fbiRaidStartTime (+0x120) + sub_416790()*0x1e (signed).
     /** True while the FBI raid period (1800 ticks) has not expired. */
-    isFbiRaidActive(): any {
+    isFbiRaidActive() {
       const timePtr = new CPtr();   // [ebp-0x4] stack CPtr (decision X2 / X3)
       const gameTime = this.world.copyGameTimeTo(timePtr);
       const now = gameTime.getValue();
@@ -1202,7 +1202,7 @@ export class CPlayer extends CGameObject {
     // vtable slot +0xf8; thiscall (this, s0 = double out-param), ret 4.
     // *s0 = clamp((double)(uint32)(now - fbiRaidStartTime (+0x120)) / (double)(uint32)(sub_416790()*0x1e), 0, 1); returns s0.
     /** Write fraction (0..1) of the FBI raid period elapsed to out; return out. */
-    getFbiRaidProgress(out: any): any {
+    getFbiRaidProgress(out: any) {
       const timePtr = new CPtr();   // [ebp-0x4] stack CPtr (decision X2 / X3)
       const gameTime = this.world.copyGameTimeTo(timePtr);
       let elapsed = gameTime.getValue();
@@ -1232,7 +1232,7 @@ export class CPlayer extends CGameObject {
     // Original: sub_432723 at 0x432723
     // vtable slot +0x108; fastcall (this), plain ret. Shows a message, then rumourStartTime (+0x128) = now; returns now.
     /** Announce blackmail rumour about this player and timestamp its start. */
-    startBlackmailRumour(): any {
+    startBlackmailRumour() {
       // char[0x100] stack buffer [ebp-0x104..ebp-0x5]
       // UNVERIFIED: original can overflow the 0x100-byte buffer [ebp-0x104] here (X8, unbounded sprintf).
       const msgBuf = new Int8Array(0x100);
@@ -1255,7 +1255,7 @@ export class CPlayer extends CGameObject {
     // Original: sub_432793 at 0x432793
     // vtable slot +0x10c; fastcall (ecx = this), plain ret (0x4327f9). Posts message 0x14/0x1b, then +0x124 = now.
     /** Announce mayor's investigation of this player and timestamp its start. */
-    startInvestigation(): any {
+    startInvestigation() {
       const msgPos = ro_u32(0x488844);
       const msgBuf = new Int8Array(0x100);   // stack char buffer at [ebp-0x104..ebp-0x5]
       const nowPtr = new CPtr();     // [ebp-0x4] stack CPtr (decision X2 / X3)
@@ -1274,7 +1274,7 @@ export class CPlayer extends CGameObject {
     // list-1 object that is active (vt+0x54), vt+0x18c != 7 and owned by this player (vt+0x78), a 30% roll
     // (sub_43b187(100) < 30) calls its vt+0x74(0); if this is the local player, sub_408a92(0x2c, 0) first.
     /** Announce player was a snitch; each owned gangster defects with 30% chance. */
-    exposeAsSnitch(): any {
+    exposeAsSnitch() {
       const msgParam = ro_u32(0x488848);
       const msgBuffer = new Int8Array(0x100);   // stack char buffer at [ebp-0x104..ebp-0x5] ([ebp-4] = &world, 0x432873)
       const name = this.getName();
@@ -1306,7 +1306,7 @@ export class CPlayer extends CGameObject {
     // sub_432800 with a 50% roll (< 0x32) and sound 0x2d. List 0: for every object whose vt+0 returns 0 and that is
     // owned by this player (vt+0x78), a 25% roll (< 0x19) calls its vt+0x74(0).
     /** Announce player's death; gangsters defect 50%, businesses lost 25% each. */
-    announceDeath(): any {
+    announceDeath() {
       const msgParam = ro_u32(0x48884c);
       const msgBuffer = new Int8Array(0x100);   // stack char buffer at [ebp-0x108..ebp-0x9]
       const name = this.getName();
@@ -1348,7 +1348,7 @@ export class CPlayer extends CGameObject {
     // Original: sub_432a35 at 0x432a35
     // vtable slot +0x118; fastcall (ecx = this), plain ret (0x432a60). +0x120 = now.
     /** Timestamp the start of an FBI raid on this player. */
-    startFbiRaid(): any {
+    startFbiRaid() {
       const nowPtr = new CPtr();     // [ebp-0x4] stack CPtr (decision X2 / X3)
       const nowRef = this.world.copyGameTimeTo(nowPtr);
       const now = nowRef.getValue();
@@ -1359,7 +1359,7 @@ export class CPlayer extends CGameObject {
     // Original: sub_432a61 at 0x432a61
     // vtable slot +0x11c; fastcall (ecx = this), plain ret (0x432a9d). +0xa4[i] = ftol(+0xa4[i] * 0.75), i = 0..4, i != 3.
     /** Reduce cumulative bribe totals by 25% for every body except the senate. */
-    cutBribeTotals(): any {
+    cutBribeTotals() {
       let category = 0;
       const totals = this.bribeTotals;           // register-local array base
       let result;
@@ -1379,34 +1379,34 @@ export class CPlayer extends CGameObject {
 
     // Original: sub_432b50 at 0x432b50
     // vtable slot +0x0 (GetKind). ecx is never read; it is a param only for the uniform virtual call.
-    getKind(): any {
+    getKind() {
       return 6;
     }
 
     // Original: sub_432b60 at 0x432b60
     // vtable slot +0x54; fastcall (ecx = this). Returns +0x88.
-    isAlive(): any {
+    isAlive() {
       return this.alive;
     }
 
     // Original: sub_432b80 at 0x432b80
     // vtable slot +0x60; fastcall (ecx = this). Returns +0x10 (cash).
     /** Return the player's cash (+0x10). */
-    getCash(): any {
+    getCash() {
       return this.cash;
     }
 
     // Original: sub_432ba0 at 0x432ba0
     // vtable slot +0x74; fastcall (ecx = this). Returns the name pointer this+0x20 (char[0x64]).
     /** Return pointer to the player's name string. */
-    getName(): any {
+    getName() {
       return this.playerName;
     }
 
     // Original: sub_432bc0 at 0x432bc0
     // vtable slot +0x78; thiscall (ecx = this, s0 = src), ret 4 (0x432bde). strncpy(this+0x20, src, 0x64).
     /** Copy up to 100 chars into the player's name. */
-    setName(name: any): any {
+    setName(name: any) {
       const copied = strncpy(this.playerName, name, 0x64);
       return copied;
     }
@@ -1414,14 +1414,14 @@ export class CPlayer extends CGameObject {
     // Original: sub_432bf0 at 0x432bf0
     // vtable slot +0x7c. ecx is never read; it is a param only for the uniform virtual call.
     /** Always returns 1. */
-    isPlayer(): any {
+    isPlayer() {
       return 1;
     }
 
     // Original: sub_432c00 at 0x432c00
     // vtable slot +0x88; fastcall (ecx = this). Returns int16 +0xcc (player index).
     /** Return the player's setup index (AI returns index + 1). */
-    getPlayerNumber(): any {
+    getPlayerNumber() {
       // UNVERIFIED: only ax is loaded; the upper 16 bits of eax are the upper half of the `this` pointer
       // (_abi.json returns "eax"). The 16-bit value is returned; each caller extends ax itself.
       return this.playerIndex;
@@ -1430,7 +1430,7 @@ export class CPlayer extends CGameObject {
     // Original: sub_432c20 at 0x432c20
     // vtable slot +0x94; thiscall (ecx = this, s0), ret 4 (0x432c38). Sets int16 +0x12c.
     /** Store the episode-file player id (+0x12c) used to look players up. */
-    setEpisodeId(id: any): any {
+    setEpisodeId(id: any) {
       const id16 = lo16s(id);
       this.episodePlayerId = id16;
       return id16;                              // ax-only result; upper eax bits are the caller's stale eax
@@ -1439,7 +1439,7 @@ export class CPlayer extends CGameObject {
     // Original: sub_432c40 at 0x432c40
     // vtable slot +0x98; fastcall (ecx = this). Returns int16 +0x12c.
     /** Return the episode-file player id (+0x12c). */
-    getEpisodeId(): any {
+    getEpisodeId() {
       // UNVERIFIED: only ax is loaded; the upper 16 bits of eax are the upper half of the `this` pointer
       // (_abi.json returns "eax"). The 16-bit value is returned; each caller extends ax itself.
       return this.episodePlayerId;
@@ -1448,7 +1448,7 @@ export class CPlayer extends CGameObject {
     // Original: sub_432c60 at 0x432c60
     // vtable slot +0x9c; thiscall (ecx = this, s0), ret 4 (0x432c78). Sets int16 +0x1d2.
     /** Set flag (+0x1d2) that enables the bribery allocation panel; cleared when episode gives no HQ. */
-    setBribePanelEnabled(enabled: any): any {
+    setBribePanelEnabled(enabled: any) {
       const flag = lo16s(enabled);
       this.bribePanelEnabled = flag;
       return flag;                              // ax-only result; upper eax bits are the caller's stale eax
@@ -1457,7 +1457,7 @@ export class CPlayer extends CGameObject {
     // Original: sub_432c80 at 0x432c80
     // vtable slot +0xa0; fastcall (ecx = this). Returns int16 +0x1d2.
     /** Return flag (+0x1d2) deciding whether the bribery allocation panel is drawn. */
-    isBribePanelEnabled(): any {
+    isBribePanelEnabled() {
       // UNVERIFIED: only ax is loaded; the upper 16 bits of eax are the upper half of the `this` pointer
       // (_abi.json returns "eax"). The 16-bit value is returned; each caller extends ax itself.
       return this.bribePanelEnabled;
@@ -1466,7 +1466,7 @@ export class CPlayer extends CGameObject {
     // Original: sub_432ca0 at 0x432ca0
     // vtable slot +0xa4; thiscall (ecx = this, s0 = float* out, s1 = index), ret 8 (0x432cbc). *out = +0xf8[i].
     /** Write the player's market share for a business category to out; return out. */
-    getMarketShare(out: any, category: any): any {
+    getMarketShare(out: any, category: any) {
       const st0 = fromDouble(this.categoryMarketShare[category]);
       out.set(toFloat32(st0));
       return out;
@@ -1475,14 +1475,14 @@ export class CPlayer extends CGameObject {
     // Original: sub_432cc0 at 0x432cc0
     // vtable slot +0xa8; thiscall (ecx = this, s0 = index), ret 4 (0x432cd7). Returns +0xd0[i].
     /** Return the player's income for a business category. */
-    getCategoryIncome(category: any): any {
+    getCategoryIncome(category: any) {
       return this.categoryIncome[category];
     }
 
     // Original: sub_432ce0 at 0x432ce0
     // vtable slot +0xac; thiscall (ecx = this, s0 = float* out, s1 = index), ret 8 (0x432cfc). *out = +0x10c[i].
     /** Write the income multiplier for a business category to out; return out. */
-    getCategoryMultiplier(out: any, category: any): any {
+    getCategoryMultiplier(out: any, category: any) {
       const st0 = fromDouble(this.categoryIncomeMultiplier[category]);
       out.set(toFloat32(st0));
       return out;
@@ -1491,7 +1491,7 @@ export class CPlayer extends CGameObject {
     // Original: sub_432d00 at 0x432d00
     // vtable slot +0xb4; thiscall (ecx = this, s0 = index (word), s1 = float32 value), ret 8 (0x432d1b). +0x90[i] = f.
     /** Set the percentage of income allocated to bribing a body (army/FBI/senate/police). */
-    setBribeShare(body: any, percent: any): any {
+    setBribeShare(body: any, percent: any) {
       const st0 = fromDouble(percent);           // s1 holds a float32 value; exact, §12a
       const bodyIdx = lo16s(body);
       this.bribeShares[bodyIdx] = toFloat32(st0);
@@ -1501,7 +1501,7 @@ export class CPlayer extends CGameObject {
     // Original: sub_432d20 at 0x432d20
     // vtable slot +0xc0; thiscall (ecx = this, s0 = float* out, s1 = index), ret 8 (0x432d3c). *out = +0xb8[i].
     /** Write the favour points accumulated with a body to out; return out. */
-    getFavourPoints(out: any, body: any): any {
+    getFavourPoints(out: any, body: any) {
       const st0 = fromDouble(this.favourPoints[body]);
       out.set(toFloat32(st0));
       return out;
@@ -1510,7 +1510,7 @@ export class CPlayer extends CGameObject {
     // Original: sub_432d40 at 0x432d40
     // vtable slot +0xc4; thiscall (ecx = this, s0 = index, s1 = float32 value), ret 8 (0x432d5a). +0xb8[i] = f.
     /** Set the favour points accumulated with a body. */
-    setFavourPoints(body: any, points: any): any {
+    setFavourPoints(body: any, points: any) {
       const st0 = fromDouble(points);           // s1 holds a float32 value; exact, §12a
       this.favourPoints[body] = toFloat32(st0);
       return body;
@@ -1519,7 +1519,7 @@ export class CPlayer extends CGameObject {
     // Original: sub_432d60 at 0x432d60
     // vtable slot +0xc8; thiscall (ecx = this, s0 = index, s1 = value), ret 8 (0x432d7a). +0xa4[i] = v.
     /** Set the cumulative money bribed to a body. */
-    setBribeTotal(body: any, amount: any): any {
+    setBribeTotal(body: any, amount: any) {
       this.bribeTotals[body] = amount | 0;
       return amount;
     }
@@ -1527,7 +1527,7 @@ export class CPlayer extends CGameObject {
     // Original: sub_432d80 at 0x432d80
     // vtable slot +0xe4; fastcall (ecx = this). Returns int16 +0x1d0.
     /** Return the MessSend dialog drop-zone index (0..3) assigned to this player. */
-    getMessageGroup(): any {
+    getMessageGroup() {
       // UNVERIFIED: only ax is loaded; the upper 16 bits of eax are the upper half of the `this` pointer
       // (_abi.json returns "eax"). The 16-bit value is returned; each caller extends ax itself.
       return this.messageGroup;
@@ -1536,7 +1536,7 @@ export class CPlayer extends CGameObject {
     // Original: sub_432da0 at 0x432da0
     // vtable slot +0xe8; thiscall (ecx = this, s0), ret 4 (0x432db8). Sets int16 +0x1d0.
     /** Set the MessSend dialog drop-zone index (0..3) for this player. */
-    setMessageGroup(group: any): any {
+    setMessageGroup(group: any) {
       const group16 = lo16s(group);
       this.messageGroup = group16;
       return group16;                              // ax-only result; upper eax bits are the caller's stale eax

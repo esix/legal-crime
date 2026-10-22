@@ -7,7 +7,7 @@ import { CEmptyLot, setClass } from "./classes.ts";
 export class CEmptyLot_I extends CEmptyLot {
     // Original: sub_420c80 at 0x420c80
     // vtable slot +0x15c; ret 4 (0x420c89): one stack slot s0 = arg2, never read. ecx (arg1) not read.
-    canBeEnteredBy(mobile: any): any {
+    canBeEnteredBy(mobile: any) {
       return 1;
     }
 

@@ -26,7 +26,7 @@ import { clearGameHudButton } from "./free_433b20.js";
 export class CResidentialBuilding extends CStaticObject {
     // Original: sub_402430 at 0x402430
     // vtable slot +0x24; fastcall (this), plain ret (0x402489).
-    onAddedToWorld(): any {
+    onAddedToWorld() {
       super.onAddedToWorld();
       const now = new CPtr();      // [ebp-0x10] stack CPtr (decision X2 / X3)
       const weekTime = new CPtr();       // [ebp-0xc] stack CPtr
@@ -46,7 +46,7 @@ export class CResidentialBuilding extends CStaticObject {
 
     // Original: sub_402490 at 0x402490
     // vtable slot +0x2c; thiscall (this, arg2), ret 4 (0x4024f1); [ebp+8] is never read.
-    onTimerEvent(eventCode: any): any {
+    onTimerEvent(eventCode: any) {
       const now = new CPtr();      // [ebp-0x10] stack CPtr (decision X2 / X3)
       const weekTime = new CPtr();       // [ebp-0xc] stack CPtr
       const delay = new CPtr();       // [ebp-8] stack CPtr
@@ -70,7 +70,7 @@ export class CResidentialBuilding extends CStaticObject {
     // Scans CWorld list 0 for the item with the smallest slot-0x180 value (ties broken by sub_43ad83),
     // then calls item->vt[0x174](this->vt[0x174](item->vt[0x184](best))).
     /** Finds the cheapest eligible business in world list 0 and transfers resident spending. */
-    spendAtCheapestBusiness(): any {
+    spendAtCheapestBusiness() {
       // UNVERIFIED (stack balance, runtime class of the list-0 items): the only inserts into CWorld list 0
       // are CHotelHQ (sub_43ae61(…, 0) at 0x41511f) and CBusinessBuilding (0x420e15).
       //  - CHotelHQ's vtable 0x477644 has 92 slots; the dwords at +0x170..+0x184 are string bytes
@@ -126,13 +126,13 @@ export class CResidentialBuilding extends CStaticObject {
     // vtable slot +0x174; thiscall (this, arg2, arg3), ret 8 (0x4025cb); neither stack slot is read.
     // (`push eax` at 0x4025bb only reserves the local [ebp-4].)
     /** Returns inhabitants * 50 (resident spending); arguments are ignored. */
-    getResidentSpending(income: any, unused: any): any {
+    getResidentSpending(income: any, unused: any) {
       return Math.imul(this.inhabitants, 0x32);
     }
 
     // Original: sub_4025f0 at 0x4025f0
     // vtable slot +0x68; fastcall (this), plain ret. Returns a sprite index chosen from the parent's slot +0x16c.
-    getSpriteId(): any {
+    getSpriteId() {
       if (this.parentBlock === 0) {
         return 0xc19;
       }
@@ -152,7 +152,7 @@ export class CResidentialBuilding extends CStaticObject {
 
     // Original: sub_402640 at 0x402640
     // vtable slot +0x14 (description text); fastcall (this), plain ret. Returns the char[0x100] buffer 0x4a0bbc.
-    getDescription(): any {
+    getDescription() {
       // for this class sub_4025b8, ret 8: balanced
       const spending = this.getResidentSpending(0, 0);
       // 0x47576a = "Building\nInhabitants %u\nSpending %u" (crt-library.md Appendix A); add esp, 0x10
@@ -162,7 +162,7 @@ export class CResidentialBuilding extends CStaticObject {
 
     // Original: sub_402680 at 0x402680
     // vtable slot +0x10; thiscall (this, arg2, arg3), ret 8 (0x4026be); only [ebp+8] (arg2) is read.
-    drawInfoPanel(surface: any, shiftHeld: any): any {
+    drawInfoPanel(surface: any, shiftHeld: any) {
       // loop push ebx
       // sub_437760 does not read ecx (0x437766 loads ecx from [0x477994]); stack arg = ebx.
       let i = 0;
@@ -179,7 +179,7 @@ export class CResidentialBuilding extends CStaticObject {
 
     // Original: sub_4026c1 at 0x4026c1
     // vtable slot +0x44; ecx not read (taken first per §7a Q1), no stack input, plain ret.
-    getSaveTag(): any {
+    getSaveTag() {
       // read-only, _globals.md: file value 0x47575c = ptr to "BUIL" tag
       return ro_u32(0x475764);
     }
@@ -187,7 +187,7 @@ export class CResidentialBuilding extends CStaticObject {
     // Original: sub_4026d0 at 0x4026d0
     // vtable slot +0x3c (serialise); thiscall (this, uint8* buf), ret 4 (0x402704).
     // PseudoC drops the sub_414f27 call (disasm 0x4026de) and folds its constant 4.
-    saveToBuffer(buffer: any): any {
+    saveToBuffer(buffer: any) {
       // call sub_414f27 (reads no ecx; 1 stack arg, ret 4;
       // vtable-slot target, takes ecx first per §7a Q1)
       const offset = super.saveToBuffer(buffer);
@@ -198,7 +198,7 @@ export class CResidentialBuilding extends CStaticObject {
 
     // Original: sub_402707 at 0x402707
     // vtable slot +0x40 (deserialise); thiscall (this, uint8* buf), ret 4 (0x40273b).
-    loadFromBuffer(buffer: any): any {
+    loadFromBuffer(buffer: any) {
       // call sub_414f33 (reads no ecx; 1 stack arg, ret 4;
       // vtable-slot target, takes ecx first per §7a Q1)
       const offset = super.loadFromBuffer(buffer);
@@ -209,27 +209,27 @@ export class CResidentialBuilding extends CStaticObject {
 
     // Original: sub_402880 at 0x402880
     // vtable slot +0x18 (GetName); ecx not read (taken first per §7a Q1), no stack input, plain ret.
-    getTypeName(): any {
+    getTypeName() {
       // CStringTable, bss
       return G.data_4a0cc0.getString(0x15, 0);
     }
 
     // Original: sub_402b80 at 0x402b80
     // vtable slot +0x138; ecx not read (taken first per §7a Q1), no stack input, plain ret.
-    getStructureClass(): any {
+    getStructureClass() {
       return 4;
     }
 
     // Original: sub_402c40 at 0x402c40
     // vtable slot +0x168; ecx not read (taken first per §7a Q1), no stack input, plain ret.
-    isSeeThrough(): any {
+    isSeeThrough() {
       return 0;
     }
 
     // Original: sub_402c50 at 0x402c50
     // vtable slot +0x17c; fastcall (this), plain ret.
     /** Returns the number of inhabitants (+0x44). */
-    getInhabitants(): any {
+    getInhabitants() {
       return this.inhabitants;
     }
 
@@ -237,28 +237,28 @@ export class CResidentialBuilding extends CStaticObject {
     // Vtable slot +0x178 of 0x475790 / 0x475a90. thiscall, ret 4 (0x4025d9); neither ecx nor [ebp+8] is read.
     // _abi.json: params [ecx, s0] (Q1: vtable-slot target takes ecx).
     /** Whether residents may spend at the given business (always 1). */
-    canShopAt(business: any): any {
+    canShopAt(business: any) {
       return 1;
     }
 
     // Original: sub_4025e0 at 0x4025e0
     // Vtable slot +0x0 of 0x475790 / 0x475a90. No stack args (ret at 0x4025e9); ecx not read.
     // _abi.json: params [ecx].
-    getKind(): any {
+    getKind() {
       return 1;
     }
 
     // Original: sub_402673 at 0x402673
     // Vtable slot +0x64 of 0x475790 / 0x475a90. No stack args (ret at 0x40267c); ecx not read.
     // _abi.json: params [ecx].
-    getFootprintSize(): any {
+    getFootprintSize() {
       return 1;
     }
 
     // Original: sub_4023f6 at 0x4023f6
     // Non-slot method: thiscall (this, CPtr* out), ret 4 (0x40242c). Stores a random int16 in out, returns out.
     /** Stores a random delay below 0x2760 in outDelay and returns it. */
-    rollShoppingDelay(outDelay: any): any {
+    rollShoppingDelay(outDelay: any) {
       const now = new CPtr();       // [ebp-4] stack CPtr (decision X2 / X3)
       this.world.copyGameTimeTo(now);
       // reads no ecx; returns sub_402cd0() = 0x2760

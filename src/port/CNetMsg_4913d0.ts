@@ -10,7 +10,7 @@ export class CNetMsg_4913d0 extends CNetMsgBase {
     // Original: sub_463b04 at 0x463b04
     // vtable 0x4913d0 slot +0x0. __thiscall (ecx = this, spilled [ebp-0x4] @0x463b0b), 1 stack slot (ret 4): s0 = CWorld*.
     // Walks world list 1; returns 0 as soon as an object has vt+0x18c == this->+0x8 and vt+0x54 != 0, else 1.
-    isEpisodeEndMet(world: any): any {
+    isEpisodeEndMet(world: any) {
       // The dwords 4 and 0 (pushed at 0x463b10/0x463b0e) stay on the stack as the args of [edx] (§7a stack-sharing).
       const objList = world.getCategoryList(1);
       let unit = objList.seek(4, 0);
@@ -30,7 +30,7 @@ export class CNetMsg_4913d0 extends CNetMsgBase {
 
     // Original: sub_463b74 at 0x463b74
     // vtable 0x4913d0 slot +0x4. __thiscall (ecx = this), 1 stack slot (ret 4): returns this->+0x4 == s0 ? 1 : 0.
-    isVictoryFor(player: any): any {
+    isVictoryFor(player: any) {
       if (this.player === player) {                       // pointer compare (+0x4 holds a player object, §4)
         return 1;
       }

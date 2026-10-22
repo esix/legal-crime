@@ -101,7 +101,7 @@ export class CStringTable {
     // ABI: ecx = this; s0 = group ([ebp+8]); s1 = idx ([ebp+0xc]); ret 0x8.
     // Returns a char* image VA: the entry, or 0x49ebd8 ("** Error: No text defined! **").
     /** Returns the localized string for group/index, or the 'No text defined' error string. */
-    getString(group: any, index: any): any {
+    getString(group: any, index: any) {
       if (group >= 0x25) {
         return 0x49ebd8;
       }

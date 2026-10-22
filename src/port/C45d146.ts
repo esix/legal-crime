@@ -99,7 +99,7 @@ export class C45d146 {
     // Cleanup. __thiscall: ecx = this (@0x45d2cf), plain `ret` (0x45d304). Deletes every list item, releases the
     // surface, then destroys the CList (sub_41f2c7).
     /** Deletes all player icon items, releases the surface and destroys the item list. */
-    destroyMessSend(): any {
+    destroyMessSend() {
       const items = this.playerItems;
       let item = items.navigate(4);
       if (item !== 0) {
@@ -125,7 +125,7 @@ export class C45d146 {
     // __thiscall: ecx = this (spilled @0x45d334), one stack slot s0 (ret 4 @0x45d353), never read.
     // The `push eax` @0x45d333 only reserves the local [ebp-0x4]; eax is not a param.
     /** Prepares the window by loading its bitmap; returns 1 on success, 0 on failure. */
-    openWindow(unused1: any): any {
+    openWindow(unused1: any) {
       G.data_477994.getPrimarySurface();
       const loaded = this.loadSurface();
       // inc eax → 0 if eax == 0, else 1
@@ -136,7 +136,7 @@ export class C45d146 {
     // __thiscall: ecx = this (@0x45d35d), plain `ret` (0x45d3a7/0x45d3d8). Loads Pics\MessSend.bmp into +0x0 and
     // sets its colour key from pixel (0xea, 0x1a4). Returns 1, or 0 if the surface could not be loaded.
     /** Loads Pics\MessSend.bmp and sets its colour key; returns 1, or 0 on failure. */
-    loadSurface(): any {
+    loadSurface() {
       const dib = new CDib();                 // [ebp-0x8] stack CDib (decision X2 for stack-local structs)
       dib.initDib();                                  // CDib ctor
       // "Pics\MessSend.bmp", _globals.md l.2004
@@ -162,7 +162,7 @@ export class C45d146 {
     // Pass A drops list items whose sub_45d0e6 is 0; pass B blits each item's icon (the dragged one, +0xc, with the
     // alternate source rect); pass C draws each item's text (sub_41a648) inside GetDC/ReleaseDC.
     /** Draws the background, hovered button, player icons and their names; drops dead players. */
-    drawWindow(): any {
+    drawWindow() {
       let obj: any = this;
       const backBuffer = G.data_477994.getBackBuffer();
       // [ebp-0x30] RECT: +0x0 left [ebp-0x30], +0x4 top [ebp-0x2c], +0x8 right [ebp-0x28], +0xc bottom [ebp-0x24]
@@ -272,7 +272,7 @@ export class C45d146 {
     // word: di = [ebp+0x8], si = [ebp+0xc]; ret 8). Returns 2 (button 2 box), 1 (button 1 box: every list item's player
     // gets slot +0xe8 with its zone 0..3), or 0 (an item under the cursor becomes the dragged item +0xc, or none).
     /** OK stores each player's zone (1), Cancel returns 2, else starts dragging the clicked icon (0). */
-    handleMouseDown(x: any, y: any): any {
+    handleMouseDown(x: any, y: any) {
       const clickX = lo16u(x);
       const clickY = lo16u(y);
       let coord = clickY;
@@ -342,7 +342,7 @@ export class C45d146 {
     // bx = [ebp+0xc]; ret 8). If an item is being dragged (+0xc), clamps (x-0xf, y-0xf) into the drop zone that x falls
     // in, moves the item there (sub_45dcd0) and clears +0xc.
     /** Drops the dragged icon clamped into the zone under x and clears the drag. */
-    handleMouseUp(x: any, y: any): any {
+    handleMouseUp(x: any, y: any) {
       let dropX = lo16u(x);
       let dropY = lo16u(y);
       if (this.draggedItem === 0) {
@@ -420,7 +420,7 @@ export class C45d146 {
     // bx = [ebp+0xc]; ret 8). Dragging (+0xc set): clamps (x-0xf, y-0xf) into the zone of x and moves the item
     // (sub_45dcd0). Otherwise updates the hovered button +0x4 and plays sound 9 when it changes to a button.
     /** Moves the dragged icon within its zone, or updates the hovered button with a sound. */
-    handleMouseMove(x: any, y: any): any {
+    handleMouseMove(x: any, y: any) {
       let moveX = lo16u(x);
       let moveY = lo16u(y);
       const oldHover = this.hoveredButton;
@@ -509,7 +509,7 @@ export class C45d146 {
     // Original: sub_45dc74 at 0x45dc74
     // Restore surfaces. __thiscall: ecx = this (@0x45dc79), plain `ret` (0x45dc95).
     /** Restores the window surface and reloads its bitmap on success. */
-    restoreSurface(): any {
+    restoreSurface() {
       const surf = this.surface;
       // no NULL check
       const hr = surf.restore();

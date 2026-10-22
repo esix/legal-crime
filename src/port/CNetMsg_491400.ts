@@ -10,7 +10,7 @@ export class CNetMsg_491400 extends CNetMsgBase {
     // Original: sub_463f00 at 0x463f00
     // Vtable slot +0x0 (0x491400). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = world.
     // Returns 0 if some object of world list 1 has vt+0x78 == this+0x4, else 1.
-    isEpisodeEndMet(world: any): any {
+    isEpisodeEndMet(world: any) {
       // (ret 4: pops only the 1 pushed at 0x463f0e). The dwords 4 and 0 (pushed at 0x463f0c/0x463f0a) stay on the
       // stack and are the stack args of the list call [edx] at 0x463f1e (§7a stack-sharing).
       const objList = world.getCategoryList(1);
@@ -29,7 +29,7 @@ export class CNetMsg_491400 extends CNetMsgBase {
 
     // Original: sub_463f62 at 0x463f62
     // Vtable slot +0x4 (0x491400). __thiscall (ecx = this), 1 stack slot (ret 4). Returns this+0x4 != s0.
-    isVictoryFor(player: any): any {
+    isVictoryFor(player: any) {
       if (this.player !== player) {
         return 0x1;                                     // ret 0x4 with eax = 1
       }

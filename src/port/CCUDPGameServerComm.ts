@@ -63,7 +63,7 @@ export class CCUDPGameServerComm {
     // to port htons(0x2a08) (the loop tries only 0x2a08). Returns 0 on success (or when the socket already exists),
     // 1 (WSAStartup failed), 2 (wrong Winsock version), 3 (socket/host/bind failure).
     /** WSAStartup, create and bind the UDP socket; returns 0 or an error code. */
-    openSocket(): any {
+    openSocket() {
       // [ebp-0x2a8..ebp-0x119]: WSADATA (0x190 bytes). No W32_WSADATA layout exists (spec gap): raw buffer.
       const wsaData = new Uint8Array(0x190);
       let hostEnt: any = 0;                                    // [ebp-0x118]: HOSTENT* (gethostbyname result)
@@ -138,7 +138,7 @@ export class CCUDPGameServerComm {
     // Original: sub_465657 at 0x465657
     // vt+0x10. __thiscall (ecx = this), plain ret. Returns 1 if the mutex handle +0xc is nonzero, else 0.
     /** Returns 1 if the mutex handle exists (comm initialised). */
-    isOpen(): any {
+    isOpen() {
       const result = (ult(this.mutex, 1) ? -1 : 0) + 1;
       return result;
     }
@@ -150,7 +150,7 @@ export class CCUDPGameServerComm {
     // socket non-blocking (sub_433af0) and starts the thread sub_4654a1 (sub_46cc10).
     // Returns 0 on success, 1 (gethostname), 2 (gethostbyname), 3 (inet_addr), 5 (ioctlsocket), 6 (thread start).
     /** Resolve server address, queue hello packet, start the network thread. */
-    start(hostName: any, port: any): any {
+    start(hostName: any, port: any) {
       let joinPacket: any = 0;                                      // [ebp-0x4]: CPacketAck*
       const hostNameBuf = new Uint8Array(0x100);              // [ebp-0x104..ebp-0x5]: host name buffer
       if (hostName !== 0) {
@@ -208,7 +208,7 @@ export class CCUDPGameServerComm {
     // decremented (when nonzero). *s0 = a new CPacket holding a copy of the item's payload; the item is deleted.
     // Returns 1 if an item was taken, else 0.
     /** Pop next queued game ("5 ") packet as a new CPacket; returns 1 if taken. */
-    receiveGamePacket(outPacket: any): any {
+    receiveGamePacket(outPacket: any) {
       let result = this.lock();
       if (result === 0) {
         return 0;
@@ -239,7 +239,7 @@ export class CCUDPGameServerComm {
     // vt+0x20. __thiscall (ecx = this, @0x46589e), 1 stack slot (ret 4): s0 = CPacket** out-param (ref).
     // Same as sub_4657d0 for queue +0x184, without the "5 " counter. Returns 1 if an item was taken, else 0.
     /** Pop next queued control/message packet as a new CPacket; returns 1 if taken. */
-    receiveMessagePacket(outPacket: any): any {
+    receiveMessagePacket(outPacket: any) {
       let locked = this.lock();
       if (locked === 0) {
         return 0;
@@ -271,7 +271,7 @@ export class CCUDPGameServerComm {
     // the items of sub_4661c3 (dropping each sent one with sub_4661e0) and of sub_466221; then Sleep(10).
     // direct field accesses.
     /** Network thread loop: keep-alives, receive, dispatch, send and resend packets. */
-    runThreadLoop(): any {
+    runThreadLoop() {
       const packetRef = localRef(0);                         // [ebp-0x14]: packet pointer (out-param of sub_465940, then plain local)
       let result = 1;
       this.isThreadRunning = result;
@@ -361,7 +361,7 @@ export class CCUDPGameServerComm {
     // 5000 ms for the thread handle +0x10; on WAIT_FAILED logs "CCUDPGameServerComm::Stop wait failed" with
     // GetLastError() (sub_437280).
     /** Clear run flag and wait up to 5 s for the network thread. */
-    stop(): any {
+    stop() {
       if (this.isThreadRunning !== 0) {
         this.isThreadRunning = 0;
         const waitResult = WaitForSingleObject(this.threadHandle, 0x1388);
@@ -381,7 +381,7 @@ export class CCUDPGameServerComm {
     // CPacketAck copy of s0 (sub_45a9d0) stamped with sequence +0x134 (then incremented modulo 0xffffffff), id 0 and
     // ack +0x138, and appends it to queue +0x164 (mode 8). Returns 1, or 0 if the mutex was not acquired.
     /** Wrap packet in a sequenced CPacketAck and queue it for sending. */
-    sendPacket(packet: any): any {
+    sendPacket(packet: any) {
       const locked = this.lock();
       if (locked === 0) {
         return 0;
@@ -401,7 +401,7 @@ export class CCUDPGameServerComm {
     // s1 = value (dword). Stores s1 into the +0x144 int32[3] array when index < 3 (signed 16-bit compare).
     // _abi.json returns ax-only.
     /** Store resend timeout for retry index (0..2). */
-    setRetryTimeout(index: any, ms: any): any {
+    setRetryTimeout(index: any, ms: any) {
       const slot = (index << 16) >> 16;
       if (slot >= 3) {
         // ax-only: ax = word s0; the upper 16 bits of eax are the caller's stale eax.
@@ -419,7 +419,7 @@ export class CCUDPGameServerComm {
     // vtable 0x491780 slot +0x30; __thiscall (ecx = this), 1 stack slot (ret 4): s0 = index (int16, low word read).
     // Returns +0x144[index] when index < 2 (signed 16-bit compare), else +0x14c (= +0x144[2]).
     /** Return resend timeout for retry index, clamped to entry 2. */
-    getRetryTimeout(index: any): any {
+    getRetryTimeout(index: any) {
       const idx = (index << 16) >> 16;
       if (idx < 2) {
         // UNVERIFIED: a negative index (ax < 0) makes the original read before +0x144; ported literally.
@@ -431,7 +431,7 @@ export class CCUDPGameServerComm {
     // Original: sub_465f33 at 0x465f33
     // vtable 0x491780 slot +0x34; __thiscall (ecx = this), 1 stack slot (ret 4): s0 = value. Sets +0x140.
     /** Set keep-alive interval field +0x140 (default 1500 ms). */
-    setKeepAliveInterval(ms: any): any {
+    setKeepAliveInterval(ms: any) {
       this.keepAliveInterval = ms | 0;
       return ms;
     }
@@ -439,7 +439,7 @@ export class CCUDPGameServerComm {
     // Original: sub_465f50 at 0x465f50
     // vtable 0x491780 slot +0x3c; __thiscall (ecx = this), 1 stack slot (ret 4): s0 = value. Sets +0x150.
     /** Set in-flight packet window +0x150 (default 2). */
-    setSendWindow(count: any): any {
+    setSendWindow(count: any) {
       this.sendWindow = count | 0;
       return count;
     }
@@ -447,7 +447,7 @@ export class CCUDPGameServerComm {
     // Original: sub_465f70 at 0x465f70
     // vtable 0x491780 slot +0x40; __thiscall (ecx = this), plain ret. Returns +0x150.
     /** Return in-flight packet window +0x150. */
-    getSendWindow(): any {
+    getSendWindow() {
       return this.sendWindow;
     }
 
@@ -455,7 +455,7 @@ export class CCUDPGameServerComm {
     // vtable 0x491780 slot +0x04; __thiscall (ecx = this), plain ret. Under the mutex (sub_465a30 / sub_465a13)
     // returns word +0x1a6 zero-extended (esi = 2 before `mov si, word`), else 2.
     /** Returns max-player word +0x1a6 read under the mutex, 2 if lock fails. */
-    getMaxPlayers(): any {
+    getMaxPlayers() {
       let result = 2;
       const locked = this.lock();
       if (locked !== 0) {
@@ -469,7 +469,7 @@ export class CCUDPGameServerComm {
     // vtable 0x491780 slot +0x38; __thiscall (ecx = this), 1 stack slot (ret 4): s0 = value (int16, low word read).
     // Under the mutex stores word +0x1a6. eax at return = sub_465a30's 0, or sub_465a13's result.
     /** Store max-player word +0x1a6 under the mutex. */
-    setMaxPlayers(count: any): any {
+    setMaxPlayers(count: any) {
       let result = this.lock();
       if (result !== 0) {
         this.maxPlayers = (count << 16) >> 16;
@@ -482,7 +482,7 @@ export class CCUDPGameServerComm {
     // vtable 0x491780 slot +0x08; __thiscall (ecx = this), 1 stack slot (ret 4, never read). Tail-calls
     // this->vtable[0x58] (sub_466334, average of +0x1b4) and returns its eax.
     /** Returns average server round-trip time; player id ignored. */
-    getPlayerPing(playerId: any): any {
+    getPlayerPing(playerId: any) {
       // s0 is not read (ret 0x4 @0x465fea).
       return this.getAverageRoundTrip();
     }
@@ -491,7 +491,7 @@ export class CCUDPGameServerComm {
     // vtable 0x491780 slot +0x48; __thiscall (ecx = this), plain ret. Under the mutex returns 1 when +0x13c != 0,
     // else 0 (also 0 when the mutex wait fails).
     /** Returns 1 under the mutex when queued "5 " game packet count is nonzero. */
-    hasQueuedGamePackets(): any {
+    hasQueuedGamePackets() {
       let result = 0;
       const locked = this.lock();
       if (locked !== 0) {
@@ -507,7 +507,7 @@ export class CCUDPGameServerComm {
     // vtable 0x491780 slot +0x58; __thiscall (ecx = this), plain ret. Returns the sum of the 10 int32 samples
     // +0x1b4..+0x1db divided by 10 (signed idiv).
     /** Average of the 10 round-trip time samples. */
-    getAverageRoundTrip(): any {
+    getAverageRoundTrip() {
       let sum = 0;
       let i = 0;
       const count = 10;                                     // = &roundTripSamples (+0x1b4)[10]
@@ -523,7 +523,7 @@ export class CCUDPGameServerComm {
     // +0x1dc[+0x204] and advances the ring index +0x204 = (+0x204 + 1) % 10 (signed idiv). eax at return = the
     // idiv quotient.
     /** Store ping timestamp into the 10-entry ring and advance index. */
-    recordPingSent(timestamp: any): any {
+    recordPingSent(timestamp: any) {
       let result = timestamp;
       const slot = this.pingRingIndex;
       this.pingSentTicks[slot] = result;
@@ -538,7 +538,7 @@ export class CCUDPGameServerComm {
     // Finds the +0x1dc slot equal to s0; stores now (sub_408b87) - stamp into the matching +0x1b4 slot and resets
     // the +0x1dc slot to -1000. eax at return = the stored difference, or the last +0x1dc value read when no slot matches.
     /** Match echoed ping timestamp, store round-trip time sample. */
-    recordPingReply(timestamp: any): any {
+    recordPingReply(timestamp: any) {
       let i = 0;                                        // index into +0x1dc
       const count = 10;                                     // = &pingSentTicks (+0x1dc)[10] = this+0x204
       let value;
@@ -560,7 +560,7 @@ export class CCUDPGameServerComm {
     // Original: sub_466400 at 0x466400
     // Deleting dtor (vtable 0x491780 slot +0). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flags.
     /** Deleting destructor; frees memory when flags bit 0 set. */
-    destroy(flags: any): any {
+    destroy(flags: any) {
         this.destructCUDPGameServerComm();
         if ((flags & 0x1) !== 0) {
           crtOperatorDelete(this);
@@ -571,14 +571,14 @@ export class CCUDPGameServerComm {
     // Original: sub_466430 at 0x466430
     // Vtable slot +0x44 (0x491780). Empty body. ecx and s0 not read (Q1: takes ecx). 1 stack slot (ret 4).
     /** Empty stub; argument ignored. */
-    setServerOption(value: any): any {
+    setServerOption(value: any) {
       return; // eax not set: original returns caller's stale eax
     }
 
     // Original: sub_466440 at 0x466440
     // Vtable slot +0x4c (0x491780). ecx not read (Q1: takes ecx). No stack slots (plain ret).
     /** Stub that always returns 1. */
-    isServerConnected(): any {
+    isServerConnected() {
       return 0x1;
     }
 
@@ -588,7 +588,7 @@ export class CCUDPGameServerComm {
     // sender SOCKADDR_IN by value) whose sequence/id/ack (sub_45a8e4) come from the 9-byte header (ntohl dword, byte,
     // ntohl dword) and whose payload (sub_443150) is the rest. Returns 1 when a packet was taken, else 0.
     /** recvfrom one datagram into a new CPacketAck (*outPacket); returns 1 if one was read, else 0. */
-    receiveDatagram(outPacket: any): any {
+    receiveDatagram(outPacket: any) {
       const fromLen = localRef(0x10);
       const fromAddr = zeroInit({}, 'SOCKADDR_IN');         // [ebp-0x18..ebp-0x9]: sender SOCKADDR_IN
       const recvBuf = new Uint8Array(0x10a);              // [ebp-0x124..ebp-0x1b]: receive buffer
@@ -618,7 +618,7 @@ export class CCUDPGameServerComm {
     // Original: sub_465a13 at 0x465a13
     // Unlock. __thiscall (ecx = this), plain ret. ReleaseMutex(+0xc); returns its result.
     /** Releases the comm mutex (+0xc); returns ReleaseMutex's result. */
-    unlock(): any {
+    unlock() {
       const result = ReleaseMutex(this.mutex);
       return result;
     }
@@ -627,7 +627,7 @@ export class CCUDPGameServerComm {
     // Lock. __thiscall (ecx = this), plain ret. Returns 1 if the mutex +0xc exists and WaitForSingleObject(+0xc, 2500)
     // returns WAIT_OBJECT_0 (0), else 0.
     /** Waits up to 2500 ms for the comm mutex (+0xc); returns 1 if acquired, else 0. */
-    lock(): any {
+    lock() {
       let result = this.mutex;
       if (result !== 0) {
         result = WaitForSingleObject(result, 0x9c4);
@@ -644,7 +644,7 @@ export class CCUDPGameServerComm {
     // "-1 10" CPacket (sub_443020) on +0x184 (deleted if the insert fails); 0xe and others do nothing. s0 is always
     // deleted (vt[0](1)). Returns the last eax (tracked below; the only caller, sub_465b81 @0x465d0a, ignores it).
     /** Applies a control packet: type 0xb sets own id, 0xd queues a reply message; deletes it. */
-    applyControlPacket(packet: any): any {
+    applyControlPacket(packet: any) {
       let result = packet.parseControlType();
       if (result === 0xb) {
         const idRef = localRef(0);                        // [ebp-0x4]: byte out-param (always written by sub_45a6e0)
@@ -676,7 +676,7 @@ export class CCUDPGameServerComm {
     // __thiscall (ecx = this, saved at [ebp-0x4] @0x465b05), 1 stack slot (ret 4): s0 = packet. Appends s0 to queue
     // +0x184 (sub_41f3e0 mode 8); deletes it if the insert fails. Returns the last eax (the only caller ignores it).
     /** Appends a message packet to the message inbox (+0x184); deletes it if insert fails. */
-    enqueueMessagePacket(packet: any): any {
+    enqueueMessagePacket(packet: any) {
       let result = this.messagePacketInbox.insertItem(8, packet);
       if ((result & 0xffff) !== 1 && packet !== 0) {
         result = packet.destroy(1);
@@ -689,7 +689,7 @@ export class CCUDPGameServerComm {
     // (sub_4651b0) in +0x13c, then appends s0 to queue +0x174 (mode 8); deletes it if the insert fails. Returns the last
     // eax (the only caller ignores it).
     /** Counts "5 " packets, appends to the game inbox (+0x174); deletes it if insert fails. */
-    enqueueGamePacket(packet: any): any {
+    enqueueGamePacket(packet: any) {
       let result: any = isTurnSequencePacket(packet);
       if ((result & 0xffff) !== 0) {
         result = this;
@@ -707,7 +707,7 @@ export class CCUDPGameServerComm {
     // Builds the datagram [htonl(seq) dword, id byte, htonl(ack) dword, payload] in a stack buffer and sendto()s it to
     // the server address +0x24. On success marks the packet as sent (sub_45a0d0) and returns 1, else 0.
     /** Serializes header+payload and sendto()s it to the server; marks sent, returns 1 on success. */
-    transmitToServer(packet: any): any {
+    transmitToServer(packet: any) {
       const sendBuf = new Uint8Array(0x10c);              // [ebp-0x10c..ebp-0x1]: send buffer
       let value = packet.getSequence();
       value = Ordinal_WSOCK32_8(value);
@@ -738,7 +738,7 @@ export class CCUDPGameServerComm {
     // and a packet with a new sequence number is inserted into list +0x154 in order; then the in-order counter
     // +0x138 is advanced over consecutive items. A duplicate / old packet is deleted (vtable +0x0, flag 1).
     /** Handles ping replies, trims acked sends, inserts new packets in sequence order and advances seq. */
-    acceptIncomingPacket(packet: any): any {
+    acceptIncomingPacket(packet: any) {
       let result = packet.isTextControlMessage();
       if (result !== 0) {
         result = packet.getControlMessageType();
@@ -814,7 +814,7 @@ export class CCUDPGameServerComm {
     // __thiscall (ecx = this), plain ret. If the head of list +0x154 has sequence <= +0x138 (sub_465160), removes it
     // from the list (sub_41f670) and returns it; else returns 0.
     /** Removes and returns the head of the receive list if its sequence is due, else 0. */
-    popInOrderPacket(): any {
+    popInOrderPacket() {
       const queue = this.receiveQueue;
       const packet = queue.navigate(4);
       if (packet !== 0) {
@@ -830,7 +830,7 @@ export class CCUDPGameServerComm {
     // Original: sub_4661c3 at 0x4661c3
     // __thiscall (ecx = this), plain ret. Returns the head of list +0x164 (sub_41f3c2(list, 4)).
     /** Returns the head of the outgoing send queue (+0x164) without removing it. */
-    peekOutgoingPacket(): any {
+    peekOutgoingPacket() {
       return this.sendQueue.navigate(4);
     }
 
@@ -838,7 +838,7 @@ export class CCUDPGameServerComm {
     // __thiscall (ecx = this), plain ret. Moves the head of list +0x164 to the tail of list +0x194, after
     // sub_45a0d0 on it. eax at return = 0 (empty list) or sub_41f3e0's result.
     /** Timestamps the outgoing queue head and moves it to the awaiting-ack list (+0x194). */
-    moveSentToAwaitingAck(): any {
+    moveSentToAwaitingAck() {
       const sendQ = this.sendQueue;
       const packet = sendQ.navigate(4);
       let result = packet;
@@ -854,7 +854,7 @@ export class CCUDPGameServerComm {
     // __thiscall (ecx = this), plain ret. Scans list +0x194 for the first item whose time (sub_45a0f8) + 0x5dc is
     // before now (sub_408b87; signed compare), calls sub_45a0d0 on it and returns it; else returns 0.
     /** Returns the first awaiting-ack packet older than 1500 ms (re-timestamped), else 0. */
-    findPacketToResend(): any {
+    findPacketToResend() {
       const ackList = this.awaitingAckList;
       let packet = ackList.navigate(4);
       if (packet === 0) {
@@ -878,7 +878,7 @@ export class CCUDPGameServerComm {
     // __thiscall (ecx = this), 1 stack slot (ret 4): s0 = acknowledged sequence. Removes items from the head of list
     // +0x194 while their sequence <= s0 (sub_465160). eax at return = the last sub_41f3c2 / sub_465160 result.
     /** Removes awaiting-ack packets whose sequence is <= the acknowledged sequence. */
-    releaseAckedPackets(ackSequence: any): any {
+    releaseAckedPackets(ackSequence: any) {
       const list = this.awaitingAckList;
       let packet = list.navigate(4);
       let result = packet;

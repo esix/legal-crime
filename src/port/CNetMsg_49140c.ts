@@ -13,7 +13,7 @@ export class CNetMsg_49140c extends CNetMsgBase {
     // Vtable slot +0x0 (0x49140c). ecx not read (Q1: takes ecx). 1 stack slot (ret 4): s0 = world.
     // Counts (int16, di) the objects of world list 2 with vt+0x54 != 0. Returns 1 if the count is 0, or if it is
     // 1 and the list's CList count (sub_414d80) is > 1 (signed word); else 0.
-    isEpisodeEndMet(world: any): any {
+    isEpisodeEndMet(world: any) {
       let aliveCount = 0;                                      // only di is used afterwards
       // (ret 4: pops only the 2 pushed at 0x463fa2). The dwords 4 and 0 (pushed at 0x463fa0/0x463f9f) stay on the
       // stack and are the stack args of the list call [edx] at 0x463fb2 (§7a stack-sharing).
@@ -41,7 +41,7 @@ export class CNetMsg_49140c extends CNetMsgBase {
     // Original: sub_464010 at 0x464010
     // Vtable slot +0x4 (0x49140c). ecx not read (Q1: takes ecx). 1 stack slot (ret 4): s0 = object.
     // Returns 1 if s0->vt[+0x54]() != 0, else 0.
-    isVictoryFor(player: any): any {
+    isVictoryFor(player: any) {
       const alive = player.isAlive();
       // inc eax  -> (eax == 0) ? 0 : 1
       return (alive >>> 0) < 0x1 ? 0 : 0x1;

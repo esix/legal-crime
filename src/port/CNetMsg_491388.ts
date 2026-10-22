@@ -6,7 +6,7 @@ import { CNetMsgBase } from "./classes.ts";
 
 // vtable 0x491388
 export class CNetMsg_491388 extends CNetMsgBase {
-    isEpisodeEndMet(..._args: any[]): any { return sub_463684(); }   // not ported (dead code)
+    isEpisodeEndMet(..._args: any[]) { return sub_463684(); }   // not ported (dead code)
 
-    isVictoryFor(..._args: any[]): any { return sub_463740(); }   // not ported (dead code)
+    isVictoryFor(..._args: any[]) { return sub_463740(); }   // not ported (dead code)
 }

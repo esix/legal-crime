@@ -30,7 +30,7 @@ export class CAIPlayer extends CPlayer {
     // If the cell holds a business (vt+0 == 0) owned by another player who is not an ally (relation != 2), a 50%
     // AI roll (sub_461660) and the building's vt+0x16c != 2: posts a CCommand_Id34 (sub_428bc8) and returns 1.
     /** If cell holds a non-allied rival business, 50% chance to send unit against it. */
-    tryTargetBusinessAt(cell: any, unit: any): any {
+    tryTargetBusinessAt(cell: any, unit: any) {
       // register/stack-local &this->world, Players.md §3
       if (this.world.isCellInMapBounds(cell) === 0) {
         return 0;
@@ -70,7 +70,7 @@ export class CAIPlayer extends CPlayer {
     // radius around the unit's cell (vt+0x60 = packed x | y<<16) and calls this->vt+0x150 (sub_461690) on each
     // cell of the ring border until one returns nonzero, for at most 0x1f4 rings.
     /** Scan growing square rings around the unit for a rival business to target. */
-    searchBusinessTargetNear(unit: any): any {
+    searchBusinessTargetNear(unit: any) {
       const pos = unit.getPosition();
       const posX = lo16s(pos);               // word [ebp-0x20] (low half; only 16-bit sums are used)
       const posY = hi16s(pos);               // word [ebp-0x1e] (high half; `add ecx, dword [ebp-0x1e]` low 16 bits)
@@ -131,7 +131,7 @@ export class CAIPlayer extends CPlayer {
     // (+0x1e8 → +0x1f0) — all CCommand_Id23 mode 3 — or else, by income vs param +0x220, either this->vt+0x120
     // (sub_461781, business search) or a CCommand_Id23 mode 2 on its own HQ when the HQ distance >= 10.0f.
     /** Order a unit to attack targets, hunt businesses, or return to the HQ. */
-    assignUnitOrder(unit: any): any {
+    assignUnitOrder(unit: any) {
       let cmd;
       let res = unit.isAiControlDisabled();
       if (lo16u(res) !== 0) {
@@ -219,7 +219,7 @@ export class CAIPlayer extends CPlayer {
     // vtable slot +0x124; fastcall (ecx = this), plain ret. Returns the first list-1 object that is active (vt+0x54),
     // vt+0x18c != 7, owned by this player (vt+0x78) and whose vt+0xa0 is 0; else 0.
     /** Return first owned active non-Cadillac unit with no current command. */
-    findIdleUnit(): any {
+    findIdleUnit() {
       const objList = this.world.getCategoryList(1);
       let unit = objList.seek(4, 0);
       if (unit === 0) {
@@ -239,7 +239,7 @@ export class CAIPlayer extends CPlayer {
     // vtable slot +0x128; fastcall (ecx = this), plain ret. If the player has an HQ (vt+0x8c), posts a
     // CCommand_Id22 (sub_4274b5) with id 0 on it.
     /** Post a recruit command for unit type 0 (thug) on the HQ. */
-    recruitThug(): any {
+    recruitThug() {
       const hq = this.findHeadquarters();
       if (hq === 0) {
         return hq;
@@ -254,7 +254,7 @@ export class CAIPlayer extends CPlayer {
     // vtable slot +0x158; fastcall (ecx = this), plain ret. Picks a CCommand_Id22 id from the requirement checks
     // vt+0xb8 (sub_4310a0): cat 6 → 2, cat 3 → 9, cat 2 → 8, else (vt+0xb8(0) != 0).
     /** Choose the best recruitable unit type available from current favours. */
-    chooseRecruitType(): any {
+    chooseRecruitType() {
       if (this.hasFavoursFor(6) !== 0) {
         return 2;
       }
@@ -273,7 +273,7 @@ export class CAIPlayer extends CPlayer {
     // vtable slot +0x12c; fastcall (ecx = this), plain ret. If the player has an HQ (vt+0x8c), posts a
     // CCommand_Id22 on it with the id chosen by vt+0x158 (sub_461bd7).
     /** Post a recruit command on the HQ for the type chosen by chooseRecruitType. */
-    recruitBestUnit(): any {
+    recruitBestUnit() {
       const hq = this.findHeadquarters();
       if (hq === 0) {
         return hq;
@@ -290,7 +290,7 @@ export class CAIPlayer extends CPlayer {
     // vt+0x18c != 7 and != AI param +0x240, owned by this player (vt+0x78), vt+0xa0 == 0 and vt+0x11c == 0,
     // calls this->vt+0x140 (sub_4618d0) on it.
     /** Give orders to every idle owned unit via assignUnitOrder. */
-    orderIdleUnits(): any {
+    orderIdleUnits() {
       const objList = this.world.getCategoryList(1);
       let unit = objList.seek(4, 0);
       if (unit !== 0) {
@@ -312,7 +312,7 @@ export class CAIPlayer extends CPlayer {
     // building (+0x20 == 3 or == building vt+0x16c; +0x8 equal to the building's entry +0x8), this AI's personality
     // (+0xc == this+0x1f8), passes vt+0xcc and is affordable (cash + 100000 > price, unsigned); else 0.
     /** Pick the most expensive affordable business type fitting building and AI personality. */
-    chooseBusinessType(building: any): any {
+    chooseBusinessType(building: any) {
       const curType = building.getBusinessType();
       let bestCost = 0;
       let bestType = 0;
@@ -348,7 +348,7 @@ export class CAIPlayer extends CPlayer {
     // vt+0x190 == 0 and vt+0xa0 == 0, picks the one nearest to the HQ (HQ vt+0x100 distance, start 10000000.0f) for
     // which vt+0x144 (sub_461d40) returns nonzero, and posts a CCommand_Id21 (sub_427000) on it with that index.
     /** Open the best affordable business in the empty owned building nearest the HQ. */
-    openBusinessNearHq(): any {
+    openBusinessNearHq() {
       let bestBuilding = 0;
       let bestDist = toFloat32(fromDouble(ro_f32(0x491184)));
       let bestType = 0;
@@ -394,7 +394,7 @@ export class CAIPlayer extends CPlayer {
     // vtable slot +0x134; fastcall (ecx = this), plain ret (0x461f87). Executes the plan flags set by sub_4620d7:
     // with an HQ whose vt+0xa0 is 0, +0x1d4 → vt+0x12c, else +0x1d8 → vt+0x128; then +0x1dc → vt+0x13c.
     /** Carry out plan flags: recruit best/thug if HQ idle, then open a business. */
-    executePlan(): any {
+    executePlan() {
       let res = this.findHeadquarters();
       const hq = res;
       if (hq !== 0) {
@@ -418,7 +418,7 @@ export class CAIPlayer extends CPlayer {
     // Over list-1 objects that are active (vt+0x54) and owned by s0 (vt+0x78): returns the sum of the read-only
     // int16 table 0x491188[vt+0x18c]; *s2 += vt+0x170; *s1 counts those with vt+0x18c == 0.
     /** Sum unit strength weights for a player's units; output thug count and salaries. */
-    measureArmyStrength(player: any, thugCountOut: any, salaryTotalOut: any): any {
+    measureArmyStrength(player: any, thugCountOut: any, salaryTotalOut: any) {
       let strength = 0;
       const objList = this.world.getCategoryList(1);
       let unit = objList.seek(4, 0);
@@ -445,7 +445,7 @@ export class CAIPlayer extends CPlayer {
     // that is active (vt+0x54), not owned by this player (vt+0x78), vt+0x18c != 7 and nearer than 30.0f to the HQ
     // (HQ vt+0x100); else 0.
     /** Return a rival non-Cadillac unit within 30 cells of the HQ, or null. */
-    findIntruderNearHq(): any {
+    findIntruderNearHq() {
       const objList = this.world.getCategoryList(1);
       let unit = objList.seek(4, 0);
       const hq = this.findHeadquarters();
@@ -474,7 +474,7 @@ export class CAIPlayer extends CPlayer {
     // vtable slot +0x138 (0x4911bc). __thiscall (ecx = this), plain `ret` (0x462331), no stack slots.
     // Recomputes the AI plan flags 0x1d4..0x1ec and the targets 0x1f0 / 0x1f4.
     /** Recompute AI plan flags and target unit/player from strength, cash and income. */
-    updatePlan(): any {
+    updatePlan() {
       // six dword stores 0x1d4..0x1e8, then 0x1f4, 0x1f0 (0x1ec not cleared)
       this.wantsRecruitBest = 0;
       this.wantsRecruitThug = 0;
@@ -596,7 +596,7 @@ export class CAIPlayer extends CPlayer {
     // vtable slot +0x148 (0x4911bc). __thiscall (ecx = this), plain `ret` (0x46245b), no stack slots.
     // Builds a CCommand_Id26 from AI params 5..9 (as float[5]) and posts it to the world.
     /** Post a command setting bribe shares from AI parameters 5..9. */
-    applyBribeAllocation(): any {
+    applyBribeAllocation() {
       const shares = new Float32Array(5);                 // [ebp-0x14..-0x4]: float[5] stack local
       shares[0] = toFloat32(fromInt32(this.aiParams[5]));
       shares[1] = toFloat32(fromInt32(this.aiParams[6]));
@@ -612,7 +612,7 @@ export class CAIPlayer extends CPlayer {
     // Original: sub_462460 at 0x462460
     // vtable slot +0x15c (0x4911bc). __thiscall (ecx = this, s0 = index, s1 = value), ret 8 (0x46247a).
     /** Set an AI tuning parameter (+0x210[index]). */
-    setAiParam(index: any, value: any): any {
+    setAiParam(index: any, value: any) {
       // UNVERIFIED: no bounds check in the original; an index outside 0..12 writes past aiParams (+0x210) (all callers use 0..11).
       this.aiParams[index] = value | 0;
       return value;
@@ -621,7 +621,7 @@ export class CAIPlayer extends CPlayer {
     // Original: sub_462480 at 0x462480
     // vtable slot +0x24 (0x4911bc). __thiscall (ecx = this), plain `ret` (0x46258a), no stack slots.
     // Calls the CPlayer slot-0x24 base, then schedules events 0x44d..0x450 at world time + 60/120/180/180.
-    onAddedToWorld(): any {
+    onAddedToWorld() {
       const timeA = new CPtr();                // [ebp-0x24] stack CPtr (decision X2 / X3)
       const dueA = new CPtr();                // [ebp-0x20]
       const timeB = new CPtr();                // [ebp-0x1c]
@@ -659,7 +659,7 @@ export class CAIPlayer extends CPlayer {
     // vtable slot +0x2c (0x4911bc, event handler). __thiscall (ecx = this, s0 = event code), ret 4.
     // Events 0x44d..0x450 run AI slots 0x130/0x134/0x138/0x148 (the first three reschedule themselves);
     // other codes go to the CPlayer base handler sub_430a58.
-    onTimerEvent(eventCode: any): any {
+    onTimerEvent(eventCode: any) {
       const timeA = new CPtr();                // [ebp-0x18] stack CPtr (decision X2 / X3)
       const dueA = new CPtr();                // [ebp-0x14]
       const timeB = new CPtr();                // [ebp-0x10]
@@ -714,7 +714,7 @@ export class CAIPlayer extends CPlayer {
     // vtable slot +0x160 (0x4911bc). __thiscall (ecx = this, s0 = difficulty, low word read), ret 4 (0x462813).
     // Overwrites AI parameters through slot 0x15c (vt+0x15c(index, value)).
     /** Overwrite AI tuning parameters according to the difficulty level. */
-    applyDifficulty(level: any): any {
+    applyDifficulty(level: any) {
       const difficulty = lo16u(level);
       if (difficulty === 0x1) {
         this.setAiParam(5, 0x64);
@@ -771,7 +771,7 @@ export class CAIPlayer extends CPlayer {
 
     // Original: sub_462940 at 0x462940
     // vtable slot +0x88 (0x4911bc). __thiscall (ecx = this), plain `ret` (0x462956). Returns player index + 1.
-    getPlayerNumber(): any {
+    getPlayerNumber() {
       // UNVERIFIED: only ax is computed; the upper 16 bits of eax are the upper half of the `this` pointer
       // (_abi.json returns "eax"). The 16-bit value is returned; each caller extends ax itself.
       return ((this.playerIndex + 1) << 16) >> 16;

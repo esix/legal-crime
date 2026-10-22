@@ -17,7 +17,7 @@ export class CControl_Id31 extends CControl {
     // vtable slot +0x48 (Read). thiscall: ecx = this; s0 = stream (CGameInput*) [ebp+8]; ret 4 (0x403e83).
     // Stream slot +0x10 = read int16 into an int16* (ControlsCommands.md "Stream interfaces"; ret 4).
     // Returns eax of the last stream call (eax is not set after it).
-    readFromStream(stream: any): any {
+    readFromStream(stream: any) {
         let lastResult = stream.readInt16(ref(this, 'field_0x88'));
         let idx = 0;
         if (i16(this.blockRecordCount) > idx) {
@@ -40,7 +40,7 @@ export class CControl_Id31 extends CControl {
     // The `push dword` reads below are argument-widening reads: the callee uses the low 16 bits only,
     // so each is ported as the int16 field it starts at.
     // Returns eax of the last stream call (eax is not set after it).
-    writeToStream(stream: any): any {
+    writeToStream(stream: any) {
         let lastResult = stream.writeInt16(this.blockRecordCount);
         let idx = 0;
         if (i16(this.blockRecordCount) > idx) {
@@ -59,7 +59,7 @@ export class CControl_Id31 extends CControl {
     // Original: sub_403f00 at 0x403f00
     // vtable slot +0x2c (Execute). thiscall: ecx = this; s0 = [ebp+8] never read (ret 4 @0x403f27). Returns 1.
     // (`push eax` @0x403f03 only reserves the local [ebp-4]; eax is not a parameter.)
-    onTimerEvent(eventCode: any): any {
+    onTimerEvent(eventCode: any) {
         const control01 = G.data_4a0cbc;                      // CControl_Id01 stored by sub_403457
         // push dword [this+0x88] (s1; argument-widening read, X1; callee sub_403607 reads
         // movsx word [ebp+0xc] @0x40360d); push this+0x10 (s0, memmove source in sub_403607 -> FieldPtr, §12b);
@@ -69,7 +69,7 @@ export class CControl_Id31 extends CControl {
 
     // Original: sub_404be0 at 0x404be0
     // vtable slot +0x50 (type id). ecx not read (taken first per §7a Q1); no stack input; plain ret (0x404be6).
-    getFactoryId(): any {
+    getFactoryId() {
         // al-only; upper 24 bits of eax are the caller's stale eax.
         return 0x1f;
     }

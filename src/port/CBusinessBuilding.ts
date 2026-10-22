@@ -62,7 +62,7 @@ import { clearGameHudButton, setGameHudButton } from "./free_433b20.js";
 export class CBusinessBuilding extends CStaticObject {
     // Original: sub_420d80 at 0x420d80
     // vtable slot +0x24 (placed on map: schedule timers); fastcall (this), plain ret (0x420e4a).
-    onAddedToWorld(): any {
+    onAddedToWorld() {
       const nowTmp = new CPtr();  // [ebp-0x18] stack CPtr (decision X2 / X3)
       const nowTmp2 = new CPtr();  // [ebp-0x14] stack CPtr (decision X2 / X3)
       const weekTmp = new CPtr();  // [ebp-0x10] stack CPtr (decision X2 / X3)
@@ -95,7 +95,7 @@ export class CBusinessBuilding extends CStaticObject {
 
     // Original: sub_420e50 at 0x420e50
     // vtable slot +0xe0; fastcall (this), plain ret (0x420e6b). Base call, then +0xd4 = +0xb4.
-    updateRelation(): any {
+    updateRelation() {
       super.updateRelation();
       const type = this.businessType;
       this.displayedBusinessType = type;
@@ -105,7 +105,7 @@ export class CBusinessBuilding extends CStaticObject {
     // Original: sub_420e70 at 0x420e70
     // vtable slot +0x1a0; thiscall (this, s0 = float* out), ret 4. s0 is a ref; returns s0.
     /** Writes the district multiplier (1.0, 1.25, ...) into outFactor and returns it. */
-    getDistrictIncomeFactor(outFactor: any): any {
+    getDistrictIncomeFactor(outFactor: any) {
       const blk = this.parentBlock;
       const districtClass = blk.getDistrictClass();
       if (districtClass === 0) {
@@ -125,7 +125,7 @@ export class CBusinessBuilding extends CStaticObject {
     // Original: sub_420ec7 at 0x420ec7
     // vtable slot +0x1a4; ecx not read (arg1 per Q1, §7a); s0 = float* out (ref, §4), ret 4 (0x420ed2). Returns s0.
     /** Writes constant 1.0 into outFactor; multiplier applied to table +0x18. */
-    getRiskFactor(outFactor: any): any {
+    getRiskFactor(outFactor: any) {
       const st0 = fromInt32(1);
       outFactor.set(toFloat32(st0));
       return outFactor;
@@ -133,7 +133,7 @@ export class CBusinessBuilding extends CStaticObject {
 
     // Original: sub_420ed5 at 0x420ed5
     // vtable slot +0x2c (timer event); thiscall (this, s0 = event id, read as word), ret 4 (0x42101c). Returns 1.
-    onTimerEvent(eventCode: any): any {
+    onTimerEvent(eventCode: any) {
       const code = lo16s(eventCode);
       if (code === 0x4) {
         const nowTmp = new CPtr();  // [ebp-0x38] stack CPtr (decision X2 / X3)
@@ -194,7 +194,7 @@ export class CBusinessBuilding extends CStaticObject {
 
     // Original: sub_4211f0 at 0x4211f0
     // vtable slot +0x74 (SetOwner); thiscall (this, newOwner), ret 4 (0x4212bf).
-    setOwner(owner: any): any {
+    setOwner(owner: any) {
       const oldOwner = this.owner;
       if (oldOwner !== owner) {
         let changed = 0;
@@ -237,7 +237,7 @@ export class CBusinessBuilding extends CStaticObject {
     // Original: sub_421370 at 0x421370
     // vtable slot +0x10 (draw info panel); thiscall (this, panel, s1), ret 8 (0x421825); [ebp+0xc] is not read.
     // edi = this. [ebp-0x11c..ebp-0x1d] is a char[0x100] sprintf buffer; [ebp-0x1c] a word counter.
-    drawInfoPanel(surface: any, shiftHeld: any): any {
+    drawInfoPanel(surface: any, shiftHeld: any) {
       // UNVERIFIED: original can overflow the 0x100-byte stack buffer [ebp-0x11c] in the sprintf calls below
       // (X8, unbounded sprintf); an overflow would run into the locals at [ebp-0x1c..ebp-0x4].
       const msgBuffer = new Int8Array(0x100); // stack char[0x100] at [ebp-0x11c..ebp-0x1d]
@@ -538,34 +538,34 @@ export class CBusinessBuilding extends CStaticObject {
 
     // Original: sub_421c53 at 0x421c53
     // vtable slot +0x0 (GetKind); ecx not read (arg1 per Q1, §7a); plain ret (0x421c59).
-    getKind(): any {
+    getKind() {
       return 0;
     }
 
     // Original: sub_421c60 at 0x421c60
     // vtable slot +0x19c; fastcall (this), plain ret (0x421c7c). Returns table[+0xb4].+0x0c.
     /** Tier/class value (table +0x0c, 1..4) of the business type. */
-    getBusinessTier(): any {
+    getBusinessTier() {
       return ro_i32(0x47ddcc + Math.imul(this.businessType, 0x30));
     }
 
     // Original: sub_421c80 at 0x421c80
     // vtable slot +0x174; fastcall (this), plain ret (0x421c9c). Returns table[+0xb4].+0x04.
     /** Price (table +0x04) of the current business type. */
-    getBusinessPrice(): any {
+    getBusinessPrice() {
       return ro_i32(0x47ddc4 + Math.imul(this.businessType, 0x30));
     }
 
     // Original: sub_421ca0 at 0x421ca0
     // vtable slot +0x178; fastcall (this), plain ret (0x421cbc). Returns table[+0xb4].+0x04 (same code as sub_421c80).
     /** Price (table +0x04) of the current business type; used for asset totals. */
-    getPropertyValue(): any {
+    getPropertyValue() {
       return ro_i32(0x47ddc4 + Math.imul(this.businessType, 0x30));
     }
 
     // Original: sub_421cc0 at 0x421cc0
     // vtable slot +0x18 (GetName); fastcall (this), plain ret. Returns a char* (image VA, §4).
-    getTypeName(): any {
+    getTypeName() {
       if (this.localRelation !== 5) {
         return ro_u32(0x47ddc0 + Math.imul(this.displayedBusinessType, 0x30));
       }
@@ -576,7 +576,7 @@ export class CBusinessBuilding extends CStaticObject {
     // disasm 0x421cf5..0x421e38. vtable slot +0xbc (command request); thiscall (this, s0 = command id, read as word),
     // ret 4. The jump-table fragments sub_421d17, sub_421d42, sub_421d9b, sub_421dcf (and 0x421d6f, 0x421d87, 0x421df8)
     // are its case bodies and are ported inline here.
-    issueCommand(commandId: any): any {
+    issueCommand(commandId: any) {
       // only di is written; edi's upper 16 bits keep the caller's edi
       const cmd = lo16s(commandId);
       const tableIdx = cmd - 1;
@@ -637,7 +637,7 @@ export class CBusinessBuilding extends CStaticObject {
     // Original: sub_421e40 at 0x421e40
     // vtable slot +0x98 (notification); thiscall (this, s0 = event id read as word, s1 = player), ret 8 (0x422035).
     // _abi.json returns "none".
-    handleNotification(eventCode: any, sender: any): any {
+    handleNotification(eventCode: any, sender: any) {
       const eventIndex = lo16s(eventCode) - 0xb;
       if (ugt(eventIndex, 3)) {
         return;                             // eax not set: original returns caller's stale eax
@@ -748,14 +748,14 @@ export class CBusinessBuilding extends CStaticObject {
     // vtable slot +0x180; ecx not read (arg1 per Q1, §7a); s0 = business index, ret 4 (0x422066).
     // Returns table[s0].+0x04.
     /** Price (table +0x04) of an arbitrary business type. */
-    getPriceOfType(businessType: any): any {
+    getPriceOfType(businessType: any) {
       return ro_i32(0x47ddc4 + Math.imul(businessType, 0x30));
     }
 
     // Original: sub_422070 at 0x422070
     // vtable slot +0x17c. thiscall (this, s0 = new business index), ret 4 (0x422149). Returns table[s0].+0x04.
     /** Converts to a new business type, adjusts HP and notifies; returns its price. */
-    setBusinessType(businessType: any): any {
+    setBusinessType(businessType: any) {
       let wasFull = 0;
       let lhs = this.getMaxHitPoints();
       let rhs = u16(this.hitPoints);
@@ -798,7 +798,7 @@ export class CBusinessBuilding extends CStaticObject {
     // Original: sub_422158 at 0x422158
     // vtable slot +0x68. fastcall (this), plain ret. Returns a sprite id chosen from the block's kind (+0x40 vt+0x16c),
     // localRelation (+0x18) and table[+0xb4].+0x0c.
-    getSpriteId(): any {
+    getSpriteId() {
       if (this.parentBlock === 0) {
         return 0xc14;
       }
@@ -833,7 +833,7 @@ export class CBusinessBuilding extends CStaticObject {
     // Original: sub_422224 at 0x422224
     // vtable slot +0x184. fastcall (this), plain ret. Returns +0xa8 and clears it.
     /** Returns the accumulated income and resets it to 0. */
-    collectIncome(): any {
+    collectIncome() {
       const income = this.accumulatedIncome;
       this.accumulatedIncome = 0;
       return income;
@@ -841,7 +841,7 @@ export class CBusinessBuilding extends CStaticObject {
 
     // Original: sub_422244 at 0x422244
     // vtable slot +0xa8. thiscall (this, s0 = tile drawer, s1 = x, s2 = y), ret 0xc (0x422273).
-    drawSprite(tileDrawer: any, x: any, y: any): any {
+    drawSprite(tileDrawer: any, x: any, y: any) {
       let value = this.isVisible();
       if (value !== 0) {
         // Stack-sharing (_abi.md §8, proven): the three pushes survive vt+0x68 (it pops none) and become
@@ -855,7 +855,7 @@ export class CBusinessBuilding extends CStaticObject {
     // Original: sub_422276 at 0x422276
     // vtable slot +0xa4 (Draw). thiscall (this, s0 = tile drawer, s1 = x, s2 = y, s3 = block-sprite arg, s4 = animate flag),
     // ret 0x14 (0x422440). Every exit goes through 0x42243c and returns the eax of the last sub_437780 call.
-    draw(tileDrawer: any, x: any, y: any, blockSpriteArg: any, animate: any): any {
+    draw(tileDrawer: any, x: any, y: any, blockSpriteArg: any, animate: any) {
       // Stack-sharing (_abi.md §8, proven): vt+0x174 consumes only the push at 0x42228c ([ebp+0x14]); the pushes at
       // 0x422284/0x422286/0x422289 become sub_437780's s1..s3.
       const blk0 = this.parentBlock;
@@ -1042,7 +1042,7 @@ export class CBusinessBuilding extends CStaticObject {
     // Original: sub_422af4 at 0x422af4
     // vtable slot +0x154. thiscall (this, s0 = business index), ret 4 (0x422bc2). Income of business s0 scaled by
     // +0xbc/100 and the multipliers of vt+0x198, vt+0x1a0 (only when table.+0x10 == 0) and the owner's vt+0xac.
-    computeIncomeForType(businessType: any): any {
+    computeIncomeForType(businessType: any) {
       const baseIncome = ro_i32(0x47ddc8 + Math.imul(businessType, 0x30));
       if (baseIncome < 0) {
         return baseIncome;
@@ -1081,7 +1081,7 @@ export class CBusinessBuilding extends CStaticObject {
     // vtable slot +0x18c. fastcall (this), plain ret. Income of the own business (+0xb4) scaled by +0xbc/100,
     // vt+0x198 and (only when table.+0x10 == 0) vt+0x1a0.
     /** Current income scaled by condition and district but without owner multiplier. */
-    computeIncomeWithoutOwnerBonus(): any {
+    computeIncomeWithoutOwnerBonus() {
       const baseIncome = ro_i32(0x47ddc8 + Math.imul(this.businessType, 0x30));
       if (baseIncome < 0) {
         return baseIncome;
@@ -1108,13 +1108,13 @@ export class CBusinessBuilding extends CStaticObject {
     // Original: sub_422c60 at 0x422c60
     // vtable slot +0x190. fastcall (this), plain ret. Returns table[+0xb4].+0x10.
     /** Illegal-activity kind of the business type (table +0x10; 0 = legal). */
-    getIllegalKind(): any {
+    getIllegalKind() {
       return ro_i32(0x47ddd0 + Math.imul(this.businessType, 0x30));
     }
 
     // Original: sub_422c80 at 0x422c80
     // vtable slot +0x70 (select / deselect). thiscall (this, s0), ret 4 (0x422ceb). _abi.json returns "none".
-    setSelected(selected: any): any {
+    setSelected(selected: any) {
       this.selected = selected | 0;
       if (this.localRelation !== 5 && selected === 1) {
         const off = Math.imul(this.displayedBusinessType, 0x30);
@@ -1155,7 +1155,7 @@ export class CBusinessBuilding extends CStaticObject {
     // vtable slot +0x1b0. fastcall (this), plain ret (0x422ddf). Re-rolls the business type from the block's
     // picker and resets the owner. Returns the eax of the final vt+0x74 call.
     /** Picks a new random business type from the block, resets income and owner. */
-    rerollBusinessType(): any {
+    rerollBusinessType() {
       if (this.world.getLocalPlayer() !== this.owner) {
         this.localRelation = 5;
       }
@@ -1172,7 +1172,7 @@ export class CBusinessBuilding extends CStaticObject {
 
     // Original: sub_422de0 at 0x422de0
     // vtable slot +0xfc. thiscall (this, s0 unused), ret 4 (0x422e06).
-    onDestroyed(killer: any): any {
+    onDestroyed(killer: any) {
       playGameSound(1, 0);                                   // cleaned at 0x422e01
       this.notifyChange(0x40);
       return this.world.replaceBuildingWithEmptyLots(this);
@@ -1181,7 +1181,7 @@ export class CBusinessBuilding extends CStaticObject {
     // Original: sub_422e10 at 0x422e10
     // vtable slot +0x1b4. fastcall (this), plain ret. Returns (uint16)trunc(table[+0xb4].+0x18 * *vt+0x1a4()).
     /** Table +0x18 value of the business type times getRiskFactor, as uint16. */
-    getRiskLevel(): any {
+    getRiskLevel() {
       const baseRisk = fromInt32(ro_i32(0x47ddd8 + Math.imul(this.businessType, 0x30)));   // fstp tbyte [ebp-0xc]
       const riskFactor = localRef(0);                         // [ebp-0x10] float out-param
       const p = this.getRiskFactor(riskFactor);
@@ -1193,13 +1193,13 @@ export class CBusinessBuilding extends CStaticObject {
     // Original: sub_422e50 at 0x422e50
     // vtable slot +0x1b8. ecx unread. Returns 0.
     /** Stub returning 0; no known callers. */
-    unusedQuery1b8(): any {
+    unusedQuery1b8() {
       return 0;
     }
 
     // Original: sub_422e57 at 0x422e57
     // vtable slot +0x15c. ecx unread; one stack slot, unread; ret 4 (0x422e5d). Returns 0.
-    canBeEnteredBy(mobile: any): any {
+    canBeEnteredBy(mobile: any) {
       return 0;
     }
 
@@ -1207,7 +1207,7 @@ export class CBusinessBuilding extends CStaticObject {
     // vtable slot +0x198. thiscall (this, s0 = float* out), ret 4. Writes the HP-ratio multiplier into *s0 and returns s0
     // (s0 is a ref, _conventions.md §4).
     /** Writes the HP-ratio income multiplier into outFactor and returns it. */
-    getConditionIncomeFactor(outFactor: any): any {
+    getConditionIncomeFactor(outFactor: any) {
       let maxHp = this.getMaxHitPoints();
       let hp = u16(this.hitPoints);
       if (maxHp === hp) {
@@ -1245,7 +1245,7 @@ export class CBusinessBuilding extends CStaticObject {
 
     // Original: sub_422f13 at 0x422f13
     // vtable slot +0x160. fastcall (this), plain ret. Returns trunc((double)((u32)vt+0x178() / (u32)vt+0xf8()) * 0.5f).
-    getRepairCost(): any {
+    getRepairCost() {
       const propertyValue = this.getPropertyValue();
       const maxHp = this.getMaxHitPoints();
       // unsigned 32-bit quotient
@@ -1262,7 +1262,7 @@ export class CBusinessBuilding extends CStaticObject {
     // vtable slot +0x1c0. thiscall (this, s0), ret 4 (0x422fad). Base by the block kind (0 → 10, 1 → 5, else 0) plus a
     // bonus from jump table 0x480378 on s0; negative (as int16) → 0.
     /** Attempt count (by district and unit type) at which a capture raises an alarm. */
-    getAttemptsBeforeAlarm(unitType: any): any {
+    getAttemptsBeforeAlarm(unitType: any) {
       const blk = this.parentBlock;
       const ebx0 = blk.getDistrictClass();
       let attempts;
@@ -1294,7 +1294,7 @@ export class CBusinessBuilding extends CStaticObject {
     // Original: sub_422fb4 at 0x422fb4
     // vtable slot +0x164. thiscall (this, s0 = attacking object, s1 = int16 in the low word), ret 8.
     // Returns 1 (not captured / captured by the attacker) or 0.
-    attemptCapture(attacker: any, attemptCount: any): any {
+    attemptCapture(attacker: any, attemptCount: any) {
       let attempts = lo16s(attemptCount);
       if (attacker.getKind() !== 5) {
         return 1;
@@ -1404,7 +1404,7 @@ export class CBusinessBuilding extends CStaticObject {
     // vtable slot +0x1c4. ecx unread; thiscall (this, s0 = object), ret 4. Value of s0 by its vt+0x18c kind when
     // its vt+0x0 kind is 5.
     /** Capture-chance weight of a character by its unit type (0 if not a character). */
-    getUnitCaptureInfluence(unit: any): any {
+    getUnitCaptureInfluence(unit: any) {
       if (unit.getKind() !== 5) {
         return 0;
       }
@@ -1431,7 +1431,7 @@ export class CBusinessBuilding extends CStaticObject {
     // subtracted when the object's vt+0x78 differs from s0's vt+0x78, added when equal. The result is in ax; the upper
     // eax half is that of the last loop compare (lo16s(cellPos (+0x28)) + 4), reproduced literally.
     /** Capture percentage from income bracket, adjusted by nearby friendly/enemy units. */
-    computeCaptureChance(attacker: any): any {
+    computeCaptureChance(attacker: any) {
       const income = this.computeIncome();
       let tier = 0;
       if (ro_i32(0x47fcb4) < income) {
@@ -1492,19 +1492,19 @@ export class CBusinessBuilding extends CStaticObject {
 
     // Original: sub_4234a3 at 0x4234a3
     // vtable slot +0xf8. fastcall (this), plain ret (0x4234bf). Returns table[+0xb4].+0x14.
-    getMaxHitPoints(): any {
+    getMaxHitPoints() {
       return ro_i32(0x47ddd4 + Math.imul(this.businessType, 0x30));
     }
 
     // Original: sub_4234c0 at 0x4234c0
     // vtable slot +0xe8. ecx unread. Returns 4.
-    getVisionRadius(): any {
+    getVisionRadius() {
       return 4;
     }
 
     // Original: sub_4234d0 at 0x4234d0
     // vtable slot +0xb8. fastcall (this), plain ret.
-    getPickHeight(): any {
+    getPickHeight() {
       if (this.localRelation === 5) {
         return 0;
       }
@@ -1521,7 +1521,7 @@ export class CBusinessBuilding extends CStaticObject {
     // Locals: var_38 = word [ebp-0x38] (radius from vt+0xe8), var_3c = word [ebp-0x3c] (x),
     // var_3a = word [ebp-0x3a] (y), var_34 = dword [ebp-0x34] (chosen object), var_30/var_2e = words [ebp-0x30]/[ebp-0x2e]
     // (grid column/row). [ebp-0x18] / [ebp-0x20] = movsx var_38.
-    scanSurroundings(): any {
+    scanSurroundings() {
       let result: any = this.world.getLocalPlayer();
       if (result === this.owner) {
         result = this.getBusinessCategory();
@@ -1644,7 +1644,7 @@ export class CBusinessBuilding extends CStaticObject {
     // Original: sub_4237b0 at 0x4237b0
     // vtable slot +0x11c. fastcall (this), plain ret (0x4237fc). PseudoC is wrong here (CBusinessBuilding.md);
     // the stack trace below is from the disassembly. Returns 1 iff (u32)(this+0xd0 + sub_416790()) >= (u32)now.
-    isUnderAttack(): any {
+    isUnderAttack() {
       const intervalTmp = new CPtr();    // [ebp-0x8] stack CPtr (decision X2 / X3)
       const nowTmp = new CPtr();    // [ebp-0x4] stack CPtr (decision X2 / X3)
       const interval = getBaseTimeInterval();
@@ -1661,7 +1661,7 @@ export class CBusinessBuilding extends CStaticObject {
 
     // Original: sub_423800 at 0x423800
     // vtable slot +0xec (TakeDamage override). thiscall (this, s0, s1), ret 8 (0x423837).
-    adjustHitPoints(delta: any, source: any): any {
+    adjustHitPoints(delta: any, source: any) {
       const nowBuf = new CPtr();    // [ebp-0x8] stack CPtr (decision X2 / X3)
       const resultBuf = new CPtr();    // [ebp-0x4] stack CPtr (decision X2 / X3)
       super.adjustHitPoints(delta, source);
@@ -1672,7 +1672,7 @@ export class CBusinessBuilding extends CStaticObject {
     // Original: sub_423840 at 0x423840
     // vtable slot +0x1cc. fastcall (this), plain ret (0x423860). PseudoC is wrong here (CBusinessBuilding.md).
     /** True when the business type's illegal kind (table +0x10) is nonzero. */
-    isIllegal(): any {
+    isIllegal() {
       // inc eax  → 1 iff (u32)table[+0xb4].+0x10 >= 1
       return uge(ro_u32(0x47ddd0 + Math.imul(this.businessType, 0x30)), 1) ? 1 : 0;
     }
@@ -1680,13 +1680,13 @@ export class CBusinessBuilding extends CStaticObject {
     // Original: sub_423861 at 0x423861
     // vtable slot +0x1a8. fastcall (this), plain ret (0x42387d). Returns table[+0xb4].+0x28.
     /** Category code (table +0x28: 0 legal, 2 illegal, 3/4/7 special). */
-    getBusinessCategory(): any {
+    getBusinessCategory() {
       return ro_i32(0x47dde8 + Math.imul(this.businessType, 0x30));
     }
 
     // Original: sub_423880 at 0x423880
     // vtable slot +0x108. fastcall (this), plain ret.
-    getShotsPerAttack(): any {
+    getShotsPerAttack() {
       if (this.getBusinessCategory() !== 7) {
         return 0;
       }
@@ -1696,7 +1696,7 @@ export class CBusinessBuilding extends CStaticObject {
 
     // Original: sub_4238b0 at 0x4238b0
     // vtable slot +0x10c. thiscall (this, s0 unread), ret 4 (0x4238d5).
-    getMinDamage(target: any): any {
+    getMinDamage(target: any) {
       const category = this.getBusinessCategory();
       let result = 0;
       if (category === 7) {
@@ -1707,7 +1707,7 @@ export class CBusinessBuilding extends CStaticObject {
 
     // Original: sub_4238d8 at 0x4238d8
     // vtable slot +0x110. thiscall (this, s0 unread), ret 4 (0x4238fd).
-    getMaxDamage(target: any): any {
+    getMaxDamage(target: any) {
       const category = this.getBusinessCategory();
       let result = 0;
       if (category === 7) {
@@ -1718,7 +1718,7 @@ export class CBusinessBuilding extends CStaticObject {
 
     // Original: sub_423900 at 0x423900
     // vtable slot +0x114. thiscall (this, s0 unread), ret 4 (0x423925).
-    getHitChance(distance: any): any {
+    getHitChance(distance: any) {
       const category = this.getBusinessCategory();
       let result = -1;
       if (category === 7) {
@@ -1731,85 +1731,85 @@ export class CBusinessBuilding extends CStaticObject {
     // Original: sub_423930 at 0x423930
     // vtable slot +0x170 (also called directly by the ctor at 0x420cdf). thiscall (this, s0 = src), ret 4.
     /** Copies up to 100 chars of name into the business name buffer. */
-    setBusinessName(name: any): any {
+    setBusinessName(name: any) {
       // add esp, 0xc. eax = sub_469170's result at ret.
       return strncpy(this.businessName, name, 0x64);
     }
 
     // Original: sub_423960 at 0x423960
     // vtable slot +0x1c. fastcall (this), plain ret (0x423970). Returns &this->+0x44 (char[100]).
-    getDisplayName(): any {
+    getDisplayName() {
       return this.businessName;
     }
 
     // Original: sub_423980 at 0x423980
     // vtable slot +0x64. ecx unread. Returns 1.
-    getFootprintSize(): any {
+    getFootprintSize() {
       return 1;
     }
 
     // Original: sub_423990 at 0x423990
     // vtable slot +0x7c. ecx unread, s0 unread, ret 4 (0x423999). Returns 1.
-    isDistantFromCell(cellPos: any): any {
+    isDistantFromCell(cellPos: any) {
       return 1;
     }
 
     // Original: sub_4239a0 at 0x4239a0
     // vtable slot +0x9c: Set(+0xc4). thiscall (this, s0), ret 4 (0x4239b6).
-    setCurrentCommand(command: any): any {
+    setCurrentCommand(command: any) {
       this.currentCommand = command;
       return command;
     }
 
     // Original: sub_4239c0 at 0x4239c0
     // vtable slot +0xa0: Get(+0xc4). fastcall (this), plain ret (0x4239d3).
-    getCurrentCommand(): any {
+    getCurrentCommand() {
       return this.currentCommand;
     }
 
     // Original: sub_4239e0 at 0x4239e0
     // vtable slot +0xd4. fastcall (this), plain ret (0x4239f5). Forwards to this->vt[0x11c].
-    shouldFlashOnMinimap(): any {
+    shouldFlashOnMinimap() {
       return this.isUnderAttack();
     }
 
     // Original: sub_423a00 at 0x423a00
     // vtable slot +0x158. ecx unread. Returns 4.
-    getStructureKind(): any {
+    getStructureKind() {
       return 4;
     }
 
     // Original: sub_423a10 at 0x423a10
     // vtable slot +0x168. ecx unread. Returns 0.
-    isSeeThrough(): any {
+    isSeeThrough() {
       return 0;
     }
 
     // Original: sub_423a20 at 0x423a20
     // vtable slot +0x188. fastcall (this), plain ret (0x423a38). Forwards to this->vt[0x154](this->+0xb4).
     /** Income of the current business type including all bonuses. */
-    computeIncome(): any {
+    computeIncome() {
       return this.computeIncomeForType(this.businessType);
     }
 
     // Original: sub_423a40 at 0x423a40
     // vtable slot +0x194: Get(+0xb4). fastcall (this), plain ret (0x423a53).
     /** Returns the business type index (+0xb4). */
-    getBusinessType(): any {
+    getBusinessType() {
       return this.businessType;
     }
 
     // Original: sub_423a60 at 0x423a60
     // vtable slot +0x1ac: Get(+0xcc). fastcall (this), plain ret (0x423a73).
     /** Returns the cached collector-active flag (+0xcc) taken from the block. */
-    getCollectorStatus(): any {
+    getCollectorStatus() {
       return this.collectorActive;
     }
 
     // Original: sub_423a80 at 0x423a80
     // vtable slot +0x1c8: Get(+0xa8). fastcall (this), plain ret.
     /** Returns the accumulated, not yet collected income (+0xa8). */
-    getAccumulatedIncome(): any {
+    getAccumulatedIncome() {
       return this.accumulatedIncome;
     }
 

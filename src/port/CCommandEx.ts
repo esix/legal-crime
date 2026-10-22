@@ -13,13 +13,13 @@ export class CCommandEx extends CCommand {
     // Original: sub_424310 at 0x424310
     // vtable slot +0x8c; fastcall (ecx = this), plain ret (0x424320). Returns +0x2c (destination).
     /** Returns the destination/target object pointer (+0x2c). */
-    getTargetObject(): any {
+    getTargetObject() {
       return this.destination;
     }
 
     // Original: sub_424330 at 0x424330
     // vtable slot +0x74 (deleting dtor); thiscall (this, flags), ret 4 (0x42435a).
-    destroyCommand(flags: any): any {
+    destroyCommand(flags: any) {
       if (this) {
         setClass(this, CCommandEx);
         this.destructCommand();                      // CCommand dtor
@@ -34,7 +34,7 @@ export class CCommandEx extends CCommand {
     // vtable slot +0x2c (Execute(int16 event)); thiscall (this, event), ret 4 (0x427b88 / 0x427ba7).
     // Path-following step: asks sub_427ef5 for the move direction toward the destination, uses the detour helper
     // sub_428244 when blocked, then issues the move to the actor (vt+0x140 / +0x198) and reschedules itself.
-    onTimerEvent(eventCode: any): any {
+    onTimerEvent(eventCode: any) {
       const nowBuf = new CPtr();    // [ebp-0x14] stack CPtr (decision X2 / X3)
       const startBuf = new CPtr();    // [ebp-0x10] stack CPtr
       const nowBuf2 = new CPtr();     // [ebp-0xc] stack CPtr
@@ -119,21 +119,21 @@ export class CCommandEx extends CCommand {
 
     // Original: sub_428470 at 0x428470
     // vtable slot +0x7c; fastcall (ecx = this), plain ret (0x42848b).
-    cancelCommand(): any {
+    cancelCommand() {
       this.world.unregisterObject(this);
       return this.finishCommand();
     }
 
     // Original: sub_428490 at 0x428490
     // vtable slot +0x88; fastcall (ecx = this), plain ret (0x4284aa).
-    finishCommand(): any {
+    finishCommand() {
       return this.world.addToCategoryList(this, 0xf);
     }
 
     // Original: sub_427910 at 0x427910
     // fastcall (ecx = this), plain ret (0x42793d). Clears +0x58/+0x34 and fills the +0x3c history with 0xffff.
     /** Clears the detour/one-shot flags and fills the 6-entry position history with -1. */
-    resetPositionHistory(): any {
+    resetPositionHistory() {
       this.resumeStepPending = 0;
       this.isDetouring = 0;
       let i = 0;
@@ -149,7 +149,7 @@ export class CCommandEx extends CCommand {
     // thiscall (this, packed point s0 = x | y<<16), ret 4 (0x4279a6). Shifts history entries 0..4 to 1..5 and
     // stores the new point in entry 0. Returns ax-only (last value loaded into ax = y word @0x42799d).
     /** Shifts the position history down and stores the new packed position at entry 0. */
-    pushPositionHistory(packedPos: any): any {
+    pushPositionHistory(packedPos: any) {
       const h = this.positionHistory;               // +0x3c history array (6 × {int16 +0, int16 +2})
       h[5].field_0x0 = h[4].field_0x0;
       h[5].field_0x2 = h[4].field_0x2;
@@ -169,7 +169,7 @@ export class CCommandEx extends CCommand {
     // Original: sub_4279b0 at 0x4279b0
     // thiscall (this, packed point s0 = x | y<<16), ret 4 (0x4279e4). Counts history entries equal to the point.
     /** Counts how many position-history entries equal the given packed position. */
-    countPositionInHistory(packedPos: any): any {
+    countPositionInHistory(packedPos: any) {
       let count = 0;
       let i = 0;
       do {

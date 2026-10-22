@@ -31,7 +31,7 @@ export class CMsgLog {
     // Original: sub_43c520 at 0x43c520
     // ABI: ecx = this; plain `ret`. Removes and deletes every item, then clears the list.
     /** Removes and deletes every message, then resets the list. */
-    clearMessages(): any {
+    clearMessages() {
       let msgItem = this.messages.navigate(4);
       if (msgItem !== 0) {
         do {
@@ -50,7 +50,7 @@ export class CMsgLog {
     // two words at +0x10c/+0x10e); s2 = dword (item +0x110); ret 0xc.
     // Returns 0 (ok / empty text), 1 (allocation failed), 2 (append failed).
     /** Appends a non-empty message, trimming to 20 entries; returns 0 ok, 1 alloc fail, 2 append fail. */
-    addMessage(text: any, location: any, kind: any): any {
+    addMessage(text: any, location: any, kind: any) {
       if (text === 0) {
         return 0;
       }
@@ -84,7 +84,7 @@ export class CMsgLog {
     // ABI: ecx = this; s0 = out-param (int32*, a ref per §4); s1 = first flag; ret 0x8.
     // Returns the item's text (sub_43c7b0 = item+8) and writes item+0x110 (sub_43c790) through s0, or 0.
     /** Returns the first/next message text and writes its kind to outKind, or 0 when none. */
-    iterateMessages(outKind: any, fromFirst: any): any {
+    iterateMessages(outKind: any, fromFirst: any) {
       if (lo16u(this.messages.getCount()) === 0) {
         return 0;
       }
@@ -106,7 +106,7 @@ export class CMsgLog {
     // ABI: ecx = this; plain `ret`. Drops leading items whose tick (sub_43c7d0 = item+0x108) + 0x3a98
     // (15000 ms) is below the current tick (sub_408b87).
     /** Drops leading messages older than 15 seconds. */
-    expireOldMessages(): any {
+    expireOldMessages() {
       const now = readTickCount();
       let value = this.messages.navigate(4);
       let msgItem = value;
@@ -128,7 +128,7 @@ export class CMsgLog {
     // Original: sub_43c620 at 0x43c620
     // ABI: ecx = this; s0 = n ([ebp+8]); ret 0x4. Returns dword +0x10c of item n (sub_43c770), or -1.
     /** Returns the map cell stored with the index-th message, or -1 if none. */
-    getMessageCell(index: any): any {
+    getMessageCell(index: any) {
       // mov word [ebp-2], ax -> dword [ebp-4] = -1
       let location = -1;
       if (lo16s(this.messages.getCount()) > index) {

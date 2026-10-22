@@ -8,52 +8,52 @@ import { CStaticObject, setClass } from "./classes.ts";
 export class CRoad extends CStaticObject {
     // Original: sub_420c10 at 0x420c10
     // vtable slot +0x18 (GetName); plain ret (0x420c22). ecx param per §7a Q1 (vtable slot; unused).
-    getTypeName(): any {
+    getTypeName() {
       // CStringTable, bss
       return G.data_4a0cc0.getString(0x17, 0);
     }
 
     // Original: sub_420c30 at 0x420c30
     // vtable slot +0x64; plain ret (0x420c39). ecx param per §7a Q1 (vtable slot; unused).
-    getFootprintSize(): any {
+    getFootprintSize() {
       return 1;
     }
 
     // Original: sub_420c40 at 0x420c40
     // vtable slot +0x158; plain ret (0x420c49). ecx param per §7a Q1 (vtable slot; unused).
-    getStructureKind(): any {
+    getStructureKind() {
       return 1;
     }
 
     // Original: sub_420c50 at 0x420c50
     // vtable slot +0x170; plain ret (0x420c56). ecx param per §7a Q1 (vtable slot; unused).
     /** 1 for S-type road cells (excluded from unit spawning, no cars), 0 for normal roads. */
-    isRestrictedRoad(): any {
+    isRestrictedRoad() {
       return 0;
     }
 
     // Original: sub_432de0 at 0x432de0
     // vtable slot +0x0 (GetKind); plain ret (0x432de9). ecx param per §7a Q1 (vtable slot; unused).
-    getKind(): any {
+    getKind() {
       return 2;
     }
 
     // Original: sub_432df0 at 0x432df0
     // vtable slot +0x68; plain ret (0x432df9): pops no stack args. ecx param per §7a Q1 (vtable slot; unused).
-    getSpriteId(): any {
+    getSpriteId() {
       return 0xc1f;
     }
 
     // Original: sub_432e00 at 0x432e00
     // vtable slot +0x14; plain ret (0x432e12). ecx param per §7a Q1 (vtable slot; unused).
-    getDescription(): any {
+    getDescription() {
       // CStringTable, bss
       return G.data_4a0cc0.getString(0x12, 0);
     }
 
     // Original: sub_432e13 at 0x432e13
     // vtable slot +0x15c; thiscall (this, s0), ret 4 (0x432e43 / 0x432e66); s0 = [ebp+8] is never read.
-    canBeEnteredBy(mobile: any): any {
+    canBeEnteredBy(mobile: any) {
       // vt+0x88 for CRoad / CRoad_S is sub_402980 (returns this+0x2c, the embedded CObList), which
       // pops nothing (plain `ret` at 0x402990), so the pushed 4, 0 stay on the stack and become the
       // stack args of the following call [esi.vt+0x0] (CObList sub_4169b0, ret 8).

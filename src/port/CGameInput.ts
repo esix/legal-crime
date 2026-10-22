@@ -15,49 +15,49 @@ export class CGameInput {
     // vtable 0x4764a0 slot +0x10. Empty body; ecx not read; ret 4 (0x404cbb) → one stack slot (never read).
     // Vtable-slot target: takes ecx first (§7a Q1, decided 2026-10-12) although it is not read.
     /** Parses the next integer token and stores it as int16. */
-    readInt16(out: any): any {
+    readInt16(out: any) {
       return; // eax not set: original returns caller's stale eax
     }
 
     // Original: sub_404cc0 at 0x404cc0
     // vtable 0x4764a0 slot +0x14. Empty body; ecx not read; ret 4 (0x404cc4) → one stack slot (never read).
     /** Parses the next long integer token and stores it as int32. */
-    readInt32(out: any): any {
+    readInt32(out: any) {
       return; // eax not set: original returns caller's stale eax
     }
 
     // Original: sub_404cc7 at 0x404cc7
     // vtable 0x4764a0 slot +0x18. Empty body; ecx not read; ret 4 (0x404ccb) → one stack slot (never read).
     /** Parses the next integer token and stores it as int8. */
-    readInt8(out: any): any {
+    readInt8(out: any) {
       return; // eax not set: original returns caller's stale eax
     }
 
     // Original: sub_404cd0 at 0x404cd0
     // vtable 0x4764a0 slot +0xc. Empty body; ecx not read; ret 4 (0x404cd4) → one stack slot (never read).
     /** Reads a length-prefixed (or line) string into the destination buffer. */
-    readString(dest: any): any {
+    readString(dest: any) {
       return; // eax not set: original returns caller's stale eax
     }
 
     // Original: sub_404cd7 at 0x404cd7
     // vtable 0x4764a0 slot +0x1c. Empty body; ecx not read; ret 4 (0x404cdb) → one stack slot (never read).
     /** Sets maximum string width used by readString (text input). */
-    setMaxStringLength(maxLength: any): any {
+    setMaxStringLength(maxLength: any) {
       return; // eax not set: original returns caller's stale eax
     }
 
     // Original: sub_404ce0 at 0x404ce0
     // vtable 0x4764a0 slot +0x8. No register/stack inputs (ecx not read), plain `ret` (0x404ce6).
     /** Starts a read pass (packet: receive into buffer; file: open and seek); 1 if data. */
-    beginRead(): any {
+    beginRead() {
       return 0;
     }
 
     // Original: sub_404ce7 at 0x404ce7
     // vtable 0x4764a0 slot +0x4. Empty body; no register/stack inputs (ecx not read), plain `ret` (0x404ceb).
     /** Ends a read pass (file: consume newline, save position, close). */
-    endRead(): any {
+    endRead() {
       return; // eax not set: original returns caller's stale eax
     }
 
@@ -65,14 +65,14 @@ export class CGameInput {
     // vtable 0x4764a0 slot +0x0. __thiscall: ecx = this (spilled @0x404cf4), plain `ret` (0x404d00).
     // The `push eax` @0x404cf3 only reserves the local [ebp-0x4]; eax is not a param.
     /** Returns the world pointer (+0x4). */
-    getWorld(): any {
+    getWorld() {
       return this.world;
     }
 
     // Original: sub_405220 at 0x405220
     // vtable 0x4764a0 slot +0x20. Empty body; no register/stack inputs (ecx not read), plain `ret` (0x405224).
     /** Logs the packet length and data for debugging. */
-    dumpDebug(): any {
+    dumpDebug() {
       return; // eax not set: original returns caller's stale eax
     }
 

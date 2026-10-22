@@ -97,7 +97,7 @@ export class CJoinGameScreen {
     // Cleanup ("dtor"). __thiscall: ecx = this (@0x417a37), plain `ret` (0x417abc). Releases both surfaces and the
     // palette, then destroys the embedded list and widgets. Returns sub_406a34's eax.
     /** Dtor: releases surfaces and palette, destroys the player list and both widgets. */
-    destroyJoinGameScreen(): any {
+    destroyJoinGameScreen() {
       const primary = G.data_477994.getPrimarySurface();
       G.data_477994.setFocusedWidget(0);
       let surf = this.backgroundSurface;
@@ -127,7 +127,7 @@ export class CJoinGameScreen {
     // __thiscall: ecx = this (spilled @0x417aea), plain `ret` (0x417b12). If the focused widget is this+0xb0, clears
     // its text. Returns sub_419020's result, or sub_406960's result when the text is cleared.
     /** Clears the chat input (+0xb0) if it currently has keyboard focus. */
-    clearFocusedChatInput(): any {
+    clearFocusedChatInput() {
       const focused = G.data_477994.getFocusedWidget();
       const input = this.nameInput;
       if (focused === input) {
@@ -143,7 +143,7 @@ export class CJoinGameScreen {
     // Pics\JoinGaBu.bmp into +0x4, sets the buttons' colour key to -1 and hands +0x4 to the scroll widget.
     // Returns 1, or 0 on failure.
     /** Loads JoinGame.bmp and JoinGaBu.bmp surfaces and hands buttons to the scroll bar; 1 on success. */
-    loadScreenSurfaces(): any {
+    loadScreenSurfaces() {
       const dib1 = new CDib();                // [ebp-0x1c] stack CDib (decision X2 for stack-local structs)
       dib1.initDib();                                 // CDib ctor
       const dib2 = new CDib();                // [ebp-0x14] stack CDib (decision X2 for stack-local structs)
@@ -213,7 +213,7 @@ export class CJoinGameScreen {
     // list rows; after ReleaseDC blits a marker per visible row, and finally queries every list entry that is not the
     // selected one through var_38->vtable[0x8], removing it from the list when that returns 0.
     /** Draws background, buttons, game info and player rows; drops players that stopped responding. */
-    drawFrame(): any {
+    drawFrame() {
       const backBuffer = G.data_477994.getBackBuffer();
       const comm = G.data_477994.getCommObject();
       // X5: +0xfc is a CObjList444920 and sub_419040 is CList-typed (ecx straight to sub_414d80) → pass its backgroundSurface (+0x0)
@@ -436,7 +436,7 @@ export class CJoinGameScreen {
     // 0x41850f and zero-extended with movzx; compares against the int32 RECT table are signed jl/jg; ret 8).
     // Returns 0, or 1 after the "join" button (RECT 0x477890) was pressed.
     /** Click: focuses chat, scrolls, toggles flag +0x27c, or leaves (sends notice, returns 1). */
-    handleMouseDown(x: any, y: any): any {
+    handleMouseDown(x: any, y: any) {
       const mx = lo16u(x);
       const my = lo16u(y);
       const primary = G.data_477994.getPrimarySurface();
@@ -506,7 +506,7 @@ export class CJoinGameScreen {
     // __thiscall: ecx = this (spilled @0x418745), s0 = x, s1 = y (words, movzx), ret 8. The `push eax` @0x418744 only
     // reserves the local. Forwards to the scroll widget with mode 1; returns its eax.
     /** Mouse release: forwards (x, y, released) to the scroll bar widget. */
-    handleMouseUp(x: any, y: any): any {
+    handleMouseUp(x: any, y: any) {
       return this.playerListScrollBar.dragThumb(lo16u(x), lo16u(y), 1);
     }
 
@@ -515,7 +515,7 @@ export class CJoinGameScreen {
     // (+0xc: 0 inside RECT 0x477890, else -1; plays sound 9 on entering), then forwards to the scroll widget with
     // mode 0 and returns its eax.
     /** Mouse move: tracks the hovered leave button (hover sound) and drags the scroll bar. */
-    handleMouseMove(x: any, y: any): any {
+    handleMouseMove(x: any, y: any) {
       const mx = lo16u(x);
       let hover = -1;
       if (mx >= ro_i32(0x477890) && mx <= ro_i32(0x477898) && lo16u(y) >= ro_i32(0x477894) &&
@@ -536,7 +536,7 @@ export class CJoinGameScreen {
     // 418828 418853 41883c 418af8 4188b1 41883c 418af8 418af8 418a57). Except for types 4 and 7 (the message is
     // handed to the game list), the message is deleted through its virtual slot 0 at the end.
     /** Dispatches a host control packet (slot id, game info, player list, kick, abort); frees it. */
-    handleNetworkPacket(packet: any): any {
+    handleNetworkPacket(packet: any) {
       const comm = G.data_477994.getCommObject();
       const history = G.data_477994.getMessageHistory();
       const peers = G.data_477994.getPeerList();
@@ -671,7 +671,7 @@ export class CJoinGameScreen {
     // Join-game poll step. __thiscall: ecx = this (@0x418b39 mov esi, ecx), plain `ret` (0x418d4a / 0x418f06).
     // Returns eax (the last value left in eax on each path; _abi.json returns "eax", the one caller 0x419ab7 ignores it).
     /** Polls joining: resends connect/join requests on timers, shows timeout info windows. */
-    updateJoinHandshake(): any {
+    updateJoinHandshake() {
       let self = this;
       let res;
       let obj;
@@ -855,7 +855,7 @@ export class CJoinGameScreen {
     // Original: sub_418f07 at 0x418f07
     // Restore surfaces. __thiscall: ecx = this (@0x418f0c mov ebx, ecx), plain `ret` (0x418f37). No NULL checks on the surfaces.
     /** Restores both lost DirectDraw surfaces and reloads their bitmaps when both succeed. */
-    restoreSurfaces(): any {
+    restoreSurfaces() {
       let surf = this.backgroundSurface;
       // IDirectDrawSurface::Restore, slot 27
       let hr = surf.restore();
@@ -873,7 +873,7 @@ export class CJoinGameScreen {
     // __thiscall: ecx = this (@0x41f164), plain `ret` (0x41f172). Returns &this->+0xfc (embedded CObjList444920,
     // §4: the nested wrapper object; its CList is backgroundSurface (+0x0), decision X5).
     /** Returns the embedded player list object (+0xfc). */
-    getPlayerSlotList(): any {
+    getPlayerSlotList() {
       return this.playerList;
     }
 
@@ -881,7 +881,7 @@ export class CJoinGameScreen {
     // __thiscall: ecx = this (spilled @0x417ac4), one stack slot s0 (ret 4 @0x417ae3), never read.
     // The `push eax` @0x417ac3 only reserves the local [ebp-0x4]; eax is not a param.
     /** Touches the primary surface and loads screen surfaces; returns 1 on success, else 0. */
-    prepareSurfaces(unused1: any): any {
+    prepareSurfaces(unused1: any) {
       G.data_477994.getPrimarySurface();
       const loaded = this.loadScreenSurfaces();
       // inc eax → 0 if eax == 0, else 1

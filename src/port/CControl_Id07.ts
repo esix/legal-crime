@@ -10,13 +10,13 @@ export class CControl_Id07 extends CControl {
     // Original: sub_404927 at 0x404927
     // vtable slot +0x50 (type id). No register/stack inputs (ecx not read), plain `ret` (0x40492d). Returns al only.
     // Vtable-slot target: takes ecx first although the body never reads it.
-    getFactoryId(): any {
+    getFactoryId() {
       return 0x7;
     }
 
     // Original: sub_404930 at 0x404930
     // vtable slot +0x2c (Execute); thiscall (this, s0), ret 4 (0x40494b). s0 is never read.
-    onTimerEvent(eventCode: any): any {
+    onTimerEvent(eventCode: any) {
       // push dword [ebx+0x14] (int16 field, widened push; sub_43b5b0 reads word [ebp+0xc] @0x43b5c9
       //           — narrow read)
       this.world.assignLocalPlayerNumber(this.sessionId, this.playerNumber);
@@ -25,7 +25,7 @@ export class CControl_Id07 extends CControl {
 
     // Original: sub_404950 at 0x404950
     // vtable slot +0x4c (Write); thiscall (this, stream), ret 4 (0x404979).
-    writeToStream(stream: any): any {
+    writeToStream(stream: any) {
       // stream writes int32
       stream.writeInt32(this.sessionId);
       // push dword [this+0x14] (int16 field, widened push; stream slot +0x0c writes int16
@@ -35,7 +35,7 @@ export class CControl_Id07 extends CControl {
 
     // Original: sub_404980 at 0x404980
     // vtable slot +0x48 (Read); thiscall (this, stream), ret 4 (0x4049ab).
-    readFromStream(stream: any): any {
+    readFromStream(stream: any) {
       // stream reads int32*
       stream.readInt32(ref(this, 'field_0x10'));
       // stream reads int16*

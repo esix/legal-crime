@@ -143,7 +143,7 @@ export class CCityBlock extends CBlockBase {
     // Original: sub_420790 at 0x420790
     // Slot +0x174. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = packed cell {int16 x (lo), int16 y (hi)}.
     // sprite index of the cell
-    getCellSpriteIndex(packedCell: any): any {
+    getCellSpriteIndex(packedCell: any) {
         // UNVERIFIED: the upper half of eax is the caller's stale eax; the port uses 0. Only the low 16 bits
         // of the result are fully defined (StaticBuildings.md note on sub_420790).
         let index = packedCell & 0xffff;
@@ -163,14 +163,14 @@ export class CCityBlock extends CBlockBase {
 
     // Original: sub_4208d0 at 0x4208d0
     // Slot +0x16c. __thiscall (ecx = this), plain ret. Returns dword data_47c838[type * 0x10].
-    getDistrictClass(): any {
+    getDistrictClass() {
         const typeOfs = i16(this.blockType) << 4;
         return ro_i32(typeOfs + 0x47c838);
     }
 
     // Original: sub_420bf0 at 0x420bf0
     // Slot +0x190. __thiscall (ecx = this), plain ret. Returns the block type (blockType (+0x64)).
-    getBlockType(): any {
+    getBlockType() {
         // UNVERIFIED: only ax is loaded; the upper 16 bits of the returned eax are the high half of the
         // `this` pointer in the original (JS: the int16 value only). Callers using the upper bits must be marked there.
         return this.blockType;
@@ -181,7 +181,7 @@ export class CCityBlock extends CBlockBase {
     // +0x18 (callers pass sub_4208d0 = data_47c838[type]), s1 = key compared with pool dword +0x0 (1/2/3). Draws random pool entries
     // (sub_43b187(0xa1)) until one matches and has pool dword +0x4 == 0; returns its index (sign-extended).
     /** Draws random business-pool entries until one matches the district/size keys and is free. */
-    pickRandomBusinessType(districtKey: any, sizeKey: any): any {
+    pickRandomBusinessType(districtKey: any, sizeKey: any) {
         // this; only used for &this->world (+0x8) below
         let found = 0;
         let result;                            // edi: written at 0x420303 before the only return path reads it

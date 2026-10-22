@@ -20,7 +20,7 @@ export class CCommand_483dc0 extends CCommand_Id23 {
     // vtable slot +0x88; fastcall (ecx = this), plain `ret` at every exit, no stack slots. Returns the eax of the
     // last call on each path. Control flow follows the asm block addresses (pc = next block).
     // [ebp-0x14] / [ebp-0x10] / [ebp-4] / [ebp-8] = &this->actor (+0x28) / &this->destination (+0x2c) (re-read at each use).
-    finishCommand(): any {
+    finishCommand() {
       this.resetPositionHistory();
       let pc;
       if (!this.actor.isAlive()) {
@@ -197,14 +197,14 @@ export class CCommand_483dc0 extends CCommand_Id23 {
     // Original: sub_429b00 at 0x429b00
     // vtable slot +0x50 (type id). No stack inputs; ecx (arg1) not read (Q1: vtable-slot target takes ecx).
     // Returns al only.
-    getFactoryId(): any {
+    getFactoryId() {
       return 0x17;
     }
 
     // Original: sub_429b10 at 0x429b10
     // vtable slot +0x74 (deleting dtor); thiscall (this, flags), ret 4 (0x429b46).
     // The inlined dtor chain stores the CCommand_483dc0, CCommand_Id23 and CCommandEx vtables in turn.
-    destroyCommand(flags: any): any {
+    destroyCommand(flags: any) {
       if (this) {
         setClass(this, CCommand_483dc0);
         setClass(this, CCommand_Id23);
@@ -222,7 +222,7 @@ export class CCommand_483dc0 extends CCommand_Id23 {
     // this->blockScanIndex (+0x64) for an object whose kind (vt+0) is 0, owned by the actor's owner (vt+0x78), and whose
     // vt+0x194 row of the table at 0x4817f4 (stride 0x30) is non-zero. Returns that object or 0.
     /** Scans block cells from the scan index for the next owned business with income; returns it or 0. */
-    findNextIncomeBusinessInBlock(): any {
+    findNextIncomeBusinessInBlock() {
       // The area's slot +0x170 (CBlockBase sub_4209d0) returns an 8-byte rect in edx:eax (_abi.json returns: edx:eax,
       // §7a → [eax, edx]): eax = [+0x44] (x0 lo16, x1 hi16) @0x4209dd, edx = [+0x48] (y0 lo16, y1 hi16) @0x4209da.
       const [rectX, rectY] = this.collectionBlock.getBlockRect();
@@ -271,7 +271,7 @@ export class CCommand_483dc0 extends CCommand_Id23 {
     // nearest to the actor (distance from actor vt+0x100) among those owned by the actor's owner whose kind is 9,
     // or kind 0 with vt+0x1a8 == 3. Returns 0 if none is nearer than the float at 0x483820 (10000.0).
     /** Returns the owner's HQ or category-3 business nearest the actor (under 10000), or 0. */
-    findNearestCashDepot(): any {
+    findNearestCashDepot() {
       // read-only float32 10000.0, _globals.md B.1
       let bestDist = toFloat32(fromDouble(ro_f32(0x483820)));
       let best = 0;

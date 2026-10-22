@@ -17,7 +17,7 @@ export class CControl_Id32 extends CControl {
     // vtable slot +0x48 (Read). thiscall: ecx = this; s0 = stream (CGameInput*) [ebp+8]; ret 4 (0x404001).
     // Stream slot +0x10 = read int16 into an int16* (ControlsCommands.md "Stream interfaces"; ret 4).
     // Returns eax of the last stream call (eax is not set after it).
-    readFromStream(stream: any): any {
+    readFromStream(stream: any) {
         let lastResult = stream.readInt16(ref(this, 'field_0x88'));
         let idx = 0;
         if (i16(this.startPointCount) > idx) {
@@ -39,7 +39,7 @@ export class CControl_Id32 extends CControl {
     // The `push dword` reads below are argument-widening reads: the callee uses the low 16 bits only,
     // so each is ported as the int16 field it starts at.
     // Returns eax of the last stream call (eax is not set after it).
-    writeToStream(stream: any): any {
+    writeToStream(stream: any) {
         let lastResult = stream.writeInt16(this.startPointCount);
         let idx = 0;
         if (i16(this.startPointCount) > idx) {
@@ -58,7 +58,7 @@ export class CControl_Id32 extends CControl {
     // Original: sub_404067 at 0x404067
     // vtable slot +0x2c (Execute). thiscall: ecx = this; s0 = [ebp+8] never read (ret 4 @0x40408e). Returns 1.
     // (`push eax` @0x40406a only reserves the local [ebp-4]; eax is not a parameter.)
-    onTimerEvent(eventCode: any): any {
+    onTimerEvent(eventCode: any) {
         const control01 = G.data_4a0cbc;                      // CControl_Id01 stored by sub_403457
         // push dword [this+0x88] (s1; argument-widening read, X1; callee sub_403640 reads
         // movsx word [ebp+0xc] @0x403646); push this+0x10 (s0, the startPoints (+0x10) block, §12b); call [vtable+0x78]
@@ -69,7 +69,7 @@ export class CControl_Id32 extends CControl {
     // Original: sub_404bf0 at 0x404bf0
     // vtable slot +0x50 (type id). No register/stack input; plain ret (0x404bf6).
     // Vtable-slot target: takes ecx first although the body never reads it.
-    getFactoryId(): any {
+    getFactoryId() {
         // al-only; upper 24 bits of eax are the caller's stale eax.
         return 0x20;
     }

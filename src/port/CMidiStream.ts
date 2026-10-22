@@ -10,13 +10,13 @@ export class CMidiStream {
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
-    destroy(..._args: any[]): any { return sub_446ea0(); }   // not ported (dead code)
+    destroy(..._args: any[]) { return sub_446ea0(); }   // not ported (dead code)
 
-    stop(..._args: any[]): any { return sub_446887(); }   // not ported (dead code)
+    stop(..._args: any[]) { return sub_446887(); }   // not ported (dead code)
 
-    play(..._args: any[]): any { return sub_4468c0(); }   // not ported (dead code)
+    play(..._args: any[]) { return sub_4468c0(); }   // not ported (dead code)
 
-    onDeviceCallback(..._args: any[]): any { return sub_446e54(); }   // not ported (dead code)
+    onDeviceCallback(..._args: any[]) { return sub_446e54(); }   // not ported (dead code)
 
 
 

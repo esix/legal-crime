@@ -18,7 +18,7 @@ export class CCommandEx_48da88 extends CCommandEx {
     // vtable slot +0x90; fastcall (ecx = this), plain ret (0x446164). Iterates the world's objects of kind 0xd and
     // returns the one with the smallest +0x2c->vt[+0x100] distance below 10000.0 (0 if none).
     /** Returns the police station (world list 0xd) nearest the target, within 10000. */
-    findNearestPoliceStation(): any {
+    findNearestPoliceStation() {
       let nearest = 0;
       let bestDist = toFloat32(fromDouble(ro_f32(0x48d920)));
       // [ebp-0x4]: float local written by the callee (slot +0x100 = sub_4387f6: `fstp dword [eax]` with
@@ -54,7 +54,7 @@ export class CCommandEx_48da88 extends CCommandEx {
 
     // Original: sub_4461a4 at 0x4461a4
     // vtable slot +0x2c (Execute(int16 event)); thiscall (this, event), ret 4 (0x446244 / 0x4462a0 / 0x4462b1).
-    onTimerEvent(eventCode: any): any {
+    onTimerEvent(eventCode: any) {
       const distRef = localRef(0);              // [ebp-0xc] float local written by the callee (sub_4387f6) before it is read
       // only si is loaded; the upper half of esi is the caller's.
       // The event is pushed again below (`push esi` @0x446236 / @0x4462a3); sub_4279e7 reads only
@@ -103,7 +103,7 @@ export class CCommandEx_48da88 extends CCommandEx {
     // Original: sub_4462b4 at 0x4462b4
     // vtable slot +0x88; fastcall (ecx = this), plain ret (0x4465fb). State machine on +0x70: 0xa → approach,
     // 0xb → arrival / transfer of the source object to the CCop2, else → finish (cleanup of the CCop2).
-    finishCommand(): any {
+    finishCommand() {
       const distRef = localRef(0);             // [ebp-0x38] float local written by the callee (sub_4387f6) before it is read
       const gameTimeBuf = new CPtr();    // [ebp-0x34] stack CPtr (decision X2 / X3)
       const wakeBuf = new CPtr();    // [ebp-0x30] stack CPtr
@@ -229,13 +229,13 @@ export class CCommandEx_48da88 extends CCommandEx {
     // Original: sub_4466d0 at 0x4466d0
     // vtable slot +0x50 (type id). No stack inputs; ecx (arg1) not read (Q1: vtable-slot target takes ecx).
     // Returns al only.
-    getFactoryId(): any {
+    getFactoryId() {
       return 0x21;
     }
 
     // Original: sub_4466e0 at 0x4466e0
     // vtable slot +0x74 (deleting dtor); thiscall (this, flags), ret 4 (0x446710).
-    destroyCommand(flags: any): any {
+    destroyCommand(flags: any) {
       if (this) {
         setClass(this, CCommandEx_48da88);
         setClass(this, CCommandEx);               // CCommandEx, inlined

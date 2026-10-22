@@ -10,13 +10,13 @@ export class CControl_Id04 extends CControl {
     // Original: sub_404680 at 0x404680
     // vtable slot +0x50 (type id). No stack inputs, plain `ret`. ecx is not read but is the first param
     // (vtable-slot target, _conventions.md §7a Q1). Returns al only.
-    getFactoryId(): any {
+    getFactoryId() {
       return 0x4;
     }
 
     // Original: sub_404687 at 0x404687
     // vtable slot +0x2c (Execute); thiscall (this, s0), ret 4 (0x4046a2). s0 is never read.
-    onTimerEvent(eventCode: any): any {
+    onTimerEvent(eventCode: any) {
       // push dword [ebx+0x12] (int8 field, widened push reading +0x12..+0x15, 2 bytes past the
       //           0x14-byte object; sub_43b3e1 reads only byte [ebp+0xc] @0x43b3f8 — narrow read)
       // int16 field, widened push; sub_43b3e1 never reads [ebp+0x8]
@@ -27,7 +27,7 @@ export class CControl_Id04 extends CControl {
     // Original: sub_4046a5 at 0x4046a5
     // vtable slot +0x4c (Write); thiscall (this, stream), ret 4 (0x4046ce).
     // The `push eax` @0x4046a8 only reserves the local [ebp-0x4] (= this spill @0x4046aa); eax is not a param.
-    writeToStream(stream: any): any {
+    writeToStream(stream: any) {
       // push dword [this+0x10] (int16 field, widened push; stream slot +0x0c writes int16
       //                     — ControlsCommands.md "Write side"); ecx = ebx; call [vt+0xc]
       stream.writeInt16(this.senderPlayerNumber);
@@ -38,7 +38,7 @@ export class CControl_Id04 extends CControl {
 
     // Original: sub_4046d1 at 0x4046d1
     // vtable slot +0x48 (Read); thiscall (this, stream), ret 4 (0x4046fc).
-    readFromStream(stream: any): any {
+    readFromStream(stream: any) {
       // stream reads int16*
       stream.readInt16(ref(this, 'field_0x10'));
       // stream reads int8*

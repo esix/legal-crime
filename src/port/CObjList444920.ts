@@ -29,7 +29,7 @@ export class CObjList444920 {
     // Original: sub_444936 at 0x444936
     // Dtor. __fastcall (ecx = this), plain ret. Pops every item (deleting dtor on each), then CList destroy.
     /** Destructor: pops and deletes every item, then destroys the CList. */
-    destroyObjList(): any {
+    destroyObjList() {
       let item = this.items.navigate(0x4);
       if (item !== 0) {
         do {
@@ -48,7 +48,7 @@ export class CObjList444920 {
     // Clear. __fastcall (ecx = this), plain ret. Pops every item (deleting dtor on each); the CList stays alive.
     // eax at return = the last sub_41f3c2 result (0).
     /** Pops and deletes every item, keeping the list itself alive. */
-    clearItems(): any {
+    clearItems() {
       let item = this.items.navigate(0x4);
       let result = item;
       if (item !== 0) {
@@ -68,7 +68,7 @@ export class CObjList444920 {
     // Find by id. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = id (only the low word is read).
     // Returns the first item whose sub_419080 low word equals id, else 0.
     /** Returns the first item whose 16-bit id equals id, or 0. */
-    findItemById(id: any): any {
+    findItemById(id: any) {
       const key = id & 0xffff;
       let item = this.getFirstOrNextItem(0x1);
       while (item !== 0) {
@@ -83,7 +83,7 @@ export class CObjList444920 {
     // Original: sub_444a70 at 0x444a70
     // First/next. __thiscall (ecx = this), 1 stack slot (ret 4): s0 != 0 → first item (mode 4), else next (mode 5).
     /** Returns the first list item if fromStart is nonzero, else the next item. */
-    getFirstOrNextItem(fromStart: any): any {
+    getFirstOrNextItem(fromStart: any) {
       if (fromStart !== 0) {
         return this.items.navigate(0x4);
       }
@@ -94,7 +94,7 @@ export class CObjList444920 {
     // Append. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = item. If the insert fails the item is deleted.
     // Returns the eax of the last call made.
     /** Appends the item to the list; deletes it if the insert fails. */
-    appendItem(item: any): any {
+    appendItem(item: any) {
       let result = this.items.insertItem(0x8, item);
       if ((result & 0xffff) !== 0x1) {
         if (item !== 0) {
@@ -110,7 +110,7 @@ export class CObjList444920 {
     // __fastcall (ecx = CObjList444920), plain ret. Pops the first item (CList mode 4 + sub_41f670) and deletes it.
     // Returns the eax of the last call made.
     /** Unlinks the first list item and deletes it, if the list is non-empty. */
-    deleteFirstItem(): any {
+    deleteFirstItem() {
       let result = this.items.navigate(0x4);
       const item = result;
       if (item !== 0) {
@@ -132,7 +132,7 @@ export class CObjList444920 {
     // packet and appended (with a sound/beep when the list was non-empty). The packet is deleted when not kept.
     // Returns the eax of the last call made on the exit path taken.
     /** Routes a packet to matching player items, removing on type 7 or appending a new item. */
-    applyPlayerPacket(packet: any): any {
+    applyPlayerPacket(packet: any) {
       let msg = packet;
       // Stack locals passed to sub_443550: [ebp-0x70] char buffer up to [ebp-0x54] (0x1c bytes),
       // [ebp-0x54] char buffer up to [ebp-0x2] (0x52 bytes), [ebp-0x2] int16 out-param.
@@ -237,7 +237,7 @@ export class CObjList444920 {
     // __fastcall (ecx = CObjList444920), plain ret. Returns 0 if the list count (low word, signed) is < 1;
     // otherwise 1 if every item's sub_4190e0 low word is nonzero, else 0.
     /** Returns 1 if the list is non-empty and every item's ready flag is set, else 0. */
-    areAllItemsReady(): any {
+    areAllItemsReady() {
       let allReady = 1;
       let result = this.items.getCount();
       if (i16(result) < allReady) {

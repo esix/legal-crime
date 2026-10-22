@@ -51,7 +51,7 @@ export class CSoundSlot {
     // Release: Stop, Release the buffer, free the format block. Byte-identical body to sub_4085b3
     // (Audio.md §5). ecx = this, plain `ret`.
     /** Stops and releases the DirectSound buffer and frees the WAVEFORMATEX block. */
-    releaseSound(): any {
+    releaseSound() {
         this.stopSound();
         let result = this.soundBuffer;
         if (result) {
@@ -70,7 +70,7 @@ export class CSoundSlot {
     // Original: sub_4085b3 at 0x4085b3
     // Second copy of the Release body (Audio.md §5). ecx = this, plain `ret`.
     /** Duplicate of releaseSound: stops/releases the buffer and frees the format block. */
-    unloadSound(): any {
+    unloadSound() {
         this.stopSound();
         let result = this.soundBuffer;
         if (result) {
@@ -90,7 +90,7 @@ export class CSoundSlot {
     // Load(name, IDirectSound*). ecx = this, s0 = name (char*), s1 = IDirectSound*; `ret 8`.
     // Returns 0 on success, 1..5 on error (Audio.md §5 notes).
     /** Loads Sound\<name> wave into a new DirectSound buffer; returns 0 or error code 1..5. */
-    loadSound(fileName: any, directSound: any): any {
+    loadSound(fileName: any, directSound: any) {
         if (fileName === 0 || directSound === 0) {
             return 1;
         }
@@ -143,7 +143,7 @@ export class CSoundSlot {
     // Play(loop). ecx = this, s0 = loop flag; `ret 4`. Returns 0 only for DSERR_BUFFERLOST (0x88780096),
     // otherwise 1 (Audio.md §5 notes; PseudoC's `arg2 @ eax` is the frame-slot push @0x408783).
     /** Rewinds if playing, then plays the buffer (looping optional); returns 0 only on buffer lost. */
-    playSound(loop: any): any {
+    playSound(loop: any) {
         // reserves [ebp-0x4]; its initial value is the caller's stale eax. It is only read
         // (0x4087a2) after GetStatus returned 0, i.e. after GetStatus wrote it, so the initial value never matters.
         const status = localRef(0);               // [ebp-0x4] DWORD status (out of GetStatus)
@@ -178,7 +178,7 @@ export class CSoundSlot {
     // Original: sub_408980 at 0x408980
     // SetCurrentPosition(pos). ecx = this, s0 = position; `ret 4`. eax = 0 (no buffer) or the HRESULT.
     /** Sets the buffer's current play position; returns the HRESULT or 0 when no buffer. */
-    setPlayPosition(position: any): any {
+    setPlayPosition(position: any) {
         let result = this.soundBuffer;
         if (result) {
             result = result.setCurrentPosition(position);
@@ -190,7 +190,7 @@ export class CSoundSlot {
     // SetVolume(level). ecx = this, s0 = level 0..14; `ret 4`. Jump table at 0x476904 (15 dwords,
     // reko Capone_CRT_XIA_0000.asm l.910..924: 0x4089c5, 0x4089cc, ..., 0x408a27); any other level (unsigned > 0xe) → 0.
     /** Maps volume level 0..14 to a DirectSound attenuation and applies it to the buffer. */
-    setVolumeLevel(level: any): any {
+    setVolumeLevel(level: any) {
         let volume = 0;
         if (this.soundBuffer === volume) {
             return; // eax not set: original returns caller's stale eax
@@ -226,7 +226,7 @@ export class CSoundSlot {
     // Original: sub_408a40 at 0x408a40
     // Stop. ecx = this, plain `ret`. eax = 0 (no buffer) or the HRESULT.
     /** Stops the sound buffer if present; returns the HRESULT or 0. */
-    stopSound(): any {
+    stopSound() {
         let result = this.soundBuffer;
         if (result) {
             result = result.stop();
@@ -237,7 +237,7 @@ export class CSoundSlot {
     // Original: sub_41ee40 at 0x41ee40
     // CSoundSlot scalar-deleting dtor (vector-dtor callback, pushed @0x41ee17). ecx = this, s0 = flags; `ret 4`.
     /** Scalar-deleting destructor: releases the sound and frees memory when flag bit 0 is set. */
-    destroySoundSlot(deleteFlags: any): any {
+    destroySoundSlot(deleteFlags: any) {
         this.releaseSound();
         if ((deleteFlags & 0x1) !== 0) {
             crtOperatorDelete(this);
@@ -252,7 +252,7 @@ export class CSoundSlot {
     // Returns 0 on success, an MMIO error, or 0xe100 (open failed) / 0xe101 (bad format) / 0xe102 (short read) /
     // 0xe000 (alloc failed). On failure the block is freed and *s2 = 0, the file closed and *s1 = 0.
     /** Opens a RIFF/WAVE file and reads its 'fmt ' chunk into a new WAVEFORMATEX; returns error code. */
-    openWaveFile(outMmio: any, outWaveFormat: any, riffChunk: any): any {
+    openWaveFile(outMmio: any, outWaveFormat: any, riffChunk: any) {
         const fmtChunk = zeroInit({}, 'MMCKINFO');            // [ebp-0x28] ckIn MMCKINFO (0x14 bytes, -0x28..-0x15)
         const pcmFormat = new Uint8Array(0x10);                // [ebp-0x14] PCMWAVEFORMAT (0x10 bytes, filled by mmioRead)
         const extraSize = new Uint8Array(2);                    // [ebp-0x4] word cbExtraAlloc (filled by mmioRead @0x43998d)
@@ -355,7 +355,7 @@ export class CSoundSlot {
         outDataSize.set(0);
         let failed = true;
         err: {
-            let value = this.openWaveFile(hmmio, outWaveFormat, riffChunk);
+            let value: any = this.openWaveFile(hmmio, outWaveFormat, riffChunk);
             result = value;
             if (value !== 0) break err;                       // 0x439fce test eax, eax; 0x439fd3: je 0x43a016 (else 0x439fd5)
             value = waveStartDataRead(hmmio, dataChunk, riffChunk);
@@ -395,7 +395,7 @@ export class CSoundSlot {
     // Restore/reload(IDirectSound*). ecx = this, s0 = IDirectSound* (only tested for 0); `ret 4`.
     // Returns 1 when s0 == 0, 0 on success or when path/buffer is missing, 2..5 on error (Audio.md §5 notes).
     /** Reloads the wave file and refills the restored DirectSound buffer; returns 0 or an error code. */
-    restoreSoundBuffer(directSound: any): any {
+    restoreSoundBuffer(directSound: any) {
         if (directSound === 0) {
             return 1;
         }

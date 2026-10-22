@@ -27,7 +27,7 @@ export class Pool80_4c3c58 {
     // Original: sub_4429e0 at 0x4429e0
     // thiscall on Pool80, ret 4: if state +0x74 is 0, attach to Pool8C s0 and set state 1.
     /** If free, binds the entry to a Pool8C transfer object and sets state 1. */
-    attachToTransfer(transfer: any): any {
+    attachToTransfer(transfer: any) {
       if ((this.nodeState | 0) === 0x0) {
         this.session = transfer;
         this.ackedTurn = -0x1;
@@ -40,7 +40,7 @@ export class Pool80_4c3c58 {
     // Original: sub_442a90 at 0x442a90
     // Returns the dword at +0x74 (sub_4428f0 0x44290f loops i < 0x3e8 and picks the first element returning 0).
     /** Returns the entry state dword at +0x74 (0 = free). */
-    getState(): any {
+    getState() {
         return this.nodeState | 0;
     }
 }

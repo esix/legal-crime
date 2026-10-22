@@ -17,7 +17,7 @@ export class CObList_Sched10 {
     // Slot +0x08. __thiscall (ecx = this), 2 stack slots (ret 8): s0 = CList op; s1 is popped but never
     // read (callers push it, e.g. 0x4174ca push edi(0)). Returns the event target (event+8) or 0.
     /** Move cursor by CList op; return the event's target object or 0 */
-    seek(op: any, unused: any): any {
+    seek(op: any, unused: any) {
         const node = this.items.navigate(op);
         if (!node) {
             return 0;
@@ -29,7 +29,7 @@ export class CObList_Sched10 {
     // Slot +0x00. __thiscall (ecx = this), 3 stack slots (ret 0xc): s0 = out CPtr, s1 = CList op; s2 is
     // popped but never read. *out = event time (sub_4175e0) or 0 (sub_402cb0); returns out.
     /** Move cursor by CList op; write event time (or 0) to out param */
-    seekEventTime(outTime: any, op: any, unused: any): any {
+    seekEventTime(outTime: any, op: any, unused: any) {
         const node = this.items.navigate(op);
         if (!node) {
             return outTime.setValue(0);
@@ -41,7 +41,7 @@ export class CObList_Sched10 {
     // Slot +0x04. __thiscall (ecx = this), 2 stack slots (ret 8): s0 = CList op; s1 is popped but never
     // read. Returns the event code (sub_417600) or 0.
     /** Move cursor by CList op; return the event's code or 0 */
-    seekEventCode(op: any, unused: any): any {
+    seekEventCode(op: any, unused: any) {
         const node = this.items.navigate(op);
         if (!node) {
             return 0;
@@ -56,7 +56,7 @@ export class CObList_Sched10 {
     // Slot +0x0c. __thiscall (ecx = this), 2 stack slots (ret 8): s0 = CList op; s1 is popped but never
     // read. Returns the raw CList item (the event record) of the op.
     /** Move cursor by CList op; return the raw event record */
-    seekRecord(op: any, unused: any): any {
+    seekRecord(op: any, unused: any) {
         return this.items.navigate(op);
     }
 
@@ -65,7 +65,7 @@ export class CObList_Sched10 {
     // sub_417620), s2 = time (passed directly, no CPtr temporary). Appends a new event record (insert mode 8).
     // Returns the sub_41f3e0 result.
     /** Append a new scheduled event record (target, code, time) to this bucket */
-    addEvent(target: any, code: any, time: any): any {
+    addEvent(target: any, code: any, time: any) {
         let refItem = new CRefItem_4777f0().initRefItem4777f0(target, code, time);  // ctor sub_417620 = CRefItem_4777f0
         return this.items.insertItem(8, refItem);
     }
@@ -75,7 +75,7 @@ export class CObList_Sched10 {
     // Iterates with slot +0x8 and removes every event of target with slot +0x18. Returns the count
     // (16-bit counter di, edi zeroed at 0x4174c8, so the upper half of eax is 0).
     /** Remove every event whose target is item; return removed count */
-    removeAll(item: any): any {
+    removeAll(item: any) {
         let removedCount = 0;
         let entry = this.seek(4, removedCount);
         if (entry) {
@@ -94,7 +94,7 @@ export class CObList_Sched10 {
     // Slot +0x18. __thiscall (ecx = this), plain ret. Removes the cursor node and deletes its event record.
     // Returns eax as left by the last call (sub_41f670, or the record's deleting dtor).
     /** Unlink the cursor event and delete its record */
-    removeCurrent(): any {
+    removeCurrent() {
         const current = this.seekRecord(3, 0);
         // If the CList is empty, sub_41f670 takes 0x41f679..0x41f67e (cmp word [esi+0xc], 0; je 0x41f6f5) and returns at
         // 0x41f6f9 without writing eax (JS: undefined), so eax is still the vt[0xc] result (0x417516: mov ebx, eax;

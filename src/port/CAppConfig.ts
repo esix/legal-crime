@@ -79,7 +79,7 @@ export class CAppConfig {
     // Splits the line on spaces; the token that follows a "LOCAL" token (both longer than 4 chars) is copied
     // to this+0x368. Returns 1 if the last >4-char token was "LOCAL", else 0.
     /** Splits a line on spaces, copies the token after "LOCAL" to the local address; 1 if LOCAL was last. */
-    parseLocalAddressLine(line: any): any {
+    parseLocalAddressLine(line: any) {
       let sawLocal = 0;
       let pos = 0;
       const token = new Int8Array(0x50);   // local char buffer [ebp-0x54]..[ebp-0x5]
@@ -134,7 +134,7 @@ export class CAppConfig {
     // Loads the config text file line by line; on a missing file / early EOF it rewrites it via sub_405d95.
     // Returns 1 (null/empty path), 0 (loaded), or sub_405d95's result.
     /** Reads Capone.config line by line with clamping; rewrites it on a missing or truncated file. */
-    loadConfigFile(path: any): any {
+    loadConfigFile(path: any) {
       if (!path || ro_u8(path) === 0) {
         return 1;
       }
@@ -335,7 +335,7 @@ export class CAppConfig {
     // sub_424c51 @0x425184, sub_433705 @0x433872) pass ro_u32(0x4779ac) or sub_405850's own path → image string.
     // Writes the config file. Returns 1 (null/empty path), 2 (fopen failed), 0 (written).
     /** Writes all config fields to the text file; returns 0 ok, 1 bad path, 2 fopen failure. */
-    saveConfigFile(path: any): any {
+    saveConfigFile(path: any) {
       if (!path || ro_u8(path) === 0) {
         return 1;
       }
@@ -369,7 +369,7 @@ export class CAppConfig {
     // Original: sub_405f12 at 0x405f12
     // __thiscall (ecx = this), 1 stack slot (ret 4): arg2 = char* (byte array). Setter of locationName (+0x340) char[0xc].
     /** Copies a non-empty location string (default "Earth") into the 9-char field. */
-    setLocationName(name: any): any {
+    setLocationName(name: any) {
       if (!name || name[0] === 0) {
         return;                             // eax not set: original returns caller's stale eax
       }
@@ -385,7 +385,7 @@ export class CAppConfig {
     // __thiscall (ecx = this), 1 stack slot (ret 4): arg2 = char* (byte array). Setter of playerName (+0x0) char[0x14]
     // (the name buffer is at offset 0, so the original's dst pointer `this` is playerName (+0x0)).
     /** Copies a non-empty player name into the 19-char name buffer. */
-    setPlayerName(name: any): any {
+    setPlayerName(name: any) {
       if (!name || name[0] === 0) {
         return;                             // eax not set: original returns caller's stale eax
       }
@@ -400,7 +400,7 @@ export class CAppConfig {
     // Original: sub_406010 at 0x406010
     // __thiscall (ecx = this), 1 stack slot (ret 4). Setter of currentEpisode (+0x3b8), accepted if < 0x15 (signed; no lower bound).
     /** Stores the current episode index if it is below 0x15; returns the argument. */
-    setCurrentEpisode(episode: any): any {
+    setCurrentEpisode(episode: any) {
       if (episode < 0x15) {
         this.currentEpisode = episode | 0;
       }
@@ -410,7 +410,7 @@ export class CAppConfig {
     // Original: sub_414b60 at 0x414b60
     // __thiscall (ecx = this), plain ret. Getter of viewInset (+0x18).
     /** Returns the game view border inset (0..200) set by the preferences slider. */
-    getViewInset(): any {
+    getViewInset() {
       return this.viewInset;
     }
 
@@ -418,49 +418,49 @@ export class CAppConfig {
     // __thiscall (ecx = this), plain ret. Returns `this`, used by every caller as char* (the name at offset 0,
     // e.g. 0x40f3f5 push eax → sub_442ec6), so the JS value is the char[0x14] array playerName (+0x0).
     /** Returns the player name char buffer. */
-    getPlayerName(): any {
+    getPlayerName() {
       return this.playerName;                // = this = &this->playerName (+0x0)
     }
 
     // Original: sub_414eb0 at 0x414eb0
     // __thiscall (ecx = this), plain ret. Getter of currentEpisode (+0x3b8).
     /** Returns the current episode index (0..20). */
-    getCurrentEpisode(): any {
+    getCurrentEpisode() {
       return this.currentEpisode;
     }
 
     // Original: sub_41eeb0 at 0x41eeb0
     // __thiscall (ecx = this), plain ret. Returns &this->locationName (+0x340) (char[0xc]).
     /** Returns the location name char buffer (default "Earth"). */
-    getLocationName(): any {
+    getLocationName() {
       return this.locationName;
     }
 
     // Original: sub_41ef50 at 0x41ef50
     // __thiscall (ecx = this), plain ret. Getter of musicVolume (+0x350).
     /** Returns the saved music volume level (0..15). */
-    getMusicVolume(): any {
+    getMusicVolume() {
       return this.musicVolume;
     }
 
     // Original: sub_41ef70 at 0x41ef70
     // __thiscall (ecx = this), plain ret. Getter of soundVolume (+0x34c).
     /** Returns the saved sound-effects volume level (0..15). */
-    getSoundVolume(): any {
+    getSoundVolume() {
       return this.soundVolume;
     }
 
     // Original: sub_43dd90 at 0x43dd90
     // __thiscall (ecx = this), plain ret. Getter of highestEpisode (+0x3bc).
     /** Returns the highest unlocked episode index. */
-    getHighestEpisode(): any {
+    getHighestEpisode() {
       return this.highestEpisode;
     }
 
     // Original: sub_43ddb0 at 0x43ddb0
     // __thiscall (ecx = this), 1 stack slot (ret 4). Setter of highestEpisode (+0x3bc) (no range check).
     /** Stores the highest unlocked episode index (no range check); returns it. */
-    setHighestEpisode(episode: any): any {
+    setHighestEpisode(episode: any) {
       this.highestEpisode = episode | 0;
       return episode;
     }
@@ -468,7 +468,7 @@ export class CAppConfig {
     // Original: sub_405ef0 at 0x405ef0
     // __thiscall (ecx = this), 1 stack slot (ret 4). Setter of soundVolume (+0x34c), accepted range 0..0xf.
     /** Sets the sound volume (+0x34c) if it is within 0..15. */
-    setSoundVolume(volume: any): any {
+    setSoundVolume(volume: any) {
       if (volume < 0 || volume >= 0x10) {
         return;                             // eax not set: original returns caller's stale eax
       }
@@ -479,7 +479,7 @@ export class CAppConfig {
     // Original: sub_405f64 at 0x405f64
     // __thiscall (ecx = this), 1 stack slot (ret 4). Setter of viewInset (+0x18), accepted range 0..0xc8.
     /** Sets the view inset value (+0x18) if it is within 0..200. */
-    setViewInset(inset: any): any {
+    setViewInset(inset: any) {
       if (inset < 0 || inset > 0xc8) {
         return;                             // eax not set: original returns caller's stale eax
       }
@@ -490,7 +490,7 @@ export class CAppConfig {
     // Original: sub_405f86 at 0x405f86
     // __thiscall (ecx = this), 1 stack slot (ret 4). Setter of musicVolume (+0x350), accepted range 0..0xf.
     /** Sets the music volume (+0x350) if it is within 0..15. */
-    setMusicVolume(volume: any): any {
+    setMusicVolume(volume: any) {
       if (volume < 0 || volume >= 0x10) {
         return;                             // eax not set: original returns caller's stale eax
       }
@@ -501,7 +501,7 @@ export class CAppConfig {
     // Original: sub_405fa8 at 0x405fa8
     // __thiscall (ecx = this), 1 stack slot (ret 4). Setter of newGameOption (+0x14), accepted range 1..4.
     /** Sets the saved new-game slider option (+0x14) if it is within 1..4. */
-    setNewGameOption(value: any): any {
+    setNewGameOption(value: any) {
       if (value <= 0 || value >= 5) {
         return;                             // eax not set: original returns caller's stale eax
       }
@@ -513,21 +513,21 @@ export class CAppConfig {
     // __thiscall (ecx = this), plain ret. ax-only return: mov ax, word [this+0x410] (upper eax bits = upper
     // bits of `this`; no extension in the callee).
     /** Returns the 16-bit server port word at +0x410 (default 0x31d9). */
-    getServerPort(): any {
+    getServerPort() {
       return this.serverPort;
     }
 
     // Original: sub_41efd0 at 0x41efd0
     // __thiscall (ecx = this), plain ret. Returns &this->hostAddress (+0x3c0) (char[0x50]).
     /** Returns the configured host address string buffer at +0x3c0. */
-    getHostAddress(): any {
+    getHostAddress() {
       return this.hostAddress;
     }
 
     // Original: sub_41f010 at 0x41f010
     // __thiscall (ecx = this), 1 stack slot (ret 4): arg2 = index. Returns dword [this+0x354+4*i] (i > 5 → i = 0).
     /** Returns comm tuning value index (0..5, >5 -> 0) from the int array at +0x354. */
-    getCommSetting(index: any): any {
+    getCommSetting(index: any) {
       let slot = index;
       if (!(slot <= 5)) {
         slot = 0;
@@ -544,14 +544,14 @@ export class CAppConfig {
     // Original: sub_4268d0 at 0x4268d0
     // __thiscall (ecx = this), plain ret. Getter of newGameOption (+0x14).
     /** Returns the saved new-game slider option at +0x14 (1..4). */
-    getNewGameOption(): any {
+    getNewGameOption() {
       return this.newGameOption;
     }
 
     // Original: sub_436c50 at 0x436c50
     // __thiscall (ecx = this), plain ret. Returns &this->localAddress (+0x368) (char[0x50]).
     /** Returns the LOCAL address string buffer at +0x368. */
-    getLocalAddress(): any {
+    getLocalAddress() {
       return this.localAddress;
     }
 
@@ -559,7 +559,7 @@ export class CAppConfig {
     // __thiscall (ecx = this), 1 stack slot (ret 4): arg2 = index. ax-only return: mov ax, word [this+2*i+0x412]
     // (upper eax bits = upper bits of the index; the callers @0x43f53d..0x43f576 use only ax via sub_472c6e).
     /** Returns the 16-bit usage counter at +0x412 for the given index (no bound check). */
-    getUsageCounter(index: any): any {
+    getUsageCounter(index: any) {
       // UNVERIFIED: no bound check in the original; i >= 4 would read usageFlags (+0x41a) / beyond, i < 0 before the
       // array. Ported literally as arr[idx]. All known callers pass constants 0..3.
       return this.usageCounters[index];
@@ -569,7 +569,7 @@ export class CAppConfig {
     // Getter of serverAddressCount (+0x33c) (count of initialised server-address rows, CApp.md §4). __thiscall (ecx = this),
     // no stack slots (plain ret 0x4421a3). _abi.json: params [ecx], returns eax.
     /** Returns the number of initialised server address rows (+0x33c). */
-    getServerAddressCount(): any {
+    getServerAddressCount() {
       // 32-bit load, no extension
       return this.serverAddressCount;
     }
@@ -578,7 +578,7 @@ export class CAppConfig {
     // Returns &this->serverAddresses (+0x1c)[s0] (char[0x50] row; no bound check). __thiscall (ecx = this), one stack slot
     // (ret 0x4 @0x4421c6). _abi.json: params [ecx, s0], returns eax.
     /** Returns the server address string row at the given index of the +0x1c table. */
-    getServerAddress(index: any): any {
+    getServerAddress(index: any) {
       // UNVERIFIED: the original performs no bound check; s0 outside 0..9 yields an address outside serverAddresses (+0x1c)
       // (past +0x33b or before +0x1c), which cannot be represented here; per §12b an unrepresentable pointer throws
       // instead of yielding undefined. Row count 10 = _layouts.json CAppConfig 0x1c "count": 10.

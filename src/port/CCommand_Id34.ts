@@ -14,7 +14,7 @@ export class CCommand_Id34 extends CCommand_Id23 {
     // Original: sub_428c11 at 0x428c11
     // vtable slot +0x88; fastcall (ecx = this), plain `ret` (0x428cd4), no stack slots.
     // [ebp-4] = &this->actor (+0x28) (0x428c1a/0x428c21); the actor pointer is re-read through it at every use.
-    finishCommand(): any {
+    finishCommand() {
       if (!this.actor.isAlive()) {
         return super.finishCommand();
       }
@@ -57,7 +57,7 @@ export class CCommand_Id34 extends CCommand_Id23 {
 
     // Original: sub_428cd5 at 0x428cd5
     // fastcall (ecx = this), plain `ret` (0x428ced), no stack slots.
-    cancelCommand(): any {
+    cancelCommand() {
       this.world.unregisterObject(this);
       return super.finishCommand();
     }
@@ -65,13 +65,13 @@ export class CCommand_Id34 extends CCommand_Id23 {
     // Original: sub_429a50 at 0x429a50
     // vtable slot +0x50 (type id). No stack inputs; ecx is not read but is the first param (vtable-slot
     // target, _conventions.md §7a Q1). Returns al only.
-    getFactoryId(): any {
+    getFactoryId() {
       return 0x22;
     }
 
     // Original: sub_429a60 at 0x429a60
     // deleting dtor; thiscall (this, flags), ret 4 (0x429a96).
-    destroyCommand(flags: any): any {
+    destroyCommand(flags: any) {
       if (this) {
         setClass(this, CCommand_Id34);
         setClass(this, CCommand_Id23);
@@ -89,14 +89,14 @@ export class CCommand_Id34 extends CCommand_Id23 {
     // the upper 16 bits of eax are the upper half of `this` (0x429aa7: eax = this) — a caller that uses
     // them would need an UNVERIFIED note there.
     /** Returns the failed-attempt counter (+0x60). */
-    getAttemptCount(): any {
+    getAttemptCount() {
       return this.attemptCount;
     }
 
     // Original: sub_429ac0 at 0x429ac0
     // vtable slot +0x98; thiscall (this, value), ret 4 (0x429ad5).
     /** Sets the failed-attempt counter (+0x60). */
-    setAttemptCount(count: any): any {
+    setAttemptCount(count: any) {
       this.attemptCount = (count << 16) >> 16;
       // ax-only: ax = word s0; the upper 16 bits of eax are the caller's stale eax.
       return this.attemptCount;

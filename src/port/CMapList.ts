@@ -29,7 +29,7 @@ export class CMapList {
     // Original: sub_4269b0 at 0x4269b0
     // ABI: ecx = this; plain `ret`. Returns the CList count sign-extended (cwde @0x4269bf).
     /** Returns the number of maps in the list. */
-    getMapCount(): any {
+    getMapCount() {
       // CList count, ax
       return lo16s(this.maps.getCount());
     }
@@ -45,7 +45,7 @@ export class CMapList {
     // Original: sub_448350 at 0x448350
     // ABI: ecx = this; plain `ret`. Removes and deletes every item, then clears the list.
     /** Removes and deletes every map item, then resets the list. */
-    clearMaps(): any {
+    clearMaps() {
       let mapItem = this.maps.navigate(4);
       if (mapItem !== 0) {
         do {
@@ -62,7 +62,7 @@ export class CMapList {
     // Original: sub_448393 at 0x448393
     // ABI: ecx = this; s0 = first flag ([ebp+8]); ret 0x4. Returns first/next item, or 0 when empty.
     /** Returns the first (fromFirst != 0) or next map item, or 0 when the list is empty. */
-    iterateMaps(fromFirst: any): any {
+    iterateMaps(fromFirst: any) {
       if (lo16u(this.maps.getCount()) === 0) {
         return 0;
       }
@@ -81,7 +81,7 @@ export class CMapList {
     // item's +0x108 name (strcmp), and finally calls sub_426a30(first, 1). Returns 1 if the list
     // is non-empty, else 0.
     /** Enumerates Maps\*.map into a name-sorted item list; returns 1 if any were found. */
-    scanMapFiles(): any {
+    scanMapFiles() {
       // WIN32_FIND_DATAA at [ebp-0x250] (0x140 bytes, up to [ebp-0x110]) → W32_WIN32_FIND_DATAA,
       // filled by the FindFirstFileA/FindNextFileA shims. Only cFileName (+0x2c, char[260]) is read here.
       const findData = zeroInit({}, 'W32_WIN32_FIND_DATAA');

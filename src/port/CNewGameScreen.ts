@@ -83,14 +83,14 @@ export class CNewGameScreen {
     // Original: sub_41eef0 at 0x41eef0
     // Getter. __thiscall: ecx = this (spilled @0x41eef4), plain `ret` (0x41ef03).
     /** Returns +0x498, the second value from server message 0x7c (-1 until received). */
-    getRegisteredGameKey(): any {
+    getRegisteredGameKey() {
       return this.registeredGameKey;
     }
 
     // Original: sub_41ef10 at 0x41ef10
     // Getter. __thiscall: ecx = this (spilled @0x41ef14), plain `ret` (0x41ef23).
     /** Returns +0x494, the peer id from server message 0x7c (-1 until received). */
-    getRegisteredPeerId(): any {
+    getRegisteredPeerId() {
       return this.registeredPeerId;
     }
 
@@ -98,21 +98,21 @@ export class CNewGameScreen {
     // __thiscall: ecx = this (spilled @0x41f0e4), plain `ret` (0x41f0f2). Returns the address of the embedded CObjList444920 +0x480
     // (the wrapper object; its CList is backgroundSurface (+0x0), decision X5).
     /** Returns the embedded joined-player list object at +0x480. */
-    getPlayerEntryList(): any {
+    getPlayerEntryList() {
       return this.playerEntries;
     }
 
     // Original: sub_41f100 at 0x41f100
     // Getter. __thiscall: ecx = this (spilled @0x41f104), plain `ret` (0x41f113).
     /** Returns the +0x378 tick-box toggle state. */
-    isTickBoxChecked(): any {
+    isTickBoxChecked() {
       return this.tickBoxState;
     }
 
     // Original: sub_41f120 at 0x41f120
     // __thiscall: ecx = this (spilled @0x41f124), plain `ret` (0x41f13e). Returns spinner #4's value × 50000.
     /** Returns spinner #4's value multiplied by 50000. */
-    getStartingMoney(): any {
+    getStartingMoney() {
       const value = this.startingMoneySpinner.getValue();
       return Math.imul(value, 0xc350);
     }
@@ -232,7 +232,7 @@ export class CNewGameScreen {
     // Cleanup ("dtor"). __thiscall: ecx = this (@0x424885), plain `ret` (0x42494c). Clears the focus, releases both
     // surfaces and the palette, then destroys the embedded widgets and lists. Returns sub_406a34's eax.
     /** Destructor: clears focus, releases surfaces/palette, destroys widgets and lists. */
-    destroyNewGameScreen(): any {
+    destroyNewGameScreen() {
       const primary = G.data_477994.getPrimarySurface();
       G.data_477994.setFocusedWidget(0);
       let surface = this.backgroundSurface;
@@ -270,7 +270,7 @@ export class CNewGameScreen {
     // Loads the game map list (+0x49c); on failure shows "Game map list loading failed!" and returns 0. Otherwise runs
     // the loader and returns 1 if it succeeded, 0 if not.
     /** Loads the game map list then the screen bitmaps; returns 1 on success, 0 on failure. */
-    loadMapListAndBitmaps(unused1: any): any {
+    loadMapListAndBitmaps(unused1: any) {
       G.data_477994.getPrimarySurface();
       const scanned = this.mapList.scanMapFiles();
       if (scanned === 0) {
@@ -287,7 +287,7 @@ export class CNewGameScreen {
     // __thiscall: ecx = this (@0x4249a4), plain `ret` (0x4249e6). Clears the text of whichever of the two text inputs
     // (+0x290, +0x4c0) is focused. Returns the last sub_419020 result, or sub_406960's result when +0x4c0 is cleared.
     /** Clears the text of whichever of the two text inputs currently has focus. */
-    clearFocusedTextInput(): any {
+    clearFocusedTextInput() {
       let focused = G.data_477994.getFocusedWidget();
       let input = this.playerInfoTextInput;
       if (focused === input) {
@@ -306,7 +306,7 @@ export class CNewGameScreen {
     // start to the first entry for which sub_426910 returns nonzero. None → "Panic" (VA 0x480dbb). Otherwise returns
     // sub_426930(entry) when s0 != 0, else sub_426950(entry).
     /** Returns the selected map's display text or file name, or "Panic" if none is selected. */
-    getSelectedMapName(wantDisplayText: any): any {
+    getSelectedMapName(wantDisplayText: any) {
       const maps = this.mapList;
       let entry = maps.iterateMaps(1);
       if (entry !== 0) {
@@ -329,7 +329,7 @@ export class CNewGameScreen {
     // Original: sub_424a68 at 0x424a68
     // __thiscall: ecx = this (spilled @0x424a6e), plain `ret`. Returns the count of list +0x480, or 1 when it is 0.
     /** Returns the number of entries in the player list +0x480, or 1 when it is empty. */
-    getPlayerEntryCount(): any {
+    getPlayerEntryCount() {
       const entries = this.playerEntries;
       // call sub_419040. X5: var_4 = &this+0x480 (CObjList444920); sub_419040 is CList-typed → backgroundSurface (+0x0)
       const count = getListCountSigned(entries.field_0x0);
@@ -342,7 +342,7 @@ export class CNewGameScreen {
     // Original: sub_424aa0 at 0x424aa0
     // __thiscall: ecx = this (spilled @0x424aa4), plain `ret` (0x424ab5). Returns spinner #0's value.
     /** Returns the current value of spinner widget #0 (+0x10). */
-    getFirstSpinnerValue(): any {
+    getFirstSpinnerValue() {
       return this.maxPlayersSpinner.getValue();
     }
 
@@ -353,7 +353,7 @@ export class CNewGameScreen {
     // Pics\NewGameB.bmp into +0x4, sets the buttons' colour key to -1 and hands +0x4 to the five CTextWidget2 widgets.
     // Returns 1, or 0 on failure (both load failures report "Couldn't load Pics\NewGame.bmp").
     /** Loads NewGame.bmp/NewGameB.bmp surfaces and hands the button surface to the widgets. */
-    loadScreenBitmaps(): any {
+    loadScreenBitmaps() {
       const dib1 = new CDib();                // [ebp-0x28] stack CDib (decision X2 for stack-local structs)
       dib1.initDib();                                 // CDib ctor
       const dib2 = new CDib();                // [ebp-0x20] stack CDib (decision X2 for stack-local structs)
@@ -422,7 +422,7 @@ export class CNewGameScreen {
     // ReleaseDC blits a marker per visible player row and the +0x378 tick box, and finally removes every player entry
     // (other than +0x47c) for which var_84->vtable[0x8] returns 0. Every exit returns eax = 0 (0x424edc xor, or the
     /** Draws background, buttons, widgets, texts and lists; prunes stale player entries. */
-    drawScreen(): any {
+    drawScreen() {
       const backBuf = G.data_477994.getBackBuffer();
       const config = G.data_477994.getConfig();
       const comm = G.data_477994.getCommObject();
@@ -792,7 +792,7 @@ export class CNewGameScreen {
     // 0x4259b2 and zero-extended with movzx; compares against the int32 tables are signed jl/jg; ret 8).
     // Returns 0, or (button index + 1) for the buttons 1 and 2 of the 3-entry RECT table 0x480c4c.
     /** Handles a click at (x, y); returns the pressed button index + 1 or 0. */
-    handleClick(x: any, y: any): any {
+    handleClick(x: any, y: any) {
       const clickY = lo16u(y);                               // only movzx'ed below
       let edi = G.data_477994.getCommObject();
       const primary = G.data_477994.getPrimarySurface();
@@ -1026,7 +1026,7 @@ export class CNewGameScreen {
     // (mov bx, [ebp+0x8] @0x4260c3; mov di, [ebp+0xc] @0x4260c7). Sets +0x4ac = 1 and forwards the point (movzx) with
     // flag 1 to sub_406c00 of the five CTextWidget2 widgets. Returns the last sub_406c00 result.
     /** Marks the announcement dirty and forwards a mouse-up at (x, y) to the five widgets. */
-    handleMouseUp(x: any, y: any): any {
+    handleMouseUp(x: any, y: any) {
       const px = lo16u(x);
       const py = lo16u(y);
       const flag = 1;
@@ -1046,7 +1046,7 @@ export class CNewGameScreen {
     // is a hit that differs from the old +0xc. Then forwards the point with flag 0 to sub_406c00 of the five widgets.
     // Returns the last sub_406c00 result.
     /** Updates the hovered button (with sound) and forwards the mouse move to the widgets. */
-    handleMouseMove(x: any, y: any): any {
+    handleMouseMove(x: any, y: any) {
       const px = lo16u(x);
       const py = lo16u(y);
       let hit = -1;
@@ -1091,7 +1091,7 @@ export class CNewGameScreen {
     // Type 2 → sub_4431c0(msg, &this->localPlayerId (+0x47c)), then the message is deleted. Types 7/4 → the message is added to
     // list +0x480 (not deleted). Other types → the message is deleted. Returns the last eax.
     /** Handles a control packet: type 2 sets +0x47c, types 7/4 join the player list. */
-    handleControlMessage(message: any): any {
+    handleControlMessage(message: any) {
       let result = message.getControlMessageType();
       if (result === 2) {
         result = parsePlayerIdMessage(message, ref(this, 'field_0x47c'));
@@ -1113,7 +1113,7 @@ export class CNewGameScreen {
     // retrying list +0x480 reset after 16 sends); then copies the name (sub_426a70) of the entry of APP's list
     // (sub_419120) whose sub_4191a0 value equals +0x494 into +0x37c.
     /** Periodically re-announces the game, sends status/join packets and refreshes the title. */
-    updateNetworkAnnouncements(): any {
+    updateNetworkAnnouncements() {
       let result;
       const comm = G.data_477994.getCommObject();
       const config = G.data_477994.getConfig();
@@ -1320,7 +1320,7 @@ export class CNewGameScreen {
     // +0x0; if it returns 0 (DD_OK), calls Restore on +0x4; if that also returns 0, reloads the bitmaps (sub_424ab6).
     // Returns the last Restore result. No NULL checks on the surfaces.
     /** Restores both lost DirectDraw surfaces and reloads the screen bitmaps. */
-    restoreSurfaces(): any {
+    restoreSurfaces() {
       let surface = this.backgroundSurface;
       let hr = surface.restore();
       if (hr === 0) {

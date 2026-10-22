@@ -10,21 +10,21 @@ export class CControl_Id06 extends CControl {
     // Original: sub_404808 at 0x404808
     // vtable slot +0x50 (type id). ecx not read (arg1 per Q1: vtable-slot target, _conventions.md §7a); no stack
     // inputs, plain `ret`. Returns al only.
-    getFactoryId(): any {
+    getFactoryId() {
       return 0x6;
     }
 
     // Original: sub_404810 at 0x404810
     // vtable slot +0x2c (Execute); thiscall (this, s0), ret 4 (0x40482d). s0 is never read.
     // The `push eax` @0x404813 only reserves the local [ebp-0x4] (= this spill @0x404814); eax is not a param.
-    onTimerEvent(eventCode: any): any {
+    onTimerEvent(eventCode: any) {
       this.world.addNetworkPlayer(this.sessionId);
       return 1;
     }
 
     // Original: sub_404830 at 0x404830
     // vtable slot +0x4c (Write); thiscall (this, stream), ret 4 (0x404859).
-    writeToStream(stream: any): any {
+    writeToStream(stream: any) {
       // push dword [this+0x10] (int16 field, widened push; stream slot +0x0c writes int16
       //                     — narrow read); ecx = ebx; call [vt+0xc]
       stream.writeInt16(this.unused10);
@@ -34,7 +34,7 @@ export class CControl_Id06 extends CControl {
 
     // Original: sub_404860 at 0x404860
     // vtable slot +0x48 (Read); thiscall (this, stream), ret 4 (0x40488b).
-    readFromStream(stream: any): any {
+    readFromStream(stream: any) {
       // stream reads int16*
       stream.readInt16(ref(this, 'field_0x10'));
       // stream reads int32*

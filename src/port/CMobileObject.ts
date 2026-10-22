@@ -16,46 +16,46 @@ import { getBaseTimeInterval } from "./free_40f126.js";
 export class CMobileObject extends CMapObject {
     // Original: sub_423fd0 at 0x423fd0
     // vtable slot +0xc. ecx param per §7a Q1 (unread). Returns 2.
-    getPlacementKind(): any {
+    getPlacementKind() {
       return 2;
     }
 
     // Original: sub_424040 at 0x424040
     // vtable slot +0x7c. ecx param per §7a Q1 (unread); s0 unread; ret 4. Returns 0.
-    isDistantFromCell(cellPos: any): any {
+    isDistantFromCell(cellPos: any) {
       return 0;
     }
 
     // Original: sub_424080 at 0x424080
     // vtable slot +0x8c. Forwards to the host's slot +0x8c and returns its eax.
-    getParentBlock(): any {
+    getParentBlock() {
       const hostObj = this.hostObject;
       return hostObj.getParentBlock();
     }
 
     // Original: sub_4240b0 at 0x4240b0
     // vtable slot +0x94. ecx param per §7a Q1 (unread). Returns 1.
-    isMobileObject(): any {
+    isMobileObject() {
       return 1;
     }
 
     // Original: sub_424100 at 0x424100
     // vtable slot +0xd4. Calls this->vt[0x11c]() and returns its eax.
-    shouldFlashOnMinimap(): any {
+    shouldFlashOnMinimap() {
       return this.isUnderAttack();
     }
 
     // Original: sub_424120 at 0x424120
     // vtable slot +0x12c (GetHost). Returns hostObject (+0x28).
     /** Returns the map object the mobile currently stands in or rides in (+0x28). */
-    getHostObject(): any {
+    getHostObject() {
       return this.hostObject;
     }
 
     // Original: sub_424140 at 0x424140
     // vtable slot +0x130 (SetHost). ecx = this, s0 = host; ret 4. eax = s0 at return.
     /** Sets the map object the mobile stands in or rides in (+0x28). */
-    setHostObject(host: any): any {
+    setHostObject(host: any) {
       this.hostObject = host;
       return host;
     }
@@ -63,7 +63,7 @@ export class CMobileObject extends CMapObject {
     // Original: sub_424180 at 0x424180
     // vtable slot +0x138. ecx = this, s0 = value; ret 4. Stores the dword auxValue (+0x30) (G3 widest access); eax = s0.
     /** Setter for the unknown dword field +0x30; no known callers. */
-    setAuxValue30(value: any): any {
+    setAuxValue30(value: any) {
       const newValue = value | 0;
       this.auxValue = newValue;
       return newValue;
@@ -72,21 +72,21 @@ export class CMobileObject extends CMapObject {
     // Original: sub_4241a0 at 0x4241a0
     // vtable slot +0x13c. Returns the dword auxValue (+0x30).
     /** Getter for the unknown dword field +0x30; no known callers. */
-    getAuxValue30(): any {
+    getAuxValue30() {
       return this.auxValue;
     }
 
     // Original: sub_4241c0 at 0x4241c0
     // vtable slot +0x144. ecx param per §7a Q1 (unread); s0, s1 unread; ret 8. Returns 2.
     /** Classifies a cell for movement: 1 target reachable, 2 road, 0 blocked (base returns 2). */
-    classifyMoveTarget(cell: any, checkEnterable: any): any {
+    classifyMoveTarget(cell: any, checkEnterable: any) {
       return 2;
     }
 
     // Original: sub_4241d0 at 0x4241d0
     // vtable slot +0x14c. Loads only ax = word stepCountdown (+0x34).
     /** Returns the movement step countdown (+0x34). */
-    getStepCountdown(): any {
+    getStepCountdown() {
       // UNVERIFIED: only ax is written; the upper 16 bits of eax are the upper half of the `this` pointer
       // (unrepresentable). _abi.json says returns "eax"; the int16 field value is returned.
       return this.stepCountdown;
@@ -95,7 +95,7 @@ export class CMobileObject extends CMapObject {
     // Original: sub_4241f0 at 0x4241f0
     // vtable slot +0x154. ecx param per §7a Q1 (unread); s0, s1 = int32* out-params (refs, §4); s2 unread; ret 0xc.
     /** Writes the pixel offset of the in-progress step into outDx/outDy. */
-    getDrawOffset(outDx: any, outDy: any, flag: any): any {
+    getDrawOffset(outDx: any, outDy: any, flag: any) {
       const zero = 0;
       outDx.set(zero);
       outDy.set(zero);
@@ -105,20 +105,20 @@ export class CMobileObject extends CMapObject {
     // Original: sub_424210 at 0x424210
     // vtable slot +0x158. ecx param per §7a Q1 (unread). Returns 0.
     /** Animation class of the current state (e.g. 1 walking, 3 dying); base returns 0. */
-    getAnimationKind(): any {
+    getAnimationKind() {
       return 0;
     }
 
     // Original: sub_424230 at 0x424230
     // vtable slot +0x60 (GetPos). Returns the packed dword mobileCellPos (+0x2c).
-    getPosition(): any {
+    getPosition() {
       return this.mobileCellPos;
     }
 
     // Original: sub_424250 at 0x424250
     // vtable slot +0x134 (SetPos). ecx = this, s0 = packed pos; ret 4. eax = s0 at return.
     /** Stores the packed {x,y} map cell position (+0x2c). */
-    setCellPosition(packedPos: any): any {
+    setCellPosition(packedPos: any) {
       const cellPos = packedPos | 0;
       this.mobileCellPos = cellPos;
       return cellPos;
@@ -127,7 +127,7 @@ export class CMobileObject extends CMapObject {
     // Original: sub_4395c0 at 0x4395c0
     // vtable slot +0x24. ecx = this; plain ret. Schedules this object (sub_43af10 code 5) at world time
     // + (int16)sub_43b187(0x3c). Returns sub_43af10's eax.
-    onAddedToWorld(): any {
+    onAddedToWorld() {
       const gameTimePtr = new CPtr();             // [ebp-0xc] stack CPtr (decision X2 / X3)
       const wakeTimePtr = new CPtr();             // [ebp-0x8] stack CPtr
       super.onAddedToWorld();
@@ -145,7 +145,7 @@ export class CMobileObject extends CMapObject {
 
     // Original: sub_439620 at 0x439620
     // vtable slot +0x2c. ecx = this, s0 = code (read as a word); ret 4. Returns 1.
-    onTimerEvent(eventCode: any): any {
+    onTimerEvent(eventCode: any) {
       const gameTimePtr = new CPtr();             // [ebp-0xc] stack CPtr (decision X2 / X3)
       const delayPtr = new CPtr();             // [ebp-0x8] stack CPtr
       const wakeTimePtr = new CPtr();             // [ebp-0x4] stack CPtr
@@ -169,7 +169,7 @@ export class CMobileObject extends CMapObject {
     // Detaches from the host, steps mobileCellPos (+0x2c) by the direction table, attaches to the map object at the new
     // position. Returns 0x3c.
     /** Moves one cell in direction 0..3, re-attaching to the new host; sets step timer. */
-    stepInDirection(direction: any, unused: any): any {
+    stepInDirection(direction: any, unused: any) {
       // [ebp-0x10..ebp-0x1]: local copy of the 4 read-only dwords at 0x48b758..0x48b764 (raw frame bytes, §12b);
       // byte offset k of `frame` is [ebp-0x10+k].
       const frame = new Uint8Array(0x10);
@@ -199,7 +199,7 @@ export class CMobileObject extends CMapObject {
     // Original: sub_439710 at 0x439710
     // vtable slot +0xb4. ecx = this, s0 = CTile set (ecx of sub_437780/sub_437910), s1 = x, s2 = y, s3 unread; ret 0x10.
     // Draws sprite 0xad2 with frame selectionMarkerFrame (+0x24) and advances the frame until the last one.
-    drawSelectionMarker(tileDrawer: any, x: any, y: any, unused: any): any {
+    drawSelectionMarker(tileDrawer: any, x: any, y: any, unused: any) {
       if (this.selected !== 0) {
         if (this.isVisible() !== 0) {
           tileDrawer.drawSprite(0xad2, x, y, this.selectionMarkerFrame);
@@ -216,7 +216,7 @@ export class CMobileObject extends CMapObject {
     // vtable slot +0x150 (tick). ecx = this, s0 = CTile set (ecx of sub_437910), s1 = force flag; ret 8.
     // Decrements the countdown stepCountdown (+0x34) while > 0 and advances the animation frame animFrame (+0x38).
     /** Per-tick update: decrements step countdown and advances the animation frame. */
-    advanceAnimation(tileSet: any, force: any): any {
+    advanceAnimation(tileSet: any, force: any) {
       if (this.stepCountdown > 0) {
         this.stepCountdown = ((this.stepCountdown - 1) << 16) >> 16;
       }
@@ -236,7 +236,7 @@ export class CMobileObject extends CMapObject {
     // Stack sharing (_abi.md §8, call 0x439800): the pushes at 0x4397e3/0x4397ec/0x4397f3 stay on the stack across
     // the vt[0x68] call (no stack slots) and become sub_437780's s3/s2/s1; the cwde'd vt[0x68] result is its s0.
     /** Draws the mobile's sprite at screen x,y with its movement offset. */
-    drawMobile(tileSet: any, x: any, y: any, animate: any): any {
+    drawMobile(tileSet: any, x: any, y: any, animate: any) {
       // [ebp-0x8], [ebp-0x4]: out-params of slot +0x154, never read before it writes them. sub_4397b4 is slot +0x148 only
       // of vtables 0x480858 / 0x4809c0 (+0x154 = sub_4241f0: writes 0 to both at 0x4241f8 / 0x4241fd) and 0x48d928
       // (+0x154 = sub_445a10: every path, jump table 0x48d8ec cases and 0x445b1d default, stores [s0] and [s1]).

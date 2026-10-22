@@ -12,7 +12,7 @@ import { getBaseTimeInterval } from "./free_40f126.js";
 export class CCommand_Id39 extends CCommand_Id23 {
     // Original: sub_429375 at 0x429375
     // vtable slot +0x2c (Execute); thiscall (this, event), ret 4 (0x4293b5 / 0x4293c4).
-    onTimerEvent(eventCode: any): any {
+    onTimerEvent(eventCode: any) {
       if (((eventCode << 16) >> 16) === 0x1) {
         // push dword [[ebx+0x18]+2] (int16 element [1], widened push; world vt+4 =
         //                     sub_43ab22 reads `word [ebp+8]`); ecx = [ebx+8] (world); call [vt+4]
@@ -33,7 +33,7 @@ export class CCommand_Id39 extends CCommand_Id23 {
 
     // Original: sub_4293c7 at 0x4293c7
     // vtable slot +0x88; fastcall (ecx = this), plain `ret` (0x42943c / 0x429448), no stack slots.
-    finishCommand(): any {
+    finishCommand() {
       this.resetPositionHistory();
       if (!this.actor.isAlive()) {
         return super.finishCommand();
@@ -58,7 +58,7 @@ export class CCommand_Id39 extends CCommand_Id23 {
 
     // Original: sub_429450 at 0x429450
     // fastcall (ecx = this), plain `ret` (0x429468), no stack slots.
-    cancelCommand(): any {
+    cancelCommand() {
       this.world.unregisterObject(this);
       return super.finishCommand();
     }
@@ -66,13 +66,13 @@ export class CCommand_Id39 extends CCommand_Id23 {
     // Original: sub_429b70 at 0x429b70
     // vtable slot +0x50 (type id). ecx not read (arg1 per Q1: vtable-slot target, _conventions.md §7a); no stack
     // inputs. Returns al only.
-    getFactoryId(): any {
+    getFactoryId() {
       return 0x27;
     }
 
     // Original: sub_429b80 at 0x429b80
     // deleting dtor; thiscall (this, flags), ret 4 (0x429bb6).
-    destroyCommand(flags: any): any {
+    destroyCommand(flags: any) {
       if (this) {
         setClass(this, CCommand_Id39);
         setClass(this, CCommand_Id23);

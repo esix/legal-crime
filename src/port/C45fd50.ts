@@ -214,7 +214,7 @@ export class C45fd50 {
     // Original: sub_4601c5 at 0x4601c5
     // Cleanup. __thiscall: ecx = this (@0x4601c9), plain `ret` (0x4601df). Releases the surface.
     /** Releases the GameRank.bmp surface. */
-    releaseSurface(): any {
+    releaseSurface() {
       let retVal = this.surface;
       if (retVal !== 0) {
         retVal = retVal.release();
@@ -227,7 +227,7 @@ export class C45fd50 {
     // __thiscall: ecx = this (spilled @0x4601e4), one stack slot s0 (ret 4 @0x460203), never read.
     // The `push eax` @0x4601e3 only reserves the local [ebp-0x4]; eax is not a param.
     /** Loads the rank bitmap; returns 1 on success, 0 on failure. */
-    openScreen(unusedHwnd: any): any {
+    openScreen(unusedHwnd: any) {
       G.data_477994.getPrimarySurface();
       const loaded = this.loadSurface();
       // inc eax → 0 if eax == 0, else 1
@@ -238,7 +238,7 @@ export class C45fd50 {
     // __thiscall: ecx = this (@0x46020d), plain `ret` (0x460257/0x460288). Loads Pics\GameRank.bmp into +0x0 and
     // sets its colour key from pixel (0xef, 0x1a5). Returns 1, or 0 if the surface could not be loaded.
     /** Loads GameRank.bmp and sets its colour key; returns 1 or 0. */
-    loadSurface(): any {
+    loadSurface() {
       const dib = new CDib();                 // [ebp-0x8] stack CDib (decision X2 for stack-local structs)
       dib.initDib();                                  // CDib ctor
       // "Pics\GameRank.bmp", _globals.md
@@ -262,7 +262,7 @@ export class C45fd50 {
     // Original: sub_460290 at 0x460290
     // Draw. __thiscall: ecx = this (@0x460299), plain `ret` (0x460390). Returns the final eax (see return sites).
     /** Blits the rank panel and the five rank bars. */
-    drawScreen(): any {
+    drawScreen() {
       const backBuffer = G.data_477994.getBackBuffer();
       // [ebp-0x14] RECT: +0x0 left [ebp-0x14], +0x4 top [ebp-0x10], +0x8 right [ebp-0xc], +0xc bottom [ebp-0x8]
       // Stack-local Win32 RECT, passed by reference to BltFast.
@@ -312,7 +312,7 @@ export class C45fd50 {
     // Original: sub_4603f0 at 0x4603f0
     // Hover. __thiscall: ecx = this (@0x4603f4), two stack slots s0 = x, s1 = y (each read as movzx word; ret 8 @0x46044c).
     /** Updates the hover state over the close box, playing a sound when entering it. */
-    handleMouseMove(x: any, y: any): any {
+    handleMouseMove(x: any, y: any) {
       const oldHover = this.hoveredButton;
       this.hoveredButton = -1;
       let coord = lo16u(y);
@@ -332,7 +332,7 @@ export class C45fd50 {
     // Original: sub_460450 at 0x460450
     // Restore surfaces. __thiscall: ecx = this (@0x460455), plain `ret` (0x460471).
     /** Restores the screen surface and reloads its bitmap on success. */
-    restoreSurface(): any {
+    restoreSurface() {
       const surf = this.surface;
       // IDirectDrawSurface::Restore; IsLost is +0x60; no NULL check
       const hr = surf.restore();

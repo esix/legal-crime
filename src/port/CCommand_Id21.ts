@@ -18,7 +18,7 @@ export class CCommand_Id21 extends CCommand {
     // vtable slot +0x2c (Execute); thiscall (this, event), ret 4 (0x4273ea). event is read as a word.
     // Table at 0x4817f4 (stride 0x30, read-only, _globals.md B.1): +0x8 (0x4817fc) int32, +0x14 (0x481808) int32
     // duration, +0x1c (0x481810) int32 class, +0x24 (0x481818) 16-bit flag.
-    onTimerEvent(eventCode: any): any {
+    onTimerEvent(eventCode: any) {
       if ((eventCode & 0xffff) === 0x1) {
         const player = this.getIssuingPlayer();
         // int16 element, widened push; world vt+4 reads a word
@@ -145,7 +145,7 @@ export class CCommand_Id21 extends CCommand {
     // Original: sub_427450 at 0x427450
     // vtable slot +0x80 (progress); thiscall (this, out float*), ret 4 (0x4274b2).
     // *out = (float)((now - start) / (end - start)), x87 division of two int32 values; returns out.
-    getProgress(outProgress: any): any {
+    getProgress(outProgress: any) {
       const nowPtr = new CPtr();    // [ebp-0x14] stack CPtr
       const now = this.world.copyGameTimeTo(nowPtr).getValue();
       // ecx preserved = &+0x30
@@ -166,13 +166,13 @@ export class CCommand_Id21 extends CCommand {
     // Original: sub_4297f0 at 0x4297f0
     // vtable slot +0x50 (type id). No stack inputs; ecx (arg1) not read (Q1: vtable-slot target takes ecx).
     // Returns al only.
-    getFactoryId(): any {
+    getFactoryId() {
       return 0x15;
     }
 
     // Original: sub_429800 at 0x429800
     // vtable slot +0x74 (deleting dtor); thiscall (this, flags), ret 4 (0x42982a).
-    destroyCommand(flags: any): any {
+    destroyCommand(flags: any) {
       if (this) {
         setClass(this, CCommand_Id21);
         this.destructCommand();                     // CCommand dtor

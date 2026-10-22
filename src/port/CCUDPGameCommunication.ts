@@ -63,7 +63,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
     // WSAStartup(1.1), creates the UDP socket (+0x4), stores the local host address into the SOCKADDR_IN +0x2ac,
     // binds the socket to the first free local port in [0x2a08, 0x2a09) and stores that port in +0x2ae.
     // Returns 0 on success (or when the socket already exists), 1/2/3 at the failure points.
-    openSocket(): any {
+    openSocket() {
       // [ebp-0x2ac..ebp-0x11d]: WSADATA (0x190 bytes). No W32_WSADATA layout exists (spec gap): raw buffer.
       const wsaData = new Uint8Array(0x190);
       const hostNameBuf = new Uint8Array(0x100);              // [ebp-0x118..ebp-0x19]: host name buffer
@@ -141,7 +141,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
 
     // Original: sub_458690 at 0x458690
     // vt+0x10. __thiscall (ecx = this), plain ret. Returns 1 if the mutex handle +0x10c is nonzero, else 0.
-    isOpen(): any {
+    isOpen() {
       // inc eax → 0 if +0x10c == 0, else 1
       // (+0x10c holds the CreateMutexA HANDLE, a host object: unsigned < 1 is the NULL test, §4)
       const result = (this.mutex === 0 ? -1 : 0) + 1;
@@ -154,7 +154,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
     // address when s0 is NULL, else inet_addr(+0x8)), creates the player slot for the server (CNetPlayerSlot, id 1)
     // in list +0x188 and queues its first packet, makes the socket non-blocking (sub_433af0) and starts the receive
     // thread sub_4584a0. Returns 0 on success, 1..6 at the failure points.
-    start(hostName: any, port: any): any {
+    start(hostName: any, port: any) {
       const serverAddr = zeroInit({}, 'SOCKADDR_IN');        // [ebp-0x120..ebp-0x111]: server SOCKADDR_IN
       const hostNameBuf = new Uint8Array(0x100);              // [ebp-0x110..ebp-0x11]: host name buffer
       if (hostName !== 0) {
@@ -228,7 +228,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
     // vt+0x1c. __thiscall (ecx = this, @0x458907), 1 stack slot (ret 4): s0 = CPacket** out-param (ref). Under the
     // mutex, takes the first item of list +0x168, copies its payload into a new CPacket (*s0) and deletes the item.
     // Returns 1 when a packet was produced, else 0.
-    receiveGamePacket(outPacket: any): any {
+    receiveGamePacket(outPacket: any) {
       let locked = this.lock();
       if (locked === 0) {
         return 0;
@@ -256,7 +256,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
     // Original: sub_4589b0 at 0x4589b0
     // vt+0x20. __thiscall (ecx = this, @0x4589b7), 1 stack slot (ret 4): s0 = CPacket** out-param (ref). Same as
     // sub_458900 for list +0x178.
-    receiveMessagePacket(outPacket: any): any {
+    receiveMessagePacket(outPacket: any) {
       let locked = this.lock();
       if (locked === 0) {
         return 0;
@@ -287,7 +287,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
     // vt+0x3c. __thiscall (ecx = this, @0x458b8c), 1 stack slot (ret 4): s0 read as int16 (movsx word). Spins until
     // the mutex is taken, then for every player slot of list +0x188 whose id (slot vt+0x44, byte) equals s0 calls
     // slot vt+0x54(0); unlocks. Returns the sub_458b36 (ReleaseMutex) result.
-    deactivatePlayer(playerId: any): any {
+    deactivatePlayer(playerId: any) {
       let result;
       do {
         result = this.lock();
@@ -314,7 +314,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
     // Returns the player slot of list +0x188 whose address (slot vt+0x3c = &slot+0x78) has the same sin_addr and
     // sin_port as s0, else 0.
     /** Return player slot whose SOCKADDR_IN address/port match, else 0. */
-    findSlotByAddress(address: any): any {
+    findSlotByAddress(address: any) {
       const slots = this.playerSlots;
       let slot = slots.navigate(4);
       if (slot === 0) {
@@ -336,7 +336,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
     // vt+0x50. __thiscall (ecx = this, spilled to [ebp-0x8] @0x458c78), 1 stack slot (ret 4): s0 read as a byte
     // (`cmp al, byte [ebp+8]`). Returns the player slot of list +0x188 whose id (slot vt+0x44) equals s0, else 0.
     /** Return player slot with the given id byte, else 0. */
-    findSlotById(playerId: any): any {
+    findSlotById(playerId: any) {
       const slots = this.playerSlots;
       let slot = slots.navigate(4);
       if (slot === 0) {
@@ -355,7 +355,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
     // Original: sub_458cc8 at 0x458cc8
     // vt+0x54. __thiscall (ecx = this), plain ret. Returns &this+0x188 (the player-slot CList).
     /** Return the embedded player-slot CList (+0x188). */
-    getSlotList(): any {
+    getSlotList() {
       return this.playerSlots;
     }
 
@@ -367,7 +367,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
     // (vt+0x8c timeout vs +0x114), runs sub_4593e5, drops timed-out slots (60000 ms, vt+0x48 sub_459bb0) and moves
     // in-sequence slots' packets to +0x178; then Sleep(10).
     // Returns eax = &this->isThreadRunning (+0x1a0) (`mov eax, [ebp-0x4]` @0x459b02), an interior pointer (§12b fieldPtr).
-    runThreadLoop(): any {
+    runThreadLoop() {
       let value: any = 1;
       this.isThreadRunning = value;
       if (value === 0) {
@@ -557,7 +557,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
     // +0x2a8) is ready (vt+0x58), broadcasts a CPacketAck built by sub_45a1d0(slot id, +0x2a9, s1). Then deletes every
     // packet the slot still delivers (vt+0x24). Returns eax = 0 (the last vt+0x24 result).
     /** Disconnect slot, broadcast drop notice, discard its pending turn packets. */
-    dropPlayer(slot: any, reason: any): any {
+    dropPlayer(slot: any, reason: any) {
       let ebx: any = this;
       slot.setConnected(0);
       slot.setDropReason(reason);
@@ -589,7 +589,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
     // vt+0x24 (Stop). __thiscall (ecx = this, @0x459dc4), plain ret. If the thread loop runs (+0x1a0), clears the flag
     // and waits 5000 ms for the thread handle +0x110; on WAIT_FAILED logs "CCUDPGameCommunication::Stop wait failed"
     // (0x48de08) with GetLastError via sub_437280.
-    stop(): any {
+    stop() {
       if (this.isThreadRunning !== 0) {
         this.isThreadRunning = 0;
         const waitResult = WaitForSingleObject(this.threadHandle, 0x1388);
@@ -603,7 +603,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
     // Original: sub_459e06 at 0x459e06
     // vt+0x28 (send). __thiscall (ecx = this, @0x459e0b), 1 stack slot (ret 4): s0 = packet. Under the mutex, wraps s0
     // in a new CPacketAck (sub_45a9d0) and broadcasts it (sub_459340). Returns 1, or 0 if the lock failed.
-    sendPacket(packet: any): any {
+    sendPacket(packet: any) {
       if (this.lock() === 0) {
         return 0;
       }
@@ -617,7 +617,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
     // Original: sub_459e60 at 0x459e60
     // vt+0x2c. __thiscall (ecx = this, @0x459e64), 2 stack slots (ret 8): s0 = index (low word, signed), s1 = value.
     // Stores s1 into the int32[3] array +0x118 when index < 3 (signed 16-bit compare). _abi.json returns "ax-only".
-    setRetryTimeout(index: any, ms: any): any {
+    setRetryTimeout(index: any, ms: any) {
       const idx = lo16s(index);
       if (idx < 0x3) {
         // UNVERIFIED: a negative index writes before the array (original writes into +0x114/+0x110/...); the typed
@@ -634,7 +634,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
     // vt+0x58. __thiscall (ecx = this, @0x459e8b), 1 stack slot (ret 4): s0 = index (low word, signed). Returns
     // element [index] of the int32[3] array +0x118 when index < 2 (signed 16-bit compare), else element [2] (+0x120).
     /** Return resend timeout for retry index, clamped to entry 2. */
-    getRetryTimeout(index: any): any {
+    getRetryTimeout(index: any) {
       const idx = lo16s(index);
       if (idx < 0x2) {
         // UNVERIFIED: a negative index reads before the array (+0x114/+0x110/... in the original); the typed array
@@ -648,7 +648,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
     // vt+0x60. __thiscall (ecx = this, @0x459ec4), plain ret. Resets the statistics: +0x128 = GetTickCount, +0x12c..+0x144,
     // +0x14c, +0x154 = 0; state +0x150 1 → 2. Returns eax = 0.
     /** Reset traffic statistics and start time; state 1 becomes 2. */
-    resetStats(): any {
+    resetStats() {
       this.statsStartTick = readTickCount() | 0;
       const zero = 0;
       this.bytesReceived = zero;
@@ -668,14 +668,14 @@ export class CCUDPGameCommunication extends CGameCommunication {
 
     // Original: sub_459f20 at 0x459f20
     // vt+0x30. __thiscall (ecx = this, @0x459f24), 1 stack slot (ret 4): s0 → +0x114. eax at return = s0.
-    setKeepAliveInterval(ms: any): any {
+    setKeepAliveInterval(ms: any) {
       this.keepAliveInterval = ms | 0;
       return ms;
     }
 
     // Original: sub_459f40 at 0x459f40
     // vt+0x38. __thiscall (ecx = this, @0x459f44), 1 stack slot (ret 4): s0 → +0x124. eax at return = s0.
-    setSendWindow(count: any): any {
+    setSendWindow(count: any) {
       this.sendWindow = count | 0;
       return count;
     }
@@ -683,14 +683,14 @@ export class CCUDPGameCommunication extends CGameCommunication {
     // Original: sub_459f60 at 0x459f60
     // vt+0x5c. __thiscall (ecx = this, @0x459f64), plain ret. Returns +0x124.
     /** Return max unacknowledged packets in flight (+0x124). */
-    getSendWindow(): any {
+    getSendWindow() {
       return this.sendWindow;
     }
 
     // Original: sub_459f74 at 0x459f74
     // vt+0x04. __thiscall (ecx = this, @0x459f79), plain ret. Returns the max-player word +0x2bc read under the mutex
     // (zero-extended into esi = 2's upper half), or 2 if the lock failed.
-    getMaxPlayers(): any {
+    getMaxPlayers() {
       let result = 2;
       if (this.lock() !== 0) {
         result = setLo16(result, this.maxPlayers);
@@ -702,7 +702,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
     // Original: sub_459fa0 at 0x459fa0
     // vt+0x34. __thiscall (ecx = this, @0x459fa4), 1 stack slot (ret 4): s0 = max players (low word) → word +0x2bc,
     // stored under the mutex. Returns eax: 0 if the lock failed, else sub_458b36's result.
-    setMaxPlayers(count: any): any {
+    setMaxPlayers(count: any) {
       let result = this.lock();
       if (result !== 0) {
         this.maxPlayers = lo16s(count);
@@ -714,7 +714,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
     // Original: sub_459fc8 at 0x459fc8
     // vt+0x08. __thiscall (ecx = this, @0x459fcd), 1 stack slot (ret 4): s0 = player id. Looks up the slot through
     // vt+0x50 (sub_458c70); returns 0 if none, else the slot's vt+0xac (sub_45b275, average round-trip).
-    getPlayerPing(playerId: any): any {
+    getPlayerPing(playerId: any) {
       const slot = this.findSlotById(playerId);
       if (slot === 0) {
         return 0;
@@ -725,7 +725,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
     // Original: sub_45b3a0 at 0x45b3a0
     // vt+0x00 (deleting dtor). __thiscall (ecx = this, @0x45b3a4), 1 stack slot (ret 4): s0 = flags (bit 0 = free).
     // Runs the dtor sub_458364 and, if (s0 & 1), operator delete. Returns this.
-    destroy(flags: any): any {
+    destroy(flags: any) {
         this.destructCUDPGameCommunication();
         if ((flags & 0x1) !== 0) {
           crtOperatorDelete(this);
@@ -740,7 +740,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
     // whose byte [4] differs from the own player id (+0x2a8) add (length + 0x14) to +0x12c and count in +0x138.
     // Returns 1 when a packet was produced, else 0.
     /** recvfrom one datagram into a new CPacketAck (*outPacket), updating receive stats; returns 1/0. */
-    receiveDatagram(outPacket: any): any {
+    receiveDatagram(outPacket: any) {
       const fromLenRef = localRef(0x10);
       const fromAddr = zeroInit({}, 'SOCKADDR_IN');         // [ebp-0x18..ebp-0x9]: sender SOCKADDR_IN
       const recvBuf = new Uint8Array(0x10a);              // [ebp-0x124..ebp-0x1b]: receive buffer
@@ -773,7 +773,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
     // Original: sub_458b36 at 0x458b36
     // __thiscall (ecx = this), plain ret. Unlock: ReleaseMutex(+0x10c); returns its result.
     /** Releases the comm mutex (+0x10c); returns ReleaseMutex's result. */
-    unlock(): any {
+    unlock() {
       const result = ReleaseMutex(this.mutex);
       return result;
     }
@@ -782,7 +782,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
     // __thiscall (ecx = this), plain ret. Lock: returns 1 if the mutex +0x10c exists and WaitForSingleObject(+0x10c,
     // 0x9c4 ms) returned WAIT_OBJECT_0 (0), else 0.
     /** Waits up to 2500 ms for the comm mutex (+0x10c); returns 1 if acquired, else 0. */
-    lock(): any {
+    lock() {
       let result = this.mutex;
       if (result !== 0) {
         result = WaitForSingleObject(result, 0x9c4);
@@ -801,7 +801,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
     //   11 join accepted: own id; 12 player table (sub_45a710); 13 game packet queued in +0x178;
     //   14 / 15 acknowledgement handling between player slots.
     /** Dispatches control types 10-15 (join, accept, player table, acks); deletes the packet. */
-    dispatchControlPacket(packet: any): any {
+    dispatchControlPacket(packet: any) {
       let result: any = packet.parseControlType();
       let ebx: any = (result - 0xa) | 0;
       let edi: any;
@@ -1005,7 +1005,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
     // s0. Type 7 first acknowledges the slot found by the packet's address. Otherwise s0 is inserted into list +0x178
     // (deleted if the insert fails).
     /** Drops types 11/12, host fans out type 0 acks, else queues the message in +0x178. */
-    routeMessagePacket(packet: any): any {
+    routeMessagePacket(packet: any) {
       let result = packet.getControlMessageType();
       let drop = false;
       if (result === 0xb) {
@@ -1087,7 +1087,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
     // Only caller: sub_4595d0 @0x459b92. Packets of the types accepted by sub_45a593 go to list +0x168, the others to
     // the slot (s0 vt+0x20).
     /** Queues accepted-type packets in +0x168, otherwise hands them back to the player slot. */
-    routeGamePacket(playerSlot: any, packet: any): any {
+    routeGamePacket(playerSlot: any, packet: any) {
       let result = isImmediatePacketType(packet);
       if (result !== 0) {
         result = this.gamePacketQueue.insertItem(8, packet);
@@ -1101,7 +1101,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
     // __thiscall (ecx = this, @0x4593c7), 1 stack slot (ret 4): s0 = destination SOCKADDR_IN. Copies the embedded
     // address +0x2ac..+0x2bb into *s0 (4 x movsd) and returns s0.
     /** Copies the stored SOCKADDR_IN (+0x2ac) into outAddress and returns it. */
-    copyLocalAddress(outAddress: any): any {
+    copyLocalAddress(outAddress: any) {
       const addr = this.localAddress;
       outAddress.field_0x0 = addr.field_0x0;                      // movsd (dword 0: family word +0x0 ...
       outAddress.field_0x2 = addr.field_0x2;                      //            ... and port word +0x2)
@@ -1118,7 +1118,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
     // built by sub_45a4e0(+0x2a8, (seq+1) % 0x80) into +0x168 and updates the statistics +0x140/+0x144/+0x150.
     // Returns eax: 0 on the early exit (last sub_41f3c2 result), else this ([ebp-0x18] loaded @0x4594e3).
     /** When all slots are ready, drains their packets, bumps the turn sequence and updates stats. */
-    advanceTurnIfAllReady(): any {
+    advanceTurnIfAllReady() {
       let esi: any = 1;
       // [ebp-0x14]: byte written only by sub_45a530 (@0x459580).
       // UNVERIFIED: if no ack packet was found, [ebp-0x14] is uninitialised stack garbage when read @0x459456/0x45947e;
@@ -1188,7 +1188,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
     // destination. Sends [dword 1][byte 2][dword 0][payload of s0] with sendto. Returns 1 if sendto returned a positive
     // count, else 0 (`neg eax; sbb eax, 0; shr eax, 0x1f`).
     /** Sends packet's payload with a fixed header to addressSource's address; returns 1 on success. */
-    sendUnsequencedReply(packet: any, addressSource: any): any {
+    sendUnsequencedReply(packet: any, addressSource: any) {
       // [ebp-0x11c..ebp-0x11]: 0x10c-byte stack buffer written at mixed widths (raw bytes, §12b/§12c).
       const sendBuf = new Uint8Array(0x10c);
       wr32(sendBuf, 0x0, 1);
@@ -1334,7 +1334,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
     // vt+0x08 (sub_45ac57). Then s0 is deleted (vt[0](1)) if non-NULL.
     // Returns eax: the deleting dtor's result when s0 != 0, else 0 (the last sub_41f3c2 result).
     /** Queues a copy of the packet to every player slot, then deletes the original. */
-    broadcastPacket(packet: any): any {
+    broadcastPacket(packet: any) {
       const slots = this.playerSlots;
       let slot = slots.navigate(4);
       let result = slot;
@@ -1359,7 +1359,7 @@ export class CCUDPGameCommunication extends CGameCommunication {
     // slot's address (vt+0x3c sub_45b218). Returns 0 if sendto returned <= 0, else counts the bytes (+0x130 += len + 0x1d,
     // +0x134++) when the slot is not this player's own id (+0x2a8), runs sub_45a0d0 on the packet and returns 1.
     /** Sends the packet as a datagram to the slot's address and updates byte/packet stats. */
-    transmitPacketToSlot(packet: any, slot: any): any {
+    transmitPacketToSlot(packet: any, slot: any) {
       // [ebp-0x10c..ebp-0x1]: 0x10c-byte stack buffer written at mixed widths (raw bytes, §12b/§12c).
       const sendBuf = new Uint8Array(0x10c);
       wr32(sendBuf, 0x0, packet.getSequence());

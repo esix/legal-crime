@@ -9,25 +9,25 @@ import { CControl, setClass } from "./classes.ts";
 export class CControl_Id50 extends CControl {
     // Original: sub_404a56 at 0x404a56
     // vtable slot +0x50 (type id). No register/stack inputs; plain `ret` (0x404a5c). Returns al only (§7a al-only).
-    getFactoryId(): any {
+    getFactoryId() {
       return 0x32;
     }
 
     // Original: sub_404a60 at 0x404a60
     // vtable slot +0x2c (Execute); ret 4 (0x404a69): one stack slot s0, never read. ecx not read.
-    onTimerEvent(eventCode: any): any {
+    onTimerEvent(eventCode: any) {
       return 1;
     }
 
     // Original: sub_404a70 at 0x404a70
     // vtable slot +0x4c (Write): empty, ret 4 (0x404a74): one stack slot s0, never read. ecx not read.
-    writeToStream(stream: any): any {
+    writeToStream(stream: any) {
       return; // eax not set: original returns caller's stale eax
     }
 
     // Original: sub_404a77 at 0x404a77
     // vtable slot +0x48 (Read): empty, ret 4 (0x404a7b): one stack slot s0, never read. ecx not read.
-    readFromStream(stream: any): any {
+    readFromStream(stream: any) {
       return; // eax not set: original returns caller's stale eax
     }
 

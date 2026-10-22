@@ -31,7 +31,7 @@ export class Pool8C_4a1978 {
     // thiscall (ecx = Pool8C element), plain ret. Marks the element in use, opens the next "gam%05ld" file with
     // mode "wb+" into +0x64 and resets the list/counter fields. Returns -1 if fopen fails, else 0.
     /** Marks the entry in use, opens the next gam%05ld file and resets the player list and counters. */
-    openGameSession(): any {
+    openGameSession() {
       const fileName = new Uint8Array(0x100);            // [ebp-0x100]: char[0x100] local (sub esp, 0x100 @0x442453)
       let value = 0x1;
       this.useState = value;
@@ -60,7 +60,7 @@ export class Pool8C_4a1978 {
     // thiscall (ecx = Pool8C element), plain ret. Returns the first node from the head +0x68 whose sub_442a90
     // value is 3, or 0.
     /** Returns the first player node whose state is 3 (disconnected), or 0. */
-    findDisconnectedPlayer(): any {
+    findDisconnectedPlayer() {
       let node = this.firstPlayer;
       if (node) {
         if (node.getState() !== 0x3) {
@@ -79,7 +79,7 @@ export class Pool8C_4a1978 {
     // thiscall (ecx = Pool8C element, s0 = Pool80 node), `ret 4`. Returns ax-only per _abi.json: eax at the ret is
     // sub_442a30's eax.
     /** Increments the active player count and sets the node back to state 1. */
-    reactivatePlayer(node: any): any {
+    reactivatePlayer(node: any) {
       this.connectedPlayerCount = ((this.connectedPlayerCount + 1) << 16) >> 16;
       setPlayerNodeState(node, 0x1);
       return updatePlayerSentOffset(node, 0x0);
@@ -89,7 +89,7 @@ export class Pool8C_4a1978 {
     // thiscall (ecx = Pool8C element, s0 = Pool80 node), `ret 4`. Appends node s0 at the tail +0x6c (or makes it
     // the only node), calls sub_4429e0(node, this), increments the word counters +0x70 and +0x72.
     /** Appends a player node to the list tail, links it to this session and bumps both counters. */
-    appendPlayer(node: any): any {
+    appendPlayer(node: any) {
       const tail = this.lastPlayer;
       if (tail) {
         setPlayerNodeNext(tail, node);
@@ -111,7 +111,7 @@ export class Pool8C_4a1978 {
     // Original: sub_4427c0 at 0x4427c0
     // thiscall on Pool8C: ++(int16)+0x78 and return it in ax.
     /** Increments and returns the next player id counter at +0x78. */
-    allocatePlayerId(): any {
+    allocatePlayerId() {
       this.lastPlayerId = ((this.lastPlayerId + 1) << 16) >> 16;
       // mov ax, word [eax+0x78]. The upper 16 bits of eax are the high half of the object pointer; both
       // callers (0x444f38, 0x444fee) store ax and push eax to sub_442ae0, which reads only ax.
@@ -121,7 +121,7 @@ export class Pool8C_4a1978 {
     // Original: sub_4427e7 at 0x4427e7
     // Returns the dword at +0x88 (sub_4423c0 0x4423e3 loops i < 0x3e8 and picks the first element returning 0).
     /** Returns the in-use state at +0x88 (0 = free). */
-    getUseState(): any {
+    getUseState() {
         return this.useState | 0;
     }
 }

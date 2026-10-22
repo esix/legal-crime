@@ -8,13 +8,13 @@ export class CRoad_S extends CRoad {
     // Original: sub_420c60 at 0x420c60
     // vtable slot +0x170; plain ret (0x420c69). ecx is not read, but as a vtable-slot target it takes ecx first
     // (_conventions.md §7a Q1; _abi.json vslot_ecx_added).
-    isRestrictedRoad(): any {
+    isRestrictedRoad() {
       return 1;
     }
 
     // Original: sub_432e80 at 0x432e80
     // vtable slot +0x15c; thiscall (this, s0), ret 4 (0x432ebe / 0x432ece). s0 is an object.
-    canBeEnteredBy(mobile: any): any {
+    canBeEnteredBy(mobile: any) {
       if (mobile.getKind() === 5) {
         if (mobile.getUnitType() === 5) {
           return 0;

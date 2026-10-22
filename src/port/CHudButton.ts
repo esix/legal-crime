@@ -44,7 +44,7 @@ export class CHudButton {
     // Original: sub_402050 at 0x402050
     // ABI: ecx = this (thiscall, plain `ret`, no stack params).
     /** Clears the button: sprite -1, empty tooltip text, no hotkeys; returns 0. */
-    clearCommand(): any {
+    clearCommand() {
       this.spriteIndex = -1;
       this.tooltipText[0] = 0;
       const zero = 0;
@@ -56,7 +56,7 @@ export class CHudButton {
     // Original: sub_402070 at 0x402070
     // ABI: ecx = this, s0 = sprite drawer object (passed as ecx to sub_437780); ret 0x4.
     /** Draws the command sprite (next frame if pressed) bottom-centered in the button rect. */
-    drawIcon(spriteDrawer: any): any {
+    drawIcon(spriteDrawer: any) {
       let sprite = this.spriteIndex;
       const baseSprite = sprite;
       if (baseSprite < 0) {
@@ -76,7 +76,7 @@ export class CHudButton {
     // ABI: ecx = this; plain `ret`, no stack params.
     // Draws the word-wrapped tooltip text (+0x10) into the HUD with GDI.
     /** Word-wraps the tooltip text into up to two lines and draws it shadowed on the HUD via GDI. */
-    drawTooltipText(): any {
+    drawTooltipText() {
       let line2Len = 0;
       let firstPass = 1;
       const hdcRef = localRef(0);      // [ebp-0x28] HDC out-param; 0x4020ca: lea eax,[ebp-0x28]; push eax
@@ -164,7 +164,7 @@ export class CHudButton {
     // Original: sub_4022e0 at 0x4022e0
     // ABI: ecx = this, s0..s4 = id, x, y, w, h; ret 0x14.
     /** Sets the button id and its screen rectangle; returns height. */
-    setIdAndRect(id: any, x: any, y: any, width: any, height: any): any {
+    setIdAndRect(id: any, x: any, y: any, width: any, height: any) {
       this.buttonId = id | 0;
       this.x = x | 0;
       this.y = y | 0;
@@ -176,7 +176,7 @@ export class CHudButton {
     // Original: sub_402306 at 0x402306
     // ABI: ecx = this, s0 (unread), s1 = x, s2 = y, s3 = force flag; ret 0x10.
     /** Returns 1 if (x,y) is inside the rect and the button has a command (or ignoreEmpty set). */
-    containsPoint(unused1: any, x: any, y: any, ignoreEmpty: any): any {
+    containsPoint(unused1: any, x: any, y: any, ignoreEmpty: any) {
       // arg2 ([ebp+0x8]) is never read (ret 0x10 = 4 stack slots).
       if (ignoreEmpty === 0) {
         if (this.spriteIndex < 0) {
@@ -198,7 +198,7 @@ export class CHudButton {
     // ABI: ecx = this, s0 = command code (low word used), s1 = sprite index, s2 = text ptr (or 0),
     // s3 = hotkey (low word used, movzx); ret 0x10.
     /** Assigns command code, sprite, tooltip text and lower/upper-case hotkey. */
-    setCommand(commandCode: any, spriteIndex: any, text: any, hotkey: any): any {
+    setCommand(commandCode: any, spriteIndex: any, text: any, hotkey: any) {
       this.spriteIndex = spriteIndex | 0;
       this.commandCode = (commandCode << 16) >> 16;
       if (text !== 0) {
@@ -219,7 +219,7 @@ export class CHudButton {
     // ABI: ecx = this, s0 = delete flags (byte test & 1); ret 0x4. Element dtor used by
     // __vec_dtor sub_46b7c4 (sub_414c00 / sub_414c20).
     /** Element dtor: runs cleanup and frees the button when flag bit 0 is set; returns this. */
-    destroyHudButton(deleteFlags: any): any {
+    destroyHudButton(deleteFlags: any) {
       // call 0x402047. sub_402047 never reads ecx (0x402047..0x40204b),
       // so _abi.json gives it no params; the ecx value is not passed.
       destructHudButtonBase();
@@ -232,7 +232,7 @@ export class CHudButton {
     // Original: sub_414d40 at 0x414d40
     // ABI: ecx = this; plain `ret`.
     /** Returns 1 if a command sprite is assigned (sprite index >= 0), else 0. */
-    hasCommand(): any {
+    hasCommand() {
       const sprite = this.spriteIndex;
       const cf = sprite >>> 31;                           // add eax,eax -> CF = bit 31
       return (0 - cf) + 1;                       // 1 if +0x8 >= 0, else 0
@@ -241,7 +241,7 @@ export class CHudButton {
     // Original: sub_414d60 at 0x414d60
     // ABI: ecx = this, s0 = pressed state; ret 0x4.
     /** Sets the pressed-state flag; returns it. */
-    setPressed(pressed: any): any {
+    setPressed(pressed: any) {
       this.isPressed = pressed | 0;
       return pressed;
     }
@@ -249,7 +249,7 @@ export class CHudButton {
     // Original: sub_414dc0 at 0x414dc0
     // ABI: ecx = this; plain `ret`; returns ax only.
     /** Returns the 16-bit command code assigned to the button. */
-    getCommandCode(): any {
+    getCommandCode() {
       // ax-only return: the upper 16 bits of eax are the upper half of `this` (stale).
       return this.commandCode;
     }
@@ -257,7 +257,7 @@ export class CHudButton {
     // Original: sub_414e90 at 0x414e90
     // ABI: ecx = this; plain `ret`.
     /** Returns the button's icon sprite index (+0x8). */
-    getSpriteIndex(): any {
+    getSpriteIndex() {
       return this.spriteIndex;
     }
 }

@@ -14,7 +14,7 @@ export class CCommand_Id38 extends CCommand_Id23 {
     // only dereferenced: actor (+0x28) below
     // Actor slots: CCharacter/CCadillac +0x12c = sub_424120 (returns +0x28 host, plain `ret`); the host's +0x88 =
     // sub_402980 (&embedded CObList) for buildings; CObList slot +0 = sub_4169b0 (ecx, s0, s1), ret 8.
-    finishCommand(): any {
+    finishCommand() {
       const mover = this.actor;
       if (mover) {
         if (mover.isAlive()) {
@@ -59,13 +59,13 @@ export class CCommand_Id38 extends CCommand_Id23 {
     // Original: sub_42fc90 at 0x42fc90
     // vtable slot +0x50 (type id). No stack inputs; ecx (arg1) not read (Q1: vtable-slot target takes ecx).
     // Returns al only.
-    getFactoryId(): any {
+    getFactoryId() {
       return 0x26;
     }
 
     // Original: sub_42fca0 at 0x42fca0
     // vtable slot +0x74 (deleting dtor); thiscall (this, flags), ret 4 (0x42fcd6).
-    destroyCommand(flags: any): any {
+    destroyCommand(flags: any) {
       if (this) {
         setClass(this, CCommand_Id38);
         setClass(this, CCommand_Id23);

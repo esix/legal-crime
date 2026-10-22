@@ -55,7 +55,7 @@ export class C408ea0 {
     // Cleanup. __thiscall: ecx = this (@0x408efa), plain `ret` (0x408f58). Releases both surfaces (+0x0 is cleared
     // only when its Release returns 0) and the palette (detaching it from the primary surface first).
     /** Releases the main menu and button surfaces and the palette. */
-    releaseSurfaces(): any {
+    releaseSurfaces() {
       let res = G.data_477994.getPrimarySurface();
       const primarySurf = res;
       let surf = this.backgroundSurface;
@@ -85,7 +85,7 @@ export class C408ea0 {
     // __thiscall: ecx = this (spilled @0x408f64), one stack slot s0 (ret 4 @0x408f83), never read.
     // The `push eax` @0x408f63 only reserves the local [ebp-0x4]; eax is not a param.
     /** Loads the main menu bitmaps; returns 1 on success, 0 on failure. */
-    openScreen(unusedHwnd: any): any {
+    openScreen(unusedHwnd: any) {
       G.data_477994.getPrimarySurface();
       const loaded = this.loadSurfaces();
       // inc eax → 0 if eax == 0, else 1
@@ -98,7 +98,7 @@ export class C408ea0 {
     // build/delete a GDI palette (GetNearestPaletteIndex result unused). Then loads Pics\MainMenu.bmp into +0x0 and
     // Pics\MainMeBu.bmp into +0x4 and sets the buttons' colour key with COLORREF -1. Returns 1, or 0 on failure.
     /** Loads MainMenu.bmp and MainMeBu.bmp and sets the button colour key; returns 1 or 0. */
-    loadSurfaces(): any {
+    loadSurfaces() {
       const dib1 = new CDib();                // [ebp-0x1c] stack CDib (decision X2 for stack-local structs)
       dib1.initDib();                                 // CDib ctor
       const dib2 = new CDib();                // [ebp-0x14] stack CDib (decision X2 for stack-local structs)
@@ -158,7 +158,7 @@ export class C408ea0 {
     // animation slots (+0x14 frame, +0x28 id; a free slot draws a random id 0..25 not already in use). Finally takes
     // and releases the back buffer's DC with nothing drawn in between.
     /** Blits the menu and hovered button and advances the five animation slots every 200 ms. */
-    drawScreen(): any {
+    drawScreen() {
       let esi: any = this;
       const backBuffer = G.data_477994.getBackBuffer();
       // [ebp-0x30] RECT: +0x0 left [ebp-0x30], +0x4 top [ebp-0x2c], +0x8 right [ebp-0x28], +0xc bottom [ebp-0x24]
@@ -247,7 +247,7 @@ export class C408ea0 {
     // word and zero-extended with movzx; compares against the int32 table are signed jle/jge; ret 8 @0x409363/0x40937d).
     // On a button: blits the pressed button, plays sound 0, sleeps 250 ms and returns button index + 1. Else 0.
     /** Presses the menu button under the point and returns its index + 1, or 0 if none. */
-    handleClick(x: any, y: any): any {
+    handleClick(x: any, y: any) {
       const my = lo16u(y);                               // edx is preserved by sub_407800
       const primarySurf = G.data_477994.getPrimarySurface();
       let eax = lo16u(x);
@@ -288,7 +288,7 @@ export class C408ea0 {
     // The `push eax` @0x409383 only reserves [ebp-0x4]. Sets +0xc to the last matching button index (no early exit),
     // else -1; plays sound 9 when it changes to a button. Returns this.
     /** Sets the hovered menu button from the point, playing a sound when it changes. */
-    handleMouseMove(x: any, y: any): any {
+    handleMouseMove(x: any, y: any) {
       const my = lo16u(y);
       let hovered = -1;
       const mx = lo16u(x);
@@ -313,7 +313,7 @@ export class C408ea0 {
     // Original: sub_4093f7 at 0x4093f7
     // Restore surfaces. __thiscall: ecx = this (@0x4093fc), plain `ret` (0x409427). No NULL checks on the surfaces.
     /** Restores both DirectDraw surfaces and reloads the bitmaps when both succeed. */
-    restoreSurfaces(): any {
+    restoreSurfaces() {
       let surf = this.backgroundSurface;
       let hr = surf.restore();
       if (hr === 0) {

@@ -115,7 +115,7 @@ export class CInfoWindow {
     // Original: sub_447bf4 at 0x447bf4
     // Cleanup. __thiscall: ecx = this (ebx @0x447bf8), plain `ret`. Releases the surface at +0x0 and zeroes it.
     /** Releases the window's bitmap surface and clears it. */
-    releaseSurface(): any {
+    releaseSurface() {
       let res = this.surface;
       if (res !== 0) {
         res = res.release();
@@ -128,7 +128,7 @@ export class CInfoWindow {
     // __thiscall: ecx = this (spilled [ebp-0x4] @0x447c14), s0 = one stack slot never read (ret 4 @0x447c33).
     // Loads the bitmap (sub_447c36) and returns 1 on success, 0 on failure.
     /** Loads the window bitmap; returns 1 on success, 0 on failure. */
-    openInfoWindow(unused1: any): any {
+    openInfoWindow(unused1: any) {
       G.data_477994.getPrimarySurface();
       let loaded = this.loadWindowBitmap();
       // inc eax  → CF = (eax == 0)
@@ -139,7 +139,7 @@ export class CInfoWindow {
     // Original: sub_447c36 at 0x447c36
     // Load Pics\InfoWin.bmp. __thiscall: ecx = this (spilled [ebp-0xc] @0x447c3c), plain `ret`. Returns 1 / 0.
     /** Loads Pics\InfoWin.bmp into a surface with a colour key; returns 1 or 0. */
-    loadWindowBitmap(): any {
+    loadWindowBitmap() {
       const dib = new CDib();                 // [ebp-0x8] stack CDib (decision X2 for stack-local structs)
       dib.initDib();                                  // CDib ctor
       // "Pics\InfoWin.bmp", _globals.md
@@ -165,7 +165,7 @@ export class CInfoWindow {
     // the button labels (string table section 7) and either the 10 body lines (+0x6c0 == -1) or the 17 tip lines
     // of TIPTEXT row +0x6c0.
     /** Draws the window, buttons, title and either the body lines or the selected tip text. */
-    drawInfoWindow(): any {
+    drawInfoWindow() {
       const backBuffer = G.data_477994.getBackBuffer();
       // [ebp-0x24] RECT: +0x0 left [ebp-0x24], +0x4 top [ebp-0x20], +0x8 right [ebp-0x1c], +0xc bottom [ebp-0x18]
       const srcRect = zeroInit({}, 'W32_RECT');            // stack-local SDK struct
@@ -280,7 +280,7 @@ export class CInfoWindow {
     // unsigned 16-bit compares jbe/jae/jb; ret 8). Returns 1 (OK / first button), 2 (second button) or 0.
     // Plays sound 0 on a hit.
     /** Hit-tests the buttons for a click, plays click sound; returns 1, 2 or 0. */
-    handleClick(x: any, y: any): any {
+    handleClick(x: any, y: any) {
       const mx = lo16u(x);
       const my = lo16u(y);
       const mode = this.buttonMode;
@@ -310,7 +310,7 @@ export class CInfoWindow {
     // compares; ret 8). Sets +0x6bc to the hovered button (0..3); plays sound 9 when it becomes a different
     // non-zero value. Returns eax: sub_41d670's result when the sound is played, else +0x6bc.
     /** Sets the hovered button (+0x6bc) from the mouse position, playing a sound when it changes. */
-    updateHoveredButton(x: any, y: any): any {
+    updateHoveredButton(x: any, y: any) {
       const mx = lo16u(x);
       const my = lo16u(y);
       // local alias of hoveredButton (+0x6bc)
@@ -343,7 +343,7 @@ export class CInfoWindow {
     // Set body line. __thiscall: ecx = this (spilled [ebp-0x4] @0x4481a9), s0 = line index (int32, signed jge),
     // s1 = text char*; ret 8. Returns eax: strcpy's dst when copied, else s0.
     /** Copies text into body line lineIndex if it is below 10. */
-    setBodyLine(lineIndex: any, text: any): any {
+    setBodyLine(lineIndex: any, text: any) {
       const lineIdx = lineIndex | 0;
       if (lineIdx < 10) {
         //                     add esp, 8 @0x4481c8
@@ -358,7 +358,7 @@ export class CInfoWindow {
     // Original: sub_448183 at 0x448183
     // Restore surface. __thiscall: ecx = this (ebx @0x448188), plain `ret`. No NULL check on +0x0.
     /** Restores the window surface and reloads its bitmap on success. */
-    restoreSurface(): any {
+    restoreSurface() {
       const surf = this.surface;
       const hr = surf.restore();
       if (hr === 0) {

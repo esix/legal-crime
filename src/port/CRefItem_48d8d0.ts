@@ -17,7 +17,7 @@ import { getServerBroadcastList, getServerStartFlag, setServerStartFlag } from "
 export class CRefItem_48d8d0 extends CRefItem {
     // Original: sub_445900 at 0x445900
     // Deleting dtor (vtable 0x48d8d0 slot +0). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flags.
-    destroy(flags: any): any {
+    destroy(flags: any) {
         this.destructRefItem48d8d0();
         if ((flags & 0x1) !== 0) {
           crtOperatorDelete(this);
@@ -57,7 +57,7 @@ export class CRefItem_48d8d0 extends CRefItem {
     // __thiscall (ecx = this), plain ret. State-1 handler: receives one message and dispatches on its code
     // (0x32 / 6 / 0x12, parsed by sub_442210). Errors go to +0x8. eax on return = the last value left in eax.
     /** Receives one control message from the socket and dispatches on its code (0x32/6/0x12). */
-    receiveCommandMessage(): any {
+    receiveCommandMessage() {
       const msgBuf = new Uint8Array(0x100);              // [ebp-0x118] receive buffer, 0x100 bytes (stack, §12c)
       // [ebp-0x16] (int16 via "%d") and [ebp-0x14] (int32 via "%ld") are sscanf outputs of sub_4422e0. The %d store
       // writes 4 bytes at -0x16; the %ld store at -0x14 then overwrites its upper half, so `push dword [ebp-0x16]`
@@ -169,7 +169,7 @@ export class CRefItem_48d8d0 extends CRefItem {
     // __thiscall (ecx = this), plain ret. Receive state machine on +0x18 (0 = handshake packet, 1 = sub_444de7,
     // 2 = stream data into the Pool80 element +0x10). Error codes go to +0x8. No caller reads eax.
     /** Runs the receive state machine: handshake, command messages, or file data streaming. */
-    processReceive(): any {
+    processReceive() {
       const recvBuf = new Uint8Array(0x100);              // [ebp-0x108] receive buffer, 0x100 bytes (stack, §12c)
       if (this.errorCode !== 0) {
         return;                                           // eax not set: original returns caller's stale eax
@@ -269,7 +269,7 @@ export class CRefItem_48d8d0 extends CRefItem {
     // send a handshake packet; 1 = wait for +0x10; 2 = stream the Pool8C file through the Pool80 element +0x10).
     // No caller reads eax.
     /** Runs the send state machine: flush queue and handshake, wait, or stream file data. */
-    processSend(): any {
+    processSend() {
       const sendBuf = new Uint8Array(0x400);              // [ebp-0x408] send buffer, 0x400 bytes (stack, §12c)
       if (this.errorCode !== 0) {
         return;                                           // eax not set: original returns caller's stale eax

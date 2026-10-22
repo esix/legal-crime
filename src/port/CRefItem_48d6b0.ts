@@ -13,7 +13,7 @@ import { crtOperatorDelete, memmove } from "./crt.js";
 export class CRefItem_48d6b0 extends CRefItem {
     // Original: sub_442110 at 0x442110
     // Deleting dtor (vtable 0x48d6b0 slot +0). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flags.
-    destroy(flags: any): any {
+    destroy(flags: any) {
         setClass(this, CRefItem_48d6b0);
         this.destructRefItem();
         if ((flags & 0x1) !== 0) {
@@ -36,7 +36,7 @@ export class CRefItem_48d6b0 extends CRefItem {
     // __thiscall (ecx = this), 2 stack slots (ret 8): s0 = char* host (dotted digits or a host name), s1 = port.
     // Fills family/addr/port. Returns 0 if gethostbyname fails, else 1.
     /** Fills the socket address from a dotted IP or host name and port; 0 if lookup fails. */
-    resolveAddress(host: any, port: any): any {
+    resolveAddress(host: any, port: any) {
       // edi is loaded only by the gethostbyname path (0x43e5be); it is read only at 0x43e600, which is reached only when
       // the same byte [ebx] is again not a digit, i.e. after that path ran (_abi.json: edi not a parameter).
       let hostEnt: any = 0;

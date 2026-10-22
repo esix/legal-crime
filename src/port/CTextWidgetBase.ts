@@ -16,7 +16,7 @@ export class CTextWidgetBase {
     // ABI: no register or stack slot is read; plain `ret` (0x4072a4). Vtable 0x476648 slot +0x0, so it takes
     // ecx first although the body never reads it (_conventions.md §7a Q1; _abi.json vslot_ecx_added).
     /** Draws the widget (text box with caret, or scroll bar). */
-    draw(): any {
+    draw() {
       // empty body
       return; // eax not set: original returns caller's stale eax
     }
@@ -25,7 +25,7 @@ export class CTextWidgetBase {
     // ABI: ecx not read; two stack slots (ret 0x8 @0x4072b6), neither read. Vtable 0x476648/0x476658 slot +0x4,
     // so it takes ecx first although the body never reads it (_conventions.md §7a Q1; _abi.json vslot_ecx_added).
     /** Handles a keyboard key (edit/caret movement); returns 1 after an extended key. */
-    handleKey(keyCode: any, keyFlags: any): any {
+    handleKey(keyCode: any, keyFlags: any) {
       return 0;
     }
 

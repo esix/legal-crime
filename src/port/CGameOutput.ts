@@ -14,42 +14,42 @@ export class CGameOutput {
     // Original: sub_405270 at 0x405270
     // vtable 0x47654c slot +0x14: empty, plain `ret`. No register/stack inputs; ecx (arg1) not read.
     /** Terminates the message, wraps it in a packet and sends it. */
-    endWrite(): any {
+    endWrite() {
         return; // eax not set: original returns caller's stale eax
     }
 
     // Original: sub_405275 at 0x405275
     // vtable 0x47654c slot +0x8: empty, ret 4 (0x405279): one stack slot s0 = arg2, never read. ecx (arg1) not read.
     /** Writes an int8 value as a decimal text token. */
-    writeInt8(value: any): any {
+    writeInt8(value: any) {
         return; // eax not set: original returns caller's stale eax
     }
 
     // Original: sub_405280 at 0x405280
     // vtable 0x47654c slot +0xc: empty, ret 4 (0x405284): one stack slot s0 = arg2, never read. ecx (arg1) not read.
     /** Writes an int16 value as a decimal text token. */
-    writeInt16(value: any): any {
+    writeInt16(value: any) {
         return; // eax not set: original returns caller's stale eax
     }
 
     // Original: sub_405287 at 0x405287
     // vtable 0x47654c slot +0x10: empty, ret 4 (0x40528b): one stack slot s0 = arg2, never read. ecx (arg1) not read.
     /** Writes an int32 value as a decimal text token. */
-    writeInt32(value: any): any {
+    writeInt32(value: any) {
         return; // eax not set: original returns caller's stale eax
     }
 
     // Original: sub_405290 at 0x405290
     // vtable 0x47654c slot +0x4: empty, ret 4 (0x405294): one stack slot s0 = arg2, never read. ecx (arg1) not read.
     /** Writes a length-prefixed string at the cursor. */
-    writeString(text: any): any {
+    writeString(text: any) {
         return; // eax not set: original returns caller's stale eax
     }
 
     // Original: sub_4052b0 at 0x4052b0
     // vtable 0x47654c slot +0x0: empty, plain `ret`. No register/stack inputs; ecx (arg1) not read.
     /** Resets the output buffer write cursor for a new message. */
-    beginWrite(): any {
+    beginWrite() {
         return; // eax not set: original returns caller's stale eax
     }
 

@@ -12,7 +12,7 @@ export class CRefItem_4777f0 extends CRefItem_4777f8 {
     // Original: sub_417680 at 0x417680
     // Deleting dtor (vtable 0x4777f0 slot +0). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flags.
     // The intermediate CRefItem_4777f8 dtor is inlined: two consecutive vtable stores.
-    destroy(flags: any): any {
+    destroy(flags: any) {
             setClass(this, CRefItem_4777f0);
             setClass(this, CRefItem_4777f8);
             this.destructRefItem();
@@ -25,7 +25,7 @@ export class CRefItem_4777f0 extends CRefItem_4777f8 {
     // Original: sub_4175e0 at 0x4175e0
     // __thiscall (ecx = this), 1 stack slot (ret 4): s0 = out CPtr. *out = this->+0xc; returns out.
     /** Copies the event's scheduled time (+0xc) into outTime and returns it. */
-    getEventTime(outTime: any): any {
+    getEventTime(outTime: any) {
         const time = this.scheduledTime.value;
         outTime.value = time;
         return outTime;
@@ -35,7 +35,7 @@ export class CRefItem_4777f0 extends CRefItem_4777f8 {
     // __thiscall (ecx = this), no stack slots (plain ret). Returns word +0x10 in ax only
     // (0x41760a: mov ax, word [eax+0x10]; upper 16 bits of eax = high half of `this`, never meaningful).
     /** Returns the event code (+0x10). */
-    getEventCode(): any {
+    getEventCode() {
         return this.eventCode;
     }
 

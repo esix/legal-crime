@@ -12,7 +12,7 @@ import { crtOperatorDelete, sprintf, strcpy } from "./crt.js";
 export class CRefItem_48dda8 extends CRefItem {
     // Original: sub_448610 at 0x448610
     // Deleting dtor (vtable 0x48dda8 slot +0). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flags.
-    destroy(flags: any): any {
+    destroy(flags: any) {
         setClass(this, CRefItem_48dda8);
         this.destructRefItem();
         if ((flags & 0x1) !== 0) {
@@ -25,7 +25,7 @@ export class CRefItem_48dda8 extends CRefItem {
     // __thiscall (ecx = map-list item CRefItem_48dda8, iterated via sub_448393 in sub_4249e7), plain ret.
     // Returns the dword at +0x208.
     /** Returns the map entry's selected flag (+0x208). */
-    isSelected(): any {
+    isSelected() {
         return this.selected;
     }
 
@@ -33,7 +33,7 @@ export class CRefItem_48dda8 extends CRefItem {
     // __thiscall (ecx = this), plain ret. Returns &this->+0x108 (the char[0x100] block; a pointer to the start of an
     // embedded array is the array itself, §12b).
     /** Returns the map entry's display text buffer (+0x108). */
-    getDisplayText(): any {
+    getDisplayText() {
       return this.displayText;
     }
 
@@ -41,14 +41,14 @@ export class CRefItem_48dda8 extends CRefItem {
     // __thiscall (ecx = map-list item CRefItem_48dda8, callers 0x424a5b / 0x464989), plain ret.
     // Returns &this+0x8 (the embedded char[0x100] name buffer).
     /** Returns the map entry's name buffer (+0x8). */
-    getMapName(): any {
+    getMapName() {
         return this.mapName;
     }
 
     // Original: sub_426a30 at 0x426a30
     // __thiscall (ecx = this), 1 stack slot (ret 4): +0x208 = s0. eax = s0 on return.
     /** Sets the map entry's selected flag (+0x208); returns the value. */
-    setSelected(selected: any): any {
+    setSelected(selected: any) {
       this.selected = selected | 0;
       return selected;
     }
@@ -58,7 +58,7 @@ export class CRefItem_48dda8 extends CRefItem {
     // If it loads and has at least 2 players (vtable +0x84), formats the string-table text (group 0x24, index 0)
     // into +0x108 and stores the player count in +0x20c. Returns 1 on success, else 0.
     /** Loads Maps\<name>.map, formats size/player text and player count; 1 if valid 2+ player map. */
-    loadMapInfo(): any {
+    loadMapInfo() {
       let mapCtl = new CControl_Id01().initControlId01Default();
       if (mapCtl === 0) {
         return 0;
@@ -104,7 +104,7 @@ export class CRefItem_48dda8 extends CRefItem {
     // __thiscall (ecx = map-list item CRefItem_48dda8, callers 0x424e54 / 0x425f7e), plain ret.
     // Returns the dword at +0x20c (player count of the map).
     /** Returns the map's player count stored at +0x20c. */
-    getMapPlayerCount(): any {
+    getMapPlayerCount() {
         return this.playerCount;
     }
 }

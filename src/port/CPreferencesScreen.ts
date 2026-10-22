@@ -114,7 +114,7 @@ export class CPreferencesScreen {
     // Cleanup ("dtor"). __thiscall: ecx = this (@0x433255), plain `ret` (0x4332ed). Clears the app's focused widget,
     // releases both surfaces and the palette, then destroys the embedded widgets. Returns sub_406114's eax.
     /** Clears app focus, releases surfaces and palette, and destroys the embedded widgets. */
-    destroyPreferencesScreen(): any {
+    destroyPreferencesScreen() {
       const primary = G.data_477994.getPrimarySurface();
       G.data_477994.setFocusedWidget(0);
       let surface = this.backgroundSurface;
@@ -146,7 +146,7 @@ export class CPreferencesScreen {
     // __thiscall: ecx = this (spilled @0x4332f4), one stack slot s0 (ret 4 @0x433313), never read.
     // The `push eax` @0x4332f3 only reserves the local [ebp-0x4]; eax is not a param.
     /** Loads the screen's bitmaps; returns 1 on success, 0 on failure. */
-    openScreen(unusedHwnd: any): any {
+    openScreen(unusedHwnd: any) {
       G.data_477994.getPrimarySurface();
       const ok = this.loadSurfaces();
       // inc eax → 0 if eax == 0, else 1
@@ -160,7 +160,7 @@ export class CPreferencesScreen {
     // Pics\PreferBu.bmp into +0x4, sets the buttons' colour key to -1 and hands +0x4 to the three sliders.
     // Returns 1, or 0 on failure.
     /** Loads Preferen.bmp and PreferBu.bmp, sets colour key and slider surfaces; returns 1 or 0. */
-    loadSurfaces(): any {
+    loadSurfaces() {
       const dib1 = new CDib();                // [ebp-0x28] stack CDib (decision X2 for stack-local structs)
       dib1.initDib();                                 // CDib ctor
       const dib2 = new CDib();                // [ebp-0x20] stack CDib (decision X2 for stack-local structs)
@@ -233,7 +233,7 @@ export class CPreferencesScreen {
     // (sub_41e9c0 + sound 9) and the CD audio (sub_460a44), and with the "-name" flag draws string-table text 0xd/0
     // inside a GetDC/ReleaseDC pair. Returns whatever eax holds at 0x4336ed (tracked in `eax` below; callers ignore it).
     /** Draws background, hovered button and widgets; applies changed slider values to app and CD audio. */
-    drawScreen(): any {
+    drawScreen() {
       const backBuffer = G.data_477994.getBackBuffer();
       this.viewInsetSlider.autoRepeatPressedButton();
       this.soundVolumeSlider.autoRepeatPressedButton();
@@ -346,7 +346,7 @@ export class CPreferencesScreen {
     // Returns 0, or 1 after one of the two buttons was pressed (button 0 first writes the settings back to the profile
     // and saves it to "Capone.config").
     /** Focuses a clicked text box, presses OK/Cancel (OK saves config) returning 1, or forwards to sliders. */
-    handleMouseDown(x: any, y: any): any {
+    handleMouseDown(x: any, y: any) {
       const px = lo16u(x);
       const py = lo16u(y);
       const primary = G.data_477994.getPrimarySurface();
@@ -419,7 +419,7 @@ export class CPreferencesScreen {
     // @0x433991 / 0x433995, zero-extended with movzx; ret 8). Forwards (x, y, 1) to the three sliders. Returns the last
     // sub_406c00's eax.
     /** Forwards a mouse-button release (x, y, 1) to the three sliders. */
-    handleMouseUp(x: any, y: any): any {
+    handleMouseUp(x: any, y: any) {
       const px = lo16u(x);
       const py = lo16u(y);
       this.viewInsetSlider.dragThumb(px, py, 1);
@@ -433,7 +433,7 @@ export class CPreferencesScreen {
     // wins), plays sound 9 when the hovered button changes to another button, stores it in +0xc and forwards (x, y, 0)
     // to the three sliders. Returns the last sub_406c00's eax.
     /** Updates the hovered button (sound on change) and forwards the move to the three sliders. */
-    handleMouseMove(x: any, y: any): any {
+    handleMouseMove(x: any, y: any) {
       const px = lo16u(x);
       const py = lo16u(y);
       let hovered = -1;
@@ -464,7 +464,7 @@ export class CPreferencesScreen {
     // on both surfaces; when both succeed (return 0) it reloads the bitmaps via sub_433316 (result discarded).
     // Returns the last Restore result (esi).
     /** Restores both DirectDraw surfaces and reloads the bitmaps when both succeed. */
-    restoreSurfaces(): any {
+    restoreSurfaces() {
       let surface = this.backgroundSurface;
       let hr = surface.restore();
       if (hr === 0) {

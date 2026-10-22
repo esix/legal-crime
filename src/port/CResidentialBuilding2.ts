@@ -14,7 +14,7 @@ import { clearGameHudButton } from "./free_433b20.js";
 export class CResidentialBuilding2 extends CResidentialBuilding {
     // Original: sub_402740 at 0x402740
     // vtable slot +0x24; fastcall (this), plain ret (0x402752). `push eax` at 0x402743 only reserves [ebp-4].
-    onAddedToWorld(): any {
+    onAddedToWorld() {
       // its eax is returned
       return CMapObject.prototype.onAddedToWorld.call(this);
     }
@@ -22,14 +22,14 @@ export class CResidentialBuilding2 extends CResidentialBuilding {
     // Original: sub_402782 at 0x402782
     // vtable slot +0x154; ret 4 (0x402792). ecx is never read, but as a vtable-slot target it takes ecx
     // first (§7a Q1; _abi.json vslot_ecx_added): arg1 = ecx (unused), s0 = [ebp+8].
-    computeIncomeForType(businessType: any): any {
+    computeIncomeForType(businessType: any) {
       // read-only table, stride 0x30 (_globals.md "0x4737c8", mutable=false)
       return ro_i32((Math.imul(businessType, 0x30) + 0x4737c8) >>> 0);
     }
 
     // Original: sub_402795 at 0x402795
     // vtable slot +0x10; thiscall (this, s0, s1), ret 8 (0x4027d3); s1 = [ebp+0xc] is never read.
-    drawInfoPanel(surface: any, shiftHeld: any): any {
+    drawInfoPanel(surface: any, shiftHeld: any) {
       // loop push ebx
       // sub_437760 does not read ecx (0x437766 loads ecx from [0x477994]); its stack arg = i.
       for (let i = 0; ult(i, 6); i = (i + 1) | 0) {
@@ -47,21 +47,21 @@ export class CResidentialBuilding2 extends CResidentialBuilding {
     // Original: sub_4027d6 at 0x4027d6
     // vtable slot +0xbc; ret 4 (0x4027da). Reads neither ecx nor its stack slot; as a vtable-slot target it
     // takes ecx first (§7a Q1; _abi.json vslot_ecx_added): arg1 = ecx (unused), s0 = [ebp+8] (unused).
-    issueCommand(commandId: any): any {
+    issueCommand(commandId: any) {
       return; // eax not set: original returns caller's stale eax
     }
 
     // Original: sub_402776 at 0x402776
     // Vtable slot +0x2c of 0x475a90. thiscall, ret 4 (0x40277f); neither ecx nor [ebp+8] is read.
     // _abi.json: params [ecx, s0].
-    onTimerEvent(eventCode: any): any {
+    onTimerEvent(eventCode: any) {
       return 1;
     }
 
     // Original: sub_402d70 at 0x402d70
     // Vtable slot +0x158 of 0x475a90. No stack args (ret at 0x402d79); ecx not read.
     // _abi.json: params [ecx].
-    getStructureKind(): any {
+    getStructureKind() {
       return 2;
     }
 

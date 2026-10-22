@@ -10,7 +10,7 @@ import { crtOperatorDelete } from "./crt.js";
 export class CRefItem_48e228 extends CRefItem {
     // Original: sub_45c210 at 0x45c210
     // Deleting dtor (vtable 0x48e228 slot +0). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flags.
-    destroy(flags: any): any {
+    destroy(flags: any) {
         setClass(this, CRefItem_48e228);
         this.destructRefItem();
         if ((flags & 0x1) !== 0) {
@@ -24,7 +24,7 @@ export class CRefItem_48e228 extends CRefItem {
     // slot 0: first with (4, 0), next with (5, 0)) looking for the object +0x8; if found returns its vtable +0x74
     // result, else 0.
     /** Returns the player's name if the player is still in the world's player list, else 0. */
-    getPlayerNameIfPresent(): any {
+    getPlayerNameIfPresent() {
       if (this.player === 0) {
         return 0;
       }
@@ -48,7 +48,7 @@ export class CRefItem_48e228 extends CRefItem {
     // Original: sub_45c240 at 0x45c240
     // __thiscall (ecx = this), 2 stack slots (ret 8): +0x10 = s0, +0x14 = s1. eax = s1 on return.
     /** Sets the alliance-window icon position (+0x10 x, +0x14 y); returns y. */
-    setIconPosition(x: any, y: any): any {
+    setIconPosition(x: any, y: any) {
       this.iconX = x | 0;
       this.iconY = y | 0;
       return y;
@@ -57,14 +57,14 @@ export class CRefItem_48e228 extends CRefItem {
     // Original: sub_45c260 at 0x45c260
     // __thiscall (ecx = this), plain ret. Returns +0x14.
     /** Returns the icon's y position (+0x14). */
-    getIconY(): any {
+    getIconY() {
       return this.iconY;
     }
 
     // Original: sub_45c280 at 0x45c280
     // __thiscall (ecx = this), plain ret. Returns +0x10.
     /** Returns the icon's x position (+0x10). */
-    getIconX(): any {
+    getIconX() {
       return this.iconX;
     }
 

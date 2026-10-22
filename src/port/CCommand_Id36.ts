@@ -13,13 +13,13 @@ export class CCommand_Id36 extends CCommand {
     // Original: sub_430520 at 0x430520
     // vtable slot +0x50 (type id). No stack inputs; ecx (arg1) not read (Q1: vtable-slot target takes ecx).
     // Returns al only.
-    getFactoryId(): any {
+    getFactoryId() {
       return 0x24;
     }
 
     // Original: sub_430530 at 0x430530
     // vtable slot +0x74 (deleting dtor); thiscall (this, flags), ret 4 (0x43055a).
-    destroyCommand(flags: any): any {
+    destroyCommand(flags: any) {
       if (this) {
         setClass(this, CCommand_Id36);
         this.destructCommand();                      // CCommand dtor
@@ -33,7 +33,7 @@ export class CCommand_Id36 extends CCommand {
     // Original: sub_447962
     // ghidra fcn.00447962.c (absent); disasm 0x447962
     // vtable slot +0x2c (Execute); thiscall (this, event), ret 4 (0x4479f5). s0 is never read.
-    onTimerEvent(eventCode: any): any {
+    onTimerEvent(eventCode: any) {
       const soundIndex = this.params[0];
       if (!((soundIndex >>> 0) > 7)) {
         // jmp dword [4*ebx + 0x48db54]. Table (image 0x48db54, 8 dwords):

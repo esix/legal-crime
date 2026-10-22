@@ -10,7 +10,7 @@ import { crtOperatorDelete } from "./crt.js";
 export class CRefItem_491358 extends CRefItem {
     // Original: sub_463520 at 0x463520
     // Deleting dtor (vtable 0x491358 slot +0). __thiscall (ecx = this), 1 stack slot (ret 0x4): s0 = flags.
-    destroy(flags: any): any {
+    destroy(flags: any) {
             setClass(this, CRefItem_491358);
             this.destructRefItem();
             if ((flags & 0x1) !== 0) {
@@ -22,7 +22,7 @@ export class CRefItem_491358 extends CRefItem {
     // Original: sub_462990 at 0x462990
     // __thiscall (ecx = this), plain `ret`. Returns the virtual +0x74 result of the object at +0x8.
     /** Returns the name of the recipient player (+0x8). */
-    getPlayerName(): any {
+    getPlayerName() {
         const ecx2 = this.player;
         // no stack arguments pushed
         return ecx2.getName();
@@ -31,7 +31,7 @@ export class CRefItem_491358 extends CRefItem {
     // Original: sub_463550 at 0x463550
     // Getter. __thiscall (ecx = this), plain `ret`. Returns +0xc.
     /** Returns the recipient's checked flag (+0xc) in the money-transfer window. */
-    isRecipientChecked(): any {
+    isRecipientChecked() {
         return this.checked;
     }
 

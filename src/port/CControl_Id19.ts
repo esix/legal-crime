@@ -10,14 +10,14 @@ export class CControl_Id19 extends CControl_Id07 {
     // Original: sub_404a10 at 0x404a10
     // vtable slot +0x50 (type id). No stack inputs; ecx is not read but is the first param (vtable-slot
     // target, _conventions.md §7a Q1). Returns al only.
-    getFactoryId(): any {
+    getFactoryId() {
       return 0x13;
     }
 
     // Original: sub_404a17 at 0x404a17
     // vtable slot +0x2c (Execute); thiscall (this, event), ret 4 (0x404a53). s0 is never read.
     // [ebp-4] = &this->+0x08; the world pointer is re-loaded from it before every call.
-    onTimerEvent(eventCode: any): any {
+    onTimerEvent(eventCode: any) {
       // returns ax only
       const localPlayer = this.world.getLocalPlayerNumber();
       if (lo16u(localPlayer) === lo16u(this.playerNumber)) {

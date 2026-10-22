@@ -13,7 +13,7 @@ import { crtOperatorDelete, strcpy } from "./crt.js";
 export class CRefItem_48e4c4 extends CRefItem {
     // Original: sub_45fce0 at 0x45fce0
     // Deleting dtor (vtable 0x48e4c4 slot +0). __thiscall (ecx = this), 1 stack slot (ret 0x4): s0 = flags.
-    destroy(flags: any): any {
+    destroy(flags: any) {
             setClass(this, CRefItem_48e4c4);
             this.destructRefItem();
             if ((flags & 0x1) !== 0) {
@@ -51,21 +51,21 @@ export class CRefItem_48e4c4 extends CRefItem {
     // Shared accessor (Network.md open question 6): proven on CRefItem_48e4c4 at 0x45fb50/0x45fb58; the call sites
     // 0x4356a5 and 0x45e5f1 use the result as a char*.
     /** Returns the embedded name string at +0x8. */
-    getName(): any {
+    getName() {
         return this.nameText;
     }
 
     // Original: sub_45fd10 at 0x45fd10
     // Getter. __thiscall (ecx = this), plain ret. Returns the dword at +0x70.
     /** Returns the presence flag at +0x70 used by the mark-and-sweep list refresh. */
-    isMarkedPresent(): any {
+    isMarkedPresent() {
         return this.presentMark;
     }
 
     // Original: sub_45fd30 at 0x45fd30
     // __thiscall (ecx = this), plain ret. Clears the dword at +0x70. Returns this (eax = [ebp-0x4] at 0x45fd37).
     /** Clears the presence flag at +0x70; returns this. */
-    clearPresentMark(): any {
+    clearPresentMark() {
         this.presentMark = 0;
         return this;
     }

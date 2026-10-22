@@ -38,175 +38,175 @@ export class CMapObject extends CGameObject {
     // Original: sub_402930 at 0x402930
     // CMapObject slot +0x6c: getter of +0x10 (int32). fastcall (ecx = this), plain ret.
     /** Returns the selection flag (+0x10). */
-    isSelected(): any {
+    isSelected() {
         return this.selected;
     }
 
     // Original: sub_402950 at 0x402950
     // CMapObject slot +0x78: getter of +0x14 (owner ptr). fastcall (ecx = this), plain ret.
     /** Returns the owning player (+0x14). */
-    getOwner(): any {
+    getOwner() {
         return this.owner;
     }
 
     // Original: sub_4029d0 at 0x4029d0
     // CMapObject slot +0x94: returns 0. No inputs, plain ret. ecx param per §7a Q1 (vtable slot; unused).
     /** Returns 1 for mobile map objects (units, vehicles), 0 otherwise. */
-    isMobileObject(): any {
+    isMobileObject() {
         return 0;
     }
 
     // Original: sub_4029e0 at 0x4029e0
     // CMapObject slot +0x98: empty, ret 8 (two stack slots s0, s1, never read). ecx not read. ecx param per §7a Q1 (vtable slot; unused).
     /** Reacts to a notification event code sent by another object or player. */
-    handleNotification(eventCode: any, sender: any): any {
+    handleNotification(eventCode: any, sender: any) {
         return; // eax not set: original returns caller's stale eax   (0x4029e4: ret 8)
     }
 
     // Original: sub_4029f0 at 0x4029f0
     // CMapObject slot +0x9c: empty, ret 4 (one stack slot s0, never read). ecx not read. ecx param per §7a Q1 (vtable slot; unused).
     /** Stores the command currently assigned to or targeting this object. */
-    setCurrentCommand(command: any): any {
+    setCurrentCommand(command: any) {
         return; // eax not set: original returns caller's stale eax   (0x4029f4: ret 4)
     }
 
     // Original: sub_402a00 at 0x402a00
     // CMapObject slot +0xa0: returns 0. No inputs, plain ret. ecx param per §7a Q1 (vtable slot; unused).
     /** Returns the command currently assigned to or targeting this object. */
-    getCurrentCommand(): any {
+    getCurrentCommand() {
         return 0;
     }
 
     // Original: sub_402a10 at 0x402a10
     // CMapObject slot +0xac: returns 0. ret 4 (one stack slot s0, never read). ecx not read. ecx param per §7a Q1 (vtable slot; unused).
     /** Returns whether the given command button is available. */
-    isCommandEnabled(commandId: any): any {
+    isCommandEnabled(commandId: any) {
         return 0;
     }
 
     // Original: sub_402a20 at 0x402a20
     // CMapObject slot +0xb0: empty, ret 8 (two stack slots s0, s1, never read). ecx not read. ecx param per §7a Q1 (vtable slot; unused).
     /** Draws the command panel for a multi-object selection (no portrait). */
-    drawGroupPanel(surface: any, shiftHeld: any): any {
+    drawGroupPanel(surface: any, shiftHeld: any) {
         return; // eax not set: original returns caller's stale eax   (0x402a24: ret 8)
     }
 
     // Original: sub_402a30 at 0x402a30
     // CMapObject slot +0xb8: returns 0. No inputs, plain ret. ecx param per §7a Q1 (vtable slot; unused).
     /** Returns the screen-space height used for mouse hit-testing. */
-    getPickHeight(): any {
+    getPickHeight() {
         return 0;
     }
 
     // Original: sub_402a40 at 0x402a40
     // CMapObject slot +0xbc: empty, ret 4 (one stack slot s0, never read). ecx not read. ecx param per §7a Q1 (vtable slot; unused).
     /** Executes a command-button request, creating and issuing a command object. */
-    issueCommand(commandId: any): any {
+    issueCommand(commandId: any) {
         return; // eax not set: original returns caller's stale eax   (0x402a44: ret 4)
     }
 
     // Original: sub_402a50 at 0x402a50
     // CMapObject slot +0xc0: empty, ret 8 (two stack slots s0, s1, never read). ecx not read. ecx param per §7a Q1 (vtable slot; unused).
     /** Executes a command targeting a map cell. */
-    issueCommandAtCell(commandId: any, cellPos: any): any {
+    issueCommandAtCell(commandId: any, cellPos: any) {
         return; // eax not set: original returns caller's stale eax   (0x402a54: ret 8)
     }
 
     // Original: sub_402a60 at 0x402a60
     // CMapObject slot +0xc4: returns 0. ret 0x10 (four stack slots s0..s3, never read). ecx not read. ecx param per §7a Q1 (vtable slot; unused).
     /** Maps a keyboard hotkey to a command request; returns 1 if handled. */
-    handleHotkey(keyChar: any, unused1: any, unused2: any, unused3: any): any {
+    handleHotkey(keyChar: any, unused1: any, unused2: any, unused3: any) {
         return 0;
     }
 
     // Original: sub_402a70 at 0x402a70
     // CMapObject slot +0xc8: empty, ret 8 (two stack slots s0, s1, never read). ecx not read. ecx param per §7a Q1 (vtable slot; unused).
     /** Issues the default right-click order against a target object. */
-    issueOrderOnTarget(target: any, modifier: any): any {
+    issueOrderOnTarget(target: any, modifier: any) {
         return; // eax not set: original returns caller's stale eax   (0x402a74: ret 8)
     }
 
     // Original: sub_402a80 at 0x402a80
     // CMapObject slot +0xcc: returns 0. No inputs, plain ret. ecx param per §7a Q1 (vtable slot; unused).
     /** Returns 1 if the object responds to hotkeys/orders (characters). */
-    handlesHotkeys(): any {
+    handlesHotkeys() {
         return 0;
     }
 
     // Original: sub_402a90 at 0x402a90
     // CMapObject slot +0xd4: returns 0. No inputs, plain ret. ecx param per §7a Q1 (vtable slot; unused).
     /** Returns nonzero when the minimap marker should flash (e.g. under attack). */
-    shouldFlashOnMinimap(): any {
+    shouldFlashOnMinimap() {
         return 0;
     }
 
     // Original: sub_402aa0 at 0x402aa0
     // CMapObject slot +0xe4: getter of +0x18 (int32). fastcall (ecx = this), plain ret.
     /** Returns the cached relation of the local player to the owner (+0x18). */
-    getRelation(): any {
+    getRelation() {
         return this.localRelation;
     }
 
     // Original: sub_402ac0 at 0x402ac0
     // CMapObject slot +0xe8: returns 0. No inputs, plain ret. ecx param per §7a Q1 (vtable slot; unused).
     /** Returns the sight radius in cells used for revealing. */
-    getVisionRadius(): any {
+    getVisionRadius() {
         return 0;
     }
 
     // Original: sub_402ad0 at 0x402ad0
     // CMapObject slot +0x108: returns 0. No inputs, plain ret. ecx param per §7a Q1 (vtable slot; unused).
     /** Returns how many damage rolls one attack performs. */
-    getShotsPerAttack(): any {
+    getShotsPerAttack() {
         return 0;
     }
 
     // Original: sub_402ae0 at 0x402ae0
     // CMapObject slot +0x10c: returns 0. ret 4 (one stack slot s0, never read). ecx not read. ecx param per §7a Q1 (vtable slot; unused).
     /** Returns the minimum damage dealt to the given target. */
-    getMinDamage(target: any): any {
+    getMinDamage(target: any) {
         return 0;
     }
 
     // Original: sub_402af0 at 0x402af0
     // CMapObject slot +0x110: returns 0. ret 4 (one stack slot s0, never read). ecx not read. ecx param per §7a Q1 (vtable slot; unused).
     /** Returns the maximum damage dealt to the given target. */
-    getMaxDamage(target: any): any {
+    getMaxDamage(target: any) {
         return 0;
     }
 
     // Original: sub_402b10 at 0x402b10
     // CMapObject slot +0x11c: returns 0. No inputs, plain ret. ecx param per §7a Q1 (vtable slot; unused).
     /** Returns 1 if recently hit or currently fighting. */
-    isUnderAttack(): any {
+    isUnderAttack() {
         return 0;
     }
 
     // Original: sub_402b20 at 0x402b20
     // CMapObject slot +0x120: returns 1. No inputs, plain ret. ecx param per §7a Q1 (vtable slot; unused).
     /** Returns the area-of-effect radius in cells for attacks. */
-    getAttackRadius(): any {
+    getAttackRadius() {
         return 1;
     }
 
     // Original: sub_402b30 at 0x402b30
     // CMapObject slot +0x124: returns 0. No inputs, plain ret. ecx param per §7a Q1 (vtable slot; unused).
     /** Returns percent chance a shot lands on a random nearby cell. */
-    getScatterChance(): any {
+    getScatterChance() {
         return 0;
     }
 
     // Original: sub_402b40 at 0x402b40
     // CMapObject slot +0x128: forwards to this->vt[+0x68](). fastcall (ecx = this), plain ret.
     /** Returns the portrait/icon sprite index; defaults to getSpriteId. */
-    getPortraitSprite(): any {
+    getPortraitSprite() {
         return this.getSpriteId();     // eax passes through
     }
 
     // Original: sub_424050 at 0x424050
     // CMapObject slot +0x80: empty, ret 4 (one stack slot s0, never read). ecx not read. ecx param per §7a Q1 (vtable slot; unused).
     /** Adds a unit to this static object's occupant list. */
-    addOccupant(occupant: any): any {
+    addOccupant(occupant: any) {
         return; // eax not set: original returns caller's stale eax   (0x424054: ret 4)
     }
 
@@ -214,21 +214,21 @@ export class CMapObject extends CGameObject {
     // Vtable slot +0x84 (CMapObject/CMobileObject/CCop/...). Empty, ret 4 (one stack slot s0, never read).
     // ecx param per §7a Q1 (vtable slot; unused).
     /** Removes a unit from this static object's occupant list. */
-    removeOccupant(occupant: any): any {
+    removeOccupant(occupant: any) {
       return; // eax not set: original returns caller's stale eax   (0x424064: ret 4)
     }
 
     // Original: sub_424070 at 0x424070
     // Vtable slot +0x88. Returns 0. No inputs, plain ret. ecx param per §7a Q1 (vtable slot; unused).
     /** Returns the embedded list of occupants (static objects), else null. */
-    getOccupantList(): any {
+    getOccupantList() {
       return 0;
     }
 
     // Original: sub_4240a0 at 0x4240a0
     // Vtable slot +0x90. Returns 0. No inputs, plain ret. ecx param per §7a Q1 (vtable slot; unused).
     /** Returns 1 for static map objects (buildings, lots), 0 otherwise. */
-    isStaticObject(): any {
+    isStaticObject() {
       return 0;
     }
 
@@ -236,7 +236,7 @@ export class CMapObject extends CGameObject {
     // Vtable slot +0xa4 (Draw in the base). Empty, ret 0x14 (five stack slots s0..s4, never read).
     // ecx param per §7a Q1 (vtable slot; unused).
     /** Draws the object on the map view at screen x, y. */
-    draw(tileDrawer: any, x: any, y: any, blockSpriteArg: any, animate: any): any {
+    draw(tileDrawer: any, x: any, y: any, blockSpriteArg: any, animate: any) {
       return; // eax not set: original returns caller's stale eax   (0x4240e4: ret 0x14)
     }
 
@@ -244,14 +244,14 @@ export class CMapObject extends CGameObject {
     // Vtable slot +0xa8. Empty, ret 0xc (three stack slots s0..s2, never read).
     // ecx param per §7a Q1 (vtable slot; unused).
     /** Draws just the current sprite (and first occupant) if visible. */
-    drawSprite(tileDrawer: any, x: any, y: any): any {
+    drawSprite(tileDrawer: any, x: any, y: any) {
       return; // eax not set: original returns caller's stale eax   (0x4240f4: ret 0xc)
     }
 
     // Original: sub_424220 at 0x424220
     // Vtable slot +0x5c (CMapObject/CMobileObject). Empty, plain ret. ecx param per §7a Q1 (vtable slot; unused).
     /** Periodic scan of nearby cells: reveals/marks seen objects and finds targets. */
-    scanSurroundings(): any {
+    scanSurroundings() {
       return; // eax not set: original returns caller's stale eax   (0x424224: ret)
     }
 
@@ -259,7 +259,7 @@ export class CMapObject extends CGameObject {
     // CMapObject slot +0x70: set selection flag +0x10. thiscall (this, s0), ret 4 (0x438602).
     // If s0 != 0 and +0x10 == 0 it first calls this->vt[+0xd0](1). Returns s0 (eax = [ebp+8] @0x4385f3).
     /** Sets the selection flag, playing the select sound and resetting the marker frame. */
-    setSelected(selected: any): any {
+    setSelected(selected: any) {
       if (selected !== 0) {
         if (this.selected === 0) {
           this.playEventSound(1);
@@ -274,7 +274,7 @@ export class CMapObject extends CGameObject {
     // CMapObject slot +0xd0: if (int16)s0 == 1, calls sub_408a92(9, 0) (cdecl, caller pops 8). ret 4 (0x438620).
     // ecx is not read (§7a Q1 param).
     /** Plays the selection/acknowledgement sound for an event. */
-    playEventSound(eventId: any): any {
+    playEventSound(eventId: any) {
       const eventCode = lo16s(eventId);
       if (eventCode === 1) {
         playGameSound(9, 0);
@@ -292,7 +292,7 @@ export class CMapObject extends CGameObject {
     // Original: sub_438623 at 0x438623
     // Vtable slot +0x68. Returns 0. No inputs, plain ret. ecx param per §7a Q1 (vtable slot; unused).
     /** Returns the Chicago.tile sprite index for the current state. */
-    getSpriteId(): any {
+    getSpriteId() {
       return 0;
     }
 
@@ -300,7 +300,7 @@ export class CMapObject extends CGameObject {
     // CMapObject slot +0x24: recompute relation +0x18. fastcall (ecx = this), plain ret.
     // +0x18 = 0 when GetKind() == 5 and the owner (+0x14) is the local player (sub_43c184(world)), else 5.
     // eax at return is the last value computed (GetKind() result, or the sub_43c184 result).
-    onAddedToWorld(): any {
+    onAddedToWorld() {
       let result = this.getKind();
       if (result === 5) {
         result = this.world.getLocalPlayer();
@@ -316,7 +316,7 @@ export class CMapObject extends CGameObject {
     // Original: sub_438661 at 0x438661
     // CMapObject slot +0x28: sub_414f55(this) (remove from world lists 0..14); then, if this->vt[+0x6c]()
     // (selection flag) is non-zero, sub_43b271(world, 0, 0x800). fastcall, plain ret.
-    onRemovedFromWorld(): any {
+    onRemovedFromWorld() {
       super.onRemovedFromWorld();
       let result = this.isSelected();
       if (result) {
@@ -329,7 +329,7 @@ export class CMapObject extends CGameObject {
     // CMapObject slot +0x74: SetOwner. thiscall (this, s0 = new owner ptr), ret 4 (0x4386c6).
     // When the owner changes and the new owner is the local player (sub_43c184(world)), calls this->vt[+0xe0]().
     /** Changes the owning player and refreshes relation/notifications. */
-    setOwner(owner: any): any {
+    setOwner(owner: any) {
       // pointer to +0x14, local only
       if (this.owner === owner) {
         // UNVERIFIED: eax = &this->+0x14 (the lea @0x438697) is the return value on this path; represented
@@ -347,7 +347,7 @@ export class CMapObject extends CGameObject {
     // Original: sub_4386d0 at 0x4386d0
     // CMapObject slot +0xe0: +0x18 = localPlayer->vt[+0xe0](+0x14). fastcall, plain ret. Returns that value.
     /** Recomputes the local player's relation to the owner (+0x18). */
-    updateRelation(): any {
+    updateRelation() {
       // argument of the vt[+0xe0] call below
       // no stack args; the push stays for the next call
       const localPlayer = this.world.getLocalPlayer();
@@ -359,7 +359,7 @@ export class CMapObject extends CGameObject {
 
     // Original: sub_4386f5 at 0x4386f5
     // CMapObject slot +0x30: forwards to sub_414f80(this, s0). thiscall, ret 4 (0x43870a).
-    notifyChange(changeFlags: any): any {
+    notifyChange(changeFlags: any) {
       // eax passes through
       return super.notifyChange(changeFlags);
     }
@@ -369,7 +369,7 @@ export class CMapObject extends CGameObject {
     // If HP was non-zero and becomes 0, calls this->vt[+0xfc](s1). thiscall, ret 8 (0x43877c); eax not set.
     // G1: this function reads +0x20 signed (movsx) and tests it with 16-bit cmp.
     /** Adds a signed HP delta clamped to [0, max]; calls onDestroyed at 0. */
-    adjustHitPoints(delta: any, source: any): any {
+    adjustHitPoints(delta: any, source: any) {
       const delta16 = lo16s(delta);
       // local pointer to +0x20
       if ((this.hitPoints & 0xffff) === 0) {
@@ -397,7 +397,7 @@ export class CMapObject extends CGameObject {
     // Original: sub_438780 at 0x438780
     // CMapObject slot +0xf0: returns 1 if this->vt[+0xf8]() (max HP) > (uint16)+0x20 (unsigned ja), else 0.
     /** Returns whether current HP is below maximum HP. */
-    isDamaged(): any {
+    isDamaged() {
       const maxHp = this.getMaxHitPoints();
       const hp = u16(this.hitPoints);
       return ugt(maxHp, hp) ? 1 : 0;
@@ -405,7 +405,7 @@ export class CMapObject extends CGameObject {
 
     // Original: sub_4387a2 at 0x4387a2
     // CMapObject slot +0x54: returns (+0x20 != 0) as 0/1. fastcall, plain ret.
-    isAlive(): any {
+    isAlive() {
       const hp = this.hitPoints & 0xffff;
       // CF = ax != 0
       return hp !== 0 ? 1 : 0;
@@ -414,21 +414,21 @@ export class CMapObject extends CGameObject {
     // Original: sub_4387c0 at 0x4387c0
     // CMapObject slot +0xf4: returns (uint16)+0x20 (current HP). fastcall, plain ret.
     /** Returns current hit points (+0x20). */
-    getHitPoints(): any {
+    getHitPoints() {
       return u16(this.hitPoints);
     }
 
     // Original: sub_4387d2 at 0x4387d2
     // CMapObject slot +0xf8: max HP in the base class = 0. No inputs, plain ret. ecx param per §7a Q1 (unused).
     /** Returns maximum hit points. */
-    getMaxHitPoints(): any {
+    getMaxHitPoints() {
       return 0;
     }
 
     // Original: sub_4387e0 at 0x4387e0
     // CMapObject slot +0xfc: +0x20 = 1. thiscall, ret 4 (0x4387f3); s0 is not read. Returns this (eax = [ebp-4]).
     /** Handles death/destruction when HP reaches zero. */
-    onDestroyed(killer: any): any {
+    onDestroyed(killer: any) {
       this.hitPoints = 1;
       return this;
     }
@@ -439,7 +439,7 @@ export class CMapObject extends CGameObject {
     // *(float*)s0 = sqrt(pow(dx, 2) + pow(dy, 2)) (x87, §11 pow / §12a) and returns s0 (eax = [ebp+8]).
     // s0 is a scalar out-param ref: the callers pass localRef(..) and read it back with .get().
     /** Writes the float cell distance to another object; returns the out pointer. */
-    getDistanceTo(outDistance: any, other: any): any {
+    getDistanceTo(outDistance: any, other: any) {
       const otherPos = other.getPosition();
       const ownPos = this.getPosition();
       // push 0 → y = 2.0 (double)
@@ -472,7 +472,7 @@ export class CMapObject extends CGameObject {
     // All vt[+0x10c]/+0x110/+0x114 targets in the vtables that use this function take 1 stack slot
     // (sub_402ae0/sub_402af0/sub_402b00, sub_4238b0/sub_4238d8/sub_423900, sub_423e90).
     /** Performs an attack volley against the target and its area. */
-    attack(target: any): any {
+    attack(target: any) {
       let shotsLeft = lo16s(this.getShotsPerAttack());
       if (shotsLeft < 1) {
         shotsLeft = 1;
@@ -585,7 +585,7 @@ export class CMapObject extends CGameObject {
     // Original: sub_438af7 at 0x438af7
     // Vtable slot +0x118. Returns 0. ret 4 (one stack slot s0, never read). ecx param per §7a Q1 (unused).
     /** Returns 1 if the target is visible, alive and within attack range. */
-    isTargetInRange(target: any): any {
+    isTargetInRange(target: any) {
       return 0;
     }
 
@@ -594,7 +594,7 @@ export class CMapObject extends CGameObject {
     // s0 = draw target (passed as ecx to sub_437780), s1 never read.
     // Stack sharing (§7a; _abi.md §8 proven, sub_438b00 @0x438b28): the pushes @0x438b10 (-1), @0x438b12 (0x1e8) and
     // @0x438b17 (0x113) survive the vtable +0x68 call (ecx-only, pops 0 slots) and become s1..s3 of sub_437780.
-    drawInfoPanel(surface: any, shiftHeld: any): any {
+    drawInfoPanel(surface: any, shiftHeld: any) {
       let buttonIndex = 0;
       // loop body first: do-while
       do {
@@ -610,7 +610,7 @@ export class CMapObject extends CGameObject {
     // Original: sub_438b50 at 0x438b50
     // Vtable slot +0xd8. fastcall (ecx = this), plain ret. Stores the world's current CPtr value (+0x166) into +0x1c.
     /** Records the current world tick as last-seen time (+0x1c). */
-    markSeen(): any {
+    markSeen() {
       const gameTimePtr = new CPtr();   // [ebp-4] stack CPtr (decision X2 / X3)
       const gameTime = this.world.copyGameTimeTo(gameTimePtr);
       const now = gameTime.getValue();
@@ -622,7 +622,7 @@ export class CMapObject extends CGameObject {
     // Vtable slot +0xdc. fastcall (ecx = this), plain ret. Returns 1 while world tick (+0x166) < this+0x1c + 0x3d
     // or the world's current player (+0x162) is this object's owner (+0x14); else 0.
     /** True if seen within the last 0x3d ticks or owned by the local player. */
-    isVisible(): any {
+    isVisible() {
       let value = this.world.getGameTimeValue();
       const visibleUntil = (this.lastSeenTime + 0x3d) | 0;
       if ((value | 0) < visibleUntil) {
@@ -638,7 +638,7 @@ export class CMapObject extends CGameObject {
     // Original: sub_439810 at 0x439810
     // Vtable slot +0x8c (0x48b768). Returns 0. No inputs, plain ret. ecx param per §7a Q1 (vtable slot; unused).
     /** Returns the city block containing this object (mobiles ask their host). */
-    getParentBlock(): any {
+    getParentBlock() {
       return 0;
     }
 
@@ -646,7 +646,7 @@ export class CMapObject extends CGameObject {
     // Vtable slot +0xb4 (0x48b768): empty, ret 0x10 (four stack slots s0..s3, never read). ecx param per §7a Q1
     // (vtable slot; unused).
     /** Draws and animates the selection marker sprite 0xad2 when selected. */
-    drawSelectionMarker(tileDrawer: any, x: any, y: any, unused: any): any {
+    drawSelectionMarker(tileDrawer: any, x: any, y: any, unused: any) {
       return; // eax not set: original returns caller's stale eax   (0x439824: ret 0x10)
     }
 
@@ -654,7 +654,7 @@ export class CMapObject extends CGameObject {
     // Vtable slot +0x7c. thiscall, ret 4 (0x402979); neither ecx nor [ebp+8] is read.
     // _abi.json: params [ecx, s0].
     /** Tests whether the object at a cell is far enough away (HQ: distance >= 2.1). */
-    isDistantFromCell(cellPos: any): any {
+    isDistantFromCell(cellPos: any) {
       return 1;
     }
 
@@ -662,7 +662,7 @@ export class CMapObject extends CGameObject {
     // Vtable slot +0x114. thiscall, ret 4 (0x402b09); neither ecx nor [ebp+8] is read.
     // _abi.json: params [ecx, s0]. eax = 0xffffffff → int32 -1.
     /** Returns hit chance percent at the given distance. */
-    getHitChance(distance: any): any {
+    getHitChance(distance: any) {
       return -1;
     }
 

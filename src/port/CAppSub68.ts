@@ -36,7 +36,7 @@ export class CAppSub68 {
     // Original: sub_43e0d0 at 0x43e0d0
     // Dtor. __fastcall (ecx = this), plain ret. Pops every item (deleting dtor on each), then CList destroy.
     /** Destructor: deletes every record, then destroys the list. */
-    destroySortedList(): any {
+    destroySortedList() {
       let record = this.gameRecords.navigate(0x4);
       if (record !== 0) {
         do {
@@ -54,7 +54,7 @@ export class CAppSub68 {
     // Original: sub_436cb0 at 0x436cb0
     // Item count. __fastcall (ecx = this), plain ret. Returns the CList int16 count sign-extended (cwde).
     /** Returns the number of game records in the list (int16, sign-extended). */
-    getItemCount(): any {
+    getItemCount() {
       const count = this.gameRecords.getCount();
       return lo16s(count);
     }
@@ -62,7 +62,7 @@ export class CAppSub68 {
     // Original: sub_436e20 at 0x436e20
     // __fastcall (ecx = this), plain ret. Returns sortMode (+0x10) (sort mode).
     /** Returns the current sort mode (sortMode (+0x10)). */
-    getSortMode(): any {
+    getSortMode() {
       return this.sortMode;
     }
 
@@ -70,7 +70,7 @@ export class CAppSub68 {
     // Sorted insert by mode. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = item (CRefItem_48d620).
     // Returns the eax of the last call made (sub_41f3e0 result or the item's deleting-dtor result).
     /** Inserts a game record at its position for the current sort mode; deletes it if insert fails. */
-    insertSorted(item: any): any {
+    insertSorted(item: any) {
       let atHead = 1;
       let result;
       let target;                           // insert site reached: 0x43e139 (mode 8), 0x43e1b3 (mode 6), 0x43e2d8 (mode 4)
@@ -180,14 +180,14 @@ export class CAppSub68 {
     // Original: sub_43e2f2 at 0x43e2f2
     // Remove the item at the cursor. __fastcall (ecx = this), plain ret. Returns sub_41f670's eax.
     /** Removes the record at the list cursor. */
-    removeCurrentItem(): any {
+    removeCurrentItem() {
       return this.gameRecords.removeCurrent();
     }
 
     // Original: sub_43e305 at 0x43e305
     // First/next. __thiscall (ecx = this), 1 stack slot (ret 4): s0 != 0 → first item (mode 4), else next (mode 5).
     /** Returns the first record when first is nonzero, otherwise the next record. */
-    getFirstOrNextItem(first: any): any {
+    getFirstOrNextItem(first: any) {
       if (first !== 0) {
         return this.gameRecords.navigate(0x4);
       }
@@ -199,7 +199,7 @@ export class CAppSub68 {
     // Type 0x7a: update matching items or insert a new CRefItem_48d620 (with a sound / Beep); type 0x7b: remove
     // matching items; the packet is deleted unless it was consumed. Returns the eax of the last call made.
     /** Handles 0x7a (add/update game record, with sound) and 0x7b (remove record) packets. */
-    handleGameListPacket(packet: any): any {
+    handleGameListPacket(packet: any) {
       let pkt = packet;
       let record;
       let result = pkt.getMessageType();
@@ -267,7 +267,7 @@ export class CAppSub68 {
     // Set sort mode and re-sort. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = new mode.
     // Moves every item into a stack-local CList ([ebp-0x10]), then re-inserts each through sub_43e113.
     /** Changes the sort mode and re-inserts every record in the new order. */
-    setSortMode(mode: any): any {
+    setSortMode(mode: any) {
       const tmpList = new CList(); // [ebp-0x10]: stack-local CList
       tmpList.initList();
       if ((this.sortMode | 0) !== (mode | 0)) {

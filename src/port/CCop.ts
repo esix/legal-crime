@@ -22,14 +22,14 @@ import { clearGameHudButton } from "./free_433b20.js";
 export class CCop extends CMobileObject {
     // Original: sub_423af1 at 0x423af1
     // Vtable slot +0x24 of 0x480858; plain `ret` (0x423b03). _abi.json: params [ecx].
-    onAddedToWorld(): any {
+    onAddedToWorld() {
       return super.onAddedToWorld();
     }
 
     // Original: sub_423b04 at 0x423b04
     // Vtable slot +0x15c of 0x480858; `ret 4` (0x423b1f). _abi.json: params [ecx (Q1, unread), s0].
     /** Plays police sound 0x1a and triggers the building's raid handler (vt1b0). */
-    raidBuilding(building: any): any {
+    raidBuilding(building: any) {
       // cdecl; cleaned by `add esp, 8` at 0x423b1b
       playGameSound(0x1a, 0);
       // call [vt+0x1b0]. The two sub_408a92 slots are still on the stack
@@ -41,7 +41,7 @@ export class CCop extends CMobileObject {
     // Original: sub_423b22 at 0x423b22
     // Vtable slot +0x160 of 0x480858; `ret 4` (0x423b3d). _abi.json: params [ecx (Q1, unread), s0].
     /** Plays police sound 0x1b and calls the target's arrest slot (vt1a0). */
-    arrestTarget(target: any): any {
+    arrestTarget(target: any) {
       // cdecl; cleaned by `add esp, 8` at 0x423b39
       playGameSound(0x1b, 0);
       // call [vt+0x1a0]. The two sub_408a92 slots are still on the stack
@@ -58,7 +58,7 @@ export class CCop extends CMobileObject {
 
     // Original: sub_423b40 at 0x423b40
     // Vtable slot +0x9c of 0x480858 (set assigned object); `ret 4` (0x423c15). _abi.json: params [ecx, s0].
-    setCurrentCommand(command: any): any {
+    setCurrentCommand(command: any) {
       if (command === 0) {
         L_423c0a: {
           L_423bf3: {
@@ -113,7 +113,7 @@ export class CCop extends CMobileObject {
 
     // Original: sub_423c50 at 0x423c50
     // Vtable slot +0x28 of 0x480858; plain `ret` (0x423c6d). _abi.json: params [ecx].
-    onRemovedFromWorld(): any {
+    onRemovedFromWorld() {
       CGameObject.prototype.onRemovedFromWorld.call(this);
       const cmd = this.assignedCommand;
       if (!cmd) {
@@ -126,7 +126,7 @@ export class CCop extends CMobileObject {
     // Vtable slot +0x5c of 0x480858 (scan the 25x25 cells around the cop); plain `ret`. _abi.json: params [ecx].
     // Locals: [ebp-0x20] word = x iterator, [ebp-0x1e] word = y iterator; the dword at [ebp-0x20] (both words)
     // is pushed as one packed position argument (0x423d01, 0x423d13).
-    scanSurroundings(): any {
+    scanSurroundings() {
       const state = this.pursuitState;
       if (state === 1) {
         return this;
@@ -182,7 +182,7 @@ export class CCop extends CMobileObject {
 
     // Original: sub_423e20 at 0x423e20
     // Vtable slot +0x10 of 0x480858; `ret 8` (0x423e5e). _abi.json: params [ecx, s0, s1] (s1 never read).
-    drawInfoPanel(surface: any, shiftHeld: any): any {
+    drawInfoPanel(surface: any, shiftHeld: any) {
       let i = 0;
       do {
         // not read by sub_437760, _abi.json
@@ -205,62 +205,62 @@ export class CCop extends CMobileObject {
 
     // Original: sub_423e74 at 0x423e74
     // Vtable slot +0x108 of 0x480858; plain `ret`. _abi.json: params [ecx (Q1, unread)].
-    getShotsPerAttack(): any {
+    getShotsPerAttack() {
       return 3;
     }
 
     // Original: sub_423e80 at 0x423e80
     // Vtable slot +0x164 of 0x480858; plain `ret`. _abi.json: params [ecx (Q1, unread)].
     /** Constant stub returning 5. */
-    getCopTypeCode(): any {
+    getCopTypeCode() {
       return 5;
     }
 
     // Original: sub_423e90 at 0x423e90
     // Vtable slot +0x114 of 0x480858; `ret 4` (0x423e99). _abi.json: params [ecx (Q1, unread), s0 (unread)].
-    getHitChance(distance: any): any {
+    getHitChance(distance: any) {
       return 0x32;
     }
 
     // Original: sub_423fc0 at 0x423fc0
     // Vtable slot +0x0 of 0x480858 (GetKind); plain `ret`. _abi.json: params [ecx (Q1, unread)].
-    getKind(): any {
+    getKind() {
       return 0xc;
     }
 
     // Original: sub_423fe0 at 0x423fe0
     // Vtable slot +0x18 of 0x480858 (GetName); plain `ret`. _abi.json: params [ecx (Q1, unread)].
-    getTypeName(): any {
+    getTypeName() {
       return G.data_4a0cc0.getString(0x20, 0);
     }
 
     // Original: sub_424000 at 0x424000
     // Vtable slot +0x60 of 0x480858 (GetPos); plain `ret`. _abi.json: params [ecx].
-    getPosition(): any {
+    getPosition() {
       return this.mobileCellPos;
     }
 
     // Original: sub_424020 at 0x424020
     // Vtable slot +0x64 of 0x480858; plain `ret`. _abi.json: params [ecx (Q1, unread)].
-    getFootprintSize(): any {
+    getFootprintSize() {
       return 0;
     }
 
     // Original: sub_424030 at 0x424030
     // Vtable slot +0x68 of 0x480858 (sprite index); plain `ret`. _abi.json: params [ecx (Q1, unread)].
-    getSpriteId(): any {
+    getSpriteId() {
       return 0x9dc;
     }
 
     // Original: sub_4240c0 at 0x4240c0
     // Vtable slot +0xa0 of 0x480858 (get assigned object); plain `ret`. _abi.json: params [ecx].
-    getCurrentCommand(): any {
+    getCurrentCommand() {
       return this.assignedCommand;
     }
 
     // Original: sub_424160 at 0x424160
     // Vtable slot +0x134 of 0x480858 (SetPos); `ret 4` (0x424173). _abi.json: params [ecx, s0].
-    setCellPosition(packedPos: any): any {
+    setCellPosition(packedPos: any) {
       this.mobileCellPos = packedPos | 0;
       return packedPos;
     }
@@ -268,7 +268,7 @@ export class CCop extends CMobileObject {
     // Original: sub_423ea0 at 0x423ea0
     // Vtable slot +0xf8 of 0x480858. No stack args (ret at 0x423ea9); ecx not read.
     // _abi.json: params [ecx].
-    getMaxHitPoints(): any {
+    getMaxHitPoints() {
       return 0xa;
     }
 

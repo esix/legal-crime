@@ -66,7 +66,7 @@ export class C4629a6 {
     // Original: sub_462b30 at 0x462b30
     // Cleanup (non-virtual dtor). __thiscall (ecx = this), plain ret (0x462b5d). Returns sub_406a34's eax.
     /** Releases the surface, destroys the recipient list and the amount slider. */
-    destroyMoneyWin(): any {
+    destroyMoneyWin() {
       const surf = this.surface;
       if (surf !== 0) {
         surf.release();
@@ -80,7 +80,7 @@ export class C4629a6 {
     // __thiscall (ecx = this, spilled [ebp-0x4] @0x462b64), one stack slot s0 that is never read (ret 4 @0x462b83).
     // Returns 1 if sub_462b86 succeeded, else 0.
     /** Prepares the window by loading its bitmap; returns 1 on success, 0 on failure. */
-    openWindow(unused1: any): any {
+    openWindow(unused1: any) {
       G.data_477994.getPrimarySurface();
       const loaded = this.loadSurface();
       // inc eax → (eax unsigned< 1) ? 0 : 1
@@ -91,7 +91,7 @@ export class C4629a6 {
     // Load surface. __thiscall (ecx = this), plain ret (0x462bd7/0x462c12). Loads Pics\MoneyWin.bmp into +0x0, sets its
     // colour key from pixel (0x16f, 0x138) and hands it to the slider (sub_406f74). Returns 1, or 0 on failure.
     /** Loads Pics\MoneyWin.bmp, sets its colour key and gives it to the slider; returns 1 or 0. */
-    loadSurface(): any {
+    loadSurface() {
       const dib = new CDib();                 // [ebp-0x8] stack CDib (decision X2 for stack-local structs)
       dib.initDib();                                  // CDib ctor
       // "Pics\MoneyWin.bmp", _globals.md
@@ -119,7 +119,7 @@ export class C4629a6 {
     // Blits the window, the hovered button, the slider and up to 3 columns of recipient check boxes, then draws the
     // recipient names and the formatted amount through the surface DC.
     /** Draws the window, hovered button, slider, recipient check boxes, names and amount. */
-    drawWindow(): any {
+    drawWindow() {
       const backBuffer = G.data_477994.getBackBuffer();
       // [ebp-0x60] RECT: +0x0 [ebp-0x60], +0x4 [ebp-0x5c], +0x8 [ebp-0x58], +0xc [ebp-0x54]
       const srcRect = zeroInit({}, 'W32_RECT');            // stack-local SDK struct
@@ -281,7 +281,7 @@ export class C4629a6 {
     // unsigned 16-bit compares; ret 8). Returns 1 (OK button: sends a transfer command per checked recipient),
     // 2 (Cancel button), else 0 (toggles a recipient check box when one was hit).
     /** OK sends transfers to checked recipients (1), Cancel returns 2, else toggles a check box (0). */
-    handleMouseDown(x_: any, y: any): any {
+    handleMouseDown(x_: any, y: any) {
       let my = lo16u(y);
       if (this.amountSlider.handleMouseDown(lo16u(x_), my) !== 0) {
         return 0;
@@ -412,7 +412,7 @@ export class C4629a6 {
     // __thiscall (ecx = this, spilled [ebp-0x4] @0x46342a), two stack slots s0 = x, s1 = y (each read as movzx word;
     // ret 8 @0x463447). Forwards to the slider (sub_406c00 with flag 1); returns its eax.
     /** Forwards the release to the amount slider (drag with release flag); returns its result. */
-    handleMouseUp(x: any, y: any): any {
+    handleMouseUp(x: any, y: any) {
       return this.amountSlider.dragThumb(lo16u(x), lo16u(y), 1);
     }
 
@@ -421,7 +421,7 @@ export class C4629a6 {
     // unsigned 16-bit compares; ret 8 @0x4634f0). Updates the hovered button (+0x4: 0 none, 1, 2) and plays sound 9 when
     // a button becomes hovered. Returns eax: the new +0x4 value, or sub_41d670's eax when it was called.
     /** Drags the slider and updates the hovered button, playing a sound on a new hover. */
-    handleMouseMove(x: any, y: any): any {
+    handleMouseMove(x: any, y: any) {
       const mx = lo16u(x);
       const my = lo16u(y);
       const prevHovered = this.hoveredButton;
@@ -446,7 +446,7 @@ export class C4629a6 {
     // Restore surfaces. __thiscall (ecx = this, held in ebx @0x4634f8), plain ret (0x463514). Calls Restore on the
     // surface; if it succeeds (0) reloads the bitmap (sub_462b86). Returns the Restore result.
     /** Restores the window surface and reloads its bitmap on success. */
-    restoreSurface(): any {
+    restoreSurface() {
       const surf = this.surface;
       const hr = surf.restore();
       if (hr === 0) {

@@ -13,14 +13,14 @@ export class CControl_Id02 extends CControl {
     // Original: sub_404091 at 0x404091
     // vtable slot +0x50 (type id). ecx not read (arg1 per Q1: vtable-slot target, _conventions.md §7a); no stack
     // inputs. Returns al only.
-    getFactoryId(): any {
+    getFactoryId() {
       return 0x2;
     }
 
     // Original: sub_404098 at 0x404098
     // vtable slot +0x2c (Execute); thiscall (this, event), ret 4 (0x404221). s0 is never read.
     // the world pointer is re-read through them at every use.
-    onTimerEvent(eventCode: any): any {
+    onTimerEvent(eventCode: any) {
       // [ebp-0x14]: dword local, written by sub_43bdb7 only on its success path (`mov [edx], ecx` @0x43be73)
       const startPosRef = localRef(0);
       if (!this.world.pickFreeStartPosition(startPosRef)) {
@@ -95,7 +95,7 @@ export class CControl_Id02 extends CControl {
 
     // Original: sub_4042c6 at 0x4042c6
     // vtable slot +0x4c (Write); thiscall (this, stream), ret 4 (0x4042f2).
-    writeToStream(stream: any): any {
+    writeToStream(stream: any) {
       // push dword [esi+0x10] (int16 widened push; stream +0x0c reads `movsx word [ebp+8]`
       //                     @0x405457); ecx = ebx; call [vt+0xc]
       stream.writeInt16(this.createdPlayerId);
@@ -107,7 +107,7 @@ export class CControl_Id02 extends CControl {
 
     // Original: sub_4042f5 at 0x4042f5
     // vtable slot +0x48 (Read); thiscall (this, stream), ret 4 (0x404323).
-    readFromStream(stream: any): any {
+    readFromStream(stream: any) {
       stream.readInt16(ref(this, 'field_0x10'));
       stream.readInt8(ref(this, 'field_0x12'));
       // string into char[0x65]

@@ -32,7 +32,7 @@ export class CAppSub107d8 {
     // Original: sub_4611b0 at 0x4611b0
     // Dtor. __fastcall (ecx = this), plain ret. Drains the list (delete each item), then CList destroy.
     /** Destructor: deletes every pending packet, then destroys the list. */
-    destroyPacketQueue(): any {
+    destroyPacketQueue() {
       let entry = this.pendingPackets.navigate(0x4);
       if (entry !== 0) {
         do {
@@ -50,21 +50,21 @@ export class CAppSub107d8 {
     // Original: sub_41ee70 at 0x41ee70
     // __fastcall (ecx = this), plain ret. Returns hasServerReply (+0x18).
     /** Returns the connected flag hasServerReply (+0x18). */
-    isConnected(): any {
+    isConnected() {
       return this.hasServerReply;
     }
 
     // Original: sub_41ee90 at 0x41ee90
     // __fastcall (ecx = this), plain ret. Returns this+0x20 (the 16-byte block serverAddressBlock (+0x20)).
     /** Returns the 16-byte server address block at +0x20. */
-    getServerAddress(): any {
+    getServerAddress() {
       return this.serverAddressBlock;
     }
 
     // Original: sub_41f090 at 0x41f090
     // __fastcall (ecx = this), plain ret. eax at return = this (0x41f097).
     /** Sets the connected flag and zeroes the keepalive timestamp so a ping is sent at once. */
-    markConnected(): any {
+    markConnected() {
       this.hasServerReply = 1;
       this.lastKeepaliveTick = 0;
       return this;
@@ -74,7 +74,7 @@ export class CAppSub107d8 {
     // __thiscall (ecx = this), 1 stack slot (ret 4): s0 = packet (CBuffer256).
     // Returns 1 (record allocation failed), 0 (queued) or 2 (insert failed; record deleted).
     /** Stamps a packet with the next sequence number and server address and queues it for resend. */
-    enqueuePacket(packet: any): any {
+    enqueuePacket(packet: any) {
       packet.patchPayloadDwordAt0a(this.sequenceNumber);
       this.sequenceNumber = (this.sequenceNumber + 1) | 0;
       if (this.sequenceNumber < 0) {
@@ -99,7 +99,7 @@ export class CAppSub107d8 {
     // __thiscall (ecx = this), 1 stack slot (ret 4): s0 = received packet (CBuffer256, deleted here).
     // Returns the eax left by the last call on the taken path (no constant return value).
     /** Handles ack 0x7e (drops matching queued packet) and 0x79 (sets connected state); frees packet. */
-    handleServerReply(packet: any): any {
+    handleServerReply(packet: any) {
       const statusRef = localRef(0);
       // [ebp-4] is uninitialised in the original; its address goes to sub_43fbd4 (@0x4612f0) as an out-param and the
       // slot is never read in this function (the only [ebp-0x4] reference is that lea), so the 0 here is never observed.
@@ -146,7 +146,7 @@ export class CAppSub107d8 {
     // Periodic update. __fastcall (ecx = this), plain ret. Every return path has eax = 0 (the last
     // sub_41f3c2 result, tested zero before returning).
     /** Periodic tick: sends keepalives, resends queued packets and drops all after too many retries. */
-    updateQueue(): any {
+    updateQueue() {
       let rc = G.data_477994.getListCommunication();
       let entry;
       if (rc === 0) {

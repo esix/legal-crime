@@ -14,7 +14,7 @@ import { crtOperatorDelete, memmove } from "./crt.js";
 export class CRefItem_48d620 extends CRefItem {
     // Original: sub_43e510 at 0x43e510
     // Deleting dtor (vtable 0x48d620 slot +0). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flags.
-    destroy(flags: any): any {
+    destroy(flags: any) {
         setClass(this, CRefItem_48d620);
         this.destructRefItem();
         if ((flags & 0x1) !== 0) {

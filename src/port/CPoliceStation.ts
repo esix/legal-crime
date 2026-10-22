@@ -15,39 +15,39 @@ import { clearGameHudButton } from "./free_433b20.js";
 export class CPoliceStation extends CStaticObject {
     // Original: sub_420a10 at 0x420a10
     // vtable slot +0x0 (GetKind); Q1: vtable-slot target, takes ecx (unread).
-    getKind(): any {
+    getKind() {
       return 0xb;
     }
 
     // Original: sub_420a20 at 0x420a20
     // vtable slot +0x14; Q1: vtable-slot target, takes ecx (unread).
-    getDescription(): any {
+    getDescription() {
       // CStringTable, bss
       return G.data_4a0cc0.getString(0x21, 0);
     }
 
     // Original: sub_420a40 at 0x420a40
     // vtable slot +0x64; Q1: vtable-slot target, takes ecx (unread).
-    getFootprintSize(): any {
+    getFootprintSize() {
       return 1;
     }
 
     // Original: sub_420a60 at 0x420a60
     // vtable slot +0x168; Q1: vtable-slot target, takes ecx (unread).
-    isSeeThrough(): any {
+    isSeeThrough() {
       return 0;
     }
 
     // Original: sub_429c40 at 0x429c40
     // vtable slot +0x24; fastcall (this).
-    onAddedToWorld(): any {
+    onAddedToWorld() {
       super.onAddedToWorld();
       return this.world.addToCategoryList(this, 0xd);
     }
 
     // Original: sub_429c60 at 0x429c60
     // vtable slot +0x2c; thiscall (this, int16 code), ret 4.
-    onTimerEvent(eventCode: any): any {
+    onTimerEvent(eventCode: any) {
       if (i16(eventCode) !== 0x3ea) {
         // PseudoC drops this call
         return super.onTimerEvent(eventCode);
@@ -69,27 +69,27 @@ export class CPoliceStation extends CStaticObject {
 
     // Original: sub_429d13 at 0x429d13
     // vtable slot +0x74 (SetOwner override); thiscall, ret 4 (0x429d27) — its stack arg (arg2) is unused.
-    setOwner(owner: any): any {
+    setOwner(owner: any) {
       this.owner = 0;
       return this;
     }
 
     // Original: sub_429d30 at 0x429d30
     // vtable slot +0x68; plain `ret` (0x429d39): pops no stack args. Q1: vtable-slot target, takes ecx (unread).
-    getSpriteId(): any {
+    getSpriteId() {
       return 0xc18;
     }
 
     // Original: sub_429d40 at 0x429d40
     // vtable slot +0x18 (GetName); Q1: vtable-slot target, takes ecx (unread).
-    getTypeName(): any {
+    getTypeName() {
       // CStringTable, bss
       return G.data_4a0cc0.getString(0x1a, 0);
     }
 
     // Original: sub_429d53 at 0x429d53
     // vtable slot +0x10; thiscall, ret 8 (0x429d91): 2 stack args, only [ebp+8] (arg2) is read; arg3 = [ebp+0xc] unused.
-    drawInfoPanel(surface: any, shiftHeld: any): any {
+    drawInfoPanel(surface: any, shiftHeld: any) {
       // loop push ebx
       // sub_437760 does not read ecx (0x437766 loads ecx from [0x477994]); stack arg = i.
       for (let i = 0; ult(i, 6); i = (i + 1) | 0) {
@@ -104,13 +104,13 @@ export class CPoliceStation extends CStaticObject {
     // Original: sub_429d94 at 0x429d94
     // vtable slot +0xbc; `ret 4` with no body (0x429d98): its stack arg (arg2) is unused.
     // Q1: vtable-slot target, takes ecx (unread).
-    issueCommand(commandId: any): any {
+    issueCommand(commandId: any) {
       return; // eax not set: original returns caller's stale eax
     }
 
     // Original: sub_429da0 at 0x429da0
     // vtable slot +0xa8; thiscall (this, arg2, arg3, arg4), ret 0xc (0x429dcf).
-    drawSprite(tileDrawer: any, x: any, y: any): any {
+    drawSprite(tileDrawer: any, x: any, y: any) {
       const result = this.isVisible();
       if (!result) {
         return result;
@@ -123,7 +123,7 @@ export class CPoliceStation extends CStaticObject {
 
     // Original: sub_429dd2 at 0x429dd2
     // vtable slot +0xa4 (Draw); thiscall, ret 0x14 (0x429dff): 5 stack args, [ebp+0x18] (arg6) is unused.
-    draw(tileDrawer: any, x: any, y: any, blockSpriteArg: any, animate: any): any {
+    draw(tileDrawer: any, x: any, y: any, blockSpriteArg: any, animate: any) {
       // PseudoC's trailing `arg1` argument is not pushed.
       const p = this.parentBlock;
       const spriteId = p.getCellSpriteIndex(blockSpriteArg, x, y, -1);
@@ -144,7 +144,7 @@ export class CPoliceStation extends CStaticObject {
     // PseudoC's "arg2 @ edi" is not an input (edi saved at 0x429e0a, written at 0x429e36 before use),
     // so it is dropped; the parameters keep PseudoC's names arg3/arg4/arg5.
     /** Handles a cop's report event and schedules a new patrol/pursuit order for it. */
-    issueCopOrders(cop: any, eventCode: any, target_: any): any {
+    issueCopOrders(cop: any, eventCode: any, target_: any) {
       const code = i16(eventCode);
       // je / cmp dx,6
       if ((code === 4 || code === 6) && i16(this.isCancellingOrder) === 0) {
@@ -256,14 +256,14 @@ export class CPoliceStation extends CStaticObject {
 
     // Original: sub_42a143 at 0x42a143
     // vtable slot +0x15c; `ret 4` (0x42a149) — its stack arg (arg2) is unused. Q1: takes ecx (unread).
-    canBeEnteredBy(mobile: any): any {
+    canBeEnteredBy(mobile: any) {
       return 0;
     }
 
     // Original: sub_420a50 at 0x420a50
     // Vtable slot +0x158 of 0x47cc3c. No stack args (ret at 0x420a59); ecx not read.
     // _abi.json: params [ecx].
-    getStructureKind(): any {
+    getStructureKind() {
       return 5;
     }
 

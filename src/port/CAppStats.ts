@@ -21,7 +21,7 @@ export class CAppStats {
     // (CApp.md §5.1). All callers (sub_43ccd0 @0x43d2c6, 0x43d4ff, 0x43d5fb, 0x43d6c5, 0x43d6d7, 0x43d98c,
     // 0x43db3c) push k = 0 or 1.
     /** Returns header counter k (0 = tracked player count, 1 = current sample column, ...). */
-    getCounter(index: any): any {
+    getCounter(index: any) {
       switch (index) {
         case 0: return this.playerCount;   // +0x1f04
         case 1: return this.sampleColumn;   // +0x1f08
@@ -38,28 +38,28 @@ export class CAppStats {
     // Original: sub_43de10 at 0x43de10
     // __thiscall (ecx = this), 2 stack slots (ret 8): s0 = row i, s1 = column j. Returns +0xba4[i][j].
     /** Returns the recorded net-income sample for a player at a history column. */
-    getIncomeSample(playerIndex: any, sampleIndex: any): any {
+    getIncomeSample(playerIndex: any, sampleIndex: any) {
       return this.incomeHistory[playerIndex][sampleIndex];
     }
 
     // Original: sub_43de40 at 0x43de40
     // __thiscall (ecx = this), 2 stack slots (ret 8): s0 = row i, s1 = column j. Returns +0x1f4[i][j].
     /** Returns the recorded cash sample for a player at a history column. */
-    getCashSample(playerIndex: any, sampleIndex: any): any {
+    getCashSample(playerIndex: any, sampleIndex: any) {
       return this.cashHistory[playerIndex][sampleIndex];
     }
 
     // Original: sub_43de70 at 0x43de70
     // __thiscall (ecx = this), 2 stack slots (ret 8): s0 = row i, s1 = column j. Returns +0x1554[i][j].
     /** Returns the recorded unit-count sample for a player at a history column. */
-    getUnitCountSample(playerIndex: any, sampleIndex: any): any {
+    getUnitCountSample(playerIndex: any, sampleIndex: any) {
       return this.unitCountHistory[playerIndex][sampleIndex];
     }
 
     // Original: sub_43dea0 at 0x43dea0
     // __thiscall (ecx = this), 1 stack slot (ret 4). Returns this + 0x15*i = &name[i] (char[0x15] row).
     /** Returns the stored name buffer of a tracked player. */
-    getPlayerName(playerIndex: any): any {
+    getPlayerName(playerIndex: any) {
       return this.playerNames[playerIndex];
     }
 
@@ -74,7 +74,7 @@ export class CAppStats {
     // Original: sub_460b36 at 0x460b36
     // Reset. __fastcall (ecx = this), plain ret. eax at return = the GetTickCount value (0x460b76).
     /** Clears all sample tables, players and names, resets counters and the sample timer. */
-    resetStats(): any {
+    resetStats() {
       let nameIdx = 0;                          // row index of the char[0x15] name table
       let playerIdx = 0;
       let rowOff = 0;                          // row byte offset, step 0x7c
@@ -109,7 +109,7 @@ export class CAppStats {
     // Original: sub_460be4 at 0x460be4
     // Update. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = world (CWorld). _abi.json returns "none".
     /** Registers players once, then every 30 s samples cash, income and units, compacting when full. */
-    recordSamples(world: any): any {
+    recordSamples(world: any) {
       if (world === 0) {
         return; // eax not set: original returns caller's stale eax
       }
@@ -248,7 +248,7 @@ export class CAppStats {
     // Original: sub_43dec0 at 0x43dec0
     // __thiscall (ecx = this), 1 stack slot (ret 4). Returns the player pointer +0x1a4[i].
     /** Returns the player pointer at slot index of the +0x1a4 array. */
-    getPlayer(index: any): any {
+    getPlayer(index: any) {
       return this.players[index];
     }
 }

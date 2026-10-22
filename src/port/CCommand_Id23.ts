@@ -12,7 +12,7 @@ export class CCommand_Id23 extends CCommandEx {
     // Original: sub_428500 at 0x428500
     // vtable slot +0x2c (Execute); thiscall (this, event), ret 4 (0x428598 / 0x4286d2 / 0x4286e9).
     // Jump table 0x483808 (reko Capone_CRT_XIA_0000.asm l.4212-4213): 0x42864d, 0x428630, 0x42864d, 0x428669, 0x428686.
-    onTimerEvent(eventCode: any): any {
+    onTimerEvent(eventCode: any) {
       if (((eventCode << 16) >> 16) === 1) {
         // int16 element, argument-widening read
         this.actor = this.world.getObjectById(this.actorIds[0]);
@@ -87,14 +87,14 @@ export class CCommand_Id23 extends CCommandEx {
 
     // Original: sub_4286f0 at 0x4286f0
     // vtable slot +0x88; fastcall (ecx = this), plain ret (0x428710).
-    finishCommand(): any {
+    finishCommand() {
       this.world.addToCategoryList(this, 0xf);
       return this.actor.setCurrentCommand(0);
     }
 
     // Original: sub_428711 at 0x428711
     // vtable slot +0x60; fastcall (ecx = this), plain ret (0x428751).
-    onBeforeIssue(): any {
+    onBeforeIssue() {
       // int16 element, argument-widening read
       const actor = this.world.getObjectById(this.actorIds[0]);
       if (!actor) {
@@ -111,13 +111,13 @@ export class CCommand_Id23 extends CCommandEx {
     // Original: sub_4298e0 at 0x4298e0
     // vtable slot +0x50 (type id). No stack inputs; ecx (arg1) not read (Q1: vtable-slot target takes ecx).
     // Returns al only.
-    getFactoryId(): any {
+    getFactoryId() {
       return 0x17;
     }
 
     // Original: sub_4298f0 at 0x4298f0
     // vtable slot +0x74 (deleting dtor); thiscall (this, flags), ret 4 (0x429920).
-    destroyCommand(flags: any): any {
+    destroyCommand(flags: any) {
       if (this) {
         setClass(this, CCommand_Id23);
         setClass(this, CCommandEx);               // CCommandEx dtor inlined
@@ -132,7 +132,7 @@ export class CCommand_Id23 extends CCommandEx {
     // Original: sub_429930 at 0x429930
     // vtable slot +0x90; fastcall (ecx = this), plain ret (0x429940). Returns +0x5c (mode).
     /** Returns the action mode (+0x5c) copied from the param list at execute. */
-    getActionMode(): any {
+    getActionMode() {
       return this.actionMode;
     }
 
@@ -140,7 +140,7 @@ export class CCommand_Id23 extends CCommandEx {
     // __thiscall (ecx = this, a CCommandEx-derived object; moveStartTime (+0x54) is a CPtr), ret 4: s0 = out CPtr.
     // *out = this->moveStartTime (+0x54); returns out.
     /** Copies the command's timestamp CPtr (+0x54) into outTime and returns it. */
-    getTimestamp(outTime: any): any {
+    getTimestamp(outTime: any) {
         const time = this.moveStartTime.value;              // CPtr dword
         outTime.value = time >>> 0;
         return outTime;

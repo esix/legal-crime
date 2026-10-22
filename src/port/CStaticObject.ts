@@ -27,26 +27,26 @@ import { CMapObject, CObList, setClass } from "./classes.ts";
 export class CStaticObject extends CMapObject {
     // Original: sub_402910 at 0x402910
     // vtable slot +0x60: Get(+0x28). fastcall (this), ret (0x402920).
-    getPosition(): any {
+    getPosition() {
       return this.cellPos;
     }
 
     // Original: sub_402980 at 0x402980
     // vtable slot +0x88: returns &this->+0x2c (the embedded CObList). fastcall (this), ret (0x402990).
-    getOccupantList(): any {
+    getOccupantList() {
       return this.occupants;                // mov eax, this
     }
 
     // Original: sub_4029a0 at 0x4029a0
     // vtable slot +0x8c: Get(+0x40). fastcall (this), ret (0x4029b0).
-    getParentBlock(): any {
+    getParentBlock() {
       return this.parentBlock;
     }
 
     // Original: sub_402b60 at 0x402b60
     // vtable slot +0x130: first child of key 4. fastcall (this), ret (0x402b7c).
     /** Returns the first object in the child/occupant list, or 0. */
-    getFirstOccupant(): any {
+    getFirstOccupant() {
       // CObList vt+0, ret 8
       const list = this.occupants;
       return list.seek(4, 0);
@@ -55,7 +55,7 @@ export class CStaticObject extends CMapObject {
     // Original: sub_402b90 at 0x402b90
     // vtable slot +0x13c: Set(+0x40). thiscall (this, parent), ret 4 (0x402ba3).
     /** Stores the containing city block pointer (+0x40). */
-    setParentBlock(block: any): any {
+    setParentBlock(block: any) {
       this.parentBlock = block;
       return block;
     }
@@ -63,83 +63,83 @@ export class CStaticObject extends CMapObject {
     // Original: sub_402bb0 at 0x402bb0
     // ecx not read (arg1 per Q1: vtable-slot target, _conventions.md §7a); no stack reads; ret (0x402bb6).
     /** Stub returning 0; never overridden or called. */
-    unusedQuery140(): any {
+    unusedQuery140() {
       return 0;
     }
 
     // Original: sub_402bc0 at 0x402bc0
     // ecx not read (arg1 per Q1: vtable-slot target, _conventions.md §7a); no stack reads; ret (0x402bc6).
     /** Stub returning 0; never overridden or called. */
-    unusedQuery144(): any {
+    unusedQuery144() {
       return 0;
     }
 
     // Original: sub_402bd0 at 0x402bd0
     // Empty body; ecx not read (arg1 per Q1, §7a); ret 4 (0x402bd4) → one stack slot (unused).
     /** Empty stub taking one argument; never overridden or called. */
-    unusedNotify148(value: any): any {
+    unusedNotify148(value: any) {
       return; // eax not set: original returns caller's stale eax
     }
 
     // Original: sub_402be0 at 0x402be0
     // Empty body; ecx not read (arg1 per Q1, §7a); ret 4 (0x402be4) → one stack slot (unused).
     /** Empty stub taking one argument; never overridden or called. */
-    unusedNotify14c(value: any): any {
+    unusedNotify14c(value: any) {
       return; // eax not set: original returns caller's stale eax
     }
 
     // Original: sub_402bf0 at 0x402bf0
     // ecx not read (arg1 per Q1: vtable-slot target, _conventions.md §7a); no stack reads; ret (0x402bf6).
     /** Stub returning 0; never overridden or called. */
-    unusedQuery150(): any {
+    unusedQuery150() {
       return 0;
     }
 
     // Original: sub_402c00 at 0x402c00
     // ecx not read (arg1 per Q1: vtable-slot target, _conventions.md §7a); no stack reads; ret (0x402c06).
     /** Structure kind: 0 generic, 1 road, 2 residential, 3 hotel/HQ, 4 business, 5 police. */
-    getStructureKind(): any {
+    getStructureKind() {
       return 0;
     }
 
     // Original: sub_402c10 at 0x402c10
     // ecx not read (arg1 per Q1, §7a); ret 4 (0x402c16) → one stack slot (unused).
     /** Whether a mobile may be placed/enter this cell (roads: no blocking live occupant). */
-    canBeEnteredBy(mobile: any): any {
+    canBeEnteredBy(mobile: any) {
       return 0;
     }
 
     // Original: sub_402c20 at 0x402c20
     // ecx not read (arg1 per Q1: vtable-slot target, _conventions.md §7a); no stack reads; ret (0x402c26).
     /** Repair cost unit: business price / max HP * 0.5 (0 for others). */
-    getRepairCost(): any {
+    getRepairCost() {
       return 0;
     }
 
     // Original: sub_402c30 at 0x402c30
     // ecx not read (arg1 per Q1, §7a); ret 8 (0x402c39) → two stack slots (unused).
     /** One capture attempt by a unit; returns 1 when done (captured or not capturable). */
-    attemptCapture(attacker: any, attemptCount: any): any {
+    attemptCapture(attacker: any, attemptCount: any) {
       return 1;
     }
 
     // Original: sub_402c80 at 0x402c80
     // ecx not read (arg1 per Q1: vtable-slot target, _conventions.md §7a); no stack reads; ret (0x402c86).
     /** Constant per-class code: 0 default, 4 residential, 2 hotel/HQ; no known callers. */
-    getStructureClass(): any {
+    getStructureClass() {
       return 0;
     }
 
     // Original: sub_402c90 at 0x402c90
     // ecx not read (arg1 per Q1: vtable-slot target, _conventions.md §7a); no stack reads; ret (0x402c99).
     /** Whether the cell does not block line of sight (1 default, 0 for buildings). */
-    isSeeThrough(): any {
+    isSeeThrough() {
       return 1;
     }
 
     // Original: sub_438bb1 at 0x438bb1
     // vtable slot +0xa8: thiscall (this, ctile, x, y), ret 0xc (0x438c1b).
-    drawSprite(tileDrawer: any, x: any, y: any): any {
+    drawSprite(tileDrawer: any, x: any, y: any) {
       let result = this.isVisible();
       if (result === 0) {
         return result;
@@ -170,7 +170,7 @@ export class CStaticObject extends CMapObject {
     // vtable slot +0xa4 (Draw): thiscall (this, ctile [ebp+8], x [ebp+0xc], y [ebp+0x10],
     // packedPos [ebp+0x14] (lo16 [ebp+0x14], hi16 [ebp+0x16]), s4 [ebp+0x18]), ret 0x14 (0x439285).
     // PseudoC's "arg2 @ edi" is phantom (edi saved at 0x438c28 then set to ecx at 0x438c29).
-    draw(tileDrawer: any, x: any, y: any, blockSpriteArg: any, animate: any): any {
+    draw(tileDrawer: any, x: any, y: any, blockSpriteArg: any, animate: any) {
       // Locals [ebp-0x38], [ebp-0x34], [ebp-0x30], [ebp-0x2c]: out-params of child vt+0x154.
       // UNVERIFIED: these stack slots are never initialised by this function; if a child's vt+0x154 does not
       // write them (CStaticObject's sub_439370 returns 0 without writing), the original compares stale stack
@@ -394,7 +394,7 @@ export class CStaticObject extends CMapObject {
 
     // Original: sub_4392f0 at 0x4392f0
     // vtable slot +0x80: remove child from the +0x2c list, then add it with key 4. thiscall (this, child), ret 4 (0x439316).
-    addOccupant(occupant: any): any {
+    addOccupant(occupant: any) {
       const list = this.occupants;
       list.removeAll(occupant);            // CObList remove, ret 4
       // CObList add, ret 8
@@ -404,7 +404,7 @@ export class CStaticObject extends CMapObject {
     // Original: sub_439320 at 0x439320
     // vtable slot +0x12c: remove child from the +0x2c list, then add it with key 8. thiscall (this, child), ret 4 (0x439346).
     /** Removes occupant from the child list and re-inserts it at the back (mode 8). */
-    moveOccupantToBack(occupant: any): any {
+    moveOccupantToBack(occupant: any) {
       const list = this.occupants;
       list.removeAll(occupant);
       return list.insert(8, occupant);
@@ -412,7 +412,7 @@ export class CStaticObject extends CMapObject {
 
     // Original: sub_439350 at 0x439350
     // vtable slot +0x84: remove child from the +0x2c list. thiscall (this, child), ret 4 (0x43936c).
-    removeOccupant(occupant: any): any {
+    removeOccupant(occupant: any) {
       const list = this.occupants;
       return list.removeAll(occupant);
     }
@@ -421,13 +421,13 @@ export class CStaticObject extends CMapObject {
     // vtable slot +0x154 (CStaticObject): ecx not read (arg1 per Q1, §7a); ret 4 (0x439376) → one stack slot (unused).
     // Note: callers push 3 args (sub_438c20 0x43928b..0x439299); the 2 extra slots are left on the caller's stack.
     /** Income of a business-table entry, scaled by condition, district and owner bonuses (0 default). */
-    computeIncomeForType(businessType: any): any {
+    computeIncomeForType(businessType: any) {
       return 0;
     }
 
     // Original: sub_439380 at 0x439380
     // vtable slot +0xb4: selection marker draw. thiscall (this, ctile, x, y, s3 unused), ret 0x10 (0x4393c3).
-    drawSelectionMarker(tileDrawer: any, x: any, y: any, unused: any): any {
+    drawSelectionMarker(tileDrawer: any, x: any, y: any, unused: any) {
       if (this.selected === 0) {
         return; // eax not set: original returns caller's stale eax
       }
@@ -445,7 +445,7 @@ export class CStaticObject extends CMapObject {
     // object and on its first child (vt+0x130).
     // Locals: var_30 = word [ebp-0x30] (radius from vt+0xe8), var_34 = word [ebp-0x34] (x), var_32 = word [ebp-0x32] (y),
     // var_2c / var_2a = words [ebp-0x2c] / [ebp-0x2a] (grid column / row). [ebp-0x18] / [ebp-0x20] = movsx var_30.
-    scanSurroundings(): any {
+    scanSurroundings() {
       const visionRadius = this.getVisionRadius();
       const radius = lo16s(visionRadius);
       // 0x4a14b4 = uint8[31*31] scratch grid (_globals.md, mutable .bss).
@@ -508,7 +508,7 @@ export class CStaticObject extends CMapObject {
     // vtable slot +0x134: number of children (this+0x2c list, key 4 = first, key 5 = next) whose vt+0x54 is
     // nonzero. fastcall (this), plain ret (0x43957c). The counter is edi, incremented with `inc di` (16-bit).
     /** Counts occupants in the child list whose isAlive slot (vt54) is true. */
-    countLiveOccupants(): any {
+    countLiveOccupants() {
       let count = 0;
       // (CObList vt+0x0, ret 8)
       const list = this.occupants;
@@ -533,7 +533,7 @@ export class CStaticObject extends CMapObject {
     // the call, and every slot +0x16c target reads no stack slot (_abi.json: sub_4208d0/sub_4209c0/sub_42fa60/
     // sub_4395a0 params [ecx]).
     /** District class of the containing block (block table +8); statics forward to parent. */
-    getDistrictClass(): any {
+    getDistrictClass() {
       const parent = this.parentBlock;
       return parent.getDistrictClass();
     }
@@ -541,14 +541,14 @@ export class CStaticObject extends CMapObject {
     // Original: sub_402870 at 0x402870
     // Vtable slot +0xc (0x475920 and derived). No stack args (ret at 0x402879); ecx not read.
     // _abi.json: params [ecx].
-    getPlacementKind(): any {
+    getPlacementKind() {
       return 1;
     }
 
     // Original: sub_4029c0 at 0x4029c0
     // Vtable slot +0x90 (0x475920 and derived). No stack args (ret at 0x4029c9); ecx not read.
     // _abi.json: params [ecx].
-    isStaticObject(): any {
+    isStaticObject() {
       return 1;
     }
 

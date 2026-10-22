@@ -8,7 +8,7 @@ export class CEmptyLot_G extends CEmptyLot {
     // Original: sub_420c70 at 0x420c70
     // vtable slot +0x168; plain `ret` (0x420c76). ecx is never read, but as a vtable-slot target it takes
     // ecx first (§7a Q1; _abi.json vslot_ecx_added): arg1 = ecx (unused).
-    isSeeThrough(): any {
+    isSeeThrough() {
       return 0;
     }
 

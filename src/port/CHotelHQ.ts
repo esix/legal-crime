@@ -27,7 +27,7 @@ import { clearGameHudButton, setGameHudButton } from "./free_433b20.js";
 export class CHotelHQ extends CStaticObject {
     // Original: sub_4150d2 at 0x4150d2
     // vtable slot +0x24; fastcall (this), plain ret (0x41514e).
-    onAddedToWorld(): any {
+    onAddedToWorld() {
       const timeBuf = new CPtr();   // [ebp-0x8] stack CPtr (decision X2 / X3)
       super.onAddedToWorld();
       // HP, u16 storage
@@ -47,13 +47,13 @@ export class CHotelHQ extends CStaticObject {
 
     // Original: sub_415150 at 0x415150
     // vtable slot +0xe8; Q1: vtable-slot target, takes ecx (unread).
-    getVisionRadius(): any {
+    getVisionRadius() {
       return 4;
     }
 
     // Original: sub_415160 at 0x415160
     // vtable slot +0x2c; thiscall (this, s0), ret 4 (0x4151c2); the stack arg is not read.
-    onTimerEvent(eventCode: any): any {
+    onTimerEvent(eventCode: any) {
       const nextPtr = new CPtr();   // [ebp-0x4] stack CPtr (decision X2 / X3)
       const intervalPtr = new CPtr();   // [ebp-0x8] stack CPtr (decision X2 / X3)
       const nowPtr = new CPtr();   // [ebp-0xc] stack CPtr (decision X2 / X3)
@@ -72,7 +72,7 @@ export class CHotelHQ extends CStaticObject {
 
     // Original: sub_4151c5 at 0x4151c5
     // vtable slot +0x74 (SetOwner); thiscall (this, newOwner), ret 4 (0x415255).
-    setOwner(owner: any): any {
+    setOwner(owner: any) {
       const oldOwner = this.owner;
       if (oldOwner === owner) {
         return oldOwner;
@@ -96,7 +96,7 @@ export class CHotelHQ extends CStaticObject {
 
     // Original: sub_415258 at 0x415258
     // vtable slot +0x68 (sprite id); fastcall (this), plain ret.
-    getSpriteId(): any {
+    getSpriteId() {
       const relation = this.localRelation;
       // je / cmp eax,1; je / cmp eax,2
       if (relation === 0 || relation === 1 || relation === 2) {
@@ -119,7 +119,7 @@ export class CHotelHQ extends CStaticObject {
 
     // Original: sub_4152b8 at 0x4152b8
     // vtable slot +0x18 (GetName); fastcall (this), plain ret. Returns a char* (image VA, §4).
-    getTypeName(): any {
+    getTypeName() {
       if (this.isNameRevealed !== 0) {
         // (ro pointer table data_4775d0, _globals.md B.1: hotel-name char* entries)
         return ro_u32(0x4775d0 + (4 * ((this.hotelNameIndex << 16) >> 16)));
@@ -130,7 +130,7 @@ export class CHotelHQ extends CStaticObject {
     // Original: sub_4152f0 at 0x4152f0
     // vtable slot +0x10 (draw info panel); thiscall (this, panel, s1), ret 8 (0x4156aa); [ebp+0xc] is not read.
     // [ebp-0x200] (sprintf target of the bonus lines) and [ebp-0x100] (used at 0x415c9a).
-    drawInfoPanel(surface: any, shiftHeld: any): any {
+    drawInfoPanel(surface: any, shiftHeld: any) {
       // UNVERIFIED: original can overflow the 0x100-byte stack buffers [ebp-0x200] / [ebp-0x100] in the
       // sprintf calls below (X8, unbounded sprintf); an overflow of [ebp-0x200] would run into [ebp-0x100].
       const lineBuf = new Int8Array(0x100); // stack char[0x100] at [ebp-0x200..ebp-0x101]
@@ -425,7 +425,7 @@ export class CHotelHQ extends CStaticObject {
 
     // Original: sub_415d24 at 0x415d24
     // vtable slot +0xbc (command request); thiscall (this, s0 = command id, read as word), ret 4 (0x415ddb).
-    issueCommand(commandId: any): any {
+    issueCommand(commandId: any) {
       let value = this.owner;
       if (!value) {
         return value;
@@ -450,7 +450,7 @@ export class CHotelHQ extends CStaticObject {
 
     // Original: sub_415de0 at 0x415de0
     // vtable slot +0xa8; thiscall (this, panel, s1, s2), ret 0xc (0x415e04).
-    drawSprite(tileDrawer: any, x: any, y: any): any {
+    drawSprite(tileDrawer: any, x: any, y: any) {
       // vt+0x68 = sub_415258 pops nothing; the three dwords become sub_437780's stack args 2..4.
       const spriteId = this.getSpriteId();
       return tileDrawer.drawSprite((spriteId << 16) >> 16, x, y, -1);
@@ -458,7 +458,7 @@ export class CHotelHQ extends CStaticObject {
 
     // Original: sub_415e07 at 0x415e07
     // vtable slot +0xa4 (Draw); thiscall (this, surface, x, y, s3, s4), ret 0x14 (0x415ead); [ebp+0x18] is not read.
-    draw(tileDrawer: any, x: any, y: any, blockSpriteArg: any, animate: any): any {
+    draw(tileDrawer: any, x: any, y: any, blockSpriteArg: any, animate: any) {
       // call [vt+0x174]. That slot pops only the [ebp+0x14] dword (_abi.md §8, 0x415e2d proven), so
       // (edi, [ebp+0x10], -1) stay on the stack as sub_437780's stack args 2..4.
       const p = this.parentBlock;
@@ -489,7 +489,7 @@ export class CHotelHQ extends CStaticObject {
     // Original: sub_415ed7 at 0x415ed7
     // vtable slot +0x7c; thiscall (this, s0 = packed map position), ret 4 (0x415f1b).
     // PseudoC's "arg2 @ eax" is only the `push eax` that reserves the local [ebp-0x4] (0x415eda).
-    isDistantFromCell(cellPos: any): any {
+    isDistantFromCell(cellPos: any) {
       // [ebp-0x4]: float local; its initial value is the caller's eax (push eax at 0x415eda), overwritten
       // by the callee before it is read (CStaticObject slot +0x100 = sub_4387f6: `fstp dword [eax]` with
       const distOut = localRef(0);   // UNVERIFIED: stale caller eax in the original; never read before the callee writes it
@@ -512,7 +512,7 @@ export class CHotelHQ extends CStaticObject {
 
     // Original: sub_415f20 at 0x415f20
     // vtable slot +0xfc; thiscall (this, s0), ret 4 (0x415fcc); the stack arg is not read.
-    onDestroyed(killer: any): any {
+    onDestroyed(killer: any) {
       playGameSound(1, 0);
       // 0x415f41: push eax (saved across the next call;
       // vt+0x78 = sub_402950 pops nothing); 0x415f42..0x415f4b: ecx = ebx; call [vt+0x78]; mov ecx, eax; pop eax
@@ -538,7 +538,7 @@ export class CHotelHQ extends CStaticObject {
 
     // Original: sub_415fd0 at 0x415fd0
     // vtable slot +0xb8; fastcall (this), plain ret.
-    getPickHeight(): any {
+    getPickHeight() {
       let height = 0;
       if (this.localRelation !== 5) {
         height = 0x37;                         // upper bits already 0
@@ -551,7 +551,7 @@ export class CHotelHQ extends CStaticObject {
     // (0x415ffb: mov di, word ptr [ebp+0x8]); s1 is an object pointer (0x415fff: mov ebx, [ebp+0xc]).
     // _abi.json returns "eax", but most paths leave whatever the last call put in eax; the local `eax`
     // mirrors the register so each return yields what the original's eax holds at that ret.
-    handleNotification(eventCode: any, sender: any): any {
+    handleNotification(eventCode: any, sender: any) {
       const code = eventCode & 0xffff;
       let obj = sender;
       // UNVERIFIED: eax on entry is the caller's stale eax. It is returned only on the default path (0x41642c)
@@ -781,7 +781,7 @@ export class CHotelHQ extends CStaticObject {
 
     // Original: sub_416660 at 0x416660
     // Vtable slot +0x70 of 0x477644. thiscall (ecx, s0), ret 4 (0x41669f). _abi.json returns "none".
-    setSelected(selected: any): any {
+    setSelected(selected: any) {
       this.selected = selected | 0;
       if (this.localRelation !== 5 && selected === 1) {
         playGameSound(0x43, 0);
@@ -794,65 +794,65 @@ export class CHotelHQ extends CStaticObject {
 
     // Original: sub_4166b0 at 0x4166b0
     // Vtable slot +0x0 of 0x477644. No stack args (plain ret 0x4166b9); ecx not read (Q1 param).
-    getKind(): any {
+    getKind() {
       return 9;
     }
 
     // Original: sub_4166c0 at 0x4166c0
     // Vtable slot +0x14 of 0x477644. No stack args (plain ret 0x4166d2); ecx not read (Q1 param).
-    getDescription(): any {
+    getDescription() {
       // eax returned unchanged
       return G.data_4a0cc0.getString(0x11, 0);
     }
 
     // Original: sub_4166e0 at 0x4166e0
     // Vtable slot +0x64 of 0x477644. No stack args (plain ret 0x4166e9); ecx not read (Q1 param).
-    getFootprintSize(): any {
+    getFootprintSize() {
       return 1;
     }
 
     // Original: sub_4166f0 at 0x4166f0
     // Vtable slot +0x9c of 0x477644. thiscall (ecx, s0), ret 4 (0x416703).
-    setCurrentCommand(command: any): any {
+    setCurrentCommand(command: any) {
       this.currentCommand = command;
       return command;
     }
 
     // Original: sub_416710 at 0x416710
     // Vtable slot +0xa0 of 0x477644. No stack args (plain ret 0x416720).
-    getCurrentCommand(): any {
+    getCurrentCommand() {
       return this.currentCommand;
     }
 
     // Original: sub_416730 at 0x416730
     // Vtable slot +0xe0 of 0x477644. No stack args (plain ret 0x41674b).
-    updateRelation(): any {
+    updateRelation() {
       this.isNameRevealed = 1;
       return super.updateRelation();                                  // eax returned unchanged
     }
 
     // Original: sub_416750 at 0x416750
     // Vtable slot +0xf8 of 0x477644. No stack args (plain ret 0x416759); ecx not read (Q1 param).
-    getMaxHitPoints(): any {
+    getMaxHitPoints() {
       return 0x514;
     }
 
     // Original: sub_416770 at 0x416770
     // Vtable slot +0x158 of 0x477644. No stack args (plain ret 0x416779); ecx not read (Q1 param).
-    getStructureKind(): any {
+    getStructureKind() {
       return 3;
     }
 
     // Original: sub_416780 at 0x416780
     // Vtable slot +0x168 of 0x477644. No stack args (plain ret 0x416786); ecx not read (Q1 param).
-    isSeeThrough(): any {
+    isSeeThrough() {
       return 0;
     }
 
     // Original: sub_416760 at 0x416760
     // Vtable slot +0x138 of 0x477644. No stack args (ret at 0x416769); ecx not read.
     // _abi.json: params [ecx].
-    getStructureClass(): any {
+    getStructureClass() {
       return 2;
     }
 

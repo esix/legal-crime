@@ -26,7 +26,7 @@ export class CAppSub10810 {
     // Original: sub_45ef70 at 0x45ef70
     // Dtor. __fastcall (ecx = this), plain ret. Pops every item (deleting dtor on each), then CList destroy.
     /** Destructor: deletes every record, then destroys the list. */
-    destroySortedList(): any {
+    destroySortedList() {
       let record = this.records.navigate(0x4);
       if (record !== 0) {
         do {
@@ -45,7 +45,7 @@ export class CAppSub10810 {
     // Sorted insert. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = item (CRefItem_48e48c).
     // Returns the eax of the last call made (sub_41f3e0 result or the item's deleting-dtor result).
     /** Inserts a record at its sorted position per the sort mode; deletes it if the insert fails. */
-    insertSorted(item: any): any {
+    insertSorted(item: any) {
       let atHead = 1;
       let result;
       let target;                           // insert site reached: 0x45efd7 (mode 8), 0x45f02d (mode 6), 0x45f0a0 (mode 4)
@@ -114,7 +114,7 @@ export class CAppSub10810 {
     // Handle a message object. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = packet (CBuffer256).
     // Packet type 0x7a: update matching items or insert a new CRefItem_48e48c; other types: remove matching items.
     /** Type 0x7a packet updates or adds a matching record; other types remove matching records. */
-    processGameListPacket(packet: any): any {
+    processGameListPacket(packet: any) {
       let pkt = packet;
       let record;
       const msgType = pkt.getMessageType();
@@ -166,7 +166,7 @@ export class CAppSub10810 {
     // Set sort mode and re-sort. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = new mode.
     // Moves every item into a stack-local CList ([ebp-0x10]), then re-inserts each through sub_45efb3.
     /** Changes the sort mode and re-sorts all records by reinserting them. */
-    setSortMode(mode: any): any {
+    setSortMode(mode: any) {
       const tmpList = new CList(); // [ebp-0x10]: stack-local CList
       tmpList.initList();
       if ((this.sortMode | 0) !== (mode | 0)) {
@@ -201,7 +201,7 @@ export class CAppSub10810 {
     // List iterator of CAppSub10810: s0 != 0 → first item (CList mode 4), else next item (mode 5).
     // __thiscall (ecx = CAppSub10810, CList at records (+0x0) per X5), ret 0x4. Returns sub_41f3c2's eax.
     /** Returns the first list entry when restart is nonzero, otherwise the next entry. */
-    iterateEntries(restart: any): any {
+    iterateEntries(restart: any) {
       if (restart !== 0) {
         return this.records.navigate(0x4);
       }
@@ -211,7 +211,7 @@ export class CAppSub10810 {
     // Original: sub_45f0e3 at 0x45f0e3
     // __thiscall (ecx = CAppSub10810, CList at records (+0x0) per X5), plain `ret`. Returns sub_41f3c2(list, 8).
     /** Moves the list cursor to the last entry and returns it. */
-    getLastEntry(): any {
+    getLastEntry() {
       return this.records.navigate(0x8);
     }
 }

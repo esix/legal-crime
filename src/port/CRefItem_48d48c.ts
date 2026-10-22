@@ -14,7 +14,7 @@ import { readTickCount } from "./free_407e51.js";
 export class CRefItem_48d48c extends CRefItem {
     // Original: sub_43c740 at 0x43c740
     // Deleting dtor (vtable 0x48d48c slot +0). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flags.
-    destroy(flags: any): any {
+    destroy(flags: any) {
             setClass(this, CRefItem_48d48c);
             this.destructRefItem();                                      // CRefItem dtor
             if ((flags & 0x1) !== 0) {
@@ -26,7 +26,7 @@ export class CRefItem_48d48c extends CRefItem {
     // Original: sub_43c790 at 0x43c790
     // __thiscall (ecx = this), plain ret. Returns dword +0x110.
     /** Returns the message kind/category (+0x110) used to pick its color. */
-    getMessageKind(): any {
+    getMessageKind() {
         return this.messageKind;
     }
 
@@ -34,14 +34,14 @@ export class CRefItem_48d48c extends CRefItem {
     // __thiscall (ecx = this), plain ret. Returns &this+8 = the embedded char[0x100] (text (+0x8) byte array, §12b:
     // a pointer to the start of the array is the array itself).
     /** Returns the message text buffer (+0x8). */
-    getMessageText(): any {
+    getMessageText() {
         return this.text;
     }
 
     // Original: sub_43c7d0 at 0x43c7d0
     // __thiscall (ecx = this), plain ret. Returns dword +0x108 (tick count stored by the ctor).
     /** Returns the GetTickCount value recorded when the message was created (+0x108). */
-    getCreationTick(): any {
+    getCreationTick() {
         return this.creationTick;
     }
 

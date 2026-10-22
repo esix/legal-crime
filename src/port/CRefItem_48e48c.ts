@@ -17,7 +17,7 @@ import { crtOperatorDelete, memmove, strcpy } from "./crt.js";
 export class CRefItem_48e48c extends CRefItem {
     // Original: sub_45f290 at 0x45f290
     // Deleting dtor (vtable 0x48e48c slot +0). __thiscall (ecx = this), 1 stack slot (ret 0x4): s0 = flags.
-    destroy(flags: any): any {
+    destroy(flags: any) {
             setClass(this, CRefItem_48e48c);
             this.destructRefItem();
             if ((flags & 0x1) !== 0) {
@@ -88,21 +88,21 @@ export class CRefItem_48e48c extends CRefItem {
     // Original: sub_436d30 at 0x436d30
     // Getter. __thiscall (ecx = this), plain `ret`. Returns &this+0x8 (the char[0x26] array itself, §12b).
     /** Returns the entry's name text buffer at +0x8 (default "No name given"). */
-    getEntryName(): any {
+    getEntryName() {
         return this.nameText;
     }
 
     // Original: sub_436d50 at 0x436d50
     // Getter. __thiscall (ecx = this), plain `ret`. Returns the int32 at +0xac.
     /** Returns the int16 value from the type-0x7a record stored at +0xac (shown as %ld). */
-    getEntryNumber(): any {
+    getEntryNumber() {
         return this.entryNumber;
     }
 
     // Original: sub_436d70 at 0x436d70
     // Getter. __thiscall (ecx = this), plain `ret`. Returns &this+0x59 (the char[0x50] array itself, §12b).
     /** Returns the entry's comment text buffer at +0x59 (default "Have fun!"). */
-    getEntryComment(): any {
+    getEntryComment() {
         return this.commentText;
     }
 }
