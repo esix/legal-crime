@@ -21,6 +21,7 @@ import { readTickCount } from "./free_407e51.js";
 import { restoreAppSurfaces } from "./free_4167a0.js";
 import { appendErrorLog } from "./free_433b20.js";
 // </imports>
+import type { IDirectDraw } from "../host/comtypes.ts";
 
 // C408ea0 has no vtable; its member functions are methods of this class (create one with new C408ea0()).
 export class C408ea0 {
@@ -85,7 +86,7 @@ export class C408ea0 {
     // __thiscall: ecx = this (spilled @0x408f64), one stack slot s0 (ret 4 @0x408f83), never read.
     // The `push eax` @0x408f63 only reserves the local [ebp-0x4]; eax is not a param.
     /** Loads the main menu bitmaps; returns 1 on success, 0 on failure. */
-    openScreen(unusedHwnd: any) {
+    openScreen(unusedHwnd: IDirectDraw) {
       G.data_477994.getPrimarySurface();
       const loaded = this.loadSurfaces();
       // inc eax → 0 if eax == 0, else 1

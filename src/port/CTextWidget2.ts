@@ -14,6 +14,7 @@ import { idiv32, ugt } from "../runtime/mem.js";
 import { CTextWidgetBase, setClass } from "./classes.ts";
 import { readTickCount } from "./free_407e51.js";
 // </imports>
+import type { IDirectDrawSurface } from "../host/comtypes.ts";
 
 function ctorZeroGroup16(obj: CTextWidget2, off: number) {
   if (off === 0x30) {
@@ -417,7 +418,7 @@ export class CTextWidget2 extends CTextWidgetBase {
     // Set source surface. __thiscall: ecx = this (spilled @0x406f78), one stack slot s0 = surface; `ret 4` (0x406f8a).
     // Returns eax = s0 (0x406f7b). The `push eax` @0x406f77 only reserves the local [ebp-0x4].
     /** Sets the surface the slider parts are blitted from (+0x90). */
-    setSourceSurface(surface: any) {
+    setSourceSurface(surface: IDirectDrawSurface | 0) {
       this.sourceSurface = surface;
       return surface;
     }

@@ -16,6 +16,7 @@ import { drawShadowedTextAligned, restoreAppSurfaces } from "./free_4167a0.js";
 import { appendErrorLog } from "./free_433b20.js";
 // </imports>
 import type { CWorld } from "./classes.ts";
+import type { IDirectDraw } from "../host/comtypes.ts";
 
 // C45d146 has no vtable; its member functions are methods of this class (create one with new C45d146()).
 export class C45d146 {
@@ -126,7 +127,7 @@ export class C45d146 {
     // __thiscall: ecx = this (spilled @0x45d334), one stack slot s0 (ret 4 @0x45d353), never read.
     // The `push eax` @0x45d333 only reserves the local [ebp-0x4]; eax is not a param.
     /** Prepares the window by loading its bitmap; returns 1 on success, 0 on failure. */
-    openWindow(unused1: any) {
+    openWindow(unused1: IDirectDraw) {
       G.data_477994.getPrimarySurface();
       const loaded = this.loadSurface();
       // inc eax → 0 if eax == 0, else 1

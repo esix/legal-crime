@@ -34,6 +34,7 @@ import { appendErrorLog } from "./free_433b20.js";
 import { copyTextLine } from "./free_464460.js";
 import { readEpisodeMapName, readEpisodeSection } from "./free_4670a5.js";
 // </imports>
+import type { IDirectDraw } from "../host/comtypes.ts";
 
 // C4644a1 has no vtable; its member functions are methods of this class (create one with new C4644a1()).
 export class C4644a1 {
@@ -202,7 +203,7 @@ export class C4644a1 {
     // Fills the map list from Maps\*.map, hands the buttons surface to the scroll bar and loads the surfaces.
     // Returns 1 on success, 0 on failure.
     /** Fills the map list, attaches the button surface to the scroll bar, loads bitmaps; returns 1/0. */
-    openScenarioScreen(unused1: any) {
+    openScenarioScreen(unused1: IDirectDraw) {
       G.data_477994.getPrimarySurface();
       let res = this.mapList.scanMapFiles();
       if (res === 0) {

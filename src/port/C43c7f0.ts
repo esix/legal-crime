@@ -39,6 +39,7 @@ import { playGameSound, readTickCount, setCdMusicMode } from "./free_407e51.js";
 import { drawShadowedTextAligned, restoreAppSurfaces } from "./free_4167a0.js";
 import { appendErrorLog } from "./free_433b20.js";
 // </imports>
+import type { IDirectDraw } from "../host/comtypes.ts";
 
 // C43c7f0 has no vtable; its member functions are methods of this class (create one with new C43c7f0()).
 export class C43c7f0 {
@@ -121,7 +122,7 @@ export class C43c7f0 {
     // +0x3bc maximum) and writes the config file; on a loss sub_408be2(4, 1). Then loads the bitmaps (sub_43cab5).
     // Returns 1 after sub_408a92(0x18 or 0x19, 0), or 0 when sub_43cab5 returned 0.
     /** Plays win/loss music, records a single-player win in config, loads bitmaps; returns 1 or 0. */
-    openScreen(unusedHwnd: any) {
+    openScreen(unusedHwnd: IDirectDraw) {
       G.data_477994.getPrimarySurface();
       if (G.data_477994.isGameWon() !== 0) {
         setCdMusicMode(0, 1);

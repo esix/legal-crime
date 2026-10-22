@@ -58,6 +58,7 @@ import { getBusinessValueTier } from "./free_41bf1c.js";
 import { clearGameHudButton, setGameHudButton } from "./free_433b20.js";
 // </imports>
 import type { C437693, CCharacter, CWorld } from "./classes.ts";
+import type { Ref } from "../runtime/types.ts";
 
 // vtable 0x4803cc
 export class CBusinessBuilding extends CStaticObject {
@@ -106,7 +107,7 @@ export class CBusinessBuilding extends CStaticObject {
     // Original: sub_420e70 at 0x420e70
     // vtable slot +0x1a0; thiscall (this, s0 = float* out), ret 4. s0 is a ref; returns s0.
     /** Writes the district multiplier (1.0, 1.25, ...) into outFactor and returns it. */
-    getDistrictIncomeFactor(outFactor: any) {
+    getDistrictIncomeFactor(outFactor: Ref) {
       const blk = this.parentBlock;
       const districtClass = blk.getDistrictClass();
       if (districtClass === 0) {
@@ -1208,7 +1209,7 @@ export class CBusinessBuilding extends CStaticObject {
     // vtable slot +0x198. thiscall (this, s0 = float* out), ret 4. Writes the HP-ratio multiplier into *s0 and returns s0
     // (s0 is a ref, _conventions.md §4).
     /** Writes the HP-ratio income multiplier into outFactor and returns it. */
-    getConditionIncomeFactor(outFactor: any) {
+    getConditionIncomeFactor(outFactor: Ref) {
       let maxHp = this.getMaxHitPoints();
       let hp = uint16(this.hitPoints);
       if (maxHp === hp) {

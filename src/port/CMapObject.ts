@@ -33,6 +33,7 @@ import { playGameSound } from "./free_407e51.js";
 import { clearGameHudButton } from "./free_433b20.js";
 // </imports>
 import type { CWorld } from "./classes.ts";
+import type { Ref } from "../runtime/types.ts";
 
 // vtable 0x48b768
 export class CMapObject extends CGameObject {
@@ -440,7 +441,7 @@ export class CMapObject extends CGameObject {
     // *(float*)s0 = sqrt(pow(dx, 2) + pow(dy, 2)) (x87, §11 pow / §12a) and returns s0 (eax = [ebp+8]).
     // s0 is a scalar out-param ref: the callers pass localRef(..) and read it back with .get().
     /** Writes the float cell distance to another object; returns the out pointer. */
-    getDistanceTo(outDistance: any, other: CMapObject) {
+    getDistanceTo(outDistance: Ref, other: CMapObject) {
       const otherPos = other.getPosition();
       const ownPos = this.getPosition();
       // push 0 → y = 2.0 (double)

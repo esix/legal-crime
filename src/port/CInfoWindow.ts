@@ -17,6 +17,7 @@ import { appendErrorLog } from "./free_433b20.js";
 import { copyLine } from "./free_447a00.js";
 import { readEpisodeSection } from "./free_4670a5.js";
 // </imports>
+import type { IDirectDraw } from "../host/comtypes.ts";
 
 // CInfoWindow has no vtable; its member functions are methods of this class (create one with new CInfoWindow()).
 export class CInfoWindow {
@@ -128,7 +129,7 @@ export class CInfoWindow {
     // __thiscall: ecx = this (spilled [ebp-0x4] @0x447c14), s0 = one stack slot never read (ret 4 @0x447c33).
     // Loads the bitmap (sub_447c36) and returns 1 on success, 0 on failure.
     /** Loads the window bitmap; returns 1 on success, 0 on failure. */
-    openInfoWindow(unused1: any) {
+    openInfoWindow(unused1: IDirectDraw) {
       G.data_477994.getPrimarySurface();
       let loaded = this.loadWindowBitmap();
       // inc eax  → CF = (eax == 0)

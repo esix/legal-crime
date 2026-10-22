@@ -29,6 +29,7 @@ import { crtOperatorDelete, crtVecDtor, memmove, memset, sprintf } from "./crt.j
 import { waveStartDataRead } from "./free_433b20.js";
 import { waveReadFile } from "./free_4399f3.js";
 // </imports>
+import type { Ref } from "../runtime/types.ts";
 
 // CSoundSlot has no vtable; its member functions are methods of this class (create one with new CSoundSlot()).
 export class CSoundSlot {
@@ -252,7 +253,7 @@ export class CSoundSlot {
     // Returns 0 on success, an MMIO error, or 0xe100 (open failed) / 0xe101 (bad format) / 0xe102 (short read) /
     // 0xe000 (alloc failed). On failure the block is freed and *s2 = 0, the file closed and *s1 = 0.
     /** Opens a RIFF/WAVE file and reads its 'fmt ' chunk into a new WAVEFORMATEX; returns error code. */
-    openWaveFile(outMmio: any, outWaveFormat: any, riffChunk: any) {
+    openWaveFile(outMmio: Ref, outWaveFormat: Ref, riffChunk: any) {
         const fmtChunk = zeroInit({}, 'MMCKINFO');            // [ebp-0x28] ckIn MMCKINFO (0x14 bytes, -0x28..-0x15)
         const pcmFormat = new Uint8Array(0x10);                // [ebp-0x14] PCMWAVEFORMAT (0x10 bytes, filled by mmioRead)
         const extraSize = new Uint8Array(2);                    // [ebp-0x4] word cbExtraAlloc (filled by mmioRead @0x43998d)
@@ -344,7 +345,7 @@ export class CSoundSlot {
     // (sub_439830), descends into 'data' (sub_4399b0), allocates cksize bytes and reads them (sub_4399f3).
     // Returns 0, or an error code; on error both out blocks are freed and cleared. The file is always closed.
     /** Loads a whole WAVE file: format block plus allocated sample data; returns 0 or error code. */
-    loadWaveFile(outDataSize: any, unused1: any, outWaveFormat: any, outWaveData: any): any {
+    loadWaveFile(outDataSize: Ref, unused1: Ref, outWaveFormat: Ref, outWaveData: Ref): any {
         const hmmio = localRef(0);                         // [ebp-0x34] HMMIO (set by sub_439830 in every path)
         const riffChunk = zeroInit({}, 'MMCKINFO');            // [ebp-0x30] ckInRiff (0x14 bytes, -0x30..-0x1d)
         const dataChunk = zeroInit({}, 'MMCKINFO');            // [ebp-0x1c] ckIn (0x14 bytes, -0x1c..-0x9)

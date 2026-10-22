@@ -160,6 +160,8 @@ import { parseChatPacket } from "./free_443ae4.js";
 import { handleGameRankClick } from "./free_45f460.js";
 // </imports>
 import type { CCharacter, CMapObject } from "./classes.ts";
+import type { Ref } from "../runtime/types.ts";
+import type { IDirectDraw } from "../host/comtypes.ts";
 
 // CGameScreen has no vtable; its member functions are methods of this class (create one with new CGameScreen()).
 export class CGameScreen {
@@ -726,7 +728,7 @@ export class CGameScreen {
     // +0x8, loads the screen (sub_40fa16), selects the first object of list 4 (or list 3) of the world, centres the
     // view on it and starts the game. Returns 1, or 0 on failure.
     /** Creates the minimap surface, loads resources, selects and centres on a first object; returns 1/0. */
-    startScreen(directDraw: any) {
+    startScreen(directDraw: IDirectDraw) {
       // DDSURFACEDESC at [ebp-0x6c] (0x6c bytes, §12d)
       // UNVERIFIED: the fields not written below are stack-uninitialised in the original (zero here).
       const surfDesc = zeroInit({}, 'W32_DDSURFACEDESC');
@@ -4937,7 +4939,7 @@ export class CGameScreen {
     // __thiscall (ecx = this, s0 = packed cell (x = lo16, y = hi16), s1 = out screen x, s2 = out screen y), ret 0xc
     // (0x414a91). Cell -> screen projection. s1/s2 are mem.js refs.
     /** Projects a packed map cell to screen coordinates written into outX/outY. */
-    cellToScreen(cell: number, outX: any, outY: any) {
+    cellToScreen(cell: number, outX: Ref, outY: Ref) {
       let coord = int16(this.world.getHalfMapWidth());
       coord = Math.imul(coord, ro_i32(0x476b08));             // ro int32, init 40
       const cellX = int16(cell);
@@ -4958,7 +4960,7 @@ export class CGameScreen {
     // __thiscall (ecx = this, s0 = screen x, s1 = screen y, s2 = out packed cell), ret 0xc (0x414b0e). Screen -> cell
     // projection. s2 is a mem.js ref to a dword whose word +0 is x and word +2 is y.
     /** Projects a screen point to a packed map cell written into outCell. */
-    screenToCell(screenX: number, screenY: number, outCell: any) {
+    screenToCell(screenX: number, screenY: number, outCell: Ref) {
       let acc = int16(this.world.getHalfMapWidth());
       acc = Math.imul(acc, ro_i32(0x476b0c));             // ro int32, init 20
       const push1 = acc;

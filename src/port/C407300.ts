@@ -15,6 +15,7 @@ import { ddLoadBitmap, ddSetColorKey, getSurfacePixel } from "./free_402000.js";
 import { restoreAppSurfaces } from "./free_4167a0.js";
 import { appendErrorLog } from "./free_433b20.js";
 // </imports>
+import type { IDirectDraw } from "../host/comtypes.ts";
 
 // C407300 has no vtable; its member functions are methods of this class (create one with new C407300()).
 export class C407300 {
@@ -77,7 +78,7 @@ export class C407300 {
     // __thiscall: ecx = this (spilled @0x4073fb), one stack slot s0 (ret 4 @0x40741a), never read.
     // The `push eax` @0x4073fa only reserves the local [ebp-0x4]; eax is not a param.
     /** Loads the credits bitmaps; returns 1 on success, 0 on failure. */
-    openScreen(unusedHwnd: any) {
+    openScreen(unusedHwnd: IDirectDraw) {
       G.data_477994.getPrimarySurface();
       const loaded = this.loadSurfaces();
       // inc eax → 0 if eax == 0, else 1

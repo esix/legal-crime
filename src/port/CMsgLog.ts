@@ -12,6 +12,7 @@ import { cbyte, int16, uint16 } from "../runtime/mem.js";
 import { CRefItem_48d48c } from "./classes.ts";
 import { readTickCount } from "./free_407e51.js";
 // </imports>
+import type { Ref } from "../runtime/types.ts";
 
 // CMsgLog has no vtable; its member functions are methods of this class (create one with new CMsgLog()).
 export class CMsgLog {
@@ -84,7 +85,7 @@ export class CMsgLog {
     // ABI: ecx = this; s0 = out-param (int32*, a ref per §4); s1 = first flag; ret 0x8.
     // Returns the item's text (sub_43c7b0 = item+8) and writes item+0x110 (sub_43c790) through s0, or 0.
     /** Returns the first/next message text and writes its kind to outKind, or 0 when none. */
-    iterateMessages(outKind: any, fromFirst: number) {
+    iterateMessages(outKind: Ref, fromFirst: number) {
       if (uint16(this.messages.getCount()) === 0) {
         return 0;
       }

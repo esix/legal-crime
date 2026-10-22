@@ -12,6 +12,7 @@ import { drawShadowedTextAligned, restoreAppSurfaces } from "./free_4167a0.js";
 import { appendErrorLog } from "./free_433b20.js";
 // </imports>
 import type { CWorld } from "./classes.ts";
+import type { IDirectDraw } from "../host/comtypes.ts";
 
 // C4629a6 has no vtable; its member functions are methods of this class (create one with new C4629a6()).
 export class C4629a6 {
@@ -81,7 +82,7 @@ export class C4629a6 {
     // __thiscall (ecx = this, spilled [ebp-0x4] @0x462b64), one stack slot s0 that is never read (ret 4 @0x462b83).
     // Returns 1 if sub_462b86 succeeded, else 0.
     /** Prepares the window by loading its bitmap; returns 1 on success, 0 on failure. */
-    openWindow(unused1: any) {
+    openWindow(unused1: IDirectDraw) {
       G.data_477994.getPrimarySurface();
       const loaded = this.loadSurface();
       // inc eax → (eax unsigned< 1) ? 0 : 1

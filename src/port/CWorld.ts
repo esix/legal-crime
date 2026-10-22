@@ -54,6 +54,7 @@ import { propagateVisibilityRadius4 } from "./free_457d79.js";
 import { FR, readEpisodeSection, stackDwordRef, stackFloatRef } from "./free_4670a5.js";
 // </imports>
 import type { CAIPlayer, CApp, CFactoryObject, CGameObject, CHotelHQ, CLocalPlayer, CMapObject, CNetMsgBase, CPlayer } from "./classes.ts";
+import type { Ref } from "../runtime/types.ts";
 
 // vtable 0x48d2f0
 export class CWorld {
@@ -159,7 +160,7 @@ export class CWorld {
     // The callers pass the address of a stack float (e.g. 0x40c3d2 `lea ecx,[ebp-0x58]; push ecx`) and
     // then `fld dword [eax]`: s0 is a ref and the function returns it.
     /** Writes per-category float factor [index] (+0x4d6) to outValue and returns it */
-    getCategoryFactor(outValue: any, index: number) {
+    getCategoryFactor(outValue: Ref, index: number) {
         const st0 = fromDouble(this.categoryFactorTable[int16(index)]);
         outValue.set(toFloat32(st0));
         return outValue;
@@ -1448,7 +1449,7 @@ export class CWorld {
     // whose cell object has vt+0x78 == 0 (random pick when +0x4ca != 0, else the first). Returns 1 and
     // writes the packed position to *out, or returns 0 if every position is taken.
     /** Picks an unowned start position (random or first); writes it to out, returns 1, or 0 if none. */
-    pickFreeStartPosition(outPackedPos: any) {
+    pickFreeStartPosition(outPackedPos: Ref) {
         let freeCount = 0;
         let idx = 0;
         if (int16(this.startPositionCount) > 0) {

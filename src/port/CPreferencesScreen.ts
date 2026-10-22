@@ -29,6 +29,7 @@ import { ddLoadBitmap, ddSetColorKey } from "./free_402000.js";
 import { drawShadowedTextAligned, restoreAppSurfaces } from "./free_4167a0.js";
 import { appendErrorLog } from "./free_433b20.js";
 // </imports>
+import type { IDirectDraw } from "../host/comtypes.ts";
 
 // CPreferencesScreen has no vtable; its member functions are methods of this class (create one with new CPreferencesScreen()).
 export class CPreferencesScreen {
@@ -146,7 +147,7 @@ export class CPreferencesScreen {
     // __thiscall: ecx = this (spilled @0x4332f4), one stack slot s0 (ret 4 @0x433313), never read.
     // The `push eax` @0x4332f3 only reserves the local [ebp-0x4]; eax is not a param.
     /** Loads the screen's bitmaps; returns 1 on success, 0 on failure. */
-    openScreen(unusedHwnd: any) {
+    openScreen(unusedHwnd: IDirectDraw) {
       G.data_477994.getPrimarySurface();
       const ok = this.loadSurfaces();
       // inc eax → 0 if eax == 0, else 1

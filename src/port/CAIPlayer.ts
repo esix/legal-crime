@@ -23,6 +23,7 @@ import { getBaseTimeInterval } from "./free_40f126.js";
 import { aiRand } from "./free_45f460.js";
 // </imports>
 import type { CCharacter, CWorld } from "./classes.ts";
+import type { Ref } from "../runtime/types.ts";
 
 // vtable 0x4911bc
 export class CAIPlayer extends CPlayer {
@@ -419,7 +420,7 @@ export class CAIPlayer extends CPlayer {
     // Over list-1 objects that are active (vt+0x54) and owned by s0 (vt+0x78): returns the sum of the read-only
     // int16 table 0x491188[vt+0x18c]; *s2 += vt+0x170; *s1 counts those with vt+0x18c == 0.
     /** Sum unit strength weights for a player's units; output thug count and salaries. */
-    measureArmyStrength(player: CPlayer, thugCountOut: any, salaryTotalOut: any) {
+    measureArmyStrength(player: CPlayer, thugCountOut: Ref, salaryTotalOut: Ref) {
       let strength = 0;
       const objList = this.world.getCategoryList(1);
       let unit = objList.seek(4, 0);

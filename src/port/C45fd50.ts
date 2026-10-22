@@ -17,6 +17,7 @@ import { restoreAppSurfaces } from "./free_4167a0.js";
 import { appendErrorLog } from "./free_433b20.js";
 // </imports>
 import type { CWorld } from "./classes.ts";
+import type { IDirectDraw } from "../host/comtypes.ts";
 
 // C45fd50 has no vtable; its member functions are methods of this class (create one with new C45fd50()).
 export class C45fd50 {
@@ -228,7 +229,7 @@ export class C45fd50 {
     // __thiscall: ecx = this (spilled @0x4601e4), one stack slot s0 (ret 4 @0x460203), never read.
     // The `push eax` @0x4601e3 only reserves the local [ebp-0x4]; eax is not a param.
     /** Loads the rank bitmap; returns 1 on success, 0 on failure. */
-    openScreen(unusedHwnd: any) {
+    openScreen(unusedHwnd: IDirectDraw) {
       G.data_477994.getPrimarySurface();
       const loaded = this.loadSurface();
       // inc eax → 0 if eax == 0, else 1

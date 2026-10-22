@@ -48,6 +48,7 @@ import { isGameTimeEqual, lookupStepTable } from "./free_42ff42.js";
 import { clearGameHudButton, setGameHudButton } from "./free_433b20.js";
 // </imports>
 import type { C437693, CWorld } from "./classes.ts";
+import type { Ref } from "../runtime/types.ts";
 
 // vtable 0x488858
 export class CPlayer extends CGameObject {
@@ -1105,7 +1106,7 @@ export class CPlayer extends CGameObject {
     // vtable slot +0xf0; thiscall (this, s0 = float out-param), ret 4. *s0 = HQ business's vt+0x80 value,
     // or -1.0f (data_488818); returns s0.
     /** Write HQ's current recruit command progress to out, or -1 if none; return out. */
-    getRecruitProgress(out: any) {
+    getRecruitProgress(out: Ref) {
       const progressRef = localRef(0);            // [ebp-0x4] float out-param of vt+0x80
       const hq = this.findHeadquarters();
       if (hq !== 0) {
@@ -1467,7 +1468,7 @@ export class CPlayer extends CGameObject {
     // Original: sub_432ca0 at 0x432ca0
     // vtable slot +0xa4; thiscall (ecx = this, s0 = float* out, s1 = index), ret 8 (0x432cbc). *out = +0xf8[i].
     /** Write the player's market share for a business category to out; return out. */
-    getMarketShare(out: any, category: number) {
+    getMarketShare(out: Ref, category: number) {
       const st0 = fromDouble(this.categoryMarketShare[category]);
       out.set(toFloat32(st0));
       return out;
@@ -1483,7 +1484,7 @@ export class CPlayer extends CGameObject {
     // Original: sub_432ce0 at 0x432ce0
     // vtable slot +0xac; thiscall (ecx = this, s0 = float* out, s1 = index), ret 8 (0x432cfc). *out = +0x10c[i].
     /** Write the income multiplier for a business category to out; return out. */
-    getCategoryMultiplier(out: any, category: number) {
+    getCategoryMultiplier(out: Ref, category: number) {
       const st0 = fromDouble(this.categoryIncomeMultiplier[category]);
       out.set(toFloat32(st0));
       return out;
@@ -1502,7 +1503,7 @@ export class CPlayer extends CGameObject {
     // Original: sub_432d20 at 0x432d20
     // vtable slot +0xc0; thiscall (ecx = this, s0 = float* out, s1 = index), ret 8 (0x432d3c). *out = +0xb8[i].
     /** Write the favour points accumulated with a body to out; return out. */
-    getFavourPoints(out: any, body: number) {
+    getFavourPoints(out: Ref, body: number) {
       const st0 = fromDouble(this.favourPoints[body]);
       out.set(toFloat32(st0));
       return out;
