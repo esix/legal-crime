@@ -33,7 +33,7 @@ import { sub_41d670 } from "./CApp_part5.js";
 import { sub_4269b0, sub_448393 } from "./CMapList.js";
 import { sub_444a70 } from "./CObjList444920.js";
 import { sub_467000 } from "./CStringTable.js";
-import { sub_419080, sub_4190e0, sub_426970, sub_4269f0, sub_442b70, sub_442d60, sub_442e77 } from "./classes.ts";
+import { sub_419080, sub_4190e0, sub_426970, sub_4269f0, sub_442d60, sub_442e77 } from "./classes.ts";
 import { sub_46956c, sub_46a378 } from "./crt.js";
 import { sub_408ad0, sub_408e60 } from "./free_407e51.js";
 import { sub_419040, sub_4190a0, sub_4190c0, sub_419290, sub_41a648 } from "./free_4167a0.js";
@@ -634,7 +634,7 @@ export function sub_425983(arg1, s0, s1) {
               let esi = sub_46a378(0x10c);
               zeroInit(esi, 'CPacket');               // decision X2: new memory is zero-filled (ctor sub_442b70 = CPacket)
               if (esi !== 0) {                        // 0x42606b..0x42606d: test esi, esi; je 0x426078
-                esi = sub_442b70(esi);                // 0x42606f..0x426076: mov ecx, esi; call sub_442b70; mov esi, eax
+                esi = esi.initPacket();                // 0x42606f..0x426076: mov ecx, esi; call sub_442b70; mov esi, eax
               }
               if (esi !== 0) {                        // 0x426078..0x42607a: test esi, esi; je 0x4260a3
                 const eax_k = sub_419080(ebx_l);      // 0x42607c..0x42607e: mov ecx, ebx; call sub_419080
@@ -680,7 +680,7 @@ export function sub_425983(arg1, s0, s1) {
               let esi = sub_46a378(0x10c);
               zeroInit(esi, 'CPacket');               // decision X2: new memory is zero-filled (ctor sub_442b70 = CPacket)
               if (esi !== 0) {                        // 0x425ff7..0x425ff9: test esi, esi; je 0x426004
-                esi = sub_442b70(esi);                // 0x425ffb..0x426002: mov ecx, esi; call sub_442b70; mov esi, eax
+                esi = esi.initPacket();                // 0x425ffb..0x426002: mov ecx, esi; call sub_442b70; mov esi, eax
               }
               if (esi !== 0) {                        // 0x426004..0x426006: test esi, esi; je 0x42602f
                 const eax_k = sub_419080(ebx_l);      // 0x426008..0x42600a: mov ecx, ebx; call sub_419080
@@ -700,7 +700,7 @@ export function sub_425983(arg1, s0, s1) {
         ebx_l = sub_46a378(0x10c);
         zeroInit(ebx_l, 'CPacket');                   // decision X2: new memory is zero-filled (ctor sub_442b70 = CPacket)
         if (ebx_l !== 0) {                            // 0x425e57..0x425e59: test ebx, ebx; je 0x425e64
-          ebx_l = sub_442b70(ebx_l);                  // 0x425e5b..0x425e62: mov ecx, ebx; call sub_442b70; mov ebx, eax
+          ebx_l = ebx_l.initPacket();                  // 0x425e5b..0x425e62: mov ecx, ebx; call sub_442b70; mov ebx, eax
         }
         if (ebx_l !== 0) {                            // 0x425e64..0x425e66: test ebx, ebx; je 0x425b1a
           // 0x425e6c..0x425e77: push 0x0 (s2 of sub_442d60); push 6; push 0xc; ecx = 0x4a0cc0; call sub_467000 (pops 2)

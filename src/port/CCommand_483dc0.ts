@@ -9,39 +9,13 @@ import { zeroInit } from "../runtime/layouts.js";
 import { hi16s, idiv32, irem32, lo16s, localRef, pack16 } from "../runtime/mem.js";
 import { fcomSW, fromDouble, fromInt32, toFloat32 } from "../runtime/x87.js";
 import { sub_402cb0, sub_403430, sub_4208f0, sub_420a90 } from "./CPtr.js";
-import { CCommandEx, CCommand_Id23, setClass, sub_426af5, sub_4284b0 } from "./classes.ts";
+import { CCommandEx, CCommand_Id23, setClass } from "./classes.ts";
 import { sub_46af0c } from "./crt.js";
 import { sub_402cd0 } from "./free_402000.js";
 import { sub_402d20 } from "./free_402d20.js";
 import { sub_416790 } from "./free_40f126.js";
 import { sub_429b50 } from "./free_427c28.js";
 // </imports>
-
-// Port of sub_428cf0 — PseudoC-result/sub_428cf0.c; ghidra fcn.00428cf0.c; disasm 0x428cf0
-// ctor: thiscall (this, world, area, actor), ret 0xc (0x428d5f).
-export function sub_428cf0(arg1: any, arg2: any, arg3: any, arg4: any) {
-  const ebx = arg1;                       // 0x428cf8: mov ebx, ecx
-  const esi = arg4;                       // 0x428cfa: mov esi, [ebp+0x10]
-  // 0x428cfd: push 0; 0x428cff: push esi; 0x428d00..0x428d04: ecx = esi; call [vt+0x12c]
-  // (CCharacter sub_424120, plain `ret` 0x424130: no stack slot; _abi.md §8: the 0 and esi pushes are
-  // stack args 4 and 3 of sub_4284b0)
-  const eax_1 = esi.getHostObject();
-  // 0x428d0a..0x428d10: push eax; push [ebp+8]; ecx = ebx; call sub_4284b0
-  sub_4284b0(ebx, arg2, eax_1, esi, 0);
-  sub_4208f0(ebx.field_0x68);             // 0x428d15..0x428d18: lea ecx, [ebx+0x68]; call sub_4208f0 (CPtr init)
-  setClass(ebx, CCommand_483dc0);                 // 0x428d1d: mov dword [ebx], 0x483dc0
-  ebx.field_0x64 = 0;                     // 0x428d23..0x428d25: xor ecx, ecx; mov word [ebx+0x64], cx
-  ebx.field_0x60 = arg3;                  // 0x428d29..0x428d2c: edx = [ebp+0xc]; mov [ebx+0x60], edx
-  ebx.field_0x8 = arg2;                   // 0x428d2f..0x428d32: edx = [ebp+8]; mov [ebx+8], edx
-  ebx.field_0x28 = esi;                   // 0x428d35: mov [ebx+0x28], esi
-  const var_8 = zeroInit({}, 'CPtr');     // [ebp-0x8] stack CPtr (decision X2 / X3)
-  const var_4 = zeroInit({}, 'CPtr');     // [ebp-0x4] stack CPtr
-  // 0x428d38..0x428d3f: lea edx, [ebp-8]; push edx; ecx = [ebx+8]; call sub_43c150; 0x428d44: push dword [eax]
-  // 0x428d46..0x428d4d: lea ecx, [ebp-4]; push ecx; lea ecx, [ebx+0x68]; call sub_420a90
-  sub_420a90(ebx.field_0x68, var_4, ebx.field_0x8.copyGameTimeTo(var_8).field_0x0);
-  ebx.field_0x6c = 0;                     // 0x428d52: mov word [ebx+0x6c], 0
-  return ebx;                             // 0x428d58: mov eax, ebx
-}
 
 // vtable 0x483dc0
 export class CCommand_483dc0 extends CCommand_Id23 {
@@ -277,13 +251,14 @@ export class CCommand_483dc0 extends CCommand_Id23 {
         setClass(this, CCommand_483dc0);              // 0x429b1a: mov dword [ebx], 0x483dc0
         setClass(this, CCommand_Id23);              // 0x429b20: mov dword [ebx], 0x483a60
         setClass(this, CCommandEx);              // 0x429b26: mov dword [ebx], 0x480bac
-        sub_426af5(this);                     // 0x429b2c..0x429b2e: ecx = ebx; CCommand dtor
+        this.destructCommand();                     // 0x429b2c..0x429b2e: ecx = ebx; CCommand dtor
         if (flags & 0x1) {                     // 0x429b33..0x429b37: test byte [ebp+8], 1; je 0x429b42
           sub_46af0c(this);                   // 0x429b39..0x429b3f: push ebx; call sub_46af0c (operator delete); add esp, 4
         }
       }
       return this;                            // 0x429b42: mov eax, ebx
     }
+
     // Port of sub_429146 — PseudoC-result/sub_429146.c; ghidra fcn.00429146.c; disasm 0x429146
     // non-virtual thiscall (ecx = this), plain `ret`, no stack slots. Scans the area's cells starting at
     // this->field_0x64 for an object whose kind (vt+0) is 0, owned by the actor's owner (vt+0x78), and whose
@@ -397,5 +372,29 @@ export class CCommand_483dc0 extends CCommand_Id23 {
       return var_8;                           // 0x4292d9: jmp 0x429258; mov eax, [ebp-8]
     }
 
+    // Port of sub_428cf0 — PseudoC-result/sub_428cf0.c; ghidra fcn.00428cf0.c; disasm 0x428cf0
+    // ctor: thiscall (this, world, area, actor), ret 0xc (0x428d5f).
+    /** Constructor (CCommand_483dc0). */
+    initCommand483dc0(world: any, area: any, actor: any): any {
+      // 0x428cfd: push 0; 0x428cff: push esi; 0x428d00..0x428d04: ecx = esi; call [vt+0x12c]
+      // (CCharacter sub_424120, plain `ret` 0x424130: no stack slot; _abi.md §8: the 0 and esi pushes are
+      // stack args 4 and 3 of sub_4284b0)
+      const eax_1 = actor.getHostObject();
+      // 0x428d0a..0x428d10: push eax; push [ebp+8]; ecx = ebx; call sub_4284b0
+      this.initCommandId23(world, eax_1, actor, 0);
+      sub_4208f0(this.field_0x68);             // 0x428d15..0x428d18: lea ecx, [ebx+0x68]; call sub_4208f0 (CPtr init)
+      setClass(this, CCommand_483dc0);                 // 0x428d1d: mov dword [ebx], 0x483dc0
+      this.field_0x64 = 0;                     // 0x428d23..0x428d25: xor ecx, ecx; mov word [ebx+0x64], cx
+      this.field_0x60 = area;                  // 0x428d29..0x428d2c: edx = [ebp+0xc]; mov [ebx+0x60], edx
+      this.field_0x8 = world;                   // 0x428d2f..0x428d32: edx = [ebp+8]; mov [ebx+8], edx
+      this.field_0x28 = actor;                   // 0x428d35: mov [ebx+0x28], esi
+      const var_8 = zeroInit({}, 'CPtr');     // [ebp-0x8] stack CPtr (decision X2 / X3)
+      const var_4 = zeroInit({}, 'CPtr');     // [ebp-0x4] stack CPtr
+      // 0x428d38..0x428d3f: lea edx, [ebp-8]; push edx; ecx = [ebx+8]; call sub_43c150; 0x428d44: push dword [eax]
+      // 0x428d46..0x428d4d: lea ecx, [ebp-4]; push ecx; lea ecx, [ebx+0x68]; call sub_420a90
+      sub_420a90(this.field_0x68, var_4, this.field_0x8.copyGameTimeTo(var_8).field_0x0);
+      this.field_0x6c = 0;                     // 0x428d52: mov word [ebx+0x6c], 0
+      return this;                             // 0x428d58: mov eax, ebx
+    }
 }
 

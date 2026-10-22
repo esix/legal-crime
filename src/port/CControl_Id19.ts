@@ -3,7 +3,7 @@
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { lo16u } from "../runtime/mem.js";
-import { CControl_Id07, setClass, sub_4049b0, sub_4049e0, sub_404c80, sub_43b1a0 } from "./classes.ts";
+import { CControl_Id07, setClass, sub_404c80, sub_43b1a0 } from "./classes.ts";
 // </imports>
 
 // vtable 0x485964
@@ -29,20 +29,23 @@ export class CControl_Id19 extends CControl_Id07 {
       }
       return 1;                                                     // 0x404a4a: mov eax, 0x1
     }
+
+    // Port of sub_4302a0 — PseudoC-result/sub_4302a0.c; ghidra fcn.004302a0.c; disasm 0x4302a0
+    // factory default ctor (fastcall, ecx = this), plain `ret` (0x4302b7).
+    /** Default constructor (CControl_Id19). */
+    initControlId19Default(): any {
+      this.initControlId07Default();                       // 0x4302a4..0x4302a8: ecx = this; CControl_Id07 default ctor
+      setClass(this, CControl_Id19);                // 0x4302ad: mov dword [ebx], 0x485964
+      return this;                            // 0x4302b3: mov eax, ebx
+    }
+
+    // Port of sub_43c340 — PseudoC-result/sub_43c340.c; ghidra fcn.0043c340.c; disasm 0x43c340
+    // ctor: thiscall (this, a, b), ret 8 (0x43c35d). Both stack slots are forwarded unchanged.
+    /** Constructor (CControl_Id19). */
+    initControlId19(arg2: any, arg3: any): any {
+      this.initControlId07(arg2, arg3);           // 0x43c346..0x43c34e: push [ebp+0xc]; push [ebp+8]; ecx = this; CControl_Id07 ctor(a, b)
+      setClass(this, CControl_Id19);                // 0x43c353: mov dword [ebx], 0x485964
+      return this;                            // 0x43c359: mov eax, ebx
+    }
 }
 
-// Port of sub_4302a0 — PseudoC-result/sub_4302a0.c; ghidra fcn.004302a0.c; disasm 0x4302a0
-// factory default ctor (fastcall, ecx = this), plain `ret` (0x4302b7).
-export function sub_4302a0(arg1: any) {
-  sub_4049b0(arg1);                       // 0x4302a4..0x4302a8: ecx = this; CControl_Id07 default ctor
-  setClass(arg1, CControl_Id19);                // 0x4302ad: mov dword [ebx], 0x485964
-  return arg1;                            // 0x4302b3: mov eax, ebx
-}
-
-// Port of sub_43c340 — PseudoC-result/sub_43c340.c; ghidra fcn.0043c340.c; disasm 0x43c340
-// ctor: thiscall (this, a, b), ret 8 (0x43c35d). Both stack slots are forwarded unchanged.
-export function sub_43c340(arg1: any, arg2: any, arg3: any) {
-  sub_4049e0(arg1, arg2, arg3);           // 0x43c346..0x43c34e: push [ebp+0xc]; push [ebp+8]; ecx = this; CControl_Id07 ctor(a, b)
-  setClass(arg1, CControl_Id19);                // 0x43c353: mov dword [ebx], 0x485964
-  return arg1;                            // 0x43c359: mov eax, ebx
-}

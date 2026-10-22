@@ -11,7 +11,7 @@ import { sub_407800, sub_407820, sub_414b40 } from "./CApp_part1.js";
 import { sub_41ab62 } from "./CApp_part2.js";
 import { sub_41d670 } from "./CApp_part5.js";
 import { sub_414d80, sub_41f2b0, sub_41f2c7, sub_41f3c2, sub_41f3e0 } from "./CList.js";
-import { sub_406996, sub_407d50, sub_429470, sub_462960, sub_463570, sub_463590 } from "./classes.ts";
+import { sub_463570, sub_463590 } from "./classes.ts";
 import { sub_46a378 } from "./crt.js";
 import { sub_407830, sub_407ce7, sub_407d14 } from "./free_402000.js";
 import { sub_408ad0 } from "./free_407e51.js";
@@ -24,7 +24,7 @@ import { sub_437280 } from "./free_433b20.js";
 // Returns this.
 export function sub_4629a6(arg1, s0) {
   const var_10 = arg1;                                // 0x4629af: mov [ebp-0x10], ecx
-  sub_406996(var_10.field_0xc);                       // 0x4629b2..0x4629b8: ecx = this+0xc; call sub_406996 (CTextWidget2 ctor)
+  var_10.field_0xc.initTextWidget2();                       // 0x4629b2..0x4629b8: ecx = this+0xc; call sub_406996 (CTextWidget2 ctor)
   sub_41f2b0(var_10.field_0xac);                      // 0x4629bd..0x4629c6: ecx = this+0xac; call sub_41f2b0 (CList init)
   const var_c = s0.getLocalPlayer();                       // 0x4629cb..0x4629d3: ecx = [ebp+0x8]; call sub_43c184; mov [ebp-0xc], eax
   var_10.field_0x0 = 0;                               // 0x4629d6..0x4629db: xor ecx, ecx; mov [edx], ecx
@@ -61,7 +61,7 @@ export function sub_4629a6(arg1, s0) {
       let ebx = sub_46a378(0x10);
       zeroInit(ebx, 'CRefItem_491358');               // decision X2: new memory is zero-filled (ctor sub_462960)
       if (ebx !== 0) {                                // 0x462ad7..0x462ad9: test ebx, ebx; je 0x462ae5
-        ebx = sub_462960(ebx, esi);                   // 0x462adb..0x462ae3: push esi; ecx = ebx; call sub_462960; mov ebx, eax
+        ebx = ebx.initRefItem491358(esi);                   // 0x462adb..0x462ae3: push esi; ecx = ebx; call sub_462960; mov ebx, eax
       }
       if (ebx !== 0) {                                // 0x462ae5..0x462ae7: test ebx, ebx; je 0x462b12
         // 0x462ae9..0x462af8: push ebx; push 0x8; ecx = [ebp-0x8]; call sub_41f3e0; cmp ax, 0x1; je 0x462b12
@@ -109,7 +109,7 @@ export function sub_462b60(arg1, s0) {
 export function sub_462b86(arg1) {
   const ebx = arg1;                                   // 0x462b8d: mov ebx, ecx
   const var_8 = zeroInit({}, 'CDib');                 // [ebp-0x8] stack CDib (decision X2 for stack-local structs)
-  sub_407d50(var_8);                                  // 0x462b8f..0x462b92: lea ecx, [ebp-0x8]; call sub_407d50 (CDib ctor)
+  var_8.initDib();                                  // 0x462b8f..0x462b92: lea ecx, [ebp-0x8]; call sub_407d50 (CDib ctor)
   // 0x462b97..0x462bb1: push 0; push 0; push 0x491330 ("Pics\MoneyWin.bmp", _globals.md); ecx = [0x477994];
   //                     call sub_407820; push eax; call sub_407830; add esp, 0x10.
   // 4 slots pushed (_abi.json sub_407830 params s0..s3, §7a).
@@ -360,7 +360,7 @@ export function sub_4630a8(arg1, s0, s1) {
             // 0x463297..0x46329a: push ecx; ecx = ebx; call sub_463570
             const eax_15 = sub_463570(ebx);
             // 0x46329f..0x4632ad: push eax; push dword [this+0x8]; ecx = esi; call sub_429470; mov esi, eax
-            esi = sub_429470(esi, var_40.field_0x8, eax_15, ecx_26);
+            esi = esi.initCommandId41(var_40.field_0x8, eax_15, ecx_26);
           }
           var_40.field_0x8.issueCommand(esi);          // 0x4632af..0x4632b2: push esi; ecx = [edi] (this->+0x8); call sub_43b297
         }

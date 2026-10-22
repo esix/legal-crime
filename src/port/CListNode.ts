@@ -3,23 +3,9 @@
 // field_0x10 item (CRefItem), field_0x14 key.
 // Vtable 0x478f70 (reko Capone_CRT_XIA_0000.asm l.1515): +0 sub_41f7c0, +4 sub_417590.
 // <imports>
-import { CRefItem, setClass, sub_4176c0 } from "./classes.ts";
+import { CRefItem, setClass } from "./classes.ts";
 import { sub_46af0c } from "./crt.js";
 // </imports>
-
-// Port of sub_41f1a0 — PseudoC-result/sub_41f1a0.c; ghidra fcn.0041f1a0.c; disasm 0x41f1a0
-// Ctor. __thiscall (ecx = this), 3 stack slots (ret 0xc): s0 = tag, s1 = item, s2 = key. Returns this.
-export function sub_41f1a0(arg1: any, arg2: any, arg3: any, arg4: any) {
-    const ebx = arg1;                   // 0x41f1a4: mov ebx, ecx
-    sub_4176c0(ebx, arg2);              // 0x41f1a6..0x41f1ab: push dword [ebp+8]; mov ecx, ebx; call sub_4176c0 (CRefItem ctor)
-    setClass(ebx, CListNode);             // 0x41f1b0: mov dword [ebx], 0x478f70
-    ebx.field_0x8 = 0;                  // 0x41f1b6..0x41f1b8: xor eax, eax; mov [ebx+8], eax
-    ebx.field_0xc = 0;                  // 0x41f1bb: mov [ebx+0xc], eax
-    ebx.field_0x10 = arg3;              // 0x41f1be..0x41f1c1: eax = [ebp+0xc]; mov [ebx+0x10], eax
-    ebx.field_0x14 = arg4 | 0;          // 0x41f1c4..0x41f1c7: eax = [ebp+0x10]; mov [ebx+0x14], eax
-    ebx.field_0x10.addRef();         // 0x41f1ca..0x41f1cd: mov ecx, [ebx+0x10]; call sub_41f7a0 (AddRef)
-    return ebx;                         // 0x41f1d2: mov eax, ebx
-}
 
 // Port of sub_41f200 — PseudoC-result/sub_41f200.c; ghidra (absent); disasm 0x41f200
 // insertAfter (no callers or address references; WorldScheduler.md §N "Dead code"). __thiscall per
@@ -72,6 +58,7 @@ export class CListNode extends CRefItem {
             }
         return this;                         // 0x41f7e0: mov eax, ebx
     }
+
     // Port of sub_41f1e0 — PseudoC-result/sub_41f1e0.c; ghidra fcn.0041f1e0.c; disasm 0x41f1e0
     // Dtor. __thiscall (ecx = this), plain ret. Returns sub_417710's eax (= this).
     /** Non-virtual dtor: releases the held item and runs the CRefItem dtor. */
@@ -120,5 +107,18 @@ export class CListNode extends CRefItem {
         return this.field_0xc;              // 0x41f897..0x41f89a: eax = [ebp-4]; mov eax, [eax+0xc]
     }
 
+    // Port of sub_41f1a0 — PseudoC-result/sub_41f1a0.c; ghidra fcn.0041f1a0.c; disasm 0x41f1a0
+    // Ctor. __thiscall (ecx = this), 3 stack slots (ret 0xc): s0 = tag, s1 = item, s2 = key. Returns this.
+    /** Constructor (CListNode). */
+    initListNode(arg2: any, arg3: any, arg4: any): any {
+        this.initRefItem(arg2);              // 0x41f1a6..0x41f1ab: push dword [ebp+8]; mov ecx, ebx; call sub_4176c0 (CRefItem ctor)
+        setClass(this, CListNode);             // 0x41f1b0: mov dword [ebx], 0x478f70
+        this.field_0x8 = 0;                  // 0x41f1b6..0x41f1b8: xor eax, eax; mov [ebx+8], eax
+        this.field_0xc = 0;                  // 0x41f1bb: mov [ebx+0xc], eax
+        this.field_0x10 = arg3;              // 0x41f1be..0x41f1c1: eax = [ebp+0xc]; mov [ebx+0x10], eax
+        this.field_0x14 = arg4 | 0;          // 0x41f1c4..0x41f1c7: eax = [ebp+0x10]; mov [ebx+0x14], eax
+        this.field_0x10.addRef();         // 0x41f1ca..0x41f1cd: mov ecx, [ebx+0x10]; call sub_41f7a0 (AddRef)
+        return this;                         // 0x41f1d2: mov eax, ebx
+    }
 }
 

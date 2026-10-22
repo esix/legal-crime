@@ -4,21 +4,11 @@
 import { zeroInit } from "../runtime/layouts.js";
 import { i16, urem32 } from "../runtime/mem.js";
 import { sub_402cb0, sub_403430 } from "./CPtr.js";
-import { CPlayer, setClass, sub_4287f0, sub_4305a0 } from "./classes.ts";
+import { CPlayer, setClass } from "./classes.ts";
 import { sub_46a378 } from "./crt.js";
 import { sub_402d20 } from "./free_402d20.js";
 import { sub_416790 } from "./free_40f126.js";
 // </imports>
-
-// Port of sub_4383e0 — PseudoC-result/sub_4383e0.c; ghidra fcn.004383e0.c; disasm 0x4383e0
-// ctor: thiscall (this, s0, s1, s2), ret 0xc (0x438407).
-export function sub_4383e0(arg1: any, arg2: any, arg3: any, arg4: any) {
-  // 0x4383e6..0x4383f1: push [ebp+0x10]; push [ebp+0xc]; push [ebp+8]; ecx = this; call sub_4305a0 (CPlayer ctor)
-  sub_4305a0(arg1, arg2, arg3, arg4);
-  setClass(arg1, CLocalPlayer);        // 0x4383f6: mov dword [ebx], 0x488f5c
-  arg1.field_0xc = 1;             // 0x4383fc: mov dword [ebx+0xc], 0x1 (int32)
-  return arg1;                    // 0x438403: mov eax, ebx
-}
 
 // vtable 0x488f5c
 export class CLocalPlayer extends CPlayer {
@@ -80,7 +70,7 @@ export class CLocalPlayer extends CPlayer {
         zeroInit(esi, 'CCommand_Id26');     // decision X2 (ctor sub_4287f0 = CCommand_Id26)
         const eax_1 = this.field_0x8.getCategoryFactors();       // 0x4384b9..0x4384bc: ecx = [ebx+8]; call sub_438540
         // 0x4384c1..0x4384c7: push eax; push [ebx+8]; ecx = esi; call sub_4287f0
-        esi = sub_4287f0(esi, this.field_0x8, eax_1);
+        esi = esi.initCommandId26(this.field_0x8, eax_1);
       }
       // 0x4384ce..0x4384d7: push esi; lea ecx, [ebx+8]; [ebp-4] = ecx (&this->field_0x8, register-local
       // only, Players.md §1 "&+0x8"); ecx = [ecx]; call sub_43b297
@@ -102,5 +92,16 @@ export class CLocalPlayer extends CPlayer {
       // 0x438510..0x43851a: push dword [eax]; push 0x65; push ebx; ecx = [[ebp-4]] (world); call sub_43af10
       this.field_0x8.scheduleEvent(this, 0x65, eax_6.field_0x0);
       return 1;                             // 0x43851f: mov eax, 0x1
+    }
+
+    // Port of sub_4383e0 — PseudoC-result/sub_4383e0.c; ghidra fcn.004383e0.c; disasm 0x4383e0
+    // ctor: thiscall (this, s0, s1, s2), ret 0xc (0x438407).
+    /** Constructor (CLocalPlayer). */
+    initLocalPlayer(arg2: any, arg3: any, arg4: any): any {
+      // 0x4383e6..0x4383f1: push [ebp+0x10]; push [ebp+0xc]; push [ebp+8]; ecx = this; call sub_4305a0 (CPlayer ctor)
+      this.initPlayer(arg2, arg3, arg4);
+      setClass(this, CLocalPlayer);        // 0x4383f6: mov dword [ebx], 0x488f5c
+      this.field_0xc = 1;             // 0x4383fc: mov dword [ebx+0xc], 0x1 (int32)
+      return this;                    // 0x438403: mov eax, ebx
     }
 }

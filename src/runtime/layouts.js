@@ -4459,6 +4459,12 @@ export const LAYOUT_FIELDS = {
     ]),
 };
 
+// Game classes by layout name, registered by port/classes.ts: zeroInit gives a new object its class prototype.
+const CLASSES = new Map();
+export function registerClasses(namespace) {
+    for (const [name, value] of Object.entries(namespace)) if (typeof value === 'function' && INIT[name]) CLASSES.set(name, value);
+}
+
 export function zeroInit(obj, cls) {
     const chain = [];
     for (let c = cls; c; c = INIT[c] ? INIT[c][0] : null) {
@@ -4466,6 +4472,8 @@ export function zeroInit(obj, cls) {
         chain.unshift(c);
     }
     for (const c of chain) INIT[c][1](obj);
+    const C = CLASSES.get(cls);
+    if (C) Object.setPrototypeOf(obj, C.prototype);
     Object.defineProperty(obj, '__cls', { value: cls, writable: true, configurable: true, enumerable: false });
     return obj;
 }

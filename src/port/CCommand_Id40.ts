@@ -20,7 +20,7 @@ import { G } from "../runtime/globals.js";
 import { localRef } from "../runtime/mem.js";
 import { fcomSW, fromDouble, fromInt32 } from "../runtime/x87.js";
 import { sub_467000 } from "./CStringTable.js";
-import { CCommandEx, CCommand_Id23, setClass, sub_426af5, sub_4284b0, sub_429ae0 } from "./classes.ts";
+import { CCommandEx, CCommand_Id23, setClass } from "./classes.ts";
 import { sub_46956c, sub_46af0c } from "./crt.js";
 import { sub_408a70, sub_408a92, sub_408ad0 } from "./free_407e51.js";
 // </imports>
@@ -205,32 +205,33 @@ export class CCommand_Id40 extends CCommand_Id23 {
         setClass(this, CCommand_Id40);               // 0x42fcfa: mov dword [ebx], 0x4855a8
         setClass(this, CCommand_Id23);               // 0x42fd00: mov dword [ebx], 0x483a60 (CCommand_Id23, inlined)
         setClass(this, CCommandEx);               // 0x42fd06: mov dword [ebx], 0x480bac (CCommandEx, inlined)
-        sub_426af5(this);                      // 0x42fd0c..0x42fd0e: ecx = ebx; CCommand dtor
+        this.destructCommand();                      // 0x42fd0c..0x42fd0e: ecx = ebx; CCommand dtor
         if (flags & 0x1) {                     // 0x42fd13..0x42fd17: test byte [ebp+8], 1; je 0x42fd22
           sub_46af0c(this);                    // 0x42fd19..0x42fd1f: push ebx; call sub_46af0c (operator delete); add esp, 4
         }
       }
       return this;                             // 0x42fd22: mov eax, ebx
     }
+
+    // Port of sub_42fc60 — PseudoC-result/sub_42fc60.c; ghidra fcn.0042fc60.c; disasm 0x42fc60
+    // ctor: thiscall (this, world, target, actor, s3), ret 0x10 (0x42fc82). The 4th stack slot (s3, [ebp+0x14])
+    // is popped but never read (_abi.json: 4 slots; ghidra/PseudoC show 3).
+    /** Constructor (CCommand_Id40). */
+    initCommandId40(world: any, target: any, actor: any, arg5: any): any {
+      // 0x42fc66..0x42fc73: push 0; push [ebp+0x10]; push [ebp+0xc]; push [ebp+8]; ecx = ebx;
+      // call sub_4284b0 (CCommand_Id23 ctor, ret 0x10) -> mode 0
+      this.initCommandId23(world, target, actor, 0);
+      setClass(this, CCommand_Id40);                 // 0x42fc78: mov dword [ebx], 0x4855a8
+      return this;                             // 0x42fc7e: mov eax, ebx
+    }
+
+    // Port of sub_430470 — PseudoC-result/sub_430470.c; ghidra fcn.00430470.c; disasm 0x430470
+    // factory default ctor (fastcall, ecx = this), plain `ret` (0x430487).
+    /** Default constructor (CCommand_Id40). */
+    initCommandId40Default(): any {
+      this.initCommandId23Default();                        // 0x430476..0x430478: ecx = ebx; CCommand_Id23 default ctor
+      setClass(this, CCommand_Id40);                 // 0x43047d: mov dword [ebx], 0x4855a8
+      return this;                             // 0x430483: mov eax, ebx
+    }
 }
 
-// Port of sub_42fc60 — PseudoC-result/sub_42fc60.c; ghidra fcn.0042fc60.c; disasm 0x42fc60
-// ctor: thiscall (this, world, target, actor, s3), ret 0x10 (0x42fc82). The 4th stack slot (s3, [ebp+0x14])
-// is popped but never read (_abi.json: 4 slots; ghidra/PseudoC show 3).
-export function sub_42fc60(arg1: any, arg2: any, arg3: any, arg4: any, arg5: any) {
-  const ebx = arg1;                       // 0x42fc64: ebx = ecx
-  // 0x42fc66..0x42fc73: push 0; push [ebp+0x10]; push [ebp+0xc]; push [ebp+8]; ecx = ebx;
-  // call sub_4284b0 (CCommand_Id23 ctor, ret 0x10) -> mode 0
-  sub_4284b0(ebx, arg2, arg3, arg4, 0);
-  setClass(ebx, CCommand_Id40);                 // 0x42fc78: mov dword [ebx], 0x4855a8
-  return ebx;                             // 0x42fc7e: mov eax, ebx
-}
-
-// Port of sub_430470 — PseudoC-result/sub_430470.c; ghidra fcn.00430470.c; disasm 0x430470
-// factory default ctor (fastcall, ecx = this), plain `ret` (0x430487).
-export function sub_430470(arg1: any) {
-  const ebx = arg1;                       // 0x430474: ebx = ecx
-  sub_429ae0(ebx);                        // 0x430476..0x430478: ecx = ebx; CCommand_Id23 default ctor
-  setClass(ebx, CCommand_Id40);                 // 0x43047d: mov dword [ebx], 0x4855a8
-  return ebx;                             // 0x430483: mov eax, ebx
-}

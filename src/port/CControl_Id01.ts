@@ -10,7 +10,7 @@
 import { G } from "../runtime/globals.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { elemPtr, lo16s, lo16u, localRef, pack16, rd16s, rd32, ref, wr16, wr32 } from "../runtime/mem.js";
-import { CControl, setClass, sub_403da1, sub_403f30, sub_404ba0, sub_420312 } from "./classes.ts";
+import { CControl, setClass, sub_420312 } from "./classes.ts";
 import { sub_404b90, sub_4691c0, sub_469380, sub_46a378, sub_46a388, sub_46a3a4, sub_46ae64, sub_46af0c, sub_46af58, sub_46afdc } from "./crt.js";
 import { sub_4207d0, sub_4207e0, sub_4207f3, sub_420806 } from "./free_41bf1c.js";
 // </imports>
@@ -58,7 +58,7 @@ export class CControl_Id01 extends CControl {
             if (edi) {                // 0x403583: test edi, edi; je 0x4035a0
               // 0x403587..0x403599: push 0x14; push var_8*6 + this + 0x1e; ecx = edi; call sub_403da1
               // pointer to element var_8 of the +0x1e record array (stride 6 @0x40358c..0x40358f) → ElemPtr (§12b)
-              edi = sub_403da1(edi, elemPtr(this.field_0x1e, var_8, 6), 0x14);
+              edi = edi.initControlId31(elemPtr(this.field_0x1e, var_8, 6), 0x14);
             }
             // 0x4035a0..0x4035a6: push edi; ecx = [this+0x8] (world); call sub_43b297
             this.field_0x8.issueCommand(edi);
@@ -71,7 +71,7 @@ export class CControl_Id01 extends CControl {
               // sub_403da1 reads it as word [ebp+0xc] (0x403dba/0x403dd0), so only the low 16 bits pass (X1).
               // 0x4035cb..0x4035db: push movsx(bx)*6 + this + 0x1e; ecx = edi; call sub_403da1
               // pointer to element bx of the +0x1e record array → ElemPtr (§12b)
-              edi = sub_403da1(edi, elemPtr(this.field_0x1e, bx, 6), ((this.field_0x16 - bx) << 16) >> 16);
+              edi = edi.initControlId31(elemPtr(this.field_0x1e, bx, 6), ((this.field_0x16 - bx) << 16) >> 16);
             }
             // 0x4035e2..0x4035e8: push edi; ecx = [this+0x8]; call sub_43b297
             this.field_0x8.issueCommand(edi);
@@ -98,7 +98,7 @@ export class CControl_Id01 extends CControl {
           if (edi) {                  // 0x4034d1: test edi, edi; je 0x4034ed
             // 0x4034d5..0x4034e6: push 0x1e; push this + 4*var_4 + 0x754e; ecx = edi; call sub_403f30
             // pointer to element var_4 of the +0x754e start-point array (stride 4 @0x4034da) → ElemPtr (§12b)
-            edi = sub_403f30(edi, elemPtr(this.field_0x754e, var_4, 4), 0x1e);
+            edi = edi.initControlId32(elemPtr(this.field_0x754e, var_4, 4), 0x1e);
           }
           // 0x4034ed..0x4034f3: push edi; ecx = [this+0x8] (world); call sub_43b297
           this.field_0x8.issueCommand(edi);
@@ -111,7 +111,7 @@ export class CControl_Id01 extends CControl {
             // sub_403f30 reads it as word [ebp+0xc] (movsx), so only the low 16 bits pass (X1).
             // 0x403518..0x403527: push this + 4*movsx(bx) + 0x754e; ecx = edi; call sub_403f30
             // pointer to element bx of the +0x754e start-point array → ElemPtr (§12b)
-            edi = sub_403f30(edi, elemPtr(this.field_0x754e, bx, 4), ((this.field_0x1a - bx) << 16) >> 16);
+            edi = edi.initControlId32(elemPtr(this.field_0x754e, bx, 4), ((this.field_0x1a - bx) << 16) >> 16);
           }
           // 0x40352e..0x403534: push edi; ecx = [this+0x8]; call sub_43b297
           this.field_0x8.issueCommand(edi);
@@ -520,6 +520,44 @@ export class CControl_Id01 extends CControl {
       return this.field_0x1a;         // 0x404b3a: mov ax, word [eax+0x1a] — ax-only return
     }
 
+    // Port of sub_403cf0 — PseudoC-result/sub_403cf0.c; ghidra fcn.00403cf0.c; disasm 0x403cf0
+    // default ctor (factory); thiscall (this) only; plain ret (0x403d45).
+    /** Default constructor (CControl_Id01). */
+    initControlId01Default(): any {
+      this.initFactoryObject();                // 0x403cf6..0x403cf8: ecx = ebx; call sub_404ba0 (CFactoryObject ctor)
+      setClass(this, CControl);         // 0x403cfd: mov dword [ebx], 0x475ec4 (CControl)
+      setClass(this, CControl_Id01);         // 0x403d03: mov dword [ebx], 0x475e3c (CControl_Id01)
+      this.field_0x8 = 0;              // 0x403d09: mov dword [ebx+0x8], 0
+      this.field_0x16 = 0;             // 0x403d12: mov word [ebx+0x16], ax (ax = 0)
+      this.field_0x18 = 0;             // 0x403d16: mov word [ebx+0x18], ax
+      this.field_0x1a = 0;             // 0x403d1a: mov word [ebx+0x1a], ax
+      this.field_0x1c = 0;             // 0x403d1e: mov word [ebx+0x1c], ax
+      // 0x403d22..0x403d2f: call sub_46a388; mov ecx, 0x8000; cdq; idiv ecx; mov word [ebx+0x14], dx
+      this.field_0x14 = (((sub_46a388() | 0) % 0x8000) << 16) >> 16;
+      this.field_0x7870 = 0;           // 0x403d33..0x403d35: mov dword [ebx+0x7870], 0
+      this.field_0x7874 = 0;           // 0x403d3b: mov dword [ebx+0x7874], 0
+      return this;                     // 0x403d41: mov eax, ebx
+    }
+
+    // Port of sub_403d46 — PseudoC-result/sub_403d46.c; ghidra fcn.00403d46.c; disasm 0x403d46
+    // ctor; thiscall (this, s0 = world, s1 = -> +0x7874, s2 = -> +0x7870), ret 0xc (0x403d9e).
+    /** Constructor (CControl_Id01). */
+    initControlId01(world: any, x7874: any, x7870: any): any {
+      this.initFactoryObject();                // 0x403d4c..0x403d4e: ecx = ebx; call sub_404ba0 (CFactoryObject ctor)
+      setClass(this, CControl);         // 0x403d53: mov dword [ebx], 0x475ec4 (CControl)
+      setClass(this, CControl_Id01);         // 0x403d59: mov dword [ebx], 0x475e3c (CControl_Id01)
+      this.field_0x8 = world;           // 0x403d5f..0x403d62: mov dword [ebx+0x8], [ebp+8]
+      this.field_0x16 = 0;             // 0x403d67: mov word [ebx+0x16], ax (ax = 0)
+      this.field_0x18 = 0;             // 0x403d6b: mov word [ebx+0x18], ax
+      this.field_0x1a = 0;             // 0x403d6f: mov word [ebx+0x1a], ax
+      this.field_0x1c = 0;             // 0x403d73: mov word [ebx+0x1c], ax
+      // 0x403d77..0x403d84: call sub_46a388; mov ecx, 0x8000; cdq; idiv ecx; mov word [ebx+0x14], dx
+      this.field_0x14 = (((sub_46a388() | 0) % 0x8000) << 16) >> 16;
+      this.field_0x7870 = x7870 | 0;    // 0x403d88..0x403d8b: mov dword [ebx+0x7870], [ebp+0x10]
+      this.field_0x7874 = x7874 | 0;    // 0x403d91..0x403d94: mov dword [ebx+0x7874], [ebp+0xc]
+      return this;                     // 0x403d9a: mov eax, ebx
+    }
+
     vt6c(...args: any[]): any { return (this as any).buildCity(...args); }   // call sites not yet resolved
 
     vt70(...args: any[]): any { return (this as any).loadMapFile(...args); }   // call sites not yet resolved
@@ -533,40 +571,3 @@ export class CControl_Id01 extends CControl {
     vt84(...args: any[]): any { return (this as any).getStartPointCount(...args); }   // call sites not yet resolved
 }
 
-// Port of sub_403cf0 — PseudoC-result/sub_403cf0.c; ghidra fcn.00403cf0.c; disasm 0x403cf0
-// default ctor (factory); thiscall (this) only; plain ret (0x403d45).
-export function sub_403cf0(arg1: any) {
-  const ebx = arg1;               // 0x403cf4: mov ebx, ecx
-  sub_404ba0(ebx);                // 0x403cf6..0x403cf8: ecx = ebx; call sub_404ba0 (CFactoryObject ctor)
-  setClass(ebx, CControl);         // 0x403cfd: mov dword [ebx], 0x475ec4 (CControl)
-  setClass(ebx, CControl_Id01);         // 0x403d03: mov dword [ebx], 0x475e3c (CControl_Id01)
-  ebx.field_0x8 = 0;              // 0x403d09: mov dword [ebx+0x8], 0
-  ebx.field_0x16 = 0;             // 0x403d12: mov word [ebx+0x16], ax (ax = 0)
-  ebx.field_0x18 = 0;             // 0x403d16: mov word [ebx+0x18], ax
-  ebx.field_0x1a = 0;             // 0x403d1a: mov word [ebx+0x1a], ax
-  ebx.field_0x1c = 0;             // 0x403d1e: mov word [ebx+0x1c], ax
-  // 0x403d22..0x403d2f: call sub_46a388; mov ecx, 0x8000; cdq; idiv ecx; mov word [ebx+0x14], dx
-  ebx.field_0x14 = (((sub_46a388() | 0) % 0x8000) << 16) >> 16;
-  ebx.field_0x7870 = 0;           // 0x403d33..0x403d35: mov dword [ebx+0x7870], 0
-  ebx.field_0x7874 = 0;           // 0x403d3b: mov dword [ebx+0x7874], 0
-  return ebx;                     // 0x403d41: mov eax, ebx
-}
-
-// Port of sub_403d46 — PseudoC-result/sub_403d46.c; ghidra fcn.00403d46.c; disasm 0x403d46
-// ctor; thiscall (this, s0 = world, s1 = -> +0x7874, s2 = -> +0x7870), ret 0xc (0x403d9e).
-export function sub_403d46(arg1: any, arg2: any, arg3: any, arg4: any) {
-  const ebx = arg1;               // 0x403d4a: mov ebx, ecx
-  sub_404ba0(ebx);                // 0x403d4c..0x403d4e: ecx = ebx; call sub_404ba0 (CFactoryObject ctor)
-  setClass(ebx, CControl);         // 0x403d53: mov dword [ebx], 0x475ec4 (CControl)
-  setClass(ebx, CControl_Id01);         // 0x403d59: mov dword [ebx], 0x475e3c (CControl_Id01)
-  ebx.field_0x8 = arg2;           // 0x403d5f..0x403d62: mov dword [ebx+0x8], [ebp+8]
-  ebx.field_0x16 = 0;             // 0x403d67: mov word [ebx+0x16], ax (ax = 0)
-  ebx.field_0x18 = 0;             // 0x403d6b: mov word [ebx+0x18], ax
-  ebx.field_0x1a = 0;             // 0x403d6f: mov word [ebx+0x1a], ax
-  ebx.field_0x1c = 0;             // 0x403d73: mov word [ebx+0x1c], ax
-  // 0x403d77..0x403d84: call sub_46a388; mov ecx, 0x8000; cdq; idiv ecx; mov word [ebx+0x14], dx
-  ebx.field_0x14 = (((sub_46a388() | 0) % 0x8000) << 16) >> 16;
-  ebx.field_0x7870 = arg4 | 0;    // 0x403d88..0x403d8b: mov dword [ebx+0x7870], [ebp+0x10]
-  ebx.field_0x7874 = arg3 | 0;    // 0x403d91..0x403d94: mov dword [ebx+0x7874], [ebp+0xc]
-  return ebx;                     // 0x403d9a: mov eax, ebx
-}

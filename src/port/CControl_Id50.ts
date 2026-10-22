@@ -3,7 +3,7 @@
 // Vtable-slot targets take ecx (arg1) first even when it is not read (§7a Q1, decided 2026-10-12).
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
-import { CControl, setClass, sub_404ba0 } from "./classes.ts";
+import { CControl, setClass } from "./classes.ts";
 // </imports>
 
 // vtable 0x4763c8
@@ -33,13 +33,15 @@ export class CControl_Id50 extends CControl {
       // 0x404a7a..0x404a7b: pop ebp; ret 0x4
       return; // eax not set: original returns caller's stale eax
     }
+
+    // Port of sub_404a80 — PseudoC-result/sub_404a80.c; ghidra fcn.00404a80.c; disasm 0x404a80
+    // ctor (fastcall, ecx = this), plain `ret` (0x404a9d).
+    /** Constructor (CControl_Id50). */
+    initControlId50(): any {
+      this.initFactoryObject();                       // 0x404a84..0x404a88: ebx = ecx; ecx = ebx; call sub_404ba0 (CFactoryObject ctor)
+      setClass(this, CControl);                // 0x404a8d: mov dword [ebx], 0x475ec4 (CControl, inlined)
+      setClass(this, CControl_Id50);                // 0x404a93: mov dword [ebx], 0x4763c8
+      return this;                            // 0x404a99: mov eax, ebx
+    }
 }
 
-// Port of sub_404a80 — PseudoC-result/sub_404a80.c; ghidra fcn.00404a80.c; disasm 0x404a80
-// ctor (fastcall, ecx = this), plain `ret` (0x404a9d).
-export function sub_404a80(arg1: any) {
-  sub_404ba0(arg1);                       // 0x404a84..0x404a88: ebx = ecx; ecx = ebx; call sub_404ba0 (CFactoryObject ctor)
-  setClass(arg1, CControl);                // 0x404a8d: mov dword [ebx], 0x475ec4 (CControl, inlined)
-  setClass(arg1, CControl_Id50);                // 0x404a93: mov dword [ebx], 0x4763c8
-  return arg1;                            // 0x404a99: mov eax, ebx
-}

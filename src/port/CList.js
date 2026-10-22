@@ -8,7 +8,6 @@ import { callAddr } from "../runtime/fnreg.js";
 import { ro_u32 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { ule } from "../runtime/mem.js";
-import { sub_41f1a0 } from "./classes.ts";
 import { sub_4691c0, sub_46a378 } from "./crt.js";
 // </imports>
 
@@ -130,7 +129,7 @@ export function sub_41f3e0(arg1, arg2, arg3) {
     if (edi !== 0) {                    // 0x41f3fa..0x41f3fc: test edi, edi; je 0x41f412
         const key = ebx.getSortKey();   // 0x41f3fe..0x41f402: mov ecx, ebx; call [vt+4]
         // 0x41f405..0x41f40b: push eax (key); push ebx (item); push 9; mov ecx, edi; call sub_41f1a0
-        edi = sub_41f1a0(edi, 9, ebx, key); // 0x41f410: mov edi, eax
+        edi = edi.initListNode(9, ebx, key); // 0x41f410: mov edi, eax
     }
     if (edi === 0) {                    // 0x41f412..0x41f414: test edi, edi; jne 0x41f424
         return 0xa;                     // 0x41f416: mov eax, 0xa

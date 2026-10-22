@@ -56,17 +56,18 @@ export class CRefItem {
         return this;                        // eax = this (0x41f7f7: mov eax, [ebp-4]) at ret
     }
 
+    // Port of sub_4176c0 — PseudoC-result/sub_4176c0.c; ghidra fcn.004176c0.c; disasm 0x4176c0
+    // CRefItem ctor. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = tag (callee reads only the low word).
+    /** Constructor (CRefItem). */
+    initRefItem(arg2: any): any {
+        setClass(this, CRefItem);            // 0x4176c3..0x4176c5: mov edx, ecx; mov dword [edx], 0x477800
+        this.field_0x4 = lo16s(arg2);       // 0x4176cb..0x4176cf: mov ax, word [ebp+8]; mov word [edx+4], ax
+        this.field_0x6 = 0;                 // 0x4176d3: mov word [edx+6], 0
+        return this;                        // 0x4176d9: mov eax, edx
+    }
+
     vt0(...args: any[]): any { return (this as any).destroy(...args); }   // call sites not yet resolved
 
     vt4(...args: any[]): any { return (this as any).getSortKey(...args); }   // call sites not yet resolved
-}
-
-// Port of sub_4176c0 — PseudoC-result/sub_4176c0.c; ghidra fcn.004176c0.c; disasm 0x4176c0
-// CRefItem ctor. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = tag (callee reads only the low word).
-export function sub_4176c0(arg1: any, arg2: any) {
-    setClass(arg1, CRefItem);            // 0x4176c3..0x4176c5: mov edx, ecx; mov dword [edx], 0x477800
-    arg1.field_0x4 = lo16s(arg2);       // 0x4176cb..0x4176cf: mov ax, word [ebp+8]; mov word [edx+4], ax
-    arg1.field_0x6 = 0;                 // 0x4176d3: mov word [edx+6], 0
-    return arg1;                        // 0x4176d9: mov eax, edx
 }
 

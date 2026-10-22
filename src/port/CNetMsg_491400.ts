@@ -3,19 +3,8 @@
 // Slots +0x0 sub_463f00, +0x4 sub_463f62, +0x8 sub_4635e0 (_vtables.json).
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
-import { CNetMsgBase, setClass, sub_4635b0 } from "./classes.ts";
+import { CNetMsgBase, setClass } from "./classes.ts";
 // </imports>
-
-// Port of sub_463ee0 — PseudoC-result/sub_463ee0.c; ghidra fcn.00463ee0.c; disasm 0x463ee0
-// Ctor. __thiscall (ecx = this), 1 stack slot (ret 4): s0 -> +0x4.
-export function sub_463ee0(ecx: any, s0: any) {
-  const edx = ecx;                                  // 0x463ee3: mov edx, ecx
-  sub_4635b0(edx);                                  // 0x463ee5..0x463ee7: mov ecx, edx; call sub_4635b0 (preserves ecx, edx)
-  setClass(edx, CNetMsg_491400);                           // 0x463eec: mov dword [edx], 0x491400
-  edx.field_0x4 = s0;                               // 0x463ef2..0x463ef5: mov eax, [ebp+0x8]; mov [edx+0x4], eax
-  // (s0 is a player object pointer: esi pushed @0x40455f in sub_4043d0; compared with vt+0x78 owner in sub_463f00)
-  return ecx;                                       // 0x463ef8: mov eax, ecx (ecx = this, unchanged by sub_4635b0); ret 0x4
-}
 
 // vtable 0x491400
 export class CNetMsg_491400 extends CNetMsgBase {
@@ -50,5 +39,16 @@ export class CNetMsg_491400 extends CNetMsgBase {
         return 0x1;                                     // 0x463f7b..0x463f7e: ret 0x4 with eax = 1
       }
       return 0;                                         // 0x463f79: xor eax, eax; ret 0x4
+    }
+
+    // Port of sub_463ee0 — PseudoC-result/sub_463ee0.c; ghidra fcn.00463ee0.c; disasm 0x463ee0
+    // Ctor. __thiscall (ecx = this), 1 stack slot (ret 4): s0 -> +0x4.
+    /** Constructor (CNetMsg_491400). */
+    initNetMsg491400(s0: any): any {
+      this.initNetMsgBase();                                  // 0x463ee5..0x463ee7: mov ecx, edx; call sub_4635b0 (preserves ecx, edx)
+      setClass(this, CNetMsg_491400);                           // 0x463eec: mov dword [edx], 0x491400
+      this.field_0x4 = s0;                               // 0x463ef2..0x463ef5: mov eax, [ebp+0x8]; mov [edx+0x4], eax
+      // (s0 is a player object pointer: esi pushed @0x40455f in sub_4043d0; compared with vt+0x78 owner in sub_463f00)
+      return this;                                       // 0x463ef8: mov eax, ecx (ecx = this, unchanged by sub_4635b0); ret 0x4
     }
 }

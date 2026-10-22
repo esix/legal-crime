@@ -18,7 +18,7 @@ import { sub_41ee70, sub_4611f3, sub_461288, sub_461350 } from "./CAppSub107d8.j
 import { sub_426a50 } from "./CApp_part6.js";
 import { sub_441040, sub_441290, sub_4412b0 } from "./CCListCommunication_part2.js";
 import { sub_41f3c2, sub_41f3e0, sub_41f670 } from "./CList.js";
-import { sub_4191e0, sub_41f040, sub_43e618, sub_43ebb0, sub_43efd4, sub_4421d0, sub_4421f0 } from "./classes.ts";
+import { sub_4191e0, sub_41f040, sub_43ebb0, sub_43efd4, sub_4421d0, sub_4421f0 } from "./classes.ts";
 import { sub_469380, sub_46a378 } from "./crt.js";
 import { sub_41f0b0 } from "./free_41bf1c.js";
 import { sub_437280 } from "./free_433b20.js";
@@ -305,7 +305,7 @@ export function sub_441e32(ecx) {
     zeroInit(esi, 'CBuffer256');                      // decision X2: new memory is zero-filled
     eax = esi;
     if (esi !== 0) {                                  // 0x441e79..0x441e7b: test esi, esi; je 0x441e86
-      eax = sub_43e618(esi);                          // 0x441e7d..0x441e7f: mov ecx, esi; call sub_43e618 (ctor)
+      eax = esi.initBuffer256();                          // 0x441e7d..0x441e7f: mov ecx, esi; call sub_43e618 (ctor)
       esi = eax;                                      // 0x441e84: mov esi, eax
     }
     var_24.set(esi);                                  // 0x441e86: mov [ebp-0x24], esi
@@ -369,7 +369,7 @@ export function sub_441e32(ecx) {
       zeroInit(esi, 'CBuffer256');                    // decision X2: new memory is zero-filled
       eax = esi;
       if (esi !== 0) {                                // 0x441f99..0x441f9b: test esi, esi; je 0x441fa6
-        eax = sub_43e618(esi);                        // 0x441f9d..0x441f9f: mov ecx, esi; call sub_43e618 (ctor)
+        eax = esi.initBuffer256();                        // 0x441f9d..0x441f9f: mov ecx, esi; call sub_43e618 (ctor)
         esi = eax;                                    // 0x441fa4: mov esi, eax
       }
       var_24.set(esi);                                // 0x441fa6: mov [ebp-0x24], esi

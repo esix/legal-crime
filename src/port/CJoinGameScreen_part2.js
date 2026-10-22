@@ -15,7 +15,7 @@ import { sub_4420a5 } from "./CCListCommunication_part3.js";
 import { sub_447a41, sub_447bf4, sub_447c10, sub_4481a5 } from "./CInfoWindow.js";
 import { sub_417b13 } from "./CJoinGameScreen_part1.js";
 import { sub_467000 } from "./CStringTable.js";
-import { sub_4191e0, sub_43e618, sub_43edc7, sub_442b70, sub_442ce0, sub_443068 } from "./classes.ts";
+import { sub_4191e0, sub_43edc7, sub_442ce0, sub_443068 } from "./classes.ts";
 import { sub_46a378, sub_46af0c } from "./crt.js";
 import { sub_408b87 } from "./free_407e51.js";
 import { sub_419140, sub_4191a0, sub_4191c0 } from "./free_4167a0.js";
@@ -107,7 +107,7 @@ export function sub_418b30(arg1) {
     zeroInit(eax, 'CBuffer256');                        // decision X2: new memory is zero-filled
     edi = eax;                                          // 0x418c00: mov edi, eax
     if (edi) {                                          // 0x418c02..0x418c04: test edi, edi; je 0x418c0f
-      eax = sub_43e618(edi);                            // 0x418c06..0x418c08: mov ecx, edi; call sub_43e618 (CBuffer256 ctor)
+      eax = edi.initBuffer256();                            // 0x418c06..0x418c08: mov ecx, edi; call sub_43e618 (CBuffer256 ctor)
       edi = eax;                                        // 0x418c0d: mov edi, eax
     }
     if (edi === 0) {                                    // 0x418c0f..0x418c11: test edi, edi; je 0x418d44
@@ -139,7 +139,7 @@ export function sub_418b30(arg1) {
   zeroInit(eax, 'CPacket');                             // decision X2: new memory is zero-filled
   ebx = eax;                                            // 0x418c96: mov ebx, eax
   if (ebx) {                                            // 0x418c98..0x418c9a: test ebx, ebx; je 0x418ca5
-    eax = sub_442b70(ebx);                              // 0x418c9c..0x418c9e: mov ecx, ebx; call sub_442b70 (CPacket ctor)
+    eax = ebx.initPacket();                              // 0x418c9c..0x418c9e: mov ecx, ebx; call sub_442b70 (CPacket ctor)
     ebx = eax;                                          // 0x418ca3: mov ebx, eax
   }
   if (ebx === 0) {                                      // 0x418ca5..0x418ca7: test ebx, ebx; je 0x418d44

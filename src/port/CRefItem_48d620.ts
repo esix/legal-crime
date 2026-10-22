@@ -6,7 +6,7 @@
 // <imports>
 import { fieldPtr, i16, ref } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_10, Ordinal_WSOCK32_52, Ordinal_WSOCK32_9 } from "../runtime/win32.js";
-import { CRefItem, setClass, sub_4176c0, sub_43e670, sub_43fc66 } from "./classes.ts";
+import { CRefItem, setClass, sub_43e670, sub_43fc66 } from "./classes.ts";
 import { sub_469380, sub_46af0c } from "./crt.js";
 // </imports>
 
@@ -55,56 +55,6 @@ export function sub_436f00(ecx: any) {
   return eax.field_0x4e;                            // 0x436f0a: add eax, 0x4e (pointer to the embedded char[0xa])
 }
 
-// Port of sub_43dee0 — PseudoC-result/sub_43dee0.c; ghidra fcn.0043dee0.c; disasm 0x43dee0
-// Ctor. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = received CBuffer256 (esi). Parses the record into the
-// fields (sub_43fc66), resolves the host string at +0x108 into the SOCKADDR_IN at +0xf8, deletes the buffer.
-export function sub_43dee0(ecx: any, s0: any) {
-  const ebx = ecx;                                  // 0x43dee7: mov ebx, ecx
-  const esi = s0;                                   // 0x43dee9: mov esi, [ebp+8]
-  sub_4176c0(ebx, 0);                               // 0x43deec..0x43def0: push 0; mov ecx, ebx; call sub_4176c0
-  setClass(ebx, CRefItem_48d620);                           // 0x43def5: mov dword [ebx], 0x48d620
-  // 0x43defb..0x43df37: push &+0x64, &+0x8c, &+0x4e, &+0x62, &+0x58, &+0x24, &+0x22, &+0xe, &+0x26, &+0x118,
-  // &+0x108, &+0xc, &+0x8 (last pushed = s0). 0x43df38: mov [ebp-4], ecx (ecx = &+0x108).
-  // 0x43df3b..0x43df3d: mov ecx, esi; call sub_43fc66
-  const eax = sub_43fc66(esi, ref(ebx, 'field_0x8'), ref(ebx, 'field_0xc'), ebx.field_0x108,
-    ref(ebx, 'field_0x118'), ebx.field_0x26, ebx.field_0xe, ref(ebx, 'field_0x22'), ref(ebx, 'field_0x24'),
-    ebx.field_0x58, ref(ebx, 'field_0x62'), ebx.field_0x4e, ebx.field_0x8c, ebx.field_0x64);
-  ebx.field_0xf4 = eax | 0;                         // 0x43df42: mov dword [ebx+0xf4], eax
-  // edi is loaded only by the gethostbyname path (0x43df5d); it is read only at 0x43dfd6, which is reached only when
-  // the same byte +0x108 is again not a digit, i.e. after that path ran.
-  let edi: any = 0;
-  const dl = ebx.field_0x108[0];                    // 0x43df48..0x43df4b: mov ecx, [ebp-4]; mov dl, byte [ecx]
-  if (dl < 0x30 || dl > 0x39) {                     // 0x43df4d..0x43df55: cmp dl, 0x30; jl 0x43df57; cmp dl, 0x39; jle 0x43df78
-    // 0x43df57..0x43df5d: push ecx (&+0x108); call 0x472c68 (WSOCK32 #52 gethostbyname); mov edi, eax
-    edi = Ordinal_WSOCK32_52(ebx.field_0x108);
-    if (edi === 0) {                                // 0x43df5f..0x43df61: test edi, edi; jne 0x43df78
-      ebx.field_0xf4 = 0;                           // 0x43df63: mov dword [ebx+0xf4], 0x0
-      return ebx;                                   // 0x43df6d: mov eax, ebx; 0x43df75: ret 0x4
-    }
-  }
-  ebx.field_0xf8.field_0x0 = 2;                     // 0x43df78: mov word [ebx+0xf8], 0x2 (sin_family)
-  const cl = ebx.field_0x108[0];                    // 0x43df81: mov cl, byte [ebx+0x108]
-  if (cl < 0x30 || cl > 0x39) {                     // 0x43df87..0x43df8f: cmp cl, 0x30; jl 0x43dfd6; cmp cl, 0x39; jg 0x43dfd6
-    // 0x43dfd6..0x43dfec: movsx ecx, word [edi+0xa] (h_length); push ecx; mov ecx, [edi+0xc]; push dword [ecx]
-    // (h_addr_list[0]); lea ecx, [ebx+0xfc]; push ecx; call sub_469380 (memmove); add esp, 0xc; jmp 0x43dfa3
-    // Destination is &sin_addr (struct field) and source a host byte buffer: deserialized by the sub_469380
-    // struct<->bytes rule (_conventions.md §12b). UNVERIFIED: the hostent shape comes from the WSOCK32 host stub
-    // (same form as sub_440c90 @0x440dd3).
-    sub_469380(fieldPtr(ebx.field_0xf8, 0x4), edi.field_0xc[0], i16(edi.field_0xa));
-  } else {
-    // 0x43df91..0x43df98: lea ecx, [ebx+0x108]; push ecx; call 0x472c50 (WSOCK32 #10 inet_addr)
-    ebx.field_0xf8.field_0x4 = Ordinal_WSOCK32_10(ebx.field_0x108) >>> 0; // 0x43df9d: mov dword [ebx+0xfc], eax
-  }
-  // 0x43dfa3..0x43dfa9: push dword [ebx+0x118]; call 0x472c6e (WSOCK32 #9 htons). The dword push covers +0x118..+0x11b;
-  // htons reads only the low 16 bits (decision X1; _layouts.json 0x118:i32-arg16).
-  ebx.field_0xf8.field_0x2 = Ordinal_WSOCK32_9(ebx.field_0x118) & 0xffff; // 0x43dfae: mov word [ebx+0xfa], ax
-  if (esi !== 0) {                                  // 0x43dfb5..0x43dfb7: test esi, esi; je 0x43dfc1
-    esi.vt0(1);                        // 0x43dfb9..0x43dfbf: push 1; mov ecx, esi; mov edx, [esi]; call [edx]
-  }
-  ebx.field_0xf0 = 0;                               // 0x43dfc1: mov dword [ebx+0xf0], 0x0
-  return ebx;                                       // 0x43dfcb: mov eax, ebx; 0x43dfd3: ret 0x4
-}
-
 // Port of sub_43e080 — PseudoC-result/sub_43e080.c; ghidra fcn.0043e080.c; disasm 0x43e080
 // __thiscall (ecx = this), 1 stack slot (ret 4): s0 = destination object (ecx of sub_43e670).
 // Returns 1 if sub_43e670(s0, +0x8, &+0x108, +0x118) is nonzero, else 0.
@@ -130,5 +80,54 @@ export class CRefItem_48d620 extends CRefItem {
           sub_46af0c(this);                              // 0x43e52d..0x43e533: push ebx; call sub_46af0c (operator delete); add esp, 4
         }
       return this;                                       // 0x43e536: mov eax, ebx; 0x43e53a: ret 0x4
+    }
+
+    // Port of sub_43dee0 — PseudoC-result/sub_43dee0.c; ghidra fcn.0043dee0.c; disasm 0x43dee0
+    // Ctor. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = received CBuffer256 (esi). Parses the record into the
+    // fields (sub_43fc66), resolves the host string at +0x108 into the SOCKADDR_IN at +0xf8, deletes the buffer.
+    /** Constructor (CRefItem_48d620). */
+    initRefItem48d620(s0: any): any {
+      this.initRefItem(0);                               // 0x43deec..0x43def0: push 0; mov ecx, ebx; call sub_4176c0
+      setClass(this, CRefItem_48d620);                           // 0x43def5: mov dword [ebx], 0x48d620
+      // 0x43defb..0x43df37: push &+0x64, &+0x8c, &+0x4e, &+0x62, &+0x58, &+0x24, &+0x22, &+0xe, &+0x26, &+0x118,
+      // &+0x108, &+0xc, &+0x8 (last pushed = s0). 0x43df38: mov [ebp-4], ecx (ecx = &+0x108).
+      // 0x43df3b..0x43df3d: mov ecx, esi; call sub_43fc66
+      const eax = sub_43fc66(s0, ref(this, 'field_0x8'), ref(this, 'field_0xc'), this.field_0x108,
+        ref(this, 'field_0x118'), this.field_0x26, this.field_0xe, ref(this, 'field_0x22'), ref(this, 'field_0x24'),
+        this.field_0x58, ref(this, 'field_0x62'), this.field_0x4e, this.field_0x8c, this.field_0x64);
+      this.field_0xf4 = eax | 0;                         // 0x43df42: mov dword [ebx+0xf4], eax
+      // edi is loaded only by the gethostbyname path (0x43df5d); it is read only at 0x43dfd6, which is reached only when
+      // the same byte +0x108 is again not a digit, i.e. after that path ran.
+      let edi: any = 0;
+      const dl = this.field_0x108[0];                    // 0x43df48..0x43df4b: mov ecx, [ebp-4]; mov dl, byte [ecx]
+      if (dl < 0x30 || dl > 0x39) {                     // 0x43df4d..0x43df55: cmp dl, 0x30; jl 0x43df57; cmp dl, 0x39; jle 0x43df78
+        // 0x43df57..0x43df5d: push ecx (&+0x108); call 0x472c68 (WSOCK32 #52 gethostbyname); mov edi, eax
+        edi = Ordinal_WSOCK32_52(this.field_0x108);
+        if (edi === 0) {                                // 0x43df5f..0x43df61: test edi, edi; jne 0x43df78
+          this.field_0xf4 = 0;                           // 0x43df63: mov dword [ebx+0xf4], 0x0
+          return this;                                   // 0x43df6d: mov eax, ebx; 0x43df75: ret 0x4
+        }
+      }
+      this.field_0xf8.field_0x0 = 2;                     // 0x43df78: mov word [ebx+0xf8], 0x2 (sin_family)
+      const cl = this.field_0x108[0];                    // 0x43df81: mov cl, byte [ebx+0x108]
+      if (cl < 0x30 || cl > 0x39) {                     // 0x43df87..0x43df8f: cmp cl, 0x30; jl 0x43dfd6; cmp cl, 0x39; jg 0x43dfd6
+        // 0x43dfd6..0x43dfec: movsx ecx, word [edi+0xa] (h_length); push ecx; mov ecx, [edi+0xc]; push dword [ecx]
+        // (h_addr_list[0]); lea ecx, [ebx+0xfc]; push ecx; call sub_469380 (memmove); add esp, 0xc; jmp 0x43dfa3
+        // Destination is &sin_addr (struct field) and source a host byte buffer: deserialized by the sub_469380
+        // struct<->bytes rule (_conventions.md §12b). UNVERIFIED: the hostent shape comes from the WSOCK32 host stub
+        // (same form as sub_440c90 @0x440dd3).
+        sub_469380(fieldPtr(this.field_0xf8, 0x4), edi.field_0xc[0], i16(edi.field_0xa));
+      } else {
+        // 0x43df91..0x43df98: lea ecx, [ebx+0x108]; push ecx; call 0x472c50 (WSOCK32 #10 inet_addr)
+        this.field_0xf8.field_0x4 = Ordinal_WSOCK32_10(this.field_0x108) >>> 0; // 0x43df9d: mov dword [ebx+0xfc], eax
+      }
+      // 0x43dfa3..0x43dfa9: push dword [ebx+0x118]; call 0x472c6e (WSOCK32 #9 htons). The dword push covers +0x118..+0x11b;
+      // htons reads only the low 16 bits (decision X1; _layouts.json 0x118:i32-arg16).
+      this.field_0xf8.field_0x2 = Ordinal_WSOCK32_9(this.field_0x118) & 0xffff; // 0x43dfae: mov word [ebx+0xfa], ax
+      if (s0 !== 0) {                                  // 0x43dfb5..0x43dfb7: test esi, esi; je 0x43dfc1
+        s0.vt0(1);                        // 0x43dfb9..0x43dfbf: push 1; mov ecx, esi; mov edx, [esi]; call [edx]
+      }
+      this.field_0xf0 = 0;                               // 0x43dfc1: mov dword [ebx+0xf0], 0x0
+      return this;                                       // 0x43dfcb: mov eax, ebx; 0x43dfd3: ret 0x4
     }
 }

@@ -6,22 +6,10 @@
 import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
 import { sub_467000 } from "./CStringTable.js";
-import { CCommand, setClass, sub_426a90, sub_426af5 } from "./classes.ts";
+import { CCommand, setClass } from "./classes.ts";
 import { sub_46956c, sub_46af0c } from "./crt.js";
 import { sub_408a70, sub_408a92, sub_408ad0 } from "./free_407e51.js";
 // </imports>
-
-// Port of sub_429470 — PseudoC-result/sub_429470.c; ghidra fcn.00429470.c; disasm 0x429470
-// ctor: thiscall (this, world, targetObj, amount), ret 0xc (0x4294ad).
-export function sub_429470(arg1: any, arg2: any, arg3: any, arg4: any) {
-  sub_426a90(arg1, arg2);                 // 0x429476..0x42947b: push [ebp+8]; ecx = this; CCommand ctor(world)
-  setClass(arg1, CCommand_Id41);                // 0x429480: mov dword [ebx], 0x483ee8
-  CCommand.prototype.allocArgLists.call(arg1, 0, 1, 1);              // 0x429486..0x42948e: push 1; push 1; push 0; ecx = this (AllocBuffers n14=0, n18=1, n1c=1)
-  const ax = arg3.vt8();      // 0x429493..0x429498: ecx = [ebp+0xc]; call [vt+8] (GetId16, returns ax)
-  arg1.field_0x18[0] = (ax << 16) >> 16;  // 0x42949b..0x42949e: mov word [[ebx+0x18]], ax (int16 element)
-  arg1.field_0x1c[0] = arg4 | 0;          // 0x4294a1..0x4294a7: mov dword [[ebx+0x1c]], [ebp+0x10]
-  return arg1;                            // 0x4294a9: mov eax, ebx
-}
 
 // vtable 0x483ee8
 export class CCommand_Id41 extends CCommand {
@@ -103,19 +91,34 @@ export class CCommand_Id41 extends CCommand {
     destroyCommand(flags: any): any {
       if (this) {                             // 0x429bd6..0x429bd8: test ebx, ebx; je 0x429bf6
         setClass(this, CCommand_Id41);              // 0x429bda: mov dword [ebx], 0x483ee8
-        sub_426af5(this);                     // 0x429be0..0x429be2: ecx = ebx; CCommand dtor
+        this.destructCommand();                     // 0x429be0..0x429be2: ecx = ebx; CCommand dtor
         if (flags & 0x1) {                     // 0x429be7..0x429beb: test byte [ebp+8], 1; je 0x429bf6
           sub_46af0c(this);                   // 0x429bed..0x429bf3: push ebx; call sub_46af0c (operator delete); add esp, 4
         }
       }
       return this;                            // 0x429bf6: mov eax, ebx
     }
+
+    // Port of sub_429470 — PseudoC-result/sub_429470.c; ghidra fcn.00429470.c; disasm 0x429470
+    // ctor: thiscall (this, world, targetObj, amount), ret 0xc (0x4294ad).
+    /** Constructor (CCommand_Id41). */
+    initCommandId41(world: any, targetObj: any, amount: any): any {
+      this.initCommand(world);                 // 0x429476..0x42947b: push [ebp+8]; ecx = this; CCommand ctor(world)
+      setClass(this, CCommand_Id41);                // 0x429480: mov dword [ebx], 0x483ee8
+      CCommand.prototype.allocArgLists.call(this, 0, 1, 1);              // 0x429486..0x42948e: push 1; push 1; push 0; ecx = this (AllocBuffers n14=0, n18=1, n1c=1)
+      const ax = targetObj.vt8();      // 0x429493..0x429498: ecx = [ebp+0xc]; call [vt+8] (GetId16, returns ax)
+      this.field_0x18[0] = (ax << 16) >> 16;  // 0x42949b..0x42949e: mov word [[ebx+0x18]], ax (int16 element)
+      this.field_0x1c[0] = amount | 0;          // 0x4294a1..0x4294a7: mov dword [[ebx+0x1c]], [ebp+0x10]
+      return this;                            // 0x4294a9: mov eax, ebx
+    }
+
+    // Port of sub_430490 — PseudoC-result/sub_430490.c; ghidra fcn.00430490.c; disasm 0x430490
+    // factory default ctor (fastcall, ecx = this), plain `ret` (0x4304a9).
+    /** Default constructor (CCommand_Id41). */
+    initCommandId41Default(): any {
+      this.initCommand(0);                    // 0x430496..0x43049a: push 0; ecx = this; CCommand ctor(world = 0)
+      setClass(this, CCommand_Id41);                // 0x43049f: mov dword [ebx], 0x483ee8
+      return this;                            // 0x4304a5: mov eax, ebx
+    }
 }
 
-// Port of sub_430490 — PseudoC-result/sub_430490.c; ghidra fcn.00430490.c; disasm 0x430490
-// factory default ctor (fastcall, ecx = this), plain `ret` (0x4304a9).
-export function sub_430490(arg1: any) {
-  sub_426a90(arg1, 0);                    // 0x430496..0x43049a: push 0; ecx = this; CCommand ctor(world = 0)
-  setClass(arg1, CCommand_Id41);                // 0x43049f: mov dword [ebx], 0x483ee8
-  return arg1;                            // 0x4304a5: mov eax, ebx
-}

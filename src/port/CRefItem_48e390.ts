@@ -4,25 +4,9 @@
 // whose vtable slot +0 is the CObList iterator called with two stack slots (mode, 0), as in CWorld_part2.js.
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
-import { CRefItem, setClass, sub_4176c0 } from "./classes.ts";
+import { CRefItem, setClass } from "./classes.ts";
 import { sub_46af0c } from "./crt.js";
 // </imports>
-
-// Port of sub_45d0b0 — PseudoC-result/sub_45d0b0.c; ghidra fcn.0045d0b0.c; disasm 0x45d0b0
-// Ctor. __thiscall (ecx = this), 2 stack slots (ret 0x8): s0 → +0x8, s1 → +0xc.
-export function sub_45d0b0(ecx: any, s0: any, s1: any) {
-    const ebx = ecx;                    // 0x45d0b4: mov ebx, ecx
-    sub_4176c0(ebx, 0);                 // 0x45d0b6..0x45d0ba: push 0x0; mov ecx, ebx; call sub_4176c0 (CRefItem tag 0)
-    setClass(ebx, CRefItem_48e390);             // 0x45d0bf: mov dword [ebx], 0x48e390
-    // +0x8/+0xc hold object pointers (the only caller, sub_45d146 0x45d1dd..0x45d1e0, pushes ebx = a list item whose
-    // vtable +0x54 it calls, and [this+0x8]); _layouts.json types them i32, but `| 0` would turn the reference into 0,
-    // so the pointer is stored as-is (§2 pointer row).
-    ebx.field_0x8 = s0;                 // 0x45d0c5..0x45d0c8: mov eax, [ebp+0x8]; mov [ebx+0x8], eax
-    ebx.field_0xc = s1;                 // 0x45d0cb..0x45d0ce: mov eax, [ebp+0xc]; mov [ebx+0xc], eax
-    ebx.field_0x10 = 0x190;             // 0x45d0d1: mov dword [ebx+0x10], 0x190
-    ebx.field_0x14 = 0x12c;             // 0x45d0d8: mov dword [ebx+0x14], 0x12c
-    return ebx;                         // 0x45d0df: mov eax, ebx; 0x45d0e3: ret 0x8
-}
 
 // vtable 0x48e390
 export class CRefItem_48e390 extends CRefItem {
@@ -36,6 +20,7 @@ export class CRefItem_48e390 extends CRefItem {
             }
         return this;                         // 0x45dcc6: mov eax, ebx; 0x45dcca: ret 0x4
     }
+
     // Port of sub_45d0e6 — PseudoC-result/sub_45d0e6.c; ghidra fcn.0045d0e6.c; disasm 0x45d0e6
     // __thiscall (ecx = this), plain `ret`. If +0x8 is non-null and is found in list 2 of the object at +0xc,
     // returns +0x8's virtual +0x74 result; else 0.
@@ -91,6 +76,21 @@ export class CRefItem_48e390 extends CRefItem {
         return this.field_0x10;            // 0x45dd17..0x45dd1a: mov eax, [ebp-0x4]; mov eax, [eax+0x10]
     }
 
+    // Port of sub_45d0b0 — PseudoC-result/sub_45d0b0.c; ghidra fcn.0045d0b0.c; disasm 0x45d0b0
+    // Ctor. __thiscall (ecx = this), 2 stack slots (ret 0x8): s0 → +0x8, s1 → +0xc.
+    /** Constructor (CRefItem_48e390). */
+    initRefItem48e390(s0: any, s1: any): any {
+        this.initRefItem(0);                 // 0x45d0b6..0x45d0ba: push 0x0; mov ecx, ebx; call sub_4176c0 (CRefItem tag 0)
+        setClass(this, CRefItem_48e390);             // 0x45d0bf: mov dword [ebx], 0x48e390
+        // +0x8/+0xc hold object pointers (the only caller, sub_45d146 0x45d1dd..0x45d1e0, pushes ebx = a list item whose
+        // vtable +0x54 it calls, and [this+0x8]); _layouts.json types them i32, but `| 0` would turn the reference into 0,
+        // so the pointer is stored as-is (§2 pointer row).
+        this.field_0x8 = s0;                 // 0x45d0c5..0x45d0c8: mov eax, [ebp+0x8]; mov [ebx+0x8], eax
+        this.field_0xc = s1;                 // 0x45d0cb..0x45d0ce: mov eax, [ebp+0xc]; mov [ebx+0xc], eax
+        this.field_0x10 = 0x190;             // 0x45d0d1: mov dword [ebx+0x10], 0x190
+        this.field_0x14 = 0x12c;             // 0x45d0d8: mov dword [ebx+0x14], 0x12c
+        return this;                         // 0x45d0df: mov eax, ebx; 0x45d0e3: ret 0x8
+    }
 }
 
 // Port of sub_45dd30 — PseudoC-result/sub_45dd30.c; ghidra fcn.0045dd30.c; disasm 0x45dd30

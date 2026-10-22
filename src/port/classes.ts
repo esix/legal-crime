@@ -2,6 +2,9 @@
 // class file) from here, never from the class file directly: the exports below are listed base-first, and ES
 // module evaluation follows this order, so a base class is always defined before a class that extends it.
 // An object's class is set by its constructor with setClass, as C++ constructors and destructors set the vtable.
+import * as classes from './classes.ts';
+import { registerClasses } from '../runtime/layouts.js';
+
 export function setClass(obj: object, cls: abstract new (...args: any[]) => unknown): void { Object.setPrototypeOf(obj, cls.prototype); }
 
 export * from './CGameObject.ts';
@@ -133,3 +136,5 @@ export * from './CNetMsg_4913e8.ts';
 export * from './CNetMsg_4913f4.ts';
 export * from './CNetMsg_49140c.ts';
 export * from './CDSoundStream.ts';
+
+registerClasses(classes);

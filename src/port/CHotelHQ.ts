@@ -22,28 +22,13 @@ import { fcomSW, fromDouble } from "../runtime/x87.js";
 import { sub_437780 } from "./C437693.js";
 import { sub_402cb0 } from "./CPtr.js";
 import { sub_467000 } from "./CStringTable.js";
-import { CStaticObject, setClass, sub_4027e0, sub_428752, sub_4289a0, sub_43b187, sub_43c130 } from "./classes.ts";
+import { CStaticObject, setClass, sub_43b187, sub_43c130 } from "./classes.ts";
 import { sub_46956c, sub_469efb, sub_46a378 } from "./crt.js";
 import { sub_402d20 } from "./free_402d20.js";
 import { sub_408a70, sub_408a92 } from "./free_407e51.js";
 import { sub_416790 } from "./free_40f126.js";
 import { sub_437760, sub_4383b0 } from "./free_433b20.js";
 // </imports>
-
-// Port of sub_415090 — PseudoC-result/sub_415090.c; ghidra fcn.00415090.c; disasm 0x415090
-// ctor: thiscall (this, world, packedPos, ownerPlayer), ret 0xc (0x4150cf). _abi.json: (ecx, s0, s1, s2).
-export function sub_415090(arg1: any, arg2: any, arg3: any, arg4: any) {
-  // 0x415096..0x41509e: push [ebp+0xc]; push [ebp+8]; ecx = this; call sub_4027e0 (CStaticObject ctor)
-  sub_4027e0(arg1, arg2, arg3);
-  setClass(arg1, CHotelHQ);              // 0x4150a3: mov dword [ebx], 0x477644
-  arg1.field_0xc = 1;                   // 0x4150a9: mov dword [ebx+0xc], 1
-  arg1.field_0x14 = arg4;               // 0x4150b0..0x4150b3: mov eax, [ebp+0x10]; mov [ebx+0x14], eax
-  arg1.field_0x44 = 0;                  // 0x4150b6: mov dword [ebx+0x44], 0
-  // 0x4150bd..0x4150c2: push 0x10; ecx = [ebx+8] (not read by sub_43b187, _abi.json); call sub_43b187
-  const eax = sub_43b187(0x10);
-  arg1.field_0x4c = (eax << 16) >> 16;  // 0x4150c7: mov word [ebx+0x4c], ax (int16)
-  return arg1;                          // 0x4150cb: mov eax, ebx
-}
 
 // vtable 0x477644
 export class CHotelHQ extends CStaticObject {
@@ -552,7 +537,7 @@ export class CHotelHQ extends CStaticObject {
         let esi: any = zeroInit(sub_46a378(0x30), 'CCommand_Id30');   // decision X2 (ctor sub_4289a0 = CCommand_Id30)
         if (esi) {                          // 0x415d93..0x415d95: test esi, esi; je 0x415da4
           // 0x415d97..0x415d9d: push ebx; push [ebx+8]; ecx = esi; call sub_4289a0
-          esi = sub_4289a0(esi, this.field_0x8, this);
+          esi = esi.initCommandId30(this.field_0x8, this);
         }
         // 0x415da4..0x415da8: push esi; ecx = [ebx+8]; call sub_43b297; 0x415dad: jmp 0x415dd8
         return this.field_0x8.issueCommand(esi);
@@ -564,7 +549,7 @@ export class CHotelHQ extends CStaticObject {
         let esi: any = zeroInit(sub_46a378(0x28), 'CCommand_Id24');   // decision X2 (ctor sub_428752 = CCommand_Id24)
         if (esi) {                          // 0x415dbb..0x415dbd: test esi, esi; je 0x415dcf
           // 0x415dbf..0x415dc8: push dword [ebp+8]; push ebx; push [ebx+8]; ecx = esi; call sub_428752
-          esi = sub_428752(esi, this.field_0x8, this, commandId);
+          esi = esi.initCommandId24(this.field_0x8, this, commandId);
         }
         // 0x415dcf..0x415dd3: push esi; ecx = [ebx+8]; call sub_43b297
         return this.field_0x8.issueCommand(esi);
@@ -1005,5 +990,21 @@ export class CHotelHQ extends CStaticObject {
     // _abi.json: params [ecx] (Q1).
     getStructureClass(): any {
       return 2; // 0x416763: mov eax, 0x2; 0x416769: ret
+    }
+
+    // Port of sub_415090 — PseudoC-result/sub_415090.c; ghidra fcn.00415090.c; disasm 0x415090
+    // ctor: thiscall (this, world, packedPos, ownerPlayer), ret 0xc (0x4150cf). _abi.json: (ecx, s0, s1, s2).
+    /** Constructor (CHotelHQ). */
+    initHotelHQ(world: any, packedPos: any, ownerPlayer: any): any {
+      // 0x415096..0x41509e: push [ebp+0xc]; push [ebp+8]; ecx = this; call sub_4027e0 (CStaticObject ctor)
+      this.initStaticObject(world, packedPos);
+      setClass(this, CHotelHQ);              // 0x4150a3: mov dword [ebx], 0x477644
+      this.field_0xc = 1;                   // 0x4150a9: mov dword [ebx+0xc], 1
+      this.field_0x14 = ownerPlayer;               // 0x4150b0..0x4150b3: mov eax, [ebp+0x10]; mov [ebx+0x14], eax
+      this.field_0x44 = 0;                  // 0x4150b6: mov dword [ebx+0x44], 0
+      // 0x4150bd..0x4150c2: push 0x10; ecx = [ebx+8] (not read by sub_43b187, _abi.json); call sub_43b187
+      const eax = sub_43b187(0x10);
+      this.field_0x4c = (eax << 16) >> 16;  // 0x4150c7: mov word [ebx+0x4c], ax (int16)
+      return this;                          // 0x4150cb: mov eax, ebx
     }
 }

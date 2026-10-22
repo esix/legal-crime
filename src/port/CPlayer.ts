@@ -44,7 +44,7 @@ import { add, div, fcomSW, fromDouble, fromInt32, mul, sub, toDouble, toFloat32 
 import { sub_414d80 } from "./CList.js";
 import { sub_402cb0, sub_403430, sub_420a90 } from "./CPtr.js";
 import { sub_467000 } from "./CStringTable.js";
-import { CGameObject, setClass, sub_404bc0, sub_4274b5, sub_43b187 } from "./classes.ts";
+import { CGameObject, setClass, sub_43b187 } from "./classes.ts";
 import { sub_469170, sub_469210, sub_46956c, sub_469ecf, sub_469efb, sub_46a378, sub_46a388, sub_46b8e8, sub_46c675 } from "./crt.js";
 import { sub_402cd0 } from "./free_402000.js";
 import { sub_402d20 } from "./free_402d20.js";
@@ -54,82 +54,6 @@ import { sub_420b10, sub_420b20, sub_4212c2 } from "./free_41bf1c.js";
 import { sub_430be8, sub_432dc0 } from "./free_42ff42.js";
 import { sub_437760, sub_4383b0 } from "./free_433b20.js";
 // </imports>
-
-// Port of sub_4305a0 — PseudoC-result/sub_4305a0.c; ghidra fcn.004305a0.c; disasm 0x4305a0
-// CPlayer ctor: thiscall (this, s0 = cash, s1 = CWorld*, s2 = index (word)), ret 0xc (0x43075f).
-export function sub_4305a0(arg1: any, s0: any, s1: any, s2: any) {
-  const esi = arg1;                                   // 0x4305a8: mov esi, ecx
-  sub_404bc0(esi);                                    // 0x4305aa..0x4305ac: ecx = esi; call sub_404bc0 (CGameObject ctor)
-  esi.field_0x10 = s0 | 0;                            // 0x4305b1..0x4305b4: ecx = [ebp+8]; mov [esi+0x10], ecx
-  esi.field_0x14 = 0;                                 // 0x4305b7..0x4305b9: xor ecx, ecx; mov [esi+0x14], ecx
-  esi.field_0x18 = 0;                                 // 0x4305bc: mov [esi+0x18], ecx
-  esi.field_0x1c = 0;                                 // 0x4305bf: mov [esi+0x1c], ecx
-  esi.field_0x8c = 0;                                 // 0x4305c2: mov [esi+0x8c], ecx
-  // 0x4305c8..0x4305d9: push ecx (0, dtor); push 0x4208f0 (CPtr ctor); push 8; push 4;
-  // lea ecx, [esi+0x1b0]; push ecx; call sub_46b8e8 (__vec_ctor, caller cleanup: add esp 0x1c @0x430685)
-  sub_46b8e8(esi.field_0x1b0, 4, 8, 0x4208f0, 0);
-  setClass(esi, CPlayer);                             // 0x4305de: mov dword [esi], 0x488858
-  // 0x4305e4..0x430651: six string-table lookups (group 0x14, idx 3..8) into the char*[6] global 0x4a139c
-  G.data_4a139c[0] = sub_467000(G.data_4a0cc0, 0x14, 3);  // 0x4305e4..0x4305f2: mov [0x4a139c], eax
-  G.data_4a139c[1] = sub_467000(G.data_4a0cc0, 0x14, 4);  // 0x4305f7..0x430605: mov [0x4a13a0], eax
-  G.data_4a139c[2] = sub_467000(G.data_4a0cc0, 0x14, 5);  // 0x43060a..0x430618: mov [0x4a13a4], eax
-  G.data_4a139c[3] = sub_467000(G.data_4a0cc0, 0x14, 6);  // 0x43061d..0x43062b: mov [0x4a13a8], eax
-  G.data_4a139c[4] = sub_467000(G.data_4a0cc0, 0x14, 7);  // 0x430630..0x43063e: mov [0x4a13ac], eax
-  G.data_4a139c[5] = sub_467000(G.data_4a0cc0, 0x14, 8);  // 0x430643..0x430651: mov [0x4a13b0], eax
-  // 0x430656..0x43065f: push 0x488794 ("Unknown"); lea ecx, [esi+0x20]; push ecx; call sub_469210 (strcpy)
-  sub_469210(esi.field_0x20, 0x488794);
-  esi.field_0x8 = s1;                                 // 0x430664..0x430667: ecx = [ebp+0xc]; mov [esi+0x8], ecx
-  esi.field_0xc = 1;                                  // 0x43066a..0x43066f: mov ecx, 1; mov [esi+0xc], ecx
-  esi.field_0x88 = 1;                                 // 0x430672: mov [esi+0x88], ecx
-  esi.field_0xcc = lo16s(s2);                         // 0x430678..0x43067c: mov cx, word [ebp+0x10]; mov word [esi+0xcc], cx
-  let bx: any = 0;                                         // 0x430683: xor ebx, ebx
-  // 0x430688: jmp 0x430762
-  do {
-    // 0x430762..0x430767: fldz; movsx ecx, bx; lea ecx, [esi+4*ecx]
-    esi.field_0x90[i16(bx)] = toFloat32(fromInt32(0));    // 0x43076a: fstp dword [ecx+0x90]
-    esi.field_0xa4[i16(bx)] = 0;                          // 0x430770: mov dword [ecx+0xa4], 0
-    esi.field_0xb8[i16(bx)] = toFloat32(fromInt32(0));    // 0x43077a..0x43077c: fldz; fstp dword [ecx+0xb8]
-    bx = (bx + 1) & 0xffff;                               // 0x430782: inc bx
-  } while (bx < 0x5);                                     // 0x430784..0x430788: cmp bx, 5; jb 0x430762 (unsigned)
-  // 0x43078a: jmp 0x43068d
-  esi.field_0x90[0] = toFloat32(fromDouble(ro_f32(0x48879c)));  // 0x43068d..0x430693: fld dword [0x48879c] (100.0f); fstp dword [esi+0x90]
-  bx = 0;                                             // 0x430699: xor ebx, ebx
-  do {
-    esi.field_0x130[i16(bx)].field_0x0 = 0;           // 0x43069b..0x43069e: movsx ecx, bx; mov word [esi+8*ecx+0x130], 0
-    bx = (bx + 1) & 0xffff;                           // 0x4306a8: inc bx
-  } while (bx < 0x10);                                // 0x4306aa..0x4306ae: cmp bx, 0x10; jb 0x43069b (unsigned)
-  bx = 0;                                             // 0x4306b0: xor ebx, ebx
-  const var_8 = zeroInit({}, 'CPtr');                 // [ebp-0x8] stack CPtr (decision X2 / X3)
-  const var_4 = zeroInit({}, 'CPtr');                 // [ebp-0x4] stack CPtr (decision X2 / X3)
-  do {
-    const eax = sub_402cb0(var_8, -1);                // 0x4306b2..0x4306b7: push -1; lea ecx, [ebp-8]; call sub_402cb0
-    // 0x4306bc..0x4306ce: push dword [eax]; lea ecx, [ebp-4]; push ecx; movsx ecx, bx;
-    // lea ecx, [esi+4*ecx]; add ecx, 0x1b0; call sub_420a90 (ecx = &this->field_0x1b0[bx])
-    sub_420a90(esi.field_0x1b0[i16(bx)], var_4, eax.field_0x0);
-    bx = (bx + 1) & 0xffff;                           // 0x4306d3: inc bx
-  } while (bx < 0x8);                                 // 0x4306d5..0x4306d9: cmp bx, 8; jb 0x4306b2 (unsigned)
-  const eax_1 = sub_416790();                         // 0x4306db: call sub_416790 (returns 0x3c)
-  // 0x4306e0..0x4306e6: imul ecx, eax, 0x1e; neg ecx; dec ecx; mov [esi+0x120], ecx
-  esi.field_0x120 = ((-Math.imul(eax_1, 0x1e)) - 1) | 0;
-  const eax_2 = sub_402cd0();                         // 0x4306ec: call sub_402cd0 (returns 0x2760)
-  esi.field_0x124 = ((-((eax_2 + eax_2) | 0)) - 1) | 0;   // 0x4306f1..0x4306f6: add eax, eax; neg eax; dec eax; mov [esi+0x124], eax
-  const eax_3 = sub_402cd0();                         // 0x4306fc: call sub_402cd0
-  esi.field_0x128 = ((-((eax_3 + eax_3) | 0)) - 1) | 0;   // 0x430701..0x430706: add eax, eax; neg eax; dec eax; mov [esi+0x128], eax
-  esi.field_0x1d0 = 0;                                // 0x43070c..0x43070e: xor ecx, ecx; mov word [esi+0x1d0], cx
-  esi.field_0x18 = 0;                                 // 0x430715: mov [esi+0x18], ecx (second store, Players.md quirk 3)
-  esi.field_0xce = 0xea61;                            // 0x430718: mov word [esi+0xce], 0xea61
-  bx = 0;                                             // 0x430721: mov ebx, ecx
-  do {
-    // 0x430723..0x430728: fldz; movsx ecx, bx; lea ecx, [esi+4*ecx]
-    esi.field_0xf8[i16(bx)] = toFloat32(fromInt32(0));    // 0x43072b: fstp dword [ecx+0xf8]
-    esi.field_0xe4[i16(bx)] = 0;                          // 0x430731..0x430733: xor edx, edx; mov [ecx+0xe4], edx
-    esi.field_0xd0[i16(bx)] = 0;                          // 0x430739: mov [ecx+0xd0], edx
-    esi.field_0x10c[i16(bx)] = toFloat32(fromInt32(0));   // 0x43073f..0x430741: fldz; fstp dword [ecx+0x10c]
-    bx = (bx + 1) & 0xffff;                               // 0x430747: inc bx
-  } while (bx < 0x5);                                     // 0x430749..0x43074d: cmp bx, 5; jb 0x430723 (unsigned)
-  esi.field_0x1d2 = 1;                                // 0x43074f: mov word [esi+0x1d2], 1
-  return esi;                                         // 0x430758: mov eax, esi; 0x43075f: ret 0xc
-}
 
 // vtable 0x488858
 export class CPlayer extends CGameObject {
@@ -1546,7 +1470,7 @@ export class CPlayer extends CGameObject {
       let ebx_o: any = zeroInit(sub_46a378(0x38), 'CCommand_Id22');  // decision X2 (ctor sub_4274b5 = CCommand_Id22)
       if (ebx_o) {                          // test ebx, ebx; je (skip ctor)
         // push id; push edi; push [esi+8]; ecx = ebx; call sub_4274b5 (ret 0xc); mov ebx, eax
-        ebx_o = sub_4274b5(ebx_o, this.field_0x8, edi, id);
+        ebx_o = ebx_o.initCommandId22(this.field_0x8, edi, id);
       }
       // push ebx; ecx = [esi+8]; call sub_43b297 (ret 4); jmp 0x4325c0
       return this.field_0x8.issueCommand(ebx_o);
@@ -1990,6 +1914,82 @@ export class CPlayer extends CGameObject {
       const ax = lo16s(group);                 // 0x432da7: mov ax, word [ebp+8]
       this.field_0x1d0 = ax;                  // 0x432dab..0x432dae: ecx = [ebp-4]; mov word [ecx+0x1d0], ax
       return ax;                              // ax-only result (_abi.json); upper eax bits are the caller's stale eax
+    }
+
+    // Port of sub_4305a0 — PseudoC-result/sub_4305a0.c; ghidra fcn.004305a0.c; disasm 0x4305a0
+    // CPlayer ctor: thiscall (this, s0 = cash, s1 = CWorld*, s2 = index (word)), ret 0xc (0x43075f).
+    /** Constructor (CPlayer). */
+    initPlayer(cash: any, CWorld: any, index: any): any {
+      this.initGameObjectDefault();                                    // 0x4305aa..0x4305ac: ecx = esi; call sub_404bc0 (CGameObject ctor)
+      this.field_0x10 = cash | 0;                            // 0x4305b1..0x4305b4: ecx = [ebp+8]; mov [esi+0x10], ecx
+      this.field_0x14 = 0;                                 // 0x4305b7..0x4305b9: xor ecx, ecx; mov [esi+0x14], ecx
+      this.field_0x18 = 0;                                 // 0x4305bc: mov [esi+0x18], ecx
+      this.field_0x1c = 0;                                 // 0x4305bf: mov [esi+0x1c], ecx
+      this.field_0x8c = 0;                                 // 0x4305c2: mov [esi+0x8c], ecx
+      // 0x4305c8..0x4305d9: push ecx (0, dtor); push 0x4208f0 (CPtr ctor); push 8; push 4;
+      // lea ecx, [esi+0x1b0]; push ecx; call sub_46b8e8 (__vec_ctor, caller cleanup: add esp 0x1c @0x430685)
+      sub_46b8e8(this.field_0x1b0, 4, 8, 0x4208f0, 0);
+      setClass(this, CPlayer);                             // 0x4305de: mov dword [esi], 0x488858
+      // 0x4305e4..0x430651: six string-table lookups (group 0x14, idx 3..8) into the char*[6] global 0x4a139c
+      G.data_4a139c[0] = sub_467000(G.data_4a0cc0, 0x14, 3);  // 0x4305e4..0x4305f2: mov [0x4a139c], eax
+      G.data_4a139c[1] = sub_467000(G.data_4a0cc0, 0x14, 4);  // 0x4305f7..0x430605: mov [0x4a13a0], eax
+      G.data_4a139c[2] = sub_467000(G.data_4a0cc0, 0x14, 5);  // 0x43060a..0x430618: mov [0x4a13a4], eax
+      G.data_4a139c[3] = sub_467000(G.data_4a0cc0, 0x14, 6);  // 0x43061d..0x43062b: mov [0x4a13a8], eax
+      G.data_4a139c[4] = sub_467000(G.data_4a0cc0, 0x14, 7);  // 0x430630..0x43063e: mov [0x4a13ac], eax
+      G.data_4a139c[5] = sub_467000(G.data_4a0cc0, 0x14, 8);  // 0x430643..0x430651: mov [0x4a13b0], eax
+      // 0x430656..0x43065f: push 0x488794 ("Unknown"); lea ecx, [esi+0x20]; push ecx; call sub_469210 (strcpy)
+      sub_469210(this.field_0x20, 0x488794);
+      this.field_0x8 = CWorld;                                 // 0x430664..0x430667: ecx = [ebp+0xc]; mov [esi+0x8], ecx
+      this.field_0xc = 1;                                  // 0x43066a..0x43066f: mov ecx, 1; mov [esi+0xc], ecx
+      this.field_0x88 = 1;                                 // 0x430672: mov [esi+0x88], ecx
+      this.field_0xcc = lo16s(index);                         // 0x430678..0x43067c: mov cx, word [ebp+0x10]; mov word [esi+0xcc], cx
+      let bx: any = 0;                                         // 0x430683: xor ebx, ebx
+      // 0x430688: jmp 0x430762
+      do {
+        // 0x430762..0x430767: fldz; movsx ecx, bx; lea ecx, [esi+4*ecx]
+        this.field_0x90[i16(bx)] = toFloat32(fromInt32(0));    // 0x43076a: fstp dword [ecx+0x90]
+        this.field_0xa4[i16(bx)] = 0;                          // 0x430770: mov dword [ecx+0xa4], 0
+        this.field_0xb8[i16(bx)] = toFloat32(fromInt32(0));    // 0x43077a..0x43077c: fldz; fstp dword [ecx+0xb8]
+        bx = (bx + 1) & 0xffff;                               // 0x430782: inc bx
+      } while (bx < 0x5);                                     // 0x430784..0x430788: cmp bx, 5; jb 0x430762 (unsigned)
+      // 0x43078a: jmp 0x43068d
+      this.field_0x90[0] = toFloat32(fromDouble(ro_f32(0x48879c)));  // 0x43068d..0x430693: fld dword [0x48879c] (100.0f); fstp dword [esi+0x90]
+      bx = 0;                                             // 0x430699: xor ebx, ebx
+      do {
+        this.field_0x130[i16(bx)].field_0x0 = 0;           // 0x43069b..0x43069e: movsx ecx, bx; mov word [esi+8*ecx+0x130], 0
+        bx = (bx + 1) & 0xffff;                           // 0x4306a8: inc bx
+      } while (bx < 0x10);                                // 0x4306aa..0x4306ae: cmp bx, 0x10; jb 0x43069b (unsigned)
+      bx = 0;                                             // 0x4306b0: xor ebx, ebx
+      const var_8 = zeroInit({}, 'CPtr');                 // [ebp-0x8] stack CPtr (decision X2 / X3)
+      const var_4 = zeroInit({}, 'CPtr');                 // [ebp-0x4] stack CPtr (decision X2 / X3)
+      do {
+        const eax = sub_402cb0(var_8, -1);                // 0x4306b2..0x4306b7: push -1; lea ecx, [ebp-8]; call sub_402cb0
+        // 0x4306bc..0x4306ce: push dword [eax]; lea ecx, [ebp-4]; push ecx; movsx ecx, bx;
+        // lea ecx, [esi+4*ecx]; add ecx, 0x1b0; call sub_420a90 (ecx = &this->field_0x1b0[bx])
+        sub_420a90(this.field_0x1b0[i16(bx)], var_4, eax.field_0x0);
+        bx = (bx + 1) & 0xffff;                           // 0x4306d3: inc bx
+      } while (bx < 0x8);                                 // 0x4306d5..0x4306d9: cmp bx, 8; jb 0x4306b2 (unsigned)
+      const eax_1 = sub_416790();                         // 0x4306db: call sub_416790 (returns 0x3c)
+      // 0x4306e0..0x4306e6: imul ecx, eax, 0x1e; neg ecx; dec ecx; mov [esi+0x120], ecx
+      this.field_0x120 = ((-Math.imul(eax_1, 0x1e)) - 1) | 0;
+      const eax_2 = sub_402cd0();                         // 0x4306ec: call sub_402cd0 (returns 0x2760)
+      this.field_0x124 = ((-((eax_2 + eax_2) | 0)) - 1) | 0;   // 0x4306f1..0x4306f6: add eax, eax; neg eax; dec eax; mov [esi+0x124], eax
+      const eax_3 = sub_402cd0();                         // 0x4306fc: call sub_402cd0
+      this.field_0x128 = ((-((eax_3 + eax_3) | 0)) - 1) | 0;   // 0x430701..0x430706: add eax, eax; neg eax; dec eax; mov [esi+0x128], eax
+      this.field_0x1d0 = 0;                                // 0x43070c..0x43070e: xor ecx, ecx; mov word [esi+0x1d0], cx
+      this.field_0x18 = 0;                                 // 0x430715: mov [esi+0x18], ecx (second store, Players.md quirk 3)
+      this.field_0xce = 0xea61;                            // 0x430718: mov word [esi+0xce], 0xea61
+      bx = 0;                                             // 0x430721: mov ebx, ecx
+      do {
+        // 0x430723..0x430728: fldz; movsx ecx, bx; lea ecx, [esi+4*ecx]
+        this.field_0xf8[i16(bx)] = toFloat32(fromInt32(0));    // 0x43072b: fstp dword [ecx+0xf8]
+        this.field_0xe4[i16(bx)] = 0;                          // 0x430731..0x430733: xor edx, edx; mov [ecx+0xe4], edx
+        this.field_0xd0[i16(bx)] = 0;                          // 0x430739: mov [ecx+0xd0], edx
+        this.field_0x10c[i16(bx)] = toFloat32(fromInt32(0));   // 0x43073f..0x430741: fldz; fstp dword [ecx+0x10c]
+        bx = (bx + 1) & 0xffff;                               // 0x430747: inc bx
+      } while (bx < 0x5);                                     // 0x430749..0x43074d: cmp bx, 5; jb 0x430723 (unsigned)
+      this.field_0x1d2 = 1;                                // 0x43074f: mov word [esi+0x1d2], 1
+      return this;                                         // 0x430758: mov eax, esi; 0x43075f: ret 0xc
     }
 
     vt5c(...args: any[]): any { return (this as any).recomputeEconomy(...args); }   // call sites not yet resolved

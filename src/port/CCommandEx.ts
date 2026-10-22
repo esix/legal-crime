@@ -7,7 +7,7 @@
 import { zeroInit } from "../runtime/layouts.js";
 import { hi16s, hi16u, lo16s, ref } from "../runtime/mem.js";
 import { sub_402cb0, sub_403430, sub_4208f0, sub_420a90 } from "./CPtr.js";
-import { CCommand, setClass, sub_426a90, sub_426af5 } from "./classes.ts";
+import { CCommand, setClass } from "./classes.ts";
 import { sub_46af0c } from "./crt.js";
 // </imports>
 
@@ -25,7 +25,7 @@ export class CCommandEx extends CCommand {
     destroyCommand(flags: any): any {
       if (this) {                              // 0x424336..0x424338: test ebx, ebx; je 0x424356
         setClass(this, CCommandEx);               // 0x42433a: mov dword [ebx], 0x480bac
-        sub_426af5(this);                      // 0x424340..0x424342: ecx = ebx; call sub_426af5 (CCommand dtor)
+        this.destructCommand();                      // 0x424340..0x424342: ecx = ebx; call sub_426af5 (CCommand dtor)
         if (flags & 0x1) {                     // 0x424347..0x42434b: test byte [ebp+8], 1; je 0x424356
           sub_46af0c(this);                    // 0x42434d..0x424353: push ebx; call sub_46af0c (operator delete); add esp, 4
         }
@@ -221,28 +221,28 @@ export class CCommandEx extends CCommand {
       return esi;                             // 0x4279df: mov eax, esi
     }
 
+    // Port of sub_4278b5 — PseudoC-result/sub_4278b5.c; ghidra fcn.004278b5.c; disasm 0x4278b5
+    // ctor (world = 0); fastcall (ecx = this), plain ret (0x4278dd).
+    /** Constructor (CCommandEx). */
+    initCommandExDefault(): any {
+      this.initCommand(0);                     // 0x4278bb..0x4278bf: push 0; ecx = ebx; call sub_426a90 (CCommand ctor, ret 4)
+      sub_4208f0(this.field_0x54);             // 0x4278c4..0x4278c7: lea ecx, [ebx+0x54]; call sub_4208f0 (CPtr = 0)
+      setClass(this, CCommandEx);                 // 0x4278cc: mov dword [ebx], 0x480bac
+      this.resetPositionHistory();                        // 0x4278d2..0x4278d4: ecx = ebx; call sub_427910
+      return this;                             // 0x4278d9: mov eax, ebx
+    }
+
+    // Port of sub_4278e0 — PseudoC-result/sub_4278e0.c; ghidra fcn.004278e0.c; disasm 0x4278e0
+    // ctor; thiscall (this, world), ret 4 (0x427909).
+    /** Constructor (CCommandEx). */
+    initCommandEx(world: any): any {
+      this.initCommand(world);                  // 0x4278e6..0x4278eb: push [ebp+8]; ecx = ebx; call sub_426a90 (ret 4)
+      sub_4208f0(this.field_0x54);             // 0x4278f0..0x4278f3: lea ecx, [ebx+0x54]; call sub_4208f0
+      setClass(this, CCommandEx);                 // 0x4278f8: mov dword [ebx], 0x480bac
+      this.resetPositionHistory();                        // 0x4278fe..0x427900: ecx = ebx; call sub_427910
+      return this;                             // 0x427905: mov eax, ebx
+    }
+
     vt8c(...args: any[]): any { return (this as any).getTargetObject(...args); }   // call sites not yet resolved
-}
-
-// Port of sub_4278b5 — PseudoC-result/sub_4278b5.c; ghidra fcn.004278b5.c; disasm 0x4278b5
-// ctor (world = 0); fastcall (ecx = this), plain ret (0x4278dd).
-export function sub_4278b5(arg1: any) {
-  const ebx = arg1;                       // 0x4278b9: mov ebx, ecx
-  sub_426a90(ebx, 0);                     // 0x4278bb..0x4278bf: push 0; ecx = ebx; call sub_426a90 (CCommand ctor, ret 4)
-  sub_4208f0(ebx.field_0x54);             // 0x4278c4..0x4278c7: lea ecx, [ebx+0x54]; call sub_4208f0 (CPtr = 0)
-  setClass(ebx, CCommandEx);                 // 0x4278cc: mov dword [ebx], 0x480bac
-  ebx.resetPositionHistory();                        // 0x4278d2..0x4278d4: ecx = ebx; call sub_427910
-  return ebx;                             // 0x4278d9: mov eax, ebx
-}
-
-// Port of sub_4278e0 — PseudoC-result/sub_4278e0.c; ghidra fcn.004278e0.c; disasm 0x4278e0
-// ctor; thiscall (this, world), ret 4 (0x427909).
-export function sub_4278e0(arg1: any, arg2: any) {
-  const ebx = arg1;                       // 0x4278e4: mov ebx, ecx
-  sub_426a90(ebx, arg2);                  // 0x4278e6..0x4278eb: push [ebp+8]; ecx = ebx; call sub_426a90 (ret 4)
-  sub_4208f0(ebx.field_0x54);             // 0x4278f0..0x4278f3: lea ecx, [ebx+0x54]; call sub_4208f0
-  setClass(ebx, CCommandEx);                 // 0x4278f8: mov dword [ebx], 0x480bac
-  ebx.resetPositionHistory();                        // 0x4278fe..0x427900: ecx = ebx; call sub_427910
-  return ebx;                             // 0x427905: mov eax, ebx
 }
 

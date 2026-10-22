@@ -26,25 +26,11 @@ import { hi16s, idiv32, lo16s, ugt, ult, unported } from "../runtime/mem.js";
 import { sub_437780 } from "./C437693.js";
 import { sub_402cb0, sub_403430 } from "./CPtr.js";
 import { sub_467000 } from "./CStringTable.js";
-import { CCharacter, setClass, sub_4284b0, sub_428752, sub_42a150, sub_43b187 } from "./classes.ts";
+import { CCharacter, setClass, sub_43b187 } from "./classes.ts";
 import { sub_46a378 } from "./crt.js";
 import { sub_408a92, sub_408b92 } from "./free_407e51.js";
 import { sub_437760, sub_4383b0 } from "./free_433b20.js";
 // </imports>
-
-// Port of sub_42edf0 — PseudoC-result/sub_42edf0.c; ghidra fcn.0042edf0.c; disasm 0x42edf0..0x42ee2c
-// CCadillac ctor; thiscall (this, s0 = world, s1 = host, s2 = player), ret 0xc. Returns this.
-export function sub_42edf0(arg1: any, arg2: any, arg3: any, arg4: any) {
-  const esi = arg1;                       // 0x42edf5: mov esi, ecx
-  // 0x42edf7..0x42ee04: push [ebp+0x10]; push 5; push [ebp+0xc]; push [ebp+8]; ecx = esi; call sub_42a150 (ret 0x10)
-  sub_42a150(esi, arg2, arg3, 0x5, arg4);
-  setClass(esi, CCadillac);                 // 0x42ee09: mov dword [esi], 0x48563c
-  // 0x42ee0f..0x42ee25: for (bx = 0; bx < 4 (jb, unsigned 16-bit); bx++) dword [esi + 4*bx + 0xfc] = 0
-  for (let bx: any = 0; ult(bx, 0x4); bx = (bx + 1) & 0xffff) {
-    esi.field_0xfc[bx] = 0;               // 0x42ee11..0x42ee14: movsx ecx, bx; mov dword [esi+4*ecx+0xfc], 0
-  }
-  return esi;                             // 0x42ee27: mov eax, esi; ret 0xc
-}
 
 // vtable 0x48563c
 export class CCadillac extends CCharacter {
@@ -194,7 +180,7 @@ export class CCadillac extends CCharacter {
           let ebx_o: any = zeroInit(sub_46a378(0x28), 'CCommand_Id24');   // decision X2 (ctor sub_428752 = CCommand_Id24)
           if (ebx_o) {                        // 0x42f116..0x42f118: test ebx, ebx; je 0x42f128
             // 0x42f11a..0x42f121: push edi; push esi; push [esi+8]; ecx = ebx; call sub_428752 (ret 0xc)
-            ebx_o = sub_428752(ebx_o, this.field_0x8, this, di);   // 0x42f126: mov ebx, eax
+            ebx_o = ebx_o.initCommandId24(this.field_0x8, this, di);   // 0x42f126: mov ebx, eax
           }
           // 0x42f128..0x42f12c: push ebx; ecx = [esi+8]; call sub_43b297 (ret 4)
           return this.field_0x8.issueCommand(ebx_o);   // 0x42f131..0x42f135: ret 4 (eax = its result)
@@ -229,7 +215,7 @@ export class CCadillac extends CCharacter {
       let esi_o: any = zeroInit(sub_46a378(0x60), 'CCommand_Id23');   // decision X2 (ctor sub_4284b0 = CCommand_Id23)
       if (esi_o) {                            // 0x42f185..0x42f187: test esi, esi; je 0x42f19b
         // 0x42f189..0x42f194: push 0; push ebx; push edi; ecx = [ebp-4]; push [ecx]; ecx = esi; call sub_4284b0 (ret 0x10)
-        esi_o = sub_4284b0(esi_o, this.field_0x8, edi, this, 0);   // 0x42f199: mov esi, eax
+        esi_o = esi_o.initCommandId23(this.field_0x8, edi, this, 0);   // 0x42f199: mov esi, eax
       }
       // 0x42f19b..0x42f1a1: push esi; ecx = [[ebp-4]] (world); call sub_43b297 (ret 4)
       return this.field_0x8.issueCommand(esi_o); // 0x42f1a6..0x42f1ac: ret 8 (eax = its result)
@@ -605,6 +591,20 @@ export class CCadillac extends CCharacter {
     getTypeName(): any {
       // 0x42fd33..0x42fd3c: push 0; push 0x23; ecx = 0x4a0cc0; call sub_467000 (ret 8)
       return sub_467000(G.data_4a0cc0, 0x23, 0);   // 0x42fd41..0x42fd42: ret (eax = its result)
+    }
+
+    // Port of sub_42edf0 — PseudoC-result/sub_42edf0.c; ghidra fcn.0042edf0.c; disasm 0x42edf0..0x42ee2c
+    // CCadillac ctor; thiscall (this, s0 = world, s1 = host, s2 = player), ret 0xc. Returns this.
+    /** Constructor (CCadillac). */
+    initCadillac(world: any, host: any, player: any): any {
+      // 0x42edf7..0x42ee04: push [ebp+0x10]; push 5; push [ebp+0xc]; push [ebp+8]; ecx = esi; call sub_42a150 (ret 0x10)
+      this.initCharacter(world, host, 0x5, player);
+      setClass(this, CCadillac);                 // 0x42ee09: mov dword [esi], 0x48563c
+      // 0x42ee0f..0x42ee25: for (bx = 0; bx < 4 (jb, unsigned 16-bit); bx++) dword [esi + 4*bx + 0xfc] = 0
+      for (let bx: any = 0; ult(bx, 0x4); bx = (bx + 1) & 0xffff) {
+        this.field_0xfc[bx] = 0;               // 0x42ee11..0x42ee14: movsx ecx, bx; mov dword [esi+4*ecx+0xfc], 0
+      }
+      return this;                             // 0x42ee27: mov eax, esi; ret 0xc
     }
 }
 

@@ -15,7 +15,7 @@ import { sub_407800, sub_407820 } from "./CApp_part1.js";
 import { sub_41ab62 } from "./CApp_part2.js";
 import { sub_41d670 } from "./CApp_part5.js";
 import { sub_41f2b0, sub_41f2c7, sub_41f3c2, sub_41f3e0, sub_41f670 } from "./CList.js";
-import { sub_407d50, sub_45d0b0, sub_45dd30 } from "./classes.ts";
+import { sub_45dd30 } from "./classes.ts";
 import { sub_46a378 } from "./crt.js";
 import { sub_407830, sub_407ce7, sub_407d14 } from "./free_402000.js";
 import { sub_419290, sub_41a648 } from "./free_4167a0.js";
@@ -60,7 +60,7 @@ export function sub_45d146(arg1, s0) {
         zeroInit(esi, 'CRefItem_48e390');             // decision X2: new memory is zero-filled
         if (esi !== 0) {                              // 0x45d1d6..0x45d1d8: test esi, esi; je 0x45d1ea
           // 0x45d1da..0x45d1e8: push dword [this+0x8]; push ebx; ecx = esi; call sub_45d0b0; mov esi, eax
-          esi = sub_45d0b0(esi, ebx, var_1c.field_0x8);
+          esi = esi.initRefItem48e390(ebx, var_1c.field_0x8);
         }
         if (esi !== 0) {                              // 0x45d1ea..0x45d1ec: test esi, esi; je 0x45d20b
           // 0x45d1ee..0x45d1f9: push esi; push 0x8; ecx = [ebp-0x4]; call sub_41f3e0; cmp ax, 0x1; je 0x45d227
@@ -161,7 +161,7 @@ export function sub_45d330(arg1, s0) {
 export function sub_45d356(arg1) {
   const ebx = arg1;                                   // 0x45d35d: mov ebx, ecx
   const var_8 = zeroInit({}, 'CDib');                 // [ebp-0x8] stack CDib (decision X2 for stack-local structs)
-  sub_407d50(var_8);                                  // 0x45d35f..0x45d362: lea ecx, [ebp-0x8]; call sub_407d50 (CDib ctor)
+  var_8.initDib();                                  // 0x45d35f..0x45d362: lea ecx, [ebp-0x8]; call sub_407d50 (CDib ctor)
   // 0x45d367..0x45d381: push 0; push 0; push 0x48e35c ("Pics\MessSend.bmp", _globals.md l.2004); ecx = [0x477994];
   //                     call sub_407820; push eax; call sub_407830; add esp, 0x10.
   // The caller pushes 4 slots (_abi.json params s0..s3; _abi.md §8 proven: sub_45d356 0x45d37c). All pushed

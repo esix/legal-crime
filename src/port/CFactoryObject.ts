@@ -1,7 +1,7 @@
 // CFactoryObject — vtable 0x475f30, base CGameObject 0x475f9c, adds no fields (GameObjectBase.md §2).
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
-import { CGameObject, setClass, sub_404bc0 } from "./classes.ts";
+import { CGameObject, setClass } from "./classes.ts";
 // </imports>
 
 // vtable 0x475f30
@@ -42,6 +42,15 @@ export class CFactoryObject extends CGameObject {
       return; // eax not set: original returns caller's stale eax
     }
 
+    // Port of sub_404ba0 — PseudoC-result/sub_404ba0.c; ghidra fcn.00404ba0.c; disasm 0x404ba0
+    // ctor (fastcall, ecx = this), plain `ret` (0x404bb7).
+    /** Constructor (CFactoryObject). */
+    initFactoryObject(): any {
+      this.initGameObjectDefault();                       // 0x404ba4..0x404ba8: ebx = ecx; ecx = ebx; call sub_404bc0 (CGameObject ctor)
+      setClass(this, CFactoryObject);                // 0x404bad: mov dword [ebx], 0x475f30
+      return this;                            // 0x404bb3: mov eax, ebx
+    }
+
     vt5c(...args: any[]): any { return (this as any).validateCommand(...args); }   // call sites not yet resolved
 
     vt60(...args: any[]): any { return (this as any).onBeforeIssue(...args); }   // call sites not yet resolved
@@ -51,10 +60,3 @@ export class CFactoryObject extends CGameObject {
     vt68(...args: any[]): any { return (this as any).onAfterIssue(...args); }   // call sites not yet resolved
 }
 
-// Port of sub_404ba0 — PseudoC-result/sub_404ba0.c; ghidra fcn.00404ba0.c; disasm 0x404ba0
-// ctor (fastcall, ecx = this), plain `ret` (0x404bb7).
-export function sub_404ba0(arg1: any) {
-  sub_404bc0(arg1);                       // 0x404ba4..0x404ba8: ebx = ecx; ecx = ebx; call sub_404bc0 (CGameObject ctor)
-  setClass(arg1, CFactoryObject);                // 0x404bad: mov dword [ebx], 0x475f30
-  return arg1;                            // 0x404bb3: mov eax, ebx
-}

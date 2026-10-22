@@ -5,22 +5,10 @@
 // <imports>
 import { zeroInit } from "../runtime/layouts.js";
 import { localRef } from "../runtime/mem.js";
-import { CControl_Id02, setClass, sub_404352, sub_415090, sub_42a150, sub_4305a0, sub_4383e0, sub_43b626, sub_461510, sub_463ee0 } from "./classes.ts";
+import { CControl_Id02, setClass, sub_43b626 } from "./classes.ts";
 import { sub_46a378 } from "./crt.js";
 import { sub_408ca0 } from "./free_407e51.js";
 // </imports>
-
-// Port of sub_404390 — PseudoC-result/sub_404390.c; ghidra fcn.00404390.c; disasm 0x404390
-// ctor: thiscall (this, id, kind, name, a5, a6, a7), ret 0x18 (0x4043c6).
-export function sub_404390(arg1: any, arg2: any, arg3: any, arg4: any, arg5: any, arg6: any, arg7: any) {
-  // 0x404396..0x4043a1: push [ebp+0x10]; push [ebp+0xc]; push [ebp+8]; ecx = ebx; call sub_404352 (ret 0xc)
-  sub_404352(arg1, arg2, arg3, arg4);
-  setClass(arg1, CControl_Id02Ex);                // 0x4043a6: mov dword [ebx], 0x47613c
-  arg1.field_0x78 = arg5 | 0;             // 0x4043ac..0x4043af: eax = [ebp+0x14]; mov dword [ebx+0x78], eax
-  arg1.field_0x7c = (arg6 << 16) >> 16;   // 0x4043b2..0x4043b6: ax = word [ebp+0x18]; mov word [ebx+0x7c], ax
-  arg1.field_0x7e = (arg7 << 16) >> 16;   // 0x4043ba..0x4043be: ax = word [ebp+0x1c]; mov word [ebx+0x7e], ax
-  return arg1;                            // 0x4043c2: mov eax, ebx
-}
 
 // vtable 0x47613c
 export class CControl_Id02Ex extends CControl_Id02 {
@@ -52,7 +40,7 @@ export class CControl_Id02Ex extends CControl_Id02 {
           const s2 = this.field_0x10;
           const s1 = this.field_0x8;          // 0x40441e..0x404423: edx = world; push edx
           const s0 = s1.getStartingMoney();          // 0x404424..0x404426: ecx = edx; call sub_404c20 (plain `ret`: no slot); 0x40442b: push eax
-          edi = sub_4305a0(edi, s0, s1, s2);  // 0x40442c..0x404433: ecx = edi; call sub_4305a0 (ret 0xc); edi = eax
+          edi = edi.initPlayer(s0, s1, s2);  // 0x40442c..0x404433: ecx = edi; call sub_4305a0 (ret 0xc); edi = eax
         }
         esi = edi;                            // 0x404435: mov esi, edi
         this.field_0x8.registerObject(esi);      // 0x404437..0x40443f: push esi; ecx = world; call sub_43a990 (ret 4)
@@ -65,7 +53,7 @@ export class CControl_Id02Ex extends CControl_Id02 {
             const s2 = this.field_0x10;       // 0x404599: push dword [ebx+0x10] (int16 widened push, forwarded to sub_4305a0)
             const s1 = this.field_0x8;        // 0x40459c..0x40459f: ecx = [ebx+8]; push ecx
             const s0 = s1.getStartingMoney();        // 0x4045a0: call sub_404c20; 0x4045a5: push eax
-            edi = sub_4383e0(edi, s0, s1, s2);   // 0x4045a6..0x4045ad: ecx = edi; call sub_4383e0 (ret 0xc); edi = eax
+            edi = edi.initLocalPlayer(s0, s1, s2);   // 0x4045a6..0x4045ad: ecx = edi; call sub_4383e0 (ret 0xc); edi = eax
           }
           esi = edi;                          // 0x4045af: mov esi, edi
           this.field_0x8.registerObject(esi);    // 0x4045b1..0x4045b7: push esi; ecx = [ebx+8]; call sub_43a990
@@ -77,7 +65,7 @@ export class CControl_Id02Ex extends CControl_Id02 {
             const s2 = this.field_0x10;       // 0x4045d7: push dword [ebx+0x10] (int16 widened push, forwarded to sub_4305a0)
             const s1 = this.field_0x8;        // 0x4045da..0x4045dd: ecx = [ebx+8]; push ecx
             const s0 = s1.getStartingMoney();        // 0x4045de: call sub_404c20; 0x4045e3: push eax
-            edi = sub_461510(edi, s0, s1, s2);   // 0x4045e4..0x4045eb: ecx = edi; call sub_461510 (ret 0xc); edi = eax
+            edi = edi.initAIPlayer(s0, s1, s2);   // 0x4045e4..0x4045eb: ecx = edi; call sub_461510 (ret 0xc); edi = eax
           }
           esi = edi;                          // 0x4045ed: mov esi, edi
           this.field_0x8.registerObject(esi);    // 0x4045ef..0x4045f5: push esi; ecx = [ebx+8]; call sub_43a990
@@ -118,7 +106,7 @@ export class CControl_Id02Ex extends CControl_Id02 {
         if (edi) {                            // 0x40449f..0x4044a1: test edi, edi; je 0x4044b3
           zeroInit(edi, 'CHotelHQ');          // decision X2 (ctor sub_415090, vtable 0x477644)
           // 0x4044a3..0x4044ac: push esi; push dword [ebp-0x18]; push dword [ebx+8]; ecx = edi; call sub_415090 (ret 0xc)
-          edi = sub_415090(edi, this.field_0x8, var_18.get(), esi);   // 0x4044b1: edi = eax
+          edi = edi.initHotelHQ(this.field_0x8, var_18.get(), esi);   // 0x4044b1: edi = eax
         }
         this.field_0x8.registerObject(edi);      // 0x4044b3..0x4044bc: push edi; ecx = world ([ebp-4]); call sub_43a990
         let var_14: any = sub_46a378(0xfc);        // 0x4044c1..0x4044d0: push 0xfc; call operator new; [ebp-0x14] = eax
@@ -128,7 +116,7 @@ export class CControl_Id02Ex extends CControl_Id02 {
           //                     only edi; esi and 0 stay on the stack as sub_42a150's 3rd/4th slots)
           const eax_3 = this.field_0x8.findFreeRoadCellNearObject(edi);
           // 0x4044e3..0x4044ec: push eax; push world; ecx = [ebp-0x14]; call sub_42a150 (ret 0x10)
-          var_14 = sub_42a150(var_14, this.field_0x8, eax_3, 0, esi);   // 0x4044f1: [ebp-0x14] = eax
+          var_14 = var_14.initCharacter(this.field_0x8, eax_3, 0, esi);   // 0x4044f1: [ebp-0x14] = eax
         }
         this.field_0x8.registerObject(var_14);   // 0x4044f4..0x4044fc: push [ebp-0x14]; ecx = world; call sub_43a990
         let var_10: any = sub_46a378(0xfc);        // 0x404501..0x404510: push 0xfc; call operator new; [ebp-0x10] = eax
@@ -137,7 +125,7 @@ export class CControl_Id02Ex extends CControl_Id02 {
           // 0x404515..0x40451e: push esi; push 1; push edi; ecx = world; call sub_43b955 (ret 4: consumes only edi)
           const eax_4 = this.field_0x8.findFreeRoadCellNearObject(edi);
           // 0x404523..0x40452c: push eax; push world; ecx = [ebp-0x10]; call sub_42a150 (ret 0x10)
-          var_10 = sub_42a150(var_10, this.field_0x8, eax_4, 1, esi);   // 0x404531: [ebp-0x10] = eax
+          var_10 = var_10.initCharacter(this.field_0x8, eax_4, 1, esi);   // 0x404531: [ebp-0x10] = eax
         }
         this.field_0x8.registerObject(var_10);   // 0x404534..0x40453c: push [ebp-0x10]; ecx = world; call sub_43a990
         // 0x404541: jmp 0x404572
@@ -146,7 +134,7 @@ export class CControl_Id02Ex extends CControl_Id02 {
         let edi: any = sub_46a378(0x8);            // 0x40454f..0x404559: push 8; call operator new; add esp, 4
         if (edi) {                            // 0x40455b..0x40455d: test edi, edi; je 0x404569
           zeroInit(edi, 'CNetMsg_491400');    // decision X2 (ctor sub_463ee0, vtable 0x491400)
-          edi = sub_463ee0(edi, esi);         // 0x40455f..0x404567: push esi; ecx = edi; call sub_463ee0 (ret 4); edi = eax
+          edi = edi.initNetMsg491400(esi);         // 0x40455f..0x404567: push esi; ecx = edi; call sub_463ee0 (ret 4); edi = eax
         }
         this.field_0x8.addVictoryCondition(edi);      // 0x404569..0x40456d: push edi; ecx = [ebx+8]; call sub_43c198 (ret 4)
       }
@@ -159,6 +147,19 @@ export class CControl_Id02Ex extends CControl_Id02 {
     /** Returns the episode-file player id (+0x7e) assigned to the created player. */
     getEpisodePlayerId(): any {
       return this.field_0x7e;                 // 0x404c6a: mov ax, word [eax+0x7e]
+    }
+
+    // Port of sub_404390 — PseudoC-result/sub_404390.c; ghidra fcn.00404390.c; disasm 0x404390
+    // ctor: thiscall (this, id, kind, name, a5, a6, a7), ret 0x18 (0x4043c6).
+    /** Constructor (CControl_Id02Ex). */
+    initControlId02Ex(id: any, kind: any, name: any, a5: any, a6: any, a7: any): any {
+      // 0x404396..0x4043a1: push [ebp+0x10]; push [ebp+0xc]; push [ebp+8]; ecx = ebx; call sub_404352 (ret 0xc)
+      this.initControlId02(id, kind, name);
+      setClass(this, CControl_Id02Ex);                // 0x4043a6: mov dword [ebx], 0x47613c
+      this.field_0x78 = a5 | 0;             // 0x4043ac..0x4043af: eax = [ebp+0x14]; mov dword [ebx+0x78], eax
+      this.field_0x7c = (a6 << 16) >> 16;   // 0x4043b2..0x4043b6: ax = word [ebp+0x18]; mov word [ebx+0x7c], ax
+      this.field_0x7e = (a7 << 16) >> 16;   // 0x4043ba..0x4043be: ax = word [ebp+0x1c]; mov word [ebx+0x7e], ax
+      return this;                            // 0x4043c2: mov eax, ebx
     }
 
     vt6c(...args: any[]): any { return (this as any).getEpisodePlayerId(...args); }   // call sites not yet resolved

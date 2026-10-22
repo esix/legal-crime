@@ -21,64 +21,11 @@ import { zeroInit } from "../runtime/layouts.js";
 import { hi16s, i16, lo16s, lo16u, localRef, pack16, ugt } from "../runtime/mem.js";
 import { div, fcomSW, fromDouble, fromInt32, mul, toFloat32 } from "../runtime/x87.js";
 import { sub_402cb0, sub_403430 } from "./CPtr.js";
-import { CPlayer, setClass, sub_427000, sub_4274b5, sub_4284b0, sub_4287f0, sub_428bc8, sub_4305a0 } from "./classes.ts";
+import { CPlayer, setClass } from "./classes.ts";
 import { sub_46a378, sub_46a388 } from "./crt.js";
 import { sub_416790 } from "./free_40f126.js";
 import { sub_461660 } from "./free_45f460.js";
 // </imports>
-
-// Port of sub_461510 — PseudoC-result/sub_461510.c; ghidra fcn.00461510.c; disasm 0x461510
-// CAIPlayer ctor: thiscall (ecx = this, s0..s2 forwarded to the CPlayer ctor sub_4305a0), ret 0xc (0x461657).
-export function sub_461510(arg1: any, arg2: any, arg3: any, arg4: any) {
-  const ebx = arg1;                         // 0x461515: mov ebx, ecx
-  // 0x461517..0x461522: push [ebp+0x10]; push [ebp+0xc]; push [ebp+8]; ecx = ebx; call sub_4305a0 (ret 0xc)
-  sub_4305a0(ebx, arg2, arg3, arg4);
-  setClass(ebx, CAIPlayer);                   // 0x461527: mov dword [ebx], 0x4911bc
-  ebx.field_0x1d8 = 0;                      // 0x46152d..0x46152f: xor ecx, ecx; mov [ebx+0x1d8], ecx
-  ebx.field_0x1d4 = 0;                      // 0x461535: mov [ebx+0x1d4], ecx
-  ebx.field_0x1e0 = 0;                      // 0x46153b: mov [ebx+0x1e0], ecx
-  ebx.field_0x1dc = 0;                      // 0x461541: mov [ebx+0x1dc], ecx
-  // 0x461547: call sub_46a388 (CRT clock(), crt-library.md §3.1 — NOT rand, see spec_gaps)
-  const eax_1 = sub_46a388();
-  // 0x46154c..0x461555: mov ecx, 3; cdq; idiv ecx; inc edx; mov [ebx+0x1f8], edx (signed remainder + 1)
-  ebx.field_0x1f8 = (((eax_1 | 0) % 3) + 1) | 0;
-  const eax_2 = sub_46a388();               // 0x46155b: call sub_46a388 (clock)
-  // 0x461560..0x461568: mov ecx, 0x270f; cdq; idiv ecx; mov [0x491178], edx (AI LCG seed, sub_461660)
-  G.data_491178 = ((eax_2 | 0) % 0x270f) | 0;
-  ebx.field_0x1f4 = 0;                      // 0x46156e..0x461570: xor ecx, ecx; mov [ebx+0x1f4], ecx
-  ebx.field_0x1f0 = 0;                      // 0x461576: mov [ebx+0x1f0], ecx
-  ebx.field_0x1e4 = 0;                      // 0x46157c: mov [ebx+0x1e4], ecx
-  ebx.field_0x1e8 = 0;                      // 0x461582: mov [ebx+0x1e8], ecx
-  ebx.field_0x1ec = 0;                      // 0x461588: mov [ebx+0x1ec], ecx
-  // 0x46158e..0x461596: push 0x3f19999a; push ecx (0); ecx = ebx; call sub_432d00 (ret 8)
-  CPlayer.prototype.setBribeShare.call(ebx, 0, Math.fround(0.6));     // float32 bits 0x3f19999a = 0.6f
-  // 0x46159b..0x4615a4: push 0x3e4ccccd; push 1; ecx = ebx; call sub_432d00
-  CPlayer.prototype.setBribeShare.call(ebx, 1, Math.fround(0.2));     // float32 bits 0x3e4ccccd = 0.2f
-  CPlayer.prototype.setBribeShare.call(ebx, 2, 0);                    // 0x4615a9..0x4615af: push 0; push 2; ecx = ebx; call sub_432d00 (0.0f)
-  CPlayer.prototype.setBribeShare.call(ebx, 3, 0);                    // 0x4615b4..0x4615ba: push 0; push 3; ecx = ebx; call sub_432d00 (0.0f)
-  // 0x4615bf..0x4615c8: push 0x3e4ccccd; push 4; ecx = ebx; call sub_432d00
-  CPlayer.prototype.setBribeShare.call(ebx, 4, Math.fround(0.2));     // float32 bits 0x3e4ccccd = 0.2f
-  let si: any = 0;                               // 0x4615cd: xor esi, esi
-  do {
-    // 0x4615cf..0x4615d4: xor ecx, ecx; movsx edx, si; mov [ebx+4*edx+0x210], ecx
-    ebx.field_0x210[i16(si)] = 0;
-    si = (si + 1) & 0xffff;                 // 0x4615db: inc si
-  } while (si < 0xd);                       // 0x4615dd..0x4615e1: cmp si, 0xd; jb 0x4615cf (unsigned 16-bit)
-  ebx.field_0x210[0] = 1;                   // 0x4615e3..0x4615e8: mov eax, 1; mov [ebx+0x210], eax
-  ebx.field_0x210[1] = 5;                   // 0x4615ee: mov dword [ebx+0x214], 5
-  ebx.field_0x210[2] = 1;                   // 0x4615f8: mov [ebx+0x218], eax
-  ebx.field_0x210[3] = 0x19;                // 0x4615fe: mov dword [ebx+0x21c], 0x19
-  ebx.field_0x210[4] = 0x61a80;             // 0x461608: mov dword [ebx+0x220], 0x61a80
-  ebx.field_0x210[10] = 0;                  // 0x461612: mov [ebx+0x238], ecx (0)
-  ebx.field_0x210[11] = 0;                  // 0x461618: mov [ebx+0x23c], ecx (0)
-  ebx.field_0x210[12] = 0xc;                // 0x46161e: mov dword [ebx+0x240], 0xc
-  ebx.field_0x210[5] = 0x3c;                // 0x461628: mov dword [ebx+0x224], 0x3c
-  ebx.field_0x210[6] = 0x1e;                // 0x461632: mov dword [ebx+0x228], 0x1e
-  ebx.field_0x210[7] = 0;                   // 0x46163c: mov [ebx+0x22c], ecx (0)
-  ebx.field_0x210[8] = 0;                   // 0x461642: mov [ebx+0x230], ecx (0)
-  ebx.field_0x210[9] = 0xa;                 // 0x461648: mov dword [ebx+0x234], 0xa
-  return ebx;                               // 0x461652: mov eax, ebx; ret 0xc
-}
 
 // vtable 0x4911bc
 export class CAIPlayer extends CPlayer {
@@ -126,7 +73,7 @@ export class CAIPlayer extends CPlayer {
       let edi: any = zeroInit(sub_46a378(0x64), 'CCommand_Id34');   // decision X2 (ctor sub_428bc8 = CCommand_Id34)
       if (edi) {                                // 0x461735..0x461737: test edi, edi; je 0x46174b
         // 0x461739..0x461744: push [ebp+0xc]; push esi; push [[ebp-4]] (world); ecx = edi; call sub_428bc8 (ret 0xc)
-        edi = sub_428bc8(edi, this.field_0x8, esi, unit);   // 0x461749: mov edi, eax
+        edi = edi.initCommandId34(this.field_0x8, esi, unit);   // 0x461749: mov edi, eax
       }
       const eax_4 = this.getObjectId();       // 0x46174b..0x46174f: ecx = ebx; call [vt+8] (own id)
       edi.setIssuingPlayerId(eax_4);             // 0x461752..0x461757: push eax; ecx = edi; call [vt+0x84]
@@ -226,7 +173,7 @@ export class CAIPlayer extends CPlayer {
           edi = zeroInit(sub_46a378(0x60), 'CCommand_Id23');   // decision X2 (ctor sub_4284b0 = CCommand_Id23)
           if (edi) {                            // 0x461a0e..0x461a10: test edi, edi; je 0x461a27
             // 0x461a12..0x461a20: push 3; push esi; push [ebx+0x1f4]; push [ebx+8]; ecx = edi; call sub_4284b0 (ret 0x10)
-            edi = sub_4284b0(edi, this.field_0x8, this.field_0x1f4, unit, 3);   // 0x461a25: mov edi, eax
+            edi = edi.initCommandId23(this.field_0x8, this.field_0x1f4, unit, 3);   // 0x461a25: mov edi, eax
           }
           const eax_a = this.getObjectId();   // 0x461a27..0x461a2b: ecx = ebx; call [vt+8]
           edi.vt84(eax_a);         // 0x461a2e..0x461a33: push eax; ecx = edi; call [vt+0x84]
@@ -247,7 +194,7 @@ export class CAIPlayer extends CPlayer {
             edi = zeroInit(sub_46a378(0x60), 'CCommand_Id23');   // decision X2
             if (edi) {                          // 0x461a70..0x461a72: test edi, edi; je 0x461a88
               // 0x461a74..0x461a81: push 3; push esi; push [ebp-0x14]; push [[ebp-4]] (world); ecx = edi; call sub_4284b0
-              edi = sub_4284b0(edi, this.field_0x8, var_14, unit, 3);   // 0x461a86: mov edi, eax
+              edi = edi.initCommandId23(this.field_0x8, var_14, unit, 3);   // 0x461a86: mov edi, eax
             }
             const eax_b = this.getObjectId(); // 0x461a88..0x461a8c: ecx = ebx; call [vt+8]
             edi.vt84(eax_b);       // 0x461a8f..0x461a94: push eax; ecx = edi; call [vt+0x84]
@@ -268,7 +215,7 @@ export class CAIPlayer extends CPlayer {
             edi = zeroInit(sub_46a378(0x60), 'CCommand_Id23');   // decision X2
             if (edi) {                          // 0x461acf..0x461ad1: test edi, edi; je 0x461ae5
               // 0x461ad3..0x461ade: push 3; push esi; push [ebp-0x10]; push [ebx+8]; ecx = edi; call sub_4284b0
-              edi = sub_4284b0(edi, this.field_0x8, var_10, unit, 3);   // 0x461ae3: mov edi, eax
+              edi = edi.initCommandId23(this.field_0x8, var_10, unit, 3);   // 0x461ae3: mov edi, eax
             }
             const eax_c = this.getObjectId(); // 0x461ae5..0x461ae9: ecx = ebx; call [vt+8]
             edi.vt84(eax_c);       // 0x461aec..0x461af1: push eax; ecx = edi; call [vt+0x84]
@@ -313,7 +260,7 @@ export class CAIPlayer extends CPlayer {
       edi = zeroInit(sub_46a378(0x60), 'CCommand_Id23');   // decision X2
       if (edi) {                                // 0x4619c8..0x4619ca: test edi, edi; je 0x4619de
         // 0x4619cc..0x4619d7: push 2; push esi; push [ebp-0xc]; push [ebx+8]; ecx = edi; call sub_4284b0
-        edi = sub_4284b0(edi, this.field_0x8, var_c, unit, 2);   // 0x4619dc: mov edi, eax
+        edi = edi.initCommandId23(this.field_0x8, var_c, unit, 2);   // 0x4619dc: mov edi, eax
       }
       const eax_d = this.getObjectId();       // 0x4619de..0x4619e2: ecx = ebx; call [vt+8]
       edi.setIssuingPlayerId(eax_d);             // 0x4619e5..0x4619ea: push eax; ecx = edi; call [vt+0x84]
@@ -358,7 +305,7 @@ export class CAIPlayer extends CPlayer {
       let esi: any = zeroInit(sub_46a378(0x38), 'CCommand_Id22');   // decision X2 (ctor sub_4274b5 = CCommand_Id22)
       if (esi) {                                // 0x461ba4..0x461ba6: test esi, esi; je 0x461bb7
         // 0x461ba8..0x461bb0: push 0; push edi; push [ebx+8]; ecx = esi; call sub_4274b5 (ret 0xc)
-        esi = sub_4274b5(esi, this.field_0x8, edi, 0);   // 0x461bb5: mov esi, eax
+        esi = esi.initCommandId22(this.field_0x8, edi, 0);   // 0x461bb5: mov esi, eax
       }
       const eax_1 = this.getObjectId();       // 0x461bb7..0x461bbb: ecx = ebx; call [vt+8]
       esi.setIssuingPlayerId(eax_1);             // 0x461bbe..0x461bc3: push eax; ecx = esi; call [vt+0x84]
@@ -401,7 +348,7 @@ export class CAIPlayer extends CPlayer {
       let esi: any = zeroInit(sub_46a378(0x38), 'CCommand_Id22');   // decision X2 (ctor sub_4274b5 = CCommand_Id22)
       if (esi) {                                // 0x461c72..0x461c74: test esi, esi; je 0x461c86
         // 0x461c76..0x461c7f: push edi; push [ebp-4]; push [ebx+8]; ecx = esi; call sub_4274b5 (ret 0xc)
-        esi = sub_4274b5(esi, this.field_0x8, var_4, edi);   // 0x461c84: mov esi, eax
+        esi = esi.initCommandId22(this.field_0x8, var_4, edi);   // 0x461c84: mov esi, eax
       }
       const eax_1 = this.getObjectId();       // 0x461c86..0x461c8a: ecx = ebx; call [vt+8]
       esi.vt84(eax_1);             // 0x461c8d..0x461c92: push eax; ecx = esi; call [vt+0x84]
@@ -536,7 +483,7 @@ export class CAIPlayer extends CPlayer {
       let p: any = zeroInit(sub_46a378(0x38), 'CCommand_Id21');   // decision X2 (ctor sub_427000 = CCommand_Id21)
       if (p) {                                  // 0x461e6b..0x461e6d: test ebx, ebx; je 0x461e81
         // 0x461e6f..0x461e7a: push [ebp-0x10]; push [ebp-0x18]; push [esi+8]; ecx = ebx; call sub_427000 (ret 0xc)
-        p = sub_427000(p, this.field_0x8, var_18, var_10);   // 0x461e7f: mov ebx, eax
+        p = p.initCommandId21(this.field_0x8, var_18, var_10);   // 0x461e7f: mov ebx, eax
       }
       const eax_2 = this.getObjectId();       // 0x461e81..0x461e85: ecx = esi; call [vt+8]
       p.vt84(eax_2);                 // 0x461e88..0x461e8d: push eax; ecx = ebx; call [vt+0x84]
@@ -803,7 +750,7 @@ export class CAIPlayer extends CPlayer {
       let esi: any = zeroInit(sub_46a378(0x28), 'CCommand_Id26');   // decision X2 (ctor sub_4287f0 = CCommand_Id26)
       if (esi) {                                          // 0x462427..0x462429: test esi, esi; je 0x46243b
         // 0x46242b..0x462434: push &[ebp-0x14]; push [ebx+8]; ecx = esi; call sub_4287f0 (ret 8); 0x462439: mov esi, eax
-        esi = sub_4287f0(esi, this.field_0x8, var_14);
+        esi = esi.initCommandId26(this.field_0x8, var_14);
       }
       // 0x46243b..0x46243f: ecx = ebx; call [vt+0x8]
       const eax_8 = this.getObjectId();
@@ -1029,6 +976,59 @@ export class CAIPlayer extends CPlayer {
       // UNVERIFIED: only ax is computed; the upper 16 bits of eax are the upper half of the `this` pointer
       // (_abi.json returns "eax"). The 16-bit value is returned; each caller extends ax itself.
       return ((this.field_0xcc + 1) << 16) >> 16;
+    }
+
+    // Port of sub_461510 — PseudoC-result/sub_461510.c; ghidra fcn.00461510.c; disasm 0x461510
+    // CAIPlayer ctor: thiscall (ecx = this, s0..s2 forwarded to the CPlayer ctor sub_4305a0), ret 0xc (0x461657).
+    /** Constructor (CAIPlayer). */
+    initAIPlayer(arg2: any, arg3: any, arg4: any): any {
+      // 0x461517..0x461522: push [ebp+0x10]; push [ebp+0xc]; push [ebp+8]; ecx = ebx; call sub_4305a0 (ret 0xc)
+      this.initPlayer(arg2, arg3, arg4);
+      setClass(this, CAIPlayer);                   // 0x461527: mov dword [ebx], 0x4911bc
+      this.field_0x1d8 = 0;                      // 0x46152d..0x46152f: xor ecx, ecx; mov [ebx+0x1d8], ecx
+      this.field_0x1d4 = 0;                      // 0x461535: mov [ebx+0x1d4], ecx
+      this.field_0x1e0 = 0;                      // 0x46153b: mov [ebx+0x1e0], ecx
+      this.field_0x1dc = 0;                      // 0x461541: mov [ebx+0x1dc], ecx
+      // 0x461547: call sub_46a388 (CRT clock(), crt-library.md §3.1 — NOT rand, see spec_gaps)
+      const eax_1 = sub_46a388();
+      // 0x46154c..0x461555: mov ecx, 3; cdq; idiv ecx; inc edx; mov [ebx+0x1f8], edx (signed remainder + 1)
+      this.field_0x1f8 = (((eax_1 | 0) % 3) + 1) | 0;
+      const eax_2 = sub_46a388();               // 0x46155b: call sub_46a388 (clock)
+      // 0x461560..0x461568: mov ecx, 0x270f; cdq; idiv ecx; mov [0x491178], edx (AI LCG seed, sub_461660)
+      G.data_491178 = ((eax_2 | 0) % 0x270f) | 0;
+      this.field_0x1f4 = 0;                      // 0x46156e..0x461570: xor ecx, ecx; mov [ebx+0x1f4], ecx
+      this.field_0x1f0 = 0;                      // 0x461576: mov [ebx+0x1f0], ecx
+      this.field_0x1e4 = 0;                      // 0x46157c: mov [ebx+0x1e4], ecx
+      this.field_0x1e8 = 0;                      // 0x461582: mov [ebx+0x1e8], ecx
+      this.field_0x1ec = 0;                      // 0x461588: mov [ebx+0x1ec], ecx
+      // 0x46158e..0x461596: push 0x3f19999a; push ecx (0); ecx = ebx; call sub_432d00 (ret 8)
+      CPlayer.prototype.setBribeShare.call(this, 0, Math.fround(0.6));     // float32 bits 0x3f19999a = 0.6f
+      // 0x46159b..0x4615a4: push 0x3e4ccccd; push 1; ecx = ebx; call sub_432d00
+      CPlayer.prototype.setBribeShare.call(this, 1, Math.fround(0.2));     // float32 bits 0x3e4ccccd = 0.2f
+      CPlayer.prototype.setBribeShare.call(this, 2, 0);                    // 0x4615a9..0x4615af: push 0; push 2; ecx = ebx; call sub_432d00 (0.0f)
+      CPlayer.prototype.setBribeShare.call(this, 3, 0);                    // 0x4615b4..0x4615ba: push 0; push 3; ecx = ebx; call sub_432d00 (0.0f)
+      // 0x4615bf..0x4615c8: push 0x3e4ccccd; push 4; ecx = ebx; call sub_432d00
+      CPlayer.prototype.setBribeShare.call(this, 4, Math.fround(0.2));     // float32 bits 0x3e4ccccd = 0.2f
+      let si: any = 0;                               // 0x4615cd: xor esi, esi
+      do {
+        // 0x4615cf..0x4615d4: xor ecx, ecx; movsx edx, si; mov [ebx+4*edx+0x210], ecx
+        this.field_0x210[i16(si)] = 0;
+        si = (si + 1) & 0xffff;                 // 0x4615db: inc si
+      } while (si < 0xd);                       // 0x4615dd..0x4615e1: cmp si, 0xd; jb 0x4615cf (unsigned 16-bit)
+      this.field_0x210[0] = 1;                   // 0x4615e3..0x4615e8: mov eax, 1; mov [ebx+0x210], eax
+      this.field_0x210[1] = 5;                   // 0x4615ee: mov dword [ebx+0x214], 5
+      this.field_0x210[2] = 1;                   // 0x4615f8: mov [ebx+0x218], eax
+      this.field_0x210[3] = 0x19;                // 0x4615fe: mov dword [ebx+0x21c], 0x19
+      this.field_0x210[4] = 0x61a80;             // 0x461608: mov dword [ebx+0x220], 0x61a80
+      this.field_0x210[10] = 0;                  // 0x461612: mov [ebx+0x238], ecx (0)
+      this.field_0x210[11] = 0;                  // 0x461618: mov [ebx+0x23c], ecx (0)
+      this.field_0x210[12] = 0xc;                // 0x46161e: mov dword [ebx+0x240], 0xc
+      this.field_0x210[5] = 0x3c;                // 0x461628: mov dword [ebx+0x224], 0x3c
+      this.field_0x210[6] = 0x1e;                // 0x461632: mov dword [ebx+0x228], 0x1e
+      this.field_0x210[7] = 0;                   // 0x46163c: mov [ebx+0x22c], ecx (0)
+      this.field_0x210[8] = 0;                   // 0x461642: mov [ebx+0x230], ecx (0)
+      this.field_0x210[9] = 0xa;                 // 0x461648: mov dword [ebx+0x234], 0xa
+      return this;                               // 0x461652: mov eax, ebx; ret 0xc
     }
 
     vt12c(...args: any[]): any { return (this as any).recruitBestUnit(...args); }   // call sites not yet resolved

@@ -3,19 +3,9 @@
 // field_0x10 = int16 event code.
 // <imports>
 import { lo16s } from "../runtime/mem.js";
-import { CRefItem_4777f8, setClass, sub_417650 } from "./classes.ts";
+import { CRefItem_4777f8, setClass } from "./classes.ts";
 import { sub_46af0c } from "./crt.js";
 // </imports>
-
-// Port of sub_417620 — PseudoC-result/sub_417620.c; ghidra fcn.00417620.c; disasm 0x417620
-// Ctor. __thiscall (ecx = this), 3 stack slots (ret 0xc): s0 = target, s1 = code (low word read), s2 = time.
-export function sub_417620(arg1: any, arg2: any, arg3: any, arg4: any) {
-    sub_417650(arg1, arg2);             // 0x417626..0x41762b: push [ebp+8]; mov ecx, ebx; call sub_417650
-    arg1.field_0xc.field_0x0 = arg4 >>> 0;  // 0x417630..0x417633: eax = [ebp+0x10]; mov [ebx+0xc], eax (CPtr u32)
-    arg1.field_0x10 = lo16s(arg3);      // 0x417636..0x41763a: mov ax, word [ebp+0xc]; mov word [ebx+0x10], ax
-    setClass(arg1, CRefItem_4777f0);            // 0x41763e: mov dword [ebx], 0x4777f0
-    return arg1;                        // 0x417644: mov eax, ebx
-}
 
 // vtable 0x4777f0
 export class CRefItem_4777f0 extends CRefItem_4777f8 {
@@ -31,6 +21,7 @@ export class CRefItem_4777f0 extends CRefItem_4777f8 {
             }
         return this;                        // 0x4176ac: mov eax, ebx
     }
+
     // Port of sub_4175e0 — PseudoC-result/sub_4175e0.c; ghidra fcn.004175e0.c; disasm 0x4175e0
     // __thiscall (ecx = this), 1 stack slot (ret 4): s0 = out CPtr. *out = this->+0xc; returns out.
     /** Copies the event's scheduled time (+0xc) into outTime and returns it. */
@@ -48,4 +39,14 @@ export class CRefItem_4777f0 extends CRefItem_4777f8 {
         return this.field_0x10;             // 0x41760a: mov ax, word [eax+0x10] (ax-only return)
     }
 
+    // Port of sub_417620 — PseudoC-result/sub_417620.c; ghidra fcn.00417620.c; disasm 0x417620
+    // Ctor. __thiscall (ecx = this), 3 stack slots (ret 0xc): s0 = target, s1 = code (low word read), s2 = time.
+    /** Constructor (CRefItem_4777f0). */
+    initRefItem4777f0(arg2: any, arg3: any, arg4: any): any {
+        this.initRefItem4777f8(arg2);             // 0x417626..0x41762b: push [ebp+8]; mov ecx, ebx; call sub_417650
+        this.field_0xc.field_0x0 = arg4 >>> 0;  // 0x417630..0x417633: eax = [ebp+0x10]; mov [ebx+0xc], eax (CPtr u32)
+        this.field_0x10 = lo16s(arg3);      // 0x417636..0x41763a: mov ax, word [ebp+0xc]; mov word [ebx+0x10], ax
+        setClass(this, CRefItem_4777f0);            // 0x41763e: mov dword [ebx], 0x4777f0
+        return this;                        // 0x417644: mov eax, ebx
+    }
 }

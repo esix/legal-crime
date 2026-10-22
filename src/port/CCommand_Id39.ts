@@ -5,40 +5,11 @@
 // <imports>
 import { zeroInit } from "../runtime/layouts.js";
 import { sub_402cb0 } from "./CPtr.js";
-import { CCommand, CCommandEx, CCommand_Id23, setClass, sub_426af5, sub_4284b0, sub_429ae0 } from "./classes.ts";
+import { CCommand, CCommandEx, CCommand_Id23, setClass } from "./classes.ts";
 import { sub_46af0c } from "./crt.js";
 import { sub_402d20 } from "./free_402d20.js";
 import { sub_416790 } from "./free_40f126.js";
 // </imports>
-
-// Port of sub_4292e0 — PseudoC-result/sub_4292e0.c; ghidra fcn.004292e0.c; disasm 0x4292e0
-// ctor: thiscall (this, world, s1, s2, s3), ret 0x10 (0x429372).
-export function sub_4292e0(arg1: any, arg2: any, arg3: any, arg4: any, arg5: any) {
-  const esi = arg3;                       // 0x4292e9: esi = [ebp+0xc]
-  const edi = arg5;                       // 0x4292ec: edi = [ebp+0x14]
-  // 0x4292ef..0x4292f1: push 3; push esi  (stay on the stack as sub_4284b0's 3rd/4th slots)
-  // 0x4292f2..0x4292f6: ecx = esi; call [vt+0x12c] (CCharacter/CCop sub_424120, plain `ret` 0x424130: no stack slot)
-  // s1 is always a CCharacter: the only caller (0x42c494) is sub_42c1f6 = CCharacter vt+0xc0, passing its own
-  // `this` (esi). Building classes' slot +0x12c (sub_439320) is `ret 4` and would shift the slots, but is not reached.
-  const eax_1 = esi.getHostObject();
-  // 0x4292fc..0x429302: push eax; push [ebp+8]; ecx = this; call sub_4284b0 (ret 0x10)
-  //                     -> (world, s1->vt[0x12c](), s1, mode 3)
-  sub_4284b0(arg1, arg2, eax_1, esi, 3);
-  setClass(arg1, CCommand_Id39);                // 0x429307: mov dword [ebx], 0x483e54
-  CCommand.prototype.freeArgLists.call(arg1);                       // 0x42930d..0x42930f: ecx = ebx; free the three heap buffers
-  CCommand.prototype.allocArgLists.call(arg1, 1, 3, 1);              // 0x429314..0x42931c: push 1; push 3; push 1; ecx = ebx (n14=1, n18=3, n1c=1)
-  const ax_1 = esi.getObjectId();      // 0x429321..0x429325: ecx = esi; call [vt+8] (returns ax)
-  arg1.field_0x14[0] = (ax_1 << 16) >> 16;   // 0x429328..0x42932b: mov word [[ebx+0x14]], ax
-  const ax_2 = edi.getObjectId();      // 0x42932e..0x429332: ecx = edi; call [vt+8]
-  // 0x429335..0x42933d: lea ecx,[ebx+0x18] (local alias, saved in [ebp-4]); mov word [[ebx+0x18]], ax
-  arg1.field_0x18[0] = (ax_2 << 16) >> 16;
-  const ax_3 = arg4.getObjectId();    // 0x429340..0x429345: ecx = [ebp+0x10]; call [vt+8]
-  arg1.field_0x18[1] = (ax_3 << 16) >> 16;   // 0x429348..0x42934d: mov word [[ebx+0x18]+2], ax
-  const ax_4 = edi.getObjectId();      // 0x429351..0x429355: ecx = edi; call [vt+8]
-  arg1.field_0x18[2] = (ax_4 << 16) >> 16;   // 0x429358..0x42935d: mov word [[ebx+0x18]+4], ax
-  arg1.field_0x1c[0] = 3;                 // 0x429361..0x429364: mov dword [[ebx+0x1c]], 3
-  return arg1;                            // 0x42936a: mov eax, ebx
-}
 
 // vtable 0x483e54
 export class CCommand_Id39 extends CCommand_Id23 {
@@ -114,19 +85,49 @@ export class CCommand_Id39 extends CCommand_Id23 {
         setClass(this, CCommand_Id39);              // 0x429b8a: mov dword [ebx], 0x483e54
         setClass(this, CCommand_Id23);              // 0x429b90: mov dword [ebx], 0x483a60 (CCommand_Id23, inlined)
         setClass(this, CCommandEx);              // 0x429b96: mov dword [ebx], 0x480bac (CCommandEx, inlined)
-        sub_426af5(this);                     // 0x429b9c..0x429b9e: ecx = ebx; CCommand dtor
+        this.destructCommand();                     // 0x429b9c..0x429b9e: ecx = ebx; CCommand dtor
         if (flags & 0x1) {                     // 0x429ba3..0x429ba7: test byte [ebp+8], 1; je 0x429bb2
           sub_46af0c(this);                   // 0x429ba9..0x429baf: push ebx; call sub_46af0c (operator delete); add esp, 4
         }
       }
       return this;                            // 0x429bb2: mov eax, ebx
     }
+
+    // Port of sub_4292e0 — PseudoC-result/sub_4292e0.c; ghidra fcn.004292e0.c; disasm 0x4292e0
+    // ctor: thiscall (this, world, s1, s2, s3), ret 0x10 (0x429372).
+    /** Constructor (CCommand_Id39). */
+    initCommandId39(world: any, arg3: any, arg4: any, arg5: any): any {
+      // 0x4292ef..0x4292f1: push 3; push esi  (stay on the stack as sub_4284b0's 3rd/4th slots)
+      // 0x4292f2..0x4292f6: ecx = esi; call [vt+0x12c] (CCharacter/CCop sub_424120, plain `ret` 0x424130: no stack slot)
+      // s1 is always a CCharacter: the only caller (0x42c494) is sub_42c1f6 = CCharacter vt+0xc0, passing its own
+      // `this` (esi). Building classes' slot +0x12c (sub_439320) is `ret 4` and would shift the slots, but is not reached.
+      const eax_1 = arg3.getHostObject();
+      // 0x4292fc..0x429302: push eax; push [ebp+8]; ecx = this; call sub_4284b0 (ret 0x10)
+      //                     -> (world, s1->vt[0x12c](), s1, mode 3)
+      this.initCommandId23(world, eax_1, arg3, 3);
+      setClass(this, CCommand_Id39);                // 0x429307: mov dword [ebx], 0x483e54
+      CCommand.prototype.freeArgLists.call(this);                       // 0x42930d..0x42930f: ecx = ebx; free the three heap buffers
+      CCommand.prototype.allocArgLists.call(this, 1, 3, 1);              // 0x429314..0x42931c: push 1; push 3; push 1; ecx = ebx (n14=1, n18=3, n1c=1)
+      const ax_1 = arg3.getObjectId();      // 0x429321..0x429325: ecx = esi; call [vt+8] (returns ax)
+      this.field_0x14[0] = (ax_1 << 16) >> 16;   // 0x429328..0x42932b: mov word [[ebx+0x14]], ax
+      const ax_2 = arg5.getObjectId();      // 0x42932e..0x429332: ecx = edi; call [vt+8]
+      // 0x429335..0x42933d: lea ecx,[ebx+0x18] (local alias, saved in [ebp-4]); mov word [[ebx+0x18]], ax
+      this.field_0x18[0] = (ax_2 << 16) >> 16;
+      const ax_3 = arg4.getObjectId();    // 0x429340..0x429345: ecx = [ebp+0x10]; call [vt+8]
+      this.field_0x18[1] = (ax_3 << 16) >> 16;   // 0x429348..0x42934d: mov word [[ebx+0x18]+2], ax
+      const ax_4 = arg5.getObjectId();      // 0x429351..0x429355: ecx = edi; call [vt+8]
+      this.field_0x18[2] = (ax_4 << 16) >> 16;   // 0x429358..0x42935d: mov word [[ebx+0x18]+4], ax
+      this.field_0x1c[0] = 3;                 // 0x429361..0x429364: mov dword [[ebx+0x1c]], 3
+      return this;                            // 0x42936a: mov eax, ebx
+    }
+
+    // Port of sub_430450 — PseudoC-result/sub_430450.c; ghidra fcn.00430450.c; disasm 0x430450
+    // factory default ctor (fastcall, ecx = this), plain `ret` (0x430467).
+    /** Default constructor (CCommand_Id39). */
+    initCommandId39Default(): any {
+      this.initCommandId23Default();                       // 0x430456..0x430458: ecx = ebx; CCommand_Id23 default ctor
+      setClass(this, CCommand_Id39);                // 0x43045d: mov dword [ebx], 0x483e54
+      return this;                            // 0x430463: mov eax, ebx
+    }
 }
 
-// Port of sub_430450 — PseudoC-result/sub_430450.c; ghidra fcn.00430450.c; disasm 0x430450
-// factory default ctor (fastcall, ecx = this), plain `ret` (0x430467).
-export function sub_430450(arg1: any) {
-  sub_429ae0(arg1);                       // 0x430456..0x430458: ecx = ebx; CCommand_Id23 default ctor
-  setClass(arg1, CCommand_Id39);                // 0x43045d: mov dword [ebx], 0x483e54
-  return arg1;                            // 0x430463: mov eax, ebx
-}

@@ -21,105 +21,12 @@ import { zeroInit } from "../runtime/layouts.js";
 import { hi16u, lo16s, lo16u, localRef, ugt, ule, ult, wr32 } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_10, Ordinal_WSOCK32_9 } from "../runtime/win32.js";
 import { sub_414d80, sub_41f2b0, sub_41f2c7, sub_41f3c2, sub_41f3e0, sub_41f670 } from "./CList.js";
-import { CRefItem, setClass, sub_4176c0, sub_442e25, sub_443fd0, sub_459c60, sub_45a000, sub_45a0f8, sub_45a8b5, sub_45a8e4, sub_45a956, sub_45b6e0 } from "./classes.ts";
+import { CRefItem, setClass, sub_442e25, sub_443fd0, sub_459c60, sub_45a0f8, sub_45a8b5, sub_45a8e4, sub_45a956, sub_45b6e0 } from "./classes.ts";
 import { sub_46956c, sub_46a378, sub_46af0c, sub_46b37c } from "./crt.js";
 import { sub_408b87 } from "./free_407e51.js";
 import { sub_443752, sub_443814 } from "./free_4431c0.js";
 import { sub_45a560, sub_45a908 } from "./free_457d79.js";
 // </imports>
-
-// Port of sub_45aa34 — PseudoC-result/sub_45aa34.c; ghidra fcn.0045aa34.c; disasm 0x45aa34
-// Ctor. __thiscall (ecx = this), 4 stack slots (ret 0x10): s0 = id (byte), s1 = host string (char*, inet_addr),
-// s2 = port (dword push, htons reads the low word), s3 = byte stored at +0x89.
-export function sub_45aa34(ecx: any, s0: any, s1: any, s2: any, s3: any) {
-  const esi = ecx;                                  // 0x45aa3d: mov esi, ecx
-  sub_4176c0(esi, 0);                               // 0x45aa3f..0x45aa43: push 0x0; mov ecx, esi; call sub_4176c0 (CRefItem ctor)
-  sub_41f2b0(esi.field_0x8);                        // 0x45aa48..0x45aa4b: lea ecx, [esi+0x8]; call sub_41f2b0 (CList ctor)
-  sub_41f2b0(esi.field_0x18);                       // 0x45aa50..0x45aa53: lea ecx, [esi+0x18]; call sub_41f2b0
-  sub_41f2b0(esi.field_0x28);                       // 0x45aa58..0x45aa5b: lea ecx, [esi+0x28]; call sub_41f2b0
-  sub_41f2b0(esi.field_0x38);                       // 0x45aa60..0x45aa63: lea ecx, [esi+0x38]; call sub_41f2b0
-  sub_41f2b0(esi.field_0x48);                       // 0x45aa68..0x45aa6b: lea ecx, [esi+0x48]; call sub_41f2b0
-  setClass(esi, CNetPlayerSlot);                           // 0x45aa70: mov dword [esi], 0x48df50
-  esi.field_0x88 = (s0 << 24) >> 24;                // 0x45aa76..0x45aa79: mov cl, byte [ebp+0x8]; mov byte [esi+0x88], cl
-  esi.field_0x89 = (s3 << 24) >> 24;                // 0x45aa7f..0x45aa82: mov cl, byte [ebp+0x14]; mov byte [esi+0x89], cl
-  esi.field_0x58 = 1;                               // 0x45aa88: mov dword [esi+0x58], 0x1
-  esi.field_0x5c = 0;                               // 0x45aa8f: mov dword [esi+0x5c], 0x0
-  esi.field_0x60 = sub_408b87() | 0;                // 0x45aa96..0x45aa9b: call sub_408b87; mov [esi+0x60], eax
-  esi.field_0x68 = 0;                               // 0x45aa9e: mov word [esi+0x68], 0x0
-  sub_46b37c(esi.field_0x78, 0, 0x10);              // 0x45aaa4..0x45aaac: push 0x10; push 0x0; lea ecx, [esi+0x78]; push ecx; call sub_46b37c (memset)
-  esi.field_0x78.field_0x0 = 2;                     // 0x45aab1: mov word [esi+0x78], 0x2 (sin_family = AF_INET)
-  // 0x45aab7..0x45aaba: push dword [ebp+0x10]; call 0x472c6e (WSOCK32 #9 htons)
-  esi.field_0x78.field_0x2 = Ordinal_WSOCK32_9(s2) & 0xffff; // 0x45aabf: mov word [esi+0x7a], ax (sin_port)
-  // 0x45aac3..0x45aac6: push dword [ebp+0xc]; call 0x472c50 (WSOCK32 #10 inet_addr)
-  esi.field_0x78.field_0x4 = Ordinal_WSOCK32_10(s1) >>> 0; // 0x45aacb: mov dword [esi+0x7c], eax (sin_addr)
-  let ecx_1: any = 1;                                    // 0x45aace: mov ecx, 0x1
-  esi.field_0x6a = ecx_1;                           // 0x45aad3: mov word [esi+0x6a], cx
-  esi.field_0x6c = ecx_1;                           // 0x45aad7: mov word [esi+0x6c], cx
-  esi.field_0x6e = 0;                               // 0x45aadb: mov word [esi+0x6e], 0x0
-  ecx_1 = (ecx_1 >> 8) & 0xff;                      // 0x45aae1: mov cl, ch (ch of 1 = 0)
-  esi.field_0x70 = (ecx_1 << 24) >> 24;             // 0x45aae3: mov byte [esi+0x70], cl
-  esi.field_0x71 = (ecx_1 << 24) >> 24;             // 0x45aae6: mov byte [esi+0x71], cl
-  // 0x45aae9..0x45aafb: ebx = edi = [ebp-4] = &+0xb4; [ebp-8] = &+0xdc; 0x45aafe: add esp, 0xc (memset);
-  // 0x45ab01: jmp 0x45ab18 (loop body first). k = (ebx - edi) / 4.
-  let k: any = 0;
-  do {
-    esi.field_0x8c[k] = 0x3e8;                      // 0x45ab18..0x45ab1c: mov ecx, ebx; sub ecx, edi; mov dword [ecx+esi+0x8c], 0x3e8
-    esi.field_0xb4[k] = -1000;                      // 0x45ab27: mov dword [ebx], 0xfffffc18
-    k = k + 1;                                      // 0x45ab2d: add ebx, 0x4
-  } while (ugt(0x28, Math.imul(k, 4)));             // 0x45ab30..0x45ab35: mov ecx, [ebp-8]; cmp ecx, ebx; ja 0x45ab18 (&+0xdc > ebx, unsigned)
-  esi.field_0xdc = 0;                               // 0x45ab03: mov dword [esi+0xdc], 0x0
-  return esi;                                       // 0x45ab0d: mov eax, esi; 0x45ab15: ret 0x10
-}
-
-// Port of sub_45ab40 — PseudoC-result/sub_45ab40.c; ghidra fcn.0045ab40.c; disasm 0x45ab40
-// Ctor. __thiscall (ecx = this), 6 stack slots (ret 0x18): s0 = id (byte), s1..s4 = SOCKADDR_IN by value (4 dwords:
-// s1 = sin_family | sin_port << 16, s2 = sin_addr, s3/s4 = sin_zero[0..3]/[4..7]), s5 = byte stored at +0x89.
-export function sub_45ab40(ecx: any, s0: any, s1: any, s2: any, s3: any, s4: any, s5: any) {
-  const var_10 = ecx;                               // 0x45ab49: mov [ebp-0x10], ecx
-  sub_4176c0(var_10, 0);                            // 0x45ab4c..0x45ab51: push 0x0; mov ecx, [ebp-0x10]; call sub_4176c0 (CRefItem ctor)
-  // 0x45ab56: add ecx, 0x8 (ecx after sub_4176c0 is still this: sub_4176c0 uses edx only, disasm 0x4176c0..0x4176dc)
-  sub_41f2b0(var_10.field_0x8);                     // 0x45ab59: call sub_41f2b0 (CList ctor)
-  sub_41f2b0(var_10.field_0x18);                    // 0x45ab5e..0x45ab64: mov ecx, [ebp-0x10]; add ecx, 0x18; call sub_41f2b0
-  sub_41f2b0(var_10.field_0x28);                    // 0x45ab69..0x45ab6f: mov ecx, [ebp-0x10]; add ecx, 0x28; call sub_41f2b0
-  sub_41f2b0(var_10.field_0x38);                    // 0x45ab74..0x45ab7a: mov ecx, [ebp-0x10]; add ecx, 0x38; call sub_41f2b0
-  sub_41f2b0(var_10.field_0x48);                    // 0x45ab7f..0x45ab85: mov ecx, [ebp-0x10]; add ecx, 0x48; call sub_41f2b0
-  const eax = var_10;                               // 0x45ab8a: mov eax, [ebp-0x10]
-  setClass(eax, CNetPlayerSlot);                           // 0x45ab8d: mov dword [eax], 0x48df50
-  eax.field_0x88 = (s0 << 24) >> 24;                // 0x45ab93..0x45ab96: mov cl, byte [ebp+0x8]; mov byte [eax+0x88], cl
-  eax.field_0x89 = (s5 << 24) >> 24;                // 0x45ab9c..0x45ab9f: mov cl, byte [ebp+0x1c]; mov byte [eax+0x89], cl
-  eax.field_0x58 = 1;                               // 0x45aba5: mov dword [eax+0x58], 0x1
-  eax.field_0x5c = 0;                               // 0x45abac: mov dword [eax+0x5c], 0x0
-  const tick = sub_408b87();                        // 0x45abb3: call sub_408b87
-  const ecx_1 = var_10;                             // 0x45abb8: mov ecx, [ebp-0x10]
-  ecx_1.field_0x60 = tick | 0;                      // 0x45abbb: mov [ecx+0x60], eax
-  ecx_1.field_0x68 = 0;                             // 0x45abbe: mov word [ecx+0x68], 0x0
-  // 0x45abc4..0x45abcf: lea esi, [ebp+0xc]; mov edi, ecx; add edi, 0x78; 4 x movsd (16-byte copy into the nested
-  // SOCKADDR_IN at +0x78)
-  const edi = ecx_1.field_0x78;
-  edi.field_0x0 = lo16u(s1);                        // 0x45abcc: movsd -> +0x78 sin_family (low word of slot 1)
-  edi.field_0x2 = hi16u(s1);                        // 0x45abcc: movsd -> +0x7a sin_port (high word of slot 1)
-  edi.field_0x4 = s2 >>> 0;                         // 0x45abcd: movsd -> +0x7c sin_addr
-  wr32(edi.field_0x8, 0, s3);                       // 0x45abce: movsd -> +0x80 sin_zero[0..3]
-  wr32(edi.field_0x8, 4, s4);                       // 0x45abcf: movsd -> +0x84 sin_zero[4..7]
-  let eax_1: any = 1;                                    // 0x45abd0: mov eax, 0x1
-  ecx_1.field_0x6a = eax_1;                         // 0x45abd5: mov word [ecx+0x6a], ax
-  ecx_1.field_0x6c = eax_1;                         // 0x45abd9: mov word [ecx+0x6c], ax
-  ecx_1.field_0x6e = 0;                             // 0x45abdd: mov word [ecx+0x6e], 0x0
-  eax_1 = (eax_1 >> 8) & 0xff;                      // 0x45abe3: mov al, ah (ah of 1 = 0)
-  ecx_1.field_0x70 = (eax_1 << 24) >> 24;           // 0x45abe5: mov byte [ecx+0x70], al
-  ecx_1.field_0x71 = (eax_1 << 24) >> 24;           // 0x45abe8: mov byte [ecx+0x71], al
-  // 0x45abeb..0x45ac02: ebx = [ebp-4] = [ebp-0xc] = &+0xb4; [ebp-8] = &+0xdc; 0x45ac05: jmp 0x45ac1c (body first).
-  // k = (ebx - [ebp-0xc]) / 4.
-  let k: any = 0;
-  do {
-    // 0x45ac1c..0x45ac24: mov eax, ebx; sub eax, [ebp-0xc]; mov ecx, [ebp-0x10]; mov dword [eax+ecx+0x8c], 0x3e8
-    var_10.field_0x8c[k] = 0x3e8;
-    var_10.field_0xb4[k] = -1000;                   // 0x45ac2f: mov dword [ebx], 0xfffffc18
-    k = k + 1;                                      // 0x45ac35: add ebx, 0x4
-  } while (ugt(0x28, Math.imul(k, 4)));             // 0x45ac38..0x45ac3d: mov eax, [ebp-8]; cmp eax, ebx; ja 0x45ac1c (unsigned)
-  var_10.field_0xdc = 0;                            // 0x45ac07: mov dword [ecx+0xdc], 0x0 (ecx = [ebp-0x10] from 0x45ac21)
-  return var_10;                                    // 0x45ac11: mov eax, ecx; 0x45ac19: ret 0x18
-}
 
 // vtable 0x48df50
 export class CNetPlayerSlot extends CRefItem {
@@ -347,7 +254,7 @@ export class CNetPlayerSlot extends CRefItem {
           let ebx_1: any = sub_46a378(0x134);                // 0x45aff4..0x45b001: push 0x134; call sub_46a378; add esp, 0x4; mov ebx, eax
           zeroInit(ebx_1, 'CPacketAck');                // decision X2: new memory is zero-filled (ctor sub_45a000)
           if (ebx_1 !== 0) {                            // 0x45b003..0x45b005: test ebx, ebx; je 0x45b010
-            ebx_1 = sub_45a000(ebx_1);                  // 0x45b007..0x45b00e: mov ecx, ebx; call sub_45a000; mov ebx, eax
+            ebx_1 = ebx_1.initPacketAck();                  // 0x45b007..0x45b00e: mov ecx, ebx; call sub_45a000; mov ebx, eax
           }
           // 0x45b010: push dword [ebp-0x1c] (s1); 0x45b013..0x45b01b: xor ecx, ecx; mov cl, byte [esi+0x89]; push ecx (s0)
           // 0x45b01c..0x45b01e: mov ecx, ebx; call sub_442e25
@@ -420,7 +327,7 @@ export class CNetPlayerSlot extends CRefItem {
       let ebx: any = sub_46a378(0x134);                      // 0x45b0b8..0x45b0c5: push 0x134; call sub_46a378; add esp, 0x4; mov ebx, eax
       zeroInit(ebx, 'CPacketAck');                      // decision X2: new memory is zero-filled (ctor sub_45a000)
       if (ebx !== 0) {                                  // 0x45b0c7..0x45b0c9: test ebx, ebx; je 0x45b0d4
-        ebx = sub_45a000(ebx);                          // 0x45b0cb..0x45b0d2: mov ecx, ebx; call sub_45a000; mov ebx, eax
+        ebx = ebx.initPacketAck();                          // 0x45b0cb..0x45b0d2: mov ecx, ebx; call sub_45a000; mov ebx, eax
       }
       sub_45a956(ebx, packet);                              // 0x45b0d4..0x45b0d9: push dword [ebp+0x8]; mov ecx, ebx; call sub_45a956
       // 0x45b0de..0x45b0e7: push ebx; push 0x8; mov ecx, [ebp-4]; add ecx, 0x48; call sub_41f3e0
@@ -825,6 +732,97 @@ export class CNetPlayerSlot extends CRefItem {
       const ax = lo16s(value);                             // 0x45b6c7: mov ax, word [ebp+8]
       this.field_0x74 = ax;                              // 0x45b6cb..0x45b6ce: mov ecx, [ebp-4]; mov word [ecx+0x74], ax
       return ax;                                        // 0x45b6d5: ret 4
+    }
+
+    // Port of sub_45aa34 — PseudoC-result/sub_45aa34.c; ghidra fcn.0045aa34.c; disasm 0x45aa34
+    // Ctor. __thiscall (ecx = this), 4 stack slots (ret 0x10): s0 = id (byte), s1 = host string (char*, inet_addr),
+    // s2 = port (dword push, htons reads the low word), s3 = byte stored at +0x89.
+    /** Constructor (CNetPlayerSlot). */
+    initNetPlayerSlotFromHost(s0: any, s1: any, s2: any, s3: any): any {
+      this.initRefItem(0);                               // 0x45aa3f..0x45aa43: push 0x0; mov ecx, esi; call sub_4176c0 (CRefItem ctor)
+      sub_41f2b0(this.field_0x8);                        // 0x45aa48..0x45aa4b: lea ecx, [esi+0x8]; call sub_41f2b0 (CList ctor)
+      sub_41f2b0(this.field_0x18);                       // 0x45aa50..0x45aa53: lea ecx, [esi+0x18]; call sub_41f2b0
+      sub_41f2b0(this.field_0x28);                       // 0x45aa58..0x45aa5b: lea ecx, [esi+0x28]; call sub_41f2b0
+      sub_41f2b0(this.field_0x38);                       // 0x45aa60..0x45aa63: lea ecx, [esi+0x38]; call sub_41f2b0
+      sub_41f2b0(this.field_0x48);                       // 0x45aa68..0x45aa6b: lea ecx, [esi+0x48]; call sub_41f2b0
+      setClass(this, CNetPlayerSlot);                           // 0x45aa70: mov dword [esi], 0x48df50
+      this.field_0x88 = (s0 << 24) >> 24;                // 0x45aa76..0x45aa79: mov cl, byte [ebp+0x8]; mov byte [esi+0x88], cl
+      this.field_0x89 = (s3 << 24) >> 24;                // 0x45aa7f..0x45aa82: mov cl, byte [ebp+0x14]; mov byte [esi+0x89], cl
+      this.field_0x58 = 1;                               // 0x45aa88: mov dword [esi+0x58], 0x1
+      this.field_0x5c = 0;                               // 0x45aa8f: mov dword [esi+0x5c], 0x0
+      this.field_0x60 = sub_408b87() | 0;                // 0x45aa96..0x45aa9b: call sub_408b87; mov [esi+0x60], eax
+      this.field_0x68 = 0;                               // 0x45aa9e: mov word [esi+0x68], 0x0
+      sub_46b37c(this.field_0x78, 0, 0x10);              // 0x45aaa4..0x45aaac: push 0x10; push 0x0; lea ecx, [esi+0x78]; push ecx; call sub_46b37c (memset)
+      this.field_0x78.field_0x0 = 2;                     // 0x45aab1: mov word [esi+0x78], 0x2 (sin_family = AF_INET)
+      // 0x45aab7..0x45aaba: push dword [ebp+0x10]; call 0x472c6e (WSOCK32 #9 htons)
+      this.field_0x78.field_0x2 = Ordinal_WSOCK32_9(s2) & 0xffff; // 0x45aabf: mov word [esi+0x7a], ax (sin_port)
+      // 0x45aac3..0x45aac6: push dword [ebp+0xc]; call 0x472c50 (WSOCK32 #10 inet_addr)
+      this.field_0x78.field_0x4 = Ordinal_WSOCK32_10(s1) >>> 0; // 0x45aacb: mov dword [esi+0x7c], eax (sin_addr)
+      let ecx_1: any = 1;                                    // 0x45aace: mov ecx, 0x1
+      this.field_0x6a = ecx_1;                           // 0x45aad3: mov word [esi+0x6a], cx
+      this.field_0x6c = ecx_1;                           // 0x45aad7: mov word [esi+0x6c], cx
+      this.field_0x6e = 0;                               // 0x45aadb: mov word [esi+0x6e], 0x0
+      ecx_1 = (ecx_1 >> 8) & 0xff;                      // 0x45aae1: mov cl, ch (ch of 1 = 0)
+      this.field_0x70 = (ecx_1 << 24) >> 24;             // 0x45aae3: mov byte [esi+0x70], cl
+      this.field_0x71 = (ecx_1 << 24) >> 24;             // 0x45aae6: mov byte [esi+0x71], cl
+      // 0x45aae9..0x45aafb: ebx = edi = [ebp-4] = &+0xb4; [ebp-8] = &+0xdc; 0x45aafe: add esp, 0xc (memset);
+      // 0x45ab01: jmp 0x45ab18 (loop body first). k = (ebx - edi) / 4.
+      let k: any = 0;
+      do {
+        this.field_0x8c[k] = 0x3e8;                      // 0x45ab18..0x45ab1c: mov ecx, ebx; sub ecx, edi; mov dword [ecx+esi+0x8c], 0x3e8
+        this.field_0xb4[k] = -1000;                      // 0x45ab27: mov dword [ebx], 0xfffffc18
+        k = k + 1;                                      // 0x45ab2d: add ebx, 0x4
+      } while (ugt(0x28, Math.imul(k, 4)));             // 0x45ab30..0x45ab35: mov ecx, [ebp-8]; cmp ecx, ebx; ja 0x45ab18 (&+0xdc > ebx, unsigned)
+      this.field_0xdc = 0;                               // 0x45ab03: mov dword [esi+0xdc], 0x0
+      return this;                                       // 0x45ab0d: mov eax, esi; 0x45ab15: ret 0x10
+    }
+
+    // Port of sub_45ab40 — PseudoC-result/sub_45ab40.c; ghidra fcn.0045ab40.c; disasm 0x45ab40
+    // Ctor. __thiscall (ecx = this), 6 stack slots (ret 0x18): s0 = id (byte), s1..s4 = SOCKADDR_IN by value (4 dwords:
+    // s1 = sin_family | sin_port << 16, s2 = sin_addr, s3/s4 = sin_zero[0..3]/[4..7]), s5 = byte stored at +0x89.
+    /** Constructor (CNetPlayerSlot). */
+    initNetPlayerSlot(s0: any, s1: any, s2: any, s3: any, s4: any, s5: any): any {
+      this.initRefItem(0);                            // 0x45ab4c..0x45ab51: push 0x0; mov ecx, [ebp-0x10]; call sub_4176c0 (CRefItem ctor)
+      // 0x45ab56: add ecx, 0x8 (ecx after sub_4176c0 is still this: sub_4176c0 uses edx only, disasm 0x4176c0..0x4176dc)
+      sub_41f2b0(this.field_0x8);                     // 0x45ab59: call sub_41f2b0 (CList ctor)
+      sub_41f2b0(this.field_0x18);                    // 0x45ab5e..0x45ab64: mov ecx, [ebp-0x10]; add ecx, 0x18; call sub_41f2b0
+      sub_41f2b0(this.field_0x28);                    // 0x45ab69..0x45ab6f: mov ecx, [ebp-0x10]; add ecx, 0x28; call sub_41f2b0
+      sub_41f2b0(this.field_0x38);                    // 0x45ab74..0x45ab7a: mov ecx, [ebp-0x10]; add ecx, 0x38; call sub_41f2b0
+      sub_41f2b0(this.field_0x48);                    // 0x45ab7f..0x45ab85: mov ecx, [ebp-0x10]; add ecx, 0x48; call sub_41f2b0
+      setClass(this, CNetPlayerSlot);                           // 0x45ab8d: mov dword [eax], 0x48df50
+      this.field_0x88 = (s0 << 24) >> 24;                // 0x45ab93..0x45ab96: mov cl, byte [ebp+0x8]; mov byte [eax+0x88], cl
+      this.field_0x89 = (s5 << 24) >> 24;                // 0x45ab9c..0x45ab9f: mov cl, byte [ebp+0x1c]; mov byte [eax+0x89], cl
+      this.field_0x58 = 1;                               // 0x45aba5: mov dword [eax+0x58], 0x1
+      this.field_0x5c = 0;                               // 0x45abac: mov dword [eax+0x5c], 0x0
+      const tick = sub_408b87();                        // 0x45abb3: call sub_408b87
+      this.field_0x60 = tick | 0;                      // 0x45abbb: mov [ecx+0x60], eax
+      this.field_0x68 = 0;                             // 0x45abbe: mov word [ecx+0x68], 0x0
+      // 0x45abc4..0x45abcf: lea esi, [ebp+0xc]; mov edi, ecx; add edi, 0x78; 4 x movsd (16-byte copy into the nested
+      // SOCKADDR_IN at +0x78)
+      const edi = this.field_0x78;
+      edi.field_0x0 = lo16u(s1);                        // 0x45abcc: movsd -> +0x78 sin_family (low word of slot 1)
+      edi.field_0x2 = hi16u(s1);                        // 0x45abcc: movsd -> +0x7a sin_port (high word of slot 1)
+      edi.field_0x4 = s2 >>> 0;                         // 0x45abcd: movsd -> +0x7c sin_addr
+      wr32(edi.field_0x8, 0, s3);                       // 0x45abce: movsd -> +0x80 sin_zero[0..3]
+      wr32(edi.field_0x8, 4, s4);                       // 0x45abcf: movsd -> +0x84 sin_zero[4..7]
+      let eax_1: any = 1;                                    // 0x45abd0: mov eax, 0x1
+      this.field_0x6a = eax_1;                         // 0x45abd5: mov word [ecx+0x6a], ax
+      this.field_0x6c = eax_1;                         // 0x45abd9: mov word [ecx+0x6c], ax
+      this.field_0x6e = 0;                             // 0x45abdd: mov word [ecx+0x6e], 0x0
+      eax_1 = (eax_1 >> 8) & 0xff;                      // 0x45abe3: mov al, ah (ah of 1 = 0)
+      this.field_0x70 = (eax_1 << 24) >> 24;           // 0x45abe5: mov byte [ecx+0x70], al
+      this.field_0x71 = (eax_1 << 24) >> 24;           // 0x45abe8: mov byte [ecx+0x71], al
+      // 0x45abeb..0x45ac02: ebx = [ebp-4] = [ebp-0xc] = &+0xb4; [ebp-8] = &+0xdc; 0x45ac05: jmp 0x45ac1c (body first).
+      // k = (ebx - [ebp-0xc]) / 4.
+      let k: any = 0;
+      do {
+        // 0x45ac1c..0x45ac24: mov eax, ebx; sub eax, [ebp-0xc]; mov ecx, [ebp-0x10]; mov dword [eax+ecx+0x8c], 0x3e8
+        this.field_0x8c[k] = 0x3e8;
+        this.field_0xb4[k] = -1000;                   // 0x45ac2f: mov dword [ebx], 0xfffffc18
+        k = k + 1;                                      // 0x45ac35: add ebx, 0x4
+      } while (ugt(0x28, Math.imul(k, 4)));             // 0x45ac38..0x45ac3d: mov eax, [ebp-8]; cmp eax, ebx; ja 0x45ac1c (unsigned)
+      this.field_0xdc = 0;                            // 0x45ac07: mov dword [ecx+0xdc], 0x0 (ecx = [ebp-0x10] from 0x45ac21)
+      return this;                                    // 0x45ac11: mov eax, ecx; 0x45ac19: ret 0x18
     }
 
     vt8(...args: any[]): any { return (this as any).sendPacket(...args); }   // call sites not yet resolved

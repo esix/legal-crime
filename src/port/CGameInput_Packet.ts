@@ -6,7 +6,7 @@
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { localRef } from "../runtime/mem.js";
-import { CGameInput, setClass, sub_404ca0, sub_405230, sub_405250 } from "./classes.ts";
+import { CGameInput, setClass, sub_405230, sub_405250 } from "./classes.ts";
 import { sub_469380, sub_46956c, sub_46a404 } from "./crt.js";
 import { sub_404fd8 } from "./free_402000.js";
 import { sub_437280 } from "./free_433b20.js";
@@ -159,15 +159,16 @@ export class CGameInput_Packet extends CGameInput {
         // 0x405210: add esp, 0x28
         return eax_2;
     }
+
+    // Port of sub_405176 — PseudoC-result/sub_405176.c; ghidra fcn.00405176.c; disasm 0x405176
+    // ctor. __thiscall (ecx = this), ret 8: s0 = CWorld* (pushed to sub_404ca0), s1 = comm object (+0x8).
+    // Returns ecx after sub_404ca0, which leaves ecx = this (sub_404ca0 only uses edx/eax, 0x404ca3..0x404cb1).
+    /** Constructor (CGameInput_Packet). */
+    initGameInputPacket(arg2: any, arg3: any): any {
+        this.initGameInput(arg2);                              // 0x40517c..0x405181: push [ebp+8]; mov ecx, ebx; call sub_404ca0
+        setClass(this, CGameInput_Packet);                             // 0x405186: mov dword [ebx], 0x476514
+        this.field_0x8 = arg3;                               // 0x40518c..0x40518f: mov eax,[ebp+0xc]; mov [ebx+0x8], eax
+        return this;                                        // 0x405192: mov eax, ecx (ecx = this, unchanged by sub_404ca0)
+    }
 }
 
-// Port of sub_405176 — PseudoC-result/sub_405176.c; ghidra fcn.00405176.c; disasm 0x405176
-// ctor. __thiscall (ecx = this), ret 8: s0 = CWorld* (pushed to sub_404ca0), s1 = comm object (+0x8).
-// Returns ecx after sub_404ca0, which leaves ecx = this (sub_404ca0 only uses edx/eax, 0x404ca3..0x404cb1).
-export function sub_405176(arg1: any, arg2: any, arg3: any) {
-    const ebx = arg1;                                   // 0x40517a: mov ebx, ecx
-    sub_404ca0(ebx, arg2);                              // 0x40517c..0x405181: push [ebp+8]; mov ecx, ebx; call sub_404ca0
-    setClass(ebx, CGameInput_Packet);                             // 0x405186: mov dword [ebx], 0x476514
-    ebx.field_0x8 = arg3;                               // 0x40518c..0x40518f: mov eax,[ebp+0xc]; mov [ebx+0x8], eax
-    return arg1;                                        // 0x405192: mov eax, ecx (ecx = this, unchanged by sub_404ca0)
-}

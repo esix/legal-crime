@@ -13,7 +13,7 @@
 import { G } from "../runtime/globals.js";
 import { idiv32, ugt } from "../runtime/mem.js";
 import { sub_41ab62 } from "./CApp_part2.js";
-import { CTextWidgetBase, setClass, sub_406080 } from "./classes.ts";
+import { CTextWidgetBase, setClass } from "./classes.ts";
 import { sub_408b87 } from "./free_407e51.js";
 // </imports>
 
@@ -30,39 +30,6 @@ function ctorZeroGroup16(obj: any, off: any) {
   r.field_0x4 = 0;                        // 0x406a20: mov [edx+0x34], ecx
   r.field_0x8 = 0;                        // 0x406a23: mov [edx+0x38], ecx
   r.field_0xc = 0;                        // 0x406a26: mov [ebx], ecx
-}
-
-// Port of sub_406996 — PseudoC-result/sub_406996.c; ghidra fcn.00406996.c; disasm 0x406996
-// ctor. __thiscall: ecx = this (mov esi, ecx @0x40699f), plain `ret` (0x406a14), no stack params. Returns this.
-export function sub_406996(arg1: any) {
-  const esi = arg1;                       // 0x40699f: mov esi, ecx
-  sub_406080(esi, 1);                     // 0x4069a1..0x4069a5: push 1; mov ecx, esi; call 0x406080 (ret 4)
-  setClass(esi, CTextWidget2);                 // 0x4069aa: mov dword [esi], 0x476658
-  const edx = 0;                          // 0x4069b0: xor edx, edx
-  esi.field_0x14 = edx;                   // 0x4069b2: mov [esi+0x14], edx
-  esi.field_0x18 = 0xa;                   // 0x4069b5: mov dword [esi+0x18], 0xa
-  esi.field_0x1c = edx;                   // 0x4069bc: mov [esi+0x1c], edx
-  esi.field_0x20 = 1;                     // 0x4069bf: mov dword [esi+0x20], 0x1
-  esi.field_0x24 = edx;                   // 0x4069c6: mov [esi+0x24], edx
-  esi.field_0x90 = edx;                   // 0x4069c9: mov [esi+0x90], edx (NULL surface)
-  esi.field_0x2c = 1;                     // 0x4069cf: mov dword [esi+0x2c], 0x1
-  esi.field_0x28 = edx;                   // 0x4069d6: mov [esi+0x28], edx
-  // Pointers below are byte offsets relative to esi.
-  let ebx: any = 0x3c;                         // 0x4069d9: lea ebx, [esi+0x3c]
-  const var_4 = ebx;                      // 0x4069dc: mov [ebp-0x4], ebx
-  const edi = var_4;                      // 0x4069df: mov edi, [ebp-0x4]
-  const var_8 = 0x9c;                     // 0x4069e2..0x4069e8: lea ecx, [esi+0x9c]; mov [ebp-0x8], ecx
-  // 0x4069eb: jmp 0x406a15 (loop body runs first)
-  do {
-    const edx_1 = (ebx - edi) | 0;        // 0x406a17..0x406a1b: mov edx, ebx; sub edx, edi; add edx, esi
-    ctorZeroGroup16(esi, 0x30 + edx_1);   // 0x406a15..0x406a26 (ecx = 0)
-    ebx = (ebx + 0x10) | 0;               // 0x406a28: add ebx, 0x10
-  } while (ugt(var_8, ebx));              // 0x406a2b..0x406a30: mov edx, [ebp-0x8]; cmp edx, ebx; ja 0x406a15
-  // 0x406a32: jmp 0x4069ed
-  esi.field_0x94 = sub_408b87() >>> 0;    // 0x4069ed..0x4069f2: call 0x408b87 (GetTickCount); mov [esi+0x94], eax
-  esi.field_0x98 = 0;                     // 0x4069f8: mov dword [esi+0x98], 0x0
-  esi.field_0x9c = 0;                     // 0x406a02: mov dword [esi+0x9c], 0x0
-  return esi;                             // 0x406a0c: mov eax, esi
 }
 
 // vtable 0x476658
@@ -174,6 +141,7 @@ export class CTextWidget2 extends CTextWidgetBase {
       eax = esi.bltFast(ecx, y_1, this.field_0x90, this.field_0x80, 0x10);
       return eax;                             // 0x406bf4..0x406bf8
     }
+
     // Port of sub_406a34 — PseudoC-result/sub_406a34.c; ghidra fcn.00406a34.c; disasm 0x406a34
     // Non-virtual dtor body. __thiscall: ecx = this (spilled @0x406a38), plain `ret` (0x406a47). Returns this (eax).
     // The `push eax` @0x406a37 only reserves the local [ebp-0x4]; eax is not a param.
@@ -779,6 +747,38 @@ export class CTextWidget2 extends CTextWidgetBase {
       return this.field_0x1c;                  // 0x41906a: mov eax, [eax+0x1c]
     }
 
+    // Port of sub_406996 — PseudoC-result/sub_406996.c; ghidra fcn.00406996.c; disasm 0x406996
+    // ctor. __thiscall: ecx = this (mov esi, ecx @0x40699f), plain `ret` (0x406a14), no stack params. Returns this.
+    /** Constructor (CTextWidget2). */
+    initTextWidget2(): any {
+      this.initTextWidgetBase(1);                     // 0x4069a1..0x4069a5: push 1; mov ecx, esi; call 0x406080 (ret 4)
+      setClass(this, CTextWidget2);                 // 0x4069aa: mov dword [esi], 0x476658
+      const edx = 0;                          // 0x4069b0: xor edx, edx
+      this.field_0x14 = edx;                   // 0x4069b2: mov [esi+0x14], edx
+      this.field_0x18 = 0xa;                   // 0x4069b5: mov dword [esi+0x18], 0xa
+      this.field_0x1c = edx;                   // 0x4069bc: mov [esi+0x1c], edx
+      this.field_0x20 = 1;                     // 0x4069bf: mov dword [esi+0x20], 0x1
+      this.field_0x24 = edx;                   // 0x4069c6: mov [esi+0x24], edx
+      this.field_0x90 = edx;                   // 0x4069c9: mov [esi+0x90], edx (NULL surface)
+      this.field_0x2c = 1;                     // 0x4069cf: mov dword [esi+0x2c], 0x1
+      this.field_0x28 = edx;                   // 0x4069d6: mov [esi+0x28], edx
+      // Pointers below are byte offsets relative to esi.
+      let ebx: any = 0x3c;                         // 0x4069d9: lea ebx, [esi+0x3c]
+      const var_4 = ebx;                      // 0x4069dc: mov [ebp-0x4], ebx
+      const edi = var_4;                      // 0x4069df: mov edi, [ebp-0x4]
+      const var_8 = 0x9c;                     // 0x4069e2..0x4069e8: lea ecx, [esi+0x9c]; mov [ebp-0x8], ecx
+      // 0x4069eb: jmp 0x406a15 (loop body runs first)
+      do {
+        const edx_1 = (ebx - edi) | 0;        // 0x406a17..0x406a1b: mov edx, ebx; sub edx, edi; add edx, esi
+        ctorZeroGroup16(this, 0x30 + edx_1);   // 0x406a15..0x406a26 (ecx = 0)
+        ebx = (ebx + 0x10) | 0;               // 0x406a28: add ebx, 0x10
+      } while (ugt(var_8, ebx));              // 0x406a2b..0x406a30: mov edx, [ebp-0x8]; cmp edx, ebx; ja 0x406a15
+      // 0x406a32: jmp 0x4069ed
+      this.field_0x94 = sub_408b87() >>> 0;    // 0x4069ed..0x4069f2: call 0x408b87 (GetTickCount); mov [esi+0x94], eax
+      this.field_0x98 = 0;                     // 0x4069f8: mov dword [esi+0x98], 0x0
+      this.field_0x9c = 0;                     // 0x406a02: mov dword [esi+0x9c], 0x0
+      return this;                             // 0x406a0c: mov eax, esi
+    }
 }
 
 // Port of sub_4268f0 — PseudoC-result/sub_4268f0.c; ghidra fcn.004268f0.c; disasm 0x4268f0

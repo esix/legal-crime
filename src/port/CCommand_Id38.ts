@@ -4,7 +4,7 @@
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { lo16u } from "../runtime/mem.js";
-import { CCommandEx, CCommand_Id23, setClass, sub_426af5, sub_4284b0, sub_429ae0 } from "./classes.ts";
+import { CCommandEx, CCommand_Id23, setClass } from "./classes.ts";
 import { sub_46af0c } from "./crt.js";
 // </imports>
 
@@ -80,31 +80,32 @@ export class CCommand_Id38 extends CCommand_Id23 {
         setClass(this, CCommand_Id38);               // 0x42fcaa: mov dword [ebx], 0x485514
         setClass(this, CCommand_Id23);               // 0x42fcb0: mov dword [ebx], 0x483a60 (CCommand_Id23, inlined)
         setClass(this, CCommandEx);               // 0x42fcb6: mov dword [ebx], 0x480bac (CCommandEx, inlined)
-        sub_426af5(this);                      // 0x42fcbc..0x42fcbe: ecx = ebx; CCommand dtor
+        this.destructCommand();                      // 0x42fcbc..0x42fcbe: ecx = ebx; CCommand dtor
         if (flags & 0x1) {                     // 0x42fcc3..0x42fcc7: test byte [ebp+8], 1; je 0x42fcd2
           sub_46af0c(this);                    // 0x42fcc9..0x42fccf: push ebx; call sub_46af0c (operator delete); add esp, 4
         }
       }
       return this;                             // 0x42fcd2: mov eax, ebx
     }
+
+    // Port of sub_42fc30 — PseudoC-result/sub_42fc30.c; ghidra fcn.0042fc30.c; disasm 0x42fc30
+    // ctor: thiscall (this, world, target, actor, mode), ret 0x10 (0x42fc53).
+    /** Constructor (CCommand_Id38). */
+    initCommandId38(world: any, target: any, actor: any, mode: any): any {
+      // 0x42fc36..0x42fc44: push [ebp+0x14]; push [ebp+0x10]; push [ebp+0xc]; push [ebp+8]; ecx = ebx;
+      // call sub_4284b0 (CCommand_Id23 ctor, ret 0x10)
+      this.initCommandId23(world, target, actor, mode);
+      setClass(this, CCommand_Id38);                 // 0x42fc49: mov dword [ebx], 0x485514
+      return this;                             // 0x42fc4f: mov eax, ebx
+    }
+
+    // Port of sub_430430 — PseudoC-result/sub_430430.c; ghidra fcn.00430430.c; disasm 0x430430
+    // factory default ctor (fastcall, ecx = this), plain `ret` (0x430447).
+    /** Default constructor (CCommand_Id38). */
+    initCommandId38Default(): any {
+      this.initCommandId23Default();                        // 0x430436..0x430438: ecx = ebx; CCommand_Id23 default ctor
+      setClass(this, CCommand_Id38);                 // 0x43043d: mov dword [ebx], 0x485514
+      return this;                             // 0x430443: mov eax, ebx
+    }
 }
 
-// Port of sub_42fc30 — PseudoC-result/sub_42fc30.c; ghidra fcn.0042fc30.c; disasm 0x42fc30
-// ctor: thiscall (this, world, target, actor, mode), ret 0x10 (0x42fc53).
-export function sub_42fc30(arg1: any, arg2: any, arg3: any, arg4: any, arg5: any) {
-  const ebx = arg1;                       // 0x42fc34: ebx = ecx
-  // 0x42fc36..0x42fc44: push [ebp+0x14]; push [ebp+0x10]; push [ebp+0xc]; push [ebp+8]; ecx = ebx;
-  // call sub_4284b0 (CCommand_Id23 ctor, ret 0x10)
-  sub_4284b0(ebx, arg2, arg3, arg4, arg5);
-  setClass(ebx, CCommand_Id38);                 // 0x42fc49: mov dword [ebx], 0x485514
-  return ebx;                             // 0x42fc4f: mov eax, ebx
-}
-
-// Port of sub_430430 — PseudoC-result/sub_430430.c; ghidra fcn.00430430.c; disasm 0x430430
-// factory default ctor (fastcall, ecx = this), plain `ret` (0x430447).
-export function sub_430430(arg1: any) {
-  const ebx = arg1;                       // 0x430434: ebx = ecx
-  sub_429ae0(ebx);                        // 0x430436..0x430438: ecx = ebx; CCommand_Id23 default ctor
-  setClass(ebx, CCommand_Id38);                 // 0x43043d: mov dword [ebx], 0x485514
-  return ebx;                             // 0x430443: mov eax, ebx
-}

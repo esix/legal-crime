@@ -2,19 +2,9 @@
 // No own fields: +0x28 = actor, +0x2c = destination (CCommandEx fields). Slot +0x50 reports 0x1c.
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
-import { CCommandEx, setClass, sub_426af5, sub_4278e0 } from "./classes.ts";
+import { CCommandEx, setClass } from "./classes.ts";
 import { sub_46af0c } from "./crt.js";
 // </imports>
-
-// Port of sub_423eb0 — PseudoC-result/sub_423eb0.c; ghidra fcn.00423eb0.c; disasm 0x423eb0
-// ctor: thiscall (this, world, dest, actor), ret 0xc (0x423ed6).
-export function sub_423eb0(arg1: any, arg2: any, arg3: any, arg4: any) {
-  sub_4278e0(arg1, arg2);                 // 0x423eb6..0x423ebb: push [ebp+8]; ecx = ebx; call sub_4278e0 (CCommandEx ctor, ret 4)
-  setClass(arg1, CCommandEx_480b1c);                // 0x423ec0: mov dword [ebx], 0x480b1c
-  arg1.field_0x28 = arg4;                 // 0x423ec6..0x423ec9: eax = [ebp+0x10]; mov [ebx+0x28], eax (actor)
-  arg1.field_0x2c = arg3;                 // 0x423ecc..0x423ecf: eax = [ebp+0xc]; mov [ebx+0x2c], eax (dest)
-  return arg1;                            // 0x423ed2: mov eax, ebx
-}
 
 // vtable 0x480b1c
 export class CCommandEx_480b1c extends CCommandEx {
@@ -64,11 +54,22 @@ export class CCommandEx_480b1c extends CCommandEx {
       if (this) {                             // 0x424296..0x424298: test ebx, ebx; je 0x4242bc
         setClass(this, CCommandEx_480b1c);              // 0x42429a: mov dword [ebx], 0x480b1c
         setClass(this, CCommandEx);              // 0x4242a0: mov dword [ebx], 0x480bac (CCommandEx, inlined)
-        sub_426af5(this);                     // 0x4242a6..0x4242a8: ecx = ebx; CCommand dtor
+        this.destructCommand();                     // 0x4242a6..0x4242a8: ecx = ebx; CCommand dtor
         if (flags & 0x1) {                     // 0x4242ad..0x4242b1: test byte [ebp+8], 1; je 0x4242bc
           sub_46af0c(this);                   // 0x4242b3..0x4242b9: push ebx; call sub_46af0c (operator delete); add esp, 4
         }
       }
       return this;                            // 0x4242bc: mov eax, ebx
+    }
+
+    // Port of sub_423eb0 — PseudoC-result/sub_423eb0.c; ghidra fcn.00423eb0.c; disasm 0x423eb0
+    // ctor: thiscall (this, world, dest, actor), ret 0xc (0x423ed6).
+    /** Constructor (CCommandEx_480b1c). */
+    initCommandEx480b1c(world: any, dest: any, actor: any): any {
+      this.initCommandEx(world);                 // 0x423eb6..0x423ebb: push [ebp+8]; ecx = ebx; call sub_4278e0 (CCommandEx ctor, ret 4)
+      setClass(this, CCommandEx_480b1c);                // 0x423ec0: mov dword [ebx], 0x480b1c
+      this.field_0x28 = actor;                 // 0x423ec6..0x423ec9: eax = [ebp+0x10]; mov [ebx+0x28], eax (actor)
+      this.field_0x2c = dest;                 // 0x423ecc..0x423ecf: eax = [ebp+0xc]; mov [ebx+0x2c], eax (dest)
+      return this;                            // 0x423ed2: mov eax, ebx
     }
 }

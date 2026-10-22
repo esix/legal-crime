@@ -5,15 +5,6 @@
 import { setClass } from "./classes.ts";
 // </imports>
 
-// Port of sub_404ca0 — PseudoC-result/sub_404ca0.c; ghidra fcn.00404ca0.c; disasm 0x404ca0
-// ctor. __thiscall: ecx = this (read @0x404ca3), one stack slot s0 = CWorld* (ret 4 @0x404cb4). Returns this.
-export function sub_404ca0(arg1: any, s0: any) {
-  const edx = arg1;                       // 0x404ca3: mov edx, ecx
-  setClass(edx, CGameInput);                 // 0x404ca5: mov dword [edx], 0x4764a0
-  edx.field_0x4 = s0;                     // 0x404cab..0x404cae: mov eax, [ebp+0x8]; mov [edx+0x4], eax
-  return edx;                             // 0x404cb1: mov eax, edx
-}
-
 // vtable 0x4764a0
 export class CGameInput {
     [key: string]: any;   // fields are not declared yet
@@ -80,6 +71,15 @@ export class CGameInput {
     /** Logs the packet length and data for debugging. */
     dumpDebug(): any {
       return; // eax not set: original returns caller's stale eax
+    }
+
+    // Port of sub_404ca0 — PseudoC-result/sub_404ca0.c; ghidra fcn.00404ca0.c; disasm 0x404ca0
+    // ctor. __thiscall: ecx = this (read @0x404ca3), one stack slot s0 = CWorld* (ret 4 @0x404cb4). Returns this.
+    /** Constructor (CGameInput). */
+    initGameInput(s0: any): any {
+      setClass(this, CGameInput);                 // 0x404ca5: mov dword [edx], 0x4764a0
+      this.field_0x4 = s0;                     // 0x404cab..0x404cae: mov eax, [ebp+0x8]; mov [edx+0x4], eax
+      return this;                             // 0x404cb1: mov eax, edx
     }
 
     vt0(...args: any[]): any { return (this as any).getWorld(...args); }   // call sites not yet resolved

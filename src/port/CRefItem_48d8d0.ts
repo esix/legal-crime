@@ -7,7 +7,7 @@ import { lo16s, localRef, pack16 } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_3 } from "../runtime/win32.js";
 import { sub_41f3c2, sub_41f3e0 } from "./CList.js";
 import { sub_4427e7 } from "./Pool8C_4a1978.js";
-import { CRefItem, setClass, sub_405230, sub_405250, sub_4176c0, sub_442b70, sub_442c91, sub_4430b0, sub_443150, sub_443197, sub_443fd0 } from "./classes.ts";
+import { CRefItem, setClass, sub_405230, sub_405250, sub_442c91, sub_4430b0, sub_443150, sub_443197, sub_443fd0 } from "./classes.ts";
 import { sub_46a378, sub_46af0c } from "./crt.js";
 import { sub_433bf0, sub_433d30, sub_433d70 } from "./free_433b20.js";
 import { sub_442210, sub_4422a4, sub_4422e0, sub_442344, sub_4423c0, sub_442423, sub_442450, sub_442593, sub_4425f6, sub_442634, sub_442660, sub_4426d0, sub_442716 } from "./free_440430.js";
@@ -15,34 +15,6 @@ import { sub_4427c0, sub_4427d6, sub_4428f0, sub_442960, sub_442a07, sub_442a18,
 import { sub_445542 } from "./free_443ae4.js";
 import { sub_445930, sub_445950, sub_445970 } from "./free_445613.js";
 // </imports>
-
-// Port of sub_444d90 — PseudoC-result/sub_444d90.c; ghidra fcn.00444d90.c; disasm 0x444d90
-// Ctor. __thiscall (ecx = this), 2 stack slots (ret 8): s0 = socket, s1 = owner (server object).
-export function sub_444d90(ecx: any, s0: any, s1: any) {
-  const ebx = ecx;                                    // 0x444d94: mov ebx, ecx
-  sub_4176c0(ebx, 0x0);                               // 0x444d96..0x444d9a: push 0; mov ecx, ebx; call sub_4176c0
-  setClass(ebx, CRefItem_48d8d0);                             // 0x444d9f: mov dword [ebx], 0x48d8d0
-  ebx.field_0x8 = 0;                                  // 0x444da5..0x444da7: xor eax, eax; mov [ebx+0x8], eax
-  ebx.field_0xc = s0 | 0;                             // 0x444daa..0x444dad: mov ecx, [ebp+0x8]; mov [ebx+0xc], ecx
-  ebx.field_0x10 = 0;                                 // 0x444db0: mov [ebx+0x10], eax
-  // 0x444db3..0x444db6: mov ecx, [ebp+0xc]; mov [ebx+0x14], ecx. The value is the server object pointer
-  // (sub_445098 passes [this+0x14] as ecx to sub_445930/sub_445950/sub_445542), kept as a reference.
-  ebx.field_0x14 = s1;
-  ebx.field_0x18 = 0;                                 // 0x444db9: mov [ebx+0x18], eax
-  return ebx;                                         // 0x444dbc: mov eax, ebx
-}
-
-// Port of sub_444dc3 — PseudoC-result/sub_444dc3.c; ghidra fcn.00444dc3.c; disasm 0x444dc3
-// Dtor (non-deleting). __thiscall (ecx = this), plain ret. Closes the socket +0xc unless it is -1.
-export function sub_444dc3(ecx: any) {
-  const ebx = ecx;                                    // 0x444dc7: mov ebx, ecx
-  setClass(ebx, CRefItem_48d8d0);                             // 0x444dc9: mov dword [ebx], 0x48d8d0
-  const eax = ebx.field_0xc;                          // 0x444dcf: mov eax, [ebx+0xc]
-  if (eax !== -1) {                                   // 0x444dd2..0x444dd5: cmp eax, -1; je 0x444ddd
-    Ordinal_WSOCK32_3(eax);                           // 0x444dd7..0x444dd8: push eax; call sub_472c80 (thunk `jmp [0x401df8]` → WSOCK32 #3 closesocket, called by import name)
-  }
-  return ebx.destructRefItem();                             // 0x444ddd..0x444ddf: mov ecx, ebx; call sub_417710 (eax = its result)
-}
 
 // Port of sub_444de7 — PseudoC-result/sub_444de7.c; ghidra fcn.00444de7.c; disasm 0x444de7
 // __thiscall (ecx = this), plain ret. State-1 handler: receives one message and dispatches on its code
@@ -78,6 +50,7 @@ export function sub_444de7(ecx: any) {
       ebx.field_0x8 = 6;                              // 0x444f7d: mov dword [ebx+0x8], 6
       return esi;                                     // 0x444f89: ret (eax = 0)
     }
+
     sub_442450(esi);                                  // 0x444f13..0x444f15: mov ecx, esi; call sub_442450
     ebx.field_0x18 = 2;                               // 0x444f1a: mov dword [ebx+0x18], 2
     eax = sub_4428f0();                               // 0x444f21: call sub_4428f0
@@ -101,6 +74,7 @@ export function sub_444de7(ecx: any) {
       ebx.field_0x8 = 7;                              // 0x445071: mov dword [ebx+0x8], 7
       return eax;                                     // 0x44507d: ret
     }
+
     // 0x444fac..0x444fb4: push dword [ebp-0x16]; call sub_4423c0; add esp, 4
     eax = sub_4423c0(pack16(var_16.get(), var_14.get()));
     esi = eax;                                        // 0x444fb7: mov esi, eax
@@ -196,12 +170,13 @@ export function sub_445098(ecx: any) {
     let ebx: any = sub_46a378(0x10c);                      // 0x445102..0x44510f: push 0x10c; call operator new; mov ebx, eax
     if (ebx !== 0) {                                  // 0x445111..0x445113: test ebx, ebx; je 0x44511e
       zeroInit(ebx, 'CPacket');                       // decision X2: new memory is zero-filled
-      ebx = sub_442b70(ebx);                          // 0x445115..0x44511c: mov ecx, ebx; call sub_442b70; mov ebx, eax
+      ebx = ebx.initPacket();                          // 0x445115..0x44511c: mov ecx, ebx; call sub_442b70; mov ebx, eax
     }
     if (ebx === 0) {                                  // 0x44511e..0x445120: test ebx, ebx; je 0x445180
       edi.field_0x8 = 1;                              // 0x445180: mov dword [edi+0x8], 1
       return ebx;                                     // 0x44518d: ret (eax = 0)
     }
+
     sub_443150(ebx, var_108, esi);                    // 0x445122..0x44512c: push esi; lea ecx, [ebp-0x108]; push ecx; mov ecx, ebx; call sub_443150
     let r: any = sub_443197(ebx);                          // 0x445131..0x445133: mov ecx, ebx; call sub_443197
     if (r === 0) {                                    // 0x445138..0x44513a: test eax, eax; je 0x445220
@@ -233,6 +208,7 @@ export function sub_445098(ecx: any) {
       }
       return r;                                       // 0x4451e6..0x4451e9: add esp, 0xc; jmp 0x44516b -> ret
     }
+
     // 0x4451ee
     r = sub_41f3e0(var_10c, 0x8, ebx);                // 0x4451ee..0x4451f7: push ebx; push 8; mov ecx, [ebp-0x10c]; call sub_41f3e0
     if ((r & 0xffff) === 0x1) {                       // 0x4451fc..0x445200: cmp ax, 1; je 0x44516b
@@ -312,6 +288,7 @@ export function sub_4452e0(ecx: any) {
         ebx = sub_41f3c2(edi, 0x5);                   // 0x445448..0x445451: push 5; mov ecx, edi; call sub_41f3c2; mov ebx, eax
       } while (ebx !== 0);                            // 0x445453..0x445455: test ebx, ebx; jne 0x44542d
     }                                                 // 0x445457: jmp 0x445333
+
     // 0x445333
     const r = sub_445970(esi.field_0x14);             // 0x445333..0x445336: mov ecx, [esi+0x14]; call sub_445970
     if (r === 0) {                                    // 0x44533b..0x44533d: test eax, eax; je 0x445420
@@ -321,12 +298,13 @@ export function sub_4452e0(ecx: any) {
     ebx = sub_46a378(0x10c);                          // 0x44534a..0x445357: push 0x10c; call operator new; mov ebx, eax
     if (ebx !== 0) {                                  // 0x445359..0x44535b: test ebx, ebx; je 0x445366
       zeroInit(ebx, 'CPacket');                       // decision X2: new memory is zero-filled
-      ebx = sub_442b70(ebx);                          // 0x44535d..0x445364: mov ecx, ebx; call sub_442b70; mov ebx, eax
+      ebx = ebx.initPacket();                          // 0x44535d..0x445364: mov ecx, ebx; call sub_442b70; mov ebx, eax
     }
     if (ebx === 0) {                                  // 0x445366..0x445368: test ebx, ebx; je 0x44545c
       esi.field_0x8 = 1;                              // 0x44545c: mov dword [esi+0x8], 1
       return ebx;                                     // 0x445469: ret (eax = 0)
     }
+
     sub_4430b0(ebx);                                  // 0x44536e..0x445370: mov ecx, ebx; call sub_4430b0
     const len = sub_405230(ebx);                      // 0x445375..0x44537c: mov ecx, ebx; call sub_405230; push eax
     // 0x44537d: call sub_405250 with ecx still = ebx (sub_405230 @0x405234 only stores ecx to [ebp-4]).
@@ -370,10 +348,38 @@ export class CRefItem_48d8d0 extends CRefItem {
     // Port of sub_445900 — PseudoC-result/sub_445900.c; ghidra (absent); disasm 0x445900
     // Deleting dtor (vtable 0x48d8d0 slot +0). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flags.
     destroy(flags: any): any {
-        sub_444dc3(this);                                  // 0x44590a..0x44590c: mov ecx, ebx; call sub_444dc3
+        this.destructRefItem48d8d0();                                  // 0x44590a..0x44590c: mov ecx, ebx; call sub_444dc3
         if ((flags & 0x1) !== 0) {                           // 0x445911..0x445915: test byte [ebp+0x8], 1; je 0x445920
           sub_46af0c(this);                                // 0x445917..0x44591d: push ebx; call sub_46af0c (operator delete); add esp, 4
         }
       return this;                                         // 0x445920: mov eax, ebx
+    }
+
+    // Port of sub_444d90 — PseudoC-result/sub_444d90.c; ghidra fcn.00444d90.c; disasm 0x444d90
+    // Ctor. __thiscall (ecx = this), 2 stack slots (ret 8): s0 = socket, s1 = owner (server object).
+    /** Constructor (CRefItem_48d8d0). */
+    initRefItem48d8d0(s0: any, s1: any): any {
+      this.initRefItem(0x0);                               // 0x444d96..0x444d9a: push 0; mov ecx, ebx; call sub_4176c0
+      setClass(this, CRefItem_48d8d0);                             // 0x444d9f: mov dword [ebx], 0x48d8d0
+      this.field_0x8 = 0;                                  // 0x444da5..0x444da7: xor eax, eax; mov [ebx+0x8], eax
+      this.field_0xc = s0 | 0;                             // 0x444daa..0x444dad: mov ecx, [ebp+0x8]; mov [ebx+0xc], ecx
+      this.field_0x10 = 0;                                 // 0x444db0: mov [ebx+0x10], eax
+      // 0x444db3..0x444db6: mov ecx, [ebp+0xc]; mov [ebx+0x14], ecx. The value is the server object pointer
+      // (sub_445098 passes [this+0x14] as ecx to sub_445930/sub_445950/sub_445542), kept as a reference.
+      this.field_0x14 = s1;
+      this.field_0x18 = 0;                                 // 0x444db9: mov [ebx+0x18], eax
+      return this;                                         // 0x444dbc: mov eax, ebx
+    }
+
+    // Port of sub_444dc3 — PseudoC-result/sub_444dc3.c; ghidra fcn.00444dc3.c; disasm 0x444dc3
+    // Dtor (non-deleting). __thiscall (ecx = this), plain ret. Closes the socket +0xc unless it is -1.
+    /** Destructor (CRefItem_48d8d0); does not free the object. */
+    destructRefItem48d8d0(): any {
+      setClass(this, CRefItem_48d8d0);                             // 0x444dc9: mov dword [ebx], 0x48d8d0
+      const eax = this.field_0xc;                          // 0x444dcf: mov eax, [ebx+0xc]
+      if (eax !== -1) {                                   // 0x444dd2..0x444dd5: cmp eax, -1; je 0x444ddd
+        Ordinal_WSOCK32_3(eax);                           // 0x444dd7..0x444dd8: push eax; call sub_472c80 (thunk `jmp [0x401df8]` → WSOCK32 #3 closesocket, called by import name)
+      }
+      return this.destructRefItem();                             // 0x444ddd..0x444ddf: mov ecx, ebx; call sub_417710 (eax = its result)
     }
 }

@@ -41,7 +41,7 @@ import { sub_433250 } from "./CPreferencesScreen.js";
 import { sub_41ee10 } from "./CSoundSlot.js";
 import { sub_434260, sub_434700 } from "./CStartNetScreen_part1.js";
 import { sub_436ae2 } from "./CStartNetScreen_part3.js";
-import { sub_43e618, sub_43f386 } from "./classes.ts";
+import { sub_43f386 } from "./classes.ts";
 import { sub_469274, sub_469380, sub_46a378, sub_46af0c, sub_46b8e8 } from "./crt.js";
 import { sub_405766 } from "./free_402000.js";
 import { sub_408b87 } from "./free_407e51.js";
@@ -520,7 +520,7 @@ export function sub_419a92(arg1) {
                     let esi = sub_46a378(0x11c);        // 0x419b19..0x419b26: push 0x11c; call operator new; add esp, 4; mov esi, eax
                     if (esi) {                          // 0x419b28..0x419b2a: test esi, esi; je 0x419b35
                         zeroInit(esi, 'CBuffer256');    // decision X2: new memory is zero-filled
-                        esi = sub_43e618(esi);          // 0x419b2c..0x419b33: mov ecx, esi; call 0x43e618; mov esi, eax
+                        esi = esi.initBuffer256();          // 0x419b2c..0x419b33: mov ecx, esi; call 0x43e618; mov esi, eax
                     }
                     if (esi) {                          // 0x419b38..0x419b3a: test esi, esi; je 0x419b85
                         // 0x419b3c..0x419b45: lea ecx, [ebx+0xd450]; mov [ebp-4], ecx; call 0x41eeb0 → push eax (s3)

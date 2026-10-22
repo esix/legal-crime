@@ -5,7 +5,7 @@
 // <imports>
 import { zeroInit } from "../runtime/layouts.js";
 import { sub_41f2b0, sub_41f2c7, sub_41f3c2, sub_41f3e0, sub_41f670 } from "./CList.js";
-import { sub_464160, sub_4643e0, sub_464400, sub_464420 } from "./classes.ts";
+import { sub_4643e0, sub_464400, sub_464420 } from "./classes.ts";
 import { sub_4691c0, sub_46a378 } from "./crt.js";
 import { sub_408b87 } from "./free_407e51.js";
 import { sub_4191a0 } from "./free_4167a0.js";
@@ -55,7 +55,7 @@ export function sub_464213(arg1, arg2) {
     const s2 = sub_4643a0(esi);
     const s1 = sub_4643c0(esi);         // 0x464237..0x46423e: mov ecx, esi; call sub_4643c0; push eax
     const s0 = sub_4191a0(esi);         // 0x46423f..0x464246: mov ecx, esi; call sub_4191a0; push eax
-    ebx = sub_464160(ebx, s0, s1, s2);  // 0x464247..0x46424e: mov ecx, ebx; call sub_464160; mov ebx, eax
+    ebx = ebx.initRefItem491440(s0, s1, s2);  // 0x464247..0x46424e: mov ecx, ebx; call sub_464160; mov ebx, eax
     eax = ebx;
   }
   if (ebx !== 0) {                      // 0x464250..0x464252: test ebx, ebx; je 0x464271

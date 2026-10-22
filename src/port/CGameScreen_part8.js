@@ -31,7 +31,6 @@ import { sub_402306, sub_414d60, sub_414dc0, sub_414e90 } from "./CHudButton.js"
 import { sub_447a41, sub_447bf4, sub_447c10, sub_448010, sub_4481a5 } from "./CInfoWindow.js";
 import { sub_43c620 } from "./CMsgLog.js";
 import { sub_467000 } from "./CStringTable.js";
-import { sub_428752 } from "./classes.ts";
 import { sub_46a378, sub_46af0c } from "./crt.js";
 import { sub_408a92, sub_408b87 } from "./free_407e51.js";
 import { sub_4603a2 } from "./free_45f460.js";
@@ -377,7 +376,7 @@ export function sub_411f84(arg1, s0, s1) {
             const eax_8c = var_14c.vt8c();
             // 0x412974..0x412982: push eax; push [edi+0x8b4]; ecx = ebx; call sub_428752 — its s2 is the 0xd pushed
             // at 0x412964 (_abi.md §8 stack-sharing list)
-            ebx = sub_428752(ebx, edi.field_0x8b4, eax_8c, 0xd);
+            ebx = ebx.initCommandId24(edi.field_0x8b4, eax_8c, 0xd);
           }
           edi.field_0x8b4.issueCommand(ebx);                           // 0x412984..0x41298b: push ebx; ecx = this->+0x8b4; call sub_43b297
           sub_408a92(0, 0);                                           // 0x412990..0x412994: push 0; push 0; call sub_408a92

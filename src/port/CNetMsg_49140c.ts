@@ -6,17 +6,8 @@
 // <imports>
 import { lo16s } from "../runtime/mem.js";
 import { sub_414d80 } from "./CList.js";
-import { CNetMsgBase, setClass, sub_4635b0 } from "./classes.ts";
+import { CNetMsgBase, setClass } from "./classes.ts";
 // </imports>
-
-// Port of sub_463f81 — PseudoC-result/sub_463f81.c; ghidra fcn.00463f81.c; disasm 0x463f81
-// Ctor. __thiscall (ecx = this), no stack slots (plain ret).
-export function sub_463f81(ecx: any) {
-  const edx = ecx;                                  // 0x463f84: mov edx, ecx
-  sub_4635b0(edx);                                  // 0x463f86..0x463f88: mov ecx, edx; call sub_4635b0 (preserves ecx, edx)
-  setClass(edx, CNetMsg_49140c);                           // 0x463f8d: mov dword [edx], 0x49140c
-  return ecx;                                       // 0x463f93: mov eax, ecx (ecx = this, unchanged by sub_4635b0); ret
-}
 
 // vtable 0x49140c
 export class CNetMsg_49140c extends CNetMsgBase {
@@ -65,5 +56,14 @@ export class CNetMsg_49140c extends CNetMsgBase {
       const eax = player.vt54();
       // 0x46401b..0x464020: cmp eax, 1; sbb eax, eax; inc eax  -> (eax == 0) ? 0 : 1
       return (eax >>> 0) < 0x1 ? 0 : 0x1;               // 0x464022: ret 0x4
+    }
+
+    // Port of sub_463f81 — PseudoC-result/sub_463f81.c; ghidra fcn.00463f81.c; disasm 0x463f81
+    // Ctor. __thiscall (ecx = this), no stack slots (plain ret).
+    /** Constructor (CNetMsg_49140c). */
+    initNetMsg49140c(): any {
+      this.initNetMsgBase();                                  // 0x463f86..0x463f88: mov ecx, edx; call sub_4635b0 (preserves ecx, edx)
+      setClass(this, CNetMsg_49140c);                           // 0x463f8d: mov dword [edx], 0x49140c
+      return this;                                       // 0x463f93: mov eax, ecx (ecx = this, unchanged by sub_4635b0); ret
     }
 }

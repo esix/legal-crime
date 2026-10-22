@@ -23,7 +23,7 @@ import { sub_419160 } from "./CApp_part1.js";
 import { sub_41d670 } from "./CApp_part5.js";
 import { sub_4420a5 } from "./CCListCommunication_part3.js";
 import { sub_414d80, sub_41f2b0, sub_41f2c7, sub_41f3c2, sub_41f3e0, sub_41f670 } from "./CList.js";
-import { sub_4191e0, sub_436db0, sub_43e618, sub_43f5a5, sub_43f643, sub_4421d0, sub_4421f0, sub_45f2c0, sub_45f315, sub_45f350, sub_45f5a0, sub_45f9d0, sub_45fd10, sub_45fd30 } from "./classes.ts";
+import { sub_4191e0, sub_436db0, sub_43f5a5, sub_43f643, sub_4421d0, sub_4421f0, sub_45f315, sub_45f350, sub_45fd10, sub_45fd30 } from "./classes.ts";
 import { sub_4691c0, sub_469210, sub_46a378 } from "./crt.js";
 import { sub_408b87 } from "./free_407e51.js";
 import { sub_41f0b0 } from "./free_41bf1c.js";
@@ -38,7 +38,7 @@ export function sub_45f460(ecx, s0, s1) {
     let ebx = sub_46a378(0x14);                         // 0x45f468..0x45f472: push 0x14; call operator new; mov ebx, eax
     zeroInit(ebx, 'CRefItem_48e4a4');                   // decision X2: new memory is zero-filled
     if (ebx !== 0) {                                    // 0x45f474..0x45f476: test ebx, ebx; je 0x45f487
-        ebx = sub_45f2c0(ebx, s0, s1);                  // 0x45f478..0x45f485: push [ebp+0xc]; push [ebp+0x8]; mov ecx, ebx; call 0x45f2c0; mov ebx, eax
+        ebx = ebx.initRefItem48e4a4(s0, s1);                  // 0x45f478..0x45f485: push [ebp+0xc]; push [ebp+0x8]; mov ecx, ebx; call 0x45f2c0; mov ebx, eax
     }
     if (ebx === 0) {                                    // 0x45f487..0x45f489: test ebx, ebx; jne 0x45f497
         return 1;                                       // 0x45f48b: mov eax, 0x1
@@ -143,7 +143,7 @@ export function sub_45f790(ecx, s0, s1, s2) {
     let esi = sub_46a378(0x138);                        // 0x45f7ad..0x45f7ba: push 0x138; call operator new; mov esi, eax
     zeroInit(esi, 'CRefItem_48e4bc');                   // decision X2: new memory is zero-filled
     if (esi !== 0) {                                    // 0x45f7bc..0x45f7be: test esi, esi; je 0x45f7d2
-        esi = sub_45f5a0(esi, s0, s1, s2);              // 0x45f7c0..0x45f7d0: push [ebp+0x10]; push [ebp+0xc]; push [ebp+0x8]; mov ecx, esi; call 0x45f5a0; mov esi, eax
+        esi = esi.initRefItem48e4bc(s0, s1, s2);              // 0x45f7c0..0x45f7d0: push [ebp+0x10]; push [ebp+0xc]; push [ebp+0x8]; mov ecx, esi; call 0x45f5a0; mov esi, eax
     }
     if (esi === 0) {                                    // 0x45f7d2..0x45f7d4: test esi, esi; jne 0x45f7e1
         return 1;                                       // 0x45f7d6: mov eax, 0x1
@@ -394,7 +394,7 @@ export function sub_45fbe2(ecx, s0) {
     zeroInit(ebx, 'CRefItem_48e4c4');                   // decision X2: new memory is zero-filled
     eax = ebx;
     if (ebx !== 0) {                                    // 0x45fc0f..0x45fc11: test ebx, ebx; je 0x45fc1d
-        eax = sub_45f9d0(ebx, esi);                     // 0x45fc13..0x45fc16: push esi; mov ecx, ebx; call 0x45f9d0
+        eax = ebx.initRefItem48e4c4(esi);                     // 0x45fc13..0x45fc16: push esi; mov ecx, ebx; call 0x45f9d0
         ebx = eax;                                      // 0x45fc1b: mov ebx, eax
     }
     if (ebx !== 0) {                                    // 0x45fc1d..0x45fc1f: test ebx, ebx; jne 0x45fc4d
@@ -476,7 +476,7 @@ export function sub_4610c8(ecx) {
     zeroInit(ebx, 'CBuffer256');                        // decision X2: new memory is zero-filled (ctor sub_43e618, _owners_final.json)
     eax = ebx;
     if (ebx !== 0) {                                    // 0x461109..0x46110b: test ebx, ebx; je 0x461116
-        eax = sub_43e618(ebx);                          // 0x46110d..0x46110f: mov ecx, ebx; call 0x43e618
+        eax = ebx.initBuffer256();                          // 0x46110d..0x46110f: mov ecx, ebx; call 0x43e618
         ebx = eax;                                      // 0x461114: mov ebx, eax
     }
     if (ebx === 0) {                                    // 0x461116..0x461118: test ebx, ebx; je 0x461178

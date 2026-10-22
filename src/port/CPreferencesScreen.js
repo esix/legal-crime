@@ -30,7 +30,6 @@ import { sub_41ab62 } from "./CApp_part2.js";
 import { sub_41d670 } from "./CApp_part5.js";
 import { sub_41e9c0 } from "./CApp_part6.js";
 import { sub_467000 } from "./CStringTable.js";
-import { sub_4060a1, sub_406996, sub_407d50 } from "./classes.ts";
 import { sub_46a378, sub_46af0c } from "./crt.js";
 import { sub_407830, sub_407ce7 } from "./free_402000.js";
 import { sub_419290, sub_41a648 } from "./free_4167a0.js";
@@ -41,11 +40,11 @@ import { sub_437280 } from "./free_433b20.js";
 // ctor. __thiscall/fastcall: ecx = this (@0x432ee7), plain `ret` (0x43324c). Returns this (0x433246).
 export function sub_432ee0(arg1) {
   const ebx = arg1;                                   // 0x432ee7: mov ebx, ecx
-  sub_4060a1(ebx.field_0x10);                         // 0x432ee9..0x432eec: lea ecx, [ebx+0x10]; call sub_4060a1 (CTextWidget ctor)
-  sub_4060a1(ebx.field_0x58);                         // 0x432ef1..0x432ef4: lea ecx, [ebx+0x58]; call sub_4060a1 (CTextWidget ctor)
-  sub_406996(ebx.field_0xa0);                         // 0x432ef9..0x432eff: lea ecx, [ebx+0xa0]; call sub_406996 (CTextWidget2 ctor)
-  sub_406996(ebx.field_0x140);                        // 0x432f04..0x432f0a: lea ecx, [ebx+0x140]; call sub_406996 (CTextWidget2 ctor)
-  sub_406996(ebx.field_0x1e0);                        // 0x432f0f..0x432f15: lea ecx, [ebx+0x1e0]; call sub_406996 (CTextWidget2 ctor)
+  ebx.field_0x10.initTextWidget();                         // 0x432ee9..0x432eec: lea ecx, [ebx+0x10]; call sub_4060a1 (CTextWidget ctor)
+  ebx.field_0x58.initTextWidget();                         // 0x432ef1..0x432ef4: lea ecx, [ebx+0x58]; call sub_4060a1 (CTextWidget ctor)
+  ebx.field_0xa0.initTextWidget2();                         // 0x432ef9..0x432eff: lea ecx, [ebx+0xa0]; call sub_406996 (CTextWidget2 ctor)
+  ebx.field_0x140.initTextWidget2();                        // 0x432f04..0x432f0a: lea ecx, [ebx+0x140]; call sub_406996 (CTextWidget2 ctor)
+  ebx.field_0x1e0.initTextWidget2();                        // 0x432f0f..0x432f15: lea ecx, [ebx+0x1e0]; call sub_406996 (CTextWidget2 ctor)
   ebx.field_0x0 = 0;                                  // 0x432f1a..0x432f1c: xor eax, eax; mov [ebx], eax
   ebx.field_0x4 = 0;                                  // 0x432f1e: mov [ebx+0x4], eax
   ebx.field_0x8 = 0;                                  // 0x432f21: mov [ebx+0x8], eax
@@ -188,9 +187,9 @@ export function sub_4332f0(arg1, s0) {
 export function sub_433316(arg1) {
   const ebx = arg1;                                   // 0x43331e: mov ebx, ecx
   const var_28 = zeroInit({}, 'CDib');                // [ebp-0x28] stack CDib (decision X2 for stack-local structs)
-  sub_407d50(var_28);                                 // 0x433320..0x433323: lea ecx, [ebp-0x28]; call sub_407d50 (CDib ctor)
+  var_28.initDib();                                 // 0x433320..0x433323: lea ecx, [ebp-0x28]; call sub_407d50 (CDib ctor)
   const var_20 = zeroInit({}, 'CDib');                // [ebp-0x20] stack CDib (decision X2 for stack-local structs)
-  sub_407d50(var_20);                                 // 0x433328..0x43332b: lea ecx, [ebp-0x20]; call sub_407d50 (CDib ctor)
+  var_20.initDib();                                 // 0x433328..0x43332b: lea ecx, [ebp-0x20]; call sub_407d50 (CDib ctor)
   const var_18 = sub_407800(G.data_477994);           // 0x433330..0x43333b: ecx = [0x477994]; call sub_407800; mov [ebp-0x18], eax
   const var_10 = sub_407820(G.data_477994);           // 0x43333e..0x433349: ecx = [0x477994]; call sub_407820; mov [ebp-0x10], eax
   const eax = ebx.field_0x8;                          // 0x43334c: mov eax, [ebx+0x8]

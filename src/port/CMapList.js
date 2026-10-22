@@ -16,7 +16,6 @@ import { zeroInit } from "../runtime/layouts.js";
 import { lo16s, lo16u } from "../runtime/mem.js";
 import { FindClose, FindFirstFileA, FindNextFileA, GetLastError } from "../runtime/win32.js";
 import { sub_414d80, sub_41f2b0, sub_41f2c7, sub_41f3c2, sub_41f3e0, sub_41f670 } from "./CList.js";
-import { sub_448200 } from "./classes.ts";
 import { sub_4691c0, sub_469274, sub_46a378 } from "./crt.js";
 // </imports>
 
@@ -121,7 +120,7 @@ export function sub_4483d4(arg1) {
         ebx = sub_46a378(0x210);    // 0x44843f..0x44844c: push 0x210; call 0x46a378 (operator new); mov ebx, eax
         if (ebx) {                  // 0x44844e: test ebx, ebx; je 0x448462
           zeroInit(ebx, 'CRefItem_48dda8'); // decision X2: new memory is zero-filled
-          ebx = sub_448200(ebx, var_10c); // 0x448452..0x448460: push &[ebp-0x10c]; mov ecx, ebx; call 0x448200; mov ebx, eax
+          ebx = ebx.initRefItem48dda8(var_10c); // 0x448452..0x448460: push &[ebp-0x10c]; mov ecx, ebx; call 0x448200; mov ebx, eax
         }
         if (!ebx) {                 // 0x448462: test ebx, ebx; je 0x448564
           state = 0x448564; continue;

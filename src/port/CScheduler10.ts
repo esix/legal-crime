@@ -15,42 +15,10 @@ import { zeroInit } from "../runtime/layouts.js";
 import { i16, lo16s, localRef, u16, ugt } from "../runtime/mem.js";
 import { sub_414d80 } from "./CList.js";
 import { sub_402cb0 } from "./CPtr.js";
-import { CScheduler, setClass, sub_416a97 } from "./classes.ts";
+import { CScheduler, setClass } from "./classes.ts";
 import { sub_46af0c, sub_46b7c4, sub_46b8e8, sub_46bfbc } from "./crt.js";
 import { sub_437280 } from "./free_433b20.js";
 // </imports>
-
-// Port of sub_416f10 — PseudoC-result/sub_416f10.c; ghidra fcn.00416f10.c; reko 0x416f10
-// CScheduler10 ctor (fastcall, ecx = this). Returns this.
-export function sub_416f10(arg1: any) {
-    sub_416a97(arg1);                   // 0x416f1c..0x416f1f: base ctor (CScheduler)
-    setClass(arg1, CScheduler10);            // 0x416f27: mov dword [eax], 0x477844
-    let i: any = 0;                          // 0x416f2d: mov word [ebp-8], 0
-    do {
-        // 0x416f38..0x416f41: push (*(this+4))[movsx i]; call sub_46af0c (operator delete)
-        // UNVERIFIED: WorldScheduler.md Open question #2 — field_0x4 is left pointing at the freed pages
-        // (decision X7: the pointer stays as it is); sub_416ff3 still reads them.
-        sub_46af0c(arg1.field_0x4[i]);
-        i = i16(i + 1);                 // 0x416f46: inc word [ebp-8]
-    } while (u16(i) < 5);               // 0x416f4d..0x416f52: cmp word [ebp-8], 5; jb
-    arg1.field_0x2c = 0;                // 0x416f57
-    // 0x416f5e..0x416f6b: operator new(0x14) @0x416f60: raw buffer of 5 page pointers (§12c), see the file header.
-    // Its entries are all written by the loop below before any read.
-    arg1.field_0x28 = new Array(5).fill(0);
-    i = 0;                              // 0x416f6d: mov word [ebp-8], 0
-    do {
-        // 0x416f7b..0x416f80: operator new(0x5d0) @0x416f80: raw buffer of 0x174 pointers (§12c), see the file header
-        const eax = new Array(0x174).fill(0);
-        arg1.field_0x28[i] = eax;       // 0x416f85..0x416f91
-        let j: any = 0;                      // 0x416f94: xor ebx, ebx
-        do {
-            arg1.field_0x28[i][j] = 0;  // 0x416f9b..0x416fa3
-            j = i16(j + 1);             // 0x416faa: inc bx
-        } while (u16(j) < 0x174);       // 0x416fac..0x416fb1: cmp bx, 0x174; jb
-        i = i16(i + 1);                 // 0x416fb3: inc word [ebp-8]
-    } while (u16(i) < 5);               // 0x416fb7..0x416fbc: cmp word [ebp-8], 5; jb
-    return arg1;                        // 0x416fbe
-}
 
 // vtable 0x477844
 export class CScheduler10 extends CScheduler {
@@ -253,6 +221,39 @@ export class CScheduler10 extends CScheduler {
     // Slot +0x04: this->vt[0]().
     seekFirstEvent(): any {
         return this.advanceToNextEvent();                  // 0x4173ad..0x4173b2: call [vt+0]
+    }
+
+    // Port of sub_416f10 — PseudoC-result/sub_416f10.c; ghidra fcn.00416f10.c; reko 0x416f10
+    // CScheduler10 ctor (fastcall, ecx = this). Returns this.
+    /** Constructor (CScheduler10). */
+    initScheduler10(): any {
+        this.initScheduler();                   // 0x416f1c..0x416f1f: base ctor (CScheduler)
+        setClass(this, CScheduler10);            // 0x416f27: mov dword [eax], 0x477844
+        let i: any = 0;                          // 0x416f2d: mov word [ebp-8], 0
+        do {
+            // 0x416f38..0x416f41: push (*(this+4))[movsx i]; call sub_46af0c (operator delete)
+            // UNVERIFIED: WorldScheduler.md Open question #2 — field_0x4 is left pointing at the freed pages
+            // (decision X7: the pointer stays as it is); sub_416ff3 still reads them.
+            sub_46af0c(this.field_0x4[i]);
+            i = i16(i + 1);                 // 0x416f46: inc word [ebp-8]
+        } while (u16(i) < 5);               // 0x416f4d..0x416f52: cmp word [ebp-8], 5; jb
+        this.field_0x2c = 0;                // 0x416f57
+        // 0x416f5e..0x416f6b: operator new(0x14) @0x416f60: raw buffer of 5 page pointers (§12c), see the file header.
+        // Its entries are all written by the loop below before any read.
+        this.field_0x28 = new Array(5).fill(0);
+        i = 0;                              // 0x416f6d: mov word [ebp-8], 0
+        do {
+            // 0x416f7b..0x416f80: operator new(0x5d0) @0x416f80: raw buffer of 0x174 pointers (§12c), see the file header
+            const eax = new Array(0x174).fill(0);
+            this.field_0x28[i] = eax;       // 0x416f85..0x416f91
+            let j: any = 0;                      // 0x416f94: xor ebx, ebx
+            do {
+                this.field_0x28[i][j] = 0;  // 0x416f9b..0x416fa3
+                j = i16(j + 1);             // 0x416faa: inc bx
+            } while (u16(j) < 0x174);       // 0x416fac..0x416fb1: cmp bx, 0x174; jb
+            i = i16(i + 1);                 // 0x416fb3: inc word [ebp-8]
+        } while (u16(i) < 5);               // 0x416fb7..0x416fbc: cmp word [ebp-8], 5; jb
+        return this;                        // 0x416fbe
     }
 }
 

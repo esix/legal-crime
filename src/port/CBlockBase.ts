@@ -14,7 +14,7 @@ import { lo16s } from "../runtime/mem.js";
 import { fromDouble, mul, toDouble } from "../runtime/x87.js";
 import { sub_41f2b0 } from "./CList.js";
 import { sub_402cb0, sub_403430, sub_4208f0, sub_420a90 } from "./CPtr.js";
-import { CObList_Block, CStaticObject, setClass, sub_4027e0, sub_420ab0, sub_428cf0, sub_42a150, sub_43b187 } from "./classes.ts";
+import { CObList_Block, CStaticObject, setClass, sub_43b187 } from "./classes.ts";
 import { sub_469ecf, sub_46a378, sub_46c675, sub_46c68a } from "./crt.js";
 import { sub_402cd0 } from "./free_402000.js";
 import { sub_402d20 } from "./free_402d20.js";
@@ -86,7 +86,7 @@ export class CBlockBase extends CStaticObject {
       edi = sub_46a378(0x18);                 // 0x41fc71..0x41fc7b: push 0x18; call operator new; add esp, 4; mov edi, eax
       if (edi) {                              // 0x41fc7d..0x41fc7f: test edi, edi; je 0x41fc8a
         zeroInit(edi, 'CRefItem_47cf20');     // decision X2 (ctor sub_420ab0, vtable 0x47cf20)
-        edi = sub_420ab0(edi);                // 0x41fc81..0x41fc88: ecx = edi; call sub_420ab0; mov edi, eax
+        edi = edi.initRefItem47cf20();                // 0x41fc81..0x41fc88: ecx = edi; call sub_420ab0; mov edi, eax
       }
       let var_1c: any = sub_46a378(0xfc);          // 0x41fc8a..0x41fc99: push 0xfc; call operator new; add esp, 4; [ebp-0x1c] = eax
       if (var_1c) {                           // 0x41fc97/0x41fc9c: test eax, eax; je 0x41fccf
@@ -98,7 +98,7 @@ export class CBlockBase extends CStaticObject {
         // 0x41fcb7..0x41fcbb: push eax; ecx = [ebx+8] (world); call sub_43b955 (ret 4)
         const eax_c = this.field_0x8.findFreeRoadCellNearObject(eax_b);
         // 0x41fcc0..0x41fcc7: push eax; push dword [ebx+8]; ecx = [ebp-0x1c]; call sub_42a150 (ret 0x10)
-        var_1c = sub_42a150(var_1c, this.field_0x8, eax_c, 7, s3);   // 0x41fccc: [ebp-0x1c] = eax
+        var_1c = var_1c.initCharacter(this.field_0x8, eax_c, 7, s3);   // 0x41fccc: [ebp-0x1c] = eax
       }
       // 0x41fccf..0x41fcda: push [ebp-0x1c]; lea ecx,[ebx+8]; [ebp-4] = ecx; ecx = [ecx] (world); call sub_43a990
       this.field_0x8.registerObject(var_1c);
@@ -106,7 +106,7 @@ export class CBlockBase extends CStaticObject {
       if (var_18) {                           // 0x41fce9/0x41fcee: test eax, eax; je 0x41fd03
         zeroInit(var_18, 'CCommand_483dc0');  // decision X2 (ctor sub_428cf0 stores vtable 0x483dc0 at 0x428d1d)
         // 0x41fcf0..0x41fcfb: push [ebp-0x1c]; push ebx; push dword [[ebp-4]] (world); ecx = eax; call sub_428cf0 (ret 0xc)
-        var_18 = sub_428cf0(var_18, this.field_0x8, this, var_1c);    // 0x41fd00: [ebp-0x18] = eax
+        var_18 = var_18.initCommand483dc0(this.field_0x8, this, var_1c);    // 0x41fd00: [ebp-0x18] = eax
       }
       // 0x41fd03..0x41fd0c: lea ecx,[ebp-0x14]; push ecx; ecx = world; call sub_43c150 (ret 4); 0x41fd11: push dword [eax]
       const s2 = this.field_0x8.copyGameTimeTo(var_14).field_0x0;
@@ -292,14 +292,14 @@ export class CBlockBase extends CStaticObject {
                   // 0x420088..0x42008c: push eax; ecx = [edi+8] (world); call sub_43b955 (ret 4)
                   const eax_4 = this.field_0x8.findFreeRoadCellNearObject(eax_3);
                   // 0x420091..0x420097: push eax; push dword [edi+8]; ecx = ebx; call sub_42a150 (ret 0x10)
-                  ebx = sub_42a150(ebx, this.field_0x8, eax_4, 7, var_2c);   // 0x42009c: mov ebx, eax
+                  ebx = ebx.initCharacter(this.field_0x8, eax_4, 7, var_2c);   // 0x42009c: mov ebx, eax
                 }
                 this.field_0x8.registerObject(ebx);   // 0x42009e..0x4200a1: push ebx; ecx = [esi] (world); call sub_43a990
                 let var_1c: any = sub_46a378(0x70);    // 0x4200a6..0x4200b2: push 0x70; call operator new; add esp, 4; [ebp-0x1c] = eax
                 if (var_1c) {                 // 0x4200b0/0x4200b5: test eax, eax; je 0x4200c6
                   zeroInit(var_1c, 'CCommand_483dc0');   // decision X2 (ctor sub_428cf0 stores vtable 0x483dc0)
                   // 0x4200b7..0x4200be: push ebx; push edi; push dword [edi+8]; ecx = eax; call sub_428cf0 (ret 0xc)
-                  var_1c = sub_428cf0(var_1c, this.field_0x8, this, ebx);   // 0x4200c3: [ebp-0x1c] = eax
+                  var_1c = var_1c.initCommand483dc0(this.field_0x8, this, ebx);   // 0x4200c3: [ebp-0x1c] = eax
                 }
                 // 0x4200c6..0x4200cc: lea ecx,[ebp-0x18]; push ecx; ecx = [esi] (world); call sub_43c150 (ret 4)
                 // 0x4200d1: push dword [eax]
@@ -524,6 +524,21 @@ export class CBlockBase extends CStaticObject {
       }
     }
 
+    // Port of sub_420b30 — PseudoC-result/sub_420b30.c; ghidra fcn.00420b30.c; disasm 0x420b30
+    // Ctor (world, packedPos). __thiscall (ecx = this), 2 stack slots (ret 8 @0x420b6a).
+    // Does not initialise field_0x44 / field_0x48 (StaticBuildings.md; set by the CCityBlock ctor sub_420312).
+    /** Constructor (CBlockBase). */
+    initBlockBase(arg2: any, arg3: any): any {
+      // 0x420b37..0x420b3f: push dword [ebp+0xc]; push dword [ebp+8]; ecx = ebx; call sub_4027e0 (CStaticObject ctor, ret 8)
+      this.initStaticObject(arg2, arg3);
+      const esi = this.field_0x4c;             // 0x420b44: lea esi, [ebx+0x4c] (embedded CObList_Block)
+      sub_41f2b0(esi.field_0x4);              // 0x420b47..0x420b4c: ecx = esi + 4; call sub_41f2b0 (CList ctor)
+      setClass(esi, CObList_Block);                 // 0x420b51: mov dword [esi], 0x47ca98
+      sub_4208f0(this.field_0x60);             // 0x420b57..0x420b5a: lea ecx, [ebx+0x60]; call sub_4208f0 (CPtr = 0)
+      setClass(this, CBlockBase);                 // 0x420b5f: mov dword [ebx], 0x47caa8
+      return this;                             // 0x420b65: mov eax, ebx; ret 8
+    }
+
     vt170(...args: any[]): any { return (this as any).getBlockRect(...args); }   // call sites not yet resolved
 
     vt174(...args: any[]): any { return (this as any).getCellSpriteIndex(...args); }   // call sites not yet resolved
@@ -539,17 +554,3 @@ export class CBlockBase extends CStaticObject {
     vt190(...args: any[]): any { return (this as any).getBlockType(...args); }   // call sites not yet resolved
 }
 
-// Port of sub_420b30 — PseudoC-result/sub_420b30.c; ghidra fcn.00420b30.c; disasm 0x420b30
-// Ctor (world, packedPos). __thiscall (ecx = this), 2 stack slots (ret 8 @0x420b6a).
-// Does not initialise field_0x44 / field_0x48 (StaticBuildings.md; set by the CCityBlock ctor sub_420312).
-export function sub_420b30(arg1: any, arg2: any, arg3: any) {
-  const ebx = arg1;                       // 0x420b35: mov ebx, ecx
-  // 0x420b37..0x420b3f: push dword [ebp+0xc]; push dword [ebp+8]; ecx = ebx; call sub_4027e0 (CStaticObject ctor, ret 8)
-  sub_4027e0(ebx, arg2, arg3);
-  const esi = ebx.field_0x4c;             // 0x420b44: lea esi, [ebx+0x4c] (embedded CObList_Block)
-  sub_41f2b0(esi.field_0x4);              // 0x420b47..0x420b4c: ecx = esi + 4; call sub_41f2b0 (CList ctor)
-  setClass(esi, CObList_Block);                 // 0x420b51: mov dword [esi], 0x47ca98
-  sub_4208f0(ebx.field_0x60);             // 0x420b57..0x420b5a: lea ecx, [ebx+0x60]; call sub_4208f0 (CPtr = 0)
-  setClass(ebx, CBlockBase);                 // 0x420b5f: mov dword [ebx], 0x47caa8
-  return ebx;                             // 0x420b65: mov eax, ebx; ret 8
-}

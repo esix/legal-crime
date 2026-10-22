@@ -6,30 +6,10 @@
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { hi16s, lo16s, setHi16, setLo16 } from "../runtime/mem.js";
-import { CRefItem, setClass, sub_4176c0 } from "./classes.ts";
+import { CRefItem, setClass } from "./classes.ts";
 import { sub_469210, sub_46af0c } from "./crt.js";
 import { sub_408b87 } from "./free_407e51.js";
 // </imports>
-
-// Port of sub_43c4b0 — PseudoC-result/sub_43c4b0.c; ghidra fcn.0043c4b0.c; disasm 0x43c4b0
-// Ctor. __thiscall (ecx = this), 3 stack slots (ret 0xc): s0 = source string (char*), s1 = packed dword
-// (low word → word +0x10c, high word → word +0x10e; _abi.json packed_slots [1]), s2 = int32 → +0x110.
-// Returns this.
-export function sub_43c4b0(arg1: any, s0: any, s1: any, s2: any) {
-    const ebx = arg1;                                         // 0x43c4b4: mov ebx, ecx
-    sub_4176c0(ebx, 1);                                       // 0x43c4b6..0x43c4ba: push 1; mov ecx, ebx; call sub_4176c0 (CRefItem ctor, tag 1)
-    setClass(ebx, CRefItem_48d48c);                                   // 0x43c4bf: mov dword [ebx], 0x48d48c
-    // 0x43c4c5..0x43c4cc: push [ebp+0x8]; lea eax, [ebx+0x8]; push eax; call sub_469210 (strcpy; cleaned @0x43c4fb)
-    // UNVERIFIED: original can overflow field_0x8 (char[0x100]) here (decision X8: unbounded strcpy)
-    sub_469210(ebx.field_0x8, s0);
-    // 0x43c4d1..0x43c4d5: mov ax, word [ebp+0xc]; mov word [ebx+0x10c], ax
-    ebx.field_0x10c = setLo16(ebx.field_0x10c, lo16s(s1));
-    // 0x43c4dc..0x43c4e0: mov ax, word [ebp+0xe]; mov word [ebx+0x10e], ax
-    ebx.field_0x10c = setHi16(ebx.field_0x10c, hi16s(s1));
-    ebx.field_0x110 = s2 | 0;                                 // 0x43c4e7..0x43c4ea: mov eax, [ebp+0x10]; mov [ebx+0x110], eax
-    ebx.field_0x108 = sub_408b87() | 0;                       // 0x43c4f0..0x43c4f5: call sub_408b87 (GetTickCount); mov [ebx+0x108], eax
-    return ebx;                                               // 0x43c4fe: mov eax, ebx
-}
 
 // vtable 0x48d48c
 export class CRefItem_48d48c extends CRefItem {
@@ -43,6 +23,7 @@ export class CRefItem_48d48c extends CRefItem {
             }
         return this;                                               // 0x43c766: mov eax, ebx
     }
+
     // Port of sub_43c790 — PseudoC-result/sub_43c790.c; ghidra fcn.0043c790.c; disasm 0x43c790
     // __thiscall (ecx = this), plain ret. Returns dword +0x110.
     /** Returns the message kind/category (+0x110) used to pick its color. */
@@ -65,6 +46,25 @@ export class CRefItem_48d48c extends CRefItem {
         return this.field_0x108;                                 // 0x43c7d7..0x43c7da: mov eax, [ebp-4]; mov eax, dword [eax+0x108]
     }
 
+    // Port of sub_43c4b0 — PseudoC-result/sub_43c4b0.c; ghidra fcn.0043c4b0.c; disasm 0x43c4b0
+    // Ctor. __thiscall (ecx = this), 3 stack slots (ret 0xc): s0 = source string (char*), s1 = packed dword
+    // (low word → word +0x10c, high word → word +0x10e; _abi.json packed_slots [1]), s2 = int32 → +0x110.
+    // Returns this.
+    /** Constructor (CRefItem_48d48c). */
+    initRefItem48d48c(s0: any, s1: any, s2: any): any {
+        this.initRefItem(1);                                       // 0x43c4b6..0x43c4ba: push 1; mov ecx, ebx; call sub_4176c0 (CRefItem ctor, tag 1)
+        setClass(this, CRefItem_48d48c);                                   // 0x43c4bf: mov dword [ebx], 0x48d48c
+        // 0x43c4c5..0x43c4cc: push [ebp+0x8]; lea eax, [ebx+0x8]; push eax; call sub_469210 (strcpy; cleaned @0x43c4fb)
+        // UNVERIFIED: original can overflow field_0x8 (char[0x100]) here (decision X8: unbounded strcpy)
+        sub_469210(this.field_0x8, s0);
+        // 0x43c4d1..0x43c4d5: mov ax, word [ebp+0xc]; mov word [ebx+0x10c], ax
+        this.field_0x10c = setLo16(this.field_0x10c, lo16s(s1));
+        // 0x43c4dc..0x43c4e0: mov ax, word [ebp+0xe]; mov word [ebx+0x10e], ax
+        this.field_0x10c = setHi16(this.field_0x10c, hi16s(s1));
+        this.field_0x110 = s2 | 0;                                 // 0x43c4e7..0x43c4ea: mov eax, [ebp+0x10]; mov [ebx+0x110], eax
+        this.field_0x108 = sub_408b87() | 0;                       // 0x43c4f0..0x43c4f5: call sub_408b87 (GetTickCount); mov [ebx+0x108], eax
+        return this;                                               // 0x43c4fe: mov eax, ebx
+    }
 }
 
 // Port of sub_43c770 — PseudoC-result/sub_43c770.c; ghidra fcn.0043c770.c; disasm 0x43c770

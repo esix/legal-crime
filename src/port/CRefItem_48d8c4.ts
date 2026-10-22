@@ -10,7 +10,7 @@
 // from the packet, so its real capacity is not determinable from sub_443271).
 // <imports>
 import { rd32, ref, wr32 } from "../runtime/mem.js";
-import { CRefItem, setClass, sub_4176c0 } from "./classes.ts";
+import { CRefItem, setClass } from "./classes.ts";
 import { sub_46af0c } from "./crt.js";
 import { sub_442c32 } from "./free_4427a0.js";
 import { sub_443271 } from "./free_4431c0.js";
@@ -33,25 +33,6 @@ export function sub_4190e0(ecx: any) {
   // 0x4190ea: mov ax, word [eax+0xa]. Only ax is loaded; the upper 16 bits of eax are the high half of the object
   // pointer. UNVERIFIED: not modelled; every caller uses ax only (_abi.json caller_use "ax").
   return eax.field_0xa;
-}
-
-// Port of sub_444860 — PseudoC-result/sub_444860.c; ghidra fcn.00444860.c; disasm 0x444860
-// Ctor. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = CPacket (esi), parsed by sub_443271 and then deleted.
-export function sub_444860(ecx: any, s0: any) {
-  const ebx = ecx;                                  // 0x444865: mov ebx, ecx
-  const esi = s0;                                   // 0x444867: mov esi, [ebp+8]
-  sub_4176c0(ebx, 0);                               // 0x44486a..0x44486e: push 0; mov ecx, ebx; call sub_4176c0
-  setClass(ebx, CRefItem_48d8c4);                           // 0x444873: mov dword [ebx], 0x48d8c4
-  wr32(ebx.field_0x24, 0x34, 1);                    // 0x444879: mov dword [ebx+0x58], 0x1 (inside the +0x24 block, see header)
-  wr32(ebx.field_0x24, 0x38, 0);                    // 0x444880: mov dword [ebx+0x5c], 0x0 (inside the +0x24 block, see header)
-  // 0x444887..0x44489e: push &+0x60, &+0x24, &+0x20, &+0xc, &+0xa, &+0x8 (last pushed = s0)
-  // 0x44489f..0x4448a1: mov ecx, esi; call sub_443271
-  sub_443271(esi, ref(ebx, 'field_0x8'), ref(ebx, 'field_0xa'), ebx.field_0xc, ref(ebx, 'field_0x20'),
-    ebx.field_0x24, ref(ebx, 'field_0x60'));
-  if (esi !== 0) {                                  // 0x4448a6..0x4448a8: test esi, esi; je 0x4448b2
-    esi.vt0(1);                        // 0x4448aa..0x4448b0: push 1; mov ecx, esi; mov edx, [esi]; call [edx]
-  }
-  return ebx;                                       // 0x4448b2: mov eax, ebx; 0x4448b7: ret 0x4
 }
 
 // Port of sub_4448c0 — PseudoC-result/sub_4448c0.c; ghidra fcn.004448c0.c; disasm 0x4448c0
@@ -89,6 +70,24 @@ export class CRefItem_48d8c4 extends CRefItem {
           sub_46af0c(this);                              // 0x444d3d..0x444d43: push ebx; call sub_46af0c (operator delete); add esp, 4
         }
       return this;                                       // 0x444d46: mov eax, ebx; 0x444d4a: ret 0x4
+    }
+
+    // Port of sub_444860 — PseudoC-result/sub_444860.c; ghidra fcn.00444860.c; disasm 0x444860
+    // Ctor. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = CPacket (esi), parsed by sub_443271 and then deleted.
+    /** Constructor (CRefItem_48d8c4). */
+    initRefItem48d8c4(s0: any): any {
+      this.initRefItem(0);                               // 0x44486a..0x44486e: push 0; mov ecx, ebx; call sub_4176c0
+      setClass(this, CRefItem_48d8c4);                           // 0x444873: mov dword [ebx], 0x48d8c4
+      wr32(this.field_0x24, 0x34, 1);                    // 0x444879: mov dword [ebx+0x58], 0x1 (inside the +0x24 block, see header)
+      wr32(this.field_0x24, 0x38, 0);                    // 0x444880: mov dword [ebx+0x5c], 0x0 (inside the +0x24 block, see header)
+      // 0x444887..0x44489e: push &+0x60, &+0x24, &+0x20, &+0xc, &+0xa, &+0x8 (last pushed = s0)
+      // 0x44489f..0x4448a1: mov ecx, esi; call sub_443271
+      sub_443271(s0, ref(this, 'field_0x8'), ref(this, 'field_0xa'), this.field_0xc, ref(this, 'field_0x20'),
+        this.field_0x24, ref(this, 'field_0x60'));
+      if (s0 !== 0) {                                  // 0x4448a6..0x4448a8: test esi, esi; je 0x4448b2
+        s0.vt0(1);                        // 0x4448aa..0x4448b0: push 1; mov ecx, esi; mov edx, [esi]; call [edx]
+      }
+      return this;                                       // 0x4448b2: mov eax, ebx; 0x4448b7: ret 0x4
     }
 }
 

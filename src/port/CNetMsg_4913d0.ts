@@ -3,20 +3,8 @@
 // Slots: +0x0 sub_463b04, +0x4 sub_463b74, +0x8 sub_4635e0 (inherited).
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
-import { CNetMsgBase, setClass, sub_4635b0 } from "./classes.ts";
+import { CNetMsgBase, setClass } from "./classes.ts";
 // </imports>
-
-// Port of sub_463ae0 — PseudoC-result/sub_463ae0.c; ghidra fcn.00463ae0.c; disasm 0x463ae0
-// Ctor. __thiscall (ecx = this, kept in edx), 2 stack slots (ret 8 @0x463b01): s0 -> +0x4, s1 -> +0x8.
-// Returns this (0x463afe: mov eax, ecx — sub_4635b0 leaves ecx unchanged, disasm 0x4635b0..0x4635c3).
-export function sub_463ae0(arg1: any, s0: any, s1: any) {
-  const edx = arg1;                                   // 0x463ae3: mov edx, ecx
-  sub_4635b0(edx);                                    // 0x463ae5..0x463ae7: mov ecx, edx; call sub_4635b0 (CNetMsgBase ctor)
-  setClass(edx, CNetMsg_4913d0);                             // 0x463aec: mov dword [edx], 0x4913d0
-  edx.field_0x4 = s0;                                 // 0x463af2..0x463af5: mov eax, [ebp+0x8]; mov [edx+0x4], eax
-  edx.field_0x8 = s1 | 0;                             // 0x463af8..0x463afb: mov eax, [ebp+0xc]; mov [edx+0x8], eax
-  return arg1;                                        // 0x463afe: mov eax, ecx
-}
 
 // vtable 0x4913d0
 export class CNetMsg_4913d0 extends CNetMsgBase {
@@ -53,5 +41,17 @@ export class CNetMsg_4913d0 extends CNetMsgBase {
         return 1;
       }
       return 0;
+    }
+
+    // Port of sub_463ae0 — PseudoC-result/sub_463ae0.c; ghidra fcn.00463ae0.c; disasm 0x463ae0
+    // Ctor. __thiscall (ecx = this, kept in edx), 2 stack slots (ret 8 @0x463b01): s0 -> +0x4, s1 -> +0x8.
+    // Returns this (0x463afe: mov eax, ecx — sub_4635b0 leaves ecx unchanged, disasm 0x4635b0..0x4635c3).
+    /** Constructor (CNetMsg_4913d0). */
+    initNetMsg4913d0(s0: any, s1: any): any {
+      this.initNetMsgBase();                                    // 0x463ae5..0x463ae7: mov ecx, edx; call sub_4635b0 (CNetMsgBase ctor)
+      setClass(this, CNetMsg_4913d0);                             // 0x463aec: mov dword [edx], 0x4913d0
+      this.field_0x4 = s0;                                 // 0x463af2..0x463af5: mov eax, [ebp+0x8]; mov [edx+0x4], eax
+      this.field_0x8 = s1 | 0;                             // 0x463af8..0x463afb: mov eax, [ebp+0xc]; mov [edx+0x8], eax
+      return this;                                        // 0x463afe: mov eax, ecx
     }
 }

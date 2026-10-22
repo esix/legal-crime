@@ -14,7 +14,6 @@ import { sub_407800, sub_407820 } from "./CApp_part1.js";
 import { sub_41ab62 } from "./CApp_part2.js";
 import { sub_41d670 } from "./CApp_part5.js";
 import { sub_467000 } from "./CStringTable.js";
-import { sub_407d50 } from "./classes.ts";
 import { sub_46a378, sub_46af0c } from "./crt.js";
 import { sub_407830, sub_407ce7, sub_407d14 } from "./free_402000.js";
 import { sub_419290 } from "./free_4167a0.js";
@@ -97,9 +96,9 @@ export function sub_4073f7(arg1, s0) {
 export function sub_407420(arg1) {
   const ebx = arg1;                                   // 0x407428: mov ebx, ecx
   const var_1c = zeroInit({}, 'CDib');                // [ebp-0x1c] stack CDib (decision X2 for stack-local structs)
-  sub_407d50(var_1c);                                 // 0x40742a..0x40742d: lea ecx, [ebp-0x1c]; call sub_407d50 (CDib ctor)
+  var_1c.initDib();                                 // 0x40742a..0x40742d: lea ecx, [ebp-0x1c]; call sub_407d50 (CDib ctor)
   const var_14 = zeroInit({}, 'CDib');                // [ebp-0x14] stack CDib (decision X2 for stack-local structs)
-  sub_407d50(var_14);                                 // 0x407432..0x407435: lea ecx, [ebp-0x14]; call sub_407d50 (CDib ctor)
+  var_14.initDib();                                 // 0x407432..0x407435: lea ecx, [ebp-0x14]; call sub_407d50 (CDib ctor)
   const var_c = sub_407800(G.data_477994);            // 0x40743a..0x407445: ecx = [0x477994]; call sub_407800; mov [ebp-0xc], eax
   const var_4 = sub_407820(G.data_477994);            // 0x407448..0x407453: ecx = [0x477994]; call sub_407820; mov [ebp-0x4], eax
   const eax = ebx.field_0x8;                          // 0x407456: mov eax, [ebx+0x8]

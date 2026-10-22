@@ -19,36 +19,6 @@ import { sub_46af0c, sub_46afe8, sub_46b7c4, sub_46b8e8, sub_46bfbc } from "./cr
 import { sub_437280 } from "./free_433b20.js";
 // </imports>
 
-// Port of sub_416a97 — PseudoC-result/sub_416a97.c; ghidra fcn.00416a97.c; reko 0x416a97
-// CScheduler ctor (fastcall, ecx = this). Returns this.
-export function sub_416a97(arg1: any) {
-    setClass(arg1, CScheduler);            // 0x416aa6: mov dword [eax], 0x477808
-    arg1.field_0x8 = 0;                 // 0x416aae
-    arg1.field_0xc = 0;                 // 0x416ab1
-    arg1.field_0x10 = 0;                // 0x416ab4
-    arg1.field_0x14 = 0;                // 0x416ab7
-    arg1.field_0x18 = 0;                // 0x416aba
-    arg1.field_0x1c = 0;                // 0x416abd
-    arg1.field_0x20 = 0;                // 0x416ac0
-    arg1.field_0x24 = 0;                // 0x416ac3
-    // operator new(0x14) @0x416ac8: raw buffer (§12c) of 5 page pointers; 0x416acd..0x416ad3: mov [this+4], eax.
-    // No NULL check in the original. Zero-filled (X2); every entry is written by the loop below before any read.
-    arg1.field_0x4 = new Array(5).fill(0);
-    let i: any = 0;                          // 0x416ad5: mov word [ebp-8], 0 (int16 counter)
-    do {
-        // operator new(0x5d0) @0x416ae8: raw buffer (§12c) of 0x174 day-array pointers (no NULL check).
-        const eax = new Array(0x174).fill(0);
-        arg1.field_0x4[i] = eax;        // 0x416aed..0x416af9: movsx ecx, word [ebp-8]; [ecx*4 + *(this+4)] = eax
-        let j: any = 0;                      // 0x416afc: xor ebx, ebx (int16 counter bx)
-        do {
-            arg1.field_0x4[i][j] = 0;   // 0x416b03..0x416b0b: [(*(this+4))[i] + 4*movsx(bx)] = 0
-            j = i16(j + 1);             // 0x416b12: inc bx
-        } while (u16(j) < 0x174);       // 0x416b14..0x416b19: cmp bx, 0x174; jb
-        i = i16(i + 1);                 // 0x416b1b: inc word [ebp-8]
-    } while (u16(i) < 5);               // 0x416b1f..0x416b24: cmp word [ebp-8], 5; jb
-    return arg1;                        // 0x416b26
-}
-
 // vtable 0x477808
 export class CScheduler {
     [key: string]: any;   // fields are not declared yet
@@ -242,6 +212,37 @@ export class CScheduler {
     /** Wrapper calling advanceToNextEvent; used at world init and reset */
     seekFirstEvent(): any {
         return this.advanceToNextEvent();                  // 0x416eff..0x416f04: call [vt+0]
+    }
+
+    // Port of sub_416a97 — PseudoC-result/sub_416a97.c; ghidra fcn.00416a97.c; reko 0x416a97
+    // CScheduler ctor (fastcall, ecx = this). Returns this.
+    /** Constructor (CScheduler). */
+    initScheduler(): any {
+        setClass(this, CScheduler);            // 0x416aa6: mov dword [eax], 0x477808
+        this.field_0x8 = 0;                 // 0x416aae
+        this.field_0xc = 0;                 // 0x416ab1
+        this.field_0x10 = 0;                // 0x416ab4
+        this.field_0x14 = 0;                // 0x416ab7
+        this.field_0x18 = 0;                // 0x416aba
+        this.field_0x1c = 0;                // 0x416abd
+        this.field_0x20 = 0;                // 0x416ac0
+        this.field_0x24 = 0;                // 0x416ac3
+        // operator new(0x14) @0x416ac8: raw buffer (§12c) of 5 page pointers; 0x416acd..0x416ad3: mov [this+4], eax.
+        // No NULL check in the original. Zero-filled (X2); every entry is written by the loop below before any read.
+        this.field_0x4 = new Array(5).fill(0);
+        let i: any = 0;                          // 0x416ad5: mov word [ebp-8], 0 (int16 counter)
+        do {
+            // operator new(0x5d0) @0x416ae8: raw buffer (§12c) of 0x174 day-array pointers (no NULL check).
+            const eax = new Array(0x174).fill(0);
+            this.field_0x4[i] = eax;        // 0x416aed..0x416af9: movsx ecx, word [ebp-8]; [ecx*4 + *(this+4)] = eax
+            let j: any = 0;                      // 0x416afc: xor ebx, ebx (int16 counter bx)
+            do {
+                this.field_0x4[i][j] = 0;   // 0x416b03..0x416b0b: [(*(this+4))[i] + 4*movsx(bx)] = 0
+                j = i16(j + 1);             // 0x416b12: inc bx
+            } while (u16(j) < 0x174);       // 0x416b14..0x416b19: cmp bx, 0x174; jb
+            i = i16(i + 1);                 // 0x416b1b: inc word [ebp-8]
+        } while (u16(i) < 5);               // 0x416b1f..0x416b24: cmp word [ebp-8], 5; jb
+        return this;                        // 0x416b26
     }
 
     vt0(...args: any[]): any { return (this as any).advanceToNextEvent(...args); }   // call sites not yet resolved

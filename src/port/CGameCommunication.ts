@@ -8,15 +8,6 @@ import { setClass } from "./classes.ts";
 import { sub_46af0c } from "./crt.js";
 // </imports>
 
-// Port of sub_444770 — PseudoC-result/sub_444770.c; ghidra fcn.00444770.c; disasm 0x444770
-// Ctor. __thiscall (ecx = this), no stack slots (plain ret). Stores the vtable only.
-export function sub_444770(ecx: any) {
-  const var_4 = ecx;                                // 0x444774: mov [ebp-0x4], ecx
-  const eax = var_4;                                // 0x444777: mov eax, [ebp-0x4]
-  setClass(eax, CGameCommunication);                           // 0x44477a: mov dword [eax], 0x48d86c
-  return eax;                                       // 0x444780..0x444783: eax = this (left from 0x444777); ret
-}
-
 // vtable 0x48d86c
 export class CGameCommunication {
     [key: string]: any;   // fields are not declared yet
@@ -60,11 +51,27 @@ export class CGameCommunication {
     // Deleting dtor (vtable 0x48d86c slot +0). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flags.
     /** Deleting destructor; frees memory when flags bit 0 set. */
     destroy(flags: any): any {
-        sub_444840(this);                                // 0x44481a..0x44481c: mov ecx, ebx; call sub_444840
+        this.destructGameCommunication();                                // 0x44481a..0x44481c: mov ecx, ebx; call sub_444840
         if ((flags & 0x1) !== 0) {                         // 0x444821..0x444825: test byte [ebp+0x8], 0x1; je 0x444830
           sub_46af0c(this);                              // 0x444827..0x44482d: push ebx; call sub_46af0c (operator delete); add esp, 0x4
         }
       return this;                                       // 0x444830: mov eax, ebx; 0x444834: ret 0x4
+    }
+
+    // Port of sub_444770 — PseudoC-result/sub_444770.c; ghidra fcn.00444770.c; disasm 0x444770
+    // Ctor. __thiscall (ecx = this), no stack slots (plain ret). Stores the vtable only.
+    /** Constructor (CGameCommunication). */
+    initGameCommunication(): any {
+      setClass(this, CGameCommunication);                           // 0x44477a: mov dword [eax], 0x48d86c
+      return this;                                       // 0x444780..0x444783: eax = this (left from 0x444777); ret
+    }
+
+    // Port of sub_444840 — PseudoC-result/sub_444840.c; ghidra fcn.00444840.c; disasm 0x444840
+    // Dtor (non-deleting). __thiscall (ecx = this), no stack slots (plain ret). Re-stores the vtable only.
+    /** Destructor (CGameCommunication); does not free the object. */
+    destructGameCommunication(): any {
+      setClass(this, CGameCommunication);                           // 0x44484a: mov dword [eax], 0x48d86c
+      return this;                                       // 0x444850..0x444853: eax = this (left from 0x444847); ret
     }
 
     vt0(...args: any[]): any { return (this as any).destroy(...args); }   // call sites not yet resolved
@@ -104,11 +111,3 @@ export class CGameCommunication {
     vt44(...args: any[]): any { return (this as any).getCommError(...args); }   // call sites not yet resolved
 }
 
-// Port of sub_444840 — PseudoC-result/sub_444840.c; ghidra fcn.00444840.c; disasm 0x444840
-// Dtor (non-deleting). __thiscall (ecx = this), no stack slots (plain ret). Re-stores the vtable only.
-export function sub_444840(ecx: any) {
-  const var_4 = ecx;                                // 0x444844: mov [ebp-0x4], ecx
-  const eax = var_4;                                // 0x444847: mov eax, [ebp-0x4]
-  setClass(eax, CGameCommunication);                           // 0x44484a: mov dword [eax], 0x48d86c
-  return eax;                                       // 0x444850..0x444853: eax = this (left from 0x444847); ret
-}

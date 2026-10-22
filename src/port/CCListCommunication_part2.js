@@ -20,7 +20,7 @@ import { sub_414b40 } from "./CApp_part1.js";
 import { sub_4401e1, sub_4402e0, sub_4405f8 } from "./CCListCommunication_part1.js";
 import { sub_441ab6, sub_441c40, sub_441d74 } from "./CCListCommunication_part3.js";
 import { sub_414d80, sub_41f3c2, sub_41f3e0, sub_41f670 } from "./CList.js";
-import { sub_4191e0, sub_41f040, sub_43e580, sub_43e5a1, sub_43e618, sub_43e7a0, sub_43ed00, sub_43f2f4, sub_43f420, sub_43f460, sub_43f4f0, sub_43f5a5, sub_43fa70, sub_43fe40, sub_43fed0, sub_43ffa0, sub_4421d0, sub_4421f0 } from "./classes.ts";
+import { sub_4191e0, sub_41f040, sub_43e5a1, sub_43e7a0, sub_43ed00, sub_43f2f4, sub_43f420, sub_43f460, sub_43f4f0, sub_43f5a5, sub_43fa70, sub_43fe40, sub_43fed0, sub_43ffa0, sub_4421d0, sub_4421f0 } from "./classes.ts";
 import { sub_469210, sub_469380, sub_46a378, sub_46cc10 } from "./crt.js";
 import { sub_408b87 } from "./free_407e51.js";
 import { sub_433af0 } from "./free_42ff42.js";
@@ -159,7 +159,7 @@ export function sub_440c90(arg1) {
         esi = sub_46a378(0x1c);
         zeroInit(esi, 'CRefItem_48d6b0');             // decision X2: new memory is zero-filled
         if (esi !== 0) {                              // 0x440eba..0x440ebc: test esi, esi; je 0x440ec7
-          esi = sub_43e580(esi);                      // 0x440ebe..0x440ec5: mov ecx, esi; call sub_43e580 (ctor); mov esi, eax
+          esi = esi.initRefItem48d6b0();                      // 0x440ebe..0x440ec5: mov ecx, esi; call sub_43e580 (ctor); mov esi, eax
         }
         if (esi === 0) { pc = 0x440eec; break; }      // 0x440ec7..0x440ec9: test esi, esi; je 0x440eec
         // 0x440ecb..0x440ed3: push 0x31dc; push edi; mov ecx, esi; call sub_43e5a1
@@ -252,7 +252,7 @@ export function sub_441040(arg1, arg2) {
   let esi = sub_46a378(0x11c);
   zeroInit(esi, 'CBuffer256');                        // decision X2: new memory is zero-filled
   if (esi !== 0) {                                    // 0x4410b0..0x4410b2: test esi, esi; je 0x4410bd
-    esi = sub_43e618(esi);                            // 0x4410b4..0x4410bb: mov ecx, esi; call sub_43e618 (ctor); mov esi, eax
+    esi = esi.initBuffer256();                            // 0x4410b4..0x4410bb: mov ecx, esi; call sub_43e618 (ctor); mov esi, eax
   }
   edi.set(esi);                                       // 0x4410bd: mov [edi], esi
   if (esi === 0) {                                    // 0x4410bf..0x4410c1: test esi, esi; jne 0x4410ce
@@ -273,7 +273,7 @@ export function sub_441040(arg1, arg2) {
     esi = sub_46a378(0x11c);
     zeroInit(esi, 'CBuffer256');                      // decision X2: new memory is zero-filled
     if (esi !== 0) {                                  // 0x44113e..0x441140: test esi, esi; je 0x44114b
-      esi = sub_43e618(esi);                          // 0x441142..0x441149: mov ecx, esi; call sub_43e618 (ctor); mov esi, eax
+      esi = esi.initBuffer256();                          // 0x441142..0x441149: mov ecx, esi; call sub_43e618 (ctor); mov esi, eax
     }
     if (esi === 0) return 1;                          // 0x44114b..0x44114d: test esi, esi; je 0x441187
     sub_43e7a0(esi, var_10.get());                    // 0x44114f..0x441154: push [ebp-0x10]; mov ecx, esi; call sub_43e7a0
@@ -402,7 +402,7 @@ export function sub_4412e3(arg1) {
         zeroInit(esi, 'CBuffer256');                  // decision X2: new memory is zero-filled
         eax = esi;
         if (esi !== 0) {                              // 0x44136c..0x44136e: test esi, esi; je 0x441379
-          eax = sub_43e618(esi);                      // 0x441370..0x441372: mov ecx, esi; call sub_43e618 (ctor)
+          eax = esi.initBuffer256();                      // 0x441370..0x441372: mov ecx, esi; call sub_43e618 (ctor)
           esi = eax;                                  // 0x441377: mov esi, eax
         }
         var_6c.set(esi);                              // 0x441379: mov [ebp-0x6c], esi
@@ -479,7 +479,7 @@ export function sub_4412e3(arg1) {
         esi = sub_46a378(0x11c);
         zeroInit(esi, 'CBuffer256');                  // decision X2: new memory is zero-filled
         if (esi !== 0) {                              // 0x4414ff..0x441501: test esi, esi; je 0x44150c
-          esi = sub_43e618(esi);                      // 0x441503..0x44150a: mov ecx, esi; call sub_43e618 (ctor); mov esi, eax
+          esi = esi.initBuffer256();                      // 0x441503..0x44150a: mov ecx, esi; call sub_43e618 (ctor); mov esi, eax
         }
         var_6c.set(esi);                              // 0x44150c: mov [ebp-0x6c], esi
         if (esi === 0) { pc = 0x441552; break; }      // 0x44150f..0x441511: test esi, esi; je 0x441552
@@ -558,7 +558,7 @@ export function sub_4412e3(arg1) {
         esi = sub_46a378(0x11c);
         zeroInit(esi, 'CBuffer256');                  // decision X2: new memory is zero-filled
         if (esi !== 0) {                              // 0x441697..0x441699: test esi, esi; je 0x4416a4
-          esi = sub_43e618(esi);                      // 0x44169b..0x4416a2: mov ecx, esi; call sub_43e618 (ctor); mov esi, eax
+          esi = esi.initBuffer256();                      // 0x44169b..0x4416a2: mov ecx, esi; call sub_43e618 (ctor); mov esi, eax
         }
         var_6c.set(esi);                              // 0x4416a4: mov [ebp-0x6c], esi
         if (esi !== 0) {                              // 0x4416a7..0x4416a9: test esi, esi; je 0x4416d7
@@ -607,7 +607,7 @@ export function sub_4412e3(arg1) {
         esi = sub_46a378(0x11c);
         zeroInit(esi, 'CBuffer256');                  // decision X2: new memory is zero-filled
         if (esi !== 0) {                              // 0x4417a5..0x4417a7: test esi, esi; je 0x4417b2
-          esi = sub_43e618(esi);                      // 0x4417a9..0x4417b0: mov ecx, esi; call sub_43e618 (ctor); mov esi, eax
+          esi = esi.initBuffer256();                      // 0x4417a9..0x4417b0: mov ecx, esi; call sub_43e618 (ctor); mov esi, eax
         }
         var_6c.set(esi);                              // 0x4417b2: mov [ebp-0x6c], esi
         if (esi === 0) { pc = 0x4417ee; break; }      // 0x4417b5..0x4417b7: test esi, esi; je 0x4417ee
@@ -664,7 +664,7 @@ export function sub_4412e3(arg1) {
         edi = sub_46a378(0x11c);
         zeroInit(edi, 'CBuffer256');                  // decision X2: new memory is zero-filled
         if (edi !== 0) {                              // 0x4418ac..0x4418ae: test edi, edi; je 0x4418b9
-          edi = sub_43e618(edi);                      // 0x4418b0..0x4418b7: mov ecx, edi; call sub_43e618 (ctor); mov edi, eax
+          edi = edi.initBuffer256();                      // 0x4418b0..0x4418b7: mov ecx, edi; call sub_43e618 (ctor); mov edi, eax
         }
         var_6c.set(edi);                              // 0x4418b9: mov [ebp-0x6c], edi
         if (edi !== 0) {                              // 0x4418bc..0x4418be: test edi, edi; je 0x4418e7
@@ -681,7 +681,7 @@ export function sub_4412e3(arg1) {
         edi = sub_46a378(0x11c);
         zeroInit(edi, 'CBuffer256');                  // decision X2: new memory is zero-filled
         if (edi !== 0) {                              // 0x441903..0x441905: test edi, edi; je 0x441910
-          edi = sub_43e618(edi);                      // 0x441907..0x44190e: mov ecx, edi; call sub_43e618 (ctor); mov edi, eax
+          edi = edi.initBuffer256();                      // 0x441907..0x44190e: mov ecx, edi; call sub_43e618 (ctor); mov edi, eax
         }
         var_6c.set(edi);                              // 0x441910: mov [ebp-0x6c], edi
         if (edi === 0) { pc = 0x4415bc; break; }      // 0x441913..0x441915: test edi, edi; je 0x4415bc
@@ -722,7 +722,7 @@ export function sub_4412e3(arg1) {
         edi = sub_46a378(0x11c);
         zeroInit(edi, 'CBuffer256');                  // decision X2: new memory is zero-filled
         if (edi !== 0) {                              // 0x4419d0..0x4419d2: test edi, edi; je 0x4419dd
-          edi = sub_43e618(edi);                      // 0x4419d4..0x4419db: mov ecx, edi; call sub_43e618 (ctor); mov edi, eax
+          edi = edi.initBuffer256();                      // 0x4419d4..0x4419db: mov ecx, edi; call sub_43e618 (ctor); mov edi, eax
         }
         var_6c.set(edi);                              // 0x4419dd: mov [ebp-0x6c], edi
         if (edi === 0) { pc = 0x4415e5; break; }      // 0x4419e0..0x4419e2: test edi, edi; je 0x4415e5

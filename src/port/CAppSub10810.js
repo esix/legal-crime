@@ -5,7 +5,7 @@
 // <imports>
 import { zeroInit } from "../runtime/layouts.js";
 import { sub_41f2b0, sub_41f2c7, sub_41f3c2, sub_41f3e0, sub_41f670 } from "./CList.js";
-import { sub_41f040, sub_436d30, sub_436d50, sub_436d70, sub_45ec80, sub_45edb6 } from "./classes.ts";
+import { sub_41f040, sub_436d30, sub_436d50, sub_436d70, sub_45edb6 } from "./classes.ts";
 import { sub_4691c0, sub_46a378 } from "./crt.js";
 import { sub_45ee60 } from "./free_45dff0.js";
 // </imports>
@@ -167,7 +167,7 @@ export function sub_45f0f8(arg1, arg2) {
   // 0x45f155..0x45f162: push 0xcc; call operator new; add esp, 4; mov ebx, eax
   ebx = zeroInit(sub_46a378(0xcc), 'CRefItem_48e48c'); // decision X2 (ctor sub_45ec80 = CRefItem_48e48c)
   if (ebx !== 0) {                      // 0x45f164..0x45f166: test ebx, ebx; je 0x45f172
-    ebx = sub_45ec80(ebx, esi);         // 0x45f168..0x45f170: push esi; mov ecx, ebx; call sub_45ec80; mov ebx, eax
+    ebx = ebx.initRefItem48e48c(esi);         // 0x45f168..0x45f170: push esi; mov ecx, ebx; call sub_45ec80; mov ebx, eax
   }
   if (ebx !== 0) {                      // 0x45f172..0x45f174: test ebx, ebx; jne 0x45f1aa
     sub_45efb3(edi, ebx);               // 0x45f1aa..0x45f1ad: push ebx; mov ecx, edi; call sub_45efb3

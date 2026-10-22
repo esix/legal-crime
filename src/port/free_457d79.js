@@ -24,7 +24,7 @@ import { lo16s, localRef, rd16s, rd32, ult, unported } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_9 } from "../runtime/win32.js";
 import { sub_4072c0, sub_407800 } from "./CApp_part1.js";
 import { sub_414d80, sub_41f3c2, sub_41f3e0, sub_41f670 } from "./CList.js";
-import { sub_4060a1, sub_406996, sub_418fc0, sub_43f5f0, sub_443150, sub_45a000, sub_45ab40 } from "./classes.ts";
+import { sub_418fc0, sub_43f5f0, sub_443150 } from "./classes.ts";
 import { sub_4691c0, sub_469274, sub_469380, sub_46956c, sub_46a378, sub_46a404, sub_46af0c, sub_46b37c, sub_46b7c4 } from "./crt.js";
 import { sub_408b87 } from "./free_407e51.js";
 import { sub_45e0d0, sub_45eab1, sub_45f400, sub_45f416 } from "./free_45dff0.js";
@@ -181,7 +181,7 @@ export function sub_45a320(arg1, s0, s1) {
   let ebx = sub_46a378(0x134);
   if (ebx !== 0) {                                   // 0x45a36e..0x45a370: test ebx, ebx; je 0x45a37b
     zeroInit(ebx, 'CPacketAck');                     // decision X2: new memory is zero-filled (ctor sub_45a000)
-    ebx = sub_45a000(ebx);                           // 0x45a372..0x45a379: ecx = ebx; call sub_45a000; mov ebx, eax
+    ebx = ebx.initPacketAck();                           // 0x45a372..0x45a379: ecx = ebx; call sub_45a000; mov ebx, eax
   }
   const di = (edi << 16) >> 16;                      // 0x45a37b: movsx ecx, di
   // 0x45a37e..0x45a383: add ecx, esi; mov [ebp-0x4], ecx; movsx ecx, byte [ecx+0xa]  (C this+0xa+di = field_0x8[2+di])
@@ -359,7 +359,7 @@ export function sub_45a710(arg1, s0, s1) {
           // SOCKADDR_IN (4 dword slots s1..s4). The s0 dword is [ebp-0x4..-0x1] = id byte, search byte and two
           // uninitialised bytes; sub_45ab40 reads only its low byte (0x45ab93 `mov cl, byte [ebp+8]`), so the id
           // byte is passed (decision X1). s5 = s1 of this function (sub_45ab40 reads its byte @0x45ab9c).
-          edi = sub_45ab40(edi, var_4, rd32(var_14.field_0x8, off), rd32(var_14.field_0x8, off + 4),
+          edi = edi.initNetPlayerSlot(var_4, rd32(var_14.field_0x8, off), rd32(var_14.field_0x8, off + 4),
             rd32(var_14.field_0x8, off + 8), rd32(var_14.field_0x8, off + 0xc), s1);
           // 0x45a871: mov edi, eax
         }
@@ -511,8 +511,8 @@ export function sub_45d080(arg1, s0) {
 // or NULL. Returns this.
 export function sub_45dd50(arg1, s0) {
   const ebx = arg1;                                  // 0x45dd57: mov ebx, ecx
-  sub_406996(ebx.field_0x10);                        // 0x45dd59..0x45dd5c: lea ecx, [ebx+0x10]; call sub_406996 (CTextWidget2 ctor)
-  sub_4060a1(ebx.field_0xb0);                        // 0x45dd61..0x45dd67: lea ecx, [ebx+0xb0]; call sub_4060a1 (CTextWidget ctor)
+  ebx.field_0x10.initTextWidget2();                        // 0x45dd59..0x45dd5c: lea ecx, [ebx+0x10]; call sub_406996 (CTextWidget2 ctor)
+  ebx.field_0xb0.initTextWidget();                        // 0x45dd61..0x45dd67: lea ecx, [ebx+0xb0]; call sub_4060a1 (CTextWidget ctor)
   sub_45f730(ebx.field_0x108);                       // 0x45dd6c..0x45dd72: lea ecx, [ebx+0x108]; call sub_45f730 (CList init)
   sub_45fab8(ebx.field_0x128);                       // 0x45dd77..0x45dd7d: lea ecx, [ebx+0x128]; call sub_45fab8 (CList init)
   sub_45f400(ebx.field_0x13c);                       // 0x45dd82..0x45dd88: lea ecx, [ebx+0x13c]; call sub_45f400 (CList init)

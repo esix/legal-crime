@@ -42,7 +42,7 @@ import { sub_444a21 } from "./CObjList444920.js";
 import { sub_432ee0, sub_4332f0 } from "./CPreferencesScreen.js";
 import { sub_433db0, sub_434340 } from "./CStartNetScreen_part1.js";
 import { sub_467000 } from "./CStringTable.js";
-import { CCDAudio, sub_43e618, sub_43f328, sub_442b70, sub_442d60 } from "./classes.ts";
+import { CCDAudio, sub_43f328, sub_442d60 } from "./classes.ts";
 import { sub_46a378, sub_46ae64, sub_46af0c, sub_46af58, sub_46b37c } from "./crt.js";
 import { sub_4192e0 } from "./free_4167a0.js";
 import { sub_437280 } from "./free_433b20.js";
@@ -76,7 +76,7 @@ export function sub_419d00(arg1, arg2) {
             let esi = sub_46a378(0x11c);                // 0x419d95..0x419da2: push 0x11c; call operator new; add esp, 4; mov esi, eax
             if (esi) {                                  // 0x419da4..0x419da6: test esi, esi; je 0x419db1
                 zeroInit(esi, 'CBuffer256');            // decision X2: new memory is zero-filled (ctor sub_43e618 = CBuffer256)
-                esi = sub_43e618(esi);                  // 0x419da8..0x419daf: mov ecx, esi; call 0x43e618; mov esi, eax
+                esi = esi.initBuffer256();                  // 0x419da8..0x419daf: mov ecx, esi; call 0x43e618; mov esi, eax
             }
             if (!esi) {                                 // 0x419db1..0x419db3: test esi, esi; jne 0x419dc3
                 return 1;                               // 0x419db5: mov eax, 1; ret 4
@@ -602,7 +602,7 @@ export function sub_41abb0(arg1, arg2, arg3, arg4) {
         esi = sub_46a378(0x10c);                        // 0x41abeb..0x41abf8: push 0x10c; call operator new; add esp, 4; mov esi, eax
         if (esi) {                                      // 0x41abfa..0x41abfc: test esi, esi; je 0x41ac07
             zeroInit(esi, 'CPacket');                   // decision X2: new memory is zero-filled (ctor sub_442b70 = CPacket)
-            esi = sub_442b70(esi);                      // 0x41abfe..0x41ac05: mov ecx, esi; call 0x442b70; mov esi, eax
+            esi = esi.initPacket();                      // 0x41abfe..0x41ac05: mov ecx, esi; call 0x442b70; mov esi, eax
         }
         if (esi) {                                      // 0x41ac07..0x41ac09: test esi, esi; je 0x41ac4e
             // 0x41ac0b..0x41ac22: push 0; lea ecx, [ebx+0xd88c]; push ecx; lea ecx, [ebx+0xd450]; call 0x414e20;

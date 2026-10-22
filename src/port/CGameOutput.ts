@@ -56,6 +56,15 @@ export class CGameOutput {
         return; // eax not set: original returns caller's stale eax
     }
 
+    // Port of sub_405297 — PseudoC-result/sub_405297.c; ghidra fcn.00405297.c (absent); disasm 0x405297
+    // ctor (fastcall: ecx = this, spilled to [ebp-4]), plain `ret`. Stores the vtable; returns this
+    // (eax = [ebp-4] loaded @0x40529e, not overwritten before ret).
+    /** Constructor (CGameOutput). */
+    initGameOutput(): any {
+        setClass(this, CGameOutput);                           // 0x40529e..0x4052a1: mov eax,[ebp-4]; mov dword [eax], 0x47654c
+        return this;                                       // eax = this
+    }
+
     vt0(...args: any[]): any { return (this as any).beginWrite(...args); }   // call sites not yet resolved
 
     vt4(...args: any[]): any { return (this as any).writeString(...args); }   // call sites not yet resolved
@@ -69,11 +78,3 @@ export class CGameOutput {
     vt14(...args: any[]): any { return (this as any).endWrite(...args); }   // call sites not yet resolved
 }
 
-// Port of sub_405297 — PseudoC-result/sub_405297.c; ghidra fcn.00405297.c (absent); disasm 0x405297
-// ctor (fastcall: ecx = this, spilled to [ebp-4]), plain `ret`. Stores the vtable; returns this
-// (eax = [ebp-4] loaded @0x40529e, not overwritten before ret).
-export function sub_405297(arg1: any) {
-    const var_4 = arg1;                                 // 0x40529b: mov [ebp-4], ecx
-    setClass(var_4, CGameOutput);                           // 0x40529e..0x4052a1: mov eax,[ebp-4]; mov dword [eax], 0x47654c
-    return var_4;                                       // eax = this
-}

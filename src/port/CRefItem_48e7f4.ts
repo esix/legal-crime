@@ -4,34 +4,9 @@
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { localRef } from "../runtime/mem.js";
-import { CRefItem, setClass, sub_4176c0, sub_43fe40 } from "./classes.ts";
+import { CRefItem, setClass, sub_43fe40 } from "./classes.ts";
 import { sub_46af0c } from "./crt.js";
 // </imports>
-
-// Port of sub_461030 — PseudoC-result/sub_461030.c; ghidra fcn.00461030.c; disasm 0x461030
-// Ctor. __thiscall (ecx = this), 1 stack slot (ret 0x4): s0 → +0xc. Returns this.
-export function sub_461030(ecx: any, s0: any) {
-    const ebx = ecx;                                    // 0x461034: mov ebx, ecx
-    sub_4176c0(ebx, 0x1);                               // 0x461036..0x46103a: push 0x1; mov ecx, ebx; call sub_4176c0 (CRefItem tag 1)
-    setClass(ebx, CRefItem_48e7f4);                             // 0x46103f: mov dword [ebx], 0x48e7f4
-    ebx.field_0x8 = 0xffffec78 | 0;                     // 0x461045: mov dword [ebx+0x8], 0xffffec78 (-5000)
-    ebx.field_0xc = s0;                                 // 0x46104c..0x46104f: mov eax, [ebp+0x8]; mov [ebx+0xc], eax
-    ebx.field_0x10 = 0;                                 // 0x461052: mov dword [ebx+0x10], 0x0
-    return ebx;                                         // 0x461059: mov eax, ebx; 0x46105d: ret 0x4
-}
-
-// Port of sub_461060 — PseudoC-result/sub_461060.c; ghidra fcn.00461060.c; disasm 0x461060
-// Dtor (non-deleting). __thiscall (ecx = this), plain ret. Deletes the object at +0xc, then the CRefItem base dtor.
-// Returns the base dtor's eax.
-export function sub_461060(ecx: any) {
-    const ebx = ecx;                                    // 0x461064: mov ebx, ecx
-    setClass(ebx, CRefItem_48e7f4);                             // 0x461066: mov dword [ebx], 0x48e7f4
-    const eax = ebx.field_0xc;                          // 0x46106c: mov eax, [ebx+0xc]
-    if (eax !== 0) {                                    // 0x46106f..0x461071: test eax, eax; je 0x46107b
-        eax.vt0(0x1);                      // 0x461073..0x461079: push 0x1; mov ecx, eax; mov eax, [eax]; call [eax] (deleting dtor)
-    }
-    return ebx.destructRefItem();                             // 0x46107b..0x46107d: mov ecx, ebx; call sub_417710; 0x461084: ret
-}
 
 // Port of sub_461085 — PseudoC-result/sub_461085.c; ghidra fcn.00461085.c; disasm 0x461085
 // __thiscall (ecx = this), 1 stack slot (ret 0x4): s0 = CBuffer256 packet. Reads a dword from the packet at +0xc and
@@ -63,10 +38,35 @@ export class CRefItem_48e7f4 extends CRefItem {
     // Port of sub_4614c0 — PseudoC-result/sub_4614c0.c; ghidra fcn.004614c0.c; disasm 0x4614c0
     // Deleting dtor (vtable 0x48e7f4 slot +0). __thiscall (ecx = this), 1 stack slot (ret 0x4): s0 = flags.
     destroy(flags: any): any {
-            sub_461060(this);                                // 0x4614ca..0x4614cc: mov ecx, ebx; call sub_461060
+            this.destructRefItem48e7f4();                                // 0x4614ca..0x4614cc: mov ecx, ebx; call sub_461060
             if ((flags & 0x1) !== 0) {                         // 0x4614d1..0x4614d5: test byte [ebp+0x8], 0x1; je 0x4614e0
                 sub_46af0c(this);                            // 0x4614d7..0x4614dd: push ebx; call sub_46af0c (operator delete); add esp, 0x4
             }
         return this;                                         // 0x4614e0: mov eax, ebx; 0x4614e4: ret 0x4
+    }
+
+    // Port of sub_461030 — PseudoC-result/sub_461030.c; ghidra fcn.00461030.c; disasm 0x461030
+    // Ctor. __thiscall (ecx = this), 1 stack slot (ret 0x4): s0 → +0xc. Returns this.
+    /** Constructor (CRefItem_48e7f4). */
+    initRefItem48e7f4(s0: any): any {
+        this.initRefItem(0x1);                               // 0x461036..0x46103a: push 0x1; mov ecx, ebx; call sub_4176c0 (CRefItem tag 1)
+        setClass(this, CRefItem_48e7f4);                             // 0x46103f: mov dword [ebx], 0x48e7f4
+        this.field_0x8 = 0xffffec78 | 0;                     // 0x461045: mov dword [ebx+0x8], 0xffffec78 (-5000)
+        this.field_0xc = s0;                                 // 0x46104c..0x46104f: mov eax, [ebp+0x8]; mov [ebx+0xc], eax
+        this.field_0x10 = 0;                                 // 0x461052: mov dword [ebx+0x10], 0x0
+        return this;                                         // 0x461059: mov eax, ebx; 0x46105d: ret 0x4
+    }
+
+    // Port of sub_461060 — PseudoC-result/sub_461060.c; ghidra fcn.00461060.c; disasm 0x461060
+    // Dtor (non-deleting). __thiscall (ecx = this), plain ret. Deletes the object at +0xc, then the CRefItem base dtor.
+    // Returns the base dtor's eax.
+    /** Destructor (CRefItem_48e7f4); does not free the object. */
+    destructRefItem48e7f4(): any {
+        setClass(this, CRefItem_48e7f4);                             // 0x461066: mov dword [ebx], 0x48e7f4
+        const eax = this.field_0xc;                          // 0x46106c: mov eax, [ebx+0xc]
+        if (eax !== 0) {                                    // 0x46106f..0x461071: test eax, eax; je 0x46107b
+            eax.vt0(0x1);                      // 0x461073..0x461079: push 0x1; mov ecx, eax; mov eax, [eax]; call [eax] (deleting dtor)
+        }
+        return this.destructRefItem();                             // 0x46107b..0x46107d: mov ecx, ebx; call sub_417710; 0x461084: ret
     }
 }

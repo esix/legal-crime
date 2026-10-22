@@ -73,7 +73,7 @@ import { sub_442170 } from "./CAppConfig_part1.js";
 import { sub_414b40 } from "./CApp_part1.js";
 import { sub_467000 } from "./CStringTable.js";
 import { sub_472c26, sub_472c2c, sub_472c6e, sub_472c98 } from "./_stubs.js";
-import { CRefItem, setClass, sub_4176c0 } from "./classes.ts";
+import { CRefItem, setClass } from "./classes.ts";
 import { sub_469170, sub_4691c0, sub_469210, sub_469274, sub_469380, sub_46af0c, sub_46b37c } from "./crt.js";
 // </imports>
 
@@ -97,25 +97,6 @@ export function sub_41f040(ecx: any) {
   // 0x41f05a..0x41f05d: push dword [eax+0x8]; call sub_472c98 (ntohs; low 16 bits = payload word +0x8, X1)
   const r = Ordinal_WSOCK32_15(rd16u(eax.field_0x8, 0x0));
   return r & 0xffff;                                  // 0x41f062: and eax, 0xffff
-}
-
-// Port of sub_43e618 — PseudoC-result/sub_43e618.c; ghidra fcn.0043e618.c; disasm 0x43e618
-// Ctor. __thiscall, no stack params. CRefItem ctor (tag 0), vtable 0x48d6b8, length = 0, payload zeroed. Returns this.
-export function sub_43e618(ecx: any) {
-  const ebx = ecx;                                    // 0x43e61c: mov ebx, ecx
-  sub_4176c0(ebx, 0);                                 // 0x43e61e..0x43e622: push 0; mov ecx, ebx; call sub_4176c0
-  setClass(ebx, CBuffer256);                             // 0x43e627: mov dword [ebx], 0x48d6b8
-  ebx.field_0x108 = 0;                                // 0x43e62d..0x43e62f: xor eax, eax; mov [ebx+0x108], eax
-  sub_46b37c(ebx.field_0x8, 0, 0x100);                // 0x43e635..0x43e63f: push 0x100; push eax; lea eax, [ebx+8]; push eax; call sub_46b37c
-  return ebx;                                         // 0x43e647: mov eax, ebx
-}
-
-// Port of sub_43e650 — PseudoC-result/sub_43e650.c; ghidra fcn.0043e650.c; disasm 0x43e650
-// Dtor (non-deleting). __thiscall, no stack params. Restores vtable 0x48d6b8, then the CRefItem dtor; returns its eax.
-export function sub_43e650(ecx: any) {
-  const eax = ecx;                                    // 0x43e654..0x43e657: mov [ebp-0x4], ecx; mov eax, [ebp-0x4]
-  setClass(eax, CBuffer256);                             // 0x43e65a: mov dword [eax], 0x48d6b8
-  return eax.destructRefItem();                             // 0x43e660..0x43e662: mov ecx, eax; call sub_417710
 }
 
 // Port of sub_43e670 — PseudoC-result/sub_43e670.c; ghidra fcn.0043e670.c; disasm 0x43e670
@@ -143,6 +124,7 @@ export function sub_43e670(ecx: any, s0: any, s1: any, s2: any) {
     if ((eax | 0) !== (s0 | 0)) {                     // 0x43e6b6..0x43e6b9: cmp eax, [ebp+0x8]; jne 0x43e756
       return 0;
     }
+
     // 0x43e6bf..0x43e6c9: push 0x10; lea eax, [ebx+0x16]; push eax; lea eax, [ebp-0x10]; push eax; call sub_469380
     sub_469380(var_10, ebx.field_0x8.subarray(0xe), 0x10);
     // 0x43e6d1..0x43e6d8: push [ebp+0xc]; lea eax, [ebp-0x10]; push eax; call sub_4691c0 (strcmp)
@@ -1168,11 +1150,30 @@ export class CBuffer256 extends CRefItem {
     // CBuffer256 deleting dtor (vtable 0x48d6b8 slot +0x0). __thiscall (ecx = this, @0x442144), 1 stack slot (ret 4):
     // s0 = flags.
     destroy(flags: any): any {
-        sub_43e650(this);                                  // 0x44214a..0x44214c: mov ecx, ebx; call sub_43e650 (dtor)
+        this.destructBuffer256();                                  // 0x44214a..0x44214c: mov ecx, ebx; call sub_43e650 (dtor)
         if ((flags & 0x1) !== 0) {                           // 0x442151..0x442155: test byte [ebp+8], 1; je 0x442160
           sub_46af0c(this);                                // 0x442157..0x44215d: push ebx; call sub_46af0c (operator delete); add esp, 4
         }
       return this;                                         // 0x442160: mov eax, ebx; ret 4
+    }
+
+    // Port of sub_43e618 — PseudoC-result/sub_43e618.c; ghidra fcn.0043e618.c; disasm 0x43e618
+    // Ctor. __thiscall, no stack params. CRefItem ctor (tag 0), vtable 0x48d6b8, length = 0, payload zeroed. Returns this.
+    /** Constructor (CBuffer256). */
+    initBuffer256(): any {
+      this.initRefItem(0);                                 // 0x43e61e..0x43e622: push 0; mov ecx, ebx; call sub_4176c0
+      setClass(this, CBuffer256);                             // 0x43e627: mov dword [ebx], 0x48d6b8
+      this.field_0x108 = 0;                                // 0x43e62d..0x43e62f: xor eax, eax; mov [ebx+0x108], eax
+      sub_46b37c(this.field_0x8, 0, 0x100);                // 0x43e635..0x43e63f: push 0x100; push eax; lea eax, [ebx+8]; push eax; call sub_46b37c
+      return this;                                         // 0x43e647: mov eax, ebx
+    }
+
+    // Port of sub_43e650 — PseudoC-result/sub_43e650.c; ghidra fcn.0043e650.c; disasm 0x43e650
+    // Dtor (non-deleting). __thiscall, no stack params. Restores vtable 0x48d6b8, then the CRefItem dtor; returns its eax.
+    /** Destructor (CBuffer256); does not free the object. */
+    destructBuffer256(): any {
+      setClass(this, CBuffer256);                             // 0x43e65a: mov dword [eax], 0x48d6b8
+      return this.destructRefItem();                             // 0x43e660..0x43e662: mov ecx, eax; call sub_417710
     }
 }
 

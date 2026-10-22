@@ -4,7 +4,7 @@
 import { ro_u32 } from "../runtime/image.js";
 import { i16, ult } from "../runtime/mem.js";
 import { sub_437780 } from "./C437693.js";
-import { CStaticObject, setClass, sub_4027e0, sub_430220 } from "./classes.ts";
+import { CStaticObject, setClass } from "./classes.ts";
 import { sub_437760 } from "./free_433b20.js";
 // </imports>
 
@@ -65,21 +65,24 @@ export class CEmptyLot extends CStaticObject {
     getSpriteId(): any {
       return 0xc1f;                           // 0x420a83: mov eax, 0xc1f
     }
+
+    // Port of sub_420940 — PseudoC-result/sub_420940.c; ghidra fcn.00420940.c; disasm 0x420940
+    // ctor: thiscall (this, s0 = world, s1 = packedPos), ret 8 (0x42095d).
+    /** Constructor (CEmptyLot). */
+    initEmptyLot(world: any, packedPos: any): any {
+      // 0x420944..0x42094e: ebx = ecx; push [ebp+0xc]; push [ebp+8]; ecx = ebx; call sub_4027e0 (CStaticObject ctor, ret 8)
+      this.initStaticObject(world, packedPos);
+      setClass(this, CEmptyLot);                // 0x420953: mov dword [ebx], 0x47cdb0
+      return this;                            // 0x420959: mov eax, ebx
+    }
+
+    // Port of sub_430280 — PseudoC-result/sub_430280.c; ghidra fcn.00430280.c; disasm 0x430280
+    // deserialise ctor (fastcall, ecx = this), plain `ret` (0x430297).
+    /** Default constructor (CEmptyLot). */
+    initEmptyLotDefault(): any {
+      this.initStaticObjectDefault();                       // 0x430284..0x430288: ebx = ecx; ecx = ebx; call sub_430220 (CStaticObject default ctor)
+      setClass(this, CEmptyLot);                // 0x43028d: mov dword [ebx], 0x47cdb0
+      return this;                            // 0x430293: mov eax, ebx
+    }
 }
 
-// Port of sub_420940 — PseudoC-result/sub_420940.c; ghidra fcn.00420940.c; disasm 0x420940
-// ctor: thiscall (this, s0 = world, s1 = packedPos), ret 8 (0x42095d).
-export function sub_420940(arg1: any, arg2: any, arg3: any) {
-  // 0x420944..0x42094e: ebx = ecx; push [ebp+0xc]; push [ebp+8]; ecx = ebx; call sub_4027e0 (CStaticObject ctor, ret 8)
-  sub_4027e0(arg1, arg2, arg3);
-  setClass(arg1, CEmptyLot);                // 0x420953: mov dword [ebx], 0x47cdb0
-  return arg1;                            // 0x420959: mov eax, ebx
-}
-
-// Port of sub_430280 — PseudoC-result/sub_430280.c; ghidra fcn.00430280.c; disasm 0x430280
-// deserialise ctor (fastcall, ecx = this), plain `ret` (0x430297).
-export function sub_430280(arg1: any) {
-  sub_430220(arg1);                       // 0x430284..0x430288: ebx = ecx; ecx = ebx; call sub_430220 (CStaticObject default ctor)
-  setClass(arg1, CEmptyLot);                // 0x43028d: mov dword [ebx], 0x47cdb0
-  return arg1;                            // 0x430293: mov eax, ebx
-}

@@ -1,18 +1,9 @@
 // CRefItem_4777f8 — vtable 0x4777f8, size 0xc (docs/specs/structs/WorldScheduler.md §L).
 // Base CRefItem; field_0x8 = wrapped pointer / event target.
 // <imports>
-import { CRefItem, setClass, sub_4176c0 } from "./classes.ts";
+import { CRefItem, setClass } from "./classes.ts";
 import { sub_46af0c } from "./crt.js";
 // </imports>
-
-// Port of sub_417650 — PseudoC-result/sub_417650.c; ghidra fcn.00417650.c; disasm 0x417650
-// Ctor. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = wrapped pointer.
-export function sub_417650(arg1: any, arg2: any) {
-    sub_4176c0(arg1, 0);                // 0x417656..0x41765a: push 0; mov ecx, ebx; call sub_4176c0
-    arg1.field_0x8 = arg2;              // 0x41765f..0x417662: eax = [ebp+8]; mov [ebx+8], eax
-    setClass(arg1, CRefItem_4777f8);            // 0x417665: mov dword [ebx], 0x4777f8
-    return arg1;                        // 0x41766b: mov eax, ebx
-}
 
 // vtable 0x4777f8
 export class CRefItem_4777f8 extends CRefItem {
@@ -26,6 +17,7 @@ export class CRefItem_4777f8 extends CRefItem {
             }
         return this;                        // 0x417706: mov eax, ebx
     }
+
     // Port of sub_4175c0 — PseudoC-result/sub_4175c0.c; ghidra fcn.004175c0.c; disasm 0x4175c0
     // __thiscall (ecx = this), no stack slots (plain ret). Returns field_0x8.
     /** Returns the wrapped object pointer (+0x8). */
@@ -40,5 +32,14 @@ export class CRefItem_4777f8 extends CRefItem {
         return this.field_0x8;              // 0x43c327..0x43c32a: mov eax, [eax+8]
     }
 
+    // Port of sub_417650 — PseudoC-result/sub_417650.c; ghidra fcn.00417650.c; disasm 0x417650
+    // Ctor. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = wrapped pointer.
+    /** Constructor (CRefItem_4777f8). */
+    initRefItem4777f8(arg2: any): any {
+        this.initRefItem(0);                // 0x417656..0x41765a: push 0; mov ecx, ebx; call sub_4176c0
+        this.field_0x8 = arg2;              // 0x41765f..0x417662: eax = [ebp+8]; mov [ebx+8], eax
+        setClass(this, CRefItem_4777f8);            // 0x417665: mov dword [ebx], 0x4777f8
+        return this;                        // 0x41766b: mov eax, ebx
+    }
 }
 

@@ -3,18 +3,9 @@
 // +0x18 int16[1] = object id (s2->vt[+8]()), +0x1c int32[1] = s3.
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
-import { CCommand, setClass, sub_426a90, sub_426af5 } from "./classes.ts";
+import { CCommand, setClass } from "./classes.ts";
 import { sub_46af0c } from "./crt.js";
 // </imports>
-
-// Port of sub_430410 — PseudoC-result/sub_430410.c; ghidra fcn.00430410.c; disasm 0x430410
-// factory default ctor (fastcall, ecx = this), plain `ret` (0x430429).
-export function sub_430410(arg1: any) {
-  const ebx = arg1;                       // 0x430414: ebx = ecx
-  sub_426a90(ebx, 0);                     // 0x430416..0x43041a: push 0; ecx = ebx; CCommand ctor(world = 0)
-  setClass(ebx, CCommand_Id37);                 // 0x43041f: mov dword [ebx], 0x485af0
-  return ebx;                             // 0x430425: mov eax, ebx
-}
 
 // vtable 0x485af0
 export class CCommand_Id37 extends CCommand {
@@ -30,7 +21,7 @@ export class CCommand_Id37 extends CCommand {
     destroyCommand(flags: any): any {
       if (this) {                              // 0x430576..0x430578: test ebx, ebx; je 0x430596
         setClass(this, CCommand_Id37);               // 0x43057a: mov dword [ebx], 0x485af0
-        sub_426af5(this);                      // 0x430580..0x430582: ecx = ebx; CCommand dtor
+        this.destructCommand();                      // 0x430580..0x430582: ecx = ebx; CCommand dtor
         if (flags & 0x1) {                     // 0x430587..0x43058b: test byte [ebp+8], 1; je 0x430596
           sub_46af0c(this);                    // 0x43058d..0x430593: push ebx; call sub_46af0c (operator delete); add esp, 4
         }
@@ -56,18 +47,28 @@ export class CCommand_Id37 extends CCommand {
       esi.vtdc(edi, this.field_0x1c[0]);
       return 1;                               // 0x432b3a..0x432b43: mov eax, 1; ret 4
     }
+
+    // Port of sub_430410 — PseudoC-result/sub_430410.c; ghidra fcn.00430410.c; disasm 0x430410
+    // factory default ctor (fastcall, ecx = this), plain `ret` (0x430429).
+    /** Default constructor (CCommand_Id37). */
+    initCommandId37Default(): any {
+      this.initCommand(0);                     // 0x430416..0x43041a: push 0; ecx = ebx; CCommand ctor(world = 0)
+      setClass(this, CCommand_Id37);                 // 0x43041f: mov dword [ebx], 0x485af0
+      return this;                             // 0x430425: mov eax, ebx
+    }
+
+    // Port of sub_432aa0 — PseudoC-result/sub_432aa0.c; ghidra fcn.00432aa0.c; disasm 0x432aa0
+    // ctor: thiscall (this, world, object, value), ret 0xc (0x432add).
+    /** Constructor (CCommand_Id37). */
+    initCommandId37(world: any, object: any, arg4: any): any {
+      this.initCommand(world);                  // 0x432aa6..0x432aab: push [ebp+8]; ecx = ebx; CCommand ctor(world)
+      setClass(this, CCommand_Id37);                 // 0x432ab0: mov dword [ebx], 0x485af0
+      CCommand.prototype.allocArgLists.call(this, 0, 1, 1);               // 0x432ab6..0x432abe: push 1; push 1; push 0; ecx = ebx (n14=0, n18=1, n1c=1)
+      const ax_1 = object.vt8();    // 0x432ac3..0x432ac8: ecx = [ebp+0xc]; call [vt+8] (returns ax)
+      this.field_0x18[0] = (ax_1 << 16) >> 16; // 0x432acb..0x432ace: ecx = [ebx+0x18]; mov word [ecx], ax
+      // 0x432ad1..0x432ad7: eax = [ebp+0x10]; ecx = [ebx+0x1c]; mov dword [ecx], eax
+      this.field_0x1c[0] = arg4 | 0;
+      return this;                             // 0x432ad9: mov eax, ebx
+    }
 }
 
-// Port of sub_432aa0 — PseudoC-result/sub_432aa0.c; ghidra fcn.00432aa0.c; disasm 0x432aa0
-// ctor: thiscall (this, world, object, value), ret 0xc (0x432add).
-export function sub_432aa0(arg1: any, arg2: any, arg3: any, arg4: any) {
-  const ebx = arg1;                       // 0x432aa4: ebx = ecx
-  sub_426a90(ebx, arg2);                  // 0x432aa6..0x432aab: push [ebp+8]; ecx = ebx; CCommand ctor(world)
-  setClass(ebx, CCommand_Id37);                 // 0x432ab0: mov dword [ebx], 0x485af0
-  CCommand.prototype.allocArgLists.call(ebx, 0, 1, 1);               // 0x432ab6..0x432abe: push 1; push 1; push 0; ecx = ebx (n14=0, n18=1, n1c=1)
-  const ax_1 = arg3.vt8();    // 0x432ac3..0x432ac8: ecx = [ebp+0xc]; call [vt+8] (returns ax)
-  ebx.field_0x18[0] = (ax_1 << 16) >> 16; // 0x432acb..0x432ace: ecx = [ebx+0x18]; mov word [ecx], ax
-  // 0x432ad1..0x432ad7: eax = [ebp+0x10]; ecx = [ebx+0x1c]; mov dword [ecx], eax
-  ebx.field_0x1c[0] = arg4 | 0;
-  return ebx;                             // 0x432ad9: mov eax, ebx
-}

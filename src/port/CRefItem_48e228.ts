@@ -2,24 +2,9 @@
 // Base CRefItem (0x477800, WorldScheduler.md §K), tag 0. +0x8 = object pointer (sub_45b736 calls its vtable +0x74),
 // +0xc = object pointer (ecx of sub_43aef0), +0x10 = 0x190, +0x14 = 0x12c.
 // <imports>
-import { CRefItem, setClass, sub_4176c0 } from "./classes.ts";
+import { CRefItem, setClass } from "./classes.ts";
 import { sub_46af0c } from "./crt.js";
 // </imports>
-
-// Port of sub_45b700 — PseudoC-result/sub_45b700.c; ghidra fcn.0045b700.c; disasm 0x45b700
-// Ctor. __thiscall (ecx = this), 2 stack slots (ret 8): s0 -> +0x8, s1 -> +0xc.
-export function sub_45b700(ecx: any, s0: any, s1: any) {
-  const ebx = ecx;                                    // 0x45b704: mov ebx, ecx
-  sub_4176c0(ebx, 0x0);                               // 0x45b706..0x45b70a: push 0; mov ecx, ebx; call sub_4176c0
-  setClass(ebx, CRefItem_48e228);                             // 0x45b70f: mov dword [ebx], 0x48e228
-  // 0x45b715..0x45b71e: +0x8 = [ebp+0x8]; +0xc = [ebp+0xc]. Both are object pointers (sub_45b736 dereferences
-  // them as `this` of sub_43aef0 and of a virtual call), kept as references.
-  ebx.field_0x8 = s0;                                 // 0x45b715..0x45b718: mov eax, [ebp+0x8]; mov [ebx+0x8], eax
-  ebx.field_0xc = s1;                                 // 0x45b71b..0x45b71e: mov eax, [ebp+0xc]; mov [ebx+0xc], eax
-  ebx.field_0x10 = 0x190;                             // 0x45b721: mov dword [ebx+0x10], 0x190
-  ebx.field_0x14 = 0x12c;                             // 0x45b728: mov dword [ebx+0x14], 0x12c
-  return ebx;                                         // 0x45b72f: mov eax, ebx
-}
 
 // vtable 0x48e228
 export class CRefItem_48e228 extends CRefItem {
@@ -33,6 +18,7 @@ export class CRefItem_48e228 extends CRefItem {
         }
       return this;                                         // 0x45c236: mov eax, ebx
     }
+
     // Port of sub_45b736 — PseudoC-result/sub_45b736.c; ghidra fcn.0045b736.c; disasm 0x45b736
     // __thiscall (ecx = this), plain ret. Iterates the collection returned by sub_43aef0(+0xc, 2) (iterator vtable
     // slot 0: first with (4, 0), next with (5, 0)) looking for the object +0x8; if found returns its vtable +0x74
@@ -82,6 +68,20 @@ export class CRefItem_48e228 extends CRefItem {
       return this.field_0x10;                            // 0x45c287..0x45c28a: mov eax, [ebp-0x4]; mov eax, [eax+0x10]
     }
 
+    // Port of sub_45b700 — PseudoC-result/sub_45b700.c; ghidra fcn.0045b700.c; disasm 0x45b700
+    // Ctor. __thiscall (ecx = this), 2 stack slots (ret 8): s0 -> +0x8, s1 -> +0xc.
+    /** Constructor (CRefItem_48e228). */
+    initRefItem48e228(s0: any, s1: any): any {
+      this.initRefItem(0x0);                               // 0x45b706..0x45b70a: push 0; mov ecx, ebx; call sub_4176c0
+      setClass(this, CRefItem_48e228);                             // 0x45b70f: mov dword [ebx], 0x48e228
+      // 0x45b715..0x45b71e: +0x8 = [ebp+0x8]; +0xc = [ebp+0xc]. Both are object pointers (sub_45b736 dereferences
+      // them as `this` of sub_43aef0 and of a virtual call), kept as references.
+      this.field_0x8 = s0;                                 // 0x45b715..0x45b718: mov eax, [ebp+0x8]; mov [ebx+0x8], eax
+      this.field_0xc = s1;                                 // 0x45b71b..0x45b71e: mov eax, [ebp+0xc]; mov [ebx+0xc], eax
+      this.field_0x10 = 0x190;                             // 0x45b721: mov dword [ebx+0x10], 0x190
+      this.field_0x14 = 0x12c;                             // 0x45b728: mov dword [ebx+0x14], 0x12c
+      return this;                                         // 0x45b72f: mov eax, ebx
+    }
 }
 
 // Port of sub_45c2a0 — PseudoC-result/sub_45c2a0.c; ghidra fcn.0045c2a0.c; disasm 0x45c2a0

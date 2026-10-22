@@ -11,24 +11,10 @@ import { zeroInit } from "../runtime/layouts.js";
 import { hi16s, idiv32, irem32, lo16s, lo16u, localRef, rd16s, setHi16, setLo16, wr32 } from "../runtime/mem.js";
 import { sub_437780, sub_437910 } from "./C437693.js";
 import { sub_402cb0, sub_403430 } from "./CPtr.js";
-import { CMapObject, setClass, sub_438560, sub_43b187 } from "./classes.ts";
+import { CMapObject, setClass, sub_43b187 } from "./classes.ts";
 import { sub_402d20 } from "./free_402d20.js";
 import { sub_416790 } from "./free_40f126.js";
 // </imports>
-
-// Port of sub_423f80 — PseudoC-result/sub_423f80.c; ghidra fcn.00423f80.c; disasm 0x423f80
-// CMobileObject ctor. ABI: ecx = this, s0 = world (to CMapObject ctor), s1 = host; ret 8; returns this.
-export function sub_423f80(arg1: any, s0: any, s1: any) {
-  const ebx = arg1;                               // 0x423f84: mov ebx, ecx
-  sub_438560(ebx, s0);                            // 0x423f86..0x423f8b: push [ebp+8]; mov ecx, ebx; call 0x438560 (CMapObject ctor)
-  ebx.field_0x28 = s1;                            // 0x423f90..0x423f93: mov eax, [ebp+0xc]; mov [ebx+0x28], eax
-  ebx.field_0x34 = 0;                             // 0x423f96..0x423f98: xor eax, eax; mov word [ebx+0x34], ax
-  setClass(ebx, CMobileObject);                         // 0x423f9c: mov dword [ebx], 0x4809c0
-  ebx.field_0x30 = setLo16(ebx.field_0x30, 0);    // 0x423fa2: mov word [ebx+0x30], ax (G3 low half)
-  ebx.field_0x30 = setHi16(ebx.field_0x30, 0);    // 0x423fa6: mov word [ebx+0x32], ax (G3 high half)
-  ebx.field_0x38 = 0;                             // 0x423faa: mov dword [ebx+0x38], eax
-  return ebx;                                     // 0x423fad..0x423fb1: mov eax, ebx; ret 8
-}
 
 // vtable 0x4809c0
 export class CMobileObject extends CMapObject {
@@ -304,6 +290,20 @@ export class CMobileObject extends CMapObject {
       const p0 = lo16s(this.getSpriteId());        // 0x4397fb..0x4397fc: cwde; push eax
       // 0x4397fd..0x439800: mov ecx,[ebp+8]; call 0x437780 (ret 0x10)
       return sub_437780(tileSet, p0, p1, p2, p3);          // 0x439805..0x439809: eax = its result; ret 0x10
+    }
+
+    // Port of sub_423f80 — PseudoC-result/sub_423f80.c; ghidra fcn.00423f80.c; disasm 0x423f80
+    // CMobileObject ctor. ABI: ecx = this, s0 = world (to CMapObject ctor), s1 = host; ret 8; returns this.
+    /** Constructor (CMobileObject). */
+    initMobileObject(s0: any, s1: any): any {
+      this.initMapObject(s0);                            // 0x423f86..0x423f8b: push [ebp+8]; mov ecx, ebx; call 0x438560 (CMapObject ctor)
+      this.field_0x28 = s1;                            // 0x423f90..0x423f93: mov eax, [ebp+0xc]; mov [ebx+0x28], eax
+      this.field_0x34 = 0;                             // 0x423f96..0x423f98: xor eax, eax; mov word [ebx+0x34], ax
+      setClass(this, CMobileObject);                         // 0x423f9c: mov dword [ebx], 0x4809c0
+      this.field_0x30 = setLo16(this.field_0x30, 0);    // 0x423fa2: mov word [ebx+0x30], ax (G3 low half)
+      this.field_0x30 = setHi16(this.field_0x30, 0);    // 0x423fa6: mov word [ebx+0x32], ax (G3 high half)
+      this.field_0x38 = 0;                             // 0x423faa: mov dword [ebx+0x38], eax
+      return this;                                     // 0x423fad..0x423fb1: mov eax, ebx; ret 8
     }
 
     vt12c(...args: any[]): any { return (this as any).getHostObject(...args); }   // call sites not yet resolved

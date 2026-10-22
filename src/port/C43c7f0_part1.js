@@ -20,7 +20,7 @@ import { sub_405d95, sub_406010, sub_414e20, sub_414eb0, sub_43dd90, sub_43ddb0 
 import { sub_4072c0, sub_407800, sub_407820, sub_408e80, sub_414b40 } from "./CApp_part1.js";
 import { sub_43dd70 } from "./CApp_part6.js";
 import { sub_43c505, sub_43c520, sub_43c563 } from "./CMsgLog.js";
-import { sub_4060a1, sub_407d50, sub_442b70, sub_442ec6 } from "./classes.ts";
+import { sub_442ec6 } from "./classes.ts";
 import { sub_46a378, sub_46af0c } from "./crt.js";
 import { sub_407830, sub_407ce7 } from "./free_402000.js";
 import { sub_408a92, sub_408b87, sub_408be2 } from "./free_407e51.js";
@@ -32,7 +32,7 @@ import { sub_437280 } from "./free_433b20.js";
 // only reserves the local [ebp-0x4]; eax is not a param. Returns this.
 export function sub_43c7f0(arg1, s0) {
   const ebx = arg1;                                   // 0x43c7f5: mov ebx, ecx
-  sub_4060a1(ebx.field_0x20);                         // 0x43c7f7..0x43c7fa: lea ecx, [ebx+0x20]; call sub_4060a1 (CTextWidget ctor)
+  ebx.field_0x20.initTextWidget();                         // 0x43c7f7..0x43c7fa: lea ecx, [ebx+0x20]; call sub_4060a1 (CTextWidget ctor)
   sub_43c505(ebx.field_0x68);                         // 0x43c7ff..0x43c802: lea ecx, [ebx+0x68]; call sub_43c505 (CMsgLog ctor)
   ebx.field_0x0 = 0;                                  // 0x43c807..0x43c809: xor eax, eax; mov [ebx], eax
   ebx.field_0x4 = 0;                                  // 0x43c80b: mov [ebx+0x4], eax
@@ -160,7 +160,7 @@ export function sub_43ca14(arg1, s0) {
         let ebx = sub_46a378(0x10c);
         if (ebx !== 0) {                              // 0x43ca53..0x43ca55: test ebx, ebx; je 0x43ca60
           zeroInit(ebx, 'CPacket');                   // decision X2: new memory is zero-filled (CPacket size 0x10c, Network.md)
-          ebx = sub_442b70(ebx);                      // 0x43ca57..0x43ca5e: mov ecx, ebx; call sub_442b70 (CPacket ctor); mov ebx, eax
+          ebx = ebx.initPacket();                      // 0x43ca57..0x43ca5e: mov ecx, ebx; call sub_442b70 (CPacket ctor); mov ebx, eax
         }
         if (ebx !== 0) {                              // 0x43ca60..0x43ca62: test ebx, ebx; je 0x43ca9f
           const eax_5 = var_4.getText();            // 0x43ca64..0x43ca6c: ecx = [ebp-0x4]; call sub_414e00; push eax (s1)
@@ -189,11 +189,11 @@ export function sub_43ca14(arg1, s0) {
 export function sub_43cab5(arg1) {
   const ebx = arg1;                                   // 0x43cabe: mov ebx, ecx
   const var_24 = zeroInit({}, 'CDib');                // [ebp-0x24] stack CDib (decision X2 for stack-local structs)
-  sub_407d50(var_24);                                 // 0x43cac0..0x43cac3: lea ecx, [ebp-0x24]; call sub_407d50 (CDib ctor)
+  var_24.initDib();                                 // 0x43cac0..0x43cac3: lea ecx, [ebp-0x24]; call sub_407d50 (CDib ctor)
   const var_1c = zeroInit({}, 'CDib');                // [ebp-0x1c] stack CDib
-  sub_407d50(var_1c);                                 // 0x43cac8..0x43cacb: lea ecx, [ebp-0x1c]; call sub_407d50 (CDib ctor)
+  var_1c.initDib();                                 // 0x43cac8..0x43cacb: lea ecx, [ebp-0x1c]; call sub_407d50 (CDib ctor)
   const var_14 = zeroInit({}, 'CDib');                // [ebp-0x14] stack CDib
-  sub_407d50(var_14);                                 // 0x43cad0..0x43cad3: lea ecx, [ebp-0x14]; call sub_407d50 (CDib ctor)
+  var_14.initDib();                                 // 0x43cad0..0x43cad3: lea ecx, [ebp-0x14]; call sub_407d50 (CDib ctor)
   const var_8 = sub_407800(G.data_477994);            // 0x43cad8..0x43cae3: ecx = [0x477994]; call sub_407800; mov [ebp-0x8], eax
   const esi = sub_407820(G.data_477994);              // 0x43cae6..0x43caf1: ecx = [0x477994]; call sub_407820; mov esi, eax
   const ecx = ebx.field_0xc;                          // 0x43caf3: mov ecx, [ebx+0xc]

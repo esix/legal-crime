@@ -13,33 +13,10 @@ import { localRef } from "../runtime/mem.js";
 import { CreateSolidBrush, DeleteObject, FillRect, GetTextExtentPoint32A, SelectObject, SetBkMode, SetTextAlign, SetTextColor, TextOutA } from "../runtime/win32.js";
 import { sub_4072c0 } from "./CApp_part1.js";
 import { sub_41ab62, sub_41ab73 } from "./CApp_part2.js";
-import { CTextWidgetBase, setClass, sub_406080 } from "./classes.ts";
+import { CTextWidgetBase, setClass } from "./classes.ts";
 import { sub_469210, sub_469274, sub_46af0c, sub_46b37c } from "./crt.js";
 import { sub_408b87 } from "./free_407e51.js";
 // </imports>
-
-// Port of sub_4060a1 — PseudoC-result/sub_4060a1.c; ghidra fcn.004060a1.c; disasm 0x4060a1
-// ctor. __thiscall (ecx = this), plain `ret`, no stack params. Returns this (0x40610f: mov eax, ebx).
-export function sub_4060a1(arg1: any) {
-    const ebx = arg1;                                   // 0x4060a5: mov ebx, ecx
-    sub_406080(ebx, 0);                                 // 0x4060a7..0x4060ab: push 0; mov ecx, ebx; call sub_406080 (ret 4)
-    setClass(ebx, CTextWidget);                             // 0x4060b0: mov dword [ebx], 0x476650
-    ebx.field_0x14 = 0;                                 // 0x4060b6: mov dword [ebx+0x14], 0
-    ebx.field_0x18 = 0;                                 // 0x4060bd: mov dword [ebx+0x18], 0
-    ebx.field_0x1c = 0;                                 // 0x4060c4: mov dword [ebx+0x1c], 0
-    ebx.field_0x20 = 0;                                 // 0x4060cb: mov dword [ebx+0x20], 0
-    ebx.field_0x24 = 0x64;                              // 0x4060d2: mov dword [ebx+0x24], 0x64
-    ebx.field_0x28 = 0xa;                               // 0x4060d9: mov dword [ebx+0x28], 0xa
-    const eax = 1;                                      // 0x4060e0: mov eax, 1
-    ebx.field_0x2c = eax;                               // 0x4060e5: mov [ebx+0x2c], eax
-    ebx.field_0x30 = 0;                                 // 0x4060e8: mov dword [ebx+0x30], 0
-    ebx.field_0x34 = 0;                                 // 0x4060ef: mov dword [ebx+0x34], 0
-    ebx.field_0x38 = 0;                                 // 0x4060f6: mov dword [ebx+0x38], 0
-    ebx.field_0x3c = 0;                                 // 0x4060fd: mov dword [ebx+0x3c], 0
-    ebx.field_0x44 = eax;                               // 0x406104: mov [ebx+0x44], eax
-    ebx.field_0x40 = sub_408b87() >>> 0;                // 0x406107..0x40610c: call sub_408b87 (GetTickCount); mov [ebx+0x40], eax
-    return ebx;                                         // 0x40610f: mov eax, ebx
-}
 
 // vtable 0x476650
 export class CTextWidget extends CTextWidgetBase {
@@ -391,6 +368,7 @@ export class CTextWidget extends CTextWidgetBase {
         var_18.releaseDC(hdcRef.get());
         return 0;                                           // 0x406655: xor eax, eax; ret 8
     }
+
     // Port of sub_406114 — PseudoC-result/sub_406114.c; ghidra fcn.00406114.c; disasm 0x406114
     // Non-virtual dtor. __thiscall (ecx = this), plain `ret`, no stack params. Frees the +0x14 buffer.
     /** Non-virtual dtor: restores the vtable and frees the text buffer. */
@@ -533,6 +511,28 @@ export class CTextWidget extends CTextWidgetBase {
         return this.field_0x7;                             // 0x41ef97..0x41ef9a: mov eax,[ebp-0x4]; mov eax,[eax+0x7]
     }
 
+    // Port of sub_4060a1 — PseudoC-result/sub_4060a1.c; ghidra fcn.004060a1.c; disasm 0x4060a1
+    // ctor. __thiscall (ecx = this), plain `ret`, no stack params. Returns this (0x40610f: mov eax, ebx).
+    /** Constructor (CTextWidget). */
+    initTextWidget(): any {
+        this.initTextWidgetBase(0);                                 // 0x4060a7..0x4060ab: push 0; mov ecx, ebx; call sub_406080 (ret 4)
+        setClass(this, CTextWidget);                             // 0x4060b0: mov dword [ebx], 0x476650
+        this.field_0x14 = 0;                                 // 0x4060b6: mov dword [ebx+0x14], 0
+        this.field_0x18 = 0;                                 // 0x4060bd: mov dword [ebx+0x18], 0
+        this.field_0x1c = 0;                                 // 0x4060c4: mov dword [ebx+0x1c], 0
+        this.field_0x20 = 0;                                 // 0x4060cb: mov dword [ebx+0x20], 0
+        this.field_0x24 = 0x64;                              // 0x4060d2: mov dword [ebx+0x24], 0x64
+        this.field_0x28 = 0xa;                               // 0x4060d9: mov dword [ebx+0x28], 0xa
+        const eax = 1;                                      // 0x4060e0: mov eax, 1
+        this.field_0x2c = eax;                               // 0x4060e5: mov [ebx+0x2c], eax
+        this.field_0x30 = 0;                                 // 0x4060e8: mov dword [ebx+0x30], 0
+        this.field_0x34 = 0;                                 // 0x4060ef: mov dword [ebx+0x34], 0
+        this.field_0x38 = 0;                                 // 0x4060f6: mov dword [ebx+0x38], 0
+        this.field_0x3c = 0;                                 // 0x4060fd: mov dword [ebx+0x3c], 0
+        this.field_0x44 = eax;                               // 0x406104: mov [ebx+0x44], eax
+        this.field_0x40 = sub_408b87() >>> 0;                // 0x406107..0x40610c: call sub_408b87 (GetTickCount); mov [ebx+0x40], eax
+        return this;                                         // 0x40610f: mov eax, ebx
+    }
 }
 
 // Port of sub_418fc0 — PseudoC-result/sub_418fc0.c; ghidra fcn.00418fc0.c; disasm 0x418fc0

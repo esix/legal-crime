@@ -32,7 +32,6 @@ import { sub_40f290, sub_40ff60 } from "./CGameScreen_part5.js";
 import { sub_447cb0 } from "./CInfoWindow.js";
 import { sub_43c563, sub_43c6e0 } from "./CMsgLog.js";
 import { sub_467000 } from "./CStringTable.js";
-import { sub_4060a1 } from "./classes.ts";
 import { sub_469210, sub_46956c, sub_469efb, sub_46a378 } from "./crt.js";
 import { sub_408a92, sub_408b87 } from "./free_407e51.js";
 import { sub_40f126 } from "./free_40f126.js";
@@ -579,7 +578,7 @@ export function sub_410ae5(arg1, arg2) {
     ebx = sub_46a378(0x48);
     if (ebx) {                                          // 0x410bf9..0x410bfb: test ebx, ebx; je 0x410c06
       zeroInit(ebx, 'CTextWidget');                     // decision X2: new memory is zero-filled
-      ebx = sub_4060a1(ebx);                            // 0x410bfd..0x410c04: mov ecx, ebx; call sub_4060a1; mov ebx, eax
+      ebx = ebx.initTextWidget();                            // 0x410bfd..0x410c04: mov ecx, ebx; call sub_4060a1; mov ebx, eax
     }
     eax = ebx;
     // 0x410c06..0x410c13: ecx = &edi->+0x93c; mov [ecx], ebx; [ebp-0x8] = ecx; [ebp-0x4] = ebx
@@ -656,7 +655,7 @@ export function sub_410ae5(arg1, arg2) {
     ebx = sub_46a378(0x48);
     if (ebx) {                                          // 0x410d2b..0x410d2d: test ebx, ebx; je 0x410d38
       zeroInit(ebx, 'CTextWidget');                     // decision X2: new memory is zero-filled
-      ebx = sub_4060a1(ebx);                            // 0x410d2f..0x410d36: mov ecx, ebx; call sub_4060a1; mov ebx, eax
+      ebx = ebx.initTextWidget();                            // 0x410d2f..0x410d36: mov ecx, ebx; call sub_4060a1; mov ebx, eax
     }
     eax = ebx;
     // 0x410d38..0x410d45: ecx = &edi->+0x93c; mov [ecx], ebx; [ebp-0x10] = ecx; [ebp-0xc] = ebx
@@ -733,7 +732,7 @@ export function sub_410ae5(arg1, arg2) {
     ebx = sub_46a378(0x48);
     if (ebx) {                                          // 0x410e59..0x410e5b: test ebx, ebx; je 0x410e66
       zeroInit(ebx, 'CTextWidget');                     // decision X2: new memory is zero-filled
-      ebx = sub_4060a1(ebx);                            // 0x410e5d..0x410e64: mov ecx, ebx; call sub_4060a1; mov ebx, eax
+      ebx = ebx.initTextWidget();                            // 0x410e5d..0x410e64: mov ecx, ebx; call sub_4060a1; mov ebx, eax
     }
     eax = ebx;
     // 0x410e66..0x410e73: ecx = &edi->+0x93c; mov [ecx], ebx; [ebp-0x18] = ecx; [ebp-0x14] = ebx

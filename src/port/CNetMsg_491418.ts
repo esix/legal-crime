@@ -5,21 +5,8 @@
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { lo16s } from "../runtime/mem.js";
-import { CNetMsgBase, setClass, sub_4635b0 } from "./classes.ts";
+import { CNetMsgBase, setClass } from "./classes.ts";
 // </imports>
-
-// Port of sub_464025 — PseudoC-result/sub_464025.c; ghidra fcn.00464025.c; disasm 0x464025
-// Ctor. __thiscall (ecx = this), 3 stack slots (ret 0xc): s0 -> +0x4, s1 -> +0x8, low word of s2 -> +0xc.
-export function sub_464025(ecx: any, s0: any, s1: any, s2: any) {
-  const edx = ecx;                                  // 0x464028: mov edx, ecx
-  sub_4635b0(edx);                                  // 0x46402a..0x46402c: mov ecx, edx; call sub_4635b0 (preserves ecx, edx)
-  setClass(edx, CNetMsg_491418);                           // 0x464031: mov dword [edx], 0x491418
-  edx.field_0x4 = s0;                               // 0x464037..0x46403a: mov eax, [ebp+0x8]; mov [edx+0x4], eax
-  // (s0 is a player object pointer: sub_467050 result @0x4674b8)
-  edx.field_0x8 = s1 | 0;                           // 0x46403d..0x464040: mov eax, [ebp+0xc]; mov [edx+0x8], eax
-  edx.field_0xc = (s2 << 16) >> 16;                 // 0x464043..0x464047: mov ax, word [ebp+0x10]; mov word [edx+0xc], ax
-  return ecx;                                       // 0x46404b: mov eax, ecx (ecx = this, unchanged by sub_4635b0); ret 0xc
-}
 
 // vtable 0x491418
 export class CNetMsg_491418 extends CNetMsgBase {
@@ -64,5 +51,18 @@ export class CNetMsg_491418 extends CNetMsgBase {
         return 0x1;                                     // 0x4640e9..0x4640ec: ret 0x4 with eax = 1
       }
       return 0;                                         // 0x4640e7: xor eax, eax; ret 0x4
+    }
+
+    // Port of sub_464025 — PseudoC-result/sub_464025.c; ghidra fcn.00464025.c; disasm 0x464025
+    // Ctor. __thiscall (ecx = this), 3 stack slots (ret 0xc): s0 -> +0x4, s1 -> +0x8, low word of s2 -> +0xc.
+    /** Constructor (CNetMsg_491418). */
+    initNetMsg491418(s0: any, s1: any, s2: any): any {
+      this.initNetMsgBase();                                  // 0x46402a..0x46402c: mov ecx, edx; call sub_4635b0 (preserves ecx, edx)
+      setClass(this, CNetMsg_491418);                           // 0x464031: mov dword [edx], 0x491418
+      this.field_0x4 = s0;                               // 0x464037..0x46403a: mov eax, [ebp+0x8]; mov [edx+0x4], eax
+      // (s0 is a player object pointer: sub_467050 result @0x4674b8)
+      this.field_0x8 = s1 | 0;                           // 0x46403d..0x464040: mov eax, [ebp+0xc]; mov [edx+0x8], eax
+      this.field_0xc = (s2 << 16) >> 16;                 // 0x464043..0x464047: mov ax, word [ebp+0x10]; mov word [edx+0xc], ax
+      return this;                                       // 0x46404b: mov eax, ecx (ecx = this, unchanged by sub_4635b0); ret 0xc
     }
 }

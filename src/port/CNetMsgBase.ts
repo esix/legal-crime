@@ -6,16 +6,6 @@
 import { setClass } from "./classes.ts";
 // </imports>
 
-// Port of sub_4635b0 — PseudoC-result/sub_4635b0.c; ghidra fcn.004635b0.c; disasm 0x4635b0
-// Ctor. __thiscall (ecx = this), no stack slots (plain ret). Stores the vtable only; preserves ecx and edx
-// (the subclass ctors rely on edx, Network.md §CNetMsgBase notes).
-export function sub_4635b0(ecx: any) {
-  const var_4 = ecx;                                // 0x4635b4: mov [ebp-0x4], ecx
-  const eax = var_4;                                // 0x4635b7: mov eax, [ebp-0x4]
-  setClass(eax, CNetMsgBase);                           // 0x4635ba: mov dword [eax], 0x491370
-  return eax;                                       // 0x4635c0..0x4635c3: eax = this (left from 0x4635b7); ret
-}
-
 // vtable 0x491370
 export class CNetMsgBase {
     [key: string]: any;   // fields are not declared yet
@@ -38,6 +28,15 @@ export class CNetMsgBase {
     /** Unused condition query; every implementation returns 0. */
     getConditionFlag(): any {
       return 0;                                         // 0x4635e3: xor eax, eax; 0x4635e6: ret
+    }
+
+    // Port of sub_4635b0 — PseudoC-result/sub_4635b0.c; ghidra fcn.004635b0.c; disasm 0x4635b0
+    // Ctor. __thiscall (ecx = this), no stack slots (plain ret). Stores the vtable only; preserves ecx and edx
+    // (the subclass ctors rely on edx, Network.md §CNetMsgBase notes).
+    /** Constructor (CNetMsgBase). */
+    initNetMsgBase(): any {
+      setClass(this, CNetMsgBase);                           // 0x4635ba: mov dword [eax], 0x491370
+      return this;                                       // 0x4635c0..0x4635c3: eax = this (left from 0x4635b7); ret
     }
 
     vt0(...args: any[]): any { return (this as any).isEpisodeEndMet(...args); }   // call sites not yet resolved

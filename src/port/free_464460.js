@@ -33,7 +33,7 @@ import { sub_407800, sub_407820 } from "./CApp_part1.js";
 import { sub_41ab62 } from "./CApp_part2.js";
 import { sub_41d670 } from "./CApp_part5.js";
 import { sub_467000 } from "./CStringTable.js";
-import { sub_405230, sub_405250, sub_407d50 } from "./classes.ts";
+import { sub_405230, sub_405250 } from "./classes.ts";
 import { sub_469210, sub_46af0c, sub_46ca33 } from "./crt.js";
 import { sub_407830 } from "./free_402000.js";
 import { sub_408b87 } from "./free_407e51.js";
@@ -272,7 +272,7 @@ export function sub_466640(ecx, s0) {
 export function sub_466666(ecx) {
   const var_c = ecx;                                  // 0x46666c: mov [ebp-0xc], ecx
   const var_8 = zeroInit({}, 'CDib');                 // [ebp-0x8] stack CDib (decision X2 for stack-local structs)
-  sub_407d50(var_8);                                  // 0x46666f..0x466672: lea ecx, [ebp-0x8]; call sub_407d50 (CDib ctor)
+  var_8.initDib();                                  // 0x46666f..0x466672: lea ecx, [ebp-0x8]; call sub_407d50 (CDib ctor)
   // 0x466677..0x46667b: push 0x0; push 0x0; push 0x4919fa ("Pics\HelpWin.bmp")
   // 0x466680..0x46668c: ecx = [0x477994]; call sub_407820; push eax; call sub_407830; add esp, 0x10.
   // The caller pushes 4 slots (sub_407830 reads only the first two); all pushed values are passed (§7a, _abi.json).

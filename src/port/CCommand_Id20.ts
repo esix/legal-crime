@@ -3,20 +3,9 @@
 // +0x18 int16[1] = target object id.
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
-import { CCommand, setClass, sub_426a90, sub_426af5 } from "./classes.ts";
+import { CCommand, setClass } from "./classes.ts";
 import { sub_46af0c } from "./crt.js";
 // </imports>
-
-// Port of sub_426f60 — PseudoC-result/sub_426f60.c; ghidra fcn.00426f60.c (absent); disasm 0x426f60
-// ctor: thiscall (this, world, target), ret 8 (0x426f95). ecx is taken per _abi.json (Q10).
-export function sub_426f60(arg1: any, arg2: any, arg3: any) {
-  sub_426a90(arg1, arg2);                 // 0x426f66..0x426f6b: push [ebp+8]; ecx = ebx; CCommand ctor(world)
-  setClass(arg1, CCommand_Id20);                // 0x426f70: mov dword [ebx], 0x4838bc
-  CCommand.prototype.allocArgLists.call(arg1, 0, 1, 0);              // 0x426f76..0x426f7e: push 0; push 1; push 0; ecx = ebx (AllocBuffers n14=0, n18=1, n1c=0)
-  const ax = arg3.vt8();      // 0x426f83..0x426f88: ecx = [ebp+0xc]; call [vt+8] (GetId16, returns ax)
-  arg1.field_0x18[0] = (ax << 16) >> 16;  // 0x426f8b..0x426f8e: mov word [[ebx+0x18]], ax (int16 element)
-  return arg1;                            // 0x426f91: mov eax, ebx
-}
 
 // vtable 0x4838bc
 export class CCommand_Id20 extends CCommand {
@@ -52,19 +41,33 @@ export class CCommand_Id20 extends CCommand {
     destroyCommand(flags: any): any {
       if (this) {                             // 0x4297c6..0x4297c8: test ebx, ebx; je 0x4297e6
         setClass(this, CCommand_Id20);              // 0x4297ca: mov dword [ebx], 0x4838bc
-        sub_426af5(this);                     // 0x4297d0..0x4297d2: ecx = ebx; CCommand dtor
+        this.destructCommand();                     // 0x4297d0..0x4297d2: ecx = ebx; CCommand dtor
         if (flags & 0x1) {                     // 0x4297d7..0x4297db: test byte [ebp+8], 1; je 0x4297e6
           sub_46af0c(this);                   // 0x4297dd..0x4297e3: push ebx; call sub_46af0c (operator delete); add esp, 4
         }
       }
       return this;                            // 0x4297e6: mov eax, ebx
     }
+
+    // Port of sub_426f60 — PseudoC-result/sub_426f60.c; ghidra fcn.00426f60.c (absent); disasm 0x426f60
+    // ctor: thiscall (this, world, target), ret 8 (0x426f95). ecx is taken per _abi.json (Q10).
+    /** Constructor (CCommand_Id20). */
+    initCommandId20(world: any, target: any): any {
+      this.initCommand(world);                 // 0x426f66..0x426f6b: push [ebp+8]; ecx = ebx; CCommand ctor(world)
+      setClass(this, CCommand_Id20);                // 0x426f70: mov dword [ebx], 0x4838bc
+      CCommand.prototype.allocArgLists.call(this, 0, 1, 0);              // 0x426f76..0x426f7e: push 0; push 1; push 0; ecx = ebx (AllocBuffers n14=0, n18=1, n1c=0)
+      const ax = target.vt8();      // 0x426f83..0x426f88: ecx = [ebp+0xc]; call [vt+8] (GetId16, returns ax)
+      this.field_0x18[0] = (ax << 16) >> 16;  // 0x426f8b..0x426f8e: mov word [[ebx+0x18]], ax (int16 element)
+      return this;                            // 0x426f91: mov eax, ebx
+    }
+
+    // Port of sub_4302c0 — PseudoC-result/sub_4302c0.c; ghidra fcn.004302c0.c; disasm 0x4302c0
+    // factory default ctor (fastcall, ecx = this), plain `ret` (0x4302d9).
+    /** Default constructor (CCommand_Id20). */
+    initCommandId20Default(): any {
+      this.initCommand(0);                    // 0x4302c6..0x4302ca: push 0; ecx = ebx; CCommand ctor(world = 0)
+      setClass(this, CCommand_Id20);                // 0x4302cf: mov dword [ebx], 0x4838bc
+      return this;                            // 0x4302d5: mov eax, ebx
+    }
 }
 
-// Port of sub_4302c0 — PseudoC-result/sub_4302c0.c; ghidra fcn.004302c0.c; disasm 0x4302c0
-// factory default ctor (fastcall, ecx = this), plain `ret` (0x4302d9).
-export function sub_4302c0(arg1: any) {
-  sub_426a90(arg1, 0);                    // 0x4302c6..0x4302ca: push 0; ecx = ebx; CCommand ctor(world = 0)
-  setClass(arg1, CCommand_Id20);                // 0x4302cf: mov dword [ebx], 0x4838bc
-  return arg1;                            // 0x4302d5: mov eax, ebx
-}

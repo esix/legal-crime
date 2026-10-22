@@ -8,7 +8,7 @@ import { zeroInit } from "../runtime/layouts.js";
 import { localRef } from "../runtime/mem.js";
 import { sub_419160 } from "./CApp_part1.js";
 import { sub_41f2b0, sub_41f2c7, sub_41f3c2, sub_41f3e0, sub_41f670 } from "./CList.js";
-import { sub_4191e0, sub_41f040, sub_43e618, sub_43efd4, sub_43fbd4, sub_43ffe6, sub_461030, sub_461085 } from "./classes.ts";
+import { sub_4191e0, sub_41f040, sub_43efd4, sub_43fbd4, sub_43ffe6, sub_461085 } from "./classes.ts";
 import { sub_46a378, sub_46b37c } from "./crt.js";
 import { sub_408b87 } from "./free_407e51.js";
 import { sub_4610c8, sub_4614f0 } from "./free_45f460.js";
@@ -82,7 +82,7 @@ export function sub_4611f3(arg1, arg2) {
   // 0x46121c..0x461226: push 0x14; call operator new; add esp, 4; mov ebx, eax
   let ebx = zeroInit(sub_46a378(0x14), 'CRefItem_48e7f4'); // decision X2 (ctor sub_461030 = CRefItem_48e7f4)
   if (ebx !== 0) {                      // 0x461228..0x46122a: test ebx, ebx; je 0x461238
-    ebx = sub_461030(ebx, arg2);        // 0x46122c..0x461236: push dword [ebp+8]; mov ecx, ebx; call sub_461030; mov ebx, eax
+    ebx = ebx.initRefItem48e7f4(arg2);        // 0x46122c..0x461236: push dword [ebp+8]; mov ecx, ebx; call sub_461030; mov ebx, eax
   }
   if (ebx === 0) {                      // 0x461238..0x46123a: test ebx, ebx; jne 0x461249
     return 1;                           // 0x46123c: mov eax, 1
@@ -183,7 +183,7 @@ export function sub_461350(arg1) {
       // 0x46142f..0x46143c: push 0x11c; call operator new; add esp, 4; mov ebx, eax
       ebx = zeroInit(sub_46a378(0x11c), 'CBuffer256'); // decision X2 (ctor sub_43e618 = CBuffer256)
       if (ebx !== 0) {                  // 0x46143e..0x461440: test ebx, ebx; je 0x46144b
-        ebx = sub_43e618(ebx);          // 0x461442..0x461449: mov ecx, ebx; call sub_43e618; mov ebx, eax
+        ebx = ebx.initBuffer256();          // 0x461442..0x461449: mov ecx, ebx; call sub_43e618; mov ebx, eax
       }
       if (ebx !== 0) {                  // 0x46144b..0x46144d: test ebx, ebx; je 0x46146c
         sub_43efd4(ebx, 0x1);           // 0x46144f..0x461453: push 1; mov ecx, ebx; call sub_43efd4

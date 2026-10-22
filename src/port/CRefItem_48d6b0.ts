@@ -5,19 +5,9 @@
 // <imports>
 import { csbyte, fieldPtr, i16 } from "../runtime/mem.js";
 import { Ordinal_WSOCK32_10, Ordinal_WSOCK32_52, Ordinal_WSOCK32_9 } from "../runtime/win32.js";
-import { CRefItem, setClass, sub_4176c0 } from "./classes.ts";
+import { CRefItem, setClass } from "./classes.ts";
 import { sub_469380, sub_46af0c } from "./crt.js";
 // </imports>
-
-// Port of sub_43e580 — PseudoC-result/sub_43e580.c; ghidra fcn.0043e580.c; disasm 0x43e580
-// Ctor. __thiscall (ecx = this), no stack slots (plain ret).
-export function sub_43e580(ecx: any) {
-  const ebx = ecx;                                  // 0x43e584: mov ebx, ecx
-  sub_4176c0(ebx, 0);                               // 0x43e586..0x43e58a: push 0; mov ecx, ebx; call sub_4176c0
-  setClass(ebx, CRefItem_48d6b0);                           // 0x43e58f: mov dword [ebx], 0x48d6b0
-  ebx.field_0x18 = 0;                               // 0x43e595: mov dword [ebx+0x18], 0x0
-  return ebx;                                       // 0x43e59c: mov eax, ebx; 0x43e5a0: ret
-}
 
 // Port of sub_43e5a1 — PseudoC-result/sub_43e5a1.c; ghidra fcn.0043e5a1.c; disasm 0x43e5a1
 // __thiscall (ecx = this), 2 stack slots (ret 8): s0 = char* host (dotted digits or a host name), s1 = port.
@@ -64,5 +54,15 @@ export class CRefItem_48d6b0 extends CRefItem {
           sub_46af0c(this);                              // 0x44212d..0x442133: push ebx; call sub_46af0c (operator delete); add esp, 4
         }
       return this;                                       // 0x442136: mov eax, ebx; 0x44213a: ret 0x4
+    }
+
+    // Port of sub_43e580 — PseudoC-result/sub_43e580.c; ghidra fcn.0043e580.c; disasm 0x43e580
+    // Ctor. __thiscall (ecx = this), no stack slots (plain ret).
+    /** Constructor (CRefItem_48d6b0). */
+    initRefItem48d6b0(): any {
+      this.initRefItem(0);                               // 0x43e586..0x43e58a: push 0; mov ecx, ebx; call sub_4176c0
+      setClass(this, CRefItem_48d6b0);                           // 0x43e58f: mov dword [ebx], 0x48d6b0
+      this.field_0x18 = 0;                               // 0x43e595: mov dword [ebx+0x18], 0x0
+      return this;                                       // 0x43e59c: mov eax, ebx; 0x43e5a0: ret
     }
 }

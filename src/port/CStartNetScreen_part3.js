@@ -34,7 +34,7 @@ import { sub_45c4e4 } from "./CNameList_45c350.js";
 import { sub_434440, sub_434460 } from "./CStartNetScreen_part1.js";
 import { sub_467000 } from "./CStringTable.js";
 import { sub_472c6e } from "./_stubs.js";
-import { sub_4191e0, sub_41f040, sub_43e618, sub_43e9e6, sub_43eaa0, sub_43ed50, sub_43f7b0, sub_43ff18, sub_43ff54 } from "./classes.ts";
+import { sub_4191e0, sub_41f040, sub_43e9e6, sub_43eaa0, sub_43ed50, sub_43f7b0, sub_43ff18, sub_43ff54 } from "./classes.ts";
 import { sub_469380, sub_46956c, sub_46a378, sub_46af0c } from "./crt.js";
 import { sub_408b87 } from "./free_407e51.js";
 import { sub_41f0b0 } from "./free_41bf1c.js";
@@ -385,7 +385,7 @@ export function sub_4366a5(arg1, s0) {
     let esi = sub_46a378(0x11c);
     zeroInit(esi, 'CBuffer256');                      // decision X2: new memory is zero-filled (ctor sub_43e618)
     if (esi !== 0) {                                  // 0x4366fc..0x4366fe: test esi, esi; je 0x436709
-      esi = sub_43e618(esi);                          // 0x436700..0x436707: ecx = esi; call sub_43e618; mov esi, eax
+      esi = esi.initBuffer256();                          // 0x436700..0x436707: ecx = esi; call sub_43e618; mov esi, eax
     }
     if (esi !== 0) {                                  // 0x436709..0x43670b: test esi, esi; je 0x436751
       sub_43ff54(ebx, var_20);                        // 0x43670d..0x436713: lea ecx, [ebp-0x20]; push ecx; ecx = ebx; call sub_43ff54
@@ -494,7 +494,7 @@ export function sub_4368a0(arg1) {
       zeroInit(esi, 'CBuffer256');                    // decision X2: new memory is zero-filled (ctor sub_43e618)
       eax = esi;
       if (esi !== 0) {                                // 0x436a66..0x436a68: test esi, esi; je 0x436a73
-        eax = sub_43e618(esi);                        // 0x436a6a..0x436a6c: ecx = esi; call sub_43e618
+        eax = esi.initBuffer256();                        // 0x436a6a..0x436a6c: ecx = esi; call sub_43e618
         esi = eax;                                    // 0x436a71: mov esi, eax
       }
       if (esi !== 0) {                                // 0x436a73..0x436a75: test esi, esi; je 0x43691c
@@ -558,7 +558,7 @@ export function sub_4368a0(arg1) {
   zeroInit(edi, 'CBuffer256');                        // decision X2: new memory is zero-filled (ctor sub_43e618)
   eax = edi;
   if (edi !== 0) {                                    // 0x4369be..0x4369c0: test edi, edi; je 0x4369cb
-    eax = sub_43e618(edi);                            // 0x4369c2..0x4369c4: ecx = edi; call sub_43e618
+    eax = edi.initBuffer256();                            // 0x4369c2..0x4369c4: ecx = edi; call sub_43e618
     edi = eax;                                        // 0x4369c9: mov edi, eax
   }
   // 0x4369cb: add esp, 0xc (pops the memcpy arguments)

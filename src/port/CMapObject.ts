@@ -32,7 +32,7 @@ import { fieldPtr, hi16s, i16, lo16s, localRef, pack16, setHi16, setLo16, u16, u
 import { add, sqrt, toFloat32 } from "../runtime/x87.js";
 import { sub_437780 } from "./C437693.js";
 import { sub_403430 } from "./CPtr.js";
-import { CGameObject, setClass, sub_404bc0, sub_414ef0, sub_43b187 } from "./classes.ts";
+import { CGameObject, setClass, sub_43b187 } from "./classes.ts";
 import { sub_469fd4 } from "./crt.js";
 import { sub_408a92 } from "./free_407e51.js";
 import { sub_437760 } from "./free_433b20.js";
@@ -786,6 +786,42 @@ export class CMapObject extends CGameObject {
       return -1; // 0x402b03: mov eax, 0xffffffff; 0x402b09: ret 0x4
     }
 
+    // Port of sub_438560 — PseudoC-result/sub_438560.c; ghidra fcn.00438560.c; disasm 0x438560
+    // CMapObject ctor (this, world): thiscall, ret 4 (0x438597). Returns this.
+    // GameObjectBase.md §3: store order vtable, +0x10, +0x14, +0x18, +0x20, +0x1c, +0x24.
+    /** Constructor (CMapObject). */
+    initMapObject(world: any): any {
+      // 0x438563..0x43856b: push ebx; ebx = ecx; push [ebp+8]; ecx = ebx; call sub_414ef0 (CGameObject ctor, ret 4)
+      this.initGameObject(world);
+      setClass(this, CMapObject);              // 0x438570: mov dword [ebx], 0x48b768
+      // 0x438576: xor eax, eax
+      this.field_0x10 = 0;                  // 0x438578: mov dword [ebx+0x10], eax
+      this.field_0x14 = 0;                  // 0x43857b: mov dword [ebx+0x14], eax (NULL owner)
+      this.field_0x18 = 5;                  // 0x43857e: mov dword [ebx+0x18], 0x5
+      this.field_0x20 = 0;                  // 0x438585: mov word [ebx+0x20], ax (u16)
+      this.field_0x1c = -1000;              // 0x438589: mov dword [ebx+0x1c], 0xfffffc18
+      this.field_0x24 = 0;                  // 0x438590: mov dword [ebx+0x24], eax
+      return this;                          // 0x438593: mov eax, ebx; 0x438597: ret 4
+    }
+
+    // Port of sub_4385a0 — PseudoC-result/sub_4385a0.c; ghidra fcn.004385a0.c; disasm 0x4385a0
+    // CMapObject default ctor (deserialisation path): fastcall (ecx = this), plain ret. Returns this.
+    // It goes through sub_404bc0, so +0x08/+0x0c stay as allocated (GameObjectBase.md §3).
+    /** Default constructor (CMapObject). */
+    initMapObjectDefault(): any {
+      // 0x4385a3..0x4385a8: push ebx; ebx = ecx; ecx = ebx; call sub_404bc0 (CGameObject ctor, no args)
+      this.initGameObjectDefault();
+      setClass(this, CMapObject);              // 0x4385ad: mov dword [ebx], 0x48b768
+      // 0x4385b3: xor eax, eax
+      this.field_0x10 = 0;                  // 0x4385b5: mov dword [ebx+0x10], eax
+      this.field_0x14 = 0;                  // 0x4385b8: mov dword [ebx+0x14], eax (NULL owner)
+      this.field_0x18 = 5;                  // 0x4385bb: mov dword [ebx+0x18], 0x5
+      this.field_0x20 = 0;                  // 0x4385c2: mov word [ebx+0x20], ax (u16)
+      this.field_0x1c = -1000;              // 0x4385c6: mov dword [ebx+0x1c], 0xfffffc18
+      this.field_0x24 = 0;                  // 0x4385cd: mov dword [ebx+0x24], eax
+      return this;                          // 0x4385d0: mov eax, ebx; 0x4385d4: ret
+    }
+
     vt5c(...args: any[]): any { return (this as any).scanSurroundings(...args); }   // call sites not yet resolved
 
     vt60(...args: any[]): any { return (this as any).getPosition(...args); }   // call sites not yet resolved
@@ -861,36 +897,3 @@ export class CMapObject extends CGameObject {
     vt11c(...args: any[]): any { return (this as any).isUnderAttack(...args); }   // call sites not yet resolved
 }
 
-// Port of sub_438560 — PseudoC-result/sub_438560.c; ghidra fcn.00438560.c; disasm 0x438560
-// CMapObject ctor (this, world): thiscall, ret 4 (0x438597). Returns this.
-// GameObjectBase.md §3: store order vtable, +0x10, +0x14, +0x18, +0x20, +0x1c, +0x24.
-export function sub_438560(arg1: any, s0: any) {
-  // 0x438563..0x43856b: push ebx; ebx = ecx; push [ebp+8]; ecx = ebx; call sub_414ef0 (CGameObject ctor, ret 4)
-  sub_414ef0(arg1, s0);
-  setClass(arg1, CMapObject);              // 0x438570: mov dword [ebx], 0x48b768
-  // 0x438576: xor eax, eax
-  arg1.field_0x10 = 0;                  // 0x438578: mov dword [ebx+0x10], eax
-  arg1.field_0x14 = 0;                  // 0x43857b: mov dword [ebx+0x14], eax (NULL owner)
-  arg1.field_0x18 = 5;                  // 0x43857e: mov dword [ebx+0x18], 0x5
-  arg1.field_0x20 = 0;                  // 0x438585: mov word [ebx+0x20], ax (u16)
-  arg1.field_0x1c = -1000;              // 0x438589: mov dword [ebx+0x1c], 0xfffffc18
-  arg1.field_0x24 = 0;                  // 0x438590: mov dword [ebx+0x24], eax
-  return arg1;                          // 0x438593: mov eax, ebx; 0x438597: ret 4
-}
-
-// Port of sub_4385a0 — PseudoC-result/sub_4385a0.c; ghidra fcn.004385a0.c; disasm 0x4385a0
-// CMapObject default ctor (deserialisation path): fastcall (ecx = this), plain ret. Returns this.
-// It goes through sub_404bc0, so +0x08/+0x0c stay as allocated (GameObjectBase.md §3).
-export function sub_4385a0(arg1: any) {
-  // 0x4385a3..0x4385a8: push ebx; ebx = ecx; ecx = ebx; call sub_404bc0 (CGameObject ctor, no args)
-  sub_404bc0(arg1);
-  setClass(arg1, CMapObject);              // 0x4385ad: mov dword [ebx], 0x48b768
-  // 0x4385b3: xor eax, eax
-  arg1.field_0x10 = 0;                  // 0x4385b5: mov dword [ebx+0x10], eax
-  arg1.field_0x14 = 0;                  // 0x4385b8: mov dword [ebx+0x14], eax (NULL owner)
-  arg1.field_0x18 = 5;                  // 0x4385bb: mov dword [ebx+0x18], 0x5
-  arg1.field_0x20 = 0;                  // 0x4385c2: mov word [ebx+0x20], ax (u16)
-  arg1.field_0x1c = -1000;              // 0x4385c6: mov dword [ebx+0x1c], 0xfffffc18
-  arg1.field_0x24 = 0;                  // 0x4385cd: mov dword [ebx+0x24], eax
-  return arg1;                          // 0x4385d0: mov eax, ebx; 0x4385d4: ret
-}

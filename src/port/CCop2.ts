@@ -10,26 +10,9 @@ import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
 import { fieldPtr, hi16s, idiv32, lo16s, ugt } from "../runtime/mem.js";
 import { sub_467000 } from "./CStringTable.js";
-import { CMobileObject, setClass, sub_423f80 } from "./classes.ts";
+import { CMobileObject, setClass } from "./classes.ts";
 import { sub_408b92 } from "./free_407e51.js";
 // </imports>
-
-// Port of sub_4459d0 — PseudoC-result/sub_4459d0.c; ghidra fcn.004459d0.c; disasm 0x4459d0
-// CCop2 ctor (this, world, host); `ret 8` (0x445a0c). _abi.json: params [ecx, s0, s1].
-export function sub_4459d0(arg1: any, arg2: any, arg3: any) {
-  const ebx = arg1;                         // 0x4459d4: mov ebx, ecx
-  // 0x4459d6..0x4459de: push [ebp+0xc]; push [ebp+8]; ecx = ebx; call sub_423f80 (CMobileObject ctor, ret 8)
-  sub_423f80(ebx, arg2, arg3);
-  setClass(ebx, CCop2);                   // 0x4459e3: mov dword [ebx], 0x48d928
-  // 0x4459e9: xor eax, eax
-  ebx.field_0x40 = 0;                       // 0x4459eb: mov [ebx+0x40], eax
-  ebx.field_0x3c = 0;                       // 0x4459ee: mov [ebx+0x3c], eax
-  // 0x4459f1..0x4459f6: ecx = [ebx+0x28] (host); call [vt+0x60] (GetPos)
-  ebx.field_0x2c = ebx.field_0x28.getPosition() | 0;   // 0x4459f9: mov [ebx+0x2c], eax
-  // 0x4459fc..0x445a02: push ebx; ecx = [ebx+0x28]; call [vt+0x80] (attach mobile)
-  ebx.field_0x28.addOccupant(ebx);
-  return ebx;                               // 0x445a08: mov eax, ebx; 0x445a0c: ret 8
-}
 
 // vtable 0x48d928
 export class CCop2 extends CMobileObject {
@@ -268,6 +251,23 @@ export class CCop2 extends CMobileObject {
     setMinimapFlash(flag: any): any {
       this.field_0x3c = flag | 0;               // 0x4466ba..0x4466bd: mov ecx, [ebp-4]; mov [ecx+0x3c], eax
       return flag;                               // 0x4466c3: ret 4 (eax = s0)
+    }
+
+    // Port of sub_4459d0 — PseudoC-result/sub_4459d0.c; ghidra fcn.004459d0.c; disasm 0x4459d0
+    // CCop2 ctor (this, world, host); `ret 8` (0x445a0c). _abi.json: params [ecx, s0, s1].
+    /** Constructor (CCop2). */
+    initCop2(world: any, host: any): any {
+      // 0x4459d6..0x4459de: push [ebp+0xc]; push [ebp+8]; ecx = ebx; call sub_423f80 (CMobileObject ctor, ret 8)
+      this.initMobileObject(world, host);
+      setClass(this, CCop2);                   // 0x4459e3: mov dword [ebx], 0x48d928
+      // 0x4459e9: xor eax, eax
+      this.field_0x40 = 0;                       // 0x4459eb: mov [ebx+0x40], eax
+      this.field_0x3c = 0;                       // 0x4459ee: mov [ebx+0x3c], eax
+      // 0x4459f1..0x4459f6: ecx = [ebx+0x28] (host); call [vt+0x60] (GetPos)
+      this.field_0x2c = this.field_0x28.getPosition() | 0;   // 0x4459f9: mov [ebx+0x2c], eax
+      // 0x4459fc..0x445a02: push ebx; ecx = [ebx+0x28]; call [vt+0x80] (attach mobile)
+      this.field_0x28.addOccupant(this);
+      return this;                               // 0x445a08: mov eax, ebx; 0x445a0c: ret 8
     }
 
     vt15c(...args: any[]): any { return (this as any).setMinimapFlash(...args); }   // call sites not yet resolved

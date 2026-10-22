@@ -41,7 +41,7 @@ import { sub_434260 } from "./CStartNetScreen_part1.js";
 import { sub_434720 } from "./CStartNetScreen_part2.js";
 import { sub_436674 } from "./CStartNetScreen_part3.js";
 import { sub_467000 } from "./CStringTable.js";
-import { sub_403d46, sub_404352, sub_419080, sub_41f140, sub_43a100, sub_43a365, sub_43a5a7, sub_43e618, sub_43ec60, sub_43f328, sub_442b70, sub_4430b0 } from "./classes.ts";
+import { sub_419080, sub_41f140, sub_43ec60, sub_43f328, sub_4430b0 } from "./classes.ts";
 import { sub_46956c, sub_46a378, sub_46af0c, sub_46c310 } from "./crt.js";
 import { sub_419040, sub_4190a0, sub_419290 } from "./free_4167a0.js";
 import { sub_437280 } from "./free_433b20.js";
@@ -126,7 +126,7 @@ export function sub_41e140(ecx) {
         if (ebx) {                                      // 0x41e3fa..0x41e3fc: test ebx, ebx; je 0x41e40f
             zeroInit(ebx, 'CWorld');                    // decision X2: new memory is zero-filled
             // 0x41e3fe..0x41e40d: push 0; push [esi+0xe0]; mov ecx, ebx; call 0x43a365; mov ebx, eax
-            ebx = sub_43a365(ebx, esi.field_0xe0, 0);
+            ebx = ebx.initWorldB(esi.field_0xe0, 0);
         }
         esi.field_0xd878 = ebx;                         // 0x41e40f: mov [esi+0xd878], ebx
         if (!ebx) {                                     // 0x41e415..0x41e417: test ebx, ebx; je 0x41e556
@@ -171,7 +171,7 @@ export function sub_41e140(ecx) {
         ebx = sub_46a378(0x11c);                        // 0x41e1b0..0x41e1bd: push 0x11c; call 0x46a378; add esp, 4; mov ebx, eax
         if (ebx) {                                      // 0x41e1bf..0x41e1c1: test ebx, ebx; je 0x41e1cc
             zeroInit(ebx, 'CBuffer256');                // decision X2: new memory is zero-filled
-            ebx = sub_43e618(ebx);                      // 0x41e1c3..0x41e1ca: mov ecx, ebx; call 0x43e618; mov ebx, eax
+            ebx = ebx.initBuffer256();                      // 0x41e1c3..0x41e1ca: mov ecx, ebx; call 0x43e618; mov ebx, eax
         }
         if (!ebx) {                                     // 0x41e1cc..0x41e1ce: test ebx, ebx; je 0x41e207
             return 1;                                   // 0x41e207: mov eax, 1
@@ -182,7 +182,7 @@ export function sub_41e140(ecx) {
     edi = sub_46a378(0x11c);                            // 0x41e1e7..0x41e1f4: push 0x11c; call 0x46a378; add esp, 4; mov edi, eax
     if (edi) {                                          // 0x41e1f6..0x41e1f8: test edi, edi; je 0x41e203
         zeroInit(edi, 'CBuffer256');                    // decision X2: new memory is zero-filled
-        edi = sub_43e618(edi);                          // 0x41e1fa..0x41e201: mov ecx, edi; call 0x43e618; mov edi, eax
+        edi = edi.initBuffer256();                          // 0x41e1fa..0x41e201: mov ecx, edi; call 0x43e618; mov edi, eax
     }
     if (!edi) {                                         // 0x41e203..0x41e205: test edi, edi; jne 0x41e213
         return 1;                                       // 0x41e207: mov eax, 1
@@ -201,7 +201,7 @@ export function sub_41e140(ecx) {
     ebx = sub_46a378(0x10c);                            // 0x41e252..0x41e25f: push 0x10c; call 0x46a378; add esp, 4; mov ebx, eax
     if (ebx) {                                          // 0x41e261..0x41e263: test ebx, ebx; je 0x41e26e
         zeroInit(ebx, 'CPacket');                       // decision X2: new memory is zero-filled
-        ebx = sub_442b70(ebx);                          // 0x41e265..0x41e26c: mov ecx, ebx; call 0x442b70; mov ebx, eax
+        ebx = ebx.initPacket();                          // 0x41e265..0x41e26c: mov ecx, ebx; call 0x442b70; mov ebx, eax
     }
     if (!ebx) {                                         // 0x41e26e..0x41e270: test ebx, ebx; je 0x41e556
         return 5;                                       // 0x41e556: mov eax, 5
@@ -217,7 +217,7 @@ export function sub_41e140(ecx) {
     ebx = sub_46a378(0x50c);                            // 0x41e291..0x41e29e: push 0x50c; call 0x46a378; add esp, 4; mov ebx, eax
     if (ebx) {                                          // 0x41e2a0..0x41e2a2: test ebx, ebx; je 0x41e2b3
         zeroInit(ebx, 'CWorld');                        // decision X2: new memory is zero-filled
-        ebx = sub_43a100(ebx, esi.field_0xe0);          // 0x41e2a4..0x41e2b1: push [esi+0xe0]; mov ecx, ebx; call 0x43a100; mov ebx, eax
+        ebx = ebx.initWorld(esi.field_0xe0);          // 0x41e2a4..0x41e2b1: push [esi+0xe0]; mov ecx, ebx; call 0x43a100; mov ebx, eax
     }
     esi.field_0xd878 = ebx;                             // 0x41e2b3: mov [esi+0xd878], ebx
     if (!ebx) {                                         // 0x41e2b9..0x41e2bb: test ebx, ebx; je 0x41e4bf
@@ -233,7 +233,7 @@ export function sub_41e140(ecx) {
             // 0x41e2ef..0x41e2f6: push 1; mov ecx, [ebp-0x20]; mov ecx, [ecx]; call 0x41f120
             const r120 = sub_41f120(esi.field_0x30);
             // 0x41e2fb..0x41e309: push eax; push [esi+0xd878]; mov ecx, ebx; call 0x403d46; mov ebx, eax
-            ebx = sub_403d46(ebx, esi.field_0xd878, r120, 1);
+            ebx = ebx.initControlId01(esi.field_0xd878, r120, 1);
         }
         edi = ebx;                                      // 0x41e30b: mov edi, ebx; jmp 0x41e33e
     } else {
@@ -242,7 +242,7 @@ export function sub_41e140(ecx) {
             zeroInit(ebx, 'CControl_Id01');             // decision X2: new memory is zero-filled
             const r120 = sub_41f120(esi.field_0x30);    // 0x41e322..0x41e327: push 0; mov ecx, [esi+0x30]; call 0x41f120
             // 0x41e32c..0x41e33a: push eax; push [esi+0xd878]; mov ecx, ebx; call 0x403d46; mov ebx, eax
-            ebx = sub_403d46(ebx, esi.field_0xd878, r120, 0);
+            ebx = ebx.initControlId01(esi.field_0xd878, r120, 0);
         }
         edi = ebx;                                      // 0x41e33c: mov edi, ebx
     }
@@ -270,7 +270,7 @@ export function sub_41e140(ecx) {
                 // 0x41e51b..0x41e520: push eax; push 0; mov ecx, ebx; call 0x419080
                 const r080 = sub_419080(ebx);
                 // 0x41e525..0x41e52d: push eax; mov ecx, edi; call 0x404352; mov edi, eax
-                edi = sub_404352(edi, r080, 0, r0a0);
+                edi = edi.initControlId02(r080, 0, r0a0);
             }
             esi.field_0xd878.issueCommand(edi);          // 0x41e52f..0x41e535: push edi; mov ecx, [[ebp-0x2c]]; call 0x43b297
             sub_444980(esi.field_0x10824, ebx);         // 0x41e53a..0x41e53e: push ebx; mov ecx, [ebp-0x28]; call 0x444980
@@ -318,7 +318,7 @@ export function sub_41e590(ecx, s0, s1, s2) {
         if (esi) {                                      // 0x41e642..0x41e644: test esi, esi; je 0x41e655
             zeroInit(esi, 'CWorld');                    // decision X2: new memory is zero-filled
             // 0x41e646..0x41e653: push 0; push 0; push 1; mov ecx, esi; call 0x43a5a7; mov esi, eax
-            esi = sub_43a5a7(esi, 1, 0, 0);
+            esi = esi.initWorldC(1, 0, 0);
         }
         // 0x41e655: add esp, 0xc (pops the sprintf slots pushed @0x41e5e2..0x41e5ed)
         ebx.field_0xd878 = esi;                         // 0x41e658: mov [ebx+0xd878], esi

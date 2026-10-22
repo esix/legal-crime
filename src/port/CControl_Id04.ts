@@ -3,7 +3,7 @@
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { ref } from "../runtime/mem.js";
-import { CControl, setClass, sub_404ba0 } from "./classes.ts";
+import { CControl, setClass } from "./classes.ts";
 // </imports>
 
 // vtable 0x476218
@@ -46,26 +46,29 @@ export class CControl_Id04 extends CControl {
       // 0x4046ea..0x4046f5: push this+0x12 (&int8 field); ecx = ebx; call [vt+0x18] (stream reads int8*)
       return stream.vt18(ref(this, 'field_0x12')); // eax = result of the last call (0x4046f8..0x4046fc)
     }
+
+    // Port of sub_404700 — PseudoC-result/sub_404700.c; ghidra fcn.00404700.c (absent); disasm 0x404700
+    // default ctor (factory id 4, sub_42fea2): ecx = this, plain `ret` (0x404727).
+    /** Default constructor (CControl_Id04). */
+    initControlId04Default(): any {
+      this.initFactoryObject();                       // 0x404706..0x404708: ecx = ebx; call sub_404ba0 (CFactoryObject ctor)
+      setClass(this, CControl);                // 0x40470d: mov dword [ebx], 0x475ec4 (CControl)
+      setClass(this, CControl_Id04);                // 0x404713: mov dword [ebx], 0x476218 (CControl_Id04)
+      this.field_0x10 = 0;                    // 0x404719: mov word [ebx+0x10], 0x0
+      this.field_0x12 = 0;                    // 0x40471f: mov byte [ebx+0x12], 0x0
+      return this;                            // 0x404723: mov eax, ebx
+    }
+
+    // Port of sub_404728 — PseudoC-result/sub_404728.c; ghidra fcn.00404728.c (absent); disasm 0x404728
+    // ctor: thiscall (this, a, b), ret 8 (0x404753).
+    /** Constructor (CControl_Id04). */
+    initControlId04(arg2: any, arg3: any): any {
+      this.initFactoryObject();                       // 0x40472e..0x404730: ecx = ebx; call sub_404ba0 (CFactoryObject ctor)
+      setClass(this, CControl);                // 0x404735: mov dword [ebx], 0x475ec4 (CControl)
+      setClass(this, CControl_Id04);                // 0x40473b: mov dword [ebx], 0x476218 (CControl_Id04)
+      this.field_0x10 = (arg2 << 16) >> 16;   // 0x404741..0x404745: mov ax, word [ebp+0x8]; mov word [ebx+0x10], ax
+      this.field_0x12 = (arg3 << 24) >> 24;   // 0x404749..0x40474c: mov al, byte [ebp+0xc]; mov byte [ebx+0x12], al
+      return this;                            // 0x40474f: mov eax, ebx
+    }
 }
 
-// Port of sub_404700 — PseudoC-result/sub_404700.c; ghidra fcn.00404700.c (absent); disasm 0x404700
-// default ctor (factory id 4, sub_42fea2): ecx = this, plain `ret` (0x404727).
-export function sub_404700(arg1: any) {
-  sub_404ba0(arg1);                       // 0x404706..0x404708: ecx = ebx; call sub_404ba0 (CFactoryObject ctor)
-  setClass(arg1, CControl);                // 0x40470d: mov dword [ebx], 0x475ec4 (CControl)
-  setClass(arg1, CControl_Id04);                // 0x404713: mov dword [ebx], 0x476218 (CControl_Id04)
-  arg1.field_0x10 = 0;                    // 0x404719: mov word [ebx+0x10], 0x0
-  arg1.field_0x12 = 0;                    // 0x40471f: mov byte [ebx+0x12], 0x0
-  return arg1;                            // 0x404723: mov eax, ebx
-}
-
-// Port of sub_404728 — PseudoC-result/sub_404728.c; ghidra fcn.00404728.c (absent); disasm 0x404728
-// ctor: thiscall (this, a, b), ret 8 (0x404753).
-export function sub_404728(arg1: any, arg2: any, arg3: any) {
-  sub_404ba0(arg1);                       // 0x40472e..0x404730: ecx = ebx; call sub_404ba0 (CFactoryObject ctor)
-  setClass(arg1, CControl);                // 0x404735: mov dword [ebx], 0x475ec4 (CControl)
-  setClass(arg1, CControl_Id04);                // 0x40473b: mov dword [ebx], 0x476218 (CControl_Id04)
-  arg1.field_0x10 = (arg2 << 16) >> 16;   // 0x404741..0x404745: mov ax, word [ebp+0x8]; mov word [ebx+0x10], ax
-  arg1.field_0x12 = (arg3 << 24) >> 24;   // 0x404749..0x40474c: mov al, byte [ebp+0xc]; mov byte [ebx+0x12], al
-  return arg1;                            // 0x40474f: mov eax, ebx
-}

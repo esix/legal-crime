@@ -29,7 +29,7 @@ import { sub_4072c0, sub_407800, sub_407820, sub_414b40, sub_419020 } from "./CA
 import { sub_448336, sub_448350, sub_448393, sub_4483d4 } from "./CMapList.js";
 import { sub_444920, sub_444936 } from "./CObjList444920.js";
 import { sub_467000 } from "./CStringTable.js";
-import { sub_4060a1, sub_406996, sub_407d50, sub_418fc0, sub_4268f0 } from "./classes.ts";
+import { sub_418fc0, sub_4268f0 } from "./classes.ts";
 import { sub_46956c, sub_46a378, sub_46af0c } from "./crt.js";
 import { sub_407830, sub_407ce7 } from "./free_402000.js";
 import { sub_419040 } from "./free_4167a0.js";
@@ -77,15 +77,15 @@ export function sub_41f120(arg1) {
 // ctor. __thiscall/fastcall: ecx = this (@0x424367), plain `ret` (0x42487b). Returns this (0x424875).
 export function sub_424360(arg1) {
   const esi = arg1;                                   // 0x424367: mov esi, ecx
-  sub_406996(esi.field_0x10);                         // 0x424369..0x42436c: lea ecx, [esi+0x10]; call sub_406996 (CTextWidget2 ctor)
-  sub_406996(esi.field_0xb0);                         // 0x424371..0x424377: lea ecx, [esi+0xb0]; call sub_406996
-  sub_406996(esi.field_0x150);                        // 0x42437c..0x424382: lea ecx, [esi+0x150]; call sub_406996
-  sub_406996(esi.field_0x1f0);                        // 0x424387..0x42438d: lea ecx, [esi+0x1f0]; call sub_406996
-  sub_4060a1(esi.field_0x290);                        // 0x424392..0x424398: lea ecx, [esi+0x290]; call sub_4060a1 (CTextWidget ctor)
-  sub_406996(esi.field_0x2d8);                        // 0x42439d..0x4243a3: lea ecx, [esi+0x2d8]; call sub_406996
+  esi.field_0x10.initTextWidget2();                         // 0x424369..0x42436c: lea ecx, [esi+0x10]; call sub_406996 (CTextWidget2 ctor)
+  esi.field_0xb0.initTextWidget2();                         // 0x424371..0x424377: lea ecx, [esi+0xb0]; call sub_406996
+  esi.field_0x150.initTextWidget2();                        // 0x42437c..0x424382: lea ecx, [esi+0x150]; call sub_406996
+  esi.field_0x1f0.initTextWidget2();                        // 0x424387..0x42438d: lea ecx, [esi+0x1f0]; call sub_406996
+  esi.field_0x290.initTextWidget();                        // 0x424392..0x424398: lea ecx, [esi+0x290]; call sub_4060a1 (CTextWidget ctor)
+  esi.field_0x2d8.initTextWidget2();                        // 0x42439d..0x4243a3: lea ecx, [esi+0x2d8]; call sub_406996
   sub_444920(esi.field_0x480);                        // 0x4243a8..0x4243ae: lea ecx, [esi+0x480]; call sub_444920 (list init)
   sub_448336(esi.field_0x49c);                        // 0x4243b3..0x4243b9: lea ecx, [esi+0x49c]; call sub_448336 (list init)
-  sub_4060a1(esi.field_0x4c0);                        // 0x4243be..0x4243c4: lea ecx, [esi+0x4c0]; call sub_4060a1
+  esi.field_0x4c0.initTextWidget();                        // 0x4243be..0x4243c4: lea ecx, [esi+0x4c0]; call sub_4060a1
   esi.field_0x0 = 0;                                  // 0x4243c9..0x4243cb: xor eax, eax; mov [esi], eax
   esi.field_0x4 = 0;                                  // 0x4243cd: mov [esi+0x4], eax
   esi.field_0x8 = 0;                                  // 0x4243d0: mov [esi+0x8], eax
@@ -344,9 +344,9 @@ export function sub_424aa0(arg1) {
 export function sub_424ab6(arg1) {
   const ebx = arg1;                                   // 0x424abe: mov ebx, ecx
   const var_28 = zeroInit({}, 'CDib');                // [ebp-0x28] stack CDib (decision X2 for stack-local structs)
-  sub_407d50(var_28);                                 // 0x424ac0..0x424ac3: lea ecx, [ebp-0x28]; call sub_407d50 (CDib ctor)
+  var_28.initDib();                                 // 0x424ac0..0x424ac3: lea ecx, [ebp-0x28]; call sub_407d50 (CDib ctor)
   const var_20 = zeroInit({}, 'CDib');                // [ebp-0x20] stack CDib (decision X2 for stack-local structs)
-  sub_407d50(var_20);                                 // 0x424ac8..0x424acb: lea ecx, [ebp-0x20]; call sub_407d50 (CDib ctor)
+  var_20.initDib();                                 // 0x424ac8..0x424acb: lea ecx, [ebp-0x20]; call sub_407d50 (CDib ctor)
   const var_18 = sub_407800(G.data_477994);           // 0x424ad0..0x424adb: ecx = [0x477994]; call sub_407800; mov [ebp-0x18], eax
   const var_10 = sub_407820(G.data_477994);           // 0x424ade..0x424ae9: ecx = [0x477994]; call sub_407820; mov [ebp-0x10], eax
   const eax = ebx.field_0x8;                          // 0x424aec: mov eax, [ebx+0x8]

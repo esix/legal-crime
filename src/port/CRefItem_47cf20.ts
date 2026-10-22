@@ -2,18 +2,9 @@
 // Base CRefItem; field_0x10 = embedded CPtr (nested { field_0x0 }, decision X3).
 // <imports>
 import { sub_4208f0 } from "./CPtr.js";
-import { CRefItem, setClass, sub_4176c0 } from "./classes.ts";
+import { CRefItem, setClass } from "./classes.ts";
 import { sub_46af0c } from "./crt.js";
 // </imports>
-
-// Port of sub_420ab0 — PseudoC-result/sub_420ab0.c; ghidra fcn.00420ab0.c; disasm 0x420ab0
-// Ctor. __thiscall (ecx = this), no stack slots (plain ret).
-export function sub_420ab0(arg1: any) {
-    sub_4176c0(arg1, 0);                // 0x420ab6..0x420aba: push 0; mov ecx, ebx; call sub_4176c0
-    sub_4208f0(arg1.field_0x10);        // 0x420abf..0x420ac2: lea ecx, [ebx+0x10]; call sub_4208f0
-    setClass(arg1, CRefItem_47cf20);            // 0x420ac7: mov dword [ebx], 0x47cf20
-    return arg1;                        // 0x420acd: mov eax, ebx
-}
 
 // vtable 0x47cf20
 export class CRefItem_47cf20 extends CRefItem {
@@ -26,5 +17,15 @@ export class CRefItem_47cf20 extends CRefItem {
                 sub_46af0c(this);           // 0x420afd..0x420b03: push ebx; call sub_46af0c (operator delete)
             }
         return this;                        // 0x420b06: mov eax, ebx
+    }
+
+    // Port of sub_420ab0 — PseudoC-result/sub_420ab0.c; ghidra fcn.00420ab0.c; disasm 0x420ab0
+    // Ctor. __thiscall (ecx = this), no stack slots (plain ret).
+    /** Constructor (CRefItem_47cf20). */
+    initRefItem47cf20(): any {
+        this.initRefItem(0);                // 0x420ab6..0x420aba: push 0; mov ecx, ebx; call sub_4176c0
+        sub_4208f0(this.field_0x10);        // 0x420abf..0x420ac2: lea ecx, [ebx+0x10]; call sub_4208f0
+        setClass(this, CRefItem_47cf20);            // 0x420ac7: mov dword [ebx], 0x47cf20
+        return this;                        // 0x420acd: mov eax, ebx
     }
 }

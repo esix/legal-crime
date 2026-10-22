@@ -20,7 +20,7 @@ import { i16, localRef, uge } from "../runtime/mem.js";
 import { Beep, GetCurrentThread, Ordinal_WSOCK32_1, Ordinal_WSOCK32_3, SetThreadPriority } from "../runtime/win32.js";
 import { sub_43e560 } from "./CApp_part6.js";
 import { sub_414d80, sub_41f2b0, sub_41f2c7, sub_41f3c2, sub_41f3e0, sub_41f670 } from "./CList.js";
-import { sub_419080, sub_4190e0, sub_443fd0, sub_444860, sub_4448c0, sub_444d50, sub_444d70, sub_444d90 } from "./classes.ts";
+import { sub_419080, sub_4190e0, sub_443fd0, sub_4448c0, sub_444d50, sub_444d70 } from "./classes.ts";
 import { sub_46a378, sub_46b340, sub_46c9dc, sub_46cd58 } from "./crt.js";
 import { sub_408a92 } from "./free_407e51.js";
 import { sub_433af0 } from "./free_42ff42.js";
@@ -460,7 +460,7 @@ export function sub_444aa0(arg1, s0) {
         zeroInit(eax, 'CRefItem_48d8c4');               // decision X2: new memory is zero-filled
         ebx = eax;                                      // 0x444b09: mov ebx, eax
         if (ebx !== 0) {                                // 0x444b0b..0x444b0d: test ebx, ebx; je 0x444b19
-          eax = sub_444860(ebx, esi);                   // 0x444b0f..0x444b12: push esi; mov ecx, ebx; call sub_444860
+          eax = ebx.initRefItem48d8c4(esi);                   // 0x444b0f..0x444b12: push esi; mov ecx, ebx; call sub_444860
           ebx = eax;                                    // 0x444b17: mov ebx, eax
         }
         if (ebx === 0) {                                // 0x444b19..0x444b1b: test ebx, ebx; jne 0x444b79
@@ -689,7 +689,7 @@ export function sub_445558(arg1) {
   zeroInit(eax, 'CRefItem_48d8d0');                     // decision X2: new memory is zero-filled
   let ebx = eax;                                        // 0x4455a3: mov ebx, eax
   if (ebx !== 0) {                                      // 0x4455a5..0x4455a7: test ebx, ebx; je 0x4455b6
-    eax = sub_444d90(ebx, esi, var_18);                 // 0x4455a9..0x4455af: push [ebp-0x18]; push esi; mov ecx, ebx; call sub_444d90
+    eax = ebx.initRefItem48d8d0(esi, var_18);                 // 0x4455a9..0x4455af: push [ebp-0x18]; push esi; mov ecx, ebx; call sub_444d90
     ebx = eax;                                          // 0x4455b4: mov ebx, eax
   }
   if (ebx === 0) {                                      // 0x4455b6..0x4455b8: test ebx, ebx; je 0x4455e6

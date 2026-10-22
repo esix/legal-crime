@@ -16,7 +16,7 @@ import { sub_407800, sub_407820 } from "./CApp_part1.js";
 import { sub_41ab62 } from "./CApp_part2.js";
 import { sub_41d670 } from "./CApp_part5.js";
 import { sub_41f2b0, sub_41f2c7, sub_41f3c2, sub_41f3e0, sub_41f670 } from "./CList.js";
-import { sub_407d50, sub_432aa0, sub_45b700, sub_45c2a0 } from "./classes.ts";
+import { sub_45c2a0 } from "./classes.ts";
 import { sub_46a378 } from "./crt.js";
 import { sub_407830, sub_407ce7, sub_407d14 } from "./free_402000.js";
 import { sub_419290, sub_41a648 } from "./free_4167a0.js";
@@ -63,7 +63,7 @@ export function sub_45b796(arg1, s0) {
         zeroInit(ebx, 'CRefItem_48e228');             // decision X2: new memory is zero-filled
         if (ebx !== 0) {                              // 0x45b825..0x45b827: test ebx, ebx; je 0x45b839
           // 0x45b829..0x45b837: push dword [this+0x8]; push esi; ecx = ebx; call sub_45b700; mov ebx, eax
-          ebx = sub_45b700(ebx, esi, var_1c.field_0x8);
+          ebx = ebx.initRefItem48e228(esi, var_1c.field_0x8);
         }
         if (ebx !== 0) {                              // 0x45b839..0x45b83b: test ebx, ebx; je 0x45b85a
           // 0x45b83d..0x45b84c: push ebx; push 0x8; ecx = [ebp-0x4]; call sub_41f3e0; cmp ax, 0x1; je 0x45b877
@@ -161,7 +161,7 @@ export function sub_45b9d4(arg1, s0) {
 export function sub_45ba00(arg1) {
   const ebx = arg1;                                   // 0x45ba07: mov ebx, ecx
   const var_8 = zeroInit({}, 'CDib');                 // [ebp-0x8] stack CDib (decision X2 for stack-local structs)
-  sub_407d50(var_8);                                  // 0x45ba09..0x45ba0c: lea ecx, [ebp-0x8]; call sub_407d50 (CDib ctor)
+  var_8.initDib();                                  // 0x45ba09..0x45ba0c: lea ecx, [ebp-0x8]; call sub_407d50 (CDib ctor)
   // 0x45ba11..0x45ba2b: push 0; push 0; push 0x48e1b0 ("Pics\AllyWin.bmp", _globals.md l.1993); ecx = [0x477994];
   //                     call sub_407820; push eax; call sub_407830; add esp, 0x10.
   // The caller pushes 4 slots (_abi.json params s0..s3; _abi.md §8 row sub_45ba00 0x45ba26). All passed (§7a).
@@ -368,7 +368,7 @@ export function sub_45bd30(arg1, s0, s1) {
             //                     push eax; ecx = this; push dword [ecx+0x8]; ecx = esi; call sub_432aa0; mov esi, eax
             // Stack-sharing (§7a; _abi.md §8 row sub_45bd30 0x45be93): sub_432aa0 slots = ([this+0x8], eax, 1).
             const eax_1 = sub_45c2a0(ebx);
-            esi = sub_432aa0(esi, var_20.field_0x8, eax_1, 1);
+            esi = esi.initCommandId37(var_20.field_0x8, eax_1, 1);
           }
           edi = esi;                                  // 0x45be9a: mov edi, esi
           // 0x45be9c..0x45bea0: test esi, esi; je 0x45bedc; jmp 0x45bed1
@@ -381,7 +381,7 @@ export function sub_45bd30(arg1, s0, s1) {
             //                     push eax; ecx = this; push dword [ecx+0x8]; ecx = esi; call sub_432aa0; mov esi, eax
             // Stack-sharing (§7a; _abi.md §8 row sub_45bd30 0x45bec4): sub_432aa0 slots = ([this+0x8], eax, 2).
             const eax_2 = sub_45c2a0(ebx);
-            esi = sub_432aa0(esi, var_20.field_0x8, eax_2, 2);
+            esi = esi.initCommandId37(var_20.field_0x8, eax_2, 2);
           }
           edi = esi;                                  // 0x45becb: mov edi, esi
           // 0x45becd..0x45becf: test esi, esi; je 0x45bedc

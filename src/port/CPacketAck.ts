@@ -17,7 +17,7 @@
 import { zeroInit } from "../runtime/layouts.js";
 import { hi16u, lo16u, localRef, wr16, wr32 } from "../runtime/mem.js";
 import { sub_414d80, sub_41f3c2 } from "./CList.js";
-import { CPacket, setClass, sub_405230, sub_405250, sub_442b70, sub_442ba4, sub_443150 } from "./classes.ts";
+import { CPacket, setClass, sub_405230, sub_405250, sub_443150 } from "./classes.ts";
 import { sub_469274, sub_469380, sub_46956c, sub_46a404, sub_46af0c, sub_46b37c } from "./crt.js";
 import { sub_408b87 } from "./free_407e51.js";
 // </imports>
@@ -54,54 +54,6 @@ export function sub_442e25(ecx: any, s0: any, s1: any) {
     ebx.field_0x108 = eax;                                   // 0x442e67: mov [ebx+0x108], eax
     // 0x442e6d: add esp, 0x24
     return eax;
-}
-
-// Port of sub_45a000 — PseudoC-result/sub_45a000.c; ghidra fcn.0045a000.c; disasm 0x45a000
-// CPacketAck ctor (no args, plain ret). +0x11c..+0x12b is left as it is (Network.md: uninitialised).
-export function sub_45a000(ecx: any) {
-    const ebx = ecx;                                         // 0x45a004: mov ebx, ecx
-    sub_442b70(ebx);                                         // 0x45a006..0x45a008: mov ecx, ebx; call sub_442b70 (CPacket ctor)
-    setClass(ebx, CPacketAck);                                  // 0x45a00d: mov dword [ebx], 0x48df48
-    const eax = 0;                                           // 0x45a013: xor eax, eax
-    ebx.field_0x10c = eax;                                   // 0x45a015: mov [ebx+0x10c], eax
-    ebx.field_0x110 = eax;                                   // 0x45a01b..0x45a01d: mov cl, al; mov byte [ebx+0x110], cl
-    ebx.field_0x114 = eax;                                   // 0x45a023: mov [ebx+0x114], eax
-    ebx.field_0x12c = sub_408b87() | 0;                      // 0x45a029..0x45a02e: call sub_408b87; mov [ebx+0x12c], eax
-    ebx.field_0x118 = 0;                                     // 0x45a034: mov byte [ebx+0x118], 0x0
-    ebx.field_0x130 = 0;                                     // 0x45a03b: mov dword [ebx+0x130], 0x0
-    return ebx;                                              // 0x45a045: mov eax, ebx
-}
-
-// Port of sub_45a050 — PseudoC-result/sub_45a050.c; ghidra fcn.0045a050.c; disasm 0x45a050
-// CPacketAck ctor taking a SOCKADDR_IN by value (ret 0x10): s0..s3 are its four dwords [ebp+8..ebp+0x14]
-// (s0 = sin_family | sin_port << 16, s1 = sin_addr, s2/s3 = sin_zero[0..3]/[4..7]).
-export function sub_45a050(ecx: any, s0: any, s1: any, s2: any, s3: any) {
-    const ebx = ecx;                                         // 0x45a056: mov ebx, ecx
-    sub_442b70(ebx);                                         // 0x45a058..0x45a05a: mov ecx, ebx; call sub_442b70 (CPacket ctor)
-    setClass(ebx, CPacketAck);                                  // 0x45a05f: mov dword [ebx], 0x48df48
-    const eax = 0;                                           // 0x45a065: xor eax, eax
-    ebx.field_0x10c = eax;                                   // 0x45a067: mov [ebx+0x10c], eax
-    ebx.field_0x110 = eax;                                   // 0x45a06d..0x45a06f: mov cl, al; mov byte [ebx+0x110], cl
-    ebx.field_0x114 = eax;                                   // 0x45a075: mov [ebx+0x114], eax
-    // 0x45a07b..0x45a087: lea esi,[ebp+8]; lea edi,[ebx+0x11c]; 4 x movsd (16-byte copy into the nested SOCKADDR_IN)
-    const edi = ebx.field_0x11c;
-    edi.field_0x0 = lo16u(s0);                               // 0x45a084: movsd → +0x11c sin_family (low word of slot 0)
-    edi.field_0x2 = hi16u(s0);                               // 0x45a084: movsd → +0x11e sin_port (high word of slot 0)
-    edi.field_0x4 = s1 >>> 0;                                // 0x45a085: movsd → +0x120 sin_addr
-    wr32(edi.field_0x8, 0, s2);                              // 0x45a086: movsd → +0x124 sin_zero[0..3]
-    wr32(edi.field_0x8, 4, s3);                              // 0x45a087: movsd → +0x128 sin_zero[4..7]
-    ebx.field_0x12c = sub_408b87() | 0;                      // 0x45a088..0x45a08d: call sub_408b87; mov [ebx+0x12c], eax
-    ebx.field_0x118 = 0;                                     // 0x45a093: mov byte [ebx+0x118], 0x0
-    ebx.field_0x130 = 0;                                     // 0x45a09a: mov dword [ebx+0x130], 0x0
-    return ebx;                                              // 0x45a0a4: mov eax, ebx
-}
-
-// Port of sub_45a0b0 — PseudoC-result/sub_45a0b0.c; ghidra fcn.0045a0b0.c; disasm 0x45a0b0
-// CPacketAck dtor (non-deleting): vtable store, then the CPacket dtor. Returns sub_442ba4's eax.
-export function sub_45a0b0(ecx: any) {
-    const eax = ecx;                                         // 0x45a0b4..0x45a0b7: mov [ebp-4], ecx; mov eax, [ebp-4]
-    setClass(eax, CPacketAck);                                  // 0x45a0ba: mov dword [eax], 0x48df48
-    return sub_442ba4(eax);                                  // 0x45a0c0..0x45a0c2: mov ecx, eax; call sub_442ba4
 }
 
 // Port of sub_45a0d0 — PseudoC-result/sub_45a0d0.c; ghidra fcn.0045a0d0.c; disasm 0x45a0d0
@@ -329,6 +281,7 @@ export function sub_45a600(ecx: any, s0: any, s1: any) {
         eax = sub_41f3c2(s1, 5);                             // 0x45a6a3..0x45a6a8: push 5; mov ecx, [ebp+0xc]; call sub_41f3c2
         esi = eax;                                           // 0x45a6ad: mov esi, eax
     }                                                        // 0x45a6b3: jmp 0x45a65e
+
     // ---- 0x45a65e
     edi.field_0x8[0] = bx & 0xff;                            // 0x45a65e: mov byte [edi+8], bl
     edi.field_0x108 = (((bx << 16) >> 16) + 1) | 0;          // 0x45a661..0x45a665: movsx ecx, bx; inc ecx; mov [edi+0x108], ecx
@@ -469,11 +422,59 @@ export class CPacketAck extends CPacket {
     // Deleting dtor (vtable 0x48df48 slot +0). __thiscall (ecx = this), 1 stack slot (ret 4): s0 = flags.
     // The vtable stores are inside the non-deleting dtor sub_45a0b0.
     destroy(flags: any): any {
-            sub_45a0b0(this);                                      // 0x45b41a..0x45b41c: mov ecx, ebx; call sub_45a0b0 (CPacketAck dtor)
+            this.destructPacketAck();                                      // 0x45b41a..0x45b41c: mov ecx, ebx; call sub_45a0b0 (CPacketAck dtor)
             if ((flags & 0x1) !== 0) {                               // 0x45b421..0x45b425: test byte [ebp+0x8], 1; je 0x45b430
                 sub_46af0c(this);                                  // 0x45b427..0x45b42d: push ebx; call sub_46af0c (operator delete); add esp, 4
             }
         return this;                                               // 0x45b430: mov eax, ebx
+    }
+
+    // Port of sub_45a000 — PseudoC-result/sub_45a000.c; ghidra fcn.0045a000.c; disasm 0x45a000
+    // CPacketAck ctor (no args, plain ret). +0x11c..+0x12b is left as it is (Network.md: uninitialised).
+    /** Constructor (CPacketAck). */
+    initPacketAck(): any {
+        this.initPacket();                                         // 0x45a006..0x45a008: mov ecx, ebx; call sub_442b70 (CPacket ctor)
+        setClass(this, CPacketAck);                                  // 0x45a00d: mov dword [ebx], 0x48df48
+        const eax = 0;                                           // 0x45a013: xor eax, eax
+        this.field_0x10c = eax;                                   // 0x45a015: mov [ebx+0x10c], eax
+        this.field_0x110 = eax;                                   // 0x45a01b..0x45a01d: mov cl, al; mov byte [ebx+0x110], cl
+        this.field_0x114 = eax;                                   // 0x45a023: mov [ebx+0x114], eax
+        this.field_0x12c = sub_408b87() | 0;                      // 0x45a029..0x45a02e: call sub_408b87; mov [ebx+0x12c], eax
+        this.field_0x118 = 0;                                     // 0x45a034: mov byte [ebx+0x118], 0x0
+        this.field_0x130 = 0;                                     // 0x45a03b: mov dword [ebx+0x130], 0x0
+        return this;                                              // 0x45a045: mov eax, ebx
+    }
+
+    // Port of sub_45a050 — PseudoC-result/sub_45a050.c; ghidra fcn.0045a050.c; disasm 0x45a050
+    // CPacketAck ctor taking a SOCKADDR_IN by value (ret 0x10): s0..s3 are its four dwords [ebp+8..ebp+0x14]
+    // (s0 = sin_family | sin_port << 16, s1 = sin_addr, s2/s3 = sin_zero[0..3]/[4..7]).
+    /** Constructor (CPacketAck). */
+    initPacketAckFromAddr(s0: any, s1: any, s2: any, s3: any): any {
+        this.initPacket();                                         // 0x45a058..0x45a05a: mov ecx, ebx; call sub_442b70 (CPacket ctor)
+        setClass(this, CPacketAck);                                  // 0x45a05f: mov dword [ebx], 0x48df48
+        const eax = 0;                                           // 0x45a065: xor eax, eax
+        this.field_0x10c = eax;                                   // 0x45a067: mov [ebx+0x10c], eax
+        this.field_0x110 = eax;                                   // 0x45a06d..0x45a06f: mov cl, al; mov byte [ebx+0x110], cl
+        this.field_0x114 = eax;                                   // 0x45a075: mov [ebx+0x114], eax
+        // 0x45a07b..0x45a087: lea esi,[ebp+8]; lea edi,[ebx+0x11c]; 4 x movsd (16-byte copy into the nested SOCKADDR_IN)
+        const edi = this.field_0x11c;
+        edi.field_0x0 = lo16u(s0);                               // 0x45a084: movsd → +0x11c sin_family (low word of slot 0)
+        edi.field_0x2 = hi16u(s0);                               // 0x45a084: movsd → +0x11e sin_port (high word of slot 0)
+        edi.field_0x4 = s1 >>> 0;                                // 0x45a085: movsd → +0x120 sin_addr
+        wr32(edi.field_0x8, 0, s2);                              // 0x45a086: movsd → +0x124 sin_zero[0..3]
+        wr32(edi.field_0x8, 4, s3);                              // 0x45a087: movsd → +0x128 sin_zero[4..7]
+        this.field_0x12c = sub_408b87() | 0;                      // 0x45a088..0x45a08d: call sub_408b87; mov [ebx+0x12c], eax
+        this.field_0x118 = 0;                                     // 0x45a093: mov byte [ebx+0x118], 0x0
+        this.field_0x130 = 0;                                     // 0x45a09a: mov dword [ebx+0x130], 0x0
+        return this;                                              // 0x45a0a4: mov eax, ebx
+    }
+
+    // Port of sub_45a0b0 — PseudoC-result/sub_45a0b0.c; ghidra fcn.0045a0b0.c; disasm 0x45a0b0
+    // CPacketAck dtor (non-deleting): vtable store, then the CPacket dtor. Returns sub_442ba4's eax.
+    /** Destructor (CPacketAck); does not free the object. */
+    destructPacketAck(): any {
+        setClass(this, CPacketAck);                                  // 0x45a0ba: mov dword [eax], 0x48df48
+        return this.destructPacket();                                  // 0x45a0c0..0x45a0c2: mov ecx, eax; call sub_442ba4
     }
 }
 

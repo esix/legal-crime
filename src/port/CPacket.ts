@@ -10,7 +10,7 @@
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { lo16s } from "../runtime/mem.js";
-import { CRefItem, setClass, sub_4176c0 } from "./classes.ts";
+import { CRefItem, setClass } from "./classes.ts";
 import { sub_469274, sub_469380, sub_46956c, sub_46af0c, sub_46b340, sub_46b37c } from "./crt.js";
 // </imports>
 
@@ -26,26 +26,6 @@ export function sub_405250(arg1: any) {
     return arg1.field_0x8;                              // 0x405257..0x40525a: mov eax,[ebp-4]; add eax, 0x8
 }
 
-// Port of sub_442b70 — PseudoC-result/sub_442b70.c; ghidra fcn.00442b70.c; disasm 0x442b70
-// CPacket ctor. __thiscall (ecx = this), plain ret; returns this.
-export function sub_442b70(arg1: any) {
-    const ebx = arg1;                                   // 0x442b74: mov ebx, ecx
-    sub_4176c0(ebx, 0);                                 // 0x442b76..0x442b7a: push 0; mov ecx,ebx; call sub_4176c0 (CRefItem ctor, tag 0)
-    setClass(ebx, CPacket);                             // 0x442b7f: mov dword [ebx], 0x48d81c
-    ebx.field_0x108 = 0;                                // 0x442b85..0x442b87: xor eax,eax; mov [ebx+0x108], eax
-    sub_46b37c(ebx.field_0x8, 0, 0x100);                // 0x442b8d..0x442b97: push 0x100; push eax(0); lea eax,[ebx+8]; push eax; call memset
-    // 0x442b9c: add esp, 0xc
-    return ebx;                                         // 0x442b9f: mov eax, ebx
-}
-
-// Port of sub_442ba4 — PseudoC-result/sub_442ba4.c; ghidra fcn.00442ba4.c; disasm 0x442ba4
-// CPacket dtor (non-deleting). __thiscall (ecx = this), plain ret; eax = sub_417710's result.
-export function sub_442ba4(arg1: any) {
-    const eax = arg1;                                   // 0x442ba8..0x442bab: mov [ebp-4],ecx; mov eax,[ebp-4]
-    setClass(eax, CPacket);                             // 0x442bae: mov dword [eax], 0x48d81c
-    return eax.destructRefItem();                             // 0x442bb4..0x442bb6: mov ecx,eax; call sub_417710 (CRefItem dtor)
-}
-
 // Port of sub_442bc0 — PseudoC-result/sub_442bc0.c; ghidra fcn.00442bc0.c; disasm 0x442bc0
 // Append " %d" to a type-9 text packet. __thiscall (ecx = this), ret 4: s0 (callee reads the low word, movsx).
 export function sub_442bc0(arg1: any, arg2: any) {
@@ -59,6 +39,7 @@ export function sub_442bc0(arg1: any, arg2: any) {
     if (!(len <= 0xdc)) {                               // 0x442bdf..0x442be4: cmp eax, 0xdc; jle 0x442bef (signed)
         return 0;                                       // 0x442be6: xor eax, eax; ret 4
     }
+
     // 0x442bef..0x442bf3: movsx edx, word [ebp+8]; push edx
     // 0x442bf4: push 0x48d71c (" %d")
     // 0x442bf9..0x442bfe: add eax, esi; add eax, 0x8; push eax  (= this + 8 + len)
@@ -67,6 +48,7 @@ export function sub_442bc0(arg1: any, arg2: any) {
         // a pointer before the start of a buffer cannot be represented (§12b).
         throw new Error('UNVERIFIED sub_442bc0: negative packet length ' + len);
     }
+
     sub_46956c(esi.field_0x8.subarray(len), 0x48d71c, lo16s(arg2)); // 0x442bff: call sprintf
     const var_4 = esi.field_0x8.subarray(1);            // 0x442c04..0x442c08: lea eax,[esi+9]; push eax; mov [ebp-4], eax
     esi.field_0x8[0] = sub_469274(var_4) & 0xff;        // 0x442c0b..0x442c10: call strlen; mov byte [esi+8], al
@@ -307,6 +289,7 @@ export function sub_443150(arg1: any, arg2: any, arg3: any) {
     if (!(esi > ecx)) {                                 // 0x443173..0x443175: cmp esi, ecx; jg 0x443179 (signed)
         ecx = esi;                                      // 0x443177: mov ecx, esi
     }
+
     // 0x443179..0x443180: push ecx; push dword [ebp+8]; mov ecx,[ebp-4]; push ecx
     // UNVERIFIED: a negative s1 passes the signed clamp and memmove gets a huge size_t (original overruns
     // the payload; the crt.js shim throws on the first out-of-bounds write).
@@ -345,10 +328,30 @@ export class CPacket extends CRefItem {
     // Port of sub_444740 — PseudoC-result/sub_444740.c; ghidra fcn.00444740.c (absent); disasm 0x444740
     // CPacket deleting dtor (vtable 0x48d81c slot +0). __thiscall (ecx = this), ret 4: s0 = flags.
     destroy(flags: any): any {
-            sub_442ba4(this);                                // 0x44474a..0x44474c: mov ecx, ebx; call sub_442ba4 (CPacket dtor)
+            this.destructPacket();                                // 0x44474a..0x44474c: mov ecx, ebx; call sub_442ba4 (CPacket dtor)
             if ((flags & 0x1) !== 0) {                       // 0x444751..0x444755: test byte [ebp+8], 1; je 0x444760
                 sub_46af0c(this);                            // 0x444757..0x44475d: push ebx; call sub_46af0c (operator delete); add esp, 4
             }
         return this;                                         // 0x444760: mov eax, ebx
+    }
+
+    // Port of sub_442b70 — PseudoC-result/sub_442b70.c; ghidra fcn.00442b70.c; disasm 0x442b70
+    // CPacket ctor. __thiscall (ecx = this), plain ret; returns this.
+    /** Constructor (CPacket). */
+    initPacket(): any {
+        this.initRefItem(0);                                 // 0x442b76..0x442b7a: push 0; mov ecx,ebx; call sub_4176c0 (CRefItem ctor, tag 0)
+        setClass(this, CPacket);                             // 0x442b7f: mov dword [ebx], 0x48d81c
+        this.field_0x108 = 0;                                // 0x442b85..0x442b87: xor eax,eax; mov [ebx+0x108], eax
+        sub_46b37c(this.field_0x8, 0, 0x100);                // 0x442b8d..0x442b97: push 0x100; push eax(0); lea eax,[ebx+8]; push eax; call memset
+        // 0x442b9c: add esp, 0xc
+        return this;                                         // 0x442b9f: mov eax, ebx
+    }
+
+    // Port of sub_442ba4 — PseudoC-result/sub_442ba4.c; ghidra fcn.00442ba4.c; disasm 0x442ba4
+    // CPacket dtor (non-deleting). __thiscall (ecx = this), plain ret; eax = sub_417710's result.
+    /** Destructor (CPacket); does not free the object. */
+    destructPacket(): any {
+        setClass(this, CPacket);                             // 0x442bae: mov dword [eax], 0x48d81c
+        return this.destructRefItem();                             // 0x442bb4..0x442bb6: mov ecx,eax; call sub_417710 (CRefItem dtor)
     }
 }

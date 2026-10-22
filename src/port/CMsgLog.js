@@ -10,7 +10,7 @@
 import { zeroInit } from "../runtime/layouts.js";
 import { cbyte, lo16s, lo16u } from "../runtime/mem.js";
 import { sub_414d80, sub_41f2b0, sub_41f2c7, sub_41f3c2, sub_41f3e0, sub_41f670 } from "./CList.js";
-import { sub_43c4b0, sub_43c770 } from "./classes.ts";
+import { sub_43c770 } from "./classes.ts";
 import { sub_46a378 } from "./crt.js";
 import { sub_408b87 } from "./free_407e51.js";
 // </imports>
@@ -56,7 +56,7 @@ export function sub_43c563(arg1, arg2, arg3, arg4) {
   let ebx = sub_46a378(0x114);      // 0x43c580..0x43c585: push 0x114; call 0x46a378 (operator new)
   if (ebx) {                        // 0x43c58f: test ebx, ebx; je 0x43c5a5
     zeroInit(ebx, 'CRefItem_48d48c'); // decision X2: new memory is zero-filled
-    ebx = sub_43c4b0(ebx, arg2, arg3, arg4); // 0x43c593..0x43c59e: push [ebp+0x10]; push [ebp+0xc]; push [ebp+8]; mov ecx, ebx; call 0x43c4b0
+    ebx = ebx.initRefItem48d48c(arg2, arg3, arg4); // 0x43c593..0x43c59e: push [ebp+0x10]; push [ebp+0xc]; push [ebp+8]; mov ecx, ebx; call 0x43c4b0
   }
   if (!ebx) {                       // 0x43c5a5: test ebx, ebx; jne 0x43c5b4
     return 1;                       // 0x43c5a9: mov eax, 1

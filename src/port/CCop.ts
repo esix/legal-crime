@@ -17,28 +17,10 @@ import { hi16s, lo16s, localRef, pack16 } from "../runtime/mem.js";
 import { fcomSW, fromDouble, fromInt32 } from "../runtime/x87.js";
 import { sub_437780 } from "./C437693.js";
 import { sub_467000 } from "./CStringTable.js";
-import { CGameObject, CMobileObject, setClass, sub_423f80 } from "./classes.ts";
+import { CGameObject, CMobileObject, setClass } from "./classes.ts";
 import { sub_408a92 } from "./free_407e51.js";
 import { sub_437760 } from "./free_433b20.js";
 // </imports>
-
-// Port of sub_423aa0 — PseudoC-result/sub_423aa0.c; ghidra fcn.00423aa0.c; disasm 0x423aa0
-// CCop ctor (this, world, host, station); `ret 0xc` (0x423aee). _abi.json: params [ecx, s0, s1, s2].
-export function sub_423aa0(arg1: any, arg2: any, arg3: any, arg4: any) {
-  const ebx = arg1;                         // 0x423aa4: mov ebx, ecx
-  // 0x423aa6..0x423aae: push [ebp+0xc]; push [ebp+8]; ecx = ebx; call sub_423f80 (CMobileObject ctor, ret 8)
-  sub_423f80(ebx, arg2, arg3);
-  setClass(ebx, CCop);                   // 0x423ab3: mov dword [ebx], 0x480858
-  ebx.field_0x3c = 0;                       // 0x423ab9: mov dword [ebx+0x3c], 0
-  ebx.field_0x40 = arg4;                    // 0x423ac0..0x423ac3: eax = [ebp+0x10]; mov [ebx+0x40], eax
-  // 0x423ac6..0x423acb: ecx = [ebx+0x28] (host); call [vt+0x60] (GetPos)
-  ebx.field_0x2c = ebx.field_0x28.getPosition() | 0;   // 0x423ace: mov [ebx+0x2c], eax
-  // 0x423ad1..0x423ad7: push ebx; ecx = [ebx+0x28]; call [vt+0x80] (attach mobile)
-  ebx.field_0x28.addOccupant(ebx);
-  ebx.field_0x20 = 0xa;                     // 0x423add: mov word [ebx+0x20], 0xa
-  ebx.field_0x44 = 0;                       // 0x423ae3: mov dword [ebx+0x44], 0
-  return ebx;                               // 0x423aea: mov eax, ebx; ret 0xc
-}
 
 // vtable 0x480858
 export class CCop extends CMobileObject {
@@ -333,6 +315,24 @@ export class CCop extends CMobileObject {
     // _abi.json: params [ecx] (Q1).
     getMaxHitPoints(): any {
       return 0xa; // 0x423ea3: mov eax, 0xa; 0x423ea9: ret
+    }
+
+    // Port of sub_423aa0 — PseudoC-result/sub_423aa0.c; ghidra fcn.00423aa0.c; disasm 0x423aa0
+    // CCop ctor (this, world, host, station); `ret 0xc` (0x423aee). _abi.json: params [ecx, s0, s1, s2].
+    /** Constructor (CCop). */
+    initCop(world: any, host: any, station: any): any {
+      // 0x423aa6..0x423aae: push [ebp+0xc]; push [ebp+8]; ecx = ebx; call sub_423f80 (CMobileObject ctor, ret 8)
+      this.initMobileObject(world, host);
+      setClass(this, CCop);                   // 0x423ab3: mov dword [ebx], 0x480858
+      this.field_0x3c = 0;                       // 0x423ab9: mov dword [ebx+0x3c], 0
+      this.field_0x40 = station;                    // 0x423ac0..0x423ac3: eax = [ebp+0x10]; mov [ebx+0x40], eax
+      // 0x423ac6..0x423acb: ecx = [ebx+0x28] (host); call [vt+0x60] (GetPos)
+      this.field_0x2c = this.field_0x28.getPosition() | 0;   // 0x423ace: mov [ebx+0x2c], eax
+      // 0x423ad1..0x423ad7: push ebx; ecx = [ebx+0x28]; call [vt+0x80] (attach mobile)
+      this.field_0x28.addOccupant(this);
+      this.field_0x20 = 0xa;                     // 0x423add: mov word [ebx+0x20], 0xa
+      this.field_0x44 = 0;                       // 0x423ae3: mov dword [ebx+0x44], 0
+      return this;                               // 0x423aea: mov eax, ebx; ret 0xc
     }
 
     vt15c(...args: any[]): any { return (this as any).raidBuilding(...args); }   // call sites not yet resolved

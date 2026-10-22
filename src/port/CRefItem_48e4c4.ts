@@ -7,7 +7,7 @@
 import { G } from "../runtime/globals.js";
 import { ref } from "../runtime/mem.js";
 import { sub_467000 } from "./CStringTable.js";
-import { CRefItem, setClass, sub_4176c0, sub_43f643 } from "./classes.ts";
+import { CRefItem, setClass, sub_43f643 } from "./classes.ts";
 import { sub_469210, sub_46af0c } from "./crt.js";
 // </imports>
 
@@ -18,33 +18,6 @@ import { sub_469210, sub_46af0c } from "./crt.js";
 export function sub_436db0(ecx: any) {
     const var_4 = ecx;                                  // 0x436db4: mov [ebp-0x4], ecx
     return var_4.field_0x8;                             // 0x436db7..0x436dba: mov eax, [ebp-0x4]; add eax, 0x8; 0x436dc0: ret
-}
-
-// Port of sub_45f9d0 — PseudoC-result/sub_45f9d0.c; ghidra fcn.0045f9d0.c; disasm 0x45f9d0
-// Ctor. __thiscall (ecx = this), 1 stack slot (ret 0x4): s0 = CBuffer256 packet (deleted here).
-// +0x70 = 1; strcpy(string table group 2 index 0) → +0x8; then sub_43f643 (record type 0x3e) fills +0x6c, +0x68,
-// +0x8, +0x59 and its result goes to +0x74. Returns this.
-export function sub_45f9d0(ecx: any, s0: any) {
-    const ebx = ecx;                                    // 0x45f9d6: mov ebx, ecx
-    const esi = s0;                                     // 0x45f9d8: mov esi, [ebp+0x8]
-    sub_4176c0(ebx, 0);                                 // 0x45f9db..0x45f9df: push 0x0; mov ecx, ebx; call sub_4176c0 (CRefItem tag 0)
-    setClass(ebx, CRefItem_48e4c4);                             // 0x45f9e4: mov dword [ebx], 0x48e4c4
-    ebx.field_0x70 = 0x1;                               // 0x45f9ea: mov dword [ebx+0x70], 0x1
-    // 0x45f9f1..0x45f9fa: push 0x0; push 0x2; mov ecx, 0x4a0cc0; call sub_467000 (string table group 2, index 0)
-    const eax = sub_467000(G.data_4a0cc0, 0x2, 0);
-    // 0x45f9ff..0x45fa07: push eax; lea ecx, [ebx+0x8]; push ecx; mov [ebp-0x4], ecx; call strcpy (add esp, 8 @0x45fa32)
-    // UNVERIFIED (X8): original can overflow field_0x8 (char[0x14]) here; no length check.
-    const var_4 = ebx.field_0x8;
-    sub_469210(var_4, eax);
-    // 0x45fa0c..0x45fa1e: push &this+0x59; push [ebp-0x4] (&this+0x8); push &this+0x68; push &this+0x6c;
-    // mov ecx, esi; call sub_43f643
-    // UNVERIFIED (Network.md open question 8): sub_43f643 copies len-0x1e bytes to +0x59 without a bound; a long
-    // record overwrites +0x68..+0x74 and past the object in the original, which the separate JS fields cannot reproduce.
-    ebx.field_0x74 = sub_43f643(esi, ref(ebx, 'field_0x6c'), ref(ebx, 'field_0x68'), var_4, ebx.field_0x59) | 0; // 0x45fa23: mov [ebx+0x74], eax
-    if (esi !== 0) {                                    // 0x45fa26..0x45fa28: test esi, esi; je 0x45fa32
-        esi.vt0(0x1);                      // 0x45fa2a..0x45fa30: push 0x1; mov ecx, esi; mov edx, [esi]; call [edx] (deleting dtor)
-    }
-    return ebx;                                         // 0x45fa35: mov eax, ebx; 0x45fa3c: ret 0x4
 }
 
 // vtable 0x48e4c4
@@ -58,6 +31,32 @@ export class CRefItem_48e4c4 extends CRefItem {
                 sub_46af0c(this);                            // 0x45fcfd..0x45fd03: push ebx; call sub_46af0c (operator delete); add esp, 0x4
             }
         return this;                                         // 0x45fd06: mov eax, ebx; 0x45fd0a: ret 0x4
+    }
+
+    // Port of sub_45f9d0 — PseudoC-result/sub_45f9d0.c; ghidra fcn.0045f9d0.c; disasm 0x45f9d0
+    // Ctor. __thiscall (ecx = this), 1 stack slot (ret 0x4): s0 = CBuffer256 packet (deleted here).
+    // +0x70 = 1; strcpy(string table group 2 index 0) → +0x8; then sub_43f643 (record type 0x3e) fills +0x6c, +0x68,
+    // +0x8, +0x59 and its result goes to +0x74. Returns this.
+    /** Constructor (CRefItem_48e4c4). */
+    initRefItem48e4c4(s0: any): any {
+        this.initRefItem(0);                                 // 0x45f9db..0x45f9df: push 0x0; mov ecx, ebx; call sub_4176c0 (CRefItem tag 0)
+        setClass(this, CRefItem_48e4c4);                             // 0x45f9e4: mov dword [ebx], 0x48e4c4
+        this.field_0x70 = 0x1;                               // 0x45f9ea: mov dword [ebx+0x70], 0x1
+        // 0x45f9f1..0x45f9fa: push 0x0; push 0x2; mov ecx, 0x4a0cc0; call sub_467000 (string table group 2, index 0)
+        const eax = sub_467000(G.data_4a0cc0, 0x2, 0);
+        // 0x45f9ff..0x45fa07: push eax; lea ecx, [ebx+0x8]; push ecx; mov [ebp-0x4], ecx; call strcpy (add esp, 8 @0x45fa32)
+        // UNVERIFIED (X8): original can overflow field_0x8 (char[0x14]) here; no length check.
+        const var_4 = this.field_0x8;
+        sub_469210(var_4, eax);
+        // 0x45fa0c..0x45fa1e: push &this+0x59; push [ebp-0x4] (&this+0x8); push &this+0x68; push &this+0x6c;
+        // mov ecx, esi; call sub_43f643
+        // UNVERIFIED (Network.md open question 8): sub_43f643 copies len-0x1e bytes to +0x59 without a bound; a long
+        // record overwrites +0x68..+0x74 and past the object in the original, which the separate JS fields cannot reproduce.
+        this.field_0x74 = sub_43f643(s0, ref(this, 'field_0x6c'), ref(this, 'field_0x68'), var_4, this.field_0x59) | 0; // 0x45fa23: mov [ebx+0x74], eax
+        if (s0 !== 0) {                                    // 0x45fa26..0x45fa28: test esi, esi; je 0x45fa32
+            s0.vt0(0x1);                      // 0x45fa2a..0x45fa30: push 0x1; mov ecx, esi; mov edx, [esi]; call [edx] (deleting dtor)
+        }
+        return this;                                         // 0x45fa35: mov eax, ebx; 0x45fa3c: ret 0x4
     }
 }
 

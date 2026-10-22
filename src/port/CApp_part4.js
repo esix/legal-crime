@@ -34,7 +34,7 @@ import { sub_417860, sub_417ac0, sub_418500 } from "./CJoinGameScreen_part1.js";
 import { sub_424360, sub_424950 } from "./CNewGameScreen_part1.js";
 import { sub_433db0, sub_434260, sub_434322, sub_434340 } from "./CStartNetScreen_part1.js";
 import { sub_467000 } from "./CStringTable.js";
-import { sub_404660, sub_4191e0, sub_43e618, sub_43edc7, sub_458200, sub_4651e4 } from "./classes.ts";
+import { sub_4191e0, sub_43edc7 } from "./classes.ts";
 import { sub_469210, sub_469274, sub_46956c, sub_46a378, sub_46af0c } from "./crt.js";
 import { sub_419140, sub_4191a0, sub_4191c0 } from "./free_4167a0.js";
 import { sub_41eff0 } from "./free_41bf1c.js";
@@ -59,7 +59,7 @@ export function sub_41c250(ecx, s0) {
             esi = sub_46a378(0x208);                    // 0x41c290..0x41c29d: push 0x208; call 0x46a378; add esp, 4; mov esi, eax
             if (esi) {                                  // 0x41c29f..0x41c2a1: test esi, esi; je 0x41c2ac
                 zeroInit(esi, 'CCUDPGameServerComm');   // decision X2: new memory is zero-filled (ctor sub_4651e4)
-                esi = sub_4651e4(esi);                  // 0x41c2a3..0x41c2aa: mov ecx, esi; call 0x4651e4; mov esi, eax
+                esi = esi.initCUDPGameServerComm();                  // 0x41c2a3..0x41c2aa: mov ecx, esi; call 0x4651e4; mov esi, eax
             }
             ebx.field_0xe0 = esi;                       // 0x41c2ac: mov [ebx+0xe0], esi
             // 0x41c2b2: jmp 0x41c2d6
@@ -67,7 +67,7 @@ export function sub_41c250(ecx, s0) {
             esi = sub_46a378(0x2c8);                    // 0x41c2b4..0x41c2c1: push 0x2c8; call 0x46a378; add esp, 4; mov esi, eax
             if (esi) {                                  // 0x41c2c3..0x41c2c5: test esi, esi; je 0x41c2d0
                 zeroInit(esi, 'CCUDPGameCommunication'); // decision X2: new memory is zero-filled (ctor sub_458200)
-                esi = sub_458200(esi);                  // 0x41c2c7..0x41c2ce: mov ecx, esi; call 0x458200; mov esi, eax
+                esi = esi.initCUDPGameCommunication();                  // 0x41c2c7..0x41c2ce: mov ecx, esi; call 0x458200; mov esi, eax
             }
             ebx.field_0xe0 = esi;                       // 0x41c2d0: mov [ebx+0xe0], esi
         }
@@ -247,7 +247,7 @@ export function sub_41c250(ecx, s0) {
     edi = sub_46a378(0x11c);                            // 0x41c50f..0x41c51c: push 0x11c; call 0x46a378; add esp, 4; mov edi, eax
     if (edi) {                                          // 0x41c51e..0x41c520: test edi, edi; je 0x41c52b
         zeroInit(edi, 'CBuffer256');                    // decision X2: new memory is zero-filled (ctor sub_43e618)
-        edi = sub_43e618(edi);                          // 0x41c522..0x41c529: mov ecx, edi; call 0x43e618; mov edi, eax
+        edi = edi.initBuffer256();                          // 0x41c522..0x41c529: mov ecx, edi; call 0x43e618; mov edi, eax
     }
     if (!edi) {                                         // 0x41c52b..0x41c52d: test edi, edi; jne 0x41c53d
         return 1;                                       // 0x41c52f..0x41c53a: mov eax, 1; ret 4
@@ -314,7 +314,7 @@ export function sub_41c843(ecx) {
                 eax = esi;
                 if (esi) {                              // 0x41c8d3..0x41c8d5: test esi, esi; je 0x41c8e0
                     zeroInit(esi, 'CControl_Id03');     // decision X2: new memory is zero-filled (ctor sub_404660)
-                    esi = sub_404660(esi);              // 0x41c8d7..0x41c8de: mov ecx, esi; call 0x404660; mov esi, eax
+                    esi = esi.initControlId03();              // 0x41c8d7..0x41c8de: mov ecx, esi; call 0x404660; mov esi, eax
                     eax = esi;
                 }
                 if (!esi) {                             // 0x41c8e0..0x41c8e2: test esi, esi; je 0x41c8fd
@@ -439,7 +439,7 @@ export function sub_41c9c3(ecx) {
             esi = sub_46a378(0x208);                    // 0x41ca49..0x41ca56: push 0x208; call 0x46a378; add esp, 4; mov esi, eax
             if (esi) {                                  // 0x41ca58..0x41ca5a: test esi, esi; je 0x41ca65
                 zeroInit(esi, 'CCUDPGameServerComm');   // decision X2: new memory is zero-filled (ctor sub_4651e4)
-                esi = sub_4651e4(esi);                  // 0x41ca5c..0x41ca63: mov ecx, esi; call 0x4651e4; mov esi, eax
+                esi = esi.initCUDPGameServerComm();                  // 0x41ca5c..0x41ca63: mov ecx, esi; call 0x4651e4; mov esi, eax
             }
             ebx.field_0xe0 = esi;                       // 0x41ca65: mov [ebx+0xe0], esi
             // 0x41ca6b: jmp 0x41ca8f
@@ -447,7 +447,7 @@ export function sub_41c9c3(ecx) {
             esi = sub_46a378(0x2c8);                    // 0x41ca6d..0x41ca7a: push 0x2c8; call 0x46a378; add esp, 4; mov esi, eax
             if (esi) {                                  // 0x41ca7c..0x41ca7e: test esi, esi; je 0x41ca89
                 zeroInit(esi, 'CCUDPGameCommunication'); // decision X2: new memory is zero-filled (ctor sub_458200)
-                esi = sub_458200(esi);                  // 0x41ca80..0x41ca87: mov ecx, esi; call 0x458200; mov esi, eax
+                esi = esi.initCUDPGameCommunication();                  // 0x41ca80..0x41ca87: mov ecx, esi; call 0x458200; mov esi, eax
             }
             ebx.field_0xe0 = esi;                       // 0x41ca89: mov [ebx+0xe0], esi
         }
@@ -581,7 +581,7 @@ export function sub_41cd36(ecx, s0) {
         esi = sub_46a378(0x2c8);                        // 0x41cdba..0x41cdc7: push 0x2c8; call 0x46a378; add esp, 4; mov esi, eax
         if (esi) {                                      // 0x41cdc9..0x41cdcb: test esi, esi; je 0x41cdd6
             zeroInit(esi, 'CCUDPGameCommunication');    // decision X2: new memory is zero-filled (ctor sub_458200)
-            esi = sub_458200(esi);                      // 0x41cdcd..0x41cdd4: mov ecx, esi; call 0x458200; mov esi, eax
+            esi = esi.initCUDPGameCommunication();                      // 0x41cdcd..0x41cdd4: mov ecx, esi; call 0x458200; mov esi, eax
         }
         // 0x41cdd6..0x41cde3: lea ecx, [ebx+0xe0]; mov [ecx], esi; test esi, esi; mov [ebp-0x24], ecx; mov [ebp-0x20], esi
         ebx.field_0xe0 = esi;
@@ -659,7 +659,7 @@ export function sub_41cd36(ecx, s0) {
     esi = sub_46a378(0x2c8);                            // 0x41cf32..0x41cf3f: push 0x2c8; call 0x46a378; add esp, 4; mov esi, eax
     if (esi) {                                          // 0x41cf41..0x41cf43: test esi, esi; je 0x41cf4e
         zeroInit(esi, 'CCUDPGameCommunication');        // decision X2: new memory is zero-filled (ctor sub_458200)
-        esi = sub_458200(esi);                          // 0x41cf45..0x41cf4c: mov ecx, esi; call 0x458200; mov esi, eax
+        esi = esi.initCUDPGameCommunication();                          // 0x41cf45..0x41cf4c: mov ecx, esi; call 0x458200; mov esi, eax
     }
     // 0x41cf4e..0x41cf5e: add esp, 8; lea ecx, [ebx+0xe0]; mov [ecx], esi; test esi, esi; mov [ebp-0xc], ecx; mov [ebp-8], esi
     ebx.field_0xe0 = esi;

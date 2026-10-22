@@ -4,17 +4,9 @@
 // <imports>
 import { zeroInit } from "../runtime/layouts.js";
 import { sub_41f2b0, sub_41f2c7, sub_41f3c2, sub_41f3e0, sub_41f670 } from "./CList.js";
-import { setClass, sub_417650 } from "./classes.ts";
+import { setClass } from "./classes.ts";
 import { sub_4691c0, sub_46a378, sub_46af0c } from "./crt.js";
 // </imports>
-
-// Port of sub_414bc0 — PseudoC-result/sub_414bc0.c; ghidra (absent); disasm 0x414bc0
-// Ctor (fastcall, ecx = this), plain ret. Returns this.
-export function sub_414bc0(arg1: any) {
-    sub_41f2b0(arg1.field_0x4);         // 0x414bc6..0x414bc9: lea ecx, [ebx+4]; call sub_41f2b0 (CList init)
-    setClass(arg1, CObList);            // 0x414bce: mov dword [ebx], 0x475910
-    return arg1;                        // 0x414bd4: mov eax, ebx
-}
 
 // vtable 0x475910
 export class CObList {
@@ -40,7 +32,7 @@ export class CObList {
     insert(mode: any, item: any): any {
         let ebx: any = zeroInit(sub_46a378(0xc), 'CRefItem_4777f8');  // 0x4169ec..0x4169f6: push 0xc; call operator new; add esp, 4; mov ebx, eax; decision X2 (ctor sub_417650 = CRefItem_4777f8)
         if (ebx) {                          // 0x4169f8..0x4169fa: test ebx, ebx; je 0x416a08
-            ebx = sub_417650(ebx, item);    // 0x4169fc..0x416a06: push dword [ebp+0xc]; mov ecx, ebx; call sub_417650; mov ebx, eax
+            ebx = ebx.initRefItem4777f8(item);    // 0x4169fc..0x416a06: push dword [ebp+0xc]; mov ecx, ebx; call sub_417650; mov ebx, eax
         }
         // 0x416a08..0x416a12: push ebx; push dword [ebp+8]; ecx = [ebp-4] + 4; call sub_41f3e0
         return sub_41f3e0(this.field_0x4, mode, ebx);
@@ -120,6 +112,15 @@ export class CObList {
             ebx = this.seek(5, 0);               // 0x43aff8: mov ebx, eax
         }
         return edi;                                         // 0x43afbf: mov eax, edi
+    }
+
+    // Port of sub_414bc0 — PseudoC-result/sub_414bc0.c; ghidra (absent); disasm 0x414bc0
+    // Ctor (fastcall, ecx = this), plain ret. Returns this.
+    /** Constructor (CObList). */
+    initObList(): any {
+        sub_41f2b0(this.field_0x4);         // 0x414bc6..0x414bc9: lea ecx, [ebx+4]; call sub_41f2b0 (CList init)
+        setClass(this, CObList);            // 0x414bce: mov dword [ebx], 0x475910
+        return this;                        // 0x414bd4: mov eax, ebx
     }
 
     vt0(...args: any[]): any { return (this as any).seek(...args); }   // call sites not yet resolved

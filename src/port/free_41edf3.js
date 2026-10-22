@@ -3,13 +3,12 @@
 // (no PseudoC sub_ file).
 // <imports>
 import { G } from "../runtime/globals.js";
-import { sub_460846 } from "./classes.ts";
 import { sub_46c1c0 } from "./crt.js";
 // </imports>
 
 // Port of sub_41edf3 — PseudoC-result/sub_41edf3.c (absent); ghidra fcn.0041edf3.c (absent); disasm 0x41edf3
 // cdecl, no params; eax = the atexit result (nothing after the call writes eax).
 export function sub_41edf3() {
-    sub_460846(G.data_4a0e54);                          // 0x41edf6..0x41edfb: mov ecx, 0x4a0e54; call 0x460846 (CCDAudio ctor)
+    G.data_4a0e54.initCDAudio();                          // 0x41edf6..0x41edfb: mov ecx, 0x4a0e54; call 0x460846 (CCDAudio ctor)
     return sub_46c1c0(0x41ede4);                        // 0x41ee00..0x41ee0a: push 0x41ede4; call 0x46c1c0 (atexit); add esp, 4; eax = atexit's result
 }

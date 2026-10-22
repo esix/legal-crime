@@ -28,37 +28,6 @@ import { sub_469380, sub_46ae64, sub_46af58, sub_46b05c, sub_46b37c, sub_46b418,
 import { sub_407e65 } from "./free_407e51.js";
 // </imports>
 
-// Port of sub_407d50 — PseudoC-result/sub_407d50.c; ghidra fcn.00407d50.c; disasm 0x407d50
-// CDib ctor. __thiscall (ecx = this), plain `ret` → no stack params. Returns this.
-export function sub_407d50(arg1: any) {
-    const ebx = arg1;                        // 0x407d54: mov ebx, ecx
-    setClass(ebx, CDib);                  // 0x407d56: mov dword [ebx], 0x4768d8
-    ebx.field_0x4 = 0;                       // 0x407d5c: mov dword [ebx+0x4], 0
-    CDib.prototype.createBlank.call(ebx, 0x10, 0x10);             // 0x407d63..0x407d69: push 0x10 (h); push 0x10 (w); mov ecx,ebx; call sub_408240
-    return ebx;                              // 0x407d6e: mov eax, ebx
-}
-
-// Port of sub_407d92 — PseudoC-result/sub_407d92.c; ghidra (absent); disasm 0x407d92
-// CDib copy-ctor. __thiscall, ret 4: arg1 = ecx (this), s0 = source CDib. Returns this.
-// No `call 0x407d92` exists in capone_text.dis (only reachable if referenced indirectly).
-export function sub_407d92(arg1: any, s0: any) {
-    const ebx = arg1;                        // 0x407d98: mov ebx, ecx
-    const esi = s0;                          // 0x407d9a: mov esi, [ebp+8]
-    setClass(ebx, CDib);                  // 0x407d9d: mov dword [ebx], 0x4768d8
-    if (esi.field_0x4 === 0) {               // 0x407da3..0x407da7: cmp dword [esi+0x4], 0; jne 0x407db2
-        ebx.field_0x4 = 0;                   // 0x407da9: mov dword [ebx+0x4], 0
-    } else {
-        // 0x407db2..0x407dba: lea ecx,[esi+0x4]; push [ecx]; [ebp-4]=ecx; call sub_46b768 (_msize)
-        // 0x407dc2..0x407dc8: push eax; call sub_46b418 (malloc); mov [ebx+0x4], eax
-        ebx.field_0x4 = sub_46b418(sub_46b768(esi.field_0x4));
-        // 0x407dcb..0x407dd0: ecx=[ebp-4]; push [ecx] (esi+0x4 re-read); call sub_46b768 (_msize)
-        const n = sub_46b768(esi.field_0x4);
-        // 0x407dd8..0x407de1: push eax; push [esi+0x4] (via [ebp-4]); push [ebx+0x4]; call sub_469380 (memmove)
-        sub_469380(ebx.field_0x4, esi.field_0x4, n);
-    }
-    return ebx;                              // 0x407de9: mov eax, ebx
-}
-
 // vtable 0x4768d8
 export class CDib {
     [key: string]: any;   // fields are not declared yet
@@ -507,6 +476,36 @@ export class CDib {
     /** Returns the DIB blob (BITMAPINFO header + palette + bits). */
     getBitmapInfo(): any {
         return this.field_0x4;                  // 0x408537..0x40853a: mov eax,[eax+0x4]
+    }
+
+    // Port of sub_407d50 — PseudoC-result/sub_407d50.c; ghidra fcn.00407d50.c; disasm 0x407d50
+    // CDib ctor. __thiscall (ecx = this), plain `ret` → no stack params. Returns this.
+    /** Constructor (CDib). */
+    initDib(): any {
+        setClass(this, CDib);                  // 0x407d56: mov dword [ebx], 0x4768d8
+        this.field_0x4 = 0;                       // 0x407d5c: mov dword [ebx+0x4], 0
+        CDib.prototype.createBlank.call(this, 0x10, 0x10);             // 0x407d63..0x407d69: push 0x10 (h); push 0x10 (w); mov ecx,ebx; call sub_408240
+        return this;                              // 0x407d6e: mov eax, ebx
+    }
+
+    // Port of sub_407d92 — PseudoC-result/sub_407d92.c; ghidra (absent); disasm 0x407d92
+    // CDib copy-ctor. __thiscall, ret 4: arg1 = ecx (this), s0 = source CDib. Returns this.
+    // No `call 0x407d92` exists in capone_text.dis (only reachable if referenced indirectly).
+    /** Constructor (CDib). */
+    initDibCopy(s0: any): any {
+        setClass(this, CDib);                  // 0x407d9d: mov dword [ebx], 0x4768d8
+        if (s0.field_0x4 === 0) {               // 0x407da3..0x407da7: cmp dword [esi+0x4], 0; jne 0x407db2
+            this.field_0x4 = 0;                   // 0x407da9: mov dword [ebx+0x4], 0
+        } else {
+            // 0x407db2..0x407dba: lea ecx,[esi+0x4]; push [ecx]; [ebp-4]=ecx; call sub_46b768 (_msize)
+            // 0x407dc2..0x407dc8: push eax; call sub_46b418 (malloc); mov [ebx+0x4], eax
+            this.field_0x4 = sub_46b418(sub_46b768(s0.field_0x4));
+            // 0x407dcb..0x407dd0: ecx=[ebp-4]; push [ecx] (esi+0x4 re-read); call sub_46b768 (_msize)
+            const n = sub_46b768(s0.field_0x4);
+            // 0x407dd8..0x407de1: push eax; push [esi+0x4] (via [ebp-4]); push [ebx+0x4]; call sub_469380 (memmove)
+            sub_469380(this.field_0x4, s0.field_0x4, n);
+        }
+        return this;                              // 0x407de9: mov eax, ebx
     }
 
     vt0(...args: any[]): any { return (this as any).getWidth(...args); }   // call sites not yet resolved

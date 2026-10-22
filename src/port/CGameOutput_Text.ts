@@ -5,21 +5,9 @@
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
 import { zeroInit } from "../runtime/layouts.js";
-import { CGameOutput, setClass, sub_405297, sub_442b70, sub_443150 } from "./classes.ts";
+import { CGameOutput, setClass, sub_443150 } from "./classes.ts";
 import { sub_469274, sub_46956c, sub_46a378 } from "./crt.js";
 // </imports>
-
-// Port of sub_4053d4 — PseudoC-result/sub_4053d4.c; ghidra fcn.004053d4.c (absent); disasm 0x4053d4
-// ctor. __thiscall (ecx = this), ret 4: s0 = comm object (+0x4). Returns ecx after sub_405297, which leaves
-// ecx = this (sub_405297 only spills ecx and uses eax, 0x40529b..0x4052a1).
-export function sub_4053d4(arg1: any, arg2: any) {
-    const edx = arg1;                                   // 0x4053d7: mov edx, ecx
-    sub_405297(edx);                                    // 0x4053d9..0x4053db: mov ecx, edx; call sub_405297
-    setClass(edx, CGameOutput_Text);                             // 0x4053e0: mov dword [edx], 0x476564
-    edx.field_0x4 = arg2;                               // 0x4053e6..0x4053e9: mov eax,[ebp+8]; mov [edx+0x4], eax
-    edx.field_0x10c = 1;                                // 0x4053ec: mov dword [edx+0x10c], 0x1
-    return arg1;                                        // 0x4053f6: mov eax, ecx (ecx = this, unchanged by sub_405297)
-}
 
 // vtable 0x476564
 export class CGameOutput_Text extends CGameOutput {
@@ -115,7 +103,7 @@ export class CGameOutput_Text extends CGameOutput {
         let ebx: any = eax;                                      // 0x40557f: mov ebx, eax
         if (ebx !== 0) {                                    // 0x405581..0x405583: test ebx,ebx; je 0x40558e
             zeroInit(ebx, 'CPacket');                       // decision X2: new memory is zero-filled (ctor sub_442b70 = CPacket)
-            eax = sub_442b70(ebx);                          // 0x405585..0x405587: mov ecx, ebx; call sub_442b70
+            eax = ebx.initPacket();                          // 0x405585..0x405587: mov ecx, ebx; call sub_442b70
             ebx = eax;                                      // 0x40558c: mov ebx, eax
         }
         // 0x40558e: add esp, 0x8 (the two strlen pushes)
@@ -142,5 +130,17 @@ export class CGameOutput_Text extends CGameOutput {
     beginWrite(): any {
         this.field_0x10c = 1;                              // 0x4055cd..0x4055d0: mov eax,[ebp-4]; mov dword [eax+0x10c], 0x1
         return this;                                       // eax = this
+    }
+
+    // Port of sub_4053d4 — PseudoC-result/sub_4053d4.c; ghidra fcn.004053d4.c (absent); disasm 0x4053d4
+    // ctor. __thiscall (ecx = this), ret 4: s0 = comm object (+0x4). Returns ecx after sub_405297, which leaves
+    // ecx = this (sub_405297 only spills ecx and uses eax, 0x40529b..0x4052a1).
+    /** Constructor (CGameOutput_Text). */
+    initGameOutputText(arg2: any): any {
+        this.initGameOutput();                                    // 0x4053d9..0x4053db: mov ecx, edx; call sub_405297
+        setClass(this, CGameOutput_Text);                             // 0x4053e0: mov dword [edx], 0x476564
+        this.field_0x4 = arg2;                               // 0x4053e6..0x4053e9: mov eax,[ebp+8]; mov [edx+0x4], eax
+        this.field_0x10c = 1;                                // 0x4053ec: mov dword [edx+0x10c], 0x1
+        return this;                                        // 0x4053f6: mov eax, ecx (ecx = this, unchanged by sub_405297)
     }
 }

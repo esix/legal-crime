@@ -6,21 +6,10 @@
 import { G } from "../runtime/globals.js";
 import { ro_u32 } from "../runtime/image.js";
 import { sub_467000 } from "./CStringTable.js";
-import { CCommand, setClass, sub_426a90, sub_426af5 } from "./classes.ts";
+import { CCommand, setClass } from "./classes.ts";
 import { sub_46956c, sub_46af0c } from "./crt.js";
 import { sub_408a70 } from "./free_407e51.js";
 // </imports>
-
-// Port of sub_429620 — PseudoC-result/sub_429620.c; ghidra fcn.00429620.c; disasm 0x429620
-// ctor: thiscall (this, world, targetObj), ret 8 (0x429655).
-export function sub_429620(arg1: any, arg2: any, arg3: any) {
-  sub_426a90(arg1, arg2);                 // 0x429626..0x42962b: push [ebp+8]; ecx = this; CCommand ctor(world)
-  setClass(arg1, CCommand_Id42);                // 0x429630: mov dword [ebx], 0x483f74
-  CCommand.prototype.allocArgLists.call(arg1, 0, 1, 0);              // 0x429636..0x42963e: push 0; push 1; push 0; ecx = this (AllocBuffers n14=0, n18=1, n1c=0)
-  const ax = arg3.vt8();      // 0x429643..0x429648: ecx = [ebp+0xc]; call [vt+8] (GetId16, returns ax)
-  arg1.field_0x18[0] = (ax << 16) >> 16;  // 0x42964b..0x42964e: mov word [[ebx+0x18]], ax (int16 element)
-  return arg1;                            // 0x429651: mov eax, ebx
-}
 
 // vtable 0x483f74
 export class CCommand_Id42 extends CCommand {
@@ -76,19 +65,33 @@ export class CCommand_Id42 extends CCommand {
     destroyCommand(flags: any): any {
       if (this) {                             // 0x429c16..0x429c18: test ebx, ebx; je 0x429c36
         setClass(this, CCommand_Id42);              // 0x429c1a: mov dword [ebx], 0x483f74
-        sub_426af5(this);                     // 0x429c20..0x429c22: ecx = ebx; CCommand dtor
+        this.destructCommand();                     // 0x429c20..0x429c22: ecx = ebx; CCommand dtor
         if (flags & 0x1) {                     // 0x429c27..0x429c2b: test byte [ebp+8], 1; je 0x429c36
           sub_46af0c(this);                   // 0x429c2d..0x429c33: push ebx; call sub_46af0c (operator delete); add esp, 4
         }
       }
       return this;                            // 0x429c36: mov eax, ebx
     }
+
+    // Port of sub_429620 — PseudoC-result/sub_429620.c; ghidra fcn.00429620.c; disasm 0x429620
+    // ctor: thiscall (this, world, targetObj), ret 8 (0x429655).
+    /** Constructor (CCommand_Id42). */
+    initCommandId42(world: any, targetObj: any): any {
+      this.initCommand(world);                 // 0x429626..0x42962b: push [ebp+8]; ecx = this; CCommand ctor(world)
+      setClass(this, CCommand_Id42);                // 0x429630: mov dword [ebx], 0x483f74
+      CCommand.prototype.allocArgLists.call(this, 0, 1, 0);              // 0x429636..0x42963e: push 0; push 1; push 0; ecx = this (AllocBuffers n14=0, n18=1, n1c=0)
+      const ax = targetObj.vt8();      // 0x429643..0x429648: ecx = [ebp+0xc]; call [vt+8] (GetId16, returns ax)
+      this.field_0x18[0] = (ax << 16) >> 16;  // 0x42964b..0x42964e: mov word [[ebx+0x18]], ax (int16 element)
+      return this;                            // 0x429651: mov eax, ebx
+    }
+
+    // Port of sub_4304b0 — PseudoC-result/sub_4304b0.c; ghidra fcn.004304b0.c; disasm 0x4304b0
+    // factory default ctor (fastcall, ecx = this), plain `ret` (0x4304c9).
+    /** Default constructor (CCommand_Id42). */
+    initCommandId42Default(): any {
+      this.initCommand(0);                    // 0x4304b6..0x4304ba: push 0; ecx = this; CCommand ctor(world = 0)
+      setClass(this, CCommand_Id42);                // 0x4304bf: mov dword [ebx], 0x483f74
+      return this;                            // 0x4304c5: mov eax, ebx
+    }
 }
 
-// Port of sub_4304b0 — PseudoC-result/sub_4304b0.c; ghidra fcn.004304b0.c; disasm 0x4304b0
-// factory default ctor (fastcall, ecx = this), plain `ret` (0x4304c9).
-export function sub_4304b0(arg1: any) {
-  sub_426a90(arg1, 0);                    // 0x4304b6..0x4304ba: push 0; ecx = this; CCommand ctor(world = 0)
-  setClass(arg1, CCommand_Id42);                // 0x4304bf: mov dword [ebx], 0x483f74
-  return arg1;                            // 0x4304c5: mov eax, ebx
-}

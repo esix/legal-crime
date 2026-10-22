@@ -5,7 +5,7 @@
 // <imports>
 import { zeroInit } from "../runtime/layouts.js";
 import { localRef, ref } from "../runtime/mem.js";
-import { CControl, setClass, sub_404ba0, sub_415090, sub_42a150, sub_4305a0, sub_4383e0, sub_43b626, sub_461510 } from "./classes.ts";
+import { CControl, setClass, sub_43b626 } from "./classes.ts";
 import { sub_469210, sub_46a378 } from "./crt.js";
 import { sub_408ca0 } from "./free_407e51.js";
 // </imports>
@@ -46,7 +46,7 @@ export class CControl_Id02 extends CControl {
           const s2 = this.field_0x10;
           const s1 = this.field_0x8;          // 0x4040f2..0x4040f7: edx = world; push edx
           const s0 = s1.getStartingMoney();          // 0x4040f8..0x4040fa: ecx = edx; call sub_404c20 (plain `ret`: no slot); 0x4040ff: push eax
-          edi = sub_4305a0(edi, s0, s1, s2);  // 0x404100..0x404107: ecx = edi; call sub_4305a0 (ret 0xc); edi = eax
+          edi = edi.initPlayer(s0, s1, s2);  // 0x404100..0x404107: ecx = edi; call sub_4305a0 (ret 0xc); edi = eax
         }
         esi = edi;                            // 0x404109: mov esi, edi
         this.field_0x8.registerObject(esi);      // 0x40410b..0x404113: push esi; ecx = world; call sub_43a990 (ret 4)
@@ -59,7 +59,7 @@ export class CControl_Id02 extends CControl {
             const s2 = this.field_0x10;       // 0x40423d: push dword [ebx+0x10] (int16 widened push, forwarded to sub_4305a0)
             const s1 = this.field_0x8;        // 0x404240..0x404243: ecx = [ebx+8]; push ecx
             const s0 = s1.getStartingMoney();        // 0x404244: call sub_404c20; 0x404249: push eax
-            edi = sub_4383e0(edi, s0, s1, s2);   // 0x40424a..0x404251: ecx = edi; call sub_4383e0 (ret 0xc); edi = eax
+            edi = edi.initLocalPlayer(s0, s1, s2);   // 0x40424a..0x404251: ecx = edi; call sub_4383e0 (ret 0xc); edi = eax
           }
           esi = edi;                          // 0x404253: mov esi, edi
           this.field_0x8.registerObject(esi);    // 0x404255..0x40425b: push esi; ecx = [ebx+8]; call sub_43a990
@@ -71,7 +71,7 @@ export class CControl_Id02 extends CControl {
             const s2 = this.field_0x10;       // 0x40427b: push dword [ebx+0x10] (int16 widened push, forwarded to sub_4305a0)
             const s1 = this.field_0x8;        // 0x40427e..0x404281: ecx = [ebx+8]; push ecx
             const s0 = s1.getStartingMoney();        // 0x404282: call sub_404c20; 0x404287: push eax
-            edi = sub_461510(edi, s0, s1, s2);   // 0x404288..0x40428f: ecx = edi; call sub_461510 (ret 0xc); edi = eax
+            edi = edi.initAIPlayer(s0, s1, s2);   // 0x404288..0x40428f: ecx = edi; call sub_461510 (ret 0xc); edi = eax
           }
           esi = edi;                          // 0x404291: mov esi, edi
           this.field_0x8.registerObject(esi);    // 0x404293..0x404299: push esi; ecx = [ebx+8]; call sub_43a990
@@ -101,7 +101,7 @@ export class CControl_Id02 extends CControl {
       if (edi) {                              // 0x404164..0x404166: test edi, edi; je 0x404178
         zeroInit(edi, 'CHotelHQ');            // decision X2 (ctor sub_415090, vtable 0x477644)
         // 0x404168..0x404171: push esi; push dword [ebp-0x14]; push dword [ebx+8]; ecx = edi; call sub_415090 (ret 0xc)
-        edi = sub_415090(edi, this.field_0x8, var_14.get(), esi);   // 0x404176: edi = eax
+        edi = edi.initHotelHQ(this.field_0x8, var_14.get(), esi);   // 0x404176: edi = eax
       }
       this.field_0x8.registerObject(edi);        // 0x404178..0x404181: push edi; ecx = world ([ebp-4]); call sub_43a990
       let var_10: any = sub_46a378(0xfc);          // 0x404186..0x404195: push 0xfc; call operator new; [ebp-0x10] = eax
@@ -111,7 +111,7 @@ export class CControl_Id02 extends CControl {
         //                     only edi; esi and 0 stay on the stack as sub_42a150's 3rd/4th slots)
         const eax_3 = this.field_0x8.findFreeRoadCellNearObject(edi);
         // 0x4041a8..0x4041b1: push eax; push dword [world ptr] (world); ecx = [ebp-0x10]; call sub_42a150 (ret 0x10)
-        var_10 = sub_42a150(var_10, this.field_0x8, eax_3, 0, esi);   // 0x4041b6: [ebp-0x10] = eax
+        var_10 = var_10.initCharacter(this.field_0x8, eax_3, 0, esi);   // 0x4041b6: [ebp-0x10] = eax
       }
       this.field_0x8.registerObject(var_10);     // 0x4041b9..0x4041c1: push [ebp-0x10]; ecx = world; call sub_43a990
       let var_c: any = sub_46a378(0xfc);           // 0x4041c6..0x4041d5: push 0xfc; call operator new; [ebp-0xc] = eax
@@ -120,7 +120,7 @@ export class CControl_Id02 extends CControl {
         // 0x4041da..0x4041e3: push esi; push 1; push edi; ecx = world; call sub_43b955 (ret 4: consumes only edi)
         const eax_4 = this.field_0x8.findFreeRoadCellNearObject(edi);
         // 0x4041e8..0x4041f1: push eax; push world; ecx = [ebp-0xc]; call sub_42a150 (ret 0x10)
-        var_c = sub_42a150(var_c, this.field_0x8, eax_4, 1, esi);     // 0x4041f6: [ebp-0xc] = eax
+        var_c = var_c.initCharacter(this.field_0x8, eax_4, 1, esi);     // 0x4041f6: [ebp-0xc] = eax
       }
       this.field_0x8.registerObject(var_c);      // 0x4041f9..0x404201: push [ebp-0xc]; ecx = world; call sub_43a990
       if (var_18 !== 0) {                     // 0x404206..0x40420a: cmp dword [ebp-0x18], 0; je 0x404216
@@ -152,31 +152,34 @@ export class CControl_Id02 extends CControl {
       // 0x404315..0x40431d: lea ecx,[esi+0x13]; push ecx; ecx = ebx; call [vt+0xc] (string into char[0x65])
       return stream.vtc(this.field_0x13);   // eax = its result at 0x404323
     }
+
+    // Port of sub_404326 — PseudoC-result/sub_404326.c; ghidra fcn.00404326.c; disasm 0x404326
+    // factory default ctor (fastcall, ecx = this), plain `ret` (0x404351).
+    /** Default constructor (CControl_Id02). */
+    initControlId02Default(): any {
+      this.initFactoryObject();                       // 0x40432c..0x40432e: ecx = ebx; CFactoryObject ctor
+      setClass(this, CControl);                // 0x404333: mov dword [ebx], 0x475ec4 (CControl, inlined)
+      setClass(this, CControl_Id02);                // 0x404339: mov dword [ebx], 0x4760d0
+      this.field_0x10 = 0;                    // 0x40433f: mov word [ebx+0x10], 0
+      const al = 0;                           // 0x404345: xor eax, eax
+      this.field_0x12 = al;                   // 0x404347: mov byte [ebx+0x12], al
+      this.field_0x13[0] = al;                // 0x40434a: mov byte [ebx+0x13], al
+      return this;                            // 0x40434d: mov eax, ebx
+    }
+
+    // Port of sub_404352 — PseudoC-result/sub_404352.c; ghidra fcn.00404352.c; disasm 0x404352
+    // ctor: thiscall (this, id, kind, name), ret 0xc (0x40438c).
+    /** Constructor (CControl_Id02). */
+    initControlId02(id: any, kind: any, name: any): any {
+      this.initFactoryObject();                       // 0x404358..0x40435a: ecx = ebx; CFactoryObject ctor
+      setClass(this, CControl);                // 0x40435f: mov dword [ebx], 0x475ec4 (CControl, inlined)
+      setClass(this, CControl_Id02);                // 0x404365: mov dword [ebx], 0x4760d0
+      this.field_0x10 = (id << 16) >> 16;   // 0x40436b..0x40436f: ax = word [ebp+8]; mov word [ebx+0x10], ax
+      this.field_0x12 = (kind << 24) >> 24;   // 0x404373..0x404376: al = byte [ebp+0xc]; mov byte [ebx+0x12], al
+      // 0x404379..0x404385: push [ebp+0x10]; lea eax,[ebx+0x13]; push eax; call sub_469210 (strcpy, cdecl); add esp, 8
+      // UNVERIFIED: original can overflow field_0x13 (char[0x65]) here (X8, strcpy with no length limit).
+      sub_469210(this.field_0x13, name);
+      return this;                            // 0x404388: mov eax, ebx
+    }
 }
 
-// Port of sub_404326 — PseudoC-result/sub_404326.c; ghidra fcn.00404326.c; disasm 0x404326
-// factory default ctor (fastcall, ecx = this), plain `ret` (0x404351).
-export function sub_404326(arg1: any) {
-  sub_404ba0(arg1);                       // 0x40432c..0x40432e: ecx = ebx; CFactoryObject ctor
-  setClass(arg1, CControl);                // 0x404333: mov dword [ebx], 0x475ec4 (CControl, inlined)
-  setClass(arg1, CControl_Id02);                // 0x404339: mov dword [ebx], 0x4760d0
-  arg1.field_0x10 = 0;                    // 0x40433f: mov word [ebx+0x10], 0
-  const al = 0;                           // 0x404345: xor eax, eax
-  arg1.field_0x12 = al;                   // 0x404347: mov byte [ebx+0x12], al
-  arg1.field_0x13[0] = al;                // 0x40434a: mov byte [ebx+0x13], al
-  return arg1;                            // 0x40434d: mov eax, ebx
-}
-
-// Port of sub_404352 — PseudoC-result/sub_404352.c; ghidra fcn.00404352.c; disasm 0x404352
-// ctor: thiscall (this, id, kind, name), ret 0xc (0x40438c).
-export function sub_404352(arg1: any, arg2: any, arg3: any, arg4: any) {
-  sub_404ba0(arg1);                       // 0x404358..0x40435a: ecx = ebx; CFactoryObject ctor
-  setClass(arg1, CControl);                // 0x40435f: mov dword [ebx], 0x475ec4 (CControl, inlined)
-  setClass(arg1, CControl_Id02);                // 0x404365: mov dword [ebx], 0x4760d0
-  arg1.field_0x10 = (arg2 << 16) >> 16;   // 0x40436b..0x40436f: ax = word [ebp+8]; mov word [ebx+0x10], ax
-  arg1.field_0x12 = (arg3 << 24) >> 24;   // 0x404373..0x404376: al = byte [ebp+0xc]; mov byte [ebx+0x12], al
-  // 0x404379..0x404385: push [ebp+0x10]; lea eax,[ebx+0x13]; push eax; call sub_469210 (strcpy, cdecl); add esp, 8
-  // UNVERIFIED: original can overflow field_0x13 (char[0x65]) here (X8, strcpy with no length limit).
-  sub_469210(arg1.field_0x13, arg4);
-  return arg1;                            // 0x404388: mov eax, ebx
-}

@@ -32,7 +32,7 @@ import { sub_41ef30, sub_436c30 } from "./CApp_part6.js";
 import { sub_45c350, sub_45c400, sub_45c472 } from "./CNameList_45c350.js";
 import { sub_467000 } from "./CStringTable.js";
 import { sub_472c6e } from "./_stubs.js";
-import { sub_4060a1, sub_406996, sub_407d50, sub_418fc0, sub_4191e0, sub_43e618, sub_43eae0, sub_43ee10 } from "./classes.ts";
+import { sub_418fc0, sub_4191e0, sub_43eae0, sub_43ee10 } from "./classes.ts";
 import { sub_469210, sub_46a378, sub_46af0c, sub_46b37c } from "./crt.js";
 import { sub_407830, sub_407ce7, sub_407d14 } from "./free_402000.js";
 import { sub_408b87 } from "./free_407e51.js";
@@ -57,11 +57,11 @@ export function sub_41f070(arg1, s0) {
 // Also fills the globals data_488c10..data_488c24 with strings group 0xe, idx 0..5.
 export function sub_433db0(arg1) {
   const ebx = arg1;                                   // 0x433db9: mov ebx, ecx
-  sub_406996(ebx.field_0x20);                         // 0x433dbb..0x433dbe: lea ecx, [ebx+0x20]; call sub_406996 (CTextWidget2 ctor)
+  ebx.field_0x20.initTextWidget2();                         // 0x433dbb..0x433dbe: lea ecx, [ebx+0x20]; call sub_406996 (CTextWidget2 ctor)
   sub_45c350(ebx.field_0xc8);                         // 0x433dc3..0x433dc9: lea ecx, [ebx+0xc8]; call sub_45c350
-  sub_406996(ebx.field_0xe8);                         // 0x433dce..0x433dd4: lea ecx, [ebx+0xe8]; call sub_406996
-  sub_406996(ebx.field_0x194);                        // 0x433dd9..0x433ddf: lea ecx, [ebx+0x194]; call sub_406996
-  sub_4060a1(ebx.field_0x234);                        // 0x433de4..0x433dea: lea ecx, [ebx+0x234]; call sub_4060a1 (CTextWidget ctor)
+  ebx.field_0xe8.initTextWidget2();                         // 0x433dce..0x433dd4: lea ecx, [ebx+0xe8]; call sub_406996
+  ebx.field_0x194.initTextWidget2();                        // 0x433dd9..0x433ddf: lea ecx, [ebx+0x194]; call sub_406996
+  ebx.field_0x234.initTextWidget();                        // 0x433de4..0x433dea: lea ecx, [ebx+0x234]; call sub_4060a1 (CTextWidget ctor)
   sub_45f730(ebx.field_0x288);                        // 0x433def..0x433df5: lea ecx, [ebx+0x288]; call sub_45f730 (CList init)
   sub_45fab8(ebx.field_0x2a8);                        // 0x433dfa..0x433e00: lea ecx, [ebx+0x2a8]; call sub_45fab8 (CList init)
   sub_45f400(ebx.field_0x2bc);                        // 0x433e05..0x433e0b: lea ecx, [ebx+0x2bc]; call sub_45f400 (CList init)
@@ -258,7 +258,7 @@ export function sub_434366(arg1) {
     // 0x43439c..0x4343a9: push 0x11c; call sub_46a378 (operator new); add esp, 0x4; mov ebx, eax
     let ebx = zeroInit(sub_46a378(0x11c), 'CBuffer256'); // decision X2: new memory is zero-filled
     if (ebx !== 0) {                                  // 0x4343ab..0x4343ad: test ebx, ebx; je 0x4343b8
-      ebx = sub_43e618(ebx);                          // 0x4343af..0x4343b6: ecx = ebx; call sub_43e618 (CBuffer256 ctor); mov ebx, eax
+      ebx = ebx.initBuffer256();                          // 0x4343af..0x4343b6: ecx = ebx; call sub_43e618 (CBuffer256 ctor); mov ebx, eax
     }
     if (ebx !== 0) {                                  // 0x4343b8..0x4343ba: test ebx, ebx; je 0x434408
       const var_4 = sub_434440(esi);                  // 0x4343bc..0x4343c3: ecx = esi; call sub_434440; mov [ebp-0x4], eax
@@ -304,9 +304,9 @@ export function sub_434440(arg1) {
 export function sub_434460(arg1) {
   const ebx = arg1;                                   // 0x434468: mov ebx, ecx
   const var_28 = zeroInit({}, 'CDib');                // [ebp-0x28] stack CDib (decision X2 for stack-local structs)
-  sub_407d50(var_28);                                 // 0x43446a..0x43446d: lea ecx, [ebp-0x28]; call sub_407d50 (CDib ctor)
+  var_28.initDib();                                 // 0x43446a..0x43446d: lea ecx, [ebp-0x28]; call sub_407d50 (CDib ctor)
   const var_20 = zeroInit({}, 'CDib');                // [ebp-0x20] stack CDib (decision X2 for stack-local structs)
-  sub_407d50(var_20);                                 // 0x434472..0x434475: lea ecx, [ebp-0x20]; call sub_407d50 (CDib ctor)
+  var_20.initDib();                                 // 0x434472..0x434475: lea ecx, [ebp-0x20]; call sub_407d50 (CDib ctor)
   const var_18 = sub_407800(G.data_477994);           // 0x43447a..0x434485: ecx = [0x477994]; call sub_407800; mov [ebp-0x18], eax
   const var_10 = sub_407820(G.data_477994);           // 0x434488..0x434493: ecx = [0x477994]; call sub_407820; mov [ebp-0x10], eax
   const eax = ebx.field_0x8;                          // 0x434496: mov eax, [ebx+0x8]
@@ -404,7 +404,7 @@ export function sub_4345f1(arg1) {
   let esi = zeroInit(sub_46a378(0x11c), 'CBuffer256'); // decision X2: new memory is zero-filled
   eax = esi;
   if (esi !== 0) {                                    // 0x43468d..0x43468f: test esi, esi; je 0x43469a
-    eax = sub_43e618(esi);                            // 0x434691..0x434693: ecx = esi; call sub_43e618 (CBuffer256 ctor)
+    eax = esi.initBuffer256();                            // 0x434691..0x434693: ecx = esi; call sub_43e618 (CBuffer256 ctor)
     esi = eax;                                        // 0x434698: mov esi, eax
   }
   if (esi !== 0) {                                    // 0x43469a..0x43469c: test esi, esi; je 0x4346eb

@@ -5,7 +5,7 @@
 import { zeroInit } from "../runtime/layouts.js";
 import { sub_41f2b0, sub_41f2c7, sub_41f3c2, sub_41f3e0, sub_41f670 } from "./CList.js";
 import { sub_402cb0 } from "./CPtr.js";
-import { setClass, sub_417620 } from "./classes.ts";
+import { setClass } from "./classes.ts";
 import { sub_46a378, sub_46af0c } from "./crt.js";
 // </imports>
 
@@ -76,7 +76,7 @@ export class CObList_Sched {
         if (ebx) {                          // 0x416906..0x416908: test ebx, ebx; je 0x416926
             const eax = sub_402cb0(var_4, time);   // 0x41690a..0x416910: push dword [ebp+0x10]; lea ecx, [ebp-4]; call sub_402cb0
             // 0x416915..0x416924: push dword [eax]; push dword [ebp+0xc]; push dword [ebp+8]; mov ecx, ebx; call sub_417620; mov ebx, eax
-            ebx = sub_417620(ebx, target, code, eax.field_0x0);
+            ebx = ebx.initRefItem4777f0(target, code, eax.field_0x0);
         }
         // 0x416926..0x41692f: push ebx; push 8; ecx = [ebp-8] + 4; call sub_41f3e0
         return sub_41f3e0(this.field_0x4, 8, ebx);
@@ -130,6 +130,15 @@ export class CObList_Sched {
         return this;                        // 0x4177b7: mov eax, ebx
     }
 
+    // Port of sub_4177c0 — PseudoC-result/sub_4177c0.c; ghidra (absent); disasm 0x4177c0
+    // Ctor (vector-ctor callback of sub_416e35). fastcall (ecx = this), plain ret. Returns this.
+    /** Constructor (CObList_Sched). */
+    initObListSched(): any {
+        sub_41f2b0(this.field_0x4);         // 0x4177c6..0x4177c9: lea ecx, [ebx+4]; call sub_41f2b0 (CList init)
+        setClass(this, CObList_Sched);            // 0x4177ce: mov dword [ebx], 0x477828
+        return this;                        // 0x4177d4: mov eax, ebx
+    }
+
     vt4(...args: any[]): any { return (this as any).seekEventCode(...args); }   // call sites not yet resolved
 
     vt8(...args: any[]): any { return (this as any).seek(...args); }   // call sites not yet resolved
@@ -143,10 +152,3 @@ export class CObList_Sched {
     vt18(...args: any[]): any { return (this as any).removeCurrent(...args); }   // call sites not yet resolved
 }
 
-// Port of sub_4177c0 — PseudoC-result/sub_4177c0.c; ghidra (absent); disasm 0x4177c0
-// Ctor (vector-ctor callback of sub_416e35). fastcall (ecx = this), plain ret. Returns this.
-export function sub_4177c0(arg1: any) {
-    sub_41f2b0(arg1.field_0x4);         // 0x4177c6..0x4177c9: lea ecx, [ebx+4]; call sub_41f2b0 (CList init)
-    setClass(arg1, CObList_Sched);            // 0x4177ce: mov dword [ebx], 0x477828
-    return arg1;                        // 0x4177d4: mov eax, ebx
-}

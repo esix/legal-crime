@@ -18,7 +18,6 @@ import { CreatePalette, DeleteObject, GetNearestPaletteIndex, Sleep } from "../r
 import { sub_407800, sub_407820 } from "./CApp_part1.js";
 import { sub_41ab62 } from "./CApp_part2.js";
 import { sub_41d670 } from "./CApp_part5.js";
-import { sub_407d50 } from "./classes.ts";
 import { sub_46a378, sub_46af0c } from "./crt.js";
 import { sub_407830, sub_407ce7 } from "./free_402000.js";
 import { sub_408b87 } from "./free_407e51.js";
@@ -100,9 +99,9 @@ export function sub_408f60(arg1, s0) {
 export function sub_408f86(arg1) {
   const ebx = arg1;                                   // 0x408f8e: mov ebx, ecx
   const var_1c = zeroInit({}, 'CDib');                // [ebp-0x1c] stack CDib (decision X2 for stack-local structs)
-  sub_407d50(var_1c);                                 // 0x408f90..0x408f93: lea ecx, [ebp-0x1c]; call sub_407d50 (CDib ctor)
+  var_1c.initDib();                                 // 0x408f90..0x408f93: lea ecx, [ebp-0x1c]; call sub_407d50 (CDib ctor)
   const var_14 = zeroInit({}, 'CDib');                // [ebp-0x14] stack CDib (decision X2 for stack-local structs)
-  sub_407d50(var_14);                                 // 0x408f98..0x408f9b: lea ecx, [ebp-0x14]; call sub_407d50 (CDib ctor)
+  var_14.initDib();                                 // 0x408f98..0x408f9b: lea ecx, [ebp-0x14]; call sub_407d50 (CDib ctor)
   const var_c = sub_407800(G.data_477994);            // 0x408fa0..0x408fab: ecx = [0x477994]; call sub_407800; mov [ebp-0xc], eax
   const var_4 = sub_407820(G.data_477994);            // 0x408fae..0x408fb9: ecx = [0x477994]; call sub_407820; mov [ebp-0x4], eax
   const eax = ebx.field_0x8;                          // 0x408fbc: mov eax, [ebx+0x8]

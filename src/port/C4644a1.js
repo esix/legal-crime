@@ -32,7 +32,6 @@ import { sub_4072c0, sub_407800, sub_407820, sub_414b40 } from "./CApp_part1.js"
 import { sub_41ab62 } from "./CApp_part2.js";
 import { sub_41d670 } from "./CApp_part5.js";
 import { sub_4269b0, sub_448336, sub_448350, sub_448393, sub_4483d4 } from "./CMapList.js";
-import { sub_406996, sub_407d50 } from "./classes.ts";
 import { sub_469210, sub_469274, sub_46a378, sub_46af0c, sub_46ca33 } from "./crt.js";
 import { sub_407830, sub_407ce7 } from "./free_402000.js";
 import { sub_419290, sub_41a648 } from "./free_4167a0.js";
@@ -59,7 +58,7 @@ export function sub_4644a1(arg1) {
   sub_46ca33();                                       // 0x4644a4..0x4644a9: mov eax, 0x1028; call sub_46ca33 (stack probe)
   const var_1028 = arg1;                              // 0x4644b1: mov [ebp-0x1028], ecx
   sub_448336(var_1028.field_0x14);                    // 0x4644b7..0x4644c0: ecx = this+0x14; call sub_448336 (CMapList ctor)
-  sub_406996(var_1028.field_0x28);                    // 0x4644c5..0x4644ce: ecx = this+0x28; call sub_406996 (CTextWidget2 ctor)
+  var_1028.field_0x28.initTextWidget2();                    // 0x4644c5..0x4644ce: ecx = this+0x28; call sub_406996 (CTextWidget2 ctor)
   if (G.data_49169c === 0) {                          // 0x4644d3..0x4644db: cmp word [0x49169c], 0x0; jne 0x464743
     // [ebp-0x1024] char[0x1000] stack buffer (0x1024 - 0x24); raw byte buffer (§12b/§12c).
     // UNVERIFIED: stack-uninitialised in the original; every use below first writes byte 0 and lets the callee fill it.
@@ -286,9 +285,9 @@ export function sub_464918(arg1, s0) {
 export function sub_464996(arg1) {
   const ebx = arg1;                                   // 0x46499e: mov ebx, ecx
   const var_1c = zeroInit({}, 'CDib');                // [ebp-0x1c] stack CDib (decision X2 for stack-local structs)
-  sub_407d50(var_1c);                                 // 0x4649a0..0x4649a3: lea ecx, [ebp-0x1c]; call sub_407d50 (CDib ctor)
+  var_1c.initDib();                                 // 0x4649a0..0x4649a3: lea ecx, [ebp-0x1c]; call sub_407d50 (CDib ctor)
   const var_14 = zeroInit({}, 'CDib');                // [ebp-0x14] stack CDib (decision X2 for stack-local structs)
-  sub_407d50(var_14);                                 // 0x4649a8..0x4649ab: lea ecx, [ebp-0x14]; call sub_407d50 (CDib ctor)
+  var_14.initDib();                                 // 0x4649a8..0x4649ab: lea ecx, [ebp-0x14]; call sub_407d50 (CDib ctor)
   const var_c = sub_407800(G.data_477994);            // 0x4649b0..0x4649bb: ecx = [0x477994]; call sub_407800; mov [ebp-0xc], eax
   const var_4 = sub_407820(G.data_477994);            // 0x4649be..0x4649c9: ecx = [0x477994]; call sub_407820; mov [ebp-0x4], eax
   const eax = ebx.field_0x8;                          // 0x4649cc: mov eax, [ebx+0x8]

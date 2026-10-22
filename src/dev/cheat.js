@@ -25,7 +25,7 @@
 // <imports>
 import { sub_420a90 } from '../port/CPtr.js';
 import { sub_467000 } from '../port/CStringTable.js';
-import { CCommand_Id21, CCommand_Id22, CCommand_Id30, CHotelHQ, CMapObject, CNetMsg_49137c, CNetMsg_491394, CNetMsg_4913ac, CNetMsg_4913b8, CNetMsg_4913c4, CNetMsg_4913d0, CNetMsg_4913dc, CNetMsg_4913e8, CNetMsg_491400, CNetMsg_49140c, CNetMsg_491418, CNetMsg_491424, sub_42a150, sub_42edf0 } from '../port/classes.ts';
+import { CCommand_Id21, CCommand_Id22, CCommand_Id30, CHotelHQ, CMapObject, CNetMsg_49137c, CNetMsg_491394, CNetMsg_4913ac, CNetMsg_4913b8, CNetMsg_4913c4, CNetMsg_4913d0, CNetMsg_4913dc, CNetMsg_4913e8, CNetMsg_491400, CNetMsg_49140c, CNetMsg_491418, CNetMsg_491424 } from '../port/classes.ts';
 import { sub_46a378 } from '../port/crt.js';
 import { sub_408a70, sub_408a92 } from '../port/free_407e51.js';
 import { sub_468006 } from '../port/free_4670a5.js';
@@ -163,11 +163,11 @@ function addTroop(type, count = 1) {
         if (t !== 5) {                                       // 0x4275c8: cmp type, 5
             unit = zeroInit(sub_46a378(0xfc), 'CCharacter'); // 0x4275d0: operator new(0xfc); decision X2
             const host = world.findFreeRoadCellNearObject(anchor.obj);      // 0x4275f1..0x4275fc: free road cell near the anchor
-            unit = sub_42a150(unit, world, host, t, local);  // 0x427601..0x427609: CCharacter ctor
+            unit = unit.initCharacter(world, host, t, local);  // 0x427601..0x427609: CCharacter ctor
         } else {
             unit = zeroInit(sub_46a378(0x10c), 'CCadillac'); // 0x427614: operator new(0x10c); decision X2
             const host = world.findFreeUnrestrictedRoadCellNearObject(anchor.obj);      // 0x427630..0x427639: free road cell (car variant)
-            unit = sub_42edf0(unit, world, host, local);     // 0x42763e..0x427647: CCadillac ctor
+            unit = unit.initCadillac(world, host, local);     // 0x42763e..0x427647: CCadillac ctor
         }
         world.registerObject(unit);                             // 0x427650..0x427657: insert into the world
     }

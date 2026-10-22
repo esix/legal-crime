@@ -55,7 +55,7 @@ import { sub_4089a0 } from "./CSoundSlot.js";
 import { sub_433db0, sub_434260, sub_434340, sub_434366, sub_434420, sub_434700 } from "./CStartNetScreen_part1.js";
 import { sub_435f75, sub_436502, sub_436560, sub_4368a0 } from "./CStartNetScreen_part3.js";
 import { sub_467000 } from "./CStringTable.js";
-import { CCDAudio, sub_43a5a7, sub_442b70, sub_442d60, sub_447930 } from "./classes.ts";
+import { CCDAudio, sub_442d60 } from "./classes.ts";
 import { sub_469210, sub_46a378, sub_46af0c } from "./crt.js";
 import { sub_408b87, sub_408be2 } from "./free_407e51.js";
 import { sub_437280 } from "./free_433b20.js";
@@ -555,7 +555,7 @@ export function sub_41adb0(ecx, s0, s1, s2, s3) {
                 if (ebx) {                              // e.g. 0x41b472..0x41b474: test ebx, ebx; je 0x41b487
                     zeroInit(ebx, 'CCommand_Id36');     // decision X2: new memory is zero-filled
                     // e.g. 0x41b476..0x41b485: push k; push [esi+0xd878]; mov ecx, ebx; call 0x447930; mov ebx, eax
-                    ebx = sub_447930(ebx, esi.field_0xd878, k);
+                    ebx = ebx.initCommandId36(esi.field_0xd878, k);
                 }
                 // e.g. 0x41b487..0x41b48e: push ebx; mov ecx, [esi+0xd878]; call 0x43b297
                 esi.field_0xd878.issueCommand(ebx);
@@ -656,7 +656,7 @@ export function sub_41adb0(ecx, s0, s1, s2, s3) {
                             ebx = sub_46a378(0x10c);    // 0x41be6e..0x41be7b: push 0x10c; call 0x46a378; mov ebx, eax
                             if (ebx) {                  // 0x41be7d..0x41be7f: test ebx, ebx; je 0x41be8a
                                 zeroInit(ebx, 'CPacket');   // decision X2: new memory is zero-filled
-                                ebx = sub_442b70(ebx);  // 0x41be81..0x41be88: mov ecx, ebx; call 0x442b70; mov ebx, eax
+                                ebx = ebx.initPacket();  // 0x41be81..0x41be88: mov ecx, ebx; call 0x442b70; mov ebx, eax
                             }
                             if (ebx) {                  // 0x41be8a..0x41be8c: test ebx, ebx; je 0x41bed9
                                 // 0x41be8e..0x41be99: push 0; push 2; push 9; mov ecx, 0x4a0cc0; call 0x467000 —
@@ -771,7 +771,7 @@ export function sub_41adb0(ecx, s0, s1, s2, s3) {
                         if (ebx) {                      // 0x41c091..0x41c093: test ebx, ebx; je 0x41c0a4
                             zeroInit(ebx, 'CWorld');    // decision X2: new memory is zero-filled
                             // 0x41c095..0x41c0a2: push 0; push 0; push 1; mov ecx, ebx; call 0x43a5a7; mov ebx, eax
-                            ebx = sub_43a5a7(ebx, 1, 0, 0);
+                            ebx = ebx.initWorldC(1, 0, 0);
                         }
                         esi.field_0xd878 = ebx;         // 0x41c0a4: mov [esi+0xd878], ebx
                         if (!ebx) {                     // 0x41c0aa..0x41c0ac: test ebx, ebx; je 0x41b077

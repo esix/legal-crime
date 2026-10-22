@@ -3,17 +3,8 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { sub_467000 } from "./CStringTable.js";
-import { CStaticObject, setClass, sub_4027e0, sub_430220 } from "./classes.ts";
+import { CStaticObject, setClass } from "./classes.ts";
 // </imports>
-
-// Port of sub_420b70 — PseudoC-result/sub_420b70.c; ghidra fcn.00420b70.c; disasm 0x420b70
-// ctor: thiscall (this, s0, s1), ret 8 (0x420b8d).
-export function sub_420b70(arg1: any, arg2: any, arg3: any) {
-  // 0x420b76..0x420b7e: push [ebp+0xc]; push [ebp+8]; ecx = this; call sub_4027e0 (CStaticObject ctor)
-  sub_4027e0(arg1, arg2, arg3);
-  setClass(arg1, CRoad);        // 0x420b83: mov dword [ebx], 0x47d0bc
-  return arg1;                    // 0x420b89: mov eax, ebx
-}
 
 // vtable 0x47d0bc
 export class CRoad extends CStaticObject {
@@ -92,13 +83,25 @@ export class CRoad extends CStaticObject {
       }
     }
 
+    // Port of sub_420b70 — PseudoC-result/sub_420b70.c; ghidra fcn.00420b70.c; disasm 0x420b70
+    // ctor: thiscall (this, s0, s1), ret 8 (0x420b8d).
+    /** Constructor (CRoad). */
+    initRoad(arg2: any, arg3: any): any {
+      // 0x420b76..0x420b7e: push [ebp+0xc]; push [ebp+8]; ecx = this; call sub_4027e0 (CStaticObject ctor)
+      this.initStaticObject(arg2, arg3);
+      setClass(this, CRoad);        // 0x420b83: mov dword [ebx], 0x47d0bc
+      return this;                    // 0x420b89: mov eax, ebx
+    }
+
+    // Port of sub_430260 — PseudoC-result/sub_430260.c; ghidra fcn.00430260.c; disasm 0x430260
+    // ctor: fastcall (this), plain ret (0x430277).
+    /** Constructor (CRoad). */
+    initRoadDefault(): any {
+      this.initStaticObjectDefault();               // 0x430266..0x430268: ecx = ebx; call sub_430220 (CStaticObject ctor)
+      setClass(this, CRoad);        // 0x43026d: mov dword [ebx], 0x47d0bc
+      return this;                    // 0x430273: mov eax, ebx
+    }
+
     vt170(...args: any[]): any { return (this as any).isRestrictedRoad(...args); }   // call sites not yet resolved
 }
 
-// Port of sub_430260 — PseudoC-result/sub_430260.c; ghidra fcn.00430260.c; disasm 0x430260
-// ctor: fastcall (this), plain ret (0x430277).
-export function sub_430260(arg1: any) {
-  sub_430220(arg1);               // 0x430266..0x430268: ecx = ebx; call sub_430220 (CStaticObject ctor)
-  setClass(arg1, CRoad);        // 0x43026d: mov dword [ebx], 0x47d0bc
-  return arg1;                    // 0x430273: mov eax, ebx
-}

@@ -34,7 +34,7 @@ import { sub_41ea00 } from "./CApp_part6.js";
 import { sub_447a41, sub_447bf4, sub_447c10, sub_4481a5 } from "./CInfoWindow.js";
 import { sub_444920, sub_444936, sub_444a70 } from "./CObjList444920.js";
 import { sub_467000 } from "./CStringTable.js";
-import { sub_4060a1, sub_406996, sub_407d50, sub_418fc0, sub_419080, sub_4190e0, sub_442b70, sub_442d60, sub_443fd0 } from "./classes.ts";
+import { sub_418fc0, sub_419080, sub_4190e0, sub_442d60, sub_443fd0 } from "./classes.ts";
 import { sub_469210, sub_46956c, sub_46a378, sub_46af0c } from "./crt.js";
 import { sub_407830, sub_407ce7 } from "./free_402000.js";
 import { sub_408ad0, sub_408b87, sub_408e60 } from "./free_407e51.js";
@@ -48,8 +48,8 @@ import { sub_443ae4, sub_4449f0, sub_444aa0 } from "./free_443ae4.js";
 // ctor. __thiscall/fastcall: ecx = this (@0x417867), plain `ret` (0x417a31). Returns this (0x417a2b).
 export function sub_417860(arg1) {
   const ebx = arg1;                                   // 0x417867: mov ebx, ecx
-  sub_406996(ebx.field_0x10);                         // 0x417869..0x41786c: lea ecx, [ebx+0x10]; call sub_406996 (CTextWidget2 ctor)
-  sub_4060a1(ebx.field_0xb0);                         // 0x417871..0x417877: lea ecx, [ebx+0xb0]; call sub_4060a1 (CTextWidget ctor)
+  ebx.field_0x10.initTextWidget2();                         // 0x417869..0x41786c: lea ecx, [ebx+0x10]; call sub_406996 (CTextWidget2 ctor)
+  ebx.field_0xb0.initTextWidget();                         // 0x417871..0x417877: lea ecx, [ebx+0xb0]; call sub_4060a1 (CTextWidget ctor)
   sub_444920(ebx.field_0xfc);                         // 0x41787c..0x417882: lea ecx, [ebx+0xfc]; call sub_444920 (list init)
   ebx.field_0x0 = 0;                                  // 0x417887..0x417889: xor eax, eax; mov [ebx], eax
   ebx.field_0x4 = 0;                                  // 0x41788b: mov [ebx+0x4], eax
@@ -162,9 +162,9 @@ export function sub_417ae6(arg1) {
 export function sub_417b13(arg1) {
   const ebx = arg1;                                   // 0x417b1b: mov ebx, ecx
   const var_1c = zeroInit({}, 'CDib');                // [ebp-0x1c] stack CDib (decision X2 for stack-local structs)
-  sub_407d50(var_1c);                                 // 0x417b1d..0x417b20: lea ecx, [ebp-0x1c]; call sub_407d50 (CDib ctor)
+  var_1c.initDib();                                 // 0x417b1d..0x417b20: lea ecx, [ebp-0x1c]; call sub_407d50 (CDib ctor)
   const var_14 = zeroInit({}, 'CDib');                // [ebp-0x14] stack CDib (decision X2 for stack-local structs)
-  sub_407d50(var_14);                                 // 0x417b25..0x417b28: lea ecx, [ebp-0x14]; call sub_407d50 (CDib ctor)
+  var_14.initDib();                                 // 0x417b25..0x417b28: lea ecx, [ebp-0x14]; call sub_407d50 (CDib ctor)
   const var_c = sub_407800(G.data_477994);            // 0x417b2d..0x417b38: ecx = [0x477994]; call sub_407800; mov [ebp-0xc], eax
   const var_4 = sub_407820(G.data_477994);            // 0x417b3b..0x417b46: ecx = [0x477994]; call sub_407820; mov [ebp-0x4], eax
   const eax = ebx.field_0x8;                          // 0x417b49: mov eax, [ebx+0x8]
@@ -582,7 +582,7 @@ export function sub_418500(arg1, s0, s1) {
       let ebx = sub_46a378(0x10c);
       zeroInit(ebx, 'CPacket');                       // decision X2: new memory is zero-filled (ctor sub_442b70 = CPacket)
       if (ebx !== 0) {                                // 0x41866f..0x418671: test ebx, ebx; je 0x41867c
-        ebx = sub_442b70(ebx);                        // 0x418673..0x41867a: mov ecx, ebx; call sub_442b70; mov ebx, eax
+        ebx = ebx.initPacket();                        // 0x418673..0x41867a: mov ecx, ebx; call sub_442b70; mov ebx, eax
       }
       if (ebx !== 0) {                                // 0x41867c..0x41867e: test ebx, ebx; je 0x4186fc
         const cx = lo16s(esi.field_0xf8);             // 0x418680: mov cx, word [esi+0xf8] (signed 16-bit test below)
@@ -749,7 +749,7 @@ export function sub_4187d7(arg1, s0) {
         zeroInit(ebx, 'CPacket');                     // decision X2: new memory is zero-filled (ctor sub_442b70 = CPacket)
         eax = ebx;
         if (ebx !== 0) {                              // 0x418980..0x418982: test ebx, ebx; je 0x41898d
-          ebx = sub_442b70(ebx);                      // 0x418984..0x41898b: mov ecx, ebx; call sub_442b70; mov ebx, eax
+          ebx = ebx.initPacket();                      // 0x418984..0x41898b: mov ecx, ebx; call sub_442b70; mov ebx, eax
           eax = ebx;
         }
         if (ebx !== 0) {                              // 0x41898d..0x41898f: test ebx, ebx; je 0x418a0d

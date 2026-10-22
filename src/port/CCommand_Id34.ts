@@ -7,30 +7,10 @@ import { zeroInit } from "../runtime/layouts.js";
 import { localRef } from "../runtime/mem.js";
 import { fcomSW, fromDouble, fromInt32 } from "../runtime/x87.js";
 import { sub_402cb0, sub_403430 } from "./CPtr.js";
-import { CCommandEx, CCommand_Id23, setClass, sub_426af5, sub_4284b0, sub_429ae0 } from "./classes.ts";
+import { CCommandEx, CCommand_Id23, setClass } from "./classes.ts";
 import { sub_46af0c } from "./crt.js";
 import { sub_416790 } from "./free_40f126.js";
 // </imports>
-
-// Port of sub_428bc8 — PseudoC-result/sub_428bc8.c; ghidra fcn.00428bc8.c; disasm 0x428bc8
-// ctor: thiscall (this, world, target, actor), ret 0xc (0x428bf0).
-export function sub_428bc8(arg1: any, arg2: any, arg3: any, arg4: any) {
-  // 0x428bce..0x428bdb: push 2; push [ebp+0x10]; push [ebp+0xc]; push [ebp+8]; ecx = this;
-  //                     call sub_4284b0 (CCommand_Id23 ctor, ret 0x10) -> (world, target, actor, mode 2)
-  sub_4284b0(arg1, arg2, arg3, arg4, 2);
-  setClass(arg1, CCommand_Id34);                // 0x428be0: mov dword [ebx], 0x483d24
-  arg1.field_0x60 = 0;                    // 0x428be6: mov word [ebx+0x60], 0
-  return arg1;                            // 0x428bec: mov eax, ebx
-}
-
-// Port of sub_428bf3 — PseudoC-result/sub_428bf3.c; ghidra fcn.00428bf3.c; disasm 0x428bf3
-// factory default ctor (fastcall, ecx = this), plain `ret` (0x428c10).
-export function sub_428bf3(arg1: any) {
-  sub_429ae0(arg1);                       // 0x428bf9..0x428bfb: ecx = this; CCommand_Id23 default ctor
-  setClass(arg1, CCommand_Id34);                // 0x428c00: mov dword [ebx], 0x483d24
-  arg1.field_0x60 = 0;                    // 0x428c06: mov word [ebx+0x60], 0
-  return arg1;                            // 0x428c0c: mov eax, ebx
-}
 
 // vtable 0x483d24
 export class CCommand_Id34 extends CCommand_Id23 {
@@ -108,7 +88,7 @@ export class CCommand_Id34 extends CCommand_Id23 {
         setClass(this, CCommand_Id34);              // 0x429a6a: mov dword [ebx], 0x483d24
         setClass(this, CCommand_Id23);              // 0x429a70: mov dword [ebx], 0x483a60 (CCommand_Id23, inlined)
         setClass(this, CCommandEx);              // 0x429a76: mov dword [ebx], 0x480bac (CCommandEx, inlined)
-        sub_426af5(this);                     // 0x429a7c..0x429a7e: ecx = ebx; CCommand dtor
+        this.destructCommand();                     // 0x429a7c..0x429a7e: ecx = ebx; CCommand dtor
         if (flags & 0x1) {                     // 0x429a83..0x429a87: test byte [ebp+8], 1; je 0x429a92
           sub_46af0c(this);                   // 0x429a89..0x429a8f: push ebx; call sub_46af0c (operator delete); add esp, 4
         }
@@ -132,6 +112,28 @@ export class CCommand_Id34 extends CCommand_Id23 {
       this.field_0x60 = (count << 16) >> 16;   // 0x429ac7..0x429ace: ax = word [ebp+8]; mov word [ecx+0x60], ax
       // ax-only: ax = word s0; the upper 16 bits of eax are the caller's stale eax.
       return this.field_0x60;
+    }
+
+    // Port of sub_428bc8 — PseudoC-result/sub_428bc8.c; ghidra fcn.00428bc8.c; disasm 0x428bc8
+    // ctor: thiscall (this, world, target, actor), ret 0xc (0x428bf0).
+    /** Constructor (CCommand_Id34). */
+    initCommandId34(world: any, target: any, actor: any): any {
+      // 0x428bce..0x428bdb: push 2; push [ebp+0x10]; push [ebp+0xc]; push [ebp+8]; ecx = this;
+      //                     call sub_4284b0 (CCommand_Id23 ctor, ret 0x10) -> (world, target, actor, mode 2)
+      this.initCommandId23(world, target, actor, 2);
+      setClass(this, CCommand_Id34);                // 0x428be0: mov dword [ebx], 0x483d24
+      this.field_0x60 = 0;                    // 0x428be6: mov word [ebx+0x60], 0
+      return this;                            // 0x428bec: mov eax, ebx
+    }
+
+    // Port of sub_428bf3 — PseudoC-result/sub_428bf3.c; ghidra fcn.00428bf3.c; disasm 0x428bf3
+    // factory default ctor (fastcall, ecx = this), plain `ret` (0x428c10).
+    /** Default constructor (CCommand_Id34). */
+    initCommandId34Default(): any {
+      this.initCommandId23Default();                       // 0x428bf9..0x428bfb: ecx = this; CCommand_Id23 default ctor
+      setClass(this, CCommand_Id34);                // 0x428c00: mov dword [ebx], 0x483d24
+      this.field_0x60 = 0;                    // 0x428c06: mov word [ebx+0x60], 0
+      return this;                            // 0x428c0c: mov eax, ebx
     }
 
     vt94(...args: any[]): any { return (this as any).getAttemptCount(...args); }   // call sites not yet resolved

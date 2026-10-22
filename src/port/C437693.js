@@ -24,7 +24,7 @@ import { idiv32, irem32, localRef, ult } from "../runtime/mem.js";
 import { sub_407820 } from "./CApp_part1.js";
 import { sub_41ab62 } from "./CApp_part2.js";
 import { sub_4372c0, sub_4372e0, sub_437310, sub_437320, sub_437331, sub_437342, sub_437353, sub_437370, sub_437450 } from "./CTile.js";
-import { CDib, sub_407d50 } from "./classes.ts";
+import { CDib } from "./classes.ts";
 import { sub_469274, sub_46956c, sub_46a378, sub_46ae64, sub_46af0c, sub_46af58, sub_46b2c8, sub_46b340, sub_46c9dc } from "./crt.js";
 import { sub_407830, sub_407ce7, sub_407d14 } from "./free_402000.js";
 import { sub_437280, sub_437390 } from "./free_433b20.js";
@@ -250,7 +250,7 @@ export function sub_437950(arg1, s0) {
   const var_24 = zeroInit({}, 'CDib'); // [ebp-0x24] stack CDib (decision X2 for stack-local structs)
   const var_530 = new Int8Array(0x400); // char [ebp-0x530..ebp-0x131] line buffer (stack, uninitialised)
   const var_130 = new Int8Array(0x100); // char [ebp-0x130..ebp-0x31] file name buffer (stack, uninitialised)
-  sub_407d50(var_24);                 // 0x43795e..0x437961: lea ecx, [ebp-0x24]; call 0x407d50 (CDib ctor)
+  var_24.initDib();                 // 0x43795e..0x437961: lea ecx, [ebp-0x24]; call 0x407d50 (CDib ctor)
   // 0x437966..0x437971: mov ecx, [0x477994]; call 0x407820; mov [ebp-0x1c], eax (IDirectDraw*)
   const var_1c = sub_407820(G.data_477994);
   // 0x437974..0x43797c: push 0x488d6a "r"; push [ebp+8]; call 0x46af58 (fopen)
@@ -477,7 +477,7 @@ export function sub_438085(arg1, s0) {
   const var_1c = zeroInit({}, 'CDib'); // [ebp-0x1c] stack CDib (decision X2 for stack-local structs)
   const var_520 = new Int8Array(0x400); // char [ebp-0x520..ebp-0x121] line buffer (stack, uninitialised)
   const var_120 = new Int8Array(0x100); // char [ebp-0x120..ebp-0x21] file name buffer (stack, uninitialised)
-  sub_407d50(var_1c);                 // 0x438093..0x438096: lea ecx, [ebp-0x1c]; call 0x407d50 (CDib ctor)
+  var_1c.initDib();                 // 0x438093..0x438096: lea ecx, [ebp-0x1c]; call 0x407d50 (CDib ctor)
   sub_407820(G.data_477994);          // 0x43809b..0x4380a1: mov ecx, [0x477994]; call 0x407820 (result unused)
   // 0x4380a6..0x4380ae: push 0x488ef2 "r"; push [ebp+8]; call 0x46af58 (fopen)
   const var_524 = sub_46af58(s0, 0x488ef2);

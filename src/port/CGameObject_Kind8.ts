@@ -6,21 +6,10 @@
 import { zeroInit } from "../runtime/layouts.js";
 import { lo16s } from "../runtime/mem.js";
 import { sub_429870 } from "./CPtr.js";
-import { CGameObject, setClass, sub_404728, sub_404bc0 } from "./classes.ts";
+import { CGameObject, setClass } from "./classes.ts";
 import { sub_46a378, sub_46af0c } from "./crt.js";
 import { sub_408b87, sub_408cd4 } from "./free_407e51.js";
 // </imports>
-
-// Port of sub_436f80 — PseudoC-result/sub_436f80.c; ghidra fcn.00436f80.c; disasm 0x436f80
-// ctor. __thiscall: ecx = this (0x436f84: mov ebx, ecx), s0 = CWorld* (ret 4 @0x436fa4). Returns this.
-export function sub_436f80(arg1: any, s0: any) {
-  const ebx = arg1;                       // 0x436f84: mov ebx, ecx
-  sub_404bc0(ebx);                        // 0x436f86..0x436f88: mov ecx, ebx; call sub_404bc0 (CGameObject base ctor)
-  setClass(ebx, CGameObject_Kind8);                 // 0x436f8d: mov dword ptr [ebx], 0x488cbc
-  ebx.field_0x8 = s0;                     // 0x436f93..0x436f96: mov eax, [ebp+0x8]; mov [ebx+0x8], eax
-  ebx.field_0x10 = 0;                     // 0x436f99: mov dword ptr [ebx+0x10], 0x0
-  return ebx;                             // 0x436fa0: mov eax, ebx
-}
 
 // vtable 0x488cbc
 export class CGameObject_Kind8 extends CGameObject {
@@ -73,7 +62,7 @@ export class CGameObject_Kind8 extends CGameObject {
             // 0x43706d..0x437077: mov ecx, [ebp-0xc]; mov ecx, [ecx]; call sub_404c00; push eax (ax-only; callee reads a word)
             const push_77 = this.field_0x8.getLocalPlayerNumber();
             // 0x437078..0x43707f: mov ecx, esi; call sub_404728 (ret 8); mov esi, eax
-            esi = sub_404728(esi, push_77, push_6c);
+            esi = esi.initControlId04(push_77, push_6c);
           }
           // 0x437081..0x437087: push esi; mov ecx, [ebp-0xc]; mov ecx, [ecx]; call sub_43b297 (ret 4)
           this.field_0x8.issueCommand(esi);
@@ -140,7 +129,7 @@ export class CGameObject_Kind8 extends CGameObject {
               // 0x4371a6..0x4371b0: mov ecx, [ebp-0x8]; mov ecx, [ecx]; call sub_404c00; push eax (ax-only; callee reads a word)
               const push_b0 = this.field_0x8.getLocalPlayerNumber();
               // 0x4371b1..0x4371b8: mov ecx, esi; call sub_404728 (ret 8); mov esi, eax
-              esi = sub_404728(esi, push_b0, push_a5);
+              esi = esi.initControlId04(push_b0, push_a5);
             }
             // 0x4371ba..0x4371c0: push esi; mov ecx, [ebp-0x8]; mov ecx, [ecx]; call sub_43b297 (ret 4)
             this.field_0x8.issueCommand(esi);
@@ -175,5 +164,16 @@ export class CGameObject_Kind8 extends CGameObject {
     // vtable slot +0x00 (GetKind). ecx unread (Q1: vtable-slot targets take ecx); plain ret @0x437259.
     getKind(): any {
       return 8;                               // 0x437253: mov eax, 0x8
+    }
+
+    // Port of sub_436f80 — PseudoC-result/sub_436f80.c; ghidra fcn.00436f80.c; disasm 0x436f80
+    // ctor. __thiscall: ecx = this (0x436f84: mov ebx, ecx), s0 = CWorld* (ret 4 @0x436fa4). Returns this.
+    /** Constructor (CGameObject_Kind8). */
+    initGameObjectKind8(s0: any): any {
+      this.initGameObjectDefault();                        // 0x436f86..0x436f88: mov ecx, ebx; call sub_404bc0 (CGameObject base ctor)
+      setClass(this, CGameObject_Kind8);                 // 0x436f8d: mov dword ptr [ebx], 0x488cbc
+      this.field_0x8 = s0;                     // 0x436f93..0x436f96: mov eax, [ebp+0x8]; mov [ebx+0x8], eax
+      this.field_0x10 = 0;                     // 0x436f99: mov dword ptr [ebx+0x10], 0x0
+      return this;                             // 0x436fa0: mov eax, ebx
     }
 }

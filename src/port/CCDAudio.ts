@@ -22,18 +22,6 @@ export function sub_408db0(arg1: any) {
   return arg1.field_0x4;          // 0x408db4..0x408dba: mov eax, [ecx+0x4]
 }
 
-// Port of sub_460846 — PseudoC-result/sub_460846.c; ghidra fcn.00460846.c; disasm 0x460846
-// Ctor (fastcall, ecx = this; called from CRT initializer sub_41edf3 @0x41edfb with ecx = 0x4a0e54).
-// Returns this (0x460849: mov eax, ecx). Plain ret (0x460867).
-export function sub_460846(arg1: any) {
-  const eax = arg1;               // 0x460849: mov eax, ecx
-  setClass(eax, CCDAudio);         // 0x46084b: mov dword [eax], 0x48e7c8
-  eax.field_0x14 = 0;             // 0x460851: mov dword [eax+0x14], 0x0
-  eax.field_0x18 = 2;             // 0x460858: mov dword [eax+0x18], 0x2
-  eax.field_0x1c = 0xe;           // 0x46085f: mov dword [eax+0x1c], 0xe
-  return eax;
-}
-
 // vtable 0x48e7c8
 export class CCDAudio {
     [key: string]: any;   // fields are not declared yet
@@ -223,6 +211,18 @@ export class CCDAudio {
         default:
           throw new Error('sub_460a44: unexpected jump target in table 0x48e77c');
       }
+    }
+
+    // Port of sub_460846 — PseudoC-result/sub_460846.c; ghidra fcn.00460846.c; disasm 0x460846
+    // Ctor (fastcall, ecx = this; called from CRT initializer sub_41edf3 @0x41edfb with ecx = 0x4a0e54).
+    // Returns this (0x460849: mov eax, ecx). Plain ret (0x460867).
+    /** Constructor (CCDAudio). */
+    initCDAudio(): any {
+      setClass(this, CCDAudio);         // 0x46084b: mov dword [eax], 0x48e7c8
+      this.field_0x14 = 0;             // 0x460851: mov dword [eax+0x14], 0x0
+      this.field_0x18 = 2;             // 0x460858: mov dword [eax+0x18], 0x2
+      this.field_0x1c = 0xe;           // 0x46085f: mov dword [eax+0x1c], 0xe
+      return this;
     }
 
     vt0(...args: any[]): any { return (this as any).play(...args); }   // call sites not yet resolved

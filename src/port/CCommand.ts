@@ -9,7 +9,7 @@
 import { ro_f32 } from "../runtime/image.js";
 import { localRef, ref, setLo16 } from "../runtime/mem.js";
 import { fromDouble, toFloat32 } from "../runtime/x87.js";
-import { CFactoryObject, setClass, sub_404ba0 } from "./classes.ts";
+import { CFactoryObject, setClass } from "./classes.ts";
 import { sub_46af0c } from "./crt.js";
 // </imports>
 
@@ -338,12 +338,44 @@ export class CCommand extends CFactoryObject {
     /** Deleting destructor: runs command dtor, frees memory when flags bit 0 set. */
     destroyCommand(flags: any): any {
       if (this) {                             // 0x429786..0x429788: test ebx, ebx; je 0x4297a0
-        sub_426af5(this);                     // 0x42978a..0x42978c: ecx = ebx; CCommand dtor
+        this.destructCommand();                     // 0x42978a..0x42978c: ecx = ebx; CCommand dtor
         if (flags & 0x1) {                     // 0x429791..0x429795: test byte [ebp+8], 1; je 0x4297a0
           sub_46af0c(this);                   // 0x429797..0x42979d: push ebx; call sub_46af0c (operator delete); add esp, 4
         }
       }
       return this;                            // 0x4297a0: mov eax, ebx
+    }
+
+    // Port of sub_426a90 — PseudoC-result/sub_426a90.c; ghidra fcn.00426a90.c; disasm 0x426a90
+    // ctor: thiscall (this, world), `ret 4` (0x426af2).
+    /** Constructor (CCommand). */
+    initCommand(world: any): any {
+      this.initFactoryObject();                       // 0x426a95..0x426a99: ebx = ecx; ecx = ebx; call sub_404ba0 (CFactoryObject ctor)
+      setClass(this, CCommand);                // 0x426a9e: mov dword [ebx], 0x483830
+      this.field_0x8 = world;                   // 0x426aa7: mov [ebx+8], eax (world)
+      if (world && world.getLocalPlayer()) {           // 0x426aaa..0x426ab7: test eax; je; ecx = eax; call sub_43c184; test eax; je 0x426ad0
+        const esi = this.field_0x8.getLocalPlayer(); // 0x426ab9..0x426ac1: ecx = [ebx+8]; call sub_43c184; esi = eax
+        // 0x426ac3..0x426ac7: ecx = esi; call [vt+0x8] (player id); 0x426aca: mov word [ebx+0x10], ax
+        this.field_0x10 = esi.getObjectId() & 0xffff;
+      } else {
+        this.field_0x10 = 0;                  // 0x426ad0: mov word [ebx+0x10], 0
+      }
+      this.field_0x14 = 0;                    // 0x426ad6..0x426ad8: xor eax, eax; mov [ebx+0x14], eax (NULL)
+      this.field_0x18 = 0;                    // 0x426adb: mov [ebx+0x18], eax (NULL)
+      this.field_0x1c = 0;                    // 0x426ade: mov [ebx+0x1c], eax (NULL)
+      this.field_0x20 = 0;                    // 0x426ae1: mov word [ebx+0x20], ax
+      this.field_0x22 = 0;                    // 0x426ae5: mov word [ebx+0x22], ax
+      this.field_0x24 = 0;                    // 0x426ae9: mov word [ebx+0x24], ax
+      return this;                            // 0x426aed: mov eax, ebx
+    }
+
+    // Port of sub_426af5 — PseudoC-result/sub_426af5.c; ghidra fcn.00426af5.c; disasm 0x426af5
+    // dtor: fastcall (ecx = this), plain `ret` (0x426b10). eax = sub_426b11's result.
+    /** Destructor (CCommand); does not free the object. */
+    destructCommand(): any {
+      setClass(this, CCommand);                // 0x426afb: mov dword [ebx], 0x483830
+      this.field_0x10 = 0;                    // 0x426b01: mov word [ebx+0x10], 0
+      return CCommand.prototype.freeArgLists.call(this);                // 0x426b07..0x426b09: ecx = ebx; call sub_426b11
     }
 
     vt70(...args: any[]): any { return (this as any).freeArgLists(...args); }   // call sites not yet resolved
@@ -361,33 +393,3 @@ export class CCommand extends CFactoryObject {
     vt88(...args: any[]): any { return (this as any).finishCommand(...args); }   // call sites not yet resolved
 }
 
-// Port of sub_426a90 — PseudoC-result/sub_426a90.c; ghidra fcn.00426a90.c; disasm 0x426a90
-// ctor: thiscall (this, world), `ret 4` (0x426af2).
-export function sub_426a90(arg1: any, arg2: any) {
-  sub_404ba0(arg1);                       // 0x426a95..0x426a99: ebx = ecx; ecx = ebx; call sub_404ba0 (CFactoryObject ctor)
-  setClass(arg1, CCommand);                // 0x426a9e: mov dword [ebx], 0x483830
-  const eax = arg2;                       // 0x426aa4: eax = [ebp+8]
-  arg1.field_0x8 = eax;                   // 0x426aa7: mov [ebx+8], eax (world)
-  if (eax && eax.getLocalPlayer()) {           // 0x426aaa..0x426ab7: test eax; je; ecx = eax; call sub_43c184; test eax; je 0x426ad0
-    const esi = arg1.field_0x8.getLocalPlayer(); // 0x426ab9..0x426ac1: ecx = [ebx+8]; call sub_43c184; esi = eax
-    // 0x426ac3..0x426ac7: ecx = esi; call [vt+0x8] (player id); 0x426aca: mov word [ebx+0x10], ax
-    arg1.field_0x10 = esi.getObjectId() & 0xffff;
-  } else {
-    arg1.field_0x10 = 0;                  // 0x426ad0: mov word [ebx+0x10], 0
-  }
-  arg1.field_0x14 = 0;                    // 0x426ad6..0x426ad8: xor eax, eax; mov [ebx+0x14], eax (NULL)
-  arg1.field_0x18 = 0;                    // 0x426adb: mov [ebx+0x18], eax (NULL)
-  arg1.field_0x1c = 0;                    // 0x426ade: mov [ebx+0x1c], eax (NULL)
-  arg1.field_0x20 = 0;                    // 0x426ae1: mov word [ebx+0x20], ax
-  arg1.field_0x22 = 0;                    // 0x426ae5: mov word [ebx+0x22], ax
-  arg1.field_0x24 = 0;                    // 0x426ae9: mov word [ebx+0x24], ax
-  return arg1;                            // 0x426aed: mov eax, ebx
-}
-
-// Port of sub_426af5 — PseudoC-result/sub_426af5.c; ghidra fcn.00426af5.c; disasm 0x426af5
-// dtor: fastcall (ecx = this), plain `ret` (0x426b10). eax = sub_426b11's result.
-export function sub_426af5(arg1: any) {
-  setClass(arg1, CCommand);                // 0x426afb: mov dword [ebx], 0x483830
-  arg1.field_0x10 = 0;                    // 0x426b01: mov word [ebx+0x10], 0
-  return CCommand.prototype.freeArgLists.call(arg1);                // 0x426b07..0x426b09: ecx = ebx; call sub_426b11
-}

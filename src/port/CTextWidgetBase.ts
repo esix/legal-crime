@@ -5,20 +5,6 @@
 import { setClass } from "./classes.ts";
 // </imports>
 
-// Port of sub_406080 — PseudoC-result/sub_406080.c; ghidra fcn.00406080.c; disasm 0x406080
-// ABI: ecx = this; s0 = kind ([ebp+8]); ret 0x4; returns this (0x406095: mov eax, edx).
-export function sub_406080(arg1: any, arg2: any) {
-  const edx = arg1;                 // 0x406083: mov edx, ecx
-  setClass(edx, CTextWidgetBase);           // 0x406085: mov dword [edx], 0x476648
-  edx.field_0x13 = 0;               // 0x40608b: mov byte [edx+0x13], 0
-  const eax = arg2;                 // 0x40608f: mov eax, [ebp+8]
-  edx.field_0x7 = eax | 0;          // 0x406092: mov [edx+0x7], eax
-  const eax_1 = edx;                // 0x406095: mov eax, edx
-  eax_1.field_0xb = edx;            // 0x406097: mov [eax+0xb], edx
-  eax_1.field_0xf = edx;            // 0x40609a: mov [eax+0xf], edx
-  return eax_1;                     // 0x40609e: ret 0x4
-}
-
 // vtable 0x476648
 export class CTextWidgetBase {
     [key: string]: any;   // fields are not declared yet
@@ -37,6 +23,18 @@ export class CTextWidgetBase {
     /** Handles a keyboard key (edit/caret movement); returns 1 after an extended key. */
     handleKey(keyCode: any, keyFlags: any): any {
       return 0;                         // 0x4072b3: xor eax, eax; 0x4072b6: ret 0x8
+    }
+
+    // Port of sub_406080 — PseudoC-result/sub_406080.c; ghidra fcn.00406080.c; disasm 0x406080
+    // ABI: ecx = this; s0 = kind ([ebp+8]); ret 0x4; returns this (0x406095: mov eax, edx).
+    /** Constructor (CTextWidgetBase). */
+    initTextWidgetBase(arg2: any): any {
+      setClass(this, CTextWidgetBase);           // 0x406085: mov dword [edx], 0x476648
+      this.field_0x13 = 0;               // 0x40608b: mov byte [edx+0x13], 0
+      this.field_0x7 = arg2 | 0;          // 0x406092: mov [edx+0x7], eax
+      this.field_0xb = this;            // 0x406097: mov [eax+0xb], edx
+      this.field_0xf = this;            // 0x40609a: mov [eax+0xf], edx
+      return this;                     // 0x40609e: ret 0x4
     }
 
     vt0(...args: any[]): any { return (this as any).draw(...args); }   // call sites not yet resolved

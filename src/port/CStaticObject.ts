@@ -26,23 +26,8 @@ import { G } from "../runtime/globals.js";
 import { cbyte, fieldPtr, hi16s, i16, lo16s, localRef, pack16 } from "../runtime/mem.js";
 import { sub_437780, sub_437910 } from "./C437693.js";
 import { sub_41f2b0 } from "./CList.js";
-import { CMapObject, CObList, setClass, sub_438560, sub_4385a0 } from "./classes.ts";
+import { CMapObject, CObList, setClass } from "./classes.ts";
 // </imports>
-
-// Port of sub_4027e0 — PseudoC-result/sub_4027e0.c; ghidra fcn.004027e0.c; disasm 0x4027e0
-// CStaticObject ctor: thiscall (this, world, packedPos), ret 8 (0x402829). Returns this.
-export function sub_4027e0(arg1: any, arg2: any, arg3: any) {
-  sub_438560(arg1, arg2);                // 0x4027e7..0x4027ec: push [ebp+8]; ecx = this; call sub_438560 (CMapObject ctor)
-  arg1.field_0x28 = arg3 | 0;            // 0x4027f1..0x4027f4: mov ecx,[ebp+0xc]; mov dword [ebx+0x28], ecx
-  // 0x4027f7..0x4027ff: lea esi,[ebx+0x2c]; ecx = esi + 4; call sub_41f2b0 (CList init of the embedded CObList)
-  sub_41f2b0(arg1.field_0x2c.field_0x4);
-  setClass(arg1.field_0x2c, CObList);    // 0x402804: mov dword [esi], 0x475910 (embedded CObList vtable)
-  arg1.field_0x40 = 0;                   // 0x40280a: mov dword [ebx+0x40], 0
-  setClass(arg1, CStaticObject);               // 0x402811: mov dword [ebx], 0x475920
-  arg1.field_0x20 = 1;                   // 0x402817: mov word [ebx+0x20], 1 (u16)
-  arg1.field_0x1c = -1000;               // 0x40281d: mov dword [ebx+0x1c], 0xfffffc18
-  return arg1;                           // 0x402824: mov eax, ebx
-}
 
 // vtable 0x475920
 export class CStaticObject extends CMapObject {
@@ -621,6 +606,36 @@ export class CStaticObject extends CMapObject {
       return 1; // 0x4029c3: mov eax, 0x1; 0x4029c9: ret
     }
 
+    // Port of sub_4027e0 — PseudoC-result/sub_4027e0.c; ghidra fcn.004027e0.c; disasm 0x4027e0
+    // CStaticObject ctor: thiscall (this, world, packedPos), ret 8 (0x402829). Returns this.
+    /** Constructor (CStaticObject). */
+    initStaticObject(world: any, packedPos: any): any {
+      this.initMapObject(world);                // 0x4027e7..0x4027ec: push [ebp+8]; ecx = this; call sub_438560 (CMapObject ctor)
+      this.field_0x28 = packedPos | 0;            // 0x4027f1..0x4027f4: mov ecx,[ebp+0xc]; mov dword [ebx+0x28], ecx
+      // 0x4027f7..0x4027ff: lea esi,[ebx+0x2c]; ecx = esi + 4; call sub_41f2b0 (CList init of the embedded CObList)
+      sub_41f2b0(this.field_0x2c.field_0x4);
+      setClass(this.field_0x2c, CObList);    // 0x402804: mov dword [esi], 0x475910 (embedded CObList vtable)
+      this.field_0x40 = 0;                   // 0x40280a: mov dword [ebx+0x40], 0
+      setClass(this, CStaticObject);               // 0x402811: mov dword [ebx], 0x475920
+      this.field_0x20 = 1;                   // 0x402817: mov word [ebx+0x20], 1 (u16)
+      this.field_0x1c = -1000;               // 0x40281d: mov dword [ebx+0x1c], 0xfffffc18
+      return this;                           // 0x402824: mov eax, ebx
+    }
+
+    // Port of sub_430220 — PseudoC-result/sub_430220.c; ghidra fcn.00430220.c; disasm 0x430220
+    // CStaticObject default (deserialisation) ctor: fastcall (this), ret (0x430253). Returns this.
+    // Does not set +0x28 / +0x40 and leaves +0x20 = 0 from sub_4385a0 (GameObjectBase.md §4).
+    /** Default constructor (CStaticObject). */
+    initStaticObjectDefault(): any {
+      this.initMapObjectDefault();                      // 0x430225..0x430229: ecx = this; call sub_4385a0 (CMapObject default ctor)
+      // 0x43022e..0x430236: lea esi,[ebx+0x2c]; ecx = esi + 4; call sub_41f2b0 (CList init)
+      sub_41f2b0(this.field_0x2c.field_0x4);
+      setClass(this.field_0x2c, CObList);    // 0x43023b: mov dword [esi], 0x475910
+      setClass(this, CStaticObject);               // 0x430241: mov dword [ebx], 0x475920
+      this.field_0x1c = -1000;               // 0x430247: mov dword [ebx+0x1c], 0xfffffc18
+      return this;                           // 0x43024e: mov eax, ebx
+    }
+
     vt130(...args: any[]): any { return (this as any).getFirstOccupant(...args); }   // call sites not yet resolved
 
     vt134(...args: any[]): any { return (this as any).countLiveOccupants(...args); }   // call sites not yet resolved
@@ -634,15 +649,3 @@ export class CStaticObject extends CMapObject {
     vt16c(...args: any[]): any { return (this as any).getDistrictClass(...args); }   // call sites not yet resolved
 }
 
-// Port of sub_430220 — PseudoC-result/sub_430220.c; ghidra fcn.00430220.c; disasm 0x430220
-// CStaticObject default (deserialisation) ctor: fastcall (this), ret (0x430253). Returns this.
-// Does not set +0x28 / +0x40 and leaves +0x20 = 0 from sub_4385a0 (GameObjectBase.md §4).
-export function sub_430220(arg1: any) {
-  sub_4385a0(arg1);                      // 0x430225..0x430229: ecx = this; call sub_4385a0 (CMapObject default ctor)
-  // 0x43022e..0x430236: lea esi,[ebx+0x2c]; ecx = esi + 4; call sub_41f2b0 (CList init)
-  sub_41f2b0(arg1.field_0x2c.field_0x4);
-  setClass(arg1.field_0x2c, CObList);    // 0x43023b: mov dword [esi], 0x475910
-  setClass(arg1, CStaticObject);               // 0x430241: mov dword [ebx], 0x475920
-  arg1.field_0x1c = -1000;               // 0x430247: mov dword [ebx+0x1c], 0xfffffc18
-  return arg1;                           // 0x43024e: mov eax, ebx
-}

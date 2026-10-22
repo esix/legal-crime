@@ -58,7 +58,7 @@ import { div, fcomSW, fromDouble, fromInt32, mul, sub, toFloat32 } from "../runt
 import { sub_437780, sub_437910 } from "./C437693.js";
 import { sub_402cb0, sub_403430, sub_4208f0, sub_420a90 } from "./CPtr.js";
 import { sub_467000 } from "./CStringTable.js";
-import { CStaticObject, setClass, sub_4027e0, sub_427000, sub_428752, sub_4289a0, sub_43b187, sub_445ca4, sub_4460c5 } from "./classes.ts";
+import { CStaticObject, setClass, sub_43b187 } from "./classes.ts";
 import { sub_469170, sub_46956c, sub_469ecf, sub_469eda, sub_469efb, sub_46a378, sub_46c675 } from "./crt.js";
 import { sub_402cd0 } from "./free_402000.js";
 import { sub_402d20 } from "./free_402d20.js";
@@ -67,48 +67,6 @@ import { sub_416790 } from "./free_40f126.js";
 import { sub_4212c2 } from "./free_41bf1c.js";
 import { sub_437760, sub_4383b0 } from "./free_433b20.js";
 // </imports>
-
-// Port of sub_420c90 — PseudoC-result/sub_420c90.c; ghidra fcn.00420c90.c; disasm 0x420c90
-// ctor: thiscall (this, world, packedPos, owner, businessIdx), ret 0x10 (0x420d7b). Returns this.
-export function sub_420c90(arg1: any, arg2: any, arg3: any, arg4: any, arg5: any) {
-  const var_10 = zeroInit({}, 'CPtr');  // [ebp-0x10] stack CPtr (decision X2 / X3)
-  const var_c = zeroInit({}, 'CPtr');   // [ebp-0xc] stack CPtr (decision X2 / X3)
-  const var_8 = zeroInit({}, 'CPtr');   // [ebp-0x8] stack CPtr (decision X2 / X3)
-  const var_4 = zeroInit({}, 'CPtr');   // [ebp-0x4] stack CPtr (decision X2 / X3)
-  // 0x420c99..0x420ca1: push [ebp+0xc]; push [ebp+8]; ecx = ebx; call sub_4027e0 (CStaticObject ctor)
-  sub_4027e0(arg1, arg2, arg3);
-  sub_4208f0(arg1.field_0xb8);          // 0x420ca6..0x420cac: lea ecx,[ebx+0xb8]; call sub_4208f0 (CPtr init)
-  sub_4208f0(arg1.field_0xd0);          // 0x420cb1..0x420cb7: lea ecx,[ebx+0xd0]; call sub_4208f0 (CPtr init)
-  setClass(arg1, CBusinessBuilding);              // 0x420cbc: mov dword [ebx], 0x4803cc
-  const eax = arg4;                     // 0x420cc2: mov eax, [ebp+0x10]
-  arg1.field_0x14 = eax;                // 0x420cc5: mov [ebx+0x14], eax
-  const ecx = arg5;                     // 0x420cc8: mov ecx, [ebp+0x14]
-  arg1.field_0xb4 = ecx | 0;            // 0x420ccb: mov [ebx+0xb4], ecx
-  // 0x420cd1..0x420cd7: push eax (= arg4); push 2; ecx = [ebx+8] (world); call sub_43b000 (ret 8)
-  const eax_1 = arg1.field_0x8.pickUniqueRandomName(2, eax);
-  CBusinessBuilding.prototype.setBusinessName.call(arg1, eax_1);              // 0x420cdc..0x420cdf: push eax; ecx = ebx; call sub_423930 (name -> +0x44)
-  arg1.field_0xa8 = 0;                  // 0x420ce4..0x420ce6: xor eax, eax; mov [ebx+0xa8], eax
-  arg1.field_0xac = 0;                  // 0x420cec: mov byte [ebx+0xac], al
-  arg1.field_0xb0 = 0;                  // 0x420cf2: mov [ebx+0xb0], eax
-  arg1.field_0xbc = 0x64;               // 0x420cf8: mov word [ebx+0xbc], 0x64
-  // 0x420d01: fld dword [0x4802a4] (ro float32 100.0, _globals.md); 0x420d07: fstp dword [ebx+0xc0]
-  arg1.field_0xc0 = toFloat32(fromDouble(ro_f32(0x4802a4)));
-  // 0x420d0d..0x420d14: ecx = ebx; call sub_4234a3; mov word [ebx+0x20], ax (u16 storage)
-  arg1.field_0x20 = CBusinessBuilding.prototype.getMaxHitPoints.call(arg1) & 0xffff;
-  arg1.field_0xc4 = 0;                  // 0x420d18: mov dword [ebx+0xc4], 0
-  // 0x420d22..0x420d2c: push 0; lea ecx,[ebp-0x10]; call sub_402cb0 (ret 4); push dword [eax]
-  const s1_b8 = sub_402cb0(var_10, 0).field_0x0;
-  // 0x420d2e..0x420d38: lea eax,[ebp-0xc]; push eax; lea ecx,[ebx+0xb8]; call sub_420a90 (ret 8)
-  sub_420a90(arg1.field_0xb8, var_c, s1_b8);
-  arg1.field_0xc8 = 0;                  // 0x420d3d: mov dword [ebx+0xc8], 0
-  arg1.field_0xcc = 1;                  // 0x420d47: mov dword [ebx+0xcc], 1
-  // 0x420d51..0x420d5b: push -0xa; lea ecx,[ebp-8]; call sub_402cb0 (ret 4); push dword [eax]
-  const s1_d0 = sub_402cb0(var_8, -0xa).field_0x0;
-  // 0x420d5d..0x420d67: lea eax,[ebp-4]; push eax; lea ecx,[ebx+0xd0]; call sub_420a90 (ret 8)
-  sub_420a90(arg1.field_0xd0, var_4, s1_d0);
-  arg1.field_0xd4 = arg5 | 0;           // 0x420d6c..0x420d6f: mov eax, [ebp+0x14]; mov [ebx+0xd4], eax
-  return arg1;                          // 0x420d75: mov eax, ebx
-}
 
 // vtable 0x4803cc
 export class CBusinessBuilding extends CStaticObject {
@@ -796,7 +754,7 @@ export class CBusinessBuilding extends CStaticObject {
           let ebx_o: any = zeroInit(sub_46a378(0x30), 'CCommand_Id30');   // decision X2 (ctor sub_4289a0 = CCommand_Id30)
           if (ebx_o) {                      // 0x421d21..0x421d25: mov ebx, eax; test ebx, ebx; je 0x421d34
             // 0x421d27..0x421d2d: push esi; push [esi+8]; ecx = ebx; call sub_4289a0 (ret 8); 0x421d32: mov ebx, eax
-            ebx_o = sub_4289a0(ebx_o, this.field_0x8, this);
+            ebx_o = ebx_o.initCommandId30(this.field_0x8, this);
           }
           // 0x421d34..0x421d38: push ebx; ecx = [esi+8]; call sub_43b297 (ret 4); 0x421d3d: jmp 0x421e34
           return this.field_0x8.issueCommand(ebx_o);
@@ -807,7 +765,7 @@ export class CBusinessBuilding extends CStaticObject {
           let ebx_o: any = zeroInit(sub_46a378(0x6c), 'CCommand_Id33');   // decision X2 (ctor sub_445ca4 = CCommand_Id33)
           if (ebx_o) {                      // 0x421d4c..0x421d50: mov ebx, eax; test ebx, ebx; je 0x421d61
             // 0x421d52..0x421d5a: push 1; push esi; push [esi+8]; ecx = ebx; call sub_445ca4 (ret 0xc); 0x421d5f: mov ebx, eax
-            ebx_o = sub_445ca4(ebx_o, this.field_0x8, this, 1);
+            ebx_o = ebx_o.initCommandId33(this.field_0x8, this, 1);
           }
           // 0x421d61..0x421d65: push ebx; ecx = [esi+8]; call sub_43b297 (ret 4); 0x421d6a: jmp 0x421e34
           return this.field_0x8.issueCommand(ebx_o);
@@ -836,7 +794,7 @@ export class CBusinessBuilding extends CStaticObject {
             // stack as sub_428752's 3rd stack arg (_abi.md §8, 0x421dbd)
             const eax_8c = this.getParentBlock();
             // 0x421db7..0x421dbd: push eax; push [esi+8]; ecx = ebx; call sub_428752 (ret 0xc); 0x421dc2: mov ebx, eax
-            ebx_o = sub_428752(ebx_o, this.field_0x8, eax_8c, 1);
+            ebx_o = ebx_o.initCommandId24(this.field_0x8, eax_8c, 1);
           }
           // 0x421dc4..0x421dc8: push ebx; ecx = [esi+8]; call sub_43b297 (ret 4); 0x421dcd: jmp 0x421e34
           return this.field_0x8.issueCommand(ebx_o);
@@ -849,7 +807,7 @@ export class CBusinessBuilding extends CStaticObject {
             // 0x421ddf..0x421de6: push edi; push esi; push [esi+8]; ecx = ebx; call sub_428752 (ret 0xc)
             // edi's upper 16 bits are the caller's stale edi; sub_428752 reads this slot only as a word
             // (0x428783 movsx eax, word [ebp+0x10]), so the 16-bit di is passed.
-            ebx_o = sub_428752(ebx_o, this.field_0x8, this, di);
+            ebx_o = ebx_o.initCommandId24(this.field_0x8, this, di);
           }
           // 0x421ded..0x421df1: push ebx; ecx = [esi+8]; call sub_43b297 (ret 4); 0x421df6: jmp 0x421e34
           return this.field_0x8.issueCommand(ebx_o);
@@ -864,7 +822,7 @@ export class CBusinessBuilding extends CStaticObject {
           if (ebx_o) {                      // 0x421e08..0x421e0c: mov ebx, eax; test ebx, ebx; je 0x421e22
             // 0x421e0e..0x421e1b: movsx ecx, di; add ecx, -0x1e; push ecx; push esi; push [esi+8]; ecx = ebx;
             // call sub_427000 (ret 0xc); 0x421e20: mov ebx, eax
-            ebx_o = sub_427000(ebx_o, this.field_0x8, this, (di + -0x1e) | 0);
+            ebx_o = ebx_o.initCommandId21(this.field_0x8, this, (di + -0x1e) | 0);
           }
           // 0x421e22..0x421e26: push ebx; ecx = [esi+8]; call sub_43b297 (ret 4)
           const eax = this.field_0x8.issueCommand(ebx_o);
@@ -1658,7 +1616,7 @@ export class CBusinessBuilding extends CStaticObject {
           if (var_118 !== 0) {                            // 0x423216..0x42321e: test eax, eax; [ebp-0x118] = eax; je 0x423233
             zeroInit(var_118, 'CCommandEx_48da88');       // decision X2: new memory is zero-filled (class of sub_4460c5, size 0x78)
             // 0x423220..0x423228: push 0; push edi; push [esi+0x8]; ecx = eax; call sub_4460c5 (ret 0xc)
-            var_118 = sub_4460c5(var_118, this.field_0x8, attacker, 0);   // 0x42322d: [ebp-0x118] = eax
+            var_118 = var_118.initCommandEx48da88(this.field_0x8, attacker, 0);   // 0x42322d: [ebp-0x118] = eax
           }
           // 0x423233..0x423242: lea ecx,[ebp-0x114]; push ecx; lea ecx,[esi+0x8]; [ebp-0x4] = ecx; ecx = [ecx];
           // call sub_43c150 (ret 4); 0x423247: push dword [eax]
@@ -2242,6 +2200,47 @@ export class CBusinessBuilding extends CStaticObject {
       return this.field_0xa8;                // 0x423a87..0x423a8a: mov eax, dword [eax+0xa8]
     }
 
+    // Port of sub_420c90 — PseudoC-result/sub_420c90.c; ghidra fcn.00420c90.c; disasm 0x420c90
+    // ctor: thiscall (this, world, packedPos, owner, businessIdx), ret 0x10 (0x420d7b). Returns this.
+    /** Constructor (CBusinessBuilding). */
+    initBusinessBuilding(world: any, packedPos: any, owner: any, businessIdx: any): any {
+      const var_10 = zeroInit({}, 'CPtr');  // [ebp-0x10] stack CPtr (decision X2 / X3)
+      const var_c = zeroInit({}, 'CPtr');   // [ebp-0xc] stack CPtr (decision X2 / X3)
+      const var_8 = zeroInit({}, 'CPtr');   // [ebp-0x8] stack CPtr (decision X2 / X3)
+      const var_4 = zeroInit({}, 'CPtr');   // [ebp-0x4] stack CPtr (decision X2 / X3)
+      // 0x420c99..0x420ca1: push [ebp+0xc]; push [ebp+8]; ecx = ebx; call sub_4027e0 (CStaticObject ctor)
+      this.initStaticObject(world, packedPos);
+      sub_4208f0(this.field_0xb8);          // 0x420ca6..0x420cac: lea ecx,[ebx+0xb8]; call sub_4208f0 (CPtr init)
+      sub_4208f0(this.field_0xd0);          // 0x420cb1..0x420cb7: lea ecx,[ebx+0xd0]; call sub_4208f0 (CPtr init)
+      setClass(this, CBusinessBuilding);              // 0x420cbc: mov dword [ebx], 0x4803cc
+      this.field_0x14 = owner;                // 0x420cc5: mov [ebx+0x14], eax
+      this.field_0xb4 = businessIdx | 0;            // 0x420ccb: mov [ebx+0xb4], ecx
+      // 0x420cd1..0x420cd7: push eax (= arg4); push 2; ecx = [ebx+8] (world); call sub_43b000 (ret 8)
+      const eax_1 = this.field_0x8.pickUniqueRandomName(2, owner);
+      CBusinessBuilding.prototype.setBusinessName.call(this, eax_1);              // 0x420cdc..0x420cdf: push eax; ecx = ebx; call sub_423930 (name -> +0x44)
+      this.field_0xa8 = 0;                  // 0x420ce4..0x420ce6: xor eax, eax; mov [ebx+0xa8], eax
+      this.field_0xac = 0;                  // 0x420cec: mov byte [ebx+0xac], al
+      this.field_0xb0 = 0;                  // 0x420cf2: mov [ebx+0xb0], eax
+      this.field_0xbc = 0x64;               // 0x420cf8: mov word [ebx+0xbc], 0x64
+      // 0x420d01: fld dword [0x4802a4] (ro float32 100.0, _globals.md); 0x420d07: fstp dword [ebx+0xc0]
+      this.field_0xc0 = toFloat32(fromDouble(ro_f32(0x4802a4)));
+      // 0x420d0d..0x420d14: ecx = ebx; call sub_4234a3; mov word [ebx+0x20], ax (u16 storage)
+      this.field_0x20 = CBusinessBuilding.prototype.getMaxHitPoints.call(this) & 0xffff;
+      this.field_0xc4 = 0;                  // 0x420d18: mov dword [ebx+0xc4], 0
+      // 0x420d22..0x420d2c: push 0; lea ecx,[ebp-0x10]; call sub_402cb0 (ret 4); push dword [eax]
+      const s1_b8 = sub_402cb0(var_10, 0).field_0x0;
+      // 0x420d2e..0x420d38: lea eax,[ebp-0xc]; push eax; lea ecx,[ebx+0xb8]; call sub_420a90 (ret 8)
+      sub_420a90(this.field_0xb8, var_c, s1_b8);
+      this.field_0xc8 = 0;                  // 0x420d3d: mov dword [ebx+0xc8], 0
+      this.field_0xcc = 1;                  // 0x420d47: mov dword [ebx+0xcc], 1
+      // 0x420d51..0x420d5b: push -0xa; lea ecx,[ebp-8]; call sub_402cb0 (ret 4); push dword [eax]
+      const s1_d0 = sub_402cb0(var_8, -0xa).field_0x0;
+      // 0x420d5d..0x420d67: lea eax,[ebp-4]; push eax; lea ecx,[ebx+0xd0]; call sub_420a90 (ret 8)
+      sub_420a90(this.field_0xd0, var_4, s1_d0);
+      this.field_0xd4 = businessIdx | 0;           // 0x420d6c..0x420d6f: mov eax, [ebp+0x14]; mov [ebx+0xd4], eax
+      return this;                          // 0x420d75: mov eax, ebx
+    }
+
     vt170(...args: any[]): any { return (this as any).setBusinessName(...args); }   // call sites not yet resolved
 
     vt174(...args: any[]): any { return (this as any).getBusinessPrice(...args); }   // call sites not yet resolved
@@ -2311,6 +2310,7 @@ function bizTimerEvent1_42101f(esi: any) {
         }
       }
     }
+
     // ---- 0x4210cd ----
     const eax_a1 = sub_402cd0();        // 0x4210cd: call sub_402cd0; 0x4210d2: push eax
     const eax_a2 = sub_403430(var_2c);  // 0x4210d3..0x4210d6: lea ecx,[ebp-0x2c]; call sub_403430; 0x4210db: push eax

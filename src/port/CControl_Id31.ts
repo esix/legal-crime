@@ -7,38 +7,9 @@
 // <imports>
 import { G } from "../runtime/globals.js";
 import { fieldPtr, i16, ref } from "../runtime/mem.js";
-import { CControl, setClass, sub_404ba0 } from "./classes.ts";
+import { CControl, setClass } from "./classes.ts";
 import { sub_469380 } from "./crt.js";
 // </imports>
-
-// Port of sub_403da1 — PseudoC-result/sub_403da1.c; ghidra fcn.00403da1.c; disasm 0x403da1
-// ctor (thiscall: ecx = this; s0 = src pointer [ebp+8]; s1 = n, read as word [ebp+0xc]); ret 8 (0x403de2). Returns this.
-export function sub_403da1(arg1: any, arg2: any, arg3: any) {
-    const ebx = arg1;                               // 0x403da5: mov ebx, ecx
-    sub_404ba0(ebx);                                // 0x403da7..0x403da9: ecx = ebx; call sub_404ba0 (base ctor)
-    setClass(ebx, CControl);                         // 0x403dae: mov dword ptr [ebx], 0x475ec4 (CControl)
-    setClass(ebx, CControl_Id31);                         // 0x403db4: mov dword ptr [ebx], 0x475ff8 (CControl_Id31)
-    // 0x403dba..0x403dc1: movsx eax, word [ebp+0xc]; lea eax, [eax+2*eax]; add eax, eax  -> n*6 (32-bit)
-    const eax = Math.imul(i16(arg3), 6);
-    // 0x403dc3..0x403dcb: push eax; push [ebp+8]; push (ebx+0x10); call sub_469380 (memmove, cdecl; add esp,0xc @0x403ddb)
-    // arg2 points into another object's struct array (sub_403480 passes CControl_Id01 `this + 0x1e + 6*i`,
-    // ControlsCommands.md §2.1), i.e. an ElemPtr (§12b). Destination this+0x10 is a FieldPtr (§12b).
-    // UNVERIFIED: original can overflow field_0x10 here (no clamp: n > 20 overwrites field_0x88 / past the object) (X8).
-    sub_469380(fieldPtr(ebx, 0x10), arg2, eax);
-    ebx.field_0x88 = i16(arg3);                     // 0x403dd0..0x403dd4: mov ax, word [ebp+0xc]; mov word [ebx+0x88], ax
-    return ebx;                                     // 0x403dde: mov eax, ebx
-}
-
-// Port of sub_403de5 — PseudoC-result/sub_403de5.c; ghidra fcn.00403de5.c; disasm 0x403de5
-// default ctor (fastcall: ecx = this); plain ret (0x403e0b). Returns this. field_0x10 is not initialised (Q4).
-export function sub_403de5(arg1: any) {
-    const ebx = arg1;                               // 0x403de9: mov ebx, ecx
-    sub_404ba0(ebx);                                // 0x403deb..0x403ded: ecx = ebx; call sub_404ba0 (base ctor)
-    setClass(ebx, CControl);                         // 0x403df2: mov dword ptr [ebx], 0x475ec4 (CControl)
-    setClass(ebx, CControl_Id31);                         // 0x403df8: mov dword ptr [ebx], 0x475ff8 (CControl_Id31)
-    ebx.field_0x88 = 0;                             // 0x403dfe: mov word ptr [ebx+0x88], 0x0
-    return ebx;                                     // 0x403e07: mov eax, ebx
-}
 
 // vtable 0x475ff8
 export class CControl_Id31 extends CControl {
@@ -110,5 +81,34 @@ export class CControl_Id31 extends CControl {
     getFactoryId(): any {
         // 0x404be3: mov al, 0x1f — al-only; upper 24 bits of eax are the caller's stale eax (§7a).
         return 0x1f;
+    }
+
+    // Port of sub_403da1 — PseudoC-result/sub_403da1.c; ghidra fcn.00403da1.c; disasm 0x403da1
+    // ctor (thiscall: ecx = this; s0 = src pointer [ebp+8]; s1 = n, read as word [ebp+0xc]); ret 8 (0x403de2). Returns this.
+    /** Constructor (CControl_Id31). */
+    initControlId31(arg2: any, arg3: any): any {
+        this.initFactoryObject();                                // 0x403da7..0x403da9: ecx = ebx; call sub_404ba0 (base ctor)
+        setClass(this, CControl);                         // 0x403dae: mov dword ptr [ebx], 0x475ec4 (CControl)
+        setClass(this, CControl_Id31);                         // 0x403db4: mov dword ptr [ebx], 0x475ff8 (CControl_Id31)
+        // 0x403dba..0x403dc1: movsx eax, word [ebp+0xc]; lea eax, [eax+2*eax]; add eax, eax  -> n*6 (32-bit)
+        const eax = Math.imul(i16(arg3), 6);
+        // 0x403dc3..0x403dcb: push eax; push [ebp+8]; push (ebx+0x10); call sub_469380 (memmove, cdecl; add esp,0xc @0x403ddb)
+        // arg2 points into another object's struct array (sub_403480 passes CControl_Id01 `this + 0x1e + 6*i`,
+        // ControlsCommands.md §2.1), i.e. an ElemPtr (§12b). Destination this+0x10 is a FieldPtr (§12b).
+        // UNVERIFIED: original can overflow field_0x10 here (no clamp: n > 20 overwrites field_0x88 / past the object) (X8).
+        sub_469380(fieldPtr(this, 0x10), arg2, eax);
+        this.field_0x88 = i16(arg3);                     // 0x403dd0..0x403dd4: mov ax, word [ebp+0xc]; mov word [ebx+0x88], ax
+        return this;                                     // 0x403dde: mov eax, ebx
+    }
+
+    // Port of sub_403de5 — PseudoC-result/sub_403de5.c; ghidra fcn.00403de5.c; disasm 0x403de5
+    // default ctor (fastcall: ecx = this); plain ret (0x403e0b). Returns this. field_0x10 is not initialised (Q4).
+    /** Default constructor (CControl_Id31). */
+    initControlId31Default(): any {
+        this.initFactoryObject();                                // 0x403deb..0x403ded: ecx = ebx; call sub_404ba0 (base ctor)
+        setClass(this, CControl);                         // 0x403df2: mov dword ptr [ebx], 0x475ec4 (CControl)
+        setClass(this, CControl_Id31);                         // 0x403df8: mov dword ptr [ebx], 0x475ff8 (CControl_Id31)
+        this.field_0x88 = 0;                             // 0x403dfe: mov word ptr [ebx+0x88], 0x0
+        return this;                                     // 0x403e07: mov eax, ebx
     }
 }

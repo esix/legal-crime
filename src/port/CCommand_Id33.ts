@@ -11,21 +11,12 @@ import { localRef, ult } from "../runtime/mem.js";
 import { fcomSW, fromDouble, toFloat32 } from "../runtime/x87.js";
 import { sub_402cb0, sub_403430 } from "./CPtr.js";
 import { sub_467000 } from "./CStringTable.js";
-import { CCommand, CCommandEx, setClass, sub_426af5, sub_4278b5, sub_4278e0, sub_4459d0 } from "./classes.ts";
+import { CCommand, CCommandEx, setClass } from "./classes.ts";
 import { sub_46a378, sub_46af0c } from "./crt.js";
 import { sub_408a70, sub_408a92, sub_408ab3 } from "./free_407e51.js";
 import { sub_416790 } from "./free_40f126.js";
 import { sub_4212c2 } from "./free_41bf1c.js";
 // </imports>
-
-// Port of sub_4303d0 — PseudoC-result/sub_4303d0.c; ghidra fcn.004303d0.c; disasm 0x4303d0
-// factory default ctor (fastcall, ecx = this), plain ret (0x4303e7).
-export function sub_4303d0(arg1: any) {
-  const ebx = arg1;                       // 0x4303d4: mov ebx, ecx
-  sub_4278b5(ebx);                        // 0x4303d6..0x4303d8: ecx = ebx; call sub_4278b5 (CCommandEx default ctor)
-  setClass(ebx, CCommand_Id33);                 // 0x4303dd: mov dword [ebx], 0x4859d0
-  return ebx;                             // 0x4303e3: mov eax, ebx
-}
 
 // vtable 0x4859d0
 export class CCommand_Id33 extends CCommandEx {
@@ -42,7 +33,7 @@ export class CCommand_Id33 extends CCommandEx {
       if (this) {                              // 0x4304e6..0x4304e8: test ebx, ebx; je 0x43050c
         setClass(this, CCommand_Id33);               // 0x4304ea: mov dword [ebx], 0x4859d0
         setClass(this, CCommandEx);               // 0x4304f0: mov dword [ebx], 0x480bac (CCommandEx dtor inlined)
-        sub_426af5(this);                      // 0x4304f6..0x4304f8: ecx = ebx; call sub_426af5 (CCommand dtor)
+        this.destructCommand();                      // 0x4304f6..0x4304f8: ecx = ebx; call sub_426af5 (CCommand dtor)
         if (flags & 0x1) {                     // 0x4304fd..0x430501: test byte [ebp+8], 1; je 0x43050c
           sub_46af0c(this);                    // 0x430503..0x430509: push ebx; call sub_46af0c (operator delete); add esp, 4
         }
@@ -177,7 +168,7 @@ export class CCommand_Id33 extends CCommandEx {
         if (ebx_2) {                          // 0x445f03..0x445f05: test ebx, ebx; je 0x445f18
           zeroInit(ebx_2, 'CCop2');           // decision X2: new memory is zero-filled (CCop2, size 0x44, Mobiles.md)
           // 0x445f07..0x445f11: push [ebp-0x20]; ecx = [ebp-8]; push dword [ecx] (world); ecx = ebx; call sub_4459d0 (ret 8)
-          ebx_2 = sub_4459d0(ebx_2, this.field_0x8, var_20);   // 0x445f16: mov ebx, eax
+          ebx_2 = ebx_2.initCop2(this.field_0x8, var_20);   // 0x445f16: mov ebx, eax
         }
         this.field_0x5c = ebx_2;               // 0x445f18..0x445f1b: lea ecx, [esi+0x5c]; mov [ecx], ebx
         // 0x445f1d..0x445f26: push ebx; edx = [ebp-8]; [ebp-4] = ecx (&this->field_0x5c); ecx = [edx] (world);
@@ -258,21 +249,30 @@ export class CCommand_Id33 extends CCommandEx {
       return this.field_0x8.addToCategoryList(this.field_0x5c, 0xf);   // 0x4460c0..0x4460c4: eax = its result
     }
 
+    // Port of sub_4303d0 — PseudoC-result/sub_4303d0.c; ghidra fcn.004303d0.c; disasm 0x4303d0
+    // factory default ctor (fastcall, ecx = this), plain ret (0x4303e7).
+    /** Default constructor (CCommand_Id33). */
+    initCommandId33Default(): any {
+      this.initCommandExDefault();                        // 0x4303d6..0x4303d8: ecx = ebx; call sub_4278b5 (CCommandEx default ctor)
+      setClass(this, CCommand_Id33);                 // 0x4303dd: mov dword [ebx], 0x4859d0
+      return this;                             // 0x4303e3: mov eax, ebx
+    }
+
+    // Port of sub_445ca4 — PseudoC-result/sub_445ca4.c; ghidra fcn.00445ca4.c; disasm 0x445ca4
+    // ctor: thiscall (this, world, target, a3), ret 0xc (0x445cee).
+    /** Constructor (CCommand_Id33). */
+    initCommandId33(world: any, target: any, a3: any): any {
+      this.initCommandEx(world);                  // 0x445cae..0x445cb3: push [ebp+8]; ecx = ebx; call sub_4278e0 (CCommandEx ctor, ret 4)
+      setClass(this, CCommand_Id33);                 // 0x445cb8: mov dword [ebx], 0x4859d0
+      CCommand.prototype.allocArgLists.call(this, 0, 1, 1);               // 0x445cbe..0x445cc6: push 1; push 1; push 0; ecx = ebx (AllocBuffers n14=0, n18=1, n1c=1)
+      this.field_0x2c = target;                   // 0x445ccb: mov [ebx+0x2c], esi
+      this.field_0x68 = 1;                     // 0x445cce: mov word [ebx+0x68], 1
+      const ax = target.vt8();        // 0x445cd4..0x445cd8: ecx = esi; call [vt+0x8] (id, returns ax)
+      this.field_0x18[0] = (ax << 16) >> 16;   // 0x445cdb..0x445cde: ecx = [ebx+0x18]; mov word [ecx], ax (int16 element)
+      this.field_0x1c[0] = a3 | 0;           // 0x445ce1..0x445ce7: ecx = [ebp+0x10]; edx = [ebx+0x1c]; mov [edx], ecx
+      return this;                             // 0x445ce9: mov eax, ebx
+    }
+
     vt90(...args: any[]): any { return (this as any).findNearestPoliceStation(...args); }   // call sites not yet resolved
 }
 
-// Port of sub_445ca4 — PseudoC-result/sub_445ca4.c; ghidra fcn.00445ca4.c; disasm 0x445ca4
-// ctor: thiscall (this, world, target, a3), ret 0xc (0x445cee).
-export function sub_445ca4(arg1: any, arg2: any, arg3: any, arg4: any) {
-  const ebx = arg1;                       // 0x445ca9: mov ebx, ecx
-  const esi = arg3;                       // 0x445cab: mov esi, [ebp+0xc]
-  sub_4278e0(ebx, arg2);                  // 0x445cae..0x445cb3: push [ebp+8]; ecx = ebx; call sub_4278e0 (CCommandEx ctor, ret 4)
-  setClass(ebx, CCommand_Id33);                 // 0x445cb8: mov dword [ebx], 0x4859d0
-  CCommand.prototype.allocArgLists.call(ebx, 0, 1, 1);               // 0x445cbe..0x445cc6: push 1; push 1; push 0; ecx = ebx (AllocBuffers n14=0, n18=1, n1c=1)
-  ebx.field_0x2c = esi;                   // 0x445ccb: mov [ebx+0x2c], esi
-  ebx.field_0x68 = 1;                     // 0x445cce: mov word [ebx+0x68], 1
-  const ax = esi.vt8();        // 0x445cd4..0x445cd8: ecx = esi; call [vt+0x8] (id, returns ax)
-  ebx.field_0x18[0] = (ax << 16) >> 16;   // 0x445cdb..0x445cde: ecx = [ebx+0x18]; mov word [ecx], ax (int16 element)
-  ebx.field_0x1c[0] = arg4 | 0;           // 0x445ce1..0x445ce7: ecx = [ebp+0x10]; edx = [ebx+0x1c]; mov [edx], ecx
-  return ebx;                             // 0x445ce9: mov eax, ebx
-}

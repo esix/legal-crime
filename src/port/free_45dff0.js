@@ -44,7 +44,7 @@ import { sub_41ab62 } from "./CApp_part2.js";
 import { sub_41d670, sub_41d8f0 } from "./CApp_part5.js";
 import { sub_4420a5 } from "./CCListCommunication_part3.js";
 import { sub_41f2b0, sub_41f2c7, sub_41f3c2, sub_41f670 } from "./CList.js";
-import { sub_407d50, sub_4191e0, sub_41f040, sub_436db0, sub_43e618, sub_43e9e6, sub_43eaa0, sub_43eae0, sub_43ed50, sub_43ee10, sub_43f7b0, sub_43f833, sub_43f8b0, sub_43ff54 } from "./classes.ts";
+import { sub_4191e0, sub_41f040, sub_436db0, sub_43e9e6, sub_43eaa0, sub_43eae0, sub_43ed50, sub_43ee10, sub_43f7b0, sub_43f833, sub_43f8b0, sub_43ff54 } from "./classes.ts";
 import { sub_469380, sub_46956c, sub_46a378, sub_46af0c } from "./crt.js";
 import { sub_407830, sub_407ce7 } from "./free_402000.js";
 import { sub_408b87 } from "./free_407e51.js";
@@ -66,7 +66,7 @@ export function sub_45dff0(ecx) {
     let ebx = sub_46a378(0x11c);
     zeroInit(ebx, 'CBuffer256');                      // decision X2: new memory is zero-filled (ctor sub_43e618)
     if (ebx !== 0) {                                  // 0x45e035..0x45e037: test ebx, ebx; je 0x45e042
-      ebx = sub_43e618(ebx);                          // 0x45e039..0x45e040: ecx = ebx; call sub_43e618; mov ebx, eax
+      ebx = ebx.initBuffer256();                          // 0x45e039..0x45e040: ecx = ebx; call sub_43e618; mov ebx, eax
     }
     if (ebx !== 0) {                                  // 0x45e042..0x45e044: test ebx, ebx; je 0x45e092
       const var_4 = sub_45e0b0(esi);                  // 0x45e046..0x45e04d: ecx = esi; call sub_45e0b0; mov [ebp-0x4], eax
@@ -101,9 +101,9 @@ export function sub_45e0b0(ecx) {
 export function sub_45e0d0(ecx) {
   const ebx = ecx;                                    // 0x45e0d8: mov ebx, ecx
   const var_20 = zeroInit({}, 'CDib');                // [ebp-0x20] stack CDib (decision X2 for stack-local structs)
-  sub_407d50(var_20);                                 // 0x45e0da..0x45e0dd: lea ecx, [ebp-0x20]; call sub_407d50 (CDib ctor)
+  var_20.initDib();                                 // 0x45e0da..0x45e0dd: lea ecx, [ebp-0x20]; call sub_407d50 (CDib ctor)
   const var_18 = zeroInit({}, 'CDib');                // [ebp-0x18] stack CDib (decision X2 for stack-local structs)
-  sub_407d50(var_18);                                 // 0x45e0e2..0x45e0e5: lea ecx, [ebp-0x18]; call sub_407d50 (CDib ctor)
+  var_18.initDib();                                 // 0x45e0e2..0x45e0e5: lea ecx, [ebp-0x18]; call sub_407d50 (CDib ctor)
   const var_c = sub_407800(G.data_477994);            // 0x45e0ea..0x45e0f5: ecx = [0x477994]; call sub_407800; mov [ebp-0xc], eax
   const var_4 = sub_407820(G.data_477994);            // 0x45e0f8..0x45e103: ecx = [0x477994]; call sub_407820; mov [ebp-0x4], eax
   const eax = ebx.field_0x8;                          // 0x45e106: mov eax, [ebx+0x8]
@@ -176,7 +176,7 @@ export function sub_45e240(ecx) {
   zeroInit(esi, 'CBuffer256');                        // decision X2: new memory is zero-filled (ctor sub_43e618)
   let eax = esi;
   if (esi !== 0) {                                    // 0x45e262..0x45e264: test esi, esi; je 0x45e26f
-    eax = sub_43e618(esi);                            // 0x45e266..0x45e268: ecx = esi; call sub_43e618
+    eax = esi.initBuffer256();                            // 0x45e266..0x45e268: ecx = esi; call sub_43e618
     esi = eax;                                        // 0x45e26d: mov esi, eax
   }
   if (esi === 0) {                                    // 0x45e26f..0x45e271: test esi, esi; je 0x45e31f
@@ -504,7 +504,7 @@ export function sub_45e906(ecx, s0) {
     let esi = sub_46a378(0x11c);
     zeroInit(esi, 'CBuffer256');                      // decision X2: new memory is zero-filled (ctor sub_43e618)
     if (esi !== 0) {                                  // 0x45e95d..0x45e95f: test esi, esi; je 0x45e96a
-      esi = sub_43e618(esi);                          // 0x45e961..0x45e968: ecx = esi; call sub_43e618; mov esi, eax
+      esi = esi.initBuffer256();                          // 0x45e961..0x45e968: ecx = esi; call sub_43e618; mov esi, eax
     }
     if (esi !== 0) {                                  // 0x45e96a..0x45e96c: test esi, esi; je 0x45e9aa
       sub_43ff54(ebx, var_10);                        // 0x45e96e..0x45e974: lea ecx, [ebp-0x10]; push ecx; ecx = ebx; call sub_43ff54
@@ -582,7 +582,7 @@ export function sub_45eab1(ecx) {
     zeroInit(esi, 'CBuffer256');                      // decision X2: new memory is zero-filled (ctor sub_43e618)
     eax = esi;
     if (esi !== 0) {                                  // 0x45eaf4..0x45eaf6: test esi, esi; je 0x45eb01
-      eax = sub_43e618(esi);                          // 0x45eaf8..0x45eafa: ecx = esi; call sub_43e618
+      eax = esi.initBuffer256();                          // 0x45eaf8..0x45eafa: ecx = esi; call sub_43e618
       esi = eax;                                      // 0x45eaff: mov esi, eax
     }
     if (esi !== 0) {                                  // 0x45eb01..0x45eb03: test esi, esi; je 0x45eb40
@@ -610,7 +610,7 @@ export function sub_45eab1(ecx) {
     zeroInit(esi, 'CBuffer256');                      // decision X2: new memory is zero-filled (ctor sub_43e618)
     eax = esi;
     if (esi !== 0) {                                  // 0x45eb95..0x45eb97: test esi, esi; je 0x45eba2
-      eax = sub_43e618(esi);                          // 0x45eb99..0x45eb9b: ecx = esi; call sub_43e618
+      eax = esi.initBuffer256();                          // 0x45eb99..0x45eb9b: ecx = esi; call sub_43e618
       esi = eax;                                      // 0x45eba0: mov esi, eax
     }
     if (esi !== 0) {                                  // 0x45eba2..0x45eba4: test esi, esi; je 0x45eb6a

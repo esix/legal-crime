@@ -9,7 +9,7 @@
 import { ro_i32 } from "../runtime/image.js";
 import { i16, ult } from "../runtime/mem.js";
 import { sub_437780 } from "./C437693.js";
-import { CMapObject, CResidentialBuilding, setClass, sub_4023d0 } from "./classes.ts";
+import { CMapObject, CResidentialBuilding, setClass } from "./classes.ts";
 import { sub_437760 } from "./free_433b20.js";
 // </imports>
 
@@ -70,13 +70,15 @@ export class CResidentialBuilding2 extends CResidentialBuilding {
     getStructureKind(): any {
       return 2; // 0x402d73: mov eax, 0x2; 0x402d79: ret
     }
+
+    // Port of sub_402753 — PseudoC-result/sub_402753.c; ghidra fcn.00402753.c; disasm 0x402753
+    // ctor: thiscall (this, s0, s1, s2), ret 0xc (0x402773).
+    /** Constructor (CResidentialBuilding2). */
+    initResidentialBuilding2(arg2: any, arg3: any, arg4: any): any {
+      // 0x402759..0x402764: push [ebp+0x10]; push [ebp+0xc]; push [ebp+8]; ecx = this; call sub_4023d0 (CResidentialBuilding ctor)
+      this.initResidentialBuilding(arg2, arg3, arg4);
+      setClass(this, CResidentialBuilding2);        // 0x402769: mov dword [ebx], 0x475a90
+      return this;                    // 0x40276f: mov eax, ebx
+    }
 }
 
-// Port of sub_402753 — PseudoC-result/sub_402753.c; ghidra fcn.00402753.c; disasm 0x402753
-// ctor: thiscall (this, s0, s1, s2), ret 0xc (0x402773).
-export function sub_402753(arg1: any, arg2: any, arg3: any, arg4: any) {
-  // 0x402759..0x402764: push [ebp+0x10]; push [ebp+0xc]; push [ebp+8]; ecx = this; call sub_4023d0 (CResidentialBuilding ctor)
-  sub_4023d0(arg1, arg2, arg3, arg4);
-  setClass(arg1, CResidentialBuilding2);        // 0x402769: mov dword [ebx], 0x475a90
-  return arg1;                    // 0x40276f: mov eax, ebx
-}

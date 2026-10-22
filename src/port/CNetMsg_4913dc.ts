@@ -6,24 +6,8 @@
 // <imports>
 import { localRef } from "../runtime/mem.js";
 import { fcomSW, fromDouble, toFloat32 } from "../runtime/x87.js";
-import { CNetMsgBase, setClass, sub_4635b0 } from "./classes.ts";
+import { CNetMsgBase, setClass } from "./classes.ts";
 // </imports>
-
-// Port of sub_463b93 — PseudoC-result/sub_463b93.c; ghidra fcn.00463b93.c; disasm 0x463b93
-// Ctor. __thiscall (ecx = this, kept in edx), 4 stack slots (ret 0x10 @0x463bc0): s0 -> +0x4, s1 -> +0x8,
-// s2 = float32 -> +0xc, s3 -> +0x10. Returns this (0x463bbd: mov eax, ecx — sub_4635b0 leaves ecx unchanged,
-// disasm 0x4635b0..0x4635c3).
-export function sub_463b93(arg1: any, s0: any, s1: any, s2: any, s3: any) {
-  const edx = arg1;                                   // 0x463b96: mov edx, ecx
-  sub_4635b0(edx);                                    // 0x463b98..0x463b9a: mov ecx, edx; call sub_4635b0 (CNetMsgBase ctor)
-  setClass(edx, CNetMsg_4913dc);                             // 0x463b9f: mov dword [edx], 0x4913dc
-  edx.field_0x4 = s0;                                 // 0x463ba5..0x463ba8: mov eax, [ebp+0x8]; mov [edx+0x4], eax
-  edx.field_0x8 = s1 | 0;                             // 0x463bab..0x463bae: mov eax, [ebp+0xc]; mov [edx+0x8], eax
-  // 0x463bb1..0x463bb4: fld dword [ebp+0x10]; fstp dword [edx+0xc] (s2 is the float32 value of the slot)
-  edx.field_0xc = toFloat32(fromDouble(s2));
-  edx.field_0x10 = s3 | 0;                            // 0x463bb7..0x463bba: mov eax, [ebp+0x14]; mov [edx+0x10], eax
-  return arg1;                                        // 0x463bbd: mov eax, ecx
-}
 
 // vtable 0x4913dc
 export class CNetMsg_4913dc extends CNetMsgBase {
@@ -83,5 +67,21 @@ export class CNetMsg_4913dc extends CNetMsgBase {
         return 1;
       }
       return 0;
+    }
+
+    // Port of sub_463b93 — PseudoC-result/sub_463b93.c; ghidra fcn.00463b93.c; disasm 0x463b93
+    // Ctor. __thiscall (ecx = this, kept in edx), 4 stack slots (ret 0x10 @0x463bc0): s0 -> +0x4, s1 -> +0x8,
+    // s2 = float32 -> +0xc, s3 -> +0x10. Returns this (0x463bbd: mov eax, ecx — sub_4635b0 leaves ecx unchanged,
+    // disasm 0x4635b0..0x4635c3).
+    /** Constructor (CNetMsg_4913dc). */
+    initNetMsg4913dc(s0: any, s1: any, s2: any, s3: any): any {
+      this.initNetMsgBase();                                    // 0x463b98..0x463b9a: mov ecx, edx; call sub_4635b0 (CNetMsgBase ctor)
+      setClass(this, CNetMsg_4913dc);                             // 0x463b9f: mov dword [edx], 0x4913dc
+      this.field_0x4 = s0;                                 // 0x463ba5..0x463ba8: mov eax, [ebp+0x8]; mov [edx+0x4], eax
+      this.field_0x8 = s1 | 0;                             // 0x463bab..0x463bae: mov eax, [ebp+0xc]; mov [edx+0x8], eax
+      // 0x463bb1..0x463bb4: fld dword [ebp+0x10]; fstp dword [edx+0xc] (s2 is the float32 value of the slot)
+      this.field_0xc = toFloat32(fromDouble(s2));
+      this.field_0x10 = s3 | 0;                            // 0x463bb7..0x463bba: mov eax, [ebp+0x14]; mov [edx+0x10], eax
+      return this;                                        // 0x463bbd: mov eax, ecx
     }
 }

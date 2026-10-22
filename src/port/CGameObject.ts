@@ -212,6 +212,26 @@ export class CGameObject {
       return 1; // 0x402903: mov eax, 0x1; 0x402909: ret
     }
 
+    // Port of sub_404bc0 — PseudoC-result/sub_404bc0.c; ghidra fcn.00404bc0.c; disasm 0x404bc0
+    // CGameObject default ctor (fastcall, ecx = this). Does NOT touch +0x08 / +0x0c (GameObjectBase.md §1).
+    /** Default constructor (CGameObject). */
+    initGameObjectDefault(): any {
+        setClass(this, CGameObject);             // 0x404bc5: mov dword ptr [eax], 0x475f9c
+        this.field_0x4 = 0;                  // 0x404bcb: mov word ptr [eax+0x4], 0x0
+        return this;                         // 0x404bd2: ret (eax = this)
+    }
+
+    // Port of sub_414ef0 — PseudoC-result/sub_414ef0.c; ghidra fcn.00414ef0.c; disasm 0x414ef0
+    // CGameObject ctor(world) (thiscall, ret 4). params: ecx=arg1, s0=arg2.
+    /** Constructor (CGameObject). */
+    initGameObject(arg2: any): any {
+        this.field_0x8 = arg2;                // 0x414ef8: mov dword ptr [edx+0x8], eax
+        setClass(this, CGameObject);             // 0x414efb: mov dword ptr [edx], 0x475f9c
+        this.field_0xc = 0;                  // 0x414f01: mov dword ptr [edx+0xc], 0x0
+        this.field_0x4 = 0;                  // 0x414f08: mov word ptr [edx+0x4], 0x0
+        return this;                         // 0x414f0e: mov eax, edx; 0x414f11: ret 4
+    }
+
     vt0(...args: any[]): any { return (this as any).getKind(...args); }   // call sites not yet resolved
 
     vt4(...args: any[]): any { return (this as any).setObjectId(...args); }   // call sites not yet resolved
@@ -259,23 +279,3 @@ export class CGameObject {
     vt58(...args: any[]): any { return (this as any).canBeDeleted(...args); }   // call sites not yet resolved
 }
 
-// Port of sub_404bc0 — PseudoC-result/sub_404bc0.c; ghidra fcn.00404bc0.c; disasm 0x404bc0
-// CGameObject default ctor (fastcall, ecx = this). Does NOT touch +0x08 / +0x0c (GameObjectBase.md §1).
-export function sub_404bc0(arg1: any) {
-    const eax = arg1;                   // 0x404bc3: mov eax, ecx
-    setClass(eax, CGameObject);             // 0x404bc5: mov dword ptr [eax], 0x475f9c
-    eax.field_0x4 = 0;                  // 0x404bcb: mov word ptr [eax+0x4], 0x0
-    return eax;                         // 0x404bd2: ret (eax = this)
-}
-
-// Port of sub_414ef0 — PseudoC-result/sub_414ef0.c; ghidra fcn.00414ef0.c; disasm 0x414ef0
-// CGameObject ctor(world) (thiscall, ret 4). params: ecx=arg1, s0=arg2.
-export function sub_414ef0(arg1: any, arg2: any) {
-    const edx = arg1;                   // 0x414ef3: mov edx, ecx
-    const eax = arg2;                   // 0x414ef5: mov eax, dword ptr [ebp+0x8]
-    edx.field_0x8 = eax;                // 0x414ef8: mov dword ptr [edx+0x8], eax
-    setClass(edx, CGameObject);             // 0x414efb: mov dword ptr [edx], 0x475f9c
-    edx.field_0xc = 0;                  // 0x414f01: mov dword ptr [edx+0xc], 0x0
-    edx.field_0x4 = 0;                  // 0x414f08: mov word ptr [edx+0x4], 0x0
-    return edx;                         // 0x414f0e: mov eax, edx; 0x414f11: ret 4
-}

@@ -10,31 +10,11 @@ import { lo16s, localRef, ule } from "../runtime/mem.js";
 import { fcomSW, fromDouble, fromInt32, toFloat32 } from "../runtime/x87.js";
 import { sub_402cb0, sub_403430 } from "./CPtr.js";
 import { sub_467000 } from "./CStringTable.js";
-import { CCommandEx, setClass, sub_426af5, sub_4278e0, sub_43b187, sub_4459d0 } from "./classes.ts";
+import { CCommandEx, setClass, sub_43b187 } from "./classes.ts";
 import { sub_46a378, sub_46af0c } from "./crt.js";
 import { sub_408a70, sub_408a92, sub_408ab3, sub_408b87 } from "./free_407e51.js";
 import { sub_416790 } from "./free_40f126.js";
 // </imports>
-
-// Port of sub_4460c5 — PseudoC-result/sub_4460c5.c; ghidra fcn.004460c5.c; disasm 0x4460c5
-// ctor; thiscall (this, world, obj, a3), ret 0xc (0x446120).
-export function sub_4460c5(arg1: any, arg2: any, arg3: any, arg4: any) {
-  const ebx = arg1;                       // 0x4460cb: mov ebx, ecx
-  const esi = arg2;                       // 0x4460cd: mov esi, [ebp+8] (world)
-  const edi = arg3;                       // 0x4460d0: mov edi, [ebp+0xc] (obj)
-  sub_4278e0(ebx, esi);                   // 0x4460d3..0x4460d6: push esi; ecx = ebx; call sub_4278e0 (CCommandEx ctor, ret 4)
-  setClass(ebx, CCommandEx_48da88);                 // 0x4460db: mov dword [ebx], 0x48da88
-  let eax: any = edi.vt60();        // 0x4460e1..0x4460e5: ecx = edi; call [vt+0x60] (position)
-  eax = esi.getCellObjectId(eax);             // 0x4460e8..0x4460eb: push eax; ecx = esi; call sub_43ab00 (ret 4)
-  eax = esi.vt4(eax);        // 0x4460f0..0x4460f5: push eax; ecx = esi; call [vt+0x4]
-  // 0x4460f8..0x446101: push eax; ecx = [ebx+8] (world); call sub_43ba34 (ret 4); mov [ebx+0x2c], eax
-  ebx.field_0x2c = ebx.field_0x8.findFreeUnrestrictedRoadCellNearObject(eax);
-  ebx.field_0x70 = 0xa;                   // 0x446104: mov word [ebx+0x70], 0xa
-  ebx.field_0x5c = edi;                   // 0x44610a: mov [ebx+0x5c], edi
-  ebx.field_0x68 = arg4 | 0;              // 0x44610d..0x446110: ecx = [ebp+0x10]; mov [ebx+0x68], ecx
-  ebx.field_0x6c = 0;                     // 0x446113: mov dword [ebx+0x6c], 0
-  return ebx;                             // 0x44611a: mov eax, ebx
-}
 
 // vtable 0x48da88
 export class CCommandEx_48da88 extends CCommandEx {
@@ -100,7 +80,7 @@ export class CCommandEx_48da88 extends CCommandEx {
         zeroInit(edi, 'CCop2');               // decision X2 (ctor sub_4459d0 = CCop2, size 0x44)
         if (edi) {                            // 0x4461e9..0x4461ed: mov edi, eax; test edi, edi; je 0x446200
           // 0x4461ef..0x4461f9: push [ebp-0x10]; ecx = [ebp-8]; push [ecx] (world); ecx = edi; call sub_4459d0 (ret 8)
-          edi = sub_4459d0(edi, this.field_0x8, var_10);    // 0x4461fe: mov edi, eax
+          edi = edi.initCop2(this.field_0x8, var_10);    // 0x4461fe: mov edi, eax
         }
         this.field_0x60 = edi;                 // 0x446200..0x446203: lea ecx,[ebx+0x60]; mov [ecx], edi
         // 0x446205..0x44620e: push edi; edx = [ebp-8]; [ebp-4] = &this->+0x60; ecx = [edx] (world); call sub_43a990 (ret 4)
@@ -332,12 +312,30 @@ export class CCommandEx_48da88 extends CCommandEx {
       if (this) {                              // 0x4466e6..0x4466e8: test ebx, ebx; je 0x44670c
         setClass(this, CCommandEx_48da88);               // 0x4466ea: mov dword [ebx], 0x48da88
         setClass(this, CCommandEx);               // 0x4466f0: mov dword [ebx], 0x480bac (CCommandEx, inlined)
-        sub_426af5(this);                      // 0x4466f6..0x4466f8: ecx = ebx; call sub_426af5 (CCommand dtor)
+        this.destructCommand();                      // 0x4466f6..0x4466f8: ecx = ebx; call sub_426af5 (CCommand dtor)
         if (flags & 0x1) {                     // 0x4466fd..0x446701: test byte [ebp+8], 1; je 0x44670c
           sub_46af0c(this);                    // 0x446703..0x446709: push ebx; call sub_46af0c (operator delete); add esp, 4
         }
       }
       return this;                             // 0x44670c: mov eax, ebx
+    }
+
+    // Port of sub_4460c5 — PseudoC-result/sub_4460c5.c; ghidra fcn.004460c5.c; disasm 0x4460c5
+    // ctor; thiscall (this, world, obj, a3), ret 0xc (0x446120).
+    /** Constructor (CCommandEx_48da88). */
+    initCommandEx48da88(world: any, obj: any, a3: any): any {
+      this.initCommandEx(world);                   // 0x4460d3..0x4460d6: push esi; ecx = ebx; call sub_4278e0 (CCommandEx ctor, ret 4)
+      setClass(this, CCommandEx_48da88);                 // 0x4460db: mov dword [ebx], 0x48da88
+      let eax: any = obj.vt60();        // 0x4460e1..0x4460e5: ecx = edi; call [vt+0x60] (position)
+      eax = world.getCellObjectId(eax);             // 0x4460e8..0x4460eb: push eax; ecx = esi; call sub_43ab00 (ret 4)
+      eax = world.vt4(eax);        // 0x4460f0..0x4460f5: push eax; ecx = esi; call [vt+0x4]
+      // 0x4460f8..0x446101: push eax; ecx = [ebx+8] (world); call sub_43ba34 (ret 4); mov [ebx+0x2c], eax
+      this.field_0x2c = this.field_0x8.findFreeUnrestrictedRoadCellNearObject(eax);
+      this.field_0x70 = 0xa;                   // 0x446104: mov word [ebx+0x70], 0xa
+      this.field_0x5c = obj;                   // 0x44610a: mov [ebx+0x5c], edi
+      this.field_0x68 = a3 | 0;              // 0x44610d..0x446110: ecx = [ebp+0x10]; mov [ebx+0x68], ecx
+      this.field_0x6c = 0;                     // 0x446113: mov dword [ebx+0x6c], 0
+      return this;                             // 0x44611a: mov eax, ebx
     }
 
     vt90(...args: any[]): any { return (this as any).findNearestPoliceStation(...args); }   // call sites not yet resolved

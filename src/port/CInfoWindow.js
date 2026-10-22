@@ -14,7 +14,6 @@ import { sub_407800, sub_407820 } from "./CApp_part1.js";
 import { sub_41ab62 } from "./CApp_part2.js";
 import { sub_41d670 } from "./CApp_part5.js";
 import { sub_467000 } from "./CStringTable.js";
-import { sub_407d50 } from "./classes.ts";
 import { sub_469210, sub_46af0c, sub_46ca33 } from "./crt.js";
 import { sub_407830, sub_407ce7 } from "./free_402000.js";
 import { sub_419290, sub_41a648 } from "./free_4167a0.js";
@@ -148,7 +147,7 @@ export function sub_447c10(ecx, s0) {
 export function sub_447c36(ecx) {
   const var_c = ecx;                                  // 0x447c3c: mov [ebp-0xc], ecx
   const var_8 = zeroInit({}, 'CDib');                 // [ebp-0x8] stack CDib (decision X2 for stack-local structs)
-  sub_407d50(var_8);                                  // 0x447c3f..0x447c42: lea ecx, [ebp-0x8]; call sub_407d50 (CDib ctor)
+  var_8.initDib();                                  // 0x447c3f..0x447c42: lea ecx, [ebp-0x8]; call sub_407d50 (CDib ctor)
   // 0x447c47..0x447c5c: push 0; push 0; push 0x48dd56 ("Pics\InfoWin.bmp", _globals.md); ecx = [0x477994];
   //                     call sub_407820; push eax; call sub_407830; add esp, 0x10 @0x447c61
   // The caller pushes 4 slots (_abi.json sub_407830 params s0..s3, §7a).

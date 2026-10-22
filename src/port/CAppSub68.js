@@ -15,7 +15,7 @@ import { lo16s, ugt } from "../runtime/mem.js";
 import { Beep } from "../runtime/win32.js";
 import { sub_43e540, sub_43e560 } from "./CApp_part6.js";
 import { sub_414d80, sub_41f2b0, sub_41f2c7, sub_41f3c2, sub_41f3e0, sub_41f670 } from "./CList.js";
-import { sub_41f040, sub_426a70, sub_436e40, sub_436e60, sub_436e80, sub_436ee0, sub_436f00, sub_43dee0, sub_43e080 } from "./classes.ts";
+import { sub_41f040, sub_426a70, sub_436e40, sub_436e60, sub_436e80, sub_436ee0, sub_436f00, sub_43e080 } from "./classes.ts";
 import { sub_4691c0, sub_46a378 } from "./crt.js";
 import { sub_408a92 } from "./free_407e51.js";
 import { sub_43dff1 } from "./free_43d879.js";
@@ -260,7 +260,7 @@ export function sub_43e332(arg1, arg2) {
     ebx = zeroInit(sub_46a378(0x11c), 'CRefItem_48d620'); // decision X2 (ctor sub_43dee0 = CRefItem_48d620)
     eax = ebx;
     if (ebx !== 0) {                    // 0x43e406..0x43e408: test ebx, ebx; je 0x43e414
-      ebx = sub_43dee0(ebx, edi);       // 0x43e40a..0x43e412: push edi; mov ecx, ebx; call sub_43dee0; mov ebx, eax
+      ebx = ebx.initRefItem48d620(edi);       // 0x43e40a..0x43e412: push edi; mov ecx, ebx; call sub_43dee0; mov ebx, eax
       eax = ebx;
     }
     if (ebx !== 0) {                    // 0x43e414..0x43e416: test ebx, ebx; je 0x43e388

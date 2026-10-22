@@ -6,24 +6,9 @@ import { G } from "../runtime/globals.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { lo16s } from "../runtime/mem.js";
 import { sub_467000 } from "./CStringTable.js";
-import { CRefItem, setClass, sub_403cf0, sub_4176c0 } from "./classes.ts";
+import { CRefItem, setClass } from "./classes.ts";
 import { sub_469210, sub_46956c, sub_46a378, sub_46af0c } from "./crt.js";
 // </imports>
-
-// Port of sub_448200 — PseudoC-result/sub_448200.c; ghidra fcn.00448200.c; disasm 0x448200
-// Ctor. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = name (char*). Copies it into +0x8 and +0x108.
-export function sub_448200(ecx: any, s0: any) {
-  const ebx = ecx;                                    // 0x448204: mov ebx, ecx
-  sub_4176c0(ebx, 0x1);                               // 0x448206..0x44820a: push 1; mov ecx, ebx; call sub_4176c0
-  setClass(ebx, CRefItem_48dda8);                             // 0x44820f: mov dword [ebx], 0x48dda8
-  // UNVERIFIED: original can overflow field_0x8 here (unbounded strcpy, X8)
-  sub_469210(ebx.field_0x8, s0);                      // 0x448215..0x44821c: push [ebp+0x8]; lea eax, [ebx+0x8]; push eax; call strcpy
-  // UNVERIFIED: original can overflow field_0x108 here (unbounded strcpy, X8)
-  sub_469210(ebx.field_0x108, s0);                    // 0x448221..0x44822b: push [ebp+0x8]; lea eax, [ebx+0x108]; push eax; call strcpy
-  ebx.field_0x208 = 0x0;                              // 0x448230: mov dword [ebx+0x208], 0
-  ebx.field_0x20c = 0x2;                              // 0x44823a: mov dword [ebx+0x20c], 2
-  return ebx;                                         // 0x448244..0x448247: add esp, 0x10; mov eax, ebx
-}
 
 // vtable 0x48dda8
 export class CRefItem_48dda8 extends CRefItem {
@@ -37,6 +22,7 @@ export class CRefItem_48dda8 extends CRefItem {
         }
       return this;                                         // 0x448636: mov eax, ebx
     }
+
     // Port of sub_426910 — PseudoC-result/sub_426910.c; ghidra fcn.00426910.c; disasm 0x426910
     // __thiscall (ecx = map-list item CRefItem_48dda8, iterated via sub_448393 in sub_4249e7), plain ret.
     // Returns the dword at +0x208.
@@ -78,7 +64,7 @@ export class CRefItem_48dda8 extends CRefItem {
       let ebx: any = sub_46a378(0x7878);                       // 0x44825a..0x448267: push 0x7878; call operator new; mov ebx, eax
       if (ebx !== 0) {                                    // 0x448269..0x44826b: test ebx, ebx; je 0x448276
         zeroInit(ebx, 'CControl_Id01');                   // decision X2: new memory is zero-filled
-        ebx = sub_403cf0(ebx);                            // 0x44826d..0x448274: mov ecx, ebx; call sub_403cf0; mov ebx, eax
+        ebx = ebx.initControlId01Default();                            // 0x44826d..0x448274: mov ecx, ebx; call sub_403cf0; mov ebx, eax
       }
       if (ebx === 0) {                                    // 0x448276..0x448278: test ebx, ebx; je 0x44831d
         return 0;                                         // 0x44831d: xor eax, eax
@@ -111,4 +97,18 @@ export class CRefItem_48dda8 extends CRefItem {
       return 0x1;                                         // 0x448312: mov eax, 1
     }
 
+    // Port of sub_448200 — PseudoC-result/sub_448200.c; ghidra fcn.00448200.c; disasm 0x448200
+    // Ctor. __thiscall (ecx = this), 1 stack slot (ret 4): s0 = name (char*). Copies it into +0x8 and +0x108.
+    /** Constructor (CRefItem_48dda8). */
+    initRefItem48dda8(s0: any): any {
+      this.initRefItem(0x1);                               // 0x448206..0x44820a: push 1; mov ecx, ebx; call sub_4176c0
+      setClass(this, CRefItem_48dda8);                             // 0x44820f: mov dword [ebx], 0x48dda8
+      // UNVERIFIED: original can overflow field_0x8 here (unbounded strcpy, X8)
+      sub_469210(this.field_0x8, s0);                      // 0x448215..0x44821c: push [ebp+0x8]; lea eax, [ebx+0x8]; push eax; call strcpy
+      // UNVERIFIED: original can overflow field_0x108 here (unbounded strcpy, X8)
+      sub_469210(this.field_0x108, s0);                    // 0x448221..0x44822b: push [ebp+0x8]; lea eax, [ebx+0x108]; push eax; call strcpy
+      this.field_0x208 = 0x0;                              // 0x448230: mov dword [ebx+0x208], 0
+      this.field_0x20c = 0x2;                              // 0x44823a: mov dword [ebx+0x20c], 2
+      return this;                                         // 0x448244..0x448247: add esp, 0x10; mov eax, ebx
+    }
 }

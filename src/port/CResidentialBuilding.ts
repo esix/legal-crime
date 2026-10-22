@@ -20,22 +20,12 @@ import { fieldPtr, i16, ult } from "../runtime/mem.js";
 import { sub_437780 } from "./C437693.js";
 import { sub_402cb0 } from "./CPtr.js";
 import { sub_467000 } from "./CStringTable.js";
-import { CStaticObject, setClass, sub_4027e0, sub_430220, sub_43ad83, sub_43b187 } from "./classes.ts";
+import { CStaticObject, setClass, sub_43ad83, sub_43b187 } from "./classes.ts";
 import { sub_469380, sub_46956c } from "./crt.js";
 import { sub_402ca0, sub_402ce0, sub_402d30 } from "./free_402000.js";
 import { sub_402d20 } from "./free_402d20.js";
 import { sub_437760 } from "./free_433b20.js";
 // </imports>
-
-// Port of sub_4023d0 — PseudoC-result/sub_4023d0.c; ghidra fcn.004023d0.c; disasm 0x4023d0
-// ctor: thiscall (this, world, packedPos, inhabitants), ret 0xc (0x4023f3).
-export function sub_4023d0(arg1: any, arg2: any, arg3: any, arg4: any) {
-  // 0x4023d6..0x4023de: push [ebp+0xc]; push [ebp+8]; ecx = this; call sub_4027e0 (base CStaticObject ctor, ret 8)
-  sub_4027e0(arg1, arg2, arg3);
-  setClass(arg1, CResidentialBuilding);          // 0x4023e3: mov dword [ebx], 0x475790
-  arg1.field_0x44 = arg4 >>> 0;     // 0x4023e9..0x4023ec: mov eax, [ebp+0x10]; mov dword [ebx+0x44], eax (u32)
-  return arg1;                      // 0x4023ef: mov eax, ebx
-}
 
 // vtable 0x475790
 export class CResidentialBuilding extends CStaticObject {
@@ -308,15 +298,28 @@ export class CResidentialBuilding extends CStaticObject {
       return sub_402cb0(outDelay, i16(eax_2));
     }
 
+    // Port of sub_4023d0 — PseudoC-result/sub_4023d0.c; ghidra fcn.004023d0.c; disasm 0x4023d0
+    // ctor: thiscall (this, world, packedPos, inhabitants), ret 0xc (0x4023f3).
+    /** Constructor (CResidentialBuilding). */
+    initResidentialBuilding(world: any, packedPos: any, inhabitants: any): any {
+      // 0x4023d6..0x4023de: push [ebp+0xc]; push [ebp+8]; ecx = this; call sub_4027e0 (base CStaticObject ctor, ret 8)
+      this.initStaticObject(world, packedPos);
+      setClass(this, CResidentialBuilding);          // 0x4023e3: mov dword [ebx], 0x475790
+      this.field_0x44 = inhabitants >>> 0;     // 0x4023e9..0x4023ec: mov eax, [ebp+0x10]; mov dword [ebx+0x44], eax (u32)
+      return this;                      // 0x4023ef: mov eax, ebx
+    }
+
+    // Port of sub_430200 — PseudoC-result/sub_430200.c; ghidra fcn.00430200.c; disasm 0x430200
+    // default/deserialise ctor; fastcall (this), plain ret (0x430217). Does not set field_0x44 (slot +0x40 loads it).
+    /** Default constructor (CResidentialBuilding). */
+    initResidentialBuildingDefault(): any {
+      this.initStaticObjectDefault();                           // 0x430206..0x430208: ecx = ebx; call sub_430220 (CStaticObject default ctor)
+      setClass(this, CResidentialBuilding);                    // 0x43020d: mov dword [ebx], 0x475790
+      return this;                                // 0x430213: mov eax, ebx
+    }
+
     vt170(...args: any[]): any { return (this as any).spendAtCheapestBusiness(...args); }   // call sites not yet resolved
 
     vt17c(...args: any[]): any { return (this as any).getInhabitants(...args); }   // call sites not yet resolved
 }
 
-// Port of sub_430200 — PseudoC-result/sub_430200.c; ghidra fcn.00430200.c; disasm 0x430200
-// default/deserialise ctor; fastcall (this), plain ret (0x430217). Does not set field_0x44 (slot +0x40 loads it).
-export function sub_430200(arg1: any) {
-  sub_430220(arg1);                           // 0x430206..0x430208: ecx = ebx; call sub_430220 (CStaticObject default ctor)
-  setClass(arg1, CResidentialBuilding);                    // 0x43020d: mov dword [ebx], 0x475790
-  return arg1;                                // 0x430213: mov eax, ebx
-}

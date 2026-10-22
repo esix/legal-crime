@@ -2,7 +2,7 @@
 // No fields beyond the CGameObject header.
 // Faithful port; see docs/specs/structs/_conventions.md.
 // <imports>
-import { CControl, setClass, sub_404ba0 } from "./classes.ts";
+import { CControl, setClass } from "./classes.ts";
 // </imports>
 
 // vtable 0x4761ac
@@ -33,13 +33,15 @@ export class CControl_Id03 extends CControl {
       // 0x40465a..0x40465b: pop ebp; ret 0x4
       return; // eax not set: original returns caller's stale eax
     }
+
+    // Port of sub_404660 — PseudoC-result/sub_404660.c; ghidra fcn.00404660.c; disasm 0x404660
+    // ctor (fastcall, ecx = this), plain `ret` (0x40467d).
+    /** Constructor (CControl_Id03). */
+    initControlId03(): any {
+      this.initFactoryObject();                       // 0x404664..0x404668: ecx = this; CFactoryObject ctor
+      setClass(this, CControl);                // 0x40466d: mov dword [ebx], 0x475ec4 (CControl, inlined)
+      setClass(this, CControl_Id03);                // 0x404673: mov dword [ebx], 0x4761ac
+      return this;                            // 0x404679: mov eax, ebx
+    }
 }
 
-// Port of sub_404660 — PseudoC-result/sub_404660.c; ghidra fcn.00404660.c; disasm 0x404660
-// ctor (fastcall, ecx = this), plain `ret` (0x40467d).
-export function sub_404660(arg1: any) {
-  sub_404ba0(arg1);                       // 0x404664..0x404668: ecx = this; CFactoryObject ctor
-  setClass(arg1, CControl);                // 0x40466d: mov dword [ebx], 0x475ec4 (CControl, inlined)
-  setClass(arg1, CControl_Id03);                // 0x404673: mov dword [ebx], 0x4761ac
-  return arg1;                            // 0x404679: mov eax, ebx
-}

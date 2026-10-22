@@ -11,7 +11,7 @@ import { ro_i16, ro_i32, ro_u16, ro_u32, ro_u8 } from "../runtime/image.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { hi16s, hi16u, i16, lo16s, pack16, setHi16, setLo16 } from "../runtime/mem.js";
 import { sub_402cb0, sub_420a90 } from "./CPtr.js";
-import { CBlockBase, setClass, sub_402753, sub_420910, sub_420940, sub_420b30, sub_420b70, sub_420b90, sub_420bb0, sub_420bd0, sub_420c90, sub_43b187 } from "./classes.ts";
+import { CBlockBase, setClass, sub_43b187 } from "./classes.ts";
 import { sub_46a378 } from "./crt.js";
 // </imports>
 
@@ -25,7 +25,7 @@ export function sub_420312(arg1: any, arg2: any, arg3: any, arg4: any) {
     const var_28 = zeroInit({}, 'CPtr');    // [ebp-0x28] stack CPtr temporary (decision X2 / X3)
     const var_24 = zeroInit({}, 'CPtr');    // [ebp-0x24] stack CPtr temporary (decision X2 / X3)
     // 0x42031e..0x420327: push dword [ebp+0xc]; push dword [ebp+8]; mov ecx, [ebp-0x30]; call sub_420b30
-    sub_420b30(var_30, arg2, arg3);
+    var_30.initBlockBase(arg2, arg3);
     let eax: any = var_30;                   // 0x42032c: mov eax, [ebp-0x30]
     setClass(eax, CCityBlock);             // 0x42032f: mov dword [eax], 0x47cf28
     eax.field_0x64 = i16(arg4);         // 0x420335..0x420339: mov cx, word [ebp+0x10]; mov word [eax+0x64], cx
@@ -87,21 +87,21 @@ export function sub_420312(arg1: any, arg2: any, arg3: any, arg4: any) {
                         edi = zeroInit(sub_46a378(0x44), 'CRoad');  // decision X2 (ctor sub_420b70 = CRoad)
                         if (edi) {              // 0x4204f1..0x4204f3: test edi, edi; je 0x420507
                             // 0x4204f5..0x420500: push dword [ebp-0x20]; ecx = [ebp-0x30]; push dword [ecx+8]; mov ecx, edi; call sub_420b70
-                            edi = sub_420b70(edi, var_30.field_0x8, var_20);   // 0x420505: mov edi, eax
+                            edi = edi.initRoad(var_30.field_0x8, var_20);   // 0x420505: mov edi, eax
                         }
                         var_1c = edi;           // 0x420507: mov [ebp-0x1c], edi; jmp 0x420499
                     } else if (cl === 0x53) {   // 0x42041e..0x420421: cmp cl, 0x53 ('S'); je 0x42050c
                         edi = zeroInit(sub_46a378(0x44), 'CRoad_S');    // 0x42050c..0x420516: operator new(0x44); decision X2 (ctor sub_420b90 = CRoad_S)
                         if (edi) {              // 0x420518..0x42051a: test edi, edi; je 0x42052e
                             // 0x42051c..0x420527: push dword [ebp-0x20]; push dword [this+8]; mov ecx, edi; call sub_420b90
-                            edi = sub_420b90(edi, var_30.field_0x8, var_20);   // 0x42052c: mov edi, eax
+                            edi = edi.initRoadS(var_30.field_0x8, var_20);   // 0x42052c: mov edi, eax
                         }
                         var_1c = edi;           // 0x42052e: mov [ebp-0x1c], edi; jmp 0x420499
                     } else if (cl === 0x46) {   // 0x420427..0x42042a: cmp cl, 0x46 ('F'); je 0x420536
                         edi = zeroInit(sub_46a378(0x44), 'CEmptyLot');  // 0x420536..0x420540: operator new(0x44); decision X2 (ctor sub_420940 = CEmptyLot)
                         if (edi) {              // 0x420542..0x420544: test edi, edi; je 0x420558
                             // 0x420546..0x420551: push dword [ebp-0x20]; push dword [this+8]; mov ecx, edi; call sub_420940
-                            edi = sub_420940(edi, var_30.field_0x8, var_20);   // 0x420556: mov edi, eax
+                            edi = edi.initEmptyLot(var_30.field_0x8, var_20);   // 0x420556: mov edi, eax
                         }
                         var_1c = edi;           // 0x420558: mov [ebp-0x1c], edi; jmp 0x420499
                     } else if (cl === 0x42) {   // 0x420430..0x420433: cmp cl, 0x42 ('B'); je 0x420560
@@ -116,14 +116,14 @@ export function sub_420312(arg1: any, arg2: any, arg3: any, arg4: any) {
                                 // 0x42058e..0x420592: push eax; mov ecx, [ebp-0x30]; call sub_4202a0 (ret 8 pops eax and 1)
                                 const eax_3 = var_30.pickRandomBusinessType(eax_2, 1);   // s1 = push 1 @0x420584
                                 // 0x420597..0x4205a5: push eax; push 0; push dword [ebp-0x20]; push dword [this+8]; mov ecx, edi; call sub_420c90
-                                edi = sub_420c90(edi, var_30.field_0x8, var_20, 0, eax_3); // 0x4205aa: mov edi, eax
+                                edi = edi.initBusinessBuilding(var_30.field_0x8, var_20, 0, eax_3); // 0x4205aa: mov edi, eax
                             }
                             var_1c = edi;       // 0x4205ac: mov [ebp-0x1c], edi; jmp 0x420499
                         } else {
                             edi = zeroInit(sub_46a378(0x48), 'CResidentialBuilding2');  // 0x4205b4..0x4205be: operator new(0x48); decision X2 (ctor sub_402753 = CResidentialBuilding2)
                             if (edi) {          // 0x4205c0..0x4205c2: test edi, edi; je 0x4205d8
                                 // 0x4205c4..0x4205d1: push 3; push dword [ebp-0x20]; push dword [this+8]; mov ecx, edi; call sub_402753
-                                edi = sub_402753(edi, var_30.field_0x8, var_20, 3);    // 0x4205d6: mov edi, eax
+                                edi = edi.initResidentialBuilding2(var_30.field_0x8, var_20, 3);    // 0x4205d6: mov edi, eax
                             }
                             var_1c = edi;       // 0x4205d8: mov [ebp-0x1c], edi; jmp 0x420499
                         }
@@ -138,14 +138,14 @@ export function sub_420312(arg1: any, arg2: any, arg3: any, arg4: any) {
                                 // 0x42060e..0x420612: push eax; mov ecx, [ebp-0x30]; call sub_4202a0
                                 const eax_3 = var_30.pickRandomBusinessType(eax_2, 2);   // s1 = push 2 @0x420604
                                 // 0x420617..0x420625: push eax; push 0; push dword [ebp-0x20]; push dword [this+8]; mov ecx, edi; call sub_420c90
-                                edi = sub_420c90(edi, var_30.field_0x8, var_20, 0, eax_3); // 0x42062a: mov edi, eax
+                                edi = edi.initBusinessBuilding(var_30.field_0x8, var_20, 0, eax_3); // 0x42062a: mov edi, eax
                             }
                             var_1c = edi;       // 0x42062c: mov [ebp-0x1c], edi; jmp 0x420499
                         } else {
                             edi = zeroInit(sub_46a378(0x48), 'CResidentialBuilding2');  // 0x420634..0x42063e: operator new(0x48); decision X2
                             if (edi) {          // 0x420640..0x420642: test edi, edi; je 0x420658
                                 // 0x420644..0x420651: push 3; push dword [ebp-0x20]; push dword [this+8]; mov ecx, edi; call sub_402753
-                                edi = sub_402753(edi, var_30.field_0x8, var_20, 3);    // 0x420656: mov edi, eax
+                                edi = edi.initResidentialBuilding2(var_30.field_0x8, var_20, 3);    // 0x420656: mov edi, eax
                             }
                             var_1c = edi;       // 0x420658: mov [ebp-0x1c], edi; jmp 0x420499
                         }
@@ -153,7 +153,7 @@ export function sub_420312(arg1: any, arg2: any, arg3: any, arg4: any) {
                         edi = zeroInit(sub_46a378(0x48), 'CPoliceStation');     // 0x420660..0x42066a: operator new(0x48); decision X2 (ctor sub_420910 = CPoliceStation)
                         if (edi) {              // 0x42066c..0x42066e: test edi, edi; je 0x420682
                             // 0x420670..0x42067b: push dword [ebp-0x20]; push dword [this+8]; mov ecx, edi; call sub_420910
-                            edi = sub_420910(edi, var_30.field_0x8, var_20);   // 0x420680: mov edi, eax
+                            edi = edi.initPoliceStation(var_30.field_0x8, var_20);   // 0x420680: mov edi, eax
                         }
                         var_1c = edi;           // 0x420682: mov [ebp-0x1c], edi; jmp 0x420499
                     } else if (cl === 0x4d) {   // 0x42044b..0x42044e: cmp cl, 0x4d ('M'); je 0x42068a
@@ -164,7 +164,7 @@ export function sub_420312(arg1: any, arg2: any, arg3: any, arg4: any) {
                             // 0x4206a7..0x4206ab: push eax; mov ecx, [ebp-0x30]; call sub_4202a0
                             const eax_3 = var_30.pickRandomBusinessType(eax_2, 3);   // s1 = push 3 @0x42069d
                             // 0x4206b0..0x4206be: push eax; push 0; push dword [ebp-0x20]; push dword [this+8]; mov ecx, edi; call sub_420c90
-                            edi = sub_420c90(edi, var_30.field_0x8, var_20, 0, eax_3); // 0x4206c3: mov edi, eax
+                            edi = edi.initBusinessBuilding(var_30.field_0x8, var_20, 0, eax_3); // 0x4206c3: mov edi, eax
                         }
                         var_1c = edi;           // 0x4206c5: mov [ebp-0x1c], edi; jmp 0x420499
                     } else if (cl === 0x48) {   // 0x420454..0x420457: cmp cl, 0x48 ('H'); je 0x4206cd
@@ -175,28 +175,28 @@ export function sub_420312(arg1: any, arg2: any, arg3: any, arg4: any) {
                             // 0x4206ea..0x4206ee: push eax; mov ecx, [ebp-0x30]; call sub_4202a0
                             const eax_3 = var_30.pickRandomBusinessType(eax_2, 3);   // s1 = push 3 @0x4206e0
                             // 0x4206f3..0x420701: push eax; push 0; push dword [ebp-0x20]; push dword [this+8]; mov ecx, edi; call sub_420c90
-                            edi = sub_420c90(edi, var_30.field_0x8, var_20, 0, eax_3); // 0x420706: mov edi, eax
+                            edi = edi.initBusinessBuilding(var_30.field_0x8, var_20, 0, eax_3); // 0x420706: mov edi, eax
                         }
                         var_1c = edi;           // 0x420708: mov [ebp-0x1c], edi; jmp 0x420499
                     } else if (cl === 0x44) {   // 0x42045d..0x420460: cmp cl, 0x44 ('D'); je 0x420710
                         edi = zeroInit(sub_46a378(0x48), 'CResidentialBuilding2');  // 0x420710..0x42071a: operator new(0x48); decision X2
                         if (edi) {              // 0x42071c..0x42071e: test edi, edi; je 0x420734
                             // 0x420720..0x42072d: push 3; push dword [ebp-0x20]; push dword [this+8]; mov ecx, edi; call sub_402753
-                            edi = sub_402753(edi, var_30.field_0x8, var_20, 3);    // 0x420732: mov edi, eax
+                            edi = edi.initResidentialBuilding2(var_30.field_0x8, var_20, 3);    // 0x420732: mov edi, eax
                         }
                         var_1c = edi;           // 0x420734: mov [ebp-0x1c], edi; jmp 0x420499
                     } else if (cl === 0x47) {   // 0x420466..0x420469: cmp cl, 0x47 ('G'); je 0x42073c
                         edi = zeroInit(sub_46a378(0x44), 'CEmptyLot_G');    // 0x42073c..0x420746: operator new(0x44); decision X2 (ctor sub_420bb0 = CEmptyLot_G)
                         if (edi) {              // 0x420748..0x42074a: test edi, edi; je 0x42075e
                             // 0x42074c..0x420757: push dword [ebp-0x20]; push dword [this+8]; mov ecx, edi; call sub_420bb0
-                            edi = sub_420bb0(edi, var_30.field_0x8, var_20);   // 0x42075c: mov edi, eax
+                            edi = edi.initEmptyLotG(var_30.field_0x8, var_20);   // 0x42075c: mov edi, eax
                         }
                         var_1c = edi;           // 0x42075e: mov [ebp-0x1c], edi; jmp 0x420499
                     } else if (cl === 0x49) {   // 0x42046f..0x420472: cmp cl, 0x49 ('I'); jne 0x420499
                         edi = zeroInit(sub_46a378(0x44), 'CEmptyLot_I');    // 0x420474..0x42047e: operator new(0x44); decision X2 (ctor sub_420bd0 = CEmptyLot_I)
                         if (edi) {              // 0x420480..0x420482: test edi, edi; je 0x420496
                             // 0x420484..0x42048f: push dword [ebp-0x20]; push dword [this+8]; mov ecx, edi; call sub_420bd0
-                            edi = sub_420bd0(edi, var_30.field_0x8, var_20);   // 0x420494: mov edi, eax
+                            edi = edi.initEmptyLotI(var_30.field_0x8, var_20);   // 0x420494: mov edi, eax
                         }
                         var_1c = edi;           // 0x420496: mov [ebp-0x1c], edi
                     }
@@ -257,6 +257,7 @@ export class CCityBlock extends CBlockBase {
         // `this` pointer in the original (JS: the int16 value only). Callers using the upper bits must be marked there.
         return this.field_0x64;
     }
+
     // Port of sub_4202a0 — PseudoC-result/sub_4202a0.c; ghidra fcn.004202a0.c; disasm 0x4202a0
     // Non-slot method, __thiscall (ecx = this), 2 stack slots (ret 8): s0 = key compared with pool dword
     // +0x18 (callers pass sub_4208d0 = data_47c838[type]), s1 = key compared with pool dword +0x0 (1/2/3). Draws random pool entries
@@ -290,5 +291,4 @@ export class CCityBlock extends CBlockBase {
         } while ((esi & 0xffff) === 0);     // 0x42030b..0x42030e: test si, si; je 0x4202c4
         return edi;                         // 0x420310 → 0x4202b0: mov eax, edi; ret 8
     }
-
 }

@@ -5,30 +5,9 @@
 // <imports>
 import { ro_f32 } from "../runtime/image.js";
 import { div, fromDouble, fromInt32, mul, toFloat32 } from "../runtime/x87.js";
-import { CCommand, setClass, sub_426a90, sub_426af5 } from "./classes.ts";
+import { CCommand, setClass } from "./classes.ts";
 import { sub_469efb, sub_46af0c } from "./crt.js";
 // </imports>
-
-// Port of sub_4287f0 — PseudoC-result/sub_4287f0.c; ghidra fcn.004287f0.c; disasm 0x4287f0
-// ctor: thiscall (this, world, float *values), ret 8 (0x42884e). [ebp-4] = this.
-// arg3 = float[5] (callers: &CWorld.field_0x4d6 via sub_438540 @0x4384bc, local float[5] [ebp-0x14] @0x46242b).
-export function sub_4287f0(arg1: any, arg2: any, arg3: any) {
-  const edi = arg3;                       // 0x4287fa: edi = [ebp+0xc]
-  sub_426a90(arg1, arg2);                 // 0x4287fd..0x428803: push [ebp+8]; ecx = [ebp-4]; CCommand ctor(world)
-  setClass(arg1, CCommand_Id26);                // 0x428808..0x42880b: ecx = [ebp-4]; mov dword [ecx], 0x483b80
-  CCommand.prototype.allocArgLists.call(arg1, 0, 0, 5);              // 0x428811..0x428817: push 5; push 0; push 0; ecx = this (AllocBuffers n14=0, n18=0, n1c=5)
-  let ebx: any = 0;                            // 0x42881c: xor ebx, ebx (bx = loop index)
-  // 0x42881e..0x428821: esi = &this->field_0x1c (re-read through [esi] each iteration)
-  do {
-    const ecx = (ebx << 16) >> 16;        // 0x428824: movsx ecx, bx (index; shl 2 @0x428827 = float stride)
-    // 0x42882a: fld dword [ecx+edi] (float32 value, exact; §12a); 0x42882d: fmul dword [0x48381c] (1000.0f, read-only)
-    const st0 = mul(fromDouble(edi[ecx]), fromDouble(ro_f32(0x48381c)));
-    const eax = sub_469efb(st0);          // 0x428833: call sub_469efb (__ftol, chop; preserves ecx)
-    arg1.field_0x1c[ecx] = eax | 0;       // 0x428838..0x42883a: edx = [esi]; mov dword [ecx+edx], eax
-    ebx = (ebx + 1) & 0xffff;             // 0x42883d: inc bx
-  } while (ebx < 5);                      // 0x42883f..0x428843: cmp bx, 5; jb 0x428824 (unsigned)
-  return arg1;                            // 0x428845: mov eax, [ebp-4]
-}
 
 // vtable 0x483b80
 export class CCommand_Id26 extends CCommand {
@@ -68,19 +47,42 @@ export class CCommand_Id26 extends CCommand {
     destroyCommand(flags: any): any {
       if (this) {                             // 0x4299a6..0x4299a8: test ebx, ebx; je 0x4299c6
         setClass(this, CCommand_Id26);              // 0x4299aa: mov dword [ebx], 0x483b80
-        sub_426af5(this);                     // 0x4299b0..0x4299b2: ecx = ebx; CCommand dtor
+        this.destructCommand();                     // 0x4299b0..0x4299b2: ecx = ebx; CCommand dtor
         if (flags & 0x1) {                     // 0x4299b7..0x4299bb: test byte [ebp+8], 1; je 0x4299c6
           sub_46af0c(this);                   // 0x4299bd..0x4299c3: push ebx; call sub_46af0c (operator delete); add esp, 4
         }
       }
       return this;                            // 0x4299c6: mov eax, ebx
     }
+
+    // Port of sub_4287f0 — PseudoC-result/sub_4287f0.c; ghidra fcn.004287f0.c; disasm 0x4287f0
+    // ctor: thiscall (this, world, float *values), ret 8 (0x42884e). [ebp-4] = this.
+    // arg3 = float[5] (callers: &CWorld.field_0x4d6 via sub_438540 @0x4384bc, local float[5] [ebp-0x14] @0x46242b).
+    /** Constructor (CCommand_Id26). */
+    initCommandId26(world: any, values: any): any {
+      this.initCommand(world);                 // 0x4287fd..0x428803: push [ebp+8]; ecx = [ebp-4]; CCommand ctor(world)
+      setClass(this, CCommand_Id26);                // 0x428808..0x42880b: ecx = [ebp-4]; mov dword [ecx], 0x483b80
+      CCommand.prototype.allocArgLists.call(this, 0, 0, 5);              // 0x428811..0x428817: push 5; push 0; push 0; ecx = this (AllocBuffers n14=0, n18=0, n1c=5)
+      let ebx: any = 0;                            // 0x42881c: xor ebx, ebx (bx = loop index)
+      // 0x42881e..0x428821: esi = &this->field_0x1c (re-read through [esi] each iteration)
+      do {
+        const ecx = (ebx << 16) >> 16;        // 0x428824: movsx ecx, bx (index; shl 2 @0x428827 = float stride)
+        // 0x42882a: fld dword [ecx+edi] (float32 value, exact; §12a); 0x42882d: fmul dword [0x48381c] (1000.0f, read-only)
+        const st0 = mul(fromDouble(values[ecx]), fromDouble(ro_f32(0x48381c)));
+        const eax = sub_469efb(st0);          // 0x428833: call sub_469efb (__ftol, chop; preserves ecx)
+        this.field_0x1c[ecx] = eax | 0;       // 0x428838..0x42883a: edx = [esi]; mov dword [ecx+edx], eax
+        ebx = (ebx + 1) & 0xffff;             // 0x42883d: inc bx
+      } while (ebx < 5);                      // 0x42883f..0x428843: cmp bx, 5; jb 0x428824 (unsigned)
+      return this;                            // 0x428845: mov eax, [ebp-4]
+    }
+
+    // Port of sub_430360 — PseudoC-result/sub_430360.c; ghidra fcn.00430360.c; disasm 0x430360
+    // factory default ctor (fastcall, ecx = this), plain `ret` (0x430379).
+    /** Default constructor (CCommand_Id26). */
+    initCommandId26Default(): any {
+      this.initCommand(0);                    // 0x430366..0x43036a: push 0; ecx = ebx; CCommand ctor(world = 0)
+      setClass(this, CCommand_Id26);                // 0x43036f: mov dword [ebx], 0x483b80
+      return this;                            // 0x430375: mov eax, ebx
+    }
 }
 
-// Port of sub_430360 — PseudoC-result/sub_430360.c; ghidra fcn.00430360.c; disasm 0x430360
-// factory default ctor (fastcall, ecx = this), plain `ret` (0x430379).
-export function sub_430360(arg1: any) {
-  sub_426a90(arg1, 0);                    // 0x430366..0x43036a: push 0; ecx = ebx; CCommand ctor(world = 0)
-  setClass(arg1, CCommand_Id26);                // 0x43036f: mov dword [ebx], 0x483b80
-  return arg1;                            // 0x430375: mov eax, ebx
-}

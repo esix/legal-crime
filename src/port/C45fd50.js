@@ -14,7 +14,6 @@ import { div, fromDouble, fromInt32, mul, sub, toDouble } from "../runtime/x87.j
 import { sub_407800, sub_407820 } from "./CApp_part1.js";
 import { sub_41ab62 } from "./CApp_part2.js";
 import { sub_41d670 } from "./CApp_part5.js";
-import { sub_407d50 } from "./classes.ts";
 import { sub_469efb } from "./crt.js";
 import { sub_407830, sub_407ce7, sub_407d14 } from "./free_402000.js";
 import { sub_419290 } from "./free_4167a0.js";
@@ -296,7 +295,7 @@ export function sub_4601e0(arg1, s0) {
 export function sub_460206(arg1) {
   const ebx = arg1;                                   // 0x46020d: mov ebx, ecx
   const var_8 = zeroInit({}, 'CDib');                 // [ebp-0x8] stack CDib (decision X2 for stack-local structs)
-  sub_407d50(var_8);                                  // 0x46020f..0x460212: lea ecx, [ebp-0x8]; call sub_407d50 (CDib ctor)
+  var_8.initDib();                                  // 0x46020f..0x460212: lea ecx, [ebp-0x8]; call sub_407d50 (CDib ctor)
   // 0x460217..0x46022c: push 0; push 0; push 0x48e550 ("Pics\GameRank.bmp", _globals.md); ecx = [0x477994];
   //                     call sub_407820; push eax; call sub_407830; add esp, 0x10.
   // The caller pushes 4 slots (_abi.json params s0..s3); sub_407830 reads only [ebp+0x8] and [ebp+0xc]

@@ -7,7 +7,7 @@ import { G } from "../runtime/globals.js";
 import { zeroInit } from "../runtime/layouts.js";
 import { sub_41f2b0, sub_41f2c7, sub_41f3c2, sub_41f670 } from "./CList.js";
 import { sub_467000 } from "./CStringTable.js";
-import { sub_45c2c0, sub_45c5c0 } from "./classes.ts";
+import { sub_45c5c0 } from "./classes.ts";
 import { sub_46a378 } from "./crt.js";
 import { sub_45c2f8, sub_45c443, sub_45c5e0 } from "./free_457d79.js";
 // </imports>
@@ -103,7 +103,7 @@ export function sub_45c4e4(arg1, arg2) {
     ebx = eax;                                       // 0x45c50f: mov ebx, eax
     if (ebx !== 0) {                                 // 0x45c511: test ebx,ebx; je 0x45c51f
       zeroInit(ebx, 'CRefItem_48e234');              // decision X2: new memory is zero-filled
-      eax = sub_45c2c0(ebx, esi);                    // 0x45c515..0x45c518: push esi; ecx = ebx; call 0x45c2c0
+      eax = ebx.initRefItem48e234(esi);                    // 0x45c515..0x45c518: push esi; ecx = ebx; call 0x45c2c0
       ebx = eax;                                     // 0x45c51d: mov ebx, eax
     }
     if (ebx !== 0) {                                 // 0x45c51f: test ebx,ebx; jne 0x45c54f

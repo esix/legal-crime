@@ -31,7 +31,7 @@ import { sub_419180 } from "./CCListCommunication_part1.js";
 import { sub_447a41, sub_447bf4, sub_447c10, sub_4481a5 } from "./CInfoWindow.js";
 import { sub_4249e7, sub_424a68, sub_424aa0, sub_424ab6 } from "./CNewGameScreen_part1.js";
 import { sub_467000 } from "./CStringTable.js";
-import { sub_41f040, sub_426a70, sub_43e618, sub_43ee63, sub_43f020, sub_43fe85, sub_442b70, sub_442ce0, sub_442f34, sub_443068, sub_443fd0 } from "./classes.ts";
+import { sub_41f040, sub_426a70, sub_43ee63, sub_43f020, sub_43fe85, sub_442ce0, sub_442f34, sub_443068, sub_443fd0 } from "./classes.ts";
 import { sub_469210, sub_469274, sub_46a378, sub_46af0c } from "./crt.js";
 import { sub_408b87 } from "./free_407e51.js";
 import { sub_4191a0 } from "./free_4167a0.js";
@@ -240,7 +240,7 @@ export function sub_426325(arg1) {
     // 0x42650c..0x426519: push 0x11c; call sub_46a378 (operator new); add esp, 0x4; mov edi, eax
     let edi = zeroInit(sub_46a378(0x11c), 'CBuffer256'); // decision X2: new memory is zero-filled
     if (edi !== 0) {                                  // 0x42651b..0x42651d: test edi, edi; je 0x426528
-      edi = sub_43e618(edi);                          // 0x42651f..0x426526: mov ecx, edi; call sub_43e618 (ctor); mov edi, eax
+      edi = edi.initBuffer256();                          // 0x42651f..0x426526: mov ecx, edi; call sub_43e618 (ctor); mov edi, eax
     }
     if (edi === 0) {                                  // 0x426528..0x42652a: test edi, edi; je 0x426400
       return 0;                                       // eax = edi = 0; ret
@@ -305,7 +305,7 @@ export function sub_426325(arg1) {
   // 0x4266a6..0x4266b3: push 0x10c; call sub_46a378 (operator new); add esp, 0x4; mov esi, eax
   esi = zeroInit(sub_46a378(0x10c), 'CPacket');       // decision X2: new memory is zero-filled
   if (esi !== 0) {                                    // 0x4266b5..0x4266b7: test esi, esi; je 0x4266c2
-    esi = sub_442b70(esi);                            // 0x4266b9..0x4266c0: mov ecx, esi; call sub_442b70 (ctor); mov esi, eax
+    esi = esi.initPacket();                            // 0x4266b9..0x4266c0: mov ecx, esi; call sub_442b70 (ctor); mov esi, eax
   }
   if (esi === 0) {                                    // 0x4266c2..0x4266c4: test esi, esi; je 0x426400
     return 0;                                         // eax = esi = 0; ret
@@ -346,7 +346,7 @@ export function sub_426325(arg1) {
     // 0x42673e..0x42674b: push 0x10c; call sub_46a378 (operator new); add esp, 0x4; mov esi, eax
     esi = zeroInit(sub_46a378(0x10c), 'CPacket');     // decision X2: new memory is zero-filled
     if (esi !== 0) {                                  // 0x42674d..0x42674f: test esi, esi; je 0x42675a
-      esi = sub_442b70(esi);                          // 0x426751..0x426758: mov ecx, esi; call sub_442b70 (ctor); mov esi, eax
+      esi = esi.initPacket();                          // 0x426751..0x426758: mov ecx, esi; call sub_442b70 (ctor); mov esi, eax
     }
     if (esi === 0) {                                  // 0x42675a..0x42675c: test esi, esi; je 0x426400
       return 0;                                       // eax = esi = 0; ret
