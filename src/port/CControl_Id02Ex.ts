@@ -161,6 +161,4 @@ export class CControl_Id02Ex extends CControl_Id02 {
       this.field_0x7e = (a7 << 16) >> 16;   // 0x4043ba..0x4043be: ax = word [ebp+0x1c]; mov word [ebx+0x7e], ax
       return this;                            // 0x4043c2: mov eax, ebx
     }
-
-    vt6c(...args: any[]): any { return (this as any).getEpisodePlayerId(...args); }   // call sites not yet resolved
 }

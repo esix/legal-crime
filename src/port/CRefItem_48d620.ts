@@ -66,7 +66,7 @@ export class CRefItem_48d620 extends CRefItem {
       // htons reads only the low 16 bits (decision X1; _layouts.json 0x118:i32-arg16).
       this.field_0xf8.field_0x2 = Ordinal_WSOCK32_9(this.field_0x118) & 0xffff; // 0x43dfae: mov word [ebx+0xfa], ax
       if (s0 !== 0) {                                  // 0x43dfb5..0x43dfb7: test esi, esi; je 0x43dfc1
-        s0.vt0(1);                        // 0x43dfb9..0x43dfbf: push 1; mov ecx, esi; mov edx, [esi]; call [edx]
+        s0.destroy(1);                        // 0x43dfb9..0x43dfbf: push 1; mov ecx, esi; mov edx, [esi]; call [edx]
       }
       this.field_0xf0 = 0;                               // 0x43dfc1: mov dword [ebx+0xf0], 0x0
       return this;                                       // 0x43dfcb: mov eax, ebx; 0x43dfd3: ret 0x4

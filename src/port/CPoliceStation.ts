@@ -253,9 +253,9 @@ export class CPoliceStation extends CStaticObject {
       if (dx === 2) {                             // 0x429f9c..0x429fa0: cmp dx, 2; je 0x42a05c
         this.field_0x44 = 1;                      // 0x42a05f: mov word [this+0x44], 1
         // 0x42a065..0x42a085: if (arg3->vt[0xa0]()) arg3->vt[0xa0]()->vt[0x7c]()
-        if (cop.vta0()) {
-          const ebx = cop.vta0();
-          ebx.vt7c();
+        if (cop.getCurrentCommand()) {
+          const ebx = cop.getCurrentCommand();
+          ebx.cancelCommand();
         }
         this.field_0x44 = 0;                      // 0x42a08b: mov word [this+0x44], 0
         let ebx_7: any = zeroInit(crtOperatorNew(0x5c), 'CCommandEx_480b1c');             // 0x42a091: operator new(0x5c); decision X2
@@ -288,9 +288,9 @@ export class CPoliceStation extends CStaticObject {
       if (dx === 5) {
         this.field_0x44 = 1;                      // 0x429fcd: mov word [this+0x44], 1
         // 0x429fd3..0x429ff3: if (arg3->vt[0xa0]()) arg3->vt[0xa0]()->vt[0x7c]()
-        if (cop.vta0()) {
-          const ebx = cop.vta0();
-          ebx.vt7c();
+        if (cop.getCurrentCommand()) {
+          const ebx = cop.getCurrentCommand();
+          ebx.cancelCommand();
         }
         this.field_0x44 = 0;                      // 0x429ff9: mov word [this+0x44], 0
         let ebx_5: any = zeroInit(crtOperatorNew(0x5c), 'CCommandEx_480b1c');             // 0x429fff: operator new(0x5c); decision X2
@@ -329,6 +329,4 @@ export class CPoliceStation extends CStaticObject {
       this.field_0x44 = 0;            // 0x420929: mov word [ebx+0x44], 0 (int16; PseudoC's dword store is wrong)
       return this;                    // 0x42092f: mov eax, ebx
     }
-
-    vt170(...args: any[]): any { return (this as any).issueCopOrders(...args); }   // call sites not yet resolved
 }

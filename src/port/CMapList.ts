@@ -188,7 +188,7 @@ export class CMapList {
             state = 0x448543; continue;
           case 0x448543:
             if (ebx !== 0) {            // 0x448543: test ebx, ebx; je 0x44854f
-              ebx.vt0(1);  // 0x448547..0x44854d: push 1; mov ecx, ebx; call [[ebx]]
+              ebx.destroy(1);  // 0x448547..0x44854d: push 1; mov ecx, ebx; call [[ebx]]
             }
             FindClose(var_254);         // 0x44854f..0x448555: push [ebp-0x254]; call [0x401eb0] FindClose
             return 0;                   // 0x44855b: xor eax, eax

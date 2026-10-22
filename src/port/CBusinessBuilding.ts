@@ -461,7 +461,7 @@ export class CBusinessBuilding extends CStaticObject {
             // 0x421c11..0x421c1b: ecx = edi; call [vt+0xa0]; mov ebx, eax
             const ebx_a0 = this.getCurrentCommand();
             // 0x421c1d..0x421c26: ecx = ebx; call [vt+0x50]; cmp al, 0x16; jne 0x421802 (low byte only)
-            if ((ebx_a0.vt50() & 0xff) !== 0x16) {
+            if ((ebx_a0.getFactoryId() & 0xff) !== 0x16) {
               break tail;
             }
           }
@@ -912,7 +912,7 @@ export class CBusinessBuilding extends CStaticObject {
             if (this.getDistrictClass() === 0) {                // 0x421f21..0x421f2d: call [vt+0x16c]; test; jne 0x421f51
               if (getBusinessValueTier(this.field_0xb4) === 0) {          // 0x421f2f..0x421f3f: push [esi+0xb4]; call sub_4212c2; add esp,4; test; jne
                 // 0x421f41..0x421f4f: push 0x14; ecx = edi; call [vt+0xbc] (CPlayer sub_4310f6, ret 4); test eax; jne 0x421fbb
-                if (sender.vtbc(0x14) !== 0) {
+                if (sender.spendFavoursFor(0x14) !== 0) {
                   break L421fbb;
                 }
               }
@@ -921,7 +921,7 @@ export class CBusinessBuilding extends CStaticObject {
             if (this.getDistrictClass() === 0) {                // 0x421f51..0x421f5d
               if (getBusinessValueTier(this.field_0xb4) === 1) {          // 0x421f5f..0x421f70: cmp eax, 1; jne 0x421f82
                 // 0x421f72..0x421f80: push 0x18; ecx = edi; call [vt+0xbc]; test eax; jne 0x421fbb
-                if (sender.vtbc(0x18) !== 0) {
+                if (sender.spendFavoursFor(0x18) !== 0) {
                   break L421fbb;
                 }
               }
@@ -934,7 +934,7 @@ export class CBusinessBuilding extends CStaticObject {
               return;                       // _abi.json returns none
             }
             // 0x421fab..0x421fb9: push 0x1d; ecx = edi; call [vt+0xbc]; test eax, eax; je 0x42202f
-            if (sender.vtbc(0x1d) === 0) {
+            if (sender.spendFavoursFor(0x1d) === 0) {
               return;                       // _abi.json returns none
             }
           }
@@ -2238,23 +2238,15 @@ export class CBusinessBuilding extends CStaticObject {
       return this;                          // 0x420d75: mov eax, ebx
     }
 
-    vt170(...args: any[]): any { return (this as any).setBusinessName(...args); }   // call sites not yet resolved
 
-    vt174(...args: any[]): any { return (this as any).getBusinessPrice(...args); }   // call sites not yet resolved
 
-    vt17c(...args: any[]): any { return (this as any).setBusinessType(...args); }   // call sites not yet resolved
 
-    vt184(...args: any[]): any { return (this as any).collectIncome(...args); }   // call sites not yet resolved
 
-    vt18c(...args: any[]): any { return (this as any).computeIncomeWithoutOwnerBonus(...args); }   // call sites not yet resolved
 
-    vt190(...args: any[]): any { return (this as any).getIllegalKind(...args); }   // call sites not yet resolved
 
     vt1a0(...args: any[]): any { return (this as any).getDistrictIncomeFactor(...args); }   // call sites not yet resolved
 
-    vt1b0(...args: any[]): any { return (this as any).rerollBusinessType(...args); }   // call sites not yet resolved
 
-    vt1cc(...args: any[]): any { return (this as any).isIllegal(...args); }   // call sites not yet resolved
 }
 
 // Code of sub_420ed5 from 0x42101f (event 1 with a nonzero table +0x08 value), split out only for readability;
@@ -2331,7 +2323,7 @@ function bizTimerEvent1_42101f(esi: any) {
   const ebx_n = (((-eax_188n) | 0) / 0x1b9) | 0;
   const ecx_o = esi.field_0x14;         // 0x421161: mov ecx, [esi+0x14]
   if (ecx_o) {                          // 0x421164..0x421166: test ecx, ecx; je 0x42116e
-    ecx_o.vt6c(ebx_n);   // 0x421168..0x42116b: push ebx; call [vt+0x6c] (CPlayer sub_430860, ret 4)
+    ecx_o.spendMoney(ebx_n);   // 0x421168..0x42116b: push ebx; call [vt+0x6c] (CPlayer sub_430860, ret 4)
   }
   // ---- 0x42116e ---- (same computation as 0x4210cd, with [ebp-0x14]/[ebp-0x10])
   const eax_n1 = getMinutesPerWeek();          // 0x42116e: call sub_402cd0; 0x421173: push eax

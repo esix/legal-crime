@@ -44,7 +44,7 @@ export class CRefItem_48e4c4 extends CRefItem {
         // record overwrites +0x68..+0x74 and past the object in the original, which the separate JS fields cannot reproduce.
         this.field_0x74 = s0.readMsg3ePlayerInfo(ref(this, 'field_0x6c'), ref(this, 'field_0x68'), var_4, this.field_0x59) | 0; // 0x45fa23: mov [ebx+0x74], eax
         if (s0 !== 0) {                                    // 0x45fa26..0x45fa28: test esi, esi; je 0x45fa32
-            s0.vt0(0x1);                      // 0x45fa2a..0x45fa30: push 0x1; mov ecx, esi; mov edx, [esi]; call [edx] (deleting dtor)
+            s0.destroy(0x1);                      // 0x45fa2a..0x45fa30: push 0x1; mov ecx, esi; mov edx, [esi]; call [edx] (deleting dtor)
         }
         return this;                                         // 0x45fa35: mov eax, ebx; 0x45fa3c: ret 0x4
     }

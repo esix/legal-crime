@@ -82,21 +82,15 @@ export class CGameInput {
       return this;                             // 0x404cb1: mov eax, edx
     }
 
-    vt0(...args: any[]): any { return (this as any).getWorld(...args); }   // call sites not yet resolved
 
-    vt4(...args: any[]): any { return (this as any).endRead(...args); }   // call sites not yet resolved
 
     vt8(...args: any[]): any { return (this as any).beginRead(...args); }   // call sites not yet resolved
 
-    vtc(...args: any[]): any { return (this as any).readString(...args); }   // call sites not yet resolved
 
     vt10(...args: any[]): any { return (this as any).readInt16(...args); }   // call sites not yet resolved
 
     vt14(...args: any[]): any { return (this as any).readInt32(...args); }   // call sites not yet resolved
 
-    vt18(...args: any[]): any { return (this as any).readInt8(...args); }   // call sites not yet resolved
 
-    vt1c(...args: any[]): any { return (this as any).setMaxStringLength(...args); }   // call sites not yet resolved
 
-    vt20(...args: any[]): any { return (this as any).dumpDebug(...args); }   // call sites not yet resolved
 }

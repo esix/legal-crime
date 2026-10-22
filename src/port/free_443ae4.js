@@ -416,7 +416,7 @@ export function pruneStalePlayerItems(playerList) {
     if (eax === 0) {                                    // 0x444cbb..0x444cbd: test eax, eax; jne 0x444cdf
       esi.field_0x0.removeCurrent();                        // 0x444cbf..0x444cc1: mov ecx, esi; call sub_41f670
       if (ebx !== 0) {                                  // 0x444cc6..0x444cc8: test ebx, ebx; je 0x444cd2
-        ebx.vt0(0x1);                      // 0x444cca..0x444cd0: push 1; mov ecx, ebx; call [[ebx]] (deleting dtor)
+        ebx.destroy(0x1);                      // 0x444cca..0x444cd0: push 1; mov ecx, ebx; call [[ebx]] (deleting dtor)
       }
       eax = esi.field_0x0.navigate(0x4);             // 0x444cd2..0x444cd6: push 4; mov ecx, esi; call sub_41f3c2
       ebx = eax;                                        // 0x444cdb: mov ebx, eax; jmp 0x444cea
@@ -468,7 +468,7 @@ export function destroyTcpServer(server) {
     do {
       esi.removeCurrent();                                  // 0x4454c2..0x4454c4: mov ecx, esi; call sub_41f670
       if (ebx !== 0) {                                  // 0x4454c9..0x4454cb: test ebx, ebx; je 0x4454d5
-        ebx.vt0(0x1);                      // 0x4454cd..0x4454d3: push 1; mov ecx, ebx; call [[ebx]] (deleting dtor)
+        ebx.destroy(0x1);                      // 0x4454cd..0x4454d3: push 1; mov ecx, ebx; call [[ebx]] (deleting dtor)
       }
       ebx = esi.navigate(0x4);                       // 0x4454d5..0x4454de: push 4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
     } while (ebx !== 0);                                // 0x4454e0..0x4454e2: test ebx, ebx; jne 0x4454c2
@@ -480,7 +480,7 @@ export function destroyTcpServer(server) {
     do {
       esi.removeCurrent();                                  // 0x44551e..0x445520: mov ecx, esi; call sub_41f670
       if (ebx !== 0) {                                  // 0x445525..0x445527: test ebx, ebx; je 0x445531
-        ebx.vt0(0x1);                      // 0x445529..0x44552f: push 1; mov ecx, ebx; call [[ebx]] (deleting dtor)
+        ebx.destroy(0x1);                      // 0x445529..0x44552f: push 1; mov ecx, ebx; call [[ebx]] (deleting dtor)
       }
       ebx = esi.navigate(0x4);                       // 0x445531..0x44553a: push 4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
     } while (ebx !== 0);                                // 0x44553c..0x445540: test ebx, ebx; jne 0x44551e; jmp 0x4454f7

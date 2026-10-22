@@ -147,7 +147,7 @@ export class CPlayer extends CGameObject {
         // 0x43091b..0x430924: ecx = ebx; call [vt+0x78]; cmp eax, edi; jne 0x43093f
         if (ebx.getOwner() === this) {
           // 0x430926..0x430933: call [vt+0x18c]; cmp eax, 7; je 0x43093f
-          if (ebx.vt18c() !== 0x7) {
+          if (ebx.getUnitType() !== 0x7) {
             return 1;                                     // 0x430935: mov eax, 1
           }
         }
@@ -972,7 +972,7 @@ export class CPlayer extends CGameObject {
                         // 0x431ca8..0x431cb1: ecx = ebx; call [vt+0x54]; test eax, eax; je 0x431cd8
                         // 0x431cb3..0x431cc0: call [vt+0x18c]; cmp eax, 7; je 0x431cd8
                         // 0x431cc2..0x431ccf: call [vt+0x78]; cmp eax, [ebp-0x348]; jne 0x431cd8
-                        if (ebx.isAlive() !== 0 && ebx.vt18c() !== 7 &&
+                        if (ebx.isAlive() !== 0 && ebx.getUnitType() !== 7 &&
                             ebx.getOwner() === var_348) {
                           var_344 = i16(var_344 + 1);                 // 0x431cd1: inc word [ebp-0x344]
                         }
@@ -1241,7 +1241,7 @@ export class CPlayer extends CGameObject {
           if (ebx.getCurrentCommand() === 0) { found = true; break; }
           // 0x431f1c..0x431f2f: call [vt+0xa0]; ecx = eax; call [vt+0x50]; cmp al, 0x16; je 0x431f9f
           const o = ebx.getCurrentCommand();
-          if ((o.vt50() & 0xff) === 0x16) { found = true; break; }
+          if ((o.getFactoryId() & 0xff) === 0x16) { found = true; break; }
         }
         ebx = esi.seek(5, 0);   // 0x431f31..0x431f3b: push 0; push 5; ecx = esi; call [edx]; mov ebx, eax
         // 0x431f3d..0x431f41: test ebx, ebx; jne 0x431ef4; jmp 0x431edd
@@ -1260,7 +1260,7 @@ export class CPlayer extends CGameObject {
             if (ebx.getCurrentCommand() === 0) { found = true; break; }
             // 0x431f75..0x431f88: call [vt+0xa0]; ecx = eax; call [vt+0x50]; cmp al, 0x16; je 0x431f9f
             const o = ebx.getCurrentCommand();
-            if ((o.vt50() & 0xff) === 0x16) { found = true; break; }
+            if ((o.getFactoryId() & 0xff) === 0x16) { found = true; break; }
           }
           ebx = esi.seek(5, 0); // 0x431f8a..0x431f94: push 0; push 5; ecx = esi; call [edx]; mov ebx, eax
           // 0x431f96..0x431f9a: test ebx, ebx; jne 0x431f43; jmp 0x431eed
@@ -1280,7 +1280,7 @@ export class CPlayer extends CGameObject {
     /** Cache the given building's id as the player's HQ. */
     setHeadquarters(building: any): any {
       // 0x431fbb..0x431fc0: ecx = [ebp+8]; call [vt+0x8]
-      const eax = building.vt8();
+      const eax = building.getObjectId();
       this.field_0xce = eax & 0xffff;      // 0x431fc3..0x431fc6: ecx = [ebp-0x4]; mov word [ecx+0xce], ax
       return eax;                           // 0x431fcd..0x431fd0: eax unchanged; ret 4
     }
@@ -1631,7 +1631,7 @@ export class CPlayer extends CGameObject {
           // 0x432876..0x43287f: ecx = ebx; call [vt+0x54]; test eax, eax; je 0x4328d0
           // 0x432881..0x43288e: call [vt+0x18c]; cmp eax, 7; je 0x4328d0
           // 0x432890..0x432899: call [vt+0x78]; cmp eax, esi; jne 0x4328d0
-          if (ebx.isAlive() !== 0 && ebx.vt18c() !== 7 && ebx.getOwner() === this) {
+          if (ebx.isAlive() !== 0 && ebx.getUnitType() !== 7 && ebx.getOwner() === this) {
             // 0x43289b..0x4328a2: push 0x64; ecx = [[ebp-4]] (world, not read by the callee per _abi.json); call sub_43b187
             // 0x4328a7..0x4328ab: cmp ax, 0x1e; jge 0x4328d0 (signed 16-bit)
             if (lo16s(randomBelow(0x64)) < 0x1e) {
@@ -1673,7 +1673,7 @@ export class CPlayer extends CGameObject {
           // 0x4329c6..0x4329cf: ecx = ebx; call [vt+0x54]; test eax, eax; je 0x432a20
           // 0x4329d1..0x4329de: call [vt+0x18c]; cmp eax, 7; je 0x432a20
           // 0x4329e0..0x4329e9: call [vt+0x78]; cmp eax, esi; jne 0x432a20
-          if (ebx.isAlive() !== 0 && ebx.vt18c() !== 7 && ebx.getOwner() === this) {
+          if (ebx.isAlive() !== 0 && ebx.getUnitType() !== 7 && ebx.getOwner() === this) {
             // 0x4329eb..0x4329f2: push 0x64; ecx = [[ebp-8]] (world, not read by the callee per _abi.json); call sub_43b187
             // 0x4329f7..0x4329fb: cmp ax, 0x32; jge 0x432a20 (signed 16-bit)
             if (lo16s(randomBelow(0x64)) < 0x32) {
@@ -1696,11 +1696,11 @@ export class CPlayer extends CGameObject {
         do {
           // 0x432979..0x432981: ecx = ebx; call [vt+0x0]; test eax, eax; jne 0x4329a9
           // 0x432983..0x43298c: call [vt+0x78]; cmp eax, esi; jne 0x4329a9
-          if (ebx.getKind() === 0 && ebx.vt78() === this) {
+          if (ebx.getKind() === 0 && ebx.getOwner() === this) {
             // 0x43298e..0x432995: push 0x64; ecx = [[ebp-4]] (world, not read by the callee per _abi.json); call sub_43b187
             // 0x43299a..0x43299e: cmp ax, 0x19; jge 0x4329a9 (signed 16-bit)
             if (lo16s(randomBelow(0x64)) < 0x19) {
-              ebx.vt74(0);       // 0x4329a0..0x4329a6: push 0; ecx = ebx; call [vt+0x74]
+              ebx.setOwner(0);       // 0x4329a0..0x4329a6: push 0; ecx = ebx; call [vt+0x74]
             }
           }
           ebx = edi.seek(5, 0);   // 0x4329a9..0x4329b3: push 0; push 5; ecx = edi; call [edx]; mov ebx, eax
@@ -1989,59 +1989,32 @@ export class CPlayer extends CGameObject {
       return this;                                         // 0x430758: mov eax, esi; 0x43075f: ret 0xc
     }
 
-    vt5c(...args: any[]): any { return (this as any).recomputeEconomy(...args); }   // call sites not yet resolved
 
-    vt60(...args: any[]): any { return (this as any).getCash(...args); }   // call sites not yet resolved
 
-    vt64(...args: any[]): any { return (this as any).getNetIncome(...args); }   // call sites not yet resolved
 
-    vt68(...args: any[]): any { return (this as any).addIncome(...args); }   // call sites not yet resolved
 
-    vt6c(...args: any[]): any { return (this as any).spendMoney(...args); }   // call sites not yet resolved
 
-    vt70(...args: any[]): any { return (this as any).canAfford(...args); }   // call sites not yet resolved
 
-    vt74(...args: any[]): any { return (this as any).getName(...args); }   // call sites not yet resolved
 
-    vt78(...args: any[]): any { return (this as any).setName(...args); }   // call sites not yet resolved
 
-    vt7c(...args: any[]): any { return (this as any).isPlayer(...args); }   // call sites not yet resolved
 
-    vt80(...args: any[]): any { return (this as any).onUnitNotify(...args); }   // call sites not yet resolved
 
-    vt84(...args: any[]): any { return (this as any).countBases(...args); }   // call sites not yet resolved
 
-    vt88(...args: any[]): any { return (this as any).getPlayerNumber(...args); }   // call sites not yet resolved
 
-    vt8c(...args: any[]): any { return (this as any).findHeadquarters(...args); }   // call sites not yet resolved
 
-    vt90(...args: any[]): any { return (this as any).setHeadquarters(...args); }   // call sites not yet resolved
 
-    vt98(...args: any[]): any { return (this as any).getEpisodeId(...args); }   // call sites not yet resolved
 
-    vta0(...args: any[]): any { return (this as any).isBribePanelEnabled(...args); }   // call sites not yet resolved
 
-    vta4(...args: any[]): any { return (this as any).getMarketShare(...args); }   // call sites not yet resolved
 
-    vtb8(...args: any[]): any { return (this as any).hasFavoursFor(...args); }   // call sites not yet resolved
 
-    vtbc(...args: any[]): any { return (this as any).spendFavoursFor(...args); }   // call sites not yet resolved
 
-    vtd4(...args: any[]): any { return (this as any).runTimedSkillEffects(...args); }   // call sites not yet resolved
 
-    vtd8(...args: any[]): any { return (this as any).hasGangsters(...args); }   // call sites not yet resolved
 
-    vte0(...args: any[]): any { return (this as any).getRelation(...args); }   // call sites not yet resolved
 
-    vte4(...args: any[]): any { return (this as any).getMessageGroup(...args); }   // call sites not yet resolved
 
-    vte8(...args: any[]): any { return (this as any).setMessageGroup(...args); }   // call sites not yet resolved
 
-    vtec(...args: any[]): any { return (this as any).fillRecruitMenu(...args); }   // call sites not yet resolved
 
-    vt100(...args: any[]): any { return (this as any).isInvestigationActive(...args); }   // call sites not yet resolved
 
-    vt11c(...args: any[]): any { return (this as any).cutBribeTotals(...args); }   // call sites not yet resolved
 }
 
 // Port of sub_432439 — PseudoC-result/sub_432439.c; disasm 0x432439

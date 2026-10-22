@@ -89,7 +89,7 @@ export class CCop2 extends CMobileObject {
           // The slot +0x170 of a block (CBlockBase/CCityBlock sub_4209d0) returns an 8-byte rect in edx:eax (_abi.json
           // returns: edx:eax, §7a → [eax, edx]): eax = [+0x44] (x0 lo16, x1 hi16) @0x4209dd, edx = [+0x48] (y0 lo16,
           // y1 hi16) @0x4209da.
-          const [var_18, var_14] = ebx_1.vt170();
+          const [var_18, var_14] = ebx_1.getBlockRect();
           // ebx_1 is always a CCityBlock (vtable 0x47cf28, slot +0x170 = sub_4209d0)
           // or 0: the host +0x28 (set by the ctor 0x423f93, SetHost sub_424140 @0x42414d and the move step sub_439690
           // @0x4396f3) is a map object, and in _vtables.json every map-object class's slot +0x8c is either sub_4029a0
@@ -268,6 +268,4 @@ export class CCop2 extends CMobileObject {
       this.field_0x28.addOccupant(this);
       return this;                               // 0x445a08: mov eax, ebx; 0x445a0c: ret 8
     }
-
-    vt15c(...args: any[]): any { return (this as any).setMinimapFlash(...args); }   // call sites not yet resolved
 }

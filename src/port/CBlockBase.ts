@@ -129,7 +129,7 @@ export class CBlockBase extends CStaticObject {
     // vtable slot +0x17c. __thiscall (ecx = this), 1 stack slot (ret 4 @0x41fd9b): s0 = object.
     /** Removes the player's collector record from the block's list. */
     removeCollectorEntry(player: any): any {
-      let eax: any = player.vt8();       // 0x41fd77..0x41fd7c: ecx = [ebp+8]; call [vt+0x8]
+      let eax: any = player.getObjectId();       // 0x41fd77..0x41fd7c: ecx = [ebp+8]; call [vt+0x8]
       const var_4 = this.field_0x4c;           // 0x41fd80..0x41fd85: lea ecx,[ebx+0x4c]; [ebp-4] = ecx
       eax = var_4.containsObjectId(eax);    // 0x41fd7f: push eax; 0x41fd88: call [vt+0xc] (contains, ret 4)
       if (eax !== 0) {                        // 0x41fd8b..0x41fd8d: test eax, eax; je 0x41fd97
@@ -360,7 +360,7 @@ export class CBlockBase extends CStaticObject {
         return;                               // eax not set: original returns caller's stale eax (_abi.json none)
       }
       // 0x420185..0x420193: push 0x1c; ecx = esi; call [vt+0xbc]; test eax, eax; je 0x4201d9
-      if (sender.vtbc(0x1c)) {
+      if (sender.spendFavoursFor(0x1c)) {
         const var_30 = zeroInit({}, 'CPtr');  // [ebp-0x30] stack CPtr (decision X2 / X3)
         const var_2c = zeroInit({}, 'CPtr');  // [ebp-0x2c] stack CPtr
         const var_28 = zeroInit({}, 'CPtr');  // [ebp-0x28] stack CPtr
@@ -379,7 +379,7 @@ export class CBlockBase extends CStaticObject {
         return;                               // 0x4201d4: jmp 0x420293 (eax = sub_420a90 result; _abi.json returns none)
       }
       // 0x4201d9..0x4201e7: push 0x19; ecx = esi; call [vt+0xbc]; test eax, eax; je 0x420228
-      if (sender.vtbc(0x19)) {
+      if (sender.spendFavoursFor(0x19)) {
         const var_20 = zeroInit({}, 'CPtr');  // [ebp-0x20] stack CPtr (decision X2 / X3)
         const var_1c = zeroInit({}, 'CPtr');  // [ebp-0x1c] stack CPtr
         const var_18 = zeroInit({}, 'CPtr');  // [ebp-0x18] stack CPtr
@@ -397,7 +397,7 @@ export class CBlockBase extends CStaticObject {
         return;                               // 0x420226: jmp 0x420293 (eax = sub_420a90 result; _abi.json returns none)
       }
       // 0x420228..0x420236: push 0x15; ecx = esi; call [vt+0xbc]; test eax, eax; je 0x420293
-      if (sender.vtbc(0x15)) {
+      if (sender.spendFavoursFor(0x15)) {
         const var_10 = zeroInit({}, 'CPtr');  // [ebp-0x10] stack CPtr (decision X2 / X3)
         const var_c = zeroInit({}, 'CPtr');   // [ebp-0xc] stack CPtr
         const var_8 = zeroInit({}, 'CPtr');   // [ebp-0x8] stack CPtr
@@ -537,16 +537,10 @@ export class CBlockBase extends CStaticObject {
       return this;                             // 0x420b65: mov eax, ebx; ret 8
     }
 
-    vt170(...args: any[]): any { return (this as any).getBlockRect(...args); }   // call sites not yet resolved
 
-    vt174(...args: any[]): any { return (this as any).getCellSpriteIndex(...args); }   // call sites not yet resolved
 
-    vt17c(...args: any[]): any { return (this as any).removeCollectorEntry(...args); }   // call sites not yet resolved
 
-    vt184(...args: any[]): any { return (this as any).onCollectorStarted(...args); }   // call sites not yet resolved
 
-    vt18c(...args: any[]): any { return (this as any).isBlockTimerExpired(...args); }   // call sites not yet resolved
 
-    vt190(...args: any[]): any { return (this as any).getBlockType(...args); }   // call sites not yet resolved
 }
 

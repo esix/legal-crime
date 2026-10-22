@@ -292,9 +292,9 @@ export function drawChatScreen(chatScreen) {
     var_2c.bltFast(ro_i32(0x48e3a8 + idx), ro_i32(0x48e3ac + idx), var_40.field_0x4, var_3c, 0x11);
   }
   // 0x45e46f..0x45e481: mov ecx, [ebp-0x40]; add ecx, 0xb0; edx = [this+0xb0]; call [edx] (CTextWidget slot 0x0)
-  var_40.field_0xb0.vt0();
+  var_40.field_0xb0.draw();
   // 0x45e483..0x45e48f: mov ecx, [ebp-0x40]; add ecx, 0x10; edx = [this+0x10]; call [edx] (CTextWidget2 slot 0x0)
-  var_40.field_0x10.vt0();
+  var_40.field_0x10.draw();
   const var_28 = localRef(0);                         // [ebp-0x28] HDC (out-param of GetDC)
   // 0x45e491..0x45e49d: lea eax, [ebp-0x28]; push eax; push [ebp-0x2c]; call [[ebp-0x2c]+0x44] (IDirectDrawSurface::GetDC)
   eax = var_2c.getDC(var_28);
@@ -562,7 +562,7 @@ export function handleChatNetMessage(chatScreen, message) {
   }
   // 0x45e9c4: jmp 0x45e9f7 (other message types)
   if (ebx !== 0) {                                    // 0x45e9f7..0x45e9f9: test ebx, ebx; je 0x45ea03
-    eax = ebx.vt0(0x1);                  // 0x45e9fb..0x45ea01: push 0x1; ecx = ebx; eax = [ebx]; call [eax] (deleting dtor)
+    eax = ebx.destroy(0x1);                  // 0x45e9fb..0x45ea01: push 0x1; ecx = ebx; eax = [ebx]; call [eax] (deleting dtor)
   }
   return eax;                                         // 0x45ea03..0x45ea09: ret 0x4
 }
@@ -698,7 +698,7 @@ export function destroyReliableMessageList(list) {
     do {
       esi.removeCurrent();                                // 0x45f42c..0x45f42e: mov ecx, esi; call sub_41f670
       if (ebx !== 0) {                                // 0x45f433..0x45f435: test ebx, ebx; je 0x45f43f
-        ebx.vt0(0x1);                    // 0x45f437..0x45f43d: push 0x1; mov ecx, ebx; edx = [ebx]; call [edx] (deleting dtor)
+        ebx.destroy(0x1);                    // 0x45f437..0x45f43d: push 0x1; mov ecx, ebx; edx = [ebx]; call [edx] (deleting dtor)
       }
       ebx = esi.navigate(0x4);                     // 0x45f43f..0x45f448: push 0x4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
     } while (ebx !== 0);                              // 0x45f44a..0x45f44c: test ebx, ebx; jne 0x45f42c

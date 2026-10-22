@@ -282,7 +282,7 @@ export class CAIPlayer extends CPlayer {
         // 0x461b3b..0x461b48: call [vt+0x18c]; cmp eax, 7; je 0x461b6a
         // 0x461b4a..0x461b53: call [vt+0x78]; cmp eax, edi; jne 0x461b6a
         // 0x461b55..0x461b61: call [vt+0xa0]; test eax, eax; jne 0x461b6a
-        if (ebx.isAlive() !== 0 && ebx.vt18c() !== 7 && ebx.getOwner() === this &&
+        if (ebx.isAlive() !== 0 && ebx.getUnitType() !== 7 && ebx.getOwner() === this &&
             ebx.getCurrentCommand() === 0) {
           return ebx;                           // 0x461b63: mov eax, ebx; ret
         }
@@ -1030,11 +1030,7 @@ export class CAIPlayer extends CPlayer {
       return this;                               // 0x461652: mov eax, ebx; ret 0xc
     }
 
-    vt130(...args: any[]): any { return (this as any).orderIdleUnits(...args); }   // call sites not yet resolved
 
-    vt134(...args: any[]): any { return (this as any).executePlan(...args); }   // call sites not yet resolved
 
-    vt154(...args: any[]): any { return (this as any).findIntruderNearHq(...args); }   // call sites not yet resolved
 
-    vt158(...args: any[]): any { return (this as any).chooseRecruitType(...args); }   // call sites not yet resolved
 }

@@ -36,13 +36,8 @@ export class CFootprintObject extends CStaticObject {
 
     getFootprintRect(..._args: any[]): any { return sub_403410(); }   // not ported (dead code)
 
-    vt170(...args: any[]): any { return (this as any).recomputeResourceStock(...args); }   // call sites not yet resolved
 
-    vt174(...args: any[]): any { return (this as any).takeResourceFromNearby(...args); }   // call sites not yet resolved
 
-    vt17c(...args: any[]): any { return (this as any).removeLinkedObject(...args); }   // call sites not yet resolved
 
-    vt184(...args: any[]): any { return (this as any).takeResource(...args); }   // call sites not yet resolved
 
-    vt18c(...args: any[]): any { return (this as any).getFootprintRect(...args); }   // call sites not yet resolved
 }

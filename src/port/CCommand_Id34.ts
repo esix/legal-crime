@@ -135,7 +135,5 @@ export class CCommand_Id34 extends CCommand_Id23 {
       return this;                            // 0x428c0c: mov eax, ebx
     }
 
-    vt94(...args: any[]): any { return (this as any).getAttemptCount(...args); }   // call sites not yet resolved
 
-    vt98(...args: any[]): any { return (this as any).setAttemptCount(...args); }   // call sites not yet resolved
 }

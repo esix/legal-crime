@@ -1717,7 +1717,7 @@ export class CStartNetScreen {
       // 0x43679e..0x4367a0: test ebx, ebx; je 0x4367aa
       if (packet !== 0) {
         // 0x4367a2..0x4367a8: push 0x1; ecx = ebx; eax = [ebx]; call [eax] (CBuffer256 vtable slot 0x0)
-        eax = packet.vt0(1);
+        eax = packet.destroy(1);
       }
       return eax;                                         // 0x4367aa..0x4367b0: ret 0x4
     }

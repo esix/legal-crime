@@ -100,7 +100,5 @@ export class CRoad extends CStaticObject {
       setClass(this, CRoad);        // 0x43026d: mov dword [ebx], 0x47d0bc
       return this;                    // 0x430273: mov eax, ebx
     }
-
-    vt170(...args: any[]): any { return (this as any).isRestrictedRoad(...args); }   // call sites not yet resolved
 }
 

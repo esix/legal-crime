@@ -44,7 +44,7 @@ export class CRefItem_48e4a4 extends CRefItem {
         setClass(this, CRefItem_48e4a4);                             // 0x45f2f6: mov dword [ebx], 0x48e4a4
         const eax = this.field_0xc;                          // 0x45f2fc: mov eax, [ebx+0xc]
         if (eax !== 0) {                                    // 0x45f2ff..0x45f301: test eax, eax; je 0x45f30b
-            eax.vt0(0x1);                      // 0x45f303..0x45f309: push 0x1; mov ecx, eax; mov eax, [eax]; call [eax] (deleting dtor)
+            eax.destroy(0x1);                      // 0x45f303..0x45f309: push 0x1; mov ecx, eax; mov eax, [eax]; call [eax] (deleting dtor)
         }
         return this.destructRefItem();                             // 0x45f30b..0x45f30d: mov ecx, ebx; call sub_417710; 0x45f314: ret
     }

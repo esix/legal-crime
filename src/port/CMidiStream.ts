@@ -14,11 +14,8 @@ export class CMidiStream {
 
     onDeviceCallback(..._args: any[]): any { return sub_446e54(); }   // not ported (dead code)
 
-    vt0(...args: any[]): any { return (this as any).destroy(...args); }   // call sites not yet resolved
 
-    vt4(...args: any[]): any { return (this as any).stop(...args); }   // call sites not yet resolved
 
     vt8(...args: any[]): any { return (this as any).play(...args); }   // call sites not yet resolved
 
-    vtc(...args: any[]): any { return (this as any).onDeviceCallback(...args); }   // call sites not yet resolved
 }

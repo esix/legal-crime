@@ -176,7 +176,7 @@ export class CAppSub10810 {
         return; // 0x45f1b2 → 0x45f135..0x45f139: ret 4 — eax not set: original returns caller's stale eax
       }
       if (esi !== 0) {                      // 0x45f176..0x45f178: test esi, esi; je 0x45f135
-        esi.vt0(0x1);          // 0x45f17a..0x45f180: push 1; mov ecx, esi; call [vt+0] (deleting dtor)
+        esi.destroy(0x1);          // 0x45f17a..0x45f180: push 1; mov ecx, esi; call [vt+0] (deleting dtor)
       }
       return; // 0x45f182 → 0x45f135..0x45f139: ret 4 — eax not set: original returns caller's stale eax
     }

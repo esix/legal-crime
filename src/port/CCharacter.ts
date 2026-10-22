@@ -1872,7 +1872,7 @@ export class CCharacter extends CMobileObject {
           // 0x42c258..0x42c265: ecx = edi; call [edx]; mov ecx, 5; cmp eax, ecx; jne 0x42c291
           if (edi.getKind() === 5) {
             // 0x42c267..0x42c278: ecx = edi; call [vt+0x18c]; mov ecx, 5; cmp eax, ecx; jne 0x42c291
-            if (edi.vt18c() === 5) {
+            if (edi.getUnitType() === 5) {
               // 0x42c27a..0x42c28b: ecx = esi; call [vt+0x18c]; mov ecx, 5; cmp eax, ecx; jne 0x42c4ad
               if (this.getUnitType() !== 5) {
                 toC4ad = true;
@@ -2060,18 +2060,18 @@ export class CCharacter extends CMobileObject {
         let ok: any = 0;                           // 1 = reached 0x42c686
         let ecx: any = this.field_0xb0;             // 0x42c62e: mov ecx, [ebx+0xb0]
         if (ecx === 0 || ecx === 0x1) {       // 0x42c634..0x42c63b: test ecx, ecx; je 0x42c63d; cmp ecx, 1; jne 0x42c64d
-          eax = esi.vtbc(0x2c);  // 0x42c63d..0x42c643: push 0x2c; ecx = esi; call [vt+0xbc]
+          eax = esi.spendFavoursFor(0x2c);  // 0x42c63d..0x42c643: push 0x2c; ecx = esi; call [vt+0xbc]
           if (eax !== 0) ok = 1;              // 0x42c649..0x42c64b: test eax, eax; jne 0x42c686
         }
         if (!ok) {
           ecx = this.field_0xb0;               // 0x42c64d: mov ecx, [ebx+0xb0]
           if (ecx === 0x8 || ecx === 0x3 || ecx === 0x2) {   // 0x42c653..0x42c660: cmp 8 / 3 / 2
-            eax = esi.vtbc(0x31);   // 0x42c662..0x42c668: push 0x31; ecx = esi; call [vt+0xbc]
+            eax = esi.spendFavoursFor(0x31);   // 0x42c662..0x42c668: push 0x31; ecx = esi; call [vt+0xbc]
             if (eax !== 0) ok = 1;            // 0x42c66e..0x42c670: test eax, eax; jne 0x42c686
           }
         }
         if (!ok) {
-          eax = esi.vtb8(0x34);  // 0x42c672..0x42c678: push 0x34; ecx = esi; call [vt+0xb8]
+          eax = esi.hasFavoursFor(0x34);  // 0x42c672..0x42c678: push 0x34; ecx = esi; call [vt+0xb8]
           if (eax === 0) return eax;          // 0x42c67e..0x42c680: test eax, eax; je 0x42c5ed
         }
         // ---- 0x42c686 ----
@@ -2094,7 +2094,7 @@ export class CCharacter extends CMobileObject {
         // UNVERIFIED: only ax (= 0xc) was written; eax's upper 16 bits are the caller's stale eax.
         return ax;
       }
-      eax = esi.vt70(0x30d40);   // 0x42c563..0x42c56c: push 0x30d40; ecx = esi; call [vt+0x70]
+      eax = esi.canAfford(0x30d40);   // 0x42c563..0x42c56c: push 0x30d40; ecx = esi; call [vt+0x70]
       if (eax === 0) return eax;              // 0x42c56f..0x42c571: test eax, eax; je 0x42c5ed
       if (this.field_0x14 === esi) return eax; // 0x42c573..0x42c578: mov ecx, [ebx+0x14]; cmp ecx, esi; je 0x42c5ed
       let show: any = 0;                           // 1 = reached 0x42c59d
@@ -2123,7 +2123,7 @@ export class CCharacter extends CMobileObject {
       // ---- 0x42c5d9 ----
       this.setOwner(esi);             // 0x42c5d9..0x42c5de: push esi; ecx = ebx; call [vt+0x74]
       // 0x42c5e1..0x42c5ea: push 0x30d40; ecx = esi; call [vt+0x6c]
-      return esi.vt6c(0x30d40);
+      return esi.spendMoney(0x30d40);
     }
 
     // Port of sub_42c6c6 — PseudoC-result/sub_42c6c6.c; ghidra fcn.0042c6c6.c; disasm 0x42c6c6
@@ -2544,7 +2544,7 @@ export class CCharacter extends CMobileObject {
         if (this.isCellFreeOfIdleUnits(cell) === 0) return 0;
       }
       // ---- 0x42d2a0 ---- ecx = [ebp+8]; call [vt+0x158]; cmp eax, 1; je 0x42d2b7
-      if (cell.vt158() === 0x1) return 2;   // 0x42d2b7: mov eax, 2
+      if (cell.getStructureKind() === 0x1) return 2;   // 0x42d2b7: mov eax, 2
       return 0;                               // 0x42d2b0: xor eax, eax
     }
 
@@ -4148,25 +4148,16 @@ export class CCharacter extends CMobileObject {
       return this;                           // 0x42a40d: mov eax, ebx; ret 0x10
     }
 
-    vt15c(...args: any[]): any { return (this as any).moveOffCrowdedCell(...args); }   // call sites not yet resolved
 
-    vt16c(...args: any[]): any { return (this as any).getMonthsServed(...args); }   // call sites not yet resolved
 
-    vt170(...args: any[]): any { return (this as any).getSalary(...args); }   // call sites not yet resolved
 
-    vt174(...args: any[]): any { return (this as any).setSalary(...args); }   // call sites not yet resolved
 
-    vt17c(...args: any[]): any { return (this as any).getHealthScore(...args); }   // call sites not yet resolved
 
-    vt184(...args: any[]): any { return (this as any).handleUnusedEvent(...args); }   // call sites not yet resolved
 
-    vt18c(...args: any[]): any { return (this as any).getUnitType(...args); }   // call sites not yet resolved
 
     vt1a0(...args: any[]): any { return (this as any).arrest(...args); }   // call sites not yet resolved
 
-    vt1b0(...args: any[]): any { return (this as any).getDefaultOrderMode(...args); }   // call sites not yet resolved
 
-    vt1cc(...args: any[]): any { return (this as any).getCarriedMoney(...args); }   // call sites not yet resolved
 }
 
 // Port of sub_42a5ce — PseudoC-result/sub_42a5ce.c (titled sub_42a535); disasm 0x42a5ce

@@ -285,14 +285,14 @@ export class C43c7f0 {
         // without storing; [ebp-0x50] is read only after a nonzero return (je 0x43cd63 @0x43cd42 / jne @0x43cd61).
         const var_50 = localRef(0);
         // 0x43cd34..0x43cd3d: lea eax, [ebp-0x50]; push eax; ecx = [ebp-0x4c]; call [[ecx]+0x1c]
-        if (var_4c.vt1c(var_50) !== 0) {  // 0x43cd40..0x43cd42: test eax, eax; je 0x43cd63
+        if (var_4c.receiveGamePacket(var_50) !== 0) {  // 0x43cd40..0x43cd42: test eax, eax; je 0x43cd63
           do {
             if (var_50.get() !== 0) {                     // 0x43cd44..0x43cd48: cmp dword [ebp-0x50], 0x0; je 0x43cd53
               const ecx_1 = var_50.get();                 // 0x43cd4c: mov ecx, [ebp-0x50]
-              ecx_1.vt0(1);                // 0x43cd4a..0x43cd51: push 0x1; call [[ecx]] (deleting dtor)
+              ecx_1.destroy(1);                // 0x43cd4a..0x43cd51: push 0x1; call [[ecx]] (deleting dtor)
             }
             // 0x43cd53..0x43cd5c: lea eax, [ebp-0x50]; push eax; ecx = [ebp-0x4c]; call [[ecx]+0x1c]
-          } while (var_4c.vt1c(var_50) !== 0);  // 0x43cd5f..0x43cd61: test eax, eax; jne 0x43cd44
+          } while (var_4c.receiveGamePacket(var_50) !== 0);  // 0x43cd5f..0x43cd61: test eax, eax; jne 0x43cd44
         }
       }
       // [ebp-0xb8] RECT: +0x0 left [ebp-0xb8], +0x4 top [ebp-0xb4], +0x8 right [ebp-0xb0], +0xc bottom [ebp-0xac]
@@ -772,7 +772,7 @@ export class C43c7f0 {
           if (var_1c !== 0) {                             // 0x43d9b3..0x43d9b7: cmp dword [ebp-0x1c], 0x0; je 0x43d9fa
             const eax_17 = esi.getPlayer(edi);          // 0x43d9b9..0x43d9bc: push edi; ecx = esi; call sub_43dec0
             // 0x43d9c1..0x43d9c7: push eax; ecx = [ebp-0x4c]; call [[ecx]+0x8]
-            if ((var_4c.vt8(eax_17) | 0) > 0) {  // 0x43d9ca..0x43d9cc: test eax, eax; jle 0x43d9fa
+            if ((var_4c.getPlayerPing(eax_17) | 0) > 0) {  // 0x43d9ca..0x43d9cc: test eax, eax; jle 0x43d9fa
               // 0x43d9ce..0x43d9d7: push 0x2; push 0x3; push 0x5a; push [ebp-0x78]; push 0x2bc (slots s6..s2, §7a)
               const eax_18 = esi.getPlayerName(edi);        // 0x43d9dc..0x43d9df: push edi; ecx = esi; call sub_43dea0
               // 0x43d9e4..0x43d9f1: push eax; push [ebp-0xa4]; ecx = [0x477994]; call sub_41a648
@@ -911,7 +911,7 @@ export class C43c7f0 {
               const eax_7 = G.data_477994.getConfig().getPlayerName();
               ebx.writeChatMessage(eax_7, eax_5);              // 0x43ca80..0x43ca82: mov ecx, ebx; call sub_442ec6 (ret 8)
               // 0x43ca87..0x43ca8c: push ebx; mov ecx, esi; edx = [esi]; call [edx+0x28] (comm send)
-              if (esi.vt28(ebx) === 0) {     // 0x43ca8f..0x43ca91: test eax, eax; jne 0x43ca9f
+              if (esi.sendPacket(ebx) === 0) {     // 0x43ca8f..0x43ca91: test eax, eax; jne 0x43ca9f
                 if (ebx !== 0) {                          // 0x43ca93..0x43ca95: test ebx, ebx; je 0x43ca9f
                   ebx.destroy(1);                // 0x43ca97..0x43ca9d: push 0x1; mov ecx, ebx; edx = [ebx]; call [edx] (deleting dtor)
                 }

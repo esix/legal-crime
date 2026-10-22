@@ -368,7 +368,7 @@ export class CCadillac extends CCharacter {
         if (edx) {
           // 0x42f3a0..0x42f3ab: push 0; push edi; ecx = [ecx + [ebp-0xc]] (same passenger); call [edx vt+0xec]
           const ecx = this.field_0xfc[bx];
-          ecx.vtec(edi, 0);
+          ecx.adjustHitPoints(edi, 0);
         }
       }
       return;                                 // eax not set: original returns caller's stale eax (0x42f3b9..0x42f3bf: ret 4)
@@ -388,11 +388,11 @@ export class CCadillac extends CCharacter {
         const edx = this.field_0xfc[di];
         if (!edx) continue;
         // 0x42f3ef..0x42f3f8: ecx = edx; call [vt+0x54]; test eax, eax; je 0x42f462
-        if (edx.vt54() === 0) continue;
+        if (edx.isAlive() === 0) continue;
         const eax_1 = this.getHostObject(); // 0x42f3fa..0x42f3fe: ecx = esi; call [vt+0x12c]; 0x42f404: push eax
         // 0x42f405..0x42f416: ecx = [ebx + 4*di] ([ebp-4] = its address); eax = [[ebp-0xc]] -> vtable; call [vt+0x130]
         const p1 = this.field_0xfc[di];
-        p1.vt130(eax_1);
+        p1.setHostObject(eax_1);
         // 0x42f41c..0x42f41f: ecx = [ebp-4]; push dword [ecx] (the passenger; it survives the next call, which pops
         // nothing, and becomes the argument of vt+0x80: _abi.md §8 0x42f42f)
         const s0_80 = this.field_0xfc[di];
@@ -402,7 +402,7 @@ export class CCadillac extends CCharacter {
         const eax_4 = eax_3.getPosition();   // 0x42f43f..0x42f443: ecx = eax; call [vt+0x60]; 0x42f446: push eax
         // 0x42f447..0x42f453: ecx = [[ebp-4]]; edx = [[ebp-0xc]] -> vtable; call [vt+0x134]
         const p2 = this.field_0xfc[di];
-        p2.vt134(eax_4);
+        p2.setCellPosition(eax_4);
         this.field_0xfc[di] = 0;               // 0x42f459..0x42f45c: ecx = [ebp-4]; mov dword [ecx], 0
       }
       return;                                 // eax not set: original returns caller's stale eax (0x42f46e..0x42f474: ret)
@@ -456,10 +456,10 @@ export class CCadillac extends CCharacter {
         const edx = this.field_0xfc[bx];
         if (!edx) continue;
         // 0x42f50e..0x42f517: ecx = edx; call [vt+0x54]; test eax, eax; je 0x42f535
-        if (edx.vt54() === 0) continue;
+        if (edx.isAlive() === 0) continue;
         // 0x42f519..0x42f528: ecx = [[ebp-4]]; call [vt+0x11c]; test eax, eax; je 0x42f535
         const p = this.field_0xfc[bx];
-        if (p.vt11c() !== 0) {
+        if (p.isUnderAttack() !== 0) {
           return 1;                           // 0x42f52a: mov eax, 1; ret
         }
       }

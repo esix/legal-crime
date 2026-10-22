@@ -202,7 +202,5 @@ export class CCommand_Id23 extends CCommandEx {
       setClass(this, CCommand_Id23);                 // 0x429aed: mov dword [ebx], 0x483a60
       return this;                             // 0x429af3: mov eax, ebx
     }
-
-    vt90(...args: any[]): any { return (this as any).getActionMode(...args); }   // call sites not yet resolved
 }
 

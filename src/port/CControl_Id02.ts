@@ -146,11 +146,11 @@ export class CControl_Id02 extends CControl {
     // vtable slot +0x48 (Read); thiscall (this, stream), ret 4 (0x404323).
     readFromStream(stream: any): any {
       // 0x4042ff..0x404307: lea ecx,[esi+0x10]; push ecx; ecx = ebx; call [vt+0x10] (int16* out-param)
-      stream.vt10(ref(this, 'field_0x10'));
+      stream.readInt16(ref(this, 'field_0x10'));
       // 0x40430a..0x404312: lea ecx,[esi+0x12]; push ecx; ecx = ebx; call [vt+0x18] (int8* out-param)
-      stream.vt18(ref(this, 'field_0x12'));
+      stream.readInt8(ref(this, 'field_0x12'));
       // 0x404315..0x40431d: lea ecx,[esi+0x13]; push ecx; ecx = ebx; call [vt+0xc] (string into char[0x65])
-      return stream.vtc(this.field_0x13);   // eax = its result at 0x404323
+      return stream.readString(this.field_0x13);   // eax = its result at 0x404323
     }
 
     // Port of sub_404326 — PseudoC-result/sub_404326.c; ghidra fcn.00404326.c; disasm 0x404326

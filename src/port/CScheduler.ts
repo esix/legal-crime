@@ -244,21 +244,16 @@ export class CScheduler {
         return this;                        // 0x416b26
     }
 
-    vt0(...args: any[]): any { return (this as any).advanceToNextEvent(...args); }   // call sites not yet resolved
 
-    vt4(...args: any[]): any { return (this as any).seekFirstEvent(...args); }   // call sites not yet resolved
 
     vt8(...args: any[]): any { return (this as any).getCurrentEvent(...args); }   // call sites not yet resolved
 
-    vtc(...args: any[]): any { return (this as any).countPendingEventsInHour(...args); }   // call sites not yet resolved
 
     vt10(...args: any[]): any { return (this as any).advanceCursorHour(...args); }   // call sites not yet resolved
 
     vt14(...args: any[]): any { return (this as any).removeCurrentEvent(...args); }   // call sites not yet resolved
 
-    vt18(...args: any[]): any { return (this as any).removeEventsFor(...args); }   // call sites not yet resolved
 
-    vt1c(...args: any[]): any { return (this as any).scheduleEvent(...args); }   // call sites not yet resolved
 }
 
 // Port of sub_417760 — PseudoC-result/sub_417760.c; ghidra fcn.00417760.c; reko 0x417760

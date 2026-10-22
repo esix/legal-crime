@@ -39,9 +39,7 @@ export class CNetMsgBase {
       return this;                                       // 0x4635c0..0x4635c3: eax = this (left from 0x4635b7); ret
     }
 
-    vt0(...args: any[]): any { return (this as any).isEpisodeEndMet(...args); }   // call sites not yet resolved
 
-    vt4(...args: any[]): any { return (this as any).isVictoryFor(...args); }   // call sites not yet resolved
 
     vt8(...args: any[]): any { return (this as any).getConditionFlag(...args); }   // call sites not yet resolved
 }

@@ -3351,7 +3351,7 @@ export class CApp {
                 if (var_15c.get() !== 0) {                       // 0x41d78a..0x41d791: cmp dword [ebp-0x15c], 0; je 0x41d79f
                     // 0x41d793..0x41d79d: push 1; mov ecx, [ebp-0x15c]; mov edx, [ecx]; call [edx]
                     const pkt = var_15c.get();
-                    pkt.vt0(1);
+                    pkt.destroy(1);
                 }
             }
             // 0x41d79f..0x41d7ad: lea ecx, [ebp-0x15c]; push ecx; mov ecx, [ebp-4]; mov ecx, [ecx]; mov edx, [ecx]; call [edx+0x20]
@@ -4017,7 +4017,7 @@ export class CApp {
                 if (var_88.get() !== 0) {                        // 0x41d9fb..0x41da02: cmp dword [ebp-0x88], 0; je 0x41dd67
                     // 0x41da08..0x41da12: push 1; mov ecx, [ebp-0x88]; mov edx, [ecx]; call [edx]
                     const pkt = var_88.get();
-                    pkt.vt0(1);
+                    pkt.destroy(1);
                 }
             } else if (eax === 0xa) {                            // 0x41d97a..0x41d97d: cmp eax, 0xa; je 0x41da19
                 // 0x41da19
@@ -4191,7 +4191,7 @@ export class CApp {
                 if (var_88.get() !== 0) {                        // 0x41dd52..0x41dd59: cmp dword [ebp-0x88], 0; je 0x41dd67
                     // 0x41dd5b..0x41dd65: push 1; mov ecx, [ebp-0x88]; mov edx, [ecx]; call [edx]
                     const pkt = var_88.get();
-                    pkt.vt0(1);
+                    pkt.destroy(1);
                 }
             }
             // 0x41dd67..0x41dd73: lea ecx, [ebp-0x88]; push ecx; mov ecx, [ebp-4]; mov ecx, [ecx]; call 0x440fe0

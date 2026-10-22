@@ -172,7 +172,7 @@ export class CCommand_Id21 extends CCommand {
         }
       }
       // 0x4273b6..0x4273c0: push dword [edi+0x2c]; ecx = [[ebp-4]]; call [vt+0x17c]
-      this.field_0x28.vt17c(this.field_0x2c);
+      this.field_0x28.setBusinessType(this.field_0x2c);
       this.finishCommand();                  // 0x4273c6..0x4273ca: ecx = edi; call [vt+0x88]
       this.field_0x28.setCurrentCommand(0);   // 0x4273d0..0x4273d9: push 0; ecx = [[ebp-4]]; call [vt+0x9c]
       return 1;                               // 0x4273df: mov eax, 1
@@ -233,7 +233,7 @@ export class CCommand_Id21 extends CCommand {
       this.field_0x34.clearValue();            // 0x427018..0x42701b: lea ecx, [ebx+0x34]; call sub_4208f0 (CPtr init)
       setClass(this, CCommand_Id21);                // 0x427020: mov dword [ebx], 0x483948
       CCommand.prototype.allocArgLists.call(this, 1, 0, 1);              // 0x427026..0x42702e: push 1; push 0; push 1; ecx = ebx (AllocBuffers n14=1, n18=0, n1c=1)
-      const ax = obj.vt8();      // 0x427033..0x427038: ecx = [ebp+0xc]; call [vt+8] (GetId16, returns ax)
+      const ax = obj.getObjectId();      // 0x427033..0x427038: ecx = [ebp+0xc]; call [vt+8] (GetId16, returns ax)
       this.field_0x14[0] = (ax << 16) >> 16;  // 0x42703b..0x42703e: mov word [[ebx+0x14]], ax (int16 element)
       this.field_0x1c[0] = index | 0;          // 0x427041..0x427047: eax = [ebp+0x10]; mov dword [[ebx+0x1c]], eax
       return this;                            // 0x427049: mov eax, ebx

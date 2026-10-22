@@ -21,31 +21,31 @@ export class CNetMsg_4913dc extends CNetMsgBase {
       // 0x463bce..0x463bd7: push 0; push 4; push 1; ecx = [ebp+0x8]; call sub_43aef0 (ret 4: pops only the 1).
       // The dwords 4 and 0 (pushed at 0x463bd0/0x463bce) stay on the stack as the args of [edx] (§7a stack-sharing).
       const edi = world.getCategoryList(1);                      // 0x463bdc: mov edi, eax
-      let ebx: any = edi.vt0(4, 0);               // 0x463bde..0x463be4: mov ecx, edi; mov edx, [edi]; call [edx]; mov ebx, eax
+      let ebx: any = edi.seek(4, 0);               // 0x463bde..0x463be4: mov ecx, edi; mov edx, [edi]; call [edx]; mov ebx, eax
       // 0x463be6..0x463bec: push [esi+0x8]; ecx = [ebp+0x8]; call sub_43ab00 (ret 4; packed x|y<<16 slot passed
       // whole; returns eax per _abi.json)
       const eax_1 = world.getCellObjectId(this.field_0x8);
       // 0x463bf1..0x463bfa: push eax; ecx = [ebp+0x8]; mov edx, [ecx]; call [edx+0x4]; mov [ebp-0xc], eax
-      const var_c = world.vt4(eax_1);
+      const var_c = world.getObjectById(eax_1);
       if (ebx === 0) {                                    // 0x463bfd..0x463bff: test ebx, ebx; jne 0x463c0c
         return 0;                                         // 0x463c01: xor eax, eax; ret 0x4
       }
       // 0x463c0c..0x463c0f: lea ecx, [esi+0x4]; mov [ebp-0x4], ecx (var_4 = &this->+0x4)
       do {
         // 0x463c12..0x463c1e: ecx = ebx; call [[ebx]+0x78]; ecx = [ebp-0x4]; cmp eax, [ecx]; jne 0x463c6c
-        if (ebx.vt78() === this.field_0x4) {   // owner object pointer compare (§4: pointer equality is ===)
+        if (ebx.getOwner() === this.field_0x4) {   // owner object pointer compare (§4: pointer equality is ===)
           // 0x463c20..0x463c29: call [[ebx]+0x54]; test eax, eax; je 0x463c6c
-          if (ebx.vt54() !== 0) {
+          if (ebx.isAlive() !== 0) {
             // [ebp-0x8]: float local written by the callee (slot +0x100 stores through s0 and returns s0)
             const var_8 = localRef(0);
             // 0x463c2b..0x463c36: push [ebp-0xc]; lea ecx, [ebp-0x8]; push ecx; ecx = ebx; call [[ebx]+0x100]
-            const eax_p = ebx.vt100(var_8, var_c);
+            const eax_p = ebx.getDistanceTo(var_8, var_c);
             const st1 = fromDouble(eax_p.get());          // 0x463c3c: fld dword [eax] (float32, exact)
             const st0 = fromDouble(this.field_0xc);        // 0x463c3e: fld dword [esi+0xc]
             const sw = fcomSW(st0, st1);                  // 0x463c41..0x463c45: fcompp (st0 vs st1); fnstsw ax; sahf
             if ((sw & 0x100) === 0) {                     // 0x463c46: jb 0x463c6c (CF = C0: less or unordered)
               // 0x463c48..0x463c4c: ecx = ebx; call [[ebx]+0x18c]
-              const eax_2 = ebx.vt18c() | 0;
+              const eax_2 = ebx.getUnitType() | 0;
               const ecx_1 = this.field_0x10;               // 0x463c52: mov ecx, [esi+0x10]
               // 0x463c55..0x463c5c: cmp eax, ecx; je 0x463c5e; cmp ecx, 0xd; jne 0x463c6c
               if (eax_2 === ecx_1 || ecx_1 === 0xd) {
@@ -54,7 +54,7 @@ export class CNetMsg_4913dc extends CNetMsgBase {
             }
           }
         }
-        ebx = edi.vt0(5, 0);                 // 0x463c6c..0x463c76: push 0; push 5; ecx = edi; call [[edi]]; mov ebx, eax
+        ebx = edi.seek(5, 0);                 // 0x463c6c..0x463c76: push 0; push 5; ecx = edi; call [[edi]]; mov ebx, eax
       } while (ebx !== 0);                                // 0x463c78..0x463c7a: test ebx, ebx; jne 0x463c12
       return 0;                                           // 0x463c7c: jmp 0x463c01 (xor eax, eax)
     }

@@ -16,28 +16,28 @@ export class CNetMsg_4913ac extends CNetMsgBase {
       // 0x4638d8..0x4638e1: push 0; push 4; push 0; ecx = [ebp+0x8]; call sub_43aef0 (ret 4: pops only the 0).
       // The dwords 4 and 0 (pushed at 0x4638da/0x4638d8) stay on the stack as the args of [edx] (§7a stack-sharing).
       const esi = world.getCategoryList(0);                      // 0x4638e6: mov esi, eax
-      let ebx: any = esi.vt0(4, 0);               // 0x4638e8..0x4638ee: mov ecx, esi; mov edx, [esi]; call [edx]; mov ebx, eax
+      let ebx: any = esi.seek(4, 0);               // 0x4638e8..0x4638ee: mov ecx, esi; mov edx, [esi]; call [edx]; mov ebx, eax
       if (ebx === 0) {                                    // 0x4638f0..0x4638f2: test ebx, ebx; jne 0x4638fd
         return 0;                                         // 0x4638f4: xor eax, eax; ret 0x4
       }
       do {
         // 0x4638fd..0x463905: ecx = ebx; call [[ebx]]; test eax, eax; jne 0x46394b
-        if (ebx.vt0() === 0) {
+        if (ebx.getKind() === 0) {
           // 0x463907..0x463911: call [[ebx]+0x78]; cmp eax, [edi+0x4]; jne 0x46394b
-          if (ebx.vt78() === this.field_0x4) {   // owner object pointer compare (§4: pointer equality is ===)
+          if (ebx.getOwner() === this.field_0x4) {   // owner object pointer compare (§4: pointer equality is ===)
             // 0x463913..0x46391f: call [[ebx]+0x190]; test eax, eax; je 0x46394b
-            if (ebx.vt190() !== 0) {
+            if (ebx.getIllegalKind() !== 0) {
               // 0x463921..0x46392e: call [[ebx]+0x190]; cmp eax, 0x5; je 0x46394b
-              if ((ebx.vt190() | 0) !== 5) {
+              if ((ebx.getIllegalKind() | 0) !== 5) {
                 // 0x463930..0x46393d: call [[ebx]+0x16c]; cmp eax, [edi+0x8]; jne 0x46394b
-                if ((ebx.vt16c() | 0) === this.field_0x8) {
+                if ((ebx.getDistrictClass() | 0) === this.field_0x8) {
                   return 1;                               // 0x46393f: mov eax, 0x1; ret 0x4
                 }
               }
             }
           }
         }
-        ebx = esi.vt0(5, 0);                 // 0x46394b..0x463955: push 0; push 5; ecx = esi; call [[esi]]; mov ebx, eax
+        ebx = esi.seek(5, 0);                 // 0x46394b..0x463955: push 0; push 5; ecx = esi; call [[esi]]; mov ebx, eax
       } while (ebx !== 0);                                // 0x463957..0x463959: test ebx, ebx; jne 0x4638fd
       return 0;                                           // 0x46395b: jmp 0x4638f4 (xor eax, eax)
     }

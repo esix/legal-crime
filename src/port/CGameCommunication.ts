@@ -74,29 +74,20 @@ export class CGameCommunication {
       return this;                                       // 0x444850..0x444853: eax = this (left from 0x444847); ret
     }
 
-    vt0(...args: any[]): any { return (this as any).destroy(...args); }   // call sites not yet resolved
 
-    vt4(...args: any[]): any { return (this as any).getMaxPlayers(...args); }   // call sites not yet resolved
 
     vt8(...args: any[]): any { return (this as any).getPlayerPing(...args); }   // call sites not yet resolved
 
-    vtc(...args: any[]): any { return (this as any).openSocket(...args); }   // call sites not yet resolved
 
     vt10(...args: any[]): any { return (this as any).isOpen(...args); }   // call sites not yet resolved
 
     vt14(...args: any[]): any { return (this as any).start(...args); }   // call sites not yet resolved
 
-    vt18(...args: any[]): any { return (this as any).runThreadLoop(...args); }   // call sites not yet resolved
 
-    vt1c(...args: any[]): any { return (this as any).receiveGamePacket(...args); }   // call sites not yet resolved
 
-    vt20(...args: any[]): any { return (this as any).receiveMessagePacket(...args); }   // call sites not yet resolved
 
-    vt24(...args: any[]): any { return (this as any).stop(...args); }   // call sites not yet resolved
 
-    vt28(...args: any[]): any { return (this as any).sendPacket(...args); }   // call sites not yet resolved
 
-    vt2c(...args: any[]): any { return (this as any).setRetryTimeout(...args); }   // call sites not yet resolved
 
     vt30(...args: any[]): any { return (this as any).setKeepAliveInterval(...args); }   // call sites not yet resolved
 

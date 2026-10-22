@@ -19,7 +19,7 @@ export class CControl_Id32 extends CControl {
     // Returns eax of the last stream call (eax is not set after it).
     readFromStream(stream: any): any {
         // 0x403fae..0x403fbc: ecx = edi+0x88; push ecx; [ebp-8] = ecx; ecx = ebx; call [edx+0x10]
-        let eax: any = stream.vt10(ref(this, 'field_0x88'));
+        let eax: any = stream.readInt16(ref(this, 'field_0x88'));
         let esi: any = 0;                                    // 0x403fbf: xor esi, esi (si = int16 counter)
         // 0x403fc1..0x403fc7: cmp word [ecx], si; jle 0x403ffb (signed 16-bit)
         if (i16(this.field_0x88) > i16(esi)) {
@@ -28,8 +28,8 @@ export class CControl_Id32 extends CControl {
                 // UNVERIFIED: original reads past the end of field_0x10 here when field_0x88 > 30 (stream-supplied
                 // count, no clamp; element 30 aliases field_0x88 itself, later ones lie past the 0x8c-byte object) (§7b).
                 const ecx = this.field_0x10[i16(esi)];
-                stream.vt10(ref(ecx, 'field_0x0'));        // 0x403fd5..0x403fdd: push ecx+0x10; call [edx+0x10]
-                eax = stream.vt10(ref(ecx, 'field_0x2'));  // 0x403fe0..0x403feb: push [ebp-4]+0x12; call [edx+0x10]
+                stream.readInt16(ref(ecx, 'field_0x0'));        // 0x403fd5..0x403fdd: push ecx+0x10; call [edx+0x10]
+                eax = stream.readInt16(ref(ecx, 'field_0x2'));  // 0x403fe0..0x403feb: push [ebp-4]+0x12; call [edx+0x10]
                 esi = i16(esi + 1);                     // 0x403fee: inc si
                 // 0x403ff0..0x403ff9: cx = word [this+0x88]; cmp cx, si; jg 0x403fcc (signed 16-bit)
             } while (i16(this.field_0x88) > i16(esi));

@@ -37,7 +37,5 @@ export class CTextWidgetBase {
       return this;                     // 0x40609e: ret 0x4
     }
 
-    vt0(...args: any[]): any { return (this as any).draw(...args); }   // call sites not yet resolved
 
-    vt4(...args: any[]): any { return (this as any).handleKey(...args); }   // call sites not yet resolved
 }

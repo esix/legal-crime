@@ -39,7 +39,7 @@ export class CRefItem_48e7f4 extends CRefItem {
         setClass(this, CRefItem_48e7f4);                             // 0x461066: mov dword [ebx], 0x48e7f4
         const eax = this.field_0xc;                          // 0x46106c: mov eax, [ebx+0xc]
         if (eax !== 0) {                                    // 0x46106f..0x461071: test eax, eax; je 0x46107b
-            eax.vt0(0x1);                      // 0x461073..0x461079: push 0x1; mov ecx, eax; mov eax, [eax]; call [eax] (deleting dtor)
+            eax.destroy(0x1);                      // 0x461073..0x461079: push 0x1; mov ecx, eax; mov eax, [eax]; call [eax] (deleting dtor)
         }
         return this.destructRefItem();                             // 0x46107b..0x46107d: mov ecx, ebx; call sub_417710; 0x461084: ret
     }

@@ -304,11 +304,7 @@ export class CMobileObject extends CMapObject {
       return this;                                     // 0x423fad..0x423fb1: mov eax, ebx; ret 8
     }
 
-    vt130(...args: any[]): any { return (this as any).setHostObject(...args); }   // call sites not yet resolved
 
-    vt134(...args: any[]): any { return (this as any).setCellPosition(...args); }   // call sites not yet resolved
 
-    vt154(...args: any[]): any { return (this as any).getDrawOffset(...args); }   // call sites not yet resolved
 
-    vt158(...args: any[]): any { return (this as any).getAnimationKind(...args); }   // call sites not yet resolved
 }

@@ -118,7 +118,7 @@ export class CGameOutput_Text extends CGameOutput {
         if (eax === 0) {                                    // 0x4055af..0x4055b1: test eax,eax; jne 0x4055bf
             if (ebx !== 0) {                                // 0x4055b3..0x4055b5: test ebx,ebx; je 0x4055bf
                 // 0x4055b7..0x4055bd: push 1; mov ecx, ebx; mov eax,[ebx]; call [eax] (deleting dtor)
-                eax = ebx.vt0(1);
+                eax = ebx.destroy(1);
             }
         }
         return eax;                                         // 0x4055bf..0x4055c5

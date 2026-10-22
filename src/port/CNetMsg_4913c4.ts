@@ -18,20 +18,20 @@ export class CNetMsg_4913c4 extends CNetMsgBase {
       // 0x463a4f..0x463a58: push 0; push 4; push 0; ecx = [ebp+0x8]; call sub_43aef0 (ret 4: pops only the 0).
       // The dwords 4 and 0 (pushed at 0x463a51/0x463a4f) stay on the stack as the args of [edx] (§7a stack-sharing).
       const esi = world.getCategoryList(0);                      // 0x463a5d: mov esi, eax
-      let ebx: any = esi.vt0(4, 0);               // 0x463a5f..0x463a65: mov ecx, esi; mov edx, [esi]; call [edx]; mov ebx, eax
+      let ebx: any = esi.seek(4, 0);               // 0x463a5f..0x463a65: mov ecx, esi; mov edx, [esi]; call [edx]; mov ebx, eax
       if (ebx !== 0) {                                    // 0x463a67..0x463a69: test ebx, ebx; jne 0x463a85
         do {
           // 0x463a85..0x463a8d: ecx = ebx; call [[ebx]]; test eax, eax; jne 0x463aae
-          if (ebx.vt0() === 0) {
+          if (ebx.getKind() === 0) {
             // 0x463a8f..0x463a99: call [[ebx]+0x78]; cmp eax, [edi+0x4]; jne 0x463aae
-            if (ebx.vt78() === this.field_0x4) {   // owner object pointer compare (§4: pointer equality is ===)
+            if (ebx.getOwner() === this.field_0x4) {   // owner object pointer compare (§4: pointer equality is ===)
               // 0x463a9b..0x463aa8: call [[ebx]+0x190]; cmp eax, [edi+0xc]; jne 0x463aae
-              if ((ebx.vt190() | 0) === this.field_0xc) {
+              if ((ebx.getIllegalKind() | 0) === this.field_0xc) {
                 var_4 = ((var_4 + 1) << 16) >> 16;        // 0x463aaa: inc word [ebp-0x4]
               }
             }
           }
-          ebx = esi.vt0(5, 0);               // 0x463aae..0x463ab8: push 0; push 5; ecx = esi; call [[esi]]; mov ebx, eax
+          ebx = esi.seek(5, 0);               // 0x463aae..0x463ab8: push 0; push 5; ecx = esi; call [[esi]]; mov ebx, eax
         } while (ebx !== 0);                              // 0x463aba..0x463abc: test ebx, ebx; jne 0x463a85
         // 0x463abe: jmp 0x463a6b
       }

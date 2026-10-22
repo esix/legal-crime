@@ -38,7 +38,7 @@ export class CCop extends CMobileObject {
       // 0x423b10..0x423b15: ecx = [ebp+8]; call [vt+0x1b0]. The two sub_408a92 slots are still on the stack;
       // the known slot +0x1b0 targets (CCharacter/CCadillac sub_42a438, CBusinessBuilding sub_422d82) take no
       // stack params (_abi.json), so they are not passed.
-      return building.vt1b0();          // eax = its result; 0x423b1b: add esp, 8; ret 4
+      return building.rerollBusinessType();          // eax = its result; 0x423b1b: add esp, 8; ret 4
     }
 
     // Port of sub_423b22 — PseudoC-result/sub_423b22.c; ghidra fcn.00423b22.c (absent); disasm 0x423b22
@@ -70,11 +70,11 @@ export class CCop extends CMobileObject {
               break L_423bf3;
             }
             // 0x423b5d..0x423b61: ecx = eax; call [vt+0x50]; 0x423b64: cmp al, 0x1c; jne 0x423bf3
-            if ((eax_1.vt50() & 0xff) !== 0x1c) {
+            if ((eax_1.getFactoryId() & 0xff) !== 0x1c) {
               break L_423bf3;
             }
             // 0x423b6c..0x423b71: ecx = [ebx+0x3c]; call [vt+0x8c]; 0x423b77: mov esi, eax
-            const esi = this.field_0x3c.vt8c();
+            const esi = this.field_0x3c.getTargetObject();
             // [ebp-4]: float local written by the callee before it is read (CCop slot +0x100 = sub_4387f6:
             // `fstp dword [eax]` with eax = [ebp+8] @0x438865..0x438868, returns that pointer).
             const var_4 = localRef(0);          // UNVERIFIED: holds the caller's stale eax (`push eax` @0x423b43); never read before the callee writes it
@@ -88,11 +88,11 @@ export class CCop extends CMobileObject {
               break L_423bf3;
             }
             // 0x423b93..0x423b9b: ecx = esi; call [vt+0x0]; test eax, eax; jne 0x423bb6
-            if (!esi.vt0()) {
+            if (!esi.getKind()) {
               // 0x423b9d..0x423ba6: ecx = esi; call [vt+0x78]; test eax, eax; je 0x423bb6
-              if (esi.vt78()) {
+              if (esi.getOwner()) {
                 // 0x423ba8..0x423bb4: ecx = esi; call [vt+0x190]; test eax, eax; jne 0x423c18
-                if (esi.vt190()) {
+                if (esi.getIllegalKind()) {
                   // 0x423c18..0x423c1d: push esi; ecx = ebx; call [vt+0x15c]
                   this.raidBuilding(esi);
                   // 0x423c23..0x423c2d: push 0; push 3; push ebx; ecx = [ebx+0x40]; call [vt+0x170]
@@ -102,14 +102,14 @@ export class CCop extends CMobileObject {
               }
             }
             // 0x423bb6..0x423bbf: ecx = esi; call [vt+0x0]; cmp eax, 0xb; je 0x423c35
-            if (esi.vt0() === 0xb) {
+            if (esi.getKind() === 0xb) {
               this.field_0x44 = 0;               // 0x423c35: mov dword [ebx+0x44], 0
               // 0x423c3c..0x423c46: push 0; push 4; push ebx; ecx = [ebx+0x40]; call [vt+0x170]
               this.field_0x40.issueCopOrders(this, 4, 0);
               break L_423c0a;                   // 0x423c4c: jmp 0x423c0a
             }
             // 0x423bc1..0x423bcd: ecx = esi; call [vt+0x11c]; test eax, eax; je 0x423bf3
-            if (!esi.vt11c()) {
+            if (!esi.isUnderAttack()) {
               break L_423bf3;
             }
             // 0x423bcf..0x423bd4: push esi; ecx = ebx; call [vt+0x160]
@@ -137,7 +137,7 @@ export class CCop extends CMobileObject {
         return eax;                             // 0x423c6b: eax = 0
       }
       // 0x423c64..0x423c68: ecx = eax; call [vt+0x7c] (eax = its result)
-      return eax.vt7c();
+      return eax.cancelCommand();
     }
 
     // Port of sub_423c70 — PseudoC-result/sub_423c70.c; ghidra fcn.00423c70.c (absent); disasm 0x423c70
@@ -332,6 +332,4 @@ export class CCop extends CMobileObject {
       this.field_0x44 = 0;                       // 0x423ae3: mov dword [ebx+0x44], 0
       return this;                               // 0x423aea: mov eax, ebx; ret 0xc
     }
-
-    vt15c(...args: any[]): any { return (this as any).raidBuilding(...args); }   // call sites not yet resolved
 }

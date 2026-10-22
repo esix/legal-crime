@@ -138,7 +138,7 @@ export class CRefItem {
         this.field_0x8c,                       // 0x43e01e: lea ecx, [ebx+0x8c]    (s11, char[0x36])
         this.field_0x64);                      // 0x43e01a: lea ecx, [ebx+0x64]    (s12, char[0x28])
       if (packet !== 0) {                        // 0x43e05b..0x43e05d: test esi, esi; je 0x43e067
-        packet.vt0(0x1);            // 0x43e05f..0x43e065: push 1; mov ecx, esi; call [vt+0] (deleting dtor)
+        packet.destroy(0x1);            // 0x43e05f..0x43e065: push 1; mov ecx, esi; call [vt+0] (deleting dtor)
       }
       return 0x1;                             // 0x43e067..0x43e071: mov eax, 1; ret 4
     }
@@ -282,7 +282,7 @@ export class CRefItem {
         this.field_0xac = i16(var_18.get());               // 0x45ef00..0x45ef04: movsx ecx, word [ebp-0x18]; mov [ebx+0xac], ecx
       }
       if (packet !== 0) {                                    // 0x45ef0a..0x45ef0c: test esi, esi; je 0x45ef16
-        packet.vt0(0x1);                        // 0x45ef0e..0x45ef14: push 0x1; ecx = esi; edx = [esi]; call [edx] (deleting dtor)
+        packet.destroy(0x1);                        // 0x45ef0e..0x45ef14: push 0x1; ecx = esi; edx = [esi]; call [edx] (deleting dtor)
       }
       return this.field_0xb0;                              // 0x45ef16: mov eax, [ebx+0xb0]; 0x45ef22: ret 0x4
     }
@@ -485,8 +485,6 @@ export class CRefItem {
       return this.field_0x4e;                            // 0x436f0a: add eax, 0x4e (pointer to the embedded char[0xa])
     }
 
-    vt0(...args: any[]): any { return (this as any).destroy(...args); }   // call sites not yet resolved
 
-    vt4(...args: any[]): any { return (this as any).getSortKey(...args); }   // call sites not yet resolved
 }
 

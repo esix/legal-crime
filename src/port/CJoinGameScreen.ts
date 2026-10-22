@@ -408,7 +408,7 @@ export class CJoinGameScreen {
               } else {
                 // 0x418313..0x418320: mov ecx, ebx; call sub_419080; push eax; ecx = [ebp-0x38]; call [[ecx]+0x8]
                 const eax_k = ebx.getPlayerId();
-                var_3c = var_38.vt8(eax_k);   // 0x418323: mov [ebp-0x3c], eax
+                var_3c = var_38.getPlayerPing(eax_k);   // 0x418323: mov [ebp-0x3c], eax
                 // 0x418326..0x418338: push eax; push 0x477957 ("%ld"); push &buf; call sub_46956c; add esp, 0xc
                 sprintf(var_98, 0x477957, var_3c);
               }
@@ -499,7 +499,7 @@ export class CJoinGameScreen {
         if (lo16u(ebx.getPlayerId()) !== lo16u(this.field_0xf8)) {
           // 0x41822b..0x418238: mov ecx, ebx; call sub_419080; push eax; ecx = [ebp-0x38]; call [[ecx]+0x8]
           const eax_k = ebx.getPlayerId();
-          if (var_38.vt8(eax_k) === 0) {  // 0x41823b..0x41823d: test eax, eax; je 0x418487
+          if (var_38.getPlayerPing(eax_k) === 0) {  // 0x41823b..0x41823d: test eax, eax; je 0x418487
             esi_l.deleteFirstItem();                            // 0x418487..0x418489: mov ecx, esi; call sub_4449f0
             ebx = esi_l.getFirstOrNextItem(1);                   // 0x41848e..0x418497: push 0x1; mov ecx, esi; call sub_444a70; mov ebx, eax
             if (ebx === 0) {                              // 0x418499..0x41849b: test ebx, ebx; je 0x417d4a
@@ -589,7 +589,7 @@ export class CJoinGameScreen {
               ebx.writeNoticeMessage(eax_n, str, 0);
             }
             // 0x4186e3..0x4186ee: push ebx; ecx = [ebp-0x10]; call [[ecx]+0x28]; test eax, eax; jne 0x4186fc
-            if (var_10.vt28(ebx) === 0) {
+            if (var_10.sendPacket(ebx) === 0) {
               if (ebx !== 0) {                            // 0x4186f0..0x4186f2: test ebx, ebx; je 0x4186fc
                 ebx.destroy(1);                  // 0x4186f4..0x4186fa: push 0x1; mov ecx, ebx; call [[ebx]] (deleting dtor)
               }
@@ -757,7 +757,7 @@ export class CJoinGameScreen {
                 eax = ebx.writeNoticeMessage(eax_n, str, 0);
               }
               // 0x4189f4..0x4189ff: push ebx; ecx = [ebp-0xc]; call [[ecx]+0x28]; test eax, eax; jne 0x418a0d
-              eax = var_c.vt28(ebx);
+              eax = var_c.sendPacket(ebx);
               if (eax === 0) {
                 if (ebx !== 0) {                          // 0x418a01..0x418a03: test ebx, ebx; je 0x418a0d
                   eax = ebx.destroy(1);          // 0x418a05..0x418a0b: push 0x1; mov ecx, ebx; call [[ebx]] (deleting dtor)
@@ -819,7 +819,7 @@ export class CJoinGameScreen {
       }
       // 0x418af8..0x418b05: cmp dword [ebp+0x8], 0x0; je 0x418b07; push 0x1; ecx = [ebp+0x8]; call [[ecx]] (deleting dtor)
       if (packet !== 0) {
-        eax = packet.vt0(1);
+        eax = packet.destroy(1);
       }
       return eax;                                         // 0x418b07..0x418b0d: ret 4 (eax = last value; no caller reads it)
     }
@@ -958,7 +958,7 @@ export class CJoinGameScreen {
         const eax_11 = var_8.getPlayerName();                   // 0x418d02..0x418d05: mov ecx, [ebp-0x8]; call sub_414e20 (pushed @0x418d0a, s1)
         // 0x418d0b: push dword [esi+0xf8] (s0) — callee reads movsx word [ebp+8] @0x442d20 (X1: narrow read)
         eax = ebx.writePlayerInfoMessage(esi.field_0xf8, eax_11, 0, eax_10, var_27c, eax_9); // 0x418d11..0x418d13: mov ecx, ebx; call sub_442ce0
-        eax = var_c.vt28(ebx);               // 0x418d18..0x418d1e: push ebx; mov ecx, [ebp-0xc]; mov edx, [ecx]; call [edx+0x28]
+        eax = var_c.sendPacket(ebx);               // 0x418d18..0x418d1e: push ebx; mov ecx, [ebp-0xc]; mov edx, [ecx]; call [edx+0x28]
         if (eax === 0) {                                    // 0x418d21..0x418d23: test eax, eax; jne 0x418d31
           if (ebx !== 0) {                                  // 0x418d25..0x418d27: test ebx, ebx; je 0x418d31
             eax = ebx.destroy(1);                  // 0x418d29..0x418d2f: push 1; mov ecx, ebx; mov edx, [ebx]; call [edx] (deleting dtor)
@@ -1010,7 +1010,7 @@ export class CJoinGameScreen {
       if (esi.field_0x298 === 0) {                          // 0x418cca..0x418cd1: cmp dword [esi+0x298], 0; je 0x418eab
         // ---- 0x418eab ----
         eax = ebx.writeJoinRequestMessage();                              // 0x418eab..0x418ead: mov ecx, ebx; call sub_443068
-        eax = var_c.vt28(ebx);               // 0x418eb2..0x418eb8: push ebx; mov ecx, [ebp-0xc]; mov edx, [ecx]; call [edx+0x28]
+        eax = var_c.sendPacket(ebx);               // 0x418eb2..0x418eb8: push ebx; mov ecx, [ebp-0xc]; mov edx, [ecx]; call [edx+0x28]
         if (eax !== 0) {                                    // 0x418ebb..0x418ebd: test eax, eax; je 0x418cd7
           esi.field_0x298 = 1;                              // 0x418ec3: mov dword [esi+0x298], 1
           return eax;                                       // 0x418ecd: jmp 0x418d44

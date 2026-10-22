@@ -324,7 +324,7 @@ export class CPacketAck extends CPacket {
         let esi: any = eax;                                           // 0x45a658: mov esi, eax
         while (esi !== 0) {                                      // 0x45a65a..0x45a65c / 0x45a6af..0x45a6b1: test esi, esi; jne 0x45a674
             // ---- 0x45a674
-            eax = esi.vt44();                         // 0x45a674..0x45a678: mov ecx, esi; mov edx, [esi]; call [edx+0x44]
+            eax = esi.getPlayerId();                         // 0x45a674..0x45a678: mov ecx, esi; mov edx, [esi]; call [edx+0x44]
             // UNVERIFIED: original can overflow field_0x8 here (this byte store at 0x45a67e and the 0x10-byte memcpy at
             // 0x45a697): bx grows by 1 + 0x10 per list item (0x45a682 / 0x45a69c) with no bound against 0x100, so writes
             // past +0x107 would hit field_0x108 and the rest of the CPacketAck object (X8). Ported literally, no bounds check.

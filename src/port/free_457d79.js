@@ -309,7 +309,7 @@ export function syncPlayerSlotsFromTable(packet, comm, ownPlayerId) {
   let ebx = eax;                                     // 0x45a732: mov ebx, eax
   // ---- 0x45a734: test ebx, ebx; jne 0x45a7c5 — first pass: mark every slot
   while (ebx !== 0) {
-    ebx.vta0(0);                        // 0x45a7c5..0x45a7cb: push 0; ecx = ebx; call [vt+0xa0]
+    ebx.setListed(0);                        // 0x45a7c5..0x45a7cb: push 0; ecx = ebx; call [vt+0xa0]
     eax = var_10.navigate(5);                     // 0x45a7d1..0x45a7d6: push 5; ecx = [ebp-0x10]; call sub_41f3c2
     ebx = eax;                                       // 0x45a7db: mov ebx, eax
   }                                                  // 0x45a7dd..0x45a7e1: test ebx, ebx; jne 0x45a7c5; jmp 0x45a73c
@@ -391,7 +391,7 @@ export function syncPlayerSlotsFromTable(packet, comm, ownPlayerId) {
       if ((eax & 0xffff) === 0) {                    // 0x45a789..0x45a78c: test ax, ax; jne 0x45a7ac
         eax = var_10.removeCurrent();                    // 0x45a78e..0x45a791: ecx = [ebp-0x10]; call sub_41f670
         if (ebx !== 0) {                             // 0x45a796..0x45a798: test ebx, ebx; je 0x45a7a2
-          eax = ebx.vt0(1);             // 0x45a79a..0x45a7a0: push 1; ecx = ebx; call [vt+0x0]
+          eax = ebx.destroy(1);             // 0x45a79a..0x45a7a0: push 1; ecx = ebx; call [vt+0x0]
         }
         eax = var_10.navigate(4);                 // 0x45a7a2..0x45a7a7: push 4; call sub_41f3c2 (result unused)
       }

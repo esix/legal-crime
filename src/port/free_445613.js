@@ -88,7 +88,7 @@ export function runTcpServerLoop(server) {
         if (getConnectionError(ebx) !== 0) {
           esi.removeCurrent();                             // 0x445780..0x445782: mov ecx, esi; call sub_41f670
           if (ebx !== 0) {                             // 0x445787..0x445789: test ebx, ebx; je 0x445793
-            ebx.vt0(1);                   // 0x44578b..0x445791: push 1; mov ecx, ebx; call [[ebx]]
+            ebx.destroy(1);                   // 0x44578b..0x445791: push 1; mov ecx, ebx; call [[ebx]]
           }
           ebx = esi.navigate(4);                    // 0x445793..0x44579c: push 4; mov ecx, esi; call; mov ebx, eax
         } else {
@@ -102,7 +102,7 @@ export function runTcpServerLoop(server) {
       do {
         var_10.removeCurrent();                            // 0x4457be..0x4457c1: mov ecx, [ebp-0x10]; call sub_41f670
         if (ebx !== 0) {                               // 0x4457c6..0x4457c8: test ebx, ebx; je 0x4457d2
-          ebx.vt0(1);                     // 0x4457ca..0x4457d0: push 1; mov ecx, ebx; call [[ebx]]
+          ebx.destroy(1);                     // 0x4457ca..0x4457d0: push 1; mov ecx, ebx; call [[ebx]]
         }
         ebx = var_10.navigate(4);                   // 0x4457d2..0x4457dc: push 4; mov ecx, [ebp-0x10]; call; mov ebx, eax
       } while (ebx !== 0);                             // 0x4457de..0x4457e0: test ebx, ebx; jne 0x4457be
@@ -337,7 +337,7 @@ export function computeDiscVisibility(world, visBuffer, packedCenter, radius) {
         eax = esi.isCellInMapBounds(pos);
         if (eax !== 0) {                               // 0x4477ce..0x4477d0: test eax, eax; je 0x447844
           eax = esi.getCellObjectId(pos);                  // 0x4477d2..0x4477d7: push dword [ebp-0x24]; mov ecx, esi; call sub_43ab00
-          const cell = esi.vt4(eax);      // 0x4477dc..0x4477e1: push eax; mov ecx, esi; call [vt+0x4]
+          const cell = esi.getObjectById(eax);      // 0x4477dc..0x4477e1: push eax; mov ecx, esi; call [vt+0x4]
           eax = cell.isSeeThrough();              // 0x4477e4..0x4477e8: mov ecx, eax; call [vt+0x168]
           if (eax !== 0) {                             // 0x4477ee..0x4477f0: test eax, eax; je 0x447844
             // 0x4477f2..0x447803: push 0x40000000; push 0; fild word [ebp-0x28]; sub esp, 8; fstp qword [esp];

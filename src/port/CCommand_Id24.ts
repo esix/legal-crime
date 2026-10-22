@@ -21,7 +21,7 @@ export class CCommand_Id24 extends CCommand {
       }
       const eax_1 = this.getIssuingPlayer();  // 0x4287b8..0x4287bc: ecx = ebx; call [vt+0x78] (GetPlayer)
       // 0x4287bf..0x4287c9: push eax (player); push dword [[ebx+0x1c]]; ecx = esi; call [vt+0x98]
-      esi.vt98(this.field_0x1c[0], eax_1);
+      esi.handleNotification(this.field_0x1c[0], eax_1);
       this.finishCommand();                // 0x4287cf..0x4287d3: ecx = ebx; call [vt+0x88]
       return 1;                               // 0x4287d9: mov eax, 1
     }

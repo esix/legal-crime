@@ -36,7 +36,7 @@ export class CGameInput_Packet extends CGameInput {
         const esi_2 = var_4.get().getPayloadLength() | 0;          // 0x404f8d..0x404f95: mov ecx,[ebp-4]; call sub_405230; mov esi, eax
         if (var_4.get() !== 0) {                            // 0x404f97..0x404f9b: cmp dword [ebp-4], 0; je 0x404fa6
             const ecx = var_4.get();                        // 0x404f9f: mov ecx, [ebp-4]
-            ecx.vt0(1);                        // 0x404f9d..0x404fa4: push 1; mov edx,[ecx]; call [edx] (deleting dtor)
+            ecx.destroy(1);                        // 0x404f9d..0x404fa4: push 1; mov edx,[ecx]; call [edx] (deleting dtor)
         }
         // 0x404fa6: add esp, 0xc
         if (esi_2 < 0) {                                    // 0x404fa9..0x404fab: test esi,esi; js 0x404fb1 (signed)
@@ -198,16 +198,16 @@ export class CGameInput_Packet extends CGameInput {
             eax = this.getWorld();
             // 0x415007..0x41500c: push eax; mov ecx,[esi]; mov edx,[ecx]; call [edx+0x20]
             let ecx: any = commandOut.get();
-            ecx.vt20(eax);
+            ecx.setWorld(eax);
             // 0x41500f..0x415014: push ebx; mov ecx,[esi]; mov edx,[ecx]; call [edx+0x48]
             ecx = commandOut.get();
-            ecx.vt48(this);
+            ecx.readFromStream(this);
             // 0x415017..0x41501b: mov ecx,ebx; mov edx,[ebx]; call [edx+0x4]
             this.endRead();
             // 0x41501e: add esp, 0x4 (pops the sub_42fe20 argument)
             // 0x415021..0x415025: mov ecx,[esi]; mov edx,[ecx]; call [edx+0x5c]
             ecx = commandOut.get();
-            eax = ecx.vt5c();
+            eax = ecx.validateCommand();
             if (eax === 0) {                                     // 0x415028: test eax,eax; jne 0x41503c
                 crtOperatorDelete(commandOut.get());                           // 0x41502c..0x41502e: push [esi]; call 0x46af0c (operator delete)
                 commandOut.set(0);                                      // 0x415033: mov dword [esi], 0x0

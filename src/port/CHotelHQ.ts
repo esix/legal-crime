@@ -716,7 +716,7 @@ export class CHotelHQ extends CStaticObject {
       if (di === 0x14) {                                       // 0x4163ce..0x4163d2: cmp di, 0x14; je 0x416050
         eax = this.field_0x14.isFbiRaidActive();    // 0x416050..0x416055: ecx = [esi+0x14]; call [edx+0x104]
         if (eax !== 0) return eax;                             // 0x41605b..0x41605d: test eax, eax; jne 0x416033
-        eax = ebx.vtbc(0x11);                     // 0x41605f..0x416065: push 0x11; ecx = ebx; call [edx+0xbc]
+        eax = ebx.spendFavoursFor(0x11);                     // 0x41605f..0x416065: push 0x11; ecx = ebx; call [edx+0xbc]
         if (eax === 0) return eax;                             // 0x41606b..0x41606d: test eax, eax; je 0x416033
         eax = this.field_0x14.startFbiRaid();    // 0x41606f..0x416074: ecx = [esi+0x14]; call [eax+0x118]
         return eax;                                            // 0x41607a: jmp 0x416033
@@ -724,7 +724,7 @@ export class CHotelHQ extends CStaticObject {
       if (di === 0x15) {                                       // 0x4163d8..0x4163dc: cmp di, 0x15; je 0x41607c
         eax = this.field_0x14.isInvestigationActive();    // 0x41607c..0x416081: call [edx+0x100]
         if (eax !== 0) return eax;                             // 0x416087..0x416089: test eax, eax; jne 0x416033
-        eax = ebx.vtbc(0x16);                     // 0x41608b..0x416091: push 0x16; ecx = ebx; call [edx+0xbc]
+        eax = ebx.spendFavoursFor(0x16);                     // 0x41608b..0x416091: push 0x16; ecx = ebx; call [edx+0xbc]
         if (eax === 0) return eax;                             // 0x416097..0x416099: je 0x416033
         eax = this.field_0x14.startInvestigation();    // 0x41609b..0x4160a0: call [eax+0x10c]
         return eax;                                            // 0x4160a6: jmp 0x416033
@@ -732,19 +732,19 @@ export class CHotelHQ extends CStaticObject {
       if (di === 0x16) {                                       // 0x4163e2..0x4163e6: cmp di, 0x16; je 0x4160a8
         eax = this.field_0x14.isRumourActive();     // 0x4160a8..0x4160ad: call [edx+0xfc]
         if (eax !== 0) return eax;                             // 0x4160b3..0x4160b5: jne 0x416033
-        eax = ebx.vtbc(0x1a);                     // 0x4160bb..0x4160c1: push 0x1a; call [edx+0xbc]
+        eax = ebx.spendFavoursFor(0x1a);                     // 0x4160bb..0x4160c1: push 0x1a; call [edx+0xbc]
         if (eax === 0) return eax;                             // 0x4160c7..0x4160c9: je 0x416033
         eax = this.field_0x14.startBlackmailRumour();    // 0x4160cf..0x4160d4: call [eax+0x108]
         return eax;                                            // 0x4160da: jmp 0x416033
       }
       if (di === 0x17) {                                       // 0x4163ec..0x4163f0: cmp di, 0x17; je 0x4160df
-        eax = ebx.vtbc(0x20);                     // 0x4160df..0x4160e5: push 0x20; call [edx+0xbc]
+        eax = ebx.spendFavoursFor(0x20);                     // 0x4160df..0x4160e5: push 0x20; call [edx+0xbc]
         if (eax === 0) return eax;                             // 0x4160eb..0x4160ed: je 0x416033
         eax = this.field_0x14.exposeAsSnitch();    // 0x4160f3..0x4160f8: call [eax+0x110]
         return eax;                                            // 0x4160fe: jmp 0x416033
       }
       if (di === 0x18) {                                       // 0x4163f6..0x4163fa: cmp di, 0x18; je 0x416103
-        eax = ebx.vtbc(0x22);                     // 0x416103..0x416109: push 0x22; call [edx+0xbc]
+        eax = ebx.spendFavoursFor(0x22);                     // 0x416103..0x416109: push 0x22; call [edx+0xbc]
         if (eax === 0) return eax;                             // 0x41610f..0x416111: je 0x416033
         eax = this.field_0x14.announceDeath();    // 0x416117..0x41611c: call [eax+0x114]
         return eax;                                            // 0x416122: jmp 0x416033
@@ -753,7 +753,7 @@ export class CHotelHQ extends CStaticObject {
         // 0x416127..0x416131: push 1; lea ecx, [esi+0x8]; [ebp-0x4] = ecx; ecx = [ecx]; call sub_43c113
         eax = this.field_0x8.getCategoryLevel(1);
         if ((eax & 0xffff) === 0) {                            // 0x416136..0x416139: test ax, ax; jne 0x41614f
-          eax = ebx.vtbc(0x1b);                   // 0x41613b..0x416141: push 0x1b; call [edx+0xbc]
+          eax = ebx.spendFavoursFor(0x1b);                   // 0x41613b..0x416141: push 0x1b; call [edx+0xbc]
           if (eax !== 0) {                                     // 0x416147..0x416149: test eax, eax; jne 0x4164c4
             var_data = ro_i32(0x47761c);                       // 0x4164c4..0x4164c9: mov eax, [0x47761c]; [ebp-0x38] = eax
             this.field_0x8.setCategoryLevel(1, 1);                   // 0x4164cc..0x4164d3: push 1; push 1; ecx = [esi+0x8]; call sub_43c130
@@ -764,7 +764,7 @@ export class CHotelHQ extends CStaticObject {
         }
         eax = this.field_0x8.getCategoryLevel(1);                    // 0x41614f..0x416156: push 1; ecx = [[ebp-0x4]]; call sub_43c113
         if ((eax & 0xffff) === 1) {                            // 0x41615b..0x41615f: cmp ax, 0x1; jne 0x416175
-          eax = ebx.vtbc(0x1e);                   // 0x416161..0x416167: push 0x1e; call [edx+0xbc]
+          eax = ebx.spendFavoursFor(0x1e);                   // 0x416161..0x416167: push 0x1e; call [edx+0xbc]
           if (eax !== 0) {                                     // 0x41616d..0x41616f: jne 0x4164fd
             var_data = ro_i32(0x477620);                       // 0x4164fd..0x416502: mov eax, [0x477620]; [ebp-0x34] = eax
             this.field_0x8.setCategoryLevel(1, 2);                   // 0x416505..0x41650c: push 2; push 1; call sub_43c130
@@ -775,7 +775,7 @@ export class CHotelHQ extends CStaticObject {
         }
         eax = this.field_0x8.getCategoryLevel(1);                    // 0x416175..0x41617c: push 1; call sub_43c113
         if ((eax & 0xffff) !== 2) return eax;                  // 0x416181..0x416185: cmp ax, 0x2; jne 0x416033
-        eax = ebx.vtbc(0x21);                     // 0x41618b..0x416191: push 0x21; call [edx+0xbc]
+        eax = ebx.spendFavoursFor(0x21);                     // 0x41618b..0x416191: push 0x21; call [edx+0xbc]
         if (eax === 0) return eax;                             // 0x416197..0x416199: je 0x416033
         var_data = ro_i32(0x477624);                           // 0x41619f..0x4161a4: mov eax, [0x477624]; [ebp-0x30] = eax
         this.field_0x8.setCategoryLevel(1, 3);                       // 0x4161a7..0x4161b0: push 3; push 1; ecx = [[ebp-0x4]]; call sub_43c130
@@ -786,7 +786,7 @@ export class CHotelHQ extends CStaticObject {
       if (di === 0x1b) {                                       // 0x41640a..0x41640e: cmp di, 0x1b; je 0x4161da
         eax = this.field_0x8.getCategoryLevel(2);                    // 0x4161da..0x4161e4: push 2; lea ecx, [esi+0x8]; [ebp-0x8] = ecx; call sub_43c113
         if ((eax & 0xffff) === 0) {                            // 0x4161e9..0x4161ec: test ax, ax; jne 0x416202
-          eax = ebx.vtbc(0x1b);                   // 0x4161ee..0x4161f4: push 0x1b; call [edx+0xbc]
+          eax = ebx.spendFavoursFor(0x1b);                   // 0x4161ee..0x4161f4: push 0x1b; call [edx+0xbc]
           if (eax !== 0) {                                     // 0x4161fa..0x4161fc: jne 0x416536
             var_data = ro_i32(0x477628);                       // 0x416536..0x41653b: mov eax, [0x477628]; [ebp-0x2c] = eax
             this.field_0x8.setCategoryLevel(2, 1);                   // 0x41653e..0x416545: push 1; push 2; call sub_43c130
@@ -797,7 +797,7 @@ export class CHotelHQ extends CStaticObject {
         }
         eax = this.field_0x8.getCategoryLevel(2);                    // 0x416202..0x416209: push 2; call sub_43c113
         if ((eax & 0xffff) === 1) {                            // 0x41620e..0x416212: cmp ax, 0x1; jne 0x416228
-          eax = ebx.vtbc(0x1e);                   // 0x416214..0x41621a: push 0x1e; call [edx+0xbc]
+          eax = ebx.spendFavoursFor(0x1e);                   // 0x416214..0x41621a: push 0x1e; call [edx+0xbc]
           if (eax !== 0) {                                     // 0x416220..0x416222: jne 0x41656f
             var_data = ro_i32(0x47762c);                       // 0x41656f..0x416574: mov eax, [0x47762c]; [ebp-0x28] = eax
             this.field_0x8.setCategoryLevel(2, 2);                   // 0x416577..0x41657e: push 2; push 2; call sub_43c130
@@ -808,7 +808,7 @@ export class CHotelHQ extends CStaticObject {
         }
         eax = this.field_0x8.getCategoryLevel(2);                    // 0x416228..0x41622f: push 2; call sub_43c113
         if ((eax & 0xffff) !== 2) return eax;                  // 0x416234..0x416238: cmp ax, 0x2; jne 0x416033
-        eax = ebx.vtbc(0x21);                     // 0x41623e..0x416244: push 0x21; call [edx+0xbc]
+        eax = ebx.spendFavoursFor(0x21);                     // 0x41623e..0x416244: push 0x21; call [edx+0xbc]
         if (eax === 0) return eax;                             // 0x41624a..0x41624c: je 0x416033
         var_data = ro_i32(0x477630);                           // 0x416252..0x416257: mov eax, [0x477630]; [ebp-0x24] = eax
         this.field_0x8.setCategoryLevel(2, 3);                       // 0x41625a..0x416263: push 3; push 2; call sub_43c130
@@ -819,7 +819,7 @@ export class CHotelHQ extends CStaticObject {
       if (di === 0x1c) {                                       // 0x416414..0x416418: cmp di, 0x1c; je 0x41628d
         eax = this.field_0x8.getCategoryLevel(3);                    // 0x41628d..0x416297: push 3; lea ecx, [esi+0x8]; [ebp-0xc] = ecx; call sub_43c113
         if ((eax & 0xffff) === 0) {                            // 0x41629c..0x41629f: test ax, ax; jne 0x4162b5
-          eax = ebx.vtbc(0x1b);                   // 0x4162a1..0x4162a7: push 0x1b; call [edx+0xbc]
+          eax = ebx.spendFavoursFor(0x1b);                   // 0x4162a1..0x4162a7: push 0x1b; call [edx+0xbc]
           if (eax !== 0) {                                     // 0x4162ad..0x4162af: jne 0x4165a8
             var_data = ro_i32(0x477634);                       // 0x4165a8..0x4165ad: mov eax, [0x477634]; [ebp-0x20] = eax
             this.field_0x8.setCategoryLevel(3, 1);                   // 0x4165b0..0x4165b7: push 1; push 3; call sub_43c130
@@ -830,7 +830,7 @@ export class CHotelHQ extends CStaticObject {
         }
         eax = this.field_0x8.getCategoryLevel(3);                    // 0x4162b5..0x4162bc: push 3; call sub_43c113
         if ((eax & 0xffff) === 1) {                            // 0x4162c1..0x4162c5: cmp ax, 0x1; jne 0x4162db
-          eax = ebx.vtbc(0x1e);                   // 0x4162c7..0x4162cd: push 0x1e; call [edx+0xbc]
+          eax = ebx.spendFavoursFor(0x1e);                   // 0x4162c7..0x4162cd: push 0x1e; call [edx+0xbc]
           if (eax !== 0) {                                     // 0x4162d3..0x4162d5: jne 0x4165e1
             var_data = ro_i32(0x477638);                       // 0x4165e1..0x4165e6: mov eax, [0x477638]; [ebp-0x1c] = eax
             this.field_0x8.setCategoryLevel(3, 2);                   // 0x4165e9..0x4165f0: push 2; push 3; call sub_43c130
@@ -841,7 +841,7 @@ export class CHotelHQ extends CStaticObject {
         }
         eax = this.field_0x8.getCategoryLevel(3);                    // 0x4162db..0x4162e2: push 3; call sub_43c113
         if ((eax & 0xffff) !== 2) return eax;                  // 0x4162e7..0x4162eb: cmp ax, 0x2; jne 0x416033
-        eax = ebx.vtbc(0x21);                     // 0x4162f1..0x4162f7: push 0x21; call [edx+0xbc]
+        eax = ebx.spendFavoursFor(0x21);                     // 0x4162f1..0x4162f7: push 0x21; call [edx+0xbc]
         if (eax === 0) return eax;                             // 0x4162fd..0x4162ff: je 0x416033
         var_data = ro_i32(0x47763c);                           // 0x416305..0x41630a: mov eax, [0x47763c]; [ebp-0x18] = eax
         this.field_0x8.setCategoryLevel(3, 3);                       // 0x41630d..0x416316: push 3; push 3; call sub_43c130
@@ -850,7 +850,7 @@ export class CHotelHQ extends CStaticObject {
         return;                                                // 0x416334..0x41633d: ret 0x8 — eax not set: stale eax after sub_408a70
       }
       if (di === 0x19) {                                       // 0x41641e..0x416422: cmp di, 0x19; je 0x416340
-        eax = ebx.vtbc(0x17);                     // 0x416340..0x416346: push 0x17; call [edx+0xbc]
+        eax = ebx.spendFavoursFor(0x17);                     // 0x416340..0x416346: push 0x17; call [edx+0xbc]
         if (eax === 0) return eax;                             // 0x41634c..0x41634e: je 0x416033
         var_data = ro_i32(0x477640);                           // 0x416354..0x41635a: mov ecx, [0x477640]; [ebp-0x14] = ecx
         str = G.data_4a0cc0.getString(0x11, 0x30);           // 0x41635d..0x416366: push 0x30; push 0x11; call sub_467000
@@ -865,7 +865,7 @@ export class CHotelHQ extends CStaticObject {
         for (;;) {
           eax = ebx.isAlive();                         // 0x416399..0x41639d: ecx = ebx; call [edx+0x54]
           if (eax !== 0) {                                     // 0x4163a0..0x4163a2: test eax, eax; je 0x4163ae
-            eax = ebx.vt11c();                      // 0x4163a4..0x4163a8: call [edx+0x11c]
+            eax = ebx.cutBribeTotals();                      // 0x4163a4..0x4163a8: call [edx+0x11c]
           }
           ebx = edi.seek(5, 0);                    // 0x4163ae..0x4163b8: push 0; push 5; ecx = edi; call [edx]; mov ebx, eax
           eax = ebx;
@@ -873,7 +873,7 @@ export class CHotelHQ extends CStaticObject {
         }                                                      // 0x4163c2: jmp 0x416399
       }
       if (di !== 0x1d) return eax;                             // 0x416428..0x41642c: cmp di, 0x1d; jne 0x416033
-      eax = ebx.vtbc(0xe);                        // 0x416432..0x416438: push 0xe; ecx = ebx; call [edx+0xbc]
+      eax = ebx.spendFavoursFor(0xe);                        // 0x416432..0x416438: push 0xe; ecx = ebx; call [edx+0xbc]
       if (eax === 0) return eax;                               // 0x41643e..0x416440: je 0x416033
       eax = this.field_0x8.getLocalPlayer();                         // 0x416446..0x416449: ecx = [esi+0x8]; call sub_43c184
       if (eax !== ebx) return eax;                             // 0x41644e..0x416450: cmp eax, ebx; jne 0x416033

@@ -18,5 +18,4 @@ export class CGameInput_File extends CGameInput {
 
     setFileName(..._args: any[]): any { return sub_404e81(); }   // not ported (dead code)
 
-    vt24(...args: any[]): any { return (this as any).setFileName(...args); }   // call sites not yet resolved
 }

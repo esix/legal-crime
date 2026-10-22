@@ -1251,10 +1251,10 @@ export class CWorld {
             esi = 1;                        // 0x43b383: mov esi, 1
             let ecx: any = var_c.get();          // 0x43b388: mov ecx, [ebp-0xc]
             // 0x43b38b..0x43b392: mov edx, [ecx]; call [edx+0x64]; test eax, eax; je 0x43b3ae
-            if (ecx.vt64() !== 0) {
+            if (ecx.executesImmediately() !== 0) {
                 ecx = var_c.get();          // 0x43b395: mov ecx, [ebp-0xc]
                 // 0x43b394..0x43b39f: push esi; mov eax, [ecx]; call [eax+0x2c]; test eax, eax; je 0x43b3d1
-                if (ecx.vt2c(esi) !== 0) {
+                if (ecx.onTimerEvent(esi) !== 0) {
                     // 0x43b3a1..0x43b3a9: push [ebp-0xc]; call sub_46af0c (operator delete); add esp, 4
                     crtOperatorDelete(var_c.get());
                 }
@@ -1477,10 +1477,10 @@ export class CWorld {
                     // 0x43b909..0x43b912: mov ecx, esi; call [edx+0x54]; test eax, eax; je 0x43b93f
                     if (esi.isAlive() !== 0) {
                         // 0x43b914..0x43b926: push ebx; mov ecx, esi; call [edx+0xe0]; mov ecx, 1; cmp eax, ecx; je 0x43b93c
-                        if ((esi.vte0(ebx) | 0) === 1) {
+                        if ((esi.getRelation(ebx) | 0) === 1) {
                             var_c = 1;      // 0x43b93c: mov [ebp-0xc], ecx (1)
                         // 0x43b928..0x43b93a: push esi; mov ecx, ebx; call [edx+0xe0]; mov ecx, 1; cmp eax, ecx; jne 0x43b93f
-                        } else if ((ebx.vte0(esi) | 0) === 1) {
+                        } else if ((ebx.getRelation(esi) | 0) === 1) {
                             var_c = 1;      // 0x43b93c: mov [ebp-0xc], ecx (1)
                         }
                     }
@@ -1958,7 +1958,7 @@ export class CWorld {
         const var_200c = ro_i32(0x48d2d4);                  // 0x43c201..0x43c207: mov ecx, [0x48d2d4]; mov [ebp-0x200c], ecx (read-only, init 0xffffffff)
         // 0x43c20d..0x43c217: push dword [edi+0x162]; ecx = ebx; call [vt+0x4]
         // Same CNetMsg_49xxxx classes as above: slot +0x4 pops exactly the one pushed slot.
-        if (ebx.vt4(this.field_0x162) !== 0) { // 0x43c21a..0x43c21c: test eax, eax; je 0x43c25b
+        if (ebx.isVictoryFor(this.field_0x162) !== 0) { // 0x43c21a..0x43c21c: test eax, eax; je 0x43c25b
             // [ebp-0x2008] char[0x1000] stack buffer (raw byte buffer, §12b/§12c).
             // UNVERIFIED: stack-uninitialised in the original. sub_468006 leaves it unwritten when the episode file
             // cannot be opened or has no SUCCESSTEXT token (returns 0 @0x468040 / 0x4680e4; result unchecked here), and
@@ -8926,7 +8926,7 @@ export class CWorld {
         // 0x43c017..0x43c019: test ebx, ebx; jne 0x43c026
         while (ebx !== 0) {
             // 0x43c026..0x43c033: mov ecx, ebx; call [edx+0x88]; cmp ax, di; jne 0x43c040
-            if (lo16u(ebx.vt88()) === di) {
+            if (lo16u(ebx.getPlayerNumber()) === di) {
                 return ebx;                 // 0x43c035: mov eax, ebx
             }
             // 0x43c040..0x43c04a: push 0; push 5; mov ecx, esi; call [edx]; mov ebx, eax
@@ -8993,9 +8993,7 @@ export class CWorld {
         return lo16u(ax);
     }
 
-    vt0(...args: any[]): any { return (this as any).loadEpisode(...args); }   // call sites not yet resolved
 
-    vt4(...args: any[]): any { return (this as any).getObjectById(...args); }   // call sites not yet resolved
 }
 
 // Port of sub_43ad83 — PseudoC-result/sub_43ad83.c; ghidra fcn.0043ad83.c; disasm 0x43ad83
@@ -9045,7 +9043,7 @@ export function eliminateLocalPlayer(world: any) {
 export function findEnterableFreeCellNearObject(world: any, arg2: any, mobile: any) {
     const esi = world;                   // 0x43bb2e: mov esi, ecx
     // 0x43bb30..0x43bb38: mov ecx, [ebp+8]; mov eax, [ecx]; call [eax+0x60]; mov [ebp-0x18], eax
-    const var_18 = arg2.vt60();
+    const var_18 = arg2.getPosition();
     let var_10: any = 1;                     // 0x43bb3b: mov word [ebp-0x10], 1
     let var_8: any = -1;                     // 0x43bb41: mov word [ebp-0x8], 0xffff
     for (;;) {
@@ -9075,7 +9073,7 @@ export function findEnterableFreeCellNearObject(world: any, arg2: any, mobile: a
                             // sub_432e80, sub_420c80, sub_422e57) all take one stack slot (ret 4), so s1 is consumed here;
                             // the 0-slot target sub_42b500 belongs to mobiles, which are never in the grid.
                             // 0x43bbca..0x43bbd6: mov ecx, ebx; call [edx+0x130]; test eax, eax; jne 0x43bbe3
-                            if (ebx.vt15c(mobile) !== 0 && ebx.vt130() === 0) {
+                            if (ebx.canBeEnteredBy(mobile) !== 0 && ebx.getFirstOccupant() === 0) {
                                 return ebx;     // 0x43bbd8: mov eax, ebx
                             }
                         }

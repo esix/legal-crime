@@ -335,6 +335,4 @@ export class CCommandEx_48da88 extends CCommandEx {
       this.field_0x6c = 0;                     // 0x446113: mov dword [ebx+0x6c], 0
       return this;                             // 0x44611a: mov eax, ebx
     }
-
-    vt90(...args: any[]): any { return (this as any).findNearestPoliceStation(...args); }   // call sites not yet resolved
 }

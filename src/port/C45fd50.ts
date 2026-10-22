@@ -213,7 +213,7 @@ export class C45fd50 {
                   // 0x4600df..0x4600e9: call [vt+0x78]; cmp eax, [ebp-0x5c]; jne 0x460104
                   // 0x4600eb..0x4600f3: call [vt+0x0]; test eax, eax; jne 0x460104
                   // 0x4600f5..0x460101: call [vt+0x1cc]; test eax, eax; jne 0x460104
-                  if (ebx.getOwner() === var_5c && ebx.getKind() === 0 && ebx.vt1cc() === 0) {
+                  if (ebx.getOwner() === var_5c && ebx.getKind() === 0 && ebx.isIllegal() === 0) {
                     edi = (edi + 1) | 0;                  // 0x460103: inc edi
                   }
                   ebx = esi.seek(5, 0);       // 0x460104..0x46010e: push 0; push 5; ecx = esi; call [edx]; mov ebx, eax
@@ -236,7 +236,7 @@ export class C45fd50 {
                   // 0x460119..0x460123: call [vt+0x78]; cmp eax, [ebp-0x5c]; jne 0x46013e
                   // 0x460125..0x46012d: call [vt+0x0]; test eax, eax; jne 0x46013e
                   // 0x46012f..0x46013b: call [vt+0x1cc]; test eax, eax; je 0x46013e
-                  if (ebx.getOwner() === var_5c && ebx.getKind() === 0 && ebx.vt1cc() !== 0) {
+                  if (ebx.getOwner() === var_5c && ebx.getKind() === 0 && ebx.isIllegal() !== 0) {
                     edi = (edi + 1) | 0;                  // 0x46013d: inc edi
                   }
                   ebx = esi.seek(5, 0);       // 0x46013e..0x460148: push 0; push 5; ecx = esi; call [edx]; mov ebx, eax

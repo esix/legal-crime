@@ -820,60 +820,32 @@ export class CMapObject extends CGameObject {
       return this;                          // 0x4385d0: mov eax, ebx; 0x4385d4: ret
     }
 
-    vt5c(...args: any[]): any { return (this as any).scanSurroundings(...args); }   // call sites not yet resolved
 
-    vt60(...args: any[]): any { return (this as any).getPosition(...args); }   // call sites not yet resolved
 
-    vt64(...args: any[]): any { return (this as any).getFootprintSize(...args); }   // call sites not yet resolved
 
-    vt68(...args: any[]): any { return (this as any).getSpriteId(...args); }   // call sites not yet resolved
 
-    vt6c(...args: any[]): any { return (this as any).isSelected(...args); }   // call sites not yet resolved
 
-    vt70(...args: any[]): any { return (this as any).setSelected(...args); }   // call sites not yet resolved
 
-    vt74(...args: any[]): any { return (this as any).setOwner(...args); }   // call sites not yet resolved
 
-    vt78(...args: any[]): any { return (this as any).getOwner(...args); }   // call sites not yet resolved
 
-    vt7c(...args: any[]): any { return (this as any).isDistantFromCell(...args); }   // call sites not yet resolved
 
-    vt80(...args: any[]): any { return (this as any).addOccupant(...args); }   // call sites not yet resolved
 
-    vt84(...args: any[]): any { return (this as any).removeOccupant(...args); }   // call sites not yet resolved
 
-    vt88(...args: any[]): any { return (this as any).getOccupantList(...args); }   // call sites not yet resolved
 
-    vt8c(...args: any[]): any { return (this as any).getParentBlock(...args); }   // call sites not yet resolved
 
-    vt90(...args: any[]): any { return (this as any).isStaticObject(...args); }   // call sites not yet resolved
 
-    vt94(...args: any[]): any { return (this as any).isMobileObject(...args); }   // call sites not yet resolved
 
-    vt98(...args: any[]): any { return (this as any).handleNotification(...args); }   // call sites not yet resolved
 
-    vta0(...args: any[]): any { return (this as any).getCurrentCommand(...args); }   // call sites not yet resolved
 
-    vta4(...args: any[]): any { return (this as any).draw(...args); }   // call sites not yet resolved
 
-    vtb8(...args: any[]): any { return (this as any).getPickHeight(...args); }   // call sites not yet resolved
 
-    vtbc(...args: any[]): any { return (this as any).issueCommand(...args); }   // call sites not yet resolved
 
-    vtd4(...args: any[]): any { return (this as any).shouldFlashOnMinimap(...args); }   // call sites not yet resolved
 
-    vtd8(...args: any[]): any { return (this as any).markSeen(...args); }   // call sites not yet resolved
 
-    vte0(...args: any[]): any { return (this as any).updateRelation(...args); }   // call sites not yet resolved
 
-    vte4(...args: any[]): any { return (this as any).getRelation(...args); }   // call sites not yet resolved
 
-    vte8(...args: any[]): any { return (this as any).getVisionRadius(...args); }   // call sites not yet resolved
 
-    vtec(...args: any[]): any { return (this as any).adjustHitPoints(...args); }   // call sites not yet resolved
 
-    vt100(...args: any[]): any { return (this as any).getDistanceTo(...args); }   // call sites not yet resolved
 
-    vt11c(...args: any[]): any { return (this as any).isUnderAttack(...args); }   // call sites not yet resolved
 }
 

@@ -111,7 +111,7 @@ export class CCListCommunication {
         do {
           esi.removeCurrent();                                // 0x44011a..0x44011c: mov ecx, esi; call sub_41f670
           if (ebx !== 0) {                                // 0x440121..0x440123: test ebx, ebx; je 0x44012d
-            ebx.vt0(1);                      // 0x440125..0x44012b: push 1; mov ecx, ebx; call [[ebx]]
+            ebx.destroy(1);                      // 0x440125..0x44012b: push 1; mov ecx, ebx; call [[ebx]]
           }
           ebx = esi.navigate(4);                       // 0x44012d..0x440136: push 4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
         } while (ebx !== 0);                              // 0x440138..0x44013a: test ebx, ebx; jne 0x44011a
@@ -124,7 +124,7 @@ export class CCListCommunication {
         do {
           esi.removeCurrent();                                // 0x4401ba..0x4401bc: mov ecx, esi; call sub_41f670
           if (ebx !== 0) {                                // 0x4401c1..0x4401c3: test ebx, ebx; je 0x4401cd
-            ebx.vt0(1);                      // 0x4401c5..0x4401cb: push 1; mov ecx, ebx; call [[ebx]]
+            ebx.destroy(1);                      // 0x4401c5..0x4401cb: push 1; mov ecx, ebx; call [[ebx]]
           }
           ebx = esi.navigate(4);                       // 0x4401cd..0x4401d6: push 4; mov ecx, esi; call sub_41f3c2; mov ebx, eax
         } while (ebx !== 0);                              // 0x4401d8..0x4401da: test ebx, ebx; jne 0x4401ba
@@ -185,7 +185,7 @@ export class CCListCommunication {
             pc = 0x44023c; break;
           case 0x44023c:
             if (message !== 0) {                             // 0x44023c..0x440240: cmp dword [ebp+8], 0; je 0x44024b
-              eax = message.vt0(1);            // 0x440242..0x440249: push 1; ecx = [ebp+8]; call [[ecx]]
+              eax = message.destroy(1);            // 0x440242..0x440249: push 1; ecx = [ebp+8]; call [[ecx]]
             }
             return eax;                                   // 0x44024b..0x440251: ret 4
           case 0x440254: {
@@ -223,7 +223,7 @@ export class CCListCommunication {
               eax = esi.destroy(1);              // 0x440288..0x44028e: push 1; mov ecx, esi; call [[esi]]
             }
             if (message !== 0) {                             // 0x440290..0x440294: cmp dword [ebp+8], 0; je 0x44029f
-              eax = message.vt0(1);            // 0x440296..0x44029d: push 1; ecx = [ebp+8]; call [[ecx]]
+              eax = message.destroy(1);            // 0x440296..0x44029d: push 1; ecx = [ebp+8]; call [[ecx]]
             }
             return eax;                                   // 0x44029f..0x4402a5: ret 4
         }
@@ -268,7 +268,7 @@ export class CCListCommunication {
             pc = 0x44033f; break;
           case 0x44033f:
             if (message !== 0) {                             // 0x44033f..0x440343: cmp dword [ebp+8], 0; je 0x44034e
-              eax = message.vt0(1);            // 0x440345..0x44034c: push 1; ecx = [ebp+8]; call [[ecx]]
+              eax = message.destroy(1);            // 0x440345..0x44034c: push 1; ecx = [ebp+8]; call [[ecx]]
             }
             return eax;                                   // 0x44034e..0x440354: ret 4
           case 0x440357: {
@@ -306,7 +306,7 @@ export class CCListCommunication {
               eax = esi.destroy(1);              // 0x44038b..0x440391: push 1; mov ecx, esi; call [[esi]]
             }
             if (message !== 0) {                             // 0x440393..0x440397: cmp dword [ebp+8], 0; je 0x4403a2
-              eax = message.vt0(1);            // 0x440399..0x4403a0: push 1; ecx = [ebp+8]; call [[ecx]]
+              eax = message.destroy(1);            // 0x440399..0x4403a0: push 1; ecx = [ebp+8]; call [[ecx]]
             }
             return eax;                                   // 0x4403a2..0x4403a8: ret 4
         }
@@ -405,7 +405,7 @@ export class CCListCommunication {
             eax = this.lockQueues();                        // 0x440720..0x440722: mov ecx, ebx; call sub_4412b0
             if (eax !== 0) { pc = 0x440a76; break; }      // 0x440727..0x440729: test eax, eax; jne 0x440a76
             if (var_5c.get() !== 0) {                     // 0x44072f..0x440733: cmp dword [ebp-0x5c], 0; je 0x440a9f
-              eax = var_5c.get().vt0(1); // 0x440739..0x440740: push 1; ecx = [ebp-0x5c]; call [[ecx]]
+              eax = var_5c.get().destroy(1); // 0x440739..0x440740: push 1; ecx = [ebp-0x5c]; call [[ecx]]
             }
             pc = 0x440a9f; break;                         // 0x440742: jmp 0x440a9f
           case 0x440747:
@@ -429,7 +429,7 @@ export class CCListCommunication {
             eax = this.lockQueues();                        // 0x4407ab..0x4407ad: mov ecx, ebx; call sub_4412b0
             if (eax !== 0) { pc = 0x440b30; break; }      // 0x4407b2..0x4407b4: test eax, eax; jne 0x440b30
             if (var_5c.get() !== 0) {                     // 0x4407ba..0x4407be: cmp dword [ebp-0x5c], 0; je 0x440b59
-              eax = var_5c.get().vt0(1); // 0x4407c4..0x4407cb: push 1; ecx = [ebp-0x5c]; call [[ecx]]
+              eax = var_5c.get().destroy(1); // 0x4407c4..0x4407cb: push 1; ecx = [ebp-0x5c]; call [[ecx]]
             }
             pc = 0x440b59; break;                         // 0x4407cd: jmp 0x440b59
           case 0x4407d2:
@@ -449,7 +449,7 @@ export class CCListCommunication {
             eax = this.lockQueues();                        // 0x440817..0x440819: mov ecx, ebx; call sub_4412b0
             if (eax !== 0) { pc = 0x440b68; break; }      // 0x44081e..0x440820: test eax, eax; jne 0x440b68
             if (var_5c.get() !== 0) {                     // 0x440826..0x44082a: cmp dword [ebp-0x5c], 0; je 0x440b91
-              eax = var_5c.get().vt0(1); // 0x440830..0x440837: push 1; ecx = [ebp-0x5c]; call [[ecx]]
+              eax = var_5c.get().destroy(1); // 0x440830..0x440837: push 1; ecx = [ebp-0x5c]; call [[ecx]]
             }
             pc = 0x440b91; break;                         // 0x440839: jmp 0x440b91
           case 0x44083e:
@@ -515,7 +515,7 @@ export class CCListCommunication {
             // 0x440969..0x44096e: push [ebp-0x5c]; mov ecx, ebx; call sub_441d74
             eax = this.sendToServer(var_5c.get());
             if (var_5c.get() !== 0) {                     // 0x440973..0x440977: cmp dword [ebp-0x5c], 0; je 0x440982
-              eax = var_5c.get().vt0(1); // 0x440979..0x440980: push 1; ecx = [ebp-0x5c]; call [[ecx]]
+              eax = var_5c.get().destroy(1); // 0x440979..0x440980: push 1; ecx = [ebp-0x5c]; call [[ecx]]
             }
             esi = 0;                                      // 0x440982: xor esi, esi
             pc = 0x440984; break;
@@ -574,7 +574,7 @@ export class CCListCommunication {
             eax = r;
             // 0x440a83..0x440a8d: cmp ax, 1; je 0x440a98; cmp dword [ebp-0x5c], 0; je 0x440a98
             if ((r & 0xffff) !== 1 && var_5c.get() !== 0) {
-              eax = var_5c.get().vt0(1); // 0x440a8f..0x440a96: push 1; ecx = [ebp-0x5c]; call [[ecx]]
+              eax = var_5c.get().destroy(1); // 0x440a8f..0x440a96: push 1; ecx = [ebp-0x5c]; call [[ecx]]
             }
             eax = this.unlockQueues();                        // 0x440a98..0x440a9a: mov ecx, ebx; call sub_441290
             pc = 0x440a9f; break;
@@ -600,7 +600,7 @@ export class CCListCommunication {
             eax = this.lockQueues();                        // 0x440b09..0x440b0b: mov ecx, ebx; call sub_4412b0
             if (eax !== 0) { pc = 0x440bfe; break; }      // 0x440b10..0x440b12: test eax, eax; jne 0x440bfe
             if (var_5c.get() !== 0) {                     // 0x440b18..0x440b1c: cmp dword [ebp-0x5c], 0; je 0x440c27
-              eax = var_5c.get().vt0(1); // 0x440b22..0x440b29: push 1; ecx = [ebp-0x5c]; call [[ecx]]
+              eax = var_5c.get().destroy(1); // 0x440b22..0x440b29: push 1; ecx = [ebp-0x5c]; call [[ecx]]
             }
             pc = 0x440c27; break;                         // 0x440b2b: jmp 0x440c27
           case 0x440b30:
@@ -609,7 +609,7 @@ export class CCListCommunication {
             eax = r;
             // 0x440b3d..0x440b47: cmp ax, 1; je 0x440b52; cmp dword [ebp-0x5c], 0; je 0x440b52
             if ((r & 0xffff) !== 1 && var_5c.get() !== 0) {
-              eax = var_5c.get().vt0(1); // 0x440b49..0x440b50: push 1; ecx = [ebp-0x5c]; call [[ecx]]
+              eax = var_5c.get().destroy(1); // 0x440b49..0x440b50: push 1; ecx = [ebp-0x5c]; call [[ecx]]
             }
             eax = this.unlockQueues();                        // 0x440b52..0x440b54: mov ecx, ebx; call sub_441290
             pc = 0x440b59; break;
@@ -622,7 +622,7 @@ export class CCListCommunication {
             eax = r;
             // 0x440b75..0x440b7f: cmp ax, 1; je 0x440b8a; cmp dword [ebp-0x5c], 0; je 0x440b8a
             if ((r & 0xffff) !== 1 && var_5c.get() !== 0) {
-              eax = var_5c.get().vt0(1); // 0x440b81..0x440b88: push 1; ecx = [ebp-0x5c]; call [[ecx]]
+              eax = var_5c.get().destroy(1); // 0x440b81..0x440b88: push 1; ecx = [ebp-0x5c]; call [[ecx]]
             }
             eax = this.unlockQueues();                        // 0x440b8a..0x440b8c: mov ecx, ebx; call sub_441290
             pc = 0x440b91; break;
@@ -633,7 +633,7 @@ export class CCListCommunication {
             const ecx = i16(var_3c.get());                // 0x440ba0: movsx ecx, word [ebp-0x3c]
             if (ecx === 0) {                              // 0x440ba4..0x440ba6: test ecx, ecx; je 0x440bb7
               if (var_5c.get() !== 0) {                   // 0x440bb7..0x440bbb: cmp dword [ebp-0x5c], 0; je 0x440bc6
-                eax = var_5c.get().vt0(1); // 0x440bbd..0x440bc4: push 1; ecx = [ebp-0x5c]; call [[eax]]
+                eax = var_5c.get().destroy(1); // 0x440bbd..0x440bc4: push 1; ecx = [ebp-0x5c]; call [[eax]]
               }
               return eax;                                 // 0x440bc6..0x440bcc: ret
             }
@@ -646,7 +646,7 @@ export class CCListCommunication {
               var_60 = 0;                                 // 0x440bdf..0x440be1: xor ecx, ecx; mov [ebp-0x60], ecx
               var_64 = 0;                                 // 0x440be4: mov [ebp-0x64], ecx
               if (var_5c.get() !== 0) {                   // 0x440be7..0x440bea: cmp [ebp-0x5c], ecx; je 0x440a9f
-                eax = var_5c.get().vt0(1); // 0x440bf0..0x440bf7: push 1; ecx = [ebp-0x5c]; call [[ecx]]
+                eax = var_5c.get().destroy(1); // 0x440bf0..0x440bf7: push 1; ecx = [ebp-0x5c]; call [[ecx]]
               }
               pc = 0x440a9f; break;                       // 0x440bf9: jmp 0x440a9f
             }
@@ -658,7 +658,7 @@ export class CCListCommunication {
             eax = r;
             // 0x440c0b..0x440c15: cmp ax, 1; je 0x440c20; cmp dword [ebp-0x5c], 0; je 0x440c20
             if ((r & 0xffff) !== 1 && var_5c.get() !== 0) {
-              eax = var_5c.get().vt0(1); // 0x440c17..0x440c1e: push 1; ecx = [ebp-0x5c]; call [[ecx]]
+              eax = var_5c.get().destroy(1); // 0x440c17..0x440c1e: push 1; ecx = [ebp-0x5c]; call [[ecx]]
             }
             eax = this.unlockQueues();                        // 0x440c20..0x440c22: mov ecx, ebx; call sub_441290
             pc = 0x440c27; break;
@@ -969,7 +969,7 @@ export class CCListCommunication {
             eax = this.field_0x12c.insertItem(8, var_6c.get());
             // 0x4413a5..0x4413af: cmp ax, 1; je 0x4413ba; cmp dword [ebp-0x6c], 0; je 0x4413ba
             if ((eax & 0xffff) !== 1 && var_6c.get() !== 0) {
-              eax = var_6c.get().vt0(1); // 0x4413b1..0x4413b8: push 1; mov ecx, [ebp-0x6c]; call [[ecx]]
+              eax = var_6c.get().destroy(1); // 0x4413b1..0x4413b8: push 1; mov ecx, [ebp-0x6c]; call [[ecx]]
             }
             eax = this.unlockQueues();                        // 0x4413ba..0x4413bc: mov ecx, ebx; call sub_441290 (unlock)
             pc = 0x4413c1; break;
@@ -1002,7 +1002,7 @@ export class CCListCommunication {
             appendErrorLog(0x48d67e, var_6c.get().getMessageType());
             this.field_0x11c.removeCurrent();                  // 0x44147a..0x44147c: mov ecx, esi; call sub_41f670
             if (var_6c.get() !== 0) {                     // 0x441481..0x441485: cmp dword [ebp-0x6c], 0x0; je 0x441490
-              var_6c.get().vt0(1);  // 0x441487..0x44148e: push 1; mov ecx, [ebp-0x6c]; call [[ecx]]
+              var_6c.get().destroy(1);  // 0x441487..0x44148e: push 1; mov ecx, [ebp-0x6c]; call [[ecx]]
             }
             var_6c.set(0);                                // 0x441490: mov dword [ebp-0x6c], 0x0
             pc = 0x44149a; break;
@@ -1046,7 +1046,7 @@ export class CCListCommunication {
               this.sendToPeers(var_6c.get(), 0);           // 0x441537..0x44153e: push 0; push [ebp-0x6c]; mov ecx, ebx; call sub_441ab6
             }
             if (var_6c.get() !== 0) {                     // 0x441543..0x441547: cmp dword [ebp-0x6c], 0x0; je 0x441552
-              var_6c.get().vt0(1);  // 0x441549..0x441550: push 1; mov ecx, [ebp-0x6c]; call [[ecx]]
+              var_6c.get().destroy(1);  // 0x441549..0x441550: push 1; mov ecx, [ebp-0x6c]; call [[ecx]]
             }
             pc = 0x441552; break;
           case 0x441552:
@@ -1121,7 +1121,7 @@ export class CCListCommunication {
               eax = this.field_0x12c.insertItem(8, var_6c.get());
               // 0x4416c2..0x4416cc: cmp ax, 1; je 0x4416d7; cmp dword [ebp-0x6c], 0x0; je 0x4416d7
               if ((eax & 0xffff) !== 1 && var_6c.get() !== 0) {
-                var_6c.get().vt0(1); // 0x4416ce..0x4416d5: push 1; mov ecx, [ebp-0x6c]; call [[ecx]]
+                var_6c.get().destroy(1); // 0x4416ce..0x4416d5: push 1; mov ecx, [ebp-0x6c]; call [[ecx]]
               }
             }
             eax = this.unlockQueues();                        // 0x4416d7..0x4416d9: mov ecx, ebx; call sub_441290 (unlock)
@@ -1137,7 +1137,7 @@ export class CCListCommunication {
             if (var_6c.get().getMessageType() !== 0x15) { pc = 0x44173c; break; }
             this.field_0x190 = -1;                         // 0x44171f: mov word [esi], 0xffff (+0x190, int16 -1)
             if (var_6c.get() !== 0) {                     // 0x441724..0x441728: cmp dword [ebp-0x6c], 0x0; je 0x441a63
-              var_6c.get().vt0(1);  // 0x44172e..0x441735: push 1; mov ecx, [ebp-0x6c]; call [[edx]]
+              var_6c.get().destroy(1);  // 0x44172e..0x441735: push 1; mov ecx, [ebp-0x6c]; call [[edx]]
             }
             pc = 0x441a63; break;                         // 0x441737: jmp 0x441a63
           case 0x44173c:
@@ -1145,7 +1145,7 @@ export class CCListCommunication {
             eax = this.field_0x12c.insertItem(8, var_6c.get());
             if ((eax & 0xffff) === 1) { pc = 0x441a63; break; } // 0x441748..0x44174c: cmp ax, 1; je 0x441a63
             if (var_6c.get() === 0) { pc = 0x441a63; break; }   // 0x441752..0x441756: cmp dword [ebp-0x6c], 0x0; je 0x441a63
-            var_6c.get().vt0(1);    // 0x44175c..0x441763: push 1; mov ecx, [ebp-0x6c]; call [[edx]]
+            var_6c.get().destroy(1);    // 0x44175c..0x441763: push 1; mov ecx, [ebp-0x6c]; call [[edx]]
             pc = 0x441a63; break;                         // 0x441765: jmp 0x441a63
           case 0x44176a:
             do {
@@ -1172,7 +1172,7 @@ export class CCListCommunication {
             var_6c.get().setPeerAddress(this.field_0x170);    // 0x4417ca..0x4417d0: push [ebp-0x8] (&+0x170); mov ecx, [ebp-0x6c]; call sub_4191e0
             this.sendToServer(var_6c.get());                // 0x4417d5..0x4417da: push [ebp-0x6c]; mov ecx, ebx; call sub_441d74
             if (var_6c.get() !== 0) {                     // 0x4417df..0x4417e3: cmp dword [ebp-0x6c], 0x0; je 0x4417ee
-              var_6c.get().vt0(1);  // 0x4417e5..0x4417ec: push 1; mov ecx, [ebp-0x6c]; call [[edx]]
+              var_6c.get().destroy(1);  // 0x4417e5..0x4417ec: push 1; mov ecx, [ebp-0x6c]; call [[edx]]
             }
             pc = 0x4417ee; break;
           case 0x4417ee:
@@ -1226,7 +1226,7 @@ export class CCListCommunication {
               edi.buildMsg28();                            // 0x4418c7..0x4418c9: mov ecx, edi; call sub_43f4f0
               this.sendToServer(var_6c.get());              // 0x4418ce..0x4418d3: push [ebp-0x6c]; mov ecx, ebx; call sub_441d74
               if (var_6c.get() !== 0) {                   // 0x4418d8..0x4418dc: cmp dword [ebp-0x6c], 0x0; je 0x4418e7
-                var_6c.get().vt0(1); // 0x4418de..0x4418e5: push 1; mov ecx, [ebp-0x6c]; call [[edx]]
+                var_6c.get().destroy(1); // 0x4418de..0x4418e5: push 1; mov ecx, [ebp-0x6c]; call [[edx]]
               }
             }
             // 0x4418e7..0x4418ee: cmp dword [ebp-0x60], 0x5dc; jae 0x4415bc (unsigned)
@@ -1269,7 +1269,7 @@ export class CCListCommunication {
           }
           case 0x4419a9:
             if (var_6c.get() === 0) { pc = 0x4415bc; break; } // 0x4419a9..0x4419ad: cmp dword [ebp-0x6c], 0x0; je 0x4415bc
-            var_6c.get().vt0(1);    // 0x4419b3..0x4419ba: push 1; mov ecx, [ebp-0x6c]; call [[edx]]
+            var_6c.get().destroy(1);    // 0x4419b3..0x4419ba: push 1; mov ecx, [ebp-0x6c]; call [[edx]]
             pc = 0x4415bc; break;                         // 0x4419bc: jmp 0x4415bc
           case 0x4419c1:
             // 0x4419c1..0x4419ce: push 0x11c; call sub_46a378 (operator new); add esp, 4; mov edi, eax
@@ -1286,7 +1286,7 @@ export class CCListCommunication {
             eax = this.field_0x12c.insertItem(8, var_6c.get());
             if ((eax & 0xffff) === 1) { pc = 0x4415e5; break; } // 0x441a05..0x441a09: cmp ax, 1; je 0x4415e5
             if (var_6c.get() === 0) { pc = 0x4415e5; break; }   // 0x441a0f..0x441a13: cmp dword [ebp-0x6c], 0x0; je 0x4415e5
-            var_6c.get().vt0(1);    // 0x441a19..0x441a20: push 1; mov ecx, [ebp-0x6c]; call [[edx]]
+            var_6c.get().destroy(1);    // 0x441a19..0x441a20: push 1; mov ecx, [ebp-0x6c]; call [[edx]]
             pc = 0x4415e5; break;                         // 0x441a22: jmp 0x4415e5
           // ---------------------------------------------------------------- phase 2: message 0x16
           case 0x441a27:
@@ -1298,7 +1298,7 @@ export class CCListCommunication {
             var_6c.get().setPeerAddress(this.field_0x170);    // 0x441a3f..0x441a45: push [ebp-0x24] (&+0x170); mov ecx, [ebp-0x6c]; call sub_4191e0
             this.sendToServer(var_6c.get());                // 0x441a4a..0x441a4f: push [ebp-0x6c]; mov ecx, ebx; call sub_441d74
             if (var_6c.get() !== 0) {                     // 0x441a54..0x441a58: cmp dword [ebp-0x6c], 0x0; je 0x441a63
-              var_6c.get().vt0(1);  // 0x441a5a..0x441a61: push 1; mov ecx, [ebp-0x6c]; call [[edx]]
+              var_6c.get().destroy(1);  // 0x441a5a..0x441a61: push 1; mov ecx, [ebp-0x6c]; call [[edx]]
             }
             pc = 0x441a63; break;
           case 0x441a63:
@@ -1315,7 +1315,7 @@ export class CCListCommunication {
           case 0x441a8f:
             this.field_0x11c.removeCurrent();                  // 0x441a8f..0x441a91: mov ecx, esi (&+0x11c); call sub_41f670
             if (var_6c.get() !== 0) {                     // 0x441a96..0x441a9a: cmp dword [ebp-0x6c], 0x0; je 0x441aa5
-              var_6c.get().vt0(1);  // 0x441a9c..0x441aa3: push 1; mov ecx, [ebp-0x6c]; call [[edx]]
+              var_6c.get().destroy(1);  // 0x441a9c..0x441aa3: push 1; mov ecx, [ebp-0x6c]; call [[edx]]
             }
             // 0x441aa5..0x441aae: push 4; mov ecx, esi (&+0x11c); call sub_41f3c2 (op 4); mov [ebp-0x6c], eax
             var_6c.set(this.field_0x11c.navigate(4));
@@ -1655,7 +1655,7 @@ export class CCListCommunication {
             eax = var_18.removeCurrent();                     // 0x441f6f..0x441f72: mov ecx, [ebp-0x18]; call sub_41f670
             if (var_24.get() !== 0) {                     // 0x441f77..0x441f7b: cmp dword [ebp-0x24], 0; je 0x441f86
               // 0x441f7d..0x441f84: push 1; mov ecx, [ebp-0x24]; mov edx, [ecx]; call [edx] (vt[0](1), delete)
-              eax = var_24.get().vt0(1);
+              eax = var_24.get().destroy(1);
             }
           }
         }
@@ -1679,7 +1679,7 @@ export class CCListCommunication {
             eax = this.sendToServer(var_24.get());          // 0x442002..0x442007: push [ebp-0x24]; mov ecx, edi; call sub_441d74
             if (var_24.get() !== 0) {                     // 0x44200c..0x442010: cmp dword [ebp-0x24], 0; je 0x441fb2
               // 0x442012..0x442019: push 1; mov ecx, [ebp-0x24]; mov edx, [ecx]; call [edx] (vt[0](1), delete)
-              eax = var_24.get().vt0(1);
+              eax = var_24.get().destroy(1);
             }
             // 0x44201b: jmp 0x441fb2
           } else {
@@ -1702,7 +1702,7 @@ export class CCListCommunication {
                   ebx = 1;                                // 0x442080: mov ebx, 0x1
                   if (var_24.get() !== 0) {               // 0x442085..0x442089: cmp dword [ebp-0x24], 0; je 0x44201d
                     // 0x44208b..0x442091: push ebx (1); mov ecx, [ebp-0x24]; mov edx, [ecx]; call [edx] (vt[0](1))
-                    eax = var_24.get().vt0(ebx);
+                    eax = var_24.get().destroy(ebx);
                   }
                   continue;                               // 0x442093: jmp 0x44201d
                 }
@@ -1713,7 +1713,7 @@ export class CCListCommunication {
                 }
                 if (var_24.get() !== 0) {                 // 0x44206f..0x442073: cmp dword [ebp-0x24], 0; je 0x44201d
                   // 0x442075..0x44207c: push 1; mov ecx, [ebp-0x24]; mov edx, [ecx]; call [edx] (vt[0](1), delete)
-                  eax = var_24.get().vt0(1);
+                  eax = var_24.get().destroy(1);
                 }
                 continue;                                 // 0x44207e: jmp 0x44201d
               }

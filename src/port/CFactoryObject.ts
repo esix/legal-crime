@@ -51,12 +51,8 @@ export class CFactoryObject extends CGameObject {
       return this;                            // 0x404bb3: mov eax, ebx
     }
 
-    vt5c(...args: any[]): any { return (this as any).validateCommand(...args); }   // call sites not yet resolved
 
-    vt60(...args: any[]): any { return (this as any).onBeforeIssue(...args); }   // call sites not yet resolved
 
-    vt64(...args: any[]): any { return (this as any).executesImmediately(...args); }   // call sites not yet resolved
 
-    vt68(...args: any[]): any { return (this as any).onAfterIssue(...args); }   // call sites not yet resolved
 }
 

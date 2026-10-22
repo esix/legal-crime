@@ -20,19 +20,19 @@ export class CNetMsg_491418 extends CNetMsgBase {
       // (ret 4: pops only the 1 pushed at 0x464062). The dwords 4 and 0 (pushed at 0x464060/0x46405f) stay on the
       // stack and are the stack args of the list call [edx] at 0x464072 (§7a stack-sharing).
       const esi = world.getCategoryList(1);                    // 0x46406c: mov esi, eax
-      let ebx: any = esi.vt0(4, 0);             // 0x46406e..0x464072: mov ecx, esi; mov edx, [esi]; call [edx]; 0x464074: mov ebx, eax
+      let ebx: any = esi.seek(4, 0);             // 0x46406e..0x464072: mov ecx, esi; mov edx, [esi]; call [edx]; 0x464074: mov ebx, eax
       // 0x464076..0x464078: test ebx, ebx; jne 0x464096
       if (ebx !== 0) {
         do {
           // 0x46409f..0x4640ae: mov ecx, ebx; mov edx, [ebx]; call [edx+0x18c]; mov ecx, [ebp-0x4]; cmp eax, [ecx]; jne 0x4640bd
-          if (ebx.vt18c() === this.field_0x8) {
+          if (ebx.getUnitType() === this.field_0x8) {
             // 0x4640b0..0x4640b9: mov ecx, ebx; mov edx, [ebx]; call [edx+0x54]; test eax, eax; je 0x4640bd
-            if (ebx.vt54() !== 0) {
+            if (ebx.isAlive() !== 0) {
               edi = ((edi + 1) << 16) >> 16;            // 0x4640bb: inc di
             }
           }
           // 0x4640bd..0x4640c5: push 0; push 5; mov ecx, esi; mov edx, [esi]; call [edx]; 0x4640c7: mov ebx, eax
-          ebx = esi.vt0(5, 0);
+          ebx = esi.seek(5, 0);
         } while (ebx !== 0);                            // 0x4640c9..0x4640cb: test ebx, ebx; jne 0x46409f
         // 0x4640cd: jmp 0x46407a
       }

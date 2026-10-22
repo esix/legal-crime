@@ -769,7 +769,7 @@ export class CNewGameScreen {
               } else {
                 // 0x4255e0..0x4255f0: mov ecx, ebx; call sub_419080; push eax; ecx = [ebp-0x84]; call [[ecx]+0x8]
                 const eax_k = ebx.getPlayerId();
-                var_8c = var_84.vt8(eax_k);   // 0x4255f3: mov [ebp-0x8c], eax
+                var_8c = var_84.getPlayerPing(eax_k);   // 0x4255f3: mov [ebp-0x8c], eax
                 // 0x4255f9..0x42560b: push eax; push 0x480e06 ("%ld"); push &buf; call sub_46956c; add esp, 0xc
                 sprintf(var_e8, 0x480e06, var_8c);
               }
@@ -922,7 +922,7 @@ export class CNewGameScreen {
           // 0x425492..0x4254a2: mov ecx, ebx; call sub_419080; push eax; ecx = [ebp-0x84]; call [[ecx]+0x8]
           // (var_84 is not NULL-checked here in the original)
           const eax_k = ebx.getPlayerId();
-          if (var_84.vt8(eax_k) === 0) {  // 0x4254a5..0x4254a7: test eax, eax; je 0x42590d
+          if (var_84.getPlayerPing(eax_k) === 0) {  // 0x4254a5..0x4254a7: test eax, eax; je 0x42590d
             esi_e.deleteFirstItem();                            // 0x42590d..0x42590f: mov ecx, esi; call sub_4449f0
             ebx = esi_e.getFirstOrNextItem(1);                   // 0x425914..0x42591d: push 0x1; mov ecx, esi; call sub_444a70; mov ebx, eax
             if (ebx === 0) {                              // 0x42591f..0x425921: test ebx, ebx; je 0x424f0f
@@ -1043,7 +1043,7 @@ export class CNewGameScreen {
                     const eax_k = ebx_l.getPlayerId();      // 0x42607c..0x42607e: mov ecx, ebx; call sub_419080
                     esi.writeKickPlayerMessage(eax_k);               // 0x426083..0x426086: push eax; mov ecx, esi; call sub_442e77
                     // 0x42608b..0x426095: push esi; mov ecx, edi; call [[edi]+0x28]; test eax, eax; jne 0x4260a3
-                    if (edi.vt28(esi) === 0) {
+                    if (edi.sendPacket(esi) === 0) {
                       if (esi !== 0) {                    // 0x426097..0x426099: test esi, esi; je 0x4260a3
                         esi.destroy(1);          // 0x42609b..0x4260a1: push 0x1; mov ecx, esi; call [[esi]] (deleting dtor)
                       }
@@ -1088,7 +1088,7 @@ export class CNewGameScreen {
                     const eax_k = ebx_l.getPlayerId();      // 0x426008..0x42600a: mov ecx, ebx; call sub_419080
                     esi.writeKickPlayerMessage(eax_k);               // 0x42600f..0x426012: push eax; mov ecx, esi; call sub_442e77
                     // 0x426017..0x426021: push esi; mov ecx, edi; call [[edi]+0x28]; test eax, eax; jne 0x42602f
-                    if (edi.vt28(esi) === 0) {
+                    if (edi.sendPacket(esi) === 0) {
                       if (esi !== 0) {                    // 0x426023..0x426025: test esi, esi; je 0x42602f
                         esi.destroy(1);          // 0x426027..0x42602d: push 0x1; mov ecx, esi; call [[esi]] (deleting dtor)
                       }
@@ -1112,7 +1112,7 @@ export class CNewGameScreen {
               const eax_n = G.data_477994.getConfig().getPlayerName();
               ebx_l.writeNoticeMessage(eax_n, eax_s, 0);
               // 0x425e97..0x425ea1: push ebx; mov ecx, edi; call [[edi]+0x28]; test eax, eax; jne 0x425b1a
-              if (edi.vt28(ebx_l) === 0) {
+              if (edi.sendPacket(ebx_l) === 0) {
                 if (ebx_l !== 0) {                        // 0x425ea7..0x425ea9: test ebx, ebx; je 0x425b1a
                   ebx_l.destroy(1);            // 0x425eaf..0x425eb5: push 0x1; mov ecx, ebx; call [[ebx]] (deleting dtor)
                 }
@@ -1350,7 +1350,7 @@ export class CNewGameScreen {
       }
       // 0x4262a1: jmp 0x4262b3
       if (message !== 0) {                                    // 0x4262b3..0x4262b5: test ebx, ebx; je 0x4262bf
-        eax = message.vt0(1);                    // 0x4262b7..0x4262bd: push 0x1; mov ecx, ebx; call [[ebx]] (deleting dtor)
+        eax = message.destroy(1);                    // 0x4262b7..0x4262bd: push 0x1; mov ecx, ebx; call [[ebx]] (deleting dtor)
       }
       return eax;                                         // 0x4262bf..0x4262c3: pop ebx; ret 0x4
     }
@@ -1503,7 +1503,7 @@ export class CNewGameScreen {
           if (this.field_0x50c === 0) {                    // 0x4266d4..0x4266db: cmp dword [ebx+0x50c], 0x0; je 0x426454
             esi.writeJoinRequestMessage();                              // 0x426454..0x426456: mov ecx, esi; call sub_443068
             // 0x42645b..0x426461: push esi; ecx = [ebp-0x1c]; mov edx, [ecx]; call [edx+0x28]
-            eax = var_1c.vt28(esi);
+            eax = var_1c.sendPacket(esi);
             if (eax !== 0) {                              // 0x426464..0x426466: test eax, eax; je 0x4266e1
               this.field_0x50c = 1;                        // 0x42646c: mov dword [ebx+0x50c], 0x1
               break L4266e1;                              // 0x426476: jmp 0x426824
@@ -1525,7 +1525,7 @@ export class CNewGameScreen {
         // _layouts.json 0x47c "i32-arg16"), so the int16 field is passed.
         esi.writePlayerInfoMessage(this.field_0x47c, b1, 0, b3, 1, b5); // 0x42671e..0x426720: mov ecx, esi; call sub_442ce0
         // 0x426725..0x42672b: push esi; ecx = [ebp-0x1c]; mov edx, [ecx]; call [edx+0x28]
-        eax = var_1c.vt28(esi);
+        eax = var_1c.sendPacket(esi);
         if (eax === 0) {                                  // 0x42672e..0x426730: test eax, eax; jne 0x42673e
           if (esi !== 0) {                                // 0x426732..0x426734: test esi, esi; je 0x42673e
             eax = esi.destroy(1);                // 0x426736..0x42673c: push 0x1; mov ecx, esi; call [[esi]] (deleting dtor)
@@ -1562,7 +1562,7 @@ export class CNewGameScreen {
           esi.writeGameSettingsMessage(c0, c1, c2, c3, c4, c5);        // 0x4267f1..0x4267f3: mov ecx, esi; call sub_442f34
         }
         // 0x4267f8..0x4267fe: push esi; ecx = [ebp-0x1c]; mov edx, [ecx]; call [edx+0x28]
-        eax = var_1c.vt28(esi);
+        eax = var_1c.sendPacket(esi);
         if (eax === 0) {                                  // 0x426801..0x426803: test eax, eax; jne 0x426811
           if (esi !== 0) {                                // 0x426805..0x426807: test esi, esi; je 0x426811
             eax = esi.destroy(1);                // 0x426809..0x42680f: push 0x1; mov ecx, esi; call [[esi]] (deleting dtor)
@@ -1637,7 +1637,7 @@ export function handleNewGameScreenMessage(screen: any, s0: any) {
     eax = ebx.readMsg7c(ref(var_4, 'field_0x494'), ref(var_4, 'field_0x498'));
   }
   if (ebx !== 0) {                                    // 0x426312..0x426314: test ebx, ebx; je 0x42631e
-    eax = ebx.vt0(1);                    // 0x426316..0x42631c: push 0x1; mov ecx, ebx; call [[ebx]] (deleting dtor)
+    eax = ebx.destroy(1);                    // 0x426316..0x42631c: push 0x1; mov ecx, ebx; call [[ebx]] (deleting dtor)
   }
   return eax;                                         // 0x42631e..0x426322: pop ebx; ret 0x4
 }

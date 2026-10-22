@@ -60,7 +60,7 @@ export class CCommand_Id33 extends CCommandEx {
       // 0x445d33..0x445d36: edi = &this->field_0x64 (re-read through [edi] each iteration)
       do {
         // 0x445d39..0x445d42: push ebx; lea ecx,[ebp-4]; push ecx; ecx = [edi] (field_0x64); call [vt+0x100]
-        const eax_1 = this.field_0x64.vt100(var_4, ebx);
+        const eax_1 = this.field_0x64.getDistanceTo(var_4, ebx);
         const st0 = fromDouble(eax_1.get());  // 0x445d48: fld dword [eax] (float32 value, exact; §12a)
         const var_c = toFloat32(st0);         // 0x445d4a: fst dword [ebp-0xc]
         // 0x445d4d..0x445d52: fcomp dword [ebp-8]; fnstsw ax; sahf
@@ -97,7 +97,7 @@ export class CCommand_Id33 extends CCommandEx {
         }
         if (this.field_0x1c[0] !== 0) {        // 0x445db7..0x445dbd: ecx = [esi+0x1c]; cmp dword [ecx], 0; je 0x445ea8
           // 0x445dc3..0x445dca: ecx = [[ebp-0x10]] (field_0x2c); call [vt+0x16c]
-          const var_28 = this.field_0x2c.vt16c();   // 0x445dd0: mov [ebp-0x28], eax
+          const var_28 = this.field_0x2c.getDistrictClass();   // 0x445dd0: mov [ebp-0x28], eax
           // 0x445dd3..0x445dda: ecx = [[ebp-0x10]]; call [vt+0x194]
           const eax_2 = this.field_0x2c.getBusinessType();
           const var_24 = getBusinessValueTier(eax_2);   // 0x445de0..0x445de9: push eax; call sub_4212c2; mov [ebp-0x24], eax; add esp, 4
@@ -195,7 +195,7 @@ export class CCommand_Id33 extends CCommandEx {
           // 0x445ffd..0x446006: push 0; push 0x1c; ecx = 0x4a0cc0 (string table); call sub_467000 (ret 8); 0x44600b: push eax
           const eax_5 = G.data_4a0cc0.getString(0x1c, 0);
           // 0x44600c..0x446011: ecx = [esi+0x64]; call [vt+0x60] (position); 0x446014: push eax
-          const eax_6 = this.field_0x64.vt60();
+          const eax_6 = this.field_0x64.getPosition();
           // 0x446015..0x44601c: push 1; call sub_408a70; add esp, 0x14 (3 slots of this call + the 2 of sub_408a92)
           postGameMessage(1, eax_6, eax_5);
         }
@@ -215,7 +215,7 @@ export class CCommand_Id33 extends CCommandEx {
         return 1;                             // 0x445fb3: mov eax, 1
       }
       // 0x445f76..0x445f7b: ecx = [esi+0x64]; call [vt+0x1b0]
-      this.field_0x64.vt1b0();
+      this.field_0x64.rerollBusinessType();
       // 0x445f81..0x445f87: push dword [esi+0x60]; ecx = [esi+8]; call sub_43ba34 (ret 4)
       this.field_0x2c = this.field_0x8.findFreeUnrestrictedRoadCellNearObject(this.field_0x60);   // 0x445f8c: mov [esi+0x2c], eax
       this.field_0x68 = 3;                     // 0x445f8f: mov word [esi+0x68], 3
@@ -270,7 +270,5 @@ export class CCommand_Id33 extends CCommandEx {
       this.field_0x1c[0] = a3 | 0;           // 0x445ce1..0x445ce7: ecx = [ebp+0x10]; edx = [ebx+0x1c]; mov [edx], ecx
       return this;                             // 0x445ce9: mov eax, ebx
     }
-
-    vt90(...args: any[]): any { return (this as any).findNearestPoliceStation(...args); }   // call sites not yet resolved
 }
 

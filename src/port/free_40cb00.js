@@ -247,7 +247,7 @@ export function scrollMapViewStep(screen) {
                             const obj = screen.field_0x8b4.getObjectById(eax);   // 0x40dc68: mov ebx,eax
                             // 0x40dc6a..0x40dc85: push [this+0x92c]; push [ebp-0xb8]; push [ebp-0x9c]; push esi;
                             //                     push [this+0x1c]; mov ecx,ebx; call [[ebx]+0xa4] (Draw; result unused)
-                            obj.vta4(screen.field_0x1c, esi, var_9c, var_b8, screen.field_0x92c);
+                            obj.draw(screen.field_0x1c, esi, var_9c, var_b8, screen.field_0x92c);
                         }
                         // 0x40dc8b..0x40dc97: ecx = [0x476b08]; sub [ebp-0xa0],ecx; sub esi,ecx
                         var_a0.set((var_a0.get() - ro_i32(0x476b08)) | 0);
@@ -334,7 +334,7 @@ export function scrollMapViewStep(screen) {
                             const obj = screen.field_0x8b4.getObjectById(eax);   // 0x40dd07: mov ebx,eax
                             // 0x40dd09..0x40dd24: push [this+0x92c]; push [ebp-0xb8]; push [ebp-0x9c]; push esi;
                             //                     push [this+0x1c]; mov ecx,ebx; call [[ebx]+0xa4] (Draw; result unused)
-                            obj.vta4(screen.field_0x1c, esi, var_9c, var_b8, screen.field_0x92c);
+                            obj.draw(screen.field_0x1c, esi, var_9c, var_b8, screen.field_0x92c);
                         }
                         // 0x40dd2a..0x40dd36: ecx = [0x476b08]; sub [ebp-0xa0],ecx; sub esi,ecx
                         var_a0.set((var_a0.get() - ro_i32(0x476b08)) | 0);

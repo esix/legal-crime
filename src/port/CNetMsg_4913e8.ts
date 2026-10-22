@@ -22,24 +22,24 @@ export class CNetMsg_4913e8 extends CNetMsgBase {
       // (ret 4: pops only the 0 pushed at 0x463ced). The dwords 4 and 0 (pushed at 0x463ceb/0x463ce9) stay on the
       // stack and are the stack args of the list call [edx] at 0x463cfd (§7a stack-sharing).
       const edi = world.getCategoryList(0);                    // 0x463cf7: mov edi, eax
-      let ebx: any = edi.vt0(4, 0);             // 0x463cf9..0x463cfd: mov ecx, edi; mov edx, [edi]; call [edx]; 0x463cff: mov ebx, eax
+      let ebx: any = edi.seek(4, 0);             // 0x463cf9..0x463cfd: mov ecx, edi; mov edx, [edi]; call [edx]; 0x463cff: mov ebx, eax
       if (ebx === 0) {                                  // 0x463d01..0x463d03: test ebx, ebx; jne 0x463d10
         return 0;                                       // 0x463d05..0x463d0d: xor eax, eax; ret 0x4
       }
       do {
         // 0x463d16..0x463d1d: mov ecx, ebx; mov edx, [ebx]; call [edx+0x60]; mov [ebp-0x8], eax (packed dword)
-        const var_8 = ebx.vt60();
+        const var_8 = ebx.getPosition();
         // 0x463d20..0x463d28: mov ecx, ebx; mov edx, [ebx]; call [edx]; test eax, eax; jne 0x463d9f
-        if (ebx.vt0() === 0) {
+        if (ebx.getKind() === 0) {
           // 0x463d2a..0x463d34: call [edx+0x78]; cmp eax, [esi+0x4]; jne 0x463d9f
-          if (ebx.vt78() === this.field_0x4) {
+          if (ebx.getOwner() === this.field_0x4) {
             let pass: any = 0;
             // 0x463d36..0x463d43: call [edx+0x190]; cmp eax, [esi+0x10]; je 0x463d59
-            if (ebx.vt190() === this.field_0x10) {
+            if (ebx.getIllegalKind() === this.field_0x10) {
               pass = 1;
             } else {
               // 0x463d45..0x463d51: call [edx+0x190]; test eax, eax; je 0x463d9f
-              if (ebx.vt190() !== 0) {
+              if (ebx.getIllegalKind() !== 0) {
                 // 0x463d53..0x463d57: cmp dword [esi+0x10], 6; jne 0x463d9f
                 if (this.field_0x10 === 0x6) {
                   pass = 1;
@@ -68,7 +68,7 @@ export class CNetMsg_4913e8 extends CNetMsgBase {
           }
         }
         // 0x463d9f..0x463da7: push 0; push 5; mov ecx, edi; mov edx, [edi]; call [edx]; 0x463da9: mov ebx, eax
-        ebx = edi.vt0(5, 0);
+        ebx = edi.seek(5, 0);
       } while (ebx !== 0);                              // 0x463dab..0x463dad: test ebx, ebx; jne 0x463d16
       return 0;                                         // 0x463db3: jmp 0x463d05 -> xor eax, eax; ret 0x4
     }

@@ -634,16 +634,10 @@ export class CStaticObject extends CMapObject {
       return this;                           // 0x43024e: mov eax, ebx
     }
 
-    vt130(...args: any[]): any { return (this as any).getFirstOccupant(...args); }   // call sites not yet resolved
 
-    vt134(...args: any[]): any { return (this as any).countLiveOccupants(...args); }   // call sites not yet resolved
 
-    vt154(...args: any[]): any { return (this as any).computeIncomeForType(...args); }   // call sites not yet resolved
 
-    vt158(...args: any[]): any { return (this as any).getStructureKind(...args); }   // call sites not yet resolved
 
-    vt15c(...args: any[]): any { return (this as any).canBeEnteredBy(...args); }   // call sites not yet resolved
 
-    vt16c(...args: any[]): any { return (this as any).getDistrictClass(...args); }   // call sites not yet resolved
 }
 

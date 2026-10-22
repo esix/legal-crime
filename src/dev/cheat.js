@@ -142,7 +142,7 @@ function troopAnchor(g) {
             if (o.getOwner() === g.local) return { obj: o, what: 'selected object' };   // vt+0x78 = owner
         }
     }
-    const hq = g.local.vt8c();
+    const hq = g.local.findHeadquarters();
     return hq ? { obj: hq, what: 'HQ' } : null;
 }
 
@@ -220,7 +220,7 @@ function win() {
 
 // Characters/cars (list 1, GetKind 5 = CCharacter/CCadillac, Mobiles.md §1) owned by a player.
 function ownedUnits(world, pred) {
-    return worldList(world, 1).filter((u) => u.vt0() === 5 && u.vt54() && pred(u.vt78()));
+    return worldList(world, 1).filter((u) => u.getKind() === 5 && u.isAlive() && pred(u.getOwner()));
 }
 
 function killEnemyUnits() {
@@ -230,7 +230,7 @@ function killEnemyUnits() {
         // Unit slot +0xec = sub_42bc00 (take damage -> sub_438710; at 0 HP slot +0xfc sub_42b8a3 = death, killer 0
         // handled there @0x42b8df / 0x42b96e).
         let guard = 4;
-        while (u.vt54() && guard--) u.vtec(-Math.min(u.getHitPoints(), 0x7fff), 0);
+        while (u.isAlive() && guard--) u.adjustHitPoints(-Math.min(u.getHitPoints(), 0x7fff), 0);
     }
     log('killed ' + victims.length + ' enemy unit(s)');
     return victims.length;
@@ -265,7 +265,7 @@ function revealPass(quiet) {
     const world = app && app.field_0xd878;
     if (!world || !world.getLocalPlayer()) { if (!quiet) err('revealMap: no mission is running'); return false; }
     const seen = new Set();   // multi-cell buildings: the vision loop would call them once per cell; once is enough
-    const touch = (o) => { if (!o || seen.has(o)) return; seen.add(o); o.vtd8(); o.updateRelation(); };
+    const touch = (o) => { if (!o || seen.has(o)) return; seen.add(o); o.markSeen(); o.updateRelation(); };
     const W = i16(world.field_0x6), H = i16(world.field_0x8);   // map bounds used by sub_43bfb0
     for (let y = 0; y < H; y++) {
         for (let x = 0; x < W; x++) {
@@ -274,7 +274,7 @@ function revealPass(quiet) {
             const obj = world.getObjectById(world.getCellObjectId(pos));       // 0x42acb5..0x42acd0
             if (!obj) continue;
             touch(obj);                                                         // 0x42acf1..0x42acff
-            touch(obj.vt130());                                      // 0x42ad4f..0x42ad88
+            touch(obj.getFirstOccupant());                                      // 0x42ad4f..0x42ad88
         }
     }
     return true;
@@ -311,8 +311,8 @@ function buildPass(quiet) {
     const sched = world.field_0x15a;                                            // CScheduler (WorldScheduler.md)
     let n = 0;
     for (const obj of worldList(world, 0)) {
-        if (obj.vt78() !== local) continue;                          // owner
-        const cmd = obj.vta0();                                      // running command or 0
+        if (obj.getOwner() !== local) continue;                          // owner
+        const cmd = obj.getCurrentCommand();                                      // running command or 0
         if (!cmd || !TIMED.has(Object.getPrototypeOf(cmd))) continue;
         const now = world.getGameTimeValue();                                          // CWorld +0x166 game time
         if (rushed.has(cmd) && now < rushed.get(cmd)) continue;                 // already moved, not yet due
@@ -354,8 +354,8 @@ function goals() {
     const rows = worldList(g.world, 0xe).map((c) => ({
         class: Object.getPrototypeOf(c).constructor.name,
         goal: GOAL_DESC.get(Object.getPrototypeOf(c)) || '?',
-        reachedNow: c.vt0(g.world),       // slot +0 (as sub_43c1b2 @0x43c1df)
-        localWins: c.vt4(g.local),        // slot +4 (as sub_43c1b2 @0x43c20d)
+        reachedNow: c.isEpisodeEndMet(g.world),       // slot +0 (as sub_43c1b2 @0x43c1df)
+        localWins: c.isVictoryFor(g.local),        // slot +4 (as sub_43c1b2 @0x43c20d)
     }));
     console.table(rows);
     return rows;

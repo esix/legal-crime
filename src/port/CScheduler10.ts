@@ -28,7 +28,7 @@ export class CScheduler10 extends CScheduler {
         // 0x416fe0..0x416fe8: ecx += (*(this+0x28))[0][field_0xc]
         const ecx = this.field_0x28[0][this.field_0xc][idx];
         // 0x416fce/0x416fd0: push 0; push 4;  0x416feb..0x416fed: call [vt+0xc]
-        return ecx.vtc(4, 0);
+        return ecx.seekRecord(4, 0);
     }
 
     // Port of sub_416ff3 — PseudoC-result/sub_416ff3.c; ghidra fcn.00416ff3.c (absent); reko 0x416ff3
@@ -139,8 +139,8 @@ export class CScheduler10 extends CScheduler {
         const idx = (Math.imul(this.field_0x10, 6) + this.field_0x2c) | 0;
         const esi_1 = this.field_0x28[0][this.field_0xc][idx];
         // 0x417209/0x41720b: push 0; push 4;  0x417226..0x41722a: call [vt+8]
-        if (esi_1.vt8(4, 0)) {           // 0x41722d..0x41722f: test eax, eax; je 0x417238
-            esi_1.vt18();                  // 0x417231..0x417235: call [vt+0x18]
+        if (esi_1.seek(4, 0)) {           // 0x41722d..0x41722f: test eax, eax; je 0x417238
+            esi_1.removeCurrent();                  // 0x417231..0x417235: call [vt+0x18]
         }
         return this.advanceToNextEvent();                  // 0x417238..0x41723c: call [vt+0]
     }
@@ -159,7 +159,7 @@ export class CScheduler10 extends CScheduler {
                         // 0x417291..0x41729f: ecx = movsx(bx)*0x14 + (*(this+0x28))[i][j]  (re-read every iteration)
                         const ecx = this.field_0x28[i][j][k];
                         // 0x41728e: push dword [ebp+8];  0x4172a2..0x4172a4: call [vt+0x14]
-                        ecx.vt14(target);
+                        ecx.removeAll(target);
                         k = i16(k + 1);                 // 0x4172a7: inc bx
                     } while (u16(k) < 0x90);            // 0x4172a9..0x4172ae: cmp bx, 0x90; jb
                 }
@@ -212,7 +212,7 @@ export class CScheduler10 extends CScheduler {
         const ecx = this.field_0x28[0][si][idx];        // 0x41738d..0x417395: + (*(this+0x28))[0][movsx si]
         // 0x417374..0x417379: push dword [eax] (CPtr value); push [ebp+0xc] (arg3); push [ebp+8] (arg2)
         // 0x417398..0x41739a: call [vt+0x10]
-        return ecx.vt10(target, code, eax_2.field_0x0);
+        return ecx.addEvent(target, code, eax_2.field_0x0);
     }
 
     // Port of sub_4173a6 — PseudoC-result/sub_4173a6.c; ghidra fcn.004173a6.c (absent); reko 0x4173a6

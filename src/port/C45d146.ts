@@ -360,27 +360,27 @@ export class C45d146 {
               // 0x45d810..0x45d814: push 0x0; ecx = ebx; call sub_45dd30 (pops nothing; the 0 stays for slot +0xe8)
               esi = ebx.getDraggedRecipientPlayer();                      // 0x45d819: mov esi, eax
               // 0x45d81b..0x45d81f: ecx = esi; call [[esi]+0xe8] (_abi.md §8 proven: sub_45d686 0x45d81f)
-              esi.vte8(0);
+              esi.setMessageGroup(0);
               // 0x45d825: jmp 0x45d7eb
             } else if ((ebx.getIconX() | 0) < ro_i32(0x48e334)) {
               // 0x45d7a7..0x45d7b2: call sub_45dd10 (ecx still = ebx: sub_45dd10 preserves ecx); cmp eax, [0x48e334]; jl 0x45d827
               // 0x45d827..0x45d82b: push 0x1; ecx = ebx; call sub_45dd30 (the 1 stays for slot +0xe8)
               esi = ebx.getDraggedRecipientPlayer();                      // 0x45d830: mov esi, eax
               // 0x45d832..0x45d836: ecx = esi; call [[esi]+0xe8] (_abi.md §8 proven: sub_45d686 0x45d836)
-              esi.vte8(1);
+              esi.setMessageGroup(1);
               // 0x45d83c: jmp 0x45d7eb
             } else if ((ebx.getIconX() | 0) < ro_i32(0x48e344)) {
               // 0x45d7b4..0x45d7bf: call sub_45dd10 (ecx = ebx); cmp eax, [0x48e344]; jge 0x45d7d6
               // 0x45d7c1..0x45d7c3: push 0x2; call sub_45dd30 (ecx still = ebx, preserved by sub_45dd10; the 2 stays)
               esi = ebx.getDraggedRecipientPlayer();                      // 0x45d7c8: mov esi, eax
               // 0x45d7ca..0x45d7ce: ecx = esi; call [[esi]+0xe8] (_abi.md §8 proven: sub_45d686 0x45d7ce)
-              esi.vte8(2);
+              esi.setMessageGroup(2);
               // 0x45d7d4: jmp 0x45d7eb
             } else {
               // 0x45d7d6..0x45d7da: push 0x3; ecx = ebx; call sub_45dd30 (the 3 stays for slot +0xe8)
               esi = ebx.getDraggedRecipientPlayer();                      // 0x45d7df: mov esi, eax
               // 0x45d7e1..0x45d7e5: ecx = esi; call [[esi]+0xe8] (_abi.md §8 proven: sub_45d686 0x45d7e5)
-              esi.vte8(3);
+              esi.setMessageGroup(3);
             }
             // 0x45d7eb..0x45d7f4: push 0x5; ecx = edi; call sub_41f3c2; mov ebx, eax
             ebx = edi.navigate(5);

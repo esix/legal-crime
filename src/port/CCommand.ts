@@ -145,9 +145,9 @@ export class CCommand extends CFactoryObject {
       const var_10 = localRef(0);             // [ebp-0x10] int16 local (count)
       const var_8 = localRef(0);              // [ebp-0x8] int32 local
       const var_4 = localRef(0);              // [ebp-0x4] int32 local
-      eax = stream.vt14(var_c);     // 0x426c6f..0x426c77: lea eax,[ebp-0xc]; push eax; ecx = esi; call [vt+0x14]
+      eax = stream.readInt32(var_c);     // 0x426c6f..0x426c77: lea eax,[ebp-0xc]; push eax; ecx = esi; call [vt+0x14]
       this.field_0x10 = var_c.get() & 0xffff;   // 0x426c7a..0x426c81: ax = word [ebp-0xc]; mov word [ecx+0x10], ax
-      eax = stream.vt10(var_10);    // 0x426c85..0x426c8d: lea eax,[ebp-0x10]; push eax; call [vt+0x10]
+      eax = stream.readInt16(var_10);    // 0x426c85..0x426c8d: lea eax,[ebp-0x10]; push eax; call [vt+0x10]
       this.field_0x20 = (var_10.get() << 16) >> 16;   // 0x426c90..0x426c97: ax = word [ebp-0x10]; mov word [ecx+0x20], ax
       if (((var_10.get() << 16) >> 16) !== 0) {   // 0x426c9b..0x426ca0: cmp word [ebp-0x10], 0; je 0x426ce4
         // 0x426ca2..0x426cb1: movsx edx, word [ebp-0x10]; add edx, edx; push edx; call sub_46a378 (operator new);
@@ -162,7 +162,7 @@ export class CCommand extends CFactoryObject {
         if (((var_10.get() << 16) >> 16) > ebx) {   // 0x426cb9..0x426cbd: cmp word [ebp-0x10], bx; jle 0x426ce4 (signed)
           // 0x426cbf..0x426cc1: edi = &this->field_0x14 (buffer pointer re-read every iteration)
           do {
-            eax = stream.vt14(var_8);   // 0x426cc4..0x426ccc: lea ecx,[ebp-8]; push ecx; ecx = esi; call [vt+0x14]
+            eax = stream.readInt32(var_8);   // 0x426cc4..0x426ccc: lea ecx,[ebp-8]; push ecx; ecx = esi; call [vt+0x14]
             const cx = (var_8.get() << 16) >> 16; // 0x426ccf: cx = word [ebp-8]
             // 0x426cd3..0x426cd8: movsx edx, bx; eax = [edi]; mov word [eax+2*edx], cx
             eax = this.field_0x14;
@@ -171,7 +171,7 @@ export class CCommand extends CFactoryObject {
           } while (ebx < ((var_10.get() << 16) >> 16));   // 0x426cde..0x426ce2: cmp bx, word [ebp-0x10]; jl 0x426cc4
         }
       }
-      eax = stream.vt10(var_10);    // 0x426ce4..0x426cec: lea eax,[ebp-0x10]; push eax; call [vt+0x10]
+      eax = stream.readInt16(var_10);    // 0x426ce4..0x426cec: lea eax,[ebp-0x10]; push eax; call [vt+0x10]
       this.field_0x22 = (var_10.get() << 16) >> 16;   // 0x426cef..0x426cf6: mov word [ecx+0x22], ax
       if (((var_10.get() << 16) >> 16) !== 0) {   // 0x426cfa..0x426cff: cmp word [ebp-0x10], 0; je 0x426d43
         // 0x426d01..0x426d10: movsx edx, word [ebp-0x10]; add edx, edx; push edx; call sub_46a378; mov [ecx+0x18], eax.
@@ -183,7 +183,7 @@ export class CCommand extends CFactoryObject {
         if (((var_10.get() << 16) >> 16) > ebx) {   // 0x426d18..0x426d1c: cmp word [ebp-0x10], bx; jle 0x426d43 (signed)
           // 0x426d1e..0x426d20: edi = &this->field_0x18
           do {
-            eax = stream.vt14(var_4);   // 0x426d23..0x426d2b: lea ecx,[ebp-4]; push ecx; ecx = esi; call [vt+0x14]
+            eax = stream.readInt32(var_4);   // 0x426d23..0x426d2b: lea ecx,[ebp-4]; push ecx; ecx = esi; call [vt+0x14]
             const cx = (var_4.get() << 16) >> 16; // 0x426d2e: cx = word [ebp-4]
             // 0x426d32..0x426d37: movsx edx, bx; eax = [edi]; mov word [eax+2*edx], cx
             eax = this.field_0x18;
@@ -192,7 +192,7 @@ export class CCommand extends CFactoryObject {
           } while (ebx < ((var_10.get() << 16) >> 16));   // 0x426d3d..0x426d41: cmp bx, word [ebp-0x10]; jl 0x426d23
         }
       }
-      eax = stream.vt10(var_10);    // 0x426d43..0x426d4b: lea eax,[ebp-0x10]; push eax; call [vt+0x10]
+      eax = stream.readInt16(var_10);    // 0x426d43..0x426d4b: lea eax,[ebp-0x10]; push eax; call [vt+0x10]
       const ax = (var_10.get() << 16) >> 16;  // 0x426d4e: ax = word [ebp-0x10]
       this.field_0x24 = ax;                 // 0x426d52..0x426d55: mov word [ecx+0x24], ax
       if (ax === 0) {                         // 0x426d59..0x426d5e: cmp word [ebp-0x10], 0; je 0x426d9b
@@ -210,7 +210,7 @@ export class CCommand extends CFactoryObject {
         do {
           // 0x426d83..0x426d88: movsx ecx, bx; edx = [edi]; lea ecx, [edx+4*ecx] (&buf[i], scalar out-param §4)
           // 0x426d8b..0x426d90: push ecx; ecx = esi; call [vt+0x14]
-          eax = stream.vt14(ref(this.field_0x1c, (ebx << 16) >> 16));
+          eax = stream.readInt32(ref(this.field_0x1c, (ebx << 16) >> 16));
           ebx = ((ebx + 1) << 16) >> 16;      // 0x426d93: inc bx
         } while (ebx < ((var_10.get() << 16) >> 16));   // 0x426d95..0x426d99: cmp bx, word [ebp-0x10]; jl 0x426d83
       }
@@ -378,18 +378,11 @@ export class CCommand extends CFactoryObject {
       return CCommand.prototype.freeArgLists.call(this);                // 0x426b07..0x426b09: ecx = ebx; call sub_426b11
     }
 
-    vt70(...args: any[]): any { return (this as any).freeArgLists(...args); }   // call sites not yet resolved
 
-    vt74(...args: any[]): any { return (this as any).destroyCommand(...args); }   // call sites not yet resolved
 
-    vt78(...args: any[]): any { return (this as any).getIssuingPlayer(...args); }   // call sites not yet resolved
 
-    vt7c(...args: any[]): any { return (this as any).cancelCommand(...args); }   // call sites not yet resolved
 
-    vt80(...args: any[]): any { return (this as any).getProgress(...args); }   // call sites not yet resolved
 
-    vt84(...args: any[]): any { return (this as any).setIssuingPlayerId(...args); }   // call sites not yet resolved
 
-    vt88(...args: any[]): any { return (this as any).finishCommand(...args); }   // call sites not yet resolved
 }
 

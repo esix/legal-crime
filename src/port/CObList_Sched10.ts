@@ -113,7 +113,7 @@ export class CObList_Sched10 {
         let eax: any = this.field_0x4.removeCurrent();     // 0x417518..0x41751b: lea ecx, [esi+4]; call sub_41f670 (remove cursor)
         if (listEmpty) eax = ebx;
         if (ebx) {                          // 0x417520..0x417522: test ebx, ebx; je 0x41752c
-            eax = ebx.vt0(1);  // 0x417524..0x41752a: push 1; mov ecx, ebx; call [vt+0] (deleting dtor)
+            eax = ebx.destroy(1);  // 0x417524..0x41752a: push 1; mov ecx, ebx; call [vt+0] (deleting dtor)
         }
         return eax;                         // 0x41752f: ret (eax from the last call)
     }
@@ -139,16 +139,13 @@ export class CObList_Sched10 {
         return this;                        // 0x417854: mov eax, ebx
     }
 
-    vt4(...args: any[]): any { return (this as any).seekEventCode(...args); }   // call sites not yet resolved
 
     vt8(...args: any[]): any { return (this as any).seek(...args); }   // call sites not yet resolved
 
-    vtc(...args: any[]): any { return (this as any).seekRecord(...args); }   // call sites not yet resolved
 
     vt10(...args: any[]): any { return (this as any).addEvent(...args); }   // call sites not yet resolved
 
     vt14(...args: any[]): any { return (this as any).removeAll(...args); }   // call sites not yet resolved
 
-    vt18(...args: any[]): any { return (this as any).removeCurrent(...args); }   // call sites not yet resolved
 }
 

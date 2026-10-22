@@ -31,7 +31,7 @@ export class CCommand_Id27 extends CCommand {
             // 0x42895e: push esi (player; stays on the stack as sub_415090's 3rd slot)
             // 0x42895f..0x428964: ecx = [ebp-8] (target); call [vt+0x60] (position; building slot +0x60 =
             // sub_402910, plain `ret`, no stack slot)
-            const eax_5 = var_8.vt60();
+            const eax_5 = var_8.getPosition();
             // 0x428967..0x42896f: push eax; ecx = [ebp-4]; push dword [ecx] (world); ecx = edi; call sub_415090 (ret 0xc)
             edi = edi.initHotelHQ(this.field_0x8, eax_5, esi);   // 0x428974: edi = eax
           }
@@ -71,7 +71,7 @@ export class CCommand_Id27 extends CCommand {
       this.initCommand(world);                  // 0x4288c6..0x4288cb: push [ebp+8]; ecx = ebx; CCommand ctor(world)
       setClass(this, CCommand_Id27);                 // 0x4288d0: mov dword [ebx], 0x483c0c
       CCommand.prototype.allocArgLists.call(this, 0, 1, 1);               // 0x4288d6..0x4288de: push 1; push 1; push 0; ecx = ebx (n14=0, n18=1, n1c=1)
-      const ax_1 = target.vt8();    // 0x4288e3..0x4288e8: ecx = [ebp+0xc]; call [vt+8] (returns ax)
+      const ax_1 = target.getObjectId();    // 0x4288e3..0x4288e8: ecx = [ebp+0xc]; call [vt+8] (returns ax)
       this.field_0x18[0] = (ax_1 << 16) >> 16; // 0x4288eb..0x4288ee: ecx = [ebx+0x18]; mov word [ecx], ax
       // 0x4288f1: movsx eax, word [ebp+0x10]; 0x4288f5..0x4288f8: ecx = [ebx+0x1c]; mov dword [ecx], eax
       this.field_0x1c[0] = lo16s(mode);

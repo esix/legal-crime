@@ -30,7 +30,7 @@ export class CRefItem_48e234 extends CRefItem {
         // (&this+0x8 = the char[0x100] array itself, _conventions.md §12b)
         s0.readMsg0bText(this.field_0x8);
         if (s0 !== 0) {                    // 0x45c2e4..0x45c2e6: test esi, esi; je 0x45c2f0
-            s0.vt0(0x1);      // 0x45c2e8..0x45c2ee: push 0x1; mov ecx, esi; mov edx, [esi]; call [edx] (deleting dtor)
+            s0.destroy(0x1);      // 0x45c2e8..0x45c2ee: push 0x1; mov ecx, esi; mov edx, [esi]; call [edx] (deleting dtor)
         }
         return this;                         // 0x45c2f0: mov eax, ebx; 0x45c2f5: ret 0x4
     }

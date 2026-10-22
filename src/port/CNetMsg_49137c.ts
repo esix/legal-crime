@@ -16,9 +16,9 @@ export class CNetMsg_49137c extends CNetMsgBase {
       // (ret 4: pops only the 2). The dwords 4 and 0 (pushed at 0x46361b/0x463619) stay on the stack and are the
       // stack args of the list call [edx] at 0x46362d (§7a stack-sharing).
       const esi = world.getCategoryList(2);                    // 0x463627: mov esi, eax
-      const ebx = esi.vt0(4, 0);           // 0x463629..0x46362d: mov ecx, esi; mov edx, [esi]; call [edx]; 0x46362f: mov ebx, eax
+      const ebx = esi.seek(4, 0);           // 0x463629..0x46362d: mov ecx, esi; mov edx, [esi]; call [edx]; 0x46362f: mov ebx, eax
       // 0x463631..0x463635: mov ecx, ebx; mov edx, [ebx]; call [edx+0x64] (no NULL test on ebx in the original)
-      const eax = ebx.vt64();
+      const eax = ebx.getNetIncome();
       // 0x463638..0x46363b: mov ecx, [ebp-0x4]; cmp eax, [ecx+0x8]; 0x46363e: mov eax, 0x1; 0x463643: jg 0x463647 (signed)
       if ((eax | 0) > (this.field_0x8 | 0)) {
         return 0x1;                                     // 0x463647..0x46364c: ret 0x4 with eax = 1

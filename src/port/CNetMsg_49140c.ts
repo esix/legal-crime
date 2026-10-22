@@ -52,7 +52,7 @@ export class CNetMsg_49140c extends CNetMsgBase {
     // Returns 1 if s0->vt[+0x54]() != 0, else 0.
     isVictoryFor(player: any): any {
       // 0x464013..0x464018: mov ecx, [ebp+0x8]; mov eax, [ecx]; call [eax+0x54]
-      const eax = player.vt54();
+      const eax = player.isAlive();
       // 0x46401b..0x464020: cmp eax, 1; sbb eax, eax; inc eax  -> (eax == 0) ? 0 : 1
       return (eax >>> 0) < 0x1 ? 0 : 0x1;               // 0x464022: ret 0x4
     }

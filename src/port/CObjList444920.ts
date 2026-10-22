@@ -100,7 +100,7 @@ export class CObjList444920 {
       let eax: any = this.field_0x0.insertItem(0x8, item);
       if ((eax & 0xffff) !== 0x1) {         // 0x444996..0x44499a: cmp ax, 1; je 0x4449a8
         if (item !== 0) {                    // 0x44499c..0x44499e: test ebx, ebx; je 0x4449a8
-          eax = item.vt0(0x1);  // 0x4449a0..0x4449a6: push 1; mov ecx, ebx; call [vt+0] (deleting dtor)
+          eax = item.destroy(0x1);  // 0x4449a0..0x4449a6: push 1; mov ecx, ebx; call [vt+0] (deleting dtor)
         }
       }
       return eax;                           // 0x4449a8..0x4449ac: ret 4
@@ -118,7 +118,7 @@ export class CObjList444920 {
       if (ebx !== 0) {                                      // 0x444a04..0x444a06: test ebx, ebx; je 0x444a1c
         eax = this.field_0x0.removeCurrent();                  // 0x444a08..0x444a0b: mov ecx, [ebp-4]; call sub_41f670
         if (ebx !== 0) {                                    // 0x444a10..0x444a12: test ebx, ebx; je 0x444a1c
-          eax = ebx.vt0(0x1);                  // 0x444a14..0x444a1a: push 1; mov ecx, ebx; call [[ebx]] (deleting dtor)
+          eax = ebx.destroy(0x1);                  // 0x444a14..0x444a1a: push 1; mov ecx, ebx; call [[ebx]] (deleting dtor)
         }
       }
       return eax;                                           // 0x444a1c..0x444a20: ret
@@ -182,7 +182,7 @@ export class CObjList444920 {
             }
             if (ebx === 0) {                                // 0x444b19..0x444b1b: test ebx, ebx; jne 0x444b79
               if (esi !== 0) {                              // 0x444b1d..0x444b1f: test esi, esi; je 0x444b29
-                eax = esi.vt0(0x1);            // 0x444b21..0x444b27: push 1; mov ecx, esi; call [[esi]] (deleting dtor)
+                eax = esi.destroy(0x1);            // 0x444b21..0x444b27: push 1; mov ecx, esi; call [[esi]] (deleting dtor)
               }
               return eax;                                   // 0x444b29..0x444b2f: ret 4
             }
@@ -222,10 +222,10 @@ export class CObjList444920 {
             if ((eax & 0xffff) === (var_2.get() & 0xffff)) { // 0x444b49..0x444b4d: cmp ax, word [ebp-0x2]; je 0x444bdd
               eax = this.field_0x0.removeCurrent();              // 0x444bdd..0x444bdf: mov ecx, edi; call sub_41f670
               if (ebx !== 0) {                              // 0x444be4..0x444be6: test ebx, ebx; je 0x444bf0
-                eax = ebx.vt0(0x1);            // 0x444be8..0x444bee: push 1; mov ecx, ebx; call [[ebx]] (deleting dtor)
+                eax = ebx.destroy(0x1);            // 0x444be8..0x444bee: push 1; mov ecx, ebx; call [[ebx]] (deleting dtor)
               }
               if (esi !== 0) {                              // 0x444bf0..0x444bf2: test esi, esi; je 0x444bfc
-                eax = esi.vt0(0x1);            // 0x444bf4..0x444bfa: push 1; mov ecx, esi; call [[esi]] (deleting dtor)
+                eax = esi.destroy(0x1);            // 0x444bf4..0x444bfa: push 1; mov ecx, esi; call [[esi]] (deleting dtor)
               }
               return eax;                                   // 0x444bfc..0x444c02: ret 4
             }
@@ -237,7 +237,7 @@ export class CObjList444920 {
       }
       // 0x444b64
       if (esi !== 0) {                                      // 0x444b64..0x444b66: test esi, esi; je 0x444b70
-        eax = esi.vt0(0x1);                    // 0x444b68..0x444b6e: push 1; mov ecx, esi; call [[esi]] (deleting dtor)
+        eax = esi.destroy(0x1);                    // 0x444b68..0x444b6e: push 1; mov ecx, esi; call [[esi]] (deleting dtor)
       }
       return eax;                                           // 0x444b70..0x444b76: ret 4
     }

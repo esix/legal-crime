@@ -232,29 +232,20 @@ export class CGameObject {
         return this;                         // 0x414f0e: mov eax, edx; 0x414f11: ret 4
     }
 
-    vt0(...args: any[]): any { return (this as any).getKind(...args); }   // call sites not yet resolved
 
-    vt4(...args: any[]): any { return (this as any).setObjectId(...args); }   // call sites not yet resolved
 
     vt8(...args: any[]): any { return (this as any).getObjectId(...args); }   // call sites not yet resolved
 
-    vtc(...args: any[]): any { return (this as any).getPlacementKind(...args); }   // call sites not yet resolved
 
     vt10(...args: any[]): any { return (this as any).drawInfoPanel(...args); }   // call sites not yet resolved
 
     vt14(...args: any[]): any { return (this as any).getDescription(...args); }   // call sites not yet resolved
 
-    vt18(...args: any[]): any { return (this as any).getTypeName(...args); }   // call sites not yet resolved
 
-    vt1c(...args: any[]): any { return (this as any).getDisplayName(...args); }   // call sites not yet resolved
 
-    vt20(...args: any[]): any { return (this as any).setWorld(...args); }   // call sites not yet resolved
 
-    vt24(...args: any[]): any { return (this as any).onAddedToWorld(...args); }   // call sites not yet resolved
 
-    vt28(...args: any[]): any { return (this as any).onRemovedFromWorld(...args); }   // call sites not yet resolved
 
-    vt2c(...args: any[]): any { return (this as any).onTimerEvent(...args); }   // call sites not yet resolved
 
     vt30(...args: any[]): any { return (this as any).notifyChange(...args); }   // call sites not yet resolved
 
@@ -268,11 +259,8 @@ export class CGameObject {
 
     vt44(...args: any[]): any { return (this as any).getSaveTag(...args); }   // call sites not yet resolved
 
-    vt48(...args: any[]): any { return (this as any).readFromStream(...args); }   // call sites not yet resolved
 
-    vt50(...args: any[]): any { return (this as any).getFactoryId(...args); }   // call sites not yet resolved
 
-    vt54(...args: any[]): any { return (this as any).isAlive(...args); }   // call sites not yet resolved
 
     vt58(...args: any[]): any { return (this as any).canBeDeleted(...args); }   // call sites not yet resolved
 }

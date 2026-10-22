@@ -41,7 +41,7 @@ export class CNameList_45c350 {
         do {
           this.field_0x0.removeCurrent();                     // 0x45c416..0x45c418: call 0x41f670
           if (ebx !== 0) {                               // 0x45c41d: test ebx,ebx; je 0x45c429
-            ebx.vt0(1);                     // 0x45c421..0x45c427: push 1; call [[ebx]]
+            ebx.destroy(1);                     // 0x45c421..0x45c427: push 1; call [[ebx]]
           }
           ebx = this.field_0x0.navigate(4);            // 0x45c429..0x45c432: push 4; call 0x41f3c2
         } while (ebx !== 0);                             // 0x45c434: test ebx,ebx; jne 0x45c416
@@ -114,7 +114,7 @@ export class CNameList_45c350 {
           return eax;                                    // 0x45c52f..0x45c533
         }
         if (esi !== 0) {                                 // 0x45c523: test esi,esi; je 0x45c52f
-          eax = esi.vt0(1);                 // 0x45c527..0x45c52d: push 1; ecx = esi; call [[esi]]
+          eax = esi.destroy(1);                 // 0x45c527..0x45c52d: push 1; ecx = esi; call [[esi]]
         }
         return eax;                                      // 0x45c52f..0x45c533: ret 0x4
       }

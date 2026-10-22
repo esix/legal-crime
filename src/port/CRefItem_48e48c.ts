@@ -62,7 +62,7 @@ export class CRefItem_48e48c extends CRefItem {
         const eax2 = s0.readMsg7aHostPort(var_24, var_20);
         this.field_0xb8 = eax2 | 0;        // 0x45ed11..0x45ed14: mov ecx, [ebp-0x4]; mov [ecx], eax
         if (s0 !== 0) {                    // 0x45ed16..0x45ed18: test ebx, ebx; je 0x45ed22
-            s0.vt0(0x1);      // 0x45ed1a..0x45ed20: push 0x1; mov ecx, ebx; mov edx, [ebx]; call [edx] (deleting dtor)
+            s0.destroy(0x1);      // 0x45ed1a..0x45ed20: push 0x1; mov ecx, ebx; mov edx, [ebx]; call [edx] (deleting dtor)
         }
         let cl: any = csbyte(var_20, 0);         // 0x45ed22: mov cl, byte [ebp-0x20]
         if (cl < 0x30 || cl > 0x39) {       // 0x45ed25..0x45ed2d: cmp cl, 0x30; jl 0x45ed2f; cmp cl, 0x39; jle 0x45ed52 (signed)

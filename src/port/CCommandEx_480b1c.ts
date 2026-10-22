@@ -18,7 +18,7 @@ export class CCommandEx_480b1c extends CCommandEx {
           const eax_1 = this.field_0x28.getCurrentCommand();
           // 0x423f07..0x423f0b: ecx = eax; call [vt+0x7c] — no argument pushed; the object is a command
           // (Mobiles.md +0xa8 / CCop +0x3c), whose slot +0x7c (sub_428470 / sub_426f24 / ...) is plain `ret`.
-          eax_1.vt7c();
+          eax_1.cancelCommand();
         }
         // 0x423f0e..0x423f14: push ebx; ecx = [ebx+0x28]; call [vt+0x9c] (assign this command)
         this.field_0x28.setCurrentCommand(this);

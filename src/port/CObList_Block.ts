@@ -61,11 +61,8 @@ export class CObList_Block {
         }
     }
 
-    vt0(...args: any[]): any { return (this as any).seek(...args); }   // call sites not yet resolved
 
-    vt4(...args: any[]): any { return (this as any).insert(...args); }   // call sites not yet resolved
 
     vt8(...args: any[]): any { return (this as any).removeCurrent(...args); }   // call sites not yet resolved
 
-    vtc(...args: any[]): any { return (this as any).containsObjectId(...args); }   // call sites not yet resolved
 }

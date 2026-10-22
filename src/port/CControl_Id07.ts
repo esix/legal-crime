@@ -30,19 +30,19 @@ export class CControl_Id07 extends CControl {
     // vtable slot +0x4c (Write); thiscall (this, stream), ret 4 (0x404979).
     writeToStream(stream: any): any {
       // 0x40495b..0x404965: push dword [this+0x10] (int32); ecx = ebx; call [vt+0x10] (stream writes int32)
-      stream.vt10(this.field_0x10);
+      stream.writeInt32(this.field_0x10);
       // 0x404968..0x404972: push dword [this+0x14] (int16 field, widened push; stream slot +0x0c writes int16
       //                     — decision X1: narrow read); ecx = ebx; call [vt+0xc]
-      return stream.vtc(this.field_0x14); // eax = result of the last call (0x404975..0x404979)
+      return stream.writeInt16(this.field_0x14); // eax = result of the last call (0x404975..0x404979)
     }
 
     // Port of sub_404980 — PseudoC-result/sub_404980.c; ghidra fcn.00404980.c (absent); disasm 0x404980
     // vtable slot +0x48 (Read); thiscall (this, stream), ret 4 (0x4049ab).
     readFromStream(stream: any): any {
       // 0x40498b..0x404996: push this+0x10 (&int32 field); ecx = ebx; call [vt+0x14] (stream reads int32*)
-      stream.vt14(ref(this, 'field_0x10'));
+      stream.readInt32(ref(this, 'field_0x10'));
       // 0x404999..0x4049a4: push this+0x14 (&int16 field); ecx = ebx; call [vt+0x10] (stream reads int16*)
-      return stream.vt10(ref(this, 'field_0x14')); // eax = result of the last call (0x4049a7..0x4049ab)
+      return stream.readInt16(ref(this, 'field_0x14')); // eax = result of the last call (0x4049a7..0x4049ab)
     }
 
     // Port of sub_4049b0 — PseudoC-result/sub_4049b0.c; ghidra fcn.004049b0.c (absent); disasm 0x4049b0

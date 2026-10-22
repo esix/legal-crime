@@ -272,7 +272,7 @@ export class CCUDPGameServerComm {
       outPacket.get().setPayloadBytes(data, len);
       this.field_0x174.removeCurrent();                        // 0x465854..0x46585a: lea ecx, [ebx+0x174]; call sub_41f670
       if (esi !== 0) {                                    // 0x46585f..0x465861: test esi, esi; je 0x46586b
-        esi.vt0(1);                          // 0x465863..0x465869: push 1; mov ecx, esi; mov edx, [esi]; call [edx]
+        esi.destroy(1);                          // 0x465863..0x465869: push 1; mov ecx, esi; mov edx, [esi]; call [edx]
       }
       this.unlock();                                    // 0x46586b..0x46586d: mov ecx, ebx; call sub_465a13 (unlock)
       return 1;                                           // 0x465872: mov eax, 0x1; 0x46587b: ret 0x4
@@ -307,7 +307,7 @@ export class CCUDPGameServerComm {
       outPacket.get().setPayloadBytes(data, len);
       var_4.removeCurrent();                                  // 0x4658fa..0x4658fd: mov ecx, [ebp-0x4]; call sub_41f670
       if (ebx !== 0) {                                    // 0x465902..0x465904: test ebx, ebx; je 0x46590e
-        ebx.vt0(1);                          // 0x465906..0x46590c: push 1; mov ecx, ebx; mov edx, [ebx]; call [edx]
+        ebx.destroy(1);                          // 0x465906..0x46590c: push 1; mov ecx, ebx; mov edx, [ebx]; call [edx]
       }
       this.unlock();                                    // 0x46590e..0x465910: mov ecx, esi; call sub_465a13 (unlock)
       return 1;                                           // 0x465915: mov eax, 0x1; 0x465920: ret 0x4
@@ -784,7 +784,7 @@ export class CCUDPGameServerComm {
       }
       // ---- 0x465ae9
       if (packet !== 0) {                                    // 0x465ae9..0x465aeb: test esi, esi; je 0x465af5
-        eax = packet.vt0(1);                    // 0x465aed..0x465af3: push 1; mov ecx, esi; mov eax, [esi]; call [eax]
+        eax = packet.destroy(1);                    // 0x465aed..0x465af3: push 1; mov ecx, esi; mov eax, [esi]; call [eax]
       }
       return eax;                                         // 0x465af5..0x465afa: ret 0x4
     }
@@ -798,7 +798,7 @@ export class CCUDPGameServerComm {
       let eax: any = this.field_0x184.insertItem(8, packet);
       // 0x465b1c..0x465b24: cmp ax, 0x1; je 0x465b2e; test ebx, ebx; je 0x465b2e
       if ((eax & 0xffff) !== 1 && packet !== 0) {
-        eax = packet.vt0(1);                    // 0x465b26..0x465b2c: push 1; mov ecx, ebx; mov eax, [ebx]; call [eax]
+        eax = packet.destroy(1);                    // 0x465b26..0x465b2c: push 1; mov ecx, ebx; mov eax, [ebx]; call [eax]
       }
       return eax;                                         // 0x465b2e..0x465b32: ret 0x4
     }
@@ -818,7 +818,7 @@ export class CCUDPGameServerComm {
       eax = this.field_0x174.insertItem(8, packet);
       // 0x465b68..0x465b70: cmp ax, 0x1; je 0x465b7a; test ebx, ebx; je 0x465b7a
       if ((eax & 0xffff) !== 1 && packet !== 0) {
-        eax = packet.vt0(1);                    // 0x465b72..0x465b78: push 1; mov ecx, ebx; mov eax, [ebx]; call [eax]
+        eax = packet.destroy(1);                    // 0x465b72..0x465b78: push 1; mov ecx, ebx; mov eax, [ebx]; call [eax]
       }
       return eax;                                         // 0x465b7a..0x465b7e: ret 0x4
     }
@@ -944,7 +944,7 @@ export class CCUDPGameServerComm {
         }
       }
       if (packet !== 0) {                                     // 0x46615a..0x46615e: cmp dword [ebp+8], 0; je 0x466169
-        eax = packet.vt0(1);                      // 0x466160..0x466167: push 1; mov ecx, [ebp+8]; mov eax, [ecx]; call [eax]
+        eax = packet.destroy(1);                      // 0x466160..0x466167: push 1; mov ecx, [ebp+8]; mov eax, [ecx]; call [eax]
       }
       return eax;                                         // 0x466169..0x46616f: ret 4
     }
@@ -1106,7 +1106,7 @@ export class CCUDPGameServerComm {
         do {
           edi.removeCurrent();                                // 0x465322..0x465324: mov ecx, edi; call sub_41f670
           if (ebx !== 0) {                                // 0x465329..0x46532b: test ebx, ebx; je 0x465335
-            ebx.vt0(1);                      // 0x46532d..0x465333: push 1; mov ecx, ebx; mov edx, [ebx]; call [edx]
+            ebx.destroy(1);                      // 0x46532d..0x465333: push 1; mov ecx, ebx; mov edx, [ebx]; call [edx]
           }
           ebx = edi.navigate(4);                       // 0x465335..0x46533e: push 4; mov ecx, edi; call sub_41f3c2; mov ebx, eax
         } while (ebx !== 0);                              // 0x465340..0x465342: test ebx, ebx; jne 0x465322
@@ -1120,7 +1120,7 @@ export class CCUDPGameServerComm {
         do {
           edi.removeCurrent();                                // 0x46535d..0x46535f: mov ecx, edi; call sub_41f670
           if (ebx !== 0) {                                // 0x465364..0x465366: test ebx, ebx; je 0x465370
-            ebx.vt0(1);                      // 0x465368..0x46536e: push 1; mov ecx, ebx; mov edx, [ebx]; call [edx]
+            ebx.destroy(1);                      // 0x465368..0x46536e: push 1; mov ecx, ebx; mov edx, [ebx]; call [edx]
           }
           ebx = edi.navigate(4);                       // 0x465370..0x465379: push 4; mov ecx, edi; call sub_41f3c2; mov ebx, eax
         } while (ebx !== 0);                              // 0x46537b..0x46537d: test ebx, ebx; jne 0x46535d
@@ -1134,7 +1134,7 @@ export class CCUDPGameServerComm {
         do {
           edi.removeCurrent();                                // 0x465398..0x46539a: mov ecx, edi; call sub_41f670
           if (ebx !== 0) {                                // 0x46539f..0x4653a1: test ebx, ebx; je 0x4653ab
-            ebx.vt0(1);                      // 0x4653a3..0x4653a9: push 1; mov ecx, ebx; mov edx, [ebx]; call [edx]
+            ebx.destroy(1);                      // 0x4653a3..0x4653a9: push 1; mov ecx, ebx; mov edx, [ebx]; call [edx]
           }
           ebx = edi.navigate(4);                       // 0x4653ab..0x4653b4: push 4; mov ecx, edi; call sub_41f3c2; mov ebx, eax
         } while (ebx !== 0);                              // 0x4653b6..0x4653b8: test ebx, ebx; jne 0x465398
@@ -1187,29 +1187,20 @@ export class CCUDPGameServerComm {
       // eax not set: original returns caller's stale eax (_abi.json returns "none"; sub_41f2c7 leaves it)
     }
 
-    vt0(...args: any[]): any { return (this as any).destroy(...args); }   // call sites not yet resolved
 
-    vt4(...args: any[]): any { return (this as any).getMaxPlayers(...args); }   // call sites not yet resolved
 
     vt8(...args: any[]): any { return (this as any).getPlayerPing(...args); }   // call sites not yet resolved
 
-    vtc(...args: any[]): any { return (this as any).openSocket(...args); }   // call sites not yet resolved
 
     vt10(...args: any[]): any { return (this as any).isOpen(...args); }   // call sites not yet resolved
 
     vt14(...args: any[]): any { return (this as any).start(...args); }   // call sites not yet resolved
 
-    vt18(...args: any[]): any { return (this as any).runThreadLoop(...args); }   // call sites not yet resolved
 
-    vt1c(...args: any[]): any { return (this as any).receiveGamePacket(...args); }   // call sites not yet resolved
 
-    vt20(...args: any[]): any { return (this as any).receiveMessagePacket(...args); }   // call sites not yet resolved
 
-    vt24(...args: any[]): any { return (this as any).stop(...args); }   // call sites not yet resolved
 
-    vt28(...args: any[]): any { return (this as any).sendPacket(...args); }   // call sites not yet resolved
 
-    vt2c(...args: any[]): any { return (this as any).setRetryTimeout(...args); }   // call sites not yet resolved
 
     vt30(...args: any[]): any { return (this as any).getRetryTimeout(...args); }   // call sites not yet resolved
 
@@ -1223,11 +1214,8 @@ export class CCUDPGameServerComm {
 
     vt44(...args: any[]): any { return (this as any).setServerOption(...args); }   // call sites not yet resolved
 
-    vt48(...args: any[]): any { return (this as any).hasQueuedGamePackets(...args); }   // call sites not yet resolved
 
-    vt50(...args: any[]): any { return (this as any).recordPingSent(...args); }   // call sites not yet resolved
 
-    vt54(...args: any[]): any { return (this as any).recordPingReply(...args); }   // call sites not yet resolved
 
     vt58(...args: any[]): any { return (this as any).getAverageRoundTrip(...args); }   // call sites not yet resolved
 }

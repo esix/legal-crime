@@ -98,7 +98,7 @@ export class CNetPlayerSlot extends CRefItem {
           if ((tick | 0) > edx) break L8d;              // 0x45ad2e..0x45ad31: pop eax; cmp eax, edx; jg 0x45ad8d (signed; GetTickCount is u32)
         }
         {
-          const eax = comm.vt5c();            // 0x45ad33..0x45ad37: mov ecx, ebx; mov edx, [ebx]; call [edx+0x5c]
+          const eax = comm.getSendWindow();            // 0x45ad33..0x45ad37: mov ecx, ebx; mov edx, [ebx]; call [edx+0x5c]
           const ecx_1 = edi;                            // 0x45ad3a: mov ecx, edi
           edi = (edi + 1) | 0;                          // 0x45ad3c: inc edi
           if ((eax | 0) <= ecx_1) break L8d;            // 0x45ad3d..0x45ad3f: cmp eax, ecx; jle 0x45ad8d (signed)
@@ -116,13 +116,13 @@ export class CNetPlayerSlot extends CRefItem {
           const r = comm.vt58(al);
           const edx = (v + r) | 0;                      // 0x45ad77..0x45ad78: pop edx; add edx, eax
           if ((tick | 0) > edx) break L8d;              // 0x45ad7a..0x45ad7d: pop eax; cmp eax, edx; jg 0x45ad8d (signed; GetTickCount is u32)
-          const eax = comm.vt5c();            // 0x45ad7f..0x45ad83: mov ecx, ebx; mov edx, [ebx]; call [edx+0x5c]
+          const eax = comm.getSendWindow();            // 0x45ad7f..0x45ad83: mov ecx, ebx; mov edx, [ebx]; call [edx+0x5c]
           const ecx_1 = edi;                            // 0x45ad86: mov ecx, edi
           edi = (edi + 1) | 0;                          // 0x45ad88: inc edi
           if (!((eax | 0) > ecx_1)) break L8d;          // 0x45ad89..0x45ad8b: cmp eax, ecx; jg 0x45ad47 (signed)
         }
       }
-      const eax = comm.vt5c();                // 0x45ad8d..0x45ad91: mov ecx, ebx; mov edx, [ebx]; call [edx+0x5c]
+      const eax = comm.getSendWindow();                // 0x45ad8d..0x45ad91: mov ecx, ebx; mov edx, [ebx]; call [edx+0x5c]
       if ((eax | 0) <= edi) {                           // 0x45ad94..0x45ad96: cmp eax, edi; jle 0x45ad9c (signed)
         return 0;                                       // 0x45ad9c: xor eax, eax
       }
@@ -157,7 +157,7 @@ export class CNetPlayerSlot extends CRefItem {
         sprintf(var_208, 0x48dec0, ebx.getSequence(), ecx_1); // 0x45ae11: call sub_46956c (sprintf; 4 slots, popped @0x45ae29)
         edi.removeCurrent();                                // 0x45ae16..0x45ae18: mov ecx, edi; call sub_41f670 (remove head)
         if (ebx !== 0) {                                // 0x45ae1d..0x45ae1f: test ebx, ebx; je 0x45ae29
-          ebx.vt0(1);                      // 0x45ae21..0x45ae27: push 0x1; mov ecx, ebx; mov edx, [ebx]; call [edx]
+          ebx.destroy(1);                      // 0x45ae21..0x45ae27: push 0x1; mov ecx, ebx; mov edx, [ebx]; call [edx]
         }
         // 0x45ae29: add esp, 0x10
         ebx = edi.navigate(4);                       // 0x45ae2c..0x45ae35: push 0x4; mov ecx, edi; call sub_41f3c2; mov ebx, eax
@@ -277,7 +277,7 @@ export class CNetPlayerSlot extends CRefItem {
       }
       // 0x45af86..0x45af8a: cmp dword [ebp+0x8], 0x0; je 0x45af95
       if (packet !== 0) {
-        eax = packet.vt0(1);                    // 0x45af8c..0x45af93: push 0x1; mov ecx, [ebp+8]; mov eax, [ecx]; call [eax]
+        eax = packet.destroy(1);                    // 0x45af8c..0x45af93: push 0x1; mov ecx, [ebp+8]; mov eax, [ecx]; call [eax]
       }
       return eax;                                       // 0x45af95..0x45af9b: ret 0x4
     }
@@ -826,23 +826,16 @@ export class CNetPlayerSlot extends CRefItem {
 
     vt8(...args: any[]): any { return (this as any).sendPacket(...args); }   // call sites not yet resolved
 
-    vtc(...args: any[]): any { return (this as any).receivePacket(...args); }   // call sites not yet resolved
 
     vt10(...args: any[]): any { return (this as any).peekOutgoingPacket(...args); }   // call sites not yet resolved
 
     vt14(...args: any[]): any { return (this as any).markHeadSent(...args); }   // call sites not yet resolved
 
-    vt18(...args: any[]): any { return (this as any).touchSendTime(...args); }   // call sites not yet resolved
 
-    vt1c(...args: any[]): any { return (this as any).popReceivedPacket(...args); }   // call sites not yet resolved
 
-    vt20(...args: any[]): any { return (this as any).queueTurnPacket(...args); }   // call sites not yet resolved
 
-    vt24(...args: any[]): any { return (this as any).popTurnPacket(...args); }   // call sites not yet resolved
 
-    vt28(...args: any[]): any { return (this as any).findPacketToResend(...args); }   // call sites not yet resolved
 
-    vt2c(...args: any[]): any { return (this as any).acknowledgeUpTo(...args); }   // call sites not yet resolved
 
     vt30(...args: any[]): any { return (this as any).clearTurnHistory(...args); }   // call sites not yet resolved
 
@@ -856,43 +849,24 @@ export class CNetPlayerSlot extends CRefItem {
 
     vt44(...args: any[]): any { return (this as any).getPlayerId(...args); }   // call sites not yet resolved
 
-    vt48(...args: any[]): any { return (this as any).getAckSequence(...args); }   // call sites not yet resolved
 
-    vt50(...args: any[]): any { return (this as any).isTurnReady(...args); }   // call sites not yet resolved
 
-    vt54(...args: any[]): any { return (this as any).setInGame(...args); }   // call sites not yet resolved
 
     vt58(...args: any[]): any { return (this as any).isInGame(...args); }   // call sites not yet resolved
 
-    vt5c(...args: any[]): any { return (this as any).setConnected(...args); }   // call sites not yet resolved
 
-    vt60(...args: any[]): any { return (this as any).isConnected(...args); }   // call sites not yet resolved
 
-    vt64(...args: any[]): any { return (this as any).getDropTurn(...args); }   // call sites not yet resolved
 
-    vt68(...args: any[]): any { return (this as any).setDropTurn(...args); }   // call sites not yet resolved
 
-    vt6c(...args: any[]): any { return (this as any).getDropNoticeCount(...args); }   // call sites not yet resolved
 
-    vt70(...args: any[]): any { return (this as any).incrementDropNoticeCount(...args); }   // call sites not yet resolved
 
-    vt74(...args: any[]): any { return (this as any).setRecoveryPeerId(...args); }   // call sites not yet resolved
 
-    vt78(...args: any[]): any { return (this as any).getRecoveryPeerId(...args); }   // call sites not yet resolved
 
-    vt7c(...args: any[]): any { return (this as any).nextArchivedPacket(...args); }   // call sites not yet resolved
 
-    vt80(...args: any[]): any { return (this as any).getDropReason(...args); }   // call sites not yet resolved
 
-    vt84(...args: any[]): any { return (this as any).setDropReason(...args); }   // call sites not yet resolved
 
-    vt88(...args: any[]): any { return (this as any).getLastReceiveTime(...args); }   // call sites not yet resolved
 
-    vt8c(...args: any[]): any { return (this as any).getLastSendTime(...args); }   // call sites not yet resolved
 
-    vt98(...args: any[]): any { return (this as any).isNextSeq(...args); }   // call sites not yet resolved
 
-    vta0(...args: any[]): any { return (this as any).setListed(...args); }   // call sites not yet resolved
 
-    vta4(...args: any[]): any { return (this as any).recordPingSent(...args); }   // call sites not yet resolved
 }

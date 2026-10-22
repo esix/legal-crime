@@ -109,7 +109,7 @@ export class CResidentialBuilding extends CStaticObject {
         do {
           // 0x402554..0x402561: push ebx; ecx = esi; call [vt+0x178]; test eax, eax; je 0x4025a2
           // 0x402563..0x402572: push dword [esi+0x28]; ecx = ebx; call [ebx.vt+0x170]; test eax, eax; je 0x4025a2
-          if (this.canShopAt(ebx) && ebx.vt170(this.field_0x28)) {
+          if (this.canShopAt(ebx) && ebx.setBusinessName(this.field_0x28)) {
             // 0x402574..0x40257e: ecx = ebx; call [ebx.vt+0x180] (no pushes); mov [ebp-4], eax
             var_4 = ebx.getFirstLinkedObject();
             // 0x402581..0x402583: cmp eax, edi; jl 0x402595 (signed)
@@ -129,14 +129,14 @@ export class CResidentialBuilding extends CStaticObject {
         return ebx;                                 // 0x40254d: eax = ebx = 0 (last list result)
       }
       // 0x40252a..0x402530: push edi; ecx = [ebp-8]; call [vt+0x184]
-      const eax_1 = var_8.vt184(edi);
+      const eax_1 = var_8.collectIncome(edi);
       // 0x402536..0x40253b: push eax; ecx = esi; call [vt+0x174] (for this class sub_4025b8, ret 8).
       // sub_4025b8 pops 2 slots (ret 8 @0x4025cb); the 2nd is the edi pushed at 0x40252a, because [ebp-8] can only be
       // a CBusinessBuilding here (the only list-0 class whose +0x170/+0x180 are code, see above) and its +0x184
       // sub_422224 is a plain `ret` (0x422243). sub_4025b8 never reads either slot.
       const eax_2 = this.getResidentSpending(eax_1, edi);
       // 0x402541..0x402547: push eax; ecx = [ebp-8]; call [vt+0x174]; its eax is returned
-      return var_8.vt174(eax_2);
+      return var_8.getBusinessPrice(eax_2);
     }
 
     // Port of sub_4025b8 — PseudoC-result/sub_4025b8.c; ghidra fcn.004025b8.c (absent); disasm 0x4025b8
@@ -315,8 +315,6 @@ export class CResidentialBuilding extends CStaticObject {
       return this;                                // 0x430213: mov eax, ebx
     }
 
-    vt170(...args: any[]): any { return (this as any).spendAtCheapestBusiness(...args); }   // call sites not yet resolved
 
-    vt17c(...args: any[]): any { return (this as any).getInhabitants(...args); }   // call sites not yet resolved
 }
 

@@ -241,7 +241,5 @@ export class CCommandEx extends CCommand {
       this.resetPositionHistory();                        // 0x4278fe..0x427900: ecx = ebx; call sub_427910
       return this;                             // 0x427905: mov eax, ebx
     }
-
-    vt8c(...args: any[]): any { return (this as any).getTargetObject(...args); }   // call sites not yet resolved
 }
 

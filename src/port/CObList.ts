@@ -143,11 +143,8 @@ export class CObList {
         return edi;                                         // 0x43af70: mov eax, edi
     }
 
-    vt0(...args: any[]): any { return (this as any).seek(...args); }   // call sites not yet resolved
 
-    vt4(...args: any[]): any { return (this as any).insert(...args); }   // call sites not yet resolved
 
     vt8(...args: any[]): any { return (this as any).removeAll(...args); }   // call sites not yet resolved
 
-    vtc(...args: any[]): any { return (this as any).removeCurrent(...args); }   // call sites not yet resolved
 }

@@ -508,13 +508,10 @@ export class CDib {
         return this;                              // 0x407de9: mov eax, ebx
     }
 
-    vt0(...args: any[]): any { return (this as any).getWidth(...args); }   // call sites not yet resolved
 
-    vt4(...args: any[]): any { return (this as any).getHeight(...args); }   // call sites not yet resolved
 
     vt8(...args: any[]): any { return (this as any).getPixelColor(...args); }   // call sites not yet resolved
 
-    vtc(...args: any[]): any { return (this as any).getBounds(...args); }   // call sites not yet resolved
 
     vt10(...args: any[]): any { return (this as any).createBlank(...args); }   // call sites not yet resolved
 

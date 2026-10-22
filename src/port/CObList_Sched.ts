@@ -137,16 +137,13 @@ export class CObList_Sched {
         return this;                        // 0x4177d4: mov eax, ebx
     }
 
-    vt4(...args: any[]): any { return (this as any).seekEventCode(...args); }   // call sites not yet resolved
 
     vt8(...args: any[]): any { return (this as any).seek(...args); }   // call sites not yet resolved
 
-    vtc(...args: any[]): any { return (this as any).seekRecord(...args); }   // call sites not yet resolved
 
     vt10(...args: any[]): any { return (this as any).addEvent(...args); }   // call sites not yet resolved
 
     vt14(...args: any[]): any { return (this as any).removeAll(...args); }   // call sites not yet resolved
 
-    vt18(...args: any[]): any { return (this as any).removeCurrent(...args); }   // call sites not yet resolved
 }
 

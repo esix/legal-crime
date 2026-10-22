@@ -226,8 +226,6 @@ export class CCDAudio {
       return this.field_0x4;          // 0x408db4..0x408dba: mov eax, [ecx+0x4]
     }
 
-    vt0(...args: any[]): any { return (this as any).play(...args); }   // call sites not yet resolved
 
-    vt4(...args: any[]): any { return (this as any).stop(...args); }   // call sites not yet resolved
 }
 

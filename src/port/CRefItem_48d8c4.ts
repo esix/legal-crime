@@ -42,7 +42,7 @@ export class CRefItem_48d8c4 extends CRefItem {
       parsePlayerInfoMessage(s0, ref(this, 'field_0x8'), ref(this, 'field_0xa'), this.field_0xc, ref(this, 'field_0x20'),
         this.field_0x24, ref(this, 'field_0x60'));
       if (s0 !== 0) {                                  // 0x4448a6..0x4448a8: test esi, esi; je 0x4448b2
-        s0.vt0(1);                        // 0x4448aa..0x4448b0: push 1; mov ecx, esi; mov edx, [esi]; call [edx]
+        s0.destroy(1);                        // 0x4448aa..0x4448b0: push 1; mov ecx, esi; mov edx, [esi]; call [edx]
       }
       return this;                                       // 0x4448b2: mov eax, ebx; 0x4448b7: ret 0x4
     }
@@ -84,7 +84,7 @@ export class CRefItem_48d8c4 extends CRefItem {
       parsePlayerInfoMessage(packet, ref(this, 'field_0x8'), ref(this, 'field_0xa'), this.field_0xc, ref(this, 'field_0x20'),
         this.field_0x24, ref(this, 'field_0x60'));
       if (packet !== 0) {                                  // 0x4448ff..0x444901: test esi, esi; je 0x44490b
-        packet.vt0(1);                        // 0x444903..0x444909: push 1; mov ecx, esi; mov edx, [esi]; call [edx]
+        packet.destroy(1);                        // 0x444903..0x444909: push 1; mov ecx, esi; mov edx, [esi]; call [edx]
       }
       return 1;                                         // 0x44490b: mov eax, 0x1; 0x444913: ret 0x4
     }

@@ -120,7 +120,7 @@ export class CAppSub107d8 {
           eax = ebx.matchesPendingPacketSequence(packet);       // 0x4612d3..0x4612d6: push esi; mov ecx, ebx; call sub_461085
           if (eax !== 0) {                  // 0x4612db..0x4612dd: test eax, eax; jne 0x461313
             if (packet !== 0) {                // 0x461313..0x461315: test esi, esi; je 0x46131f
-              eax = packet.vt0(0x1); // 0x461317..0x46131d: push 1; mov ecx, esi; call [vt+0] (deleting dtor)
+              eax = packet.destroy(0x1); // 0x461317..0x46131d: push 1; mov ecx, esi; call [vt+0] (deleting dtor)
             }
             eax = this.field_0x0.removeCurrent(); // 0x46131f..0x461321: mov ecx, edi; call sub_41f670
             if (ebx !== 0) {                // 0x461326..0x461328: test ebx, ebx; je 0x461332
@@ -149,7 +149,7 @@ export class CAppSub107d8 {
       }
       // 0x4612ad: jmp 0x4612be (any other packet type)
       if (packet !== 0) {                      // 0x4612be..0x4612c0: test esi, esi; je 0x4612ca
-        eax = packet.vt0(0x1);    // 0x4612c2..0x4612c8: push 1; mov ecx, esi; call [vt+0] (deleting dtor)
+        eax = packet.destroy(0x1);    // 0x4612c2..0x4612c8: push 1; mov ecx, esi; call [vt+0] (deleting dtor)
       }
       return eax;                           // 0x4612ca..0x4612d0: ret 4
     }

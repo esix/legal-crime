@@ -484,17 +484,17 @@ export class CControl_Id01 extends CControl {
     // vtable slot +0x48 (Read); thiscall (this, s0 = stream), ret 4 (0x403cea).
     // Stream slot +0x10 reads an int16 into *ptr, slot +0x14 an int32 (ControlsCommands.md §2.1).
     readFromStream(stream: any): any {
-      stream.vt10(ref(this, 'field_0x14')); // 0x403c8b..0x403c93: push &this->+0x14; call [vt+0x10]
-      stream.vt10(ref(this, 'field_0x12')); // 0x403c96..0x403c9e: push &this->+0x12; call [vt+0x10]
-      stream.vt10(ref(this, 'field_0x10')); // 0x403ca1..0x403ca9: push &this->+0x10; call [vt+0x10]
-      stream.vt10(ref(this, 'field_0x16')); // 0x403cac..0x403cb4: push &this->+0x16; call [vt+0x10]
-      stream.vt10(ref(this, 'field_0x1a')); // 0x403cb7..0x403cbf: push &this->+0x1a; call [vt+0x10]
+      stream.readInt16(ref(this, 'field_0x14')); // 0x403c8b..0x403c93: push &this->+0x14; call [vt+0x10]
+      stream.readInt16(ref(this, 'field_0x12')); // 0x403c96..0x403c9e: push &this->+0x12; call [vt+0x10]
+      stream.readInt16(ref(this, 'field_0x10')); // 0x403ca1..0x403ca9: push &this->+0x10; call [vt+0x10]
+      stream.readInt16(ref(this, 'field_0x16')); // 0x403cac..0x403cb4: push &this->+0x16; call [vt+0x10]
+      stream.readInt16(ref(this, 'field_0x1a')); // 0x403cb7..0x403cbf: push &this->+0x1a; call [vt+0x10]
       // [ebp-0x4]: dword stack slot reserved by `push eax` at 0x403c83 (initially the caller's eax).
       // UNVERIFIED: initial content unknown (taken as 0); only its low word is read back after the int16 read.
       const var_4 = localRef(0);
-      stream.vt10(var_4);   // 0x403cc2..0x403cca: lea ecx, [ebp-0x4]; push ecx; call [vt+0x10]
+      stream.readInt16(var_4);   // 0x403cc2..0x403cca: lea ecx, [ebp-0x4]; push ecx; call [vt+0x10]
       this.field_0x7870 = (var_4.get() << 16) >> 16; // 0x403ccd..0x403cd1: movsx ecx, word [ebp-0x4]; mov dword [esi+0x7870], ecx
-      stream.vt14(ref(this, 'field_0x7874')); // 0x403cd7..0x403ce2: push &this->+0x7874; call [vt+0x14]
+      stream.readInt32(ref(this, 'field_0x7874')); // 0x403cd7..0x403ce2: push &this->+0x7874; call [vt+0x14]
       // 0x403ce5..0x403cea: eax not set by this function (holds the last stream call's eax): original returns stale eax
       return;
     }
@@ -558,16 +558,10 @@ export class CControl_Id01 extends CControl {
       return this;                     // 0x403d9a: mov eax, ebx
     }
 
-    vt6c(...args: any[]): any { return (this as any).buildCity(...args); }   // call sites not yet resolved
 
-    vt70(...args: any[]): any { return (this as any).loadMapFile(...args); }   // call sites not yet resolved
 
-    vt74(...args: any[]): any { return (this as any).appendBlockRecords(...args); }   // call sites not yet resolved
 
-    vt7c(...args: any[]): any { return (this as any).getMapHeight(...args); }   // call sites not yet resolved
 
-    vt80(...args: any[]): any { return (this as any).getMapWidth(...args); }   // call sites not yet resolved
 
-    vt84(...args: any[]): any { return (this as any).getStartPointCount(...args); }   // call sites not yet resolved
 }
 

@@ -343,7 +343,7 @@ export class CList {
       let eax: any = this.insertItem(8, item);               // 0x45c44e..0x45c454: push ebx; push 8; ecx = [ebp-4]; call sub_41f3e0
       if ((eax & 0xffff) !== 1) {                        // 0x45c459..0x45c45d: cmp ax, 0x1; je 0x45c46b
         if (item !== 0) {                                 // 0x45c45f..0x45c461: test ebx, ebx; je 0x45c46b
-          eax = item.vt0(1);                 // 0x45c463..0x45c469: push 1; ecx = ebx; call [vt+0x0]
+          eax = item.destroy(1);                 // 0x45c463..0x45c469: push 1; ecx = ebx; call [vt+0x0]
         }
       }
       return eax;                                        // 0x45c46b..0x45c46f: ret 0x4 (eax = last callee result)
@@ -369,7 +369,7 @@ export class CList {
             do {
                 this.removeCurrent();                            // 0x45f8ce..0x45f8d0: mov ecx, esi; call 0x41f670
                 if (ebx !== 0) {                            // 0x45f8d5..0x45f8d7: test ebx, ebx; je 0x45f8e1
-                    ebx.vt0(1);                // 0x45f8d9..0x45f8df: push 0x1; mov ecx, ebx; call [[ebx]] (deleting dtor)
+                    ebx.destroy(1);                // 0x45f8d9..0x45f8df: push 0x1; mov ecx, ebx; call [[ebx]] (deleting dtor)
                 }
                 eax = this.navigate(4);                   // 0x45f8e1..0x45f8e5: push 0x4; mov ecx, esi; call 0x41f3c2
                 ebx = eax;                                  // 0x45f8ea: mov ebx, eax

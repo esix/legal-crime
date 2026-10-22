@@ -290,7 +290,7 @@ export class CAppSub68 {
       }
       // any other packet type: 0x43e34e: jmp 0x43e388
       if (edi !== 0) {                      // 0x43e388..0x43e38a: test edi, edi; je 0x43e394
-        eax = edi.vt0(0x1);    // 0x43e38c..0x43e392: push 1; mov ecx, edi; call [vt+0] (deleting dtor)
+        eax = edi.destroy(0x1);    // 0x43e38c..0x43e392: push 1; mov ecx, edi; call [vt+0] (deleting dtor)
       }
       return eax;                           // 0x43e394..0x43e398: ret 4
     }
